@@ -1,0 +1,187 @@
+@page "/tokens-plataforma"
+@* ADR-0213: tokens de la API de PLATAFORMA. Un operador de plataforma emite aqui la llave que entrega a un script o a
+   una IA para publicar cerebros plantilla y subir maquetas a una empresa SIN abrir esta consola. El token actua como
+   el operador que lo emitio y todo queda auditado. Solo se guarda el hash; el valor se muestra UNA vez. Solo ASCII. *@
+@attribute [Authorize(Policy = "PlatformOperator")]
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@using Ecorex.Application.Platform
+@using Microsoft.AspNetCore.Components.Authorization
+@inject IServiceScopeFactory ScopeFactory
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<PageTitle>Tokens de plataforma - ECOREX.tareas</PageTitle>
+
+<div class="module-head">
+    <div>
+        <div class="module-eyebrow">
+            <div class="module-icon"><i class="fa-solid fa-key"></i></div>
+            <span>Super Admin SaaS</span>
+        </div>
+        <h1 class="page-title" style="margin-top:12px;">Tokens de plataforma</h1>
+        <p class="page-sub" style="margin-bottom:0;">
+            Llaves para la API de plataforma: con una de ellas, un script o una IA puede importar y publicar los
+            cerebros plantilla y subir maquetas a una empresa sin abrir esta consola. Cada token actua con TU usuario
+            de plataforma y cada llamada queda en la auditoria. Revocalo cuando ya no lo necesites.
+        </p>
+    </div>
+</div>
+
+@if (_loading)
+{
+    <div class="card" style="max-width:1040px;padding:22px 24px;">Cargando...</div>
+}
+else
+{
+    <div class="card" style="max-width:1040px;padding:22px 24px;margin-bottom:16px;">
+        <label class="form-label" style="font-size:12px;font-weight:700;">Direccion de la API de plataforma</label>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px;">
+            <code style="background:var(--muted);padding:4px 10px;border-radius:7px;font-size:12.5px;word-break:break-all;">@ApiUrl</code>
+            <button class="btn btn-outline-secondary btn-sm" @onclick="() => Copy(ApiUrl)">Copiar</button>
+        </div>
+
+        <label class="form-label" style="font-size:12px;font-weight:700;">Nuevo token</label>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input class="form-control" style="max-width:360px;" placeholder="Ej. IA que publica cerebros" maxlength="150" @bind="_newName" />
+            <button class="btn btn-primary" disabled="@_busy" @onclick="IssueAsync">@(_busy ? "Generando..." : "Generar token")</button>
+        </div>
+        @if (_error is not null)
+        {
+            <div class="text-danger" style="font-size:12.5px;margin-top:8px;">@_error</div>
+        }
+
+        @if (_plain is not null)
+        {
+            <div style="margin-top:18px;padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:var(--muted);">
+                <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Tu token (se muestra SOLO esta vez)</div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
+                    <code style="padding:4px 10px;border-radius:7px;font-size:12.5px;word-break:break-all;background:var(--card, #fff);">@_plain</code>
+                    <button class="btn btn-outline-secondary btn-sm" @onclick="() => Copy(_plain!)">Copiar</button>
+                </div>
+                <p style="font-size:12.5px;margin:0 0 10px;">
+                    Entregalo como variable de entorno (nunca en un archivo del repositorio). Ejemplos listos para copiar:
+                </p>
+                @foreach (var (title, snippet) in Snippets(_plain))
+                {
+                    <div style="font-size:12px;font-weight:700;margin:10px 0 4px;">@title</div>
+                    <div style="position:relative;">
+                        <pre style="background:var(--card, #fff);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:12px;white-space:pre-wrap;word-break:break-all;margin:0;">@snippet</pre>
+                        <button class="btn btn-outline-secondary btn-sm" style="position:absolute;top:6px;right:6px;" @onclick="() => Copy(snippet)">Copiar</button>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="card" style="max-width:1040px;padding:22px 24px;">
+        <div style="font-weight:700;font-size:14px;margin-bottom:10px;">Tokens emitidos</div>
+        @if (_tokens.Count == 0)
+        {
+            <div class="text-muted" style="padding:14px 0;font-size:13px;">Aun no hay tokens de plataforma.</div>
+        }
+        else
+        {
+            <table class="table" style="margin:0;font-size:13px;">
+                <thead>
+                    <tr><th>Nombre</th><th>Dueno</th><th>Creado</th><th>Ultimo uso</th><th>Estado</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var t in _tokens)
+                    {
+                        var tt = t;
+                        <tr>
+                            <td>@tt.Name</td>
+                            <td>@(tt.OwnerName ?? "-")</td>
+                            <td>@tt.CreatedAt.LocalDateTime.ToString("dd MMM yyyy HH:mm")</td>
+                            <td>@(tt.LastUsedAt is { } lu ? lu.LocalDateTime.ToString("dd MMM yyyy HH:mm") : "Nunca")</td>
+                            <td><span class="badge bg-@(tt.IsActive ? "success" : "secondary")">@(tt.IsActive ? "Activo" : "Revocado")</span></td>
+                            <td style="text-align:right;">
+                                @if (tt.IsActive)
+                                {
+                                    <button class="btn btn-outline-danger btn-sm" disabled="@_busy" @onclick="() => RevokeAsync(tt.Id)">Revocar</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private bool _loading = true;
+    private bool _busy;
+    private string? _error;
+    private string? _plain;
+    private string _newName = string.Empty;
+    private Guid _actor;
+    private List<PlatformTokenDto> _tokens = new();
+
+    private string BaseUrl => Nav.BaseUri.TrimEnd('/');
+
+    private string ApiUrl => BaseUrl + Ecorex.SuperAdmin.Endpoints.PlatformPublishEndpoints.Prefix;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthState is not null)
+        {
+            var user = (await AuthState).User;
+            Guid.TryParse(user.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out _actor);
+        }
+        await using var scope = ScopeFactory.CreateAsyncScope();
+        await LoadAsync(scope.ServiceProvider);
+        _loading = false;
+    }
+
+    private async Task LoadAsync(IServiceProvider sp)
+        => _tokens = (await sp.GetRequiredService<IPlatformApiTokenService>().ListAsync()).ToList();
+
+    private async Task IssueAsync()
+    {
+        if (_actor == Guid.Empty) { _error = "No se pudo identificar tu usuario de plataforma."; return; }
+        _busy = true; _error = null; _plain = null;
+        try
+        {
+            await using var scope = ScopeFactory.CreateAsyncScope();
+            var issued = await scope.ServiceProvider.GetRequiredService<IPlatformApiTokenService>().IssueAsync(_actor, _newName);
+            _plain = issued.PlainToken;
+            _newName = string.Empty;
+            await LoadAsync(scope.ServiceProvider);
+        }
+        catch (InvalidOperationException ex) { _error = ex.Message; }
+        finally { _busy = false; }
+    }
+
+    private async Task RevokeAsync(Guid tokenId)
+    {
+        _busy = true; _error = null;
+        try
+        {
+            await using var scope = ScopeFactory.CreateAsyncScope();
+            await scope.ServiceProvider.GetRequiredService<IPlatformApiTokenService>().RevokeAsync(tokenId, _actor);
+            await LoadAsync(scope.ServiceProvider);
+        }
+        finally { _busy = false; }
+    }
+
+    /// <summary>Como entregar el token y como usarlo (publicar un cerebro y subir una maqueta).</summary>
+    private IEnumerable<(string Title, string Snippet)> Snippets(string token)
+    {
+        yield return ("Guardar la URL y el token en el PC (PowerShell, una vez)",
+            $"[Environment]::SetEnvironmentVariable('ECOREX_PLATFORM_URL', '{BaseUrl}', 'User')\n" +
+            $"[Environment]::SetEnvironmentVariable('ECOREX_PLATFORM_TOKEN', '{token}', 'User')");
+        yield return ("Publicar un cerebro plantilla (desde docs/mcp/vault-tools)",
+            "python validar_vault.py\npython empaquetar_vault.py\npython publicar_cerebro.py --tema general");
+        yield return ("Subir una maqueta a una empresa (curl)",
+            $"curl -X POST \"{ApiUrl}/empresas/<empresa>/maquetas\" -H \"Authorization: Bearer $env:ECOREX_PLATFORM_TOKEN\" " +
+            "-F \"archivo=@maqueta.zip\" -F \"slug=mi-maqueta\" -F \"nombre=Mi maqueta\"");
+    }
+
+    private async Task Copy(string text)
+    {
+        try { await JS.InvokeVoidAsync("navigator.clipboard.writeText", text); } catch (JSException) { }
+    }
+}

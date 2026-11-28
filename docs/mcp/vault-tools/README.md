@@ -13,6 +13,7 @@ Viven en `docs/mcp/vault-tools/` (la spec decia `tools/vault-mcp/`, pero `tools/
 | `gen_referencia.py` | Regenera las notas `Referencia/` (T01..T09, M01, W01, Indice A-Z) desde el catalogo vivo y las specs en codigo de Maquetas/WhatsApp |
 | `validar_vault.py` | ASCII, enlaces `[[...]]`, datos privados y TODAS las llamadas de ejemplo contra los esquemas reales |
 | `empaquetar_vault.py` | Verifica titulos unicos y la nota de entrada, y arma el ZIP para el Super Admin |
+| `publicar_cerebro.py` | Importa el ZIP y PUBLICA el cerebro plantilla por la API de plataforma (ADR-0213), sin abrir el Super Admin |
 
 Archivos locales (terminan en `.local`, ignorados por git; NUNCA commitearlos):
 
@@ -35,8 +36,18 @@ python empaquetar_vault.py
 
 1. Actualiza a mano las notas que cambian de fondo (recetas, trampas, conteos de la nota `00 - LEEME PRIMERO`).
 2. Commit del vault.
-3. Super Admin: `/cerebros-plantilla` -> "Guia de uso de ECOREX por IA" -> importar el ZIP -> **Publicar**. Los
-   cerebros sembrados (bloqueados) se sincronizan y `guia_ecorex` sirve la version nueva.
+3. Publica por la API de plataforma (ADR-0213), sin navegador:
+
+   ```powershell
+   # una vez: token generado en Super Admin -> "Tokens de plataforma"
+   $env:ECOREX_PLATFORM_URL   = "https://<servidor>"
+   $env:ECOREX_PLATFORM_TOKEN = "<token de plataforma>"   # solo en la sesion/entorno, nunca en archivos
+   python publicar_cerebro.py --tema general              # importa + publica e imprime el reporte por empresa
+   ```
+
+   Los cerebros sembrados (bloqueados) se sincronizan y `guia_ecorex` sirve la version nueva. `--listar` muestra las
+   plantillas y su version; `--sin-publicar` solo importa. Alternativa manual: `/cerebros-plantilla` -> "Guia de uso
+   de ECOREX por IA" -> Notas -> importar el ZIP -> **Publicar** -> Confirmar.
 
 ## Cerebros por tema (ADR-0211)
 
@@ -54,6 +65,8 @@ python validar_vault.py --vault vault-mcp-flujos
 python validar_vault.py --vault vault-mcp-formularios
 python empaquetar_vault.py --vault vault-mcp-flujos          # -> salida.local/vault-mcp-flujos.zip
 python empaquetar_vault.py --vault vault-mcp-formularios     # -> salida.local/vault-mcp-formularios.zip
+python publicar_cerebro.py --tema flujos                     # importa + publica (API de plataforma, ADR-0213)
+python publicar_cerebro.py --tema formularios
 ```
 
 En `/cerebros-plantilla`: plantilla nueva (categoria Plataforma, bloqueada, todas las empresas), marcar "Es una guia de

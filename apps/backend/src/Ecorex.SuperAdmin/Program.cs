@@ -2488,6 +2488,8 @@ Ecorex.SuperAdmin.Endpoints.McpTablerosEndpoints.MapMcpTablerosEndpoints(app);
 Ecorex.SuperAdmin.Endpoints.McpWhatsAppEndpoints.MapMcpWhatsAppEndpoints(app);
 // ADR-0182: MCP de MAQUETAS para el PC local (mismo token personal integ:maqueta que la subida de versiones).
 Ecorex.SuperAdmin.Endpoints.McpMaquetasEndpoints.MapMcpMaquetasEndpoints(app);
+// ADR-0213: API de PLATAFORMA (token de plataforma): publicar cerebros plantilla y subir maquetas a una empresa.
+Ecorex.SuperAdmin.Endpoints.PlatformPublishEndpoints.MapPlatformPublishEndpoints(app);
 // Integracion maqueta (ADR-0176): POST /api/maqueta/solicitudes con token personal integ:maqueta + CORS propio.
 Ecorex.SuperAdmin.Endpoints.MaquetaSolicitudesEndpoints.MapMaquetaSolicitudesEndpoints(app);
 // ADR-0202: entrega de contenido de Formacion (recursos con rangos + wizard HTML con token firmado).

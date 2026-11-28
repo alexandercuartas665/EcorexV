@@ -27,6 +27,39 @@ public sealed record ReportAggregate(string FieldKey, ReportAggregateFunction Fu
 /// <summary>Orden por un campo.</summary>
 public sealed record ReportSort(string FieldKey, bool Descending = false);
 
+/// <summary>Un campo que se trae del lookup: clave del campo en la fuente del lookup -> alias en la fila unida.</summary>
+public sealed record ReportLookupBring(string Field, string Alias);
+
+/// <summary>
+/// Cruce DECLARATIVO con otra fuente del catalogo (misma semantica que <c>PanelLookup</c> de los paneles,
+/// ADR-0068): por cada fila de la fuente principal busca la fila del lookup cuya <see cref="Key"/> coincide con
+/// <see cref="MainKey"/> y le agrega los campos de <see cref="Bring"/> con su alias. Los alias se usan en el
+/// resto de la consulta (agrupar, sumar, filtrar) como cualquier campo. Ej.: monto (form:COT.tot_total) por
+/// etapa de la tarea (native:taskitem), cruzando Numero con Reference "T00016-1" via beforeDash.
+/// </summary>
+public sealed record ReportLookup
+{
+    /// <summary>Clave de la fuente del lookup en el catalogo (ej. "form:COT").</summary>
+    public required string SourceKey { get; init; }
+
+    /// <summary>Campo de la fuente PRINCIPAL que cruza (clave o nombre visible).</summary>
+    public required string MainKey { get; init; }
+
+    /// <summary>Campo del LOOKUP con el que se cruza (clave o nombre visible).</summary>
+    public required string Key { get; init; }
+
+    /// <summary>Normalizacion de ambas claves antes de comparar: "beforeDash" (lo anterior al primer '-') o nada.</summary>
+    public string? KeyTransform { get; init; }
+
+    /// <summary>Dedupe del lookup: si varias filas comparten este campo (revisiones), se conserva una.</summary>
+    public string? ReduceBy { get; init; }
+
+    /// <summary>Cual conservar al deduplicar: "latest" (la mas reciente, por defecto) o "first".</summary>
+    public string? ReduceKeep { get; init; }
+
+    public IReadOnlyList<ReportLookupBring> Bring { get; init; } = Array.Empty<ReportLookupBring>();
+}
+
 /// <summary>
 /// Especificacion declarativa de una consulta de reporte. Sin SQL: solo nombres logicos del catalogo.
 ///
@@ -66,6 +99,12 @@ public sealed record ReportQuerySpec
     /// agrupa por dia/semana/mes/trimestre/anio en vez del valor exacto ("ventas por mes"). Null = valor exacto.
     /// </summary>
     public ReportDatePeriod? GroupPeriod { get; init; }
+
+    /// <summary>
+    /// Cruces con otras fuentes (ver <see cref="ReportLookup"/>). Null = consulta de una sola fuente (lo clasico).
+    /// Con cruces, la fuente principal y cada lookup se leen en modo tabular y se unen/agrupan en memoria.
+    /// </summary>
+    public IReadOnlyList<ReportLookup>? Lookups { get; init; }
 
     public bool IsAggregated => GroupBy.Count > 0 || Aggregates.Count > 0;
 }

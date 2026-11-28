@@ -73,6 +73,78 @@
                     }
                 </select>
 
+                @if (FuentePrincipal is { } principal)
+                {
+                    @* Cruce declarativo (lookup): trae campos de otra fuente por una clave comun, p.ej. el monto de la
+                       cotizacion (form:COT) a cada tarea por su numero. Los campos traidos sirven de medida/dimension/filtro. *@
+                    @if (_cruces.Count == 0)
+                    {
+                        <button class="we-link" @onclick="AgregarCruce">+ Cruzar con otra fuente (traer un campo, p.ej. el monto)</button>
+                    }
+                    else
+                    {
+                        var cruce = _cruces[0];
+                        var fuenteCruce = Fuentes.FirstOrDefault(f => f.Key == cruce.SourceKey);
+                        <div class="we-cruce" style="border:1px dashed #c9ccda;border-radius:8px;padding:8px 10px;margin:6px 0;">
+                            <label class="we-lbl" style="margin-top:0;">Cruzar con</label>
+                            <select class="we-input" value="@cruce.SourceKey" @onchange="e => Cambiar(() => CruceFuente(e.Value?.ToString()))">
+                                <option value="">Elige la fuente a cruzar...</option>
+                                @foreach (var f in Fuentes.Where(f => f.Key != principal.Key && f.Kind != ReportSourceKind.External).OrderBy(f => f.DisplayName))
+                                {
+                                    <option value="@f.Key">@f.DisplayName</option>
+                                }
+                            </select>
+                            @if (fuenteCruce is { } fc)
+                            {
+                                <div class="we-row">
+                                    <select class="we-input" value="@cruce.MainKey" @onchange="e => Cambiar(() => SetCruce(cruce with { MainKey = e.Value?.ToString() ?? string.Empty }))">
+                                        <option value="">Campo de @principal.DisplayName...</option>
+                                        @foreach (var f in principal.Fields)
+                                        {
+                                            <option value="@f.Key">@f.DisplayName</option>
+                                        }
+                                    </select>
+                                    <span class="we-hint" style="align-self:center;">=</span>
+                                    <select class="we-input" value="@cruce.Key" @onchange="e => Cambiar(() => CruceClave(e.Value?.ToString()))">
+                                        <option value="">Campo de @fc.DisplayName...</option>
+                                        @foreach (var f in fc.Fields)
+                                        {
+                                            <option value="@f.Key">@f.DisplayName</option>
+                                        }
+                                    </select>
+                                </div>
+                                <label class="we-hint" style="display:flex;gap:6px;align-items:center;">
+                                    <input type="checkbox" checked="@(cruce.KeyTransform is not null)"
+                                           @onchange="e => Cambiar(() => SetCruce(cruce with { KeyTransform = e.Value is true ? ReportLookupJoin.Transformaciones[0] : null }))" />
+                                    Comparar solo lo anterior al guion (T00016-1 = T00016)
+                                </label>
+                                <label class="we-hint" style="display:flex;gap:6px;align-items:center;">
+                                    <input type="checkbox" checked="@(cruce.ReduceBy is not null)"
+                                           @onchange="e => Cambiar(() => SetCruce(cruce with { ReduceBy = e.Value is true ? cruce.Key : null, ReduceKeep = null }))" />
+                                    Si hay varias versiones, usar la mas reciente
+                                </label>
+                                <label class="we-lbl">Campos a traer</label>
+                                <div style="display:flex;flex-wrap:wrap;gap:4px 12px;max-height:120px;overflow:auto;">
+                                    @foreach (var f in fc.Fields.Where(f => f.Key != cruce.Key))
+                                    {
+                                        var campoCruce = f;
+                                        <label class="we-hint" style="display:flex;gap:4px;align-items:center;">
+                                            <input type="checkbox" checked="@cruce.Bring.Any(b => b.Field == campoCruce.Key)"
+                                                   @onchange="e => Cambiar(() => TraerCampo(campoCruce, e.Value is true))" />
+                                            @campoCruce.DisplayName
+                                        </label>
+                                    }
+                                </div>
+                            }
+                            @if (ErrorCruce is { } errCruce)
+                            {
+                                <p class="we-hint" style="color:#b42318;">@errCruce</p>
+                            }
+                            <button class="we-link" @onclick="QuitarCruce">Quitar cruce</button>
+                        </div>
+                    }
+                }
+
                 @if (Fuente is { } fuente)
                 {
                     <label class="we-lbl">Medida</label>
@@ -359,7 +431,8 @@
     private CancellationTokenSource? _cts;
     private readonly Guid _previewId = Guid.NewGuid();
 
-    private ReportSourceDescriptor? Fuente => Fuentes.FirstOrDefault(f => f.Key == _sourceKey);
+    /// <summary>Lo que ve el disenador: la fuente + los campos traidos por su cruce (si es valido).</summary>
+    private ReportSourceDescriptor? Fuente => WidgetDisenoMapper.FuenteConCruces(FuentePrincipal, CrucesCompletos, Fuentes).Fuente;
 
     private IIndicadorCurado? CuradoActual => Curados.FirstOrDefault(c => c.Key == _curadoKey);
 
@@ -410,6 +483,7 @@
                 _dimension2 = d.Dimension2;
                 _ordenarPorMedida = d.OrdenarPorMedida;
                 _filtros = d.Filtros.ToList();
+                _cruces = d.Cruces.ToList();
             }
         }
         else if (!string.IsNullOrWhiteSpace(FuenteInicial) && Fuentes.Any(f => f.Key == FuenteInicial))
@@ -579,9 +653,81 @@
         _ => "Series (opcional)"
     };
 
+    /// <summary>La fuente elegida, sin cruces.</summary>
+    private ReportSourceDescriptor? FuentePrincipal => Fuentes.FirstOrDefault(f => f.Key == _sourceKey);
+
+    private List<ReportLookup> _cruces = new();
+
+    /// <summary>Cruces listos (fuente, claves y al menos un campo a traer); uno a medio armar no cuenta.</summary>
+    private IReadOnlyList<ReportLookup> CrucesCompletos => _cruces
+        .Where(c => !string.IsNullOrWhiteSpace(c.SourceKey) && !string.IsNullOrWhiteSpace(c.MainKey)
+            && !string.IsNullOrWhiteSpace(c.Key) && c.Bring.Count > 0)
+        .ToList();
+
+    /// <summary>Error del cruce (alias repetido, campo inexistente...) para mostrarlo bajo la seccion.</summary>
+    private string? ErrorCruce => WidgetDisenoMapper.FuenteConCruces(FuentePrincipal, CrucesCompletos, Fuentes).Error;
+
+    private Task AgregarCruce() => Cambiar(() =>
+        _cruces = new List<ReportLookup> { new() { SourceKey = string.Empty, MainKey = string.Empty, Key = string.Empty } });
+
+    private Task QuitarCruce() => Cambiar(() =>
+    {
+        _cruces = new();
+        LimpiarCamposCruce();
+    });
+
+    private void SetCruce(ReportLookup c) => _cruces = new List<ReportLookup> { c };
+
+    private void CruceFuente(string? key)
+    {
+        SetCruce(new ReportLookup { SourceKey = key ?? string.Empty, MainKey = string.Empty, Key = string.Empty });
+        LimpiarCamposCruce();
+    }
+
+    private void CruceClave(string? key)
+    {
+        var c = _cruces[0];
+        SetCruce(c with { Key = key ?? string.Empty, ReduceBy = c.ReduceBy is null ? null : key });
+    }
+
+    /// <summary>Marca/desmarca un campo a traer. El alias es su nombre visible (sin chocar con la fuente principal).</summary>
+    private void TraerCampo(ReportField campo, bool traer)
+    {
+        var c = _cruces[0];
+        var lista = c.Bring.Where(b => b.Field != campo.Key).ToList();
+        if (traer)
+        {
+            var alias = campo.DisplayName.Trim();
+            if (FuentePrincipal?.FindField(alias) is not null || lista.Any(b => string.Equals(b.Alias, alias, StringComparison.OrdinalIgnoreCase)))
+            {
+                alias += " (cruce)";
+            }
+
+            lista.Add(new ReportLookupBring(campo.Key, alias));
+        }
+
+        SetCruce(c with { Bring = lista });
+        LimpiarCamposCruce();
+    }
+
+    /// <summary>Si la medida/dimension/filtro apuntaban a un campo traido que ya no esta, se limpian.</summary>
+    private void LimpiarCamposCruce()
+    {
+        if (Fuente is not { } f)
+        {
+            return;
+        }
+
+        if (_campoMedida is not null && f.FindField(_campoMedida) is null) { _campoMedida = null; }
+        if (_dimension is not null && f.FindField(_dimension) is null) { _dimension = null; }
+        if (_dimension2 is not null && f.FindField(_dimension2) is null) { _dimension2 = null; }
+        _filtros = _filtros.Where(x => f.FindField(x.Campo) is not null).ToList();
+    }
+
     private void CambiarFuente(string? key)
     {
         _sourceKey = string.IsNullOrEmpty(key) ? null : key;
+        _cruces = new();
         _campoMedida = null;
         _dimension = null;
         _dimension2 = null;
@@ -660,6 +806,7 @@
         Dimension = WidgetDisenoMapper.UsaCampoFecha(_tipo) ? null : _dimension,
         Dimension2 = WidgetDisenoMapper.UsaCampoFecha(_tipo) ? null : _dimension2,
         Filtros = _filtros.ToList(),
+        Cruces = CrucesCompletos,
         OrdenarPorMedida = _ordenarPorMedida,
         ColSpan = _colSpan,
         Config = _config with { Combinado = null }

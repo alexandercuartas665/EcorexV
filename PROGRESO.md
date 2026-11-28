@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-11-28 - Reportes: Excel en UNA hoja y con graficos nativos - v0.16.414 (rama feat/reportes-excel-una-hoja-graficos 6bf591c3)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5). SIN migracion. Pedido del usuario: el Excel de la galeria de reportes salia por partes (una hoja por widget) y sin graficos.
+- **Hecho**: ReportExcelExport arma UNA hoja "Reporte" (titulo, KPIs, cada widget como seccion apilada; numeros con miles, fechas reales) y ReportExcelCharts agrega graficos NATIVOS de Excel (DrawingML, SDK OpenXML transitivo de ClosedXML) ligados a las celdas: linea, barras horizontales, columnas, dona y pareto con eje secundario. SpecPanelRenderer marca el tipo de grafico de cada widget; la galeria pasa el nombre del reporte como titulo.
+- **Compatibilidad**: una sola tabla sin KPIs/titulo/grafico (descarga de registros del analisis) sigue como hoja plana.
+- **Puerta**: build Release 0 errores; format OK; Domain 35, Application 1881 (+1 neto, validacion de esquema OpenXML), SuperAdmin 339; Integration PG 465/465 (SQL Server en CI). Muestra abierta en Excel real por COM: 1 hoja, 5 graficos, sin reparacion. Sin E2E local: la copia local no tiene reportes de panel activos.
+- **Siguiente**: desplegar solo con OK del usuario y probar "Generar Excel" en un reporte real de prod.
+
 ## 2026-11-28 - Inicio: indicadores con graficas "Mi actividad" / "Actividad del equipo" - v0.16.413 (rama feat/inicio-mis-indicadores 73c682d0)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5). SIN migracion. Pedido del usuario: los KPIs del inicio estaban sueltos; mostrar tambien lo propio, por tablero, mensual y ultimos 7 dias con graficas.

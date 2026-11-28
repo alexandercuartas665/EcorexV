@@ -5,6 +5,7 @@ Uso (despues de validar_vault.py y empaquetar_vault.py):
     python publicar_cerebro.py --tema general          # guia_ecorex (salida.local/guia-ecorex-vault.zip)
     python publicar_cerebro.py --tema flujos           # salida.local/vault-mcp-flujos.zip
     python publicar_cerebro.py --tema formularios      # salida.local/vault-mcp-formularios.zip
+    python publicar_cerebro.py --tema marketing        # salida.local/vault-mcp-marketing.zip
     python publicar_cerebro.py --plantilla <id|slug> --zip ruta.zip
     python publicar_cerebro.py --tema general --sin-publicar   # solo importa las notas (no siembra)
     python publicar_cerebro.py --listar                # plantillas con su version y tema
@@ -20,6 +21,7 @@ ZIP_POR_TEMA = {
     "general": "guia-ecorex-vault.zip",
     "flujos": "vault-mcp-flujos.zip",
     "formularios": "vault-mcp-formularios.zip",
+    "marketing": "vault-mcp-marketing.zip",
 }
 
 

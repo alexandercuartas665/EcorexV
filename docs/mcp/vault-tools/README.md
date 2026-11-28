@@ -58,6 +58,7 @@ Ademas de la guia general hay cerebros especializados que `guia_ecorex` sirve co
 | general | `docs/vault-mcp-ecorex/` | "Guia de uso de ECOREX por IA" (tema general) | `gen_referencia.py` (catalogo vivo) |
 | flujos | `docs/vault-mcp-flujos/` | "Cerebro de flujos de ECOREX por IA" (tema flujos) | `gen_referencia_codigo.py --tema flujos` (lee el CODIGO) |
 | formularios | `docs/vault-mcp-formularios/` | "Cerebro de formularios de ECOREX por IA" (tema formularios) | `gen_referencia_codigo.py --tema formularios` (lee el CODIGO) |
+| marketing | `docs/vault-mcp-marketing/` | "Cerebro de marketing de ECOREX por IA" (tema marketing, ADR-0214) | `gen_referencia_codigo.py --tema marketing` (lee el CODIGO) |
 
 ```powershell
 python gen_referencia_codigo.py                              # regenera las referencias de todos los temas
@@ -67,6 +68,8 @@ python empaquetar_vault.py --vault vault-mcp-flujos          # -> salida.local/v
 python empaquetar_vault.py --vault vault-mcp-formularios     # -> salida.local/vault-mcp-formularios.zip
 python publicar_cerebro.py --tema flujos                     # importa + publica (API de plataforma, ADR-0213)
 python publicar_cerebro.py --tema formularios
+python validar_vault.py --vault vault-mcp-marketing
+python empaquetar_vault.py --vault vault-mcp-marketing       # -> salida.local/vault-mcp-marketing.zip
 ```
 
 En `/cerebros-plantilla`: plantilla nueva (categoria Plataforma, bloqueada, todas las empresas), marcar "Es una guia de

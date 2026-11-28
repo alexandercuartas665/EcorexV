@@ -32,6 +32,11 @@
 > WhatsApp, voz, canales, fallo, seguimiento con ventana, tope, traspaso por salida), ADR-0211 ola 3, total 232)
 > (addendum 2026-11-26: +2 de campo sobre ADR-0212: diseno_campo (estilo por control, mezcla) y renombrar_campo
 > (field_code en cascada con simulacion); campo_bloqueado pasa a IsReadOnly (no editable para todos), total 234)
+> (addendum 2026-11-28: +39 herramientas de MARKETING, ADR-0214, total 273: filtros del Cargador de contactos (6),
+> motor de acciones por filtro con pasos de correo y WhatsApp, revision previa y encendido con confirmar (12),
+> plantillas de correo (9) y plantillas WhatsApp (12); cerebro `tema: marketing`. Referencia completa generada del
+> codigo en `docs/vault-mcp-marketing/Referencia/MK11 - Referencia de herramientas de marketing.md`;
+> rama `feat/mcp-terminar-tarea`)
 > (rama `claude/mcp-autoria-flujos-formularios`, AUN NO integrada a main ni desplegada).
 > Mantener este archivo al dia cuando se agregue/quite una herramienta (lo protege la prueba
 > `McpCatalog_IsConsistent_AndEveryToolDispatches`).

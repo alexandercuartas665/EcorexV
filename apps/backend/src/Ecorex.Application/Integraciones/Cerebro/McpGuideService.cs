@@ -16,7 +16,7 @@ public static class McpGuideTopics
     public const string General = "general";
 
     /// <summary>Temas sugeridos en la consola (el servicio acepta cualquier slug valido).</summary>
-    public static readonly string[] Known = { General, "flujos", "formularios" };
+    public static readonly string[] Known = { General, "flujos", "formularios", "marketing" };
 
     /// <summary>Normaliza: null/vacio -> "general"; minusculas; solo [a-z0-9_] (1..40). Invalido -> null.</summary>
     public static string? Normalize(string? topic)

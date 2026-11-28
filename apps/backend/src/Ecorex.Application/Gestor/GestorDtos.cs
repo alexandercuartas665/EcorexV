@@ -135,6 +135,25 @@ public sealed record FiltroDto(
     int Crecimiento,
     IReadOnlyList<FiltroCriterio> Criterios);
 
+/// <summary>
+/// Vista previa de un segmento SIN enviar nada (ADR-0214, MCP de marketing). <see cref="Conteo"/> es lo que muestra
+/// el gestor (terceros + prospectos aun no promovidos); <see cref="AlcanceMotor"/> son SOLO los terceros no
+/// inactivos que cumplen: a ellos les envia el motor de acciones. <see cref="Correos"/> = correos normalizados del
+/// alcance (para cruzar bajas); <see cref="Muestra"/> = primeros contactos del alcance.
+/// </summary>
+public sealed record FiltroPreviewDto(
+    int Conteo,
+    int AlcanceMotor,
+    int ProspectosSinPromover,
+    int ConCorreo,
+    int ConTelefonoValido,
+    IReadOnlyList<string> Correos,
+    IReadOnlyList<FiltroMiembroDto> Muestra);
+
+/// <summary>Un contacto de la muestra de <see cref="FiltroPreviewDto"/>.</summary>
+public sealed record FiltroMiembroDto(
+    Guid Id, string Nombre, string? Empresa, string? Ciudad, string? Cargo, string? Correo, string? Telefono);
+
 /// <summary>Alta/edicion de un filtro dinamico.</summary>
 public sealed record SaveFiltroRequest(
     string Nombre,

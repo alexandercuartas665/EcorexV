@@ -841,6 +841,38 @@ public sealed class GestorContactosService : IGestorContactosService
         return CountDistinctMatching(rows, prospectos, criterios ?? Array.Empty<FiltroCriterio>());
     }
 
+    public async Task<FiltroPreviewDto> PreviewFiltroAsync(
+        IReadOnlyList<FiltroCriterio> criterios, int muestra = 10, CancellationToken cancellationToken = default)
+    {
+        // ADR-0214: mismo universo y mismo evaluador que el conteo del gestor y que el motor de acciones (una sola
+        // logica de filtrado). Los TERCEROS que cumplen son el alcance real del motor; los prospectos solo suman al
+        // conteo del gestor (el motor no les envia).
+        criterios ??= Array.Empty<FiltroCriterio>();
+        var rows = await LoadTerceroRowsAsync(cancellationToken);
+        var prospectos = await LoadProspectoRowsAsync(cancellationToken);
+        var hits = rows.Where(r => ContactFilterEvaluator.MatchesAll(r.Eval, criterios)).ToList();
+        var prospectoHits = prospectos.Count(p => p.TerceroId is null && ContactFilterEvaluator.MatchesAll(
+            new ContactFilterEvaluator.Row(
+                p.Nombre, p.Ciudad, null, p.Empresa, p.Cargo, TerceroPerfil.Ninguno, TerceroEstado.Activo),
+            criterios));
+        var correos = hits
+            .Select(h => (h.Eval.Correo ?? string.Empty).Trim().ToLowerInvariant())
+            .Where(c => c.Contains('@'))
+            .Distinct()
+            .ToList();
+        var take = Math.Clamp(muestra, 0, 50);
+        var sample = hits.Take(take).Select(h => new FiltroMiembroDto(
+            h.Id, h.Eval.Nombre, h.Eval.Empresa, h.Eval.Ciudad, h.Eval.Cargo, h.Eval.Correo, h.Eval.Telefono)).ToList();
+        return new FiltroPreviewDto(
+            Conteo: hits.Count + prospectoHits,
+            AlcanceMotor: hits.Count,
+            ProspectosSinPromover: prospectoHits,
+            ConCorreo: hits.Count(h => (h.Eval.Correo ?? string.Empty).Contains('@')),
+            ConTelefonoValido: hits.Count(h => PhoneNumber.ToE164(h.Eval.Telefono) is not null),
+            Correos: correos,
+            Muestra: sample);
+    }
+
     // ---- Demo seed (columnas por defecto compartidas) ----
 
     /// <summary>
@@ -916,6 +948,7 @@ public sealed class GestorContactosService : IGestorContactosService
             .Where(t => t.Estado != TerceroEstado.Inactivo)
             .Select(t => new
             {
+                t.Id,
                 t.Nombre,
                 t.Ciudad,
                 t.Vendedor,
@@ -932,7 +965,7 @@ public sealed class GestorContactosService : IGestorContactosService
                 EmpresaNombre = t.Empresa != null ? t.Empresa.Nombre : null
             })
             .ToListAsync(cancellationToken))
-            .Select(t => new TerceroRow(new ContactFilterEvaluator.Row(
+            .Select(t => new TerceroRow(t.Id, new ContactFilterEvaluator.Row(
                 t.Nombre, t.Ciudad, string.IsNullOrWhiteSpace(t.AsesorNombre) ? t.Vendedor : t.AsesorNombre,
                 t.Sector, t.Cargo, t.Perfiles, t.Estado,
                 TerceroFichaValues.Flatten(t.FichasJson),
@@ -1018,7 +1051,7 @@ public sealed class GestorContactosService : IGestorContactosService
     }
 
     /// <summary>Proyeccion en memoria de un tercero para evaluar los criterios de filtro.</summary>
-    private sealed record TerceroRow(ContactFilterEvaluator.Row Eval);
+    private sealed record TerceroRow(Guid Id, ContactFilterEvaluator.Row Eval);
 
     /// <summary>Proyeccion minima de un prospecto scrapeado para el conteo distinto (ver CountDistinctMatching).</summary>
     private sealed record ProspectoRow(

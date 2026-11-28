@@ -2,7 +2,7 @@
 """Genera la nota de REFERENCIA de un cerebro de tema leyendo los specs DIRECTAMENTE del codigo del MCP de tableros,
 asi la referencia no se desalinea del servidor aunque aun no este desplegado (ADR-0211).
 
-Uso: python gen_referencia_codigo.py --tema flujos|formularios   (sin --tema genera todos)
+Uso: python gen_referencia_codigo.py --tema flujos|formularios|marketing   (sin --tema genera todos)
 
 Entiende los esquemas escritos como raw string, como concatenacion de literales y constantes, y con el helper
 Obj(props, "req1", ...) de TableroMcpToolset.FormulariosConfig.cs."""
@@ -68,6 +68,40 @@ TEMAS = {
             ("Propiedades de campo", ["campo_bloqueado", "campo_oculto", "valor_por_defecto_dinamico",
                                       "permisos_campo_por_rol", "subformulario_de_campo", "diseno_campo",
                                       "renombrar_campo"]),
+        ],
+    },
+    "marketing": {
+        "files": ["TableroMcpToolset.Marketing.cs", "TableroMcpToolset.MarketingPlantillas.cs"],
+        "out": os.path.join("vault-mcp-marketing", "Referencia", "MK11 - Referencia de herramientas de marketing.md"),
+        "title": "MK11 - Referencia de herramientas de marketing",
+        "read_only": {"campos_filtro_contactos", "listar_filtros_contactos", "probar_filtro_contactos",
+                      "ver_acciones_filtro", "opciones_acciones_filtro", "revisar_acciones_filtro",
+                      "ultimas_ejecuciones_filtro", "listar_plantillas_correo", "ver_plantilla_correo",
+                      "recursos_plantilla_correo", "verificar_plantilla_correo", "vista_previa_plantilla_correo",
+                      "listar_plantillas_whatsapp", "ver_plantilla_whatsapp", "contexto_plantillas_whatsapp",
+                      "verificar_plantilla_whatsapp"},
+        "destructive": {"eliminar_filtro_contactos", "quitar_paso_accion", "archivar_plantilla_correo",
+                        "archivar_plantilla_whatsapp", "encender_acciones_filtro", "someter_plantilla_whatsapp",
+                        "prueba_plantilla_correo", "prueba_plantilla_whatsapp"},
+        "groups": [
+            ("Filtros de contactos (segmentos)", ["campos_filtro_contactos", "listar_filtros_contactos",
+                                                  "probar_filtro_contactos", "crear_filtro_contactos",
+                                                  "editar_filtro_contactos", "eliminar_filtro_contactos"]),
+            ("Motor de acciones: ver y revisar", ["ver_acciones_filtro", "opciones_acciones_filtro",
+                                                 "revisar_acciones_filtro", "ultimas_ejecuciones_filtro"]),
+            ("Motor de acciones: preparar pasos", ["agregar_paso_correo", "agregar_paso_whatsapp", "editar_paso_accion",
+                                                  "ventanas_paso_accion", "ordenar_pasos_accion", "quitar_paso_accion"]),
+            ("Motor de acciones: encender y apagar", ["encender_acciones_filtro", "apagar_acciones_filtro"]),
+            ("Plantillas de correo", ["listar_plantillas_correo", "ver_plantilla_correo", "recursos_plantilla_correo",
+                                      "verificar_plantilla_correo", "vista_previa_plantilla_correo",
+                                      "crear_plantilla_correo", "editar_plantilla_correo", "prueba_plantilla_correo",
+                                      "archivar_plantilla_correo"]),
+            ("Plantillas WhatsApp", ["listar_plantillas_whatsapp", "ver_plantilla_whatsapp",
+                                     "contexto_plantillas_whatsapp", "verificar_plantilla_whatsapp",
+                                     "crear_plantilla_whatsapp", "editar_plantilla_whatsapp",
+                                     "someter_plantilla_whatsapp", "estado_meta_plantilla_whatsapp",
+                                     "importar_plantillas_whatsapp", "prueba_plantilla_whatsapp",
+                                     "restaurar_plantilla_whatsapp", "archivar_plantilla_whatsapp"]),
         ],
     },
 }

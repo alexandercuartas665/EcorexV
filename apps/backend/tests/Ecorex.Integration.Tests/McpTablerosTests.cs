@@ -25,7 +25,7 @@ namespace Ecorex.Integration.Tests;
 /// - Flujo: una tarea con flujo en curso NO se mueve de columna a mano; se avanza con tomar_paso/completar_paso,
 ///   y la bitacora queda a nombre del usuario "(via IA)".
 /// </summary>
-public abstract class McpTablerosTestsBase
+public abstract partial class McpTablerosTestsBase
 {
     private const string FlowXml = """
         <?xml version="1.0" encoding="UTF-8"?>
@@ -1953,7 +1953,7 @@ public abstract class McpTablerosTestsBase
         EcorexDbContext ctx, ITenantContext tenantCtx, IFormAuthoringToolset? forms = null, IScrapeFlowService? scrape = null,
         bool withContainers = false, bool withAgents = false, IContenedorClasificacionService? clasificador = null,
         bool withReports = false, Ecorex.Application.DataContainers.IImportClassificationService? importClassify = null,
-        bool withFormConfig = false)
+        bool withFormConfig = false, bool withMarketing = false)
     {
         var engine = new WorkflowEngine(ctx, tenantCtx, new NoOpWorkflowRuleHook(), new NoOpTaskBroadcaster());
         var tasks = new TaskItemService(ctx, tenantCtx, new SequenceService(ctx, tenantCtx), engine, new NoOpEmailSender(), new NodeAssigneeResolver(ctx));
@@ -1979,13 +1979,16 @@ public abstract class McpTablerosTestsBase
         IAiAgentService? agents = withAgents ? new AiAgentService(ctx, tenant, new AuditWriter(ctx)) : null;
         var rep = withReports ? ReportServices(ctx, tenant) : default;
         var fc = withFormConfig ? FormConfigServices(ctx, tenant) : default;
+        var mk = withMarketing ? MarketingServices(ctx, tenant) : default;
         var toolset = new TableroMcpToolset(ctx, boards, tasks, inbox, terceros, new DirectorioToolset(terceros, ctx),
             new TerceroVinculoService(ctx, ctx, tenant), new TerceroFieldService(ctx, tenant), new RolService(ctx, tenant, new AuditWriter(ctx)),
             forms, flowDesign, engine, new WorkflowNodePolicyService(ctx, tenant), scrape, dataModel, dataImport, dataModule, menu, agents,
             clasificador,
             reportCatalog: rep.Catalog, reportData: rep.Data, reportDefs: rep.Defs, analisis: rep.Analisis, widgetRunner: rep.Runner,
             importClassify: importClassify,
-            rulesEngine: fc.Engine, ruleDocs: fc.Docs, formDefs: fc.Forms, formSnapshots: fc.Snapshots, formTokens: fc.Tokens);
+            rulesEngine: fc.Engine, ruleDocs: fc.Docs, formDefs: fc.Forms, formSnapshots: fc.Snapshots, formTokens: fc.Tokens,
+            gestor: mk.Gestor, contactFlows: mk.Flows, mailTemplates: mk.Mails, waTemplates: mk.Was, templateAgents: mk.Agents,
+            audit: withMarketing ? new AuditWriter(ctx) : null);
         return (boards, engine, toolset);
     }
 

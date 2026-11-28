@@ -403,6 +403,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     // ADR-0200 ola 3: cerebros plantilla de plataforma (Super Admin).
     public DbSet<BrainTemplate> BrainTemplates => Set<BrainTemplate>();
     public DbSet<BrainTemplateNote> BrainTemplateNotes => Set<BrainTemplateNote>();
+    public DbSet<PlatformApiToken> PlatformApiTokens => Set<PlatformApiToken>();
 
     /// <summary>
     /// Transaccion explicita para casos de uso multi-paso (IApplicationDbContext).
@@ -4169,6 +4170,18 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
                 .OnDelete(DeleteBehavior.Cascade);
         });
         modelBuilder.Entity<Brain>(b => b.HasIndex(x => new { x.TenantId, x.SourceTemplateId }));
+
+        // ADR-0213: tokens de la API de PLATAFORMA (sin tenant). Solo el hash SHA-256; el hash es UNICO porque el
+        // Bearer entrante resuelve al operador por el. Restrict al usuario: no se borra historia de auditoria.
+        modelBuilder.Entity<PlatformApiToken>(b =>
+        {
+            b.Property(x => x.Name).HasMaxLength(150).IsRequired();
+            b.Property(x => x.TokenHash).HasMaxLength(64).IsRequired();
+            b.Property(x => x.Scope).HasMaxLength(60).IsRequired();
+            b.HasIndex(x => x.TokenHash).IsUnique();
+            b.HasIndex(x => new { x.PlatformUserId, x.RevokedAt });
+            b.HasOne(x => x.PlatformUser).WithMany().HasForeignKey(x => x.PlatformUserId).OnDelete(DeleteBehavior.Restrict);
+        });
 
         // ADR-0202: modulo de Formacion. Curso = agregado (borrado logico); modulos/lecciones viven y mueren con el
         // curso (Cascade); el avance cuelga del curso y del usuario (Restrict al usuario: no se borra historia).

@@ -358,6 +358,8 @@ public static class DependencyInjection
         // ADR-0159: servidor MCP de TABLEROS para IAs externas (actua como el usuario dueno del token personal).
         // NO se registra como IAgentToolset: no entra al catalogo de los agentes internos ni al MCP de /api/mgmt.
         services.AddScoped<Mcp.IPersonalAccessTokenService, Mcp.PersonalAccessTokenService>();
+        // ADR-0213: tokens de la API de PLATAFORMA (publicar cerebros plantilla y subir maquetas sin la consola).
+        services.AddScoped<Platform.IPlatformApiTokenService, Platform.PlatformApiTokenService>();
         services.AddScoped<Mcp.ITableroMcpToolset, Mcp.TableroMcpToolset>();
         // ADR-0164: MCP de WhatsApp por linea Evolution (token personal mcp:whatsapp).
         services.AddScoped<Mcp.IWhatsAppMcpToolset, Mcp.WhatsAppMcpToolset>();

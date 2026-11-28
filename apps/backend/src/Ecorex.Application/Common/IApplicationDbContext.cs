@@ -61,6 +61,7 @@ public interface IApplicationDbContext
     DbSet<CursoIntento> CursoIntentos => throw new NotSupportedException();
     DbSet<BrainTemplate> BrainTemplates => throw new NotSupportedException();
     DbSet<BrainTemplateNote> BrainTemplateNotes => throw new NotSupportedException();
+    DbSet<PlatformApiToken> PlatformApiTokens => throw new NotSupportedException();
     DbSet<TemplateAsset> TemplateAssets { get; }
     DbSet<AiAgent> AiAgents { get; }
     DbSet<AiAgentResource> AiAgentResources { get; }

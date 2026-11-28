@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-11-28 - Libros de indicadores: cruce declarativo de fuentes en un widget (monto x etapa) - v0.16.415 (rama feat/libro-widget-lookup 3a578a7a)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5). SIN migracion. Pedido: un widget de libro "monto por estado" identico al panel por spec de "monto por estado" (etapa en la tarea, monto en un modulo de formulario). ADR-0158 addendum (e).
+- **Hecho**: opcion (1) lookup declarativo. ReportQuerySpec.Lookups (null = clasico, JSON de widgets existentes sin cambio). ReportDataSource resuelve el cruce: valida contra el descriptor unido, lee principal y cada lookup por su fuente (filtro de tenant), une en memoria con la semantica del panel (ReportLookupJoin: trim + beforeDash, dedupe latest, primera coincidencia) y agrupa con InMemoryReportEngine. Editor de widget con seccion "Cruzar con otra fuente"; alias como medida/dimension/filtro.
+- **Puerta**: build Release 0 errores; format OK; Domain 35, Application 1889 (+8), SuperAdmin 339; Integration PG 469/469 (+4) y la clase dual nueva tambien en SQL Server local 4/4. UI validada en local (Actividades x Directorio con vista previa).
+- **Siguiente**: con OK del usuario desplegar y crear el widget en el libro del cliente y compararlo con su panel.
+
 ## 2026-11-28 - Reportes: Excel en UNA hoja y con graficos nativos - v0.16.414 (rama feat/reportes-excel-una-hoja-graficos 6bf591c3)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5). SIN migracion. Pedido del usuario: el Excel de la galeria de reportes salia por partes (una hoja por widget) y sin graficos.

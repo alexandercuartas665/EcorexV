@@ -33,6 +33,9 @@ public sealed record WidgetDiseno
 
     public IReadOnlyList<WidgetFiltroDiseno> Filtros { get; init; } = Array.Empty<WidgetFiltroDiseno>();
 
+    /// <summary>Cruces con otras fuentes (lookup declarativo): sus alias se usan como medida, dimension o filtro.</summary>
+    public IReadOnlyList<ReportLookup> Cruces { get; init; } = Array.Empty<ReportLookup>();
+
     /// <summary>true = ordena por la medida de mayor a menor; false = por la dimension (eje cronologico).</summary>
     public bool OrdenarPorMedida { get; init; } = true;
 
@@ -213,8 +216,34 @@ public static class WidgetDisenoMapper
             Filters = d.Filtros.Select(ToFilter).ToList(),
             GroupBy = grupos,
             Aggregates = new[] { agg },
-            Sort = orden
+            Sort = orden,
+            Lookups = d.Cruces.Count > 0 ? d.Cruces.ToList() : null
         };
+    }
+
+    /// <summary>
+    /// Fuente que ve el disenador: la principal mas los alias de sus cruces (para elegir medida/dimension/filtro
+    /// sobre campos traidos). Sin cruces = la misma fuente. Si un cruce es invalido devuelve la principal y el error.
+    /// </summary>
+    public static (ReportSourceDescriptor? Fuente, string? Error) FuenteConCruces(
+        ReportSourceDescriptor? principal, IReadOnlyList<ReportLookup> cruces, IReadOnlyList<ReportSourceDescriptor> catalogo)
+    {
+        if (principal is null || cruces.Count == 0)
+        {
+            return (principal, null);
+        }
+
+        try
+        {
+            var plan = ReportLookupJoin.Planear(principal, cruces
+                .Select(c => (c, catalogo.FirstOrDefault(f => string.Equals(f.Key, c.SourceKey, StringComparison.OrdinalIgnoreCase))))
+                .ToList());
+            return (plan.Descriptor, null);
+        }
+        catch (ReportValidationException ex)
+        {
+            return (principal, ex.Message);
+        }
     }
 
     public static ReportFilter ToFilter(WidgetFiltroDiseno f) => f.Operador switch
@@ -244,6 +273,7 @@ public static class WidgetDisenoMapper
                 f.FieldKey, f.Operator,
                 f.Operator == ReportFilterOperator.In ? string.Join(", ", f.Values) : f.Values.ElementAtOrDefault(0),
                 f.Values.ElementAtOrDefault(1))).ToList() ?? new List<WidgetFiltroDiseno>(),
+            Cruces = spec?.Lookups?.ToList() ?? new List<ReportLookup>(),
             OrdenarPorMedida = spec is null || spec.Sort.Count == 0 || !string.Equals(spec.Sort[0].FieldKey, dim, StringComparison.OrdinalIgnoreCase),
             ColSpan = w.ColSpan,
             Config = WidgetConfig.Leer(w.ConfigJson)
@@ -309,7 +339,7 @@ public static class WidgetDisenoMapper
                 errores.Add("El mapa de calor necesita un segundo campo para las columnas.");
             }
         }
-        else if (fuente.Kind != ReportSourceKind.Native)
+        else if (fuente.Kind != ReportSourceKind.Native && d.Cruces.Count == 0)
         {
             errores.Add("Esta fuente solo admite una agrupacion.");
         }

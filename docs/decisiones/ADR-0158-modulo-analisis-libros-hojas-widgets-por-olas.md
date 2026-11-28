@@ -463,3 +463,30 @@ a resolver el token en cada consulta de registros: si se revoco, vencio o se apa
 enlace ya no permite ver los registros" aunque la pagina siga abierta. El detalle usa los mismos filtros que
 el grafico (incluidos los filtros fijos de la hoja, addendum c) y las filas no abren la tarea ni el tercero
 (eso exige sesion); si se permite la descarga a Excel de esas filas.
+
+### Addendum 2026-11-28 (e) - Cruce declarativo de fuentes en un widget (monto x etapa)
+
+Peticion: un widget de libro "monto por estado" igual al panel "Pipeline comercial - monto por estado" de AGRO.
+La etapa vive en la tarea (`native:taskitem`) y el monto en el modulo COT (`form:COT`, `tot_total`); el widget era
+UNA fuente sin join y el combinado (Ola 5) solo da totales/formula, no barras agrupadas.
+
+**Opciones:** (1) lookup declarativo como el PanelSpec dentro de la consulta del widget; (2) combinado con
+group-by sobre la medida unida. **Decision: (1).** Reusa la semantica ya probada del panel y sirve a cualquier
+consumidor del motor, no solo al libro.
+
+- `ReportQuerySpec.Lookups` (opcional, null = consulta clasica; sin cruces el JSON guardado no cambia):
+  `ReportLookup { SourceKey, MainKey, Key, KeyTransform (beforeDash), ReduceBy, ReduceKeep (latest|first),
+  Bring[ {Field, Alias} ] }`. Hasta 3 cruces.
+- `ReportDataSource` resuelve el cruce en el choke point: valida el spec contra el descriptor UNIDO (campos de la
+  fuente + alias), lee la principal en modo tabular con SUS filtros, lee cada lookup (cada lectura por su fuente =
+  filtro global de tenant, el cruce nunca sale del tenant), une en memoria (`ReportLookupJoin`, misma
+  normalizacion que `SpecPanelRenderer`: trim + beforeDash en ambas claves, dedupe latest por
+  TransactionDate/SubmittedAt/CreatedAt, primera coincidencia gana) y agrupa/agrega con `InMemoryReportEngine`
+  (o `ReportPeriodGrouping` si agrupa por periodo). Los filtros sobre alias se aplican despues del cruce.
+  Fuentes externas no admiten cruces.
+- Editor de widget: seccion "Cruzar con otra fuente" (fuente, campo = campo, "antes del guion", "version mas
+  reciente", campos a traer). Los alias aparecen como medida, dimension y filtro.
+- Pruebas: unitarias del cruce y del diseno; integracion DUAL (PG + SQL Server) con el caso AGRO (tareas x COT,
+  revision mas reciente, filtro por tablero, filtro por alias, KPI total, aislamiento cross-tenant).
+- Limites: las selecciones por clic sobre una dimension que es alias no se cruzan a otros widgets (se avisan
+  como "sin aplicar"); las sugerencias de valores de filtro no se ofrecen para alias.

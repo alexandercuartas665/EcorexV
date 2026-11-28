@@ -63,6 +63,12 @@ public sealed class ReportDataSource : IReportDataSource
         var descriptor = await _catalog.GetSourceAsync(spec.SourceKey, ct)
             ?? throw new ReportValidationException($"Fuente reportable desconocida: '{spec.SourceKey}'.");
 
+        // Cruces declarativos (lookup): se resuelven aqui, igual para todo consumidor (libros, MCP, ...).
+        if (spec.Lookups is { Count: > 0 })
+        {
+            return await QueryWithLookupsAsync(spec, descriptor, effectiveCtx, tenantId, ct);
+        }
+
         ValidateAgainstCatalog(spec, descriptor);
 
         // Agrupar por PERIODO (ADR-0206): la fuente entrega la consulta tabular (fecha + medidos) y se agrupa aqui,
@@ -74,6 +80,76 @@ public sealed class ReportDataSource : IReportDataSource
         }
 
         return await DispatchAsync(descriptor, spec, effectiveCtx, tenantId, ct);
+    }
+
+    /// <summary>
+    /// Consulta con cruces (ADR-0158, monto x etapa): valida el spec contra el descriptor UNIDO (campos de la fuente
+    /// + alias de los cruces), lee la fuente principal en modo tabular con SUS filtros (los de alias se aplican
+    /// despues), lee cada lookup, une en memoria con la semantica del panel y agrupa/agrega con el motor comun.
+    /// Cada lectura pasa por su propia fuente (filtro global de tenant), asi que el cruce nunca sale del tenant.
+    /// </summary>
+    private async Task<ReportDataSet> QueryWithLookupsAsync(
+        ReportQuerySpec spec, ReportSourceDescriptor principal, ReportContext effectiveCtx, Guid tenantId, CancellationToken ct)
+    {
+        var cruces = new List<(ReportLookup, ReportSourceDescriptor?)>(spec.Lookups!.Count);
+        foreach (var l in spec.Lookups!)
+        {
+            cruces.Add((l, string.IsNullOrWhiteSpace(l.SourceKey) ? null : await _catalog.GetSourceAsync(l.SourceKey, ct)));
+        }
+
+        var plan = ReportLookupJoin.Planear(principal, cruces);
+        var core = spec with { Lookups = null };
+        ValidateAgainstCatalog(core, plan.Descriptor);
+
+        var filtrosPrincipal = core.Filters.Where(f => !plan.EsAlias(f.FieldKey)).ToList();
+        var filtrosAlias = core.Filters.Where(f => plan.EsAlias(f.FieldKey)).ToList();
+
+        // Campos de la fuente principal que hacen falta para agrupar/medir/ordenar/proyectar y para cruzar.
+        var necesarios = new List<string>();
+        void Add(string? k)
+        {
+            if (!string.IsNullOrWhiteSpace(k) && principal.FindField(k) is { } f
+                && !necesarios.Contains(f.Key, StringComparer.OrdinalIgnoreCase))
+            {
+                necesarios.Add(f.Key);
+            }
+        }
+
+        if (!core.IsAggregated && core.Fields.Count == 0)
+        {
+            foreach (var f in principal.Fields) { Add(f.Key); }
+        }
+
+        foreach (var k in core.Fields) { Add(k); }
+        foreach (var k in core.GroupBy) { Add(k); }
+        foreach (var a in core.Aggregates) { Add(a.FieldKey); }
+        foreach (var s in core.Sort) { Add(s.FieldKey); }
+        foreach (var c in plan.Cruces) { Add(c.CampoPrincipal); }
+
+        var datosPrincipal = await DispatchAsync(principal, new ReportQuerySpec
+        {
+            SourceKey = principal.Key,
+            Fields = necesarios,
+            Filters = filtrosPrincipal,
+            Inputs = core.Inputs
+        }, effectiveCtx, tenantId, ct);
+
+        var datosCruces = new List<ReportDataSet>(plan.Cruces.Count);
+        foreach (var c in plan.Cruces)
+        {
+            datosCruces.Add(await DispatchAsync(c.Fuente, ReportLookupJoin.ConsultaDelCruce(c), effectiveCtx, tenantId, ct));
+        }
+
+        var filas = ReportLookupJoin.Unir(plan, datosPrincipal, datosCruces);
+        var resto = core with { Filters = filtrosAlias };
+
+        if (resto.GroupPeriod is ReportDatePeriod period && resto.GroupBy.Count == 1)
+        {
+            var tabular = Sources.InMemoryReportEngine.Run(plan.Descriptor, filas, ReportPeriodGrouping.TabularFor(resto));
+            return ReportPeriodGrouping.Aggregate(tabular, resto, plan.Descriptor.FindField(resto.GroupBy[0])!, period, effectiveCtx.TenantZone);
+        }
+
+        return Sources.InMemoryReportEngine.Run(plan.Descriptor, filas, resto);
     }
 
     private async Task<ReportDataSet> DispatchAsync(

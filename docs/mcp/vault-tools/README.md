@@ -72,9 +72,16 @@ python validar_vault.py --vault vault-mcp-marketing
 python empaquetar_vault.py --vault vault-mcp-marketing       # -> salida.local/vault-mcp-marketing.zip
 ```
 
-En `/cerebros-plantilla`: plantilla nueva (categoria Plataforma, bloqueada, todas las empresas), marcar "Es una guia de
-los MCP" con el **tema** correspondiente, importar su ZIP y Publicar. Una guia por tema: marcar otra del mismo tema
-desmarca la anterior. Cada cerebro de tema tiene su propia nota `00 - LEEME PRIMERO`.
+La plantilla se puede crear por la API (ADR-0213/0214), sin abrir la consola: `--crear --nombre` la crea (bloqueada,
+todas las empresas, marcada como guia MCP del tema) si aun no existe, y enseguida importa y publica:
+
+```powershell
+python publicar_cerebro.py --tema marketing --crear --nombre "Cerebro de marketing de ECOREX por IA"
+```
+
+Alternativa manual en `/cerebros-plantilla`: plantilla nueva (categoria Plataforma, bloqueada, todas las empresas),
+marcar "Es una guia de los MCP" con el **tema** correspondiente, importar su ZIP y Publicar. Una guia por tema: marcar
+otra del mismo tema desmarca la anterior. Cada cerebro de tema tiene su propia nota `00 - LEEME PRIMERO`.
 
 Reglas: la nota `00 - LEEME PRIMERO` no se renombra (`guia_ecorex` la usa como entrada); titulos unicos en todo el
 vault (el importador ignora carpetas); solo ASCII; nada de tokens, ids de empresa ni datos de clientes.

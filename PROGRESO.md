@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-11-29 - API de plataforma: crear cerebro plantilla desde cero por API (addendum ADR-0213) - rama feat/mcp-terminar-tarea, SIN desplegar
+
+Agente: ECOREX.mcp (Claude Opus 4.8). SIN migracion. Pedido del usuario: que la API de plataforma deje crear cerebros desde cero (y maquetas) sin abrir el Super Admin, para operar mas manos libres. Paso 1 de ADR-0213 ya validado contra prod (v0.16.417): el token de plataforma resuelve y GET cerebros-plantilla lista general/flujos/formularios.
+- **Trae**: POST /api/platform/cerebros-plantilla (JSON: nombre + descripcion/bloqueado/destino/destinos/guiaMcp/tema) que crea la plantilla con IBrainTemplateService.SaveAsync(null, ...) y, si guiaMcp, la marca como guia MCP del tema con SetMcpGuideAsync (una guia por tema). Guardia anti-duplicado por slug: si ya existe responde 409 con el id. Auditado platform.api.cerebro.crear. publicar_cerebro.py gana --crear --nombre: crea la plantilla del tema si falta y enseguida importa+publica en un comando. Maquetas ya creaba desde cero (el endpoint de subir crea el proyecto si el slug no existe); no cambia.
+- **Tests**: PlatformApiTests.Cerebro_CrearComoGuiaDeTema_YUnaPorTema (dual): crear + marcar guia de tema, una guia por tema (la segunda del mismo tema desmarca la primera), otro tema no la toca, auditoria cerebro.plantilla.crear. Gate local: build Debug de la solucion 0 errores; Integration PG PlatformApiTests 4/4; dotnet format OK en los archivos tocados. SQL Server en CI.
+- **Siguiente**: integrar + desplegar (ECOREX.desarrollo, SIN migracion; deploy solo con OK del usuario por version). Tras el deploy, en un comando: publicar_cerebro.py --tema marketing --crear --nombre "Cerebro de marketing de ECOREX por IA" (crea la plantilla + importa + publica), y republicar la guia general.
+
 ## 2026-11-28 - MCP de MARKETING (ADR-0214): filtros del Cargador de contactos, motor de acciones, plantillas de correo y WhatsApp + cerebro `marketing` - rama feat/mcp-terminar-tarea, SIN desplegar
 
 Agente: ECOREX.mcp (Claude Opus 5.5). SIN migracion. Pedido del usuario: manejar por MCP el Cargador de contactos (crear filtros y preparar acciones sobre ellos) y las plantillas de correo y WhatsApp, con un cerebro guia nuevo "marketing". Decisiones (AskUserQuestion): encender el motor SI, con confirmar=true y revision sin bloqueos; someter a Meta y pruebas SI con confirmar=true; pasos de correo y WhatsApp en v1; se desarrolla en esta rama.

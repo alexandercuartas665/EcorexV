@@ -6,6 +6,8 @@ Uso (despues de validar_vault.py y empaquetar_vault.py):
     python publicar_cerebro.py --tema flujos           # salida.local/vault-mcp-flujos.zip
     python publicar_cerebro.py --tema formularios      # salida.local/vault-mcp-formularios.zip
     python publicar_cerebro.py --tema marketing        # salida.local/vault-mcp-marketing.zip
+    python publicar_cerebro.py --tema marketing --crear --nombre "Cerebro de marketing de ECOREX por IA"
+                                                       # crea la plantilla (guia MCP del tema) si no existe, luego importa+publica
     python publicar_cerebro.py --plantilla <id|slug> --zip ruta.zip
     python publicar_cerebro.py --tema general --sin-publicar   # solo importa las notas (no siembra)
     python publicar_cerebro.py --listar                # plantillas con su version y tema
@@ -51,6 +53,9 @@ def main():
     ap.add_argument("--tema", choices=sorted(ZIP_POR_TEMA))
     ap.add_argument("--plantilla", help="id o slug del cerebro plantilla (en vez de --tema)")
     ap.add_argument("--zip", help="ZIP del vault (por defecto el de salida.local/ segun el tema)")
+    ap.add_argument("--crear", action="store_true",
+                    help="crear la plantilla (guia MCP del tema) si no existe; requiere --tema y --nombre")
+    ap.add_argument("--nombre", help="nombre de la plantilla a crear con --crear")
     ap.add_argument("--sin-publicar", action="store_true", help="solo importar las notas, no sembrar")
     ap.add_argument("--listar", action="store_true", help="listar las plantillas y salir")
     a = ap.parse_args()
@@ -71,9 +76,18 @@ def main():
         ref = a.plantilla
     elif a.tema:
         guias = [p for p in plantillas if p.get("guia_mcp") and (p.get("tema") or "general") == a.tema]
-        if len(guias) != 1:
-            sys.exit("No hay una (y solo una) plantilla marcada como guia MCP del tema '%s'. Usa --plantilla." % a.tema)
-        ref = guias[0]["id"]
+        if len(guias) == 0 and a.crear:
+            if not a.nombre:
+                sys.exit("--crear requiere --nombre (el nombre de la plantilla a crear).")
+            cuerpo = json.dumps({"nombre": a.nombre, "guiaMcp": True, "tema": a.tema,
+                                 "bloqueado": True, "destino": "all"}).encode("utf-8")
+            c = llamar("POST", api + "/cerebros-plantilla", token, cuerpo, "application/json")
+            print("Plantilla creada: %s (tema=%s) id=%s" % (c.get("nombre"), c.get("tema"), c.get("plantilla")))
+            ref = c["plantilla"]
+        elif len(guias) != 1:
+            sys.exit("No hay una (y solo una) plantilla marcada como guia MCP del tema '%s'. Usa --plantilla o --crear --nombre." % a.tema)
+        else:
+            ref = guias[0]["id"]
     else:
         sys.exit("Indica --tema o --plantilla (o --listar).")
 

@@ -23,4 +23,7 @@ public interface IWhatsAppLineService
 
     /// <summary>Asigna (o desasigna con null) la linea a un usuario del tenant. Devuelve null si la linea no existe o el usuario no pertenece al tenant.</summary>
     Task<WhatsAppLineDto?> AssignAsync(Guid lineId, Guid? tenantUserId, Guid actorUserId, CancellationToken cancellationToken = default);
+
+    /// <summary>ADR-0215: URL del webhook de una linea Gupshup (con su secreto) para pegarla en el panel de Gupshup.</summary>
+    Task<GupshupWebhookInfo> GetGupshupWebhookAsync(Guid lineId, CancellationToken cancellationToken = default);
 }

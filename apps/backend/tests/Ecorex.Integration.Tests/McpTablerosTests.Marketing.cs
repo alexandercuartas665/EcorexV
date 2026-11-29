@@ -249,7 +249,7 @@ public abstract partial class McpTablerosTestsBase
     {
         var links = new MkLinks();
         var was = new WhatsAppTemplateService(ctx, tenant, new AuditWriter(ctx), TimeProvider.System,
-            Unused<IYCloudApiClient>(), new PlainSecrets(), Unused<IWhatsAppConnectorService>());
+            Unused<IYCloudApiClient>(), new PlainSecrets(), Unused<IWhatsAppConnectorService>(), Unused<IGupshupApiClient>());
         var agents = new ITemplateAgentToolset[]
         {
             new EmailTemplateAgentToolset(ctx, tenant, new NoOpEmailSender(), links, new EmailBrandService(ctx, tenant, links)),

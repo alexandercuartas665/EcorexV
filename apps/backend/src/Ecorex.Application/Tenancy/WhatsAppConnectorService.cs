@@ -19,6 +19,7 @@ public sealed class WhatsAppConnectorService : IWhatsAppConnectorService
     private readonly TimeProvider _timeProvider;
     private readonly IHttpClientFactory _httpFactory;
     private readonly Notifications.ITemplateMediaStore _mediaStore;
+    private readonly IGupshupApiClient _gupshup;
 
     public WhatsAppConnectorService(
         IApplicationDbContext db,
@@ -30,7 +31,8 @@ public sealed class WhatsAppConnectorService : IWhatsAppConnectorService
         IAuditWriter audit,
         TimeProvider timeProvider,
         IHttpClientFactory httpFactory,
-        Notifications.ITemplateMediaStore mediaStore)
+        Notifications.ITemplateMediaStore mediaStore,
+        IGupshupApiClient gupshup)
     {
         _db = db;
         _tenantContext = tenantContext;
@@ -42,6 +44,7 @@ public sealed class WhatsAppConnectorService : IWhatsAppConnectorService
         _timeProvider = timeProvider;
         _httpFactory = httpFactory;
         _mediaStore = mediaStore;
+        _gupshup = gupshup;
     }
 
     public async Task<EvolutionServerSettingDto> GetServerAsync(CancellationToken cancellationToken = default)
@@ -159,6 +162,44 @@ public sealed class WhatsAppConnectorService : IWhatsAppConnectorService
             return new LineConnectResult(true, null, null); // sin QR
         }
 
+        // Linea Gupshup (BSP oficial, ADR-0215): no hay QR. Validar credenciales y, en partner, registrar el webhook.
+        if (line.Provider == WhatsAppProvider.Gupshup)
+        {
+            var gs = GupshupCredsOf(line);
+            if (gs is null) { return new LineConnectResult(false, null, GupshupMissing(line)); }
+            var check = await _gupshup.CheckAsync(gs, cancellationToken);
+            var nowG = _timeProvider.GetUtcNow();
+            if (!check.IsValid)
+            {
+                line.Status = WhatsAppLineStatus.Failed;
+                line.LastStatusAt = nowG;
+                await _db.SaveChangesAsync(cancellationToken);
+                return new LineConnectResult(false, null, check.Error ?? "No se pudo validar la linea con Gupshup.");
+            }
+            line.Status = WhatsAppLineStatus.Connected;
+            line.LastStatusAt = nowG;
+            line.LastConnectedAt = nowG;
+            if (string.IsNullOrWhiteSpace(line.PhoneNumber)) { line.PhoneNumber = "+" + gs.SourcePhone; }
+
+            // Partner: la suscripcion del webhook se registra por API (best-effort; si falla, la pantalla de Lineas
+            // muestra la URL para configurarla a mano). Self-serve: siempre a mano en el panel de Gupshup.
+            string? webhookNote = null;
+            if (gs.IsPartner)
+            {
+                var url = await GupshupWebhookUrlAsync(line, cancellationToken);
+                if (url is null) { webhookNote = "sin URL publica de webhooks"; }
+                else
+                {
+                    var wh = await _gupshup.SetWebhookAsync(gs, url, cancellationToken);
+                    webhookNote = wh.IsSuccess ? "webhook registrado" : $"webhook no registrado: {wh.Error}";
+                }
+            }
+            _audit.Write(actorUserId, "whatsapp-line.connect", nameof(WhatsAppLine), line.Id,
+                previousValue: null, newValue: new { provider = "Gupshup", mode = gs.Mode, appId = gs.AppId, webhook = webhookNote }, tenantId: line.TenantId);
+            await _db.SaveChangesAsync(cancellationToken);
+            return new LineConnectResult(true, null, null); // sin QR
+        }
+
         var server = await ResolveServerAsync(cancellationToken);
         if (server is null)
         {
@@ -239,6 +280,23 @@ public sealed class WhatsAppConnectorService : IWhatsAppConnectorService
                 line.Status = mappedY;
                 line.LastStatusAt = now;
                 if (mappedY == WhatsAppLineStatus.Connected) { line.LastConnectedAt = now; }
+                await _db.SaveChangesAsync(cancellationToken);
+            }
+            return Map(line);
+        }
+
+        if (line.Provider == WhatsAppProvider.Gupshup)
+        {
+            var gs = GupshupCredsOf(line);
+            if (gs is null) { return Map(line); }
+            var check = await _gupshup.CheckAsync(gs, cancellationToken);
+            var mappedG = check.IsValid ? WhatsAppLineStatus.Connected : WhatsAppLineStatus.Failed;
+            if (mappedG != line.Status)
+            {
+                var now = _timeProvider.GetUtcNow();
+                line.Status = mappedG;
+                line.LastStatusAt = now;
+                if (mappedG == WhatsAppLineStatus.Connected) { line.LastConnectedAt = now; }
                 await _db.SaveChangesAsync(cancellationToken);
             }
             return Map(line);
@@ -384,6 +442,13 @@ public sealed class WhatsAppConnectorService : IWhatsAppConnectorService
             var r = await _ycloud.SendTextAsync(key, line.YCloudPhoneNumberId!, digits, text.Trim(), cancellationToken);
             (ok, error, messageId) = (r.IsSuccess, r.Error, r.MessageId);
         }
+        else if (line.Provider == WhatsAppProvider.Gupshup)
+        {
+            var gs = GupshupCredsOf(line);
+            if (gs is null) { return new LineSendResult(false, GupshupMissing(line)); }
+            var r = await _gupshup.SendTextAsync(gs, digits, text.Trim(), cancellationToken);
+            (ok, error, messageId) = (r.IsSuccess, r.Error, r.MessageId);
+        }
         else
         {
             var server = await ResolveServerAsync(cancellationToken);
@@ -425,6 +490,19 @@ public sealed class WhatsAppConnectorService : IWhatsAppConnectorService
             var key = YCloudApiKey(line);
             if (key is null || string.IsNullOrWhiteSpace(line.YCloudPhoneNumberId)) { return new LineSendResult(false, "Faltan la API key o el emisor de la linea YCloud."); }
             var r = await _ycloud.SendTemplateAsync(key, line.YCloudPhoneNumberId!, digits, templateName.Trim(), lang, bodyParams, headerMediaType, headerMediaUrl, headerMediaFileName, urlButtons, cancellationToken);
+            (ok, error, messageId) = (r.IsSuccess, r.Error, r.MessageId);
+        }
+        else if (line.Provider == WhatsAppProvider.Gupshup)
+        {
+            var gs = GupshupCredsOf(line);
+            if (gs is null) { return new LineSendResult(false, GupshupMissing(line)); }
+            // Self-serve envia por el UUID de Gupshup de la plantilla (ProviderTemplateId, lo deja el import/someter).
+            var name = templateName.Trim();
+            var templateId = await _db.WhatsAppTemplates.IgnoreQueryFilters().AsNoTracking()
+                .Where(t => t.TenantId == line.TenantId && t.Name == name && t.Language == lang && t.IsActive)
+                .Select(t => t.ProviderTemplateId)
+                .FirstOrDefaultAsync(cancellationToken);
+            var r = await _gupshup.SendTemplateAsync(gs, digits, name, templateId, lang, bodyParams, headerMediaType, headerMediaUrl, headerMediaFileName, urlButtons, cancellationToken);
             (ok, error, messageId) = (r.IsSuccess, r.Error, r.MessageId);
         }
         else if (line.Provider == WhatsAppProvider.Evolution)
@@ -474,7 +552,7 @@ public sealed class WhatsAppConnectorService : IWhatsAppConnectorService
         }
         else
         {
-            return new LineSendResult(false, "El envio de plantilla por esta linea no esta soportado (usa YCloud o Evolution).");
+            return new LineSendResult(false, "El envio de plantilla por esta linea no esta soportado (usa YCloud, Gupshup o Evolution).");
         }
 
         _audit.Write(actorUserId, "whatsapp-line.template-send", nameof(WhatsAppLine), line.Id,
@@ -554,6 +632,31 @@ public sealed class WhatsAppConnectorService : IWhatsAppConnectorService
             return new LineSendResult(yr.IsSuccess, yr.Error, yr.MessageId);
         }
 
+        if (line.Provider == WhatsAppProvider.Gupshup)
+        {
+            // Igual que YCloud: Gupshup descarga la media por URL PUBLICA (no acepta base64).
+            var gs = GupshupCredsOf(line);
+            if (gs is null) { return new LineSendResult(false, GupshupMissing(line)); }
+            byte[] gsBytes;
+            try { gsBytes = Convert.FromBase64String(base64); }
+            catch { return new LineSendResult(false, "El adjunto no es base64 valido."); }
+            var gsName = string.IsNullOrWhiteSpace(fileName) ? $"archivo-{Guid.NewGuid():N}" : fileName!;
+            var gsUrl = await _mediaStore.PublishAsync(gsBytes, gsName, cancellationToken);
+            if (string.IsNullOrWhiteSpace(gsUrl))
+            {
+                return new LineSendResult(false,
+                    "No se pudo publicar el archivo a una URL publica para Gupshup (falta ECOREX_PUBLIC_BASE_URL o el almacen de medios).");
+            }
+            if (gsUrl.Contains("localhost", StringComparison.OrdinalIgnoreCase) || gsUrl.Contains("127.0.0.1"))
+            {
+                return new LineSendResult(false,
+                    $"La URL publica del archivo apunta a localhost ({gsUrl}); Gupshup/Meta no la pueden descargar. Configura ECOREX_PUBLIC_BASE_URL con un dominio accesible desde internet.");
+            }
+            var gr = await _gupshup.SendMediaAsync(gs, digits, mediaType, gsUrl, string.IsNullOrWhiteSpace(caption) ? null : caption,
+                mediaType == MessageMediaType.Document ? gsName : null, cancellationToken);
+            return new LineSendResult(gr.IsSuccess, gr.Error, gr.MessageId);
+        }
+
         var server = await ResolveServerAsync(cancellationToken);
         if (server is null) { return new LineSendResult(false, "No hay servidor Evolution configurado."); }
         var (baseUrl, apiKey) = server.Value;
@@ -584,9 +687,9 @@ public sealed class WhatsAppConnectorService : IWhatsAppConnectorService
             return new LineSendResult(rc.Ok, rc.Error, rc.MessageId);
         }
 
-        if (line.Provider == WhatsAppProvider.YCloud)
+        if (line.Provider is WhatsAppProvider.YCloud or WhatsAppProvider.Gupshup)
         {
-            return new LineSendResult(false, "YCloud no soporta el envio de ubicacion en este corte.");
+            return new LineSendResult(false, $"{WhatsAppProviderRules.Label(line.Provider)} no soporta el envio de ubicacion en este corte.");
         }
 
         var server = await ResolveServerAsync(cancellationToken);
@@ -616,7 +719,7 @@ public sealed class WhatsAppConnectorService : IWhatsAppConnectorService
         if (string.IsNullOrWhiteSpace(messageId)) { return new LineSendResult(false, "El mensaje no tiene id de WhatsApp (no se puede eliminar para todos)."); }
         var line = await _db.WhatsAppLines.IgnoreQueryFilters().FirstOrDefaultAsync(l => l.Id == lineId, cancellationToken);
         if (line is null) { return new LineSendResult(false, "La linea no existe."); }
-        if (line.Provider == WhatsAppProvider.Cloud) { return new LineSendResult(false, "Meta Cloud no permite eliminar mensajes; solo lineas Evolution."); }
+        if (line.Provider != WhatsAppProvider.Evolution) { return new LineSendResult(false, $"{WhatsAppProviderRules.Label(line.Provider)} no permite eliminar mensajes; solo lineas Evolution."); }
         if (line.Status != WhatsAppLineStatus.Connected) { return new LineSendResult(false, "La linea no esta conectada."); }
         var server = await ResolveServerAsync(cancellationToken);
         if (server is null) { return new LineSendResult(false, "No hay servidor Evolution configurado."); }
@@ -652,9 +755,17 @@ public sealed class WhatsAppConnectorService : IWhatsAppConnectorService
             return new LineSendResult(yr.IsSuccess, yr.Error);
         }
 
+        if (line.Provider == WhatsAppProvider.Gupshup)
+        {
+            var gs = GupshupCredsOf(line);
+            if (gs is null) { return new LineSendResult(false, GupshupMissing(line)); }
+            var gr = await _gupshup.SendReactionAsync(gs, digits, externalMessageId, emoji, cancellationToken);
+            return new LineSendResult(gr.IsSuccess, gr.Error);
+        }
+
         if (line.Provider != WhatsAppProvider.Evolution)
         {
-            return new LineSendResult(false, "Las reacciones por id solo aplican a lineas Evolution o YCloud en este corte.");
+            return new LineSendResult(false, "Las reacciones por id solo aplican a lineas Evolution, YCloud o Gupshup en este corte.");
         }
         var server = await ResolveServerAsync(cancellationToken);
         if (server is null) { return new LineSendResult(false, "No hay servidor Evolution configurado."); }
@@ -675,6 +786,12 @@ public sealed class WhatsAppConnectorService : IWhatsAppConnectorService
         // lineId ya viene resuelto en el tenant correcto.
         var line = await _db.WhatsAppLines.IgnoreQueryFilters().FirstOrDefaultAsync(l => l.Id == lineId, cancellationToken);
         if (line is null) { return new WhatsAppDeliveryProbeResult(false, null, null, null, "La linea no existe."); }
+        if (line.Provider == WhatsAppProvider.Gupshup)
+        {
+            // Gupshup no expone consulta de mensaje por id: el motivo de la falla llega en el webhook (message-event
+            // failed con code + reason) y se guarda en ese momento (ADR-0215).
+            return new WhatsAppDeliveryProbeResult(false, null, null, null, "Gupshup no permite consultar un mensaje por id; el motivo llega por el webhook.");
+        }
         if (line.Provider != WhatsAppProvider.YCloud)
         {
             return new WhatsAppDeliveryProbeResult(false, null, null, null, "La consulta de estado por id solo aplica a lineas YCloud.");
@@ -723,6 +840,33 @@ public sealed class WhatsAppConnectorService : IWhatsAppConnectorService
         if (string.IsNullOrWhiteSpace(line.YCloudApiKeyEncrypted)) { return null; }
         try { return _secretProtector.Unprotect(line.YCloudApiKeyEncrypted!); }
         catch { return null; }
+    }
+
+    // Credenciales Gupshup de la linea (secreto descifrado), o null si falta algo obligatorio del modo.
+    private GupshupCreds? GupshupCredsOf(WhatsAppLine line)
+    {
+        if (string.IsNullOrWhiteSpace(line.GupshupApiKeyEncrypted) || string.IsNullOrWhiteSpace(line.GupshupAppId)
+            || string.IsNullOrWhiteSpace(line.GupshupSourcePhone)) { return null; }
+        var mode = GupshupModes.Normalize(line.GupshupMode);
+        if (mode == GupshupModes.SelfServe && string.IsNullOrWhiteSpace(line.GupshupAppName)) { return null; }
+        try { return new GupshupCreds(mode, line.GupshupAppId!, line.GupshupAppName, line.GupshupSourcePhone!, _secretProtector.Unprotect(line.GupshupApiKeyEncrypted!)); }
+        catch { return null; }
+    }
+
+    private static string GupshupMissing(WhatsAppLine line) =>
+        GupshupModes.Normalize(line.GupshupMode) == GupshupModes.Partner
+            ? "Faltan el App ID, el numero emisor o el token de la linea Gupshup (partner)."
+            : "Faltan el App ID, el nombre de la app, el numero emisor o la API key de la linea Gupshup.";
+
+    // URL del webhook de la linea Gupshup (con su secreto), o null si no hay base publica / secreto.
+    private async Task<string?> GupshupWebhookUrlAsync(WhatsAppLine line, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(line.GupshupWebhookTokenEncrypted)) { return null; }
+        string token;
+        try { token = _secretProtector.Unprotect(line.GupshupWebhookTokenEncrypted!); }
+        catch { return null; }
+        var publicBase = await GupshupWebhook.PublicBaseAsync(_db, ct);
+        return publicBase is null ? null : GupshupWebhook.BuildUrl(publicBase, line.Id, token);
     }
 
     public async Task<int> ApplyWebhookToConnectedLinesAsync(Guid actorUserId, CancellationToken cancellationToken = default)
@@ -896,8 +1040,5 @@ public sealed class WhatsAppConnectorService : IWhatsAppConnectorService
         return value.Length <= 4 ? "****" : $"{new string('*', Math.Min(value.Length - 4, 8))}{value[^4..]}";
     }
 
-    private static WhatsAppLineDto Map(WhatsAppLine l) =>
-        new(l.Id, l.InstanceName, l.PhoneNumber, l.Status, l.AssignedToTenantUserId, l.LastConnectedAt, l.LastStatusAt,
-            l.Provider, l.CloudPhoneNumberId, l.CloudBusinessAccountId, !string.IsNullOrEmpty(l.CloudAccessTokenEncrypted),
-            l.YCloudPhoneNumberId, l.YCloudWabaId, !string.IsNullOrEmpty(l.YCloudApiKeyEncrypted));
+    private static WhatsAppLineDto Map(WhatsAppLine l) => WhatsAppLineService.Map(l);
 }

@@ -29,7 +29,8 @@ public sealed class WhatsAppLineService : IWhatsAppLineService
             .OrderBy(l => l.InstanceName)
             .Select(l => new WhatsAppLineDto(l.Id, l.InstanceName, l.PhoneNumber, l.Status, l.AssignedToTenantUserId, l.LastConnectedAt, l.LastStatusAt,
                 l.Provider, l.CloudPhoneNumberId, l.CloudBusinessAccountId, l.CloudAccessTokenEncrypted != null,
-                l.YCloudPhoneNumberId, l.YCloudWabaId, l.YCloudApiKeyEncrypted != null))
+                l.YCloudPhoneNumberId, l.YCloudWabaId, l.YCloudApiKeyEncrypted != null,
+                l.GupshupMode, l.GupshupAppId, l.GupshupAppName, l.GupshupSourcePhone, l.GupshupApiKeyEncrypted != null))
             .ToListAsync(cancellationToken);
     }
 
@@ -59,6 +60,18 @@ public sealed class WhatsAppLineService : IWhatsAppLineService
                 ? _secretProtector.Protect(request.YCloudApiKey.Trim())
                 : null
         };
+        if (request.Provider == WhatsAppProvider.Gupshup)
+        {
+            // ADR-0215: modo de cuenta + app + emisor; API key/token y el secreto del webhook cifrados en reposo.
+            line.GupshupMode = GupshupModes.Normalize(request.GupshupMode);
+            line.GupshupAppId = Clean(request.GupshupAppId);
+            line.GupshupAppName = line.GupshupMode == GupshupModes.SelfServe ? Clean(request.GupshupAppName) : null;
+            line.GupshupSourcePhone = YCloudNumber(request.GupshupSourcePhone);
+            line.GupshupApiKeyEncrypted = string.IsNullOrWhiteSpace(request.GupshupApiKey)
+                ? null
+                : _secretProtector.Protect(request.GupshupApiKey.Trim());
+            line.GupshupWebhookTokenEncrypted = _secretProtector.Protect(GupshupWebhook.NewToken());
+        }
         _db.WhatsAppLines.Add(line);
 
         _audit.Write(actorUserId, "whatsapp-line.create", nameof(WhatsAppLine), line.Id,
@@ -161,10 +174,32 @@ public sealed class WhatsAppLineService : IWhatsAppLineService
         return Map(line);
     }
 
-    private static WhatsAppLineDto Map(WhatsAppLine l) =>
+    public async Task<GupshupWebhookInfo> GetGupshupWebhookAsync(Guid lineId, CancellationToken cancellationToken = default)
+    {
+        // CON filtro global: solo lineas del tenant activo.
+        var line = await _db.WhatsAppLines.AsNoTracking().FirstOrDefaultAsync(l => l.Id == lineId, cancellationToken);
+        if (line is null || line.Provider != WhatsAppProvider.Gupshup)
+        {
+            return new GupshupWebhookInfo(null, "La linea no es de Gupshup.");
+        }
+        if (string.IsNullOrWhiteSpace(line.GupshupWebhookTokenEncrypted))
+        {
+            return new GupshupWebhookInfo(null, "La linea no tiene secreto de webhook; vuelve a crearla.");
+        }
+        string token;
+        try { token = _secretProtector.Unprotect(line.GupshupWebhookTokenEncrypted!); }
+        catch { return new GupshupWebhookInfo(null, "No se pudo leer el secreto del webhook de la linea."); }
+        var publicBase = await GupshupWebhook.PublicBaseAsync(_db, cancellationToken);
+        return publicBase is null
+            ? new GupshupWebhookInfo(null, "No hay URL publica de webhooks: configurala en Webhooks (produccion) o activa el tunel (desarrollo).")
+            : new GupshupWebhookInfo(GupshupWebhook.BuildUrl(publicBase, line.Id, token), null);
+    }
+
+    internal static WhatsAppLineDto Map(WhatsAppLine l) =>
         new(l.Id, l.InstanceName, l.PhoneNumber, l.Status, l.AssignedToTenantUserId, l.LastConnectedAt, l.LastStatusAt,
             l.Provider, l.CloudPhoneNumberId, l.CloudBusinessAccountId, !string.IsNullOrEmpty(l.CloudAccessTokenEncrypted),
-            l.YCloudPhoneNumberId, l.YCloudWabaId, !string.IsNullOrEmpty(l.YCloudApiKeyEncrypted));
+            l.YCloudPhoneNumberId, l.YCloudWabaId, !string.IsNullOrEmpty(l.YCloudApiKeyEncrypted),
+            l.GupshupMode, l.GupshupAppId, l.GupshupAppName, l.GupshupSourcePhone, !string.IsNullOrEmpty(l.GupshupApiKeyEncrypted));
 
     private static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 

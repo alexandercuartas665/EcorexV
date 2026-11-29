@@ -17,7 +17,7 @@ public class WhatsAppTemplateStatusSyncTests
         WhatsAppTemplateStatus status = WhatsAppTemplateStatus.Submitted, string? providerId = null)
         => new() { Name = name, Language = lang, Status = status, ProviderTemplateId = providerId, BodyText = "Hola {{nombre}}" };
 
-    private static YCloudTemplateStatus Remote(string status, string name = "aviso_prueba", string lang = "es",
+    private static WhatsAppRemoteTemplate Remote(string status, string name = "aviso_prueba", string lang = "es",
         string? id = "tpl-1", string? reason = null)
         => new(name, lang, status, id, reason, BodyText: "Hola {{1}}");
 

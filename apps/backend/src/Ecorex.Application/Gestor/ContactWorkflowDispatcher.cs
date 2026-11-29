@@ -396,7 +396,7 @@ public sealed class ContactWorkflowDispatcher : IContactWorkflowDispatcher
         }
 
         // YCloud/Cloud: fuera de la ventana de 24 h Meta solo acepta plantillas APROBADAS.
-        if (line.Provider is WhatsAppProvider.YCloud or WhatsAppProvider.Cloud)
+        if (Ecorex.Application.Tenancy.WhatsAppProviderRules.IsMetaLine(line.Provider))
         {
             return await SendWhatsAppTemplateAsync(wa, line.Id, phone, contact, actor, cancellationToken);
         }

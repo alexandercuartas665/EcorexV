@@ -108,7 +108,17 @@ public sealed class WhatsAppTemplateAgentToolset : ITemplateAgentToolset
             case "list_whatsapp_context":
                 {
                     var lines = await _db.WhatsAppLines.AsNoTracking()
-                        .Select(l => new { l.Id, l.InstanceName, l.PhoneNumber, l.Provider, l.Status, YCloud = l.YCloudWabaId != null && l.YCloudApiKeyEncrypted != null })
+                        .Select(l => new
+                        {
+                            l.Id,
+                            l.InstanceName,
+                            l.PhoneNumber,
+                            l.Provider,
+                            l.Status,
+                            YCloud = l.YCloudWabaId != null && l.YCloudApiKeyEncrypted != null,
+                            // ADR-0215: solo Gupshup PARTNER crea plantillas por API (self-serve se crea en su panel).
+                            GupshupPartner = l.GupshupMode == Ecorex.Domain.Entities.GupshupModes.Partner && l.GupshupApiKeyEncrypted != null
+                        })
                         .ToListAsync(cancellationToken);
                     return Ok(new
                     {
@@ -119,7 +129,8 @@ public sealed class WhatsAppTemplateAgentToolset : ITemplateAgentToolset
                             telefono = l.PhoneNumber,
                             proveedor = l.Provider.ToString(),
                             estado = l.Status.ToString(),
-                            somete_a_meta = l.Provider == WhatsAppProvider.YCloud && l.YCloud,
+                            somete_a_meta = (l.Provider == WhatsAppProvider.YCloud && l.YCloud)
+                                || (l.Provider == WhatsAppProvider.Gupshup && l.GupshupPartner),
                         }),
                         variables_motor = new[] { "nombre (o cliente)", "empresa", "cargo", "ciudad", "correo", "telefono" },
                         nota = "Las variables con esos nombres se llenan solas desde el contacto en el motor de acciones; otras se mapean a mano en el paso.",
@@ -240,9 +251,9 @@ public sealed class WhatsAppTemplateAgentToolset : ITemplateAgentToolset
             submitted = true,
             estado = r.Value.Status.ToString(),
             proveedor = r.Value.Provider?.ToString(),
-            nota = r.Value.Provider == WhatsAppProvider.YCloud
+            nota = Ecorex.Application.Tenancy.WhatsAppProviderRules.IsBsp(r.Value.Provider)
                 ? "Quedo en revision de Meta. El sistema consulta el estado solo cada 10 minutos; usa check_meta_status para verlo ya."
-                : "La linea no es YCloud: no hay revision de Meta.",
+                : "La linea no es YCloud ni Gupshup: no hay revision de Meta.",
         });
     }
 

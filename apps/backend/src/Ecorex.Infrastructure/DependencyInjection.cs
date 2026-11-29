@@ -127,6 +127,9 @@ public static class DependencyInjection
         services.AddHttpClient<Ecorex.Application.Admin.IEvolutionApiClient, Evolution.EvolutionApiClient>();
         services.AddHttpClient<Ecorex.Application.Tenancy.IWhatsAppCloudClient, WhatsAppCloud.WhatsAppCloudClient>();
         services.AddHttpClient<Ecorex.Application.Tenancy.IYCloudApiClient, YCloud.YCloudApiClient>();
+        // Gupshup (ADR-0215): el cache guarda el token de app acunado desde un Universal Token (partner).
+        services.AddMemoryCache();
+        services.AddHttpClient<Ecorex.Application.Tenancy.IGupshupApiClient, Gupshup.GupshupApiClient>();
         services.AddHttpClient<Ecorex.Application.Voice.IRetellApiClient, Retell.RetellApiClient>();
         services.AddHttpClient<Ecorex.Application.Tenancy.ITelegramClient, Telegram.TelegramBotClient>();
         // Timeout por LLAMADA al proveedor de IA: sin el, el HttpClient usa 100s por defecto y, con la

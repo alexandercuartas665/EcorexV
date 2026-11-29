@@ -913,7 +913,7 @@
     // ---- Paso WhatsApp ----
 
     private static bool RequiresTemplate(WhatsAppProvider provider)
-        => provider is WhatsAppProvider.YCloud or WhatsAppProvider.Cloud;
+        => Ecorex.Application.Tenancy.WhatsAppProviderRules.IsMetaLine(provider);
 
     private static string LineLabel(WhatsAppLineDto l)
     {

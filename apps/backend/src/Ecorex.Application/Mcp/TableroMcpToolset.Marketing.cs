@@ -403,7 +403,7 @@ public sealed partial class TableroMcpToolset
                 telefono = l.PhoneNumber,
                 proveedor = l.Provider.ToString(),
                 estado = l.Status.ToString(),
-                exige_plantilla_aprobada = l.Provider is WhatsAppProvider.YCloud or WhatsAppProvider.Cloud
+                exige_plantilla_aprobada = Ecorex.Application.Tenancy.WhatsAppProviderRules.IsMetaLine(l.Provider)
             }),
             plantillas_whatsapp = was.Select(t => new
             {
@@ -743,10 +743,10 @@ public sealed partial class TableroMcpToolset
                             : lines.FirstOrDefault(l => l.Status == WhatsAppLineStatus.Connected);
                         if (line is null) { block.Add(lineId is null ? "No hay linea WhatsApp conectada." : "La linea WhatsApp del paso ya no existe."); break; }
                         if (line.Status != WhatsAppLineStatus.Connected) { block.Add($"La linea '{line.InstanceName}' no esta conectada ({line.Status})."); }
-                        if (line.Provider is WhatsAppProvider.YCloud or WhatsAppProvider.Cloud)
+                        if (Ecorex.Application.Tenancy.WhatsAppProviderRules.IsMetaLine(line.Provider))
                         {
                             var tpl = wa?.PlantillaId is Guid pid ? was.FirstOrDefault(t => t.Id == pid) : null;
-                            if (tpl is null) { block.Add("La linea es YCloud/Cloud: el paso necesita una plantilla aprobada."); break; }
+                            if (tpl is null) { block.Add("La linea es oficial de Meta (YCloud/Gupshup/Cloud): el paso necesita una plantilla aprobada."); break; }
                             if (!tpl.IsActive) { block.Add($"La plantilla '{tpl.Name}' esta archivada."); }
                             if (tpl.Status != WhatsAppTemplateStatus.Approved) { block.Add($"La plantilla '{tpl.Name}' no esta aprobada por Meta ({tpl.Status})."); }
                             if (WhatsAppTemplateComponents.MediaHeaderFormat(tpl.HeaderType) is not null && string.IsNullOrWhiteSpace(tpl.HeaderMediaUrl))
@@ -764,7 +764,7 @@ public sealed partial class TableroMcpToolset
                         }
                         else if (string.IsNullOrWhiteSpace(wa?.Texto))
                         {
-                            block.Add("La linea no es YCloud: el paso necesita 'texto'.");
+                            block.Add("La linea no es oficial de Meta (YCloud/Gupshup/Cloud): el paso necesita 'texto'.");
                         }
                         break;
                     }
@@ -915,7 +915,7 @@ public sealed partial class TableroMcpToolset
             }
         }
 
-        var meta = line.Provider is WhatsAppProvider.YCloud or WhatsAppProvider.Cloud;
+        var meta = Ecorex.Application.Tenancy.WhatsAppProviderRules.IsMetaLine(line.Provider);
         if (Str(args, "plantilla") is { } tkey)
         {
             var tpls = await _db.WhatsAppTemplates.AsNoTracking()

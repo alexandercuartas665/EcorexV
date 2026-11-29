@@ -146,9 +146,9 @@ public abstract class WhatsAppTemplatesTestsBase
 
         // Meta devuelve el MISMO cuerpo en posicionales (aprobada) y ademas otra plantilla con cuerpo distinto.
         var fake = new ListingYCloudClient(
-            new YCloudTemplateStatus("aviso_pedido", "es", "APPROVED", "tpl-1", null, "UTILITY",
+            new WhatsAppRemoteTemplate("aviso_pedido", "es", "APPROVED", "tpl-1", null, "UTILITY",
                 BodyText: "Llego el pedido {{1}}.\r\n\r\nTarea creada: {{2}}. Revisalo pronto.", VariableExamples: ["1501", "T1"]));
-        var report = await RunAsync(seed, s => s.ImportFromYCloudAsync(ycLineId), fake);
+        var report = await RunAsync(seed, s => s.ImportFromProviderAsync(ycLineId), fake);
         Assert.True(report.IsOk, report.Error);
 
         var dto = await RunAsync(seed, s => s.GetAsync(created.Value!.Id));
@@ -159,12 +159,96 @@ public abstract class WhatsAppTemplatesTestsBase
 
         // Si en Meta el cuerpo cambio de verdad, se toma el de Meta (posicional).
         var changed = new ListingYCloudClient(
-            new YCloudTemplateStatus("aviso_pedido", "es", "APPROVED", "tpl-1", null, "UTILITY",
+            new WhatsAppRemoteTemplate("aviso_pedido", "es", "APPROVED", "tpl-1", null, "UTILITY",
                 BodyText: "Otro texto {{1}}.", VariableExamples: ["x"]));
-        await RunAsync(seed, s => s.ImportFromYCloudAsync(ycLineId), changed);
+        await RunAsync(seed, s => s.ImportFromProviderAsync(ycLineId), changed);
         var dto2 = await RunAsync(seed, s => s.GetAsync(created.Value!.Id));
         Assert.Equal("Otro texto {{1}}.", dto2!.BodyText);
         Assert.Equal(["1"], dto2.Variables.Select(v => v.Token).ToArray());
+    }
+
+    [Fact]
+    public async Task ImportFromProvider_Gupshup_GuardaElIdDeGupshup_YSyncPendingActualizaElEstado()
+    {
+        var seed = await SeedTenantAsync("WA Import Gupshup");
+        var gsLineId = Guid.CreateVersion7();
+        await using (var ctx = _fixture.CreateContext(seed.TenantId))
+        {
+            ctx.WhatsAppLines.Add(new WhatsAppLine
+            {
+                Id = gsLineId,
+                TenantId = seed.TenantId,
+                InstanceName = "Linea Gupshup",
+                Provider = WhatsAppProvider.Gupshup,
+                GupshupMode = GupshupModes.SelfServe,
+                GupshupAppId = "app-123",
+                GupshupAppName = "MiApp",
+                GupshupSourcePhone = "573001112233",
+                GupshupApiKeyEncrypted = "api-key",
+            });
+            await ctx.SaveChangesAsync();
+        }
+
+        var first = new ListingGupshupClient(
+            new WhatsAppRemoteTemplate("aviso_cita", "es", "APPROVED", "gs-uuid-1", null, "UTILITY",
+                BodyText: "Hola {{1}}, tu cita es el {{2}}.", VariableExamples: ["Ana", "lunes"]),
+            new WhatsAppRemoteTemplate("promo_mes", "es", "PENDING", "gs-uuid-2", null, "MARKETING", BodyText: "Oferta del mes"));
+        var report = await RunAsync(seed, s => s.ImportFromProviderAsync(gsLineId), gupshup: first);
+        Assert.True(report.IsOk, report.Error);
+        Assert.Equal(2, report.Value!.Imported);
+        // El cliente recibio las credenciales de la linea (modo self-serve, App ID y emisor).
+        Assert.Equal("app-123", first.LastCreds!.AppId);
+        Assert.Equal(GupshupModes.SelfServe, first.LastCreds.Mode);
+        Assert.Equal("573001112233", first.LastCreds.SourcePhone);
+
+        var list = await RunAsync(seed, s => s.ListAsync());
+        var cita = Assert.Single(list, t => t.Name == "aviso_cita");
+        Assert.Equal(WhatsAppProvider.Gupshup, cita.Provider);
+        Assert.Equal("gs-uuid-1", cita.ProviderTemplateId);
+        Assert.Equal(WhatsAppTemplateStatus.Approved, cita.Status);
+        var promo = Assert.Single(list, t => t.Name == "promo_mes");
+        Assert.Equal(WhatsAppTemplateStatus.Submitted, promo.Status);
+
+        // Meta aprueba la pendiente: el barrido de pendientes (worker) la toma tambien en Gupshup.
+        var later = new ListingGupshupClient(
+            new WhatsAppRemoteTemplate("promo_mes", "es", "APPROVED", "gs-uuid-2", null, "MARKETING", BodyText: "Oferta del mes"));
+        var tenants = await RunAsync(seed, s => s.FindTenantsWithPendingTemplatesAsync());
+        Assert.Contains(seed.TenantId, tenants);
+        var sync = await RunAsync(seed, s => s.SyncPendingAsync(), gupshup: later);
+        Assert.True(sync.IsOk, sync.Error);
+        Assert.Single(sync.Value!.Changes);
+        var promo2 = await RunAsync(seed, s => s.GetAsync(promo.Id));
+        Assert.Equal(WhatsAppTemplateStatus.Approved, promo2!.Status);
+    }
+
+    [Fact]
+    public async Task Submit_GupshupSelfServe_PideCrearlaEnElPanel_SinCambiarElEstado()
+    {
+        var seed = await SeedTenantAsync("WA Submit Gupshup");
+        var gsLineId = Guid.CreateVersion7();
+        await using (var ctx = _fixture.CreateContext(seed.TenantId))
+        {
+            ctx.WhatsAppLines.Add(new WhatsAppLine
+            {
+                Id = gsLineId,
+                TenantId = seed.TenantId,
+                InstanceName = "Gupshup SS",
+                Provider = WhatsAppProvider.Gupshup,
+                GupshupMode = GupshupModes.SelfServe,
+                GupshupAppId = "app-9",
+                GupshupAppName = "App9",
+                GupshupSourcePhone = "57300",
+                GupshupApiKeyEncrypted = "k",
+            });
+            await ctx.SaveChangesAsync();
+        }
+        var created = await RunAsync(seed, s => s.CreateAsync(Req("aviso_ss", "es", gsLineId)));
+        Assert.True(created.IsOk, created.Error);
+
+        var submitted = await RunAsync(seed, s => s.SubmitAsync(created.Value!.Id));
+        Assert.Equal(WhatsAppTemplateServiceStatus.Invalid, submitted.Status);
+        Assert.Contains("panel de Gupshup", submitted.Error);
+        Assert.Equal(WhatsAppTemplateStatus.Draft, (await RunAsync(seed, s => s.GetAsync(created.Value.Id)))!.Status);
     }
 
     // ---- Helpers ----
@@ -172,12 +256,14 @@ public abstract class WhatsAppTemplatesTestsBase
     private static SaveWhatsAppTemplateRequest Req(string name, string lang, Guid lineId)
         => new(name, lang, WhatsAppTemplateCategory.Utility, $"Hola {{{{cliente}}}} ({name}).", lineId);
 
-    private async Task<T> RunAsync<T>(SeedData seed, Func<IWhatsAppTemplateService, Task<T>> action, IYCloudApiClient? ycloud = null)
+    private async Task<T> RunAsync<T>(SeedData seed, Func<IWhatsAppTemplateService, Task<T>> action, IYCloudApiClient? ycloud = null,
+        IGupshupApiClient? gupshup = null)
     {
         await using var ctx = _fixture.CreateContext(seed.TenantId);
         var tenantContext = new TestTenantContext(seed.TenantId, seed.UserId);
         var service = new WhatsAppTemplateService(ctx, tenantContext, new AuditWriter(ctx), TimeProvider.System,
-            ycloud ?? new UnusedYCloudClient(), new PassthroughProtector(), new UnusedWhatsAppConnector());
+            ycloud ?? new UnusedYCloudClient(), new PassthroughProtector(), new UnusedWhatsAppConnector(),
+            gupshup ?? new ListingGupshupClient());
         return await action(service);
     }
 
@@ -211,7 +297,7 @@ public abstract class WhatsAppTemplatesTestsBase
     }
 
     /// <summary>Doble de YCloud que solo LISTA plantillas (para el import); lo demas no se usa.</summary>
-    private sealed class ListingYCloudClient(params YCloudTemplateStatus[] items) : IYCloudApiClient
+    private sealed class ListingYCloudClient(params WhatsAppRemoteTemplate[] items) : IYCloudApiClient
     {
         private static Task<T> Fail<T>() => throw new InvalidOperationException("No debe llamarse en este test.");
         public Task<YCloudTemplateListResult> ListTemplatesAsync(string apiKey, string wabaId, CancellationToken cancellationToken = default)
@@ -223,6 +309,25 @@ public abstract class WhatsAppTemplatesTestsBase
         public Task<YCloudSendResult> SendReactionAsync(string apiKey, string fromPhone, string toPhone, string messageId, string emoji, CancellationToken cancellationToken = default) => Fail<YCloudSendResult>();
         public Task<YCloudTemplateResult> CreateTemplateAsync(string apiKey, string wabaId, string name, string language, string category, object components, int? ttlSeconds, CancellationToken cancellationToken = default) => Fail<YCloudTemplateResult>();
         public Task<YCloudMessageStatusResult> GetMessageAsync(string apiKey, string messageId, CancellationToken cancellationToken = default) => Fail<YCloudMessageStatusResult>();
+    }
+
+    /// <summary>Doble de Gupshup (ADR-0215) que solo LISTA plantillas; el resto falla si se invoca.</summary>
+    private sealed class ListingGupshupClient(params WhatsAppRemoteTemplate[] items) : IGupshupApiClient
+    {
+        private static Task<T> Fail<T>() => throw new InvalidOperationException("No debe llamarse a Gupshup en este test.");
+        public GupshupCreds? LastCreds { get; private set; }
+        public Task<GupshupTemplateListResult> ListTemplatesAsync(GupshupCreds creds, CancellationToken cancellationToken = default)
+        {
+            LastCreds = creds;
+            return Task.FromResult(new GupshupTemplateListResult(true, items, null));
+        }
+        public Task<GupshupCheckResult> CheckAsync(GupshupCreds creds, CancellationToken cancellationToken = default) => Fail<GupshupCheckResult>();
+        public Task<GupshupSendResult> SendTextAsync(GupshupCreds creds, string toPhone, string text, CancellationToken cancellationToken = default) => Fail<GupshupSendResult>();
+        public Task<GupshupSendResult> SendMediaAsync(GupshupCreds creds, string toPhone, MessageMediaType kind, string mediaUrl, string? caption, string? fileName, CancellationToken cancellationToken = default) => Fail<GupshupSendResult>();
+        public Task<GupshupSendResult> SendTemplateAsync(GupshupCreds creds, string toPhone, string templateName, string? templateId, string language, IReadOnlyList<string> bodyParams, string? headerMediaType = null, string? headerMediaUrl = null, string? headerMediaFileName = null, IReadOnlyList<WhatsAppUrlButtonParam>? urlButtons = null, CancellationToken cancellationToken = default) => Fail<GupshupSendResult>();
+        public Task<GupshupSendResult> SendReactionAsync(GupshupCreds creds, string toPhone, string messageId, string emoji, CancellationToken cancellationToken = default) => Fail<GupshupSendResult>();
+        public Task<GupshupTemplateResult> CreateTemplateAsync(GupshupCreds creds, GupshupTemplateDraft draft, CancellationToken cancellationToken = default) => Fail<GupshupTemplateResult>();
+        public Task<GupshupResult> SetWebhookAsync(GupshupCreds creds, string callbackUrl, CancellationToken cancellationToken = default) => Fail<GupshupResult>();
     }
 
     private sealed class UnusedYCloudClient : IYCloudApiClient

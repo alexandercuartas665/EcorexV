@@ -21297,6 +21297,34 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("created_by");
 
+                    b.Property<string>("GupshupApiKeyEncrypted")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("gupshup_api_key_encrypted");
+
+                    b.Property<string>("GupshupAppId")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)")
+                        .HasColumnName("gupshup_app_id");
+
+                    b.Property<string>("GupshupAppName")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)")
+                        .HasColumnName("gupshup_app_name");
+
+                    b.Property<string>("GupshupMode")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("gupshup_mode");
+
+                    b.Property<string>("GupshupSourcePhone")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)")
+                        .HasColumnName("gupshup_source_phone");
+
+                    b.Property<string>("GupshupWebhookTokenEncrypted")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("gupshup_webhook_token_encrypted");
+
                     b.Property<string>("InstanceName")
                         .IsRequired()
                         .HasMaxLength(200)

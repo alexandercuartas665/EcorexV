@@ -549,7 +549,7 @@ public sealed partial class TableroMcpToolset
     {
         var (lineId, lerr) = await ResolveWaLineAsync(Str(args, "linea"), ct);
         if (lerr is not null) { return Err(lerr); }
-        var r = await _waTemplates!.ImportFromYCloudAsync(lineId!.Value, ct);
+        var r = await _waTemplates!.ImportFromProviderAsync(lineId!.Value, ct);
         if (!r.IsOk || r.Value is null) { return Err(r.Error ?? "No se pudo importar."); }
         return Ok(new
         {

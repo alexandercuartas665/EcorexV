@@ -188,6 +188,12 @@ else
                 </div>
             </div>
 
+            @* ===== Webhook de Gupshup (BSP oficial, ADR-0215) ===== *@
+            <div style="border-top:1px solid var(--border);margin-top:16px;padding-top:14px;">
+                <div style="font-weight:700;margin-bottom:4px;">Webhook de Gupshup</div>
+                <div class="text-muted" style="font-size:12px;">Cada linea Gupshup tiene su PROPIA URL de webhook (con un secreto). Con cuenta <strong>partner</strong> se registra sola al validar la linea; con cuenta <strong>self-serve</strong> usa el boton <strong>Webhook</strong> de la linea y pega la URL en el panel de Gupshup (Webhooks, formato Gupshup v2).</div>
+            </div>
+
             @if (_whMsg is not null)
             {
                 <div class="@(_whOk ? "text-success" : "text-danger")" style="font-size:12px;margin-top:8px;">@_whMsg</div>
@@ -245,7 +251,7 @@ else
                     {
                         <tr>
                             <td style="font-weight:600;">@l.InstanceName</td>
-                            <td><span class="badge @(l.Provider switch { WhatsAppProvider.Cloud => "bg-info", WhatsAppProvider.YCloud => "bg-success", WhatsAppProvider.Emulator => "bg-warning", _ => "bg-secondary" })">@(l.Provider switch { WhatsAppProvider.Cloud => "Cloud (Meta)", WhatsAppProvider.YCloud => "YCloud", WhatsAppProvider.Emulator => "Emulador (pruebas)", _ => "Evolution" })</span></td>
+                            <td><span class="badge @(l.Provider switch { WhatsAppProvider.Cloud => "bg-info", WhatsAppProvider.YCloud => "bg-success", WhatsAppProvider.Gupshup => "bg-primary", WhatsAppProvider.Emulator => "bg-warning", _ => "bg-secondary" })">@(l.Provider switch { WhatsAppProvider.Cloud => "Cloud (Meta)", WhatsAppProvider.YCloud => "YCloud", WhatsAppProvider.Gupshup => l.GupshupMode == "partner" ? "Gupshup (partner)" : "Gupshup", WhatsAppProvider.Emulator => "Emulador (pruebas)", _ => "Evolution" })</span></td>
                             <td style="font-size:12px;color:var(--muted-foreground);">@(string.IsNullOrWhiteSpace(l.PhoneNumber) ? "—" : l.PhoneNumber)</td>
                             <td><span class="badge bg-@StatusColor(l.Status)">@StatusText(l.Status)</span></td>
                             <td style="font-size:12px;color:var(--muted-foreground);">@(l.LastConnectedAt is { } c ? c.LocalDateTime.ToString("dd MMM HH:mm") : "Nunca")</td>
@@ -268,9 +274,14 @@ else
                                 {
                                     @if (_canEdit)
                                     {
-                                        <button class="btn btn-sm btn-primary" @onclick="() => ConnectAsync(l)" disabled="@_busy">@(l.Provider is WhatsAppProvider.Cloud or WhatsAppProvider.YCloud ? "Validar / Conectar" : "Conectar / QR")</button>
+                                        <button class="btn btn-sm btn-primary" @onclick="() => ConnectAsync(l)" disabled="@_busy">@(l.Provider is WhatsAppProvider.Cloud or WhatsAppProvider.YCloud or WhatsAppProvider.Gupshup ? "Validar / Conectar" : "Conectar / QR")</button>
                                     }
                                     <button class="btn btn-sm btn-outline-secondary" @onclick="() => RefreshAsync(l.Id)" disabled="@_busy">Actualizar</button>
+                                }
+                                @if (l.Provider == WhatsAppProvider.Gupshup)
+                                {
+                                    <button class="btn btn-sm btn-outline-secondary" @onclick="() => OpenGupshupWebhookAsync(l)" disabled="@_busy"
+                                            title="URL del webhook de esta linea para el panel de Gupshup">Webhook</button>
                                 }
                                 @if (l.Provider == WhatsAppProvider.Evolution)
                                 {
@@ -311,6 +322,7 @@ else
                         <option value="@WhatsAppProvider.Evolution">Evolution (conexion por QR)</option>
                         <option value="@WhatsAppProvider.Cloud">WhatsApp Cloud API (oficial de Meta)</option>
                         <option value="@WhatsAppProvider.YCloud">YCloud (BSP oficial)</option>
+                        <option value="@WhatsAppProvider.Gupshup">Gupshup (BSP oficial)</option>
                     </select>
                 </div>
                 <div class="field">
@@ -357,6 +369,47 @@ else
                     </div>
                     <div class="text-muted small">Sin QR: se valida la API key con YCloud al conectar. El WABA se detecta si no lo indicas.</div>
                 }
+                @if (_newProvider == WhatsAppProvider.Gupshup)
+                {
+                    <div class="field">
+                        <label class="form-label">Tipo de cuenta Gupshup</label>
+                        <select class="form-control" @bind="_newGupshupMode">
+                            <option value="selfserve">Self-serve (API key de la app)</option>
+                            <option value="partner">Partner (token de app del Partner Portal)</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label class="form-label">App ID *</label>
+                        <input class="form-control" @bind="_newGupshupAppId" autocomplete="off" placeholder="Id de la app en Gupshup" />
+                    </div>
+                    @if (_newGupshupMode != "partner")
+                    {
+                        <div class="field">
+                            <label class="form-label">Nombre de la app *</label>
+                            <input class="form-control" @bind="_newGupshupAppName" autocomplete="off" placeholder="Nombre exacto de la app (src.name)" />
+                        </div>
+                    }
+                    <div class="field">
+                        <label class="form-label">Numero emisor (sin +) *</label>
+                        <input class="form-control" @bind="_newGupshupPhone" autocomplete="off" placeholder="Ej. 573000000000" />
+                    </div>
+                    <div class="field">
+                        <label class="form-label">@(_newGupshupMode == "partner" ? "Token de app (o Universal Token) *" : "API key *")</label>
+                        <input class="form-control" type="password" @bind="_newGupshupApiKey" autocomplete="off"
+                               placeholder="@(_newGupshupMode == "partner" ? "Token del Partner Portal" : "API key de la app de Gupshup")" />
+                    </div>
+                    <div class="text-muted small">
+                        Sin QR: se validan las credenciales con Gupshup al conectar.
+                        @if (_newGupshupMode == "partner")
+                        {
+                            <span>El webhook se registra solo y las plantillas se someten a Meta desde ECOREX.</span>
+                        }
+                        else
+                        {
+                            <span>Despues de crearla, usa el boton <strong>Webhook</strong> de la linea y pega esa URL en Gupshup. Las plantillas se crean en el panel de Gupshup y aqui se importan.</span>
+                        }
+                    </div>
+                }
                 @if (_newError is not null)
                 {
                     <div class="text-danger small">@_newError</div>
@@ -364,7 +417,47 @@ else
             </div>
             <div class="modal-foot">
                 <button class="btn btn-outline-secondary" @onclick="() => _newOpen = false">Cancelar</button>
-                <button class="btn btn-primary" @onclick="CreateAndConnectAsync" disabled="@(_busy || string.IsNullOrWhiteSpace(_newName))">@(_newProvider is WhatsAppProvider.Cloud or WhatsAppProvider.YCloud ? "Crear y validar" : "Crear y conectar")</button>
+                <button class="btn btn-primary" @onclick="CreateAndConnectAsync" disabled="@(_busy || string.IsNullOrWhiteSpace(_newName))">@(_newProvider is WhatsAppProvider.Cloud or WhatsAppProvider.YCloud or WhatsAppProvider.Gupshup ? "Crear y validar" : "Crear y conectar")</button>
+            </div>
+        </div>
+    </div>
+}
+
+@* ===== Modal: webhook de una linea Gupshup (ADR-0215) ===== *@
+@if (_ghOpen)
+{
+    <div class="modal-overlay">
+        <div class="modal-dialog">
+            <div class="modal-head">
+                <h3>Webhook de Gupshup &middot; @_ghLineName</h3>
+                <button class="modal-close" @onclick="() => _ghOpen = false">&times;</button>
+            </div>
+            <div class="modal-body">
+                @if (_ghUrl is not null)
+                {
+                    <div class="field">
+                        <label class="form-label">Callback URL de esta linea</label>
+                        <input class="form-control" readonly value="@_ghUrl" />
+                    </div>
+                    <div class="text-muted small">
+                        @if (_ghMode == "partner")
+                        {
+                            <span>Cuenta partner: ECOREX registra esta URL en Gupshup al validar la linea. Si quedo sin registrar, vuelve a validarla o pegala a mano.</span>
+                        }
+                        else
+                        {
+                            <span>Cuenta self-serve: en el panel de Gupshup abre tu app &gt; Webhooks &gt; Add Webhook, pega esta URL, elige el formato <strong>Gupshup (v2)</strong> y activa los eventos de mensajes, estados de entrega y plantillas.</span>
+                        }
+                        La URL incluye un secreto de la linea: no la compartas.
+                    </div>
+                }
+                else
+                {
+                    <div class="text-danger small">@_ghError</div>
+                }
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-outline-secondary" @onclick="() => _ghOpen = false">Cerrar</button>
             </div>
         </div>
     </div>
@@ -624,6 +717,18 @@ else
     private string? _newYCloudApiKey;
     private string? _newYCloudPhone;
     private string? _newYCloudWaba;
+    private string _newGupshupMode = "selfserve";
+    private string? _newGupshupAppId;
+    private string? _newGupshupAppName;
+    private string? _newGupshupPhone;
+    private string? _newGupshupApiKey;
+
+    // Modal con la URL del webhook de una linea Gupshup (ADR-0215).
+    private bool _ghOpen;
+    private string? _ghLineName;
+    private string? _ghMode;
+    private string? _ghUrl;
+    private string? _ghError;
 
     // Banner de resultado de acciones (validar linea Cloud, etc.).
     private string? _actionMsg;
@@ -867,6 +972,15 @@ else
             _newError = "Para una linea YCloud indica la API key y el numero emisor (sin +).";
             return;
         }
+        if (_newProvider == WhatsAppProvider.Gupshup
+            && (string.IsNullOrWhiteSpace(_newGupshupAppId) || string.IsNullOrWhiteSpace(_newGupshupPhone) || string.IsNullOrWhiteSpace(_newGupshupApiKey)
+                || (_newGupshupMode != "partner" && string.IsNullOrWhiteSpace(_newGupshupAppName))))
+        {
+            _newError = _newGupshupMode == "partner"
+                ? "Para una linea Gupshup partner indica el App ID, el numero emisor (sin +) y el token."
+                : "Para una linea Gupshup indica el App ID, el nombre de la app, el numero emisor (sin +) y la API key.";
+            return;
+        }
         _busy = true;
         try
         {
@@ -880,7 +994,12 @@ else
                 _newProvider == WhatsAppProvider.Cloud ? _newCloudWaba : null,
                 _newProvider == WhatsAppProvider.YCloud ? _newYCloudApiKey : null,
                 _newProvider == WhatsAppProvider.YCloud ? _newYCloudPhone : null,
-                _newProvider == WhatsAppProvider.YCloud ? _newYCloudWaba : null);
+                _newProvider == WhatsAppProvider.YCloud ? _newYCloudWaba : null,
+                _newProvider == WhatsAppProvider.Gupshup ? _newGupshupMode : null,
+                _newProvider == WhatsAppProvider.Gupshup ? _newGupshupAppId : null,
+                _newProvider == WhatsAppProvider.Gupshup ? _newGupshupAppName : null,
+                _newProvider == WhatsAppProvider.Gupshup ? _newGupshupPhone : null,
+                _newProvider == WhatsAppProvider.Gupshup ? _newGupshupApiKey : null);
             var line = await LinesSvc.CreateAsync(req, actor);
             if (line is null) { _newError = "No se pudo crear la linea."; return; }
             _newOpen = false;
@@ -890,15 +1009,25 @@ else
         finally { _busy = false; }
     }
 
+    private async Task OpenGupshupWebhookAsync(WhatsAppLineDto line)
+    {
+        _ghLineName = line.InstanceName;
+        _ghMode = line.GupshupMode;
+        var info = await LinesSvc.GetGupshupWebhookAsync(line.Id);
+        _ghUrl = info.Url;
+        _ghError = info.Error;
+        _ghOpen = true;
+    }
+
     private async Task ConnectAsync(WhatsAppLineDto line)
     {
-        // Lineas Cloud/YCloud: no hay QR; se validan con el proveedor y se muestra el resultado en un banner.
-        if (line.Provider is WhatsAppProvider.Cloud or WhatsAppProvider.YCloud)
+        // Lineas Cloud/YCloud/Gupshup: no hay QR; se validan con el proveedor y se muestra el resultado en un banner.
+        if (line.Provider is WhatsAppProvider.Cloud or WhatsAppProvider.YCloud or WhatsAppProvider.Gupshup)
         {
             _busy = true;
             try
             {
-                var proveedor = line.Provider == WhatsAppProvider.Cloud ? "Meta" : "YCloud";
+                var proveedor = line.Provider switch { WhatsAppProvider.Cloud => "Meta", WhatsAppProvider.Gupshup => "Gupshup", _ => "YCloud" };
                 var actor = await ActorAsync();
                 var res = await ConnectorSvc.ConnectLineAsync(line.Id, actor);
                 _actionOk = res.Ok;

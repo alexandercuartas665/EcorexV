@@ -11,13 +11,13 @@ namespace Ecorex.Application.Tenancy;
 public static class YCloudTemplateParser
 {
     /// <summary>Parsea un item. Devuelve null si no trae <c>name</c> (item invalido).</summary>
-    public static YCloudTemplateStatus? ParseItem(JsonElement it)
+    public static WhatsAppRemoteTemplate? ParseItem(JsonElement it)
     {
         var name = Str(it, "name");
         if (string.IsNullOrWhiteSpace(name)) { return null; }
 
         var (headerFormat, headerText, bodyText, footerText, varExamples, buttons) = ParseComponents(it);
-        return new YCloudTemplateStatus(
+        return new WhatsAppRemoteTemplate(
             name!,
             Str(it, "language"),
             Str(it, "status") ?? "UNKNOWN",
@@ -27,7 +27,7 @@ public static class YCloudTemplateParser
             headerFormat, headerText, bodyText, footerText, varExamples, buttons);
     }
 
-    private static (string? headerFormat, string? headerText, string? bodyText, string? footerText,
+    internal static (string? headerFormat, string? headerText, string? bodyText, string? footerText,
         IReadOnlyList<string>? varExamples, IReadOnlyList<WhatsAppTemplateButtonInfo>? buttons)
         ParseComponents(JsonElement it)
     {
@@ -77,7 +77,7 @@ public static class YCloudTemplateParser
     /// <summary>Lee el arreglo <c>buttons[]</c> de un componente BUTTONS (formato Meta). Cada boton trae
     /// type (URL/QUICK_REPLY/PHONE_NUMBER/COPY_CODE/...), text y, segun el tipo, url o phone_number. Un boton
     /// URL con <c>{{</c> en la url es DINAMICO (sufijo variable por envio). Devuelve null si no hay botones.</summary>
-    private static List<WhatsAppTemplateButtonInfo>? ParseButtons(JsonElement comp)
+    internal static List<WhatsAppTemplateButtonInfo>? ParseButtons(JsonElement comp)
     {
         if (!comp.TryGetProperty("buttons", out var arr) || arr.ValueKind != JsonValueKind.Array)
         {

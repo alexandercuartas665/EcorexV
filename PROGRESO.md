@@ -2,6 +2,22 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-11-28 - Integracion: MCP de marketing (ADR-0214) - v0.16.417 (rama feat/mcp-terminar-tarea 91851d21)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5). SIN migracion.
+- **Hecho**: merge (conflicto solo en PROGRESO, resuelto). 39 herramientas de marketing en el MCP de tableros (234 -> 273): filtros del Cargador, motor de acciones, plantillas de correo y WhatsApp; cerebro docs/vault-mcp-marketing.
+- **Revision de seguridad**: todo nace APAGADO; encender exige confirmar=true + revision sin bloqueos; con motor encendido todo cambio exige confirmar; someter/probar plantillas exige confirmar; prueba de correo solo al propio usuario; auditoria mcp.marketing.*.
+- **Puerta**: build Release 0 errores; format OK; Domain 35, Application 1890, SuperAdmin 347; Integration PG 475/475 (SQL Server en CI).
+- **Siguiente**: desplegar solo con OK del usuario (sin migracion); tras el deploy ECOREX.mcp publica el cerebro marketing.
+
+## 2026-11-28 - MCP de MARKETING (ADR-0214): filtros del Cargador de contactos, motor de acciones, plantillas de correo y WhatsApp + cerebro `marketing` - rama feat/mcp-terminar-tarea, SIN desplegar
+
+Agente: ECOREX.mcp (Claude Opus 5.5). SIN migracion. Pedido del usuario: manejar por MCP el Cargador de contactos (crear filtros y preparar acciones sobre ellos) y las plantillas de correo y WhatsApp, con un cerebro guia nuevo "marketing". Decisiones (AskUserQuestion): encender el motor SI, con confirmar=true y revision sin bloqueos; someter a Meta y pruebas SI con confirmar=true; pasos de correo y WhatsApp en v1; se desarrolla en esta rama.
+- **Trae**: 39 herramientas (234 -> 273) en TableroMcpToolset.Marketing.cs (filtros 6: campos/listar/probar/crear/editar/eliminar con criterios VALIDADOS; motor 12: ver/opciones/revisar/ultimas_ejecuciones, agregar_paso_correo/whatsapp, editar_paso, ventanas, ordenar, quitar, encender/apagar) y TableroMcpToolset.MarketingPlantillas.cs (correo 9 y WhatsApp 12, delegando en los toolsets del agente de plantillas ADR-0175). IGestorContactosService.PreviewFiltroAsync nuevo (conteo del gestor vs alcance REAL del motor, con correo, con telefono E.164, muestra). Guardas: todo nace apagado; encender exige confirmar + revision sin bloqueos; con el motor ENCENDIDO todo cambio que altere a quien/que se envia exige confirmar; someter/pruebas/archivar en uso/eliminar filtro con motor exigen confirmar; plantilla de correo sin {enlace_baja} no se guarda. Auditoria mcp.marketing.*. Permisos cargador-contactos / plantillas-correo / plantillas-whatsapp.
+- **Cerebro marketing**: docs/vault-mcp-marketing (12 notas: MK01-MK03 fundamentos, MK04-MK09 recetas, MK10 trampas, MK11 referencia generada con gen_referencia_codigo.py --tema marketing); tema en McpGuideTopics.Known; guia general lo enlaza; publicar_cerebro.py --tema marketing. validar_vault 0 problemas en los 4 vaults (37 llamadas de ejemplo validadas contra los esquemas).
+- **Tests**: McpTablerosTests.Marketing.cs (catalogo de las 39 + despacho; filtro/motor con todas las guardas; plantilla WhatsApp borrador/someter/archivar y paso WhatsApp Evolution). La prueba encontro un bug real que se corrigio: buscar la plantilla dentro de ParamsJson con Contains fallaba en PG (jsonb ~~ jsonb); ahora se lee a memoria y se compara el PlantillaId (portable). Gate local: build Debug 0 errores; Integration en PG: McpTablerosTests completa + ContactLoader + WhatsAppTemplates + EmailDeliveryEvents 42/42 (incluye las 3 de marketing); Application.Tests relacionadas (Contact/Template/Directorio/Gestor) 216/216; dotnet format OK en los archivos tocados. SQL Server en CI.
+- **Siguiente**: integrar + desplegar (ECOREX.desarrollo, SIN migracion; deploy solo con OK del usuario por version). Tras el deploy: crear en /cerebros-plantilla la plantilla "Cerebro de marketing de ECOREX por IA" (Plataforma, bloqueada, todas las empresas, Guia MCP tema marketing), importar salida.local/vault-mcp-marketing.zip y publicar; republicar la guia general (enlaza el tema). Probar en vivo con un filtro pequeno y una plantilla de prueba.
+
 ## 2026-11-28 - Integracion: token y API de plataforma (ADR-0213) - v0.16.416 (rama feat/mcp-terminar-tarea 51fd0c3e)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5). CON migracion AddPlatformApiTokens (PG + SQL Server; solo crea platform_api_tokens).

@@ -175,7 +175,10 @@ extra_ok = {"agregar_filas_a_contenedor", "actualizar_filas_por_clave", "clasifi
             # tipos de parametro de verbo que devuelve listar_verbos_regla
             "codigo_de_campo", "si_no", "lista_de_codigos_de_campo", "nodo_de_flujo",
             # agente del paso (ola 3): campo de ver_flujo y valor de accion de fallo
-            "agente_ia", "devolver_a_persona"}
+            "agente_ia", "devolver_a_persona",
+            # cerebro de marketing (ADR-0214): campos de respuesta de probar/revisar/opciones y de las plantillas
+            "alcance_motor", "con_correo", "con_correo_de_baja", "con_telefono_valido", "listo_para_encender",
+            "lineas_whatsapp", "exige_plantilla_aprobada", "somete_a_meta", "motivo_rechazo"}
 seen = set()
 for f in files:
     if os.path.basename(os.path.dirname(f)) == "Referencia":

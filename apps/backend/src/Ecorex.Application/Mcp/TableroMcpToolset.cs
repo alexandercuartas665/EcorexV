@@ -108,6 +108,14 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
     private readonly Forms.IFormDefinitionService? _formDefs;
     private readonly Forms.Builder.IFormSnapshotService? _formSnapshots;
     private readonly Forms.IFormTokenService? _formTokens;
+    // ADR-0214: MCP de marketing (filtros + motor de acciones del Cargador de contactos, plantillas de correo y WhatsApp).
+    private readonly Gestor.IGestorContactosService? _gestor;
+    private readonly IContactWorkflowService? _contactFlows;
+    private readonly Gestor.IEmailTemplateService? _mailTemplates;
+    private readonly IWhatsAppTemplateService? _waTemplates;
+    private readonly IReadOnlyList<Gestor.TemplateAgent.ITemplateAgentToolset>? _templateAgents;
+    private readonly Gestor.IEmailUnsubscribeService? _unsubscribes;
+    private readonly IAuditWriter? _audit;
 
     public TableroMcpToolset(IApplicationDbContext db, IActivityBoardService boards, ITaskItemService tasks, IWorkflowInboxService inbox,
         ITerceroService? terceros = null, IDirectorioToolset? directorio = null, ITerceroVinculoService? vinculos = null,
@@ -123,8 +131,19 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
         DataContainers.IImportClassificationService? importClassify = null,
         Rules.IRulesEngine? rulesEngine = null, Rules.IRuleDocumentService? ruleDocs = null,
         Rules.IRuleParamOptionsProvider? ruleOptions = null, Forms.IFormDefinitionService? formDefs = null,
-        Forms.Builder.IFormSnapshotService? formSnapshots = null, Forms.IFormTokenService? formTokens = null)
+        Forms.Builder.IFormSnapshotService? formSnapshots = null, Forms.IFormTokenService? formTokens = null,
+        Gestor.IGestorContactosService? gestor = null, IContactWorkflowService? contactFlows = null,
+        Gestor.IEmailTemplateService? mailTemplates = null, IWhatsAppTemplateService? waTemplates = null,
+        IEnumerable<Gestor.TemplateAgent.ITemplateAgentToolset>? templateAgents = null,
+        Gestor.IEmailUnsubscribeService? unsubscribes = null, IAuditWriter? audit = null)
     {
+        _gestor = gestor;
+        _contactFlows = contactFlows;
+        _mailTemplates = mailTemplates;
+        _waTemplates = waTemplates;
+        _templateAgents = templateAgents?.ToList();
+        _unsubscribes = unsubscribes;
+        _audit = audit;
         _rulesEngine = rulesEngine;
         _ruleDocs = ruleDocs;
         _ruleOptions = ruleOptions;
@@ -180,6 +199,9 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
         if (_scrape is not null) { set.UnionWith(ExtractionReadOnly); }
         if (_dataModel is not null) { set.UnionWith(ContainerReadOnly); }
         if (_agents is not null) { set.UnionWith(AgentReadOnly); }
+        if (HasMarketing) { set.UnionWith(MarketingReadOnly); }
+        if (HasMailTemplates) { set.UnionWith(MailTplReadOnly); }
+        if (HasWaTemplates) { set.UnionWith(WaTplReadOnly); }
         set.UnionWith(ReportingReadOnlyExposed());
         if (_formAuthoring is not null) { set.UnionWith(_formAuthoring.ReadOnlyTools.Where(FormToolNames.Contains)); }
         return set;
@@ -193,6 +215,9 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
         if (_scrape is not null) { set.UnionWith(ExtractionDestructive); }
         if (_dataModel is not null) { set.UnionWith(ContainerDestructive); }
         if (_agents is not null) { set.UnionWith(AgentDestructive); }
+        if (HasMarketing) { set.UnionWith(MarketingDestructive); }
+        if (HasMailTemplates) { set.UnionWith(MailTplDestructive); }
+        if (HasWaTemplates) { set.UnionWith(WaTplDestructive); }
         set.UnionWith(FormDestructive.Where(FormToolNames.Contains));
         if (HasClassify) { set.UnionWith(ClassifyDestructive); }
         set.UnionWith(ReportingDestructiveExposed());
@@ -208,6 +233,9 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
         if (_scrape is not null) { all.AddRange(ExtractionSpecs); }
         if (_dataModel is not null) { all.AddRange(ContainerSpecs); all.AddRange(ContainerRowSpecs); }
         if (_agents is not null) { all.AddRange(AgentSpecs); }
+        if (HasMarketing) { all.AddRange(MarketingSpecs); }
+        if (HasMailTemplates) { all.AddRange(MailTplSpecs); }
+        if (HasWaTemplates) { all.AddRange(WaTplSpecs); }
         if (HasClassify) { all.AddRange(ClassifySpecs); }
         if (HasClassifyStep) { all.AddRange(ClassifyStepSpecs); }
         all.AddRange(ReportingSpecsExposed());
@@ -323,6 +351,9 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
                 _ when _scrape is not null && ExtractionToolNames.Contains(toolName) => await ExecuteExtractionAsync(toolName, args, actor, cancellationToken),
                 _ when _dataModel is not null && ContainerToolNames.Contains(toolName) => await ExecuteContainerAsync(toolName, args, actor, cancellationToken),
                 _ when _agents is not null && AgentToolNames.Contains(toolName) => await ExecuteAgentAsync(toolName, args, actor, cancellationToken),
+                _ when HasMarketing && MarketingToolNames.Contains(toolName) => await ExecuteMarketingAsync(toolName, args, actor, cancellationToken),
+                _ when (HasMailTemplates && MailTplToolNames.Contains(toolName)) || (HasWaTemplates && WaTplToolNames.Contains(toolName))
+                    => await ExecuteTemplatesAsync(toolName, args, actor, cancellationToken),
                 _ when HasClassify && ClassifyToolNames.Contains(toolName) => await ExecuteClassifyAsync(toolName, args, actor, cancellationToken),
                 _ when HasClassifyStep && ClassifyStepToolNames.Contains(toolName) => await ExecuteClassifyStepAsync(toolName, args, actor, cancellationToken),
                 _ when IsReportingTool(toolName) => await ExecuteReportingAsync(toolName, args, actor, cancellationToken),

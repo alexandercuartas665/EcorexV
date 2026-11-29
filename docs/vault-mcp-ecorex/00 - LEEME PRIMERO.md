@@ -26,13 +26,16 @@ de otra nota: abrela pasando ese titulo en `nota`. Ante un error, busca su texto
 ```
 
 **Cerebros por tema.** Hay cerebros especializados y mas profundos: `flujos` (procesos con aprobaciones,
-compuertas, avisos, enlaces de decision del cliente, plazos) y `formularios` (reglas al enviar / en campos / en
-botones, campos condicionales, registros que se cierran solos, permisos por rol, versiones). Abrelos con `tema`; sin
+compuertas, avisos, enlaces de decision del cliente, plazos), `formularios` (reglas al enviar / en campos / en
+botones, campos condicionales, registros que se cierran solos, permisos por rol, versiones) y `marketing` (segmentos
+del Cargador de contactos, motor de acciones que envia correos y WhatsApp, plantillas de correo y de WhatsApp,
+campanas y su seguimiento). Abrelos con `tema`; sin
 argumentos, `guia_ecorex` lista en `temas` los que esten publicados.
 
 ```json
 {"name": "guia_ecorex", "arguments": {"tema": "flujos"}}
 {"name": "guia_ecorex", "arguments": {"tema": "formularios"}}
+{"name": "guia_ecorex", "arguments": {"tema": "marketing"}}
 ```
 
 Lee solo lo que necesites para la tarea: las notas de **Referencia** son largas (una por modulo); para una sola
@@ -61,6 +64,7 @@ Como conectarlos: [[01 - Conectar los MCP]].
 |---|---|---|
 | Ver mis pendientes, crear/mover/cerrar tareas, avanzar pasos de flujo | [[R01 - Operar tareas y tableros]] | `mis_pasos_pendientes`, `crear_tarea`, `completar_paso` |
 | Buscar, crear o editar clientes/proveedores | [[R02 - Directorio de contactos]] | `buscar_contacto`, `crear_contacto` |
+| Segmentar contactos y mandarles correos o WhatsApp (campanas) | cerebro `tema: marketing` | `crear_filtro_contactos`, `agregar_paso_correo`, `encender_acciones_filtro` |
 | Disenar un proceso (aprobaciones, pasos, decisiones) | [[R03 - Disenar y publicar un flujo]] y el cerebro `tema: flujos` | `crear_flujo`, `agregar_nodo`, `publicar_flujo` |
 | Crear un formulario (encuesta, solicitud, cotizador...) | [[R04 - Crear un formulario completo]] y el cerebro `tema: formularios` (reglas y comportamiento) | `describe_components`, `apply_form_spec`, `activate` |
 | Crear una base de datos propia (tablas, columnas) | [[R05 - Crear un contenedor de datos]] | `crear_contenedor_datos`, `agregar_tabla` |

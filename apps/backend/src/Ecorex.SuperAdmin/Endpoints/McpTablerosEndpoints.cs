@@ -65,7 +65,13 @@ public static class McpTablerosEndpoints
         "Reportes e indicadores: mira las fuentes con listar_fuentes_reporte y sus campos con ver_fuente_reporte (cada " +
         "tabla de un contenedor es una fuente); crear_reporte arma un panel y agregar_indicador un widget de un libro " +
         "(crear_libro_indicadores); la consulta va con nombres de campo y se ejecuta antes de guardar. " +
-        "La IA solo puede lo que el usuario puede (permisos de flujos/formularios/contenedor-datos/agentes).";
+        "Marketing (guia_ecorex tema=marketing): un FILTRO del Cargador de contactos es un segmento (crear_filtro_contactos, " +
+        "probar_filtro_contactos); su MOTOR DE ACCIONES envia correos/WhatsApp REALES por ventanas: prepara pasos con " +
+        "agregar_paso_correo / agregar_paso_whatsapp (nace apagado), revisa con revisar_acciones_filtro y enciende con " +
+        "encender_acciones_filtro solo con confirmar=true tras la aprobacion del usuario. Plantillas: crear_plantilla_correo " +
+        "(debe llevar {enlace_baja}) y crear_plantilla_whatsapp (borrador); someter_plantilla_whatsapp y las pruebas tambien " +
+        "exigen confirmar=true. " +
+        "La IA solo puede lo que el usuario puede (permisos de flujos/formularios/contenedor-datos/agentes/cargador-contactos/plantillas).";
 
     public static WebApplication MapMcpTablerosEndpoints(this WebApplication app)
     {

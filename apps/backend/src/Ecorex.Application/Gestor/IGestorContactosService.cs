@@ -86,4 +86,12 @@ public interface IGestorContactosService
     /// <summary>Conteo en vivo de terceros que cumplen los criterios (segmento).</summary>
     Task<int> ContarAsync(
         IReadOnlyList<FiltroCriterio> criterios, string? fuente, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Vista previa del segmento (ADR-0214): conteo del gestor, alcance REAL del motor de acciones (solo terceros no
+    /// inactivos), cuantos tienen correo y telefono valido (E.164) y una muestra de hasta <paramref name="muestra"/>.
+    /// No envia ni guarda nada.
+    /// </summary>
+    Task<FiltroPreviewDto> PreviewFiltroAsync(
+        IReadOnlyList<FiltroCriterio> criterios, int muestra = 10, CancellationToken cancellationToken = default);
 }

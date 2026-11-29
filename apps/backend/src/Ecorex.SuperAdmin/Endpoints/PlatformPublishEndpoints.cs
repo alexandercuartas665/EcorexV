@@ -23,12 +23,14 @@ namespace Ecorex.SuperAdmin.Endpoints;
 ///   operador de plataforma en el Super Admin ("Tokens de plataforma"). Un token de tenant (MCP personal, config API)
 ///   NUNCA se acepta aqui. El token actua como el operador que lo emitio: toda accion se audita a su nombre y, ademas,
 ///   cada llamada deja una entrada "platform.api.*" con el token usado.
-/// - CEREBROS: envuelve lo mismo que hace la pagina /cerebros-plantilla (IBrainTemplateService.ImportVaultAsync y
-///   BrainTemplatePublisher.PublishAsync). La siembra sigue corriendo dentro del contexto de CADA empresa.
+/// - CEREBROS: envuelve lo mismo que hace la pagina /cerebros-plantilla (IBrainTemplateService.SaveAsync para crear,
+///   ImportVaultAsync y BrainTemplatePublisher.PublishAsync). La siembra sigue corriendo dentro del contexto de CADA
+///   empresa. Crear una plantilla desde cero (opcionalmente marcada como guia MCP de un tema) evita abrir la consola.
 /// - MAQUETAS: sube una version a UNA empresa (la que se indica en la ruta) dentro de AmbientTenantContext.Begin de esa
-///   empresa: el filtro global aisla todo; no hay escrituras cross-tenant crudas.
+///   empresa: el filtro global aisla todo; no hay escrituras cross-tenant crudas. Si el proyecto no existe, lo crea.
 /// - Rutas (todas JSON; error 4xx/5xx = {error}):
 ///   GET  /api/platform/cerebros-plantilla
+///   POST /api/platform/cerebros-plantilla                        (JSON: nombre + descripcion/bloqueado/destino/destinos/guia_mcp/tema)
 ///   POST /api/platform/cerebros-plantilla/{plantilla}/importar   (ZIP del vault: application/zip o multipart)
 ///   POST /api/platform/cerebros-plantilla/{plantilla}/publicar
 ///   GET  /api/platform/empresas
@@ -57,6 +59,7 @@ public static class PlatformPublishEndpoints
     {
         var g = app.MapGroup(Prefix).DisableAntiforgery().AllowAnonymous().WithTags("platform");
         g.MapGet("/cerebros-plantilla", ListTemplatesAsync);
+        g.MapPost("/cerebros-plantilla", CreateTemplateAsync);
         g.MapPost("/cerebros-plantilla/{plantilla}/importar", ImportVaultAsync);
         g.MapPost("/cerebros-plantilla/{plantilla}/publicar", PublishTemplateAsync);
         g.MapGet("/empresas", ListTenantsAsync);
@@ -88,6 +91,64 @@ public static class PlatformPublishEndpoints
                 tema = t.IsMcpGuide ? (t.McpGuideTopic ?? "general") : null
             })
         }, Json);
+    }
+
+    /// <summary>Cuerpo JSON para crear un cerebro plantilla desde cero.</summary>
+    public sealed record CreateTemplateRequest(string? Nombre, string? Descripcion, bool? Bloqueado, string? Destino,
+        IReadOnlyList<Guid>? Destinos, bool? GuiaMcp, string? Tema);
+
+    private static async Task<IResult> CreateTemplateAsync(CreateTemplateRequest? req, HttpContext http, IServiceScopeFactory scopes,
+        ILoggerFactory logs, CancellationToken ct)
+    {
+        var (actor, fail) = await AuthorizeAsync(http, scopes, ct);
+        if (actor is null) { return fail!; }
+        req ??= new CreateTemplateRequest(null, null, null, null, null, null, null);
+        var nombre = (req.Nombre ?? string.Empty).Trim();
+        if (nombre.Length == 0) { return Error("Falta 'nombre'.", StatusCodes.Status400BadRequest); }
+        var slug = Slugify(nombre);
+
+        // Anti-duplicado por slug: la API nunca crea una segunda plantilla con el mismo nombre; devuelve el id existente.
+        await using (var scope = scopes.CreateAsyncScope())
+        {
+            var existing = await scope.ServiceProvider.GetRequiredService<IBrainTemplateService>().ListAsync(ct);
+            var dup = existing.FirstOrDefault(t => Slugify(t.Name) == slug);
+            if (dup is not null)
+            {
+                return Error($"Ya existe un cerebro plantilla '{dup.Name}' (id {dup.Id}). Usa /importar y /publicar sobre el.",
+                    StatusCodes.Status409Conflict);
+            }
+        }
+
+        var destino = string.IsNullOrWhiteSpace(req.Destino) ? BrainTemplateTargets.All : req.Destino.Trim().ToLowerInvariant();
+        var input = new BrainTemplateInput(nombre, req.Descripcion, CategoryName: null, CategoryColor: null,
+            IsLocked: req.Bloqueado ?? true, destino, req.Destinos);
+        var marcaGuia = req.GuiaMcp == true;
+
+        Guid id;
+        try
+        {
+            await using var scope = scopes.CreateAsyncScope();
+            var brains = scope.ServiceProvider.GetRequiredService<IBrainTemplateService>();
+            var saved = await brains.SaveAsync(null, input, actor.PlatformUserId, ct);
+            if (!saved.IsOk) { return FromResult(saved.Status, saved.Error, "No se pudo crear la plantilla."); }
+            id = saved.Value;
+            if (marcaGuia)
+            {
+                var guide = await brains.SetMcpGuideAsync(id, true, req.Tema, actor.PlatformUserId, ct);
+                if (!guide.IsOk) { return FromResult(guide.Status, guide.Error, "No se pudo marcar como guia MCP."); }
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logs.CreateLogger("Ecorex.Platform").LogError(ex, "Fallo al crear el cerebro plantilla '{Nombre}'", nombre);
+            return Error("No se pudo crear la plantilla.", StatusCodes.Status500InternalServerError);
+        }
+
+        var tema = marcaGuia ? (McpGuideTopics.Normalize(req.Tema) ?? McpGuideTopics.General) : null;
+        await AuditApiAsync(scopes, actor, "platform.api.cerebro.crear", nameof(BrainTemplate), id, null,
+            new { nombre, destino, guia_mcp = marcaGuia, tema }, ct);
+        return Results.Json(new { plantilla = id, nombre, slug, destino, guia_mcp = marcaGuia, tema }, Json,
+            statusCode: StatusCodes.Status201Created);
     }
 
     private static async Task<IResult> ImportVaultAsync(string plantilla, HttpContext http, IServiceScopeFactory scopes,

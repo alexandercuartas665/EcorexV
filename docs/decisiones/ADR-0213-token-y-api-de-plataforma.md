@@ -68,3 +68,15 @@ maqueta ADR-0176). Una llave de tenant nunca puede sembrar en todas las empresas
   en variables de entorno o en un gestor de secretos.
 - Pendiente (no v1): limite de tasa por token, expiracion opcional, alcances granulares, y un script de maquetas por
   CLI (el endpoint ya existe; con `curl` basta).
+
+## Addendum (2026-11-29): crear cerebro plantilla desde cero por API
+
+La v1 solo listaba / importaba / publicaba sobre plantillas que ya existian: crear una nueva aun exigia abrir el Super
+Admin. Se agrega `POST /api/platform/cerebros-plantilla` (JSON: `nombre` obligatorio + `descripcion`, `bloqueado`
+[por defecto true], `destino` [`all`|`plans`|`tenants`, por defecto `all`], `destinos`, `guiaMcp`, `tema`). Es un
+envoltorio delgado de lo que ya hace la consola: `IBrainTemplateService.SaveAsync(null, ...)` para crear y, si
+`guiaMcp`, `SetMcpGuideAsync(id, true, tema)` (una guia por tema; marcar otra del mismo tema desmarca la anterior).
+Guardia anti-duplicado por slug del nombre: si ya existe, responde 409 con el id para usar `/importar` y `/publicar`
+sobre el. Auditado como `platform.api.cerebro.crear`. **Sin migracion** (reusa entidad y servicio). El script
+`publicar_cerebro.py --crear --nombre` crea la plantilla del tema si falta y enseguida importa y publica, en un comando.
+Maquetas ya creaba desde cero (el endpoint de subir crea el proyecto si el slug no existe), asi que no cambia.

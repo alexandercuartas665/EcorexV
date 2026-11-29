@@ -164,6 +164,46 @@ public abstract class PlatformApiTestsBase
         }
     }
 
+    [Fact]
+    public async Task Cerebro_CrearComoGuiaDeTema_YUnaPorTema()
+    {
+        var op = await SeedPlatformUserAsync(PlatformRole.SuperAdmin);
+        var tema = "mk" + Guid.NewGuid().ToString("N")[..6];
+
+        Guid id1, id2;
+        await using (var ctx = _fixture.CreateContext(tenantId: null))
+        {
+            var brains = new BrainTemplateService(ctx, new AuditWriter(ctx));
+
+            // Crear desde cero + marcar como guia del tema (lo que hace POST /cerebros-plantilla con guia_mcp+tema).
+            id1 = (await brains.SaveAsync(null, new BrainTemplateInput("Cerebro X " + Guid.NewGuid().ToString("N")[..6], null, null, null,
+                IsLocked: true, BrainTemplateTargets.All, null), op)).Value;
+            Assert.True((await brains.SetMcpGuideAsync(id1, true, tema, op)).IsOk);
+            var sum1 = (await brains.ListAsync()).Single(t => t.Id == id1);
+            Assert.True(sum1.IsMcpGuide);
+            Assert.Equal(tema, sum1.McpGuideTopic);
+
+            // Segunda plantilla como guia del MISMO tema: desmarca la primera (una sola guia por tema).
+            id2 = (await brains.SaveAsync(null, new BrainTemplateInput("Cerebro Y " + Guid.NewGuid().ToString("N")[..6], null, null, null,
+                IsLocked: true, BrainTemplateTargets.All, null), op)).Value;
+            Assert.True((await brains.SetMcpGuideAsync(id2, true, tema, op)).IsOk);
+            Assert.False((await brains.ListAsync()).Single(t => t.Id == id1).IsMcpGuide);
+            Assert.True((await brains.ListAsync()).Single(t => t.Id == id2).IsMcpGuide);
+
+            // Una guia de OTRO tema no toca la del tema anterior.
+            Assert.True((await brains.SetMcpGuideAsync(id1, true, "ot" + Guid.NewGuid().ToString("N")[..6], op)).IsOk);
+            Assert.True((await brains.ListAsync()).Single(t => t.Id == id2).IsMcpGuide);
+            Assert.True(await ctx.SuperAdminAuditLogs.AnyAsync(l => l.EntityId == id1 && l.ActionName == "cerebro.plantilla.crear" && l.ActorUserId == op));
+        }
+
+        await using (var ctx = _fixture.CreateContext(tenantId: null))
+        {
+            var brains = new BrainTemplateService(ctx, new AuditWriter(ctx));
+            Assert.True((await brains.ArchiveAsync(id1, op)).IsOk);
+            Assert.True((await brains.ArchiveAsync(id2, op)).IsOk);
+        }
+    }
+
     // ---- Helpers ----
 
     private static PlatformApiTokenService Build(EcorexDbContext ctx) => new(ctx, new AuditWriter(ctx));

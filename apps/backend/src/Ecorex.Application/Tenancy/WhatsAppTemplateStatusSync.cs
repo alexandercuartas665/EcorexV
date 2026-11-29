@@ -15,16 +15,18 @@ public static class WhatsAppTemplateStatusSync
     public static WhatsAppTemplateStatus? MapStatus(string? providerStatus) => (providerStatus ?? "").Trim().ToUpperInvariant() switch
     {
         "APPROVED" => WhatsAppTemplateStatus.Approved,
-        "REJECTED" => WhatsAppTemplateStatus.Rejected,
+        // FAILED (Gupshup, ADR-0215): Meta/Gupshup no acepto la plantilla al crearla -> se trata como rechazada
+        // para poder corregirla y volver a someter.
+        "REJECTED" or "FAILED" => WhatsAppTemplateStatus.Rejected,
         "PAUSED" => WhatsAppTemplateStatus.Paused,
-        "DISABLED" or "DELETED" => WhatsAppTemplateStatus.Disabled,
-        "PENDING" or "IN_APPEAL" or "PENDING_DELETION" => WhatsAppTemplateStatus.Submitted,
+        "DISABLED" or "DELETED" or "DEACTIVATED" => WhatsAppTemplateStatus.Disabled,
+        "PENDING" or "IN_APPEAL" or "PENDING_DELETION" or "SUBMITTED" => WhatsAppTemplateStatus.Submitted,
         _ => null
     };
 
     /// <summary>Busca la plantilla remota que corresponde a la local: primero por id del proveedor (estable aunque
     /// cambie el nombre), luego por (nombre, idioma) sin distinguir mayusculas.</summary>
-    public static YCloudTemplateStatus? FindRemote(WhatsAppTemplate local, IReadOnlyList<YCloudTemplateStatus> remote)
+    public static WhatsAppRemoteTemplate? FindRemote(WhatsAppTemplate local, IReadOnlyList<WhatsAppRemoteTemplate> remote)
     {
         if (!string.IsNullOrWhiteSpace(local.ProviderTemplateId))
         {
@@ -42,7 +44,7 @@ public static class WhatsAppTemplateStatusSync
     /// Aplica el estado remoto a la plantilla local. Devuelve el cambio si el ESTADO o el MOTIVO de rechazo
     /// cambiaron (null si no hubo cambio visible). Completa en silencio el id del proveedor si faltaba.
     /// </summary>
-    public static WhatsAppStatusChange? Apply(WhatsAppTemplate local, YCloudTemplateStatus remote, DateTimeOffset nowUtc)
+    public static WhatsAppStatusChange? Apply(WhatsAppTemplate local, WhatsAppRemoteTemplate remote, DateTimeOffset nowUtc)
     {
         if (string.IsNullOrWhiteSpace(local.ProviderTemplateId) && !string.IsNullOrWhiteSpace(remote.Id))
         {

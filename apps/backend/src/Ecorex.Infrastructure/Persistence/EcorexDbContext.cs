@@ -838,6 +838,13 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.YCloudApiKeyEncrypted).HasColumnType(longTextColumnType);
             b.Property(x => x.YCloudPhoneNumberId).HasMaxLength(40);
             b.Property(x => x.YCloudWabaId).HasMaxLength(60);
+            // Gupshup (ADR-0215): el webhook es POR LINEA (/webhooks/gupshup/{lineId}), no se enruta por numero.
+            b.Property(x => x.GupshupMode).HasMaxLength(20);
+            b.Property(x => x.GupshupAppId).HasMaxLength(80);
+            b.Property(x => x.GupshupAppName).HasMaxLength(120);
+            b.Property(x => x.GupshupSourcePhone).HasMaxLength(40);
+            b.Property(x => x.GupshupApiKeyEncrypted).HasColumnType(longTextColumnType);
+            b.Property(x => x.GupshupWebhookTokenEncrypted).HasColumnType(longTextColumnType);
             b.HasIndex(x => new { x.TenantId, x.InstanceName }).IsUnique();
             b.HasIndex(x => x.AssignedToTenantUserId);
             // El webhook entrante de Meta resuelve la linea por phone_number_id.

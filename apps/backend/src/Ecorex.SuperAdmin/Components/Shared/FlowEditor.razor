@@ -785,7 +785,7 @@ else
                             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
                                 <select class="fe-input sm" style="min-width:180px" @bind="r.LineaId">
                                     <option value="">-- linea (YCloud/Evolution) --</option>
-                                    @foreach (var l in _notifyLines.Where(l => l.Provider is WhatsAppProvider.YCloud or WhatsAppProvider.Evolution))
+                                    @foreach (var l in _notifyLines.Where(l => l.Provider is WhatsAppProvider.YCloud or WhatsAppProvider.Gupshup or WhatsAppProvider.Evolution))
                                     {
                                         <option value="@l.Id">@l.InstanceName (@l.Provider)</option>
                                     }

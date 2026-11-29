@@ -285,7 +285,7 @@ internal sealed class YCloudApiClient : IYCloudApiClient
         // no reduce la pagina final, para no ciclar de forma indefinida.
         const int pageSize = 100;
         const int maxPages = 50;
-        var list = new List<YCloudTemplateStatus>();
+        var list = new List<WhatsAppRemoteTemplate>();
         var offset = 0;
         for (var page = 0; page < maxPages; page++)
         {

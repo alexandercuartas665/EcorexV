@@ -46,11 +46,11 @@ public interface IWhatsAppTemplateService
     /// worker antes de fijar el tenant ambiente; ignora el filtro global a proposito.</summary>
     Task<IReadOnlyList<Guid>> FindTenantsWithPendingTemplatesAsync(CancellationToken cancellationToken = default);
 
-    /// <summary>Trae (importa) al tenant las plantillas HSM que ya existen en la cuenta de YCloud de la
-    /// linea indicada (debe ser una linea con Provider=YCloud y API key + WABA configurados). Hace UPSERT
+    /// <summary>Trae (importa) al tenant las plantillas HSM que ya existen en la cuenta de YCloud o Gupshup (ADR-0215) de la
+    /// linea indicada (linea YCloud con API key + WABA, o Gupshup con sus credenciales). Hace UPSERT
     /// por (Nombre, Idioma): crea las nuevas, actualiza las existentes con lo que trae el proveedor y deja
     /// las variables POSICIONALES ({{1}}...). No borra nada. Devuelve el conteo por resultado.</summary>
-    Task<WhatsAppTemplateResult<WhatsAppImportReport>> ImportFromYCloudAsync(Guid whatsAppLineId, CancellationToken cancellationToken = default);
+    Task<WhatsAppTemplateResult<WhatsAppImportReport>> ImportFromProviderAsync(Guid whatsAppLineId, CancellationToken cancellationToken = default);
 
     /// <summary>Catalogo de variables que el editor puede insertar.</summary>
     IReadOnlyList<WhatsAppTemplateVariableDef> Catalog();

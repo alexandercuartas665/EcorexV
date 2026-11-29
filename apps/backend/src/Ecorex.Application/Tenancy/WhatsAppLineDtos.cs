@@ -16,7 +16,12 @@ public sealed record WhatsAppLineDto(
     bool HasCloudToken = false,
     string? YCloudPhoneNumberId = null,
     string? YCloudWabaId = null,
-    bool HasYCloudApiKey = false);
+    bool HasYCloudApiKey = false,
+    string? GupshupMode = null,
+    string? GupshupAppId = null,
+    string? GupshupAppName = null,
+    string? GupshupSourcePhone = null,
+    bool HasGupshupApiKey = false);
 
 public sealed record CreateWhatsAppLineRequest(
     string InstanceName,
@@ -27,7 +32,16 @@ public sealed record CreateWhatsAppLineRequest(
     string? CloudBusinessAccountId = null,
     string? YCloudApiKey = null,
     string? YCloudPhoneNumberId = null,
-    string? YCloudWabaId = null);
+    string? YCloudWabaId = null,
+    string? GupshupMode = null,
+    string? GupshupAppId = null,
+    string? GupshupAppName = null,
+    string? GupshupSourcePhone = null,
+    string? GupshupApiKey = null);
+
+/// <summary>URL del webhook de una linea Gupshup (ADR-0215) para pegarla en el panel de Gupshup (self-serve).
+/// <paramref name="Error"/> no nulo cuando no hay URL publica (modo produccion) ni tunel activo (desarrollo).</summary>
+public sealed record GupshupWebhookInfo(string? Url, string? Error);
 
 public sealed record ChangeLineStatusRequest(WhatsAppLineStatus Status);
 

@@ -21292,6 +21292,34 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("created_by");
 
+                    b.Property<string>("GupshupApiKeyEncrypted")
+                        .HasColumnType("text")
+                        .HasColumnName("gupshup_api_key_encrypted");
+
+                    b.Property<string>("GupshupAppId")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("gupshup_app_id");
+
+                    b.Property<string>("GupshupAppName")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("gupshup_app_name");
+
+                    b.Property<string>("GupshupMode")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("gupshup_mode");
+
+                    b.Property<string>("GupshupSourcePhone")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("gupshup_source_phone");
+
+                    b.Property<string>("GupshupWebhookTokenEncrypted")
+                        .HasColumnType("text")
+                        .HasColumnName("gupshup_webhook_token_encrypted");
+
                     b.Property<string>("InstanceName")
                         .IsRequired()
                         .HasMaxLength(200)

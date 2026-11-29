@@ -44,6 +44,31 @@ public sealed class WhatsAppLineTests : IClassFixture<EcorexApiFactory>
     }
 
     [Fact]
+    public async Task TenantAdmin_CreaLineaGupshup_SinExponerSecretos()
+    {
+        var client = await TenantAdminClientForBAsync();
+
+        var create = await client.PostAsJsonAsync("/tenant/whatsapp-lines",
+            new CreateWhatsAppLineRequest($"gupshup-{Guid.NewGuid():N}", null, WhatsAppProvider.Gupshup,
+                GupshupMode: "partner", GupshupAppId: " app-77 ", GupshupAppName: "no-aplica-en-partner",
+                GupshupSourcePhone: "+57 300 111 2233", GupshupApiKey: "sk_test_valor"));
+        Assert.Equal(HttpStatusCode.Created, create.StatusCode);
+        var json = await create.Content.ReadAsStringAsync();
+        // El secreto nunca sale en la respuesta.
+        Assert.DoesNotContain("sk_test_valor", json);
+
+        var line = System.Text.Json.JsonSerializer.Deserialize<WhatsAppLineDto>(json,
+            new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)
+            { Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() } })!;
+        Assert.Equal(WhatsAppProvider.Gupshup, line.Provider);
+        Assert.Equal("partner", line.GupshupMode);
+        Assert.Equal("app-77", line.GupshupAppId);
+        Assert.Null(line.GupshupAppName);              // el nombre de la app solo aplica a self-serve
+        Assert.Equal("573001112233", line.GupshupSourcePhone);
+        Assert.True(line.HasGupshupApiKey);
+    }
+
+    [Fact]
     public async Task Advisor_CannotManageLines_Returns403()
     {
         var client = _factory.CreateClient();

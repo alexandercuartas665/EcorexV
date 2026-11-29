@@ -293,7 +293,8 @@ public abstract class McpWhatsAppTestsBase
         var audit = new AuditWriter(ctx);
         var connector = new WhatsAppConnectorService(ctx, tenant, new PlainSecrets(), evo,
             Throwing<IWhatsAppCloudClient>.Create(), Throwing<IYCloudApiClient>.Create(), audit, TimeProvider.System,
-            Throwing<IHttpClientFactory>.Create(), Throwing<Ecorex.Application.Notifications.ITemplateMediaStore>.Create());
+            Throwing<IHttpClientFactory>.Create(), Throwing<Ecorex.Application.Notifications.ITemplateMediaStore>.Create(),
+            Throwing<IGupshupApiClient>.Create());
         var chat = new ChatService(ctx, tenant, connector, new NoOpChatBroadcaster(), TimeProvider.System, audit);
         var toolset = new WhatsAppMcpToolset(ctx, connector, chat, new BlockedNumberService(ctx, tenant, audit), TimeProvider.System,
             new RolService(ctx, tenant, audit));

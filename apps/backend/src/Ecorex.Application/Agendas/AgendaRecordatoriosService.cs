@@ -636,7 +636,7 @@ public sealed class AgendaRecordatoriosService : IAgendaRecordatoriosService
     // Utilidades
     // =====================================================================================================
 
-    private static bool RequiereAprobacion(WhatsAppProvider p) => p is WhatsAppProvider.YCloud or WhatsAppProvider.Cloud;
+    private static bool RequiereAprobacion(WhatsAppProvider p) => Ecorex.Application.Tenancy.WhatsAppProviderRules.IsMetaLine(p);
 
     /// <summary>YCloud / Cloud API (Meta) solo envian plantillas aprobadas; Evolution y el emulador la convierten a texto.</summary>
     private static bool PlantillaUsable(WhatsAppProvider proveedor, WhatsAppTemplateStatus estado) =>

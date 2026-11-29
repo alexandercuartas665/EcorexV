@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-11-29 - Proveedor de WhatsApp Gupshup (ADR-0215) - rama feat/whatsapp-gupshup
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5). CON migracion AddGupshupProvider (PG + SQL Server; solo ADD COLUMN en whats_app_lines).
+- **Hecho**: proveedor Gupshup en Lineas con paridad YCloud, en dos modos de cuenta (decision del usuario: soportar ambos): self-serve (API key + App ID + nombre de app + numero) y partner (token de app o Universal Token). Cliente IGupshupApiClient/GupshupApiClient con armado puro de payloads (GupshupPayloads) y parser de plantillas (GupshupTemplateParser). Conector: validar/conectar (partner registra el webhook), texto, media por URL publica, plantillas (self-serve por UUID de Gupshup, partner v3 formato Meta), reacciones (partner). Webhook POR LINEA /webhooks/gupshup/{lineId}?token= (secreto aleatorio cifrado, comparacion en tiempo constante): entrantes con media, estados de entrega con motivo de falla y estados de plantilla en caliente. Plantillas: ImportFromYCloudAsync -> ImportFromProviderAsync (YCloud o Gupshup), sync de pendientes incluye Gupshup, someter crea la plantilla en partner. WhatsAppProviderRules centraliza 'linea Meta' (antes 'is YCloud or Cloud' repetido) y ahora incluye Gupshup en flujos, agentes, recordatorios y marketing. Pasos comunes de webhooks BSP extraidos a WhatsAppWebhookShared (YCloud sin cambio de comportamiento). Correccion: eliminar-para-todos ya no cae al camino Evolution en lineas YCloud.
+- **Puerta**: build Release 0 errores; format OK; Domain 35, Application 1926, SuperAdmin 364; Integration PG 479/479 (SQL Server en CI).
+- **Siguiente**: validar con credenciales reales de Gupshup (el usuario las ingresa en Lineas); riesgos documentados en ADR-0215 (header partner, v3 exige Callback Billing). Deploy solo con OK del usuario.
+
 ## 2026-11-29 - Integracion: crear cerebro plantilla por API (addendum ADR-0213) - v0.16.418 (rama feat/mcp-terminar-tarea 9151fae5)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5). SIN migracion.

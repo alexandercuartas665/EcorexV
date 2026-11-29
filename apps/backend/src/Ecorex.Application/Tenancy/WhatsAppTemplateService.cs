@@ -15,7 +15,8 @@ namespace Ecorex.Application.Tenancy;
 /// (compila el cuerpo tokens {{x}} -> {{1}}..{{n}} + ejemplos, ver WhatsAppTemplateComponents) y guarda
 /// ProviderTemplateId + estado. Para otros proveedores (Cloud/Evolution/Emulator) o lineas sin
 /// credenciales, Submit conserva la transicion LOCAL (stub). SyncStatus/SyncPending (ADR-0184) traen el
-/// estado de aprobacion desde YCloud (solo estado; el contenido lo reconcilia ImportFromYCloudAsync).
+/// estado de aprobacion desde YCloud o Gupshup (ADR-0215; solo estado; el contenido lo reconcilia
+/// ImportFromProviderAsync). Gupshup partner tambien CREA la plantilla al someter.
 /// </summary>
 public sealed class WhatsAppTemplateService : IWhatsAppTemplateService
 {
@@ -26,10 +27,11 @@ public sealed class WhatsAppTemplateService : IWhatsAppTemplateService
     private readonly IYCloudApiClient _ycloud;
     private readonly ISecretProtector _secretProtector;
     private readonly IWhatsAppConnectorService _connector;
+    private readonly IGupshupApiClient _gupshup;
 
     public WhatsAppTemplateService(IApplicationDbContext db, ITenantContext tenantContext,
         IAuditWriter audit, TimeProvider timeProvider, IYCloudApiClient ycloud, ISecretProtector secretProtector,
-        IWhatsAppConnectorService connector)
+        IWhatsAppConnectorService connector, IGupshupApiClient gupshup)
     {
         _db = db;
         _tenantContext = tenantContext;
@@ -38,6 +40,7 @@ public sealed class WhatsAppTemplateService : IWhatsAppTemplateService
         _ycloud = ycloud;
         _secretProtector = secretProtector;
         _connector = connector;
+        _gupshup = gupshup;
     }
 
     public IReadOnlyList<WhatsAppTemplateVariableDef> Catalog() => WhatsAppTemplateVariableCatalog.All;
@@ -228,6 +231,38 @@ public sealed class WhatsAppTemplateService : IWhatsAppTemplateService
             return WhatsAppTemplateResult<WhatsAppTemplateDto>.Ok((await GetAsync(template.Id, cancellationToken))!);
         }
 
+        // Gupshup (ADR-0215): partner CREA la plantilla por API; self-serve se crea en el panel de Gupshup.
+        if (line is { Provider: WhatsAppProvider.Gupshup })
+        {
+            var gs = GupshupCredsOf(line);
+            if (gs is null)
+            {
+                return WhatsAppTemplateResult<WhatsAppTemplateDto>.Invalid("La linea Gupshup no tiene credenciales completas.");
+            }
+            if (!gs.IsPartner)
+            {
+                return WhatsAppTemplateResult<WhatsAppTemplateDto>.Invalid(
+                    "Con cuenta Gupshup self-serve la plantilla se crea en el panel de Gupshup (gupshup.io). Luego usa 'Importar desde proveedor' para traerla con su estado.");
+            }
+            var created = await _gupshup.CreateTemplateAsync(gs, GupshupPayloads.BuildDraft(template), cancellationToken);
+            if (!created.IsSuccess)
+            {
+                return WhatsAppTemplateResult<WhatsAppTemplateDto>.Invalid(
+                    $"Gupshup no acepto la plantilla: {created.Error ?? "error desconocido"}");
+            }
+            template.ProviderTemplateId = string.IsNullOrWhiteSpace(created.Id) ? template.ProviderTemplateId : created.Id;
+            template.Provider = WhatsAppProvider.Gupshup;
+            template.Status = MapProviderStatus(created.Status);
+            template.SubmittedAt = _timeProvider.GetUtcNow();
+            template.RejectionReason = null;
+            _audit.Write(_tenantContext.UserId ?? Guid.Empty, "wa-template.submit", nameof(WhatsAppTemplate), template.Id,
+                previousValue: null,
+                newValue: new { template.Name, Status = template.Status.ToString(), Provider = "Gupshup", template.ProviderTemplateId },
+                tenantId: template.TenantId);
+            await _db.SaveChangesAsync(cancellationToken);
+            return WhatsAppTemplateResult<WhatsAppTemplateDto>.Ok((await GetAsync(template.Id, cancellationToken))!);
+        }
+
         // Evolution NO usa HSM de Meta: no hay revision que esperar -> la plantilla queda APROBADA de una,
         // lista para que el flujo/agente la envie (se renderiza a texto libre al enviar). Sin Meta, sin cola.
         if (line is { Provider: WhatsAppProvider.Evolution })
@@ -333,10 +368,10 @@ public sealed class WhatsAppTemplateService : IWhatsAppTemplateService
         {
             return WhatsAppTemplateResult<WhatsAppStatusSyncReport>.NotFound("La plantilla no existe.");
         }
-        if (t.Provider != WhatsAppProvider.YCloud)
+        if (!WhatsAppProviderRules.IsBsp(t.Provider))
         {
             return WhatsAppTemplateResult<WhatsAppStatusSyncReport>.Invalid(
-                "Solo las plantillas de lineas YCloud tienen estado de aprobacion en Meta para consultar.");
+                "Solo las plantillas de lineas YCloud o Gupshup tienen estado de aprobacion en Meta para consultar.");
         }
         var report = await SyncCoreAsync([t], cancellationToken);
         return WhatsAppTemplateResult<WhatsAppStatusSyncReport>.Ok(report);
@@ -349,7 +384,8 @@ public sealed class WhatsAppTemplateService : IWhatsAppTemplateService
             return WhatsAppTemplateResult<WhatsAppStatusSyncReport>.Invalid("No hay tenant activo.");
         }
         var pending = await _db.WhatsAppTemplates
-            .Where(t => t.IsActive && t.Status == WhatsAppTemplateStatus.Submitted && t.Provider == WhatsAppProvider.YCloud)
+            .Where(t => t.IsActive && t.Status == WhatsAppTemplateStatus.Submitted
+                && (t.Provider == WhatsAppProvider.YCloud || t.Provider == WhatsAppProvider.Gupshup))
             .ToListAsync(cancellationToken);
         if (pending.Count == 0)
         {
@@ -362,7 +398,8 @@ public sealed class WhatsAppTemplateService : IWhatsAppTemplateService
         // IgnoreQueryFilters: barrido de PLATAFORMA del worker (solo ids). Cada sincronizacion posterior va
         // acotada al tenant dueno via AmbientTenantContext + filtro global.
         => await _db.WhatsAppTemplates.IgnoreQueryFilters()
-            .Where(t => t.IsActive && t.Status == WhatsAppTemplateStatus.Submitted && t.Provider == WhatsAppProvider.YCloud)
+            .Where(t => t.IsActive && t.Status == WhatsAppTemplateStatus.Submitted
+                && (t.Provider == WhatsAppProvider.YCloud || t.Provider == WhatsAppProvider.Gupshup))
             .Select(t => t.TenantId)
             .Distinct()
             .ToListAsync(cancellationToken);
@@ -382,29 +419,19 @@ public sealed class WhatsAppTemplateService : IWhatsAppTemplateService
 
         foreach (var group in templates.GroupBy(t => t.WhatsAppLineId))
         {
-            if (!lines.TryGetValue(group.Key, out var line)
-                || line.Provider != WhatsAppProvider.YCloud
-                || string.IsNullOrWhiteSpace(line.YCloudApiKeyEncrypted)
-                || string.IsNullOrWhiteSpace(line.YCloudWabaId))
+            if (!lines.TryGetValue(group.Key, out var line) || !WhatsAppProviderRules.IsBsp(line.Provider))
             {
-                messages.Add($"{group.Count()} plantilla(s) sin linea YCloud configurada (API key + WABA): no se consulto su estado.");
+                messages.Add($"{group.Count()} plantilla(s) sin linea YCloud/Gupshup: no se consulto su estado.");
                 continue;
             }
 
-            string apiKey;
-            try { apiKey = _secretProtector.Unprotect(line.YCloudApiKeyEncrypted!); }
-            catch
+            var listed = await ListRemoteAsync(line, cancellationToken);
+            if (listed.Error is not null)
             {
-                messages.Add($"Linea {line.InstanceName}: no se pudo leer la API key.");
+                messages.Add($"Linea {line.InstanceName}: {listed.Error}");
                 continue;
             }
-
-            var listed = await _ycloud.ListTemplatesAsync(apiKey, line.YCloudWabaId!, cancellationToken);
-            if (!listed.IsSuccess)
-            {
-                messages.Add($"Linea {line.InstanceName}: YCloud no respondio ({listed.Error ?? "error desconocido"}).");
-                continue;
-            }
+            var provider = WhatsAppProviderRules.Label(line.Provider);
 
             foreach (var t in group)
             {
@@ -412,7 +439,7 @@ public sealed class WhatsAppTemplateService : IWhatsAppTemplateService
                 var remote = WhatsAppTemplateStatusSync.FindRemote(t, listed.Items);
                 if (remote is null)
                 {
-                    messages.Add($"'{t.Name}' ({t.Language}) no aparece en la cuenta de YCloud (pudo borrarse en Meta).");
+                    messages.Add($"'{t.Name}' ({t.Language}) no aparece en la cuenta de {provider} (pudo borrarse en Meta).");
                     continue;
                 }
                 var change = WhatsAppTemplateStatusSync.Apply(t, remote, now);
@@ -430,7 +457,7 @@ public sealed class WhatsAppTemplateService : IWhatsAppTemplateService
         return new WhatsAppStatusSyncReport(checkedCount, changes, messages);
     }
 
-    public async Task<WhatsAppTemplateResult<WhatsAppImportReport>> ImportFromYCloudAsync(
+    public async Task<WhatsAppTemplateResult<WhatsAppImportReport>> ImportFromProviderAsync(
         Guid whatsAppLineId, CancellationToken cancellationToken = default)
     {
         if (_tenantContext.TenantId is not Guid tenantId)
@@ -442,29 +469,15 @@ public sealed class WhatsAppTemplateService : IWhatsAppTemplateService
         {
             return WhatsAppTemplateResult<WhatsAppImportReport>.NotFound("La linea de WhatsApp no existe.");
         }
-        if (line.Provider != WhatsAppProvider.YCloud)
+        if (!WhatsAppProviderRules.IsBsp(line.Provider))
         {
-            return WhatsAppTemplateResult<WhatsAppImportReport>.Invalid("La linea elegida no es de YCloud.");
-        }
-        if (string.IsNullOrWhiteSpace(line.YCloudApiKeyEncrypted))
-        {
-            return WhatsAppTemplateResult<WhatsAppImportReport>.Invalid("La linea no tiene API key de YCloud configurada.");
-        }
-        if (string.IsNullOrWhiteSpace(line.YCloudWabaId))
-        {
-            return WhatsAppTemplateResult<WhatsAppImportReport>.Invalid(
-                "La linea no tiene WABA de YCloud detectado; conecta/verifica la linea primero.");
+            return WhatsAppTemplateResult<WhatsAppImportReport>.Invalid("La linea elegida no es de YCloud ni de Gupshup.");
         }
 
-        string apiKey;
-        try { apiKey = _secretProtector.Unprotect(line.YCloudApiKeyEncrypted!); }
-        catch { return WhatsAppTemplateResult<WhatsAppImportReport>.Invalid("No se pudo leer la API key de la linea."); }
-
-        var listed = await _ycloud.ListTemplatesAsync(apiKey, line.YCloudWabaId!, cancellationToken);
-        if (!listed.IsSuccess)
+        var listed = await ListRemoteAsync(line, cancellationToken);
+        if (listed.Error is not null)
         {
-            return WhatsAppTemplateResult<WhatsAppImportReport>.Invalid(
-                $"YCloud: {listed.Error ?? "no se pudieron listar las plantillas."}");
+            return WhatsAppTemplateResult<WhatsAppImportReport>.Invalid(listed.Error);
         }
 
         // Upsert por (Name, Language). Se traen TODAS las del tenant (incl. inactivas) para respetar el
@@ -513,9 +526,9 @@ public sealed class WhatsAppTemplateService : IWhatsAppTemplateService
                 }
                 existing.FooterText = footerText;
                 existing.ButtonsJson = buttonsJson;
-                existing.Provider = WhatsAppProvider.YCloud;
+                existing.Provider = line.Provider;
                 existing.WhatsAppLineId = line.Id;
-                existing.WabaId = line.YCloudWabaId;
+                existing.WabaId = line.Provider == WhatsAppProvider.YCloud ? line.YCloudWabaId : null;
                 existing.ProviderTemplateId = it.Id;
                 existing.RejectionReason = rejection;
                 if (Fingerprint(existing) == before) { unchanged++; } else { updated++; }
@@ -534,9 +547,9 @@ public sealed class WhatsAppTemplateService : IWhatsAppTemplateService
                     FooterText = footerText,
                     VariablesJson = variablesJson,
                     ButtonsJson = buttonsJson,
-                    Provider = WhatsAppProvider.YCloud,
+                    Provider = line.Provider,
                     WhatsAppLineId = line.Id,
-                    WabaId = line.YCloudWabaId,
+                    WabaId = line.Provider == WhatsAppProvider.YCloud ? line.YCloudWabaId : null,
                     Status = status,
                     ProviderTemplateId = it.Id,
                     RejectionReason = rejection,
@@ -546,7 +559,9 @@ public sealed class WhatsAppTemplateService : IWhatsAppTemplateService
             }
         }
 
-        _audit.Write(_tenantContext.UserId ?? Guid.Empty, "wa-template.import-ycloud", nameof(WhatsAppTemplate), line.Id,
+        _audit.Write(_tenantContext.UserId ?? Guid.Empty,
+            line.Provider == WhatsAppProvider.Gupshup ? "wa-template.import-gupshup" : "wa-template.import-ycloud",
+            nameof(WhatsAppTemplate), line.Id,
             previousValue: null, newValue: new { imported, updated, unchanged, skipped, line = line.InstanceName }, tenantId: tenantId);
         await _db.SaveChangesAsync(cancellationToken);
         return WhatsAppTemplateResult<WhatsAppImportReport>.Ok(
@@ -554,6 +569,47 @@ public sealed class WhatsAppTemplateService : IWhatsAppTemplateService
     }
 
     // ===== Helpers ============================================================
+
+    private sealed record RemoteList(IReadOnlyList<WhatsAppRemoteTemplate> Items, string? Error);
+
+    /// <summary>Plantillas de la cuenta del proveedor de la linea (YCloud por WABA, Gupshup por App ID). Error no
+    /// nulo (con mensaje para el usuario) si faltan credenciales o el proveedor no respondio.</summary>
+    private async Task<RemoteList> ListRemoteAsync(WhatsAppLine line, CancellationToken ct)
+    {
+        if (line.Provider == WhatsAppProvider.Gupshup)
+        {
+            var gs = GupshupCredsOf(line);
+            if (gs is null) { return new RemoteList([], "La linea Gupshup no tiene credenciales completas (App ID, numero y API key/token)."); }
+            var gl = await _gupshup.ListTemplatesAsync(gs, ct);
+            return gl.IsSuccess ? new RemoteList(gl.Items, null) : new RemoteList([], $"Gupshup: {gl.Error ?? "no se pudieron listar las plantillas."}");
+        }
+
+        if (string.IsNullOrWhiteSpace(line.YCloudApiKeyEncrypted))
+        {
+            return new RemoteList([], "La linea no tiene API key de YCloud configurada.");
+        }
+        if (string.IsNullOrWhiteSpace(line.YCloudWabaId))
+        {
+            return new RemoteList([], "La linea no tiene WABA de YCloud detectado; conecta/verifica la linea primero.");
+        }
+        string apiKey;
+        try { apiKey = _secretProtector.Unprotect(line.YCloudApiKeyEncrypted!); }
+        catch { return new RemoteList([], "No se pudo leer la API key de la linea."); }
+        var yl = await _ycloud.ListTemplatesAsync(apiKey, line.YCloudWabaId!, ct);
+        return yl.IsSuccess ? new RemoteList(yl.Items, null) : new RemoteList([], $"YCloud: {yl.Error ?? "no se pudieron listar las plantillas."}");
+    }
+
+    private GupshupCreds? GupshupCredsOf(WhatsAppLine line)
+    {
+        if (string.IsNullOrWhiteSpace(line.GupshupApiKeyEncrypted) || string.IsNullOrWhiteSpace(line.GupshupAppId)
+            || string.IsNullOrWhiteSpace(line.GupshupSourcePhone)) { return null; }
+        try
+        {
+            return new GupshupCreds(GupshupModes.Normalize(line.GupshupMode), line.GupshupAppId!, line.GupshupAppName,
+                line.GupshupSourcePhone!, _secretProtector.Unprotect(line.GupshupApiKeyEncrypted!));
+        }
+        catch { return null; }
+    }
 
     // Huella de los campos que el import puede cambiar (para distinguir "actualizada" de "sin cambios").
     // Los botones se guardan en camelCase (type/text/url/phoneNumber/hasUrlVariable); al leerlos toleramos

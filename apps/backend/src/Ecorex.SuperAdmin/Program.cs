@@ -2058,6 +2058,7 @@ app.MapPost("/webhooks/meta", async (
 // por POST; se resuelve la linea por el numero de negocio (whatsappInboundMessage.to == YCloudPhoneNumberId)
 // y se reutiliza el mismo pipeline de ingesta que Meta/Evolution. Sin firma por ahora: la puerta es que el
 // 'to' corresponda a una linea YCloud registrada (mismo modelo que Meta). NO se loggea el contenido.
+// Los pasos comunes con Gupshup (estados de entrega, media entrante) viven en WhatsAppWebhookShared (ADR-0215).
 app.MapPost("/webhooks/ycloud", async (
     HttpRequest request,
     IApplicationDbContext db,
@@ -2068,152 +2069,36 @@ app.MapPost("/webhooks/ycloud", async (
     CancellationToken ct) =>
 {
     var log = loggerFactory.CreateLogger("YCloudWebhook");
-
-    // Media entrante -> tipo de contenido del dominio.
-    static Ecorex.Domain.Enums.MessageMediaType MapMediaKind(string? kind) => kind switch
-    {
-        "image" => Ecorex.Domain.Enums.MessageMediaType.Image,
-        "video" => Ecorex.Domain.Enums.MessageMediaType.Video,
-        "audio" => Ecorex.Domain.Enums.MessageMediaType.Audio,
-        "document" => Ecorex.Domain.Enums.MessageMediaType.Document,
-        _ => Ecorex.Domain.Enums.MessageMediaType.None
-    };
-    // Extension del archivo local segun el mime (para servirlo con el tipo correcto).
-    static string ExtForMime(string mime) => mime switch
-    {
-        _ when mime.Contains("png") => ".png",
-        _ when mime.Contains("webp") => ".webp",
-        _ when mime.Contains("jpeg") || mime.Contains("jpg") => ".jpg",
-        _ when mime.Contains("gif") => ".gif",
-        _ when mime.Contains("pdf") => ".pdf",
-        _ when mime.Contains("mp4") => ".mp4",
-        _ when mime.Contains("ogg") => ".ogg",
-        _ when mime.Contains("mpeg") || mime.Contains("mp3") => ".mp3",
-        _ when mime.Contains("wav") => ".wav",
-        _ => ".bin"
-    };
     using var doc = await System.Text.Json.JsonDocument.ParseAsync(request.Body, cancellationToken: ct);
     var messages = Ecorex.SuperAdmin.RealTime.YCloudWebhookParser.Parse(doc.RootElement);
     if (messages.Count == 0)
     {
         // No es un mensaje entrante: es un evento de ESTADO de entrega (sent/delivered/read/failed). Se ACTUALIZA
-        // el estado del mensaje saliente (correlacionando por el wamid = ExternalId) para que la bandeja muestre si
-        // llego, se leyo o fallo. Ademas, en fallos se deja una nota VISIBLE con el motivo de Meta y se LOGUEA el
-        // evento crudo (antes el motivo se perdia y un "no llego" quedaba invisible).
-        static int StatusRank(string? st) => (st ?? "").ToLowerInvariant() switch
-        {
-            "sent" => 1,
-            "delivered" => 2,
-            "read" => 3,
-            _ => 0
-        };
+        // el estado del mensaje saliente (correlacionando por el wamid o el id de YCloud = ExternalId) y, en fallos,
+        // se deja una nota VISIBLE con el motivo de Meta y se LOGUEA el evento crudo.
         var statuses = Ecorex.SuperAdmin.RealTime.YCloudWebhookParser.ParseStatuses(doc.RootElement);
-        var updated = 0; var recorded = 0;
+        var byEvent = new Dictionary<Ecorex.SuperAdmin.RealTime.WaDeliveryEvent, Ecorex.SuperAdmin.RealTime.YCloudStatusUpdate>(ReferenceEqualityComparer.Instance);
+        var events = new List<Ecorex.SuperAdmin.RealTime.WaDeliveryEvent>();
         foreach (var s in statuses)
         {
-            if (string.IsNullOrWhiteSpace(s.Status)) { continue; }
-            // "undelivered" se muestra como "failed" (no llego); los demas pasan tal cual.
-            var uiStatus = s.IsFailure ? "failed" : s.Status.Trim().ToLowerInvariant();
-            // Motivo VISIBLE: "codigo 131026 - Message undeliverable" cuando Meta entrega codigo y texto; "codigo X"
-            // o el texto si solo viene uno; "sin detalle de Meta" SOLO cuando de verdad no llega nada (el payload
-            // crudo igual queda en el log para ajustar el parser).
-            var reason =
-                !string.IsNullOrWhiteSpace(s.ErrorCode) && !string.IsNullOrWhiteSpace(s.ErrorMessage) ? $"codigo {s.ErrorCode} - {s.ErrorMessage}"
-                : !string.IsNullOrWhiteSpace(s.ErrorCode) ? $"codigo {s.ErrorCode}"
-                : !string.IsNullOrWhiteSpace(s.ErrorMessage) ? s.ErrorMessage!
-                : "sin detalle de Meta";
-
-            // 1) Actualizar el mensaje saliente. Se correlaciona por CUALQUIERA de los dos ids: el wamid de Meta o el
-            //    id interno de YCloud (al enviar solemos guardar el id de YCloud porque el wamid aun no existe). No se
-            //    RETROCEDE el estado (read>delivered>sent); failed siempre marca. Si ya estaba failed, no se re-nota.
-            var alreadyFailed = false;
-            // Si el fallo NO corresponde a ningun mensaje saliente persistido (caso de las NOTIFICACIONES de flujo:
-            // NodeNotifyService envia la plantilla por el conector pero NO guarda un Message con su ExternalId), no
-            // hay fila que marcar como "failed" y el fallo quedaba invisible en la pestana "Fallos de envio". En ese
-            // caso marcamos la NOTA que se crea abajo como el registro de fallo (DeliveryStatus=failed). Para SARA/chat
-            // (que SI persiste el saliente con ExternalId) se correlaciona y la nota queda sin estado, para no duplicar.
-            var correlated = false;
-            var matchIds = new List<string>();
-            if (!string.IsNullOrWhiteSpace(s.Wamid)) { matchIds.Add(s.Wamid!); }
-            if (!string.IsNullOrWhiteSpace(s.ProviderId)) { matchIds.Add(s.ProviderId!); }
-            if (matchIds.Count > 0)
+            var ids = new List<string>();
+            if (!string.IsNullOrWhiteSpace(s.Wamid)) { ids.Add(s.Wamid!); }
+            if (!string.IsNullOrWhiteSpace(s.ProviderId)) { ids.Add(s.ProviderId!); }
+            var e = new Ecorex.SuperAdmin.RealTime.WaDeliveryEvent(s.Status, s.IsFailure, s.ErrorCode, s.ErrorMessage, ids, s.RecipientPhone, s.ErrorRaw);
+            byEvent[e] = s;
+            events.Add(e);
+        }
+        var (updated, recorded) = await Ecorex.SuperAdmin.RealTime.WhatsAppWebhookShared.ApplyDeliveryAsync(db, log, "YCloud", events,
+            async e =>
             {
-                var msg = await db.Messages.IgnoreQueryFilters()
-                    .FirstOrDefaultAsync(x => matchIds.Contains(x.ExternalId!)
-                        && x.Direction == Ecorex.Domain.Enums.MessageDirection.Outbound, ct);
-                if (msg is not null)
-                {
-                    correlated = true;
-                    alreadyFailed = msg.DeliveryStatus == "failed";
-                    if (uiStatus == "failed")
-                    {
-                        msg.DeliveryStatus = "failed";
-                        msg.DeliveryError = reason;
-                    }
-                    else if (StatusRank(uiStatus) > StatusRank(msg.DeliveryStatus))
-                    {
-                        msg.DeliveryStatus = uiStatus;
-                    }
-                    updated++;
-                }
-            }
-
-            // 2) Fallo: log del evento crudo + nota visible en la conversacion (una sola vez por mensaje).
-            if (s.IsFailure)
-            {
-                // Se incluye el payload de error CRUDO (subarbol error/errors): si el parser no reconocio la forma,
-                // con el JSON real a la vista se ajusta con certeza. El logger por defecto escribe a stdout -> sale
-                // en `docker compose logs superadmin` (el proyecto NO usa Serilog; no hay sink a archivo).
-                log.LogWarning(
-                    "Webhook YCloud FALLO de entrega. id={Id} to={To} estado={Status} codigo={Code} motivo={Msg} errorRaw={Raw}",
-                    s.Wamid ?? s.ProviderId, s.RecipientPhone, s.Status, s.ErrorCode, s.ErrorMessage ?? "(sin detalle)",
-                    s.ErrorRaw ?? "(sin payload de error)");
-                if (alreadyFailed) { continue; }
-
-                var digits = new string((s.RecipientPhone ?? "").Where(char.IsDigit).ToArray());
-                if (digits.Length == 0) { continue; }
-                var stLine = await db.WhatsAppLines.IgnoreQueryFilters().FirstOrDefaultAsync(l =>
+                var s = byEvent[e];
+                return await db.WhatsAppLines.IgnoreQueryFilters().FirstOrDefaultAsync(l =>
                     l.Provider == Ecorex.Domain.Enums.WhatsAppProvider.YCloud
                     && ((!string.IsNullOrEmpty(s.BusinessNumber) && (l.YCloudPhoneNumberId == s.BusinessNumber || l.YCloudPhoneNumberId == "+" + s.BusinessNumber))
                         || (!string.IsNullOrEmpty(s.WabaId) && l.YCloudWabaId == s.WabaId)), ct);
-                if (stLine is null) { continue; }
-
-                var conv = await db.Conversations.IgnoreQueryFilters()
-                    .FirstOrDefaultAsync(c => c.WhatsAppLineId == stLine.Id && c.ContactPhone == digits, ct);
-                var nowU = DateTimeOffset.UtcNow;
-                if (conv is null)
-                {
-                    conv = new Ecorex.Domain.Entities.Conversation
-                    {
-                        TenantId = stLine.TenantId,
-                        ContactPhone = digits,
-                        WhatsAppLineId = stLine.Id,
-                        LastMessageAt = nowU
-                    };
-                    db.Conversations.Add(conv);
-                }
-                else { conv.LastMessageAt = nowU; }
-
-                db.Messages.Add(new Ecorex.Domain.Entities.Message
-                {
-                    TenantId = stLine.TenantId,
-                    ConversationId = conv.Id,
-                    Direction = Ecorex.Domain.Enums.MessageDirection.Outbound,
-                    Body = $"⚠ El WhatsApp al cliente NO se entrego (estado YCloud: {s.Status}). Motivo: {reason}.",
-                    MessageType = "text",
-                    // Sin saliente correlacionado (notificacion de flujo): esta NOTA es el registro del fallo para que
-                    // aparezca en "Fallos de envio". Con saliente correlacionado (SARA/chat) la nota queda sin estado.
-                    DeliveryStatus = correlated ? null : "failed",
-                    DeliveryError = correlated ? null : reason,
-                    SentByName = "Sistema (WhatsApp)",
-                    SentAt = nowU
-                });
-                recorded++;
-            }
-        }
+            }, ct);
         if (updated > 0 || recorded > 0)
         {
-            await db.SaveChangesAsync(ct);
             log.LogInformation("Webhook YCloud estado: {U} mensaje(s) actualizados, {R} fallo(s) notados.", updated, recorded);
             return Results.Ok(new { status = "status_processed", updated, failures = recorded });
         }
@@ -2237,43 +2122,109 @@ app.MapPost("/webhooks/ycloud", async (
             continue;
         }
 
-        // Media entrante (imagen/documento/audio/video): YCloud la entrega como URL publica. La descargamos
-        // y la guardamos como adjunto local para que crear_tarea (agente) y la consola la lleven. Si la
-        // descarga falla, se ingiere como texto (con el caption/"(<tipo>)") y se loguea el motivo.
-        var messageType = "text";
-        var mediaType = Ecorex.Domain.Enums.MessageMediaType.None;
-        string? mediaUrl = null;
-        string? mediaMime = null;
-        if (!string.IsNullOrWhiteSpace(m.MediaLink))
-        {
-            try
-            {
-                var http = httpClientFactory.CreateClient();
-                var bytes = await http.GetByteArrayAsync(m.MediaLink, ct);
-                var mime = string.IsNullOrWhiteSpace(m.MediaMime) ? "application/octet-stream" : m.MediaMime!;
-                var dir = System.IO.Path.Combine(env.WebRootPath ?? "wwwroot", "uploads", "chat");
-                System.IO.Directory.CreateDirectory(dir);
-                var fname = $"yc-{Guid.NewGuid():N}{ExtForMime(mime)}";
-                await System.IO.File.WriteAllBytesAsync(System.IO.Path.Combine(dir, fname), bytes, ct);
-                messageType = m.MediaKind ?? "text";
-                mediaType = MapMediaKind(m.MediaKind);
-                mediaUrl = $"/uploads/chat/{fname}";
-                mediaMime = mime;
-            }
-            catch (Exception ex)
-            {
-                log.LogWarning(ex, "Webhook YCloud: no se pudo descargar la media entrante ({Kind}) de {Link}; se ingiere como texto.", m.MediaKind, m.MediaLink);
-            }
-        }
-
+        // Media entrante (imagen/documento/audio/video): YCloud la entrega como URL publica. Se descarga como
+        // adjunto local; si falla, se ingiere como texto (con el caption/"(<tipo>)").
+        var media = string.IsNullOrWhiteSpace(m.MediaLink)
+            ? null
+            : await Ecorex.SuperAdmin.RealTime.WhatsAppWebhookShared.DownloadMediaAsync(
+                httpClientFactory, env, log, "YCloud", "yc", m.MediaLink!, m.MediaMime, m.MediaKind, ct);
+        var mediaType = media?.MediaType ?? Ecorex.Domain.Enums.MessageMediaType.None;
         var payload = new Ecorex.Application.Tenancy.IngestMessageRequest(
-            m.Phone, m.Name, m.ExternalId, m.Body, messageType, m.SentAt, line.Id, mediaType, mediaUrl, mediaMime,
+            m.Phone, m.Name, m.ExternalId, m.Body, media?.MessageType ?? "text", m.SentAt, line.Id, mediaType, media?.Url, media?.Mime,
             MediaFileName: mediaType == Ecorex.Domain.Enums.MessageMediaType.None ? null : m.MediaFileName);
         var res = await ingest.IngestTrustedAsync(line.TenantId, payload, cancellationToken: ct);
         if (res != Ecorex.Application.Tenancy.ChatIngestResult.Duplicate) { ingested++; }
         log.LogInformation("Webhook YCloud INGERIDO. tenant={Tenant} linea={Line} resultado={Result}", line.TenantId, line.Id, res);
     }
     return Results.Ok(new { status = ingested > 0 ? "ok" : "no-line" });
+}).AllowAnonymous().DisableAntiforgery();
+
+// Webhook de Gupshup (BSP oficial, ADR-0215) - POR LINEA: /webhooks/gupshup/{lineId}?token=<secreto de la linea>.
+// Gupshup no firma sus callbacks (sin HMAC): el secreto aleatorio de la linea (cifrado en reposo) se compara en
+// tiempo constante y el id en la ruta resuelve la linea sin ambiguedad. Formato v2 de Gupshup: mensajes entrantes,
+// estados de entrega (message-event) y estados de plantilla (template-event). Responde 200 rapido (Gupshup reintenta
+// si tarda > 10 s). NO se loggea el contenido ni el secreto.
+app.MapPost(Ecorex.Application.Tenancy.GupshupWebhook.RoutePrefix + "/{lineId:guid}", async (
+    Guid lineId,
+    HttpRequest request,
+    IApplicationDbContext db,
+    Ecorex.Application.Common.ISecretProtector secrets,
+    Ecorex.Application.Tenancy.IChatIngestService ingest,
+    ILoggerFactory loggerFactory,
+    IWebHostEnvironment env,
+    IHttpClientFactory httpClientFactory,
+    CancellationToken ct) =>
+{
+    var log = loggerFactory.CreateLogger("GupshupWebhook");
+    var line = await db.WhatsAppLines.IgnoreQueryFilters()
+        .FirstOrDefaultAsync(l => l.Id == lineId && l.Provider == Ecorex.Domain.Enums.WhatsAppProvider.Gupshup, ct);
+    string? expected = null;
+    if (line is not null && !string.IsNullOrWhiteSpace(line.GupshupWebhookTokenEncrypted))
+    {
+        try { expected = secrets.Unprotect(line.GupshupWebhookTokenEncrypted!); } catch { expected = null; }
+    }
+    if (line is null || !Ecorex.Application.Tenancy.GupshupWebhook.TokenMatches(request.Query["token"].ToString(), expected))
+    {
+        log.LogWarning("Webhook Gupshup RECHAZADO: linea {Line} inexistente o token invalido.", lineId);
+        return Results.Unauthorized();
+    }
+
+    System.Text.Json.JsonDocument doc;
+    try { doc = await System.Text.Json.JsonDocument.ParseAsync(request.Body, cancellationToken: ct); }
+    catch (System.Text.Json.JsonException)
+    {
+        // Gupshup valida la URL al guardarla con un POST sin JSON: se responde 200 para que la acepte.
+        return Results.Ok(new { status = "ignored" });
+    }
+    using var _doc = doc;
+    var batch = Ecorex.SuperAdmin.RealTime.GupshupWebhookParser.Parse(doc.RootElement);
+    if (batch.IsEmpty)
+    {
+        return Results.Ok(new { status = "ignored" });
+    }
+
+    // 1) Estados de entrega de salientes (correlacion por gsId / id / wamid).
+    var events = batch.Statuses.Select(s => new Ecorex.SuperAdmin.RealTime.WaDeliveryEvent(
+        s.Status, s.IsFailure, s.ErrorCode, s.ErrorMessage, s.MatchIds, s.RecipientPhone, s.ErrorRaw)).ToList();
+    var (updated, recorded) = events.Count == 0
+        ? (0, 0)
+        : await Ecorex.SuperAdmin.RealTime.WhatsAppWebhookShared.ApplyDeliveryAsync(db, log, "Gupshup", events,
+            _ => Task.FromResult<Ecorex.Domain.Entities.WhatsAppLine?>(line), ct);
+
+    // 2) Estado de plantillas (aprobada/rechazada...) en caliente, sin esperar el barrido del worker.
+    var templatesChanged = 0;
+    foreach (var te in batch.Templates)
+    {
+        var tpl = await db.WhatsAppTemplates.IgnoreQueryFilters()
+            .Where(t => t.TenantId == line.TenantId && t.WhatsAppLineId == line.Id)
+            .Where(t => (te.TemplateId != null && t.ProviderTemplateId == te.TemplateId)
+                || (te.ElementName != null && t.Name == te.ElementName && (te.Language == null || t.Language == te.Language)))
+            .FirstOrDefaultAsync(ct);
+        if (tpl is null) { continue; }
+        var remote = new Ecorex.Application.Tenancy.WhatsAppRemoteTemplate(tpl.Name, tpl.Language, te.Status, te.TemplateId ?? tpl.ProviderTemplateId, te.Reason);
+        if (Ecorex.Application.Tenancy.WhatsAppTemplateStatusSync.Apply(tpl, remote, DateTimeOffset.UtcNow) is not null) { templatesChanged++; }
+    }
+    if (templatesChanged > 0) { await db.SaveChangesAsync(ct); }
+
+    // 3) Mensajes entrantes -> mismo pipeline de ingesta que YCloud/Meta/Evolution.
+    var ingested = 0;
+    foreach (var m in batch.Messages)
+    {
+        var media = string.IsNullOrWhiteSpace(m.MediaLink)
+            ? null
+            : await Ecorex.SuperAdmin.RealTime.WhatsAppWebhookShared.DownloadMediaAsync(
+                httpClientFactory, env, log, "Gupshup", "gs", m.MediaLink!, m.MediaMime, m.MediaKind, ct);
+        var mediaType = media?.MediaType ?? Ecorex.Domain.Enums.MessageMediaType.None;
+        var payload = new Ecorex.Application.Tenancy.IngestMessageRequest(
+            m.Phone, m.Name, m.ExternalId, m.Body, media?.MessageType ?? "text", m.SentAt, line.Id, mediaType, media?.Url, media?.Mime,
+            MediaFileName: mediaType == Ecorex.Domain.Enums.MessageMediaType.None ? null : m.MediaFileName);
+        var res = await ingest.IngestTrustedAsync(line.TenantId, payload, cancellationToken: ct);
+        if (res != Ecorex.Application.Tenancy.ChatIngestResult.Duplicate) { ingested++; }
+        log.LogInformation("Webhook Gupshup INGERIDO. tenant={Tenant} linea={Line} resultado={Result}", line.TenantId, line.Id, res);
+    }
+    log.LogInformation("Webhook Gupshup linea {Line}: {I} entrante(s), {U} estado(s), {R} fallo(s) notados, {T} plantilla(s).",
+        line.Id, ingested, updated, recorded, templatesChanged);
+    return Results.Ok(new { status = "ok", ingested, updated, failures = recorded, templates = templatesChanged });
 }).AllowAnonymous().DisableAntiforgery();
 
 // ===== Emulador de canal WhatsApp (pruebas) =====

@@ -70,7 +70,7 @@ public sealed class WorkflowAgentWhatsApp : IWorkflowAgentWhatsApp
         var line = await _db.WhatsAppLines.AsNoTracking()
             .FirstOrDefaultAsync(l => l.Id == command.LineId, cancellationToken);
         var isMetaLine = line is not null
-            && (line.Provider == WhatsAppProvider.Cloud || line.Provider == WhatsAppProvider.YCloud);
+            && Ecorex.Application.Tenancy.WhatsAppProviderRules.IsMetaLine(line.Provider);
 
         // Umbral de "frio" (ADR-0120+): por defecto la ventana de 24h de Meta. Si el nodo configuro
         // ColdWindowMinutes, se usa ese tiempo (permite emular/adelantar el frio para probar, p.ej. 2 min) y ademas

@@ -39,10 +39,10 @@
         <p class="page-sub" style="margin-bottom:0;">Mensajes plantilla (HSM) con categoria, idioma, variables y ciclo de aprobacion.</p>
     </div>
     <div style="display:flex;gap:8px;align-items:center;">
-        @if (YCloudLines.Count > 0)
+        @if (BspLines.Count > 0)
         {
-            <button class="btn btn-outline-primary" @onclick="OpenImport" disabled="@_busy" title="Traer las plantillas que ya existen en tu cuenta de YCloud">Importar desde YCloud</button>
-            @if (_templates.Any(x => x.IsActive && x.Status == WhatsAppTemplateStatus.Submitted && x.Provider == WhatsAppProvider.YCloud))
+            <button class="btn btn-outline-primary" @onclick="OpenImport" disabled="@_busy" title="Traer las plantillas que ya existen en tu cuenta de YCloud o Gupshup">Importar desde proveedor</button>
+            @if (_templates.Any(x => x.IsActive && x.Status == WhatsAppTemplateStatus.Submitted && WhatsAppProviderRules.IsBsp(x.Provider)))
             {
                 <button class="btn btn-outline-primary" @onclick="SyncPendingAsync" disabled="@_busy" title="Consultar ya en Meta el estado de las plantillas en revision (el sistema lo hace solo cada 10 minutos)">Actualizar estados</button>
             }
@@ -59,6 +59,8 @@
         <strong>Lineas YCloud:</strong> "Someter" CREA la plantilla en YCloud via API (queda en revision
         de Meta). El sistema consulta solo cada 10 minutos si quedo <em>Aprobada</em>/<em>Rechazada</em>
         (con el motivo); para verlo ya, usa "Estado" en la plantilla o "Actualizar estados".<br />
+        <strong>Lineas Gupshup:</strong> con cuenta partner "Someter" la crea en Gupshup (revision de Meta); con
+        cuenta self-serve se crea en el panel de Gupshup y aqui se usa "Importar desde proveedor".<br />
         <strong>Lineas Evolution:</strong> no hay HSM de Meta: "Someter" deja la plantilla <em>Aprobada</em> y
         lista de una. Al enviarla (desde un flujo/agente) se renderiza a texto libre con sus variables. Puedes
         usar variables/emojis sin esperar aprobacion.
@@ -126,7 +128,7 @@ else
                         {
                             <button class="btn btn-sm btn-outline-primary" @onclick="@(() => SubmitAsync(t))" disabled="@_busy">Someter</button>
                         }
-                        @if (t.IsActive && t.Provider == WhatsAppProvider.YCloud && t.Status != WhatsAppTemplateStatus.Draft)
+                        @if (t.IsActive && WhatsAppProviderRules.IsBsp(t.Provider) && t.Status != WhatsAppTemplateStatus.Draft)
                         {
                             <button class="btn btn-sm btn-outline-secondary" @onclick="@(() => SyncOneAsync(t))" disabled="@_busy" title="Consultar en Meta el estado de aprobacion de esta plantilla">Estado</button>
                         }
@@ -495,24 +497,24 @@ else
     </div>
 }
 
-@* ===== Modal: importar plantillas desde YCloud ===== *@
+@* ===== Modal: importar plantillas desde YCloud o Gupshup ===== *@
 @if (_showImport)
 {
     <div class="modal-overlay" @onclick="CloseImport">
         <div class="modal-dialog" style="max-width:560px;" @onclick:stopPropagation="true">
             <div class="modal-head">
-                <h3 style="margin:0;">Importar plantillas desde YCloud</h3>
+                <h3 style="margin:0;">Importar plantillas desde el proveedor</h3>
             </div>
             <div class="modal-body">
-                <p class="page-sub" style="margin-top:0;">Trae las plantillas HSM que ya existen en tu cuenta de YCloud. Se crean o actualizan por nombre e idioma; las variables llegan como <code>&#123;&#123;1&#125;&#125;</code>, <code>&#123;&#123;2&#125;&#125;</code>... con sus ejemplos.</p>
+                <p class="page-sub" style="margin-top:0;">Trae las plantillas HSM que ya existen en tu cuenta de YCloud o Gupshup. Se crean o actualizan por nombre e idioma; las variables llegan como <code>&#123;&#123;1&#125;&#125;</code>, <code>&#123;&#123;2&#125;&#125;</code>... con sus ejemplos.</p>
 
-                @if (YCloudLines.Count > 1)
+                @if (BspLines.Count > 1)
                 {
-                    <label class="tk-label" for="imp-line">Linea de YCloud</label>
+                    <label class="tk-label" for="imp-line">Linea</label>
                     <select id="imp-line" class="form-select" @bind="_importLineId" disabled="@_importBusy">
-                        @foreach (var l in YCloudLines)
+                        @foreach (var l in BspLines)
                         {
-                            <option value="@l.Id">@l.InstanceName @(string.IsNullOrWhiteSpace(l.PhoneNumber) ? "" : $"({l.PhoneNumber})")</option>
+                            <option value="@l.Id">@l.InstanceName (@ProviderLabel(l.Provider))@(string.IsNullOrWhiteSpace(l.PhoneNumber) ? "" : $" {l.PhoneNumber}")</option>
                         }
                     </select>
                 }
@@ -611,7 +613,8 @@ else
     private string _importLineId = "";
     private string? _importError;
     private WhatsAppImportReport? _importReport;
-    private IReadOnlyList<WhatsAppLineDto> YCloudLines => _lines.Where(l => l.Provider == WhatsAppProvider.YCloud).ToList();
+    // Lineas de BSP con plantillas gestionadas por API (YCloud y Gupshup, ADR-0215): se pueden importar/sincronizar.
+    private IReadOnlyList<WhatsAppLineDto> BspLines => _lines.Where(l => WhatsAppProviderRules.IsBsp(l.Provider)).ToList();
 
     // Editor
     private bool _showEditor;
@@ -1191,7 +1194,7 @@ else
     {
         _importError = null;
         _importReport = null;
-        _importLineId = YCloudLines.Count > 0 ? YCloudLines[0].Id.ToString() : "";
+        _importLineId = BspLines.Count > 0 ? BspLines[0].Id.ToString() : "";
         _showImport = true;
     }
 
@@ -1201,13 +1204,13 @@ else
     {
         if (!Guid.TryParse(_importLineId, out var lineId))
         {
-            _importError = "Elige una linea de YCloud.";
+            _importError = "Elige una linea de YCloud o Gupshup.";
             return;
         }
         _importBusy = true;
         _importError = null;
         _importReport = null;
-        var result = await TemplateSvc.ImportFromYCloudAsync(lineId);
+        var result = await TemplateSvc.ImportFromProviderAsync(lineId);
         if (result.IsOk && result.Value is not null)
         {
             _importReport = result.Value;
@@ -1236,6 +1239,7 @@ else
     private static string ProviderLabel(WhatsAppProvider provider) => provider switch
     {
         WhatsAppProvider.YCloud => "YCloud",
+        WhatsAppProvider.Gupshup => "Gupshup",
         WhatsAppProvider.Cloud => "Meta Cloud",
         WhatsAppProvider.Evolution => "Evolution",
         WhatsAppProvider.Emulator => "Emulador",
@@ -1245,6 +1249,7 @@ else
     private static string ProviderClass(WhatsAppProvider provider) => provider switch
     {
         WhatsAppProvider.YCloud => "wa-prov-ycloud",
+        WhatsAppProvider.Gupshup => "wa-prov-ycloud",
         WhatsAppProvider.Cloud => "wa-prov-cloud",
         WhatsAppProvider.Evolution => "wa-prov-evo",
         _ => "wa-prov-emu"
@@ -1253,6 +1258,7 @@ else
     private static string ProviderHint(WhatsAppProvider provider) => provider switch
     {
         WhatsAppProvider.YCloud => "HSM real de Meta via YCloud: 'Someter' la crea y Meta la aprueba.",
+        WhatsAppProvider.Gupshup => "HSM real de Meta via Gupshup: partner la crea al 'Someter'; self-serve se crea en Gupshup y se importa.",
         WhatsAppProvider.Cloud => "HSM real de Meta (Cloud API).",
         WhatsAppProvider.Evolution => "Evolution: NO es HSM de Meta; se envia como texto libre (no requiere aprobacion).",
         WhatsAppProvider.Emulator => "Linea de emulacion (pruebas).",

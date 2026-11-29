@@ -217,7 +217,7 @@ public sealed class NodeNotifyService : INodeNotifyService
 
                 string? headerMediaType = null, headerMediaUrl = null;
                 if (cotDoc is not null && templateHasMediaHeader
-                    && provider is Domain.Enums.WhatsAppProvider.YCloud or Domain.Enums.WhatsAppProvider.Cloud)
+                    && Ecorex.Application.Tenancy.WhatsAppProviderRules.IsMetaLine(provider))
                 {
                     headerMediaUrl = await _mediaStore.PublishAsync(cotDoc.Bytes, cotDoc.FileName, ct);
                     headerMediaType = headerType switch

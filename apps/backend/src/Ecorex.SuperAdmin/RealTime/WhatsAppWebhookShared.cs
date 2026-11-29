@@ -116,7 +116,7 @@ public static class WhatsAppWebhookShared
                 TenantId = stLine.TenantId,
                 ConversationId = conv.Id,
                 Direction = MessageDirection.Outbound,
-                Body = $"⚠ El WhatsApp al cliente NO se entrego (estado {providerLabel}: {s.Status}). Motivo: {reason}.",
+                Body = $"\u26A0 El WhatsApp al cliente NO se entrego (estado {providerLabel}: {s.Status}). Motivo: {reason}.",
                 MessageType = "text",
                 DeliveryStatus = correlated ? null : "failed",
                 DeliveryError = correlated ? null : reason,

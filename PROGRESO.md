@@ -2,6 +2,15 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-11-30 - Agente Colmena: autorrecuperacion tras fallos de red/TLS (v1.10.1, sin MSI publicado)
+
+Agente: ECOREX (Claude Opus 5.5). Caso de campo: el servicio EcorexAgent del PC del usuario quedo 29 h (desde 2026-11-29 11:10, tras un cambio de red: Host desconocido -> timeout) fallando con "No se pudo pedir el token ... The SSL connection could not be established" mientras el mismo PC conectaba bien por curl/.NET fuera del proceso; cert Let's Encrypt YE1 con cadena completa OK. Cambiar tokens no ayudaba; `Restart-Service EcorexAgent` lo arreglo al instante.
+- **Causa**: el HttpClient del token en RealHiveConnection era `static` -> el estado roto sobrevivia a todos los reintentos del worker. Ademas la reconexion de SignalR, una vez conectado, reusa la misma instancia para siempre.
+- **Hecho**: (1) HttpClient del token POR INSTANCIA (cada reintento arranca limpio) + PooledConnectionLifetime 2 min; (2) `LastFailureWasTransport` (red/DNS/TLS/timeout vs rechazo HTTP del servidor); (3) `SelfHealPolicy`: tras 3 fallos de transporte seguidos y >= 5 min de vida del proceso, el servicio sale con codigo 1 (`Environment.Exit(1)`) y el SCM lo reinicia; un rechazo del servidor (secreto/ClientId) NUNCA dispara el reinicio; (4) `ServiceRecovery`: el propio servicio configura al arrancar `sc failure` (restart 5s/10s/30s, reset 24h) + `sc failureflag 1`; si no puede, la autorrecuperacion queda desactivada (no sale); (5) estando conectado, si el canal lleva >= 3 min sin volver a Online se rearma desde cero (instancia nueva); (6) FlattenError rotula el tipo del inner y el codigo Win32 (el log del caso quedo mudo).
+- **Verificado**: build del agente OK, Ecorex.Agent.Core.Tests 60/60 (6 nuevos SelfHealTests), dotnet format limpio en los archivos tocados, ASCII.
+- **Siguiente**: con OK del usuario, MSI 1.10.1 (`installer/build-installer.ps1 -Version 1.10.1`) e instalarlo en el PC del usuario; luego publicar a los clientes.
+- **Bloqueos**: ninguno.
+
 ## 2026-11-30 - SOLDARCO (PROD): limpieza de datos de prueba del Directorio y Cargador de contactos
 
 Agente: ECOREX (Claude Opus 4.8). Operacion de DATOS en prod (no codigo). Pedido del usuario: borrar los datos de prueba del Directorio y del modulo Cargador de contactos del tenant SOLDARCO (e3519cc4-150f-4f63-a0cd-21eb9d59f1fa).

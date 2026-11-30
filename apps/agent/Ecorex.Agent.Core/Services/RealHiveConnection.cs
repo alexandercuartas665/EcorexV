@@ -46,9 +46,17 @@ public sealed class RealHiveConnection : IHiveConnection, IAsyncDisposable
     private static SocketsHttpHandler TlsHandler() => new()
     {
         SslOptions = new SslClientAuthenticationOptions { EnabledSslProtocols = AgentSslProtocols },
+        // Las conexiones del pool no viven para siempre: tras un cambio de red (wifi -> hotspot -> VPN)
+        // una conexion vieja no debe sobrevivir indefinidamente.
+        PooledConnectionLifetime = TimeSpan.FromMinutes(2),
     };
 
-    private static readonly HttpClient Http = new(TlsHandler()) { Timeout = TimeSpan.FromSeconds(15) };
+    // Cliente del token POR INSTANCIA (antes era static). Visto en campo 2026-11-29: tras un cambio de
+    // red el servicio quedo 29 h fallando con "The SSL connection could not be established" mientras el
+    // mismo equipo conectaba bien desde fuera del proceso; solo reiniciar el servicio lo arreglaba. El
+    // cliente static arrastraba el estado roto a TODOS los reintentos. El worker crea una instancia
+    // nueva por intento, asi que cada reintento arranca con un handler limpio.
+    private readonly HttpClient _http = new(TlsHandler()) { Timeout = TimeSpan.FromSeconds(15) };
 
     /// <summary>
     /// Linea de diagnostico que el servicio escribe en el log al arrancar (ADR-0152). Deja constancia
@@ -94,6 +102,14 @@ public sealed class RealHiveConnection : IHiveConnection, IAsyncDisposable
     /// </summary>
     public string? LastError { get; private set; }
 
+    /// <summary>
+    /// True si el ultimo fallo fue de TRANSPORTE (red, DNS, TLS, timeout): el servidor nunca respondio.
+    /// False si el servidor SI respondio y rechazo (secreto/ClientId invalido, 4xx/5xx). El servicio usa
+    /// esto para decidir si reiniciarse sirve de algo: ante un rechazo del servidor, reiniciar no arregla
+    /// nada; ante un TLS/red atascado en el proceso, si (ver AgentWorker).
+    /// </summary>
+    public bool LastFailureWasTransport { get; private set; }
+
     /// <summary>Nombre del tenant/cliente dueno de este DataClient, segun lo devuelve el endpoint de
     /// token del hub. Null hasta el primer handshake exitoso (o si el servidor no lo envia).</summary>
     public string? TenantName { get; private set; }
@@ -121,6 +137,7 @@ public sealed class RealHiveConnection : IHiveConnection, IAsyncDisposable
             }
 
             LastError = null; // cada intento cuenta su propia historia
+            LastFailureWasTransport = false;
             SetState(ConnectionState.Connecting);
             var conn = Build(config);
             WireHandlers(conn);
@@ -143,7 +160,11 @@ public sealed class RealHiveConnection : IHiveConnection, IAsyncDisposable
                 // Se aplana la cadena de InnerException: errores como "The SSL connection could not be
                 // established, see inner exception." esconden la causa REAL (cert, TLS, DNS) en el inner
                 // (ADR-0152). Sin esto el operador solo ve el mensaje externo, indepurable.
-                LastError ??= FlattenError(ex);
+                if (LastError is null)
+                {
+                    LastError = FlattenError(ex);
+                    LastFailureWasTransport = IsTransportFailure(ex);
+                }
                 SetState(ConnectionState.Offline);
                 return false;
             }
@@ -160,15 +181,42 @@ public sealed class RealHiveConnection : IHiveConnection, IAsyncDisposable
     /// inner "The remote certificate is invalid..." / "No such host is known" / "connection reset", etc.
     /// Sin aplanar, el operador on-prem solo ve el mensaje externo y no puede depurar (ADR-0152).
     /// </summary>
-    private static string FlattenError(Exception ex)
+    internal static string FlattenError(Exception ex)
     {
+        // Los inner se rotulan con su TIPO (y el codigo nativo si lo hay): en el fallo de 2026-11-29 el
+        // inner de "The SSL connection could not be established" no aporto texto y el log quedo mudo.
         var parts = new List<string>();
         for (Exception? e = ex; e is not null; e = e.InnerException)
         {
-            var m = e.Message?.Trim();
+            var m = e.Message?.Trim() ?? string.Empty;
+            if (e != ex)
+            {
+                var label = e.GetType().Name;
+                if (e is System.ComponentModel.Win32Exception w) { label += $" 0x{w.NativeErrorCode:X8}"; }
+                m = string.IsNullOrEmpty(m) ? label : $"{label}: {m}";
+            }
             if (!string.IsNullOrEmpty(m) && (parts.Count == 0 || parts[^1] != m)) { parts.Add(m); }
         }
         return string.Join(" -> ", parts);
+    }
+
+    /// <summary>
+    /// Fallo de TRANSPORTE = el servidor nunca llego a responder: red, DNS, socket, TLS o timeout.
+    /// Un rechazo con codigo HTTP (401 del handshake, 404 de ruta) NO lo es. Ver <see cref="LastFailureWasTransport"/>.
+    /// </summary>
+    internal static bool IsTransportFailure(Exception ex)
+    {
+        for (Exception? e = ex; e is not null; e = e.InnerException)
+        {
+            if (e is HttpRequestException h && h.StatusCode is not null) { return false; }
+            if (e is AuthenticationException
+                or System.Net.Sockets.SocketException
+                or System.IO.IOException
+                or TaskCanceledException
+                or TimeoutException) { return true; }
+            if (e is HttpRequestException) { return true; }
+        }
+        return false;
     }
 
     /// <summary>
@@ -239,7 +287,7 @@ public sealed class RealHiveConnection : IHiveConnection, IAsyncDisposable
             var nonce = Guid.NewGuid().ToString("N");
             var hmac = AgentHmac.Compute(config.Secret, config.ClientId, ts, nonce);
 
-            var resp = await Http.PostAsJsonAsync(tokenUrl, new AgentTokenRequest(config.ClientId, ts, nonce, hmac));
+            var resp = await _http.PostAsJsonAsync(tokenUrl, new AgentTokenRequest(config.ClientId, ts, nonce, hmac));
             if (!resp.IsSuccessStatusCode)
             {
                 // Este es EL fallo mas probable en campo (secreto cambiado, ClientId que ya no existe,
@@ -256,6 +304,7 @@ public sealed class RealHiveConnection : IHiveConnection, IAsyncDisposable
         catch (Exception ex)
         {
             LastError = $"No se pudo pedir el token a {config.HubUrl}: {FlattenError(ex)}";
+            LastFailureWasTransport = IsTransportFailure(ex);
             return null; // sin token -> el hub [Authorize] rechaza -> queda Offline
         }
     }
@@ -564,7 +613,7 @@ public sealed class RealHiveConnection : IHiveConnection, IAsyncDisposable
     {
         await _gate.WaitAsync();
         try { await StopInternalAsync(); }
-        finally { _gate.Release(); _gate.Dispose(); }
+        finally { _gate.Release(); _gate.Dispose(); _http.Dispose(); }
     }
 }
 

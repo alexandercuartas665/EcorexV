@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using Ecorex.Agent.Core.Ipc;
 using Ecorex.Agent.Core.Services;
@@ -23,6 +24,16 @@ public sealed class AgentWorker(ILogger<AgentWorker> logger) : BackgroundService
 
     private RealHiveConnection? _hive;
     private AgentIpcServer? _ipc;
+
+    /// <summary>Decide cuando reiniciar el proceso ante fallos de red/TLS seguidos (2026-11-30).</summary>
+    private readonly SelfHealPolicy _selfHeal = new();
+
+    /// <summary>Ticks UTC desde que el canal dejo de estar Online (0 = Online). Lo escribe el evento de
+    /// SignalR y lo lee el worker: Interlocked para no leer un valor a medias.</summary>
+    private long _notOnlineSinceTicks;
+
+    private static readonly TimeSpan StuckCheckEvery = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan StuckReconnectAfter = TimeSpan.FromMinutes(3);
 
     /// <summary>
     /// Se dispara cuando la identidad cambia: por el pipe (colmena elevada/admin) O por escritura
@@ -83,6 +94,24 @@ public sealed class AgentWorker(ILogger<AgentWorker> logger) : BackgroundService
         // una incompatibilidad real del SO, sin depurar a ciegas en la maquina del cliente.
         logger.LogInformation("Diagnostico TLS/arranque: {Diag}", Ecorex.Agent.Core.Services.RealHiveConnection.TlsDiagnostics);
 
+        // Autorrecuperacion (2026-11-30): solo si corre como servicio Y el SCM quedo configurado para
+        // reiniciarlo. Sin eso, salir dejaria el servicio detenido: peor que seguir reintentando.
+        var selfHealEnabled = false;
+        if (Microsoft.Extensions.Hosting.WindowsServices.WindowsServiceHelpers.IsWindowsService())
+        {
+            selfHealEnabled = ServiceRecovery.TryConfigure(out var recoveryDetail);
+            if (selfHealEnabled)
+            {
+                logger.LogInformation("Autorrecuperacion activa: {Detalle}. Tras {N} fallos de red/TLS seguidos el servicio se reinicia solo.",
+                    recoveryDetail, _selfHeal.FailureThreshold);
+            }
+            else
+            {
+                logger.LogWarning("No se pudo configurar la recuperacion del servicio ({Detalle}); la autorrecuperacion queda desactivada.",
+                    recoveryDetail);
+            }
+        }
+
         while (!stoppingToken.IsCancellationRequested)
         {
             var config = store.Load();
@@ -107,8 +136,11 @@ public sealed class AgentWorker(ILogger<AgentWorker> logger) : BackgroundService
                 // colmena por el pipe. Sin colmena, responde NO explicito (no cuelga la peticion).
                 // Gateway y Archivos, headless, atienden aqui mismo.
                 _hive = new RealHiveConnection(config, new DelegatedBrowserSubAgent(_ipc));
+                Interlocked.Exchange(ref _notOnlineSinceTicks, 0);
                 _hive.ConnectionChanged += s =>
                 {
+                    if (s == ConnectionState.Online) { Interlocked.Exchange(ref _notOnlineSinceTicks, 0); }
+                    else { Interlocked.CompareExchange(ref _notOnlineSinceTicks, DateTime.UtcNow.Ticks, 0); }
                     logger.LogInformation("Canal: {Estado}", s);
                     _ = _ipc.BroadcastStateAsync(); // el panal de la colmena se pinta solo
                 };
@@ -130,20 +162,53 @@ public sealed class AgentWorker(ILogger<AgentWorker> logger) : BackgroundService
                 {
                     logger.LogWarning("No se pudo conectar a {Url} con ClientId {ClientId}. Motivo: {Motivo}. Se reintenta.",
                         config.HubUrl, config.ClientId, _hive.LastError ?? "desconocido");
+                    var transport = _hive.LastFailureWasTransport;
                     await DisposeHiveAsync();
+
+                    var uptime = DateTime.Now - Process.GetCurrentProcess().StartTime;
+                    if (_selfHeal.RecordFailure(transport, uptime) && selfHealEnabled)
+                    {
+                        logger.LogWarning(
+                            "Autorrecuperacion: {N} fallos de red/TLS seguidos. El servicio se reinicia para limpiar el estado de red (Windows lo vuelve a arrancar).",
+                            _selfHeal.ConsecutiveTransportFailures);
+                        Environment.Exit(1); // patron documentado de Microsoft: el SCM aplica las acciones de recuperacion
+                    }
                     await WaitAsync(WaitForConfig, stoppingToken);
                     continue;
                 }
 
+                _selfHeal.RecordSuccess();
                 logger.LogInformation("Conectado a {Url} como {ClientId}. Atendiendo Gateway y Archivos.",
                     config.HubUrl, config.ClientId);
 
-                // Conectado: SignalR reconecta con backoff por su cuenta. El worker solo despierta si
-                // se apaga el servicio o si la identidad cambia (por el pipe o por escritura de la
-                // boveda que capta el watcher), y entonces hay que rearmar el canal con la nueva.
-                await _configChanged.WaitAsync(stoppingToken);
-                DrainConfigSignals(); // coalesce: pipe + watcher pueden senalar la misma escritura
-                logger.LogInformation("La identidad cambio: se rearma el canal.");
+                // Conectado: SignalR reconecta con backoff por su cuenta. El worker despierta si se
+                // apaga el servicio, si la identidad cambia (pipe o escritura de la boveda que capta el
+                // watcher) o -autorrecuperacion 2026-11-30- si el canal lleva demasiado sin volver a
+                // Online: la reconexion de SignalR reusa la MISMA instancia (y su cliente HTTP del token)
+                // para siempre, asi que un estado de red roto no se limpiaria nunca. Se rearma de cero.
+                while (true)
+                {
+                    if (await _configChanged.WaitAsync(StuckCheckEvery, stoppingToken))
+                    {
+                        DrainConfigSignals(); // coalesce: pipe + watcher pueden senalar la misma escritura
+                        logger.LogInformation("La identidad cambio: se rearma el canal.");
+                        break;
+                    }
+                    var sinceTicks = Interlocked.Read(ref _notOnlineSinceTicks);
+                    var down = sinceTicks == 0 ? TimeSpan.Zero : DateTime.UtcNow - new DateTime(sinceTicks, DateTimeKind.Utc);
+                    if (down >= StuckReconnectAfter)
+                    {
+                        logger.LogWarning("El canal lleva {Min} min sin reconectar (ultimo motivo: {Motivo}); se rearma desde cero.",
+                            (int)down.TotalMinutes, _hive?.LastError ?? "desconocido");
+                        var uptime = DateTime.Now - Process.GetCurrentProcess().StartTime;
+                        if (_selfHeal.RecordFailure(true, uptime) && selfHealEnabled)
+                        {
+                            logger.LogWarning("Autorrecuperacion: el canal no se recupera; el servicio se reinicia (Windows lo vuelve a arrancar).");
+                            Environment.Exit(1);
+                        }
+                        break;
+                    }
+                }
                 await DisposeHiveAsync();
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)

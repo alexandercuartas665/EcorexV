@@ -44,8 +44,8 @@ public sealed partial class WhatsAppMcpToolset
             "Envia un mensaje con lista de opciones (menu). Ojo: WhatsApp restringe los mensajes interactivos en cuentas no oficiales y en algunos telefonos no se muestran; si importa que llegue, usa texto o encuesta.",
             """{"type":"object","properties":{""" + ParaProp + ""","titulo":{"type":"string"},"descripcion":{"type":"string"},"boton":{"type":"string","description":"Texto del boton que abre la lista"},"pie":{"type":"string"},"secciones":{"type":"array","minItems":1,"maxItems":10,"items":{"type":"object","properties":{"titulo":{"type":"string"},"filas":{"type":"array","minItems":1,"maxItems":10,"items":{"type":"object","properties":{"titulo":{"type":"string"},"descripcion":{"type":"string"},"id":{"type":"string"}},"required":["titulo"],"additionalProperties":false}}},"required":["titulo","filas"],"additionalProperties":false}},""" + ConfirmProp + """},"required":["para","titulo","descripcion","boton","secciones"],"additionalProperties":false}"""),
         new("publicar_estado",
-            "Publica un ESTADO de WhatsApp (historia) de la linea: texto, imagen, video o audio. Exige 'para_todos'=true (todos los contactos) o una lista de 'contactos'. Llega a mucha gente: confirma con el usuario antes.",
-            """{"type":"object","properties":{"tipo":{"type":"string","enum":["texto","imagen","video","audio"]},"contenido":{"type":"string","description":"Texto del estado (tipo texto)"},"url":{"type":"string"},"base64":{"type":"string"},"pie":{"type":"string"},"color_fondo":{"type":"string","description":"Hex, ej. #25D366 (tipo texto)"},"para_todos":{"type":"boolean"},"contactos":{"type":"array","items":{"type":"string"},"maxItems":256}},"required":["tipo"],"additionalProperties":false}"""),
+            "Publica un ESTADO de WhatsApp (historia) de la linea: texto, imagen, video o audio. Exige 'para_todos'=true (todos los contactos) o una lista de 'contactos'. Llega a mucha gente: confirma con el usuario antes. IMPORTANTE: para imagen y video pasa 'url' (https publica, Evolution descarga el archivo); el 'base64' NO publica el medio en estados. El audio admite 'url' o 'base64' pequeno.",
+            """{"type":"object","properties":{"tipo":{"type":"string","enum":["texto","imagen","video","audio"]},"contenido":{"type":"string","description":"Texto del estado (tipo texto)"},"url":{"type":"string","description":"URL https publica del medio (OBLIGATORIA para imagen y video; Evolution la descarga)"},"base64":{"type":"string","description":"Solo audio: base64 pequeno (<2 MB). Para imagen/video usa 'url'."},"pie":{"type":"string"},"color_fondo":{"type":"string","description":"Hex, ej. #25D366 (tipo texto)"},"para_todos":{"type":"boolean"},"contactos":{"type":"array","items":{"type":"string"},"maxItems":256}},"required":["tipo"],"additionalProperties":false}"""),
         new("reaccionar",
             "Reacciona con un emoji a un mensaje (por mensaje_id). Emoji vacio = quitar la reaccion. Si el mensaje no esta en el sistema indica 'chat'.",
             """{"type":"object","properties":{"mensaje_id":{"type":"string"},"emoji":{"type":"string"},"chat":{"type":"string"},"de_nosotros":{"type":"boolean","description":"Si el mensaje lo enviamos nosotros (solo si no esta en el sistema)"}},"required":["mensaje_id","emoji"],"additionalProperties":false}"""),
@@ -265,9 +265,21 @@ public sealed partial class WhatsAppMcpToolset
         }
         else
         {
-            var file = await LoadFileAsync(args, ct);
-            if (file.Error is not null) { return Err(file.Error); }
-            content = StatusMediaContent(kind, file.Base64!, Str(args, "mime") ?? file.Mime);
+            var plan = StatusMediaPlan(kind, Str(args, "url"));
+            if (plan.Error is not null) { return Err(plan.Error); }
+            if (plan.UseUrl)
+            {
+                // Como el curl que funciona: se pasa la URL y EVOLUTION descarga el archivo. Un data: URI base64
+                // Evolution lo acepta (HTTP 200) pero Baileys no adjunta el medio al estado (sale vacio / no sale).
+                content = Str(args, "url")!.Trim();
+            }
+            else
+            {
+                // Solo el audio admite base64 crudo (Evolution lo reencoda con ffmpeg); imagen/video ya se rechazaron arriba.
+                var file = await LoadFileAsync(args, ct);
+                if (file.Error is not null) { return Err(file.Error); }
+                content = file.Base64!;
+            }
         }
         if (!SendLimiter.TryAcquire(_lineId, _clock.GetUtcNow())) { return Err("Limite de envios de la linea alcanzado. Espera un momento."); }
 
@@ -286,15 +298,25 @@ public sealed partial class WhatsAppMcpToolset
     }
 
     /// <summary>
-    /// Contenido de un estado con media para Evolution 2.3.x: en imagen y video arma { url: content } y Baileys solo
-    /// acepta ahi http(s), data: URI o una RUTA de archivo; el base64 suelto lo abre como ruta (ENAMETOOLONG). Por eso
-    /// imagen y video van como data: URI. El audio lo convierte Evolution con ffmpeg desde base64 crudo.
+    /// Decide como viaja el medio de un estado a Evolution sendStatus. Evolution DESCARGA la 'url' (como el curl que
+    /// funciona); un data: URI base64 lo acepta con HTTP 200 pero Baileys no adjunta el medio al estado. Por eso
+    /// imagen y video EXIGEN 'url' https publica; el audio ademas admite base64 crudo (Evolution lo reencoda con ffmpeg).
+    /// Devuelve UseUrl=true si hay que pasar la URL tal cual como content, o un Error claro para el usuario.
     /// </summary>
-    internal static string StatusMediaContent(string kind, string base64, string? mime)
+    internal static (bool UseUrl, string? Error) StatusMediaPlan(string kind, string? url)
     {
-        if (kind is not ("imagen" or "video")) { return base64; }
-        var tipo = !string.IsNullOrWhiteSpace(mime) && mime.Contains('/') ? mime.Trim() : kind == "video" ? "video/mp4" : "image/jpeg";
-        return $"data:{tipo};base64,{base64}";
+        var u = url?.Trim();
+        if (!string.IsNullOrEmpty(u))
+        {
+            if (!Uri.TryCreate(u, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
+            {
+                return (false, "Para un estado con 'url', usa una URL https publica (Evolution la descarga).");
+            }
+            return (true, null);
+        }
+        if (kind == "audio") { return (false, null); }
+        return (false, "Para un estado de imagen o video indica 'url' (https publica): Evolution descarga el archivo. "
+            + "El 'base64' no publica el medio en estados; sube el archivo a una URL publica y pasa 'url'.");
     }
 
     private async Task<McpToolResult> ReactAsync(JsonElement args, CancellationToken ct)
@@ -414,7 +436,13 @@ public sealed partial class WhatsAppMcpToolset
         }
     })
     {
-        Timeout = TimeSpan.FromSeconds(25)
+        Timeout = TimeSpan.FromSeconds(25),
+        // Un User-Agent/Accept de navegador: muchos CDN y hosts (p. ej. Wikimedia) devuelven 403 a clientes sin el.
+        DefaultRequestHeaders =
+        {
+            { "User-Agent", "Mozilla/5.0 (compatible; EcorexBot/1.0)" },
+            { "Accept", "*/*" }
+        }
     };
 
     private static async Task<(string? Base64, string? Mime, string? FileName, string? Error)> DownloadAsync(string? url, CancellationToken ct)

@@ -209,7 +209,7 @@ public abstract class McpWhatsAppTestsBase
     }
 
     [Fact]
-    public async Task PublishStatus_VideoGoesAsDataUri_AndTextHasNoNulls()
+    public async Task PublishStatus_MediaVaPorUrl_YTextoSinNulos()
     {
         var seed = await SeedAsync("Wa Estado");
         await using var ctx = _fixture.CreateContext(seed.TenantId);
@@ -217,26 +217,38 @@ public abstract class McpWhatsAppTestsBase
         var me = Owner(seed);
         WhatsAppMcpToolset.ResetSendLimit(seed.LineId);
 
-        // Evolution 2.3.x arma { video: { url: content } }: el base64 suelto lo abre como ruta (ENAMETOOLONG).
-        var b64 = Convert.ToBase64String(new byte[] { 0, 0, 0, 0x20, 0x66, 0x74, 0x79, 0x70 });
-        var video = await toolset.ExecuteAsync("publicar_estado", Args(new { tipo = "video", base64 = b64, para_todos = true }), me);
+        // Imagen/video: se pasa la URL y Evolution descarga el archivo (como el curl que funciona). Un data: URI base64
+        // Evolution lo aceptaba con 200 pero Baileys no adjuntaba el medio (el estado no se publicaba).
+        const string urlVideo = "https://app.bitcode.com.co/temp/video1.mp4";
+        var video = await toolset.ExecuteAsync("publicar_estado", Args(new { tipo = "video", url = urlVideo, para_todos = true }), me);
         Assert.False(video.IsError, video.Json);
+
+        // Imagen por base64 ya no publica en estados: error claro que pide 'url' y ni llega a Evolution.
+        var imgB64 = await toolset.ExecuteAsync("publicar_estado", Args(new { tipo = "imagen", base64 = "QQ==", para_todos = true }), me);
+        Assert.True(imgB64.IsError);
+        Assert.Contains("url", imgB64.Json);
+
         var texto = await toolset.ExecuteAsync("publicar_estado", Args(new { tipo = "texto", contenido = "Hola", para_todos = true }), me);
         Assert.False(texto.IsError, texto.Json);
 
         var calls = evo.Calls.Where(c => c.Path.StartsWith("/message/sendStatus/", StringComparison.Ordinal)).ToList();
-        Assert.Equal(2, calls.Count);
+        Assert.Equal(2, calls.Count); // video + texto; la imagen por base64 no llega
         using var v = JsonDocument.Parse(calls[0].Body);
         Assert.Equal("video", v.RootElement.GetProperty("type").GetString());
-        Assert.Equal("data:video/mp4;base64," + b64, v.RootElement.GetProperty("content").GetString());
+        Assert.Equal(urlVideo, v.RootElement.GetProperty("content").GetString());
+        Assert.True(v.RootElement.GetProperty("allContacts").GetBoolean());
         using var t = JsonDocument.Parse(calls[1].Body);
         Assert.Equal("Hola", t.RootElement.GetProperty("content").GetString());
         Assert.Equal(string.Empty, t.RootElement.GetProperty("caption").GetString());
         Assert.Equal(JsonValueKind.Array, t.RootElement.GetProperty("statusJidList").ValueKind);
 
-        Assert.Equal("data:image/png;base64,QQ==", WhatsAppMcpToolset.StatusMediaContent("imagen", "QQ==", "image/png"));
-        Assert.Equal("data:image/jpeg;base64,QQ==", WhatsAppMcpToolset.StatusMediaContent("imagen", "QQ==", null));
-        Assert.Equal("QQ==", WhatsAppMcpToolset.StatusMediaContent("audio", "QQ==", "audio/ogg"));
+        // Plan puro: imagen/video exigen url https; el audio admite base64 (sin url).
+        Assert.True(WhatsAppMcpToolset.StatusMediaPlan("video", "https://x/y.mp4").UseUrl);
+        Assert.NotNull(WhatsAppMcpToolset.StatusMediaPlan("video", "http://x/y.mp4").Error);
+        Assert.NotNull(WhatsAppMcpToolset.StatusMediaPlan("imagen", null).Error);
+        Assert.False(WhatsAppMcpToolset.StatusMediaPlan("audio", null).UseUrl);
+        Assert.Null(WhatsAppMcpToolset.StatusMediaPlan("audio", null).Error);
+        Assert.True(WhatsAppMcpToolset.StatusMediaPlan("audio", "https://x/a.ogg").UseUrl);
         WhatsAppMcpToolset.ResetSendLimit(seed.LineId);
     }
 

@@ -2,6 +2,20 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-11-30 - Integracion: MCP WhatsApp publicar_estado con imagen/video por URL - v0.16.421 (rama feat/mcp-terminar-tarea 70076420)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion.
+- **Hecho**: merge de la rama (ver entrada de abajo); conflicto solo en PROGRESO.md (entradas apiladas).
+- **Puerta**: build Release 0 errores; format OK; Domain 35, Application 1926, SuperAdmin 364; Integration PG 479/479 (SQL Server en CI).
+- **Siguiente**: desplegar solo con OK del usuario; tras el deploy ECOREX.mcp prueba en vivo un estado con URL real.
+
+## 2026-11-30 - MCP WhatsApp por linea: publicar_estado no subia imagen ni video (data: URI) - rama feat/mcp-terminar-tarea, SIN desplegar
+
+Agente: ECOREX.mcp (Claude Opus 4.8). SIN migracion. Reporte del usuario: publicar_estado no subia imagenes ni videos (texto si). Reproducido en vivo contra la linea del usuario (prod v0.16.420): el MCP devolvia ok:true pero el estado no salia. Causa: para imagen/video el codigo descargaba el medio y lo mandaba como data: URI base64 en 'content' a Evolution sendStatus; Evolution responde 200 pero Baileys no adjunta el medio. El curl que funciona (aportado por el usuario) manda content = URL publica y deja que Evolution descargue el archivo.
+- **Arreglo** (WhatsAppMcpToolset.Envio.cs): publicar_estado pasa la 'url' https publica tal cual como content para imagen/video (Evolution descarga). StatusMediaContent -> StatusMediaPlan (puro) decide url vs base64; imagen/video SIN url devuelven error claro pidiendo url (ya no fingen exito); el audio sigue admitiendo url o base64 crudo. La descripcion de la tool aclara que imagen/video van por url. Bonus: el descargador de medios (MediaHttp, envios 1:1 por url) ahora manda User-Agent de navegador (varios CDN como Wikimedia devuelven 403 sin el).
+- **Tests**: McpWhatsAppTests.PublishStatus_MediaVaPorUrl_YTextoSinNulos (video por url -> content=url + allContacts; imagen por base64 -> error; texto sin nulos; StatusMediaPlan). Integration PG McpWhatsAppTests 20/20; build Debug 0 errores; dotnet format OK en los tocados. SQL Server en CI.
+- **Siguiente**: integrar + desplegar (ECOREX.desarrollo; SIN migracion; deploy solo con OK del usuario por version). Tras el deploy, probar en vivo publicando un estado con una URL real.
+
 ## 2026-11-30 - Integracion: Agente Colmena autorrecuperacion tras fallos de red/TLS - agente v1.10.1 (rama feat/agente-autorrecuperacion 3703ce50)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5). Solo apps/agent: sin migraciones, sin cambios al servidor web (AppVersion del servidor sigue en 0.16.420; no requiere deploy).

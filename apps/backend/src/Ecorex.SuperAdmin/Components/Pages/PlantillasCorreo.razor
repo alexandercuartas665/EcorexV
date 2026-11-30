@@ -513,7 +513,18 @@ else
         _editOpen = true;
     }
 
+    private bool _opening;
+
     private async Task OpenEdit(EmailTemplateDto t)
+    {
+        // Doble clic en la miniatura = dos aperturas solapadas sobre el mismo DbContext: se ignora la segunda.
+        if (_opening) { return; }
+        _opening = true;
+        try { await OpenEditCoreAsync(t); }
+        finally { _opening = false; }
+    }
+
+    private async Task OpenEditCoreAsync(EmailTemplateDto t)
     {
         _modalError = null;
         _editingId = t.Id;
@@ -524,8 +535,12 @@ else
         _styleKey = _savedStyle = EmailDesignStyles.Normalize(t.Estilo) ?? BrandDefaultStyle;
         _stylePickerOpen = false;
         _panelKey = Guid.NewGuid();
-        _editOpen = true;
+        // Las versiones se cargan ANTES de abrir el editor: si se abria primero, Blazor renderizaba al ceder el await
+        // y el panel del agente (OnInitializedAsync) consultaba su conversacion sobre el MISMO DbContext del circuito
+        // mientras Snapshots.ListAsync seguia en curso -> "A second operation was started on this context" y el
+        // circuito caia ("Ha ocurrido un error"). Mismo orden que PlantillasWhatsApp.OpenAgentAsync.
         await LoadVersionsAsync();
+        _editOpen = true;
     }
 
     private async Task CloseEditorAsync()

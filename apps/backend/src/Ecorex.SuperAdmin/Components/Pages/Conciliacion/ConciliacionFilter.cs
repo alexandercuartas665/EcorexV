@@ -115,7 +115,7 @@ public static class ConciliacionFilter
 
     /// <summary>true si el operador necesita un valor de texto/numero/fecha para evaluarse.</summary>
     public static bool OperatorNeedsValue(string op) => op is "contains" or "ncontains" or "eq" or "neq"
-        or "gt" or "gte" or "lt" or "lte" or "between" or "after" or "before";
+        or "gt" or "gte" or "lt" or "lte" or "between" or "after" or "before" or "dfrom" or "dto";
 
     public static bool OperatorNeedsValue2(string op) => op == "between";
 
@@ -205,7 +205,7 @@ public static class ConciliacionFilter
         return s is "1" or "true" or "True" or "TRUE" or "si" or "Si" or "SI" or "Sí" or "SÍ" or "on";
     }
 
-    private static string TextOf(ConciliacionDianRenglonDto r, string key) => key switch
+    public static string TextOf(ConciliacionDianRenglonDto r, string key) => key switch
     {
         "proveedor" => r.NombreProveedor,
         "nit" => r.NitProveedor,
@@ -280,6 +280,9 @@ public static class ConciliacionFilter
             "after" => d > a.Date,
             "before" => d < a.Date,
             "between" => TryDate(arg2, out var b) && d >= a.Date && d <= b.Date,
+            // Inclusivos (los usa la barra de filtros rapidos: "desde"/"hasta"; no se ofrecen en el constructor).
+            "dfrom" => d >= a.Date,
+            "dto" => d <= a.Date,
             _ => true,
         };
     }

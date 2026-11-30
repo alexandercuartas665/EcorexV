@@ -145,10 +145,20 @@ else
             }
         </div>
 
+        @* Filtros rapidos: campos que el usuario (o la empresa por defecto) saca a la barra. Se suman con Y al constructor. *@
+        <span class="cd-qf-sep"></span>
+        <ConciliacionQuickBar AllFields="QuickAllFields()" Pinned="_quickPinned" Values="_quickVals" DistinctOf="QuickDistinct"
+                              IsAdmin="_isTenantAdmin" UsingTenantDefault="!_quickPersonalized" HasTenantDefault="_tenantQuickDefault is { Count: > 0 }"
+                              OnValuesChanged="OnQuickValuesChanged" OnPinnedChanged="OnQuickPinnedChanged"
+                              OnResetToTenant="ResetQuickToTenantAsync" OnSaveTenantDefault="SaveQuickTenantDefaultAsync" />
+
         @if (FilterCount > 0)
         {
             <span class="cd-filter-active">@FilterCount condici@(FilterCount == 1 ? "ón" : "ones") activa@(FilterCount == 1 ? "" : "s")@(_activeFilterName is { } nm ? $" · {nm}" : "")</span>
-            <button class="btn btn-link btn-sm" @onclick="ClearFilter" disabled="@_busy">Limpiar</button>
+        }
+        @if (FilterCount > 0 || QuickCount > 0)
+        {
+            <button class="btn btn-link btn-sm" @onclick="ClearFilter" disabled="@_busy" title="Quita el filtro del constructor y los valores de los filtros rápidos">Limpiar</button>
         }
     </div>
 
@@ -2092,6 +2102,57 @@ else
     private string? _userName;
     private int FilterCount => ConciliacionFilter.CountConditions(_filterRoot, FilterExtraFields());
 
+    // ---- Filtros rapidos (barra): campos anclados por el usuario o, si no personalizo, el juego de la empresa ----
+    private List<string> _quickPinned = new();
+    private Dictionary<string, QuickVal> _quickVals = new();
+    private bool _quickPersonalized;                 // false = muestra el juego por defecto de la empresa
+    private IReadOnlyList<string>? _tenantQuickDefault;
+    private bool _isTenantAdmin;                     // Owner/Admin del tenant u operador de plataforma
+
+    private IReadOnlyList<FilterField> QuickAllFields() => ConciliacionFilter.Fields.Concat(FilterExtraFields()).ToList();
+    private int QuickCount => ConciliacionQuickFilters.CountActive(_quickPinned, _quickVals, FilterExtraFields());
+    private FilterNode QuickRoot() => ConciliacionQuickFilters.Build(_quickPinned, _quickVals, FilterExtraFields());
+
+    /// <summary>Valores distintos de un campo de texto en la pestana actual ("" primero = renglones sin dato).</summary>
+    private IReadOnlyList<string> QuickDistinct(string key)
+    {
+        var vals = key.StartsWith("dyn:", StringComparison.Ordinal) || key == "usuario"
+            ? _renglones.Select(r => DynFilterValue(r, key) ?? "")
+            : _renglones.Select(r => ConciliacionFilter.TextOf(r, key));
+        return vals.Select(v => (v ?? "").Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(v => v.Length == 0 ? 0 : 1).ThenBy(v => v, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    private void OnQuickValuesChanged() { RebuildItems(); _ = SavePrefsAsync(); }
+
+    private void OnQuickPinnedChanged() { _quickPersonalized = true; _ = SavePrefsAsync(); }
+
+    private void ResetQuickToTenantAsync()
+    {
+        _quickPersonalized = false;
+        _quickPinned = (_tenantQuickDefault ?? Array.Empty<string>()).ToList();
+        foreach (var k in _quickVals.Keys.Where(k => !_quickPinned.Contains(k)).ToList()) { _quickVals.Remove(k); }
+        RebuildItems();
+        _ = SavePrefsAsync();
+    }
+
+    private async Task SaveQuickTenantDefaultAsync()
+    {
+        if (!_isTenantAdmin) { return; }
+        await TaskCfg.SetFiltrosRapidosDefaultAsync(_quickPinned);
+        _tenantQuickDefault = _quickPinned.Count > 0 ? _quickPinned.ToList() : null;
+    }
+
+    private async Task LoadQuickTenantDefaultAsync()
+    {
+        try { _tenantQuickDefault = await TaskCfg.GetFiltrosRapidosDefaultAsync(); }
+        catch { _tenantQuickDefault = null; }
+        var known = QuickAllFields().Select(f => f.Key).ToHashSet();
+        _quickPinned = (_tenantQuickDefault ?? Array.Empty<string>()).Where(known.Contains).Distinct().ToList();
+    }
+
     private readonly (EstadoConciliacionDian Estado, string Label)[] _tabs =
     {
         (EstadoConciliacionDian.Conciliar, "Por Conciliar"),
@@ -3709,9 +3770,16 @@ else
 
     private void RebuildItems()
     {
-        // Filtro del constructor (cliente): se aplica sobre los renglones del tab antes de agrupar/sumar.
-        var src = FilterCount > 0
-            ? _renglones.Where(r => ConciliacionFilter.Evaluate(_filterRoot, r, CufeTieneArchivos, FilterExtraFields(), DynFilterValue)).ToList()
+        // Filtro del constructor + filtros rapidos de la barra (cliente, se combinan con Y): se aplican sobre
+        // los renglones del tab antes de agrupar/sumar. Ambos usan el mismo evaluador.
+        var extra = FilterExtraFields();
+        var tree = ConciliacionFilter.CountConditions(_filterRoot, extra) > 0 ? _filterRoot : null;
+        var quick = ConciliacionQuickFilters.CountActive(_quickPinned, _quickVals, extra) > 0
+            ? ConciliacionQuickFilters.Build(_quickPinned, _quickVals, extra) : null;
+        var src = tree is not null || quick is not null
+            ? _renglones.Where(r =>
+                (tree is null || ConciliacionFilter.Evaluate(tree, r, CufeTieneArchivos, extra, DynFilterValue))
+                && (quick is null || ConciliacionFilter.Evaluate(quick, r, CufeTieneArchivos, extra, DynFilterValue))).ToList()
             : _renglones.ToList();
         var items = new List<GridItem>();
         BuildItems(src, 0, items);
@@ -3744,7 +3812,10 @@ else
     {
         _filterRoot = FilterNode.NewGroup("and");
         _activeFilterName = null; _saveName = null;
+        var hadQuick = _quickVals.Count > 0;
+        _quickVals.Clear(); // los campos anclados se quedan; solo se sueltan sus valores
         RebuildItems();
+        if (hadQuick) { _ = SavePrefsAsync(); }
     }
 
     private void ClearFilterTree()
@@ -3765,7 +3836,15 @@ else
     {
         var name = (_saveName ?? "").Trim();
         if (name.Length == 0 || FilterCount == 0) { return; }
-        var json = JsonSerializer.Serialize(_filterRoot);
+        // Si hay filtros rapidos activos, el guardado los incluye (Y) para que el equipo vea la misma vista.
+        var toSave = _filterRoot;
+        if (QuickCount > 0)
+        {
+            toSave = FilterNode.NewGroup("and");
+            toSave.Children.Add(_filterRoot);
+            toSave.Children.Add(QuickRoot());
+        }
+        var json = JsonSerializer.Serialize(toSave);
         var saved = await SavedFilters.SaveAsync(FilterModule, name, json, _userName);
         if (saved is not null) { _activeFilterName = saved.Name; }
         await LoadSavedFiltersAsync();
@@ -3820,6 +3899,10 @@ else
         public List<SortSpec>? sorts { get; set; }
         public List<string>? groups { get; set; }
         public int frozen { get; set; }
+        /// <summary>Filtros rapidos anclados (en orden). null = el usuario no personalizo: usa el de la empresa.</summary>
+        public List<string>? quick { get; set; }
+        /// <summary>Ultimos valores de los filtros rapidos (se restauran al volver a entrar).</summary>
+        public Dictionary<string, QuickVal>? quickVals { get; set; }
     }
 
     private async Task LoadPrefsAsync()
@@ -3845,6 +3928,17 @@ else
             _sorts = (p.sorts ?? new()).Where(s => known.Contains(s.K)).ToList();
             _groups = (p.groups ?? new()).Where(k => known.Contains(k) && (ColByKey(k)?.Groupable ?? false)).ToList();
             _frozen = Math.Max(0, p.frozen);
+
+            // Filtros rapidos: si el usuario personalizo, manda su lista; si no, queda la de la empresa (ya cargada).
+            var qKnown = QuickAllFields().Select(f => f.Key).ToHashSet();
+            if (p.quick is not null)
+            {
+                _quickPersonalized = true;
+                _quickPinned = p.quick.Where(qKnown.Contains).Distinct().ToList();
+            }
+            _quickVals = (p.quickVals ?? new())
+                .Where(kv => _quickPinned.Contains(kv.Key) && kv.Value is not null)
+                .ToDictionary(kv => kv.Key, kv => kv.Value);
         }
         catch { /* preferencias corruptas: se ignoran, se usa el default */ }
     }
@@ -3862,6 +3956,8 @@ else
                 sorts = _sorts,
                 groups = _groups,
                 frozen = _frozen,
+                quick = _quickPersonalized ? _quickPinned : null,
+                quickVals = _quickVals.Count > 0 ? _quickVals : null,
             });
             await Prefs.SaveAsync(TableKey, json);
         }
@@ -3875,11 +3971,14 @@ else
             var auth = await AuthState.GetAuthenticationStateAsync();
             _userName = auth.User.Identity?.Name;
             if (Guid.TryParse(auth.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var uid)) { _actorId = uid; }
+            _isTenantAdmin = auth.User.FindFirst("tenant_role")?.Value is "Owner" or "Admin"
+                || auth.User.HasClaim(c => c.Type == "platform_role");
         }
         catch { /* sin nombre: se guarda sin autoria */ }
         try { _usuarios = (await Users.ListAsync()).ToList(); } catch { _usuarios = new(); }
         await LoadSalidasRunAsync();   // habilita "+ Tarea" por fila y alimenta el selector de salida
         await LoadDynDefsAsync();   // antes de LoadPrefs: para que las columnas dinamicas sean "conocidas"
+        await LoadQuickTenantDefaultAsync(); // juego de filtros rapidos de la empresa (LoadPrefs lo pisa si el usuario personalizo)
         await LoadPrefsAsync();
         await LoadSavedFiltersAsync();
         await LoadDocsAsync();

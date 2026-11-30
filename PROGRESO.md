@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-11-30 - Conciliador DIAN: filtros rapidos elegidos por el usuario (rama feat/conciliador-filtros-rapidos)
+
+Agente: ECOREX (Claude Opus 5.5). SIN migracion (va en user_table_preferences y tenant_configurations existentes).
+- **Hecho**: barra de "Filtros rapidos" junto a Filtros/Guardados en /conciliacion-dian. Cada usuario elige (boton "+") que campos del constructor sacar a la barra y en que orden; control por tipo: texto = lista de valores distintos del tab (OR, incluye "vacio") o "contiene"; numero = minimo/maximo; fecha = desde/hasta (inclusivos, operadores nuevos dfrom/dto); Si/No, Estado RADIAN y Presencia = opciones del catalogo. Se combinan con Y al constructor usando el MISMO evaluador; "Limpiar" suelta ambos; "Guardar" un filtro del equipo incluye los rapidos activos.
+- **Persistencia (decisiones del usuario)**: campos anclados Y ultimos valores se guardan por usuario (PrefsDto.quick / quickVals de la grilla). Juego POR DEFECTO de la empresa: lo define un Owner/Admin ("Predeterminado de la empresa", tenant_configurations `conciliacion-dian.filtros-rapidos`); quien no personalizo (quick=null) ve ese juego; "Usar el de la empresa" descarta la personalizacion.
+- **Puerta**: build solucion OK; format OK; SuperAdmin.Tests 370/370 (6 nuevas ConciliacionQuickFiltersTests). Validado en local 5263 (SOLDARCO CCD-0005, 195 renglones): proveedor -> 2, aprobada=no -> 1, fecha 05-10/11 -> 88, total >= 1M -> 11 (limites inclusivos verificados); persiste tras recargar; defecto de empresa guardado y restaurado.
+- **Siguiente**: integrar al tronco + deploy solo con OK del usuario.
+
 ## 2026-11-30 - SOLDARCO (PROD): limpieza de datos de prueba del Directorio y Cargador de contactos
 
 Agente: ECOREX (Claude Opus 4.8). Operacion de DATOS en prod (no codigo). Pedido del usuario: borrar los datos de prueba del Directorio y del modulo Cargador de contactos del tenant SOLDARCO (e3519cc4-150f-4f63-a0cd-21eb9d59f1fa).

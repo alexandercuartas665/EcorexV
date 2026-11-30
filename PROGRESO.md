@@ -2,6 +2,15 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-11-30 - SOLDARCO (PROD): limpieza de datos de prueba del Directorio y Cargador de contactos
+
+Agente: ECOREX (Claude Opus 4.8). Operacion de DATOS en prod (no codigo). Pedido del usuario: borrar los datos de prueba del Directorio y del modulo Cargador de contactos del tenant SOLDARCO (e3519cc4-150f-4f63-a0cd-21eb9d59f1fa).
+- **Respaldo previo**: ./backup.sh -> backups/ecorex-2026-11-30-1145.sql.gz.
+- **Analisis FK previo**: FKs hacia terceros con RESTRICT (task_items, actividad_subcategoria_terceros, tercero_vinculos, agenda_turnos, self empresa_id) y CASCADE (contactos, notas, categorias, oportunidades). SET NULL (prospectos_scrapeados, citas). terceros NO implementa ISoftDeletable -> borrado fisico.
+- **Hecho (una transaccion, SQL directo autorizado; bypass AdminAuditLog)**: UPDATE task_items.tercero_id=NULL (1 tarea desvinculada, NO borrada) -> UPDATE terceros.empresa_id=NULL (9 autorreferencias) -> DELETE tercero_vinculos (1) -> DELETE terceros (34; cascade: 2 contactos, 13 notas, 31 categorias, 5 oportunidades). prospectos_scrapeados ya estaba en 0.
+- **Conservado**: 11 asesores (vendedores cargados antes, NO son dato de prueba) y bolsa_columnas (config del kanban, ya en 0). Verificacion post: todas las tablas de terceros en 0, asesores=11.
+- **Siguiente**: ninguno pendiente. Directorio y Cargador quedan vacios para uso real.
+
 ## 2026-11-29 - Integracion: proveedor de WhatsApp Gupshup (ADR-0215) - v0.16.419 (rama feat/whatsapp-gupshup)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5). CON migracion AddGupshupProvider (PG + SQL Server; solo ADD COLUMN).

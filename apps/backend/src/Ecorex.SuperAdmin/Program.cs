@@ -2227,6 +2227,11 @@ app.MapPost(Ecorex.Application.Tenancy.GupshupWebhook.RoutePrefix + "/{lineId:gu
     return Results.Ok(new { status = "ok", ingested, updated, failures = recorded, templates = templatesChanged });
 }).AllowAnonymous().DisableAntiforgery();
 
+// Gupshup puede validar la URL del webhook con un GET al guardarla: se responde 200 sin tocar datos (no revela si la
+// linea existe ni valida el token: el POST es el unico que procesa eventos).
+app.MapGet(Ecorex.Application.Tenancy.GupshupWebhook.RoutePrefix + "/{lineId:guid}", (Guid lineId) =>
+    Results.Ok(new { status = "ok" })).AllowAnonymous();
+
 // ===== Emulador de canal WhatsApp (pruebas) =====
 // Inyecta un mensaje entrante en un canal SIMULADO (linea Provider=Emulator, sin nada externo) y corre
 // la atencion del agente de forma SINCRONA. Toda la comunicacion (entrante, prompts, herramientas,

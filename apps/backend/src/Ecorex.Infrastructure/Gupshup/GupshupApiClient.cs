@@ -262,20 +262,98 @@ internal sealed class GupshupApiClient : IGupshupApiClient
 
     private sealed record Reply(bool Ok, JsonDocument? Doc, string? Error);
 
+    /// <summary>Forma de autenticar una llamada: header y valor (el valor NUNCA se loguea).</summary>
+    private sealed record AuthScheme(string Header, string Value, string Label);
+
+    /// <summary>JWT (Universal Token / token de app acunado): tres segmentos base64url que empiezan por "eyJ".</summary>
+    internal static bool LooksLikeJwt(string? s) =>
+        !string.IsNullOrWhiteSpace(s) && s.Trim().StartsWith("eyJ", StringComparison.Ordinal) && s.Trim().Count(c => c == '.') == 2;
+
+    /// <summary>
+    /// Esquemas a probar EN ORDEN. Self-serve: header <c>apikey</c> (API key de la app/cuenta); si el secreto es un
+    /// JWT (Universal Token, valido tambien en api.gupshup.io) va primero <c>Authorization: Bearer</c>. Partner: el
+    /// token (sk_ o acunado) tal cual y, de respaldo, con "Bearer ". El primero que no de 401 gana y se recuerda.
+    /// </summary>
+    private static List<AuthScheme> SchemesFor(GupshupCreds creds, string partnerToken)
+    {
+        var secret = creds.Secret.Trim();
+        if (creds.IsPartner)
+        {
+            var raw = partnerToken.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) ? partnerToken[7..] : partnerToken;
+            return
+            [
+                new("Authorization", raw, "Authorization"),
+                new("Authorization", "Bearer " + raw, "Authorization Bearer")
+            ];
+        }
+        var apikey = new AuthScheme("apikey", secret, "apikey");
+        var bearer = new AuthScheme("Authorization", "Bearer " + secret, "Authorization Bearer");
+        return LooksLikeJwt(secret) ? [bearer, apikey] : [apikey, bearer];
+    }
+
+    private static bool IsAuthFailure(System.Net.HttpStatusCode status, string text) =>
+        status is System.Net.HttpStatusCode.Unauthorized or System.Net.HttpStatusCode.Forbidden
+        || text.Contains("Authentication Failed", StringComparison.OrdinalIgnoreCase)
+        || text.Contains("Invalid token", StringComparison.OrdinalIgnoreCase);
+
     private async Task<Reply> SendAsync(GupshupCreds creds, HttpMethod method, string url, HttpContent? content, CancellationToken ct)
     {
-        string? auth;
-        try { auth = creds.IsPartner ? await PartnerTokenAsync(creds, ct) : null; }
+        string partnerToken;
+        try { partnerToken = creds.IsPartner ? await PartnerTokenAsync(creds, ct) : ""; }
         catch (Exception ex) { return new Reply(false, null, ex.Message); }
 
-        using var req = new HttpRequestMessage(method, url) { Content = content };
-        if (creds.IsPartner) { req.Headers.TryAddWithoutValidation("Authorization", auth); }
-        else { req.Headers.Add("apikey", creds.Secret); }
+        // El cuerpo se bufferiza para poder reintentar con otro esquema de autenticacion.
+        byte[]? bodyBytes = null;
+        System.Net.Http.Headers.MediaTypeHeaderValue? contentType = null;
+        if (content is not null)
+        {
+            bodyBytes = await content.ReadAsByteArrayAsync(ct);
+            contentType = content.Headers.ContentType;
+            content.Dispose();
+        }
+
+        var schemes = SchemesFor(creds, partnerToken);
+        var memoKey = "gupshup:auth:" + (creds.IsPartner ? "p" : "s") + ":" + Convert.ToHexString(
+            System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(creds.Secret)))[..16];
+        if (_cache.TryGetValue(memoKey, out string? preferred) && preferred is not null)
+        {
+            schemes = [.. schemes.OrderBy(s => s.Label == preferred ? 0 : 1)];
+        }
+
+        Reply? last = null;
+        foreach (var scheme in schemes)
+        {
+            var (reply, authFailed) = await SendOnceAsync(method, url, bodyBytes, contentType, scheme, ct);
+            if (!authFailed)
+            {
+                _cache.Set(memoKey, scheme.Label, TimeSpan.FromHours(12));
+                return reply;
+            }
+            last = reply;
+        }
+        var hint = !creds.IsPartner && LooksLikeJwt(creds.Secret)
+            ? " (la clave parece un Universal Token de Partner: prueba con tipo de cuenta Partner)"
+            : creds.IsPartner ? "" : " (revisa que sea la API key de ESTA app en el panel de Gupshup y que el App ID corresponda)";
+        return last! with { Error = (last!.Error ?? "Authentication Failed") + hint };
+    }
+
+    private async Task<(Reply Reply, bool AuthFailed)> SendOnceAsync(
+        HttpMethod method, string url, byte[]? bodyBytes, System.Net.Http.Headers.MediaTypeHeaderValue? contentType,
+        AuthScheme scheme, CancellationToken ct)
+    {
+        using var req = new HttpRequestMessage(method, url);
+        if (bodyBytes is not null)
+        {
+            var c = new ByteArrayContent(bodyBytes);
+            if (contentType is not null) { c.Headers.ContentType = contentType; }
+            req.Content = c;
+        }
+        req.Headers.TryAddWithoutValidation(scheme.Header, scheme.Value);
         if (TraceEnabled)
         {
-            var body = content is null ? "" : await content.ReadAsStringAsync(ct);
+            var body = bodyBytes is null ? "" : System.Text.Encoding.UTF8.GetString(bodyBytes);
             _logger.LogInformation("[GUPSHUP TRACE] {Method} {Url} ({Auth}: ***REDACTED***) body={Body}",
-                method, url, creds.IsPartner ? "Authorization" : "apikey", body.Length > 4000 ? body[..4000] : body);
+                method, url, scheme.Label, body.Length > 4000 ? body[..4000] : body);
         }
         try
         {
@@ -284,7 +362,8 @@ internal sealed class GupshupApiClient : IGupshupApiClient
             if (TraceEnabled) { _logger.LogInformation("[GUPSHUP TRACE] RESPONSE HTTP {Status} body={Body}", (int)res.StatusCode, text); }
             if (!res.IsSuccessStatusCode)
             {
-                return new Reply(false, null, ExtractError(text) ?? $"HTTP {(int)res.StatusCode}");
+                var err = new Reply(false, null, ExtractError(text) ?? $"HTTP {(int)res.StatusCode}");
+                return (err, IsAuthFailure(res.StatusCode, text));
             }
             JsonDocument? doc = null;
             if (!string.IsNullOrWhiteSpace(text))
@@ -295,14 +374,14 @@ internal sealed class GupshupApiClient : IGupshupApiClient
             {
                 var err = Str(doc.RootElement, "message") ?? "Gupshup respondio error.";
                 doc.Dispose();
-                return new Reply(false, null, err);
+                return (new Reply(false, null, err), IsAuthFailure(System.Net.HttpStatusCode.OK, err));
             }
-            return new Reply(true, doc, null);
+            return (new Reply(true, doc, null), false);
         }
         catch (Exception ex)
         {
             if (TraceEnabled) { _logger.LogWarning(ex, "[GUPSHUP TRACE] EXCEPTION {Method} {Url}", method, url); }
-            return new Reply(false, null, ex.Message);
+            return (new Reply(false, null, ex.Message), false);
         }
     }
 
@@ -311,18 +390,20 @@ internal sealed class GupshupApiClient : IGupshupApiClient
     /// usa el secreto directo (otro formato de token de app).</summary>
     private async Task<string> PartnerTokenAsync(GupshupCreds creds, CancellationToken ct)
     {
-        if (creds.Secret.StartsWith("sk_", StringComparison.Ordinal)) { return creds.Secret; }
+        if (creds.Secret.Trim().StartsWith("sk_", StringComparison.Ordinal)) { return creds.Secret.Trim(); }
         var key = "gupshup:uat:" + creds.AppId + ":" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(creds.Secret)))[..16];
         if (_cache.TryGetValue(key, out string? cached) && !string.IsNullOrWhiteSpace(cached)) { return cached!; }
 
         using var req = new HttpRequestMessage(HttpMethod.Post, $"{PartnerBase}/partner/app/{Esc(creds.AppId)}/token")
         {
-            Content = new FormUrlEncodedContent([new("name", "ecorex")])
+            // El nombre debe ser unico entre los UAT activos de la app: se sella con la hora.
+            Content = new FormUrlEncodedContent([new("name", "ecorex-" + DateTime.UtcNow.ToString("yyyyMMddHHmmss", System.Globalization.CultureInfo.InvariantCulture))])
         };
-        req.Headers.TryAddWithoutValidation("Authorization", "Bearer " + creds.Secret);
+        req.Headers.TryAddWithoutValidation("Authorization", "Bearer " + creds.Secret.Trim());
         using var res = await _http.SendAsync(req, ct);
         var text = await res.Content.ReadAsStringAsync(ct);
-        if (!res.IsSuccessStatusCode) { return creds.Secret; }
+        if (TraceEnabled) { _logger.LogInformation("[GUPSHUP TRACE] MINT UAT HTTP {Status} ok={Ok}", (int)res.StatusCode, res.IsSuccessStatusCode); }
+        if (!res.IsSuccessStatusCode) { return creds.Secret.Trim(); }
         string? token = null;
         try
         {

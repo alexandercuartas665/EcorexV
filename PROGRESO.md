@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-11-30 - Integracion: Gupshup autenticacion flexible + GET del webhook - v0.16.420 (rama feat/whatsapp-gupshup 9250d32b)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion.
+- **Hecho**: validacion local con la cuenta real del usuario (ADR-0215). La primera clave pegada era un JWT y Gupshup respondio 401 en todos los esquemas; con la clave correcta la linea quedo Connected. El cliente ahora prueba apikey y Authorization Bearer en self-serve (JWT primero) y el token tal cual o con Bearer en partner, recuerda el esquema que funciona y orienta el error si todos dan 401. El acunado del UAT usa nombre unico por llamada. GET /webhooks/gupshup/{lineId} responde 200 (validacion de la URL al registrarla en el panel de Gupshup). Hallazgo: en local la URL del webhook salia con un tunel muerto (webhook_active_url viejo); el usuario prefiere configurarlo en prod con endpoint real.
+- **Puerta**: build Release 0 errores; format OK; Application/SuperAdmin unitarias OK; Integration PG 479/479 (SQL Server en CI).
+- **Siguiente**: desplegar (OK del usuario 2026-11-30 21:17) y que el usuario registre el webhook en Gupshup con Formato Gupshup (v2), no Meta (v3).
+
 ## 2026-11-30 - SOLDARCO (PROD): limpieza de datos de prueba del Directorio y Cargador de contactos
 
 Agente: ECOREX (Claude Opus 4.8). Operacion de DATOS en prod (no codigo). Pedido del usuario: borrar los datos de prueba del Directorio y del modulo Cargador de contactos del tenant SOLDARCO (e3519cc4-150f-4f63-a0cd-21eb9d59f1fa).

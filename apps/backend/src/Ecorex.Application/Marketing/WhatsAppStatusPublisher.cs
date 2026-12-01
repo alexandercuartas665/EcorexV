@@ -91,12 +91,13 @@ public sealed class WhatsAppStatusPublisher : IMarketingChannelPublisher
         {
             type,
             content,
-            // Evolution exige caption string y statusJidList array aunque sea para todos (rechaza null con HTTP 400).
+            // caption siempre string (null da HTTP 400). Para todos: allContacts=true y SIN statusJidList; esta
+            // Evolution rechaza el array vacio ("statusJidList does not meet minimum length of 1"), igual que el
+            // fix de la tool MCP publicar_estado (59adb3a4).
             caption,
             backgroundColor = string.IsNullOrWhiteSpace(background) ? DefaultBackground : background,
             font = 1,
-            allContacts = true,
-            statusJidList = new List<string>()
+            allContacts = true
         }, requireConnected: true, cancellationToken: ct);
 
     private static IReadOnlyList<string> Ids(EvolutionRawResult raw)

@@ -112,7 +112,8 @@ public sealed class MarketingRulesTests
         Assert.Equal("Buenos dias", c.Body.GetProperty("content").GetString());
         Assert.Equal("#112233", c.Body.GetProperty("backgroundColor").GetString());
         Assert.True(c.Body.GetProperty("allContacts").GetBoolean());
-        Assert.Equal(JsonValueKind.Array, c.Body.GetProperty("statusJidList").ValueKind);
+        // Esta Evolution rechaza statusJidList vacio: para todos el campo va AUSENTE.
+        Assert.False(c.Body.TryGetProperty("statusJidList", out _));
     }
 
     [Fact]

@@ -1,0 +1,114 @@
+using Ecorex.Application.Admin;
+using Ecorex.Application.Tenancy;
+using Ecorex.Application.Workflows;
+using Ecorex.Domain.Entities;
+
+namespace Ecorex.Application.Marketing;
+
+/// <summary>
+/// Publica una pieza como ESTADO de WhatsApp desde una linea Evolution (ADR-0217), con el mismo payload probado de
+/// la herramienta MCP publicar_estado: POST /message/sendStatus/{instance}, para todos los contactos.
+/// - Solo texto: un estado de texto con color de fondo.
+/// - Con medios: cada imagen/video sale como un estado aparte, en orden; el texto va como pie del primero.
+/// Evolution DESCARGA el medio por URL (un data: URI base64 no adjunta el medio al estado), asi que cada medio se
+/// expone por la ruta publica /mk/{archivo} con la URL base publica del entorno (ECOREX_PUBLIC_BASE_URL), que
+/// debe ser https y alcanzable desde internet.
+/// No toca la logica compartida de lineas: usa la llamada cruda IWhatsAppConnectorService.EvolutionCallAsync.
+/// </summary>
+public sealed class WhatsAppStatusPublisher : IMarketingChannelPublisher
+{
+    private const string DefaultBackground = "#25D366";
+
+    private readonly IWhatsAppConnectorService _connector;
+    private readonly INotifyLinkBuilder _links;
+
+    public WhatsAppStatusPublisher(IWhatsAppConnectorService connector, INotifyLinkBuilder links)
+    {
+        _connector = connector;
+        _links = links;
+    }
+
+    public MarketingChannel Channel => MarketingChannel.WhatsAppEstado;
+
+    public async Task<MarketingPublishResult> PublishAsync(MarketingPublishRequest request, CancellationToken ct = default)
+    {
+        if (request.WhatsAppLineId is not Guid lineId)
+        {
+            return Fail(request.PartesYaPublicadas, "La publicacion no tiene linea de WhatsApp.");
+        }
+
+        if (request.Medios.Count == 0)
+        {
+            if (request.PartesYaPublicadas >= 1) { return new MarketingPublishResult(true, 1, Array.Empty<string>(), null); }
+            var raw = await SendAsync(lineId, "text", request.Texto, string.Empty, request.ColorFondo, ct);
+            return raw.Ok
+                ? new MarketingPublishResult(true, 1, Ids(raw), null)
+                : Fail(0, ErrorDe(raw));
+        }
+
+        var partes = request.PartesYaPublicadas;
+        var ids = new List<string>();
+        for (var i = partes; i < request.Medios.Count; i++)
+        {
+            var m = request.Medios[i];
+            var url = _links.ToAbsoluteUrl(MarketingService.PublicMediaPath(m.FileId, m.FileName));
+            var urlError = ValidarUrlPublica(url);
+            if (urlError is not null) { return new MarketingPublishResult(false, partes, ids, urlError); }
+
+            var type = m.Kind == MarketingAssetKind.Video ? "video" : "image";
+            var caption = i == 0 ? request.Texto : string.Empty;
+            var raw = await SendAsync(lineId, type, url!, caption, request.ColorFondo, ct);
+            if (!raw.Ok)
+            {
+                return new MarketingPublishResult(false, partes, ids, $"Parte {i + 1} de {request.Medios.Count} ({m.FileName}): {ErrorDe(raw)}");
+            }
+            partes++;
+            ids.AddRange(Ids(raw));
+        }
+        return new MarketingPublishResult(true, partes, ids, null);
+    }
+
+    /// <summary>La URL del medio debe ser https y publica (Evolution la descarga). Null si sirve.</summary>
+    internal static string? ValidarUrlPublica(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            return "Falta la URL publica del sistema (ECOREX_PUBLIC_BASE_URL): Evolution necesita descargar el medio desde internet.";
+        }
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
+        {
+            return $"La URL publica del medio debe ser https ({url}).";
+        }
+        if (uri.IsLoopback || uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase))
+        {
+            return $"La URL publica del medio apunta a {uri.Host}: Evolution no la puede descargar. Configura ECOREX_PUBLIC_BASE_URL con un dominio publico.";
+        }
+        return null;
+    }
+
+    private Task<EvolutionRawResult> SendAsync(Guid lineId, string type, string content, string caption, string? background, CancellationToken ct)
+        => _connector.EvolutionCallAsync(lineId, "POST", "/message/sendStatus/{instance}", new
+        {
+            type,
+            content,
+            // Evolution exige caption string y statusJidList array aunque sea para todos (rechaza null con HTTP 400).
+            caption,
+            backgroundColor = string.IsNullOrWhiteSpace(background) ? DefaultBackground : background,
+            font = 1,
+            allContacts = true,
+            statusJidList = new List<string>()
+        }, requireConnected: true, cancellationToken: ct);
+
+    private static IReadOnlyList<string> Ids(EvolutionRawResult raw)
+        => string.IsNullOrWhiteSpace(raw.MessageId) ? Array.Empty<string>() : new[] { raw.MessageId! };
+
+    private static string ErrorDe(EvolutionRawResult raw)
+    {
+        if (!string.IsNullOrWhiteSpace(raw.Error)) { return raw.Error!; }
+        var body = raw.Body ?? string.Empty;
+        if (body.Length > 200) { body = body[..200]; }
+        return $"Evolution respondio HTTP {raw.StatusCode}. {body}".Trim();
+    }
+
+    private static MarketingPublishResult Fail(int partes, string error) => new(false, partes, Array.Empty<string>(), error);
+}

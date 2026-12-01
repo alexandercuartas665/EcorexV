@@ -83,6 +83,17 @@ public interface IFileStorageService
         return c is null ? null : new FileStorageStream(new MemoryStream(c.Content, writable: false), c.ContentType, c.FileName, c.Content.LongLength);
     }
 
+    /// <summary>
+    /// Lectura PUBLICA por stream buscable (rangos HTTP) de un archivo, SOLO si pertenece al <paramref name="module"/>
+    /// dado. Para medios que descargan servicios externos sin sesion (videos de marketing que baja Evolution/Meta,
+    /// ADR-0217). La implementacion por defecto usa <see cref="ReadPublicAsync"/> (dobles de prueba).
+    /// </summary>
+    async Task<FileStorageStream?> OpenReadPublicAsync(Guid fileId, string module, CancellationToken ct = default)
+    {
+        var c = await ReadPublicAsync(fileId, module, ct);
+        return c is null ? null : new FileStorageStream(new MemoryStream(c.Content, writable: false), c.ContentType, c.FileName, c.Content.LongLength);
+    }
+
     /// <summary>Elimina el archivo (binario + registro). Devuelve true si existia.</summary>
     Task<bool> DeleteAsync(Guid fileId, CancellationToken ct = default);
 

@@ -400,6 +400,13 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<CursoLeccionVista> CursoLeccionVistas => Set<CursoLeccionVista>();
     public DbSet<CursoPregunta> CursoPreguntas => Set<CursoPregunta>();
     public DbSet<CursoIntento> CursoIntentos => Set<CursoIntento>();
+    // ADR-0217: modulo Marketing - Estudio de contenido.
+    public DbSet<MarketingCampaign> MarketingCampaigns => Set<MarketingCampaign>();
+    public DbSet<MarketingAsset> MarketingAssets => Set<MarketingAsset>();
+    public DbSet<MarketingPost> MarketingPosts => Set<MarketingPost>();
+    public DbSet<MarketingPostAsset> MarketingPostAssets => Set<MarketingPostAsset>();
+    public DbSet<MarketingPublication> MarketingPublications => Set<MarketingPublication>();
+    public DbSet<MarketingPostEvent> MarketingPostEvents => Set<MarketingPostEvent>();
     // ADR-0200 ola 3: cerebros plantilla de plataforma (Super Admin).
     public DbSet<BrainTemplate> BrainTemplates => Set<BrainTemplate>();
     public DbSet<BrainTemplateNote> BrainTemplateNotes => Set<BrainTemplateNote>();
@@ -4258,6 +4265,67 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.HasIndex(x => new { x.TenantId, x.LeccionId, x.TenantUserId }).IsUnique();
             b.HasIndex(x => new { x.TenantId, x.CursoId, x.TenantUserId });
             b.HasOne(x => x.Leccion).WithMany().HasForeignKey(x => x.LeccionId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // ADR-0217: Marketing - Estudio de contenido. Pieza = agregado (borrado logico + Version); sus medios
+        // y publicaciones viven con ella (Cascade). El medio de biblioteca no se borra fisicamente (Restrict).
+        modelBuilder.Entity<MarketingCampaign>(b =>
+        {
+            b.Property(x => x.Nombre).HasMaxLength(150).IsRequired();
+            b.Property(x => x.Objetivo).HasMaxLength(1000);
+            b.Property(x => x.Color).HasMaxLength(9);
+            b.HasIndex(x => new { x.TenantId, x.Nombre });
+        });
+        modelBuilder.Entity<MarketingAsset>(b =>
+        {
+            b.Property(x => x.Kind).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.FileName).HasMaxLength(255).IsRequired();
+            b.Property(x => x.MimeType).HasMaxLength(120);
+            b.Property(x => x.Descripcion).HasMaxLength(500);
+            b.Property(x => x.Etiquetas).HasMaxLength(300);
+            b.Property(x => x.CreatedByName).HasMaxLength(150);
+            b.HasIndex(x => new { x.TenantId, x.CampaignId });
+            b.HasIndex(x => x.StoredFileId);
+        });
+        modelBuilder.Entity<MarketingPost>(b =>
+        {
+            b.Property(x => x.Titulo).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Texto).HasMaxLength(4000);
+            b.Property(x => x.Hashtags).HasMaxLength(500);
+            b.Property(x => x.Enlace).HasMaxLength(500);
+            b.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.ResponsableNombre).HasMaxLength(150);
+            b.Property(x => x.ColorFondo).HasMaxLength(9);
+            b.Property(x => x.CreatedByName).HasMaxLength(150);
+            b.Property(x => x.Version).IsConcurrencyToken();
+            b.HasIndex(x => new { x.TenantId, x.Status });
+            b.HasIndex(x => new { x.TenantId, x.CampaignId });
+        });
+        modelBuilder.Entity<MarketingPostAsset>(b =>
+        {
+            b.HasIndex(x => new { x.PostId, x.Orden });
+            b.HasOne(x => x.Post).WithMany(p => p.Medios).HasForeignKey(x => x.PostId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(x => x.Asset).WithMany().HasForeignKey(x => x.AssetId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<MarketingPublication>(b =>
+        {
+            b.Property(x => x.Channel).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.TextoCanal).HasMaxLength(4000);
+            b.Property(x => x.ExternalIds).HasMaxLength(1000);
+            b.Property(x => x.Error).HasMaxLength(1000);
+            b.Property(x => x.CreatedByName).HasMaxLength(150);
+            b.Property(x => x.Version).IsConcurrencyToken();
+            b.HasIndex(x => new { x.Status, x.ScheduledAtUtc });
+            b.HasIndex(x => new { x.TenantId, x.PostId });
+            b.HasOne(x => x.Post).WithMany().HasForeignKey(x => x.PostId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<MarketingPostEvent>(b =>
+        {
+            b.Property(x => x.Tipo).HasMaxLength(40).IsRequired();
+            b.Property(x => x.Detalle).HasMaxLength(1000);
+            b.Property(x => x.ActorNombre).HasMaxLength(150);
+            b.HasIndex(x => new { x.TenantId, x.PostId });
         });
 
         modelBuilder.Entity<ImportProcess>(b =>

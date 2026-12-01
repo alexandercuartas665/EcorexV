@@ -1,0 +1,1365 @@
+@page "/marketing"
+@attribute [Authorize(Policy = Ecorex.SuperAdmin.Endpoints.MarketingEndpoints.ViewPolicy)]
+@* Marketing - Estudio de contenido (ADR-0217). Pestanas: Piezas (tablero Idea -> En desarrollo -> Listo -> Programado
+   -> Publicado, arrastrar y soltar), Biblioteca (imagenes y videos), Calendario (mes, zona del tenant), Campanas y
+   Publicaciones (cola por canal). El editor de la pieza programa su publicacion (fase 1: estado de WhatsApp por
+   una linea Evolution). Solo ASCII. *@
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@using Ecorex.Application.Marketing
+@using Ecorex.Domain.Entities
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Forms
+@inject IServiceScopeFactory ScopeFactory
+@inject IAuthorizationService Authz
+
+<PageTitle>Estudio de contenido - ECOREX.tareas</PageTitle>
+
+<nav class="ecorex-breadcrumb" aria-label="Ruta de navegacion">
+    <a href="/inicio">Workspace</a>
+    <span class="sep">/</span>
+    <span class="cur">Estudio de contenido</span>
+</nav>
+
+<div class="mk-bar">
+    <div class="mk-title">
+        <h1 class="page-title" style="margin:0;">Estudio de contenido</h1>
+        <span class="page-sub" style="margin:0;">Tu material de marketing en un solo lugar: crea piezas, guarda imagenes y videos, y programa cuando se publican.</span>
+    </div>
+    <div class="mk-actions">
+        @if (_canCreate)
+        {
+            <button class="btn btn-sm btn-primary" @onclick="() => AbrirNuevaAsync(MarketingPostStatus.Idea)"><i class="fa-solid fa-plus"></i> Nueva pieza</button>
+        }
+    </div>
+</div>
+
+@if (_msg is not null)
+{
+    <div class="alert @(_msgError ? "alert-danger" : "alert-success") py-2 mk-alert d-flex justify-content-between align-items-center">
+        <span>@_msg</span>
+        <button class="btn btn-sm btn-link p-0" @onclick="() => _msg = null">&times;</button>
+    </div>
+}
+
+<div class="mk-tabs" role="tablist">
+    <button class="mk-tab @(_tab == Tab.Piezas ? "on" : null)" @onclick="() => CambiarTab(Tab.Piezas)"><i class="fa-solid fa-table-columns"></i> Piezas <span class="n">@_cards.Count</span></button>
+    <button class="mk-tab @(_tab == Tab.Biblioteca ? "on" : null)" @onclick="() => CambiarTab(Tab.Biblioteca)"><i class="fa-regular fa-images"></i> Biblioteca <span class="n">@_medios.Count</span></button>
+    <button class="mk-tab @(_tab == Tab.Calendario ? "on" : null)" @onclick="() => CambiarTab(Tab.Calendario)"><i class="fa-regular fa-calendar"></i> Calendario</button>
+    <button class="mk-tab @(_tab == Tab.Campanas ? "on" : null)" @onclick="() => CambiarTab(Tab.Campanas)"><i class="fa-solid fa-bullhorn"></i> Campanas <span class="n">@_campanas.Count</span></button>
+    <button class="mk-tab @(_tab == Tab.Publicaciones ? "on" : null)" @onclick="() => CambiarTab(Tab.Publicaciones)"><i class="fa-solid fa-paper-plane"></i> Publicaciones</button>
+</div>
+
+@if (_loading)
+{
+    <div class="mk-muted">Cargando...</div>
+}
+else
+{
+    @switch (_tab)
+    {
+        case Tab.Piezas:
+            @Piezas()
+            break;
+        case Tab.Biblioteca:
+            @Biblioteca()
+            break;
+        case Tab.Calendario:
+            @Calendario()
+            break;
+        case Tab.Campanas:
+            @Campanas()
+            break;
+        case Tab.Publicaciones:
+            @Publicaciones()
+            break;
+    }
+}
+
+@if (_editor is not null)
+{
+    @Editor()
+}
+
+@if (_medioEdit is not null)
+{
+    <div class="modal-overlay">
+        <div class="modal-dialog" style="max-width:640px;">
+            <div class="modal-head">
+                <h3>@_medioEdit.FileName</h3>
+                <button class="modal-close" @onclick="() => _medioEdit = null">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="mk-phone" style="aspect-ratio:auto;height:300px;border-radius:12px;">
+                    @if (_medioEdit.Kind == MarketingAssetKind.Video)
+                    {
+                        <video src="@_medioEdit.Url" controls preload="metadata"></video>
+                    }
+                    else
+                    {
+                        <img src="@_medioEdit.Url" alt="@_medioEdit.Descripcion" />
+                    }
+                </div>
+                <div class="mk-muted" style="margin:6px 0 10px;">
+                    @(_medioEdit.Kind == MarketingAssetKind.Video ? "Video" : "Imagen") - @Tamano(_medioEdit.SizeBytes)
+                    @if (_medioEdit.Width is int w && _medioEdit.Height is int h) { <span> - @w x @h px</span> }
+                    - subido @Local(_medioEdit.CreatedAt).ToString("dd/MM/yyyy HH:mm") @(_medioEdit.CreatedByName is null ? null : "por " + _medioEdit.CreatedByName)
+                    - usado en @_medioEdit.UsosEnPiezas pieza(s)
+                </div>
+                <div class="field">
+                    <label class="form-label">Descripcion</label>
+                    <input class="form-control" @bind="_mDesc" maxlength="500" disabled="@(!_canEdit)" />
+                </div>
+                <div class="field">
+                    <label class="form-label">Etiquetas (separadas por coma)</label>
+                    <input class="form-control" @bind="_mTags" maxlength="300" placeholder="producto, verano, testimonio" disabled="@(!_canEdit)" />
+                </div>
+                <div class="field">
+                    <label class="form-label">Campana</label>
+                    <select class="form-control" @bind="_mCamp" disabled="@(!_canEdit)">
+                        <option value="">(sin campana)</option>
+                        @foreach (var c in _campanas)
+                        {
+                            <option value="@c.Id">@c.Nombre</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <a class="btn btn-sm btn-outline-secondary" href="@(_medioEdit.Url + "?dl=1")" target="_blank"><i class="fa-solid fa-download"></i> Descargar</a>
+                @if (_canDelete)
+                {
+                    <button class="btn btn-sm btn-outline-danger" disabled="@_busy" @onclick="EliminarMedioAsync"><i class="fa-regular fa-trash-can"></i> Eliminar</button>
+                }
+                <span style="flex:1"></span>
+                <button class="btn btn-sm btn-outline-secondary" @onclick="() => _medioEdit = null">Cerrar</button>
+                @if (_canEdit)
+                {
+                    <button class="btn btn-sm btn-primary" disabled="@_busy" @onclick="GuardarMedioAsync">Guardar</button>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@if (_campEdit is not null)
+{
+    <div class="modal-overlay">
+        <div class="modal-dialog" style="max-width:520px;">
+            <div class="modal-head">
+                <h3>@(_campEdit.Id is null ? "Nueva campana" : "Editar campana")</h3>
+                <button class="modal-close" @onclick="() => _campEdit = null">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="field">
+                    <label class="form-label">Nombre</label>
+                    <input class="form-control" @bind="_campEdit.Nombre" maxlength="150" placeholder="Lanzamiento de temporada" />
+                </div>
+                <div class="field">
+                    <label class="form-label">Objetivo</label>
+                    <textarea class="form-control" rows="3" @bind="_campEdit.Objetivo" maxlength="1000" placeholder="Que buscas con esta campana"></textarea>
+                </div>
+                <div class="mk-row2">
+                    <div class="field">
+                        <label class="form-label">Desde</label>
+                        <input class="form-control" type="date" @bind="_campEdit.FechaInicio" />
+                    </div>
+                    <div class="field">
+                        <label class="form-label">Hasta</label>
+                        <input class="form-control" type="date" @bind="_campEdit.FechaFin" />
+                    </div>
+                </div>
+                <div class="field">
+                    <label class="form-label">Color</label>
+                    <input class="form-control form-control-color" type="color" @bind="_campEdit.Color" />
+                </div>
+            </div>
+            <div class="modal-foot">
+                <span style="flex:1"></span>
+                <button class="btn btn-sm btn-outline-secondary" @onclick="() => _campEdit = null">Cancelar</button>
+                <button class="btn btn-sm btn-primary" disabled="@_busy" @onclick="GuardarCampanaAsync">Guardar</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private enum Tab { Piezas, Biblioteca, Calendario, Campanas, Publicaciones }
+
+    private static readonly MarketingPostStatus[] Columnas =
+        [MarketingPostStatus.Idea, MarketingPostStatus.EnDesarrollo, MarketingPostStatus.Listo, MarketingPostStatus.Programado, MarketingPostStatus.Publicado];
+
+    private Tab _tab = Tab.Piezas;
+    private bool _loading = true;
+    private bool _busy;
+    private string? _msg;
+    private bool _msgError;
+    private bool _canCreate;
+    private bool _canEdit;
+    private bool _canDelete;
+    private Guid _tenantId;
+    private Guid _userId;
+    private TimeZoneInfo _tz = TimeZoneInfo.Utc;
+
+    private List<MarketingPostCardDto> _cards = new();
+    private List<MarketingAssetDto> _medios = new();
+    private List<MarketingCampaignDto> _campanas = new();
+    private List<MarketingPublicationDto> _pubs = new();
+    private List<MarketingLineOptionDto> _lineas = new();
+    private List<MarketingUserOptionDto> _usuarios = new();
+
+    private string _buscar = string.Empty;
+    private Guid? _filtroCamp;
+    private bool _verArchivadas;
+    private MarketingAssetKind? _filtroKind;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthState is not null)
+        {
+            var user = (await AuthState).User;
+            Guid.TryParse(user.FindFirst("tenant_id")?.Value, out _tenantId);
+            Guid.TryParse(user.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out _userId);
+            _canCreate = (await Authz.AuthorizeAsync(user, Ecorex.SuperAdmin.Endpoints.MarketingEndpoints.CreatePolicy)).Succeeded;
+            _canEdit = (await Authz.AuthorizeAsync(user, Ecorex.SuperAdmin.Endpoints.MarketingEndpoints.EditPolicy)).Succeeded;
+            _canDelete = (await Authz.AuthorizeAsync(user, Ecorex.SuperAdmin.Endpoints.MarketingEndpoints.DeletePolicy)).Succeeded;
+        }
+        try
+        {
+            _tz = await Run(s => s.ZonaAsync());
+            _mes = new DateOnly(Local(DateTimeOffset.UtcNow).Year, Local(DateTimeOffset.UtcNow).Month, 1);
+            _lineas = (await Run(s => s.LineasEstadoAsync())).ToList();
+            _usuarios = (await Run(s => s.UsuariosAsync())).ToList();
+            await RecargarAsync();
+        }
+        catch (Exception)
+        {
+            Mostrar("No se pudo cargar el Estudio de contenido. Intenta de nuevo.", true);
+        }
+        _loading = false;
+    }
+
+    private async Task<T> Run<T>(Func<IMarketingService, Task<T>> f)
+    {
+        using var ambient = Ecorex.SuperAdmin.Auth.AmbientTenantContext.Begin(_tenantId, _userId);
+        await using var scope = ScopeFactory.CreateAsyncScope();
+        return await f(scope.ServiceProvider.GetRequiredService<IMarketingService>());
+    }
+
+    private async Task RecargarAsync()
+    {
+        _campanas = (await Run(s => s.ListarCampanasAsync())).ToList();
+        _cards = (await Run(s => s.TableroAsync(_filtroCamp, null, _verArchivadas))).ToList();
+        _medios = (await Run(s => s.ListarMediosAsync(null, null, null))).ToList();
+        await CargarPublicacionesAsync();
+    }
+
+    private async Task CargarPublicacionesAsync()
+    {
+        // Rango del calendario visible (+ margen) o los ultimos/proximos 60 dias para la cola.
+        var desde = _tab == Tab.Calendario ? InicioGrilla().AddDays(-1) : DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-60);
+        var hasta = _tab == Tab.Calendario ? InicioGrilla().AddDays(43) : DateOnly.FromDateTime(DateTime.UtcNow).AddDays(120);
+        _pubs = (await Run(s => s.ListarPublicacionesAsync(
+            new DateTimeOffset(desde.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero),
+            new DateTimeOffset(hasta.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero)))).ToList();
+    }
+
+    private async Task CambiarTab(Tab t)
+    {
+        _tab = t;
+        if (t is Tab.Calendario or Tab.Publicaciones) { await CargarPublicacionesAsync(); }
+    }
+
+    private void Mostrar(string? msg, bool error = false)
+    {
+        _msg = msg;
+        _msgError = error;
+    }
+
+    private async Task<bool> Op(Func<IMarketingService, Task<MarketingResult>> f, string? ok)
+    {
+        _busy = true;
+        try
+        {
+            var r = await Run(f);
+            if (!r.Ok) { Mostrar(r.Error, true); return false; }
+            if (ok is not null) { Mostrar(ok); }
+            await RecargarAsync();
+            return true;
+        }
+        catch (Exception)
+        {
+            Mostrar("No se pudo completar la operacion. Intenta de nuevo.", true);
+            return false;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    // ============================================ Piezas ============================================
+
+    private Guid? _drag;
+    private MarketingPostStatus? _dropCol;
+
+    private IEnumerable<MarketingPostCardDto> CardsFiltradas
+    {
+        get
+        {
+            var t = _buscar.Trim();
+            return t.Length == 0 ? _cards : _cards.Where(c => c.Titulo.Contains(t, StringComparison.OrdinalIgnoreCase)
+                || (c.Texto?.Contains(t, StringComparison.OrdinalIgnoreCase) ?? false));
+        }
+    }
+
+    private RenderFragment Filtros(bool conArchivadas) => __builder =>
+    {
+        <div class="mk-filters">
+            <div class="mk-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input placeholder="Buscar" @bind="_buscar" @bind:event="oninput" />
+            </div>
+            <select class="form-control form-control-sm mk-select" value="@(_filtroCamp?.ToString() ?? "")" @onchange="CambiarFiltroCampAsync">
+                <option value="">Todas las campanas</option>
+                @foreach (var c in _campanas)
+                {
+                    <option value="@c.Id">@c.Nombre</option>
+                }
+            </select>
+            @if (conArchivadas)
+            {
+                <label class="mk-muted" style="display:inline-flex;gap:6px;align-items:center;cursor:pointer;">
+                    <input type="checkbox" checked="@_verArchivadas" @onchange="CambiarArchivadasAsync" /> Ver archivadas
+                </label>
+            }
+        </div>
+    };
+
+    private async Task CambiarFiltroCampAsync(ChangeEventArgs e)
+    {
+        _filtroCamp = Guid.TryParse(e.Value?.ToString(), out var g) ? g : null;
+        _cards = (await Run(s => s.TableroAsync(_filtroCamp, null, _verArchivadas))).ToList();
+    }
+
+    private async Task CambiarArchivadasAsync(ChangeEventArgs e)
+    {
+        _verArchivadas = e.Value is true || string.Equals(e.Value?.ToString(), "true", StringComparison.OrdinalIgnoreCase);
+        _cards = (await Run(s => s.TableroAsync(_filtroCamp, null, _verArchivadas))).ToList();
+    }
+
+    private RenderFragment Piezas() => __builder =>
+    {
+        @Filtros(true)
+        var cols = _verArchivadas ? Columnas.Append(MarketingPostStatus.Archivado).ToArray() : Columnas;
+        var visibles = CardsFiltradas.ToList();
+        <div class="mk-board">
+            @foreach (var col in cols)
+            {
+                var estado = col;
+                var enCol = visibles.Where(c => c.Status == estado).ToList();
+                <div class="mk-col @(_dropCol == estado ? "drop" : null)"
+                     @ondragover="() => _dropCol = estado" @ondragover:preventDefault="true"
+                     @ondragleave="() => { if (_dropCol == estado) { _dropCol = null; } }"
+                     @ondrop="() => SoltarAsync(estado)" @ondrop:preventDefault="true">
+                    <div class="mk-col-head">
+                        <span class="dot" style="background:@ColorEstado(estado)"></span>
+                        @MarketingRules.Etiqueta(estado)
+                        <span class="n">@enCol.Count</span>
+                    </div>
+                    @foreach (var c in enCol)
+                    {
+                        var card = c;
+                        <div class="mk-card @(_drag == card.Id ? "dragging" : null)" draggable="@(_canEdit ? "true" : "false")"
+                             @ondragstart="() => _drag = card.Id" @ondragend="() => { _drag = null; _dropCol = null; }"
+                             @onclick="() => AbrirAsync(card.Id)">
+                            @if (card.PortadaFileId is Guid pf)
+                            {
+                                <div class="mk-card-cover">
+                                    @if (card.PortadaKind == MarketingAssetKind.Video)
+                                    {
+                                        <video src="@(MarketingService.MediaUrl(pf) + "#t=0.5")" preload="metadata" muted></video>
+                                        <i class="fa-solid fa-circle-play play"></i>
+                                    }
+                                    else
+                                    {
+                                        <img src="@MarketingService.MediaUrl(pf)" alt="" loading="lazy" />
+                                    }
+                                    @if (card.Medios > 1) { <span class="cnt">@card.Medios medios</span> }
+                                </div>
+                            }
+                            <div class="mk-card-body">
+                                <span class="mk-card-title">@card.Titulo</span>
+                                @if (card.PortadaFileId is null && !string.IsNullOrWhiteSpace(card.Texto))
+                                {
+                                    <span class="mk-card-text">@card.Texto</span>
+                                }
+                                <div class="mk-card-meta">
+                                    @if (card.CampaignNombre is not null)
+                                    {
+                                        <span class="mk-tag"><span class="sw" style="background:@(card.CampaignColor ?? "#7C3AED")"></span>@card.CampaignNombre</span>
+                                    }
+                                    @if (card.PublicacionesFallidas > 0)
+                                    {
+                                        <span class="mk-tag err"><i class="fa-solid fa-triangle-exclamation"></i> @card.PublicacionesFallidas fallida(s)</span>
+                                    }
+                                    @if (card.ProximaPublicacionUtc is DateTimeOffset px)
+                                    {
+                                        <span class="mk-tag sched"><i class="fa-regular fa-clock"></i> @Local(px).ToString("dd/MM HH:mm")</span>
+                                    }
+                                    @foreach (var ch in card.Canales)
+                                    {
+                                        <i class="@IconoCanal(ch)" title="@MarketingRules.Etiqueta(ch)"></i>
+                                    }
+                                </div>
+                                <div class="mk-card-meta">
+                                    @if (card.ResponsableNombre is not null) { <span><i class="fa-regular fa-user"></i> @card.ResponsableNombre</span> }
+                                    @if (card.FechaObjetivo is DateOnly fo) { <span><i class="fa-regular fa-calendar"></i> @fo.ToString("dd/MM")</span> }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    @if (_canCreate && MarketingRules.Manuales.Contains(estado))
+                    {
+                        <button class="mk-col-add" @onclick="() => AbrirNuevaAsync(estado)"><i class="fa-solid fa-plus"></i> Agregar</button>
+                    }
+                </div>
+            }
+        </div>
+    };
+
+    private async Task SoltarAsync(MarketingPostStatus destino)
+    {
+        var id = _drag;
+        _drag = null;
+        _dropCol = null;
+        if (id is not Guid postId || !_canEdit) { return; }
+        var card = _cards.FirstOrDefault(c => c.Id == postId);
+        if (card is null || card.Status == destino) { return; }
+        await Op(s => s.MoverAsync(postId, destino, card.Version), null);
+    }
+
+    private static string ColorEstado(MarketingPostStatus s) => s switch
+    {
+        MarketingPostStatus.Idea => "#9CA3AF",
+        MarketingPostStatus.EnDesarrollo => "#F59E0B",
+        MarketingPostStatus.Listo => "#16A34A",
+        MarketingPostStatus.Programado => "#2563EB",
+        MarketingPostStatus.Publicado => "#7C3AED",
+        _ => "#6B7280"
+    };
+
+    private static string IconoCanal(MarketingChannel c) => c switch
+    {
+        MarketingChannel.WhatsAppEstado => "fa-brands fa-whatsapp",
+        MarketingChannel.Facebook => "fa-brands fa-facebook",
+        MarketingChannel.Instagram => "fa-brands fa-instagram",
+        MarketingChannel.LinkedIn => "fa-brands fa-linkedin",
+        MarketingChannel.TikTok => "fa-brands fa-tiktok",
+        _ => "fa-solid fa-share-nodes"
+    };
+
+    // ============================================ Biblioteca ============================================
+
+    private string? _subiendo;
+    private MarketingAssetDto? _medioEdit;
+    private string? _mDesc;
+    private string? _mTags;
+    private string _mCamp = string.Empty;
+
+    private IEnumerable<MarketingAssetDto> MediosFiltrados
+    {
+        get
+        {
+            IEnumerable<MarketingAssetDto> q = _medios;
+            if (_filtroKind is MarketingAssetKind k) { q = q.Where(m => m.Kind == k); }
+            if (_filtroCamp is Guid c) { q = q.Where(m => m.CampaignId == c); }
+            var t = _buscar.Trim();
+            if (t.Length > 0)
+            {
+                q = q.Where(m => m.FileName.Contains(t, StringComparison.OrdinalIgnoreCase)
+                    || (m.Descripcion?.Contains(t, StringComparison.OrdinalIgnoreCase) ?? false)
+                    || (m.Etiquetas?.Contains(t, StringComparison.OrdinalIgnoreCase) ?? false));
+            }
+            return q;
+        }
+    }
+
+    private RenderFragment Biblioteca() => __builder =>
+    {
+        <div class="mk-filters">
+            <div class="mk-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input placeholder="Buscar por nombre, descripcion o etiqueta" @bind="_buscar" @bind:event="oninput" />
+            </div>
+            <div class="mk-chips">
+                <button class="mk-chip @(_filtroKind is null ? "on" : null)" @onclick="() => _filtroKind = null">Todos</button>
+                <button class="mk-chip @(_filtroKind == MarketingAssetKind.Imagen ? "on" : null)" @onclick="() => _filtroKind = MarketingAssetKind.Imagen"><i class="fa-regular fa-image"></i> Imagenes</button>
+                <button class="mk-chip @(_filtroKind == MarketingAssetKind.Video ? "on" : null)" @onclick="() => _filtroKind = MarketingAssetKind.Video"><i class="fa-solid fa-film"></i> Videos</button>
+            </div>
+            <select class="form-control form-control-sm mk-select" value="@(_filtroCamp?.ToString() ?? "")" @onchange="CambiarFiltroCampAsync">
+                <option value="">Todas las campanas</option>
+                @foreach (var c in _campanas)
+                {
+                    <option value="@c.Id">@c.Nombre</option>
+                }
+            </select>
+            @if (_canCreate)
+            {
+                <span class="mk-upload">
+                    <InputFile class="form-control form-control-sm" multiple accept="@AcceptMedios" OnChange="SubirAsync" disabled="@(_subiendo is not null)" />
+                </span>
+            }
+        </div>
+        @if (_subiendo is not null)
+        {
+            <div class="mk-progress" style="margin-bottom:8px;"><i class="fa-solid fa-spinner fa-spin"></i> @_subiendo</div>
+        }
+        <div class="mk-muted" style="margin-bottom:8px;">Imagenes jpg, png, gif o webp (hasta 20 MB) y videos mp4, m4v, mov o webm (hasta 500 MB). Para estados de WhatsApp usa jpg/png y mp4.</div>
+        var lista = MediosFiltrados.ToList();
+        @if (lista.Count == 0)
+        {
+            <div class="mk-empty">@(_medios.Count == 0 ? "Aun no hay medios. Sube tus imagenes y videos." : "Ningun medio coincide con el filtro.")</div>
+        }
+        else
+        {
+            <div class="mk-gallery">
+                @foreach (var m in lista)
+                {
+                    var medio = m;
+                    <div class="mk-tile" @onclick="() => AbrirMedio(medio)">
+                        @MedioThumb(medio, false)
+                        <div class="mk-tile-body">
+                            <div class="mk-tile-name" title="@medio.FileName">@medio.FileName</div>
+                            <div class="mk-muted">@Tamano(medio.SizeBytes)@(medio.UsosEnPiezas > 0 ? $" - en {medio.UsosEnPiezas} pieza(s)" : "")</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    };
+
+    private const string AcceptMedios = "image/jpeg,image/png,image/gif,image/webp,video/mp4,video/quicktime,video/webm,.jpg,.jpeg,.png,.gif,.webp,.mp4,.m4v,.mov,.webm";
+
+    private RenderFragment MedioThumb(MarketingAssetDto m, bool seleccionado) => __builder =>
+    {
+        <div class="mk-tile-media">
+            @if (m.Kind == MarketingAssetKind.Video)
+            {
+                <video src="@(m.Url + "#t=0.5")" preload="metadata" muted></video>
+                <span class="kind"><i class="fa-solid fa-film"></i> Video</span>
+            }
+            else
+            {
+                <img src="@m.Url" alt="@m.Descripcion" loading="lazy" />
+            }
+            @if (seleccionado) { <span class="check"><i class="fa-solid fa-check"></i></span> }
+        </div>
+    };
+
+    private async Task SubirAsync(InputFileChangeEventArgs e)
+    {
+        await SubirArchivosAsync(e.GetMultipleFiles(20), null);
+    }
+
+    /// <summary>Sube varios archivos a la biblioteca; devuelve los ids de los medios creados.</summary>
+    private async Task<List<Guid>> SubirArchivosAsync(IReadOnlyList<IBrowserFile> files, Guid? campana)
+    {
+        var creados = new List<Guid>();
+        var errores = new List<string>();
+        var i = 0;
+        foreach (var f in files)
+        {
+            i++;
+            _subiendo = $"Subiendo {i} de {files.Count}: {f.Name}...";
+            StateHasChanged();
+            var kind = MarketingRules.TipoPorExtension(f.Name);
+            var max = kind == MarketingAssetKind.Video ? MarketingRules.MaxVideoBytes : MarketingRules.MaxImagenBytes;
+            if (kind is null) { errores.Add($"{f.Name}: formato no admitido."); continue; }
+            if (f.Size > max) { errores.Add($"{f.Name}: pesa {Tamano(f.Size)} y el limite es {Tamano(max)}."); continue; }
+            try
+            {
+                await using var stream = f.OpenReadStream(max);
+                var r = await Run(s => s.SubirMedioAsync(stream, f.Name, f.ContentType, campana ?? _filtroCamp));
+                if (r.Ok && r.Id is Guid id) { creados.Add(id); } else { errores.Add($"{f.Name}: {r.Error}"); }
+            }
+            catch (IOException)
+            {
+                errores.Add($"{f.Name}: se interrumpio la subida.");
+            }
+        }
+        _subiendo = null;
+        _medios = (await Run(s => s.ListarMediosAsync(null, null, null))).ToList();
+        if (errores.Count > 0) { Mostrar(string.Join(" ", errores), true); }
+        else if (creados.Count > 0) { Mostrar(creados.Count == 1 ? "Medio subido." : $"{creados.Count} medios subidos."); }
+        return creados;
+    }
+
+    private void AbrirMedio(MarketingAssetDto m)
+    {
+        _medioEdit = m;
+        _mDesc = m.Descripcion;
+        _mTags = m.Etiquetas;
+        _mCamp = m.CampaignId?.ToString() ?? string.Empty;
+    }
+
+    private async Task GuardarMedioAsync()
+    {
+        if (_medioEdit is null) { return; }
+        var id = _medioEdit.Id;
+        Guid? camp = Guid.TryParse(_mCamp, out var g) ? g : null;
+        if (await Op(s => s.ActualizarMedioAsync(id, _mDesc, _mTags, camp), "Medio actualizado.")) { _medioEdit = null; }
+    }
+
+    private async Task EliminarMedioAsync()
+    {
+        if (_medioEdit is null) { return; }
+        var id = _medioEdit.Id;
+        if (await Op(s => s.EliminarMedioAsync(id), "Medio eliminado de la biblioteca.")) { _medioEdit = null; }
+    }
+
+    // ============================================ Calendario ============================================
+
+    private DateOnly _mes;
+
+    private DateOnly InicioGrilla()
+    {
+        var offset = ((int)_mes.DayOfWeek + 6) % 7; // semana inicia el lunes
+        return _mes.AddDays(-offset);
+    }
+
+    private async Task MoverMesAsync(int delta)
+    {
+        _mes = delta == 0 ? new DateOnly(Local(DateTimeOffset.UtcNow).Year, Local(DateTimeOffset.UtcNow).Month, 1) : _mes.AddMonths(delta);
+        await CargarPublicacionesAsync();
+    }
+
+    private RenderFragment Calendario() => __builder =>
+    {
+        var inicio = InicioGrilla();
+        var hoy = DateOnly.FromDateTime(Local(DateTimeOffset.UtcNow));
+        var pubsPorDia = _pubs.Where(p => p.Status != MarketingPublicationStatus.Cancelada && (_filtroCamp is null || p.CampaignId == _filtroCamp))
+            .GroupBy(p => DateOnly.FromDateTime(Local(p.PublicadaAtUtc ?? p.ScheduledAtUtc)))
+            .ToDictionary(g => g.Key, g => g.OrderBy(p => p.ScheduledAtUtc).ToList());
+        var programadas = _pubs.Select(p => p.PostId).ToHashSet();
+        var metas = _cards.Where(c => c.FechaObjetivo is not null && !programadas.Contains(c.Id) && c.Status != MarketingPostStatus.Archivado)
+            .GroupBy(c => c.FechaObjetivo!.Value).ToDictionary(g => g.Key, g => g.ToList());
+        <div class="mk-cal-head">
+            <button class="btn btn-sm btn-outline-secondary" @onclick="() => MoverMesAsync(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="btn btn-sm btn-outline-secondary" @onclick="() => MoverMesAsync(0)">Hoy</button>
+            <button class="btn btn-sm btn-outline-secondary" @onclick="() => MoverMesAsync(1)"><i class="fa-solid fa-chevron-right"></i></button>
+            <h3>@_mes.ToString("MMMM yyyy", new System.Globalization.CultureInfo("es-CO"))</h3>
+            <span style="flex:1"></span>
+            <select class="form-control form-control-sm mk-select" value="@(_filtroCamp?.ToString() ?? "")" @onchange="CambiarFiltroCampAsync">
+                <option value="">Todas las campanas</option>
+                @foreach (var c in _campanas)
+                {
+                    <option value="@c.Id">@c.Nombre</option>
+                }
+            </select>
+        </div>
+        <div class="mk-muted" style="margin-bottom:8px;">Horas en la zona de la empresa (@_tz.Id). Lineas punteadas: fecha objetivo de piezas aun sin programar.</div>
+        <div class="mk-cal">
+            @foreach (var dow in new[] { "Lun", "Mar", "Mie", "Jue", "Vie", "Sab", "Dom" })
+            {
+                <div class="mk-cal-dow">@dow</div>
+            }
+            @for (var i = 0; i < 42; i++)
+            {
+                var dia = inicio.AddDays(i);
+                <div class="mk-cal-day @(dia.Month != _mes.Month ? "out" : null) @(dia == hoy ? "today" : null)">
+                    <span class="d">@dia.Day</span>
+                    @if (pubsPorDia.TryGetValue(dia, out var ps))
+                    {
+                        @foreach (var p in ps)
+                        {
+                            var pub = p;
+                            var cls = pub.Status switch { MarketingPublicationStatus.Publicada => "pub", MarketingPublicationStatus.Fallida => "fail", _ => null };
+                            <div class="mk-ev @cls" style="@(pub.CampaignColor is not null && cls is null ? $"border-left-color:{pub.CampaignColor}" : null)"
+                                 title="@($"{MarketingRules.Etiqueta(pub.Channel)} - {MarketingRules.Etiqueta(pub.Status)}")" @onclick="() => AbrirAsync(pub.PostId)">
+                                <i class="@IconoCanal(pub.Channel)"></i> @Local(pub.PublicadaAtUtc ?? pub.ScheduledAtUtc).ToString("HH:mm") @pub.PostTitulo
+                            </div>
+                        }
+                    }
+                    @if (metas.TryGetValue(dia, out var ms))
+                    {
+                        @foreach (var m in ms)
+                        {
+                            var card = m;
+                            <div class="mk-ev goal" title="Fecha objetivo (@MarketingRules.Etiqueta(card.Status))" @onclick="() => AbrirAsync(card.Id)">@card.Titulo</div>
+                        }
+                    }
+                </div>
+            }
+        </div>
+    };
+
+    // ============================================ Campanas ============================================
+
+    private sealed class CampanaForm
+    {
+        public Guid? Id { get; set; }
+        public string Nombre { get; set; } = string.Empty;
+        public string? Objetivo { get; set; }
+        public string Color { get; set; } = "#7C3AED";
+        public DateOnly? FechaInicio { get; set; }
+        public DateOnly? FechaFin { get; set; }
+    }
+
+    private CampanaForm? _campEdit;
+
+    private RenderFragment Campanas() => __builder =>
+    {
+        <div class="mk-filters">
+            @if (_canCreate)
+            {
+                <button class="btn btn-sm btn-primary" @onclick="() => _campEdit = new CampanaForm()"><i class="fa-solid fa-plus"></i> Nueva campana</button>
+            }
+        </div>
+        @if (_campanas.Count == 0)
+        {
+            <div class="mk-empty">Aun no hay campanas. Una campana agrupa piezas y medios con un objetivo y unas fechas.</div>
+        }
+        else
+        {
+            <div class="mk-camps">
+                @foreach (var c in _campanas)
+                {
+                    var camp = c;
+                    <div class="mk-camp" style="border-top-color:@(camp.Color ?? "#7C3AED")">
+                        <h4>@camp.Nombre</h4>
+                        @if (!string.IsNullOrWhiteSpace(camp.Objetivo)) { <div class="mk-muted" style="font-size:12.5px;">@camp.Objetivo</div> }
+                        <div class="mk-card-meta">
+                            <span><i class="fa-solid fa-table-columns"></i> @camp.Piezas pieza(s)</span>
+                            @if (camp.FechaInicio is not null || camp.FechaFin is not null)
+                            {
+                                <span><i class="fa-regular fa-calendar"></i> @(camp.FechaInicio?.ToString("dd/MM/yyyy") ?? "...") - @(camp.FechaFin?.ToString("dd/MM/yyyy") ?? "...")</span>
+                            }
+                        </div>
+                        <div class="mk-camp-actions">
+                            <button class="btn btn-sm btn-outline-secondary" @onclick="() => VerCampanaAsync(camp.Id)">Ver piezas</button>
+                            @if (_canEdit)
+                            {
+                                <button class="btn btn-sm btn-outline-secondary" @onclick="() => EditarCampana(camp)">Editar</button>
+                            }
+                            @if (_canDelete)
+                            {
+                                <button class="btn btn-sm btn-outline-danger" disabled="@_busy" @onclick="() => EliminarCampanaAsync(camp.Id)">Eliminar</button>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    };
+
+    private void EditarCampana(MarketingCampaignDto c)
+        => _campEdit = new CampanaForm { Id = c.Id, Nombre = c.Nombre, Objetivo = c.Objetivo, Color = c.Color ?? "#7C3AED", FechaInicio = c.FechaInicio, FechaFin = c.FechaFin };
+
+    private async Task VerCampanaAsync(Guid id)
+    {
+        _filtroCamp = id;
+        _tab = Tab.Piezas;
+        _cards = (await Run(s => s.TableroAsync(_filtroCamp, null, _verArchivadas))).ToList();
+    }
+
+    private async Task GuardarCampanaAsync()
+    {
+        if (_campEdit is null) { return; }
+        var f = _campEdit;
+        if (await Op(s => s.GuardarCampanaAsync(new GuardarCampanaRequest(f.Id, f.Nombre, f.Objetivo, f.Color, f.FechaInicio, f.FechaFin)), "Campana guardada."))
+        {
+            _campEdit = null;
+        }
+    }
+
+    // ============================================ Publicaciones ============================================
+
+    private RenderFragment Publicaciones() => __builder =>
+    {
+        var lista = _pubs.Where(p => _filtroCamp is null || p.CampaignId == _filtroCamp).ToList();
+        <div class="mk-filters">
+            <select class="form-control form-control-sm mk-select" value="@(_filtroCamp?.ToString() ?? "")" @onchange="CambiarFiltroCampAsync">
+                <option value="">Todas las campanas</option>
+                @foreach (var c in _campanas)
+                {
+                    <option value="@c.Id">@c.Nombre</option>
+                }
+            </select>
+            <button class="btn btn-sm btn-outline-secondary" @onclick="CargarPublicacionesAsync"><i class="fa-solid fa-rotate"></i> Actualizar</button>
+            <span class="mk-muted">La cola revisa cada minuto lo que toca publicar. Horas en la zona de la empresa.</span>
+        </div>
+        @if (lista.Count == 0)
+        {
+            <div class="mk-empty">No hay publicaciones programadas. Abre una pieza en Listo y usa "Programar publicacion".</div>
+        }
+        else
+        {
+            <table class="mk-pubs" style="background:var(--surface,#fff);border-radius:10px;">
+                <thead><tr><th>Fecha</th><th>Pieza</th><th>Canal</th><th>Estado</th><th>Intentos</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var p in lista)
+                    {
+                        var pub = p;
+                        <tr>
+                            <td>@Local(pub.ScheduledAtUtc).ToString("dd/MM/yyyy HH:mm")</td>
+                            <td><a href="javascript:void(0)" @onclick="() => AbrirAsync(pub.PostId)">@pub.PostTitulo</a></td>
+                            <td><i class="@IconoCanal(pub.Channel)"></i> @MarketingRules.Etiqueta(pub.Channel)@(pub.LineaNombre is null ? null : " - " + pub.LineaNombre)</td>
+                            <td>
+                                @EstadoPub(pub)
+                                @if (pub.Error is not null) { <div class="e">@pub.Error</div> }
+                            </td>
+                            <td>@pub.Intentos</td>
+                            <td style="white-space:nowrap;">@AccionesPub(pub)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    };
+
+    private RenderFragment EstadoPub(MarketingPublicationDto p) => __builder =>
+    {
+        var cls = p.Status switch
+        {
+            MarketingPublicationStatus.Publicada => "ok",
+            MarketingPublicationStatus.Fallida => "err",
+            MarketingPublicationStatus.Programada or MarketingPublicationStatus.Publicando => "sched",
+            _ => null
+        };
+        <span class="mk-tag @cls">@MarketingRules.Etiqueta(p.Status)@(p.PublicadaAtUtc is DateTimeOffset at ? " " + Local(at).ToString("dd/MM HH:mm") : null)</span>
+    };
+
+    private RenderFragment AccionesPub(MarketingPublicationDto p) => __builder =>
+    {
+        if (!_canEdit) { return; }
+        if (p.Status == MarketingPublicationStatus.Fallida)
+        {
+            <button class="btn btn-sm btn-outline-primary" disabled="@_busy" @onclick="() => ReintentarPubAsync(p.Id)">Reintentar</button>
+        }
+        if (p.Status is MarketingPublicationStatus.Programada or MarketingPublicationStatus.Fallida)
+        {
+            <button class="btn btn-sm btn-outline-danger" disabled="@_busy" @onclick="() => CancelarPubAsync(p.Id)">Cancelar</button>
+        }
+    };
+
+    private async Task AccionPubAsync(Func<IMarketingService, Task<MarketingResult>> f, string ok)
+    {
+        if (await Op(f, ok) && _editor is not null) { await RecargarEditorAsync(); }
+    }
+
+    private Task ReintentarPubAsync(Guid id)
+        => AccionPubAsync(s => s.ReintentarPublicacionAsync(id), "Reintento programado: sale en el siguiente minuto.");
+
+    private Task CancelarPubAsync(Guid id)
+        => AccionPubAsync(s => s.CancelarPublicacionAsync(id), "Publicacion cancelada.");
+
+    private Task EliminarCampanaAsync(Guid id)
+        => Op(s => s.EliminarCampanaAsync(id), "Campana eliminada (sus piezas quedan sin campana).");
+
+    // ============================================ Editor de pieza ============================================
+
+    private sealed class PiezaForm
+    {
+        public Guid? Id { get; set; }
+        public long? Version { get; set; }
+        public MarketingPostStatus Status { get; set; } = MarketingPostStatus.Idea;
+        public string Titulo { get; set; } = string.Empty;
+        public string? Texto { get; set; }
+        public string? Hashtags { get; set; }
+        public string? Enlace { get; set; }
+        public string Campana { get; set; } = string.Empty;
+        public string Responsable { get; set; } = string.Empty;
+        public DateOnly? FechaObjetivo { get; set; }
+        public string ColorFondo { get; set; } = "#25D366";
+        public List<MarketingAssetDto> Medios { get; set; } = new();
+    }
+
+    private PiezaForm? _editor;
+    private MarketingPostDetailDto? _detalle;
+    private bool _picker;
+    private int _preview;
+    private MarketingChannel _progCanal = MarketingChannel.WhatsAppEstado;
+    private string _progLinea = string.Empty;
+    private DateTime? _progFecha;
+    private string? _progTexto;
+
+    private Task AbrirNuevaAsync(MarketingPostStatus estado)
+    {
+        _detalle = null;
+        _picker = false;
+        _preview = 0;
+        _editor = new PiezaForm { Status = estado, Campana = _filtroCamp?.ToString() ?? string.Empty };
+        return Task.CompletedTask;
+    }
+
+    private async Task AbrirAsync(Guid id)
+    {
+        _picker = false;
+        _preview = 0;
+        var d = await Run(s => s.DetalleAsync(id));
+        if (d is null) { Mostrar("La pieza ya no existe.", true); return; }
+        CargarEditor(d);
+        _progLinea = _lineas.FirstOrDefault(l => l.Conectada)?.Id.ToString() ?? _lineas.FirstOrDefault()?.Id.ToString() ?? string.Empty;
+        _progFecha = null;
+        _progTexto = null;
+    }
+
+    private void CargarEditor(MarketingPostDetailDto d)
+    {
+        _detalle = d;
+        _editor = new PiezaForm
+        {
+            Id = d.Id,
+            Version = d.Version,
+            Status = d.Status,
+            Titulo = d.Titulo,
+            Texto = d.Texto,
+            Hashtags = d.Hashtags,
+            Enlace = d.Enlace,
+            Campana = d.CampaignId?.ToString() ?? string.Empty,
+            Responsable = d.ResponsableUserId?.ToString() ?? string.Empty,
+            FechaObjetivo = d.FechaObjetivo,
+            ColorFondo = d.ColorFondo ?? "#25D366",
+            Medios = d.Medios.ToList()
+        };
+    }
+
+    private async Task RecargarEditorAsync()
+    {
+        if (_editor?.Id is not Guid id) { return; }
+        var d = await Run(s => s.DetalleAsync(id));
+        if (d is null) { _editor = null; _detalle = null; return; }
+        CargarEditor(d);
+    }
+
+    private bool PuedeEditarPieza => _editor is not null && (_editor.Id is null ? _canCreate : _canEdit);
+
+    private async Task<Guid?> GuardarPiezaCoreAsync(string? ok)
+    {
+        if (_editor is null) { return null; }
+        var f = _editor;
+        var req = new GuardarPiezaRequest(f.Id, f.Version, f.Titulo, f.Texto, f.Hashtags, f.Enlace,
+            Guid.TryParse(f.Campana, out var c) ? c : null, Guid.TryParse(f.Responsable, out var u) ? u : null,
+            f.FechaObjetivo, f.ColorFondo, f.Medios.Select(m => m.Id).ToList(), f.Id is null ? f.Status : null);
+        _busy = true;
+        try
+        {
+            var r = await Run(s => s.GuardarPiezaAsync(req));
+            if (!r.Ok || r.Id is not Guid id) { Mostrar(r.Error, true); return null; }
+            if (ok is not null) { Mostrar(ok); }
+            await RecargarAsync();
+            var d = await Run(s => s.DetalleAsync(id));
+            if (d is not null) { CargarEditor(d); }
+            return id;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task GuardarYCerrarAsync()
+    {
+        if (await GuardarPiezaCoreAsync("Pieza guardada.") is not null) { CerrarEditor(); }
+    }
+
+    private void CerrarEditor()
+    {
+        _editor = null;
+        _detalle = null;
+        _picker = false;
+    }
+
+    private async Task MoverEditorAsync(MarketingPostStatus destino)
+    {
+        var id = await GuardarPiezaCoreAsync(null);
+        if (id is not Guid postId || _editor?.Version is not long v) { return; }
+        if (await Op(s => s.MoverAsync(postId, destino, v), $"Pieza movida a {MarketingRules.Etiqueta(destino)}.")) { await RecargarEditorAsync(); }
+    }
+
+    private async Task MarcarPublicadaAsync()
+    {
+        if (_editor?.Id is not Guid id) { return; }
+        if (await Op(s => s.MarcarPublicadaAsync(id, null), "Pieza marcada como publicada.")) { await RecargarEditorAsync(); }
+    }
+
+    private async Task EliminarPiezaAsync()
+    {
+        if (_editor?.Id is not Guid id) { return; }
+        if (await Op(s => s.EliminarPiezaAsync(id), "Pieza eliminada.")) { CerrarEditor(); }
+    }
+
+    private async Task ProgramarAsync(bool ahora)
+    {
+        if (_editor?.Id is null) { return; }
+        var id = await GuardarPiezaCoreAsync(null);
+        if (id is not Guid postId) { return; }
+        if (!ahora && _progFecha is null) { Mostrar("Elige la fecha y hora de publicacion, o usa \"Publicar ahora\".", true); return; }
+        Guid? linea = Guid.TryParse(_progLinea, out var l) ? l : null;
+        var req = new ProgramarPublicacionRequest(postId, _progCanal, linea, ahora ? null : _progFecha, string.IsNullOrWhiteSpace(_progTexto) ? null : _progTexto);
+        if (await Op(s => s.ProgramarAsync(req), ahora ? "Listo: se publica en el siguiente minuto." : "Publicacion programada."))
+        {
+            _progFecha = null;
+            _progTexto = null;
+            await RecargarEditorAsync();
+        }
+    }
+
+    private void QuitarMedio(MarketingAssetDto m) => _editor?.Medios.Remove(m);
+
+    private void MoverMedio(MarketingAssetDto m, int delta)
+    {
+        if (_editor is null) { return; }
+        var i = _editor.Medios.IndexOf(m);
+        var j = i + delta;
+        if (i < 0 || j < 0 || j >= _editor.Medios.Count) { return; }
+        (_editor.Medios[i], _editor.Medios[j]) = (_editor.Medios[j], _editor.Medios[i]);
+    }
+
+    private void AlternarMedio(MarketingAssetDto m)
+    {
+        if (_editor is null) { return; }
+        var existente = _editor.Medios.FirstOrDefault(x => x.Id == m.Id);
+        if (existente is not null) { _editor.Medios.Remove(existente); }
+        else if (_editor.Medios.Count < 10) { _editor.Medios.Add(m); }
+    }
+
+    private async Task SubirEnEditorAsync(InputFileChangeEventArgs e)
+    {
+        Guid? camp = _editor is not null && Guid.TryParse(_editor.Campana, out var c) ? c : null;
+        var ids = await SubirArchivosAsync(e.GetMultipleFiles(10), camp);
+        if (_editor is null) { return; }
+        foreach (var id in ids)
+        {
+            var m = _medios.FirstOrDefault(x => x.Id == id);
+            if (m is not null && _editor.Medios.Count < 10) { _editor.Medios.Add(m); }
+        }
+    }
+
+    private string TextoPreview
+    {
+        get
+        {
+            if (_editor is null) { return string.Empty; }
+            var baseTxt = string.IsNullOrWhiteSpace(_progTexto) ? _editor.Texto : _progTexto;
+            return MarketingRules.ComponerTexto(baseTxt, _editor.Hashtags, _editor.Enlace);
+        }
+    }
+
+    private RenderFragment Editor() => __builder =>
+    {
+        var f = _editor!;
+        var editable = PuedeEditarPieza;
+        var programable = f.Id is not null && f.Status is MarketingPostStatus.Listo or MarketingPostStatus.Programado;
+        <div class="modal-overlay">
+            <div class="modal-dialog mk-dialog">
+                <div class="modal-head">
+                    <h3>
+                        @(f.Id is null ? "Nueva pieza" : f.Titulo)
+                        <span class="mk-tag" style="margin-left:8px;"><span class="sw" style="background:@ColorEstado(f.Status)"></span>@MarketingRules.Etiqueta(f.Status)</span>
+                    </h3>
+                    <button class="modal-close" @onclick="CerrarEditor">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="mk-editor">
+                        <div>
+                            <div class="field">
+                                <label class="form-label">Titulo (interno)</label>
+                                <input class="form-control" @bind="f.Titulo" maxlength="200" placeholder="Ej. Promo de fin de mes - video corto" disabled="@(!editable)" />
+                            </div>
+                            <div class="field">
+                                <label class="form-label">Texto de la publicacion <span class="mk-muted">(@((f.Texto ?? string.Empty).Length)/4000)</span></label>
+                                <textarea class="form-control" rows="5" @bind="f.Texto" @bind:event="oninput" maxlength="4000" placeholder="Lo que vera tu audiencia" disabled="@(!editable)"></textarea>
+                            </div>
+                            <div class="mk-row2">
+                                <div class="field">
+                                    <label class="form-label">Hashtags</label>
+                                    <input class="form-control" @bind="f.Hashtags" @bind:event="oninput" maxlength="500" placeholder="oferta, verano" disabled="@(!editable)" />
+                                </div>
+                                <div class="field">
+                                    <label class="form-label">Enlace</label>
+                                    <input class="form-control" @bind="f.Enlace" @bind:event="oninput" maxlength="500" placeholder="https://..." disabled="@(!editable)" />
+                                </div>
+                            </div>
+                            <div class="mk-row2">
+                                <div class="field">
+                                    <label class="form-label">Campana</label>
+                                    <select class="form-control" @bind="f.Campana" disabled="@(!editable)">
+                                        <option value="">(sin campana)</option>
+                                        @foreach (var c in _campanas)
+                                        {
+                                            <option value="@c.Id">@c.Nombre</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label class="form-label">Responsable</label>
+                                    <select class="form-control" @bind="f.Responsable" disabled="@(!editable)">
+                                        <option value="">(sin responsable)</option>
+                                        @foreach (var u in _usuarios)
+                                        {
+                                            <option value="@u.Id">@u.Nombre</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mk-row2">
+                                <div class="field">
+                                    <label class="form-label">Fecha objetivo</label>
+                                    <input class="form-control" type="date" @bind="f.FechaObjetivo" disabled="@(!editable)" />
+                                </div>
+                                <div class="field">
+                                    <label class="form-label">Fondo del estado de solo texto</label>
+                                    <input class="form-control form-control-color" type="color" @bind="f.ColorFondo" disabled="@(!editable)" />
+                                </div>
+                            </div>
+
+                            <div class="field">
+                                <label class="form-label">Medios (@f.Medios.Count/10) <span class="mk-muted">el orden es el orden de salida</span></label>
+                                <div class="mk-sel-media">
+                                    @foreach (var m in f.Medios)
+                                    {
+                                        var medio = m;
+                                        <div class="mk-sel-item">
+                                            <div class="m">
+                                                @if (medio.Kind == MarketingAssetKind.Video)
+                                                {
+                                                    <video src="@(medio.Url + "#t=0.5")" preload="metadata" muted></video>
+                                                }
+                                                else
+                                                {
+                                                    <img src="@medio.Url" alt="" />
+                                                }
+                                            </div>
+                                            @if (editable)
+                                            {
+                                                <div class="b">
+                                                    <button title="Antes" @onclick="() => MoverMedio(medio, -1)"><i class="fa-solid fa-chevron-left"></i></button>
+                                                    <button title="Quitar" @onclick="() => QuitarMedio(medio)"><i class="fa-solid fa-xmark"></i></button>
+                                                    <button title="Despues" @onclick="() => MoverMedio(medio, 1)"><i class="fa-solid fa-chevron-right"></i></button>
+                                                </div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                                @if (editable)
+                                {
+                                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center;">
+                                        <button class="btn btn-sm btn-outline-secondary" @onclick="() => _picker = !_picker"><i class="fa-regular fa-images"></i> @(_picker ? "Ocultar biblioteca" : "Elegir de la biblioteca")</button>
+                                        @if (_canCreate)
+                                        {
+                                            <InputFile class="form-control form-control-sm" style="max-width:260px;" multiple accept="@AcceptMedios" OnChange="SubirEnEditorAsync" disabled="@(_subiendo is not null)" />
+                                        }
+                                    </div>
+                                    @if (_subiendo is not null)
+                                    {
+                                        <div class="mk-progress" style="margin-top:6px;"><i class="fa-solid fa-spinner fa-spin"></i> @_subiendo</div>
+                                    }
+                                    @if (_picker)
+                                    {
+                                        <div class="mk-picker">
+                                            @if (_medios.Count == 0)
+                                            {
+                                                <div class="mk-muted" style="padding:8px;">La biblioteca esta vacia: sube un archivo.</div>
+                                            }
+                                            <div class="mk-gallery">
+                                                @foreach (var m in _medios)
+                                                {
+                                                    var medio = m;
+                                                    var sel = f.Medios.Any(x => x.Id == medio.Id);
+                                                    <div class="mk-tile @(sel ? "sel" : null)" @onclick="() => AlternarMedio(medio)">
+                                                        @MedioThumb(medio, sel)
+                                                        <div class="mk-tile-body"><div class="mk-tile-name" title="@medio.FileName">@medio.FileName</div></div>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                            </div>
+
+                            @if (f.Id is not null)
+                            {
+                                <div class="mk-section">
+                                    <h4><i class="fa-solid fa-paper-plane"></i> Publicar</h4>
+                                    @if (!programable)
+                                    {
+                                        <div class="mk-muted">Para programar, la pieza debe estar en <b>Listo</b>. Muevela a Listo cuando el material este terminado.</div>
+                                    }
+                                    else if (_canEdit)
+                                    {
+                                        <div class="mk-row2">
+                                            <div class="field">
+                                                <label class="form-label">Canal</label>
+                                                <select class="form-control" @bind="_progCanal">
+                                                    @foreach (var ch in Enum.GetValues<MarketingChannel>())
+                                                    {
+                                                        <option value="@ch" disabled="@(!MarketingRules.CanalDisponible(ch))">@MarketingRules.Etiqueta(ch)@(MarketingRules.CanalDisponible(ch) ? null : " (proximamente)")</option>
+                                                    }
+                                                </select>
+                                            </div>
+                                            @if (_progCanal == MarketingChannel.WhatsAppEstado)
+                                            {
+                                                <div class="field">
+                                                    <label class="form-label">Linea de WhatsApp (Evolution)</label>
+                                                    @if (_lineas.Count == 0)
+                                                    {
+                                                        <div class="mk-muted">No hay lineas Evolution. Conecta una en Lineas WhatsApp (los estados no se publican por YCloud ni Gupshup).</div>
+                                                    }
+                                                    else
+                                                    {
+                                                        <select class="form-control" @bind="_progLinea">
+                                                            @foreach (var l in _lineas)
+                                                            {
+                                                                <option value="@l.Id">@l.Nombre@(l.Numero is null ? null : " (" + l.Numero + ")")@(l.Conectada ? null : " - desconectada")</option>
+                                                            }
+                                                        </select>
+                                                    }
+                                                </div>
+                                            }
+                                        </div>
+                                        <div class="field">
+                                            <label class="form-label">Texto para este canal <span class="mk-muted">(opcional; vacio = el texto de la pieza)</span></label>
+                                            <textarea class="form-control" rows="2" @bind="_progTexto" @bind:event="oninput" maxlength="4000"></textarea>
+                                        </div>
+                                        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
+                                            <div class="field" style="margin:0;">
+                                                <label class="form-label">Fecha y hora (@_tz.Id)</label>
+                                                <input class="form-control" type="datetime-local" @bind="_progFecha" @bind:format="yyyy-MM-ddTHH:mm" />
+                                            </div>
+                                            <button class="btn btn-sm btn-primary" disabled="@_busy" @onclick="() => ProgramarAsync(false)"><i class="fa-regular fa-clock"></i> Programar</button>
+                                            <button class="btn btn-sm btn-outline-primary" disabled="@_busy" @onclick="() => ProgramarAsync(true)"><i class="fa-solid fa-bolt"></i> Publicar ahora</button>
+                                        </div>
+                                        <div class="mk-muted" style="margin-top:6px;">El estado sale para todos tus contactos. Con varios medios, cada uno sale como un estado aparte y el texto va en el primero.</div>
+                                    }
+                                    @if (_detalle is not null && _detalle.Publicaciones.Count > 0)
+                                    {
+                                        <table class="mk-pubs" style="margin-top:10px;">
+                                            <thead><tr><th>Fecha</th><th>Canal</th><th>Estado</th><th></th></tr></thead>
+                                            <tbody>
+                                                @foreach (var p in _detalle.Publicaciones)
+                                                {
+                                                    var pub = p;
+                                                    <tr>
+                                                        <td>@Local(pub.ScheduledAtUtc).ToString("dd/MM/yyyy HH:mm")</td>
+                                                        <td><i class="@IconoCanal(pub.Channel)"></i> @MarketingRules.Etiqueta(pub.Channel)@(pub.LineaNombre is null ? null : " - " + pub.LineaNombre)</td>
+                                                        <td>@EstadoPub(pub)@if (pub.Error is not null) { <div class="e">@pub.Error</div> }</td>
+                                                        <td style="white-space:nowrap;">@AccionesPub(pub)</td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    }
+                                </div>
+                            }
+
+                            @if (_detalle is not null && _detalle.Bitacora.Count > 0)
+                            {
+                                <div class="mk-section">
+                                    <h4><i class="fa-solid fa-clock-rotate-left"></i> Bitacora</h4>
+                                    <div class="mk-log">
+                                        @foreach (var ev in _detalle.Bitacora)
+                                        {
+                                            <div><b>@Local(ev.At).ToString("dd/MM HH:mm")</b> @(ev.Actor is null ? null : ev.Actor + ":") @ev.Detalle</div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <div>
+                            <label class="form-label">Vista previa del estado</label>
+                            @Preview(f)
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-foot" style="flex-wrap:wrap;gap:6px;">
+                    @if (f.Id is not null && _canEdit)
+                    {
+                        @foreach (var destino in MarketingRules.Manuales.Append(MarketingPostStatus.Archivado))
+                        {
+                            var d = destino;
+                            if (d != f.Status && MarketingRules.ValidarMovimiento(f.Status, d) is null)
+                            {
+                                <button class="btn btn-sm btn-outline-secondary" disabled="@_busy" @onclick="() => MoverEditorAsync(d)">
+                                    <span class="mk-tag" style="background:transparent;padding:0;"><span class="sw" style="background:@ColorEstado(d)"></span></span> A @MarketingRules.Etiqueta(d)
+                                </button>
+                            }
+                        }
+                        @if (f.Status is MarketingPostStatus.Listo or MarketingPostStatus.Programado)
+                        {
+                            <button class="btn btn-sm btn-outline-secondary" disabled="@_busy" @onclick="MarcarPublicadaAsync" title="Para piezas publicadas a mano en otra red"><i class="fa-solid fa-check"></i> Marcar como publicada</button>
+                        }
+                    }
+                    @if (f.Id is not null && _canDelete)
+                    {
+                        <button class="btn btn-sm btn-outline-danger" disabled="@_busy" @onclick="EliminarPiezaAsync"><i class="fa-regular fa-trash-can"></i></button>
+                    }
+                    <span style="flex:1"></span>
+                    <button class="btn btn-sm btn-outline-secondary" @onclick="CerrarEditor">Cerrar</button>
+                    @if (editable)
+                    {
+                        <button class="btn btn-sm btn-primary" disabled="@_busy" @onclick="GuardarYCerrarAsync">Guardar</button>
+                    }
+                </div>
+            </div>
+        </div>
+    };
+
+    private RenderFragment Preview(PiezaForm f) => __builder =>
+    {
+        var texto = TextoPreview;
+        var total = Math.Max(1, f.Medios.Count);
+        var idx = Math.Clamp(_preview, 0, total - 1);
+        <div class="mk-phone" style="@(f.Medios.Count == 0 ? $"background:{f.ColorFondo}" : null)">
+            <div class="bars">
+                @for (var i = 0; i < total; i++)
+                {
+                    <i class="@(i <= idx ? "on" : null)"></i>
+                }
+            </div>
+            @if (f.Medios.Count == 0)
+            {
+                <div class="txt">@(string.IsNullOrWhiteSpace(texto) ? "Escribe el texto de la pieza" : texto)</div>
+            }
+            else
+            {
+                var m = f.Medios[idx];
+                @if (m.Kind == MarketingAssetKind.Video)
+                {
+                    <video src="@m.Url" controls preload="metadata"></video>
+                }
+                else
+                {
+                    <img src="@m.Url" alt="" />
+                }
+                @if (idx == 0 && !string.IsNullOrWhiteSpace(texto))
+                {
+                    <div class="cap">@texto</div>
+                }
+            }
+        </div>
+        @if (f.Medios.Count > 1)
+        {
+            <div class="mk-phone-nav">
+                <button class="btn btn-sm btn-link" disabled="@(idx == 0)" @onclick="() => _preview = idx - 1"><i class="fa-solid fa-chevron-left"></i></button>
+                <span class="mk-muted">Estado @(idx + 1) de @total</span>
+                <button class="btn btn-sm btn-link" disabled="@(idx >= total - 1)" @onclick="() => _preview = idx + 1"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+        }
+    };
+
+    // ============================================ Utilidades ============================================
+
+    private DateTime Local(DateTimeOffset utc) => TimeZoneInfo.ConvertTime(utc, _tz).DateTime;
+
+    private static string Tamano(long bytes) => bytes switch
+    {
+        < 1024 => $"{bytes} B",
+        < 1024 * 1024 => $"{bytes / 1024.0:0.#} KB",
+        < 1024L * 1024 * 1024 => $"{bytes / (1024.0 * 1024):0.#} MB",
+        _ => $"{bytes / (1024.0 * 1024 * 1024):0.##} GB"
+    };
+}

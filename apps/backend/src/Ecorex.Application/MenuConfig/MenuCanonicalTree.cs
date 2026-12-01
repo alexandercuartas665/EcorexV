@@ -58,7 +58,8 @@ public static class MenuCanonicalTree
 
         Section("Negocio", "nego", "briefcase",
             Item("Directorio General", "directorio-general", "000232"),
-            Item("Cargador de contactos", "cargador-contactos", "000740")),
+            Item("Cargador de contactos", "cargador-contactos", "000740"),
+            Item("Estudio de contenido", "marketing")),   // ADR-0217
 
         Section("Automatizacion", "auto", "automation",
             Item("Flujos del proceso", "flujos", "000291"),

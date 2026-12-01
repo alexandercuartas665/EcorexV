@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-01 - Marketing: Estudio de contenido (ADR-0217) - rama feat/marketing-estudio, SIN desplegar
+
+Agente: ECOREX.call_center (Claude Opus 5.5). CON migracion dual `AddMarketingEstudio` (6 tablas nuevas, sin tocar existentes).
+- **Hecho**: menu Negocio > "Estudio de contenido" (/marketing): biblioteca de imagenes y videos (validacion por contenido, video por stream hasta 500 MB), piezas en tablero Idea -> En desarrollo -> Listo -> Programado -> Publicado (+ Archivado) con arrastrar y soltar, campanas, calendario mensual (zona del tenant), editor con vista previa tipo estado y cola de publicacion por canal (IMarketingChannelPublisher). Fase 1: estados de WhatsApp por linea Evolution (payload de publicar_estado; medios por ruta publica /mk/). Reintento continua donde quedo; colgadas -> Fallida sin reintento automatico. Facebook/Instagram/LinkedIn/TikTok quedan "proximamente".
+- **Validado en local** (5274, BD copia `ecorex_marketing`, linea Evolution ficticia solo en la copia): subida de 2 imagenes, pieza con carrusel, arrastrar Idea -> Listo, "Publicar ahora" -> el worker la tomo y fallo con error claro por URL localhost (sin llamar a Evolution), calendario, cancelar -> vuelve a Listo, campana. /mk/ publica 200/206; /marketing/medio exige sesion.
+- **Puerta**: build Debug 0 errores; format OK en los tocados; Application MarketingRulesTests 27/27; Integration PG MarketingModuleTests 4/4 (SQL Server en CI).
+- **Siguiente**: integrar + desplegar (ECOREX.desarrollo, CON migracion, OK del usuario). Prueba real en prod: estado en una linea Evolution del usuario con su OK. Fases: Facebook + Instagram (app de Meta), luego LinkedIn/TikTok, texto con IA y tools MCP.
+
 ## 2026-11-30 - Integracion: plantillas de correo que no abrian (circuito caido) - v0.16.422 (rama fix/plantillas-correo-abrir-editor f6380dfc)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion.

@@ -336,6 +336,14 @@ if (enableDocAnalisisWorker)
 {
     builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.DocumentoAnalisisProcesadorWorker>();
 }
+// ADR-0217: cola de publicacion del Estudio de contenido (estados de WhatsApp y, despues, redes). En prod corre con
+// los demas workers; en DESARROLLO (ECOREX_DISABLE_WORKERS=true) se habilita SOLO este con
+// ECOREX_ENABLE_MARKETING_WORKER=true, para probar la publicacion sin encender los motores que disparan otras acciones.
+if (!disableWorkers || string.Equals(
+    Environment.GetEnvironmentVariable("ECOREX_ENABLE_MARKETING_WORKER"), "true", StringComparison.OrdinalIgnoreCase))
+{
+    builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.MarketingPublishWorker>();
+}
 // Tunel de desarrollo real (cloudflared); reemplaza el no-op de Application.
 builder.Services.AddSingleton<Ecorex.Application.Tenancy.IDevTunnel, Ecorex.SuperAdmin.RealTime.CloudflaredTunnel>();
 // Gate por circuito que serializa el acceso al DbContext desde todos los DynamicFormRenderer del
@@ -440,6 +448,7 @@ if (!app.Environment.IsDevelopment())
         await seeder.EnsureMaquetasMenuItemAsync();
         await seeder.EnsureCerebrosMenuItemAsync();
         await seeder.EnsureFormacionMenuItemAsync();
+        await seeder.EnsureMarketingMenuItemAsync();
         // Plantilla "Orden de compra" (grupo Compras) una vez por tenant (ADR-0189). Idempotente.
         await seeder.EnsureOrdenCompraTemplateAsync();
         // Plantillas de arranque del marketplace (ADR-0097): formularios genericos publicados si el
@@ -619,6 +628,8 @@ else
     await seeder.EnsureMaquetasMenuItemAsync();
     await seeder.EnsureCerebrosMenuItemAsync();
     await seeder.EnsureFormacionMenuItemAsync();
+    // ADR-0217: item "Estudio de contenido" (ruta marketing) debajo de "Cargador de contactos".
+    await seeder.EnsureMarketingMenuItemAsync();
     // Plantilla "Orden de compra" (grupo Compras) una vez por tenant (ADR-0189). Idempotente.
     await seeder.EnsureOrdenCompraTemplateAsync();
     // Retira el item de menu "plantillas" (galeria ahora es modal en Flujos/Formularios, ADR-0097). Idempotente.
@@ -2450,6 +2461,8 @@ Ecorex.SuperAdmin.Endpoints.PlatformPublishEndpoints.MapPlatformPublishEndpoints
 Ecorex.SuperAdmin.Endpoints.MaquetaSolicitudesEndpoints.MapMaquetaSolicitudesEndpoints(app);
 // ADR-0202: entrega de contenido de Formacion (recursos con rangos + wizard HTML con token firmado).
 Ecorex.SuperAdmin.Endpoints.FormacionEndpoints.MapFormacionEndpoints(app);
+// ADR-0217: medios del Estudio de contenido (con sesion y ruta publica /mk/ para los canales).
+Ecorex.SuperAdmin.Endpoints.MarketingEndpoints.MapMarketingEndpoints(app);
 // Exportar el cerebro de la maqueta como vault de Obsidian (ADR-0183, v0.16.352), con la sesion del usuario.
 Ecorex.SuperAdmin.Endpoints.MaquetaCerebroEndpoints.MapMaquetaCerebroEndpoints(app);
 app.MapOpenApi();

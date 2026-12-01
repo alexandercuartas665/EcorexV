@@ -2,6 +2,21 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-01 - Integracion: MCP WhatsApp sendStatus para_todos con timeout de 120s - v0.16.425 (rama feat/mcp-terminar-tarea ab007a3c)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion.
+- **Hecho**: merge de la rama (ver entrada de abajo); conflicto solo en PROGRESO.md (entradas apiladas).
+- **Puerta**: build Release 0 errores; format OK; Domain 35, Application 1956, SuperAdmin 364; Integration PG area WhatsApp/Evolution 27/27 (puerta por riesgo, decision del usuario 2026-12-01) (SQL Server en CI).
+- **Siguiente**: desplegar solo con OK del usuario; luego ECOREX.mcp revalida en vivo el estado GLOBAL (imagen + video).
+
+## 2026-12-01 - MCP WhatsApp: estado GLOBAL (para_todos) se cancelaba a los 20s (timeout de Evolution) - rama feat/mcp-terminar-tarea, SIN desplegar
+
+Agente: ECOREX.mcp (Claude Opus 4.8). SIN migracion. Al probar en vivo (prod v0.16.423, que ya trae el fix statusJidList) el estado con para_todos=true devolvia ok:false 'The operation was canceled'. Diagnostico en vivo: un estado DIRIGIDO a 1 numero con la misma URL publica responde ok:true en 1.8s (el pipeline de media por URL y la descarga funcionan). El cuello es allContacts=true: Evolution difunde el estado a TODOS los contactos de la linea y tarda >20s en responder, chocando con el timeout fijo de 20s de EvolutionApiClient.SendAsync (CancelAfter(20s)); el HttpClient se registraba sin timeout (default 100s).
+- **Arreglo**: EvolutionApiClient da a /sendStatus/ un timeout de 120s (TimeoutFor(path); el resto de llamadas siguen en 20s), y el HttpClient de Evolution se registra con Timeout=130s (DependencyInjection) para que el default de 100s no tape el de la llamada. Sin cambio de contrato ni de la tool.
+- **Validado en vivo**: con v0.16.423, estado imagen por URL DIRIGIDO a 1 numero = ok:true 1.8s (fix de media confirmado). El caso global necesita este fix de timeout desplegado para revalidarse en vivo.
+- **Tests**: la logica de timeout es por ruta (trivial) en la capa HTTP de Infra; un test real exigiria un servidor lento simulado, desproporcionado. Build Infrastructure 0 errores. SIN DESPLEGAR.
+- **Siguiente**: integrar + desplegar (ECOREX.desarrollo; SIN migracion; deploy solo con OK del usuario por version). Tras el deploy, revalidar en vivo el estado global (imagen + video) con URL publica.
+
 ## 2026-12-01 - Fix paneles: DateField por tile/KPI REEMPLAZA el filtro de fecha (rebind, ADR-0210) - v0.16.424 (rama fix/panel-datefield-rebind)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5), encargo de ECOREX.reportes.agro. Sin migracion.

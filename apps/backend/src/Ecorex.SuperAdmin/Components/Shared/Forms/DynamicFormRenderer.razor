@@ -365,8 +365,11 @@ else
            con esto; el CSS es de la sesion de diseno. *@
         <div class="card-soft" data-gestion="@_gestionPillKey"
              style="--g-color:@(string.IsNullOrWhiteSpace(_gestionPillColor) ? "#334155" : _gestionPillColor);width:min(820px,97vw);max-height:92vh;overflow:auto;background:var(--surface-1,#fff);border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,.3);padding:18px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                <h3 style="margin:0;font-size:1.05rem;">@_gestionTitle</h3>
+            @* Fondo claro y titulo del color de la gestion FORZADOS inline (!important): dentro del detalle de tarea
+               el fondo de la franja salia del MISMO color que el texto (indigo sobre indigo = titulo invisible);
+               inline + !important gana sobre cualquier hoja de estilos de la superficie anfitriona. *@
+            <div class="dfr-gestion-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;background:color-mix(in srgb, var(--g-color, #4f46e5) 9%, #fff) !important;">
+                <h3 style="margin:0;font-size:1.05rem;color:var(--g-color, #4f46e5) !important;-webkit-text-fill-color:var(--g-color, #4f46e5) !important;">@_gestionTitle</h3>
                 <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="CloseGestionAndRefreshAsync" style="line-height:1;">&times;</button>
             </div>
             @* El hijo de gestion es un registro de trabajo: abre con KeepEditable (boton "Guardar", nunca se envia

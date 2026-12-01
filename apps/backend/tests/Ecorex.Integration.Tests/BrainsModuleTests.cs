@@ -31,6 +31,15 @@ public abstract class BrainsModuleTestsBase
     public async Task Migracion_CreaCerebroConElMismoId_PorCadaMaquetaConNotas()
     {
         // Se baja la migracion (esquema viejo: notas colgando de la maqueta), se siembran datos y se vuelve a subir.
+        // El tenant se crea ANTES de bajar la migracion: con el esquema viejo EF intentaria escribir columnas de
+        // tenants que aun no existen (p.ej. notify_task_assignment_by_email).
+        var tenantId = Guid.CreateVersion7();
+        await using (var admin = _fixture.CreateContext(tenantId: null))
+        {
+            admin.Tenants.Add(new Tenant { Id = tenantId, Name = "Migracion cerebros" });
+            await admin.SaveChangesAsync();
+        }
+
         string previous;
         await using (var admin = _fixture.CreateContext(tenantId: null))
         {
@@ -41,7 +50,6 @@ public abstract class BrainsModuleTestsBase
             await admin.GetService<IMigrator>().MigrateAsync(previous);
         }
 
-        var tenantId = Guid.CreateVersion7();
         var withNotes = Guid.CreateVersion7();
         var withoutNotes = Guid.CreateVersion7();
         var noteA = Guid.CreateVersion7();
@@ -49,8 +57,6 @@ public abstract class BrainsModuleTestsBase
         var now = DateTimeOffset.UtcNow;
         await using (var admin = _fixture.CreateContext(tenantId: null))
         {
-            admin.Tenants.Add(new Tenant { Id = tenantId, Name = "Migracion cerebros" });
-            await admin.SaveChangesAsync();
             var db = admin.Database;
             await db.ExecuteSqlAsync($"INSERT INTO mockup_projects (id, tenant_id, slug, name, last_version_number, created_at) VALUES ({withNotes}, {tenantId}, {"visal"}, {"VISAL"}, {0}, {now})");
             await db.ExecuteSqlAsync($"INSERT INTO mockup_projects (id, tenant_id, slug, name, last_version_number, created_at) VALUES ({withoutNotes}, {tenantId}, {"vacia"}, {"Vacia"}, {0}, {now})");

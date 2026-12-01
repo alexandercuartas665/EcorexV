@@ -141,6 +141,21 @@ public sealed class FileStorageService(
     public async Task<FileStorageStream?> OpenReadAsync(Guid fileId, CancellationToken ct = default)
     {
         var f = await db.StoredFiles.AsNoTracking().FirstOrDefaultAsync(x => x.Id == fileId, ct);
+        return await OpenStreamAsync(f, ct);
+    }
+
+    public async Task<FileStorageStream?> OpenReadPublicAsync(Guid fileId, string module, CancellationToken ct = default)
+    {
+        // Acceso anonimo acotado al modulo pedido (ADR-0217: medios de marketing que descarga Evolution/Meta). Ignora
+        // el filtro de tenant porque el lector no tiene sesion; la llave es un Guid no adivinable.
+        if (string.IsNullOrWhiteSpace(module)) { return null; }
+        var f = await db.StoredFiles.IgnoreQueryFilters().AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == fileId && x.Module == module, ct);
+        return await OpenStreamAsync(f, ct);
+    }
+
+    private async Task<FileStorageStream?> OpenStreamAsync(StoredFile? f, CancellationToken ct)
+    {
         if (f is null) { return null; }
         var ctype = string.IsNullOrWhiteSpace(f.ContentType) ? "application/octet-stream" : f.ContentType!;
         if (f.Provider == "AzureBlob")

@@ -383,6 +383,10 @@ public static class DependencyInjection
         services.AddScoped<Formacion.IFormacionService, Formacion.FormacionService>();
         // ADR-0202 ola 2: evaluacion final, certificado y reporte de avance (misma clase parcial).
         services.AddScoped<Formacion.IFormacionEvaluacionService, Formacion.FormacionService>();
+        // ADR-0217: Marketing - Estudio de contenido (biblioteca, piezas, campanas y cola de publicacion por canal).
+        services.AddScoped<Marketing.IMarketingService, Marketing.MarketingService>();
+        services.AddScoped<Marketing.IMarketingPublishService, Marketing.MarketingPublishService>();
+        services.AddScoped<Marketing.IMarketingChannelPublisher, Marketing.WhatsAppStatusPublisher>();
         // ADR-0199: clasificacion con IA como paso de la importacion (la corre ImportClassifyWorker).
         services.AddScoped<DataContainers.IImportClassificationService, DataContainers.ImportClassificationService>();
         // Toolset de Inventario: el agente CONSULTA (solo lectura) items, precios y existencias.

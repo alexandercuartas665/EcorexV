@@ -3312,6 +3312,13 @@ public sealed class DatabaseSeeder : IMenuProvisioningService
     public Task EnsureFormacionMenuItemAsync(CancellationToken cancellationToken = default)
         => EnsureMenuItemAfterAsync("cerebros", "formacion", "Formacion", cancellationToken);
 
+    /// <summary>
+    /// Backfill IDEMPOTENTE: asegura el item "Estudio de contenido" (ruta marketing, ADR-0217) justo debajo de
+    /// "Cargador de contactos" en toda vista de menu que lo tenga. Hereda la visibilidad del ancla; no duplica.
+    /// </summary>
+    public Task EnsureMarketingMenuItemAsync(CancellationToken cancellationToken = default)
+        => EnsureMenuItemAfterAsync("cargador-contactos", "marketing", "Estudio de contenido", cancellationToken);
+
     /// <summary>Marca por tenant (TenantConfiguration) de que la plantilla de orden de compra ya se sembro una vez.</summary>
     public const string OrdenCompraTemplateSeedKey = "seed.plantilla_orden_compra";
 

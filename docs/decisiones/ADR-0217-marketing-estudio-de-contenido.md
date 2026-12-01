@@ -1,0 +1,73 @@
+# ADR-0217: Marketing - Estudio de contenido (biblioteca, piezas, campanas y publicacion programada)
+
+**Status:** Accepted
+**Date:** 2026-12-01
+**Deciders:** Alexander Cuartas (usuario), ECOREX.call_center
+
+## Context
+
+El usuario pidio un modulo para tener "todo lo de marketing": los posts y las imagenes/videos que sube,
+saber que material esta en desarrollo y cual esta listo, y programar cuando se publica cada pieza en redes
+sociales y en estados de WhatsApp. No existia nada parecido: la galeria de plantillas (ADR-0177) solo guarda
+imagenes para correos y el motor de acciones por filtro envia mensajes 1:1, no publicaciones.
+
+Decisiones del usuario (2026-12-01):
+- Redes: a la larga todas (estados de WhatsApp, Facebook + Instagram, LinkedIn, TikTok). Primero: el modulo
+  base + estados de WhatsApp.
+- Estados de WhatsApp desde una linea **Evolution** existente (Meta Cloud, YCloud y Gupshup NO permiten publicar
+  estados; solo la API no oficial de WhatsApp Web que expone Evolution).
+- Estados de la pieza SIN etapa de revision: Idea -> En desarrollo -> Listo -> Programado -> Publicado
+  (+ Archivado).
+
+## Decision
+
+1. **Menu** Negocio > "Estudio de contenido" (ruta `marketing`, permisos `Perm:marketing:*`), debajo de
+   "Cargador de contactos" (backfill idempotente `EnsureMarketingMenuItemAsync`). Una pantalla con pestanas:
+   Piezas (tablero con arrastrar y soltar), Biblioteca, Calendario (mes, zona del tenant), Campanas y
+   Publicaciones (cola).
+2. **Modelo** (migracion dual `AddMarketingEstudio`, solo tablas nuevas):
+   - `MarketingCampaign` (nombre, objetivo, color, fechas) - borrado logico.
+   - `MarketingAsset` (imagen/video sobre `StoredFile`, modulo `marketing`; dimensiones, etiquetas, campana) -
+     borrado logico; el binario se conserva para no romper lo ya publicado.
+   - `MarketingPost` (titulo, texto, hashtags, enlace, estado, campana, responsable, fecha objetivo, color de
+     fondo para estado de solo texto) - borrado logico + `Version` (concurrencia optimista, regla 8).
+   - `MarketingPostAsset` (medios en orden; carrusel).
+   - `MarketingPublication` (pieza x canal x fecha UTC; estado Programada/Publicando/Publicada/Fallida/Cancelada,
+     intentos, `PartesPublicadas`, ids externos, error) - `Version`.
+   - `MarketingPostEvent` (bitacora append-only de la pieza).
+3. **Reglas** (`MarketingRules`, puras): movimientos manuales solo entre Idea/En desarrollo/Listo/Archivado;
+   Programado y Publicado los pone el sistema (o "Marcar como publicada" para lo publicado a mano en otra red);
+   solo una pieza en **Listo** se programa. El estado de la pieza se deriva de su cola: algo pendiente o
+   fallido = Programado (con bandera roja), todo salio = Publicado, todo cancelado = vuelve a Listo.
+4. **Publicacion por canal** con estrategia `IMarketingChannelPublisher` (una implementacion por red). La cola
+   (`MarketingPublishService` + `MarketingPublishWorker`, cada minuto, barrido de plataforma solo de ids y trabajo
+   con `AmbientTenantContext`):
+   - toma la publicacion (Programada -> Publicando) con concurrencia optimista antes de llamar al canal;
+   - avanza parte por parte; al reintentar continua desde `PartesPublicadas` sin repetir lo ya publicado;
+   - una publicacion colgada en Publicando > 15 min pasa a Fallida y NO se reintenta sola (evita estados
+     duplicados: el usuario revisa el canal y decide).
+5. **Estados de WhatsApp** (`WhatsAppStatusPublisher`): mismo payload probado de la tool MCP `publicar_estado`
+   (`POST /message/sendStatus/{instance}`, para todos los contactos) via `IWhatsAppConnectorService.EvolutionCallAsync`
+   (no toca la logica compartida de lineas). Texto solo = estado de texto con color de fondo; con medios, cada
+   imagen (JPG/PNG) o video (MP4) sale como estado aparte en orden y el texto va como pie del primero. Evolution
+   DESCARGA el medio por URL (un data: URI no adjunta el medio), asi que cada medio se expone por la ruta
+   publica anonima `/mk/{archivo}` (solo modulo `marketing`, llave Guid no adivinable, rangos HTTP) con
+   `ECOREX_PUBLIC_BASE_URL`, que debe ser https publica.
+6. **Medios**: imagenes validadas por contenido (PNG/JPEG/GIF/WEBP, hasta 20 MB, dimensiones leidas); videos por
+   stream sin cargarlos en memoria (MP4/M4V/MOV/WEBM, hasta 500 MB). Dentro de la app se ven por
+   `/marketing/medio/{archivo}` (sesion + permiso Ver, rangos). `IFileStorageService` gana
+   `OpenReadPublicAsync` (lectura publica por stream acotada a un modulo).
+7. **Worker en desarrollo**: corre con los demas workers; con `ECOREX_DISABLE_WORKERS=true` se habilita SOLO
+   este con `ECOREX_ENABLE_MARKETING_WORKER=true`.
+
+## Consequences
+
+- Facebook, Instagram, LinkedIn y TikTok se agregan como nuevos `IMarketingChannelPublisher` + conexion de
+  cuenta (OAuth, token cifrado) sin tocar la cola ni el tablero; hoy aparecen como "proximamente". Cada uno exige
+  una app aprobada por la plataforma (revision de Meta, socios de LinkedIn, auditoria de TikTok).
+- El estado de WhatsApp usa la API no oficial (Evolution/Baileys): se recomienda un numero dedicado; WhatsApp
+  puede restringir numeros que publican masivamente.
+- En local (base `http://localhost`) un estado con medios falla con un error claro; el de solo texto si saldria:
+  las pruebas reales se hacen con OK del usuario sobre una linea suya.
+- Sin RLS por tabla nueva (igual que los modulos recientes): el aislamiento va por el filtro global; prueba de
+  aislamiento en `MarketingModuleTests` (matriz dual).

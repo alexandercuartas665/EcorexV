@@ -2,6 +2,21 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-01 - Integracion: Marketing - Estudio de contenido (ADR-0217) - v0.16.426 (rama feat/marketing-estudio 7b4dbaf9)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5). CON migracion dual AddMarketingEstudio (solo CREA 6 tablas marketing_* + indices).
+- **Hecho**: merge de la rama (ver entradas de abajo); conflicto solo en PROGRESO.md (entradas apiladas). Migracion probada en BD COPIA local.
+- **Puerta (completa, lleva migracion)**: build Release 0 errores; has-pending-model-changes limpio en PG y SQL Server; migracion aplicada en BD copia local ecorex_mk426 (6 tablas marketing_*); format OK; Domain 35, Application 1983, SuperAdmin 364; Integration PG 484/484 (SQL Server en CI).
+- **Siguiente**: deploy SOLO con OK del usuario (backup previo). La prueba real de estados de WhatsApp en prod la coordina el usuario eligiendo la linea.
+
+## 2026-12-01 - Marketing: Estudio de contenido (ADR-0217) - rama feat/marketing-estudio, SIN desplegar
+
+Agente: ECOREX.call_center (Claude Opus 5.5). CON migracion dual `AddMarketingEstudio` (6 tablas nuevas, sin tocar existentes).
+- **Hecho**: menu Negocio > "Estudio de contenido" (/marketing): biblioteca de imagenes y videos (validacion por contenido, video por stream hasta 500 MB), piezas en tablero Idea -> En desarrollo -> Listo -> Programado -> Publicado (+ Archivado) con arrastrar y soltar, campanas, calendario mensual (zona del tenant), editor con vista previa tipo estado y cola de publicacion por canal (IMarketingChannelPublisher). Fase 1: estados de WhatsApp por linea Evolution (payload de publicar_estado; medios por ruta publica /mk/). Reintento continua donde quedo; colgadas -> Fallida sin reintento automatico. Facebook/Instagram/LinkedIn/TikTok quedan "proximamente".
+- **Validado en local** (5274, BD copia `ecorex_marketing`, linea Evolution ficticia solo en la copia): subida de 2 imagenes, pieza con carrusel, arrastrar Idea -> Listo, "Publicar ahora" -> el worker la tomo y fallo con error claro por URL localhost (sin llamar a Evolution), calendario, cancelar -> vuelve a Listo, campana. /mk/ publica 200/206; /marketing/medio exige sesion.
+- **Puerta**: build Debug 0 errores; format OK en los tocados; Application MarketingRulesTests 27/27; Integration PG MarketingModuleTests 4/4 (SQL Server en CI).
+- **Ajuste**: el publicador de estados ya NO manda `statusJidList: []` (esta Evolution lo rechaza; mismo fix que publicar_estado en 59adb3a4): para todos va solo `allContacts=true`. Test ajustado (27/27).
+- **Siguiente**: integrar + desplegar (ECOREX.desarrollo, CON migracion, OK del usuario). Prueba real en prod: estado en una linea Evolution del usuario con su OK. Fases: Facebook + Instagram (app de Meta), luego LinkedIn/TikTok, texto con IA y tools MCP.
 ## 2026-12-01 - Integracion: MCP WhatsApp sendStatus para_todos con timeout de 120s - v0.16.425 (rama feat/mcp-terminar-tarea ab007a3c)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion.

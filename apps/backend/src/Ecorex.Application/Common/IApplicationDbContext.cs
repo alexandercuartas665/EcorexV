@@ -59,6 +59,13 @@ public interface IApplicationDbContext
     DbSet<CursoLeccionVista> CursoLeccionVistas => throw new NotSupportedException();
     DbSet<CursoPregunta> CursoPreguntas => throw new NotSupportedException();
     DbSet<CursoIntento> CursoIntentos => throw new NotSupportedException();
+    // ADR-0217: modulo Marketing - Estudio de contenido.
+    DbSet<MarketingCampaign> MarketingCampaigns => throw new NotSupportedException();
+    DbSet<MarketingAsset> MarketingAssets => throw new NotSupportedException();
+    DbSet<MarketingPost> MarketingPosts => throw new NotSupportedException();
+    DbSet<MarketingPostAsset> MarketingPostAssets => throw new NotSupportedException();
+    DbSet<MarketingPublication> MarketingPublications => throw new NotSupportedException();
+    DbSet<MarketingPostEvent> MarketingPostEvents => throw new NotSupportedException();
     DbSet<BrainTemplate> BrainTemplates => throw new NotSupportedException();
     DbSet<BrainTemplateNote> BrainTemplateNotes => throw new NotSupportedException();
     DbSet<PlatformApiToken> PlatformApiTokens => throw new NotSupportedException();

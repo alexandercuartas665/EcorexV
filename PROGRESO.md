@@ -2,6 +2,30 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-01 - Integracion: fix dron Crear actividad en UTC - v0.16.427 (rama feat/agentes-sistema ade0fc31)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion ni cambios de configuracion.
+- **Hecho**: merge de la rama (ver entradas de abajo); conflicto solo en PROGRESO.md. EndOfDay devuelve UTC (Npgsql rechaza offset -05:00 en timestamptz) y la bitacora muestra la causa real si falla la creacion de la tarea.
+- **Puerta (por riesgo, fix chico)**: build Release OK; Domain 35/35, Application 1983/1983, SuperAdmin 365/365 (incluye EndOfDay_devuelve_UTC_para_timestamptz); sin integracion (fix acotado sin BD nueva)
+- **Siguiente**: deploy urgente (el dron de plataformas no creaba tareas ni avisos desde 2026-11-20) y validar la siguiente corrida.
+
+## 2026-11-30 - DRON PLATAFORMAS: INGENIO PROVIDENCIA en prod (solo configuracion en BD, sin codigo ni deploy)
+
+- AGENTE: Claude Opus 5.5 (sesion ECOREX.plataformas, rama feat/agentes-sistema). Tenant SOLDARCO, con OK del usuario.
+- PEDIDO: montar INGENIO PROVIDENCIA, que usa el mismo portal pdpartner que INCAUCA (empresa 2, mismo usuario),
+  reutilizando los contenedores con un campo de plataforma.
+- HECHO: flujo "DRON PLATAFORMAS INGENIO PROVIDENCIA" (copia del de INCAUCA) con variables PLATAFORMA e ING por flujo.
+  Clave compuesta PLATAFORMA|PETOF en los contenedores Cotizaciones (columna CLAVE) e Items (CLAVE con prefijo +
+  columna PEDIDO); los 35 pedidos y 104 items de INCAUCA quedaron marcados INGENIO DEL CAUCA. Tipo de actividad propio
+  "PEDIDO PROVIDENCIA (DRON)" (mismo formulario y tablero); campo plataforma en el formulario; Responder oferta entra con
+  empresa 2 si la tarea es de PROVIDENCIA; el aviso de WhatsApp agrega el ingenio al numero de pedido. Programado
+  lun-sab cada 2 h a los :45 (15 min despues de INCAUCA).
+- HALLAZGO: el historico del portal (FrmCotizacionesHst) tiene un selector de ingenio (1 Incauca / 2 Providencia, por
+  defecto 1) que recarga la pagina al cambiar; los pendientes dependen solo del login. La primera prueba leyo pedidos de
+  INCAUCA como PROVIDENCIA (13 filas, ya borradas). Arreglo: paso "Hist: fijar ingenio" como cabeza del bucle y antes
+  del avance de pagina, con espera, en ambos flujos.
+- VALIDADO: PROVIDENCIA 26/26 pedidos concluidos con detalle (66 items, PETOF 1511...); INCAUCA re-corrido sin filas
+  nuevas ni tareas. PROVIDENCIA no tenia pendientes: falta ver la primera tarea y el aviso reales.
 ## 2026-12-01 - Integracion: Marketing - Estudio de contenido (ADR-0217) - v0.16.426 (rama feat/marketing-estudio 7b4dbaf9)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5). CON migracion dual AddMarketingEstudio (solo CREA 6 tablas marketing_* + indices).

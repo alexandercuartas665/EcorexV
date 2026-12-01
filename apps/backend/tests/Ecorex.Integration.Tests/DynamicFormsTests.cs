@@ -817,6 +817,74 @@ public abstract class DynamicFormsTestsBase
     }
 
     /// <summary>
+    /// ADR-0085 (pildoras de gestion): el hijo de gestion de una fila es un registro de trabajo. En el servidor
+    /// se trata como "registro editable": enviar lo deja en borrador y uno que quedo enviado se REABRE al
+    /// guardar. Una respuesta de la MISMA definicion que no es hijo de fila conserva el candado normal.
+    /// </summary>
+    [Fact]
+    public async Task GestionRowChild_IsAlwaysEditable_ButStandaloneResponseKeepsLock()
+    {
+        var seed = await SeedTenantAsync("Forms Gestion Editable");
+        await using var ctx = _fixture.CreateContext(seed.TenantId);
+        var definitions = BuildDefinitionService(ctx, seed);
+        var responses = BuildResponseService(ctx, seed);
+
+        var parent = await definitions.CreateAsync(new CreateFormDefinitionRequest(
+            "FRM-P" + Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(), "Contacto"));
+        var parentDef = parent.Value!.Id;
+        Assert.True((await definitions.AddQuestionAsync(parentDef, new SaveFormQuestionRequest(
+            null, "personas", "Personas", FormControlType.GridDetail,
+            OptionsJson: """[{"id":"nombre","label":"Nombre"}]"""))).IsOk);
+        Assert.True((await definitions.ActivateAsync(parentDef)).IsOk);
+
+        var child = await definitions.CreateAsync(new CreateFormDefinitionRequest(
+            "FRM-C" + Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(), "Cotizacion"));
+        var childDef = child.Value!.Id;
+        Assert.True((await definitions.AddQuestionAsync(childDef, new SaveFormQuestionRequest(
+            null, "nota", "Nota", FormControlType.Text))).IsOk);
+        Assert.True((await definitions.ActivateAsync(childDef)).IsOk);
+
+        var parentResp = (await responses.GetOrCreateDraftAsync(parentDef, "REF-GEST")).Value!.Id;
+        var added = await responses.AddRowChildAsync(parentResp, "personas", Guid.NewGuid().ToString(), childDef);
+        Assert.True(added.IsOk, added.Error);
+        var childResp = added.Value;
+
+        // "Enviar" sobre un hijo de gestion queda como borrador (no se bloquea).
+        var sent = await responses.SaveAsync(childResp, new Dictionary<string, FormFieldValue>
+        {
+            ["nota"] = new("primera", "Text"),
+        }, submit: true, seed.TenantUserId);
+        Assert.True(sent.IsOk, sent.Error);
+        Assert.Equal(FormResponseStatus.Draft, (await responses.GetAsync(childResp))!.Status);
+
+        // Uno que quedo enviado (antes del cambio) se reabre al guardar.
+        var entity = await ctx.FormResponses.FirstAsync(r => r.Id == childResp);
+        entity.Status = FormResponseStatus.Submitted;
+        await ctx.SaveChangesAsync();
+        var reopened = await responses.SaveAsync(childResp, new Dictionary<string, FormFieldValue>
+        {
+            ["nota"] = new("segunda", "Text"),
+        }, submit: false, seed.TenantUserId);
+        Assert.True(reopened.IsOk, reopened.Error);
+        var readChild = await responses.GetAsync(childResp);
+        Assert.Equal(FormResponseStatus.Draft, readChild!.Status);
+        Assert.Equal("segunda", readChild.Data["nota"].Value);
+
+        // Respuesta suelta de la misma definicion: candado normal.
+        var standalone = (await responses.GetOrCreateDraftAsync(childDef, "REF-SUELTA")).Value!.Id;
+        Assert.True((await responses.SaveAsync(standalone, new Dictionary<string, FormFieldValue>
+        {
+            ["nota"] = new("suelta", "Text"),
+        }, submit: true, seed.TenantUserId)).IsOk);
+        Assert.Equal(FormResponseStatus.Submitted, (await responses.GetAsync(standalone))!.Status);
+        var locked = await responses.SaveAsync(standalone, new Dictionary<string, FormFieldValue>
+        {
+            ["nota"] = new("otra", "Text"),
+        }, submit: false, seed.TenantUserId);
+        Assert.False(locked.IsOk);
+    }
+
+    /// <summary>
     /// Motor de calculo del SIMULADOR DE COTIZACIONES de punta a punta y en AMBOS motores: la
     /// formula de columna usa funciones (SI / REDONDEAR.SUPERIOR), lee el ENCABEZADO con
     /// <c>{#iva_pct}</c> (C3) y el roll-up EXCLUYE las filas marcadas por <c>aggWhen</c> (C4).

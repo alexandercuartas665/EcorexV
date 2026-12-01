@@ -11,7 +11,14 @@ namespace Ecorex.Infrastructure.Evolution;
 public sealed class EvolutionApiClient : IEvolutionApiClient
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(20);
+
+    // sendStatus con allContacts=true difunde el estado a TODOS los contactos de la linea: Evolution
+    // tarda mucho mas que una llamada normal en responder (observado >20s en prod). Se le da un techo amplio.
+    private static readonly TimeSpan StatusTimeout = TimeSpan.FromSeconds(120);
     private readonly HttpClient _http;
+
+    private static TimeSpan TimeoutFor(string path) =>
+        path.Contains("/sendStatus/", StringComparison.OrdinalIgnoreCase) ? StatusTimeout : Timeout;
 
     public EvolutionApiClient(HttpClient http)
     {
@@ -288,7 +295,7 @@ public sealed class EvolutionApiClient : IEvolutionApiClient
         using var request = new HttpRequestMessage(method, url) { Content = content };
         request.Headers.TryAddWithoutValidation("apikey", apiKey);
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        cts.CancelAfter(Timeout);
+        cts.CancelAfter(TimeoutFor(path));
         return await _http.SendAsync(request, cts.Token);
     }
 

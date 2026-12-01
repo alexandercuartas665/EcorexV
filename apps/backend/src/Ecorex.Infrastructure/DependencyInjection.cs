@@ -124,7 +124,9 @@ public static class DependencyInjection
         services.AddScoped<Ecorex.Application.Gestor.TemplateAgent.ITemplateAgentStore, Forms.TemplateAgentStore>();
         services.AddSingleton<Ecorex.Application.Gestor.IUnsubscribeTokenProtector, Security.DataProtectionUnsubscribeTokenProtector>();
         services.AddHttpClient<Ecorex.Application.Admin.IWompiApiClient, Wompi.WompiApiClient>();
-        services.AddHttpClient<Ecorex.Application.Admin.IEvolutionApiClient, Evolution.EvolutionApiClient>();
+        // Timeout de seguridad > 100s default, para que no tape el timeout por llamada (sendStatus=120s) del cliente.
+        services.AddHttpClient<Ecorex.Application.Admin.IEvolutionApiClient, Evolution.EvolutionApiClient>(
+            c => c.Timeout = TimeSpan.FromSeconds(130));
         services.AddHttpClient<Ecorex.Application.Tenancy.IWhatsAppCloudClient, WhatsAppCloud.WhatsAppCloudClient>();
         services.AddHttpClient<Ecorex.Application.Tenancy.IYCloudApiClient, YCloud.YCloudApiClient>();
         services.AddHttpClient<Ecorex.Application.Voice.IRetellApiClient, Retell.RetellApiClient>();

@@ -369,6 +369,26 @@ public sealed class FormResponseService : IFormResponseService
             }
         }
 
+        // PUNTAJE calculado (ADR-0216; p.ej. la calificacion BANT del modal de Leads): un Heading con
+        // {"score":{...}} en su OptionsJson suma los puntos de los criterios y escribe la franja en su campo
+        // destino. Se recalcula en CADA guardado (borrador y envio) y DESPUES del escalon: el servidor es la
+        // fuente de verdad (el badge del renderer es solo la vista en vivo) y, si ambos apuntan al mismo campo,
+        // gana el puntaje, que es la config mas especifica.
+        foreach (var hq in questions.Where(q => q.ControlType == FormControlType.Heading))
+        {
+            var scoreCfg = FormScoreBadge.Parse(hq.OptionsJson);
+            if (scoreCfg is null) { continue; }
+            var score = FormScoreBadge.Compute(
+                scoreCfg,
+                code => document.TryGetValue(code, out var fv) ? fv.Value : null,
+                code => questionsByCode.TryGetValue(code, out var cq) ? FormFieldValidator.ParseOptions(cq.OptionsJson) : []);
+            foreach (var (field, val) in FormScoreBadge.Outputs(scoreCfg, score))
+            {
+                if (!questionsByCode.TryGetValue(field, out var tq) || FormFieldValidator.IsNonInput(tq.ControlType)) { continue; }
+                document[field] = new FormFieldValue(val, tq.ControlType.ToString());
+            }
+        }
+
         // Registro transaccional (ola F3, doc 01 D2/D3): confirmar = enviar. La identidad se
         // resuelve ANTES de abrir la transaccion (patron de ISequenceService: EnsureSequence +
         // NextAsync fuera de la tx del caso de uso, para no abortar por el INSERT del consecutivo).

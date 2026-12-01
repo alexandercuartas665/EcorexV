@@ -3750,7 +3750,7 @@ else
                                             <label>Tipo de columna</label>
                                             <select class="fb-select"
                                                     @onchange="@(e => ChangeGridColumnTypeAsync(node.Q!, idx, e.Value?.ToString() ?? "text"))">
-                                                <option value="text" selected="@(ext?.Lookup is null && ext?.Signature is null && col.Calc is null && !col.IsSelect && !col.IsMultiCheck && !col.IsSeq && !col.IsDate)">Texto</option>
+                                                <option value="text" selected="@(ext?.Lookup is null && ext?.Signature is null && col.Calc is null && !col.IsSelect && !col.IsMultiCheck && !col.IsSeq && !col.IsDate && !col.IsActivities)">Texto</option>
                                                 <option value="date" selected="@(col.IsDate)">Fecha</option>
                                                 <option value="select" selected="@(ext?.Lookup is null && ext?.OptionsFromGrid is null && col.Calc is null && col.IsSelect)">Lista de opciones</option>
                                                 <option value="optionsFromGrid" selected="@(ext?.OptionsFromGrid is not null)">Lista desde otra grilla</option>
@@ -3759,6 +3759,7 @@ else
                                                 <option value="seq" selected="@(col.IsSeq)">Consecutivo (letras/numeros)</option>
                                                 <option value="lookup" selected="@(ext?.Lookup is not null)">Lookup (autollenar)</option>
                                                 <option value="signature" selected="@(ext?.Signature is not null)">Firma (por link)</option>
+                                                <option value="activities" selected="@(col.IsActivities)">Actividades por linea</option>
                                             </select>
                                         </div>
                                         @if (col.Calc is null)
@@ -3780,6 +3781,16 @@ else
                                                 (oi, v) => PatchGridColumnOptionAsync(node.Q!, idx, oi, v),
                                                 oi => PatchGridColumnOptionAsync(node.Q!, idx, oi, null),
                                                 () => PatchGridColumnOptionAsync(node.Q!, idx, -1, null))
+                                        </div>
+                                    }
+                                    @if (col.IsActivities)
+                                    {
+                                        @* ADR-0216: plan de actividades por linea (desplegable + mini formulario objetivo/fecha/asignacion). *@
+                                        <div class="fb-gcp-field">
+                                            <label>Precargar la asignacion desde el campo</label>
+                                            <input class="fb-input" placeholder="ej. asesor (vacio = usuario en sesion)" value="@col.AssigneeFrom"
+                                                   @onchange="@(e => PatchGridColumnJsonAsync(node.Q!, idx, obj => { var v = e.Value?.ToString()?.Trim(); if (string.IsNullOrEmpty(v)) { obj.Remove("assigneeFrom"); } else { obj["assigneeFrom"] = v; } }))" />
+                                            <div class="fb-hint">Cada linea elige actividades de una lista (por defecto las 11 del plan comercial; se pueden reemplazar con "options" [{id,label,desc}] en el JSON). Cada actividad se asigna una sola vez por linea. El campo se busca en este formulario y, si es el hijo de una gestion, en el formulario padre.</div>
                                         </div>
                                     }
                                     @if (col.IsSeq)
@@ -5214,6 +5225,18 @@ else
             // Columna consecutiva (auto-numerada): "type" es core key, hay que re-emitirlo o se pierde al re-guardar.
             // El formato ("seq"=alpha|num) NO es core key -> se preserva solo via RawColumnExtras.
             if (c.IsSeq) { o["type"] = "seq"; }
+            // Columna FECHA y de ACTIVIDADES (ADR-0216): mismo motivo, "type" es core key y se perderia al re-guardar.
+            if (c.IsDate) { o["type"] = "date"; }
+            if (c.IsActivities)
+            {
+                o["type"] = "activities";
+                if (c.Options is { Count: > 0 } acts)
+                {
+                    o["options"] = acts.Select(x => x.Desc is null
+                        ? (object)new { id = x.Id, label = x.Label }
+                        : new { id = x.Id, label = x.Label, desc = x.Desc }).ToList();
+                }
+            }
             if (c.Required) { o["required"] = true; }
             if (!string.IsNullOrWhiteSpace(c.Calc)) { o["calc"] = c.Calc; }
             if (c.Agg != FormAggregate.None) { o["agg"] = c.Agg.ToString(); }
@@ -5319,6 +5342,12 @@ else
                     obj["type"] = "text";
                     obj.Remove("options");
                     if (obj["calc"] is null) { obj["calc"] = "0"; }
+                    break;
+                case "activities":
+                    // ADR-0216: plan de actividades por linea. Sin "options" usa el catalogo por defecto (11 actividades).
+                    obj["type"] = "activities";
+                    obj.Remove("calc");
+                    obj.Remove("options");
                     break;
                 case "seq":
                     // Columna consecutiva/auto-numerada: read-only. type="seq" y el formato en "seq" (letras por defecto).

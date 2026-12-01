@@ -747,6 +747,76 @@ public abstract class DynamicFormsTestsBase
     }
 
     /// <summary>
+    /// ADR-0216: PUNTAJE (BANT del modal de Leads) recalculado en SERVIDOR al guardar, aunque el cliente mande
+    /// otro valor; incompleto limpia el destino; y al ENVIAR gana sobre un escalon de estados que apunte al mismo
+    /// campo (caso real de FRM-CRM-LEAD). Ademas, la columna de actividades por linea viaja tal cual en la grilla.
+    /// </summary>
+    [Fact]
+    public async Task ScoreHeading_IsRecomputedOnServer_AndWinsOverLadder_ActivitiesRoundTrip()
+    {
+        var seed = await SeedTenantAsync("Forms Puntaje BANT");
+        await using var ctx = _fixture.CreateContext(seed.TenantId);
+        var definitions = BuildDefinitionService(ctx, seed);
+        var responses = BuildResponseService(ctx, seed);
+
+        var created = await definitions.CreateAsync(new CreateFormDefinitionRequest(
+            "FRM-B" + Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(), "Lead BANT"));
+        var defId = created.Value!.Id;
+
+        const string scoreCfg = """
+        {"score":{"fields":["bant_budget","bant_need"],"target":"estado_lead",
+          "bands":[{"min":40,"label":"Lead Caliente","tone":"hot"},{"min":25,"label":"Lead Tibio","tone":"warm"},{"min":0,"label":"Lead Frio","tone":"cold"}]}}
+        """;
+        Assert.True((await definitions.AddQuestionAsync(defId, new SaveFormQuestionRequest(
+            null, "sec_bant", "Calificacion BANT", FormControlType.Heading, OptionsJson: scoreCfg))).IsOk);
+        const string opts = """[{"id":"Alto","label":"Alto","desc":"25 puntos"},{"id":"Medio","label":"Medio","desc":"15 puntos"},{"id":"Nada","label":"Nada","desc":"0 puntos"}]""";
+        Assert.True((await definitions.AddQuestionAsync(defId, new SaveFormQuestionRequest(
+            null, "bant_budget", "Presupuesto", FormControlType.Radio, OptionsJson: opts))).IsOk);
+        Assert.True((await definitions.AddQuestionAsync(defId, new SaveFormQuestionRequest(
+            null, "bant_need", "Necesidad", FormControlType.Radio, OptionsJson: opts))).IsOk);
+        Assert.True((await definitions.AddQuestionAsync(defId, new SaveFormQuestionRequest(
+            null, "estado_lead", "Estado del lead", FormControlType.Text))).IsOk);
+        Assert.True((await definitions.AddQuestionAsync(defId, new SaveFormQuestionRequest(
+            null, "detalle", "Detalle", FormControlType.GridDetail,
+            OptionsJson: """[{"id":"descripcion","label":"Descripcion"},{"id":"actividad","label":"Actividades","type":"activities","assigneeFrom":"asesor"}]"""))).IsOk);
+        // Escalon viejo (Toggle "true") apuntando al MISMO campo, como en prod: al enviar escribiria "Inicial".
+        Assert.True((await definitions.SetStatusLadderAsync(defId,
+            """{"field":"estado_lead","states":[{"label":"Inicial","when":[]},{"label":"Perfilado","when":[{"field":"bant_budget","op":"equals","value":"true"}]}]}""")).IsOk);
+        Assert.True((await definitions.ActivateAsync(defId)).IsOk);
+
+        var draft = await responses.GetOrCreateDraftAsync(defId, "REF-BANT");
+        var draftId = draft.Value!.Id;
+
+        // Incompleto: el destino queda vacio aunque el cliente mande otra cosa.
+        var partial = await responses.SaveAsync(draftId, new Dictionary<string, FormFieldValue>
+        {
+            ["bant_budget"] = new("Alto", "Radio"),
+            ["estado_lead"] = new("Lead Caliente", "Text"),
+        }, submit: false, seed.TenantUserId);
+        Assert.True(partial.IsOk, partial.Error);
+        var read = await responses.GetAsync(draftId);
+        Assert.True(!read!.Data.TryGetValue("estado_lead", out var el0) || string.IsNullOrEmpty(el0.Value));
+
+        // Completo (25 + 15 = 40 -> Caliente) y ENVIO: gana el puntaje sobre el escalon.
+        const string rows = """[{"descripcion":"Electrodos","actividad":"[{\"id\":\"reunion\",\"n\":9,\"label\":\"Reunion presencial\",\"objetivo\":\"Cerrar\",\"fecha\":\"2026-12-05\",\"asignacion\":\"Ana\"}]"}]""";
+        var full = await responses.SaveAsync(draftId, new Dictionary<string, FormFieldValue>
+        {
+            ["bant_budget"] = new("Alto", "Radio"),
+            ["bant_need"] = new("Medio", "Radio"),
+            ["estado_lead"] = new("Lead Frio", "Text"),
+            ["detalle"] = new(rows, "GridDetail"),
+        }, submit: true, seed.TenantUserId);
+        Assert.True(full.IsOk, full.Error);
+        read = await responses.GetAsync(draftId);
+        Assert.Equal("Lead Caliente", read!.Data["estado_lead"].Value);
+
+        var parsed = FormFieldValidator.ParseGridRows(read.Data["detalle"].Value);
+        var acts = FormGridActivities.Parse(parsed.Single()["actividad"]);
+        Assert.Equal("reunion", acts.Single().Id);
+        Assert.Equal("Ana", acts.Single().Asignacion);
+    }
+
+    /// <summary>
     /// Motor de calculo del SIMULADOR DE COTIZACIONES de punta a punta y en AMBOS motores: la
     /// formula de columna usa funciones (SI / REDONDEAR.SUPERIOR), lee el ENCABEZADO con
     /// <c>{#iva_pct}</c> (C3) y el roll-up EXCLUYE las filas marcadas por <c>aggWhen</c> (C4).

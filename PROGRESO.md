@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-11-30 - Integracion: plantillas de correo que no abrian (circuito caido) - v0.16.422 (rama fix/plantillas-correo-abrir-editor f6380dfc)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion.
+- **Hecho**: reporte del usuario en prod (v0.16.420): algunas plantillas de /plantillas-correo no abrian ('Ha ocurrido un error'). Log de prod: 'A second operation was started on this context instance' en TemplateAgentStore.GetLatestConversationAsync desde TemplateAgentChatPanel.OnInitializedAsync. Causa: OpenEdit abria el editor y LUEGO cargaba las versiones (Snapshots.ListAsync); al ceder el await Blazor renderizaba el panel del agente, que consultaba sobre el MISMO DbContext del circuito. Arreglo: cargar las versiones antes de abrir el editor (mismo orden que PlantillasWhatsApp.OpenAgentAsync) + guarda contra doble clic. Validado en local: 5 plantillas abiertas seguidas sin error ni choque en el log.
+- **Puerta**: build Release 0 errores; SuperAdmin 364; Integration PG 479/479 (SQL Server en CI). Cambio solo en PlantillasCorreo.razor.
+- **Siguiente**: desplegar solo con OK del usuario (incluye v0.16.421, publicar_estado por URL).
+
 ## 2026-11-30 - Integracion: MCP WhatsApp publicar_estado con imagen/video por URL - v0.16.421 (rama feat/mcp-terminar-tarea 70076420)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion.

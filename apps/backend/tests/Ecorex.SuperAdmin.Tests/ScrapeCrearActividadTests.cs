@@ -54,6 +54,22 @@ public class ScrapeCrearActividadTests
     }
 
     [Fact]
+    public void EndOfDay_devuelve_UTC_para_timestamptz()
+    {
+        // Bogota (-05:00, sin horario de verano): 30/11/2026 23:59 local = 01/12/2026 04:59 UTC. Npgsql solo
+        // acepta offset 0 en timestamptz; con -05:00 la tarea del dron no se guardaba (2026-11-20 a 2026-12-01).
+        var bogota = TimeZoneInfo.CreateCustomTimeZone("Bogota-test", TimeSpan.FromHours(-5), "Bogota", "Bogota");
+
+        var v = ScrapeCrearActividad.EndOfDay("30/11/2026", bogota);
+
+        Assert.NotNull(v);
+        Assert.Equal(TimeSpan.Zero, v!.Value.Offset);
+        Assert.Equal(new DateTimeOffset(2026, 12, 1, 4, 59, 0, TimeSpan.Zero), v.Value);
+        Assert.Null(ScrapeCrearActividad.EndOfDay("no es fecha", bogota));
+        Assert.Null(ScrapeCrearActividad.EndOfDay("", bogota));
+    }
+
+    [Fact]
     public void BuildGridRows_sin_items_devuelve_vacio()
     {
         var cfg = new ScrapeCrearActividad.Config { ItemsRuta = "DETALLE.noHay", GrillaColumnas = new() { ["a"] = "a" } };

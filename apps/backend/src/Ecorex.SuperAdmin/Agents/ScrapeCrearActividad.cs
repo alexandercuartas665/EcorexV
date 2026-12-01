@@ -229,7 +229,14 @@ public static class ScrapeCrearActividad
             RequesterName: NullIfEmpty(Resolve(ctx, cfg.Solicitante)),
             RequesterDocument: NullIfEmpty(Resolve(ctx, cfg.DocumentoSolicitante)),
             SubcategoriaId: subId);
-        var created = await tasks.CreateAsync(req, Guid.Empty, actorName, ct);
+        TaskCoreResult<TaskItemDetailDto> created;
+        try { created = await tasks.CreateAsync(req, Guid.Empty, actorName, ct); }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // La reserva queda en "CREANDO..." (anti-duplicado: no se sabe si algo alcanzo a guardarse), pero la
+            // bitacora muestra la causa REAL y no el generico "error while saving the entity changes".
+            return Fail($"{clave}: error al crear la actividad: {ex.GetBaseException().Message}");
+        }
         if (!created.IsOk || created.Value is null)
         {
             if (marca is not null) { marca.Value = string.Empty; await db.SaveChangesAsync(ct); }
@@ -432,13 +439,16 @@ public static class ScrapeCrearActividad
 
     private static DateTimeOffset NowIn(TimeZoneInfo zona) => TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, zona);
 
-    /// <summary>Fecha (dd/MM/yyyy, yyyy-MM-dd...) -> 23:59 de ese dia en la zona del tenant. Ilegible -> null.</summary>
+    /// <summary>Fecha (dd/MM/yyyy, yyyy-MM-dd...) -> 23:59 de ese dia en la zona del tenant, devuelto en UTC
+    /// (offset 0). Ilegible -> null. OJO: Npgsql rechaza un DateTimeOffset con offset distinto de 0 en una
+    /// columna timestamptz ("only offset 0 (UTC) is supported"); con -05:00 la tarea no se guardaba y el dron
+    /// dejaba el pedido en "CREANDO..." sin tarea ni aviso (regla 9: zona del tenant + UTC).</summary>
     public static DateTimeOffset? EndOfDay(string? texto, TimeZoneInfo zona)
     {
         if (string.IsNullOrWhiteSpace(texto)) { return null; }
         if (!DateTime.TryParseExact(texto.Trim(), Fechas, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d)) { return null; }
         var local = DateTime.SpecifyKind(d.Date.AddHours(23).AddMinutes(59), DateTimeKind.Unspecified);
-        return new DateTimeOffset(local, zona.GetUtcOffset(local));
+        return new DateTimeOffset(local, zona.GetUtcOffset(local)).ToUniversalTime();
     }
 
     /// <summary>Filas de la grilla: por cada objeto del arreglo de items, id de columna -> propiedad.</summary>

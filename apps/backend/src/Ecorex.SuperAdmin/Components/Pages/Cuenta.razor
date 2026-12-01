@@ -359,6 +359,26 @@ else
 
         <hr style="margin:20px 0;border:0;border-top:1px solid var(--border);" />
 
+        @* Toggle por tenant (Tenant.NotifyTaskAssignmentByEmail): solo el CORREO; la campana in-app sigue. *@
+        <div style="font-weight:700;margin-bottom:6px;">Avisos de tareas por correo</div>
+        <div class="form-check form-switch" style="margin:0 0 4px;">
+            <input class="form-check-input" type="checkbox" role="switch" id="notifyTaskMail"
+                   checked="@_notifyTaskMail" disabled="@_notifyTaskMailBusy"
+                   @onchange="@(e => ToggleNotifyTaskMailAsync(e.Value is true))" />
+            <label class="form-check-label" for="notifyTaskMail" style="font-size:0.9rem;">
+                Enviar correo cuando se asigna una tarea y cuando se registra una nueva actividad del proceso
+            </label>
+        </div>
+        <p class="text-muted" style="font-size:0.8rem;margin:0;max-width:760px;">
+            Si lo apagas, los usuarios siguen recibiendo el aviso en la campana del sistema; solo deja de salir el correo.
+        </p>
+        @if (_notifyTaskMailMsg is not null)
+        {
+            <div class="@(_notifyTaskMailOk ? "text-success" : "text-danger")" style="font-size:0.85rem;margin-top:8px;">@_notifyTaskMailMsg</div>
+        }
+
+        <hr style="margin:20px 0;border:0;border-top:1px solid var(--border);" />
+
         <div style="font-weight:700;margin-bottom:6px;">Enviar correo de prueba</div>
         <p class="text-muted" style="font-size:0.85rem;margin:0 0 12px;max-width:680px;">
             Guarda la configuracion antes de probar. Se enviara un correo de prueba al destino que indiques.
@@ -729,6 +749,38 @@ else
             FromName = cfg?.FromName,
             IsEnabled = cfg?.IsEnabled ?? false
         };
+        _notifyTaskMailMsg = null;
+        _notifyTaskMail = await TenantEmailSvc.GetTaskAssignmentEmailEnabledAsync(default);
+    }
+
+    // Toggle "Avisos de tareas por correo" (Tenant.NotifyTaskAssignmentByEmail): se guarda al cambiar.
+    private bool _notifyTaskMail = true;
+    private bool _notifyTaskMailBusy;
+    private bool _notifyTaskMailOk;
+    private string? _notifyTaskMailMsg;
+
+    private async Task ToggleNotifyTaskMailAsync(bool enabled)
+    {
+        _notifyTaskMailBusy = true;
+        _notifyTaskMailMsg = null;
+        try
+        {
+            await TenantEmailSvc.SetTaskAssignmentEmailEnabledAsync(enabled, default);
+            _notifyTaskMail = enabled;
+            _notifyTaskMailOk = true;
+            _notifyTaskMailMsg = enabled
+                ? "Los avisos de tareas tambien saldran por correo."
+                : "Los avisos de tareas ya no saldran por correo (la campana sigue).";
+        }
+        catch (Exception ex)
+        {
+            _notifyTaskMailOk = false;
+            _notifyTaskMailMsg = ex.Message;
+        }
+        finally
+        {
+            _notifyTaskMailBusy = false;
+        }
     }
 
     private async Task SaveSmtpAsync()

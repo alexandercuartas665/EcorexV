@@ -405,7 +405,7 @@ public sealed class TaskItemService : ITaskItemService
                 $"Se registro la actividad <strong>{number}</strong> de un proceso en el que estas configurado como destinatario."));
             await BroadcastNotificationAsync(recipientId, cancellationToken);
         }
-        DeliverEmailsInBackground(pendingEmails);
+        if (await TaskEmailsEnabledAsync(tenantId, cancellationToken)) { DeliverEmailsInBackground(pendingEmails); }
 
         return TaskCoreResult<TaskItemDetailDto>.Ok((await LoadDetailFreshAsync(task.Id, cancellationToken))!);
     }
@@ -746,7 +746,7 @@ public sealed class TaskItemService : ITaskItemService
             pendingEmails.Add((email, $"Nueva actividad del proceso ({task.Number})",
                 $"Se registro la actividad <strong>{task.Number}</strong> de un proceso en el que estas configurado como destinatario."));
         }
-        DeliverEmailsInBackground(pendingEmails);
+        if (await TaskEmailsEnabledAsync(task.TenantId, cancellationToken)) { DeliverEmailsInBackground(pendingEmails); }
 
         // #4b: refresco EN VIVO del badge de la campana (SignalR) para el encargado y los destinatarios
         // del concepto. Best-effort: un fallo de difusion no afecta la asignacion ya persistida.
@@ -781,6 +781,18 @@ public sealed class TaskItemService : ITaskItemService
         using var scope = _scopeFactory.CreateScope();
         var svc = scope.ServiceProvider.GetRequiredService<ITaskItemService>();
         return await svc.GetDetailAsync(taskId, cancellationToken);
+    }
+
+    /// <summary>Toggle por tenant (Tenant.NotifyTaskAssignmentByEmail): apaga SOLO el correo de "tarea asignada" /
+    /// "nueva actividad del proceso". La notificacion in-app y el badge en vivo (SignalR) no dependen de esto.
+    /// Si no se puede leer, se asume encendido (comportamiento historico).</summary>
+    private async Task<bool> TaskEmailsEnabledAsync(Guid tenantId, CancellationToken cancellationToken)
+    {
+        var flag = await _db.Tenants.AsNoTracking()
+            .Where(t => t.Id == tenantId)
+            .Select(t => (bool?)t.NotifyTaskAssignmentByEmail)
+            .FirstOrDefaultAsync(cancellationToken);
+        return flag ?? true;
     }
 
     private void DeliverEmailsInBackground(IReadOnlyList<(string To, string Subject, string Html)> emails)

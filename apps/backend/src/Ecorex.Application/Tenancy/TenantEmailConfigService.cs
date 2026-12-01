@@ -34,6 +34,13 @@ public interface ITenantEmailConfigService
     /// <summary>Envia un correo de prueba (usa la config del tenant via IEmailSender). Devuelve el
     /// error legible si fallo, o null si se envio.</summary>
     Task<string?> SendTestAsync(string toEmail, CancellationToken cancellationToken = default);
+
+    /// <summary>Si el tenant envia por correo los avisos de tarea asignada / nueva actividad del proceso
+    /// (Tenant.NotifyTaskAssignmentByEmail). La campana in-app no depende de esto.</summary>
+    Task<bool> GetTaskAssignmentEmailEnabledAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Prende/apaga el correo de tarea asignada / nueva actividad del proceso del tenant actual.</summary>
+    Task SetTaskAssignmentEmailEnabledAsync(bool enabled, CancellationToken cancellationToken = default);
 }
 
 /// <summary>
@@ -92,6 +99,28 @@ public sealed class TenantEmailConfigService : ITenantEmailConfigService
 
         await _db.SaveChangesAsync(cancellationToken);
         return Map(cfg);
+    }
+
+    public async Task<bool> GetTaskAssignmentEmailEnabledAsync(CancellationToken cancellationToken = default)
+    {
+        if (_tenantContext.TenantId is not Guid tenantId) { return true; }
+        var flag = await _db.Tenants.AsNoTracking()
+            .Where(t => t.Id == tenantId)
+            .Select(t => (bool?)t.NotifyTaskAssignmentByEmail)
+            .FirstOrDefaultAsync(cancellationToken);
+        return flag ?? true;
+    }
+
+    public async Task SetTaskAssignmentEmailEnabledAsync(bool enabled, CancellationToken cancellationToken = default)
+    {
+        if (_tenantContext.TenantId is not Guid tenantId)
+        {
+            throw new InvalidOperationException("Sin tenant activo.");
+        }
+        var tenant = await _db.Tenants.FirstOrDefaultAsync(t => t.Id == tenantId, cancellationToken)
+            ?? throw new InvalidOperationException("Tenant no encontrado.");
+        tenant.NotifyTaskAssignmentByEmail = enabled;
+        await _db.SaveChangesAsync(cancellationToken);
     }
 
     public async Task<string?> SendTestAsync(string toEmail, CancellationToken cancellationToken = default)

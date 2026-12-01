@@ -19859,6 +19859,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("nvarchar(200)")
                         .HasColumnName("name");
 
+                    b.Property<bool>("NotifyTaskAssignmentByEmail")
+                        .HasColumnType("bit")
+                        .HasColumnName("notify_task_assignment_by_email");
+
                     b.Property<bool>("OnlineBookingEnabled")
                         .HasColumnType("bit")
                         .HasColumnName("online_booking_enabled");

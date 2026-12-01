@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-01 - Fix paneles: DateField por tile/KPI REEMPLAZA el filtro de fecha (rebind, ADR-0210) - v0.16.424 (rama fix/panel-datefield-rebind)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5), encargo de ECOREX.reportes.agro. Sin migracion.
+- **Hecho**: el spec de prod ya traia `"DateField":"ColumnEnteredAt"` en el widget 'Cotizaciones cerradas por usuario' (Pipeline comercial AGRO), pero PanelWidget no tenia la propiedad: se ignoraba y el tile seguia filtrando por 'Creada' (3 cierres del 27-nov en vez de 4). Ahora PanelWidget/PanelKpi.DateField; el renderer separa los daterange del resto de filtros (_filteredNoDate) y el tile con DateField reevalua los rangos activos contra su campo (PanelDataEngine.ApplyDateRanges con overrideField). Validador: DateField debe ser campo disponible.
+- **Puerta**: build Release 0 errores; format OK; Domain 35, Application 1956 (nuevo PanelDateFieldRebindTests: Creada fuera + DateField dentro => IN y viceversa), SuperAdmin 364; Integration PG reportes/paneles 51/51 (deploy inmediato pedido por el usuario; la suite completa paso 480/480 en v0.16.423 y este cambio es solo en memoria).
+- **Siguiente**: ECOREX.reportes.agro valida Pipeline Fecha=2026-11-27 -> Jorge = 4. Pendiente aparte: limites del daterange en zona del tenant.
+
 ## 2026-11-30 - Integracion: actividades por linea + badge BANT (ADR-0216) y fix MCP publicar_estado para_todos - v0.16.423 (ramas feat/contacto-actividades-bant 2b4f4249 y feat/mcp-terminar-tarea 59adb3a4)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion.

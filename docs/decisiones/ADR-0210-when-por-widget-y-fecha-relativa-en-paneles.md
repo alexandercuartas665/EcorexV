@@ -35,3 +35,22 @@ filtros de UI); solo los KPIs tienen `When`. Y `PanelWhere.Value` es literal: no
   cambio aqui para no alterar paneles existentes; si molesta, evaluar derivados en la zona del tenant.
 - No se agrego control de filtro de UI `lastdays` (no hacia falta para el caso; queda como evolucion).
 - Sin migracion; tenant-safe intacto (no toca consultas, solo el pivoteo en memoria).
+
+## Extension 2026-12-01: DateField por tile/KPI (rebind del daterange)
+
+**Contexto.** Un panel filtra por fecha de creacion ("Creada", control daterange), pero un tile de cierres debe
+contar por fecha de ENTRADA a la etapa Cierre (ColumnEnteredAt). El spec en prod ya traia `"DateField"` en el
+widget, pero el modelo `PanelWidget` no tenia esa propiedad: el JSON la ignoraba y el tile seguia filtrando por
+"Creada" (repro AGRO: 3 cierres del 27-nov en vez de 4; caia la cotizacion creada el 26 y cerrada el 27).
+
+**Decision.** `PanelWidget.DateField` y `PanelKpi.DateField` (opcionales). Es un REBIND, no un AND:
+- El renderer arma `_filteredNoDate` (todos los filtros del panel MENOS los daterange) y la lista de daterange
+  activos; `_filtered` = `ApplyDateRanges(_filteredNoDate, rangos)` (mismo resultado que antes).
+- Un tile/KPI con DateField parte de `ApplyDateRanges(_filteredNoDate, rangos, overrideField: DateField)`: cada
+  rango activo se evalua contra SU campo y el filtro sobre "Creada" NO queda aplicado. Luego su When.
+- KPI percentOfTotal con DateField usa como denominador su propio conjunto base.
+- Sin rangos activos el tile no cambia. Los daterange `queryParam` (acotados en SQL) no se pueden reevaluar.
+- Helper puro `PanelDataEngine.ApplyDateRanges`; el validador exige que DateField sea un campo disponible.
+
+**Pendiente (anotado).** Los limites from/to del daterange siguen en UTC (igual que los buckets `Derive`);
+alinearlos a la zona del tenant es un cambio aparte para no mover totales de paneles existentes.

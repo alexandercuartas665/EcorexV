@@ -298,6 +298,11 @@ public static class PanelSpecValidator
                 errors.Add($"El KPI '{k.Label}' tiene un formato desconocido: '{k.Format}' (money|moneyM|percent|int).");
             }
 
+            if (!string.IsNullOrWhiteSpace(k.DateField) && !available.Contains(k.DateField))
+            {
+                errors.Add($"El KPI '{k.Label}' usa dateField '{k.DateField}', que no es un campo disponible.");
+            }
+
             foreach (var w in k.When)
             {
                 if (!available.Contains(w.Field))
@@ -322,6 +327,12 @@ public static class PanelSpecValidator
             {
                 errors.Add($"El widget '{label}' tiene un tipo desconocido: '{w.Type}'.");
                 continue;
+            }
+
+            // ADR-0210: el DateField (rebind del daterange) debe ser un campo disponible.
+            if (!string.IsNullOrWhiteSpace(w.DateField) && !available.Contains(w.DateField))
+            {
+                errors.Add($"El widget '{label}' usa dateField '{w.DateField}', que no es un campo disponible.");
             }
 
             // When propio del widget: mismas reglas que el When del KPI.

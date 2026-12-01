@@ -163,6 +163,35 @@ public static class PanelDataEngine
         }
     }
 
+    /// <summary>Filtros daterange ACTIVOS del panel (ADR-0210): <see cref="From"/> y <see cref="To"/> son dias
+    /// inclusivos (To se evalua como &lt; To + 1 dia); cualquiera puede faltar.</summary>
+    public sealed record PanelDateRange(string Field, DateTimeOffset? From, DateTimeOffset? To);
+
+    /// <summary>Aplica los daterange activos (AND). Con <paramref name="overrideField"/> cada rango se evalua
+    /// contra ESE campo en lugar del suyo: es el REBIND del DateField de un tile/KPI, que debe partir del
+    /// conjunto SIN daterange para que la fecha del filtro se REEMPLACE y no se sume. Puro (sin EF).</summary>
+    public static List<PanelRow> ApplyDateRanges(IEnumerable<PanelRow> rows, IReadOnlyCollection<PanelDateRange> ranges,
+        string? overrideField = null)
+    {
+        IEnumerable<PanelRow> q = rows;
+        foreach (var r in ranges)
+        {
+            var field = string.IsNullOrWhiteSpace(overrideField) ? r.Field : overrideField!;
+            if (r.From is DateTimeOffset from)
+            {
+                q = q.Where(row => AsDate(row.GetValueOrDefault(field)) is DateTimeOffset d && d >= from);
+            }
+
+            if (r.To is DateTimeOffset to)
+            {
+                var toEnd = to.AddDays(1);
+                q = q.Where(row => AsDate(row.GetValueOrDefault(field)) is DateTimeOffset d && d < toEnd);
+            }
+        }
+
+        return q.ToList();
+    }
+
     /// <summary>Subconjunto de filas que cumple TODAS las condiciones (AND): el When de un KPI o de un widget.
     /// Sin condiciones devuelve todas las filas.</summary>
     public static List<PanelRow> Subset(IEnumerable<PanelRow> rows, IReadOnlyCollection<PanelWhere> conds,

@@ -207,6 +207,10 @@
 
     private readonly List<PanelRow> _rows = new();     // filas enriquecidas (join + derivados)
     private List<PanelRow> _filtered = new();
+    // ADR-0210 (rebind DateField): filas con TODOS los filtros del panel MENOS los daterange, y los daterange
+    // activos. Un tile/KPI con DateField parte de aqui y evalua los rangos contra SU campo (reemplaza, no suma).
+    private List<PanelRow> _filteredNoDate = new();
+    private List<PanelDataEngine.PanelDateRange> _dateRanges = new();
     private TimeZoneInfo? _zone;                         // zona del tenant: fechas relativas (lastDays)
     private readonly List<ActiveFilter> _filters = new();
     private readonly List<KpiValue> _kpis = new();
@@ -714,7 +718,9 @@
 
     private void Recompute()
     {
-        _filtered = ApplyFilters(_rows);
+        _dateRanges = ActiveDateRanges();
+        _filteredNoDate = ApplyFilters(_rows);
+        _filtered = PanelDataEngine.ApplyDateRanges(_filteredNoDate, _dateRanges);
         BuildKpis();
         BuildWidgets();
     }
@@ -733,18 +739,9 @@
 
             if (spec.Control.Equals("daterange", StringComparison.OrdinalIgnoreCase))
             {
-                var from = ParseDate(f.From);
-                var to = ParseDate(f.To);
-                if (from is not null)
-                {
-                    q = q.Where(r => PanelDataEngine.AsDate(r.GetValueOrDefault(spec.Field)) is DateTimeOffset d && d >= from);
-                }
-
-                if (to is not null)
-                {
-                    var toEnd = to.Value.AddDays(1);
-                    q = q.Where(r => PanelDataEngine.AsDate(r.GetValueOrDefault(spec.Field)) is DateTimeOffset d && d < toEnd);
-                }
+                // Los daterange NO se aplican aqui: se juntan en ActiveDateRanges y se aplican aparte (Recompute),
+                // para que un tile/KPI con DateField los reevalue contra su propio campo (ADR-0210, rebind).
+                continue;
             }
             else if (!string.IsNullOrWhiteSpace(f.Value))
             {
@@ -763,20 +760,50 @@
         return q.ToList();
     }
 
+    /// <summary>Daterange activos en memoria (los queryParam ya acotaron el SQL y no se repiten).</summary>
+    private List<PanelDataEngine.PanelDateRange> ActiveDateRanges()
+    {
+        var list = new List<PanelDataEngine.PanelDateRange>();
+        foreach (var f in _filters)
+        {
+            if (f.Spec.QueryParam || !f.Spec.Control.Equals("daterange", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            var from = ParseDate(f.From);
+            var to = ParseDate(f.To);
+            if (from is not null || to is not null)
+            {
+                list.Add(new PanelDataEngine.PanelDateRange(f.Spec.Field, from, to));
+            }
+        }
+
+        return list;
+    }
+
+    /// <summary>Conjunto base de un tile/KPI: sin DateField (o sin rangos activos) es el filtrado del panel; con
+    /// DateField, el conjunto SIN daterange con los rangos reevaluados contra ese campo (reemplaza la fecha).</summary>
+    private List<PanelRow> BaseFor(string? dateField)
+        => string.IsNullOrWhiteSpace(dateField) || _dateRanges.Count == 0
+            ? _filtered
+            : PanelDataEngine.ApplyDateRanges(_filteredNoDate, _dateRanges, dateField);
+
     private void BuildKpis()
     {
         _kpis.Clear();
         foreach (var k in _spec!.Kpis)
         {
             // KPI condicional (ADR-0068): agrega solo el subconjunto que cumple When (AND). Vacio = todo.
+            var kbase = BaseFor(k.DateField);
             var subset = k.When.Count == 0
-                ? (IReadOnlyList<PanelRow>)_filtered
-                : _filtered.Where(row => Cumple(row, k.When)).ToList();
+                ? (IReadOnlyList<PanelRow>)kbase
+                : kbase.Where(row => Cumple(row, k.When)).ToList();
 
             // percentOfTotal (ADR-0089): razon numerador/denominador*100. El subconjunto When es el numerador
             // y el conjunto filtrado COMPLETO del panel es el denominador (ej. Cierre / total = % conversion).
             var value = string.Equals(k.Agg, "percentOfTotal", StringComparison.OrdinalIgnoreCase)
-                ? PanelDataEngine.PercentOfTotal(subset, _filtered, k.Field)
+                ? PanelDataEngine.PercentOfTotal(subset, kbase, k.Field)
                 : PanelDataEngine.Aggregate(subset, k.Agg, k.Field);
             _kpis.Add(new KpiValue(k.Label, PanelDataEngine.Format(value, k.Format)));
         }
@@ -806,7 +833,9 @@
     private RenderWidget BuildWidget(PanelWidget w)
     {
         // When por widget: el widget mira SOLO el subconjunto que cumple sus condiciones (vacio = todo el panel).
-        var data = w.When.Count == 0 ? _filtered : PanelDataEngine.Subset(_filtered, w.When, _zone);
+        // ADR-0210: con DateField el tile parte del conjunto sin daterange y los reevalua contra su campo.
+        var wbase = BaseFor(w.DateField);
+        var data = w.When.Count == 0 ? wbase : PanelDataEngine.Subset(wbase, w.When, _zone);
         var full = string.Equals(w.Width, "full", StringComparison.OrdinalIgnoreCase);
         var rw = new RenderWidget { Title = w.Title, Full = full };
         var scale = w.Scale is double sc && sc > 0 ? sc : 1d;

@@ -249,6 +249,12 @@ public sealed class PanelKpi
     /// <summary>KPI CONDICIONAL opcional (ADR-0068): agrega SOLO las filas que cumplen estas condiciones
     /// (todas, AND). Vacio = sobre todas las filas del panel.</summary>
     public List<PanelWhere> When { get; set; } = new();
+
+    /// <summary>Campo de FECHA propio (ADR-0210, rebind): si se declara, los filtros daterange del panel se
+    /// evaluan contra ESTE campo en lugar del campo del filtro (REEMPLAZA la fecha, no suma una segunda
+    /// condicion). Ej. "ColumnEnteredAt" para contar cierres por fecha de entrada a la etapa aunque el panel
+    /// filtre por "Creada". Null = usa el filtro tal cual (comportamiento previo).</summary>
+    public string? DateField { get; set; }
 }
 
 public sealed class PanelWidget
@@ -300,6 +306,12 @@ public sealed class PanelWidget
     /// Vacio = sobre todo el conjunto filtrado del panel. Permite graficas de un subconjunto (p.ej. solo la
     /// etapa Cierre, o los ultimos 7 dias con lastDays) dentro de un panel mixto sin crear otro reporte.</summary>
     public List<PanelWhere> When { get; set; } = new();
+
+    /// <summary>Campo de FECHA propio (ADR-0210, rebind): si se declara, los filtros daterange del panel se
+    /// evaluan contra ESTE campo en lugar del campo del filtro (REEMPLAZA la fecha, no suma una segunda
+    /// condicion). Ej. "ColumnEnteredAt" para contar cierres por fecha de entrada a la etapa aunque el panel
+    /// filtre por "Creada". Null = usa el filtro tal cual (comportamiento previo).</summary>
+    public string? DateField { get; set; }
 
     /// <summary>table: campo por el que se agrupan las filas.</summary>
     public string? GroupBy { get; set; }

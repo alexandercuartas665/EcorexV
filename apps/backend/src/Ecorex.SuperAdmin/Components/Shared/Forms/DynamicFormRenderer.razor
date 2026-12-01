@@ -367,11 +367,14 @@ else
              style="--g-color:@(string.IsNullOrWhiteSpace(_gestionPillColor) ? "#334155" : _gestionPillColor);width:min(820px,97vw);max-height:92vh;overflow:auto;background:var(--surface-1,#fff);border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,.3);padding:18px;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                 <h3 style="margin:0;font-size:1.05rem;">@_gestionTitle</h3>
-                <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="CloseGestion" style="line-height:1;">&times;</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="CloseGestionAndRefreshAsync" style="line-height:1;">&times;</button>
             </div>
+            @* El hijo de gestion es un registro de trabajo: abre con KeepEditable (boton "Guardar", nunca se envia
+               ni se bloquea, se reabre y edita N veces). Tambien aplica a hijos transaccionales (p.ej. OPP): el
+               guardado es borrador, asi que no se confirma inmutablemente desde aqui. *@
             <DynamicFormRenderer DefinitionId="gestionDef" ResponseId="gestionResp" Mode="FormRenderMode.Fill"
                                  SubmittedByTenantUserId="SubmittedByTenantUserId" AmbientTenantId="AmbientTenantId"
-                                 ShowHeader="false" ParentValues="_values" OnSubmitted="@(_ => OnGestionSubmittedAsync())" />
+                                 ShowHeader="false" KeepEditable="true" ParentValues="_values" OnSubmitted="@(_ => OnGestionSubmittedAsync())" />
         </div>
     </div>
 }
@@ -4057,6 +4060,15 @@ else
             _gestionOpen = true;
         }
         finally { _dbGate.Release(); }
+    }
+
+    // Cierre con la X: el hijo abre con KeepEditable (nunca dispara OnSubmitted), asi que el conteo "(N)" de la
+    // pildora se refresca al cerrar.
+    private async Task CloseGestionAndRefreshAsync()
+    {
+        CloseGestion();
+        await LoadGestionCountsAsync();
+        await InvokeAsync(StateHasChanged);
     }
 
     private async Task OnGestionSubmittedAsync()

@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-01 - Integracion: v0.16.429 = toggle de correos de tareas por tenant + modales de gestion editables
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5). CON migracion dual AddTenantNotifyTaskAssignmentByEmail (solo ADD COLUMN, default true).
+- **Hecho**: merge de feat/notify-task-email-toggle (3e7fb073, ver su entrada abajo) y fix/gestion-modal-keepeditable (dd3e117e): el modal de gestion (ADR-0085) abre el hijo con KeepEditable (boton Guardar, nunca se bloquea; OPP no se confirma desde ahi) y el servidor trata todo hijo de gestion de fila como registro editable (se reabre si quedo enviado). La X refresca el conteo de la pildora. Consulta a las 11 sesiones ECOREX: ninguna otra rama pendiente; el telefono real de crear_actividad ya estaba desde v0.16.391.
+- **Puerta**: ramas probadas por separado (toggle: migracion en BD copia, has-pending PG/SQL Server sin cambios, unitarias, integracion TaskCore 32/32; gestion: unitarias, integracion DynamicForms 32/32) + build Release y unitarias del merge.
+- **Pendiente**: header vacio del modal de gestion en el detalle de tarea (espera diagnostico de consola); apagar el toggle en EPRING tras el deploy.
+
 ## 2026-12-01 - Toggle por tenant: correos de tarea asignada / nueva actividad del proceso (rama feat/notify-task-email-toggle)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5). CON migracion dual AddTenantNotifyTaskAssignmentByEmail (solo ADD COLUMN, default true).

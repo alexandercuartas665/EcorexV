@@ -164,6 +164,14 @@ public sealed class FormResponseService : IFormResponseService
             .Select(d => new { d.ThemeJson, d.CloseRuleJson })
             .FirstOrDefaultAsync(cancellationToken);
         var keepEditable = ThemeKeepEditable(defInfo?.ThemeJson);
+        // Hijo de GESTION de una fila (ADR-0085, pildoras): es un registro de trabajo que se reabre y edita N veces
+        // desde el modal de gestion (que lo abre con KeepEditable). Se trata como "registro editable": nunca se
+        // envia/bloquea (tampoco por regla de cierre) y si quedo enviado se reabre; tambien si es transaccional (OPP).
+        if (!keepEditable)
+        {
+            keepEditable = await _db.FormRecordLinks.AsNoTracking()
+                .AnyAsync(l => l.ChildResponseId == response.Id && l.ParentRowId != null, cancellationToken);
+        }
 
         if (response.Status == FormResponseStatus.Submitted)
         {

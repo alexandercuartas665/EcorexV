@@ -164,10 +164,34 @@ public sealed class NotifyTokenResolver : INotifyTokenResolver
 
         // Datos de los formularios anclados a la tarea (Reference == numero o "numero-n"). Primer valor no
         // vacio por codigo de campo. Se exponen como {form.<codigo>} y, si no colisiona con la tarea, tambien bare.
-        var datas = await AnchoredToTask(_db.FormResponses.AsNoTracking(), task.Number)
-            .Select(r => r.Data)
+        var anchored = await AnchoredToTask(_db.FormResponses.AsNoTracking(), task.Number)
+            .Select(r => new { r.DefinitionId, r.Data })
             .ToListAsync(cancellationToken);
-        AddFormTokens(map, datas);
+        // Campos de lista que guardan el ID de una fuente del sistema (usuarios, origenes de compra): el aviso
+        // debe decir el NOMBRE ({form.solicitante} = "Richard Gonzalez", no su Guid).
+        var defIds = anchored.Select(r => r.DefinitionId).Distinct().ToList();
+        var sourced = defIds.Count == 0
+            ? []
+            : (await _db.FormQuestions.AsNoTracking()
+                .Where(q => defIds.Contains(q.DefinitionId)
+                    && (q.ControlType == Domain.Enums.FormControlType.Select
+                        || q.ControlType == Domain.Enums.FormControlType.Radio
+                        || q.ControlType == Domain.Enums.FormControlType.MultiCheck))
+                .Select(q => new { q.FieldCode, q.SourceKind })
+                .ToListAsync(cancellationToken))
+                .Where(q => Forms.FormSourceLabels.Supports(q.SourceKind))
+                .ToList();
+        Dictionary<string, IReadOnlyDictionary<string, string>>? fieldLabels = null;
+        if (sourced.Count > 0)
+        {
+            var labels = await Forms.FormSourceLabels.LoadAsync(_db, task.TenantId, sourced.Select(q => q.SourceKind), cancellationToken);
+            fieldLabels = new Dictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+            foreach (var q in sourced)
+            {
+                if (labels.TryGetValue(q.SourceKind, out var l)) { fieldLabels.TryAdd(q.FieldCode, l); }
+            }
+        }
+        AddFormTokens(map, anchored.Select(r => r.Data), fieldLabels);
 
         return map;
     }
@@ -187,7 +211,10 @@ public sealed class NotifyTokenResolver : INotifyTokenResolver
             .ThenBy(r => r.CreatedAt);
 
     /// <summary>Vuelca los campos de las respuestas como {form.codigo} (y bare sin pisar); primer valor no vacio gana.</summary>
-    internal static void AddFormTokens(Dictionary<string, string> map, IEnumerable<string?> datas)
+    /// <param name="fieldLabels">Opcional: codigo de campo -&gt; (id -&gt; nombre) para los campos que guardan el ID de
+    /// una fuente del sistema; su valor se traduce al nombre antes de exponerlo.</param>
+    internal static void AddFormTokens(Dictionary<string, string> map, IEnumerable<string?> datas,
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? fieldLabels = null)
     {
         foreach (var data in datas)
         {
@@ -200,6 +227,10 @@ public sealed class NotifyTokenResolver : INotifyTokenResolver
                 {
                     var value = ReadFieldValue(field.Value);
                     if (string.IsNullOrWhiteSpace(value)) { continue; }
+                    if (fieldLabels is not null && fieldLabels.TryGetValue(field.Name, out var labels))
+                    {
+                        value = Forms.FormSourceLabels.Translate(value!, labels);
+                    }
                     var formKey = "form." + field.Name;
                     if (!map.ContainsKey(formKey)) { map[formKey] = value!; }       // primer valor gana
                     if (!map.ContainsKey(field.Name)) { map[field.Name] = value!; } // bare, sin pisar los de tarea

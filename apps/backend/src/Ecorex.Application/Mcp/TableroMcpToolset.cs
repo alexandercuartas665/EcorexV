@@ -115,6 +115,7 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
     private readonly IWhatsAppTemplateService? _waTemplates;
     private readonly IReadOnlyList<Gestor.TemplateAgent.ITemplateAgentToolset>? _templateAgents;
     private readonly Gestor.IEmailUnsubscribeService? _unsubscribes;
+    private readonly Marketing.IMarketingService? _marketing;
     private readonly IAuditWriter? _audit;
 
     public TableroMcpToolset(IApplicationDbContext db, IActivityBoardService boards, ITaskItemService tasks, IWorkflowInboxService inbox,
@@ -135,9 +136,11 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
         Gestor.IGestorContactosService? gestor = null, IContactWorkflowService? contactFlows = null,
         Gestor.IEmailTemplateService? mailTemplates = null, IWhatsAppTemplateService? waTemplates = null,
         IEnumerable<Gestor.TemplateAgent.ITemplateAgentToolset>? templateAgents = null,
-        Gestor.IEmailUnsubscribeService? unsubscribes = null, IAuditWriter? audit = null)
+        Gestor.IEmailUnsubscribeService? unsubscribes = null, Marketing.IMarketingService? marketing = null,
+        IAuditWriter? audit = null)
     {
         _gestor = gestor;
+        _marketing = marketing;
         _contactFlows = contactFlows;
         _mailTemplates = mailTemplates;
         _waTemplates = waTemplates;
@@ -200,6 +203,7 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
         if (_dataModel is not null) { set.UnionWith(ContainerReadOnly); }
         if (_agents is not null) { set.UnionWith(AgentReadOnly); }
         if (HasMarketing) { set.UnionWith(MarketingReadOnly); }
+        if (HasEstudio) { set.UnionWith(EstudioReadOnly); }
         if (HasMailTemplates) { set.UnionWith(MailTplReadOnly); }
         if (HasWaTemplates) { set.UnionWith(WaTplReadOnly); }
         set.UnionWith(ReportingReadOnlyExposed());
@@ -216,6 +220,7 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
         if (_dataModel is not null) { set.UnionWith(ContainerDestructive); }
         if (_agents is not null) { set.UnionWith(AgentDestructive); }
         if (HasMarketing) { set.UnionWith(MarketingDestructive); }
+        if (HasEstudio) { set.UnionWith(EstudioDestructive); }
         if (HasMailTemplates) { set.UnionWith(MailTplDestructive); }
         if (HasWaTemplates) { set.UnionWith(WaTplDestructive); }
         set.UnionWith(FormDestructive.Where(FormToolNames.Contains));
@@ -234,6 +239,7 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
         if (_dataModel is not null) { all.AddRange(ContainerSpecs); all.AddRange(ContainerRowSpecs); }
         if (_agents is not null) { all.AddRange(AgentSpecs); }
         if (HasMarketing) { all.AddRange(MarketingSpecs); }
+        if (HasEstudio) { all.AddRange(EstudioSpecs); }
         if (HasMailTemplates) { all.AddRange(MailTplSpecs); }
         if (HasWaTemplates) { all.AddRange(WaTplSpecs); }
         if (HasClassify) { all.AddRange(ClassifySpecs); }
@@ -352,6 +358,7 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
                 _ when _dataModel is not null && ContainerToolNames.Contains(toolName) => await ExecuteContainerAsync(toolName, args, actor, cancellationToken),
                 _ when _agents is not null && AgentToolNames.Contains(toolName) => await ExecuteAgentAsync(toolName, args, actor, cancellationToken),
                 _ when HasMarketing && MarketingToolNames.Contains(toolName) => await ExecuteMarketingAsync(toolName, args, actor, cancellationToken),
+                _ when HasEstudio && EstudioToolNames.Contains(toolName) => await ExecuteEstudioAsync(toolName, args, actor, cancellationToken),
                 _ when (HasMailTemplates && MailTplToolNames.Contains(toolName)) || (HasWaTemplates && WaTplToolNames.Contains(toolName))
                     => await ExecuteTemplatesAsync(toolName, args, actor, cancellationToken),
                 _ when HasClassify && ClassifyToolNames.Contains(toolName) => await ExecuteClassifyAsync(toolName, args, actor, cancellationToken),

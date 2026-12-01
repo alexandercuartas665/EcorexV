@@ -2,6 +2,15 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-01 - MCP del Estudio de contenido (marketing, ADR-0217) - rama feat/mcp-terminar-tarea, SIN desplegar
+
+Agente: ECOREX.mcp (Claude Opus 4.8). SIN migracion (reusa AddMarketingEstudio; sin cambios de esquema).
+- **Hecho**: nuevo grupo de 18 herramientas estudio_* en el MCP personal de tableros (ADR-0159), capa delgada sobre IMarketingService: tablero, detalle de pieza, biblioteca, campanas, publicaciones y opciones (lectura); crear/editar/eliminar campana, medio y pieza; mover (solo etapas manuales), marcar publicada, programar/cancelar/reintentar publicaciones. Permiso del modulo "marketing" (View/Create/Edit/Delete) gateado por tool. Nuevo partial TableroMcpToolset.MarketingEstudio.cs + cableado en TableroMcpToolset.cs (ctor opcional IMarketingService + uniones ReadOnly/Destructive/Specs + despacho).
+- **Decisiones**: subir medios SOLO por URL https con descarga blindada anti-SSRF (McpMediaFetcher nuevo, reusa WhatsAppMcpToolset.IsPrivateAddress) que entrega el stream a SubirMedioAsync (valida tipo/tamano/contenido); nada de binarios por JSON-RPC. estudio_programar es accion HACIA AFUERA (el estado lo ven todos los contactos de la linea): EXIGE confirmar=true. Hoy solo canal whatsapp_estado (Evolution); el resto "proximamente". Escrituras auditadas (mcp.estudio.*). Alcance por token de tenant (sin cross-tenant). Addendum en ADR-0217.
+- **Puerta (por riesgo; sin migracion)**: Ecorex.Application compila 0/0; el proyecto de tests compila (los 8 errores del build de solucion son MSB3021 de COPIA por el preview SuperAdmin corriendo en 5234, no errores CS); dotnet format OK en los archivos tocados. Pendiente: correr McpTablerosTests.Estudio (matriz dual) con el preview detenido + Docker; la matriz dual la corre ademas el CI de ECOREX.desarrollo como puerta de merge.
+- **Tests**: McpTablerosTests.Estudio.cs (dual PG/SQL) - campana/pieza/programar/cancelar, guard de confirmacion, rechazo de subida no-https, aislamiento entre tenants y gateo de permiso.
+- **Siguiente**: integrar + desplegar (ECOREX.desarrollo; SIN migracion; deploy solo con OK del usuario por version).
+
 ## 2026-12-01 - Integracion: Conciliador DIAN - filtros rapidos - v0.16.428 (rama feat/conciliador-filtros-rapidos fc054fa8)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion (defecto de empresa en tenant_configurations).

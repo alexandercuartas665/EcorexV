@@ -2,6 +2,20 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-01 - Integracion: Conciliador DIAN - filtros rapidos - v0.16.428 (rama feat/conciliador-filtros-rapidos fc054fa8)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion (defecto de empresa en tenant_configurations).
+- **Hecho**: merge de la rama (ver entrada de abajo); conflicto solo en PROGRESO.md. feat/agente-autorrecuperacion (3703ce50) ya estaba en el tronco (merge 86ef7710): no requirio merge; el agente sigue en 1.10.1 y el MSI no se publica a clientes sin OK.
+- **Puerta (por riesgo)**: whitespace OK en los archivos tocados; build Release OK; Application 1983/1983, SuperAdmin 371/371 (incluye ConciliacionQuickFiltersTests 6); sin integracion (sin migracion ni servicio de BD nuevo)
+- **Siguiente**: deploy solo con OK del usuario y fuera de ventanas prohibidas.
+
+## 2026-11-30 - Conciliador DIAN: filtros rapidos elegidos por el usuario (rama feat/conciliador-filtros-rapidos)
+
+Agente: ECOREX (Claude Opus 5.5). SIN migracion (va en user_table_preferences y tenant_configurations existentes).
+- **Hecho**: barra de "Filtros rapidos" junto a Filtros/Guardados en /conciliacion-dian. Cada usuario elige (boton "+") que campos del constructor sacar a la barra y en que orden; control por tipo: texto = lista de valores distintos del tab (OR, incluye "vacio") o "contiene"; numero = minimo/maximo; fecha = desde/hasta (inclusivos, operadores nuevos dfrom/dto); Si/No, Estado RADIAN y Presencia = opciones del catalogo. Se combinan con Y al constructor usando el MISMO evaluador; "Limpiar" suelta ambos; "Guardar" un filtro del equipo incluye los rapidos activos.
+- **Persistencia (decisiones del usuario)**: campos anclados Y ultimos valores se guardan por usuario (PrefsDto.quick / quickVals de la grilla). Juego POR DEFECTO de la empresa: lo define un Owner/Admin ("Predeterminado de la empresa", tenant_configurations `conciliacion-dian.filtros-rapidos`); quien no personalizo (quick=null) ve ese juego; "Usar el de la empresa" descarta la personalizacion.
+- **Puerta**: build solucion OK; format OK; SuperAdmin.Tests 370/370 (6 nuevas ConciliacionQuickFiltersTests). Validado en local 5263 (SOLDARCO CCD-0005, 195 renglones): proveedor -> 2, aprobada=no -> 1, fecha 05-10/11 -> 88, total >= 1M -> 11 (limites inclusivos verificados); persiste tras recargar; defecto de empresa guardado y restaurado.
+- **Siguiente**: integrar al tronco + deploy solo con OK del usuario.
 ## 2026-12-01 - Integracion: fix dron Crear actividad en UTC - v0.16.427 (rama feat/agentes-sistema ade0fc31)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion ni cambios de configuracion.

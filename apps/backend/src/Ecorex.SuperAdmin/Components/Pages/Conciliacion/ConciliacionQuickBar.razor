@@ -1,0 +1,279 @@
+@namespace Ecorex.SuperAdmin.Components.Pages.Conciliacion
+
+@* Barra de FILTROS RAPIDOS del conciliador: los campos que el usuario anclo (o el juego por defecto de la empresa)
+   se muestran como chips; cada chip abre un control segun el tipo del campo. Muta Pinned/Values (referencias de la
+   pagina) y avisa con OnValuesChanged / OnPinnedChanged para que la pagina re-filtre y guarde las preferencias. *@
+
+<div class="qf-bar">
+    @foreach (var key in Pinned.ToList())
+    {
+        var k = key;
+        var f = FieldOf(k);
+        if (f is null) { continue; }
+        var v = ValOf(k);
+        var active = ConciliacionQuickFilters.IsActive(v, f);
+        <div class="qf-dd">
+            <div class="qf-chip @(active ? "on" : "")">
+                <button class="qf-chip-main" @onclick="() => Toggle(k)" title="@f.Label">
+                    <span class="qf-lbl">@f.Label@(active ? ":" : "")</span>
+                    @if (active)
+                    {
+                        <span class="qf-val">@ConciliacionQuickFilters.Summary(v!, f)</span>
+                    }
+                    <span class="qf-caret">&#9662;</span>
+                </button>
+                @if (active)
+                {
+                    <button class="qf-x" title="Quitar este filtro" @onclick="() => ClearAsync(k)">&times;</button>
+                }
+            </div>
+
+            @if (_open == k)
+            {
+                <div class="qf-overlay" @onclick="Close"></div>
+                <div class="qf-panel">
+                    <div class="qf-title">@f.Label</div>
+                    @switch (f.Type)
+                    {
+                        case FilterFieldType.Text:
+                            var sel = v?.Sel ?? new List<string>();
+                            var shown = _distinct.Where(d => string.IsNullOrEmpty(_search)
+                                || (d.Length > 0 && d.Contains(_search, StringComparison.OrdinalIgnoreCase))).Take(200).ToList();
+                            <input class="qf-in" placeholder="Buscar valor o escribir texto..." @bind="_search" @bind:event="oninput" />
+                            @if (!string.IsNullOrWhiteSpace(_search))
+                            {
+                                <button class="qf-item qf-contains" @onclick="() => SetContainsAsync(k)">Que contenga &ldquo;@_search&rdquo;</button>
+                            }
+                            <div class="qf-list">
+                                @if (shown.Count == 0)
+                                {
+                                    <div class="qf-empty">Sin valores en esta pesta&ntilde;a.</div>
+                                }
+                                @foreach (var d in shown)
+                                {
+                                    var dv = d.Length == 0 ? ConciliacionQuickFilters.EmptyToken : d;
+                                    <label class="qf-check" @key="dv">
+                                        <input type="checkbox" checked="@sel.Contains(dv)" @onchange="() => ToggleSelAsync(k, dv)" />
+                                        <span class="@(d.Length == 0 ? "qf-muted" : "")">@(d.Length == 0 ? "(vac\u00edo)" : d)</span>
+                                    </label>
+                                }
+                                @if (_distinct.Count > 200 && string.IsNullOrEmpty(_search))
+                                {
+                                    <div class="qf-empty">Hay @_distinct.Count valores: escribe para buscar.</div>
+                                }
+                            </div>
+                            break;
+                        case FilterFieldType.Number:
+                            <div class="qf-range">
+                                <label>M&iacute;nimo <input class="qf-in" type="number" step="any" value="@v?.V1" @onchange="e => SetRangeAsync(k, e, true)" /></label>
+                                <label>M&aacute;ximo <input class="qf-in" type="number" step="any" value="@v?.V2" @onchange="e => SetRangeAsync(k, e, false)" /></label>
+                            </div>
+                            break;
+                        case FilterFieldType.Date:
+                            <div class="qf-range">
+                                <label>Desde <input class="qf-in" type="date" value="@v?.V1" @onchange="e => SetRangeAsync(k, e, true)" /></label>
+                                <label>Hasta <input class="qf-in" type="date" value="@v?.V2" @onchange="e => SetRangeAsync(k, e, false)" /></label>
+                            </div>
+                            break;
+                        default:
+                            <button class="qf-item @(string.IsNullOrEmpty(v?.Op) ? "on" : "")" @onclick="() => SetOpAsync(k, null)">Todos</button>
+                            @foreach (var op in ConciliacionFilter.OperatorsFor(f.Type))
+                            {
+                                var o = op;
+                                <button class="qf-item @(v?.Op == o.Key ? "on" : "")" @onclick="() => SetOpAsync(k, o.Key)">@o.Label</button>
+                            }
+                            break;
+                    }
+                    <div class="qf-acts">
+                        <button class="qf-btn" @onclick="() => ClearAsync(k)">Limpiar</button>
+                        <button class="qf-btn qf-primary" @onclick="Close">Listo</button>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <div class="qf-dd">
+        <button class="qf-cfg" @onclick="@(() => Toggle(CfgKey))" title="@("Elige qu\u00e9 campos ver como filtros r\u00e1pidos en esta barra")">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span>@(Pinned.Count == 0 ? "Filtros r\u00e1pidos" : "")</span>
+        </button>
+        @if (_open == CfgKey)
+        {
+            <div class="qf-overlay" @onclick="Close"></div>
+            <div class="qf-panel qf-panel-cfg">
+                <div class="qf-title">Filtros r&aacute;pidos &middot; marca los que quieres ver en la barra</div>
+                @if (UsingTenantDefault && HasTenantDefault)
+                {
+                    <div class="qf-note">Est&aacute;s viendo el juego de la empresa. Si lo cambias, queda personalizado para ti.</div>
+                }
+                <div class="qf-list qf-list-cfg">
+                    @for (int i = 0; i < Pinned.Count; i++)
+                    {
+                        var idx = i;
+                        var pk = Pinned[idx];
+                        var pf = FieldOf(pk);
+                        if (pf is null) { continue; }
+                        @* @key + checked explicito: Blazor reutiliza los <input> al mover filas entre listas y el
+                           estado "checked" del DOM quedaba pegado en filas que no estan ancladas. *@
+                        <div class="qf-cfg-row" @key="@("p:" + pk)">
+                            <label class="qf-check">
+                                <input type="checkbox" checked="@true" @onchange="() => UnpinAsync(pk)" />
+                                <span>@pf.Label</span>
+                            </label>
+                            <button class="qf-mv" disabled="@(idx == 0)" @onclick="() => MoveAsync(idx, -1)">&#9650;</button>
+                            <button class="qf-mv" disabled="@(idx == Pinned.Count - 1)" @onclick="() => MoveAsync(idx, 1)">&#9660;</button>
+                        </div>
+                    }
+                    @foreach (var af in AllFields.Where(x => !Pinned.Contains(x.Key)))
+                    {
+                        var a = af;
+                        <div class="qf-cfg-row" @key="@("u:" + a.Key)">
+                            <label class="qf-check">
+                                <input type="checkbox" checked="@false" @onchange="() => PinAsync(a.Key)" />
+                                <span class="qf-muted">@a.Label</span>
+                            </label>
+                        </div>
+                    }
+                </div>
+                <div class="qf-acts">
+                    @if (HasTenantDefault && !UsingTenantDefault)
+                    {
+                        <button class="qf-btn" @onclick="ResetToTenantAsync" title="@("Descarta tu personalizaci\u00f3n y usa el juego de la empresa")">Usar el de la empresa</button>
+                    }
+                    @if (IsAdmin)
+                    {
+                        <button class="qf-btn qf-primary" @onclick="SaveTenantDefaultAsync" disabled="@_savingDefault"
+                                title="@("Los usuarios que no han personalizado su barra ver\u00e1n estos filtros")">@(_savedDefault ? "Guardado \u2713" : "Predeterminado de la empresa")</button>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private const string CfgKey = "__cfg__";
+
+    /// <summary>Catalogo completo de campos filtrables (estaticos + campos a medida con ShowInFilter).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<FilterField> AllFields { get; set; } = Array.Empty<FilterField>();
+    /// <summary>Claves ancladas, en orden (referencia de la pagina: se muta aqui).</summary>
+    [Parameter, EditorRequired] public List<string> Pinned { get; set; } = new();
+    /// <summary>Valores por clave (referencia de la pagina: se muta aqui).</summary>
+    [Parameter, EditorRequired] public Dictionary<string, QuickVal> Values { get; set; } = new();
+    /// <summary>Valores distintos del campo en la pestana actual ("" = renglones sin dato).</summary>
+    [Parameter, EditorRequired] public Func<string, IReadOnlyList<string>> DistinctOf { get; set; } = _ => Array.Empty<string>();
+    [Parameter] public bool IsAdmin { get; set; }
+    [Parameter] public bool UsingTenantDefault { get; set; }
+    [Parameter] public bool HasTenantDefault { get; set; }
+    [Parameter] public EventCallback OnValuesChanged { get; set; }
+    [Parameter] public EventCallback OnPinnedChanged { get; set; }
+    [Parameter] public EventCallback OnResetToTenant { get; set; }
+    [Parameter] public EventCallback OnSaveTenantDefault { get; set; }
+
+    private string? _open;
+    private string _search = "";
+    private List<string> _distinct = new();
+    private bool _savingDefault;
+    private bool _savedDefault;
+
+    private FilterField? FieldOf(string key) => AllFields.FirstOrDefault(f => f.Key == key);
+    private QuickVal? ValOf(string key) => Values.TryGetValue(key, out var v) ? v : null;
+    private QuickVal Ensure(string key)
+    {
+        if (!Values.TryGetValue(key, out var v)) { v = new QuickVal(); Values[key] = v; }
+        return v;
+    }
+
+    private void Toggle(string key)
+    {
+        if (_open == key) { Close(); return; }
+        _open = key;
+        _search = "";
+        _savedDefault = false;
+        if (key != CfgKey && FieldOf(key) is { Type: FilterFieldType.Text })
+        {
+            _distinct = DistinctOf(key).ToList();
+        }
+    }
+
+    private void Close() { _open = null; _search = ""; }
+
+    private async Task ToggleSelAsync(string key, string value)
+    {
+        var v = Ensure(key);
+        v.Text = null;
+        v.Sel ??= new List<string>();
+        if (!v.Sel.Remove(value)) { v.Sel.Add(value); }
+        if (v.Sel.Count == 0) { v.Sel = null; }
+        await OnValuesChanged.InvokeAsync();
+    }
+
+    private async Task SetContainsAsync(string key)
+    {
+        var v = Ensure(key);
+        v.Sel = null;
+        v.Text = _search.Trim();
+        Close();
+        await OnValuesChanged.InvokeAsync();
+    }
+
+    private async Task SetRangeAsync(string key, ChangeEventArgs e, bool first)
+    {
+        var v = Ensure(key);
+        var s = e.Value?.ToString();
+        if (string.IsNullOrWhiteSpace(s)) { s = null; }
+        if (first) { v.V1 = s; } else { v.V2 = s; }
+        await OnValuesChanged.InvokeAsync();
+    }
+
+    private async Task SetOpAsync(string key, string? op)
+    {
+        Ensure(key).Op = op;
+        Close();
+        await OnValuesChanged.InvokeAsync();
+    }
+
+    private async Task ClearAsync(string key)
+    {
+        Values.Remove(key);
+        Close();
+        await OnValuesChanged.InvokeAsync();
+    }
+
+    private async Task PinAsync(string key)
+    {
+        if (!Pinned.Contains(key)) { Pinned.Add(key); }
+        await OnPinnedChanged.InvokeAsync();
+    }
+
+    private async Task UnpinAsync(string key)
+    {
+        Pinned.Remove(key);
+        // Al desanclar se suelta tambien su valor: un filtro que no se ve no debe seguir filtrando.
+        var hadValue = Values.Remove(key);
+        await OnPinnedChanged.InvokeAsync();
+        if (hadValue) { await OnValuesChanged.InvokeAsync(); }
+    }
+
+    private async Task MoveAsync(int idx, int delta)
+    {
+        var j = idx + delta;
+        if (idx < 0 || j < 0 || idx >= Pinned.Count || j >= Pinned.Count) { return; }
+        (Pinned[idx], Pinned[j]) = (Pinned[j], Pinned[idx]);
+        await OnPinnedChanged.InvokeAsync();
+    }
+
+    private async Task ResetToTenantAsync()
+    {
+        Close();
+        await OnResetToTenant.InvokeAsync();
+    }
+
+    private async Task SaveTenantDefaultAsync()
+    {
+        _savingDefault = true;
+        try { await OnSaveTenantDefault.InvokeAsync(); _savedDefault = true; }
+        finally { _savingDefault = false; }
+    }
+}

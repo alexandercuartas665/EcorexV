@@ -234,6 +234,13 @@ public interface IAutorizacionComprasConfigService
     Task SetExtraccionAsync(IReadOnlyList<Guid> flowIdsEnOrden, CancellationToken ct = default);
     /// <summary>Todos los flujos de extraccion del tenant (id + nombre + codigo) para el desplegable del tab.</summary>
     Task<IReadOnlyList<ExtraccionFlujoOptDto>> ListFlujosExtraccionAsync(CancellationToken ct = default);
+
+    // ---- Filtros rapidos de la grilla: juego POR DEFECTO de la empresa (lo define un admin) ----
+    /// <summary>Claves de campo (en orden) que la barra de filtros rapidos muestra a quien aun no personalizo.
+    /// null = la empresa no definio juego por defecto.</summary>
+    Task<IReadOnlyList<string>?> GetFiltrosRapidosDefaultAsync(CancellationToken ct = default);
+    /// <summary>Guarda el juego por defecto (dedup, en orden). Lista vacia = quitar el defecto de la empresa.</summary>
+    Task SetFiltrosRapidosDefaultAsync(IReadOnlyList<string> keys, CancellationToken ct = default);
 }
 
 public sealed class AutorizacionComprasConfigService : IAutorizacionComprasConfigService
@@ -930,6 +937,38 @@ public sealed class AutorizacionComprasConfigService : IAutorizacionComprasConfi
         var json = JsonSerializer.Serialize(new ExtraccionStored(ids));
         var row = await _db.TenantConfigurations.FirstOrDefaultAsync(c => c.ConfigKey == ExtraccionKey, ct);
         if (row is null) { _db.TenantConfigurations.Add(new TenantConfiguration { TenantId = tid, ConfigKey = ExtraccionKey, ConfigValue = json }); }
+        else { row.ConfigValue = json; }
+        await _db.SaveChangesAsync(ct);
+    }
+
+    private const string FiltrosRapidosKey = "conciliacion-dian.filtros-rapidos";
+
+    public async Task<IReadOnlyList<string>?> GetFiltrosRapidosDefaultAsync(CancellationToken ct = default)
+    {
+        var raw = await _db.TenantConfigurations.AsNoTracking()
+            .Where(c => c.ConfigKey == FiltrosRapidosKey).Select(c => c.ConfigValue).FirstOrDefaultAsync(ct);
+        if (string.IsNullOrWhiteSpace(raw)) { return null; }
+        try
+        {
+            var keys = JsonSerializer.Deserialize<List<string>>(raw);
+            return keys is { Count: > 0 } ? keys : null;
+        }
+        catch { return null; }
+    }
+
+    public async Task SetFiltrosRapidosDefaultAsync(IReadOnlyList<string> keys, CancellationToken ct = default)
+    {
+        if (_tenant.TenantId is not Guid tid) { return; }
+        var clean = (keys ?? Array.Empty<string>())
+            .Where(k => !string.IsNullOrWhiteSpace(k)).Select(k => k.Trim()).Distinct().ToList();
+        var row = await _db.TenantConfigurations.FirstOrDefaultAsync(c => c.ConfigKey == FiltrosRapidosKey, ct);
+        if (clean.Count == 0)
+        {
+            if (row is not null) { _db.TenantConfigurations.Remove(row); await _db.SaveChangesAsync(ct); }
+            return;
+        }
+        var json = JsonSerializer.Serialize(clean);
+        if (row is null) { _db.TenantConfigurations.Add(new TenantConfiguration { TenantId = tid, ConfigKey = FiltrosRapidosKey, ConfigValue = json }); }
         else { row.ConfigValue = json; }
         await _db.SaveChangesAsync(ct);
     }

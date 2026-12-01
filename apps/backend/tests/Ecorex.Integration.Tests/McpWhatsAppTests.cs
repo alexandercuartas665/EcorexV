@@ -231,16 +231,26 @@ public abstract class McpWhatsAppTestsBase
         var texto = await toolset.ExecuteAsync("publicar_estado", Args(new { tipo = "texto", contenido = "Hola", para_todos = true }), me);
         Assert.False(texto.IsError, texto.Json);
 
+        // Dirigido a un contacto: statusJidList debe ir con los jids (no vacio) y allContacts=false.
+        var dirigido = await toolset.ExecuteAsync("publicar_estado", Args(new { tipo = "texto", contenido = "Hey", contactos = new[] { "573001112233" } }), me);
+        Assert.False(dirigido.IsError, dirigido.Json);
+
         var calls = evo.Calls.Where(c => c.Path.StartsWith("/message/sendStatus/", StringComparison.Ordinal)).ToList();
-        Assert.Equal(2, calls.Count); // video + texto; la imagen por base64 no llega
+        Assert.Equal(3, calls.Count); // video + texto + dirigido; la imagen por base64 no llega
         using var v = JsonDocument.Parse(calls[0].Body);
         Assert.Equal("video", v.RootElement.GetProperty("type").GetString());
         Assert.Equal(urlVideo, v.RootElement.GetProperty("content").GetString());
         Assert.True(v.RootElement.GetProperty("allContacts").GetBoolean());
+        // para_todos: statusJidList AUSENTE (esta Evolution rechaza el array vacio).
+        Assert.False(v.RootElement.TryGetProperty("statusJidList", out _));
         using var t = JsonDocument.Parse(calls[1].Body);
         Assert.Equal("Hola", t.RootElement.GetProperty("content").GetString());
         Assert.Equal(string.Empty, t.RootElement.GetProperty("caption").GetString());
-        Assert.Equal(JsonValueKind.Array, t.RootElement.GetProperty("statusJidList").ValueKind);
+        Assert.False(t.RootElement.TryGetProperty("statusJidList", out _));
+        using var d = JsonDocument.Parse(calls[2].Body);
+        Assert.False(d.RootElement.GetProperty("allContacts").GetBoolean());
+        Assert.Equal(JsonValueKind.Array, d.RootElement.GetProperty("statusJidList").ValueKind);
+        Assert.Equal(1, d.RootElement.GetProperty("statusJidList").GetArrayLength());
 
         // Plan puro: imagen/video exigen url https; el audio admite base64 (sin url).
         Assert.True(WhatsAppMcpToolset.StatusMediaPlan("video", "https://x/y.mp4").UseUrl);

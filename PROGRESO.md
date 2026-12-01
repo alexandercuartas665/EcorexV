@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-11-30 - Integracion: actividades por linea + badge BANT (ADR-0216) y fix MCP publicar_estado para_todos - v0.16.423 (ramas feat/contacto-actividades-bant 2b4f4249 y feat/mcp-terminar-tarea 59adb3a4)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion.
+- **Hecho**: merge de las dos ramas (ver sus entradas). ADR-0216: columna de grid `type: activities` + puntaje en vivo por Heading `score` (recalculado en servidor). MCP WhatsApp: `publicar_estado` para_todos manda allContacts=true sin statusJidList (Evolution rechazaba el arreglo vacio).
+- **Puerta**: build Release 0 errores; format OK; Domain 35, Application 1951, SuperAdmin 364; Integration PG 480/480 (SQL Server en CI).
+- **Siguiente**: deploy (OK del usuario 2026-11-30); luego formularios_sol aplica la config ADR-0216 en prod (SQL entregado) y ECOREX.mcp prueba publicar_estado global en vivo.
+
 ## 2026-11-30 - CONTACTO CLIENTE: actividades por linea del detalle + badge BANT en vivo (ADR-0216, rama feat/contacto-actividades-bant)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5), encargo de ECOREX.formularios_sol. Sin migracion.
@@ -29,6 +36,7 @@ Agente: ECOREX.mcp (Claude Opus 4.8). SIN migracion. Reporte del usuario: public
 - **Arreglo** (WhatsAppMcpToolset.Envio.cs): publicar_estado pasa la 'url' https publica tal cual como content para imagen/video (Evolution descarga). StatusMediaContent -> StatusMediaPlan (puro) decide url vs base64; imagen/video SIN url devuelven error claro pidiendo url (ya no fingen exito); el audio sigue admitiendo url o base64 crudo. La descripcion de la tool aclara que imagen/video van por url. Bonus: el descargador de medios (MediaHttp, envios 1:1 por url) ahora manda User-Agent de navegador (varios CDN como Wikimedia devuelven 403 sin el).
 - **Tests**: McpWhatsAppTests.PublishStatus_MediaVaPorUrl_YTextoSinNulos (video por url -> content=url + allContacts; imagen por base64 -> error; texto sin nulos; StatusMediaPlan). Integration PG McpWhatsAppTests 20/20; build Debug 0 errores; dotnet format OK en los tocados. SQL Server en CI.
 - **Siguiente**: integrar + desplegar (ECOREX.desarrollo; SIN migracion; deploy solo con OK del usuario por version). Tras el deploy, probar en vivo publicando un estado con una URL real.
+- **Addendum (mismo dia, probado en vivo contra prod v0.16.422):** al correr la prueba en vivo del caso 'para_todos' (global) Evolution respondio HTTP 400 "statusJidList does not meet minimum length of 1": un SEGUNDO bug, aparte del de media. Para para_todos mandabamos statusJidList como array vacio y esta Evolution lo rechaza; el curl que funciona manda allContacts:true SIN ese campo. Arreglo (WhatsAppMcpToolset.Envio.cs): el body de sendStatus pasa a Dictionary; para_todos => allContacts=true y se OMITE statusJidList; dirigido => statusJidList con los jids (no vacio). Test ampliado PublishStatus_MediaVaPorUrl_YTextoSinNulos: global => statusJidList ausente; caso dirigido nuevo => statusJidList array de 1. Integration PG 2/2; build Application 0 errores. SQL Server en CI. SIGUE SIN DESPLEGAR: el fix de media (v0.16.422) ya esta en prod, pero el caso global necesita integrar+desplegar este fix antes de validarlo en vivo.
 
 ## 2026-11-30 - Integracion: Agente Colmena autorrecuperacion tras fallos de red/TLS - agente v1.10.1 (rama feat/agente-autorrecuperacion 3703ce50)
 

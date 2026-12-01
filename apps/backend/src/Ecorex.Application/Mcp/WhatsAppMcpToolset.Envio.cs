@@ -283,17 +283,20 @@ public sealed partial class WhatsAppMcpToolset
         }
         if (!SendLimiter.TryAcquire(_lineId, _clock.GetUtcNow())) { return Err("Limite de envios de la linea alcanzado. Espera un momento."); }
 
-        var (_, raw) = await EvoAsync("POST", "/message/sendStatus/{instance}", new
+        // Como el curl que funciona: para_todos => allContacts=true y SIN statusJidList (esta Evolution rechaza
+        // un array vacio con "statusJidList does not meet minimum length of 1"; null tambien da HTTP 400).
+        // Dirigido => statusJidList con los jids (no vacio). caption siempre string (null da HTTP 400).
+        var payload = new Dictionary<string, object?>
         {
-            type = kind switch { "texto" => "text", "imagen" => "image", "video" => "video", _ => "audio" },
-            content,
-            // Evolution exige caption string y statusJidList array aunque sea para todos (rechaza null con HTTP 400).
-            caption = Str(args, "pie") ?? string.Empty,
-            backgroundColor = Str(args, "color_fondo") ?? "#25D366",
-            font = 1,
-            allContacts = all,
-            statusJidList = all ? new List<string>() : jids
-        }, ct);
+            ["type"] = kind switch { "texto" => "text", "imagen" => "image", "video" => "video", _ => "audio" },
+            ["content"] = content,
+            ["caption"] = Str(args, "pie") ?? string.Empty,
+            ["backgroundColor"] = Str(args, "color_fondo") ?? "#25D366",
+            ["font"] = 1,
+            ["allContacts"] = all
+        };
+        if (!all) { payload["statusJidList"] = jids; }
+        var (_, raw) = await EvoAsync("POST", "/message/sendStatus/{instance}", payload, ct);
         return raw.Ok ? Ok(new { ok = true, estado = kind, para_todos = all, contactos = all ? (int?)null : jids.Count }) : EvoErr(raw, "No se pudo publicar el estado");
     }
 

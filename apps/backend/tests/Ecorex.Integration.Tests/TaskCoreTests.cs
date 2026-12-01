@@ -470,6 +470,44 @@ public abstract class TaskCoreTestsBase
             m => m.To == assigneeEmail && m.Subject.Contains("Te asignaron la tarea"));
     }
 
+    [Fact]
+    public async Task TenantToggleOff_SuppressesAssignmentEmail_ButKeepsInAppNotification()
+    {
+        // Toggle por tenant (Tenant.NotifyTaskAssignmentByEmail = false): al CREAR asignada y al ASIGNAR no
+        // sale correo, pero la notificacion in-app (campana) si queda. Encendido (default) ya lo cubren
+        // Assign_SendsEmail_ToAssignee y Create_BornAssigned_NotifiesAndEmailsAssignee.
+        var seed = await SeedTenantAsync("Nucleo Email Apagado");
+
+        await using var ctx = _fixture.CreateContext(seed.TenantId);
+        var tenant = await ctx.Tenants.FirstAsync(t => t.Id == seed.TenantId);
+        Assert.True(tenant.NotifyTaskAssignmentByEmail); // default para filas existentes/nuevas
+        tenant.NotifyTaskAssignmentByEmail = false;
+        await ctx.SaveChangesAsync();
+
+        var email = new RecordingEmailSender();
+        var service = BuildService(ctx, new TestTenantContext(seed.TenantId, seed.PlatformUserId), email);
+
+        var born = await service.CreateAsync(
+            new CreateTaskItemRequest("Nacida asignada sin correo", seed.ActivityTypeId,
+                AssigneeTenantUserId: seed.TenantUserId),
+            seed.PlatformUserId, "Tester");
+        Assert.True(born.IsOk, born.Error);
+
+        var plain = await service.CreateAsync(
+            new CreateTaskItemRequest("Asignada despues sin correo", seed.ActivityTypeId),
+            seed.PlatformUserId, "Tester");
+        Assert.True(plain.IsOk, plain.Error);
+        var assigned = await service.AssignAsync(plain.Value!.Item.Id, seed.TenantUserId, seed.PlatformUserId, "Tester");
+        Assert.True(assigned.IsOk, assigned.Error);
+
+        Assert.Empty(email.Sent);
+        var notifs = await ctx.Notifications.AsNoTracking()
+            .Where(n => n.RecipientTenantUserId == seed.TenantUserId
+                && n.Kind == Ecorex.Domain.Enums.NotificationKind.TaskAssigned)
+            .ToListAsync();
+        Assert.Equal(2, notifs.Count);
+    }
+
     // ---- Helpers ----
 
     /// <summary>Construye el servicio con el motor de flujos real y broadcaster no-op (sin SignalR).</summary>

@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-01 - Toggle por tenant: correos de tarea asignada / nueva actividad del proceso (rama feat/notify-task-email-toggle)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5). CON migracion dual AddTenantNotifyTaskAssignmentByEmail (solo ADD COLUMN, default true).
+- **Hecho**: Tenant.NotifyTaskAssignmentByEmail (default true; filas existentes = true por la migracion). TaskItemService gatea SOLO el envio por correo en CreateAsync y AssignAsync (incluye "nueva actividad del proceso"); la notificacion in-app (TaskAssigned) y el badge SignalR no cambian. Interruptor "Avisos de tareas por correo" en Mi cuenta, dentro de la tarjeta SMTP (guarda al cambiar), via ITenantEmailConfigService.Get/SetTaskAssignmentEmailEnabledAsync.
+- **Puerta**: build Release OK; has-pending-model-changes PG y SQL Server sin cambios; migracion aplicada en BD COPIA local (11 tenants quedan en true); Domain 35/35, Application 1983/1983, SuperAdmin 371/371; integracion TaskCore 32/32 en PG (prueba nueva TenantToggleOff_SuppressesAssignmentEmail_ButKeepsInAppNotification).
+- **Siguiente**: integrar con la proxima entrega del usuario y desplegar con su OK; luego apagar el toggle en EPRING desde Mi cuenta (lo hace el admin del tenant o con OK del usuario).
+
 ## 2026-12-01 - Integracion: Conciliador DIAN - filtros rapidos - v0.16.428 (rama feat/conciliador-filtros-rapidos fc054fa8)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion (defecto de empresa en tenant_configurations).

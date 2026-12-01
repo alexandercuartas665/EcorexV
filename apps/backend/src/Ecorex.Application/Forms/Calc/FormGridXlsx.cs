@@ -17,7 +17,7 @@ public static class FormGridXlsx
 
     /// <summary>Columnas capturables (no calculadas): las unicas que se piden en plantilla / importacion.</summary>
     private static List<FormGridColumn> Capturable(IReadOnlyList<FormGridColumn> columns)
-        => columns.Where(c => c.Calc is null).ToList();
+        => columns.Where(c => c.Calc is null && !c.IsActivities).ToList();
 
     /// <summary>
     /// Exporta los datos actuales de la tabla: TODAS las columnas (incluye las calculadas con su
@@ -38,7 +38,9 @@ public static class FormGridXlsx
         {
             for (var c = 0; c < columns.Count; c++)
             {
-                ws.Cell(r, c + 1).Value = row.TryGetValue(columns[c].Id, out var v) ? (v ?? string.Empty) : string.Empty;
+                var raw = row.TryGetValue(columns[c].Id, out var v) ? (v ?? string.Empty) : string.Empty;
+                // ADR-0216: las actividades de la linea se exportan legibles, no como JSON.
+                ws.Cell(r, c + 1).Value = columns[c].IsActivities ? FormGridActivities.Summary(raw) : raw;
             }
             r++;
         }

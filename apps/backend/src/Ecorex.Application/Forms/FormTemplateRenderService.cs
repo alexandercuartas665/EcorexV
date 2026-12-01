@@ -489,6 +489,8 @@ public static class FormTemplateMerge
     private static string FormatCellDisplay(FormGridColumn? col, string? cell)
     {
         if (string.IsNullOrWhiteSpace(cell)) { return string.Empty; }
+        // ADR-0216: columna de actividades -> "1. Capacitacion (2026-12-05, Ana); ..." en vez del JSON crudo.
+        if (col?.IsActivities == true) { return FormGridActivities.Summary(cell); }
         if (col?.Options is { Count: > 0 } opts)
         {
             if (col.IsMultiCheck)

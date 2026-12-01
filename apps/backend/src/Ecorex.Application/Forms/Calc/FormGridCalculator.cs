@@ -52,7 +52,11 @@ public sealed record FormGridColumn(
     // viaja en cada fila (round-trip al guardar), pero NO se pinta al usuario (ni encabezado ni celda) ni se
     // exporta a Excel. Sirve para llevar una CLAVE tecnica por fila -p.ej. la clave de producto de una RFQ- sin
     // que el proveedor la vea o la altere. False = columna normal (comportamiento previo).
-    bool Hidden = false)
+    bool Hidden = false,
+    // Columna de ACTIVIDADES por linea (Kind="activities", ADR-0216): campo del formulario (o del formulario PADRE
+    // cuando la grilla vive en un modal de gestion) cuyo valor precarga la "Asignacion" de una actividad nueva
+    // (ej. "asesor"). Null = se precarga con el nombre del usuario en sesion.
+    string? AssigneeFrom = null)
 {
     /// <summary>La columna captura de una lista fija (Select).</summary>
     public bool IsSelect => string.Equals(Kind, "select", StringComparison.OrdinalIgnoreCase);
@@ -66,6 +70,10 @@ public sealed record FormGridColumn(
 
     /// <summary>La columna es CONSECUTIVA (auto-numerada por posicion de fila): read-only, se guarda para imprimir.</summary>
     public bool IsSeq => string.Equals(Kind, "seq", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>La columna lleva el plan de ACTIVIDADES de la linea (ADR-0216): la celda es un arreglo JSON
+    /// de <see cref="FormGridActivity"/>; se edita con un desplegable + mini formulario, no con un input.</summary>
+    public bool IsActivities => string.Equals(Kind, "activities", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>La columna captura una FECHA (input type=date; se guarda en ISO "yyyy-MM-dd").</summary>
     public bool IsDate => string.Equals(Kind, "date", StringComparison.OrdinalIgnoreCase);
@@ -164,6 +172,8 @@ public static class FormGridCalculator
                 var groupRender = el.TryGetProperty("groupRender", out var pgr) && pgr.ValueKind == JsonValueKind.True;
                 // Columna oculta: se conserva el valor por fila pero no se pinta ni se exporta (clave tecnica).
                 var hidden = el.TryGetProperty("hidden", out var phid) && phid.ValueKind == JsonValueKind.True;
+                // ADR-0216: campo que precarga la "Asignacion" de las actividades de la linea.
+                var assigneeFrom = el.TryGetProperty("assigneeFrom", out var paf) && paf.ValueKind == JsonValueKind.String ? paf.GetString() : null;
                 List<FormOption>? options = null;
                 if (el.TryGetProperty("options", out var po) && po.ValueKind == JsonValueKind.Array)
                 {
@@ -174,7 +184,9 @@ public static class FormGridCalculator
                         var oid = oe.TryGetProperty("id", out var poid) ? poid.GetString() : null;
                         if (string.IsNullOrWhiteSpace(oid)) { continue; }
                         var olabel = oe.TryGetProperty("label", out var pol) ? pol.GetString() ?? oid : oid;
-                        options.Add(new FormOption(oid!, olabel));
+                        // desc: ayuda de la opcion (la usa el catalogo de actividades, ADR-0216). Opcional.
+                        var odesc = oe.TryGetProperty("desc", out var pod) && pod.ValueKind == JsonValueKind.String ? pod.GetString() : null;
+                        options.Add(new FormOption(oid!, olabel, null, string.IsNullOrWhiteSpace(odesc) ? null : odesc));
                     }
                 }
 
@@ -212,7 +224,8 @@ public static class FormGridCalculator
                     pills,
                     min,
                     string.IsNullOrWhiteSpace(seq) ? null : seq.Trim().ToLowerInvariant(),
-                    hidden));
+                    hidden,
+                    string.IsNullOrWhiteSpace(assigneeFrom) ? null : assigneeFrom.Trim()));
             }
         }
         catch (JsonException) { /* columnas invalidas: tabla vacia */ }

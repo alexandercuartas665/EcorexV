@@ -680,3 +680,109 @@
 .dfr-fs.fs-vcolor ::deep .form-control { color: var(--fs-v-color); }
 .dfr-fs.fs-vsize ::deep input[type=checkbox], .dfr-fs.fs-vsize ::deep input[type=radio] { width: var(--fs-v-size); height: var(--fs-v-size); }
 .dfr-fs.fs-vcolor ::deep input[type=checkbox], .dfr-fs.fs-vcolor ::deep input[type=radio] { accent-color: var(--fs-v-color); }
+
+/* ===== ADR-0216: ACTIVIDADES por linea (columna "activities") y PUNTAJE en vivo (Heading con "score") =====
+   Tokens tomados de la maqueta aprobada CONTACTO CLIENTE (act-item, chip, lead-score, modal-actividad). */
+.dfr-acts { display: flex; flex-direction: column; min-width: 0; }
+.dfr-acts-list { display: flex; flex-direction: column; gap: .25rem; margin-top: .4rem; }
+.dfr-act-item {
+    display: inline-flex; align-items: center; gap: .35rem; align-self: flex-start; max-width: 100%;
+    background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;
+    border-radius: .6rem; padding: .22rem .3rem .22rem .28rem;
+    font-size: .7rem; font-weight: 600; cursor: default;
+}
+.dfr-act-item-n {
+    width: 1.15rem; height: 1.15rem; border-radius: .35rem; background: #047857; color: #fff;
+    font-size: .62rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex: none;
+}
+.dfr-act-item-txt { max-width: 10.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dfr-act-mini {
+    border: 0; background: transparent; cursor: pointer; width: 1.25rem; height: 1.25rem; border-radius: .45rem;
+    display: inline-flex; align-items: center; justify-content: center; color: #059669; flex: none; padding: 0;
+    transition: all .15s ease;
+}
+.dfr-act-mini svg { width: .75rem; height: .75rem; }
+.dfr-act-mini:hover { background: #d1fae5; color: #047857; }
+.dfr-act-mini.danger:hover { background: #fee2e2; color: #e11d48; }
+
+/* Mini formulario (segundo nivel: por encima del modal de gestion, que usa z-index 1200). */
+.dfr-act-overlay {
+    position: fixed; inset: 0; z-index: 1300; background: rgba(15, 23, 42, .35); backdrop-filter: blur(3px);
+    display: flex; align-items: flex-start; justify-content: center; padding: 0 1rem; overflow-y: auto;
+}
+.dfr-act-panel {
+    position: relative; width: 100%; max-width: 34rem; background: #fff; border-radius: 1.5rem;
+    box-shadow: 0 45px 90px -25px rgba(15, 23, 42, .55); margin: 1.5rem 0 3rem;
+    animation: dfrActIn .28s cubic-bezier(.4, 0, .2, 1) both;
+}
+@keyframes dfrActIn { from { opacity: 0; transform: translateY(16px) scale(.985); } to { opacity: 1; transform: none; } }
+.dfr-act-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+    padding: 1.1rem 1.35rem; border-bottom: 1px solid #f1f5f9; background: #fff; border-radius: 1.5rem 1.5rem 0 0;
+}
+.dfr-act-head-main { display: flex; align-items: flex-start; gap: .75rem; min-width: 0; }
+.dfr-act-head-side { display: flex; align-items: center; gap: .5rem; flex: none; }
+.dfr-act-icon {
+    width: 2.5rem; height: 2.5rem; border-radius: .75rem; background: #059669; color: #fff; flex: none;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, .1);
+}
+.dfr-act-icon svg { width: 1.25rem; height: 1.25rem; }
+.dfr-act-titles { min-width: 0; }
+.dfr-act-titles h3 { margin: 0; font-size: 1.125rem; font-weight: 700; color: #0f172a; line-height: 1.25; }
+.dfr-act-titles p { margin: .125rem 0 0; font-size: .75rem; color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dfr-act-chip {
+    display: inline-flex; align-items: center; font-size: .68rem; font-weight: 600; padding: .22rem .6rem;
+    border-radius: 999px; border: 1px solid #e2e8f0; background: #f8fafc; color: #475569; letter-spacing: .02em;
+}
+.dfr-act-chip.ok { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+.dfr-act-x {
+    width: 2.25rem; height: 2.25rem; border-radius: .75rem; border: 0; background: #f1f5f9; color: #64748b;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all .15s ease;
+}
+.dfr-act-x svg { width: 1rem; height: 1rem; }
+.dfr-act-x:hover { background: #e2e8f0; color: #0f172a; }
+.dfr-act-body { padding: 1.35rem; display: flex; flex-direction: column; gap: 1.5rem; }
+.dfr-act-info { display: flex; align-items: flex-start; gap: .75rem; border-radius: 1rem; border: 1px solid #a7f3d0; background: rgba(236, 253, 245, .6); padding: 1rem; }
+.dfr-act-num {
+    width: 1.85rem; height: 1.85rem; border-radius: .55rem; background: #047857; color: #fff; flex: none;
+    font-size: .72rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+}
+.dfr-act-info-t { margin: 0; font-size: .875rem; font-weight: 700; color: #064e3b; }
+.dfr-act-info-d { margin: .125rem 0 0; font-size: .75rem; color: #475569; }
+.dfr-act-label { display: block; font-size: .8125rem; font-weight: 600; color: #334155; margin-bottom: .4rem; letter-spacing: -.01em; }
+.dfr-act-req { color: #f43f5e; font-weight: 700; }
+.dfr-act-grid2 { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
+@media (min-width: 640px) { .dfr-act-grid2 { grid-template-columns: 1fr 1fr; } }
+.dfr-act-foot {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: 1rem 1.35rem;
+    border-top: 1px solid #f1f5f9; background: #f8fafc; border-radius: 0 0 1.5rem 1.5rem;
+}
+.dfr-act-status { margin-right: auto; font-size: .75rem; color: #94a3b8; }
+.dfr-act-status.err { color: #e11d48; font-weight: 600; }
+.dfr-act-btn {
+    display: inline-flex; align-items: center; gap: .4rem; font-size: .8125rem; font-weight: 600;
+    padding: .5rem .9rem; border-radius: .7rem; cursor: pointer; transition: all .16s ease;
+}
+.dfr-act-btn svg { width: .875rem; height: .875rem; }
+.dfr-act-btn.ghost { border: 1px solid #e2e8f0; background: #fff; color: #475569; }
+.dfr-act-btn.ghost:hover { background: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
+.dfr-act-btn.dark { padding: .55rem 1.35rem; border: 1px solid #0f172a; background: #0f172a; color: #fff; }
+.dfr-act-btn.dark:hover { background: #1e293b; transform: translateY(-1px); box-shadow: 0 10px 20px -12px rgba(15, 23, 42, .8); }
+
+/* Badge del PUNTAJE junto al titulo del Heading (BANT: "x / 4" + Lead Caliente/Tibio/Frio). */
+.dfr-score-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.dfr-score-head .dfr-heading { margin-bottom: 0; }
+.dfr-score-chips { display: flex; align-items: center; gap: .5rem; }
+.dfr-score-count {
+    display: inline-flex; align-items: center; font-size: .68rem; font-weight: 600; padding: .22rem .6rem;
+    border-radius: 999px; border: 1px solid #e2e8f0; background: #f8fafc; color: #475569; letter-spacing: .02em;
+}
+.dfr-score-count.ok { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+.dfr-score-badge {
+    display: inline-flex; align-items: center; gap: .35rem; font-size: .75rem; font-weight: 700; padding: .4rem .75rem;
+    border-radius: 999px; border: 1px solid #e2e8f0; background: #f8fafc; color: #475569; white-space: nowrap;
+}
+.dfr-score-badge.hot { background: #fff1f2; border-color: #fecdd3; color: #be123c; }
+.dfr-score-badge.warm { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+.dfr-score-badge.cold { background: #f0f9ff; border-color: #bae6fd; color: #0369a1; }
+.dfr-score-badge.ok { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }

@@ -371,7 +371,77 @@ else
             </div>
             <DynamicFormRenderer DefinitionId="gestionDef" ResponseId="gestionResp" Mode="FormRenderMode.Fill"
                                  SubmittedByTenantUserId="SubmittedByTenantUserId" AmbientTenantId="AmbientTenantId"
-                                 ShowHeader="false" OnSubmitted="@(_ => OnGestionSubmittedAsync())" />
+                                 ShowHeader="false" ParentValues="_values" OnSubmitted="@(_ => OnGestionSubmittedAsync())" />
+        </div>
+    </div>
+}
+
+@* ===== Mini formulario de ACTIVIDAD de una linea (ADR-0216): segundo nivel, encima del modal de gestion ===== *@
+@if (_actOpen && _actOption is { } actOpt)
+{
+    <div class="dfr-act-overlay" @onclick="CloseActivity">
+        <div class="dfr-act-panel" role="dialog" aria-modal="true" @onclick:stopPropagation="true">
+            <div class="dfr-act-head">
+                <div class="dfr-act-head-main">
+                    <span class="dfr-act-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+                    </span>
+                    <div class="dfr-act-titles">
+                        <h3>Actividad @_actN &middot; @actOpt.Label</h3>
+                        <p>@(string.IsNullOrWhiteSpace(_actLineLabel) ? "Linea sin descripcion del detalle" : "Linea: " + _actLineLabel)</p>
+                    </div>
+                </div>
+                <div class="dfr-act-head-side">
+                    <span class="dfr-act-chip @(_actExisting ? "ok" : null)">@(_actExisting ? "Asignada" : "Nueva")</span>
+                    <button type="button" class="dfr-act-x" aria-label="Cerrar" @onclick="CloseActivity">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="dfr-act-body">
+                <div class="dfr-act-info">
+                    <span class="dfr-act-num">@_actN</span>
+                    <div>
+                        <p class="dfr-act-info-t">@actOpt.Label</p>
+                        <p class="dfr-act-info-d">@(string.IsNullOrWhiteSpace(actOpt.Desc) ? "Actividad comercial del plan de seguimiento." : actOpt.Desc)</p>
+                    </div>
+                </div>
+                <div>
+                    <label class="dfr-act-label">Objetivo de la actividad <span class="dfr-act-req">*</span></label>
+                    <textarea rows="4" class="form-control" placeholder="Que se busca lograr con esta actividad..."
+                              disabled="@_actReadOnly" @bind="_actObjetivo" @bind:event="oninput"></textarea>
+                </div>
+                <div class="dfr-act-grid2">
+                    <div>
+                        <label class="dfr-act-label">Fecha de realizacion <span class="dfr-act-req">*</span></label>
+                        <input type="date" class="form-control form-control-sm" disabled="@_actReadOnly" value="@_actFecha"
+                               @onchange="@(e => _actFecha = e.Value?.ToString())" />
+                    </div>
+                    <div>
+                        <label class="dfr-act-label">Asignacion</label>
+                        <input type="text" class="form-control form-control-sm" placeholder="Responsable de ejecutarla"
+                               disabled="@_actReadOnly" @bind="_actAsignacion" @bind:event="oninput" />
+                    </div>
+                </div>
+            </div>
+            <div class="dfr-act-foot">
+                <span class="dfr-act-status @(_actError is null ? null : "err")">@_actError</span>
+                @if (_actExisting && !_actReadOnly)
+                {
+                    <button type="button" class="dfr-act-btn ghost" @onclick="RemoveActivityFromModalAsync">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        Quitar actividad
+                    </button>
+                }
+                <button type="button" class="dfr-act-btn ghost" @onclick="CloseActivity">@(_actReadOnly ? "Cerrar" : "Cancelar")</button>
+                @if (!_actReadOnly)
+                {
+                    <button type="button" class="dfr-act-btn dark" @onclick="SaveActivityAsync">
+                        @(_actExisting ? "Actualizar actividad" : "Asignar actividad")
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+                    </button>
+                }
+            </div>
         </div>
     </div>
 }
@@ -444,6 +514,9 @@ else
     /// El mismo formulario se reusa en varios lados y cada uno oculta lo que no aplica. Null/vacio = muestra todo.</summary>
     [Parameter] public IReadOnlyList<Guid>? HiddenContainerIds { get; set; }
     [Parameter] public bool ShowHeader { get; set; } = true;
+    /// <summary>Valores del formulario PADRE cuando este renderer es el hijo de un modal de gestion (ADR-0085).
+    /// Solo lectura: lo usa la columna de actividades (ADR-0216) para precargar la asignacion (ej. el asesor).</summary>
+    [Parameter] public IReadOnlyDictionary<string, string?>? ParentValues { get; set; }
     /// <summary>
     /// Cuando el host lo activa (pagina de llenado /f, modulo /m, vista previa del disenador), el
     /// renderer fija el ancho de su tarjeta segun FormDefinition.CardLayout (Normal/Ancho/Completo).
@@ -1067,7 +1140,32 @@ else
                     <div class="dfr-spacer" style="height:@(int.TryParse(q.DefaultValue, out var h) && h > 0 ? h : 24)px"></div>
                     break;
                 case FormControlType.Heading:
-                    <h4 class="dfr-heading">@Prefixed(q)</h4>
+                    @if (ScoreConfigOf(q) is { } scoreCfg)
+                    {
+                        @* ADR-0216: PUNTAJE en vivo (p.ej. calificacion BANT del modal de Leads). El badge se calcula
+                           con los valores actuales; el servidor lo recalcula al guardar y lo escribe en su destino. *@
+                        var sc = ComputeScore(scoreCfg);
+                        <div class="dfr-score-head">
+                            <h4 class="dfr-heading">@Prefixed(q)</h4>
+                            <div class="dfr-score-chips">
+                                <span class="dfr-score-count @(sc.Complete ? "ok" : null)">@sc.Answered / @sc.Total</span>
+                                <span class="dfr-score-badge @ScoreToneClass(sc.Band?.Tone)">
+                                    @if (sc.Band is { } band)
+                                    {
+                                        @ScoreToneIcon(band.Tone)@band.Label<text> &middot; </text>@sc.Score<text>/</text>@sc.Max
+                                    }
+                                    else
+                                    {
+                                        @FormScoreBadge.BadgeText(sc)
+                                    }
+                                </span>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <h4 class="dfr-heading">@Prefixed(q)</h4>
+                    }
                     @if (!string.IsNullOrWhiteSpace(q.Caption))
                     {
                         <p class="dfr-caption">@q.Caption</p>
@@ -2814,6 +2912,7 @@ else
     private static int GridColWidth(FormGridColumn col, bool isFirst)
     {
         if (col.Width is int w) { return w; }
+        if (col.IsActivities) { return 260; }
         if (col.Calc is not null) { return 110; }
         if (col.IsSelect) { return 130; }
         if (isFirst) { return 200; }
@@ -3086,7 +3185,7 @@ else
                         @foreach (var col in columns)
                         {
                             var colId = col.Id;
-                            @if (col.IsGestion)
+                            @if (col.IsGestion || col.IsActivities)
                             {
                                 <th><span class="dfr-th-label">@col.Label</span></th>
                             }
@@ -3175,6 +3274,11 @@ else
                                     {
                                         @* Columna de GESTIONES (ADR-0085): pildoras que abren subformularios ligados a la fila. *@
                                         @RenderGestionCell(q, rowIndex, col, rows[rowIndex])
+                                    }
+                                    else if (col.IsActivities)
+                                    {
+                                        @* ADR-0216: plan de ACTIVIDADES de la linea (desplegable + mini formulario). *@
+                                        @RenderActivitiesCell(q, rowIndex, col, rows[rowIndex], cell)
                                     }
                                     else if (colExtras?.Signature is { } sigCfg)
                                     {
@@ -3964,6 +4068,234 @@ else
         await InvokeAsync(StateHasChanged);
     }
 
+    // ---- ACTIVIDADES por linea (ADR-0216) ----
+    // La celda de la columna "activities" guarda un arreglo JSON de FormGridActivity (ver FormGridActivities).
+    // El desplegable ofrece solo las actividades AUN no asignadas a la linea; elegir una abre el mini formulario
+    // (objetivo + fecha obligatorios, asignacion precargada) y al guardar queda listada debajo, con ojo (ver o
+    // editar) y equis (retirar: vuelve al desplegable). Todo pasa por SetGridCell -> mismo guardado de la grilla.
+    private bool _actOpen;
+    private bool _actReadOnly;
+    private bool _actExisting;
+    private FormQuestionDto? _actQ;
+    private int _actRow;
+    private string? _actColId;
+    private FormOption? _actOption;
+    private int _actN;
+    private string? _actObjetivo;
+    private string? _actFecha;
+    private string? _actAsignacion;
+    private string? _actTs;
+    private string? _actError;
+    private string? _actLineLabel;
+    // Se incrementa al elegir: re-crea el <select> (via @key) para que vuelva a "Agregar actividad...".
+    private int _actPickNonce;
+
+    private RenderFragment RenderActivitiesCell(FormQuestionDto q, int rowIndex, FormGridColumn col,
+        IReadOnlyDictionary<string, string?> row, string? cell) => __builder =>
+    {
+        var assigned = FormGridActivities.Parse(cell);
+        var available = FormGridActivities.Available(col, cell);
+        <div class="dfr-acts">
+            @if (!IsDisabled)
+            {
+                @if (available.Count > 0)
+                {
+                    <select @key="@($"{q.FieldCode}-{rowIndex}-{_actPickNonce}")" class="form-control form-control-sm"
+                            title="Elegir una actividad de la lista"
+                            @onchange="@(e => OnPickActivity(q, rowIndex, col, e.Value?.ToString()))">
+                        <option value="" selected>Agregar actividad...</option>
+                        @foreach (var (n, opt) in available)
+                        {
+                            <option value="@opt.Id">@n. @opt.Label</option>
+                        }
+                    </select>
+                }
+                else
+                {
+                    <select class="form-control form-control-sm" disabled><option>Todas asignadas</option></select>
+                }
+            }
+            @if (assigned.Count > 0)
+            {
+                <div class="dfr-acts-list">
+                    @foreach (var a in assigned)
+                    {
+                        var act = a;
+                        var tip = $"{act.N}. {act.Label} - {(string.IsNullOrWhiteSpace(act.Fecha) ? "sin fecha" : act.Fecha)}{(string.IsNullOrWhiteSpace(act.Asignacion) ? "" : " - " + act.Asignacion)}";
+                        <span class="dfr-act-item" title="@tip">
+                            <span class="dfr-act-item-n">@act.N</span>
+                            <span class="dfr-act-item-txt">@act.Label</span>
+                            <button type="button" class="dfr-act-mini" title="Ver o editar"
+                                    @onclick="@(() => OpenActivity(q, rowIndex, col, act.Id))">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                            </button>
+                            @if (!IsDisabled)
+                            {
+                                <button type="button" class="dfr-act-mini danger" title="Quitar actividad"
+                                        @onclick="@(() => RemoveActivityAsync(q, rowIndex, col.Id, act))">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                                </button>
+                            }
+                        </span>
+                    }
+                </div>
+            }
+        </div>
+    };
+
+    private void OnPickActivity(FormQuestionDto q, int rowIndex, FormGridColumn col, string? optionId)
+    {
+        _actPickNonce++;   // si se cancela el mini formulario, la opcion sigue disponible en el desplegable
+        if (!string.IsNullOrWhiteSpace(optionId)) { OpenActivity(q, rowIndex, col, optionId!); }
+    }
+
+    private void OpenActivity(FormQuestionDto q, int rowIndex, FormGridColumn col, string optionId)
+    {
+        var rows = GridRowsOf(q);
+        if (rowIndex < 0 || rowIndex >= rows.Count) { return; }
+        var catalog = FormGridActivities.CatalogOf(col);
+        var idx = -1;
+        for (var i = 0; i < catalog.Count; i++)
+        {
+            if (string.Equals(catalog[i].Id, optionId, StringComparison.Ordinal)) { idx = i; break; }
+        }
+        var existing = FormGridActivities.Parse(rows[rowIndex].GetValueOrDefault(col.Id))
+            .FirstOrDefault(a => string.Equals(a.Id, optionId, StringComparison.Ordinal));
+        if (idx < 0 && existing is null) { return; }
+
+        _actQ = q;
+        _actRow = rowIndex;
+        _actColId = col.Id;
+        // Una actividad guardada cuyo id ya no esta en el catalogo se sigue mostrando con su foto (label/n).
+        _actOption = idx >= 0 ? catalog[idx] : new FormOption(existing!.Id, existing.Label);
+        _actN = idx >= 0 ? idx + 1 : existing!.N;
+        _actExisting = existing is not null;
+        _actReadOnly = IsDisabled;
+        _actObjetivo = existing?.Objetivo;
+        _actFecha = existing?.Fecha;
+        _actAsignacion = existing is not null ? existing.Asignacion : DefaultActivityAssignee(col);
+        _actTs = existing?.Ts;
+        _actError = null;
+        // Subtitulo: el texto de la primera columna capturable de la linea (en el detalle, la descripcion).
+        var firstCol = GridColumnsOf(q).FirstOrDefault(c => !c.Hidden && !c.IsActivities && !c.IsGestion && c.Calc is null && !c.IsSeq);
+        _actLineLabel = firstCol is null ? null : rows[rowIndex].GetValueOrDefault(firstCol.Id)?.Trim();
+        _actOpen = true;
+    }
+
+    /// <summary>Asignacion por defecto: el campo "assigneeFrom" de este formulario o, si es el hijo de una
+    /// gestion, del formulario PADRE (ej. el asesor comercial); si no hay, el usuario en sesion.</summary>
+    private string? DefaultActivityAssignee(FormGridColumn col)
+    {
+        if (col.AssigneeFrom is { Length: > 0 } field)
+        {
+            if (_values.TryGetValue(field, out var own) && !string.IsNullOrWhiteSpace(own)) { return own; }
+            if (ParentValues is not null && ParentValues.TryGetValue(field, out var pv) && !string.IsNullOrWhiteSpace(pv)) { return pv; }
+        }
+        return _currentUserName;
+    }
+
+    private void CloseActivity()
+    {
+        _actOpen = false;
+        _actQ = null;
+        _actColId = null;
+        _actOption = null;
+        _actError = null;
+    }
+
+    private async Task SaveActivityAsync()
+    {
+        if (_actQ is not { } q || _actColId is not { } colId || _actOption is not { } opt || _actReadOnly) { return; }
+        var err = FormGridActivities.Validate(_actObjetivo, _actFecha);
+        if (err is not null) { _actError = err; return; }
+        var rows = GridRowsOf(q);
+        if (_actRow < 0 || _actRow >= rows.Count) { CloseActivity(); return; }
+        var activity = new FormGridActivity(
+            opt.Id, _actN, opt.Label, _actObjetivo!.Trim(), _actFecha,
+            string.IsNullOrWhiteSpace(_actAsignacion) ? null : _actAsignacion.Trim(),
+            _actTs ?? DateTime.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
+        var newCell = FormGridActivities.Upsert(rows[_actRow].GetValueOrDefault(colId), activity);
+        var row = _actRow;
+        CloseActivity();
+        await SetGridCell(q, row, colId, newCell);
+    }
+
+    private async Task RemoveActivityFromModalAsync()
+    {
+        if (_actQ is not { } q || _actColId is not { } colId || _actOption is not { } opt) { return; }
+        var row = _actRow;
+        var activity = new FormGridActivity(opt.Id, _actN, opt.Label, null, null, null, null);
+        CloseActivity();
+        await RemoveActivityAsync(q, row, colId, activity);
+    }
+
+    private async Task RemoveActivityAsync(FormQuestionDto q, int rowIndex, string colId, FormGridActivity activity)
+    {
+        if (IsDisabled) { return; }
+        if (!await JS.InvokeAsync<bool>("confirm", $"Quitar la actividad {activity.N} ({activity.Label}) de esta linea?")) { return; }
+        var rows = GridRowsOf(q);
+        if (rowIndex < 0 || rowIndex >= rows.Count) { return; }
+        await SetGridCell(q, rowIndex, colId, FormGridActivities.Remove(rows[rowIndex].GetValueOrDefault(colId), activity.Id));
+    }
+
+    // ---- PUNTAJE en vivo (ADR-0216) ----
+    // Config por Heading (cache por id de pregunta: el OptionsJson no cambia mientras se llena).
+    private readonly Dictionary<Guid, FormScoreConfig?> _scoreCfgCache = new();
+
+    private FormScoreConfig? ScoreConfigOf(FormQuestionDto q)
+    {
+        if (q.ControlType != FormControlType.Heading) { return null; }
+        if (!_scoreCfgCache.TryGetValue(q.Id, out var cfg))
+        {
+            cfg = FormScoreBadge.Parse(q.OptionsJson);
+            _scoreCfgCache[q.Id] = cfg;
+        }
+        return cfg;
+    }
+
+    private FormScoreResult ComputeScore(FormScoreConfig cfg)
+        => FormScoreBadge.Compute(
+            cfg,
+            code => _values.GetValueOrDefault(code),
+            code => _definition?.Questions.FirstOrDefault(x => string.Equals(x.FieldCode, code, StringComparison.Ordinal)) is { } cq
+                ? FormFieldValidator.ParseOptions(cq.OptionsJson) : Array.Empty<FormOption>());
+
+    /// <summary>Escribe en vivo la franja (y el puntaje, si se configuro) en sus campos destino, para que el
+    /// usuario vea el estado y el borrador lo guarde. El servidor lo recalcula igual al guardar.</summary>
+    private void ApplyScores()
+    {
+        if (_definition is null) { return; }
+        foreach (var hq in _definition.Questions)
+        {
+            if (ScoreConfigOf(hq) is not { } cfg) { continue; }
+            var result = ComputeScore(cfg);
+            foreach (var (field, val) in FormScoreBadge.Outputs(cfg, result))
+            {
+                if (_definition.Questions.Any(x => string.Equals(x.FieldCode, field, StringComparison.Ordinal)))
+                {
+                    _values[field] = val;
+                }
+            }
+        }
+    }
+
+    private static string? ScoreToneClass(string? tone) => tone switch
+    {
+        "hot" => "hot",
+        "warm" => "warm",
+        "cold" => "cold",
+        "ok" => "ok",
+        _ => null,
+    };
+
+    private static MarkupString ScoreToneIcon(string? tone) => tone switch
+    {
+        "hot" => new MarkupString("&#x1F525; "),
+        "warm" => new MarkupString("&#x1F321;&#xFE0F; "),
+        "cold" => new MarkupString("&#x2744;&#xFE0F; "),
+        _ => new MarkupString(string.Empty),
+    };
+
     private void CloseGestion()
     {
         _gestionOpen = false;
@@ -4683,6 +5015,7 @@ else
         _dirty = true;
         RecomputeGrids();
         RecomputeCalculatedFields();
+        ApplyScores();
         ValidateField(q);
         await DispatchFieldRulesAsync(q);
     }

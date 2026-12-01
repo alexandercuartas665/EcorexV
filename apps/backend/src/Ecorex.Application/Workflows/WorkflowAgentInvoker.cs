@@ -1091,12 +1091,12 @@ public sealed class WorkflowAgentInvoker : IWorkflowAgentInvoker
     }
 
     /// <summary>Decodifica las columnas CAPTURABLES de un GridDetail para el esquema del agente: excluye las
-    /// columnas calculadas/rollup (las recomputa el servidor al guardar) y las de gestion (subformularios por
+    /// columnas calculadas/rollup (las recomputa el servidor al guardar), las de actividades (ADR-0216) y las de gestion (subformularios por
     /// fila, fuera de alcance del llenado automatico). Para columnas de lista expone sus opciones validas.</summary>
     private static object[] GridColumnsSchema(string? optionsJson)
     {
         return FormGridCalculator.ParseColumns(optionsJson)
-            .Where(c => string.IsNullOrWhiteSpace(c.Calc) && !c.IsGestion)
+            .Where(c => string.IsNullOrWhiteSpace(c.Calc) && !c.IsGestion && !c.IsActivities)
             .Select(c => (object)new
             {
                 id = c.Id,
@@ -1170,7 +1170,7 @@ public sealed class WorkflowAgentInvoker : IWorkflowAgentInvoker
             return (null, "el valor debe ser un arreglo de filas [{columna: valor}, ...]");
         }
         var columns = FormGridCalculator.ParseColumns(optionsJson)
-            .Where(c => string.IsNullOrWhiteSpace(c.Calc) && !c.IsGestion)
+            .Where(c => string.IsNullOrWhiteSpace(c.Calc) && !c.IsGestion && !c.IsActivities)
             .ToList();
         if (columns.Count == 0)
         {

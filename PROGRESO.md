@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-11-30 - CONTACTO CLIENTE: actividades por linea del detalle + badge BANT en vivo (ADR-0216, rama feat/contacto-actividades-bant)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5), encargo de ECOREX.formularios_sol. Sin migracion.
+- **Hecho**: (1) nuevo tipo de columna de grid `"type":"activities"`: desplegable con las 11 actividades del plan comercial (o `options` propias), mini formulario de segundo nivel (objetivo y fecha obligatorios, asignacion precargada con `assigneeFrom`, que se busca en el form y en el form PADRE de la gestion via el nuevo parametro `ParentValues`), chips con ojo (ver/editar) y equis (retirar). La celda guarda un arreglo JSON `[{id,n,label,objetivo,fecha,asignacion,ts}]` dentro de la fila (helper puro `FormGridActivities`); impresion y Excel muestran el resumen legible; importacion Excel y llenado por agente la excluyen; el disenador ofrece el tipo y ya no pierde `type` date/activities al re-guardar columnas. (2) Puntaje en vivo por config en un Heading `{"score":{fields,target,bands}}` (helper `FormScoreBadge`): puntos desde el `desc` de la opcion ("25 puntos") o un mapa `points`; badge "x / 4" + franja junto al titulo; escribe la franja en `target` en vivo y el SERVIDOR lo recalcula en cada guardado, DESPUES del escalon de estados (gana sobre el escalon viejo de FRM-CRM-LEAD que escribia 'Inicial'). Validado en local (form de prueba TEST-ACT, solo BD local): badge 90/100 Lead Caliente, estado_lead persistido, asignar/editar/quitar actividad y desplegable sin la ya asignada.
+- **Puerta**: build Release 0 errores; format OK; Domain 35, Application 1951, SuperAdmin 364; Integration PG 480/480 (SQL Server en CI).
+- **Siguiente**: integrar y desplegar SOLO con OK del usuario; luego formularios_sol aplica la config en prod (columna `actividad` de OPP y FRM-CRM-LEAD -> type activities + assigneeFrom asesor; score en `sec_bant`). Item 3 (observaciones en OPP) queda para config de formularios_sol.
+
 ## 2026-11-30 - Integracion: plantillas de correo que no abrian (circuito caido) - v0.16.422 (rama fix/plantillas-correo-abrir-editor f6380dfc)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion.

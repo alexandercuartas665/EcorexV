@@ -655,8 +655,42 @@ public sealed class RequerimientoConfigService : IRequerimientoConfigService
                 .Select(x => new RequerimientoOpcionDto(x.Id, x.Name)).ToListAsync(ct),
             RequerimientoDimension.Referencia => await _db.Items.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name)
                 .Select(x => new RequerimientoOpcionDto(x.Id, (x.Sku != null ? x.Sku + " - " : "") + x.Name)).Take(2000).ToListAsync(ct),
+            RequerimientoDimension.Familia => await ListFamiliasAsync(ct),
             _ => new List<RequerimientoOpcionDto>()
         };
+
+    /// <summary>Familias conocidas: opciones del campo propio "familia" (si es lista), valores ya cargados en las
+    /// necesidades y los usados en reglas. Se identifican por NOMBRE (Clave), sin Guid.</summary>
+    private async Task<List<RequerimientoOpcionDto>> ListFamiliasAsync(CancellationToken ct)
+    {
+        var nombres = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+        void Add(string? v) { if (!string.IsNullOrWhiteSpace(v)) { nombres.Add(v.Trim()); } }
+
+        var def = await _db.RequerimientoFieldDefinitions.AsNoTracking()
+            .Where(d => d.FieldKey == RequerimientoFamilia.FieldKey && d.Scope == "Padre")
+            .Select(d => new { d.Id, d.OptionsJson }).FirstOrDefaultAsync(ct);
+        if (def is not null)
+        {
+            if (!string.IsNullOrWhiteSpace(def.OptionsJson))
+            {
+                try
+                {
+                    foreach (var o in System.Text.Json.JsonSerializer.Deserialize<List<string>>(def.OptionsJson) ?? new()) { Add(o); }
+                }
+                catch (System.Text.Json.JsonException) { /* opciones invalidas: se ignoran */ }
+            }
+            var usados = await _db.RequerimientoFieldValues.AsNoTracking()
+                .Where(v => v.FieldDefinitionId == def.Id && v.Value != null && v.Value != "")
+                .Select(v => v.Value).Distinct().Take(2000).ToListAsync(ct);
+            foreach (var u in usados) { Add(u); }
+        }
+        var enReglas = await _db.RequerimientoProveedorReglas.AsNoTracking()
+            .Where(r => r.Dimension == RequerimientoDimension.Familia)
+            .Select(r => r.ValorDimension).Distinct().ToListAsync(ct);
+        foreach (var r in enReglas) { Add(r); }
+
+        return nombres.Select(n => new RequerimientoOpcionDto(Guid.Empty, n, n)).ToList();
+    }
 
     private async Task<Dictionary<Guid, string>> ValoresCatalogoAsync(RequerimientoDimension dim, List<Guid> ids, CancellationToken ct)
         => dim switch

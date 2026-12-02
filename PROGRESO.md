@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-01 - Integracion: condicion Familia en la matriz de proveedores de Requerimientos - v0.16.431 (rama feat/compras-familia-matriz d3c6ead9)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion (la columna dimension es int). Rama de ECOREX.compras.
+- **Hecho**: RequerimientoDimension.Familia=5 (valor = nombre de la familia vs campo propio 'familia' de la necesidad); NeedDimValuesAsync en GetProveedoresMatrizParaProductoAsync y nuevo SugerirProveedorParaRequerimientoAsync: 'Cotizar a la matriz' y 'Sugerir' sirven para necesidades SIN item (REQMAT de AGRO). ListValoresDimension(Familia) y labels en RequerimientosCompra/RequerimientosConfig.
+- **Puerta (por riesgo)**: build Release OK; whitespace de los archivos tocados OK; Domain 35/35, Application 1997/1997, SuperAdmin 371/371. Integracion filtrada de Requerimientos: NO existen pruebas de integracion del area (el filtro no coincide con ninguna); validado por compras en local 5265.
+- **Siguiente**: tras el deploy, ECOREX.compras carga por SQL en AGRO las 78 reglas Familia->proveedor.
+
 ## 2026-12-01 - Integracion: configurador en cascada con pasos planos/independientes - v0.16.430 (rama feat/cascade-niveles-planos 6093482e)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion. Pedido de ECOREX.formularios_sol (CONTACTO CLIENTE SOLDARCO, prototipo PASOS_OPP).

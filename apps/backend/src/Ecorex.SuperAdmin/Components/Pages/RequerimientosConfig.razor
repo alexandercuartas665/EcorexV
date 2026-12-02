@@ -76,7 +76,7 @@ else
 <div style="display:flex;align-items:center;justify-content:space-between;margin:26px 0 8px;">
     <div>
         <h2 style="font-size:14px;font-weight:700;margin:0;color:var(--ink-2,#4b5563);">Matriz de proveedores</h2>
-        <p class="page-sub" style="margin:2px 0 0;font-size:12px;">Asocia un proveedor del Directorio a una dimension del producto (referencia, marca, subgrupo, grupo o categoria). Al planificar, la regla MAS especifica que aplique sugiere el proveedor.</p>
+        <p class="page-sub" style="margin:2px 0 0;font-size:12px;">Asocia un proveedor del Directorio a una dimension del producto (referencia, marca, subgrupo, grupo o categoria del inventario, o la familia de la necesidad). Al planificar, la regla MAS especifica que aplique sugiere el proveedor.</p>
     </div>
     <button class="btn btn-primary btn-sm" @onclick="() => OpenRegla(null)" disabled="@_busy">+ Nueva regla</button>
 </div>
@@ -282,7 +282,7 @@ else
                         <option value="">(elige un valor)</option>
                         @foreach (var v in _valores)
                         {
-                            <option value="@v.Id">@v.Nombre</option>
+                            <option value="@(v.Clave ?? v.Id.ToString())">@v.Nombre</option>
                         }
                     </select>
                 </label>
@@ -610,6 +610,7 @@ else
         RequerimientoDimension.Subgrupo => "Subgrupo",
         RequerimientoDimension.Grupo => "Grupo",
         RequerimientoDimension.Categoria => "Categoria (tipo)",
+        RequerimientoDimension.Familia => "Familia",
         _ => d.ToString()
     };
 

@@ -399,9 +399,27 @@ public sealed class RequerimientoService : IRequerimientoService
         return map;
     }
 
+    /// <summary>Dimensiones de una NECESIDAD para evaluar la matriz: las de su item del catalogo (si tiene) mas
+    /// su Familia (campo propio "familia"). Asi una necesidad SIN item (p. ej. de una requisicion con articulos
+    /// de un Contenedor) igual encuentra proveedor por familia. Null si no tiene ninguna dimension.</summary>
+    private async Task<Dictionary<Domain.Enums.RequerimientoDimension, string>?> NeedDimValuesAsync(
+        RequerimientoCompra padre, CancellationToken ct)
+    {
+        var map = padre.ItemId is Guid iid
+            ? await ItemDimValuesAsync(iid, ct) ?? new Dictionary<Domain.Enums.RequerimientoDimension, string>()
+            : new Dictionary<Domain.Enums.RequerimientoDimension, string>();
+        var familia = await _db.RequerimientoFieldValues.AsNoTracking()
+            .Where(v => v.OwnerId == padre.Id
+                && v.FieldDefinition!.FieldKey == RequerimientoFamilia.FieldKey && v.FieldDefinition.Scope == "Padre")
+            .Select(v => v.Value).FirstOrDefaultAsync(ct);
+        if (!string.IsNullOrWhiteSpace(familia)) { map[Domain.Enums.RequerimientoDimension.Familia] = familia.Trim(); }
+        return map.Count == 0 ? null : map;
+    }
+
     /// <summary>Una regla aplica si el item cumple TODAS sus condiciones (AND).</summary>
     private static bool ReglaAplica(RequerimientoReglaDto r, IReadOnlyDictionary<Domain.Enums.RequerimientoDimension, string> itemDims)
-        => r.Condiciones.Count > 0 && r.Condiciones.All(c => itemDims.TryGetValue(c.Dimension, out var v) && string.Equals(v, c.Valor, StringComparison.OrdinalIgnoreCase));
+        => r.Condiciones.Count > 0 && r.Condiciones.All(c => itemDims.TryGetValue(c.Dimension, out var v)
+            && string.Equals(v.Trim(), (c.Valor ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Elige la regla ganadora para un item: mas condiciones (mas especifica) gana; a igualdad, menor
     /// Prioridad. Opcionalmente acota a un proveedor y a reglas con vigencia definida.</summary>
@@ -415,8 +433,17 @@ public sealed class RequerimientoService : IRequerimientoService
             .FirstOrDefault();
 
     public async Task<RequerimientoOpcionDto?> SugerirProveedorAsync(Guid itemId, CancellationToken ct = default)
+        => await SugerirPorDimensionesAsync(await ItemDimValuesAsync(itemId, ct), ct);
+
+    public async Task<RequerimientoOpcionDto?> SugerirProveedorParaRequerimientoAsync(Guid requerimientoId, CancellationToken ct = default)
     {
-        var itemDims = await ItemDimValuesAsync(itemId, ct);
+        var padre = await _db.RequerimientosCompra.AsNoTracking().FirstOrDefaultAsync(r => r.Id == requerimientoId, ct);
+        return padre is null ? null : await SugerirPorDimensionesAsync(await NeedDimValuesAsync(padre, ct), ct);
+    }
+
+    private async Task<RequerimientoOpcionDto?> SugerirPorDimensionesAsync(
+        IReadOnlyDictionary<Domain.Enums.RequerimientoDimension, string>? itemDims, CancellationToken ct)
+    {
         if (itemDims is null) { return null; }
         var reglas = await _config.ListReglasAsync(ct);
         var ganadora = MejorRegla(reglas, itemDims);
@@ -1229,8 +1256,9 @@ public sealed class RequerimientoService : IRequerimientoService
     {
         var vacio = (IReadOnlyList<ReglaProveedorResueltoDto>)Array.Empty<ReglaProveedorResueltoDto>();
         var padre = await _db.RequerimientosCompra.AsNoTracking().FirstOrDefaultAsync(r => r.Id == requerimientoId, ct);
-        if (padre?.ItemId is not Guid itemId) { return vacio; }  // la matriz resuelve por dimensiones del item del catalogo
-        var itemDims = await ItemDimValuesAsync(itemId, ct);
+        if (padre is null) { return vacio; }
+        // La matriz resuelve por las dimensiones del item del catalogo (si tiene) y por la Familia de la necesidad.
+        var itemDims = await NeedDimValuesAsync(padre, ct);
         if (itemDims is null) { return vacio; }
 
         var reglas = await _config.ListReglasAsync(ct);

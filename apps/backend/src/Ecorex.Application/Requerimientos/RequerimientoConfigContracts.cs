@@ -3,7 +3,9 @@ using Ecorex.Domain.Enums;
 namespace Ecorex.Application.Requerimientos;
 
 /// <summary>Opcion generica para los selectores de la config (subcategorias, formularios...).</summary>
-public sealed record RequerimientoOpcionDto(Guid Id, string Nombre);
+/// <param name="Clave">Valor a guardar cuando la opcion NO se identifica por Guid (p. ej. la Familia, que se guarda
+/// por nombre). Null = usar <paramref name="Id"/>.</param>
+public sealed record RequerimientoOpcionDto(Guid Id, string Nombre, string? Clave = null);
 
 /// <summary>Un origen de requerimientos configurado (con nombres resueltos para mostrar).</summary>
 public sealed record RequerimientoOrigenDto(

@@ -477,7 +477,14 @@ public sealed class AiProviderClient : IAiProviderClient
                 var argsJson = fn.TryGetProperty("arguments", out var ae)
                     ? (ae.ValueKind == JsonValueKind.String ? ae.GetString() ?? "{}" : ae.GetRawText())
                     : "{}";
-                if (!string.IsNullOrWhiteSpace(name)) { calls.Add(new AiToolCall(id, name, argsJson)); }
+                // Gemini por el endpoint OpenAI-compat devuelve la firma en extra_content.google.thought_signature.
+                string? sig = null;
+                if (tc.TryGetProperty("extra_content", out var ec) && ec.TryGetProperty("google", out var gg)
+                    && gg.TryGetProperty("thought_signature", out var tsg) && tsg.ValueKind == JsonValueKind.String)
+                {
+                    sig = tsg.GetString();
+                }
+                if (!string.IsNullOrWhiteSpace(name)) { calls.Add(new AiToolCall(id, name, argsJson, sig)); }
             }
         }
 
@@ -534,12 +541,22 @@ public sealed class AiProviderClient : IAiProviderClient
                 {
                     role = "assistant",
                     content = m.Text ?? "",
-                    tool_calls = m.ToolCalls.Select(tc => new
-                    {
-                        id = tc.Id,
-                        type = "function",
-                        function = new { name = tc.Name, arguments = tc.ArgumentsJson }
-                    }).ToArray()
+                    // Gemini (OpenAI-compat) exige la firma de razonamiento en extra_content; los demas proveedores
+                    // no reciben ese campo (OpenAI/DeepSeek podrian rechazar claves desconocidas).
+                    tool_calls = m.ToolCalls.Select(tc => provider == AiProvider.Gemini
+                        ? (object)new
+                        {
+                            id = tc.Id,
+                            type = "function",
+                            function = new { name = tc.Name, arguments = tc.ArgumentsJson },
+                            extra_content = new { google = new { thought_signature = GeminiSignature(tc) } }
+                        }
+                        : new
+                        {
+                            id = tc.Id,
+                            type = "function",
+                            function = new { name = tc.Name, arguments = tc.ArgumentsJson }
+                        }).ToArray()
                 });
             }
             else
@@ -602,7 +619,8 @@ public sealed class AiProviderClient : IAiProviderClient
                 if (!string.IsNullOrWhiteSpace(m.Text)) { parts.Add(new { text = m.Text }); }
                 foreach (var tc in m.ToolCalls)
                 {
-                    parts.Add(new { functionCall = new { name = tc.Name, args = ParseSchema(tc.ArgumentsJson) } });
+                    // Gemini con thinking exige la thoughtSignature de cada functionCall al reenviar el historial.
+                    parts.Add(new { functionCall = new { name = tc.Name, args = ParseSchema(tc.ArgumentsJson) }, thoughtSignature = GeminiSignature(tc) });
                 }
                 contents.Add(new { role = "model", parts = parts.ToArray() });
             }
@@ -658,7 +676,8 @@ public sealed class AiProviderClient : IAiProviderClient
                     {
                         var name = fc.TryGetProperty("name", out var ne) ? ne.GetString() ?? "" : "";
                         var argsJson = fc.TryGetProperty("args", out var ae) ? ae.GetRawText() : "{}";
-                        if (!string.IsNullOrWhiteSpace(name)) { calls.Add(new AiToolCall($"call_{idx++}", name, argsJson)); }
+                        var sig = part.TryGetProperty("thoughtSignature", out var tse) && tse.ValueKind == JsonValueKind.String ? tse.GetString() : null;
+                        if (!string.IsNullOrWhiteSpace(name)) { calls.Add(new AiToolCall($"call_{idx++}", name, argsJson, sig)); }
                     }
                 }
             }
@@ -674,6 +693,14 @@ public sealed class AiProviderClient : IAiProviderClient
         }
         return new AiCompletion(true, text, null, inTok, outTok, calls, cachedTok);
     }
+
+    /// <summary>Valor comodin documentado por Google para reenviar una functionCall SIN su firma original (p.ej. el
+    /// historial se reconstruyo desde la BD y la firma no se persiste): evita el HTTP 400 de Gemini con thinking.</summary>
+    internal const string GeminiSkipSignature = "skip_thought_signature_validator";
+
+    /// <summary>Firma a reenviar a Gemini: la real si se conserva; si no, el comodin.</summary>
+    internal static string GeminiSignature(AiToolCall tc)
+        => string.IsNullOrWhiteSpace(tc.ThoughtSignature) ? GeminiSkipSignature : tc.ThoughtSignature!;
 
     // El functionResponse de Gemini exige un OBJETO. Si el resultado de la herramienta ya es un objeto JSON,
     // se usa tal cual; si es un array/escalar o no es JSON, se envuelve en { result: <texto> }.

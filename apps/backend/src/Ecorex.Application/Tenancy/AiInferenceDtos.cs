@@ -33,8 +33,11 @@ public sealed record AiChatResult(bool Ok, string? Text, string? Error, int Inpu
 /// <summary>Definicion de una herramienta que el agente puede invocar: nombre, descripcion y JSON Schema de parametros.</summary>
 public sealed record AiToolSpec(string Name, string? Description, string ParametersJsonSchema);
 
-/// <summary>Una llamada a herramienta solicitada por el modelo: id de correlacion, nombre y argumentos en JSON.</summary>
-public sealed record AiToolCall(string Id, string Name, string ArgumentsJson);
+/// <summary>Una llamada a herramienta solicitada por el modelo: id de correlacion, nombre y argumentos en JSON.
+/// <see cref="ThoughtSignature"/>: firma de razonamiento que Gemini (2.5/3, modelos con thinking) adjunta a cada
+/// functionCall y EXIGE de vuelta en el historial (si falta: HTTP 400 "missing a thought_signature"). Null si el
+/// proveedor no la manda o si la llamada se reconstruyo desde la BD (entonces se envia el valor comodin).</summary>
+public sealed record AiToolCall(string Id, string Name, string ArgumentsJson, string? ThoughtSignature = null);
 
 /// <summary>
 /// Mensaje de una conversacion con herramientas. Role: "user", "assistant"/"model" o "tool".

@@ -100,6 +100,32 @@ public abstract class FormacionModuleTestsBase
     }
 
     [Fact]
+    public async Task Leccion_SegundosMinimos_SePersisteYAcotaElRango()
+    {
+        // Avance automatico: las lecciones que no son video se marcan vistas tras un tiempo minimo en pantalla
+        // configurable por leccion (1..3600 s; fuera de rango o vacio = default de 30 s).
+        var t = await SeedTenantAsync("Formacion Segundos");
+        var admin = await SeedUserAsync(t, "admin");
+        await using var ctx = _fixture.CreateContext(t);
+        var svc = Svc(ctx, t, admin.PlatformUserId, new MemFiles());
+
+        var cursoId = (await svc.GuardarCursoAsync(new GuardarCursoRequest(null, "Curso tiempos", null, null, false, null))).Id!.Value;
+        var m = (await svc.GuardarModuloAsync(new GuardarModuloRequest(cursoId, null, "M1", null))).Id!.Value;
+        var l45 = (await svc.GuardarLeccionAsync(new GuardarLeccionRequest(m, null, "Lectura", null, CursoLeccionTipo.Texto, null, "<p>hola</p>", null, 45))).Id!.Value;
+        var lFuera = (await svc.GuardarLeccionAsync(new GuardarLeccionRequest(m, null, "Manual", null, CursoLeccionTipo.Pdf, null, null, null, 99999))).Id!.Value;
+        var lVideo = (await svc.GuardarLeccionAsync(new GuardarLeccionRequest(m, null, "Video", null, CursoLeccionTipo.Video, null, null, null))).Id!.Value;
+
+        var det = await svc.DetalleAsync(cursoId);
+        var lecciones = det!.Modulos.SelectMany(x => x.Lecciones).ToDictionary(x => x.Id);
+        Assert.Equal(45, lecciones[l45].SegundosMinimos);
+        Assert.Equal(45, lecciones[l45].SegundosParaVista);
+        Assert.False(lecciones[l45].SeMideComoVideo);
+        Assert.Null(lecciones[lFuera].SegundosMinimos);
+        Assert.Equal(CursoLeccion.SegundosMinimosDefault, lecciones[lFuera].SegundosParaVista);
+        Assert.True(lecciones[lVideo].SeMideComoVideo);
+    }
+
+    [Fact]
     public async Task Catalogo_AsignacionesPorUnidadUsuarioYTodos_AvancePersistido()
     {
         var t = await SeedTenantAsync("Formacion Catalogo");

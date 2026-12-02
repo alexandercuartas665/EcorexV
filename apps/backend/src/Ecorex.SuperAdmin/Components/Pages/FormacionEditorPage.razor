@@ -214,6 +214,11 @@ else
                                 </select>
                             </label>
                             <label>Duracion (min)<input type="number" min="0" class="form-control form-control-sm" @bind="_lDuracion" /></label>
+                            @if (_lTipo is not (CursoLeccionTipo.Video or CursoLeccionTipo.VideoEnlace))
+                            {
+                                @* Avance automatico: las lecciones que no son video se marcan vistas tras este tiempo en pantalla. *@
+                                <label title="Segundos que el alumno debe permanecer en la leccion para que quede vista (vacio = @CursoLeccion.SegundosMinimosDefault s). Los videos se marcan al ver el 90%.">Tiempo minimo (s)<input type="number" min="1" max="3600" class="form-control form-control-sm" @bind="_lSegundos" placeholder="@CursoLeccion.SegundosMinimosDefault" /></label>
+                            }
                         </div>
                         <label>Descripcion<textarea class="form-control form-control-sm" rows="2" @bind="_lDescripcion" maxlength="1000"></textarea></label>
                         @if (_lTipo == CursoLeccionTipo.VideoEnlace)
@@ -353,6 +358,7 @@ else
     private CursoLeccionTipo _lTipo;
     private string? _lDescripcion;
     private int? _lDuracion;
+    private int? _lSegundos;
     private string? _lUrl;
     private string? _lContenido;
     private bool _confirmarLeccion;
@@ -421,6 +427,7 @@ else
         _lTipo = l.Tipo;
         _lDescripcion = l.Descripcion;
         _lDuracion = l.DuracionMinutos;
+        _lSegundos = l.SegundosMinimos;
         _lUrl = l.Url;
         _lContenido = l.Contenido;
         _confirmarLeccion = false;
@@ -523,7 +530,7 @@ else
     {
         if (_leccion is null) { return; }
         var l = _leccion;
-        await Op(s => s.GuardarLeccionAsync(new GuardarLeccionRequest(l.ModuloId, l.Id, _lTitulo, _lDescripcion, _lTipo, _lUrl, _lContenido, _lDuracion)),
+        await Op(s => s.GuardarLeccionAsync(new GuardarLeccionRequest(l.ModuloId, l.Id, _lTitulo, _lDescripcion, _lTipo, _lUrl, _lContenido, _lDuracion, _lSegundos)),
             "Leccion guardada.");
         if (_leccion is not null) { Elegir(_leccion); }
     }

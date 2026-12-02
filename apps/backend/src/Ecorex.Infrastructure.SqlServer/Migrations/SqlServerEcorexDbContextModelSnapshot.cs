@@ -5834,6 +5834,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("int")
                         .HasColumnName("orden");
 
+                    b.Property<int?>("SegundosMinimos")
+                        .HasColumnType("int")
+                        .HasColumnName("segundos_minimos");
+
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("tenant_id");

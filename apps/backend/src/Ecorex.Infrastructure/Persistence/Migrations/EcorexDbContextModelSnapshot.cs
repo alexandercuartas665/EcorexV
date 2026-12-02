@@ -5833,6 +5833,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("orden");
 
+                    b.Property<int?>("SegundosMinimos")
+                        .HasColumnType("integer")
+                        .HasColumnName("segundos_minimos");
+
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid")
                         .HasColumnName("tenant_id");

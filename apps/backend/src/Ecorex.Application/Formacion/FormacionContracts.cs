@@ -21,8 +21,15 @@ public sealed record CursoResumenDto(
 public sealed record LeccionDto(
     Guid Id, Guid ModuloId, string Titulo, string? Descripcion, int Orden, CursoLeccionTipo Tipo,
     Guid? ArchivoId, string? ArchivoNombre, string? ArchivoMime, long? ArchivoBytes, string? Url, string? Contenido,
-    string? WizardEntryPath, int? DuracionMinutos)
+    string? WizardEntryPath, int? DuracionMinutos, int? SegundosMinimos = null)
 {
+    /// <summary>Video (subido o YouTube/Vimeo): se marca vista sola al ver el 90% en tiempo real. El resto, por
+    /// tiempo minimo en pantalla (<see cref="SegundosParaVista"/>).</summary>
+    public bool SeMideComoVideo => Tipo is CursoLeccionTipo.Video or CursoLeccionTipo.VideoEnlace;
+
+    /// <summary>Segundos en pantalla para marcar vista una leccion que no es video.</summary>
+    public int SegundosParaVista => SegundosMinimos ?? CursoLeccion.SegundosMinimosDefault;
+
     /// <summary>Binario de la leccion (video/PDF/imagen/archivo), servido con rangos por el modulo.</summary>
     public string? RecursoUrl => ArchivoId is null ? null : $"/formacion/recurso/{Id}";
 
@@ -53,7 +60,8 @@ public sealed record GuardarCursoRequest(Guid? Id, string Titulo, string? Descri
 public sealed record GuardarModuloRequest(Guid CursoId, Guid? Id, string Titulo, string? Descripcion);
 
 public sealed record GuardarLeccionRequest(
-    Guid ModuloId, Guid? Id, string Titulo, string? Descripcion, CursoLeccionTipo Tipo, string? Url, string? Contenido, int? DuracionMinutos);
+    Guid ModuloId, Guid? Id, string Titulo, string? Descripcion, CursoLeccionTipo Tipo, string? Url, string? Contenido, int? DuracionMinutos,
+    int? SegundosMinimos = null);
 
 /// <summary>Asignacion de un curso como obligatorio.</summary>
 public sealed record AsignacionDto(

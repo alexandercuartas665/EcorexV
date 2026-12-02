@@ -135,6 +135,13 @@ public sealed class CursoLeccion : TenantEntity
 
     /// <summary>Duracion estimada en minutos (informativa).</summary>
     public int? DuracionMinutos { get; set; }
+
+    /// <summary>Lecciones que NO son video (PDF, imagen, texto, wizard, archivo): segundos minimos en pantalla para
+    /// marcarla vista sola. Null = <see cref="SegundosMinimosDefault"/>. Los videos se marcan al ver el 90%.</summary>
+    public int? SegundosMinimos { get; set; }
+
+    /// <summary>Tiempo minimo por defecto en pantalla (lecciones que no son video).</summary>
+    public const int SegundosMinimosDefault = 30;
 }
 
 /// <summary>

@@ -15766,6 +15766,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("CondicionesJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("condiciones_json");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -15870,6 +15874,11 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("numeric(18,4)")
                         .HasColumnName("cantidad");
 
+                    b.Property<decimal?>("CantidadOfrecida")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("cantidad_ofrecida");
+
                     b.Property<string>("ClaveProducto")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -15890,13 +15899,32 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(400)")
                         .HasColumnName("descripcion");
 
+                    b.Property<string>("Disponibilidad")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("disponibilidad");
+
+                    b.Property<DateTimeOffset?>("FechaEntrega")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_entrega");
+
                     b.Property<DateTimeOffset?>("FechaRequerida")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("fecha_requerida");
 
+                    b.Property<decimal?>("FleteMonto")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("flete_monto");
+
                     b.Property<Guid?>("ItemId")
                         .HasColumnType("uuid")
                         .HasColumnName("item_id");
+
+                    b.Property<decimal?>("IvaPct")
+                        .HasPrecision(9, 4)
+                        .HasColumnType("numeric(9,4)")
+                        .HasColumnName("iva_pct");
 
                     b.Property<string>("LeadTime")
                         .HasMaxLength(120)
@@ -15907,6 +15935,11 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasMaxLength(160)
                         .HasColumnType("character varying(160)")
                         .HasColumnName("marca");
+
+                    b.Property<string>("ModoEntrega")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("modo_entrega");
 
                     b.Property<string>("Nota")
                         .HasMaxLength(1000)
@@ -15965,6 +15998,68 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_requerimiento_rfq_lineas_tenant_id_rfq_id");
 
                     b.ToTable("requerimiento_rfq_lineas", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.RequerimientoRfqToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<DateTimeOffset?>("LastOpenedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_opened_at");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at");
+
+                    b.Property<Guid>("TaskItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("task_item_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("token");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_requerimiento_rfq_tokens");
+
+                    b.HasIndex("Token")
+                        .IsUnique()
+                        .HasDatabaseName("ix_requerimiento_rfq_tokens_token");
+
+                    b.HasIndex("TenantId", "TaskItemId")
+                        .HasDatabaseName("ix_requerimiento_rfq_tokens_tenant_id_task_item_id");
+
+                    b.ToTable("requerimiento_rfq_tokens", (string)null);
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.RetellAgentMap", b =>

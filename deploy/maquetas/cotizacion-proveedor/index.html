@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cotizacion - AGROMETALICAS</title>
+<!--
+  MAQUETA v2 (no es codigo del producto): herramienta publica para que el PROVEEDOR cotice una RFQ desde el link
+  que le llega por WhatsApp/correo. Estilo visual del proyecto (tokens de deploy/canvas-wizard.html: fondo
+  #F4F6FB, tarjeta blanca, lateral #171d35, acento violeta, boton principal negro como el sistema).
+  Modos: Asistente (paso a paso por producto) y Tabla. Con 1 producto solo asistente.
+  Flete: GLOBAL (un valor para toda la cotizacion) o POR PRODUCTO; entrega: en planta del cliente o recoge el cliente.
+  Disponibilidad parcial pide la cantidad ofrecida. Comparativo anonimo. Datos de ejemplo.
+  Texto ASCII por la convencion del repo: tildes como entidades HTML.
+-->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+:root{
+  --primary:oklch(0.55 0.22 285);--primary-soft:oklch(0.96 0.025 285);--primary-ink:oklch(0.45 0.2 285);
+  --muted:oklch(0.97 0.008 280);--muted-foreground:oklch(0.5 0.025 280);--border:oklch(0.93 0.008 280);
+  --success:oklch(0.62 0.16 155);--success-soft:oklch(0.95 0.04 155);--warn:#B45309;--warn-soft:#FEF3E2;--danger:#E11D48;--danger-soft:#FDE8EF;
+  --gradient-violet:linear-gradient(135deg,oklch(0.6 0.22 285),oklch(0.45 0.24 290));
+  --bg:#F4F6FB;--surface:#FFFFFF;--surface-2:#FAFAFA;--ink:#1B1B1E;--ink-2:#5C5C66;--ink-3:#A2A2AC;
+  --line:rgba(20,20,25,.07);--line-2:rgba(20,20,25,.12);--brand:#1B1B1E;--side:#171d35;
+  --sh-sm:0 1px 2px rgba(20,20,25,.05);--sh-card:0 12px 35px rgba(26,38,70,.08);--rad:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Hanken Grotesk','Plus Jakarta Sans',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+
+/* ---- encabezado (como las paginas del sistema) ---- */
+.hero{max-width:1120px;margin:0 auto;padding:24px 24px 6px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.org{display:flex;align-items:center;gap:10px}
+.org i{width:38px;height:38px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:15px}
+.org b{display:block;font-size:14px}.org small{color:var(--ink-3);font-size:11.5px}
+.deadline{font-size:12px;color:var(--ink-2);background:var(--surface);border:1px solid var(--line-2);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.deadline b{color:var(--ink)}
+.eye{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--primary)}
+.hero h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:7px 0 6px}
+.hero p{color:var(--ink-2);font-size:14px;max-width:720px;margin:0;line-height:1.5}
+.chips{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.chip{font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--ink-2);background:#F2F2F3;border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+
+/* ---- contenedor tipo asistente del proyecto ---- */
+.shell{max-width:1120px;margin:14px auto 60px;padding:0 24px}
+.wz{border:1px solid var(--border);border-radius:var(--rad);background:var(--surface);box-shadow:var(--sh-card);overflow:hidden;display:grid;grid-template-columns:260px minmax(0,1fr)}
+.side{background:var(--side);color:#fff;padding:20px 14px;display:flex;flex-direction:column;gap:4px}
+.side .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:#8993b7;font-weight:800;padding:8px 10px 4px}
+.step{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:9px;color:#c1c8e0;font-size:12.5px;font-weight:600;cursor:pointer;background:none;border:none;text-align:left;width:100%;line-height:1.25}
+.step:hover{background:#242c4d;color:#fff}
+.step.active{background:#30385b;color:#fff;box-shadow:inset 3px 0 #898aff}
+.step .n{width:24px;height:24px;flex:none;border-radius:7px;border:1px solid #424966;display:grid;place-items:center;font-size:11px;font-weight:700}
+.step.done .n{background:var(--success);border-color:var(--success);color:#fff}
+.step.skip .n{background:#3a4160;border-color:#3a4160;color:#9aa1bf}
+.step .s{display:block;font-size:10.5px;color:#8993b7;font-weight:600;margin-top:2px}
+.side .tot{margin-top:auto;padding:14px 10px 4px;border-top:1px solid #2a3150}
+.side .tot small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:#8993b7;font-weight:800}
+.side .tot b{font-size:20px}
+.main{padding:24px 30px;min-width:0;display:flex;flex-direction:column}
+.mbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--muted);border:1px solid var(--border);border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;padding:7px 12px;border-radius:8px;font-weight:700;font-size:12.5px;color:var(--ink-2);cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:var(--sh-sm)}
+.prog{font-size:12px;color:var(--muted-foreground)}
+.bar{height:6px;border-radius:999px;background:var(--muted);overflow:hidden;margin:6px 0 20px}
+.bar span{display:block;height:100%;background:var(--gradient-violet);transition:width .25s}
+
+/* ---- contenido ---- */
+.panel{animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.panel h2{font-size:1.3rem;font-weight:800;margin:0 0 5px}
+.panel .lead{color:var(--ink-2);font-size:.9rem;margin:0 0 18px;line-height:1.5}
+.prod{display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:12px;background:#f7f8ff;border:1px solid #e4e5ff;margin-bottom:18px}
+.prod .ic{width:42px;height:42px;border-radius:11px;background:var(--gradient-violet);color:#fff;display:grid;place-items:center;flex:none;font-size:18px}
+.prod h3{margin:0 0 5px;font-size:15px;line-height:1.3}
+.prod .meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#555d85}
+.prod .meta b{color:var(--ink)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.opt{border:1px solid var(--line-2);background:#fff;border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;transition:.14s;display:flex;gap:10px;align-items:flex-start}
+.opt:hover{border-color:#b9baf5}
+.opt.sel{border-color:var(--primary);background:var(--primary-soft);box-shadow:0 0 0 3px rgba(119,120,237,.15)}
+.opt .e{font-size:18px;line-height:1.1}
+.opt b{display:block;font-size:13.5px}
+.opt small{color:var(--ink-2);font-size:11.5px;line-height:1.35}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fld{display:flex;flex-direction:column;min-width:0;margin-bottom:14px}
+.fld.full{grid-column:1/-1}
+.dfr-label{font-size:12.5px;font-weight:600;color:var(--ink);margin-bottom:5px}
+.dfr-label small{color:var(--ink-3);font-weight:500}
+.form-control{border:1px solid var(--line-2);border-radius:10px;background:var(--surface);padding:10px 12px;font-size:14px;color:var(--ink);outline:none;width:100%;transition:border-color .14s,box-shadow .14s;height:42px}
+textarea.form-control{min-height:84px;resize:vertical;height:auto}
+.form-control:focus{border-color:#7778ed;box-shadow:0 0 0 3px rgba(119,120,237,.2)}
+.form-control::placeholder{color:#a9afbe}
+.money{position:relative}
+.money .form-control{padding-left:26px;font-size:20px;font-weight:800;height:52px}
+.money:before{content:"$";position:absolute;left:12px;top:50%;transform:translateY(-50%);font-weight:800;color:var(--ink-3);font-size:17px;z-index:1}
+.qty{display:flex;align-items:center;gap:10px}
+.qty .form-control{max-width:150px;font-size:18px;font-weight:800;height:48px;text-align:center}
+.qty span{color:var(--ink-2);font-size:13px}
+.qchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.qchips button{border:1px solid var(--line-2);background:#fff;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;color:var(--ink-2)}
+.qchips button.on,.qchips button:hover{border-color:var(--primary);color:var(--primary-ink);background:var(--primary-soft)}
+.switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:13.5px;font-weight:600;user-select:none}
+.switch i{width:40px;height:23px;border-radius:99px;background:var(--line-2);position:relative;transition:.2s;flex:none}
+.switch i:after{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.2s}
+.switch.on i{background:var(--primary)}.switch.on i:after{left:20px}
+.calc{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.calc div{flex:1;min-width:120px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.calc small{display:block;color:var(--ink-3);font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.calc b{font-size:15px}
+.hintbox{background:#f7f8ff;border:1px solid #e4e5ff;border-radius:11px;padding:11px 13px;color:#555d85;font-size:12.5px;margin:0 0 14px;line-height:1.45}
+.hintbox.warn{background:var(--warn-soft);border-color:#F8D7A8;color:var(--warn)}
+.sec{border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px}
+.sec h4{margin:0 0 10px;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted-foreground);font-weight:800}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:auto;padding-top:18px;border-top:1px solid var(--border);align-items:center}
+.navwrap{margin-top:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--ink);padding:10px 16px;font-size:13.5px;font-weight:600;cursor:pointer;min-height:42px}
+.btn:hover{background:var(--muted)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{filter:brightness(1.25)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.link{border:0;background:none;color:var(--ink-2);text-decoration:underline;padding:6px}
+
+/* ---- comparativo ---- */
+.cmp{margin:0 0 14px;border-radius:12px;padding:13px 14px 11px;border:1px solid var(--border);background:#fff}
+.cmp .t{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.cmp .t b{font-size:13px}
+.badge{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.badge.ok{background:var(--success-soft);color:var(--success)}.badge.warn{background:var(--warn-soft);color:var(--warn)}.badge.bad{background:var(--danger-soft);color:var(--danger)}.badge.neu{background:var(--muted);color:var(--ink-2)}
+.scale{position:relative;height:36px;margin:0 10px}
+.scale .ln{position:absolute;left:0;right:0;top:16px;height:5px;border-radius:99px;background:linear-gradient(90deg,oklch(0.75 0.14 155),oklch(0.85 0.13 85) 55%,oklch(0.72 0.16 15))}
+.scale .o{position:absolute;top:12px;width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid #B7B8C8;transform:translateX(-50%)}
+.scale .me{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;transition:left .35s}
+.scale .me span{background:var(--brand);color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.scale .me i{width:3px;height:20px;background:var(--brand);border-radius:3px}
+.scale-l{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-3);font-weight:700;margin-top:3px}
+.cmp p{margin:8px 0 0;font-size:12.5px;color:var(--ink-2);line-height:1.45}
+.pos{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+
+/* ---- tabla ---- */
+.tblwrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px}
+.tbl{width:100%;border-collapse:collapse;min-width:820px}
+.tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted-foreground);text-align:left;padding:10px 8px;border-bottom:1px solid var(--border);background:var(--surface-2);font-weight:800}
+.tbl td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .form-control{height:36px;font-size:13px;padding:6px 9px}
+.tbl .pname b{display:block;font-size:13px}
+.tbl .pname small{color:var(--ink-2);font-size:11.5px}
+.tbl .tot{font-weight:800;text-align:right;white-space:nowrap}
+.tblfoot{display:flex;justify-content:flex-end;gap:18px;padding:12px 4px 0;font-size:13.5px;flex-wrap:wrap}
+
+/* ---- resumen ---- */
+.sum{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}
+.rtbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.rtbl th{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted-foreground);text-align:left;padding:7px 6px;border-bottom:1px solid var(--border)}
+.rtbl td{padding:9px 6px;border-bottom:1px dashed var(--line);vertical-align:top}
+.rtbl .r{text-align:right;white-space:nowrap}
+.rtbl .d{color:var(--ink-2);font-size:11.5px;margin-top:2px}
+.qtag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:4px}
+.qtag.parcial{background:var(--warn-soft);color:var(--warn)}.qtag.no{background:var(--muted);color:var(--ink-3)}
+.trow{display:flex;justify-content:space-between;padding:5px 0;font-size:13.5px}
+.trow.big{font-size:19px;font-weight:800;border-top:1px solid var(--border);margin-top:6px;padding-top:11px}
+.ed{background:none;border:0;color:var(--primary-ink);font-weight:700;font-size:11.5px;cursor:pointer;padding:0}
+.done-wrap{text-align:center;padding:34px 10px}
+.done-ico{width:62px;height:62px;border-radius:50%;background:var(--success-soft);color:var(--success);display:grid;place-items:center;margin:0 auto 14px;font-size:30px}
+.done-wrap h2{margin:0 0 6px}
+.done-wrap p{color:var(--ink-2);max-width:470px;margin:0 auto;line-height:1.55;font-size:14px}
+.drop{border:1.5px dashed var(--line-2);border-radius:10px;padding:11px;text-align:center;color:var(--ink-2);font-size:12.5px;cursor:pointer;background:var(--surface-2);min-height:42px}
+.note{font-size:11px;color:var(--muted-foreground);text-align:center;margin-top:16px;line-height:1.6}
+
+/* ---- panel demo ---- */
+.demo{position:fixed;right:14px;bottom:14px;z-index:50;background:var(--side);color:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 20px 50px rgba(0,0,0,.25);font-size:12px;max-width:calc(100vw - 28px)}
+.demo b{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#8993b7;margin-bottom:6px}
+.demo .r{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.demo button{border:1px solid #424966;background:transparent;color:#c1c8e0;border-radius:7px;padding:4px 9px;font-size:11.5px;cursor:pointer}
+.demo button.on{background:#fff;color:var(--side);border-color:#fff}
+.demo .x{position:absolute;top:4px;right:6px;border:0;padding:2px 4px}
+
+/* ---- responsive ---- */
+@media (max-width:860px){
+  .hero{padding:16px 16px 4px}.shell{padding:0 12px}
+  .hero h1{font-size:22px}
+  .wz{grid-template-columns:1fr}
+  .side{flex-direction:row;overflow-x:auto;gap:4px;padding:10px}
+  .side .lbl,.side .tot{display:none}
+  .step{white-space:nowrap;width:auto;flex:none}.step .s{display:none}
+  .main{padding:18px 16px}
+  .grid,.sum{grid-template-columns:1fr}
+  .nav{position:sticky;bottom:0;background:#fff;margin:0 -16px -18px;padding:12px 16px;box-shadow:0 -8px 20px rgba(26,38,70,.06)}
+  .nav .btn.primary{flex:1}
+  .tbl{min-width:0}
+  .tbl thead{display:none}
+  .tbl tr{display:block;border-bottom:1px solid var(--border);padding:10px}
+  .tbl td{display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;padding:5px 0}
+  .tbl td:before{content:attr(data-l);font-size:10.5px;font-weight:800;color:var(--muted-foreground);text-transform:uppercase;letter-spacing:.08em;flex:none}
+  .tbl td.pname{display:block}.tbl td.pname:before{display:none}
+  .tbl td .form-control{max-width:60%}
+  .rtbl .hm{display:none}
+  .deadline{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="top">
+    <div class="org"><i>AG</i><div><b>AGROMET&Aacute;LICAS ROJAS S.A.S.</b><small>Compras &middot; Erika Gustin &middot; 304 115 5367</small></div></div>
+    <div class="deadline">&#9200; Responde antes del <b>05/12/2026</b></div>
+  </div>
+  <!-- Cabeza de la cotizacion: solo a la LLEGADA (al abrir el link) y al FINAL (resumen / enviada). -->
+  <div id="heroBlock">
+    <div class="eye" id="hEye">Solicitud de cotizaci&oacute;n</div>
+    <h1 id="hTitle">Hola, Aceros del Valle S.A.S.</h1>
+    <p id="hSub"></p>
+    <div class="chips"><span class="chip">RFQ-0001</span><span class="chip" id="hCount"></span><span class="chip">Entrega: Planta Palmira, Cra. 42 No. 44-41</span></div>
+  </div>
+</header>
+
+<div class="shell">
+  <div class="wz">
+    <aside class="side" id="side"></aside>
+    <section class="main">
+      <div class="mbar">
+        <div class="seg" id="modeSeg"><button data-m="wizard">&#10024; Asistente</button><button data-m="table">&#9638; Modo tabla</button></div>
+        <span class="prog" id="progTxt"></span>
+      </div>
+      <div class="bar"><span id="progFill" style="width:0"></span></div>
+      <div id="app" style="display:flex;flex-direction:column;flex:1"></div>
+    </section>
+  </div>
+  <div class="note">Tus precios solo los ve el &aacute;rea de Compras de AGROMET&Aacute;LICAS. El comparativo es an&oacute;nimo:<br>nunca ver&aacute;s nombres ni precios de otros proveedores.</div>
+</div>
+
+<div class="demo" id="demo">
+  <button class="x" onclick="this.parentNode.style.display='none'">&times;</button>
+  <b>Maqueta &middot; escenario</b>
+  <div class="r"><button data-s="1">1 producto</button><button data-s="4" class="on">4 productos</button></div>
+  <div class="r"><button data-c="1" class="on">Con comparativo</button><button data-c="0">Sin comparativo</button></div>
+  <div class="r"><button data-reset="1">Reiniciar</button></div>
+</div>
+
+<script>
+// ---------------- datos de ejemplo ----------------
+var ALL = [
+  {desc:'L&aacute;mina STRENX 700 de 9.5 mm (1220 x 2440)', fam:'L&Aacute;MINA', qty:2, und:'L&aacute;mina', fecha:'2026-12-15', nota:'Entrega en planta Palmira', otros:[1720000,1790000,1965000]},
+  {desc:'Acero 1045 redondo calibrado 1 1/2"', fam:'ACERO', qty:50, und:'Kg', fecha:'2026-12-18', nota:'', otros:[11800,12450,13900,12900]},
+  {desc:'Tubo estructural 2" x 2" cal. 14 x 6 m', fam:'ACERO', qty:12, und:'Tubo', fecha:'2026-12-18', nota:'', otros:[]},
+  {desc:'Platina 1/4" x 2" x 6 m', fam:'ACERO', qty:8, und:'Barra', fecha:'2026-12-20', nota:'Preferible con certificado de calidad', otros:[68000,71500]}
+];
+var PAGOS = [
+  {k:'contado', t:'Contado', s:'Pago contra entrega', e:'&#128181;'},
+  {k:'c30', t:'Cr&eacute;dito 30 d&iacute;as', s:'Factura a 30 d&iacute;as', e:'&#128197;'},
+  {k:'c60', t:'Cr&eacute;dito 60 d&iacute;as', s:'Factura a 60 d&iacute;as', e:'&#128197;'},
+  {k:'anticipo', t:'Anticipo 50%', s:'50% al pedido, 50% al entregar', e:'&#129309;'}
+];
+// Entrega: 'planta' = el proveedor entrega en la planta del cliente; 'recoge' = el cliente recoge en la bodega del proveedor.
+// Flete (solo si entrega en planta): 'incluido' en el precio | 'aparte' con valor.
+var SUBS = ['disp','precio','entrega','extra'];   // sub-pasos del asistente por producto
+
+var S;
+function reset(n, comp){
+  var prods = ALL.slice(0, n).map(function(p){ return Object.assign({}, p, {otros: comp ? p.otros.slice() : [],
+    disp:null, qtyOf:'', precio:'', ivaInc:false, iva:19, fechaEnt:'', modo:'planta', flete:'incluido', fleteVal:'', marca:'', obs:''}); });
+  S = {prods:prods, mode:'wizard', i:0, sub:0, screen:'intro',
+       fleteScope:'producto', gModo:'planta', gFlete:'incluido', gFleteVal:'',   // flete GLOBAL o POR PRODUCTO
+       pago:null, pp:false, ppPct:'', ppDias:'', vig:'15', obs:'', archivo:null};
+  render();
+}
+
+// ---------------- utilidades ----------------
+function $(id){return document.getElementById(id)}
+function num(v){ v = String(v==null?'':v).replace(/[^0-9]/g,''); return v ? parseInt(v,10) : 0; }
+function fmt(n){ return '$ ' + Math.round(n).toLocaleString('es-CO'); }
+function fmtIn(v){ var n = num(v); return n ? n.toLocaleString('es-CO') : ''; }
+function fdate(s){ if(!s) return '-'; var p = s.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
+function addDays(d){ var t = new Date(); t.setDate(t.getDate()+d); return t.toISOString().slice(0,10); }
+function unit(p){ var v = num(p.precio); return p.ivaInc ? v/(1+p.iva/100) : v; }            // precio unitario sin IVA
+function qOf(p){ return (!p.disp || p.disp==='no') ? 0 : (p.disp==='parcial' ? Math.min(num(p.qtyOf), p.qty) : p.qty); }  // cantidad ofrecida
+function lineSub(p){ return unit(p) * qOf(p); }
+function modoOf(p){ return S.fleteScope==='global' ? S.gModo : p.modo; }
+function fleteProd(p){ return (S.fleteScope==='producto' && p.disp!=='no' && p.modo==='planta' && p.flete==='aparte') ? num(p.fleteVal) : 0; }
+function fleteTotal(){
+  if(S.fleteScope==='global') return (S.gModo==='planta' && S.gFlete==='aparte') ? num(S.gFleteVal) : 0;
+  return S.prods.reduce(function(a,p){ return a + fleteProd(p); }, 0);
+}
+function totals(){
+  var sub=0, iva=0;
+  S.prods.forEach(function(p){ var s=lineSub(p); sub+=s; iva+=s*p.iva/100; });
+  var fl = fleteTotal(), ivaFl = fl*0.19;
+  var desc = S.pp ? sub*(num(S.ppPct)/100) : 0;
+  return {sub:sub, iva:iva+ivaFl, flete:fl, total:sub+fl+iva+ivaFl, desc:desc};
+}
+function filled(p){ return p.disp==='no' || (p.disp && num(p.precio)>0 && p.fechaEnt && (p.disp!=='parcial' || num(p.qtyOf)>0)); }
+function nFilled(){ return S.prods.filter(filled).length; }
+function entregaTxt(p){
+  var m = modoOf(p);
+  if(m==='recoge') return 'Recogen en bodega';
+  var f = S.fleteScope==='global' ? S.gFlete : p.flete;
+  if(f==='incluido') return 'En planta &middot; flete incluido';
+  return S.fleteScope==='global' ? 'En planta &middot; flete global' : 'En planta &middot; flete '+fmt(num(p.fleteVal));
+}
+
+// posicion anonima frente a otras ofertas (precio unitario sin IVA)
+function position(p){
+  if(!p.otros.length || !num(p.precio) || p.disp==='no') return null;
+  var me = unit(p), all = p.otros.concat([me]);
+  var min = Math.min.apply(null, all), max = Math.max.apply(null, all), best = Math.min.apply(null, p.otros);
+  return {min:min, max:max, me:me, rank: all.filter(function(x){return x < me;}).length + 1, of:all.length, diff:(me-best)/best*100, otros:p.otros};
+}
+function cmpHtml(p){
+  if(!p.otros.length) return '';
+  var c = position(p);
+  if(!c) return '<div class="cmp"><div class="t"><b>&#128202; Comparativo de este producto</b><span class="badge neu">'+p.otros.length+' ofertas recibidas</span></div><p>Escribe tu precio y te mostramos en qu&eacute; punto est&aacute;s (an&oacute;nimo).</p></div>';
+  var span = (c.max-c.min) || 1, pct = function(v){ return 4 + (v-c.min)/span*92; }, badge, msg;
+  if(c.rank===1){ badge='<span class="badge ok">&#127942; Mejor precio</span>'; msg='Tu precio es el m&aacute;s bajo de '+c.of+' ofertas.'; }
+  else if(c.diff<=5){ badge='<span class="badge warn">Muy cerca &middot; puesto '+c.rank+' de '+c.of+'</span>'; msg='Est&aacute;s a solo <b>'+c.diff.toFixed(1)+'%</b> del mejor precio recibido.'; }
+  else { badge='<span class="badge bad">Puesto '+c.rank+' de '+c.of+'</span>'; msg='Est&aacute;s <b>'+c.diff.toFixed(1)+'%</b> por encima del mejor precio recibido. Si puedes mejorar, este es el momento.'; }
+  return '<div class="cmp"><div class="t"><b>&#128202; &iquest;En qu&eacute; punto est&aacute;s?</b>'+badge+'</div>'
+    +'<div class="scale"><div class="ln"></div>'+c.otros.map(function(v){ return '<div class="o" style="left:'+pct(v)+'%"></div>'; }).join('')
+    +'<div class="me" style="left:'+pct(c.me)+'%"><span>T&uacute;</span><i></i></div></div>'
+    +'<div class="scale-l"><span>M&aacute;s econ&oacute;mico</span><span>M&aacute;s costoso</span></div><p>'+msg+'</p></div>';
+}
+function posDot(p){ var c = position(p); if(!c) return ''; var col = c.rank===1?'var(--success)':(c.diff<=5?'#E0A100':'var(--danger)'); return '<span class="pos" style="background:'+col+'" title="Puesto '+c.rank+' de '+c.of+'"></span>'; }
+function prodCard(p, i){
+  return '<div class="prod"><div class="ic">&#128230;</div><div><h3>'+p.desc+'</h3><div class="meta">'
+    +'<span>Solicitado: <b>'+p.qty+' '+p.und+'</b></span><span>Lo necesitamos: <b>'+fdate(p.fecha)+'</b></span><span>Familia: <b>'+p.fam+'</b></span>'
+    +(p.nota?'<span>&#128204; '+p.nota+'</span>':'')+'</div></div></div>';
+}
+function opt(attr, val, sel, e, t, s){ return '<button class="opt'+(sel?' sel':'')+'" '+attr+'="'+val+'"><span class="e">'+e+'</span><span><b>'+t+'</b><small>'+s+'</small></span></button>'; }
+
+// ---------------- render ----------------
+function render(){
+  var multi = S.prods.length > 1;
+  if(!multi) S.mode = 'wizard';
+  $('hCount').innerHTML = S.prods.length+(multi?' productos':' producto');
+  // La cabeza solo se muestra a la llegada y al final; mientras cotiza, se oculta para dar espacio (sobre todo en celular).
+  var showHero = S.screen==='intro' || S.screen==='resumen' || S.screen==='enviado';
+  $('heroBlock').style.display = showHero ? '' : 'none';
+  if(S.screen==='intro'){
+    $('hEye').innerHTML = 'Solicitud de cotizaci&oacute;n';
+    $('hTitle').innerHTML = 'Hola, Aceros del Valle S.A.S.';
+    $('hSub').innerHTML = multi
+      ? 'Te invitamos a cotizar estos productos. Ve paso a paso con el asistente o llena todo de una vez en modo tabla. Te toma unos 3 minutos.'
+      : 'Te invitamos a cotizar este producto. Son unas pocas preguntas r&aacute;pidas.';
+  } else if(S.screen==='resumen'){
+    $('hEye').innerHTML = 'Resumen de tu cotizaci&oacute;n';
+    $('hTitle').innerHTML = 'Aceros del Valle S.A.S. &rarr; AGROMET&Aacute;LICAS';
+    $('hSub').innerHTML = 'Revisa cantidades, precios, flete y condiciones antes de enviar. Total: <b>'+fmt(totals().total)+'</b>.';
+  } else if(S.screen==='enviado'){
+    $('hEye').innerHTML = 'Cotizaci&oacute;n enviada';
+    $('hTitle').innerHTML = '&iexcl;Gracias, Aceros del Valle S.A.S.!';
+    $('hSub').innerHTML = 'Recibimos tu cotizaci&oacute;n por <b>'+fmt(totals().total)+'</b>. Compras te contactar&aacute; si necesita aclarar algo.';
+  }
+  $('modeSeg').style.display = (multi && S.screen!=='enviado') ? '' : 'none';
+  [].forEach.call(document.querySelectorAll('#modeSeg button'), function(b){ b.classList.toggle('on', b.dataset.m===S.mode); });
+  var done = nFilled(), all = S.prods.length;
+  $('progTxt').innerHTML = S.screen==='enviado' ? 'Cotizaci&oacute;n enviada' : done+' de '+all+' productos cotizados';
+  $('progFill').style.width = (S.screen==='enviado'?100:Math.round(done/all*100))+'%';
+  renderSide();
+  var h = '';
+  if(S.screen==='intro') h = intro();
+  else if(S.screen==='prod') h = S.mode==='table' ? table() : wizard();
+  else if(S.screen==='cond') h = conditions();
+  else if(S.screen==='resumen') h = summary();
+  else h = sent();
+  $('app').innerHTML = h;
+  bind();
+}
+function renderSide(){
+  var h = '<div class="lbl">Productos</div>';
+  S.prods.forEach(function(p,k){
+    var cls = (S.screen==='prod' && S.mode==='wizard' && S.i===k) ? 'active' : '';
+    if(p.disp==='no') cls += ' skip'; else if(filled(p)) cls += ' done';
+    var mark = p.disp==='no' ? '&ndash;' : (filled(p) ? '&#10003;' : (k+1));
+    var sub = p.disp==='no' ? 'No lo maneja' : (filled(p) ? qOf(p)+' '+p.und+' &middot; '+fmt(lineSub(p)) : p.qty+' '+p.und);
+    h += '<button class="step '+cls+'" data-jump="'+k+'"><span class="n">'+mark+'</span><span>'+p.desc+'<span class="s">'+sub+'</span></span></button>';
+  });
+  h += '<div class="lbl">Cierre</div>'
+    + '<button class="step'+(S.screen==='cond'?' active':'')+(S.pago?' done':'')+'" data-go="tocond"><span class="n">'+(S.pago?'&#10003;':'$')+'</span><span>Flete y pago</span></button>'
+    + '<button class="step'+(S.screen==='resumen'||S.screen==='enviado'?' active':'')+'" data-go="toresumen"><span class="n">&#10148;</span><span>Resumen y env&iacute;o</span></button>'
+    + '<div class="tot"><small>Total cotizado</small><b>'+fmt(totals().total)+'</b></div>';
+  $('side').innerHTML = h;
+}
+function navBar(left, right){ return '<div class="navwrap"></div><div class="nav">'+(left||'<span></span>')+(right||'')+'</div>'; }
+
+function intro(){
+  return '<div class="panel" style="display:flex;flex-direction:column;flex:1"><h2>&#128075; Antes de empezar</h2>'
+    + '<p class="lead">Por cada producto te preguntamos si lo tienes (y cu&aacute;ntos), el precio, la fecha de entrega y si lo llevas a nuestra planta o lo recogemos. Al final eliges c&oacute;mo cobras el flete y la forma de pago.</p>'
+    + '<div class="sec"><h4>&iquest;C&oacute;mo cotizas el flete?</h4><div class="opts">'
+    + opt('data-fs','producto',S.fleteScope==='producto','&#128230;','Por producto','Cada producto con su entrega y su flete')
+    + opt('data-fs','global',S.fleteScope==='global','&#128666;','Un flete global','Una sola entrega y un valor para todo el pedido')
+    + '</div><p class="lead" style="margin:10px 0 0;font-size:12.5px">Lo puedes cambiar despu&eacute;s en &laquo;Flete y pago&raquo;.</p></div>'
+    + navBar('', '<button class="btn primary" data-go="start">Empezar a cotizar &rarr;</button>') + '</div>';
+}
+
+function wizard(){
+  var p = S.prods[S.i], h = prodCard(p, S.i), sub = SUBS[S.sub], can = true;
+  if(sub==='disp'){
+    h += '<h2>&iquest;Puedes suministrar este producto?</h2><p class="lead">Si no lo manejas, lo saltamos.</p><div class="opts" style="margin-bottom:14px">'
+      + opt('data-disp','si',p.disp==='si','&#9989;','S&iacute;, completo','Las '+p.qty+' '+p.und)
+      + opt('data-disp','parcial',p.disp==='parcial','&#9888;&#65039;','Parcialmente','Solo una parte de la cantidad')
+      + opt('data-disp','no',p.disp==='no','&#10060;','No lo manejo','Pasar al siguiente')
+      + '</div>';
+    if(p.disp==='parcial'){
+      h += '<div class="fld"><label class="dfr-label">&iquest;Cu&aacute;ntas puedes suministrar? <small>(de '+p.qty+' '+p.und+')</small></label>'
+        + '<div class="qty"><input class="form-control" id="fQty" inputmode="numeric" value="'+(p.qtyOf||'')+'" placeholder="0"><span>'+p.und+'</span></div></div>';
+      if(num(p.qtyOf) >= p.qty) h += '<div class="hintbox warn">Esa cantidad cubre todo lo solicitado; elige &laquo;S&iacute;, completo&raquo;.</div>';
+    }
+    can = !!p.disp && (p.disp!=='parcial' || (num(p.qtyOf)>0 && num(p.qtyOf)<p.qty));
+  } else if(sub==='precio'){
+    var u = unit(p), q = qOf(p);
+    h += '<h2>&iquest;Cu&aacute;l es tu precio por '+p.und.toLowerCase()+'?</h2><p class="lead">Precio unitario en pesos colombianos'+(p.disp==='parcial'?' para las <b>'+q+' '+p.und+'</b> que ofreces':'')+'.</p>'
+      + '<div class="fld money"><input class="form-control" id="fPrecio" inputmode="numeric" placeholder="0" value="'+fmtIn(p.precio)+'"></div>'
+      + '<div class="grid" style="align-items:center;margin-bottom:12px"><div class="switch'+(p.ivaInc?' on':'')+'" id="fIvaInc"><i></i>El precio incluye IVA</div>'
+      + '<select class="form-control" id="fIva"><option value="19"'+(p.iva==19?' selected':'')+'>IVA 19%</option><option value="5"'+(p.iva==5?' selected':'')+'>IVA 5%</option><option value="0"'+(p.iva==0?' selected':'')+'>Exento / 0%</option></select></div>'
+      + '<div class="calc"><div><small>Unitario sin IVA</small><b>'+fmt(u)+'</b></div><div><small>Subtotal ('+q+' '+p.und+')</small><b>'+fmt(u*q)+'</b></div><div><small>Con IVA</small><b>'+fmt(u*q*(1+p.iva/100))+'</b></div></div>'
+      + '<div id="cmpBox">'+cmpHtml(p)+'</div>';
+    can = num(p.precio)>0;
+  } else if(sub==='entrega'){
+    h += '<h2>Entrega'+(S.fleteScope==='producto'?' y flete':'')+'</h2><p class="lead">Lo necesitamos para el <b>'+fdate(p.fecha)+'</b>.</p>'
+      + '<div class="qchips">'+[[0,'Inmediata'],[3,'3 d&iacute;as'],[7,'1 semana'],[15,'15 d&iacute;as']].map(function(x){ var d=addDays(x[0]); return '<button data-ent="'+d+'" class="'+(p.fechaEnt===d?'on':'')+'">'+x[1]+'</button>'; }).join('')+'</div>'
+      + '<div class="fld"><label class="dfr-label">Fecha de entrega o de disponibilidad</label><input type="date" class="form-control" id="fEntrega" value="'+p.fechaEnt+'"></div>'
+      + (p.fechaEnt && p.fechaEnt>p.fecha ? '<div class="hintbox warn">&#9888;&#65039; Tu fecha es posterior a la que necesitamos ('+fdate(p.fecha)+'). Igual puedes enviarla.</div>':'');
+    if(S.fleteScope==='producto'){
+      h += '<div class="dfr-label" style="margin-top:4px">&iquest;C&oacute;mo se entrega?</div><div class="opts" style="margin-bottom:12px">'
+        + opt('data-modo','planta',p.modo==='planta','&#128666;','Lo llevamos a su planta','Entrega en Palmira')
+        + opt('data-modo','recoge',p.modo==='recoge','&#127968;','Lo recogen en bodega','AGROMET&Aacute;LICAS lo recoge')
+        + '</div>';
+      if(p.modo==='planta'){
+        h += '<div class="dfr-label">Flete de este producto</div><div class="opts" style="margin-bottom:12px">'
+          + opt('data-flete','incluido',p.flete==='incluido','&#9989;','Incluido en el precio','Sin cobro adicional')
+          + opt('data-flete','aparte',p.flete==='aparte','&#128176;','Se cobra aparte','Indica el valor del flete')
+          + '</div>';
+        if(p.flete==='aparte') h += '<div class="fld money"><input class="form-control" id="fFlete" inputmode="numeric" placeholder="Valor del flete (sin IVA)" value="'+fmtIn(p.fleteVal)+'"></div>';
+      }
+    } else {
+      h += '<div class="hintbox">&#128666; El flete es <b>global</b>: la entrega y su valor los indicas una sola vez en &laquo;Flete y pago&raquo;.</div>';
+    }
+    can = !!p.fechaEnt && (S.fleteScope==='global' || p.modo==='recoge' || p.flete==='incluido' || num(p.fleteVal)>0);
+  } else {
+    h += '<h2>&iquest;Algo m&aacute;s sobre este producto?</h2><p class="lead">Opcional.</p>'
+      + '<div class="fld"><label class="dfr-label">Marca / referencia ofrecida</label><input class="form-control" id="fMarca" placeholder="Ej: SSAB Strenx 700" value="'+p.marca+'"></div>'
+      + '<div class="fld"><label class="dfr-label">Nota</label><textarea class="form-control" id="fObs" placeholder="Ej: incluye corte a medida, certificado de calidad...">'+p.obs+'</textarea></div>';
+  }
+  var last = S.sub===SUBS.length-1;
+  h += navBar('<button class="btn" data-go="back">&larr; Atr&aacute;s</button>',
+    '<span>'+(last?'<button class="btn link" data-go="next">Omitir</button>':'')
+    + '<button class="btn primary" data-go="next"'+(can?'':' disabled')+'>'+(last ? (S.i<S.prods.length-1?'Siguiente producto &rarr;':'Continuar a flete y pago &rarr;') : 'Siguiente &rarr;')+'</button></span>');
+  return '<div class="panel" style="display:flex;flex-direction:column;flex:1">'+h+'</div>';
+}
+
+function table(){
+  var perProd = S.fleteScope==='producto';
+  var rows = S.prods.map(function(p,k){
+    var off = p.disp==='no';
+    return '<tr'+(off?' style="opacity:.5"':'')+'><td class="pname"><b>'+p.desc+'</b><small>Solicitado: '+p.qty+' '+p.und+' &middot; para el '+fdate(p.fecha)+'</small></td>'
+      + '<td data-l="Cant. ofrecida"><input class="form-control tQ" data-k="'+k+'" inputmode="numeric" value="'+(off?0:(p.disp==='parcial'?p.qtyOf:p.qty))+'" style="width:80px"></td>'
+      + '<td data-l="Precio unit. sin IVA"><input class="form-control tP" data-k="'+k+'" inputmode="numeric" placeholder="$ 0" value="'+fmtIn(p.precio)+'"></td>'
+      + '<td data-l="IVA"><select class="form-control tI" data-k="'+k+'"><option value="19"'+(p.iva==19?' selected':'')+'>19%</option><option value="5"'+(p.iva==5?' selected':'')+'>5%</option><option value="0"'+(p.iva==0?' selected':'')+'>0%</option></select></td>'
+      + '<td data-l="Entrega"><input type="date" class="form-control tE" data-k="'+k+'" value="'+p.fechaEnt+'"></td>'
+      + (perProd ? '<td data-l="Entrega en"><select class="form-control tM" data-k="'+k+'"><option value="planta"'+(p.modo==='planta'?' selected':'')+'>Planta</option><option value="recoge"'+(p.modo==='recoge'?' selected':'')+'>Recogen</option></select></td>'
+                 + '<td data-l="Flete"><input class="form-control tF" data-k="'+k+'" inputmode="numeric" placeholder="Incluido" value="'+(p.flete==='aparte'?fmtIn(p.fleteVal):'')+'"'+(p.modo==='recoge'?' disabled':'')+'></td>' : '')
+      + '<td data-l="Total" class="tot" id="tt'+k+'">'+posDot(p)+fmt(lineSub(p)+fleteProd(p))+'</td></tr>';
+  }).join('');
+  var t = totals();
+  return '<div class="panel" style="display:flex;flex-direction:column;flex:1"><h2>Cotiza todo de una vez</h2>'
+    + '<p class="lead">Precio unitario <b>sin IVA</b>. Si no manejas un producto, pon la cantidad en 0. El punto de color te dice c&oacute;mo vas: <span class="pos" style="background:var(--success)"></span>mejor precio <span class="pos" style="background:#E0A100;margin-left:6px"></span>cerca <span class="pos" style="background:var(--danger);margin-left:6px"></span>por encima.</p>'
+    + '<div class="grid" style="margin-bottom:6px"><div class="fld" style="margin:0"><label class="dfr-label">Flete</label><div class="seg"><button data-fs="producto" class="'+(perProd?'on':'')+'">Por producto</button><button data-fs="global" class="'+(perProd?'':'on')+'">Global</button></div></div>'
+    + (perProd ? '<div></div>' : '<div class="hintbox" style="margin:0">El flete global se indica en el siguiente paso.</div>') + '</div>'
+    + '<div class="tblwrap"><table class="tbl"><thead><tr><th>Producto</th><th>Cant. ofrecida</th><th>Precio unit.</th><th>IVA</th><th>Entrega</th>'+(perProd?'<th>Entrega en</th><th>Flete</th>':'')+'<th style="text-align:right">Total</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+    + '<div class="tblfoot"><span>Subtotal <b id="tSub">'+fmt(t.sub)+'</b></span><span>Flete <b id="tFl">'+fmt(t.flete)+'</b></span><span>IVA <b id="tIva">'+fmt(t.iva)+'</b></span><span>Total <b id="tTot">'+fmt(t.total)+'</b></span></div>'
+    + navBar('<button class="btn" data-go="mode-wizard">&#10024; Ir al asistente</button>', '<button class="btn primary" data-go="tocond"'+(nFilled()?'':' disabled')+'>Continuar a flete y pago &rarr;</button>') + '</div>';
+}
+
+function conditions(){
+  var h = '<h2>&#128666; Flete y pago</h2><p class="lead">Condiciones de toda la cotizaci&oacute;n.</p>'
+    + '<div class="sec"><h4>Flete</h4><div class="opts" style="margin-bottom:12px">'
+    + opt('data-fs','producto',S.fleteScope==='producto','&#128230;','Por producto','Ya lo indicaste en cada producto')
+    + opt('data-fs','global',S.fleteScope==='global','&#128666;','Un flete global','Un solo valor para todo el pedido')
+    + '</div>';
+  if(S.fleteScope==='global'){
+    h += '<div class="opts" style="margin-bottom:12px">'
+      + opt('data-gmodo','planta',S.gModo==='planta','&#127981;','Lo llevamos a su planta','Entrega en Palmira')
+      + opt('data-gmodo','recoge',S.gModo==='recoge','&#127968;','Lo recogen en bodega','Sin flete')
+      + '</div>';
+    if(S.gModo==='planta'){
+      h += '<div class="opts" style="margin-bottom:12px">'
+        + opt('data-gflete','incluido',S.gFlete==='incluido','&#9989;','Flete incluido','Ya est&aacute; en los precios')
+        + opt('data-gflete','aparte',S.gFlete==='aparte','&#128176;','Flete aparte','Un valor para todo el pedido')
+        + '</div>';
+      if(S.gFlete==='aparte') h += '<div class="fld money" style="margin:0"><input class="form-control" id="fGFlete" inputmode="numeric" placeholder="Valor del flete (sin IVA)" value="'+fmtIn(S.gFleteVal)+'"></div>';
+    }
+  } else {
+    var lst = S.prods.filter(function(p){return p.disp!=='no';}).map(function(p){ return '<div class="trow"><span style="font-size:12.5px">'+p.desc+'</span><b style="font-size:12.5px;white-space:nowrap">'+entregaTxt(p)+'</b></div>'; }).join('');
+    h += lst || '<p class="lead" style="margin:0">Sin productos cotizados a&uacute;n.</p>';
+  }
+  h += '</div><div class="sec"><h4>Forma de pago</h4><div class="opts">'
+    + PAGOS.map(function(x){ return opt('data-pago',x.k,S.pago===x.k,x.e,x.t,x.s); }).join('')
+    + '</div><div style="margin-top:14px"><span class="switch'+(S.pp?' on':'')+'" id="fPP"><i></i>&iquest;Ofreces descuento por pronto pago?</span></div>'
+    + (S.pp ? '<div class="grid" style="margin-top:12px"><div class="fld" style="margin:0"><label class="dfr-label">Descuento (%)</label><input class="form-control" id="fPPpct" inputmode="decimal" placeholder="Ej: 3" value="'+S.ppPct+'"></div>'
+            + '<div class="fld" style="margin:0"><label class="dfr-label">Si pagamos dentro de (d&iacute;as)</label><input class="form-control" id="fPPdias" inputmode="numeric" placeholder="Ej: 10" value="'+S.ppDias+'"></div></div>'
+            + (num(S.ppPct) ? '<p class="lead" style="margin:10px 0 0;font-size:12.5px">Ahorro para nosotros: <b>'+fmt(totals().desc)+'</b> sobre el subtotal.</p>' : '') : '')
+    + '</div><div class="grid"><div class="fld"><label class="dfr-label">Vigencia de la oferta (d&iacute;as)</label><input class="form-control" id="fVig" inputmode="numeric" value="'+S.vig+'"></div>'
+    + '<div class="fld"><label class="dfr-label">Tu cotizaci&oacute;n formal <small>(opcional)</small></label><div class="drop" id="fFile">'+(S.archivo?'&#128206; '+S.archivo:'&#8682; Adjuntar PDF')+'</div></div></div>'
+    + '<div class="fld"><label class="dfr-label">Observaciones generales</label><textarea class="form-control" id="fObsG" placeholder="Ej: precios sujetos a disponibilidad...">'+S.obs+'</textarea></div>';
+  var can = !!S.pago && (S.fleteScope==='producto' || S.gModo==='recoge' || S.gFlete==='incluido' || num(S.gFleteVal)>0);
+  h += navBar('<button class="btn" data-go="backprod">&larr; Atr&aacute;s</button>', '<button class="btn primary" data-go="toresumen"'+(can?'':' disabled')+'>Revisar cotizaci&oacute;n &rarr;</button>');
+  return '<div class="panel" style="display:flex;flex-direction:column;flex:1">'+h+'</div>';
+}
+
+function summary(){
+  var t = totals(), pago = (PAGOS.filter(function(x){return x.k===S.pago;})[0]||{}).t || '-';
+  var rows = S.prods.map(function(p,k){
+    var sinCot = p.disp!=='no' && !filled(p);
+    var tag = p.disp==='no' ? '<span class="qtag no">No lo maneja</span>' : (sinCot ? '<span class="qtag no">Sin cotizar</span>' : (p.disp==='parcial' ? '<span class="qtag parcial">Parcial</span>' : ''));
+    var c = position(p), b = c ? (c.rank===1?' <span class="badge ok">Mejor precio</span>':' <span class="badge '+(c.diff<=5?'warn':'bad')+'">Puesto '+c.rank+'/'+c.of+'</span>') : '';
+    var det = (p.disp==='no' || sinCot) ? '' : 'Entrega '+fdate(p.fechaEnt)+' &middot; '+entregaTxt(p)+(p.marca?' &middot; '+p.marca:'');
+    return '<tr><td>'+p.desc+tag+b+'<div class="d">'+det+'</div><button class="ed" data-edit="'+k+'">'+(sinCot?'Cotizar':'Editar')+'</button></td>'
+      + '<td class="r hm">'+p.qty+'</td><td class="r">'+(sinCot?'-':qOf(p))+' <span class="d">'+p.und+'</span></td>'
+      + '<td class="r hm">'+(p.disp==='no'||sinCot?'-':fmt(unit(p)))+'</td><td class="r"><b>'+(sinCot?'-':fmt(lineSub(p)))+'</b>'+(fleteProd(p)?'<div class="d">+ flete '+fmt(fleteProd(p))+'</div>':'')+'</td></tr>';
+  }).join('');
+  var pend = S.prods.filter(function(p){ return p.disp!=='no' && !filled(p); }).length;
+  return '<div class="panel" style="display:flex;flex-direction:column;flex:1"><h2>&#128221; Revisa y env&iacute;a</h2><p class="lead">As&iacute; recibir&aacute; Compras tu cotizaci&oacute;n.</p>'
+    + (pend ? '<div class="hintbox warn">&#9888;&#65039; '+pend+(pend>1?' productos quedan':' producto queda')+' sin cotizar. Puedes completarlo con &laquo;Cotizar&raquo; o enviar as&iacute;.</div>' : '')
+    + '<div class="sum"><div class="sec" style="overflow-x:auto"><h4>Productos</h4><table class="rtbl"><thead><tr><th>Producto</th><th class="r hm">Solicitado</th><th class="r">Ofrecido</th><th class="r hm">Unitario</th><th class="r">Subtotal</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+    + '<div class="sec"><h4>Totales</h4><div class="trow"><span>Subtotal productos</span><b>'+fmt(t.sub)+'</b></div>'
+    + '<div class="trow"><span>Flete '+(S.fleteScope==='global'?'(global)':'(por producto)')+'</span><b>'+(t.flete?fmt(t.flete):'Incluido / no aplica')+'</b></div>'
+    + '<div class="trow"><span>IVA</span><b>'+fmt(t.iva)+'</b></div>'
+    + '<div class="trow big"><span>Total</span><span>'+fmt(t.total)+'</span></div>'
+    + (S.pp && num(S.ppPct) ? '<div class="trow" style="color:var(--success)"><span>Pronto pago '+S.ppPct+'% ('+(S.ppDias||'?')+' d&iacute;as)</span><b>- '+fmt(t.desc)+'</b></div>' : '')
+    + '<h4 style="margin-top:14px">Condiciones</h4><div class="trow"><span>Entrega</span><b>'+(S.fleteScope==='global'?(S.gModo==='recoge'?'Recogen en bodega':'En planta'):'Por producto')+'</b></div>'
+    + '<div class="trow"><span>Pago</span><b>'+pago+'</b></div><div class="trow"><span>Vigencia</span><b>'+(S.vig||'-')+' d&iacute;as</b></div>'
+    + '<button class="ed" data-go="tocond" style="margin-top:6px">Editar flete y pago</button></div></div>'
+    + navBar('<button class="btn" data-go="tocond">&larr; Atr&aacute;s</button>', '<button class="btn primary" data-go="send">Enviar cotizaci&oacute;n &#10003;</button>') + '</div>';
+}
+
+function sent(){
+  return '<div class="done-wrap panel"><div class="done-ico">&#10003;</div><h2>&iexcl;Cotizaci&oacute;n enviada!</h2><p>Gracias, Aceros del Valle. Compras de AGROMET&Aacute;LICAS ya la tiene en su comparativo. '
+    + 'Si necesitas cambiar algo, vuelve a este mismo enlace mientras la solicitud est&eacute; abierta (hasta el 05/12/2026).</p>'
+    + '<div style="margin-top:18px"><button class="btn" data-go="reopen">Ver o editar mi cotizaci&oacute;n</button></div></div>';
+}
+
+// ---------------- eventos ----------------
+function on(sel, ev, fn){ [].forEach.call(document.querySelectorAll(sel), function(el){ el['on'+ev] = function(e){ fn(el, e); }; }); }
+function bind(){
+  on('[data-go]', 'click', function(b){ go(b.dataset.go); });
+  on('[data-jump]', 'click', function(b){ S.i=+b.dataset.jump; S.mode='wizard'; S.screen='prod'; var p=S.prods[S.i]; S.sub = p.disp&&p.disp!=='no' ? 1 : 0; render(); });
+  on('[data-fs]', 'click', function(b){ S.fleteScope=b.dataset.fs; render(); });
+  on('[data-disp]', 'click', function(b){ var p=S.prods[S.i]; p.disp=b.dataset.disp;
+    if(p.disp==='no'){ nextProduct(); } else if(p.disp==='si'){ S.sub=1; render(); } else { render(); var q=$('fQty'); if(q) q.focus(); } });
+  on('[data-ent]', 'click', function(b){ S.prods[S.i].fechaEnt = b.dataset.ent; render(); });
+  on('[data-modo]', 'click', function(b){ S.prods[S.i].modo = b.dataset.modo; render(); });
+  on('[data-flete]', 'click', function(b){ S.prods[S.i].flete = b.dataset.flete; render(); var f=$('fFlete'); if(f) f.focus(); });
+  on('[data-gmodo]', 'click', function(b){ S.gModo = b.dataset.gmodo; render(); });
+  on('[data-gflete]', 'click', function(b){ S.gFlete = b.dataset.gflete; render(); var f=$('fGFlete'); if(f) f.focus(); });
+  on('[data-pago]', 'click', function(b){ S.pago = b.dataset.pago; render(); });
+  on('[data-edit]', 'click', function(b){ S.i=+b.dataset.edit; S.sub=0; S.mode='wizard'; S.screen='prod'; render(); });
+  var cur = S.prods[S.i];
+  var fq = $('fQty'); if(fq) fq.oninput = function(){ cur.qtyOf = String(num(fq.value)||''); fq.value = cur.qtyOf; refreshNext(); };
+  var pr = $('fPrecio'); if(pr){ pr.focus(); pr.oninput = function(){ cur.precio = pr.value; pr.value = fmtIn(pr.value); refreshPrice(); }; }
+  var ii = $('fIvaInc'); if(ii) ii.onclick = function(){ cur.ivaInc=!cur.ivaInc; render(); };
+  var iv = $('fIva'); if(iv) iv.onchange = function(){ cur.iva = +iv.value; render(); };
+  var en = $('fEntrega'); if(en) en.onchange = function(){ cur.fechaEnt = en.value; render(); };
+  var fl = $('fFlete'); if(fl) fl.oninput = function(){ cur.fleteVal = fl.value; fl.value = fmtIn(fl.value); refreshNext(); renderSide(); bindSide(); };
+  var ma = $('fMarca'); if(ma) ma.oninput = function(){ cur.marca = ma.value; };
+  var ob = $('fObs'); if(ob) ob.oninput = function(){ cur.obs = ob.value; };
+  var gf = $('fGFlete'); if(gf) gf.oninput = function(){ S.gFleteVal = gf.value; gf.value = fmtIn(gf.value); refreshNext(); renderSide(); bindSide(); };
+  var pp = $('fPP'); if(pp) pp.onclick = function(){ S.pp=!S.pp; render(); };
+  var ppp = $('fPPpct'); if(ppp) ppp.onchange = function(){ S.ppPct = ppp.value; render(); };
+  var ppd = $('fPPdias'); if(ppd) ppd.oninput = function(){ S.ppDias = ppd.value; };
+  var vg = $('fVig'); if(vg) vg.oninput = function(){ S.vig = vg.value; };
+  var og = $('fObsG'); if(og) og.oninput = function(){ S.obs = og.value; };
+  var ff = $('fFile'); if(ff) ff.onclick = function(){ S.archivo = 'Cotizacion_AcerosDelValle.pdf'; render(); };
+  // tabla
+  on('.tQ', 'input', function(el){ var p=S.prods[+el.dataset.k], v=num(el.value); el.value = el.value===''?'':v;
+    if(el.value===''){ p.disp=null; } else if(v===0){ p.disp='no'; } else if(v<p.qty){ p.disp='parcial'; p.qtyOf=String(v); } else { p.disp='si'; p.qtyOf=''; } refreshTable(); });
+  on('.tP', 'input', function(el){ var p=S.prods[+el.dataset.k]; p.precio=el.value; if(!p.disp && num(el.value)) p.disp='si'; el.value=fmtIn(el.value); refreshTable(); });
+  on('.tI', 'change', function(el){ S.prods[+el.dataset.k].iva=+el.value; refreshTable(); });
+  on('.tE', 'change', function(el){ S.prods[+el.dataset.k].fechaEnt=el.value; refreshTable(); });
+  on('.tM', 'change', function(el){ S.prods[+el.dataset.k].modo=el.value; render(); });
+  on('.tF', 'input', function(el){ var p=S.prods[+el.dataset.k]; p.fleteVal=el.value; p.flete = num(el.value)?'aparte':'incluido'; el.value=fmtIn(el.value); refreshTable(); });
+}
+function bindSide(){
+  on('#side [data-go]', 'click', function(b){ go(b.dataset.go); });
+  on('#side [data-jump]', 'click', function(b){ S.i=+b.dataset.jump; S.mode='wizard'; S.screen='prod'; var p=S.prods[S.i]; S.sub = p.disp&&p.disp!=='no' ? 1 : 0; render(); });
+}
+// refrescos parciales para no perder el foco al escribir
+function refreshNext(){
+  var nb = document.querySelector('#app .nav .btn.primary'); if(!nb) return;
+  var p = S.prods[S.i], sub = SUBS[S.sub], ok = true;
+  if(S.screen==='cond'){ ok = !!S.pago && (S.fleteScope==='producto' || S.gModo==='recoge' || S.gFlete==='incluido' || num(S.gFleteVal)>0); }
+  else if(sub==='disp') ok = !!p.disp && (p.disp!=='parcial' || (num(p.qtyOf)>0 && num(p.qtyOf)<p.qty));
+  else if(sub==='precio') ok = num(p.precio)>0;
+  else if(sub==='entrega') ok = !!p.fechaEnt && (S.fleteScope==='global' || p.modo==='recoge' || p.flete==='incluido' || num(p.fleteVal)>0);
+  nb.disabled = !ok;
+}
+function refreshPrice(){
+  var p = S.prods[S.i], u = unit(p), q = qOf(p), c = document.querySelectorAll('.calc b');
+  if(c.length===3){ c[0].textContent = fmt(u); c[1].textContent = fmt(u*q); c[2].textContent = fmt(u*q*(1+p.iva/100)); }
+  var box = $('cmpBox'); if(box) box.innerHTML = cmpHtml(p);
+  refreshNext(); renderSide(); bindSide();
+}
+function refreshTable(){
+  S.prods.forEach(function(p,k){ var td = $('tt'+k); if(td) td.innerHTML = posDot(p) + fmt(lineSub(p)+fleteProd(p)); });
+  var t = totals(); $('tSub').textContent = fmt(t.sub); $('tFl').textContent = fmt(t.flete); $('tIva').textContent = fmt(t.iva); $('tTot').textContent = fmt(t.total);
+  var done = nFilled(); $('progTxt').textContent = done+' de '+S.prods.length+' productos cotizados'; $('progFill').style.width = Math.round(done/S.prods.length*100)+'%';
+  var b = document.querySelector('#app [data-go=tocond]'); if(b) b.disabled = !done;
+  renderSide(); bindSide();
+}
+function nextProduct(){
+  if(S.i < S.prods.length-1){ S.i++; var p=S.prods[S.i]; S.sub = p.disp && p.disp!=='no' ? 1 : 0; S.screen='prod'; }
+  else { S.screen = 'cond'; }
+  render(); window.scrollTo({top:0, behavior:'smooth'});
+}
+function go(a){
+  if(a==='start'){ S.screen='prod'; S.i=0; S.sub=0; }
+  else if(a==='next'){ if(S.sub<SUBS.length-1){ S.sub++; } else { nextProduct(); return; } }
+  else if(a==='back'){ if(S.sub>0) S.sub--; else if(S.i>0){ S.i--; S.sub=S.prods[S.i].disp==='no'?0:SUBS.length-1; } else S.screen='intro'; }
+  else if(a==='mode-wizard'){ S.mode='wizard'; S.screen='prod'; S.sub=0; }
+  else if(a==='tocond'){ S.screen='cond'; }
+  else if(a==='backprod'){ S.screen='prod'; if(S.mode==='wizard'){ S.i=S.prods.length-1; S.sub=S.prods[S.i].disp==='no'?0:SUBS.length-1; } }
+  else if(a==='toresumen'){ S.screen='resumen'; }
+  else if(a==='send'){ S.screen='enviado'; }
+  else if(a==='reopen'){ S.screen='resumen'; }
+  render(); window.scrollTo({top:0, behavior:'smooth'});
+}
+[].forEach.call(document.querySelectorAll('#modeSeg button'), function(b){ b.onclick = function(){
+  S.mode = b.dataset.m; if(S.screen!=='prod') S.screen='prod';
+  if(S.mode==='wizard'){ var p=S.prods[S.i]; S.sub = p.disp && p.disp!=='no' ? 1 : 0; } render(); }; });
+var demoN = 4, demoC = true;
+[].forEach.call(document.querySelectorAll('#demo [data-s]'), function(b){ b.onclick = function(){ demoN=+b.dataset.s; [].forEach.call(document.querySelectorAll('#demo [data-s]'),function(x){x.classList.toggle('on',x===b);}); reset(demoN, demoC); }; });
+[].forEach.call(document.querySelectorAll('#demo [data-c]'), function(b){ b.onclick = function(){ demoC=b.dataset.c==='1'; [].forEach.call(document.querySelectorAll('#demo [data-c]'),function(x){x.classList.toggle('on',x===b);}); reset(demoN, demoC); }; });
+document.querySelector('#demo [data-reset]').onclick = function(){ reset(demoN, demoC); };
+reset(4, true);
+</script>
+</body>
+</html>

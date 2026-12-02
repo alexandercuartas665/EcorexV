@@ -19,11 +19,15 @@ public sealed class NodeNotifyService : INodeNotifyService
     private readonly IWorkflowDecisionLinkService _decisionLinks;
     private readonly Notifications.ITemplateMediaStore _mediaStore;
     private readonly ILogger<NodeNotifyService> _logger;
+    // Resolucion PEREZOSA del portal de cotizacion ({rfq.enlace}): evita un ciclo de DI (portal -> requerimientos ->
+    // tareas -> motor de flujos -> notificaciones). Null en dobles de prueba.
+    private readonly IServiceProvider? _services;
 
     public NodeNotifyService(IApplicationDbContext db, INotifyTokenResolver tokens, INotificationChannelSender sender,
         INotifyLinkBuilder link, Forms.IQuoteDocumentRenderer quoteDoc, IWorkflowDecisionLinkService decisionLinks,
-        Notifications.ITemplateMediaStore mediaStore, ILogger<NodeNotifyService> logger)
+        Notifications.ITemplateMediaStore mediaStore, ILogger<NodeNotifyService> logger, IServiceProvider? services = null)
     {
+        _services = services;
         _db = db;
         _tokens = tokens;
         _sender = sender;
@@ -127,6 +131,18 @@ public sealed class NodeNotifyService : INodeNotifyService
             }
             tokens = copy;
             decisionLinksByButtonLabel = byLabel.Count > 0 ? byLabel : null;
+        }
+
+        // Portal de cotizacion del proveedor: si la regla usa {rfq.enlace} (mensaje, asunto o variables de la
+        // plantilla), se crea/reusa el enlace publico ligado a la tarea portadora de la RFQ.
+        if (task is not null && UsaToken(rule, "rfq.enlace")
+            && _services?.GetService(typeof(Requerimientos.IRfqPortalService)) is Requerimientos.IRfqPortalService portal)
+        {
+            var url = await portal.AsegurarEnlaceAsync(task.Id, task.TenantId, ct);
+            if (!string.IsNullOrWhiteSpace(url))
+            {
+                tokens = new Dictionary<string, string>(tokens, StringComparer.OrdinalIgnoreCase) { ["rfq.enlace"] = url! };
+            }
         }
 
         var body = _tokens.Render(rule.Mensaje, tokens);
@@ -574,6 +590,14 @@ public sealed class NodeNotifyService : INodeNotifyService
             SentAt = now
         });
         await _db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>True si la regla usa el token {ns.clave} en el mensaje, el asunto o las variables de la plantilla.</summary>
+    private static bool UsaToken(NodeNotifyRule rule, string clave)
+    {
+        static bool Tiene(string? s, string k) => !string.IsNullOrEmpty(s) && s.Contains("{" + k + "}", StringComparison.OrdinalIgnoreCase);
+        return Tiene(rule.Mensaje, clave) || Tiene(rule.Asunto, clave)
+            || (rule.Variables?.Values.Any(v => Tiene(v, clave)) ?? false);
     }
 
     private static string AppendLink(string body, string? link)

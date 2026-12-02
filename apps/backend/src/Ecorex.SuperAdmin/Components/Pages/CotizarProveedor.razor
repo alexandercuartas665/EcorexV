@@ -1,0 +1,784 @@
+@page "/cotizar/{Token}"
+@layout EmptyLayout
+@attribute [AllowAnonymous]
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@using System.Globalization
+@using Ecorex.Application.Requerimientos
+@using Ecorex.SuperAdmin.Auth
+@inject IRfqPortalService Portal
+@inject ILogger<CotizarProveedor> Log
+
+@* PORTAL DE COTIZACION DEL PROVEEDOR (publico, SIN policy): el acceso lo gobierna el token opaco del enlace que
+   le envia el flujo de cotizacion ({rfq.enlace}). ValidarAsync es el UNICO punto cross-tenant; despues todo corre
+   con el tenant del token fijado como ambient. Asistente paso a paso (o modo tabla con varios productos),
+   disponibilidad parcial con cantidad, flete por producto o global, condiciones de pago y comparativo ANONIMO
+   (nunca nombres ni precios de otros proveedores). Diseno: maqueta deploy/maquetas/cotizacion-proveedor. *@
+
+<PageTitle>Cotizacion - ECOREX</PageTitle>
+
+<div class="cq-page">
+@if (_loading)
+{
+    <div class="cq-state"><p>Validando enlace...</p></div>
+}
+else if (_v is null)
+{
+    <div class="cq-state">
+        <div class="cq-state-ico off">&times;</div>
+        <h2>Este enlace no est&aacute; disponible.</h2>
+        <p>El enlace no es v&aacute;lido, venci&oacute; o la solicitud ya fue cerrada. Contacta a quien te lo comparti&oacute;.</p>
+    </div>
+}
+else
+{
+    <header class="cq-hero">
+        <div class="cq-top">
+            <div class="cq-org"><i>@Iniciales(_v.Empresa)</i><div><b>@_v.Empresa</b><small>Compras@(string.IsNullOrWhiteSpace(_v.ComprasContacto) ? "" : " \u00b7 " + _v.ComprasContacto)@(string.IsNullOrWhiteSpace(_v.ComprasTelefono) ? "" : " \u00b7 " + _v.ComprasTelefono)</small></div></div>
+            <div class="cq-deadline">&#9200; Responde antes del <b>@Fecha(_v.ResponderAntesDe)</b></div>
+        </div>
+        @if (_screen is "intro" or "resumen" or "enviado")
+        {
+            <div class="cq-eye">@(_screen == "intro" ? "Solicitud de cotizaci\u00f3n" : _screen == "resumen" ? "Resumen de tu cotizaci\u00f3n" : "Cotizaci\u00f3n enviada")</div>
+            <h1>@(_screen == "intro" ? $"Hola, {_v.Proveedor}" : _screen == "resumen" ? $"{_v.Proveedor} \u2192 {_v.Empresa}" : $"\u00a1Gracias, {_v.Proveedor}!")</h1>
+            <p>
+                @if (_screen == "intro")
+                {
+                    @(Multi ? "Te invitamos a cotizar estos productos. Ve paso a paso con el asistente o llena todo de una vez en modo tabla. Te toma unos 3 minutos." : "Te invitamos a cotizar este producto. Son unas pocas preguntas r\u00e1pidas.")
+                }
+                else if (_screen == "resumen")
+                {
+                    <span>Revisa cantidades, precios, flete y condiciones antes de enviar. Total: <b>@Money(Tot().Total)</b>.</span>
+                }
+                else
+                {
+                    <span>Recibimos tu cotizaci&oacute;n por <b>@Money(_totalEnviado)</b>. Compras te contactar&aacute; si necesita aclarar algo.</span>
+                }
+            </p>
+            <div class="cq-chips"><span class="cq-chip">@_v.RfqNumero</span><span class="cq-chip">@_lineas.Count @(Multi ? "productos" : "producto")</span>@if (!string.IsNullOrWhiteSpace(_v.EntregaDireccion)) {<span class="cq-chip">Entrega: @_v.EntregaDireccion</span>}</div>
+        }
+    </header>
+
+    <div class="cq-shell">
+        <div class="cq-wz">
+            <aside class="cq-side">
+                <div class="cq-lbl">Productos</div>
+                @for (var k = 0; k < _lineas.Count; k++)
+                {
+                    var idx = k; var l = _lineas[k];
+                    var act = _screen == "prod" && _mode == "wizard" && _i == idx;
+                    var cls = (act ? "active " : "") + (l.Disp == RfqPortal.DispNo ? "skip" : Filled(l) ? "done" : "");
+                    <button class="cq-step @cls" @onclick="() => Jump(idx)">
+                        <span class="n">@((MarkupString)(l.Disp == RfqPortal.DispNo ? "&ndash;" : Filled(l) ? "&#10003;" : (idx + 1).ToString()))</span>
+                        <span>@l.Src.Descripcion<span class="s">@(l.Disp == RfqPortal.DispNo ? "No lo maneja" : Filled(l) ? $"{Num(QOf(l))} {l.Src.Unidad} \u00b7 {Money(LineSub(l))}" : $"{Num(l.Src.Cantidad)} {l.Src.Unidad}")</span></span>
+                    </button>
+                }
+                <div class="cq-lbl">Cierre</div>
+                <button class="cq-step @(_screen == "cond" ? "active" : "") @(string.IsNullOrWhiteSpace(_pago) ? "" : "done")" @onclick="@(() => Go("tocond"))"><span class="n">@((MarkupString)(string.IsNullOrWhiteSpace(_pago) ? "$" : "&#10003;"))</span><span>Flete y pago</span></button>
+                <button class="cq-step @(_screen is "resumen" or "enviado" ? "active" : "")" @onclick="@(() => Go("toresumen"))"><span class="n">&#10148;</span><span>Resumen y env&iacute;o</span></button>
+                <div class="cq-tot"><small>Total cotizado</small><b>@Money(Tot().Total)</b></div>
+            </aside>
+
+            <section class="cq-main">
+                @if (_screen != "enviado")
+                {
+                    <div class="cq-mbar">
+                        @if (Multi)
+                        {
+                            <div class="cq-seg"><button class="@(_mode == "wizard" ? "on" : "")" @onclick="@(() => SetMode("wizard"))">&#10024; Asistente</button><button class="@(_mode == "table" ? "on" : "")" @onclick="@(() => SetMode("table"))">&#9638; Modo tabla</button></div>
+                        }
+                        else { <span></span> }
+                        <span class="cq-prog">@_lineas.Count(Filled) de @_lineas.Count productos cotizados</span>
+                    </div>
+                    <div class="cq-bar"><span style="width:@(_lineas.Count == 0 ? 0 : _lineas.Count(Filled) * 100 / _lineas.Count)%"></span></div>
+                }
+
+                @if (_screen == "intro")
+                {
+                    <div class="cq-panel">
+                        <h2>&#128075; Antes de empezar</h2>
+                        <p class="cq-lead">Por cada producto te preguntamos si lo tienes (y cu&aacute;ntos), el precio, la fecha de entrega y si lo llevas a nuestra planta o lo recogemos. Al final eliges c&oacute;mo cobras el flete y la forma de pago.</p>
+                        @if (_v.Respondida)
+                        {
+                            <div class="cq-hint">Ya enviaste esta cotizaci&oacute;n el @Fecha(_v.FechaRespuesta). Puedes revisarla y volver a enviarla con cambios mientras el enlace est&eacute; vigente.</div>
+                        }
+                        <div class="cq-sec"><h4>&iquest;C&oacute;mo cotizas el flete?</h4>
+                            <div class="cq-opts">
+                                <button class="cq-opt @(_fleteScope == RfqPortal.FletePorProducto ? "sel" : "")" @onclick="@(() => _fleteScope = RfqPortal.FletePorProducto)"><span class="e">&#128230;</span><span><b>Por producto</b><small>Cada producto con su entrega y su flete</small></span></button>
+                                <button class="cq-opt @(_fleteScope == RfqPortal.FleteGlobal ? "sel" : "")" @onclick="@(() => _fleteScope = RfqPortal.FleteGlobal)"><span class="e">&#128666;</span><span><b>Un flete global</b><small>Una sola entrega y un valor para todo el pedido</small></span></button>
+                            </div>
+                            <p class="cq-lead" style="margin:10px 0 0;font-size:12.5px">Lo puedes cambiar despu&eacute;s en &laquo;Flete y pago&raquo;.</p>
+                        </div>
+                        <div class="cq-nav"><span></span><button class="cq-btn primary" @onclick="@(() => Go("start"))">Empezar a cotizar &rarr;</button></div>
+                    </div>
+                }
+                else if (_screen == "prod" && _mode == "wizard")
+                {
+                    var p = _lineas[_i];
+                    <div class="cq-panel">
+                        <div class="cq-prod"><div class="ic">&#128230;</div><div><h3>@p.Src.Descripcion</h3><div class="meta"><span>Solicitado: <b>@Num(p.Src.Cantidad) @p.Src.Unidad</b></span>@if (p.Src.FechaRequerida is { } fr) {<span>Lo necesitamos: <b>@Fecha(fr)</b></span>}</div></div></div>
+                        @if (_sub == 0)
+                        {
+                            <h2>&iquest;Puedes suministrar este producto?</h2>
+                            <p class="cq-lead">Si no lo manejas, lo saltamos.</p>
+                            <div class="cq-opts" style="margin-bottom:14px">
+                                <button class="cq-opt @(p.Disp == RfqPortal.DispCompleto ? "sel" : "")" @onclick="@(() => SetDisp(p, RfqPortal.DispCompleto))"><span class="e">&#9989;</span><span><b>S&iacute;, completo</b><small>@Num(p.Src.Cantidad) @p.Src.Unidad</small></span></button>
+                                <button class="cq-opt @(p.Disp == RfqPortal.DispParcial ? "sel" : "")" @onclick="@(() => SetDisp(p, RfqPortal.DispParcial))"><span class="e">&#9888;&#65039;</span><span><b>Parcialmente</b><small>Solo una parte de la cantidad</small></span></button>
+                                <button class="cq-opt @(p.Disp == RfqPortal.DispNo ? "sel" : "")" @onclick="@(() => SetDisp(p, RfqPortal.DispNo))"><span class="e">&#10060;</span><span><b>No lo manejo</b><small>Pasar al siguiente</small></span></button>
+                            </div>
+                            @if (p.Disp == RfqPortal.DispParcial)
+                            {
+                                <div class="cq-fld"><label>&iquest;Cu&aacute;ntas puedes suministrar? <small>(de @Num(p.Src.Cantidad) @p.Src.Unidad)</small></label>
+                                    <div class="cq-qty"><input class="cq-in" inputmode="decimal" @bind="p.QtyOf" @bind:event="oninput" placeholder="0" /><span>@p.Src.Unidad</span></div></div>
+                                @if (Dec(p.QtyOf) >= p.Src.Cantidad) { <div class="cq-hint warn">Esa cantidad cubre todo lo solicitado; elige &laquo;S&iacute;, completo&raquo;.</div> }
+                            }
+                        }
+                        else if (_sub == 1)
+                        {
+                            <h2>&iquest;Cu&aacute;l es tu precio por @p.Src.Unidad.ToLowerInvariant()?</h2>
+                            <p class="cq-lead">Precio unitario en pesos colombianos@(p.Disp == RfqPortal.DispParcial ? $" para las {Num(QOf(p))} {p.Src.Unidad} que ofreces" : "").</p>
+                            <div class="cq-fld cq-money"><input class="cq-in" inputmode="numeric" @bind="p.Precio" @bind:event="oninput" placeholder="0" /></div>
+                            <div class="cq-grid" style="align-items:center;margin-bottom:12px">
+                                <span class="cq-switch @(p.IvaInc ? "on" : "")" @onclick="@(() => p.IvaInc = !p.IvaInc)"><i></i>El precio incluye IVA</span>
+                                <select class="cq-in" @bind="p.Iva"><option value="19">IVA 19%</option><option value="5">IVA 5%</option><option value="0">Exento / 0%</option></select>
+                            </div>
+                            <div class="cq-calc"><div><small>Unitario sin IVA</small><b>@Money(Unit(p))</b></div><div><small>Subtotal (@Num(QOf(p)) @p.Src.Unidad)</small><b>@Money(LineSub(p))</b></div><div><small>Con IVA</small><b>@Money(LineSub(p) * (1 + p.Iva / 100m))</b></div></div>
+                            @Comparativo(p)
+                        }
+                        else if (_sub == 2)
+                        {
+                            <h2>Entrega@(_fleteScope == RfqPortal.FletePorProducto ? " y flete" : "")</h2>
+                            @if (p.Src.FechaRequerida is { } fr2) { <p class="cq-lead">Lo necesitamos para el <b>@Fecha(fr2)</b>.</p> }
+                            <div class="cq-qchips">
+                                @foreach (var (d, t) in new[] { (0, "Inmediata"), (3, "3 d\u00edas"), (7, "1 semana"), (15, "15 d\u00edas") })
+                                {
+                                    var f = Hoy().AddDays(d).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                                    <button class="@(p.FechaEnt == f ? "on" : "")" @onclick="@(() => p.FechaEnt = f)">@t</button>
+                                }
+                            </div>
+                            <div class="cq-fld"><label>Fecha de entrega o de disponibilidad</label><input type="date" class="cq-in" value="@p.FechaEnt" @oninput="@(e => p.FechaEnt = e.Value?.ToString() ?? "")" /></div>
+                            @if (p.Src.FechaRequerida is { } fr3 && !string.IsNullOrEmpty(p.FechaEnt) && string.CompareOrdinal(p.FechaEnt, fr3.ToOffset(Bogota).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)) > 0)
+                            {
+                                <div class="cq-hint warn">&#9888;&#65039; Tu fecha es posterior a la que necesitamos (@Fecha(fr3)). Igual puedes enviarla.</div>
+                            }
+                            @if (_fleteScope == RfqPortal.FletePorProducto)
+                            {
+                                <label class="cq-l2">&iquest;C&oacute;mo se entrega?</label>
+                                <div class="cq-opts" style="margin-bottom:12px">
+                                    <button class="cq-opt @(p.Modo == RfqPortal.EntregaPlanta ? "sel" : "")" @onclick="@(() => p.Modo = RfqPortal.EntregaPlanta)"><span class="e">&#128666;</span><span><b>Lo llevamos a su planta</b><small>@(_v.EntregaDireccion ?? "Entrega en la planta del cliente")</small></span></button>
+                                    <button class="cq-opt @(p.Modo == RfqPortal.EntregaRecoge ? "sel" : "")" @onclick="@(() => p.Modo = RfqPortal.EntregaRecoge)"><span class="e">&#127968;</span><span><b>Lo recogen en bodega</b><small>@_v.Empresa lo recoge</small></span></button>
+                                </div>
+                                @if (p.Modo == RfqPortal.EntregaPlanta)
+                                {
+                                    <label class="cq-l2">Flete de este producto</label>
+                                    <div class="cq-opts" style="margin-bottom:12px">
+                                        <button class="cq-opt @(!p.FleteAparte ? "sel" : "")" @onclick="@(() => p.FleteAparte = false)"><span class="e">&#9989;</span><span><b>Incluido en el precio</b><small>Sin cobro adicional</small></span></button>
+                                        <button class="cq-opt @(p.FleteAparte ? "sel" : "")" @onclick="@(() => p.FleteAparte = true)"><span class="e">&#128176;</span><span><b>Se cobra aparte</b><small>Indica el valor del flete</small></span></button>
+                                    </div>
+                                    @if (p.FleteAparte) { <div class="cq-fld cq-money"><input class="cq-in" inputmode="numeric" @bind="p.FleteVal" @bind:event="oninput" placeholder="Valor del flete (sin IVA)" /></div> }
+                                }
+                            }
+                            else
+                            {
+                                <div class="cq-hint">&#128666; El flete es <b>global</b>: la entrega y su valor los indicas una sola vez en &laquo;Flete y pago&raquo;.</div>
+                            }
+                        }
+                        else
+                        {
+                            <h2>&iquest;Algo m&aacute;s sobre este producto?</h2>
+                            <p class="cq-lead">Opcional.</p>
+                            <div class="cq-fld"><label>Marca / referencia ofrecida</label><input class="cq-in" @bind="p.Marca" placeholder="Ej: marca y referencia" /></div>
+                            <div class="cq-fld"><label>Nota</label><textarea class="cq-in" @bind="p.Nota" placeholder="Ej: incluye corte a medida, certificado de calidad..."></textarea></div>
+                        }
+                        <div class="cq-nav">
+                            <button class="cq-btn" @onclick="Back">&larr; Atr&aacute;s</button>
+                            <span>
+                                @if (_sub == 3) { <button class="cq-btn link" @onclick="Next">Omitir</button> }
+                                <button class="cq-btn primary" disabled="@(!CanNext(p))" @onclick="Next">@(_sub == 3 ? (_i < _lineas.Count - 1 ? "Siguiente producto \u2192" : "Continuar a flete y pago \u2192") : "Siguiente \u2192")</button>
+                            </span>
+                        </div>
+                    </div>
+                }
+                else if (_screen == "prod")
+                {
+                    <div class="cq-panel">
+                        <h2>Cotiza todo de una vez</h2>
+                        <p class="cq-lead">Precio unitario <b>sin IVA</b>. Si no manejas un producto, pon la cantidad en 0. El punto de color te dice c&oacute;mo vas: <span class="cq-pos" style="background:#16a34a"></span>mejor precio <span class="cq-pos" style="background:#E0A100;margin-left:6px"></span>cerca <span class="cq-pos" style="background:#E11D48;margin-left:6px"></span>por encima.</p>
+                        <div class="cq-fld"><label>Flete</label><div class="cq-seg"><button class="@(_fleteScope == RfqPortal.FletePorProducto ? "on" : "")" @onclick="@(() => _fleteScope = RfqPortal.FletePorProducto)">Por producto</button><button class="@(_fleteScope == RfqPortal.FleteGlobal ? "on" : "")" @onclick="@(() => _fleteScope = RfqPortal.FleteGlobal)">Global (se indica en el siguiente paso)</button></div></div>
+                        <div class="cq-tblwrap"><table class="cq-tbl">
+                            <thead><tr><th>Producto</th><th>Cant. ofrecida</th><th>Precio unit.</th><th>IVA</th><th>Entrega</th>@if (_fleteScope == RfqPortal.FletePorProducto) {<th>Entrega en</th><th>Flete</th>}<th style="text-align:right">Total</th></tr></thead>
+                            <tbody>
+                            @foreach (var l in _lineas)
+                            {
+                                var row = l;
+                                <tr style="@(row.Disp == RfqPortal.DispNo ? "opacity:.5" : "")">
+                                    <td class="pname"><b>@row.Src.Descripcion</b><small>Solicitado: @Num(row.Src.Cantidad) @row.Src.Unidad@(row.Src.FechaRequerida is { } rq ? " \u00b7 para el " + Fecha(rq) : "")</small></td>
+                                    <td data-l="Cant. ofrecida"><input class="cq-in" style="width:84px" inputmode="decimal" value="@TableQty(row)" @oninput="@(e => SetTableQty(row, e.Value?.ToString()))" /></td>
+                                    <td data-l="Precio unit."><input class="cq-in" inputmode="numeric" placeholder="$ 0" value="@row.Precio" @oninput="@(e => { row.Precio = e.Value?.ToString() ?? ""; row.IvaInc = false; if (row.Disp is null && Dec(row.Precio) > 0) row.Disp = RfqPortal.DispCompleto; })" /></td>
+                                    <td data-l="IVA"><select class="cq-in" @bind="row.Iva"><option value="19">19%</option><option value="5">5%</option><option value="0">0%</option></select></td>
+                                    <td data-l="Entrega"><input type="date" class="cq-in" value="@row.FechaEnt" @oninput="@(e => row.FechaEnt = e.Value?.ToString() ?? "")" /></td>
+                                    @if (_fleteScope == RfqPortal.FletePorProducto)
+                                    {
+                                        <td data-l="Entrega en"><select class="cq-in" @bind="row.Modo"><option value="planta">Planta</option><option value="recoge">Recogen</option></select></td>
+                                        <td data-l="Flete"><input class="cq-in" inputmode="numeric" placeholder="Incluido" value="@(row.FleteAparte ? row.FleteVal : "")" disabled="@(row.Modo == RfqPortal.EntregaRecoge)" @oninput="@(e => { row.FleteVal = e.Value?.ToString() ?? ""; row.FleteAparte = Dec(row.FleteVal) > 0; })" /></td>
+                                    }
+                                    <td data-l="Total" class="tot">@PosDot(row)@Money(LineSub(row) + FleteProd(row))</td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table></div>
+                        <div class="cq-tblfoot"><span>Subtotal <b>@Money(Tot().Sub)</b></span><span>Flete <b>@Money(Tot().Flete)</b></span><span>IVA <b>@Money(Tot().Iva)</b></span><span>Total <b>@Money(Tot().Total)</b></span></div>
+                        <div class="cq-nav"><button class="cq-btn" @onclick="@(() => SetMode("wizard"))">&#10024; Ir al asistente</button><button class="cq-btn primary" disabled="@(!_lineas.Any(Filled))" @onclick="@(() => Go("tocond"))">Continuar a flete y pago &rarr;</button></div>
+                    </div>
+                }
+                else if (_screen == "cond")
+                {
+                    <div class="cq-panel">
+                        <h2>&#128666; Flete y pago</h2>
+                        <p class="cq-lead">Condiciones de toda la cotizaci&oacute;n.</p>
+                        <div class="cq-sec"><h4>Flete</h4>
+                            <div class="cq-opts" style="margin-bottom:12px">
+                                <button class="cq-opt @(_fleteScope == RfqPortal.FletePorProducto ? "sel" : "")" @onclick="@(() => _fleteScope = RfqPortal.FletePorProducto)"><span class="e">&#128230;</span><span><b>Por producto</b><small>Lo indicas en cada producto</small></span></button>
+                                <button class="cq-opt @(_fleteScope == RfqPortal.FleteGlobal ? "sel" : "")" @onclick="@(() => _fleteScope = RfqPortal.FleteGlobal)"><span class="e">&#128666;</span><span><b>Un flete global</b><small>Un solo valor para todo el pedido</small></span></button>
+                            </div>
+                            @if (_fleteScope == RfqPortal.FleteGlobal)
+                            {
+                                <div class="cq-opts" style="margin-bottom:12px">
+                                    <button class="cq-opt @(_gModo == RfqPortal.EntregaPlanta ? "sel" : "")" @onclick="@(() => _gModo = RfqPortal.EntregaPlanta)"><span class="e">&#127981;</span><span><b>Lo llevamos a su planta</b><small>@(_v.EntregaDireccion ?? "Entrega en la planta del cliente")</small></span></button>
+                                    <button class="cq-opt @(_gModo == RfqPortal.EntregaRecoge ? "sel" : "")" @onclick="@(() => _gModo = RfqPortal.EntregaRecoge)"><span class="e">&#127968;</span><span><b>Lo recogen en bodega</b><small>Sin flete</small></span></button>
+                                </div>
+                                @if (_gModo == RfqPortal.EntregaPlanta)
+                                {
+                                    <div class="cq-opts" style="margin-bottom:12px">
+                                        <button class="cq-opt @(!_gAparte ? "sel" : "")" @onclick="@(() => _gAparte = false)"><span class="e">&#9989;</span><span><b>Flete incluido</b><small>Ya est&aacute; en los precios</small></span></button>
+                                        <button class="cq-opt @(_gAparte ? "sel" : "")" @onclick="@(() => _gAparte = true)"><span class="e">&#128176;</span><span><b>Flete aparte</b><small>Un valor para todo el pedido</small></span></button>
+                                    </div>
+                                    @if (_gAparte) { <div class="cq-fld cq-money" style="margin:0"><input class="cq-in" inputmode="numeric" @bind="_gFleteVal" @bind:event="oninput" placeholder="Valor del flete (sin IVA)" /></div> }
+                                }
+                            }
+                            else
+                            {
+                                @foreach (var l in _lineas.Where(x => x.Disp is RfqPortal.DispCompleto or RfqPortal.DispParcial))
+                                {
+                                    <div class="cq-trow"><span style="font-size:12.5px">@l.Src.Descripcion</span><b style="font-size:12.5px;white-space:nowrap">@EntregaTxt(l)</b></div>
+                                }
+                            }
+                        </div>
+                        <div class="cq-sec"><h4>Forma de pago</h4>
+                            <div class="cq-opts">
+                                @foreach (var (k, t, s, e) in Pagos)
+                                {
+                                    var key = k;
+                                    <button class="cq-opt @(_pago == key ? "sel" : "")" @onclick="@(() => _pago = key)"><span class="e">@((MarkupString)e)</span><span><b>@t</b><small>@s</small></span></button>
+                                }
+                            </div>
+                            <div style="margin-top:14px"><span class="cq-switch @(_pp ? "on" : "")" @onclick="@(() => _pp = !_pp)"><i></i>&iquest;Ofreces descuento por pronto pago?</span></div>
+                            @if (_pp)
+                            {
+                                <div class="cq-grid" style="margin-top:12px">
+                                    <div class="cq-fld" style="margin:0"><label>Descuento (%)</label><input class="cq-in" inputmode="decimal" @bind="_ppPct" @bind:event="oninput" placeholder="Ej: 3" /></div>
+                                    <div class="cq-fld" style="margin:0"><label>Si pagamos dentro de (d&iacute;as)</label><input class="cq-in" inputmode="numeric" @bind="_ppDias" @bind:event="oninput" placeholder="Ej: 10" /></div>
+                                </div>
+                                @if (Dec(_ppPct) > 0) { <p class="cq-lead" style="margin:10px 0 0;font-size:12.5px">Ahorro para nosotros: <b>@Money(Tot().Sub * Dec(_ppPct) / 100m)</b> sobre el subtotal.</p> }
+                            }
+                        </div>
+                        <div class="cq-grid">
+                            <div class="cq-fld"><label>Vigencia de la oferta (d&iacute;as)</label><input class="cq-in" inputmode="numeric" @bind="_vig" @bind:event="oninput" /></div>
+                            <div></div>
+                        </div>
+                        <div class="cq-fld"><label>Observaciones generales</label><textarea class="cq-in" @bind="_obs" placeholder="Ej: precios sujetos a disponibilidad..."></textarea></div>
+                        <div class="cq-nav"><button class="cq-btn" @onclick="@(() => Go("backprod"))">&larr; Atr&aacute;s</button><button class="cq-btn primary" disabled="@(!CanCond())" @onclick="@(() => Go("toresumen"))">Revisar cotizaci&oacute;n &rarr;</button></div>
+                    </div>
+                }
+                else if (_screen == "resumen")
+                {
+                    var t = Tot();
+                    var pend = _lineas.Count(l => l.Disp != RfqPortal.DispNo && !Filled(l));
+                    <div class="cq-panel">
+                        <h2>&#128221; Revisa y env&iacute;a</h2>
+                        <p class="cq-lead">As&iacute; recibir&aacute; Compras tu cotizaci&oacute;n.</p>
+                        @if (pend > 0) { <div class="cq-hint warn">&#9888;&#65039; @pend @(pend > 1 ? "productos quedan" : "producto queda") sin cotizar. Puedes completarlo con &laquo;Cotizar&raquo; o enviar as&iacute;.</div> }
+                        <div class="cq-sum">
+                            <div class="cq-sec" style="overflow-x:auto"><h4>Productos</h4>
+                                <table class="cq-rtbl"><thead><tr><th>Producto</th><th class="r hm">Solicitado</th><th class="r">Ofrecido</th><th class="r hm">Unitario</th><th class="r">Subtotal</th></tr></thead><tbody>
+                                @for (var k = 0; k < _lineas.Count; k++)
+                                {
+                                    var idx = k; var l = _lineas[k]; var sin = l.Disp != RfqPortal.DispNo && !Filled(l);
+                                    <tr>
+                                        <td>@l.Src.Descripcion
+                                            @if (l.Disp == RfqPortal.DispNo) { <span class="cq-qtag no">No lo maneja</span> }
+                                            else if (sin) { <span class="cq-qtag no">Sin cotizar</span> }
+                                            else if (l.Disp == RfqPortal.DispParcial) { <span class="cq-qtag parcial">Parcial</span> }
+                                            @PosBadge(l)
+                                            @if (!sin && l.Disp != RfqPortal.DispNo) { <div class="d">Entrega @FechaIso(l.FechaEnt) &middot; @EntregaTxt(l)@(string.IsNullOrWhiteSpace(l.Marca) ? "" : " \u00b7 " + l.Marca)</div> }
+                                            <button class="cq-ed" @onclick="@(() => Edit(idx))">@(sin ? "Cotizar" : "Editar")</button>
+                                        </td>
+                                        <td class="r hm">@Num(l.Src.Cantidad)</td>
+                                        <td class="r">@(sin ? "-" : Num(QOf(l))) <span class="d">@l.Src.Unidad</span></td>
+                                        <td class="r hm">@(sin || l.Disp == RfqPortal.DispNo ? "-" : Money(Unit(l)))</td>
+                                        <td class="r"><b>@(sin ? "-" : Money(LineSub(l)))</b>@if (FleteProd(l) > 0) {<div class="d">+ flete @Money(FleteProd(l))</div>}</td>
+                                    </tr>
+                                }
+                                </tbody></table>
+                            </div>
+                            <div class="cq-sec"><h4>Totales</h4>
+                                <div class="cq-trow"><span>Subtotal productos</span><b>@Money(t.Sub)</b></div>
+                                <div class="cq-trow"><span>Flete @(_fleteScope == RfqPortal.FleteGlobal ? "(global)" : "(por producto)")</span><b>@(t.Flete > 0 ? Money(t.Flete) : "Incluido / no aplica")</b></div>
+                                <div class="cq-trow"><span>IVA</span><b>@Money(t.Iva)</b></div>
+                                <div class="cq-trow big"><span>Total</span><span>@Money(t.Total)</span></div>
+                                @if (_pp && Dec(_ppPct) > 0) { <div class="cq-trow" style="color:#16a34a"><span>Pronto pago @_ppPct% (@(string.IsNullOrWhiteSpace(_ppDias) ? "?" : _ppDias) d&iacute;as)</span><b>- @Money(t.Sub * Dec(_ppPct) / 100m)</b></div> }
+                                <h4 style="margin-top:14px">Condiciones</h4>
+                                <div class="cq-trow"><span>Pago</span><b>@(Pagos.FirstOrDefault(x => x.K == _pago).T ?? "-")</b></div>
+                                <div class="cq-trow"><span>Vigencia</span><b>@(string.IsNullOrWhiteSpace(_vig) ? "-" : _vig) d&iacute;as</b></div>
+                                <button class="cq-ed" @onclick="@(() => Go("tocond"))">Editar flete y pago</button>
+                            </div>
+                        </div>
+                        @if (_error is not null) { <div class="cq-hint warn">@_error</div> }
+                        <div class="cq-nav"><button class="cq-btn" @onclick="@(() => Go("tocond"))">&larr; Atr&aacute;s</button><button class="cq-btn primary" disabled="@(_busy || !_lineas.Any(Filled) || !CanCond())" @onclick="EnviarAsync">@(_busy ? "Enviando..." : "Enviar cotizaci\u00f3n \u2713")</button></div>
+                    </div>
+                }
+                else
+                {
+                    <div class="cq-done">
+                        <div class="cq-state-ico ok">&#10003;</div>
+                        <h2>&iexcl;Cotizaci&oacute;n enviada!</h2>
+                        <p>Compras de @_v.Empresa ya la tiene en su comparativo. Si necesitas cambiar algo, vuelve a este mismo enlace mientras est&eacute; vigente (hasta el @Fecha(_v.ResponderAntesDe)).</p>
+                        <button class="cq-btn" style="margin-top:16px" @onclick="@(() => Go("toresumen"))">Ver o editar mi cotizaci&oacute;n</button>
+                    </div>
+                }
+            </section>
+        </div>
+        <div class="cq-note">Tus precios solo los ve el &aacute;rea de Compras de @_v.Empresa. El comparativo es an&oacute;nimo:<br />nunca ver&aacute;s nombres ni precios de otros proveedores.</div>
+    </div>
+}
+</div>
+
+<style>
+@@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+.cq-page{--primary:oklch(0.55 0.22 285);--primary-soft:oklch(0.96 0.025 285);--primary-ink:oklch(0.45 0.2 285);--muted:oklch(0.97 0.008 280);--mfg:oklch(0.5 0.025 280);--border:oklch(0.93 0.008 280);--ok:#16a34a;--ok-soft:#E7F7EE;--warn:#B45309;--warn-soft:#FEF3E2;--bad:#E11D48;--bad-soft:#FDE8EF;--grad:linear-gradient(135deg,oklch(0.6 0.22 285),oklch(0.45 0.24 290));--ink:#1B1B1E;--ink2:#5C5C66;--ink3:#A2A2AC;--line:rgba(20,20,25,.07);--line2:rgba(20,20,25,.12);--brand:#1B1B1E;--side:#171d35;
+  min-height:100vh;background:#F4F6FB;color:var(--ink);font-family:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:40px}
+.cq-page *{box-sizing:border-box}
+.cq-page button,.cq-page input,.cq-page select,.cq-page textarea{font:inherit;color:inherit}
+.cq-state,.cq-done{text-align:center;padding:60px 16px;max-width:520px;margin:0 auto}
+.cq-done{padding:34px 10px}
+.cq-state h2,.cq-done h2{margin:0 0 6px}.cq-state p,.cq-done p{color:var(--ink2);line-height:1.55;font-size:14px}
+.cq-state-ico{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px;font-size:30px;font-weight:800}
+.cq-state-ico.ok{background:var(--ok-soft);color:var(--ok)}.cq-state-ico.off{background:var(--bad-soft);color:var(--bad)}
+.cq-hero{max-width:1120px;margin:0 auto;padding:24px 24px 6px}
+.cq-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.cq-org{display:flex;align-items:center;gap:10px}
+.cq-org i{width:38px;height:38px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px;flex:none}
+.cq-org b{display:block;font-size:14px}.cq-org small{color:var(--ink3);font-size:11.5px}
+.cq-deadline{font-size:12px;color:var(--ink2);background:#fff;border:1px solid var(--line2);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.cq-eye{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--primary)}
+.cq-hero h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:7px 0 6px}
+.cq-hero p{color:var(--ink2);font-size:14px;max-width:720px;margin:0;line-height:1.5}
+.cq-chips{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.cq-chip{font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--ink2);background:#F2F2F3;border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.cq-shell{max-width:1120px;margin:14px auto 0;padding:0 24px}
+.cq-wz{border:1px solid var(--border);border-radius:18px;background:#fff;box-shadow:0 12px 35px rgba(26,38,70,.08);overflow:hidden;display:grid;grid-template-columns:260px minmax(0,1fr)}
+.cq-side{background:var(--side);color:#fff;padding:20px 14px;display:flex;flex-direction:column;gap:4px}
+.cq-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:#8993b7;font-weight:800;padding:8px 10px 4px}
+.cq-step{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:9px;color:#c1c8e0;font-size:12.5px;font-weight:600;cursor:pointer;background:none;border:none;text-align:left;width:100%;line-height:1.25}
+.cq-step:hover{background:#242c4d;color:#fff}
+.cq-step.active{background:#30385b;color:#fff;box-shadow:inset 3px 0 #898aff}
+.cq-step .n{width:24px;height:24px;flex:none;border-radius:7px;border:1px solid #424966;display:grid;place-items:center;font-size:11px;font-weight:700}
+.cq-step.done .n{background:var(--ok);border-color:var(--ok);color:#fff}
+.cq-step.skip .n{background:#3a4160;border-color:#3a4160;color:#9aa1bf}
+.cq-step .s{display:block;font-size:10.5px;color:#8993b7;font-weight:600;margin-top:2px}
+.cq-tot{margin-top:auto;padding:14px 10px 4px;border-top:1px solid #2a3150}
+.cq-tot small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:#8993b7;font-weight:800}
+.cq-tot b{font-size:20px}
+.cq-main{padding:24px 30px;min-width:0;display:flex;flex-direction:column}
+.cq-mbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+.cq-seg{display:inline-flex;background:var(--muted);border:1px solid var(--border);border-radius:10px;padding:3px;flex-wrap:wrap}
+.cq-seg button{border:0;background:transparent;padding:7px 12px;border-radius:8px;font-weight:700;font-size:12.5px;color:var(--ink2);cursor:pointer}
+.cq-seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(20,20,25,.08)}
+.cq-prog{font-size:12px;color:var(--mfg)}
+.cq-bar{height:6px;border-radius:999px;background:var(--muted);overflow:hidden;margin:6px 0 20px}
+.cq-bar span{display:block;height:100%;background:var(--grad);transition:width .25s}
+.cq-panel{display:flex;flex-direction:column;flex:1}
+.cq-panel h2{font-size:1.3rem;font-weight:800;margin:0 0 5px}
+.cq-lead{color:var(--ink2);font-size:.9rem;margin:0 0 18px;line-height:1.5}
+.cq-prod{display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:12px;background:#f7f8ff;border:1px solid #e4e5ff;margin-bottom:18px}
+.cq-prod .ic{width:42px;height:42px;border-radius:11px;background:var(--grad);color:#fff;display:grid;place-items:center;flex:none;font-size:18px}
+.cq-prod h3{margin:0 0 5px;font-size:15px;line-height:1.3}
+.cq-prod .meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#555d85}
+.cq-prod .meta b{color:var(--ink)}
+.cq-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.cq-opt{border:1px solid var(--line2);background:#fff;border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;display:flex;gap:10px;align-items:flex-start}
+.cq-opt:hover{border-color:#b9baf5}
+.cq-opt.sel{border-color:var(--primary);background:var(--primary-soft);box-shadow:0 0 0 3px rgba(119,120,237,.15)}
+.cq-opt .e{font-size:18px;line-height:1.1}.cq-opt b{display:block;font-size:13.5px}.cq-opt small{color:var(--ink2);font-size:11.5px;line-height:1.35}
+.cq-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cq-fld{display:flex;flex-direction:column;min-width:0;margin-bottom:14px}
+.cq-fld label,.cq-l2{font-size:12.5px;font-weight:600;color:var(--ink);margin-bottom:5px;display:block}
+.cq-fld label small{color:var(--ink3);font-weight:500}
+.cq-in{border:1px solid var(--line2);border-radius:10px;background:#fff;padding:10px 12px;font-size:14px;outline:none;width:100%;height:42px}
+textarea.cq-in{min-height:84px;resize:vertical;height:auto}
+.cq-in:focus{border-color:#7778ed;box-shadow:0 0 0 3px rgba(119,120,237,.2)}
+.cq-in:disabled{background:var(--muted)}
+.cq-money{position:relative}
+.cq-money .cq-in{padding-left:26px;font-size:20px;font-weight:800;height:52px}
+.cq-money:before{content:"$";position:absolute;left:12px;top:50%;transform:translateY(-50%);font-weight:800;color:var(--ink3);font-size:17px;z-index:1}
+.cq-qty{display:flex;align-items:center;gap:10px}
+.cq-qty .cq-in{max-width:150px;font-size:18px;font-weight:800;height:48px;text-align:center}
+.cq-qty span{color:var(--ink2);font-size:13px}
+.cq-qchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.cq-qchips button{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;color:var(--ink2)}
+.cq-qchips button.on,.cq-qchips button:hover{border-color:var(--primary);color:var(--primary-ink);background:var(--primary-soft)}
+.cq-switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:13.5px;font-weight:600;user-select:none}
+.cq-switch i{width:40px;height:23px;border-radius:99px;background:var(--line2);position:relative;transition:.2s;flex:none}
+.cq-switch i:after{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.2s}
+.cq-switch.on i{background:var(--primary)}.cq-switch.on i:after{left:20px}
+.cq-calc{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.cq-calc div{flex:1;min-width:120px;background:#FAFAFA;border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.cq-calc small{display:block;color:var(--ink3);font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.cq-calc b{font-size:15px}
+.cq-hint{background:#f7f8ff;border:1px solid #e4e5ff;border-radius:11px;padding:11px 13px;color:#555d85;font-size:12.5px;margin:0 0 14px;line-height:1.45}
+.cq-hint.warn{background:var(--warn-soft);border-color:#F8D7A8;color:var(--warn)}
+.cq-sec{border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px}
+.cq-sec h4{margin:0 0 10px;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--mfg);font-weight:800}
+.cq-nav{display:flex;justify-content:space-between;gap:12px;margin-top:auto;padding-top:18px;border-top:1px solid var(--border);align-items:center}
+.cq-panel .cq-nav{margin-top:22px}
+.cq-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--border);border-radius:10px;background:#fff;padding:10px 16px;font-size:13.5px;font-weight:600;cursor:pointer;min-height:42px}
+.cq-btn:hover{background:var(--muted)}
+.cq-btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.cq-btn.primary:hover{filter:brightness(1.25)}
+.cq-btn:disabled{opacity:.4;cursor:not-allowed}
+.cq-btn.link{border:0;background:none;color:var(--ink2);text-decoration:underline;padding:6px}
+.cq-cmp{margin:0 0 14px;border-radius:12px;padding:13px 14px 11px;border:1px solid var(--border);background:#fff}
+.cq-cmp .t{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.cq-cmp .t b{font-size:13px}
+.cq-badge{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap;margin-left:4px}
+.cq-badge.ok{background:var(--ok-soft);color:var(--ok)}.cq-badge.warn{background:var(--warn-soft);color:var(--warn)}.cq-badge.bad{background:var(--bad-soft);color:var(--bad)}.cq-badge.neu{background:var(--muted);color:var(--ink2)}
+.cq-scale{position:relative;height:36px;margin:0 10px}
+.cq-scale .ln{position:absolute;left:0;right:0;top:16px;height:5px;border-radius:99px;background:linear-gradient(90deg,oklch(0.75 0.14 155),oklch(0.85 0.13 85) 55%,oklch(0.72 0.16 15))}
+.cq-scale .o{position:absolute;top:12px;width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid #B7B8C8;transform:translateX(-50%)}
+.cq-scale .me{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+.cq-scale .me span{background:var(--brand);color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.cq-scale .me i{width:3px;height:20px;background:var(--brand);border-radius:3px}
+.cq-scale-l{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink3);font-weight:700;margin-top:3px}
+.cq-cmp p{margin:8px 0 0;font-size:12.5px;color:var(--ink2);line-height:1.45}
+.cq-pos{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.cq-tblwrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px}
+.cq-tbl{width:100%;border-collapse:collapse;min-width:820px}
+.cq-tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mfg);text-align:left;padding:10px 8px;border-bottom:1px solid var(--border);background:#FAFAFA;font-weight:800}
+.cq-tbl td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.cq-tbl tr:last-child td{border-bottom:0}
+.cq-tbl .cq-in{height:36px;font-size:13px;padding:6px 9px}
+.cq-tbl .pname b{display:block;font-size:13px}.cq-tbl .pname small{color:var(--ink2);font-size:11.5px}
+.cq-tbl .tot{font-weight:800;text-align:right;white-space:nowrap}
+.cq-tblfoot{display:flex;justify-content:flex-end;gap:18px;padding:12px 4px 0;font-size:13.5px;flex-wrap:wrap}
+.cq-sum{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}
+.cq-rtbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.cq-rtbl th{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--mfg);text-align:left;padding:7px 6px;border-bottom:1px solid var(--border)}
+.cq-rtbl td{padding:9px 6px;border-bottom:1px dashed var(--line);vertical-align:top}
+.cq-rtbl .r{text-align:right;white-space:nowrap}
+.cq-rtbl .d{color:var(--ink2);font-size:11.5px;margin-top:2px}
+.cq-qtag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:4px}
+.cq-qtag.parcial{background:var(--warn-soft);color:var(--warn)}.cq-qtag.no{background:var(--muted);color:var(--ink3)}
+.cq-trow{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:13.5px}
+.cq-trow.big{font-size:19px;font-weight:800;border-top:1px solid var(--border);margin-top:6px;padding-top:11px}
+.cq-ed{background:none;border:0;color:var(--primary-ink);font-weight:700;font-size:11.5px;cursor:pointer;padding:0;display:block;margin-top:3px}
+.cq-note{font-size:11px;color:var(--mfg);text-align:center;margin-top:16px;line-height:1.6}
+@@media (max-width:860px){
+  .cq-hero{padding:16px 16px 4px}.cq-shell{padding:0 12px}.cq-hero h1{font-size:22px}.cq-deadline{display:none}
+  .cq-wz{grid-template-columns:1fr}
+  .cq-side{flex-direction:row;overflow-x:auto;gap:4px;padding:10px}
+  .cq-lbl,.cq-tot{display:none}
+  .cq-step{white-space:nowrap;width:auto;flex:none}.cq-step .s{display:none}
+  .cq-main{padding:18px 16px}
+  .cq-grid,.cq-sum{grid-template-columns:1fr}
+  .cq-nav{position:sticky;bottom:0;background:#fff;margin:22px -16px -18px;padding:12px 16px;box-shadow:0 -8px 20px rgba(26,38,70,.06)}
+  .cq-nav .cq-btn.primary{flex:1}
+  .cq-tbl{min-width:0}.cq-tbl thead{display:none}
+  .cq-tbl tr{display:block;border-bottom:1px solid var(--border);padding:10px}
+  .cq-tbl td{display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;padding:5px 0}
+  .cq-tbl td:before{content:attr(data-l);font-size:10.5px;font-weight:800;color:var(--mfg);text-transform:uppercase;letter-spacing:.08em;flex:none}
+  .cq-tbl td.pname{display:block}.cq-tbl td.pname:before{display:none}
+  .cq-tbl td .cq-in{max-width:60%}
+  .cq-rtbl .hm{display:none}
+}
+</style>
+
+@code {
+    [Parameter] public string Token { get; set; } = "";
+
+    private static readonly TimeSpan Bogota = TimeSpan.FromHours(-5);
+    private static readonly CultureInfo Co = CultureInfo.GetCultureInfo("es-CO");
+    private static readonly (string K, string T, string S, string E)[] Pagos =
+    {
+        ("contado", "Contado", "Pago contra entrega", "&#128181;"),
+        ("c30", "Cr\u00e9dito 30 d\u00edas", "Factura a 30 d\u00edas", "&#128197;"),
+        ("c60", "Cr\u00e9dito 60 d\u00edas", "Factura a 60 d\u00edas", "&#128197;"),
+        ("anticipo", "Anticipo 50%", "50% al pedido, 50% al entregar", "&#129309;"),
+    };
+
+    private sealed class LineaVm
+    {
+        public required RfqPortalLinea Src { get; init; }
+        public string? Disp;
+        public string QtyOf = "";
+        public string Precio = "";
+        public bool IvaInc;
+        public decimal Iva = 19m;
+        public string FechaEnt = "";
+        public string Modo = RfqPortal.EntregaPlanta;
+        public bool FleteAparte;
+        public string FleteVal = "";
+        public string? Marca;
+        public string? Nota;
+    }
+
+    private RfqPortalAcceso? _acc;
+    private RfqPortalVista? _v;
+    private List<LineaVm> _lineas = new();
+    private bool _loading = true, _busy;
+    private string? _error;
+    private string _screen = "intro", _mode = "wizard";
+    private int _i, _sub;
+    private string _fleteScope = RfqPortal.FletePorProducto, _gModo = RfqPortal.EntregaPlanta;
+    private bool _gAparte;
+    private string _gFleteVal = "";
+    private string? _pago;
+    private bool _pp;
+    private string _ppPct = "", _ppDias = "", _vig = "15";
+    private string? _obs;
+    private decimal _totalEnviado;
+
+    private bool Multi => _lineas.Count > 1;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _acc = await Portal.ValidarAsync(Token);
+            if (_acc.Valido)
+            {
+                using (AmbientTenantContext.Begin(_acc.TenantId)) { _v = await Portal.CargarAsync(Token); }
+            }
+            if (_v is not null) { Hidratar(_v); }
+        }
+        catch (Exception ex) { Log.LogError(ex, "[RFQ-PORTAL] fallo al cargar el portal de cotizacion"); _v = null; }
+        _loading = false;
+    }
+
+    // Carga la respuesta previa (si ya cotizo) para que pueda revisarla y reenviarla.
+    private void Hidratar(RfqPortalVista v)
+    {
+        var c = v.Condiciones;
+        _fleteScope = c.FleteScope; _gModo = c.GlobalModo; _gAparte = !c.GlobalFleteIncluido;
+        _gFleteVal = c.GlobalFleteValor is > 0m ? ((long)c.GlobalFleteValor.Value).ToString(CultureInfo.InvariantCulture) : "";
+        _pago = c.Pago; _pp = c.ProntoPagoPct is > 0m;
+        _ppPct = c.ProntoPagoPct?.ToString("0.##", CultureInfo.InvariantCulture) ?? "";
+        _ppDias = c.ProntoPagoDias?.ToString(CultureInfo.InvariantCulture) ?? "";
+        _vig = c.VigenciaDias?.ToString(CultureInfo.InvariantCulture) ?? "15";
+        _obs = c.Observaciones;
+        _lineas = v.Lineas.Select(l => new LineaVm
+        {
+            Src = l,
+            Disp = l.Disponibilidad,
+            QtyOf = l.Disponibilidad == RfqPortal.DispParcial && l.CantidadOfrecida is { } q ? q.ToString("0.##", CultureInfo.InvariantCulture) : "",
+            Precio = l.PrecioUnitario is > 0m ? Math.Round(l.PrecioUnitario.Value, 0).ToString(CultureInfo.InvariantCulture) : "",
+            Iva = l.IvaPct ?? 19m,
+            FechaEnt = l.FechaEntrega?.ToOffset(Bogota).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "",
+            Modo = l.ModoEntrega == RfqPortal.EntregaRecoge ? RfqPortal.EntregaRecoge : RfqPortal.EntregaPlanta,
+            FleteAparte = l.FleteMonto is > 0m,
+            FleteVal = l.FleteMonto is > 0m ? ((long)l.FleteMonto.Value).ToString(CultureInfo.InvariantCulture) : "",
+            Marca = l.Marca, Nota = l.Nota,
+        }).ToList();
+    }
+
+    // ---------- calculos ----------
+    private static decimal Dec(string? s)
+    {
+        if (string.IsNullOrWhiteSpace(s)) { return 0m; }
+        var t = new string(s.Where(ch => char.IsDigit(ch) || ch == '.' || ch == ',').ToArray()).Replace(',', '.');
+        return decimal.TryParse(t, NumberStyles.Number, CultureInfo.InvariantCulture, out var d) ? d : 0m;
+    }
+    private static decimal Entero(string? s) => Dec(new string((s ?? "").Where(char.IsDigit).ToArray()));
+    private static decimal QOf(LineaVm l) => RfqPortalCalc.CantidadOfrecida(l.Disp, l.Src.Cantidad, Dec(l.QtyOf));
+    private static decimal Unit(LineaVm l) => RfqPortalCalc.SinIva(Entero(l.Precio), l.Iva, l.IvaInc);
+    private static decimal LineSub(LineaVm l) => Unit(l) * QOf(l);
+    private decimal FleteProd(LineaVm l) =>
+        _fleteScope == RfqPortal.FletePorProducto && l.Disp is RfqPortal.DispCompleto or RfqPortal.DispParcial
+            && l.Modo == RfqPortal.EntregaPlanta && l.FleteAparte ? Entero(l.FleteVal) : 0m;
+    private decimal FleteTotal() => _fleteScope == RfqPortal.FleteGlobal
+        ? (_gModo == RfqPortal.EntregaPlanta && _gAparte ? Entero(_gFleteVal) : 0m)
+        : _lineas.Sum(FleteProd);
+    private (decimal Sub, decimal Iva, decimal Flete, decimal Total) Tot()
+    {
+        var sub = _lineas.Sum(LineSub);
+        var iva = _lineas.Sum(l => LineSub(l) * l.Iva / 100m);
+        var fl = FleteTotal();
+        iva += fl * 0.19m;
+        return (sub, iva, fl, sub + fl + iva);
+    }
+    private bool Filled(LineaVm l) => l.Disp == RfqPortal.DispNo
+        || (l.Disp is not null && Entero(l.Precio) > 0m && !string.IsNullOrEmpty(l.FechaEnt)
+            && (l.Disp != RfqPortal.DispParcial || (Dec(l.QtyOf) > 0m && Dec(l.QtyOf) < l.Src.Cantidad)));
+    private bool CanNext(LineaVm p) => _sub switch
+    {
+        0 => p.Disp is not null && (p.Disp != RfqPortal.DispParcial || (Dec(p.QtyOf) > 0m && Dec(p.QtyOf) < p.Src.Cantidad)),
+        1 => Entero(p.Precio) > 0m,
+        2 => !string.IsNullOrEmpty(p.FechaEnt) && (_fleteScope == RfqPortal.FleteGlobal || p.Modo == RfqPortal.EntregaRecoge || !p.FleteAparte || Entero(p.FleteVal) > 0m),
+        _ => true
+    };
+    private bool CanCond() => !string.IsNullOrWhiteSpace(_pago)
+        && (_fleteScope == RfqPortal.FletePorProducto || _gModo == RfqPortal.EntregaRecoge || !_gAparte || Entero(_gFleteVal) > 0m);
+
+    // ---------- navegacion ----------
+    private void SetMode(string m)
+    {
+        _mode = m; _screen = "prod";
+        if (m == "wizard") { var p = _lineas[_i]; _sub = p.Disp is RfqPortal.DispCompleto or RfqPortal.DispParcial ? 1 : 0; }
+    }
+    private void Jump(int k) { _i = k; _mode = "wizard"; _screen = "prod"; var p = _lineas[k]; _sub = p.Disp is RfqPortal.DispCompleto or RfqPortal.DispParcial ? 1 : 0; }
+    private void Edit(int k) { _i = k; _sub = 0; _mode = "wizard"; _screen = "prod"; }
+    private void SetDisp(LineaVm p, string d)
+    {
+        p.Disp = d;
+        if (d == RfqPortal.DispNo) { NextProduct(); }
+        else if (d == RfqPortal.DispCompleto) { p.QtyOf = ""; _sub = 1; }
+    }
+    private void Next() { if (_sub < 3) { _sub++; } else { NextProduct(); } }
+    private void Back()
+    {
+        if (_sub > 0) { _sub--; }
+        else if (_i > 0) { _i--; _sub = _lineas[_i].Disp == RfqPortal.DispNo ? 0 : 3; }
+        else { _screen = "intro"; }
+    }
+    private void NextProduct()
+    {
+        if (_i < _lineas.Count - 1) { _i++; var p = _lineas[_i]; _sub = p.Disp is RfqPortal.DispCompleto or RfqPortal.DispParcial ? 1 : 0; _screen = "prod"; }
+        else { _screen = "cond"; }
+    }
+    private void Go(string a)
+    {
+        _error = null;
+        switch (a)
+        {
+            case "start": _screen = "prod"; _i = 0; _sub = 0; break;
+            case "tocond": _screen = "cond"; break;
+            case "backprod": _screen = "prod"; if (_mode == "wizard") { _i = _lineas.Count - 1; _sub = _lineas[_i].Disp == RfqPortal.DispNo ? 0 : 3; } break;
+            case "toresumen": _screen = "resumen"; break;
+        }
+    }
+
+    // ---------- tabla ----------
+    private static string TableQty(LineaVm l) => l.Disp switch
+    {
+        RfqPortal.DispNo => "0",
+        RfqPortal.DispParcial => l.QtyOf,
+        _ => l.Src.Cantidad.ToString("0.##", CultureInfo.InvariantCulture)
+    };
+    private static void SetTableQty(LineaVm l, string? v)
+    {
+        if (string.IsNullOrWhiteSpace(v)) { l.Disp = null; l.QtyOf = ""; return; }
+        var q = Dec(v);
+        if (q <= 0m) { l.Disp = RfqPortal.DispNo; l.QtyOf = ""; }
+        else if (q < l.Src.Cantidad) { l.Disp = RfqPortal.DispParcial; l.QtyOf = q.ToString("0.##", CultureInfo.InvariantCulture); }
+        else { l.Disp = RfqPortal.DispCompleto; l.QtyOf = ""; }
+    }
+
+    // ---------- envio ----------
+    private async Task EnviarAsync()
+    {
+        if (_v is null || _acc is null || _busy) { return; }
+        _busy = true; _error = null;
+        try
+        {
+            var lineas = _lineas.Where(l => l.Disp == RfqPortal.DispNo || Filled(l)).Select(l => new RfqPortalRespuestaLinea(
+                l.Src.LineaId, l.Disp!,
+                l.Disp == RfqPortal.DispParcial ? Dec(l.QtyOf) : null,
+                l.Disp == RfqPortal.DispNo ? null : Unit(l),
+                l.Iva,
+                AFecha(l.FechaEnt),
+                l.Modo,
+                l.FleteAparte && l.Modo == RfqPortal.EntregaPlanta ? Entero(l.FleteVal) : 0m,
+                l.Marca, l.Nota)).ToList();
+            var cond = new RfqCondiciones(
+                _fleteScope, _gModo, !_gAparte, _gAparte ? Entero(_gFleteVal) : null,
+                _pago, _pp ? Dec(_ppPct) : null, _pp && int.TryParse(_ppDias, out var pd) ? pd : null,
+                int.TryParse(_vig, out var vg) ? vg : null, _obs);
+            RfqPortalResultado res;
+            using (AmbientTenantContext.Begin(_acc.TenantId)) { res = await Portal.EnviarAsync(Token, new RfqPortalEnvio(lineas, cond)); }
+            if (!res.Ok) { _error = res.Error ?? "No se pudo enviar la cotizaci\u00f3n."; return; }
+            _totalEnviado = res.Total;
+            _screen = "enviado";
+        }
+        catch (Exception ex)
+        {
+            Log.LogError(ex, "[RFQ-PORTAL] fallo al enviar la cotizacion {Rfq}", _v?.RfqNumero);
+            _error = "No se pudo enviar la cotizaci\u00f3n. Intenta de nuevo.";
+        }
+        finally { _busy = false; }
+    }
+
+    // ---------- presentacion ----------
+    private static DateTimeOffset Hoy() => DateTimeOffset.UtcNow.ToOffset(Bogota).Date;
+    private static DateTimeOffset? AFecha(string? iso)
+        => DateTime.TryParseExact(iso, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d)
+            ? new DateTimeOffset(d.Year, d.Month, d.Day, 0, 0, 0, Bogota) : null;
+    private static string Fecha(DateTimeOffset? d) => d is { } x ? x.ToOffset(Bogota).ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) : "-";
+    private static string FechaIso(string? iso) => Fecha(AFecha(iso));
+    private static string Money(decimal v) => "$ " + Math.Round(v, 0).ToString("#,##0", Co);
+    private static string Num(decimal v) => v.ToString("#,##0.##", Co);
+    private static string Iniciales(string n)
+    {
+        var p = (n ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return p.Length == 0 ? "?" : string.Concat(p.Take(2).Select(w => char.ToUpperInvariant(w[0])));
+    }
+    private string EntregaTxt(LineaVm l)
+    {
+        var modo = _fleteScope == RfqPortal.FleteGlobal ? _gModo : l.Modo;
+        if (modo == RfqPortal.EntregaRecoge) { return "Recogen en bodega"; }
+        if (_fleteScope == RfqPortal.FleteGlobal) { return _gAparte ? "En planta \u00b7 flete global" : "En planta \u00b7 flete incluido"; }
+        return l.FleteAparte ? "En planta \u00b7 flete " + Money(Entero(l.FleteVal)) : "En planta \u00b7 flete incluido";
+    }
+
+    private RenderFragment Comparativo(LineaVm p) => __b =>
+    {
+        var otras = p.Src.OtrasOfertas;
+        if (otras.Count == 0) { return; }
+        var pos = RfqPortalCalc.Posicion(Unit(p), otras);
+        __b.OpenElement(0, "div"); __b.AddAttribute(1, "class", "cq-cmp");
+        if (pos is null)
+        {
+            __b.AddMarkupContent(2, $"<div class=\"t\"><b>&#128202; Comparativo de este producto</b><span class=\"cq-badge neu\">{otras.Count} ofertas recibidas</span></div><p>Escribe tu precio y te mostramos en qu&eacute; punto est&aacute;s (an&oacute;nimo).</p>");
+        }
+        else
+        {
+            var (puesto, de, diff) = pos.Value;
+            var me = Unit(p);
+            var min = Math.Min(otras.Min(), me); var max = Math.Max(otras.Max(), me); var span = max - min == 0 ? 1 : max - min;
+            string Pct(decimal v) => (4m + (v - min) / span * 92m).ToString("0.##", CultureInfo.InvariantCulture);
+            var badge = puesto == 1 ? "<span class=\"cq-badge ok\">&#127942; Mejor precio</span>"
+                : diff <= 5m ? $"<span class=\"cq-badge warn\">Muy cerca &middot; puesto {puesto} de {de}</span>"
+                : $"<span class=\"cq-badge bad\">Puesto {puesto} de {de}</span>";
+            var msg = puesto == 1 ? $"Tu precio es el m&aacute;s bajo de {de} ofertas."
+                : diff <= 5m ? $"Est&aacute;s a solo <b>{diff.ToString("0.0", CultureInfo.InvariantCulture)}%</b> del mejor precio recibido."
+                : $"Est&aacute;s <b>{diff.ToString("0.0", CultureInfo.InvariantCulture)}%</b> por encima del mejor precio recibido. Si puedes mejorar, este es el momento.";
+            var dots = string.Concat(otras.Select(o => $"<div class=\"o\" style=\"left:{Pct(o)}%\"></div>"));
+            __b.AddMarkupContent(2, $"<div class=\"t\"><b>&#128202; &iquest;En qu&eacute; punto est&aacute;s?</b>{badge}</div>"
+                + $"<div class=\"cq-scale\"><div class=\"ln\"></div>{dots}<div class=\"me\" style=\"left:{Pct(me)}%\"><span>T&uacute;</span><i></i></div></div>"
+                + $"<div class=\"cq-scale-l\"><span>M&aacute;s econ&oacute;mico</span><span>M&aacute;s costoso</span></div><p>{msg}</p>");
+        }
+        __b.CloseElement();
+    };
+
+    private MarkupString PosDot(LineaVm l)
+    {
+        var pos = RfqPortalCalc.Posicion(Unit(l), l.Src.OtrasOfertas);
+        if (pos is null || l.Disp == RfqPortal.DispNo) { return new MarkupString(""); }
+        var col = pos.Value.Puesto == 1 ? "#16a34a" : pos.Value.DiferenciaPct <= 5m ? "#E0A100" : "#E11D48";
+        return new MarkupString($"<span class=\"cq-pos\" style=\"background:{col}\" title=\"Puesto {pos.Value.Puesto} de {pos.Value.De}\"></span>");
+    }
+    private MarkupString PosBadge(LineaVm l)
+    {
+        var pos = RfqPortalCalc.Posicion(Unit(l), l.Src.OtrasOfertas);
+        if (pos is null || l.Disp == RfqPortal.DispNo || !Filled(l)) { return new MarkupString(""); }
+        return new MarkupString(pos.Value.Puesto == 1 ? "<span class=\"cq-badge ok\">Mejor precio</span>"
+            : $"<span class=\"cq-badge {(pos.Value.DiferenciaPct <= 5m ? "warn" : "bad")}\">Puesto {pos.Value.Puesto}/{pos.Value.De}</span>");
+    }
+}

@@ -334,6 +334,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<RequerimientoFieldValue> RequerimientoFieldValues => Set<RequerimientoFieldValue>();
     public DbSet<RequerimientoRfq> RequerimientoRfqs => Set<RequerimientoRfq>();
     public DbSet<RequerimientoRfqLinea> RequerimientoRfqLineas => Set<RequerimientoRfqLinea>();
+    public DbSet<RequerimientoRfqToken> RequerimientoRfqTokens => Set<RequerimientoRfqToken>();
     // Disenador de acciones por filtro de contactos (ADR-0056): workflow 1:1 con el filtro.
     public DbSet<ContactWorkflow> ContactWorkflows => Set<ContactWorkflow>();
     public DbSet<ContactWorkflowStep> ContactWorkflowSteps => Set<ContactWorkflowStep>();
@@ -3387,6 +3388,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Estado).HasConversion<int>();
             b.Property(x => x.SolicitanteNombre).HasMaxLength(200);
             b.Property(x => x.Notas).HasMaxLength(1000);
+            b.Property(x => x.CondicionesJson).HasColumnType(jsonColumnType);
             b.HasIndex(x => new { x.TenantId, x.Numero }).IsUnique();
             b.HasIndex(x => new { x.TenantId, x.ProveedorId });
             b.HasIndex(x => new { x.TenantId, x.Estado });
@@ -3402,11 +3404,25 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Nota).HasMaxLength(1000);
             b.Property(x => x.Cantidad).HasPrecision(18, 4);
             b.Property(x => x.PrecioUnitario).HasPrecision(18, 4);
+            b.Property(x => x.Disponibilidad).HasMaxLength(20);
+            b.Property(x => x.ModoEntrega).HasMaxLength(20);
+            b.Property(x => x.CantidadOfrecida).HasPrecision(18, 4);
+            b.Property(x => x.IvaPct).HasPrecision(9, 4);
+            b.Property(x => x.FleteMonto).HasPrecision(18, 4);
             // Borrar la RFQ arrastra sus lineas (agregado). El vinculo al hijo es por Id (sin FK con cascada).
             b.HasOne(x => x.Rfq).WithMany(r => r.Lineas)
                 .HasForeignKey(x => x.RfqId).OnDelete(DeleteBehavior.Cascade);
             b.HasIndex(x => new { x.TenantId, x.RfqId });
             b.HasIndex(x => new { x.TenantId, x.RequerimientoCompraHijoId });
+        });
+
+        modelBuilder.Entity<RequerimientoRfqToken>(b =>
+        {
+            // Secreto del portal publico del proveedor: unico y consultable sin tenant (IgnoreQueryFilters) en la
+            // validacion anonima, igual que WorkflowDecisionToken. Ligado a la tarea portadora por id (sin FK).
+            b.Property(x => x.Token).HasMaxLength(80).IsRequired();
+            b.HasIndex(x => x.Token).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.TaskItemId });
         });
 
         // ---- Disenador de acciones por filtro de contactos (ADR-0056, Fase 1) ----

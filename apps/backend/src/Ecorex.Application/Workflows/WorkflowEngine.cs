@@ -1595,8 +1595,26 @@ public sealed class WorkflowEngine : IWorkflowEngine
     // Pasos que ACABAN de activarse (Pending) en la operacion en curso, para notificar tras el commit.
     private readonly List<(Guid NodeId, WorkflowStepHistory Step, Guid? TaskId)> _arrivalNotifyBuffer = new();
 
+    // Modo diferido (crear tarea + arrancar flujo en UNA transaccion): los avisos esperan al commit del llamador.
+    private bool _deferNotifications;
+
+    public void BeginDeferNotifications() => _deferNotifications = true;
+
+    public async Task FlushDeferredNotificationsAsync(CancellationToken cancellationToken = default)
+    {
+        _deferNotifications = false;
+        await FlushArrivalNotificationsAsync(cancellationToken);
+    }
+
+    public void DiscardDeferredNotifications()
+    {
+        _deferNotifications = false;
+        _arrivalNotifyBuffer.Clear();
+    }
+
     private async Task FlushArrivalNotificationsAsync(CancellationToken cancellationToken)
     {
+        if (_deferNotifications) { return; }   // el llamador los envia tras su commit
         if (_arrivalNotifyBuffer.Count == 0) { return; }
         var pending = _arrivalNotifyBuffer.ToList();
         _arrivalNotifyBuffer.Clear();

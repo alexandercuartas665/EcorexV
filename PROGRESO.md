@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-02 - Integracion: asistente por pasos en el configurador en cascada - v0.16.432 (rama feat/cascade-wizard de25ecec)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion. Pedido de ECOREX.formularios_sol (CONTACTO CLIENTE SOLDARCO).
+- **Hecho**: flag `presentation: wizard` en cascade_config_json (default `all`): stepper + acordeon (un paso abierto, siguientes bloqueados), auto-avance al elegir (cierra y abre el siguiente a los 220 ms), reabrir por cabecera, no destructivo, restaura pasos al reabrir el modal.
+- **Puerta (por riesgo)**: build Release OK, whitespace OK, Application 1999/1999 (2 nuevas), SuperAdmin 371/371. Render del acordeon sin prueba automatica: validar en pantalla.
+- **Siguiente**: formularios_sol pone `presentation: wizard` en FRM-CRM-LEAD y OPP.
+
 ## 2026-12-01 - Integracion: condicion Familia en la matriz de proveedores de Requerimientos - v0.16.431 (rama feat/compras-familia-matriz d3c6ead9)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion (la columna dimension es int). Rama de ECOREX.compras.

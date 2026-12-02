@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-02 - HOTFIX v0.16.435: no diferir avisos de llegada al crear tarea (regresion de v0.16.433)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion.
+- **Problema**: desde v0.16.433 (cambio de motor de feat/rfq-portal-proveedor) 'Crear tarea' en Autorizacion facturas compras DIAN (SOLDARCO) fallaba con DbUpdateConcurrencyException; la tarea quedaba creada pero la factura sin ligar -> al reintentar se duplico (FEVQ23752 KUPI: T00142/T00143) y el circuito quedaba envenenado (GRFC15216 fallo sin tarea).
+- **Hecho**: TaskItemService.CreateAsync ya no llama BeginDeferNotifications (comportamiento previo a 0.16.433). T00143 archivada en prod con OK del usuario (backup ecorex-2026-12-02-1728; flujo cancelado).
+- **Puerta**: build Release, Application 2010/2010, SuperAdmin 377/377, integracion PG TaskCore/Workflow/NodeAssignment/Conciliacion/Rfq 73/73.
+- **Pendiente**: rehacer con compras el objetivo original ({tarea.*} en el aviso del primer paso) sin compartir el contexto del circuito; el usuario debe recargar (F5) las pantallas abiertas.
+
 ## 2026-12-02 - Integracion: fix Gemini thought_signature - v0.16.434 (rama fix/gemini-thought-signature)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion.

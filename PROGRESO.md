@@ -2,6 +2,15 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-02 - Conciliacion: "Crear tarea" robusto en el circuito (rama fix/conciliacion-crear-tarea-robusto)
+
+Agente: ECOREX.compras (Claude Opus 5.5), a pedido de ECOREX.desarrollo. Sin migracion. SIN desplegar.
+- **Paso 0 (diagnostico)**: en BD copia (ecorex_paso0) con el diferido de v0.16.433 ACTIVO no se reprodujo: 3 "Crear tarea" seguidas en la misma pantalla de Autorizacion compras DIAN OK. SOLDARCO no tiene notify_json en ningun flujo publicado (prod ni local): el diferido era un no-op y no causo el fallo. T00142/T00143 fueron de usuarios distintos; fallo el ligado (SetSolicitadaAsync) tras crear la tarea. Logs de prod del incidente perdidos con el reinicio del hotfix.
+- **Hecho**: ConciliacionTareaService.CrearTareaAsync (1) al iniciar descarta y registra los cambios pendientes heredados del DbContext del circuito; (2) anti-duplicado con lectura FRESCA del vinculo factura->tarea; (3) log COMPLETO de fallos (tipo, mensaje, pila y entradas EF con entidad/PK/estado) en vez de tragarlos; (4) tras un fallo desliga lo pendiente para no envenenar el circuito hasta F5; mensaje distinto si la tarea se creo pero no se ligo. SetSolicitadaAsync escribe en un contexto EFIMERO (ADR-0157) leyendo fresco. Nuevo DbContextHigieneExtensions (Describir/DescartarPendientes, DescribirFallidas).
+- **Prueba**: ConciliacionCrearTareaTests (dual): entidad Modified y vieja en el contexto -> crea, liga y el siguiente SaveChanges no falla (verificado que FALLA sin la higiene); anti-duplicado entre dos pantallas.
+- **Siguiente**: dev integra + deploy con OK. En prod la factura FEVQ23752 quedo ligada a T00143 (archivada) y no a T00142 (viva): corregir el mapa con OK del usuario.
+- **Error de esta sesion**: la primera corrida del paso 0 escribio en la BD compartida ecorex (appsettings.Development.local.json del checkout principal pisa ECOREX_DB_CONNECTION): quedaron T00083-T00085 de SOLDARCO de prueba en ecorex local.
+
 ## 2026-12-02 - HOTFIX v0.16.435: no diferir avisos de llegada al crear tarea (regresion de v0.16.433)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion.

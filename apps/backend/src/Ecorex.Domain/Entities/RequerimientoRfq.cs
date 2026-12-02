@@ -41,6 +41,10 @@ public sealed class RequerimientoRfq : TenantEntity
     public Guid? SolicitanteUserId { get; set; }
     public string? SolicitanteNombre { get; set; }
     public string? Notas { get; set; }
+    /// <summary>Condiciones GENERALES que el proveedor dio en el portal de cotizacion (/cotizar/{token}): forma de
+    /// pago, descuento por pronto pago, vigencia, flete global (modo/valor) y observaciones. JSON
+    /// (RfqCondiciones); null mientras no responda por el portal.</summary>
+    public string? CondicionesJson { get; set; }
 
     public ICollection<RequerimientoRfqLinea> Lineas { get; set; } = new List<RequerimientoRfqLinea>();
 }
@@ -73,4 +77,32 @@ public sealed class RequerimientoRfqLinea : TenantEntity
     public string? LeadTime { get; set; }
     public string? Marca { get; set; }
     public string? Nota { get; set; }
+    // ---- Respuesta por el portal del proveedor (/cotizar/{token}) ----
+    /// <summary>Disponibilidad declarada: "si" (completo) | "parcial" | "no" (no lo maneja). Null = sin responder.</summary>
+    public string? Disponibilidad { get; set; }
+    /// <summary>Cantidad que el proveedor puede suministrar (= Cantidad si es completo; menor si es parcial; 0 si no).</summary>
+    public decimal? CantidadOfrecida { get; set; }
+    /// <summary>Fecha en que entrega o tiene disponible el producto.</summary>
+    public DateTimeOffset? FechaEntrega { get; set; }
+    /// <summary>IVA del producto que declara el proveedor (%). El precio unitario se guarda SIN IVA.</summary>
+    public decimal? IvaPct { get; set; }
+    /// <summary>Modalidad de entrega: "planta" (lo lleva el proveedor) | "recoge" (lo recoge el cliente).</summary>
+    public string? ModoEntrega { get; set; }
+    /// <summary>Flete de ESTA linea (sin IVA) cuando se cotiza por producto y se cobra aparte; o la parte
+    /// prorrateada del flete global. 0/null = incluido o no aplica.</summary>
+    public decimal? FleteMonto { get; set; }
+}
+
+/// <summary>Enlace publico del PORTAL DE COTIZACION del proveedor (/cotizar/{token}). Se liga a la TAREA portadora
+/// de la RFQ (no a la RFQ) porque el aviso del flujo sale al activarse su primer paso, dentro de la creacion de la
+/// tarea, ANTES de que exista la fila de la RFQ; al abrir el enlace la RFQ se resuelve por la tarea. El secreto es
+/// aleatorio (256 bits) y se reusa mientras este vigente (reenviar el aviso no crea otro). Re-entrable hasta que
+/// venza o se revoque: el proveedor puede corregir su cotizacion.</summary>
+public sealed class RequerimientoRfqToken : TenantEntity
+{
+    public string Token { get; set; } = string.Empty;
+    public Guid TaskItemId { get; set; }
+    public DateTimeOffset ExpiresAt { get; set; }
+    public DateTimeOffset? LastOpenedAt { get; set; }
+    public DateTimeOffset? RevokedAt { get; set; }
 }

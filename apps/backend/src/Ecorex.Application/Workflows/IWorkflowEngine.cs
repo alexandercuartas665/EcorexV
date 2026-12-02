@@ -10,6 +10,18 @@ namespace Ecorex.Application.Workflows;
 /// </summary>
 public interface IWorkflowEngine
 {
+    /// <summary>Difiere los avisos de LLEGADA a pasos (ADR-0100) hasta <see cref="FlushDeferredNotificationsAsync"/>.
+    /// Lo usa quien arranca el flujo DENTRO de su propia transaccion (crear una tarea): el aviso corre en un scope
+    /// nuevo y, si saliera antes del commit, no veria la tarea (sin {tarea.*}, sin contacto). Implementacion por
+    /// defecto vacia para no romper dobles de prueba.</summary>
+    void BeginDeferNotifications() { }
+
+    /// <summary>Envia los avisos diferidos (llamar DESPUES del commit) y vuelve al modo inmediato.</summary>
+    Task FlushDeferredNotificationsAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+    /// <summary>Descarta los avisos diferidos (la operacion se revirtio) y vuelve al modo inmediato.</summary>
+    void DiscardDeferredNotifications() { }
+
     /// <summary>
     /// Importa un XML BPMN 2.0 y materializa definicion + nodos + aristas. Valida
     /// exactamente 1 startEvent, al menos 1 endEvent, ids unicos y aristas coherentes.

@@ -342,6 +342,7 @@ public interface IApplicationDbContext
     // Solicitudes de Cotizacion (RFQ) gobernadas por flujo: una por proveedor con N lineas (Ola A cotizacion).
     DbSet<RequerimientoRfq> RequerimientoRfqs { get; }
     DbSet<RequerimientoRfqLinea> RequerimientoRfqLineas { get; }
+    DbSet<RequerimientoRfqToken> RequerimientoRfqTokens { get; }
 
     // Disenador de acciones por filtro de contactos (ADR-0056): workflow 1:1 con TerceroFiltro,
     // sus pasos secuenciales y las ventanas de horario por paso. El motor de ejecucion es Fase 2.

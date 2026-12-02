@@ -2,6 +2,21 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-02 - Integracion: v0.16.433 = Formacion avance automatico + portal de cotizacion del proveedor (ADR-0218)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5). CON 2 migraciones duales: AddCursoLeccionSegundosMinimos (1 columna nula) y AddRfqPortalProveedor (7 columnas nulas + tabla requerimiento_rfq_tokens; rama de ECOREX.compras).
+- **Hecho**: feat/formacion-avance-automatico (c3a33c0e): lecciones de video (subido/YouTube/Vimeo) se marcan vistas al reproducir el 90% en tiempo real (adelantar no suma); el resto tras un tiempo minimo en pantalla (CursoLeccion.SegundosMinimos, default 30 s); 'Siguiente' solo navega. feat/rfq-portal-proveedor (673370ee): portal publico /cotizar/{token} (token 256 bits, vence/revoca, ValidarAsync unico punto cross-tenant) + token {rfq.enlace} + fix del motor (CreateAsync difiere los avisos del primer paso hasta despues del commit).
+- **Puerta (completa, 2 migraciones + motor)**: ver mensaje de merge.
+- **Siguiente**: validar en prod una leccion de YouTube/Vimeo; compras activa notify_json del nodo n_cot de FLW-RFQPROV con {rfq.enlace} (con OK del usuario).
+
+## 2026-12-02 - Portal de cotizacion del proveedor /cotizar/{token} (rama feat/rfq-portal-proveedor, ADR-0218)
+
+Agente: ECOREX.compras (Claude Opus 5.5). CON migracion dual AddRfqPortalProveedor (aditiva). SIN desplegar.
+- **Hecho**: pagina publica Blazor /cotizar/{token} (de la maqueta deploy/maquetas/cotizacion-proveedor): asistente por producto + modo tabla, parcial con cantidad, flete por producto o global (planta/recoge, incluido/aparte), forma de pago, pronto pago, vigencia, resumen Solicitado/Ofrecido y comparativo ANONIMO. Token por tarea portadora (RequerimientoRfqToken) y token {rfq.enlace} en avisos de nodo. Al enviar: RFQ Respondida + lineas + CondicionesJson + oferta en el comparador (Fuente Rfq, "proveedor"); flete global prorrateado.
+- **Fix motor**: al crear una tarea, los avisos de llegada del primer paso se difieren al commit (antes salian sin ver la tarea: sin {tarea.*} ni contacto). Solo en TaskItemService.CreateAsync.
+- **Puerta**: build OK; Application.Tests 2010/2010 (7 nuevas de RfqPortalCalc); E2E local 5265 AGRO: Cotizar a la matriz (TORNILLERIA) -> 4 RFQ con enlace -> portal de Ferreteria Barbosa -> enviado -> RFQ-0021 Respondida + oferta en comparador; re-entrada muestra lo enviado; comparativo "puesto 2 de 2, 8.3% sobre el mejor".
+- **Siguiente**: dev integra + deploy con OK; en prod configurar el aviso del nodo n_cot de FLW-RFQPROV (correo al contacto con {rfq.enlace}); plantilla WhatsApp para proveedores.
+
 ## 2026-12-02 - Integracion: asistente por pasos en el configurador en cascada - v0.16.432 (rama feat/cascade-wizard de25ecec)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion. Pedido de ECOREX.formularios_sol (CONTACTO CLIENTE SOLDARCO).

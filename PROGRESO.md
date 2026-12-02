@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-01 - Integracion: configurador en cascada con pasos planos/independientes - v0.16.430 (rama feat/cascade-niveles-planos 6093482e)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion. Pedido de ECOREX.formularios_sol (CONTACTO CLIENTE SOLDARCO, prototipo PASOS_OPP).
+- **Hecho**: CascadeConfig.Validate acepta configuradores SOLO de pasos (ningun nivel opensTable -> columns/columnSets/table opcionales; con tablas se sigue exigiendo table.keyBy). Flag nuevo `independent`: todos los pasos habilitados y cambiar un nivel single no limpia los siguientes; niveles sin dependsOn muestran todas sus opciones. CascadeConfigEditor conserva renderTables/independent al guardar (antes perdia renderTables:false) y los expone como casillas.
+- **Puerta (por riesgo, sin migracion, sin integracion del area)**: build Release OK, whitespace OK, Application 1997/1997 (3 pruebas nuevas), SuperAdmin 371/371.
+- **Siguiente**: formularios_sol aplica el cascade_config_json plano en FRM-CRM-LEAD/OPP (config en prod).
+
 ## 2026-12-01 - Integracion: v0.16.429 = toggle de correos de tareas por tenant + modales de gestion editables
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5). CON migracion dual AddTenantNotifyTaskAssignmentByEmail (solo ADD COLUMN, default true).

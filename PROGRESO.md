@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-02 - Integracion: fix Gemini thought_signature - v0.16.434 (rama fix/gemini-thought-signature)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion.
+- **Hecho**: Gemini 2.5/3 (thinking) devolvia HTTP 400 'missing a thought_signature' al reenviar el historial con llamadas a herramientas (caso AGRO: analizar un archivo desde Formularios). Se conserva y reenvia la firma (nativo y OpenAI-compat); si falta (historial desde BD) va el comodin documentado 'skip_thought_signature_validator'. Solo Gemini recibe el campo.
+- **Puerta (por riesgo)**: build Release, whitespace, SuperAdmin 377/377 (6 nuevas), Application 2010/2010.
+- **Siguiente**: que el usuario de AGRO reintente analizar el archivo.
+
 ## 2026-12-02 - Integracion: v0.16.433 = Formacion avance automatico + portal de cotizacion del proveedor (ADR-0218)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5). CON 2 migraciones duales: AddCursoLeccionSegundosMinimos (1 columna nula) y AddRfqPortalProveedor (7 columnas nulas + tabla requerimiento_rfq_tokens; rama de ECOREX.compras).

@@ -880,7 +880,7 @@ else
                                     <td style="padding:5px 8px;min-width:240px;">
                                         <div style="display:flex;align-items:center;gap:6px;">
                                             <input list="req-prov-list" style="width:200px;height:30px;padding:0 8px;border:1px solid var(--line-2,#e5e7eb);border-radius:6px;" placeholder="Escribe el proveedor..." value="@hi.ProvNombre" @onchange="e => OnProvChanged(hi, e)" disabled="@HiLocked(hi)" />
-                                            @if (_planItemId is not null)
+                                            @if (_planItemId is not null || _planReqId != Guid.Empty)
                                             {
                                                 <button class="btn btn-link btn-sm" title="Sugerir proveedor por la matriz" @onclick="() => SugerirAsync(hi)" disabled="@(_busy || HiLocked(hi))">Sugerir</button>
                                             }
@@ -1441,7 +1441,7 @@ else
                 else
                 {
                     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
-                        <p style="font-size:12px;color:var(--ink-3,#6b7280);margin:0;flex:1;">Asocia un proveedor del Directorio a una dimension del producto (referencia, marca, subgrupo, grupo o categoria). Al planificar, la regla MAS especifica que aplique sugiere el proveedor.</p>
+                        <p style="font-size:12px;color:var(--ink-3,#6b7280);margin:0;flex:1;">Asocia un proveedor del Directorio a una dimension del producto (referencia, marca, subgrupo, grupo o categoria del inventario, o la familia de la necesidad). Al planificar, la regla MAS especifica que aplique sugiere el proveedor.</p>
                         <button class="btn btn-primary btn-sm" @onclick="() => OpenCfgRegla(null)" disabled="@_busy">+ Nueva regla</button>
                     </div>
                     @if (_cfgReglas.Count == 0)
@@ -1589,7 +1589,7 @@ else
                             </select>
                             <select style="height:32px;padding:0 8px;border:1px solid var(--line-2,#e5e7eb);border-radius:8px;font-size:12.5px;flex:1;" @bind="cc.Valor">
                                 <option value="">(elige un valor)</option>
-                                @foreach (var v in DimValores(cc.Dim)) { <option value="@v.Id">@v.Nombre</option> }
+                                @foreach (var v in DimValores(cc.Dim)) { <option value="@(v.Clave ?? v.Id.ToString())">@v.Nombre</option> }
                             </select>
                             <button class="btn btn-link btn-sm" style="color:#b91c1c;padding:0 6px;" @onclick="() => RemoveCfgCond(cc)" disabled="@(_cfgrCond.Count <= 1)" title="Quitar condicion">&times;</button>
                         </div>
@@ -2998,6 +2998,7 @@ else
         RequerimientoDimension.Subgrupo => "Subgrupo",
         RequerimientoDimension.Grupo => "Grupo",
         RequerimientoDimension.Categoria => "Categoria (tipo)",
+        RequerimientoDimension.Familia => "Familia",
         _ => d.ToString()
     };
 
@@ -3989,11 +3990,14 @@ else
 
     private async Task SugerirAsync(HijoEdit h)
     {
-        if (_planItemId is not Guid itemId) { return; }
+        if (_planItemId is null && _planReqId == Guid.Empty) { return; }
         _busy = true;
         try
         {
-            var sug = await Svc.SugerirProveedorAsync(itemId);
+            // Por la NECESIDAD: evalua su item (si tiene) y su Familia, asi sirve tambien sin item del catalogo.
+            var sug = _planReqId != Guid.Empty
+                ? await Svc.SugerirProveedorParaRequerimientoAsync(_planReqId)
+                : await Svc.SugerirProveedorAsync(_planItemId!.Value);
             if (sug is null) { _planError = "La matriz no tiene un proveedor para este producto."; }
             else { h.Prov = sug.Id.ToString(); h.ProvNombre = sug.Nombre; await FillContactoAsync(h); _planError = null; }
         }

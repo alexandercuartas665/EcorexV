@@ -415,6 +415,9 @@ public interface IRequerimientoService
     /// <summary>Sugiere un proveedor para un item segun la matriz: gana la regla mas especifica que aplique
     /// (Referencia > Marca > Subgrupo > Grupo > Categoria; a igual especificidad, por prioridad). Null si ninguna.</summary>
     Task<RequerimientoOpcionDto?> SugerirProveedorAsync(Guid itemId, CancellationToken ct = default);
+    /// <summary>Sugiere un proveedor para una NECESIDAD segun la matriz: evalua las dimensiones de su item (si
+    /// tiene) y su Familia (campo propio "familia"), asi tambien sirve para necesidades sin item. Null si ninguna.</summary>
+    Task<RequerimientoOpcionDto?> SugerirProveedorParaRequerimientoAsync(Guid requerimientoId, CancellationToken ct = default);
 
     // ---- Ola 5: ejecutar compra -> Actividad + aprendizaje ----
     /// <summary>Ejecuta la compra de un registro HIJO: crea una Actividad (TaskItem) con la subcategoria/proceso

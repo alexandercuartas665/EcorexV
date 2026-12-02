@@ -32,7 +32,11 @@ public sealed record CascadeConfig(
     // Si es false, el control pinta SOLO las pildoras/seleccion (sin las tablas embebidas): permite
     // conservar el selector en cascada y capturar el detalle en un GridDetail real aparte. Default true
     // (comportamiento historico). No altera la validacion ni la emision del valor (selecciones + tablas).
-    bool RenderTables = true)
+    bool RenderTables = true,
+    // Pasos INDEPENDIENTES (asistente tipo prototipo): todos los niveles quedan habilitados desde el inicio
+    // (sin bloqueo secuencial) y cambiar un nivel de seleccion unica NO limpia los niveles siguientes. Con
+    // niveles sin 'dependsOn' cada paso muestra siempre TODAS sus opciones. Default false (historico).
+    bool Independent = false)
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
@@ -150,10 +154,10 @@ public sealed record CascadeConfig(
             seenSoFar.Add(lvl.Key);
         }
 
-        if (!cfg.Levels.Any(l => l.OpensTable))
-        {
-            return "Al menos un nivel debe tener 'opensTable': true.";
-        }
+        // Sin niveles que abran tabla = configurador SOLO de pasos (niveles planos o jerarquicos sin tablas
+        // embebidas; el detalle se captura en un GridDetail aparte). En ese modo 'columns', 'columnSets' y
+        // 'table' son opcionales y no se exige 'table.keyBy'.
+        var hasTables = cfg.Levels.Any(l => l.OpensTable);
 
         // Juegos de columnas: cada columna referenciada debe existir; la formula/roll-up se valida con
         // el MISMO evaluador del resto del sistema (no un motor propio).
@@ -232,6 +236,11 @@ public sealed record CascadeConfig(
             {
                 return $"Columna '{colKey}': 'agg' = '{col.Agg}' no es un agregado valido.";
             }
+        }
+
+        if (!hasTables)
+        {
+            return null;
         }
 
         if (cfg.Table is null || cfg.Table.KeyBy is null || cfg.Table.KeyBy.Count == 0)

@@ -250,8 +250,9 @@
     private IReadOnlyDictionary<string, IReadOnlyList<string>> SelectionsView()
         => _sel.ToDictionary(kv => kv.Key, kv => (IReadOnlyList<string>)kv.Value, StringComparer.Ordinal);
 
+    // Pasos independientes (Config.Independent): todos habilitados. Si no, bloqueo secuencial historico.
     private bool LevelEnabled(int index)
-        => index == 0 || Selected(Config.Levels[index - 1].Key).Count > 0;
+        => Config.Independent || index == 0 || Selected(Config.Levels[index - 1].Key).Count > 0;
 
     private async Task Toggle(CascadeLevel level, string optionId, object? value)
     {
@@ -268,9 +269,13 @@
             // Un nivel de seleccion unica (clasificacion, ej. Oportunidad) reinicia el flujo del wizard:
             // al cambiarlo se limpian TODOS los niveles posteriores del rail (aunque no sean sus hijos
             // taxonomicos), para no arrastrar selecciones inconsistentes. Las filas huerfanas caen en Prune().
-            var pos = 0;
-            for (var k = 0; k < Config.Levels.Count; k++) { if (Config.Levels[k].Key == level.Key) { pos = k; break; } }
-            for (var j = pos + 1; j < Config.Levels.Count; j++) { Selected(Config.Levels[j].Key).Clear(); }
+            // Con pasos independientes NO se limpia nada: cada paso es una eleccion aparte.
+            if (!Config.Independent)
+            {
+                var pos = 0;
+                for (var k = 0; k < Config.Levels.Count; k++) { if (Config.Levels[k].Key == level.Key) { pos = k; break; } }
+                for (var j = pos + 1; j < Config.Levels.Count; j++) { Selected(Config.Levels[j].Key).Clear(); }
+            }
         }
         else if (on)
         {

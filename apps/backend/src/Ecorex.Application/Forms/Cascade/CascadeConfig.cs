@@ -36,8 +36,15 @@ public sealed record CascadeConfig(
     // Pasos INDEPENDIENTES (asistente tipo prototipo): todos los niveles quedan habilitados desde el inicio
     // (sin bloqueo secuencial) y cambiar un nivel de seleccion unica NO limpia los niveles siguientes. Con
     // niveles sin 'dependsOn' cada paso muestra siempre TODAS sus opciones. Default false (historico).
-    bool Independent = false)
+    bool Independent = false,
+    // Presentacion: null/"all" = todos los pasos abiertos a la vez (historico). "wizard" = asistente por pasos
+    // tipo prototipo: stepper + acordeon (un solo paso abierto), pasos siguientes bloqueados hasta resolver el
+    // anterior, auto-avance al elegir (cierra el paso y abre el siguiente) y reabrir con click en la cabecera.
+    string? Presentation = null)
 {
+    /// <summary>True si la presentacion es el asistente por pasos (stepper + acordeon + auto-avance).</summary>
+    public bool IsWizard => string.Equals(Presentation, "wizard", StringComparison.OrdinalIgnoreCase);
+
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
         PropertyNameCaseInsensitive = true,
@@ -152,6 +159,13 @@ public sealed record CascadeConfig(
                 }
             }
             seenSoFar.Add(lvl.Key);
+        }
+
+        if (cfg.Presentation is not null
+            && !string.Equals(cfg.Presentation, "all", StringComparison.OrdinalIgnoreCase)
+            && !cfg.IsWizard)
+        {
+            return "'presentation' debe ser 'all' o 'wizard'.";
         }
 
         // Sin niveles que abran tabla = configurador SOLO de pasos (niveles planos o jerarquicos sin tablas

@@ -163,6 +163,29 @@ public class CascadeConfigTests
     }
 
     [Fact]
+    public void Presentation_wizard_es_valida_y_se_detecta()
+    {
+        var json = FlatJson.Replace("\"independent\": true,", "\"independent\": true, \"presentation\": \"wizard\",");
+
+        var cfg = CascadeConfig.Parse(json, out var error);
+
+        Assert.Null(error);
+        Assert.True(cfg!.IsWizard);
+        Assert.False(CascadeConfig.Parse(FlatJson, out _)!.IsWizard); // default: todos los pasos abiertos
+    }
+
+    [Fact]
+    public void Presentation_desconocida_es_invalida()
+    {
+        var json = FlatJson.Replace("\"independent\": true,", "\"independent\": true, \"presentation\": \"carrusel\",");
+
+        var cfg = CascadeConfig.Parse(json, out var error);
+
+        Assert.Null(cfg);
+        Assert.Contains("presentation", error);
+    }
+
+    [Fact]
     public void Con_tablas_sigue_exigiendo_table_keyBy()
     {
         var json = ValidJson.Replace("\"keyBy\": [\"portafolio\",\"columnSet\"],", "\"keyBy\": [],");

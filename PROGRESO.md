@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-03 - Compras: cotizacion AUTOMATICA a la matriz al aprobar la requisicion (rama feat/rfq-envio-proveedor)
+
+Agente: ECOREX.compras (Claude Opus 5.5). Sin migracion. Base e60370a6 + 673370ee (portal /cotizar ADR-0218).
+- **Hecho**: verbo COTIZAR_SEGUN_MATRIZ (regla autonoma de nodo, despues de GENERAR_REQUERIMIENTOS_DESDE_TABLA): toma las necesidades de la actividad origen y crea UNA RFQ por proveedor de la matriz con todas sus lineas (tarea de cotizacion + aviso con {rfq.enlace}). Omite con aviso al proveedor con RFQ abierta o con oferta VIGENTE (RfqVigencia: vigencia declarada > dias de la matriz desde la fecha de cotizacion; tambien en "Cotizar a la matriz" manual). Cola post-commit del motor (IWorkflowPostCommitQueue): el verbo encola y el motor la drena cuando ya no hay transaccion (crear tareas abre transacciones propias y el aviso debe ver la RFQ guardada). Diferido de avisos de llegada en TaskItemService.CreateAsync REACTIVADO (la causa de SOLDARCO se corrigio en v0.16.436).
+- **Probado (local, AGRO)**: T00132 aprobada por enlace de decision -> 2 necesidades -> RFQ-0025 (T00133) con 2 lineas al proveedor de prueba + WhatsApp por Evolution (COMPRAS_3217626882). 11 unitarias (cola + vigencia).
+- **Config local (no prod)**: regla "Cotizar a la matriz de proveedores" (COTIZAR_SEGUN_MATRIZ, autoComplete) en el nodo "Enviar a Requerimientos" de FLW-REQMAT v2.
+- **Siguiente**: paso 6 (respuesta del portal -> comparador) bloqueado por el tunel trycloudflare caido; plantilla Meta real; ADR de la cola post-commit.
+
 ## 2026-12-02 - Integracion: Crear tarea robusto en Autorizacion de compras - v0.16.436 (rama fix/conciliacion-crear-tarea-robusto f608d962)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion. Rama de ECOREX.compras tras el paso 0 (no reproducible: SOLDARCO no tiene notify_json, el diferido de v0.16.433 era no-op; causa probable = circuito envenenado por una entidad Modified vieja).

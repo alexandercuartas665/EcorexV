@@ -1133,6 +1133,10 @@ public sealed class RequerimientoService : IRequerimientoService
         var provNombres = await _db.Terceros.AsNoTracking()
             .Where(t => provIds.Contains(t.Id)).ToDictionaryAsync(t => t.Id, t => t.Nombre, ct);
 
+        // Ventana de tiempo (vigencia): el proveedor que ya tiene una oferta VIGENTE del mismo producto no se vuelve
+        // a cotizar; su oferta ya aparece en el comparador del producto (las ofertas van por clave de producto).
+        var vigentes = await OfertasVigentesAsync(padre, clave, provIds, ct);
+
         // Ola B: mapeo del formulario (si esta configurado y activo, se siembra el borrador por candidato).
         var rfqMap = await _config.GetRfqFormMapAsync(ct);
         Guid? rfqFormDefId = null;
@@ -1156,6 +1160,13 @@ public sealed class RequerimientoService : IRequerimientoService
             {
                 omitidas++;
                 avisos.Add($"{provNombre ?? "Proveedor"}: ya tiene una RFQ abierta para este producto; se omitio.");
+                continue;
+            }
+            if (vigentes.TryGetValue(provId, out var vig))
+            {
+                omitidas++;
+                avisos.Add($"{provNombre ?? "Proveedor"}: tiene cotizacion vigente hasta {vig.Hasta:dd/MM/yyyy} " +
+                    $"(precio unitario {vig.Precio.ToString("#,##0.##", inv)}); no se vuelve a cotizar.");
                 continue;
             }
 
@@ -1244,6 +1255,210 @@ public sealed class RequerimientoService : IRequerimientoService
         }
 
         return new CotizarCandidatosResultado(true, null, creadas.Count, omitidas, avisos, creadas);
+    }
+
+    public async Task<CotizarCandidatosResultado> CotizarSegunMatrizLoteAsync(
+        IReadOnlyList<Guid> requerimientoIds, Guid actorUserId, string actorName, CancellationToken ct = default)
+    {
+        if (_tenant.TenantId is not Guid tid)
+        {
+            return new CotizarCandidatosResultado(false, "Sin tenant en contexto.", 0, 0, Array.Empty<string>(), Array.Empty<RfqDto>());
+        }
+        var ids = (requerimientoIds ?? Array.Empty<Guid>()).Where(i => i != Guid.Empty).Distinct().ToList();
+        var padres = await _db.RequerimientosCompra.AsNoTracking()
+            .Where(r => ids.Contains(r.Id)).OrderBy(r => r.CreatedAt).ToListAsync(ct);
+        var avisos = new List<string>();
+        var omitidas = 0;
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+
+        // 1) Por necesidad: proveedores de la matriz, menos los que ya tienen RFQ abierta o una oferta vigente.
+        //    Se agrupan por proveedor -> lineas (necesidad, cantidad, proceso de la fila-regla).
+        var porProveedor = new Dictionary<Guid, List<(RequerimientoCompra Padre, decimal Cantidad, Guid? Proceso)>>();
+        var nombres = new Dictionary<Guid, string>();
+        foreach (var padre in padres)
+        {
+            var provs = await GetProveedoresMatrizParaProductoAsync(padre.Id, ct);
+            if (provs.Count == 0)
+            {
+                avisos.Add($"{padre.Descripcion}: ninguna regla de la matriz aplica; queda para cotizar a mano.");
+                continue;
+            }
+            var clave = ClaveProducto(padre.ItemId, padre.Descripcion);
+            var planificado = await _db.RequerimientoCompraHijos.Where(h => h.RequerimientoId == padre.Id)
+                .SumAsync(h => (decimal?)h.Cantidad, ct) ?? 0m;
+            var pendiente = padre.Cantidad - planificado;
+            var cantidad = pendiente > 0 ? pendiente : padre.Cantidad;
+            var yaConRfq = await (from l in _db.RequerimientoRfqLineas
+                                  join r in _db.RequerimientoRfqs on l.RfqId equals r.Id
+                                  where l.RequerimientoId == padre.Id && RfqAbiertas.Contains(r.Estado)
+                                  select r.ProveedorId).Distinct().ToListAsync(ct);
+            var vigentes = await OfertasVigentesAsync(padre, clave, provs.Select(p => p.ProveedorId).ToList(), ct);
+            foreach (var p in provs)
+            {
+                nombres[p.ProveedorId] = p.ProveedorNombre;
+                if (yaConRfq.Contains(p.ProveedorId))
+                {
+                    omitidas++;
+                    avisos.Add($"{p.ProveedorNombre} / {padre.Descripcion}: ya tiene una RFQ abierta; se omitio.");
+                    continue;
+                }
+                if (vigentes.TryGetValue(p.ProveedorId, out var vig))
+                {
+                    omitidas++;
+                    avisos.Add($"{p.ProveedorNombre} / {padre.Descripcion}: cotizacion vigente hasta {vig.Hasta:dd/MM/yyyy} " +
+                        $"(precio unitario {vig.Precio.ToString("#,##0.##", inv)}); no se vuelve a cotizar.");
+                    continue;
+                }
+                if (!porProveedor.TryGetValue(p.ProveedorId, out var lista)) { porProveedor[p.ProveedorId] = lista = new(); }
+                lista.Add((padre, cantidad, p.SubcategoriaCotizacionId));
+            }
+        }
+        if (porProveedor.Count == 0)
+        {
+            return new CotizarCandidatosResultado(true, null, 0, omitidas, avisos, Array.Empty<RfqDto>());
+        }
+
+        // 2) Configuracion comun (formulario RFQ y precedencia del proceso de cotizacion).
+        var rfqMap = await _config.GetRfqFormMapAsync(ct);
+        Guid? rfqFormDefId = null;
+        if (rfqMap.FormDefinitionId is Guid fdid && !string.IsNullOrWhiteSpace(rfqMap.GridFieldCode)
+            && !string.IsNullOrWhiteSpace(rfqMap.ColClave))
+        {
+            var activo = await _db.FormDefinitions.AsNoTracking()
+                .AnyAsync(d => d.Id == fdid && d.Status == FormStatus.Active && !d.IsArchived, ct);
+            if (activo) { rfqFormDefId = fdid; }
+            else { avisos.Add("El formulario de cotizacion (RFQ) configurado no esta activo; las RFQ se crearon sin inyectar las lineas."); }
+        }
+        var cotDefault = await _config.GetCotizacionDefaultAsync(ct);
+        var provProceso = await _config.GetProveedorProcesoMapAsync(ct);
+        var prodProceso = await _config.GetProductoProcesoMapAsync(ct);
+        var origenIds = padres.Where(p => p.OrigenId != null).Select(p => p.OrigenId!.Value).Distinct().ToList();
+        var subcatPorOrigen = await _db.RequerimientoOrigenes.AsNoTracking()
+            .Where(o => origenIds.Contains(o.Id)).ToDictionaryAsync(o => o.Id, o => o.SubcategoriaCotizacionId, ct);
+        await _seq.EnsureSequenceAsync("RFQ", ct);
+
+        // 3) UNA RFQ por proveedor con todas sus lineas.
+        var creadas = new List<RfqDto>();
+        foreach (var (provId, lineas) in porProveedor)
+        {
+            var provNombre = nombres.TryGetValue(provId, out var pn) ? pn : "Proveedor";
+            // Precedencia: proceso de la fila-regla > producto > proveedor global > origen > default del modulo.
+            Guid? subcategoriaId = lineas.Select(l => l.Proceso).FirstOrDefault(x => x is not null)
+                ?? lineas.Select(l => prodProceso.TryGetValue(ClaveProducto(l.Padre.ItemId, l.Padre.Descripcion), out var pc) ? pc : (Guid?)null)
+                    .FirstOrDefault(x => x is not null)
+                ?? (provProceso.TryGetValue(provId, out var mp) ? mp : (Guid?)null)
+                ?? lineas.Select(l => l.Padre.OrigenId is Guid o && subcatPorOrigen.TryGetValue(o, out var sc) ? sc : null)
+                    .FirstOrDefault(x => x is not null)
+                ?? cotDefault;
+            if (subcategoriaId is null)
+            {
+                omitidas += lineas.Count;
+                avisos.Add($"{provNombre}: no hay proceso de COTIZACION configurado (regla, producto, proveedor, origen ni default); se omitio.");
+                continue;
+            }
+
+            var contacto = await GetProveedorContactoAsync(provId, null, ct);
+            var numero = await _seq.NextAsync("RFQ", "RFQ-", 4, ct);
+            var desc = new StringBuilder();
+            desc.Append($"Solicitud de cotizacion {numero} generada automaticamente segun la matriz de proveedores.\n");
+            desc.Append($"Proveedor: {provNombre}\n");
+            if (contacto?.Contacto is { Length: > 0 } cn) { desc.Append($"Contacto: {cn}\n"); }
+            desc.Append("Productos:\n");
+            foreach (var l in lineas)
+            {
+                desc.Append($"- {l.Padre.Descripcion} x {l.Cantidad:#,##0.##} {l.Padre.UnidadMedida}");
+                if (l.Padre.FechaNecesidad is { } fn) { desc.Append($" (req. {fn:yyyy-MM-dd})"); }
+                desc.Append('\n');
+            }
+            var resumen = lineas.Count == 1 ? lineas[0].Padre.Descripcion : $"{lineas.Count} productos";
+            var titulo = SurrogateText.SafeTruncate($"{numero} Cotizacion a {provNombre}: {resumen}", 200)!;
+            var dueDate = lineas.Select(l => l.Padre.FechaNecesidad).Where(f => f is not null).Min();
+
+            var created = await _tasks.CreateAsync(new CreateTaskItemRequest(
+                Title: titulo,
+                ActivityTypeId: null,
+                SubcategoriaId: subcategoriaId,
+                BoardId: null,
+                Description: desc.ToString().TrimEnd(),
+                RequesterName: contacto?.Contacto ?? contacto?.Nombre ?? provNombre,
+                RequesterEmail: contacto?.Email,
+                RequesterPhone: contacto?.Telefono,
+                TerceroId: provId,
+                DueDate: dueDate), actorUserId, actorName, ct);
+            if (!created.IsOk || created.Value is null)
+            {
+                avisos.Add($"{provNombre}: no se pudo crear la tarea de cotizacion ({created.Error}).");
+                continue;
+            }
+
+            var rfq = new RequerimientoRfq
+            {
+                TenantId = tid,
+                Numero = numero,
+                ProveedorId = provId,
+                ProveedorContactoId = null,
+                TaskItemId = created.Value.Item.Id,
+                Estado = RfqEstado.Enviada,
+                FechaEnvio = DateTimeOffset.UtcNow,
+                SolicitanteNombre = actorName,
+            };
+            _db.RequerimientoRfqs.Add(rfq);
+            var rows = new List<Dictionary<string, string?>>(lineas.Count);
+            foreach (var l in lineas)
+            {
+                var clave = ClaveProducto(l.Padre.ItemId, l.Padre.Descripcion);
+                _db.RequerimientoRfqLineas.Add(new RequerimientoRfqLinea
+                {
+                    TenantId = tid,
+                    RfqId = rfq.Id,
+                    RequerimientoCompraHijoId = null,
+                    RequerimientoId = l.Padre.Id,
+                    ClaveProducto = clave,
+                    ItemId = l.Padre.ItemId,
+                    Descripcion = l.Padre.Descripcion,
+                    Cantidad = l.Cantidad,
+                    UnidadMedida = l.Padre.UnidadMedida,
+                    FechaRequerida = l.Padre.FechaNecesidad,
+                });
+                rows.Add(BuildRfqRow(rfqMap, l.Padre.ItemId, l.Padre.Descripcion, l.Cantidad, l.Padre.UnidadMedida, l.Padre.FechaNecesidad, inv));
+            }
+            await _db.SaveChangesAsync(ct);
+            if (rfqFormDefId is Guid rdef)
+            {
+                await PersistRfqSeedAsync(rfq, created.Value.Item.Number, rows, rfqMap.GridFieldCode!, rdef, tid, ct);
+            }
+            creadas.Add(new RfqDto(rfq.Id, rfq.Numero, provId, provNombre, rfq.Estado,
+                rfq.TaskItemId, created.Value.Item.Number, rfq.FechaEnvio, rfq.CreatedAt, lineas.Count, Array.Empty<RfqLineaDto>()));
+        }
+        return new CotizarCandidatosResultado(true, null, creadas.Count, omitidas, avisos, creadas);
+    }
+
+    // Proveedores (de los pedidos) con una oferta VIGENTE del producto: proveedor -> (fin de la ventana, precio).
+    // Por proveedor se toma su oferta mas reciente. La ventana se resuelve con RfqVigencia: "vigente hasta" de la
+    // oferta, o los dias de vigencia de la matriz (regla del proveedor que aplique a la necesidad -incluye Familia-
+    // o su default) desde la fecha de la cotizacion. Sin ventana = no cuenta como vigente.
+    private async Task<Dictionary<Guid, (DateTimeOffset Hasta, decimal Precio)>> OfertasVigentesAsync(
+        RequerimientoCompra padre, string clave, IReadOnlyList<Guid> provIds, CancellationToken ct)
+    {
+        var result = new Dictionary<Guid, (DateTimeOffset, decimal)>();
+        var ofertas = await _db.RequerimientoCotizaciones.AsNoTracking()
+            .Where(c => c.ClaveProducto == clave && provIds.Contains(c.ProveedorId))
+            .Select(c => new { c.ProveedorId, c.PrecioUnitario, c.VigenciaHasta, c.FechaCotizacion, c.CreatedAt })
+            .ToListAsync(ct);
+        if (ofertas.Count == 0) { return result; }
+
+        var reglas = await _config.ListReglasAsync(ct);
+        var provVig = await _config.GetProveedorVigenciaMapAsync(ct);
+        var dims = await NeedDimValuesAsync(padre, ct);
+        var ahora = DateTimeOffset.UtcNow;
+        foreach (var g in ofertas.GroupBy(o => o.ProveedorId))
+        {
+            var ult = g.OrderByDescending(o => o.FechaCotizacion ?? o.CreatedAt).First();
+            var dias = ResolverVigenciaDias(reglas, provVig, dims, g.Key);
+            var hasta = RfqVigencia.VigenteHasta(ult.VigenciaHasta, ult.FechaCotizacion, ult.CreatedAt, dias);
+            if (hasta is DateTimeOffset h && RfqVigencia.EstaVigente(h, ahora)) { result[g.Key] = (h, ult.PrecioUnitario); }
+        }
+        return result;
     }
 
     // ==================== Ola F: fan-out desde la MATRIZ ====================

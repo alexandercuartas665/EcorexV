@@ -474,6 +474,12 @@ public interface IRequerimientoService
     /// El envio al proveedor lo hace el FLUJO de cada proceso (el modulo solo lo dispara al crear la tarea).</summary>
     Task<CotizarCandidatosResultado> CotizarSegunMatrizAsync(Guid requerimientoId, Guid actorUserId, string actorName, CancellationToken ct = default);
 
+    /// <summary>Cotizacion AUTOMATICA de un lote de necesidades (p.ej. las de una requisicion recien aprobada,
+    /// verbo COTIZAR_SEGUN_MATRIZ): resuelve la matriz de cada necesidad, omite proveedores con RFQ abierta o con
+    /// oferta VIGENTE (ventana de tiempo) y crea UNA RFQ por proveedor con TODAS sus lineas (un solo enlace /
+    /// tarea / aviso por proveedor). Idempotente.</summary>
+    Task<CotizarCandidatosResultado> CotizarSegunMatrizLoteAsync(IReadOnlyList<Guid> requerimientoIds, Guid actorUserId, string actorName, CancellationToken ct = default);
+
     /// <summary>Lista las Solicitudes de Cotizacion (RFQ) recientes del tenant (numero, proveedor, estado,
     /// tarea portadora y lineas). Para ver lo cotizado desde el modulo.</summary>
     Task<IReadOnlyList<RfqDto>> ListRfqAsync(int max = 100, CancellationToken ct = default);

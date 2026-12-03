@@ -1590,6 +1590,18 @@ public sealed class WorkflowEngine : IWorkflowEngine
         // Reglas de notificacion por nodo (ADR-0100): se disparan DESPUES del commit (aqui, ya fuera de la
         // transaccion) para no bloquear el avance con llamadas HTTP externas. Best-effort, una vez por llegada.
         await FlushArrivalNotificationsAsync(cancellationToken);
+        if (!_deferNotifications) { await DrainPostCommitAsync(cancellationToken); }
+    }
+
+    // Trabajo post-commit encolado por reglas autonomas (p.ej. COTIZAR_SEGUN_MATRIZ). Solo corre cuando ya NO hay
+    // transaccion activa: si el motor se unio a la transaccion de un llamador, espera a su commit (el llamador
+    // vuelve a pasar por aqui o por FlushDeferredNotificationsAsync). La cola es del mismo scope (mismo tenant).
+    private async Task DrainPostCommitAsync(CancellationToken cancellationToken)
+    {
+        if (_db.HasActiveTransaction || _serviceProvider is null) { return; }
+        if (_serviceProvider.GetService(typeof(IWorkflowPostCommitQueue)) is not IWorkflowPostCommitQueue queue
+            || !queue.HasPending) { return; }
+        await queue.DrainAsync(cancellationToken);
     }
 
     // Pasos que ACABAN de activarse (Pending) en la operacion en curso, para notificar tras el commit.
@@ -1604,12 +1616,15 @@ public sealed class WorkflowEngine : IWorkflowEngine
     {
         _deferNotifications = false;
         await FlushArrivalNotificationsAsync(cancellationToken);
+        await DrainPostCommitAsync(cancellationToken);
     }
 
     public void DiscardDeferredNotifications()
     {
         _deferNotifications = false;
         _arrivalNotifyBuffer.Clear();
+        // La cola post-commit NO se vacia aqui (podria estar drenandose y perderia trabajo ajeno): cada accion
+        // encolada re-lee sus datos tras el commit y, si la operacion se revirtio, no encuentra nada y no hace nada.
     }
 
     private async Task FlushArrivalNotificationsAsync(CancellationToken cancellationToken)

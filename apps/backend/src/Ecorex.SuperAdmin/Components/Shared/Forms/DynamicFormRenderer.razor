@@ -471,7 +471,8 @@ else
     /// Token publico del visor /f/{token} (si el formulario se esta llenando anonimamente). Lo usa el control
     /// "Boton de accion" (ActionButton) para que la vista de impresion del lienzo (FormPrintLienzo) resuelva el
     /// tenant por el MISMO token (si no, FormPrintLienzo es tenant-scoped y el anonimo veria "no disponible").
-    /// Null en los modos con sesion (tarea, disenador).
+    /// Null en los modos con sesion (tarea, disenador). Tambien decide la visibilidad por contexto de los
+    /// campos Boton (FormButtonVisibility: "public" / "internal").
     /// </summary>
     [Parameter] public string? PublicToken { get; set; }
     [Parameter] public EventCallback<FormResponseDto> OnSubmitted { get; set; }
@@ -1123,6 +1124,13 @@ else
         @* Campos ocultos por regla, por el disenador (ADR-0021), por permiso de rol (ola F6) O por
            visibilidad condicional por VALOR de otro campo (visible_when_json). *@
         if (_ruleUiState.IsHidden(q.FieldCode) || q.IsHidden || IsFieldHidden(q) || !IsVisibleByValue(q))
+        {
+            return;
+        }
+        @* Boton con visibilidad por CONTEXTO (OptionsJson.visibility): "public" solo en el visor anonimo
+           /f/{token} (PublicToken no nulo), "internal" solo con sesion; "all"/ausente siempre (default). *@
+        if (q.ControlType == FormControlType.Button
+            && !Ecorex.Application.Forms.FormButtonVisibility.IsVisible(q.OptionsJson, !string.IsNullOrWhiteSpace(PublicToken)))
         {
             return;
         }

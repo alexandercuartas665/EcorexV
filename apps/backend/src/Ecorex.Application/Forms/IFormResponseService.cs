@@ -156,6 +156,12 @@ public interface IFormResponseService
     /// AUTO-MARCA columnas por fila segun una condicion sobre OTRA columna de la MISMA fila. No toca el resto de
     /// la fila. Forma: { gridFieldCode: [ { target, from, when, set } ] }. Por cada regla y fila del destino, si
     /// <c>when</c> se cumple sobre <c>row[from]</c> entonces <c>row[target] = set</c>; si no, target queda vacio.</param>
+    /// <param name="seedGrid">Opcional (ADITIVO): SIEMBRA filas NUEVAS en grillas del destino a partir de campos
+    /// ESCALARES del origen. Forma: { gridFieldCode: [ { colDestino: valor } ] }. El valor admite tokens
+    /// <c>{campoOrigen}</c> (valor del campo del origen, tambien dentro de un texto), los tokens de contexto de
+    /// <paramref name="contextDefaults"/> ('@usuario.nombre', '@fecha.hoy', ...) o una constante. Una fila cuyos
+    /// tokens {campo} quedan TODOS vacios no se crea. Si la grilla ya viene copiada del origen con filas, las
+    /// sembradas se AGREGAN; si no, se aplican solo si la grilla del destino esta vacia (refrescar no duplica).</param>
     Task<FormResult<Guid>> CreateDerivedFormAsync(
         Guid sourceResponseId, Guid targetDefinitionId,
         IReadOnlyDictionary<string, string>? fieldMapping,
@@ -163,6 +169,7 @@ public interface IFormResponseService
         Guid? actorTenantUserId = null,
         IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? gridMapping = null,
         IReadOnlyDictionary<string, IReadOnlyList<GridDeriveRule>>? gridDerive = null,
+        IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>? seedGrid = null,
         CancellationToken cancellationToken = default);
 
     /// <summary>

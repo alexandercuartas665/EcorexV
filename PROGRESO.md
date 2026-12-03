@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-03 - v0.16.437: Registro Lead lanza y prellena Contacto Cliente (rama feat/lead-a-contacto)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5), encargo de ECOREX.formularios_sol (SOLDARCO). Sin migracion; todo aditivo.
+- **Hecho**: (a) campo Boton con visibilidad por contexto en `OptionsJson.visibility`: `public` (solo visor anonimo /f/{token}), `internal` (solo con sesion) o `all`/ausente (default, los botones existentes no cambian); selector "Donde se muestra el boton" en el FormDesigner (helper `FormButtonVisibility`). (b) CONVERTIR_A_FORMULARIO gana `seedGrid` { grilla: [ { col: valor } ] } que siembra filas nuevas en grillas del destino desde campos ESCALARES del origen ({campo}, tokens @usuario/@fecha o constantes); se agregan a la grilla copiada o, si no hay, fill-if-empty (repetir la conversion no duplica); fila sin datos de {campo} no se crea; cada fila nace con __rowId. (c) Verificado por prueba: origen NO transaccional en borrador (con o sin tarea) -> destino transaccional por Secuencia; el derivado queda anclado a la MISMA tarea del lead (T-n), numerado, y abre por la accion OpenForm.
+- **Puerta**: build Release 0 errores; format OK; Application 2022, SuperAdmin 377; Integration PG area formularios/reglas 33/33 (incluye la nueva ConvertirAFormularioSeedGridTests; SQL Server en CI).
+- **Siguiente**: deploy SOLO con OK del usuario (no antes de las 09:00, ventana lun-sab 06-09); luego formularios_sol aplica en prod el boton btn_crea_contacto, la regla con seedGrid.personas y la visibilidad public/internal.
+
 ## 2026-12-02 - Integracion: Crear tarea robusto en Autorizacion de compras - v0.16.436 (rama fix/conciliacion-crear-tarea-robusto f608d962)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion. Rama de ECOREX.compras tras el paso 0 (no reproducible: SOLDARCO no tiene notify_json, el diferido de v0.16.433 era no-op; causa probable = circuito envenenado por una entidad Modified vieja).

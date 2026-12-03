@@ -9,6 +9,7 @@
 @using Ecorex.Application.Tenancy
 @using Ecorex.SuperAdmin.Components.Shared.Forms
 @inject IConciliacionDianService Svc
+@inject Ecorex.Application.Common.IApplicationDbContext CircuitDb
 @inject IFileStorageService Files
 @inject IAutorizacionComprasConfigService Cfg
 @inject IConciliacionTareaService TareaSvc
@@ -465,6 +466,9 @@
             // Asignar + crear + leer el formulario en UN turno del DbContext (ver EnTurnoAsync).
             var (ok, res, tform, thidden) = await EnTurnoAsync(async () =>
             {
+                // Higiene del circuito ANTES de la primera escritura (asignar): si un guardado anterior de esta pestana
+                // fallo, sus entidades viejas seguirian pendientes y harian fallar la asignacion (GRFC15216, 2026-12-02).
+                Ecorex.Application.Common.DbContextHigieneExtensions.DescartarPendientes(CircuitDb);
                 await Svc.SetAssigneeAsync(sel.Id, assignee);
                 var (cok, cres) = await TareaSvc.CrearTareaAsync(asignada, salida, assignee, actor, actorName);
                 if (!cok) { return (false, cres, (TaskFormRef?)null, (IReadOnlyList<Guid>)Array.Empty<Guid>()); }

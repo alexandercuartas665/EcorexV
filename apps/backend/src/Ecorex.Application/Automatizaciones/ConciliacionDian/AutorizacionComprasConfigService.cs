@@ -252,12 +252,16 @@ public sealed class AutorizacionComprasConfigService : IAutorizacionComprasConfi
     private readonly IFormDefinitionService _forms;
     private readonly IRuleDocumentService _rules;
     private readonly IConciliacionAsignacionHistorialService _hist;
+    // Contextos EFIMEROS (ADR-0157): el ligado factura->tarea se escribe en un contexto propio para no arrastrar lo
+    // pendiente del DbContext de larga vida del circuito. Null en pruebas que no lo proveen (cae al _db).
+    private readonly IApplicationDbContextFactory? _dbFactory;
 
     public AutorizacionComprasConfigService(IApplicationDbContext db, ITenantContext tenant,
         IConceptoActividadService conceptos, IFormDefinitionService forms, IRuleDocumentService rules,
-        IConciliacionAsignacionHistorialService hist)
+        IConciliacionAsignacionHistorialService hist, IApplicationDbContextFactory? dbFactory = null)
     {
         _db = db; _tenant = tenant; _conceptos = conceptos; _forms = forms; _rules = rules; _hist = hist;
+        _dbFactory = dbFactory;
     }
 
     private sealed record Stored(Guid? Sub, Guid? Form);
@@ -415,6 +419,27 @@ public sealed class AutorizacionComprasConfigService : IAutorizacionComprasConfi
     public async Task SetSolicitadaAsync(Guid renglonId, string taskNumber, CancellationToken ct = default)
     {
         if (_tenant.TenantId is not Guid tid) { return; }
+        if (_dbFactory is not null)
+        {
+            // Contexto EFIMERO: lee la fila FRESCA y guarda SOLO el mapa. El SaveChanges del circuito vaciaba TODO lo
+            // pendiente de su DbContext; una entidad vieja ajena hacia fallar el ligado (DbUpdateConcurrencyException)
+            // y la factura quedaba sin tarea -> otro usuario la volvia a crear (SOLDARCO FEVQ23752, 2026-12-02).
+            await using var db = _dbFactory.Create();
+            var fila = await db.TenantConfigurations.FirstOrDefaultAsync(c => c.ConfigKey == SolicKey, ct);
+            var mapa = ParseMap(fila?.ConfigValue);
+            mapa[renglonId.ToString()] = taskNumber;
+            var json = JsonSerializer.Serialize(mapa);
+            if (fila is null)
+            {
+                db.TenantConfigurations.Add(new TenantConfiguration { TenantId = tid, ConfigKey = SolicKey, ConfigValue = json });
+            }
+            else
+            {
+                fila.ConfigValue = json;
+            }
+            await db.SaveChangesAsync(ct);
+            return;
+        }
         var map = ParseMap(await LeerConfigFrescaAsync(SolicKey, ct));
         map[renglonId.ToString()] = taskNumber;
         await PonerConfigAsync(tid, SolicKey, JsonSerializer.Serialize(map), ct);

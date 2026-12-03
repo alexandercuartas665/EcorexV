@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-03 - v0.16.441: fix tableros - codigo PRY duplicado tumbaba Nuevo tablero (rama fix/tablero-codigo-duplicado)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5), reporte del usuario (error al crear tablero en prod). Sin migracion.
+- **Causa**: EMPRESA_DEMOSTRACION (tenant clonado a prod) tenia el consecutivo PRY en 1 con tableros PRY-0001 y PRY-0007..0010 copiados; CreateBoardAsync chocaba con ix_task_boards_tenant_id_code, la transaccion revertia el consecutivo y el tenant quedaba atascado; la excepcion no controlada tumbaba el circuito.
+- **Hecho**: ActivityBoardService salta codigos PRY ocupados (tope 500; cada salto consume el numero y re-sincroniza el consecutivo) y una DbUpdateException en el alta devuelve Invalid. Prueba de integracion nueva (dual).
+- **Prod**: con OK del usuario, backup ecorex-2026-12-03-1735 y UPDATE tenant_sequences PRY de EMPRESA_DEMOSTRACION 1 -> 11 (las demas empresas estaban alineadas).
+- **Puerta**: build Release 0 errores, format OK, Application 2022/2022, Integration PG ActivityBoardTests 9/9.
+
 ## 2026-12-03 - v0.16.440: seguridad - Cryptography.Xml y Pkcs fijados en 10.0.15 (rama fix/cryptography-xml-cve)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5), pedido del usuario. Sin migracion.

@@ -3629,6 +3629,20 @@ else
             </div>
             <div class="fb-hint">El asistente lee las respuestas del formulario y PROPONE los destinos (campos/bloques). El control no guarda valor propio; escribe en los destinos. Respeta cupo/AiUsageLog y multi-tenant.</div>
         }
+        @if (node is { IsQuestion: true, Q.ControlType: FormControlType.Button })
+        {
+            var btnVis = Ecorex.Application.Forms.FormButtonVisibility.Parse(node.Q!.OptionsJson);
+            <div class="fb-field">
+                <label>Donde se muestra el boton</label>
+                <select class="fb-select" value="@btnVis"
+                        @onchange="@(e => PatchQuestionAsync(node.Q!, r => r with { OptionsJson = Ecorex.Application.Forms.FormButtonVisibility.Set(r.OptionsJson, e.Value?.ToString()) }))">
+                    <option value="@Ecorex.Application.Forms.FormButtonVisibility.All">Siempre</option>
+                    <option value="@Ecorex.Application.Forms.FormButtonVisibility.Public">Solo en el enlace publico (/f/...)</option>
+                    <option value="@Ecorex.Application.Forms.FormButtonVisibility.Internal">Solo con sesion (tarea / modulo)</option>
+                </select>
+                <div class="fb-hint">Ej.: "Crear tarea" solo en el formulario publico de la web y "Crea contacto" solo para el asesor dentro de la tarea.</div>
+            </div>
+        }
         @if (node is { IsQuestion: true, Q.ControlType: FormControlType.ActionButton })
         {
             var ab = AbCfg(node.Q!);

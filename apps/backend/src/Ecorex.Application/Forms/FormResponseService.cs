@@ -1571,6 +1571,7 @@ public sealed class FormResponseService : IFormResponseService
         Guid? actorTenantUserId = null,
         IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? gridMapping = null,
         IReadOnlyDictionary<string, IReadOnlyList<GridDeriveRule>>? gridDerive = null,
+        IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>? seedGrid = null,
         CancellationToken cancellationToken = default)
     {
         var src = await _db.FormResponses.AsNoTracking()
@@ -1659,6 +1660,29 @@ public sealed class FormResponseService : IFormResponseService
         var resolvedDefaults = await ResolveContextDefaultsAsync(
             contextDefaults, targetCodes, actorTenantUserId, cancellationToken);
 
+        // SIEMBRA de grillas desde campos ESCALARES del origen (seedGrid): filas NUEVAS en grillas del destino con
+        // tokens {campoOrigen}, tokens de contexto '@...' o constantes (p.ej. Registro Lead -> Contacto Cliente:
+        // la persona de contacto nace en la grilla 'personas'). Si la grilla ya viene copiada del origen con
+        // filas, se AGREGAN; si no, quedan "fill-if-empty" (al refrescar una derivada no se duplican filas).
+        var seededFill = new Dictionary<string, FormFieldValue>(StringComparer.Ordinal);
+        foreach (var (gridCode, seed) in await BuildSeedGridAsync(
+            seedGrid, targetDefinitionId, sourceDoc, actorTenantUserId, cancellationToken))
+        {
+            IReadOnlyList<Dictionary<string, string?>> copiedRows = mapped.TryGetValue(gridCode, out var copied)
+                ? FormFieldValidator.ParseGridRows(copied.Value)
+                : [];
+            if (copiedRows.Count > 0)
+            {
+                var rows = copiedRows.ToList();
+                rows.AddRange(seed.Rows);
+                mapped[gridCode] = new FormFieldValue(JsonSerializer.Serialize(rows), copied!.Type);
+            }
+            else
+            {
+                seededFill[gridCode] = new FormFieldValue(JsonSerializer.Serialize(seed.Rows), seed.Type);
+            }
+        }
+
         // Idempotencia (ADR-0078): si ESTE origen ya fue convertido a ESTE destino, no se crea otro. Se REABRE
         // el existente y, mientras siga en BORRADOR, se REFRESCAN sus campos heredados con los datos ACTUALES
         // del origen (cliente, items, croquis, ...); los campos PROPIOS de la OT (vendedor, fechas de entrega,
@@ -1680,11 +1704,12 @@ public sealed class FormResponseService : IFormResponseService
                     changed = true;
                 }
             }
-            if (existing.Status == FormResponseStatus.Draft && (mapped.Count > 0 || resolvedDefaults.Count > 0))
+            if (existing.Status == FormResponseStatus.Draft && (mapped.Count > 0 || resolvedDefaults.Count > 0 || seededFill.Count > 0))
             {
                 var doc = new Dictionary<string, FormFieldValue>(ParseDocument(existing.Data), StringComparer.Ordinal);
                 foreach (var (code, val) in mapped) { doc[code] = val; }
                 ApplyDefaultsFillEmpty(doc, resolvedDefaults);
+                ApplyGridSeedFillEmpty(doc, seededFill);
                 existing.Data = JsonSerializer.Serialize(doc, JsonOptions);
                 changed = true;
             }
@@ -1697,6 +1722,7 @@ public sealed class FormResponseService : IFormResponseService
         // (sin Reference), la derivada nace sin anclaje (flujo standalone).
         // Rellenar los campos por defecto (transformacion) en el borrador nuevo, sin pisar lo ya copiado.
         ApplyDefaultsFillEmpty(mapped, resolvedDefaults);
+        ApplyGridSeedFillEmpty(mapped, seededFill);
 
         var taskNumber = StripOrdinal(src.Reference);
         string? reference = null;
@@ -1756,6 +1782,134 @@ public sealed class FormResponseService : IFormResponseService
         }
     }
 
+    /// <summary>Como <see cref="ApplyDefaultsFillEmpty"/> pero para grillas sembradas (seedGrid): solo escribe si
+    /// la grilla del destino no tiene filas ("[]" cuenta como vacia).</summary>
+    private static void ApplyGridSeedFillEmpty(
+        IDictionary<string, FormFieldValue> doc, IReadOnlyDictionary<string, FormFieldValue> seeded)
+    {
+        foreach (var (code, val) in seeded)
+        {
+            if (!doc.TryGetValue(code, out var cur) || FormFieldValidator.ParseGridRows(cur.Value).Count == 0)
+            {
+                doc[code] = val;
+            }
+        }
+    }
+
+    private sealed record SeedGridRows(List<Dictionary<string, string?>> Rows, string Type);
+
+    /// <summary>Token {campoOrigen} de seedGrid (codigos de campo: letras, digitos, '_', '-', '.').</summary>
+    private static readonly System.Text.RegularExpressions.Regex SeedFieldToken = new(
+        @"\{([A-Za-z0-9_\-\.]+)\}",
+        System.Text.RegularExpressions.RegexOptions.Compiled | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+    /// <summary>Resuelve seedGrid { grilla: [ { col: valor } ] } a filas concretas, solo para grillas que EXISTEN
+    /// en el destino. Por celda: '@...' = token de contexto (usuario/fecha), texto con {campo} = reemplazo por el
+    /// valor del campo del ORIGEN (ausente -> vacio), resto = constante. Celdas vacias se omiten; una fila cuyos
+    /// tokens {campo} quedan todos vacios no se crea (el origen no trae nada que sembrar). Cada fila nace con
+    /// su id estable (__rowId), igual que las filas agregadas en el renderer.</summary>
+    private async Task<Dictionary<string, SeedGridRows>> BuildSeedGridAsync(
+        IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>? seedGrid,
+        Guid targetDefinitionId, IReadOnlyDictionary<string, FormFieldValue> sourceDoc,
+        Guid? actorTenantUserId, CancellationToken cancellationToken)
+    {
+        var result = new Dictionary<string, SeedGridRows>(StringComparer.Ordinal);
+        if (seedGrid is null || seedGrid.Count == 0) { return result; }
+
+        var codes = seedGrid.Keys.ToList();
+        var grids = await _db.FormQuestions.AsNoTracking()
+            .Where(q => q.DefinitionId == targetDefinitionId && codes.Contains(q.FieldCode))
+            .Select(q => new { q.FieldCode, q.ControlType })
+            .ToListAsync(cancellationToken);
+        if (grids.Count == 0) { return result; }
+
+        var wantsUser = seedGrid.Values.SelectMany(r => r).SelectMany(r => r.Values).Any(IsUserToken);
+        var (userName, userEmail) = wantsUser
+            ? await LoadActorAsync(actorTenantUserId, cancellationToken)
+            : (null, null);
+        var nowLocal = DateTimeOffset.UtcNow.ToLocalTime();
+
+        foreach (var g in grids)
+        {
+            var rows = new List<Dictionary<string, string?>>();
+            foreach (var tpl in seedGrid[g.FieldCode] ?? [])
+            {
+                if (tpl is null) { continue; }
+                var row = new Dictionary<string, string?>(StringComparer.Ordinal);
+                var hasFieldToken = false;
+                var fieldTokenFilled = false;
+                foreach (var (col, raw) in tpl)
+                {
+                    var t = raw?.Trim();
+                    if (string.IsNullOrEmpty(col) || string.IsNullOrEmpty(t)) { continue; }
+                    string? v;
+                    if (t.StartsWith('@'))
+                    {
+                        v = ResolveContextToken(t, userName, userEmail, nowLocal, out _);
+                    }
+                    else if (SeedFieldToken.IsMatch(t))
+                    {
+                        hasFieldToken = true;
+                        v = SeedFieldToken.Replace(t, m =>
+                            sourceDoc.TryGetValue(m.Groups[1].Value, out var sv) ? sv.Value?.Trim() ?? string.Empty : string.Empty).Trim();
+                        if (!string.IsNullOrEmpty(v)) { fieldTokenFilled = true; }
+                    }
+                    else
+                    {
+                        v = t;
+                    }
+                    if (!string.IsNullOrWhiteSpace(v)) { row[col] = v; }
+                }
+                if (row.Count == 0 || (hasFieldToken && !fieldTokenFilled)) { continue; }
+                row[FormSignatureService.RowIdKey] = Guid.NewGuid().ToString("N");
+                rows.Add(row);
+            }
+            if (rows.Count > 0) { result[g.FieldCode] = new SeedGridRows(rows, g.ControlType.ToString()); }
+        }
+        return result;
+    }
+
+    private static bool IsUserToken(string? v)
+    {
+        var t = v?.TrimStart();
+        return t is not null && (t.StartsWith("@usuario", StringComparison.OrdinalIgnoreCase)
+            || t.StartsWith("@user", StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>Nombre y correo del TenantUser que dispara la conversion (para los tokens '@usuario.*').</summary>
+    private async Task<(string? Name, string? Email)> LoadActorAsync(Guid? actorTenantUserId, CancellationToken cancellationToken)
+    {
+        if (actorTenantUserId is not Guid tuId || tuId == Guid.Empty) { return (null, null); }
+        var u = await _db.TenantUsers.AsNoTracking()
+            .Where(tu => tu.Id == tuId)
+            .Join(_db.PlatformUsers.AsNoTracking().IgnoreQueryFilters(),
+                tu => tu.PlatformUserId, pu => pu.Id,
+                (tu, pu) => new { pu.DisplayName, tu.Email })
+            .FirstOrDefaultAsync(cancellationToken);
+        return (u?.DisplayName, u?.Email);
+    }
+
+    /// <summary>Resuelve un token de contexto '@...' (usuario actual, fecha/hora local). Desconocido -> null.</summary>
+    private static string? ResolveContextToken(string token, string? userName, string? userEmail, DateTimeOffset nowLocal, out string type)
+    {
+        type = "Text";
+        switch (token.Trim().ToLowerInvariant())
+        {
+            case "@usuario.nombre" or "@usuario" or "@user.nombre" or "@user.name":
+                return userName;
+            case "@usuario.email" or "@usuario.correo" or "@user.email":
+                return userEmail;
+            case "@fecha.hoy" or "@hoy" or "@today":
+                type = "Date";
+                return nowLocal.ToString("yyyy-MM-dd");
+            case "@fecha.hora" or "@hora" or "@now":
+                type = "Time";
+                return nowLocal.ToString("HH:mm");
+            default:
+                return null; // token desconocido -> no rellena
+        }
+    }
+
     /// <summary>Evalua el operador 'when' de una regla gridDerive sobre el valor de una celda. Extensible:
     /// "&gt;N" = numerico mayor que N (ej. "&gt;0"; reusa el parseo del motor de grillas); "=&lt;valor&gt;" = igualdad
     /// (trim, case-insensitive; ej. "=SI" marca solo si la celda es "SI"); "notempty" = no vacio y distinto de
@@ -1796,21 +1950,10 @@ public sealed class FormResponseService : IFormResponseService
         if (defaults is null || defaults.Count == 0) { return result; }
 
         // Datos del usuario actual: se resuelven UNA vez y solo si algun token los pide (evita el join si no aplica).
-        var wantsUser = defaults.Values.Any(v => v.TrimStart().StartsWith("@usuario", StringComparison.OrdinalIgnoreCase)
-            || v.TrimStart().StartsWith("@user", StringComparison.OrdinalIgnoreCase));
-        string? userName = null;
-        string? userEmail = null;
-        if (wantsUser && actorTenantUserId is Guid tuId && tuId != Guid.Empty)
-        {
-            var u = await _db.TenantUsers.AsNoTracking()
-                .Where(tu => tu.Id == tuId)
-                .Join(_db.PlatformUsers.AsNoTracking().IgnoreQueryFilters(),
-                    tu => tu.PlatformUserId, pu => pu.Id,
-                    (tu, pu) => new { pu.DisplayName, tu.Email })
-                .FirstOrDefaultAsync(cancellationToken);
-            userName = u?.DisplayName;
-            userEmail = u?.Email;
-        }
+        var wantsUser = defaults.Values.Any(IsUserToken);
+        var (userName, userEmail) = wantsUser
+            ? await LoadActorAsync(actorTenantUserId, cancellationToken)
+            : (null, null);
 
         // @fecha.hoy/@fecha.hora se resuelven en hora LOCAL del servidor (America/Bogota en prod), NO en UTC,
         // para que "Hora exp. OT" y demas defaults de fecha/hora cuadren con la hora de EMISION que el print
@@ -1827,19 +1970,7 @@ public sealed class FormResponseService : IFormResponseService
             string type = "Text";
             if (token.StartsWith('@'))
             {
-                switch (token.ToLowerInvariant())
-                {
-                    case "@usuario.nombre" or "@usuario" or "@user.nombre" or "@user.name":
-                        value = userName; break;
-                    case "@usuario.email" or "@usuario.correo" or "@user.email":
-                        value = userEmail; break;
-                    case "@fecha.hoy" or "@hoy" or "@today":
-                        value = nowLocal.ToString("yyyy-MM-dd"); type = "Date"; break;
-                    case "@fecha.hora" or "@hora" or "@now":
-                        value = nowLocal.ToString("HH:mm"); type = "Time"; break;
-                    default:
-                        value = null; break; // token desconocido -> no rellena
-                }
+                value = ResolveContextToken(token, userName, userEmail, nowLocal, out type);
             }
             else
             {

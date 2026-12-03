@@ -66,6 +66,7 @@ public interface IApplicationDbContext
     DbSet<MarketingPostAsset> MarketingPostAssets => throw new NotSupportedException();
     DbSet<MarketingPublication> MarketingPublications => throw new NotSupportedException();
     DbSet<MarketingPostEvent> MarketingPostEvents => throw new NotSupportedException();
+    DbSet<MarketingPublicationView> MarketingPublicationViews => throw new NotSupportedException();
     DbSet<BrainTemplate> BrainTemplates => throw new NotSupportedException();
     DbSet<BrainTemplateNote> BrainTemplateNotes => throw new NotSupportedException();
     DbSet<PlatformApiToken> PlatformApiTokens => throw new NotSupportedException();

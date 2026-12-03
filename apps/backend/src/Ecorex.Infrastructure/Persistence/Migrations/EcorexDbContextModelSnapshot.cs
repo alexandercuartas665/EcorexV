@@ -12513,6 +12513,71 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                     b.ToTable("marketing_publications", (string)null);
                 });
 
+            modelBuilder.Entity("Ecorex.Domain.Entities.MarketingPublicationView", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("ExternalMessageId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("external_message_id");
+
+                    b.Property<Guid>("PublicationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("publication_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<string>("ViewerJid")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("viewer_jid");
+
+                    b.Property<string>("ViewerPhone")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("viewer_phone");
+
+                    b.Property<DateTimeOffset>("VistoAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("visto_at_utc");
+
+                    b.HasKey("Id")
+                        .HasName("pk_marketing_publication_views");
+
+                    b.HasIndex("PublicationId", "ViewerJid")
+                        .IsUnique()
+                        .HasDatabaseName("ix_marketing_publication_views_publication_id_viewer_jid");
+
+                    b.HasIndex("TenantId", "PublicationId")
+                        .HasDatabaseName("ix_marketing_publication_views_tenant_id_publication_id");
+
+                    b.ToTable("marketing_publication_views", (string)null);
+                });
+
             modelBuilder.Entity("Ecorex.Domain.Entities.MarketplaceItem", b =>
                 {
                     b.Property<Guid>("Id")
@@ -24963,6 +25028,16 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_marketing_publications_marketing_posts_post_id");
 
                     b.Navigation("Post");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.MarketingPublicationView", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.MarketingPublication", null)
+                        .WithMany()
+                        .HasForeignKey("PublicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_marketing_publication_views_marketing_publications_publicat");
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.MenuNode", b =>

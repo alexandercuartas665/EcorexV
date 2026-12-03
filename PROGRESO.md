@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-03 - Marketing: vistas de los estados de WhatsApp - ADR-0219 (rama feat/marketing-vistas-estados)
+
+Agente: ECOREX.call_center (Claude Opus 5.5). CON migracion dual `AddMarketingStatusViews` (solo crea la tabla `marketing_publication_views`; probada en BD copia ecorex_marketing).
+- **Hecho**: cuantas personas vieron cada estado publicado desde el Estudio de contenido y quienes. Evolution de serie (2.3.7/2.3.8/2.4.0-rc2) descarta los acuses de `status@broadcast` -> parche propio en `deploy/evolution-patch/` (emite `MESSAGES_UPDATE` con el participante desde `message-receipt.update`; build.sh = tag oficial + git apply + Dockerfile oficial). ECOREX: suscripcion `MESSAGES_UPSERT`+`MESSAGES_UPDATE` (re-aplicada por linea antes de publicar cada estado), webhook atiende vistas y descarta en silencio los demas acuses, entidad `MarketingPublicationView` (unico por publicacion+persona), columna "Vistas" + lista de quienes lo vieron (nombre desde conversaciones).
+- **Pruebas**: unitarias parser/jid (SuperAdmin 388), publicador (Application 2010), integracion PG Marketing+WhatsApp+McpTableros 57 (incluye registro/dedupe/aislamiento); SQL Server en CI. E2E local 5274: webhooks simulados -> Registrada/Duplicada/ignored, 401 sin token, UI muestra 2 vistas.
+- **Siguiente**: integrar + deploy (con OK); el usuario despliega la imagen parcheada en evo2; publicar un estado real (con OK) y validar el contador.
+- **Decision**: ADR-0219.
 ## 2026-12-02 - Integracion: Crear tarea robusto en Autorizacion de compras - v0.16.436 (rama fix/conciliacion-crear-tarea-robusto f608d962)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion. Rama de ECOREX.compras tras el paso 0 (no reproducible: SOLDARCO no tiene notify_json, el diferido de v0.16.433 era no-op; causa probable = circuito envenenado por una entidad Modified vieja).

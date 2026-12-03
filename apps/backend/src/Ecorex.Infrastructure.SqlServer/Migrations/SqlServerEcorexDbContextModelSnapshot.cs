@@ -12516,6 +12516,71 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                     b.ToTable("marketing_publications", (string)null);
                 });
 
+            modelBuilder.Entity("Ecorex.Domain.Entities.MarketingPublicationView", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("ExternalMessageId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("external_message_id");
+
+                    b.Property<Guid>("PublicationId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("publication_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("updated_by");
+
+                    b.Property<string>("ViewerJid")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("viewer_jid");
+
+                    b.Property<string>("ViewerPhone")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("viewer_phone");
+
+                    b.Property<DateTimeOffset>("VistoAtUtc")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("visto_at_utc");
+
+                    b.HasKey("Id")
+                        .HasName("pk_marketing_publication_views");
+
+                    b.HasIndex("PublicationId", "ViewerJid")
+                        .IsUnique()
+                        .HasDatabaseName("ix_marketing_publication_views_publication_id_viewer_jid");
+
+                    b.HasIndex("TenantId", "PublicationId")
+                        .HasDatabaseName("ix_marketing_publication_views_tenant_id_publication_id");
+
+                    b.ToTable("marketing_publication_views", (string)null);
+                });
+
             modelBuilder.Entity("Ecorex.Domain.Entities.MarketplaceItem", b =>
                 {
                     b.Property<Guid>("Id")
@@ -24968,6 +25033,16 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasConstraintName("fk_marketing_publications_marketing_posts_post_id");
 
                     b.Navigation("Post");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.MarketingPublicationView", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.MarketingPublication", null)
+                        .WithMany()
+                        .HasForeignKey("PublicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_marketing_publication_views_marketing_publications_publication_id");
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.MenuNode", b =>

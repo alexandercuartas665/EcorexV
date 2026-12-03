@@ -209,6 +209,27 @@ public sealed class MarketingPublication : TenantEntity, IVersioned
     public long Version { get; set; }
 }
 
+/// <summary>
+/// Una persona que VIO una publicacion (hoy: estado de WhatsApp). Llega por el webhook de Evolution (parche
+/// propio de evo2, ADR-0219) con el id del estado y el jid de quien lo vio. Una fila por (publicacion, persona):
+/// si ve varias partes del mismo estado cuenta una vez. Append-only.
+/// </summary>
+public sealed class MarketingPublicationView : TenantEntity
+{
+    public Guid PublicationId { get; set; }
+
+    /// <summary>Id del estado (parte) visto, tal como lo devolvio el canal al publicar.</summary>
+    public string ExternalMessageId { get; set; } = string.Empty;
+
+    /// <summary>Jid de quien lo vio (573001112233@s.whatsapp.net o un @lid privado).</summary>
+    public string ViewerJid { get; set; } = string.Empty;
+
+    /// <summary>Solo digitos cuando el jid trae el numero; null para jids privados (@lid).</summary>
+    public string? ViewerPhone { get; set; }
+
+    public DateTimeOffset VistoAtUtc { get; set; }
+}
+
 /// <summary>Bitacora APPEND-ONLY de una pieza (cambios de estado, programaciones, resultados).</summary>
 public sealed class MarketingPostEvent : TenantEntity
 {

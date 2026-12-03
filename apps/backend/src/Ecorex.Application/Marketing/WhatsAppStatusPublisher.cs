@@ -37,6 +37,14 @@ public sealed class WhatsAppStatusPublisher : IMarketingChannelPublisher
             return Fail(request.PartesYaPublicadas, "La publicacion no tiene linea de WhatsApp.");
         }
 
+        // Antes de la primera parte: la linea queda suscrita a los acuses para contar las vistas (ADR-0219).
+        // Best-effort: si falla, el estado se publica igual (solo no se contarian las vistas).
+        if (request.PartesYaPublicadas == 0)
+        {
+            try { await _connector.EnsureEvolutionWebhookAsync(lineId, ct); }
+            catch (Exception) when (!ct.IsCancellationRequested) { }
+        }
+
         if (request.Medios.Count == 0)
         {
             if (request.PartesYaPublicadas >= 1) { return new MarketingPublishResult(true, 1, Array.Empty<string>(), null); }

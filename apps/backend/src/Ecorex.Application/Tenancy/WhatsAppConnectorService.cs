@@ -888,6 +888,18 @@ public sealed class WhatsAppConnectorService : IWhatsAppConnectorService
         return applied;
     }
 
+    public async Task<bool> EnsureEvolutionWebhookAsync(Guid lineId, CancellationToken cancellationToken = default)
+    {
+        var line = await _db.WhatsAppLines.AsNoTracking().FirstOrDefaultAsync(l => l.Id == lineId, cancellationToken);
+        if (line is null || line.Provider != WhatsAppProvider.Evolution) { return false; }
+        var (webhookUrl, webhookToken) = await EffectiveWebhookAsync(cancellationToken);
+        if (webhookUrl is null || webhookToken is null) { return false; }
+        var server = await ResolveServerAsync(cancellationToken);
+        if (server is null) { return false; }
+        var res = await _client.SetWebhookAsync(server.Value.baseUrl, server.Value.apiKey, EvoInstance(line), webhookUrl, webhookToken, cancellationToken);
+        return res.Ok;
+    }
+
     // URL + token efectivos del webhook segun el modo configurado (dev usa la URL activa del tunel).
     private async Task<(string? Url, string? Token)> EffectiveWebhookAsync(CancellationToken ct)
     {

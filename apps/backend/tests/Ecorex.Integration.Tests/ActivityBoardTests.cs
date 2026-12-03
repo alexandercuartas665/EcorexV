@@ -65,6 +65,36 @@ public abstract class ActivityBoardTestsBase
     }
 
     [Fact]
+    public async Task CreateBoard_SkipsCodesAlreadyTaken_WhenSequenceIsBehind()
+    {
+        // Caso tenant clonado: tableros PRY-#### copiados sin mover el consecutivo (seguia en 1).
+        // Antes el alta chocaba con el indice unico, revertia el consecutivo y quedaba atascada.
+        var seed = await SeedTenantAsync("Boards Codigo Atrasado");
+        await using var ctx = _fixture.CreateContext(seed.TenantId);
+        var service = BuildBoardService(ctx, new TestTenantContext(seed.TenantId, seed.PlatformUserId));
+
+        Assert.True((await service.CreateBoardAsync(
+            new CreateActivityBoardRequest("Clonado 1", Code: "PRY-0001"), seed.PlatformUserId, "Tester")).IsOk);
+        Assert.True((await service.CreateBoardAsync(
+            new CreateActivityBoardRequest("Clonado 3", Code: "PRY-0003"), seed.PlatformUserId, "Tester")).IsOk);
+
+        var a = await service.CreateBoardAsync(
+            new CreateActivityBoardRequest("GENERAL"), seed.PlatformUserId, "Tester");
+        Assert.True(a.IsOk, a.Error);
+        Assert.Equal("PRY-0002", a.Value!.Code);
+
+        var b = await service.CreateBoardAsync(
+            new CreateActivityBoardRequest("Otro"), seed.PlatformUserId, "Tester");
+        Assert.True(b.IsOk, b.Error);
+        Assert.Equal("PRY-0004", b.Value!.Code);
+
+        // El consecutivo quedo re-sincronizado despues de los saltos.
+        var next = await new SequenceService(ctx, new TestTenantContext(seed.TenantId, seed.PlatformUserId))
+            .PeekAsync(ActivityBoardService.SequenceCode);
+        Assert.Equal(5L, next);
+    }
+
+    [Fact]
     public async Task QuickCreate_HangsTaskOnBoardColumn_WithUniqueConsecutive()
     {
         var seed = await SeedTenantAsync("Boards QuickCreate");

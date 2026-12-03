@@ -177,7 +177,8 @@ public sealed class EvolutionApiClient : IEvolutionApiClient
                 },
                 byEvents = false,
                 base64 = false,
-                events = new[] { "MESSAGES_UPSERT" }
+                // MESSAGES_UPDATE: vistas de los estados publicados (parche de evo2, ADR-0219); el resto de acuses se ignora.
+                events = new[] { "MESSAGES_UPSERT", "MESSAGES_UPDATE" }
             }
         };
         return await PostSendAsync(baseUrl, apiKey, $"/webhook/set/{Uri.EscapeDataString(instanceName)}", body, cancellationToken);

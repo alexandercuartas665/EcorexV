@@ -6,6 +6,9 @@ namespace Ecorex.SuperAdmin.RealTime;
 /// <summary>Mensaje entrante normalizado a partir del webhook crudo de Evolution.</summary>
 public sealed record ParsedInbound(Guid TenantId, IngestMessageRequest Payload);
 
+/// <summary>Vista de un estado de WhatsApp publicado por la linea (ADR-0219): quien lo vio y cuando.</summary>
+public sealed record ParsedStatusView(Guid TenantId, Guid LineId, string MessageId, string ViewerJid, DateTimeOffset? VistoAtUtc);
+
 /// <summary>
 /// Traduce el payload crudo del webhook de Evolution (evento messages.upsert) a nuestro
 /// formato de ingesta. El tenant se deduce del nombre de instancia ecorex_{tenant}_{linea}.
@@ -153,6 +156,56 @@ public static class EvolutionWebhookParser
         }
         return null;
     }
+
+    /// <summary>True si el evento es messages.update (acuses de entrega/lectura). Solo nos interesan los de estados.</summary>
+    public static bool IsMessagesUpdate(JsonElement root)
+        => root.ValueKind == JsonValueKind.Object
+            && root.TryGetProperty("event", out var ev) && ev.ValueKind == JsonValueKind.String
+            && ev.GetString()!.Replace("_", ".").Equals("messages.update", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Vista de un estado PROPIO (ADR-0219). Evolution de serie descarta los acuses de status@broadcast; el parche
+    /// de evo2 los emite como messages.update con remoteJid=status@broadcast, keyId=id del estado, participant=
+    /// jid de quien lo vio y readTimestamp (segundos). Solo cuenta lectura/reproduccion, no la simple entrega.
+    /// Null si no es una vista de estado valida.
+    /// </summary>
+    public static ParsedStatusView? ParseStatusView(JsonElement root)
+    {
+        if (!IsMessagesUpdate(root)) { return null; }
+        if (!root.TryGetProperty("instance", out var instEl) || instEl.ValueKind != JsonValueKind.String) { return null; }
+        var tenantId = TenantFromInstance(instEl.GetString()!);
+        var lineId = LineFromInstance(instEl.GetString()!);
+        if (tenantId is null || lineId is null) { return null; }
+
+        if (!root.TryGetProperty("data", out var data)) { return null; }
+        if (data.ValueKind == JsonValueKind.Array) { data = data.EnumerateArray().FirstOrDefault(); }
+        if (data.ValueKind != JsonValueKind.Object) { return null; }
+
+        var key = data.TryGetProperty("key", out var k) && k.ValueKind == JsonValueKind.Object ? k : default;
+        var remoteJid = Str(data, "remoteJid") ?? (key.ValueKind == JsonValueKind.Object ? Str(key, "remoteJid") : null);
+        if (!string.Equals(remoteJid, "status@broadcast", StringComparison.OrdinalIgnoreCase)) { return null; }
+
+        var messageId = Str(data, "keyId") ?? (key.ValueKind == JsonValueKind.Object ? Str(key, "id") : null);
+        var viewer = Str(data, "participant") ?? (key.ValueKind == JsonValueKind.Object ? Str(key, "participant") : null);
+        if (string.IsNullOrWhiteSpace(messageId) || string.IsNullOrWhiteSpace(viewer) || !viewer.Contains('@')) { return null; }
+
+        DateTimeOffset? at = null;
+        if (data.TryGetProperty("readTimestamp", out var ts))
+        {
+            long secs = ts.ValueKind == JsonValueKind.Number && ts.TryGetInt64(out var n) ? n
+                : ts.ValueKind == JsonValueKind.String && long.TryParse(ts.GetString(), out var s) ? s : 0;
+            if (secs > 1_000_000_000_000) { secs /= 1000; } // vino en milisegundos
+            if (secs > 0) { at = DateTimeOffset.FromUnixTimeSeconds(secs); }
+        }
+        var status = (Str(data, "status") ?? string.Empty).ToUpperInvariant();
+        var leido = at != null || status.Contains("READ") || status.Contains("PLAYED");
+        if (!leido) { return null; }
+
+        return new ParsedStatusView(tenantId.Value, lineId.Value, messageId.Trim(), viewer.Trim(), at);
+    }
+
+    private static string? Str(JsonElement obj, string name)
+        => obj.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
 
     // Instancia ecorex_{tenant:N}_{linea:N} -> tenant Guid.
     private static Guid? TenantFromInstance(string instance)

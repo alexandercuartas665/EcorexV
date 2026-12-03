@@ -35,7 +35,11 @@ public sealed record MarketingPostCardDto(
 public sealed record MarketingPublicationDto(
     Guid Id, Guid PostId, string PostTitulo, MarketingChannel Channel, Guid? WhatsAppLineId, string? LineaNombre,
     DateTimeOffset ScheduledAtUtc, MarketingPublicationStatus Status, int Intentos, DateTimeOffset? PublicadaAtUtc,
-    string? Error, int PartesPublicadas, string? TextoCanal, Guid? CampaignId, string? CampaignColor);
+    string? Error, int PartesPublicadas, string? TextoCanal, Guid? CampaignId, string? CampaignColor, int Vistas = 0);
+
+/// <summary>Una persona que vio una publicacion (estado de WhatsApp). Nombre resuelto desde las conversaciones
+/// de la empresa cuando se conoce; Telefono null si WhatsApp entrego un id privado (@lid).</summary>
+public sealed record MarketingViewerDto(string ViewerJid, string? Telefono, string? Nombre, DateTimeOffset VistoAtUtc);
 
 public sealed record MarketingEventDto(DateTimeOffset At, string Tipo, string? Detalle, string? Actor);
 
@@ -100,6 +104,9 @@ public interface IMarketingService
     Task<MarketingResult> ReintentarPublicacionAsync(Guid publicationId, CancellationToken ct = default);
     Task<IReadOnlyList<MarketingPublicationDto>> ListarPublicacionesAsync(DateTimeOffset? desdeUtc = null,
         DateTimeOffset? hastaUtc = null, CancellationToken ct = default);
+
+    /// <summary>Quienes vieron una publicacion (mas recientes primero).</summary>
+    Task<IReadOnlyList<MarketingViewerDto>> ListarVistasAsync(Guid publicationId, CancellationToken ct = default);
 
     // ---- Opciones ----
     Task<IReadOnlyList<MarketingLineOptionDto>> LineasEstadoAsync(CancellationToken ct = default);

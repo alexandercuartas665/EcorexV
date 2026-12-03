@@ -102,9 +102,13 @@ public sealed class MarketingRulesTests
     public async Task Publicador_SoloTexto_UnEstadoDeTexto()
     {
         var (pub, calls) = Publicador("https://app.ejemplo.com");
-        var r = await pub.PublishAsync(new MarketingPublishRequest(Guid.NewGuid(), MarketingChannel.WhatsAppEstado, Guid.NewGuid(),
+        var proxy = _lastProxy!;
+        var linea = Guid.NewGuid();
+        var r = await pub.PublishAsync(new MarketingPublishRequest(Guid.NewGuid(), MarketingChannel.WhatsAppEstado, linea,
             "Buenos dias", "#112233", Array.Empty<MarketingPublishItem>(), 0));
         Assert.True(r.Ok, r.Error);
+        // Antes de publicar, la linea se suscribe a los acuses (vistas del estado, ADR-0219).
+        Assert.Equal(new[] { linea }, proxy.WebhookEnsured);
         Assert.Equal(1, r.PartesPublicadas);
         var c = Assert.Single(calls);
         Assert.Equal("/message/sendStatus/{instance}", c.Path);
@@ -142,6 +146,7 @@ public sealed class MarketingRulesTests
     public async Task Publicador_ReanudaDesdeLaParteSiguienteYReportaFallaParcial()
     {
         var (pub, calls) = Publicador("https://app.ejemplo.com", failOnCall: 2);
+        var proxy = _lastProxy!;
         var medios = Enumerable.Range(0, 3).Select(i => new MarketingPublishItem(MarketingAssetKind.Imagen, Guid.NewGuid(), $"{i}.jpg", "image/jpeg", 10)).ToList();
         // Ya habia salido la parte 1: arranca en la 2; la 2 sale y la 3 falla.
         var r = await pub.PublishAsync(new MarketingPublishRequest(Guid.NewGuid(), MarketingChannel.WhatsAppEstado, Guid.NewGuid(), "x", null, medios, 1));
@@ -150,6 +155,7 @@ public sealed class MarketingRulesTests
         Assert.Contains("Parte 3 de 3", r.Error);
         Assert.Equal(2, calls.Count);
         Assert.Equal(string.Empty, calls[0].Body.GetProperty("caption").GetString()); // el texto iba en la parte 1
+        Assert.Empty(proxy.WebhookEnsured); // al reanudar ya se habia suscrito
     }
 
     [Fact]
@@ -165,11 +171,14 @@ public sealed class MarketingRulesTests
 
     private sealed record Call(string Path, JsonElement Body);
 
+    private static ConnectorProxy? _lastProxy;
+
     private static (WhatsAppStatusPublisher Pub, List<Call> Calls) Publicador(string? baseUrl, int failOnCall = 0)
     {
         var calls = new List<Call>();
         var connector = DispatchProxy.Create<IWhatsAppConnectorService, ConnectorProxy>();
         var proxy = (ConnectorProxy)(object)connector;
+        _lastProxy = proxy;
         proxy.OnEvolutionCall = (path, body) =>
         {
             calls.Add(new Call(path, JsonSerializer.SerializeToElement(body)));
@@ -185,8 +194,16 @@ public sealed class MarketingRulesTests
     {
         public Func<string, object?, EvolutionRawResult>? OnEvolutionCall { get; set; }
 
+        /// <summary>Lineas a las que se re-aplico el webhook (vistas de estados, ADR-0219).</summary>
+        public List<Guid> WebhookEnsured { get; } = new();
+
         protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
         {
+            if (targetMethod?.Name == nameof(IWhatsAppConnectorService.EnsureEvolutionWebhookAsync) && args is not null)
+            {
+                WebhookEnsured.Add((Guid)args[0]!);
+                return Task.FromResult(true);
+            }
             if (targetMethod?.Name == nameof(IWhatsAppConnectorService.EvolutionCallAsync) && args is not null)
             {
                 return Task.FromResult(OnEvolutionCall!((string)args[2]!, args[3]));

@@ -387,6 +387,7 @@ public static class DependencyInjection
         // ADR-0217: Marketing - Estudio de contenido (biblioteca, piezas, campanas y cola de publicacion por canal).
         services.AddScoped<Marketing.IMarketingService, Marketing.MarketingService>();
         services.AddScoped<Marketing.IMarketingPublishService, Marketing.MarketingPublishService>();
+        services.AddScoped<Marketing.IMarketingStatusViewRecorder, Marketing.MarketingStatusViewRecorder>();
         services.AddScoped<Marketing.IMarketingChannelPublisher, Marketing.WhatsAppStatusPublisher>();
         // ADR-0199: clasificacion con IA como paso de la importacion (la corre ImportClassifyWorker).
         services.AddScoped<DataContainers.IImportClassificationService, DataContainers.ImportClassificationService>();

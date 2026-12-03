@@ -408,6 +408,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<MarketingPostAsset> MarketingPostAssets => Set<MarketingPostAsset>();
     public DbSet<MarketingPublication> MarketingPublications => Set<MarketingPublication>();
     public DbSet<MarketingPostEvent> MarketingPostEvents => Set<MarketingPostEvent>();
+    public DbSet<MarketingPublicationView> MarketingPublicationViews => Set<MarketingPublicationView>();
     // ADR-0200 ola 3: cerebros plantilla de plataforma (Super Admin).
     public DbSet<BrainTemplate> BrainTemplates => Set<BrainTemplate>();
     public DbSet<BrainTemplateNote> BrainTemplateNotes => Set<BrainTemplateNote>();
@@ -4342,6 +4343,16 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Detalle).HasMaxLength(1000);
             b.Property(x => x.ActorNombre).HasMaxLength(150);
             b.HasIndex(x => new { x.TenantId, x.PostId });
+        });
+        modelBuilder.Entity<MarketingPublicationView>(b =>
+        {
+            b.Property(x => x.ExternalMessageId).HasMaxLength(100).IsRequired();
+            b.Property(x => x.ViewerJid).HasMaxLength(100).IsRequired();
+            b.Property(x => x.ViewerPhone).HasMaxLength(20);
+            // Una persona cuenta una vez por publicacion aunque vea varias partes del estado.
+            b.HasIndex(x => new { x.PublicationId, x.ViewerJid }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.PublicationId });
+            b.HasOne<MarketingPublication>().WithMany().HasForeignKey(x => x.PublicationId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<ImportProcess>(b =>

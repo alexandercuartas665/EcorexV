@@ -1940,6 +1940,21 @@ app.MapPost("/webhooks/evolution", async (
     var evt = doc.RootElement.TryGetProperty("event", out var evEl) && evEl.ValueKind == System.Text.Json.JsonValueKind.String
         ? evEl.GetString() : "(sin evento)";
 
+    // Acuses (messages.update): solo interesan las VISTAS de estados propios (parche de evo2, ADR-0219). El resto de
+    // acuses (entregado/leido de chats) llega en volumen alto: se ignora sin loguear en Information.
+    if (Ecorex.SuperAdmin.RealTime.EvolutionWebhookParser.IsMessagesUpdate(doc.RootElement))
+    {
+        var view = Ecorex.SuperAdmin.RealTime.EvolutionWebhookParser.ParseStatusView(doc.RootElement);
+        if (view is null) { return Results.Ok(new { status = "ignored" }); }
+        using (Ecorex.SuperAdmin.Auth.AmbientTenantContext.Begin(view.TenantId))
+        {
+            var recorder = request.HttpContext.RequestServices.GetRequiredService<Ecorex.Application.Marketing.IMarketingStatusViewRecorder>();
+            var outcome = await recorder.RegistrarAsync(view.LineId, view.MessageId, view.ViewerJid, view.VistoAtUtc, ct);
+            log.LogDebug("Vista de estado {Outcome}. instancia={Instance}", outcome, instance);
+            return Results.Ok(new { status = outcome.ToString() });
+        }
+    }
+
     var parsed = Ecorex.SuperAdmin.RealTime.EvolutionWebhookParser.Parse(doc.RootElement);
     if (parsed is null)
     {

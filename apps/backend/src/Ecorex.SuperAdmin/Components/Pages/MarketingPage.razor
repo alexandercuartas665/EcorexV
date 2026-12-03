@@ -182,6 +182,48 @@ else
     </div>
 }
 
+@if (_vistasPub is not null)
+{
+    <div class="modal-overlay">
+        <div class="modal-dialog" style="max-width:520px;">
+            <div class="modal-head">
+                <h3><i class="fa-regular fa-eye"></i> Vistas del estado</h3>
+                <button class="modal-close" @onclick="() => _vistasPub = null">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="mk-muted" style="margin-bottom:8px;">
+                    @_vistasPub.PostTitulo@(_vistasPub.LineaNombre is null ? null : " - " + _vistasPub.LineaNombre).
+                    @_vistas.Count @(_vistas.Count == 1 ? "persona lo vio" : "personas lo vieron").
+                    Solo cuentan quienes lo abrieron (WhatsApp no informa vistas si la persona desactivo las confirmaciones de lectura).
+                </div>
+                @if (_vistas.Count == 0)
+                {
+                    <div class="mk-empty">Aun nadie lo ha visto, o la linea no tiene activo el reporte de vistas.</div>
+                }
+                else
+                {
+                    <table class="mk-pubs">
+                        <thead><tr><th>Contacto</th><th>Telefono</th><th>Visto</th></tr></thead>
+                        <tbody>
+                            @foreach (var v in _vistas)
+                            {
+                                <tr>
+                                    <td>@Viewer(v)</td>
+                                    <td>@(v.Telefono is null ? "-" : "+" + v.Telefono)</td>
+                                    <td style="white-space:nowrap;">@Local(v.VistoAtUtc).ToString("dd/MM HH:mm")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+            <div class="modal-foot">
+                <span style="flex:1"></span>
+                <button class="btn btn-sm btn-outline-secondary" @onclick="() => _vistasPub = null">Cerrar</button>
+            </div>
+        </div>
+    </div>
+}
 @code {
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
 
@@ -797,7 +839,7 @@ else
         else
         {
             <table class="mk-pubs" style="background:var(--surface,#fff);border-radius:10px;">
-                <thead><tr><th>Fecha</th><th>Pieza</th><th>Canal</th><th>Estado</th><th>Intentos</th><th></th></tr></thead>
+                <thead><tr><th>Fecha</th><th>Pieza</th><th>Canal</th><th>Estado</th><th>Vistas</th><th>Intentos</th><th></th></tr></thead>
                 <tbody>
                     @foreach (var p in lista)
                     {
@@ -810,6 +852,7 @@ else
                                 @EstadoPub(pub)
                                 @if (pub.Error is not null) { <div class="e">@pub.Error</div> }
                             </td>
+                            <td>@VistasPub(pub)</td>
                             <td>@pub.Intentos</td>
                             <td style="white-space:nowrap;">@AccionesPub(pub)</td>
                         </tr>
@@ -830,6 +873,40 @@ else
         };
         <span class="mk-tag @cls">@MarketingRules.Etiqueta(p.Status)@(p.PublicadaAtUtc is DateTimeOffset at ? " " + Local(at).ToString("dd/MM HH:mm") : null)</span>
     };
+
+    // Vistas de un estado de WhatsApp (ADR-0219): llegan por el webhook de evo2 parcheado.
+    private RenderFragment VistasPub(MarketingPublicationDto p) => __builder =>
+    {
+        if (p.Channel != MarketingChannel.WhatsAppEstado || p.Status != MarketingPublicationStatus.Publicada)
+        {
+            <span class="mk-muted">-</span>
+            return;
+        }
+        <button class="btn btn-sm btn-outline-secondary" title="Ver quienes vieron el estado" @onclick="() => AbrirVistasAsync(p)">
+            <i class="fa-regular fa-eye"></i> @p.Vistas
+        </button>
+    };
+
+    private MarketingPublicationDto? _vistasPub;
+    private List<MarketingViewerDto> _vistas = new();
+
+    private async Task AbrirVistasAsync(MarketingPublicationDto p)
+    {
+        _vistasPub = p;
+        _vistas = new();
+        try
+        {
+            _vistas = (await Run(s => s.ListarVistasAsync(p.Id))).ToList();
+        }
+        catch (Exception)
+        {
+            Mostrar("No se pudieron cargar las vistas.", true);
+            _vistasPub = null;
+        }
+    }
+
+    private static string Viewer(MarketingViewerDto v)
+        => v.Nombre ?? (v.Telefono is not null ? "+" + v.Telefono : "Contacto privado");
 
     private RenderFragment AccionesPub(MarketingPublicationDto p) => __builder =>
     {
@@ -1237,7 +1314,7 @@ else
                                     @if (_detalle is not null && _detalle.Publicaciones.Count > 0)
                                     {
                                         <table class="mk-pubs" style="margin-top:10px;">
-                                            <thead><tr><th>Fecha</th><th>Canal</th><th>Estado</th><th></th></tr></thead>
+                                            <thead><tr><th>Fecha</th><th>Canal</th><th>Estado</th><th>Vistas</th><th></th></tr></thead>
                                             <tbody>
                                                 @foreach (var p in _detalle.Publicaciones)
                                                 {
@@ -1246,6 +1323,7 @@ else
                                                         <td>@Local(pub.ScheduledAtUtc).ToString("dd/MM/yyyy HH:mm")</td>
                                                         <td><i class="@IconoCanal(pub.Channel)"></i> @MarketingRules.Etiqueta(pub.Channel)@(pub.LineaNombre is null ? null : " - " + pub.LineaNombre)</td>
                                                         <td>@EstadoPub(pub)@if (pub.Error is not null) { <div class="e">@pub.Error</div> }</td>
+                                                        <td>@VistasPub(pub)</td>
                                                         <td style="white-space:nowrap;">@AccionesPub(pub)</td>
                                                     </tr>
                                                 }

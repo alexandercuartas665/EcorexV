@@ -282,6 +282,103 @@ public abstract class MarketingModuleTestsBase
         }
     }
 
+    [Fact]
+    public async Task VistasDeEstado_RegistraDeduplicaResuelveNombreYAisla()
+    {
+        // ADR-0219: el webhook de evo2 parcheado reporta quien vio cada parte del estado.
+        var a = await SeedTenantAsync("Marketing Vistas A");
+        var b = await SeedTenantAsync("Marketing Vistas B");
+        var ua = await SeedUserAsync(a, "va");
+        var ub = await SeedUserAsync(b, "vb");
+        var evoA = await SeedLineAsync(a, WhatsAppProvider.Evolution);
+        var otraA = await SeedLineAsync(a, WhatsAppProvider.Evolution);
+        Guid pubId;
+        await using (var ctx = _fixture.CreateContext(a))
+        {
+            var post = new MarketingPost { TenantId = a, Titulo = "Estado visto", Status = MarketingPostStatus.Publicado };
+            ctx.MarketingPosts.Add(post);
+            var pub = new MarketingPublication
+            {
+                TenantId = a,
+                PostId = post.Id,
+                Channel = MarketingChannel.WhatsAppEstado,
+                WhatsAppLineId = evoA,
+                ScheduledAtUtc = Ahora.AddHours(-2),
+                Status = MarketingPublicationStatus.Publicada,
+                PublicadaAtUtc = Ahora.AddHours(-2),
+                PartesPublicadas = 2,
+                ExternalIds = "3EB0AAA111,3EB0BBB222"
+            };
+            ctx.MarketingPublications.Add(pub);
+            // Publicacion vieja (fuera de la ventana) con el mismo formato de id.
+            var vieja = new MarketingPublication
+            {
+                TenantId = a,
+                PostId = post.Id,
+                Channel = MarketingChannel.WhatsAppEstado,
+                WhatsAppLineId = evoA,
+                ScheduledAtUtc = Ahora.AddDays(-10),
+                Status = MarketingPublicationStatus.Publicada,
+                PublicadaAtUtc = Ahora.AddDays(-10),
+                PartesPublicadas = 1,
+                ExternalIds = "3EB0OLD999"
+            };
+            ctx.MarketingPublications.Add(vieja);
+            ctx.Conversations.Add(new Conversation
+            {
+                TenantId = a,
+                ContactPhone = "573001112233",
+                ContactName = "Lucia Rios",
+                RemoteJid = "573001112233@s.whatsapp.net",
+                WhatsAppLineId = evoA
+            });
+            await ctx.SaveChangesAsync();
+            pubId = pub.Id;
+        }
+
+        await using (var ctx = _fixture.CreateContext(a))
+        {
+            var rec = new MarketingStatusViewRecorder(ctx, new TestTenantContext(a), new FixedClock(Ahora));
+            Assert.Equal(StatusViewOutcome.Registrada,
+                await rec.RegistrarAsync(evoA, "3EB0AAA111", "573001112233:7@S.WHATSAPP.NET", Ahora.AddMinutes(-30)));
+            // La misma persona viendo la segunda parte cuenta una sola vez.
+            Assert.Equal(StatusViewOutcome.Duplicada, await rec.RegistrarAsync(evoA, "3EB0BBB222", "573001112233@s.whatsapp.net", null));
+            Assert.Equal(StatusViewOutcome.Registrada, await rec.RegistrarAsync(evoA, "3EB0BBB222", "98765432101234@lid", null));
+            // Id ajeno, parcial, de otra linea o de una publicacion vieja: no cuenta.
+            Assert.Equal(StatusViewOutcome.SinPublicacion, await rec.RegistrarAsync(evoA, "NOEXISTE", "573009999999@s.whatsapp.net", null));
+            Assert.Equal(StatusViewOutcome.SinPublicacion, await rec.RegistrarAsync(evoA, "3EB0AAA", "573009999999@s.whatsapp.net", null));
+            Assert.Equal(StatusViewOutcome.SinPublicacion, await rec.RegistrarAsync(otraA, "3EB0AAA111", "573009999999@s.whatsapp.net", null));
+            Assert.Equal(StatusViewOutcome.SinPublicacion, await rec.RegistrarAsync(evoA, "3EB0OLD999", "573009999999@s.whatsapp.net", null));
+
+            var svc = Svc(ctx, a, ua, new MemFiles(), Ahora);
+            var lista = await svc.ListarPublicacionesAsync();
+            Assert.Equal(2, lista.Single(p => p.Id == pubId).Vistas);
+            var vistas = await svc.ListarVistasAsync(pubId);
+            Assert.Equal(2, vistas.Count);
+            var lucia = vistas.Single(v => v.Telefono == "573001112233");
+            Assert.Equal("Lucia Rios", lucia.Nombre);
+            Assert.Equal("573001112233@s.whatsapp.net", lucia.ViewerJid);
+            Assert.Equal(Ahora.AddMinutes(-30), lucia.VistoAtUtc);
+            var privado = vistas.Single(v => v.ViewerJid == "98765432101234@lid");
+            Assert.Null(privado.Telefono);
+            Assert.Null(privado.Nombre);
+            Assert.Equal(Ahora, privado.VistoAtUtc);
+        }
+
+        // Otro tenant: no registra sobre la publicacion de A ni ve sus vistas.
+        await using (var ctx = _fixture.CreateContext(b))
+        {
+            var rec = new MarketingStatusViewRecorder(ctx, new TestTenantContext(b), new FixedClock(Ahora));
+            Assert.Equal(StatusViewOutcome.SinPublicacion, await rec.RegistrarAsync(evoA, "3EB0AAA111", "573005555555@s.whatsapp.net", null));
+            var svc = Svc(ctx, b, ub, new MemFiles(), Ahora);
+            Assert.Empty(await svc.ListarVistasAsync(pubId));
+        }
+        await using (var ctx = _fixture.CreateContext(a))
+        {
+            Assert.Equal(2, await ctx.MarketingPublicationViews.CountAsync(v => v.PublicationId == pubId));
+        }
+    }
+
     // ---- Helpers ----
 
     private sealed record Usuario(Guid PlatformUserId, Guid TenantUserId);

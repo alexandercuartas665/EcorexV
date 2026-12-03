@@ -2,6 +2,15 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-03 - v0.16.438: Conciliador DIAN: ajustes de UX de filtros rapidos + prueba de ciclo completo (asignacion -> tarea -> aprobado)
+
+Agente: ECOREX (Claude Opus 5.5). Rama `fix/conciliador-qf-ux` (df6c3023) desde el tronco v0.16.436, SIN migracion, sin deploy.
+- **Prueba 1 (Chrome MCP, local 5263, SOLDARCO CCD-0005, 195 renglones)**: anclar/desanclar campos, proveedor multiple (4), + total >= 600.000 (3), + fecha hasta 03/11 inclusiva (2), recarga conserva todo (user_table_preferences), quitar chip (3), "Usar el de la empresa", Limpiar (195). Todos los conteos cuadran con la BD.
+- **3 hallazgos corregidos** (ConciliacionQuickBar.razor + conciliacion-dian.js v3): (1) el panel "+" se salia por la derecha con la barra larga -> `ecorexQf.fit` lo acomoda en cada pintado con el panel abierto (tambien cuando anclar mueve el "+" de linea; un primer intento solo al abrir fallaba en ese caso); (2) el buscador del chip de texto ahora toma el foco al abrir; (3) al marcar el primer valor el chip se ensanchaba, la barra saltaba de linea y el panel se movia bajo el cursor -> con el panel abierto el chip queda congelado y se actualiza al cerrar. Verificado: panel dentro de la vista en 4 anchos de barra, foco OK, panel inmovil al marcar 2 valores.
+- **Prueba 2 (ciclo de autorizacion, local)**: FINKARGO ITPA44081 asignada a LEON CESPEDES (conciliacion_dian_asignaciones) -> "+ Tarea" crea T00088 una sola vez (PROCESO COMPRAS v8, Validacion Factura) -> form AUT-COMPRA-001: Aprobador del gasto + Redireccionar (COMPLETAR_PASO_FLUJO) -> compuerta "Autorizar Compra" asignada al aprobador (FormField text_ca893) -> "Aprobar Compra" (DIRECCIONAR_CONCILIADOR + COMPLETAR_PASO_FLUJO a Event_0kh7q6v) -> instancia Completed, tarea Done, renglon factura_aprobada=true, APROBADO POR y FECHA APROBACION (hora Bogota) escritos; el filtro rapido "Factura aprobada = si" la muestra. El flujo no tiene notify_json: sin envios. Log sin errores.
+- **Datos de prueba que quedan en la BD LOCAL**: T00088 (Done) y la aprobacion de ITPA44081 en SOLDARCO (local 5442, no prod).
+- **Siguiente**: integrar `fix/conciliador-qf-ux` al tronco y desplegar solo con OK del usuario.
+
 ## 2026-12-03 - v0.16.437: Registro Lead lanza y prellena Contacto Cliente (rama feat/lead-a-contacto)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5), encargo de ECOREX.formularios_sol (SOLDARCO). Sin migracion; todo aditivo.

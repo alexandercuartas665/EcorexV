@@ -171,3 +171,21 @@ window.ecorexCdCols = (function () {
         selectionText: selectionText, copyText: copyText
     };
 })();
+
+// Filtros rapidos del conciliador: acomoda un panel desplegable DENTRO de la pantalla. El panel se ancla a la
+// izquierda de su chip; si el chip queda cerca del borde derecho (barra larga, boton "+" al final) se salia de la
+// vista. Se corre lo justo hacia la izquierda (o hacia la derecha si se sale por el otro lado).
+window.ecorexQf = (function () {
+    function fit(el) {
+        if (!el || !el.getBoundingClientRect) { return; }
+        el.style.left = '';
+        var margin = 8;
+        var r = el.getBoundingClientRect();
+        var vw = window.innerWidth || document.documentElement.clientWidth;
+        var shift = 0;
+        if (r.right > vw - margin) { shift = (vw - margin) - r.right; }
+        if (r.left + shift < margin) { shift = margin - r.left; }
+        if (shift !== 0) { el.style.left = shift + 'px'; }
+    }
+    return { fit: fit };
+})();

@@ -26,6 +26,11 @@
     <PackageReference Include="PuppeteerSharp" Version="20.0.5" />
     <PackageReference Include="QuestPDF" Version="2026.5.0" />
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.3.1" />
+    <!-- Pin de seguridad (transitivos): DataProtection 10.0.9 trae Cryptography.Xml 10.0.9 y MailKit/SqlClient traen
+         Cryptography.Pkcs 10.0.1; ambos tienen CVE altas corregidas en 10.0.13 (GHSA-r955-8q5j-3h83, GHSA-846f-f764-76mx
+         y otras). Se fija la ultima 10.0.x; quitar cuando los paquetes padre ya traigan una version corregida. -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
+    <PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.15" />
   </ItemGroup>
 
   <PropertyGroup>

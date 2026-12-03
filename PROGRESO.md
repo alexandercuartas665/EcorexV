@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-03 - v0.16.440: seguridad - Cryptography.Xml y Pkcs fijados en 10.0.15 (rama fix/cryptography-xml-cve)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5), pedido del usuario. Sin migracion.
+- **Hecho**: PackageReference directos en Ecorex.Infrastructure a System.Security.Cryptography.Xml y .Pkcs 10.0.15 (antes transitivos 10.0.9 por DataProtection y 10.0.1 por MailKit/SqlClient/BoldReports; CVE altas corregidas en 10.0.13). En prod el runtime ya era 10.0.15 (cubria Xml, que va en el shared framework de ASP.NET), pero Pkcs viajaba en la app como 10.0.1.
+- **Puerta**: build Release 0 errores; Domain 35, Application 2022, SuperAdmin 388; Integration PG (Secret/Protect/Email/Smtp/Auth/Identity/Isolation/WhatsApp) 79/79.
+- **Pendiente (no incluido)**: SSH.NET 2025.0.0 (alta, fix 2026.0.0), Microsoft.OpenApi 2.0.0 (alta, fix 2.7.5), WebAssembly.Server 10.0.9 (alta, solo Ecorex.Web), MailKit/MimeKit 4.8.0 (moderada, fix 4.16).
+
 ## 2026-12-03 - v0.16.439: Marketing: vistas de los estados de WhatsApp - ADR-0219 (rama feat/marketing-vistas-estados)
 
 Agente: ECOREX.call_center (Claude Opus 5.5). CON migracion dual `AddMarketingStatusViews` (solo crea la tabla `marketing_publication_views`; probada en BD copia ecorex_marketing).

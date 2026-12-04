@@ -408,22 +408,24 @@ public sealed class RequerimientoService : IRequerimientoService
         var map = padre.ItemId is Guid iid
             ? await ItemDimValuesAsync(iid, ct) ?? new Dictionary<Domain.Enums.RequerimientoDimension, string>()
             : new Dictionary<Domain.Enums.RequerimientoDimension, string>();
-        var familia = await _db.RequerimientoFieldValues.AsNoTracking()
-            .Where(v => v.OwnerId == padre.Id
-                && v.FieldDefinition!.FieldKey == RequerimientoFamilia.FieldKey && v.FieldDefinition.Scope == "Padre")
-            .Select(v => v.Value).FirstOrDefaultAsync(ct);
-        if (!string.IsNullOrWhiteSpace(familia)) { map[Domain.Enums.RequerimientoDimension.Familia] = familia.Trim(); }
+        // Familia y Grupo de familia: campos propios ABIERTOS (pueden venir vacios; entonces no aportan condicion).
+        var propios = await _db.RequerimientoFieldValues.AsNoTracking()
+            .Where(v => v.OwnerId == padre.Id && v.FieldDefinition!.Scope == "Padre"
+                && (v.FieldDefinition.FieldKey == RequerimientoFamilia.FieldKey
+                    || v.FieldDefinition.FieldKey == RequerimientoFamilia.GrupoFieldKey))
+            .Select(v => new { v.FieldDefinition!.FieldKey, v.Value }).ToListAsync(ct);
+        RequerimientoFamilia.AgregarDimensiones(map, propios.Select(p => (p.FieldKey, p.Value)));
         return map.Count == 0 ? null : map;
     }
 
     /// <summary>Una regla aplica si el item cumple TODAS sus condiciones (AND).</summary>
-    private static bool ReglaAplica(RequerimientoReglaDto r, IReadOnlyDictionary<Domain.Enums.RequerimientoDimension, string> itemDims)
+    internal static bool ReglaAplica(RequerimientoReglaDto r, IReadOnlyDictionary<Domain.Enums.RequerimientoDimension, string> itemDims)
         => r.Condiciones.Count > 0 && r.Condiciones.All(c => itemDims.TryGetValue(c.Dimension, out var v)
             && string.Equals(v.Trim(), (c.Valor ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Elige la regla ganadora para un item: mas condiciones (mas especifica) gana; a igualdad, menor
     /// Prioridad. Opcionalmente acota a un proveedor y a reglas con vigencia definida.</summary>
-    private static RequerimientoReglaDto? MejorRegla(IEnumerable<RequerimientoReglaDto> reglas,
+    internal static RequerimientoReglaDto? MejorRegla(IEnumerable<RequerimientoReglaDto> reglas,
         IReadOnlyDictionary<Domain.Enums.RequerimientoDimension, string> itemDims, Guid? proveedorId = null, bool soloConVigencia = false)
         => reglas.Where(r => r.Activo)
             .Where(r => proveedorId is null || r.ProveedorId == proveedorId)

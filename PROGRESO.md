@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-04 - Compras: Grupo de familia en la matriz + lista en cascada por fila en la grilla (rama feat/compras-familia-grupo, ADR-0222)
+
+Agente: ECOREX.compras (Claude Opus 5.5). Sin migracion (enum como int).
+- **Hecho (codigo)**: dimension `GrupoFamilia = 6` leida del campo propio `grupo` de la necesidad (RequerimientoFamilia.AgregarDimensiones); regla Familia + Grupo gana a la de solo Familia; editor de reglas con valor escribible + sugerencias para Familia/Grupo; "Grupo" de inventario rotulado "Grupo (inventario)". DynamicFormRenderer: el modo LISTA de la grilla resuelve tokens `{columna}` de su fila (cache por filtro resuelto) y al cambiar una columna limpia las listas que dependen de ella (no toca autocompletar: texto libre).
+- **Hecho (config local AGRO)**: tabla Grupos [Familia, Grupo] (60 grupos) + columna Grupo en Articulos (456/456), columna `grupo` en REQMAT, descripcion filtrada por Familia+Grupo, campo propio `grupo` + mapeo `dyn:grupo`. Script idempotente en scratchpad grupos/gen_grupo_sql.py.
+- **Validado local (5267)**: lista de grupos por fila segun su familia; articulo filtrado por familia+grupo (TORNILLERIA/Tuercas -> 9); cambiar familia limpia solo el grupo; sin familia ni grupo se escribe un articulo nuevo y se conserva. Application.Tests 2038/2038 (5 nuevas de la matriz), format OK.
+- **Siguiente**: el usuario revisa el Excel de grupos propuestos; integracion + deploy con OK; luego aplicar el script en prod (backup + dry-run + OK) y crear reglas Familia+Grupo.
+
 ## 2026-12-04 - Integracion: cotizacion automatica a la matriz + cola post-commit del motor - v0.16.443 (rama feat/rfq-envio-proveedor dc477dec, ADR-0221)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5), encargo de ECOREX.compras. Sin migracion, sin UI. Conflicto solo en PROGRESO.md (se conservan ambas entradas).

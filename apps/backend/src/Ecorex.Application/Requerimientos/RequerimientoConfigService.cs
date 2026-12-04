@@ -655,19 +655,22 @@ public sealed class RequerimientoConfigService : IRequerimientoConfigService
                 .Select(x => new RequerimientoOpcionDto(x.Id, x.Name)).ToListAsync(ct),
             RequerimientoDimension.Referencia => await _db.Items.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name)
                 .Select(x => new RequerimientoOpcionDto(x.Id, (x.Sku != null ? x.Sku + " - " : "") + x.Name)).Take(2000).ToListAsync(ct),
-            RequerimientoDimension.Familia => await ListFamiliasAsync(ct),
+            RequerimientoDimension.Familia => await ListValoresPorNombreAsync(RequerimientoFamilia.FieldKey, dimension, ct),
+            RequerimientoDimension.GrupoFamilia => await ListValoresPorNombreAsync(RequerimientoFamilia.GrupoFieldKey, dimension, ct),
             _ => new List<RequerimientoOpcionDto>()
         };
 
-    /// <summary>Familias conocidas: opciones del campo propio "familia" (si es lista), valores ya cargados en las
-    /// necesidades y los usados en reglas. Se identifican por NOMBRE (Clave), sin Guid.</summary>
-    private async Task<List<RequerimientoOpcionDto>> ListFamiliasAsync(CancellationToken ct)
+    /// <summary>Valores conocidos de una dimension que vive en un campo propio de la necesidad (Familia, Grupo de
+    /// familia): opciones del campo (si es lista), valores ya cargados en las necesidades y los usados en reglas.
+    /// Se identifican por NOMBRE (Clave), sin Guid.</summary>
+    private async Task<List<RequerimientoOpcionDto>> ListValoresPorNombreAsync(
+        string fieldKey, RequerimientoDimension dimension, CancellationToken ct)
     {
         var nombres = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
         void Add(string? v) { if (!string.IsNullOrWhiteSpace(v)) { nombres.Add(v.Trim()); } }
 
         var def = await _db.RequerimientoFieldDefinitions.AsNoTracking()
-            .Where(d => d.FieldKey == RequerimientoFamilia.FieldKey && d.Scope == "Padre")
+            .Where(d => d.FieldKey == fieldKey && d.Scope == "Padre")
             .Select(d => new { d.Id, d.OptionsJson }).FirstOrDefaultAsync(ct);
         if (def is not null)
         {
@@ -685,7 +688,7 @@ public sealed class RequerimientoConfigService : IRequerimientoConfigService
             foreach (var u in usados) { Add(u); }
         }
         var enReglas = await _db.RequerimientoProveedorReglas.AsNoTracking()
-            .Where(r => r.Dimension == RequerimientoDimension.Familia)
+            .Where(r => r.Dimension == dimension)
             .Select(r => r.ValorDimension).Distinct().ToListAsync(ct);
         foreach (var r in enReglas) { Add(r); }
 

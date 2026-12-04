@@ -1587,10 +1587,23 @@ else
                             <select style="height:32px;padding:0 8px;border:1px solid var(--line-2,#e5e7eb);border-radius:8px;font-size:12.5px;min-width:135px;" value="@cc.Dim" @onchange="e => OnCondDimChanged(cc, e)">
                                 @foreach (var d in Enum.GetValues<RequerimientoDimension>()) { <option value="@d">@CfgDimensionLabel(d)</option> }
                             </select>
-                            <select style="height:32px;padding:0 8px;border:1px solid var(--line-2,#e5e7eb);border-radius:8px;font-size:12.5px;flex:1;" @bind="cc.Valor">
-                                <option value="">(elige un valor)</option>
-                                @foreach (var v in DimValores(cc.Dim)) { <option value="@(v.Clave ?? v.Id.ToString())">@v.Nombre</option> }
-                            </select>
+                            @if (DimPorNombre(cc.Dim))
+                            {
+                                @* Familia / Grupo de familia: se guardan por NOMBRE y son abiertos -> se puede escribir un valor
+                                   nuevo (p. ej. un grupo que aun ninguna necesidad tiene); los conocidos salen como sugerencia. *@
+                                var dlId = "dimvals-" + (int)cc.Dim;
+                                <input list="@dlId" placeholder="Escribe o elige" style="height:32px;padding:0 8px;border:1px solid var(--line-2,#e5e7eb);border-radius:8px;font-size:12.5px;flex:1;" @bind="cc.Valor" />
+                                <datalist id="@dlId">
+                                    @foreach (var v in DimValores(cc.Dim)) { <option value="@(v.Clave ?? v.Nombre)"></option> }
+                                </datalist>
+                            }
+                            else
+                            {
+                                <select style="height:32px;padding:0 8px;border:1px solid var(--line-2,#e5e7eb);border-radius:8px;font-size:12.5px;flex:1;" @bind="cc.Valor">
+                                    <option value="">(elige un valor)</option>
+                                    @foreach (var v in DimValores(cc.Dim)) { <option value="@(v.Clave ?? v.Id.ToString())">@v.Nombre</option> }
+                                </select>
+                            }
                             <button class="btn btn-link btn-sm" style="color:#b91c1c;padding:0 6px;" @onclick="() => RemoveCfgCond(cc)" disabled="@(_cfgrCond.Count <= 1)" title="Quitar condicion">&times;</button>
                         </div>
                     }
@@ -2682,6 +2695,10 @@ else
     private List<RequerimientoOpcionDto> DimValores(RequerimientoDimension dim)
         => _cfgDimValores.TryGetValue(dim, out var l) ? l : new();
 
+    // Dimensiones que viven en campos propios de la necesidad y se guardan por NOMBRE (abiertas).
+    private static bool DimPorNombre(RequerimientoDimension dim)
+        => dim is RequerimientoDimension.Familia or RequerimientoDimension.GrupoFamilia;
+
     // Ola F: el editor es a nivel de REGLA. Arriba las condiciones (compartidas); abajo TODOS los proveedores
     // que comparten esas condiciones, cada uno con su proceso/vigencia/prioridad/activo.
     private async Task OpenCfgRegla(RequerimientoReglaDto? r)
@@ -2996,9 +3013,10 @@ else
         RequerimientoDimension.Referencia => "Referencia (item)",
         RequerimientoDimension.Marca => "Marca",
         RequerimientoDimension.Subgrupo => "Subgrupo",
-        RequerimientoDimension.Grupo => "Grupo",
+        RequerimientoDimension.Grupo => "Grupo (inventario)",
         RequerimientoDimension.Categoria => "Categoria (tipo)",
         RequerimientoDimension.Familia => "Familia",
+        RequerimientoDimension.GrupoFamilia => "Grupo de familia",
         _ => d.ToString()
     };
 

@@ -2,6 +2,7 @@ using Ecorex.Application.Common;
 using Ecorex.Application.Requerimientos;
 using Ecorex.Application.Workflows;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Ecorex.Application.Rules.Verbs;
 
@@ -22,10 +23,12 @@ public sealed class CotizarSegunMatrizVerb : IRuleVerb
     private readonly IRequerimientoService _req;
     private readonly IApplicationDbContext _db;
     private readonly IWorkflowPostCommitQueue _postCommit;
+    private readonly IServiceScopeFactory? _scopeFactory;
 
-    public CotizarSegunMatrizVerb(IRequerimientoService req, IApplicationDbContext db, IWorkflowPostCommitQueue postCommit)
+    public CotizarSegunMatrizVerb(IRequerimientoService req, IApplicationDbContext db, IWorkflowPostCommitQueue postCommit,
+        IServiceScopeFactory? scopeFactory = null)
     {
-        _req = req; _db = db; _postCommit = postCommit;
+        _req = req; _db = db; _postCommit = postCommit; _scopeFactory = scopeFactory;
     }
 
     public string Name => VerbName;
@@ -48,7 +51,7 @@ public sealed class CotizarSegunMatrizVerb : IRuleVerb
             return RuleVerbResult.Fail("No se pudo determinar la actividad origen de las necesidades de compra.");
         }
 
-        var ids = await NecesidadesAsync(stk, cancellationToken);
+        var ids = await NecesidadesAsync(_db, stk, cancellationToken);
         if (ids.Count == 0)
         {
             return RuleVerbResult.Ok("La actividad no tiene necesidades de compra: no hay nada que cotizar.", 0,
@@ -60,10 +63,22 @@ public sealed class CotizarSegunMatrizVerb : IRuleVerb
         if (_db.HasActiveTransaction)
         {
             // Tras el commit se RE-LEEN las necesidades: si el avance se revirtio no existen y no se cotiza nada.
+            // Corre en un SCOPE NUEVO (DbContext propio): el del llamador puede ser un circuito Blazor que ya se
+            // desecho (el usuario navego) o que otros componentes estan usando. El tenant fluye por el contexto async.
+            var scopeFactory = _scopeFactory;
             _postCommit.Enqueue($"{VerbName} {stk}", async ct =>
             {
-                var vigentes = await NecesidadesAsync(stk, ct);
-                if (vigentes.Count > 0) { await _req.CotizarSegunMatrizLoteAsync(vigentes, actorId, actorName, ct); }
+                if (scopeFactory is null)
+                {
+                    var vig = await NecesidadesAsync(_db, stk, ct);
+                    if (vig.Count > 0) { await _req.CotizarSegunMatrizLoteAsync(vig, actorId, actorName, ct); }
+                    return;
+                }
+                using var scope = scopeFactory.CreateScope();
+                var db = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
+                var req = scope.ServiceProvider.GetRequiredService<IRequerimientoService>();
+                var vigentes = await NecesidadesAsync(db, stk, ct);
+                if (vigentes.Count > 0) { await req.CotizarSegunMatrizLoteAsync(vigentes, actorId, actorName, ct); }
             });
             return RuleVerbResult.Ok(
                 $"{ids.Count} necesidad(es) en cola para cotizar a la matriz de proveedores (se envia al confirmar el paso).",
@@ -78,8 +93,8 @@ public sealed class CotizarSegunMatrizVerb : IRuleVerb
         return RuleVerbResult.Ok(msg, ids.Count, autoCompleteStep: autoComplete);
     }
 
-    private Task<List<Guid>> NecesidadesAsync(Guid sourceTaskId, CancellationToken ct)
-        => _db.RequerimientosCompra.AsNoTracking()
+    private static Task<List<Guid>> NecesidadesAsync(IApplicationDbContext db, Guid sourceTaskId, CancellationToken ct)
+        => db.RequerimientosCompra.AsNoTracking()
             .Where(x => x.SourceTaskItemId == sourceTaskId)
             .OrderBy(x => x.CreatedAt)
             .Select(x => x.Id)

@@ -1596,12 +1596,21 @@ public sealed class WorkflowEngine : IWorkflowEngine
     // Trabajo post-commit encolado por reglas autonomas (p.ej. COTIZAR_SEGUN_MATRIZ). Solo corre cuando ya NO hay
     // transaccion activa: si el motor se unio a la transaccion de un llamador, espera a su commit (el llamador
     // vuelve a pasar por aqui o por FlushDeferredNotificationsAsync). La cola es del mismo scope (mismo tenant).
+    // Lo encolado YA esta confirmado: NO se le pasa el token del llamador (si la pagina/peticion que avanzo el
+    // paso termina o se cancela, el envio al proveedor no debe morir a medias) y cada accion abre su propio scope.
+    // Si el circuito ya se desecho (el usuario navego), el scope del motor no se puede tocar: se ignora sin romper.
     private async Task DrainPostCommitAsync(CancellationToken cancellationToken)
     {
-        if (_db.HasActiveTransaction || _serviceProvider is null) { return; }
-        if (_serviceProvider.GetService(typeof(IWorkflowPostCommitQueue)) is not IWorkflowPostCommitQueue queue
-            || !queue.HasPending) { return; }
-        await queue.DrainAsync(cancellationToken);
+        _ = cancellationToken;
+        if (_serviceProvider is null) { return; }
+        IWorkflowPostCommitQueue? queue;
+        try
+        {
+            queue = _serviceProvider.GetService(typeof(IWorkflowPostCommitQueue)) as IWorkflowPostCommitQueue;
+            if (queue is null || !queue.HasPending || _db.HasActiveTransaction) { return; }
+        }
+        catch (ObjectDisposedException) { return; }
+        await queue.DrainAsync(CancellationToken.None);
     }
 
     // Pasos que ACABAN de activarse (Pending) en la operacion en curso, para notificar tras el commit.

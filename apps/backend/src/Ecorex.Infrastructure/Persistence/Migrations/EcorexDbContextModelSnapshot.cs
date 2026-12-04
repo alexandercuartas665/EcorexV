@@ -22474,6 +22474,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<bool>("AllowTaskReassignment")
+                        .HasColumnType("boolean")
+                        .HasColumnName("allow_task_reassignment");
+
                     b.Property<string>("BpmnXml")
                         .IsRequired()
                         .HasColumnType("text")

@@ -704,7 +704,22 @@ public sealed class TaskItemService : ITaskItemService
         // debe reasignar TAMBIEN el paso vigente (antes solo cambiaba el dueno de la tarea y el flujo seguia
         // enrutando al anterior). Misma regla que al crear (D2): si el nodo tiene cargo, el nuevo encargado
         // debe ser candidato de ese cargo; si no, se BLOQUEA. La validacion va ANTES de mutar nada.
-        var currentStep = await ResolveCurrentAssignableStepAsync(task.WorkflowInstanceId, cancellationToken);
+        // Opcion "Permitir reasignar el flujo" (ADR-0220): el flujo completo sigue al nuevo encargado (pasos
+        // humanos vigentes sin validar cargo + pasos siguientes que heredan del responsable).
+        var flowReassign = await Ecorex.Application.Workflows.WorkflowReassignment
+            .AllowsAsync(_db, task.WorkflowInstanceId, cancellationToken);
+        var currentStep = flowReassign ? null : await ResolveCurrentAssignableStepAsync(task.WorkflowInstanceId, cancellationToken);
+        if (flowReassign)
+        {
+            var moved = await Ecorex.Application.Workflows.WorkflowReassignment
+                .ApplyAsync(_db, task.WorkflowInstanceId!.Value, tenantUserId, cancellationToken);
+            if (moved is not null)
+            {
+                _db.TaskItemActivities.Add(BuildActivity(task.TenantId, task.Id, actorUserId, actorName,
+                    TaskActivityType.Action,
+                    $"reasigno el flujo a {assignee.Email}: {moved} paso(s) vigente(s) y los pasos siguientes que heredan del responsable"));
+            }
+        }
         if (currentStep is not null)
         {
             var nodeHasCargo = await _db.WorkflowNodePolicies

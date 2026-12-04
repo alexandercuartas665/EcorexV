@@ -22479,6 +22479,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("id");
 
+                    b.Property<bool>("AllowTaskReassignment")
+                        .HasColumnType("bit")
+                        .HasColumnName("allow_task_reassignment");
+
                     b.Property<string>("BpmnXml")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)")

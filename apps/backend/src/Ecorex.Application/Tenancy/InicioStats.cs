@@ -17,14 +17,18 @@ public sealed record InicioScopeStatsDto(
     int Vencidas,
     int CerradasMes,
     int CerradasMesAnterior,
-    int Cerradas7Dias,
+    int CerradasRango,
     IReadOnlyList<InicioBoardCountDto> ActivasPorTablero,
     IReadOnlyList<InicioBoardCountDto> CerradasPorTablero,
     InicioSerieDto Mensual,
     InicioSerieDto UltimosDias);
 
 /// <summary>Indicadores del inicio: equipo (todo el tenant) y, si hay usuario, lo asignado a el.</summary>
-public sealed record InicioStatsDto(InicioScopeStatsDto Equipo, InicioScopeStatsDto? Mio);
+/// <param name="RangoDias">Dias hacia atras que miden "cerradas", la serie corta y (si es personalizado) los cierres por tablero.</param>
+/// <param name="RangoPersonalizado">El usuario eligio el rango (sin eleccion: 7 dias y cierres por tablero de 6 meses).</param>
+/// <param name="SerieSemanal">La serie corta va por semanas (rango mayor a 31 dias) en vez de por dias.</param>
+public sealed record InicioStatsDto(InicioScopeStatsDto Equipo, InicioScopeStatsDto? Mio,
+    int RangoDias = InicioStatsCalculator.Days, bool RangoPersonalizado = false, bool SerieSemanal = false);
 
 /// <summary>Fila liviana de tarea para el calculo (sin entidades ni navegaciones).</summary>
 public sealed record InicioTaskRow(
@@ -46,8 +50,9 @@ public interface IInicioStatsService
 {
     /// <param name="myTenantUserId">TenantUser de quien consulta; null = solo equipo.</param>
     /// <param name="canSeeRestricted">Owner/Admin: ve el nombre de tableros restringidos a otros.</param>
+    /// <param name="rangeDays">Dias hacia atras elegidos por el usuario (1-365); null = comportamiento por defecto.</param>
     Task<InicioStatsDto> GetAsync(Guid? myTenantUserId, bool canSeeRestricted, TimeZoneInfo timeZone,
-        DateTimeOffset nowUtc, CancellationToken cancellationToken = default);
+        DateTimeOffset nowUtc, int? rangeDays = null, CancellationToken cancellationToken = default);
 }
 
 /// <summary>
@@ -61,10 +66,10 @@ public sealed class InicioStatsService : IInicioStatsService
     public InicioStatsService(IApplicationDbContext db) { _db = db; }
 
     public async Task<InicioStatsDto> GetAsync(Guid? myTenantUserId, bool canSeeRestricted, TimeZoneInfo timeZone,
-        DateTimeOffset nowUtc, CancellationToken cancellationToken = default)
+        DateTimeOffset nowUtc, int? rangeDays = null, CancellationToken cancellationToken = default)
     {
         // Npgsql exige offset 0 en "timestamp with time zone".
-        var from = InicioStatsCalculator.WindowStartUtc(timeZone, nowUtc.ToUniversalTime());
+        var from = InicioStatsCalculator.WindowStartUtc(timeZone, nowUtc.ToUniversalTime(), rangeDays);
 
         var rows = await _db.TaskItems.AsNoTracking()
             .Where(t => (!t.IsArchived && (t.Status == TaskItemStatus.Pending || t.Status == TaskItemStatus.Active || t.Status == TaskItemStatus.InProgress))
@@ -85,7 +90,7 @@ public sealed class InicioStatsService : IInicioStatsService
             b => b.Id,
             b => new InicioBoardInfo(b.Name, canSeeRestricted || IsVisibleTo(b.AllowedUserIdsJson, myTenantUserId)));
 
-        return InicioStatsCalculator.Compute(rows, boards, myTenantUserId, timeZone, nowUtc);
+        return InicioStatsCalculator.Compute(rows, boards, myTenantUserId, timeZone, nowUtc, rangeDays);
     }
 
     // Misma regla que los tableros restringidos (ADR de tableros por usuario): lista vacia = todos lo ven.
@@ -111,35 +116,54 @@ public sealed class InicioStatsService : IInicioStatsService
 /// - Activa = no cerrada, no archivada y en Pending/Active/InProgress. Vencida = activa con DueDate pasada.
 /// - "Mio" = asignada a quien consulta. Meses y dias en la zona horaria del tenant.
 /// - En el alcance equipo, un tablero restringido que quien consulta no ve sale como "Otros tableros".
+/// - Rango (dias hacia atras, elegido por el usuario): mide "cerradas en el rango", la serie corta (por dia hasta
+///   31 dias, por semana si es mayor) y, si es personalizado, los cierres por tablero. La serie mensual cubre al
+///   menos 6 meses y crece si el rango abarca mas. Activas, vencidas y cerradas del mes no dependen del rango.
 /// </summary>
 public static class InicioStatsCalculator
 {
     public const int Months = 6;
     public const int Days = 7;
+    public const int MaxRangeDays = 365;
+    public const int MaxDailyPoints = 31;
     public const int TopBoards = 8;
     public const string SinTablero = "Sin tablero";
     public const string OtrosTableros = "Otros tableros";
 
     private static readonly CultureInfo Es = new("es-CO");
 
-    /// <summary>Inicio (UTC) de la ventana: dia 1 del mes de hace 5 meses, a medianoche local.</summary>
-    public static DateTimeOffset WindowStartUtc(TimeZoneInfo tz, DateTimeOffset nowUtc)
+    /// <summary>Dias del rango: el elegido acotado a 1..365, o 7 por defecto.</summary>
+    public static int NormalizeRange(int? rangeDays) => rangeDays is int d ? Math.Clamp(d, 1, MaxRangeDays) : Days;
+
+    /// <summary>Meses de la serie mensual: 6, o los que abarque el rango si son mas.</summary>
+    public static int MonthsFor(DateTime localToday, int? rangeDays)
+    {
+        if (rangeDays is null) { return Months; }
+        var dayStart = localToday.Date.AddDays(-(NormalizeRange(rangeDays) - 1));
+        var span = ((localToday.Year - dayStart.Year) * 12) + localToday.Month - dayStart.Month + 1;
+        return Math.Max(Months, span);
+    }
+
+    /// <summary>Inicio (UTC) de la ventana: dia 1 del primer mes de la serie mensual, a medianoche local
+    /// (por defecto, hace 5 meses). Siempre cubre el rango de dias.</summary>
+    public static DateTimeOffset WindowStartUtc(TimeZoneInfo tz, DateTimeOffset nowUtc, int? rangeDays = null)
     {
         var local = TimeZoneInfo.ConvertTime(nowUtc, tz).DateTime;
-        var first = new DateTime(local.Year, local.Month, 1).AddMonths(-(Months - 1));
+        var first = new DateTime(local.Year, local.Month, 1).AddMonths(-(MonthsFor(local, rangeDays) - 1));
         return LocalMidnightToUtc(first, tz);
     }
 
     public static InicioStatsDto Compute(IReadOnlyList<InicioTaskRow> rows, IReadOnlyDictionary<Guid, InicioBoardInfo> boards,
-        Guid? me, TimeZoneInfo tz, DateTimeOffset nowUtc)
+        Guid? me, TimeZoneInfo tz, DateTimeOffset nowUtc, int? rangeDays = null)
     {
-        var equipo = ComputeScope(rows, boards, tz, nowUtc, personal: false);
+        var equipo = ComputeScope(rows, boards, tz, nowUtc, personal: false, rangeDays);
         InicioScopeStatsDto? mio = null;
         if (me is Guid m)
         {
-            mio = ComputeScope(rows.Where(r => r.AssigneeId == m).ToList(), boards, tz, nowUtc, personal: true);
+            mio = ComputeScope(rows.Where(r => r.AssigneeId == m).ToList(), boards, tz, nowUtc, personal: true, rangeDays);
         }
-        return new InicioStatsDto(equipo, mio);
+        var days = NormalizeRange(rangeDays);
+        return new InicioStatsDto(equipo, mio, days, rangeDays is not null, days > MaxDailyPoints);
     }
 
     public static bool IsClosed(InicioTaskRow r) => r.ColumnIsDone || r.Status is TaskItemStatus.Done or TaskItemStatus.Closed;
@@ -150,12 +174,14 @@ public static class InicioStatsCalculator
         && r.Status is TaskItemStatus.Pending or TaskItemStatus.Active or TaskItemStatus.InProgress;
 
     private static InicioScopeStatsDto ComputeScope(IReadOnlyList<InicioTaskRow> rows, IReadOnlyDictionary<Guid, InicioBoardInfo> boards,
-        TimeZoneInfo tz, DateTimeOffset nowUtc, bool personal)
+        TimeZoneInfo tz, DateTimeOffset nowUtc, bool personal, int? rangeDays)
     {
         var today = TimeZoneInfo.ConvertTime(nowUtc, tz).Date;
         var monthStart = new DateTime(today.Year, today.Month, 1);
-        var windowStart = monthStart.AddMonths(-(Months - 1));
-        var dayStart = today.AddDays(-(Days - 1));
+        var months = MonthsFor(today, rangeDays);
+        var windowStart = monthStart.AddMonths(-(months - 1));
+        var days = NormalizeRange(rangeDays);
+        var dayStart = today.AddDays(-(days - 1));
 
         DateTime Local(DateTimeOffset d) => TimeZoneInfo.ConvertTime(d, tz).DateTime;
 
@@ -175,13 +201,15 @@ public static class InicioStatsCalculator
 
         var cerradasMes = closed.Count(x => x.Day >= monthStart);
         var cerradasMesAnterior = closed.Count(x => x.Day >= monthStart.AddMonths(-1) && x.Day < monthStart);
-        var cerradas7 = closed.Count(x => x.Day >= dayStart);
+        var cerradasRango = closed.Count(x => x.Day >= dayStart);
+        // Cierres por tablero: 6 meses por defecto; con rango elegido, solo los del rango.
+        var closedByBoard = rangeDays is null ? closed : closed.Where(x => x.Day >= dayStart).ToList();
 
-        // Serie mensual: 6 meses terminando en el actual.
+        // Serie mensual: 6 meses (o los que abarque el rango) terminando en el actual.
         var mLabels = new List<string>();
         var mNuevas = new List<int>();
         var mCerradas = new List<int>();
-        for (var i = 0; i < Months; i++)
+        for (var i = 0; i < months; i++)
         {
             var start = windowStart.AddMonths(i);
             var end = start.AddMonths(1);
@@ -190,22 +218,24 @@ public static class InicioStatsCalculator
             mCerradas.Add(closed.Count(x => x.Day >= start && x.Day < end));
         }
 
-        // Serie diaria: 7 dias terminando hoy.
+        // Serie corta: por dia hasta 31 dias; si el rango es mayor, por semanas (la primera arranca en el inicio
+        // del rango y la ultima termina hoy, puede quedar incompleta).
         var dLabels = new List<string>();
         var dNuevas = new List<int>();
         var dCerradas = new List<int>();
-        for (var i = 0; i < Days; i++)
+        var step = days > MaxDailyPoints ? 7 : 1;
+        for (var start = dayStart; start <= today; start = start.AddDays(step))
         {
-            var day = dayStart.AddDays(i);
-            dLabels.Add(DayLabel(day));
-            dNuevas.Add(created.Count(d => d == day));
-            dCerradas.Add(closed.Count(x => x.Day == day));
+            var end = start.AddDays(step);
+            dLabels.Add(step == 1 ? DayLabel(start) : WeekLabel(start));
+            dNuevas.Add(created.Count(d => d >= start && d < end));
+            dCerradas.Add(closed.Count(x => x.Day >= start && x.Day < end));
         }
 
         return new InicioScopeStatsDto(
-            active.Count, vencidas, cerradasMes, cerradasMesAnterior, cerradas7,
+            active.Count, vencidas, cerradasMes, cerradasMesAnterior, cerradasRango,
             ByBoard(active.Select(r => r.BoardId), boards, personal),
-            ByBoard(closed.Select(x => x.Row.BoardId), boards, personal),
+            ByBoard(closedByBoard.Select(x => x.Row.BoardId), boards, personal),
             new InicioSerieDto(mLabels, mNuevas, mCerradas),
             new InicioSerieDto(dLabels, dNuevas, dCerradas));
     }
@@ -240,6 +270,12 @@ public static class InicioStatsCalculator
         var s = d.ToString("MMM", Es).TrimEnd('.');
         s = char.ToUpper(s[0], Es) + s[1..];
         return d.Month == 1 ? $"{s} {d:yy}" : s;
+    }
+
+    private static string WeekLabel(DateTime d)
+    {
+        var s = d.ToString("MMM", Es).TrimEnd('.');
+        return $"{d.Day} {char.ToUpper(s[0], Es)}{s[1..]}";
     }
 
     private static string DayLabel(DateTime d)

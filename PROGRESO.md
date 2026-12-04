@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-04 - v0.16.444: Inicio - rango de dias configurable en los indicadores de Mi actividad (rama feat/inicio-rango-dias)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5), pedido del usuario. Sin migracion (reusa UserTablePreference, clave inicio-indicadores).
+- **Hecho**: engranaje junto a Mis tareas / Equipo con rangos 7/15/30/60/90/180/365 dias, campo libre (1-365) y Restablecer; guardado por usuario. El rango mide cerradas, la serie corta (por dia hasta 31, por semana si es mayor) y los cierres por tablero; la serie mensual cubre al menos 6 meses y crece con el rango. Activas, vencidas y cerradas del mes no cambian. Sin eleccion = comportamiento previo.
+- **Verificado en navegador** (local 5287, BITCODE en BD local): 30 dias, 365 dias (13 meses + serie semanal), persiste al recargar, Restablecer vuelve a 7 dias.
+- **Puerta**: build Release 0 errores; format OK; Application 2039, SuperAdmin 388; Integration PG InicioStats 2/2 (SQL Server en CI).
+
 ## 2026-12-04 - Integracion: cotizacion automatica a la matriz + cola post-commit del motor - v0.16.443 (rama feat/rfq-envio-proveedor dc477dec, ADR-0221)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5), encargo de ECOREX.compras. Sin migracion, sin UI. Conflicto solo en PROGRESO.md (se conservan ambas entradas).

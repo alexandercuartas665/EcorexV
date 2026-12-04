@@ -86,6 +86,12 @@ public interface IWorkflowDesignService
     /// Al quedar 0 instancias en marcha, el flujo ya se puede eliminar. No borra la tarea ni su historial.</summary>
     Task<WorkflowResult<bool>> CancelInstanceAsync(Guid instanceId, CancellationToken cancellationToken = default);
 
+    /// <summary>Reanuda una instancia CANCELADA (p.ej. al archivar la tarea, ADR-0150) desde el punto en que
+    /// quedo: los pasos que estaban vigentes al cancelarse vuelven a Pending + IsCurrent y la instancia a Running.
+    /// Exige que la tarea no este archivada ni cerrada. Si el flujo permite reasignar (ADR-0220), los pasos pasan
+    /// al encargado actual de la tarea. Deja constancia en la bitacora. Devuelve cuantos pasos se reanudaron.</summary>
+    Task<WorkflowResult<int>> ResumeInstanceAsync(Guid instanceId, Guid? actorUserId, string? actorName, CancellationToken cancellationToken = default);
+
     /// <summary>Condicion de la arista (formato del motor: "approval == 'Approved'"; vacio = rama default).</summary>
     Task<WorkflowResult<bool>> SetEdgeConditionAsync(Guid edgeId, string? conditionExpression, CancellationToken cancellationToken = default);
 
@@ -166,6 +172,10 @@ public interface IWorkflowDesignService
     Task<WorkflowResult<bool>> PauseAsync(Guid definitionId, CancellationToken cancellationToken = default);
 
     Task<WorkflowResult<bool>> ResumeAsync(Guid definitionId, CancellationToken cancellationToken = default);
+
+    /// <summary>Opcion "Permitir reasignar el flujo" (ADR-0220). Se fija en TODAS las versiones del ProcessCode
+    /// (incluida la publicada y los borradores) para que alcance a las instancias en marcha de versiones viejas.</summary>
+    Task<WorkflowResult<bool>> SetAllowTaskReassignmentAsync(Guid definitionId, bool allow, CancellationToken cancellationToken = default);
 
     // ---- Importar BPMN (XML del modeler / archivo .bpmn) ----
 

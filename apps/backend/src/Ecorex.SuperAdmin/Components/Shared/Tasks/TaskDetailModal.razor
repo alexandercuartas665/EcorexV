@@ -22,6 +22,7 @@
 @inject IActivityBoardService BoardsSvc
 @inject IFormResponseService FormResponsesSvc
 @inject IWorkflowInboxService InboxSvc
+@inject IWorkflowDesignService FlowDesignSvc
 @inject ITaskBroadcaster Broadcaster
 @inject IJSRuntime JS
 @inject IServiceScopeFactory ScopeFactory
@@ -354,6 +355,15 @@
                         <div>
                             <div class="tk-flow-name">@flow.FlowName</div>
                             <div class="tk-flow-hint">Abre el menu de un nodo para anotar o cerrar. Solo el paso actual asignado a ti es cerrable, y en orden.</div>
+                            @if (flow.IsCancelled && !item.IsArchived && item.Status != TaskItemStatus.Closed)
+                            {
+                                @* ADR-0220: el flujo se cancela al archivar/cerrar la tarea (ADR-0150). Si la tarea
+                                   vuelve a estar activa, se puede reanudar desde el paso en que quedo. *@
+                                <div style="margin-top:8px;padding:8px 12px;border-radius:10px;background:#fff7ed;color:#9a3412;font-size:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                                    <span>Este flujo esta cancelado (se cancela al archivar o cerrar la tarea).</span>
+                                    <button class="btn btn-xs btn-primary" @onclick="@(() => ResumeFlowAsync(flow.InstanceId))" disabled="@_busy">Reanudar flujo</button>
+                                </div>
+                            }
                         </div>
                         <div class="tk-flow-headright">
                             <div class="tk-flow-legend">
@@ -1063,10 +1073,12 @@
                                                         {
                                                             <button class="btn btn-xs" @onclick="@(() => DuplicateConceptFormAsync(it))" disabled="@_busy" title="Crear una copia">Copiar</button>
                                                         }
-                                                        @if (finalized && !taskClosed)
+                                                        @if (!taskClosed && (finalized || (isStep && !stepPending)))
                                                         {
                                                             @* Reabrir disponible tanto en formularios de CONCEPTO como de PASO: vuelve la respuesta a
-                                                               Borrador y abre el editor en modo Fill (no toca el estado del flujo). *@
+                                                               Borrador y abre el editor en modo Fill (no toca el estado del flujo). Tambien en un
+                                                               BORRADOR cuyo paso ya se completo (p.ej. reabierto despues de avanzar el flujo): sin
+                                                               esto quedaba en solo "Ver", ni editable ni reabrible. *@
                                                             <button class="btn btn-xs" @onclick="@(() => ReopenConceptFormAsync(it))" disabled="@_busy" title="Reabrir para editar">Reabrir</button>
                                                         }
                                                         @if (!finalized && !taskClosed)
@@ -3286,13 +3298,33 @@
         _busy = true;
         try
         {
-            var res = await FormResponsesSvc.ReopenResponseAsync(it.ResponseId);
+            var res = await FormResponsesSvc.ReopenResponseAsync(it.ResponseId, _actorTenantUserId);
             if (res.IsOk)
             {
                 await ReloadAsync(_detail.Item.Id);
                 var found = FindGeneroItem(it.ResponseId);
                 if (found is not null) { OpenGeneroForm(found.Value.Genero, found.Value.Item); }
             }
+        }
+        finally { _busy = false; }
+    }
+
+    /// <summary>"Reanudar flujo" (ADR-0220): revive la instancia cancelada desde el paso en que quedo.</summary>
+    private async Task ResumeFlowAsync(Guid instanceId)
+    {
+        if (_detail is null || _busy || instanceId == Guid.Empty) { return; }
+        var ok = await JS.InvokeAsync<bool>("confirm", "Reanudar el flujo desde el paso en que quedo?");
+        if (!ok) { return; }
+        _busy = true;
+        try
+        {
+            var res = await FlowDesignSvc.ResumeInstanceAsync(instanceId, await ActorAsync(), await ActorNameAsync());
+            if (res.IsOk)
+            {
+                await ReloadAsync(_detail.Item.Id);
+                await NotifyChangedAsync(_detail.Item.Id, _detail.Item.Status);
+            }
+            else { await JS.InvokeVoidAsync("alert", res.Error ?? "No se pudo reanudar el flujo."); }
         }
         finally { _busy = false; }
     }

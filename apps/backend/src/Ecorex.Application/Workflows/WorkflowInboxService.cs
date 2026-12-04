@@ -372,7 +372,9 @@ public sealed class WorkflowInboxService : IWorkflowInboxService
         return new TaskFlowDiagramDto(
             FlowName: canvas.Name,
             MinX: minX, MinY: minY, Width: maxX - minX, Height: maxY - minY,
-            Nodes: nodes, Edges: edges);
+            Nodes: nodes, Edges: edges,
+            InstanceId: instance.Id,
+            IsCancelled: instance.Status == WorkflowInstanceStatus.Cancelled);
     }
 
     public async Task<WorkflowResult<bool>> SetNodeRuntimeOffsetAsync(

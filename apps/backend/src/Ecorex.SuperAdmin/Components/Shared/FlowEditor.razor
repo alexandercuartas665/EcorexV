@@ -242,6 +242,17 @@ else
                     <label class="fe-label">DESCRIPCION</label>
                     <textarea class="fe-textarea" @bind="_description" placeholder="Describe el proposito del flujo..."></textarea>
                 </div>
+                @* ADR-0220: el flujo sigue al nuevo encargado de la tarea. Aplica a todas las versiones del flujo. *@
+                <div>
+                    <label class="fe-check">
+                        <input type="checkbox" @bind="_allowReassign" />
+                        <span>Permitir reasignar el flujo</span>
+                    </label>
+                    <div style="font-size:12px;color:var(--ink-3,#8a8a94);margin-top:4px">
+                        Al cambiar el encargado de la tarea, sus pasos vigentes y los pasos siguientes que heredan del
+                        responsable pasan al nuevo encargado. Los nodos por cargo o por campo de formulario siguen su configuracion.
+                    </div>
+                </div>
             </div>
             <div class="fe-modal-foot">
                 <button class="fe-btn-ghost" @onclick="@(() => _propsOpen = false)">Cancelar</button>
@@ -1167,6 +1178,7 @@ else
     private string _categoryValue = "General";
     private string _estadoValue = "";
     private string? _description;
+    private bool _allowReassign;
 
     private bool _busy;
     private string? _error;
@@ -1327,6 +1339,7 @@ else
         _categoryValue = _canvas.Category ?? "General";
         _estadoValue = _canvas.Estado;
         _description = _canvas.Description;
+        _allowReassign = _canvas.AllowTaskReassignment;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -3117,6 +3130,7 @@ else
     private void OpenProps()
     {
         _estadoValue = _canvas?.Estado ?? "Borrador";
+        _allowReassign = _canvas?.AllowTaskReassignment ?? false;
         _propsOpen = true;
     }
 
@@ -3134,6 +3148,11 @@ else
             {
                 _error = props.Error ?? "No se pudo guardar.";
                 return;
+            }
+            if (_allowReassign != _canvas.AllowTaskReassignment)
+            {
+                var re = await DesignSvc.SetAllowTaskReassignmentAsync(_canvas.DefinitionId, _allowReassign);
+                if (!re.IsOk) { _error = re.Error ?? "No se pudo guardar la opcion de reasignar."; return; }
             }
             if (_estadoValue != _canvas.Estado)
             {

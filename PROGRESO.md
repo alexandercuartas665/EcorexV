@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-04 - v0.16.442: flujos - permitir reasignar el flujo, reanudar flujo cancelado y reabrir siempre (rama feat/flujo-reasignar-reabrir, ADR-0220)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5), reporte del usuario (AGRO: T01154 formulario Borrador sin salida, T00780 nodos atrapados). CON migracion aditiva dual AddWorkflowAllowTaskReassignment.
+- **Reabrir siempre**: la tarjeta muestra Reabrir tambien en un Borrador de paso con vinculo Completed (antes solo Ver); reabrir abre en Fill, no mueve el flujo y queda auditado (FormResponseAuditAction.Reopen).
+- **Permitir reasignar el flujo**: opcion en Propiedades del flujo (WorkflowDefinition.AllowTaskReassignment, todas las versiones del ProcessCode). Al cambiar el encargado de la tarea, los pasos humanos vigentes (sin validar cargo) y los siguientes InheritStart pasan al nuevo encargado (StartedByTenantUserId). Apagada por defecto.
+- **Reanudar flujo**: aviso + boton en el diagrama de la tarea restaurada cuyo flujo se cancelo al archivar; revive los pasos vigentes al cancelar (ResumeInstanceAsync). T00780 se cancelo el 28-nov al archivarla (no era un nodo atrapado).
+- **Puerta**: build Release 0 errores, format OK, sin cambios de modelo pendientes (PG y SQL Server); Domain 35, Application 2022, SuperAdmin 388; Integration PG completa 495/495 (2 pruebas nuevas en WorkflowInboxTests). Sin verificacion visual en navegador.
+
 ## 2026-12-03 - v0.16.441: fix tableros - codigo PRY duplicado tumbaba Nuevo tablero (rama fix/tablero-codigo-duplicado)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5), reporte del usuario (error al crear tablero en prod). Sin migracion.

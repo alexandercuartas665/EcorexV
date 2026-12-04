@@ -2363,7 +2363,7 @@ public sealed class FormResponseService : IFormResponseService
         return JsonSerializer.Serialize(doc, JsonOptions);
     }
 
-    public async Task<FormResult<FormResponseDto>> ReopenResponseAsync(Guid responseId, CancellationToken cancellationToken = default)
+    public async Task<FormResult<FormResponseDto>> ReopenResponseAsync(Guid responseId, Guid? actorTenantUserId = null, CancellationToken cancellationToken = default)
     {
         var response = await _db.FormResponses.FirstOrDefaultAsync(r => r.Id == responseId, cancellationToken);
         if (response is null) { return FormResult<FormResponseDto>.NotFound("Respuesta no encontrada."); }
@@ -2379,6 +2379,9 @@ public sealed class FormResponseService : IFormResponseService
 
         response.Status = FormResponseStatus.Draft;
         response.SubmittedAt = null;
+        // Reabrir queda auditado (quien y cuando, con snapshot de lo que estaba enviado). No toca los
+        // FormFlowLink: el flujo NO retrocede; volver a enviar solo guarda (los links ya no estan Pending).
+        AddAudit(response, FormResponseAuditAction.Reopen, actorTenantUserId, snapshot: response.Data, note: "reopen");
         await _db.SaveChangesAsync(cancellationToken);
         return FormResult<FormResponseDto>.Ok(ToDto(response));
     }

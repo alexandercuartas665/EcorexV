@@ -43,4 +43,12 @@ public class WorkflowDefinition : TenantEntity
     /// prototipo (En marcha = IsPublished y !IsPaused).
     /// </summary>
     public bool IsPaused { get; set; }
+
+    /// <summary>
+    /// "Permitir reasignar el flujo" (ADR-0220): al cambiar el encargado de la tarea, sus pasos humanos
+    /// vigentes y los pasos siguientes que heredan del responsable (InheritStart) pasan al nuevo encargado.
+    /// Apagada por defecto (comportamiento historico: solo se mueve el paso actual, con validacion de cargo).
+    /// Se fija igual en todas las versiones del ProcessCode para que aplique a las instancias viejas.
+    /// </summary>
+    public bool AllowTaskReassignment { get; set; }
 }

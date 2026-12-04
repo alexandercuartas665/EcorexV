@@ -140,4 +140,6 @@ public sealed record TaskFlowDiagramDto(
     string FlowName,
     int MinX, int MinY, int Width, int Height,
     IReadOnlyList<TaskFlowNodeDto> Nodes,
-    IReadOnlyList<TaskFlowEdgeDto> Edges);
+    IReadOnlyList<TaskFlowEdgeDto> Edges,
+    Guid InstanceId = default,
+    bool IsCancelled = false);

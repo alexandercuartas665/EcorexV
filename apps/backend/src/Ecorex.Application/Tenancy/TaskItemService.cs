@@ -333,11 +333,12 @@ public sealed class TaskItemService : ITaskItemService
         var workflowDefinitionId = subcategoria?.WorkflowDefinitionId ?? activityType?.WorkflowDefinitionId;
         // Los avisos de llegada a pasos se DIFIEREN hasta el commit: corren en otro scope y, antes del commit,
         // no verian la tarea (sin {tarea.*} ni contacto). Si algo falla antes del commit, se descartan.
-        // HOTFIX v0.16.435: NO se difieren los avisos de llegada (ver PROGRESO 2026-12-02). Diferirlos hacia que el
-        // aviso corriera post-commit en otro scope y modificara filas que el DbContext del circuito tenia rastreadas
-        // (p.ej. autorizacion de compras DIAN): las escrituras siguientes fallaban por concurrencia, la factura no
-        // quedaba ligada y al reintentar se duplicaba la tarea. El flush posterior al commit queda inocuo (buffer vacio).
-        // _workflowEngine.BeginDeferNotifications();
+        // Historia: el hotfix v0.16.435 lo apago por el fallo de "Crear tarea" en Autorizacion compras DIAN
+        // (SOLDARCO); la causa real era el DbContext del circuito "envenenado" por un SaveChanges fallido y quedo
+        // corregida en v0.16.436 (DbContextHigieneExtensions). El diferido era inocuo alli (sin avisos en el nodo) y
+        // se REACTIVA porque el aviso del primer paso (p.ej. el enlace de cotizacion al proveedor, {rfq.enlace})
+        // necesita ver la tarea ya guardada.
+        _workflowEngine.BeginDeferNotifications();
         try
         {
             if (workflowDefinitionId is Guid wfDefId

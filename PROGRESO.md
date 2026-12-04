@@ -2,6 +2,15 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-04 - Integracion: cotizacion automatica a la matriz + cola post-commit del motor - v0.16.443 (rama feat/rfq-envio-proveedor dc477dec, ADR-0221)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5), encargo de ECOREX.compras. Sin migracion, sin UI. Conflicto solo en PROGRESO.md (se conservan ambas entradas).
+- **Hecho**: verbo COTIZAR_SEGUN_MATRIZ (1 RFQ por proveedor de la matriz, omite RFQ abierta u oferta vigente), RfqVigencia, cola post-commit del motor (IWorkflowPostCommitQueue, Scoped; drena sin transaccion activa, CancellationToken.None, scope propio por accion).
+- **Diferido de avisos REACTIVADO** en TaskItemService.CreateAsync (BeginDeferNotifications, apagado por el hotfix v0.16.435). Riesgo revisado: el aviso corre post-commit en un scope propio y solo agrega filas (mensaje, conversacion, bitacora, enlaces); SOLDARCO no tiene notify_json (no-op) y la causa real del fallo de Autorizacion compras DIAN se corrigio en v0.16.436 (DbContextHigieneExtensions). Cambia para bien los flujos con aviso en el primer nodo: ahora ven la tarea ({tarea.*}, contacto, {rfq.enlace}).
+- **Puerta (por riesgo)**: build Release 0 errores; format OK; Domain 35, Application 2033, SuperAdmin 388; Integration PG 73/73 (WorkflowEngine, TaskCore, WorkflowInbox, NodeAssignment, Conciliacion incl. ConciliacionCrearTareaTests, McpTableros). SQL Server en CI.
+- **Siguiente**: deploy SOLO con OK del usuario. Despues (con OK) configurar en AGRO la regla autonoma COTIZAR_SEGUN_MATRIZ en el nodo posterior a GENERAR_REQUERIMIENTOS_DESDE_TABLA del flujo de requisicion. Pendiente aparte: el portal /cotizar debe avisar si se pierde la conexion.
+- **Decision**: ADR-0221 (vault: Capa 10 inventario, commit local; push del vault bloqueado por divergencia).
+
 ## 2026-12-04 - v0.16.442: flujos - permitir reasignar el flujo, reanudar flujo cancelado y reabrir siempre (rama feat/flujo-reasignar-reabrir, ADR-0220)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5), reporte del usuario (AGRO: T01154 formulario Borrador sin salida, T00780 nodos atrapados). CON migracion aditiva dual AddWorkflowAllowTaskReassignment.
@@ -48,6 +57,14 @@ Agente: ECOREX.desarrollo (Claude Opus 5.5), encargo de ECOREX.formularios_sol (
 - **Hecho**: (a) campo Boton con visibilidad por contexto en `OptionsJson.visibility`: `public` (solo visor anonimo /f/{token}), `internal` (solo con sesion) o `all`/ausente (default, los botones existentes no cambian); selector "Donde se muestra el boton" en el FormDesigner (helper `FormButtonVisibility`). (b) CONVERTIR_A_FORMULARIO gana `seedGrid` { grilla: [ { col: valor } ] } que siembra filas nuevas en grillas del destino desde campos ESCALARES del origen ({campo}, tokens @usuario/@fecha o constantes); se agregan a la grilla copiada o, si no hay, fill-if-empty (repetir la conversion no duplica); fila sin datos de {campo} no se crea; cada fila nace con __rowId. (c) Verificado por prueba: origen NO transaccional en borrador (con o sin tarea) -> destino transaccional por Secuencia; el derivado queda anclado a la MISMA tarea del lead (T-n), numerado, y abre por la accion OpenForm.
 - **Puerta**: build Release 0 errores; format OK; Application 2022, SuperAdmin 377; Integration PG area formularios/reglas 33/33 (incluye la nueva ConvertirAFormularioSeedGridTests; SQL Server en CI).
 - **Siguiente**: deploy SOLO con OK del usuario (no antes de las 09:00, ventana lun-sab 06-09); luego formularios_sol aplica en prod el boton btn_crea_contacto, la regla con seedGrid.personas y la visibilidad public/internal.
+
+## 2026-12-03 - Compras: cotizacion AUTOMATICA a la matriz al aprobar la requisicion (rama feat/rfq-envio-proveedor)
+
+Agente: ECOREX.compras (Claude Opus 5.5). Sin migracion. Base e60370a6 + 673370ee (portal /cotizar ADR-0218).
+- **Hecho**: verbo COTIZAR_SEGUN_MATRIZ (regla autonoma de nodo, despues de GENERAR_REQUERIMIENTOS_DESDE_TABLA): toma las necesidades de la actividad origen y crea UNA RFQ por proveedor de la matriz con todas sus lineas (tarea de cotizacion + aviso con {rfq.enlace}). Omite con aviso al proveedor con RFQ abierta o con oferta VIGENTE (RfqVigencia: vigencia declarada > dias de la matriz desde la fecha de cotizacion; tambien en "Cotizar a la matriz" manual). Cola post-commit del motor (IWorkflowPostCommitQueue): el verbo encola y el motor la drena cuando ya no hay transaccion (crear tareas abre transacciones propias y el aviso debe ver la RFQ guardada). Diferido de avisos de llegada en TaskItemService.CreateAsync REACTIVADO (la causa de SOLDARCO se corrigio en v0.16.436).
+- **Probado (local, AGRO)**: T00132 aprobada por enlace de decision -> 2 necesidades -> RFQ-0025 (T00133) con 2 lineas al proveedor de prueba + WhatsApp por Evolution (COMPRAS_3217626882). 11 unitarias (cola + vigencia).
+- **Config local (no prod)**: regla "Cotizar a la matriz de proveedores" (COTIZAR_SEGUN_MATRIZ, autoComplete) en el nodo "Enviar a Requerimientos" de FLW-REQMAT v2.
+- **Siguiente**: paso 6 (respuesta del portal -> comparador) bloqueado por el tunel trycloudflare caido; plantilla Meta real; ADR de la cola post-commit.
 
 ## 2026-12-02 - Integracion: Crear tarea robusto en Autorizacion de compras - v0.16.436 (rama fix/conciliacion-crear-tarea-robusto f608d962)
 

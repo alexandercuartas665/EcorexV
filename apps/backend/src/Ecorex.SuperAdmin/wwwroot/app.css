@@ -2652,6 +2652,15 @@ html.dark .ws-tenant .btn-outline-secondary { background: var(--surface); color:
 .ab-card-statetime svg { width: 13px; height: 13px; flex: none; }
 .ab-card-statetime span { opacity: .85; }
 .ab-card-statetime strong { font-weight: 800; }
+/* Concepto de cierre (columna final): verde si es exito, rojo si suena a perdida. Tarjeta y encabezado de la ficha. */
+.ab-card-closereason {
+  display: inline-flex; align-items: center; gap: 5px; margin-top: 7px; margin-left: 6px; padding: 3px 9px;
+  border-radius: 8px; font-size: 11px; font-weight: 800; letter-spacing: .02em;
+}
+.ab-card-closereason svg { flex: none; }
+.ab-card-closereason.good, .tk-closereason.good { background: var(--t-green-bg, #dcfce7); color: var(--t-green, #15803d); }
+.ab-card-closereason.bad, .tk-closereason.bad { background: var(--t-rose-bg, #ffe4e6); color: var(--t-rose, #be123c); }
+.tk-pill.tk-closereason { border-color: transparent; cursor: default; font-weight: 800; }
 .ab-addtask { width: 100%; padding: 12px; border-radius: 14px; border: 1.5px dashed var(--line-2); background: none; color: var(--ink-3); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; }
 .ab-addtask:hover { border-color: var(--ink-3); color: var(--ink); }
 

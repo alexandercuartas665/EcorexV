@@ -241,7 +241,7 @@ public abstract class ActivityBoardTestsBase
             board.Id, columns[0].Id, "Tarea activa", AssigneeTenantUserId: seed.OwnerUserId),
             seed.PlatformUserId, "Tester")).Value!;
         Assert.Equal(TaskItemStatus.Active, active.Item.Status);
-        var moved = await service.MoveTaskAsync(active.Item.Id, doneColumn.Id, 0, seed.PlatformUserId, "Tester");
+        var moved = await service.MoveTaskAsync(active.Item.Id, doneColumn.Id, 0, seed.PlatformUserId, "Tester", closeReason: "NEGOCIO GANADO");
         Assert.True(moved.IsOk, moved.Error);
         Assert.True(moved.Value!.StatusChangedToDone);
         Assert.Equal(TaskItemStatus.Done, moved.Value.Status);
@@ -266,6 +266,14 @@ public abstract class ActivityBoardTestsBase
             .Where(a => a.TaskItemId == active.Item.Id).Select(a => a.Text).ToListAsync();
         Assert.Contains(texts, t => t.StartsWith("movio la tarea a la columna"));
         Assert.Contains(texts, t => t.Contains("cambio el estado de Active a Done"));
+
+        // La tarjeta en la columna de cierre trae el concepto (se pinta en el tablero); la que se cerro sin
+        // concepto no trae nada.
+        var detail = await service.GetBoardDetailAsync(board.Id, new ActivityBoardDetailFilter(CurrentTenantUserId: seed.OwnerUserId));
+        Assert.True(detail.IsOk, detail.Error);
+        var doneCards = detail.Value!.Columns.Single(c => c.IsDone).Cards;
+        Assert.Equal("NEGOCIO GANADO", doneCards.Single(c => c.Id == active.Item.Id).CloseReason);
+        Assert.Null(doneCards.Single(c => c.Id == pending.Item.Id).CloseReason);
 
         // Columna de otro tablero -> Invalid.
         var otherBoard = (await service.CreateBoardAsync(

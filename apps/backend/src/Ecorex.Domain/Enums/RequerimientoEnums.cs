@@ -27,7 +27,10 @@ public enum RequerimientoDimension
     /// <summary>Grupo DENTRO de la familia (p. ej. TORNILLERIA > Tuercas), tomado del campo propio "grupo" de la
     /// NECESIDAD. Distinto del Grupo del catalogo de inventario. Se combina con Familia en la misma regla (AND):
     /// la regla Familia+Grupo es mas especifica y gana sobre la de solo Familia. Valor = NOMBRE del grupo.</summary>
-    GrupoFamilia = 6
+    GrupoFamilia = 6,
+    /// <summary>Subgrupo DENTRO del grupo de familia (p. ej. TORNILLERIA > Tuercas > Tuerca de seguridad), tomado del
+    /// campo propio "subgrupo" de la NECESIDAD. Distinto del Subgrupo del catalogo de inventario. Valor = NOMBRE.</summary>
+    SubgrupoFamilia = 7
 }
 
 /// <summary>Estado de una Solicitud de Cotizacion (RFQ) a lo largo de su ciclo: nace en Borrador, sale al

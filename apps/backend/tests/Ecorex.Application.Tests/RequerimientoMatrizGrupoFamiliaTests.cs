@@ -46,6 +46,50 @@ public class RequerimientoMatrizGrupoFamiliaTests
     public void El_grupo_solo_no_calza_con_reglas_de_otra_familia()
         => Assert.Null(RequerimientoService.MejorRegla(Reglas, Dims(null, "Tuercas")));
 
+    // ---- Tercer nivel: Subgrupo (Familia > Grupo > Subgrupo) y reglas con solo Grupo ----
+    private static readonly Guid ProvSubgrupo = Guid.NewGuid();
+    private static readonly Guid ProvSoloGrupo = Guid.NewGuid();
+
+    private static readonly List<RequerimientoReglaDto> Reglas3 =
+    [
+        .. Reglas,
+        Regla(ProvSubgrupo, 9, (RequerimientoDimension.Familia, "TORNILLERIA"), (RequerimientoDimension.GrupoFamilia, "Tuercas"),
+            (RequerimientoDimension.SubgrupoFamilia, "Inoxidable")),
+        Regla(ProvSoloGrupo, 0, (RequerimientoDimension.GrupoFamilia, "Pernos")),
+    ];
+
+    private static Dictionary<RequerimientoDimension, string> Dims3(string? familia, string? grupo, string? subgrupo)
+    {
+        var map = new Dictionary<RequerimientoDimension, string>();
+        RequerimientoFamilia.AgregarDimensiones(map,
+            [("Familia", familia), ("GRUPO", grupo), (RequerimientoFamilia.SubgrupoFieldKey, subgrupo)]);
+        return map;
+    }
+
+    [Fact]
+    public void Familia_grupo_y_subgrupo_gana_la_regla_de_tres_niveles()
+        => Assert.Equal(ProvSubgrupo, RequerimientoService.MejorRegla(Reglas3, Dims3("TORNILLERIA", "Tuercas", "inoxidable"))!.ProveedorId);
+
+    [Fact]
+    public void Subgrupo_sin_regla_propia_cae_a_familia_y_grupo()
+        => Assert.Equal(ProvFamiliaGrupo, RequerimientoService.MejorRegla(Reglas3, Dims3("TORNILLERIA", "Tuercas", "Galvanizada"))!.ProveedorId);
+
+    [Fact]
+    public void Regla_de_solo_grupo_calza_sin_familia()
+        => Assert.Equal(ProvSoloGrupo, RequerimientoService.MejorRegla(Reglas3, Dims3(null, "Pernos", null))!.ProveedorId);
+
+    [Fact]
+    public void Niveles_de_la_jerarquia()
+    {
+        Assert.True(RequerimientoFamilia.EsNivel(RequerimientoDimension.SubgrupoFamilia));
+        Assert.False(RequerimientoFamilia.EsNivel(RequerimientoDimension.Marca));
+        Assert.Equal("subgrupo", RequerimientoFamilia.CampoDe(RequerimientoDimension.SubgrupoFamilia));
+        Assert.Null(RequerimientoFamilia.CampoDe(RequerimientoDimension.Marca));
+        var d = Dims3("A", "B", "C");
+        Assert.Equal(3, d.Count);
+        Assert.Equal("C", d[RequerimientoDimension.SubgrupoFamilia]);
+    }
+
     [Fact]
     public void Campos_vacios_no_aportan_dimension()
     {

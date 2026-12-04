@@ -165,6 +165,17 @@ public interface IRequerimientoConfigService
     /// <summary>Valores posibles de una dimension (catalogo de inventario: tipo/grupo/subgrupo/marca/item).</summary>
     Task<IReadOnlyList<RequerimientoOpcionDto>> ListValoresDimensionAsync(RequerimientoDimension dimension, CancellationToken ct = default);
 
+    /// <summary>Tablas de Contenedor de datos de donde sale la jerarquia Familia > Grupo > Subgrupo (columnas por
+    /// nombre). Config por tenant en TenantConfiguration; vacia = sin catalogo (solo valores ya usados).</summary>
+    Task<IReadOnlyList<Guid>> GetJerarquiaContenedoresAsync(CancellationToken ct = default);
+    /// <summary>Guarda las tablas de la jerarquia.</summary>
+    Task SetJerarquiaContenedoresAsync(IEnumerable<Guid> containerIds, CancellationToken ct = default);
+    /// <summary>Tablas de Contenedor elegibles como catalogo de la jerarquia (las que tienen columna Familia).</summary>
+    Task<IReadOnlyList<RequerimientoOpcionDto>> ListContenedoresJerarquiaAsync(CancellationToken ct = default);
+    /// <summary>Nodos de la jerarquia (de las tablas configuradas + combinaciones ya usadas en reglas), para la
+    /// cascada del editor de reglas: cada nivel se filtra por el anterior.</summary>
+    Task<IReadOnlyList<RequerimientoJerarquiaNodo>> ListJerarquiaAsync(CancellationToken ct = default);
+
     /// <summary>Dias de vigencia de cotizacion por proveedor (default del proveedor). Mapa proveedorId -> dias.
     /// Config por tenant en TenantConfiguration (sin migracion). Solo incluye proveedores con valor definido.</summary>
     Task<IReadOnlyDictionary<Guid, int>> GetProveedorVigenciaMapAsync(CancellationToken ct = default);

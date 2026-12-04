@@ -408,11 +408,12 @@ public sealed class RequerimientoService : IRequerimientoService
         var map = padre.ItemId is Guid iid
             ? await ItemDimValuesAsync(iid, ct) ?? new Dictionary<Domain.Enums.RequerimientoDimension, string>()
             : new Dictionary<Domain.Enums.RequerimientoDimension, string>();
-        // Familia y Grupo de familia: campos propios ABIERTOS (pueden venir vacios; entonces no aportan condicion).
+        // Familia > Grupo > Subgrupo: campos propios ABIERTOS (pueden venir vacios; entonces no aportan condicion).
         var propios = await _db.RequerimientoFieldValues.AsNoTracking()
             .Where(v => v.OwnerId == padre.Id && v.FieldDefinition!.Scope == "Padre"
                 && (v.FieldDefinition.FieldKey == RequerimientoFamilia.FieldKey
-                    || v.FieldDefinition.FieldKey == RequerimientoFamilia.GrupoFieldKey))
+                    || v.FieldDefinition.FieldKey == RequerimientoFamilia.GrupoFieldKey
+                    || v.FieldDefinition.FieldKey == RequerimientoFamilia.SubgrupoFieldKey))
             .Select(v => new { v.FieldDefinition!.FieldKey, v.Value }).ToListAsync(ct);
         RequerimientoFamilia.AgregarDimensiones(map, propios.Select(p => (p.FieldKey, p.Value)));
         return map.Count == 0 ? null : map;

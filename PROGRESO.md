@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-04 - v0.16.445: tareas - concepto de cierre visible en la ficha y en la tarjeta del tablero (rama feat/concepto-cierre-visible)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5), reporte del usuario (AGRO: no se veia el concepto del cierre en la tarea). Sin migracion.
+- **Diagnostico (prod, solo lectura)**: el concepto SI se guarda (300/300 tareas en Cierre de GESTION COMERCIAL con NEGOCIO GANADO/PERDIDO); la ficha lo mostraba solo en el panel lateral, debajo del diagrama del flujo (T01174), y la tarjeta del tablero no lo mostraba.
+- **Hecho**: etiqueta con el concepto junto a 'Mover a' en la ficha y en la tarjeta del tablero (verde exito / rojo perdida-rechazo), solo mientras la tarea esta en una columna de cierre. ActivityCardDto.CloseReason aditivo.
+- **Puerta**: build Release 0 errores; format OK; Application 2039, SuperAdmin 388; Integration PG ActivityBoardTests 9/9 (SQL Server en CI). Sin verificacion visual (la preview local de la rama fallo por timeout de conexion a la BD local).
+
 ## 2026-12-04 - v0.16.444: Inicio - rango de dias configurable en los indicadores de Mi actividad (rama feat/inicio-rango-dias)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5), pedido del usuario. Sin migracion (reusa UserTablePreference, clave inicio-indicadores).

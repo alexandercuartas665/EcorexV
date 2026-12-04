@@ -661,7 +661,8 @@ public sealed class ActivityBoardService : IActivityBoardService
                     t.ParentId is Guid pnid && parentNumbers.TryGetValue(pnid, out var pnum) ? pnum : null,
                     sub.Done, sub.Total,
                     t.RequesterName,
-                    t.WorkflowInstanceId != null);
+                    t.WorkflowInstanceId != null,
+                    column.IsDone && !string.IsNullOrWhiteSpace(t.CloseReason) ? t.CloseReason : null);
             }).ToList();
             return new ActivityBoardColumnDto(column.Id, column.Name, column.Color, column.SortOrder, column.IsDone, cards);
         }).ToList();

@@ -1306,6 +1306,8 @@ else
                 else if (_planTab == "oc")
                 {
                     <button class="btn btn-outline-secondary btn-sm" style="margin-right:auto;" @onclick='() => _planTab = "plan"' disabled="@_busy">&larr; Planificacion</button>
+                    @* La orden se GENERA desde su pestana (decision del usuario): guarda y envia a OC las lineas de este articulo con proveedor. *@
+                    <button class="btn btn-primary btn-sm" @onclick="EnviarTodoOcAsync" disabled="@(_busy || ListasParaOc == 0)" title="Guarda la planificacion de este articulo y envia a orden de compra todas sus lineas con proveedor; luego gestionas la compra por proveedor.">Generar orden de compra@(ListasParaOc > 0 ? $" ({ListasParaOc})" : "")</button>
                 }
                 else
                 {
@@ -1315,8 +1317,7 @@ else
                         <button class="btn btn-primary btn-sm" title="Agrupa las lineas marcadas POR PROVEEDOR y crea una Solicitud de Cotizacion (RFQ) por proveedor, con su tarea de flujo. Idempotente." @onclick="CotizarPorProveedorAsync" disabled="@(_busy || SelCount == 0)">Cotizar por proveedor (RFQ)@(SelCount > 0 ? $" ({SelCount})" : "")</button>
                     }
                     <button class="btn btn-outline-primary btn-sm" @onclick="GuardarPlanAsync" disabled="@_busy">Guardar planificacion</button>
-                    <button class="btn btn-outline-secondary btn-sm" @onclick='() => _planTab = "oc"' disabled="@_busy" title="Ver la orden de compra consolidada por proveedor">Ver orden de compra &rarr;</button>
-                    <button class="btn btn-primary btn-sm" @onclick="EnviarTodoOcAsync" disabled="@(_busy || ListasParaOc == 0)" title="Guarda, envia a orden de compra todas las lineas con proveedor y abre la pestana Orden de compra para gestionarla.">Generar orden de compra@(ListasParaOc > 0 ? $" ({ListasParaOc})" : "")</button>
+                    <button class="btn btn-primary btn-sm" @onclick='() => _planTab = "oc"' disabled="@_busy" title="Ver la orden de compra consolidada por proveedor (ahi se genera)">Ver orden de compra &rarr;</button>
                 }
                 <button class="btn btn-outline-secondary btn-sm" @onclick="() => _showPlan = false" disabled="@_busy">Cancelar</button>
             </div>

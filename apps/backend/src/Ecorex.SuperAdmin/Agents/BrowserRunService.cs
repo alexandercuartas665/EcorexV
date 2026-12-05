@@ -2260,8 +2260,9 @@ public sealed class BrowserRunService(
     private static readonly Dictionary<string, string> EmptyVars = new(StringComparer.Ordinal);
 
     /// <summary>Clon DESLIGADO del paso con Url/Script/Selector ya sustituidos contra el contexto (para no
-    /// mutar la entidad rastreada ni persistir el JS sustituido). Copia solo lo que el compilador lee.</summary>
-    private static ScrapeStep SubstitutedClone(ScrapeStep s, ScrapeRunContext ctx) => new()
+    /// mutar la entidad rastreada ni persistir el JS sustituido). Copia TODO lo que el compilador lee: si falta
+    /// un campo, la corrida paso a paso lo ignora en silencio (p.ej. MaxSeconds: el tope se cortaba en 60+30 s).</summary>
+    internal static ScrapeStep SubstitutedClone(ScrapeStep s, ScrapeRunContext ctx) => new()
     {
         Order = s.Order,
         Kind = s.Kind,
@@ -2272,7 +2273,9 @@ public sealed class BrowserRunService(
         Script = ctx.SubstituteScript(s.Script),
         Selector = ctx.Substitute(s.Selector),
         MappingJson = s.MappingJson,
+        IngestKeyColumn = s.IngestKeyColumn,
         TargetContainerId = s.TargetContainerId,
+        MaxSeconds = s.MaxSeconds,
         WarningLabel = s.WarningLabel,
         WarningAction = s.WarningAction,
     };

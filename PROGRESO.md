@@ -2,6 +2,12 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-05 - v0.16.447: drones - el tope de segundos se respeta en corridas paso a paso (rama fix/dron-max-seconds-clon)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5), pedido de ECOREX.soldarco. Sin migracion.
+- **Hecho**: BrowserRunService.SubstitutedClone copia MaxSeconds (antes la orden se cortaba a 90 s = 60 base + 30 navegar aunque el paso tuviera tope 240 s; dron DIAN BITCODE en prod) e IngestKeyColumn (el compilador la usa en extracciones y tambien se perdia).
+- **Puerta**: build 0 errores; format limpio en los archivos tocados; SuperAdmin.Tests 389/389 (nuevo: clon conserva tope y columna clave, TimeBudget 300 s).
+
 ## 2026-12-05 - v0.16.446: estados de WhatsApp con audiencia armada en ECOREX (rama feat/estados-audiencia, adenda ADR-0219)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5), diagnostico de evo2 pedido por el usuario. Sin migracion.

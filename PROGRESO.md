@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-05 - v0.16.448: Lineas WhatsApp - acciones en menu de engranaje (rama feat/lineas-menu-tuerca)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5), pedido del usuario. Sin migracion.
+- **Hecho**: la botonera por linea pasa a un engranaje con submenu (Probar envio, Actualizar estado, Webhook, Configurar MCP, Editar nombre; Desconectar y Eliminar en rojo y separados), respetando los permisos de antes. Si la linea no esta conectada, Conectar queda visible. Reusa ab-dd-pop/ab-scrim del tablero; la tarjeta no recorta el menu en escritorio (en angosto sigue con scroll).
+- **Verificado en navegador** (local 5292, BITCODE): abre, cierra al hacer clic afuera, Editar nombre abre su modal; sin errores de consola.
+- **Puerta**: build 0 errores; format limpio en el archivo tocado (solo UI).
+
 ## 2026-12-05 - v0.16.447: drones - el tope de segundos se respeta en corridas paso a paso (rama fix/dron-max-seconds-clon)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5), pedido de ECOREX.soldarco. Sin migracion.

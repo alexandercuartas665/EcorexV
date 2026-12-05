@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-05 - v0.16.446: estados de WhatsApp con audiencia armada en ECOREX (rama feat/estados-audiencia, adenda ADR-0219)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5), diagnostico de evo2 pedido por el usuario. Sin migracion.
+- **Diagnostico**: el telefono principal no veia sus propios estados publicados por Evolution y no llegaba ningun acuse de vista. Evolution 2.3.7 con allContacts=true incluye grupos/difusiones/bots y envia en lotes de 10 ignorando errores; ademas la sesion Signal entre el telefono y la instancia esta degradada (el LID propio es el remitente con mas fallos Bad MAC).
+- **Hecho**: WhatsAppStatusAudience arma statusJidList con el numero propio primero + contactos persona; fallback a allContacts. Aplica al publicador de marketing y a la tool MCP publicar_estado.
+- **Siguiente**: publicar un estado de prueba y verificar el telefono principal + acuses; si sigue sin verse, reconectar la instancia (QR) con OK.
+- **Puerta**: build Release 0 errores; format (whitespace/style/analyzers) limpio en los archivos tocados; Application.Tests 2048/2048; integracion PG McpWhatsAppTests 20/20 (SQL Server en CI).
+
 ## 2026-12-04 - v0.16.445: tareas - concepto de cierre visible en la ficha y en la tarjeta del tablero (rama feat/concepto-cierre-visible)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5), reporte del usuario (AGRO: no se veia el concepto del cierre en la tarea). Sin migracion.

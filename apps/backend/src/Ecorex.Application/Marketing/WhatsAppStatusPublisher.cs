@@ -7,7 +7,7 @@ namespace Ecorex.Application.Marketing;
 
 /// <summary>
 /// Publica una pieza como ESTADO de WhatsApp desde una linea Evolution (ADR-0217), con el mismo payload probado de
-/// la herramienta MCP publicar_estado: POST /message/sendStatus/{instance}, para todos los contactos.
+/// la herramienta MCP publicar_estado: POST /message/sendStatus/{instance}, a la audiencia de WhatsAppStatusAudience.
 /// - Solo texto: un estado de texto con color de fondo.
 /// - Con medios: cada imagen/video sale como un estado aparte, en orden; el texto va como pie del primero.
 /// Evolution DESCARGA el medio por URL (un data: URI base64 no adjunta el medio al estado), asi que cada medio se
@@ -45,10 +45,19 @@ public sealed class WhatsAppStatusPublisher : IMarketingChannelPublisher
             catch (Exception) when (!ct.IsCancellationRequested) { }
         }
 
+        if (request.Medios.Count == 0 && request.PartesYaPublicadas >= 1)
+        {
+            return new MarketingPublishResult(true, 1, Array.Empty<string>(), null);
+        }
+
+        // Audiencia armada en ECOREX (numero propio primero, solo personas). Null => allContacts como antes.
+        IReadOnlyList<string>? audiencia = null;
+        try { audiencia = await WhatsAppStatusAudience.ResolveAllAsync(_connector, lineId, ct); }
+        catch (Exception) when (!ct.IsCancellationRequested) { }
+
         if (request.Medios.Count == 0)
         {
-            if (request.PartesYaPublicadas >= 1) { return new MarketingPublishResult(true, 1, Array.Empty<string>(), null); }
-            var raw = await SendAsync(lineId, "text", request.Texto, string.Empty, request.ColorFondo, ct);
+            var raw = await SendAsync(lineId, "text", request.Texto, string.Empty, request.ColorFondo, audiencia, ct);
             return raw.Ok
                 ? new MarketingPublishResult(true, 1, Ids(raw), null)
                 : Fail(0, ErrorDe(raw));
@@ -65,7 +74,7 @@ public sealed class WhatsAppStatusPublisher : IMarketingChannelPublisher
 
             var type = m.Kind == MarketingAssetKind.Video ? "video" : "image";
             var caption = i == 0 ? request.Texto : string.Empty;
-            var raw = await SendAsync(lineId, type, url!, caption, request.ColorFondo, ct);
+            var raw = await SendAsync(lineId, type, url!, caption, request.ColorFondo, audiencia, ct);
             if (!raw.Ok)
             {
                 return new MarketingPublishResult(false, partes, ids, $"Parte {i + 1} de {request.Medios.Count} ({m.FileName}): {ErrorDe(raw)}");
@@ -94,19 +103,32 @@ public sealed class WhatsAppStatusPublisher : IMarketingChannelPublisher
         return null;
     }
 
-    private Task<EvolutionRawResult> SendAsync(Guid lineId, string type, string content, string caption, string? background, CancellationToken ct)
-        => _connector.EvolutionCallAsync(lineId, "POST", "/message/sendStatus/{instance}", new
+    private Task<EvolutionRawResult> SendAsync(Guid lineId, string type, string content, string caption, string? background,
+        IReadOnlyList<string>? audiencia, CancellationToken ct)
+        => _connector.EvolutionCallAsync(lineId, "POST", "/message/sendStatus/{instance}",
+            BuildPayload(type, content, caption, background, audiencia), requireConnected: true, cancellationToken: ct);
+
+    /// <summary>
+    /// Cuerpo de sendStatus. caption siempre string (null da HTTP 400). Con audiencia: statusJidList (nunca vacio) y
+    /// allContacts=false. Sin audiencia: allContacts=true y SIN statusJidList (esta Evolution rechaza el array vacio
+    /// con "statusJidList does not meet minimum length of 1"), como el fix de la tool MCP publicar_estado (59adb3a4).
+    /// </summary>
+    internal static Dictionary<string, object?> BuildPayload(string type, string content, string caption, string? background,
+        IReadOnlyList<string>? audiencia)
+    {
+        var usarLista = audiencia is { Count: > 0 };
+        var payload = new Dictionary<string, object?>
         {
-            type,
-            content,
-            // caption siempre string (null da HTTP 400). Para todos: allContacts=true y SIN statusJidList; esta
-            // Evolution rechaza el array vacio ("statusJidList does not meet minimum length of 1"), igual que el
-            // fix de la tool MCP publicar_estado (59adb3a4).
-            caption,
-            backgroundColor = string.IsNullOrWhiteSpace(background) ? DefaultBackground : background,
-            font = 1,
-            allContacts = true
-        }, requireConnected: true, cancellationToken: ct);
+            ["type"] = type,
+            ["content"] = content,
+            ["caption"] = caption,
+            ["backgroundColor"] = string.IsNullOrWhiteSpace(background) ? DefaultBackground : background,
+            ["font"] = 1,
+            ["allContacts"] = !usarLista
+        };
+        if (usarLista) { payload["statusJidList"] = audiencia; }
+        return payload;
+    }
 
     private static IReadOnlyList<string> Ids(EvolutionRawResult raw)
         => string.IsNullOrWhiteSpace(raw.MessageId) ? Array.Empty<string>() : new[] { raw.MessageId! };

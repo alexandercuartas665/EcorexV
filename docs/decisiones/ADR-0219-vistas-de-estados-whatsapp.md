@@ -66,3 +66,17 @@ Ni `findStatusMessage` ni `findMessages` traen las vistas. Con Evolution de seri
   - Unitaria: el publicador suscribe la linea antes de la primera parte y no al reanudar.
   - Integracion dual: registra, deduplica, resuelve nombre, rechaza id ajeno/parcial/otra linea/viejo y
     aisla por tenant.
+
+## Adenda 2026-12-05 (v0.16.446): audiencia del estado armada en ECOREX
+
+Diagnostico en evo2 (linea BITCODE): el telefono principal no veia sus propios estados publicados por Evolution y
+no llegaba ningun acuse de vista. Hallazgos:
+- Evolution 2.3.7 con allContacts=true toma TODOS los contactos con nombre (incluye 146 grupos @g.us, difusiones
+  @broadcast y bots @bot) y los envia en lotes de 10 en paralelo ignorando errores.
+- La sesion Signal entre el telefono principal y la instancia esta degradada (el LID propio es el remitente con mas
+  fallos "Bad MAC / No matching sessions"); el arreglo de fondo es reconectar la instancia (QR), operativo, con OK.
+
+Decision: ECOREX arma la lista (WhatsAppStatusAudience): numero propio PRIMERO (cae en el primer lote, el unico que
+Evolution envia sincrono) + contactos persona (@s.whatsapp.net / @lid, sin sufijo de dispositivo). Se envia
+statusJidList con allContacts=false; si no se pueden leer los contactos se vuelve a allContacts=true. Aplica al
+publicador de marketing y a la tool MCP publicar_estado (en dirigido tambien se antepone el numero propio).

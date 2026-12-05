@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text.Json;
 using Ecorex.Application.Common;
+using Ecorex.Application.Marketing;
 using Ecorex.Application.Tenancy;
 using Ecorex.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -283,21 +284,25 @@ public sealed partial class WhatsAppMcpToolset
         }
         if (!SendLimiter.TryAcquire(_lineId, _clock.GetUtcNow())) { return Err("Limite de envios de la linea alcanzado. Espera un momento."); }
 
-        // Como el curl que funciona: para_todos => allContacts=true y SIN statusJidList (esta Evolution rechaza
-        // un array vacio con "statusJidList does not meet minimum length of 1"; null tambien da HTTP 400).
-        // Dirigido => statusJidList con los jids (no vacio). caption siempre string (null da HTTP 400).
-        var payload = new Dictionary<string, object?>
+        // Audiencia armada en ECOREX (WhatsAppStatusAudience): para_todos => numero propio + contactos persona (sin
+        // grupos/difusiones/bots, que Evolution metia con allContacts); dirigido => numero propio + los jids, para que
+        // el telefono principal vea su estado. Si no se pueden leer los contactos, para_todos vuelve a allContacts=true
+        // SIN statusJidList (esta Evolution rechaza el array vacio). caption siempre string (null da HTTP 400).
+        IReadOnlyList<string>? audiencia;
+        if (all)
         {
-            ["type"] = kind switch { "texto" => "text", "imagen" => "image", "video" => "video", _ => "audio" },
-            ["content"] = content,
-            ["caption"] = Str(args, "pie") ?? string.Empty,
-            ["backgroundColor"] = Str(args, "color_fondo") ?? "#25D366",
-            ["font"] = 1,
-            ["allContacts"] = all
-        };
-        if (!all) { payload["statusJidList"] = jids; }
+            audiencia = await WhatsAppStatusAudience.ResolveAllAsync(_connector, _lineId, ct);
+        }
+        else
+        {
+            var owner = await WhatsAppStatusAudience.ResolveOwnerJidAsync(_connector, _lineId, ct);
+            audiencia = owner is null ? jids : new[] { owner }.Concat(jids.Where(j => !string.Equals(j, owner, StringComparison.OrdinalIgnoreCase))).ToList();
+        }
+        var payload = WhatsAppStatusPublisher.BuildPayload(
+            kind switch { "texto" => "text", "imagen" => "image", "video" => "video", _ => "audio" },
+            content, Str(args, "pie") ?? string.Empty, Str(args, "color_fondo"), audiencia);
         var (_, raw) = await EvoAsync("POST", "/message/sendStatus/{instance}", payload, ct);
-        return raw.Ok ? Ok(new { ok = true, estado = kind, para_todos = all, contactos = all ? (int?)null : jids.Count }) : EvoErr(raw, "No se pudo publicar el estado");
+        return raw.Ok ? Ok(new { ok = true, estado = kind, para_todos = all, contactos = audiencia?.Count }) : EvoErr(raw, "No se pudo publicar el estado");
     }
 
     /// <summary>

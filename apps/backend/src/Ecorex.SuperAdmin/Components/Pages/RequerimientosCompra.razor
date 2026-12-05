@@ -1030,16 +1030,9 @@ else
 
                 @if (_planTab == "oc")
                 {
+                    // Global = TODO lo que esta en planificacion (sin orden emitida) de TODOS los proveedores,
+                    // con cada uno de sus articulos; los chips de proveedor filtran.
                     var _ocAll = BuildOcLines();
-                    if (_ocMode == "global")
-                    {
-                        // Solo los proveedores que estan en ESTE planificador (el articulo que se abrio):
-                        // para cada uno, todos sus articulos planificados (de otras necesidades tambien).
-                        var _planProvIds = _pHijos
-                            .Select(h => Guid.TryParse(h.Prov, out var gid) ? gid : (Guid?)null)
-                            .Where(g => g != null).Select(g => g!.Value).ToHashSet();
-                        _ocAll = _ocAll.Where(l => l.ProvId is Guid pid && _planProvIds.Contains(pid)).ToList();
-                    }
                     var _ocShowCol1 = _ocMode == "global" ? true : _planIsGroup;
                     var _ocCol1Label = _ocMode == "global" ? "Producto" : "Necesidad (origen)";
                     var _ocSinProv = _ocMode == "global" ? 0 : (_pHijos.Count - _ocAll.Count);
@@ -1062,9 +1055,9 @@ else
                     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
                         <div style="display:inline-flex;border:1px solid var(--line-2,#e5e7eb);border-radius:8px;overflow:hidden;">
                             <button @onclick="SetOcModeGrupo" style="font-size:12px;padding:5px 12px;cursor:pointer;border:0;background:@(_ocMode == "grupo" ? "var(--brand,#4f46e5)" : "#fff");color:@(_ocMode == "grupo" ? "#fff" : "var(--ink-2,#374151)");font-weight:@(_ocMode == "grupo" ? "700" : "500");">Solo este articulo</button>
-                            <button @onclick="SetOcModeGlobalAsync" style="font-size:12px;padding:5px 12px;cursor:pointer;border:0;border-left:1px solid var(--line-2,#e5e7eb);background:@(_ocMode == "global" ? "var(--brand,#4f46e5)" : "#fff");color:@(_ocMode == "global" ? "#fff" : "var(--ink-2,#374151)");font-weight:@(_ocMode == "global" ? "700" : "500");">Todo lo de estos proveedores</button>
+                            <button @onclick="SetOcModeGlobalAsync" style="font-size:12px;padding:5px 12px;cursor:pointer;border:0;border-left:1px solid var(--line-2,#e5e7eb);background:@(_ocMode == "global" ? "var(--brand,#4f46e5)" : "#fff");color:@(_ocMode == "global" ? "#fff" : "var(--ink-2,#374151)");font-weight:@(_ocMode == "global" ? "700" : "500");">Todo lo planificado (todos los proveedores)</button>
                         </div>
-                        <span style="font-size:11.5px;color:var(--ink-3,#6b7280);">@(_ocMode == "global" ? "Todos los articulos planificados con los proveedores de este articulo (normalmente le compras varios articulos a cada proveedor)." : "Solo lo planificado para este articulo.")</span>
+                        <span style="font-size:11.5px;color:var(--ink-3,#6b7280);">@(_ocMode == "global" ? "Todos los productos en planificacion (aun sin orden emitida) de todos los proveedores. Filtra por proveedor con los botones." : "Solo lo planificado para este articulo.")</span>
                     </div>
 
                     @if (_ocGlobalBusy)
@@ -1075,7 +1068,7 @@ else
                     {
                         <div style="padding:22px;text-align:center;color:var(--ink-3,#6b7280);border:1px dashed var(--line-2,#e5e7eb);border-radius:8px;">
                             @(_ocMode == "global"
-                                ? "Aun no hay compras programadas con proveedor en ninguna necesidad. Asigna proveedores en la planificacion."
+                                ? "No hay productos en planificacion con proveedor (pendientes de orden de compra). Asigna proveedores en la planificacion."
                                 : "Aun no hay compras programadas con proveedor asignado. Asigna un proveedor en \"Planificacion\" y volveras a ver aqui la orden de compra por proveedor.")
                         </div>
                     }
@@ -1140,6 +1133,7 @@ else
                                             <th style="padding:6px 10px;font-weight:600;">Entrega</th>
                                             <th style="padding:6px 10px;font-weight:600;text-align:right;">Precio unit.</th>
                                             <th style="padding:6px 10px;font-weight:600;text-align:right;">IVA / desc.</th>
+                                            <th style="padding:6px 10px;font-weight:600;text-align:right;" title="Flete que indico el proveedor en su cotizacion (por unidad o global repartido entre las lineas)">Flete</th>
                                             <th style="padding:6px 10px;font-weight:600;text-align:right;">Total</th>
                                             <th style="padding:6px 10px;font-weight:600;">Estado</th>
                                         </tr>
@@ -1161,7 +1155,8 @@ else
                                                 <td style="padding:6px 10px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:11px;color:var(--ink-3,#6b7280);">
                                                     IVA @lf.IvaPct.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)% @Fmt(lf.IvaMonto)@(lf.DescuentoMonto > 0m ? $" · -{Fmt(lf.DescuentoMonto)}" : "")
                                                 </td>
-                                                <td style="padding:6px 10px;text-align:right;font-variant-numeric:tabular-nums;font-weight:700;" title="@($"Subtotal {Fmt(lf.Subtotal)}{(lf.DescuentoMonto > 0m ? $" - desc {Fmt(lf.DescuentoMonto)}" : "")} + IVA {Fmt(lf.IvaMonto)}")">@Fmt(lf.Total)</td>
+                                                <td style="padding:6px 10px;text-align:right;font-variant-numeric:tabular-nums;">@(lf.Flete > 0m ? Fmt(lf.Flete) : "-")</td>
+                                                <td style="padding:6px 10px;text-align:right;font-variant-numeric:tabular-nums;font-weight:700;" title="@($"Subtotal {Fmt(lf.Subtotal)}{(lf.DescuentoMonto > 0m ? $" - desc {Fmt(lf.DescuentoMonto)}" : "")} + IVA {Fmt(lf.IvaMonto)}{(lf.Flete > 0m ? $" + flete {Fmt(lf.Flete)}" : "")}")">@Fmt(lf.Total)</td>
                                                 <td style="padding:6px 10px;">
                                                     @if (l.TaskItemId is not null)
                                                     {
@@ -1190,8 +1185,17 @@ else
                                         }
                                     </tbody>
                                     <tfoot>
+                                        @{ var _gFlete = _lin.Sum(x => x.Fiscal.Flete); }
+                                        @if (_gFlete > 0m)
+                                        {
+                                            <tr style="border-top:1px solid var(--line-2,#e5e7eb);">
+                                                <td colspan="@(_ocShowCol1 ? 8 : 7)" style="padding:6px 10px;text-align:right;color:var(--ink-2,#374151);">Fletes @g.Key (incluidos en el total)</td>
+                                                <td style="padding:6px 10px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;">@Fmt(_gFlete)</td>
+                                                <td></td>
+                                            </tr>
+                                        }
                                         <tr style="border-top:2px solid var(--line-2,#e5e7eb);background:var(--surface-2,#f8fafc);">
-                                            <td colspan="@(_ocShowCol1 ? 7 : 6)" style="padding:7px 10px;text-align:right;font-weight:700;">Total @g.Key (con IVA)</td>
+                                            <td colspan="@(_ocShowCol1 ? 8 : 7)" style="padding:7px 10px;text-align:right;font-weight:700;">Total @g.Key (con IVA@(_gFlete > 0m ? " y fletes" : ""))</td>
                                             <td style="padding:7px 10px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;">@Fmt(_sub)</td>
                                             <td></td>
                                         </tr>
@@ -1204,7 +1208,11 @@ else
                             <div style="font-size:12.5px;color:var(--brand,#4f46e5);font-weight:700;">
                                 @(string.IsNullOrWhiteSpace(_ocProvFilter) ? $"Total general ({_ocGrupos.Count} proveedor{(_ocGrupos.Count == 1 ? "" : "es")})" : $"Total {_ocProvFilter}")
                             </div>
-                            <div style="font-size:18px;font-weight:800;color:var(--brand,#4f46e5);font-variant-numeric:tabular-nums;" title="Total con descuento e IVA incluidos">@Fmt(_ocVisibles.Sum(x => x.Fiscal.Total))</div>
+                            @{ var _ocFleteTot = _ocVisibles.Sum(x => x.Fiscal.Flete); }
+                            <div style="text-align:right;">
+                                @if (_ocFleteTot > 0m) { <div style="font-size:11.5px;color:var(--brand,#4f46e5);">Incluye fletes @Fmt(_ocFleteTot)</div> }
+                                <div style="font-size:18px;font-weight:800;color:var(--brand,#4f46e5);font-variant-numeric:tabular-nums;" title="Total con descuento, IVA y fletes incluidos">@Fmt(_ocVisibles.Sum(x => x.Fiscal.Total))</div>
+                            </div>
                         </div>
 
                         @if (_ocSinProv > 0 && string.IsNullOrWhiteSpace(_ocProvFilter))
@@ -1491,6 +1499,7 @@ else
                                                     <td style="padding:7px 12px;">@(rr.Activo ? "Si" : "No")</td>
                                                     <td style="padding:7px 12px;text-align:right;white-space:nowrap;">
                                                         <button class="btn btn-outline-secondary btn-sm" @onclick="() => OpenCfgRegla(rr)" disabled="@_busy">Editar</button>
+                                                        <button class="btn btn-outline-secondary btn-sm" title="Pasar este proveedor a otra regla sin eliminarlo (conserva su proceso, prioridad, vigencia y estado)" @onclick="() => OpenMoverProv(rr)" disabled="@(_busy || _cfgReglas.Select(CondSig).Distinct().Count() < 2)">Mover</button>
                                                         <button class="btn btn-link btn-sm" style="color:#b91c1c;" @onclick="() => DeleteCfgReglaAsync(rr.Id)" disabled="@_busy">Eliminar</button>
                                                     </td>
                                                 </tr>
@@ -1581,6 +1590,42 @@ else
 }
 
 @* ---- Config: editor de regla de proveedor (dentro del modal de configuracion) ---- *@
+@if (_moverRegla is not null)
+{
+    var _movSigActual = CondSig(_moverRegla);
+    var _movDestinos = _cfgReglas.GroupBy(CondSig).Where(g => g.Key != _movSigActual)
+        .Select(g => (Sig: g.Key, Texto: CondicionesTexto(g.First()), Provs: g.Count(), YaEsta: g.Any(x => x.ProveedorId == _moverRegla.ProveedorId)))
+        .OrderBy(d => d.Texto, StringComparer.OrdinalIgnoreCase).ToList();
+    <div style="position:fixed;inset:0;z-index:1060;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:60px 16px;overflow:auto;" @onclick="() => _moverRegla = null">
+        <div style="background:var(--surface,#fff);border-radius:12px;max-width:480px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.25);" @onclick:stopPropagation="true">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line-2,#e5e7eb);">
+                <strong style="font-size:14px;">Mover proveedor a otra regla</strong>
+                <button class="btn btn-link btn-sm" @onclick="() => _moverRegla = null">&times;</button>
+            </div>
+            <div style="padding:16px 18px;display:flex;flex-direction:column;gap:12px;">
+                <div style="font-size:12.5px;color:var(--ink-2,#374151);line-height:1.5;">
+                    <strong>@(_moverRegla.ProveedorNombre ?? "(proveedor)")</strong> sale de <em>@CondicionesTexto(_moverRegla)</em> y pasa a la regla que elijas. Conserva su proceso de cotizacion y de compra, prioridad, vigencia y si esta activo.
+                </div>
+                <div>
+                    <div style="font-size:12px;font-weight:700;color:var(--ink-2,#4b5563);margin-bottom:6px;">Regla destino</div>
+                    <select class="form-select form-select-sm" value="@_moverDestino" @onchange="OnMoverDestinoChanged">
+                        <option value="">(elige una regla)</option>
+                        @foreach (var d in _movDestinos)
+                        {
+                            <option value="@d.Sig" disabled="@d.YaEsta">@d.Texto (@d.Provs proveedor@(d.Provs == 1 ? "" : "es"))@(d.YaEsta ? " - ya lo tiene" : "")</option>
+                        }
+                    </select>
+                </div>
+                @if (_moverError is not null) { <div style="color:#b91c1c;font-size:12.5px;">@_moverError</div> }
+            </div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line-2,#e5e7eb);">
+                <button class="btn btn-outline-secondary btn-sm" @onclick="() => _moverRegla = null" disabled="@_busy">Cancelar</button>
+                <button class="btn btn-primary btn-sm" @onclick="MoverProveedorAsync" disabled="@(_busy || string.IsNullOrWhiteSpace(_moverDestino))">Mover</button>
+            </div>
+        </div>
+    </div>
+}
+
 @if (_cfgShowRegla)
 {
     <div style="position:fixed;inset:0;z-index:1050;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;" @onclick="() => _cfgShowRegla = false">
@@ -1993,6 +2038,38 @@ else
     private bool _ocGlobalBusy;               // cargando la vista global
     private bool _ocGlobalLoaded;             // ya se cargo la vista global en esta apertura
     private List<OcProveedorLineaDto> _ocGlobal = new();  // todo lo planificado con proveedor del tenant
+    // Punto #4: flete por division del planificador abierto (modo "Solo este articulo"); se recalcula cuando
+    // cambian las lineas (firma) y se esta en la pestana Orden de compra.
+    private Dictionary<HijoEdit, decimal> _ocFletesGrupo = new(ReferenceEqualityComparer.Instance);
+    private string _ocFletesSig = "";
+    private bool _ocFletesLoading;
+
+    private List<(HijoEdit H, OcFleteConsulta Q)> OcFleteConsultas()
+        => _pHijos.Where(h => h.TaskItemId is null && Guid.TryParse(h.Prov, out _)).Select(h =>
+        {
+            var reg = _planRegs.FirstOrDefault(r => r.Id == h.ReqId) ?? _planRegs.FirstOrDefault();
+            return (h, new OcFleteConsulta(reg?.ItemId, reg?.Descripcion, Guid.Parse(h.Prov), h.Precio, h.Cantidad));
+        }).ToList();
+
+    private async Task RefreshOcFletesGrupoAsync()
+    {
+        if (_ocFletesLoading || !_showPlan || _planTab != "oc" || _ocMode != "grupo") { return; }
+        var cons = OcFleteConsultas();
+        var sig = string.Join(";", cons.Select(c => $"{c.Q.ItemId}|{c.Q.Descripcion}|{c.Q.ProveedorId}|{c.Q.Precio}|{c.Q.Cantidad}"));
+        if (sig == _ocFletesSig) { return; }
+        _ocFletesLoading = true;
+        try
+        {
+            var vals = cons.Count == 0 ? Array.Empty<decimal>() : await Svc.CalcularFletesOcAsync(cons.Select(c => c.Q).ToList());
+            var map = new Dictionary<HijoEdit, decimal>(ReferenceEqualityComparer.Instance);
+            for (var i = 0; i < cons.Count && i < vals.Count; i++) { if (vals[i] > 0m) { map[cons[i].H] = vals[i]; } }
+            _ocFletesGrupo = map;
+            _ocFletesSig = sig;
+            StateHasChanged();
+        }
+        catch { /* sin flete no se bloquea la orden de compra */ }
+        finally { _ocFletesLoading = false; }
+    }
 
     // Linea unificada del tab "Orden de compra": sirve al modo grupo (desde _pHijos) y al global (desde _ocGlobal).
     private sealed class OcLineVM
@@ -2014,7 +2091,8 @@ else
         public decimal Iva = ComprasFiscal.IvaDefault;
         public decimal? DescPct;
         public decimal? DescValor;
-        public LineaFiscal Fiscal => ComprasFiscal.Calcular(Precio, Cantidad, Iva, DescPct, DescValor);
+        public decimal Flete;             // punto #4: flete de la linea (desde la oferta del proveedor)
+        public LineaFiscal Fiscal => ComprasFiscal.Calcular(Precio, Cantidad, Iva, DescPct, DescValor, Flete);
         public Guid? TaskItemId;
         public Guid? CotizacionTaskItemId;
         public RequerimientoEstado Estado = RequerimientoEstado.Planificado;
@@ -2043,6 +2121,7 @@ else
                 Iva = l.IvaPct,
                 DescPct = l.DescuentoPct,
                 DescValor = l.DescuentoValor,
+                Flete = l.Flete,
                 TaskItemId = l.TaskItemId,
                 CotizacionTaskItemId = l.CotizacionTaskItemId,
                 Estado = l.Estado,
@@ -2051,6 +2130,7 @@ else
         return _pHijos.Where(h => !string.IsNullOrWhiteSpace(h.ProvNombre)).Select(h =>
         {
             var reg = _planRegs.FirstOrDefault(r => r.Id == h.ReqId);
+            _ocFletesGrupo.TryGetValue(h, out var fleteH);
             var col1 = _planIsGroup
                 ? (string.IsNullOrWhiteSpace(reg?.OrigenNombre) ? "(sin origen)" : reg!.OrigenNombre)
                   + (string.IsNullOrWhiteSpace(reg?.SourceTaskNumber) ? "" : $" / {reg!.SourceTaskNumber}")
@@ -2073,6 +2153,7 @@ else
                 Iva = h.Iva,
                 DescPct = h.DescTipo == "pct" ? h.DescNum : null,
                 DescValor = h.DescTipo == "val" ? h.DescNum : null,
+                Flete = fleteH,
                 TaskItemId = h.TaskItemId,
                 CotizacionTaskItemId = h.CotizacionTaskItemId,
                 Estado = h.Estado,
@@ -3089,6 +3170,47 @@ else
         _ => e.ToString()
     };
 
+    // Mover un proveedor de una regla a otra SIN eliminarlo: la misma fila-regla toma las condiciones de la regla
+    // destino y conserva proceso de cotizacion/compra, prioridad, vigencia, activo y su marca de aprendida.
+    private RequerimientoReglaDto? _moverRegla;
+    private string _moverDestino = "";
+    private string? _moverError;
+
+    private void OnMoverDestinoChanged(ChangeEventArgs e)
+    {
+        _moverDestino = e.Value?.ToString() ?? "";
+        _moverError = null;
+    }
+
+    private void OpenMoverProv(RequerimientoReglaDto r)
+    {
+        _moverRegla = r;
+        _moverDestino = "";
+        _moverError = null;
+    }
+
+    private async Task MoverProveedorAsync()
+    {
+        if (_moverRegla is not { } r) { return; }
+        var destino = _cfgReglas.Where(x => CondSig(x) == _moverDestino).ToList();
+        if (destino.Count == 0 || _moverDestino == CondSig(r)) { _moverError = "Elige la regla destino."; return; }
+        if (destino.Any(x => x.ProveedorId == r.ProveedorId)) { _moverError = "Ese proveedor ya esta en la regla destino."; return; }
+        var cond = destino[0].Condiciones.Select(c => new ReglaCondicion(c.Dimension, c.Valor)).ToList();
+        _busy = true;
+        _moverError = null;
+        try
+        {
+            var saved = await ConfigSvc.SaveReglaAsync(new SaveReglaRequest(
+                r.Id, cond, r.ProveedorId, r.Prioridad, r.Activo, r.VigenciaDias, r.SubcategoriaCotizacionId, r.SubcategoriaCompraId));
+            if (saved is null) { _moverError = "No se pudo mover el proveedor (la regla ya no existe)."; return; }
+            _msg = $"{r.ProveedorNombre ?? "Proveedor"} movido a: {CondicionesTexto(destino[0])}.";
+            _moverRegla = null;
+            await LoadCfgAvanzadaAsync();
+        }
+        catch (Exception ex) { _moverError = ex.Message; }
+        finally { _busy = false; }
+    }
+
     private async Task DeleteCfgReglaAsync(Guid id)
     {
         _busy = true;
@@ -3724,6 +3846,7 @@ else
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender) { _selfRef = DotNetObjectReference.Create(this); }
+        await RefreshOcFletesGrupoAsync();
         try
         {
             await JS.InvokeVoidAsync("ecorexCdCols.apply", _frozen);
@@ -3827,6 +3950,8 @@ else
         _ocFechaFilter = "";
         _ocMode = "grupo";
         _ocGlobalLoaded = false;
+        _ocFletesSig = "";
+        _ocFletesGrupo = new(ReferenceEqualityComparer.Instance);
         _planReqId = r.Id;
         _planItemId = r.ItemId;
         _planDescripcion = r.Descripcion;
@@ -3855,6 +3980,8 @@ else
         _ocFechaFilter = "";
         _ocMode = "grupo";
         _ocGlobalLoaded = false;
+        _ocFletesSig = "";
+        _ocFletesGrupo = new(ReferenceEqualityComparer.Instance);
         _planReqId = grp[0].Id;
         _planItemId = grp[0].ItemId;
         _planDescripcion = grp[0].Descripcion;

@@ -83,3 +83,29 @@ niveles **Familia > Grupo > Subgrupo** y editor de **cascada fija**.
   columna `subgrupo` en la grilla de REQMAT (lista, filtro Familia+Grupo), descripcion filtrada tambien por
   Subgrupo, campo propio `subgrupo` y mapeo `dyn:subgrupo`. AGRO aun no tiene subgrupos definidos: la tabla
   queda vacia en prod hasta que el usuario los defina (local tiene 3 de ejemplo en TORNILLERIA > Tuercas).
+
+## Ampliacion (2026-12-05): mover proveedor entre reglas, Orden de compra global y fletes
+
+Pedido del usuario tras revisar en local: (1) poder pasar un proveedor a otra regla sin eliminarlo; (2) en el
+planificador, la Orden de compra debe mostrar todos los productos de los proveedores en planificacion; (3) la
+Orden de compra debe mostrar el costo de los fletes si el proveedor lo indico. Ademas el formulario REQMAT
+queda solo con Familia y Grupo (la columna Subgrupo se quito de la grilla; el nivel sigue disponible en la
+matriz y en el contenedor).
+
+- **Mover proveedor** (Matriz de proveedores): boton "Mover" por fila. La MISMA fila-regla toma las condiciones
+  de la regla destino (SaveReglaAsync con su Id) y conserva proceso de cotizacion/compra, prioridad, vigencia,
+  activo y la marca de aprendida. La lista de destinos bloquea las reglas que ya tienen ese proveedor. Sin
+  cambios de servicio ni migracion.
+- **Orden de compra "Todo lo planificado (todos los proveedores)"**: la vista global ya no se limita a los
+  proveedores del articulo abierto; muestra todo lo que esta en planificacion con proveedor y SIN orden emitida
+  (TaskItemId nulo, ni Ejecutado ni Cerrado) de todos los proveedores. Los chips de proveedor filtran.
+- **Fletes en la Orden de compra**: el flete vive en la oferta (requerimientos.cotizacion_fletes) y la division
+  no guarda de que oferta salio, asi que `OcFletes.Asignar` lo resuelve por producto + proveedor: primero la
+  oferta con el MISMO precio de la linea (la mas reciente), si no la mas reciente de ese proveedor. Por unidad =
+  monto x cantidad; global = se reparte por cantidad entre las lineas que resolvieron a esa oferta (dividir en
+  fechas no duplica el flete; el ultimo absorbe el redondeo). La pestana muestra columna Flete, subtotal de
+  fletes por proveedor y el total general (con IVA y fletes), igual que el comparador (ComprasFiscal: el flete
+  no se grava). La tarea de la orden emitida (GestionarOrdenCompraAsync) suma el flete por linea y agrega
+  "Fletes" al resumen para que diga lo mismo que la pestana.
+- Riesgo conocido: si una oferta con flete global se reparte entre lineas de planificadores distintos, cada
+  vista reparte solo entre las lineas que ve. Caso raro; se acepta.

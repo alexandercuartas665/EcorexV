@@ -81,6 +81,9 @@ public sealed record RequerimientoHijoDto(
     public decimal Total => Subtotal;
 }
 
+/// <summary>Linea para calcular su flete en la Orden de compra: producto (item o descripcion), proveedor, precio y cantidad.</summary>
+public sealed record OcFleteConsulta(Guid? ItemId, string? Descripcion, Guid ProveedorId, decimal Precio, decimal Cantidad);
+
 /// <summary>Una linea planificada (hijo) con proveedor asignado, aplanada con el producto/necesidad
 /// de origen y el contacto del proveedor, para la vista "Orden de compra: todo por proveedor" que
 /// cruza TODAS las necesidades del tenant (no solo el grupo abierto).</summary>
@@ -106,12 +109,14 @@ public sealed record OcProveedorLineaDto(
     // Ola A fiscal: IvaPct ya resuelto (nunca null). Descuento por % o valor.
     decimal IvaPct = ComprasFiscal.IvaDefault,
     decimal? DescuentoPct = null,
-    decimal? DescuentoValor = null)
+    decimal? DescuentoValor = null,
+    // Punto #4: flete de la linea (monto ya resuelto desde la oferta del proveedor; ver OcFletes). 0 = sin flete.
+    decimal Flete = 0m)
 {
     /// <summary>Subtotal = Cantidad * PrecioUnitario (antes de descuento e IVA).</summary>
     public decimal Total => Cantidad * PrecioUnitario;
-    /// <summary>Desglose fiscal de la linea de la OC. Fuente unica: ComprasFiscal.</summary>
-    public LineaFiscal Fiscal => ComprasFiscal.Calcular(PrecioUnitario, Cantidad, IvaPct, DescuentoPct, DescuentoValor);
+    /// <summary>Desglose fiscal de la linea de la OC (incluye el flete). Fuente unica: ComprasFiscal.</summary>
+    public LineaFiscal Fiscal => ComprasFiscal.Calcular(PrecioUnitario, Cantidad, IvaPct, DescuentoPct, DescuentoValor, Flete);
     /// <summary>Total con IVA y descuento (lo que cuesta la linea en la orden de compra).</summary>
     public decimal TotalConIva => Fiscal.Total;
 }
@@ -499,6 +504,9 @@ public interface IRequerimientoService
     /// las necesidades, para la vista "Orden de compra: todo por proveedor". Incluye producto de origen
     /// y contacto del proveedor. Respeta el filtro global por tenant.</summary>
     Task<IReadOnlyList<OcProveedorLineaDto>> GetPlanificadoPorProveedorAsync(CancellationToken ct = default);
+    /// <summary>Flete de cada linea planificada (mismo orden), resuelto desde las ofertas del proveedor. Lo usa la
+    /// pestana Orden de compra para las lineas del planificador abierto (aun sin guardar).</summary>
+    Task<IReadOnlyList<decimal>> CalcularFletesOcAsync(IReadOnlyList<OcFleteConsulta> lineas, CancellationToken ct = default);
 
     // ---- Ola 11: editar los contactos del proveedor desde Requerimientos ----
     /// <summary>Lista los contactos (TerceroContacto) de un proveedor para elegir/editar.</summary>

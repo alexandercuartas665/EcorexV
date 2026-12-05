@@ -479,7 +479,9 @@ public sealed class RequerimientoService : IRequerimientoService
     {
         var s = $" = {f.Subtotal:#,##0.##}";
         if (f.DescuentoMonto > 0) { s += $" - desc {f.DescuentoMonto:#,##0.##}"; }
-        s += $" + IVA {f.IvaPct:#,##0.##}% {f.IvaMonto:#,##0.##} = {f.Total:#,##0.##}";
+        s += $" + IVA {f.IvaPct:#,##0.##}% {f.IvaMonto:#,##0.##}";
+        if (f.Flete > 0) { s += $" + flete {f.Flete:#,##0.##}"; }
+        s += $" = {f.Total:#,##0.##}";
         return s;
     }
 
@@ -723,12 +725,20 @@ public sealed class RequerimientoService : IRequerimientoService
             desc.Append($"Articulos ({lineas.Count}):\n");
             // Totales con la MISMA regla fiscal de la pantalla (ComprasFiscal: descuento + IVA), para que la
             // tarea diga lo mismo que la pestana Orden de compra.
-            decimal subtotal = 0m, descuento = 0m, iva = 0m, total = 0m;
+            // Punto #4: el flete que indico el proveedor (en su oferta) se suma por linea, igual que en la pestana.
+            var fletesOc = await FletesDeLineasAsync(lineas.Select(h =>
+            {
+                var p0 = padreMap.TryGetValue(h.RequerimientoId, out var pp0) ? pp0 : null;
+                return new OcFleteLinea(ClaveProducto(p0?.ItemId, p0?.Descripcion), provId, h.PrecioUnitario, h.Cantidad);
+            }).ToList(), ct);
+            decimal subtotal = 0m, descuento = 0m, iva = 0m, fleteTot = 0m, total = 0m;
+            var iLinea = 0;
             foreach (var h in lineas)
             {
                 var p = padreMap.TryGetValue(h.RequerimientoId, out var pp) ? pp : null;
-                var f = FiscalDe(h);
-                subtotal += f.Subtotal; descuento += f.DescuentoMonto; iva += f.IvaMonto; total += f.Total;
+                var f = ComprasFiscal.Calcular(h.PrecioUnitario, h.Cantidad, h.IvaPct ?? ComprasFiscal.IvaDefault,
+                    h.DescuentoPct, h.DescuentoValor, fletesOc[iLinea++]);
+                subtotal += f.Subtotal; descuento += f.DescuentoMonto; iva += f.IvaMonto; fleteTot += f.Flete; total += f.Total;
                 desc.Append($"  - {p?.Descripcion ?? "(producto)"} x {h.Cantidad:#,##0.##} {p?.UnidadMedida}".TrimEnd());
                 if (h.PrecioUnitario > 0) { desc.Append($" @ {h.PrecioUnitario:#,##0.##}{LineaFiscalTexto(f)}"); }
                 if (h.FechaProgramadaCompra is { } fp) { desc.Append($" (compra {fp:yyyy-MM-dd})"); }
@@ -741,7 +751,8 @@ public sealed class RequerimientoService : IRequerimientoService
                 desc.Append($"Subtotal: {subtotal:#,##0.##}\n");
                 if (descuento > 0) { desc.Append($"Descuento: -{descuento:#,##0.##}\n"); }
                 desc.Append($"IVA: {iva:#,##0.##}\n");
-                desc.Append($"Total OC (con IVA): {total:#,##0.##}\n");
+                if (fleteTot > 0) { desc.Append($"Fletes: {fleteTot:#,##0.##}\n"); }
+                desc.Append($"Total OC (con IVA{(fleteTot > 0 ? " y fletes" : "")}): {total:#,##0.##}\n");
             }
 
             var titulo = $"Orden de compra: {provNombre} ({lineas.Count} articulo{(lineas.Count == 1 ? "" : "s")})";
@@ -1673,9 +1684,11 @@ public sealed class RequerimientoService : IRequerimientoService
 
     public async Task<IReadOnlyList<OcProveedorLineaDto>> GetPlanificadoPorProveedorAsync(CancellationToken ct = default)
     {
-        // Todos los hijos planificados CON proveedor del tenant (el filtro global por tenant ya aplica).
+        // Todo lo que esta EN PLANIFICACION con proveedor (aun sin orden de compra emitida), de TODOS los
+        // proveedores del tenant (el filtro global por tenant ya aplica). Lo ya gestionado no se repite aqui.
         var hijos = await _db.RequerimientoCompraHijos.AsNoTracking()
-            .Where(h => h.ProveedorId != null)
+            .Where(h => h.ProveedorId != null && h.TaskItemId == null
+                        && h.Estado != RequerimientoEstado.Ejecutado && h.Estado != RequerimientoEstado.Cerrado)
             .OrderBy(h => h.FechaProgramadaCompra).ToListAsync(ct);
         if (hijos.Count == 0) { return Array.Empty<OcProveedorLineaDto>(); }
 
@@ -1707,8 +1720,17 @@ public sealed class RequerimientoService : IRequerimientoService
         var contactos = new Dictionary<Guid, ProveedorContactoDto?>();
         foreach (var pid in provIds) { contactos[pid] = await GetProveedorContactoAsync(pid, ct); }
 
+        // Punto #4: flete de cada linea desde la oferta del proveedor (reparto entre divisiones de la misma oferta).
+        var fletesLinea = await FletesDeLineasAsync(hijos.Select(h =>
+        {
+            reqMap.TryGetValue(h.RequerimientoId, out var rq0);
+            return new OcFleteLinea(ClaveProducto(rq0?.ItemId, rq0?.Descripcion), h.ProveedorId!.Value, h.PrecioUnitario, h.Cantidad);
+        }).ToList(), ct);
+        var idxLinea = 0;
+
         return hijos.Select(h =>
         {
+            var fleteLinea = fletesLinea[idxLinea++];
             var pid = h.ProveedorId!.Value;
             reqMap.TryGetValue(h.RequerimientoId, out var rq);
             var producto = rq is null
@@ -1726,8 +1748,29 @@ public sealed class RequerimientoService : IRequerimientoService
                 rq?.UnidadMedida,
                 h.Cantidad, h.PrecioUnitario, h.FechaProgramadaCompra,
                 h.CaracteristicasDespacho, h.TiempoEntrega, h.Estado, h.TaskItemId, h.CotizacionTaskItemId,
-                h.IvaPct ?? ComprasFiscal.IvaDefault, h.DescuentoPct, h.DescuentoValor);
+                h.IvaPct ?? ComprasFiscal.IvaDefault, h.DescuentoPct, h.DescuentoValor, fleteLinea);
         }).ToList();
+    }
+
+    public async Task<IReadOnlyList<decimal>> CalcularFletesOcAsync(IReadOnlyList<OcFleteConsulta> lineas, CancellationToken ct = default)
+        => await FletesDeLineasAsync((lineas ?? Array.Empty<OcFleteConsulta>())
+            .Select(l => new OcFleteLinea(ClaveProducto(l.ItemId, l.Descripcion), l.ProveedorId, l.Precio, l.Cantidad)).ToList(), ct);
+
+    // Punto #4: flete por linea de la Orden de compra, resuelto desde las ofertas del proveedor (ver OcFletes).
+    private async Task<IReadOnlyList<decimal>> FletesDeLineasAsync(IReadOnlyList<OcFleteLinea> lineas, CancellationToken ct)
+    {
+        if (lineas.Count == 0) { return Array.Empty<decimal>(); }
+        var fletes = await _config.GetCotizacionFletesAsync(ct);
+        if (fletes.Count == 0) { return new decimal[lineas.Count]; }
+        var claves = lineas.Select(l => l.Clave).Distinct().ToList();
+        var provs = lineas.Select(l => l.ProveedorId).Distinct().ToList();
+        var ofertas = (await _db.RequerimientoCotizaciones.AsNoTracking()
+                .Where(c => claves.Contains(c.ClaveProducto) && provs.Contains(c.ProveedorId) && c.PrecioUnitario > 0m)
+                .Select(c => new { c.Id, c.ClaveProducto, c.ProveedorId, c.PrecioUnitario, c.FechaCotizacion, c.CreatedAt })
+                .ToListAsync(ct))
+            .Select(c => new OcFleteOferta(c.Id, c.ClaveProducto, c.ProveedorId, c.PrecioUnitario, c.FechaCotizacion ?? c.CreatedAt))
+            .ToList();
+        return OcFletes.Asignar(lineas, ofertas, fletes);
     }
 
     public async Task<IReadOnlyList<ProveedorContactoItemDto>> ListContactosAsync(Guid proveedorId, CancellationToken ct = default)

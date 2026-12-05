@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-05 - Compras: mover proveedor entre reglas + Orden de compra global con fletes (rama feat/compras-familia-grupo, ADR-0222 ampliacion)
+
+Agente: ECOREX.compras (Claude Opus 5.5). Sin migracion.
+- **Hecho**: boton "Mover" en la Matriz de proveedores (la fila-regla toma las condiciones de la regla destino y conserva proceso, prioridad, vigencia, activo; bloquea destinos que ya tienen el proveedor). Orden de compra: "Todo lo planificado (todos los proveedores)" muestra lo pendiente en planificacion (sin orden emitida) de TODOS los proveedores. Fletes: OcFletes resuelve el flete de la oferta por producto + proveedor (mismo precio o la mas reciente; por unidad x cantidad; global repartido por cantidad) y la pestana lo muestra por linea, por proveedor y en el total; la tarea emitida tambien lo suma.
+- **Config local AGRO**: la grilla de REQMAT queda solo con Familia y Grupo (se quito la columna subgrupo y el filtro Subgrupo de la descripcion; respaldo en scratchpad grupos/reqmat_items_backup_con_subgrupo.json).
+- **Validado local (5265)**: mover ALEXANDER (PROVEEDOR PRUEBA) de Tuercas+Seguridad a ACERO+Angulo conserva el id/prioridad (devuelto luego por SQL); la regla PRUEBA COTIZACION sale bloqueada ("ya lo tiene"). GUANTES (T00142) con flete global 20.000 de prueba en la oferta: OC muestra flete 20.000 y total 139.000 (igual al comparador); desde CASCO DE SEGURIDAD la vista global muestra GUANTES de otro articulo. Application.Tests: 6 nuevas (OcFletesTests), format OK en archivos tocados.
+- **Siguiente**: integracion + deploy con OK del usuario; en prod la grilla de REQMAT ya debe ir solo con Familia + Grupo.
+
 ## 2026-12-04 - Compras: Grupo de familia en la matriz + lista en cascada por fila en la grilla (rama feat/compras-familia-grupo, ADR-0222)
 
 Agente: ECOREX.compras (Claude Opus 5.5). Sin migracion (enum como int).

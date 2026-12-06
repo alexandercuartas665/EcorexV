@@ -1,0 +1,732 @@
+@* HOJA DE VIDA de un equipo (ADR-0222): escenario con la ilustracion animada del tipo (corre / va lento en
+   intervencion / quieta fuera de servicio), indicadores REALES del historial y QR; a la derecha la ficha tecnica
+   (datos generales + secciones de campos de la estructura), las tablas dinamicas y el historial de intervenciones.
+   Cada operacion corre en su propio scope (MttoRunner). Solo ASCII. *@
+@using Ecorex.Application.Mantenimientos
+@using Ecorex.Domain.Entities
+@inject NavigationManager Nav
+
+<div class="mt-modal-bg" @onclick="CerrarAsync">
+    <div class="mt-dlg ficha" @onclick:stopPropagation="true">
+        @if (_d is null)
+        {
+            <div class="muted" style="padding:40px;">@(_error ?? "Cargando hoja de vida...")</div>
+        }
+        else
+        {
+            var e = _d.Equipo;
+            <div class="ficha-wrap">
+                <div class="stage">
+                    <div class="stage-hero" style="--acc-bg:var(--t-@(e.Tono)-bg);">
+                        <div class="stage-ctrl">
+                            <span class="live @LiveCls(e.Estado)"><i></i>@LiveTxt(e.Estado)</span>
+                            <span class="sp"></span>
+                            <button class="stage-btn" title="@("Pausar / reanudar la animaci\u00f3n")" @onclick="() => _paused = !_paused">@MttoSvg.I(_paused ? "play" : "pause")@(_paused ? "Animar" : "Pausar")</button>
+                            <button class="stage-btn" title="@("Repetir la animaci\u00f3n de entrada")" @onclick="() => _drawKey++">@MttoSvg.I("repeat")</button>
+                        </div>
+                        <div @key="_drawKey" style="display:contents;">@MttoSvg.Ill(e.Ilustracion, e.Tono, MttoFmt.AnimState(e.Estado), draw: true, cls: "ill" + (_paused ? " paused" : ""))</div>
+                        @if (e.Estado == MttoEquipoEstado.EnMantenimiento)
+                        {
+                            <div class="wrench-badge" title="@("Equipo en intervenci\u00f3n")">@MttoSvg.I("wrench")</div>
+                        }
+                    </div>
+                    <div class="stage-meters">
+                        <div class="meter" style="animation-delay:.25s"><div class="l">Intervenciones</div><div class="v">@_d.Intervenciones.Count</div></div>
+                        <div class="meter" style="animation-delay:.32s"><div class="l">Correctivos</div><div class="v" style="color:@(Correctivos > 0 ? "var(--t-rose)" : "inherit")">@Correctivos</div></div>
+                        <div class="meter" style="animation-delay:.39s"><div class="l">D&iacute;as en servicio</div><div class="v">@(DiasServicio is int ds ? ds.ToString("#,##0", MttoFmt.Co) : "-")<small>@(DiasServicio is null ? "" : "d")</small></div></div>
+                        <div class="meter" style="animation-delay:.46s"><div class="l">Costo acumulado</div><div class="v" style="font-size:16px;">@MttoFmt.Dinero(e.CostoTotal)</div></div>
+                        <div class="meter wide" style="animation-delay:.53s">
+                            <svg class="ring" viewBox="0 0 54 54"><circle class="bgc" cx="27" cy="27" r="22" fill="none" stroke-width="6" /><circle class="fgc mt-ring-anim" cx="27" cy="27" r="22" fill="none" stroke-width="6" stroke-linecap="round" transform="rotate(-90 27 27)" style="@RingStyle" /></svg>
+                            <div>
+                                <div class="l" style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);">Mantenimiento preventivo</div>
+                                <div class="v" style="font-size:20px;font-weight:800;">@PctPreventivo.ToString("0", MttoFmt.Co)%</div>
+                                <div class="muted" style="font-size:11.5px;">@Preventivos preventivos &middot; @Correctivos correctivos &middot; &uacute;ltimo @MttoFmt.Fecha(e.UltimaIntervencion)</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="qr-card">
+                        @((MarkupString)Ecorex.Application.Forms.Barcode.QrSvg(Nav.BaseUri + "mantenimientos?equipo=" + e.Id, 64))
+                        <div><div class="t">Etiqueta @e.Codigo</div><div class="s">Escanea para abrir la hoja de vida desde el celular.</div></div>
+                    </div>
+                </div>
+
+                <div class="f-main">
+                    <div class="f-head">
+                        <div class="f-top">
+                            <div class="module-eyebrow"><span class="code" style="font-size:12px;">@e.Codigo</span><span style="letter-spacing:.14em;">@e.Tipo</span></div>
+                            <span class="cd-spacer"></span>
+                            <button class="mt-dlg-x" title="Cerrar" @onclick="CerrarAsync">&times;</button>
+                        </div>
+                        <div class="f-title">@e.Nombre <span class="mt-pill @MttoFmt.EstadoTono(e.Estado)"><i class="d"></i>@MttoFmt.Estado(e.Estado)</span></div>
+                        <div class="f-meta">
+                            <span class="mt-chip"><i style="width:8px;height:8px;border-radius:50%;background:@MttoFmt.ColorDe(e.Cliente);"></i>@e.Cliente@(e.Propio ? " \u00b7 propio" : "")</span>
+                            @if (!string.IsNullOrEmpty(e.Sede) || !string.IsNullOrEmpty(e.Ubicacion))
+                            {
+                                <span class="mt-chip">@MttoSvg.I("mappin")@string.Join(" \u00b7 ", new[] { e.Sede, e.Ubicacion }.Where(s => !string.IsNullOrEmpty(s)))</span>
+                            }
+                            @if (!string.IsNullOrEmpty(e.Marca) || !string.IsNullOrEmpty(e.Modelo))
+                            {
+                                <span class="mt-chip">@MttoSvg.I("tag")@string.Join(" ", new[] { e.Marca, e.Modelo }.Where(s => !string.IsNullOrEmpty(s)))</span>
+                            }
+                            @if (!string.IsNullOrEmpty(e.Serial))
+                            {
+                                <span class="mt-chip">@MttoSvg.I("hash")S/N @e.Serial</span>
+                            }
+                            <span class="mt-chip"><span class="crit c@((int)e.Criticidad)"><i></i><i></i><i></i></span>@MttoFmt.Criticidad(e.Criticidad)</span>
+                            <span class="mt-chip">@if (e.Responsable is null) { @MttoSvg.I("users")<span>Sin responsable</span> } else { <span class="mini-av"><i style="background:@MttoFmt.ColorDe(e.Responsable);width:18px;height:18px;">@MttoFmt.Iniciales(e.Responsable)</i>@e.Responsable</span> }</span>
+                        </div>
+                        <div class="f-actions">
+                            @if (CanEdit)
+                            {
+                                @if (_edit)
+                                {
+                                    <button class="mt-btn mt-btn-primary mt-btn-sm" @onclick="GuardarFichaAsync" disabled="@_busy">@MttoSvg.I("check")Guardar cambios</button>
+                                    <button class="mt-btn mt-btn-sm" @onclick="CancelarEdicion" disabled="@_busy">Cancelar</button>
+                                }
+                                else
+                                {
+                                    <button class="mt-btn mt-btn-sm" @onclick="EmpezarEdicion">@MttoSvg.I("edit")Editar ficha</button>
+                                    <button class="mt-btn mt-btn-sm" @onclick="ReportarFalla">@MttoSvg.I("alert")Reportar falla</button>
+                                    <select class="mt-in" style="height:32px;width:auto;font-size:12.5px;font-weight:600;" title="Cambiar el estado del equipo" value="@e.Estado" @onchange="CambiarEstadoAsync" disabled="@_busy">
+                                        @foreach (var st in Enum.GetValues<MttoEquipoEstado>())
+                                        {
+                                            <option value="@st">@MttoFmt.Estado(st)</option>
+                                        }
+                                    </select>
+                                }
+                            }
+                            @if (!_edit && CanCreate)
+                            {
+                                <button class="mt-btn mt-btn-sm mt-btn-ghost" @onclick="DuplicarAsync" disabled="@_busy" title="Crea una copia con la misma ficha (sin serial ni historial)">@MttoSvg.I("copy")Duplicar</button>
+                            }
+                            @if (!_edit && CanDelete)
+                            {
+                                @if (_confirmDel)
+                                {
+                                    <span class="note" style="padding:4px 10px;align-items:center;">&iquest;Eliminar @e.Codigo?
+                                        <button class="mt-btn mt-btn-sm mt-btn-danger" @onclick="EliminarAsync" disabled="@_busy">S&iacute;, eliminar</button>
+                                        <button class="mt-btn mt-btn-sm" @onclick="() => _confirmDel = false">No</button>
+                                    </span>
+                                }
+                                else
+                                {
+                                    <button class="mt-btn mt-btn-sm mt-btn-ghost" @onclick="() => _confirmDel = true">@MttoSvg.I("trash")Eliminar</button>
+                                }
+                            }
+                        </div>
+                        @if (_error is not null)
+                        {
+                            <div class="note" style="margin-top:10px;background:var(--t-rose-bg);color:var(--t-rose);border-color:transparent;">@MttoSvg.I("alert")@_error</div>
+                        }
+                        <div class="f-tabs">
+                            <button class="f-tab @(_tab == "ficha" ? "on" : null)" @onclick="@(() => _tab = "ficha")">@MttoSvg.I("form")Ficha t&eacute;cnica</button>
+                            <button class="f-tab @(_tab == "tablas" ? "on" : null)" @onclick="@(() => _tab = "tablas")">@MttoSvg.I("table")Tablas <span class="badge-n">@Tablas.Count</span></button>
+                            <button class="f-tab @(_tab == "historial" ? "on" : null)" @onclick="@(() => _tab = "historial")">@MttoSvg.I("history")Historial <span class="badge-n">@_d.Intervenciones.Count</span></button>
+                        </div>
+                    </div>
+
+                    <div class="f-body" @key="_tab">
+                        @if (_tab == "ficha")
+                        {
+                            <div class="sec-grid">
+                                <div class="sec full">
+                                    <div class="sec-h"><span class="muted">@MttoSvg.I("clipboard", 15)</span><h5>Datos generales</h5></div>
+                                    @if (_edit && _de is not null)
+                                    {
+                                        <div class="fgrid">
+                                            <div class="fld w3"><label>Nombre del equipo <span class="req">*</span></label><input class="mt-in" @bind="_de.Nombre" /></div>
+                                            <div class="fld w3"><label>Tipo de equipo</label><div class="mt-in mt-ro">@e.Tipo</div></div>
+                                            <div class="fld"><label>Sede</label><input class="mt-in" @bind="_de.Sede" /></div>
+                                            <div class="fld"><label>Ubicaci&oacute;n</label><input class="mt-in" @bind="_de.Ubicacion" /></div>
+                                            <div class="fld"><label>Serial</label><input class="mt-in" @bind="_de.Serial" /></div>
+                                            <div class="fld"><label>Marca</label><input class="mt-in" list="mt-f-marcas" @bind="_de.Marca" /><datalist id="mt-f-marcas">@foreach (var m in _d.MarcasDelTipo) { <option value="@m.Marca"></option> }</datalist></div>
+                                            <div class="fld"><label>Modelo</label><input class="mt-in" list="mt-f-modelos" @bind="_de.Modelo" /><datalist id="mt-f-modelos">@foreach (var m in ModelosDe(_de.Marca)) { <option value="@m"></option> }</datalist></div>
+                                            <div class="fld"><label>Instalado el</label><input class="mt-in" type="date" @bind="_de.FechaInstalacion" /></div>
+                                            <div class="fld"><label>Estado</label><select class="mt-in" @bind="_de.Estado">@foreach (var st in Enum.GetValues<MttoEquipoEstado>()) { <option value="@st">@MttoFmt.Estado(st)</option> }</select></div>
+                                            <div class="fld"><label>Criticidad</label><div class="chipsel">@foreach (var c in new[] { MttoCriticidad.Alta, MttoCriticidad.Media, MttoCriticidad.Baja }) { var cc = c; <button type="button" class="@(_de.Criticidad == cc ? "on" : null)" @onclick="() => _de.Criticidad = cc">@MttoFmt.Criticidad(cc)</button> }</div></div>
+                                            <div class="fld"><label>Responsable</label><select class="mt-in" @bind="_de.ResponsableId"><option value="">Sin responsable</option>@foreach (var u in Usuarios) { <option value="@u.Id">@u.Nombre</option> }</select></div>
+                                            <div class="fld w6"><label>Notas</label><textarea class="mt-in" rows="2" @bind="_de.Notas"></textarea></div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="kv">
+                                            @Kv("Cliente", e.Cliente + (e.Propio ? " (propio)" : ""))
+                                            @Kv("Tipo de equipo", e.Tipo)
+                                            @Kv("Sede", e.Sede)
+                                            @Kv("Ubicaci\u00f3n", e.Ubicacion)
+                                            @Kv("Marca", e.Marca)
+                                            @Kv("Modelo", e.Modelo)
+                                            @Kv("Serial", e.Serial)
+                                            @Kv("Instalado el", e.FechaInstalacion is null ? null : MttoFmt.Fecha(e.FechaInstalacion))
+                                            @Kv("Responsable", e.Responsable)
+                                            @Kv("Criticidad", MttoFmt.Criticidad(e.Criticidad))
+                                            @if (!string.IsNullOrEmpty(_d.Notas))
+                                            {
+                                                <div style="grid-column:span 2;"><div class="k">Notas</div><div class="v" style="white-space:pre-wrap;font-weight:500;">@_d.Notas</div></div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                                @foreach (var s in SeccionesCampos)
+                                {
+                                    <div class="sec @(s.Campos.Count > 6 ? "full" : null)">
+                                        <div class="sec-h">
+                                            <span class="muted">@MttoSvg.I(s.Ambito == MttoBloqueAmbito.Grilla ? "columns" : "form", 15)</span>
+                                            <h5>@s.Nombre</h5>
+                                            @if (s.Ambito == MttoBloqueAmbito.Biblioteca)
+                                            {
+                                                <span style="font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--t-blue-bg);color:var(--t-blue);display:inline-flex;gap:4px;align-items:center;" title="Bloque de la biblioteca: su estructura se comparte con otros tipos de equipo">@MttoSvg.I("link", 11)Bloque compartido</span>
+                                            }
+                                            <span class="sp"></span>
+                                        </div>
+                                        @if (s.Campos.Count == 0)
+                                        {
+                                            <div class="muted" style="font-size:12.5px;">Esta secci&oacute;n a&uacute;n no tiene campos. Agr&eacute;galos en Configuraci&oacute;n.</div>
+                                        }
+                                        else if (_edit)
+                                        {
+                                            <div class="fgrid">
+                                                @foreach (var c in s.Campos)
+                                                {
+                                                    var cc = c;
+                                                    <div class="fld @(s.Campos.Count <= 6 || cc.Type is "MultiSelect" or "Text" ? "w3" : null)">
+                                                        <label>@cc.Label@if (cc.Required) { <span class="req">*</span> }@if (cc.Type == "Calculated") { <span class="tag-dyn">&fnof;x</span> }</label>
+                                                        <MttoCampoInput Campo="cc" Usuarios="Usuarios" Value="@_vals.GetValueOrDefault(cc.Id)" ValueChanged="v => _vals[cc.Id] = v" />
+                                                    </div>
+                                                }
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="kv">
+                                                @foreach (var c in s.Campos)
+                                                {
+                                                    var txt = MttoFmt.Valor(c, s.Valores.GetValueOrDefault(c.Id), UsuariosDic);
+                                                    <div>
+                                                        <div class="k">@c.Label@if (c.Type == "Calculated") { <span class="tag-dyn" style="margin-left:4px;" title="@("Calculado: " + c.Formula)">&fnof;x</span> }</div>
+                                                        @if (c.Type == "Url" && !string.IsNullOrEmpty(txt))
+                                                        {
+                                                            <div class="v"><a href="@txt" target="_blank" rel="noopener">@txt</a></div>
+                                                        }
+                                                        else
+                                                        {
+                                                            <div class="v @(string.IsNullOrEmpty(txt) ? "empty" : null)">@(string.IsNullOrEmpty(txt) ? "\u2014" : txt)</div>
+                                                        }
+                                                    </div>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else if (_tab == "tablas")
+                        {
+                            @if (Tablas.Count == 0)
+                            {
+                                <div class="note">@MttoSvg.I("table")La estructura de este tipo de equipo no tiene tablas din&aacute;micas. Agr&eacute;galas en Configuraci&oacute;n (componentes, lecturas, repuestos...).</div>
+                            }
+                            @foreach (var t in Tablas)
+                            {
+                                var tt = t;
+                                var filas = _filas[tt.BloqueId];
+                                <div class="sec" style="margin-bottom:14px;">
+                                    <div class="sec-h">
+                                        <span class="muted">@MttoSvg.I("table", 15)</span><h5>@tt.Nombre</h5>
+                                        @if (tt.Ambito == MttoBloqueAmbito.Biblioteca)
+                                        {
+                                            <span style="font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--t-blue-bg);color:var(--t-blue);display:inline-flex;gap:4px;align-items:center;">@MttoSvg.I("link", 11)Bloque compartido</span>
+                                        }
+                                        <span class="muted" style="font-size:12px;">@filas.Count fila@(filas.Count == 1 ? "" : "s")</span>
+                                        <span class="sp"></span>
+                                        @if (CanEdit && _dirty.Contains(tt.BloqueId))
+                                        {
+                                            <button class="mt-btn mt-btn-sm" @onclick="() => DescartarTabla(tt)" disabled="@_busy">Descartar</button>
+                                            <button class="mt-btn mt-btn-primary mt-btn-sm" @onclick="() => GuardarTablaAsync(tt)" disabled="@_busy">@MttoSvg.I("check")Guardar tabla</button>
+                                        }
+                                    </div>
+                                    @if (tt.Campos.Count == 0)
+                                    {
+                                        <div class="muted" style="font-size:12.5px;">La tabla a&uacute;n no tiene columnas. Def&iacute;nelas en Configuraci&oacute;n.</div>
+                                    }
+                                    else
+                                    {
+                                        <div style="overflow:auto;">
+                                            <table class="dt">
+                                                <thead><tr>@foreach (var c in tt.Campos) { <th>@c.Label@if (!string.IsNullOrEmpty(c.Unidad)) { <span class="muted"> (@c.Unidad)</span> }</th> }@if (CanEdit) { <th style="width:30px;"></th> }</tr></thead>
+                                                <tbody>
+                                                    @for (var i = 0; i < filas.Count; i++)
+                                                    {
+                                                        var fila = filas[i];
+                                                        var idx = i;
+                                                        <tr>
+                                                            @foreach (var c in tt.Campos)
+                                                            {
+                                                                var cc = c;
+                                                                @if (CanEdit && !MttoCampos.EsNoEditable(cc.Type))
+                                                                {
+                                                                    <td><MttoCampoInput Campo="cc" Compact="true" Usuarios="Usuarios" Value="@fila.GetValueOrDefault(cc.FieldKey)" ValueChanged="v => SetCelda(tt.BloqueId, fila, cc.FieldKey, v)" /></td>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <td class="ro">@MttoFmt.Valor(cc, fila.GetValueOrDefault(cc.FieldKey), UsuariosDic)</td>
+                                                                }
+                                                            }
+                                                            @if (CanEdit)
+                                                            {
+                                                                <td><button class="rm" title="Quitar fila" @onclick="() => QuitarFila(tt.BloqueId, idx)">&times;</button></td>
+                                                            }
+                                                        </tr>
+                                                    }
+                                                    @if (filas.Count == 0)
+                                                    {
+                                                        <tr><td colspan="@(tt.Campos.Count + 1)" class="ro muted">Sin filas.</td></tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        @if (CanEdit)
+                                        {
+                                            <button class="add-inline dt-add" @onclick="() => AgregarFila(tt.BloqueId)">@MttoSvg.I("plus")Agregar fila</button>
+                                        }
+                                    }
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="hist-top">
+                                <div class="hk"><div class="l">Intervenciones</div><div class="v">@_d.Intervenciones.Count</div></div>
+                                <div class="hk"><div class="l">Correctivos</div><div class="v" style="color:var(--t-rose);">@Correctivos</div></div>
+                                <div class="hk"><div class="l">Horas t&eacute;cnicas</div><div class="v">@_d.Intervenciones.Sum(x => x.Horas ?? 0).ToString("#,##0.#", MttoFmt.Co) h</div></div>
+                                <div class="hk"><div class="l">Costo acumulado</div><div class="v">@MttoFmt.Dinero(_d.Intervenciones.Sum(x => x.Costo ?? 0))</div></div>
+                                <div class="hk"><div class="l">Costo por mes &middot; <span style="color:var(--t-rose);">correctivo</span></div>@CostChart()</div>
+                            </div>
+                            <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;">
+                                <div class="chipsel">
+                                    <button class="@(_hFiltro is null ? "on" : null)" @onclick="() => _hFiltro = null">Todos</button>
+                                    @foreach (var t in Enum.GetValues<MttoIntervencionTipo>())
+                                    {
+                                        var tt = t;
+                                        <button class="@(_hFiltro == tt ? "on" : null)" @onclick="() => _hFiltro = tt">@MttoFmt.Intervencion(tt)</button>
+                                    }
+                                </div>
+                                <span class="cd-spacer"></span>
+                                @if (CanEdit && _iv is null)
+                                {
+                                    <button class="mt-btn mt-btn-sm" @onclick="() => NuevaIntervencion(MttoIntervencionTipo.Preventivo, null)">@MttoSvg.I("plus")Registrar intervenci&oacute;n</button>
+                                }
+                            </div>
+                            @if (_iv is not null)
+                            {
+                                <div class="fld-panel">
+                                    <div class="sec-h"><span class="muted">@MttoSvg.I("wrench", 15)</span><h5>@(_iv.Tipo == MttoIntervencionTipo.Correctivo ? "Reportar falla / correctivo" : "Registrar intervenci\u00f3n")</h5></div>
+                                    <div class="fgrid">
+                                        <div class="fld"><label>Fecha <span class="req">*</span></label><input class="mt-in" type="date" @bind="_iv.Fecha" max="@MttoFmt.Hoy().ToString("yyyy-MM-dd")" /></div>
+                                        <div class="fld"><label>Tipo</label><select class="mt-in" @bind="_iv.Tipo">@foreach (var t in Enum.GetValues<MttoIntervencionTipo>()) { <option value="@t">@MttoFmt.Intervencion(t)</option> }</select></div>
+                                        <div class="fld"><label>T&eacute;cnico</label><select class="mt-in" @bind="_iv.TecnicoId"><option value="">Sin t&eacute;cnico</option>@foreach (var u in Usuarios) { <option value="@u.Id">@u.Nombre</option> }</select></div>
+                                        <div class="fld w6"><label>T&iacute;tulo <span class="req">*</span></label><input class="mt-in" @bind="_iv.Titulo" placeholder="Ej: Cambio de rodamientos lado acople" /></div>
+                                        <div class="fld w6"><label>Descripci&oacute;n</label><textarea class="mt-in" rows="3" @bind="_iv.Descripcion" placeholder="Hallazgos, trabajo realizado, repuestos..."></textarea></div>
+                                        <div class="fld"><label>Horas</label><div class="unit"><input class="mt-in" type="number" step="0.5" min="0" @bind="_iv.Horas" /><span>h</span></div></div>
+                                        <div class="fld"><label>Costo</label><div class="unit"><input class="mt-in" type="number" step="1" min="0" @bind="_iv.Costo" /><span>$</span></div></div>
+                                        <div class="fld"><label>Actividad del tablero</label><input class="mt-in" @bind="_iv.TaskNumber" placeholder="Ej: ACT-0123" /></div>
+                                        <div class="fld w3"><label>Dejar el equipo en estado</label><select class="mt-in" @bind="_iv.NuevoEstado"><option value="">(sin cambio)</option>@foreach (var st in Enum.GetValues<MttoEquipoEstado>()) { <option value="@st">@MttoFmt.Estado(st)</option> }</select></div>
+                                    </div>
+                                    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+                                        <button class="mt-btn mt-btn-sm" @onclick="() => _iv = null" disabled="@_busy">Cancelar</button>
+                                        <button class="mt-btn mt-btn-primary mt-btn-sm" @onclick="GuardarIntervencionAsync" disabled="@_busy">@MttoSvg.I("check")Guardar en el historial</button>
+                                    </div>
+                                </div>
+                            }
+                            @if (HistFiltrado.Count == 0)
+                            {
+                                <div class="muted" style="padding:16px 4px;">Sin intervenciones registradas@(_hFiltro is null ? "" : " de este tipo").</div>
+                            }
+                            <div class="tl">
+                                @foreach (var x in HistFiltrado)
+                                {
+                                    var xx = x;
+                                    <div class="tl-it">
+                                        <span class="tl-dot" style="background:var(--@MttoFmt.IntervencionTono(xx.Tipo));"></span>
+                                        <div class="tl-h">
+                                            <span class="mt-pill @MttoFmt.IntervencionTono(xx.Tipo)">@MttoFmt.Intervencion(xx.Tipo)</span>
+                                            <b>@xx.Titulo</b>
+                                            <span class="sp"></span>
+                                            <span class="muted" style="font-size:12px;">@MttoFmt.Fecha(xx.Fecha)</span>
+                                            @if (CanEdit)
+                                            {
+                                                <button class="rm" style="border:0;background:transparent;color:var(--ink-3);cursor:pointer;" title="Quitar del historial" @onclick="() => EliminarIntervencionAsync(xx)">&times;</button>
+                                            }
+                                        </div>
+                                        @if (!string.IsNullOrEmpty(xx.Descripcion))
+                                        {
+                                            <div class="tl-d" style="white-space:pre-wrap;">@xx.Descripcion</div>
+                                        }
+                                        <div class="tl-f">
+                                            @if (xx.Tecnico is not null)
+                                            {
+                                                <span class="mini-av"><i style="background:@MttoFmt.ColorDe(xx.Tecnico);width:20px;height:20px;">@MttoFmt.Iniciales(xx.Tecnico)</i>@xx.Tecnico</span>
+                                            }
+                                            @if (xx.Horas is decimal h)
+                                            {
+                                                <span>@MttoSvg.I("clock", 11) <b>@h.ToString("#,##0.#", MttoFmt.Co) h</b></span>
+                                            }
+                                            @if (xx.Costo is decimal co && co > 0)
+                                            {
+                                                <span>@MttoSvg.I("dollar", 11) <b>@MttoFmt.Dinero(co)</b></span>
+                                            }
+                                            @if (!string.IsNullOrEmpty(xx.TaskNumber))
+                                            {
+                                                <span>Actividad <span class="task-badge">@xx.TaskNumber</span></span>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Guid EquipoId { get; set; }
+    [Parameter, EditorRequired] public MttoRunner Runner { get; set; } = default!;
+    [Parameter] public IReadOnlyList<MttoOpcionDto> Usuarios { get; set; } = Array.Empty<MttoOpcionDto>();
+    [Parameter] public bool CanEdit { get; set; }
+    [Parameter] public bool CanCreate { get; set; }
+    [Parameter] public bool CanDelete { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+    [Parameter] public EventCallback<Guid> OnOpenEquipo { get; set; }
+    [Parameter] public EventCallback<string> OnToast { get; set; }
+
+    private sealed class DatosEdit
+    {
+        public string Nombre { get; set; } = string.Empty;
+        public string? Sede { get; set; }
+        public string? Ubicacion { get; set; }
+        public string? Marca { get; set; }
+        public string? Modelo { get; set; }
+        public string? Serial { get; set; }
+        public MttoEquipoEstado Estado { get; set; }
+        public MttoCriticidad Criticidad { get; set; }
+        public string? ResponsableId { get; set; }
+        public DateOnly? FechaInstalacion { get; set; }
+        public string? Notas { get; set; }
+    }
+
+    private sealed class IntervencionEdit
+    {
+        public DateOnly Fecha { get; set; }
+        public MttoIntervencionTipo Tipo { get; set; }
+        public string? Titulo { get; set; }
+        public string? Descripcion { get; set; }
+        public string? TecnicoId { get; set; }
+        public decimal? Horas { get; set; }
+        public decimal? Costo { get; set; }
+        public string? TaskNumber { get; set; }
+        public string? NuevoEstado { get; set; }
+    }
+
+    private MttoEquipoDetalleDto? _d;
+    private Guid _cargado;
+    private string _tab = "ficha";
+    private bool _edit;
+    private bool _busy;
+    private bool _paused;
+    private bool _confirmDel;
+    private int _drawKey;
+    private string? _error;
+    private DatosEdit? _de;
+    private Dictionary<Guid, string?> _vals = new();
+    private Dictionary<Guid, List<Dictionary<string, string?>>> _filas = new();
+    private readonly HashSet<Guid> _dirty = new();
+    private MttoIntervencionTipo? _hFiltro;
+    private IntervencionEdit? _iv;
+
+    private IReadOnlyDictionary<Guid, string> UsuariosDic => Usuarios.ToDictionary(u => u.Id, u => u.Nombre);
+
+    private IReadOnlyList<MttoFichaSeccionDto> SeccionesCampos =>
+        _d?.Secciones.Where(s => s.Kind == MttoBloqueKind.Campos && (s.Ambito != MttoBloqueAmbito.Grilla || s.Campos.Count > 0)).ToList()
+        ?? new List<MttoFichaSeccionDto>();
+
+    private IReadOnlyList<MttoFichaSeccionDto> Tablas =>
+        _d?.Secciones.Where(s => s.Kind == MttoBloqueKind.Tabla).ToList() ?? new List<MttoFichaSeccionDto>();
+
+    private int Correctivos => _d?.Intervenciones.Count(x => x.Tipo == MttoIntervencionTipo.Correctivo) ?? 0;
+
+    private int Preventivos => _d?.Intervenciones.Count(x => x.Tipo == MttoIntervencionTipo.Preventivo) ?? 0;
+
+    private decimal PctPreventivo => Preventivos + Correctivos == 0 ? 0 : Math.Round(100m * Preventivos / (Preventivos + Correctivos), 0);
+
+    private int? DiasServicio => _d?.Equipo.FechaInstalacion is DateOnly f ? Math.Max(0, MttoFmt.Hoy().DayNumber - f.DayNumber) : null;
+
+    private string RingStyle
+    {
+        get
+        {
+            var c = 2 * Math.PI * 22;
+            var off = c * (1 - (double)PctPreventivo / 100);
+            var ci = System.Globalization.CultureInfo.InvariantCulture;
+            return $"--c:{c.ToString("0.0", ci)};stroke-dasharray:{c.ToString("0.0", ci)};stroke-dashoffset:{off.ToString("0.0", ci)}";
+        }
+    }
+
+    private List<MttoIntervencionDto> HistFiltrado =>
+        _d?.Intervenciones.Where(x => _hFiltro is null || x.Tipo == _hFiltro).ToList() ?? new List<MttoIntervencionDto>();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_cargado == EquipoId) { return; }
+        _cargado = EquipoId;
+        _tab = "ficha";
+        _edit = false;
+        _iv = null;
+        _confirmDel = false;
+        await CargarAsync();
+    }
+
+    private async Task CargarAsync()
+    {
+        _error = null;
+        _d = await Runner.Run(s => s.GetEquipoAsync(EquipoId));
+        if (_d is null) { _error = "El equipo no existe o fue eliminado."; return; }
+        _filas = Tablas.ToDictionary(t => t.BloqueId, t => t.Filas.Select(f => new Dictionary<string, string?>(f.Celdas)).ToList());
+        _dirty.Clear();
+        _drawKey++;
+    }
+
+    private static RenderFragment Kv(string label, string? value) => __builder =>
+    {
+        <div><div class="k">@label</div><div class="v @(string.IsNullOrEmpty(value) ? "empty" : null)">@(string.IsNullOrEmpty(value) ? "\u2014" : value)</div></div>
+    };
+
+    private static string LiveCls(MttoEquipoEstado e) => e switch
+    {
+        MttoEquipoEstado.FueraDeServicio => "off",
+        MttoEquipoEstado.EnMantenimiento or MttoEquipoEstado.EnObservacion => "warn",
+        _ => string.Empty
+    };
+
+    private static string LiveTxt(MttoEquipoEstado e) => e switch
+    {
+        MttoEquipoEstado.FueraDeServicio => "Detenido",
+        MttoEquipoEstado.EnMantenimiento => "En intervenci\u00f3n",
+        MttoEquipoEstado.EnObservacion => "En observaci\u00f3n",
+        _ => "En operaci\u00f3n"
+    };
+
+    private IEnumerable<string> ModelosDe(string? marca) =>
+        _d?.MarcasDelTipo.FirstOrDefault(m => string.Equals(m.Marca, marca, StringComparison.OrdinalIgnoreCase))?.Modelos ?? Enumerable.Empty<string>();
+
+    private MarkupString CostChart()
+    {
+        var hoy = MttoFmt.Hoy();
+        var meses = Enumerable.Range(0, 12).Select(i => hoy.AddMonths(i - 11)).Select(d => (d.Year, d.Month)).ToList();
+        var datos = meses.Select(m =>
+        {
+            var del = _d!.Intervenciones.Where(x => x.Fecha.Year == m.Year && x.Fecha.Month == m.Month).ToList();
+            return (m.Month, Total: del.Sum(x => x.Costo ?? 0), Corr: del.Where(x => x.Tipo == MttoIntervencionTipo.Correctivo).Sum(x => x.Costo ?? 0));
+        }).ToList();
+        var mx = Math.Max(1m, datos.Max(x => x.Total));
+        var sb = new System.Text.StringBuilder("<svg viewBox=\"0 0 268 56\" preserveAspectRatio=\"none\">");
+        var letras = "EFMAMJJASOND";
+        for (var k = 0; k < datos.Count; k++)
+        {
+            var (mes, total, corr) = datos[k];
+            var hh = Math.Max(1, (int)Math.Round(total / mx * 40));
+            var hc = (int)Math.Round(corr / mx * 40);
+            var x = k * 22 + 4;
+            sb.Append($"<rect x=\"{x}\" y=\"{46 - hh}\" width=\"14\" height=\"{hh}\" rx=\"3\" fill=\"var(--surface-3)\"><animate attributeName=\"height\" from=\"0\" to=\"{hh}\" dur=\".6s\" fill=\"freeze\"/><animate attributeName=\"y\" from=\"46\" to=\"{46 - hh}\" dur=\".6s\" fill=\"freeze\"/><title>{MttoFmt.Dinero(total)}</title></rect>");
+            if (hc > 0) { sb.Append($"<rect x=\"{x}\" y=\"{46 - hc}\" width=\"14\" height=\"{hc}\" rx=\"3\" fill=\"var(--t-rose)\" opacity=\".75\"/>"); }
+            sb.Append($"<text x=\"{x + 7}\" y=\"54\" font-size=\"6.5\" text-anchor=\"middle\" fill=\"var(--ink-3)\">{letras[mes - 1]}</text>");
+        }
+        sb.Append("</svg>");
+        return new MarkupString(sb.ToString());
+    }
+
+    // ---------------- Edicion de la ficha ----------------
+    private void EmpezarEdicion()
+    {
+        if (_d is null) { return; }
+        var e = _d.Equipo;
+        _de = new DatosEdit
+        {
+            Nombre = e.Nombre, Sede = e.Sede, Ubicacion = e.Ubicacion, Marca = e.Marca, Modelo = e.Modelo, Serial = e.Serial,
+            Estado = e.Estado, Criticidad = e.Criticidad, ResponsableId = e.ResponsableId?.ToString(), FechaInstalacion = e.FechaInstalacion,
+            Notas = _d.Notas
+        };
+        _vals = SeccionesCampos.SelectMany(s => s.Campos.Select(c => (c, v: s.Valores.GetValueOrDefault(c.Id))))
+            .ToDictionary(x => x.c.Id, x => x.v);
+        _error = null;
+        _edit = true;
+        _tab = "ficha";
+    }
+
+    private void CancelarEdicion()
+    {
+        _edit = false;
+        _error = null;
+    }
+
+    private async Task GuardarFichaAsync()
+    {
+        if (_d is null || _de is null || _busy) { return; }
+        _busy = true;
+        try
+        {
+            var editables = SeccionesCampos.SelectMany(s => s.Campos).Where(c => !MttoCampos.EsNoEditable(c.Type)).Select(c => c.Id).ToHashSet();
+            var datos = new MttoEquipoDatos(_de.Nombre, _d.Equipo.TipoId, _d.Equipo.ClienteId, _de.Sede, _de.Ubicacion, _de.Marca, _de.Modelo, _de.Serial,
+                _de.Estado, _de.Criticidad, Guid.TryParse(_de.ResponsableId, out var rid) ? rid : null, _de.FechaInstalacion, _de.Notas);
+            var req = new ActualizarEquipoRequest(_d.Equipo.Id, _d.Version, datos,
+                _vals.Where(kv => editables.Contains(kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value));
+            var r = await Runner.Run(s => s.ActualizarEquipoAsync(req));
+            if (!r.Ok) { _error = r.Error; return; }
+            _edit = false;
+            await CargarAsync();
+            await OnChanged.InvokeAsync();
+            await OnToast.InvokeAsync("Ficha de " + _d?.Equipo.Codigo + " guardada.");
+        }
+        finally { _busy = false; }
+    }
+
+    // ---------------- Tablas ----------------
+    private void SetCelda(Guid bloqueId, Dictionary<string, string?> fila, string key, string? v)
+    {
+        fila[key] = v;
+        _dirty.Add(bloqueId);
+    }
+
+    private void AgregarFila(Guid bloqueId)
+    {
+        _filas[bloqueId].Add(new Dictionary<string, string?>());
+        _dirty.Add(bloqueId);
+    }
+
+    private void QuitarFila(Guid bloqueId, int idx)
+    {
+        _filas[bloqueId].RemoveAt(idx);
+        _dirty.Add(bloqueId);
+    }
+
+    private void DescartarTabla(MttoFichaSeccionDto t)
+    {
+        _filas[t.BloqueId] = t.Filas.Select(f => new Dictionary<string, string?>(f.Celdas)).ToList();
+        _dirty.Remove(t.BloqueId);
+        _error = null;
+    }
+
+    private async Task GuardarTablaAsync(MttoFichaSeccionDto t)
+    {
+        if (_d is null || _busy) { return; }
+        _busy = true;
+        try
+        {
+            var filas = _filas[t.BloqueId]
+                .Where(f => f.Values.Any(v => !string.IsNullOrWhiteSpace(v)))
+                .Select(f => (IReadOnlyDictionary<string, string?>)f).ToList();
+            var r = await Runner.Run(s => s.GuardarFilasAsync(_d.Equipo.Id, t.BloqueId, filas));
+            if (!r.Ok) { _error = r.Error; return; }
+            await CargarAsync();
+            _tab = "tablas";
+            await OnToast.InvokeAsync("Tabla " + t.Nombre + " guardada.");
+        }
+        finally { _busy = false; }
+    }
+
+    // ---------------- Estado, historial y acciones ----------------
+    private async Task CambiarEstadoAsync(ChangeEventArgs ev)
+    {
+        if (_d is null || _busy || !Enum.TryParse<MttoEquipoEstado>(ev.Value?.ToString(), out var st) || st == _d.Equipo.Estado) { return; }
+        _busy = true;
+        try
+        {
+            var r = await Runner.Run(s => s.CambiarEstadoAsync(_d.Equipo.Id, st));
+            if (!r.Ok) { _error = r.Error; return; }
+            await CargarAsync();
+            await OnChanged.InvokeAsync();
+            await OnToast.InvokeAsync("Estado: " + MttoFmt.Estado(st) + ".");
+        }
+        finally { _busy = false; }
+    }
+
+    private void ReportarFalla() => NuevaIntervencion(MttoIntervencionTipo.Correctivo, MttoEquipoEstado.EnObservacion);
+
+    private void NuevaIntervencion(MttoIntervencionTipo tipo, MttoEquipoEstado? estado)
+    {
+        _tab = "historial";
+        _error = null;
+        _iv = new IntervencionEdit { Fecha = MttoFmt.Hoy(), Tipo = tipo, NuevoEstado = estado?.ToString() };
+    }
+
+    private async Task GuardarIntervencionAsync()
+    {
+        if (_d is null || _iv is null || _busy) { return; }
+        _busy = true;
+        try
+        {
+            MttoEquipoEstado? nuevo = Enum.TryParse<MttoEquipoEstado>(_iv.NuevoEstado, out var ne) ? ne : null;
+            var req = new RegistrarIntervencionRequest(_d.Equipo.Id, _iv.Fecha, _iv.Tipo, _iv.Titulo ?? string.Empty, _iv.Descripcion,
+                Guid.TryParse(_iv.TecnicoId, out var tid) ? tid : null, _iv.Costo, _iv.Horas, _iv.TaskNumber, nuevo);
+            var r = await Runner.Run(s => s.RegistrarIntervencionAsync(req));
+            if (!r.Ok) { _error = r.Error; return; }
+            _iv = null;
+            await CargarAsync();
+            _tab = "historial";
+            await OnChanged.InvokeAsync();
+            await OnToast.InvokeAsync("Intervenci\u00f3n registrada en la hoja de vida.");
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task EliminarIntervencionAsync(MttoIntervencionDto x)
+    {
+        if (_busy) { return; }
+        _busy = true;
+        try
+        {
+            var r = await Runner.Run(s => s.EliminarIntervencionAsync(x.Id));
+            if (!r.Ok) { _error = r.Error; return; }
+            await CargarAsync();
+            _tab = "historial";
+            await OnChanged.InvokeAsync();
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task DuplicarAsync()
+    {
+        if (_d is null || _busy) { return; }
+        _busy = true;
+        try
+        {
+            var r = await Runner.Run(s => s.DuplicarAsync(_d.Equipo.Id));
+            if (!r.Ok) { _error = r.Error; return; }
+            await OnChanged.InvokeAsync();
+            await OnToast.InvokeAsync("Copia creada: " + r.Codigo + ". Completa su serial.");
+            if (r.Id is Guid id) { await OnOpenEquipo.InvokeAsync(id); }
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task EliminarAsync()
+    {
+        if (_d is null || _busy) { return; }
+        _busy = true;
+        try
+        {
+            var r = await Runner.Run(s => s.EliminarEquipoAsync(_d.Equipo.Id));
+            if (!r.Ok) { _error = r.Error; _confirmDel = false; return; }
+            await OnToast.InvokeAsync("Equipo " + _d.Equipo.Codigo + " eliminado.");
+            await OnChanged.InvokeAsync();
+            await OnClose.InvokeAsync();
+        }
+        finally { _busy = false; }
+    }
+
+    private Task CerrarAsync() => _busy ? Task.CompletedTask : OnClose.InvokeAsync();
+}

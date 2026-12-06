@@ -2,6 +2,19 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-05 - Modulo Mantenimientos ola 1 en codigo (rama claude/ecorex-mantenimientos-2f5579, sin version, ADR-0222)
+
+Agente: ECOREX.mantenimientos (Claude Opus 5.5), pedido del usuario ("Pasar a codigo") tras la maqueta. Sin deploy.
+- **Hecho**:
+  - Dominio + EF (dual PG/SQL Server, migracion `AddMantenimientosModule`): 8 tablas `mtto_*` (tipos de equipo, bloques, secciones, campos, equipos, valores EAV, filas de tablas, intervenciones). Filtro global por tenant + soft-delete, `Version` como token de concurrencia, fechas `DateOnly`.
+  - Servicios `IMantenimientoConfigService` (tipos, secciones, biblioteca, campos, plantilla inicial) e `IMantenimientoService` (grilla, ficha, alta, edicion, tablas, estado, duplicar, eliminar, historial). Validacion ANTES de agregar al contexto (bug real hallado por la prueba: un tipo rechazado quedaba rastreado y se guardaba despues).
+  - UI Blazor: `/mantenimientos` (EcxGrid con agrupar por cliente, KPIs por estado, filtros rapidos, busqueda, vista tarjetas), hoja de vida (ilustracion animada, indicadores reales del historial, QR, ficha editable, tablas, historial con "Reportar falla"), asistente Nuevo equipo (cliente -> tipo -> ficha) y `/mantenimientos-config` (tipos, biblioteca de bloques, campos de la grilla). Estilos de la maqueta en `wwwroot/mantenimientos.css` bajo `.mt`.
+  - EcxGrid: parametros nuevos `OnRowClick` y `DefaultGroups` (opcionales, sin cambio para las demas grillas).
+  - Menu: seccion "Mantenimientos" (Equipos + Configuracion) en el arbol canonico y backfill idempotente `EnsureMantenimientosMenuAsync` en todas las vistas; icono `wrench` en MenuIcons.
+  - Pruebas: `MantenimientosModuleTests` (estructura/biblioteca/desvincular, alta+validaciones+tablas+grilla+historial, aislamiento cross-tenant) en PG verde; SQL Server corre en CI.
+- **Verificado** en navegador (puerto 5293, BD copia `ecorex_mtto`): plantilla de ejemplo, asistente, ficha (edicion, tablas, reportar falla con cambio de estado), configuracion de campos, grilla y tarjetas.
+- **Siguiente (ola 2)**: programaciones (fecha -> flujo de proceso -> tablero -> tecnico fijo o coordinador), planeador, documentos del equipo e impresion de hoja de vida/etiqueta QR.
+
 ## 2026-12-05 - Maqueta HTML del modulo Mantenimientos (rama claude/ecorex-mantenimientos-2f5579, sin version)
 
 Agente: ECOREX.mantenimientos (Claude Opus 5.5), pedido del usuario. Solo maqueta, sin codigo .NET ni migracion.

@@ -1,0 +1,340 @@
+@* Asistente NUEVO EQUIPO (ADR-0222): 1) de quien es (cliente del Directorio o propio), 2) tipo de equipo (trae su
+   estructura), 3) ficha tecnica: datos generales + secciones de campos + tablas + campos de la grilla. Crea el
+   equipo en una sola transaccion (CrearEquipoAsync). Solo ASCII. *@
+@using Ecorex.Application.Mantenimientos
+@using Ecorex.Domain.Entities
+
+<div class="mt-modal-bg" @onclick="CerrarAsync">
+    <div class="mt-dlg" @onclick:stopPropagation="true">
+        <div class="mt-dlg-head">
+            <div class="module-icon">@MttoSvg.I("plus")</div>
+            <div><h3>Nuevo equipo</h3><p>Registra un equipo propio o de un cliente y crea su hoja de vida.</p></div>
+            <button class="mt-dlg-x" title="Cerrar" @onclick="CerrarAsync">&times;</button>
+        </div>
+        <div class="wz">
+            <aside class="wz-aside">
+                @for (var i = 0; i < Pasos.Length; i++)
+                {
+                    var idx = i;
+                    var st = idx == _step ? "on" : idx < _step ? "done" : null;
+                    <div class="wz-step @st" @onclick="() => IrA(idx)">
+                        <span class="n">@if (idx < _step) { @MttoSvg.I("check", 13) } else { @(idx + 1) }</span>
+                        <div>@Pasos[idx].Titulo<small>@(idx < _step ? Resumen(idx) : Pasos[idx].Ayuda)</small></div>
+                    </div>
+                }
+                <div class="wz-preview">
+                    @if (Tipo is not null)
+                    {
+                        @MttoSvg.Ill(Tipo.Ilustracion, Tipo.Tono, "run")
+                    }
+                    else
+                    {
+                        <div style="height:130px;display:grid;place-items:center;color:var(--ink-3);">@MttoSvg.I("box", 34)</div>
+                    }
+                    <div class="t">@(string.IsNullOrWhiteSpace(_nombre) ? (Tipo?.Nombre ?? "Equipo sin tipo") : _nombre)</div>
+                    <div class="s">@(_cliente?.Nombre ?? "Sin cliente")</div>
+                </div>
+            </aside>
+            <div class="wz-main">
+                @if (_step == 0)
+                {
+                    <h4>&iquest;De qui&eacute;n es el equipo?</h4>
+                    <p class="hint">Elige el cliente del Directorio o marca que es un equipo propio de la empresa.</p>
+                    <label class="cd-search" style="width:100%;height:40px;">@MttoSvg.I("search")<input placeholder="Buscar cliente por nombre o NIT..." value="@_q" @oninput="BuscarAsync" /></label>
+                    <div class="cli-list">
+                        <div class="cli @(_cliente is not null && _cliente.Id == Guid.Empty ? "on" : null)" @onclick="ElegirPropio">
+                            <span class="lg" style="background:var(--ink);">@MttoFmt.Iniciales(_empresa)</span>
+                            <div style="min-width:0;"><div class="t">@_empresa<span class="own">PROPIO</span></div><div class="s">Equipo de la propia empresa</div></div>
+                        </div>
+                        @foreach (var c in _clientes)
+                        {
+                            var cc = c;
+                            <div class="cli @(_cliente?.Id == cc.Id ? "on" : null)" @onclick="() => ElegirCliente(cc)">
+                                <span class="lg" style="background:@MttoFmt.ColorDe(cc.Nombre);">@MttoFmt.Iniciales(cc.Nombre)</span>
+                                <div style="min-width:0;"><div class="t">@cc.Nombre</div><div class="s">@(cc.Detalle ?? "Directorio")</div></div>
+                            </div>
+                        }
+                    </div>
+                    @if (_clientes.Count == 0 && _q.Length > 0)
+                    {
+                        <div class="muted" style="margin-top:10px;">Sin coincidencias en el Directorio.</div>
+                    }
+                }
+                else if (_step == 1)
+                {
+                    <h4>Tipo de equipo</h4>
+                    <p class="hint">Cada tipo trae su <b>estructura</b>: secciones de campos, tablas din&aacute;micas y bloques compartidos.@if (CanConfig) { <span> Puedes crear tipos nuevos en <a href="mantenimientos-config">Configuraci&oacute;n</a>.</span> }</p>
+                    <div class="grp-tiles">
+                        @foreach (var t in Tipos.Where(t => t.Activo))
+                        {
+                            var tt = t;
+                            var nf = tt.Secciones.Where(s => s.Bloque.Kind == MttoBloqueKind.Campos).Sum(s => s.Bloque.Campos.Count);
+                            var nt = tt.Secciones.Count(s => s.Bloque.Kind == MttoBloqueKind.Tabla);
+                            <div class="gtile @(_tipoId == tt.Id ? "on" : null)" @onclick="() => ElegirTipo(tt)">
+                                <div class="ill">@MttoSvg.Ill(tt.Ilustracion, tt.Tono, "run", mini: true)</div>
+                                <div class="t">@tt.Nombre</div>
+                                <div class="s">@nf campos &middot; @nt tabla@(nt == 1 ? "" : "s")</div>
+                            </div>
+                        }
+                    </div>
+                }
+                else if (Tipo is not null)
+                {
+                    <h4>Ficha t&eacute;cnica &middot; @Tipo.Nombre</h4>
+                    <p class="hint">Los campos salen de la estructura del tipo de equipo. Todo es editable despu&eacute;s desde la hoja de vida.</p>
+                    <div class="form-sec">
+                        <div class="form-sec-h">@MttoSvg.I("clipboard", 15)<h5>Datos generales</h5></div>
+                        <div class="fgrid">
+                            <div class="fld w3"><label>Nombre del equipo <span class="req">*</span></label><input class="mt-in" @bind="_nombre" @bind:event="oninput" placeholder="Ej: @Tipo.Nombre 1" /></div>
+                            <div class="fld"><label>Sede</label><input class="mt-in" @bind="_sede" /></div>
+                            <div class="fld"><label>Ubicaci&oacute;n</label><input class="mt-in" @bind="_ubicacion" /></div>
+                            <div class="fld"><label>Marca</label><input class="mt-in" list="mt-wz-marcas" @bind="_marca" @bind:event="oninput" placeholder="Elegir o escribir" /><datalist id="mt-wz-marcas">@foreach (var m in Tipo.Marcas) { <option value="@m.Marca"></option> }</datalist></div>
+                            <div class="fld"><label>Modelo</label><input class="mt-in" list="mt-wz-modelos" @bind="_modelo" /><datalist id="mt-wz-modelos">@foreach (var m in Tipo.Marcas.Where(m => string.Equals(m.Marca, _marca, StringComparison.OrdinalIgnoreCase)).SelectMany(m => m.Modelos)) { <option value="@m"></option> }</datalist></div>
+                            <div class="fld"><label>Serial</label><input class="mt-in" @bind="_serial" /></div>
+                            <div class="fld"><label>Estado</label><select class="mt-in" @bind="_estado">@foreach (var st in Enum.GetValues<MttoEquipoEstado>()) { <option value="@st">@MttoFmt.Estado(st)</option> }</select></div>
+                            <div class="fld"><label>Instalado el</label><input class="mt-in" type="date" @bind="_instalado" /></div>
+                            <div class="fld"><label>Responsable</label><select class="mt-in" @bind="_responsable"><option value="">Sin responsable</option>@foreach (var u in Usuarios) { <option value="@u.Id">@u.Nombre</option> }</select></div>
+                            <div class="fld w3"><label>Criticidad</label><div class="chipsel">@foreach (var c in new[] { MttoCriticidad.Alta, MttoCriticidad.Media, MttoCriticidad.Baja }) { var cc = c; <button type="button" class="@(_criticidad == cc ? "on" : null)" @onclick="() => _criticidad = cc">@MttoFmt.Criticidad(cc)</button> }</div></div>
+                            <div class="fld w3"><label>Notas</label><input class="mt-in" @bind="_notas" /></div>
+                        </div>
+                    </div>
+                    @foreach (var b in BloquesCampos)
+                    {
+                        <div class="form-sec">
+                            <div class="form-sec-h">
+                                @MttoSvg.I(b.Ambito == MttoBloqueAmbito.Grilla ? "columns" : "form", 15)<h5>@b.Nombre</h5>
+                                @if (b.Ambito == MttoBloqueAmbito.Biblioteca)
+                                {
+                                    <span class="lnk">@MttoSvg.I("link")Bloque compartido</span>
+                                }
+                            </div>
+                            <div class="fgrid">
+                                @foreach (var c in b.Campos)
+                                {
+                                    var cc = c;
+                                    <div class="fld @(cc.Type == "MultiSelect" || cc.Type == "Text" ? "w3" : null)">
+                                        <label>@cc.Label@if (cc.Required) { <span class="req">*</span> }@if (cc.Type == "Calculated") { <span class="tag-dyn">&fnof;x</span> }</label>
+                                        <MttoCampoInput Campo="cc" Usuarios="Usuarios" Value="@ValorCampo(cc)" ValueChanged="v => _vals[cc.Id] = v" />
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                    @foreach (var b in BloquesTabla)
+                    {
+                        var bb = b;
+                        var filas = Filas(bb.Id);
+                        <div class="form-sec">
+                            <div class="form-sec-h">@MttoSvg.I("table", 15)<h5>@bb.Nombre</h5><span class="muted" style="font-size:12px;">opcional</span></div>
+                            @if (bb.Campos.Count == 0)
+                            {
+                                <div class="muted" style="font-size:12.5px;">La tabla a&uacute;n no tiene columnas.</div>
+                            }
+                            else
+                            {
+                                <div style="overflow:auto;">
+                                    <table class="dt">
+                                        <thead><tr>@foreach (var c in bb.Campos) { <th>@c.Label@if (!string.IsNullOrEmpty(c.Unidad)) { <span class="muted"> (@c.Unidad)</span> }</th> }<th style="width:30px;"></th></tr></thead>
+                                        <tbody>
+                                            @for (var i = 0; i < filas.Count; i++)
+                                            {
+                                                var fila = filas[i];
+                                                var idx = i;
+                                                <tr>
+                                                    @foreach (var c in bb.Campos)
+                                                    {
+                                                        var cc = c;
+                                                        @if (MttoCampos.EsNoEditable(cc.Type))
+                                                        {
+                                                            <td class="ro muted">-</td>
+                                                        }
+                                                        else
+                                                        {
+                                                            <td><MttoCampoInput Campo="cc" Compact="true" Usuarios="Usuarios" Value="@fila.GetValueOrDefault(cc.FieldKey)" ValueChanged="v => fila[cc.FieldKey] = v" /></td>
+                                                        }
+                                                    }
+                                                    <td><button class="rm" title="Quitar fila" @onclick="() => filas.RemoveAt(idx)">&times;</button></td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <button class="add-inline dt-add" @onclick="() => filas.Add(new Dictionary<string, string?>())">@MttoSvg.I("plus")Agregar fila</button>
+                            }
+                        </div>
+                    }
+                }
+                @if (_error is not null)
+                {
+                    <div class="note" style="margin-top:12px;background:var(--t-rose-bg);color:var(--t-rose);border-color:transparent;">@MttoSvg.I("alert")@_error</div>
+                }
+            </div>
+        </div>
+        <div class="mt-dlg-foot">
+            <span class="muted" style="font-size:12px;">Paso @(_step + 1) de @Pasos.Length</span>
+            <span class="sp"></span>
+            @if (_step > 0)
+            {
+                <button class="mt-btn" @onclick="() => IrA(_step - 1)" disabled="@_busy">@MttoSvg.I("chevl")Atr&aacute;s</button>
+            }
+            else
+            {
+                <button class="mt-btn" @onclick="CerrarAsync">Cancelar</button>
+            }
+            @if (_step < Pasos.Length - 1)
+            {
+                <button class="mt-btn mt-btn-primary" @onclick="Siguiente" disabled="@(!PuedeSeguir)">Continuar @MttoSvg.I("chevr")</button>
+            }
+            else
+            {
+                <button class="mt-btn mt-btn-primary" @onclick="CrearAsync" disabled="@_busy">@MttoSvg.I("check")Crear equipo</button>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public MttoRunner Runner { get; set; } = default!;
+    [Parameter] public IReadOnlyList<MttoTipoDto> Tipos { get; set; } = Array.Empty<MttoTipoDto>();
+    [Parameter] public IReadOnlyList<MttoOpcionDto> Usuarios { get; set; } = Array.Empty<MttoOpcionDto>();
+    [Parameter] public bool CanConfig { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback<MttoResult> OnCreated { get; set; }
+
+    private static readonly (string Titulo, string Ayuda)[] Pasos =
+    [
+        ("Cliente", "Propio o del Directorio"),
+        ("Tipo de equipo", "Define la ficha t\u00e9cnica"),
+        ("Ficha t\u00e9cnica", "Datos, campos y tablas"),
+    ];
+
+    private int _step;
+    private bool _busy;
+    private string? _error;
+    private string _q = string.Empty;
+    private string _empresa = "Empresa";
+    private IReadOnlyList<MttoOpcionDto> _clientes = Array.Empty<MttoOpcionDto>();
+    private MttoOpcionDto? _cliente;
+    private Guid? _tipoId;
+    private MttoBloqueDto? _grilla;
+    private int _busquedaSeq;
+
+    private string? _nombre, _sede, _ubicacion, _marca, _modelo, _serial, _responsable, _notas;
+    private MttoEquipoEstado _estado = MttoEquipoEstado.Operativo;
+    private MttoCriticidad _criticidad = MttoCriticidad.Media;
+    private DateOnly? _instalado;
+    private readonly Dictionary<Guid, string?> _vals = new();
+    private readonly Dictionary<Guid, List<Dictionary<string, string?>>> _filas = new();
+
+    private MttoTipoDto? Tipo => Tipos.FirstOrDefault(t => t.Id == _tipoId);
+
+    private IReadOnlyList<MttoBloqueDto> BloquesCampos
+    {
+        get
+        {
+            var l = Tipo?.Secciones.Where(s => s.Bloque.Kind == MttoBloqueKind.Campos && s.Bloque.Campos.Count > 0).Select(s => s.Bloque).ToList() ?? new();
+            if (_grilla is not null && _grilla.Campos.Count > 0) { l.Add(_grilla); }
+            return l;
+        }
+    }
+
+    private IReadOnlyList<MttoBloqueDto> BloquesTabla =>
+        Tipo?.Secciones.Where(s => s.Bloque.Kind == MttoBloqueKind.Tabla).Select(s => s.Bloque).ToList() ?? new();
+
+    private bool PuedeSeguir => _step switch { 0 => _cliente is not null, 1 => Tipo is not null, _ => true };
+
+    protected override async Task OnInitializedAsync()
+    {
+        _empresa = await Runner.Run(s => s.NombreEmpresaAsync());
+        _clientes = await Runner.Run(s => s.BuscarClientesAsync(null, 30));
+        _grilla = await Runner.Cfg(s => s.GetBloqueGrillaAsync());
+    }
+
+    private async Task BuscarAsync(ChangeEventArgs e)
+    {
+        _q = e.Value?.ToString() ?? string.Empty;
+        var seq = ++_busquedaSeq;
+        await Task.Delay(250);
+        if (seq != _busquedaSeq) { return; }
+        var q = _q.Trim();
+        _clientes = await Runner.Run(s => s.BuscarClientesAsync(q.Length == 0 ? null : q, 30));
+    }
+
+    private void ElegirPropio() { _cliente = new MttoOpcionDto(Guid.Empty, _empresa); Siguiente(); }
+
+    private void ElegirCliente(MttoOpcionDto c) { _cliente = c; Siguiente(); }
+
+    private void ElegirTipo(MttoTipoDto t)
+    {
+        if (_tipoId != t.Id)
+        {
+            _tipoId = t.Id;
+            _vals.Clear();
+            _filas.Clear();
+        }
+        Siguiente();
+    }
+
+    private string? ValorCampo(MttoCampoDto c)
+    {
+        if (c.Type == "Calculated")
+        {
+            var campos = BloquesCampos.SelectMany(b => b.Campos).ToList();
+            return MttoFmt.Valor(c, MttoCampos.ConCalculados(campos, _vals).GetValueOrDefault(c.Id));
+        }
+        return _vals.GetValueOrDefault(c.Id);
+    }
+
+    private List<Dictionary<string, string?>> Filas(Guid bloqueId)
+    {
+        if (!_filas.TryGetValue(bloqueId, out var l)) { l = new(); _filas[bloqueId] = l; }
+        return l;
+    }
+
+    private string Resumen(int paso) => paso switch
+    {
+        0 => _cliente?.Nombre ?? string.Empty,
+        1 => Tipo?.Nombre ?? string.Empty,
+        _ => _nombre ?? string.Empty,
+    };
+
+    private void IrA(int paso)
+    {
+        if (paso < 0 || paso > _step) { return; }
+        _step = paso;
+        _error = null;
+    }
+
+    private void Siguiente()
+    {
+        if (!PuedeSeguir) { return; }
+        _error = null;
+        if (_step < Pasos.Length - 1) { _step++; }
+    }
+
+    private async Task CrearAsync()
+    {
+        if (Tipo is null || _cliente is null || _busy) { return; }
+        if (string.IsNullOrWhiteSpace(_nombre)) { _error = "Escribe el nombre del equipo."; return; }
+        _busy = true;
+        _error = null;
+        try
+        {
+            var editables = BloquesCampos.SelectMany(b => b.Campos).Where(c => !MttoCampos.EsNoEditable(c.Type)).Select(c => c.Id).ToHashSet();
+            var datos = new MttoEquipoDatos(_nombre.Trim(), Tipo.Id, _cliente.Id == Guid.Empty ? null : _cliente.Id, _sede, _ubicacion, _marca, _modelo, _serial,
+                _estado, _criticidad, Guid.TryParse(_responsable, out var rid) ? rid : null, _instalado, _notas);
+            var filas = _filas.ToDictionary(
+                kv => kv.Key,
+                kv => (IReadOnlyList<IReadOnlyDictionary<string, string?>>)kv.Value
+                    .Where(f => f.Values.Any(v => !string.IsNullOrWhiteSpace(v)))
+                    .Select(f => (IReadOnlyDictionary<string, string?>)f).ToList());
+            var req = new CrearEquipoRequest(datos, _vals.Where(kv => editables.Contains(kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value), filas);
+            var r = await Runner.Run(s => s.CrearEquipoAsync(req));
+            if (!r.Ok) { _error = r.Error; return; }
+            await OnCreated.InvokeAsync(r);
+        }
+        finally { _busy = false; }
+    }
+
+    private Task CerrarAsync() => _busy ? Task.CompletedTask : OnClose.InvokeAsync();
+}

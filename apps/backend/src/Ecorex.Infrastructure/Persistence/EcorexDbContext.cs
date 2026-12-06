@@ -399,6 +399,15 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<CursoAsignacion> CursoAsignaciones => Set<CursoAsignacion>();
     public DbSet<CursoProgreso> CursoProgresos => Set<CursoProgreso>();
     public DbSet<CursoLeccionVista> CursoLeccionVistas => Set<CursoLeccionVista>();
+    // ADR-0222: modulo de Mantenimientos.
+    public DbSet<MttoTipoEquipo> MttoTiposEquipo => Set<MttoTipoEquipo>();
+    public DbSet<MttoBloque> MttoBloques => Set<MttoBloque>();
+    public DbSet<MttoTipoSeccion> MttoTipoSecciones => Set<MttoTipoSeccion>();
+    public DbSet<MttoCampo> MttoCampos => Set<MttoCampo>();
+    public DbSet<MttoEquipo> MttoEquipos => Set<MttoEquipo>();
+    public DbSet<MttoEquipoValor> MttoEquipoValores => Set<MttoEquipoValor>();
+    public DbSet<MttoEquipoFila> MttoEquipoFilas => Set<MttoEquipoFila>();
+    public DbSet<MttoIntervencion> MttoIntervenciones => Set<MttoIntervencion>();
     public DbSet<CursoPregunta> CursoPreguntas => Set<CursoPregunta>();
     public DbSet<CursoIntento> CursoIntentos => Set<CursoIntento>();
     // ADR-0217: modulo Marketing - Estudio de contenido.
@@ -4282,6 +4291,91 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.HasIndex(x => new { x.TenantId, x.LeccionId, x.TenantUserId }).IsUnique();
             b.HasIndex(x => new { x.TenantId, x.CursoId, x.TenantUserId });
             b.HasOne(x => x.Leccion).WithMany().HasForeignKey(x => x.LeccionId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // ADR-0222: modulo de Mantenimientos. Tipo, bloque y equipo son agregados con borrado logico; secciones,
+        // campos, valores y filas viven con su dueno (Cascade). El equipo no arrastra al tipo ni al cliente (Restrict).
+        modelBuilder.Entity<MttoTipoEquipo>(b =>
+        {
+            b.Property(x => x.Nombre).HasMaxLength(120).IsRequired();
+            b.Property(x => x.Ilustracion).HasMaxLength(30).IsRequired();
+            b.Property(x => x.Tono).HasMaxLength(20).IsRequired();
+            b.Property(x => x.MarcasJson).HasColumnType(jsonColumnType);
+            b.HasIndex(x => new { x.TenantId, x.Orden });
+        });
+        modelBuilder.Entity<MttoBloque>(b =>
+        {
+            b.Property(x => x.Nombre).HasMaxLength(120).IsRequired();
+            b.Property(x => x.Descripcion).HasMaxLength(300);
+            b.Property(x => x.Kind).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Ambito).HasConversion<string>().HasMaxLength(20);
+            b.HasIndex(x => new { x.TenantId, x.Ambito });
+        });
+        modelBuilder.Entity<MttoTipoSeccion>(b =>
+        {
+            b.HasIndex(x => new { x.TipoEquipoId, x.Orden });
+            b.HasIndex(x => new { x.TenantId, x.BloqueId });
+            b.HasOne(x => x.TipoEquipo).WithMany(t => t.Secciones).HasForeignKey(x => x.TipoEquipoId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(x => x.Bloque).WithMany().HasForeignKey(x => x.BloqueId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<MttoCampo>(b =>
+        {
+            b.Property(x => x.FieldKey).HasMaxLength(60).IsRequired();
+            b.Property(x => x.Label).HasMaxLength(120).IsRequired();
+            b.Property(x => x.Type).HasMaxLength(20).IsRequired();
+            b.Property(x => x.OptionsJson).HasColumnType(jsonColumnType);
+            b.Property(x => x.Unidad).HasMaxLength(20);
+            b.Property(x => x.Description).HasMaxLength(300);
+            b.HasIndex(x => new { x.TenantId, x.BloqueId, x.FieldKey }).IsUnique();
+            b.HasOne(x => x.Bloque).WithMany(k => k.Campos).HasForeignKey(x => x.BloqueId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<MttoEquipo>(b =>
+        {
+            b.Property(x => x.Codigo).HasMaxLength(20).IsRequired();
+            b.Property(x => x.Nombre).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Sede).HasMaxLength(150);
+            b.Property(x => x.Ubicacion).HasMaxLength(200);
+            b.Property(x => x.Marca).HasMaxLength(80);
+            b.Property(x => x.Modelo).HasMaxLength(80);
+            b.Property(x => x.Serial).HasMaxLength(80);
+            b.Property(x => x.Notas).HasMaxLength(2000);
+            b.Property(x => x.MarcaColor).HasMaxLength(20);
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(30);
+            b.Property(x => x.Criticidad).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Version).IsConcurrencyToken();
+            b.HasIndex(x => new { x.TenantId, x.Codigo }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.ClienteId });
+            b.HasIndex(x => new { x.TenantId, x.TipoEquipoId });
+            b.HasOne(x => x.TipoEquipo).WithMany().HasForeignKey(x => x.TipoEquipoId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne(x => x.Cliente).WithMany().HasForeignKey(x => x.ClienteId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<MttoEquipoValor>(b =>
+        {
+            b.Property(x => x.Value).HasMaxLength(4000);
+            b.HasIndex(x => new { x.TenantId, x.EquipoId, x.CampoId }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.CampoId });
+            b.HasOne(x => x.Equipo).WithMany().HasForeignKey(x => x.EquipoId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(x => x.Campo).WithMany().HasForeignKey(x => x.CampoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<MttoEquipoFila>(b =>
+        {
+            b.Property(x => x.ValoresJson).HasColumnType(jsonColumnType).IsRequired();
+            b.HasIndex(x => new { x.TenantId, x.EquipoId, x.BloqueId, x.Orden });
+            b.HasOne(x => x.Equipo).WithMany().HasForeignKey(x => x.EquipoId).OnDelete(DeleteBehavior.Cascade);
+            // Restrict: SQL Server no admite dos rutas de cascada (equipo y bloque) sobre la misma tabla.
+            b.HasOne(x => x.Bloque).WithMany().HasForeignKey(x => x.BloqueId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<MttoIntervencion>(b =>
+        {
+            b.Property(x => x.Titulo).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Descripcion).HasMaxLength(2000);
+            b.Property(x => x.TecnicoNombre).HasMaxLength(150);
+            b.Property(x => x.TaskNumber).HasMaxLength(20);
+            b.Property(x => x.Tipo).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Costo).HasPrecision(18, 2);
+            b.Property(x => x.Horas).HasPrecision(10, 2);
+            b.HasIndex(x => new { x.TenantId, x.EquipoId, x.Fecha });
+            b.HasOne(x => x.Equipo).WithMany().HasForeignKey(x => x.EquipoId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // ADR-0217: Marketing - Estudio de contenido. Pieza = agregado (borrado logico + Version); sus medios

@@ -76,6 +76,12 @@ public static class MenuCanonicalTree
             Item("Requerimientos de Compra", "requerimientos-compra", "001680"),
             Item("Configuracion de Requerimientos", "requerimientos-config", "001681")),
 
+        // Modulo de Mantenimientos (ADR-0222): equipos propios y de clientes con su hoja de vida. Backfill para BD ya
+        // sembradas: EnsureMantenimientosMenuAsync.
+        Section("Mantenimientos", "mantenimientos-sec", "wrench",
+            Item("Equipos", "mantenimientos"),
+            Item("Configuracion de mantenimientos", "mantenimientos-config")),
+
         // Los cinco catalogos de inventario (000556/000506/000502/000606/000498) viven en UN modulo con
         // tarjetas + modal; sus rutas individuales siguen existiendo pero salen del menu.
         Section("Sistema \u00b7 Inventarios", "inv", "cube",

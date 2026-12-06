@@ -3319,6 +3319,78 @@ public sealed class DatabaseSeeder : IMenuProvisioningService
     public Task EnsureMarketingMenuItemAsync(CancellationToken cancellationToken = default)
         => EnsureMenuItemAfterAsync("cargador-contactos", "marketing", "Estudio de contenido", cancellationToken);
 
+    /// <summary>
+    /// Backfill IDEMPOTENTE del modulo de Mantenimientos (ADR-0222): crea la seccion "Mantenimientos" (slug
+    /// mantenimientos-sec) con sus items "Equipos" y "Configuracion de mantenimientos" en TODAS las vistas de menu de
+    /// TODOS los tenants (incluidas las copias personalizadas) si aun no existen. No duplica: si el usuario movio un
+    /// item a otra seccion, se respeta. Los menus NUEVOS ya lo traen por el arbol canonico.
+    /// </summary>
+    public async Task EnsureMantenimientosMenuAsync(CancellationToken cancellationToken = default)
+    {
+        var views = await _db.MenuViews.IgnoreQueryFilters().OrderBy(v => v.TenantId).ThenBy(v => v.SortOrder).ToListAsync(cancellationToken);
+        var items = new (string Name, string Route)[]
+        {
+            ("Equipos", "mantenimientos"),
+            ("Configuracion de mantenimientos", "mantenimientos-config"),
+        };
+        foreach (var view in views)
+        {
+            var faltan = new List<(string Name, string Route)>();
+            foreach (var it in items)
+            {
+                var existe = await _db.MenuNodes.IgnoreQueryFilters()
+                    .AnyAsync(n => n.MenuViewId == view.Id && n.Route == it.Route && n.Kind == MenuNodeKind.Item, cancellationToken);
+                if (!existe) { faltan.Add(it); }
+            }
+            if (faltan.Count == 0) { continue; }
+
+            var section = await _db.MenuNodes.IgnoreQueryFilters()
+                .FirstOrDefaultAsync(n => n.MenuViewId == view.Id && n.Kind == MenuNodeKind.Section && n.Route == "mantenimientos-sec", cancellationToken);
+            if (section is null)
+            {
+                var maxSort = await _db.MenuNodes.IgnoreQueryFilters()
+                    .Where(n => n.MenuViewId == view.Id && n.ParentId == null)
+                    .Select(n => (int?)n.SortOrder).MaxAsync(cancellationToken) ?? 0;
+                section = new MenuNode
+                {
+                    TenantId = view.TenantId,
+                    MenuViewId = view.Id,
+                    ParentId = null,
+                    Kind = MenuNodeKind.Section,
+                    Name = "Mantenimientos",
+                    IconKey = "wrench",
+                    Route = "mantenimientos-sec",
+                    State = MenuNodeState.Ready,
+                    IsVisible = true,
+                    SortOrder = maxSort + 1
+                };
+                _db.MenuNodes.Add(section);
+                await _db.SaveChangesAsync(cancellationToken); // materializa el Id para los items hijos.
+            }
+
+            var sort = await _db.MenuNodes.IgnoreQueryFilters()
+                .Where(n => n.ParentId == section.Id)
+                .Select(n => (int?)n.SortOrder).MaxAsync(cancellationToken) ?? section.SortOrder;
+            foreach (var (name, route) in faltan)
+            {
+                _db.MenuNodes.Add(new MenuNode
+                {
+                    TenantId = view.TenantId,
+                    MenuViewId = view.Id,
+                    ParentId = section.Id,
+                    Kind = MenuNodeKind.Item,
+                    Name = name,
+                    IconKey = null,
+                    Route = route,
+                    State = MenuNodeState.Ready,
+                    IsVisible = true,
+                    SortOrder = ++sort
+                });
+            }
+            await _db.SaveChangesAsync(cancellationToken);
+        }
+    }
+
     /// <summary>Marca por tenant (TenantConfiguration) de que la plantilla de orden de compra ya se sembro una vez.</summary>
     public const string OrdenCompraTemplateSeedKey = "seed.plantilla_orden_compra";
 

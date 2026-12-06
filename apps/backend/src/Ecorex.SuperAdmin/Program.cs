@@ -448,6 +448,8 @@ if (!app.Environment.IsDevelopment())
         await seeder.EnsureMaquetasMenuItemAsync();
         await seeder.EnsureCerebrosMenuItemAsync();
         await seeder.EnsureFormacionMenuItemAsync();
+        // ADR-0222: seccion "Mantenimientos" (Equipos + Configuracion) en todas las vistas de menu.
+        await seeder.EnsureMantenimientosMenuAsync();
         await seeder.EnsureMarketingMenuItemAsync();
         // Plantilla "Orden de compra" (grupo Compras) una vez por tenant (ADR-0189). Idempotente.
         await seeder.EnsureOrdenCompraTemplateAsync();
@@ -628,6 +630,8 @@ else
     await seeder.EnsureMaquetasMenuItemAsync();
     await seeder.EnsureCerebrosMenuItemAsync();
     await seeder.EnsureFormacionMenuItemAsync();
+    // ADR-0222: seccion "Mantenimientos" (Equipos + Configuracion) en todas las vistas de menu.
+    await seeder.EnsureMantenimientosMenuAsync();
     // ADR-0217: item "Estudio de contenido" (ruta marketing) debajo de "Cargador de contactos".
     await seeder.EnsureMarketingMenuItemAsync();
     // Plantilla "Orden de compra" (grupo Compras) una vez por tenant (ADR-0189). Idempotente.

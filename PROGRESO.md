@@ -2,6 +2,16 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-06 - Compras: Orden de compra al proveedor por flujo (PDF + enlace) y recepcion por linea con reposicion (rama feat/compras-familia-grupo, ADR-0223)
+
+Agente: ECOREX.compras (Claude Opus 5.5). Sin migracion.
+- **Hecho (codigo)**: OC formal con consecutivo propio (OC-0001, prefijo configurable) y formularios sembrados (OC para el PDF + borrador de RECEPCION por linea con clave oculta), mapeo en Configuracion de Requerimientos (`requerimientos.oc`); HOLD anidable de avisos del motor para que el primer paso ya adjunte el PDF; correo del nodo con "Adjuntar PDF del formulario" (IEmailSender con adjuntos); portal anonimo `/orden/{token}` (ver, descargar PDF, confirmar fecha + observacion; token `{oc.enlace}`); verbo REGISTRAR_RECEPCION_OC (lineas completas -> Cerrado, rollup del padre, resumen en bitacora sin repetidos); reposicion ACUMULADA (cada recepcion de la tarea es una entrega, se suman cantidades; al quedar pendientes se siembra el borrador "{tarea}-{n}" solo con lo que falta; Faltante se resuelve con la cantidad completa); token `{form.<campo>_fmt}` con miles es-CO.
+- **Config local AGRO (script en scratchpad oc/gen_oc_flujo.py, dry-run con ROLLBACK)**: formularios OC-COMPRA y REC-COMPRA, plantilla "Orden de Compra AGRO", tablero PRY-0010 RECEPCION DE COMPRAS (Pendiente por recibir / Validar recibo / Recibo aceptado / Recibo con novedades), flujo FLW-OC (avisos WA + correo con PDF, compuerta por la Decision del formulario, regreso por reposicion), subcategoria CAT-06-04 "Orden de compra" como compra_default. Ajustes tras la prueba: los 3 origenes apuntaban su proceso de compra a "CAT-03-01 Contratacion" (sin flujo; el origen gana al default) -> ahora "Orden de compra"; el nodo fin "Compra recibida" cae en la columna "Recibo aceptado" (el paso autonomo que se autocompleta no movia la tarjeta).
+- **Validado local (5265) con PROVEEDOR PRUEBA (OC-0001 / T00147)**: WhatsApp con PDF por la linea COMPRAS (Evolution 201) y correo (SMTP temporal de prueba, ya borrado); enlace por tunel temporal: vista, PDF y confirmacion; camino con novedad (casco 5/8 Faltante -> aviso WA + correo, guantes cerrados, casco pendiente) y regreso por reposicion; camino aceptado (3 lineas y necesidades Cerradas, flujo Completed). Intentos T00145/T00146 archivados.
+- **Puerta (por riesgo, varias areas sin migracion)**: build Release 0 errores; format OK en los archivos tocados; Domain 35, Application 2067, SuperAdmin 388; Integration PG del area 34/34 (WorkflowEngine, NodeNotify, Requerimiento, FormResponse, TaskCore, WorkflowInbox, Rfq; sin SQL Server, va en CI).
+- **Siguiente**: integracion + deploy con OK del usuario; en PROD aplicar la config con backup + dry-run + OK, revisar el proceso de compra de los origenes y la plantilla WA (linea Meta/YCloud: someter solo con OK). Pendiente probar en vivo el borrador de reposicion acumulada (cubierto por unitarias).
+- **Decision**: ADR-0223 (reflejo en el vault pendiente).
+
 ## 2026-12-05 - Compras: mover proveedor entre reglas + Orden de compra global con fletes (rama feat/compras-familia-grupo, ADR-0222 ampliacion)
 
 Agente: ECOREX.compras (Claude Opus 5.5). Sin migracion.

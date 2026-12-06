@@ -265,7 +265,7 @@ public sealed partial class FormDefinitionService
         }
         foreach (var c in await _db.TenantConfigurations.AsNoTracking()
                      .Where(c => c.ConfigKey == "conciliacion-dian.direccionar" || c.ConfigKey == "conciliacion-dian.salidas"
-                         || c.ConfigKey == "requerimientos.rfq")
+                         || c.ConfigKey == "requerimientos.rfq" || c.ConfigKey == "requerimientos.oc")
                      .Select(c => new { c.ConfigKey, c.ConfigValue }).ToListAsync(ct))
         {
             if ((c.ConfigValue ?? "").Contains(quoted, StringComparison.Ordinal))

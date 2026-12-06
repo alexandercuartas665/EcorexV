@@ -840,6 +840,78 @@ public sealed class RequerimientoConfigService : IRequerimientoConfigService
         await _db.SaveChangesAsync(ct);
     }
 
+    // ---- Orden de compra + recepcion ----
+    public const string OcFormKey = "requerimientos.oc";
+
+    public async Task<OcFormMapDto> GetOcFormMapAsync(CancellationToken ct = default)
+    {
+        var val = await _db.TenantConfigurations.AsNoTracking().Where(c => c.ConfigKey == OcFormKey)
+            .Select(c => c.ConfigValue).FirstOrDefaultAsync(ct);
+        if (string.IsNullOrWhiteSpace(val)) { return new OcFormMapDto(); }
+        try { return System.Text.Json.JsonSerializer.Deserialize<OcFormMapDto>(val!) ?? new OcFormMapDto(); }
+        catch { return new OcFormMapDto(); }
+    }
+
+    public async Task SetOcFormMapAsync(OcFormMapDto map, CancellationToken ct = default)
+    {
+        if (_tenant.TenantId is not Guid tid) { return; }
+        string? N(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+        var clean = map with
+        {
+            GridFieldCode = N(map.GridFieldCode),
+            ColClave = N(map.ColClave),
+            ColDescripcion = N(map.ColDescripcion),
+            ColCantidad = N(map.ColCantidad),
+            ColUnidad = N(map.ColUnidad),
+            ColPrecio = N(map.ColPrecio),
+            ColIva = N(map.ColIva),
+            ColDescuento = N(map.ColDescuento),
+            ColFlete = N(map.ColFlete),
+            ColTotal = N(map.ColTotal),
+            ColFechaEntrega = N(map.ColFechaEntrega),
+            CampoNumero = N(map.CampoNumero),
+            CampoFecha = N(map.CampoFecha),
+            CampoProveedor = N(map.CampoProveedor),
+            CampoNit = N(map.CampoNit),
+            CampoContacto = N(map.CampoContacto),
+            CampoSubtotal = N(map.CampoSubtotal),
+            CampoDescuento = N(map.CampoDescuento),
+            CampoIva = N(map.CampoIva),
+            CampoFletes = N(map.CampoFletes),
+            CampoTotal = N(map.CampoTotal),
+            RecepcionGrid = N(map.RecepcionGrid),
+            RecColClave = N(map.RecColClave),
+            RecColDescripcion = N(map.RecColDescripcion),
+            RecColPedida = N(map.RecColPedida),
+            RecColUnidad = N(map.RecColUnidad),
+            RecColRecibida = N(map.RecColRecibida),
+            RecColNovedad = N(map.RecColNovedad),
+            RecColObservacion = N(map.RecColObservacion),
+            RecCampoNumero = N(map.RecCampoNumero),
+            RecCampoProveedor = N(map.RecCampoProveedor),
+            Prefijo = N(map.Prefijo)?.ToUpperInvariant(),
+        };
+        var json = System.Text.Json.JsonSerializer.Serialize(clean);
+        var row = await _db.TenantConfigurations.FirstOrDefaultAsync(c => c.ConfigKey == OcFormKey, ct);
+        if (row is null) { _db.TenantConfigurations.Add(new TenantConfiguration { TenantId = tid, ConfigKey = OcFormKey, ConfigValue = json }); }
+        else { row.ConfigValue = json; }
+        await _db.SaveChangesAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<RequerimientoOpcionDto>> ListPlantillasImpresionAsync(CancellationToken ct = default)
+        => await _db.QuoteTemplates.AsNoTracking().OrderBy(t => t.Name)
+            .Select(t => new RequerimientoOpcionDto(t.Id, t.Name, null)).ToListAsync(ct);
+
+    public async Task<IReadOnlyList<FormFieldOptionDto>> ListSimpleFieldsAsync(Guid definitionId, CancellationToken ct = default)
+    {
+        var rows = await _db.FormQuestions.AsNoTracking()
+            .Where(q => q.DefinitionId == definitionId && q.ControlType != FormControlType.GridDetail)
+            .OrderBy(q => q.SortOrder)
+            .Select(q => new { q.FieldCode, q.Label, q.ControlType })
+            .ToListAsync(ct);
+        return rows.Select(r => new FormFieldOptionDto(r.FieldCode, r.Label, r.ControlType.ToString())).ToList();
+    }
+
     public async Task<IReadOnlyList<RfqGridFieldDto>> ListGridFieldsAsync(Guid definitionId, CancellationToken ct = default)
     {
         var grids = await _db.FormQuestions.AsNoTracking()

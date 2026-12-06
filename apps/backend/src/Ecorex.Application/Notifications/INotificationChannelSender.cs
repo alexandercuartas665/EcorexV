@@ -32,6 +32,12 @@ public interface INotificationChannelSender
 {
     Task<bool> SendEmailAsync(string toEmail, string subject, string htmlBody, CancellationToken cancellationToken = default);
 
+    /// <summary>Correo con adjuntos (p.ej. el PDF del formulario que entrega el paso del flujo: la Orden de compra).
+    /// Por defecto ignora los adjuntos (implementaciones de prueba).</summary>
+    Task<bool> SendEmailWithAttachmentsAsync(string toEmail, string subject, string htmlBody,
+        IReadOnlyList<Common.EmailAttachment>? attachments, CancellationToken cancellationToken = default)
+        => SendEmailAsync(toEmail, subject, htmlBody, cancellationToken);
+
     /// <summary>Plantilla HSM (YCloud) a un telefono. Los <paramref name="tokens"/> se mapean a las variables
     /// de la plantilla POR NOMBRE (segun su VariablesJson). Devuelve Ok=false y el MOTIVO del proveedor si no
     /// se pudo enviar (falta el telefono/plantilla, o Meta/YCloud lo rechazo).</summary>

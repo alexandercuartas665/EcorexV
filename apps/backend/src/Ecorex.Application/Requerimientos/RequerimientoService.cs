@@ -18,7 +18,7 @@ public sealed class RequerimientoService : IRequerimientoService
     private readonly ISequenceService _seq;
 
     public RequerimientoService(IApplicationDbContext db, ITenantContext tenant, ITaskItemService tasks,
-        IRequerimientoConfigService config, IAiInferenceService ai, ISequenceService seq)
+        IRequerimientoConfigService config, IAiInferenceService ai, ISequenceService seq, IServiceProvider? services = null)
     {
         _db = db;
         _tenant = tenant;
@@ -26,7 +26,12 @@ public sealed class RequerimientoService : IRequerimientoService
         _config = config;
         _ai = ai;
         _seq = seq;
+        _services = services;
     }
+
+    // Resolucion PEREZOSA del motor de flujos (Gestionar compra retiene el aviso del primer paso hasta sembrar el
+    // formulario de la OC): inyectarlo directo crearia un ciclo (motor -> reglas -> verbos -> este servicio).
+    private readonly IServiceProvider? _services;
 
     public async Task<IReadOnlyList<RequerimientoDto>> ListAsync(RequerimientoFiltro filtro, CancellationToken ct = default)
     {
@@ -678,8 +683,19 @@ public sealed class RequerimientoService : IRequerimientoService
         var padreMap = padres.ToDictionary(p => p.Id);
 
         var provIds = hijos.Select(h => h.ProveedorId!.Value).Distinct().ToList();
-        var provNames = await _db.Terceros.AsNoTracking().Where(t => provIds.Contains(t.Id)).ToDictionaryAsync(t => t.Id, t => t.Nombre, ct);
+        var provRows = await _db.Terceros.AsNoTracking().Where(t => provIds.Contains(t.Id))
+            .Select(t => new { t.Id, t.Nombre, t.IdValor }).ToListAsync(ct);
+        var provNames = provRows.ToDictionary(t => t.Id, t => t.Nombre);
+        var provNits = provRows.ToDictionary(t => t.Id, t => t.IdValor);
         var compraDefault = await _config.GetCompraDefaultAsync(ct);
+
+        // Orden de compra formal: consecutivo propio (OC-0001) + formularios sembrados (OC para el PDF que el paso
+        // del flujo entrega al proveedor, y el borrador de recepcion). Ver OcFormMapDto.
+        var ocMap = await _config.GetOcFormMapAsync(ct);
+        var ocPref = string.IsNullOrWhiteSpace(ocMap.Prefijo) ? "OC" : ocMap.Prefijo!;
+        await _seq.EnsureSequenceAsync(ocPref, ct);
+        var hoyLocal = await HoyTenantAsync(ct);
+        var engine = _services?.GetService(typeof(Workflows.IWorkflowEngine)) as Workflows.IWorkflowEngine;
 
         var numeros = new List<string>();
         // Una ORDEN DE COMPRA (actividad) por proveedor, con todos sus articulos.
@@ -688,6 +704,7 @@ public sealed class RequerimientoService : IRequerimientoService
             var provId = g.Key;
             var lineas = g.ToList();
             var provNombre = provNames.TryGetValue(provId, out var pn) ? pn : "proveedor";
+            var ocNumero = await _seq.NextAsync(ocPref, ocPref + "-", 4, ct);
 
             // Proceso de compra consolidado del proveedor: si TODAS sus lineas resuelven el MISMO (matriz->origen),
             // se usa ese; si difieren o alguna no resuelve, cae al default del modulo.
@@ -717,7 +734,7 @@ public sealed class RequerimientoService : IRequerimientoService
             var contacto = await GetProveedorContactoAsync(provId, contactoId, ct);
 
             var desc = new System.Text.StringBuilder();
-            desc.Append("Orden de compra generada desde Requerimientos de Compra.\n");
+            desc.Append($"Orden de compra {ocNumero} generada desde Requerimientos de Compra.\n");
             desc.Append($"Proveedor: {provNombre}\n");
             if (contacto?.Contacto is { Length: > 0 } cn) { desc.Append($"Contacto: {cn}\n"); }
             if (contacto?.Email is { Length: > 0 } ce) { desc.Append($"Correo: {ce}\n"); }
@@ -733,12 +750,16 @@ public sealed class RequerimientoService : IRequerimientoService
             }).ToList(), ct);
             decimal subtotal = 0m, descuento = 0m, iva = 0m, fleteTot = 0m, total = 0m;
             var iLinea = 0;
+            var ocLineas = new List<OcLineaSemilla>(lineas.Count);
             foreach (var h in lineas)
             {
                 var p = padreMap.TryGetValue(h.RequerimientoId, out var pp) ? pp : null;
                 var f = ComprasFiscal.Calcular(h.PrecioUnitario, h.Cantidad, h.IvaPct ?? ComprasFiscal.IvaDefault,
                     h.DescuentoPct, h.DescuentoValor, fletesOc[iLinea++]);
                 subtotal += f.Subtotal; descuento += f.DescuentoMonto; iva += f.IvaMonto; fleteTot += f.Flete; total += f.Total;
+                ocLineas.Add(new OcLineaSemilla(ClaveProducto(p?.ItemId, p?.Descripcion), p?.Descripcion ?? "(producto)",
+                    h.Cantidad, p?.UnidadMedida ?? string.Empty, h.PrecioUnitario, h.IvaPct ?? ComprasFiscal.IvaDefault,
+                    f.DescuentoMonto, f.Flete, f.Total, h.FechaProgramadaCompra));
                 desc.Append($"  - {p?.Descripcion ?? "(producto)"} x {h.Cantidad:#,##0.##} {p?.UnidadMedida}".TrimEnd());
                 if (h.PrecioUnitario > 0) { desc.Append($" @ {h.PrecioUnitario:#,##0.##}{LineaFiscalTexto(f)}"); }
                 if (h.FechaProgramadaCompra is { } fp) { desc.Append($" (compra {fp:yyyy-MM-dd})"); }
@@ -755,7 +776,7 @@ public sealed class RequerimientoService : IRequerimientoService
                 desc.Append($"Total OC (con IVA{(fleteTot > 0 ? " y fletes" : "")}): {total:#,##0.##}\n");
             }
 
-            var titulo = $"Orden de compra: {provNombre} ({lineas.Count} articulo{(lineas.Count == 1 ? "" : "s")})";
+            var titulo = $"{ocNumero} Orden de compra: {provNombre} ({lineas.Count} articulo{(lineas.Count == 1 ? "" : "s")})";
             if (titulo.Length > 200) { titulo = titulo[..200]; }
 
             var taskReq = new CreateTaskItemRequest(
@@ -770,23 +791,39 @@ public sealed class RequerimientoService : IRequerimientoService
                 TerceroId: provId,
                 DueDate: lineas.Select(h => h.FechaProgramadaCompra).Where(f => f != null).OrderBy(f => f).FirstOrDefault());
 
-            var created = await _tasks.CreateAsync(taskReq, actorUserId, actorName, ct);
-            if (!created.IsOk || created.Value is null)
+            // El aviso del PRIMER paso del flujo (WhatsApp/correo al proveedor con el PDF de la OC) se RETIENE hasta
+            // sembrar el formulario de la OC: sin el, el paso no tendria que adjuntar. Una retencion por proveedor.
+            engine?.HoldNotifications();
+            try
             {
-                return new OrdenCompraResultado(false, $"{provNombre}: no se pudo crear la orden de compra ({created.Error}).", numeros.Count, numeros);
-            }
-            var taskId = created.Value.Item.Id;
-            numeros.Add(created.Value.Item.Number);
+                var created = await _tasks.CreateAsync(taskReq, actorUserId, actorName, ct);
+                if (!created.IsOk || created.Value is null)
+                {
+                    return new OrdenCompraResultado(false, $"{provNombre}: no se pudo crear la orden de compra ({created.Error}).", numeros.Count, numeros);
+                }
+                var taskId = created.Value.Item.Id;
+                var taskNumber = created.Value.Item.Number;
+                numeros.Add($"{ocNumero} ({taskNumber})");
 
-            // Enlaza la MISMA tarea a todas las lineas del proveedor y las pasa a Ejecutado.
-            foreach (var h in lineas)
-            {
-                h.TaskItemId = taskId;
-                h.Estado = RequerimientoEstado.Ejecutado;
-                var pad = padreMap[h.RequerimientoId];
-                if (h.ProveedorId is Guid pv && pad.ItemId is Guid itemId) { await AprenderReglaAsync(itemId, pv, ct); }
+                // Enlaza la MISMA tarea a todas las lineas del proveedor y las pasa a Ejecutado.
+                foreach (var h in lineas)
+                {
+                    h.TaskItemId = taskId;
+                    h.Estado = RequerimientoEstado.Ejecutado;
+                    var pad = padreMap[h.RequerimientoId];
+                    if (h.ProveedorId is Guid pv && pad.ItemId is Guid itemId) { await AprenderReglaAsync(itemId, pv, ct); }
+                }
+                await _db.SaveChangesAsync(ct);
+
+                var enc = new OcEncabezadoSemilla(ocNumero, hoyLocal, provNombre,
+                    provNits.TryGetValue(provId, out var nit) ? nit : null,
+                    contacto?.Contacto ?? contacto?.Nombre, subtotal, descuento, iva, fleteTot, total);
+                await SeedOrdenCompraFormsAsync(ocMap, taskNumber, enc, ocLineas, ct);
             }
-            await _db.SaveChangesAsync(ct);
+            finally
+            {
+                if (engine is not null) { await engine.ReleaseHeldNotificationsAsync(ct); }
+            }
         }
 
         // Rollup de padres: el padre pasa a Ejecutado cuando TODAS sus divisiones lo estan.
@@ -1599,6 +1636,154 @@ public sealed class RequerimientoService : IRequerimientoService
         };
         _db.FormResponses.Add(response);
         rfq.FormResponseId = response.Id;
+        await _db.SaveChangesAsync(ct);
+    }
+
+    // ---- Orden de compra: siembra de formularios (OC + recepcion) ----
+
+    private sealed record OcLineaSemilla(string Clave, string Descripcion, decimal Cantidad, string Unidad,
+        decimal Precio, decimal IvaPct, decimal Descuento, decimal Flete, decimal Total, DateTimeOffset? FechaEntrega);
+
+    private sealed record OcEncabezadoSemilla(string Numero, DateOnly Fecha, string Proveedor, string? Nit,
+        string? Contacto, decimal Subtotal, decimal Descuento, decimal Iva, decimal Fletes, decimal Total);
+
+    // Fecha "hoy" en la zona del tenant (regla 9: nada de fechas implicitas del servidor). Bogota por defecto.
+    private async Task<DateOnly> HoyTenantAsync(CancellationToken ct)
+    {
+        var tzId = _tenant.TenantId is Guid t
+            ? await _db.Tenants.AsNoTracking().Where(x => x.Id == t).Select(x => x.TimeZoneId).FirstOrDefaultAsync(ct)
+            : null;
+        TimeZoneInfo tz;
+        try { tz = TimeZoneInfo.FindSystemTimeZoneById(string.IsNullOrWhiteSpace(tzId) ? "America/Bogota" : tzId); }
+        catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException)
+        {
+            tz = TimeZoneInfo.CreateCustomTimeZone("COT", TimeSpan.FromHours(-5), "COT", "COT");
+        }
+        return DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, tz).DateTime);
+    }
+
+    // Siembra, anclados a la tarea de la OC (Reference = numero de tarea): (1) el formulario de la Orden de compra
+    // (encabezado + grilla con las lineas y sus montos) -- de el sale el PDF que el paso del flujo adjunta al
+    // WhatsApp y al correo del proveedor --, y (2) el borrador de la recepcion con lo PEDIDO por linea.
+    private async Task SeedOrdenCompraFormsAsync(OcFormMapDto map, string taskNumber, OcEncabezadoSemilla enc,
+        List<OcLineaSemilla> lineas, CancellationToken ct)
+    {
+        if (_tenant.TenantId is not Guid tid) { return; }
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        static string Num(decimal v) => Math.Round(v, 2).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+
+        if (map.FormDefinitionId is Guid ocDef)
+        {
+            var campos = new Dictionary<string, string?>(StringComparer.Ordinal);
+            void Put(string? code, string? value) { if (!string.IsNullOrWhiteSpace(code)) { campos[code!] = value ?? string.Empty; } }
+            Put(map.CampoNumero, enc.Numero);
+            Put(map.CampoFecha, enc.Fecha.ToString("yyyy-MM-dd", inv));
+            Put(map.CampoProveedor, enc.Proveedor);
+            Put(map.CampoNit, enc.Nit);
+            Put(map.CampoContacto, enc.Contacto);
+            Put(map.CampoSubtotal, Num(enc.Subtotal));
+            Put(map.CampoDescuento, Num(enc.Descuento));
+            Put(map.CampoIva, Num(enc.Iva));
+            Put(map.CampoFletes, Num(enc.Fletes));
+            Put(map.CampoTotal, Num(enc.Total));
+
+            List<Dictionary<string, string?>>? rows = null;
+            if (!string.IsNullOrWhiteSpace(map.GridFieldCode))
+            {
+                rows = new List<Dictionary<string, string?>>(lineas.Count);
+                foreach (var l in lineas)
+                {
+                    var row = new Dictionary<string, string?>(StringComparer.Ordinal);
+                    void Col(string? col, string? value) { if (!string.IsNullOrWhiteSpace(col)) { row[col!] = value ?? string.Empty; } }
+                    Col(map.ColClave, l.Clave);
+                    Col(map.ColDescripcion, l.Descripcion);
+                    Col(map.ColCantidad, Num(l.Cantidad));
+                    Col(map.ColUnidad, l.Unidad);
+                    Col(map.ColPrecio, Num(l.Precio));
+                    Col(map.ColIva, Num(l.IvaPct));
+                    Col(map.ColDescuento, Num(l.Descuento));
+                    Col(map.ColFlete, Num(l.Flete));
+                    Col(map.ColTotal, Num(l.Total));
+                    if (l.FechaEntrega is DateTimeOffset fe) { Col(map.ColFechaEntrega, fe.ToString("yyyy-MM-dd", inv)); }
+                    rows.Add(row);
+                }
+            }
+            await PersistFormSeedAsync(ocDef, taskNumber, campos, map.GridFieldCode, rows, tid, ct);
+        }
+
+        if (map.RecepcionFormId is Guid recDef)
+        {
+            var campos = new Dictionary<string, string?>(StringComparer.Ordinal);
+            if (!string.IsNullOrWhiteSpace(map.RecCampoNumero)) { campos[map.RecCampoNumero!] = enc.Numero; }
+            if (!string.IsNullOrWhiteSpace(map.RecCampoProveedor)) { campos[map.RecCampoProveedor!] = enc.Proveedor; }
+            List<Dictionary<string, string?>>? rows = null;
+            if (!string.IsNullOrWhiteSpace(map.RecepcionGrid))
+            {
+                rows = new List<Dictionary<string, string?>>(lineas.Count);
+                foreach (var l in lineas)
+                {
+                    var row = new Dictionary<string, string?>(StringComparer.Ordinal);
+                    if (!string.IsNullOrWhiteSpace(map.RecColClave)) { row[map.RecColClave!] = l.Clave; }
+                    if (!string.IsNullOrWhiteSpace(map.RecColDescripcion)) { row[map.RecColDescripcion!] = l.Descripcion; }
+                    if (!string.IsNullOrWhiteSpace(map.RecColPedida)) { row[map.RecColPedida!] = Num(l.Cantidad); }
+                    if (!string.IsNullOrWhiteSpace(map.RecColUnidad)) { row[map.RecColUnidad!] = l.Unidad; }
+                    rows.Add(row);
+                }
+            }
+            await PersistFormSeedAsync(recDef, taskNumber, campos, map.RecepcionGrid, rows, tid, ct);
+        }
+    }
+
+    // Escribe la respuesta (borrador) de un formulario anclada a la tarea con campos simples + una grilla. Si ya
+    // existe un BORRADOR para (definicion, numero de tarea) -- p.ej. el paso del flujo lo materializo vacio al
+    // llegar --, se le FUSIONAN los valores (no se duplica); si ya fue enviado, no se toca. Mismo formato de
+    // documento que FormResponseService ({ fieldCode: { value, type } }), con el tipo real de cada campo.
+    private async Task PersistFormSeedAsync(Guid defId, string taskNumber, Dictionary<string, string?> campos,
+        string? grid, List<Dictionary<string, string?>>? rows, Guid tid, CancellationToken ct)
+    {
+        var web = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        var tipos = await _db.FormQuestions.AsNoTracking().Where(q => q.DefinitionId == defId)
+            .Select(q => new { q.FieldCode, q.ControlType }).ToListAsync(ct);
+        var tipoDe = tipos.GroupBy(t => t.FieldCode).ToDictionary(g => g.Key, g => g.First().ControlType.ToString(), StringComparer.Ordinal);
+
+        var existing = await _db.FormResponses
+            .Where(r => r.DefinitionId == defId && r.Reference == taskNumber)
+            .OrderBy(r => r.CreatedAt).FirstOrDefaultAsync(ct);
+        if (existing is not null && existing.Status != FormResponseStatus.Draft) { return; }
+
+        Dictionary<string, Ecorex.Application.Forms.FormFieldValue> doc;
+        try
+        {
+            doc = existing is not null && !string.IsNullOrWhiteSpace(existing.Data)
+                ? JsonSerializer.Deserialize<Dictionary<string, Ecorex.Application.Forms.FormFieldValue>>(existing.Data, web)
+                    ?? new(StringComparer.Ordinal)
+                : new(StringComparer.Ordinal);
+        }
+        catch (JsonException) { doc = new(StringComparer.Ordinal); }
+
+        foreach (var (code, value) in campos)
+        {
+            if (!tipoDe.TryGetValue(code, out var tipo)) { continue; }   // campo inexistente en el formulario: se ignora
+            doc[code] = new(value ?? string.Empty, tipo);
+        }
+        if (!string.IsNullOrWhiteSpace(grid) && rows is not null)
+        {
+            doc[grid!] = new(JsonSerializer.Serialize(rows, web), FormControlType.GridDetail.ToString());
+        }
+
+        var data = JsonSerializer.Serialize(doc, web);
+        if (existing is not null) { existing.Data = data; }
+        else
+        {
+            _db.FormResponses.Add(new FormResponse
+            {
+                TenantId = tid,
+                DefinitionId = defId,
+                Reference = taskNumber,
+                Status = FormResponseStatus.Draft,
+                Data = data,
+            });
+        }
         await _db.SaveChangesAsync(ct);
     }
 

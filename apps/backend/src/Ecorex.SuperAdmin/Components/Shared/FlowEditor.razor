@@ -874,6 +874,28 @@ else
                             <div style="margin-top:8px;">
                                 <input class="fe-input sm" placeholder="Asunto del correo (admite tokens)" @bind="r.Asunto" />
                             </div>
+                            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
+                                <span style="font-size:12px;font-weight:600;">Adjuntar PDF del formulario</span>
+                                <select class="fe-input sm" style="min-width:220px" @bind="r.AdjuntarPdfFormDefId">
+                                    <option value="">-- ninguno --</option>
+                                    @foreach (var d in _forms)
+                                    {
+                                        <option value="@d.Id">@d.Code - @d.Title</option>
+                                    }
+                                </select>
+                                @if (!string.IsNullOrEmpty(r.AdjuntarPdfFormDefId))
+                                {
+                                    <span style="font-size:12px;color:var(--ink-3)">con la plantilla</span>
+                                    <select class="fe-input sm" style="min-width:200px" @bind="r.AdjuntarPdfTemplateId">
+                                        <option value="">-- predeterminada --</option>
+                                        @foreach (var q in _printTemplates)
+                                        {
+                                            <option value="@q.Id">@q.Name@(q.IsDefault ? " (predet.)" : "")</option>
+                                        }
+                                    </select>
+                                }
+                            </div>
+                            <div class="fe-acc-note" style="margin:4px 0 0">Si eliges un formulario, el correo lleva adjunto el PDF de su respuesta anclada a la tarea (p.ej. la Orden de compra). Si no se puede generar, el correo sale sin el adjunto.</div>
                         }
 
                         @if (r.Canal != NotifyChannel.WhatsApp)
@@ -2859,8 +2881,8 @@ else
             r.Canal == NotifyChannel.WhatsApp && r.Variables.Count(v => !string.IsNullOrWhiteSpace(v.Value)) > 0
                 ? r.Variables.Where(v => !string.IsNullOrWhiteSpace(v.Value)).ToDictionary(v => v.Key, v => v.Value.Trim())
                 : null,
-            r.Canal == NotifyChannel.WhatsApp && Guid.TryParse(r.AdjuntarPdfFormDefId, out var pdfId) ? pdfId : (Guid?)null,
-            r.Canal == NotifyChannel.WhatsApp && !string.IsNullOrEmpty(r.AdjuntarPdfFormDefId) && Guid.TryParse(r.AdjuntarPdfTemplateId, out var pdfTplId) ? pdfTplId : (Guid?)null,
+            (r.Canal is NotifyChannel.WhatsApp or NotifyChannel.Correo) && Guid.TryParse(r.AdjuntarPdfFormDefId, out var pdfId) ? pdfId : (Guid?)null,
+            (r.Canal is NotifyChannel.WhatsApp or NotifyChannel.Correo) && !string.IsNullOrEmpty(r.AdjuntarPdfFormDefId) && Guid.TryParse(r.AdjuntarPdfTemplateId, out var pdfTplId) ? pdfTplId : (Guid?)null,
             // Enlaces de decision de la regla: solo los completos (variable + salida). Aplican a correo y WhatsApp.
             (r.Canal is NotifyChannel.Correo or NotifyChannel.WhatsApp)
                 ? r.Enlaces.Where(x => !string.IsNullOrWhiteSpace(x.Variable) && Guid.TryParse(x.TargetNodeId, out _))

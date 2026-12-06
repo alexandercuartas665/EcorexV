@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Ecorex.Application.Common;
@@ -234,6 +235,9 @@ public sealed class NotifyTokenResolver : INotifyTokenResolver
                     var formKey = "form." + field.Name;
                     if (!map.ContainsKey(formKey)) { map[formKey] = value!; }       // primer valor gana
                     if (!map.ContainsKey(field.Name)) { map[field.Name] = value!; } // bare, sin pisar los de tarea
+                    // Campos NUMERICOS: ademas {form.<codigo>_fmt} con separador de miles (es-CO: 607.860; hasta 2
+                    // decimales). Token aparte para no cambiar el valor crudo que usan expresiones/variables.
+                    if (FormatNumber(field.Value, value!) is { } fmt) { map.TryAdd(formKey + "_fmt", fmt); }
                 }
             }
             catch (JsonException) { /* respuesta corrupta: se ignora */ }
@@ -293,6 +297,20 @@ public sealed class NotifyTokenResolver : INotifyTokenResolver
             else if (ch == '_') { sb.Append('_'); }
         }
         return sb.ToString().Trim('_');
+    }
+
+    private static readonly CultureInfo Es = CultureInfo.GetCultureInfo("es-CO");
+
+    /// <summary>Valor de un campo de tipo Number/Currency con separador de miles es-CO; null si no es numerico.</summary>
+    internal static string? FormatNumber(JsonElement field, string value)
+    {
+        if (field.ValueKind != JsonValueKind.Object || !field.TryGetProperty("type", out var t)
+            || t.ValueKind != JsonValueKind.String) { return null; }
+        var tipo = t.GetString();
+        if (!string.Equals(tipo, "Number", StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(tipo, "Currency", StringComparison.OrdinalIgnoreCase)) { return null; }
+        return decimal.TryParse(value.Trim(), NumberStyles.Number, CultureInfo.InvariantCulture, out var n)
+            ? n.ToString("#,##0.##", Es) : null;
     }
 
     // Lee el valor de un campo del Data ({ code: { value, type } }); tolera value string o escalar.

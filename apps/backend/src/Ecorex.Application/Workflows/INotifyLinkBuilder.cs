@@ -25,6 +25,10 @@ public interface INotifyLinkBuilder
     /// no hay URL base. Implementacion por defecto null para no romper dobles de prueba.</summary>
     string? BuildRfqLink(string token) => null;
 
+    /// <summary>Enlace absoluto del portal de la ORDEN DE COMPRA para el proveedor (p.ej. https://app.../orden/{token});
+    /// null si no hay URL base. Implementacion por defecto null para no romper dobles de prueba.</summary>
+    string? BuildOcLink(string token) => null;
+
     /// <summary>Convierte una ruta relativa de la app (p.ej. /uploads/logo.png) en URL absoluta con la URL base
     /// publica; devuelve la misma URL si ya es absoluta y null si no hay URL base (ADR-0175: logos en correos).</summary>
     string? ToAbsoluteUrl(string? pathOrUrl) => pathOrUrl is not null && pathOrUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? pathOrUrl : null;

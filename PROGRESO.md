@@ -2,6 +2,20 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-06 - v0.16.449 - Conectar IA: modales, eliminar revocados y ayuda viva del MCP
+
+- Agentes: ECOREX.desarrollo (Claude Opus 5.5).
+- Hecho: /conectar-ia reorganizado. "+ Nueva conexion" en modal (tableros o maquetas, token una vez,
+  configuraciones por cliente). "Mis conectores" con filtro y Eliminar para revocados (uno o todos), con
+  confirmacion. TenantApiToken ISoftDeletable (migracion aditiva dual AddTenantApiTokenSoftDelete),
+  DeleteRevokedAsync/DeleteAllRevokedAsync auditados (mcp.token.delete); resolver Bearer exige !IsDeleted.
+  "Ayuda y capacidades" en modal (Que puede hacer / Como conectar / Chatea con tus maquetas / Seguridad):
+  catalogo VIVO de los 3 MCP (326 herramientas, 14 areas) agrupado por McpHelpCatalog con ejemplos.
+- Pruebas: McpHelpCatalogTests 21/21 (con MaquetaClaudeGuide), integracion PG PersonalToken 2/2,
+  build Release y dotnet format de lo tocado en verde. Validado en 5234 (BD local migrada).
+- Siguiente: validacion del usuario; deploy SOLO con su OK (migracion => backup previo).
+- Decisiones: ADR-0159 adenda 2026-12-06.
+
 ## 2026-12-05 - v0.16.448: Lineas WhatsApp - acciones en menu de engranaje (rama feat/lineas-menu-tuerca)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5), pedido del usuario. Sin migracion.

@@ -728,7 +728,7 @@ public static class ConfigApiEndpoints
         // ADR-0159: SOLO tokens de tenant con alcance "admin". Un token PERSONAL (MCP de tableros) comparte la
         // tabla pero NUNCA abre la API de configuracion: sin este filtro un usuario cualquiera escalaria a admin.
         var tok = await db.TenantApiTokens.IgnoreQueryFilters()
-            .FirstOrDefaultAsync(t => t.TokenHash == hash && t.RevokedAt == null
+            .FirstOrDefaultAsync(t => t.TokenHash == hash && t.RevokedAt == null && !t.IsDeleted
                 && t.TenantUserId == null && t.Scope == Domain.Entities.TenantApiToken.ScopeAdmin, ct);
         if (tok is null) { return Results.Json(new { error = "token invalido o revocado" }, Json, statusCode: 401); }
 

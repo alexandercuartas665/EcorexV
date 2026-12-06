@@ -2852,6 +2852,90 @@ html.dark .ws-tenant .btn-outline-secondary { background: var(--surface); color:
 .line-gear.open { background: var(--surface-3); border-color: var(--ink-3); color: var(--ink); }
 .line-menu { min-width: 210px; max-height: none; text-align: left; }
 .line-menu-sep { height: 1px; background: var(--line-2); margin: 5px 4px; }
+/* Conectar IA (2026-12-06): conectores, nueva conexion y ayuda general del MCP en modales. */
+.ci-head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.ci-caps { max-width: 1040px; padding: 16px 20px; margin-bottom: 16px; }
+.ci-caps-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.ci-caps-title { font-weight: 700; font-size: 14px; }
+.ci-caps-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ci-chip { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--foreground); font: inherit; font-size: 12.5px; font-weight: 550; cursor: pointer; transition: border-color .15s, background .15s; }
+.ci-chip:hover { border-color: var(--t-violet, #7c3aed); background: var(--muted); }
+.ci-chip i { color: var(--t-violet, #7c3aed); font-size: 12px; }
+.ci-chip-n { font-size: 11px; font-weight: 700; color: var(--muted-foreground); background: var(--muted); border-radius: 999px; padding: 1px 7px; }
+.ci-list { max-width: 1040px; padding: 14px 18px 6px; }
+.ci-list-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; }
+.ci-list-head h2 { font-size: 1.05rem; font-weight: 700; margin: 0; }
+.ci-filter { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--muted); }
+.ci-filter button { border: none; background: none; font: inherit; font-size: 12.5px; font-weight: 550; color: var(--muted-foreground); padding: 4px 10px; border-radius: 8px; cursor: pointer; }
+.ci-filter button span { font-size: 11px; opacity: .75; margin-left: 2px; }
+.ci-filter button.on { background: var(--card); color: var(--foreground); box-shadow: var(--sh-sm, 0 1px 2px rgba(0,0,0,.08)); }
+.ci-table-wrap { overflow-x: auto; }
+.ci-revoked td { color: var(--muted-foreground); }
+.ci-empty { text-align: center; padding: 26px 0 20px; font-size: 13px; }
+.ci-modal-md { max-width: 640px; }
+.ci-modal-lg { max-width: 980px; display: flex; flex-direction: column; overflow: hidden; }
+.ci-types { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ci-type { display: flex; gap: 10px; align-items: flex-start; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--card); font: inherit; cursor: pointer; transition: border-color .15s, background .15s; }
+.ci-type i { font-size: 18px; color: var(--muted-foreground); margin-top: 2px; }
+.ci-type:hover { border-color: var(--muted-foreground); }
+.ci-type.on { border-color: var(--t-violet, #7c3aed); background: color-mix(in oklch, var(--t-violet, #7c3aed) 6%, var(--card)); }
+.ci-type.on i { color: var(--t-violet, #7c3aed); }
+.ci-type-title { font-weight: 700; font-size: 13px; margin-bottom: 3px; }
+.ci-type-sub { font-size: 11.5px; color: var(--muted-foreground); line-height: 1.4; }
+.ci-hint { margin-top: 10px; font-size: 12px; color: var(--muted-foreground); background: var(--muted); border-radius: 9px; padding: 8px 12px; }
+.ci-hint i { color: #25D366; margin-right: 4px; }
+.ci-token-box { padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--muted); }
+.ci-code { padding: 4px 10px; border-radius: 7px; font-size: 12.5px; word-break: break-all; background: var(--card); }
+.ci-snippet { position: relative; margin-bottom: 12px; }
+.ci-snippet pre { background: var(--muted); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; padding-right: 76px; font-size: 11.5px; white-space: pre-wrap; word-break: break-all; overflow: auto; margin: 0; }
+.ci-snippet .btn { position: absolute; top: 6px; right: 6px; }
+.ci-modal-lg > .modal-head, .ci-modal-lg > .modal-foot { flex-shrink: 0; }
+.ci-help-tabs { flex-shrink: 0; display: flex; gap: 4px; padding: 0 22px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+.ci-help-tabs button { border: none; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--muted-foreground); padding: 10px 12px; border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; white-space: nowrap; }
+.ci-help-tabs button.on { color: var(--foreground); border-bottom-color: var(--t-violet, #7c3aed); }
+.ci-help-body { font-size: 13px; overflow-y: auto; min-height: 0; flex: 1; }
+.ci-help-lead { margin: 0 0 12px; line-height: 1.55; }
+.ci-help-search { position: relative; margin-bottom: 8px; }
+.ci-help-search i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted-foreground); font-size: 12px; }
+.ci-help-search input { padding-left: 32px; }
+.ci-legend { font-size: 11.5px; color: var(--muted-foreground); margin-bottom: 12px; }
+.ci-tag { display: inline-block; font-size: 10.5px; font-weight: 700; border-radius: 6px; padding: 1px 6px; vertical-align: 1px; }
+.ci-tag.ro { background: color-mix(in oklch, var(--t-blue, #2563eb) 12%, transparent); color: var(--t-blue, #2563eb); }
+.ci-tag.de { background: color-mix(in oklch, var(--destructive, #dc2626) 12%, transparent); color: var(--destructive, #dc2626); }
+.ci-area { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; background: var(--card); }
+.ci-area > summary { display: flex; align-items: center; gap: 10px; padding: 11px 14px; cursor: pointer; list-style: none; }
+.ci-area > summary::-webkit-details-marker { display: none; }
+.ci-area > summary::after { content: "\203A"; margin-left: 4px; color: var(--muted-foreground); font-size: 18px; line-height: 1; transition: transform .15s; }
+.ci-area[open] > summary::after { transform: rotate(90deg); }
+.ci-area-icon { width: 18px; text-align: center; color: var(--t-violet, #7c3aed); }
+.ci-area-title { font-weight: 700; }
+.ci-server { font-size: 10.5px; font-weight: 600; color: var(--muted-foreground); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; }
+.ci-area-n { margin-left: auto; font-size: 11px; font-weight: 700; color: var(--muted-foreground); background: var(--muted); border-radius: 999px; padding: 1px 8px; }
+.ci-area-body { padding: 0 14px 12px 42px; }
+.ci-area-sum { margin: 0 0 10px; color: var(--muted-foreground); }
+.ci-sub { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted-foreground); margin: 10px 0 6px; }
+.ci-example { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; padding: 7px 0; border-top: 1px solid var(--border); }
+.ci-example > span { font-style: italic; }
+.ci-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; }
+.ci-tool { font-size: 12px; padding: 4px 0; border-top: 1px solid var(--border); line-height: 1.4; }
+.ci-tool code { font-size: 11.5px; font-weight: 600; margin-right: 4px; }
+.ci-tool-desc { display: block; color: var(--muted-foreground); }
+.ci-servers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.ci-server-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; font-size: 12px; }
+.ci-server-name { font-weight: 700; font-size: 13px; margin-bottom: 8px; }
+.ci-server-name i { color: var(--t-violet, #7c3aed); margin-right: 4px; }
+.ci-server-url { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+.ci-server-url code { font-size: 11px; word-break: break-all; background: var(--muted); padding: 3px 7px; border-radius: 6px; flex: 1; }
+.ci-steps { margin: 0 0 8px; padding-left: 18px; line-height: 1.75; }
+.ci-client { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 6px; padding: 8px 12px; }
+.ci-client > summary { cursor: pointer; font-weight: 600; font-size: 12.5px; }
+.ci-client .ci-snippet { margin: 8px 0 2px; }
+.ci-safety { margin: 0; padding-left: 18px; line-height: 1.7; }
+.ci-safety li { margin-bottom: 6px; }
+@media (max-width: 760px) {
+  .ci-types, .ci-tools, .ci-servers { grid-template-columns: 1fr; }
+  .ci-area-body { padding-left: 14px; }
+}
 
 /* ---- Vista CALENDARIO del tablero (ola 3, bloque isCalendario del fuente) ---- */
 .ab-calwrap { padding: 0 var(--pad, 30px) var(--pad, 30px); color: var(--ink); }

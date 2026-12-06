@@ -4343,6 +4343,8 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Serial).HasMaxLength(80);
             b.Property(x => x.Notas).HasMaxLength(2000);
             b.Property(x => x.MarcaColor).HasMaxLength(20);
+            b.Property(x => x.Ilustracion).HasMaxLength(30);
+            b.Property(x => x.Tono).HasMaxLength(20);
             b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(30);
             b.Property(x => x.Criticidad).HasConversion<string>().HasMaxLength(20);
             b.Property(x => x.Version).IsConcurrencyToken();

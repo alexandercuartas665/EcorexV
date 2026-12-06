@@ -23,6 +23,10 @@
                             <span class="sp"></span>
                             <button class="stage-btn" title="@("Pausar / reanudar la animaci\u00f3n")" @onclick="() => _paused = !_paused">@MttoSvg.I(_paused ? "play" : "pause")@(_paused ? "Animar" : "Pausar")</button>
                             <button class="stage-btn" title="@("Repetir la animaci\u00f3n de entrada")" @onclick="() => _drawKey++">@MttoSvg.I("repeat")</button>
+                            @if (CanEdit)
+                            {
+                                <button class="stage-btn" title="@("Elegir la animaci\u00f3n de este equipo")" @onclick="AbrirIlustracion">@MttoSvg.I("sparkles")@("Animaci\u00f3n")</button>
+                            }
                         </div>
                         <div @key="_drawKey" style="display:contents;">@MttoSvg.Ill(e.Ilustracion, e.Tono, MttoFmt.AnimState(e.Estado), draw: true, cls: "ill" + (_paused ? " paused" : ""))</div>
                         @if (e.Estado == MttoEquipoEstado.EnMantenimiento)
@@ -506,6 +510,49 @@
                         Editar="_progEdit" OnClose="() => _progOpen = false" OnSaved="ProgGuardadaAsync" />
 }
 
+@if (_illOpen && _d is not null)
+{
+    var eq = _d.Equipo;
+    <div class="mt-modal-bg" style="z-index:5100;" @onclick="() => _illOpen = false">
+        <div class="mt-dlg md" @onclick:stopPropagation="true">
+            <div class="mt-dlg-head">
+                <div class="module-icon">@MttoSvg.I("sparkles")</div>
+                <div><h3>@("Animaci\u00f3n del equipo")</h3><p>Elige la ilustraci&oacute;n animada y el color de @eq.Codigo. Se ve en la hoja de vida, la grilla y las tarjetas.</p></div>
+                <button class="mt-dlg-x" title="Cerrar" @onclick="() => _illOpen = false">&times;</button>
+            </div>
+            <div class="mt-dlg-body">
+                <div class="ill-prev" style="--acc-bg:var(--t-@(_tonoSel)-bg);">
+                    @MttoSvg.Ill(_illSel, _tonoSel, "run", cls: "ill")
+                    <div class="ill-prev-n">@MttoSvg.IllNombre(_illSel)</div>
+                </div>
+                <div class="ill-tonos"><span class="muted">Color</span>
+                    <div class="tones">@foreach (var tono in MttoCampos.Tonos) { var to = tono; <button class="@(_tonoSel == to ? "on" : null)" style="background:var(--t-@to);" title="@to" @onclick="() => _tonoSel = to"></button> }</div>
+                </div>
+                <div class="ill-gal">
+                    @foreach (var (k, n) in MttoSvg.IllNombres)
+                    {
+                        var kk = k;
+                        <button class="@(_illSel == kk ? "on" : null)" title="@n" @onclick="() => _illSel = kk">@MttoSvg.Ill(kk, _tonoSel, "run", mini: true)<span>@n</span></button>
+                    }
+                </div>
+            </div>
+            <div class="mt-dlg-foot">
+                @if (eq.IlustracionPropia)
+                {
+                    <button class="mt-btn" disabled="@_busy" title="@("Quitar la animaci\u00f3n propia y usar la del tipo " + eq.Tipo)" @onclick="() => GuardarIlustracionAsync(true)">Usar la del tipo</button>
+                }
+                else
+                {
+                    <span class="muted" style="font-size:12px;">Hoy usa la del tipo @eq.Tipo.</span>
+                }
+                <span class="sp"></span>
+                <button class="mt-btn" @onclick="() => _illOpen = false">Cancelar</button>
+                <button class="mt-btn mt-btn-primary" disabled="@_busy" @onclick="() => GuardarIlustracionAsync(false)">@MttoSvg.I("check")Guardar</button>
+            </div>
+        </div>
+    </div>
+}
+
 @code {
     [Parameter, EditorRequired] public Guid EquipoId { get; set; }
     [Parameter, EditorRequired] public MttoRunner Runner { get; set; } = default!;
@@ -554,6 +601,9 @@
     private bool _edit;
     private bool _busy;
     private bool _paused;
+    private bool _illOpen;
+    private string _illSel = "motor";
+    private string _tonoSel = "blue";
     private bool _confirmDel;
     private int _drawKey;
     private string? _error;
@@ -779,6 +829,32 @@
             await CargarAsync();
             await OnChanged.InvokeAsync();
             await OnToast.InvokeAsync("Estado: " + MttoFmt.Estado(st) + ".");
+        }
+        finally { _busy = false; }
+    }
+
+    private void AbrirIlustracion()
+    {
+        if (_d is null) { return; }
+        _illSel = _d.Equipo.Ilustracion;
+        _tonoSel = _d.Equipo.Tono;
+        _illOpen = true;
+    }
+
+    private async Task GuardarIlustracionAsync(bool usarDelTipo)
+    {
+        if (_d is null || _busy) { return; }
+        _busy = true;
+        try
+        {
+            var id = _d.Equipo.Id;
+            var r = await Runner.Run(s => usarDelTipo ? s.CambiarIlustracionAsync(id, null, null) : s.CambiarIlustracionAsync(id, _illSel, _tonoSel));
+            if (!r.Ok) { await OnToast.InvokeAsync(r.Error ?? "No se pudo guardar la animaci\u00f3n."); return; }
+            _illOpen = false;
+            _drawKey++;
+            await CargarAsync();
+            await OnChanged.InvokeAsync();
+            await OnToast.InvokeAsync(usarDelTipo ? "Animaci\u00f3n: la del tipo." : "Animaci\u00f3n: " + MttoSvg.IllNombre(_illSel) + ".");
         }
         finally { _busy = false; }
     }

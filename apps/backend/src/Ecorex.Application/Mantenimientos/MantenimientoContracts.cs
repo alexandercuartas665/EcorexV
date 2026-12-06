@@ -111,7 +111,8 @@ public sealed record MttoEquipoRowDto(
     int Intervenciones,
     decimal CostoTotal,
     IReadOnlyDictionary<Guid, string?> Valores,
-    DateOnly? ProximoMantenimiento = null);
+    DateOnly? ProximoMantenimiento = null,
+    bool IlustracionPropia = false);
 
 /// <summary>Fila de una seccion de tabla: celdas por FieldKey.</summary>
 public sealed record MttoFilaDto(Guid Id, int Orden, IReadOnlyDictionary<string, string?> Celdas);

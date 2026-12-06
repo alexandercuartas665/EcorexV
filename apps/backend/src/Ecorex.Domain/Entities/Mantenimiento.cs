@@ -189,6 +189,12 @@ public sealed class MttoEquipo : TenantEntity, ISoftDeletable, IVersioned
     /// <summary>Marca de color de la fila en la grilla (red, amber, green, blue, violet). Null = sin marca.</summary>
     public string? MarcaColor { get; set; }
 
+    /// <summary>Ilustracion animada propia del equipo (clave de la galeria). Null = la de su tipo.</summary>
+    public string? Ilustracion { get; set; }
+
+    /// <summary>Tono de color propio de la ilustracion. Null = el de su tipo.</summary>
+    public string? Tono { get; set; }
+
     public long Version { get; set; }
 
     public bool IsDeleted { get; set; }

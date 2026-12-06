@@ -13835,6 +13835,11 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("date")
                         .HasColumnName("fecha_instalacion");
 
+                    b.Property<string>("Ilustracion")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasColumnName("ilustracion");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit")
                         .HasColumnName("is_deleted");
@@ -13886,6 +13891,11 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                     b.Property<Guid>("TipoEquipoId")
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("tipo_equipo_id");
+
+                    b.Property<string>("Tono")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("tono");
 
                     b.Property<string>("Ubicacion")
                         .HasMaxLength(200)

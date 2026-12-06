@@ -89,3 +89,12 @@ herramienta de flujos de trabajo y TODOS los mantenimientos llegan a un mismo ta
 - Pantallas: pestana "Programacion" en la hoja de vida (recorrido fecha -> flujo -> tablero -> responsable,
   programaciones con pausar / lanzar ahora / editar / eliminar, y actividades creadas con su columna y estado
   vivos), boton "Programar mantenimiento" en la grilla (varios equipos) y columna "Proximo mantenimiento".
+
+### Animacion propia por equipo (2026-12-06)
+
+- La ilustracion animada y su tono se heredan del TIPO, pero cada equipo puede fijar los suyos
+  (`MttoEquipo.Ilustracion` / `Tono`, null = los del tipo). Se eligen desde la hoja de vida (boton "Animacion")
+  y se ven en la ficha, la grilla, las tarjetas y el modal de programar.
+- Galeria de 15 ilustraciones SVG + CSS sin librerias (`MttoSvg`), entre ellas motorreductor, motor de
+  combustion, paneles solares, molino de viento, maquina de soldar, corte laser y supercomputadora. Las claves
+  validas viven en `MttoCampos.Ilustraciones`; agregar una nueva = dibujarla en `MttoSvg` + su clave + su nombre.

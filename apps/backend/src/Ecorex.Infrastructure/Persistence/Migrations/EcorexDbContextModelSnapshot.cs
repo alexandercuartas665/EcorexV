@@ -13832,6 +13832,11 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("date")
                         .HasColumnName("fecha_instalacion");
 
+                    b.Property<string>("Ilustracion")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("ilustracion");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean")
                         .HasColumnName("is_deleted");
@@ -13883,6 +13888,11 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("TipoEquipoId")
                         .HasColumnType("uuid")
                         .HasColumnName("tipo_equipo_id");
+
+                    b.Property<string>("Tono")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("tono");
 
                     b.Property<string>("Ubicacion")
                         .HasMaxLength(200)

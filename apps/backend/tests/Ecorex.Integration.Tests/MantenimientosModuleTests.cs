@@ -196,6 +196,18 @@ public abstract class MantenimientosModuleTestsBase
         Assert.True((await svc.MarcarColorAsync(ficha.Equipo.Id, "red")).Ok);
         Assert.False((await svc.MarcarColorAsync(ficha.Equipo.Id, "fucsia")).Ok);
 
+        // Animacion propia del equipo: pisa la del tipo y se puede devolver a la del tipo.
+        var delTipo = (await svc.ListEquiposAsync()).Single(r => r.Id == ficha.Equipo.Id);
+        Assert.False(delTipo.IlustracionPropia);
+        Assert.True((await svc.CambiarIlustracionAsync(ficha.Equipo.Id, "molino", "green")).Ok);
+        Assert.False((await svc.CambiarIlustracionAsync(ficha.Equipo.Id, "cohete", "green")).Ok);
+        Assert.False((await svc.CambiarIlustracionAsync(ficha.Equipo.Id, "laser", "fucsia")).Ok);
+        var propia = (await svc.GetEquipoAsync(ficha.Equipo.Id))!.Equipo;
+        Assert.Equal(("molino", "green", true), (propia.Ilustracion, propia.Tono, propia.IlustracionPropia));
+        Assert.True((await svc.CambiarIlustracionAsync(ficha.Equipo.Id, null, null)).Ok);
+        var vuelta = (await svc.ListEquiposAsync()).Single(r => r.Id == ficha.Equipo.Id);
+        Assert.Equal((delTipo.Ilustracion, delTipo.Tono, false), (vuelta.Ilustracion, vuelta.Tono, vuelta.IlustracionPropia));
+
         // Clientes: busqueda por nombre o NIT dentro del tenant.
         Assert.Single(await svc.BuscarClientesAsync("9001234"));
         Assert.Empty(await svc.BuscarClientesAsync("Ajeno"));

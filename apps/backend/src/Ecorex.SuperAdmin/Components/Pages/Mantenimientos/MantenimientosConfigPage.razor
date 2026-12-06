@@ -99,7 +99,7 @@
                         </div>
                         <div class="fld w6" style="margin-bottom:14px;">
                             <label>Icono animado (representa el equipo en la grilla y en la hoja de vida)</label>
-                            <div class="icon-pick">@foreach (var k in MttoCampos.Ilustraciones) { var kk = k; <button class="@(_te.Ilustracion == kk ? "on" : null)" title="@kk" disabled="@(!_canEdit)" @onclick="() => SetTipo(x => x.Ilustracion = kk)">@MttoSvg.Ill(kk, _te.Tono, "run", mini: true)</button> }</div>
+                            <div class="icon-pick">@foreach (var k in MttoCampos.Ilustraciones) { var kk = k; <button class="@(_te.Ilustracion == kk ? "on" : null)" title="@MttoSvg.IllNombre(kk)" disabled="@(!_canEdit)" @onclick="() => SetTipo(x => x.Ilustracion = kk)">@MttoSvg.Ill(kk, _te.Tono, "run", mini: true)</button> }</div>
                         </div>
 
                         <div style="display:flex;align-items:center;gap:8px;margin:18px 0 10px;"><b style="font-size:13.5px;">Estructura de la ficha t&eacute;cnica</b><span class="muted" style="font-size:12px;">@t.Secciones.Count secci@(t.Secciones.Count == 1 ? "\u00f3n" : "ones")</span></div>

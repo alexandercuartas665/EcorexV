@@ -16,7 +16,8 @@ public static class MttoCampos
         ["Text", "Number", "Date", "Bool", "Select", "MultiSelect", "Url", "Calculated", "ReadOnly", "User"];
 
     public static readonly IReadOnlyList<string> Ilustraciones =
-        ["motor", "compresor", "planta", "aire", "bomba", "montacargas", "servidor", "vehiculo"];
+        ["motor", "motorreductor", "combustion", "compresor", "planta", "aire", "bomba", "montacargas", "servidor",
+         "supercomputadora", "vehiculo", "solar", "molino", "soldadora", "laser"];
 
     public static readonly IReadOnlyList<string> Tonos = ["blue", "green", "amber", "rose", "violet", "slate"];
 

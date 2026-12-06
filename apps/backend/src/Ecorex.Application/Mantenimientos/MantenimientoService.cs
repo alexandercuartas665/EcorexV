@@ -24,6 +24,8 @@ public interface IMantenimientoService
     Task<MttoResult> GuardarFilasAsync(Guid equipoId, Guid bloqueId, IReadOnlyList<IReadOnlyDictionary<string, string?>> filas, CancellationToken ct = default);
     Task<MttoResult> CambiarEstadoAsync(Guid equipoId, MttoEquipoEstado estado, CancellationToken ct = default);
     Task<MttoResult> MarcarColorAsync(Guid equipoId, string? color, CancellationToken ct = default);
+    /// <summary>Ilustracion animada y tono propios del equipo; null en ambos = vuelve a la de su tipo.</summary>
+    Task<MttoResult> CambiarIlustracionAsync(Guid equipoId, string? ilustracion, string? tono, CancellationToken ct = default);
     Task<MttoResult> DuplicarAsync(Guid equipoId, CancellationToken ct = default);
     Task<MttoResult> EliminarEquipoAsync(Guid equipoId, CancellationToken ct = default);
 
@@ -297,6 +299,20 @@ public sealed class MantenimientoService : IMantenimientoService
         return MttoResult.Bien(equipoId);
     }
 
+    public async Task<MttoResult> CambiarIlustracionAsync(Guid equipoId, string? ilustracion, string? tono, CancellationToken ct = default)
+    {
+        var ill = string.IsNullOrWhiteSpace(ilustracion) ? null : ilustracion.Trim().ToLowerInvariant();
+        var ton = string.IsNullOrWhiteSpace(tono) ? null : tono.Trim().ToLowerInvariant();
+        if (ill is not null && !MttoCampos.Ilustraciones.Contains(ill)) { return MttoResult.Mal("Ilustraci\u00f3n inv\u00e1lida."); }
+        if (ton is not null && !MttoCampos.Tonos.Contains(ton)) { return MttoResult.Mal("Color inv\u00e1lido."); }
+        var equipo = await _db.MttoEquipos.FirstOrDefaultAsync(e => e.Id == equipoId, ct);
+        if (equipo is null) { return MttoResult.Mal("Equipo no encontrado."); }
+        equipo.Ilustracion = ill;
+        equipo.Tono = ton;
+        await _db.SaveChangesAsync(ct);
+        return MttoResult.Bien(equipoId);
+    }
+
     public async Task<MttoResult> DuplicarAsync(Guid equipoId, CancellationToken ct = default)
     {
         if (_tenant.TenantId is not Guid tenantId) { return MttoResult.Mal("No hay tenant activo."); }
@@ -321,7 +337,9 @@ public sealed class MantenimientoService : IMantenimientoService
             Estado = MttoEquipoEstado.Operativo,
             Criticidad = origen.Criticidad,
             ResponsableTenantUserId = origen.ResponsableTenantUserId,
-            Notas = origen.Notas
+            Notas = origen.Notas,
+            Ilustracion = origen.Ilustracion,
+            Tono = origen.Tono
         };
         _db.MttoEquipos.Add(copia);
         foreach (var v in valores)
@@ -529,7 +547,7 @@ public sealed class MantenimientoService : IMantenimientoService
         var tipo = ctx.Tipos.GetValueOrDefault(e.TipoEquipoId);
         var h = ctx.Historial.TryGetValue(e.Id, out var x) ? x : ((DateOnly Ultima, int N, decimal Costo)?)null;
         return new MttoEquipoRowDto(
-            e.Id, e.Codigo, e.Nombre, e.TipoEquipoId, tipo?.Nombre ?? "(sin tipo)", tipo?.Ilustracion ?? "motor", tipo?.Tono ?? "slate",
+            e.Id, e.Codigo, e.Nombre, e.TipoEquipoId, tipo?.Nombre ?? "(sin tipo)", e.Ilustracion ?? tipo?.Ilustracion ?? "motor", e.Tono ?? tipo?.Tono ?? "slate",
             e.ClienteId,
             e.ClienteId is Guid c ? ctx.Clientes.GetValueOrDefault(c) ?? "(cliente no encontrado)" : ctx.Empresa,
             e.ClienteId is null,
@@ -539,7 +557,8 @@ public sealed class MantenimientoService : IMantenimientoService
             e.FechaInstalacion, e.MarcaColor,
             h?.Ultima, h?.N ?? 0, h?.Costo ?? 0m,
             valores,
-            ctx.Proximos.TryGetValue(e.Id, out var px) ? px : null);
+            ctx.Proximos.TryGetValue(e.Id, out var px) ? px : null,
+            e.Ilustracion is not null || e.Tono is not null);
     }
 
     private async Task<(string? Nombre, string? Error)> ValidarDatosAsync(MttoEquipoDatos d, CancellationToken ct)

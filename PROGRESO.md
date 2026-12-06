@@ -2,6 +2,19 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-05 - Maqueta HTML del modulo Mantenimientos (rama claude/ecorex-mantenimientos-2f5579, sin version)
+
+Agente: ECOREX.mantenimientos (Claude Opus 5.5), pedido del usuario. Solo maqueta, sin codigo .NET ni migracion.
+- **Hecho**: maqueta estatica en `deploy/maquetas/mantenimientos/` (index.html + css/mtto.css + js/*), con tokens del app (Hanken Grotesk, rail/sidebar/topbar, grilla .cd-*). Cubre:
+  - Grilla de equipos: agrupar por cliente o por cualquier columna (hasta 3 niveles), orden multiple, columnas (mover, ocultar, fijar), filtros Y/O anidados, filtros guardados, filtros rapidos anclados, KPIs clicables, CSV y Excel (SpreadsheetML), vista tarjetas.
+  - Nuevo equipo en asistente de 4 pasos: cliente (Directorio), tipo, ficha, programacion inicial.
+  - Hoja de vida: ilustracion SVG animada por tipo (motor, compresor, planta, aire, bomba, montacargas, servidor, vehiculo), telemetria simulada, disponibilidad, QR; ficha tecnica editable, tablas dinamicas, historial, programaciones, documentos.
+  - Configuracion: estructuras por tipo (secciones de campos o tablas, propias o vinculadas a un bloque de la biblioteca, con desvincular), tipos de campo como Conciliacion, campos de la grilla, flujo/tablero/asignacion por tipo de mantenimiento.
+  - Programaciones y Planeador (calendario + carga por tecnico).
+- **Modelo propuesto**: Cliente 1-N Equipo; Equipo N-1 Estructura(tipo); seccion = campos | tabla | ref a bloque; valores EAV; Programacion -> flujo de proceso -> tablero -> tecnico fijo o coordinador.
+- **Puertos de la sesion**: app 5293, maqueta 8793 (`python -m http.server`, entrada maqueta-mantenimientos-8793 en launch.json local).
+- **Siguiente**: revision del usuario; luego ADR + entidades/migraciones (dual) + UI Blazor. La parte de programacion -> flujo -> tablero queda para una fase posterior.
+
 ## 2026-12-05 - v0.16.448: Lineas WhatsApp - acciones en menu de engranaje (rama feat/lineas-menu-tuerca)
 
 Agente: ECOREX.desarrollo (Claude Opus 5.5), pedido del usuario. Sin migracion.

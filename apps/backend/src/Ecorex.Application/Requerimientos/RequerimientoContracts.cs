@@ -84,6 +84,41 @@ public sealed record RequerimientoHijoDto(
 /// <summary>Linea para calcular su flete en la Orden de compra: producto (item o descripcion), proveedor, precio y cantidad.</summary>
 public sealed record OcFleteConsulta(Guid? ItemId, string? Descripcion, Guid ProveedorId, decimal Precio, decimal Cantidad);
 
+/// <summary>Linea (division ya gestionada) de una orden de compra en tramite.</summary>
+public sealed record OcTramiteLineaDto(
+    Guid HijoId,
+    Guid RequerimientoId,
+    string Producto,
+    decimal Cantidad,
+    string? Unidad,
+    decimal Total,
+    RequerimientoEstado Estado)
+{
+    /// <summary>La linea ya se recibio completa: la recepcion la CERRO. (Ejecutado = solo gestionada, OC emitida.)</summary>
+    public bool Recibida => Estado == RequerimientoEstado.Cerrado;
+}
+
+/// <summary>Orden de compra en tramite: la actividad que creo "Generar orden de compra" (una por proveedor) con
+/// sus lineas y la ETAPA actual = columna del tablero donde va la tarjeta (la mueve el flujo de la OC).</summary>
+public sealed record OcTramiteDto(
+    Guid TaskItemId,
+    string TaskNumber,
+    string? OcNumero,
+    string Titulo,
+    Guid? ProveedorId,
+    string ProveedorNombre,
+    DateTimeOffset Creada,
+    decimal Total,
+    Guid? BoardId,
+    string? BoardNombre,
+    string? Etapa,
+    string? EtapaColor,
+    bool Cerrada,
+    IReadOnlyList<OcTramiteLineaDto> Lineas)
+{
+    public int LineasRecibidas => Lineas.Count(l => l.Recibida);
+}
+
 /// <summary>Una linea planificada (hijo) con proveedor asignado, aplanada con el producto/necesidad
 /// de origen y el contacto del proveedor, para la vista "Orden de compra: todo por proveedor" que
 /// cruza TODAS las necesidades del tenant (no solo el grupo abierto).</summary>
@@ -504,6 +539,10 @@ public interface IRequerimientoService
     /// las necesidades, para la vista "Orden de compra: todo por proveedor". Incluye producto de origen
     /// y contacto del proveedor. Respeta el filtro global por tenant.</summary>
     Task<IReadOnlyList<OcProveedorLineaDto>> GetPlanificadoPorProveedorAsync(CancellationToken ct = default);
+    /// <summary>Ordenes de compra EN TRAMITE (lineas ya gestionadas, agrupadas por su actividad) con la etapa del
+    /// tablero donde esta cada una. <paramref name="requerimientoIds"/> null = todo el tenant; con ids = solo las
+    /// OC que tienen alguna linea de esas necesidades (se devuelven completas). Mas recientes primero.</summary>
+    Task<IReadOnlyList<OcTramiteDto>> GetOrdenesEnTramiteAsync(IReadOnlyCollection<Guid>? requerimientoIds = null, CancellationToken ct = default);
     /// <summary>Flete de cada linea planificada (mismo orden), resuelto desde las ofertas del proveedor. Lo usa la
     /// pestana Orden de compra para las lineas del planificador abierto (aun sin guardar).</summary>
     Task<IReadOnlyList<decimal>> CalcularFletesOcAsync(IReadOnlyList<OcFleteConsulta> lineas, CancellationToken ct = default);

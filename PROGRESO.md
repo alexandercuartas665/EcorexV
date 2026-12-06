@@ -2,6 +2,21 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-06 - Compras: vista "OC en tramite" (ADR-0223 v2)
+
+- **Agente**: ECOREX.compras (rama feat/compras-familia-grupo).
+- **Hecho**: lo ya generado sale de la pestana "Orden de compra" del planificador (solo queda lo pendiente) y se
+  sigue en "OC en tramite": por OC su consecutivo, numero de actividad (enlace a la tarea), proveedor, total,
+  ETAPA = columna actual del tablero (enlace al tablero) y avance de recepcion (lineas cerradas / total; filas
+  expandibles con el estado de cada linea). Filtros En tramite / Cerradas / Todas y por etapa. Pestana en la
+  ventana Planificar (OC de esas necesidades) + boton "OC en tramite" en Requerimientos (todo el tenant).
+  Servicio `GetOrdenesEnTramiteAsync` (solo lectura, fecha en zona del tenant), componente `OcEnTramitePanel`.
+- **Pruebas**: build Release OK, format OK, unitarias Application 2072 / SuperAdmin 388; validado en vivo (5265)
+  con OC-0001 (cerrada, 3/3) y OC-0002 (Pendiente por recibir, 0/1), enlace a la tarea abre su detalle.
+- **Nota**: OC-0002 (ACEROS MAPA) se genero desde el tunel; su WhatsApp fallo (numero no valido para WhatsApp) y
+  el correo no salio (AGRO sin correo en local): el proveedor no recibio nada.
+- **Siguiente**: integrar + desplegar con OK del usuario (ECOREX.desarrollo).
+
 ## 2026-12-06 - Compras: Orden de compra al proveedor por flujo (PDF + enlace) y recepcion por linea con reposicion (rama feat/compras-familia-grupo, ADR-0223)
 
 Agente: ECOREX.compras (Claude Opus 5.5). Sin migracion.

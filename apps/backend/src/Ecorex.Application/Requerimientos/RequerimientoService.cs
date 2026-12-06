@@ -1649,6 +1649,9 @@ public sealed class RequerimientoService : IRequerimientoService
 
     // Fecha "hoy" en la zona del tenant (regla 9: nada de fechas implicitas del servidor). Bogota por defecto.
     private async Task<DateOnly> HoyTenantAsync(CancellationToken ct)
+        => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, await TzTenantAsync(ct)).DateTime);
+
+    private async Task<TimeZoneInfo> TzTenantAsync(CancellationToken ct)
     {
         var tzId = _tenant.TenantId is Guid t
             ? await _db.Tenants.AsNoTracking().Where(x => x.Id == t).Select(x => x.TimeZoneId).FirstOrDefaultAsync(ct)
@@ -1659,7 +1662,7 @@ public sealed class RequerimientoService : IRequerimientoService
         {
             tz = TimeZoneInfo.CreateCustomTimeZone("COT", TimeSpan.FromHours(-5), "COT", "COT");
         }
-        return DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, tz).DateTime);
+        return tz;
     }
 
     // Siembra, anclados a la tarea de la OC (Reference = numero de tarea): (1) el formulario de la Orden de compra
@@ -1935,6 +1938,102 @@ public sealed class RequerimientoService : IRequerimientoService
                 h.CaracteristicasDespacho, h.TiempoEntrega, h.Estado, h.TaskItemId, h.CotizacionTaskItemId,
                 h.IvaPct ?? ComprasFiscal.IvaDefault, h.DescuentoPct, h.DescuentoValor, fleteLinea);
         }).ToList();
+    }
+
+    public async Task<IReadOnlyList<OcTramiteDto>> GetOrdenesEnTramiteAsync(IReadOnlyCollection<Guid>? requerimientoIds = null, CancellationToken ct = default)
+    {
+        // Una OC = la actividad que creo "Generar orden de compra" (hijo.TaskItemId). El filtro por tenant ya aplica.
+        var gestionadas = _db.RequerimientoCompraHijos.AsNoTracking().Where(h => h.TaskItemId != null);
+        List<Guid> taskIds;
+        if (requerimientoIds is not null)
+        {
+            var rids = requerimientoIds.Distinct().ToList();
+            if (rids.Count == 0) { return Array.Empty<OcTramiteDto>(); }
+            taskIds = await gestionadas.Where(h => rids.Contains(h.RequerimientoId))
+                .Select(h => h.TaskItemId!.Value).Distinct().ToListAsync(ct);
+        }
+        else
+        {
+            taskIds = await gestionadas.Select(h => h.TaskItemId!.Value).Distinct().ToListAsync(ct);
+        }
+        if (taskIds.Count == 0) { return Array.Empty<OcTramiteDto>(); }
+
+        // Lineas COMPLETAS de cada OC (aunque el filtro venga de una sola necesidad).
+        var hijos = await gestionadas.Where(h => taskIds.Contains(h.TaskItemId!.Value)).ToListAsync(ct);
+        var tareas = await _db.TaskItems.AsNoTracking().Where(t => taskIds.Contains(t.Id))
+            .Select(t => new { t.Id, t.Number, t.Title, t.Status, t.CreatedAt, t.BoardId, t.ColumnId })
+            .ToListAsync(ct);
+        if (tareas.Count == 0) { return Array.Empty<OcTramiteDto>(); }
+
+        var colIds = tareas.Where(t => t.ColumnId != null).Select(t => t.ColumnId!.Value).Distinct().ToList();
+        var cols = colIds.Count == 0
+            ? new Dictionary<Guid, (string Name, string? Color, bool IsDone)>()
+            : (await _db.TaskBoardColumns.AsNoTracking().Where(c => colIds.Contains(c.Id))
+                .Select(c => new { c.Id, c.Name, c.Color, c.IsDone }).ToListAsync(ct))
+                .ToDictionary(c => c.Id, c => (c.Name, c.Color, c.IsDone));
+        var boardIds = tareas.Where(t => t.BoardId != null).Select(t => t.BoardId!.Value).Distinct().ToList();
+        var boards = boardIds.Count == 0
+            ? new Dictionary<Guid, string>()
+            : await _db.TaskBoards.AsNoTracking().Where(b => boardIds.Contains(b.Id)).ToDictionaryAsync(b => b.Id, b => b.Name, ct);
+
+        var reqIds = hijos.Select(h => h.RequerimientoId).Distinct().ToList();
+        var reqs = await _db.RequerimientosCompra.AsNoTracking().Where(r => reqIds.Contains(r.Id))
+            .Select(r => new { r.Id, r.Descripcion, r.ItemId, r.UnidadMedida }).ToListAsync(ct);
+        var reqMap = reqs.ToDictionary(x => x.Id);
+        var itemIds = reqs.Where(x => x.ItemId != null).Select(x => x.ItemId!.Value).Distinct().ToList();
+        var itemNames = itemIds.Count == 0
+            ? new Dictionary<Guid, string>()
+            : await _db.Items.AsNoTracking().Where(i => itemIds.Contains(i.Id)).ToDictionaryAsync(i => i.Id, i => i.Name, ct);
+        var provIds = hijos.Where(h => h.ProveedorId != null).Select(h => h.ProveedorId!.Value).Distinct().ToList();
+        var provNames = provIds.Count == 0
+            ? new Dictionary<Guid, string>()
+            : await _db.Terceros.AsNoTracking().Where(t => provIds.Contains(t.Id)).ToDictionaryAsync(t => t.Id, t => t.Nombre, ct);
+
+        // Total con la MISMA regla fiscal de la OC (descuento + IVA + flete de la oferta), como al generarla.
+        var fletes = await FletesDeLineasAsync(hijos.Select(h =>
+        {
+            reqMap.TryGetValue(h.RequerimientoId, out var rq0);
+            return new OcFleteLinea(ClaveProducto(rq0?.ItemId, rq0?.Descripcion), h.ProveedorId ?? Guid.Empty, h.PrecioUnitario, h.Cantidad);
+        }).ToList(), ct);
+        var lineas = hijos.Select((h, i) =>
+        {
+            reqMap.TryGetValue(h.RequerimientoId, out var rq);
+            var producto = rq is null ? "(producto)"
+                : (!string.IsNullOrWhiteSpace(rq.Descripcion) ? rq.Descripcion
+                    : (rq.ItemId is Guid iid && itemNames.TryGetValue(iid, out var inm) ? inm : "(producto)"));
+            var f = ComprasFiscal.Calcular(h.PrecioUnitario, h.Cantidad, h.IvaPct ?? ComprasFiscal.IvaDefault,
+                h.DescuentoPct, h.DescuentoValor, fletes[i]);
+            return (TaskId: h.TaskItemId!.Value, h.ProveedorId,
+                Dto: new OcTramiteLineaDto(h.Id, h.RequerimientoId, producto, h.Cantidad, rq?.UnidadMedida, f.Total, h.Estado));
+        }).ToList();
+
+        var tz = await TzTenantAsync(ct);
+        var res = new List<OcTramiteDto>(tareas.Count);
+        foreach (var t in tareas)
+        {
+            var mias = lineas.Where(l => l.TaskId == t.Id).ToList();
+            if (mias.Count == 0) { continue; }
+            var provId = mias.Select(l => l.ProveedorId).FirstOrDefault(p => p != null);
+            (string Name, string? Color, bool IsDone)? col = t.ColumnId is Guid cid && cols.TryGetValue(cid, out var cv) ? cv : null;
+            var dtos = mias.Select(l => l.Dto).OrderBy(l => l.Producto, StringComparer.OrdinalIgnoreCase).ToList();
+            var cerrada = t.Status is TaskItemStatus.Done or TaskItemStatus.Closed
+                          || col?.IsDone == true
+                          || dtos.All(l => l.Recibida);
+            res.Add(new OcTramiteDto(t.Id, t.Number, OcNumeroDeTitulo(t.Title), t.Title,
+                provId, provId is Guid pid && provNames.TryGetValue(pid, out var pn) ? pn : "(proveedor)",
+                TimeZoneInfo.ConvertTime(t.CreatedAt, tz), dtos.Sum(l => l.Total),
+                t.BoardId, t.BoardId is Guid bid && boards.TryGetValue(bid, out var bn) ? bn : null,
+                col?.Name, col?.Color, cerrada, dtos));
+        }
+        return res.OrderByDescending(o => o.Creada).ToList();
+    }
+
+    /// <summary>El titulo de la actividad de OC empieza con su consecutivo ("OC-0001 Orden de compra: ...").</summary>
+    internal static string? OcNumeroDeTitulo(string? titulo)
+    {
+        if (string.IsNullOrWhiteSpace(titulo)) { return null; }
+        var i = titulo.IndexOf(" Orden de compra", StringComparison.OrdinalIgnoreCase);
+        return i > 0 ? titulo[..i].Trim() : null;
     }
 
     public async Task<IReadOnlyList<decimal>> CalcularFletesOcAsync(IReadOnlyList<OcFleteConsulta> lineas, CancellationToken ct = default)

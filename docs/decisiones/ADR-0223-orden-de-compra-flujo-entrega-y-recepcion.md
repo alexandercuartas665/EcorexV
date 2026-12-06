@@ -41,6 +41,14 @@ configurables), no codigo fijo.
 - **Token numerico formateado** `{form.<campo>_fmt}` (es-CO, 607.860) para campos Number/Currency; el valor
   crudo `{form.<campo>}` no cambia (lo usan expresiones).
 
+- **OC en tramite** (v2, pedido del usuario): lo ya generado SALE de la pestana "Orden de compra" (solo queda lo
+  pendiente de generar) y se sigue en la vista "OC en tramite": una fila por OC con su consecutivo, el NUMERO DE
+  ACTIVIDAD (enlace a la tarea) y la ETAPA = columna actual de la tarjeta en su tablero (la mueve el flujo), mas
+  el avance de recepcion (lineas CERRADAS / total; Ejecutado = solo gestionada, no cuenta como recibida). Esta en
+  la ventana Planificar (OC de esas necesidades) y como vista general en Requerimientos (todo el tenant). No se
+  crea otro tablero: el de RECEPCION DE COMPRAS ya es el tablero de las OC. Solo lectura, sin migracion
+  (`GetOrdenesEnTramiteAsync`, componente `OcEnTramitePanel`).
+
 ## Opciones consideradas
 
 | Opcion | Pros | Contras |

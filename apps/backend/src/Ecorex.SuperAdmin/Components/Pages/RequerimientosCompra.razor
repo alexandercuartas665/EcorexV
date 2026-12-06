@@ -39,6 +39,7 @@
                 Configuracion
             </button>
         }
+        <button class="btn btn-outline-secondary btn-sm" @onclick="() => _showTramite = true" title="Todas las ordenes de compra generadas: su actividad y la etapa del tablero donde va cada una">OC en tr&aacute;mite</button>
         <button class="btn btn-primary" @onclick="() => OpenAlta()" disabled="@_busy">+ Nueva necesidad</button>
     </div>
 </div>
@@ -734,6 +735,8 @@ else
                 <button class="req-pgtab @(_planTab == "cotizacion" ? "on" : "")" @onclick='() => _planTab = "cotizacion"'>Cotizacion@(_rfqsProducto.Count > 0 ? $" ({_rfqsProducto.Count})" : "")</button>
                 <button class="req-pgtab @(_planTab == "plan" ? "on" : "")" @onclick='() => _planTab = "plan"'>Planificacion</button>
                 <button class="req-pgtab @(_planTab == "oc" ? "on" : "")" @onclick='() => _planTab = "oc"'>Orden de compra</button>
+                @{ var _nTramiteTab = _pHijos.Where(h => h.TaskItemId is not null).Select(h => h.TaskItemId).Distinct().Count(); }
+                <button class="req-pgtab @(_planTab == "tramite" ? "on" : "")" @onclick='() => _planTab = "tramite"' title="Ordenes de compra ya generadas: su actividad y la etapa del tablero donde van">OC en tr&aacute;mite@(_nTramiteTab > 0 ? $" ({_nTramiteTab})" : "")</button>
             </div>
             @if (_planTab == "detalle")
             {
@@ -1035,7 +1038,9 @@ else
                     var _ocAll = BuildOcLines();
                     var _ocShowCol1 = _ocMode == "global" ? true : _planIsGroup;
                     var _ocCol1Label = _ocMode == "global" ? "Producto" : "Necesidad (origen)";
-                    var _ocSinProv = _ocMode == "global" ? 0 : (_pHijos.Count - _ocAll.Count);
+                    var _ocSinProv = _ocMode == "global" ? 0 : _pHijos.Count(h => string.IsNullOrWhiteSpace(h.ProvNombre));
+                    // Lo ya generado sale de esta pestana y se sigue en "OC en tramite".
+                    var _ocYaGen = _ocMode == "global" ? 0 : _pHijos.Count(h => h.TaskItemId is not null);
                     var _ocProvs = _ocAll.Select(l => l.Prov.Trim())
                         .Distinct(StringComparer.OrdinalIgnoreCase)
                         .OrderBy(p => p, StringComparer.OrdinalIgnoreCase).ToList();
@@ -1060,6 +1065,14 @@ else
                         <span style="font-size:11.5px;color:var(--ink-3,#6b7280);">@(_ocMode == "global" ? "Todos los productos en planificacion (aun sin orden emitida) de todos los proveedores. Filtra por proveedor con los botones." : "Solo lo planificado para este articulo.")</span>
                     </div>
 
+                    @if (_ocYaGen > 0)
+                    {
+                        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;color:#0f7a58;background:rgba(15,122,88,.08);border:1px solid rgba(15,122,88,.25);border-radius:8px;padding:8px 12px;">
+                            <span>@_ocYaGen linea@(_ocYaGen == 1 ? "" : "s") de este articulo ya tiene@(_ocYaGen == 1 ? "" : "n") orden de compra generada y se sigue@(_ocYaGen == 1 ? "" : "n") en &quot;OC en tr&aacute;mite&quot;.</span>
+                            <button class="btn btn-link btn-sm" style="padding:0;" @onclick='() => _planTab = "tramite"'>Ver OC en tr&aacute;mite &rarr;</button>
+                        </div>
+                    }
+
                     @if (_ocGlobalBusy)
                     {
                         <div style="padding:22px;text-align:center;color:var(--ink-3,#6b7280);">Cargando lo planificado por proveedor...</div>
@@ -1069,7 +1082,9 @@ else
                         <div style="padding:22px;text-align:center;color:var(--ink-3,#6b7280);border:1px dashed var(--line-2,#e5e7eb);border-radius:8px;">
                             @(_ocMode == "global"
                                 ? "No hay productos en planificacion con proveedor (pendientes de orden de compra). Asigna proveedores en la planificacion."
-                                : "Aun no hay compras programadas con proveedor asignado. Asigna un proveedor en \"Planificacion\" y volveras a ver aqui la orden de compra por proveedor.")
+                                : _ocYaGen > 0
+                                    ? "Todo lo planificado con proveedor para este articulo ya tiene orden de compra. Siguelo en \"OC en tramite\"."
+                                    : "Aun no hay compras programadas con proveedor asignado. Asigna un proveedor en \"Planificacion\" y volveras a ver aqui la orden de compra por proveedor.")
                         </div>
                     }
                     else
@@ -1224,6 +1239,14 @@ else
                     }
                 }
 
+                @if (_planTab == "tramite")
+                {
+                    <p style="font-size:12.5px;color:var(--ink-2,#4b5563);margin:0 0 12px;">
+                        &Oacute;rdenes de compra ya generadas para @(_planIsGroup ? "estas necesidades" : "esta necesidad"): cada una con su actividad y la etapa del tablero donde va (la mueve el flujo de la orden).
+                    </p>
+                    <OcEnTramitePanel RequerimientoIds="@(_planRegs.Select(r => r.Id).ToList())" />
+                }
+
                 @if (_canConfig && _planTab == "cotizacion")
                 {
                     <div style="margin-top:14px;border-top:1px solid var(--line,#f1f5f9);padding-top:12px;">
@@ -1309,6 +1332,10 @@ else
                     @* La orden se GENERA desde su pestana (decision del usuario): guarda y envia a OC las lineas de este articulo con proveedor. *@
                     <button class="btn btn-primary btn-sm" @onclick="EnviarTodoOcAsync" disabled="@(_busy || ListasParaOc == 0)" title="Guarda la planificacion de este articulo y envia a orden de compra todas sus lineas con proveedor; luego gestionas la compra por proveedor.">Generar orden de compra@(ListasParaOc > 0 ? $" ({ListasParaOc})" : "")</button>
                 }
+                else if (_planTab == "tramite")
+                {
+                    <button class="btn btn-outline-secondary btn-sm" style="margin-right:auto;" @onclick='() => _planTab = "oc"' disabled="@_busy">&larr; Orden de compra</button>
+                }
                 else
                 {
                     @if (_canConfig)
@@ -1320,6 +1347,22 @@ else
                     <button class="btn btn-primary btn-sm" @onclick='() => _planTab = "oc"' disabled="@_busy" title="Ver la orden de compra consolidada por proveedor (ahi se genera)">Ver orden de compra &rarr;</button>
                 }
                 <button class="btn btn-outline-secondary btn-sm" @onclick="() => _showPlan = false" disabled="@_busy">Cancelar</button>
+            </div>
+        </div>
+    </div>
+}
+
+@* ---- Vista general: ordenes de compra en tramite de todo el tenant ---- *@
+@if (_showTramite)
+{
+    <div style="position:fixed;inset:0;z-index:1000;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;" @onclick="() => _showTramite = false">
+        <div style="background:var(--surface,#fff);border-radius:12px;width:1100px;max-width:95vw;box-shadow:0 20px 50px rgba(0,0,0,.25);" @onclick:stopPropagation="true">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line-2,#e5e7eb);">
+                <strong style="font-size:14px;">&Oacute;rdenes de compra en tr&aacute;mite</strong>
+                <button class="btn btn-link btn-sm" @onclick="() => _showTramite = false">&times;</button>
+            </div>
+            <div style="padding:14px 18px;">
+                <OcEnTramitePanel RequerimientoIds="null" />
             </div>
         </div>
     </div>
@@ -2032,6 +2075,7 @@ else
 
     // ---- Planificacion (division en hijos) ----
     private bool _showPlan;
+    private bool _showTramite;                // vista general "OC en tramite" (todo el tenant)
     private string _planTab = "detalle";      // pestana activa del modal (Detalle | cotizacion | plan | oc)
     private string _ocProvFilter = "";        // filtro por proveedor en el tab "Orden de compra" ("" = todos)
     private string _ocFechaFilter = "";       // filtro por fecha planeada (yyyy-MM-dd; "" = todas)
@@ -2128,7 +2172,8 @@ else
                 Estado = l.Estado,
             }).ToList();
         }
-        return _pHijos.Where(h => !string.IsNullOrWhiteSpace(h.ProvNombre)).Select(h =>
+        // Lo ya generado (con actividad) sale de la pestana: se sigue en "OC en tramite".
+        return _pHijos.Where(h => !string.IsNullOrWhiteSpace(h.ProvNombre) && h.TaskItemId is null).Select(h =>
         {
             var reg = _planRegs.FirstOrDefault(r => r.Id == h.ReqId);
             _ocFletesGrupo.TryGetValue(h, out var fleteH);
@@ -4381,6 +4426,8 @@ else
                     : "Orden de compra creada.";
             }
             await RefreshPlanTrasMutacionAsync();
+            // Lo generado sale de la pestana; si ya no queda nada por generar, se muestra donde va cada OC.
+            if (res.Ok && _ocMode == "grupo" && BuildOcLines().Count == 0) { _planTab = "tramite"; }
         }
         catch (Exception ex) { _planError = ex.Message; }
         finally { _busy = false; }

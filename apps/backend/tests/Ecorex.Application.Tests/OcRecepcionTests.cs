@@ -120,4 +120,13 @@ public class OcRecepcionTests
     [InlineData("Faltante", false)]
     [InlineData("No corresponde", false)]
     public void Texto_de_novedad(string? novedad, bool sin) => Assert.Equal(sin, OcRecepcion.EsSinNovedad(novedad));
+
+    [Theory]
+    [InlineData("OC-0001 Orden de compra: PROVEEDOR PRUEBA (2 articulos)", "OC-0001")]
+    [InlineData("OCA-0012 orden de compra: X", "OCA-0012")]
+    [InlineData("Orden de compra: sin consecutivo", null)]
+    [InlineData("Compra Sodimac", null)]
+    [InlineData(null, null)]
+    public void Numero_de_oc_desde_el_titulo(string? titulo, string? esperado)
+        => Assert.Equal(esperado, RequerimientoService.OcNumeroDeTitulo(titulo));
 }

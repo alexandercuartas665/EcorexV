@@ -95,6 +95,46 @@ public abstract partial class McpTablerosTestsBase
     }
 
     [Fact]
+    public async Task PersonalToken_DeleteOnlyRevokedOwnTokens_SoftDeletedAndHidden()
+    {
+        var seed = await SeedTenantAsync("Mcp Tokens Borrar");
+        await using var ctx = _fixture.CreateContext(seed.TenantId);
+        var svc = new PersonalAccessTokenService(ctx, new AuditWriter(ctx));
+
+        var activo = await svc.IssueAsync(seed.MemberUserId, seed.MemberPlatformId, "Activo");
+        var viejo1 = await svc.IssueAsync(seed.MemberUserId, seed.MemberPlatformId, "Viejo 1");
+        var viejo2 = await svc.IssueAsync(seed.MemberUserId, seed.MemberPlatformId, "Viejo 2", TenantApiToken.ScopeMaqueta);
+        Assert.True(await svc.RevokeAsync(seed.MemberUserId, seed.MemberPlatformId, viejo1.Token.Id));
+        Assert.True(await svc.RevokeAsync(seed.MemberUserId, seed.MemberPlatformId, viejo2.Token.Id));
+
+        // Un token ACTIVO no se elimina (primero se revoca), ni uno ajeno.
+        Assert.False(await svc.DeleteRevokedAsync(seed.MemberUserId, seed.MemberPlatformId, activo.Token.Id));
+        Assert.False(await svc.DeleteRevokedAsync(seed.OwnerUserId, seed.OwnerPlatformId, viejo1.Token.Id));
+
+        Assert.True(await svc.DeleteRevokedAsync(seed.MemberUserId, seed.MemberPlatformId, viejo1.Token.Id));
+        var lista = await svc.ListMineAsync(seed.MemberUserId);
+        Assert.DoesNotContain(lista, t => t.Id == viejo1.Token.Id);
+        Assert.Equal(2, lista.Count);
+
+        // Soft-delete: la fila sigue (fuera del filtro) marcada y con quien la borro.
+        var row = await ctx.TenantApiTokens.IgnoreQueryFilters().AsNoTracking().SingleAsync(t => t.Id == viejo1.Token.Id);
+        Assert.True(row.IsDeleted);
+        Assert.NotNull(row.DeletedAt);
+        Assert.Equal(seed.MemberUserId, row.DeletedByTenantUserId);
+
+        // Borrar todos los revocados deja solo el activo, que sigue resolviendo.
+        Assert.Equal(1, await svc.DeleteAllRevokedAsync(seed.MemberUserId, seed.MemberPlatformId));
+        Assert.Equal(0, await svc.DeleteAllRevokedAsync(seed.MemberUserId, seed.MemberPlatformId));
+        Assert.Equal([activo.Token.Id], (await svc.ListMineAsync(seed.MemberUserId)).Select(t => t.Id));
+        Assert.NotNull(await svc.ResolveAsync(activo.PlainToken, TenantApiToken.ScopeMcpTableros));
+        Assert.Null(await svc.ResolveAsync(viejo2.PlainToken, TenantApiToken.ScopeMaqueta));
+
+        var auditadas = await ctx.SuperAdminAuditLogs.IgnoreQueryFilters().AsNoTracking()
+            .CountAsync(a => a.ActionName == "mcp.token.delete" && (a.EntityId == viejo1.Token.Id || a.EntityId == viejo2.Token.Id));
+        Assert.Equal(2, auditadas);
+    }
+
+    [Fact]
     public async Task RestrictedBoard_IsInvisibleToOtherUsersAi_ButVisibleToOwner()
     {
         var seed = await SeedTenantAsync("Mcp Visibilidad");

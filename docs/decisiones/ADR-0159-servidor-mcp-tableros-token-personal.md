@@ -152,3 +152,19 @@ Revision completa contra el codigo y en vivo (inventario en `docs/mcp/INVENTARIO
   la AUTORIA de formularios ya la cubre este addendum).
 - Rate limiting por token y permisos finos por herramienta (p.ej. token de solo lectura).
 - Que un Owner/Admin vea y revoque los tokens personales de otros usuarios.
+
+## Adenda 2026-12-06 (v0.16.449): Conectar IA reorganizado
+
+- **Nueva conexion en modal.** /conectar-ia muestra solo "Mis conectores" (filtro Todos/Activos/Revocados) y un
+  resumen de capacidades; "+ Nueva conexion" abre un modal (tipo IA de tableros o Maquetas, nombre, token una sola
+  vez y configuraciones por cliente). El MCP de WhatsApp se sigue creando por linea en /lineas.
+- **Eliminar conectores revocados.** `TenantApiToken` pasa a `ISoftDeletable` (migracion aditiva dual
+  `AddTenantApiTokenSoftDelete`: is_deleted, deleted_at, deleted_by_tenant_user_id). Solo se elimina un token YA
+  revocado y propio (`DeleteRevokedAsync`, `DeleteAllRevokedAsync`), con auditoria `mcp.token.delete`; un token
+  activo primero se revoca, para que eliminar nunca corte una conexion por sorpresa. La resolucion del Bearer
+  (MCP y API de configuracion) exige ademas `!IsDeleted`.
+- **Ayuda general en modal.** "Ayuda y capacidades" (pestanas Que puede hacer / Como conectar / Chatea con tus
+  maquetas / Seguridad) reemplaza la guia suelta de maquetas. La lista de capacidades sale del catalogo VIVO de
+  los tres servidores (`GetSpecs`, ReadOnlyTools, DestructiveTools) agrupado por area con `McpHelpCatalog`
+  (ejemplos de prompts por area, marcas "solo lee" / "confirma"); lo que no encaje cae en "Otras herramientas",
+  asi la ayuda no se desactualiza al agregar herramientas. `?guia=maquetas` abre la ayuda en la pestana de maquetas.

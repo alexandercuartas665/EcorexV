@@ -98,3 +98,6 @@ herramienta de flujos de trabajo y TODOS los mantenimientos llegan a un mismo ta
 - Galeria de 15 ilustraciones SVG + CSS sin librerias (`MttoSvg`), entre ellas motorreductor, motor de
   combustion, paneles solares, molino de viento, maquina de soldar, corte laser y supercomputadora. Las claves
   validas viven en `MttoCampos.Ilustraciones`; agregar una nueva = dibujarla en `MttoSvg` + su clave + su nombre.
+- Galeria ampliada a 25 (torno CNC, taladro, impresora 3D, banda transportadora, brazo robotico, grua torre,
+  caldera, transformador, ascensor, tractor). Animaciones genericas reutilizables en CSS: `mv`, `rot`, `slide`,
+  `reel`, `grow`, `flame`, `zap`; todas respetan el estado del equipo (lento / detenido).

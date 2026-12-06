@@ -505,12 +505,34 @@ html.dark .mt { --grp-1: #2a2a2f; --grp-2: #232327; }
 @keyframes eq-spark { 0% { opacity: 1; transform: translate(0, 0); }55% { opacity: 1; transform: translate(var(--dx), var(--dy)); }100% { opacity: 0; transform: translate(calc(var(--dx) * 1.35), calc(var(--dy) * .35 + 16px)); }}
 @keyframes eq-scan { 0% { transform: translateX(0); }80% { transform: translateX(110px); }100% { transform: translateX(0); }}
 @keyframes eq-beam { 0%, 79% { opacity: 1; }80%, 100% { opacity: 0; }}
+/* galeria 3: torno, taladro, impresora 3D, banda, robot, grua, caldera, transformador, ascensor, tractor */
+.mt .eqsvg .mv, .mt .eqsvg .rot, .mt .eqsvg .slide, .mt .eqsvg .reel, .mt .eqsvg .flame, .mt .eqsvg .grow { transform-box: fill-box; transform-origin: center; }
+.mt .eqsvg .mv { animation: eq-mv calc(var(--spd, 1.1s) * var(--k, 1)) ease-in-out infinite alternate; }
+.mt .eqsvg .rot { animation: eq-rot calc(var(--spd, 1.1s) * var(--k, 1)) ease-in-out infinite alternate; }
+.mt .eqsvg .slide { opacity: 0; animation: eq-slide calc(var(--spd, 1.1s) * var(--k, 1)) linear infinite; }
+.mt .eqsvg .reel { transform-origin: 50% 0; animation: eq-reel calc(var(--spd, 1.1s) * var(--k, 1)) ease-in-out infinite alternate; }
+.mt .eqsvg .cable { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.mt .eqsvg .grow { transform-origin: 50% 100%; animation: eq-grow calc(var(--spd, 1.1s) * 6) linear infinite; }
+.mt .eqsvg .flame { fill: var(--t-amber); transform-origin: 50% 100%; animation: eq-flame .55s ease-in-out infinite; }
+.mt .eqsvg .flame.d1 { fill: #fde68a; animation-duration: .4s; }
+.mt .eqsvg .zap { fill: none; stroke: var(--acc, var(--t-blue)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; animation: eq-zap 1.3s linear infinite; }
+.mt .eqsvg .zap.d1 { animation-delay: .45s; }
+.mt .eqsvg .zap.d2 { animation-delay: .85s; }
+.mt .eqsvg .armo { fill: none; stroke: currentColor; stroke-width: 18; stroke-linecap: round; }
+.mt .eqsvg .armi { fill: none; stroke: var(--surface); stroke-width: 13.6; stroke-linecap: round; }
+@keyframes eq-mv { from { transform: translate(0, 0); }to { transform: translate(var(--mx, 0px), var(--my, 0px)); }}
+@keyframes eq-rot { from { transform: rotate(var(--r1, -15deg)); }to { transform: rotate(var(--r2, 15deg)); }}
+@keyframes eq-slide { 0% { opacity: 0; transform: translateX(0); }8% { opacity: 1; }88% { opacity: 1; }100% { opacity: 0; transform: translateX(var(--mx, 100px)); }}
+@keyframes eq-reel { from { transform: scaleY(var(--s0, .35)); }to { transform: scaleY(1); }}
+@keyframes eq-grow { 0% { transform: scaleY(.06); }85%, 100% { transform: scaleY(1); }}
+@keyframes eq-flame { 0%, 100% { transform: scale(1, 1); }30% { transform: scale(.9, 1.12); }65% { transform: scale(1.06, .93); }}
+@keyframes eq-zap { 0% { opacity: 0; }8% { opacity: 1; }16% { opacity: 0; }22% { opacity: .9; }28%, 100% { opacity: 0; }}
 @keyframes eq-cut { 0% { stroke-dashoffset: 1; opacity: 1; }80% { stroke-dashoffset: 0; opacity: 1; }94% { stroke-dashoffset: 0; opacity: 0; }100% { stroke-dashoffset: 1; opacity: 0; }}
 /* estados */.mt .st-slow { --spd: 3.2s; }
 .mt .st-stop .spin, .mt .st-stop .spin-r, .mt .st-stop .bob, .mt .st-stop .shake, .mt .st-stop .needle, .mt .st-stop .rise, .mt .st-stop .lift, .mt .st-stop .flowd, .mt .st-stop .pulse, .mt .st-stop .wave, .mt .st-stop .spin-slow { animation-play-state: paused !important; }
 .mt .st-stop .rise, .mt .st-stop .wave { opacity: 0 !important; }
-.mt .st-stop :is(.piston, .eqbar, .scanx, .cut, .shine, .spark, .flash, .glow, .beam), .mt .paused :is(.piston, .eqbar, .scanx, .cut, .shine, .spark, .flash, .glow, .beam) { animation-play-state: paused !important; }
-.mt .st-stop :is(.shine, .spark, .flash, .glow, .beam, .cut) { opacity: 0 !important; }
+.mt .st-stop :is(.piston, .eqbar, .scanx, .cut, .shine, .spark, .flash, .glow, .beam, .mv, .rot, .slide, .reel, .grow, .flame, .zap), .mt .paused :is(.piston, .eqbar, .scanx, .cut, .shine, .spark, .flash, .glow, .beam, .mv, .rot, .slide, .reel, .grow, .flame, .zap) { animation-play-state: paused !important; }
+.mt .st-stop :is(.shine, .spark, .flash, .glow, .beam, .cut, .flame, .zap) { opacity: 0 !important; }
 .mt .st-stop { filter: grayscale(.85); opacity: .85; }
 .mt .paused .spin, .mt .paused .spin-r, .mt .paused .bob, .mt .paused .shake, .mt .paused .needle, .mt .paused .rise, .mt .paused .lift, .mt .paused .flowd, .mt .paused .pulse, .mt .paused .wave, .mt .paused .blink, .mt .paused .spin-slow { animation-play-state: paused !important; }
 /* miniaturas: quietas hasta pasar el mouse */.mt .mini * { animation-play-state: paused !important; }

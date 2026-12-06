@@ -408,6 +408,9 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<MttoEquipoValor> MttoEquipoValores => Set<MttoEquipoValor>();
     public DbSet<MttoEquipoFila> MttoEquipoFilas => Set<MttoEquipoFila>();
     public DbSet<MttoIntervencion> MttoIntervenciones => Set<MttoIntervencion>();
+    public DbSet<MttoAjustes> MttoAjustes => Set<MttoAjustes>();
+    public DbSet<MttoProgramacion> MttoProgramaciones => Set<MttoProgramacion>();
+    public DbSet<MttoActividad> MttoActividades => Set<MttoActividad>();
     public DbSet<CursoPregunta> CursoPreguntas => Set<CursoPregunta>();
     public DbSet<CursoIntento> CursoIntentos => Set<CursoIntento>();
     // ADR-0217: modulo Marketing - Estudio de contenido.
@@ -4375,6 +4378,36 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Costo).HasPrecision(18, 2);
             b.Property(x => x.Horas).HasPrecision(10, 2);
             b.HasIndex(x => new { x.TenantId, x.EquipoId, x.Fecha });
+            b.HasOne(x => x.Equipo).WithMany().HasForeignKey(x => x.EquipoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        // ADR-0222 ola 2: programaciones -> actividades del concepto de mantenimientos (flujo + tablero).
+        modelBuilder.Entity<MttoAjustes>(b =>
+        {
+            b.HasIndex(x => x.TenantId).IsUnique();
+        });
+        modelBuilder.Entity<MttoProgramacion>(b =>
+        {
+            b.Property(x => x.Nombre).HasMaxLength(150).IsRequired();
+            b.Property(x => x.Tipo).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Unidad).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Modo).HasConversion<string>().HasMaxLength(30);
+            b.Property(x => x.UltimoError).HasMaxLength(600);
+            b.Property(x => x.Version).IsConcurrencyToken();
+            b.HasIndex(x => new { x.TenantId, x.EquipoId });
+            b.HasIndex(x => new { x.Activa, x.DisparoFecha });
+            b.HasOne(x => x.Equipo).WithMany().HasForeignKey(x => x.EquipoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<MttoActividad>(b =>
+        {
+            b.Property(x => x.Titulo).HasMaxLength(250).IsRequired();
+            b.Property(x => x.TaskNumber).HasMaxLength(20);
+            b.Property(x => x.Tipo).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Origen).HasConversion<string>().HasMaxLength(20);
+            b.HasIndex(x => new { x.TenantId, x.EquipoId, x.Fecha });
+            // Idempotencia: una ventana (programacion, fecha) genera UNA actividad.
+            b.HasIndex(x => new { x.TenantId, x.ProgramacionId, x.Fecha }).IsUnique()
+                .HasFilter(isNpgsql ? "programacion_id IS NOT NULL" : "[programacion_id] IS NOT NULL");
+            b.HasIndex(x => x.TaskItemId);
             b.HasOne(x => x.Equipo).WithMany().HasForeignKey(x => x.EquipoId).OnDelete(DeleteBehavior.Cascade);
         });
 

@@ -450,7 +450,8 @@ public sealed class MantenimientoService : IMantenimientoService
         IReadOnlyDictionary<Guid, MttoTipoEquipo> Tipos,
         IReadOnlyDictionary<Guid, string> Clientes,
         IReadOnlyDictionary<Guid, string> Usuarios,
-        IReadOnlyDictionary<Guid, (DateOnly Ultima, int N, decimal Costo)> Historial);
+        IReadOnlyDictionary<Guid, (DateOnly Ultima, int N, decimal Costo)> Historial,
+        IReadOnlyDictionary<Guid, DateOnly> Proximos);
 
     /// <summary>Secciones del tipo en orden + el bloque de la grilla al final (aplica a todos los equipos).</summary>
     private async Task<IReadOnlyList<SeccionEstructura>> EstructuraAsync(Guid tipoId, CancellationToken ct)
@@ -506,7 +507,13 @@ public sealed class MantenimientoService : IMantenimientoService
         var historial = await hist.GroupBy(i => i.EquipoId)
             .Select(g => new { g.Key, Ultima = g.Max(i => i.Fecha), N = g.Count(), Costo = g.Sum(i => i.Costo ?? 0m) })
             .ToDictionaryAsync(x => x.Key, x => (x.Ultima, x.N, x.Costo), ct);
-        return new RowContext(empresa, tipos, clientes, usuarios, historial);
+        // Ola 2: proxima fecha de mantenimiento = la menor de sus programaciones activas.
+        var progs = _db.MttoProgramaciones.AsNoTracking().Where(p => p.Activa);
+        if (soloEquipo is Guid pid) { progs = progs.Where(p => p.EquipoId == pid); }
+        var proximos = await progs.GroupBy(p => p.EquipoId)
+            .Select(g => new { g.Key, F = g.Min(p => p.ProximaFecha) })
+            .ToDictionaryAsync(x => x.Key, x => x.F, ct);
+        return new RowContext(empresa, tipos, clientes, usuarios, historial, proximos);
     }
 
     private async Task<IReadOnlyDictionary<Guid, string>> ListUsuariosTodosAsync(CancellationToken ct)
@@ -531,7 +538,8 @@ public sealed class MantenimientoService : IMantenimientoService
             e.ResponsableTenantUserId is Guid r ? ctx.Usuarios.GetValueOrDefault(r) : null,
             e.FechaInstalacion, e.MarcaColor,
             h?.Ultima, h?.N ?? 0, h?.Costo ?? 0m,
-            valores);
+            valores,
+            ctx.Proximos.TryGetValue(e.Id, out var px) ? px : null);
     }
 
     private async Task<(string? Nombre, string? Error)> ValidarDatosAsync(MttoEquipoDatos d, CancellationToken ct)

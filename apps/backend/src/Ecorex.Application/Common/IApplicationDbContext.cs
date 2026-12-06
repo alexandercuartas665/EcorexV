@@ -66,6 +66,9 @@ public interface IApplicationDbContext
     DbSet<MttoEquipoValor> MttoEquipoValores => throw new NotSupportedException();
     DbSet<MttoEquipoFila> MttoEquipoFilas => throw new NotSupportedException();
     DbSet<MttoIntervencion> MttoIntervenciones => throw new NotSupportedException();
+    DbSet<MttoAjustes> MttoAjustes => throw new NotSupportedException();
+    DbSet<MttoProgramacion> MttoProgramaciones => throw new NotSupportedException();
+    DbSet<MttoActividad> MttoActividades => throw new NotSupportedException();
     DbSet<CursoPregunta> CursoPreguntas => throw new NotSupportedException();
     DbSet<CursoIntento> CursoIntentos => throw new NotSupportedException();
     // ADR-0217: modulo Marketing - Estudio de contenido.

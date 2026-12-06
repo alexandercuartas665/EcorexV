@@ -38,6 +38,7 @@
                 <a class="cfg-link @(_sec == "estructuras" ? "active" : null)" @onclick="@(() => IrSeccion("estructuras"))">@MttoSvg.I("layers")<span>Estructuras de equipo<small>@_tipos.Count tipo@(_tipos.Count == 1 ? "" : "s")</small></span></a>
                 <a class="cfg-link @(_sec == "biblioteca" ? "active" : null)" @onclick="@(() => IrSeccion("biblioteca"))">@MttoSvg.I("link")<span>Biblioteca de bloques<small>@_biblioteca.Count bloque@(_biblioteca.Count == 1 ? "" : "s")</small></span></a>
                 <a class="cfg-link @(_sec == "grilla" ? "active" : null)" @onclick="@(() => IrSeccion("grilla"))">@MttoSvg.I("columns")<span>Campos de la grilla<small>@(_grilla?.Campos.Count ?? 0) campos a medida</small></span></a>
+                <a class="cfg-link @(_sec == "programacion" ? "active" : null)" @onclick="@(() => IrSeccion("programacion"))">@MttoSvg.I("calendar")<span>Programaci&oacute;n<small>@(_ajustes?.Concepto?.Tablero is string tb ? "Tablero " + tb : "Flujo y tablero sin elegir")</small></span></a>
                 <div class="note" style="margin-top:auto;">@MttoSvg.I("sparkles")<span>Como en Requerimientos y Conciliaci&oacute;n: campos EAV + tablas, sin migraciones por cada campo nuevo.</span></div>
             </div>
 
@@ -225,6 +226,37 @@
                     }
                 </div>
             }
+            else if (_sec == "programacion")
+            {
+                <div class="cfg-list">
+                    <div class="dd-title">Programaci&oacute;n de mantenimientos</div>
+                    <div class="note">@MttoSvg.I("flow")<span>Todas las programaciones (y las fallas reportadas) crean una <b>actividad</b> del concepto elegido: el concepto arranca su <b>flujo de proceso</b> y deja la tarjeta en su <b>tablero</b>. As&iacute; todos los mantenimientos caen en el mismo tablero.</span></div>
+                    <div class="note" style="margin-top:8px;">@MttoSvg.I("settings")<span>El flujo, el tablero, la columna inicial, el formulario y los avisos se configuran en el concepto (<a href="conceptos">Conceptos de actividad</a>).</span></div>
+                </div>
+                <div class="cfg-ed">
+                    <div class="cfg-sec">
+                        <div class="cfg-sec-h"><span class="ic">@MttoSvg.I("flow")</span><b style="font-size:13px;flex:1;">Concepto de mantenimientos</b>
+                            @if (_ajustes?.Concepto is null) { <span class="mt-pill t-amber">Sin elegir</span> } else { <span class="mt-pill t-green">Activo</span> }
+                        </div>
+                        <div class="fgrid">
+                            <div class="fld w6"><label>Concepto (categor&iacute;a &middot; subcategor&iacute;a)</label>
+                                <select class="mt-in" value="@(_ajustes?.Concepto?.Id.ToString() ?? "")" @onchange="GuardarConceptoAsync" disabled="@(!_canEdit || _busy)">
+                                    <option value="">(sin elegir: las programaciones no crean actividades)</option>
+                                    @foreach (var c in _conceptos)
+                                    {
+                                        <option value="@c.Id">@c.Categoria &middot; @c.Nombre@(c.Flujo is null ? " (sin flujo)" : "")@(c.Tablero is null ? " (sin tablero)" : "")</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div style="margin-top:14px;"><MttoPipe Concepto="_ajustes?.Concepto" /></div>
+                        @if (_ajustes?.Concepto is { } cc && (cc.Flujo is null || cc.Tablero is null))
+                        {
+                            <div class="note" style="background:var(--t-amber-bg);color:var(--t-amber);border-color:transparent;">@MttoSvg.I("alert")<span>Este concepto @(cc.Flujo is null ? "no tiene flujo de proceso" : "")@(cc.Flujo is null && cc.Tablero is null ? " ni " : "")@(cc.Tablero is null ? "no tiene tablero" : ""). Completa el concepto para que las actividades sigan el flujo y caigan en el tablero.</span></div>
+                        }
+                    </div>
+                </div>
+            }
             else
             {
                 <div class="cfg-list">
@@ -252,6 +284,7 @@
 
 @code {
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "s")] public string? SeccionQuery { get; set; }
 
     private sealed class TipoEdit
     {
@@ -290,6 +323,8 @@
     private IReadOnlyList<MttoTipoDto> _tipos = Array.Empty<MttoTipoDto>();
     private IReadOnlyList<MttoBloqueDto> _biblioteca = Array.Empty<MttoBloqueDto>();
     private MttoBloqueDto? _grilla;
+    private MttoAjustesDto? _ajustes;
+    private IReadOnlyList<MttoConceptoDto> _conceptos = Array.Empty<MttoConceptoDto>();
     private Guid? _tipoId;
     private Guid? _bloqueId;
     private TipoEdit? _te;
@@ -311,6 +346,7 @@
             _canEdit = (await AuthZ.AuthorizeAsync(user, "Perm:mantenimientos-config:Edit")).Succeeded;
         }
         _runner = new MttoRunner(ScopeFactory, tenantId, userId);
+        if (SeccionQuery is "programacion" or "biblioteca" or "grilla") { _sec = SeccionQuery; }
         await RecargarAsync();
     }
 
@@ -320,9 +356,26 @@
         _tipos = await _runner.Cfg(s => s.ListTiposAsync());
         _biblioteca = await _runner.Cfg(s => s.ListBibliotecaAsync());
         _grilla = await _runner.Cfg(s => s.GetBloqueGrillaAsync());
+        _ajustes = await _runner.Prog(s => s.AjustesAsync());
+        _conceptos = await _runner.Prog(s => s.ConceptosAsync());
         if (_tipoId is null || Tipo is null) { _tipoId = _tipos.FirstOrDefault()?.Id; CargarTipoEdit(); }
         else if (_te is null) { CargarTipoEdit(); }
         if (_bloqueId is null || Bloque is null) { _bloqueId = _biblioteca.FirstOrDefault()?.Id; }
+    }
+
+    private async Task GuardarConceptoAsync(ChangeEventArgs ev)
+    {
+        if (_runner is null || _busy || !_canEdit) { return; }
+        _busy = true;
+        try
+        {
+            Guid? id = Guid.TryParse(ev.Value?.ToString(), out var g) ? g : null;
+            var r = await _runner.Prog(s => s.GuardarAjustesAsync(id));
+            if (!r.Ok) { _error = r.Error; return; }
+            _ajustes = await _runner.Prog(s => s.AjustesAsync());
+            _ = ToastAsync(id is null ? "Concepto de mantenimientos quitado." : "Los mantenimientos caer\u00e1n en " + (_ajustes.Concepto?.Tablero ?? "el tablero del concepto") + ".");
+        }
+        finally { _busy = false; }
     }
 
     private void IrSeccion(string s)

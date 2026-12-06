@@ -1,9 +1,13 @@
 using Ecorex.Application.Common;
 using Ecorex.Application.Mantenimientos;
+using Ecorex.Application.Organization;
+using Ecorex.Application.Tenancy;
+using Ecorex.Application.Workflows;
 using Ecorex.Domain.Entities;
 using Ecorex.Domain.Enums;
 using Ecorex.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Ecorex.Integration.Tests;
 
@@ -14,6 +18,8 @@ namespace Ecorex.Integration.Tests;
 /// - Equipos: codigo consecutivo, cliente del Directorio, obligatorios, normalizacion de valores, calculados, tablas,
 ///   columnas dinamicas de la grilla, concurrencia optimista, duplicar, intervenciones y borrado logico.
 /// - Aislamiento: otro tenant no ve tipos, equipos ni clientes ajenos.
+/// - Ola 2: programaciones -> actividades del concepto de mantenimientos (tablero + columna del concepto), ventanas
+///   atrasadas, idempotencia, una sola vez, fallas, proximo mantenimiento en la grilla y aislamiento.
 /// </summary>
 public abstract class MantenimientosModuleTestsBase
 {
@@ -226,7 +232,170 @@ public abstract class MantenimientosModuleTestsBase
         Assert.Empty(await ctxB.MttoEquipoValores.ToListAsync());
     }
 
+    [Fact]
+    public async Task Programacion_CreaActividadesDelConceptoEnSuTablero()
+    {
+        // Ahora = 2026-12-05 15:00 UTC -> hoy en Bogota = 2026-12-05.
+        var t = await SeedTenantAsync("Mtto Programacion");
+        var cliente = await SeedTerceroAsync(t, "Ingenio Central", "800111222");
+        var tecnico = await SeedUserAsync(t, "tecnico");
+        await using var ctx = _fixture.CreateContext(t);
+        var cfg = Cfg(ctx, t);
+        var svc = Svc(ctx, t);
+        var prog = Prog(ctx, t);
+
+        var tipo = (await cfg.GuardarTipoAsync(new GuardarTipoRequest(null, "Bombas", "bomba", "green", 30, null))).Id!.Value;
+        var eq = await svc.CrearEquipoAsync(new CrearEquipoRequest(Datos("Bomba 1", tipo, cliente, tecnico.TenantUserId), null, null));
+        var eq2 = await svc.CrearEquipoAsync(Equipo("Bomba 2", tipo, new()));
+        var equipo = eq.Id!.Value;
+
+        // Validaciones de la programacion.
+        Assert.False((await prog.GuardarAsync(Req([], "x", 1))).Ok);
+        Assert.False((await prog.GuardarAsync(Req([equipo], " ", 1))).Ok);
+        Assert.False((await prog.GuardarAsync(Req([equipo], "x", 0))).Ok);
+        Assert.False((await prog.GuardarAsync(Req([equipo], "x", 1) with { Modo = MttoAsignacionModo.TecnicoFijo })).Ok);
+
+        // Varias a la vez: una por equipo.
+        var mensual = await prog.GuardarAsync(Req([equipo, eq2.Id!.Value], "Preventivo mensual", 1, new DateOnly(2026, 12, 8), anticipa: 3));
+        Assert.True(mensual.Ok, mensual.Error);
+        Assert.Equal("2", mensual.Codigo);
+        var progs = await prog.ListAsync(equipo);
+        var pMensual = Assert.Single(progs);
+        Assert.Equal(new DateOnly(2026, 12, 5), pMensual.DisparoFecha);
+        Assert.Equal("Ingenio Central", pMensual.Cliente);
+
+        // Sin concepto configurado no se crea nada y queda el error en la programacion.
+        Assert.Equal(0, await prog.GenerarVencidasAsync());
+        Assert.NotNull((await prog.ListAsync(equipo)).Single().UltimoError);
+        Assert.Empty(await ctx.TaskItems.ToListAsync());
+
+        // Concepto de mantenimientos -> su tablero.
+        var (board, columna, sub) = await SeedConceptoAsync(t);
+        Assert.False((await prog.GuardarAjustesAsync(Guid.CreateVersion7())).Ok);
+        Assert.True((await prog.GuardarAjustesAsync(sub)).Ok);
+        var ajustes = await prog.AjustesAsync();
+        Assert.Equal("Mantenimientos", ajustes.Concepto!.Tablero);
+        Assert.Equal("Por programar", ajustes.Concepto.Columna);
+
+        // Recurrente semanal atrasada (desde el 1 de noviembre): UNA actividad, la de la ultima ventana vencida.
+        Assert.True((await prog.GuardarAsync(Req([equipo], "Inspeccion semanal", 1, new DateOnly(2026, 11, 1), MttoRecurrenciaUnidad.Semanas,
+            anticipa: 0, modo: MttoAsignacionModo.ResponsableEquipo))).Ok);
+        // Una sola vez, hoy.
+        Assert.True((await prog.GuardarAsync(Req([equipo], "Calibracion anual", null, new DateOnly(2026, 12, 5), anticipa: 0))).Ok);
+
+        Assert.Equal(4, await prog.GenerarVencidasAsync()); // 2 mensuales + semanal + una vez
+        Assert.Equal(0, await prog.GenerarVencidasAsync()); // ya avanzaron
+
+        var tareas = await ctx.TaskItems.AsNoTracking().OrderBy(x => x.Number).ToListAsync();
+        Assert.Equal(4, tareas.Count);
+        Assert.All(tareas, x => Assert.Equal(board, x.BoardId));
+        Assert.All(tareas, x => Assert.Equal(columna, x.ColumnId));
+        Assert.All(tareas, x => Assert.Equal(sub, x.SubcategoriaId));
+
+        var lista = (await prog.ListAsync(equipo)).ToDictionary(x => x.Nombre);
+        Assert.Equal(new DateOnly(2027, 1, 8), lista["Preventivo mensual"].ProximaFecha);
+        Assert.Equal(new DateOnly(2026, 12, 6), lista["Inspeccion semanal"].ProximaFecha);
+        Assert.False(lista["Calibracion anual"].Activa);
+        Assert.Equal(1, lista["Inspeccion semanal"].Generadas);
+        Assert.Null(lista["Preventivo mensual"].UltimoError);
+
+        var acts = await prog.ActividadesAsync(equipo);
+        Assert.Equal(3, acts.Count);
+        var semanalAct = acts.Single(a => a.Programacion == "Inspeccion semanal");
+        Assert.Equal(new DateOnly(2026, 11, 29), semanalAct.Fecha);
+        Assert.Equal("Por programar", semanalAct.Columna);
+        Assert.Equal("tecnico", semanalAct.Asignado); // responsable del equipo
+        var tSemanal = tareas.Single(x => x.Id == semanalAct.TaskItemId);
+        Assert.Equal(cliente, tSemanal.TerceroId);
+        Assert.Contains("EQ-0001", tSemanal.Title);
+        Assert.Contains("/mantenimientos?equipo=" + equipo, tSemanal.Description);
+        Assert.Null(tareas.Single(x => x.Id == acts.Single(a => a.Programacion == "Preventivo mensual").TaskItemId).AssigneeTenantUserId);
+
+        // Idempotencia: si la programacion vuelve a una ventana ya generada, no se duplica la tarea.
+        var pm = await ctx.MttoProgramaciones.SingleAsync(x => x.Id == lista["Preventivo mensual"].Id);
+        pm.ProximaFecha = new DateOnly(2026, 12, 8);
+        pm.DisparoFecha = new DateOnly(2026, 12, 5);
+        await ctx.SaveChangesAsync();
+        Assert.Equal(1, await prog.GenerarVencidasAsync());
+        Assert.Equal(4, await ctx.TaskItems.CountAsync());
+        Assert.Equal(new DateOnly(2027, 1, 8), (await ctx.MttoProgramaciones.AsNoTracking().SingleAsync(x => x.Id == pm.Id)).ProximaFecha);
+
+        // Lanzar ahora: crea la de la proxima fecha y avanza.
+        var ahora = await prog.GenerarAhoraAsync(lista["Preventivo mensual"].Id);
+        Assert.True(ahora.Ok, ahora.Error);
+        Assert.NotNull(ahora.Codigo);
+        Assert.Equal(new DateOnly(2027, 2, 8), (await prog.ListAsync(equipo)).Single(x => x.Nombre == "Preventivo mensual").ProximaFecha);
+
+        // Falla reportada: misma ruta, prioridad alta.
+        var falla = await prog.CrearActividadAsync(new CrearActividadMttoRequest(equipo, MttoIntervencionTipo.Correctivo, MttoActividadOrigen.Falla,
+            "Fuga en el sello", "Gotea por el eje", new DateOnly(2026, 12, 5), null));
+        Assert.True(falla.Ok, falla.Error);
+        var tFalla = await ctx.TaskItems.AsNoTracking().SingleAsync(x => x.Number == falla.Codigo);
+        Assert.Equal(TaskPriority.High, tFalla.Priority);
+        Assert.Equal(board, tFalla.BoardId);
+
+        // La grilla muestra el proximo mantenimiento (la menor fecha de las activas).
+        var fila = (await svc.ListEquiposAsync()).Single(x => x.Id == equipo);
+        Assert.Equal(new DateOnly(2026, 12, 6), fila.ProximoMantenimiento);
+
+        // Pausar / eliminar.
+        Assert.True((await prog.CambiarActivaAsync(lista["Inspeccion semanal"].Id, false)).Ok);
+        Assert.True((await prog.EliminarAsync(lista["Calibracion anual"].Id)).Ok);
+        Assert.Equal(2, (await prog.ListAsync(equipo)).Count);
+
+        // Aislamiento: otro tenant no ve ni dispara programaciones ajenas; el barrido devuelve solo ids de tenant.
+        var otro = await SeedTenantAsync("Mtto Programacion Otro");
+        await using var ctxB = _fixture.CreateContext(otro);
+        var progB = Prog(ctxB, otro);
+        Assert.Empty(await progB.ListAsync(null));
+        Assert.Empty(await progB.ActividadesAsync(equipo));
+        Assert.False((await progB.GenerarAhoraAsync(lista["Preventivo mensual"].Id)).Ok);
+        Assert.Null((await progB.AjustesAsync()).Concepto);
+        Assert.Equal(0, await progB.GenerarVencidasAsync());
+        await using var ctxPlat = _fixture.CreateContext(tenantId: null);
+        var tenants = await new MttoProgramacionDispatcher(ctxPlat).TenantsConVencidasAsync(new DateTimeOffset(2027, 3, 1, 0, 0, 0, TimeSpan.Zero));
+        Assert.Contains(t, tenants);
+        Assert.DoesNotContain(otro, tenants);
+    }
+
     // ============================================== Helpers ==============================================
+
+    private static GuardarProgramacionRequest Req(IReadOnlyList<Guid> equipos, string nombre, int? cada, DateOnly? fecha = null,
+        MttoRecurrenciaUnidad unidad = MttoRecurrenciaUnidad.Meses, int anticipa = 0, MttoAsignacionModo modo = MttoAsignacionModo.Coordinador)
+        => new(null, equipos, nombre, MttoIntervencionTipo.Preventivo, cada, unidad, fecha ?? new DateOnly(2026, 12, 20), anticipa, modo, null);
+
+    private async Task<(Guid Board, Guid Columna, Guid Sub)> SeedConceptoAsync(Guid tenantId)
+    {
+        await using var ctx = _fixture.CreateContext(tenantId);
+        var board = new TaskBoard { TenantId = tenantId, Name = "Mantenimientos", Kind = TaskBoardKind.Activities };
+        ctx.TaskBoards.Add(board);
+        var col = new TaskBoardColumn { TenantId = tenantId, BoardId = board.Id, Name = "Por programar", SortOrder = 0 };
+        ctx.TaskBoardColumns.Add(col);
+        ctx.TaskBoardColumns.Add(new TaskBoardColumn { TenantId = tenantId, BoardId = board.Id, Name = "En ejecucion", SortOrder = 1 });
+        var categoria = new ActividadCategoria { TenantId = tenantId, Codigo = "CAT-9", Nombre = "Mantenimiento" };
+        ctx.ActividadCategorias.Add(categoria);
+        var sub = new ActividadSubcategoria
+        {
+            TenantId = tenantId,
+            CategoriaId = categoria.Id,
+            Codigo = "CAT-9-1",
+            Nombre = "Mantenimiento de equipos",
+            TaskBoardId = board.Id,
+            TaskBoardColumnId = col.Id
+        };
+        ctx.ActividadSubcategorias.Add(sub);
+        await ctx.SaveChangesAsync();
+        return (board.Id, col.Id, sub.Id);
+    }
+
+    private static MantenimientoProgramacionService Prog(EcorexDbContext ctx, Guid tenantId)
+    {
+        var tc = new TestTenantContext(tenantId);
+        var engine = new WorkflowEngine(ctx, tc, new NoOpWorkflowRuleHook(), new NoOpTaskBroadcaster());
+        var tasks = new TaskItemService(ctx, tc, new SequenceService(ctx, tc), engine, new NoOpEmailSender(), new NodeAssigneeResolver(ctx));
+        return new MantenimientoProgramacionService(ctx, tc, tasks, new FixedClock(Ahora), NullLogger<MantenimientoProgramacionService>.Instance);
+    }
+
 
     private static GuardarCampoRequest Campo(Guid bloque, string label, string type, bool required = false, bool grid = false,
         IReadOnlyList<string>? options = null, string? formula = null)

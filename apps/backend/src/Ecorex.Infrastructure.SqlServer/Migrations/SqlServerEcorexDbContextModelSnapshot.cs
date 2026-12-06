@@ -13496,6 +13496,133 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                     b.ToTable("module_definitions", (string)null);
                 });
 
+            modelBuilder.Entity("Ecorex.Domain.Entities.MttoActividad", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid>("EquipoId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("equipo_id");
+
+                    b.Property<DateOnly>("Fecha")
+                        .HasColumnType("date")
+                        .HasColumnName("fecha");
+
+                    b.Property<string>("Origen")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("origen");
+
+                    b.Property<Guid?>("ProgramacionId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("programacion_id");
+
+                    b.Property<Guid?>("TaskItemId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("task_item_id");
+
+                    b.Property<string>("TaskNumber")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("task_number");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("tipo");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)")
+                        .HasColumnName("titulo");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_mtto_actividades");
+
+                    b.HasIndex("EquipoId")
+                        .HasDatabaseName("ix_mtto_actividades_equipo_id");
+
+                    b.HasIndex("TaskItemId")
+                        .HasDatabaseName("ix_mtto_actividades_task_item_id");
+
+                    b.HasIndex("TenantId", "EquipoId", "Fecha")
+                        .HasDatabaseName("ix_mtto_actividades_tenant_id_equipo_id_fecha");
+
+                    b.HasIndex("TenantId", "ProgramacionId", "Fecha")
+                        .IsUnique()
+                        .HasDatabaseName("ix_mtto_actividades_tenant_id_programacion_id_fecha")
+                        .HasFilter("[programacion_id] IS NOT NULL");
+
+                    b.ToTable("mtto_actividades", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.MttoAjustes", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid?>("SubcategoriaId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("subcategoria_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_mtto_ajustes");
+
+                    b.HasIndex("TenantId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_mtto_ajustes_tenant_id");
+
+                    b.ToTable("mtto_ajustes", (string)null);
+                });
+
             modelBuilder.Entity("Ecorex.Domain.Entities.MttoBloque", b =>
                 {
                     b.Property<Guid>("Id")
@@ -14016,6 +14143,122 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasDatabaseName("ix_mtto_intervenciones_tenant_id_equipo_id_fecha");
 
                     b.ToTable("mtto_intervenciones", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.MttoProgramacion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Activa")
+                        .HasColumnType("bit")
+                        .HasColumnName("activa");
+
+                    b.Property<int>("AnticipaDias")
+                        .HasColumnType("int")
+                        .HasColumnName("anticipa_dias");
+
+                    b.Property<int?>("Cada")
+                        .HasColumnType("int")
+                        .HasColumnName("cada");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedByTenantUserId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("deleted_by_tenant_user_id");
+
+                    b.Property<DateOnly>("DisparoFecha")
+                        .HasColumnType("date")
+                        .HasColumnName("disparo_fecha");
+
+                    b.Property<Guid>("EquipoId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("equipo_id");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("Modo")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasColumnName("modo");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)")
+                        .HasColumnName("nombre");
+
+                    b.Property<DateOnly>("ProximaFecha")
+                        .HasColumnType("date")
+                        .HasColumnName("proxima_fecha");
+
+                    b.Property<Guid?>("TecnicoTenantUserId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tecnico_tenant_user_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("tipo");
+
+                    b.Property<string>("UltimoError")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)")
+                        .HasColumnName("ultimo_error");
+
+                    b.Property<string>("Unidad")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("unidad");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("updated_by");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_mtto_programaciones");
+
+                    b.HasIndex("EquipoId")
+                        .HasDatabaseName("ix_mtto_programaciones_equipo_id");
+
+                    b.HasIndex("Activa", "DisparoFecha")
+                        .HasDatabaseName("ix_mtto_programaciones_activa_disparo_fecha");
+
+                    b.HasIndex("TenantId", "EquipoId")
+                        .HasDatabaseName("ix_mtto_programaciones_tenant_id_equipo_id");
+
+                    b.ToTable("mtto_programaciones", (string)null);
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.MttoTipoEquipo", b =>
@@ -25796,6 +26039,18 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                     b.Navigation("MockupProject");
                 });
 
+            modelBuilder.Entity("Ecorex.Domain.Entities.MttoActividad", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.MttoEquipo", "Equipo")
+                        .WithMany()
+                        .HasForeignKey("EquipoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_mtto_actividades_mtto_equipos_equipo_id");
+
+                    b.Navigation("Equipo");
+                });
+
             modelBuilder.Entity("Ecorex.Domain.Entities.MttoCampo", b =>
                 {
                     b.HasOne("Ecorex.Domain.Entities.MttoBloque", "Bloque")
@@ -25878,6 +26133,18 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_mtto_intervenciones_mtto_equipos_equipo_id");
+
+                    b.Navigation("Equipo");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.MttoProgramacion", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.MttoEquipo", "Equipo")
+                        .WithMany()
+                        .HasForeignKey("EquipoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_mtto_programaciones_mtto_equipos_equipo_id");
 
                     b.Navigation("Equipo");
                 });

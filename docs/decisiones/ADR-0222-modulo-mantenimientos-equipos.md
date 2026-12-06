@@ -59,5 +59,33 @@ tablero, con tecnico fijo o asignado por un coordinador) queda para la ola 2.
 
 - Agregar una caracteristica a un bloque de la biblioteca la propaga a todos los tipos que lo usan.
 - Las ilustraciones animadas son SVG con CSS (sin dependencias), las mismas de la maqueta.
-- Ola 2: programaciones (fecha/recurrencia -> flujo de proceso -> tablero -> tecnico fijo o coordinador), planeador,
-  documentos del equipo y hoja de vida en PDF.
+- Ola 2 (programaciones): ver abajo. Pendiente para despues: planeador (calendario), documentos del equipo, hoja de
+  vida en PDF y cerrar el ciclo (actividad terminada -> intervencion en el historial).
+
+## Ola 2 - Programacion de mantenimientos (2026-12-06, migracion dual `AddMantenimientosProgramacion`)
+
+Decision del usuario: la programacion de un mantenimiento NO elige su propio flujo ni su tablero; **cae a la
+herramienta de flujos de trabajo y TODOS los mantenimientos llegan a un mismo tablero**. Por eso:
+
+- `MttoAjustes` (una fila por tenant) guarda el **concepto de mantenimientos** (subcategoria de actividad). El
+  concepto ya define el flujo de proceso (`WorkflowDefinitionId`), el tablero y la columna inicial, el formulario y
+  los avisos: se reutiliza el puente Concepto->Tarea de `ITaskItemService.CreateAsync` (igual que el Motor de
+  programaciones 000889) y no se duplica nada. Se elige en Configuracion > Programacion.
+- `MttoProgramacion`: de UN equipo; una vez o cada N dias/semanas/meses; proxima fecha, dias de anticipacion
+  (`DisparoFecha` = proxima - anticipacion, guardada para que el barrido sea una comparacion simple en ambos
+  motores); responsable: el coordinador asigna en el tablero, tecnico fijo o el responsable de cada equipo.
+  Borrado logico y concurrencia optimista. Se pueden programar varios equipos a la vez (una fila por equipo).
+- `MttoActividad`: puente equipo <-> tarea (origen programacion, falla o manual). Indice unico filtrado
+  (tenant, programacion, fecha): una ventana genera UNA tarea aunque el worker pase dos veces. La ventana se
+  reserva antes de crear la tarea y se libera si la tarea falla (no hay transaccion envolvente porque
+  `TaskItemService` maneja la suya con el arranque del flujo).
+- Worker `MttoProgramacionWorker` (en SuperAdmin, cada 5 min, se apaga con `ECOREX_DISABLE_WORKERS`): barrido de
+  plataforma solo con ids de tenant; cada tenant se procesa con su contexto y SU "hoy" (zona del tenant). Si el
+  worker estuvo detenido varias ventanas se crea una sola actividad (la ultima vencida), no una avalancha.
+- La tarea nace con titulo "Tipo - EQ-0001 Nombre - programacion", descripcion con los datos del equipo y el enlace
+  a la hoja de vida, cliente (`TerceroId`), inicio/vencimiento en la fecha programada y prioridad alta si el equipo
+  es critico o es una falla.
+- "Reportar falla" en la hoja de vida crea tambien la actividad (correctivo) en el mismo tablero.
+- Pantallas: pestana "Programacion" en la hoja de vida (recorrido fecha -> flujo -> tablero -> responsable,
+  programaciones con pausar / lanzar ahora / editar / eliminar, y actividades creadas con su columna y estado
+  vivos), boton "Programar mantenimiento" en la grilla (varios equipos) y columna "Proximo mantenimiento".

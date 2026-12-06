@@ -25,6 +25,10 @@
             {
                 <a class="mt-btn" href="mantenimientos-config">@MttoSvg.I("settings")Configuraci&oacute;n</a>
             }
+            @if (_canEdit && _rows.Count > 0)
+            {
+                <button class="mt-btn" @onclick="() => _programar = true">@MttoSvg.I("calendar")Programar mantenimiento</button>
+            }
             @if (_canCreate)
             {
                 <button class="mt-btn mt-btn-primary" @onclick="AbrirAsistente" disabled="@(_tipos.Count == 0)" title="@(_tipos.Count == 0 ? "Primero crea un tipo de equipo en Configuraci\u00f3n" : "Registrar un equipo propio o de un cliente")">@MttoSvg.I("plus")Nuevo equipo</button>
@@ -146,6 +150,10 @@
                                 <div class="s">@string.Join(" ", new[] { rr.Marca, rr.Modelo }.Where(s => !string.IsNullOrEmpty(s))) &middot; @rr.Tipo</div>
                             </div>
                             <div class="row2"><span class="muted">&Uacute;ltima intervenci&oacute;n</span><span>@MttoFmt.Fecha(rr.UltimaIntervencion)</span></div>
+                            @if (rr.ProximoMantenimiento is DateOnly px)
+                            {
+                                <div class="row2"><span class="muted">Pr&oacute;ximo mantenimiento</span><span style="@(px < MttoFmt.Hoy() ? "color:var(--t-rose);font-weight:700;" : null)">@MttoFmt.Fecha(px)</span></div>
+                            }
                         </div>
                     }
                 }
@@ -167,6 +175,11 @@
     {
         <MttoWizardModal Runner="_runner" Tipos="_tipos" Usuarios="_usuarios" CanConfig="_canConfig"
                          OnClose="() => _wizard = false" OnCreated="EquipoCreadoAsync" />
+    }
+    @if (_programar && _runner is not null)
+    {
+        <MttoProgramarModal Runner="_runner" Equipos="_rows" Usuarios="_usuarios"
+                            OnClose="() => _programar = false" OnSaved="ProgramacionGuardadaAsync" />
     }
 
     @if (_toast is not null)
@@ -218,6 +231,7 @@
     private string _vista = "tabla";
     private Guid? _fichaId;
     private bool _wizard;
+    private bool _programar;
     private string? _toast;
     private bool _toastError;
     private int _toastSeq;
@@ -343,6 +357,7 @@
             },
             new() { Key = "instalado", Label = "Instalado el", Type = GridColType.Date, Value = r => r.FechaInstalacion, DefaultHidden = true },
             new() { Key = "ultima", Label = "\u00daltima intervenci\u00f3n", Type = GridColType.Date, Value = r => r.UltimaIntervencion },
+            new() { Key = "proximo", Label = "Pr\u00f3ximo mantenimiento", Type = GridColType.Date, Value = r => r.ProximoMantenimiento },
             new() { Key = "intervenciones", Label = "Intervenciones", Type = GridColType.Number, Value = r => (decimal)r.Intervenciones, Summable = true },
             new() { Key = "costo", Label = "Costo acumulado", Type = GridColType.Number, Value = r => r.CostoTotal, Summable = true, Text = r => MttoFmt.Dinero(r.CostoTotal) },
         };
@@ -397,6 +412,13 @@
     private void CerrarFicha() => _fichaId = null;
 
     private void AbrirAsistente() => _wizard = true;
+
+    private async Task ProgramacionGuardadaAsync(string msg)
+    {
+        _programar = false;
+        await RecargarAsync();
+        Toast(msg);
+    }
 
     private async Task EquipoCreadoAsync(MttoResult res)
     {

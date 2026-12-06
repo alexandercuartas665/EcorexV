@@ -110,7 +110,8 @@ public sealed record MttoEquipoRowDto(
     DateOnly? UltimaIntervencion,
     int Intervenciones,
     decimal CostoTotal,
-    IReadOnlyDictionary<Guid, string?> Valores);
+    IReadOnlyDictionary<Guid, string?> Valores,
+    DateOnly? ProximoMantenimiento = null);
 
 /// <summary>Fila de una seccion de tabla: celdas por FieldKey.</summary>
 public sealed record MttoFilaDto(Guid Id, int Orden, IReadOnlyDictionary<string, string?> Celdas);
@@ -187,3 +188,70 @@ public sealed record RegistrarIntervencionRequest(
     decimal? Horas,
     string? TaskNumber,
     MttoEquipoEstado? NuevoEstado);
+
+// ======================================== Ola 2: programaciones ========================================
+
+/// <summary>Concepto de actividad elegible para los mantenimientos, con su flujo y su tablero.</summary>
+public sealed record MttoConceptoDto(Guid Id, string Nombre, string Categoria, string? Flujo, string? Tablero, string? Columna);
+
+/// <summary>Ajustes del modulo: el concepto que crea las actividades (null = sin configurar).</summary>
+public sealed record MttoAjustesDto(MttoConceptoDto? Concepto);
+
+/// <summary>Programacion de un equipo para la ficha y la lista.</summary>
+public sealed record MttoProgramacionDto(
+    Guid Id,
+    Guid EquipoId,
+    string EquipoCodigo,
+    string EquipoNombre,
+    string Cliente,
+    string Nombre,
+    MttoIntervencionTipo Tipo,
+    int? Cada,
+    MttoRecurrenciaUnidad Unidad,
+    DateOnly ProximaFecha,
+    int AnticipaDias,
+    DateOnly DisparoFecha,
+    MttoAsignacionModo Modo,
+    Guid? TecnicoId,
+    string? Responsable,
+    bool Activa,
+    string? UltimoError,
+    int Generadas,
+    long Version);
+
+/// <summary>Actividad (tarea) creada para un equipo, con el estado vivo de la tarea.</summary>
+public sealed record MttoActividadDto(
+    Guid Id,
+    DateOnly Fecha,
+    MttoIntervencionTipo Tipo,
+    MttoActividadOrigen Origen,
+    string Titulo,
+    Guid? TaskItemId,
+    string? TaskNumber,
+    string? Estado,
+    string? Columna,
+    string? Asignado,
+    string? Programacion);
+
+/// <summary>Alta (varios equipos) o edicion (Id + un equipo) de una programacion.</summary>
+public sealed record GuardarProgramacionRequest(
+    Guid? Id,
+    IReadOnlyList<Guid> EquipoIds,
+    string Nombre,
+    MttoIntervencionTipo Tipo,
+    int? Cada,
+    MttoRecurrenciaUnidad Unidad,
+    DateOnly ProximaFecha,
+    int AnticipaDias,
+    MttoAsignacionModo Modo,
+    Guid? TecnicoId);
+
+/// <summary>Actividad suelta de un equipo (falla reportada o mantenimiento manual) en el tablero de mantenimientos.</summary>
+public sealed record CrearActividadMttoRequest(
+    Guid EquipoId,
+    MttoIntervencionTipo Tipo,
+    MttoActividadOrigen Origen,
+    string Titulo,
+    string? Descripcion,
+    DateOnly Fecha,
+    Guid? TecnicoId);

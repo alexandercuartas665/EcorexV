@@ -25,6 +25,13 @@ public sealed class MttoRunner(IServiceScopeFactory scopes, Guid tenantId, Guid 
         await using var scope = scopes.CreateAsyncScope();
         return await action(scope.ServiceProvider.GetRequiredService<IMantenimientoConfigService>());
     }
+
+    public async Task<T> Prog<T>(Func<IMttoProgramacionService, Task<T>> action)
+    {
+        using var ambient = AmbientTenantContext.Begin(tenantId, userId);
+        await using var scope = scopes.CreateAsyncScope();
+        return await action(scope.ServiceProvider.GetRequiredService<IMttoProgramacionService>());
+    }
 }
 
 /// <summary>Textos y formatos de pantalla del modulo (es-CO). Solo ASCII: tildes con escapes.</summary>
@@ -71,6 +78,7 @@ public static class MttoFmt
         MttoIntervencionTipo.Inspeccion => "Inspecci\u00f3n",
         MttoIntervencionTipo.Instalacion => "Instalaci\u00f3n",
         MttoIntervencionTipo.Mejora => "Mejora",
+        MttoIntervencionTipo.Calibracion => "Calibraci\u00f3n",
         _ => t.ToString()
     };
 
@@ -80,6 +88,7 @@ public static class MttoFmt
         MttoIntervencionTipo.Correctivo => "t-rose",
         MttoIntervencionTipo.Inspeccion => "t-blue",
         MttoIntervencionTipo.Instalacion => "t-violet",
+        MttoIntervencionTipo.Calibracion => "t-violet",
         _ => "t-amber"
     };
 

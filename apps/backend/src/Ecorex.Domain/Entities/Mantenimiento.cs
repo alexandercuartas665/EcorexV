@@ -49,7 +49,8 @@ public enum MttoIntervencionTipo
     Correctivo = 2,
     Inspeccion = 3,
     Instalacion = 4,
-    Mejora = 5
+    Mejora = 5,
+    Calibracion = 6
 }
 
 /// <summary>
@@ -249,4 +250,119 @@ public sealed class MttoIntervencion : TenantEntity, ISoftDeletable
     public bool IsDeleted { get; set; }
     public DateTimeOffset? DeletedAt { get; set; }
     public Guid? DeletedByTenantUserId { get; set; }
+}
+
+// =====================================================================================================
+// Ola 2 (ADR-0222): PROGRAMACION de mantenimientos. Cada programacion de un equipo, al llegar su fecha
+// (menos la anticipacion), crea una ACTIVIDAD (TaskItem) del concepto de mantenimientos configurado en
+// MttoAjustes: ese concepto arranca SU flujo de proceso y deja la tarjeta en SU tablero, de modo que todos
+// los mantenimientos caen al mismo tablero. MttoActividad es el puente equipo <-> tarea (y la idempotencia).
+// =====================================================================================================
+
+/// <summary>Unidad de la recurrencia de una programacion.</summary>
+public enum MttoRecurrenciaUnidad
+{
+    Dias = 1,
+    Semanas = 2,
+    Meses = 3
+}
+
+/// <summary>Quien queda asignado en la actividad que crea la programacion.</summary>
+public enum MttoAsignacionModo
+{
+    /// <summary>La actividad nace sin asignar y el coordinador la reparte en el tablero.</summary>
+    Coordinador = 1,
+    /// <summary>Un tecnico fijo elegido en la programacion.</summary>
+    TecnicoFijo = 2,
+    /// <summary>El responsable de cada equipo (si no tiene, la reparte el coordinador).</summary>
+    ResponsableEquipo = 3
+}
+
+/// <summary>De donde salio una actividad de mantenimiento.</summary>
+public enum MttoActividadOrigen
+{
+    Programacion = 1,
+    Falla = 2,
+    Manual = 3
+}
+
+/// <summary>
+/// Ajustes del modulo por tenant (una fila por tenant): el CONCEPTO (subcategoria de actividad) que se usa
+/// para crear las actividades de mantenimiento. El concepto define el flujo de proceso y el tablero.
+/// </summary>
+public sealed class MttoAjustes : TenantEntity
+{
+    public Guid? SubcategoriaId { get; set; }
+}
+
+/// <summary>
+/// Programacion de mantenimiento de UN equipo: una sola vez (<see cref="Cada"/> null) o recurrente cada N
+/// dias/semanas/meses. <see cref="DisparoFecha"/> = <see cref="ProximaFecha"/> - <see cref="AnticipaDias"/>
+/// se guarda para que el barrido del worker sea una comparacion simple en ambos motores.
+/// </summary>
+public sealed class MttoProgramacion : TenantEntity, ISoftDeletable, IVersioned
+{
+    public Guid EquipoId { get; set; }
+    public MttoEquipo? Equipo { get; set; }
+
+    public string Nombre { get; set; } = string.Empty;
+
+    public MttoIntervencionTipo Tipo { get; set; } = MttoIntervencionTipo.Preventivo;
+
+    /// <summary>Cada cuanto se repite; null = una sola vez.</summary>
+    public int? Cada { get; set; }
+
+    public MttoRecurrenciaUnidad Unidad { get; set; } = MttoRecurrenciaUnidad.Meses;
+
+    /// <summary>Fecha del proximo mantenimiento (dia de la zona horaria del tenant).</summary>
+    public DateOnly ProximaFecha { get; set; }
+
+    /// <summary>Dias de anticipacion con que se crea la actividad.</summary>
+    public int AnticipaDias { get; set; }
+
+    /// <summary>Dia en que se debe crear la actividad de <see cref="ProximaFecha"/>.</summary>
+    public DateOnly DisparoFecha { get; set; }
+
+    public MttoAsignacionModo Modo { get; set; } = MttoAsignacionModo.Coordinador;
+
+    /// <summary>Solo con <see cref="MttoAsignacionModo.TecnicoFijo"/>.</summary>
+    public Guid? TecnicoTenantUserId { get; set; }
+
+    /// <summary>Pausada = false. Una programacion de una sola vez se desactiva al crear su actividad.</summary>
+    public bool Activa { get; set; } = true;
+
+    /// <summary>Ultimo error al crear la actividad (se limpia al acertar).</summary>
+    public string? UltimoError { get; set; }
+
+    public long Version { get; set; }
+
+    public bool IsDeleted { get; set; }
+    public DateTimeOffset? DeletedAt { get; set; }
+    public Guid? DeletedByTenantUserId { get; set; }
+}
+
+/// <summary>
+/// Actividad (tarea del tablero) creada para un equipo. Con <see cref="ProgramacionId"/> el par
+/// (programacion, fecha) es unico: una ventana genera una sola actividad aunque el worker corra dos veces.
+/// </summary>
+public sealed class MttoActividad : TenantEntity
+{
+    public Guid EquipoId { get; set; }
+    public MttoEquipo? Equipo { get; set; }
+
+    public Guid? ProgramacionId { get; set; }
+
+    /// <summary>Fecha programada del mantenimiento.</summary>
+    public DateOnly Fecha { get; set; }
+
+    public MttoIntervencionTipo Tipo { get; set; } = MttoIntervencionTipo.Preventivo;
+
+    public MttoActividadOrigen Origen { get; set; } = MttoActividadOrigen.Programacion;
+
+    public string Titulo { get; set; } = string.Empty;
+
+    /// <summary>Tarea creada; null mientras se reserva la ventana (antes de crear la tarea).</summary>
+    public Guid? TaskItemId { get; set; }
+
+    public string? TaskNumber { get; set; }
 }

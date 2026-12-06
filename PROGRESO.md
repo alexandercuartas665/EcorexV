@@ -2,6 +2,16 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-06 - Modulo Mantenimientos ola 2: programaciones -> flujo -> tablero (rama claude/ecorex-mantenimientos-2f5579, sin version, ADR-0222)
+
+- **Agente**: Claude Code (sesion ECOREX.mantenimientos).
+- **Decision del usuario**: la programacion de un mantenimiento cae a la herramienta de flujos y TODOS los mantenimientos llegan a un mismo tablero. Se implementa con UN concepto de mantenimientos por tenant (Configuracion > Programacion): el concepto define flujo, tablero, columna inicial, formulario y avisos; cada programacion crea su actividad con `ITaskItemService.CreateAsync` (puente Concepto->Tarea, como el Motor 000889).
+- **Hecho**: entidades `MttoAjustes`, `MttoProgramacion` (una vez o cada N dias/semanas/meses, anticipacion, responsable coordinador / tecnico fijo / responsable del equipo) y `MttoActividad` (puente equipo<->tarea, indice unico programacion+fecha = idempotencia) + migracion dual `AddMantenimientosProgramacion`; `IMttoProgramacionService` + `MttoProgramacionWorker` (cada 5 min, apagable con ECOREX_DISABLE_WORKERS, zona del tenant, sin avalancha de ventanas atrasadas); pestana "Programacion" en la hoja de vida (recorrido, programaciones con pausar/lanzar ahora/editar/eliminar, actividades con columna y estado vivos), modal "Programar mantenimiento" (varios equipos), columna "Proximo mantenimiento", "Reportar falla" crea tambien la actividad. Prueba de integracion nueva `Programacion_CreaActividadesDelConceptoEnSuTablero` (incluye aislamiento).
+- **BD**: la migracion se aplico SOLO en la copia `ecorex_mtto` (preview 5293), no en la `ecorex` compartida.
+- **Verificado** en navegador (5293, BD copia): configuracion del concepto, modal Programar, columna Proximo mantenimiento, "Lanzar ahora" (T00047) y "Reportar falla" (T00048) caen en MANTENIMIENTOS / Por programar con el flujo MANTENIMIENTO DE EQUIPOS en marcha; la programacion avanza a la siguiente fecha.
+- **Leccion**: Npgsql rechaza `DateTimeOffset` con offset distinto de 0 en `timestamptz` (tumbaba el circuito al lanzar). Fechas locales del tenant -> `.ToUniversalTime()`; y si `CreateAsync` lanza, se descartan pendientes del contexto y se libera la reserva.
+- **Siguiente**: planeador (calendario con carga por tecnico), cerrar el ciclo (actividad terminada -> intervencion en el historial con horas/costo), documentos y hoja de vida en PDF. Integrar al tronco + version + deploy SOLO con OK del usuario.
+
 ## 2026-12-05 - Modulo Mantenimientos ola 1 en codigo (rama claude/ecorex-mantenimientos-2f5579, sin version, ADR-0222)
 
 Agente: ECOREX.mantenimientos (Claude Opus 5.5), pedido del usuario ("Pasar a codigo") tras la maqueta. Sin deploy.

@@ -122,6 +122,7 @@
                             <button class="f-tab @(_tab == "ficha" ? "on" : null)" @onclick="@(() => _tab = "ficha")">@MttoSvg.I("form")Ficha t&eacute;cnica</button>
                             <button class="f-tab @(_tab == "tablas" ? "on" : null)" @onclick="@(() => _tab = "tablas")">@MttoSvg.I("table")Tablas <span class="badge-n">@Tablas.Count</span></button>
                             <button class="f-tab @(_tab == "historial" ? "on" : null)" @onclick="@(() => _tab = "historial")">@MttoSvg.I("history")Historial <span class="badge-n">@_d.Intervenciones.Count</span></button>
+                            <button class="f-tab @(_tab == "prog" ? "on" : null)" @onclick="@(() => _tab = "prog")">@MttoSvg.I("calendar")Programaci&oacute;n <span class="badge-n">@_progs.Count(p => p.Activa)</span></button>
                         </div>
                     </div>
 
@@ -294,6 +295,100 @@
                                 </div>
                             }
                         }
+                        else if (_tab == "prog")
+                        {
+                            <MttoPipe Concepto="_ajustes?.Concepto" />
+                            @if (_ajustes is not null && _ajustes.Concepto is null)
+                            {
+                                <div class="note" style="margin-bottom:12px;background:var(--t-amber-bg);color:var(--t-amber);border-color:transparent;">@MttoSvg.I("alert")<span>Falta elegir el <b>concepto de mantenimientos</b> en <a href="mantenimientos-config?s=programacion">Configuraci&oacute;n &gt; Programaci&oacute;n</a>: define el flujo de proceso y el tablero donde caen las actividades.</span></div>
+                            }
+                            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+                                <b style="font-size:13px;">Programaciones de este equipo</b>
+                                <span class="cd-spacer"></span>
+                                @if (CanEdit)
+                                {
+                                    <button class="mt-btn mt-btn-primary mt-btn-sm" @onclick="() => AbrirProgramar(null)">@MttoSvg.I("plus")Programar mantenimiento</button>
+                                }
+                            </div>
+                            @if (_progs.Count == 0)
+                            {
+                                <div class="note">@MttoSvg.I("calendar")<span>Este equipo no tiene programaciones. Programa un preventivo para que la actividad caiga sola en el tablero de mantenimientos.</span></div>
+                            }
+                            @foreach (var p in _progs)
+                            {
+                                var pp = p;
+                                var dias = pp.ProximaFecha.DayNumber - MttoFmt.Hoy().DayNumber;
+                                <div class="plan" style="@(pp.Activa ? null : "opacity:.55")">
+                                    <span class="ic @MttoFmt.IntervencionTono(pp.Tipo)">@MttoSvg.I("repeat")</span>
+                                    <div style="min-width:0;">
+                                        <div class="t">@pp.Nombre <span class="mt-pill @MttoFmt.IntervencionTono(pp.Tipo)" style="margin-left:4px;">@MttoFmt.Intervencion(pp.Tipo)</span></div>
+                                        <div class="s">
+                                            <span>@MttoSvg.I("repeat")@(pp.Cada is int c ? "Cada " + c + " " + MantenimientoProgramacionService.UnidadTexto(pp.Unidad, c) : "Una sola vez")</span>
+                                            <span>@MttoSvg.I(pp.Responsable is null ? "users" : "user")@(pp.Responsable ?? "El coordinador asigna")</span>
+                                            <span>@MttoSvg.I("clock")Se crea @pp.AnticipaDias d antes (@MttoFmt.Fecha(pp.DisparoFecha))</span>
+                                            @if (pp.Generadas > 0)
+                                            {
+                                                <span>@MttoSvg.I("board")@pp.Generadas actividad@(pp.Generadas == 1 ? "" : "es")</span>
+                                            }
+                                        </div>
+                                        @if (pp.UltimoError is not null)
+                                        {
+                                            <div style="font-size:12px;color:var(--t-rose);margin-top:4px;">@pp.UltimoError</div>
+                                        }
+                                    </div>
+                                    <div class="nx">
+                                        @if (pp.Activa)
+                                        {
+                                            <b>@MttoFmt.Fecha(pp.ProximaFecha)</b>
+                                            <small>@(dias < 0 ? "vencida hace " + (-dias) + " d" : dias == 0 ? "hoy" : "en " + dias + " d")</small>
+                                        }
+                                        else
+                                        {
+                                            <small>@(pp.Cada is null && pp.Generadas > 0 ? "Ya generada" : "Pausada")</small>
+                                        }
+                                        @if (CanEdit)
+                                        {
+                                            <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:6px;align-items:center;">
+                                                <label class="mt-switch" title="@(pp.Activa ? "Activa (clic para pausar)" : "Pausada (clic para activar)")"><input type="checkbox" checked="@pp.Activa" @onchange="() => ActivarProgAsync(pp)" disabled="@_busy" /><span></span></label>
+                                                <button class="mini-btn" title="@("Lanzar ahora: crear ya la actividad en el tablero")" @onclick="() => LanzarProgAsync(pp)" disabled="@_busy">@MttoSvg.I("play")</button>
+                                                <button class="mini-btn" title="Editar" @onclick="() => AbrirProgramar(pp)" disabled="@_busy">@MttoSvg.I("edit")</button>
+                                                <button class="mini-btn" title="@("Eliminar la programaci\u00f3n")" @onclick="() => EliminarProgAsync(pp)" disabled="@_busy">@MttoSvg.I("trash")</button>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+
+                            <div style="display:flex;align-items:center;gap:8px;margin:18px 0 10px;">
+                                <b style="font-size:13px;">Actividades en el tablero</b><span class="badge-n">@_acts.Count</span>
+                            </div>
+                            @if (_acts.Count == 0)
+                            {
+                                <div class="muted" style="font-size:12.5px;">A&uacute;n no se han creado actividades para este equipo.</div>
+                            }
+                            else
+                            {
+                                <div class="dt-wrap">
+                                    <table class="dt">
+                                        <thead><tr><th>Actividad</th><th>Fecha</th><th>Tipo</th><th>Mantenimiento</th><th>Columna</th><th>Estado</th><th>Asignado</th></tr></thead>
+                                        <tbody>
+                                            @foreach (var a in _acts)
+                                            {
+                                                <tr>
+                                                    <td>@if (a.TaskItemId is Guid tid) { <a class="task-badge" style="text-decoration:none;" href="@("actividades?task=" + tid)" target="_blank" title="Abrir la actividad">@a.TaskNumber</a> }</td>
+                                                    <td>@MttoFmt.Fecha(a.Fecha)</td>
+                                                    <td><span class="mt-pill @MttoFmt.IntervencionTono(a.Tipo)">@MttoFmt.Intervencion(a.Tipo)</span></td>
+                                                    <td>@a.Titulo@(a.Origen == MttoActividadOrigen.Falla ? " \u00b7 falla reportada" : "")</td>
+                                                    <td>@(a.Columna ?? "\u2014")</td>
+                                                    <td>@(a.Estado ?? "\u2014")</td>
+                                                    <td>@(a.Asignado ?? "Sin asignar")</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                        }
                         else
                         {
                             <div class="hist-top">
@@ -330,10 +425,24 @@
                                         <div class="fld w6"><label>Descripci&oacute;n</label><textarea class="mt-in" rows="3" @bind="_iv.Descripcion" placeholder="Hallazgos, trabajo realizado, repuestos..."></textarea></div>
                                         <div class="fld"><label>Horas</label><div class="unit"><input class="mt-in" type="number" step="0.5" min="0" @bind="_iv.Horas" /><span>h</span></div></div>
                                         <div class="fld"><label>Costo</label><div class="unit"><input class="mt-in" type="number" step="1" min="0" @bind="_iv.Costo" /><span>$</span></div></div>
-                                        <div class="fld"><label>Actividad del tablero</label><input class="mt-in" @bind="_iv.TaskNumber" placeholder="Ej: ACT-0123" /></div>
+                                        @if (_iv.CrearActividad)
+                                        {
+                                            <div class="fld"><label>Actividad del tablero</label><input class="mt-in" value="@("Se crea al guardar")" disabled /></div>
+                                        }
+                                        else
+                                        {
+                                            <div class="fld"><label>Actividad del tablero</label><input class="mt-in" @bind="_iv.TaskNumber" placeholder="Ej: T00123" /></div>
+                                        }
                                         <div class="fld w3"><label>Dejar el equipo en estado</label><select class="mt-in" @bind="_iv.NuevoEstado"><option value="">(sin cambio)</option>@foreach (var st in Enum.GetValues<MttoEquipoEstado>()) { <option value="@st">@MttoFmt.Estado(st)</option> }</select></div>
                                     </div>
-                                    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+                                    <div style="display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:12px;">
+                                        @if (_ajustes?.Concepto is not null)
+                                        {
+                                            <label style="display:inline-flex;gap:8px;align-items:center;font-size:12.5px;margin-right:auto;cursor:pointer;">
+                                                <input type="checkbox" @bind="_iv.CrearActividad" />
+                                                Crear la actividad en &ldquo;@_ajustes.Concepto.Tablero&rdquo; (flujo de mantenimientos)
+                                            </label>
+                                        }
                                         <button class="mt-btn mt-btn-sm" @onclick="() => _iv = null" disabled="@_busy">Cancelar</button>
                                         <button class="mt-btn mt-btn-primary mt-btn-sm" @onclick="GuardarIntervencionAsync" disabled="@_busy">@MttoSvg.I("check")Guardar en el historial</button>
                                     </div>
@@ -391,6 +500,11 @@
         }
     </div>
 </div>
+@if (_progOpen && _d is not null)
+{
+    <MttoProgramarModal Runner="Runner" Equipos="@(new[] { _d.Equipo })" EquiposIniciales="@(new[] { _d.Equipo.Id })" Usuarios="Usuarios"
+                        Editar="_progEdit" OnClose="() => _progOpen = false" OnSaved="ProgGuardadaAsync" />
+}
 
 @code {
     [Parameter, EditorRequired] public Guid EquipoId { get; set; }
@@ -430,6 +544,8 @@
         public decimal? Costo { get; set; }
         public string? TaskNumber { get; set; }
         public string? NuevoEstado { get; set; }
+        /// <summary>Ola 2: la falla tambien crea la actividad en el tablero de mantenimientos.</summary>
+        public bool CrearActividad { get; set; }
     }
 
     private MttoEquipoDetalleDto? _d;
@@ -447,6 +563,11 @@
     private readonly HashSet<Guid> _dirty = new();
     private MttoIntervencionTipo? _hFiltro;
     private IntervencionEdit? _iv;
+    private IReadOnlyList<MttoProgramacionDto> _progs = Array.Empty<MttoProgramacionDto>();
+    private IReadOnlyList<MttoActividadDto> _acts = Array.Empty<MttoActividadDto>();
+    private MttoAjustesDto? _ajustes;
+    private bool _progOpen;
+    private MttoProgramacionDto? _progEdit;
 
     private IReadOnlyDictionary<Guid, string> UsuariosDic => Usuarios.ToDictionary(u => u.Id, u => u.Nombre);
 
@@ -497,7 +618,15 @@
         if (_d is null) { _error = "El equipo no existe o fue eliminado."; return; }
         _filas = Tablas.ToDictionary(t => t.BloqueId, t => t.Filas.Select(f => new Dictionary<string, string?>(f.Celdas)).ToList());
         _dirty.Clear();
+        await CargarProgAsync();
         _drawKey++;
+    }
+
+    private async Task CargarProgAsync()
+    {
+        _ajustes = await Runner.Prog(s => s.AjustesAsync());
+        _progs = await Runner.Prog(s => s.ListAsync(EquipoId));
+        _acts = await Runner.Prog(s => s.ActividadesAsync(EquipoId));
     }
 
     private static RenderFragment Kv(string label, string? value) => __builder =>
@@ -660,7 +789,12 @@
     {
         _tab = "historial";
         _error = null;
-        _iv = new IntervencionEdit { Fecha = MttoFmt.Hoy(), Tipo = tipo, NuevoEstado = estado?.ToString() };
+        _iv = new IntervencionEdit
+        {
+            Fecha = MttoFmt.Hoy(), Tipo = tipo, NuevoEstado = estado?.ToString(),
+            // La falla va al tablero de mantenimientos por defecto (si el concepto esta configurado).
+            CrearActividad = tipo == MttoIntervencionTipo.Correctivo && _ajustes?.Concepto is not null
+        };
     }
 
     private async Task GuardarIntervencionAsync()
@@ -670,15 +804,33 @@
         try
         {
             MttoEquipoEstado? nuevo = Enum.TryParse<MttoEquipoEstado>(_iv.NuevoEstado, out var ne) ? ne : null;
+            Guid? tecnico = Guid.TryParse(_iv.TecnicoId, out var tid) ? tid : null;
+            var taskNumber = _iv.TaskNumber;
+            string? creada = null;
+            if (_iv.CrearActividad && _ajustes?.Concepto is not null)
+            {
+                if (string.IsNullOrWhiteSpace(_iv.Titulo)) { _error = "Describe la falla en el t\u00edtulo."; return; }
+                var areq = new CrearActividadMttoRequest(_d.Equipo.Id, _iv.Tipo,
+                    _iv.Tipo == MttoIntervencionTipo.Correctivo ? MttoActividadOrigen.Falla : MttoActividadOrigen.Manual,
+                    _iv.Titulo!, _iv.Descripcion, _iv.Fecha, tecnico);
+                var ar = await Runner.Prog(s => s.CrearActividadAsync(areq));
+                if (!ar.Ok) { _error = ar.Error; return; }
+                taskNumber = ar.Codigo;
+                creada = ar.Codigo;
+                _iv.CrearActividad = false; // si el registro siguiente falla, no se vuelve a crear la tarea
+                _iv.TaskNumber = taskNumber;
+            }
             var req = new RegistrarIntervencionRequest(_d.Equipo.Id, _iv.Fecha, _iv.Tipo, _iv.Titulo ?? string.Empty, _iv.Descripcion,
-                Guid.TryParse(_iv.TecnicoId, out var tid) ? tid : null, _iv.Costo, _iv.Horas, _iv.TaskNumber, nuevo);
+                tecnico, _iv.Costo, _iv.Horas, taskNumber, nuevo);
             var r = await Runner.Run(s => s.RegistrarIntervencionAsync(req));
             if (!r.Ok) { _error = r.Error; return; }
             _iv = null;
             await CargarAsync();
             _tab = "historial";
             await OnChanged.InvokeAsync();
-            await OnToast.InvokeAsync("Intervenci\u00f3n registrada en la hoja de vida.");
+            await OnToast.InvokeAsync(creada is null
+                ? "Intervenci\u00f3n registrada en la hoja de vida."
+                : "Intervenci\u00f3n registrada; actividad " + taskNumber + " creada en el tablero.");
         }
         finally { _busy = false; }
     }
@@ -694,6 +846,69 @@
             await CargarAsync();
             _tab = "historial";
             await OnChanged.InvokeAsync();
+        }
+        finally { _busy = false; }
+    }
+
+    // ---------------- Programaciones (ola 2) ----------------
+    private void AbrirProgramar(MttoProgramacionDto? p)
+    {
+        _progEdit = p;
+        _progOpen = true;
+    }
+
+    private async Task ProgGuardadaAsync(string msg)
+    {
+        _progOpen = false;
+        await CargarProgAsync();
+        _tab = "prog";
+        await OnChanged.InvokeAsync();
+        await OnToast.InvokeAsync(msg);
+    }
+
+    private async Task ActivarProgAsync(MttoProgramacionDto p)
+    {
+        if (_busy) { return; }
+        _busy = true;
+        try
+        {
+            var r = await Runner.Prog(s => s.CambiarActivaAsync(p.Id, !p.Activa));
+            if (!r.Ok) { _error = r.Error; }
+            await CargarProgAsync();
+            await OnChanged.InvokeAsync();
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task LanzarProgAsync(MttoProgramacionDto p)
+    {
+        if (_busy) { return; }
+        _busy = true;
+        _error = null;
+        try
+        {
+            var r = await Runner.Prog(s => s.GenerarAhoraAsync(p.Id));
+            await CargarProgAsync();
+            if (!r.Ok) { _error = r.Error; return; }
+            await OnChanged.InvokeAsync();
+            await OnToast.InvokeAsync(r.Codigo is null
+                ? "La fecha ya ten\u00eda su actividad; la programaci\u00f3n avanz\u00f3."
+                : "Actividad " + r.Codigo + " creada en el tablero de mantenimientos.");
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task EliminarProgAsync(MttoProgramacionDto p)
+    {
+        if (_busy) { return; }
+        _busy = true;
+        try
+        {
+            var r = await Runner.Prog(s => s.EliminarAsync(p.Id));
+            if (!r.Ok) { _error = r.Error; }
+            await CargarProgAsync();
+            await OnChanged.InvokeAsync();
+            await OnToast.InvokeAsync("Programaci\u00f3n " + p.Nombre + " eliminada.");
         }
         finally { _busy = false; }
     }

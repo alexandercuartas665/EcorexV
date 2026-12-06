@@ -155,7 +155,7 @@ html.dark .mt { --grp-1: #2a2a2f; --grp-2: #232327; }
 .mt .crit.c2 i:nth-child(-n+2) { background: var(--t-amber); }
 .mt .crit.c1 i:first-child { background: var(--t-green); }
 .mt .dyn-cell { display: inline-flex; align-items: center; gap: 5px; }
-.mt .grid-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; font-size: 12px; color: var(--ink-3); }
+.mt .grid-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: 12px; color: var(--ink-3); }
 /* Tarjetas */.mt .mt-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
 .mt .eq-card { border: 1px solid var(--line-2); border-radius: 16px; background: var(--surface); padding: 14px; cursor: pointer; transition: transform .16s, box-shadow .16s, border-color .16s; display: flex; flex-direction: column; gap: 10px; position: relative; overflow: hidden; }
 .mt .eq-card:hover { transform: translateY(-3px); box-shadow: var(--sh-lg); border-color: var(--ink-3); }
@@ -517,4 +517,75 @@ html.dark .mt { --grp-1: #2a2a2f; --grp-2: #232327; }
   .mt .mt-cfg-card .cfg { grid-template-columns: 200px 230px minmax(0, 1fr); }
   .mt .mt-cfg-top { grid-template-columns: minmax(0, 1fr); }
   .mt .mt-cfg-top .mt-cfg-hero { display: none; }
+}
+
+/* =====================================================================
+   Ficha y modales en tableta / celular (<= 1100px): UNA sola columna que
+   desplaza entera. La cabecera (codigo + cerrar) y las pestanas quedan
+   pegadas arriba; la ilustracion se compacta. f-main y f-head se aplanan
+   con display:contents para poder reordenar sus piezas.
+   ===================================================================== */
+.mt .dt-wrap { overflow-x: auto; }
+@media (max-width: 1100px) {
+  .mt .ficha-wrap { display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
+  .mt .ficha-wrap > .f-main, .mt .ficha-wrap .f-head { display: contents; }
+  .mt .ficha-wrap > .stage { order: 2; flex: none; overflow: visible; }
+  .mt .ficha-wrap .f-top { order: 1; position: sticky; top: 0; z-index: 4; height: 52px; align-items: center; padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .mt .ficha-wrap .f-head > * { order: 3; flex-shrink: 0; margin-left: 20px; margin-right: 20px; min-width: 0; }
+  .mt .ficha-wrap .f-head > .f-top { order: 1; margin: 0; }
+  .mt .ficha-wrap .f-title { margin-top: 16px; flex-wrap: wrap; }
+  .mt .ficha-wrap .f-head > .f-tabs { order: 4; position: sticky; top: 52px; z-index: 3; margin: 14px 0 0; padding: 0 14px; background: var(--surface); overflow-x: auto; scrollbar-width: none; }
+  .mt .ficha-wrap .f-tabs::-webkit-scrollbar { display: none; }
+  .mt .f-tab { white-space: nowrap; flex: none; }
+  .mt .ficha-wrap > .f-main > .f-body { order: 5; flex: none; overflow: visible; }
+  .mt .stage-meters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mt .meter.wide { grid-column: span 4; }
+  .mt .stage-hero { height: 230px; }
+}
+@media (max-width: 640px) {
+  /* Cabecera de la pagina: los botones no deben ensanchar el documento (el celular haria zoom de alejamiento). */
+  .mt .head-actions { flex-wrap: wrap; width: 100%; }
+  .mt .head-actions > .mt-btn { flex: 1 1 auto; justify-content: center; }
+  .mt .grid-foot { flex-wrap: wrap; gap: 4px 12px; }
+  .mt .mt-modal-bg { padding: 0; align-items: stretch; }
+  .mt .mt-dlg, .mt .mt-dlg.sm, .mt .mt-dlg.md { width: 100%; max-height: 100dvh; border-radius: 0; border: 0; }
+  .mt .ficha { height: 100dvh; }
+  .mt .mt-dlg-head { padding: 14px 16px; }
+  .mt .mt-dlg-body { padding: 14px 16px; }
+  .mt .mt-dlg-foot { padding: 12px 16px; flex-wrap: wrap; }
+  .mt .mt-dlg-foot > .muted { flex: 1 1 100%; }
+  .mt .mt-dlg-foot > .sp { display: none; }
+  .mt .mt-dlg-foot > .mt-btn { flex: 1 1 0; justify-content: center; }
+  .mt .ficha-wrap .f-head > * { margin-left: 16px; margin-right: 16px; }
+  .mt .ficha-wrap .f-head > .f-top { margin: 0; }
+  .mt .ficha-wrap .f-head > .f-tabs { margin: 12px 0 0; padding: 0 4px; }
+  .mt .f-title { font-size: 19px; gap: 8px; }
+  .mt .f-tab { padding: 10px 6px; gap: 5px; font-size: 12.5px; flex: 1 1 auto; justify-content: center; }
+  .mt .f-tab > svg { display: none; }
+  .mt .f-actions .mt-btn, .mt .f-actions select { flex: 1 1 auto; justify-content: center; }
+  .mt .f-body { padding: 14px 16px 28px; }
+  .mt .stage-hero { height: 170px; }
+  .mt .stage-hero svg.ill { width: 210px; height: 158px; }
+  .mt .stage-hero::after { width: 180px; height: 180px; }
+  .mt .stage-meters { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 16px 14px; gap: 8px; }
+  .mt .meter.wide { grid-column: span 2; }
+  .mt .meter .v { font-size: 17px; }
+  .mt .qr-card { display: none; }
+  .mt .sec-grid { grid-template-columns: minmax(0, 1fr); }
+  .mt .sec { padding: 12px 14px; }
+  .mt .fgrid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .mt .fld, .mt .fld.w3, .mt .fld.w6 { grid-column: 1 / -1; }
+  .mt .plan { grid-template-columns: auto minmax(0, 1fr); gap: 10px 12px; }
+  .mt .plan .nx { grid-column: 1 / -1; text-align: left; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .mt .plan .nx b { display: inline; }
+  .mt .pipe { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 8px; padding: 14px 10px; overflow: visible; }
+  .mt .pipe-n { min-width: 0; }
+  .mt .pipe-a { display: none; }
+  .mt .dt td:has(> .mt-in), .mt .dt td:has(> .unit) { min-width: 120px; }
+  .mt .dt-wrap .dt td { white-space: nowrap; }
+  .mt .dt-wrap .dt td:nth-child(4) { white-space: normal; min-width: 170px; }
+  .mt .tl { padding-left: 22px; }
+  .mt .hist-top { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .mt .hist-top .hk:last-child { grid-column: 1 / -1; }
+  .mt .hk .v { font-size: 16px; }
 }

@@ -435,10 +435,10 @@
                                         }
                                         <div class="fld w3"><label>Dejar el equipo en estado</label><select class="mt-in" @bind="_iv.NuevoEstado"><option value="">(sin cambio)</option>@foreach (var st in Enum.GetValues<MttoEquipoEstado>()) { <option value="@st">@MttoFmt.Estado(st)</option> }</select></div>
                                     </div>
-                                    <div style="display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:12px;">
+                                    <div style="display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:12px;flex-wrap:wrap;">
                                         @if (_ajustes?.Concepto is not null)
                                         {
-                                            <label style="display:inline-flex;gap:8px;align-items:center;font-size:12.5px;margin-right:auto;cursor:pointer;">
+                                            <label style="display:inline-flex;gap:8px;align-items:center;font-size:12.5px;margin-right:auto;cursor:pointer;flex:1 1 220px;min-width:0;">
                                                 <input type="checkbox" @bind="_iv.CrearActividad" />
                                                 Crear la actividad en &ldquo;@_ajustes.Concepto.Tablero&rdquo; (flujo de mantenimientos)
                                             </label>

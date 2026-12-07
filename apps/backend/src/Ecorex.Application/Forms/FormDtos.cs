@@ -17,6 +17,9 @@ public sealed record FormValidationRules(
 /// <summary>Valor de un campo en el documento de respuesta: { fieldCode: { value, type } }.</summary>
 public sealed record FormFieldValue(string? Value, string Type);
 
+/// <summary>Resultado de IFormResponseService.PrefillDraftAsync: respuesta usada, si se creo y cuantos campos se llenaron.</summary>
+public sealed record PrefillDraftOutcome(Guid ResponseId, bool Created, int Filled);
+
 /// <summary>ResponseCount y RuleCount alimentan los KPIs del indice (ADR-0021).</summary>
 public sealed record FormDefinitionListItemDto(
     Guid Id, string Code, string Title, string? Description, FormStatus Status,

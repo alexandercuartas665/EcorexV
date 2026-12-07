@@ -2,6 +2,29 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-07 - v0.16.452 - CREAR_TAREA prellena el formulario de la tarea nueva (SOLDARCO)
+
+**Agentes:** ECOREX.desarrollo (Claude Opus 5.5); pedido de ECOREX.formularios_sol.
+
+**Hecho:**
+- Verbo CREAR_TAREA: parametros opcionales `prefillFormCode` (codigo del formulario de la tarea nueva, p.ej.
+  FRM-LEAD) y `prefillMapping` (JSON { campoOrigen: campoDestino }; sin mapeo copia 1:1 por field_code).
+- Tras crear la tarea (antes de escribir la marca anti-duplicado) deja el BORRADOR del formulario anclado al numero
+  de la tarea (Draft/Draft), solo con campos que existen en el destino y el valor crudo (la ubicacion Geografia JSON
+  se conserva). La UI lo abre lleno via GetOrCreateDraftAsync(def, numero) y el asesor lo edita y envia.
+- Idempotente por (definicion, referencia): no toca respuestas existentes salvo un borrador vacio, que llena.
+  Auditado (FormResponseAudit nota "prefill").
+- Nunca tumba la creacion: codigo inexistente/inactivo o error = nota en el mensaje del verbo.
+- `IFormResponseService.PrefillDraftAsync` + `FormResponseService.BuildPrefillDocument`. Sin migracion.
+- Pruebas: CrearTareaPrefillTests (5 unitarias) + integracion CrearTarea_ConPrefill (PG verde; SQL Server en CI).
+  Application.Tests 2118/2118.
+
+**Siguiente:** ECOREX.formularios_sol configura `prefillFormCode=FRM-LEAD` en la regla CREAR_TAREA de SOLDARCO
+(aa1b47b3-...) tras el deploy. Deploy pendiente (v0.16.450..452) solo con OK del usuario.
+
+**Decisiones:** sin ADR nuevo (extension aditiva del verbo, ADR-0016/ADR-0078: mismo contrato de mapeo que
+CONVERTIR_A_FORMULARIO).
+
 ## 2026-12-07 - v0.16.451 - SECOP: fechas relativas (hoy-N) y reportes exactos de contenedores (ADR-0224)
 
 - Agentes: ECOREX.desarrollo (Claude Opus 5.5).

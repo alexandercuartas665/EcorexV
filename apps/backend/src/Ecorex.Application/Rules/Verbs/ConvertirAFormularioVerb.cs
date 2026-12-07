@@ -117,7 +117,7 @@ public sealed class ConvertirAFormularioVerb : IRuleVerb
 
     /// <summary>Lee un parametro JSON de mapa { clave: valor }. Acepta un objeto JSON o una cadena con JSON.
     /// Se reusa para 'mapping' (origen->destino) y 'defaults' (destino->valor/token).</summary>
-    private static IReadOnlyDictionary<string, string>? ParseMapping(RuleContext context, string paramName)
+    internal static IReadOnlyDictionary<string, string>? ParseMapping(RuleContext context, string paramName)
     {
         if (!context.Params.TryGetValue(paramName, out var el)) { return null; }
         if (el.ValueKind == JsonValueKind.Object) { return ReadMap(el); }

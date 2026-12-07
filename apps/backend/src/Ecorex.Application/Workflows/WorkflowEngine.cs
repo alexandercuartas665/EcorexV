@@ -1008,7 +1008,8 @@ public sealed class WorkflowEngine : IWorkflowEngine
     /// <summary>
     /// Aristas salientes a seguir desde un nodo completado. Compuerta exclusiva: la primera
     /// arista cuya condicion aplica al ApprovalResult del paso; si ninguna, la arista sin
-    /// condicion (default). Otros nodos: TODAS las salientes (ramas paralelas).
+    /// condicion que se llama como el resultado; si ninguna, la primera sin condicion (default).
+    /// Otros nodos: TODAS las salientes (ramas paralelas).
     /// </summary>
     private static IReadOnlyList<WorkflowEdge> ResolveOutgoing(WorkflowNode node, WorkflowStepHistory step, WorkflowGraph graph)
     {
@@ -1017,13 +1018,13 @@ public sealed class WorkflowEngine : IWorkflowEngine
         {
             return outgoing;
         }
-        var match = outgoing.FirstOrDefault(e => WorkflowConditionEvaluator.Evaluate(e.ConditionExpression, step.ApprovalResult));
-        if (match is not null)
-        {
-            return [match];
-        }
-        var fallback = outgoing.FirstOrDefault(e => WorkflowConditionEvaluator.IsDefault(e.ConditionExpression));
-        return fallback is null ? [] : [fallback];
+        // Condicion -> rama sin condicion que se llama como el resultado -> primera sin condicion.
+        var chosen = WorkflowConditionEvaluator.SelectGatewayEdge(
+            outgoing, e => e.ConditionExpression,
+            e => !string.IsNullOrWhiteSpace(e.Name) ? e.Name
+                : graph.NodesById.TryGetValue(e.TargetNodeId, out var target) ? target.Name : null,
+            step.ApprovalResult);
+        return chosen is null ? [] : [chosen];
     }
 
     /// <summary>

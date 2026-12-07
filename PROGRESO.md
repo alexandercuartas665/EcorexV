@@ -2,6 +2,21 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-07 - v0.16.454 - Fix: campo Geografia con valor tumbaba el circuito (rama fix/geografia-field-reentrancia e329a297)
+
+**Agentes:** ECOREX.desarrollo (Claude Opus 5.5); reporte de ECOREX.formularios_sol (SOLDARCO, prod v0.16.452).
+
+**Hecho:**
+- Sintoma: al abrir la tarea del lead con FRM-LEAD prellenado el circuito moria con "A second operation was started
+  on this context instance" en CiudadCatalogService.ListMunicipiosAsync <- GeografiaField.OnParametersSetAsync.
+  Afecta a todo formulario que abra un Geografia con valor (prellenado, CONVERTIR_A_FORMULARIO, respuesta guardada).
+- CiudadCatalogService: lecturas con contexto efimero (IApplicationDbContextFactory, ADR-0138).
+- GeografiaField: hidrata una sola vez por Value entrante y descarta resultados de una hidratacion superada.
+- Prueba dual CiudadCatalogConcurrencyTests (sin la fabrica reproduce el error de prod; con ella pasa).
+  Application 2157, SuperAdmin 407, PG relacionadas 17/17.
+
+**Siguiente:** deploy solo con OK del usuario.
+
 ## 2026-12-07 - v0.16.453 - Integracion: compras por Familia/Grupo/Subgrupo + Orden de compra por flujo (rama feat/compras-familia-grupo 8d451097)
 
 **Agentes:** ECOREX.desarrollo (Claude Opus 5.5), encargo de ECOREX.compras. Sin migracion (no cambia el modelo EF).

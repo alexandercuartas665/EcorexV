@@ -3199,6 +3199,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
         modelBuilder.Entity<AnalisisLibroToken>(b =>
         {
             b.Property(x => x.TokenHash).HasMaxLength(64).IsRequired();
+            b.Property(x => x.TokenProtected).HasMaxLength(1000);
             b.HasIndex(x => x.TokenHash).IsUnique();
             b.HasIndex(x => new { x.TenantId, x.LibroId });
             b.HasOne<AnalisisLibro>().WithMany().HasForeignKey(x => x.LibroId).OnDelete(DeleteBehavior.Restrict);
@@ -4573,6 +4574,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.HasOne(x => x.Client).WithMany()
                 .HasForeignKey(x => x.ClientId).OnDelete(DeleteBehavior.SetNull);
             b.Property(x => x.DisabledReason).HasMaxLength(300);
+            b.Property(x => x.NotifyJson).HasMaxLength(4000);
             b.HasIndex(x => new { x.TenantId, x.ModelId });
             // Un proceso puede programar un FLUJO de extraccion (Ola 5): el servicio del flujo busca
             // "su" proceso por aqui. FlowId es referencia suave (sin FK) a ScrapeFlow.

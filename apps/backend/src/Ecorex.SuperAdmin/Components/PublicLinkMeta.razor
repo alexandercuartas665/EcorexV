@@ -1,0 +1,69 @@
+@* Vista previa del enlace publico de un libro /a/{token} (ADR-0226): el visor es interactivo sin prerender, asi que
+   WhatsApp/Telegram/correo no verian ni el titulo. Este componente corre en el <head> estatico del App y, solo en
+   /a/..., pone title + og:title/og:description con el nombre del libro. Si el token no vale, un texto neutro (no
+   revela nada). Nunca lanza. *@
+@using Microsoft.AspNetCore.Http
+@using Ecorex.Application.Analisis
+@using Ecorex.SuperAdmin.Auth
+@inject IAnalisisCompartirService Compartir
+
+@if (_activo)
+{
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ECOREX" />
+    <meta property="og:title" content="@_titulo" />
+    <meta property="og:description" content="@_descripcion" />
+    <meta name="description" content="@_descripcion" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="theme-color" content="#0f172a" />
+    <title>@_titulo</title>
+}
+
+@code {
+    [CascadingParameter] public HttpContext? HttpContext { get; set; }
+
+    private bool _activo;
+    private string _titulo = "Libro de indicadores";
+    private string _descripcion = "Indicadores en vivo, solo lectura.";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var path = HttpContext?.Request.Path.Value;
+        if (path is null || !path.StartsWith("/a/", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        _activo = true;
+        var token = path[3..].Trim('/');
+        if (token.Length is 0 or > 64)
+        {
+            return;
+        }
+
+        try
+        {
+            var enlace = await Compartir.ResolverAsync(token);
+            if (enlace is null)
+            {
+                return;
+            }
+
+            using (AmbientTenantContext.Begin(enlace.TenantId))
+            {
+                var libro = await Compartir.LibroPublicoAsync(enlace.LibroId);
+                if (libro is not null)
+                {
+                    _titulo = libro.Nombre;
+                    _descripcion = string.IsNullOrWhiteSpace(libro.Descripcion)
+                        ? "Indicadores en vivo, solo lectura."
+                        : (libro.Descripcion.Length <= 180 ? libro.Descripcion : libro.Descripcion[..177] + "...");
+                }
+            }
+        }
+        catch
+        {
+            // Best-effort: sin vista previa rica, el enlace sigue funcionando.
+        }
+    }
+}

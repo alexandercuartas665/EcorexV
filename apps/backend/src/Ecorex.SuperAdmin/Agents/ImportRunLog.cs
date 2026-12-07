@@ -1,4 +1,5 @@
 using Ecorex.Application.Common;
+using Ecorex.Application.DataContainers;
 using Ecorex.Domain.Entities;
 using Ecorex.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -41,7 +42,10 @@ public interface IImportRunLog
     Task MarkOfflineAsync(Guid runId, string detail, CancellationToken ct = default);
 }
 
-public sealed class ImportRunLog(IApplicationDbContext db, ILogger<ImportRunLog> log) : IImportRunLog
+/// <param name="notifier">ADR-0226: aviso de fin de corrida ("Avisar al terminar" del proceso). Opcional para las
+/// pruebas que construyen la bitacora a mano.</param>
+public sealed class ImportRunLog(IApplicationDbContext db, ILogger<ImportRunLog> log,
+    IImportProcessNotifyService? notifier = null) : IImportRunLog
 {
     public async Task<Guid?> OpenAsync(Guid processId, ImportRunTrigger trigger, DateTimeOffset firedAt,
         string correlationId, CancellationToken ct = default)
@@ -103,6 +107,7 @@ public sealed class ImportRunLog(IApplicationDbContext db, ILogger<ImportRunLog>
             if (process is not null) { process.ClassifyRequestedAt ??= run.FinishedAt; }
         }
         await db.SaveChangesAsync(ct);
+        await NotifyAsync(run.Id, ct);
     }
 
     public async Task FailAsync(Guid runId, string detail, CancellationToken ct = default)
@@ -113,6 +118,19 @@ public sealed class ImportRunLog(IApplicationDbContext db, ILogger<ImportRunLog>
         run.Detail = Trim(detail);
         run.FinishedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
+        await NotifyAsync(run.Id, ct);
+    }
+
+    /// <summary>ADR-0226: best-effort. El servicio no lanza (salvo cancelacion) y anota el resultado en el detalle;
+    /// aun asi se blinda aqui: el aviso jamas debe tumbar el cierre de la corrida.</summary>
+    private async Task NotifyAsync(Guid runId, CancellationToken ct)
+    {
+        if (notifier is null) { return; }
+        try { await notifier.NotifyImportRunAsync(runId, ct); }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log.LogWarning(ex, "[BITACORA] fallo el aviso de fin de la corrida {Run}", runId);
+        }
     }
 
     public async Task MarkOfflineAsync(Guid runId, string detail, CancellationToken ct = default)

@@ -21,4 +21,10 @@ public sealed class AnalisisLibroToken : TenantEntity
     /// Apagado por defecto: el enlace es anonimo y el detalle muestra filas individuales. Lo activa un Admin.
     /// </summary>
     public bool PermiteRegistros { get; set; }
+
+    /// <summary>
+    /// ADR-0226: el token en claro CIFRADO con DataProtection (regla 6), para que el aviso de fin de corrida pueda
+    /// poner el enlace vigente ({libro.enlace}). null en enlaces generados antes de ADR-0226.
+    /// </summary>
+    public string? TokenProtected { get; set; }
 }

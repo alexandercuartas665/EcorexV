@@ -1,0 +1,353 @@
+@* "Al terminar" de una programacion (ADR-0226): aviso de fin de corrida por grupo de WhatsApp, plantilla de WhatsApp,
+   correo o Telegram, con tokens de la corrida. Lo usan el Contenedor de datos y la Extraccion de datos. *@
+@using Ecorex.Application.DataContainers
+@using Ecorex.Application.Notifications
+@inject IImportProcessNotifyService NotifySvc
+@inject Ecorex.Application.Tenancy.ITenantUserService UsersSvc
+@inject Ecorex.Application.Tenancy.IWhatsAppLineService WaLines
+@inject Ecorex.Application.Tenancy.IWhatsAppTemplateService WaTemplates
+
+<div class="modal-overlay" style="z-index:1070;" @onclick="CloseAsync">
+    <div class="modal-dialog" style="max-width:620px;" @onclick:stopPropagation="true">
+        <div class="modal-head">
+            <h5 style="margin:0;">Al terminar: @ProcessName</h5>
+            <button class="modal-close" @onclick="CloseAsync">&times;</button>
+        </div>
+        <div class="modal-body" style="display:flex;flex-direction:column;gap:8px;">
+            @if (_loading)
+            {
+                <div class="text-muted">Cargando...</div>
+            }
+            else
+            {
+                <label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" @bind="_activo" /> Avisar cuando termine cada corrida</label>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <div>
+                        <label class="form-label">Cuando</label>
+                        <select class="form-control" @bind="_cuando">
+                            <option value="@ImportNotifyCuando.SoloOk">Solo si termino bien</option>
+                            <option value="@ImportNotifyCuando.SoloConCambios">Solo si hay cambios (insertadas + actualizadas &gt; 0)</option>
+                            <option value="@ImportNotifyCuando.SoloFallo">Solo si fallo</option>
+                            <option value="@ImportNotifyCuando.Siempre">Siempre</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Canal</label>
+                        <select class="form-control" @bind="_canal" @bind:after="LoadWaAsync">
+                            <option value="@NotifyChannel.WhatsAppGrupo">Grupo de WhatsApp (texto libre)</option>
+                            <option value="@NotifyChannel.WhatsApp">WhatsApp (plantilla aprobada)</option>
+                            <option value="@NotifyChannel.Correo">Correo</option>
+                            <option value="@NotifyChannel.Telegram">Telegram</option>
+                        </select>
+                    </div>
+                </div>
+
+                @if (_canal is NotifyChannel.WhatsApp or NotifyChannel.WhatsAppGrupo)
+                {
+                    <div>
+                        <label class="form-label">Linea de WhatsApp</label>
+                        <select class="form-control" @bind="_linea">
+                            <option value="">(elige la linea)</option>
+                            @foreach (var l in _lineas)
+                            {
+                                <option value="@l.Id">@l.InstanceName @(string.IsNullOrWhiteSpace(l.PhoneNumber) ? "" : "(" + l.PhoneNumber + ")")</option>
+                            }
+                        </select>
+                    </div>
+                }
+                @if (_canal == NotifyChannel.WhatsAppGrupo)
+                {
+                    <div>
+                        <label class="form-label">Grupo (JID ...@@g.us)</label>
+                        <input class="form-control" style="font-family:monospace;" placeholder="120363000000000000@@g.us" @bind="_grupo" />
+                    </div>
+                }
+                @if (_canal == NotifyChannel.Telegram)
+                {
+                    <div>
+                        <label class="form-label">Chat de Telegram (id)</label>
+                        <input class="form-control" style="font-family:monospace;" placeholder="-1001234567890" @bind="_chat" />
+                    </div>
+                }
+                @if (_canal == NotifyChannel.WhatsApp)
+                {
+                    <div>
+                        <label class="form-label">Plantilla aprobada</label>
+                        <select class="form-control" @bind="_plantillaSel">
+                            <option value="">(elige la plantilla)</option>
+                            @foreach (var t in PlantillasDeLinea())
+                            {
+                                <option value="@(t.Name + "|" + t.Language)">@t.Name (@t.Language) - @t.Status</option>
+                            }
+                        </select>
+                        @if (PlantillaActual() is { } tp)
+                        {
+                            <small class="text-muted">Texto: @tp.BodyText<br />Variables: <code>@string.Join(", ", tp.Variables.Select(v => v.Token))</code></small>
+                        }
+                    </div>
+                    <div>
+                        <label class="form-label">Variables de la plantilla: variable -&gt; valor con tokens (JSON)</label>
+                        <textarea class="form-control" style="font-family:monospace;" rows="3" placeholder='{"proceso":"{proceso.nombre}","total":"{corrida.total}","enlace":"{libro.enlace}"}' @bind="_vars"></textarea>
+                    </div>
+                }
+                @if (_canal is NotifyChannel.WhatsApp or NotifyChannel.Correo)
+                {
+                    <div>
+                        <label class="form-label">Usuarios</label>
+                        <div style="max-height:140px;overflow:auto;border:1px solid #e2e8f0;border-radius:6px;padding:4px 8px;">
+                            @foreach (var u in _usuarios)
+                            {
+                                <label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" checked="@_sel.Contains(u.Id)" @onchange="e => Toggle(u.Id, e.Value is true)" /> @(u.DisplayName ?? u.Email)</label>
+                            }
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label">@(_canal == NotifyChannel.WhatsApp ? "Numeros adicionales (opcional)" : "Correos adicionales (opcional)")</label>
+                        <textarea class="form-control" style="font-family:monospace;" rows="2" placeholder="@(_canal == NotifyChannel.WhatsApp ? "573001234567" : "persona@empresa.com")" @bind="_extra"></textarea>
+                        <small class="text-muted">Uno por linea o separados por coma.</small>
+                    </div>
+                }
+                @if (_canal == NotifyChannel.Correo)
+                {
+                    <div>
+                        <label class="form-label">Asunto</label>
+                        <input class="form-control" placeholder="@ImportNotifyRules.DefaultAsunto" @bind="_asunto" />
+                    </div>
+                }
+                @if (_canal != NotifyChannel.WhatsApp)
+                {
+                    <div>
+                        <label class="form-label">Mensaje</label>
+                        <textarea class="form-control" rows="4" placeholder="@ImportNotifyRules.DefaultMensaje" @bind="_mensaje"></textarea>
+                    </div>
+                }
+                <div>
+                    <label class="form-label">Libro de indicadores para {libro.enlace} (opcional)</label>
+                    <select class="form-control" @bind="_libro">
+                        <option value="">(ninguno)</option>
+                        @foreach (var l in _libros)
+                        {
+                            <option value="@l.Id">@l.Nombre @(l.TieneEnlace ? "" : "- sin enlace publico vigente")</option>
+                        }
+                    </select>
+                    @if (Guid.TryParse(_libro, out var lid) && _libros.FirstOrDefault(x => x.Id == lid) is { TieneEnlace: false })
+                    {
+                        <small style="color:#b45309;">Ese libro no tiene un enlace publico guardado: generalo (o rotalo) en Analisis &gt; Compartir para que {libro.enlace} salga en el aviso.</small>
+                    }
+                </div>
+                <small class="text-muted">
+                    Tokens: <code>{proceso.nombre}</code> <code>{contenedor.nombre}</code> <code>{corrida.resultado}</code>
+                    <code>{corrida.insertadas}</code> <code>{corrida.actualizadas}</code> <code>{corrida.eliminadas}</code>
+                    <code>{corrida.total}</code> <code>{corrida.inicio}</code> <code>{corrida.fin}</code> <code>{corrida.detalle}</code>
+                    <code>{libro.nombre}</code> <code>{libro.enlace}</code> <code>{hoy}</code>. Un fallo de envio no cambia el resultado
+                    de la corrida: queda anotado en su detalle. Un aviso por corrida.
+                </small>
+
+                @if (_error is not null)
+                {
+                    <div class="alert alert-danger" style="margin:0;">@_error</div>
+                }
+                @if (_info is not null)
+                {
+                    <div class="alert alert-success" style="margin:0;">@_info</div>
+                }
+            }
+        </div>
+        <div class="modal-foot" style="display:flex;gap:8px;justify-content:space-between;">
+            <div style="display:flex;gap:8px;">
+                <button class="btn btn-outline-secondary" @onclick="SendTestAsync" disabled="@(_busy || _loading)">Enviar prueba</button>
+                @if (_tieneConfig)
+                {
+                    <button class="btn btn-outline-danger" @onclick="RemoveAsync" disabled="@(_busy || _loading)">Quitar aviso</button>
+                }
+            </div>
+            <div style="display:flex;gap:8px;">
+                <button class="btn btn-secondary" @onclick="CloseAsync" disabled="@_busy">Cerrar</button>
+                <button class="btn btn-primary" @onclick="SaveAsync" disabled="@(_busy || _loading)">Guardar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Guid ProcessId { get; set; }
+    [Parameter] public string? ProcessName { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private bool _loading = true, _busy, _activo = true, _tieneConfig;
+    private ImportNotifyCuando _cuando = ImportNotifyCuando.SoloOk;
+    private NotifyChannel _canal = NotifyChannel.WhatsAppGrupo;
+    private string _linea = "", _grupo = "", _chat = "", _plantillaSel = "", _vars = "", _extra = "", _asunto = "", _mensaje = "", _libro = "";
+    private HashSet<Guid> _sel = new();
+    private string? _error, _info;
+    private IReadOnlyList<Ecorex.Application.Tenancy.TenantUserDto> _usuarios = [];
+    private IReadOnlyList<Ecorex.Application.Tenancy.WhatsAppLineDto> _lineas = [];
+    private IReadOnlyList<Ecorex.Application.Tenancy.WhatsAppTemplateDto> _plantillas = [];
+    private IReadOnlyList<ImportNotifyLibroRef> _libros = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var cfg = await NotifySvc.GetAsync(ProcessId);
+            _usuarios = (await UsersSvc.ListAsync()).OrderBy(u => u.DisplayName ?? u.Email).ToList();
+            _libros = await NotifySvc.LibrosAsync();
+            if (cfg is not null)
+            {
+                _tieneConfig = true;
+                _activo = cfg.Activo;
+                _cuando = cfg.Cuando;
+                _canal = cfg.Canal;
+                _linea = cfg.LineaId?.ToString() ?? "";
+                _grupo = cfg.GrupoJid ?? "";
+                _chat = cfg.ChatId ?? "";
+                _plantillaSel = string.IsNullOrWhiteSpace(cfg.Plantilla) ? "" : $"{cfg.Plantilla}|{cfg.Idioma}";
+                _vars = cfg.Variables is { Count: > 0 }
+                    ? System.Text.Json.JsonSerializer.Serialize(cfg.Variables, new System.Text.Json.JsonSerializerOptions { WriteIndented = true })
+                    : "";
+                _sel = cfg.UsuarioIds?.ToHashSet() ?? new();
+                _extra = string.Join("\n", (cfg.Canal == NotifyChannel.WhatsApp ? cfg.Telefonos : cfg.Correos) ?? []);
+                _asunto = cfg.Asunto ?? "";
+                _mensaje = cfg.Mensaje ?? "";
+                _libro = cfg.LibroId?.ToString() ?? "";
+            }
+
+            await LoadWaAsync();
+        }
+        catch (Exception ex)
+        {
+            _error = "No se pudo cargar el aviso: " + ex.Message;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task LoadWaAsync()
+    {
+        if (_canal is not (NotifyChannel.WhatsApp or NotifyChannel.WhatsAppGrupo))
+        {
+            return;
+        }
+
+        try
+        {
+            if (_lineas.Count == 0) { _lineas = await WaLines.ListAsync(); }
+            if (_plantillas.Count == 0) { _plantillas = await WaTemplates.ListAsync(); }
+        }
+        catch (Exception ex)
+        {
+            _error = "No se pudieron cargar lineas/plantillas de WhatsApp: " + ex.Message;
+        }
+    }
+
+    private IEnumerable<Ecorex.Application.Tenancy.WhatsAppTemplateDto> PlantillasDeLinea()
+        => Guid.TryParse(_linea, out var lid) ? _plantillas.Where(t => t.WhatsAppLineId == lid) : _plantillas;
+
+    private Ecorex.Application.Tenancy.WhatsAppTemplateDto? PlantillaActual()
+    {
+        var parts = (_plantillaSel ?? "").Split('|');
+        return parts.Length == 2 ? _plantillas.FirstOrDefault(t => t.Name == parts[0] && t.Language == parts[1]) : null;
+    }
+
+    private void Toggle(Guid id, bool on)
+    {
+        if (on) { _sel.Add(id); } else { _sel.Remove(id); }
+    }
+
+    private ImportNotifyConfig? Build()
+    {
+        Dictionary<string, string>? vars = null;
+        try
+        {
+            if (_canal == NotifyChannel.WhatsApp && !string.IsNullOrWhiteSpace(_vars))
+            {
+                vars = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(_vars);
+            }
+        }
+        catch (System.Text.Json.JsonException ex)
+        {
+            _error = "JSON invalido en las variables: " + ex.Message;
+            return null;
+        }
+
+        var parts = (_plantillaSel ?? "").Split('|');
+        var extra = ImportNotifyRules.Partir(_extra);
+        var usaUsuarios = _canal is NotifyChannel.WhatsApp or NotifyChannel.Correo;
+        if (_canal == NotifyChannel.WhatsApp && extra.Where(t => ImportNotifyRules.NormalizarTelefono(t) is null).ToList() is { Count: > 0 } malos)
+        {
+            _error = "Numero(s) de WhatsApp invalido(s): " + string.Join(", ", malos);
+            return null;
+        }
+
+        return new ImportNotifyConfig
+        {
+            Activo = _activo,
+            Cuando = _cuando,
+            Canal = _canal,
+            UsuarioIds = usaUsuarios && _sel.Count > 0 ? _sel.ToList() : null,
+            Telefonos = _canal == NotifyChannel.WhatsApp && extra.Count > 0 ? extra : null,
+            Correos = _canal == NotifyChannel.Correo && extra.Count > 0 ? extra : null,
+            LineaId = _canal is NotifyChannel.WhatsApp or NotifyChannel.WhatsAppGrupo && Guid.TryParse(_linea, out var l) ? l : null,
+            Plantilla = _canal == NotifyChannel.WhatsApp && parts.Length == 2 ? parts[0] : null,
+            Idioma = _canal == NotifyChannel.WhatsApp && parts.Length == 2 ? parts[1] : null,
+            Variables = vars,
+            GrupoJid = _canal == NotifyChannel.WhatsAppGrupo && !string.IsNullOrWhiteSpace(_grupo) ? _grupo.Trim() : null,
+            ChatId = _canal == NotifyChannel.Telegram && !string.IsNullOrWhiteSpace(_chat) ? _chat.Trim() : null,
+            Asunto = _canal == NotifyChannel.Correo && !string.IsNullOrWhiteSpace(_asunto) ? _asunto.Trim() : null,
+            Mensaje = _canal != NotifyChannel.WhatsApp && !string.IsNullOrWhiteSpace(_mensaje) ? _mensaje.Trim() : null,
+            LibroId = Guid.TryParse(_libro, out var lib) ? lib : null
+        };
+    }
+
+    private async Task SaveAsync()
+    {
+        _error = _info = null;
+        var cfg = Build();
+        if (cfg is null) { return; }
+        _busy = true;
+        try
+        {
+            var err = await NotifySvc.SaveAsync(ProcessId, cfg);
+            if (err is not null) { _error = err; return; }
+            _tieneConfig = true;
+            _info = cfg.Activo ? "Aviso guardado." : "Aviso guardado (apagado).";
+        }
+        catch (Exception ex) { _error = "No se pudo guardar: " + ex.Message; }
+        finally { _busy = false; }
+    }
+
+    private async Task RemoveAsync()
+    {
+        _error = _info = null;
+        _busy = true;
+        try
+        {
+            var err = await NotifySvc.SaveAsync(ProcessId, null);
+            if (err is not null) { _error = err; return; }
+            _tieneConfig = false;
+            _info = "Aviso quitado: esta programacion ya no avisa.";
+        }
+        catch (Exception ex) { _error = "No se pudo quitar: " + ex.Message; }
+        finally { _busy = false; }
+    }
+
+    private async Task SendTestAsync()
+    {
+        _error = _info = null;
+        var cfg = Build();
+        if (cfg is null) { return; }
+        _busy = true;
+        try
+        {
+            var r = await NotifySvc.SendTestAsync(ProcessId, cfg);
+            if (r.Ok) { _info = "Prueba enviada: " + r.Detalle; } else { _error = "La prueba no salio: " + r.Detalle; }
+        }
+        catch (Exception ex) { _error = "No se pudo enviar la prueba: " + ex.Message; }
+        finally { _busy = false; }
+    }
+
+    private Task CloseAsync() => OnClose.InvokeAsync();
+}

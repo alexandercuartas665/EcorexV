@@ -2802,6 +2802,11 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("nvarchar(64)")
                         .HasColumnName("token_hash");
 
+                    b.Property<string>("TokenProtected")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("token_protected");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("datetimeoffset")
                         .HasColumnName("updated_at");
@@ -11081,6 +11086,11 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("datetimeoffset")
                         .HasColumnName("next_run_at");
 
+                    b.Property<string>("NotifyJson")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)")
+                        .HasColumnName("notify_json");
+
                     b.Property<DateTimeOffset?>("PendingSince")
                         .HasColumnType("datetimeoffset")
                         .HasColumnName("pending_since");
@@ -11183,6 +11193,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                     b.Property<int>("Inserted")
                         .HasColumnType("int")
                         .HasColumnName("inserted");
+
+                    b.Property<DateTimeOffset?>("NotifiedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("notified_at");
 
                     b.Property<Guid>("ProcessId")
                         .HasColumnType("uniqueidentifier")
@@ -18395,6 +18409,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                     b.Property<int>("Inserted")
                         .HasColumnType("int")
                         .HasColumnName("inserted");
+
+                    b.Property<DateTimeOffset?>("NotifiedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("notified_at");
 
                     b.Property<string>("Result")
                         .IsRequired()

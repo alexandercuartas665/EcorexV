@@ -2,6 +2,15 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-07 - SOLDARCO (PROD): contenedor Drones Ingenios - tabla Precios desde M700 (agente, 4am)
+
+Agente: ECOREX (Claude Opus 4.8). Operacion de CONFIG/DATOS en prod (no codigo). Pedido del usuario: llenar la tabla Precios del contenedor "Drones Ingenios" con una consulta a la MISMA conexion del contenedor DIAN_CONCILIADOR y programarla a las 4am.
+- **Respaldo previo**: ./backup.sh -> backups/ecorex-2026-12-07-0857.sql.gz.
+- **Contexto**: Drones Ingenios (model d9014e5a-...071) tabla Precios (container d9014e5a-...0c0, cols CODIGO/NOMBRE/PRECIO). DIAN_CONCILIADOR (model 01a131df-...) tiene 6 conectores Database a 192.168.0.8:1433 / M700_GEN / user remoto, agente AGENTE.soldarco_server6 (cli_bf450c7fc275), procesos Cron 0 4 * * * mode Replace.
+- **Hecho (SQL directo autorizado, una transaccion; bypass AdminAuditLog)**: INSERT data_connector 'SQL_PRECIOS' (Database/SqlServer, host 192.168.0.8:1433, M700_GEN, remoto, credentials_encrypted COPIADO de SQL_COMPRAS -> DataProtection purpose-bound, descifra igual; query 3-part names m700_inv.dbo.ITEMS/PRECIOS) + INSERT import_process 'PRECIOS_INGENIOS' (Cron 0 4 * * *, Replace, agente server6, next_run_at 2026-12-08 04:00 Bogota). Mapeo por NOMBRE: el SELECT alias CODIGO/NOMBRE/PRECIO calza con las columnas.
+- **Pendiente de validar**: la primera corrida (manual o 4am) requiere el agente server6 encendido. Opcion de disparo inmediato: next_run_at=now() y el ImportScheduleDispatcher la corre en el proximo tick.
+- **Siguiente**: confirmar conteo tras la primera corrida.
+
 ## 2026-12-07 - v0.16.450 - Cerebros: carpetas tipo Obsidian (arbol + arrastre)
 
 **Agentes:** ECOREX.desarrollo (Claude Opus 5.5).

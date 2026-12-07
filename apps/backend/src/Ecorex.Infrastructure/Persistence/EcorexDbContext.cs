@@ -410,6 +410,8 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<MarketingPublication> MarketingPublications => Set<MarketingPublication>();
     public DbSet<MarketingPostEvent> MarketingPostEvents => Set<MarketingPostEvent>();
     public DbSet<MarketingPublicationView> MarketingPublicationViews => Set<MarketingPublicationView>();
+    public DbSet<MarketingMetaConnection> MarketingMetaConnections => Set<MarketingMetaConnection>();
+    public DbSet<MetaAppConfig> MetaAppConfigs => Set<MetaAppConfig>();
     // ADR-0200 ola 3: cerebros plantilla de plataforma (Super Admin).
     public DbSet<BrainTemplate> BrainTemplates => Set<BrainTemplate>();
     public DbSet<BrainTemplateNote> BrainTemplateNotes => Set<BrainTemplateNote>();
@@ -4339,6 +4341,8 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Channel).HasConversion<string>().HasMaxLength(20);
             b.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
             b.Property(x => x.TextoCanal).HasMaxLength(4000);
+            b.Property(x => x.Formato).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Permalink).HasMaxLength(500);
             b.Property(x => x.ExternalIds).HasMaxLength(1000);
             b.Property(x => x.Error).HasMaxLength(1000);
             b.Property(x => x.CreatedByName).HasMaxLength(150);
@@ -4363,6 +4367,27 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.HasIndex(x => new { x.PublicationId, x.ViewerJid }).IsUnique();
             b.HasIndex(x => new { x.TenantId, x.PublicationId });
             b.HasOne<MarketingPublication>().WithMany().HasForeignKey(x => x.PublicationId).OnDelete(DeleteBehavior.Cascade);
+        });
+        // ADR-0223: pagina de Meta conectada (secretos cifrados, texto largo) y app de Meta de la plataforma.
+        modelBuilder.Entity<MarketingMetaConnection>(b =>
+        {
+            b.Property(x => x.PageId).HasMaxLength(64).IsRequired();
+            b.Property(x => x.PageName).HasMaxLength(200).IsRequired();
+            b.Property(x => x.IgUserId).HasMaxLength(64);
+            b.Property(x => x.IgUsername).HasMaxLength(120);
+            b.Property(x => x.Mode).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.OwnAppId).HasMaxLength(64);
+            b.Property(x => x.Scopes).HasMaxLength(1000);
+            b.Property(x => x.PausedReason).HasMaxLength(1000);
+            b.Property(x => x.CreatedByName).HasMaxLength(150);
+            b.Property(x => x.Version).IsConcurrencyToken();
+            b.HasIndex(x => new { x.TenantId, x.PageId });
+        });
+        modelBuilder.Entity<MetaAppConfig>(b =>
+        {
+            b.Property(x => x.AppId).HasMaxLength(64);
+            b.Property(x => x.LoginConfigId).HasMaxLength(64);
+            b.Property(x => x.GraphVersion).HasMaxLength(10).IsRequired();
         });
 
         modelBuilder.Entity<ImportProcess>(b =>

@@ -1,0 +1,524 @@
+@* Estudio de contenido - pestana Conexiones (ADR-0223): paginas de Facebook (+ Instagram profesional vinculado)
+   que la empresa conecta para publicar desde la cola. Boton "Conectar con Facebook" (app de la plataforma) o
+   token pegado a mano. Diagnostico, prueba oculta (sube una foto NO publicada y la borra), pausa, ritmo de
+   publicacion y desconexion. Ningun token llega a la UI. Solo ASCII. *@
+@using Ecorex.Application.Marketing
+@using Ecorex.Domain.Entities
+@inject IServiceScopeFactory ScopeFactory
+@inject NavigationManager Nav
+
+<div class="mk-filters" style="justify-content:space-between;">
+    <div class="mk-muted" style="max-width:720px;">
+        Conecta la pagina de Facebook de la empresa (y su Instagram profesional, si esta vinculado a la pagina) para
+        publicar desde aqui. Los tokens se guardan cifrados. ECOREX respeta un ritmo humano: tope diario, separacion
+        entre publicaciones y franja horaria, y se pausa sola si Meta bloquea o el token deja de servir.
+    </div>
+    @if (CanEdit)
+    {
+        <div class="mk-actions">
+            @if (_oauth)
+            {
+                <a class="btn btn-sm btn-primary" href="@Ecorex.SuperAdmin.Endpoints.MarketingEndpoints.MetaConnectPath" data-enhance-nav="false">
+                    <i class="fa-brands fa-facebook"></i> Conectar con Facebook
+                </a>
+            }
+            <button class="btn btn-sm btn-outline-secondary" @onclick="AbrirManual"><i class="fa-solid fa-key"></i> Agregar con token</button>
+        </div>
+    }
+</div>
+
+@if (!string.IsNullOrWhiteSpace(MetaError) && !_errorVisto)
+{
+    <div class="alert alert-danger py-2 mk-alert d-flex justify-content-between align-items-center">
+        <span>@MetaError</span>
+        <button class="btn btn-sm btn-link p-0" @onclick="() => _errorVisto = true">&times;</button>
+    </div>
+}
+
+@if (_cargando)
+{
+    <div class="mk-muted">Cargando conexiones...</div>
+}
+else if (_conexiones.Count == 0)
+{
+    <div class="mk-empty">
+        Aun no hay paginas conectadas.
+        @if (CanEdit)
+        {
+            <span>@(_oauth ? "Usa \"Conectar con Facebook\" o pega un token con \"Agregar con token\"." : "Pega el token de la pagina con \"Agregar con token\".")</span>
+        }
+    </div>
+}
+else
+{
+    <div class="mk-meta-grid">
+        @foreach (var c in _conexiones)
+        {
+            <div class="mk-meta-card @(c.Pausada ? "paused" : null)">
+                <div class="mk-meta-head">
+                    <i class="fa-brands fa-facebook" style="color:#1877F2;font-size:20px;"></i>
+                    <div style="min-width:0;">
+                        <div class="mk-meta-name" title="@c.PageName">@c.PageName</div>
+                        <div class="mk-muted">Pagina @c.PageId</div>
+                    </div>
+                    @if (c.Pausada)
+                    {
+                        <span class="mk-tag err" style="margin-left:auto;">Pausada</span>
+                    }
+                    else
+                    {
+                        <span class="mk-tag ok" style="margin-left:auto;">Activa</span>
+                    }
+                </div>
+
+                <div class="mk-card-meta">
+                    @if (c.IgUsername is not null)
+                    {
+                        <span class="mk-tag"><i class="fa-brands fa-instagram" style="color:#d62976;"></i> @@@c.IgUsername</span>
+                    }
+                    else
+                    {
+                        <span class="mk-tag warn" title="Vincula una cuenta profesional de Instagram a la pagina en Meta Business Suite y vuelve a conectar.">Sin Instagram</span>
+                    }
+                    <span class="mk-tag">@(c.Mode == MetaConnectionMode.OAuth ? "Boton de Facebook" : c.HasOwnApp ? "Token + app propia" : "Token manual")</span>
+                    <span class="mk-tag @(VenceProntoClase(c))">@Vence(c)</span>
+                </div>
+
+                @if (c.Pausada)
+                {
+                    <div class="mk-meta-paused"><i class="fa-solid fa-circle-pause"></i> @c.PausedReason</div>
+                }
+
+                <div class="mk-meta-rule">
+                    @c.MaxFeedPorDia en el muro y @c.MaxHistoriasPorDia historias por dia; @c.MinutosEntre min entre publicaciones
+                    @(c.MinutosVariacion > 0 ? $"(+0 a {c.MinutosVariacion} al azar)" : null); de @c.HoraInicio.ToString("HH:mm") a @c.HoraFin.ToString("HH:mm").
+                    Revision de promesas de salud: @(c.RevisarPromesasSalud ? "activa" : "apagada").
+                </div>
+                <div class="mk-muted">
+                    @(c.LastValidatedAtUtc is DateTimeOffset v ? "Verificada " + Local(v).ToString("dd/MM/yyyy HH:mm") : "Sin verificar")
+                </div>
+
+                @if (_diag.TryGetValue(c.Id, out var checks))
+                {
+                    <div class="mk-meta-checks">
+                        @foreach (var k in checks)
+                        {
+                            <div class="mk-meta-check">
+                                <i class="fa-solid @(k.Ok ? (k.Advertencia ? "fa-triangle-exclamation w" : "fa-circle-check ok") : "fa-circle-xmark bad")"></i>
+                                <div><strong>@k.Nombre.</strong> @k.Detalle</div>
+                            </div>
+                        }
+                    </div>
+                }
+
+                @if (CanEdit)
+                {
+                    <div class="mk-meta-actions">
+                        <button class="btn btn-sm btn-outline-secondary" disabled="@_busy" @onclick="() => DiagnosticoAsync(c.Id)"><i class="fa-solid fa-stethoscope"></i> Diagnostico</button>
+                        <button class="btn btn-sm btn-outline-secondary" disabled="@_busy" title="Sube una imagen de la Biblioteca como foto NO publicada y la borra enseguida. No aparece en la pagina." @onclick="() => PruebaAsync(c.Id)"><i class="fa-solid fa-flask"></i> Prueba oculta</button>
+                        @if (c.Pausada)
+                        {
+                            <button class="btn btn-sm btn-outline-success" disabled="@_busy" @onclick="() => ReanudarAsync(c)"><i class="fa-solid fa-play"></i> Reanudar</button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-sm btn-outline-secondary" disabled="@_busy" @onclick="() => PausarAsync(c)"><i class="fa-solid fa-pause"></i> Pausar</button>
+                        }
+                        <button class="btn btn-sm btn-outline-secondary" disabled="@_busy" @onclick="() => AbrirAjustes(c)"><i class="fa-solid fa-sliders"></i> Ritmo</button>
+                        @if (_confirmarQuitar == c.Id)
+                        {
+                            <button class="btn btn-sm btn-danger" disabled="@_busy" @onclick="() => DesconectarAsync(c)">Confirmar</button>
+                            <button class="btn btn-sm btn-link" @onclick="() => _confirmarQuitar = null">Cancelar</button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-sm btn-outline-danger" disabled="@_busy" @onclick="() => _confirmarQuitar = c.Id"><i class="fa-solid fa-link-slash"></i> Desconectar</button>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+}
+
+@if (_manual is not null)
+{
+    <div class="modal-overlay">
+        <div class="modal-dialog" style="max-width:560px;">
+            <div class="modal-head">
+                <h3><i class="fa-solid fa-key"></i> Agregar pagina con token</h3>
+                <button class="modal-close" @onclick="() => _manual = null">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="mk-muted" style="margin-bottom:10px;">
+                    Lo mas estable es un token de <strong>Usuario del sistema</strong> (Meta Business Suite &rarr; Configuracion
+                    del negocio &rarr; Usuarios del sistema) con acceso a la pagina y los permisos pages_manage_posts,
+                    pages_read_engagement, instagram_basic e instagram_content_publish: no vence. Si pegas un token de usuario,
+                    ECOREX guarda el de la pagina.
+                </div>
+                <label class="form-label">ID de la pagina de Facebook</label>
+                <input class="form-control form-control-sm" @bind="_manual.PageId" inputmode="numeric" placeholder="Pagina &rarr; Informacion &rarr; Transparencia" />
+                <label class="form-label" style="margin-top:10px;">Token de acceso</label>
+                <input class="form-control form-control-sm" type="password" @bind="_manual.Token" autocomplete="new-password" placeholder="EAA..." />
+                <details style="margin-top:12px;">
+                    <summary class="mk-muted" style="cursor:pointer;">Uso mi propia app de Meta (opcional)</summary>
+                    <div class="mk-muted" style="margin:6px 0;">Si el token es de una app tuya, agrega su App ID y App Secret: se usan para firmar cada llamada (appsecret_proof) y revisar el token.</div>
+                    <label class="form-label">App ID</label>
+                    <input class="form-control form-control-sm" @bind="_manual.AppId" inputmode="numeric" />
+                    <label class="form-label" style="margin-top:8px;">App Secret</label>
+                    <input class="form-control form-control-sm" type="password" @bind="_manual.AppSecret" autocomplete="new-password" />
+                </details>
+                @if (_manualError is not null)
+                {
+                    <div class="text-danger" style="margin-top:10px;font-size:12.5px;">@_manualError</div>
+                }
+            </div>
+            <div class="modal-foot">
+                <span style="flex:1"></span>
+                <button class="btn btn-sm btn-outline-secondary" @onclick="() => _manual = null">Cancelar</button>
+                <button class="btn btn-sm btn-primary" disabled="@_busy" @onclick="GuardarManualAsync">@(_busy ? "Verificando..." : "Conectar")</button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (_candidatas is not null)
+{
+    <div class="modal-overlay">
+        <div class="modal-dialog" style="max-width:560px;">
+            <div class="modal-head">
+                <h3><i class="fa-brands fa-facebook"></i> Elige las paginas</h3>
+                <button class="modal-close" @onclick="CerrarCandidatas">&times;</button>
+            </div>
+            <div class="modal-body">
+                @if (_candidatas.Count == 0)
+                {
+                    <div class="mk-empty">Facebook no devolvio paginas (o la seleccion vencio: tienes 10 minutos). Revisa que administras la pagina y vuelve a usar "Conectar con Facebook".</div>
+                }
+                else
+                {
+                    <div class="mk-muted" style="margin-bottom:8px;">Marca las paginas que ECOREX podra usar para publicar. Si una ya estaba conectada, se actualiza su token.</div>
+                    @foreach (var p in _candidatas)
+                    {
+                        <label class="mk-meta-pick @(p.PuedePublicar ? null : "off")">
+                            <input type="checkbox" disabled="@(!p.PuedePublicar)" checked="@_elegidas.Contains(p.PageId)" @onchange="e => Marcar(p.PageId, e.Value is true)" />
+                            <span style="min-width:0;">
+                                <strong>@p.PageName</strong>
+                                <span class="mk-muted">@(p.IgUsername is null ? "sin Instagram vinculado" : "@" + p.IgUsername)</span>
+                                @if (!p.PuedePublicar) { <span class="mk-tag warn">Tu usuario no puede publicar en ella</span> }
+                                @if (p.YaConectada) { <span class="mk-tag">Ya conectada</span> }
+                            </span>
+                        </label>
+                    }
+                }
+            </div>
+            <div class="modal-foot">
+                <span style="flex:1"></span>
+                <button class="btn btn-sm btn-outline-secondary" @onclick="CerrarCandidatas">Cancelar</button>
+                <button class="btn btn-sm btn-primary" disabled="@(_busy || _elegidas.Count == 0)" @onclick="GuardarCandidatasAsync">Conectar @_elegidas.Count</button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (_aj is not null)
+{
+    <div class="modal-overlay">
+        <div class="modal-dialog" style="max-width:520px;">
+            <div class="modal-head">
+                <h3><i class="fa-solid fa-sliders"></i> Ritmo de publicacion</h3>
+                <button class="modal-close" @onclick="() => _aj = null">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="mk-muted" style="margin-bottom:10px;">@_aj.Nombre. Si una publicacion vence fuera de estas reglas, la cola la corre al siguiente hueco valido (no falla).</div>
+                <div class="mk-meta-form">
+                    <label>Publicaciones de muro por dia <input class="form-control form-control-sm" type="number" min="1" max="50" @bind="_aj.MaxFeed" /></label>
+                    <label>Historias por dia <input class="form-control form-control-sm" type="number" min="1" max="50" @bind="_aj.MaxHistorias" /></label>
+                    <label>Minutos entre publicaciones <input class="form-control form-control-sm" type="number" min="0" max="720" @bind="_aj.MinutosEntre" /></label>
+                    <label>Variacion al azar (min) <input class="form-control form-control-sm" type="number" min="0" max="120" @bind="_aj.Variacion" /></label>
+                    <label>Publicar desde <input class="form-control form-control-sm" type="time" @bind="_aj.Inicio" /></label>
+                    <label>Hasta <input class="form-control form-control-sm" type="time" @bind="_aj.Fin" /></label>
+                </div>
+                <div class="form-check form-switch" style="margin-top:12px;">
+                    <input class="form-check-input" type="checkbox" id="mkrevsalud" @bind="_aj.RevisarSalud" />
+                    <label class="form-check-label" for="mkrevsalud">Pedir revision humana si el texto promete curar, bajar de peso o resultados garantizados</label>
+                </div>
+                <div class="mk-muted" style="margin-top:6px;">Horas en la zona de la empresa. Los topes cuentan por red (Facebook e Instagram por separado).</div>
+                @if (_ajError is not null)
+                {
+                    <div class="text-danger" style="margin-top:10px;font-size:12.5px;">@_ajError</div>
+                }
+            </div>
+            <div class="modal-foot">
+                <span style="flex:1"></span>
+                <button class="btn btn-sm btn-outline-secondary" @onclick="() => _aj = null">Cancelar</button>
+                <button class="btn btn-sm btn-primary" disabled="@_busy" @onclick="GuardarAjustesAsync">Guardar</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public Guid TenantId { get; set; }
+    [Parameter] public Guid UserId { get; set; }
+    [Parameter] public bool CanEdit { get; set; }
+    [Parameter] public TimeZoneInfo Tz { get; set; } = TimeZoneInfo.Utc;
+    /// <summary>Nonce del boton OAuth (query ?elegir=): abre la seleccion de paginas.</summary>
+    [Parameter] public string? Elegir { get; set; }
+    /// <summary>Error devuelto por el callback de Meta (query ?metaerror=).</summary>
+    [Parameter] public string? MetaError { get; set; }
+    /// <summary>Mensaje para la barra de la pagina (texto, es error).</summary>
+    [Parameter] public EventCallback<(string Msg, bool Error)> OnMensaje { get; set; }
+
+    private sealed class ManualForm
+    {
+        public string? PageId { get; set; }
+        public string? Token { get; set; }
+        public string? AppId { get; set; }
+        public string? AppSecret { get; set; }
+    }
+
+    private sealed class AjustesForm
+    {
+        public Guid Id { get; set; }
+        public long Version { get; set; }
+        public string Nombre { get; set; } = string.Empty;
+        public int MaxFeed { get; set; }
+        public int MaxHistorias { get; set; }
+        public int MinutosEntre { get; set; }
+        public int Variacion { get; set; }
+        public TimeOnly Inicio { get; set; }
+        public TimeOnly Fin { get; set; }
+        public bool RevisarSalud { get; set; }
+    }
+
+    private bool _cargando = true;
+    private bool _busy;
+    private bool _oauth;
+    private bool _errorVisto;
+    private string? _nonceAtendido;
+    private List<MetaConnectionDto> _conexiones = new();
+    private readonly Dictionary<Guid, IReadOnlyList<MetaCheckDto>> _diag = new();
+    private Guid? _confirmarQuitar;
+
+    private ManualForm? _manual;
+    private string? _manualError;
+
+    private List<MetaPaginaCandidataDto>? _candidatas;
+    private string? _nonce;
+    private readonly HashSet<string> _elegidas = new(StringComparer.Ordinal);
+
+    private AjustesForm? _aj;
+    private string? _ajError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _oauth = await Run(s => s.OAuthDisponibleAsync());
+            await RecargarAsync();
+        }
+        catch (Exception)
+        {
+            await Avisar("No se pudieron cargar las conexiones de Meta.", true);
+        }
+        _cargando = false;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // El callback de Meta vuelve con ?elegir={nonce}: se abre una sola vez por nonce.
+        if (!string.IsNullOrWhiteSpace(Elegir) && Elegir != _nonceAtendido && CanEdit)
+        {
+            _nonceAtendido = Elegir;
+            _nonce = Elegir;
+            _elegidas.Clear();
+            try
+            {
+                _candidatas = (await Run(s => s.CandidatasAsync(Elegir))).ToList();
+                foreach (var p in _candidatas.Where(p => p.PuedePublicar && !p.YaConectada)) { _elegidas.Add(p.PageId); }
+            }
+            catch (Exception)
+            {
+                _candidatas = new();
+            }
+        }
+    }
+
+    private async Task<T> Run<T>(Func<IMetaConnectionService, Task<T>> f)
+    {
+        using var ambient = Ecorex.SuperAdmin.Auth.AmbientTenantContext.Begin(TenantId, UserId);
+        await using var scope = ScopeFactory.CreateAsyncScope();
+        return await f(scope.ServiceProvider.GetRequiredService<IMetaConnectionService>());
+    }
+
+    private async Task RecargarAsync() => _conexiones = (await Run(s => s.ListarAsync())).ToList();
+
+    private Task Avisar(string msg, bool error = false) => OnMensaje.InvokeAsync((msg, error));
+
+    private async Task<bool> OpAsync(Func<IMetaConnectionService, Task<MarketingResult>> f, string? ok)
+    {
+        _busy = true;
+        try
+        {
+            var r = await Run(f);
+            if (!r.Ok) { await Avisar(r.Error ?? "No se pudo completar la operacion.", true); return false; }
+            if (ok is not null) { await Avisar(ok); }
+            await RecargarAsync();
+            return true;
+        }
+        catch (Exception)
+        {
+            await Avisar("No se pudo completar la operacion. Intenta de nuevo.", true);
+            return false;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task DiagnosticoAsync(Guid id)
+    {
+        _busy = true;
+        try
+        {
+            _diag[id] = await Run(s => s.DiagnosticoAsync(id));
+            await RecargarAsync();
+        }
+        catch (Exception)
+        {
+            await Avisar("No se pudo completar el diagnostico.", true);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private Task PausarAsync(MetaConnectionDto c)
+        => OpAsync(s => s.PausarAsync(c.Id, null), c.PageName + " pausada. Nada se publicara en ella hasta reanudar.");
+
+    private Task ReanudarAsync(MetaConnectionDto c)
+        => OpAsync(s => s.ReanudarAsync(c.Id), c.PageName + " reanudada. La cola vuelve a publicar en esta pagina.");
+
+    private Task PruebaAsync(Guid id)
+        => OpAsync(s => s.PruebaOcultaAsync(id), "Prueba oculta correcta: Meta acepto una foto sin publicar y se borro. Nada aparecio en la pagina.");
+
+    private async Task DesconectarAsync(MetaConnectionDto c)
+    {
+        _confirmarQuitar = null;
+        if (await OpAsync(s => s.DesconectarAsync(c.Id), c.PageName + " desconectada. Su token se borro de ECOREX."))
+        {
+            _diag.Remove(c.Id);
+        }
+    }
+
+    private void AbrirManual()
+    {
+        _manual = new ManualForm();
+        _manualError = null;
+    }
+
+    private async Task GuardarManualAsync()
+    {
+        if (_manual is null) { return; }
+        _manualError = null;
+        if (string.IsNullOrWhiteSpace(_manual.PageId) || string.IsNullOrWhiteSpace(_manual.Token))
+        {
+            _manualError = "Escribe el ID de la pagina y el token.";
+            return;
+        }
+        _busy = true;
+        try
+        {
+            var req = new ConectarMetaManualRequest(_manual.PageId.Trim(), _manual.Token.Trim(),
+                string.IsNullOrWhiteSpace(_manual.AppId) ? null : _manual.AppId.Trim(),
+                string.IsNullOrWhiteSpace(_manual.AppSecret) ? null : _manual.AppSecret.Trim());
+            var r = await Run(s => s.ConectarManualAsync(req));
+            if (!r.Ok) { _manualError = r.Error; return; }
+            _manual = null;
+            await RecargarAsync();
+            await Avisar("Pagina conectada. Usa Diagnostico y Prueba oculta para verificarla.");
+        }
+        catch (Exception)
+        {
+            _manualError = "No se pudo conectar la pagina. Intenta de nuevo.";
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void Marcar(string pageId, bool on)
+    {
+        if (on) { _elegidas.Add(pageId); } else { _elegidas.Remove(pageId); }
+    }
+
+    private void CerrarCandidatas()
+    {
+        _candidatas = null;
+        _nonce = null;
+        _elegidas.Clear();
+        Nav.NavigateTo("/marketing?tab=conexiones", replace: true);
+    }
+
+    private async Task GuardarCandidatasAsync()
+    {
+        if (_nonce is null || _elegidas.Count == 0) { return; }
+        var nonce = _nonce;
+        var ids = _elegidas.ToList();
+        if (await OpAsync(s => s.GuardarCandidatasAsync(nonce, ids), ids.Count == 1 ? "Pagina conectada." : $"{ids.Count} paginas conectadas."))
+        {
+            CerrarCandidatas();
+        }
+    }
+
+    private void AbrirAjustes(MetaConnectionDto c)
+    {
+        _ajError = null;
+        _aj = new AjustesForm
+        {
+            Id = c.Id, Version = c.Version, Nombre = c.Nombre, MaxFeed = c.MaxFeedPorDia, MaxHistorias = c.MaxHistoriasPorDia,
+            MinutosEntre = c.MinutosEntre, Variacion = c.MinutosVariacion, Inicio = c.HoraInicio, Fin = c.HoraFin,
+            RevisarSalud = c.RevisarPromesasSalud
+        };
+    }
+
+    private async Task GuardarAjustesAsync()
+    {
+        if (_aj is null) { return; }
+        _ajError = MetaPacing.ValidarAjustes(_aj.MaxFeed, _aj.MaxHistorias, _aj.MinutosEntre, _aj.Variacion, _aj.Inicio, _aj.Fin);
+        if (_ajError is not null) { return; }
+        var req = new GuardarAjustesMetaRequest(_aj.Id, _aj.Version, _aj.MaxFeed, _aj.MaxHistorias, _aj.MinutosEntre, _aj.Variacion,
+            _aj.Inicio, _aj.Fin, _aj.RevisarSalud);
+        _busy = true;
+        try
+        {
+            var r = await Run(s => s.GuardarAjustesAsync(req));
+            if (!r.Ok) { _ajError = r.Error; return; }
+            _aj = null;
+            await RecargarAsync();
+            await Avisar("Ritmo guardado.");
+        }
+        catch (Exception)
+        {
+            _ajError = "No se pudo guardar. Intenta de nuevo.";
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private DateTimeOffset Local(DateTimeOffset utc) => TimeZoneInfo.ConvertTime(utc, Tz);
+
+    private string Vence(MetaConnectionDto c)
+        => c.TokenExpiresAtUtc is DateTimeOffset v ? "Token vence " + Local(v).ToString("dd/MM/yyyy") : "Token sin vencimiento";
+
+    private static string? VenceProntoClase(MetaConnectionDto c)
+        => c.TokenExpiresAtUtc is DateTimeOffset v
+            ? (v <= DateTimeOffset.UtcNow ? "err" : v <= DateTimeOffset.UtcNow.AddDays(15) ? "warn" : null)
+            : null;
+}

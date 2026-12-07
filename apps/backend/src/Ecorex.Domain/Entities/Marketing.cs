@@ -51,7 +51,36 @@ public enum MarketingPublicationStatus
     Publicando = 2,
     Publicada = 3,
     Fallida = 4,
-    Cancelada = 5
+    Cancelada = 5,
+
+    /// <summary>
+    /// Retenida para revision humana (ADR-0223): el texto tiene promesas de salud y la conexion de Meta pide
+    /// revisarlas. La cola NO la toma hasta que alguien la apruebe (pasa a Programada) o la descarte (Cancelada).
+    /// </summary>
+    RequiereRevision = 6
+}
+
+/// <summary>Formato de una publicacion en Facebook/Instagram (ADR-0223). WhatsApp siempre es estado.</summary>
+public enum MarketingPublicationFormat
+{
+    /// <summary>Publicacion del muro / feed (texto, foto, varias fotos o video; carrusel en Instagram).</summary>
+    Feed = 1,
+
+    /// <summary>Historia (24 h): una historia por medio, en orden.</summary>
+    Historia = 2,
+
+    /// <summary>Reel de Instagram (un video).</summary>
+    Reel = 3
+}
+
+/// <summary>Como se conecto una pagina de Meta (ADR-0223).</summary>
+public enum MetaConnectionMode
+{
+    /// <summary>Boton "Conectar con Facebook" (app de Meta de la plataforma).</summary>
+    OAuth = 1,
+
+    /// <summary>Token pegado a mano (Usuario del sistema o app propia del cliente).</summary>
+    Manual = 2
 }
 
 /// <summary>Campana: agrupa piezas con un objetivo y un rango de fechas. TENANT-SCOPED, borrado logico.</summary>
@@ -183,6 +212,15 @@ public sealed class MarketingPublication : TenantEntity, IVersioned
     /// <summary>Linea de WhatsApp (Evolution) para el canal WhatsAppEstado.</summary>
     public Guid? WhatsAppLineId { get; set; }
 
+    /// <summary>Pagina de Meta conectada (canales Facebook e Instagram, ADR-0223).</summary>
+    public Guid? MetaConnectionId { get; set; }
+
+    /// <summary>Formato en Facebook/Instagram (feed, historia o reel). Null en WhatsApp.</summary>
+    public MarketingPublicationFormat? Formato { get; set; }
+
+    /// <summary>Enlace publico de lo publicado (permalink de Meta), cuando el canal lo da.</summary>
+    public string? Permalink { get; set; }
+
     public DateTimeOffset ScheduledAtUtc { get; set; }
 
     public MarketingPublicationStatus Status { get; set; } = MarketingPublicationStatus.Programada;
@@ -240,4 +278,82 @@ public sealed class MarketingPostEvent : TenantEntity
     public string? Detalle { get; set; }
 
     public string? ActorNombre { get; set; }
+}
+
+/// <summary>
+/// Pagina de Facebook (y su Instagram profesional vinculado, si lo tiene) conectada por una empresa para publicar
+/// desde el Estudio de contenido (ADR-0223). Una fila por pagina. El token (de pagina o de Usuario del sistema) y
+/// el App Secret propio se guardan CIFRADOS (ISecretProtector) y nunca se exponen ni se loggean.
+/// Lleva los controles de ritmo que protegen la cuenta de Meta (tope diario, separacion, franja horaria) y la
+/// pausa: ante un bloqueo (368), token invalido (190) o permisos (10, 200-299) la cola deja de publicar en esta
+/// pagina hasta que alguien la reanude. TENANT-SCOPED, borrado logico, concurrencia optimista.
+/// </summary>
+public sealed class MarketingMetaConnection : TenantEntity, ISoftDeletable, IVersioned
+{
+    public string PageId { get; set; } = string.Empty;
+
+    public string PageName { get; set; } = string.Empty;
+
+    /// <summary>Id de la cuenta profesional de Instagram vinculada a la pagina (null si no tiene).</summary>
+    public string? IgUserId { get; set; }
+
+    public string? IgUsername { get; set; }
+
+    public MetaConnectionMode Mode { get; set; } = MetaConnectionMode.Manual;
+
+    /// <summary>Token de acceso de la pagina (o de Usuario del sistema), cifrado en reposo.</summary>
+    public string? AccessTokenEncrypted { get; set; }
+
+    /// <summary>
+    /// App Secret de la app de Meta PROPIA del cliente (modo manual), cifrado. Null = se usa el de la app de la
+    /// plataforma (MetaAppConfig) para el appsecret_proof, o ninguno si la plataforma no tiene app.
+    /// </summary>
+    public string? OwnAppSecretEncrypted { get; set; }
+
+    /// <summary>App ID de la app propia del cliente (modo manual, para debug_token). No es secreto.</summary>
+    public string? OwnAppId { get; set; }
+
+    /// <summary>Vencimiento del token segun Meta (debug_token). Null = no vence o desconocido.</summary>
+    public DateTimeOffset? TokenExpiresAtUtc { get; set; }
+
+    /// <summary>Permisos concedidos (separados por coma), segun la ultima validacion.</summary>
+    public string? Scopes { get; set; }
+
+    public DateTimeOffset? LastValidatedAtUtc { get; set; }
+
+    /// <summary>Si tiene valor, la cola no publica en esta pagina (pausa manual o por error bloqueante).</summary>
+    public DateTimeOffset? PausedAtUtc { get; set; }
+
+    public string? PausedReason { get; set; }
+
+    // ---- Ritmo (valores por defecto del encargo; ajustables por empresa) ----
+
+    /// <summary>Maximo de publicaciones de muro/feed (y reels) por dia, por red.</summary>
+    public int MaxFeedPorDia { get; set; } = 3;
+
+    /// <summary>Maximo de historias por dia, por red.</summary>
+    public int MaxHistoriasPorDia { get; set; } = 5;
+
+    /// <summary>Separacion minima entre publicaciones de esta pagina, en minutos.</summary>
+    public int MinutosEntre { get; set; } = 45;
+
+    /// <summary>Variacion aleatoria que se suma al reprogramar, en minutos (ritmo humano).</summary>
+    public int MinutosVariacion { get; set; } = 10;
+
+    /// <summary>Hora local (zona del tenant) desde la que se puede publicar.</summary>
+    public TimeOnly HoraInicio { get; set; } = new(7, 0);
+
+    /// <summary>Hora local (zona del tenant) a partir de la que ya no se publica.</summary>
+    public TimeOnly HoraFin { get; set; } = new(21, 0);
+
+    /// <summary>Retener para revision humana los textos con promesas de salud (politica de Meta).</summary>
+    public bool RevisarPromesasSalud { get; set; } = true;
+
+    public string? CreatedByName { get; set; }
+
+    public long Version { get; set; }
+
+    public bool IsDeleted { get; set; }
+    public DateTimeOffset? DeletedAt { get; set; }
+    public Guid? DeletedByTenantUserId { get; set; }
 }

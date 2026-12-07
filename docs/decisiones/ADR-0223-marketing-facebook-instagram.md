@@ -1,0 +1,51 @@
+# ADR-0223 - Publicar en Facebook e Instagram desde el Estudio de contenido
+
+- Estado: Aceptado (2026-12-07). Ola 1 (conexion) implementada; olas 2 (Facebook) y 3 (Instagram) en curso.
+- Contexto previo: ADR-0217 (Estudio de contenido, cola de publicacion por canal), ADR-0219 (vistas de estados).
+
+## Contexto
+
+El Estudio de contenido publica solo estados de WhatsApp. El usuario quiere que cada empresa (tenant) conecte su
+pagina de Facebook y su Instagram profesional, y que ECOREX publique desde la misma cola, con los controles del
+encargo de possodigital: ritmo humano, pausa ante bloqueos y revision humana de promesas de salud.
+
+Hechos de Meta verificados en la documentacion de la Graph API v27.0 (2026-12-07):
+
+- Facebook: `/{page}/feed`, `/{page}/photos` (max 4 MB, `published=false` para foto oculta), varias fotos con
+  `attached_media`, `/{page}/videos`, historias `photo_stories` y `video_stories` (3 fases), `permalink_url`.
+- Instagram: contenedor `/{ig}/media` y luego `/{ig}/media_publish`; solo JPEG (8 MB); carrusel hasta 20; Reels
+  con sondeo de `status_code`; historias; tope ~50 publicaciones por API en 24 h (`content_publishing_limit`).
+- `appsecret_proof` = HMAC-SHA256(clave = app secret, mensaje = token) en hexadecimal.
+- Con la app en modo Desarrollo solo conectan las personas con rol en la app; clientes externos requieren App
+  Review y verificacion del negocio.
+
+## Decision
+
+1. **Dos formas de conectar**, ambas por empresa:
+   - Boton "Conectar con Facebook" con la app de Meta de la plataforma (Facebook Login for Business). La app
+     (App ID, App Secret cifrado, config_id, version) la configura el Super Admin en `/meta-app` (`MetaAppConfig`,
+     singleton global, auditado).
+   - Token pegado a mano (Usuario del sistema, token de usuario o de pagina, opcionalmente con App ID/Secret de
+     una app propia del cliente). Funciona sin App Review.
+2. **Tokens cifrados por empresa** (`MarketingMetaConnection`, ISecretProtector). Se guarda el token DE LA PAGINA
+   cuando Meta lo devuelve. Ningun DTO ni URL lleva tokens: tras el OAuth las paginas candidatas quedan en memoria
+   10 min bajo un nonce ligado a tenant + usuario; el `state` va firmado (DataProtection, 10 min) y el nonce
+   tambien en cookie HttpOnly.
+3. **Diagnostico** (pagina, debug_token, permisos, Instagram y su cupo) y **prueba oculta** (foto
+   `published=false` que se borra enseguida) sin publicar nada visible.
+4. **Ritmo humano configurable por pagina** (`MetaPacing`, reglas puras): tope diario por red (3 muro / 5
+   historias), separacion minima entre publicaciones de la pagina (45 min) con variacion al azar (0-10 min) y
+   franja horaria en la zona del tenant (07:00-21:00). La cola reprograma, no falla.
+5. **Pausa por conexion**: manual o automatica ante errores bloqueantes de Meta (368, 190, 10, 200-299, ola 2).
+   Reconectar despausa. Desconectar es soft-delete y borra el token.
+6. **Revision humana de promesas de salud** (apagable por pagina): estado nuevo `RequiereRevision` (ola 2).
+
+## Consecuencias
+
+- Migracion dual `AddMarketingMetaChannels` (solo ADD): tablas `marketing_meta_connections` y `meta_app_configs`;
+  columnas `meta_connection_id`, `formato`, `permalink` en `marketing_publications`.
+- Cliente `IMetaGraphClient` (typed HttpClient que no lanza; traza opcional `ECOREX_META_TRACE=1` con redaccion).
+- Pendiente fuera del codigo: App Review + verificacion del negocio para que clientes externos usen el boton.
+- Riesgos: Meta no garantiza la vigencia del token de pagina obtenido por OAuth (se guarda el vencimiento de
+  debug_token y se muestra); videos grandes por `file_url` pueden requerir subida reanudable mas adelante;
+  Instagram rechaza PNG (se avisa; la conversion automatica queda para despues).

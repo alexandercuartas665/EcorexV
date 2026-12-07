@@ -1,6 +1,20 @@
 # PROGRESO - ECOREX Sistema de Tareas
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
+## 2026-12-07 - Estudio de contenido: Facebook e Instagram, ola 1 (conexion) - ADR-0223
+
+Agente: ECOREX (Claude Opus 5.5). Rama `feat/marketing-meta` (worktree), sin deploy.
+- **Hecho**: dominio + migracion dual `AddMarketingMetaChannels` (solo ADD); `MetaAppConfig` + pagina Super Admin
+  `/meta-app`; cliente `IMetaGraphClient`; `MetaConnectionService` (token manual, boton OAuth con state firmado +
+  nonce, diagnostico, prueba oculta, pausa, ritmo, desconectar); pestana **Conexiones** en `/marketing`;
+  reglas puras `MetaPacing`.
+- **Pruebas**: unitarias `MarketingMetaTests` (proof, version, errores, ritmo) y de integracion
+  `MarketingMetaConnectionTests` (cifrado, aislamiento por tenant, OAuth por usuario, ajustes, soft-delete) en PG
+  local; SQL Server en CI.
+- **Siguiente**: ola 2 (publicador de Facebook, politica de errores, pausa automatica, revision de salud, cola con
+  ritmo) y ola 3 (Instagram). E2E con app de Meta en modo Desarrollo cuando el usuario cargue App ID/Secret.
+- **Bloqueos**: App Review + verificacion del negocio para clientes externos (fuera de codigo).
+
 
 ## 2026-12-07 - SOLDARCO (PROD): contenedor Drones Ingenios - tabla Precios desde M700 (agente, 4am)
 

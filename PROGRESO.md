@@ -2,6 +2,36 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-07 - v0.16.456 - Aviso al terminar una importacion o extraccion + enlace publico del libro por WhatsApp (ADR-0226, rama feat/aviso-fin-importacion)
+
+**Agentes:** ECOREX.desarrollo (Claude Opus 5.5).
+
+**Hecho:**
+- "Al terminar" por programacion (`ImportProcess.NotifyJson`): canal grupo de WhatsApp (texto libre), plantilla de
+  WhatsApp a usuarios/numeros, correo o Telegram; cuando: siempre / solo ok / solo si hay cambios / solo si fallo;
+  tokens {corrida.*}, {proceso.nombre}, {contenedor.nombre}, {libro.nombre}, {libro.enlace}, {hoy} (zona del tenant).
+  Boton "Al terminar" en Contenedor de datos y Extraccion de datos (modal compartido con "Enviar prueba").
+- Disparo en `ImportRunLog` y `ScrapeFlowRunLog` (solo corridas programadas del flujo; la fila resumen de una
+  secuencia suma los tramos; un tramo no avisa). Best-effort: el resultado del envio queda en el detalle de la
+  corrida. Idempotente: reclamo atomico por `notified_at IS NULL` (un aviso por corrida).
+- `{libro.enlace}`: el token del enlace publico se guarda ademas CIFRADO (DataProtection) al generarlo/rotarlo;
+  enlaces previos piden rotarse para poder usarse en el aviso.
+- Paso Notificar del dron: "aviso libre" sin tarea, con variables del dron y {corrida.*} de la corrida en curso.
+- Visor /a/{token}: title + og:* con el nombre del libro (vista previa en WhatsApp) y CSS movil (pestanas/tablas con
+  scroll tactil).
+- Migracion dual `AddImportProcessNotify` (solo ADD COLUMN nullable: import_processes.notify_json,
+  import_runs.notified_at, scrape_flow_runs.notified_at, analisis_libro_tokens.token_protected).
+
+**Pruebas:** build Release verde; dotnet format verde en lo tocado; unitarias ImportNotifyRulesTests (19);
+integracion PG ImportProcessNotifyTests (ok -> 1 aviso e idempotente; sin cambios -> 0; cierre de bitacora dispara;
+aislamiento por tenant; {libro.enlace} cifrado y vigente tras rotar; flujo programado vs tramo/manual) + regresion
+ImportClasificacionPaso, DerivedTable, ScrapeCrearActividad, AnalisisLibros. SQL Server en CI.
+
+**Siguiente:** deploy SOLO con OK del usuario (migracion: backup previo). En prod: rotar el enlace del libro que se
+quiera mandar y configurar "Al terminar" en la programacion.
+
+**Decisiones:** ADR-0226.
+
 ## 2026-12-07 - v0.16.455 - Integracion: modulo Mantenimientos (equipos, hojas de vida, programaciones, custodia) + E1/E9 del nucleo (rama claude/ecorex-mantenimientos-2f5579 b6c0c6d5)
 
 **Agentes:** ECOREX.desarrollo (Claude Opus 5.5), encargo de ECOREX.mantenimientos.

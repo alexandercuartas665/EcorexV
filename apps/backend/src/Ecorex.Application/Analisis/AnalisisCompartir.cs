@@ -73,11 +73,15 @@ public sealed class AnalisisCompartirService : IAnalisisCompartirService
     private const int MaxToken = 64;
     private readonly IApplicationDbContextFactory _factory;
     private readonly TimeProvider _time;
+    private readonly ISecretProtector? _protector;
 
-    public AnalisisCompartirService(IApplicationDbContextFactory factory, TimeProvider? time = null)
+    /// <param name="protector">ADR-0226: si esta, el token en claro se guarda CIFRADO para que el aviso de fin de
+    /// corrida de una importacion pueda poner el enlace vigente ({libro.enlace}).</param>
+    public AnalisisCompartirService(IApplicationDbContextFactory factory, TimeProvider? time = null, ISecretProtector? protector = null)
     {
         _factory = factory;
         _time = time ?? TimeProvider.System;
+        _protector = protector;
     }
 
     public async Task<AnalisisCompartirEstado?> EstadoAsync(Guid libroId, AnalisisActor actor, CancellationToken ct = default)
@@ -181,6 +185,7 @@ public sealed class AnalisisCompartirService : IAnalisisCompartirService
         {
             LibroId = libroId,
             TokenHash = Hash(token),
+            TokenProtected = _protector?.Protect(token),
             ExpiresAt = expira,
             PermiteRegistros = permiteRegistros
         });

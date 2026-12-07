@@ -261,4 +261,7 @@ public class ScrapeFlowRun : TenantEntity
 
     /// <summary>Mensaje humano del resultado o del fallo.</summary>
     public string? Detail { get; set; }
+
+    /// <summary>ADR-0226: cuando se proceso el aviso de fin de corrida del proceso que programa este flujo.</summary>
+    public DateTimeOffset? NotifiedAt { get; set; }
 }

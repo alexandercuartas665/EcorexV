@@ -1,4 +1,5 @@
 using Ecorex.Application.Common;
+using Ecorex.Application.DataContainers;
 using Ecorex.Domain.Entities;
 using Ecorex.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -30,7 +31,10 @@ public interface IScrapeFlowRunLog
     Task MarkOfflineAsync(Guid runId, string detail, CancellationToken ct = default);
 }
 
-public sealed class ScrapeFlowRunLog(IApplicationDbContext db, ILogger<ScrapeFlowRunLog> log) : IScrapeFlowRunLog
+/// <param name="notifier">ADR-0226: aviso de fin de corrida de los procesos que programan el flujo.</param>
+/// <param name="sequences">Para no avisar por cada TRAMO de una secuencia (avisa la fila resumen al final).</param>
+public sealed class ScrapeFlowRunLog(IApplicationDbContext db, ILogger<ScrapeFlowRunLog> log,
+    IImportProcessNotifyService? notifier = null, IFlowSequenceRunner? sequences = null) : IScrapeFlowRunLog
 {
     public async Task<Guid> OpenAsync(Guid flowId, ImportRunTrigger trigger, DateTimeOffset firedAt,
         string correlationId, int stepCount, CancellationToken ct = default)
@@ -75,6 +79,7 @@ public sealed class ScrapeFlowRunLog(IApplicationDbContext db, ILogger<ScrapeFlo
         await db.SaveChangesAsync(ct);
         log.LogInformation("[NAV-RUN] corr={Corr} cerrada ok={Ok} ins={Ins} upd={Upd} del={Del}",
             correlationId, ok, inserted, updated, deleted);
+        await NotifyAsync(run, ct);
     }
 
     public async Task FailAsync(Guid runId, string detail, CancellationToken ct = default)
@@ -86,6 +91,18 @@ public sealed class ScrapeFlowRunLog(IApplicationDbContext db, ILogger<ScrapeFlo
         run.FinishedAt = DateTimeOffset.UtcNow;
         await SealFlowAsync(run, false, detail, ct);
         await db.SaveChangesAsync(ct);
+        await NotifyAsync(run, ct);
+    }
+
+    /// <summary>ADR-0226: aviso best-effort (solo corridas programadas; lo decide el servicio). Nunca tumba el cierre.</summary>
+    private async Task NotifyAsync(ScrapeFlowRun run, CancellationToken ct)
+    {
+        if (notifier is null || run.Trigger != ImportRunTrigger.Scheduled) { return; }
+        try { await notifier.NotifyFlowRunAsync(run.Id, sequences?.IsBusy(run.FlowId) ?? false, ct); }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log.LogWarning(ex, "[NAV-RUN] fallo el aviso de fin de la corrida {Run}", run.Id);
+        }
     }
 
     public async Task MarkOfflineAsync(Guid runId, string detail, CancellationToken ct = default)

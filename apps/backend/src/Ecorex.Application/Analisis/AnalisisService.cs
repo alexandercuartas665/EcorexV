@@ -427,7 +427,21 @@ public sealed class AnalisisService : IAnalisisService
 
     public async Task<AnalisisOpResult> GuardarFiltrosHojaAsync(Guid hojaId, HojaFiltros filtros, AnalisisActor actor, CancellationToken ct = default)
     {
-        if (filtros.Desde is DateOnly d && filtros.Hasta is DateOnly h && d > h)
+        if (filtros.Desde is DateOnly d && filtros.Hasta is DateOnly h && d > h && filtros.DesdeRel is null && filtros.HastaRel is null)
+        {
+            return AnalisisOpResult.Falla("La fecha inicial no puede ser posterior a la final.");
+        }
+
+        // Rango relativo (v0.16.451): "hoy", "hoy-N", "hoy+N". Con ambos extremos relativos el orden no depende del dia.
+        foreach (var rel in new[] { filtros.DesdeRel, filtros.HastaRel })
+        {
+            if (!string.IsNullOrWhiteSpace(rel) && !Common.FechaRelativa.EsRelativa(rel))
+            {
+                return AnalisisOpResult.Falla($"'{rel}' no es una fecha relativa valida (usa hoy, hoy-N o hoy+N).");
+            }
+        }
+
+        if (Common.FechaRelativa.TryParse(filtros.DesdeRel, out var dDesde) && Common.FechaRelativa.TryParse(filtros.HastaRel, out var dHasta) && dDesde > dHasta)
         {
             return AnalisisOpResult.Falla("La fecha inicial no puede ser posterior a la final.");
         }

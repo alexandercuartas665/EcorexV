@@ -165,6 +165,12 @@ public static class InMemoryReportEngine
 
     public static bool Matches(object? value, ReportFilter f, ReportFieldType type)
     {
+        if (f.Operator is ReportFilterOperator.IsNull or ReportFilterOperator.IsNotNull)
+        {
+            var vacio = value is null || (value is string str && string.IsNullOrWhiteSpace(str));
+            return f.Operator == ReportFilterOperator.IsNull ? vacio : !vacio;
+        }
+
         var vals = f.Values;
         switch (type)
         {

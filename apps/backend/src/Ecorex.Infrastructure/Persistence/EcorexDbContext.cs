@@ -578,7 +578,31 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
         var isNpgsql = Database.IsNpgsql();
 
         ConfigureEntities(modelBuilder, isNpgsql);
+        ConfigureDbFunctions(modelBuilder, isNpgsql);
         ApplyTenantQueryFilters(modelBuilder);
+    }
+
+    /// <summary>
+    /// Funciones de BD de conversion segura de celdas de contenedor (ADR-0194 adenda v0.16.451). Las crea la migracion
+    /// AddContainerValueFunctions en cada motor; aqui solo se mapean para que EF las traduzca (parametrizado, sin SQL
+    /// crudo en el codigo). En SQL Server las escalares de usuario exigen esquema (dbo).
+    /// </summary>
+    private static void ConfigureDbFunctions(ModelBuilder modelBuilder, bool isNpgsql)
+    {
+        var schema = isNpgsql ? null : "dbo";
+        var fns = typeof(Ecorex.Application.Reporting.Sources.ContainerValueFunctions);
+
+        var dateKey = modelBuilder.HasDbFunction(fns.GetMethod(nameof(Ecorex.Application.Reporting.Sources.ContainerValueFunctions.DateKey))!)
+            .HasName(Ecorex.Application.Reporting.Sources.ContainerValueFunctions.DateKeyFunction)
+            .HasStoreType(isNpgsql ? "text" : "nvarchar(10)");
+        dateKey.HasSchema(schema);
+        dateKey.HasParameter("value").HasStoreType(isNpgsql ? "text" : "nvarchar(max)");
+
+        var number = modelBuilder.HasDbFunction(fns.GetMethod(nameof(Ecorex.Application.Reporting.Sources.ContainerValueFunctions.Number))!)
+            .HasName(Ecorex.Application.Reporting.Sources.ContainerValueFunctions.NumberFunction)
+            .HasStoreType(isNpgsql ? "numeric" : "decimal(38,10)");
+        number.HasSchema(schema);
+        number.HasParameter("value").HasStoreType(isNpgsql ? "text" : "nvarchar(max)");
     }
 
     private static void ConfigureEntities(ModelBuilder modelBuilder, bool isNpgsql)

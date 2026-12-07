@@ -342,6 +342,11 @@ public sealed class FormResponseReportReader
 
     private static bool MatchesInMemory(string? raw, ReportFilter f, ReportFieldType type)
     {
+        if (f.Operator is ReportFilterOperator.IsNull or ReportFilterOperator.IsNotNull)
+        {
+            return string.IsNullOrWhiteSpace(raw) == (f.Operator == ReportFilterOperator.IsNull);
+        }
+
         if (type is ReportFieldType.Number or ReportFieldType.Decimal)
         {
             var v = ReportValueConverter.AsDecimal(raw);

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using Ecorex.Application.Common;
 using Ecorex.Application.Reporting;
 using Ecorex.Application.Reporting.Sources;
 
@@ -9,6 +10,10 @@ namespace Ecorex.Application.Analisis;
 /// Filtros GLOBALES de una hoja (ADR-0158 Ola 3), guardados en <c>AnalisisHoja.FiltrosJson</c>: rango de
 /// fechas, vendedor y tablero. Se inyectan a cada widget sobre el campo que le corresponde en SU fuente
 /// (ver <see cref="HojaFiltroBinder"/>); un widget cuya fuente no tiene ese campo lo ignora.
+///
+/// El rango puede ser RELATIVO (v0.16.451): <see cref="DesdeRel"/>/<see cref="HastaRel"/> = "hoy", "hoy-1", "hoy-30"...
+/// Si estan, mandan sobre la fecha fija del mismo extremo y se resuelven en cada consulta con el dia de la zona del
+/// tenant (<see cref="Resuelta"/>): la hoja "ultimos 7 dias" se mueve sola cada dia.
 /// </summary>
 public sealed record HojaFiltros
 {
@@ -16,11 +21,41 @@ public sealed record HojaFiltros
 
     public DateOnly? Hasta { get; init; }
 
+    /// <summary>Desde relativo ("hoy", "hoy-N", "hoy+N"); manda sobre <see cref="Desde"/>.</summary>
+    public string? DesdeRel { get; init; }
+
+    /// <summary>Hasta relativo ("hoy", "hoy-N", "hoy+N"); manda sobre <see cref="Hasta"/>.</summary>
+    public string? HastaRel { get; init; }
+
     public string? Vendedor { get; init; }
 
     public string? Tablero { get; init; }
 
-    public bool Vacio => Desde is null && Hasta is null && string.IsNullOrWhiteSpace(Vendedor) && string.IsNullOrWhiteSpace(Tablero);
+    public bool Vacio => Desde is null && Hasta is null && !TieneRelativas
+        && string.IsNullOrWhiteSpace(Vendedor) && string.IsNullOrWhiteSpace(Tablero);
+
+    /// <summary>True si algun extremo del rango es relativo (valido).</summary>
+    public bool TieneRelativas => FechaRelativa.EsRelativa(DesdeRel) || FechaRelativa.EsRelativa(HastaRel);
+
+    /// <summary>
+    /// Los mismos filtros con el rango relativo ya convertido a fechas fijas contra <paramref name="hoy"/> (el dia de
+    /// la zona del tenant). Sin relativos devuelve la misma instancia. Puro.
+    /// </summary>
+    public HojaFiltros Resuelta(DateOnly hoy)
+    {
+        if (!TieneRelativas)
+        {
+            return DesdeRel is null && HastaRel is null ? this : this with { DesdeRel = null, HastaRel = null };
+        }
+
+        return this with
+        {
+            Desde = FechaRelativa.Resolver(DesdeRel, hoy) ?? Desde,
+            Hasta = FechaRelativa.Resolver(HastaRel, hoy) ?? Hasta,
+            DesdeRel = null,
+            HastaRel = null
+        };
+    }
 
     public static HojaFiltros Leer(string? json)
     {
@@ -43,27 +78,38 @@ public sealed record HojaFiltros
     /// Estos filtros acotados por <paramref name="fijos"/> (los guardados en la hoja, cuando se ve por el enlace
     /// publico): el resultado NUNCA es mas amplio que los fijos. Vendedor/tablero fijos mandan; el rango queda
     /// dentro del rango fijo (desde = el mas tardio, hasta = el mas temprano). Si el rango pedido queda fuera,
-    /// se devuelve vacio (desde > hasta) en vez de ampliar. Puro.
+    /// se devuelve vacio (desde > hasta) en vez de ampliar. Los rangos RELATIVOS de ambos lados se resuelven antes
+    /// contra <paramref name="hoy"/> (dia de la zona del tenant): un fijo "desde hoy-7" sigue acotando. Puro.
     /// </summary>
-    public HojaFiltros DentroDe(HojaFiltros fijos)
+    public HojaFiltros DentroDe(HojaFiltros fijos, DateOnly hoy)
     {
         static DateOnly? Mayor(DateOnly? a, DateOnly? b) => a is null ? b : b is null ? a : (a > b ? a : b);
         static DateOnly? Menor(DateOnly? a, DateOnly? b) => a is null ? b : b is null ? a : (a < b ? a : b);
         static string? Texto(string? fijo, string? propio) => !string.IsNullOrWhiteSpace(fijo) ? fijo : propio;
 
+        var propio = Resuelta(hoy);
+        fijos = fijos.Resuelta(hoy);
         return new HojaFiltros
         {
-            Desde = Mayor(Desde, fijos.Desde),
-            Hasta = Menor(Hasta, fijos.Hasta),
-            Vendedor = Texto(fijos.Vendedor, Vendedor),
-            Tablero = Texto(fijos.Tablero, Tablero)
+            Desde = Mayor(propio.Desde, fijos.Desde),
+            Hasta = Menor(propio.Hasta, fijos.Hasta),
+            Vendedor = Texto(fijos.Vendedor, propio.Vendedor),
+            Tablero = Texto(fijos.Tablero, propio.Tablero)
         };
     }
 
     public string? ToJson()
     {
+        static string? Rel(string? v) => FechaRelativa.TryParse(v, out var dias) ? FechaRelativa.Texto(dias) : null;
+        var desdeRel = Rel(DesdeRel);
+        var hastaRel = Rel(HastaRel);
         var limpio = this with
         {
+            // El extremo relativo manda: no se guarda ademas una fecha fija que nunca se usaria.
+            DesdeRel = desdeRel,
+            HastaRel = hastaRel,
+            Desde = desdeRel is null ? Desde : null,
+            Hasta = hastaRel is null ? Hasta : null,
             Vendedor = string.IsNullOrWhiteSpace(Vendedor) ? null : Vendedor.Trim(),
             Tablero = string.IsNullOrWhiteSpace(Tablero) ? null : Tablero.Trim()
         };

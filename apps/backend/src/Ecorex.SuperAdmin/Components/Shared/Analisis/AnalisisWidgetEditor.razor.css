@@ -59,3 +59,9 @@
     .we-preview { position: static; order: -1; }
     .we-filter, .we-filter:has(input + input) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
+
+/* Valor de fecha fija o relativa en los filtros (v0.16.451). */
+.we-frel { display: inline-flex; align-items: center; gap: 4px; }
+.we-frel .we-input.sm { width: auto; }
+.we-frel-n { width: 68px; }
+.we-frel-u, .we-frel-y { font-size: 12px; color: var(--ink-2); }

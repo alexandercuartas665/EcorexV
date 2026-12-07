@@ -195,3 +195,5 @@ aislamiento entre tenants.
 Menores vistos (nucleo, no bloquean): **E7** la impresion del acta muestra la fecha y hora en ISO
 (`2026-12-07T09:40:00`); el toggle "hay que recoger" de MTTO-ASIG queda informativo (la recogida se
 programa con el boton).
+
+Manual HTML (2026-12-07): `docs/mantenimientos/manual/index.html`, con los 24 casos sobre pantallas reales de esta corrida.

@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-07 - Mantenimientos: manual HTML del modulo sobre pantallas reales (rama claude/ecorex-mantenimientos-2f5579, sin version, ADR-0222)
+
+- **Agente**: Claude Code (sesion ECOREX.mantenimientos). Pedido del usuario: "Si, el manual" (ya sin FALLA en la corrida 3).
+- **Hecho**: `docs/mantenimientos/manual/` (index.html + css/manual.css + js/manual.js + README). 40 capturas REALES del modulo (`capturas/*.html`): el DOM de la app congelado desde la preview 5293 (BD copia), con valores de campos y scroll restaurados, CSS de la consola recortado al alcance usado (`css/ecorex-app.css`) y marcas numeradas medidas en vivo (`capturas.js`). Se muestran en iframes escalados con leyenda (resalta al pasar el cursor) y visor ampliado. Cubre conceptos, recorrido de la pantalla, configuracion y los 24 CU por secciones A-F (actor, equipo propio/cliente, resultado, pasos) + matriz de las 3 corridas. Filtro por propio/cliente y buscador.
+- **Privacidad**: usuarios reales -> nombres ficticios, empresa -> EMPRESA DEMO, correos -> usuario@empresa.test, antes de escribir; el mapeo vive solo en el scratchpad. Verificado: sin fugas contra la lista de usuarios del tenant. Todo ASCII.
+- **Verificado**: cada marca cae sobre su control (lectura automatica del elemento bajo cada marca en las 40 capturas); en celular se ocultan las barras de desplazamiento para no reacomodar el contenido.
+- **Siguiente**: revision del usuario. Integrar + version + deploy SOLO con OK (para prod: crear concepto de recogida y su flujo con el disenador).
+
 ## 2026-12-07 - Mantenimientos G3: custodia, recibir, recoger y entregar con actas (rama claude/ecorex-mantenimientos-2f5579, sin version, ADR-0222)
 
 - **Agente**: Claude Code (sesion ECOREX.mantenimientos). Pedido del usuario: decisiones de G3 por la herramienta de preguntas (acta = MTTO-REC por codigo, recibir siempre crea actividad, recogida = tarea aparte, propios y de clientes, comprobante con firma) y "pasa directo al codigo".

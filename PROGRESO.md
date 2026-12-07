@@ -2,6 +2,16 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-07 - Modulo Mantenimientos: 24 casos de uso corridos en la app + flujo y formularios cableados (rama claude/ecorex-mantenimientos-2f5579, sin version, ADR-0222)
+
+- **Agente**: Claude Code (sesion ECOREX.mantenimientos).
+- **Pedido del usuario**: manual HTML del modulo, pero PRIMERO probar >=20 casos de uso (propios y de clientes: creacion, flujo del coordinador, reparacion con formularios, recibir maquinas) en el modulo; el flujo se CABLEA, no se programa.
+- **Hecho**: `docs/mantenimientos/CASOS-DE-USO.md` (24 casos en 6 grupos) y `docs/mantenimientos/RESULTADOS-CASOS.md` (matriz y brechas). Cableado SOLO por configuracion con el MCP de tableros (token temporal revocado): 5 formularios (MTTO-ASIG/DIAG/INF/REC/ENT) y FLW-MTTO v2 (Asignar tecnico -> Diagnosticar -> Se repara? -> Reparar -> Entregar y cerrar) con encargado desde el campo `mt_tecnico`, formularios obligatorios y columnas por paso. Todo SOLO en la BD copia `ecorex_mtto`.
+- **Resultado**: 14 PASA, 6 PARCIAL, 4 FALLA. Recorridos reales T00049 (cliente, Reparar), T00050 (propio, No reparable, termino en Terminado) y T00051 (Generar ahora).
+- **Brechas del modulo**: G1 la tarea no lleva al cliente como solicitante ({tareas.cliente} vacio); G2 al cerrar no vuelve nada a la hoja de vida (horas/costo/estado); G3 no existe recepcion/recogida/entrega de equipos (taller); G4 la hoja de vida no muestra el paso actual ni enlaza la tarea.
+- **Brechas del nucleo**: E1 (importante) el encargado "desde campo de formulario" se resuelve leyendo la BD ANTES de guardar el envio -> sin autoguardado previo el paso queda sin encargado (latente tambien en Compras DIAN); E2 doble decision en compuertas atendidas; E3 `{ahora}` no prellena Fecha y hora; E4 bitacora "Usuario eligio la ruta" sin nombre; E5 MCP exige opciones a listas de usuarios y documenta mal el ancho de columnas; E6 la tarea no se refresca si avanza por otro canal.
+- **Siguiente**: G1+G2+G4 en el modulo, E1 en el nucleo con prueba, disenar G3 con el usuario; repetir la corrida y, sin FALLA, pasar al manual HTML. Sin codigo, migraciones ni deploy en esta sesion.
+
 ## 2026-12-06 - Modulo Mantenimientos ola 2: programaciones -> flujo -> tablero (rama claude/ecorex-mantenimientos-2f5579, sin version, ADR-0222)
 
 - **Agente**: Claude Code (sesion ECOREX.mantenimientos).

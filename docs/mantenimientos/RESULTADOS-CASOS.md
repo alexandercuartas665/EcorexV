@@ -1,0 +1,118 @@
+# Modulo Mantenimientos - Resultados de los casos de uso (corrida 1, 2026-12-07)
+
+Entorno: app `mantenimientos-5293`, BD copia `ecorex_mtto`, tenant BITCODE, usuario
+acuartas (coordinador y tecnico a la vez para no notificar a nadie desde la copia).
+Casos en `CASOS-DE-USO.md`.
+
+## 1. Cableado hecho (solo configuracion, sin codigo)
+
+Con el MCP de tableros de la propia app (token personal temporal, revocado al final):
+
+- **5 formularios** activos: `MTTO-ASIG` (asignacion del coordinador: tecnico, prioridad,
+  fecha, "hay que recoger el equipo", instrucciones), `MTTO-DIAG` (hallazgos, causa,
+  reparable / no reparable, tabla de repuestos con subtotal calculado, mano de obra,
+  fotos), `MTTO-INF` (trabajo, horas, costo, estado final, pruebas OK, fotos, firma),
+  `MTTO-REC` (acta de recepcion) y `MTTO-ENT` (acta de entrega).
+- **FLW-MTTO v2** publicado (el concepto CAT-MT-01 paso solo a la v2):
+  Inicio -> **Asignar tecnico** (cargo del coordinador, MTTO-ASIG obligatorio, MTTO-REC
+  opcional) -> **Diagnosticar** (encargado = campo `mt_tecnico`, MTTO-DIAG obligatorio) ->
+  **Se repara?** (compuerta con decision del coordinador) -> [Reparar] **Reparar**
+  (encargado = `mt_tecnico`, MTTO-INF obligatorio) -> **Entregar y cerrar** (coordinador,
+  MTTO-ENT obligatorio) -> Fin. [No reparable] salta directo a Entregar y cerrar.
+- **Columnas por paso** en el tablero MANTENIMIENTOS: Asignar = Por programar;
+  Diagnosticar / Reparar / Entregar = En ejecucion; Fin = Terminado.
+- Coordinador de prueba = cargo DIRECTOR de DESARROLLO (solo acuartas). En produccion
+  hay que crear el cargo "COORDINADOR DE MANTENIMIENTO" y ponerlo en los 3 nodos.
+
+Todo esto vive SOLO en `ecorex_mtto`; para produccion se exporta el flujo (paquete de
+flujo) y los formularios (export_form) o se re-cablea con el mismo guion.
+
+## 2. Recorridos ejecutados
+
+| Recorrido | Equipo | Resultado |
+|-----------|--------|-----------|
+| R1 falla de cliente, ruta Reparar | EQ-0007 Torno CNC 1 (Metalmecanica Andina) | T00049: los 5 pasos y los 4 formularios llegaron en orden y el flujo termino. Fallos: el tecnico no quedo asignado en Diagnosticar (E1), la tarjeta no se movio de columna (aun no estaba cableado) y nada volvio a la hoja de vida (G2) |
+| R2 falla propia, ruta No reparable | EQ-0004 Ascensor | T00050: la asignacion por campo funciono (se espero el autoguardado), la tarjeta paso Por programar -> En ejecucion -> **Terminado**; No reparable salto Reparar. El equipo siguio "En observacion" pese al acta "Dado de baja" (G2) |
+| R3 programacion "Generar ahora" | EQ-0001 Motor bomba | T00051 creada con flujo v2 en "Asignar tecnico" del coordinador; la proxima fecha avanzo al 13 feb 2027 |
+
+## 3. Matriz
+
+| CU | Caso | Resultado | Nota |
+|----|------|-----------|------|
+| 01 | Tipo de equipo con secciones y tabla | PASA | Verificado en las olas 1 y 2 (tests de integracion + navegador) |
+| 02 | Equipo propio con asistente | PASA | Ola 1 |
+| 03 | Equipo de cliente | PASA | Ola 1; la grilla agrupa por cliente |
+| 04 | Ficha tecnica y tablas dinamicas | PASA | Ola 1 |
+| 05 | Duplicar | PASA | Copia tambien la animacion |
+| 06 | Animacion por equipo | PASA | 25 ilustraciones |
+| 07 | Filtros, agrupar, exportar | PASA | Motor de tabla + Exportar Excel |
+| 08 | Recibir en el taller equipo de cliente existente | **FALLA** | Solo existe el formulario MTTO-REC (se agrega a mano en la tarea). El modulo no sabe que el equipo esta en el taller: sin estado/ubicacion, sin boton "Recibir", sin lista de equipos en taller (G3) |
+| 09 | Recibir equipo que no existe | **FALLA** | Hay que ir antes al asistente; no hay recepcion con alta en un paso (G3) |
+| 10 | Programar recogida en sede del cliente | **FALLA** | El toggle "hay que recoger" de MTTO-ASIG no dispara nada (G3) |
+| 11 | Reportar falla propia | PASA | Correctivo en el historial, equipo En observacion, actividad en Asignar tecnico |
+| 12 | Coordinador asigna tecnico | **PARCIAL** | Cableado correcto; falla el motor si no hubo autoguardado despues de elegir el tecnico (E1) |
+| 13 | Diagnostico con formulario | PASA | Obligatorio al llegar; subtotal de repuestos calculado |
+| 14 | Compuerta / aprobacion | **PARCIAL** | La ruta funciona en ambas ramas, pero se decide dos veces (E2). Falta la aprobacion del CLIENTE para equipos de terceros (se puede cablear: nodo + pagina de decision /d/{token}) |
+| 15 | Informe tecnico | PASA | Obligatorio para cerrar Reparar |
+| 16 | La reparacion vuelve a la hoja de vida | **FALLA** | Intervencion sin horas/costo/tecnico; estado del equipo no cambia (G2) |
+| 17 | Entrega al cliente | **PARCIAL** | Acta MTTO-ENT ok; el modulo no registra la salida del taller (G3) |
+| 18 | No reparable / baja | **PARCIAL** | La ruta salta Reparar; el estado no pasa a Fuera de servicio (G2) |
+| 19 | Preventivo recurrente propio | PASA | Ola 2 |
+| 20 | Preventivo de varios equipos de un cliente | PASA | El modal programa varios equipos a la vez |
+| 21 | Generar ahora | PASA | T00051 en el flujo v2 |
+| 22 | Baja (soft-delete) | PASA | Ola 1 |
+| 23 | Hoja de vida desde la tarea / QR | **PARCIAL** | QR ok; en la tarea el enlace es texto plano y la lista de actividades de la hoja de vida dice "Sin asignar" aunque el paso lo tiene alguien (G4) |
+| 24 | Celular | PASA | Arreglo responsive (988f7b03) |
+
+**Total: 14 PASA, 6 PARCIAL, 4 FALLA.**
+
+## 4. Brechas y como cerrarlas
+
+### Del modulo (codigo nuestro, ADR-0222)
+
+- **G1 - La tarea no lleva al cliente como solicitante** (pequena). El modulo liga el
+  tercero (`TerceroId`) pero no llena `RequesterName/Email/Phone/Document`, que es lo que
+  leen `{tareas.cliente}` / `{tareas.contacto}` y el Resumen de la tarea ("Contacto -").
+  Arreglo: pasar los datos del tercero al crear la actividad.
+- **G2 - Retorno a la hoja de vida al cerrar** (mediana). Al terminar el flujo, leer las
+  respuestas de la tarea por codigo de campo (`mt_trabajo`, `mt_horas`, `mt_costo`,
+  `mt_estado_final`, `mt_ent_resultado`, encargado de Reparar) y completar la intervencion
+  ligada (o crearla para preventivos) y cambiar el estado del equipo. Mapeo configurable en
+  Configuracion > Programacion, con estos codigos por defecto.
+- **G3 - Recepcion, recogida y entrega de equipos** (grande, requiere tu visto bueno de
+  diseno). Propuesta:
+  - nuevo dato "Ubicacion de custodia" (En sitio / Por recoger / En taller / Listo para
+    entregar) con bitacora de movimientos (quien, cuando, acta);
+  - boton **Recibir equipo** en la cabecera del modulo y en la hoja de vida (busca el equipo
+    o lo da de alta en el mismo paso), que guarda el acta de recepcion, deja el equipo "En
+    taller" y crea la actividad al coordinador;
+  - **Entregar** cuando esta en taller (acta de entrega, vuelve a "En sitio");
+  - **Programar recogida** (actividad "Recoger equipo"; al recogerlo pasa a "En taller");
+  - KPI y filtro "En taller".
+- **G4 - Trazabilidad visible** (pequena). En la hoja de vida mostrar el paso actual del
+  flujo y quien lo tiene; enlace clicable a la tarea y desde la tarea a la hoja de vida.
+
+### Del nucleo (fuera del modulo; afectan a otros flujos)
+
+- **E1 - Encargado "desde campo de formulario" lee la BD antes de guardar el envio**
+  (IMPORTANTE). En `FormResponseService` el motor completa el paso antes de
+  `SaveChanges`, y `ResolveAssigneeFromFormAsync` consulta sin seguimiento: si el
+  autoguardado no corrio despues de elegir el usuario (elegir de una lista no lo dispara),
+  el paso queda sin encargado. Es latente tambien en Compras DIAN ("Aprobador del gasto").
+  Arreglo: guardar la respuesta antes de completar el paso dentro de la misma transaccion.
+- **E2 - Doble decision en compuertas con decision humana**: el formulario del paso previo
+  pide "Decision" y el motor la ignora. Opciones: no pedirla cuando la compuerta es
+  atendida, o (cableado) volver la compuerta automatica para que decida el tecnico.
+- **E3** `{ahora}` no prellena campos Fecha y hora (`{hoy}` si funciona en Fecha).
+- **E4** La bitacora dice "Usuario eligio la ruta" sin el nombre de quien decidio.
+- **E5** MCP: `apply_form_spec` exige opciones fijas a una lista con origen Usuarios del
+  sistema; la ayuda dice "ancho relativo" para columnas de grilla pero son pixeles.
+- **E6** La ventana de la tarea no se refresca si el paso avanza por otro canal (MCP).
+
+## 5. Siguiente paso propuesto
+
+1. G1 + G2 + G4 en el modulo (no cambian el diseno).
+2. E1 en el nucleo (con prueba de integracion) por ser un error real que tambien toca
+   Compras DIAN en produccion.
+3. Disenar G3 contigo (maqueta) antes de codear.
+4. Repetir la corrida completa; cuando no queden FALLA, pasar al manual HTML.

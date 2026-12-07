@@ -2,6 +2,29 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-07 - v0.16.455 - Integracion: modulo Mantenimientos (equipos, hojas de vida, programaciones, custodia) + E1/E9 del nucleo (rama claude/ecorex-mantenimientos-2f5579 b6c0c6d5)
+
+**Agentes:** ECOREX.desarrollo (Claude Opus 5.5), encargo de ECOREX.mantenimientos.
+
+**Hecho:**
+- Merge --no-ff de 13 commits (parte de v0.16.448). Conflicto solo en PROGRESO.md (se conservan ambos lados); los dos
+  ModelSnapshot fusionaron sin conflicto y `has-pending-model-changes` da "sin cambios" en PG y SQL Server.
+- Migraciones duales nuevas: AddMantenimientosModule, AddMantenimientosProgramacion, AddMttoEquipoIlustracion,
+  AddMttoActividadCerradaEn, AddMttoCustodia (solo ADD). Sus timestamps son ANTERIORES a AddTenantApiTokenSoftDelete /
+  AddBrainFolders / AddContainerValueFunctions (ya en prod): EF aplica las faltantes igual; probado en la BD local que
+  ya tenia las del tronco.
+- Nucleo: E1 (FormResponseService guarda antes de completar el paso) y E9 (WorkflowConditionEvaluator.SelectGatewayEdge:
+  compuerta sin condiciones sigue la salida con el nombre de la decision; antes tomaba la primera). Afecta a TODOS los flujos.
+- **ADR renumerado:** el modulo traia ADR-0222, numero ya usado por compras (Grupo de familia). Pasa a
+  **ADR-0225-modulo-mantenimientos-equipos.md** y se actualizan sus 43 referencias (codigo, docs, PROGRESO).
+- docs/mantenimientos (manual + simulador, ~18 MB, capturas anonimizadas).
+
+**Produccion:** el modulo necesita CONFIGURACION por tenant que no viene en las migraciones (concepto + tablero
+MANTENIMIENTOS + flujo FLW-MTTO, concepto "Recoger equipo" + su flujo, formularios MTTO-ASIG/DIAG/INF/REC/ENT y su
+eleccion en Configuracion > Programacion). Hoy solo existe en la BD copia ecorex_mtto; los datos demo no van a prod.
+
+**Siguiente:** deploy solo con OK explicito del usuario (migraciones => respaldo previo).
+
 ## 2026-12-07 - v0.16.454 - Fix: campo Geografia con valor tumbaba el circuito (rama fix/geografia-field-reentrancia e329a297)
 
 **Agentes:** ECOREX.desarrollo (Claude Opus 5.5); reporte de ECOREX.formularios_sol (SOLDARCO, prod v0.16.452).
@@ -121,6 +144,96 @@ OK. Verificado en el 5234: crear carpeta, subcarpeta, arrastrar nota, selector, 
   build Release y dotnet format de lo tocado en verde. Validado en 5234 (BD local migrada).
 - Siguiente: validacion del usuario; deploy SOLO con su OK (migracion => backup previo).
 - Decisiones: ADR-0159 adenda 2026-12-06.
+
+## 2026-12-07 - Mantenimientos: simulador de historias de usuario + E9 del motor (compuertas) (rama claude/ecorex-mantenimientos-2f5579, sin version, ADR-0225)
+
+- **Agente**: Claude Code (sesion ECOREX.mantenimientos). Pedido del usuario: otro manual con simulaciones de historias de usuario (pasos a la izquierda, el sistema replicandolos a la derecha, modo pelicula a 3 s graduable); "si, arranca con H1 a H8".
+- **Hecho**: `docs/mantenimientos/manual/simulador.html` (+ css/simulador.css, js/simulador.js, js/historias.js). 8 historias (danado con repuestos, propio dado de baja, recogida en sede, equipo nuevo con acta despues, preventivo recurrente, contrato de varios equipos, celular 375 px, tipo nuevo + primer equipo) corridas de punta a punta en la app (preview 5293, BD copia `ecorex_mtto`, datos demo): 93 capturas reales nuevas. Cursor que escribe, elige, marca, firma y pulsa sobre el DOM congelado; paso a paso o Reproducir con velocidad 1-10 s (3 s por defecto), teclado y enlace `#h3/5`. Cada paso enlaza a su CU y 22 de los 24 CU del manual tienen "Ver simulacion".
+- **E9 (nucleo, corregido)**: una compuerta con salidas sin condicion siempre tomaba la primera ("No reparable" iba a "Reparar"). `WorkflowConditionEvaluator.SelectGatewayEdge` elige entre las salidas por defecto la que se llama como la decision (nombre de la salida o del nodo destino); `WorkflowEngine.ResolveOutgoing` lo usa. 4 pruebas unitarias nuevas: Application.Tests WorkflowConditionEvaluator 25/25. Integracion local (solo PG): 42 pasan; las 16 que fallan son variantes `_SqlServer` (sin SQL Server local, corren en CI).
+- **Hallazgos**: E8 envio + conexion idle in transaction (en observacion, no se repitio); E10 la ventana de la tarea no se refresca tras enviar/decidir (menor). Detalle en `RESULTADOS-CASOS.md` seccion 8.
+- **Privacidad**: mismas reglas del manual (nombres ficticios, EMPRESA DEMO, ASCII); "FUGAS: ninguna" en las 133 capturas.
+- **Siguiente**: revision del usuario. Integrar + version + deploy SOLO con OK.
+
+## 2026-12-07 - Mantenimientos: manual HTML del modulo sobre pantallas reales (rama claude/ecorex-mantenimientos-2f5579, sin version, ADR-0225)
+
+- **Agente**: Claude Code (sesion ECOREX.mantenimientos). Pedido del usuario: "Si, el manual" (ya sin FALLA en la corrida 3).
+- **Hecho**: `docs/mantenimientos/manual/` (index.html + css/manual.css + js/manual.js + README). 40 capturas REALES del modulo (`capturas/*.html`): el DOM de la app congelado desde la preview 5293 (BD copia), con valores de campos y scroll restaurados, CSS de la consola recortado al alcance usado (`css/ecorex-app.css`) y marcas numeradas medidas en vivo (`capturas.js`). Se muestran en iframes escalados con leyenda (resalta al pasar el cursor) y visor ampliado. Cubre conceptos, recorrido de la pantalla, configuracion y los 24 CU por secciones A-F (actor, equipo propio/cliente, resultado, pasos) + matriz de las 3 corridas. Filtro por propio/cliente y buscador.
+- **Privacidad**: usuarios reales -> nombres ficticios, empresa -> EMPRESA DEMO, correos -> usuario@empresa.test, antes de escribir; el mapeo vive solo en el scratchpad. Verificado: sin fugas contra la lista de usuarios del tenant. Todo ASCII.
+- **Verificado**: cada marca cae sobre su control (lectura automatica del elemento bajo cada marca en las 40 capturas); en celular se ocultan las barras de desplazamiento para no reacomodar el contenido.
+- **Siguiente**: revision del usuario. Integrar + version + deploy SOLO con OK (para prod: crear concepto de recogida y su flujo con el disenador).
+
+## 2026-12-07 - Mantenimientos G3: custodia, recibir, recoger y entregar con actas (rama claude/ecorex-mantenimientos-2f5579, sin version, ADR-0225)
+
+- **Agente**: Claude Code (sesion ECOREX.mantenimientos). Pedido del usuario: decisiones de G3 por la herramienta de preguntas (acta = MTTO-REC por codigo, recibir siempre crea actividad, recogida = tarea aparte, propios y de clientes, comprobante con firma) y "pasa directo al codigo".
+- **Dominio**: `MttoEquipo.Custodia` (En sitio / Por recoger / En taller / Listo para entregar) + `CustodiaDesde`; bitacora `MttoMovimiento` (tipo, desde -> hacia, persona, observacion, tarea, acta, quien registro); `MttoAjustes.RecogidaSubcategoriaId`; origenes de actividad Recepcion y Recogida. Migracion dual `AddMttoCustodia` aplicada SOLO en `ecorex_mtto`.
+- **Servicio**: `RecibirAsync` (actividad de reparacion al coordinador + intervencion ligada, En taller), `RegistrarActaAsync`, `ProgramarRecogidaAsync` (tarea "Recoger equipo" del concepto de recogida, Por recoger), `EntregarAsync` (acta MTTO-ENT, En sitio), `CustodiaAsync`. `SincronizarCierresAsync`: recogida con acta -> En taller + reparacion; sin acta -> recogida cancelada; reparacion cerrada -> Listo para entregar o Entrega si el flujo trae el acta.
+- **UI**: boton "Recibir equipo" en la cabecera (busca el equipo o lo da de alta con el asistente y sigue con la recepcion), botones Recibir en taller / Programar recogida / Entregar en la hoja de vida, modal con el acta embebida (DynamicFormRenderer) y "Llenar el acta despues", pestana Custodia con movimientos y comprobante (`/formularios/imprimir/{id}`), KPI "En taller" / "Por recoger", filtro y columna de custodia, seccion "Concepto de recogida" en Configuracion.
+- **Ajustes del recorrido**: "Registro: Sistema" (el contexto trae el id de plataforma) -> se resuelve el actor por ambos ids y los cierres automaticos dicen "Flujo de la tarea"; las opciones del acta se guardan por id -> la observacion muestra la etiqueta. Tildes literales del servicio y del modal pasadas a escapes; comentarios entre parametros de `MttoActividadDto` (venian de G2) movidos a `<param>` por dotnet format.
+- **Cableado (solo ecorex_mtto)**: concepto MANTENIMIENTO / Recoger equipo (CAT-MT-02) + flujo FLW-RECOG (Inicio -> Recoger equipo con MTTO-REC obligatorio, cargo del coordinador -> Fin). OJO: el flujo origen clonado tenia Inicio -> Fin en paralelo; corregido a lineal.
+- **Pruebas**: integracion PG del modulo 17/17 (nueva `Custodia_RecibirRecogerYEntregarConActas` + teoria `Acta_EtiquetaLegibleDeLaOpcion`), Application 2048/2048, build de la solucion y dotnet format limpios. SQL Server en CI.
+- **Verificado en la app (5293, BD copia)**: CU-08 (EQ-0008, T00053, acta con firma y comprobante), CU-09 (EQ-0015 nuevo + acta diferida, T00056), CU-10 (EQ-0010 recogida T00054 -> En taller + reparacion T00055), CU-17 (entrega de EQ-0008). **Corrida 3: 23 PASA, 1 PARCIAL (CU-14, E2 nucleo), 0 FALLA.**
+- **Siguiente**: manual HTML del modulo (ya sin FALLA). Integrar + version + deploy SOLO con OK; para prod hay que crear el concepto de recogida y su flujo con el disenador.
+
+## 2026-12-07 - Mantenimientos: cierre a la hoja de vida, cliente solicitante, paso visible + E1 del nucleo (rama claude/ecorex-mantenimientos-2f5579, sin version, ADR-0225)
+
+- **Agente**: Claude Code (sesion ECOREX.mantenimientos). Pedido del usuario: "Si, arranca" (G1, G2, G4 y E1 de la corrida de casos de uso).
+- **E1 (nucleo, importante)**: `FormResponseService.SubmitAsync` guarda la respuesta y marca los vinculos Completed ANTES de que el motor complete el paso (misma transaccion; `GuardarEnvioAsync` mapea concurrencia/duplicado igual que antes). El encargado "desde campo de formulario" ya ve el valor enviado aunque no haya corrido el autoguardado. Afecta tambien a Compras DIAN ("Aprobador del gasto"). Prueba nueva `SubmittingLinkedForm_AssigneeFromFormField_UsesTheSubmittedValue_WithoutPriorAutosave`, comprobado que FALLA sin el arreglo.
+- **G1**: la actividad del modulo lleva el cliente del equipo como solicitante (nombre, correo, telefono, NIT).
+- **G2**: `SincronizarCierresAsync` (worker de programaciones + al abrir el modulo/hoja de vida): tarea Hecha/Cerrada -> intervencion con trabajo, horas, costo y tecnico de los formularios enviados (`MttoCampos.Cierre`), estado del equipo segun el informe / acta ("baja" -> Fuera de servicio). Una vez por actividad: columna `mtto_actividades.cerrada_en`, migracion dual `AddMttoActividadCerradaEn` aplicada SOLO en `ecorex_mtto`.
+- **G4**: la pestana Programacion muestra el paso actual y su encargado; "Asignado" cae al encargado del paso.
+- **Bug de paso**: `/actividades?task=` tumbaba la pagina desde el indice (detalle y `ActivityBoardsIndex.OnInitializedAsync` usaban a la vez el DbContext del circuito). El indice expone `OnReady` y el deep-link espera esa senal. Era la causa de que el enlace "no abriera" la tarea.
+- **Pruebas**: Application 2048/2048, Domain 35/35, integracion PG del modulo + formularios verde (prueba nueva de cierre `Cierre_ClienteSolicitanteYReparacionVuelveAHojaDeVida` + teoria de estados). SQL Server en CI.
+- **Verificado en la app (5293, BD copia)**: backfill de T00049 (EQ-0007 Operativo, 5 h, $1.210.000) y T00050 (EQ-0004 Fuera de servicio); T00051 sin autoguardado asigno el tecnico en Diagnosticar; T00052 con el cliente como solicitante; enlace de la hoja de vida abre la tarea. Corrida 2: 19 PASA, 2 PARCIAL, 3 FALLA (todas G3).
+- **Siguiente**: disenar G3 (recepcion / recogida / entrega, ubicacion de custodia) con el usuario; luego el manual HTML. Integrar + version + deploy SOLO con OK.
+
+## 2026-12-07 - Modulo Mantenimientos: 24 casos de uso corridos en la app + flujo y formularios cableados (rama claude/ecorex-mantenimientos-2f5579, sin version, ADR-0225)
+
+- **Agente**: Claude Code (sesion ECOREX.mantenimientos).
+- **Pedido del usuario**: manual HTML del modulo, pero PRIMERO probar >=20 casos de uso (propios y de clientes: creacion, flujo del coordinador, reparacion con formularios, recibir maquinas) en el modulo; el flujo se CABLEA, no se programa.
+- **Hecho**: `docs/mantenimientos/CASOS-DE-USO.md` (24 casos en 6 grupos) y `docs/mantenimientos/RESULTADOS-CASOS.md` (matriz y brechas). Cableado SOLO por configuracion con el MCP de tableros (token temporal revocado): 5 formularios (MTTO-ASIG/DIAG/INF/REC/ENT) y FLW-MTTO v2 (Asignar tecnico -> Diagnosticar -> Se repara? -> Reparar -> Entregar y cerrar) con encargado desde el campo `mt_tecnico`, formularios obligatorios y columnas por paso. Todo SOLO en la BD copia `ecorex_mtto`.
+- **Resultado**: 14 PASA, 6 PARCIAL, 4 FALLA. Recorridos reales T00049 (cliente, Reparar), T00050 (propio, No reparable, termino en Terminado) y T00051 (Generar ahora).
+- **Brechas del modulo**: G1 la tarea no lleva al cliente como solicitante ({tareas.cliente} vacio); G2 al cerrar no vuelve nada a la hoja de vida (horas/costo/estado); G3 no existe recepcion/recogida/entrega de equipos (taller); G4 la hoja de vida no muestra el paso actual ni enlaza la tarea.
+- **Brechas del nucleo**: E1 (importante) el encargado "desde campo de formulario" se resuelve leyendo la BD ANTES de guardar el envio -> sin autoguardado previo el paso queda sin encargado (latente tambien en Compras DIAN); E2 doble decision en compuertas atendidas; E3 `{ahora}` no prellena Fecha y hora; E4 bitacora "Usuario eligio la ruta" sin nombre; E5 MCP exige opciones a listas de usuarios y documenta mal el ancho de columnas; E6 la tarea no se refresca si avanza por otro canal.
+- **Siguiente**: G1+G2+G4 en el modulo, E1 en el nucleo con prueba, disenar G3 con el usuario; repetir la corrida y, sin FALLA, pasar al manual HTML. Sin codigo, migraciones ni deploy en esta sesion.
+
+## 2026-12-06 - Modulo Mantenimientos ola 2: programaciones -> flujo -> tablero (rama claude/ecorex-mantenimientos-2f5579, sin version, ADR-0225)
+
+- **Agente**: Claude Code (sesion ECOREX.mantenimientos).
+- **Decision del usuario**: la programacion de un mantenimiento cae a la herramienta de flujos y TODOS los mantenimientos llegan a un mismo tablero. Se implementa con UN concepto de mantenimientos por tenant (Configuracion > Programacion): el concepto define flujo, tablero, columna inicial, formulario y avisos; cada programacion crea su actividad con `ITaskItemService.CreateAsync` (puente Concepto->Tarea, como el Motor 000889).
+- **Hecho**: entidades `MttoAjustes`, `MttoProgramacion` (una vez o cada N dias/semanas/meses, anticipacion, responsable coordinador / tecnico fijo / responsable del equipo) y `MttoActividad` (puente equipo<->tarea, indice unico programacion+fecha = idempotencia) + migracion dual `AddMantenimientosProgramacion`; `IMttoProgramacionService` + `MttoProgramacionWorker` (cada 5 min, apagable con ECOREX_DISABLE_WORKERS, zona del tenant, sin avalancha de ventanas atrasadas); pestana "Programacion" en la hoja de vida (recorrido, programaciones con pausar/lanzar ahora/editar/eliminar, actividades con columna y estado vivos), modal "Programar mantenimiento" (varios equipos), columna "Proximo mantenimiento", "Reportar falla" crea tambien la actividad. Prueba de integracion nueva `Programacion_CreaActividadesDelConceptoEnSuTablero` (incluye aislamiento).
+- **BD**: la migracion se aplico SOLO en la copia `ecorex_mtto` (preview 5293), no en la `ecorex` compartida.
+- **Verificado** en navegador (5293, BD copia): configuracion del concepto, modal Programar, columna Proximo mantenimiento, "Lanzar ahora" (T00047) y "Reportar falla" (T00048) caen en MANTENIMIENTOS / Por programar con el flujo MANTENIMIENTO DE EQUIPOS en marcha; la programacion avanza a la siguiente fecha.
+- **Responsive (celular/tableta)**: la hoja de vida en <=1100px pasa a una sola columna que desplaza entera (cabecera con cerrar y pestanas pegadas arriba, ilustracion compacta); en <=640px los modales ocupan la pantalla, formularios a 1 columna, recorrido 2x2, tablas con scroll propio. Causa raiz del "zoom" en el celular: la fila de botones de la cabecera y la barra superior global (boton Conectar IA) ensanchaban el documento; se ajustan (app.css: en <=560px se oculta Conectar IA y baja el gap). Verificado a 375, 768 y 1440 px.
+- **Animacion por equipo + galeria ampliada**: 7 ilustraciones animadas nuevas (motorreductor con engranajes que engranan, motor de combustion con pistones, paneles solares, molino de viento, maquina de soldar con arco y chispas, corte laser con cabezal y linea de corte sincronizados, supercomputadora) -> 15 en total. Cada equipo puede elegir la suya y su color desde la hoja de vida (boton "Animacion"); null = la de su tipo ("Usar la del tipo"). Columnas `mtto_equipos.ilustracion/tono` (migracion dual `AddMttoEquipoIlustracion`, aplicada SOLO en `ecorex_mtto`); `CambiarIlustracionAsync` valida claves y tonos; duplicar copia la animacion. Prueba de integracion PG ampliada (4/4 verde).
+- **Galeria a 25 + datos demo**: 10 maquinas animadas mas (torno CNC, taladro de columna, impresora 3D, banda transportadora, brazo robotico, grua torre, caldera, transformador, ascensor, tractor) con animaciones nuevas genericas (`mv` desplazamiento, `rot` giro con origen propio, `slide`, `reel` cable que se alarga sincronizado con el gancho/cabina, `grow`, `flame`, `zap`). OJO: las variables CSS se heredan; un `mv` anidado debe fijar `--mx`/`--my` propios. En `ecorex_mtto` (solo BD copia, SQL del scratchpad `seed_equipos.sql`) se sembraron 8 tipos nuevos, 5 clientes ficticios (correos .test) y 13 equipos (3 propios + 10 de 6 clientes) con ficha, tablas e historial.
+- **Leccion**: Npgsql rechaza `DateTimeOffset` con offset distinto de 0 en `timestamptz` (tumbaba el circuito al lanzar). Fechas locales del tenant -> `.ToUniversalTime()`; y si `CreateAsync` lanza, se descartan pendientes del contexto y se libera la reserva.
+- **Siguiente**: planeador (calendario con carga por tecnico), cerrar el ciclo (actividad terminada -> intervencion en el historial con horas/costo), documentos y hoja de vida en PDF. Integrar al tronco + version + deploy SOLO con OK del usuario.
+
+## 2026-12-05 - Modulo Mantenimientos ola 1 en codigo (rama claude/ecorex-mantenimientos-2f5579, sin version, ADR-0225)
+
+Agente: ECOREX.mantenimientos (Claude Opus 5.5), pedido del usuario ("Pasar a codigo") tras la maqueta. Sin deploy.
+- **Hecho**:
+  - Dominio + EF (dual PG/SQL Server, migracion `AddMantenimientosModule`): 8 tablas `mtto_*` (tipos de equipo, bloques, secciones, campos, equipos, valores EAV, filas de tablas, intervenciones). Filtro global por tenant + soft-delete, `Version` como token de concurrencia, fechas `DateOnly`.
+  - Servicios `IMantenimientoConfigService` (tipos, secciones, biblioteca, campos, plantilla inicial) e `IMantenimientoService` (grilla, ficha, alta, edicion, tablas, estado, duplicar, eliminar, historial). Validacion ANTES de agregar al contexto (bug real hallado por la prueba: un tipo rechazado quedaba rastreado y se guardaba despues).
+  - UI Blazor: `/mantenimientos` (EcxGrid con agrupar por cliente, KPIs por estado, filtros rapidos, busqueda, vista tarjetas), hoja de vida (ilustracion animada, indicadores reales del historial, QR, ficha editable, tablas, historial con "Reportar falla"), asistente Nuevo equipo (cliente -> tipo -> ficha) y `/mantenimientos-config` (tipos, biblioteca de bloques, campos de la grilla). Estilos de la maqueta en `wwwroot/mantenimientos.css` bajo `.mt`.
+  - EcxGrid: parametros nuevos `OnRowClick` y `DefaultGroups` (opcionales, sin cambio para las demas grillas).
+  - Menu: seccion "Mantenimientos" (Equipos + Configuracion) en el arbol canonico y backfill idempotente `EnsureMantenimientosMenuAsync` en todas las vistas; icono `wrench` en MenuIcons.
+  - Pruebas: `MantenimientosModuleTests` (estructura/biblioteca/desvincular, alta+validaciones+tablas+grilla+historial, aislamiento cross-tenant) en PG verde; SQL Server corre en CI.
+- **Verificado** en navegador (puerto 5293, BD copia `ecorex_mtto`): plantilla de ejemplo, asistente, ficha (edicion, tablas, reportar falla con cambio de estado), configuracion de campos, grilla y tarjetas.
+- **Siguiente (ola 2)**: programaciones (fecha -> flujo de proceso -> tablero -> tecnico fijo o coordinador), planeador, documentos del equipo e impresion de hoja de vida/etiqueta QR.
+
+## 2026-12-05 - Maqueta HTML del modulo Mantenimientos (rama claude/ecorex-mantenimientos-2f5579, sin version)
+
+Agente: ECOREX.mantenimientos (Claude Opus 5.5), pedido del usuario. Solo maqueta, sin codigo .NET ni migracion.
+- **Hecho**: maqueta estatica en `deploy/maquetas/mantenimientos/` (index.html + css/mtto.css + js/*), con tokens del app (Hanken Grotesk, rail/sidebar/topbar, grilla .cd-*). Cubre:
+  - Grilla de equipos: agrupar por cliente o por cualquier columna (hasta 3 niveles), orden multiple, columnas (mover, ocultar, fijar), filtros Y/O anidados, filtros guardados, filtros rapidos anclados, KPIs clicables, CSV y Excel (SpreadsheetML), vista tarjetas.
+  - Nuevo equipo en asistente de 4 pasos: cliente (Directorio), tipo, ficha, programacion inicial.
+  - Hoja de vida: ilustracion SVG animada por tipo (motor, compresor, planta, aire, bomba, montacargas, servidor, vehiculo), telemetria simulada, disponibilidad, QR; ficha tecnica editable, tablas dinamicas, historial, programaciones, documentos.
+  - Configuracion: estructuras por tipo (secciones de campos o tablas, propias o vinculadas a un bloque de la biblioteca, con desvincular), tipos de campo como Conciliacion, campos de la grilla, flujo/tablero/asignacion por tipo de mantenimiento.
+  - Programaciones y Planeador (calendario + carga por tecnico).
+- **Modelo propuesto**: Cliente 1-N Equipo; Equipo N-1 Estructura(tipo); seccion = campos | tabla | ref a bloque; valores EAV; Programacion -> flujo de proceso -> tablero -> tecnico fijo o coordinador.
+- **Puertos de la sesion**: app 5293, maqueta 8793 (`python -m http.server`, entrada maqueta-mantenimientos-8793 en launch.json local).
+- **Siguiente**: revision del usuario; luego ADR + entidades/migraciones (dual) + UI Blazor. La parte de programacion -> flujo -> tablero queda para una fase posterior.
 
 ## 2026-12-05 - v0.16.448: Lineas WhatsApp - acciones en menu de engranaje (rama feat/lineas-menu-tuerca)
 

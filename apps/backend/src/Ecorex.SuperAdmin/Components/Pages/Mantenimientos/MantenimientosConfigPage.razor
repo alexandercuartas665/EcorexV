@@ -1,0 +1,710 @@
+@page "/mantenimientos-config"
+@attribute [Authorize(Policy = "Perm:mantenimientos-config:View")]
+@* CONFIGURACION de Mantenimientos (ADR-0225): tipos de equipo y su estructura (secciones de campos, tablas y
+   bloques de la biblioteca asociados), biblioteca de bloques reutilizables y campos de la grilla comunes a todos
+   los equipos. Todo sin codigo: campos EAV + tablas. Solo ASCII. *@
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@using Ecorex.Application.Mantenimientos
+@using Ecorex.Domain.Entities
+@inject IServiceScopeFactory ScopeFactory
+@inject IAuthorizationService AuthZ
+
+<PageTitle>Configuraci&oacute;n - Mantenimientos</PageTitle>
+
+<div class="mt">
+    <div class="module-head">
+        <div>
+            <div class="module-eyebrow"><div class="module-icon">@MttoSvg.I("settings")</div><span>Mantenimientos</span></div>
+            <h1 class="page-title">Configuraci&oacute;n de mantenimientos</h1>
+            <p class="page-sub" style="margin-bottom:0;">Tipos de equipo con su ficha t&eacute;cnica, bloques reutilizables y campos de la grilla. Los cambios se ven al instante en la grilla, el asistente y las hojas de vida.</p>
+        </div>
+        <div class="head-actions">
+            <a class="mt-btn" href="mantenimientos">@MttoSvg.I("box")Ir a equipos</a>
+        </div>
+    </div>
+
+    @if (!_canEdit)
+    {
+        <div class="note" style="margin-bottom:12px;">@MttoSvg.I("lock")Tienes acceso de solo lectura a la configuraci&oacute;n.</div>
+    }
+    @if (_error is not null)
+    {
+        <div class="note" style="margin-bottom:12px;background:var(--t-rose-bg);color:var(--t-rose);border-color:transparent;">@MttoSvg.I("alert")@_error<span class="cd-spacer"></span><button class="mt-dlg-x" style="width:24px;height:24px;" @onclick="() => _error = null">&times;</button></div>
+    }
+
+    <div class="mt-cfg-card">
+        <div class="cfg">
+            <div class="cfg-nav">
+                <a class="cfg-link @(_sec == "estructuras" ? "active" : null)" @onclick="@(() => IrSeccion("estructuras"))">@MttoSvg.I("layers")<span>Estructuras de equipo<small>@_tipos.Count tipo@(_tipos.Count == 1 ? "" : "s")</small></span></a>
+                <a class="cfg-link @(_sec == "biblioteca" ? "active" : null)" @onclick="@(() => IrSeccion("biblioteca"))">@MttoSvg.I("link")<span>Biblioteca de bloques<small>@_biblioteca.Count bloque@(_biblioteca.Count == 1 ? "" : "s")</small></span></a>
+                <a class="cfg-link @(_sec == "grilla" ? "active" : null)" @onclick="@(() => IrSeccion("grilla"))">@MttoSvg.I("columns")<span>Campos de la grilla<small>@(_grilla?.Campos.Count ?? 0) campos a medida</small></span></a>
+                <a class="cfg-link @(_sec == "programacion" ? "active" : null)" @onclick="@(() => IrSeccion("programacion"))">@MttoSvg.I("calendar")<span>Programaci&oacute;n<small>@(_ajustes?.Concepto?.Tablero is string tb ? "Tablero " + tb : "Flujo y tablero sin elegir")</small></span></a>
+                <div class="note" style="margin-top:auto;">@MttoSvg.I("sparkles")<span>Como en Requerimientos y Conciliaci&oacute;n: campos EAV + tablas, sin migraciones por cada campo nuevo.</span></div>
+            </div>
+
+            @if (_sec == "estructuras")
+            {
+                <div class="cfg-list">
+                    <div class="dd-title">Tipos de equipo</div>
+                    @foreach (var t in _tipos)
+                    {
+                        var tt = t;
+                        <div class="cfg-li @(_tipoId == tt.Id ? "on" : null)" @onclick="() => ElegirTipo(tt.Id)">
+                            <span class="ill">@MttoSvg.Ill(tt.Ilustracion, tt.Tono, "run", mini: true)</span>
+                            <div style="min-width:0;flex:1;"><div class="t">@tt.Nombre@if (!tt.Activo) { <span class="muted" style="font-weight:500;"> (inactivo)</span> }</div><div class="s">@tt.Equipos equipo@(tt.Equipos == 1 ? "" : "s") &middot; @tt.Secciones.Count secci@(tt.Secciones.Count == 1 ? "\u00f3n" : "ones")</div></div>
+                        </div>
+                    }
+                    @if (_canEdit)
+                    {
+                        <button class="dd-add" @onclick="NuevoTipoAsync" disabled="@_busy">@MttoSvg.I("plus", 12) Nuevo tipo de equipo</button>
+                    }
+                </div>
+                <div class="cfg-ed">
+                    @if (Tipo is null || _te is null)
+                    {
+                        <div class="muted" style="padding:20px;">@(_tipos.Count == 0 ? "A\u00fan no hay tipos de equipo. Crea el primero." : "Elige un tipo de equipo.")</div>
+                    }
+                    else
+                    {
+                        var t = Tipo;
+                        <div class="mt-cfg-top">
+                            <div class="fgrid">
+                                <div class="fld w6"><label>Nombre del tipo</label><input class="mt-in" value="@_te.Nombre" @onchange="e => SetTipo(x => x.Nombre = e.Value?.ToString() ?? string.Empty)" disabled="@(!_canEdit)" /></div>
+                                <div class="fld w3"><label>Frecuencia sugerida de preventivo</label><div class="unit"><input class="mt-in" type="number" min="1" value="@_te.FrecuenciaDias" @onchange="e => SetTipo(x => x.FrecuenciaDias = int.TryParse(e.Value?.ToString(), out var f) && f > 0 ? f : null)" disabled="@(!_canEdit)" /><span>d&iacute;as</span></div></div>
+                                <div class="fld w3"><label>Color</label><div class="tones">@foreach (var tono in MttoCampos.Tonos) { var to = tono; <button class="@(_te.Tono == to ? "on" : null)" style="background:var(--t-@to);" title="@to" disabled="@(!_canEdit)" @onclick="() => SetTipo(x => x.Tono = to)"></button> }</div></div>
+                                <div class="fld w6">
+                                    <label>Marcas y modelos sugeridos <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500;">(una marca por l&iacute;nea: Marca: modelo 1, modelo 2)</span></label>
+                                    <textarea class="mt-in" rows="3" placeholder="@("Siemens: 1LE1, 1LA7\nWEG: W22, W21")" value="@_te.MarcasTexto" @onchange="e => SetTipo(x => x.MarcasTexto = e.Value?.ToString() ?? string.Empty)" disabled="@(!_canEdit)"></textarea>
+                                </div>
+                                <div class="fld w6" style="flex-direction:row;gap:18px;align-items:center;">
+                                    <label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--ink-2);"><span class="mt-switch"><input type="checkbox" checked="@_te.Activo" disabled="@(!_canEdit)" @onchange="e => SetTipo(x => x.Activo = e.Value is true)" /><span></span></span>Activo (aparece en el asistente)</label>
+                                    <span class="cd-spacer"></span>
+                                    @if (_canEdit)
+                                    {
+                                        <button class="mini-btn" title="Subir en la lista" @onclick="() => MoverTipoAsync(t.Id, -1)">&#9650;</button>
+                                        <button class="mini-btn" title="Bajar en la lista" @onclick="() => MoverTipoAsync(t.Id, 1)">&#9660;</button>
+                                        @if (_confirm == "tipo:" + t.Id)
+                                        {
+                                            <button class="mt-btn mt-btn-sm mt-btn-danger" @onclick="() => EliminarTipoAsync(t.Id)">Confirmar eliminar</button>
+                                            <button class="mt-btn mt-btn-sm" @onclick="() => _confirm = null">No</button>
+                                        }
+                                        else
+                                        {
+                                            <button class="mt-btn mt-btn-sm mt-btn-ghost" title="@(t.Equipos > 0 ? "Tiene equipos: no se puede eliminar (desact\u00edvalo)" : "Eliminar el tipo")" disabled="@(t.Equipos > 0)" @onclick="@(() => _confirm = "tipo:" + t.Id)">@MttoSvg.I("trash")Eliminar tipo</button>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                            <div class="mt-cfg-hero">@MttoSvg.Ill(_te.Ilustracion, _te.Tono, "run")</div>
+                        </div>
+                        <div class="fld w6" style="margin-bottom:14px;">
+                            <label>Icono animado (representa el equipo en la grilla y en la hoja de vida)</label>
+                            <div class="icon-pick">@foreach (var k in MttoCampos.Ilustraciones) { var kk = k; <button class="@(_te.Ilustracion == kk ? "on" : null)" title="@MttoSvg.IllNombre(kk)" disabled="@(!_canEdit)" @onclick="() => SetTipo(x => x.Ilustracion = kk)">@MttoSvg.Ill(kk, _te.Tono, "run", mini: true)</button> }</div>
+                        </div>
+
+                        <div style="display:flex;align-items:center;gap:8px;margin:18px 0 10px;"><b style="font-size:13.5px;">Estructura de la ficha t&eacute;cnica</b><span class="muted" style="font-size:12px;">@t.Secciones.Count secci@(t.Secciones.Count == 1 ? "\u00f3n" : "ones")</span></div>
+                        @for (var si = 0; si < t.Secciones.Count; si++)
+                        {
+                            var s = t.Secciones[si];
+                            var b = s.Bloque;
+                            var linked = b.Ambito == MttoBloqueAmbito.Biblioteca;
+                            var isT = b.Kind == MttoBloqueKind.Tabla;
+                            var idx = si;
+                            <div class="cfg-sec @(linked ? "linked" : null)" @key="s.SeccionId">
+                                <div class="cfg-sec-h">
+                                    <span class="ic">@MttoSvg.I(linked ? "link" : isT ? "table" : "form")</span>
+                                    @if (linked)
+                                    {
+                                        <b style="font-size:13px;flex:1;">@b.Nombre <span style="font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--t-blue-bg);color:var(--t-blue);">@MttoSvg.I("link", 10) Bloque vinculado</span></b>
+                                    }
+                                    else
+                                    {
+                                        <input value="@b.Nombre" disabled="@(!_canEdit)" @onchange="e => RenombrarBloqueAsync(b, e.Value?.ToString())" />
+                                    }
+                                    <span class="mt-pill @(isT ? "t-violet" : "t-blue")">@(isT ? "Tabla \u00b7 " + b.Campos.Count + " columnas" : b.Campos.Count + " campos")</span>
+                                    @if (_canEdit)
+                                    {
+                                        <button class="mini-btn" disabled="@(idx == 0)" @onclick="() => MoverSeccionAsync(s.SeccionId, -1)">&#9650;</button>
+                                        <button class="mini-btn" disabled="@(idx == t.Secciones.Count - 1)" @onclick="() => MoverSeccionAsync(s.SeccionId, 1)">&#9660;</button>
+                                        @if (linked)
+                                        {
+                                            <button class="mini-btn" title="Desvincular: convertir en copia propia editable solo en este tipo" @onclick="() => DesvincularAsync(s.SeccionId)">@MttoSvg.I("copy")</button>
+                                        }
+                                        else
+                                        {
+                                            <button class="mini-btn" title="Publicar en la biblioteca para reutilizarlo en otros tipos" @onclick="() => PublicarAsync(b.Id)">@MttoSvg.I("link")</button>
+                                        }
+                                        @if (_confirm == "sec:" + s.SeccionId)
+                                        {
+                                            <button class="mt-btn mt-btn-sm mt-btn-danger" @onclick="() => QuitarSeccionAsync(s.SeccionId)">Quitar</button>
+                                            <button class="mt-btn mt-btn-sm" @onclick="() => _confirm = null">No</button>
+                                        }
+                                        else
+                                        {
+                                            <button class="mini-btn" title="Quitar de la estructura" @onclick="@(() => _confirm = "sec:" + s.SeccionId)">@MttoSvg.I("trash")</button>
+                                        }
+                                    }
+                                </div>
+                                @if (linked)
+                                {
+                                    <div style="padding:8px 12px 0;"><div class="note blue" style="padding:6px 10px;">@MttoSvg.I("link")<span>Usado en: @string.Join(", ", b.UsadoEn). Editar aqu&iacute; cambia el bloque para todos.</span></div></div>
+                                }
+                                @Campos(b)
+                            </div>
+                        }
+                        @if (_canEdit)
+                        {
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;align-items:center;">
+                                <button class="add-inline" @onclick="() => AgregarSeccionAsync(MttoBloqueKind.Campos)">@MttoSvg.I("form")Secci&oacute;n de campos</button>
+                                <button class="add-inline" @onclick="() => AgregarSeccionAsync(MttoBloqueKind.Tabla)">@MttoSvg.I("table")Tabla din&aacute;mica</button>
+                                @{ var disponibles = _biblioteca.Where(x => t.Secciones.All(s => s.Bloque.Id != x.Id)).ToList(); }
+                                @if (disponibles.Count > 0)
+                                {
+                                    <select class="mt-in" style="height:34px;width:auto;" value="" @onchange="AsociarAsync">
+                                        <option value="">Asociar bloque de la biblioteca...</option>
+                                        @foreach (var x in disponibles)
+                                        {
+                                            <option value="@x.Id">@x.Nombre (@(x.Kind == MttoBloqueKind.Tabla ? "tabla" : "campos"))</option>
+                                        }
+                                    </select>
+                                }
+                            </div>
+                        }
+                    }
+                </div>
+            }
+            else if (_sec == "biblioteca")
+            {
+                <div class="cfg-list">
+                    <div class="dd-title">Bloques reutilizables</div>
+                    @foreach (var b in _biblioteca)
+                    {
+                        var bb = b;
+                        <div class="cfg-li @(_bloqueId == bb.Id ? "on" : null)" @onclick="() => ElegirBloque(bb.Id)">
+                            <span class="ill">@MttoSvg.I(bb.Kind == MttoBloqueKind.Tabla ? "table" : "form", 18)</span>
+                            <div style="min-width:0;"><div class="t">@bb.Nombre</div><div class="s">@(bb.Kind == MttoBloqueKind.Tabla ? "Tabla" : "Campos") &middot; en @bb.UsadoEn.Count tipo@(bb.UsadoEn.Count == 1 ? "" : "s")</div></div>
+                        </div>
+                    }
+                    @if (_canEdit)
+                    {
+                        <button class="dd-add" @onclick="() => NuevoBloqueAsync(MttoBloqueKind.Campos)" disabled="@_busy">@MttoSvg.I("plus", 12) Bloque de campos</button>
+                        <button class="dd-add" @onclick="() => NuevoBloqueAsync(MttoBloqueKind.Tabla)" disabled="@_busy">@MttoSvg.I("plus", 12) Bloque de tabla</button>
+                    }
+                </div>
+                <div class="cfg-ed">
+                    @if (Bloque is null)
+                    {
+                        <div class="muted" style="padding:20px;">@(_biblioteca.Count == 0 ? "La biblioteca est\u00e1 vac\u00eda. Crea un bloque o publica una secci\u00f3n de un tipo de equipo." : "Elige un bloque.")</div>
+                    }
+                    else
+                    {
+                        var b = Bloque;
+                        <div class="fgrid" style="margin-bottom:12px;">
+                            <div class="fld w3"><label>Nombre del bloque</label><input class="mt-in" value="@b.Nombre" disabled="@(!_canEdit)" @onchange="e => RenombrarBloqueAsync(b, e.Value?.ToString())" /></div>
+                            <div class="fld w3"><label>Descripci&oacute;n</label><input class="mt-in" value="@b.Descripcion" disabled="@(!_canEdit)" @onchange="e => DescribirBloqueAsync(b, e.Value?.ToString())" /></div>
+                        </div>
+                        <div class="note blue" style="margin-bottom:12px;">@MttoSvg.I("link")<span>@(b.UsadoEn.Count == 0 ? "A\u00fan no est\u00e1 asociado a ning\u00fan tipo de equipo." : "Usado en: " + string.Join(", ", b.UsadoEn) + ". Un cambio aqu\u00ed se refleja en todos.")</span></div>
+                        <div class="cfg-sec linked">
+                            <div class="cfg-sec-h">
+                                <span class="ic">@MttoSvg.I(b.Kind == MttoBloqueKind.Tabla ? "table" : "form")</span>
+                                <b style="font-size:13px;flex:1;">@(b.Kind == MttoBloqueKind.Tabla ? "Columnas de la tabla" : "Campos del bloque")</b>
+                                @if (_canEdit)
+                                {
+                                    @if (_confirm == "blq:" + b.Id)
+                                    {
+                                        <button class="mt-btn mt-btn-sm mt-btn-danger" @onclick="() => EliminarBloqueAsync(b.Id)">Confirmar eliminar</button>
+                                        <button class="mt-btn mt-btn-sm" @onclick="() => _confirm = null">No</button>
+                                    }
+                                    else
+                                    {
+                                        <button class="mini-btn" title="@(b.UsadoEn.Count > 0 ? "Est\u00e1 en uso: qu\u00edtalo antes de los tipos" : "Eliminar el bloque")" disabled="@(b.UsadoEn.Count > 0)" @onclick="@(() => _confirm = "blq:" + b.Id)">@MttoSvg.I("trash")</button>
+                                    }
+                                }
+                            </div>
+                            @Campos(b)
+                        </div>
+                    }
+                </div>
+            }
+            else if (_sec == "programacion")
+            {
+                <div class="cfg-list">
+                    <div class="dd-title">Programaci&oacute;n de mantenimientos</div>
+                    <div class="note">@MttoSvg.I("flow")<span>Todas las programaciones (y las fallas reportadas) crean una <b>actividad</b> del concepto elegido: el concepto arranca su <b>flujo de proceso</b> y deja la tarjeta en su <b>tablero</b>. As&iacute; todos los mantenimientos caen en el mismo tablero.</span></div>
+                    <div class="note" style="margin-top:8px;">@MttoSvg.I("settings")<span>El flujo, el tablero, la columna inicial, el formulario y los avisos se configuran en el concepto (<a href="conceptos">Conceptos de actividad</a>).</span></div>
+                </div>
+                <div class="cfg-ed">
+                    <div class="cfg-sec">
+                        <div class="cfg-sec-h"><span class="ic">@MttoSvg.I("flow")</span><b style="font-size:13px;flex:1;">Concepto de mantenimientos</b>
+                            @if (_ajustes?.Concepto is null) { <span class="mt-pill t-amber">Sin elegir</span> } else { <span class="mt-pill t-green">Activo</span> }
+                        </div>
+                        <div class="fgrid">
+                            <div class="fld w6"><label>Concepto (categor&iacute;a &middot; subcategor&iacute;a)</label>
+                                <select class="mt-in" value="@(_ajustes?.Concepto?.Id.ToString() ?? "")" @onchange="GuardarConceptoAsync" disabled="@(!_canEdit || _busy)">
+                                    <option value="">(sin elegir: las programaciones no crean actividades)</option>
+                                    @foreach (var c in _conceptos)
+                                    {
+                                        <option value="@c.Id">@c.Categoria &middot; @c.Nombre@(c.Flujo is null ? " (sin flujo)" : "")@(c.Tablero is null ? " (sin tablero)" : "")</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div style="margin-top:14px;"><MttoPipe Concepto="_ajustes?.Concepto" /></div>
+                        @if (_ajustes?.Concepto is { } cc && (cc.Flujo is null || cc.Tablero is null))
+                        {
+                            <div class="note" style="background:var(--t-amber-bg);color:var(--t-amber);border-color:transparent;">@MttoSvg.I("alert")<span>Este concepto @(cc.Flujo is null ? "no tiene flujo de proceso" : "")@(cc.Flujo is null && cc.Tablero is null ? " ni " : "")@(cc.Tablero is null ? "no tiene tablero" : ""). Completa el concepto para que las actividades sigan el flujo y caigan en el tablero.</span></div>
+                        }
+                    </div>
+                    <div class="cfg-sec">
+                        <div class="cfg-sec-h"><span class="ic">@MttoSvg.I("truck")</span><b style="font-size:13px;flex:1;">Concepto de recogida</b>
+                            @if (_ajustes?.Recogida is null) { <span class="mt-pill t-slate">Sin recogidas</span> } else { <span class="mt-pill t-green">Activo</span> }
+                        </div>
+                        <div class="note" style="margin-bottom:10px;">@MttoSvg.I("truck")<span>&quot;Programar recogida&quot; crea una tarea <b>Recoger equipo</b> de este concepto (su propio flujo corto, por ejemplo un paso con el acta de recepci&oacute;n <b>@Ecorex.Application.Mantenimientos.MttoCampos.Actas.FormRecepcion</b> obligatoria). Al cerrarla con el acta, el equipo queda <b>En taller</b> y nace la actividad de reparaci&oacute;n del concepto de mantenimientos.</span></div>
+                        <div class="fgrid">
+                            <div class="fld w6"><label>Concepto (categor&iacute;a &middot; subcategor&iacute;a)</label>
+                                <select class="mt-in" value="@(_ajustes?.Recogida?.Id.ToString() ?? "")" @onchange="GuardarRecogidaAsync" disabled="@(!_canEdit || _busy)">
+                                    <option value="">(sin elegir: no se pueden programar recogidas)</option>
+                                    @foreach (var c in _conceptos)
+                                    {
+                                        <option value="@c.Id">@c.Categoria &middot; @c.Nombre@(c.Flujo is null ? " (sin flujo)" : "")@(c.Tablero is null ? " (sin tablero)" : "")</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div style="margin-top:14px;"><MttoPipe Concepto="_ajustes?.Recogida" /></div>
+                        <div class="note" style="margin-top:10px;">@MttoSvg.I("clipboard")<span>Actas: el m&oacute;dulo usa los formularios con c&oacute;digo <b>@Ecorex.Application.Mantenimientos.MttoCampos.Actas.FormRecepcion</b> (recepci&oacute;n) y <b>@Ecorex.Application.Mantenimientos.MttoCampos.Actas.FormEntrega</b> (entrega). Su impresi&oacute;n con firmas es el comprobante.</span></div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="cfg-list">
+                    <div class="dd-title">Campos de la grilla</div>
+                    <div class="note">@MttoSvg.I("columns")<span>Columnas a medida comunes a <b>todos</b> los equipos sin importar su tipo. Se pueden ordenar, agrupar, filtrar y exportar en la grilla de equipos.</span></div>
+                </div>
+                <div class="cfg-ed">
+                    @if (_grilla is not null)
+                    {
+                        <div class="cfg-sec">
+                            <div class="cfg-sec-h"><span class="ic">@MttoSvg.I("columns")</span><b style="font-size:13px;flex:1;">@_grilla.Nombre</b><span class="mt-pill t-blue">@_grilla.Campos.Count campos</span></div>
+                            @Campos(_grilla)
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (_toast is not null)
+    {
+        <div class="mt-toasts"><div class="mt-toast">@MttoSvg.I("checkc")<span>@_toast</span></div></div>
+    }
+</div>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "s")] public string? SeccionQuery { get; set; }
+
+    private sealed class TipoEdit
+    {
+        public string Nombre { get; set; } = string.Empty;
+        public string Ilustracion { get; set; } = "motor";
+        public string Tono { get; set; } = "blue";
+        public int? FrecuenciaDias { get; set; }
+        public string MarcasTexto { get; set; } = string.Empty;
+        public bool Activo { get; set; } = true;
+    }
+
+    private sealed class CampoEdit
+    {
+        public Guid? Id { get; set; }
+        public Guid BloqueId { get; set; }
+        public string Label { get; set; } = string.Empty;
+        public string FieldKey { get; set; } = string.Empty;
+        public string Type { get; set; } = "Text";
+        public string OptionsTexto { get; set; } = string.Empty;
+        public string? Formula { get; set; }
+        public string? Unidad { get; set; }
+        public bool Required { get; set; }
+        public bool ShowInFilter { get; set; } = true;
+        public bool ShowInGrid { get; set; }
+        public string? Description { get; set; }
+    }
+
+    private MttoRunner? _runner;
+    private bool _canEdit;
+    private bool _busy;
+    private string _sec = "estructuras";
+    private string? _error;
+    private string? _toast;
+    private int _toastSeq;
+    private string? _confirm;
+    private IReadOnlyList<MttoTipoDto> _tipos = Array.Empty<MttoTipoDto>();
+    private IReadOnlyList<MttoBloqueDto> _biblioteca = Array.Empty<MttoBloqueDto>();
+    private MttoBloqueDto? _grilla;
+    private MttoAjustesDto? _ajustes;
+    private IReadOnlyList<MttoConceptoDto> _conceptos = Array.Empty<MttoConceptoDto>();
+    private Guid? _tipoId;
+    private Guid? _bloqueId;
+    private TipoEdit? _te;
+    private CampoEdit? _ce;
+
+    private MttoTipoDto? Tipo => _tipos.FirstOrDefault(t => t.Id == _tipoId);
+
+    private MttoBloqueDto? Bloque => _biblioteca.FirstOrDefault(b => b.Id == _bloqueId);
+
+    protected override async Task OnInitializedAsync()
+    {
+        var tenantId = Guid.Empty;
+        var userId = Guid.Empty;
+        if (AuthState is not null)
+        {
+            var user = (await AuthState).User;
+            Guid.TryParse(user.FindFirst("tenant_id")?.Value, out tenantId);
+            Guid.TryParse(user.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out userId);
+            _canEdit = (await AuthZ.AuthorizeAsync(user, "Perm:mantenimientos-config:Edit")).Succeeded;
+        }
+        _runner = new MttoRunner(ScopeFactory, tenantId, userId);
+        if (SeccionQuery is "programacion" or "biblioteca" or "grilla") { _sec = SeccionQuery; }
+        await RecargarAsync();
+    }
+
+    private async Task RecargarAsync()
+    {
+        if (_runner is null) { return; }
+        _tipos = await _runner.Cfg(s => s.ListTiposAsync());
+        _biblioteca = await _runner.Cfg(s => s.ListBibliotecaAsync());
+        _grilla = await _runner.Cfg(s => s.GetBloqueGrillaAsync());
+        _ajustes = await _runner.Prog(s => s.AjustesAsync());
+        _conceptos = await _runner.Prog(s => s.ConceptosAsync());
+        if (_tipoId is null || Tipo is null) { _tipoId = _tipos.FirstOrDefault()?.Id; CargarTipoEdit(); }
+        else if (_te is null) { CargarTipoEdit(); }
+        if (_bloqueId is null || Bloque is null) { _bloqueId = _biblioteca.FirstOrDefault()?.Id; }
+    }
+
+    private async Task GuardarConceptoAsync(ChangeEventArgs ev)
+    {
+        if (_runner is null || _busy || !_canEdit) { return; }
+        _busy = true;
+        try
+        {
+            Guid? id = Guid.TryParse(ev.Value?.ToString(), out var g) ? g : null;
+            var r = await _runner.Prog(s => s.GuardarAjustesAsync(id));
+            if (!r.Ok) { _error = r.Error; return; }
+            _ajustes = await _runner.Prog(s => s.AjustesAsync());
+            _ = ToastAsync(id is null ? "Concepto de mantenimientos quitado." : "Los mantenimientos caer\u00e1n en " + (_ajustes.Concepto?.Tablero ?? "el tablero del concepto") + ".");
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task GuardarRecogidaAsync(ChangeEventArgs ev)
+    {
+        if (_runner is null || _busy || !_canEdit) { return; }
+        _busy = true;
+        try
+        {
+            Guid? id = Guid.TryParse(ev.Value?.ToString(), out var g) ? g : null;
+            var r = await _runner.Prog(s => s.GuardarRecogidaAsync(id));
+            if (!r.Ok) { _error = r.Error; return; }
+            _ajustes = await _runner.Prog(s => s.AjustesAsync());
+            _ = ToastAsync(id is null ? "Concepto de recogida quitado." : "Las recogidas usar\u00e1n " + (_ajustes.Recogida?.Nombre ?? "el concepto elegido") + ".");
+        }
+        finally { _busy = false; }
+    }
+
+    private void IrSeccion(string s)
+    {
+        _sec = s;
+        _ce = null;
+        _confirm = null;
+    }
+
+    private void ElegirTipo(Guid id)
+    {
+        _tipoId = id;
+        _ce = null;
+        _confirm = null;
+        CargarTipoEdit();
+    }
+
+    private void ElegirBloque(Guid id)
+    {
+        _bloqueId = id;
+        _ce = null;
+        _confirm = null;
+    }
+
+    private void CargarTipoEdit()
+    {
+        var t = Tipo;
+        _te = t is null ? null : new TipoEdit
+        {
+            Nombre = t.Nombre, Ilustracion = t.Ilustracion, Tono = t.Tono, FrecuenciaDias = t.FrecuenciaDias, Activo = t.Activo,
+            MarcasTexto = string.Join("\n", t.Marcas.Select(m => m.Modelos.Count == 0 ? m.Marca : m.Marca + ": " + string.Join(", ", m.Modelos))),
+        };
+    }
+
+    // ---------------- Operaciones (cada una en su scope; error visible arriba) ----------------
+    private async Task<bool> OpAsync(Func<MttoRunner, Task<MttoResult>> op, string? ok = null)
+    {
+        if (_runner is null || _busy || !_canEdit) { return false; }
+        _busy = true;
+        _error = null;
+        try
+        {
+            var r = await op(_runner);
+            if (!r.Ok) { _error = r.Error; return false; }
+            _confirm = null;
+            await RecargarAsync();
+            if (ok is not null) { _ = ToastAsync(ok); }
+            return true;
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task SetTipo(Action<TipoEdit> cambio)
+    {
+        if (_te is null || Tipo is null || !_canEdit) { return; }
+        cambio(_te);
+        var marcas = _te.MarcasTexto.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(l =>
+            {
+                var i = l.IndexOf(':');
+                var marca = (i < 0 ? l : l[..i]).Trim();
+                var modelos = i < 0 ? new List<string>() : l[(i + 1)..].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+                return new MttoMarcaDto(marca, modelos);
+            })
+            .Where(m => m.Marca.Length > 0).ToList();
+        var req = new GuardarTipoRequest(Tipo.Id, _te.Nombre, _te.Ilustracion, _te.Tono, _te.FrecuenciaDias, marcas, _te.Activo);
+        if (!await OpAsync(r => r.Cfg(s => s.GuardarTipoAsync(req)))) { CargarTipoEdit(); }
+    }
+
+    private async Task NuevoTipoAsync()
+    {
+        var nombre = "Nuevo tipo";
+        for (var i = 2; _tipos.Any(t => string.Equals(t.Nombre, nombre, StringComparison.OrdinalIgnoreCase)); i++) { nombre = "Nuevo tipo " + i; }
+        var ilus = MttoCampos.Ilustraciones[_tipos.Count % MttoCampos.Ilustraciones.Count];
+        var tono = MttoCampos.Tonos[_tipos.Count % MttoCampos.Tonos.Count];
+        Guid? nuevo = null;
+        if (await OpAsync(async r => { var res = await r.Cfg(s => s.GuardarTipoAsync(new GuardarTipoRequest(null, nombre, ilus, tono, 180, null))); nuevo = res.Id; return res; }, "Tipo creado: ponle nombre y arma su ficha."))
+        {
+            if (nuevo is Guid id) { ElegirTipo(id); }
+        }
+    }
+
+    private async Task EliminarTipoAsync(Guid id)
+    {
+        if (await OpAsync(r => r.Cfg(s => s.EliminarTipoAsync(id)), "Tipo eliminado."))
+        {
+            _tipoId = _tipos.FirstOrDefault()?.Id;
+            CargarTipoEdit();
+        }
+    }
+
+    private Task MoverTipoAsync(Guid id, int delta) => OpAsync(r => r.Cfg(s => s.MoverTipoAsync(id, delta)));
+
+    private Task AgregarSeccionAsync(MttoBloqueKind kind)
+    {
+        if (Tipo is null) { return Task.CompletedTask; }
+        var tipoId = Tipo.Id;
+        var nombre = kind == MttoBloqueKind.Tabla ? "Nueva tabla" : "Nueva secci\u00f3n";
+        return OpAsync(r => r.Cfg(s => s.AgregarSeccionAsync(tipoId, nombre, kind)), "Secci\u00f3n agregada: ren\u00f3mbrala y agr\u00e9gale campos.");
+    }
+
+    private async Task AsociarAsync(ChangeEventArgs e)
+    {
+        if (Tipo is null || !Guid.TryParse(e.Value?.ToString(), out var bloqueId)) { return; }
+        var tipoId = Tipo.Id;
+        await OpAsync(r => r.Cfg(s => s.AsociarBloqueAsync(tipoId, bloqueId)), "Bloque asociado: queda vinculado a la biblioteca.");
+    }
+
+    private Task QuitarSeccionAsync(Guid seccionId) => OpAsync(r => r.Cfg(s => s.QuitarSeccionAsync(seccionId)), "Secci\u00f3n quitada de la estructura.");
+
+    private Task MoverSeccionAsync(Guid seccionId, int delta) => OpAsync(r => r.Cfg(s => s.MoverSeccionAsync(seccionId, delta)));
+
+    private Task DesvincularAsync(Guid seccionId) => OpAsync(r => r.Cfg(s => s.DesvincularAsync(seccionId)), "Desvinculado: ahora es una copia propia de este tipo.");
+
+    private Task PublicarAsync(Guid bloqueId) => OpAsync(r => r.Cfg(s => s.PublicarEnBibliotecaAsync(bloqueId)), "Publicado en la biblioteca: ya se puede asociar a otros tipos.");
+
+    private Task RenombrarBloqueAsync(MttoBloqueDto b, string? nombre)
+    {
+        if (string.IsNullOrWhiteSpace(nombre) || nombre.Trim() == b.Nombre) { return Task.CompletedTask; }
+        return OpAsync(r => r.Cfg(s => s.RenombrarBloqueAsync(b.Id, nombre.Trim(), b.Descripcion)));
+    }
+
+    private Task DescribirBloqueAsync(MttoBloqueDto b, string? desc) =>
+        OpAsync(r => r.Cfg(s => s.RenombrarBloqueAsync(b.Id, b.Nombre, string.IsNullOrWhiteSpace(desc) ? null : desc.Trim())));
+
+    private async Task NuevoBloqueAsync(MttoBloqueKind kind)
+    {
+        var nombre = kind == MttoBloqueKind.Tabla ? "Nueva tabla compartida" : "Nuevo bloque de campos";
+        for (var i = 2; _biblioteca.Any(b => string.Equals(b.Nombre, nombre, StringComparison.OrdinalIgnoreCase)); i++)
+        {
+            nombre = (kind == MttoBloqueKind.Tabla ? "Nueva tabla compartida " : "Nuevo bloque de campos ") + i;
+        }
+        Guid? nuevo = null;
+        if (await OpAsync(async r => { var res = await r.Cfg(s => s.CrearBloqueBibliotecaAsync(nombre, kind, null)); nuevo = res.Id; return res; }, "Bloque creado en la biblioteca."))
+        {
+            if (nuevo is Guid id) { ElegirBloque(id); }
+        }
+    }
+
+    private async Task EliminarBloqueAsync(Guid id)
+    {
+        if (await OpAsync(r => r.Cfg(s => s.EliminarBloqueAsync(id)), "Bloque eliminado."))
+        {
+            _bloqueId = _biblioteca.FirstOrDefault()?.Id;
+        }
+    }
+
+    // ---------------- Campos de un bloque (lista + panel de edicion) ----------------
+    private RenderFragment Campos(MttoBloqueDto b) => __builder =>
+    {
+        var isT = b.Kind == MttoBloqueKind.Tabla;
+        <div class="cfg-flds">
+            @for (var i = 0; i < b.Campos.Count; i++)
+            {
+                var c = b.Campos[i];
+                var idx = i;
+                var flags = string.Join(" \u00b7 ", new[] { c.Unidad, c.Required ? "obligatorio" : null, c.ShowInGrid && b.Ambito != MttoBloqueAmbito.Grilla ? "en grilla" : null, c.Type == "Calculated" ? c.Formula : null }.Where(x => !string.IsNullOrEmpty(x)));
+                <div class="cfg-fld @(_ce?.Id == c.Id ? "on" : null)" @onclick="() => EditarCampo(c)">
+                    <span class="grip">&#8942;&#8942;</span>@MttoSvg.I(MttoFmt.IconoCampo(c.Type), 14)
+                    <span style="font-weight:600;">@c.Label</span>
+                    @if (flags.Length > 0) { <span class="fl">@flags</span> }
+                    <span class="ty">@MttoFmt.TipoCampo(c.Type)</span>
+                    @if (_canEdit)
+                    {
+                        <button class="mini-btn" disabled="@(idx == 0)" @onclick:stopPropagation="true" @onclick="() => MoverCampoAsync(c.Id, -1)">&#9650;</button>
+                        <button class="mini-btn" disabled="@(idx == b.Campos.Count - 1)" @onclick:stopPropagation="true" @onclick="() => MoverCampoAsync(c.Id, 1)">&#9660;</button>
+                        @if (_confirm == "campo:" + c.Id)
+                        {
+                            <button class="mt-btn mt-btn-sm mt-btn-danger" @onclick:stopPropagation="true" @onclick="() => EliminarCampoAsync(c.Id)">Quitar</button>
+                            <button class="mt-btn mt-btn-sm" @onclick:stopPropagation="true" @onclick="() => _confirm = null">No</button>
+                        }
+                        else
+                        {
+                            <button class="mini-btn" title="Quitar el campo" @onclick:stopPropagation="true" @onclick="@(() => _confirm = "campo:" + c.Id)">@MttoSvg.I("trash")</button>
+                        }
+                    }
+                </div>
+                @if (_ce is not null && _ce.Id == c.Id)
+                {
+                    @PanelCampo(b)
+                }
+            }
+            @if (_ce is not null && _ce.Id is null && _ce.BloqueId == b.Id)
+            {
+                @PanelCampo(b)
+            }
+            @if (_canEdit && !(_ce is not null && _ce.Id is null && _ce.BloqueId == b.Id))
+            {
+                <button class="add-inline" style="margin-top:4px;align-self:flex-start;" @onclick="() => NuevoCampo(b)">@MttoSvg.I("plus")@(isT ? "Columna" : "Campo")</button>
+            }
+        </div>
+    };
+
+    private RenderFragment PanelCampo(MttoBloqueDto b) => __builder =>
+    {
+        if (_ce is null) { return; }
+        var ce = _ce;
+        var esGrilla = b.Ambito == MttoBloqueAmbito.Grilla;
+        var esTabla = b.Kind == MttoBloqueKind.Tabla;
+        var refs = b.Campos.Where(x => x.Id != ce.Id && x.Type is "Number" or "Calculated").Select(x => "{" + x.FieldKey + "}").ToList();
+        <div class="fld-panel">
+            <div class="fgrid">
+                <div class="fld"><label>Etiqueta</label><input class="mt-in" @bind="ce.Label" @bind:event="oninput" placeholder="Ej: Potencia" disabled="@(!_canEdit)" /></div>
+                <div class="fld"><label>Clave</label><input class="mt-in" value="@(string.IsNullOrEmpty(ce.FieldKey) ? MttoCampos.Slug(ce.Label) : ce.FieldKey)" disabled title="@("Se genera de la etiqueta y no cambia (la usan las f\u00f3rmulas)")" /></div>
+                <div class="fld"><label>Unidad</label><input class="mt-in" @bind="ce.Unidad" placeholder="kW, h, psi..." disabled="@(!_canEdit)" /></div>
+                <div class="fld w6">
+                    <label>Tipo</label>
+                    <div class="type-grid">
+                        @foreach (var ty in MttoCampos.Tipos)
+                        {
+                            var tyy = ty;
+                            <button class="type-opt @(ce.Type == tyy ? "on" : null)" disabled="@(!_canEdit)" @onclick="() => ce.Type = tyy">@MttoSvg.I(MttoFmt.IconoCampo(tyy))@MttoFmt.TipoCampo(tyy)</button>
+                        }
+                    </div>
+                </div>
+                @if (ce.Type is "Select" or "MultiSelect")
+                {
+                    <div class="fld w6"><label>Opciones (una por l&iacute;nea)</label><textarea class="mt-in" rows="4" @bind="ce.OptionsTexto" disabled="@(!_canEdit)"></textarea></div>
+                }
+                @if (ce.Type == "Calculated")
+                {
+                    <div class="fld w6">
+                        <label>F&oacute;rmula (usa {clave} de otros campos num&eacute;ricos del bloque)</label>
+                        <input class="mt-in" style="font-family:ui-monospace,Consolas,monospace;" @bind="ce.Formula" placeholder="{potencia_kw} * 1.34" disabled="@(!_canEdit)" />
+                        @if (refs.Count > 0)
+                        {
+                            <div class="chipsel" style="margin-top:4px;">@foreach (var rf in refs) { var rr = rf; <button type="button" @onclick="() => ce.Formula = (ce.Formula ?? string.Empty) + rr">@rr</button> }</div>
+                        }
+                    </div>
+                }
+                <div class="fld w6" style="flex-direction:row;gap:18px;flex-wrap:wrap;align-items:center;">
+                    <label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--ink-2);"><span class="mt-switch"><input type="checkbox" @bind="ce.Required" disabled="@(!_canEdit)" /><span></span></span>Obligatorio</label>
+                    @if (!esTabla)
+                    {
+                        <label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--ink-2);"><span class="mt-switch"><input type="checkbox" @bind="ce.ShowInFilter" disabled="@(!_canEdit)" /><span></span></span>Ofrecer como filtro</label>
+                    }
+                    @if (!esTabla && !esGrilla)
+                    {
+                        <label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--ink-2);"><span class="mt-switch"><input type="checkbox" @bind="ce.ShowInGrid" disabled="@(!_canEdit)" /><span></span></span>Mostrar como columna en la grilla</label>
+                    }
+                </div>
+                <div class="fld w6"><label>Descripci&oacute;n (ayuda / tooltip)</label><input class="mt-in" @bind="ce.Description" disabled="@(!_canEdit)" /></div>
+            </div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+                <button class="mt-btn mt-btn-sm" @onclick="() => _ce = null" disabled="@_busy">Cerrar</button>
+                @if (_canEdit)
+                {
+                    <button class="mt-btn mt-btn-primary mt-btn-sm" @onclick="() => GuardarCampoAsync(esGrilla)" disabled="@(_busy || string.IsNullOrWhiteSpace(ce.Label))">@MttoSvg.I("check")@(ce.Id is null ? "Crear campo" : "Guardar campo")</button>
+                }
+            </div>
+        </div>
+    };
+
+    private void EditarCampo(MttoCampoDto c)
+    {
+        _confirm = null;
+        if (_ce?.Id == c.Id) { _ce = null; return; }
+        _ce = new CampoEdit
+        {
+            Id = c.Id, BloqueId = c.BloqueId, Label = c.Label, FieldKey = c.FieldKey, Type = c.Type, OptionsTexto = string.Join("\n", c.Options),
+            Formula = c.Formula, Unidad = c.Unidad, Required = c.Required, ShowInFilter = c.ShowInFilter, ShowInGrid = c.ShowInGrid, Description = c.Description,
+        };
+    }
+
+    private void NuevoCampo(MttoBloqueDto b)
+    {
+        _confirm = null;
+        _ce = new CampoEdit { BloqueId = b.Id, ShowInGrid = b.Ambito == MttoBloqueAmbito.Grilla };
+    }
+
+    private async Task GuardarCampoAsync(bool esGrilla)
+    {
+        if (_ce is null) { return; }
+        var ce = _ce;
+        var opciones = ce.OptionsTexto.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+        var req = new GuardarCampoRequest(ce.Id, ce.BloqueId, ce.Label, ce.Type, opciones, ce.Formula, ce.Unidad, ce.Required, ce.ShowInFilter,
+            esGrilla || ce.ShowInGrid, ce.Description);
+        if (await OpAsync(r => r.Cfg(s => s.GuardarCampoAsync(req)), ce.Id is null ? "Campo creado." : "Campo guardado."))
+        {
+            _ce = null;
+        }
+    }
+
+    private Task EliminarCampoAsync(Guid id) => OpAsync(r => r.Cfg(s => s.EliminarCampoAsync(id)), "Campo quitado.");
+
+    private Task MoverCampoAsync(Guid id, int delta) => OpAsync(r => r.Cfg(s => s.MoverCampoAsync(id, delta)));
+
+    private async Task ToastAsync(string msg)
+    {
+        var seq = ++_toastSeq;
+        _toast = msg;
+        await InvokeAsync(StateHasChanged);
+        await Task.Delay(3800);
+        if (seq != _toastSeq) { return; }
+        _toast = null;
+        await InvokeAsync(StateHasChanged);
+    }
+}

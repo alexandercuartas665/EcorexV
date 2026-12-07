@@ -1,0 +1,283 @@
+@* CUSTODIA DEL EQUIPO (ADR-0225, G3): recibir en el taller, programar la recogida en la sede del cliente,
+   entregar y llenar un acta pendiente. Las actas son los formularios MTTO-REC / MTTO-ENT (configurables sin
+   codigo) embebidos aqui; su impresion es el comprobante con firma. Cada operacion corre en su propio scope
+   (MttoRunner). Solo ASCII. *@
+@using Ecorex.Application.Forms
+@using Ecorex.Application.Mantenimientos
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Shared.Forms
+
+<div class="mt-modal-bg" style="z-index:5100;" @onclick="CerrarAsync">
+    <div class="mt-dlg @(_paso == Paso.Acta ? "md" : "sm")" @onclick:stopPropagation="true">
+        <div class="mt-dlg-head">
+            <div class="module-icon">@MttoSvg.I(Icono)</div>
+            <div><h3>@Titulo</h3><p>@Equipo.Codigo @Equipo.Nombre &middot; @Equipo.Cliente@(Equipo.Propio ? " (propio)" : "")</p></div>
+            <button class="mt-dlg-x" title="Cerrar" @onclick="CerrarAsync">&times;</button>
+        </div>
+        <div class="mt-dlg-body">
+            @if (_error is not null)
+            {
+                <div class="note" style="margin-bottom:12px;background:var(--t-rose-bg);color:var(--t-rose);border-color:transparent;">@MttoSvg.I("alert")@_error</div>
+            }
+
+            @if (_paso == Paso.Datos && Modo == MttoCustodiaModo.Recibir)
+            {
+                <div class="note" style="margin-bottom:12px;">@MttoSvg.I("inbox")<span>El equipo queda <b>En taller</b> y nace la actividad para el coordinador en el tablero de mantenimientos. Despu&eacute;s llenas el acta de recepci&oacute;n.</span></div>
+                <div class="fgrid">
+                    <div class="fld w6"><label>Motivo <span class="req">*</span></label><input class="mt-in" @bind="_motivo" placeholder="@("Ej: No arranca, ruido en la caja, mantenimiento anual...")" /></div>
+                    <div class="fld w3"><label>Tipo de trabajo</label>
+                        <select class="mt-in" @bind="_tipo">
+                            @foreach (var t in Tipos) { <option value="@t">@MttoFmt.Intervencion(t)</option> }
+                        </select>
+                    </div>
+                    <div class="fld w6"><label>Detalle</label><textarea class="mt-in" rows="3" @bind="_detalle" placeholder="@("Lo que reporta el cliente, condiciones, urgencia...")"></textarea></div>
+                </div>
+            }
+            else if (_paso == Paso.Datos && Modo == MttoCustodiaModo.Recoger)
+            {
+                <div class="note" style="margin-bottom:12px;">@MttoSvg.I("truck")<span>Se crea la tarea <b>Recoger equipo</b> con su propio flujo. Al cerrarla con el acta de recepci&oacute;n el equipo pasa a <b>En taller</b> y nace la actividad de reparaci&oacute;n.</span></div>
+                @if (Custodia?.RecogidaConfigurada != true)
+                {
+                    <div class="note" style="margin-bottom:12px;background:var(--t-amber-bg);color:var(--t-amber);border-color:transparent;">@MttoSvg.I("alert")<span>Falta configurar el concepto de recogida en Configuraci&oacute;n &gt; Programaci&oacute;n.</span></div>
+                }
+                <div class="fgrid">
+                    <div class="fld w6"><label>Motivo <span class="req">*</span></label><input class="mt-in" @bind="_motivo" placeholder="@("Ej: Falla reportada por el cliente")" /></div>
+                    <div class="fld w3"><label>Fecha de recogida</label><input class="mt-in" type="date" @bind="_fecha" /></div>
+                    <div class="fld w3"><label>Tipo de trabajo</label>
+                        <select class="mt-in" @bind="_tipo">
+                            @foreach (var t in Tipos) { <option value="@t">@MttoFmt.Intervencion(t)</option> }
+                        </select>
+                    </div>
+                    <div class="fld w6"><label>Responsable de la recogida</label>
+                        <select class="mt-in" @bind="_responsable">
+                            <option value="">Lo asigna el flujo</option>
+                            @foreach (var u in Usuarios) { <option value="@u.Id">@u.Nombre</option> }
+                        </select>
+                    </div>
+                    <div class="fld w6"><label>Direcci&oacute;n / indicaciones</label><textarea class="mt-in" rows="3" @bind="_detalle" placeholder="@("Sede, contacto en sitio, horario...")"></textarea></div>
+                </div>
+            }
+            else if (_paso == Paso.Acta)
+            {
+                @if (FormularioActa is Guid formId)
+                {
+                    <div class="note" style="margin-bottom:12px;">@MttoSvg.I("clipboard")<span>@TextoActa</span></div>
+                    <DynamicFormRenderer DefinitionId="@formId"
+                                         Reference="@_referencia"
+                                         Mode="FormRenderMode.Fill"
+                                         ShowHeader="false"
+                                         OnSubmitted="@ActaEnviadaAsync" />
+                }
+                else
+                {
+                    <div class="note" style="background:var(--t-amber-bg);color:var(--t-amber);border-color:transparent;">@MttoSvg.I("alert")<span>No existe el formulario @(EsEntrega ? MttoCampos.Actas.FormEntrega : MttoCampos.Actas.FormRecepcion) activo. Cr&eacute;alo en Formularios con ese c&oacute;digo para registrar el acta.</span></div>
+                }
+            }
+            else if (_paso == Paso.Listo)
+            {
+                <div style="text-align:center;padding:18px 8px;">
+                    <div style="font-size:30px;color:var(--t-green);">@MttoSvg.I("checkc", 40)</div>
+                    <h4 style="margin:8px 0 4px;">@_listo</h4>
+                    @if (_numero is not null) { <div class="muted" style="font-size:12.5px;">Actividad <span class="task-badge">@_numero</span></div> }
+                    @if (_actaId is Guid aid)
+                    {
+                        <a class="mt-btn mt-btn-sm" style="margin-top:14px;text-decoration:none;" href="@("formularios/imprimir/" + aid)" target="_blank" rel="noopener">@MttoSvg.I("printer")Comprobante con firma</a>
+                    }
+                </div>
+            }
+        </div>
+        <div class="mt-dlg-foot">
+            @if (_paso == Paso.Datos)
+            {
+                <button class="mt-btn" @onclick="CerrarAsync" disabled="@_busy">Cancelar</button>
+                <button class="mt-btn mt-btn-primary" @onclick="ConfirmarAsync" disabled="@_busy">
+                    @MttoSvg.I(Modo == MttoCustodiaModo.Recoger ? "truck" : "inbox")@(Modo == MttoCustodiaModo.Recoger ? "Programar recogida" : "Recibir en el taller")
+                </button>
+            }
+            else if (_paso == Paso.Acta)
+            {
+                @if (Modo != MttoCustodiaModo.Entregar)
+                {
+                    <button class="mt-btn" @onclick="ListoSinActaAsync" title="@("El movimiento queda con el acta pendiente; se llena luego desde la hoja de vida")">Llenar el acta despu&eacute;s</button>
+                }
+                else
+                {
+                    <button class="mt-btn" @onclick="CerrarAsync">Cancelar</button>
+                }
+            }
+            else
+            {
+                <button class="mt-btn mt-btn-primary" @onclick="TerminarAsync">Listo</button>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public MttoRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public MttoEquipoRowDto Equipo { get; set; } = default!;
+    [Parameter] public MttoCustodiaModo Modo { get; set; }
+    [Parameter] public MttoCustodiaDto? Custodia { get; set; }
+    [Parameter] public IReadOnlyList<MttoOpcionDto> Usuarios { get; set; } = Array.Empty<MttoOpcionDto>();
+    /// <summary>Modo Acta: movimiento sin acta a completar.</summary>
+    [Parameter] public MttoMovimientoDto? Movimiento { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    /// <summary>Algo cambio (custodia, actividad o acta): el padre recarga.</summary>
+    [Parameter] public EventCallback<string> OnDone { get; set; }
+
+    private enum Paso { Datos, Acta, Listo }
+
+    private static readonly MttoIntervencionTipo[] Tipos =
+        [MttoIntervencionTipo.Correctivo, MttoIntervencionTipo.Preventivo, MttoIntervencionTipo.Inspeccion, MttoIntervencionTipo.Calibracion, MttoIntervencionTipo.Instalacion, MttoIntervencionTipo.Mejora];
+
+    private Paso _paso;
+    private string _motivo = string.Empty;
+    private string? _detalle;
+    private MttoIntervencionTipo _tipo = MttoIntervencionTipo.Correctivo;
+    private DateOnly _fecha;
+    private string? _responsable;
+    private Guid? _movId;
+    private string? _referencia;
+    private string? _numero;
+    private Guid? _actaId;
+    private string? _listo;
+    private string? _toast;
+    private bool _cambio;
+    private bool _busy;
+    private string? _error;
+
+    private bool EsEntrega => Modo == MttoCustodiaModo.Entregar || Movimiento?.Tipo == MttoMovimientoTipo.Entrega;
+    private Guid? FormularioActa => EsEntrega ? Custodia?.FormEntregaId : Custodia?.FormRecepcionId;
+
+    private string Titulo => Modo switch
+    {
+        MttoCustodiaModo.Recibir => "Recibir equipo en el taller",
+        MttoCustodiaModo.Recoger => "Programar recogida",
+        MttoCustodiaModo.Entregar => "Entregar equipo",
+        _ => EsEntrega ? "Acta de entrega" : "Acta de recepci\u00f3n"
+    };
+
+    private string Icono => Modo switch
+    {
+        MttoCustodiaModo.Recoger => "truck",
+        MttoCustodiaModo.Entregar => "send",
+        _ => "inbox"
+    };
+
+    private string TextoActa => EsEntrega
+        ? "Acta de entrega: qui\u00e9n recibe, observaciones y firma. Al enviarla el equipo vuelve a En sitio."
+        : "Acta de recepci\u00f3n: qui\u00e9n entrega, estado f\u00edsico, accesorios, fotos y firma.";
+
+    protected override void OnInitialized()
+    {
+        _fecha = MttoFmt.Hoy().AddDays(1);
+        switch (Modo)
+        {
+            case MttoCustodiaModo.Entregar:
+                _paso = Paso.Acta;
+                _referencia = Custodia?.ReferenciaActa ?? Equipo.Codigo;
+                break;
+            case MttoCustodiaModo.Acta:
+                _paso = Paso.Acta;
+                _movId = Movimiento?.Id;
+                _referencia = Movimiento?.TaskNumber ?? Equipo.Codigo;
+                _numero = Movimiento?.TaskNumber;
+                break;
+            default:
+                _paso = Paso.Datos;
+                break;
+        }
+    }
+
+    private async Task ConfirmarAsync()
+    {
+        _error = null;
+        if (string.IsNullOrWhiteSpace(_motivo)) { _error = "Escribe el motivo."; return; }
+        _busy = true;
+        try
+        {
+            if (Modo == MttoCustodiaModo.Recoger)
+            {
+                var tec = Guid.TryParse(_responsable, out var g) ? g : (Guid?)null;
+                var r = await Runner.Prog(s => s.ProgramarRecogidaAsync(new ProgramarRecogidaRequest(Equipo.Id, _fecha, _tipo, _motivo, _detalle, tec)));
+                if (!r.Ok) { _error = r.Error; return; }
+                _cambio = true;
+                _numero = r.Codigo;
+                _listo = "Recogida programada";
+                _toast = "Recogida " + r.Codigo + " programada: el equipo queda Por recoger.";
+                _paso = Paso.Listo;
+            }
+            else
+            {
+                var r = await Runner.Prog(s => s.RecibirAsync(new RecibirEquipoRequest(Equipo.Id, _tipo, _motivo, _detalle)));
+                if (!r.Ok) { _error = r.Error; return; }
+                _cambio = true;
+                _movId = r.Id;
+                _numero = r.Codigo;
+                _referencia = r.Codigo;
+                _toast = Equipo.Codigo + " recibido en el taller (" + r.Codigo + ").";
+                _paso = Paso.Acta;
+            }
+        }
+        catch (Exception ex)
+        {
+            _error = "No se pudo completar: " + ex.GetBaseException().Message;
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task ActaEnviadaAsync(FormResponseDto dto)
+    {
+        _error = null;
+        try
+        {
+            MttoResult r;
+            if (Modo == MttoCustodiaModo.Entregar)
+            {
+                r = await Runner.Prog(s => s.EntregarAsync(Equipo.Id, dto.Id));
+                if (r.Ok) { _listo = "Equipo entregado"; _toast = Equipo.Codigo + " entregado: vuelve a En sitio."; }
+            }
+            else if (_movId is Guid mid)
+            {
+                r = await Runner.Prog(s => s.RegistrarActaAsync(mid, dto.Id));
+                if (r.Ok)
+                {
+                    _listo = Modo == MttoCustodiaModo.Recibir ? "Equipo recibido con su acta" : "Acta registrada";
+                    _toast ??= "Acta registrada.";
+                }
+            }
+            else
+            {
+                r = MttoResult.Mal("No hay movimiento para ligar el acta.");
+            }
+            if (!r.Ok) { _error = r.Error; return; }
+            _cambio = true;
+            _actaId = dto.Id;
+            _paso = Paso.Listo;
+        }
+        catch (Exception ex)
+        {
+            _error = "El acta se guard\u00f3 pero no se pudo registrar: " + ex.GetBaseException().Message;
+        }
+        StateHasChanged();
+    }
+
+    private async Task ListoSinActaAsync()
+    {
+        _listo = "Equipo recibido; el acta queda pendiente";
+        _paso = Paso.Listo;
+        await Task.CompletedTask;
+    }
+
+    private async Task TerminarAsync()
+    {
+        if (_cambio) { await OnDone.InvokeAsync(_toast ?? string.Empty); }
+        else { await OnClose.InvokeAsync(); }
+    }
+
+    private async Task CerrarAsync()
+    {
+        if (_busy) { return; }
+        await TerminarAsync();
+    }
+}

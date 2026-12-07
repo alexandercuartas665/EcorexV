@@ -1,0 +1,578 @@
+@page "/mantenimientos"
+@attribute [Authorize(Policy = "Perm:mantenimientos:View")]
+@* MANTENIMIENTOS (ADR-0225, ola 1): equipos propios y de clientes con su hoja de vida. Grilla comun EcxGrid
+   (filtros Y/O, guardados, orden, agrupar, columnas, Excel) + KPIs por estado, filtros rapidos, busqueda y vista
+   de tarjetas. Clic en una fila abre la ficha; "Nuevo equipo" abre el asistente (cliente primero). Solo ASCII. *@
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@using Ecorex.Application.Mantenimientos
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Shared.Grid
+@inject IServiceScopeFactory ScopeFactory
+@inject IAuthorizationService AuthZ
+@inject NavigationManager Nav
+
+<PageTitle>Equipos - Mantenimientos</PageTitle>
+
+<div class="mt">
+    <div class="module-head">
+        <div>
+            <div class="module-eyebrow"><div class="module-icon">@MttoSvg.I("wrench")</div><span>Mantenimientos</span></div>
+            <h1 class="page-title">Equipos y hojas de vida</h1>
+            <p class="page-sub" style="margin-bottom:0;">Equipos propios y de clientes con su ficha t&eacute;cnica configurable e historial de intervenciones. Clic en un equipo abre su hoja de vida.</p>
+        </div>
+        <div class="head-actions">
+            @if (_canConfig)
+            {
+                <a class="mt-btn" href="mantenimientos-config">@MttoSvg.I("settings")Configuraci&oacute;n</a>
+            }
+            @if (_canEdit && _rows.Count > 0)
+            {
+                <button class="mt-btn" @onclick="() => _programar = true">@MttoSvg.I("calendar")Programar mantenimiento</button>
+            }
+            @if (_canEdit && (_rows.Count > 0 || _canCreate))
+            {
+                <button class="mt-btn" @onclick="AbrirRecibir" title="@("Un equipo llega al taller: acta de recepcion y actividad al coordinador")">@MttoSvg.I("inbox")Recibir equipo</button>
+            }
+            @if (_canCreate)
+            {
+                <button class="mt-btn mt-btn-primary" @onclick="AbrirAsistente" disabled="@(_tipos.Count == 0)" title="@(_tipos.Count == 0 ? "Primero crea un tipo de equipo en Configuraci\u00f3n" : "Registrar un equipo propio o de un cliente")">@MttoSvg.I("plus")Nuevo equipo</button>
+            }
+        </div>
+    </div>
+
+    @if (_loading)
+    {
+        <div class="muted" style="padding:30px 4px;">Cargando equipos...</div>
+    }
+    else if (_tipos.Count == 0 && _rows.Count == 0)
+    {
+        <div class="sec" style="max-width:760px;margin-top:10px;">
+            <div class="sec-h"><span class="muted">@MttoSvg.I("sparkles", 15)</span><h5>Empieza por las estructuras</h5></div>
+            <p style="margin:6px 0 12px;color:var(--ink-2);font-size:13.5px;">
+                Cada <b>tipo de equipo</b> (motores, compresores, aires...) define su ficha t&eacute;cnica: secciones de campos, tablas din&aacute;micas
+                y bloques compartidos de la biblioteca. Puedes dise&ntilde;arlas desde cero o partir de un ejemplo y ajustarlo.
+            </p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                @if (_canConfigEdit)
+                {
+                    <button class="mt-btn mt-btn-primary" @onclick="CrearPlantillaAsync" disabled="@_busy">@MttoSvg.I("sparkles")Crear estructuras de ejemplo</button>
+                }
+                @if (_canConfig)
+                {
+                    <a class="mt-btn" href="mantenimientos-config">@MttoSvg.I("settings")Dise&ntilde;ar desde cero</a>
+                }
+            </div>
+            @if (!_canConfig)
+            {
+                <div class="note" style="margin-top:12px;">@MttoSvg.I("alert")Pide a un administrador que configure los tipos de equipo del m&oacute;dulo.</div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="kpis">
+            @foreach (var k in Kpis)
+            {
+                var kk = k;
+                var n = Base.Count(kk.Filtro);
+                <div class="kpi @(_kpi == kk.Key ? "on" : null)" @onclick="() => ToggleKpi(kk.Key)">
+                    <span class="l">@if (kk.Dot is not null) { <i class="dot" style="background:@kk.Dot"></i> }@kk.Label</span>
+                    <span class="v">@n</span>
+                </div>
+            }
+            <div class="kpi accent" title="Suma del costo de las intervenciones registradas en el historial">
+                <span class="l">@MttoSvg.I("dollar", 11) Costo de intervenciones</span>
+                <span class="v">@MttoFmt.Dinero(Base.Sum(r => r.CostoTotal))</span>
+            </div>
+        </div>
+
+        <div class="cd-filtros">
+            <label class="cd-search">@MttoSvg.I("search")<input placeholder="@("Buscar c\u00f3digo, equipo, serial, cliente...")" value="@_search" @oninput="e => { _search = e.Value?.ToString() ?? string.Empty; }" /></label>
+            @foreach (var q in Quick)
+            {
+                var qq = q;
+                var sel = _quick[qq.Key];
+                <div class="cd-dd">
+                    <div class="qf-chip @(sel.Count > 0 ? "on" : null)">
+                        <button class="qf-main" @onclick="() => ToggleMenu(qq.Key)">@qq.Label@if (sel.Count > 0) { <span>: <b>@Resumen(sel)</b></span> } <span class="qf-caret">&#9662;</span></button>
+                        @if (sel.Count > 0)
+                        {
+                            <button class="qf-x" title="Quitar" @onclick="() => { sel.Clear(); }">&times;</button>
+                        }
+                    </div>
+                    @if (_menu == qq.Key)
+                    {
+                        <div class="dd-overlay" @onclick="() => _menu = null"></div>
+                        <div class="dd-panel">
+                            <div class="dd-title">@qq.Label</div>
+                            <div class="qf-list">
+                                @foreach (var opt in _rows.Select(qq.Get).Where(s => !string.IsNullOrEmpty(s)).Distinct().OrderBy(s => s))
+                                {
+                                    var o = opt!;
+                                    <label class="qf-check">
+                                        <input type="checkbox" checked="@sel.Contains(o)" @onchange="e => { if (e.Value is true) { sel.Add(o); } else { sel.Remove(o); } }" />
+                                        <span>@o</span><span class="c">@_rows.Count(r => qq.Get(r) == o)</span>
+                                    </label>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            @if (HayFiltroRapido)
+            {
+                <span class="cd-filter-active">@Filtrados.Count de @_rows.Count equipos</span>
+                <button class="cd-link" @onclick="LimpiarFiltros">Limpiar</button>
+            }
+            <span class="cd-spacer"></span>
+            <div class="seg" title="Vista">
+                <button class="@(_vista == "tabla" ? "on" : null)" @onclick="@(() => _vista = "tabla")">@MttoSvg.I("table")Tabla</button>
+                <button class="@(_vista == "tarjetas" ? "on" : null)" @onclick="@(() => _vista = "tarjetas")">@MttoSvg.I("grid")Tarjetas</button>
+            </div>
+        </div>
+
+        @if (_vista == "tabla")
+        {
+            <EcxGrid TItem="MttoEquipoRowDto" Items="Filtrados" Columns="_cols" TableKey="mantenimientos" FilterModule="Mantenimientos"
+                     RowKey="r => r.Id" OnRowClick="AbrirFicha" DefaultGroups="_defGroups" ExportName="Equipos"
+                     EmptyText="@("Ning\u00fan equipo coincide con los filtros.")" DefaultPageSize="100" />
+        }
+        else
+        {
+            <div class="mt-cards">
+                @foreach (var g in Filtrados.GroupBy(r => r.Cliente).OrderBy(g => g.First().Propio ? 0 : 1).ThenBy(g => g.Key))
+                {
+                    <div class="grp-title" style="grid-column:1 / -1;">Cliente: @g.Key <span class="grp-n">@g.Count()</span></div>
+                    @foreach (var r in g.OrderBy(x => x.Codigo))
+                    {
+                        var rr = r;
+                        <div class="eq-card" @onclick="() => AbrirFicha(rr)">
+                            <div class="stage-s">@MttoSvg.Ill(rr.Ilustracion, rr.Tono, MttoFmt.AnimState(rr.Estado), mini: true)</div>
+                            <div>
+                                <div class="row2"><span class="code">@rr.Codigo</span><span class="mt-pill @MttoFmt.EstadoTono(rr.Estado)"><i class="d"></i>@MttoFmt.Estado(rr.Estado)</span></div>
+                                @if (rr.Custodia != MttoCustodia.EnSitio)
+                                {
+                                    <div style="margin-top:6px;"><span class="mt-pill @MttoFmt.CustodiaTono(rr.Custodia)">@MttoSvg.I(MttoFmt.CustodiaIcono(rr.Custodia), 12)@MttoFmt.Custodia(rr.Custodia)</span></div>
+                                }
+                                <div class="t" style="margin-top:6px;">@rr.Nombre</div>
+                                <div class="s">@string.Join(" ", new[] { rr.Marca, rr.Modelo }.Where(s => !string.IsNullOrEmpty(s))) &middot; @rr.Tipo</div>
+                            </div>
+                            <div class="row2"><span class="muted">&Uacute;ltima intervenci&oacute;n</span><span>@MttoFmt.Fecha(rr.UltimaIntervencion)</span></div>
+                            @if (rr.ProximoMantenimiento is DateOnly px)
+                            {
+                                <div class="row2"><span class="muted">Pr&oacute;ximo mantenimiento</span><span style="@(px < MttoFmt.Hoy() ? "color:var(--t-rose);font-weight:700;" : null)">@MttoFmt.Fecha(px)</span></div>
+                            }
+                        </div>
+                    }
+                }
+                @if (Filtrados.Count == 0)
+                {
+                    <div class="muted" style="padding:30px;">Ning&uacute;n equipo coincide.</div>
+                }
+            </div>
+        }
+        <div class="grid-foot"><span>@Filtrados.Count equipo@(Filtrados.Count == 1 ? "" : "s")</span><span>Clic en una fila abre la hoja de vida &middot; agrupa, ordena, filtra y exporta desde la barra de la grilla</span></div>
+    }
+
+    @if (_fichaId is Guid fid && _runner is not null)
+    {
+        <MttoFichaModal EquipoId="fid" Runner="_runner" Usuarios="_usuarios" CanEdit="_canEdit" CanCreate="_canCreate" CanDelete="_canDelete"
+                        OnClose="CerrarFicha" OnChanged="RecargarAsync" OnOpenEquipo="AbrirFichaId" OnToast="ToastOk" />
+    }
+    @if (_wizard && _runner is not null)
+    {
+        <MttoWizardModal Runner="_runner" Tipos="_tipos" Usuarios="_usuarios" CanConfig="_canConfig"
+                         OnClose="() => { _wizard = false; _recibirTrasCrear = false; }" OnCreated="EquipoCreadoAsync" />
+    }
+    @if (_recibir && _runner is not null)
+    {
+        <div class="mt-modal-bg" @onclick="() => _recibir = false">
+            <div class="mt-dlg sm" @onclick:stopPropagation="true">
+                <div class="mt-dlg-head">
+                    <div class="module-icon">@MttoSvg.I("inbox")</div>
+                    <div><h3>Recibir equipo</h3><p>Busca el equipo que llega al taller o reg&iacute;stralo si es nuevo.</p></div>
+                    <button class="mt-dlg-x" title="Cerrar" @onclick="() => _recibir = false">&times;</button>
+                </div>
+                <div class="mt-dlg-body">
+                    <label class="cd-search" style="width:100%;">@MttoSvg.I("search")<input placeholder="@("C\u00f3digo, equipo, serial, cliente...")" value="@_qRecibir" @oninput="@(ev => _qRecibir = ev.Value?.ToString() ?? string.Empty)" /></label>
+                    <div style="border:1px solid var(--line-2);border-radius:10px;margin-top:8px;padding:4px;max-height:340px;overflow:auto;">
+                        @if (ParaRecibir.Count == 0)
+                        {
+                            <div class="muted" style="padding:10px;font-size:12.5px;">Sin coincidencias.</div>
+                        }
+                        @foreach (var r in ParaRecibir)
+                        {
+                            var rr = r;
+                            <button class="cfg-fld" style="width:100%;text-align:left;background:none;" disabled="@_busy" @onclick="() => ElegirRecibirAsync(rr)">
+                                <span class="code">@rr.Codigo</span><b>@rr.Nombre</b><span class="muted">@rr.Cliente</span>
+                                @if (rr.Custodia == MttoCustodia.PorRecoger) { <span class="mt-pill t-amber" style="margin-left:auto;">Por recoger</span> }
+                            </button>
+                        }
+                    </div>
+                </div>
+                <div class="mt-dlg-foot">
+                    @if (_canCreate)
+                    {
+                        <button class="mt-btn" @onclick="NuevoParaRecibir" disabled="@(_tipos.Count == 0)" title="@("Registra el equipo y sigue con la recepcion")">@MttoSvg.I("plus")Es un equipo nuevo</button>
+                    }
+                    <span class="sp"></span>
+                    <button class="mt-btn" @onclick="() => _recibir = false">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    }
+    @if (_recibirEquipo is not null && _runner is not null)
+    {
+        <MttoCustodiaModal Runner="_runner" Equipo="_recibirEquipo" Modo="MttoCustodiaModo.Recibir" Custodia="_recibirCust" Usuarios="_usuarios"
+                           OnClose="() => _recibirEquipo = null" OnDone="RecibidoAsync" />
+    }
+    @if (_programar && _runner is not null)
+    {
+        <MttoProgramarModal Runner="_runner" Equipos="_rows" Usuarios="_usuarios"
+                            OnClose="() => _programar = false" OnSaved="ProgramacionGuardadaAsync" />
+    }
+
+    @if (_toast is not null)
+    {
+        <div class="mt-toasts"><div class="mt-toast">@MttoSvg.I(_toastError ? "alert" : "checkc")<span>@_toast</span></div></div>
+    }
+</div>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "equipo")] public Guid? EquipoQuery { get; set; }
+
+    private sealed record KpiDef(string Key, string Label, string? Dot, Func<MttoEquipoRowDto, bool> Filtro);
+    private sealed record QuickDef(string Key, string Label, Func<MttoEquipoRowDto, string?> Get);
+
+    private static readonly KpiDef[] Kpis =
+    [
+        new("all", "Equipos", null, _ => true),
+        new("op", "Operativos", "var(--t-green)", r => r.Estado == MttoEquipoEstado.Operativo),
+        new("obs", "En observaci\u00f3n", "var(--t-amber)", r => r.Estado == MttoEquipoEstado.EnObservacion),
+        new("mt", "En mantenimiento", "var(--t-blue)", r => r.Estado == MttoEquipoEstado.EnMantenimiento),
+        new("fs", "Fuera de servicio", "var(--t-rose)", r => r.Estado == MttoEquipoEstado.FueraDeServicio),
+        new("alta", "Criticidad alta", "var(--t-rose)", r => r.Criticidad == MttoCriticidad.Alta),
+        new("taller", "En taller", "var(--t-blue)", r => r.Custodia is MttoCustodia.EnTaller or MttoCustodia.ListoParaEntregar),
+        new("recoger", "Por recoger", "var(--t-amber)", r => r.Custodia == MttoCustodia.PorRecoger),
+    ];
+
+    private static readonly QuickDef[] Quick =
+    [
+        new("cliente", "Cliente", r => r.Cliente),
+        new("tipo", "Tipo de equipo", r => r.Tipo),
+        new("estado", "Estado", r => MttoFmt.Estado(r.Estado)),
+        new("custodia", "Custodia", r => MttoFmt.Custodia(r.Custodia)),
+        new("criticidad", "Criticidad", r => MttoFmt.Criticidad(r.Criticidad)),
+        new("responsable", "Responsable", r => r.Responsable),
+    ];
+
+    private readonly Dictionary<string, HashSet<string>> _quick = Quick.ToDictionary(q => q.Key, _ => new HashSet<string>(StringComparer.Ordinal));
+    private static readonly IReadOnlyList<string> _defGroups = ["cliente"];
+
+    private MttoRunner? _runner;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _canEdit, _canCreate, _canDelete, _canConfig, _canConfigEdit;
+    private List<MttoEquipoRowDto> _rows = new();
+    private IReadOnlyList<MttoTipoDto> _tipos = Array.Empty<MttoTipoDto>();
+    private IReadOnlyList<MttoOpcionDto> _usuarios = Array.Empty<MttoOpcionDto>();
+    private IReadOnlyList<GridColumn<MttoEquipoRowDto>> _cols = Array.Empty<GridColumn<MttoEquipoRowDto>>();
+    private string _search = string.Empty;
+    private string? _kpi;
+    private string? _menu;
+    private string _vista = "tabla";
+    private Guid? _fichaId;
+    private bool _wizard;
+    private bool _programar;
+    private bool _recibir;
+    private bool _recibirTrasCrear;
+    private string _qRecibir = string.Empty;
+    private MttoEquipoRowDto? _recibirEquipo;
+    private MttoCustodiaDto? _recibirCust;
+    private string? _toast;
+    private bool _toastError;
+    private int _toastSeq;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var tenantId = Guid.Empty;
+        var userId = Guid.Empty;
+        if (AuthState is not null)
+        {
+            var user = (await AuthState).User;
+            Guid.TryParse(user.FindFirst("tenant_id")?.Value, out tenantId);
+            Guid.TryParse(user.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out userId);
+            _canEdit = (await AuthZ.AuthorizeAsync(user, "Perm:mantenimientos:Edit")).Succeeded;
+            _canCreate = (await AuthZ.AuthorizeAsync(user, "Perm:mantenimientos:Create")).Succeeded;
+            _canDelete = (await AuthZ.AuthorizeAsync(user, "Perm:mantenimientos:Delete")).Succeeded;
+            _canConfig = (await AuthZ.AuthorizeAsync(user, "Perm:mantenimientos-config:View")).Succeeded;
+            _canConfigEdit = (await AuthZ.AuthorizeAsync(user, "Perm:mantenimientos-config:Edit")).Succeeded;
+        }
+        _runner = new MttoRunner(ScopeFactory, tenantId, userId);
+        // Cierres de tareas terminadas -> hoja de vida (G2), para que estados y KPIs salgan al dia.
+        try { await _runner.Prog(s => s.SincronizarCierresAsync()); }
+        catch (Exception) { /* el worker lo reintenta */ }
+        await RecargarAsync();
+        _loading = false;
+        if (EquipoQuery is Guid q && _rows.Any(r => r.Id == q)) { _fichaId = q; }
+    }
+
+    private async Task RecargarAsync()
+    {
+        if (_runner is null) { return; }
+        _tipos = await _runner.Cfg(s => s.ListTiposAsync());
+        _usuarios = await _runner.Run(s => s.ListUsuariosAsync());
+        var campos = await _runner.Run(s => s.GridCamposAsync());
+        _rows = (await _runner.Run(s => s.ListEquiposAsync())).ToList();
+        _cols = BuildColumns(campos);
+    }
+
+    // ---------------- Filtros de la pagina (antes de la grilla) ----------------
+    private IEnumerable<MttoEquipoRowDto> BaseEnum()
+    {
+        IEnumerable<MttoEquipoRowDto> r = _rows;
+        var q = _search.Trim();
+        if (q.Length > 0)
+        {
+            r = r.Where(x => Contiene(x.Codigo, q) || Contiene(x.Nombre, q) || Contiene(x.Serial, q) || Contiene(x.Cliente, q)
+                || Contiene(x.Tipo, q) || Contiene(x.Marca, q) || Contiene(x.Modelo, q) || Contiene(x.Sede, q) || Contiene(x.Ubicacion, q));
+        }
+        foreach (var qd in Quick)
+        {
+            var sel = _quick[qd.Key];
+            if (sel.Count > 0) { r = r.Where(x => qd.Get(x) is string v && sel.Contains(v)); }
+        }
+        return r;
+    }
+
+    /// <summary>Equipos tras busqueda + filtros rapidos (los KPIs cuentan sobre esta base).</summary>
+    private List<MttoEquipoRowDto> Base => BaseEnum().ToList();
+
+    private List<MttoEquipoRowDto> Filtrados
+    {
+        get
+        {
+            var b = BaseEnum();
+            if (_kpi is not null && _kpi != "all") { var k = Kpis.First(x => x.Key == _kpi); b = b.Where(k.Filtro); }
+            return b.ToList();
+        }
+    }
+
+    private bool HayFiltroRapido => _search.Trim().Length > 0 || (_kpi is not null && _kpi != "all") || _quick.Values.Any(s => s.Count > 0);
+
+    private static bool Contiene(string? s, string q) => s is not null && s.Contains(q, StringComparison.OrdinalIgnoreCase);
+
+    private static string Resumen(HashSet<string> sel) => sel.Count == 1 ? sel.First() : sel.Count + " valores";
+
+    private void ToggleKpi(string k) => _kpi = _kpi == k || k == "all" ? null : k;
+
+    private void ToggleMenu(string k) => _menu = _menu == k ? null : k;
+
+    private void LimpiarFiltros()
+    {
+        _search = string.Empty;
+        _kpi = null;
+        foreach (var s in _quick.Values) { s.Clear(); }
+    }
+
+    // ---------------- Columnas de la grilla ----------------
+    private IReadOnlyList<GridColumn<MttoEquipoRowDto>> BuildColumns(IReadOnlyList<MttoGridCampoDto> campos)
+    {
+        var usuarios = _usuarios.ToDictionary(u => u.Id, u => u.Nombre);
+        var cols = new List<GridColumn<MttoEquipoRowDto>>
+        {
+            new() { Key = "codigo", Label = "C\u00f3digo", Value = r => r.Codigo, Cell = r => @<span class="code">@r.Codigo</span>, Groupable = false },
+            new()
+            {
+                Key = "equipo", Label = "Equipo", Value = r => r.Nombre, Groupable = false,
+                Cell = r => @<span class="cell-eq"><span class="eq-mini">@MttoSvg.Ill(r.Ilustracion, r.Tono, MttoFmt.AnimState(r.Estado), mini: true)</span><b>@r.Nombre</b></span>
+            },
+            new()
+            {
+                Key = "cliente", Label = "Cliente", Value = r => r.Cliente,
+                Cell = r => @<span style="display:inline-flex;align-items:center;gap:7px;"><i style="width:8px;height:8px;border-radius:50%;background:@MttoFmt.ColorDe(r.Cliente);"></i>@r.Cliente@if (r.Propio) { <span class="tag-dyn" style="background:var(--ink);color:var(--surface);">PROPIO</span> }</span>
+            },
+            new() { Key = "tipo", Label = "Tipo de equipo", Value = r => r.Tipo },
+            new() { Key = "marca", Label = "Marca", Value = r => r.Marca },
+            new() { Key = "modelo", Label = "Modelo", Value = r => r.Modelo },
+            new() { Key = "serial", Label = "Serial", Value = r => r.Serial, Groupable = false, Cell = r => @<span class="code">@r.Serial</span> },
+            new() { Key = "sede", Label = "Sede", Value = r => r.Sede },
+            new() { Key = "ubicacion", Label = "Ubicaci\u00f3n", Value = r => r.Ubicacion, DefaultHidden = true },
+            new()
+            {
+                Key = "estado", Label = "Estado", Value = r => MttoFmt.Estado(r.Estado),
+                Cell = r => @<span class="mt-pill @MttoFmt.EstadoTono(r.Estado)"><i class="d"></i>@MttoFmt.Estado(r.Estado)</span>
+            },
+            new()
+            {
+                Key = "custodia", Label = "Custodia", Value = r => MttoFmt.Custodia(r.Custodia),
+                Cell = r => r.Custodia == MttoCustodia.EnSitio
+                    ? @<span class="muted">En sitio</span>
+                    : @<span class="mt-pill @MttoFmt.CustodiaTono(r.Custodia)">@MttoSvg.I(MttoFmt.CustodiaIcono(r.Custodia), 12)@MttoFmt.Custodia(r.Custodia)</span>
+            },
+            new()
+            {
+                Key = "criticidad", Label = "Criticidad", Value = r => MttoFmt.Criticidad(r.Criticidad),
+                Cell = r => @<span><span class="crit c@((int)r.Criticidad)"><i></i><i></i><i></i></span> <span style="margin-left:4px;">@MttoFmt.Criticidad(r.Criticidad)</span></span>
+            },
+            new()
+            {
+                Key = "responsable", Label = "Responsable", Value = r => r.Responsable,
+                Cell = r => r.Responsable is null
+                    ? @<span class="muted">Sin asignar</span>
+                    : @<span class="mini-av"><i style="background:@MttoFmt.ColorDe(r.Responsable);">@MttoFmt.Iniciales(r.Responsable)</i>@r.Responsable</span>
+            },
+            new() { Key = "instalado", Label = "Instalado el", Type = GridColType.Date, Value = r => r.FechaInstalacion, DefaultHidden = true },
+            new() { Key = "ultima", Label = "\u00daltima intervenci\u00f3n", Type = GridColType.Date, Value = r => r.UltimaIntervencion },
+            new() { Key = "proximo", Label = "Pr\u00f3ximo mantenimiento", Type = GridColType.Date, Value = r => r.ProximoMantenimiento },
+            new() { Key = "intervenciones", Label = "Intervenciones", Type = GridColType.Number, Value = r => (decimal)r.Intervenciones, Summable = true },
+            new() { Key = "costo", Label = "Costo acumulado", Type = GridColType.Number, Value = r => r.CostoTotal, Summable = true, Text = r => MttoFmt.Dinero(r.CostoTotal) },
+        };
+
+        foreach (var c in campos)
+        {
+            var id = c.CampoId;
+            var dto = new MttoCampoDto(id, Guid.Empty, string.Empty, c.Label, c.Type, c.Options, null, c.Unidad, false, c.ShowInFilter, true, null, 0);
+            var section = "Campos: " + c.Bloque;
+            switch (c.Type)
+            {
+                case "Number":
+                case "Calculated":
+                    cols.Add(new()
+                    {
+                        Key = "dyn:" + id, Label = c.Label, Type = GridColType.Number, Section = section, Summable = true,
+                        Value = r => MttoFmt.Num(r.Valores.GetValueOrDefault(id)),
+                        Text = r => MttoFmt.Valor(dto, r.Valores.GetValueOrDefault(id)),
+                    });
+                    break;
+                case "Date":
+                    cols.Add(new()
+                    {
+                        Key = "dyn:" + id, Label = c.Label, Type = GridColType.Date, Section = section,
+                        Value = r => DateOnly.TryParseExact(r.Valores.GetValueOrDefault(id), "yyyy-MM-dd", out var d) ? d : (DateOnly?)null,
+                    });
+                    break;
+                case "Bool":
+                    cols.Add(new()
+                    {
+                        Key = "dyn:" + id, Label = c.Label, Type = GridColType.Bool, Section = section,
+                        Value = r => r.Valores.GetValueOrDefault(id) is string v ? v == "true" : (bool?)null,
+                    });
+                    break;
+                default:
+                    cols.Add(new()
+                    {
+                        Key = "dyn:" + id, Label = c.Label, Section = section,
+                        Value = r => MttoFmt.Valor(dto, r.Valores.GetValueOrDefault(id), usuarios),
+                    });
+                    break;
+            }
+        }
+        return cols;
+    }
+
+    // ---------------- Acciones ----------------
+    private void AbrirFicha(MttoEquipoRowDto r) => _fichaId = r.Id;
+
+    private void AbrirFichaId(Guid id) => _fichaId = id;
+
+    private void CerrarFicha() => _fichaId = null;
+
+    private void AbrirAsistente() => _wizard = true;
+
+    private async Task ProgramacionGuardadaAsync(string msg)
+    {
+        _programar = false;
+        await RecargarAsync();
+        Toast(msg);
+    }
+
+    private async Task EquipoCreadoAsync(MttoResult res)
+    {
+        _wizard = false;
+        await RecargarAsync();
+        Toast("Equipo " + res.Codigo + " creado.");
+        if (res.Id is not Guid id) { return; }
+        if (_recibirTrasCrear && _rows.FirstOrDefault(r => r.Id == id) is { } nuevo)
+        {
+            _recibirTrasCrear = false;
+            await ElegirRecibirAsync(nuevo);
+            return;
+        }
+        _fichaId = id;
+    }
+
+    // ---------------- Recepcion (G3) ----------------
+    private IReadOnlyList<MttoEquipoRowDto> ParaRecibir => _rows
+        .Where(r => r.Custodia is MttoCustodia.EnSitio or MttoCustodia.PorRecoger)
+        .Where(r => _qRecibir.Length == 0
+            || (r.Codigo + " " + r.Nombre + " " + r.Serial + " " + r.Cliente).Contains(_qRecibir, StringComparison.OrdinalIgnoreCase))
+        .OrderBy(r => r.Custodia == MttoCustodia.PorRecoger ? 0 : 1).ThenBy(r => r.Codigo)
+        .Take(50).ToList();
+
+    private void AbrirRecibir()
+    {
+        _qRecibir = string.Empty;
+        _recibir = true;
+    }
+
+    private void NuevoParaRecibir()
+    {
+        _recibir = false;
+        _recibirTrasCrear = true;
+        _wizard = true;
+    }
+
+    private async Task ElegirRecibirAsync(MttoEquipoRowDto r)
+    {
+        if (_runner is null) { return; }
+        _busy = true;
+        try
+        {
+            _recibirCust = await _runner.Prog(s => s.CustodiaAsync(r.Id));
+            _recibir = false;
+            _recibirEquipo = r;
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task RecibidoAsync(string msg)
+    {
+        _recibirEquipo = null;
+        await RecargarAsync();
+        if (!string.IsNullOrEmpty(msg)) { Toast(msg); }
+    }
+
+    private async Task CrearPlantillaAsync()
+    {
+        if (_runner is null || _busy) { return; }
+        _busy = true;
+        try
+        {
+            var r = await _runner.Cfg(s => s.CrearPlantillaInicialAsync());
+            if (!r.Ok) { Toast(r.Error ?? "No se pudo crear la plantilla.", true); return; }
+            await RecargarAsync();
+            Toast("Estructuras de ejemplo creadas: ya puedes registrar equipos.");
+        }
+        finally { _busy = false; }
+    }
+
+    private void Toast(string msg) => _ = ToastAsync(msg, false);
+
+    private void ToastOk(string msg) => _ = ToastAsync(msg, false);
+
+    private void Toast(string msg, bool error) => _ = ToastAsync(msg, error);
+
+    private async Task ToastAsync(string msg, bool error)
+    {
+        var seq = ++_toastSeq;
+        _toast = msg;
+        _toastError = error;
+        await InvokeAsync(StateHasChanged);
+        await Task.Delay(4200);
+        if (seq != _toastSeq) { return; }
+        _toast = null;
+        await InvokeAsync(StateHasChanged);
+    }
+}

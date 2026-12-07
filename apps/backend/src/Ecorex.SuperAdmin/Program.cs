@@ -299,6 +299,8 @@ if (!disableWorkers)
     // Motor de programaciones (modulo 000889, ola P2): dispara las programaciones vencidas. Vive AQUI y no en
     // Ecorex.Workers porque el compose de prod solo levanta este servicio (ver deploy/docker-prod).
     builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.ScheduledJobWorker>();
+    // ADR-0225 ola 2: programaciones de mantenimiento -> actividades del concepto (flujo + tablero).
+    builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.MttoProgramacionWorker>();
     // Importaciones programadas (contenedor de datos): dispara los refrescos vencidos via agente y cierra
     // las peticiones colgadas. Mismo motivo para vivir aqui que el worker de arriba.
     builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.ImportSchedulerWorker>();
@@ -448,6 +450,8 @@ if (!app.Environment.IsDevelopment())
         await seeder.EnsureMaquetasMenuItemAsync();
         await seeder.EnsureCerebrosMenuItemAsync();
         await seeder.EnsureFormacionMenuItemAsync();
+        // ADR-0225: seccion "Mantenimientos" (Equipos + Configuracion) en todas las vistas de menu.
+        await seeder.EnsureMantenimientosMenuAsync();
         await seeder.EnsureMarketingMenuItemAsync();
         // Plantilla "Orden de compra" (grupo Compras) una vez por tenant (ADR-0189). Idempotente.
         await seeder.EnsureOrdenCompraTemplateAsync();
@@ -628,6 +632,8 @@ else
     await seeder.EnsureMaquetasMenuItemAsync();
     await seeder.EnsureCerebrosMenuItemAsync();
     await seeder.EnsureFormacionMenuItemAsync();
+    // ADR-0225: seccion "Mantenimientos" (Equipos + Configuracion) en todas las vistas de menu.
+    await seeder.EnsureMantenimientosMenuAsync();
     // ADR-0217: item "Estudio de contenido" (ruta marketing) debajo de "Cargador de contactos".
     await seeder.EnsureMarketingMenuItemAsync();
     // Plantilla "Orden de compra" (grupo Compras) una vez por tenant (ADR-0189). Idempotente.

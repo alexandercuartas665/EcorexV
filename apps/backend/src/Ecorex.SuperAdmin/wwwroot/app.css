@@ -1425,6 +1425,9 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 /* Telefonos pequenos. */
 @media (max-width: 560px) {
   .ecorex-topbar-brand { font-size: 14px; }
+  /* La barra no debe pasar del ancho del telefono: si lo hace, el navegador aleja el zoom de TODA la pagina. */
+  .ecorex-topbar { gap: 6px; }
+  .ecorex-topbar a[href="/conectar-ia"] { display: none; }
   .ecorex-content { padding: 14px 11px; }
   .page-title { font-size: 1.32rem; }
   .page-sub { font-size: .86rem; }

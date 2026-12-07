@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual - Mantenimientos de equipos | ECOREX</title>
+<link rel="stylesheet" href="css/manual.css">
+</head>
+<body>
+<!-- Generado a partir de pantallas REALES del modulo (preview con BD copia, datos de demostracion anonimizados).
+     Cada captura es el DOM de la app congelado (capturas/*.html) con el CSS de la consola (css/ecorex-app.css). -->
+<div class="layout">
+<nav class="nav" aria-label="Indice del manual">
+  <div class="nav-brand"><span class="logo">M</span><span>Mantenimientos<small>Manual de usuario &middot; ECOREX</small></span></div>
+  <input id="q" class="nav-search" type="search" placeholder="Buscar en los casos..." aria-label="Buscar en los casos">
+  <div class="nav-filters" role="group" aria-label="Filtrar por equipo">
+    <button type="button" class="on" data-tipo="todos">Todos</button>
+    <button type="button" data-tipo="propio">Equipo propio</button>
+    <button type="button" data-tipo="cliente">Equipo de cliente</button>
+  </div>
+  <a class="nav-sim" href="simulador.html">&#9654; Simulador de historias de usuario</a>
+  <h4>Empezar</h4>
+  <a href="#inicio"><span class="n">&middot;</span>Qu&eacute; es el m&oacute;dulo</a>
+  <a href="#conceptos"><span class="n">&middot;</span>Conceptos clave</a>
+  <a href="#pantalla"><span class="n">&middot;</span>Recorrido de la pantalla</a>
+  <a href="#configuracion"><span class="n">&middot;</span>Configuraci&oacute;n inicial</a>
+  <h4>A. Alta y ficha del equipo</h4>
+  <a href="#cu-01"><span class="n">01</span>Crear un tipo de equipo</a>
+  <a href="#cu-02"><span class="n">02</span>Registrar un equipo propio</a>
+  <a href="#cu-03"><span class="n">03</span>Registrar un equipo de cliente</a>
+  <a href="#cu-04"><span class="n">04</span>Ficha t&eacute;cnica y tablas</a>
+  <a href="#cu-05"><span class="n">05</span>Duplicar un equipo</a>
+  <a href="#cu-06"><span class="n">06</span>Animaci&oacute;n por equipo</a>
+  <a href="#cu-07"><span class="n">07</span>Buscar, filtrar y exportar</a>
+  <h4>B. Recepci&oacute;n</h4>
+  <a href="#cu-08"><span class="n">08</span>Recibir un equipo registrado</a>
+  <a href="#cu-09"><span class="n">09</span>Recibir un equipo nuevo</a>
+  <a href="#cu-10"><span class="n">10</span>Programar una recogida</a>
+  <h4>C. Coordinaci&oacute;n y reparaci&oacute;n</h4>
+  <a href="#cu-11"><span class="n">11</span>Reportar una falla</a>
+  <a href="#cu-12"><span class="n">12</span>Asignar el t&eacute;cnico</a>
+  <a href="#cu-13"><span class="n">13</span>Diagnosticar</a>
+  <a href="#cu-14"><span class="n">14</span>Compuerta: &iquest;se repara?</a>
+  <a href="#cu-15"><span class="n">15</span>Reparar e informe t&eacute;cnico</a>
+  <a href="#cu-16"><span class="n">16</span>Vuelve a la hoja de vida</a>
+  <h4>D. Entrega</h4>
+  <a href="#cu-17"><span class="n">17</span>Entregar al cliente</a>
+  <a href="#cu-18"><span class="n">18</span>Equipo no reparable</a>
+  <h4>E. Programaci&oacute;n</h4>
+  <a href="#cu-19"><span class="n">19</span>Preventivo recurrente</a>
+  <a href="#cu-20"><span class="n">20</span>Contrato de un cliente</a>
+  <a href="#cu-21"><span class="n">21</span>Generar ahora</a>
+  <h4>F. Ciclo de vida y consulta</h4>
+  <a href="#cu-22"><span class="n">22</span>Dar de baja un equipo</a>
+  <a href="#cu-23"><span class="n">23</span>Hoja de vida desde la tarea o el QR</a>
+  <a href="#cu-24"><span class="n">24</span>Desde el celular</a>
+  <h4>Cierre</h4>
+  <a href="#matriz"><span class="n">&middot;</span>Matriz de resultados</a>
+</nav>
+
+<main class="main">
+
+<section class="block" id="inicio" style="margin-top:0">
+  <div class="hero">
+    <div class="eyebrow">ECOREX &middot; Sistema de Tareas &middot; M&oacute;dulo Mantenimientos</div>
+    <h1>Manual de usuario: equipos, hojas de vida y mantenimientos</h1>
+    <p>El m&oacute;dulo lleva la <b>hoja de vida</b> de cada equipo, propio o de un cliente: su ficha t&eacute;cnica configurable, su historial de intervenciones, d&oacute;nde est&aacute; f&iacute;sicamente (custodia) y sus mantenimientos programados. Toda falla, recepci&oacute;n, recogida o preventivo se convierte en una <b>actividad</b> que cae al tablero de mantenimientos y avanza por un <b>flujo de proceso</b> con sus formularios; al cerrarse, el resultado vuelve solo a la hoja de vida.</p>
+    <p>Cada pantalla de este manual es una <b>captura real</b> del m&oacute;dulo (el HTML de la aplicaci&oacute;n congelado, con sus estilos), no un dibujo. Los n&uacute;meros rojos <span class="m">1</span> se&ntilde;alan los controles que se usan en cada paso; pase el cursor por la leyenda para resaltarlos y haga clic en una pantalla para verla en grande. Los datos son de demostraci&oacute;n y los nombres de personas son ficticios.</p>
+    <div class="stats">
+      <div class="stat"><b>24</b><span>casos de uso corridos en la aplicaci&oacute;n</span></div>
+      <div class="stat ok"><b>23</b><span>PASAN (corrida 3, 07 dic 2026)</span></div>
+      <div class="stat warn"><b>1</b><span>PARCIAL: CU-14, doble decisi&oacute;n en compuertas (n&uacute;cleo)</span></div>
+      <div class="stat bad"><b>0</b><span>FALLAN</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="conceptos">
+  <h2>Conceptos clave</h2>
+  <p class="lead">Seis ideas bastan para entender todo el m&oacute;dulo.</p>
+  <div class="grid2">
+    <div class="card"><h3>Equipo propio o de cliente</h3><p>Un equipo es de la propia empresa (sale como <b>Propio</b>) o pertenece a un tercero del Directorio. La grilla los separa y los agrupa por cliente; los casos de uso de este manual indican siempre a cu&aacute;l aplican.</p></div>
+    <div class="card"><h3>Tipo de equipo (estructura)</h3><p>Cada tipo define la ficha t&eacute;cnica: secciones de campos, tablas din&aacute;micas y bloques reutilizables de la biblioteca, m&aacute;s su animaci&oacute;n y color. Se configura sin c&oacute;digo.</p></div>
+    <div class="card"><h3>Hoja de vida</h3><p>La ficha del equipo con sus pesta&ntilde;as: <b>Ficha t&eacute;cnica</b>, <b>Tablas</b>, <b>Historial</b> (intervenciones), <b>Custodia</b> (movimientos con actas) y <b>Programaci&oacute;n</b> (preventivos y actividades en curso).</p></div>
+    <div class="card"><h3>Custodia: d&oacute;nde est&aacute; el equipo</h3>
+      <div class="flowline"><span>En sitio</span><i>&rarr;</i><span>Por recoger</span><i>&rarr;</i><span>En taller</span><i>&rarr;</i><span>Listo para entregar</span><i>&rarr;</i><span>En sitio</span></div>
+      <p>Cada cambio queda en la pesta&ntilde;a Custodia con qui&eacute;n entreg&oacute; o recibi&oacute; y el <b>comprobante</b> (la impresi&oacute;n del acta con la firma).</p></div>
+    <div class="card"><h3>Actividad, tablero y flujo</h3><p>Fallas, recepciones y preventivos crean una actividad en el tablero <b>MANTENIMIENTOS</b> con el flujo del concepto configurado:</p>
+      <div class="flowline"><span>Asignar t&eacute;cnico</span><i>&rarr;</i><span>Diagnosticar</span><i>&rarr;</i><span>&iquest;Se repara?</span><i>&rarr;</i><span>Reparar</span><i>&rarr;</i><span>Entregar y cerrar</span></div>
+      <p>Las recogidas usan su propio concepto: una tarea aparte <b>Recoger equipo</b>.</p></div>
+    <div class="card"><h3>Formularios y actas</h3><p>Cada paso pide su formulario (asignaci&oacute;n, diagn&oacute;stico, informe t&eacute;cnico, acta de recepci&oacute;n <code>MTTO-REC</code>, acta de entrega <code>MTTO-ENT</code>). Al cerrar la actividad, el m&oacute;dulo lee esos formularios y actualiza la hoja de vida: horas, costo, t&eacute;cnico, estado y custodia.</p></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Actores</h3>
+    <ul>
+      <li><b>Administrador</b>: configura tipos de equipo, bloques, campos de la grilla y los conceptos de mantenimiento y recogida.</li>
+      <li><b>Coordinador</b>: recibe las actividades nuevas, asigna el t&eacute;cnico y programa recogidas y preventivos.</li>
+      <li><b>T&eacute;cnico</b>: diagnostica, repara y llena el informe t&eacute;cnico; reporta fallas desde la hoja de vida.</li>
+      <li><b>Recepci&oacute;n</b>: recibe y entrega equipos en el taller con sus actas firmadas.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="block" id="pantalla">
+  <h2>Recorrido de la pantalla</h2>
+  <p class="lead">Men&uacute; <b>Sistema &middot; Mantenimientos &rarr; Equipos</b>. La pantalla principal es la grilla de equipos con sus indicadores.</p>
+  <figure class="cap" data-cap="s01-grilla">
+    <ul class="leg">
+      <li data-n="1"><b>Nuevo equipo</b>: asistente de alta (propio o de cliente).</li>
+      <li data-n="2"><b>Recibir equipo</b>: un equipo llega al taller con su acta.</li>
+      <li data-n="3"><b>Programar mantenimiento</b>: preventivos de uno o varios equipos.</li>
+      <li data-n="4"><b>Configuraci&oacute;n</b> del m&oacute;dulo (solo administradores).</li>
+      <li data-n="5">Indicadores: equipos por estado, en taller, por recoger, costo de intervenciones.</li>
+      <li data-n="6">Filtros r&aacute;pidos (cliente, tipo, estado, <b>custodia</b>, criticidad, responsable).</li>
+      <li data-n="7">Vista de <b>tarjetas</b> o lista.</li>
+      <li data-n="8"><b>Agrupar</b> por cliente, tipo o estado.</li>
+      <li data-n="9"><b>Exportar Excel</b> con los filtros aplicados.</li>
+      <li data-n="10">Filtros avanzados y columnas.</li>
+    </ul>
+  </figure>
+  <div class="grid2" style="margin-top:12px">
+    <figure class="cap" data-cap="s02-tarjetas"><figcaption>Vista de tarjetas: cada equipo con su animaci&oacute;n, estado y custodia.</figcaption></figure>
+    <figure class="cap" data-cap="s03-agrupar"><figcaption>Agrupado por cliente: los equipos propios y los de cada tercero por separado.</figcaption></figure>
+  </div>
+</section>
+
+<section class="block" id="configuracion">
+  <h2>Configuraci&oacute;n inicial (una vez por empresa)</h2>
+  <p class="lead">Bot&oacute;n <span class="k">Configuraci&oacute;n</span> de la grilla. Cuatro secciones: estructuras de equipo, biblioteca de bloques, campos de la grilla y programaci&oacute;n. El detalle de c&oacute;mo crear un tipo est&aacute; en el <a href="#cu-01">CU-01</a>.</p>
+  <figure class="cap" data-cap="s34-config-programacion">
+    <ul class="leg">
+      <li data-n="1"><b>Programaci&oacute;n</b>: a qu&eacute; tablero y flujo caen las actividades.</li>
+      <li data-n="2"><b>Concepto de mantenimientos</b>: fallas, recepciones y preventivos (flujo, tablero y columna salen del concepto).</li>
+      <li data-n="3"><b>Concepto de recogida</b>: la tarea aparte &laquo;Recoger equipo&raquo; con su acta obligatoria.</li>
+    </ul>
+  </figure>
+  <div class="note blue">Los conceptos, sus flujos y formularios se crean con las herramientas que ya existen (Conceptos, dise&ntilde;ador de flujos, dise&ntilde;ador de formularios). El m&oacute;dulo solo los elige aqu&iacute;; no se programa nada.</div>
+  <figure class="cap" data-cap="s33-config-grilla">
+    <ul class="leg">
+      <li data-n="1"><b>Campos de la grilla</b>: campos a medida de todos los equipos.</li>
+      <li data-n="2">Lista de campos; los marcados como columna salen en la grilla y en los filtros.</li>
+    </ul>
+  </figure>
+</section>
+
+<section class="block" id="seccion-a">
+  <h2>A. Alta y ficha del equipo</h2>
+  <p class="lead">Del tipo de equipo a la hoja de vida completa.</p>
+
+  <article class="cu" id="cu-01" data-equipo="propio cliente">
+    <div class="cu-head"><span class="cu-id">CU-01</span><div><h3>Crear un tipo de equipo con secciones de biblioteca y una tabla din&aacute;mica</h3>
+      <div class="cu-meta"><span class="pill gray">Administrador</span><span class="pill violet">Configuraci&oacute;n</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> el tipo aparece en el asistente con sus secciones y su ilustraci&oacute;n.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h8/1">H8 &middot; paso 1</a></div>
+    <ol class="steps">
+      <li><p>En <span class="k">Configuraci&oacute;n</span> &rarr; <b>Estructuras de equipo</b>, pulse <span class="k">Nuevo tipo de equipo</span> (al final de la lista de tipos) o elija uno existente. Defina nombre, frecuencia sugerida de preventivo, color y el icono animado.</p>
+        <figure class="cap" data-cap="s30-config-tipo">
+          <ul class="leg">
+            <li data-n="1">Secci&oacute;n <b>Estructuras de equipo</b>.</li>
+            <li data-n="2">Tipos existentes, con su animaci&oacute;n en miniatura.</li>
+            <li data-n="3">Nombre del tipo, frecuencia sugerida y marcas/modelos.</li>
+            <li data-n="4">Color del tipo.</li>
+            <li data-n="5">Icono animado: 25 ilustraciones.</li>
+          </ul>
+        </figure></li>
+      <li><p>Baje a <b>Estructura de la ficha t&eacute;cnica</b>: agregue secciones de campos, una <b>tabla din&aacute;mica</b> o asocie un bloque de la biblioteca. Un bloque vinculado se edita una vez para todos los tipos que lo usan; con el bot&oacute;n de copia se desvincula y queda propio de este tipo.</p>
+        <figure class="cap" data-cap="s31-config-secciones">
+          <ul class="leg">
+            <li data-n="1">Bloque <b>vinculado</b> de la biblioteca.</li>
+            <li data-n="2">&laquo;Usado en&raquo;: los tipos que comparten ese bloque.</li>
+            <li data-n="3">Secci&oacute;n propia del tipo, con sus campos (tipo, unidad, obligatorio, columna en la grilla).</li>
+          </ul>
+        </figure></li>
+      <li><p>En <b>Biblioteca de bloques</b> se mantienen los bloques reutilizables (por ejemplo &laquo;Placa el&eacute;ctrica&raquo; o &laquo;Componentes y repuestos&raquo;).</p>
+        <figure class="cap" data-cap="s32-config-biblioteca">
+          <ul class="leg">
+            <li data-n="1">Secci&oacute;n <b>Biblioteca de bloques</b>.</li>
+            <li data-n="2">Bloques disponibles (de campos o de tabla).</li>
+            <li data-n="3">Campos o columnas del bloque.</li>
+            <li data-n="4">Aviso: cambiar el bloque afecta a todos los tipos vinculados.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-02" data-equipo="propio">
+    <div class="cu-head"><span class="cu-id">CU-02</span><div><h3>Registrar un equipo propio con el asistente</h3>
+      <div class="cu-meta"><span class="pill gray">Administrador</span><span class="pill blue">Equipo propio</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> queda con c&oacute;digo EQ-NNNN, estado Operativo y sale en la grilla como &laquo;Propio&raquo;.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h8/6">H8 &middot; paso 6</a></div>
+    <ol class="steps">
+      <li><p>Pulse <span class="k">Nuevo equipo</span>. En el primer paso elija <span class="m">1</span> <b>Equipo de la propia empresa</b> y <span class="m">4</span> <span class="k">Continuar</span>.</p>
+        <figure class="cap" data-cap="s04-asistente-cliente" data-marks="1,4">
+          <ul class="leg"><li data-n="1">Equipo propio.</li><li data-n="4">Continuar.</li></ul>
+        </figure></li>
+      <li><p>Elija el <b>tipo de equipo</b>; el asistente usar&aacute; su estructura para la ficha t&eacute;cnica.</p>
+        <figure class="cap" data-cap="s05-asistente-tipo">
+          <ul class="leg"><li data-n="1">Tipo de equipo con su animaci&oacute;n.</li><li data-n="2">Continuar.</li></ul>
+        </figure></li>
+      <li><p>Llene los datos (nombre, marca, modelo, serial, ubicaci&oacute;n, criticidad, responsable) y pulse <span class="k">Crear equipo</span>. Se abre su hoja de vida.</p>
+        <figure class="cap" data-cap="s06-asistente-ficha">
+          <ul class="leg"><li data-n="1">Datos del equipo; marca y modelo sugeridos por el tipo.</li><li data-n="3">Crear equipo.</li></ul>
+        </figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-03" data-equipo="cliente">
+    <div class="cu-head"><span class="cu-id">CU-03</span><div><h3>Registrar un equipo de cliente</h3>
+      <div class="cu-meta"><span class="pill gray">Recepci&oacute;n</span><span class="pill violet">Equipo de cliente</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> el equipo queda ligado al cliente del Directorio y la grilla lo agrupa por cliente.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h4/3">H4 &middot; paso 3</a></div>
+    <ol class="steps">
+      <li><p>En el asistente, busque el tercero <span class="m">3</span> y elija su tarjeta <span class="m">2</span>. Si no existe en el Directorio, cr&eacute;elo primero all&iacute;.</p>
+        <figure class="cap" data-cap="s04-asistente-cliente" data-marks="2,3,4">
+          <ul class="leg"><li data-n="2">Cliente del Directorio.</li><li data-n="3">Buscador de terceros.</li><li data-n="4">Continuar.</li></ul>
+        </figure></li>
+      <li><p>Siga con el tipo y los datos como en el <a href="#cu-02">CU-02</a>. En la grilla, <span class="k">Agrupar</span> por cliente muestra el equipo bajo su due&ntilde;o.</p>
+        <figure class="cap" data-cap="s03-agrupar"><figcaption>Grilla agrupada por cliente.</figcaption></figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-04" data-equipo="propio cliente">
+    <div class="cu-head"><span class="cu-id">CU-04</span><div><h3>Editar la ficha t&eacute;cnica y llenar una tabla din&aacute;mica</h3>
+      <div class="cu-meta"><span class="pill gray">T&eacute;cnico</span><span class="pill blue">Propio</span><span class="pill violet">Cliente</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> valores y filas persisten; las f&oacute;rmulas se recalculan.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h8/11">H8 &middot; paso 11</a></div>
+    <ol class="steps">
+      <li><p>Abra el equipo desde la grilla. La cabecera de la hoja de vida re&uacute;ne todas las acciones del equipo.</p>
+        <figure class="cap" data-cap="s07-ficha-tecnica">
+          <ul class="leg">
+            <li data-n="1"><b>Editar ficha</b>.</li>
+            <li data-n="2"><b>Reportar falla</b> (<a href="#cu-11">CU-11</a>).</li>
+            <li data-n="3"><b>Recibir en taller</b> (<a href="#cu-08">CU-08</a>).</li>
+            <li data-n="4"><b>Programar recogida</b> (<a href="#cu-10">CU-10</a>).</li>
+            <li data-n="5">Custodia actual: d&oacute;nde est&aacute; el equipo.</li>
+            <li data-n="6"><b>Duplicar</b> (<a href="#cu-05">CU-05</a>).</li>
+            <li data-n="7"><b>Eliminar</b> (<a href="#cu-22">CU-22</a>).</li>
+            <li data-n="8"><b>Animaci&oacute;n</b> del equipo (<a href="#cu-06">CU-06</a>).</li>
+            <li data-n="9">Pesta&ntilde;as de la hoja de vida.</li>
+            <li data-n="10">Etiqueta con QR (<a href="#cu-23">CU-23</a>).</li>
+            <li data-n="11">Estado del equipo.</li>
+          </ul>
+        </figure></li>
+      <li><p>Pulse <span class="k">Editar ficha</span>, cambie los valores y <span class="k">Guardar</span>.</p>
+        <figure class="cap" data-cap="s15-editar-ficha">
+          <ul class="leg"><li data-n="1">Guardar.</li><li data-n="2">Campos editables de la estructura del tipo.</li></ul>
+        </figure></li>
+      <li><p>En la pesta&ntilde;a <b>Tablas</b> agregue filas a la tabla din&aacute;mica (componentes, repuestos). Las columnas calculadas se recalculan solas.</p>
+        <figure class="cap" data-cap="s08-ficha-tablas">
+          <ul class="leg"><li data-n="1">Pesta&ntilde;a Tablas.</li><li data-n="2">Tabla din&aacute;mica con sus filas.</li></ul>
+        </figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-05" data-equipo="propio">
+    <div class="cu-head"><span class="cu-id">CU-05</span><div><h3>Duplicar un equipo (lote de equipos iguales)</h3>
+      <div class="cu-meta"><span class="pill gray">Administrador</span><span class="pill blue">Equipo propio</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> nuevo c&oacute;digo; copia campos, tablas e ilustraci&oacute;n; historial vac&iacute;o.</div>
+    <ol class="steps">
+      <li><p>En la hoja de vida pulse <span class="m">6</span> <span class="k">Duplicar</span>. El duplicado se crea al instante y se abre su hoja de vida para ajustar serial y ubicaci&oacute;n.</p>
+        <figure class="cap" data-cap="s07-ficha-tecnica" data-marks="6"><ul class="leg"><li data-n="6">Duplicar.</li></ul></figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-06" data-equipo="propio cliente">
+    <div class="cu-head"><span class="cu-id">CU-06</span><div><h3>Elegir la animaci&oacute;n y el color de un equipo</h3>
+      <div class="cu-meta"><span class="pill gray">Administrador</span><span class="pill blue">Propio</span><span class="pill violet">Cliente</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> la hoja de vida y la grilla muestran la animaci&oacute;n elegida; &laquo;Usar la del tipo&raquo; la restablece.</div>
+    <ol class="steps">
+      <li><p>En la hoja de vida pulse <span class="m">8</span> <span class="k">Animaci&oacute;n</span>.</p>
+        <figure class="cap" data-cap="s07-ficha-tecnica" data-marks="8"><ul class="leg"><li data-n="8">Animaci&oacute;n.</li></ul></figure></li>
+      <li><p>Elija el color y una de las 25 ilustraciones; la vista previa se mueve como en la ficha. <span class="k">Guardar</span>, o <span class="k">Usar la del tipo</span> para volver a la del tipo de equipo.</p>
+        <figure class="cap" data-cap="s12-animacion"><figcaption>Galer&iacute;a de animaciones con vista previa y paleta de colores.</figcaption></figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-07" data-equipo="propio cliente">
+    <div class="cu-head"><span class="cu-id">CU-07</span><div><h3>Buscar, filtrar, agrupar y exportar</h3>
+      <div class="cu-meta"><span class="pill gray">Coordinador</span><span class="pill blue">Propio</span><span class="pill violet">Cliente</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> filtros combinables; el total y los indicadores cuadran con la lista.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h8/12">H8 &middot; paso 12</a></div>
+    <ol class="steps">
+      <li><p>Combine el buscador y los filtros r&aacute;pidos <span class="m">6</span> (por ejemplo Custodia = En taller). Los indicadores <span class="m">5</span> se recalculan con la lista filtrada. <span class="m">8</span> agrupa y <span class="m">9</span> exporta a Excel lo que se ve.</p>
+        <figure class="cap" data-cap="s01-grilla" data-marks="5,6,7,8,9,10">
+          <ul class="leg"><li data-n="5">Indicadores.</li><li data-n="6">Filtro de custodia.</li><li data-n="7">Tarjetas.</li><li data-n="8">Agrupar.</li><li data-n="9">Exportar Excel.</li><li data-n="10">Filtros avanzados.</li></ul>
+        </figure></li>
+    </ol>
+  </article>
+</section>
+
+<section class="block" id="seccion-b">
+  <h2>B. Recepci&oacute;n de equipos</h2>
+  <p class="lead">El equipo llega al taller (lo trae el cliente) o se recoge en su sede. En los dos casos queda un acta con firma y nace la actividad al coordinador.</p>
+
+  <article class="cu" id="cu-08" data-equipo="cliente propio">
+    <div class="cu-head"><span class="cu-id">CU-08</span><div><h3>Recibir en el taller un equipo ya registrado</h3>
+      <div class="cu-meta"><span class="pill gray">Recepci&oacute;n</span><span class="pill violet">Equipo de cliente</span><span class="pill blue">Tambi&eacute;n propio</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> acta de recepci&oacute;n (fecha y hora, qui&eacute;n entrega, estado f&iacute;sico, accesorios, firma); el equipo queda &laquo;En taller&raquo; y nace la actividad al coordinador.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h1/1">H1 &middot; paso 1</a></div>
+    <ol class="steps">
+      <li><p>En la grilla pulse <span class="k">Recibir equipo</span> (o <span class="k">Recibir en taller</span> en la hoja de vida). Busque el equipo por c&oacute;digo, serial o cliente y el&iacute;jalo.</p>
+        <figure class="cap" data-cap="s16-recibir-buscar">
+          <ul class="leg"><li data-n="1">Buscar el equipo.</li><li data-n="2">Resultado: c&oacute;digo, equipo y cliente.</li><li data-n="3">&laquo;Es un equipo nuevo&raquo; (<a href="#cu-09">CU-09</a>).</li></ul>
+        </figure></li>
+      <li><p>Escriba el motivo, el tipo de trabajo y el detalle, y pulse <span class="k">Recibir en el taller</span>.</p>
+        <figure class="cap" data-cap="s17-recibir-datos">
+          <ul class="leg"><li data-n="1">Motivo (ser&aacute; el t&iacute;tulo de la actividad).</li><li data-n="2">Tipo de trabajo.</li><li data-n="3">Detalle.</li><li data-n="4">Recibir en el taller.</li></ul>
+        </figure></li>
+      <li><p>Se abre el <b>acta de recepci&oacute;n</b> (formulario <code>MTTO-REC</code>) dentro del mismo modal.</p>
+        <figure class="cap" data-cap="s18-acta-recepcion">
+          <ul class="leg"><li data-n="1">Fecha y hora de recepci&oacute;n.</li><li data-n="2">Qui&eacute;n entrega.</li><li data-n="3">Estado f&iacute;sico.</li><li data-n="4">Accesorios recibidos.</li><li data-n="5">Enviar el acta.</li><li data-n="6">Llenar el acta despu&eacute;s.</li></ul>
+        </figure></li>
+      <li><p>Quien entrega firma en pantalla; <span class="k">Guardar firma</span> y <span class="k">Enviar</span>.</p>
+        <figure class="cap" data-cap="s18b-acta-firma">
+          <ul class="leg"><li data-n="1">Firma de quien entrega.</li><li data-n="2">Guardar firma.</li><li data-n="3">Enviar.</li></ul>
+        </figure></li>
+      <li><p>Confirmaci&oacute;n: el equipo qued&oacute; <b>En taller</b>, la actividad naci&oacute; en el tablero y el comprobante est&aacute; listo.</p>
+        <figure class="cap" data-cap="s19-recibido">
+          <ul class="leg"><li data-n="1">Equipo recibido con su acta.</li><li data-n="2">Actividad creada en el tablero.</li><li data-n="3">Comprobante con firma.</li></ul>
+        </figure></li>
+      <li><p>La pesta&ntilde;a <b>Custodia</b> guarda el movimiento con su acta y comprobante.</p>
+        <figure class="cap" data-cap="s10-ficha-custodia">
+          <ul class="leg"><li data-n="1">Custodia actual: En taller.</li><li data-n="2">Entregar (<a href="#cu-17">CU-17</a>).</li><li data-n="3">Pesta&ntilde;a Custodia.</li><li data-n="4">Movimientos: fecha, de &rarr; a, persona, observaci&oacute;n.</li><li data-n="5">Comprobante.</li><li data-n="6">Actividad ligada.</li></ul>
+        </figure></li>
+      <li><p>El <b>comprobante</b> es la impresi&oacute;n del acta con la firma; <span class="k">Imprimir / PDF</span> lo guarda o lo imprime.</p>
+        <figure class="cap" data-cap="s44-comprobante">
+          <ul class="leg"><li data-n="1">Acta de recepci&oacute;n.</li><li data-n="2">Fecha y hora.</li><li data-n="3">Estado f&iacute;sico.</li><li data-n="4">Firma.</li><li data-n="5">Imprimir / PDF.</li></ul>
+        </figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-09" data-equipo="cliente">
+    <div class="cu-head"><span class="cu-id">CU-09</span><div><h3>Recibir un equipo de cliente que no existe todav&iacute;a</h3>
+      <div class="cu-meta"><span class="pill gray">Recepci&oacute;n</span><span class="pill violet">Equipo de cliente</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> se registra en la misma recepci&oacute;n y queda &laquo;En taller&raquo; con su acta.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h4/1">H4 &middot; paso 1</a></div>
+    <ol class="steps">
+      <li><p>En <span class="k">Recibir equipo</span> pulse <span class="m">3</span> <b>Es un equipo nuevo</b>.</p>
+        <figure class="cap" data-cap="s16-recibir-buscar" data-marks="3"><ul class="leg"><li data-n="3">Es un equipo nuevo.</li></ul></figure></li>
+      <li><p>Se abre el asistente de alta (<a href="#cu-03">CU-03</a>): cliente, tipo y datos. Al crear el equipo, la recepci&oacute;n contin&uacute;a sola con el motivo y el acta (pasos 2 a 5 del <a href="#cu-08">CU-08</a>).</p></li>
+      <li><p>Si quien entrega no puede esperar, use <span class="m">6</span> <b>Llenar el acta despu&eacute;s</b>: el equipo queda En taller y la pesta&ntilde;a Custodia muestra <span class="k">Llenar acta</span> en el movimiento.</p>
+        <figure class="cap" data-cap="s18-acta-recepcion" data-marks="6"><ul class="leg"><li data-n="6">Llenar el acta despu&eacute;s.</li></ul></figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-10" data-equipo="cliente propio">
+    <div class="cu-head"><span class="cu-id">CU-10</span><div><h3>Programar la recogida de un equipo en la sede del cliente</h3>
+      <div class="cu-meta"><span class="pill gray">Coordinador</span><span class="pill violet">Equipo de cliente</span><span class="pill blue">Tambi&eacute;n propio</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> actividad &laquo;Recoger equipo&raquo; asignada; al recogerlo se llena el acta y el equipo pasa a &laquo;En taller&raquo; con su actividad de reparaci&oacute;n.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h3/1">H3 &middot; paso 1</a></div>
+    <ol class="steps">
+      <li><p>En la hoja de vida pulse <span class="k">Programar recogida</span>. Indique el motivo, la fecha, el tipo de trabajo, el responsable y las indicaciones para quien recoge.</p>
+        <figure class="cap" data-cap="s22-programar-recogida">
+          <ul class="leg"><li data-n="1">Motivo.</li><li data-n="2">Fecha de la recogida.</li><li data-n="3">Tipo de trabajo.</li><li data-n="4">Responsable (vac&iacute;o = el coordinador asigna).</li><li data-n="5">Indicaciones.</li><li data-n="6">Programar recogida.</li></ul>
+        </figure></li>
+      <li><p>El equipo pasa a <b>Por recoger</b> y nace la tarea <b>Recoger equipo</b> en el tablero, con el flujo del concepto de recogida.</p>
+        <figure class="cap" data-cap="s40-tablero" data-marks="1,2,3">
+          <ul class="leg"><li data-n="1">Tablero MANTENIMIENTOS.</li><li data-n="2">Columna inicial.</li><li data-n="3">Tarjeta de la actividad.</li></ul>
+        </figure></li>
+      <li><p>Quien recoge abre la tarea y, en <b>Formularios</b>, diligencia el acta <code>MTTO-REC</code> con la firma de quien entrega en la sede (igual que en la recepci&oacute;n). Al enviarla, el flujo termina.</p></li>
+      <li><p>Al cerrarse la tarea, la hoja de vida registra <b>Recogido en sitio</b> (Por recoger &rarr; En taller), con la persona y el comprobante, registrado por &laquo;Flujo de la tarea&raquo;, y nace la actividad de reparaci&oacute;n.</p>
+        <figure class="cap" data-cap="s10b-custodia-recogida">
+          <ul class="leg"><li data-n="1">Recogido en sitio, con el acta.</li><li data-n="2">Recogida programada.</li><li data-n="3">Comprobante.</li><li data-n="4">Custodia actual.</li></ul>
+        </figure></li>
+    </ol>
+    <div class="note blue">Si la tarea de recogida se cierra sin acta, el m&oacute;dulo la marca como &laquo;Recogida cancelada&raquo; y el equipo vuelve a En sitio.</div>
+  </article>
+</section>
+
+<section class="block" id="seccion-c">
+  <h2>C. Flujo del coordinador y reparaci&oacute;n</h2>
+  <p class="lead">Toda actividad de mantenimiento recorre el mismo flujo en el tablero. Cada paso exige su formulario antes de avanzar.</p>
+
+  <article class="cu" id="cu-11" data-equipo="propio">
+    <div class="cu-head"><span class="cu-id">CU-11</span><div><h3>Reportar una falla de un equipo propio desde su hoja de vida</h3>
+      <div class="cu-meta"><span class="pill gray">T&eacute;cnico</span><span class="pill blue">Equipo propio</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> correctivo en el historial, equipo &laquo;En observaci&oacute;n&raquo; y actividad en el tablero en el paso del coordinador.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h2/1">H2 &middot; paso 1</a> <a href="simulador.html#h7/4">H7 &middot; paso 4</a></div>
+    <ol class="steps">
+      <li><p>En la hoja de vida pulse <span class="k">Reportar falla</span>. El formulario aparece en la pesta&ntilde;a Historial.</p>
+        <figure class="cap" data-cap="s13-reportar-falla">
+          <ul class="leg"><li data-n="1">Fecha.</li><li data-n="2">Tipo (Correctivo).</li><li data-n="3">T&iacute;tulo de la falla.</li><li data-n="4">Dejar el equipo en estado...</li><li data-n="5">Crear la actividad en el tablero.</li><li data-n="6">Guardar en el historial.</li></ul>
+        </figure></li>
+      <li><p>La actividad aparece en el tablero <b>MANTENIMIENTOS</b>, en el paso <b>Asignar t&eacute;cnico</b> del coordinador.</p>
+        <figure class="cap" data-cap="s40-tablero">
+          <ul class="leg"><li data-n="1">Tablero.</li><li data-n="2">Por programar.</li><li data-n="3">Tarjeta.</li><li data-n="4">En ejecuci&oacute;n.</li><li data-n="5">Vistas Tablero, Lista, Calendario, Gantt.</li><li data-n="6">Nueva actividad.</li></ul>
+        </figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-12" data-equipo="propio cliente">
+    <div class="cu-head"><span class="cu-id">CU-12</span><div><h3>El coordinador asigna el t&eacute;cnico desde el flujo</h3>
+      <div class="cu-meta"><span class="pill gray">Coordinador</span><span class="pill blue">Propio</span><span class="pill violet">Cliente</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> el t&eacute;cnico elegido en el formulario queda encargado del paso siguiente.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h1/7">H1 &middot; paso 7</a> <a href="simulador.html#h2/4">H2 &middot; paso 4</a> <a href="simulador.html#h3/10">H3 &middot; paso 10</a> <a href="simulador.html#h6/9">H6 &middot; paso 9</a> <a href="simulador.html#h7/5">H7 &middot; paso 5</a></div>
+    <ol class="steps">
+      <li><p>Abra la actividad desde el tablero. El detalle muestra el flujo con el paso actual.</p>
+        <figure class="cap" data-cap="s41-tarea-flujo">
+          <ul class="leg"><li data-n="1">Actividad.</li><li data-n="2">Asignar t&eacute;cnico (coordinador).</li><li data-n="3">Diagnosticar (paso actual).</li><li data-n="4">Compuerta &iquest;Se repara?</li><li data-n="5">Enlace a la hoja de vida.</li><li data-n="6">Formularios de la actividad.</li><li data-n="7">Mover de columna.</li></ul>
+        </figure></li>
+      <li><p>En <b>Formularios</b>, diligencie &laquo;Asignaci&oacute;n del coordinador&raquo; eligiendo el t&eacute;cnico y env&iacute;e. El paso <b>Diagnosticar</b> queda a cargo del t&eacute;cnico elegido.</p>
+        <figure class="cap" data-cap="s42-tarea-formularios" data-marks="1,2">
+          <ul class="leg"><li data-n="1">Pesta&ntilde;a Formularios.</li><li data-n="2">Asignaci&oacute;n del coordinador: finalizada.</li></ul>
+        </figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-13" data-equipo="propio cliente">
+    <div class="cu-head"><span class="cu-id">CU-13</span><div><h3>El t&eacute;cnico diagnostica y llena el formulario de diagn&oacute;stico</h3>
+      <div class="cu-meta"><span class="pill gray">T&eacute;cnico</span><span class="pill blue">Propio</span><span class="pill violet">Cliente</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> el formulario es obligatorio al llegar al paso (hallazgos, repuestos, costo estimado).</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h1/11">H1 &middot; paso 11</a> <a href="simulador.html#h2/8">H2 &middot; paso 8</a></div>
+    <ol class="steps">
+      <li><p>El formulario del paso aparece pendiente; pulse <span class="k">Diligenciar</span>.</p>
+        <figure class="cap" data-cap="s42-tarea-formularios" data-marks="3,4">
+          <ul class="leg"><li data-n="3">Diagn&oacute;stico t&eacute;cnico &middot; Paso: Diagnosticar (pendiente).</li><li data-n="4">Diligenciar.</li></ul>
+        </figure></li>
+      <li><p>Registre hallazgos, causa, concepto, repuestos y mano de obra; adjunte fotos y elija la decisi&oacute;n. <span class="k">Enviar</span> completa el paso.</p>
+        <figure class="cap" data-cap="s43-form-diagnostico" data-marks="1,2,3,4,6">
+          <ul class="leg"><li data-n="1">Diagn&oacute;stico t&eacute;cnico.</li><li data-n="2">Hallazgos (obligatorio).</li><li data-n="3">Concepto: reparable o no.</li><li data-n="4">Repuestos requeridos: subtotal calculado.</li><li data-n="6">Enviar.</li></ul>
+        </figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-14" data-equipo="cliente">
+    <div class="cu-head"><span class="cu-id">CU-14</span><div><h3>Compuerta: equipo que requiere aprobaci&oacute;n de la cotizaci&oacute;n</h3>
+      <div class="cu-meta"><span class="pill gray">Coordinador</span><span class="pill violet">Equipo de cliente</span><span class="pill warn">PARCIAL</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> el flujo decide &laquo;Aprobada / Rechazada&raquo;; rechazada va a entrega sin reparar.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h1/14">H1 &middot; paso 14</a> <a href="simulador.html#h2/10">H2 &middot; paso 10</a></div>
+    <ol class="steps">
+      <li><p>La decisi&oacute;n del diagn&oacute;stico <span class="m">5</span> alimenta la compuerta <b>&iquest;Se repara?</b>: <b>Reparar</b> sigue al paso Reparar; <b>No reparable</b> salta a Entregar y cerrar.</p>
+        <figure class="cap" data-cap="s43b-form-decision" data-marks="3,5,6"><ul class="leg"><li data-n="3">Concepto del t&eacute;cnico.</li><li data-n="5">Decisi&oacute;n: Reparar o No reparable.</li><li data-n="6">Enviar.</li></ul></figure>
+        <figure class="cap" data-cap="s41-tarea-flujo" data-marks="3,4"><ul class="leg"><li data-n="3">Diagnosticar.</li><li data-n="4">Compuerta &iquest;Se repara?</li></ul></figure></li>
+    </ol>
+    <div class="note">Parcial: las dos ramas funcionan, pero el motor pide la decisi&oacute;n dos veces (E2, n&uacute;cleo de flujos). La aprobaci&oacute;n del cliente se cablea con un nodo de decisi&oacute;n y la p&aacute;gina <code>/d/{token}</code>.</div>
+  </article>
+
+  <article class="cu" id="cu-15" data-equipo="propio cliente">
+    <div class="cu-head"><span class="cu-id">CU-15</span><div><h3>El t&eacute;cnico repara y llena el informe t&eacute;cnico</h3>
+      <div class="cu-meta"><span class="pill gray">T&eacute;cnico</span><span class="pill blue">Propio</span><span class="pill violet">Cliente</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> el informe t&eacute;cnico (trabajo, repuestos, horas, costo) es obligatorio para terminar el paso.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h1/15">H1 &middot; paso 15</a> <a href="simulador.html#h5/7">H5 &middot; paso 7</a></div>
+    <ol class="steps">
+      <li><p>En el paso <b>Reparar</b>, el formulario &laquo;Informe t&eacute;cnico&raquo; aparece pendiente en <b>Formularios</b>, igual que el diagn&oacute;stico (<a href="#cu-13">CU-13</a>). Registre el trabajo realizado, las horas, el costo y el estado final del equipo, y env&iacute;e.</p></li>
+      <li><p>El flujo pasa a <b>Entregar y cerrar</b>; la tarjeta avanza de columna en el tablero.</p></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-16" data-equipo="propio cliente">
+    <div class="cu-head"><span class="cu-id">CU-16</span><div><h3>La reparaci&oacute;n vuelve a la hoja de vida</h3>
+      <div class="cu-meta"><span class="pill gray">Sistema</span><span class="pill blue">Propio</span><span class="pill violet">Cliente</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> al cerrar la actividad queda la intervenci&oacute;n con costo, horas y t&eacute;cnico, y el equipo Operativo.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h1/18">H1 &middot; paso 18</a> <a href="simulador.html#h5/8">H5 &middot; paso 8</a></div>
+    <ol class="steps">
+      <li><p>No hay que hacer nada: al cerrarse la actividad, el m&oacute;dulo lee el informe t&eacute;cnico y completa la intervenci&oacute;n en el <b>Historial</b> (una sola vez por actividad).</p>
+        <figure class="cap" data-cap="s09-ficha-historial"><ul class="leg"><li data-n="1">Pesta&ntilde;a Historial: intervenciones con costo, horas y t&eacute;cnico.</li></ul></figure></li>
+      <li><p>Mientras la actividad est&aacute; abierta, la pesta&ntilde;a <b>Programaci&oacute;n</b> muestra en qu&eacute; paso va y qui&eacute;n la tiene.</p>
+        <figure class="cap" data-cap="s11b-ficha-actividades">
+          <ul class="leg"><li data-n="1">Actividad (abre la tarea).</li><li data-n="2">Paso actual y su encargado.</li><li data-n="3">Actividades del equipo.</li></ul>
+        </figure></li>
+    </ol>
+  </article>
+</section>
+
+<section class="block" id="seccion-d">
+  <h2>D. Entrega</h2>
+  <p class="lead">El equipo sale del taller con su acta firmada.</p>
+
+  <article class="cu" id="cu-17" data-equipo="cliente propio">
+    <div class="cu-head"><span class="cu-id">CU-17</span><div><h3>Entregar al cliente el equipo reparado</h3>
+      <div class="cu-meta"><span class="pill gray">Recepci&oacute;n</span><span class="pill violet">Equipo de cliente</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> acta de entrega (qui&eacute;n recibe, fecha, observaciones); el equipo sale del taller (En taller &rarr; En sitio).</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h1/17">H1 &middot; paso 17</a></div>
+    <ol class="steps">
+      <li><p>Con el equipo En taller o Listo para entregar, pulse <span class="k">Entregar</span> en la hoja de vida.</p>
+        <figure class="cap" data-cap="s10-ficha-custodia" data-marks="1,2"><ul class="leg"><li data-n="1">En taller.</li><li data-n="2">Entregar.</li></ul></figure></li>
+      <li><p>Llene el acta de entrega (<code>MTTO-ENT</code>) con la firma de quien recibe y env&iacute;e. La custodia vuelve a <b>En sitio</b> y el comprobante queda en la pesta&ntilde;a Custodia.</p>
+        <figure class="cap" data-cap="s21-entregar">
+          <ul class="leg"><li data-n="1">Fecha y hora de entrega.</li><li data-n="2">Qui&eacute;n recibe.</li><li data-n="3">Resultado (reparado, sin reparar...).</li><li data-n="4">Observaciones.</li><li data-n="5">Enviar.</li></ul>
+        </figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-18" data-equipo="cliente propio">
+    <div class="cu-head"><span class="cu-id">CU-18</span><div><h3>Equipo no reparable: fuera de servicio y devoluci&oacute;n</h3>
+      <div class="cu-meta"><span class="pill gray">Coordinador</span><span class="pill violet">Equipo de cliente</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> estado Fuera de servicio, motivo en el historial y acta de devoluci&oacute;n.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h2/11">H2 &middot; paso 11</a></div>
+    <ol class="steps">
+      <li><p>En el diagn&oacute;stico elija <b>No reparable</b> en la decisi&oacute;n <span class="m">5</span>; el flujo salta Reparar y va a Entregar y cerrar.</p>
+        <figure class="cap" data-cap="s43b-form-decision" data-marks="3,5"><ul class="leg"><li data-n="3">Concepto: No reparable.</li><li data-n="5">Decisi&oacute;n: No reparable.</li></ul></figure></li>
+      <li><p>Al cerrar con el acta (resultado &laquo;dado de baja&raquo;), el equipo queda <b>Fuera de servicio</b> con el motivo en el historial; la devoluci&oacute;n se registra con <span class="k">Entregar</span> (<a href="#cu-17">CU-17</a>).</p>
+        <figure class="cap" data-cap="s07-ficha-tecnica" data-marks="11"><ul class="leg"><li data-n="11">Estado del equipo.</li></ul></figure></li>
+    </ol>
+  </article>
+</section>
+
+<section class="block" id="seccion-e">
+  <h2>E. Programaci&oacute;n</h2>
+  <p class="lead">Los preventivos se generan solos en su fecha, con el mismo flujo y tablero.</p>
+
+  <article class="cu" id="cu-19" data-equipo="propio">
+    <div class="cu-head"><span class="cu-id">CU-19</span><div><h3>Preventivo recurrente de un equipo propio al responsable del equipo</h3>
+      <div class="cu-meta"><span class="pill gray">Administrador</span><span class="pill blue">Equipo propio</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> la programaci&oacute;n genera la actividad en su fecha con el flujo y el formulario.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h5/1">H5 &middot; paso 1</a></div>
+    <ol class="steps">
+      <li><p>En la pesta&ntilde;a <b>Programaci&oacute;n</b> de la hoja de vida pulse <span class="k">Programar mantenimiento</span>.</p>
+        <figure class="cap" data-cap="s11-ficha-programacion">
+          <ul class="leg"><li data-n="1">Qu&eacute; pasa cuando llega la fecha: concepto &rarr; flujo &rarr; tablero &rarr; encargado.</li><li data-n="2">Programar mantenimiento.</li><li data-n="3">Programaci&oacute;n activa con su pr&oacute;xima fecha.</li><li data-n="4">Acciones de la programaci&oacute;n.</li><li data-n="5">Actividades en el tablero.</li></ul>
+        </figure></li>
+      <li><p>Elija <b>Recurrente</b>, cada cu&aacute;nto (n&uacute;mero y unidad), la primera fecha y el responsable (el del equipo, alguien fijo o el coordinador). <span class="k">Guardar programaci&oacute;n</span>.</p>
+        <figure class="cap" data-cap="s20-programar">
+          <ul class="leg"><li data-n="1">Equipos programados.</li><li data-n="2">Una vez o Recurrente.</li><li data-n="3">Cada cu&aacute;nto.</li><li data-n="6">Unidad: d&iacute;as, semanas o meses.</li><li data-n="4">Primera fecha.</li><li data-n="5">Qu&eacute; se lanza y d&oacute;nde cae; debajo, el responsable.</li><li data-n="7">Guardar programaci&oacute;n.</li></ul>
+        </figure></li>
+      <li><p>Antes de guardar, revise las pr&oacute;ximas fechas que se generar&aacute;n.</p>
+        <figure class="cap" data-cap="s20b-programar-fechas">
+          <ul class="leg"><li data-n="1">Pr&oacute;ximas fechas que se generar&aacute;n.</li><li data-n="2">Unidad de la recurrencia.</li><li data-n="3">Guardar programaci&oacute;n.</li></ul>
+        </figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-20" data-equipo="cliente">
+    <div class="cu-head"><span class="cu-id">CU-20</span><div><h3>Preventivo de varios equipos de un cliente (contrato)</h3>
+      <div class="cu-meta"><span class="pill gray">Coordinador</span><span class="pill violet">Equipo de cliente</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> una actividad por equipo, sin asignar, en el paso del coordinador.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h6/1">H6 &middot; paso 1</a></div>
+    <ol class="steps">
+      <li><p>Desde la grilla pulse <span class="k">Programar mantenimiento</span> y agregue los equipos del contrato con el buscador.</p>
+        <figure class="cap" data-cap="s20a-programar-buscar">
+          <ul class="leg"><li data-n="1">Agregar equipo (c&oacute;digo, nombre, cliente).</li><li data-n="2">Resultado a agregar.</li></ul>
+        </figure></li>
+      <li><p>Deje el responsable en &laquo;El coordinador asigna en el tablero&raquo; y guarde. En cada fecha nace una actividad por equipo en Asignar t&eacute;cnico.</p>
+        <figure class="cap" data-cap="s20-programar" data-marks="1,5,7"><ul class="leg"><li data-n="1">Varios equipos en una sola programaci&oacute;n.</li><li data-n="5">Recorrido y responsable.</li><li data-n="7">Guardar.</li></ul></figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-21" data-equipo="propio cliente">
+    <div class="cu-head"><span class="cu-id">CU-21</span><div><h3>&laquo;Generar ahora&raquo; una programaci&oacute;n</h3>
+      <div class="cu-meta"><span class="pill gray">Coordinador</span><span class="pill blue">Propio</span><span class="pill violet">Cliente</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> la pesta&ntilde;a Programaci&oacute;n muestra la tarea, su columna, estado y encargado.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h5/4">H5 &middot; paso 4</a> <a href="simulador.html#h6/5">H6 &middot; paso 5</a></div>
+    <ol class="steps">
+      <li><p>En la programaci&oacute;n use <span class="m">4</span> para generar la actividad de inmediato (la pr&oacute;xima fecha avanza).</p>
+        <figure class="cap" data-cap="s11-ficha-programacion" data-marks="3,4,5"><ul class="leg"><li data-n="3">Programaci&oacute;n.</li><li data-n="4">Generar ahora.</li><li data-n="5">La actividad aparece aqu&iacute;.</li></ul></figure></li>
+      <li><p>La actividad queda en el tablero y en la hoja de vida con su paso actual; el enlace abre la tarea con su flujo (<a href="#cu-12">CU-12</a>).</p>
+        <figure class="cap" data-cap="s11b-ficha-actividades" data-marks="1,2"><ul class="leg"><li data-n="1">Abrir la tarea.</li><li data-n="2">Paso actual.</li></ul></figure></li>
+    </ol>
+  </article>
+</section>
+
+<section class="block" id="seccion-f">
+  <h2>F. Ciclo de vida y consulta</h2>
+
+  <article class="cu" id="cu-22" data-equipo="propio cliente">
+    <div class="cu-head"><span class="cu-id">CU-22</span><div><h3>Dar de baja un equipo</h3>
+      <div class="cu-meta"><span class="pill gray">Administrador</span><span class="pill blue">Propio</span><span class="pill violet">Cliente</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> desaparece de la grilla; sus tareas e historial se conservan (borrado l&oacute;gico).</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h2/14">H2 &middot; paso 14</a></div>
+    <ol class="steps">
+      <li><p>En la hoja de vida pulse <span class="k">Eliminar</span> y confirme con <span class="k">S&iacute;, eliminar</span>.</p>
+        <figure class="cap" data-cap="s14-eliminar"><ul class="leg"><li data-n="1">Confirmaci&oacute;n con lo que se conserva.</li><li data-n="2">S&iacute;, eliminar.</li></ul></figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-23" data-equipo="propio cliente">
+    <div class="cu-head"><span class="cu-id">CU-23</span><div><h3>Abrir la hoja de vida desde la tarea y desde el QR</h3>
+      <div class="cu-meta"><span class="pill gray">T&eacute;cnico</span><span class="pill blue">Propio</span><span class="pill violet">Cliente</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> el enlace <code>/mantenimientos?equipo=...</code> abre la ficha correcta.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h7/1">H7 &middot; paso 1</a></div>
+    <ol class="steps">
+      <li><p>En la descripci&oacute;n de la actividad est&aacute; el enlace <b>Hoja de vida</b> del equipo.</p>
+        <figure class="cap" data-cap="s41-tarea-flujo" data-marks="5"><ul class="leg"><li data-n="5">Hoja de vida.</li></ul></figure></li>
+      <li><p>La etiqueta con QR de la hoja de vida se imprime y se pega en el equipo; al escanearla se abre su ficha.</p>
+        <figure class="cap" data-cap="s07-ficha-tecnica" data-marks="10"><ul class="leg"><li data-n="10">Etiqueta con QR.</li></ul></figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-24" data-equipo="propio cliente">
+    <div class="cu-head"><span class="cu-id">CU-24</span><div><h3>Consultar y registrar desde el celular</h3>
+      <div class="cu-meta"><span class="pill gray">T&eacute;cnico</span><span class="pill blue">Propio</span><span class="pill violet">Cliente</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> la hoja de vida y los modales se usan a 375 px.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h7/2">H7 &middot; paso 2</a></div>
+    <div class="pair" style="grid-template-columns:repeat(2,minmax(0,300px));margin-top:14px">
+      <figure class="cap movil" data-cap="s50-movil-ficha">
+        <ul class="leg" style="grid-template-columns:1fr"><li data-n="2">Reportar falla.</li><li data-n="3">Recibir en taller.</li><li data-n="4">Programar recogida.</li><li data-n="5">Cerrar.</li></ul>
+      </figure>
+      <figure class="cap movil" data-cap="s51-movil-historial">
+        <ul class="leg" style="grid-template-columns:1fr"><li data-n="1">Pesta&ntilde;as desplazables.</li><li data-n="2">Registrar intervenci&oacute;n.</li><li data-n="3">Intervenci&oacute;n con su actividad.</li></ul>
+      </figure>
+    </div>
+  </article>
+</section>
+
+<section class="block" id="matriz">
+  <h2>Matriz de resultados</h2>
+  <p class="lead">Los 24 casos se corrieron en la aplicaci&oacute;n con la base de datos de pruebas. Corrida 1 antes de los cierres; corrida 2 tras G1, G2, G4 y E1; corrida 3 tras G3 (custodia, recepci&oacute;n, recogida y entrega). Detalle en <code>docs/mantenimientos/RESULTADOS-CASOS.md</code>.</p>
+  <table class="mx">
+    <thead><tr><th>CU</th><th>Caso</th><th>Equipo</th><th>Corrida 1</th><th>Corrida 2</th><th>Corrida 3</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#cu-01">01</a></td><td>Tipo de equipo con secciones y tabla</td><td>-</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-02">02</a></td><td>Equipo propio con el asistente</td><td>Propio</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-03">03</a></td><td>Equipo de cliente</td><td>Cliente</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-04">04</a></td><td>Ficha t&eacute;cnica y tablas din&aacute;micas</td><td>Ambos</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-05">05</a></td><td>Duplicar</td><td>Propio</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-06">06</a></td><td>Animaci&oacute;n por equipo</td><td>Ambos</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-07">07</a></td><td>Filtros, agrupar, exportar</td><td>Ambos</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-08">08</a></td><td>Recibir equipo registrado</td><td>Cliente</td><td><span class="pill bad">FALLA</span></td><td><span class="pill bad">FALLA</span></td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-09">09</a></td><td>Recibir equipo nuevo</td><td>Cliente</td><td><span class="pill bad">FALLA</span></td><td><span class="pill bad">FALLA</span></td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-10">10</a></td><td>Programar recogida</td><td>Cliente</td><td><span class="pill bad">FALLA</span></td><td><span class="pill bad">FALLA</span></td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-11">11</a></td><td>Reportar falla propia</td><td>Propio</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-12">12</a></td><td>Coordinador asigna t&eacute;cnico</td><td>Ambos</td><td><span class="pill warn">PARCIAL</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-13">13</a></td><td>Diagn&oacute;stico con formulario</td><td>Ambos</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-14">14</a></td><td>Compuerta / aprobaci&oacute;n</td><td>Cliente</td><td><span class="pill warn">PARCIAL</span></td><td><span class="pill warn">PARCIAL</span></td><td><span class="pill warn">PARCIAL</span></td></tr>
+      <tr><td><a href="#cu-15">15</a></td><td>Informe t&eacute;cnico</td><td>Ambos</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-16">16</a></td><td>La reparaci&oacute;n vuelve a la hoja de vida</td><td>Ambos</td><td><span class="pill bad">FALLA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-17">17</a></td><td>Entrega al cliente</td><td>Cliente</td><td><span class="pill warn">PARCIAL</span></td><td><span class="pill warn">PARCIAL</span></td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-18">18</a></td><td>No reparable / baja</td><td>Cliente</td><td><span class="pill warn">PARCIAL</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-19">19</a></td><td>Preventivo recurrente propio</td><td>Propio</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-20">20</a></td><td>Preventivo de varios equipos de un cliente</td><td>Cliente</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-21">21</a></td><td>Generar ahora</td><td>Ambos</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-22">22</a></td><td>Baja (borrado l&oacute;gico)</td><td>Ambos</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-23">23</a></td><td>Hoja de vida desde la tarea / QR</td><td>Ambos</td><td><span class="pill warn">PARCIAL</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-24">24</a></td><td>Celular</td><td>Ambos</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
+    </tbody>
+  </table>
+  <p class="foot" style="border:0;margin-top:10px;padding:0">Totales: corrida 1 = 15 PASA / 5 PARCIAL / 4 FALLA &middot; corrida 2 = 19 / 2 / 3 &middot; <b>corrida 3 = 23 / 1 / 0</b>. Menores de n&uacute;cleo vistos (no bloquean): la impresi&oacute;n del acta muestra la fecha en formato ISO (E7).</p>
+</section>
+
+<div class="foot">ECOREX &middot; Sistema de Tareas &middot; M&oacute;dulo Mantenimientos (ADR-0225). Manual generado el 07 dic 2026 a partir de pantallas reales de la aplicaci&oacute;n con datos de demostraci&oacute;n; nombres de personas y empresa anonimizados.</div>
+</main>
+</div>
+<script src="capturas.js"></script>
+<script src="js/manual.js"></script>
+</body>
+</html>

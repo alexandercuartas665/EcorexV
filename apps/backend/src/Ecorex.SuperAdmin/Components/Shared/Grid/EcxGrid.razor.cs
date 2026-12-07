@@ -41,6 +41,10 @@ public partial class EcxGrid<TItem> : ComponentBase, IAsyncDisposable
     [Parameter] public string EmptyText { get; set; } = "Sin registros.";
     [Parameter] public bool Loading { get; set; }
     [Parameter] public int DefaultPageSize { get; set; } = 50;
+    /// <summary>Clic en una fila de datos (p.ej. abrir la ficha). Los botones de la celda deben detener la propagacion.</summary>
+    [Parameter] public EventCallback<TItem> OnRowClick { get; set; }
+    /// <summary>Agrupacion inicial cuando el usuario aun no tiene vista guardada (claves de columna).</summary>
+    [Parameter] public IReadOnlyList<string>? DefaultGroups { get; set; }
 
     private static readonly int[] PageSizes = { 25, 50, 100, 200, 500 };
 
@@ -112,11 +116,14 @@ public partial class EcxGrid<TItem> : ComponentBase, IAsyncDisposable
         public int pageSize { get; set; }
     }
 
+    private Task RowClickAsync(TItem item) => OnRowClick.HasDelegate ? OnRowClick.InvokeAsync(item) : Task.CompletedTask;
+
     // ======================= Ciclo de vida =======================
 
     protected override async Task OnInitializedAsync()
     {
         _pageSize = DefaultPageSize;
+        _groups = DefaultGroups?.ToList() ?? new();
         try
         {
             var json = await Prefs.GetAsync(TableKey);

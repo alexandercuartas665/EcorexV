@@ -386,6 +386,11 @@ public static class DependencyInjection
         services.AddScoped<Tenancy.IContenedorClasificacionService, Tenancy.ContenedorClasificacionService>();
         // ADR-0202: modulo de Formacion (cursos, lecciones, asignaciones y avance).
         services.AddScoped<Formacion.IFormacionService, Formacion.FormacionService>();
+        // ADR-0225: modulo de Mantenimientos (equipos, estructuras configurables e historial).
+        services.AddScoped<Mantenimientos.IMantenimientoConfigService, Mantenimientos.MantenimientoConfigService>();
+        services.AddScoped<Mantenimientos.IMantenimientoService, Mantenimientos.MantenimientoService>();
+        services.AddScoped<Mantenimientos.IMttoProgramacionService, Mantenimientos.MantenimientoProgramacionService>();
+        services.AddScoped<Mantenimientos.IMttoProgramacionDispatcher, Mantenimientos.MttoProgramacionDispatcher>();
         // ADR-0202 ola 2: evaluacion final, certificado y reporte de avance (misma clase parcial).
         services.AddScoped<Formacion.IFormacionEvaluacionService, Formacion.FormacionService>();
         // ADR-0217: Marketing - Estudio de contenido (biblioteca, piezas, campanas y cola de publicacion por canal).

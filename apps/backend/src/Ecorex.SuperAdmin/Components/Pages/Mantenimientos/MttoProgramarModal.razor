@@ -1,0 +1,278 @@
+@* PROGRAMAR MANTENIMIENTO (ADR-0225, ola 2): uno o varios equipos, cuando (una vez o recurrente, con
+   anticipacion) y quien lo atiende. El "que se lanza y donde cae" NO se elige aqui: es el concepto de
+   mantenimientos del modulo (su flujo de proceso y su tablero), para que todos los mantenimientos caigan al
+   mismo tablero. Solo ASCII. *@
+@using Ecorex.Application.Mantenimientos
+@using Ecorex.Domain.Entities
+
+<div class="mt-modal-bg" @onclick="CerrarAsync">
+    <div class="mt-dlg md" @onclick:stopPropagation="true">
+        <div class="mt-dlg-head">
+            <div class="module-icon">@MttoSvg.I("calendar")</div>
+            <div><h3>@(Editar is null ? "Programar mantenimiento" : "Editar programaci\u00f3n")</h3><p>Cuando llegue la fecha, se crea la actividad en el flujo de mantenimientos y cae en su tablero.</p></div>
+            <button class="mt-dlg-x" title="Cerrar" @onclick="CerrarAsync">&times;</button>
+        </div>
+        <div class="mt-dlg-body">
+            <div class="form-sec">
+                <div class="form-sec-h">@MttoSvg.I("box", 15)<h5>Equipos</h5><span class="badge-n">@_eqs.Count</span><span class="cd-spacer"></span>
+                    @if (Editar is null) { <span class="muted" style="font-size:11.5px;">Puedes programar varios equipos a la vez</span> }
+                </div>
+                <div class="chipsel" style="margin-bottom:8px;">
+                    @foreach (var id in _eqs)
+                    {
+                        var eq = Equipos.FirstOrDefault(x => x.Id == id);
+                        var iid = id;
+                        <button class="on" @onclick="() => QuitarEquipo(iid)" disabled="@(Editar is not null)">@(eq is null ? "?" : eq.Codigo + " " + eq.Nombre)@(Editar is null ? " \u00d7" : "")</button>
+                    }
+                </div>
+                @if (Editar is null && Equipos.Count > _eqs.Count)
+                {
+                    <label class="cd-search" style="width:100%;">@MttoSvg.I("search")<input placeholder="@("Agregar equipo: c\u00f3digo, nombre, cliente...")" value="@_q" @oninput="@(ev => _q = ev.Value?.ToString() ?? string.Empty)" /></label>
+                    @if (_q.Length > 0)
+                    {
+                        <div style="border:1px solid var(--line-2);border-radius:10px;margin-top:6px;padding:4px;">
+                            @if (Resultados.Count == 0)
+                            {
+                                <div class="muted" style="padding:8px;font-size:12.5px;">Sin coincidencias</div>
+                            }
+                            @foreach (var r in Resultados)
+                            {
+                                var rr = r;
+                                <button class="dd-item" @onclick="() => AgregarEquipo(rr.Id)"><span class="eq-mini" style="width:26px;height:26px;">@MttoSvg.Ill(rr.Ilustracion, rr.Tono, "stop", mini: true)</span><b>@rr.Codigo</b> @rr.Nombre <span class="muted">&middot; @rr.Cliente</span></button>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+
+            <div class="form-sec">
+                <div class="form-sec-h">@MttoSvg.I("repeat", 15)<h5>Cu&aacute;ndo</h5></div>
+                <div class="fgrid">
+                    <div class="fld w3"><label>Nombre de la programaci&oacute;n <span class="req">*</span></label><input class="mt-in" @bind="_nombre" @bind:event="oninput" /></div>
+                    <div class="fld w3"><label>Tipo</label>
+                        <div class="chipsel">
+                            @foreach (var t in Tipos)
+                            {
+                                var tt = t;
+                                <button class="@(_tipo == tt ? "on" : null)" @onclick="() => SetTipo(tt)">@MttoFmt.Intervencion(tt)</button>
+                            }
+                        </div>
+                    </div>
+                    <div class="fld"><label>Repetici&oacute;n</label>
+                        <div class="seg">
+                            <button class="@(!_rec ? "on" : null)" @onclick="() => SetRec(false)">Una vez</button>
+                            <button class="@(_rec ? "on" : null)" @onclick="() => SetRec(true)">Recurrente</button>
+                        </div>
+                    </div>
+                    @if (_rec)
+                    {
+                        <div class="fld"><label>Cada</label>
+                            <div style="display:flex;gap:6px;">
+                                <input class="mt-in" type="number" min="1" style="width:70px;" @bind="_cada" @bind:after="Renombrar" />
+                                <select class="mt-in" style="flex:1;" @bind="_unidad" @bind:after="Renombrar">
+                                    @foreach (var u in Enum.GetValues<MttoRecurrenciaUnidad>())
+                                    {
+                                        <option value="@u">@MantenimientoProgramacionService.UnidadTexto(u, 2)</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="fld"></div>
+                    }
+                    <div class="fld"><label>@(_rec ? "Primera fecha" : "Fecha")</label><input class="mt-in" type="date" @bind="_inicio" /></div>
+                    <div class="fld"><label>Crear la actividad</label><div class="unit"><input class="mt-in" type="number" min="0" @bind="_anticipa" /><span>d antes</span></div></div>
+                </div>
+            </div>
+
+            <div class="form-sec">
+                <div class="form-sec-h">@MttoSvg.I("flow", 15)<h5>Qu&eacute; se lanza y d&oacute;nde cae</h5></div>
+                @if (_ajustes is null)
+                {
+                    <div class="muted">Cargando...</div>
+                }
+                else if (_ajustes.Concepto is null)
+                {
+                    <div class="note" style="background:var(--t-amber-bg);color:var(--t-amber);border-color:transparent;">@MttoSvg.I("alert")<span>Falta elegir el <b>concepto de mantenimientos</b> en <a href="mantenimientos-config?s=programacion">Configuraci&oacute;n &gt; Programaci&oacute;n</a>. Puedes guardar la programaci&oacute;n; las actividades se crean cuando el concepto est&eacute; configurado.</span></div>
+                }
+                <MttoPipe Concepto="_ajustes?.Concepto" Responsable="@ResponsableTexto" Fijo="@(_modo != MttoAsignacionModo.Coordinador)" />
+                <div class="fgrid">
+                    <div class="fld w3"><label>Responsable</label>
+                        <select class="mt-in" @bind="_modo">
+                            <option value="@MttoAsignacionModo.Coordinador">El coordinador asigna en el tablero</option>
+                            <option value="@MttoAsignacionModo.TecnicoFijo">T&eacute;cnico fijo</option>
+                            <option value="@MttoAsignacionModo.ResponsableEquipo">Responsable de cada equipo</option>
+                        </select>
+                    </div>
+                    @if (_modo == MttoAsignacionModo.TecnicoFijo)
+                    {
+                        <div class="fld w3"><label>T&eacute;cnico <span class="req">*</span></label>
+                            <select class="mt-in" @bind="_tecnico">
+                                <option value="">Elige...</option>
+                                @foreach (var u in Usuarios)
+                                {
+                                    <option value="@u.Id">@u.Nombre</option>
+                                }
+                            </select>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="form-sec">
+                <div class="form-sec-h">@MttoSvg.I("calendar", 15)<h5>Pr&oacute;ximas fechas</h5></div>
+                <div class="chipsel">
+                    @foreach (var d in IMttoProgramacionService.Proximas(_inicio, _rec ? Math.Max(1, _cada) : null, _unidad, 6))
+                    {
+                        <button type="button" style="cursor:default;">@MttoFmt.Fecha(d) <span class="muted">&middot; actividad el @d.AddDays(-Math.Max(0, _anticipa)).ToString("dd MMM", MttoFmt.Co)</span></button>
+                    }
+                </div>
+            </div>
+            @if (_error is not null)
+            {
+                <div class="note" style="background:var(--t-rose-bg);color:var(--t-rose);border-color:transparent;">@MttoSvg.I("alert")@_error</div>
+            }
+        </div>
+        <div class="mt-dlg-foot">
+            <span class="muted" style="font-size:12px;">@Resumen</span>
+            <span class="sp"></span>
+            <button class="mt-btn" @onclick="CerrarAsync" disabled="@_busy">Cancelar</button>
+            <button class="mt-btn mt-btn-primary" @onclick="GuardarAsync" disabled="@_busy">@MttoSvg.I("check")Guardar programaci&oacute;n</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public MttoRunner Runner { get; set; } = default!;
+    /// <summary>Equipos para buscar y nombrar (la ficha pasa solo el suyo).</summary>
+    [Parameter] public IReadOnlyList<MttoEquipoRowDto> Equipos { get; set; } = Array.Empty<MttoEquipoRowDto>();
+    [Parameter] public IReadOnlyList<Guid> EquiposIniciales { get; set; } = Array.Empty<Guid>();
+    [Parameter] public IReadOnlyList<MttoOpcionDto> Usuarios { get; set; } = Array.Empty<MttoOpcionDto>();
+    /// <summary>Programacion a editar (null = nueva).</summary>
+    [Parameter] public MttoProgramacionDto? Editar { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback<string> OnSaved { get; set; }
+
+    private static readonly MttoIntervencionTipo[] Tipos =
+        [MttoIntervencionTipo.Preventivo, MttoIntervencionTipo.Inspeccion, MttoIntervencionTipo.Calibracion, MttoIntervencionTipo.Correctivo];
+
+    private List<Guid> _eqs = new();
+    private string _q = string.Empty;
+    private string _nombre = string.Empty;
+    private MttoIntervencionTipo _tipo = MttoIntervencionTipo.Preventivo;
+    private bool _rec = true;
+    private int _cada = 1;
+    private MttoRecurrenciaUnidad _unidad = MttoRecurrenciaUnidad.Meses;
+    private DateOnly _inicio;
+    private int _anticipa = 3;
+    private MttoAsignacionModo _modo = MttoAsignacionModo.Coordinador;
+    private string? _tecnico;
+    private MttoAjustesDto? _ajustes;
+    private bool _busy;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Editar is { } p)
+        {
+            _eqs = new List<Guid> { p.EquipoId };
+            _nombre = p.Nombre;
+            _tipo = p.Tipo;
+            _rec = p.Cada is not null;
+            _cada = p.Cada ?? 1;
+            _unidad = p.Unidad;
+            _inicio = p.ProximaFecha;
+            _anticipa = p.AnticipaDias;
+            _modo = p.Modo;
+            _tecnico = p.TecnicoId?.ToString();
+        }
+        else
+        {
+            _eqs = EquiposIniciales.Distinct().ToList();
+            _inicio = MttoFmt.Hoy().AddDays(7);
+            var resp = _eqs.Count == 1 ? Equipos.FirstOrDefault(x => x.Id == _eqs[0])?.ResponsableId : null;
+            _tecnico = resp?.ToString();
+            Renombrar();
+        }
+        _ajustes = await Runner.Prog(s => s.AjustesAsync());
+    }
+
+    private List<MttoEquipoRowDto> Resultados
+    {
+        get
+        {
+            var q = _q.Trim();
+            return Equipos.Where(e => !_eqs.Contains(e.Id) &&
+                    (e.Codigo + " " + e.Nombre + " " + e.Cliente + " " + e.Tipo).Contains(q, StringComparison.OrdinalIgnoreCase))
+                .Take(6).ToList();
+        }
+    }
+
+    private string Resumen => _eqs.Count == 0
+        ? "Agrega al menos un equipo"
+        : _eqs.Count + " equipo(s) \u00b7 " + (_rec ? "cada " + Math.Max(1, _cada) + " " + MantenimientoProgramacionService.UnidadTexto(_unidad, Math.Max(1, _cada)) : "una vez");
+
+    private string ResponsableTexto => _modo switch
+    {
+        MttoAsignacionModo.TecnicoFijo => Usuarios.FirstOrDefault(u => u.Id.ToString() == _tecnico)?.Nombre ?? "T\u00e9cnico fijo",
+        MttoAsignacionModo.ResponsableEquipo => "Responsable del equipo",
+        _ => "Coordinador"
+    };
+
+    private void AgregarEquipo(Guid id)
+    {
+        if (!_eqs.Contains(id)) { _eqs.Add(id); }
+        _q = string.Empty;
+    }
+
+    private void QuitarEquipo(Guid id) => _eqs.Remove(id);
+
+    private void SetTipo(MttoIntervencionTipo t)
+    {
+        var auto = EsNombreAuto();
+        _tipo = t;
+        if (auto) { Renombrar(); }
+    }
+
+    private void SetRec(bool rec)
+    {
+        var auto = EsNombreAuto();
+        _rec = rec;
+        if (auto) { Renombrar(); }
+    }
+
+    /// <summary>El nombre sigue al tipo/frecuencia mientras el usuario no lo haya escrito a mano.</summary>
+    private bool EsNombreAuto() => string.IsNullOrWhiteSpace(_nombre) || Tipos.Any(t => _nombre.StartsWith(MttoFmt.Intervencion(t), StringComparison.Ordinal));
+
+    private void Renombrar()
+    {
+        if (Editar is not null || !EsNombreAuto()) { return; }
+        var c = Math.Max(1, _cada);
+        _nombre = MttoFmt.Intervencion(_tipo) + (_rec ? " cada " + (c == 1 ? string.Empty : c + " ") + MantenimientoProgramacionService.UnidadTexto(_unidad, c) : string.Empty);
+    }
+
+    private async Task GuardarAsync()
+    {
+        if (_busy) { return; }
+        _error = null;
+        if (_eqs.Count == 0) { _error = "Agrega al menos un equipo."; return; }
+        _busy = true;
+        try
+        {
+            var req = new GuardarProgramacionRequest(Editar?.Id, _eqs, _nombre, _tipo, _rec ? Math.Max(1, _cada) : null, _unidad, _inicio,
+                Math.Max(0, _anticipa), _modo, Guid.TryParse(_tecnico, out var tid) ? tid : null);
+            var r = await Runner.Prog(s => s.GuardarAsync(req));
+            if (!r.Ok) { _error = r.Error; return; }
+            var destino = _ajustes?.Concepto?.Tablero;
+            await OnSaved.InvokeAsync(Editar is not null
+                ? "Programaci\u00f3n actualizada."
+                : "Programaci\u00f3n guardada para " + _eqs.Count + (_eqs.Count == 1 ? " equipo" : " equipos") +
+                  (destino is null ? "." : ": la actividad caer\u00e1 en \u201c" + destino + "\u201d."));
+        }
+        finally { _busy = false; }
+    }
+
+    private Task CerrarAsync() => _busy ? Task.CompletedTask : OnClose.InvokeAsync();
+}

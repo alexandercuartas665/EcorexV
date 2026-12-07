@@ -427,6 +427,29 @@ public sealed class FormResponseService : IFormResponseService
 
         await using var transaction = await BeginTransactionIfNoneAsync(cancellationToken);
 
+        // Guarda los cambios del envio; null = ok, si no el resultado de error (concurrencia / clave duplicada).
+        async Task<FormResult<FormResponseDto>?> GuardarEnvioAsync()
+        {
+            try
+            {
+                await _db.SaveChangesAsync(cancellationToken);
+                return null;
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return FormResult<FormResponseDto>.Conflict(ConflictMessage);
+            }
+            catch (DbUpdateException) when (submit)
+            {
+                // Choca el indice unico de record_number (clave natural duplicada por tenant+definicion).
+                return FormResult<FormResponseDto>.ValidationFailed(
+                    new Dictionary<string, string>(StringComparer.Ordinal)
+                    {
+                        ["_identidad"] = "Ya existe un registro con esa clave (numero duplicado)."
+                    });
+            }
+        }
+
         response.Data = JsonSerializer.Serialize(document, JsonOptions);
         if (submit)
         {
@@ -449,11 +472,20 @@ public sealed class FormResponseService : IFormResponseService
             var pendingLinks = await _db.FormFlowLinks
                 .Where(l => l.FormResponseId == response.Id && l.Status == FormFlowLinkStatus.Pending)
                 .ToListAsync(cancellationToken);
+            if (pendingLinks.Count > 0)
+            {
+                // Este formulario ya se envio: sus links quedan Completed.
+                foreach (var link in pendingLinks) { link.Status = FormFlowLinkStatus.Completed; }
+
+                // Los datos enviados y los links cerrados se GUARDAN (dentro de la transaccion) ANTES de que el
+                // motor complete el paso: el motor resuelve el encargado del paso siguiente leyendo las respuestas
+                // de la BD (origen "desde campo de formulario"). Sin este guardado leia el ultimo autoguardado y,
+                // si el usuario elegido aun no estaba en el borrador, el paso quedaba sin encargado.
+                var flush = await GuardarEnvioAsync();
+                if (flush is not null) { return flush; }
+            }
             foreach (var link in pendingLinks)
             {
-                // Este formulario ya se envio: su link queda Completed.
-                link.Status = FormFlowLinkStatus.Completed;
-
                 // Un nodo puede exigir VARIOS formularios: el paso se completa SOLO cuando no queda
                 // ningun otro formulario Pending de ese nodo/instancia (todos enviados). Si aun faltan,
                 // este envio no cierra el paso.
@@ -489,23 +521,8 @@ public sealed class FormResponseService : IFormResponseService
             }
         }
 
-        try
-        {
-            await _db.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            return FormResult<FormResponseDto>.Conflict(ConflictMessage);
-        }
-        catch (DbUpdateException) when (submit)
-        {
-            // Choca el indice unico de record_number (clave natural duplicada por tenant+definicion).
-            return FormResult<FormResponseDto>.ValidationFailed(
-                new Dictionary<string, string>(StringComparer.Ordinal)
-                {
-                    ["_identidad"] = "Ya existe un registro con esa clave (numero duplicado)."
-                });
-        }
+        var saved = await GuardarEnvioAsync();
+        if (saved is not null) { return saved; }
         if (transaction is not null)
         {
             await transaction.CommitAsync(cancellationToken);

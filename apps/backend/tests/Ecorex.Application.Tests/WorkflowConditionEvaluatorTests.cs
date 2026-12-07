@@ -51,4 +51,34 @@ public class WorkflowConditionEvaluatorTests
         Assert.False(WorkflowConditionEvaluator.IsDefault(expression));
         Assert.False(WorkflowConditionEvaluator.Evaluate(expression, "Approved"));
     }
+
+    private sealed record Edge(string Id, string? Condition, string? Name);
+
+    private static string? Pick(string? approval, params Edge[] edges)
+        => WorkflowConditionEvaluator.SelectGatewayEdge(edges, e => e.Condition, e => e.Name, approval)?.Id;
+
+    [Theory]
+    // Ramas con nombre y SIN condicion (compuerta "Se repara?"): manda el nombre, no el orden.
+    [InlineData("No reparable", "no")]
+    [InlineData("Reparar", "si")]
+    [InlineData("  no REPARABLE ", "no")]
+    // Resultado que no nombra ninguna rama (o vacio): la primera sin condicion, como antes.
+    [InlineData("Otra cosa", "si")]
+    [InlineData(null, "si")]
+    public void SelectGatewayEdge_NamedDefaults_FollowTheChosenName(string? approval, string expected)
+        => Assert.Equal(expected, Pick(approval, new Edge("si", null, "Reparar"), new Edge("no", "", "No reparable")));
+
+    [Fact]
+    public void SelectGatewayEdge_ConditionWinsOverName()
+        => Assert.Equal("cond", Pick("Approved",
+            new Edge("nom", null, "Approved"), new Edge("cond", "approval == 'Approved'", "Aprobar")));
+
+    [Fact]
+    public void SelectGatewayEdge_NameNeverPicksAnEdgeWhoseConditionFailed()
+        => Assert.Equal("def", Pick("Aprobar",
+            new Edge("cond", "approval == 'Approved'", "Aprobar"), new Edge("def", null, "Otra")));
+
+    [Fact]
+    public void SelectGatewayEdge_NoEdges_ReturnsNull()
+        => Assert.Null(Pick("Reparar"));
 }

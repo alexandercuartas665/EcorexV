@@ -186,6 +186,7 @@ public class ActividadesToolsetTests
         public Task<Guid?> FindRowChildAsync(Guid parentResponseId, string parentFieldCode, string parentRowId, Guid childDefinitionId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<IReadOnlyDictionary<string, IReadOnlyDictionary<Guid, int>>> CountRowChildrenAsync(Guid parentResponseId, string parentFieldCode, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<Guid?> ResolveDefinitionIdByCodeAsync(string code, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<FormResult<PrefillDraftOutcome>> PrefillDraftAsync(string definitionCode, string reference, IReadOnlyDictionary<string, string?> values, IReadOnlyDictionary<string, string>? mapping = null, Guid? actorTenantUserId = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     }
 
     private sealed class FakeFormDefs : IFormDefinitionService

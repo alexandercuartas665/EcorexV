@@ -890,6 +890,105 @@ public sealed class FormResponseService : IFormResponseService
             .FirstOrDefaultAsync(cancellationToken);
     }
 
+    public async Task<FormResult<PrefillDraftOutcome>> PrefillDraftAsync(
+        string definitionCode, string reference, IReadOnlyDictionary<string, string?> values,
+        IReadOnlyDictionary<string, string>? mapping = null, Guid? actorTenantUserId = null,
+        CancellationToken cancellationToken = default)
+    {
+        var code = definitionCode?.Trim();
+        var reff = reference?.Trim();
+        if (string.IsNullOrEmpty(code) || string.IsNullOrEmpty(reff))
+        {
+            return FormResult<PrefillDraftOutcome>.Invalid("Codigo de formulario y referencia son obligatorios.");
+        }
+
+        var definition = await _db.FormDefinitions.AsNoTracking()
+            .Where(d => d.Code == code && d.Status == FormStatus.Active && !d.IsArchived)
+            .Select(d => new { d.Id, d.TenantId })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (definition is null)
+        {
+            return FormResult<PrefillDraftOutcome>.NotFound($"No hay un formulario activo con codigo '{code}'.");
+        }
+
+        var questions = await _db.FormQuestions.AsNoTracking()
+            .Where(q => q.DefinitionId == definition.Id)
+            .Select(q => new { q.FieldCode, q.ControlType })
+            .ToListAsync(cancellationToken);
+        var document = BuildPrefillDocument(values, mapping,
+            questions.Select(q => (q.FieldCode, q.ControlType.ToString())));
+
+        // Idempotente por (definicion, referencia): si ya hay respuesta se respeta, salvo un borrador VACIO (p.ej. el
+        // que crea la UI al abrir la tarea antes de que corra la regla), que se llena.
+        var existing = await _db.FormResponses
+            .Where(r => r.DefinitionId == definition.Id && r.Reference == reff)
+            .OrderByDescending(r => r.CreatedAt)
+            .ToListAsync(cancellationToken);
+        if (existing.Count > 0)
+        {
+            var emptyDraft = existing.Count == 1 && existing[0].Status == FormResponseStatus.Draft
+                && ParseDocument(existing[0].Data).Values.All(v => string.IsNullOrWhiteSpace(v.Value))
+                ? existing[0]
+                : null;
+            if (emptyDraft is null || document.Count == 0)
+            {
+                return FormResult<PrefillDraftOutcome>.Ok(new PrefillDraftOutcome(existing[0].Id, Created: false, Filled: 0));
+            }
+
+            emptyDraft.Data = JsonSerializer.Serialize(document, JsonOptions);
+            AddAudit(emptyDraft, FormResponseAuditAction.Update, actorTenantUserId, snapshot: null, note: "prefill");
+            await _db.SaveChangesAsync(cancellationToken);
+            return FormResult<PrefillDraftOutcome>.Ok(new PrefillDraftOutcome(emptyDraft.Id, Created: false, Filled: document.Count));
+        }
+
+        var response = new FormResponse
+        {
+            TenantId = definition.TenantId,
+            DefinitionId = definition.Id,
+            Reference = reff,
+            Status = FormResponseStatus.Draft,
+            RecordStatus = FormRecordStatus.Draft,
+            Data = JsonSerializer.Serialize(document, JsonOptions)
+        };
+        _db.FormResponses.Add(response);
+        AddAudit(response, FormResponseAuditAction.Create, actorTenantUserId, snapshot: null, note: "prefill");
+        await _db.SaveChangesAsync(cancellationToken);
+        return FormResult<PrefillDraftOutcome>.Ok(new PrefillDraftOutcome(response.Id, Created: true, Filled: document.Count));
+    }
+
+    /// <summary>
+    /// Arma el documento de prellenado: cada valor del origen va al campo de MISMO codigo del destino (o al que diga
+    /// <paramref name="mapping"/> { campoOrigen: campoDestino }) solo si ese campo existe en el destino. El valor se
+    /// copia CRUDO (una ubicacion/Geografia es un JSON en texto y se conserva tal cual); los vacios se omiten.
+    /// </summary>
+    internal static Dictionary<string, FormFieldValue> BuildPrefillDocument(
+        IReadOnlyDictionary<string, string?> values, IReadOnlyDictionary<string, string>? mapping,
+        IEnumerable<(string FieldCode, string Type)> targetFields)
+    {
+        var types = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (fieldCode, type) in targetFields)
+        {
+            types.TryAdd(fieldCode, type);
+        }
+
+        var document = new Dictionary<string, FormFieldValue>(StringComparer.Ordinal);
+        foreach (var (source, value) in values)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                continue;
+            }
+
+            var target = mapping is not null && mapping.TryGetValue(source, out var mapped) ? mapped : source;
+            if (types.TryGetValue(target, out var type))
+            {
+                document[target] = new FormFieldValue(value, type);
+            }
+        }
+
+        return document;
+    }
+
     public async Task<FormResult<bool>> UnlinkChildAsync(
         Guid parentResponseId, string parentFieldCode, Guid childResponseId, CancellationToken cancellationToken = default)
     {

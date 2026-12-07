@@ -274,4 +274,16 @@ public interface IFormResponseService
     /// <summary>Resuelve el Id de una definicion ACTIVA por su codigo (tenant-scoped). Para las pildoras de
     /// gestion, que referencian la def-detalle por codigo (FRM-CRM-COT...). Null si no existe/activa.</summary>
     Task<Guid?> ResolveDefinitionIdByCodeAsync(string code, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Prellena (idempotente) el BORRADOR del formulario <paramref name="definitionCode"/> (activo, del tenant) anclado
+    /// a <paramref name="reference"/> (p.ej. el numero de la tarea) con <paramref name="values"/>: solo los campos que
+    /// existen en el destino (mismo codigo, o el de <paramref name="mapping"/> { campoOrigen: campoDestino }), con el
+    /// valor crudo. Si ya hay respuesta para (formulario, referencia) no la toca, salvo un borrador vacio que llena.
+    /// NotFound si el formulario no existe o no esta activo (el llamador decide si eso es un error).
+    /// </summary>
+    Task<FormResult<PrefillDraftOutcome>> PrefillDraftAsync(
+        string definitionCode, string reference, IReadOnlyDictionary<string, string?> values,
+        IReadOnlyDictionary<string, string>? mapping = null, Guid? actorTenantUserId = null,
+        CancellationToken cancellationToken = default);
 }

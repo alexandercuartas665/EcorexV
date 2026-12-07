@@ -2,6 +2,15 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-07 - Mantenimientos: simulador de historias de usuario + E9 del motor (compuertas) (rama claude/ecorex-mantenimientos-2f5579, sin version, ADR-0222)
+
+- **Agente**: Claude Code (sesion ECOREX.mantenimientos). Pedido del usuario: otro manual con simulaciones de historias de usuario (pasos a la izquierda, el sistema replicandolos a la derecha, modo pelicula a 3 s graduable); "si, arranca con H1 a H8".
+- **Hecho**: `docs/mantenimientos/manual/simulador.html` (+ css/simulador.css, js/simulador.js, js/historias.js). 8 historias (danado con repuestos, propio dado de baja, recogida en sede, equipo nuevo con acta despues, preventivo recurrente, contrato de varios equipos, celular 375 px, tipo nuevo + primer equipo) corridas de punta a punta en la app (preview 5293, BD copia `ecorex_mtto`, datos demo): 93 capturas reales nuevas. Cursor que escribe, elige, marca, firma y pulsa sobre el DOM congelado; paso a paso o Reproducir con velocidad 1-10 s (3 s por defecto), teclado y enlace `#h3/5`. Cada paso enlaza a su CU y 22 de los 24 CU del manual tienen "Ver simulacion".
+- **E9 (nucleo, corregido)**: una compuerta con salidas sin condicion siempre tomaba la primera ("No reparable" iba a "Reparar"). `WorkflowConditionEvaluator.SelectGatewayEdge` elige entre las salidas por defecto la que se llama como la decision (nombre de la salida o del nodo destino); `WorkflowEngine.ResolveOutgoing` lo usa. 4 pruebas unitarias nuevas: Application.Tests WorkflowConditionEvaluator 25/25. Integracion local (solo PG): 42 pasan; las 16 que fallan son variantes `_SqlServer` (sin SQL Server local, corren en CI).
+- **Hallazgos**: E8 envio + conexion idle in transaction (en observacion, no se repitio); E10 la ventana de la tarea no se refresca tras enviar/decidir (menor). Detalle en `RESULTADOS-CASOS.md` seccion 8.
+- **Privacidad**: mismas reglas del manual (nombres ficticios, EMPRESA DEMO, ASCII); "FUGAS: ninguna" en las 133 capturas.
+- **Siguiente**: revision del usuario. Integrar + version + deploy SOLO con OK.
+
 ## 2026-12-07 - Mantenimientos: manual HTML del modulo sobre pantallas reales (rama claude/ecorex-mantenimientos-2f5579, sin version, ADR-0222)
 
 - **Agente**: Claude Code (sesion ECOREX.mantenimientos). Pedido del usuario: "Si, el manual" (ya sin FALLA en la corrida 3).

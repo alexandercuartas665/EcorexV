@@ -135,3 +135,12 @@ table.mx td a { font-weight: 700; }
   .layout { display: block; }
   .cu { break-inside: avoid-page; box-shadow: none; }
 }
+
+/* Enlaces al simulador de historias (simulador.html) */
+.nav a.nav-sim { margin: 4px 0 6px; padding: 9px 12px; border-radius: 10px; background: var(--brand); color: #fff; font-weight: 600; }
+.nav a.nav-sim:hover { filter: brightness(1.08); color: #fff; }
+.cu-sim { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0 4px; font-size: 13px; }
+.cu-sim span { color: var(--ink-2); font-weight: 600; }
+.cu-sim a { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--brand); color: var(--brand); text-decoration: none; font-weight: 600; }
+.cu-sim a:hover { background: var(--brand); color: #fff; }
+@media print { .cu-sim, .nav-sim { display: none; } }

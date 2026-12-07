@@ -197,3 +197,38 @@ Menores vistos (nucleo, no bloquean): **E7** la impresion del acta muestra la fe
 programa con el boton).
 
 Manual HTML (2026-12-07): `docs/mantenimientos/manual/index.html`, con los 24 casos sobre pantallas reales de esta corrida.
+
+## 8. Corrida 4 (2026-12-07): 8 historias de usuario de punta a punta para el simulador
+
+Las historias de `manual/simulador.html` se corrieron completas en la app (preview 5293, BD copia
+`ecorex_mtto`, datos demo) y de esa corrida salen sus 93 capturas.
+
+| Historia | Recorrido | Resultado |
+|----------|-----------|-----------|
+| H1 | Equipo de cliente muy danado, diagnostico con repuestos, compuerta "Reparar", informe y entrega con acta | PASA |
+| H2 | Equipo propio "No reparable": compuerta, acta "Dado de baja", Fuera de servicio y borrado logico | PASA tras E9 |
+| H3 | Recogida en la sede del cliente: tarea aparte, acta firmada en sitio, En taller y actividad de reparacion | PASA |
+| H4 | Equipo nuevo sin registrar: alta en la misma recepcion, acta despues desde Custodia, comprobante | PASA |
+| H5 | Preventivo recurrente cada 3 meses de un equipo propio: lanzar ahora, informe, historial | PASA |
+| H6 | Contrato de 2 equipos de un cliente desde la grilla: una programacion por equipo, una actividad por equipo | PASA |
+| H7 | Celular 375 px: QR -> hoja de vida -> reportar falla -> historial y tarjeta en el tablero | PASA |
+| H8 | Tipo nuevo (color, icono, marcas, seccion con campos, bloque de biblioteca) y su primer equipo | PASA |
+
+Hallazgos:
+
+- **E9 - Compuerta con dos salidas sin condicion siempre tomaba la primera** (CORREGIDO, nucleo).
+  En FLW-MTTO "Se repara?" tiene las salidas "Reparar" y "No reparable" sin condicion; al elegir
+  "No reparable" el motor iba a "Reparar". `WorkflowConditionEvaluator.SelectGatewayEdge`: primero
+  la condicion que se cumple; si ninguna, entre las salidas sin condicion la que se llama como la
+  decision elegida (nombre de la salida o, si no tiene, del nodo destino); si no, la primera, como
+  antes. Pruebas unitarias nuevas (`SelectGatewayEdge_*`). Afecta a cualquier flujo con compuertas
+  de salidas nombradas sin condicion.
+- **E8 - Envio de formulario y conexion "idle in transaction"** (en observacion): en una corrida
+  anterior un envio dejo una conexion abierta en transaccion y el siguiente quedo esperando. En esta
+  corrida se reviso `pg_stat_activity` antes de cada envio y no se repitio.
+- **E10 - La ventana de la tarea no se refresca tras enviar un formulario o decidir la compuerta**
+  (menor, nucleo; pariente de E6): el paso avanza en la BD pero la tarjeta "Flujo" sigue mostrando el
+  paso anterior hasta recargar. Pudo influir que el panel del navegador estaba oculto; verificar con
+  la ventana visible antes de abrir una correccion.
+- **Configuracion de tipos**: cada cambio se guarda solo y, si se hacen dos cambios muy seguidos, el
+  segundo se descarta mientras el primero guarda (candado "ocupado"); con ritmo humano no se nota.

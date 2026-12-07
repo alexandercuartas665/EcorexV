@@ -22,6 +22,29 @@ y abrir http://127.0.0.1:8794/ (tambien funciona abriendo `index.html` directo; 
   alcance (`b-xxxxxxxxxx`) aparece en las capturas.
 - `capturas.js`: tamano y rectangulos de las marcas numeradas de cada captura (medidos en la app en vivo).
 
+## Simulador de historias de usuario
+
+`simulador.html` (+ `css/simulador.css`, `js/simulador.js`, `js/historias.js`) reproduce 8 historias de punta a
+punta sobre las mismas capturas: a la izquierda la historia y sus pasos, a la derecha la pantalla real con un cursor
+que escribe, elige, marca, firma y pulsa. Se avanza paso a paso o con **Reproducir** como una pelicula, con la
+velocidad graduable de 1 a 10 s por paso (3 s por defecto; se recuerda en el navegador). Teclado: flechas, espacio,
+Inicio. Cada paso enlaza a su caso de uso y cada caso del manual tiene su boton "Ver simulacion".
+
+| Historia | Caso |
+|---|---|
+| H1 | Equipo de cliente muy danado entra al taller y requiere repuestos |
+| H2 | Equipo propio sin arreglo: se da de baja |
+| H3 | Equipo de cliente que se recoge en su sede |
+| H4 | Equipo nuevo de un cliente llega sin registrar; el acta se llena despues |
+| H5 | Preventivo recurrente de un equipo propio |
+| H6 | Contrato de mantenimiento para varios equipos de un cliente |
+| H7 | Desde el celular (375 px): el tecnico reporta una falla al pie del equipo |
+| H8 | El administrador crea un tipo de equipo nuevo y registra el primero |
+
+`js/historias.js` es `window.HISTORIAS`: por paso, la captura, el actor, el texto y las acciones sobre las marcas
+numeradas (`fill`, `pick`, `check`, `sign`, `click`, `look`). Abierto como archivo (`file://`) el simulador solo
+muestra el cursor y los recuadros; para ver el tecleo usar el servidor local de arriba.
+
 ## Privacidad
 
 Los datos son de demostracion. Los nombres de usuarios del tenant se reemplazaron por nombres ficticios, la empresa

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using Ecorex.Application.Common;
+using Ecorex.Application.Forms;
 using Ecorex.Application.Scheduling;
 using Ecorex.Application.Tenancy;
 using Ecorex.Domain.Entities;
@@ -40,6 +41,14 @@ public interface IMttoProgramacionService
 
     /// <summary>Worker: crea las actividades vencidas del tenant activo. Devuelve cuantas creo.</summary>
     Task<int> GenerarVencidasAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// Cierre -> hoja de vida: las actividades cuya tarea quedo Hecha/Cerrada y aun no se pasaron completan su
+    /// intervencion (o la crean, en los preventivos) con lo ENVIADO en los formularios de la tarea (trabajo,
+    /// horas, costo, tecnico; ver <see cref="MttoCampos.Cierre"/>) y dejan el equipo en el estado final. Una sola
+    /// vez por actividad. Con <paramref name="equipoId"/> solo las de ese equipo. Devuelve cuantas aplico.
+    /// </summary>
+    Task<int> SincronizarCierresAsync(Guid? equipoId = null, CancellationToken ct = default);
 
     /// <summary>Las proximas <paramref name="n"/> fechas de una recurrencia (vista previa del modal).</summary>
     static IReadOnlyList<DateOnly> Proximas(DateOnly desde, int? cada, MttoRecurrenciaUnidad unidad, int n)
@@ -192,6 +201,16 @@ public sealed class MantenimientoProgramacionService : IMttoProgramacionService
                 Columna = t.Column != null ? t.Column.Name : null
             })
             .ToDictionaryAsync(t => t.Id, ct);
+        // Paso vigente del flujo de cada tarea y su encargado (el coordinador o el tecnico que la tiene).
+        var pasos = await _db.WorkflowInstances.AsNoTracking()
+            .Where(i => i.TaskItemId != null && taskIds.Contains(i.TaskItemId.Value))
+            .Join(_db.WorkflowStepHistories.AsNoTracking().Where(st => st.IsCurrent && st.Status == WorkflowStepStatus.Pending),
+                i => i.Id, st => st.InstanceId,
+                (i, st) => new { TaskId = i.TaskItemId!.Value, st.NodeId, st.AssignedToTenantUserId, st.CreatedAt })
+            .Join(_db.WorkflowNodes.AsNoTracking(), x => x.NodeId, n => n.Id,
+                (x, n) => new { x.TaskId, n.Name, x.AssignedToTenantUserId, x.CreatedAt })
+            .ToListAsync(ct);
+        var pasoPorTarea = pasos.GroupBy(x => x.TaskId).ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.CreatedAt).First());
         var progIds = acts.Where(a => a.ProgramacionId != null).Select(a => a.ProgramacionId!.Value).Distinct().ToList();
         var progs = await _db.MttoProgramaciones.AsNoTracking().IgnoreQueryFilters()
             .Where(p => progIds.Contains(p.Id) && p.TenantId == _tenant.TenantId)
@@ -201,12 +220,16 @@ public sealed class MantenimientoProgramacionService : IMttoProgramacionService
         return acts.Select(a =>
         {
             var t = tareas.GetValueOrDefault(a.TaskItemId!.Value);
+            var paso = pasoPorTarea.GetValueOrDefault(a.TaskItemId!.Value);
             return new MttoActividadDto(
                 a.Id, a.Fecha, a.Tipo, a.Origen, a.Titulo, a.TaskItemId, t?.Number ?? a.TaskNumber,
                 t is null ? null : EstadoTexto(t.Status),
                 t?.Columna,
                 t?.AssigneeTenantUserId is Guid u ? usuarios.GetValueOrDefault(u) : null,
-                a.ProgramacionId is Guid pid ? progs.GetValueOrDefault(pid) : null);
+                a.ProgramacionId is Guid pid ? progs.GetValueOrDefault(pid) : null,
+                paso?.Name,
+                paso?.AssignedToTenantUserId is Guid pu ? usuarios.GetValueOrDefault(pu) : null,
+                a.CerradaEn is not null);
         }).ToList();
     }
 
@@ -460,9 +483,13 @@ public sealed class MantenimientoProgramacionService : IMttoProgramacionService
 
         // 2) La tarea: el concepto arranca el flujo y la deja en su tablero.
         var tz = await ZonaAsync(act.TenantId, ct);
-        var cliente = equipo.ClienteId is Guid cid
-            ? await _db.Terceros.AsNoTracking().Where(t => t.Id == cid).Select(t => t.Nombre).FirstOrDefaultAsync(ct)
+        // El cliente del equipo queda como SOLICITANTE de la tarea (ademas del tercero): asi los formularios del
+        // flujo se prellenan con {tareas.cliente}/{tareas.contacto}/{tareas.nit} y el Resumen muestra el contacto.
+        var tercero = equipo.ClienteId is Guid cid
+            ? await _db.Terceros.AsNoTracking().Where(t => t.Id == cid)
+                .Select(t => new { t.Nombre, t.Email, t.Telefono, t.IdValor }).FirstOrDefaultAsync(ct)
             : null;
+        var cliente = tercero?.Nombre;
         var tipoEquipo = await _db.MttoTiposEquipo.AsNoTracking().IgnoreQueryFilters()
             .Where(t => t.Id == equipo.TipoEquipoId).Select(t => t.Nombre).FirstOrDefaultAsync(ct);
         var titulo = Recortar(TipoTexto(act.Tipo) + " \u00b7 " + equipo.Codigo + " " + equipo.Nombre + " \u00b7 " + act.Titulo, 200);
@@ -475,7 +502,11 @@ public sealed class MantenimientoProgramacionService : IMttoProgramacionService
             DueDate: Local(act.Fecha, new TimeOnly(23, 59), tz),
             StartDate: Local(act.Fecha, new TimeOnly(8, 0), tz),
             SubcategoriaId: subcategoriaId,
-            TerceroId: equipo.ClienteId);
+            TerceroId: equipo.ClienteId,
+            RequesterName: Vacio(tercero?.Nombre),
+            RequesterEmail: Vacio(tercero?.Email),
+            RequesterPhone: Vacio(tercero?.Telefono),
+            RequesterDocument: Vacio(tercero?.IdValor));
         var actor = _tenant.UserId ?? prog?.CreatedBy ?? Guid.Empty;
         var actorName = _tenant.UserId is null ? "Mantenimientos (programaci\u00f3n)" : "Mantenimientos";
         TaskCoreResult<TaskItemDetailDto> result;
@@ -505,6 +536,8 @@ public sealed class MantenimientoProgramacionService : IMttoProgramacionService
         await _db.SaveChangesAsync(ct);
         return (true, null, act.TaskNumber);
     }
+
+    private static string? Vacio(string? v) => string.IsNullOrWhiteSpace(v) ? null : v.Trim();
 
     private static string Descripcion(MttoActividad act, MttoEquipo e, MttoProgramacion? prog, string? cliente, string? tipoEquipo, string? detalle)
     {
@@ -585,6 +618,156 @@ public sealed class MantenimientoProgramacionService : IMttoProgramacionService
         return usuarios.ToDictionary(u => u.Id, u => string.IsNullOrWhiteSpace(u.Nombre) ? u.Email : u.Nombre!);
     }
 
+    // ============================================== Cierre -> hoja de vida ==============================================
+
+    public async Task<int> SincronizarCierresAsync(Guid? equipoId = null, CancellationToken ct = default)
+    {
+        if (_tenant.TenantId is not Guid tenantId) { return 0; }
+        var q = from a in _db.MttoActividades
+                where a.TaskItemId != null && a.CerradaEn == null
+                join t in _db.TaskItems on a.TaskItemId equals (Guid?)t.Id
+                where t.Status == TaskItemStatus.Done || t.Status == TaskItemStatus.Closed
+                select new { Act = a, TaskId = t.Id, t.Number, t.AssigneeTenantUserId };
+        if (equipoId is Guid eid) { q = q.Where(x => x.Act.EquipoId == eid); }
+        var pendientes = await q.Take(MaxPorPasada).ToListAsync(ct);
+        if (pendientes.Count == 0) { return 0; }
+
+        var hoy = await HoyAsync(tenantId, ct);
+        var usuarios = await UsuariosAsync(ct);
+        var aplicadas = 0;
+        foreach (var p in pendientes)
+        {
+            try
+            {
+                var datos = await DatosDeCierreAsync(p.TaskId, p.Number, ct);
+                await using var tx = await _db.BeginTransactionAsync(ct);
+                var equipo = await _db.MttoEquipos.FirstOrDefaultAsync(e => e.Id == p.Act.EquipoId, ct);
+                if (equipo is not null)
+                {
+                    var numero = p.Act.TaskNumber ?? p.Number;
+                    var iv = numero is null ? null : await _db.MttoIntervenciones
+                        .FirstOrDefaultAsync(i => i.EquipoId == equipo.Id && i.TaskNumber == numero, ct);
+                    if (iv is null)
+                    {
+                        // Preventivos / actividades sin registro previo: la intervencion nace con el cierre.
+                        iv = new MttoIntervencion
+                        {
+                            TenantId = tenantId,
+                            EquipoId = equipo.Id,
+                            Fecha = hoy,
+                            Tipo = p.Act.Tipo,
+                            Titulo = Recortar(p.Act.Titulo, 200),
+                            TaskNumber = numero
+                        };
+                        _db.MttoIntervenciones.Add(iv);
+                    }
+                    if (datos.TryGetValue(MttoCampos.Cierre.Trabajo, out var trabajo))
+                    {
+                        iv.Descripcion = Unir(iv.Descripcion, "Trabajo realizado: " + trabajo);
+                    }
+                    if (Numero(datos, MttoCampos.Cierre.Horas) is decimal horas) { iv.Horas = horas; }
+                    if (Numero(datos, MttoCampos.Cierre.Costo) is decimal costo) { iv.Costo = costo; }
+                    Guid? tecnico = datos.TryGetValue(MttoCampos.Cierre.Tecnico, out var tv)
+                        && Guid.TryParse(tv, out var tg) && usuarios.ContainsKey(tg)
+                        ? tg
+                        : iv.TecnicoTenantUserId ?? p.AssigneeTenantUserId;
+                    if (tecnico is Guid tu && usuarios.TryGetValue(tu, out var tn))
+                    {
+                        iv.TecnicoTenantUserId = tu;
+                        iv.TecnicoNombre = Recortar(tn, 150);
+                    }
+                    if (EstadoDeCierre(datos.GetValueOrDefault(MttoCampos.Cierre.EstadoFinal),
+                            datos.GetValueOrDefault(MttoCampos.Cierre.ResultadoEntrega)) is MttoEquipoEstado estado)
+                    {
+                        equipo.Estado = estado;
+                    }
+                }
+                p.Act.CerradaEn = _clock.GetUtcNow();
+                await _db.SaveChangesAsync(ct);
+                await tx.CommitAsync(ct);
+                aplicadas++;
+            }
+            catch (DbUpdateException ex)
+            {
+                // Choque de concurrencia (alguien editaba el equipo): se descarta y lo retoma la siguiente pasada.
+                _logger.LogWarning(ex, "Mantenimientos: no se pudo pasar el cierre de la actividad {ActividadId}; se reintenta.", p.Act.Id);
+                _db.DescartarPendientes();
+            }
+        }
+        return aplicadas;
+    }
+
+    /// <summary>Valores ENVIADOS de los formularios de la tarea (los del flujo y los anclados por numero), el mas
+    /// reciente primero: por codigo gana el primer valor no vacio.</summary>
+    private async Task<Dictionary<string, string>> DatosDeCierreAsync(Guid taskId, string? number, CancellationToken ct)
+    {
+        var instancias = _db.WorkflowInstances.AsNoTracking().Where(i => i.TaskItemId == taskId).Select(i => i.Id);
+        var envios = await _db.FormFlowLinks.AsNoTracking()
+            .Where(l => instancias.Contains(l.WorkflowInstanceId) && l.Status == FormFlowLinkStatus.Completed)
+            .Join(_db.FormResponses.AsNoTracking(), l => l.FormResponseId, r => r.Id, (l, r) => r)
+            .Where(r => r.Status == FormResponseStatus.Submitted)
+            .Select(r => new EnvioCierre(r.Id, r.Data, r.SubmittedAt))
+            .ToListAsync(ct);
+        if (!string.IsNullOrWhiteSpace(number))
+        {
+            envios.AddRange(await _db.FormResponses.AsNoTracking()
+                .Where(r => r.Reference == number && r.Status == FormResponseStatus.Submitted)
+                .Select(r => new EnvioCierre(r.Id, r.Data, r.SubmittedAt))
+                .ToListAsync(ct));
+        }
+        var res = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var e in envios.DistinctBy(x => x.Id).OrderByDescending(x => x.At))
+        {
+            foreach (var (k, v) in FormResponseService.ParseDocument(e.Data))
+            {
+                if (!string.IsNullOrWhiteSpace(v.Value) && !res.ContainsKey(k)) { res[k] = v.Value!.Trim(); }
+            }
+        }
+        return res;
+    }
+
+    private sealed record EnvioCierre(Guid Id, string Data, DateTimeOffset? At);
+
+    /// <summary>Estado del equipo segun el cierre: el acta "Dado de baja" manda; si no, el estado final del
+    /// informe (acepta el id o la etiqueta de la opcion, con o sin tildes). Null = no cambia.</summary>
+    public static MttoEquipoEstado? EstadoDeCierre(string? estadoFinal, string? resultadoEntrega)
+    {
+        if (Normal(resultadoEntrega).Contains("baja", StringComparison.Ordinal)) { return MttoEquipoEstado.FueraDeServicio; }
+        return Normal(estadoFinal) switch
+        {
+            "operativo" => MttoEquipoEstado.Operativo,
+            "enobservacion" => MttoEquipoEstado.EnObservacion,
+            "enmantenimiento" => MttoEquipoEstado.EnMantenimiento,
+            "fueradeservicio" => MttoEquipoEstado.FueraDeServicio,
+            _ => null
+        };
+    }
+
+    private static string Normal(string? v)
+    {
+        if (string.IsNullOrWhiteSpace(v)) { return string.Empty; }
+        var sb = new StringBuilder();
+        foreach (var ch in v.Normalize(NormalizationForm.FormD))
+        {
+            if (CharUnicodeInfo.GetUnicodeCategory(ch) == UnicodeCategory.NonSpacingMark) { continue; }
+            if (char.IsLetterOrDigit(ch)) { sb.Append(char.ToLowerInvariant(ch)); }
+        }
+        return sb.ToString();
+    }
+
+    private static decimal? Numero(IReadOnlyDictionary<string, string> datos, string codigo)
+        => datos.TryGetValue(codigo, out var v)
+            && decimal.TryParse(v, NumberStyles.Number, CultureInfo.InvariantCulture, out var d) && d >= 0
+            ? d : null;
+
+    private static string Unir(string? actual, string nuevo)
+    {
+        var texto = string.IsNullOrWhiteSpace(actual) ? nuevo
+            : actual.Contains(nuevo, StringComparison.Ordinal) ? actual
+            : actual.TrimEnd() + "\n\n" + nuevo;
+        return Recortar(texto, 2000);
+    }
+
     private async Task GuardarSilenciosoAsync(CancellationToken ct)
     {
         try { await _db.SaveChangesAsync(ct); }
@@ -601,6 +784,9 @@ public sealed class MantenimientoProgramacionService : IMttoProgramacionService
 public interface IMttoProgramacionDispatcher
 {
     Task<IReadOnlyList<Guid>> TenantsConVencidasAsync(DateTimeOffset nowUtc, CancellationToken ct = default);
+
+    /// <summary>Tenants con actividades cuya tarea ya termino y aun no paso a la hoja de vida.</summary>
+    Task<IReadOnlyList<Guid>> TenantsConCierresPendientesAsync(CancellationToken ct = default);
 }
 
 public sealed class MttoProgramacionDispatcher : IMttoProgramacionDispatcher
@@ -619,4 +805,13 @@ public sealed class MttoProgramacionDispatcher : IMttoProgramacionDispatcher
             .Distinct()
             .ToListAsync(ct);
     }
+
+    public async Task<IReadOnlyList<Guid>> TenantsConCierresPendientesAsync(CancellationToken ct = default)
+        => await (from a in _db.MttoActividades.IgnoreQueryFilters()
+                  where a.TaskItemId != null && a.CerradaEn == null
+                  join t in _db.TaskItems.IgnoreQueryFilters() on a.TaskItemId equals (Guid?)t.Id
+                  where t.TenantId == a.TenantId && (t.Status == TaskItemStatus.Done || t.Status == TaskItemStatus.Closed)
+                  select a.TenantId)
+            .Distinct()
+            .ToListAsync(ct);
 }

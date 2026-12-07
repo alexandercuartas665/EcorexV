@@ -6,7 +6,7 @@ namespace Ecorex.SuperAdmin.RealTime;
 /// <summary>
 /// Worker de programaciones de MANTENIMIENTO (ADR-0222, ola 2). Cada ciclo busca los tenants con programaciones
 /// por disparar y, en el contexto de cada uno, crea las actividades del concepto de mantenimientos (que arranca el
-/// flujo y deja la tarjeta en el tablero). Vive en SuperAdmin por la misma razon que ScheduledJobWorker: el compose
+/// flujo y deja la tarjeta en el tablero) y pasa a la hoja de vida los cierres de las tareas terminadas. Vive en SuperAdmin por la misma razon que ScheduledJobWorker: el compose
 /// de prod solo levanta este servicio. Se apaga con ECOREX_DISABLE_WORKERS como los demas motores.
 /// </summary>
 public sealed class MttoProgramacionWorker : BackgroundService
@@ -57,13 +57,15 @@ public sealed class MttoProgramacionWorker : BackgroundService
 
     private async Task RunCycleAsync(CancellationToken ct)
     {
-        IReadOnlyList<Guid> tenants;
+        IReadOnlyList<Guid> vencidas;
+        IReadOnlyList<Guid> cierres;
         await using (var scope = _scopeFactory.CreateAsyncScope())
         {
             var dispatcher = scope.ServiceProvider.GetRequiredService<IMttoProgramacionDispatcher>();
-            tenants = await dispatcher.TenantsConVencidasAsync(_timeProvider.GetUtcNow(), ct);
+            vencidas = await dispatcher.TenantsConVencidasAsync(_timeProvider.GetUtcNow(), ct);
+            cierres = await dispatcher.TenantsConCierresPendientesAsync(ct);
         }
-        foreach (var tenantId in tenants)
+        foreach (var tenantId in vencidas.Union(cierres))
         {
             if (ct.IsCancellationRequested) { break; }
             try
@@ -72,10 +74,21 @@ public sealed class MttoProgramacionWorker : BackgroundService
                 using (AmbientTenantContext.Begin(tenantId))
                 {
                     var svc = scope.ServiceProvider.GetRequiredService<IMttoProgramacionService>();
-                    var creadas = await svc.GenerarVencidasAsync(ct);
-                    if (creadas > 0)
+                    if (vencidas.Contains(tenantId))
                     {
-                        _logger.LogInformation("Mantenimientos: {Creadas} actividad(es) creada(s) en el tenant {TenantId}.", creadas, tenantId);
+                        var creadas = await svc.GenerarVencidasAsync(ct);
+                        if (creadas > 0)
+                        {
+                            _logger.LogInformation("Mantenimientos: {Creadas} actividad(es) creada(s) en el tenant {TenantId}.", creadas, tenantId);
+                        }
+                    }
+                    if (cierres.Contains(tenantId))
+                    {
+                        var aplicadas = await svc.SincronizarCierresAsync(null, ct);
+                        if (aplicadas > 0)
+                        {
+                            _logger.LogInformation("Mantenimientos: {Aplicadas} cierre(s) pasado(s) a la hoja de vida en el tenant {TenantId}.", aplicadas, tenantId);
+                        }
                     }
                 }
             }

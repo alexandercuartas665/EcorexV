@@ -13503,6 +13503,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("id");
 
+                    b.Property<DateTimeOffset?>("CerradaEn")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("cerrada_en");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset")
                         .HasColumnName("created_at");
@@ -13570,6 +13574,9 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
 
                     b.HasIndex("TaskItemId")
                         .HasDatabaseName("ix_mtto_actividades_task_item_id");
+
+                    b.HasIndex("TenantId", "CerradaEn")
+                        .HasDatabaseName("ix_mtto_actividades_tenant_id_cerrada_en");
 
                     b.HasIndex("TenantId", "EquipoId", "Fecha")
                         .HasDatabaseName("ix_mtto_actividades_tenant_id_equipo_id_fecha");

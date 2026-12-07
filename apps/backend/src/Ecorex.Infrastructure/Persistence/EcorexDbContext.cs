@@ -4410,6 +4410,8 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.HasIndex(x => new { x.TenantId, x.ProgramacionId, x.Fecha }).IsUnique()
                 .HasFilter(isNpgsql ? "programacion_id IS NOT NULL" : "[programacion_id] IS NOT NULL");
             b.HasIndex(x => x.TaskItemId);
+            // Barrido de cierres: actividades con tarea aun no pasadas a la hoja de vida.
+            b.HasIndex(x => new { x.TenantId, x.CerradaEn });
             b.HasOne(x => x.Equipo).WithMany().HasForeignKey(x => x.EquipoId).OnDelete(DeleteBehavior.Cascade);
         });
 

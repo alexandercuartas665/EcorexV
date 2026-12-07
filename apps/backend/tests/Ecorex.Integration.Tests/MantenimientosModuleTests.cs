@@ -370,6 +370,118 @@ public abstract class MantenimientosModuleTestsBase
         Assert.DoesNotContain(otro, tenants);
     }
 
+    [Fact]
+    public async Task Cierre_ClienteSolicitanteYReparacionVuelveAHojaDeVida()
+    {
+        var t = await SeedTenantAsync("Mtto Cierre");
+        var cliente = await SeedTerceroAsync(t, "Metalmecanica Andina", "900555111");
+        var tecnico = await SeedUserAsync(t, "tecnico");
+        await using var ctx = _fixture.CreateContext(t);
+        var cfg = Cfg(ctx, t);
+        var svc = Svc(ctx, t);
+        var prog = Prog(ctx, t);
+        (await ctx.Terceros.SingleAsync(x => x.Id == cliente)).Email = "compras@andina.test";
+        await ctx.SaveChangesAsync();
+
+        var tipo = (await cfg.GuardarTipoAsync(new GuardarTipoRequest(null, "Tornos", "torno", "blue", 30, null))).Id!.Value;
+        var torno = (await svc.CrearEquipoAsync(new CrearEquipoRequest(Datos("Torno 1", tipo, cliente), null, null))).Id!.Value;
+        var ascensor = (await svc.CrearEquipoAsync(Equipo("Ascensor", tipo, new()))).Id!.Value;
+        var (_, _, sub) = await SeedConceptoAsync(t);
+        Assert.True((await prog.GuardarAjustesAsync(sub)).Ok);
+
+        // Falla con su intervencion ligada por numero de tarea (como lo hace la hoja de vida).
+        var hoy = new DateOnly(2026, 12, 5);
+        var falla = await prog.CrearActividadAsync(new CrearActividadMttoRequest(torno, MttoIntervencionTipo.Correctivo, MttoActividadOrigen.Falla,
+            "No arranca", "Ruido en el husillo", hoy, null));
+        Assert.True(falla.Ok, falla.Error);
+        Assert.True((await svc.RegistrarIntervencionAsync(new RegistrarIntervencionRequest(torno, hoy, MttoIntervencionTipo.Correctivo,
+            "No arranca", "Ruido en el husillo", null, null, null, falla.Codigo, MttoEquipoEstado.EnObservacion))).Ok);
+        // Preventivo sin intervencion previa: nace con el cierre.
+        var prev = await prog.CrearActividadAsync(new CrearActividadMttoRequest(ascensor, MttoIntervencionTipo.Preventivo, MttoActividadOrigen.Manual,
+            "Revision trimestral", null, hoy, null));
+        Assert.True(prev.Ok, prev.Error);
+
+        // G1: el cliente del equipo es el solicitante de la tarea ({tareas.cliente}, Resumen de la tarea).
+        var tFalla = await ctx.TaskItems.SingleAsync(x => x.Number == falla.Codigo);
+        Assert.Equal("Metalmecanica Andina", tFalla.RequesterName);
+        Assert.Equal("compras@andina.test", tFalla.RequesterEmail);
+        Assert.Equal("900555111", tFalla.RequesterDocument);
+        var tPrev = await ctx.TaskItems.SingleAsync(x => x.Number == prev.Codigo);
+        Assert.Null(tPrev.RequesterName); // equipo propio: sin solicitante externo
+
+        // Formularios ENVIADOS de la tarea: gana el mas reciente por codigo.
+        var form = new FormDefinition { TenantId = t, Code = "MTTO-INF", Title = "Informe", Status = FormStatus.Active };
+        ctx.FormDefinitions.Add(form);
+        ctx.FormResponses.AddRange(
+            Envio(t, form.Id, falla.Codigo!, Ahora.AddHours(-3), ("mt_trabajo", "Limpieza"), ("mt_horas", "1")),
+            Envio(t, form.Id, falla.Codigo!, Ahora.AddHours(-1), ("mt_trabajo", "Cambio de rodamientos"), ("mt_horas", "5"),
+                ("mt_costo", "1210000"), ("mt_estado_final", "operativo"), ("mt_tecnico", tecnico.TenantUserId.ToString())),
+            Envio(t, form.Id, prev.Codigo!, Ahora.AddHours(-1), ("mt_estado_final", "operativo"), ("mt_ent_resultado", "dado_de_baja")));
+        await ctx.SaveChangesAsync();
+
+        // Mientras la tarea no termine, nada pasa a la hoja de vida.
+        Assert.Equal(0, await prog.SincronizarCierresAsync());
+        tFalla.Status = TaskItemStatus.Done;
+        tPrev.Status = TaskItemStatus.Closed;
+        await ctx.SaveChangesAsync();
+        await using (var ctxPlat = _fixture.CreateContext(tenantId: null))
+        {
+            Assert.Contains(t, await new MttoProgramacionDispatcher(ctxPlat).TenantsConCierresPendientesAsync());
+        }
+
+        Assert.Equal(2, await prog.SincronizarCierresAsync());
+        Assert.Equal(0, await prog.SincronizarCierresAsync()); // una sola vez por actividad
+
+        var ivTorno = await ctx.MttoIntervenciones.AsNoTracking().SingleAsync(x => x.EquipoId == torno);
+        Assert.Equal(5m, ivTorno.Horas);
+        Assert.Equal(1210000m, ivTorno.Costo);
+        Assert.Equal(tecnico.TenantUserId, ivTorno.TecnicoTenantUserId);
+        Assert.Equal("tecnico", ivTorno.TecnicoNombre);
+        Assert.Contains("Ruido en el husillo", ivTorno.Descripcion);
+        Assert.Contains("Trabajo realizado: Cambio de rodamientos", ivTorno.Descripcion);
+        Assert.DoesNotContain("Limpieza", ivTorno.Descripcion);
+        Assert.Equal(MttoEquipoEstado.Operativo, (await ctx.MttoEquipos.AsNoTracking().SingleAsync(x => x.Id == torno)).Estado);
+
+        var ivAsc = await ctx.MttoIntervenciones.AsNoTracking().SingleAsync(x => x.EquipoId == ascensor);
+        Assert.Equal(prev.Codigo, ivAsc.TaskNumber);
+        Assert.Equal(MttoIntervencionTipo.Preventivo, ivAsc.Tipo);
+        Assert.Equal(MttoEquipoEstado.FueraDeServicio, (await ctx.MttoEquipos.AsNoTracking().SingleAsync(x => x.Id == ascensor)).Estado);
+
+        Assert.True(Assert.Single(await prog.ActividadesAsync(torno)).CierreAplicado);
+        Assert.True(Assert.Single(await prog.ActividadesAsync(ascensor)).CierreAplicado);
+        await using (var ctxPlat = _fixture.CreateContext(tenantId: null))
+        {
+            Assert.DoesNotContain(t, await new MttoProgramacionDispatcher(ctxPlat).TenantsConCierresPendientesAsync());
+        }
+
+        // Otro tenant no sincroniza nada ajeno.
+        var otro = await SeedTenantAsync("Mtto Cierre Otro");
+        await using var ctxB = _fixture.CreateContext(otro);
+        Assert.Equal(0, await Prog(ctxB, otro).SincronizarCierresAsync(torno));
+    }
+
+    [Theory]
+    [InlineData("operativo", null, MttoEquipoEstado.Operativo)]
+    [InlineData("En observaci\u00f3n", null, MttoEquipoEstado.EnObservacion)]
+    [InlineData("fuera_de_servicio", null, MttoEquipoEstado.FueraDeServicio)]
+    [InlineData("operativo", "Dado de baja", MttoEquipoEstado.FueraDeServicio)]
+    [InlineData(null, "sin_reparar_(devuelto)", null)]
+    [InlineData("otro", null, null)]
+    public void Cierre_EstadoDelEquipoSegunElFormulario(string? estadoFinal, string? resultado, MttoEquipoEstado? esperado)
+        => Assert.Equal(esperado, MantenimientoProgramacionService.EstadoDeCierre(estadoFinal, resultado));
+
+    private static FormResponse Envio(Guid tenantId, Guid definitionId, string referencia, DateTimeOffset at, params (string Codigo, string Valor)[] valores) => new()
+    {
+        TenantId = tenantId,
+        DefinitionId = definitionId,
+        Reference = referencia,
+        Status = FormResponseStatus.Submitted,
+        SubmittedAt = at,
+        Data = System.Text.Json.JsonSerializer.Serialize(
+            valores.ToDictionary(v => v.Codigo, v => new Ecorex.Application.Forms.FormFieldValue(v.Valor, "text")),
+            new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))
+    };
+
     // ============================================== Helpers ==============================================
 
     private static GuardarProgramacionRequest Req(IReadOnlyList<Guid> equipos, string nombre, int? cada, DateOnly? fecha = null,

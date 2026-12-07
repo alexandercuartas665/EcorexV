@@ -2,6 +2,18 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-07 - Mantenimientos: cierre a la hoja de vida, cliente solicitante, paso visible + E1 del nucleo (rama claude/ecorex-mantenimientos-2f5579, sin version, ADR-0222)
+
+- **Agente**: Claude Code (sesion ECOREX.mantenimientos). Pedido del usuario: "Si, arranca" (G1, G2, G4 y E1 de la corrida de casos de uso).
+- **E1 (nucleo, importante)**: `FormResponseService.SubmitAsync` guarda la respuesta y marca los vinculos Completed ANTES de que el motor complete el paso (misma transaccion; `GuardarEnvioAsync` mapea concurrencia/duplicado igual que antes). El encargado "desde campo de formulario" ya ve el valor enviado aunque no haya corrido el autoguardado. Afecta tambien a Compras DIAN ("Aprobador del gasto"). Prueba nueva `SubmittingLinkedForm_AssigneeFromFormField_UsesTheSubmittedValue_WithoutPriorAutosave`, comprobado que FALLA sin el arreglo.
+- **G1**: la actividad del modulo lleva el cliente del equipo como solicitante (nombre, correo, telefono, NIT).
+- **G2**: `SincronizarCierresAsync` (worker de programaciones + al abrir el modulo/hoja de vida): tarea Hecha/Cerrada -> intervencion con trabajo, horas, costo y tecnico de los formularios enviados (`MttoCampos.Cierre`), estado del equipo segun el informe / acta ("baja" -> Fuera de servicio). Una vez por actividad: columna `mtto_actividades.cerrada_en`, migracion dual `AddMttoActividadCerradaEn` aplicada SOLO en `ecorex_mtto`.
+- **G4**: la pestana Programacion muestra el paso actual y su encargado; "Asignado" cae al encargado del paso.
+- **Bug de paso**: `/actividades?task=` tumbaba la pagina desde el indice (detalle y `ActivityBoardsIndex.OnInitializedAsync` usaban a la vez el DbContext del circuito). El indice expone `OnReady` y el deep-link espera esa senal. Era la causa de que el enlace "no abriera" la tarea.
+- **Pruebas**: Application 2048/2048, Domain 35/35, integracion PG del modulo + formularios verde (prueba nueva de cierre `Cierre_ClienteSolicitanteYReparacionVuelveAHojaDeVida` + teoria de estados). SQL Server en CI.
+- **Verificado en la app (5293, BD copia)**: backfill de T00049 (EQ-0007 Operativo, 5 h, $1.210.000) y T00050 (EQ-0004 Fuera de servicio); T00051 sin autoguardado asigno el tecnico en Diagnosticar; T00052 con el cliente como solicitante; enlace de la hoja de vida abre la tarea. Corrida 2: 19 PASA, 2 PARCIAL, 3 FALLA (todas G3).
+- **Siguiente**: disenar G3 (recepcion / recogida / entrega, ubicacion de custodia) con el usuario; luego el manual HTML. Integrar + version + deploy SOLO con OK.
+
 ## 2026-12-07 - Modulo Mantenimientos: 24 casos de uso corridos en la app + flujo y formularios cableados (rama claude/ecorex-mantenimientos-2f5579, sin version, ADR-0222)
 
 - **Agente**: Claude Code (sesion ECOREX.mantenimientos).

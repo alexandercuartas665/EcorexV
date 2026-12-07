@@ -232,7 +232,12 @@ public sealed record MttoActividadDto(
     string? Estado,
     string? Columna,
     string? Asignado,
-    string? Programacion);
+    string? Programacion,
+    // Paso vigente del flujo de la tarea y su encargado (null si no hay flujo o ya termino).
+    string? Paso = null,
+    string? PasoEncargado = null,
+    // Ya se paso el cierre a la hoja de vida (intervencion + estado del equipo).
+    bool CierreAplicado = false);
 
 /// <summary>Alta (varios equipos) o edicion (Id + un equipo) de una programacion.</summary>
 public sealed record GuardarProgramacionRequest(

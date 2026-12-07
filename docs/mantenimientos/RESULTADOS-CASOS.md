@@ -116,3 +116,32 @@ flujo) y los formularios (export_form) o se re-cablea con el mismo guion.
    Compras DIAN en produccion.
 3. Disenar G3 contigo (maqueta) antes de codear.
 4. Repetir la corrida completa; cuando no queden FALLA, pasar al manual HTML.
+
+## 6. Corrida 2 (2026-12-07, tras G1 + G2 + G4 + E1)
+
+Mismo entorno (5293, `ecorex_mtto`). Codigo en la rama, sin deploy.
+
+| Arreglo | Que se hizo | Verificado en la app |
+|---------|-------------|----------------------|
+| **E1** (nucleo) | `FormResponseService` guarda el envio (y marca los vinculos Completed) ANTES de que el motor complete el paso, en la misma transaccion | T00051: se eligio el tecnico de la lista y se envio sin autoguardado (borrador sin `mt_tecnico`); "Diagnosticar" quedo con el tecnico. Prueba de integracion nueva que falla sin el arreglo y pasa con el |
+| **G1** | La actividad lleva el cliente del equipo como solicitante (nombre, correo, telefono, NIT) | T00052 (falla de EQ-0007): solicitante Metalmecanica Andina SAS con sus datos |
+| **G2** | `SincronizarCierresAsync`: al quedar la tarea Hecha/Cerrada, completa (o crea, en preventivos) la intervencion con `mt_trabajo`, `mt_horas`, `mt_costo`, `mt_tecnico` y deja el equipo segun `mt_estado_final` / `mt_ent_resultado` ("baja" -> Fuera de servicio). Una sola vez por actividad (`mtto_actividades.cerrada_en`, migracion dual `AddMttoActividadCerradaEn`). Corre en el worker de programaciones y al abrir el modulo o la hoja de vida | Al abrir el modulo se pasaron T00049 (EQ-0007: 5 h, $1.210.000, tecnico, "Trabajo realizado: ...", Operativo) y T00050 (EQ-0004: Fuera de servicio) |
+| **G4** | Pestana Programacion: columna "Paso actual" con su encargado, "Asignado" cae al encargado del paso, marca "en la hoja de vida" cuando el cierre ya paso | EQ-0001: T00051 "Asignar tecnico - ALEXANDER CUARTAS" |
+| Enlace a la tarea | `/actividades?task=` tumbaba la pagina ("a second operation was started on this context"): el detalle se abria mientras el indice de tableros aun cargaba con el DbContext del circuito. El indice avisa `OnReady` y solo entonces se abre el detalle | El enlace de la hoja de vida abre T00051 |
+
+### Matriz actualizada
+
+| CU | Antes | Ahora | Nota |
+|----|-------|-------|------|
+| 12 | PARCIAL | **PASA** | E1 |
+| 16 | FALLA | **PASA** | G2 |
+| 18 | PARCIAL | **PASA** | G2 (Fuera de servicio + motivo en el historial); la salida del taller va con G3 |
+| 23 | PARCIAL | **PASA** | G4 + enlace arreglado; desde la tarea la hoja de vida es la URL de la descripcion |
+| 08, 09, 10 | FALLA | FALLA | G3 (recepcion / recogida), pendiente de diseno |
+| 14, 17 | PARCIAL | PARCIAL | E2 (doble decision) y G3 (salida del taller) |
+
+**Total corrida 2: 19 PASA, 2 PARCIAL, 3 FALLA** (la corrida 1 eran 15 / 5 / 4; el
+resumen de la seccion 3 contaba mal: 14 / 6 / 4).
+
+Lo que queda para no tener FALLA: **G3** (recepcion, recogida y entrega con ubicacion de
+custodia), que necesita el visto bueno de diseno. Despues, el manual HTML.

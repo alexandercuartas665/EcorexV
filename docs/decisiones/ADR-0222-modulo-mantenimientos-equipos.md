@@ -101,3 +101,23 @@ herramienta de flujos de trabajo y TODOS los mantenimientos llegan a un mismo ta
 - Galeria ampliada a 25 (torno CNC, taladro, impresora 3D, banda transportadora, brazo robotico, grua torre,
   caldera, transformador, ascensor, tractor). Animaciones genericas reutilizables en CSS: `mv`, `rot`, `slide`,
   `reel`, `grow`, `flame`, `zap`; todas respetan el estado del equipo (lento / detenido).
+
+## Cierre del ciclo y trazabilidad (2026-12-07, migracion dual `AddMttoActividadCerradaEn`)
+
+Salen de los casos de uso (`docs/mantenimientos/RESULTADOS-CASOS.md`).
+
+- **Solicitante = cliente**: la actividad creada por el modulo copia del tercero del equipo nombre, correo,
+  telefono y NIT a `RequesterName/Email/Phone/Document` de la tarea. Asi `{tareas.cliente}`, `{tareas.contacto}`
+  y el Resumen de la tarea lo muestran. El correo solo se usa si un nodo tiene el aviso al contacto activado.
+- **Cierre -> hoja de vida**: cuando la tarea de una `MttoActividad` queda Hecha o Cerrada, `SincronizarCierresAsync`
+  lee los formularios ENVIADOS de la tarea (los del flujo y los anclados por numero; el mas reciente gana) por
+  codigo de campo: `mt_trabajo`, `mt_horas`, `mt_costo`, `mt_tecnico`, `mt_estado_final`, `mt_ent_resultado`
+  (`MttoCampos.Cierre`). Completa la intervencion ligada por numero de tarea o la crea (preventivos) y deja el
+  equipo en el estado final; un resultado de entrega con "baja" manda sobre el estado final. Se aplica una sola
+  vez (`MttoActividad.CerradaEn`). Corre en el worker de programaciones (tenants con cierres pendientes) y al
+  abrir el modulo o la hoja de vida, para que no dependa del worker. Un choque de concurrencia descarta y lo
+  retoma la siguiente pasada.
+  Decision: los codigos son una CONVENCION fija (no un mapeo configurable) mientras haya un solo flujo de
+  mantenimiento por tenant; si aparecen flujos con otros codigos se agrega el mapeo en Configuracion.
+- **Trazabilidad**: la lista de actividades de la hoja de vida muestra el paso vigente del flujo y su encargado.
+

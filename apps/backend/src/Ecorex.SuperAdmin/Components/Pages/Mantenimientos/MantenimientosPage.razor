@@ -252,6 +252,9 @@
             _canConfigEdit = (await AuthZ.AuthorizeAsync(user, "Perm:mantenimientos-config:Edit")).Succeeded;
         }
         _runner = new MttoRunner(ScopeFactory, tenantId, userId);
+        // Cierres de tareas terminadas -> hoja de vida (G2), para que estados y KPIs salgan al dia.
+        try { await _runner.Prog(s => s.SincronizarCierresAsync()); }
+        catch (Exception) { /* el worker lo reintenta */ }
         await RecargarAsync();
         _loading = false;
         if (EquipoQuery is Guid q && _rows.Any(r => r.Id == q)) { _fichaId = q; }

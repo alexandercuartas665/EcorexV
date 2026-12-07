@@ -12,6 +12,21 @@ namespace Ecorex.Application.Mantenimientos;
 /// </summary>
 public static class MttoCampos
 {
+    /// <summary>
+    /// Codigos de campo que el barrido de cierres lee de los formularios ENVIADOS de la tarea para completar la
+    /// hoja de vida (convencion de los formularios del flujo de mantenimientos: informe tecnico y acta de entrega).
+    /// Un formulario que no tenga alguno simplemente no aporta ese dato.
+    /// </summary>
+    public static class Cierre
+    {
+        public const string Trabajo = "mt_trabajo";
+        public const string Horas = "mt_horas";
+        public const string Costo = "mt_costo";
+        public const string EstadoFinal = "mt_estado_final";
+        public const string ResultadoEntrega = "mt_ent_resultado";
+        public const string Tecnico = "mt_tecnico";
+    }
+
     public static readonly IReadOnlyList<string> Tipos =
         ["Text", "Number", "Date", "Bool", "Select", "MultiSelect", "Url", "Calculated", "ReadOnly", "User"];
 

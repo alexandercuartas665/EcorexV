@@ -371,4 +371,8 @@ public sealed class MttoActividad : TenantEntity
     public Guid? TaskItemId { get; set; }
 
     public string? TaskNumber { get; set; }
+
+    /// <summary>Cuando el cierre de la tarea (Hecha/Cerrada) ya se paso a la hoja de vida: intervencion con
+    /// horas/costo/tecnico del informe y estado del equipo. Null = pendiente (lo toma el barrido de cierres).</summary>
+    public DateTimeOffset? CerradaEn { get; set; }
 }

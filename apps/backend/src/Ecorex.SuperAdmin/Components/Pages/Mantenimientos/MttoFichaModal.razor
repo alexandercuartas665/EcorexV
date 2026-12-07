@@ -374,7 +374,7 @@
                             {
                                 <div class="dt-wrap">
                                     <table class="dt">
-                                        <thead><tr><th>Actividad</th><th>Fecha</th><th>Tipo</th><th>Mantenimiento</th><th>Columna</th><th>Estado</th><th>Asignado</th></tr></thead>
+                                        <thead><tr><th>Actividad</th><th>Fecha</th><th>Tipo</th><th>Mantenimiento</th><th>Columna</th><th>Paso actual</th><th>Estado</th><th>Asignado</th></tr></thead>
                                         <tbody>
                                             @foreach (var a in _acts)
                                             {
@@ -384,8 +384,19 @@
                                                     <td><span class="mt-pill @MttoFmt.IntervencionTono(a.Tipo)">@MttoFmt.Intervencion(a.Tipo)</span></td>
                                                     <td>@a.Titulo@(a.Origen == MttoActividadOrigen.Falla ? " \u00b7 falla reportada" : "")</td>
                                                     <td>@(a.Columna ?? "\u2014")</td>
-                                                    <td>@(a.Estado ?? "\u2014")</td>
-                                                    <td>@(a.Asignado ?? "Sin asignar")</td>
+                                                    <td>
+                                                        @if (a.Paso is not null)
+                                                        {
+                                                            <div>@a.Paso</div>
+                                                            <div class="muted" style="font-size:11.5px;">@(a.PasoEncargado ?? "Sin encargado")</div>
+                                                        }
+                                                        else { <span>&mdash;</span> }
+                                                    </td>
+                                                    <td>
+                                                        @(a.Estado ?? "\u2014")
+                                                        @if (a.CierreAplicado) { <div class="muted" style="font-size:11.5px;" title="El cierre ya se registr&oacute; en el historial del equipo">&#10003; en la hoja de vida</div> }
+                                                    </td>
+                                                    <td>@(a.Asignado ?? a.PasoEncargado ?? "Sin asignar")</td>
                                                 </tr>
                                             }
                                         </tbody>
@@ -664,12 +675,21 @@
     private async Task CargarAsync()
     {
         _error = null;
+        await SincronizarCierresAsync();
         _d = await Runner.Run(s => s.GetEquipoAsync(EquipoId));
         if (_d is null) { _error = "El equipo no existe o fue eliminado."; return; }
         _filas = Tablas.ToDictionary(t => t.BloqueId, t => t.Filas.Select(f => new Dictionary<string, string?>(f.Celdas)).ToList());
         _dirty.Clear();
         await CargarProgAsync();
         _drawKey++;
+    }
+
+    /// <summary>Pasa al historial los cierres de las tareas de este equipo que ya terminaron (G2): asi la hoja de
+    /// vida queda al dia aunque el worker no haya pasado. Un fallo aqui no impide abrir la ficha.</summary>
+    private async Task SincronizarCierresAsync()
+    {
+        try { await Runner.Prog(s => s.SincronizarCierresAsync(EquipoId)); }
+        catch (Exception) { /* el worker lo reintenta */ }
     }
 
     private async Task CargarProgAsync()

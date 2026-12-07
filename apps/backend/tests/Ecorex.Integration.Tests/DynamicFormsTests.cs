@@ -368,6 +368,56 @@ public abstract class DynamicFormsTestsBase
     }
 
     [Fact]
+    public async Task SubmittingLinkedForm_AssigneeFromFormField_UsesTheSubmittedValue_WithoutPriorAutosave()
+    {
+        // E1 (ADR-0222, casos de uso de mantenimientos): el encargado del paso siguiente sale de un campo del
+        // formulario. El usuario se elige y se ENVIA de una vez (sin autoguardado previo): el motor debe leer el
+        // valor enviado, no el borrador viejo de la BD.
+        var seed = await SeedTenantAsync("Forms Encargado Campo");
+        await using var ctx = _fixture.CreateContext(seed.TenantId);
+        var engine = BuildEngine(ctx, seed);
+        var definitions = BuildDefinitionService(ctx, seed);
+        var responses = BuildResponseService(ctx, seed, engine);
+
+        var workflow = (await engine.ImportBpmnAsync(new ImportBpmnRequest("FRM-ASG", "Flujo encargado por campo", LinearXml))).Value!;
+        var nodeB = await ctx.WorkflowNodes.SingleAsync(n => n.DefinitionId == workflow.Id && n.BpmnElementId == "Task_B");
+        nodeB.AssigneeSource = WorkflowAssigneeSource.FormField;
+        nodeB.AssigneeFormFieldCode = "email";
+        await ctx.SaveChangesAsync();
+        Assert.True((await engine.PublishAsync(workflow.Id)).IsOk);
+        var activityType = await ctx.ActivityTypes.SingleAsync(t => t.Id == seed.ActivityTypeId);
+        activityType.WorkflowDefinitionId = workflow.Id;
+        await ctx.SaveChangesAsync();
+
+        var form = await BuildDemoDefinitionAsync(definitions);
+        var nodeA = workflow.Nodes.Single(n => n.BpmnElementId == "Task_A");
+        Assert.True((await definitions.AssignToWorkflowNodeAsync(nodeA.Id, form.Id)).IsOk);
+
+        var taskService = BuildTaskService(ctx, seed, engine);
+        var created = await taskService.CreateAsync(
+            new CreateTaskItemRequest("Tarea encargado por campo", seed.ActivityTypeId), seed.PlatformUserId, "Tester");
+        Assert.True(created.IsOk, created.Error);
+        var taskId = created.Value!.Item.Id;
+        var instance = await ctx.WorkflowInstances.AsNoTracking().SingleAsync(i => i.TaskItemId == taskId);
+        var stepForm = Assert.Single(await responses.GetTaskStepFormsAsync(taskId));
+
+        // El borrador guardado NO trae el campo del encargado (como cuando se elige de una lista y se envia).
+        var draft = ValidDocument();
+        draft.Remove("email");
+        Assert.True((await responses.SaveAsync(stepForm.ResponseId, draft, submit: false, seed.TenantUserId)).IsOk);
+
+        var userEmail = await ctx.TenantUsers.AsNoTracking().Where(u => u.Id == seed.TenantUserId).Select(u => u.Email).SingleAsync();
+        var doc = ValidDocument();
+        doc["email"] = new FormFieldValue(userEmail, "Text");
+        var submitted = await responses.SaveAsync(stepForm.ResponseId, doc, submit: true, seed.TenantUserId);
+        Assert.True(submitted.IsOk, submitted.Error);
+
+        var stepB = await ctx.WorkflowStepHistories.AsNoTracking()
+            .SingleAsync(s => s.InstanceId == instance.Id && s.NodeId == nodeB.Id && s.IsCurrent);
+        Assert.Equal(seed.TenantUserId, stepB.AssignedToTenantUserId);
+    }
+
+    [Fact]
     public async Task SubmittingFormWithGatewayAhead_PropagatesDecision_AndEngineResolvesGateway()
     {
         var seed = await SeedTenantAsync("Forms Gateway");

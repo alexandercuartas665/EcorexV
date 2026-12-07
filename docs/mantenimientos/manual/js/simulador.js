@@ -6,6 +6,18 @@
    solo mueve el cursor y resalta las marcas. */
 (function () {
   'use strict';
+  // Abierto con doble clic (file://) no se puede leer capturas/*.html; el paquete trae capturas/*.js
+  // (window.__CAPHTML[nombre] = html) y la captura va por srcdoc. Por http se usa el .html.
+  function setCapSrc(ifr, name) {
+    if (location.protocol !== 'file:') { ifr.src = 'capturas/' + name + '.html'; return; }
+    var H = window.__CAPHTML = window.__CAPHTML || {};
+    var put = function () { if (H[name]) ifr.srcdoc = H[name].replace(/\.\.\/css\//g, 'css/'); };
+    if (H[name]) { put(); return; }
+    var s = document.createElement('script');
+    s.src = 'capturas/' + name + '.js';
+    s.onload = put;
+    document.head.appendChild(s);
+  }
   var CAPS = window.CAPTURAS || {};
   var HIST = window.HISTORIAS || [];
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -160,7 +172,7 @@
       [].forEach.call(stage.querySelectorAll('iframe'), function (f) { if (f !== ifr) setTimeout(function () { f.remove(); }, 260); });
       cb({ doc: doc, ops: ops });
     }, { once: true });
-    ifr.src = 'capturas/' + name + '.html';
+    setCapSrc(ifr, name);
     stage.appendChild(ifr);
     if (old) old.style.zIndex = 0;
     ifr.style.zIndex = 1;

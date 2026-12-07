@@ -2,6 +2,18 @@
    con sus marcas numeradas, el visor ampliado, el filtro de casos y el indice activo. */
 (function () {
   'use strict';
+  // Abierto con doble clic (file://) no se puede leer capturas/*.html; el paquete trae capturas/*.js
+  // (window.__CAPHTML[nombre] = html) y la captura va por srcdoc. Por http se usa el .html.
+  function setCapSrc(ifr, name) {
+    if (location.protocol !== 'file:') { ifr.src = 'capturas/' + name + '.html'; return; }
+    var H = window.__CAPHTML = window.__CAPHTML || {};
+    var put = function () { if (H[name]) ifr.srcdoc = H[name].replace(/\.\.\/css\//g, 'css/'); };
+    if (H[name]) { put(); return; }
+    var s = document.createElement('script');
+    s.src = 'capturas/' + name + '.js';
+    s.onload = put;
+    document.head.appendChild(s);
+  }
   var CAPS = window.CAPTURAS || {};
 
   function frameFor(name, only) {
@@ -14,7 +26,7 @@
     stage.style.width = c.w + 'px';
     stage.style.height = c.h + 'px';
     var ifr = document.createElement('iframe');
-    ifr.src = 'capturas/' + name + '.html';
+    setCapSrc(ifr, name);
     ifr.width = c.w;
     ifr.height = c.h;
     ifr.loading = 'lazy';

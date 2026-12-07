@@ -1,0 +1,215 @@
+@* =====================================================================================================
+   Ordenes de compra EN TRAMITE (ADR-0223 v2). Una fila por OC (la actividad que creo "Generar orden de
+   compra"), con su numero de actividad y la ETAPA = columna del tablero donde va la tarjeta (la mueve el
+   flujo de la OC: pendiente por recibir, validar recibo, con novedades, aceptado). Reutilizable: en la
+   pestana "OC en tramite" del planificador (RequerimientoIds = las necesidades abiertas) y en la vista
+   general de Requerimientos (RequerimientoIds = null, todo el tenant).
+   ===================================================================================================== *@
+@using Ecorex.Application.Requerimientos
+@inject IRequerimientoService Svc
+
+<div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        @foreach (var (key, label, n) in Chips())
+        {
+            var k = key;
+            var on = _estado == k;
+            <button @onclick="() => _estado = k" style="font-size:12px;padding:4px 12px;border-radius:999px;cursor:pointer;border:1px solid @(on ? "var(--brand,#4f46e5)" : "var(--line-2,#e5e7eb)");background:@(on ? "var(--brand-soft,#eef2ff)" : "#fff");color:@(on ? "var(--brand,#4f46e5)" : "var(--ink-2,#374151)");font-weight:@(on ? "700" : "500");">@label (@n)</button>
+        }
+        @if (Etapas.Count > 0)
+        {
+            <span style="font-size:12px;color:var(--ink-3,#6b7280);margin-left:10px;">Etapa:</span>
+            <select @onchange="e => _etapa = e.Value?.ToString() ?? string.Empty" style="height:30px;font-size:12px;padding:0 8px;border:1px solid var(--line-2,#e5e7eb);border-radius:6px;">
+                <option value="" selected="@(_etapa.Length == 0)">Todas</option>
+                @foreach (var et in Etapas)
+                {
+                    <option value="@et" selected="@(_etapa == et)">@et</option>
+                }
+            </select>
+        }
+        <button class="btn btn-link btn-sm" style="margin-left:auto;" @onclick="ReloadAsync" disabled="@_loading" title="Volver a leer la etapa de cada orden">Actualizar</button>
+    </div>
+
+    @if (_loading && _ordenes.Count == 0)
+    {
+        <div style="padding:22px;text-align:center;color:var(--ink-3,#6b7280);">Cargando &oacute;rdenes de compra...</div>
+    }
+    else if (_error is not null)
+    {
+        <div style="color:#b91c1c;font-size:12.5px;">@_error</div>
+    }
+    else if (Visibles.Count == 0)
+    {
+        <div style="padding:22px;text-align:center;color:var(--ink-3,#6b7280);border:1px dashed var(--line-2,#e5e7eb);border-radius:8px;">
+            @(_ordenes.Count == 0
+                ? "A\u00fan no hay \u00f3rdenes de compra generadas" + (RequerimientoIds is null ? "." : " para este art\u00edculo.")
+                : "No hay \u00f3rdenes con este filtro.")
+        </div>
+    }
+    else
+    {
+        <div style="overflow:auto;border:1px solid var(--line-2,#e5e7eb);border-radius:10px;">
+            <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+                <thead>
+                    <tr style="text-align:left;color:var(--ink-3,#6b7280);background:var(--surface-2,#f8fafc);">
+                        <th style="padding:7px 10px;width:28px;"></th>
+                        <th style="padding:7px 10px;font-weight:600;">Orden</th>
+                        <th style="padding:7px 10px;font-weight:600;">Actividad</th>
+                        <th style="padding:7px 10px;font-weight:600;">Proveedor</th>
+                        <th style="padding:7px 10px;font-weight:600;">Generada</th>
+                        <th style="padding:7px 10px;font-weight:600;">Etapa</th>
+                        <th style="padding:7px 10px;font-weight:600;">Recepci&oacute;n</th>
+                        <th style="padding:7px 10px;font-weight:600;text-align:right;">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var o in Visibles)
+                    {
+                        var oc = o;
+                        var abierta = _abiertas.Contains(oc.TaskItemId);
+                        <tr style="border-top:1px solid var(--line,#f1f5f9);cursor:pointer;" @onclick="() => Toggle(oc.TaskItemId)">
+                            <td style="padding:7px 10px;color:var(--ink-3,#6b7280);">@(abierta ? "\u25be" : "\u25b8")</td>
+                            <td style="padding:7px 10px;font-weight:700;color:var(--ink,#1f2937);white-space:nowrap;">@(oc.OcNumero ?? "-")</td>
+                            <td style="padding:7px 10px;white-space:nowrap;">
+                                <a href="@($"/actividades?task={oc.TaskItemId}")" target="_blank" rel="noopener" @onclick:stopPropagation="true"
+                                   style="font-weight:700;color:var(--brand,#4f46e5);text-decoration:none;" title="Abrir la actividad de la orden de compra">@oc.TaskNumber</a>
+                            </td>
+                            <td style="padding:7px 10px;">@oc.ProveedorNombre</td>
+                            <td style="padding:7px 10px;white-space:nowrap;">@oc.Creada.ToString("dd/MM/yyyy")</td>
+                            <td style="padding:7px 10px;">
+                                @if (string.IsNullOrWhiteSpace(oc.Etapa))
+                                {
+                                    <span style="font-size:11px;color:var(--ink-3,#6b7280);">Sin tablero</span>
+                                }
+                                else
+                                {
+                                    <span style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--ink,#1f2937);background:#fff;border:1px solid var(--line-2,#e5e7eb);padding:2px 9px;border-radius:999px;white-space:nowrap;" title="@($"Columna del tablero {oc.BoardNombre}")">
+                                        <span style="width:8px;height:8px;border-radius:50%;background:@(string.IsNullOrWhiteSpace(oc.EtapaColor) ? "#94a3b8" : oc.EtapaColor);"></span>
+                                        @oc.Etapa
+                                    </span>
+                                    @if (oc.BoardId is Guid bid)
+                                    {
+                                        <a href="@($"/actividades?board={bid}")" target="_blank" rel="noopener" @onclick:stopPropagation="true"
+                                           style="margin-left:6px;font-size:11px;color:var(--ink-3,#6b7280);" title="Abrir el tablero">@(oc.BoardNombre ?? "tablero")</a>
+                                    }
+                                }
+                            </td>
+                            <td style="padding:7px 10px;white-space:nowrap;">
+                                @{ var pct = oc.Lineas.Count == 0 ? 0 : (int)Math.Round(100.0 * oc.LineasRecibidas / oc.Lineas.Count); }
+                                <div style="display:flex;align-items:center;gap:8px;">
+                                    <div style="width:70px;height:6px;border-radius:999px;background:var(--line-2,#e5e7eb);overflow:hidden;">
+                                        <div style="width:@(pct)%;height:100%;background:@(oc.LineasRecibidas == oc.Lineas.Count ? "#0f7a58" : "#d97706");"></div>
+                                    </div>
+                                    <span style="font-size:11.5px;color:var(--ink-2,#374151);">@oc.LineasRecibidas/@oc.Lineas.Count</span>
+                                </div>
+                            </td>
+                            <td style="padding:7px 10px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;">@Fmt(oc.Total)</td>
+                        </tr>
+                        @if (abierta)
+                        {
+                            <tr>
+                                <td></td>
+                                <td colspan="7" style="padding:4px 10px 12px;">
+                                    <table style="width:100%;border-collapse:collapse;font-size:12px;background:var(--surface-2,#f8fafc);border-radius:8px;">
+                                        <thead>
+                                            <tr style="text-align:left;color:var(--ink-3,#6b7280);">
+                                                <th style="padding:5px 10px;font-weight:600;">Producto</th>
+                                                <th style="padding:5px 10px;font-weight:600;">Cantidad</th>
+                                                <th style="padding:5px 10px;font-weight:600;text-align:right;">Total</th>
+                                                <th style="padding:5px 10px;font-weight:600;">Estado</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var l in oc.Lineas)
+                                            {
+                                                var propia = RequerimientoIds is null || RequerimientoIds.Contains(l.RequerimientoId);
+                                                <tr style="border-top:1px solid var(--line,#eef2f7);@(propia ? "" : "opacity:.6;")">
+                                                    <td style="padding:5px 10px;">@l.Producto</td>
+                                                    <td style="padding:5px 10px;">@Fmt(l.Cantidad)@(string.IsNullOrWhiteSpace(l.Unidad) ? "" : $" {l.Unidad}")</td>
+                                                    <td style="padding:5px 10px;text-align:right;font-variant-numeric:tabular-nums;">@Fmt(l.Total)</td>
+                                                    <td style="padding:5px 10px;">
+                                                        @if (l.Recibida)
+                                                        {
+                                                            <span style="font-size:11px;font-weight:700;color:#0f7a58;background:rgba(15,122,88,.12);padding:2px 8px;border-radius:999px;">Recibida</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span style="font-size:11px;font-weight:700;color:#b45309;background:#fffbeb;border:1px solid #fde68a;padding:2px 8px;border-radius:999px;">Por recibir</span>
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+                <tfoot>
+                    <tr style="border-top:2px solid var(--line-2,#e5e7eb);background:var(--surface-2,#f8fafc);">
+                        <td colspan="7" style="padding:7px 10px;text-align:right;font-weight:700;">Total (@Visibles.Count orden@(Visibles.Count == 1 ? "" : "es"))</td>
+                        <td style="padding:7px 10px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;">@Fmt(Visibles.Sum(o => o.Total))</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    }
+</div>
+
+@code {
+    /// <summary>Necesidades a las que se limita la vista; null = todas las OC del tenant.</summary>
+    [Parameter] public IReadOnlyCollection<Guid>? RequerimientoIds { get; set; }
+
+    private List<OcTramiteDto> _ordenes = new();
+    private readonly HashSet<Guid> _abiertas = new();
+    private string _estado = "abiertas";   // abiertas | cerradas | todas
+    private string _etapa = string.Empty;
+    private bool _loading;
+    private string? _error;
+    private string _sig = "\u0000";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var sig = RequerimientoIds is null ? "*" : string.Join(",", RequerimientoIds.OrderBy(x => x));
+        if (sig == _sig) { return; }
+        _sig = sig;
+        await ReloadAsync();
+    }
+
+    public async Task ReloadAsync()
+    {
+        _loading = true;
+        _error = null;
+        try { _ordenes = (await Svc.GetOrdenesEnTramiteAsync(RequerimientoIds)).ToList(); }
+        catch (Exception ex) { _error = "No se pudieron cargar las \u00f3rdenes de compra: " + ex.Message; }
+        finally { _loading = false; }
+    }
+
+    private IEnumerable<(string Key, string Label, int N)> Chips()
+    {
+        yield return ("abiertas", "En tr\u00e1mite", _ordenes.Count(o => !o.Cerrada));
+        yield return ("cerradas", "Cerradas", _ordenes.Count(o => o.Cerrada));
+        yield return ("todas", "Todas", _ordenes.Count);
+    }
+
+    private IEnumerable<OcTramiteDto> PorEstado => _estado switch
+    {
+        "cerradas" => _ordenes.Where(o => o.Cerrada),
+        "todas" => _ordenes,
+        _ => _ordenes.Where(o => !o.Cerrada),
+    };
+
+    private List<string> Etapas => PorEstado.Select(o => o.Etapa).Where(e => !string.IsNullOrWhiteSpace(e))
+        .Select(e => e!).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(e => e, StringComparer.OrdinalIgnoreCase).ToList();
+
+    private List<OcTramiteDto> Visibles => PorEstado
+        .Where(o => _etapa.Length == 0 || string.Equals(o.Etapa, _etapa, StringComparison.OrdinalIgnoreCase)).ToList();
+
+    private void Toggle(Guid id)
+    {
+        if (!_abiertas.Remove(id)) { _abiertas.Add(id); }
+    }
+
+    private static string Fmt(decimal v) => v.ToString("#,##0.##", System.Globalization.CultureInfo.InvariantCulture);
+}

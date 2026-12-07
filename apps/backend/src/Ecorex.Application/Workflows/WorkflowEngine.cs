@@ -1590,7 +1590,7 @@ public sealed class WorkflowEngine : IWorkflowEngine
         // Reglas de notificacion por nodo (ADR-0100): se disparan DESPUES del commit (aqui, ya fuera de la
         // transaccion) para no bloquear el avance con llamadas HTTP externas. Best-effort, una vez por llegada.
         await FlushArrivalNotificationsAsync(cancellationToken);
-        if (!_deferNotifications) { await DrainPostCommitAsync(cancellationToken); }
+        if (!_deferNotifications && _holdDepth == 0) { await DrainPostCommitAsync(cancellationToken); }
     }
 
     // Trabajo post-commit encolado por reglas autonomas (p.ej. COTIZAR_SEGUN_MATRIZ). Solo corre cuando ya NO hay
@@ -1602,7 +1602,7 @@ public sealed class WorkflowEngine : IWorkflowEngine
     private async Task DrainPostCommitAsync(CancellationToken cancellationToken)
     {
         _ = cancellationToken;
-        if (_serviceProvider is null) { return; }
+        if (_serviceProvider is null || _holdDepth > 0) { return; }
         IWorkflowPostCommitQueue? queue;
         try
         {
@@ -1621,6 +1621,19 @@ public sealed class WorkflowEngine : IWorkflowEngine
 
     public void BeginDeferNotifications() => _deferNotifications = true;
 
+    // Retencion explicita (anidable) por encima del modo diferido: ver IWorkflowEngine.HoldNotifications.
+    private int _holdDepth;
+
+    public void HoldNotifications() => _holdDepth++;
+
+    public async Task ReleaseHeldNotificationsAsync(CancellationToken cancellationToken = default)
+    {
+        if (_holdDepth > 0) { _holdDepth--; }
+        if (_holdDepth > 0) { return; }
+        await FlushArrivalNotificationsAsync(cancellationToken);
+        await DrainPostCommitAsync(cancellationToken);
+    }
+
     public async Task FlushDeferredNotificationsAsync(CancellationToken cancellationToken = default)
     {
         _deferNotifications = false;
@@ -1638,7 +1651,7 @@ public sealed class WorkflowEngine : IWorkflowEngine
 
     private async Task FlushArrivalNotificationsAsync(CancellationToken cancellationToken)
     {
-        if (_deferNotifications) { return; }   // el llamador los envia tras su commit
+        if (_deferNotifications || _holdDepth > 0) { return; }   // el llamador los envia tras su commit / al liberar
         if (_arrivalNotifyBuffer.Count == 0) { return; }
         var pending = _arrivalNotifyBuffer.ToList();
         _arrivalNotifyBuffer.Clear();

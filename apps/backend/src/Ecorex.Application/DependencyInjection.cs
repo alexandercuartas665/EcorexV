@@ -52,6 +52,7 @@ public static class DependencyInjection
         services.AddScoped<Workflows.INodeNotifyService, Workflows.NodeNotifyService>();
         services.AddScoped<Workflows.IWorkflowDecisionLinkService, Workflows.WorkflowDecisionLinkService>();
         services.AddScoped<Requerimientos.IRfqPortalService, Requerimientos.RfqPortalService>();
+        services.AddScoped<Requerimientos.IOcPortalService, Requerimientos.OcPortalService>();   // portal /orden/{token} de la Orden de compra
         services.AddScoped<Tenancy.IPipelineService, Tenancy.PipelineService>();
         services.AddScoped<Tenancy.ILeadService, Tenancy.LeadService>();
         services.AddScoped<Tenancy.IContactLoaderService, Tenancy.ContactLoaderService>();
@@ -201,7 +202,8 @@ public static class DependencyInjection
         services.AddScoped<Rules.IRuleVerb, Rules.Verbs.CargarFilasDesdeGrillaVerb>();   // FEATURE C: cargar filas de una grilla a otra
         services.AddScoped<Rules.IRuleVerb, Rules.Verbs.GenerarRequerimientosDesdeTablaVerb>();  // Capa 10: necesidad de compra por fila
         services.AddScoped<Rules.IRuleVerb, Rules.Verbs.CotizarSegunMatrizVerb>();  // RFQ automatica a la matriz (1 por proveedor)
-        services.AddScoped<Rules.IRuleVerb, Rules.Verbs.RegistrarRespuestaRfqVerb>();             // Capa 10 Ola C: respuesta del proveedor -> linea RFQ + comparador
+        services.AddScoped<Rules.IRuleVerb, Rules.Verbs.RegistrarRespuestaRfqVerb>();
+        services.AddScoped<Rules.IRuleVerb, Rules.Verbs.RegistrarRecepcionOcVerb>();              // Orden de compra: recepcion por linea -> cierra lo recibido completo             // Capa 10 Ola C: respuesta del proveedor -> linea RFQ + comparador
         services.AddScoped<Rules.IRuleVerb, Rules.Verbs.DireccionarConciliadorVerb>();   // Conciliador: boton del form -> columna del renglon
         services.AddScoped<Rules.IRuleVerb, Rules.Verbs.CompletarPasoFlujoVerb>();        // Flujo: boton del form cierra el paso actual (con campos obligatorios opcionales)
         services.AddScoped<Rules.IRuleVerb, Rules.Verbs.ReiniciarFlujoTareaVerb>();       // Flujo: boton del form reinicia el ciclo reasignado al usuario de un campo (Rechazar/Redireccionar)

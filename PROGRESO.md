@@ -2,6 +2,24 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-07 - v0.16.453 - Integracion: compras por Familia/Grupo/Subgrupo + Orden de compra por flujo (rama feat/compras-familia-grupo 8d451097)
+
+**Agentes:** ECOREX.desarrollo (Claude Opus 5.5), encargo de ECOREX.compras. Sin migracion (no cambia el modelo EF).
+
+**Hecho:**
+- Merge --no-ff de 6 commits (ADR-0222 y ADR-0223 + v2): Grupo/Subgrupo de familia en la matriz de proveedores con
+  editor en cascada; mover proveedor entre reglas; OC con todo lo planificado + fletes; "Generar orden de compra" en
+  su pestana; OC por FLUJO (consecutivo OC-0001, PDF + enlace /orden/{token}, aviso por correo con PDF, recepcion por
+  linea con reposicion acumulada, token {form.<campo>_fmt}); vista "OC en tramite".
+- Conflicto solo en PROGRESO.md (se conservan ambas entradas). AppVersion 0.16.452 -> 0.16.453.
+- Tambien en el tronco: fix de deploy/deploy-prod-fast.ps1 (verificacion de version, d20ea622).
+
+**Produccion:** el codigo corre sin configuracion; la config del flujo de OC (OC-COMPRA, REC-COMPRA, plantilla PDF,
+tablero RECEPCION DE COMPRAS, FLW-OC, requerimientos.compra_default) NO va en el deploy: la aplica la sesion de compras
+por tenant (respaldo + seco + OK). Sin ella "Generar orden de compra" crea la actividad como hoy.
+
+**Siguiente:** deploy solo con OK explicito del usuario.
+
 ## 2026-12-07 - v0.16.452 - CREAR_TAREA prellena el formulario de la tarea nueva (SOLDARCO)
 
 **Agentes:** ECOREX.desarrollo (Claude Opus 5.5); pedido de ECOREX.formularios_sol.
@@ -123,6 +141,49 @@ Agente: ECOREX.desarrollo (Claude Opus 5.5), pedido del usuario. Sin migracion (
 - **Hecho**: engranaje junto a Mis tareas / Equipo con rangos 7/15/30/60/90/180/365 dias, campo libre (1-365) y Restablecer; guardado por usuario. El rango mide cerradas, la serie corta (por dia hasta 31, por semana si es mayor) y los cierres por tablero; la serie mensual cubre al menos 6 meses y crece con el rango. Activas, vencidas y cerradas del mes no cambian. Sin eleccion = comportamiento previo.
 - **Verificado en navegador** (local 5287, BITCODE en BD local): 30 dias, 365 dias (13 meses + serie semanal), persiste al recargar, Restablecer vuelve a 7 dias.
 - **Puerta**: build Release 0 errores; format OK; Application 2039, SuperAdmin 388; Integration PG InicioStats 2/2 (SQL Server en CI).
+
+## 2026-12-06 - Compras: vista "OC en tramite" (ADR-0223 v2)
+
+- **Agente**: ECOREX.compras (rama feat/compras-familia-grupo).
+- **Hecho**: lo ya generado sale de la pestana "Orden de compra" del planificador (solo queda lo pendiente) y se
+  sigue en "OC en tramite": por OC su consecutivo, numero de actividad (enlace a la tarea), proveedor, total,
+  ETAPA = columna actual del tablero (enlace al tablero) y avance de recepcion (lineas cerradas / total; filas
+  expandibles con el estado de cada linea). Filtros En tramite / Cerradas / Todas y por etapa. Pestana en la
+  ventana Planificar (OC de esas necesidades) + boton "OC en tramite" en Requerimientos (todo el tenant).
+  Servicio `GetOrdenesEnTramiteAsync` (solo lectura, fecha en zona del tenant), componente `OcEnTramitePanel`.
+- **Pruebas**: build Release OK, format OK, unitarias Application 2072 / SuperAdmin 388; validado en vivo (5265)
+  con OC-0001 (cerrada, 3/3) y OC-0002 (Pendiente por recibir, 0/1), enlace a la tarea abre su detalle.
+- **Nota**: OC-0002 (ACEROS MAPA) se genero desde el tunel; su WhatsApp fallo (numero no valido para WhatsApp) y
+  el correo no salio (AGRO sin correo en local): el proveedor no recibio nada.
+- **Siguiente**: integrar + desplegar con OK del usuario (ECOREX.desarrollo).
+
+## 2026-12-06 - Compras: Orden de compra al proveedor por flujo (PDF + enlace) y recepcion por linea con reposicion (rama feat/compras-familia-grupo, ADR-0223)
+
+Agente: ECOREX.compras (Claude Opus 5.5). Sin migracion.
+- **Hecho (codigo)**: OC formal con consecutivo propio (OC-0001, prefijo configurable) y formularios sembrados (OC para el PDF + borrador de RECEPCION por linea con clave oculta), mapeo en Configuracion de Requerimientos (`requerimientos.oc`); HOLD anidable de avisos del motor para que el primer paso ya adjunte el PDF; correo del nodo con "Adjuntar PDF del formulario" (IEmailSender con adjuntos); portal anonimo `/orden/{token}` (ver, descargar PDF, confirmar fecha + observacion; token `{oc.enlace}`); verbo REGISTRAR_RECEPCION_OC (lineas completas -> Cerrado, rollup del padre, resumen en bitacora sin repetidos); reposicion ACUMULADA (cada recepcion de la tarea es una entrega, se suman cantidades; al quedar pendientes se siembra el borrador "{tarea}-{n}" solo con lo que falta; Faltante se resuelve con la cantidad completa); token `{form.<campo>_fmt}` con miles es-CO.
+- **Config local AGRO (script en scratchpad oc/gen_oc_flujo.py, dry-run con ROLLBACK)**: formularios OC-COMPRA y REC-COMPRA, plantilla "Orden de Compra AGRO", tablero PRY-0010 RECEPCION DE COMPRAS (Pendiente por recibir / Validar recibo / Recibo aceptado / Recibo con novedades), flujo FLW-OC (avisos WA + correo con PDF, compuerta por la Decision del formulario, regreso por reposicion), subcategoria CAT-06-04 "Orden de compra" como compra_default. Ajustes tras la prueba: los 3 origenes apuntaban su proceso de compra a "CAT-03-01 Contratacion" (sin flujo; el origen gana al default) -> ahora "Orden de compra"; el nodo fin "Compra recibida" cae en la columna "Recibo aceptado" (el paso autonomo que se autocompleta no movia la tarjeta).
+- **Validado local (5265) con PROVEEDOR PRUEBA (OC-0001 / T00147)**: WhatsApp con PDF por la linea COMPRAS (Evolution 201) y correo (SMTP temporal de prueba, ya borrado); enlace por tunel temporal: vista, PDF y confirmacion; camino con novedad (casco 5/8 Faltante -> aviso WA + correo, guantes cerrados, casco pendiente) y regreso por reposicion; camino aceptado (3 lineas y necesidades Cerradas, flujo Completed). Intentos T00145/T00146 archivados.
+- **Puerta (por riesgo, varias areas sin migracion)**: build Release 0 errores; format OK en los archivos tocados; Domain 35, Application 2067, SuperAdmin 388; Integration PG del area 34/34 (WorkflowEngine, NodeNotify, Requerimiento, FormResponse, TaskCore, WorkflowInbox, Rfq; sin SQL Server, va en CI).
+- **Siguiente**: integracion + deploy con OK del usuario; en PROD aplicar la config con backup + dry-run + OK, revisar el proceso de compra de los origenes y la plantilla WA (linea Meta/YCloud: someter solo con OK). Pendiente probar en vivo el borrador de reposicion acumulada (cubierto por unitarias).
+- **Decision**: ADR-0223 (reflejo en el vault pendiente).
+
+## 2026-12-05 - Compras: mover proveedor entre reglas + Orden de compra global con fletes (rama feat/compras-familia-grupo, ADR-0222 ampliacion)
+
+Agente: ECOREX.compras (Claude Opus 5.5). Sin migracion.
+- **Hecho**: boton "Mover" en la Matriz de proveedores (la fila-regla toma las condiciones de la regla destino y conserva proceso, prioridad, vigencia, activo; bloquea destinos que ya tienen el proveedor). Orden de compra: "Todo lo planificado (todos los proveedores)" muestra lo pendiente en planificacion (sin orden emitida) de TODOS los proveedores. Fletes: OcFletes resuelve el flete de la oferta por producto + proveedor (mismo precio o la mas reciente; por unidad x cantidad; global repartido por cantidad) y la pestana lo muestra por linea, por proveedor y en el total; la tarea emitida tambien lo suma.
+- **Config local AGRO**: la grilla de REQMAT queda solo con Familia y Grupo (se quito la columna subgrupo y el filtro Subgrupo de la descripcion; respaldo en scratchpad grupos/reqmat_items_backup_con_subgrupo.json).
+- **Validado local (5265)**: mover ALEXANDER (PROVEEDOR PRUEBA) de Tuercas+Seguridad a ACERO+Angulo conserva el id/prioridad (devuelto luego por SQL); la regla PRUEBA COTIZACION sale bloqueada ("ya lo tiene"). GUANTES (T00142) con flete global 20.000 de prueba en la oferta: OC muestra flete 20.000 y total 139.000 (igual al comparador); desde CASCO DE SEGURIDAD la vista global muestra GUANTES de otro articulo. Application.Tests: 6 nuevas (OcFletesTests), format OK en archivos tocados.
+- **Siguiente**: integracion + deploy con OK del usuario; en prod la grilla de REQMAT ya debe ir solo con Familia + Grupo.
+
+## 2026-12-04 - Compras: Grupo de familia en la matriz + lista en cascada por fila en la grilla (rama feat/compras-familia-grupo, ADR-0222)
+
+Agente: ECOREX.compras (Claude Opus 5.5). Sin migracion (enum como int).
+- **Hecho (codigo)**: dimension `GrupoFamilia = 6` leida del campo propio `grupo` de la necesidad (RequerimientoFamilia.AgregarDimensiones); regla Familia + Grupo gana a la de solo Familia; editor de reglas con valor escribible + sugerencias para Familia/Grupo; "Grupo" de inventario rotulado "Grupo (inventario)". DynamicFormRenderer: el modo LISTA de la grilla resuelve tokens `{columna}` de su fila (cache por filtro resuelto) y al cambiar una columna limpia las listas que dependen de ella (no toca autocompletar: texto libre).
+- **Hecho (config local AGRO)**: tabla Grupos [Familia, Grupo] (60 grupos) + columna Grupo en Articulos (456/456), columna `grupo` en REQMAT, descripcion filtrada por Familia+Grupo, campo propio `grupo` + mapeo `dyn:grupo`. Script idempotente en scratchpad grupos/gen_grupo_sql.py.
+- **Validado local (5267)**: lista de grupos por fila segun su familia; articulo filtrado por familia+grupo (TORNILLERIA/Tuercas -> 9); cambiar familia limpia solo el grupo; sin familia ni grupo se escribe un articulo nuevo y se conserva. Application.Tests 2038/2038 (5 nuevas de la matriz), format OK.
+- **Ampliacion (mismo dia)**: tercer nivel **Subgrupo** (dimension SubgrupoFamilia = 7, campo propio `subgrupo`) y editor de regla en **cascada fija** Familia -> Grupo -> Subgrupo (cada nivel opcional, sugerencias filtradas por el padre segun el catalogo; cambiar un nivel limpia el hijo si el catalogo lo tiene bajo otro padre, el texto libre se conserva) + condiciones extra del inventario debajo. Cualquier combinacion es una regla valida (p. ej. solo Grupo + Subgrupo). Config del modulo "Jerarquia de compras" (pestana General, key `requerimientos.jerarquia_contenedores`). Config local AGRO: tabla Subgrupos (3 de ejemplo en TORNILLERIA > Tuercas), columna Subgrupo en Articulos, columna `subgrupo` en REQMAT, descripcion filtrada por los 3 niveles, campo + mapeo `dyn:subgrupo` (script scratchpad grupos/gen_subgrupo_sql.py).
+- **Validado local (5265)**: editor de la regla ACERO abre en la cascada; TORNILLERIA -> 6 grupos, Tuercas -> 3 subgrupos; cambio de familia limpia grupo y subgrupo; regla nueva TORNILLERIA+Tuercas+Seguridad guardada y luego editada a solo Grupo+Subgrupo. Requisicion: 3 listas en cascada por fila, descripcion filtrada por los 3 niveles (Seguridad -> 2 articulos), grupo sin subgrupos deja texto libre. Application.Tests 2042/2042 (4 nuevas), format OK en archivos tocados.
+- **Siguiente**: el usuario revisa el Excel de grupos propuestos y define subgrupos; integracion + deploy con OK; luego aplicar los scripts en prod (backup + dry-run + OK) y crear reglas.
 
 ## 2026-12-04 - Integracion: cotizacion automatica a la matriz + cola post-commit del motor - v0.16.443 (rama feat/rfq-envio-proveedor dc477dec, ADR-0221)
 

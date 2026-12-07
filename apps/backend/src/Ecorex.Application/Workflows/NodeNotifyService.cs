@@ -145,6 +145,18 @@ public sealed class NodeNotifyService : INodeNotifyService
             }
         }
 
+        // Portal de la ORDEN DE COMPRA del proveedor: si la regla usa {oc.enlace}, se crea/reusa el enlace publico
+        // ligado a la tarea de la OC (ver la orden, descargar el PDF y confirmar el pedido).
+        if (task is not null && UsaToken(rule, "oc.enlace")
+            && _services?.GetService(typeof(Requerimientos.IOcPortalService)) is Requerimientos.IOcPortalService ocPortal)
+        {
+            var url = await ocPortal.AsegurarEnlaceAsync(task.Id, task.TenantId, ct);
+            if (!string.IsNullOrWhiteSpace(url))
+            {
+                tokens = new Dictionary<string, string>(tokens, StringComparer.OrdinalIgnoreCase) { ["oc.enlace"] = url! };
+            }
+        }
+
         var body = _tokens.Render(rule.Mensaje, tokens);
         var bodyWithLink = AppendLink(body, rule.IncluirEnlace ? link : null);
 
@@ -188,6 +200,20 @@ public sealed class NodeNotifyService : INodeNotifyService
                 var subject = string.IsNullOrWhiteSpace(rule.Asunto)
                     ? "Notificacion de tarea"
                     : _tokens.Render(rule.Asunto, tokens);
+                // PDF del formulario adjunto (si la regla lo pide), igual que en WhatsApp: p.ej. la Orden de compra
+                // que el paso del flujo entrega al proveedor. Si no se pudo generar, el correo sale igual (con el
+                // cuerpo y sus enlaces) y el motivo queda en el log de ResolveFormPdfAsync.
+                if (rule.AdjuntarPdfFormDefId is Guid mailFormDefId && task is not null)
+                {
+                    var (mailDoc, mailFail) = await ResolveFormPdfAsync(task, mailFormDefId, rule.AdjuntarPdfTemplateId, ct);
+                    if (mailDoc is not null)
+                    {
+                        await _sender.SendEmailWithAttachmentsAsync(email!, subject, BuildEmailHtml(bodyWithLink),
+                            [new Common.EmailAttachment(mailDoc.FileName, mailDoc.MimeType, mailDoc.Bytes)], ct);
+                        break;
+                    }
+                    _logger.LogWarning("Notify correo: se envia SIN el PDF adjunto de la tarea {Numero}: {Motivo}", task.Number, mailFail);
+                }
                 await _sender.SendEmailAsync(email!, subject, BuildEmailHtml(bodyWithLink), ct);
                 break;
 

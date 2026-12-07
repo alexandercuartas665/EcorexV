@@ -64,6 +64,7 @@
                         <div class="f-title">@e.Nombre <span class="mt-pill @MttoFmt.EstadoTono(e.Estado)"><i class="d"></i>@MttoFmt.Estado(e.Estado)</span></div>
                         <div class="f-meta">
                             <span class="mt-chip"><i style="width:8px;height:8px;border-radius:50%;background:@MttoFmt.ColorDe(e.Cliente);"></i>@e.Cliente@(e.Propio ? " \u00b7 propio" : "")</span>
+                            <span class="mt-pill @MttoFmt.CustodiaTono(e.Custodia)" style="cursor:pointer;" title="@("Custodia: donde esta el equipo. Ver movimientos")" @onclick="@(() => _tab = "custodia")">@MttoSvg.I(MttoFmt.CustodiaIcono(e.Custodia), 13)@MttoFmt.Custodia(e.Custodia)@(_cust?.Desde is DateTimeOffset cd ? " \u00b7 desde " + MttoFmt.FechaHora(cd) : "")</span>
                             @if (!string.IsNullOrEmpty(e.Sede) || !string.IsNullOrEmpty(e.Ubicacion))
                             {
                                 <span class="mt-chip">@MttoSvg.I("mappin")@string.Join(" \u00b7 ", new[] { e.Sede, e.Ubicacion }.Where(s => !string.IsNullOrEmpty(s)))</span>
@@ -91,6 +92,18 @@
                                 {
                                     <button class="mt-btn mt-btn-sm" @onclick="EmpezarEdicion">@MttoSvg.I("edit")Editar ficha</button>
                                     <button class="mt-btn mt-btn-sm" @onclick="ReportarFalla">@MttoSvg.I("alert")Reportar falla</button>
+                                    @if (e.Custodia is MttoCustodia.EnSitio or MttoCustodia.PorRecoger)
+                                    {
+                                        <button class="mt-btn mt-btn-sm" @onclick="() => AbrirCustodia(MttoCustodiaModo.Recibir)" title="@("El equipo llega al taller: acta de recepcion y actividad al coordinador")">@MttoSvg.I("inbox")Recibir en taller</button>
+                                    }
+                                    @if (e.Custodia == MttoCustodia.EnSitio)
+                                    {
+                                        <button class="mt-btn mt-btn-sm" @onclick="() => AbrirCustodia(MttoCustodiaModo.Recoger)" title="@("Tarea para recoger el equipo en la sede")">@MttoSvg.I("truck")Programar recogida</button>
+                                    }
+                                    @if (e.Custodia is MttoCustodia.EnTaller or MttoCustodia.ListoParaEntregar)
+                                    {
+                                        <button class="mt-btn mt-btn-sm @(e.Custodia == MttoCustodia.ListoParaEntregar ? "mt-btn-primary" : null)" @onclick="() => AbrirCustodia(MttoCustodiaModo.Entregar)" title="@("Acta de entrega: el equipo sale del taller")">@MttoSvg.I("send")Entregar</button>
+                                    }
                                     <select class="mt-in" style="height:32px;width:auto;font-size:12.5px;font-weight:600;" title="Cambiar el estado del equipo" value="@e.Estado" @onchange="CambiarEstadoAsync" disabled="@_busy">
                                         @foreach (var st in Enum.GetValues<MttoEquipoEstado>())
                                         {
@@ -126,6 +139,7 @@
                             <button class="f-tab @(_tab == "ficha" ? "on" : null)" @onclick="@(() => _tab = "ficha")">@MttoSvg.I("form")Ficha t&eacute;cnica</button>
                             <button class="f-tab @(_tab == "tablas" ? "on" : null)" @onclick="@(() => _tab = "tablas")">@MttoSvg.I("table")Tablas <span class="badge-n">@Tablas.Count</span></button>
                             <button class="f-tab @(_tab == "historial" ? "on" : null)" @onclick="@(() => _tab = "historial")">@MttoSvg.I("history")Historial <span class="badge-n">@_d.Intervenciones.Count</span></button>
+                            <button class="f-tab @(_tab == "custodia" ? "on" : null)" @onclick="@(() => _tab = "custodia")">@MttoSvg.I("truck")Custodia <span class="badge-n">@(_cust?.Movimientos.Count ?? 0)</span></button>
                             <button class="f-tab @(_tab == "prog" ? "on" : null)" @onclick="@(() => _tab = "prog")">@MttoSvg.I("calendar")Programaci&oacute;n <span class="badge-n">@_progs.Count(p => p.Activa)</span></button>
                         </div>
                     </div>
@@ -296,6 +310,53 @@
                                             <button class="add-inline dt-add" @onclick="() => AgregarFila(tt.BloqueId)">@MttoSvg.I("plus")Agregar fila</button>
                                         }
                                     }
+                                </div>
+                            }
+                        }
+                        else if (_tab == "custodia")
+                        {
+                            <div class="note" style="margin-bottom:12px;">@MttoSvg.I(MttoFmt.CustodiaIcono(e.Custodia))<span>Ahora: <b>@MttoFmt.Custodia(e.Custodia)</b>@if (_cust?.RecogidaTaskItemId is Guid rtid)
+                                {
+                                    <span> &middot; recogida <a class="task-badge" style="text-decoration:none;" href="@("actividades?task=" + rtid)" target="_blank">@_cust.RecogidaTaskNumber</a></span>
+                                }. Cada entrada y salida del taller queda aqu&iacute; con su acta; el comprobante es la impresi&oacute;n del acta con las firmas.</span></div>
+                            @if (_cust is null || _cust.Movimientos.Count == 0)
+                            {
+                                <div class="muted" style="font-size:12.5px;">Sin movimientos todav&iacute;a. Usa <b>Recibir en taller</b> o <b>Programar recogida</b>.</div>
+                            }
+                            else
+                            {
+                                <div class="dt-wrap">
+                                    <table class="dt">
+                                        <thead><tr><th>Fecha</th><th>Movimiento</th><th>Persona</th><th>Observaci&oacute;n</th><th>Actividad</th><th>Acta</th><th>Registr&oacute;</th></tr></thead>
+                                        <tbody>
+                                            @foreach (var m in _cust.Movimientos)
+                                            {
+                                                var mm = m;
+                                                <tr>
+                                                    <td style="white-space:nowrap;">@MttoFmt.FechaHora(m.Fecha)</td>
+                                                    <td>
+                                                        <div style="font-weight:600;">@MttoFmt.Movimiento(m.Tipo)</div>
+                                                        <div class="muted" style="font-size:11.5px;">@MttoFmt.Custodia(m.Desde) &rarr; @MttoFmt.Custodia(m.Hacia)</div>
+                                                    </td>
+                                                    <td>@(m.Persona ?? "\u2014")</td>
+                                                    <td style="max-width:260px;">@(m.Observacion ?? "\u2014")</td>
+                                                    <td>@if (m.TaskItemId is Guid mt) { <a class="task-badge" style="text-decoration:none;" href="@("actividades?task=" + mt)" target="_blank">@m.TaskNumber</a> } else { @(m.TaskNumber ?? "\u2014") }</td>
+                                                    <td style="white-space:nowrap;">
+                                                        @if (m.FormResponseId is Guid fr)
+                                                        {
+                                                            <a class="mt-btn mt-btn-sm mt-btn-ghost" style="text-decoration:none;" href="@("formularios/imprimir/" + fr)" target="_blank" rel="noopener" title="Comprobante con firma">@MttoSvg.I("printer")Comprobante</a>
+                                                        }
+                                                        else if (CanEdit && m.Tipo is MttoMovimientoTipo.Recepcion or MttoMovimientoTipo.Recogida)
+                                                        {
+                                                            <button class="mt-btn mt-btn-sm" @onclick="() => AbrirActa(mm)">@MttoSvg.I("clipboard")Llenar acta</button>
+                                                        }
+                                                        else { <span class="muted">&mdash;</span> }
+                                                    </td>
+                                                    <td>@(m.RegistradoPor ?? "\u2014")</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
                                 </div>
                             }
                         }
@@ -521,6 +582,12 @@
                         Editar="_progEdit" OnClose="() => _progOpen = false" OnSaved="ProgGuardadaAsync" />
 }
 
+@if (_custModo is MttoCustodiaModo cm && _d is not null)
+{
+    <MttoCustodiaModal Runner="Runner" Equipo="_d.Equipo" Modo="cm" Custodia="_cust" Usuarios="Usuarios" Movimiento="_custMov"
+                       OnClose="CerrarCustodia" OnDone="CustodiaHechaAsync" />
+}
+
 @if (_illOpen && _d is not null)
 {
     var eq = _d.Equipo;
@@ -628,6 +695,9 @@
     private IReadOnlyList<MttoActividadDto> _acts = Array.Empty<MttoActividadDto>();
     private MttoAjustesDto? _ajustes;
     private bool _progOpen;
+    private MttoCustodiaDto? _cust;
+    private MttoCustodiaModo? _custModo;
+    private MttoMovimientoDto? _custMov;
     private MttoProgramacionDto? _progEdit;
 
     private IReadOnlyDictionary<Guid, string> UsuariosDic => Usuarios.ToDictionary(u => u.Id, u => u.Nombre);
@@ -697,6 +767,7 @@
         _ajustes = await Runner.Prog(s => s.AjustesAsync());
         _progs = await Runner.Prog(s => s.ListAsync(EquipoId));
         _acts = await Runner.Prog(s => s.ActividadesAsync(EquipoId));
+        _cust = await Runner.Prog(s => s.CustodiaAsync(EquipoId));
     }
 
     private static RenderFragment Kv(string label, string? value) => __builder =>
@@ -951,6 +1022,33 @@
     {
         _progEdit = p;
         _progOpen = true;
+    }
+
+    private void AbrirCustodia(MttoCustodiaModo modo)
+    {
+        _custMov = null;
+        _custModo = modo;
+    }
+
+    private void AbrirActa(MttoMovimientoDto m)
+    {
+        _custMov = m;
+        _custModo = MttoCustodiaModo.Acta;
+    }
+
+    private void CerrarCustodia()
+    {
+        _custModo = null;
+        _custMov = null;
+    }
+
+    private async Task CustodiaHechaAsync(string msg)
+    {
+        CerrarCustodia();
+        await CargarAsync();
+        _tab = "custodia";
+        await OnChanged.InvokeAsync();
+        if (!string.IsNullOrEmpty(msg)) { await OnToast.InvokeAsync(msg); }
     }
 
     private async Task ProgGuardadaAsync(string msg)

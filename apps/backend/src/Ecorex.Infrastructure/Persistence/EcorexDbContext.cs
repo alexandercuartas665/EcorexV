@@ -411,6 +411,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<MttoAjustes> MttoAjustes => Set<MttoAjustes>();
     public DbSet<MttoProgramacion> MttoProgramaciones => Set<MttoProgramacion>();
     public DbSet<MttoActividad> MttoActividades => Set<MttoActividad>();
+    public DbSet<MttoMovimiento> MttoMovimientos => Set<MttoMovimiento>();
     public DbSet<CursoPregunta> CursoPreguntas => Set<CursoPregunta>();
     public DbSet<CursoIntento> CursoIntentos => Set<CursoIntento>();
     // ADR-0217: modulo Marketing - Estudio de contenido.
@@ -4347,6 +4348,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Tono).HasMaxLength(20);
             b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(30);
             b.Property(x => x.Criticidad).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Custodia).HasConversion<string>().HasMaxLength(30).HasDefaultValue(MttoCustodia.EnSitio).HasSentinel((MttoCustodia)0);
             b.Property(x => x.Version).IsConcurrencyToken();
             b.HasIndex(x => new { x.TenantId, x.Codigo }).IsUnique();
             b.HasIndex(x => new { x.TenantId, x.ClienteId });
@@ -4412,6 +4414,19 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.HasIndex(x => x.TaskItemId);
             // Barrido de cierres: actividades con tarea aun no pasadas a la hoja de vida.
             b.HasIndex(x => new { x.TenantId, x.CerradaEn });
+            b.HasOne(x => x.Equipo).WithMany().HasForeignKey(x => x.EquipoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        // ADR-0222 G3: bitacora de custodia (recibir / recoger / entregar).
+        modelBuilder.Entity<MttoMovimiento>(b =>
+        {
+            b.Property(x => x.Tipo).HasConversion<string>().HasMaxLength(30);
+            b.Property(x => x.Desde).HasConversion<string>().HasMaxLength(30);
+            b.Property(x => x.Hacia).HasConversion<string>().HasMaxLength(30);
+            b.Property(x => x.Persona).HasMaxLength(150);
+            b.Property(x => x.Observacion).HasMaxLength(1000);
+            b.Property(x => x.TaskNumber).HasMaxLength(20);
+            b.Property(x => x.RegistradoPor).HasMaxLength(150);
+            b.HasIndex(x => new { x.TenantId, x.EquipoId, x.Fecha });
             b.HasOne(x => x.Equipo).WithMany().HasForeignKey(x => x.EquipoId).OnDelete(DeleteBehavior.Cascade);
         });
 

@@ -195,6 +195,13 @@ public sealed class MttoEquipo : TenantEntity, ISoftDeletable, IVersioned
     /// <summary>Tono de color propio de la ilustracion. Null = el de su tipo.</summary>
     public string? Tono { get; set; }
 
+    /// <summary>Donde esta fisicamente el equipo respecto al taller (G3). Cambia SOLO con un movimiento
+    /// (<see cref="MttoMovimiento"/>): recibir, recogida, listo para entregar, entrega.</summary>
+    public MttoCustodia Custodia { get; set; } = MttoCustodia.EnSitio;
+
+    /// <summary>Desde cuando esta en la custodia actual (UTC).</summary>
+    public DateTimeOffset? CustodiaDesde { get; set; }
+
     public long Version { get; set; }
 
     public bool IsDeleted { get; set; }
@@ -289,7 +296,64 @@ public enum MttoActividadOrigen
 {
     Programacion = 1,
     Falla = 2,
-    Manual = 3
+    Manual = 3,
+    /// <summary>El equipo se recibio en el taller (boton Recibir o recogida terminada).</summary>
+    Recepcion = 4,
+    /// <summary>Tarea de RECOGER el equipo en la sede del cliente (concepto de recogida). Al cerrarse pasa el
+    /// equipo a En taller y crea la actividad de reparacion; no genera intervencion.</summary>
+    Recogida = 5
+}
+
+/// <summary>Custodia del equipo (G3): donde esta respecto al taller.</summary>
+public enum MttoCustodia
+{
+    /// <summary>En la sede del cliente o en su sitio de operacion (equipos propios).</summary>
+    EnSitio = 1,
+    /// <summary>Hay una recogida programada.</summary>
+    PorRecoger = 2,
+    EnTaller = 3,
+    /// <summary>Se termino el trabajo y espera la entrega.</summary>
+    ListoParaEntregar = 4
+}
+
+public enum MttoMovimientoTipo
+{
+    Recepcion = 1,
+    RecogidaProgramada = 2,
+    Recogida = 3,
+    RecogidaCancelada = 4,
+    ListoParaEntregar = 5,
+    Entrega = 6
+}
+
+/// <summary>
+/// Bitacora de custodia (G3): cada cambio de <see cref="MttoEquipo.Custodia"/> deja un movimiento con quien,
+/// cuando, la tarea que lo origina y el acta (respuesta de MTTO-REC / MTTO-ENT). Inmutable: no se edita ni borra.
+/// </summary>
+public sealed class MttoMovimiento : TenantEntity
+{
+    public Guid EquipoId { get; set; }
+    public MttoEquipo? Equipo { get; set; }
+
+    /// <summary>Momento del movimiento (UTC).</summary>
+    public DateTimeOffset Fecha { get; set; }
+
+    public MttoMovimientoTipo Tipo { get; set; }
+    public MttoCustodia Desde { get; set; }
+    public MttoCustodia Hacia { get; set; }
+
+    /// <summary>Quien entrega (recepcion/recogida) o quien recibe (entrega), segun el acta.</summary>
+    public string? Persona { get; set; }
+
+    public string? Observacion { get; set; }
+
+    /// <summary>Tarea relacionada (la de reparacion o la de recogida).</summary>
+    public string? TaskNumber { get; set; }
+
+    /// <summary>Acta: respuesta enviada del formulario de recepcion o de entrega. Null = acta pendiente.</summary>
+    public Guid? FormResponseId { get; set; }
+
+    public string? RegistradoPor { get; set; }
 }
 
 /// <summary>
@@ -299,6 +363,9 @@ public enum MttoActividadOrigen
 public sealed class MttoAjustes : TenantEntity
 {
     public Guid? SubcategoriaId { get; set; }
+
+    /// <summary>Concepto de las tareas "Recoger equipo" (G3): su propio flujo corto, mismo tablero o no.</summary>
+    public Guid? RecogidaSubcategoriaId { get; set; }
 }
 
 /// <summary>

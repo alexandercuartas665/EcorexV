@@ -121,3 +121,32 @@ Salen de los casos de uso (`docs/mantenimientos/RESULTADOS-CASOS.md`).
   mantenimiento por tenant; si aparecen flujos con otros codigos se agrega el mapeo en Configuracion.
 - **Trazabilidad**: la lista de actividades de la hoja de vida muestra el paso vigente del flujo y su encargado.
 
+
+## Custodia: recibir, recoger y entregar (G3, 2026-12-07, migracion dual `AddMttoCustodia`)
+
+Decisiones tomadas con el usuario (preguntas de diseno de G3):
+
+- **Custodia del equipo** (`MttoEquipo.Custodia`: En sitio / Por recoger / En taller / Listo para entregar, mas
+  `CustodiaDesde`). Aplica a equipos propios y de clientes. Es distinta del estado operativo (`Estado`).
+- **Bitacora inmutable** `MttoMovimiento` (fecha, tipo, desde -> hacia, persona, observacion, numero de tarea,
+  acta y quien lo registro): Recepcion, Recogida programada, Recogida, Recogida cancelada, Listo para entregar y
+  Entrega. Nunca se edita salvo para anclar el acta que se llena despues.
+- **Actas = formularios por codigo**: `MTTO-REC` (recepcion) y `MTTO-ENT` (entrega), `MttoCampos.Actas`. Quien
+  entrega / recibe y la observacion (estado fisico con su etiqueta, accesorios) se leen por codigo de campo. El
+  **comprobante** es la impresion del acta con las firmas (`/formularios/imprimir/{respuesta}`), PDF desde el
+  navegador; no se agrega un motor de plantillas.
+- **Recibir siempre crea la actividad** de reparacion (concepto de mantenimientos -> flujo del coordinador) con su
+  intervencion ligada por numero, y deja el equipo En taller. Boton en la cabecera del modulo (busca el equipo o
+  lo da de alta con el asistente y sigue con la recepcion) y en la hoja de vida. El acta se llena en el mismo
+  modal (formulario embebido) o despues desde la pestana Custodia.
+- **Recogida = tarea aparte** "Recoger equipo" con su PROPIO concepto (`MttoAjustes.RecogidaSubcategoriaId`,
+  Configuracion > Programacion > Concepto de recogida) y su flujo corto (un paso con `MTTO-REC` obligatorio).
+  El equipo queda Por recoger. Al cerrar esa tarea, `SincronizarCierresAsync`: con acta de recepcion -> En taller
+  y nace la actividad de reparacion (fuera de la transaccion, porque crear la tarea abre la suya); sin acta ->
+  Recogida cancelada y vuelve a En sitio. Una recogida no es una intervencion.
+- **Entrega**: con el acta `MTTO-ENT` enviada el equipo vuelve a En sitio (y "baja" en el resultado lo deja Fuera de
+  servicio). Si la reparacion se cierra y el flujo ya trae el acta de entrega, la salida se registra sola; si no,
+  queda Listo para entregar y se entrega desde la hoja de vida.
+- El toggle "hay que recoger el equipo" de `MTTO-ASIG` NO dispara la recogida: se programa con el boton (decision
+  de no leer un campo de otro formulario para crear tareas).
+- Grilla: columna, KPI ("En taller", "Por recoger") y filtro rapido de custodia; chip en tarjetas y en la ficha.

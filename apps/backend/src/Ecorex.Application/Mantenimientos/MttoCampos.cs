@@ -27,6 +27,21 @@ public static class MttoCampos
         public const string Tecnico = "mt_tecnico";
     }
 
+    /// <summary>
+    /// Actas de custodia (G3): formularios por CODIGO (convencion, como los campos de cierre). El acta de recepcion
+    /// se llena al recibir o al recoger; la de entrega al devolver el equipo. Comprobante = su impresion.
+    /// </summary>
+    public static class Actas
+    {
+        public const string FormRecepcion = "MTTO-REC";
+        public const string FormEntrega = "MTTO-ENT";
+        public const string QuienEntrega = "mt_rec_entrega";
+        public const string EstadoFisico = "mt_rec_estado";
+        public const string Accesorios = "mt_rec_accesorios";
+        public const string QuienRecibe = "mt_ent_recibe";
+        public const string ObservacionEntrega = "mt_ent_obs";
+    }
+
     public static readonly IReadOnlyList<string> Tipos =
         ["Text", "Number", "Date", "Bool", "Select", "MultiSelect", "Url", "Calculated", "ReadOnly", "User"];
 

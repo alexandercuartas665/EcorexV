@@ -558,7 +558,8 @@ public sealed class MantenimientoService : IMantenimientoService
             h?.Ultima, h?.N ?? 0, h?.Costo ?? 0m,
             valores,
             ctx.Proximos.TryGetValue(e.Id, out var px) ? px : null,
-            e.Ilustracion is not null || e.Tono is not null);
+            e.Ilustracion is not null || e.Tono is not null,
+            e.Custodia);
     }
 
     private async Task<(string? Nombre, string? Error)> ValidarDatosAsync(MttoEquipoDatos d, CancellationToken ct)

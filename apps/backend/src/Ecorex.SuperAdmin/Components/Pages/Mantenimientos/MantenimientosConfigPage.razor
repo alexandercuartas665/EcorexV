@@ -255,6 +255,25 @@
                             <div class="note" style="background:var(--t-amber-bg);color:var(--t-amber);border-color:transparent;">@MttoSvg.I("alert")<span>Este concepto @(cc.Flujo is null ? "no tiene flujo de proceso" : "")@(cc.Flujo is null && cc.Tablero is null ? " ni " : "")@(cc.Tablero is null ? "no tiene tablero" : ""). Completa el concepto para que las actividades sigan el flujo y caigan en el tablero.</span></div>
                         }
                     </div>
+                    <div class="cfg-sec">
+                        <div class="cfg-sec-h"><span class="ic">@MttoSvg.I("truck")</span><b style="font-size:13px;flex:1;">Concepto de recogida</b>
+                            @if (_ajustes?.Recogida is null) { <span class="mt-pill t-slate">Sin recogidas</span> } else { <span class="mt-pill t-green">Activo</span> }
+                        </div>
+                        <div class="note" style="margin-bottom:10px;">@MttoSvg.I("truck")<span>&quot;Programar recogida&quot; crea una tarea <b>Recoger equipo</b> de este concepto (su propio flujo corto, por ejemplo un paso con el acta de recepci&oacute;n <b>@Ecorex.Application.Mantenimientos.MttoCampos.Actas.FormRecepcion</b> obligatoria). Al cerrarla con el acta, el equipo queda <b>En taller</b> y nace la actividad de reparaci&oacute;n del concepto de mantenimientos.</span></div>
+                        <div class="fgrid">
+                            <div class="fld w6"><label>Concepto (categor&iacute;a &middot; subcategor&iacute;a)</label>
+                                <select class="mt-in" value="@(_ajustes?.Recogida?.Id.ToString() ?? "")" @onchange="GuardarRecogidaAsync" disabled="@(!_canEdit || _busy)">
+                                    <option value="">(sin elegir: no se pueden programar recogidas)</option>
+                                    @foreach (var c in _conceptos)
+                                    {
+                                        <option value="@c.Id">@c.Categoria &middot; @c.Nombre@(c.Flujo is null ? " (sin flujo)" : "")@(c.Tablero is null ? " (sin tablero)" : "")</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div style="margin-top:14px;"><MttoPipe Concepto="_ajustes?.Recogida" /></div>
+                        <div class="note" style="margin-top:10px;">@MttoSvg.I("clipboard")<span>Actas: el m&oacute;dulo usa los formularios con c&oacute;digo <b>@Ecorex.Application.Mantenimientos.MttoCampos.Actas.FormRecepcion</b> (recepci&oacute;n) y <b>@Ecorex.Application.Mantenimientos.MttoCampos.Actas.FormEntrega</b> (entrega). Su impresi&oacute;n con firmas es el comprobante.</span></div>
+                    </div>
                 </div>
             }
             else
@@ -374,6 +393,21 @@
             if (!r.Ok) { _error = r.Error; return; }
             _ajustes = await _runner.Prog(s => s.AjustesAsync());
             _ = ToastAsync(id is null ? "Concepto de mantenimientos quitado." : "Los mantenimientos caer\u00e1n en " + (_ajustes.Concepto?.Tablero ?? "el tablero del concepto") + ".");
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task GuardarRecogidaAsync(ChangeEventArgs ev)
+    {
+        if (_runner is null || _busy || !_canEdit) { return; }
+        _busy = true;
+        try
+        {
+            Guid? id = Guid.TryParse(ev.Value?.ToString(), out var g) ? g : null;
+            var r = await _runner.Prog(s => s.GuardarRecogidaAsync(id));
+            if (!r.Ok) { _error = r.Error; return; }
+            _ajustes = await _runner.Prog(s => s.AjustesAsync());
+            _ = ToastAsync(id is null ? "Concepto de recogida quitado." : "Las recogidas usar\u00e1n " + (_ajustes.Recogida?.Nombre ?? "el concepto elegido") + ".");
         }
         finally { _busy = false; }
     }

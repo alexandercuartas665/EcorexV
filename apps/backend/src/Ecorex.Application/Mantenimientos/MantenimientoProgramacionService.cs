@@ -24,6 +24,8 @@ public interface IMttoProgramacionService
     /// <summary>Conceptos activos del tenant con su flujo y tablero, para elegir el de mantenimientos.</summary>
     Task<IReadOnlyList<MttoConceptoDto>> ConceptosAsync(CancellationToken ct = default);
     Task<MttoResult> GuardarAjustesAsync(Guid? subcategoriaId, CancellationToken ct = default);
+    /// <summary>Concepto de las tareas "Recoger equipo" (G3). Null = sin recogidas.</summary>
+    Task<MttoResult> GuardarRecogidaAsync(Guid? subcategoriaId, CancellationToken ct = default);
 
     /// <summary>Programaciones (de un equipo, o de todos con null).</summary>
     Task<IReadOnlyList<MttoProgramacionDto>> ListAsync(Guid? equipoId, CancellationToken ct = default);
@@ -49,6 +51,19 @@ public interface IMttoProgramacionService
     /// vez por actividad. Con <paramref name="equipoId"/> solo las de ese equipo. Devuelve cuantas aplico.
     /// </summary>
     Task<int> SincronizarCierresAsync(Guid? equipoId = null, CancellationToken ct = default);
+
+    // ---- G3: custodia ----
+    /// <summary>Donde esta el equipo, su bitacora de movimientos y los formularios de las actas.</summary>
+    Task<MttoCustodiaDto?> CustodiaAsync(Guid equipoId, CancellationToken ct = default);
+    /// <summary>Recibe el equipo en el taller: actividad de reparacion al coordinador + intervencion + En taller.
+    /// Id = movimiento (para ligar el acta), Codigo = numero de la tarea (referencia del acta).</summary>
+    Task<MttoResult> RecibirAsync(RecibirEquipoRequest req, CancellationToken ct = default);
+    /// <summary>Liga el acta (respuesta ENVIADA de MTTO-REC / MTTO-ENT) a un movimiento sin acta.</summary>
+    Task<MttoResult> RegistrarActaAsync(Guid movimientoId, Guid formResponseId, CancellationToken ct = default);
+    /// <summary>Programa la recogida: tarea "Recoger equipo" (concepto de recogida) y el equipo queda Por recoger.</summary>
+    Task<MttoResult> ProgramarRecogidaAsync(ProgramarRecogidaRequest req, CancellationToken ct = default);
+    /// <summary>Entrega el equipo con su acta ya enviada (MTTO-ENT): vuelve a En sitio.</summary>
+    Task<MttoResult> EntregarAsync(Guid equipoId, Guid formResponseId, CancellationToken ct = default);
 
     /// <summary>Las proximas <paramref name="n"/> fechas de una recurrencia (vista previa del modal).</summary>
     static IReadOnlyList<DateOnly> Proximas(DateOnly desde, int? cada, MttoRecurrenciaUnidad unidad, int n)
@@ -95,10 +110,11 @@ public sealed class MantenimientoProgramacionService : IMttoProgramacionService
 
     public async Task<MttoAjustesDto> AjustesAsync(CancellationToken ct = default)
     {
-        var subId = await _db.MttoAjustes.AsNoTracking().Select(a => a.SubcategoriaId).FirstOrDefaultAsync(ct);
-        if (subId is not Guid id) { return new MttoAjustesDto(null); }
-        var conceptos = await ConceptosInternoAsync(id, ct);
-        return new MttoAjustesDto(conceptos.FirstOrDefault());
+        var aj = await _db.MttoAjustes.AsNoTracking()
+            .Select(a => new { a.SubcategoriaId, a.RecogidaSubcategoriaId }).FirstOrDefaultAsync(ct);
+        var concepto = aj?.SubcategoriaId is Guid id ? (await ConceptosInternoAsync(id, ct)).FirstOrDefault() : null;
+        var recogida = aj?.RecogidaSubcategoriaId is Guid rid ? (await ConceptosInternoAsync(rid, ct)).FirstOrDefault() : null;
+        return new MttoAjustesDto(concepto, recogida);
     }
 
     public Task<IReadOnlyList<MttoConceptoDto>> ConceptosAsync(CancellationToken ct = default) => ConceptosInternoAsync(null, ct);
@@ -122,7 +138,13 @@ public sealed class MantenimientoProgramacionService : IMttoProgramacionService
         return filas.Select(f => new MttoConceptoDto(f.Id, f.Nombre, f.Categoria, f.Flujo, f.Tablero, f.Columna)).ToList();
     }
 
-    public async Task<MttoResult> GuardarAjustesAsync(Guid? subcategoriaId, CancellationToken ct = default)
+    public Task<MttoResult> GuardarAjustesAsync(Guid? subcategoriaId, CancellationToken ct = default)
+        => GuardarConceptoAsync(subcategoriaId, recogida: false, ct);
+
+    public Task<MttoResult> GuardarRecogidaAsync(Guid? subcategoriaId, CancellationToken ct = default)
+        => GuardarConceptoAsync(subcategoriaId, recogida: true, ct);
+
+    private async Task<MttoResult> GuardarConceptoAsync(Guid? subcategoriaId, bool recogida, CancellationToken ct)
     {
         if (_tenant.TenantId is not Guid tenantId) { return MttoResult.Mal("No hay tenant activo."); }
         if (subcategoriaId is Guid sid && !await _db.ActividadSubcategorias.AnyAsync(s => s.Id == sid && !s.IsArchived, ct))
@@ -135,7 +157,8 @@ public sealed class MantenimientoProgramacionService : IMttoProgramacionService
             ajustes = new MttoAjustes { TenantId = tenantId };
             _db.MttoAjustes.Add(ajustes);
         }
-        ajustes.SubcategoriaId = subcategoriaId;
+        if (recogida) { ajustes.RecogidaSubcategoriaId = subcategoriaId; }
+        else { ajustes.SubcategoriaId = subcategoriaId; }
         await _db.SaveChangesAsync(ct);
         return MttoResult.Bien(ajustes.Id);
     }
@@ -463,9 +486,15 @@ public sealed class MantenimientoProgramacionService : IMttoProgramacionService
     private async Task<(bool Ok, string? Error, string? Numero)> CrearTareaAsync(
         MttoActividad act, MttoEquipo equipo, MttoProgramacion? prog, string? detalle, Guid? tecnico, CancellationToken ct)
     {
-        var subId = await _db.MttoAjustes.AsNoTracking().Select(a => a.SubcategoriaId).FirstOrDefaultAsync(ct);
+        var esRecogida = act.Origen == MttoActividadOrigen.Recogida;
+        var subId = await _db.MttoAjustes.AsNoTracking()
+            .Select(a => esRecogida ? a.RecogidaSubcategoriaId : a.SubcategoriaId).FirstOrDefaultAsync(ct);
         if (subId is not Guid subcategoriaId)
         {
+            if (esRecogida)
+            {
+                return (false, "Falta configurar el concepto de recogida (Configuraci\u00f3n > Programaci\u00f3n): define el flujo de la tarea Recoger equipo.", null);
+            }
             return (false, "Falta configurar el concepto de mantenimientos (Configuraci\u00f3n > Programaci\u00f3n): es el que define el flujo y el tablero.", null);
         }
 
@@ -492,7 +521,7 @@ public sealed class MantenimientoProgramacionService : IMttoProgramacionService
         var cliente = tercero?.Nombre;
         var tipoEquipo = await _db.MttoTiposEquipo.AsNoTracking().IgnoreQueryFilters()
             .Where(t => t.Id == equipo.TipoEquipoId).Select(t => t.Nombre).FirstOrDefaultAsync(ct);
-        var titulo = Recortar(TipoTexto(act.Tipo) + " \u00b7 " + equipo.Codigo + " " + equipo.Nombre + " \u00b7 " + act.Titulo, 200);
+        var titulo = Recortar((esRecogida ? "Recoger equipo" : TipoTexto(act.Tipo)) + " \u00b7 " + equipo.Codigo + " " + equipo.Nombre + " \u00b7 " + act.Titulo, 200);
         var request = new CreateTaskItemRequest(
             Title: titulo,
             ActivityTypeId: null,
@@ -543,7 +572,12 @@ public sealed class MantenimientoProgramacionService : IMttoProgramacionService
     {
         var sb = new StringBuilder();
         if (!string.IsNullOrWhiteSpace(detalle)) { sb.AppendLine(detalle.Trim()).AppendLine(); }
-        sb.AppendLine((prog is null ? "Mantenimiento: " : "Mantenimiento programado: ") + act.Titulo + " (" + TipoTexto(act.Tipo) + ")");
+        sb.AppendLine(act.Origen switch
+        {
+            MttoActividadOrigen.Recogida => "Recoger el equipo en la sede del cliente y llenar el acta de recepci\u00f3n. Motivo: " + act.Titulo,
+            MttoActividadOrigen.Recepcion => "Equipo recibido en el taller: " + act.Titulo + " (" + TipoTexto(act.Tipo) + ")",
+            _ => (prog is null ? "Mantenimiento: " : "Mantenimiento programado: ") + act.Titulo + " (" + TipoTexto(act.Tipo) + ")"
+        });
         sb.AppendLine("Equipo: " + e.Codigo + " " + e.Nombre + (string.IsNullOrWhiteSpace(tipoEquipo) ? string.Empty : " \u00b7 " + tipoEquipo));
         sb.AppendLine("Cliente: " + (cliente ?? "Equipo propio"));
         var donde = string.Join(" \u00b7 ", new[] { e.Sede, e.Ubicacion }.Where(x => !string.IsNullOrWhiteSpace(x)));
@@ -634,15 +668,38 @@ public sealed class MantenimientoProgramacionService : IMttoProgramacionService
 
         var hoy = await HoyAsync(tenantId, ct);
         var usuarios = await UsuariosAsync(ct);
+        var (formRec, formEnt) = await FormulariosActaAsync(ct);
         var aplicadas = 0;
         foreach (var p in pendientes)
         {
+            MttoEquipo? recogido = null;
             try
             {
-                var datos = await DatosDeCierreAsync(p.TaskId, p.Number, ct);
+                var envios = await EnviosDeTareaAsync(p.TaskId, p.Number, ct);
+                var datos = Fusionar(envios);
                 await using var tx = await _db.BeginTransactionAsync(ct);
                 var equipo = await _db.MttoEquipos.FirstOrDefaultAsync(e => e.Id == p.Act.EquipoId, ct);
-                if (equipo is not null)
+                if (equipo is not null && p.Act.Origen == MttoActividadOrigen.Recogida)
+                {
+                    // Recogida: no es una intervencion. Con acta de recepcion el equipo llega al taller (y abajo nace
+                    // la actividad de reparacion); sin acta la recogida se dio por cancelada y vuelve a En sitio.
+                    if (equipo.Custodia == MttoCustodia.PorRecoger)
+                    {
+                        var acta = Acta(envios, formRec);
+                        if (acta is not null)
+                        {
+                            var (persona, obs) = DatosActa(acta.Data, entrega: false);
+                            Mover(equipo, MttoMovimientoTipo.Recogida, MttoCustodia.EnTaller, p.Number, acta.Id, persona, obs, PorFlujo);
+                            recogido = equipo;
+                        }
+                        else
+                        {
+                            Mover(equipo, MttoMovimientoTipo.RecogidaCancelada, MttoCustodia.EnSitio, p.Number, null, null,
+                                "La tarea de recogida termin\u00f3 sin acta de recepci\u00f3n.", PorFlujo);
+                        }
+                    }
+                }
+                else if (equipo is not null)
                 {
                     var numero = p.Act.TaskNumber ?? p.Number;
                     var iv = numero is null ? null : await _db.MttoIntervenciones
@@ -681,6 +738,21 @@ public sealed class MantenimientoProgramacionService : IMttoProgramacionService
                     {
                         equipo.Estado = estado;
                     }
+                    // Custodia (G3): si el flujo trae el acta de entrega, el equipo sale del taller; si no, queda listo
+                    // para entregar (la entrega se hace luego desde la hoja de vida).
+                    if (equipo.Custodia is MttoCustodia.EnTaller or MttoCustodia.ListoParaEntregar)
+                    {
+                        var entrega = Acta(envios, formEnt);
+                        if (entrega is not null)
+                        {
+                            var (persona, obs) = DatosActa(entrega.Data, entrega: true);
+                            Mover(equipo, MttoMovimientoTipo.Entrega, MttoCustodia.EnSitio, p.Number, entrega.Id, persona, obs, PorFlujo);
+                        }
+                        else if (equipo.Custodia == MttoCustodia.EnTaller)
+                        {
+                            Mover(equipo, MttoMovimientoTipo.ListoParaEntregar, MttoCustodia.ListoParaEntregar, p.Number, null, null, null, PorFlujo);
+                        }
+                    }
                 }
                 p.Act.CerradaEn = _clock.GetUtcNow();
                 await _db.SaveChangesAsync(ct);
@@ -692,31 +764,49 @@ public sealed class MantenimientoProgramacionService : IMttoProgramacionService
                 // Choque de concurrencia (alguien editaba el equipo): se descarta y lo retoma la siguiente pasada.
                 _logger.LogWarning(ex, "Mantenimientos: no se pudo pasar el cierre de la actividad {ActividadId}; se reintenta.", p.Act.Id);
                 _db.DescartarPendientes();
+                recogido = null;
+            }
+
+            if (recogido is not null)
+            {
+                // Fuera de la transaccion: crear la tarea abre la suya. Si falla, el equipo ya esta En taller y la
+                // bitacora lo dice; la reparacion se crea a mano con "Reportar falla".
+                var r = await CrearReparacionAsync(recogido, p.Act.Tipo, p.Act.Titulo,
+                    "Equipo recogido con la tarea " + p.Number + ".", ct);
+                if (!r.Ok)
+                {
+                    _logger.LogWarning("Mantenimientos: el equipo {EquipoId} llego al taller pero no se creo su reparacion: {Error}", recogido.Id, r.Error);
+                }
             }
         }
         return aplicadas;
     }
 
-    /// <summary>Valores ENVIADOS de los formularios de la tarea (los del flujo y los anclados por numero), el mas
-    /// reciente primero: por codigo gana el primer valor no vacio.</summary>
-    private async Task<Dictionary<string, string>> DatosDeCierreAsync(Guid taskId, string? number, CancellationToken ct)
+    /// <summary>Respuestas ENVIADAS de los formularios de la tarea: las del flujo y las ancladas por numero.</summary>
+    private async Task<List<EnvioCierre>> EnviosDeTareaAsync(Guid taskId, string? number, CancellationToken ct)
     {
         var instancias = _db.WorkflowInstances.AsNoTracking().Where(i => i.TaskItemId == taskId).Select(i => i.Id);
         var envios = await _db.FormFlowLinks.AsNoTracking()
             .Where(l => instancias.Contains(l.WorkflowInstanceId) && l.Status == FormFlowLinkStatus.Completed)
             .Join(_db.FormResponses.AsNoTracking(), l => l.FormResponseId, r => r.Id, (l, r) => r)
             .Where(r => r.Status == FormResponseStatus.Submitted)
-            .Select(r => new EnvioCierre(r.Id, r.Data, r.SubmittedAt))
+            .Select(r => new EnvioCierre(r.Id, r.DefinitionId, r.Data, r.SubmittedAt))
             .ToListAsync(ct);
         if (!string.IsNullOrWhiteSpace(number))
         {
             envios.AddRange(await _db.FormResponses.AsNoTracking()
                 .Where(r => r.Reference == number && r.Status == FormResponseStatus.Submitted)
-                .Select(r => new EnvioCierre(r.Id, r.Data, r.SubmittedAt))
+                .Select(r => new EnvioCierre(r.Id, r.DefinitionId, r.Data, r.SubmittedAt))
                 .ToListAsync(ct));
         }
+        return envios.DistinctBy(x => x.Id).OrderByDescending(x => x.At).ToList();
+    }
+
+    /// <summary>Valores de los envios (el mas reciente primero): por codigo gana el primer valor no vacio.</summary>
+    private static Dictionary<string, string> Fusionar(IEnumerable<EnvioCierre> envios)
+    {
         var res = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var e in envios.DistinctBy(x => x.Id).OrderByDescending(x => x.At))
+        foreach (var e in envios)
         {
             foreach (var (k, v) in FormResponseService.ParseDocument(e.Data))
             {
@@ -726,7 +816,284 @@ public sealed class MantenimientoProgramacionService : IMttoProgramacionService
         return res;
     }
 
-    private sealed record EnvioCierre(Guid Id, string Data, DateTimeOffset? At);
+    private static EnvioCierre? Acta(IEnumerable<EnvioCierre> envios, Guid? formId)
+        => formId is Guid f ? envios.FirstOrDefault(e => e.DefinitionId == f) : null;
+
+    private sealed record EnvioCierre(Guid Id, Guid DefinitionId, string Data, DateTimeOffset? At);
+
+    // ============================================== G3: custodia ==============================================
+
+    public async Task<MttoCustodiaDto?> CustodiaAsync(Guid equipoId, CancellationToken ct = default)
+    {
+        var e = await _db.MttoEquipos.AsNoTracking().Where(x => x.Id == equipoId)
+            .Select(x => new { x.Custodia, x.CustodiaDesde, x.Codigo }).FirstOrDefaultAsync(ct);
+        if (e is null) { return null; }
+        var movs = await _db.MttoMovimientos.AsNoTracking().Where(m => m.EquipoId == equipoId)
+            .OrderByDescending(m => m.Fecha).Take(100).ToListAsync(ct);
+        var acts = await _db.MttoActividades.AsNoTracking().Where(a => a.EquipoId == equipoId && a.TaskNumber != null)
+            .OrderByDescending(a => a.CreatedAt)
+            .Select(a => new { a.TaskNumber, a.TaskItemId, a.Origen, a.CerradaEn })
+            .ToListAsync(ct);
+        var numeros = movs.Select(m => m.TaskNumber).Where(n => n != null).Distinct().ToList();
+        var tareas = numeros.Count == 0
+            ? new Dictionary<string, Guid>()
+            : await _db.TaskItems.AsNoTracking().Where(t => numeros.Contains(t.Number))
+                .Select(t => new { t.Number, t.Id }).ToDictionaryAsync(t => t.Number!, t => t.Id, ct);
+        var recogida = e.Custodia == MttoCustodia.PorRecoger
+            ? acts.FirstOrDefault(a => a.Origen == MttoActividadOrigen.Recogida && a.CerradaEn == null)
+            : null;
+        var referencia = acts.FirstOrDefault(a => a.Origen != MttoActividadOrigen.Recogida)?.TaskNumber ?? e.Codigo;
+        var (formRec, formEnt) = await FormulariosActaAsync(ct);
+        var recogidaConfig = await _db.MttoAjustes.AsNoTracking().AnyAsync(a => a.RecogidaSubcategoriaId != null, ct);
+        return new MttoCustodiaDto(
+            e.Custodia,
+            e.CustodiaDesde,
+            movs.Select(m => new MttoMovimientoDto(m.Id, m.Fecha, m.Tipo, m.Desde, m.Hacia, m.Persona, m.Observacion, m.TaskNumber,
+                m.TaskNumber is string n && tareas.TryGetValue(n, out var tid) ? tid : null, m.FormResponseId, m.RegistradoPor)).ToList(),
+            referencia,
+            formRec,
+            formEnt,
+            recogida?.TaskNumber,
+            recogida?.TaskItemId,
+            recogidaConfig);
+    }
+
+    public async Task<MttoResult> RecibirAsync(RecibirEquipoRequest req, CancellationToken ct = default)
+    {
+        if (_tenant.TenantId is null) { return MttoResult.Mal("No hay tenant activo."); }
+        var motivo = (req.Motivo ?? string.Empty).Trim();
+        if (motivo.Length == 0) { return MttoResult.Mal("Escribe el motivo: qu\u00e9 falla o qu\u00e9 trabajo pide el cliente."); }
+        var equipo = await _db.MttoEquipos.AsNoTracking().FirstOrDefaultAsync(e => e.Id == req.EquipoId, ct);
+        if (equipo is null) { return MttoResult.Mal("Equipo no encontrado."); }
+        if (equipo.Custodia is MttoCustodia.EnTaller or MttoCustodia.ListoParaEntregar)
+        {
+            return MttoResult.Mal("El equipo ya est\u00e1 en el taller.");
+        }
+
+        var rep = await CrearReparacionAsync(equipo, req.Tipo, motivo, req.Detalle, ct);
+        if (!rep.Ok) { return rep; }
+
+        var actor = await ActorAsync(ct);
+        await using var tx = await _db.BeginTransactionAsync(ct);
+        var tracked = await _db.MttoEquipos.FirstAsync(e => e.Id == equipo.Id, ct);
+        var mov = Mover(tracked, MttoMovimientoTipo.Recepcion, MttoCustodia.EnTaller, rep.Codigo, null, null, null, actor);
+        try
+        {
+            await _db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            _db.DescartarPendientes();
+            return MttoResult.Mal("Se cre\u00f3 la actividad " + rep.Codigo + " pero otro usuario modific\u00f3 el equipo; vuelve a intentar recibirlo.");
+        }
+        return MttoResult.Bien(mov.Id, rep.Codigo);
+    }
+
+    public async Task<MttoResult> RegistrarActaAsync(Guid movimientoId, Guid formResponseId, CancellationToken ct = default)
+    {
+        var mov = await _db.MttoMovimientos.FirstOrDefaultAsync(m => m.Id == movimientoId, ct);
+        if (mov is null) { return MttoResult.Mal("Movimiento no encontrado."); }
+        var (formRec, formEnt) = await FormulariosActaAsync(ct);
+        var esperado = mov.Tipo == MttoMovimientoTipo.Entrega ? formEnt : formRec;
+        var r = await _db.FormResponses.AsNoTracking()
+            .Where(x => x.Id == formResponseId && x.Status == FormResponseStatus.Submitted)
+            .Select(x => new { x.DefinitionId, x.Data }).FirstOrDefaultAsync(ct);
+        if (r is null || esperado is null || r.DefinitionId != esperado)
+        {
+            return MttoResult.Mal("El acta no est\u00e1 enviada o no es del formulario esperado.");
+        }
+        var (persona, obs) = DatosActa(r.Data, mov.Tipo == MttoMovimientoTipo.Entrega);
+        mov.FormResponseId = formResponseId;
+        mov.Persona = persona ?? mov.Persona;
+        mov.Observacion = obs ?? mov.Observacion;
+        await _db.SaveChangesAsync(ct);
+        return MttoResult.Bien(mov.Id);
+    }
+
+    public async Task<MttoResult> ProgramarRecogidaAsync(ProgramarRecogidaRequest req, CancellationToken ct = default)
+    {
+        if (_tenant.TenantId is not Guid tenantId) { return MttoResult.Mal("No hay tenant activo."); }
+        var motivo = (req.Motivo ?? string.Empty).Trim();
+        if (motivo.Length == 0) { return MttoResult.Mal("Escribe el motivo de la recogida."); }
+        var equipo = await _db.MttoEquipos.AsNoTracking().FirstOrDefaultAsync(e => e.Id == req.EquipoId, ct);
+        if (equipo is null) { return MttoResult.Mal("Equipo no encontrado."); }
+        if (equipo.Custodia != MttoCustodia.EnSitio)
+        {
+            return MttoResult.Mal(equipo.Custodia == MttoCustodia.PorRecoger
+                ? "El equipo ya tiene una recogida programada."
+                : "El equipo ya est\u00e1 en el taller.");
+        }
+        if (req.TecnicoId is Guid tid && !await _db.TenantUsers.AnyAsync(u => u.Id == tid, ct))
+        {
+            return MttoResult.Mal("El responsable de la recogida no existe.");
+        }
+
+        var act = new MttoActividad
+        {
+            TenantId = tenantId,
+            EquipoId = equipo.Id,
+            Fecha = req.Fecha,
+            Tipo = req.Tipo,
+            Origen = MttoActividadOrigen.Recogida,
+            Titulo = Recortar(motivo, 250)
+        };
+        var (ok, error, numero) = await CrearTareaAsync(act, equipo, null, req.Detalle, req.TecnicoId, ct);
+        if (!ok) { return MttoResult.Mal(error!); }
+
+        var actor = await ActorAsync(ct);
+        await using var tx = await _db.BeginTransactionAsync(ct);
+        var tracked = await _db.MttoEquipos.FirstAsync(e => e.Id == equipo.Id, ct);
+        var mov = Mover(tracked, MttoMovimientoTipo.RecogidaProgramada, MttoCustodia.PorRecoger, numero, null, null,
+            "Recogida para el " + req.Fecha.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) + ": " + motivo, actor);
+        try
+        {
+            await _db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            _db.DescartarPendientes();
+            return MttoResult.Mal("Se cre\u00f3 la tarea " + numero + " pero otro usuario modific\u00f3 el equipo; vuelve a intentarlo.");
+        }
+        return MttoResult.Bien(mov.Id, numero);
+    }
+
+    public async Task<MttoResult> EntregarAsync(Guid equipoId, Guid formResponseId, CancellationToken ct = default)
+    {
+        var (_, formEnt) = await FormulariosActaAsync(ct);
+        if (formEnt is null) { return MttoResult.Mal("Falta el formulario de entrega (" + MttoCampos.Actas.FormEntrega + ")."); }
+        var r = await _db.FormResponses.AsNoTracking()
+            .Where(x => x.Id == formResponseId && x.Status == FormResponseStatus.Submitted && x.DefinitionId == formEnt)
+            .Select(x => new { x.Data, x.Reference }).FirstOrDefaultAsync(ct);
+        if (r is null) { return MttoResult.Mal("El acta de entrega no est\u00e1 enviada."); }
+        var actor = await ActorAsync(ct);
+        await using var tx = await _db.BeginTransactionAsync(ct);
+        var equipo = await _db.MttoEquipos.FirstOrDefaultAsync(e => e.Id == equipoId, ct);
+        if (equipo is null) { return MttoResult.Mal("Equipo no encontrado."); }
+        if (equipo.Custodia is not (MttoCustodia.EnTaller or MttoCustodia.ListoParaEntregar))
+        {
+            return MttoResult.Mal("El equipo no est\u00e1 en el taller.");
+        }
+        var (persona, obs) = DatosActa(r.Data, entrega: true);
+        var mov = Mover(equipo, MttoMovimientoTipo.Entrega, MttoCustodia.EnSitio, r.Reference, formResponseId, persona, obs, actor);
+        var datos = FormResponseService.ParseDocument(r.Data);
+        if (EstadoDeCierre(null, datos.GetValueOrDefault(MttoCampos.Cierre.ResultadoEntrega)?.Value) is MttoEquipoEstado estado)
+        {
+            equipo.Estado = estado;
+        }
+        try
+        {
+            await _db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            _db.DescartarPendientes();
+            return MttoResult.Mal("Otro usuario modific\u00f3 el equipo; vuelve a intentar la entrega.");
+        }
+        return MttoResult.Bien(mov.Id);
+    }
+
+    /// <summary>Actividad de reparacion (concepto de mantenimientos -> flujo del coordinador) con su intervencion
+    /// ligada por numero, para que el cierre (G2) la complete.</summary>
+    private async Task<MttoResult> CrearReparacionAsync(MttoEquipo equipo, MttoIntervencionTipo tipo, string titulo, string? detalle, CancellationToken ct)
+    {
+        var hoy = await HoyAsync(equipo.TenantId, ct);
+        var act = new MttoActividad
+        {
+            TenantId = equipo.TenantId,
+            EquipoId = equipo.Id,
+            Fecha = hoy,
+            Tipo = tipo,
+            Origen = MttoActividadOrigen.Recepcion,
+            Titulo = Recortar(titulo, 250)
+        };
+        var (ok, error, numero) = await CrearTareaAsync(act, equipo, null, detalle, null, ct);
+        if (!ok) { return MttoResult.Mal(error!); }
+        _db.MttoIntervenciones.Add(new MttoIntervencion
+        {
+            TenantId = equipo.TenantId,
+            EquipoId = equipo.Id,
+            Fecha = hoy,
+            Tipo = tipo,
+            Titulo = Recortar(titulo, 200),
+            Descripcion = string.IsNullOrWhiteSpace(detalle) ? "Recibido en el taller." : Recortar("Recibido en el taller. " + detalle.Trim(), 2000),
+            TaskNumber = numero
+        });
+        await _db.SaveChangesAsync(ct);
+        return MttoResult.Bien(act.Id, numero);
+    }
+
+    private const string PorFlujo = "Flujo de la tarea";
+
+    /// <summary>Nombre de quien opera: el contexto trae el usuario de plataforma (claim) o, en pruebas, el del tenant.</summary>
+    private async Task<string> ActorAsync(CancellationToken ct)
+    {
+        if (_tenant.UserId is not Guid u) { return "Sistema"; }
+        var nombre = await _db.TenantUsers.AsNoTracking()
+            .Where(x => x.PlatformUserId == u || x.Id == u)
+            .Select(x => x.PlatformUser != null && x.PlatformUser.DisplayName != null && x.PlatformUser.DisplayName != ""
+                ? x.PlatformUser.DisplayName : x.Email)
+            .FirstOrDefaultAsync(ct);
+        return string.IsNullOrWhiteSpace(nombre) ? "Sistema" : nombre;
+    }
+
+    /// <summary>Cambia la custodia y deja el movimiento (lo guarda quien llama, dentro de su transaccion).</summary>
+    private MttoMovimiento Mover(MttoEquipo e, MttoMovimientoTipo tipo, MttoCustodia hacia, string? taskNumber, Guid? actaId,
+        string? persona, string? observacion, string registradoPor)
+    {
+        var ahora = _clock.GetUtcNow();
+        var mov = new MttoMovimiento
+        {
+            TenantId = e.TenantId,
+            EquipoId = e.Id,
+            Fecha = ahora,
+            Tipo = tipo,
+            Desde = e.Custodia,
+            Hacia = hacia,
+            Persona = persona is null ? null : Recortar(persona, 150),
+            Observacion = observacion is null ? null : Recortar(observacion, 1000),
+            TaskNumber = taskNumber,
+            FormResponseId = actaId,
+            RegistradoPor = Recortar(registradoPor, 150)
+        };
+        _db.MttoMovimientos.Add(mov);
+        e.Custodia = hacia;
+        e.CustodiaDesde = ahora;
+        return mov;
+    }
+
+    /// <summary>Quien entrega / recibe y la observacion, leidos del acta por codigo de campo.</summary>
+    private static (string? Persona, string? Observacion) DatosActa(string data, bool entrega)
+    {
+        var d = FormResponseService.ParseDocument(data);
+        string? V(string k) => d.TryGetValue(k, out var v) && !string.IsNullOrWhiteSpace(v.Value) ? v.Value!.Trim() : null;
+        if (entrega) { return (V(MttoCampos.Actas.QuienRecibe), V(MttoCampos.Actas.ObservacionEntrega)); }
+        var estado = V(MttoCampos.Actas.EstadoFisico) is string ef ? "Estado: " + Etiqueta(ef) : null;
+        var accesorios = V(MttoCampos.Actas.Accesorios) is string ac ? "Accesorios: " + ac : null;
+        var obs = string.Join(" \u00b7 ", new[] { estado, accesorios }.Where(x => x is not null));
+        return (V(MttoCampos.Actas.QuienEntrega), obs.Length == 0 ? null : obs);
+    }
+
+    /// <summary>Etiqueta legible de una opcion guardada por id ("con_golpes" -> "Con golpes"); el texto libre queda igual.</summary>
+    public static string Etiqueta(string valor)
+    {
+        var v = valor.Trim();
+        if (v.Length == 0 || v.Contains(' ', StringComparison.Ordinal) || v.Any(char.IsUpper)) { return v; }
+        v = v.Replace('_', ' ').Replace(" (", "(", StringComparison.Ordinal).Replace("(", " (", StringComparison.Ordinal);
+        return char.ToUpperInvariant(v[0]) + v[1..];
+    }
+
+    /// <summary>Formularios de las actas por codigo (activos).</summary>
+    private async Task<(Guid? Recepcion, Guid? Entrega)> FormulariosActaAsync(CancellationToken ct)
+    {
+        var forms = await _db.FormDefinitions.AsNoTracking()
+            .Where(f => (f.Code == MttoCampos.Actas.FormRecepcion || f.Code == MttoCampos.Actas.FormEntrega) && f.Status == FormStatus.Active)
+            .Select(f => new { f.Id, f.Code }).ToListAsync(ct);
+        return (forms.FirstOrDefault(f => f.Code == MttoCampos.Actas.FormRecepcion)?.Id,
+                forms.FirstOrDefault(f => f.Code == MttoCampos.Actas.FormEntrega)?.Id);
+    }
 
     /// <summary>Estado del equipo segun el cierre: el acta "Dado de baja" manda; si no, el estado final del
     /// informe (acepta el id o la etiqueta de la opcion, con o sin tildes). Null = no cambia.</summary>

@@ -145,3 +145,53 @@ resumen de la seccion 3 contaba mal: 14 / 6 / 4).
 
 Lo que queda para no tener FALLA: **G3** (recepcion, recogida y entrega con ubicacion de
 custodia), que necesita el visto bueno de diseno. Despues, el manual HTML.
+
+## 7. Corrida 3 (2026-12-07, tras G3: custodia, recepcion, recogida y entrega)
+
+Decisiones de diseno de G3 tomadas con el usuario (ADR-0222, seccion Custodia): acta = formulario
+`MTTO-REC` por codigo; recibir SIEMPRE crea la actividad al coordinador; la recogida es una tarea
+APARTE "Recoger equipo" con su propio concepto y flujo; aplica a equipos propios y de clientes;
+comprobante = impresion del acta con firma (PDF desde el navegador).
+
+### Cableado nuevo en `ecorex_mtto` (solo configuracion)
+
+- Concepto **MANTENIMIENTO / Recoger equipo** (CAT-MT-02) con el flujo **FLW-RECOG** "RECOGIDA DE
+  EQUIPOS": Inicio -> **Recoger equipo** (cargo del coordinador, `MTTO-REC` obligatorio, creado al
+  llegar; columna Por programar) -> Fin (Terminado). Elegido en Configuracion > Programacion >
+  Concepto de recogida. Creado por SQL sobre la copia (el MCP no crea conceptos).
+- Leccion de cableado: el flujo origen clonado tenia Inicio -> Fin en PARALELO a la tarea; la tarjeta
+  salto a Terminado al nacer. Se corrigio a lineal (aristas + BPMN). Para produccion, crear el flujo
+  con el disenador / MCP, no clonar.
+
+### Recorridos
+
+| CU | Recorrido | Resultado |
+|----|-----------|-----------|
+| 08 | "Recibir equipo" en la cabecera -> EQ-0008 Cortadora laser (Metalmecanica Andina) -> motivo -> acta MTTO-REC embebida con firma | **PASA**. T00053 en Por programar con el cliente como solicitante; custodia En taller; movimiento con quien entrega, "Estado: Con golpes, Accesorios: ..." y Comprobante (impresion con la firma) |
+| 09 | "Recibir equipo" -> "Es un equipo nuevo" -> asistente (Clinica Santa Ines, Aires acondicionados) -> recepcion -> "Llenar el acta despues" -> pestana Custodia -> "Llenar acta" | **PASA**. EQ-0015 creado y recibido en un solo recorrido (T00056); el acta diferida quedo anclada al movimiento con su comprobante |
+| 10 | Hoja de vida de EQ-0010 Caldera (Hotel Mirador) -> "Programar recogida" -> T00054 "Recoger equipo" (paso del coordinador) -> en la tarea se diligencia MTTO-REC con firma -> flujo completado | **PASA**. Por recoger -> (al abrir la hoja de vida) "Recogido en sitio": En taller, con quien entrego y comprobante, registrado por "Flujo de la tarea"; nacio la reparacion T00055 en el concepto de mantenimientos |
+| 17 | Hoja de vida de EQ-0008 -> "Entregar" -> acta MTTO-ENT con firma | **PASA**. En taller -> En sitio, quien recibe, observaciones y comprobante |
+
+Ajustes de codigo salidos del recorrido: el movimiento decia "Registro: Sistema" (el contexto trae el
+id de plataforma y se buscaba por id de tenant) -> se resuelve por ambos; las opciones de lista del
+acta se guardaban como id (`con_golpes`) -> la observacion muestra la etiqueta ("Con golpes").
+
+Cubierto por prueba de integracion (no en la app): recogida cerrada SIN acta -> "Recogida
+cancelada" y vuelve a En sitio; reparacion cerrada sin acta de entrega -> Listo para entregar;
+aislamiento entre tenants.
+
+### Matriz final
+
+| CU | Corrida 2 | Corrida 3 |
+|----|-----------|-----------|
+| 08 | FALLA | **PASA** |
+| 09 | FALLA | **PASA** |
+| 10 | FALLA | **PASA** |
+| 17 | PARCIAL | **PASA** |
+| 14 | PARCIAL | PARCIAL (E2, nucleo: doble decision en compuertas; la aprobacion del cliente se cablea) |
+
+**Total corrida 3: 23 PASA, 1 PARCIAL, 0 FALLA.** Sin FALLA: se puede pasar al manual HTML.
+
+Menores vistos (nucleo, no bloquean): **E7** la impresion del acta muestra la fecha y hora en ISO
+(`2026-12-07T09:40:00`); el toggle "hay que recoger" de MTTO-ASIG queda informativo (la recogida se
+programa con el boton).

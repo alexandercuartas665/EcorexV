@@ -56,6 +56,51 @@ public static class MttoFmt
         _ => "t-rose"
     };
 
+    public static string Custodia(MttoCustodia c) => c switch
+    {
+        MttoCustodia.EnSitio => "En sitio",
+        MttoCustodia.PorRecoger => "Por recoger",
+        MttoCustodia.EnTaller => "En taller",
+        MttoCustodia.ListoParaEntregar => "Listo para entregar",
+        _ => c.ToString()
+    };
+
+    public static string CustodiaTono(MttoCustodia c) => c switch
+    {
+        MttoCustodia.EnSitio => "t-slate",
+        MttoCustodia.PorRecoger => "t-amber",
+        MttoCustodia.EnTaller => "t-blue",
+        _ => "t-green"
+    };
+
+    public static string CustodiaIcono(MttoCustodia c) => c switch
+    {
+        MttoCustodia.PorRecoger => "truck",
+        MttoCustodia.EnTaller => "wrench",
+        MttoCustodia.ListoParaEntregar => "send",
+        _ => "mappin"
+    };
+
+    public static string Movimiento(MttoMovimientoTipo t) => t switch
+    {
+        MttoMovimientoTipo.Recepcion => "Recibido en el taller",
+        MttoMovimientoTipo.RecogidaProgramada => "Recogida programada",
+        MttoMovimientoTipo.Recogida => "Recogido en sitio",
+        MttoMovimientoTipo.RecogidaCancelada => "Recogida cancelada",
+        MttoMovimientoTipo.ListoParaEntregar => "Listo para entregar",
+        MttoMovimientoTipo.Entrega => "Entregado",
+        _ => t.ToString()
+    };
+
+    /// <summary>Fecha y hora local (Bogota) de un movimiento.</summary>
+    public static string FechaHora(DateTimeOffset d)
+    {
+        DateTimeOffset local;
+        try { local = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(d, "America/Bogota"); }
+        catch (TimeZoneNotFoundException) { local = d.ToOffset(TimeSpan.FromHours(-5)); }
+        return local.ToString("dd MMM yyyy HH:mm", Co);
+    }
+
     /// <summary>Estado de la animacion: corre, va lento (en intervencion) o detenido.</summary>
     public static string AnimState(MttoEquipoEstado e) => e switch
     {
@@ -175,4 +220,14 @@ public static class MttoFmt
         foreach (var ch in s ?? string.Empty) { h = (h * 31 + ch) & 0x7fffffff; }
         return Paleta[h % Paleta.Length];
     }
+}
+
+/// <summary>Que hace el modal de custodia (G3).</summary>
+public enum MttoCustodiaModo
+{
+    Recibir,
+    Recoger,
+    Entregar,
+    /// <summary>Llenar el acta pendiente de un movimiento.</summary>
+    Acta
 }

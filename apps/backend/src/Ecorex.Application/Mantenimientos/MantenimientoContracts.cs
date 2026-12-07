@@ -112,7 +112,8 @@ public sealed record MttoEquipoRowDto(
     decimal CostoTotal,
     IReadOnlyDictionary<Guid, string?> Valores,
     DateOnly? ProximoMantenimiento = null,
-    bool IlustracionPropia = false);
+    bool IlustracionPropia = false,
+    MttoCustodia Custodia = MttoCustodia.EnSitio);
 
 /// <summary>Fila de una seccion de tabla: celdas por FieldKey.</summary>
 public sealed record MttoFilaDto(Guid Id, int Orden, IReadOnlyDictionary<string, string?> Celdas);
@@ -196,7 +197,7 @@ public sealed record RegistrarIntervencionRequest(
 public sealed record MttoConceptoDto(Guid Id, string Nombre, string Categoria, string? Flujo, string? Tablero, string? Columna);
 
 /// <summary>Ajustes del modulo: el concepto que crea las actividades (null = sin configurar).</summary>
-public sealed record MttoAjustesDto(MttoConceptoDto? Concepto);
+public sealed record MttoAjustesDto(MttoConceptoDto? Concepto, MttoConceptoDto? Recogida = null);
 
 /// <summary>Programacion de un equipo para la ficha y la lista.</summary>
 public sealed record MttoProgramacionDto(
@@ -221,6 +222,9 @@ public sealed record MttoProgramacionDto(
     long Version);
 
 /// <summary>Actividad (tarea) creada para un equipo, con el estado vivo de la tarea.</summary>
+/// <param name="Paso">Paso vigente del flujo de la tarea (null si no hay flujo o ya termino).</param>
+/// <param name="PasoEncargado">Encargado del paso vigente.</param>
+/// <param name="CierreAplicado">Ya se paso el cierre a la hoja de vida (intervencion + estado del equipo).</param>
 public sealed record MttoActividadDto(
     Guid Id,
     DateOnly Fecha,
@@ -233,10 +237,8 @@ public sealed record MttoActividadDto(
     string? Columna,
     string? Asignado,
     string? Programacion,
-    // Paso vigente del flujo de la tarea y su encargado (null si no hay flujo o ya termino).
     string? Paso = null,
     string? PasoEncargado = null,
-    // Ya se paso el cierre a la hoja de vida (intervencion + estado del equipo).
     bool CierreAplicado = false);
 
 /// <summary>Alta (varios equipos) o edicion (Id + un equipo) de una programacion.</summary>
@@ -253,6 +255,44 @@ public sealed record GuardarProgramacionRequest(
     Guid? TecnicoId);
 
 /// <summary>Actividad suelta de un equipo (falla reportada o mantenimiento manual) en el tablero de mantenimientos.</summary>
+// ======================================== G3: custodia (recibir / recoger / entregar) ========================================
+
+/// <summary>Movimiento de custodia para la hoja de vida.</summary>
+public sealed record MttoMovimientoDto(
+    Guid Id,
+    DateTimeOffset Fecha,
+    MttoMovimientoTipo Tipo,
+    MttoCustodia Desde,
+    MttoCustodia Hacia,
+    string? Persona,
+    string? Observacion,
+    string? TaskNumber,
+    Guid? TaskItemId,
+    Guid? FormResponseId,
+    string? RegistradoPor);
+
+/// <summary>Custodia de un equipo: donde esta, su bitacora y lo que necesita la hoja de vida para las actas.</summary>
+/// <param name="ReferenciaActa">Referencia para el acta de entrega (numero de la ultima actividad o el codigo del equipo).</param>
+/// <param name="FormRecepcionId">Formulario MTTO-REC activo (null = no configurado).</param>
+/// <param name="FormEntregaId">Formulario MTTO-ENT activo (null = no configurado).</param>
+public sealed record MttoCustodiaDto(
+    MttoCustodia Custodia,
+    DateTimeOffset? Desde,
+    IReadOnlyList<MttoMovimientoDto> Movimientos,
+    string ReferenciaActa,
+    Guid? FormRecepcionId,
+    Guid? FormEntregaId,
+    string? RecogidaTaskNumber,
+    Guid? RecogidaTaskItemId,
+    bool RecogidaConfigurada);
+
+/// <summary>Recibir el equipo en el taller: crea la actividad de reparacion (al coordinador) y lo deja En taller.</summary>
+public sealed record RecibirEquipoRequest(Guid EquipoId, MttoIntervencionTipo Tipo, string Motivo, string? Detalle);
+
+/// <summary>Programar la recogida en la sede del cliente: tarea "Recoger equipo" con el concepto de recogida.</summary>
+public sealed record ProgramarRecogidaRequest(
+    Guid EquipoId, DateOnly Fecha, MttoIntervencionTipo Tipo, string Motivo, string? Detalle, Guid? TecnicoId);
+
 public sealed record CrearActividadMttoRequest(
     Guid EquipoId,
     MttoIntervencionTipo Tipo,

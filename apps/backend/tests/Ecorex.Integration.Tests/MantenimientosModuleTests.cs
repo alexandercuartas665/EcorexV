@@ -460,6 +460,185 @@ public abstract class MantenimientosModuleTestsBase
         Assert.Equal(0, await Prog(ctxB, otro).SincronizarCierresAsync(torno));
     }
 
+    [Fact]
+    public async Task Custodia_RecibirRecogerYEntregarConActas()
+    {
+        var t = await SeedTenantAsync("Mtto Custodia");
+        var cliente = await SeedTerceroAsync(t, "Textiles del Valle", "900777888");
+        await using var ctx = _fixture.CreateContext(t);
+        var cfg = Cfg(ctx, t);
+        var svc = Svc(ctx, t);
+        var prog = Prog(ctx, t);
+        var tipo = (await cfg.GuardarTipoAsync(new GuardarTipoRequest(null, "Prensas", "prensa", "blue", 30, null))).Id!.Value;
+        var prensa = (await svc.CrearEquipoAsync(new CrearEquipoRequest(Datos("Prensa 1", tipo, cliente), null, null))).Id!.Value;
+        var compresor = (await svc.CrearEquipoAsync(Equipo("Compresor", tipo, new()))).Id!.Value;
+        var banda = (await svc.CrearEquipoAsync(Equipo("Banda", tipo, new()))).Id!.Value;
+        var corrige = MttoIntervencionTipo.Correctivo;
+
+        // Sin concepto de mantenimientos no se recibe: no queda movimiento ni cambia la custodia.
+        Assert.False((await prog.RecibirAsync(new RecibirEquipoRequest(prensa, corrige, "No prende", null))).Ok);
+        Assert.Equal(MttoCustodia.EnSitio, (await prog.CustodiaAsync(prensa))!.Custodia);
+        Assert.Empty(await ctx.MttoMovimientos.ToListAsync());
+        var (_, _, sub) = await SeedConceptoAsync(t);
+        Assert.True((await prog.GuardarAjustesAsync(sub)).Ok);
+        Assert.False((await prog.RecibirAsync(new RecibirEquipoRequest(prensa, corrige, "  ", null))).Ok);
+
+        // Recibir: actividad de reparacion al concepto (con el cliente como solicitante), intervencion ligada y En taller.
+        var rec = await prog.RecibirAsync(new RecibirEquipoRequest(prensa, corrige, "No prende", "Llega en el camion del cliente"));
+        Assert.True(rec.Ok, rec.Error);
+        var cust = (await prog.CustodiaAsync(prensa))!;
+        Assert.Equal(MttoCustodia.EnTaller, cust.Custodia);
+        Assert.NotNull(cust.Desde);
+        Assert.Equal(rec.Codigo, cust.ReferenciaActa);
+        Assert.Null(cust.FormRecepcionId); // aun no existen los formularios de actas
+        Assert.False(cust.RecogidaConfigurada);
+        var mRec = Assert.Single(cust.Movimientos);
+        Assert.Equal(MttoMovimientoTipo.Recepcion, mRec.Tipo);
+        Assert.Equal(MttoCustodia.EnSitio, mRec.Desde);
+        Assert.Equal(rec.Codigo, mRec.TaskNumber);
+        Assert.NotNull(mRec.TaskItemId);
+        Assert.Null(mRec.FormResponseId);
+        var tRep = await ctx.TaskItems.SingleAsync(x => x.Number == rec.Codigo);
+        Assert.Equal(sub, tRep.SubcategoriaId);
+        Assert.Equal("Textiles del Valle", tRep.RequesterName);
+        Assert.Equal(MttoActividadOrigen.Recepcion, Assert.Single(await ctx.MttoActividades.Where(a => a.EquipoId == prensa).ToListAsync()).Origen);
+        Assert.Contains("Recibido en el taller", (await ctx.MttoIntervenciones.SingleAsync(i => i.TaskNumber == rec.Codigo)).Descripcion);
+        Assert.False((await prog.RecibirAsync(new RecibirEquipoRequest(prensa, corrige, "Otra vez", null))).Ok);
+        Assert.False((await prog.ProgramarRecogidaAsync(new ProgramarRecogidaRequest(prensa, new DateOnly(2026, 12, 9), corrige, "x", null, null))).Ok);
+
+        // Acta de recepcion: solo un envio del formulario MTTO-REC; quien entrega y la observacion salen por codigo.
+        var fRec = new FormDefinition { TenantId = t, Code = MttoCampos.Actas.FormRecepcion, Title = "Acta de recepcion", Status = FormStatus.Active };
+        var fEnt = new FormDefinition { TenantId = t, Code = MttoCampos.Actas.FormEntrega, Title = "Acta de entrega", Status = FormStatus.Active };
+        var fOtro = new FormDefinition { TenantId = t, Code = "OTRO", Title = "Otro", Status = FormStatus.Active };
+        ctx.FormDefinitions.AddRange(fRec, fEnt, fOtro);
+        var actaRec = Envio(t, fRec.Id, rec.Codigo!, Ahora, (MttoCampos.Actas.QuienEntrega, "Carlos Perez"),
+            (MttoCampos.Actas.EstadoFisico, "con_golpes"), (MttoCampos.Actas.Accesorios, "Cable de poder"));
+        var borrador = Envio(t, fRec.Id, rec.Codigo!, Ahora, (MttoCampos.Actas.QuienEntrega, "Nadie"));
+        borrador.Status = FormResponseStatus.Draft;
+        var deOtro = Envio(t, fOtro.Id, rec.Codigo!, Ahora);
+        ctx.FormResponses.AddRange(actaRec, borrador, deOtro);
+        await ctx.SaveChangesAsync();
+        Assert.False((await prog.RegistrarActaAsync(mRec.Id, borrador.Id)).Ok);
+        Assert.False((await prog.RegistrarActaAsync(mRec.Id, deOtro.Id)).Ok);
+        Assert.True((await prog.RegistrarActaAsync(mRec.Id, actaRec.Id)).Ok);
+        cust = (await prog.CustodiaAsync(prensa))!;
+        Assert.Equal(fRec.Id, cust.FormRecepcionId);
+        Assert.Equal(fEnt.Id, cust.FormEntregaId);
+        mRec = Assert.Single(cust.Movimientos);
+        Assert.Equal(actaRec.Id, mRec.FormResponseId);
+        Assert.Equal("Carlos Perez", mRec.Persona);
+        Assert.Contains("Estado: Con golpes", mRec.Observacion);
+        Assert.Contains("Accesorios: Cable de poder", mRec.Observacion);
+
+        // Cierre de la reparacion sin acta de entrega: queda Listo para entregar.
+        tRep.Status = TaskItemStatus.Done;
+        await ctx.SaveChangesAsync();
+        Assert.Equal(1, await prog.SincronizarCierresAsync());
+        cust = (await prog.CustodiaAsync(prensa))!;
+        Assert.Equal(MttoCustodia.ListoParaEntregar, cust.Custodia);
+        Assert.Contains(cust.Movimientos, m => m.Tipo == MttoMovimientoTipo.ListoParaEntregar && m.TaskNumber == rec.Codigo);
+
+        // Entregar: solo con el acta MTTO-ENT enviada; vuelve a En sitio con quien recibe y el comprobante.
+        var actaEnt = Envio(t, fEnt.Id, rec.Codigo!, Ahora, (MttoCampos.Actas.QuienRecibe, "Laura Gomez"),
+            (MttoCampos.Actas.ObservacionEntrega, "Probada en sitio"), ("mt_ent_resultado", "reparado"));
+        ctx.FormResponses.Add(actaEnt);
+        await ctx.SaveChangesAsync();
+        Assert.False((await prog.EntregarAsync(prensa, actaRec.Id)).Ok);
+        Assert.True((await prog.EntregarAsync(prensa, actaEnt.Id)).Ok);
+        cust = (await prog.CustodiaAsync(prensa))!;
+        Assert.Equal(MttoCustodia.EnSitio, cust.Custodia);
+        var mEnt = cust.Movimientos.Single(m => m.Tipo == MttoMovimientoTipo.Entrega);
+        Assert.Equal(MttoCustodia.ListoParaEntregar, mEnt.Desde);
+        Assert.Equal("Laura Gomez", mEnt.Persona);
+        Assert.Equal("Probada en sitio", mEnt.Observacion);
+        Assert.Equal(actaEnt.Id, mEnt.FormResponseId);
+        Assert.Equal(3, cust.Movimientos.Count);
+        Assert.False((await prog.EntregarAsync(prensa, actaEnt.Id)).Ok); // ya no esta en el taller
+
+        // Recogida: requiere su propio concepto.
+        var hasta = new DateOnly(2026, 12, 9);
+        Assert.False((await prog.ProgramarRecogidaAsync(new ProgramarRecogidaRequest(compresor, hasta, corrige, "Ruido fuerte", null, null))).Ok);
+        var (_, _, subR) = await SeedConceptoAsync(t, "CAT-8", "Recoger equipo");
+        Assert.False((await prog.GuardarRecogidaAsync(Guid.CreateVersion7())).Ok);
+        Assert.True((await prog.GuardarRecogidaAsync(subR)).Ok);
+        var ajustes = await prog.AjustesAsync();
+        Assert.Equal("Recoger equipo", ajustes.Recogida!.Nombre);
+        Assert.Equal(sub, ajustes.Concepto!.Id);
+        Assert.False((await prog.ProgramarRecogidaAsync(new ProgramarRecogidaRequest(compresor, hasta, corrige, " ", null, null))).Ok);
+        Assert.False((await prog.ProgramarRecogidaAsync(new ProgramarRecogidaRequest(compresor, hasta, corrige, "Ruido", null, Guid.CreateVersion7()))).Ok);
+
+        var rg = await prog.ProgramarRecogidaAsync(new ProgramarRecogidaRequest(compresor, hasta, corrige, "Ruido fuerte", "Sede norte", null));
+        Assert.True(rg.Ok, rg.Error);
+        var tRg = await ctx.TaskItems.SingleAsync(x => x.Number == rg.Codigo);
+        Assert.Equal(subR, tRg.SubcategoriaId);
+        Assert.StartsWith("Recoger equipo", tRg.Title);
+        cust = (await prog.CustodiaAsync(compresor))!;
+        Assert.Equal(MttoCustodia.PorRecoger, cust.Custodia);
+        Assert.Equal(rg.Codigo, cust.RecogidaTaskNumber);
+        Assert.Equal(tRg.Id, cust.RecogidaTaskItemId);
+        Assert.True(cust.RecogidaConfigurada);
+        Assert.False((await prog.ProgramarRecogidaAsync(new ProgramarRecogidaRequest(compresor, hasta, corrige, "Otra", null, null))).Ok);
+
+        // Cerrar la recogida con el acta de recepcion: En taller y nace la reparacion en el concepto de mantenimientos.
+        var actaRg = Envio(t, fRec.Id, rg.Codigo!, Ahora, (MttoCampos.Actas.QuienEntrega, "Portero sede norte"));
+        ctx.FormResponses.Add(actaRg);
+        tRg.Status = TaskItemStatus.Done;
+        await ctx.SaveChangesAsync();
+        Assert.Equal(1, await prog.SincronizarCierresAsync());
+        cust = (await prog.CustodiaAsync(compresor))!;
+        Assert.Equal(MttoCustodia.EnTaller, cust.Custodia);
+        Assert.Null(cust.RecogidaTaskNumber);
+        var mRg = cust.Movimientos.Single(m => m.Tipo == MttoMovimientoTipo.Recogida);
+        Assert.Equal(actaRg.Id, mRg.FormResponseId);
+        Assert.Equal("Portero sede norte", mRg.Persona);
+        Assert.Equal(MttoCustodia.PorRecoger, mRg.Desde);
+        var actsC = await ctx.MttoActividades.AsNoTracking().Where(a => a.EquipoId == compresor).ToListAsync();
+        Assert.Equal(2, actsC.Count);
+        var reparacion = actsC.Single(a => a.Origen == MttoActividadOrigen.Recepcion);
+        Assert.Null(reparacion.CerradaEn);
+        Assert.Equal(sub, (await ctx.TaskItems.SingleAsync(x => x.Number == reparacion.TaskNumber)).SubcategoriaId);
+        Assert.True(await ctx.MttoIntervenciones.AnyAsync(i => i.EquipoId == compresor && i.TaskNumber == reparacion.TaskNumber));
+        Assert.NotEqual(rg.Codigo, cust.ReferenciaActa); // la entrega se ancla a la reparacion, no a la recogida
+        Assert.Equal(reparacion.TaskNumber, cust.ReferenciaActa);
+
+        // Recogida cerrada sin acta: se da por cancelada y el equipo sigue En sitio.
+        var rgB = await prog.ProgramarRecogidaAsync(new ProgramarRecogidaRequest(banda, hasta, corrige, "Revision", null, null));
+        Assert.True(rgB.Ok, rgB.Error);
+        (await ctx.TaskItems.SingleAsync(x => x.Number == rgB.Codigo)).Status = TaskItemStatus.Closed;
+        await ctx.SaveChangesAsync();
+        Assert.Equal(1, await prog.SincronizarCierresAsync());
+        cust = (await prog.CustodiaAsync(banda))!;
+        Assert.Equal(MttoCustodia.EnSitio, cust.Custodia);
+        Assert.Contains(cust.Movimientos, m => m.Tipo == MttoMovimientoTipo.RecogidaCancelada);
+        Assert.Equal(1, await ctx.MttoActividades.CountAsync(a => a.EquipoId == banda)); // sin reparacion
+        Assert.All(cust.Movimientos.Where(m => m.Tipo == MttoMovimientoTipo.RecogidaCancelada), m => Assert.Equal("Flujo de la tarea", m.RegistradoPor));
+
+        // Quien registra: el usuario conectado (el contexto trae el id de plataforma), no "Sistema".
+        var coord = await SeedUserAsync(t, "coordinador");
+        var progU = Prog(ctx, t, coord.PlatformUserId);
+        var recB = await progU.RecibirAsync(new RecibirEquipoRequest(banda, corrige, "Se rompio la banda", null));
+        Assert.True(recB.Ok, recB.Error);
+        Assert.Equal("coordinador", (await prog.CustodiaAsync(banda))!.Movimientos.Single(m => m.Tipo == MttoMovimientoTipo.Recepcion).RegistradoPor);
+
+        // La grilla muestra la custodia.
+        var filas = (await svc.ListEquiposAsync()).ToDictionary(x => x.Id);
+        Assert.Equal(MttoCustodia.EnTaller, filas[compresor].Custodia);
+        Assert.Equal(MttoCustodia.EnSitio, filas[prensa].Custodia);
+        Assert.Equal(MttoCustodia.EnTaller, filas[banda].Custodia);
+
+        // Aislamiento: otro tenant no ve ni mueve la custodia ajena.
+        var otro = await SeedTenantAsync("Mtto Custodia Otro");
+        await using var ctxB = _fixture.CreateContext(otro);
+        var progB = Prog(ctxB, otro);
+        Assert.Null(await progB.CustodiaAsync(prensa));
+        Assert.False((await progB.RecibirAsync(new RecibirEquipoRequest(prensa, corrige, "x", null))).Ok);
+        Assert.False((await progB.EntregarAsync(compresor, actaEnt.Id)).Ok);
+        Assert.False((await progB.RegistrarActaAsync(mRec.Id, actaRec.Id)).Ok);
+        Assert.False((await progB.ProgramarRecogidaAsync(new ProgramarRecogidaRequest(banda, hasta, corrige, "x", null, null))).Ok);
+        Assert.Empty(await ctxB.MttoMovimientos.ToListAsync());
+        Assert.Null((await progB.AjustesAsync()).Recogida);
+    }
+
     [Theory]
     [InlineData("operativo", null, MttoEquipoEstado.Operativo)]
     [InlineData("En observaci\u00f3n", null, MttoEquipoEstado.EnObservacion)]
@@ -469,6 +648,15 @@ public abstract class MantenimientosModuleTestsBase
     [InlineData("otro", null, null)]
     public void Cierre_EstadoDelEquipoSegunElFormulario(string? estadoFinal, string? resultado, MttoEquipoEstado? esperado)
         => Assert.Equal(esperado, MantenimientoProgramacionService.EstadoDeCierre(estadoFinal, resultado));
+
+    [Theory]
+    [InlineData("con_golpes", "Con golpes")]
+    [InlineData("sin_reparar_(devuelto)", "Sin reparar (devuelto)")]
+    [InlineData("bueno", "Bueno")]
+    [InlineData("Golpe en la tapa", "Golpe en la tapa")]
+    [InlineData("OK", "OK")]
+    public void Acta_EtiquetaLegibleDeLaOpcion(string valor, string esperado)
+        => Assert.Equal(esperado, MantenimientoProgramacionService.Etiqueta(valor));
 
     private static FormResponse Envio(Guid tenantId, Guid definitionId, string referencia, DateTimeOffset at, params (string Codigo, string Valor)[] valores) => new()
     {
@@ -488,7 +676,8 @@ public abstract class MantenimientosModuleTestsBase
         MttoRecurrenciaUnidad unidad = MttoRecurrenciaUnidad.Meses, int anticipa = 0, MttoAsignacionModo modo = MttoAsignacionModo.Coordinador)
         => new(null, equipos, nombre, MttoIntervencionTipo.Preventivo, cada, unidad, fecha ?? new DateOnly(2026, 12, 20), anticipa, modo, null);
 
-    private async Task<(Guid Board, Guid Columna, Guid Sub)> SeedConceptoAsync(Guid tenantId)
+    private async Task<(Guid Board, Guid Columna, Guid Sub)> SeedConceptoAsync(Guid tenantId, string codigo = "CAT-9",
+        string nombre = "Mantenimiento de equipos")
     {
         await using var ctx = _fixture.CreateContext(tenantId);
         var board = new TaskBoard { TenantId = tenantId, Name = "Mantenimientos", Kind = TaskBoardKind.Activities };
@@ -496,14 +685,14 @@ public abstract class MantenimientosModuleTestsBase
         var col = new TaskBoardColumn { TenantId = tenantId, BoardId = board.Id, Name = "Por programar", SortOrder = 0 };
         ctx.TaskBoardColumns.Add(col);
         ctx.TaskBoardColumns.Add(new TaskBoardColumn { TenantId = tenantId, BoardId = board.Id, Name = "En ejecucion", SortOrder = 1 });
-        var categoria = new ActividadCategoria { TenantId = tenantId, Codigo = "CAT-9", Nombre = "Mantenimiento" };
+        var categoria = new ActividadCategoria { TenantId = tenantId, Codigo = codigo, Nombre = "Mantenimiento" };
         ctx.ActividadCategorias.Add(categoria);
         var sub = new ActividadSubcategoria
         {
             TenantId = tenantId,
             CategoriaId = categoria.Id,
-            Codigo = "CAT-9-1",
-            Nombre = "Mantenimiento de equipos",
+            Codigo = codigo + "-1",
+            Nombre = nombre,
             TaskBoardId = board.Id,
             TaskBoardColumnId = col.Id
         };
@@ -512,9 +701,9 @@ public abstract class MantenimientosModuleTestsBase
         return (board.Id, col.Id, sub.Id);
     }
 
-    private static MantenimientoProgramacionService Prog(EcorexDbContext ctx, Guid tenantId)
+    private static MantenimientoProgramacionService Prog(EcorexDbContext ctx, Guid tenantId, Guid? userId = null)
     {
-        var tc = new TestTenantContext(tenantId);
+        var tc = new TestTenantContext(tenantId, userId);
         var engine = new WorkflowEngine(ctx, tc, new NoOpWorkflowRuleHook(), new NoOpTaskBroadcaster());
         var tasks = new TaskItemService(ctx, tc, new SequenceService(ctx, tc), engine, new NoOpEmailSender(), new NodeAssigneeResolver(ctx));
         return new MantenimientoProgramacionService(ctx, tc, tasks, new FixedClock(Ahora), NullLogger<MantenimientoProgramacionService>.Instance);

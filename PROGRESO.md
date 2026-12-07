@@ -2,6 +2,18 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-07 - Mantenimientos G3: custodia, recibir, recoger y entregar con actas (rama claude/ecorex-mantenimientos-2f5579, sin version, ADR-0222)
+
+- **Agente**: Claude Code (sesion ECOREX.mantenimientos). Pedido del usuario: decisiones de G3 por la herramienta de preguntas (acta = MTTO-REC por codigo, recibir siempre crea actividad, recogida = tarea aparte, propios y de clientes, comprobante con firma) y "pasa directo al codigo".
+- **Dominio**: `MttoEquipo.Custodia` (En sitio / Por recoger / En taller / Listo para entregar) + `CustodiaDesde`; bitacora `MttoMovimiento` (tipo, desde -> hacia, persona, observacion, tarea, acta, quien registro); `MttoAjustes.RecogidaSubcategoriaId`; origenes de actividad Recepcion y Recogida. Migracion dual `AddMttoCustodia` aplicada SOLO en `ecorex_mtto`.
+- **Servicio**: `RecibirAsync` (actividad de reparacion al coordinador + intervencion ligada, En taller), `RegistrarActaAsync`, `ProgramarRecogidaAsync` (tarea "Recoger equipo" del concepto de recogida, Por recoger), `EntregarAsync` (acta MTTO-ENT, En sitio), `CustodiaAsync`. `SincronizarCierresAsync`: recogida con acta -> En taller + reparacion; sin acta -> recogida cancelada; reparacion cerrada -> Listo para entregar o Entrega si el flujo trae el acta.
+- **UI**: boton "Recibir equipo" en la cabecera (busca el equipo o lo da de alta con el asistente y sigue con la recepcion), botones Recibir en taller / Programar recogida / Entregar en la hoja de vida, modal con el acta embebida (DynamicFormRenderer) y "Llenar el acta despues", pestana Custodia con movimientos y comprobante (`/formularios/imprimir/{id}`), KPI "En taller" / "Por recoger", filtro y columna de custodia, seccion "Concepto de recogida" en Configuracion.
+- **Ajustes del recorrido**: "Registro: Sistema" (el contexto trae el id de plataforma) -> se resuelve el actor por ambos ids y los cierres automaticos dicen "Flujo de la tarea"; las opciones del acta se guardan por id -> la observacion muestra la etiqueta. Tildes literales del servicio y del modal pasadas a escapes; comentarios entre parametros de `MttoActividadDto` (venian de G2) movidos a `<param>` por dotnet format.
+- **Cableado (solo ecorex_mtto)**: concepto MANTENIMIENTO / Recoger equipo (CAT-MT-02) + flujo FLW-RECOG (Inicio -> Recoger equipo con MTTO-REC obligatorio, cargo del coordinador -> Fin). OJO: el flujo origen clonado tenia Inicio -> Fin en paralelo; corregido a lineal.
+- **Pruebas**: integracion PG del modulo 17/17 (nueva `Custodia_RecibirRecogerYEntregarConActas` + teoria `Acta_EtiquetaLegibleDeLaOpcion`), Application 2048/2048, build de la solucion y dotnet format limpios. SQL Server en CI.
+- **Verificado en la app (5293, BD copia)**: CU-08 (EQ-0008, T00053, acta con firma y comprobante), CU-09 (EQ-0015 nuevo + acta diferida, T00056), CU-10 (EQ-0010 recogida T00054 -> En taller + reparacion T00055), CU-17 (entrega de EQ-0008). **Corrida 3: 23 PASA, 1 PARCIAL (CU-14, E2 nucleo), 0 FALLA.**
+- **Siguiente**: manual HTML del modulo (ya sin FALLA). Integrar + version + deploy SOLO con OK; para prod hay que crear el concepto de recogida y su flujo con el disenador.
+
 ## 2026-12-07 - Mantenimientos: cierre a la hoja de vida, cliente solicitante, paso visible + E1 del nucleo (rama claude/ecorex-mantenimientos-2f5579, sin version, ADR-0222)
 
 - **Agente**: Claude Code (sesion ECOREX.mantenimientos). Pedido del usuario: "Si, arranca" (G1, G2, G4 y E1 de la corrida de casos de uso).

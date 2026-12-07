@@ -127,3 +127,30 @@ Se construye en 4 olas, cada una con su version:
 - RLS: igual que las tablas del cerebro de ADR-0183, la defensa es el filtro global por tenant + soft-delete.
 - Prueba: `BrainsModuleTests` (dual) baja la migracion, siembra una maqueta con notas y enlaces en el esquema viejo y
   la vuelve a subir; ademas catalogo, vinculos y aislamiento entre tenants.
+
+## Adenda 2026-12-07 (v0.16.450): carpetas en los cerebros
+
+**Problema.** El cerebro no tenia carpetas: al importar un vault de Obsidian la ruta de cada `.md` solo quedaba como
+dato informativo (`ImportedFrom`), la lista era plana y ordenada por ultima edicion (todo "se desparramaba"), los
+adjuntos con el mismo nombre en carpetas distintas se omitian y la exportacion salia en una sola carpeta.
+
+**Decision.**
+- `MockupNote.Folder` (ruta estilo Obsidian "A/B", null = raiz) + tabla `brain_folders` (una fila por carpeta y por
+  cada ancestro; unica por `(tenant, cerebro, path_key)` en minusculas). Las carpetas vacias no se pierden.
+- El titulo sigue unico en todo el cerebro: los `[[enlaces]]` y el grafo se resuelven por titulo, no por ruta (igual
+  que Obsidian). La carpeta es solo organizacion.
+- Adjuntos: la carpeta va en `StoredFile.Ref2` = Id de la carpeta (estable al renombrar/mover; cabe en los 60 de
+  Ref2 y entra en el indice unico del gestor de archivos). `![[nombre]]` repetido resuelve: ruta escrita -> carpeta
+  de la nota -> raiz.
+- Importar conserva carpetas (quita la carpeta raiz del ZIP si todo esta dentro de una) y las entradas de directorio
+  (carpetas vacias). Sin "sobrescribir", una nota existente SIN carpeta solo se ubica en la del vault (contenido
+  intacto): asi se recuperan las carpetas de los cerebros importados antes. Exportar sale con las mismas carpetas.
+- Mover nota, renombrar/mover carpeta (con subcarpetas, notas activas y archivadas, en una transaccion) y borrar
+  carpeta SOLO vacia (sin notas activas ni adjuntos). La fila de carpeta es metadato, no agregado: se borra fisica,
+  vacia y auditada (`maqueta.carpeta.*`, `maqueta.nota.mover`).
+- UI: arbol plegable con arrastrar y soltar (notas y carpetas), selector "Carpeta" en la nota, vista "Recientes".
+  MCP de maquetas: `listar_carpetas`, `mover_nota`, `mover_carpeta`, `carpeta` en `crear_nota`/`editar_nota`/`listar_notas`.
+- Migracion `AddBrainFolders` dual, solo aditiva. Mover una nota sube su Version (concurrencia optimista): la UI
+  adopta la version nueva si solo cambio la carpeta, para no dar falsos conflictos al guardar.
+- Prueba: `BrainFolderTests` (reglas puras, vault y exportacion ida y vuelta) y `MockupBrainTests.Carpetas_*` (dual,
+  incluye aislamiento entre tenants).

@@ -388,6 +388,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     // ADR-0183: cerebro digital (notas enlazadas) de cada proyecto de maqueta.
     public DbSet<MockupNote> MockupNotes => Set<MockupNote>();
     public DbSet<MockupNoteLink> MockupNoteLinks => Set<MockupNoteLink>();
+    public DbSet<BrainFolder> BrainFolders => Set<BrainFolder>();
     // ADR-0200: cerebros como modulo propio (categorias + vinculo N:M con maquetas).
     public DbSet<Brain> Brains => Set<Brain>();
     public DbSet<BrainCategory> BrainCategories => Set<BrainCategory>();
@@ -4131,6 +4132,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.AuthorName).HasMaxLength(150);
             b.Property(x => x.UpdatedByName).HasMaxLength(150);
             b.Property(x => x.ImportedFrom).HasMaxLength(400);
+            b.Property(x => x.Folder).HasMaxLength(400);
             b.Property(x => x.Version).IsConcurrencyToken();
             b.HasIndex(x => new { x.TenantId, x.BrainId, x.TitleKey }).IsUnique()
                 .HasFilter(isNpgsql ? "is_deleted = false" : "[is_deleted] = 0");
@@ -4146,6 +4148,14 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.HasIndex(x => new { x.TenantId, x.FromNoteId });
             b.HasOne(x => x.FromNote).WithMany().HasForeignKey(x => x.FromNoteId)
                 .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // v0.16.450: carpetas del cerebro (arbol tipo Obsidian). Una fila por carpeta (y por cada ancestro).
+        modelBuilder.Entity<BrainFolder>(b =>
+        {
+            b.Property(x => x.Path).HasMaxLength(400).IsRequired();
+            b.Property(x => x.PathKey).HasMaxLength(400).IsRequired();
+            b.HasIndex(x => new { x.TenantId, x.BrainId, x.PathKey }).IsUnique();
         });
 
         // ADR-0200: cerebro como modulo propio. Slug unico por tenant entre los ACTIVOS; categorias del tenant; vinculo

@@ -26,6 +26,17 @@
                 <i class="fa-solid fa-magnifying-glass"></i>
                 <input placeholder="Buscar en titulos y contenido" @bind="_search" @bind:event="oninput" @bind:after="OnSearchChanged" />
             </div>
+            @* v0.16.450: arbol de carpetas (como el vault de Obsidian) o lista por ultima edicion. *@
+            <div class="mb-view">
+                <div class="mb-seg">
+                    <button class="@(_view == ViewTree ? "on" : null)" title="Notas organizadas en carpetas" @onclick="() => SetViewAsync(ViewTree)"><i class="fa-regular fa-folder-open"></i> Carpetas</button>
+                    <button class="@(_view == ViewRecent ? "on" : null)" title="Ultimas notas editadas primero" @onclick="() => SetViewAsync(ViewRecent)"><i class="fa-regular fa-clock"></i> Recientes</button>
+                </div>
+                @if (!ReadOnly && _view == ViewTree)
+                {
+                    <button class="mb-icon sm" title="Nueva carpeta en la raiz" @onclick="() => CreateFolderAsync(null)"><i class="fa-solid fa-folder-plus"></i></button>
+                }
+            </div>
             <div class="mb-list-actions">
                 @if (!ReadOnly)
                 {
@@ -56,24 +67,91 @@
             {
                 <div class="mb-muted">Cargando notas...</div>
             }
-            else if (_notes.Count == 0)
+            else if (_notes.Count == 0 && (_view != ViewTree || _folders.Count == 0 || !string.IsNullOrWhiteSpace(_search)))
             {
                 <div class="mb-muted">@(string.IsNullOrWhiteSpace(_search) ? "El cerebro esta vacio. Crea la primera nota o importa tu vault de Obsidian." : "Ninguna nota coincide.")</div>
             }
-            @foreach (var n in _notes)
+            else if (_view == ViewTree && string.IsNullOrWhiteSpace(_search))
             {
-                <button class="mb-note @(_current?.Id == n.Id ? "on" : null)" @onclick="() => OpenNoteAsync(n.Id)">
-                    <span class="mb-note-title">@n.Title</span>
-                    @if (!string.IsNullOrEmpty(n.Snippet))
+                <div class="mb-tree">
+                    <div class="mb-tree-root" data-mb-drop="1" @ondrop="() => DropOnFolderAsync(null)" @ondrop:preventDefault="true"
+                         title="@(ReadOnly ? null : "Suelta aqui para llevar a la raiz del cerebro")">
+                        <i class="fa-solid fa-brain"></i> <span>@ProjectName</span>
+                        @if (!ReadOnly)
+                        {
+                            <span class="mb-tree-hint">arrastra notas y carpetas</span>
+                        }
+                    </div>
+                    @foreach (var r in TreeRows())
                     {
-                        <span class="mb-note-snip">@n.Snippet</span>
+                        if (r.Note is null)
+                        {
+                            var path = r.Path!;
+                            var open = _expanded.Contains(BrainFolderPaths.Key(path));
+                            var total = _folderTotals.GetValueOrDefault(BrainFolderPaths.Key(path));
+                            <div class="mb-tree-folder" style="--d:@r.Depth" data-mb-drop="1" data-mb-drag="@(ReadOnly ? null : "folder")"
+                                 draggable="@(ReadOnly ? "false" : "true")"
+                                 @ondragstart="() => StartDragFolder(path)" @ondragend="EndDrag"
+                                 @ondrop="() => DropOnFolderAsync(path)" @ondrop:preventDefault="true"
+                                 @onclick="() => ToggleFolderAsync(path)" title="@path">
+                                <i class="fa-solid fa-chevron-right mb-tree-chev @(open ? "open" : null)"></i>
+                                <i class="@(open ? "fa-regular fa-folder-open" : "fa-regular fa-folder") mb-tree-ico"></i>
+                                <span class="mb-tree-name">@BrainFolderPaths.Name(path)</span>
+                                <span class="mb-tree-n">@total</span>
+                                @if (!ReadOnly)
+                                {
+                                    <span class="mb-tree-acts" @onclick:stopPropagation="true">
+                                        <button title="Nueva nota en esta carpeta" @onclick="() => NewNoteInFolderAsync(path)"><i class="fa-solid fa-plus"></i></button>
+                                        <button title="Nueva subcarpeta" @onclick="() => CreateFolderAsync(path)"><i class="fa-solid fa-folder-plus"></i></button>
+                                        <button title="Renombrar carpeta" @onclick="() => RenameFolderAsync(path)"><i class="fa-solid fa-pen"></i></button>
+                                        @if (total == 0)
+                                        {
+                                            <button title="Borrar carpeta vacia" @onclick="() => DeleteFolderAsync(path)"><i class="fa-regular fa-trash-can"></i></button>
+                                        }
+                                    </span>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            var n = r.Note;
+                            <button class="mb-tree-note @(_current?.Id == n.Id ? "on" : null)" style="--d:@r.Depth"
+                                    data-mb-drop="1" data-mb-drag="@(ReadOnly ? null : "note")" draggable="@(ReadOnly ? "false" : "true")"
+                                    @ondragstart="() => StartDragNote(n.Id)" @ondragend="EndDrag"
+                                    @ondrop="() => DropOnFolderAsync(n.Folder)" @ondrop:preventDefault="true"
+                                    @onclick="() => OpenNoteAsync(n.Id)" title="@n.Title">
+                                <i class="fa-regular fa-file-lines mb-tree-ico"></i>
+                                <span class="mb-tree-name">@n.Title</span>
+                                @if (n.BackLinks > 0)
+                                {
+                                    <span class="mb-tree-n" title="Notas que la enlazan"><i class="fa-solid fa-arrow-left-long"></i> @n.BackLinks</span>
+                                }
+                            </button>
+                        }
                     }
-                    <span class="mb-note-meta">
-                        <span title="Enlaces salientes"><i class="fa-solid fa-arrow-right-long"></i> @n.OutLinks</span>
-                        <span title="Notas que la enlazan"><i class="fa-solid fa-arrow-left-long"></i> @n.BackLinks</span>
-                        <span>@Ago(n.UpdatedAt)</span>
-                    </span>
-                </button>
+                </div>
+            }
+            else
+            {
+                @foreach (var n in _notes)
+                {
+                    <button class="mb-note @(_current?.Id == n.Id ? "on" : null)" @onclick="() => OpenNoteAsync(n.Id)">
+                        <span class="mb-note-title">@n.Title</span>
+                        @if (!string.IsNullOrEmpty(n.Folder))
+                        {
+                            <span class="mb-note-folder"><i class="fa-regular fa-folder"></i> @n.Folder</span>
+                        }
+                        @if (!string.IsNullOrEmpty(n.Snippet))
+                        {
+                            <span class="mb-note-snip">@n.Snippet</span>
+                        }
+                        <span class="mb-note-meta">
+                            <span title="Enlaces salientes"><i class="fa-solid fa-arrow-right-long"></i> @n.OutLinks</span>
+                            <span title="Notas que la enlazan"><i class="fa-solid fa-arrow-left-long"></i> @n.BackLinks</span>
+                            <span>@Ago(n.UpdatedAt)</span>
+                        </span>
+                    </button>
+                }
             }
         </div>
     </aside>
@@ -110,6 +188,23 @@
         }
         else
         {
+            <div class="mb-note-path">
+                <i class="fa-regular fa-folder"></i>
+                @if (ReadOnly)
+                {
+                    <span>@(NoteFolder ?? "Raiz del cerebro")</span>
+                }
+                else
+                {
+                    <select title="Carpeta de la nota (tambien puedes arrastrarla en el arbol)" value="@(NoteFolder ?? string.Empty)" @onchange="OnFolderSelectedAsync" disabled="@_moving">
+                        <option value="">Raiz del cerebro</option>
+                        @foreach (var f in _folders)
+                        {
+                            <option value="@f.Path">@f.Path</option>
+                        }
+                    </select>
+                }
+            </div>
             <div class="mb-note-head">
                 <input class="mb-title" @bind="_draftTitle" @bind:event="oninput" placeholder="Titulo de la nota" maxlength="200" readonly="@ReadOnly" />
                 <div class="mb-note-tools">
@@ -342,8 +437,11 @@
                 }
                 else
                 {
+                    @foreach (var group in _panelAssets.GroupBy(a => a.Folder ?? string.Empty).OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase))
+                    {
+                    <div class="mb-asset-group"><i class="fa-regular fa-folder"></i> @(group.Key.Length == 0 ? "Raiz del cerebro" : group.Key) <span class="mb-count">@group.Count()</span></div>
                     <div class="mb-assets">
-                        @foreach (var a in _panelAssets)
+                        @foreach (var a in group)
                         {
                             var used = a.UsedIn ?? Array.Empty<string>();
                             <div class="mb-asset">
@@ -374,6 +472,7 @@
                             </div>
                         }
                     </div>
+                    }
                 }
             </div>
             <div class="mb-modal-foot">@(IsAdmin ? "Borrar un adjunto es definitivo: las notas que lo usan lo muestran como 'no encontrado'." : "Solo un Owner/Admin puede borrar adjuntos.")</div>
@@ -430,9 +529,10 @@
                 <button class="mb-icon" title="Cerrar" disabled="@_importing" @onclick="() => _showImport = false"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="mb-modal-body">
-                <p>Comprime la carpeta del vault en un <b>.zip</b> y subelo. Cada archivo <code>.md</code> se vuelve una nota (el titulo es el nombre del archivo, como en Obsidian) y sus <code>[[enlaces]]</code> y <code>#etiquetas</code> se conectan en el grafo. Las imagenes (PNG, JPG, GIF, WEBP, BMP) y los PDF se suben como adjuntos y se ven donde la nota los embebe (<code>![[foto.png]]</code>); se ignoran <code>.obsidian/</code> y otros formatos. Maximo @(MockupBrainService.MaxVaultZipBytes / (1024 * 1024)) MB y @MockupBrainService.MaxVaultNotes.ToString("N0") notas.</p>
+                <p>Comprime la carpeta del vault en un <b>.zip</b> y subelo. Cada archivo <code>.md</code> se vuelve una nota en su misma carpeta (el titulo es el nombre del archivo, como en Obsidian) y sus <code>[[enlaces]]</code> y <code>#etiquetas</code> se conectan en el grafo. Las imagenes (PNG, JPG, GIF, WEBP, BMP) y los PDF se suben como adjuntos y se ven donde la nota los embebe (<code>![[foto.png]]</code>); se ignoran <code>.obsidian/</code> y otros formatos. Maximo @(MockupBrainService.MaxVaultZipBytes / (1024 * 1024)) MB y @MockupBrainService.MaxVaultNotes.ToString("N0") notas.</p>
                 <InputFile OnChange="OnVaultSelected" accept=".zip,application/zip" class="form-control form-control-sm" disabled="@_importing" />
                 <label class="mb-check"><input type="checkbox" @bind="_overwrite" disabled="@_importing" /> Sobrescribir las notas que ya existen con el mismo titulo</label>
+                <div class="mb-muted sm">Sin sobrescribir, las notas que ya existian sueltas (sin carpeta) solo se ubican en la carpeta que traen en el vault; su contenido no cambia.</div>
                 @if (_importError is not null)
                 {
                     <div class="mb-warn">@_importError</div>
@@ -440,7 +540,7 @@
                 @if (_importResult is { } r)
                 {
                     <div class="mb-result">
-                        <div><b>@r.Created</b> notas nuevas &middot; <b>@r.Updated</b> actualizadas &middot; <b>@r.Skipped</b> omitidas (ya existian) &middot; <b>@r.Links</b> enlaces &middot; <b>@r.AssetsCreated</b> adjuntos@(r.AssetsSkipped > 0 ? $" ({r.AssetsSkipped} ya existian)" : "")</div>
+                        <div><b>@r.Created</b> notas nuevas &middot; <b>@r.Updated</b> actualizadas &middot; <b>@r.Skipped</b> omitidas (ya existian) &middot; @ImportFolderText(r) <b>@r.Links</b> enlaces &middot; <b>@r.AssetsCreated</b> adjuntos@(r.AssetsSkipped > 0 ? $" ({r.AssetsSkipped} ya existian)" : "")</div>
                         @if (r.Warnings.Count > 0)
                         {
                             <ul>
@@ -494,6 +594,23 @@
 
     private bool _loaded;
     private bool _loadingList;
+
+    // v0.16.450: arbol de carpetas.
+    private const string ViewTree = "tree";
+    private const string ViewRecent = "recent";
+    private string _view = ViewTree;
+    private List<BrainFolderDto> _folders = new();
+    private Dictionary<string, int> _folderTotals = new(StringComparer.Ordinal);
+    private HashSet<string> _expanded = new(StringComparer.Ordinal);
+    private string? _draftFolder;
+    private Guid? _dragNoteId;
+    private string? _dragFolder;
+    private bool _moving;
+
+    private sealed record TreeRow(string? Path, MockupNoteSummaryDto? Note, int Depth);
+
+    /// <summary>Carpeta de la nota abierta (o de la nueva aun sin guardar). Null = raiz.</summary>
+    private string? NoteFolder => _isNew ? _draftFolder : _current?.Folder;
     private List<MockupNoteSummaryDto> _notes = new();
     private List<string> _allTitles = new();
     private HashSet<string> _allKeys = new(StringComparer.Ordinal);
@@ -528,7 +645,7 @@
 
     private string ExportUrl => Ecorex.SuperAdmin.Endpoints.MaquetaCerebroEndpoints.ExportUrl(Slug);
 
-    private Dictionary<string, MockupBrainAssetDto> _assets = new(StringComparer.Ordinal);
+    private Dictionary<string, List<MockupBrainAssetDto>> _assets = new(StringComparer.Ordinal);
     private bool _uploading;
     private bool _showAssets;
     private bool _panelLoading;
@@ -568,6 +685,7 @@
             _loaded = true;
             _self ??= DotNetObjectReference.Create(this);
             await RunAsync(ResolveActorAsync);
+            await LoadTreePrefsAsync();
             await ReloadListAsync();
             await LoadGraphAsync();
             if (!string.IsNullOrWhiteSpace(InitialPageFile)) { await OpenPageNoteAsync(InitialPageFile); }
@@ -727,6 +845,7 @@
             _notes = string.IsNullOrWhiteSpace(_search)
                 ? all.ToList()
                 : (await RunAsync(sp => sp.GetRequiredService<IMockupBrainService>().ListNotesAsync(Slug, _search))).ToList();
+            await ReloadFoldersAsync(all);
             await ReloadAssetsAsync();
         }
         finally
@@ -740,12 +859,28 @@
     private async Task ReloadAssetsAsync()
     {
         var assets = await RunAsync(sp => sp.GetRequiredService<IMockupBrainService>().ListAssetsAsync(Slug));
-        _assets = assets.GroupBy(a => MockupBrainAssets.Key(a.Name)).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+        _assets = assets.GroupBy(a => MockupBrainAssets.Key(a.Name)).ToDictionary(g => g.Key, g => g.ToList(), StringComparer.Ordinal);
     }
 
-    /// <summary>URL del adjunto por la referencia escrita en la nota (nombre o ruta de Obsidian).</summary>
+    /// <summary>
+    /// URL del adjunto por la referencia escrita en la nota (nombre o ruta de Obsidian). Si hay varios con el mismo
+    /// nombre en carpetas distintas (v0.16.450) gana: la ruta escrita, luego la carpeta de la nota, luego la raiz.
+    /// </summary>
     private string? AssetUrl(string reference)
-        => _assets.TryGetValue(MockupBrainAssets.Key(reference), out var a) ? a.Url : null;
+    {
+        if (!_assets.TryGetValue(MockupBrainAssets.Key(reference), out var list) || list.Count == 0) { return null; }
+        if (list.Count == 1) { return list[0].Url; }
+        var written = (reference ?? string.Empty).Split('#', '|')[0].Replace('\\', '/').Trim().TrimStart('/').ToLowerInvariant();
+        if (written.Contains('/'))
+        {
+            var byPath = list.FirstOrDefault(a => ((a.Folder is null ? "" : a.Folder + "/") + a.Name).ToLowerInvariant().EndsWith(written, StringComparison.Ordinal));
+            if (byPath is not null) { return byPath.Url; }
+        }
+        var folderKey = BrainFolderPaths.Key(NoteFolder);
+        return (list.FirstOrDefault(a => BrainFolderPaths.Key(a.Folder) == folderKey)
+                ?? list.FirstOrDefault(a => a.Folder is null)
+                ?? list[0]).Url;
+    }
 
     /// <summary>Adjuntar desde el editor: sube e inserta ![[nombre]] en el cursor.</summary>
     private Task OnAssetSelected(InputFileChangeEventArgs e) => UploadAssetAsync(e.File, insert: true);
@@ -775,11 +910,13 @@
                 bytes = ms.ToArray();
             }
             var name = file.Name;
+            // Desde el editor el adjunto queda en la carpeta de la nota; desde el panel, en la raiz.
+            var folder = insert ? NoteFolder : null;
             var res = await RunAsync(async sp =>
             {
                 var actor = await ResolveActorAsync(sp);
                 if (actor is null) { return TaskCoreResult<MockupBrainAssetDto>.Forbidden("Tu usuario no puede escribir en esta empresa."); }
-                return await sp.GetRequiredService<IMockupBrainService>().UploadAssetAsync(Slug, name, bytes, actor);
+                return await sp.GetRequiredService<IMockupBrainService>().UploadAssetAsync(Slug, name, bytes, actor, default, folder);
             });
             if (!res.IsOk || res.Value is null)
             {
@@ -890,6 +1027,8 @@
     {
         _current = note;
         _isNew = false;
+        _draftFolder = null;
+        ExpandTo(note.Folder);
         _draftTitle = note.Title;
         _draftBody = note.Body;
         _error = null;
@@ -900,10 +1039,13 @@
         _localGraphPending = true;
     }
 
-    private void StartNew(string title, string body)
+    private void StartNew(string title, string body, string? folder = null)
     {
         // Solo lectura (cerebro sembrado bloqueado, ADR-0200 ola 3): no se crean notas.
         if (ReadOnly) { return; }
+        // La nota nueva nace en la carpeta pedida o, si no, en la de la nota abierta (asi lo nuevo no queda suelto).
+        _draftFolder = folder ?? NoteFolder;
+        ExpandTo(_draftFolder);
         _current = null;
         _isNew = true;
         _draftTitle = title;
@@ -951,11 +1093,12 @@
             var version = _isNew ? (long?)null : _current?.Version;
             var title = _draftTitle;
             var body = _draftBody;
+            var folder = _isNew ? _draftFolder : null;
             var res = await RunAsync(async sp =>
             {
                 var actor = await ResolveActorAsync(sp);
                 if (actor is null) { return TaskCoreResult<MockupNoteDto>.Forbidden("Tu usuario no puede escribir en esta empresa."); }
-                return await sp.GetRequiredService<IMockupBrainService>().SaveNoteAsync(Slug, id, title, body, version, actor);
+                return await sp.GetRequiredService<IMockupBrainService>().SaveNoteAsync(Slug, id, title, body, version, actor, default, folder);
             });
             if (!res.IsOk || res.Value is null)
             {
@@ -1218,6 +1361,302 @@
         catch (JSDisconnectedException) { }
     }
 
+    // ------------------------------------------------------------------ carpetas (v0.16.450)
+
+    private async Task ReloadFoldersAsync(IReadOnlyList<MockupNoteSummaryDto> all)
+    {
+        _folders = (await RunAsync(sp => sp.GetRequiredService<IMockupBrainService>().ListFoldersAsync(Slug))).ToList();
+        // Total por carpeta = sus notas + las de todas sus subcarpetas.
+        var totals = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var n in all.Where(n => n.Folder is not null))
+        {
+            foreach (var p in BrainFolderPaths.WithAncestors(n.Folder))
+            {
+                var key = BrainFolderPaths.Key(p);
+                totals[key] = totals.GetValueOrDefault(key) + 1;
+            }
+        }
+        _folderTotals = totals;
+    }
+
+    /// <summary>Filas visibles del arbol: carpetas (alfabetico) y luego notas (alfabetico), respetando lo plegado.</summary>
+    private IEnumerable<TreeRow> TreeRows()
+    {
+        var childFolders = _folders.GroupBy(f => BrainFolderPaths.Key(f.Parent))
+            .ToDictionary(g => g.Key, g => g.OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase).ToList(), StringComparer.Ordinal);
+        var notesByFolder = _notes.GroupBy(n => BrainFolderPaths.Key(n.Folder))
+            .ToDictionary(g => g.Key, g => g.OrderBy(n => n.Title, StringComparer.OrdinalIgnoreCase).ToList(), StringComparer.Ordinal);
+        var rows = new List<TreeRow>();
+        void Walk(string? parent, int depth)
+        {
+            var key = BrainFolderPaths.Key(parent);
+            if (childFolders.TryGetValue(key, out var folders))
+            {
+                foreach (var f in folders)
+                {
+                    rows.Add(new TreeRow(f.Path, null, depth));
+                    if (_expanded.Contains(BrainFolderPaths.Key(f.Path))) { Walk(f.Path, depth + 1); }
+                }
+            }
+            if (notesByFolder.TryGetValue(key, out var notes))
+            {
+                rows.AddRange(notes.Select(n => new TreeRow(null, n, depth)));
+            }
+        }
+        Walk(null, 0);
+        return rows;
+    }
+
+    private string PrefsKey => "mb-tree:" + Slug;
+
+    private async Task LoadTreePrefsAsync()
+    {
+        try
+        {
+            var view = await JS.InvokeAsync<string?>("localStorage.getItem", "mb-view");
+            if (view is ViewTree or ViewRecent) { _view = view; }
+            var json = await JS.InvokeAsync<string?>("localStorage.getItem", PrefsKey);
+            if (!string.IsNullOrEmpty(json))
+            {
+                var keys = System.Text.Json.JsonSerializer.Deserialize<List<string>>(json);
+                if (keys is not null) { _expanded = keys.ToHashSet(StringComparer.Ordinal); }
+            }
+        }
+        catch (Exception ex) when (ex is JSException or System.Text.Json.JsonException or InvalidOperationException) { }
+    }
+
+    private async Task SaveExpandedAsync()
+    {
+        try { await JS.InvokeVoidAsync("localStorage.setItem", PrefsKey, System.Text.Json.JsonSerializer.Serialize(_expanded.Take(500))); }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException) { }
+    }
+
+    private async Task SetViewAsync(string view)
+    {
+        _view = view;
+        try { await JS.InvokeVoidAsync("localStorage.setItem", "mb-view", view); }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException) { }
+    }
+
+    private async Task ToggleFolderAsync(string path)
+    {
+        var key = BrainFolderPaths.Key(path);
+        if (!_expanded.Remove(key)) { _expanded.Add(key); }
+        await SaveExpandedAsync();
+    }
+
+    /// <summary>Despliega la carpeta y sus ancestros (al abrir una nota que esta adentro).</summary>
+    private void ExpandTo(string? folder)
+    {
+        var added = false;
+        foreach (var p in BrainFolderPaths.WithAncestors(folder)) { added |= _expanded.Add(BrainFolderPaths.Key(p)); }
+        if (added) { _ = SaveExpandedAsync(); }
+    }
+
+    private async Task<string?> PromptAsync(string message, string? value = null)
+    {
+        try { return await JS.InvokeAsync<string?>("prompt", message, value ?? string.Empty); }
+        catch (JSException) { return null; }
+    }
+
+    private async Task<TaskCoreResult<T>> WriteAsync<T>(Func<IMockupBrainService, McpActor, Task<TaskCoreResult<T>>> action)
+        => await RunAsync(async sp =>
+        {
+            var actor = await ResolveActorAsync(sp);
+            if (actor is null) { return TaskCoreResult<T>.Forbidden("Tu usuario no puede escribir en esta empresa."); }
+            return await action(sp.GetRequiredService<IMockupBrainService>(), actor);
+        });
+
+    private async Task CreateFolderAsync(string? parent)
+    {
+        if (ReadOnly) { return; }
+        var name = await PromptAsync(parent is null ? "Nombre de la carpeta nueva:" : $"Nombre de la subcarpeta dentro de '{parent}':");
+        if (string.IsNullOrWhiteSpace(name)) { return; }
+        var path = parent is null ? name : parent + "/" + name;
+        var res = await WriteAsync((svc, actor) => svc.CreateFolderAsync(Slug, path, actor));
+        if (!res.IsOk || res.Value is null)
+        {
+            await OnToast.InvokeAsync(res.Error ?? "No se pudo crear la carpeta.");
+            return;
+        }
+        ExpandTo(res.Value.Path);
+        await ReloadListAsync();
+        await OnToast.InvokeAsync($"Carpeta '{res.Value.Path}' creada. Arrastra notas a ella.");
+    }
+
+    private async Task RenameFolderAsync(string path)
+    {
+        if (ReadOnly) { return; }
+        var name = await PromptAsync($"Nuevo nombre para la carpeta '{path}':", BrainFolderPaths.Name(path));
+        if (string.IsNullOrWhiteSpace(name) || name.Trim() == BrainFolderPaths.Name(path)) { return; }
+        if (name.Contains('/') || name.Contains('\\'))
+        {
+            await OnToast.InvokeAsync("El nombre no lleva '/'. Para moverla, arrastrala sobre otra carpeta.");
+            return;
+        }
+        var parent = BrainFolderPaths.Parent(path);
+        await MoveFolderToAsync(path, parent is null ? name : parent + "/" + name);
+    }
+
+    private async Task MoveFolderToAsync(string path, string newPath)
+    {
+        _moving = true;
+        try
+        {
+            var res = await WriteAsync((svc, actor) => svc.MoveFolderAsync(Slug, path, newPath, actor));
+            if (!res.IsOk || res.Value is null)
+            {
+                await OnToast.InvokeAsync(res.Error ?? "No se pudo mover la carpeta.");
+                return;
+            }
+            // Lo desplegado sigue desplegado con la ruta nueva.
+            _expanded = _expanded.Select(k => BrainFolderPaths.Key(BrainFolderPaths.Rebase(k, BrainFolderPaths.Key(path), BrainFolderPaths.Key(res.Value)))).ToHashSet(StringComparer.Ordinal);
+            ExpandTo(res.Value);
+            if (_isNew && _draftFolder is not null) { _draftFolder = BrainFolderPaths.Rebase(_draftFolder, path, res.Value); }
+            await ReloadListAsync();
+            await AdoptLatestCurrentAsync();
+            await OnToast.InvokeAsync($"Carpeta movida a '{res.Value}'.");
+        }
+        finally
+        {
+            _moving = false;
+        }
+    }
+
+    private async Task DeleteFolderAsync(string path)
+    {
+        if (ReadOnly) { return; }
+        bool ok;
+        try { ok = await JS.InvokeAsync<bool>("ecxMaquetaCerebro.confirm", $"Borrar la carpeta vacia '{path}'?"); }
+        catch (JSException) { ok = false; }
+        if (!ok) { return; }
+        var res = await WriteAsync((svc, actor) => svc.DeleteFolderAsync(Slug, path, actor));
+        if (!res.IsOk)
+        {
+            await OnToast.InvokeAsync(res.Error ?? "No se pudo borrar la carpeta.");
+            return;
+        }
+        _expanded.Remove(BrainFolderPaths.Key(path));
+        await SaveExpandedAsync();
+        await ReloadListAsync();
+        await OnToast.InvokeAsync($"Carpeta '{path}' borrada.");
+    }
+
+    private async Task NewNoteInFolderAsync(string path)
+    {
+        if (!await ConfirmDiscardAsync()) { return; }
+        StartNew(string.Empty, string.Empty, path);
+    }
+
+    private void StartDragNote(Guid id)
+    {
+        _dragNoteId = id;
+        _dragFolder = null;
+    }
+
+    private void StartDragFolder(string path)
+    {
+        _dragFolder = path;
+        _dragNoteId = null;
+    }
+
+    private void EndDrag()
+    {
+        // El drop llega antes que el dragend: aqui solo se limpia lo que quedo de un arrastre cancelado.
+        _dragNoteId = null;
+        _dragFolder = null;
+    }
+
+    /// <summary>Soltar sobre una carpeta (o una nota: su carpeta; o la raiz: null).</summary>
+    private async Task DropOnFolderAsync(string? target)
+    {
+        if (ReadOnly) { return; }
+        var noteId = _dragNoteId;
+        var folder = _dragFolder;
+        _dragNoteId = null;
+        _dragFolder = null;
+        if (noteId is Guid id)
+        {
+            var note = _notes.FirstOrDefault(n => n.Id == id);
+            if (note is null || BrainFolderPaths.Key(note.Folder) == BrainFolderPaths.Key(target)) { return; }
+            await MoveNoteToAsync(id, target, note.Title);
+        }
+        else if (folder is not null)
+        {
+            if (target is not null && BrainFolderPaths.IsSameOrUnder(target, folder))
+            {
+                if (BrainFolderPaths.Key(target) != BrainFolderPaths.Key(folder)) { await OnToast.InvokeAsync("Una carpeta no se puede mover dentro de si misma."); }
+                return;
+            }
+            if (BrainFolderPaths.Key(BrainFolderPaths.Parent(folder)) == BrainFolderPaths.Key(target)) { return; }
+            var name = BrainFolderPaths.Name(folder);
+            await MoveFolderToAsync(folder, target is null ? name : target + "/" + name);
+        }
+    }
+
+    private async Task MoveNoteToAsync(Guid id, string? target, string title)
+    {
+        _moving = true;
+        try
+        {
+            var res = await WriteAsync((svc, actor) => svc.MoveNoteAsync(Slug, id, target, actor));
+            if (!res.IsOk || res.Value is null)
+            {
+                await OnToast.InvokeAsync(res.Error ?? "No se pudo mover la nota.");
+                return;
+            }
+            ExpandTo(res.Value.Folder);
+            await ReloadListAsync();
+            if (_current?.Id == id) { AdoptMoved(res.Value); }
+            await OnToast.InvokeAsync($"'{title}' movida a {(res.Value.Folder is null ? "la raiz" : $"'{res.Value.Folder}'")}.");
+        }
+        finally
+        {
+            _moving = false;
+        }
+    }
+
+    /// <summary>Selector "Carpeta" de la nota: en una nueva solo cambia donde nacera; en una guardada la mueve ya.</summary>
+    private async Task OnFolderSelectedAsync(ChangeEventArgs e)
+    {
+        var target = e.Value?.ToString();
+        if (string.IsNullOrEmpty(target)) { target = null; }
+        if (_isNew)
+        {
+            _draftFolder = target;
+            ExpandTo(target);
+            return;
+        }
+        if (_current is null || BrainFolderPaths.Key(_current.Folder) == BrainFolderPaths.Key(target)) { return; }
+        await MoveNoteToAsync(_current.Id, target, _current.Title);
+    }
+
+    /// <summary>
+    /// Mover cambia la version de la nota (concurrencia optimista). Si la nota abierta se movio, se toma la version nueva
+    /// sin tocar el borrador, asi guardar despues no da un falso "otra persona la modifico".
+    /// </summary>
+    private void AdoptMoved(MockupNoteDto moved)
+    {
+        if (_current is null || moved.Id != _current.Id) { return; }
+        if (moved.Body == _current.Body && moved.Title == _current.Title) { _current = moved; }
+    }
+
+    private async Task AdoptLatestCurrentAsync()
+    {
+        if (_current is null) { return; }
+        var id = _current.Id;
+        var latest = await RunAsync(sp => sp.GetRequiredService<IMockupBrainService>().GetNoteAsync(Slug, id));
+        if (latest is not null) { AdoptMoved(latest); }
+    }
+
+    private static string ImportFolderText(MockupBrainImportResult r)
+    {
+        var parts = new List<string>();
+        if (r.Relocated > 0) { parts.Add($"{r.Relocated} ubicadas en su carpeta"); }
+        if (r.Folders > 0) { parts.Add($"{r.Folders} carpetas nuevas"); }
+        return parts.Count == 0 ? string.Empty : string.Join(" \u00b7 ", parts) + " \u00b7";
+    }
+
     // ------------------------------------------------------------------ helpers
 
     /// <summary>Existe el destino de un enlace (para pintar los fantasmas en la vista previa).</summary>
@@ -1237,7 +1676,7 @@
         list.AddRange(_allTitles.Select(t => (object)new { kind = "note", label = t, value = t }));
         list.AddRange(Pages.Select(p => (object)new { kind = "page", label = $"{p.Title} ({p.File})", value = p.File }));
         list.AddRange(Solicitudes.Take(300).Select(s => (object)new { kind = "task", label = $"{s.Number} {s.Title}", value = s.Number }));
-        list.AddRange(_assets.Values.Take(500).Select(a => (object)new { kind = "file", label = a.Name, value = a.Name }));
+        list.AddRange(_assets.Values.SelectMany(l => l).Take(500).Select(a => (object)new { kind = "file", label = a.Folder is null ? a.Name : $"{a.Name} ({a.Folder})", value = a.Name }));
         return list.ToArray();
     }
 

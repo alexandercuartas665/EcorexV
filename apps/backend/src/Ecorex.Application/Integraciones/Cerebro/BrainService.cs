@@ -494,10 +494,16 @@ public sealed partial class BrainService : IBrainService
                 AuthorTenantUserId = actor.TenantUserId,
                 AuthorName = userName,
                 UpdatedByName = userName,
-                ImportedFrom = n.ImportedFrom
+                ImportedFrom = n.ImportedFrom,
+                Folder = n.Folder
             };
             _db.MockupNotes.Add(note);
             AddLinks(note);
+        }
+        // v0.16.450: la copia conserva el arbol de carpetas (incluidas las vacias).
+        foreach (var f in await _db.BrainFolders.AsNoTracking().Where(f => f.BrainId == source.Id).ToListAsync(ct))
+        {
+            _db.BrainFolders.Add(new BrainFolder { TenantId = actor.TenantId, BrainId = copy.Id, Path = f.Path, PathKey = f.PathKey });
         }
         _audit.Write(actor.PlatformUserId, "cerebro.duplicar", nameof(Brain), copy.Id, previousValue: null,
             newValue: new { origen = source.Slug, copy.Slug, notas = notes.Count }, tenantId: actor.TenantId, reason: AuditReason);

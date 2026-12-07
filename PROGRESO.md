@@ -2,6 +2,33 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-07 - v0.16.450 - Cerebros: carpetas tipo Obsidian (arbol + arrastre)
+
+**Agentes:** ECOREX.desarrollo (Claude Opus 5.5).
+
+**Hecho:**
+- Problema: en Cerebros "se perdian las carpetas y los archivos se desparramaban": la nota no tenia carpeta (la ruta
+  del vault solo quedaba en ImportedFrom), la lista era plana por ultima edicion, los adjuntos repetidos en otra
+  carpeta se omitian y la exportacion salia en una sola carpeta.
+- `MockupNote.Folder` + tabla `brain_folders` (migracion `AddBrainFolders` dual, solo aditiva). Titulo sigue unico
+  por cerebro (los [[enlaces]] van por titulo).
+- Importar conserva carpetas (quita la raiz del ZIP; carpetas vacias incluidas). Sin "sobrescribir" ubica en su
+  carpeta las notas que ya existian sueltas, sin tocar el contenido: reimportar los ZIP recupera la estructura.
+- Adjuntos por carpeta (Ref2 = Id de la carpeta); `![[x]]` repetido resuelve ruta escrita -> carpeta de la nota -> raiz.
+  Exportar con carpetas. Duplicar cerebro copia el arbol.
+- UI: arbol plegable con arrastrar y soltar (notas y carpetas), acciones por carpeta (nota, subcarpeta, renombrar,
+  borrar vacia), selector "Carpeta" en la nota, vista "Recientes", adjuntos agrupados.
+- MCP maquetas: `listar_carpetas`, `mover_nota`, `mover_carpeta`; `carpeta` en crear/editar/listar notas.
+
+**Pruebas:** Application 2070/2070 (incl. BrainFolderTests nuevo y MockupBrainLinksTests ajustado al nuevo
+comportamiento de adjuntos), Domain 35/35, Integration PG cerebros/maquetas 29/29 (incl. Carpetas_*), dotnet format
+OK. Verificado en el 5234: crear carpeta, subcarpeta, arrastrar nota, selector, renombrar y borrar. SQL Server en CI.
+
+**Siguiente:** el usuario valida en el 5234 y reimporta sus ZIP para recuperar carpetas. Deploy solo con su OK
+(trae migracion: backup previo del script).
+
+**Decisiones:** adenda en ADR-0200 (carpetas como ruta + fila por carpeta; borrar solo vacia).
+
 ## 2026-12-06 - v0.16.449 - Conectar IA: modales, eliminar revocados y ayuda viva del MCP
 
 - Agentes: ECOREX.desarrollo (Claude Opus 5.5).

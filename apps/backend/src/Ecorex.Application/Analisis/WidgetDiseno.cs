@@ -251,6 +251,7 @@ public static class WidgetDisenoMapper
         ReportFilterOperator.Between => new ReportFilter(f.Campo, f.Operador, new[] { f.Valor, f.Valor2 }),
         ReportFilterOperator.In => new ReportFilter(f.Campo, f.Operador,
             (f.Valor ?? string.Empty).Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)),
+        ReportFilterOperator.IsNull or ReportFilterOperator.IsNotNull => new ReportFilter(f.Campo, f.Operador, Array.Empty<string?>()),
         _ => new ReportFilter(f.Campo, f.Operador, new[] { f.Valor })
     };
 
@@ -357,6 +358,10 @@ public static class WidgetDisenoMapper
             if (fuente.FindField(f.Campo) is not { CanFilter: true })
             {
                 errores.Add($"No se puede filtrar por '{f.Campo}'.");
+            }
+            else if (f.Operador is ReportFilterOperator.IsNull or ReportFilterOperator.IsNotNull)
+            {
+                // "esta vacio" / "tiene valor": no llevan valor.
             }
             else if (string.IsNullOrWhiteSpace(f.Valor) || (f.Operador == ReportFilterOperator.Between && string.IsNullOrWhiteSpace(f.Valor2)))
             {

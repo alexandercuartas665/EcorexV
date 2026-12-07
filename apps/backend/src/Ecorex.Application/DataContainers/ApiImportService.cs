@@ -25,6 +25,7 @@ public sealed class ApiImportService : IApiImportService
     private readonly ITenantContext _tenantContext;
     private readonly ISecretProtector _protector;
     private readonly IRowIngestService _ingest;
+    private readonly TimeProvider _clock;
 
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(30);
     private const int MaxFieldScan = 50;
@@ -35,13 +36,15 @@ public sealed class ApiImportService : IApiImportService
     /// pagina y conserva lo ya importado (igual que el tope de filas), dejando el motivo en el detalle.</summary>
     internal static readonly TimeSpan RunBudget = TimeSpan.FromMinutes(20);
 
-    public ApiImportService(HttpClient http, IApplicationDbContext db, ITenantContext tenantContext, ISecretProtector protector, IRowIngestService ingest)
+    public ApiImportService(HttpClient http, IApplicationDbContext db, ITenantContext tenantContext, ISecretProtector protector, IRowIngestService ingest,
+        TimeProvider? clock = null)
     {
         _http = http;
         _db = db;
         _tenantContext = tenantContext;
         _protector = protector;
         _ingest = ingest;
+        _clock = clock ?? TimeProvider.System;
     }
 
     public async Task<ApiProbeResult> ProbeAsync(Guid connectorId, string? arrayPath = null, CancellationToken ct = default)
@@ -272,7 +275,22 @@ public sealed class ApiImportService : IApiImportService
         if (c is null) { return (null, null, "Conector no encontrado."); }
         if (c.Kind != ConnectorKind.RestApi) { return (null, null, "El conector no es de tipo API REST."); }
         if (string.IsNullOrWhiteSpace(c.EndpointUrl)) { return (null, null, "El conector no tiene endpoint configurado."); }
-        if (!Uri.TryCreate(c.EndpointUrl.Trim(), UriKind.Absolute, out var uri) ||
+
+        // Fechas relativas ({hoy}, {hoy-3}, {hoy+1}): se resuelven en CADA corrida con el dia de la zona del tenant
+        // (regla 9) y el valor va codificado para URL. Ej.: $where=fecha >= '{hoy-3}' trae siempre los ultimos 3 dias.
+        var endpoint = c.EndpointUrl.Trim();
+        if (FechaRelativa.TieneTokens(endpoint) || FechaRelativa.TieneTokens(c.HeadersJson))
+        {
+            var hoy = await HoyDelTenantAsync(ct);
+            endpoint = FechaRelativa.Expandir(endpoint, hoy, Uri.EscapeDataString, out var invalidos);
+            if (invalidos.Count > 0)
+            {
+                return (null, null, $"Fecha relativa invalida en el endpoint: {string.Join(", ", invalidos)} (usa {{hoy}}, {{hoy-N}} o {{hoy+N}} con N hasta {FechaRelativa.MaxDias} dias).");
+            }
+            c.HeadersJson = string.IsNullOrEmpty(c.HeadersJson) ? c.HeadersJson : FechaRelativa.Expandir(c.HeadersJson, hoy, null, out _);
+        }
+
+        if (!Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) ||
             (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
         {
             return (null, null, "El endpoint debe ser una URL http(s) absoluta.");
@@ -282,6 +300,17 @@ public sealed class ApiImportService : IApiImportService
             return (null, null, "El endpoint apunta a una direccion interna/no permitida.");
         }
         return (c, uri, null);
+    }
+
+    /// <summary>Dia de hoy en la zona horaria del tenant activo (UTC si el tenant no la tiene configurada).</summary>
+    private async Task<DateOnly> HoyDelTenantAsync(CancellationToken ct)
+    {
+        string? tzId = null;
+        if (_tenantContext.TenantId is Guid tenantId)
+        {
+            tzId = await _db.Tenants.AsNoTracking().Where(t => t.Id == tenantId).Select(t => t.TimeZoneId).FirstOrDefaultAsync(ct);
+        }
+        return FechaRelativa.Hoy(_clock.GetUtcNow(), Scheduling.ScheduledJobRecurrence.ResolveTimeZone(tzId));
     }
 
     /// <summary>Hace el GET del conector sobre la URI indicada (que puede diferir de la base por paginacion).</summary>

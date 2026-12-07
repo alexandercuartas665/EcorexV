@@ -422,6 +422,7 @@ else
                                     @if (_conKind == ConnectorKind.RestApi)
                                     {
                                         <input class="form-control" placeholder="Endpoint URL" @bind="_conEndpoint" />
+                                        <small class="text-muted" style="font-size:11.5px;">Fechas relativas: {hoy}, {hoy-3}, {hoy+1} (se calculan en cada corrida con la zona de la empresa). Ej.: $where=fecha &gt;= '{hoy-3}'</small>
                                         <div style="display:flex;gap:6px;">
                                             <input class="form-control" placeholder="Metodo (GET)" @bind="_conMethod" style="max-width:110px;" />
                                             <select class="form-control" @bind="_conAuth">

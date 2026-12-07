@@ -35,7 +35,13 @@ public enum ReportFilterOperator
     LessThan,
     LessThanOrEqual,
     Between,
-    In
+    In,
+
+    /// <summary>Sin valor (sin dato o texto en blanco). Sin valores de filtro. Contenedores, formularios y cruces (v0.16.451).</summary>
+    IsNull,
+
+    /// <summary>Con valor (no vacio). Sin valores de filtro.</summary>
+    IsNotNull
 }
 
 /// <summary>Funciones de agregacion admitidas sobre un campo agrupado.</summary>

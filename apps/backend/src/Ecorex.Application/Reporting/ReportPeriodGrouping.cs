@@ -104,21 +104,7 @@ public static class ReportPeriodGrouping
             ? spec.Aggregates.ToList()
             : new List<ReportAggregate> { new(groupField.Key, ReportAggregateFunction.Count) };
 
-        var columns = new List<ReportColumn> { new(groupField.Key, $"{Label(period)} de {groupField.DisplayName}", ReportFieldType.Text) };
-        foreach (var agg in aggregates)
-        {
-            var label = agg.Function switch
-            {
-                ReportAggregateFunction.Count => "Conteo",
-                ReportAggregateFunction.Sum => "Suma",
-                ReportAggregateFunction.Avg => "Promedio",
-                ReportAggregateFunction.Min => "Minimo",
-                ReportAggregateFunction.Max => "Maximo",
-                _ => agg.Function.ToString()
-            };
-            var type = agg.Function == ReportAggregateFunction.Count ? ReportFieldType.Number : ReportFieldType.Decimal;
-            columns.Add(new ReportColumn($"{agg.Function}_{agg.FieldKey}", label, type));
-        }
+        var columns = Columns(spec, groupField, period);
 
         var groups = tabular.Rows
             .GroupBy(r => dateIdx >= 0 ? BucketKey(r[dateIdx], period, zone) : null)
@@ -150,7 +136,38 @@ public static class ReportPeriodGrouping
             rows.Add(cells);
         }
 
-        // Orden: el pedido (por el periodo o por una agregacion); por defecto CRONOLOGICO, sin fecha al final.
+        return Finish(columns, rows, spec);
+    }
+
+    /// <summary>Etiqueta de la columna de una agregacion (Conteo, Suma, ...).</summary>
+    public static string AggregateLabel(ReportAggregateFunction f) => f switch
+    {
+        ReportAggregateFunction.Count => "Conteo",
+        ReportAggregateFunction.Sum => "Suma",
+        ReportAggregateFunction.Avg => "Promedio",
+        ReportAggregateFunction.Min => "Minimo",
+        ReportAggregateFunction.Max => "Maximo",
+        _ => f.ToString()
+    };
+
+    /// <summary>Columnas de salida de un agrupado por periodo: el periodo + una por agregacion (Count por defecto).</summary>
+    public static List<ReportColumn> Columns(ReportQuerySpec spec, ReportField groupField, ReportDatePeriod period)
+    {
+        var aggregates = spec.Aggregates.Count > 0
+            ? spec.Aggregates.ToList()
+            : new List<ReportAggregate> { new(groupField.Key, ReportAggregateFunction.Count) };
+        var columns = new List<ReportColumn> { new(groupField.Key, $"{Label(period)} de {groupField.DisplayName}", ReportFieldType.Text) };
+        foreach (var agg in aggregates)
+        {
+            var type = agg.Function == ReportAggregateFunction.Count ? ReportFieldType.Number : ReportFieldType.Decimal;
+            columns.Add(new ReportColumn($"{agg.Function}_{agg.FieldKey}", AggregateLabel(agg.Function), type));
+        }
+        return columns;
+    }
+
+    /// <summary>Orden (el pedido; por defecto CRONOLOGICO, sin fecha al final) y tope de las filas ya agrupadas por periodo.</summary>
+    public static ReportDataSet Finish(List<ReportColumn> columns, List<IReadOnlyList<object?>> rows, ReportQuerySpec spec)
+    {
         IEnumerable<IReadOnlyList<object?>> ordered = rows.OrderBy(r => r[0] is null).ThenBy(r => (string?)r[0], StringComparer.Ordinal);
         foreach (var s in spec.Sort.Reverse())
         {

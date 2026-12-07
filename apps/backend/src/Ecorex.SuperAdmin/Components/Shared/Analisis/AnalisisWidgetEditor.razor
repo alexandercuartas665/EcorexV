@@ -218,12 +218,25 @@
                                 }
                             </select>
                             <select class="we-input sm" value="@fl.Operador" @onchange="e => FiltroOperador(idx, e.Value?.ToString())">
-                                @foreach (var op in OperadoresDe(campo))
+                                @foreach (var op in OperadoresDe(campo, PermiteVacio))
                                 {
                                     <option value="@op">@NombreOperador(op)</option>
                                 }
                             </select>
-                            @if (campo?.Type == ReportFieldType.Boolean)
+                            @if (fl.Operador is ReportFilterOperator.IsNull or ReportFilterOperator.IsNotNull)
+                            {
+                                @* Sin valor: el operador lo dice todo. *@
+                            }
+                            else if (campo?.Type == ReportFieldType.Date && fl.Operador != ReportFilterOperator.In)
+                            {
+                                @ValorFecha(fl.Valor, v => FiltroValor(idx, v, false))
+                                @if (fl.Operador == ReportFilterOperator.Between)
+                                {
+                                    <span class="we-frel-y">y</span>
+                                    @ValorFecha(fl.Valor2, v => FiltroValor(idx, v, true))
+                                }
+                            }
+                            else if (campo?.Type == ReportFieldType.Boolean)
                             {
                                 <select class="we-input sm" value="@fl.Valor" @onchange="e => FiltroValor(idx, e.Value?.ToString(), false)">
                                     <option value="">...</option>
@@ -747,7 +760,7 @@
             return Task.CompletedTask;
         }
 
-        return Cambiar(() => _filtros.Add(new WidgetFiltroDiseno(primero.Key, OperadoresDe(primero)[0], null)));
+        return Cambiar(() => _filtros.Add(new WidgetFiltroDiseno(primero.Key, OperadoresDe(primero, PermiteVacio)[0], null)));
     }
 
     private Task QuitarFiltro(int i) => Cambiar(() => _filtros.RemoveAt(i));
@@ -779,7 +792,7 @@
     private Task FiltroCampo(int i, string? campo)
     {
         var key = campo ?? string.Empty;
-        return CambiarFiltro(i, new WidgetFiltroDiseno(key, OperadoresDe(Fuente?.FindField(key))[0], null));
+        return CambiarFiltro(i, new WidgetFiltroDiseno(key, OperadoresDe(Fuente?.FindField(key), PermiteVacio)[0], null));
     }
 
     private Task FiltroOperador(int i, string? op) =>
@@ -941,17 +954,75 @@
         _ => "text"
     };
 
-    private static ReportFilterOperator[] OperadoresDe(ReportField? f) => f?.Type switch
+    /// <summary>"Vacio / tiene valor" solo en contenedores y formularios (las nativas lo rechazan).</summary>
+    private bool PermiteVacio => FuentePrincipal is { } f
+        && (f.Kind == ReportSourceKind.Container || Ecorex.Application.Reporting.Sources.FormResponseReportReader.Handles(f.Key));
+
+    private static ReportFilterOperator[] OperadoresDe(ReportField? f, bool vacio = false)
     {
-        ReportFieldType.Boolean => new[] { ReportFilterOperator.Equals },
-        ReportFieldType.Date => new[] { ReportFilterOperator.Between, ReportFilterOperator.GreaterThanOrEqual, ReportFilterOperator.LessThanOrEqual },
-        ReportFieldType.Number or ReportFieldType.Decimal => new[]
+        ReportFilterOperator[] ops = f?.Type switch
         {
-            ReportFilterOperator.Equals, ReportFilterOperator.GreaterThan, ReportFilterOperator.GreaterThanOrEqual,
-            ReportFilterOperator.LessThan, ReportFilterOperator.LessThanOrEqual, ReportFilterOperator.Between
-        },
-        _ => new[] { ReportFilterOperator.Equals, ReportFilterOperator.NotEquals, ReportFilterOperator.Contains, ReportFilterOperator.In }
+            ReportFieldType.Boolean => new[] { ReportFilterOperator.Equals },
+            ReportFieldType.Date => new[]
+            {
+                ReportFilterOperator.Between, ReportFilterOperator.GreaterThanOrEqual, ReportFilterOperator.LessThanOrEqual,
+                ReportFilterOperator.GreaterThan, ReportFilterOperator.LessThan, ReportFilterOperator.Equals
+            },
+            ReportFieldType.Number or ReportFieldType.Decimal => new[]
+            {
+                ReportFilterOperator.Equals, ReportFilterOperator.GreaterThan, ReportFilterOperator.GreaterThanOrEqual,
+                ReportFilterOperator.LessThan, ReportFilterOperator.LessThanOrEqual, ReportFilterOperator.Between
+            },
+            _ => new[] { ReportFilterOperator.Equals, ReportFilterOperator.NotEquals, ReportFilterOperator.Contains, ReportFilterOperator.In }
+        };
+        return vacio ? ops.Concat(new[] { ReportFilterOperator.IsNull, ReportFilterOperator.IsNotNull }).ToArray() : ops;
+    }
+
+    private const string ModoMenos = "menos";
+
+    /// <summary>
+    /// Valor de un filtro de FECHA (v0.16.451): fecha fija o relativa (Hoy, Ayer, Hace N dias, En N dias). La relativa
+    /// se guarda como "hoy-N" y se resuelve en cada consulta con el dia de la zona del tenant: "&gt;= hoy" cambia solo.
+    /// </summary>
+    private RenderFragment ValorFecha(string? valor, Func<string?, Task> set)
+    {
+        var dias = Ecorex.Application.Common.FechaRelativa.TryParse(valor, out var d) ? d : (int?)null;
+        var modo = dias switch { null => "", 0 => "hoy", -1 => "ayer", < 0 => ModoMenos, _ => "mas" };
+        var n = dias is int x ? Math.Abs(x) : 7;
+        return @<span class="we-frel">
+            <select class="we-input sm" value="@modo" aria-label="Tipo de fecha" @onchange="e => set(RelDeModo(e.Value))">
+                <option value="">Fecha</option>
+                <option value="hoy">Hoy</option>
+                <option value="ayer">Ayer</option>
+                <option value="menos">Hace N dias</option>
+                <option value="mas">En N dias</option>
+            </select>
+            @if (modo == "")
+            {
+                <input class="we-input sm" type="date" value="@valor" @onchange="e => set(e.Value?.ToString())" />
+            }
+            else if (modo is ModoMenos or "mas")
+            {
+                <input class="we-input sm we-frel-n" type="number" min="1" max="36500" value="@n" aria-label="Numero de dias"
+                       @onchange="e => set(DiasRel(e.Value, modo == ModoMenos) ?? valor)" />
+                <span class="we-frel-u">dias</span>
+            }
+        </span>;
+    }
+
+    private static string? RelDeModo(object? modo) => modo?.ToString() switch
+    {
+        "hoy" => "hoy",
+        "ayer" => "hoy-1",
+        ModoMenos => "hoy-7",
+        "mas" => "hoy+7",
+        _ => null
     };
+
+    private static string? DiasRel(object? valor, bool haciaAtras) =>
+        int.TryParse(valor?.ToString(), out var k) && k > 0 && k <= Ecorex.Application.Common.FechaRelativa.MaxDias
+            ? Ecorex.Application.Common.FechaRelativa.Texto(haciaAtras ? -k : k)
+            : null;
 
     private static string NombreOperador(ReportFilterOperator op) => op switch
     {
@@ -964,6 +1035,8 @@
         ReportFilterOperator.LessThan => "menor que",
         ReportFilterOperator.LessThanOrEqual => "hasta",
         ReportFilterOperator.Between => "entre",
+        ReportFilterOperator.IsNull => "esta vacio",
+        ReportFilterOperator.IsNotNull => "tiene valor",
         _ => op.ToString()
     };
 

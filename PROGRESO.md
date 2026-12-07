@@ -2,6 +2,20 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-07 - v0.16.451 - SECOP: fechas relativas (hoy-N) y reportes exactos de contenedores (ADR-0224)
+
+- Agentes: ECOREX.desarrollo (Claude Opus 5.5).
+- Hecho:
+  - Conector API: tokens {hoy}, {hoy-N}, {hoy+N} en endpoint y headers, resueltos en cada corrida con la zona del tenant y codificados para URL (token fuera de rango = error claro).
+  - Filtros de reporte sobre fechas aceptan hoy / hoy-N / hoy+N; ReportDataSource los resuelve al consultar (nativas: dias completos en la zona del tenant).
+  - Hojas: DesdeRel/HastaRel; DentroDe resuelve ambos lados (el enlace publico nunca se amplia). UI Fecha/Hoy/Ayer/Hace N dias/En N dias en la hoja y en filtros de widget; fecha del widget gana >, < y =.
+  - ContainerReportReader: todos los operadores en BD (en, distinto, rangos, entre, vacio/no vacio) y agregados GROUP BY en el servidor (total, grupo, periodo por dia). Tope 50k solo para listados.
+  - Funciones ecorex_date_key / ecorex_try_numeric (migracion AddContainerValueFunctions, PG + SQL Server, HasDbFunction). Mal formado = NULL: fuera del filtro, no suma.
+  - KPI sin dimension de contenedores: total en BD (antes leia el listado con tope).
+- Pruebas: Application 2113/2113; Integration PG completa 457/457 (incluye ContainerReportExactTests: tope bajado, operadores, paridad BD/memoria, mes, >= hoy con reloj fijo, KPI con hoja relativa, aislamiento). SQL Server en CI. dotnet format OK; ASCII OK.
+- Siguiente: validar en 5234 el libro SECOP (widgets Activas con >= hoy, Vencidas con < hoy). Deploy solo con OK (migracion: respaldo previo).
+- Decisiones: ADR-0224. Fechas de contenedor comparan por DIA; numeros solo formato invariante; orden por defecto del agrupado = clave.
+
 ## 2026-12-07 - SOLDARCO (PROD): contenedor Drones Ingenios - tabla Precios desde M700 (agente, 4am)
 
 Agente: ECOREX (Claude Opus 4.8). Operacion de CONFIG/DATOS en prod (no codigo). Pedido del usuario: llenar la tabla Precios del contenedor "Drones Ingenios" con una consulta a la MISMA conexion del contenedor DIAN_CONCILIADOR y programarla a las 4am.

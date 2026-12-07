@@ -394,6 +394,9 @@ public static class DependencyInjection
         services.AddScoped<Marketing.IMarketingPublishService, Marketing.MarketingPublishService>();
         services.AddScoped<Marketing.IMarketingStatusViewRecorder, Marketing.MarketingStatusViewRecorder>();
         services.AddScoped<Marketing.IMarketingChannelPublisher, Marketing.WhatsAppStatusPublisher>();
+        // ADR-0223: Facebook e Instagram por la Graph API con la pagina conectada.
+        services.AddScoped<Marketing.IMarketingChannelPublisher, Marketing.FacebookPagePublisher>();
+        services.AddScoped<Marketing.IMarketingChannelPublisher, Marketing.InstagramPublisher>();
         // ADR-0199: clasificacion con IA como paso de la importacion (la corre ImportClassifyWorker).
         services.AddScoped<DataContainers.IImportClassificationService, DataContainers.ImportClassificationService>();
         // Toolset de Inventario: el agente CONSULTA (solo lectura) items, precios y existencias.

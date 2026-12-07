@@ -1,6 +1,6 @@
 # ADR-0223 - Publicar en Facebook e Instagram desde el Estudio de contenido
 
-- Estado: Aceptado (2026-12-07). Ola 1 (conexion) implementada; olas 2 (Facebook) y 3 (Instagram) en curso.
+- Estado: Aceptado (2026-12-07). Olas 1 (conexion), 2 (Facebook) y 3 (Instagram) implementadas en `feat/marketing-meta`, sin deploy.
 - Contexto previo: ADR-0217 (Estudio de contenido, cola de publicacion por canal), ADR-0219 (vistas de estados).
 
 ## Contexto
@@ -36,9 +36,16 @@ Hechos de Meta verificados en la documentacion de la Graph API v27.0 (2026-12-07
 4. **Ritmo humano configurable por pagina** (`MetaPacing`, reglas puras): tope diario por red (3 muro / 5
    historias), separacion minima entre publicaciones de la pagina (45 min) con variacion al azar (0-10 min) y
    franja horaria en la zona del tenant (07:00-21:00). La cola reprograma, no falla.
-5. **Pausa por conexion**: manual o automatica ante errores bloqueantes de Meta (368, 190, 10, 200-299, ola 2).
-   Reconectar despausa. Desconectar es soft-delete y borra el token.
-6. **Revision humana de promesas de salud** (apagable por pagina): estado nuevo `RequiereRevision` (ola 2).
+5. **Pausa por conexion**: manual o automatica ante errores bloqueantes de Meta (368, 190, 102, 10, 200-299), con
+   aviso in-app a los Owner/Admin del tenant. Reconectar despausa. Desconectar es soft-delete y borra el token.
+6. **Errores** (`MetaErrorPolicy`): transitorios (1, 2, 4, 17, 32, 341, 613, 9007, 80001, red/5xx) se reintentan a los
+   2 y 4 minutos y fallan al tercer intento; 506 (duplicado) falla sin reintento; el resto falla solo esa publicacion.
+7. **Revision humana de promesas de salud** (apagable por pagina, `MarketingRules.DetectarPromesasSalud`): la
+   publicacion nace en `RequiereRevision`, la cola no la toma hasta "Aprobar"; "Descartar" la cancela.
+8. **Publicadores**: `FacebookPagePublisher` (feed, foto, varias fotos con attached_media, video por file_url,
+   historias de foto y de video en 3 fases) e `InstagramPublisher` (imagen, carrusel, video/Reel con sondeo de
+   `status_code`, historias, cupo de 24 h). Ambos guardan el permalink y admiten **simulacro** (arman las llamadas
+   sin enviarlas). El token solo viaja a hosts https de Meta.
 
 ## Consecuencias
 

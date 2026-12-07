@@ -1,7 +1,7 @@
 # PROGRESO - ECOREX Sistema de Tareas
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
-## 2026-12-07 - Estudio de contenido: Facebook e Instagram, ola 1 (conexion) - ADR-0223
+## 2026-12-07 - Estudio de contenido: Facebook e Instagram, olas 1-3 - ADR-0223
 
 Agente: ECOREX (Claude Opus 5.5). Rama `feat/marketing-meta` (worktree), sin deploy.
 - **Hecho**: dominio + migracion dual `AddMarketingMetaChannels` (solo ADD); `MetaAppConfig` + pagina Super Admin
@@ -11,8 +11,14 @@ Agente: ECOREX (Claude Opus 5.5). Rama `feat/marketing-meta` (worktree), sin dep
 - **Pruebas**: unitarias `MarketingMetaTests` (proof, version, errores, ritmo) y de integracion
   `MarketingMetaConnectionTests` (cifrado, aislamiento por tenant, OAuth por usuario, ajustes, soft-delete) en PG
   local; SQL Server en CI.
-- **Siguiente**: ola 2 (publicador de Facebook, politica de errores, pausa automatica, revision de salud, cola con
-  ritmo) y ola 3 (Instagram). E2E con app de Meta en modo Desarrollo cuando el usuario cargue App ID/Secret.
+- **Ola 2 (Facebook)**: `MetaErrorPolicy`, `DetectarPromesasSalud`, validacion por canal y formato,
+  `FacebookPagePublisher` (feed, fotos, video, historias), cola con pausa automatica + aviso a admins, reintento
+  2/4 min (max 3), ritmo que reprograma, 506 sin reintento, permalink, `RequiereRevision` + Aprobar, simulacro.
+- **Ola 3 (Instagram)**: `InstagramPublisher` (imagen, carrusel, Reel con sondeo, historias, cupo 24 h).
+- **UI**: bloque Publicar con pagina + formato + aviso de salud + Simular; tabla con formato, enlace y Aprobar.
+- **Pruebas**: 139 unitarias de marketing; integracion `MarketingMetaColaTests` + conexiones + modulo (13) en PG.
+- **Siguiente**: E2E con app de Meta en modo Desarrollo (el usuario carga App ID/Secret en /meta-app) y pagina de
+  prueba; primera publicacion visible solo con su OK. Integrar via ECOREX.desarrollo; deploy con OK.
 - **Bloqueos**: App Review + verificacion del negocio para clientes externos (fuera de codigo).
 
 

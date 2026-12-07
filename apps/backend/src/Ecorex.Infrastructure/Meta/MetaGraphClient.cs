@@ -31,6 +31,11 @@ public sealed class MetaGraphClient : IMetaGraphClient
         try
         {
             var absolute = Uri.TryCreate(request.Path, UriKind.Absolute, out var abs);
+            // El token solo viaja a hosts https de Meta (p.ej. upload_url de rupload.facebook.com que devuelve Meta).
+            if (absolute && (abs!.Scheme != Uri.UriSchemeHttps || !EsHostDeMeta(abs.Host)))
+            {
+                return MetaResult.Network($"Host no permitido para la Graph API: {abs!.Host}");
+            }
             var isGraph = !absolute || abs!.Host.Equals("graph.facebook.com", StringComparison.OrdinalIgnoreCase);
             var fields = new List<KeyValuePair<string, string>>();
             if (request.Fields is not null)
@@ -113,6 +118,11 @@ public sealed class MetaGraphClient : IMetaGraphClient
             return MetaResult.Network("No se pudo contactar a Meta: " + ex.Message);
         }
     }
+
+    internal static bool EsHostDeMeta(string host)
+        => host.Equals("facebook.com", StringComparison.OrdinalIgnoreCase)
+            || host.EndsWith(".facebook.com", StringComparison.OrdinalIgnoreCase)
+            || host.EndsWith(".instagram.com", StringComparison.OrdinalIgnoreCase);
 
     private static string Redact(string s)
         => System.Text.RegularExpressions.Regex.Replace(s,

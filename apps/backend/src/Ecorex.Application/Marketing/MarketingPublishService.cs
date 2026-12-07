@@ -1,5 +1,7 @@
 using Ecorex.Application.Common;
+using Ecorex.Application.Scheduling;
 using Ecorex.Domain.Entities;
+using Ecorex.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace Ecorex.Application.Marketing;
@@ -15,6 +17,13 @@ namespace Ecorex.Application.Marketing;
 ///   reintentar continua donde quedo, sin repetir lo ya publicado.
 /// - Una publicacion que quedo en Publicando (reinicio del servidor) se marca Fallida tras <see cref="StaleAfter"/>
 ///   y NO se reintenta sola: el usuario revisa el canal y decide (evita estados duplicados).
+///
+/// Facebook/Instagram (ADR-0223):
+/// - Una pagina PAUSADA no publica: sus publicaciones esperan en Programada hasta "Reanudar".
+/// - Ritmo humano (<see cref="MetaPacing"/>): si la publicacion vence fuera de franja, sobre el tope diario o muy
+///   pegada a la anterior, se REPROGRAMA (no falla) y queda en la bitacora.
+/// - Error bloqueante (bloqueo, token, permisos): pausa la pagina y avisa a los administradores del tenant.
+///   Transitorio: reintento automatico con espera creciente (max 3 intentos). Duplicado (506): falla sin reintento.
 /// </summary>
 public sealed class MarketingPublishService : IMarketingPublishService
 {
@@ -35,12 +44,17 @@ public sealed class MarketingPublishService : IMarketingPublishService
         _clock = clock;
     }
 
+    /// <summary>Variacion aleatoria del ritmo: entero en [0, max]. Reemplazable en pruebas.</summary>
+    public Func<int, int> Azar { get; set; } = max => Random.Shared.Next(0, max + 1);
+
     public async Task<IReadOnlyList<Guid>> FindTenantsWithDueAsync(DateTimeOffset nowUtc, CancellationToken ct = default)
     {
         // Barrido de PLATAFORMA: solo ids de tenant; el trabajo real corre con el tenant ambiente.
         var stale = nowUtc - StaleAfter;
+        var pausadas = _db.MarketingMetaConnections.IgnoreQueryFilters().Where(c => c.PausedAtUtc != null).Select(c => c.Id);
         return await _db.MarketingPublications.IgnoreQueryFilters().AsNoTracking()
-            .Where(x => (x.Status == MarketingPublicationStatus.Programada && x.ScheduledAtUtc <= nowUtc)
+            .Where(x => (x.Status == MarketingPublicationStatus.Programada && x.ScheduledAtUtc <= nowUtc
+                    && (x.MetaConnectionId == null || !pausadas.Contains(x.MetaConnectionId.Value)))
                 || (x.Status == MarketingPublicationStatus.Publicando && x.UltimoIntentoAtUtc < stale))
             .Select(x => x.TenantId).Distinct().ToListAsync(ct);
     }
@@ -64,9 +78,11 @@ public sealed class MarketingPublishService : IMarketingPublishService
         }
         if (colgadas.Count > 0) { await SaveAsync(ct); }
 
-        // 2) Vencidas, en orden de fecha.
+        // 2) Vencidas, en orden de fecha (las de paginas pausadas esperan).
+        var pausadas = _db.MarketingMetaConnections.Where(c => c.PausedAtUtc != null).Select(c => c.Id);
         var ids = await _db.MarketingPublications.AsNoTracking()
-            .Where(x => x.Status == MarketingPublicationStatus.Programada && x.ScheduledAtUtc <= nowUtc)
+            .Where(x => x.Status == MarketingPublicationStatus.Programada && x.ScheduledAtUtc <= nowUtc
+                && (x.MetaConnectionId == null || !pausadas.Contains(x.MetaConnectionId.Value)))
             .OrderBy(x => x.ScheduledAtUtc).Select(x => x.Id).Take(BatchCap).ToListAsync(ct);
         foreach (var id in ids)
         {
@@ -76,10 +92,63 @@ public sealed class MarketingPublishService : IMarketingPublishService
         return procesadas;
     }
 
+    public async Task<MarketingSimulacion> SimularAsync(ProgramarPublicacionRequest req, CancellationToken ct = default)
+    {
+        if (!MarketingRules.EsMeta(req.Channel)) { return new(false, "El simulacro esta disponible para Facebook e Instagram.", null); }
+        var post = await _db.MarketingPosts.AsNoTracking().FirstOrDefaultAsync(x => x.Id == req.PostId, ct);
+        if (post is null) { return new(false, "La pieza no existe.", null); }
+        if (req.MetaConnectionId is not Guid connId) { return new(false, "Elige la pagina conectada.", null); }
+
+        var medios = await MediosAsync(post.Id, ct);
+        var texto = MarketingRules.ComponerTexto(MarketingService.Clip(req.TextoCanal, 4000) ?? post.Texto, post.Hashtags, post.Enlace);
+        var error = MarketingRules.ValidarParaCanal(req.Channel, req.Formato, texto, medios);
+        if (error is not null) { return new(false, error, null); }
+        var publisher = _publishers.FirstOrDefault(p => p.Channel == req.Channel);
+        if (publisher is null) { return new(false, $"{MarketingRules.Etiqueta(req.Channel)} aun no tiene publicador en este servidor.", null); }
+
+        var r = await publisher.PublishAsync(new MarketingPublishRequest(Guid.Empty, req.Channel, null, texto, post.ColorFondo, medios, 0,
+            connId, req.Formato, Simular: true), ct);
+        var salud = MarketingRules.DetectarPromesasSalud(texto);
+        var detalle = r.Detalle;
+        if (salud.Count > 0)
+        {
+            detalle = $"Revision de salud: el texto menciona {string.Join(", ", salud)}.\n{detalle}";
+        }
+        return new(r.Ok, r.Error, detalle);
+    }
+
     private async Task<bool> ProcesarAsync(Guid tenantId, Guid publicationId, CancellationToken ct)
     {
         var pub = await _db.MarketingPublications.FirstOrDefaultAsync(x => x.Id == publicationId, ct);
         if (pub is null || pub.Status != MarketingPublicationStatus.Programada) { return false; }
+
+        // Facebook/Instagram: la pagina debe seguir conectada y sin pausa; luego el ritmo humano.
+        if (MarketingRules.EsMeta(pub.Channel))
+        {
+            var conn = pub.MetaConnectionId is Guid cid
+                ? await _db.MarketingMetaConnections.AsNoTracking().FirstOrDefaultAsync(c => c.Id == cid, ct)
+                : null;
+            if (conn is null)
+            {
+                pub.Status = MarketingPublicationStatus.Fallida;
+                pub.Error = "La pagina de Facebook/Instagram ya no esta conectada. Conectala de nuevo y reprograma.";
+                await RecalcularPiezaAsync(tenantId, pub, "fallo", $"{MarketingRules.Etiqueta(pub.Channel)}: {pub.Error}", ct);
+                await SaveAsync(ct);
+                return true;
+            }
+            if (conn.PausedAtUtc is not null) { return false; }
+            var hueco = await HuecoAsync(pub, conn, tenantId, ct);
+            if (hueco is DateTimeOffset h)
+            {
+                pub.ScheduledAtUtc = h;
+                var tz = await ZonaAsync(tenantId, ct);
+                AddEvento(tenantId, pub.PostId, "ritmo",
+                    $"{MarketingRules.Etiqueta(pub.Channel)}: reprogramada por ritmo de publicacion para {TimeZoneInfo.ConvertTime(h, tz):yyyy-MM-dd HH:mm}.");
+                try { await _db.SaveChangesAsync(ct); }
+                catch (DbUpdateConcurrencyException) { /* otro ciclo o un usuario la cambio */ }
+                return false;
+            }
+        }
 
         // Tomar la publicacion (concurrencia optimista sobre Version).
         pub.Status = MarketingPublicationStatus.Publicando;
@@ -103,15 +172,11 @@ public sealed class MarketingPublishService : IMarketingPublishService
             return true;
         }
 
-        var medios = await (from pa in _db.MarketingPostAssets.AsNoTracking()
-                            join a in _db.MarketingAssets.AsNoTracking() on pa.AssetId equals a.Id
-                            where pa.PostId == post.Id
-                            orderby pa.Orden
-                            select new MarketingPublishItem(a.Kind, a.StoredFileId, a.FileName, a.MimeType, a.SizeBytes)).ToListAsync(ct);
+        var medios = await MediosAsync(post.Id, ct);
         var texto = MarketingRules.ComponerTexto(pub.TextoCanal ?? post.Texto, post.Hashtags, post.Enlace);
 
         MarketingPublishResult result;
-        var error = MarketingRules.ValidarParaCanal(pub.Channel, texto, medios);
+        var error = MarketingRules.ValidarParaCanal(pub.Channel, pub.Formato, texto, medios);
         var publisher = _publishers.FirstOrDefault(p => p.Channel == pub.Channel);
         if (error is not null)
         {
@@ -127,11 +192,12 @@ public sealed class MarketingPublishService : IMarketingPublishService
             try
             {
                 result = await publisher.PublishAsync(new MarketingPublishRequest(pub.Id, pub.Channel, pub.WhatsAppLineId, texto,
-                    post.ColorFondo, medios, pub.PartesPublicadas), ct);
+                    post.ColorFondo, medios, pub.PartesPublicadas, pub.MetaConnectionId, pub.Formato), ct);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                result = new MarketingPublishResult(false, pub.PartesPublicadas, Array.Empty<string>(), "Error inesperado del canal: " + ex.Message);
+                result = new MarketingPublishResult(false, pub.PartesPublicadas, Array.Empty<string>(), "Error inesperado del canal: " + ex.Message,
+                    ErrorKind: PublishErrorKind.Transitorio);
             }
         }
 
@@ -141,23 +207,120 @@ public sealed class MarketingPublishService : IMarketingPublishService
             var todos = string.IsNullOrWhiteSpace(pub.ExternalIds) ? result.ExternalIds : pub.ExternalIds.Split(',').Concat(result.ExternalIds);
             pub.ExternalIds = MarketingService.Clip(string.Join(',', todos.Where(s => !string.IsNullOrWhiteSpace(s))), 1000);
         }
+        var canal = MarketingRules.Etiqueta(pub.Channel);
         if (result.Ok)
         {
             pub.Status = MarketingPublicationStatus.Publicada;
             pub.PublicadaAtUtc = _clock.GetUtcNow();
             pub.Error = null;
+            pub.Permalink = MarketingService.Clip(result.Permalink, 500) ?? pub.Permalink;
             await RecalcularPiezaAsync(tenantId, pub, "publicada",
-                $"{MarketingRules.Etiqueta(pub.Channel)}: publicada ({Math.Max(1, pub.PartesPublicadas)} parte(s)).", ct);
+                $"{canal}: publicada ({Math.Max(1, pub.PartesPublicadas)} parte(s))." + (pub.Permalink is null ? string.Empty : " " + pub.Permalink), ct);
+        }
+        else if (MarketingRules.EsMeta(pub.Channel) && result.ErrorKind == PublishErrorKind.Transitorio
+            && pub.Intentos < MetaErrorPolicy.MaxIntentosTransitorios)
+        {
+            // Reintento automatico con espera creciente; la pieza sigue Programado.
+            var cuando = _clock.GetUtcNow() + MetaErrorPolicy.Espera(pub.Intentos);
+            pub.Status = MarketingPublicationStatus.Programada;
+            pub.ScheduledAtUtc = cuando;
+            pub.Error = MarketingService.Clip(
+                $"Reintento automatico {pub.Intentos + 1} de {MetaErrorPolicy.MaxIntentosTransitorios}. {MetaErrorPolicy.Explicar(PublishErrorKind.Transitorio)} {result.Error}", 1000);
+            var tz = await ZonaAsync(tenantId, ct);
+            AddEvento(tenantId, pub.PostId, "reintento",
+                $"{canal}: {result.Error} Se reintenta a las {TimeZoneInfo.ConvertTime(cuando, tz):HH:mm}.");
         }
         else
         {
+            var prefijo = MarketingRules.EsMeta(pub.Channel) && result.ErrorKind is PublishErrorKind.Bloqueante or PublishErrorKind.Duplicado
+                ? MetaErrorPolicy.Explicar(result.ErrorKind.Value) + " "
+                : string.Empty;
             pub.Status = MarketingPublicationStatus.Fallida;
-            pub.Error = MarketingService.Clip(result.Error ?? "El canal no publico la pieza.", 1000);
-            await RecalcularPiezaAsync(tenantId, pub, "fallo", $"{MarketingRules.Etiqueta(pub.Channel)}: {pub.Error}", ct);
+            pub.Error = MarketingService.Clip(prefijo + (result.Error ?? "El canal no publico la pieza."), 1000);
+            await RecalcularPiezaAsync(tenantId, pub, "fallo", $"{canal}: {pub.Error}", ct);
+            if (result.ErrorKind == PublishErrorKind.Bloqueante && pub.MetaConnectionId is Guid connId)
+            {
+                await PausarConexionAsync(tenantId, connId, $"{canal}: {result.Error}", ct);
+            }
         }
         await SaveAsync(ct);
         return true;
     }
+
+    /// <summary>Proximo hueco permitido por el ritmo de la pagina, o null si se puede publicar ya.</summary>
+    private async Task<DateTimeOffset?> HuecoAsync(MarketingPublication pub, MarketingMetaConnection conn, Guid tenantId, CancellationToken ct)
+    {
+        var ahora = _clock.GetUtcNow();
+        var desde = ahora.AddHours(-48);
+        var recientes = await _db.MarketingPublications.AsNoTracking()
+            .Where(x => x.MetaConnectionId == conn.Id && x.Id != pub.Id
+                && ((x.Status == MarketingPublicationStatus.Publicada && x.PublicadaAtUtc >= desde)
+                    || x.Status == MarketingPublicationStatus.Publicando))
+            .Select(x => new { x.Channel, x.Formato, x.PublicadaAtUtc, x.UltimoIntentoAtUtc, x.ScheduledAtUtc })
+            .ToListAsync(ct);
+        var hechas = recientes
+            .Select(x => new MetaPacing.Hecha(x.PublicadaAtUtc ?? x.UltimoIntentoAtUtc ?? x.ScheduledAtUtc, x.Channel,
+                x.Formato ?? MarketingPublicationFormat.Feed))
+            .ToList();
+        var tz = await ZonaAsync(tenantId, ct);
+        return MetaPacing.SiguienteHueco(ahora, tz, MetaPacing.Ajustes.De(conn), pub.Channel, pub.Formato ?? MarketingPublicationFormat.Feed,
+            hechas, Azar);
+    }
+
+    /// <summary>Pausa la pagina por un error bloqueante de Meta y avisa a los administradores del tenant (mismo SaveChanges).</summary>
+    private async Task PausarConexionAsync(Guid tenantId, Guid connId, string motivo, CancellationToken ct)
+    {
+        var conn = await _db.MarketingMetaConnections.FirstOrDefaultAsync(c => c.Id == connId, ct);
+        if (conn is null || conn.PausedAtUtc is not null) { return; }
+        var ahora = _clock.GetUtcNow();
+        var tz = await ZonaAsync(tenantId, ct);
+        conn.PausedAtUtc = ahora;
+        conn.PausedReason = MarketingService.Clip($"Pausada automaticamente el {TimeZoneInfo.ConvertTime(ahora, tz):yyyy-MM-dd HH:mm}. {motivo}", 1000);
+
+        var admins = await _db.TenantUsers.AsNoTracking()
+            .Where(u => (u.TenantRole == TenantRole.Owner || u.TenantRole == TenantRole.Admin) && u.Status == PlatformUserStatus.Active)
+            .Select(u => u.Id).ToListAsync(ct);
+        foreach (var adminId in admins)
+        {
+            _db.Notifications.Add(new Notification
+            {
+                TenantId = tenantId,
+                RecipientTenantUserId = adminId,
+                Kind = NotificationKind.General,
+                Title = MarketingService.Clip($"Pagina pausada: {conn.PageName}", 200)!,
+                Body = MarketingService.Clip($"{MetaErrorPolicy.Explicar(PublishErrorKind.Bloqueante)} Detalle: {motivo}", 1000)!,
+                LinkRoute = "/marketing?tab=conexiones",
+                ActorName = "Cola de publicacion"
+            });
+        }
+    }
+
+    private async Task<List<MarketingPublishItem>> MediosAsync(Guid postId, CancellationToken ct)
+        => await (from pa in _db.MarketingPostAssets.AsNoTracking()
+                  join a in _db.MarketingAssets.AsNoTracking() on pa.AssetId equals a.Id
+                  where pa.PostId == postId
+                  orderby pa.Orden
+                  select new MarketingPublishItem(a.Kind, a.StoredFileId, a.FileName, a.MimeType, a.SizeBytes)).ToListAsync(ct);
+
+    private TimeZoneInfo? _zona;
+
+    private async Task<TimeZoneInfo> ZonaAsync(Guid tenantId, CancellationToken ct)
+    {
+        if (_zona is not null) { return _zona; }
+        var tzId = await _db.Tenants.AsNoTracking().Where(x => x.Id == tenantId).Select(x => x.TimeZoneId).FirstOrDefaultAsync(ct);
+        _zona = ScheduledJobRecurrence.ResolveTimeZone(tzId);
+        return _zona;
+    }
+
+    private void AddEvento(Guid tenantId, Guid postId, string tipo, string detalle)
+        => _db.MarketingPostEvents.Add(new MarketingPostEvent
+        {
+            TenantId = tenantId,
+            PostId = postId,
+            Tipo = tipo,
+            Detalle = MarketingService.Clip(detalle, 1000),
+            ActorNombre = "Cola de publicacion"
+        });
 
     /// <summary>Recalcula el estado de la pieza con su cola (incluido el cambio en memoria de <paramref name="cambiada"/>) y deja bitacora.</summary>
     private async Task RecalcularPiezaAsync(Guid tenantId, MarketingPublication cambiada, string tipo, string? detalle, CancellationToken ct)
@@ -184,8 +347,8 @@ public sealed class MarketingPublishService : IMarketingPublishService
     }
 
     /// <summary>
-    /// Guarda; si la pieza cambio en paralelo (un usuario la edito), recarga sus valores de BD y reintenta una vez:
-    /// el resultado de la publicacion (lo importante) nunca se pierde.
+    /// Guarda; si la pieza o la pagina cambiaron en paralelo (un usuario las edito), recarga sus valores de BD,
+    /// reaplica lo que decidio la cola y reintenta una vez: el resultado de la publicacion nunca se pierde.
     /// </summary>
     private async Task SaveAsync(CancellationToken ct)
     {
@@ -205,6 +368,15 @@ public sealed class MarketingPublishService : IMarketingPublishService
                     if (entry.State == EntityState.Detached) { continue; }
                     post.Status = status;
                     post.PublicadoAt = publicadoAt;
+                }
+                else if (entry.Entity is MarketingMetaConnection conn)
+                {
+                    var pausedAt = conn.PausedAtUtc;
+                    var reason = conn.PausedReason;
+                    await entry.ReloadAsync(ct);
+                    if (entry.State == EntityState.Detached) { continue; }
+                    conn.PausedAtUtc = pausedAt;
+                    conn.PausedReason = reason;
                 }
             }
             await _db.SaveChangesAsync(ct);

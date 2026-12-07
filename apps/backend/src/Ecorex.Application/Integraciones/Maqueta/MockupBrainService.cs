@@ -11,8 +11,9 @@ using Microsoft.EntityFrameworkCore;
 namespace Ecorex.Application.Integraciones.Maqueta;
 
 /// <summary>Nota en la lista del cerebro.</summary>
+/// <param name="Folder">Carpeta de la nota (v0.16.450); null = raiz.</param>
 public sealed record MockupNoteSummaryDto(
-    Guid Id, string Title, string Snippet, DateTimeOffset UpdatedAt, string? UpdatedByName, int OutLinks, int BackLinks);
+    Guid Id, string Title, string Snippet, DateTimeOffset UpdatedAt, string? UpdatedByName, int OutLinks, int BackLinks, string? Folder = null);
 
 /// <summary>Enlace saliente de una nota, ya resuelto (si el destino existe).</summary>
 /// <param name="Exists">La nota/tarjeta existe. Para pantallas siempre true (la UI valida contra la version).</param>
@@ -25,7 +26,7 @@ public sealed record MockupNoteRefDto(Guid Id, string Title, string Snippet);
 public sealed record MockupNoteDto(
     Guid Id, string Title, string Body, long Version, Guid? AuthorTenantUserId, string? AuthorName, string? UpdatedByName,
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, string? ImportedFrom,
-    IReadOnlyList<MockupNoteLinkDto> Links, IReadOnlyList<MockupNoteRefDto> Backlinks);
+    IReadOnlyList<MockupNoteLinkDto> Links, IReadOnlyList<MockupNoteRefDto> Backlinks, string? Folder = null);
 
 /// <summary>Nodo del grafo. Id = "{tipo}:{llave}" (nota por id; el resto por llave).</summary>
 /// <param name="Kind">note | page | task | tag | missing (nota enlazada que aun no existe).</param>
@@ -38,8 +39,10 @@ public sealed record MockupBrainGraphDto(IReadOnlyList<MockupBrainNodeDto> Nodes
 /// <summary>Resultado de importar un vault de Obsidian.</summary>
 /// <param name="AssetsCreated">Adjuntos (imagenes/PDF) guardados en el gestor de archivos (ola 3b).</param>
 /// <param name="AssetsSkipped">Adjuntos omitidos porque ya existia uno con el mismo nombre (sin "sobrescribir").</param>
+/// <param name="Relocated">Notas que ya existian SIN carpeta y se ubicaron en la carpeta del vault (aun sin "sobrescribir").</param>
+/// <param name="Folders">Carpetas del cerebro creadas por la importacion (v0.16.450).</param>
 public sealed record MockupBrainImportResult(int Created, int Updated, int Skipped, int IgnoredFiles, int Links, IReadOnlyList<string> Warnings,
-    int AssetsCreated = 0, int AssetsSkipped = 0);
+    int AssetsCreated = 0, int AssetsSkipped = 0, int Relocated = 0, int Folders = 0);
 
 /// <summary>Nota archivada (papelera del cerebro, v0.16.352).</summary>
 /// <param name="ArchivedByName">Quien la archivo (ultimo nombre que la toco).</param>
@@ -65,8 +68,9 @@ public interface IMockupBrainService
     /// leida (conflicto si otro la cambio). Si el titulo cambia, reescribe los <c>[[...]]</c> de las demas notas que
     /// apuntaban a ella.
     /// </summary>
+    /// <param name="folder">Carpeta de la nota NUEVA (null = raiz). Al actualizar se ignora: para mover usa <see cref="MoveNoteAsync"/>.</param>
     Task<TaskCoreResult<MockupNoteDto>> SaveNoteAsync(string slug, Guid? id, string title, string body, long? expectedVersion,
-        McpActor actor, CancellationToken ct = default);
+        McpActor actor, CancellationToken ct = default, string? folder = null);
 
     Task<TaskCoreResult<bool>> ArchiveNoteAsync(string slug, Guid id, McpActor actor, CancellationToken ct = default);
 
@@ -84,8 +88,9 @@ public interface IMockupBrainService
     Task<IReadOnlyList<MockupBrainAssetDto>> ListAssetsAsync(string slug, bool withUsage = false, CancellationToken ct = default);
 
     /// <summary>Sube un adjunto (imagen o PDF, max 10 MB, firma verificada). Si el nombre existe, se numera.</summary>
+    /// <param name="folder">Carpeta donde queda el adjunto (la de la nota abierta; null = raiz).</param>
     Task<TaskCoreResult<MockupBrainAssetDto>> UploadAssetAsync(string slug, string fileName, byte[] content, McpActor actor,
-        CancellationToken ct = default);
+        CancellationToken ct = default, string? folder = null);
 
     /// <summary>
     /// Borra un adjunto del proyecto (binario + registro del gestor de archivos, sin papelera). Solo Owner/Admin y queda
@@ -107,6 +112,27 @@ public interface IMockupBrainService
     /// vuelve como "Titulo (restaurada)".
     /// </summary>
     Task<TaskCoreResult<MockupNoteDto>> RestoreNoteAsync(string slug, Guid id, McpActor actor, CancellationToken ct = default);
+
+    // ---- carpetas (v0.16.450): arbol tipo Obsidian. Escribe cualquier usuario del tenant (como las notas).
+
+    /// <summary>Carpetas del cerebro (todas, incluidas las vacias) con cuantas notas activas tiene cada una.</summary>
+    Task<IReadOnlyList<BrainFolderDto>> ListFoldersAsync(string slug, CancellationToken ct = default);
+
+    /// <summary>Crea la carpeta y sus ancestros (idempotente: si ya existe la devuelve).</summary>
+    Task<TaskCoreResult<BrainFolderDto>> CreateFolderAsync(string slug, string path, McpActor actor, CancellationToken ct = default);
+
+    /// <summary>Mueve la nota a otra carpeta (null o vacio = raiz). Crea la carpeta destino si no existe.</summary>
+    Task<TaskCoreResult<MockupNoteDto>> MoveNoteAsync(string slug, Guid id, string? folder, McpActor actor, CancellationToken ct = default);
+
+    /// <summary>
+    /// Renombra o mueve una carpeta con todo su contenido (subcarpetas, notas y adjuntos): <paramref name="newPath"/> es la
+    /// ruta completa nueva ("A/Nuevo" renombra; "B/Capa 1" la mueve dentro de B; "Capa 1" la sube a la raiz).
+    /// Devuelve la ruta final.
+    /// </summary>
+    Task<TaskCoreResult<string>> MoveFolderAsync(string slug, string path, string newPath, McpActor actor, CancellationToken ct = default);
+
+    /// <summary>Borra una carpeta VACIA (sin notas activas ni adjuntos en ella o en sus subcarpetas) y sus subcarpetas vacias.</summary>
+    Task<TaskCoreResult<bool>> DeleteFolderAsync(string slug, string path, McpActor actor, CancellationToken ct = default);
 }
 
 public sealed class MockupBrainService : IMockupBrainService
@@ -150,13 +176,13 @@ public sealed class MockupBrainService : IMockupBrainService
         var notes = await query
             .OrderByDescending(n => n.UpdatedAt ?? n.CreatedAt)
             .Take(MaxNotesPerProject)
-            .Select(n => new { n.Id, n.Title, n.TitleKey, n.Body, n.CreatedAt, n.UpdatedAt, n.UpdatedByName, n.AuthorName })
+            .Select(n => new { n.Id, n.Title, n.TitleKey, n.Body, n.CreatedAt, n.UpdatedAt, n.UpdatedByName, n.AuthorName, n.Folder })
             .ToListAsync(ct);
 
         var counts = await LinkCountsAsync(brain.Id, ct);
         return notes.Select(n => new MockupNoteSummaryDto(
                 n.Id, n.Title, MockupBrainLinks.Snippet(n.Body), n.UpdatedAt ?? n.CreatedAt, n.UpdatedByName ?? n.AuthorName,
-                counts.Out.GetValueOrDefault(n.Id), counts.Back.GetValueOrDefault(n.TitleKey)))
+                counts.Out.GetValueOrDefault(n.Id), counts.Back.GetValueOrDefault(n.TitleKey), n.Folder))
             .ToList();
     }
 
@@ -249,7 +275,7 @@ public sealed class MockupBrainService : IMockupBrainService
     // ------------------------------------------------------------------ escritura
 
     public async Task<TaskCoreResult<MockupNoteDto>> SaveNoteAsync(string slug, Guid? id, string title, string body, long? expectedVersion,
-        McpActor actor, CancellationToken ct = default)
+        McpActor actor, CancellationToken ct = default, string? folder = null)
     {
         var brain = await FindBrainAsync(slug, ct);
         if (brain is null) { return TaskCoreResult<MockupNoteDto>.NotFound($"No existe el cerebro '{slug}'."); }
@@ -288,6 +314,11 @@ public sealed class MockupBrainService : IMockupBrainService
         {
             var total = await _db.MockupNotes.CountAsync(n => n.BrainId == brain.Id, ct);
             if (total >= MaxNotesPerProject) { return TaskCoreResult<MockupNoteDto>.Invalid($"El cerebro ya tiene {MaxNotesPerProject:N0} notas (tope)."); }
+            var (cleanFolder, folderError) = BrainFolderPaths.Normalize(folder);
+            if (folderError is not null) { return TaskCoreResult<MockupNoteDto>.Invalid(folderError); }
+            var folders = await LoadFoldersAsync(brain.Id, ct);
+            var canonical = EnsureFolder(folders, brain.Id, actor.TenantId, cleanFolder);
+            if (folders.Count > BrainFolderPaths.MaxFoldersPerBrain) { return TaskCoreResult<MockupNoteDto>.Invalid(TooManyFolders); }
             note = new MockupNote
             {
                 TenantId = actor.TenantId,
@@ -297,7 +328,8 @@ public sealed class MockupBrainService : IMockupBrainService
                 Body = cleanBody,
                 AuthorTenantUserId = actor.TenantUserId,
                 AuthorName = userName,
-                UpdatedByName = userName
+                UpdatedByName = userName,
+                Folder = canonical
             };
             _db.MockupNotes.Add(note);
         }
@@ -328,7 +360,7 @@ public sealed class MockupBrainService : IMockupBrainService
 
         _audit.Write(actor.PlatformUserId, id is null ? "maqueta.nota.create" : "maqueta.nota.update", nameof(MockupNote), note.Id,
             previousValue: oldKey is null ? null : new { titulo = oldKey },
-            newValue: new { cerebro = brain.Slug, note.Title, caracteres = note.Body.Length, notasRenombradas = renamed },
+            newValue: new { cerebro = brain.Slug, note.Title, carpeta = note.Folder, caracteres = note.Body.Length, notasRenombradas = renamed },
             tenantId: actor.TenantId, reason: AuditReason);
         try
         {
@@ -400,18 +432,40 @@ public sealed class MockupBrainService : IMockupBrainService
             return TaskCoreResult<MockupBrainImportResult>.Invalid($"La importacion superaria el tope de {MaxNotesPerProject:N0} notas del cerebro.");
         }
 
-        int created = 0, updated = 0, skipped = 0, links = 0;
+        // v0.16.450: las carpetas del vault se conservan (antes se perdian y todo quedaba suelto en la raiz).
+        var folders = await LoadFoldersAsync(brain.Id, ct);
+        var foldersBefore = folders.Count;
+        foreach (var dir in read.Folders ?? Array.Empty<string>()) { EnsureFolder(folders, brain.Id, actor.TenantId, dir); }
+
+        int created = 0, updated = 0, skipped = 0, relocated = 0, links = 0;
         foreach (var v in read.Notes)
         {
             var key = MockupBrainLinks.NormalizeTitle(v.Title);
+            var folder = EnsureFolder(folders, brain.Id, actor.TenantId, v.Folder);
             MockupNote note;
             if (byKey.TryGetValue(key, out var current))
             {
-                if (!overwrite) { skipped++; continue; }
+                if (!overwrite)
+                {
+                    // Sin sobrescribir no se toca el contenido, pero una nota que quedo suelta (sin carpeta, p. ej. de una
+                    // importacion anterior a las carpetas) se ubica en la carpeta que trae el vault.
+                    if (current.Folder is null && folder is not null)
+                    {
+                        current.Folder = folder;
+                        current.UpdatedByName = userName;
+                        relocated++;
+                    }
+                    else
+                    {
+                        skipped++;
+                    }
+                    continue;
+                }
                 note = current;
                 note.Body = v.Body;
                 note.UpdatedByName = userName;
                 note.ImportedFrom = v.Path;
+                note.Folder = folder;
                 updated++;
             }
             else
@@ -426,7 +480,8 @@ public sealed class MockupBrainService : IMockupBrainService
                     AuthorTenantUserId = actor.TenantUserId,
                     AuthorName = userName,
                     UpdatedByName = userName,
-                    ImportedFrom = v.Path
+                    ImportedFrom = v.Path,
+                    Folder = folder
                 };
                 _db.MockupNotes.Add(note);
                 byKey[key] = note;
@@ -435,12 +490,18 @@ public sealed class MockupBrainService : IMockupBrainService
             links += await ReplaceLinksAsync(note, brain.Id, ct);
         }
 
+        // Carpeta (canonica) de cada adjunto: se crea en la MISMA transaccion que las notas.
+        var assetFolders = read.Assets.Select(a => EnsureFolder(folders, brain.Id, actor.TenantId, a.Folder)).ToList();
+        if (folders.Count > BrainFolderPaths.MaxFoldersPerBrain) { return TaskCoreResult<MockupBrainImportResult>.Invalid(TooManyFolders); }
+        var foldersCreated = folders.Count - foldersBefore;
+
         _audit.Write(actor.PlatformUserId, "maqueta.nota.import", nameof(Brain), brain.Id,
-            previousValue: null, newValue: new { cerebro = brain.Slug, created, updated, skipped, ignorados = read.IgnoredFiles, overwrite },
+            previousValue: null,
+            newValue: new { cerebro = brain.Slug, created, updated, skipped, relocated, carpetas = foldersCreated, ignorados = read.IgnoredFiles, overwrite },
             tenantId: actor.TenantId, reason: AuditReason);
         try
         {
-            // Un solo SaveChanges = una transaccion: o entra todo el vault o nada.
+            // Un solo SaveChanges = una transaccion: o entra todo el vault (notas + carpetas) o nada.
             await _db.SaveChangesAsync(ct);
         }
         catch (DbUpdateException)
@@ -450,22 +511,36 @@ public sealed class MockupBrainService : IMockupBrainService
 
         // Ola 3b: adjuntos al gestor de archivos DESPUES de confirmar las notas (el binario no participa de la
         // transaccion de BD). Si uno falla, las notas quedan y la imagen se ve como "no encontrada": se avisa.
+        // v0.16.450: el adjunto guarda su carpeta en Ref2 (Id estable de la carpeta), asi dos archivos con el mismo
+        // nombre en carpetas distintas ya no chocan.
         int assetsCreated = 0, assetsSkipped = 0;
         if (read.Assets.Count > 0)
         {
-            var current = (await _files.ListAsync(MockupBrainAssets.Module, brain.Id.ToString(), null, ct))
-                .GroupBy(f => f.FileName, StringComparer.OrdinalIgnoreCase)
-                .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.OrdinalIgnoreCase);
-            foreach (var asset in read.Assets)
+            var current = (await _files.ListAsync(MockupBrainAssets.Module, brain.Id.ToString(), null, ct)).ToList();
+            var rootNamesInVault = read.Assets.Where((a, i) => assetFolders[i] is null)
+                .Select(a => a.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            for (var i = 0; i < read.Assets.Count; i++)
             {
-                if (current.TryGetValue(asset.Name, out var olds))
+                var asset = read.Assets[i];
+                var folderRef = FolderRef(folders, assetFolders[i]);
+                // Mismo archivo logico: mismo nombre en la misma carpeta. Un adjunto viejo SIN carpeta con ese nombre
+                // tambien cuenta (lo subio una importacion anterior a las carpetas) si el vault no trae uno en la raiz.
+                var olds = current.Where(f => string.Equals(f.FileName, asset.Name, StringComparison.OrdinalIgnoreCase)
+                        && (string.Equals(f.Ref2, folderRef, StringComparison.Ordinal)
+                            || (f.Ref2 is null && folderRef is not null && !rootNamesInVault.Contains(asset.Name))))
+                    .ToList();
+                if (olds.Count > 0)
                 {
                     if (!overwrite) { assetsSkipped++; continue; }
-                    foreach (var old in olds) { await _files.DeleteAsync(old.Id, ct); }
+                    foreach (var old in olds)
+                    {
+                        await _files.DeleteAsync(old.Id, ct);
+                        current.Remove(old);
+                    }
                 }
                 try
                 {
-                    await _files.SaveAsync(new FileStorageSaveRequest(MockupBrainAssets.Module, brain.Id.ToString(), null, asset.Name,
+                    await _files.SaveAsync(new FileStorageSaveRequest(MockupBrainAssets.Module, brain.Id.ToString(), folderRef, asset.Name,
                         asset.ContentType, asset.Content), ct);
                     assetsCreated++;
                 }
@@ -481,7 +556,7 @@ public sealed class MockupBrainService : IMockupBrainService
         }
 
         return TaskCoreResult<MockupBrainImportResult>.Ok(new MockupBrainImportResult(created, updated, skipped, read.IgnoredFiles, links, warnings,
-            assetsCreated, assetsSkipped));
+            assetsCreated, assetsSkipped, relocated, foldersCreated));
     }
 
     public async Task<IReadOnlyList<MockupBrainAssetDto>> ListAssetsAsync(string slug, bool withUsage = false, CancellationToken ct = default)
@@ -508,13 +583,16 @@ public sealed class MockupBrainService : IMockupBrainService
             }
         }
 
+        var folderPaths = await FolderPathsByRefAsync(brain.Id, ct);
         return files
             .Where(f => MockupBrainAssets.ContentTypeFor(f.FileName) is not null)
-            .OrderBy(f => f.FileName, StringComparer.OrdinalIgnoreCase)
             .Select(f => new MockupBrainAssetDto(f.Id, f.FileName, MockupBrainAssets.ContentTypeFor(f.FileName)!, f.SizeBytes, f.Url,
                 withUsage
                     ? (usage.TryGetValue(MockupBrainAssets.Key(f.FileName), out var used) ? used.OrderBy(t => t, StringComparer.OrdinalIgnoreCase).ToList() : new List<string>())
-                    : null))
+                    : null,
+                f.Ref2 is not null && folderPaths.TryGetValue(f.Ref2, out var folderPath) ? folderPath : null))
+            .OrderBy(a => a.Folder ?? string.Empty, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(a => a.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
     }
 
@@ -539,7 +617,7 @@ public sealed class MockupBrainService : IMockupBrainService
     }
 
     public async Task<TaskCoreResult<MockupBrainAssetDto>> UploadAssetAsync(string slug, string fileName, byte[] content, McpActor actor,
-        CancellationToken ct = default)
+        CancellationToken ct = default, string? folder = null)
     {
         var brain = await FindBrainAsync(slug, ct);
         if (brain is null) { return TaskCoreResult<MockupBrainAssetDto>.NotFound($"No existe el cerebro '{slug}'."); }
@@ -561,15 +639,26 @@ public sealed class MockupBrainService : IMockupBrainService
             return TaskCoreResult<MockupBrainAssetDto>.Invalid("El contenido del archivo no corresponde a su extension.");
         }
 
+        var (cleanFolder, folderError) = BrainFolderPaths.Normalize(folder);
+        if (folderError is not null) { return TaskCoreResult<MockupBrainAssetDto>.Invalid(folderError); }
+        // La carpeta (y sus ancestros) se confirma ANTES de subir el binario: el adjunto la referencia por Id.
+        var folders = await LoadFoldersAsync(brain.Id, ct);
+        var canonical = EnsureFolder(folders, brain.Id, actor.TenantId, cleanFolder);
+        if (folders.Count > BrainFolderPaths.MaxFoldersPerBrain) { return TaskCoreResult<MockupBrainAssetDto>.Invalid(TooManyFolders); }
+        await _db.SaveChangesAsync(ct);
+        var folderRef = FolderRef(folders, canonical);
+
+        // El nombre se numera solo si ya existe en la MISMA carpeta.
         var taken = (await _files.ListAsync(MockupBrainAssets.Module, brain.Id.ToString(), null, ct))
+            .Where(f => string.Equals(f.Ref2, folderRef, StringComparison.Ordinal))
             .Select(f => f.FileName).ToHashSet(StringComparer.OrdinalIgnoreCase);
         name = MockupBrainAssets.UniqueName(name, taken);
-        var stored = await _files.SaveAsync(new FileStorageSaveRequest(MockupBrainAssets.Module, brain.Id.ToString(), null, name, type, content), ct);
+        var stored = await _files.SaveAsync(new FileStorageSaveRequest(MockupBrainAssets.Module, brain.Id.ToString(), folderRef, name, type, content), ct);
         _audit.Write(actor.PlatformUserId, "maqueta.nota.adjunto", nameof(Brain), brain.Id,
-            previousValue: null, newValue: new { cerebro = brain.Slug, nombre = name, bytes = content.Length },
+            previousValue: null, newValue: new { cerebro = brain.Slug, nombre = name, carpeta = canonical, bytes = content.Length },
             tenantId: actor.TenantId, reason: AuditReason);
         await _db.SaveChangesAsync(ct);
-        return TaskCoreResult<MockupBrainAssetDto>.Ok(new MockupBrainAssetDto(stored.Id, stored.FileName, type, stored.SizeBytes, stored.Url));
+        return TaskCoreResult<MockupBrainAssetDto>.Ok(new MockupBrainAssetDto(stored.Id, stored.FileName, type, stored.SizeBytes, stored.Url, null, canonical));
     }
 
     // ------------------------------------------------------------------ exportar y papelera (v0.16.352)
@@ -581,10 +670,11 @@ public sealed class MockupBrainService : IMockupBrainService
 
         var notes = (await _db.MockupNotes.AsNoTracking()
                 .Where(n => n.BrainId == brain.Id)
-                .Select(n => new { n.Title, n.Body, n.CreatedAt, n.UpdatedAt })
+                .Select(n => new { n.Title, n.Body, n.CreatedAt, n.UpdatedAt, n.Folder })
                 .ToListAsync(ct))
-            .Select(n => new MockupBrainExportNote(n.Title, n.Body, n.UpdatedAt ?? n.CreatedAt))
+            .Select(n => new MockupBrainExportNote(n.Title, n.Body, n.UpdatedAt ?? n.CreatedAt, n.Folder))
             .ToList();
+        var folderPaths = await FolderPathsByRefAsync(brain.Id, ct);
 
         // Los binarios salen del gestor de archivos; si uno no se puede leer se avisa dentro del ZIP.
         var warnings = new List<string>();
@@ -596,7 +686,8 @@ public sealed class MockupBrainService : IMockupBrainService
             {
                 var content = await _files.ReadAsync(f.Id, ct);
                 if (content is null) { warnings.Add($"No se encontro el binario del adjunto '{f.FileName}'."); continue; }
-                assets.Add(new MockupBrainExportAsset(f.FileName, content.Content));
+                assets.Add(new MockupBrainExportAsset(f.FileName, content.Content,
+                    f.Ref2 is not null && folderPaths.TryGetValue(f.Ref2, out var folderPath) ? folderPath : null));
             }
             catch (Exception ex) when (ex is IOException or InvalidOperationException)
             {
@@ -604,7 +695,7 @@ public sealed class MockupBrainService : IMockupBrainService
             }
         }
 
-        var zip = MockupBrainExport.Build(brain.Slug, notes, assets, warnings);
+        var zip = MockupBrainExport.Build(brain.Slug, notes, assets, warnings, folderPaths.Values.ToList());
         _audit.Write(actor.PlatformUserId, "maqueta.nota.export", nameof(Brain), brain.Id,
             previousValue: null, newValue: new { cerebro = brain.Slug, notas = zip.Notes, adjuntos = zip.Assets, bytes = zip.Zip.Length },
             tenantId: actor.TenantId, reason: AuditReason);
@@ -664,6 +755,11 @@ public sealed class MockupBrainService : IMockupBrainService
         note.Title = title;
         note.TitleKey = MockupBrainLinks.NormalizeTitle(title);
         note.UpdatedByName = Trim150(actor.DisplayName);
+        // Su carpeta pudo borrarse mientras estaba archivada (solo se borran vacias de notas activas): se recrea.
+        if (note.Folder is not null)
+        {
+            note.Folder = EnsureFolder(await LoadFoldersAsync(brain.Id, ct), brain.Id, actor.TenantId, note.Folder);
+        }
         // Los enlaces salientes se borraron al archivar: se derivan de nuevo del cuerpo. Los entrantes vuelven solos
         // (se resuelven por titulo); con titulo nuevo, los [[Titulo]] de las demas notas siguen apuntando a la activa.
         var links = await ReplaceLinksAsync(note, brain.Id, ct);
@@ -701,6 +797,195 @@ public sealed class MockupBrainService : IMockupBrainService
         return result;
     }
 
+    // ------------------------------------------------------------------ carpetas (v0.16.450)
+
+    public async Task<IReadOnlyList<BrainFolderDto>> ListFoldersAsync(string slug, CancellationToken ct = default)
+    {
+        var brain = await FindBrainAsync(slug, ct);
+        if (brain is null) { return Array.Empty<BrainFolderDto>(); }
+        var rows = await _db.BrainFolders.AsNoTracking().Where(f => f.BrainId == brain.Id)
+            .Select(f => new { f.Id, f.Path, f.PathKey }).ToListAsync(ct);
+        var counts = (await _db.MockupNotes.AsNoTracking().Where(n => n.BrainId == brain.Id && n.Folder != null)
+                .Select(n => n.Folder!).ToListAsync(ct))
+            .GroupBy(BrainFolderPaths.Key).ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
+
+        var byKey = rows.ToDictionary(r => r.PathKey, r => (r.Id, r.Path), StringComparer.Ordinal);
+        // Red de seguridad: una carpeta usada por una nota siempre aparece, aunque le falte su fila.
+        foreach (var key in counts.Keys.ToList())
+        {
+            if (byKey.ContainsKey(key)) { continue; }
+            var path = (await _db.MockupNotes.AsNoTracking().Where(n => n.BrainId == brain.Id && n.Folder != null && n.Folder.ToLower() == key)
+                .Select(n => n.Folder!).FirstOrDefaultAsync(ct)) ?? key;
+            foreach (var p in BrainFolderPaths.WithAncestors(path))
+            {
+                byKey.TryAdd(BrainFolderPaths.Key(p), (Guid.Empty, p));
+            }
+        }
+        return byKey.Values
+            .Select(f => new BrainFolderDto(f.Id, f.Path, BrainFolderPaths.Name(f.Path), BrainFolderPaths.Parent(f.Path),
+                counts.GetValueOrDefault(BrainFolderPaths.Key(f.Path))))
+            .OrderBy(f => f.Path, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    public async Task<TaskCoreResult<BrainFolderDto>> CreateFolderAsync(string slug, string path, McpActor actor, CancellationToken ct = default)
+    {
+        var brain = await FindBrainAsync(slug, ct);
+        if (brain is null) { return TaskCoreResult<BrainFolderDto>.NotFound($"No existe el cerebro '{slug}'."); }
+        if (brain.IsLocked) { return TaskCoreResult<BrainFolderDto>.Forbidden(LockedMessage); }
+        var (clean, error) = BrainFolderPaths.Normalize(path);
+        if (error is not null) { return TaskCoreResult<BrainFolderDto>.Invalid(error); }
+        if (clean is null) { return TaskCoreResult<BrainFolderDto>.Invalid("Escribe el nombre de la carpeta."); }
+
+        var folders = await LoadFoldersAsync(brain.Id, ct);
+        var before = folders.Count;
+        var canonical = EnsureFolder(folders, brain.Id, actor.TenantId, clean)!;
+        if (folders.Count > BrainFolderPaths.MaxFoldersPerBrain) { return TaskCoreResult<BrainFolderDto>.Invalid(TooManyFolders); }
+        if (folders.Count > before)
+        {
+            _audit.Write(actor.PlatformUserId, "maqueta.carpeta.crear", nameof(Brain), brain.Id,
+                previousValue: null, newValue: new { cerebro = brain.Slug, carpeta = canonical }, tenantId: actor.TenantId, reason: AuditReason);
+            try { await _db.SaveChangesAsync(ct); }
+            catch (DbUpdateException) { return TaskCoreResult<BrainFolderDto>.Conflict("Otra persona creo esa carpeta al mismo tiempo; recarga."); }
+        }
+        var row = folders[BrainFolderPaths.Key(canonical)];
+        var notes = await _db.MockupNotes.CountAsync(n => n.BrainId == brain.Id && n.Folder == canonical, ct);
+        return TaskCoreResult<BrainFolderDto>.Ok(new BrainFolderDto(row.Id, row.Path, BrainFolderPaths.Name(row.Path), BrainFolderPaths.Parent(row.Path), notes));
+    }
+
+    public async Task<TaskCoreResult<MockupNoteDto>> MoveNoteAsync(string slug, Guid id, string? folder, McpActor actor, CancellationToken ct = default)
+    {
+        var brain = await FindBrainAsync(slug, ct);
+        if (brain is null) { return TaskCoreResult<MockupNoteDto>.NotFound($"No existe el cerebro '{slug}'."); }
+        if (brain.IsLocked) { return TaskCoreResult<MockupNoteDto>.Forbidden(LockedMessage); }
+        var (clean, error) = BrainFolderPaths.Normalize(folder);
+        if (error is not null) { return TaskCoreResult<MockupNoteDto>.Invalid(error); }
+        var note = await _db.MockupNotes.FirstOrDefaultAsync(n => n.Id == id && n.BrainId == brain.Id, ct);
+        if (note is null) { return TaskCoreResult<MockupNoteDto>.NotFound("La nota no existe o fue archivada."); }
+
+        var folders = await LoadFoldersAsync(brain.Id, ct);
+        var canonical = EnsureFolder(folders, brain.Id, actor.TenantId, clean);
+        if (folders.Count > BrainFolderPaths.MaxFoldersPerBrain) { return TaskCoreResult<MockupNoteDto>.Invalid(TooManyFolders); }
+        if (string.Equals(note.Folder, canonical, StringComparison.Ordinal))
+        {
+            return TaskCoreResult<MockupNoteDto>.Ok(await ToDtoAsync(note, ct));
+        }
+        var previous = note.Folder;
+        note.Folder = canonical;
+        note.UpdatedByName = Trim150(actor.DisplayName);
+        _audit.Write(actor.PlatformUserId, "maqueta.nota.mover", nameof(MockupNote), note.Id,
+            previousValue: new { carpeta = previous }, newValue: new { cerebro = brain.Slug, note.Title, carpeta = canonical },
+            tenantId: actor.TenantId, reason: AuditReason);
+        try
+        {
+            await _db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            return TaskCoreResult<MockupNoteDto>.Conflict("Otra persona cambio la nota o la carpeta al mismo tiempo; recarga e intenta de nuevo.");
+        }
+        var saved = await _db.MockupNotes.AsNoTracking().FirstAsync(n => n.Id == note.Id, ct);
+        return TaskCoreResult<MockupNoteDto>.Ok(await ToDtoAsync(saved, ct));
+    }
+
+    public async Task<TaskCoreResult<string>> MoveFolderAsync(string slug, string path, string newPath, McpActor actor, CancellationToken ct = default)
+    {
+        var brain = await FindBrainAsync(slug, ct);
+        if (brain is null) { return TaskCoreResult<string>.NotFound($"No existe el cerebro '{slug}'."); }
+        if (brain.IsLocked) { return TaskCoreResult<string>.Forbidden(LockedMessage); }
+        var (from, fromError) = BrainFolderPaths.Normalize(path);
+        if (fromError is not null || from is null) { return TaskCoreResult<string>.Invalid(fromError ?? "Indica la carpeta a mover."); }
+        var (to, toError) = BrainFolderPaths.Normalize(newPath);
+        if (toError is not null) { return TaskCoreResult<string>.Invalid(toError); }
+        if (to is null) { return TaskCoreResult<string>.Invalid("Indica el nombre o la ruta nueva de la carpeta."); }
+
+        var folders = await LoadFoldersAsync(brain.Id, ct);
+        if (!folders.TryGetValue(BrainFolderPaths.Key(from), out var source)) { return TaskCoreResult<string>.NotFound($"No existe la carpeta '{from}'."); }
+        from = source.Path;
+        var sameKey = BrainFolderPaths.Key(to) == BrainFolderPaths.Key(from);
+        if (to == from) { return TaskCoreResult<string>.Ok(from); }
+        if (!sameKey && BrainFolderPaths.IsSameOrUnder(to, from)) { return TaskCoreResult<string>.Invalid("Una carpeta no se puede mover dentro de si misma."); }
+        if (!sameKey && folders.ContainsKey(BrainFolderPaths.Key(to))) { return TaskCoreResult<string>.Conflict($"Ya existe la carpeta '{folders[BrainFolderPaths.Key(to)].Path}'."); }
+
+        // El destino se acomoda a las mayusculas de su carpeta padre si ya existe ("docs/x" bajo "Docs").
+        var parent = BrainFolderPaths.Parent(to);
+        var canonicalParent = parent is null ? null : EnsureFolder(folders, brain.Id, actor.TenantId, parent);
+        var target = canonicalParent is null ? BrainFolderPaths.Name(to) : canonicalParent + "/" + BrainFolderPaths.Name(to);
+        if (target == from) { return TaskCoreResult<string>.Ok(from); }
+
+        var moving = folders.Values.Where(f => BrainFolderPaths.IsSameOrUnder(f.Path, from)).ToList();
+        foreach (var f in moving)
+        {
+            var rebased = BrainFolderPaths.Rebase(f.Path, from, target)!;
+            var (_, err) = BrainFolderPaths.Normalize(rebased);
+            if (err is not null) { return TaskCoreResult<string>.Invalid($"'{rebased}': {err}"); }
+        }
+        foreach (var f in moving)
+        {
+            folders.Remove(f.PathKey);
+            f.Path = BrainFolderPaths.Rebase(f.Path, from, target)!;
+            f.PathKey = BrainFolderPaths.Key(f.Path);
+            folders[f.PathKey] = f;
+        }
+
+        // Notas activas Y archivadas (al restaurarse vuelven a la carpeta ya renombrada).
+        var userName = Trim150(actor.DisplayName);
+        var notes = await _db.MockupNotes.Where(n => n.BrainId == brain.Id && n.Folder != null).ToListAsync(ct);
+        notes.AddRange(await ArchivedQuery(brain.Id, actor.TenantId).Where(n => n.Folder != null).ToListAsync(ct));
+        var movedNotes = 0;
+        foreach (var n in notes.Where(n => BrainFolderPaths.IsSameOrUnder(n.Folder, from)))
+        {
+            n.Folder = BrainFolderPaths.Rebase(n.Folder, from, target);
+            if (!n.IsDeleted) { n.UpdatedByName = userName; movedNotes++; }
+        }
+
+        _audit.Write(actor.PlatformUserId, "maqueta.carpeta.mover", nameof(Brain), brain.Id,
+            previousValue: new { carpeta = from }, newValue: new { cerebro = brain.Slug, carpeta = target, subcarpetas = moving.Count - 1, notas = movedNotes },
+            tenantId: actor.TenantId, reason: AuditReason);
+        try
+        {
+            // Un solo SaveChanges = una transaccion: carpetas y notas cambian juntas o nada.
+            await _db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            return TaskCoreResult<string>.Conflict("Otra persona cambio las carpetas o las notas al mismo tiempo; recarga e intenta de nuevo.");
+        }
+        return TaskCoreResult<string>.Ok(target);
+    }
+
+    public async Task<TaskCoreResult<bool>> DeleteFolderAsync(string slug, string path, McpActor actor, CancellationToken ct = default)
+    {
+        var brain = await FindBrainAsync(slug, ct);
+        if (brain is null) { return TaskCoreResult<bool>.NotFound($"No existe el cerebro '{slug}'."); }
+        if (brain.IsLocked) { return TaskCoreResult<bool>.Forbidden(LockedMessage); }
+        var (clean, error) = BrainFolderPaths.Normalize(path);
+        if (error is not null || clean is null) { return TaskCoreResult<bool>.Invalid(error ?? "Indica la carpeta a borrar."); }
+        var folders = await LoadFoldersAsync(brain.Id, ct);
+        if (!folders.TryGetValue(BrainFolderPaths.Key(clean), out var source)) { return TaskCoreResult<bool>.NotFound($"No existe la carpeta '{clean}'."); }
+
+        var inside = folders.Values.Where(f => BrainFolderPaths.IsSameOrUnder(f.Path, source.Path)).ToList();
+        var noteCount = (await _db.MockupNotes.AsNoTracking().Where(n => n.BrainId == brain.Id && n.Folder != null).Select(n => n.Folder).ToListAsync(ct))
+            .Count(f => BrainFolderPaths.IsSameOrUnder(f, source.Path));
+        if (noteCount > 0)
+        {
+            return TaskCoreResult<bool>.Invalid($"La carpeta '{source.Path}' tiene {noteCount} nota(s). Muevelas o archivalas antes de borrarla.");
+        }
+        var refs = inside.Select(f => f.Id.ToString("N")).ToHashSet(StringComparer.Ordinal);
+        var assetCount = (await _files.ListAsync(MockupBrainAssets.Module, brain.Id.ToString(), null, ct)).Count(f => f.Ref2 is not null && refs.Contains(f.Ref2));
+        if (assetCount > 0)
+        {
+            return TaskCoreResult<bool>.Invalid($"La carpeta '{source.Path}' tiene {assetCount} adjunto(s). Borralos antes de borrar la carpeta.");
+        }
+
+        _db.BrainFolders.RemoveRange(inside);
+        _audit.Write(actor.PlatformUserId, "maqueta.carpeta.borrar", nameof(Brain), brain.Id,
+            previousValue: new { carpeta = source.Path, subcarpetas = inside.Count - 1 }, newValue: null,
+            tenantId: actor.TenantId, reason: AuditReason);
+        await _db.SaveChangesAsync(ct);
+        return TaskCoreResult<bool>.Ok(true);
+    }
+
     public async Task<Guid?> FindTaskIdAsync(string number, CancellationToken ct = default)
     {
         var n = (number ?? string.Empty).Trim().ToUpperInvariant();
@@ -710,19 +995,21 @@ public sealed class MockupBrainService : IMockupBrainService
 
     // ------------------------------------------------------------------ vault de Obsidian
 
-    /// <summary>Nota leida del vault.</summary>
-    public sealed record VaultNote(string Title, string Body, string Path);
+    /// <summary>Nota leida del vault. <paramref name="Folder"/> = carpeta dentro del vault (sin la raiz comun); null = raiz.</summary>
+    public sealed record VaultNote(string Title, string Body, string Path, string? Folder = null);
 
-    /// <summary>Adjunto leido del vault (imagen o PDF ya validado por extension y firma).</summary>
-    public sealed record VaultAsset(string Name, string Path, string ContentType, byte[] Content);
+    /// <summary>Adjunto leido del vault (imagen o PDF ya validado por extension y firma), con su carpeta.</summary>
+    public sealed record VaultAsset(string Name, string Path, string ContentType, byte[] Content, string? Folder = null);
 
+    /// <param name="Folders">Carpetas que trae el ZIP como entradas de directorio (asi se conservan tambien las vacias).</param>
     public sealed record VaultRead(string? Error, IReadOnlyList<VaultNote> Notes, int IgnoredFiles, IReadOnlyList<string> Warnings,
-        IReadOnlyList<VaultAsset> Assets);
+        IReadOnlyList<VaultAsset> Assets, IReadOnlyList<string>? Folders = null);
 
     /// <summary>
     /// Lee los .md de un ZIP de vault de Obsidian (PURO, sin BD): el titulo es el nombre del archivo (asi enlaza Obsidian).
-    /// Ignora la carpeta .obsidian, ocultos, __MACOSX y los adjuntos. Si dos archivos de carpetas distintas se llaman
-    /// igual, el segundo se titula "Nombre (carpeta)" y se avisa.
+    /// Ignora la carpeta .obsidian, ocultos, __MACOSX y los adjuntos no permitidos. Desde v0.16.450 conserva la CARPETA
+    /// de cada nota y adjunto (quitando la carpeta raiz del vault si todo el ZIP esta dentro de una). Si dos archivos de
+    /// carpetas distintas se llaman igual, el segundo se titula "Nombre (carpeta)" y se avisa (el titulo es unico).
     /// </summary>
     public static VaultRead ReadVault(byte[] zip)
     {
@@ -732,18 +1019,35 @@ public sealed class MockupBrainService : IMockupBrainService
         var warnings = new List<string>();
         var keys = new HashSet<string>(StringComparer.Ordinal);
         var assets = new List<VaultAsset>();
-        var assetNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var assetKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var folders = new List<string>();
+        var folderKeys = new HashSet<string>(StringComparer.Ordinal);
         var ignored = 0;
         try
         {
             using var archive = new ZipArchive(new MemoryStream(zip, writable: false), ZipArchiveMode.Read);
             if (archive.Entries.Count > MockupService.MaxEntries) { return Fail($"El ZIP tiene mas de {MockupService.MaxEntries} entradas."); }
+
+            // 1) Entradas utiles (rutas seguras, sin ocultos). La raiz comun se calcula sobre ellas.
+            var entries = new List<(ZipArchiveEntry Entry, string Path)>();
             foreach (var e in archive.Entries.OrderBy(e => e.FullName.Count(c => c == '/' || c == '\\')).ThenBy(e => e.FullName, StringComparer.Ordinal))
             {
                 var path = MockupService.NormalizeEntry(e.FullName);
                 if (path is null) { return Fail($"Ruta no permitida en el ZIP: '{e.FullName}'."); }
-                if (path.Length == 0 || path.EndsWith('/')) { continue; }
-                if (MockupService.IsHiddenPath(path)) { continue; }
+                if (path.Length == 0 || MockupService.IsHiddenPath(path.TrimEnd('/'))) { continue; }
+                entries.Add((e, path));
+            }
+            var root = BrainFolderPaths.CommonRoot(entries.Select(x => x.Path.EndsWith('/') ? x.Path + "_" : x.Path));
+
+            foreach (var (e, path) in entries)
+            {
+                if (path.EndsWith('/'))
+                {
+                    // Directorio: se conserva como carpeta (aunque este vacio).
+                    if (BrainFolderPaths.DirectoryOf(path, root) is { } dir && folderKeys.Add(BrainFolderPaths.Key(dir))) { folders.Add(dir); }
+                    continue;
+                }
+                var folder = BrainFolderPaths.FolderOf(path, root);
                 if (!path.EndsWith(".md", StringComparison.OrdinalIgnoreCase))
                 {
                     // Ola 3b: imagenes y PDF del vault van al gestor de archivos (los embebe ![[nombre]]).
@@ -752,7 +1056,12 @@ public sealed class MockupBrainService : IMockupBrainService
                     if (assets.Count >= MockupBrainAssets.MaxAssetsPerImport) { warnings.Add($"'{path}': tope de {MockupBrainAssets.MaxAssetsPerImport} adjuntos; se omitio."); continue; }
                     if (e.Length > MockupBrainAssets.MaxAssetBytes) { warnings.Add($"'{path}' supera {MockupBrainAssets.MaxAssetBytes / (1024 * 1024)} MB; se omitio."); continue; }
                     var assetName = MockupBrainAssets.SafeName(path)!;
-                    if (!assetNames.Add(assetName)) { warnings.Add($"'{path}' repite el nombre de otro adjunto ('{assetName}'); se omitio."); continue; }
+                    // v0.16.450: el mismo nombre en carpetas distintas ya no choca (cada adjunto queda en su carpeta).
+                    if (!assetKeys.Add(BrainFolderPaths.Key(folder) + "/" + assetName.ToLowerInvariant()))
+                    {
+                        warnings.Add($"'{path}' repite el nombre de otro adjunto de la misma carpeta ('{assetName}'); se omitio.");
+                        continue;
+                    }
                     byte[] bytes;
                     using (var ms = new MemoryStream())
                     {
@@ -760,7 +1069,7 @@ public sealed class MockupBrainService : IMockupBrainService
                         bytes = ms.ToArray();
                     }
                     if (!MockupBrainAssets.MatchesSignature(bytes, type)) { warnings.Add($"'{path}' no es un {type} valido; se omitio."); continue; }
-                    assets.Add(new VaultAsset(assetName, path, type, bytes));
+                    assets.Add(new VaultAsset(assetName, path, type, bytes, folder));
                     continue;
                 }
                 if (notes.Count >= MaxVaultNotes) { return Fail($"El vault trae mas de {MaxVaultNotes} notas (tope por importacion)."); }
@@ -784,8 +1093,8 @@ public sealed class MockupBrainService : IMockupBrainService
                 }
                 if (!keys.Add(MockupBrainLinks.NormalizeTitle(title)))
                 {
-                    var folder = path.Contains('/') ? path[..path.LastIndexOf('/')].Split('/').Last() : "raiz";
-                    var alt = MockupBrainLinks.CleanTitle($"{title} ({folder})").Title;
+                    var last = path.Contains('/') ? path[..path.LastIndexOf('/')].Split('/').Last() : "raiz";
+                    var alt = MockupBrainLinks.CleanTitle($"{title} ({last})").Title;
                     if (alt is null || !keys.Add(MockupBrainLinks.NormalizeTitle(alt)))
                     {
                         warnings.Add($"'{path}' repite el titulo '{title}'; se omitio.");
@@ -794,7 +1103,7 @@ public sealed class MockupBrainService : IMockupBrainService
                     warnings.Add($"'{path}' repite el titulo '{title}'; se importo como '{alt}'.");
                     title = alt;
                 }
-                notes.Add(new VaultNote(title!, body, path.Length > 400 ? path[^400..] : path));
+                notes.Add(new VaultNote(title!, body, path.Length > 400 ? path[^400..] : path, folder));
             }
         }
         catch (InvalidDataException)
@@ -803,12 +1112,54 @@ public sealed class MockupBrainService : IMockupBrainService
         }
         if (notes.Count == 0) { return Fail("El ZIP no trae notas .md."); }
         if (ignored > 0) { warnings.Add($"Se ignoraron {ignored} archivos que no son notas .md ni adjuntos permitidos (imagenes PNG/JPG/GIF/WEBP/BMP o PDF)."); }
-        return new VaultRead(null, notes, ignored, warnings, assets);
+        return new VaultRead(null, notes, ignored, warnings, assets, folders);
 
         static VaultRead Fail(string error) => new(error, Array.Empty<VaultNote>(), 0, Array.Empty<string>(), Array.Empty<VaultAsset>());
     }
 
     // ------------------------------------------------------------------ helpers
+
+    private const string TooManyFolders = "El cerebro llego al tope de carpetas; agrupa o borra las vacias.";
+
+    /// <summary>Carpetas del cerebro (rastreadas, para crear/mover) por <see cref="BrainFolder.PathKey"/>.</summary>
+    private async Task<Dictionary<string, BrainFolder>> LoadFoldersAsync(Guid brainId, CancellationToken ct)
+        => (await _db.BrainFolders.Where(f => f.BrainId == brainId).ToListAsync(ct))
+            .GroupBy(f => f.PathKey, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+
+    /// <summary>
+    /// Asegura la carpeta y sus ancestros (en el change tracker; se guardan con la operacion). Devuelve la ruta CANONICA:
+    /// cada segmento toma las mayusculas de la carpeta que ya existia ("docs/x" bajo "Docs" queda "Docs/x"). Null = raiz.
+    /// </summary>
+    private string? EnsureFolder(Dictionary<string, BrainFolder> folders, Guid brainId, Guid tenantId, string? path)
+    {
+        if (string.IsNullOrEmpty(path)) { return null; }
+        string? canonical = null;
+        foreach (var segment in path.Split('/'))
+        {
+            var candidate = canonical is null ? segment : canonical + "/" + segment;
+            var key = BrainFolderPaths.Key(candidate);
+            if (folders.TryGetValue(key, out var existing))
+            {
+                canonical = existing.Path;
+                continue;
+            }
+            var row = new BrainFolder { TenantId = tenantId, BrainId = brainId, Path = candidate, PathKey = key };
+            _db.BrainFolders.Add(row);
+            folders[key] = row;
+            canonical = candidate;
+        }
+        return canonical;
+    }
+
+    /// <summary>Ref2 del gestor de archivos para un adjunto de esa carpeta (Id de la carpeta); null = raiz.</summary>
+    private static string? FolderRef(Dictionary<string, BrainFolder> folders, string? canonical)
+        => canonical is not null && folders.TryGetValue(BrainFolderPaths.Key(canonical), out var f) ? f.Id.ToString("N") : null;
+
+    /// <summary>Ruta de cada carpeta por su Ref2 (Id "N"), para mostrar en que carpeta esta cada adjunto.</summary>
+    private async Task<Dictionary<string, string>> FolderPathsByRefAsync(Guid brainId, CancellationToken ct)
+        => (await _db.BrainFolders.AsNoTracking().Where(f => f.BrainId == brainId).Select(f => new { f.Id, f.Path }).ToListAsync(ct))
+            .ToDictionary(f => f.Id.ToString("N"), f => f.Path, StringComparer.Ordinal);
 
     private sealed record BrainRef(Guid Id, string Slug, bool IsLocked);
 
@@ -922,7 +1273,7 @@ public sealed class MockupBrainService : IMockupBrainService
                 .ToList();
 
         return new MockupNoteDto(note.Id, note.Title, note.Body, note.Version, note.AuthorTenantUserId, note.AuthorName, note.UpdatedByName,
-            note.CreatedAt, note.UpdatedAt ?? note.CreatedAt, note.ImportedFrom, links, backlinks);
+            note.CreatedAt, note.UpdatedAt ?? note.CreatedAt, note.ImportedFrom, links, backlinks, note.Folder);
     }
 
     private static string NoteNodeId(Guid id) => "note:" + id.ToString("N");

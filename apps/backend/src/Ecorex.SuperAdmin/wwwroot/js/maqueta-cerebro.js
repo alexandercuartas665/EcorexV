@@ -265,3 +265,39 @@ window.ecxMaquetaCerebro = (function () {
     confirm: confirmLeave
   };
 })();
+
+// v0.16.450: arrastrar notas y carpetas en el arbol del cerebro. Blazor recibe dragstart/drop; aqui solo lo que el
+// servidor no puede hacer: permitir soltar (preventDefault en dragover), dar datos al arrastre (Firefox lo exige) y
+// resaltar el destino sin un ida y vuelta por cada movimiento del mouse.
+(function () {
+  'use strict';
+  if (window.__ecxMbDnd) { return; }
+  window.__ecxMbDnd = true;
+  function dropTarget(e) { return e.target && e.target.closest ? e.target.closest('[data-mb-drop]') : null; }
+  function clear(except) {
+    var on = document.querySelectorAll('.mb-drop-on');
+    for (var i = 0; i < on.length; i++) { if (on[i] !== except) { on[i].classList.remove('mb-drop-on'); } }
+  }
+  document.addEventListener('dragstart', function (e) {
+    var src = e.target && e.target.closest ? e.target.closest('[data-mb-drag]') : null;
+    if (!src || !e.dataTransfer) { return; }
+    try { e.dataTransfer.setData('text/plain', src.getAttribute('data-mb-drag') || 'x'); e.dataTransfer.effectAllowed = 'move'; } catch (err) { }
+  }, true);
+  document.addEventListener('dragover', function (e) {
+    var t = dropTarget(e);
+    if (!t) { return; }
+    e.preventDefault();
+    if (e.dataTransfer) { e.dataTransfer.dropEffect = 'move'; }
+  }, true);
+  document.addEventListener('dragenter', function (e) {
+    var t = dropTarget(e);
+    clear(t);
+    if (t) { t.classList.add('mb-drop-on'); }
+  }, true);
+  document.addEventListener('dragleave', function (e) {
+    var t = dropTarget(e);
+    if (t && !t.contains(e.relatedTarget)) { t.classList.remove('mb-drop-on'); }
+  }, true);
+  document.addEventListener('drop', function () { clear(null); }, true);
+  document.addEventListener('dragend', function () { clear(null); }, true);
+})();

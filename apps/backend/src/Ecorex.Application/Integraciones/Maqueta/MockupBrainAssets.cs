@@ -3,8 +3,9 @@ namespace Ecorex.Application.Integraciones.Maqueta;
 /// <summary>Adjunto (imagen o PDF) del cerebro digital de un proyecto de maqueta.</summary>
 /// <param name="Url">URL del gestor de archivos (/archivo/{id}); exige sesion del tenant.</param>
 /// <param name="UsedIn">Titulos de las notas que lo embeben (solo si se pidio el uso; si no, vacio).</param>
+/// <param name="Folder">Carpeta del cerebro donde esta el adjunto (v0.16.450); null = raiz.</param>
 public sealed record MockupBrainAssetDto(Guid Id, string Name, string ContentType, long SizeBytes, string Url,
-    IReadOnlyList<string>? UsedIn = null)
+    IReadOnlyList<string>? UsedIn = null, string? Folder = null)
 {
     public bool IsImage => ContentType.StartsWith("image/", StringComparison.Ordinal);
 }

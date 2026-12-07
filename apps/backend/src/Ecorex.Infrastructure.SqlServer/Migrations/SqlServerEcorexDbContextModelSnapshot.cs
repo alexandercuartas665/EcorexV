@@ -3317,6 +3317,59 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                     b.ToTable("brain_categories", (string)null);
                 });
 
+            modelBuilder.Entity("Ecorex.Domain.Entities.BrainFolder", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BrainId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("brain_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)")
+                        .HasColumnName("path");
+
+                    b.Property<string>("PathKey")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)")
+                        .HasColumnName("path_key");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_brain_folders");
+
+                    b.HasIndex("TenantId", "BrainId", "PathKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_brain_folders_tenant_id_brain_id_path_key");
+
+                    b.ToTable("brain_folders", (string)null);
+                });
+
             modelBuilder.Entity("Ecorex.Domain.Entities.BrainTemplate", b =>
                 {
                     b.Property<Guid>("Id")
@@ -13092,6 +13145,11 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                     b.Property<Guid?>("DeletedByTenantUserId")
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("deleted_by_tenant_user_id");
+
+                    b.Property<string>("Folder")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)")
+                        .HasColumnName("folder");
 
                     b.Property<string>("ImportedFrom")
                         .HasMaxLength(400)

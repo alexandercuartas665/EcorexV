@@ -33,6 +33,13 @@ public sealed class MockupNote : TenantEntity, ISoftDeletable, IVersioned
     /// <summary>Ruta del .md de origen cuando la nota llego importando un vault de Obsidian.</summary>
     public string? ImportedFrom { get; set; }
 
+    /// <summary>
+    /// Carpeta de la nota como ruta estilo Obsidian ("Requerimiento/Capa 1"); null = raiz del cerebro (v0.16.450).
+    /// Cada carpeta usada existe tambien como <see cref="BrainFolder"/> (asi no se pierden las vacias). El titulo sigue
+    /// siendo unico en todo el cerebro: los [[enlaces]] se resuelven por titulo, no por ruta (igual que Obsidian).
+    /// </summary>
+    public string? Folder { get; set; }
+
     public bool IsDeleted { get; set; }
 
     public DateTimeOffset? DeletedAt { get; set; }
@@ -40,6 +47,23 @@ public sealed class MockupNote : TenantEntity, ISoftDeletable, IVersioned
     public Guid? DeletedByTenantUserId { get; set; }
 
     public long Version { get; set; }
+}
+
+/// <summary>
+/// Carpeta de un cerebro (v0.16.450): organiza las notas y los adjuntos como el arbol de un vault de Obsidian. La ruta
+/// completa vive en <see cref="Path"/> ("A/B/C") y cada ancestro tiene su propia fila. El Id es estable al renombrar o
+/// mover la carpeta: los adjuntos del gestor de archivos la referencian por Id (Ref2). Es metadato de organizacion, no
+/// un agregado: solo se borra vacia (sin notas activas ni adjuntos) y el borrado queda auditado.
+/// </summary>
+public sealed class BrainFolder : TenantEntity
+{
+    public Guid BrainId { get; set; }
+
+    /// <summary>Ruta completa con '/' (max 400), sin barras al inicio ni al final.</summary>
+    public string Path { get; set; } = string.Empty;
+
+    /// <summary>Ruta normalizada (minusculas): unica por cerebro.</summary>
+    public string PathKey { get; set; } = string.Empty;
 }
 
 /// <summary>

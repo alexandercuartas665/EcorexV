@@ -164,6 +164,14 @@ public sealed class FormResponseService : IFormResponseService
             .Select(d => new { d.ThemeJson, d.CloseRuleJson })
             .FirstOrDefaultAsync(cancellationToken);
         var keepEditable = ThemeKeepEditable(defInfo?.ThemeJson);
+        // Hijo de GESTION de una fila (ADR-0085, pildoras): es un registro de trabajo que se reabre y edita N veces
+        // desde el modal de gestion (que lo abre con KeepEditable). Se trata como "registro editable": nunca se
+        // envia/bloquea (tampoco por regla de cierre) y si quedo enviado se reabre; tambien si es transaccional (OPP).
+        if (!keepEditable)
+        {
+            keepEditable = await _db.FormRecordLinks.AsNoTracking()
+                .AnyAsync(l => l.ChildResponseId == response.Id && l.ParentRowId != null, cancellationToken);
+        }
 
         if (response.Status == FormResponseStatus.Submitted)
         {
@@ -419,6 +427,29 @@ public sealed class FormResponseService : IFormResponseService
 
         await using var transaction = await BeginTransactionIfNoneAsync(cancellationToken);
 
+        // Guarda los cambios del envio; null = ok, si no el resultado de error (concurrencia / clave duplicada).
+        async Task<FormResult<FormResponseDto>?> GuardarEnvioAsync()
+        {
+            try
+            {
+                await _db.SaveChangesAsync(cancellationToken);
+                return null;
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return FormResult<FormResponseDto>.Conflict(ConflictMessage);
+            }
+            catch (DbUpdateException) when (submit)
+            {
+                // Choca el indice unico de record_number (clave natural duplicada por tenant+definicion).
+                return FormResult<FormResponseDto>.ValidationFailed(
+                    new Dictionary<string, string>(StringComparer.Ordinal)
+                    {
+                        ["_identidad"] = "Ya existe un registro con esa clave (numero duplicado)."
+                    });
+            }
+        }
+
         response.Data = JsonSerializer.Serialize(document, JsonOptions);
         if (submit)
         {
@@ -441,11 +472,20 @@ public sealed class FormResponseService : IFormResponseService
             var pendingLinks = await _db.FormFlowLinks
                 .Where(l => l.FormResponseId == response.Id && l.Status == FormFlowLinkStatus.Pending)
                 .ToListAsync(cancellationToken);
+            if (pendingLinks.Count > 0)
+            {
+                // Este formulario ya se envio: sus links quedan Completed.
+                foreach (var link in pendingLinks) { link.Status = FormFlowLinkStatus.Completed; }
+
+                // Los datos enviados y los links cerrados se GUARDAN (dentro de la transaccion) ANTES de que el
+                // motor complete el paso: el motor resuelve el encargado del paso siguiente leyendo las respuestas
+                // de la BD (origen "desde campo de formulario"). Sin este guardado leia el ultimo autoguardado y,
+                // si el usuario elegido aun no estaba en el borrador, el paso quedaba sin encargado.
+                var flush = await GuardarEnvioAsync();
+                if (flush is not null) { return flush; }
+            }
             foreach (var link in pendingLinks)
             {
-                // Este formulario ya se envio: su link queda Completed.
-                link.Status = FormFlowLinkStatus.Completed;
-
                 // Un nodo puede exigir VARIOS formularios: el paso se completa SOLO cuando no queda
                 // ningun otro formulario Pending de ese nodo/instancia (todos enviados). Si aun faltan,
                 // este envio no cierra el paso.
@@ -481,23 +521,8 @@ public sealed class FormResponseService : IFormResponseService
             }
         }
 
-        try
-        {
-            await _db.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            return FormResult<FormResponseDto>.Conflict(ConflictMessage);
-        }
-        catch (DbUpdateException) when (submit)
-        {
-            // Choca el indice unico de record_number (clave natural duplicada por tenant+definicion).
-            return FormResult<FormResponseDto>.ValidationFailed(
-                new Dictionary<string, string>(StringComparer.Ordinal)
-                {
-                    ["_identidad"] = "Ya existe un registro con esa clave (numero duplicado)."
-                });
-        }
+        var saved = await GuardarEnvioAsync();
+        if (saved is not null) { return saved; }
         if (transaction is not null)
         {
             await transaction.CommitAsync(cancellationToken);
@@ -880,6 +905,105 @@ public sealed class FormResponseService : IFormResponseService
             .Where(d => d.Code == c && d.Status == FormStatus.Active && !d.IsArchived)
             .Select(d => (Guid?)d.Id)
             .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<FormResult<PrefillDraftOutcome>> PrefillDraftAsync(
+        string definitionCode, string reference, IReadOnlyDictionary<string, string?> values,
+        IReadOnlyDictionary<string, string>? mapping = null, Guid? actorTenantUserId = null,
+        CancellationToken cancellationToken = default)
+    {
+        var code = definitionCode?.Trim();
+        var reff = reference?.Trim();
+        if (string.IsNullOrEmpty(code) || string.IsNullOrEmpty(reff))
+        {
+            return FormResult<PrefillDraftOutcome>.Invalid("Codigo de formulario y referencia son obligatorios.");
+        }
+
+        var definition = await _db.FormDefinitions.AsNoTracking()
+            .Where(d => d.Code == code && d.Status == FormStatus.Active && !d.IsArchived)
+            .Select(d => new { d.Id, d.TenantId })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (definition is null)
+        {
+            return FormResult<PrefillDraftOutcome>.NotFound($"No hay un formulario activo con codigo '{code}'.");
+        }
+
+        var questions = await _db.FormQuestions.AsNoTracking()
+            .Where(q => q.DefinitionId == definition.Id)
+            .Select(q => new { q.FieldCode, q.ControlType })
+            .ToListAsync(cancellationToken);
+        var document = BuildPrefillDocument(values, mapping,
+            questions.Select(q => (q.FieldCode, q.ControlType.ToString())));
+
+        // Idempotente por (definicion, referencia): si ya hay respuesta se respeta, salvo un borrador VACIO (p.ej. el
+        // que crea la UI al abrir la tarea antes de que corra la regla), que se llena.
+        var existing = await _db.FormResponses
+            .Where(r => r.DefinitionId == definition.Id && r.Reference == reff)
+            .OrderByDescending(r => r.CreatedAt)
+            .ToListAsync(cancellationToken);
+        if (existing.Count > 0)
+        {
+            var emptyDraft = existing.Count == 1 && existing[0].Status == FormResponseStatus.Draft
+                && ParseDocument(existing[0].Data).Values.All(v => string.IsNullOrWhiteSpace(v.Value))
+                ? existing[0]
+                : null;
+            if (emptyDraft is null || document.Count == 0)
+            {
+                return FormResult<PrefillDraftOutcome>.Ok(new PrefillDraftOutcome(existing[0].Id, Created: false, Filled: 0));
+            }
+
+            emptyDraft.Data = JsonSerializer.Serialize(document, JsonOptions);
+            AddAudit(emptyDraft, FormResponseAuditAction.Update, actorTenantUserId, snapshot: null, note: "prefill");
+            await _db.SaveChangesAsync(cancellationToken);
+            return FormResult<PrefillDraftOutcome>.Ok(new PrefillDraftOutcome(emptyDraft.Id, Created: false, Filled: document.Count));
+        }
+
+        var response = new FormResponse
+        {
+            TenantId = definition.TenantId,
+            DefinitionId = definition.Id,
+            Reference = reff,
+            Status = FormResponseStatus.Draft,
+            RecordStatus = FormRecordStatus.Draft,
+            Data = JsonSerializer.Serialize(document, JsonOptions)
+        };
+        _db.FormResponses.Add(response);
+        AddAudit(response, FormResponseAuditAction.Create, actorTenantUserId, snapshot: null, note: "prefill");
+        await _db.SaveChangesAsync(cancellationToken);
+        return FormResult<PrefillDraftOutcome>.Ok(new PrefillDraftOutcome(response.Id, Created: true, Filled: document.Count));
+    }
+
+    /// <summary>
+    /// Arma el documento de prellenado: cada valor del origen va al campo de MISMO codigo del destino (o al que diga
+    /// <paramref name="mapping"/> { campoOrigen: campoDestino }) solo si ese campo existe en el destino. El valor se
+    /// copia CRUDO (una ubicacion/Geografia es un JSON en texto y se conserva tal cual); los vacios se omiten.
+    /// </summary>
+    internal static Dictionary<string, FormFieldValue> BuildPrefillDocument(
+        IReadOnlyDictionary<string, string?> values, IReadOnlyDictionary<string, string>? mapping,
+        IEnumerable<(string FieldCode, string Type)> targetFields)
+    {
+        var types = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (fieldCode, type) in targetFields)
+        {
+            types.TryAdd(fieldCode, type);
+        }
+
+        var document = new Dictionary<string, FormFieldValue>(StringComparer.Ordinal);
+        foreach (var (source, value) in values)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                continue;
+            }
+
+            var target = mapping is not null && mapping.TryGetValue(source, out var mapped) ? mapped : source;
+            if (types.TryGetValue(target, out var type))
+            {
+                document[target] = new FormFieldValue(value, type);
+            }
+        }
+
+        return document;
     }
 
     public async Task<FormResult<bool>> UnlinkChildAsync(
@@ -1563,6 +1687,7 @@ public sealed class FormResponseService : IFormResponseService
         Guid? actorTenantUserId = null,
         IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? gridMapping = null,
         IReadOnlyDictionary<string, IReadOnlyList<GridDeriveRule>>? gridDerive = null,
+        IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>? seedGrid = null,
         CancellationToken cancellationToken = default)
     {
         var src = await _db.FormResponses.AsNoTracking()
@@ -1651,6 +1776,29 @@ public sealed class FormResponseService : IFormResponseService
         var resolvedDefaults = await ResolveContextDefaultsAsync(
             contextDefaults, targetCodes, actorTenantUserId, cancellationToken);
 
+        // SIEMBRA de grillas desde campos ESCALARES del origen (seedGrid): filas NUEVAS en grillas del destino con
+        // tokens {campoOrigen}, tokens de contexto '@...' o constantes (p.ej. Registro Lead -> Contacto Cliente:
+        // la persona de contacto nace en la grilla 'personas'). Si la grilla ya viene copiada del origen con
+        // filas, se AGREGAN; si no, quedan "fill-if-empty" (al refrescar una derivada no se duplican filas).
+        var seededFill = new Dictionary<string, FormFieldValue>(StringComparer.Ordinal);
+        foreach (var (gridCode, seed) in await BuildSeedGridAsync(
+            seedGrid, targetDefinitionId, sourceDoc, actorTenantUserId, cancellationToken))
+        {
+            IReadOnlyList<Dictionary<string, string?>> copiedRows = mapped.TryGetValue(gridCode, out var copied)
+                ? FormFieldValidator.ParseGridRows(copied.Value)
+                : [];
+            if (copiedRows.Count > 0)
+            {
+                var rows = copiedRows.ToList();
+                rows.AddRange(seed.Rows);
+                mapped[gridCode] = new FormFieldValue(JsonSerializer.Serialize(rows), copied!.Type);
+            }
+            else
+            {
+                seededFill[gridCode] = new FormFieldValue(JsonSerializer.Serialize(seed.Rows), seed.Type);
+            }
+        }
+
         // Idempotencia (ADR-0078): si ESTE origen ya fue convertido a ESTE destino, no se crea otro. Se REABRE
         // el existente y, mientras siga en BORRADOR, se REFRESCAN sus campos heredados con los datos ACTUALES
         // del origen (cliente, items, croquis, ...); los campos PROPIOS de la OT (vendedor, fechas de entrega,
@@ -1672,11 +1820,12 @@ public sealed class FormResponseService : IFormResponseService
                     changed = true;
                 }
             }
-            if (existing.Status == FormResponseStatus.Draft && (mapped.Count > 0 || resolvedDefaults.Count > 0))
+            if (existing.Status == FormResponseStatus.Draft && (mapped.Count > 0 || resolvedDefaults.Count > 0 || seededFill.Count > 0))
             {
                 var doc = new Dictionary<string, FormFieldValue>(ParseDocument(existing.Data), StringComparer.Ordinal);
                 foreach (var (code, val) in mapped) { doc[code] = val; }
                 ApplyDefaultsFillEmpty(doc, resolvedDefaults);
+                ApplyGridSeedFillEmpty(doc, seededFill);
                 existing.Data = JsonSerializer.Serialize(doc, JsonOptions);
                 changed = true;
             }
@@ -1689,6 +1838,7 @@ public sealed class FormResponseService : IFormResponseService
         // (sin Reference), la derivada nace sin anclaje (flujo standalone).
         // Rellenar los campos por defecto (transformacion) en el borrador nuevo, sin pisar lo ya copiado.
         ApplyDefaultsFillEmpty(mapped, resolvedDefaults);
+        ApplyGridSeedFillEmpty(mapped, seededFill);
 
         var taskNumber = StripOrdinal(src.Reference);
         string? reference = null;
@@ -1748,6 +1898,134 @@ public sealed class FormResponseService : IFormResponseService
         }
     }
 
+    /// <summary>Como <see cref="ApplyDefaultsFillEmpty"/> pero para grillas sembradas (seedGrid): solo escribe si
+    /// la grilla del destino no tiene filas ("[]" cuenta como vacia).</summary>
+    private static void ApplyGridSeedFillEmpty(
+        IDictionary<string, FormFieldValue> doc, IReadOnlyDictionary<string, FormFieldValue> seeded)
+    {
+        foreach (var (code, val) in seeded)
+        {
+            if (!doc.TryGetValue(code, out var cur) || FormFieldValidator.ParseGridRows(cur.Value).Count == 0)
+            {
+                doc[code] = val;
+            }
+        }
+    }
+
+    private sealed record SeedGridRows(List<Dictionary<string, string?>> Rows, string Type);
+
+    /// <summary>Token {campoOrigen} de seedGrid (codigos de campo: letras, digitos, '_', '-', '.').</summary>
+    private static readonly System.Text.RegularExpressions.Regex SeedFieldToken = new(
+        @"\{([A-Za-z0-9_\-\.]+)\}",
+        System.Text.RegularExpressions.RegexOptions.Compiled | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+    /// <summary>Resuelve seedGrid { grilla: [ { col: valor } ] } a filas concretas, solo para grillas que EXISTEN
+    /// en el destino. Por celda: '@...' = token de contexto (usuario/fecha), texto con {campo} = reemplazo por el
+    /// valor del campo del ORIGEN (ausente -> vacio), resto = constante. Celdas vacias se omiten; una fila cuyos
+    /// tokens {campo} quedan todos vacios no se crea (el origen no trae nada que sembrar). Cada fila nace con
+    /// su id estable (__rowId), igual que las filas agregadas en el renderer.</summary>
+    private async Task<Dictionary<string, SeedGridRows>> BuildSeedGridAsync(
+        IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>? seedGrid,
+        Guid targetDefinitionId, IReadOnlyDictionary<string, FormFieldValue> sourceDoc,
+        Guid? actorTenantUserId, CancellationToken cancellationToken)
+    {
+        var result = new Dictionary<string, SeedGridRows>(StringComparer.Ordinal);
+        if (seedGrid is null || seedGrid.Count == 0) { return result; }
+
+        var codes = seedGrid.Keys.ToList();
+        var grids = await _db.FormQuestions.AsNoTracking()
+            .Where(q => q.DefinitionId == targetDefinitionId && codes.Contains(q.FieldCode))
+            .Select(q => new { q.FieldCode, q.ControlType })
+            .ToListAsync(cancellationToken);
+        if (grids.Count == 0) { return result; }
+
+        var wantsUser = seedGrid.Values.SelectMany(r => r).SelectMany(r => r.Values).Any(IsUserToken);
+        var (userName, userEmail) = wantsUser
+            ? await LoadActorAsync(actorTenantUserId, cancellationToken)
+            : (null, null);
+        var nowLocal = DateTimeOffset.UtcNow.ToLocalTime();
+
+        foreach (var g in grids)
+        {
+            var rows = new List<Dictionary<string, string?>>();
+            foreach (var tpl in seedGrid[g.FieldCode] ?? [])
+            {
+                if (tpl is null) { continue; }
+                var row = new Dictionary<string, string?>(StringComparer.Ordinal);
+                var hasFieldToken = false;
+                var fieldTokenFilled = false;
+                foreach (var (col, raw) in tpl)
+                {
+                    var t = raw?.Trim();
+                    if (string.IsNullOrEmpty(col) || string.IsNullOrEmpty(t)) { continue; }
+                    string? v;
+                    if (t.StartsWith('@'))
+                    {
+                        v = ResolveContextToken(t, userName, userEmail, nowLocal, out _);
+                    }
+                    else if (SeedFieldToken.IsMatch(t))
+                    {
+                        hasFieldToken = true;
+                        v = SeedFieldToken.Replace(t, m =>
+                            sourceDoc.TryGetValue(m.Groups[1].Value, out var sv) ? sv.Value?.Trim() ?? string.Empty : string.Empty).Trim();
+                        if (!string.IsNullOrEmpty(v)) { fieldTokenFilled = true; }
+                    }
+                    else
+                    {
+                        v = t;
+                    }
+                    if (!string.IsNullOrWhiteSpace(v)) { row[col] = v; }
+                }
+                if (row.Count == 0 || (hasFieldToken && !fieldTokenFilled)) { continue; }
+                row[FormSignatureService.RowIdKey] = Guid.NewGuid().ToString("N");
+                rows.Add(row);
+            }
+            if (rows.Count > 0) { result[g.FieldCode] = new SeedGridRows(rows, g.ControlType.ToString()); }
+        }
+        return result;
+    }
+
+    private static bool IsUserToken(string? v)
+    {
+        var t = v?.TrimStart();
+        return t is not null && (t.StartsWith("@usuario", StringComparison.OrdinalIgnoreCase)
+            || t.StartsWith("@user", StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>Nombre y correo del TenantUser que dispara la conversion (para los tokens '@usuario.*').</summary>
+    private async Task<(string? Name, string? Email)> LoadActorAsync(Guid? actorTenantUserId, CancellationToken cancellationToken)
+    {
+        if (actorTenantUserId is not Guid tuId || tuId == Guid.Empty) { return (null, null); }
+        var u = await _db.TenantUsers.AsNoTracking()
+            .Where(tu => tu.Id == tuId)
+            .Join(_db.PlatformUsers.AsNoTracking().IgnoreQueryFilters(),
+                tu => tu.PlatformUserId, pu => pu.Id,
+                (tu, pu) => new { pu.DisplayName, tu.Email })
+            .FirstOrDefaultAsync(cancellationToken);
+        return (u?.DisplayName, u?.Email);
+    }
+
+    /// <summary>Resuelve un token de contexto '@...' (usuario actual, fecha/hora local). Desconocido -> null.</summary>
+    private static string? ResolveContextToken(string token, string? userName, string? userEmail, DateTimeOffset nowLocal, out string type)
+    {
+        type = "Text";
+        switch (token.Trim().ToLowerInvariant())
+        {
+            case "@usuario.nombre" or "@usuario" or "@user.nombre" or "@user.name":
+                return userName;
+            case "@usuario.email" or "@usuario.correo" or "@user.email":
+                return userEmail;
+            case "@fecha.hoy" or "@hoy" or "@today":
+                type = "Date";
+                return nowLocal.ToString("yyyy-MM-dd");
+            case "@fecha.hora" or "@hora" or "@now":
+                type = "Time";
+                return nowLocal.ToString("HH:mm");
+            default:
+                return null; // token desconocido -> no rellena
+        }
+    }
+
     /// <summary>Evalua el operador 'when' de una regla gridDerive sobre el valor de una celda. Extensible:
     /// "&gt;N" = numerico mayor que N (ej. "&gt;0"; reusa el parseo del motor de grillas); "=&lt;valor&gt;" = igualdad
     /// (trim, case-insensitive; ej. "=SI" marca solo si la celda es "SI"); "notempty" = no vacio y distinto de
@@ -1788,21 +2066,10 @@ public sealed class FormResponseService : IFormResponseService
         if (defaults is null || defaults.Count == 0) { return result; }
 
         // Datos del usuario actual: se resuelven UNA vez y solo si algun token los pide (evita el join si no aplica).
-        var wantsUser = defaults.Values.Any(v => v.TrimStart().StartsWith("@usuario", StringComparison.OrdinalIgnoreCase)
-            || v.TrimStart().StartsWith("@user", StringComparison.OrdinalIgnoreCase));
-        string? userName = null;
-        string? userEmail = null;
-        if (wantsUser && actorTenantUserId is Guid tuId && tuId != Guid.Empty)
-        {
-            var u = await _db.TenantUsers.AsNoTracking()
-                .Where(tu => tu.Id == tuId)
-                .Join(_db.PlatformUsers.AsNoTracking().IgnoreQueryFilters(),
-                    tu => tu.PlatformUserId, pu => pu.Id,
-                    (tu, pu) => new { pu.DisplayName, tu.Email })
-                .FirstOrDefaultAsync(cancellationToken);
-            userName = u?.DisplayName;
-            userEmail = u?.Email;
-        }
+        var wantsUser = defaults.Values.Any(IsUserToken);
+        var (userName, userEmail) = wantsUser
+            ? await LoadActorAsync(actorTenantUserId, cancellationToken)
+            : (null, null);
 
         // @fecha.hoy/@fecha.hora se resuelven en hora LOCAL del servidor (America/Bogota en prod), NO en UTC,
         // para que "Hora exp. OT" y demas defaults de fecha/hora cuadren con la hora de EMISION que el print
@@ -1819,19 +2086,7 @@ public sealed class FormResponseService : IFormResponseService
             string type = "Text";
             if (token.StartsWith('@'))
             {
-                switch (token.ToLowerInvariant())
-                {
-                    case "@usuario.nombre" or "@usuario" or "@user.nombre" or "@user.name":
-                        value = userName; break;
-                    case "@usuario.email" or "@usuario.correo" or "@user.email":
-                        value = userEmail; break;
-                    case "@fecha.hoy" or "@hoy" or "@today":
-                        value = nowLocal.ToString("yyyy-MM-dd"); type = "Date"; break;
-                    case "@fecha.hora" or "@hora" or "@now":
-                        value = nowLocal.ToString("HH:mm"); type = "Time"; break;
-                    default:
-                        value = null; break; // token desconocido -> no rellena
-                }
+                value = ResolveContextToken(token, userName, userEmail, nowLocal, out type);
             }
             else
             {
@@ -2224,7 +2479,7 @@ public sealed class FormResponseService : IFormResponseService
         return JsonSerializer.Serialize(doc, JsonOptions);
     }
 
-    public async Task<FormResult<FormResponseDto>> ReopenResponseAsync(Guid responseId, CancellationToken cancellationToken = default)
+    public async Task<FormResult<FormResponseDto>> ReopenResponseAsync(Guid responseId, Guid? actorTenantUserId = null, CancellationToken cancellationToken = default)
     {
         var response = await _db.FormResponses.FirstOrDefaultAsync(r => r.Id == responseId, cancellationToken);
         if (response is null) { return FormResult<FormResponseDto>.NotFound("Respuesta no encontrada."); }
@@ -2240,6 +2495,9 @@ public sealed class FormResponseService : IFormResponseService
 
         response.Status = FormResponseStatus.Draft;
         response.SubmittedAt = null;
+        // Reabrir queda auditado (quien y cuando, con snapshot de lo que estaba enviado). No toca los
+        // FormFlowLink: el flujo NO retrocede; volver a enviar solo guarda (los links ya no estan Pending).
+        AddAudit(response, FormResponseAuditAction.Reopen, actorTenantUserId, snapshot: response.Data, note: "reopen");
         await _db.SaveChangesAsync(cancellationToken);
         return FormResult<FormResponseDto>.Ok(ToDto(response));
     }

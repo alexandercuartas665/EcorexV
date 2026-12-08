@@ -244,7 +244,7 @@
                         {
                             var r = row;
                             var rk = RowKey is not null ? RowKey(r) : (object)$"d{it.Seq}";
-                            <tr @key="rk" class="eg-row @(RowClass?.Invoke(r))">
+                            <tr @key="rk" class="eg-row @(RowClass?.Invoke(r)) @(OnRowClick.HasDelegate ? "eg-click" : null)" @onclick="() => RowClickAsync(r)">
                                 @foreach (var col in VisibleCols())
                                 {
                                     var c = col;

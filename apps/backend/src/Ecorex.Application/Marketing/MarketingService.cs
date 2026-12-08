@@ -527,6 +527,9 @@ public sealed class MarketingService : IMarketingService
         var lineIds = pubs.Where(x => x.WhatsAppLineId != null).Select(x => x.WhatsAppLineId!.Value).Distinct().ToList();
         var lineas = await _db.WhatsAppLines.AsNoTracking().Where(l => lineIds.Contains(l.Id))
             .Select(l => new { l.Id, l.InstanceName, l.PhoneNumber }).ToDictionaryAsync(l => l.Id, ct);
+        var pubIds = pubs.Select(x => x.Id).ToList();
+        var vistas = await _db.MarketingPublicationViews.AsNoTracking().Where(v => pubIds.Contains(v.PublicationId))
+            .GroupBy(v => v.PublicationId).Select(g => new { g.Key, N = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.N, ct);
         return pubs.Select(x =>
         {
             posts.TryGetValue(x.PostId, out var post);
@@ -536,7 +539,33 @@ public sealed class MarketingService : IMarketingService
             string? color = post?.CampaignId is Guid cid && campanas.TryGetValue(cid, out var col) ? col : null;
             return new MarketingPublicationDto(x.Id, x.PostId, post?.Titulo ?? "(pieza eliminada)", x.Channel, x.WhatsAppLineId,
                 lineaNombre, x.ScheduledAtUtc, x.Status, x.Intentos, x.PublicadaAtUtc, x.Error, x.PartesPublicadas, x.TextoCanal,
-                post?.CampaignId, color);
+                post?.CampaignId, color, vistas.TryGetValue(x.Id, out var nv) ? nv : 0);
+        }).ToList();
+    }
+
+    public async Task<IReadOnlyList<MarketingViewerDto>> ListarVistasAsync(Guid publicationId, CancellationToken ct = default)
+    {
+        var vistas = await _db.MarketingPublicationViews.AsNoTracking().Where(v => v.PublicationId == publicationId)
+            .OrderByDescending(v => v.VistoAtUtc).Take(2000).ToListAsync(ct);
+        if (vistas.Count == 0) { return new List<MarketingViewerDto>(); }
+        // Nombre desde las conversaciones de la empresa: por jid exacto (cubre @lid) o por telefono.
+        var jids = vistas.Select(v => v.ViewerJid).Distinct().ToList();
+        var phones = vistas.Where(v => v.ViewerPhone != null).Select(v => v.ViewerPhone!).Distinct().ToList();
+        var convs = await _db.Conversations.AsNoTracking()
+            .Where(c => c.ContactName != null && ((c.RemoteJid != null && jids.Contains(c.RemoteJid)) || phones.Contains(c.ContactPhone)))
+            .Select(c => new { c.RemoteJid, c.ContactPhone, c.ContactName, c.LastMessageAt }).ToListAsync(ct);
+        var porJid = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var porTel = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var c in convs.OrderByDescending(c => c.LastMessageAt))
+        {
+            if (c.RemoteJid != null) { porJid.TryAdd(c.RemoteJid, c.ContactName!); }
+            porTel.TryAdd(c.ContactPhone, c.ContactName!);
+        }
+        return vistas.Select(v =>
+        {
+            string? nombre = porJid.TryGetValue(v.ViewerJid, out var n1) ? n1
+                : v.ViewerPhone != null && porTel.TryGetValue(v.ViewerPhone, out var n2) ? n2 : null;
+            return new MarketingViewerDto(v.ViewerJid, v.ViewerPhone, nombre, v.VistoAtUtc);
         }).ToList();
     }
 

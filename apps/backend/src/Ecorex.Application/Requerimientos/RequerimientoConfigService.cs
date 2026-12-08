@@ -655,8 +655,138 @@ public sealed class RequerimientoConfigService : IRequerimientoConfigService
                 .Select(x => new RequerimientoOpcionDto(x.Id, x.Name)).ToListAsync(ct),
             RequerimientoDimension.Referencia => await _db.Items.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name)
                 .Select(x => new RequerimientoOpcionDto(x.Id, (x.Sku != null ? x.Sku + " - " : "") + x.Name)).Take(2000).ToListAsync(ct),
+            _ when RequerimientoFamilia.CampoDe(dimension) is string campo => await ListValoresPorNombreAsync(campo, dimension, ct),
             _ => new List<RequerimientoOpcionDto>()
         };
+
+    // ---- Jerarquia de compras (Familia > Grupo > Subgrupo): catalogo para la cascada del editor de reglas ----
+    // Se guarda la lista de tablas de Contenedor de datos de donde sale la jerarquia (las columnas se reconocen por
+    // nombre: Familia, Grupo, Subgrupo). Sirve cualquier tabla que las tenga (p. ej. Grupos, Subgrupos, Articulos).
+    private const string JerarquiaKey = "requerimientos.jerarquia_contenedores";
+
+    public async Task<IReadOnlyList<Guid>> GetJerarquiaContenedoresAsync(CancellationToken ct = default)
+    {
+        var val = await _db.TenantConfigurations.AsNoTracking()
+            .Where(c => c.ConfigKey == JerarquiaKey).Select(c => c.ConfigValue).FirstOrDefaultAsync(ct);
+        return (val ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(s => Guid.TryParse(s, out var g) ? g : Guid.Empty).Where(g => g != Guid.Empty).Distinct().ToList();
+    }
+
+    public async Task SetJerarquiaContenedoresAsync(IEnumerable<Guid> containerIds, CancellationToken ct = default)
+    {
+        if (_tenant.TenantId is not Guid tid) { return; }
+        var value = string.Join(",", containerIds.Where(g => g != Guid.Empty).Distinct());
+        var row = await _db.TenantConfigurations.FirstOrDefaultAsync(c => c.ConfigKey == JerarquiaKey, ct);
+        if (row is null)
+        {
+            _db.TenantConfigurations.Add(new TenantConfiguration { TenantId = tid, ConfigKey = JerarquiaKey, ConfigValue = value });
+        }
+        else
+        {
+            row.ConfigValue = value;
+        }
+        await _db.SaveChangesAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<RequerimientoOpcionDto>> ListContenedoresJerarquiaAsync(CancellationToken ct = default)
+    {
+        // Solo las tablas que tienen al menos la columna Familia (las unicas que sirven como catalogo).
+        var conFamilia = _db.DataContainerColumns.AsNoTracking()
+            .Where(c => c.Name.ToLower() == RequerimientoFamilia.FieldKey).Select(c => c.ContainerId);
+        return await _db.DataContainers.AsNoTracking()
+            .Where(c => conFamilia.Contains(c.Id))
+            .OrderBy(c => c.Name)
+            .Select(c => new RequerimientoOpcionDto(c.Id, c.Model != null ? c.Model.Name + " / " + c.Name : c.Name))
+            .ToListAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<RequerimientoJerarquiaNodo>> ListJerarquiaAsync(CancellationToken ct = default)
+    {
+        var nodos = new HashSet<RequerimientoJerarquiaNodo>(JerarquiaNodoComparer.Instance);
+        void Add(string? f, string? g, string? s)
+        {
+            if (string.IsNullOrWhiteSpace(f)) { return; }
+            nodos.Add(new RequerimientoJerarquiaNodo(f.Trim(),
+                string.IsNullOrWhiteSpace(g) ? null : g.Trim(), string.IsNullOrWhiteSpace(s) ? null : s.Trim()));
+        }
+
+        // 1) Tablas de Contenedor configuradas: cada fila aporta su (Familia, Grupo, Subgrupo).
+        var ids = await GetJerarquiaContenedoresAsync(ct);
+        if (ids.Count > 0)
+        {
+            var nombres = new[] { RequerimientoFamilia.FieldKey, RequerimientoFamilia.GrupoFieldKey, RequerimientoFamilia.SubgrupoFieldKey };
+            var cols = await _db.DataContainerColumns.AsNoTracking()
+                .Where(c => ids.Contains(c.ContainerId) && nombres.Contains(c.Name.ToLower()))
+                .Select(c => new { c.Id, Nivel = c.Name.ToLower() }).ToListAsync(ct);
+            var colIds = cols.Select(c => c.Id).ToList();
+            var nivelDe = cols.ToDictionary(c => c.Id, c => c.Nivel);
+            var celdas = await _db.DataContainerCells.AsNoTracking()
+                .Where(c => colIds.Contains(c.ColumnId))
+                .Select(c => new { c.RowId, c.ColumnId, c.Value }).ToListAsync(ct);
+            foreach (var fila in celdas.GroupBy(c => c.RowId))
+            {
+                string? V(string nivel) => fila.FirstOrDefault(c => nivelDe[c.ColumnId] == nivel)?.Value;
+                Add(V(RequerimientoFamilia.FieldKey), V(RequerimientoFamilia.GrupoFieldKey), V(RequerimientoFamilia.SubgrupoFieldKey));
+            }
+        }
+
+        // 2) Combinaciones ya usadas en reglas de la matriz (asi una regla vieja siempre se puede reabrir).
+        foreach (var r in await ListReglasAsync(ct))
+        {
+            string? V(RequerimientoDimension d) => r.Condiciones.FirstOrDefault(c => c.Dimension == d)?.Valor;
+            Add(V(RequerimientoDimension.Familia), V(RequerimientoDimension.GrupoFamilia), V(RequerimientoDimension.SubgrupoFamilia));
+        }
+
+        return nodos.OrderBy(n => n.Familia, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(n => n.Grupo ?? string.Empty, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(n => n.Subgrupo ?? string.Empty, StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    private sealed class JerarquiaNodoComparer : IEqualityComparer<RequerimientoJerarquiaNodo>
+    {
+        public static readonly JerarquiaNodoComparer Instance = new();
+        private static readonly StringComparer C = StringComparer.OrdinalIgnoreCase;
+        public bool Equals(RequerimientoJerarquiaNodo? x, RequerimientoJerarquiaNodo? y)
+            => x is not null && y is not null && C.Equals(x.Familia, y.Familia)
+                && C.Equals(x.Grupo ?? "", y.Grupo ?? "") && C.Equals(x.Subgrupo ?? "", y.Subgrupo ?? "");
+        public int GetHashCode(RequerimientoJerarquiaNodo n)
+            => HashCode.Combine(C.GetHashCode(n.Familia), C.GetHashCode(n.Grupo ?? ""), C.GetHashCode(n.Subgrupo ?? ""));
+    }
+
+    /// <summary>Valores conocidos de una dimension que vive en un campo propio de la necesidad (Familia, Grupo de
+    /// familia): opciones del campo (si es lista), valores ya cargados en las necesidades y los usados en reglas.
+    /// Se identifican por NOMBRE (Clave), sin Guid.</summary>
+    private async Task<List<RequerimientoOpcionDto>> ListValoresPorNombreAsync(
+        string fieldKey, RequerimientoDimension dimension, CancellationToken ct)
+    {
+        var nombres = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+        void Add(string? v) { if (!string.IsNullOrWhiteSpace(v)) { nombres.Add(v.Trim()); } }
+
+        var def = await _db.RequerimientoFieldDefinitions.AsNoTracking()
+            .Where(d => d.FieldKey == fieldKey && d.Scope == "Padre")
+            .Select(d => new { d.Id, d.OptionsJson }).FirstOrDefaultAsync(ct);
+        if (def is not null)
+        {
+            if (!string.IsNullOrWhiteSpace(def.OptionsJson))
+            {
+                try
+                {
+                    foreach (var o in System.Text.Json.JsonSerializer.Deserialize<List<string>>(def.OptionsJson) ?? new()) { Add(o); }
+                }
+                catch (System.Text.Json.JsonException) { /* opciones invalidas: se ignoran */ }
+            }
+            var usados = await _db.RequerimientoFieldValues.AsNoTracking()
+                .Where(v => v.FieldDefinitionId == def.Id && v.Value != null && v.Value != "")
+                .Select(v => v.Value).Distinct().Take(2000).ToListAsync(ct);
+            foreach (var u in usados) { Add(u); }
+        }
+        var enReglas = await _db.RequerimientoProveedorReglas.AsNoTracking()
+            .Where(r => r.Dimension == dimension)
+            .Select(r => r.ValorDimension).Distinct().ToListAsync(ct);
+        foreach (var r in enReglas) { Add(r); }
+
+        return nombres.Select(n => new RequerimientoOpcionDto(Guid.Empty, n, n)).ToList();
+    }
 
     private async Task<Dictionary<Guid, string>> ValoresCatalogoAsync(RequerimientoDimension dim, List<Guid> ids, CancellationToken ct)
         => dim switch
@@ -708,6 +838,78 @@ public sealed class RequerimientoConfigService : IRequerimientoConfigService
         if (row is null) { _db.TenantConfigurations.Add(new TenantConfiguration { TenantId = tid, ConfigKey = RfqFormKey, ConfigValue = json }); }
         else { row.ConfigValue = json; }
         await _db.SaveChangesAsync(ct);
+    }
+
+    // ---- Orden de compra + recepcion ----
+    public const string OcFormKey = "requerimientos.oc";
+
+    public async Task<OcFormMapDto> GetOcFormMapAsync(CancellationToken ct = default)
+    {
+        var val = await _db.TenantConfigurations.AsNoTracking().Where(c => c.ConfigKey == OcFormKey)
+            .Select(c => c.ConfigValue).FirstOrDefaultAsync(ct);
+        if (string.IsNullOrWhiteSpace(val)) { return new OcFormMapDto(); }
+        try { return System.Text.Json.JsonSerializer.Deserialize<OcFormMapDto>(val!) ?? new OcFormMapDto(); }
+        catch { return new OcFormMapDto(); }
+    }
+
+    public async Task SetOcFormMapAsync(OcFormMapDto map, CancellationToken ct = default)
+    {
+        if (_tenant.TenantId is not Guid tid) { return; }
+        string? N(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+        var clean = map with
+        {
+            GridFieldCode = N(map.GridFieldCode),
+            ColClave = N(map.ColClave),
+            ColDescripcion = N(map.ColDescripcion),
+            ColCantidad = N(map.ColCantidad),
+            ColUnidad = N(map.ColUnidad),
+            ColPrecio = N(map.ColPrecio),
+            ColIva = N(map.ColIva),
+            ColDescuento = N(map.ColDescuento),
+            ColFlete = N(map.ColFlete),
+            ColTotal = N(map.ColTotal),
+            ColFechaEntrega = N(map.ColFechaEntrega),
+            CampoNumero = N(map.CampoNumero),
+            CampoFecha = N(map.CampoFecha),
+            CampoProveedor = N(map.CampoProveedor),
+            CampoNit = N(map.CampoNit),
+            CampoContacto = N(map.CampoContacto),
+            CampoSubtotal = N(map.CampoSubtotal),
+            CampoDescuento = N(map.CampoDescuento),
+            CampoIva = N(map.CampoIva),
+            CampoFletes = N(map.CampoFletes),
+            CampoTotal = N(map.CampoTotal),
+            RecepcionGrid = N(map.RecepcionGrid),
+            RecColClave = N(map.RecColClave),
+            RecColDescripcion = N(map.RecColDescripcion),
+            RecColPedida = N(map.RecColPedida),
+            RecColUnidad = N(map.RecColUnidad),
+            RecColRecibida = N(map.RecColRecibida),
+            RecColNovedad = N(map.RecColNovedad),
+            RecColObservacion = N(map.RecColObservacion),
+            RecCampoNumero = N(map.RecCampoNumero),
+            RecCampoProveedor = N(map.RecCampoProveedor),
+            Prefijo = N(map.Prefijo)?.ToUpperInvariant(),
+        };
+        var json = System.Text.Json.JsonSerializer.Serialize(clean);
+        var row = await _db.TenantConfigurations.FirstOrDefaultAsync(c => c.ConfigKey == OcFormKey, ct);
+        if (row is null) { _db.TenantConfigurations.Add(new TenantConfiguration { TenantId = tid, ConfigKey = OcFormKey, ConfigValue = json }); }
+        else { row.ConfigValue = json; }
+        await _db.SaveChangesAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<RequerimientoOpcionDto>> ListPlantillasImpresionAsync(CancellationToken ct = default)
+        => await _db.QuoteTemplates.AsNoTracking().OrderBy(t => t.Name)
+            .Select(t => new RequerimientoOpcionDto(t.Id, t.Name, null)).ToListAsync(ct);
+
+    public async Task<IReadOnlyList<FormFieldOptionDto>> ListSimpleFieldsAsync(Guid definitionId, CancellationToken ct = default)
+    {
+        var rows = await _db.FormQuestions.AsNoTracking()
+            .Where(q => q.DefinitionId == definitionId && q.ControlType != FormControlType.GridDetail)
+            .OrderBy(q => q.SortOrder)
+            .Select(q => new { q.FieldCode, q.Label, q.ControlType })
+            .ToListAsync(ct);
+        return rows.Select(r => new FormFieldOptionDto(r.FieldCode, r.Label, r.ControlType.ToString())).ToList();
     }
 
     public async Task<IReadOnlyList<RfqGridFieldDto>> ListGridFieldsAsync(Guid definitionId, CancellationToken ct = default)

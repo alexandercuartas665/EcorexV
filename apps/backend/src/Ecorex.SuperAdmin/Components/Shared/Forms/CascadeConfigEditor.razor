@@ -176,6 +176,10 @@
                            placeholder="ej. @@first, cantidad" />
                 </label>
             </div>
+            <div class="ce-colrow">
+                <label><input type="checkbox" checked="@_m.RenderTables" @onchange="@(e => Set(() => _m.RenderTables = B(e)))" /> Pintar tablas embebidas</label>
+                <label><input type="checkbox" checked="@_m.Independent" @onchange="@(e => Set(() => _m.Independent = B(e)))" /> Pasos independientes (todos habilitados; cambiar uno no limpia los siguientes)</label>
+            </div>
         </div>
     }
 </div>
@@ -215,6 +219,8 @@
         _m.KeyBy.Clear();
         _m.RequiredOnStartedRow.Clear();
         _m.Version = 1;
+        _m.RenderTables = true;
+        _m.Independent = false;
         if (string.IsNullOrWhiteSpace(json))
         {
             _error = null;
@@ -228,6 +234,12 @@
             {
                 _m.Version = ver.GetInt32();
             }
+            // Flags del configurador: se conservan al guardar desde el editor visual (antes se perdian).
+            if (root.TryGetProperty("renderTables", out var rt) && rt.ValueKind == JsonValueKind.False)
+            {
+                _m.RenderTables = false;
+            }
+            _m.Independent = Bool(root, "independent");
             if (root.TryGetProperty("levels", out var levels) && levels.ValueKind == JsonValueKind.Array)
             {
                 foreach (var l in levels.EnumerateArray())
@@ -333,6 +345,8 @@
         var payload = new Dictionary<string, object?>
         {
             ["version"] = _m.Version <= 0 ? 1 : _m.Version,
+            ["renderTables"] = _m.RenderTables ? null : false,
+            ["independent"] = _m.Independent ? true : null,
             ["levels"] = _m.Levels.Select(l => new Dictionary<string, object?>
             {
                 ["key"] = l.Key, ["label"] = l.Label, ["select"] = string.IsNullOrWhiteSpace(l.Select) ? "multi" : l.Select,
@@ -379,6 +393,8 @@
     private sealed class Model
     {
         public int Version = 1;
+        public bool RenderTables = true;
+        public bool Independent;
         public List<LevelEdit> Levels = new();
         public List<ColEdit> Columns = new();
         public List<SetEdit> ColumnSets = new();

@@ -81,6 +81,44 @@ public sealed record RequerimientoHijoDto(
     public decimal Total => Subtotal;
 }
 
+/// <summary>Linea para calcular su flete en la Orden de compra: producto (item o descripcion), proveedor, precio y cantidad.</summary>
+public sealed record OcFleteConsulta(Guid? ItemId, string? Descripcion, Guid ProveedorId, decimal Precio, decimal Cantidad);
+
+/// <summary>Linea (division ya gestionada) de una orden de compra en tramite.</summary>
+public sealed record OcTramiteLineaDto(
+    Guid HijoId,
+    Guid RequerimientoId,
+    string Producto,
+    decimal Cantidad,
+    string? Unidad,
+    decimal Total,
+    RequerimientoEstado Estado)
+{
+    /// <summary>La linea ya se recibio completa: la recepcion la CERRO. (Ejecutado = solo gestionada, OC emitida.)</summary>
+    public bool Recibida => Estado == RequerimientoEstado.Cerrado;
+}
+
+/// <summary>Orden de compra en tramite: la actividad que creo "Generar orden de compra" (una por proveedor) con
+/// sus lineas y la ETAPA actual = columna del tablero donde va la tarjeta (la mueve el flujo de la OC).</summary>
+public sealed record OcTramiteDto(
+    Guid TaskItemId,
+    string TaskNumber,
+    string? OcNumero,
+    string Titulo,
+    Guid? ProveedorId,
+    string ProveedorNombre,
+    DateTimeOffset Creada,
+    decimal Total,
+    Guid? BoardId,
+    string? BoardNombre,
+    string? Etapa,
+    string? EtapaColor,
+    bool Cerrada,
+    IReadOnlyList<OcTramiteLineaDto> Lineas)
+{
+    public int LineasRecibidas => Lineas.Count(l => l.Recibida);
+}
+
 /// <summary>Una linea planificada (hijo) con proveedor asignado, aplanada con el producto/necesidad
 /// de origen y el contacto del proveedor, para la vista "Orden de compra: todo por proveedor" que
 /// cruza TODAS las necesidades del tenant (no solo el grupo abierto).</summary>
@@ -106,12 +144,14 @@ public sealed record OcProveedorLineaDto(
     // Ola A fiscal: IvaPct ya resuelto (nunca null). Descuento por % o valor.
     decimal IvaPct = ComprasFiscal.IvaDefault,
     decimal? DescuentoPct = null,
-    decimal? DescuentoValor = null)
+    decimal? DescuentoValor = null,
+    // Punto #4: flete de la linea (monto ya resuelto desde la oferta del proveedor; ver OcFletes). 0 = sin flete.
+    decimal Flete = 0m)
 {
     /// <summary>Subtotal = Cantidad * PrecioUnitario (antes de descuento e IVA).</summary>
     public decimal Total => Cantidad * PrecioUnitario;
-    /// <summary>Desglose fiscal de la linea de la OC. Fuente unica: ComprasFiscal.</summary>
-    public LineaFiscal Fiscal => ComprasFiscal.Calcular(PrecioUnitario, Cantidad, IvaPct, DescuentoPct, DescuentoValor);
+    /// <summary>Desglose fiscal de la linea de la OC (incluye el flete). Fuente unica: ComprasFiscal.</summary>
+    public LineaFiscal Fiscal => ComprasFiscal.Calcular(PrecioUnitario, Cantidad, IvaPct, DescuentoPct, DescuentoValor, Flete);
     /// <summary>Total con IVA y descuento (lo que cuesta la linea en la orden de compra).</summary>
     public decimal TotalConIva => Fiscal.Total;
 }
@@ -415,6 +455,9 @@ public interface IRequerimientoService
     /// <summary>Sugiere un proveedor para un item segun la matriz: gana la regla mas especifica que aplique
     /// (Referencia > Marca > Subgrupo > Grupo > Categoria; a igual especificidad, por prioridad). Null si ninguna.</summary>
     Task<RequerimientoOpcionDto?> SugerirProveedorAsync(Guid itemId, CancellationToken ct = default);
+    /// <summary>Sugiere un proveedor para una NECESIDAD segun la matriz: evalua las dimensiones de su item (si
+    /// tiene) y su Familia (campo propio "familia"), asi tambien sirve para necesidades sin item. Null si ninguna.</summary>
+    Task<RequerimientoOpcionDto?> SugerirProveedorParaRequerimientoAsync(Guid requerimientoId, CancellationToken ct = default);
 
     // ---- Ola 5: ejecutar compra -> Actividad + aprendizaje ----
     /// <summary>Ejecuta la compra de un registro HIJO: crea una Actividad (TaskItem) con la subcategoria/proceso
@@ -471,6 +514,12 @@ public interface IRequerimientoService
     /// El envio al proveedor lo hace el FLUJO de cada proceso (el modulo solo lo dispara al crear la tarea).</summary>
     Task<CotizarCandidatosResultado> CotizarSegunMatrizAsync(Guid requerimientoId, Guid actorUserId, string actorName, CancellationToken ct = default);
 
+    /// <summary>Cotizacion AUTOMATICA de un lote de necesidades (p.ej. las de una requisicion recien aprobada,
+    /// verbo COTIZAR_SEGUN_MATRIZ): resuelve la matriz de cada necesidad, omite proveedores con RFQ abierta o con
+    /// oferta VIGENTE (ventana de tiempo) y crea UNA RFQ por proveedor con TODAS sus lineas (un solo enlace /
+    /// tarea / aviso por proveedor). Idempotente.</summary>
+    Task<CotizarCandidatosResultado> CotizarSegunMatrizLoteAsync(IReadOnlyList<Guid> requerimientoIds, Guid actorUserId, string actorName, CancellationToken ct = default);
+
     /// <summary>Lista las Solicitudes de Cotizacion (RFQ) recientes del tenant (numero, proveedor, estado,
     /// tarea portadora y lineas). Para ver lo cotizado desde el modulo.</summary>
     Task<IReadOnlyList<RfqDto>> ListRfqAsync(int max = 100, CancellationToken ct = default);
@@ -490,6 +539,13 @@ public interface IRequerimientoService
     /// las necesidades, para la vista "Orden de compra: todo por proveedor". Incluye producto de origen
     /// y contacto del proveedor. Respeta el filtro global por tenant.</summary>
     Task<IReadOnlyList<OcProveedorLineaDto>> GetPlanificadoPorProveedorAsync(CancellationToken ct = default);
+    /// <summary>Ordenes de compra EN TRAMITE (lineas ya gestionadas, agrupadas por su actividad) con la etapa del
+    /// tablero donde esta cada una. <paramref name="requerimientoIds"/> null = todo el tenant; con ids = solo las
+    /// OC que tienen alguna linea de esas necesidades (se devuelven completas). Mas recientes primero.</summary>
+    Task<IReadOnlyList<OcTramiteDto>> GetOrdenesEnTramiteAsync(IReadOnlyCollection<Guid>? requerimientoIds = null, CancellationToken ct = default);
+    /// <summary>Flete de cada linea planificada (mismo orden), resuelto desde las ofertas del proveedor. Lo usa la
+    /// pestana Orden de compra para las lineas del planificador abierto (aun sin guardar).</summary>
+    Task<IReadOnlyList<decimal>> CalcularFletesOcAsync(IReadOnlyList<OcFleteConsulta> lineas, CancellationToken ct = default);
 
     // ---- Ola 11: editar los contactos del proveedor desde Requerimientos ----
     /// <summary>Lista los contactos (TerceroContacto) de un proveedor para elegir/editar.</summary>

@@ -223,6 +223,109 @@ public abstract class WorkflowInboxTestsBase
         }
     }
 
+    /// <summary>
+    /// ADR-0220: con "Permitir reasignar el flujo", cambiar el encargado de la tarea mueve el paso vigente y deja
+    /// al nuevo encargado como responsable, asi el SIGUIENTE paso (hereda del iniciador) le llega a el y no al creador.
+    /// </summary>
+    [Fact]
+    public async Task AllowTaskReassignment_ReassignMovesCurrentAndFollowingInheritStartSteps()
+    {
+        var seed = await SeedTenantAsync("Inbox Reasignar");
+        await using var ctx = _fixture.CreateContext(seed.TenantId);
+        var tenantCtx = new TestTenantContext(seed.TenantId, seed.PlatformUserId);
+        var engine = BuildEngine(ctx, seed);
+        var design = new WorkflowDesignService(ctx, engine);
+
+        var imported = (await engine.ImportBpmnAsync(new ImportBpmnRequest("INB-RE", "Flujo reasignable", InboxXml))).Value!;
+        foreach (var n in imported.Nodes.Where(n => n.BpmnElementId is "Task_Req" or "Task_Cot"))
+        {
+            Assert.True((await design.SetNodeAssigneeAsync(n.Id, WorkflowAssigneeSource.InheritStart, null)).IsOk);
+        }
+        Assert.True((await engine.PublishAsync(imported.Id)).IsOk);
+        Assert.True((await design.SetAllowTaskReassignmentAsync(imported.Id, true)).IsOk);
+        Assert.True((await design.GetCanvasAsync(imported.Id))!.AllowTaskReassignment);
+        var activityType = await ctx.ActivityTypes.SingleAsync(t => t.Id == seed.ActivityTypeId);
+        activityType.WorkflowDefinitionId = imported.Id;
+        await ctx.SaveChangesAsync();
+
+        var taskService = BuildTaskService(ctx, seed, engine);
+        var created = await taskService.CreateAsync(
+            new CreateTaskItemRequest("Tarea reasignable", seed.ActivityTypeId), seed.PlatformUserId, "Tester");
+        Assert.True(created.IsOk, created.Error);
+        var taskId = created.Value!.Item.Id;
+        var instanceId = (await ctx.TaskItems.AsNoTracking().SingleAsync(t => t.Id == taskId)).WorkflowInstanceId!.Value;
+        var req = await CurrentPendingStepAsync(ctx, instanceId);
+        Assert.Equal(seed.TenantUserId, req.AssignedToTenantUserId); // InheritStart -> el creador
+
+        var nuevo = await AddTenantUserAsync(ctx, seed.TenantId, "nuevo");
+        var assigned = await taskService.AssignAsync(taskId, nuevo, seed.PlatformUserId, "Tester");
+        Assert.True(assigned.IsOk, assigned.Error);
+        ctx.ChangeTracker.Clear();
+
+        var reqAfter = await CurrentPendingStepAsync(ctx, instanceId);
+        Assert.Equal(nuevo, reqAfter.AssignedToTenantUserId);
+        Assert.Equal(nuevo, (await ctx.WorkflowInstances.AsNoTracking().SingleAsync(i => i.Id == instanceId)).StartedByTenantUserId);
+        Assert.Contains(await ctx.TaskItemActivities.AsNoTracking().Where(a => a.TaskItemId == taskId).Select(a => a.Text).ToListAsync(),
+            t => t.StartsWith("reasigno el flujo a", StringComparison.Ordinal));
+
+        var inbox = new WorkflowInboxService(ctx, tenantCtx, new NodeAssigneeResolver(ctx), engine, design, new NoOpAgentStepRunner());
+        var done = await inbox.CompletePendingStepAsync(reqAfter.Id, nuevo, null, null);
+        Assert.True(done.IsOk, done.Error);
+        ctx.ChangeTracker.Clear();
+        var cot = await CurrentPendingStepAsync(ctx, instanceId);
+        Assert.NotEqual(reqAfter.Id, cot.Id);
+        Assert.Equal(nuevo, cot.AssignedToTenantUserId);
+    }
+
+    /// <summary>
+    /// ADR-0220: archivar la tarea cancela su flujo (ADR-0150). Restaurada, "Reanudar flujo" revive el paso en
+    /// que quedo; con la tarea archivada o con el flujo ya en marcha se rechaza.
+    /// </summary>
+    [Fact]
+    public async Task ResumeCancelledFlow_AfterArchiveAndRestore_RevivesThePendingStep()
+    {
+        var seed = await SeedTenantAsync("Inbox Reanudar");
+        await using var ctx = _fixture.CreateContext(seed.TenantId);
+        var engine = BuildEngine(ctx, seed);
+        await PublishFlowAsync(engine, ctx, seed);
+        var design = new WorkflowDesignService(ctx, engine);
+
+        var taskService = BuildTaskService(ctx, seed, engine);
+        var created = await taskService.CreateAsync(
+            new CreateTaskItemRequest("Tarea a reanudar", seed.ActivityTypeId), seed.PlatformUserId, "Tester");
+        Assert.True(created.IsOk, created.Error);
+        var taskId = created.Value!.Item.Id;
+        var instanceId = (await ctx.TaskItems.AsNoTracking().SingleAsync(t => t.Id == taskId)).WorkflowInstanceId!.Value;
+        var before = await CurrentPendingStepAsync(ctx, instanceId);
+
+        Assert.True((await taskService.ArchiveAsync(taskId, seed.PlatformUserId, "Tester")).IsOk);
+        ctx.ChangeTracker.Clear();
+        Assert.Equal(WorkflowInstanceStatus.Cancelled,
+            (await ctx.WorkflowInstances.AsNoTracking().SingleAsync(i => i.Id == instanceId)).Status);
+        Assert.False((await design.ResumeInstanceAsync(instanceId, seed.PlatformUserId, "Tester")).IsOk); // archivada
+
+        Assert.True((await taskService.RestoreAsync(taskId, seed.PlatformUserId, "Tester")).IsOk);
+        ctx.ChangeTracker.Clear();
+        var resumed = await design.ResumeInstanceAsync(instanceId, seed.PlatformUserId, "Tester");
+        Assert.True(resumed.IsOk, resumed.Error);
+        Assert.Equal(1, resumed.Value);
+        ctx.ChangeTracker.Clear();
+
+        var instance = await ctx.WorkflowInstances.AsNoTracking().SingleAsync(i => i.Id == instanceId);
+        Assert.Equal(WorkflowInstanceStatus.Running, instance.Status);
+        Assert.Null(instance.CompletedAt);
+        var after = await CurrentPendingStepAsync(ctx, instanceId);
+        Assert.Equal(before.Id, after.Id);
+        Assert.Contains(await ctx.TaskItemActivities.AsNoTracking().Where(a => a.TaskItemId == taskId).Select(a => a.Text).ToListAsync(),
+            t => t.StartsWith("reanudo el flujo", StringComparison.Ordinal));
+
+        Assert.False((await design.ResumeInstanceAsync(instanceId, seed.PlatformUserId, "Tester")).IsOk); // ya en marcha
+    }
+
+    private static Task<WorkflowStepHistory> CurrentPendingStepAsync(EcorexDbContext ctx, Guid instanceId)
+        => ctx.WorkflowStepHistories.AsNoTracking()
+            .SingleAsync(s => s.InstanceId == instanceId && s.IsCurrent && s.Status == WorkflowStepStatus.Pending);
+
     // ---- Helpers ----
 
     private async Task<WorkflowDefinitionDto> PublishFlowAsync(

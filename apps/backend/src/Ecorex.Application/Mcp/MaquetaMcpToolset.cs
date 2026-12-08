@@ -38,7 +38,8 @@ public sealed class MaquetaMcpToolset : IMaquetaMcpToolset
     private static readonly HashSet<string> ReadOnly = new(StringComparer.Ordinal)
     {
         "listar_proyectos", "listar_solicitudes", "ver_solicitud", "listar_versiones", "como_publicar_version",
-        "listar_notas", "buscar_notas", "ver_nota", "grafo_cerebro", "listar_adjuntos", "ver_adjunto", "listar_cerebros"
+        "listar_notas", "buscar_notas", "ver_nota", "grafo_cerebro", "listar_adjuntos", "ver_adjunto", "listar_cerebros",
+        "listar_carpetas"
     };
 
     private static readonly HashSet<string> Destructive = new(StringComparer.Ordinal);
@@ -89,7 +90,12 @@ public sealed class MaquetaMcpToolset : IMaquetaMcpToolset
             """{"type":"object","properties":{"texto":{"type":"string","description":"Filtra por nombre, descripcion o categoria"}},"additionalProperties":false}"""),
         new("listar_notas",
             "Lista las notas de un CEREBRO (notas tipo Obsidian: decisiones, conocimiento, lo que se construye en una " +
-            "maqueta): titulo, resumen, enlaces salientes y cuantas notas la enlazan. Mas recientes primero.",
+            "maqueta): titulo, CARPETA, resumen, enlaces salientes y cuantas notas la enlazan. Mas recientes primero. " +
+            "'carpeta' filtra a esa carpeta y sus subcarpetas.",
+            """{"type":"object","properties":{"cerebro":{"type":"string","description":"Slug del cerebro (ver listar_cerebros). Tiene prioridad sobre proyecto."},"proyecto":{"type":"string"},"carpeta":{"type":"string","description":"Ruta de la carpeta, ej. 'Requerimiento/Capa 1'"}},"additionalProperties":false}"""),
+        new("listar_carpetas",
+            "Arbol de CARPETAS del cerebro (como un vault de Obsidian): ruta de cada carpeta y cuantas notas tiene. " +
+            "Revisalo antes de crear notas para guardarlas en la carpeta que corresponde y no dejarlas sueltas.",
             """{"type":"object","properties":{"cerebro":{"type":"string","description":"Slug del cerebro (ver listar_cerebros). Tiene prioridad sobre proyecto."},"proyecto":{"type":"string"}},"additionalProperties":false}"""),
         new("buscar_notas",
             "Busca notas del cerebro digital por texto en el titulo o en el contenido.",
@@ -101,13 +107,22 @@ public sealed class MaquetaMcpToolset : IMaquetaMcpToolset
         new("crear_nota",
             "Crea una nota en el cerebro (no se puede en uno de solo lectura). Sintaxis de enlaces: [[Titulo de nota]], [[Titulo|texto]], " +
             "[[pantalla.html]] (pantalla de la maqueta), [[T00046]] (solicitud) y #etiqueta. Un enlace a una nota que no " +
-            "existe queda como nodo pendiente. Usala para guardar conclusiones, decisiones y preguntas abiertas.",
-            """{"type":"object","properties":{"cerebro":{"type":"string","description":"Slug del cerebro (ver listar_cerebros). Tiene prioridad sobre proyecto."},"proyecto":{"type":"string"},"titulo":{"type":"string","description":"Max 200, sin [ ] | # ^"},"contenido":{"type":"string","description":"Markdown"}},"required":["titulo","contenido"],"additionalProperties":false}"""),
+            "existe queda como nodo pendiente. Usala para guardar conclusiones, decisiones y preguntas abiertas. Pasa 'carpeta' " +
+            "(ver listar_carpetas) para guardarla organizada; si la carpeta no existe se crea. Sin carpeta queda en la raiz.",
+            """{"type":"object","properties":{"cerebro":{"type":"string","description":"Slug del cerebro (ver listar_cerebros). Tiene prioridad sobre proyecto."},"proyecto":{"type":"string"},"titulo":{"type":"string","description":"Max 200, sin [ ] | # ^"},"contenido":{"type":"string","description":"Markdown"},"carpeta":{"type":"string","description":"Ruta de la carpeta, ej. 'Decisiones/2026'"}},"required":["titulo","contenido"],"additionalProperties":false}"""),
         new("editar_nota",
             "Edita una nota del cerebro: modo 'agregar' (por defecto) anade el contenido al final; 'reemplazar' sustituye " +
             "todo el cuerpo (pasa la 'version' que te dio ver_nota para no pisar cambios ajenos). 'nuevo_titulo' la " +
-            "renombra y actualiza los [[enlaces]] de las demas notas.",
-            """{"type":"object","properties":{"cerebro":{"type":"string","description":"Slug del cerebro (ver listar_cerebros). Tiene prioridad sobre proyecto."},"proyecto":{"type":"string"},"titulo":{"type":"string"},"contenido":{"type":"string"},"modo":{"type":"string","enum":["agregar","reemplazar"]},"nuevo_titulo":{"type":"string"},"version":{"type":"integer"}},"required":["titulo"],"additionalProperties":false}"""),
+            "renombra y actualiza los [[enlaces]] de las demas notas. 'carpeta' la mueve a esa carpeta ('' = raiz).",
+            """{"type":"object","properties":{"cerebro":{"type":"string","description":"Slug del cerebro (ver listar_cerebros). Tiene prioridad sobre proyecto."},"proyecto":{"type":"string"},"titulo":{"type":"string"},"contenido":{"type":"string"},"modo":{"type":"string","enum":["agregar","reemplazar"]},"nuevo_titulo":{"type":"string"},"version":{"type":"integer"},"carpeta":{"type":"string","description":"Mover la nota a esta carpeta ('' = raiz)"}},"required":["titulo"],"additionalProperties":false}"""),
+        new("mover_nota",
+            "Mueve una nota del cerebro a otra CARPETA (la crea si no existe). 'carpeta' vacia = raiz. No cambia el " +
+            "contenido ni los enlaces (se resuelven por titulo).",
+            """{"type":"object","properties":{"cerebro":{"type":"string","description":"Slug del cerebro (ver listar_cerebros). Tiene prioridad sobre proyecto."},"proyecto":{"type":"string"},"titulo":{"type":"string"},"carpeta":{"type":"string","description":"Ruta destino, ej. 'Procesos/Compras'. Vacia = raiz."}},"required":["titulo","carpeta"],"additionalProperties":false}"""),
+        new("mover_carpeta",
+            "Renombra o mueve una CARPETA del cerebro con todo lo que tiene (subcarpetas, notas y adjuntos). 'nueva_ruta' " +
+            "es la ruta completa nueva: 'Procesos/Compras v2' la renombra, 'Archivo/Compras' la mueve dentro de Archivo.",
+            """{"type":"object","properties":{"cerebro":{"type":"string","description":"Slug del cerebro (ver listar_cerebros). Tiene prioridad sobre proyecto."},"proyecto":{"type":"string"},"carpeta":{"type":"string","description":"Ruta actual"},"nueva_ruta":{"type":"string","description":"Ruta completa nueva"}},"required":["carpeta","nueva_ruta"],"additionalProperties":false}"""),
         new("grafo_cerebro",
             "Resumen del grafo del cerebro digital: nodos (notas, pantallas, tarjetas, etiquetas y notas pendientes por " +
             "crear) con su grado de conexion, y las aristas. Sirve para ver de que trata el proyecto y que esta suelto.",
@@ -170,6 +185,9 @@ public sealed class MaquetaMcpToolset : IMaquetaMcpToolset
             "resolver_solicitud" => await ResolveAsync(args, actor, cancellationToken),
             "listar_cerebros" => await ListBrainsAsync(args, cancellationToken),
             "listar_notas" => await ListNotesAsync(args, null, cancellationToken),
+            "listar_carpetas" => await ListFoldersAsync(args, cancellationToken),
+            "mover_nota" => await MoveNoteAsync(args, actor, cancellationToken),
+            "mover_carpeta" => await MoveFolderAsync(args, actor, cancellationToken),
             "buscar_notas" => Str(args, "texto") is { } texto
                 ? await ListNotesAsync(args, texto, cancellationToken)
                 : Err("'texto' es obligatorio."),
@@ -395,15 +413,24 @@ public sealed class MaquetaMcpToolset : IMaquetaMcpToolset
         var (slug, error) = await ResolveBrainAsync(args, ct);
         if (error is not null) { return Err(error); }
         var notes = await _brain.ListNotesAsync(slug!, texto, ct);
+        var carpeta = Str(args, "carpeta");
+        if (!string.IsNullOrWhiteSpace(carpeta))
+        {
+            var (folder, folderError) = BrainFolderPaths.Normalize(carpeta);
+            if (folderError is not null) { return Err(folderError); }
+            notes = notes.Where(n => folder is null ? n.Folder is null : BrainFolderPaths.IsSameOrUnder(n.Folder, folder)).ToList();
+        }
         return Ok(new
         {
             ok = true,
             cerebro = slug,
             buscar = texto,
+            carpeta,
             total = notes.Count,
             notas = notes.Take(MaxList).Select(n => new
             {
                 titulo = n.Title,
+                carpeta = n.Folder,
                 resumen = n.Snippet,
                 enlaces = n.OutLinks,
                 la_enlazan = n.BackLinks,
@@ -447,6 +474,7 @@ public sealed class MaquetaMcpToolset : IMaquetaMcpToolset
             adjuntos = assets.Take(MaxList).Select(a => new
             {
                 nombre = a.Name,
+                carpeta = a.Folder,
                 tipo = a.IsImage ? "imagen" : "pdf",
                 kb = Math.Max(1, a.SizeBytes / 1024),
                 en_notas = a.UsedIn
@@ -496,7 +524,7 @@ public sealed class MaquetaMcpToolset : IMaquetaMcpToolset
         var contenido = RawStr(args, "contenido") ?? string.Empty;
         var (slug, error) = await ResolveBrainAsync(args, ct);
         if (error is not null) { return Err(error); }
-        var res = await _brain.SaveNoteAsync(slug!, null, titulo, contenido, null, ViaIa(actor), ct);
+        var res = await _brain.SaveNoteAsync(slug!, null, titulo, contenido, null, ViaIa(actor), ct, Str(args, "carpeta"));
         return res.IsOk ? Ok(NotePayload(slug!, res.Value!)) : Err(res.Error ?? "No se pudo crear la nota.");
     }
 
@@ -520,7 +548,56 @@ public sealed class MaquetaMcpToolset : IMaquetaMcpToolset
             : modo == "reemplazar" ? contenido
             : note.Body.TrimEnd() + (note.Body.Trim().Length > 0 ? "\n\n" : string.Empty) + contenido;
         var res = await _brain.SaveNoteAsync(slug!, note.Id, Str(args, "nuevo_titulo") ?? note.Title, body, version ?? note.Version, ViaIa(actor), ct);
-        return res.IsOk ? Ok(NotePayload(slug!, res.Value!)) : Err(res.Error ?? "No se pudo editar la nota.");
+        if (!res.IsOk) { return Err(res.Error ?? "No se pudo editar la nota."); }
+        if (args.TryGetProperty("carpeta", out var c) && c.ValueKind == JsonValueKind.String)
+        {
+            var moved = await _brain.MoveNoteAsync(slug!, note.Id, c.GetString(), ViaIa(actor), ct);
+            if (!moved.IsOk) { return Err("La nota se guardo, pero no se pudo mover: " + (moved.Error ?? "error")); }
+            return Ok(NotePayload(slug!, moved.Value!));
+        }
+        return Ok(NotePayload(slug!, res.Value!));
+    }
+
+    private async Task<McpToolResult> ListFoldersAsync(JsonElement args, CancellationToken ct)
+    {
+        var (slug, error) = await ResolveBrainAsync(args, ct);
+        if (error is not null) { return Err(error); }
+        var folders = await _brain.ListFoldersAsync(slug!, ct);
+        var notes = await _brain.ListNotesAsync(slug!, null, ct);
+        return Ok(new
+        {
+            ok = true,
+            cerebro = slug,
+            total = folders.Count,
+            notas_en_raiz = notes.Count(n => n.Folder is null),
+            carpetas = folders.Take(MaxList * 2).Select(f => new { ruta = f.Path, notas = f.Notes }),
+            nota = folders.Count == 0 ? "El cerebro no tiene carpetas: crea una pasando 'carpeta' en crear_nota o mover_nota." : null
+        });
+    }
+
+    private async Task<McpToolResult> MoveNoteAsync(JsonElement args, McpActor actor, CancellationToken ct)
+    {
+        var titulo = Str(args, "titulo");
+        if (titulo is null) { return Err("'titulo' es obligatorio."); }
+        var (slug, error) = await ResolveBrainAsync(args, ct);
+        if (error is not null) { return Err(error); }
+        var note = await _brain.GetNoteAsync(slug!, null, titulo, ct);
+        if (note is null) { return Err($"No existe la nota '{titulo}'. Usa listar_notas o buscar_notas."); }
+        var res = await _brain.MoveNoteAsync(slug!, note.Id, RawStr(args, "carpeta"), ViaIa(actor), ct);
+        return res.IsOk ? Ok(NotePayload(slug!, res.Value!)) : Err(res.Error ?? "No se pudo mover la nota.");
+    }
+
+    private async Task<McpToolResult> MoveFolderAsync(JsonElement args, McpActor actor, CancellationToken ct)
+    {
+        var carpeta = Str(args, "carpeta");
+        var nueva = Str(args, "nueva_ruta");
+        if (carpeta is null || nueva is null) { return Err("'carpeta' y 'nueva_ruta' son obligatorios."); }
+        var (slug, error) = await ResolveBrainAsync(args, ct);
+        if (error is not null) { return Err(error); }
+        var res = await _brain.MoveFolderAsync(slug!, carpeta, nueva, ViaIa(actor), ct);
+        return res.IsOk
+            ? Ok(new { ok = true, cerebro = slug, carpeta = res.Value, enlace = Url($"/cerebros/{slug}") })
+            : Err(res.Error ?? "No se pudo mover la carpeta.");
     }
 
     private async Task<McpToolResult> GraphAsync(JsonElement args, CancellationToken ct)
@@ -551,6 +628,7 @@ public sealed class MaquetaMcpToolset : IMaquetaMcpToolset
         ok = true,
         cerebro = slug,
         titulo = note.Title,
+        carpeta = note.Folder,
         version = note.Version,
         contenido = note.Body,
         autor = note.AuthorName,

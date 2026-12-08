@@ -106,14 +106,94 @@ public class CascadeConfigTests
     }
 
     [Fact]
-    public void Sin_ningun_nivel_opensTable_es_invalido()
+    public void Sin_ningun_nivel_opensTable_es_valido_como_configurador_solo_de_pasos()
     {
+        // Sin tablas embebidas el configurador es SOLO de pasos (el detalle va en un GridDetail aparte).
         var json = ValidJson.Replace("\"opensTable\":true", "\"opensTable\":false");
 
         var cfg = CascadeConfig.Parse(json, out var error);
 
+        Assert.NotNull(cfg);
+        Assert.Null(error);
+    }
+
+    // Prototipo SOLDARCO (PASOS_OPP): 4 pasos INDEPENDIENTES, planos (sin dependsOn ni parent), single-select
+    // con label + desc, sin tablas ni columnas ni 'table'.
+    private const string FlatJson = """
+    {
+      "version": 1, "renderTables": false, "independent": true,
+      "levels": [
+        { "key":"oportunidad", "label":"Oportunidad", "select":"single",
+          "options":[ {"id":"op_producto","label":"Producto","desc":"Venta de producto"},
+                      {"id":"op_proyecto","label":"Proyecto","desc":"Proyecto integral"} ] },
+        { "key":"portafolio", "label":"Portafolio", "select":"single",
+          "options":[ {"id":"pf_equipos","label":"Equipos de soldadura"},
+                      {"id":"pf_consumibles","label":"Consumibles"} ] },
+        { "key":"producto", "label":"Producto", "select":"single",
+          "options":[ {"id":"pr_mig","label":"MIG/MAG"}, {"id":"pr_tig","label":"TIG"} ] },
+        { "key":"proceso", "label":"Proceso", "select":"single",
+          "options":[ {"id":"ps_fab","label":"Fabricacion/Ensamble"}, {"id":"ps_cap","label":"Capacitacion"} ] }
+      ]
+    }
+    """;
+
+    [Fact]
+    public void Niveles_planos_independientes_sin_tablas_son_validos()
+    {
+        var cfg = CascadeConfig.Parse(FlatJson, out var error);
+
+        Assert.Null(error);
+        Assert.NotNull(cfg);
+        Assert.True(cfg!.Independent);
+        Assert.False(cfg.RenderTables);
+        Assert.All(cfg.Levels, l => Assert.Null(l.DependsOn));
+    }
+
+    [Fact]
+    public void Niveles_planos_muestran_todas_sus_opciones_sin_importar_lo_elegido_antes()
+    {
+        var cfg = CascadeConfig.Parse(FlatJson, out _)!;
+        var sel = new Dictionary<string, IReadOnlyList<string>> { ["oportunidad"] = new[] { "op_proyecto" } };
+
+        foreach (var level in cfg.Levels)
+        {
+            Assert.Equal(level.Options!.Count, CascadeRuntime.VisibleOptions(level, sel).Count);
+        }
+        Assert.Empty(CascadeRuntime.DesiredTables(cfg, sel));
+    }
+
+    [Fact]
+    public void Presentation_wizard_es_valida_y_se_detecta()
+    {
+        var json = FlatJson.Replace("\"independent\": true,", "\"independent\": true, \"presentation\": \"wizard\",");
+
+        var cfg = CascadeConfig.Parse(json, out var error);
+
+        Assert.Null(error);
+        Assert.True(cfg!.IsWizard);
+        Assert.False(CascadeConfig.Parse(FlatJson, out _)!.IsWizard); // default: todos los pasos abiertos
+    }
+
+    [Fact]
+    public void Presentation_desconocida_es_invalida()
+    {
+        var json = FlatJson.Replace("\"independent\": true,", "\"independent\": true, \"presentation\": \"carrusel\",");
+
+        var cfg = CascadeConfig.Parse(json, out var error);
+
         Assert.Null(cfg);
-        Assert.Contains("opensTable", error);
+        Assert.Contains("presentation", error);
+    }
+
+    [Fact]
+    public void Con_tablas_sigue_exigiendo_table_keyBy()
+    {
+        var json = ValidJson.Replace("\"keyBy\": [\"portafolio\",\"columnSet\"],", "\"keyBy\": [],");
+
+        var cfg = CascadeConfig.Parse(json, out var error);
+
+        Assert.Null(cfg);
+        Assert.Contains("keyBy", error);
     }
 
     // Config REAL de SOLDARCO (la que armo la sesion de disenio): 4 niveles, 19 productos, juegos

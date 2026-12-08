@@ -1,9 +1,13 @@
 using System.Globalization;
 using System.Text;
+using Ecorex.Application.Common;
 using Ecorex.Application.Forms;
 using Ecorex.Application.Storage;
 using Ecorex.Application.Tenancy;
 using Ecorex.Domain.Enums;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Ecorex.Application.Automatizaciones.ConciliacionDian;
 
@@ -29,11 +33,18 @@ public sealed class ConciliacionTareaService : IConciliacionTareaService
     private readonly IAutorizacionComprasConfigService _cfg;
     private readonly IConciliacionFieldService _fields;
     private readonly IFileStorageService _files;
+    // DbContext del circuito (el mismo que usan los servicios de arriba): solo para su HIGIENE (ver
+    // DbContextHigieneExtensions). Null en pruebas que no lo proveen.
+    private readonly IApplicationDbContext? _db;
+    private readonly ILogger<ConciliacionTareaService> _logger;
 
     public ConciliacionTareaService(ITaskItemService tasks, IFormResponseService forms,
-        IAutorizacionComprasConfigService cfg, IConciliacionFieldService fields, IFileStorageService files)
+        IAutorizacionComprasConfigService cfg, IConciliacionFieldService fields, IFileStorageService files,
+        IApplicationDbContext? db = null, ILogger<ConciliacionTareaService>? logger = null)
     {
         _tasks = tasks; _forms = forms; _cfg = cfg; _fields = fields; _files = files;
+        _db = db;
+        _logger = logger ?? NullLogger<ConciliacionTareaService>.Instance;
     }
 
     public async Task<(bool Ok, string Result)> CrearTareaAsync(ConciliacionDianRenglonDto r, SalidaFlujoDto salida,
@@ -42,8 +53,31 @@ public sealed class ConciliacionTareaService : IConciliacionTareaService
         // Candado: una fila fantasma (solo en NEWTON, no en la DIAN) nunca produce tarea.
         if (r.Origen == OrigenRenglonConciliacionDian.Newton) { return (false, "Documento solo en NEWTON (no esta en la DIAN): no puede generar tarea."); }
         if (salida.SubcategoriaId is not Guid subId) { return (false, "La salida no tiene concepto configurado."); }
+
+        // Higiene del circuito: la creacion NO hereda escrituras pendientes de otra operacion de la pestana. Si un
+        // SaveChanges anterior fallo, EF dejo sus entidades Modified y CADA SaveChanges siguiente las reintentaria
+        // (circuito "envenenado" hasta F5). Se desligan y quedan en el log para diagnostico.
+        if (_db is not null)
+        {
+            var heredadas = _db.DescartarPendientes();
+            if (heredadas.Count > 0)
+            {
+                _logger.LogWarning("[CONCILIACION-TAREA] Se descartaron {Count} cambio(s) pendiente(s) del circuito antes de crear la tarea de la factura {Factura} (renglon {Renglon}): {Entradas}",
+                    heredadas.Count, r.NumFacturaProveedor, r.Id, string.Join("; ", heredadas));
+            }
+        }
+
+        string? num = null;
         try
         {
+            // Anti-duplicado: lectura FRESCA del vinculo factura->tarea. Otra pantalla (otro usuario) pudo crearla
+            // despues de que esta cargo su lista (SOLDARCO FEVQ23752: T00142 y T00143 para la misma factura).
+            var previa = await _cfg.GetSolicitadaAsync(r.Id, ct);
+            if (!string.IsNullOrWhiteSpace(previa) && await _cfg.ResolveTaskIdByNumberAsync(previa, ct) is not null)
+            {
+                return (false, $"La factura ya tiene la tarea {previa} (creada desde otra pantalla). Recarga la lista.");
+            }
+
             var titulo = $"Compra {r.NumFacturaProveedor} - {r.NombreProveedor}".Trim();
             if (titulo.Length > 120) { titulo = titulo[..120]; }
             var req = new CreateTaskItemRequest(
@@ -56,7 +90,7 @@ public sealed class ConciliacionTareaService : IConciliacionTareaService
                 SubcategoriaId: subId);
             var result = await _tasks.CreateAsync(req, actorUserId, actorName, ct);
             if (!result.IsOk || result.Value is null) { return (false, result.Error ?? "No se pudo crear la tarea."); }
-            var num = result.Value.Item.Number;
+            num = result.Value.Item.Number;
 
             // El formulario configurado "cae" en la tarea (via ActividadSubcategoria.FormDefinitionId). Se prellena con
             // los datos de la factura en un borrador keyed por el NUMERO de tarea. Solo los campos que SIGUEN siendo
@@ -88,7 +122,13 @@ public sealed class ConciliacionTareaService : IConciliacionTareaService
                         if (data.Count > 0) { await _forms.SaveAsync(tdr.Id, data, false, cancellationToken: ct); }
                     }
                 }
-                catch { /* el resumen ya viaja en la descripcion */ }
+                catch (Exception ex)
+                {
+                    // Best-effort (el resumen ya viaja en la descripcion), pero ya no mudo y sin envenenar el circuito.
+                    _logger.LogWarning(ex, "[CONCILIACION-TAREA] No se pudo prellenar el formulario de la tarea {Tarea} (factura {Factura}): {Motivo}",
+                        num, r.NumFacturaProveedor, ex.Message);
+                    _db?.DescartarPendientes();
+                }
             }
 
             // Los PDF del conciliador (por CUFE) como enlaces en la pestana Documentos de la tarea.
@@ -112,14 +152,37 @@ public sealed class ConciliacionTareaService : IConciliacionTareaService
                             actorUserId, actorName, ct);
                     }
                 }
-                catch { /* best-effort: los documentos siguen disponibles en el conciliador */ }
+                catch (Exception ex)
+                {
+                    // Best-effort: los documentos siguen disponibles en el conciliador.
+                    _logger.LogWarning(ex, "[CONCILIACION-TAREA] No se pudieron adjuntar los PDF a la tarea {Tarea} (factura {Factura}): {Motivo}",
+                        num, r.NumFacturaProveedor, ex.Message);
+                    _db?.DescartarPendientes();
+                }
             }
 
-            // Factura -> tarea: el mapa que pintan el conciliador y el modulo de autorizacion.
+            // Factura -> tarea: el mapa que pintan el conciliador y el modulo de autorizacion (contexto efimero).
             await _cfg.SetSolicitadaAsync(r.Id, num, ct);
             return (true, num);
         }
-        catch (Exception ex) { return (false, "Error al crear la tarea: " + ex.Message); }
+        catch (Exception ex)
+        {
+            RegistrarFallo(ex, r, num);
+            // Lo que quedo a medias en el contexto del circuito NO debe reintentarse en el proximo SaveChanges.
+            _db?.DescartarPendientes();
+            return num is null
+                ? (false, "Error al crear la tarea: " + ex.Message)
+                : (false, $"La tarea {num} se creo, pero no se pudo ligar a la factura: {ex.Message}");
+        }
+    }
+
+    /// <summary>Log COMPLETO del fallo: tipo, mensaje, pila y, si es de guardado (p. ej. concurrencia), las entradas
+    /// que lo causaron (entidad, PK y estado). Antes se tragaba mudo y no quedaba rastro de que fila choco.</summary>
+    private void RegistrarFallo(Exception ex, ConciliacionDianRenglonDto r, string? num)
+    {
+        var entradas = ex is DbUpdateException due ? string.Join("; ", DbContextHigieneExtensions.DescribirFallidas(due)) : "-";
+        _logger.LogError(ex, "[CONCILIACION-TAREA] Fallo creando/ligando la tarea de la factura {Factura} (renglon {Renglon}, tarea {Tarea}): {Tipo}: {Motivo}. Entradas: {Entradas}",
+            r.NumFacturaProveedor, r.Id, num ?? "(no creada)", ex.GetType().Name, ex.Message, entradas);
     }
 
     private static string BuildResumen(ConciliacionDianRenglonDto r)

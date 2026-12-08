@@ -422,6 +422,7 @@ else
                                     @if (_conKind == ConnectorKind.RestApi)
                                     {
                                         <input class="form-control" placeholder="Endpoint URL" @bind="_conEndpoint" />
+                                        <small class="text-muted" style="font-size:11.5px;">Fechas relativas: {hoy}, {hoy-3}, {hoy+1} (se calculan en cada corrida con la zona de la empresa). Ej.: $where=fecha &gt;= '{hoy-3}'</small>
                                         <div style="display:flex;gap:6px;">
                                             <input class="form-control" placeholder="Metodo (GET)" @bind="_conMethod" style="max-width:110px;" />
                                             <select class="form-control" @bind="_conAuth">
@@ -695,6 +696,7 @@ else
                                                 @if (_canEdit)
                                                 {
                                                     <button class="btn btn-sm btn-outline-secondary" @onclick="() => EditProcess(p)" disabled="@_busy">Editar</button>
+                                                    <button class="btn btn-sm btn-outline-secondary" title="Aviso al terminar cada corrida (WhatsApp, correo, Telegram)" @onclick="() => _notifyFor = (p.Id, p.Name)" disabled="@_busy">Al terminar</button>
                                                 }
                                                 @if (_canDelete)
                                                 {
@@ -708,6 +710,10 @@ else
                             @if (_canEdit)
                             {
                                 <button class="btn btn-sm btn-primary" style="margin-top:8px;" @onclick="OpenNewProcess" disabled="@_busy">+ Nuevo proceso</button>
+                            }
+                            @if (_notifyFor is { } nf)
+                            {
+                                <Ecorex.SuperAdmin.Components.Shared.DataContainers.ImportNotifyModal ProcessId="nf.Id" ProcessName="@nf.Name" OnClose="() => _notifyFor = null" />
                             }
                             @* Modal de proceso (overlay fijo; escapa del acordeon). Incluye el programador de horario amigable. *@
                             @if (_procModalOpen)
@@ -1667,6 +1673,8 @@ else
 
     // Procesos.
     private IReadOnlyList<ImportProcessDto> _processes = Array.Empty<ImportProcessDto>();
+    // ADR-0226: programacion cuyo "Al terminar" esta abierto.
+    private (Guid Id, string Name)? _notifyFor;
     private Guid? _procEditId;
     private string _procName = "";
     private string _procConnector = "";

@@ -334,6 +334,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<RequerimientoFieldValue> RequerimientoFieldValues => Set<RequerimientoFieldValue>();
     public DbSet<RequerimientoRfq> RequerimientoRfqs => Set<RequerimientoRfq>();
     public DbSet<RequerimientoRfqLinea> RequerimientoRfqLineas => Set<RequerimientoRfqLinea>();
+    public DbSet<RequerimientoRfqToken> RequerimientoRfqTokens => Set<RequerimientoRfqToken>();
     // Disenador de acciones por filtro de contactos (ADR-0056): workflow 1:1 con el filtro.
     public DbSet<ContactWorkflow> ContactWorkflows => Set<ContactWorkflow>();
     public DbSet<ContactWorkflowStep> ContactWorkflowSteps => Set<ContactWorkflowStep>();
@@ -387,6 +388,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     // ADR-0183: cerebro digital (notas enlazadas) de cada proyecto de maqueta.
     public DbSet<MockupNote> MockupNotes => Set<MockupNote>();
     public DbSet<MockupNoteLink> MockupNoteLinks => Set<MockupNoteLink>();
+    public DbSet<BrainFolder> BrainFolders => Set<BrainFolder>();
     // ADR-0200: cerebros como modulo propio (categorias + vinculo N:M con maquetas).
     public DbSet<Brain> Brains => Set<Brain>();
     public DbSet<BrainCategory> BrainCategories => Set<BrainCategory>();
@@ -398,6 +400,19 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<CursoAsignacion> CursoAsignaciones => Set<CursoAsignacion>();
     public DbSet<CursoProgreso> CursoProgresos => Set<CursoProgreso>();
     public DbSet<CursoLeccionVista> CursoLeccionVistas => Set<CursoLeccionVista>();
+    // ADR-0225: modulo de Mantenimientos.
+    public DbSet<MttoTipoEquipo> MttoTiposEquipo => Set<MttoTipoEquipo>();
+    public DbSet<MttoBloque> MttoBloques => Set<MttoBloque>();
+    public DbSet<MttoTipoSeccion> MttoTipoSecciones => Set<MttoTipoSeccion>();
+    public DbSet<MttoCampo> MttoCampos => Set<MttoCampo>();
+    public DbSet<MttoEquipo> MttoEquipos => Set<MttoEquipo>();
+    public DbSet<MttoEquipoValor> MttoEquipoValores => Set<MttoEquipoValor>();
+    public DbSet<MttoEquipoFila> MttoEquipoFilas => Set<MttoEquipoFila>();
+    public DbSet<MttoIntervencion> MttoIntervenciones => Set<MttoIntervencion>();
+    public DbSet<MttoAjustes> MttoAjustes => Set<MttoAjustes>();
+    public DbSet<MttoProgramacion> MttoProgramaciones => Set<MttoProgramacion>();
+    public DbSet<MttoActividad> MttoActividades => Set<MttoActividad>();
+    public DbSet<MttoMovimiento> MttoMovimientos => Set<MttoMovimiento>();
     public DbSet<CursoPregunta> CursoPreguntas => Set<CursoPregunta>();
     public DbSet<CursoIntento> CursoIntentos => Set<CursoIntento>();
     // ADR-0217: modulo Marketing - Estudio de contenido.
@@ -407,6 +422,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<MarketingPostAsset> MarketingPostAssets => Set<MarketingPostAsset>();
     public DbSet<MarketingPublication> MarketingPublications => Set<MarketingPublication>();
     public DbSet<MarketingPostEvent> MarketingPostEvents => Set<MarketingPostEvent>();
+    public DbSet<MarketingPublicationView> MarketingPublicationViews => Set<MarketingPublicationView>();
     // ADR-0200 ola 3: cerebros plantilla de plataforma (Super Admin).
     public DbSet<BrainTemplate> BrainTemplates => Set<BrainTemplate>();
     public DbSet<BrainTemplateNote> BrainTemplateNotes => Set<BrainTemplateNote>();
@@ -575,7 +591,31 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
         var isNpgsql = Database.IsNpgsql();
 
         ConfigureEntities(modelBuilder, isNpgsql);
+        ConfigureDbFunctions(modelBuilder, isNpgsql);
         ApplyTenantQueryFilters(modelBuilder);
+    }
+
+    /// <summary>
+    /// Funciones de BD de conversion segura de celdas de contenedor (ADR-0194 adenda v0.16.451). Las crea la migracion
+    /// AddContainerValueFunctions en cada motor; aqui solo se mapean para que EF las traduzca (parametrizado, sin SQL
+    /// crudo en el codigo). En SQL Server las escalares de usuario exigen esquema (dbo).
+    /// </summary>
+    private static void ConfigureDbFunctions(ModelBuilder modelBuilder, bool isNpgsql)
+    {
+        var schema = isNpgsql ? null : "dbo";
+        var fns = typeof(Ecorex.Application.Reporting.Sources.ContainerValueFunctions);
+
+        var dateKey = modelBuilder.HasDbFunction(fns.GetMethod(nameof(Ecorex.Application.Reporting.Sources.ContainerValueFunctions.DateKey))!)
+            .HasName(Ecorex.Application.Reporting.Sources.ContainerValueFunctions.DateKeyFunction)
+            .HasStoreType(isNpgsql ? "text" : "nvarchar(10)");
+        dateKey.HasSchema(schema);
+        dateKey.HasParameter("value").HasStoreType(isNpgsql ? "text" : "nvarchar(max)");
+
+        var number = modelBuilder.HasDbFunction(fns.GetMethod(nameof(Ecorex.Application.Reporting.Sources.ContainerValueFunctions.Number))!)
+            .HasName(Ecorex.Application.Reporting.Sources.ContainerValueFunctions.NumberFunction)
+            .HasStoreType(isNpgsql ? "numeric" : "decimal(38,10)");
+        number.HasSchema(schema);
+        number.HasParameter("value").HasStoreType(isNpgsql ? "text" : "nvarchar(max)");
     }
 
     private static void ConfigureEntities(ModelBuilder modelBuilder, bool isNpgsql)
@@ -3159,6 +3199,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
         modelBuilder.Entity<AnalisisLibroToken>(b =>
         {
             b.Property(x => x.TokenHash).HasMaxLength(64).IsRequired();
+            b.Property(x => x.TokenProtected).HasMaxLength(1000);
             b.HasIndex(x => x.TokenHash).IsUnique();
             b.HasIndex(x => new { x.TenantId, x.LibroId });
             b.HasOne<AnalisisLibro>().WithMany().HasForeignKey(x => x.LibroId).OnDelete(DeleteBehavior.Restrict);
@@ -3387,6 +3428,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Estado).HasConversion<int>();
             b.Property(x => x.SolicitanteNombre).HasMaxLength(200);
             b.Property(x => x.Notas).HasMaxLength(1000);
+            b.Property(x => x.CondicionesJson).HasColumnType(jsonColumnType);
             b.HasIndex(x => new { x.TenantId, x.Numero }).IsUnique();
             b.HasIndex(x => new { x.TenantId, x.ProveedorId });
             b.HasIndex(x => new { x.TenantId, x.Estado });
@@ -3402,11 +3444,25 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Nota).HasMaxLength(1000);
             b.Property(x => x.Cantidad).HasPrecision(18, 4);
             b.Property(x => x.PrecioUnitario).HasPrecision(18, 4);
+            b.Property(x => x.Disponibilidad).HasMaxLength(20);
+            b.Property(x => x.ModoEntrega).HasMaxLength(20);
+            b.Property(x => x.CantidadOfrecida).HasPrecision(18, 4);
+            b.Property(x => x.IvaPct).HasPrecision(9, 4);
+            b.Property(x => x.FleteMonto).HasPrecision(18, 4);
             // Borrar la RFQ arrastra sus lineas (agregado). El vinculo al hijo es por Id (sin FK con cascada).
             b.HasOne(x => x.Rfq).WithMany(r => r.Lineas)
                 .HasForeignKey(x => x.RfqId).OnDelete(DeleteBehavior.Cascade);
             b.HasIndex(x => new { x.TenantId, x.RfqId });
             b.HasIndex(x => new { x.TenantId, x.RequerimientoCompraHijoId });
+        });
+
+        modelBuilder.Entity<RequerimientoRfqToken>(b =>
+        {
+            // Secreto del portal publico del proveedor: unico y consultable sin tenant (IgnoreQueryFilters) en la
+            // validacion anonima, igual que WorkflowDecisionToken. Ligado a la tarea portadora por id (sin FK).
+            b.Property(x => x.Token).HasMaxLength(80).IsRequired();
+            b.HasIndex(x => x.Token).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.TaskItemId });
         });
 
         // ---- Disenador de acciones por filtro de contactos (ADR-0056, Fase 1) ----
@@ -4114,6 +4170,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.AuthorName).HasMaxLength(150);
             b.Property(x => x.UpdatedByName).HasMaxLength(150);
             b.Property(x => x.ImportedFrom).HasMaxLength(400);
+            b.Property(x => x.Folder).HasMaxLength(400);
             b.Property(x => x.Version).IsConcurrencyToken();
             b.HasIndex(x => new { x.TenantId, x.BrainId, x.TitleKey }).IsUnique()
                 .HasFilter(isNpgsql ? "is_deleted = false" : "[is_deleted] = 0");
@@ -4129,6 +4186,14 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.HasIndex(x => new { x.TenantId, x.FromNoteId });
             b.HasOne(x => x.FromNote).WithMany().HasForeignKey(x => x.FromNoteId)
                 .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // v0.16.450: carpetas del cerebro (arbol tipo Obsidian). Una fila por carpeta (y por cada ancestro).
+        modelBuilder.Entity<BrainFolder>(b =>
+        {
+            b.Property(x => x.Path).HasMaxLength(400).IsRequired();
+            b.Property(x => x.PathKey).HasMaxLength(400).IsRequired();
+            b.HasIndex(x => new { x.TenantId, x.BrainId, x.PathKey }).IsUnique();
         });
 
         // ADR-0200: cerebro como modulo propio. Slug unico por tenant entre los ACTIVOS; categorias del tenant; vinculo
@@ -4267,6 +4332,139 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.HasOne(x => x.Leccion).WithMany().HasForeignKey(x => x.LeccionId).OnDelete(DeleteBehavior.Cascade);
         });
 
+        // ADR-0225: modulo de Mantenimientos. Tipo, bloque y equipo son agregados con borrado logico; secciones,
+        // campos, valores y filas viven con su dueno (Cascade). El equipo no arrastra al tipo ni al cliente (Restrict).
+        modelBuilder.Entity<MttoTipoEquipo>(b =>
+        {
+            b.Property(x => x.Nombre).HasMaxLength(120).IsRequired();
+            b.Property(x => x.Ilustracion).HasMaxLength(30).IsRequired();
+            b.Property(x => x.Tono).HasMaxLength(20).IsRequired();
+            b.Property(x => x.MarcasJson).HasColumnType(jsonColumnType);
+            b.HasIndex(x => new { x.TenantId, x.Orden });
+        });
+        modelBuilder.Entity<MttoBloque>(b =>
+        {
+            b.Property(x => x.Nombre).HasMaxLength(120).IsRequired();
+            b.Property(x => x.Descripcion).HasMaxLength(300);
+            b.Property(x => x.Kind).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Ambito).HasConversion<string>().HasMaxLength(20);
+            b.HasIndex(x => new { x.TenantId, x.Ambito });
+        });
+        modelBuilder.Entity<MttoTipoSeccion>(b =>
+        {
+            b.HasIndex(x => new { x.TipoEquipoId, x.Orden });
+            b.HasIndex(x => new { x.TenantId, x.BloqueId });
+            b.HasOne(x => x.TipoEquipo).WithMany(t => t.Secciones).HasForeignKey(x => x.TipoEquipoId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(x => x.Bloque).WithMany().HasForeignKey(x => x.BloqueId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<MttoCampo>(b =>
+        {
+            b.Property(x => x.FieldKey).HasMaxLength(60).IsRequired();
+            b.Property(x => x.Label).HasMaxLength(120).IsRequired();
+            b.Property(x => x.Type).HasMaxLength(20).IsRequired();
+            b.Property(x => x.OptionsJson).HasColumnType(jsonColumnType);
+            b.Property(x => x.Unidad).HasMaxLength(20);
+            b.Property(x => x.Description).HasMaxLength(300);
+            b.HasIndex(x => new { x.TenantId, x.BloqueId, x.FieldKey }).IsUnique();
+            b.HasOne(x => x.Bloque).WithMany(k => k.Campos).HasForeignKey(x => x.BloqueId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<MttoEquipo>(b =>
+        {
+            b.Property(x => x.Codigo).HasMaxLength(20).IsRequired();
+            b.Property(x => x.Nombre).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Sede).HasMaxLength(150);
+            b.Property(x => x.Ubicacion).HasMaxLength(200);
+            b.Property(x => x.Marca).HasMaxLength(80);
+            b.Property(x => x.Modelo).HasMaxLength(80);
+            b.Property(x => x.Serial).HasMaxLength(80);
+            b.Property(x => x.Notas).HasMaxLength(2000);
+            b.Property(x => x.MarcaColor).HasMaxLength(20);
+            b.Property(x => x.Ilustracion).HasMaxLength(30);
+            b.Property(x => x.Tono).HasMaxLength(20);
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(30);
+            b.Property(x => x.Criticidad).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Custodia).HasConversion<string>().HasMaxLength(30).HasDefaultValue(MttoCustodia.EnSitio).HasSentinel((MttoCustodia)0);
+            b.Property(x => x.Version).IsConcurrencyToken();
+            b.HasIndex(x => new { x.TenantId, x.Codigo }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.ClienteId });
+            b.HasIndex(x => new { x.TenantId, x.TipoEquipoId });
+            b.HasOne(x => x.TipoEquipo).WithMany().HasForeignKey(x => x.TipoEquipoId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne(x => x.Cliente).WithMany().HasForeignKey(x => x.ClienteId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<MttoEquipoValor>(b =>
+        {
+            b.Property(x => x.Value).HasMaxLength(4000);
+            b.HasIndex(x => new { x.TenantId, x.EquipoId, x.CampoId }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.CampoId });
+            b.HasOne(x => x.Equipo).WithMany().HasForeignKey(x => x.EquipoId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(x => x.Campo).WithMany().HasForeignKey(x => x.CampoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<MttoEquipoFila>(b =>
+        {
+            b.Property(x => x.ValoresJson).HasColumnType(jsonColumnType).IsRequired();
+            b.HasIndex(x => new { x.TenantId, x.EquipoId, x.BloqueId, x.Orden });
+            b.HasOne(x => x.Equipo).WithMany().HasForeignKey(x => x.EquipoId).OnDelete(DeleteBehavior.Cascade);
+            // Restrict: SQL Server no admite dos rutas de cascada (equipo y bloque) sobre la misma tabla.
+            b.HasOne(x => x.Bloque).WithMany().HasForeignKey(x => x.BloqueId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<MttoIntervencion>(b =>
+        {
+            b.Property(x => x.Titulo).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Descripcion).HasMaxLength(2000);
+            b.Property(x => x.TecnicoNombre).HasMaxLength(150);
+            b.Property(x => x.TaskNumber).HasMaxLength(20);
+            b.Property(x => x.Tipo).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Costo).HasPrecision(18, 2);
+            b.Property(x => x.Horas).HasPrecision(10, 2);
+            b.HasIndex(x => new { x.TenantId, x.EquipoId, x.Fecha });
+            b.HasOne(x => x.Equipo).WithMany().HasForeignKey(x => x.EquipoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        // ADR-0225 ola 2: programaciones -> actividades del concepto de mantenimientos (flujo + tablero).
+        modelBuilder.Entity<MttoAjustes>(b =>
+        {
+            b.HasIndex(x => x.TenantId).IsUnique();
+        });
+        modelBuilder.Entity<MttoProgramacion>(b =>
+        {
+            b.Property(x => x.Nombre).HasMaxLength(150).IsRequired();
+            b.Property(x => x.Tipo).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Unidad).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Modo).HasConversion<string>().HasMaxLength(30);
+            b.Property(x => x.UltimoError).HasMaxLength(600);
+            b.Property(x => x.Version).IsConcurrencyToken();
+            b.HasIndex(x => new { x.TenantId, x.EquipoId });
+            b.HasIndex(x => new { x.Activa, x.DisparoFecha });
+            b.HasOne(x => x.Equipo).WithMany().HasForeignKey(x => x.EquipoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<MttoActividad>(b =>
+        {
+            b.Property(x => x.Titulo).HasMaxLength(250).IsRequired();
+            b.Property(x => x.TaskNumber).HasMaxLength(20);
+            b.Property(x => x.Tipo).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Origen).HasConversion<string>().HasMaxLength(20);
+            b.HasIndex(x => new { x.TenantId, x.EquipoId, x.Fecha });
+            // Idempotencia: una ventana (programacion, fecha) genera UNA actividad.
+            b.HasIndex(x => new { x.TenantId, x.ProgramacionId, x.Fecha }).IsUnique()
+                .HasFilter(isNpgsql ? "programacion_id IS NOT NULL" : "[programacion_id] IS NOT NULL");
+            b.HasIndex(x => x.TaskItemId);
+            // Barrido de cierres: actividades con tarea aun no pasadas a la hoja de vida.
+            b.HasIndex(x => new { x.TenantId, x.CerradaEn });
+            b.HasOne(x => x.Equipo).WithMany().HasForeignKey(x => x.EquipoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        // ADR-0225 G3: bitacora de custodia (recibir / recoger / entregar).
+        modelBuilder.Entity<MttoMovimiento>(b =>
+        {
+            b.Property(x => x.Tipo).HasConversion<string>().HasMaxLength(30);
+            b.Property(x => x.Desde).HasConversion<string>().HasMaxLength(30);
+            b.Property(x => x.Hacia).HasConversion<string>().HasMaxLength(30);
+            b.Property(x => x.Persona).HasMaxLength(150);
+            b.Property(x => x.Observacion).HasMaxLength(1000);
+            b.Property(x => x.TaskNumber).HasMaxLength(20);
+            b.Property(x => x.RegistradoPor).HasMaxLength(150);
+            b.HasIndex(x => new { x.TenantId, x.EquipoId, x.Fecha });
+            b.HasOne(x => x.Equipo).WithMany().HasForeignKey(x => x.EquipoId).OnDelete(DeleteBehavior.Cascade);
+        });
+
         // ADR-0217: Marketing - Estudio de contenido. Pieza = agregado (borrado logico + Version); sus medios
         // y publicaciones viven con ella (Cascade). El medio de biblioteca no se borra fisicamente (Restrict).
         modelBuilder.Entity<MarketingCampaign>(b =>
@@ -4327,6 +4525,16 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.ActorNombre).HasMaxLength(150);
             b.HasIndex(x => new { x.TenantId, x.PostId });
         });
+        modelBuilder.Entity<MarketingPublicationView>(b =>
+        {
+            b.Property(x => x.ExternalMessageId).HasMaxLength(100).IsRequired();
+            b.Property(x => x.ViewerJid).HasMaxLength(100).IsRequired();
+            b.Property(x => x.ViewerPhone).HasMaxLength(20);
+            // Una persona cuenta una vez por publicacion aunque vea varias partes del estado.
+            b.HasIndex(x => new { x.PublicationId, x.ViewerJid }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.PublicationId });
+            b.HasOne<MarketingPublication>().WithMany().HasForeignKey(x => x.PublicationId).OnDelete(DeleteBehavior.Cascade);
+        });
 
         modelBuilder.Entity<ImportProcess>(b =>
         {
@@ -4366,6 +4574,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.HasOne(x => x.Client).WithMany()
                 .HasForeignKey(x => x.ClientId).OnDelete(DeleteBehavior.SetNull);
             b.Property(x => x.DisabledReason).HasMaxLength(300);
+            b.Property(x => x.NotifyJson).HasMaxLength(4000);
             b.HasIndex(x => new { x.TenantId, x.ModelId });
             // Un proceso puede programar un FLUJO de extraccion (Ola 5): el servicio del flujo busca
             // "su" proceso por aqui. FlowId es referencia suave (sin FK) a ScrapeFlow.

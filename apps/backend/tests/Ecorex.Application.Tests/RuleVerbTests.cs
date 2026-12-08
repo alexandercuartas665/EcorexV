@@ -456,7 +456,7 @@ public class RuleVerbTests
     }
 
     /// <summary>Fake de ITaskItemService: solo CreateAsync registra; el resto no se usa.</summary>
-    private sealed class FakeTaskItemService : ITaskItemService
+    internal sealed class FakeTaskItemService : ITaskItemService
     {
         public List<CreateTaskItemRequest> Created { get; } = [];
 

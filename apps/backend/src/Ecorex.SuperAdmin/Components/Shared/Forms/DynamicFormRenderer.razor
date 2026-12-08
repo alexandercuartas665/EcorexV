@@ -365,13 +365,19 @@ else
            con esto; el CSS es de la sesion de diseno. *@
         <div class="card-soft" data-gestion="@_gestionPillKey"
              style="--g-color:@(string.IsNullOrWhiteSpace(_gestionPillColor) ? "#334155" : _gestionPillColor);width:min(820px,97vw);max-height:92vh;overflow:auto;background:var(--surface-1,#fff);border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,.3);padding:18px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                <h3 style="margin:0;font-size:1.05rem;">@_gestionTitle</h3>
-                <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="CloseGestion" style="line-height:1;">&times;</button>
+            @* Fondo claro y titulo del color de la gestion FORZADOS inline (!important): dentro del detalle de tarea
+               el fondo de la franja salia del MISMO color que el texto (indigo sobre indigo = titulo invisible);
+               inline + !important gana sobre cualquier hoja de estilos de la superficie anfitriona. *@
+            <div class="dfr-gestion-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;background:color-mix(in srgb, var(--g-color, #4f46e5) 9%, #fff) !important;">
+                <h3 style="margin:0;font-size:1.05rem;color:var(--g-color, #4f46e5) !important;-webkit-text-fill-color:var(--g-color, #4f46e5) !important;">@_gestionTitle</h3>
+                <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="CloseGestionAndRefreshAsync" style="line-height:1;">&times;</button>
             </div>
+            @* El hijo de gestion es un registro de trabajo: abre con KeepEditable (boton "Guardar", nunca se envia
+               ni se bloquea, se reabre y edita N veces). Tambien aplica a hijos transaccionales (p.ej. OPP): el
+               guardado es borrador, asi que no se confirma inmutablemente desde aqui. *@
             <DynamicFormRenderer DefinitionId="gestionDef" ResponseId="gestionResp" Mode="FormRenderMode.Fill"
                                  SubmittedByTenantUserId="SubmittedByTenantUserId" AmbientTenantId="AmbientTenantId"
-                                 ShowHeader="false" ParentValues="_values" OnSubmitted="@(_ => OnGestionSubmittedAsync())" />
+                                 ShowHeader="false" KeepEditable="true" ParentValues="_values" OnSubmitted="@(_ => OnGestionSubmittedAsync())" />
         </div>
     </div>
 }
@@ -465,7 +471,8 @@ else
     /// Token publico del visor /f/{token} (si el formulario se esta llenando anonimamente). Lo usa el control
     /// "Boton de accion" (ActionButton) para que la vista de impresion del lienzo (FormPrintLienzo) resuelva el
     /// tenant por el MISMO token (si no, FormPrintLienzo es tenant-scoped y el anonimo veria "no disponible").
-    /// Null en los modos con sesion (tarea, disenador).
+    /// Null en los modos con sesion (tarea, disenador). Tambien decide la visibilidad por contexto de los
+    /// campos Boton (FormButtonVisibility: "public" / "internal").
     /// </summary>
     [Parameter] public string? PublicToken { get; set; }
     [Parameter] public EventCallback<FormResponseDto> OnSubmitted { get; set; }
@@ -1117,6 +1124,13 @@ else
         @* Campos ocultos por regla, por el disenador (ADR-0021), por permiso de rol (ola F6) O por
            visibilidad condicional por VALOR de otro campo (visible_when_json). *@
         if (_ruleUiState.IsHidden(q.FieldCode) || q.IsHidden || IsFieldHidden(q) || !IsVisibleByValue(q))
+        {
+            return;
+        }
+        @* Boton con visibilidad por CONTEXTO (OptionsJson.visibility): "public" solo en el visor anonimo
+           /f/{token} (PublicToken no nulo), "internal" solo con sesion; "all"/ausente siempre (default). *@
+        if (q.ControlType == FormControlType.Button
+            && !Ecorex.Application.Forms.FormButtonVisibility.IsVisible(q.OptionsJson, !string.IsNullOrWhiteSpace(PublicToken)))
         {
             return;
         }
@@ -3577,10 +3591,30 @@ else
     private static string GridLookupColKey(FormQuestionDto q, string colId)
         => $"{q.FieldCode}#col#{colId}";
 
-    /// <summary>Carga (una vez por columna) el catalogo de la fuente para el modo lista (Dropdown).</summary>
-    private async Task EnsureGridListOptionsAsync(FormQuestionDto q, FormGridColumnExtras extras, FormGridLookupConfig cfg)
+    /// <summary>Filtro del lookup de una columna con los tokens {columna} sustituidos por los valores de ESA fila
+    /// (cascada en la grilla). Sin fila valida devuelve el filtro tal cual.</summary>
+    private string? GridRowFilter(FormQuestionDto q, int rowIndex, FormGridLookupConfig cfg)
+    {
+        if (string.IsNullOrWhiteSpace(cfg.FilterJson) || !cfg.FilterJson.Contains('{', StringComparison.Ordinal)) { return cfg.FilterJson; }
+        var rows = GridRowsOf(q);
+        return rowIndex >= 0 && rowIndex < rows.Count ? FormGridFilterTokens.Resolve(cfg.FilterJson, rows[rowIndex]) : cfg.FilterJson;
+    }
+
+    /// <summary>Clave de cache del modo lista: por columna y, si el filtro depende de la fila (tokens), por el filtro
+    /// YA resuelto. Asi filas con la misma familia comparten catalogo y cada familia carga una sola vez.</summary>
+    private string GridListCacheKey(FormQuestionDto q, int rowIndex, FormGridColumnExtras extras, FormGridLookupConfig cfg)
     {
         var colKey = GridLookupColKey(q, extras.Id);
+        var filter = GridRowFilter(q, rowIndex, cfg);
+        return string.Equals(filter, cfg.FilterJson, StringComparison.Ordinal) ? colKey : colKey + "|" + filter;
+    }
+
+    /// <summary>Carga (una vez por columna, o por filtro resuelto si la columna es cascada de otra columna de la
+    /// fila) el catalogo de la fuente para el modo lista (Dropdown).</summary>
+    private async Task EnsureGridListOptionsAsync(FormQuestionDto q, int rowIndex, FormGridColumnExtras extras, FormGridLookupConfig cfg)
+    {
+        var colKey = GridListCacheKey(q, rowIndex, extras, cfg);
+        var filterJson = GridRowFilter(q, rowIndex, cfg);
         if (_gridListOptions.ContainsKey(colKey) || !_gridListLoading.Add(colKey)) { return; }
         await _dbGate.WaitAsync();
         try
@@ -3589,7 +3623,7 @@ else
             // Sin texto de busqueda: trae el catalogo (acotado por filtro/tenant). Tope prudente para
             // no volcar catalogos enormes en un <select> (para eso esta el modo autocompletado).
             var page = await LookupSvc.SearchAsync(new FormLookupRequest(
-                cfg.SourceKind, cfg.SourceRef, null, cfg.FilterJson, cfg.DisplayField, cfg.Fields(), Skip: 0, Take: 200));
+                cfg.SourceKind, cfg.SourceRef, null, filterJson, cfg.DisplayField, cfg.Fields(), Skip: 0, Take: 200));
             _gridListOptions[colKey] = page.Items;
         }
         catch (Exception)
@@ -3612,7 +3646,7 @@ else
         if (IsDisabled) { return; }
         if (!string.IsNullOrEmpty(chosenKey))
         {
-            var opts = _gridListOptions.GetValueOrDefault(GridLookupColKey(q, extras.Id));
+            var opts = _gridListOptions.GetValueOrDefault(GridListCacheKey(q, rowIndex, extras, cfg));
             var match = opts?.FirstOrDefault(i => string.Equals(cfg.KeyOf(i), chosenKey, StringComparison.OrdinalIgnoreCase));
             if (match is not null)
             {
@@ -3624,9 +3658,35 @@ else
         var rows = GridRowsOf(q);
         if (rowIndex < 0 || rowIndex >= rows.Count) { return; }
         var row = rows[rowIndex];
+        var prev = row.GetValueOrDefault(extras.Id);
         row[extras.Id] = string.IsNullOrEmpty(chosenKey) ? null : chosenKey;
         foreach (var target in cfg.Autofill.Values) { row[target] = null; }
+        ClearGridListDependents(q, row, extras.Id, prev);
         await SetValue(q, System.Text.Json.JsonSerializer.Serialize(rows));
+    }
+
+    /// <summary>
+    /// Cascada en la grilla: al cambiar el valor de una columna, limpia en la MISMA fila las columnas en modo LISTA
+    /// cuyo filtro depende de ella (token {columna}), p. ej. el Grupo al cambiar la Familia: su valor ya no aplica.
+    /// Las columnas en AUTOCOMPLETAR NO se tocan: pueden tener texto libre que el usuario ya escribio (el campo es
+    /// abierto). Recursivo (Familia -> Grupo -> otra lista que dependa del Grupo). No hace nada si el valor no cambio.
+    /// </summary>
+    private static void ClearGridListDependents(FormQuestionDto q, Dictionary<string, string?> row, string changedColId, string? oldValue)
+    {
+        if (string.Equals((oldValue ?? string.Empty).Trim(), (row.GetValueOrDefault(changedColId) ?? string.Empty).Trim(),
+                StringComparison.OrdinalIgnoreCase)) { return; }
+        var token = "{" + changedColId + "}";
+        foreach (var ex in GridExtrasOf(q).Values)
+        {
+            if (ex.Lookup is not { } lk || lk.Presentation != FormFieldPresentation.Dropdown
+                || string.Equals(ex.Id, changedColId, StringComparison.OrdinalIgnoreCase)
+                || lk.FilterJson?.Contains(token, StringComparison.OrdinalIgnoreCase) != true) { continue; }
+            var prev = row.GetValueOrDefault(ex.Id);
+            if (string.IsNullOrEmpty(prev)) { continue; }
+            row[ex.Id] = null;
+            foreach (var target in lk.Autofill.Values) { row[target] = null; }
+            ClearGridListDependents(q, row, ex.Id, prev);
+        }
     }
 
     /// <summary>Descarta el estado de lookup de una tabla (sus claves llevan el fieldCode como prefijo).</summary>
@@ -3660,8 +3720,8 @@ else
            editable igual que en autocompletado. *@
         @if (cfg.Presentation == FormFieldPresentation.Dropdown)
         {
-            var colKey = GridLookupColKey(q, extras.Id);
-            _ = EnsureGridListOptionsAsync(q, extras, cfg);
+            var colKey = GridListCacheKey(q, rowIndex, extras, cfg);
+            _ = EnsureGridListOptionsAsync(q, rowIndex, extras, cfg);
             var opts = _gridListOptions.GetValueOrDefault(colKey);
             <div class="dfr-gridlk">
                 @if (opts is null)
@@ -3792,7 +3852,9 @@ else
         var rows = GridRowsOf(q);
         if (rowIndex < 0 || rowIndex >= rows.Count) { return; }
         var row = rows[rowIndex];
+        var prevKey = row.GetValueOrDefault(extras.Id);
         row[extras.Id] = cfg.KeyOf(item);
+        ClearGridListDependents(q, row, extras.Id, prevKey);
         foreach (var (source, target) in cfg.Autofill)
         {
             row[target] = item.Fields.TryGetValue(source, out var v) ? v : null;
@@ -3861,8 +3923,10 @@ else
         var rows = GridRowsOf(q);
         if (rowIndex < 0 || rowIndex >= rows.Count) { return; }
         var row = rows[rowIndex];
+        var prevText = row.GetValueOrDefault(extras.Id);
         row[extras.Id] = text;
         foreach (var target in cfg.Autofill.Values) { row[target] = null; }
+        ClearGridListDependents(q, row, extras.Id, prevText);
         if (!_gridLookupNote.ContainsKey(key)) { _gridLookupNote[key] = "Codigo no encontrado."; }
         _gridLookupOpen.Remove(key);
         await SetValue(q, System.Text.Json.JsonSerializer.Serialize(rows));
@@ -4057,6 +4121,15 @@ else
             _gestionOpen = true;
         }
         finally { _dbGate.Release(); }
+    }
+
+    // Cierre con la X: el hijo abre con KeepEditable (nunca dispara OnSubmitted), asi que el conteo "(N)" de la
+    // pildora se refresca al cerrar.
+    private async Task CloseGestionAndRefreshAsync()
+    {
+        CloseGestion();
+        await LoadGestionCountsAsync();
+        await InvokeAsync(StateHasChanged);
     }
 
     private async Task OnGestionSubmittedAsync()
@@ -4517,7 +4590,9 @@ else
             }
         }
 
+        var prevCell = rows[rowIndex].GetValueOrDefault(colId);
         rows[rowIndex][colId] = cellValue;
+        ClearGridListDependents(q, rows[rowIndex], colId, prevCell);
         // Re-resuelve las columnas 'resolve' de ESTA fila (sus dependencias pudieron cambiar) ANTES de
         // persistir, para que el calculo que corre en SetValue use los precios ya resueltos.
         await ResolveGridRowAsync(q, rows, rowIndex);

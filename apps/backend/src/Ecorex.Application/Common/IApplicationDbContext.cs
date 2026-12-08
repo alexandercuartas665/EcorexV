@@ -47,6 +47,7 @@ public interface IApplicationDbContext
     // Cerebro digital de la maqueta (ADR-0183).
     DbSet<MockupNote> MockupNotes => throw new NotSupportedException();
     DbSet<MockupNoteLink> MockupNoteLinks => throw new NotSupportedException();
+    DbSet<BrainFolder> BrainFolders => throw new NotSupportedException();
     DbSet<Brain> Brains => throw new NotSupportedException();
     DbSet<BrainCategory> BrainCategories => throw new NotSupportedException();
     DbSet<MockupProjectBrain> MockupProjectBrains => throw new NotSupportedException();
@@ -57,6 +58,19 @@ public interface IApplicationDbContext
     DbSet<CursoAsignacion> CursoAsignaciones => throw new NotSupportedException();
     DbSet<CursoProgreso> CursoProgresos => throw new NotSupportedException();
     DbSet<CursoLeccionVista> CursoLeccionVistas => throw new NotSupportedException();
+    // ADR-0225: modulo de Mantenimientos (equipos, estructuras configurables e historial).
+    DbSet<MttoTipoEquipo> MttoTiposEquipo => throw new NotSupportedException();
+    DbSet<MttoBloque> MttoBloques => throw new NotSupportedException();
+    DbSet<MttoTipoSeccion> MttoTipoSecciones => throw new NotSupportedException();
+    DbSet<MttoCampo> MttoCampos => throw new NotSupportedException();
+    DbSet<MttoEquipo> MttoEquipos => throw new NotSupportedException();
+    DbSet<MttoEquipoValor> MttoEquipoValores => throw new NotSupportedException();
+    DbSet<MttoEquipoFila> MttoEquipoFilas => throw new NotSupportedException();
+    DbSet<MttoIntervencion> MttoIntervenciones => throw new NotSupportedException();
+    DbSet<MttoAjustes> MttoAjustes => throw new NotSupportedException();
+    DbSet<MttoProgramacion> MttoProgramaciones => throw new NotSupportedException();
+    DbSet<MttoActividad> MttoActividades => throw new NotSupportedException();
+    DbSet<MttoMovimiento> MttoMovimientos => throw new NotSupportedException();
     DbSet<CursoPregunta> CursoPreguntas => throw new NotSupportedException();
     DbSet<CursoIntento> CursoIntentos => throw new NotSupportedException();
     // ADR-0217: modulo Marketing - Estudio de contenido.
@@ -66,6 +80,7 @@ public interface IApplicationDbContext
     DbSet<MarketingPostAsset> MarketingPostAssets => throw new NotSupportedException();
     DbSet<MarketingPublication> MarketingPublications => throw new NotSupportedException();
     DbSet<MarketingPostEvent> MarketingPostEvents => throw new NotSupportedException();
+    DbSet<MarketingPublicationView> MarketingPublicationViews => throw new NotSupportedException();
     DbSet<BrainTemplate> BrainTemplates => throw new NotSupportedException();
     DbSet<BrainTemplateNote> BrainTemplateNotes => throw new NotSupportedException();
     DbSet<PlatformApiToken> PlatformApiTokens => throw new NotSupportedException();
@@ -342,6 +357,7 @@ public interface IApplicationDbContext
     // Solicitudes de Cotizacion (RFQ) gobernadas por flujo: una por proveedor con N lineas (Ola A cotizacion).
     DbSet<RequerimientoRfq> RequerimientoRfqs { get; }
     DbSet<RequerimientoRfqLinea> RequerimientoRfqLineas { get; }
+    DbSet<RequerimientoRfqToken> RequerimientoRfqTokens { get; }
 
     // Disenador de acciones por filtro de contactos (ADR-0056): workflow 1:1 con TerceroFiltro,
     // sus pasos secuenciales y las ventanas de horario por paso. El motor de ejecucion es Fase 2.

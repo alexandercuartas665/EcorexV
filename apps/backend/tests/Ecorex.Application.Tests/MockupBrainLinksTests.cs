@@ -130,9 +130,11 @@ public class MockupBrainLinksTests
         var read = MockupBrainService.ReadVault(zip);
 
         Assert.Null(read.Error);
-        Assert.Equal(new[] { "Manual.pdf", "foto.png" }, read.Assets.Select(a => a.Name).OrderBy(n => n, StringComparer.Ordinal));
-        Assert.Equal(new[] { "application/pdf", "image/png" }, read.Assets.Select(a => a.ContentType).OrderBy(t => t, StringComparer.Ordinal));
-        Assert.Contains(read.Warnings, w => w.Contains("repite el nombre de otro adjunto"));
+        // v0.16.450: el mismo nombre en carpetas distintas ya no se omite; cada adjunto queda en su carpeta.
+        Assert.Equal(new[] { "Manual.pdf", "foto.png", "foto.png" }, read.Assets.Select(a => a.Name).OrderBy(n => n, StringComparer.Ordinal));
+        Assert.Equal(new[] { "docs", "img", "otra" }, read.Assets.Select(a => a.Folder).OrderBy(f => f, StringComparer.Ordinal));
+        Assert.Equal(new[] { "application/pdf", "image/png", "image/png" }, read.Assets.Select(a => a.ContentType).OrderBy(t => t, StringComparer.Ordinal));
+        Assert.DoesNotContain(read.Warnings, w => w.Contains("repite el nombre de otro adjunto"));
     }
 
     [Theory]

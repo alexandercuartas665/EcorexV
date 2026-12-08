@@ -156,6 +156,12 @@ public interface IFormResponseService
     /// AUTO-MARCA columnas por fila segun una condicion sobre OTRA columna de la MISMA fila. No toca el resto de
     /// la fila. Forma: { gridFieldCode: [ { target, from, when, set } ] }. Por cada regla y fila del destino, si
     /// <c>when</c> se cumple sobre <c>row[from]</c> entonces <c>row[target] = set</c>; si no, target queda vacio.</param>
+    /// <param name="seedGrid">Opcional (ADITIVO): SIEMBRA filas NUEVAS en grillas del destino a partir de campos
+    /// ESCALARES del origen. Forma: { gridFieldCode: [ { colDestino: valor } ] }. El valor admite tokens
+    /// <c>{campoOrigen}</c> (valor del campo del origen, tambien dentro de un texto), los tokens de contexto de
+    /// <paramref name="contextDefaults"/> ('@usuario.nombre', '@fecha.hoy', ...) o una constante. Una fila cuyos
+    /// tokens {campo} quedan TODOS vacios no se crea. Si la grilla ya viene copiada del origen con filas, las
+    /// sembradas se AGREGAN; si no, se aplican solo si la grilla del destino esta vacia (refrescar no duplica).</param>
     Task<FormResult<Guid>> CreateDerivedFormAsync(
         Guid sourceResponseId, Guid targetDefinitionId,
         IReadOnlyDictionary<string, string>? fieldMapping,
@@ -163,6 +169,7 @@ public interface IFormResponseService
         Guid? actorTenantUserId = null,
         IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? gridMapping = null,
         IReadOnlyDictionary<string, IReadOnlyList<GridDeriveRule>>? gridDerive = null,
+        IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>? seedGrid = null,
         CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -209,7 +216,7 @@ public interface IFormResponseService
     /// Reabre una respuesta Finalizada (Submitted -> Draft) para volver a editarla ("Reabrir"). Guard:
     /// la tarea asociada no puede estar Cerrada (Closed). Sin efecto si ya es borrador.
     /// </summary>
-    Task<FormResult<FormResponseDto>> ReopenResponseAsync(Guid responseId, CancellationToken cancellationToken = default);
+    Task<FormResult<FormResponseDto>> ReopenResponseAsync(Guid responseId, Guid? actorTenantUserId = null, CancellationToken cancellationToken = default);
 
     /// <summary>Anula un registro transaccional confirmado (ola F3): Voided + motivo + auditoria; no libera el numero.</summary>
     Task<FormResult<FormResponseDto>> VoidAsync(Guid responseId, string reason, Guid? byTenantUserId = null, CancellationToken cancellationToken = default);
@@ -267,4 +274,16 @@ public interface IFormResponseService
     /// <summary>Resuelve el Id de una definicion ACTIVA por su codigo (tenant-scoped). Para las pildoras de
     /// gestion, que referencian la def-detalle por codigo (FRM-CRM-COT...). Null si no existe/activa.</summary>
     Task<Guid?> ResolveDefinitionIdByCodeAsync(string code, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Prellena (idempotente) el BORRADOR del formulario <paramref name="definitionCode"/> (activo, del tenant) anclado
+    /// a <paramref name="reference"/> (p.ej. el numero de la tarea) con <paramref name="values"/>: solo los campos que
+    /// existen en el destino (mismo codigo, o el de <paramref name="mapping"/> { campoOrigen: campoDestino }), con el
+    /// valor crudo. Si ya hay respuesta para (formulario, referencia) no la toca, salvo un borrador vacio que llena.
+    /// NotFound si el formulario no existe o no esta activo (el llamador decide si eso es un error).
+    /// </summary>
+    Task<FormResult<PrefillDraftOutcome>> PrefillDraftAsync(
+        string definitionCode, string reference, IReadOnlyDictionary<string, string?> values,
+        IReadOnlyDictionary<string, string>? mapping = null, Guid? actorTenantUserId = null,
+        CancellationToken cancellationToken = default);
 }

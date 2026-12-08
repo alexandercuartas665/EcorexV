@@ -1,0 +1,89 @@
+@* Editor de un campo dinamico de Mantenimientos (ADR-0225) segun su tipo. Lo usan el asistente, la ficha y las
+   tablas. El valor viaja como texto (numero invariante, fecha yyyy-MM-dd, true/false). Solo ASCII. *@
+@using Ecorex.Application.Mantenimientos
+
+@switch (Campo.Type)
+{
+    case "Number":
+        <div class="unit">
+            <input class="mt-in" type="number" step="any" value="@Value" @onchange="e => Set(e.Value?.ToString())" placeholder="@Placeholder" />
+            @if (!string.IsNullOrEmpty(Campo.Unidad))
+            {
+                <span>@Campo.Unidad</span>
+            }
+        </div>
+        break;
+    case "Date":
+        <input class="mt-in" type="date" value="@Value" @onchange="e => Set(e.Value?.ToString())" />
+        break;
+    case "Bool":
+        <label class="mt-switch" title="@Campo.Label">
+            <input type="checkbox" checked="@(Value == "true")" @onchange="SetBool" />
+            <span></span>
+        </label>
+        break;
+    case "Select":
+        <select class="mt-in" value="@(Value ?? "")" @onchange="e => Set(e.Value?.ToString())">
+            <option value="">@(Compact ? "" : "Selecciona...")</option>
+            @foreach (var o in Campo.Options)
+            {
+                <option value="@o">@o</option>
+            }
+        </select>
+        break;
+    case "MultiSelect":
+        <div class="chipsel">
+            @foreach (var o in Campo.Options)
+            {
+                var opt = o;
+                <button type="button" class="@(Seleccionadas.Contains(opt) ? "on" : null)" @onclick="() => Toggle(opt)">@opt</button>
+            }
+        </div>
+        break;
+    case "User":
+        <select class="mt-in" value="@(Value ?? "")" @onchange="e => Set(e.Value?.ToString())">
+            <option value="">@(Compact ? "" : "Sin asignar")</option>
+            @foreach (var u in Usuarios)
+            {
+                <option value="@u.Id">@u.Nombre</option>
+            }
+        </select>
+        break;
+    case "Url":
+        <input class="mt-in" type="url" value="@Value" @onchange="e => Set(e.Value?.ToString())" placeholder="https://" />
+        break;
+    case "Calculated":
+    case "ReadOnly":
+        <div class="mt-in mt-ro" title="@(Campo.Type == "Calculated" ? "Calculado: " + Campo.Formula : "Solo lectura")">@(string.IsNullOrEmpty(Value) ? "-" : Value)@(string.IsNullOrEmpty(Campo.Unidad) || string.IsNullOrEmpty(Value) ? "" : " " + Campo.Unidad)</div>
+        break;
+    default:
+        <input class="mt-in" type="text" value="@Value" @onchange="e => Set(e.Value?.ToString())" placeholder="@Placeholder" />
+        break;
+}
+
+@code {
+    [Parameter, EditorRequired] public MttoCampoDto Campo { get; set; } = default!;
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    [Parameter] public IReadOnlyList<MttoOpcionDto> Usuarios { get; set; } = Array.Empty<MttoOpcionDto>();
+    /// <summary>Modo celda de tabla: sin textos de ayuda.</summary>
+    [Parameter] public bool Compact { get; set; }
+
+    private string? Placeholder => Compact ? null : Campo.Description;
+
+    private HashSet<string> Seleccionadas => (Value ?? "")
+        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+    private Task SetBool(ChangeEventArgs e) => Set(e.Value is true ? "true" : "false");
+
+    private Task Set(string? v) => ValueChanged.InvokeAsync(string.IsNullOrWhiteSpace(v) ? null : v);
+
+    private Task Toggle(string opt)
+    {
+        var sel = Seleccionadas;
+        if (!sel.Remove(opt)) { sel.Add(opt); }
+        var ordered = Campo.Options.Where(o => sel.Contains(o)).ToList();
+        return Set(ordered.Count == 0 ? null : string.Join(", ", ordered));
+    }
+}

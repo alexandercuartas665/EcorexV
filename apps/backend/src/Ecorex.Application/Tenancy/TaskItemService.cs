@@ -331,61 +331,81 @@ public sealed class TaskItemService : ITaskItemService
         // abierta y se une; un fallo revierte tambien la tarea). El primer paso queda ruteado por
         // cargo y visible en el TABLERO ("mis pendientes") + en el detalle de la tarea (ADR-0038).
         var workflowDefinitionId = subcategoria?.WorkflowDefinitionId ?? activityType?.WorkflowDefinitionId;
-        if (workflowDefinitionId is Guid wfDefId
-            && await _db.WorkflowDefinitions.AnyAsync(
-                d => d.Id == wfDefId && d.IsPublished && !d.IsArchived, cancellationToken))
+        // Los avisos de llegada a pasos se DIFIEREN hasta el commit: corren en otro scope y, antes del commit,
+        // no verian la tarea (sin {tarea.*} ni contacto). Si algo falla antes del commit, se descartan.
+        // Historia: el hotfix v0.16.435 lo apago por el fallo de "Crear tarea" en Autorizacion compras DIAN
+        // (SOLDARCO); la causa real era el DbContext del circuito "envenenado" por un SaveChanges fallido y quedo
+        // corregida en v0.16.436 (DbContextHigieneExtensions). El diferido era inocuo alli (sin avisos en el nodo) y
+        // se REACTIVA porque el aviso del primer paso (p.ej. el enlace de cotizacion al proveedor, {rfq.enlace})
+        // necesita ver la tarea ya guardada.
+        _workflowEngine.BeginDeferNotifications();
+        try
         {
-            var started = await _workflowEngine.StartInstanceAsync(
-                wfDefId, task.Id, actorUserId, actorName, cancellationToken);
-            if (started.Status is not (WorkflowEngineStatus.Ok or WorkflowEngineStatus.StuckDetected))
+            if (workflowDefinitionId is Guid wfDefId
+                && await _db.WorkflowDefinitions.AnyAsync(
+                    d => d.Id == wfDefId && d.IsPublished && !d.IsArchived, cancellationToken))
             {
-                await transaction.RollbackAsync(cancellationToken);
-                return TaskCoreResult<TaskItemDetailDto>.Invalid(
-                    $"No se pudo iniciar el flujo del concepto/tipo de actividad: {started.Error}");
-            }
-
-            // Ola A3: el paso que quedo activo NO debe nacer colgando. Hasta ahora AddStep lo dejaba
-            // sin AssignedToTenantUserId y la asignacion se resolvia perezosamente cuando alguien lo
-            // "reclamaba"; el candidato no se enteraba de nada. Aqui, en la MISMA transaccion:
-            //   1. se revalida en SERVIDOR que el encargado ocupe el cargo del nodo (D2: el flujo
-            //      manda; restringir el combo del wizard no basta, un API podria saltarselo);
-            //   2. se FIJA el asignado del paso;
-            //   3. la notificacion al encargado ya la emitio el bloque de arriba (TaskAssigned).
-            var currentStep = task.WorkflowInstanceId is Guid instanceId
-                ? await _db.WorkflowStepHistories
-                    .Where(s => s.InstanceId == instanceId
-                        && s.IsCurrent
-                        && s.Status == WorkflowStepStatus.Pending)
-                    .OrderBy(s => s.CreatedAt)
-                    .FirstOrDefaultAsync(cancellationToken)
-                : null;
-
-            if (currentStep is not null)
-            {
-                var candidates = await _nodeAssignees.ResolveCandidatesAsync(currentStep.NodeId, cancellationToken);
-                var nodeHasCargo = await _db.WorkflowNodePolicies
-                    .AnyAsync(p => p.WorkflowNodeId == currentStep.NodeId, cancellationToken);
-
-                if (assignee is not null && nodeHasCargo && !candidates.Contains(assignee.Id))
+                var started = await _workflowEngine.StartInstanceAsync(
+                    wfDefId, task.Id, actorUserId, actorName, cancellationToken);
+                if (started.Status is not (WorkflowEngineStatus.Ok or WorkflowEngineStatus.StuckDetected))
                 {
-                    // El encargado no ocupa el cargo que dicta el flujo para este paso.
                     await transaction.RollbackAsync(cancellationToken);
+                    _workflowEngine.DiscardDeferredNotifications();
                     return TaskCoreResult<TaskItemDetailDto>.Invalid(
-                        "El encargado debe ocupar el cargo que el flujo asigna al primer paso.");
+                        $"No se pudo iniciar el flujo del concepto/tipo de actividad: {started.Error}");
                 }
 
-                if (assignee is not null)
+                // Ola A3: el paso que quedo activo NO debe nacer colgando. Hasta ahora AddStep lo dejaba
+                // sin AssignedToTenantUserId y la asignacion se resolvia perezosamente cuando alguien lo
+                // "reclamaba"; el candidato no se enteraba de nada. Aqui, en la MISMA transaccion:
+                //   1. se revalida en SERVIDOR que el encargado ocupe el cargo del nodo (D2: el flujo
+                //      manda; restringir el combo del wizard no basta, un API podria saltarselo);
+                //   2. se FIJA el asignado del paso;
+                //   3. la notificacion al encargado ya la emitio el bloque de arriba (TaskAssigned).
+                var currentStep = task.WorkflowInstanceId is Guid instanceId
+                    ? await _db.WorkflowStepHistories
+                        .Where(s => s.InstanceId == instanceId
+                            && s.IsCurrent
+                            && s.Status == WorkflowStepStatus.Pending)
+                        .OrderBy(s => s.CreatedAt)
+                        .FirstOrDefaultAsync(cancellationToken)
+                    : null;
+
+                if (currentStep is not null)
                 {
-                    currentStep.AssignedToTenantUserId = assignee.Id;
-                    _db.TaskItemActivities.Add(BuildActivity(tenantId, task.Id, actorUserId, actorName,
-                        TaskActivityType.Action,
-                        $"ruto el primer paso del flujo a {assignee.Email}"));
-                    await _db.SaveChangesAsync(cancellationToken);
+                    var candidates = await _nodeAssignees.ResolveCandidatesAsync(currentStep.NodeId, cancellationToken);
+                    var nodeHasCargo = await _db.WorkflowNodePolicies
+                        .AnyAsync(p => p.WorkflowNodeId == currentStep.NodeId, cancellationToken);
+
+                    if (assignee is not null && nodeHasCargo && !candidates.Contains(assignee.Id))
+                    {
+                        // El encargado no ocupa el cargo que dicta el flujo para este paso.
+                        await transaction.RollbackAsync(cancellationToken);
+                        _workflowEngine.DiscardDeferredNotifications();
+                        return TaskCoreResult<TaskItemDetailDto>.Invalid(
+                            "El encargado debe ocupar el cargo que el flujo asigna al primer paso.");
+                    }
+
+                    if (assignee is not null)
+                    {
+                        currentStep.AssignedToTenantUserId = assignee.Id;
+                        _db.TaskItemActivities.Add(BuildActivity(tenantId, task.Id, actorUserId, actorName,
+                            TaskActivityType.Action,
+                            $"ruto el primer paso del flujo a {assignee.Email}"));
+                        await _db.SaveChangesAsync(cancellationToken);
+                    }
                 }
             }
-        }
 
-        await transaction.CommitAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        }
+        catch
+        {
+            _workflowEngine.DiscardDeferredNotifications();
+            throw;
+        }
+        // Avisos de llegada del primer paso: DESPUES del commit, para que vean la tarea ya guardada.
+        await _workflowEngine.FlushDeferredNotificationsAsync(cancellationToken);
 
         // Entrega best-effort FUERA de la transaccion: un fallo de SMTP/SignalR no revierte la tarea
         // ya creada (la notificacion in-app ya quedo). El badge en vivo (SignalR) es rapido y se espera;
@@ -405,7 +425,7 @@ public sealed class TaskItemService : ITaskItemService
                 $"Se registro la actividad <strong>{number}</strong> de un proceso en el que estas configurado como destinatario."));
             await BroadcastNotificationAsync(recipientId, cancellationToken);
         }
-        DeliverEmailsInBackground(pendingEmails);
+        if (await TaskEmailsEnabledAsync(tenantId, cancellationToken)) { DeliverEmailsInBackground(pendingEmails); }
 
         return TaskCoreResult<TaskItemDetailDto>.Ok((await LoadDetailFreshAsync(task.Id, cancellationToken))!);
     }
@@ -685,7 +705,22 @@ public sealed class TaskItemService : ITaskItemService
         // debe reasignar TAMBIEN el paso vigente (antes solo cambiaba el dueno de la tarea y el flujo seguia
         // enrutando al anterior). Misma regla que al crear (D2): si el nodo tiene cargo, el nuevo encargado
         // debe ser candidato de ese cargo; si no, se BLOQUEA. La validacion va ANTES de mutar nada.
-        var currentStep = await ResolveCurrentAssignableStepAsync(task.WorkflowInstanceId, cancellationToken);
+        // Opcion "Permitir reasignar el flujo" (ADR-0220): el flujo completo sigue al nuevo encargado (pasos
+        // humanos vigentes sin validar cargo + pasos siguientes que heredan del responsable).
+        var flowReassign = await Ecorex.Application.Workflows.WorkflowReassignment
+            .AllowsAsync(_db, task.WorkflowInstanceId, cancellationToken);
+        var currentStep = flowReassign ? null : await ResolveCurrentAssignableStepAsync(task.WorkflowInstanceId, cancellationToken);
+        if (flowReassign)
+        {
+            var moved = await Ecorex.Application.Workflows.WorkflowReassignment
+                .ApplyAsync(_db, task.WorkflowInstanceId!.Value, tenantUserId, cancellationToken);
+            if (moved is not null)
+            {
+                _db.TaskItemActivities.Add(BuildActivity(task.TenantId, task.Id, actorUserId, actorName,
+                    TaskActivityType.Action,
+                    $"reasigno el flujo a {assignee.Email}: {moved} paso(s) vigente(s) y los pasos siguientes que heredan del responsable"));
+            }
+        }
         if (currentStep is not null)
         {
             var nodeHasCargo = await _db.WorkflowNodePolicies
@@ -746,7 +781,7 @@ public sealed class TaskItemService : ITaskItemService
             pendingEmails.Add((email, $"Nueva actividad del proceso ({task.Number})",
                 $"Se registro la actividad <strong>{task.Number}</strong> de un proceso en el que estas configurado como destinatario."));
         }
-        DeliverEmailsInBackground(pendingEmails);
+        if (await TaskEmailsEnabledAsync(task.TenantId, cancellationToken)) { DeliverEmailsInBackground(pendingEmails); }
 
         // #4b: refresco EN VIVO del badge de la campana (SignalR) para el encargado y los destinatarios
         // del concepto. Best-effort: un fallo de difusion no afecta la asignacion ya persistida.
@@ -781,6 +816,18 @@ public sealed class TaskItemService : ITaskItemService
         using var scope = _scopeFactory.CreateScope();
         var svc = scope.ServiceProvider.GetRequiredService<ITaskItemService>();
         return await svc.GetDetailAsync(taskId, cancellationToken);
+    }
+
+    /// <summary>Toggle por tenant (Tenant.NotifyTaskAssignmentByEmail): apaga SOLO el correo de "tarea asignada" /
+    /// "nueva actividad del proceso". La notificacion in-app y el badge en vivo (SignalR) no dependen de esto.
+    /// Si no se puede leer, se asume encendido (comportamiento historico).</summary>
+    private async Task<bool> TaskEmailsEnabledAsync(Guid tenantId, CancellationToken cancellationToken)
+    {
+        var flag = await _db.Tenants.AsNoTracking()
+            .Where(t => t.Id == tenantId)
+            .Select(t => (bool?)t.NotifyTaskAssignmentByEmail)
+            .FirstOrDefaultAsync(cancellationToken);
+        return flag ?? true;
     }
 
     private void DeliverEmailsInBackground(IReadOnlyList<(string To, string Subject, string Html)> emails)

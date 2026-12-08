@@ -78,3 +78,11 @@ select.cc-cell { cursor: pointer; }
 .cc-stat small { display: block; font-size: 9.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--ink-3); font-weight: 700; }
 .cc-stat strong { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .cc-stat.tot strong { color: var(--accent-ink); }
+
+/* asistente por pasos (presentation = wizard): stepper + acordeon */
+.cc-bar.done { border-top-style: solid; border-top-color: var(--ok); }
+.cc-card.cc-wiz:not(.locked) .cc-card-hd { cursor: pointer; }
+.cc-card.cc-wiz.open { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-soft); }
+.cc-card.cc-wiz.locked { opacity: .6; }
+.cc-picked { font-size: 11.5px; font-weight: 600; color: var(--ok); margin-left: 4px; }
+.cc-chev { margin-left: auto; font-size: 12px; color: var(--ink-3); }

@@ -165,4 +165,24 @@ public class ScrapeCrearActividadTests
         Assert.True(BrowserRunService.NeedsStepwise(conActividad));
         Assert.False(BrowserRunService.NeedsStepwise(lineal));
     }
+
+    [Fact]
+    public void ClonPasoAPaso_ConservaTopeDeSegundosYColumnaClave()
+    {
+        // Prod 2026-12-05 (dron DIAN BITCODE): "IR A BUSCADOR" con tope 240 s se cortaba a los 90 s (60 base + 30
+        // de navegar) porque el clon de la corrida paso a paso no copiaba MaxSeconds.
+        var paso = new ScrapeStep
+        {
+            Order = 1,
+            Kind = ScrapeStepKind.Navigate,
+            Name = "IR A BUSCADOR",
+            Url = "https://x/{{a}}",
+            MaxSeconds = 240,
+            IngestKeyColumn = "cufe"
+        };
+        var clon = BrowserRunService.SubstitutedClone(paso, new ScrapeRunContext());
+        Assert.Equal(240, clon.MaxSeconds);
+        Assert.Equal("cufe", clon.IngestKeyColumn);
+        Assert.Equal(TimeSpan.FromSeconds(300), ScrapeFlowCompiler.TimeBudget(new[] { clon }));
+    }
 }

@@ -308,6 +308,78 @@ public abstract class MockupBrainTestsBase
 
     // ---- Helpers ----
 
+    [Fact]
+    public async Task Carpetas_CrearMoverRenombrarBorrar_EImportarReubica()
+    {
+        var tenantId = await SeedTenantAsync("Cerebro carpetas");
+        await using var ctx = _fixture.CreateContext(tenantId);
+        var slug = await CreateProjectAsync(ctx, tenantId);
+        var files = new BrainFiles();
+        var brain = new MockupBrainService(ctx, new AuditWriter(ctx), files);
+        var ana = Actor(tenantId, "Ana", admin: false);
+
+        // Nota nueva en una carpeta anidada: se crean la carpeta y sus ancestros.
+        var vision = await brain.SaveNoteAsync(slug, null, "Vision", "texto", null, ana, default, "Requerimiento/Capa 0");
+        Assert.True(vision.IsOk, vision.Error);
+        Assert.Equal("Requerimiento/Capa 0", vision.Value!.Folder);
+        Assert.Equal(new[] { "Requerimiento", "Requerimiento/Capa 0" }, (await brain.ListFoldersAsync(slug)).Select(f => f.Path));
+
+        // La carpeta respeta las mayusculas de la que ya existe.
+        var otra = await brain.SaveNoteAsync(slug, null, "Alcance", "x", null, ana, default, "requerimiento/capa 0");
+        Assert.Equal("Requerimiento/Capa 0", otra.Value!.Folder);
+
+        // Crear carpeta vacia (idempotente) y mover una nota a ella y luego a la raiz.
+        Assert.True((await brain.CreateFolderAsync(slug, "Pruebas", ana)).IsOk);
+        Assert.True((await brain.CreateFolderAsync(slug, "pruebas", ana)).IsOk);
+        Assert.Equal(3, (await brain.ListFoldersAsync(slug)).Count);
+        var moved = await brain.MoveNoteAsync(slug, otra.Value.Id, "Pruebas", ana);
+        Assert.True(moved.IsOk, moved.Error);
+        Assert.Equal("Pruebas", moved.Value!.Folder);
+        Assert.Null((await brain.MoveNoteAsync(slug, otra.Value.Id, "", ana)).Value!.Folder);
+
+        // Renombrar/mover carpeta: cambia sus subcarpetas y las notas adentro, en una transaccion.
+        var renamed = await brain.MoveFolderAsync(slug, "Requerimiento", "Pruebas/Requisitos", ana);
+        Assert.True(renamed.IsOk, renamed.Error);
+        Assert.Equal("Pruebas/Requisitos", renamed.Value);
+        Assert.Equal("Pruebas/Requisitos/Capa 0", (await brain.GetNoteAsync(slug, vision.Value.Id))!.Folder);
+        Assert.Equal(new[] { "Pruebas", "Pruebas/Requisitos", "Pruebas/Requisitos/Capa 0" }, (await brain.ListFoldersAsync(slug)).Select(f => f.Path));
+        Assert.Equal(TaskCoreStatus.Invalid, (await brain.MoveFolderAsync(slug, "Pruebas", "Pruebas/Requisitos/x", ana)).Status);
+        Assert.True((await brain.CreateFolderAsync(slug, "Archivo", ana)).IsOk);
+        Assert.Equal(TaskCoreStatus.Conflict, (await brain.MoveFolderAsync(slug, "Archivo", "Pruebas", ana)).Status);
+
+        // Borrar: solo vacia.
+        Assert.Equal(TaskCoreStatus.Invalid, (await brain.DeleteFolderAsync(slug, "Pruebas", ana)).Status);
+        Assert.True((await brain.DeleteFolderAsync(slug, "Archivo", ana)).IsOk);
+
+        // Adjunto en carpeta: dos con el mismo nombre en carpetas distintas no se numeran.
+        var png = new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13 };
+        Assert.Equal("image.png", (await brain.UploadAssetAsync(slug, "image.png", png, ana, default, "Pruebas")).Value!.Name);
+        Assert.Equal("image.png", (await brain.UploadAssetAsync(slug, "image.png", png, ana)).Value!.Name);
+        var assets = await brain.ListAssetsAsync(slug);
+        Assert.Equal(new string?[] { null, "Pruebas" }, assets.Select(a => a.Folder));
+        // La carpeta con un adjunto no se borra aunque no tenga notas.
+        Assert.True((await brain.MoveNoteAsync(slug, vision.Value.Id, null, ana)).IsOk);
+        Assert.Equal(TaskCoreStatus.Invalid, (await brain.DeleteFolderAsync(slug, "Pruebas", ana)).Status);
+
+        // Importar SIN sobrescribir: la nota que ya existia suelta se ubica en la carpeta del vault (contenido intacto).
+        var zip = Zip(("MiVault/Docs/Vision.md", "otro contenido"), ("MiVault/Docs/Nueva.md", "nueva"), ("MiVault/Vacia/", ""));
+        var imported = await brain.ImportVaultAsync(slug, zip, overwrite: false, ana);
+        Assert.True(imported.IsOk, imported.Error);
+        Assert.Equal(1, imported.Value!.Created);
+        Assert.Equal(1, imported.Value.Relocated);
+        var v = (await brain.GetNoteAsync(slug, vision.Value.Id))!;
+        Assert.Equal("Docs", v.Folder);
+        Assert.Equal("texto", v.Body);
+        Assert.Contains(await brain.ListFoldersAsync(slug), f => f.Path == "Vacia");
+
+        // Otro tenant no ve las carpetas.
+        var otherTenant = await SeedTenantAsync("Cerebro carpetas B");
+        await using var otherCtx = _fixture.CreateContext(otherTenant);
+        var other = new MockupBrainService(otherCtx, new AuditWriter(otherCtx), files);
+        Assert.Empty(await other.ListFoldersAsync(slug));
+        Assert.Equal(TaskCoreStatus.NotFound, (await other.CreateFolderAsync(slug, "Intruso", Actor(otherTenant, "Eva", admin: true))).Status);
+    }
+
     /// <summary>Gestor de archivos en memoria que SI filtra por modulo y Ref1 (los adjuntos del cerebro se listan asi).</summary>
     private sealed class BrainFiles : IFileStorageService
     {

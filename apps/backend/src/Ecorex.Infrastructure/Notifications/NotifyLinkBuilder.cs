@@ -35,6 +35,12 @@ public sealed class NotifyLinkBuilder : INotifyLinkBuilder
     public string? BuildUnsubscribeLink(string token)
         => string.IsNullOrWhiteSpace(_baseUrl) || string.IsNullOrWhiteSpace(token) ? null : $"{_baseUrl}/baja/{token}";
 
+    public string? BuildRfqLink(string token)
+        => string.IsNullOrWhiteSpace(_baseUrl) || string.IsNullOrWhiteSpace(token) ? null : $"{_baseUrl}/cotizar/{token}";
+
+    public string? BuildOcLink(string token)
+        => string.IsNullOrWhiteSpace(_baseUrl) || string.IsNullOrWhiteSpace(token) ? null : $"{_baseUrl}/orden/{token}";
+
     public string? ToAbsoluteUrl(string? pathOrUrl)
     {
         if (string.IsNullOrWhiteSpace(pathOrUrl)) { return null; }

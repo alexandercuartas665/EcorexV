@@ -186,11 +186,11 @@ else
             <div class="an-filters" aria-label="Filtros de la hoja">
                 <div class="an-f">
                     <label>Desde</label>
-                    <input type="date" class="an-input sm" value="@Fecha(_fDesde)" @onchange="e => _fDesde = ParseFecha(e.Value)" />
+                    @SelectorFecha(_fDesde, _fDesdeRel, v => _fDesde = v, r => _fDesdeRel = r)
                 </div>
                 <div class="an-f">
                     <label>Hasta</label>
-                    <input type="date" class="an-input sm" value="@Fecha(_fHasta)" @onchange="e => _fHasta = ParseFecha(e.Value)" />
+                    @SelectorFecha(_fHasta, _fHastaRel, v => _fHasta = v, r => _fHastaRel = r)
                 </div>
                 <div class="an-f">
                     <label>Vendedor</label>
@@ -509,6 +509,8 @@ else
     // Barra de filtros (lo escrito) y filtros temporales de quien solo puede ver.
     private DateOnly? _fDesde;
     private DateOnly? _fHasta;
+    private string? _fDesdeRel; // "hoy", "hoy-1", "hoy-7"... (v0.16.451): manda sobre la fecha fija
+    private string? _fHastaRel;
     private string? _fVendedor;
     private string? _fTablero;
     private HojaFiltros? _filtrosTemporales;
@@ -543,7 +545,7 @@ else
 
     private HojaFiltros FiltrosActivos => _filtrosTemporales ?? Hoja?.Filtros ?? new HojaFiltros();
 
-    private bool HayFiltrosEscritos => _fDesde is not null || _fHasta is not null || !string.IsNullOrWhiteSpace(_fVendedor) || !string.IsNullOrWhiteSpace(_fTablero);
+    private bool HayFiltrosEscritos => _fDesde is not null || _fHasta is not null || _fDesdeRel is not null || _fHastaRel is not null || !string.IsNullOrWhiteSpace(_fVendedor) || !string.IsNullOrWhiteSpace(_fTablero);
 
     /// <summary>Libro a abrir (enlace desde "Crear indicador" de otro modulo).</summary>
     [SupplyParameterFromQuery(Name = "libro")] public Guid? LibroQuery { get; set; }
@@ -585,6 +587,7 @@ else
         _cruces.Clear(); // los filtros por clic son de la hoja que se estaba viendo
         var f = Hoja?.Filtros ?? new HojaFiltros();
         (_fDesde, _fHasta, _fVendedor, _fTablero) = (f.Desde, f.Hasta, f.Vendedor, f.Tablero);
+        (_fDesdeRel, _fHastaRel) = (f.DesdeRel, f.HastaRel);
         await CargarWidgetsAsync();
     }
 
@@ -1000,8 +1003,10 @@ else
 
     private HojaFiltros FiltrosEscritos() => new()
     {
-        Desde = _fDesde,
-        Hasta = _fHasta,
+        Desde = _fDesdeRel is null ? _fDesde : null,
+        Hasta = _fHastaRel is null ? _fHasta : null,
+        DesdeRel = _fDesdeRel,
+        HastaRel = _fHastaRel,
         Vendedor = string.IsNullOrWhiteSpace(_fVendedor) ? null : _fVendedor.Trim(),
         Tablero = string.IsNullOrWhiteSpace(_fTablero) ? null : _fTablero.Trim()
     };
@@ -1009,7 +1014,7 @@ else
     private async Task AplicarFiltrosAsync()
     {
         var f = FiltrosEscritos();
-        if (f.Desde is DateOnly d && f.Hasta is DateOnly h && d > h)
+        if (f.Desde is DateOnly d && f.Hasta is DateOnly h && d > h && !f.TieneRelativas)
         {
             _mensaje = "La fecha inicial no puede ser posterior a la final.";
             return;
@@ -1037,7 +1042,58 @@ else
     private Task LimpiarFiltrosAsync()
     {
         (_fDesde, _fHasta, _fVendedor, _fTablero) = (null, null, null, null);
+        (_fDesdeRel, _fHastaRel) = (null, null);
         return AplicarFiltrosAsync();
+    }
+
+    private const string ModoMenos = "menos";
+
+    private static string? RelDeModo(object? modo) => modo?.ToString() switch
+    {
+        "hoy" => "hoy",
+        "ayer" => "hoy-1",
+        ModoMenos => "hoy-7",
+        "mas" => "hoy+7",
+        _ => null
+    };
+
+    private static void CambiarDias(object? valor, bool haciaAtras, Action<string?> setRel)
+    {
+        if (int.TryParse(valor?.ToString(), out var k) && k > 0 && k <= Ecorex.Application.Common.FechaRelativa.MaxDias)
+        {
+            setRel(Ecorex.Application.Common.FechaRelativa.Texto(haciaAtras ? -k : k));
+        }
+    }
+
+    /// <summary>
+    /// Selector de un extremo del rango (v0.16.451): fecha fija o relativa (Hoy, Ayer, Hace N dias, En N dias). La
+    /// relativa se guarda como "hoy-N" y se resuelve en cada consulta con el dia de la zona del tenant.
+    /// </summary>
+    private RenderFragment SelectorFecha(DateOnly? fija, string? rel, Action<DateOnly?> setFija, Action<string?> setRel)
+    {
+        var dias = Ecorex.Application.Common.FechaRelativa.TryParse(rel, out var d) ? d : (int?)null;
+        var modo = dias switch { null => "", 0 => "hoy", -1 => "ayer", < 0 => ModoMenos, _ => "mas" };
+        var n = dias is int x ? Math.Abs(x) : 7;
+        return @<span class="an-frel">
+            <select class="an-input sm an-frel-modo" value="@modo" aria-label="Tipo de fecha"
+                    @onchange="e => setRel(RelDeModo(e.Value))">
+                <option value="">Fecha</option>
+                <option value="hoy">Hoy</option>
+                <option value="ayer">Ayer</option>
+                <option value="menos">Hace N dias</option>
+                <option value="mas">En N dias</option>
+            </select>
+            @if (modo == "")
+            {
+                <input type="date" class="an-input sm" value="@Fecha(fija)" @onchange="e => setFija(ParseFecha(e.Value))" />
+            }
+            else if (modo is ModoMenos or "mas")
+            {
+                <input type="number" class="an-input sm an-frel-n" min="1" max="36500" value="@n" aria-label="Numero de dias"
+                       @onchange="e => CambiarDias(e.Value, modo == ModoMenos, setRel)" />
+                <span class="an-frel-u">dias</span>
+            }
+        </span>;
     }
 
     private static string? Fecha(DateOnly? d) => d?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);

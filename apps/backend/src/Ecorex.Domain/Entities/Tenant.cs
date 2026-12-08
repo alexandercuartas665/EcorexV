@@ -44,6 +44,11 @@ public class Tenant : BaseEntity
     /// <summary>Reservas online por link publico habilitadas (columna legado del backbone; sin uso en ECOREX Tareas).</summary>
     public bool OnlineBookingEnabled { get; set; }
 
+    /// <summary>Envia por CORREO los avisos de "tarea asignada" y "nueva actividad del proceso" (al crear y al
+    /// reasignar). Apagado solo se suprime el correo: la campana in-app y el badge en vivo siguen. Default true
+    /// (las filas existentes quedan en true por la migracion).</summary>
+    public bool NotifyTaskAssignmentByEmail { get; set; } = true;
+
     /// <summary>Token opaco del link publico de reserva (/r/{token}). Se genera al habilitar. Unico.</summary>
     public string? PublicBookingToken { get; set; }
 

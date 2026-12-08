@@ -65,6 +65,36 @@ public abstract class ActivityBoardTestsBase
     }
 
     [Fact]
+    public async Task CreateBoard_SkipsCodesAlreadyTaken_WhenSequenceIsBehind()
+    {
+        // Caso tenant clonado: tableros PRY-#### copiados sin mover el consecutivo (seguia en 1).
+        // Antes el alta chocaba con el indice unico, revertia el consecutivo y quedaba atascada.
+        var seed = await SeedTenantAsync("Boards Codigo Atrasado");
+        await using var ctx = _fixture.CreateContext(seed.TenantId);
+        var service = BuildBoardService(ctx, new TestTenantContext(seed.TenantId, seed.PlatformUserId));
+
+        Assert.True((await service.CreateBoardAsync(
+            new CreateActivityBoardRequest("Clonado 1", Code: "PRY-0001"), seed.PlatformUserId, "Tester")).IsOk);
+        Assert.True((await service.CreateBoardAsync(
+            new CreateActivityBoardRequest("Clonado 3", Code: "PRY-0003"), seed.PlatformUserId, "Tester")).IsOk);
+
+        var a = await service.CreateBoardAsync(
+            new CreateActivityBoardRequest("GENERAL"), seed.PlatformUserId, "Tester");
+        Assert.True(a.IsOk, a.Error);
+        Assert.Equal("PRY-0002", a.Value!.Code);
+
+        var b = await service.CreateBoardAsync(
+            new CreateActivityBoardRequest("Otro"), seed.PlatformUserId, "Tester");
+        Assert.True(b.IsOk, b.Error);
+        Assert.Equal("PRY-0004", b.Value!.Code);
+
+        // El consecutivo quedo re-sincronizado despues de los saltos.
+        var next = await new SequenceService(ctx, new TestTenantContext(seed.TenantId, seed.PlatformUserId))
+            .PeekAsync(ActivityBoardService.SequenceCode);
+        Assert.Equal(5L, next);
+    }
+
+    [Fact]
     public async Task QuickCreate_HangsTaskOnBoardColumn_WithUniqueConsecutive()
     {
         var seed = await SeedTenantAsync("Boards QuickCreate");
@@ -211,7 +241,7 @@ public abstract class ActivityBoardTestsBase
             board.Id, columns[0].Id, "Tarea activa", AssigneeTenantUserId: seed.OwnerUserId),
             seed.PlatformUserId, "Tester")).Value!;
         Assert.Equal(TaskItemStatus.Active, active.Item.Status);
-        var moved = await service.MoveTaskAsync(active.Item.Id, doneColumn.Id, 0, seed.PlatformUserId, "Tester");
+        var moved = await service.MoveTaskAsync(active.Item.Id, doneColumn.Id, 0, seed.PlatformUserId, "Tester", closeReason: "NEGOCIO GANADO");
         Assert.True(moved.IsOk, moved.Error);
         Assert.True(moved.Value!.StatusChangedToDone);
         Assert.Equal(TaskItemStatus.Done, moved.Value.Status);
@@ -236,6 +266,14 @@ public abstract class ActivityBoardTestsBase
             .Where(a => a.TaskItemId == active.Item.Id).Select(a => a.Text).ToListAsync();
         Assert.Contains(texts, t => t.StartsWith("movio la tarea a la columna"));
         Assert.Contains(texts, t => t.Contains("cambio el estado de Active a Done"));
+
+        // La tarjeta en la columna de cierre trae el concepto (se pinta en el tablero); la que se cerro sin
+        // concepto no trae nada.
+        var detail = await service.GetBoardDetailAsync(board.Id, new ActivityBoardDetailFilter(CurrentTenantUserId: seed.OwnerUserId));
+        Assert.True(detail.IsOk, detail.Error);
+        var doneCards = detail.Value!.Columns.Single(c => c.IsDone).Cards;
+        Assert.Equal("NEGOCIO GANADO", doneCards.Single(c => c.Id == active.Item.Id).CloseReason);
+        Assert.Null(doneCards.Single(c => c.Id == pending.Item.Id).CloseReason);
 
         // Columna de otro tablero -> Invalid.
         var otherBoard = (await service.CreateBoardAsync(

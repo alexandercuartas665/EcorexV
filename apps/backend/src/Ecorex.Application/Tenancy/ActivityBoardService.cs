@@ -20,6 +20,9 @@ public sealed class ActivityBoardService : IActivityBoardService
     public const string SequencePrefix = "PRY-";
     public const int SequencePadding = 4;
 
+    /// <summary>Tope de codigos ocupados que se saltan al emitir el consecutivo PRY.</summary>
+    private const int MaxCodeSkips = 500;
+
     private const string ConflictMessage = "La tarea fue modificada por otro usuario. Recarga e intenta de nuevo.";
 
     private readonly IApplicationDbContext _db;
@@ -267,7 +270,26 @@ public sealed class ActivityBoardService : IActivityBoardService
             await _sequences.EnsureSequenceAsync(SequenceCode, cancellationToken);
         }
         await using var transaction = await _db.BeginTransactionAsync(cancellationToken);
-        code ??= await _sequences.NextAsync(SequenceCode, SequencePrefix, SequencePadding, cancellationToken);
+        if (code is null)
+        {
+            // Salta codigos ya ocupados: un tenant clonado/importado puede traer tableros PRY-#### sin
+            // haber movido el consecutivo, y como la emision se revierte con la transaccion, chocar con
+            // el indice unico dejaba el tenant atascado en el mismo numero. Cada salto consume el numero
+            // (queda en la misma transaccion), asi el consecutivo se re-sincroniza solo.
+            for (var attempt = 0; attempt < MaxCodeSkips && code is null; attempt++)
+            {
+                var candidate = await _sequences.NextAsync(SequenceCode, SequencePrefix, SequencePadding, cancellationToken);
+                if (!await _db.TaskBoards.AnyAsync(b => b.Code == candidate, cancellationToken))
+                {
+                    code = candidate;
+                }
+            }
+            if (code is null)
+            {
+                return TaskCoreResult<ActivityBoardSummaryDto>.Invalid(
+                    "No se encontro un codigo libre para el tablero; revisa el consecutivo PRY de la empresa.");
+            }
+        }
 
         var nextOrder = (await _db.TaskBoards.Select(b => (int?)b.SortOrder).MaxAsync(cancellationToken) ?? -1) + 1;
         var board = new TaskBoard
@@ -303,7 +325,17 @@ public sealed class ActivityBoardService : IActivityBoardService
 
         _audit.Write(actorUserId, "activity-board.create", nameof(TaskBoard), board.Id,
             previousValue: null, newValue: new { board.Code, board.Name }, tenantId: tenantId);
-        await _db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await _db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            // Carrera con otro alta del mismo codigo (indice unico tenant+code): mensaje en vez de
+            // tumbar el circuito. La transaccion se revierte al salir del using.
+            return TaskCoreResult<ActivityBoardSummaryDto>.Invalid(
+                $"Ya existe un tablero con el codigo '{code}'. Intenta de nuevo.");
+        }
         await transaction.CommitAsync(cancellationToken);
 
         return TaskCoreResult<ActivityBoardSummaryDto>.Ok(new ActivityBoardSummaryDto(
@@ -629,7 +661,8 @@ public sealed class ActivityBoardService : IActivityBoardService
                     t.ParentId is Guid pnid && parentNumbers.TryGetValue(pnid, out var pnum) ? pnum : null,
                     sub.Done, sub.Total,
                     t.RequesterName,
-                    t.WorkflowInstanceId != null);
+                    t.WorkflowInstanceId != null,
+                    column.IsDone && !string.IsNullOrWhiteSpace(t.CloseReason) ? t.CloseReason : null);
             }).ToList();
             return new ActivityBoardColumnDto(column.Id, column.Name, column.Color, column.SortOrder, column.IsDone, cards);
         }).ToList();

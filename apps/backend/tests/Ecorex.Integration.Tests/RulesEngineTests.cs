@@ -546,6 +546,98 @@ public abstract class RulesEngineTestsBase
         }
     }
 
+    [Fact]
+    public async Task CrearTarea_ConPrefill_DejaElBorradorDelFormularioLlenoYEditable()
+    {
+        // Caso SOLDARCO: el lead del formulario publico crea la tarea y su FRM-LEAD nace LLENO (borrador editable),
+        // anclado al numero de la tarea, copiando por codigo de campo (+ mapeo) y con la ubicacion JSON tal cual.
+        var seed = await SeedTenantAsync("Reglas CrearTarea Prefill");
+        Guid subcategoriaId;
+        await using (var ctx = _fixture.CreateContext(seed.TenantId))
+        {
+            var board = new TaskBoard { TenantId = seed.TenantId, Name = "f1.REGISTROS DE LEAD", Kind = TaskBoardKind.Activities };
+            ctx.TaskBoards.Add(board);
+            ctx.TaskBoardColumns.Add(new TaskBoardColumn { TenantId = seed.TenantId, BoardId = board.Id, Name = "Nuevo", SortOrder = 0 });
+            var categoria = new ActividadCategoria { TenantId = seed.TenantId, Codigo = "CAT-02", Nombre = "Comercial" };
+            ctx.ActividadCategorias.Add(categoria);
+            var sub = new ActividadSubcategoria
+            {
+                TenantId = seed.TenantId,
+                CategoriaId = categoria.Id,
+                Codigo = "CAT-02-01",
+                Nombre = "Leads web",
+                TaskBoardId = board.Id
+            };
+            ctx.ActividadSubcategorias.Add(sub);
+            await ctx.SaveChangesAsync();
+            subcategoriaId = sub.Id;
+        }
+
+        const string ubicacion = """{"pais":"Colombia","departamento":"Valle","ciudad":"Cali"}""";
+        await using (var ctx = _fixture.CreateContext(seed.TenantId))
+        {
+            var tenantContext = new TestTenantContext(seed.TenantId, seed.PlatformUserId);
+            var engine = BuildEngine(ctx, seed);
+            var definitions = new FormDefinitionService(ctx, tenantContext, new Ecorex.Application.MenuConfig.MenuConfigService(ctx, tenantContext), new SequenceService(ctx, tenantContext));
+            var responses = new FormResponseService(ctx, BuildWorkflowEngine(ctx, seed, engine), new SequenceService(ctx, tenantContext), tenantContext, new NoOpFormRecordBroadcaster(), new Ecorex.Application.Forms.Lookups.FormLookupService(System.Array.Empty<Ecorex.Application.Forms.Lookups.IFormLookupSource>()), engine);
+            var lead = (await definitions.CreateAsync(new CreateFormDefinitionRequest("FRM-LEAD", "Registro de lead"))).Value!;
+            foreach (var (code, type) in new[] { ("nombre", FormControlType.Text), ("empresa", FormControlType.Text), ("ubicacion", FormControlType.Geografia), ("necesidad", FormControlType.TextArea) })
+            {
+                Assert.True((await definitions.AddQuestionAsync(lead.Id, new SaveFormQuestionRequest(null, code, code, type))).IsOk);
+            }
+            Assert.True((await definitions.ActivateAsync(lead.Id)).IsOk);
+
+            var verb = new CrearTareaVerb(new TaskItemService(ctx, tenantContext, new SequenceService(ctx, tenantContext),
+                new WorkflowEngine(ctx, tenantContext, new WorkflowRuleHook(engine), new NoOpTaskBroadcaster()),
+                new NoOpEmailSender(), new NodeAssigneeResolver(ctx)), responses);
+            RuleContext Context(string prefillCode) => new()
+            {
+                TenantId = seed.TenantId,
+                RuleId = Guid.CreateVersion7(),
+                TriggerKind = RuleTriggerKind.FormSubmit,
+                Params = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(
+                    $$"""{"subcategoriaId":"{{subcategoriaId}}","titleTemplate":"Lead - {nombre}","assigneeUserId":"{{seed.TenantUserId}}","marcaCreadaField":"tarea","prefillFormCode":"{{prefillCode}}","prefillMapping":"{\"interes\":\"necesidad\"}"}""")!,
+                FormData = new Dictionary<string, string?>
+                {
+                    ["nombre"] = "Ana Gomez",
+                    ["empresa"] = "Metalicas SAS",
+                    ["ubicacion"] = ubicacion,
+                    ["interes"] = "Soldadura MIG",
+                    ["solo_origen"] = "no existe en FRM-LEAD"
+                }
+            };
+
+            var result = await verb.ExecuteAsync(Context("FRM-LEAD"), CancellationToken.None);
+            Assert.True(result.Success, result.Message);
+            Assert.Contains("FRM-LEAD prellenado (4 campos)", result.Message);
+
+            var task = await ctx.TaskItems.AsNoTracking().SingleAsync(t => t.Title == "Lead - Ana Gomez");
+            // La UI abre el formulario del paso por GetOrCreateDraftAsync(def, numero): debe traer ESTE borrador lleno.
+            var draft = (await responses.GetOrCreateDraftAsync(lead.Id, task.Number)).Value!;
+            Assert.Equal(FormResponseStatus.Draft, draft.Status);
+            Assert.Equal("Ana Gomez", draft.Data["nombre"].Value);
+            Assert.Equal("Metalicas SAS", draft.Data["empresa"].Value);
+            Assert.Equal(ubicacion, draft.Data["ubicacion"].Value);
+            Assert.Equal("Geografia", draft.Data["ubicacion"].Type);
+            Assert.Equal("Soldadura MIG", draft.Data["necesidad"].Value);
+            Assert.False(draft.Data.ContainsKey("solo_origen"));
+            Assert.False(draft.Data.ContainsKey("tarea")); // la marca no se copia
+
+            // Idempotente: repetir no crea otra respuesta ni pisa la existente.
+            var again = await responses.PrefillDraftAsync("FRM-LEAD", task.Number,
+                new Dictionary<string, string?> { ["nombre"] = "Otro" });
+            Assert.True(again.IsOk);
+            Assert.False(again.Value!.Created);
+            Assert.Equal(0, again.Value.Filled);
+            Assert.Equal(1, await ctx.FormResponses.CountAsync(r => r.DefinitionId == lead.Id && r.Reference == task.Number));
+
+            // Codigo inexistente: la tarea se crea igual y el problema queda como nota.
+            var sinForm = await verb.ExecuteAsync(Context("NO-EXISTE"), CancellationToken.None);
+            Assert.True(sinForm.Success, sinForm.Message);
+            Assert.Contains("No se prellena NO-EXISTE", sinForm.Message);
+        }
+    }
+
     /// <summary>
     /// Motor de reglas con el REGISTRO TIPADO real de los 5 verbos, cableado a mano contra
     /// el contexto EF del fixture (espeja DependencyInjection). Los verbos que dependen de

@@ -227,6 +227,7 @@ public sealed class WorkflowDesignService : IWorkflowDesignService
         // vinculos de formulario/reglas, mapeando por BpmnElementId.
         var draft = await _db.WorkflowDefinitions.FirstAsync(d => d.Id == imported.Value.Id, cancellationToken);
         draft.Category = definition.Category;
+        draft.AllowTaskReassignment = definition.AllowTaskReassignment;
 
         var draftNodes = await _db.WorkflowNodes
             .Where(n => n.DefinitionId == draft.Id).ToListAsync(cancellationToken);
@@ -738,6 +739,95 @@ public sealed class WorkflowDesignService : IWorkflowDesignService
             _db, new[] { instance.Id }, DateTimeOffset.UtcNow, cancellationToken);
         await _db.SaveChangesAsync(cancellationToken);
         return WorkflowResult<bool>.Ok(true);
+    }
+
+    public async Task<WorkflowResult<int>> ResumeInstanceAsync(
+        Guid instanceId, Guid? actorUserId, string? actorName, CancellationToken cancellationToken = default)
+    {
+        var instance = await _db.WorkflowInstances.FirstOrDefaultAsync(i => i.Id == instanceId, cancellationToken);
+        if (instance is null) { return WorkflowResult<int>.NotFound("La instancia no existe."); }
+        if (instance.Status != WorkflowInstanceStatus.Cancelled || instance.CompletedAt is not DateTimeOffset cancelledAt)
+        {
+            return WorkflowResult<int>.Invalid("Solo se puede reanudar un flujo cancelado.");
+        }
+
+        TaskItem? task = null;
+        if (instance.TaskItemId is Guid taskId)
+        {
+            task = await _db.TaskItems.FirstOrDefaultAsync(t => t.Id == taskId, cancellationToken);
+            if (task is not null)
+            {
+                if (task.IsArchived)
+                {
+                    return WorkflowResult<int>.Invalid("La tarea esta archivada: restaurala antes de reanudar el flujo.");
+                }
+                if (task.Status == TaskItemStatus.Closed)
+                {
+                    return WorkflowResult<int>.Invalid("La tarea esta cerrada: no se puede reanudar su flujo.");
+                }
+                if (task.WorkflowInstanceId is Guid current && current != instance.Id)
+                {
+                    return WorkflowResult<int>.Invalid("La tarea ya tiene otro flujo asociado.");
+                }
+            }
+            if (await _db.WorkflowInstances.AnyAsync(i => i.TaskItemId == taskId && i.Id != instance.Id
+                    && i.Status == WorkflowInstanceStatus.Running, cancellationToken))
+            {
+                return WorkflowResult<int>.Invalid("La tarea ya tiene un flujo en marcha.");
+            }
+        }
+
+        // Los pasos que estaban VIGENTES al cancelar quedaron Skipped + !IsCurrent con CompletedAt = momento de la
+        // cancelacion (WorkflowInstanceLifecycle). Ventana de +-5 s: CancelInstanceAsync toma dos UtcNow seguidos.
+        var from = cancelledAt.AddSeconds(-5);
+        var to = cancelledAt.AddSeconds(5);
+        var steps = await _db.WorkflowStepHistories
+            .Where(s => s.InstanceId == instance.Id && !s.IsCurrent && s.Status == WorkflowStepStatus.Skipped
+                && s.CompletedAt != null && s.CompletedAt >= from && s.CompletedAt <= to)
+            .ToListAsync(cancellationToken);
+        if (steps.Count == 0)
+        {
+            return WorkflowResult<int>.Invalid("No se encontro el paso en el que quedo el flujo al cancelarse.");
+        }
+
+        await using var transaction = await BeginTransactionIfNoneAsync(cancellationToken);
+        // Se reaniman tal cual (mismo encargado). Un paso de AGENTE conserva su marca de intento: no se relanza
+        // solo (evita reenviar mensajes al cliente); lo atiende una persona desde la tarea.
+        foreach (var s in steps)
+        {
+            s.Status = WorkflowStepStatus.Pending;
+            s.IsCurrent = true;
+            s.CompletedAt = null;
+        }
+        instance.Status = WorkflowInstanceStatus.Running;
+        instance.CompletedAt = null;
+        await _db.SaveChangesAsync(cancellationToken);
+
+        int? moved = null;
+        if (task?.AssigneeTenantUserId is Guid owner && await WorkflowReassignment.AllowsAsync(_db, instance.Id, cancellationToken))
+        {
+            moved = await WorkflowReassignment.ApplyAsync(_db, instance.Id, owner, cancellationToken);
+        }
+        if (task is not null)
+        {
+            var text = $"reanudo el flujo cancelado: {steps.Count} paso(s) vuelven a estar vigentes"
+                + (moved is > 0 ? " y quedan a cargo del encargado de la tarea" : "");
+            _db.TaskItemActivities.Add(new TaskItemActivity
+            {
+                TenantId = task.TenantId,
+                TaskItemId = task.Id,
+                Type = TaskActivityType.Action,
+                ActorUserId = actorUserId,
+                ActorName = string.IsNullOrWhiteSpace(actorName) ? "Sistema" : actorName.Trim(),
+                Text = text
+            });
+        }
+        await _db.SaveChangesAsync(cancellationToken);
+        if (transaction is not null)
+        {
+            await transaction.CommitAsync(cancellationToken);
+        }
+        return WorkflowResult<int>.Ok(steps.Count);
     }
 
     public async Task<WorkflowResult<bool>> DeleteNodeAsync(Guid nodeId, CancellationToken cancellationToken = default)
@@ -1275,6 +1365,23 @@ public sealed class WorkflowDesignService : IWorkflowDesignService
             return WorkflowResult<bool>.Invalid("Solo se pausan flujos publicados (los borradores no ejecutan instancias).");
         }
         definition.IsPaused = paused;
+        await _db.SaveChangesAsync(cancellationToken);
+        return WorkflowResult<bool>.Ok(true);
+    }
+
+    public async Task<WorkflowResult<bool>> SetAllowTaskReassignmentAsync(Guid definitionId, bool allow, CancellationToken cancellationToken = default)
+    {
+        var definition = await _db.WorkflowDefinitions.AsNoTracking()
+            .FirstOrDefaultAsync(d => d.Id == definitionId, cancellationToken);
+        if (definition is null)
+        {
+            return WorkflowResult<bool>.NotFound("Definicion de flujo no encontrada.");
+        }
+        // Todas las versiones del proceso: una instancia vieja corre sobre su version y debe ver la opcion.
+        var versions = await _db.WorkflowDefinitions
+            .Where(d => d.ProcessCode == definition.ProcessCode)
+            .ToListAsync(cancellationToken);
+        foreach (var v in versions) { v.AllowTaskReassignment = allow; }
         await _db.SaveChangesAsync(cancellationToken);
         return WorkflowResult<bool>.Ok(true);
     }
@@ -2219,7 +2326,8 @@ public sealed class WorkflowDesignService : IWorkflowDesignService
             definition.Category, definition.Description, definition.IsPublished,
             definition.IsPaused, definition.IsArchived, EstadoOf(definition),
             IsEditable: !definition.IsPublished && !definition.IsArchived,
-            nodeDtos, edgeDtos);
+            nodeDtos, edgeDtos,
+            AllowTaskReassignment: definition.AllowTaskReassignment);
     }
 
     /// <summary>Se une a la transaccion del llamador si ya hay una abierta (null = unida).</summary>

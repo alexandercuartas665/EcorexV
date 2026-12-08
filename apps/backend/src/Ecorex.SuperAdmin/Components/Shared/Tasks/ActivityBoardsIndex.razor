@@ -120,6 +120,10 @@
     /// <summary>Abre el detalle del tablero (la pagina cambia a boardOpen).</summary>
     [Parameter] public EventCallback<Guid> OnOpenBoard { get; set; }
 
+    /// <summary>Avisa cuando termino la carga inicial (usa el DbContext del circuito): el deep-link ?task= de la
+    /// pagina espera esta senal para no abrir el detalle con una consulta en vuelo.</summary>
+    [Parameter] public EventCallback OnReady { get; set; }
+
     private ActivityBoardIndexDto? _index;
     private List<TenantUserDto> _users = new();
     private List<TaskItemTagDto> _tags = new();
@@ -159,6 +163,7 @@
         _types = (await TypesSvc.ListAsync()).ToList();
         await ReloadAsync();
         await EnsureHubAsync();
+        await OnReady.InvokeAsync();
     }
 
     private async Task ResolveTenantAsync()

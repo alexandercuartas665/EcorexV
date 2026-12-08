@@ -65,10 +65,13 @@
     <link rel="stylesheet" href="@Assets["app.css"]" />
     <link rel="stylesheet" href="@Assets["agendas.css"]" />
     <link rel="stylesheet" href="@Assets["formacion.css"]" />
+    <link rel="stylesheet" href="@Assets["mantenimientos.css"]" />
     <link rel="stylesheet" href="@Assets["marketing.css"]" />
     <link rel="stylesheet" href="@Assets["Ecorex.SuperAdmin.styles.css"]" />
     <ImportMap />
     <link rel="icon" type="image/png" href="favicon.png" />
+    @* Vista previa (og:) del enlace publico de un libro /a/{token} (ADR-0226). *@
+    <PublicLinkMeta />
     <HeadOutlet />
 </head>
 
@@ -98,14 +101,14 @@
     @* Interop de Bold Reports (Ola 2): pequenio; los assets pesados de Bold los carga on-demand. *@
     <script src="js/boldreports-interop.js?v=4"></script>
     @* Conciliacion DIAN: columnas fijas (freeze) configurables. *@
-    <script src="js/conciliacion-dian.js?v=2"></script>
+    <script src="js/conciliacion-dian.js?v=3"></script>
     <script src="js/ecx-grid.js?v=1"></script>
     @* Autorizacion facturas compras DIAN: visor PDF (zoom + arrastre), pdf.js on-demand. *@
     <script src="js/autorizacion-visor.js?v=2"></script>
     @* Editor de maquetas (ADR-0180): puente con el iframe de la maqueta; el agente se inyecta dentro del iframe. *@
     <script src="js/maqueta-editor.js?v=1"></script>
     @* Cerebro digital de la maqueta (ADR-0183): grafo ECharts, enlaces [[...]] y autocompletado del editor de notas. *@
-    <script src="js/maqueta-cerebro.js?v=2"></script>
+    <script src="js/maqueta-cerebro.js?v=3"></script>
 </body>
 
 </html>

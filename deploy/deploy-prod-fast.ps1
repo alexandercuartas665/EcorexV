@@ -51,31 +51,53 @@ if ($WaitCI) {
     }
 }
 
+# KEX clasico: el post-cuantico por defecto (sntrup761x25519) manda un paquete grande que la VPN corta
+# ("Connection reset" en KEX_ECDH_REPLY).
+$SshOpts = @("-i", $KeyPath, "-o", "BatchMode=yes", "-o", "KexAlgorithms=curve25519-sha256")
+
 # 1) conexion
 Section "Comprobando conexion con $VpsHost"
-ssh -i $KeyPath -o BatchMode=yes -o StrictHostKeyChecking=accept-new $VpsHost "echo Conexion OK"
+ssh @SshOpts -o StrictHostKeyChecking=accept-new $VpsHost "echo Conexion OK"
 if ($LASTEXITCODE -ne 0) { throw "No hay conexion SSH con $VpsHost (VPN/tunel arriba?)." }
 
 # 2) pull + up (el script del host hace backup + pull + up + salud)
 Section "Desplegando por imagen GHCR (tag=$Tag)"
-ssh -i $KeyPath -o BatchMode=yes $VpsHost "cd $RemoteDir && ECOREX_IMAGE_TAG=$Tag ./actualizar-en-linux.sh"
+ssh @SshOpts $VpsHost "cd $RemoteDir && ECOREX_IMAGE_TAG=$Tag ./actualizar-en-linux.sh"
 if ($LASTEXITCODE -ne 0) { throw "El deploy por imagen fallo. La version en curso sigue arriba (el script respalda y solo cambia al final)." }
 
-# 3) verificacion de version (re-poll: el curl del script del host sale muy pronto y da HTTP 000)
+# 3) verificacion de version (re-poll: el curl del script del host sale muy pronto y da HTTP 000; con migraciones
+# el arranque puede tardar). El bloque bash se manda SIN retornos de carro (CR): este .ps1 es CRLF y bash fallaba con "syntax error near do".
 Section "Verificando version"
 $verify = @'
-for i in 1 2 3 4 5 6; do
+ver=""
+for i in $(seq 1 36); do
   code=$(curl -s -o /tmp/ecorex_login -w "%{http_code}" http://127.0.0.1:5480/login)
   ver=$(grep -oE "v0\.[0-9]+\.[0-9]+" /tmp/ecorex_login | head -1)
-  if [ -n "$ver" ]; then echo "interno 5480: HTTP $code version=$ver"; break; fi
+  if [ -n "$ver" ]; then break; fi
   sleep 5
 done
-docker ps --filter name=ecorex-app --format "contenedor: {{.Status}}"
-'@
-ssh -i $KeyPath -o BatchMode=yes $VpsHost $verify
+echo "interno 5480: HTTP $code version=$ver"
+docker inspect -f "contenedor: Restarts={{.RestartCount}} Running={{.State.Running}}" ecorex-app
+'@ -replace "`r", ""
+$out = (ssh @SshOpts $VpsHost $verify) -join "`n"
+Write-Host $out
+$interna = if ($out -match "version=(v\d+\.\d+\.\d+)") { $Matches[1] } else { "" }
+
+$publica = ""
+try {
+    $html = (Invoke-WebRequest -Uri "https://app2.bitcode.com.co/login" -UseBasicParsing -TimeoutSec 30).Content
+    if ($html -match "v\d+\.\d+\.\d+") { $publica = $Matches[0] }
+} catch { Write-Warning "No pude leer https://app2.bitcode.com.co/login: $($_.Exception.Message)" }
+Write-Host "publica app2: version=$publica"
 
 if ($Version -ne "") {
-    Write-Host "`nVersion esperada: v$Version"
-    Write-Host "Confirma que la linea 'interno 5480' de arriba diga v$Version, y revisa https://app2.bitcode.com.co/login"
+    $esperada = "v$Version"
+    if ($interna -ne $esperada) {
+        throw "Version interna '$interna' distinta de la esperada '$esperada'. Revisa 'docker logs ecorex-app' en el host."
+    }
+    if ($publica -ne "" -and $publica -ne $esperada) {
+        Write-Warning "app2 sirve '$publica' (esperada '$esperada'): puede ser cache del proxy; reintenta en unos segundos."
+    }
+    Write-Host "Version verificada: $esperada" -ForegroundColor Green
 }
 Section "LISTO (via rapida por imagen GHCR)"

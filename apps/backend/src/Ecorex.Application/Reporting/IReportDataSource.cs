@@ -32,6 +32,8 @@ public sealed class ReportDataSource : IReportDataSource
     private readonly ExternalReportReader _external;
     private readonly Sources.FormResponseReportReader _forms;
     private readonly ITenantContext _tenantContext;
+    private readonly Analisis.IAnalisisZonaHoraria? _zona;
+    private readonly TimeProvider _clock;
 
     public ReportDataSource(
         IReportCatalog catalog,
@@ -39,7 +41,9 @@ public sealed class ReportDataSource : IReportDataSource
         ContainerReportReader containers,
         ExternalReportReader external,
         Sources.FormResponseReportReader forms,
-        ITenantContext tenantContext)
+        ITenantContext tenantContext,
+        Analisis.IAnalisisZonaHoraria? zona = null,
+        TimeProvider? clock = null)
     {
         _catalog = catalog;
         _nativeSources = nativeSources;
@@ -47,6 +51,8 @@ public sealed class ReportDataSource : IReportDataSource
         _external = external;
         _forms = forms;
         _tenantContext = tenantContext;
+        _zona = zona;
+        _clock = clock ?? TimeProvider.System;
     }
 
     public async Task<ReportDataSet> QueryAsync(ReportQuerySpec spec, ReportContext ctx, CancellationToken ct = default)
@@ -70,11 +76,18 @@ public sealed class ReportDataSource : IReportDataSource
         }
 
         ValidateAgainstCatalog(spec, descriptor);
+        spec = await ResolverRelativasAsync(spec, descriptor, effectiveCtx, ct);
 
         // Agrupar por PERIODO (ADR-0206): la fuente entrega la consulta tabular (fecha + medidos) y se agrupa aqui,
         // igual para toda fuente y motor. ValidateAgainstCatalog ya exigio un solo campo de agrupacion tipo fecha.
+        // Los contenedores agrupan por dia EN LA BD (todas las filas, sin tope) y se juntan en periodos (v0.16.451).
         if (spec.GroupPeriod is ReportDatePeriod period && spec.GroupBy.Count == 1)
         {
+            if (descriptor.Kind == ReportSourceKind.Container)
+            {
+                return await _containers.QueryByPeriodAsync(descriptor, spec, period, ct);
+            }
+
             var tabular = await DispatchAsync(descriptor, ReportPeriodGrouping.TabularFor(spec), effectiveCtx, tenantId, ct);
             return ReportPeriodGrouping.Aggregate(tabular, spec, descriptor.FindField(spec.GroupBy[0])!, period, effectiveCtx.TenantZone);
         }
@@ -100,6 +113,7 @@ public sealed class ReportDataSource : IReportDataSource
         var plan = ReportLookupJoin.Planear(principal, cruces);
         var core = spec with { Lookups = null };
         ValidateAgainstCatalog(core, plan.Descriptor);
+        core = await ResolverRelativasAsync(core, plan.Descriptor, effectiveCtx, ct);
 
         var filtrosPrincipal = core.Filters.Where(f => !plan.EsAlias(f.FieldKey)).ToList();
         var filtrosAlias = core.Filters.Where(f => plan.EsAlias(f.FieldKey)).ToList();
@@ -150,6 +164,23 @@ public sealed class ReportDataSource : IReportDataSource
         }
 
         return Sources.InMemoryReportEngine.Run(plan.Descriptor, filas, resto);
+    }
+
+    /// <summary>
+    /// Fechas relativas ("hoy", "hoy-7") en los filtros de campos fecha: se resuelven aqui, en cada consulta, con el dia
+    /// de la zona del tenant (la del contexto o, si no viene, la del tenant activo; UTC en ultimo caso).
+    /// </summary>
+    private async Task<ReportQuerySpec> ResolverRelativasAsync(
+        ReportQuerySpec spec, ReportSourceDescriptor descriptor, ReportContext ctx, CancellationToken ct)
+    {
+        if (!ReportFechasRelativas.HayRelativas(spec.Filters))
+        {
+            return spec;
+        }
+
+        var zona = ctx.TenantZone ?? (_zona is null ? null : await _zona.ObtenerAsync(ct));
+        var hoy = FechaRelativa.Hoy(_clock.GetUtcNow(), zona);
+        return spec with { Filters = ReportFechasRelativas.Resolver(spec.Filters, descriptor, hoy, zona) };
     }
 
     private async Task<ReportDataSet> DispatchAsync(
@@ -210,6 +241,14 @@ public sealed class ReportDataSource : IReportDataSource
             if (!field.CanFilter)
             {
                 throw new ReportValidationException($"El campo '{field.DisplayName}' no admite filtro.");
+            }
+
+            if (f.Operator is ReportFilterOperator.IsNull or ReportFilterOperator.IsNotNull
+                && descriptor.Kind is ReportSourceKind.Native or ReportSourceKind.External
+                && !Sources.FormResponseReportReader.Handles(descriptor.Key))
+            {
+                throw new ReportValidationException(
+                    $"El filtro 'vacio / con valor' sobre '{field.DisplayName}' solo aplica a contenedores y formularios.");
             }
         }
 

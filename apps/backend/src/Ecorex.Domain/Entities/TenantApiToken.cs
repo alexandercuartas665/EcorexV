@@ -10,7 +10,7 @@ namespace Ecorex.Domain.Entities;
 /// del tenant a partir del Bearer es la unica lectura cross-tenant (por hash opaco); una vez
 /// resuelto, el filtro global de tenant aisla todo el trabajo. TENANT-SCOPED.
 /// </summary>
-public class TenantApiToken : TenantEntity
+public class TenantApiToken : TenantEntity, ISoftDeletable
 {
     /// <summary>Nombre legible para identificar el token en el listado (ej. "script Siigo").</summary>
     public string Name { get; set; } = null!;
@@ -52,4 +52,10 @@ public class TenantApiToken : TenantEntity
 
     /// <summary>Ultima vez que se uso con exito (UTC), para auditoria operativa.</summary>
     public DateTimeOffset? LastUsedAt { get; set; }
+
+    // --- ISoftDeletable (Conectar IA: el usuario puede ELIMINAR de su lista un token ya revocado; la fila queda
+    //     marcada y la auditoria conserva la emision/revocacion/eliminacion). Solo se elimina un token revocado. ---
+    public bool IsDeleted { get; set; }
+    public DateTimeOffset? DeletedAt { get; set; }
+    public Guid? DeletedByTenantUserId { get; set; }
 }

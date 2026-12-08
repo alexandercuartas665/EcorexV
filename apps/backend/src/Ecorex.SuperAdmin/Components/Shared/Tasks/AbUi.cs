@@ -139,6 +139,15 @@ public static class AbUi
     /// pasado el mes. Da una senal visual de tarjetas estancadas sin necesidad de leer el numero.
     /// En una columna final (Done) siempre es gris: alli "llevar mucho" no es un problema.
     /// </summary>
+    public static string CloseReasonTone(string? reason)
+    {
+        // Tono del concepto de cierre: rojo si suena a perdida/rechazo/cancelacion, verde en lo demas.
+        var r = (reason ?? string.Empty).ToUpperInvariant();
+        return r.Contains("PERDID") || r.Contains("RECHAZ") || r.Contains("CANCEL") || r.Contains("ANULAD")
+            || r.Contains("NO APROB") || r.Contains("DESIST") || r.Contains("NO COMPR")
+            ? "bad" : "good";
+    }
+
     public static string TimeInColumnColor(DateTimeOffset enteredAt, bool columnIsDone)
     {
         if (columnIsDone) { return "var(--ink-3)"; }

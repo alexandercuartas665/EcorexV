@@ -10,6 +10,27 @@ namespace Ecorex.Application.Workflows;
 /// </summary>
 public interface IWorkflowEngine
 {
+    /// <summary>Difiere los avisos de LLEGADA a pasos (ADR-0100) hasta <see cref="FlushDeferredNotificationsAsync"/>.
+    /// Lo usa quien arranca el flujo DENTRO de su propia transaccion (crear una tarea): el aviso corre en un scope
+    /// nuevo y, si saliera antes del commit, no veria la tarea (sin {tarea.*}, sin contacto). Implementacion por
+    /// defecto vacia para no romper dobles de prueba.</summary>
+    void BeginDeferNotifications() { }
+
+    /// <summary>Envia los avisos diferidos (llamar DESPUES del commit) y vuelve al modo inmediato.</summary>
+    Task FlushDeferredNotificationsAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+    /// <summary>Descarta los avisos diferidos (la operacion se revirtio) y vuelve al modo inmediato.</summary>
+    void DiscardDeferredNotifications() { }
+
+    /// <summary>RETIENE los avisos de llegada (y el trabajo post-commit) aun despues de que un llamador interno haga
+    /// su Flush, hasta <see cref="ReleaseHeldNotificationsAsync"/>. Lo usa quien crea la tarea y DESPUES completa
+    /// datos que el aviso del primer paso necesita: p.ej. Gestionar compra crea la tarea de la Orden de compra y
+    /// luego siembra su formulario, cuyo PDF adjunta el aviso al proveedor. Anidable (contador).</summary>
+    void HoldNotifications() { }
+
+    /// <summary>Libera una retencion de <see cref="HoldNotifications"/>; al llegar a cero envia lo pendiente.</summary>
+    Task ReleaseHeldNotificationsAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+
     /// <summary>
     /// Importa un XML BPMN 2.0 y materializa definicion + nodos + aristas. Valida
     /// exactamente 1 startEvent, al menos 1 endEvent, ids unicos y aristas coherentes.

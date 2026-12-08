@@ -268,6 +268,8 @@ public sealed partial class FormacionService : IFormacionService
         leccion.Url = req.Tipo == CursoLeccionTipo.VideoEnlace ? url : null;
         leccion.Contenido = req.Tipo == CursoLeccionTipo.Texto ? LimpiarTexto(req.Contenido) : null;
         leccion.DuracionMinutos = req.DuracionMinutos is > 0 and <= 100_000 ? req.DuracionMinutos : null;
+        // Tiempo minimo en pantalla (lecciones que no son video): 1 s a 1 h; fuera de rango = default.
+        leccion.SegundosMinimos = req.SegundosMinimos is > 0 and <= 3600 ? req.SegundosMinimos : null;
         await _db.SaveChangesAsync(ct);
         await BorrarArchivoAsync(archivoALiberar);
         if (nueva) { await RecalcularAvanceCursoAsync(modulo.CursoId, ct); }
@@ -620,7 +622,7 @@ public sealed partial class FormacionService : IFormacionService
     // ============================================== Helpers ==============================================
 
     private static LeccionDto Map(CursoLeccion l) => new(l.Id, l.ModuloId, l.Titulo, l.Descripcion, l.Orden, l.Tipo,
-        l.ArchivoId, l.ArchivoNombre, l.ArchivoMime, l.ArchivoBytes, l.Url, l.Contenido, l.WizardEntryPath, l.DuracionMinutos);
+        l.ArchivoId, l.ArchivoNombre, l.ArchivoMime, l.ArchivoBytes, l.Url, l.Contenido, l.WizardEntryPath, l.DuracionMinutos, l.SegundosMinimos);
 
     /// <summary>Recalcula porcentaje y completado del progreso con las vistas vigentes (lecciones que aun existen).</summary>
     private async Task<AvanceDto> AplicarAvanceAsync(CursoProgreso progreso, CancellationToken ct)

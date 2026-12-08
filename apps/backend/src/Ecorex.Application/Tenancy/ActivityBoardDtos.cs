@@ -178,7 +178,9 @@ public sealed record ActivityCardDto(
     string? RequesterName = null,
     // La tarea esta gobernada por un FLUJO (WorkflowInstanceId != null). El lector movil, al escanear una
     // tarea con flujo, abre su paso ACTUAL en vez de ofrecer avance por columna.
-    bool HasFlow = false);
+    bool HasFlow = false,
+    // Concepto de cierre (p.ej. "NEGOCIO GANADO") cuando la tarjeta esta en una columna de cierre; null si no.
+    string? CloseReason = null);
 
 public sealed record ActivityBoardColumnDto(
     Guid Id, string Name, string? Color, int SortOrder, bool IsDone,

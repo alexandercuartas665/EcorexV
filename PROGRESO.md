@@ -2,6 +2,463 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-07 - v0.16.456 - Aviso al terminar una importacion o extraccion + enlace publico del libro por WhatsApp (ADR-0226, rama feat/aviso-fin-importacion)
+
+**Agentes:** ECOREX.desarrollo (Claude Opus 5.5).
+
+**Hecho:**
+- "Al terminar" por programacion (`ImportProcess.NotifyJson`): canal grupo de WhatsApp (texto libre), plantilla de
+  WhatsApp a usuarios/numeros, correo o Telegram; cuando: siempre / solo ok / solo si hay cambios / solo si fallo;
+  tokens {corrida.*}, {proceso.nombre}, {contenedor.nombre}, {libro.nombre}, {libro.enlace}, {hoy} (zona del tenant).
+  Boton "Al terminar" en Contenedor de datos y Extraccion de datos (modal compartido con "Enviar prueba").
+- Disparo en `ImportRunLog` y `ScrapeFlowRunLog` (solo corridas programadas del flujo; la fila resumen de una
+  secuencia suma los tramos; un tramo no avisa). Best-effort: el resultado del envio queda en el detalle de la
+  corrida. Idempotente: reclamo atomico por `notified_at IS NULL` (un aviso por corrida).
+- `{libro.enlace}`: el token del enlace publico se guarda ademas CIFRADO (DataProtection) al generarlo/rotarlo;
+  enlaces previos piden rotarse para poder usarse en el aviso.
+- Paso Notificar del dron: "aviso libre" sin tarea, con variables del dron y {corrida.*} de la corrida en curso.
+- Visor /a/{token}: title + og:* con el nombre del libro (vista previa en WhatsApp) y CSS movil (pestanas/tablas con
+  scroll tactil).
+- Migracion dual `AddImportProcessNotify` (solo ADD COLUMN nullable: import_processes.notify_json,
+  import_runs.notified_at, scrape_flow_runs.notified_at, analisis_libro_tokens.token_protected).
+
+**Pruebas:** build Release verde; dotnet format verde en lo tocado; unitarias ImportNotifyRulesTests (19);
+integracion PG ImportProcessNotifyTests (ok -> 1 aviso e idempotente; sin cambios -> 0; cierre de bitacora dispara;
+aislamiento por tenant; {libro.enlace} cifrado y vigente tras rotar; flujo programado vs tramo/manual) + regresion
+ImportClasificacionPaso, DerivedTable, ScrapeCrearActividad, AnalisisLibros. SQL Server en CI.
+
+**Siguiente:** deploy SOLO con OK del usuario (migracion: backup previo). En prod: rotar el enlace del libro que se
+quiera mandar y configurar "Al terminar" en la programacion.
+
+**Decisiones:** ADR-0226.
+
+## 2026-12-07 - v0.16.455 - Integracion: modulo Mantenimientos (equipos, hojas de vida, programaciones, custodia) + E1/E9 del nucleo (rama claude/ecorex-mantenimientos-2f5579 b6c0c6d5)
+
+**Agentes:** ECOREX.desarrollo (Claude Opus 5.5), encargo de ECOREX.mantenimientos.
+
+**Hecho:**
+- Merge --no-ff de 13 commits (parte de v0.16.448). Conflicto solo en PROGRESO.md (se conservan ambos lados); los dos
+  ModelSnapshot fusionaron sin conflicto y `has-pending-model-changes` da "sin cambios" en PG y SQL Server.
+- Migraciones duales nuevas: AddMantenimientosModule, AddMantenimientosProgramacion, AddMttoEquipoIlustracion,
+  AddMttoActividadCerradaEn, AddMttoCustodia (solo ADD). Sus timestamps son ANTERIORES a AddTenantApiTokenSoftDelete /
+  AddBrainFolders / AddContainerValueFunctions (ya en prod): EF aplica las faltantes igual; probado en la BD local que
+  ya tenia las del tronco.
+- Nucleo: E1 (FormResponseService guarda antes de completar el paso) y E9 (WorkflowConditionEvaluator.SelectGatewayEdge:
+  compuerta sin condiciones sigue la salida con el nombre de la decision; antes tomaba la primera). Afecta a TODOS los flujos.
+- **ADR renumerado:** el modulo traia ADR-0222, numero ya usado por compras (Grupo de familia). Pasa a
+  **ADR-0225-modulo-mantenimientos-equipos.md** y se actualizan sus 43 referencias (codigo, docs, PROGRESO).
+- docs/mantenimientos (manual + simulador, ~18 MB, capturas anonimizadas).
+
+**Produccion:** el modulo necesita CONFIGURACION por tenant que no viene en las migraciones (concepto + tablero
+MANTENIMIENTOS + flujo FLW-MTTO, concepto "Recoger equipo" + su flujo, formularios MTTO-ASIG/DIAG/INF/REC/ENT y su
+eleccion en Configuracion > Programacion). Hoy solo existe en la BD copia ecorex_mtto; los datos demo no van a prod.
+
+**Siguiente:** deploy solo con OK explicito del usuario (migraciones => respaldo previo).
+
+## 2026-12-07 - v0.16.454 - Fix: campo Geografia con valor tumbaba el circuito (rama fix/geografia-field-reentrancia e329a297)
+
+**Agentes:** ECOREX.desarrollo (Claude Opus 5.5); reporte de ECOREX.formularios_sol (SOLDARCO, prod v0.16.452).
+
+**Hecho:**
+- Sintoma: al abrir la tarea del lead con FRM-LEAD prellenado el circuito moria con "A second operation was started
+  on this context instance" en CiudadCatalogService.ListMunicipiosAsync <- GeografiaField.OnParametersSetAsync.
+  Afecta a todo formulario que abra un Geografia con valor (prellenado, CONVERTIR_A_FORMULARIO, respuesta guardada).
+- CiudadCatalogService: lecturas con contexto efimero (IApplicationDbContextFactory, ADR-0138).
+- GeografiaField: hidrata una sola vez por Value entrante y descarta resultados de una hidratacion superada.
+- Prueba dual CiudadCatalogConcurrencyTests (sin la fabrica reproduce el error de prod; con ella pasa).
+  Application 2157, SuperAdmin 407, PG relacionadas 17/17.
+
+**Siguiente:** deploy solo con OK del usuario.
+
+## 2026-12-07 - v0.16.453 - Integracion: compras por Familia/Grupo/Subgrupo + Orden de compra por flujo (rama feat/compras-familia-grupo 8d451097)
+
+**Agentes:** ECOREX.desarrollo (Claude Opus 5.5), encargo de ECOREX.compras. Sin migracion (no cambia el modelo EF).
+
+**Hecho:**
+- Merge --no-ff de 6 commits (ADR-0222 y ADR-0223 + v2): Grupo/Subgrupo de familia en la matriz de proveedores con
+  editor en cascada; mover proveedor entre reglas; OC con todo lo planificado + fletes; "Generar orden de compra" en
+  su pestana; OC por FLUJO (consecutivo OC-0001, PDF + enlace /orden/{token}, aviso por correo con PDF, recepcion por
+  linea con reposicion acumulada, token {form.<campo>_fmt}); vista "OC en tramite".
+- Conflicto solo en PROGRESO.md (se conservan ambas entradas). AppVersion 0.16.452 -> 0.16.453.
+- Tambien en el tronco: fix de deploy/deploy-prod-fast.ps1 (verificacion de version, d20ea622).
+
+**Produccion:** el codigo corre sin configuracion; la config del flujo de OC (OC-COMPRA, REC-COMPRA, plantilla PDF,
+tablero RECEPCION DE COMPRAS, FLW-OC, requerimientos.compra_default) NO va en el deploy: la aplica la sesion de compras
+por tenant (respaldo + seco + OK). Sin ella "Generar orden de compra" crea la actividad como hoy.
+
+**Siguiente:** deploy solo con OK explicito del usuario.
+
+## 2026-12-07 - v0.16.452 - CREAR_TAREA prellena el formulario de la tarea nueva (SOLDARCO)
+
+**Agentes:** ECOREX.desarrollo (Claude Opus 5.5); pedido de ECOREX.formularios_sol.
+
+**Hecho:**
+- Verbo CREAR_TAREA: parametros opcionales `prefillFormCode` (codigo del formulario de la tarea nueva, p.ej.
+  FRM-LEAD) y `prefillMapping` (JSON { campoOrigen: campoDestino }; sin mapeo copia 1:1 por field_code).
+- Tras crear la tarea (antes de escribir la marca anti-duplicado) deja el BORRADOR del formulario anclado al numero
+  de la tarea (Draft/Draft), solo con campos que existen en el destino y el valor crudo (la ubicacion Geografia JSON
+  se conserva). La UI lo abre lleno via GetOrCreateDraftAsync(def, numero) y el asesor lo edita y envia.
+- Idempotente por (definicion, referencia): no toca respuestas existentes salvo un borrador vacio, que llena.
+  Auditado (FormResponseAudit nota "prefill").
+- Nunca tumba la creacion: codigo inexistente/inactivo o error = nota en el mensaje del verbo.
+- `IFormResponseService.PrefillDraftAsync` + `FormResponseService.BuildPrefillDocument`. Sin migracion.
+- Pruebas: CrearTareaPrefillTests (5 unitarias) + integracion CrearTarea_ConPrefill (PG verde; SQL Server en CI).
+  Application.Tests 2118/2118.
+
+**Siguiente:** ECOREX.formularios_sol configura `prefillFormCode=FRM-LEAD` en la regla CREAR_TAREA de SOLDARCO
+(aa1b47b3-...) tras el deploy. Deploy pendiente (v0.16.450..452) solo con OK del usuario.
+
+**Decisiones:** sin ADR nuevo (extension aditiva del verbo, ADR-0016/ADR-0078: mismo contrato de mapeo que
+CONVERTIR_A_FORMULARIO).
+
+## 2026-12-07 - v0.16.451 - SECOP: fechas relativas (hoy-N) y reportes exactos de contenedores (ADR-0224)
+
+- Agentes: ECOREX.desarrollo (Claude Opus 5.5).
+- Hecho:
+  - Conector API: tokens {hoy}, {hoy-N}, {hoy+N} en endpoint y headers, resueltos en cada corrida con la zona del tenant y codificados para URL (token fuera de rango = error claro).
+  - Filtros de reporte sobre fechas aceptan hoy / hoy-N / hoy+N; ReportDataSource los resuelve al consultar (nativas: dias completos en la zona del tenant).
+  - Hojas: DesdeRel/HastaRel; DentroDe resuelve ambos lados (el enlace publico nunca se amplia). UI Fecha/Hoy/Ayer/Hace N dias/En N dias en la hoja y en filtros de widget; fecha del widget gana >, < y =.
+  - ContainerReportReader: todos los operadores en BD (en, distinto, rangos, entre, vacio/no vacio) y agregados GROUP BY en el servidor (total, grupo, periodo por dia). Tope 50k solo para listados.
+  - Funciones ecorex_date_key / ecorex_try_numeric (migracion AddContainerValueFunctions, PG + SQL Server, HasDbFunction). Mal formado = NULL: fuera del filtro, no suma.
+  - KPI sin dimension de contenedores: total en BD (antes leia el listado con tope).
+- Pruebas: Application 2113/2113; Integration PG completa 457/457 (incluye ContainerReportExactTests: tope bajado, operadores, paridad BD/memoria, mes, >= hoy con reloj fijo, KPI con hoja relativa, aislamiento). SQL Server en CI. dotnet format OK; ASCII OK.
+- Siguiente: validar en 5234 el libro SECOP (widgets Activas con >= hoy, Vencidas con < hoy). Deploy solo con OK (migracion: respaldo previo).
+- Decisiones: ADR-0224. Fechas de contenedor comparan por DIA; numeros solo formato invariante; orden por defecto del agrupado = clave.
+
+## 2026-12-07 - SOLDARCO (PROD): contenedor Drones Ingenios - tabla Precios desde M700 (agente, 4am)
+
+Agente: ECOREX (Claude Opus 4.8). Operacion de CONFIG/DATOS en prod (no codigo). Pedido del usuario: llenar la tabla Precios del contenedor "Drones Ingenios" con una consulta a la MISMA conexion del contenedor DIAN_CONCILIADOR y programarla a las 4am.
+- **Respaldo previo**: ./backup.sh -> backups/ecorex-2026-12-07-0857.sql.gz.
+- **Contexto**: Drones Ingenios (model d9014e5a-...071) tabla Precios (container d9014e5a-...0c0, cols CODIGO/NOMBRE/PRECIO). DIAN_CONCILIADOR (model 01a131df-...) tiene 6 conectores Database a 192.168.0.8:1433 / M700_GEN / user remoto, agente AGENTE.soldarco_server6 (cli_bf450c7fc275), procesos Cron 0 4 * * * mode Replace.
+- **Hecho (SQL directo autorizado, una transaccion; bypass AdminAuditLog)**: INSERT data_connector 'SQL_PRECIOS' (Database/SqlServer, host 192.168.0.8:1433, M700_GEN, remoto, credentials_encrypted COPIADO de SQL_COMPRAS -> DataProtection purpose-bound, descifra igual; query 3-part names m700_inv.dbo.ITEMS/PRECIOS) + INSERT import_process 'PRECIOS_INGENIOS' (Cron 0 4 * * *, Replace, agente server6, next_run_at 2026-12-08 04:00 Bogota). Mapeo por NOMBRE: el SELECT alias CODIGO/NOMBRE/PRECIO calza con las columnas.
+- **Pendiente de validar**: la primera corrida (manual o 4am) requiere el agente server6 encendido. Opcion de disparo inmediato: next_run_at=now() y el ImportScheduleDispatcher la corre en el proximo tick.
+- **Siguiente**: confirmar conteo tras la primera corrida.
+
+## 2026-12-07 - v0.16.450 - Cerebros: carpetas tipo Obsidian (arbol + arrastre)
+
+**Agentes:** ECOREX.desarrollo (Claude Opus 5.5).
+
+**Hecho:**
+- Problema: en Cerebros "se perdian las carpetas y los archivos se desparramaban": la nota no tenia carpeta (la ruta
+  del vault solo quedaba en ImportedFrom), la lista era plana por ultima edicion, los adjuntos repetidos en otra
+  carpeta se omitian y la exportacion salia en una sola carpeta.
+- `MockupNote.Folder` + tabla `brain_folders` (migracion `AddBrainFolders` dual, solo aditiva). Titulo sigue unico
+  por cerebro (los [[enlaces]] van por titulo).
+- Importar conserva carpetas (quita la raiz del ZIP; carpetas vacias incluidas). Sin "sobrescribir" ubica en su
+  carpeta las notas que ya existian sueltas, sin tocar el contenido: reimportar los ZIP recupera la estructura.
+- Adjuntos por carpeta (Ref2 = Id de la carpeta); `![[x]]` repetido resuelve ruta escrita -> carpeta de la nota -> raiz.
+  Exportar con carpetas. Duplicar cerebro copia el arbol.
+- UI: arbol plegable con arrastrar y soltar (notas y carpetas), acciones por carpeta (nota, subcarpeta, renombrar,
+  borrar vacia), selector "Carpeta" en la nota, vista "Recientes", adjuntos agrupados.
+- MCP maquetas: `listar_carpetas`, `mover_nota`, `mover_carpeta`; `carpeta` en crear/editar/listar notas.
+
+**Pruebas:** Application 2070/2070 (incl. BrainFolderTests nuevo y MockupBrainLinksTests ajustado al nuevo
+comportamiento de adjuntos), Domain 35/35, Integration PG cerebros/maquetas 29/29 (incl. Carpetas_*), dotnet format
+OK. Verificado en el 5234: crear carpeta, subcarpeta, arrastrar nota, selector, renombrar y borrar. SQL Server en CI.
+
+**Siguiente:** el usuario valida en el 5234 y reimporta sus ZIP para recuperar carpetas. Deploy solo con su OK
+(trae migracion: backup previo del script).
+
+**Decisiones:** adenda en ADR-0200 (carpetas como ruta + fila por carpeta; borrar solo vacia).
+
+## 2026-12-06 - v0.16.449 - Conectar IA: modales, eliminar revocados y ayuda viva del MCP
+
+- Agentes: ECOREX.desarrollo (Claude Opus 5.5).
+- Hecho: /conectar-ia reorganizado. "+ Nueva conexion" en modal (tableros o maquetas, token una vez,
+  configuraciones por cliente). "Mis conectores" con filtro y Eliminar para revocados (uno o todos), con
+  confirmacion. TenantApiToken ISoftDeletable (migracion aditiva dual AddTenantApiTokenSoftDelete),
+  DeleteRevokedAsync/DeleteAllRevokedAsync auditados (mcp.token.delete); resolver Bearer exige !IsDeleted.
+  "Ayuda y capacidades" en modal (Que puede hacer / Como conectar / Chatea con tus maquetas / Seguridad):
+  catalogo VIVO de los 3 MCP (326 herramientas, 14 areas) agrupado por McpHelpCatalog con ejemplos.
+- Pruebas: McpHelpCatalogTests 21/21 (con MaquetaClaudeGuide), integracion PG PersonalToken 2/2,
+  build Release y dotnet format de lo tocado en verde. Validado en 5234 (BD local migrada).
+- Siguiente: validacion del usuario; deploy SOLO con su OK (migracion => backup previo).
+- Decisiones: ADR-0159 adenda 2026-12-06.
+
+## 2026-12-07 - Mantenimientos: simulador de historias de usuario + E9 del motor (compuertas) (rama claude/ecorex-mantenimientos-2f5579, sin version, ADR-0225)
+
+- **Agente**: Claude Code (sesion ECOREX.mantenimientos). Pedido del usuario: otro manual con simulaciones de historias de usuario (pasos a la izquierda, el sistema replicandolos a la derecha, modo pelicula a 3 s graduable); "si, arranca con H1 a H8".
+- **Hecho**: `docs/mantenimientos/manual/simulador.html` (+ css/simulador.css, js/simulador.js, js/historias.js). 8 historias (danado con repuestos, propio dado de baja, recogida en sede, equipo nuevo con acta despues, preventivo recurrente, contrato de varios equipos, celular 375 px, tipo nuevo + primer equipo) corridas de punta a punta en la app (preview 5293, BD copia `ecorex_mtto`, datos demo): 93 capturas reales nuevas. Cursor que escribe, elige, marca, firma y pulsa sobre el DOM congelado; paso a paso o Reproducir con velocidad 1-10 s (3 s por defecto), teclado y enlace `#h3/5`. Cada paso enlaza a su CU y 22 de los 24 CU del manual tienen "Ver simulacion".
+- **E9 (nucleo, corregido)**: una compuerta con salidas sin condicion siempre tomaba la primera ("No reparable" iba a "Reparar"). `WorkflowConditionEvaluator.SelectGatewayEdge` elige entre las salidas por defecto la que se llama como la decision (nombre de la salida o del nodo destino); `WorkflowEngine.ResolveOutgoing` lo usa. 4 pruebas unitarias nuevas: Application.Tests WorkflowConditionEvaluator 25/25. Integracion local (solo PG): 42 pasan; las 16 que fallan son variantes `_SqlServer` (sin SQL Server local, corren en CI).
+- **Hallazgos**: E8 envio + conexion idle in transaction (en observacion, no se repitio); E10 la ventana de la tarea no se refresca tras enviar/decidir (menor). Detalle en `RESULTADOS-CASOS.md` seccion 8.
+- **Privacidad**: mismas reglas del manual (nombres ficticios, EMPRESA DEMO, ASCII); "FUGAS: ninguna" en las 133 capturas.
+- **Siguiente**: revision del usuario. Integrar + version + deploy SOLO con OK.
+
+## 2026-12-07 - Mantenimientos: manual HTML del modulo sobre pantallas reales (rama claude/ecorex-mantenimientos-2f5579, sin version, ADR-0225)
+
+- **Agente**: Claude Code (sesion ECOREX.mantenimientos). Pedido del usuario: "Si, el manual" (ya sin FALLA en la corrida 3).
+- **Hecho**: `docs/mantenimientos/manual/` (index.html + css/manual.css + js/manual.js + README). 40 capturas REALES del modulo (`capturas/*.html`): el DOM de la app congelado desde la preview 5293 (BD copia), con valores de campos y scroll restaurados, CSS de la consola recortado al alcance usado (`css/ecorex-app.css`) y marcas numeradas medidas en vivo (`capturas.js`). Se muestran en iframes escalados con leyenda (resalta al pasar el cursor) y visor ampliado. Cubre conceptos, recorrido de la pantalla, configuracion y los 24 CU por secciones A-F (actor, equipo propio/cliente, resultado, pasos) + matriz de las 3 corridas. Filtro por propio/cliente y buscador.
+- **Privacidad**: usuarios reales -> nombres ficticios, empresa -> EMPRESA DEMO, correos -> usuario@empresa.test, antes de escribir; el mapeo vive solo en el scratchpad. Verificado: sin fugas contra la lista de usuarios del tenant. Todo ASCII.
+- **Verificado**: cada marca cae sobre su control (lectura automatica del elemento bajo cada marca en las 40 capturas); en celular se ocultan las barras de desplazamiento para no reacomodar el contenido.
+- **Siguiente**: revision del usuario. Integrar + version + deploy SOLO con OK (para prod: crear concepto de recogida y su flujo con el disenador).
+
+## 2026-12-07 - Mantenimientos G3: custodia, recibir, recoger y entregar con actas (rama claude/ecorex-mantenimientos-2f5579, sin version, ADR-0225)
+
+- **Agente**: Claude Code (sesion ECOREX.mantenimientos). Pedido del usuario: decisiones de G3 por la herramienta de preguntas (acta = MTTO-REC por codigo, recibir siempre crea actividad, recogida = tarea aparte, propios y de clientes, comprobante con firma) y "pasa directo al codigo".
+- **Dominio**: `MttoEquipo.Custodia` (En sitio / Por recoger / En taller / Listo para entregar) + `CustodiaDesde`; bitacora `MttoMovimiento` (tipo, desde -> hacia, persona, observacion, tarea, acta, quien registro); `MttoAjustes.RecogidaSubcategoriaId`; origenes de actividad Recepcion y Recogida. Migracion dual `AddMttoCustodia` aplicada SOLO en `ecorex_mtto`.
+- **Servicio**: `RecibirAsync` (actividad de reparacion al coordinador + intervencion ligada, En taller), `RegistrarActaAsync`, `ProgramarRecogidaAsync` (tarea "Recoger equipo" del concepto de recogida, Por recoger), `EntregarAsync` (acta MTTO-ENT, En sitio), `CustodiaAsync`. `SincronizarCierresAsync`: recogida con acta -> En taller + reparacion; sin acta -> recogida cancelada; reparacion cerrada -> Listo para entregar o Entrega si el flujo trae el acta.
+- **UI**: boton "Recibir equipo" en la cabecera (busca el equipo o lo da de alta con el asistente y sigue con la recepcion), botones Recibir en taller / Programar recogida / Entregar en la hoja de vida, modal con el acta embebida (DynamicFormRenderer) y "Llenar el acta despues", pestana Custodia con movimientos y comprobante (`/formularios/imprimir/{id}`), KPI "En taller" / "Por recoger", filtro y columna de custodia, seccion "Concepto de recogida" en Configuracion.
+- **Ajustes del recorrido**: "Registro: Sistema" (el contexto trae el id de plataforma) -> se resuelve el actor por ambos ids y los cierres automaticos dicen "Flujo de la tarea"; las opciones del acta se guardan por id -> la observacion muestra la etiqueta. Tildes literales del servicio y del modal pasadas a escapes; comentarios entre parametros de `MttoActividadDto` (venian de G2) movidos a `<param>` por dotnet format.
+- **Cableado (solo ecorex_mtto)**: concepto MANTENIMIENTO / Recoger equipo (CAT-MT-02) + flujo FLW-RECOG (Inicio -> Recoger equipo con MTTO-REC obligatorio, cargo del coordinador -> Fin). OJO: el flujo origen clonado tenia Inicio -> Fin en paralelo; corregido a lineal.
+- **Pruebas**: integracion PG del modulo 17/17 (nueva `Custodia_RecibirRecogerYEntregarConActas` + teoria `Acta_EtiquetaLegibleDeLaOpcion`), Application 2048/2048, build de la solucion y dotnet format limpios. SQL Server en CI.
+- **Verificado en la app (5293, BD copia)**: CU-08 (EQ-0008, T00053, acta con firma y comprobante), CU-09 (EQ-0015 nuevo + acta diferida, T00056), CU-10 (EQ-0010 recogida T00054 -> En taller + reparacion T00055), CU-17 (entrega de EQ-0008). **Corrida 3: 23 PASA, 1 PARCIAL (CU-14, E2 nucleo), 0 FALLA.**
+- **Siguiente**: manual HTML del modulo (ya sin FALLA). Integrar + version + deploy SOLO con OK; para prod hay que crear el concepto de recogida y su flujo con el disenador.
+
+## 2026-12-07 - Mantenimientos: cierre a la hoja de vida, cliente solicitante, paso visible + E1 del nucleo (rama claude/ecorex-mantenimientos-2f5579, sin version, ADR-0225)
+
+- **Agente**: Claude Code (sesion ECOREX.mantenimientos). Pedido del usuario: "Si, arranca" (G1, G2, G4 y E1 de la corrida de casos de uso).
+- **E1 (nucleo, importante)**: `FormResponseService.SubmitAsync` guarda la respuesta y marca los vinculos Completed ANTES de que el motor complete el paso (misma transaccion; `GuardarEnvioAsync` mapea concurrencia/duplicado igual que antes). El encargado "desde campo de formulario" ya ve el valor enviado aunque no haya corrido el autoguardado. Afecta tambien a Compras DIAN ("Aprobador del gasto"). Prueba nueva `SubmittingLinkedForm_AssigneeFromFormField_UsesTheSubmittedValue_WithoutPriorAutosave`, comprobado que FALLA sin el arreglo.
+- **G1**: la actividad del modulo lleva el cliente del equipo como solicitante (nombre, correo, telefono, NIT).
+- **G2**: `SincronizarCierresAsync` (worker de programaciones + al abrir el modulo/hoja de vida): tarea Hecha/Cerrada -> intervencion con trabajo, horas, costo y tecnico de los formularios enviados (`MttoCampos.Cierre`), estado del equipo segun el informe / acta ("baja" -> Fuera de servicio). Una vez por actividad: columna `mtto_actividades.cerrada_en`, migracion dual `AddMttoActividadCerradaEn` aplicada SOLO en `ecorex_mtto`.
+- **G4**: la pestana Programacion muestra el paso actual y su encargado; "Asignado" cae al encargado del paso.
+- **Bug de paso**: `/actividades?task=` tumbaba la pagina desde el indice (detalle y `ActivityBoardsIndex.OnInitializedAsync` usaban a la vez el DbContext del circuito). El indice expone `OnReady` y el deep-link espera esa senal. Era la causa de que el enlace "no abriera" la tarea.
+- **Pruebas**: Application 2048/2048, Domain 35/35, integracion PG del modulo + formularios verde (prueba nueva de cierre `Cierre_ClienteSolicitanteYReparacionVuelveAHojaDeVida` + teoria de estados). SQL Server en CI.
+- **Verificado en la app (5293, BD copia)**: backfill de T00049 (EQ-0007 Operativo, 5 h, $1.210.000) y T00050 (EQ-0004 Fuera de servicio); T00051 sin autoguardado asigno el tecnico en Diagnosticar; T00052 con el cliente como solicitante; enlace de la hoja de vida abre la tarea. Corrida 2: 19 PASA, 2 PARCIAL, 3 FALLA (todas G3).
+- **Siguiente**: disenar G3 (recepcion / recogida / entrega, ubicacion de custodia) con el usuario; luego el manual HTML. Integrar + version + deploy SOLO con OK.
+
+## 2026-12-07 - Modulo Mantenimientos: 24 casos de uso corridos en la app + flujo y formularios cableados (rama claude/ecorex-mantenimientos-2f5579, sin version, ADR-0225)
+
+- **Agente**: Claude Code (sesion ECOREX.mantenimientos).
+- **Pedido del usuario**: manual HTML del modulo, pero PRIMERO probar >=20 casos de uso (propios y de clientes: creacion, flujo del coordinador, reparacion con formularios, recibir maquinas) en el modulo; el flujo se CABLEA, no se programa.
+- **Hecho**: `docs/mantenimientos/CASOS-DE-USO.md` (24 casos en 6 grupos) y `docs/mantenimientos/RESULTADOS-CASOS.md` (matriz y brechas). Cableado SOLO por configuracion con el MCP de tableros (token temporal revocado): 5 formularios (MTTO-ASIG/DIAG/INF/REC/ENT) y FLW-MTTO v2 (Asignar tecnico -> Diagnosticar -> Se repara? -> Reparar -> Entregar y cerrar) con encargado desde el campo `mt_tecnico`, formularios obligatorios y columnas por paso. Todo SOLO en la BD copia `ecorex_mtto`.
+- **Resultado**: 14 PASA, 6 PARCIAL, 4 FALLA. Recorridos reales T00049 (cliente, Reparar), T00050 (propio, No reparable, termino en Terminado) y T00051 (Generar ahora).
+- **Brechas del modulo**: G1 la tarea no lleva al cliente como solicitante ({tareas.cliente} vacio); G2 al cerrar no vuelve nada a la hoja de vida (horas/costo/estado); G3 no existe recepcion/recogida/entrega de equipos (taller); G4 la hoja de vida no muestra el paso actual ni enlaza la tarea.
+- **Brechas del nucleo**: E1 (importante) el encargado "desde campo de formulario" se resuelve leyendo la BD ANTES de guardar el envio -> sin autoguardado previo el paso queda sin encargado (latente tambien en Compras DIAN); E2 doble decision en compuertas atendidas; E3 `{ahora}` no prellena Fecha y hora; E4 bitacora "Usuario eligio la ruta" sin nombre; E5 MCP exige opciones a listas de usuarios y documenta mal el ancho de columnas; E6 la tarea no se refresca si avanza por otro canal.
+- **Siguiente**: G1+G2+G4 en el modulo, E1 en el nucleo con prueba, disenar G3 con el usuario; repetir la corrida y, sin FALLA, pasar al manual HTML. Sin codigo, migraciones ni deploy en esta sesion.
+
+## 2026-12-06 - Modulo Mantenimientos ola 2: programaciones -> flujo -> tablero (rama claude/ecorex-mantenimientos-2f5579, sin version, ADR-0225)
+
+- **Agente**: Claude Code (sesion ECOREX.mantenimientos).
+- **Decision del usuario**: la programacion de un mantenimiento cae a la herramienta de flujos y TODOS los mantenimientos llegan a un mismo tablero. Se implementa con UN concepto de mantenimientos por tenant (Configuracion > Programacion): el concepto define flujo, tablero, columna inicial, formulario y avisos; cada programacion crea su actividad con `ITaskItemService.CreateAsync` (puente Concepto->Tarea, como el Motor 000889).
+- **Hecho**: entidades `MttoAjustes`, `MttoProgramacion` (una vez o cada N dias/semanas/meses, anticipacion, responsable coordinador / tecnico fijo / responsable del equipo) y `MttoActividad` (puente equipo<->tarea, indice unico programacion+fecha = idempotencia) + migracion dual `AddMantenimientosProgramacion`; `IMttoProgramacionService` + `MttoProgramacionWorker` (cada 5 min, apagable con ECOREX_DISABLE_WORKERS, zona del tenant, sin avalancha de ventanas atrasadas); pestana "Programacion" en la hoja de vida (recorrido, programaciones con pausar/lanzar ahora/editar/eliminar, actividades con columna y estado vivos), modal "Programar mantenimiento" (varios equipos), columna "Proximo mantenimiento", "Reportar falla" crea tambien la actividad. Prueba de integracion nueva `Programacion_CreaActividadesDelConceptoEnSuTablero` (incluye aislamiento).
+- **BD**: la migracion se aplico SOLO en la copia `ecorex_mtto` (preview 5293), no en la `ecorex` compartida.
+- **Verificado** en navegador (5293, BD copia): configuracion del concepto, modal Programar, columna Proximo mantenimiento, "Lanzar ahora" (T00047) y "Reportar falla" (T00048) caen en MANTENIMIENTOS / Por programar con el flujo MANTENIMIENTO DE EQUIPOS en marcha; la programacion avanza a la siguiente fecha.
+- **Responsive (celular/tableta)**: la hoja de vida en <=1100px pasa a una sola columna que desplaza entera (cabecera con cerrar y pestanas pegadas arriba, ilustracion compacta); en <=640px los modales ocupan la pantalla, formularios a 1 columna, recorrido 2x2, tablas con scroll propio. Causa raiz del "zoom" en el celular: la fila de botones de la cabecera y la barra superior global (boton Conectar IA) ensanchaban el documento; se ajustan (app.css: en <=560px se oculta Conectar IA y baja el gap). Verificado a 375, 768 y 1440 px.
+- **Animacion por equipo + galeria ampliada**: 7 ilustraciones animadas nuevas (motorreductor con engranajes que engranan, motor de combustion con pistones, paneles solares, molino de viento, maquina de soldar con arco y chispas, corte laser con cabezal y linea de corte sincronizados, supercomputadora) -> 15 en total. Cada equipo puede elegir la suya y su color desde la hoja de vida (boton "Animacion"); null = la de su tipo ("Usar la del tipo"). Columnas `mtto_equipos.ilustracion/tono` (migracion dual `AddMttoEquipoIlustracion`, aplicada SOLO en `ecorex_mtto`); `CambiarIlustracionAsync` valida claves y tonos; duplicar copia la animacion. Prueba de integracion PG ampliada (4/4 verde).
+- **Galeria a 25 + datos demo**: 10 maquinas animadas mas (torno CNC, taladro de columna, impresora 3D, banda transportadora, brazo robotico, grua torre, caldera, transformador, ascensor, tractor) con animaciones nuevas genericas (`mv` desplazamiento, `rot` giro con origen propio, `slide`, `reel` cable que se alarga sincronizado con el gancho/cabina, `grow`, `flame`, `zap`). OJO: las variables CSS se heredan; un `mv` anidado debe fijar `--mx`/`--my` propios. En `ecorex_mtto` (solo BD copia, SQL del scratchpad `seed_equipos.sql`) se sembraron 8 tipos nuevos, 5 clientes ficticios (correos .test) y 13 equipos (3 propios + 10 de 6 clientes) con ficha, tablas e historial.
+- **Leccion**: Npgsql rechaza `DateTimeOffset` con offset distinto de 0 en `timestamptz` (tumbaba el circuito al lanzar). Fechas locales del tenant -> `.ToUniversalTime()`; y si `CreateAsync` lanza, se descartan pendientes del contexto y se libera la reserva.
+- **Siguiente**: planeador (calendario con carga por tecnico), cerrar el ciclo (actividad terminada -> intervencion en el historial con horas/costo), documentos y hoja de vida en PDF. Integrar al tronco + version + deploy SOLO con OK del usuario.
+
+## 2026-12-05 - Modulo Mantenimientos ola 1 en codigo (rama claude/ecorex-mantenimientos-2f5579, sin version, ADR-0225)
+
+Agente: ECOREX.mantenimientos (Claude Opus 5.5), pedido del usuario ("Pasar a codigo") tras la maqueta. Sin deploy.
+- **Hecho**:
+  - Dominio + EF (dual PG/SQL Server, migracion `AddMantenimientosModule`): 8 tablas `mtto_*` (tipos de equipo, bloques, secciones, campos, equipos, valores EAV, filas de tablas, intervenciones). Filtro global por tenant + soft-delete, `Version` como token de concurrencia, fechas `DateOnly`.
+  - Servicios `IMantenimientoConfigService` (tipos, secciones, biblioteca, campos, plantilla inicial) e `IMantenimientoService` (grilla, ficha, alta, edicion, tablas, estado, duplicar, eliminar, historial). Validacion ANTES de agregar al contexto (bug real hallado por la prueba: un tipo rechazado quedaba rastreado y se guardaba despues).
+  - UI Blazor: `/mantenimientos` (EcxGrid con agrupar por cliente, KPIs por estado, filtros rapidos, busqueda, vista tarjetas), hoja de vida (ilustracion animada, indicadores reales del historial, QR, ficha editable, tablas, historial con "Reportar falla"), asistente Nuevo equipo (cliente -> tipo -> ficha) y `/mantenimientos-config` (tipos, biblioteca de bloques, campos de la grilla). Estilos de la maqueta en `wwwroot/mantenimientos.css` bajo `.mt`.
+  - EcxGrid: parametros nuevos `OnRowClick` y `DefaultGroups` (opcionales, sin cambio para las demas grillas).
+  - Menu: seccion "Mantenimientos" (Equipos + Configuracion) en el arbol canonico y backfill idempotente `EnsureMantenimientosMenuAsync` en todas las vistas; icono `wrench` en MenuIcons.
+  - Pruebas: `MantenimientosModuleTests` (estructura/biblioteca/desvincular, alta+validaciones+tablas+grilla+historial, aislamiento cross-tenant) en PG verde; SQL Server corre en CI.
+- **Verificado** en navegador (puerto 5293, BD copia `ecorex_mtto`): plantilla de ejemplo, asistente, ficha (edicion, tablas, reportar falla con cambio de estado), configuracion de campos, grilla y tarjetas.
+- **Siguiente (ola 2)**: programaciones (fecha -> flujo de proceso -> tablero -> tecnico fijo o coordinador), planeador, documentos del equipo e impresion de hoja de vida/etiqueta QR.
+
+## 2026-12-05 - Maqueta HTML del modulo Mantenimientos (rama claude/ecorex-mantenimientos-2f5579, sin version)
+
+Agente: ECOREX.mantenimientos (Claude Opus 5.5), pedido del usuario. Solo maqueta, sin codigo .NET ni migracion.
+- **Hecho**: maqueta estatica en `deploy/maquetas/mantenimientos/` (index.html + css/mtto.css + js/*), con tokens del app (Hanken Grotesk, rail/sidebar/topbar, grilla .cd-*). Cubre:
+  - Grilla de equipos: agrupar por cliente o por cualquier columna (hasta 3 niveles), orden multiple, columnas (mover, ocultar, fijar), filtros Y/O anidados, filtros guardados, filtros rapidos anclados, KPIs clicables, CSV y Excel (SpreadsheetML), vista tarjetas.
+  - Nuevo equipo en asistente de 4 pasos: cliente (Directorio), tipo, ficha, programacion inicial.
+  - Hoja de vida: ilustracion SVG animada por tipo (motor, compresor, planta, aire, bomba, montacargas, servidor, vehiculo), telemetria simulada, disponibilidad, QR; ficha tecnica editable, tablas dinamicas, historial, programaciones, documentos.
+  - Configuracion: estructuras por tipo (secciones de campos o tablas, propias o vinculadas a un bloque de la biblioteca, con desvincular), tipos de campo como Conciliacion, campos de la grilla, flujo/tablero/asignacion por tipo de mantenimiento.
+  - Programaciones y Planeador (calendario + carga por tecnico).
+- **Modelo propuesto**: Cliente 1-N Equipo; Equipo N-1 Estructura(tipo); seccion = campos | tabla | ref a bloque; valores EAV; Programacion -> flujo de proceso -> tablero -> tecnico fijo o coordinador.
+- **Puertos de la sesion**: app 5293, maqueta 8793 (`python -m http.server`, entrada maqueta-mantenimientos-8793 en launch.json local).
+- **Siguiente**: revision del usuario; luego ADR + entidades/migraciones (dual) + UI Blazor. La parte de programacion -> flujo -> tablero queda para una fase posterior.
+
+## 2026-12-05 - v0.16.448: Lineas WhatsApp - acciones en menu de engranaje (rama feat/lineas-menu-tuerca)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5), pedido del usuario. Sin migracion.
+- **Hecho**: la botonera por linea pasa a un engranaje con submenu (Probar envio, Actualizar estado, Webhook, Configurar MCP, Editar nombre; Desconectar y Eliminar en rojo y separados), respetando los permisos de antes. Si la linea no esta conectada, Conectar queda visible. Reusa ab-dd-pop/ab-scrim del tablero; la tarjeta no recorta el menu en escritorio (en angosto sigue con scroll).
+- **Verificado en navegador** (local 5292, BITCODE): abre, cierra al hacer clic afuera, Editar nombre abre su modal; sin errores de consola.
+- **Puerta**: build 0 errores; format limpio en el archivo tocado (solo UI).
+
+## 2026-12-05 - v0.16.447: drones - el tope de segundos se respeta en corridas paso a paso (rama fix/dron-max-seconds-clon)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5), pedido de ECOREX.soldarco. Sin migracion.
+- **Hecho**: BrowserRunService.SubstitutedClone copia MaxSeconds (antes la orden se cortaba a 90 s = 60 base + 30 navegar aunque el paso tuviera tope 240 s; dron DIAN BITCODE en prod) e IngestKeyColumn (el compilador la usa en extracciones y tambien se perdia).
+- **Puerta**: build 0 errores; format limpio en los archivos tocados; SuperAdmin.Tests 389/389 (nuevo: clon conserva tope y columna clave, TimeBudget 300 s).
+
+## 2026-12-05 - v0.16.446: estados de WhatsApp con audiencia armada en ECOREX (rama feat/estados-audiencia, adenda ADR-0219)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5), diagnostico de evo2 pedido por el usuario. Sin migracion.
+- **Diagnostico**: el telefono principal no veia sus propios estados publicados por Evolution y no llegaba ningun acuse de vista. Evolution 2.3.7 con allContacts=true incluye grupos/difusiones/bots y envia en lotes de 10 ignorando errores; ademas la sesion Signal entre el telefono y la instancia esta degradada (el LID propio es el remitente con mas fallos Bad MAC).
+- **Hecho**: WhatsAppStatusAudience arma statusJidList con el numero propio primero + contactos persona; fallback a allContacts. Aplica al publicador de marketing y a la tool MCP publicar_estado.
+- **Siguiente**: publicar un estado de prueba y verificar el telefono principal + acuses; si sigue sin verse, reconectar la instancia (QR) con OK.
+- **Puerta**: build Release 0 errores; format (whitespace/style/analyzers) limpio en los archivos tocados; Application.Tests 2048/2048; integracion PG McpWhatsAppTests 20/20 (SQL Server en CI).
+
+## 2026-12-04 - v0.16.445: tareas - concepto de cierre visible en la ficha y en la tarjeta del tablero (rama feat/concepto-cierre-visible)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5), reporte del usuario (AGRO: no se veia el concepto del cierre en la tarea). Sin migracion.
+- **Diagnostico (prod, solo lectura)**: el concepto SI se guarda (300/300 tareas en Cierre de GESTION COMERCIAL con NEGOCIO GANADO/PERDIDO); la ficha lo mostraba solo en el panel lateral, debajo del diagrama del flujo (T01174), y la tarjeta del tablero no lo mostraba.
+- **Hecho**: etiqueta con el concepto junto a 'Mover a' en la ficha y en la tarjeta del tablero (verde exito / rojo perdida-rechazo), solo mientras la tarea esta en una columna de cierre. ActivityCardDto.CloseReason aditivo.
+- **Puerta**: build Release 0 errores; format OK; Application 2039, SuperAdmin 388; Integration PG ActivityBoardTests 9/9 (SQL Server en CI). Sin verificacion visual (la preview local de la rama fallo por timeout de conexion a la BD local).
+
+## 2026-12-04 - v0.16.444: Inicio - rango de dias configurable en los indicadores de Mi actividad (rama feat/inicio-rango-dias)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5), pedido del usuario. Sin migracion (reusa UserTablePreference, clave inicio-indicadores).
+- **Hecho**: engranaje junto a Mis tareas / Equipo con rangos 7/15/30/60/90/180/365 dias, campo libre (1-365) y Restablecer; guardado por usuario. El rango mide cerradas, la serie corta (por dia hasta 31, por semana si es mayor) y los cierres por tablero; la serie mensual cubre al menos 6 meses y crece con el rango. Activas, vencidas y cerradas del mes no cambian. Sin eleccion = comportamiento previo.
+- **Verificado en navegador** (local 5287, BITCODE en BD local): 30 dias, 365 dias (13 meses + serie semanal), persiste al recargar, Restablecer vuelve a 7 dias.
+- **Puerta**: build Release 0 errores; format OK; Application 2039, SuperAdmin 388; Integration PG InicioStats 2/2 (SQL Server en CI).
+
+## 2026-12-06 - Compras: vista "OC en tramite" (ADR-0223 v2)
+
+- **Agente**: ECOREX.compras (rama feat/compras-familia-grupo).
+- **Hecho**: lo ya generado sale de la pestana "Orden de compra" del planificador (solo queda lo pendiente) y se
+  sigue en "OC en tramite": por OC su consecutivo, numero de actividad (enlace a la tarea), proveedor, total,
+  ETAPA = columna actual del tablero (enlace al tablero) y avance de recepcion (lineas cerradas / total; filas
+  expandibles con el estado de cada linea). Filtros En tramite / Cerradas / Todas y por etapa. Pestana en la
+  ventana Planificar (OC de esas necesidades) + boton "OC en tramite" en Requerimientos (todo el tenant).
+  Servicio `GetOrdenesEnTramiteAsync` (solo lectura, fecha en zona del tenant), componente `OcEnTramitePanel`.
+- **Pruebas**: build Release OK, format OK, unitarias Application 2072 / SuperAdmin 388; validado en vivo (5265)
+  con OC-0001 (cerrada, 3/3) y OC-0002 (Pendiente por recibir, 0/1), enlace a la tarea abre su detalle.
+- **Nota**: OC-0002 (ACEROS MAPA) se genero desde el tunel; su WhatsApp fallo (numero no valido para WhatsApp) y
+  el correo no salio (AGRO sin correo en local): el proveedor no recibio nada.
+- **Siguiente**: integrar + desplegar con OK del usuario (ECOREX.desarrollo).
+
+## 2026-12-06 - Compras: Orden de compra al proveedor por flujo (PDF + enlace) y recepcion por linea con reposicion (rama feat/compras-familia-grupo, ADR-0223)
+
+Agente: ECOREX.compras (Claude Opus 5.5). Sin migracion.
+- **Hecho (codigo)**: OC formal con consecutivo propio (OC-0001, prefijo configurable) y formularios sembrados (OC para el PDF + borrador de RECEPCION por linea con clave oculta), mapeo en Configuracion de Requerimientos (`requerimientos.oc`); HOLD anidable de avisos del motor para que el primer paso ya adjunte el PDF; correo del nodo con "Adjuntar PDF del formulario" (IEmailSender con adjuntos); portal anonimo `/orden/{token}` (ver, descargar PDF, confirmar fecha + observacion; token `{oc.enlace}`); verbo REGISTRAR_RECEPCION_OC (lineas completas -> Cerrado, rollup del padre, resumen en bitacora sin repetidos); reposicion ACUMULADA (cada recepcion de la tarea es una entrega, se suman cantidades; al quedar pendientes se siembra el borrador "{tarea}-{n}" solo con lo que falta; Faltante se resuelve con la cantidad completa); token `{form.<campo>_fmt}` con miles es-CO.
+- **Config local AGRO (script en scratchpad oc/gen_oc_flujo.py, dry-run con ROLLBACK)**: formularios OC-COMPRA y REC-COMPRA, plantilla "Orden de Compra AGRO", tablero PRY-0010 RECEPCION DE COMPRAS (Pendiente por recibir / Validar recibo / Recibo aceptado / Recibo con novedades), flujo FLW-OC (avisos WA + correo con PDF, compuerta por la Decision del formulario, regreso por reposicion), subcategoria CAT-06-04 "Orden de compra" como compra_default. Ajustes tras la prueba: los 3 origenes apuntaban su proceso de compra a "CAT-03-01 Contratacion" (sin flujo; el origen gana al default) -> ahora "Orden de compra"; el nodo fin "Compra recibida" cae en la columna "Recibo aceptado" (el paso autonomo que se autocompleta no movia la tarjeta).
+- **Validado local (5265) con PROVEEDOR PRUEBA (OC-0001 / T00147)**: WhatsApp con PDF por la linea COMPRAS (Evolution 201) y correo (SMTP temporal de prueba, ya borrado); enlace por tunel temporal: vista, PDF y confirmacion; camino con novedad (casco 5/8 Faltante -> aviso WA + correo, guantes cerrados, casco pendiente) y regreso por reposicion; camino aceptado (3 lineas y necesidades Cerradas, flujo Completed). Intentos T00145/T00146 archivados.
+- **Puerta (por riesgo, varias areas sin migracion)**: build Release 0 errores; format OK en los archivos tocados; Domain 35, Application 2067, SuperAdmin 388; Integration PG del area 34/34 (WorkflowEngine, NodeNotify, Requerimiento, FormResponse, TaskCore, WorkflowInbox, Rfq; sin SQL Server, va en CI).
+- **Siguiente**: integracion + deploy con OK del usuario; en PROD aplicar la config con backup + dry-run + OK, revisar el proceso de compra de los origenes y la plantilla WA (linea Meta/YCloud: someter solo con OK). Pendiente probar en vivo el borrador de reposicion acumulada (cubierto por unitarias).
+- **Decision**: ADR-0223 (reflejo en el vault pendiente).
+
+## 2026-12-05 - Compras: mover proveedor entre reglas + Orden de compra global con fletes (rama feat/compras-familia-grupo, ADR-0222 ampliacion)
+
+Agente: ECOREX.compras (Claude Opus 5.5). Sin migracion.
+- **Hecho**: boton "Mover" en la Matriz de proveedores (la fila-regla toma las condiciones de la regla destino y conserva proceso, prioridad, vigencia, activo; bloquea destinos que ya tienen el proveedor). Orden de compra: "Todo lo planificado (todos los proveedores)" muestra lo pendiente en planificacion (sin orden emitida) de TODOS los proveedores. Fletes: OcFletes resuelve el flete de la oferta por producto + proveedor (mismo precio o la mas reciente; por unidad x cantidad; global repartido por cantidad) y la pestana lo muestra por linea, por proveedor y en el total; la tarea emitida tambien lo suma.
+- **Config local AGRO**: la grilla de REQMAT queda solo con Familia y Grupo (se quito la columna subgrupo y el filtro Subgrupo de la descripcion; respaldo en scratchpad grupos/reqmat_items_backup_con_subgrupo.json).
+- **Validado local (5265)**: mover ALEXANDER (PROVEEDOR PRUEBA) de Tuercas+Seguridad a ACERO+Angulo conserva el id/prioridad (devuelto luego por SQL); la regla PRUEBA COTIZACION sale bloqueada ("ya lo tiene"). GUANTES (T00142) con flete global 20.000 de prueba en la oferta: OC muestra flete 20.000 y total 139.000 (igual al comparador); desde CASCO DE SEGURIDAD la vista global muestra GUANTES de otro articulo. Application.Tests: 6 nuevas (OcFletesTests), format OK en archivos tocados.
+- **Siguiente**: integracion + deploy con OK del usuario; en prod la grilla de REQMAT ya debe ir solo con Familia + Grupo.
+
+## 2026-12-04 - Compras: Grupo de familia en la matriz + lista en cascada por fila en la grilla (rama feat/compras-familia-grupo, ADR-0222)
+
+Agente: ECOREX.compras (Claude Opus 5.5). Sin migracion (enum como int).
+- **Hecho (codigo)**: dimension `GrupoFamilia = 6` leida del campo propio `grupo` de la necesidad (RequerimientoFamilia.AgregarDimensiones); regla Familia + Grupo gana a la de solo Familia; editor de reglas con valor escribible + sugerencias para Familia/Grupo; "Grupo" de inventario rotulado "Grupo (inventario)". DynamicFormRenderer: el modo LISTA de la grilla resuelve tokens `{columna}` de su fila (cache por filtro resuelto) y al cambiar una columna limpia las listas que dependen de ella (no toca autocompletar: texto libre).
+- **Hecho (config local AGRO)**: tabla Grupos [Familia, Grupo] (60 grupos) + columna Grupo en Articulos (456/456), columna `grupo` en REQMAT, descripcion filtrada por Familia+Grupo, campo propio `grupo` + mapeo `dyn:grupo`. Script idempotente en scratchpad grupos/gen_grupo_sql.py.
+- **Validado local (5267)**: lista de grupos por fila segun su familia; articulo filtrado por familia+grupo (TORNILLERIA/Tuercas -> 9); cambiar familia limpia solo el grupo; sin familia ni grupo se escribe un articulo nuevo y se conserva. Application.Tests 2038/2038 (5 nuevas de la matriz), format OK.
+- **Ampliacion (mismo dia)**: tercer nivel **Subgrupo** (dimension SubgrupoFamilia = 7, campo propio `subgrupo`) y editor de regla en **cascada fija** Familia -> Grupo -> Subgrupo (cada nivel opcional, sugerencias filtradas por el padre segun el catalogo; cambiar un nivel limpia el hijo si el catalogo lo tiene bajo otro padre, el texto libre se conserva) + condiciones extra del inventario debajo. Cualquier combinacion es una regla valida (p. ej. solo Grupo + Subgrupo). Config del modulo "Jerarquia de compras" (pestana General, key `requerimientos.jerarquia_contenedores`). Config local AGRO: tabla Subgrupos (3 de ejemplo en TORNILLERIA > Tuercas), columna Subgrupo en Articulos, columna `subgrupo` en REQMAT, descripcion filtrada por los 3 niveles, campo + mapeo `dyn:subgrupo` (script scratchpad grupos/gen_subgrupo_sql.py).
+- **Validado local (5265)**: editor de la regla ACERO abre en la cascada; TORNILLERIA -> 6 grupos, Tuercas -> 3 subgrupos; cambio de familia limpia grupo y subgrupo; regla nueva TORNILLERIA+Tuercas+Seguridad guardada y luego editada a solo Grupo+Subgrupo. Requisicion: 3 listas en cascada por fila, descripcion filtrada por los 3 niveles (Seguridad -> 2 articulos), grupo sin subgrupos deja texto libre. Application.Tests 2042/2042 (4 nuevas), format OK en archivos tocados.
+- **Siguiente**: el usuario revisa el Excel de grupos propuestos y define subgrupos; integracion + deploy con OK; luego aplicar los scripts en prod (backup + dry-run + OK) y crear reglas.
+
+## 2026-12-04 - Integracion: cotizacion automatica a la matriz + cola post-commit del motor - v0.16.443 (rama feat/rfq-envio-proveedor dc477dec, ADR-0221)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5), encargo de ECOREX.compras. Sin migracion, sin UI. Conflicto solo en PROGRESO.md (se conservan ambas entradas).
+- **Hecho**: verbo COTIZAR_SEGUN_MATRIZ (1 RFQ por proveedor de la matriz, omite RFQ abierta u oferta vigente), RfqVigencia, cola post-commit del motor (IWorkflowPostCommitQueue, Scoped; drena sin transaccion activa, CancellationToken.None, scope propio por accion).
+- **Diferido de avisos REACTIVADO** en TaskItemService.CreateAsync (BeginDeferNotifications, apagado por el hotfix v0.16.435). Riesgo revisado: el aviso corre post-commit en un scope propio y solo agrega filas (mensaje, conversacion, bitacora, enlaces); SOLDARCO no tiene notify_json (no-op) y la causa real del fallo de Autorizacion compras DIAN se corrigio en v0.16.436 (DbContextHigieneExtensions). Cambia para bien los flujos con aviso en el primer nodo: ahora ven la tarea ({tarea.*}, contacto, {rfq.enlace}).
+- **Puerta (por riesgo)**: build Release 0 errores; format OK; Domain 35, Application 2033, SuperAdmin 388; Integration PG 73/73 (WorkflowEngine, TaskCore, WorkflowInbox, NodeAssignment, Conciliacion incl. ConciliacionCrearTareaTests, McpTableros). SQL Server en CI.
+- **Siguiente**: deploy SOLO con OK del usuario. Despues (con OK) configurar en AGRO la regla autonoma COTIZAR_SEGUN_MATRIZ en el nodo posterior a GENERAR_REQUERIMIENTOS_DESDE_TABLA del flujo de requisicion. Pendiente aparte: el portal /cotizar debe avisar si se pierde la conexion.
+- **Decision**: ADR-0221 (vault: Capa 10 inventario, commit local; push del vault bloqueado por divergencia).
+
+## 2026-12-04 - v0.16.442: flujos - permitir reasignar el flujo, reanudar flujo cancelado y reabrir siempre (rama feat/flujo-reasignar-reabrir, ADR-0220)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5), reporte del usuario (AGRO: T01154 formulario Borrador sin salida, T00780 nodos atrapados). CON migracion aditiva dual AddWorkflowAllowTaskReassignment.
+- **Reabrir siempre**: la tarjeta muestra Reabrir tambien en un Borrador de paso con vinculo Completed (antes solo Ver); reabrir abre en Fill, no mueve el flujo y queda auditado (FormResponseAuditAction.Reopen).
+- **Permitir reasignar el flujo**: opcion en Propiedades del flujo (WorkflowDefinition.AllowTaskReassignment, todas las versiones del ProcessCode). Al cambiar el encargado de la tarea, los pasos humanos vigentes (sin validar cargo) y los siguientes InheritStart pasan al nuevo encargado (StartedByTenantUserId). Apagada por defecto.
+- **Reanudar flujo**: aviso + boton en el diagrama de la tarea restaurada cuyo flujo se cancelo al archivar; revive los pasos vigentes al cancelar (ResumeInstanceAsync). T00780 se cancelo el 28-nov al archivarla (no era un nodo atrapado).
+- **Puerta**: build Release 0 errores, format OK, sin cambios de modelo pendientes (PG y SQL Server); Domain 35, Application 2022, SuperAdmin 388; Integration PG completa 495/495 (2 pruebas nuevas en WorkflowInboxTests). Sin verificacion visual en navegador.
+
+## 2026-12-03 - v0.16.441: fix tableros - codigo PRY duplicado tumbaba Nuevo tablero (rama fix/tablero-codigo-duplicado)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5), reporte del usuario (error al crear tablero en prod). Sin migracion.
+- **Causa**: EMPRESA_DEMOSTRACION (tenant clonado a prod) tenia el consecutivo PRY en 1 con tableros PRY-0001 y PRY-0007..0010 copiados; CreateBoardAsync chocaba con ix_task_boards_tenant_id_code, la transaccion revertia el consecutivo y el tenant quedaba atascado; la excepcion no controlada tumbaba el circuito.
+- **Hecho**: ActivityBoardService salta codigos PRY ocupados (tope 500; cada salto consume el numero y re-sincroniza el consecutivo) y una DbUpdateException en el alta devuelve Invalid. Prueba de integracion nueva (dual).
+- **Prod**: con OK del usuario, backup ecorex-2026-12-03-1735 y UPDATE tenant_sequences PRY de EMPRESA_DEMOSTRACION 1 -> 11 (las demas empresas estaban alineadas).
+- **Puerta**: build Release 0 errores, format OK, Application 2022/2022, Integration PG ActivityBoardTests 9/9.
+
+## 2026-12-03 - v0.16.440: seguridad - Cryptography.Xml y Pkcs fijados en 10.0.15 (rama fix/cryptography-xml-cve)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5), pedido del usuario. Sin migracion.
+- **Hecho**: PackageReference directos en Ecorex.Infrastructure a System.Security.Cryptography.Xml y .Pkcs 10.0.15 (antes transitivos 10.0.9 por DataProtection y 10.0.1 por MailKit/SqlClient/BoldReports; CVE altas corregidas en 10.0.13). En prod el runtime ya era 10.0.15 (cubria Xml, que va en el shared framework de ASP.NET), pero Pkcs viajaba en la app como 10.0.1.
+- **Puerta**: build Release 0 errores; Domain 35, Application 2022, SuperAdmin 388; Integration PG (Secret/Protect/Email/Smtp/Auth/Identity/Isolation/WhatsApp) 79/79.
+- **Pendiente (no incluido)**: SSH.NET 2025.0.0 (alta, fix 2026.0.0), Microsoft.OpenApi 2.0.0 (alta, fix 2.7.5), WebAssembly.Server 10.0.9 (alta, solo Ecorex.Web), MailKit/MimeKit 4.8.0 (moderada, fix 4.16).
+
+## 2026-12-03 - v0.16.439: Marketing: vistas de los estados de WhatsApp - ADR-0219 (rama feat/marketing-vistas-estados)
+
+Agente: ECOREX.call_center (Claude Opus 5.5). CON migracion dual `AddMarketingStatusViews` (solo crea la tabla `marketing_publication_views`; probada en BD copia ecorex_marketing).
+- **Hecho**: cuantas personas vieron cada estado publicado desde el Estudio de contenido y quienes. Evolution de serie (2.3.7/2.3.8/2.4.0-rc2) descarta los acuses de `status@broadcast` -> parche propio en `deploy/evolution-patch/` (emite `MESSAGES_UPDATE` con el participante desde `message-receipt.update`; build.sh = tag oficial + git apply + Dockerfile oficial). ECOREX: suscripcion `MESSAGES_UPSERT`+`MESSAGES_UPDATE` (re-aplicada por linea antes de publicar cada estado), webhook atiende vistas y descarta en silencio los demas acuses, entidad `MarketingPublicationView` (unico por publicacion+persona), columna "Vistas" + lista de quienes lo vieron (nombre desde conversaciones).
+- **Pruebas**: unitarias parser/jid (SuperAdmin 388), publicador (Application 2010), integracion PG Marketing+WhatsApp+McpTableros 57 (incluye registro/dedupe/aislamiento); SQL Server en CI. E2E local 5274: webhooks simulados -> Registrada/Duplicada/ignored, 401 sin token, UI muestra 2 vistas.
+- **Siguiente**: integrar + deploy (con OK); el usuario despliega la imagen parcheada en evo2; publicar un estado real (con OK) y validar el contador.
+- **Decision**: ADR-0219.
+
+## 2026-12-03 - v0.16.438: Conciliador DIAN: ajustes de UX de filtros rapidos + prueba de ciclo completo (asignacion -> tarea -> aprobado)
+
+Agente: ECOREX (Claude Opus 5.5). Rama `fix/conciliador-qf-ux` (df6c3023) desde el tronco v0.16.436, SIN migracion, sin deploy.
+- **Prueba 1 (Chrome MCP, local 5263, SOLDARCO CCD-0005, 195 renglones)**: anclar/desanclar campos, proveedor multiple (4), + total >= 600.000 (3), + fecha hasta 03/11 inclusiva (2), recarga conserva todo (user_table_preferences), quitar chip (3), "Usar el de la empresa", Limpiar (195). Todos los conteos cuadran con la BD.
+- **3 hallazgos corregidos** (ConciliacionQuickBar.razor + conciliacion-dian.js v3): (1) el panel "+" se salia por la derecha con la barra larga -> `ecorexQf.fit` lo acomoda en cada pintado con el panel abierto (tambien cuando anclar mueve el "+" de linea; un primer intento solo al abrir fallaba en ese caso); (2) el buscador del chip de texto ahora toma el foco al abrir; (3) al marcar el primer valor el chip se ensanchaba, la barra saltaba de linea y el panel se movia bajo el cursor -> con el panel abierto el chip queda congelado y se actualiza al cerrar. Verificado: panel dentro de la vista en 4 anchos de barra, foco OK, panel inmovil al marcar 2 valores.
+- **Prueba 2 (ciclo de autorizacion, local)**: FINKARGO ITPA44081 asignada a LEON CESPEDES (conciliacion_dian_asignaciones) -> "+ Tarea" crea T00088 una sola vez (PROCESO COMPRAS v8, Validacion Factura) -> form AUT-COMPRA-001: Aprobador del gasto + Redireccionar (COMPLETAR_PASO_FLUJO) -> compuerta "Autorizar Compra" asignada al aprobador (FormField text_ca893) -> "Aprobar Compra" (DIRECCIONAR_CONCILIADOR + COMPLETAR_PASO_FLUJO a Event_0kh7q6v) -> instancia Completed, tarea Done, renglon factura_aprobada=true, APROBADO POR y FECHA APROBACION (hora Bogota) escritos; el filtro rapido "Factura aprobada = si" la muestra. El flujo no tiene notify_json: sin envios. Log sin errores.
+- **Datos de prueba que quedan en la BD LOCAL**: T00088 (Done) y la aprobacion de ITPA44081 en SOLDARCO (local 5442, no prod).
+- **Siguiente**: integrar `fix/conciliador-qf-ux` al tronco y desplegar solo con OK del usuario.
+
+## 2026-12-03 - v0.16.437: Registro Lead lanza y prellena Contacto Cliente (rama feat/lead-a-contacto)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5), encargo de ECOREX.formularios_sol (SOLDARCO). Sin migracion; todo aditivo.
+- **Hecho**: (a) campo Boton con visibilidad por contexto en `OptionsJson.visibility`: `public` (solo visor anonimo /f/{token}), `internal` (solo con sesion) o `all`/ausente (default, los botones existentes no cambian); selector "Donde se muestra el boton" en el FormDesigner (helper `FormButtonVisibility`). (b) CONVERTIR_A_FORMULARIO gana `seedGrid` { grilla: [ { col: valor } ] } que siembra filas nuevas en grillas del destino desde campos ESCALARES del origen ({campo}, tokens @usuario/@fecha o constantes); se agregan a la grilla copiada o, si no hay, fill-if-empty (repetir la conversion no duplica); fila sin datos de {campo} no se crea; cada fila nace con __rowId. (c) Verificado por prueba: origen NO transaccional en borrador (con o sin tarea) -> destino transaccional por Secuencia; el derivado queda anclado a la MISMA tarea del lead (T-n), numerado, y abre por la accion OpenForm.
+- **Puerta**: build Release 0 errores; format OK; Application 2022, SuperAdmin 377; Integration PG area formularios/reglas 33/33 (incluye la nueva ConvertirAFormularioSeedGridTests; SQL Server en CI).
+- **Siguiente**: deploy SOLO con OK del usuario (no antes de las 09:00, ventana lun-sab 06-09); luego formularios_sol aplica en prod el boton btn_crea_contacto, la regla con seedGrid.personas y la visibilidad public/internal.
+
+## 2026-12-03 - Compras: cotizacion AUTOMATICA a la matriz al aprobar la requisicion (rama feat/rfq-envio-proveedor)
+
+Agente: ECOREX.compras (Claude Opus 5.5). Sin migracion. Base e60370a6 + 673370ee (portal /cotizar ADR-0218).
+- **Hecho**: verbo COTIZAR_SEGUN_MATRIZ (regla autonoma de nodo, despues de GENERAR_REQUERIMIENTOS_DESDE_TABLA): toma las necesidades de la actividad origen y crea UNA RFQ por proveedor de la matriz con todas sus lineas (tarea de cotizacion + aviso con {rfq.enlace}). Omite con aviso al proveedor con RFQ abierta o con oferta VIGENTE (RfqVigencia: vigencia declarada > dias de la matriz desde la fecha de cotizacion; tambien en "Cotizar a la matriz" manual). Cola post-commit del motor (IWorkflowPostCommitQueue): el verbo encola y el motor la drena cuando ya no hay transaccion (crear tareas abre transacciones propias y el aviso debe ver la RFQ guardada). Diferido de avisos de llegada en TaskItemService.CreateAsync REACTIVADO (la causa de SOLDARCO se corrigio en v0.16.436).
+- **Probado (local, AGRO)**: T00132 aprobada por enlace de decision -> 2 necesidades -> RFQ-0025 (T00133) con 2 lineas al proveedor de prueba + WhatsApp por Evolution (COMPRAS_3217626882). 11 unitarias (cola + vigencia).
+- **Config local (no prod)**: regla "Cotizar a la matriz de proveedores" (COTIZAR_SEGUN_MATRIZ, autoComplete) en el nodo "Enviar a Requerimientos" de FLW-REQMAT v2.
+- **Siguiente**: paso 6 (respuesta del portal -> comparador) bloqueado por el tunel trycloudflare caido; plantilla Meta real; ADR de la cola post-commit.
+
+## 2026-12-02 - Integracion: Crear tarea robusto en Autorizacion de compras - v0.16.436 (rama fix/conciliacion-crear-tarea-robusto f608d962)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion. Rama de ECOREX.compras tras el paso 0 (no reproducible: SOLDARCO no tiene notify_json, el diferido de v0.16.433 era no-op; causa probable = circuito envenenado por una entidad Modified vieja).
+- **Hecho**: log completo del fallo (entradas que chocan), ligado factura->tarea en contexto efimero, anti-duplicado con lectura fresca, limpieza de pendientes del circuito al iniciar y tras fallos (DbContextHigieneExtensions). Sumado en la integracion: limpieza tambien ANTES de SetAssigneeAsync en AutorizacionComprasDian.razor (la primera escritura del boton). En prod: FEVQ23752 re-ligada a T00142 (backup ecorex-2026-12-02-2130).
+- **Puerta (por riesgo)**: ver mensaje de merge.
+
+## 2026-12-02 - Conciliacion: "Crear tarea" robusto en el circuito (rama fix/conciliacion-crear-tarea-robusto)
+
+Agente: ECOREX.compras (Claude Opus 5.5), a pedido de ECOREX.desarrollo. Sin migracion. SIN desplegar.
+- **Paso 0 (diagnostico)**: en BD copia (ecorex_paso0) con el diferido de v0.16.433 ACTIVO no se reprodujo: 3 "Crear tarea" seguidas en la misma pantalla de Autorizacion compras DIAN OK. SOLDARCO no tiene notify_json en ningun flujo publicado (prod ni local): el diferido era un no-op y no causo el fallo. T00142/T00143 fueron de usuarios distintos; fallo el ligado (SetSolicitadaAsync) tras crear la tarea. Logs de prod del incidente perdidos con el reinicio del hotfix.
+- **Hecho**: ConciliacionTareaService.CrearTareaAsync (1) al iniciar descarta y registra los cambios pendientes heredados del DbContext del circuito; (2) anti-duplicado con lectura FRESCA del vinculo factura->tarea; (3) log COMPLETO de fallos (tipo, mensaje, pila y entradas EF con entidad/PK/estado) en vez de tragarlos; (4) tras un fallo desliga lo pendiente para no envenenar el circuito hasta F5; mensaje distinto si la tarea se creo pero no se ligo. SetSolicitadaAsync escribe en un contexto EFIMERO (ADR-0157) leyendo fresco. Nuevo DbContextHigieneExtensions (Describir/DescartarPendientes, DescribirFallidas).
+- **Prueba**: ConciliacionCrearTareaTests (dual): entidad Modified y vieja en el contexto -> crea, liga y el siguiente SaveChanges no falla (verificado que FALLA sin la higiene); anti-duplicado entre dos pantallas.
+- **Siguiente**: dev integra + deploy con OK. En prod la factura FEVQ23752 quedo ligada a T00143 (archivada) y no a T00142 (viva): corregir el mapa con OK del usuario.
+- **Error de esta sesion**: la primera corrida del paso 0 escribio en la BD compartida ecorex (appsettings.Development.local.json del checkout principal pisa ECOREX_DB_CONNECTION): quedaron T00083-T00085 de SOLDARCO de prueba en ecorex local.
+
+## 2026-12-02 - HOTFIX v0.16.435: no diferir avisos de llegada al crear tarea (regresion de v0.16.433)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion.
+- **Problema**: desde v0.16.433 (cambio de motor de feat/rfq-portal-proveedor) 'Crear tarea' en Autorizacion facturas compras DIAN (SOLDARCO) fallaba con DbUpdateConcurrencyException; la tarea quedaba creada pero la factura sin ligar -> al reintentar se duplico (FEVQ23752 KUPI: T00142/T00143) y el circuito quedaba envenenado (GRFC15216 fallo sin tarea).
+- **Hecho**: TaskItemService.CreateAsync ya no llama BeginDeferNotifications (comportamiento previo a 0.16.433). T00143 archivada en prod con OK del usuario (backup ecorex-2026-12-02-1728; flujo cancelado).
+- **Puerta**: build Release, Application 2010/2010, SuperAdmin 377/377, integracion PG TaskCore/Workflow/NodeAssignment/Conciliacion/Rfq 73/73.
+- **Pendiente**: rehacer con compras el objetivo original ({tarea.*} en el aviso del primer paso) sin compartir el contexto del circuito; el usuario debe recargar (F5) las pantallas abiertas.
+
+## 2026-12-02 - Integracion: fix Gemini thought_signature - v0.16.434 (rama fix/gemini-thought-signature)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion.
+- **Hecho**: Gemini 2.5/3 (thinking) devolvia HTTP 400 'missing a thought_signature' al reenviar el historial con llamadas a herramientas (caso AGRO: analizar un archivo desde Formularios). Se conserva y reenvia la firma (nativo y OpenAI-compat); si falta (historial desde BD) va el comodin documentado 'skip_thought_signature_validator'. Solo Gemini recibe el campo.
+- **Puerta (por riesgo)**: build Release, whitespace, SuperAdmin 377/377 (6 nuevas), Application 2010/2010.
+- **Siguiente**: que el usuario de AGRO reintente analizar el archivo.
+
+## 2026-12-02 - Integracion: v0.16.433 = Formacion avance automatico + portal de cotizacion del proveedor (ADR-0218)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5). CON 2 migraciones duales: AddCursoLeccionSegundosMinimos (1 columna nula) y AddRfqPortalProveedor (7 columnas nulas + tabla requerimiento_rfq_tokens; rama de ECOREX.compras).
+- **Hecho**: feat/formacion-avance-automatico (c3a33c0e): lecciones de video (subido/YouTube/Vimeo) se marcan vistas al reproducir el 90% en tiempo real (adelantar no suma); el resto tras un tiempo minimo en pantalla (CursoLeccion.SegundosMinimos, default 30 s); 'Siguiente' solo navega. feat/rfq-portal-proveedor (673370ee): portal publico /cotizar/{token} (token 256 bits, vence/revoca, ValidarAsync unico punto cross-tenant) + token {rfq.enlace} + fix del motor (CreateAsync difiere los avisos del primer paso hasta despues del commit).
+- **Puerta (completa, 2 migraciones + motor)**: ver mensaje de merge.
+- **Siguiente**: validar en prod una leccion de YouTube/Vimeo; compras activa notify_json del nodo n_cot de FLW-RFQPROV con {rfq.enlace} (con OK del usuario).
+
+## 2026-12-02 - Portal de cotizacion del proveedor /cotizar/{token} (rama feat/rfq-portal-proveedor, ADR-0218)
+
+Agente: ECOREX.compras (Claude Opus 5.5). CON migracion dual AddRfqPortalProveedor (aditiva). SIN desplegar.
+- **Hecho**: pagina publica Blazor /cotizar/{token} (de la maqueta deploy/maquetas/cotizacion-proveedor): asistente por producto + modo tabla, parcial con cantidad, flete por producto o global (planta/recoge, incluido/aparte), forma de pago, pronto pago, vigencia, resumen Solicitado/Ofrecido y comparativo ANONIMO. Token por tarea portadora (RequerimientoRfqToken) y token {rfq.enlace} en avisos de nodo. Al enviar: RFQ Respondida + lineas + CondicionesJson + oferta en el comparador (Fuente Rfq, "proveedor"); flete global prorrateado.
+- **Fix motor**: al crear una tarea, los avisos de llegada del primer paso se difieren al commit (antes salian sin ver la tarea: sin {tarea.*} ni contacto). Solo en TaskItemService.CreateAsync.
+- **Puerta**: build OK; Application.Tests 2010/2010 (7 nuevas de RfqPortalCalc); E2E local 5265 AGRO: Cotizar a la matriz (TORNILLERIA) -> 4 RFQ con enlace -> portal de Ferreteria Barbosa -> enviado -> RFQ-0021 Respondida + oferta en comparador; re-entrada muestra lo enviado; comparativo "puesto 2 de 2, 8.3% sobre el mejor".
+- **Siguiente**: dev integra + deploy con OK; en prod configurar el aviso del nodo n_cot de FLW-RFQPROV (correo al contacto con {rfq.enlace}); plantilla WhatsApp para proveedores.
+
+## 2026-12-02 - Integracion: asistente por pasos en el configurador en cascada - v0.16.432 (rama feat/cascade-wizard de25ecec)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion. Pedido de ECOREX.formularios_sol (CONTACTO CLIENTE SOLDARCO).
+- **Hecho**: flag `presentation: wizard` en cascade_config_json (default `all`): stepper + acordeon (un paso abierto, siguientes bloqueados), auto-avance al elegir (cierra y abre el siguiente a los 220 ms), reabrir por cabecera, no destructivo, restaura pasos al reabrir el modal.
+- **Puerta (por riesgo)**: build Release OK, whitespace OK, Application 1999/1999 (2 nuevas), SuperAdmin 371/371. Render del acordeon sin prueba automatica: validar en pantalla.
+- **Siguiente**: formularios_sol pone `presentation: wizard` en FRM-CRM-LEAD y OPP.
+
 ## 2026-12-01 - MCP del Estudio de contenido (marketing, ADR-0217) - rama feat/mcp-terminar-tarea, SIN desplegar
 
 Agente: ECOREX.mcp (Claude Opus 4.8). SIN migracion (reusa AddMarketingEstudio; sin cambios de esquema).
@@ -10,6 +467,33 @@ Agente: ECOREX.mcp (Claude Opus 4.8). SIN migracion (reusa AddMarketingEstudio; 
 - **Puerta (por riesgo; sin migracion)**: Ecorex.Application compila 0/0; el proyecto de tests compila (los 8 errores del build de solucion son MSB3021 de COPIA por el preview SuperAdmin corriendo en 5234, no errores CS); dotnet format OK en los archivos tocados. Pendiente: correr McpTablerosTests.Estudio (matriz dual) con el preview detenido + Docker; la matriz dual la corre ademas el CI de ECOREX.desarrollo como puerta de merge.
 - **Tests**: McpTablerosTests.Estudio.cs (dual PG/SQL) - campana/pieza/programar/cancelar, guard de confirmacion, rechazo de subida no-https, aislamiento entre tenants y gateo de permiso.
 - **Siguiente**: integrar + desplegar (ECOREX.desarrollo; SIN migracion; deploy solo con OK del usuario por version).
+## 2026-12-01 - Integracion: condicion Familia en la matriz de proveedores de Requerimientos - v0.16.431 (rama feat/compras-familia-matriz d3c6ead9)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion (la columna dimension es int). Rama de ECOREX.compras.
+- **Hecho**: RequerimientoDimension.Familia=5 (valor = nombre de la familia vs campo propio 'familia' de la necesidad); NeedDimValuesAsync en GetProveedoresMatrizParaProductoAsync y nuevo SugerirProveedorParaRequerimientoAsync: 'Cotizar a la matriz' y 'Sugerir' sirven para necesidades SIN item (REQMAT de AGRO). ListValoresDimension(Familia) y labels en RequerimientosCompra/RequerimientosConfig.
+- **Puerta (por riesgo)**: build Release OK; whitespace de los archivos tocados OK; Domain 35/35, Application 1997/1997, SuperAdmin 371/371. Integracion filtrada de Requerimientos: NO existen pruebas de integracion del area (el filtro no coincide con ninguna); validado por compras en local 5265.
+- **Siguiente**: tras el deploy, ECOREX.compras carga por SQL en AGRO las 78 reglas Familia->proveedor.
+
+## 2026-12-01 - Integracion: configurador en cascada con pasos planos/independientes - v0.16.430 (rama feat/cascade-niveles-planos 6093482e)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5). Sin migracion. Pedido de ECOREX.formularios_sol (CONTACTO CLIENTE SOLDARCO, prototipo PASOS_OPP).
+- **Hecho**: CascadeConfig.Validate acepta configuradores SOLO de pasos (ningun nivel opensTable -> columns/columnSets/table opcionales; con tablas se sigue exigiendo table.keyBy). Flag nuevo `independent`: todos los pasos habilitados y cambiar un nivel single no limpia los siguientes; niveles sin dependsOn muestran todas sus opciones. CascadeConfigEditor conserva renderTables/independent al guardar (antes perdia renderTables:false) y los expone como casillas.
+- **Puerta (por riesgo, sin migracion, sin integracion del area)**: build Release OK, whitespace OK, Application 1997/1997 (3 pruebas nuevas), SuperAdmin 371/371.
+- **Siguiente**: formularios_sol aplica el cascade_config_json plano en FRM-CRM-LEAD/OPP (config en prod).
+
+## 2026-12-01 - Integracion: v0.16.429 = toggle de correos de tareas por tenant + modales de gestion editables
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5). CON migracion dual AddTenantNotifyTaskAssignmentByEmail (solo ADD COLUMN, default true).
+- **Hecho**: merge de feat/notify-task-email-toggle (3e7fb073, ver su entrada abajo) y fix/gestion-modal-keepeditable (dd3e117e): el modal de gestion (ADR-0085) abre el hijo con KeepEditable (boton Guardar, nunca se bloquea; OPP no se confirma desde ahi) y el servidor trata todo hijo de gestion de fila como registro editable (se reabre si quedo enviado). La X refresca el conteo de la pildora. Tambien feat/form-etiquetas-fuente (784121dd, ECOREX.compras): nombres en vez de Guid para campos de lista con fuente SystemUser/RequerimientoOrigen en impresion ({{campo.x}}) y avisos ({form.x}); MultiCheck plana ya no imprime vacio (caso REQMAT AGRO). Consulta a las 11 sesiones ECOREX: ninguna otra rama pendiente; el telefono real de crear_actividad ya estaba desde v0.16.391.
+- **Puerta**: ramas probadas por separado (toggle: migracion en BD copia, has-pending PG/SQL Server sin cambios, unitarias, integracion TaskCore 32/32; gestion: unitarias, integracion DynamicForms 32/32) + build Release y unitarias del merge.
+- **Pendiente**: header vacio del modal de gestion en el detalle de tarea (espera diagnostico de consola); apagar el toggle en EPRING tras el deploy.
+
+## 2026-12-01 - Toggle por tenant: correos de tarea asignada / nueva actividad del proceso (rama feat/notify-task-email-toggle)
+
+Agente: ECOREX.desarrollo (Claude Opus 5.5). CON migracion dual AddTenantNotifyTaskAssignmentByEmail (solo ADD COLUMN, default true).
+- **Hecho**: Tenant.NotifyTaskAssignmentByEmail (default true; filas existentes = true por la migracion). TaskItemService gatea SOLO el envio por correo en CreateAsync y AssignAsync (incluye "nueva actividad del proceso"); la notificacion in-app (TaskAssigned) y el badge SignalR no cambian. Interruptor "Avisos de tareas por correo" en Mi cuenta, dentro de la tarjeta SMTP (guarda al cambiar), via ITenantEmailConfigService.Get/SetTaskAssignmentEmailEnabledAsync.
+- **Puerta**: build Release OK; has-pending-model-changes PG y SQL Server sin cambios; migracion aplicada en BD COPIA local (11 tenants quedan en true); Domain 35/35, Application 1983/1983, SuperAdmin 371/371; integracion TaskCore 32/32 en PG (prueba nueva TenantToggleOff_SuppressesAssignmentEmail_ButKeepsInAppNotification).
+- **Siguiente**: integrar con la proxima entrega del usuario y desplegar con su OK; luego apagar el toggle en EPRING desde Mi cuenta (lo hace el admin del tenant o con OK del usuario).
 
 ## 2026-12-01 - Integracion: Conciliador DIAN - filtros rapidos - v0.16.428 (rama feat/conciliador-filtros-rapidos fc054fa8)
 

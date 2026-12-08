@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mantenimientos - ECOREX.tareas (maqueta)</title>
+<link rel="stylesheet" href="css/mtto.css">
+</head>
+<body>
+<div class="shell">
+
+  <!-- Rail de iconos (68px) -->
+  <nav class="rail" aria-label="Navegacion rapida">
+    <a class="rail-btn" title="Inicio" data-act="fake"><span data-ico="home"></span></a>
+    <a class="rail-btn" title="Tareas" data-act="fake"><span data-ico="tasks"></span></a>
+    <a class="rail-btn" title="Flujos" data-act="fake"><span data-ico="flow"></span></a>
+    <a class="rail-btn" title="Formularios" data-act="fake"><span data-ico="form"></span></a>
+    <a class="rail-btn active" title="Mantenimientos" data-act="tab" data-t="equipos"><span data-ico="wrench"></span></a>
+    <span class="rail-spacer"></span>
+    <a class="rail-btn" title="Calendario" data-act="tab" data-t="plan"><span data-ico="calendar"></span></a>
+    <a class="rail-btn" title="Conversaciones" data-act="fake"><span data-ico="chat"></span></a>
+    <a class="rail-btn" title="Indicadores" data-act="fake"><span data-ico="chart"></span></a>
+    <a class="rail-btn" title="Alertas" data-act="fake"><span data-ico="bell"></span></a>
+    <span class="rail-av" title="ALEXANDER CUARTAS BEJARANO">AC</span>
+  </nav>
+
+  <!-- Sidebar del workspace (272px) -->
+  <aside class="sidebar">
+    <div class="ws-head">
+      <div class="ws-row"><span class="tenant-tile">B</span><div><div class="tenant-name">BITCODE</div><div class="tenant-sub">ECOREX Sistema de Tareas</div></div></div>
+    </div>
+    <label class="search"><span data-ico="search"></span><input type="search" placeholder="Buscar"><span class="kbd">Ctrl K</span></label>
+    <nav class="nav">
+      <a class="nav-link" data-act="fake"><span data-ico="home"></span>Inicio</a>
+      <a class="nav-link" data-act="fake"><span data-ico="bell"></span>Anuncios</a>
+      <div class="nav-label">Modulos</div>
+      <a class="nav-link" data-act="fake"><span data-ico="list"></span>Mis Procesos<span class="n">2</span><span class="chev" data-ico="chevd"></span></a>
+      <a class="nav-link" data-act="fake"><span data-ico="building"></span>Negocio<span class="n">4</span><span class="chev" data-ico="chevd"></span></a>
+      <a class="nav-link" data-act="fake"><span data-ico="flow"></span>Automatizacion<span class="n">2</span><span class="chev" data-ico="chevd"></span></a>
+      <a class="nav-link" data-act="fake"><span data-ico="box"></span>Sistema &middot; Inventarios<span class="n">2</span><span class="chev" data-ico="chevd"></span></a>
+      <a class="nav-link" data-act="fake"><span data-ico="checkc"></span>Sistema &middot; Actividades<span class="n">9</span><span class="chev" data-ico="chevd"></span></a>
+      <a class="nav-link active" data-act="navGroup"><span data-ico="wrench"></span>Mantenimientos<span class="nav-new">NUEVO</span><span class="chev" data-ico="chevd"></span></a>
+      <div class="nav-sub">
+        <a class="nav-link active" data-act="tab" data-t="equipos">Equipos<span class="n" id="nav-n-eq"></span></a>
+        <a class="nav-link" data-act="tab" data-t="prog">Programaciones</a>
+        <a class="nav-link" data-act="tab" data-t="plan">Planeador</a>
+        <a class="nav-link" data-act="tab" data-t="config">Configuraci&oacute;n</a>
+      </div>
+      <a class="nav-link" data-act="fake"><span data-ico="settings"></span>Sistema &middot; General<span class="n">7</span><span class="chev" data-ico="chevd"></span></a>
+      <a class="nav-link" data-act="fake"><span data-ico="sparkles"></span>Infraestructura IA<span class="n">9</span><span class="chev" data-ico="chevd"></span></a>
+      <a class="nav-link" data-act="fake"><span data-ico="users"></span>CRM<span class="n">9</span><span class="chev" data-ico="chevd"></span></a>
+      <a class="nav-link" data-act="fake"><span data-ico="file"></span>Gestor Documental<span class="n">1</span><span class="chev" data-ico="chevd"></span></a>
+      <a class="nav-link" data-act="fake"><span data-ico="chart"></span>Reportes<span class="n">5</span><span class="chev" data-ico="chevd"></span></a>
+    </nav>
+    <div class="user">
+      <span class="avatar">AC</span>
+      <div><div class="nm">ALEXANDER CUARTAS BEJARANO</div><div class="rl">Owner</div></div>
+      <button class="theme-btn" title="Tema claro / oscuro" data-act="theme"><span data-ico="moon"></span></button>
+    </div>
+  </aside>
+
+  <!-- Contenido -->
+  <div class="main">
+    <header class="topbar">
+      <span class="ver">v0.16.448</span>
+      <button class="icon-btn" title="Colapsar menu" data-act="sidebar"><span data-ico="panel"></span></button>
+      <div class="crumb"><span>Equipos</span><span class="sep">/</span><span>BITCODE</span><span class="sep">/</span><span>Mantenimientos</span><span class="sep">/</span><span class="cur" id="crumb-cur">Equipos</span></div>
+      <span class="top-spacer"></span>
+      <span class="mock-flag" title="Maqueta HTML: datos de demostracion, nada se guarda en el servidor">Maqueta</span>
+      <button class="top-chip" data-act="fake"><span data-ico="share"></span>Compartir</button>
+      <button class="icon-btn" title="Notificaciones" data-act="fake"><span data-ico="bell"></span><span class="count">22</span></button>
+      <button class="top-chip" data-act="fake">Conectar IA</button>
+      <button class="top-chip" data-act="fake">Salir</button>
+    </header>
+
+    <main class="content">
+      <div class="module-head">
+        <div>
+          <div class="module-eyebrow"><div class="module-icon"><span data-ico="wrench"></span></div><span>Mantenimientos</span></div>
+          <h1 class="page-title">Equipos y hojas de vida</h1>
+          <p class="page-sub">Equipos propios y de clientes con su ficha t&eacute;cnica configurable, historial de intervenciones y programaciones que lanzan el flujo y dejan la actividad en el tablero.</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn" data-act="openConfig" data-sec="estructuras"><span data-ico="settings"></span>Configuraci&oacute;n</button>
+          <button class="btn btn-primary" data-act="newEquipo"><span data-ico="plus"></span>Nuevo equipo</button>
+        </div>
+      </div>
+
+      <div class="mod-tabs">
+        <button class="mod-tab on" data-act="tab" data-t="equipos"><span data-ico="box"></span>Equipos <span class="badge-n" id="n-eq"></span></button>
+        <button class="mod-tab" data-act="tab" data-t="prog"><span data-ico="repeat"></span>Programaciones <span class="badge-n" id="n-prog"></span></button>
+        <button class="mod-tab" data-act="tab" data-t="plan"><span data-ico="calendar"></span>Planeador</button>
+      </div>
+
+      <section id="tab-eq">
+        <div class="kpis" id="kpis"></div>
+        <div class="cd-filtros" id="bar1"></div>
+        <div class="cd-toolbar" id="bar2"></div>
+        <div id="gridbox"></div>
+        <div class="grid-foot"><span id="gcount"></span><span>Clic en una fila abre la hoja de vida &middot; clic derecho marca la fila &middot; arrastra encabezados para reordenar</span></div>
+      </section>
+      <section id="tab-prog" style="display:none"></section>
+      <section id="tab-plan" style="display:none"></section>
+    </main>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+
+<script src="js/icons.js"></script>
+<script src="js/core.js"></script>
+<script src="js/data.js"></script>
+<script src="js/grid.js"></script>
+<script src="js/ficha.js"></script>
+<script src="js/wizard.js"></script>
+<script src="js/config.js"></script>
+<script src="js/prog.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

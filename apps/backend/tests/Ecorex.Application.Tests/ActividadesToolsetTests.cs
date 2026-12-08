@@ -165,14 +165,14 @@ public class ActividadesToolsetTests
         public Task<FormResult<TaskConceptFormItemDto>> DuplicateResponseAsync(Guid responseId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<FormResult<TaskConceptFormItemDto>> CopyParentFormToTaskAsync(Guid responseId, Guid taskItemId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<FormResult<bool>> SetActiveTaskFormAsync(Guid responseId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<FormResult<Guid>> CreateDerivedFormAsync(Guid sourceResponseId, Guid targetDefinitionId, IReadOnlyDictionary<string, string>? fieldMapping, IReadOnlyDictionary<string, string>? contextDefaults = null, Guid? actorTenantUserId = null, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? gridMapping = null, IReadOnlyDictionary<string, IReadOnlyList<GridDeriveRule>>? gridDerive = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<FormResult<Guid>> CreateDerivedFormAsync(Guid sourceResponseId, Guid targetDefinitionId, IReadOnlyDictionary<string, string>? fieldMapping, IReadOnlyDictionary<string, string>? contextDefaults = null, Guid? actorTenantUserId = null, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? gridMapping = null, IReadOnlyDictionary<string, IReadOnlyList<GridDeriveRule>>? gridDerive = null, IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>? seedGrid = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<IReadOnlyList<TaskRelatedFormDto>> GetTaskRelatedFormsAsync(Guid taskItemId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<DerivedFormRefDto?> GetDerivedRecordAsync(Guid sourceResponseId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<IReadOnlyList<BoardFormDto>> GetBoardFormsAsync(Guid boardId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<IReadOnlyList<TaskFormDataDto>> GetBoardTaskFormValuesAsync(Guid boardId, IReadOnlyList<Guid> definitionIds, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<IReadOnlyList<BoardGridSourceDto>> GetBoardGridSourcesAsync(Guid boardId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<IReadOnlyList<TaskGridRowsDto>> GetBoardTaskGridRowsAsync(Guid boardId, Guid formDefId, string gridFieldCode, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<FormResult<FormResponseDto>> ReopenResponseAsync(Guid responseId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<FormResult<FormResponseDto>> ReopenResponseAsync(Guid responseId, Guid? actorTenantUserId = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<FormResult<FormResponseDto>> VoidAsync(Guid responseId, string reason, Guid? byTenantUserId = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<FormResult<bool>> DeleteRecordAsync(Guid responseId, Guid? deletedByTenantUserId = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task RecordPdfSnapshotAsync(Guid responseId, string? note = null, CancellationToken cancellationToken = default) => Task.CompletedTask;
@@ -186,6 +186,7 @@ public class ActividadesToolsetTests
         public Task<Guid?> FindRowChildAsync(Guid parentResponseId, string parentFieldCode, string parentRowId, Guid childDefinitionId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<IReadOnlyDictionary<string, IReadOnlyDictionary<Guid, int>>> CountRowChildrenAsync(Guid parentResponseId, string parentFieldCode, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<Guid?> ResolveDefinitionIdByCodeAsync(string code, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<FormResult<PrefillDraftOutcome>> PrefillDraftAsync(string definitionCode, string reference, IReadOnlyDictionary<string, string?> values, IReadOnlyDictionary<string, string>? mapping = null, Guid? actorTenantUserId = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     }
 
     private sealed class FakeFormDefs : IFormDefinitionService
@@ -248,6 +249,7 @@ public class ActividadesToolsetTests
         public DbSet<Ecorex.Domain.Entities.RequerimientoFieldValue> RequerimientoFieldValues => throw new NotSupportedException();
         public DbSet<Ecorex.Domain.Entities.RequerimientoRfq> RequerimientoRfqs => throw new NotSupportedException();
         public DbSet<Ecorex.Domain.Entities.RequerimientoRfqLinea> RequerimientoRfqLineas => throw new NotSupportedException();
+        public DbSet<Ecorex.Domain.Entities.RequerimientoRfqToken> RequerimientoRfqTokens => throw new NotSupportedException();
         public DbSet<ActividadSubcategoria> ActividadSubcategorias => inner.ActividadSubcategorias;
 
         public DbSet<PlatformUser> PlatformUsers => throw new NotSupportedException();

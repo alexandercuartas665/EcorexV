@@ -145,7 +145,11 @@ public sealed class SmtpEmailSender : IEmailSender
     public Task<EmailSendResult> SendAsync(string toEmail, string subject, string htmlBody, CancellationToken cancellationToken = default)
         => SendAsync(toEmail, subject, htmlBody, sender: null, cancellationToken);
 
-    public async Task<EmailSendResult> SendAsync(string toEmail, string subject, string htmlBody, EmailSenderOverride? sender, CancellationToken cancellationToken = default)
+    public Task<EmailSendResult> SendAsync(string toEmail, string subject, string htmlBody, EmailSenderOverride? sender, CancellationToken cancellationToken = default)
+        => SendAsync(toEmail, subject, htmlBody, sender, attachments: null, cancellationToken);
+
+    public async Task<EmailSendResult> SendAsync(string toEmail, string subject, string htmlBody, EmailSenderOverride? sender,
+        IReadOnlyList<EmailAttachment>? attachments, CancellationToken cancellationToken = default)
     {
         // 1) Config del tenant activo (el filtro global la acota; sin tenant en contexto no hay filas).
         //    2) Si no hay/esta deshabilitada, el servidor global de plataforma.
@@ -187,7 +191,16 @@ public sealed class SmtpEmailSender : IEmailSender
             if (replyTo is not null) { message.ReplyTo.Add(MailboxAddress.Parse(replyTo)); }
             message.To.Add(MailboxAddress.Parse(toEmail));
             message.Subject = subject;
-            message.Body = new BodyBuilder { HtmlBody = htmlBody }.ToMessageBody();
+            var bodyBuilder = new BodyBuilder { HtmlBody = htmlBody };
+            // Adjuntos (p.ej. el PDF de la Orden de compra que entrega el paso del flujo). Se omiten los vacios.
+            foreach (var att in attachments ?? [])
+            {
+                if (att.Bytes is not { Length: > 0 } || string.IsNullOrWhiteSpace(att.FileName)) { continue; }
+                var mime = ContentType.TryParse(string.IsNullOrWhiteSpace(att.MimeType) ? "application/octet-stream" : att.MimeType, out var ctype)
+                    ? ctype : new ContentType("application", "octet-stream");
+                bodyBuilder.Attachments.Add(att.FileName, att.Bytes, mime);
+            }
+            message.Body = bodyBuilder.ToMessageBody();
             // SendGrid: argumentos de correlacion que vuelven en el Event Webhook (ADR-0188). Solo ids, nunca datos
             // personales; otros servidores no reciben la cabecera.
             if (cfg.Host.Contains("sendgrid", StringComparison.OrdinalIgnoreCase)

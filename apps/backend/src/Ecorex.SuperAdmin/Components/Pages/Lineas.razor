@@ -241,7 +241,13 @@ else
     {
         @* overflow-x:auto: en pantallas angostas (tableta/celular) la tabla se desplaza DENTRO de la tarjeta en vez de
            empujar la pagina hacia afuera. *@
-        <div class="card" style="max-width:1040px;padding:6px 16px;overflow-x:auto;">
+        @if (_lineMenuId is not null)
+        {
+            <div class="ab-scrim" @onclick="() => _lineMenuId = null"></div>
+        }
+        @* lineas-wrap: sin recorte en escritorio (el menu de engranaje se despliega fuera de la tarjeta); en pantallas
+           angostas la tabla se sigue desplazando DENTRO de la tarjeta. *@
+        <div class="card lineas-wrap" style="max-width:1040px;padding:6px 16px;">
             <table class="table table-hover align-middle" style="margin-bottom:0;">
                 <thead>
                     <tr><th>Linea</th><th>Proveedor</th><th>Telefono</th><th>Estado</th><th>Ultima conexion</th><th class="text-end">Acciones</th></tr>
@@ -256,46 +262,56 @@ else
                             <td><span class="badge bg-@StatusColor(l.Status)">@StatusText(l.Status)</span></td>
                             <td style="font-size:12px;color:var(--muted-foreground);">@(l.LastConnectedAt is { } c ? c.LocalDateTime.ToString("dd MMM HH:mm") : "Nunca")</td>
                             <td class="text-end">
-                                @* Los botones bajan de renglon cuando no caben (antes nowrap: 6 botones se salian de la tarjeta). *@
-                                <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;">
-                                @if (l.Status == WhatsAppLineStatus.Connected)
+                                @* Acciones en un menu de engranaje (antes una botonera de hasta 6 botones). Si la linea NO esta
+                                   conectada, "Conectar" queda visible: es la accion que la linea necesita. *@
+                                <div style="display:flex;gap:6px;justify-content:flex-end;align-items:center;">
+                                @if (l.Status != WhatsAppLineStatus.Connected && _canEdit)
                                 {
-                                    @if (_canEdit)
+                                    <button class="btn btn-sm btn-primary" @onclick="() => ConnectAsync(l)" disabled="@_busy">@(l.Provider is WhatsAppProvider.Cloud or WhatsAppProvider.YCloud or WhatsAppProvider.Gupshup ? "Validar / Conectar" : "Conectar / QR")</button>
+                                }
+                                <div class="ab-menu-anchor">
+                                    <button class="btn btn-sm btn-outline-secondary line-gear @(_lineMenuId == l.Id ? "open" : "")" title="Opciones de la linea"
+                                            @onclick="() => ToggleLineMenu(l.Id)" disabled="@_busy">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                                    </button>
+                                    @if (_lineMenuId == l.Id)
                                     {
-                                        <button class="btn btn-sm btn-primary" @onclick="() => OpenTest(l)" disabled="@_busy">Probar envio</button>
+                                        <div class="ab-dd-pop ab-menu-pop line-menu">
+                                            @if (l.Status == WhatsAppLineStatus.Connected && _canEdit)
+                                            {
+                                                <button class="ab-dd-opt" @onclick="() => { _lineMenuId = null; OpenTest(l); }">Probar envio</button>
+                                            }
+                                            <button class="ab-dd-opt" @onclick="async () => { _lineMenuId = null; await RefreshAsync(l.Id); }">Actualizar estado</button>
+                                            @if (l.Provider == WhatsAppProvider.Gupshup)
+                                            {
+                                                <button class="ab-dd-opt" title="URL del webhook de esta linea para el panel de Gupshup"
+                                                        @onclick="async () => { _lineMenuId = null; await OpenGupshupWebhookAsync(l); }">Webhook</button>
+                                            }
+                                            @if (l.Provider == WhatsAppProvider.Evolution)
+                                            {
+                                                <button class="ab-dd-opt" title="Conectar una IA (Claude, Codex, Gemini) a esta linea por MCP"
+                                                        @onclick="async () => { _lineMenuId = null; await OpenMcpAsync(l); }">Configurar MCP</button>
+                                            }
+                                            @if (_canEdit)
+                                            {
+                                                <button class="ab-dd-opt" @onclick="() => { _lineMenuId = null; OpenRename(l); }">Editar nombre</button>
+                                            }
+                                            @if ((l.Status == WhatsAppLineStatus.Connected && _canEdit) || _canDelete)
+                                            {
+                                                <div class="line-menu-sep"></div>
+                                            }
+                                            @if (l.Status == WhatsAppLineStatus.Connected && _canEdit)
+                                            {
+                                                <button class="ab-dd-opt danger" @onclick="async () => { _lineMenuId = null; await DisconnectAsync(l.Id); }">Desconectar</button>
+                                            }
+                                            @if (_canDelete)
+                                            {
+                                                <button class="ab-dd-opt danger" @onclick="() => { _lineMenuId = null; AskDeleteLine(l); }">Eliminar linea</button>
+                                            }
+                                        </div>
                                     }
-                                    <button class="btn btn-sm btn-outline-secondary" @onclick="() => RefreshAsync(l.Id)" disabled="@_busy">Actualizar</button>
-                                    @if (_canEdit)
-                                    {
-                                        <button class="btn btn-sm btn-outline-danger" @onclick="() => DisconnectAsync(l.Id)" disabled="@_busy">Desconectar</button>
-                                    }
-                                }
-                                else
-                                {
-                                    @if (_canEdit)
-                                    {
-                                        <button class="btn btn-sm btn-primary" @onclick="() => ConnectAsync(l)" disabled="@_busy">@(l.Provider is WhatsAppProvider.Cloud or WhatsAppProvider.YCloud or WhatsAppProvider.Gupshup ? "Validar / Conectar" : "Conectar / QR")</button>
-                                    }
-                                    <button class="btn btn-sm btn-outline-secondary" @onclick="() => RefreshAsync(l.Id)" disabled="@_busy">Actualizar</button>
-                                }
-                                @if (l.Provider == WhatsAppProvider.Gupshup)
-                                {
-                                    <button class="btn btn-sm btn-outline-secondary" @onclick="() => OpenGupshupWebhookAsync(l)" disabled="@_busy"
-                                            title="URL del webhook de esta linea para el panel de Gupshup">Webhook</button>
-                                }
-                                @if (l.Provider == WhatsAppProvider.Evolution)
-                                {
-                                    <button class="btn btn-sm btn-outline-secondary" @onclick="() => OpenMcpAsync(l)" disabled="@_busy"
-                                            title="Conectar una IA (Claude, Codex, Gemini) a esta linea por MCP">Configurar MCP</button>
-                                }
-                                @if (_canEdit)
-                                {
-                                    <button class="btn btn-sm btn-outline-secondary" @onclick="() => OpenRename(l)" disabled="@_busy" title="Editar nombre">Editar</button>
-                                }
-                                @if (_canDelete)
-                                {
-                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => AskDeleteLine(l)" disabled="@_busy" title="Eliminar linea">Eliminar</button>
-                                }
+                                </div>
                                 </div>
                             </td>
                         </tr>
@@ -697,6 +713,9 @@ else
     private bool _canEdit;
     private bool _canDelete;
     private bool _busy;
+    private Guid? _lineMenuId; // linea con el menu de engranaje abierto
+
+    private void ToggleLineMenu(Guid lineId) => _lineMenuId = _lineMenuId == lineId ? null : lineId;
     private List<WhatsAppLineDto> _lines = new();
     private EvolutionServerSettingDto? _server;
 

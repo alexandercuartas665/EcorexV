@@ -61,6 +61,24 @@
     .ap-grid ::deep .aw-card[style*="span 3"], .ap-grid ::deep .aw-card[style*="span 4"] { grid-column: span 2 !important; }
 }
 
+/* Celular (ADR-0226: el enlace llega por WhatsApp): menos aire, pestanas y tablas con scroll horizontal tactil. */
+@media (max-width: 600px) {
+    .ap-shell { padding: 14px 10px 28px; }
+    .ap-head { margin-bottom: 12px; gap: 10px; }
+    .ap-head h1 { font-size: 21px; }
+    .ap-head p { font-size: 13px; }
+    .ap-head-actions .ap-btn { display: none; }
+    .ap-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; margin-bottom: 12px; }
+    .ap-tab { flex: 0 0 auto; padding: 9px 12px; }
+    .ap-filters { padding: 8px; gap: 8px; }
+    .ap-f { flex: 1 1 calc(50% - 8px); min-width: 0; }
+    .ap-f-actions { flex-basis: 100%; }
+    .ap-grid { gap: 12px; }
+    .ap-grid ::deep .aw-card { min-width: 0; max-width: 100%; }
+    .ap-grid ::deep .aw-scroll { max-height: 60vh; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+    .ap-grid ::deep .aw-table th, .ap-grid ::deep .aw-table td { padding: 6px 7px; }
+}
+
 /* Imprimir: una hoja limpia, sin botones ni pestanas. */
 @media print {
     .ap-shell { background: #fff; padding: 0; }

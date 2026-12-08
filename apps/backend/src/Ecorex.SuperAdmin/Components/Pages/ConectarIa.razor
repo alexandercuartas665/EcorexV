@@ -1,10 +1,15 @@
 @page "/conectar-ia"
 @* ADR-0159: cada usuario emite su token PERSONAL para conectar una IA externa (Claude, Gemini, ChatGPT...)
-   al servidor MCP de tableros. La IA actua COMO el usuario: ve y cambia solo lo que el puede. *@
+   al servidor MCP de tableros. La IA actua COMO el usuario: ve y cambia solo lo que el puede.
+   2026-12-06: "Nueva conexion" y la ayuda general (capacidades vivas de los 3 MCP) van en modales; los conectores
+   revocados se pueden eliminar de la lista (soft-delete auditado). *@
 @attribute [Authorize]
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @using Ecorex.Application.Common
 @using Ecorex.Application.Mcp
+@using Ecorex.SuperAdmin.Endpoints
+@using Ecorex.SuperAdmin.Maqueta
+@using Ecorex.Domain.Entities
 @using Microsoft.EntityFrameworkCore
 @inject IServiceScopeFactory ScopeFactory
 @inject NavigationManager Nav
@@ -21,13 +26,20 @@
             <span>Mi usuario</span>
         </div>
         <h1 class="page-title" style="margin-top:12px;">Conectar IA a mis tableros</h1>
-        <p class="page-sub" style="margin-bottom:0;">
-            Conecta Claude, Gemini u otra IA compatible con MCP para que consulte tus tableros, cree y comente tareas,
-            avance tus pasos de flujo y, ademas, DISENE flujos y formularios nuevos. La IA actua con TU usuario: solo
-            ve y cambia lo que tu puedes (incluidos tus permisos de flujos y formularios), y todo queda en la bitacora
-            como "@(_displayName) (via IA)".
+        <p class="page-sub" style="margin-bottom:0;max-width:760px;">
+            Conecta Claude, Gemini, Codex u otra IA compatible con MCP. La IA actua con TU usuario: solo ve y cambia lo
+            que tu puedes, y todo queda en la bitacora como "@(_displayName) (via IA)".
         </p>
     </div>
+    @if (!_loading && _tenantUserId is not null)
+    {
+        <div class="ci-head-actions">
+            <button class="btn btn-outline-secondary" @onclick="() => OpenHelp(null)">
+                <i class="fa-solid fa-circle-question"></i> Ayuda y capacidades
+            </button>
+            <button class="btn btn-primary" @onclick="OpenNew">+ Nueva conexion</button>
+        </div>
+    }
 </div>
 
 @if (_loading)
@@ -42,175 +54,479 @@ else if (_tenantUserId is null)
 }
 else
 {
-    <div class="card" style="max-width:1040px;padding:22px 24px;margin-bottom:16px;">
-        <label class="form-label" style="font-size:12px;font-weight:700;">Direccion del servidor MCP</label>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px;">
-            <code style="background:var(--muted);padding:4px 10px;border-radius:7px;font-size:12.5px;word-break:break-all;">@ServerUrl</code>
-            <button class="btn btn-outline-secondary btn-sm" @onclick="() => Copy(ServerUrl)">Copiar</button>
-        </div>
-
-        <label class="form-label" style="font-size:12px;font-weight:700;">Nuevo conector</label>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            @* ADR-0176: el mismo token personal sirve tambien a la integracion de la maqueta (otro alcance). *@
-            <select class="form-select" style="max-width:240px;" @bind="_newScope">
-                <option value="@Ecorex.Domain.Entities.TenantApiToken.ScopeMcpTableros">IA (MCP de tableros)</option>
-                <option value="@Ecorex.Domain.Entities.TenantApiToken.ScopeMaqueta">Maquetas (MCP del PC local)</option>
-            </select>
-            <input class="form-control" style="max-width:320px;" placeholder="@(_newScope == Ecorex.Domain.Entities.TenantApiToken.ScopeMaqueta ? "Ej. Maqueta TRONOX" : "Ej. Claude en mi portatil")" maxlength="150" @bind="_newName" />
-            <button class="btn btn-primary" disabled="@_busy" @onclick="IssueAsync">@(_busy ? "Generando..." : "Generar token")</button>
-        </div>
-        @if (_error is not null)
-        {
-            <div class="text-danger" style="font-size:12.5px;margin-top:8px;">@_error</div>
-        }
-
-        @if (_plain is not null)
-        {
-            <div style="margin-top:18px;padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:var(--muted);">
-                <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Tu token (se muestra SOLO esta vez)</div>
-                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
-                    <code style="padding:4px 10px;border-radius:7px;font-size:12.5px;word-break:break-all;background:var(--card, #fff);">@_plain</code>
-                    <button class="btn btn-outline-secondary btn-sm" @onclick="() => Copy(_plain!)">Copiar</button>
+    @if (_groups.Count > 0)
+    {
+        <div class="card ci-caps">
+            <div class="ci-caps-head">
+                <div>
+                    <div class="ci-caps-title">Que puede hacer tu IA en ECOREX</div>
+                    <div class="text-muted" style="font-size:12.5px;">@_totalTools herramientas en @_groups.Count areas. Toca un area para ver el detalle y ejemplos para pedirle.</div>
                 </div>
-
-                @if (_plainScope == Ecorex.Domain.Entities.TenantApiToken.ScopeMaqueta)
-                {
-                    <p style="font-size:12.5px;margin:0 0 10px;">
-                        Conecta Claude Code en el PC donde esta la carpeta de la maqueta: servidor MCP
-                        <code>@MaquetasUrl</code>. La IA lee las solicitudes anotadas en <b>Maquetas</b> (con su captura y el
-                        elemento), aplica los ajustes en tus archivos y, con este mismo token, publica la version nueva
-                        (guardalo en la variable de entorno <code>ECOREX_MAQUETA_TOKEN</code>). Tambien lee y escribe el
-                        <b>cerebro digital</b> de cada maqueta: ver "Chatea con tus maquetas desde Claude" mas abajo.
-                    </p>
-                }
-                @foreach (var (title, snippet) in Snippets(_plain, _plainScope))
-                {
-                    <label class="form-label" style="font-size:12px;font-weight:700;">@title</label>
-                    <div style="position:relative;margin-bottom:12px;">
-                        <pre style="background:var(--card, #fff);border:1px solid var(--border);border-radius:8px;padding:12px;font-size:11.5px;white-space:pre-wrap;overflow:auto;margin:0;">@snippet</pre>
-                        <button class="btn btn-outline-secondary btn-sm" style="position:absolute;top:8px;right:8px;" @onclick="() => Copy(snippet)">Copiar</button>
-                    </div>
-                }
-                <p class="text-muted" style="font-size:11.5px;margin:0;">
-                    Guardalo como una clave: quien lo tenga actua como tu en tus tableros. Si lo pierdes, revocalo y genera otro.
-                    ChatGPT y claude.ai (web) requieren inicio de sesion OAuth, que llega en una fase posterior.
-                </p>
+                <button class="btn btn-sm btn-outline-secondary" @onclick="() => OpenHelp(null)">Ver todo</button>
             </div>
-        }
-    </div>
-
-    @* Ola 4 del cerebro digital (ADR-0183): con el plan de Claude (Max/Pro) el chat vive en Claude Desktop / Code,
-       conectado al MCP de maquetas; ECOREX no llama a la IA ni consume cupos. *@
-    <details id="maquetas-claude" class="card" style="max-width:1040px;padding:16px 24px;margin-bottom:16px;" open="@(_guideOpen ? true : null)">
-        <summary style="cursor:pointer;font-weight:700;font-size:14px;">
-            <i class="fa-solid fa-brain" style="color:var(--t-violet, #7c3aed);margin-right:6px;"></i>
-            Chatea con tus maquetas desde Claude (plan Max o Pro)
-        </summary>
-        <div style="font-size:12.5px;margin-top:12px;">
-            <p style="margin:0 0 10px;">
-                Claude Desktop o Claude Code, conectado al MCP de maquetas, puede leer las pantallas anotadas, las
-                solicitudes y el <b>cerebro digital</b> de cada proyecto (notas enlazadas y su grafo), pensar contigo y
-                guardar las conclusiones como notas. La conversacion la paga tu plan de Claude: ECOREX solo le da las
-                herramientas. Todo lo que escriba queda a tu nombre "(via IA)".
-            </p>
-            <ol style="margin:0 0 12px;padding-left:18px;line-height:1.8;">
-                <li>Arriba, en <b>Nuevo conector</b>, elige <b>Maquetas (MCP del PC local)</b> y pulsa <b>Generar token</b>.</li>
-                <li>Conecta tu Claude con la configuracion que aparece (Claude Desktop usa <code>claude_desktop_config.json</code>;
-                    Claude Code, el comando). Reinicia Claude Desktop despues de guardar.</li>
-                <li>En una conversacion nueva, pidele algo como los ejemplos de abajo, cambiando <code>{proyecto}</code> por el
-                    identificador de la maqueta (lo ves en la URL: <code>/maqueta/{proyecto}</code>).</li>
-            </ol>
-            <label class="form-label" style="font-size:12px;font-weight:700;">Claude Code (con tu token)</label>
-            <div style="position:relative;margin-bottom:12px;">
-                <pre style="background:var(--muted);border-radius:8px;padding:10px 12px;font-size:11.5px;white-space:pre-wrap;margin:0;">@Ecorex.SuperAdmin.Maqueta.MaquetaClaudeGuide.ClaudeCodeCommand(MaquetasUrl)</pre>
-                <button class="btn btn-outline-secondary btn-sm" style="position:absolute;top:6px;right:6px;" @onclick="() => Copy(Ecorex.SuperAdmin.Maqueta.MaquetaClaudeGuide.ClaudeCodeCommand(MaquetasUrl))">Copiar</button>
+            <div class="ci-caps-chips">
+                @foreach (var g in _groups)
+                {
+                    var key = g.Area.Key;
+                    <button class="ci-chip" @onclick="() => OpenHelp(key)">
+                        <i class="@IconClass(g.Area.Icon)"></i> @g.Area.Title <span class="ci-chip-n">@g.Tools.Count</span>
+                    </button>
+                }
             </div>
-            <label class="form-label" style="font-size:12px;font-weight:700;">Ejemplos para pedirle</label>
-            @foreach (var (title, prompt) in Ecorex.SuperAdmin.Maqueta.MaquetaClaudeGuide.Prompts(null))
+        </div>
+    }
+
+    <div class="card ci-list">
+        <div class="ci-list-head">
+            <h2>Mis conectores</h2>
+            <div class="ci-filter">
+                <button class="@(_filter == "todos" ? "on" : null)" @onclick='() => _filter = "todos"'>Todos <span>@_tokens.Count</span></button>
+                <button class="@(_filter == "activos" ? "on" : null)" @onclick='() => _filter = "activos"'>Activos <span>@ActiveCount</span></button>
+                <button class="@(_filter == "revocados" ? "on" : null)" @onclick='() => _filter = "revocados"'>Revocados <span>@RevokedCount</span></button>
+            </div>
+            @if (RevokedCount > 0)
             {
-                <div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--border);">
-                    <div style="flex:1;">
-                        <div style="font-weight:650;">@title</div>
-                        <div class="text-muted">@prompt</div>
-                    </div>
-                    <button class="btn btn-outline-secondary btn-sm" @onclick="() => Copy(prompt)">Copiar</button>
-                </div>
+                <button class="btn btn-sm btn-outline-danger" style="margin-left:auto;" disabled="@_busy"
+                        @onclick="() => _confirm = new ConfirmAction(ConfirmKind.DeleteAll, null, null)">
+                    <i class="fa-solid fa-trash-can"></i> Eliminar revocados (@RevokedCount)
+                </button>
             }
-            <p class="text-muted" style="font-size:11.5px;margin:8px 0 0;">
-                Herramientas del cerebro: listar_notas, buscar_notas, ver_nota, grafo_cerebro, crear_nota y editar_nota.
-                Claude no cambia la maqueta publicada: los ajustes se piden como solicitudes y se aplican en la carpeta local.
-            </p>
         </div>
-    </details>
-
-    <h2 style="font-size:1.05rem;font-weight:700;margin:26px 0 12px;">Mis conectores</h2>
-    <div class="card" style="max-width:1040px;padding:6px 16px;">
+        @if (_listError is not null)
+        {
+            <div class="text-danger" style="font-size:12.5px;padding:0 0 8px;">@_listError</div>
+        }
         @if (_tokens.Count == 0)
         {
-            <div class="text-muted" style="padding:14px 0;font-size:13px;">Aun no has creado conectores.</div>
+            <div class="ci-empty">
+                <div style="font-weight:650;margin-bottom:4px;">Aun no has creado conectores</div>
+                <div class="text-muted" style="margin-bottom:12px;">Crea uno para que tu IA trabaje con tus tableros o con tus maquetas.</div>
+                <button class="btn btn-primary btn-sm" @onclick="OpenNew">+ Nueva conexion</button>
+            </div>
+        }
+        else if (!Visible.Any())
+        {
+            <div class="text-muted" style="padding:14px 0;font-size:13px;">No hay conectores en este filtro.</div>
         }
         else
         {
-            <table class="table" style="margin:0;font-size:13px;">
-                <thead>
-                    <tr><th>Nombre</th><th>Servidor</th><th>Creado</th><th>Ultimo uso</th><th>Estado</th><th></th></tr>
-                </thead>
-                <tbody>
-                    @foreach (var t in _tokens)
-                    {
-                        var tt = t;
-                        <tr>
-                            <td>@tt.Name</td>
-                            <td>@(tt.Scope == Ecorex.Domain.Entities.TenantApiToken.ScopeMcpWhatsApp ? "WhatsApp (lineas)" : tt.Scope == Ecorex.Domain.Entities.TenantApiToken.ScopeMaqueta ? "Maquetas" : "Tableros")</td>
-                            <td>@tt.CreatedAt.LocalDateTime.ToString("dd MMM yyyy HH:mm")</td>
-                            <td>@(tt.LastUsedAt is { } lu ? lu.LocalDateTime.ToString("dd MMM yyyy HH:mm") : "Nunca")</td>
-                            <td><span class="badge bg-@(tt.IsActive ? "success" : "secondary")">@(tt.IsActive ? "Activo" : "Revocado")</span></td>
-                            <td style="text-align:right;">
-                                @if (tt.IsActive)
-                                {
-                                    <button class="btn btn-outline-danger btn-sm" disabled="@_busy" @onclick="() => RevokeAsync(tt.Id)">Revocar</button>
-                                }
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+            <div class="ci-table-wrap">
+                <table class="table" style="margin:0;font-size:13px;">
+                    <thead>
+                        <tr><th>Nombre</th><th>Servidor</th><th>Creado</th><th>Ultimo uso</th><th>Estado</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var t in Visible)
+                        {
+                            var tt = t;
+                            <tr class="@(tt.IsActive ? null : "ci-revoked")">
+                                <td>@tt.Name</td>
+                                <td>@ScopeLabel(tt.Scope)</td>
+                                <td>@tt.CreatedAt.LocalDateTime.ToString("dd MMM yyyy HH:mm")</td>
+                                <td>@(tt.LastUsedAt is { } lu ? lu.LocalDateTime.ToString("dd MMM yyyy HH:mm") : "Nunca")</td>
+                                <td>
+                                    <span class="badge bg-@(tt.IsActive ? "success" : "secondary")">@(tt.IsActive ? "Activo" : "Revocado")</span>
+                                    @if (tt.RevokedAt is { } ra)
+                                    {
+                                        <div class="text-muted" style="font-size:11px;margin-top:2px;">@ra.LocalDateTime.ToString("dd MMM yyyy")</div>
+                                    }
+                                </td>
+                                <td style="text-align:right;white-space:nowrap;">
+                                    @if (tt.IsActive)
+                                    {
+                                        <button class="btn btn-outline-danger btn-sm" disabled="@_busy"
+                                                @onclick="() => _confirm = new ConfirmAction(ConfirmKind.Revoke, tt.Id, tt.Name)">Revocar</button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-outline-secondary btn-sm" title="Quitar de la lista" disabled="@_busy"
+                                                @onclick="() => _confirm = new ConfirmAction(ConfirmKind.Delete, tt.Id, tt.Name)">
+                                            <i class="fa-solid fa-trash-can"></i> Eliminar
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="text-muted" style="font-size:11.5px;padding:10px 0 6px;">
+                Maximo @PersonalAccessTokenService.MaxActivePerUser conectores activos. Para quitar uno activo, primero revocalo
+                (la IA que lo usa pierde el acceso de inmediato) y luego eliminalo de la lista.
+            </div>
         }
+    </div>
+}
+
+@* ===== Modal: nueva conexion ===== *@
+@if (_newOpen)
+{
+    <div class="modal-overlay">
+        <div class="modal-dialog ci-modal-md">
+            <div class="modal-head">
+                <h3>@(_plain is null ? "Nueva conexion" : "Conexion creada")</h3>
+                <button class="modal-close" @onclick="CloseNew">&times;</button>
+            </div>
+            <div class="modal-body">
+                @if (_plain is null)
+                {
+                    <label class="form-label" style="font-size:12px;font-weight:700;">Que vas a conectar</label>
+                    <div class="ci-types">
+                        <button class="ci-type @(_newScope == TenantApiToken.ScopeMcpTableros ? "on" : null)" @onclick="() => _newScope = TenantApiToken.ScopeMcpTableros">
+                            <i class="fa-solid fa-table-columns"></i>
+                            <div>
+                                <div class="ci-type-title">IA para mis tableros</div>
+                                <div class="ci-type-sub">Claude, Gemini, Codex... Tareas, flujos, formularios, contenedores, reportes, agentes, drones y mas.</div>
+                            </div>
+                        </button>
+                        <button class="ci-type @(_newScope == TenantApiToken.ScopeMaqueta ? "on" : null)" @onclick="() => _newScope = TenantApiToken.ScopeMaqueta">
+                            <i class="fa-solid fa-brain"></i>
+                            <div>
+                                <div class="ci-type-title">Maquetas (MCP del PC local)</div>
+                                <div class="ci-type-sub">Claude Code o Desktop lee las solicitudes de tus maquetas, publica versiones y piensa con el cerebro digital.</div>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="ci-hint">
+                        <i class="fa-brands fa-whatsapp"></i>
+                        El MCP de WhatsApp es por linea: se crea en <a href="/lineas">Lineas WhatsApp</a>, menu del engranaje,
+                        <b>Configurar MCP</b>. Tambien aparece en esta lista.
+                    </div>
+
+                    <label class="form-label" style="font-size:12px;font-weight:700;margin-top:14px;">Nombre para reconocerlo</label>
+                    <input class="form-control" placeholder="@(_newScope == TenantApiToken.ScopeMaqueta ? "Ej. Maqueta TRONOX" : "Ej. Claude en mi portatil")"
+                           maxlength="150" @bind="_newName" @bind:event="oninput" />
+                    <div class="text-muted" style="font-size:11.5px;margin-top:6px;">
+                        Servidor: <code>@(_newScope == TenantApiToken.ScopeMaqueta ? MaquetasUrl : ServerUrl)</code>
+                    </div>
+                    @if (_error is not null)
+                    {
+                        <div class="text-danger" style="font-size:12.5px;margin-top:8px;">@_error</div>
+                    }
+                }
+                else
+                {
+                    <div class="ci-token-box">
+                        <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Tu token (se muestra SOLO esta vez)</div>
+                        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                            <code class="ci-code">@_plain</code>
+                            <button class="btn btn-outline-secondary btn-sm" @onclick="() => Copy(_plain!)">Copiar</button>
+                        </div>
+                    </div>
+                    @if (_plainScope == TenantApiToken.ScopeMaqueta)
+                    {
+                        <p style="font-size:12.5px;margin:12px 0 10px;">
+                            Conecta Claude Code en el PC donde esta la carpeta de la maqueta (servidor <code>@MaquetasUrl</code>). Guarda
+                            el token en la variable <code>ECOREX_MAQUETA_TOKEN</code> para publicar versiones. Para chatear con el
+                            cerebro digital mira la ayuda, pestana <b>Chatea con tus maquetas</b>.
+                        </p>
+                    }
+                    else
+                    {
+                        <p style="font-size:12.5px;margin:12px 0 10px;">
+                            Pega la configuracion de tu cliente, reinicialo y pidele primero: <i>"lee guia_ecorex"</i>. Asi conoce
+                            las reglas y recetas de ECOREX antes de construir.
+                        </p>
+                    }
+                    @foreach (var (title, snippet) in Snippets(_plain, _plainScope))
+                    {
+                        <label class="form-label" style="font-size:12px;font-weight:700;">@title</label>
+                        <div class="ci-snippet">
+                            <pre>@snippet</pre>
+                            <button class="btn btn-outline-secondary btn-sm" @onclick="() => Copy(snippet)">Copiar</button>
+                        </div>
+                    }
+                    <p class="text-muted" style="font-size:11.5px;margin:0;">
+                        Guardalo como una clave: quien lo tenga actua como tu. Si lo pierdes, revocalo y genera otro.
+                        ChatGPT y claude.ai (web) requieren inicio de sesion OAuth, que llega en una fase posterior.
+                    </p>
+                }
+            </div>
+            <div class="modal-foot">
+                @if (_plain is null)
+                {
+                    <button class="btn btn-outline-secondary" @onclick="CloseNew">Cancelar</button>
+                    <button class="btn btn-primary" disabled="@_busy" @onclick="IssueAsync">@(_busy ? "Generando..." : "Generar token")</button>
+                }
+                else
+                {
+                    <button class="btn btn-outline-secondary" @onclick="() => OpenHelp(_plainScope == TenantApiToken.ScopeMaqueta ? HelpMaquetas : null)">Que puedo pedirle</button>
+                    <button class="btn btn-primary" @onclick="CloseNew">Listo, ya lo guarde</button>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@* ===== Modal: confirmar revocar / eliminar ===== *@
+@if (_confirm is { } c)
+{
+    <div class="modal-overlay">
+        <div class="modal-dialog" style="max-width:440px;">
+            <div class="modal-head">
+                <h3>@(c.Kind == ConfirmKind.Revoke ? "Revocar conector" : c.Kind == ConfirmKind.Delete ? "Eliminar conector" : "Eliminar revocados")</h3>
+                <button class="modal-close" @onclick="() => _confirm = null">&times;</button>
+            </div>
+            <div class="modal-body" style="font-size:13px;">
+                @if (c.Kind == ConfirmKind.Revoke)
+                {
+                    <p style="margin:0;">La IA que usa <b>@c.Name</b> pierde el acceso de inmediato. No se puede reactivar: si lo necesitas otra vez, crea una conexion nueva.</p>
+                }
+                else if (c.Kind == ConfirmKind.Delete)
+                {
+                    <p style="margin:0;"><b>@c.Name</b> ya esta revocado. Se quita de tu lista; la auditoria conserva su historial.</p>
+                }
+                else
+                {
+                    <p style="margin:0;">Se quitan de tu lista los @RevokedCount conectores revocados. Los activos no se tocan; la auditoria conserva su historial.</p>
+                }
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-outline-secondary" @onclick="() => _confirm = null">Cancelar</button>
+                <button class="btn btn-danger" disabled="@_busy" @onclick="ConfirmAsync">@(c.Kind == ConfirmKind.Revoke ? "Revocar" : "Eliminar")</button>
+            </div>
+        </div>
+    </div>
+}
+
+@* ===== Modal: ayuda general y capacidades del MCP ===== *@
+@if (_helpOpen)
+{
+    <div class="modal-overlay">
+        <div class="modal-dialog ci-modal-lg">
+            <div class="modal-head">
+                <h3><i class="fa-solid fa-circle-question" style="color:var(--t-violet, #7c3aed);margin-right:6px;"></i>Ayuda: tu IA en ECOREX</h3>
+                <button class="modal-close" @onclick="() => _helpOpen = false">&times;</button>
+            </div>
+            <div class="ci-help-tabs">
+                <button class="@(_helpTab == HelpCaps ? "on" : null)" @onclick="() => _helpTab = HelpCaps">Que puede hacer</button>
+                <button class="@(_helpTab == HelpConnect ? "on" : null)" @onclick="() => _helpTab = HelpConnect">Como conectar</button>
+                <button class="@(_helpTab == HelpMaquetas ? "on" : null)" @onclick="() => _helpTab = HelpMaquetas">Chatea con tus maquetas</button>
+                <button class="@(_helpTab == HelpSafety ? "on" : null)" @onclick="() => _helpTab = HelpSafety">Seguridad</button>
+            </div>
+            <div class="modal-body ci-help-body" @key="_helpTab">
+                @if (_helpTab == HelpCaps)
+                {
+                    <p class="ci-help-lead">
+                        Con un conector, tu IA trabaja en ECOREX hablando en lenguaje natural: tu le pides el resultado y ella usa
+                        las herramientas de abajo. Esta lista sale del catalogo real de cada servidor MCP, asi que siempre esta al dia.
+                        Lo que la IA puede hacer depende ademas de tus permisos y de los modulos de tu plan.
+                    </p>
+                    <div class="ci-help-search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input class="form-control" placeholder="Buscar herramienta o tema (ej. plantilla, dron, regla)..." @bind="_helpSearch" @bind:event="oninput" />
+                    </div>
+                    <div class="ci-legend">
+                        <span class="ci-tag ro">solo lee</span> no cambia nada
+                        <span class="ci-tag de" style="margin-left:10px;">confirma</span> da de baja algo: la IA te pregunta antes
+                    </div>
+                    var shown = FilteredGroups().ToList();
+                    @if (shown.Count == 0)
+                    {
+                        <div class="text-muted" style="padding:16px 0;">Nada coincide con "@_helpSearch".</div>
+                    }
+                    @foreach (var (g, tools) in shown)
+                    {
+                        var open = !string.IsNullOrWhiteSpace(_helpSearch) || _helpArea == g.Area.Key;
+                        <details class="ci-area" open="@(open ? true : null)" id="@($"area-{g.Area.Key}")">
+                            <summary>
+                                <i class="@IconClass(g.Area.Icon) ci-area-icon"></i>
+                                <span class="ci-area-title">@g.Area.Title</span>
+                                <span class="ci-server">@ServerLabel(g.Server)</span>
+                                <span class="ci-area-n">@tools.Count</span>
+                            </summary>
+                            <div class="ci-area-body">
+                                <p class="ci-area-sum">@g.Area.Summary</p>
+                                @if (g.Area.Examples.Count > 0)
+                                {
+                                    <div class="ci-sub">Pidele, por ejemplo</div>
+                                    @foreach (var ex in g.Area.Examples)
+                                    {
+                                        var prompt = ex;
+                                        <div class="ci-example">
+                                            <span>"@prompt"</span>
+                                            <button class="btn btn-outline-secondary btn-sm" @onclick="() => Copy(prompt)">Copiar</button>
+                                        </div>
+                                    }
+                                }
+                                <div class="ci-sub">Herramientas</div>
+                                <div class="ci-tools">
+                                    @foreach (var t in tools)
+                                    {
+                                        <div class="ci-tool">
+                                            <code>@t.Name</code>
+                                            @if (t.ReadOnly) { <span class="ci-tag ro">solo lee</span> }
+                                            else if (t.Destructive) { <span class="ci-tag de">confirma</span> }
+                                            <span class="ci-tool-desc">@t.Description</span>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </details>
+                    }
+                }
+                else if (_helpTab == HelpConnect)
+                {
+                    <p class="ci-help-lead">ECOREX tiene tres servidores MCP. Cada uno usa su propio token: un token de uno no abre los otros.</p>
+                    <div class="ci-servers">
+                        <div class="ci-server-card">
+                            <div class="ci-server-name"><i class="fa-solid fa-table-columns"></i> Tableros (todo ECOREX)</div>
+                            <div class="ci-server-url"><code>@ServerUrl</code><button class="btn btn-outline-secondary btn-sm" @onclick="() => Copy(ServerUrl)">Copiar</button></div>
+                            <div class="text-muted">Token: <b>Nueva conexion</b>, "IA para mis tableros".</div>
+                        </div>
+                        <div class="ci-server-card">
+                            <div class="ci-server-name"><i class="fa-solid fa-brain"></i> Maquetas y cerebro</div>
+                            <div class="ci-server-url"><code>@MaquetasUrl</code><button class="btn btn-outline-secondary btn-sm" @onclick="() => Copy(MaquetasUrl)">Copiar</button></div>
+                            <div class="text-muted">Token: <b>Nueva conexion</b>, "Maquetas".</div>
+                        </div>
+                        <div class="ci-server-card">
+                            <div class="ci-server-name"><i class="fa-brands fa-whatsapp"></i> WhatsApp (por linea)</div>
+                            <div class="ci-server-url"><code>@WhatsAppUrl</code></div>
+                            <div class="text-muted">Token y URL exacta: <a href="/lineas">Lineas WhatsApp</a>, engranaje de la linea, <b>Configurar MCP</b>.</div>
+                        </div>
+                    </div>
+                    <div class="ci-sub" style="margin-top:16px;">Pasos</div>
+                    <ol class="ci-steps">
+                        <li>Pulsa <b>Nueva conexion</b>, elige que conectar y genera el token. Copialo: solo se muestra una vez.</li>
+                        <li>Pega la configuracion en tu cliente (abajo, con el token en lugar de <code>&lt;TU_TOKEN&gt;</code>). Claude Desktop, Codex y la app de Gemini necesitan Node instalado.</li>
+                        <li>Reinicia el cliente y, en una conversacion nueva, pidele: <i>"lee guia_ecorex y dime que puedes hacer en mi ECOREX"</i>.</li>
+                        <li>Pidele resultados, no pasos: "crea un flujo de aprobacion de compras", "que tareas tengo vencidas". Antes de borrar algo te pedira confirmacion.</li>
+                    </ol>
+                    <div class="ci-sub" style="margin-top:12px;">Configuracion por cliente (servidor de tableros)</div>
+                    @foreach (var (title, snippet) in McpClientSnippets.Build("ecorex-tableros", ServerUrl, "<TU_TOKEN>"))
+                    {
+                        <details class="ci-client">
+                            <summary>@title</summary>
+                            <div class="ci-snippet">
+                                <pre>@snippet</pre>
+                                <button class="btn btn-outline-secondary btn-sm" @onclick="() => Copy(snippet)">Copiar</button>
+                            </div>
+                        </details>
+                    }
+                    <p class="text-muted" style="font-size:11.5px;margin:12px 0 0;">
+                        Para maquetas usa el nombre <code>ecorex-maquetas</code> y su URL. ChatGPT y claude.ai (web) requieren
+                        inicio de sesion OAuth, que llega en una fase posterior.
+                    </p>
+                }
+                else if (_helpTab == HelpMaquetas)
+                {
+                    @* Ola 4 del cerebro digital (ADR-0183): con el plan de Claude (Max/Pro) el chat vive en Claude Desktop / Code,
+                       conectado al MCP de maquetas; ECOREX no llama a la IA ni consume cupos. *@
+                    <p class="ci-help-lead">
+                        Claude Desktop o Claude Code, conectado al MCP de maquetas, puede leer las pantallas anotadas, las
+                        solicitudes y el <b>cerebro digital</b> de cada proyecto (notas enlazadas y su grafo), pensar contigo y
+                        guardar las conclusiones como notas. La conversacion la paga tu plan de Claude (Max o Pro): ECOREX solo le
+                        da las herramientas. Todo lo que escriba queda a tu nombre "(via IA)".
+                    </p>
+                    <ol class="ci-steps">
+                        <li>Pulsa <b>Nueva conexion</b>, elige <b>Maquetas (MCP del PC local)</b> y genera el token.</li>
+                        <li>Conecta tu Claude con la configuracion que aparece (Claude Desktop usa <code>claude_desktop_config.json</code>;
+                            Claude Code, el comando). Reinicia Claude Desktop despues de guardar.</li>
+                        <li>En una conversacion nueva pidele algo como los ejemplos de abajo, cambiando <code>{cerebro}</code> por el
+                            identificador del cerebro o de la maqueta (lo ves en la URL: <code>/maqueta/{proyecto}</code>).</li>
+                    </ol>
+                    <label class="form-label" style="font-size:12px;font-weight:700;">Claude Code (con tu token)</label>
+                    <div class="ci-snippet">
+                        <pre>@MaquetaClaudeGuide.ClaudeCodeCommand(MaquetasUrl)</pre>
+                        <button class="btn btn-outline-secondary btn-sm" @onclick="() => Copy(MaquetaClaudeGuide.ClaudeCodeCommand(MaquetasUrl))">Copiar</button>
+                    </div>
+                    <div class="ci-sub">Ejemplos para pedirle</div>
+                    @foreach (var (title, prompt) in MaquetaClaudeGuide.Prompts(null))
+                    {
+                        var p = prompt;
+                        <div class="ci-example">
+                            <div>
+                                <div style="font-weight:650;">@title</div>
+                                <div class="text-muted">@p</div>
+                            </div>
+                            <button class="btn btn-outline-secondary btn-sm" @onclick="() => Copy(p)">Copiar</button>
+                        </div>
+                    }
+                    <p class="text-muted" style="font-size:11.5px;margin:10px 0 0;">
+                        Claude no cambia la maqueta publicada: los ajustes se piden como solicitudes y se aplican en la carpeta local.
+                        Las herramientas del servidor de maquetas estan en <b>Que puede hacer</b>, area "Maquetas y cerebro digital".
+                    </p>
+                }
+                else
+                {
+                    <ul class="ci-safety">
+                        <li><b>Actua como tu.</b> La IA ve y cambia solo lo que tu usuario puede (tableros restringidos, permisos de flujos y formularios, modulos del plan).</li>
+                        <li><b>Todo queda registrado.</b> Cada cambio aparece en la bitacora como "@(_displayName) (via IA)" y en la auditoria.</li>
+                        <li><b>Confirma antes de dar de baja.</b> Las herramientas marcadas "confirma" eliminan o archivan algo; la IA debe preguntarte antes.</li>
+                        <li><b>El token es una clave.</b> Se muestra una sola vez. No lo pegues en chats ni repositorios. Si se filtra, revocalo aqui: el acceso se corta de inmediato.</li>
+                        <li><b>Un token por equipo o cliente.</b> Asi puedes revocar uno sin afectar los demas. Maximo @PersonalAccessTokenService.MaxActivePerUser activos.</li>
+                        <li><b>Limpieza.</b> Los conectores revocados se pueden eliminar de la lista; la auditoria conserva su historial.</li>
+                        <li><b>Quien paga la IA.</b> La conversacion la paga tu cuenta de Claude, Gemini u otra: ECOREX solo expone las herramientas y no consume tus cupos de IA del plan.</li>
+                    </ul>
+                }
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-primary" @onclick="() => _helpOpen = false">Cerrar</button>
+            </div>
+        </div>
     </div>
 }
 
 @code {
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
 
-    /// <summary>?guia=maquetas abre la guia de chat con las maquetas (enlace desde la pestana Cerebro) y preselecciona el conector.</summary>
+    /// <summary>?guia=maquetas abre la ayuda en "Chatea con tus maquetas" (enlace desde la pestana Cerebro) y preselecciona el conector.</summary>
     [SupplyParameterFromQuery(Name = "guia")] public string? Guia { get; set; }
 
-    private bool _guideOpen;
+    private const string HelpCaps = "caps";
+    private const string HelpConnect = "connect";
+    private const string HelpMaquetas = "maquetas";
+    private const string HelpSafety = "safety";
+
+    private enum ConfirmKind { Revoke, Delete, DeleteAll }
+
+    private sealed record ConfirmAction(ConfirmKind Kind, Guid? TokenId, string? Name);
 
     private bool _loading = true;
     private bool _busy;
     private string? _error;
+    private string? _listError;
     private string? _plain;
     private string _newName = string.Empty;
-    private string _newScope = Ecorex.Domain.Entities.TenantApiToken.ScopeMcpTableros;
-    private string _plainScope = Ecorex.Domain.Entities.TenantApiToken.ScopeMcpTableros;
+    private string _newScope = TenantApiToken.ScopeMcpTableros;
+    private string _plainScope = TenantApiToken.ScopeMcpTableros;
     private string _displayName = "Usuario";
     private Guid _tenantId;
     private Guid _actor;
     private Guid? _tenantUserId;
     private List<PersonalTokenDto> _tokens = new();
+    private string _filter = "todos";
+    private bool _newOpen;
+    private ConfirmAction? _confirm;
 
-    private string ServerUrl => Nav.BaseUri.TrimEnd('/') + Ecorex.SuperAdmin.Endpoints.McpTablerosEndpoints.Route;
+    private bool _helpOpen;
+    private string _helpTab = HelpCaps;
+    private string? _helpArea;
+    private string _helpSearch = string.Empty;
+    private List<McpHelpCatalog.Group> _groups = new();
+    private int _totalTools;
 
-    private string MaquetasUrl => Nav.BaseUri.TrimEnd('/') + Ecorex.SuperAdmin.Endpoints.McpMaquetasEndpoints.Route;
+    private string ServerUrl => Nav.BaseUri.TrimEnd('/') + McpTablerosEndpoints.Route;
+
+    private string MaquetasUrl => Nav.BaseUri.TrimEnd('/') + McpMaquetasEndpoints.Route;
+
+    private string WhatsAppUrl => Nav.BaseUri.TrimEnd('/') + McpWhatsAppEndpoints.RoutePrefix + "/{linea}";
+
+    private int ActiveCount => _tokens.Count(t => t.IsActive);
+
+    private int RevokedCount => _tokens.Count(t => !t.IsActive);
+
+    private IEnumerable<PersonalTokenDto> Visible => _filter switch
+    {
+        "activos" => _tokens.Where(t => t.IsActive),
+        "revocados" => _tokens.Where(t => !t.IsActive),
+        _ => _tokens
+    };
 
     protected override async Task OnInitializedAsync()
     {
-        if (string.Equals(Guia, "maquetas", StringComparison.OrdinalIgnoreCase))
-        {
-            _guideOpen = true;
-            _newScope = Ecorex.Domain.Entities.TenantApiToken.ScopeMaqueta;
-        }
+        var guiaMaquetas = string.Equals(Guia, "maquetas", StringComparison.OrdinalIgnoreCase);
+        if (guiaMaquetas) { _newScope = TenantApiToken.ScopeMaqueta; }
         if (AuthState is not null)
         {
             var user = (await AuthState).User;
@@ -228,8 +544,10 @@ else
                 .Select(u => (Guid?)u.Id)
                 .FirstOrDefaultAsync();
             await LoadAsync(scope.ServiceProvider);
+            LoadCatalog(scope.ServiceProvider);
         }
         _loading = false;
+        if (guiaMaquetas && _tenantUserId is not null) { OpenHelp(HelpMaquetas); }
     }
 
     private async Task LoadAsync(IServiceProvider sp)
@@ -237,6 +555,92 @@ else
         if (_tenantUserId is not Guid me) { return; }
         var svc = sp.GetRequiredService<IPersonalAccessTokenService>();
         _tokens = (await svc.ListMineAsync(me)).ToList();
+    }
+
+    /// <summary>Catalogo VIVO de los tres servidores MCP para la ayuda (nombres y descripciones reales).</summary>
+    private void LoadCatalog(IServiceProvider sp)
+    {
+        var groups = new List<McpHelpCatalog.Group>();
+        try
+        {
+            var tab = sp.GetRequiredService<ITableroMcpToolset>();
+            groups.AddRange(McpHelpCatalog.GroupTableros(tab.GetSpecs(), tab.ReadOnlyTools, tab.DestructiveTools));
+        }
+        catch (InvalidOperationException) { }
+        try
+        {
+            var maq = sp.GetRequiredService<IMaquetaMcpToolset>();
+            groups.Add(McpHelpCatalog.Single(McpHelpCatalog.MaquetasArea, "maquetas", maq.GetSpecs(), maq.ReadOnlyTools, maq.DestructiveTools));
+        }
+        catch (InvalidOperationException) { }
+        try
+        {
+            var wa = sp.GetRequiredService<IWhatsAppMcpToolset>();
+            groups.Add(McpHelpCatalog.Single(McpHelpCatalog.WhatsAppArea, "whatsapp", wa.GetSpecs(), wa.ReadOnlyTools, wa.DestructiveTools));
+        }
+        catch (InvalidOperationException) { }
+        // "Otras" siempre al final, despues de maquetas y WhatsApp.
+        _groups = groups.OrderBy(g => g.Area.Key == McpHelpCatalog.Other ? 1 : 0).ToList();
+        _totalTools = _groups.Sum(g => g.Tools.Count);
+    }
+
+    private IEnumerable<(McpHelpCatalog.Group Group, IReadOnlyList<McpHelpCatalog.Tool> Tools)> FilteredGroups()
+    {
+        var q = _helpSearch.Trim();
+        foreach (var g in _groups)
+        {
+            if (q.Length == 0) { yield return (g, g.Tools); continue; }
+            var areaHit = g.Area.Title.Contains(q, StringComparison.OrdinalIgnoreCase)
+                || g.Area.Summary.Contains(q, StringComparison.OrdinalIgnoreCase);
+            var tools = areaHit
+                ? g.Tools
+                : g.Tools.Where(t => t.Name.Contains(q, StringComparison.OrdinalIgnoreCase)
+                    || t.Description.Contains(q, StringComparison.OrdinalIgnoreCase)).ToList();
+            if (tools.Count > 0) { yield return (g, tools); }
+        }
+    }
+
+    private void OpenHelp(string? areaOrTab)
+    {
+        _newOpen = false;
+        _helpSearch = string.Empty;
+        _helpArea = null;
+        if (areaOrTab == HelpMaquetas) { _helpTab = HelpMaquetas; }
+        else
+        {
+            _helpTab = HelpCaps;
+            _helpArea = areaOrTab;
+        }
+        _helpOpen = true;
+        _scrollToArea = _helpArea;
+    }
+
+    private string? _scrollToArea;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Al abrir la ayuda desde un chip, lleva el scroll al area pedida (ya abierta).
+        if (_scrollToArea is { } area && _helpOpen)
+        {
+            _scrollToArea = null;
+            try { await JS.InvokeVoidAsync("dmScrollToField", $"area-{area}", string.Empty); } catch (JSException) { }
+        }
+    }
+
+    private void OpenNew()
+    {
+        _plain = null;
+        _error = null;
+        _newName = string.Empty;
+        _newOpen = true;
+    }
+
+    private void CloseNew()
+    {
+        // El token en claro no se conserva al cerrar: solo se muestra una vez.
+        _newOpen = false;
+        _plain = null;
+        _error = null;
     }
 
     private async Task IssueAsync()
@@ -258,30 +662,62 @@ else
         finally { _busy = false; }
     }
 
-    private async Task RevokeAsync(Guid tokenId)
+    private async Task ConfirmAsync()
     {
-        if (_tenantUserId is not Guid me) { return; }
-        _busy = true; _error = null;
+        if (_tenantUserId is not Guid me || _confirm is not { } c) { return; }
+        _busy = true; _listError = null;
         try
         {
             using var ambient = Ecorex.SuperAdmin.Auth.AmbientTenantContext.Begin(_tenantId, _actor);
             await using var scope = ScopeFactory.CreateAsyncScope();
             var svc = scope.ServiceProvider.GetRequiredService<IPersonalAccessTokenService>();
-            await svc.RevokeAsync(me, _actor, tokenId);
+            switch (c.Kind)
+            {
+                case ConfirmKind.Revoke when c.TokenId is Guid rid:
+                    await svc.RevokeAsync(me, _actor, rid);
+                    break;
+                case ConfirmKind.Delete when c.TokenId is Guid did:
+                    if (!await svc.DeleteRevokedAsync(me, _actor, did)) { _listError = "Ese conector ya no esta o sigue activo."; }
+                    break;
+                case ConfirmKind.DeleteAll:
+                    await svc.DeleteAllRevokedAsync(me, _actor);
+                    break;
+            }
             await LoadAsync(scope.ServiceProvider);
+            if (_filter == "revocados" && RevokedCount == 0) { _filter = "todos"; }
         }
-        finally { _busy = false; }
+        finally
+        {
+            _busy = false;
+            _confirm = null;
+        }
     }
+
+    private static string ScopeLabel(string scope) => scope switch
+    {
+        TenantApiToken.ScopeMcpWhatsApp => "WhatsApp (lineas)",
+        TenantApiToken.ScopeMaqueta => "Maquetas",
+        _ => "Tableros"
+    };
+
+    private static string ServerLabel(string server) => server switch
+    {
+        "maquetas" => "MCP maquetas",
+        "whatsapp" => "MCP WhatsApp",
+        _ => "MCP tableros"
+    };
+
+    private static string IconClass(string icon) => icon == "fa-whatsapp" ? "fa-brands fa-whatsapp" : "fa-solid " + icon;
 
     /// <summary>Configuraciones listas para copiar, por cliente MCP (comunes con el MCP de WhatsApp de /lineas).</summary>
     private IEnumerable<(string Title, string Snippet)> Snippets(string token, string scope)
     {
-        if (scope != Ecorex.Domain.Entities.TenantApiToken.ScopeMaqueta)
+        if (scope != TenantApiToken.ScopeMaqueta)
         {
-            return Ecorex.SuperAdmin.Endpoints.McpClientSnippets.Build("ecorex-tableros", ServerUrl, token);
+            return McpClientSnippets.Build("ecorex-tableros", ServerUrl, token);
         }
         // ADR-0182: el token de maquetas conecta el MCP de maquetas del PC local y publica versiones por la API.
-        var snippets = Ecorex.SuperAdmin.Endpoints.McpClientSnippets.Build("ecorex-maquetas", MaquetasUrl, token).ToList();
+        var snippets = McpClientSnippets.Build("ecorex-maquetas", MaquetasUrl, token).ToList();
         snippets.Insert(0, ("Guardar el token en el PC (PowerShell, una vez)",
             $"[Environment]::SetEnvironmentVariable('ECOREX_MAQUETA_TOKEN', '{token}', 'User')"));
         return snippets;

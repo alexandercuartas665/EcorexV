@@ -76,7 +76,7 @@ public sealed partial class TableroMcpToolset
         "'contenedor' + 'tabla' (id o nombre): cada tabla de un contenedor es una fuente.";
 
     private const string ConsultaSchema =
-        """{"type":"object","description":"consulta sobre la fuente, con NOMBRES de campo (ver_fuente_reporte)","properties":{"campos":{"type":"array","items":{"type":"string"},"description":"modo tabla: campos a mostrar (vacio = todos)"},"filtros":{"type":"array","items":{"type":"object","properties":{"campo":{"type":"string"},"operador":{"type":"string","enum":["igual","distinto","contiene","mayor","mayor_igual","menor","menor_igual","entre","en"]},"valor":{"type":"string"},"valores":{"type":"array","items":{"type":"string"}}},"required":["campo"]}},"agrupar_por":{"type":"string","description":"campo por el que se agrupa (un contenedor admite uno)"},"periodo":{"type":"string","enum":["dia","semana","mes","trimestre","anio"],"description":"si agrupar_por es un campo FECHA, agrupa por ese periodo (ventas por mes) en orden cronologico"},"agregaciones":{"type":"array","items":{"type":"object","properties":{"funcion":{"type":"string","enum":["contar","sumar","promedio","minimo","maximo"]},"campo":{"type":"string","description":"campo numerico (no hace falta para contar)"}},"required":["funcion"]}},"orden":{"type":"array","items":{"type":"object","properties":{"campo":{"type":"string","description":"un campo, o conteo/suma/promedio/minimo/maximo para ordenar por la agregacion"},"desc":{"type":"boolean"}},"required":["campo"]}},"limite":{"type":"integer","minimum":1}},"additionalProperties":false}""";
+        """{"type":"object","description":"consulta sobre la fuente, con NOMBRES de campo (ver_fuente_reporte)","properties":{"campos":{"type":"array","items":{"type":"string"},"description":"modo tabla: campos a mostrar (vacio = todos)"},"filtros":{"type":"array","items":{"type":"object","properties":{"campo":{"type":"string"},"operador":{"type":"string","enum":["igual","distinto","contiene","mayor","mayor_igual","menor","menor_igual","entre","en","vacio","no_vacio"],"description":"vacio/no_vacio: sin valor; solo contenedores y formularios"},"valor":{"type":"string","description":"en campos FECHA acepta relativas: hoy, hoy-N, hoy+N (se resuelven en cada consulta con el dia del tenant)"},"valores":{"type":"array","items":{"type":"string"}}},"required":["campo"]}},"agrupar_por":{"type":"string","description":"campo por el que se agrupa (un contenedor admite uno)"},"periodo":{"type":"string","enum":["dia","semana","mes","trimestre","anio"],"description":"si agrupar_por es un campo FECHA, agrupa por ese periodo (ventas por mes) en orden cronologico"},"agregaciones":{"type":"array","items":{"type":"object","properties":{"funcion":{"type":"string","enum":["contar","sumar","promedio","minimo","maximo"]},"campo":{"type":"string","description":"campo numerico (no hace falta para contar)"}},"required":["funcion"]}},"orden":{"type":"array","items":{"type":"object","properties":{"campo":{"type":"string","description":"un campo, o conteo/suma/promedio/minimo/maximo para ordenar por la agregacion"},"desc":{"type":"boolean"}},"required":["campo"]}},"limite":{"type":"integer","minimum":1}},"additionalProperties":false}""";
 
     private static readonly AiToolSpec[] ReportSourceSpecs =
     {
@@ -761,7 +761,7 @@ public sealed partial class TableroMcpToolset
                 if (Field(name) is not ReportField f) { return (null, Missing(name)); }
                 if (ParseOperator(Str(fe, "operador")) is not ReportFilterOperator op)
                 {
-                    return (null, $"Operador desconocido en el filtro de '{name}': usa igual, distinto, contiene, mayor, mayor_igual, menor, menor_igual, entre o en.");
+                    return (null, $"Operador desconocido en el filtro de '{name}': usa igual, distinto, contiene, mayor, mayor_igual, menor, menor_igual, entre, en, vacio o no_vacio.");
                 }
                 var values = new List<string?>();
                 if (fe.TryGetProperty("valores", out var vs) && vs.ValueKind == JsonValueKind.Array)
@@ -883,6 +883,8 @@ public sealed partial class TableroMcpToolset
         "menor_igual" or "<=" or "lessthanorequal" => ReportFilterOperator.LessThanOrEqual,
         "entre" or "between" => ReportFilterOperator.Between,
         "en" or "in" => ReportFilterOperator.In,
+        "vacio" or "es_vacio" or "isnull" => ReportFilterOperator.IsNull,
+        "no_vacio" or "con_valor" or "isnotnull" => ReportFilterOperator.IsNotNull,
         _ => null
     };
 

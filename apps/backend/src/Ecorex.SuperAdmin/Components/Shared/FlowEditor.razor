@@ -242,6 +242,17 @@ else
                     <label class="fe-label">DESCRIPCION</label>
                     <textarea class="fe-textarea" @bind="_description" placeholder="Describe el proposito del flujo..."></textarea>
                 </div>
+                @* ADR-0220: el flujo sigue al nuevo encargado de la tarea. Aplica a todas las versiones del flujo. *@
+                <div>
+                    <label class="fe-check">
+                        <input type="checkbox" @bind="_allowReassign" />
+                        <span>Permitir reasignar el flujo</span>
+                    </label>
+                    <div style="font-size:12px;color:var(--ink-3,#8a8a94);margin-top:4px">
+                        Al cambiar el encargado de la tarea, sus pasos vigentes y los pasos siguientes que heredan del
+                        responsable pasan al nuevo encargado. Los nodos por cargo o por campo de formulario siguen su configuracion.
+                    </div>
+                </div>
             </div>
             <div class="fe-modal-foot">
                 <button class="fe-btn-ghost" @onclick="@(() => _propsOpen = false)">Cancelar</button>
@@ -863,6 +874,28 @@ else
                             <div style="margin-top:8px;">
                                 <input class="fe-input sm" placeholder="Asunto del correo (admite tokens)" @bind="r.Asunto" />
                             </div>
+                            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
+                                <span style="font-size:12px;font-weight:600;">Adjuntar PDF del formulario</span>
+                                <select class="fe-input sm" style="min-width:220px" @bind="r.AdjuntarPdfFormDefId">
+                                    <option value="">-- ninguno --</option>
+                                    @foreach (var d in _forms)
+                                    {
+                                        <option value="@d.Id">@d.Code - @d.Title</option>
+                                    }
+                                </select>
+                                @if (!string.IsNullOrEmpty(r.AdjuntarPdfFormDefId))
+                                {
+                                    <span style="font-size:12px;color:var(--ink-3)">con la plantilla</span>
+                                    <select class="fe-input sm" style="min-width:200px" @bind="r.AdjuntarPdfTemplateId">
+                                        <option value="">-- predeterminada --</option>
+                                        @foreach (var q in _printTemplates)
+                                        {
+                                            <option value="@q.Id">@q.Name@(q.IsDefault ? " (predet.)" : "")</option>
+                                        }
+                                    </select>
+                                }
+                            </div>
+                            <div class="fe-acc-note" style="margin:4px 0 0">Si eliges un formulario, el correo lleva adjunto el PDF de su respuesta anclada a la tarea (p.ej. la Orden de compra). Si no se puede generar, el correo sale sin el adjunto.</div>
                         }
 
                         @if (r.Canal != NotifyChannel.WhatsApp)
@@ -1167,6 +1200,7 @@ else
     private string _categoryValue = "General";
     private string _estadoValue = "";
     private string? _description;
+    private bool _allowReassign;
 
     private bool _busy;
     private string? _error;
@@ -1327,6 +1361,7 @@ else
         _categoryValue = _canvas.Category ?? "General";
         _estadoValue = _canvas.Estado;
         _description = _canvas.Description;
+        _allowReassign = _canvas.AllowTaskReassignment;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -2846,8 +2881,8 @@ else
             r.Canal == NotifyChannel.WhatsApp && r.Variables.Count(v => !string.IsNullOrWhiteSpace(v.Value)) > 0
                 ? r.Variables.Where(v => !string.IsNullOrWhiteSpace(v.Value)).ToDictionary(v => v.Key, v => v.Value.Trim())
                 : null,
-            r.Canal == NotifyChannel.WhatsApp && Guid.TryParse(r.AdjuntarPdfFormDefId, out var pdfId) ? pdfId : (Guid?)null,
-            r.Canal == NotifyChannel.WhatsApp && !string.IsNullOrEmpty(r.AdjuntarPdfFormDefId) && Guid.TryParse(r.AdjuntarPdfTemplateId, out var pdfTplId) ? pdfTplId : (Guid?)null,
+            (r.Canal is NotifyChannel.WhatsApp or NotifyChannel.Correo) && Guid.TryParse(r.AdjuntarPdfFormDefId, out var pdfId) ? pdfId : (Guid?)null,
+            (r.Canal is NotifyChannel.WhatsApp or NotifyChannel.Correo) && !string.IsNullOrEmpty(r.AdjuntarPdfFormDefId) && Guid.TryParse(r.AdjuntarPdfTemplateId, out var pdfTplId) ? pdfTplId : (Guid?)null,
             // Enlaces de decision de la regla: solo los completos (variable + salida). Aplican a correo y WhatsApp.
             (r.Canal is NotifyChannel.Correo or NotifyChannel.WhatsApp)
                 ? r.Enlaces.Where(x => !string.IsNullOrWhiteSpace(x.Variable) && Guid.TryParse(x.TargetNodeId, out _))
@@ -3117,6 +3152,7 @@ else
     private void OpenProps()
     {
         _estadoValue = _canvas?.Estado ?? "Borrador";
+        _allowReassign = _canvas?.AllowTaskReassignment ?? false;
         _propsOpen = true;
     }
 
@@ -3134,6 +3170,11 @@ else
             {
                 _error = props.Error ?? "No se pudo guardar.";
                 return;
+            }
+            if (_allowReassign != _canvas.AllowTaskReassignment)
+            {
+                var re = await DesignSvc.SetAllowTaskReassignmentAsync(_canvas.DefinitionId, _allowReassign);
+                if (!re.IsOk) { _error = re.Error ?? "No se pudo guardar la opcion de reasignar."; return; }
             }
             if (_estadoValue != _canvas.Estado)
             {

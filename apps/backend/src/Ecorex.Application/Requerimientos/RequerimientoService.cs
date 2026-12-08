@@ -18,7 +18,7 @@ public sealed class RequerimientoService : IRequerimientoService
     private readonly ISequenceService _seq;
 
     public RequerimientoService(IApplicationDbContext db, ITenantContext tenant, ITaskItemService tasks,
-        IRequerimientoConfigService config, IAiInferenceService ai, ISequenceService seq)
+        IRequerimientoConfigService config, IAiInferenceService ai, ISequenceService seq, IServiceProvider? services = null)
     {
         _db = db;
         _tenant = tenant;
@@ -26,7 +26,12 @@ public sealed class RequerimientoService : IRequerimientoService
         _config = config;
         _ai = ai;
         _seq = seq;
+        _services = services;
     }
+
+    // Resolucion PEREZOSA del motor de flujos (Gestionar compra retiene el aviso del primer paso hasta sembrar el
+    // formulario de la OC): inyectarlo directo crearia un ciclo (motor -> reglas -> verbos -> este servicio).
+    private readonly IServiceProvider? _services;
 
     public async Task<IReadOnlyList<RequerimientoDto>> ListAsync(RequerimientoFiltro filtro, CancellationToken ct = default)
     {
@@ -399,13 +404,34 @@ public sealed class RequerimientoService : IRequerimientoService
         return map;
     }
 
+    /// <summary>Dimensiones de una NECESIDAD para evaluar la matriz: las de su item del catalogo (si tiene) mas
+    /// su Familia (campo propio "familia"). Asi una necesidad SIN item (p. ej. de una requisicion con articulos
+    /// de un Contenedor) igual encuentra proveedor por familia. Null si no tiene ninguna dimension.</summary>
+    private async Task<Dictionary<Domain.Enums.RequerimientoDimension, string>?> NeedDimValuesAsync(
+        RequerimientoCompra padre, CancellationToken ct)
+    {
+        var map = padre.ItemId is Guid iid
+            ? await ItemDimValuesAsync(iid, ct) ?? new Dictionary<Domain.Enums.RequerimientoDimension, string>()
+            : new Dictionary<Domain.Enums.RequerimientoDimension, string>();
+        // Familia > Grupo > Subgrupo: campos propios ABIERTOS (pueden venir vacios; entonces no aportan condicion).
+        var propios = await _db.RequerimientoFieldValues.AsNoTracking()
+            .Where(v => v.OwnerId == padre.Id && v.FieldDefinition!.Scope == "Padre"
+                && (v.FieldDefinition.FieldKey == RequerimientoFamilia.FieldKey
+                    || v.FieldDefinition.FieldKey == RequerimientoFamilia.GrupoFieldKey
+                    || v.FieldDefinition.FieldKey == RequerimientoFamilia.SubgrupoFieldKey))
+            .Select(v => new { v.FieldDefinition!.FieldKey, v.Value }).ToListAsync(ct);
+        RequerimientoFamilia.AgregarDimensiones(map, propios.Select(p => (p.FieldKey, p.Value)));
+        return map.Count == 0 ? null : map;
+    }
+
     /// <summary>Una regla aplica si el item cumple TODAS sus condiciones (AND).</summary>
-    private static bool ReglaAplica(RequerimientoReglaDto r, IReadOnlyDictionary<Domain.Enums.RequerimientoDimension, string> itemDims)
-        => r.Condiciones.Count > 0 && r.Condiciones.All(c => itemDims.TryGetValue(c.Dimension, out var v) && string.Equals(v, c.Valor, StringComparison.OrdinalIgnoreCase));
+    internal static bool ReglaAplica(RequerimientoReglaDto r, IReadOnlyDictionary<Domain.Enums.RequerimientoDimension, string> itemDims)
+        => r.Condiciones.Count > 0 && r.Condiciones.All(c => itemDims.TryGetValue(c.Dimension, out var v)
+            && string.Equals(v.Trim(), (c.Valor ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Elige la regla ganadora para un item: mas condiciones (mas especifica) gana; a igualdad, menor
     /// Prioridad. Opcionalmente acota a un proveedor y a reglas con vigencia definida.</summary>
-    private static RequerimientoReglaDto? MejorRegla(IEnumerable<RequerimientoReglaDto> reglas,
+    internal static RequerimientoReglaDto? MejorRegla(IEnumerable<RequerimientoReglaDto> reglas,
         IReadOnlyDictionary<Domain.Enums.RequerimientoDimension, string> itemDims, Guid? proveedorId = null, bool soloConVigencia = false)
         => reglas.Where(r => r.Activo)
             .Where(r => proveedorId is null || r.ProveedorId == proveedorId)
@@ -415,8 +441,17 @@ public sealed class RequerimientoService : IRequerimientoService
             .FirstOrDefault();
 
     public async Task<RequerimientoOpcionDto?> SugerirProveedorAsync(Guid itemId, CancellationToken ct = default)
+        => await SugerirPorDimensionesAsync(await ItemDimValuesAsync(itemId, ct), ct);
+
+    public async Task<RequerimientoOpcionDto?> SugerirProveedorParaRequerimientoAsync(Guid requerimientoId, CancellationToken ct = default)
     {
-        var itemDims = await ItemDimValuesAsync(itemId, ct);
+        var padre = await _db.RequerimientosCompra.AsNoTracking().FirstOrDefaultAsync(r => r.Id == requerimientoId, ct);
+        return padre is null ? null : await SugerirPorDimensionesAsync(await NeedDimValuesAsync(padre, ct), ct);
+    }
+
+    private async Task<RequerimientoOpcionDto?> SugerirPorDimensionesAsync(
+        IReadOnlyDictionary<Domain.Enums.RequerimientoDimension, string>? itemDims, CancellationToken ct)
+    {
         if (itemDims is null) { return null; }
         var reglas = await _config.ListReglasAsync(ct);
         var ganadora = MejorRegla(reglas, itemDims);
@@ -449,7 +484,9 @@ public sealed class RequerimientoService : IRequerimientoService
     {
         var s = $" = {f.Subtotal:#,##0.##}";
         if (f.DescuentoMonto > 0) { s += $" - desc {f.DescuentoMonto:#,##0.##}"; }
-        s += $" + IVA {f.IvaPct:#,##0.##}% {f.IvaMonto:#,##0.##} = {f.Total:#,##0.##}";
+        s += $" + IVA {f.IvaPct:#,##0.##}% {f.IvaMonto:#,##0.##}";
+        if (f.Flete > 0) { s += $" + flete {f.Flete:#,##0.##}"; }
+        s += $" = {f.Total:#,##0.##}";
         return s;
     }
 
@@ -646,8 +683,19 @@ public sealed class RequerimientoService : IRequerimientoService
         var padreMap = padres.ToDictionary(p => p.Id);
 
         var provIds = hijos.Select(h => h.ProveedorId!.Value).Distinct().ToList();
-        var provNames = await _db.Terceros.AsNoTracking().Where(t => provIds.Contains(t.Id)).ToDictionaryAsync(t => t.Id, t => t.Nombre, ct);
+        var provRows = await _db.Terceros.AsNoTracking().Where(t => provIds.Contains(t.Id))
+            .Select(t => new { t.Id, t.Nombre, t.IdValor }).ToListAsync(ct);
+        var provNames = provRows.ToDictionary(t => t.Id, t => t.Nombre);
+        var provNits = provRows.ToDictionary(t => t.Id, t => t.IdValor);
         var compraDefault = await _config.GetCompraDefaultAsync(ct);
+
+        // Orden de compra formal: consecutivo propio (OC-0001) + formularios sembrados (OC para el PDF que el paso
+        // del flujo entrega al proveedor, y el borrador de recepcion). Ver OcFormMapDto.
+        var ocMap = await _config.GetOcFormMapAsync(ct);
+        var ocPref = string.IsNullOrWhiteSpace(ocMap.Prefijo) ? "OC" : ocMap.Prefijo!;
+        await _seq.EnsureSequenceAsync(ocPref, ct);
+        var hoyLocal = await HoyTenantAsync(ct);
+        var engine = _services?.GetService(typeof(Workflows.IWorkflowEngine)) as Workflows.IWorkflowEngine;
 
         var numeros = new List<string>();
         // Una ORDEN DE COMPRA (actividad) por proveedor, con todos sus articulos.
@@ -656,6 +704,7 @@ public sealed class RequerimientoService : IRequerimientoService
             var provId = g.Key;
             var lineas = g.ToList();
             var provNombre = provNames.TryGetValue(provId, out var pn) ? pn : "proveedor";
+            var ocNumero = await _seq.NextAsync(ocPref, ocPref + "-", 4, ct);
 
             // Proceso de compra consolidado del proveedor: si TODAS sus lineas resuelven el MISMO (matriz->origen),
             // se usa ese; si difieren o alguna no resuelve, cae al default del modulo.
@@ -685,7 +734,7 @@ public sealed class RequerimientoService : IRequerimientoService
             var contacto = await GetProveedorContactoAsync(provId, contactoId, ct);
 
             var desc = new System.Text.StringBuilder();
-            desc.Append("Orden de compra generada desde Requerimientos de Compra.\n");
+            desc.Append($"Orden de compra {ocNumero} generada desde Requerimientos de Compra.\n");
             desc.Append($"Proveedor: {provNombre}\n");
             if (contacto?.Contacto is { Length: > 0 } cn) { desc.Append($"Contacto: {cn}\n"); }
             if (contacto?.Email is { Length: > 0 } ce) { desc.Append($"Correo: {ce}\n"); }
@@ -693,12 +742,24 @@ public sealed class RequerimientoService : IRequerimientoService
             desc.Append($"Articulos ({lineas.Count}):\n");
             // Totales con la MISMA regla fiscal de la pantalla (ComprasFiscal: descuento + IVA), para que la
             // tarea diga lo mismo que la pestana Orden de compra.
-            decimal subtotal = 0m, descuento = 0m, iva = 0m, total = 0m;
+            // Punto #4: el flete que indico el proveedor (en su oferta) se suma por linea, igual que en la pestana.
+            var fletesOc = await FletesDeLineasAsync(lineas.Select(h =>
+            {
+                var p0 = padreMap.TryGetValue(h.RequerimientoId, out var pp0) ? pp0 : null;
+                return new OcFleteLinea(ClaveProducto(p0?.ItemId, p0?.Descripcion), provId, h.PrecioUnitario, h.Cantidad);
+            }).ToList(), ct);
+            decimal subtotal = 0m, descuento = 0m, iva = 0m, fleteTot = 0m, total = 0m;
+            var iLinea = 0;
+            var ocLineas = new List<OcLineaSemilla>(lineas.Count);
             foreach (var h in lineas)
             {
                 var p = padreMap.TryGetValue(h.RequerimientoId, out var pp) ? pp : null;
-                var f = FiscalDe(h);
-                subtotal += f.Subtotal; descuento += f.DescuentoMonto; iva += f.IvaMonto; total += f.Total;
+                var f = ComprasFiscal.Calcular(h.PrecioUnitario, h.Cantidad, h.IvaPct ?? ComprasFiscal.IvaDefault,
+                    h.DescuentoPct, h.DescuentoValor, fletesOc[iLinea++]);
+                subtotal += f.Subtotal; descuento += f.DescuentoMonto; iva += f.IvaMonto; fleteTot += f.Flete; total += f.Total;
+                ocLineas.Add(new OcLineaSemilla(ClaveProducto(p?.ItemId, p?.Descripcion), p?.Descripcion ?? "(producto)",
+                    h.Cantidad, p?.UnidadMedida ?? string.Empty, h.PrecioUnitario, h.IvaPct ?? ComprasFiscal.IvaDefault,
+                    f.DescuentoMonto, f.Flete, f.Total, h.FechaProgramadaCompra));
                 desc.Append($"  - {p?.Descripcion ?? "(producto)"} x {h.Cantidad:#,##0.##} {p?.UnidadMedida}".TrimEnd());
                 if (h.PrecioUnitario > 0) { desc.Append($" @ {h.PrecioUnitario:#,##0.##}{LineaFiscalTexto(f)}"); }
                 if (h.FechaProgramadaCompra is { } fp) { desc.Append($" (compra {fp:yyyy-MM-dd})"); }
@@ -711,10 +772,11 @@ public sealed class RequerimientoService : IRequerimientoService
                 desc.Append($"Subtotal: {subtotal:#,##0.##}\n");
                 if (descuento > 0) { desc.Append($"Descuento: -{descuento:#,##0.##}\n"); }
                 desc.Append($"IVA: {iva:#,##0.##}\n");
-                desc.Append($"Total OC (con IVA): {total:#,##0.##}\n");
+                if (fleteTot > 0) { desc.Append($"Fletes: {fleteTot:#,##0.##}\n"); }
+                desc.Append($"Total OC (con IVA{(fleteTot > 0 ? " y fletes" : "")}): {total:#,##0.##}\n");
             }
 
-            var titulo = $"Orden de compra: {provNombre} ({lineas.Count} articulo{(lineas.Count == 1 ? "" : "s")})";
+            var titulo = $"{ocNumero} Orden de compra: {provNombre} ({lineas.Count} articulo{(lineas.Count == 1 ? "" : "s")})";
             if (titulo.Length > 200) { titulo = titulo[..200]; }
 
             var taskReq = new CreateTaskItemRequest(
@@ -729,23 +791,39 @@ public sealed class RequerimientoService : IRequerimientoService
                 TerceroId: provId,
                 DueDate: lineas.Select(h => h.FechaProgramadaCompra).Where(f => f != null).OrderBy(f => f).FirstOrDefault());
 
-            var created = await _tasks.CreateAsync(taskReq, actorUserId, actorName, ct);
-            if (!created.IsOk || created.Value is null)
+            // El aviso del PRIMER paso del flujo (WhatsApp/correo al proveedor con el PDF de la OC) se RETIENE hasta
+            // sembrar el formulario de la OC: sin el, el paso no tendria que adjuntar. Una retencion por proveedor.
+            engine?.HoldNotifications();
+            try
             {
-                return new OrdenCompraResultado(false, $"{provNombre}: no se pudo crear la orden de compra ({created.Error}).", numeros.Count, numeros);
-            }
-            var taskId = created.Value.Item.Id;
-            numeros.Add(created.Value.Item.Number);
+                var created = await _tasks.CreateAsync(taskReq, actorUserId, actorName, ct);
+                if (!created.IsOk || created.Value is null)
+                {
+                    return new OrdenCompraResultado(false, $"{provNombre}: no se pudo crear la orden de compra ({created.Error}).", numeros.Count, numeros);
+                }
+                var taskId = created.Value.Item.Id;
+                var taskNumber = created.Value.Item.Number;
+                numeros.Add($"{ocNumero} ({taskNumber})");
 
-            // Enlaza la MISMA tarea a todas las lineas del proveedor y las pasa a Ejecutado.
-            foreach (var h in lineas)
-            {
-                h.TaskItemId = taskId;
-                h.Estado = RequerimientoEstado.Ejecutado;
-                var pad = padreMap[h.RequerimientoId];
-                if (h.ProveedorId is Guid pv && pad.ItemId is Guid itemId) { await AprenderReglaAsync(itemId, pv, ct); }
+                // Enlaza la MISMA tarea a todas las lineas del proveedor y las pasa a Ejecutado.
+                foreach (var h in lineas)
+                {
+                    h.TaskItemId = taskId;
+                    h.Estado = RequerimientoEstado.Ejecutado;
+                    var pad = padreMap[h.RequerimientoId];
+                    if (h.ProveedorId is Guid pv && pad.ItemId is Guid itemId) { await AprenderReglaAsync(itemId, pv, ct); }
+                }
+                await _db.SaveChangesAsync(ct);
+
+                var enc = new OcEncabezadoSemilla(ocNumero, hoyLocal, provNombre,
+                    provNits.TryGetValue(provId, out var nit) ? nit : null,
+                    contacto?.Contacto ?? contacto?.Nombre, subtotal, descuento, iva, fleteTot, total);
+                await SeedOrdenCompraFormsAsync(ocMap, taskNumber, enc, ocLineas, ct);
             }
-            await _db.SaveChangesAsync(ct);
+            finally
+            {
+                if (engine is not null) { await engine.ReleaseHeldNotificationsAsync(ct); }
+            }
         }
 
         // Rollup de padres: el padre pasa a Ejecutado cuando TODAS sus divisiones lo estan.
@@ -1106,6 +1184,10 @@ public sealed class RequerimientoService : IRequerimientoService
         var provNombres = await _db.Terceros.AsNoTracking()
             .Where(t => provIds.Contains(t.Id)).ToDictionaryAsync(t => t.Id, t => t.Nombre, ct);
 
+        // Ventana de tiempo (vigencia): el proveedor que ya tiene una oferta VIGENTE del mismo producto no se vuelve
+        // a cotizar; su oferta ya aparece en el comparador del producto (las ofertas van por clave de producto).
+        var vigentes = await OfertasVigentesAsync(padre, clave, provIds, ct);
+
         // Ola B: mapeo del formulario (si esta configurado y activo, se siembra el borrador por candidato).
         var rfqMap = await _config.GetRfqFormMapAsync(ct);
         Guid? rfqFormDefId = null;
@@ -1129,6 +1211,13 @@ public sealed class RequerimientoService : IRequerimientoService
             {
                 omitidas++;
                 avisos.Add($"{provNombre ?? "Proveedor"}: ya tiene una RFQ abierta para este producto; se omitio.");
+                continue;
+            }
+            if (vigentes.TryGetValue(provId, out var vig))
+            {
+                omitidas++;
+                avisos.Add($"{provNombre ?? "Proveedor"}: tiene cotizacion vigente hasta {vig.Hasta:dd/MM/yyyy} " +
+                    $"(precio unitario {vig.Precio.ToString("#,##0.##", inv)}); no se vuelve a cotizar.");
                 continue;
             }
 
@@ -1219,6 +1308,210 @@ public sealed class RequerimientoService : IRequerimientoService
         return new CotizarCandidatosResultado(true, null, creadas.Count, omitidas, avisos, creadas);
     }
 
+    public async Task<CotizarCandidatosResultado> CotizarSegunMatrizLoteAsync(
+        IReadOnlyList<Guid> requerimientoIds, Guid actorUserId, string actorName, CancellationToken ct = default)
+    {
+        if (_tenant.TenantId is not Guid tid)
+        {
+            return new CotizarCandidatosResultado(false, "Sin tenant en contexto.", 0, 0, Array.Empty<string>(), Array.Empty<RfqDto>());
+        }
+        var ids = (requerimientoIds ?? Array.Empty<Guid>()).Where(i => i != Guid.Empty).Distinct().ToList();
+        var padres = await _db.RequerimientosCompra.AsNoTracking()
+            .Where(r => ids.Contains(r.Id)).OrderBy(r => r.CreatedAt).ToListAsync(ct);
+        var avisos = new List<string>();
+        var omitidas = 0;
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+
+        // 1) Por necesidad: proveedores de la matriz, menos los que ya tienen RFQ abierta o una oferta vigente.
+        //    Se agrupan por proveedor -> lineas (necesidad, cantidad, proceso de la fila-regla).
+        var porProveedor = new Dictionary<Guid, List<(RequerimientoCompra Padre, decimal Cantidad, Guid? Proceso)>>();
+        var nombres = new Dictionary<Guid, string>();
+        foreach (var padre in padres)
+        {
+            var provs = await GetProveedoresMatrizParaProductoAsync(padre.Id, ct);
+            if (provs.Count == 0)
+            {
+                avisos.Add($"{padre.Descripcion}: ninguna regla de la matriz aplica; queda para cotizar a mano.");
+                continue;
+            }
+            var clave = ClaveProducto(padre.ItemId, padre.Descripcion);
+            var planificado = await _db.RequerimientoCompraHijos.Where(h => h.RequerimientoId == padre.Id)
+                .SumAsync(h => (decimal?)h.Cantidad, ct) ?? 0m;
+            var pendiente = padre.Cantidad - planificado;
+            var cantidad = pendiente > 0 ? pendiente : padre.Cantidad;
+            var yaConRfq = await (from l in _db.RequerimientoRfqLineas
+                                  join r in _db.RequerimientoRfqs on l.RfqId equals r.Id
+                                  where l.RequerimientoId == padre.Id && RfqAbiertas.Contains(r.Estado)
+                                  select r.ProveedorId).Distinct().ToListAsync(ct);
+            var vigentes = await OfertasVigentesAsync(padre, clave, provs.Select(p => p.ProveedorId).ToList(), ct);
+            foreach (var p in provs)
+            {
+                nombres[p.ProveedorId] = p.ProveedorNombre;
+                if (yaConRfq.Contains(p.ProveedorId))
+                {
+                    omitidas++;
+                    avisos.Add($"{p.ProveedorNombre} / {padre.Descripcion}: ya tiene una RFQ abierta; se omitio.");
+                    continue;
+                }
+                if (vigentes.TryGetValue(p.ProveedorId, out var vig))
+                {
+                    omitidas++;
+                    avisos.Add($"{p.ProveedorNombre} / {padre.Descripcion}: cotizacion vigente hasta {vig.Hasta:dd/MM/yyyy} " +
+                        $"(precio unitario {vig.Precio.ToString("#,##0.##", inv)}); no se vuelve a cotizar.");
+                    continue;
+                }
+                if (!porProveedor.TryGetValue(p.ProveedorId, out var lista)) { porProveedor[p.ProveedorId] = lista = new(); }
+                lista.Add((padre, cantidad, p.SubcategoriaCotizacionId));
+            }
+        }
+        if (porProveedor.Count == 0)
+        {
+            return new CotizarCandidatosResultado(true, null, 0, omitidas, avisos, Array.Empty<RfqDto>());
+        }
+
+        // 2) Configuracion comun (formulario RFQ y precedencia del proceso de cotizacion).
+        var rfqMap = await _config.GetRfqFormMapAsync(ct);
+        Guid? rfqFormDefId = null;
+        if (rfqMap.FormDefinitionId is Guid fdid && !string.IsNullOrWhiteSpace(rfqMap.GridFieldCode)
+            && !string.IsNullOrWhiteSpace(rfqMap.ColClave))
+        {
+            var activo = await _db.FormDefinitions.AsNoTracking()
+                .AnyAsync(d => d.Id == fdid && d.Status == FormStatus.Active && !d.IsArchived, ct);
+            if (activo) { rfqFormDefId = fdid; }
+            else { avisos.Add("El formulario de cotizacion (RFQ) configurado no esta activo; las RFQ se crearon sin inyectar las lineas."); }
+        }
+        var cotDefault = await _config.GetCotizacionDefaultAsync(ct);
+        var provProceso = await _config.GetProveedorProcesoMapAsync(ct);
+        var prodProceso = await _config.GetProductoProcesoMapAsync(ct);
+        var origenIds = padres.Where(p => p.OrigenId != null).Select(p => p.OrigenId!.Value).Distinct().ToList();
+        var subcatPorOrigen = await _db.RequerimientoOrigenes.AsNoTracking()
+            .Where(o => origenIds.Contains(o.Id)).ToDictionaryAsync(o => o.Id, o => o.SubcategoriaCotizacionId, ct);
+        await _seq.EnsureSequenceAsync("RFQ", ct);
+
+        // 3) UNA RFQ por proveedor con todas sus lineas.
+        var creadas = new List<RfqDto>();
+        foreach (var (provId, lineas) in porProveedor)
+        {
+            var provNombre = nombres.TryGetValue(provId, out var pn) ? pn : "Proveedor";
+            // Precedencia: proceso de la fila-regla > producto > proveedor global > origen > default del modulo.
+            Guid? subcategoriaId = lineas.Select(l => l.Proceso).FirstOrDefault(x => x is not null)
+                ?? lineas.Select(l => prodProceso.TryGetValue(ClaveProducto(l.Padre.ItemId, l.Padre.Descripcion), out var pc) ? pc : (Guid?)null)
+                    .FirstOrDefault(x => x is not null)
+                ?? (provProceso.TryGetValue(provId, out var mp) ? mp : (Guid?)null)
+                ?? lineas.Select(l => l.Padre.OrigenId is Guid o && subcatPorOrigen.TryGetValue(o, out var sc) ? sc : null)
+                    .FirstOrDefault(x => x is not null)
+                ?? cotDefault;
+            if (subcategoriaId is null)
+            {
+                omitidas += lineas.Count;
+                avisos.Add($"{provNombre}: no hay proceso de COTIZACION configurado (regla, producto, proveedor, origen ni default); se omitio.");
+                continue;
+            }
+
+            var contacto = await GetProveedorContactoAsync(provId, null, ct);
+            var numero = await _seq.NextAsync("RFQ", "RFQ-", 4, ct);
+            var desc = new StringBuilder();
+            desc.Append($"Solicitud de cotizacion {numero} generada automaticamente segun la matriz de proveedores.\n");
+            desc.Append($"Proveedor: {provNombre}\n");
+            if (contacto?.Contacto is { Length: > 0 } cn) { desc.Append($"Contacto: {cn}\n"); }
+            desc.Append("Productos:\n");
+            foreach (var l in lineas)
+            {
+                desc.Append($"- {l.Padre.Descripcion} x {l.Cantidad:#,##0.##} {l.Padre.UnidadMedida}");
+                if (l.Padre.FechaNecesidad is { } fn) { desc.Append($" (req. {fn:yyyy-MM-dd})"); }
+                desc.Append('\n');
+            }
+            var resumen = lineas.Count == 1 ? lineas[0].Padre.Descripcion : $"{lineas.Count} productos";
+            var titulo = SurrogateText.SafeTruncate($"{numero} Cotizacion a {provNombre}: {resumen}", 200)!;
+            var dueDate = lineas.Select(l => l.Padre.FechaNecesidad).Where(f => f is not null).Min();
+
+            var created = await _tasks.CreateAsync(new CreateTaskItemRequest(
+                Title: titulo,
+                ActivityTypeId: null,
+                SubcategoriaId: subcategoriaId,
+                BoardId: null,
+                Description: desc.ToString().TrimEnd(),
+                RequesterName: contacto?.Contacto ?? contacto?.Nombre ?? provNombre,
+                RequesterEmail: contacto?.Email,
+                RequesterPhone: contacto?.Telefono,
+                TerceroId: provId,
+                DueDate: dueDate), actorUserId, actorName, ct);
+            if (!created.IsOk || created.Value is null)
+            {
+                avisos.Add($"{provNombre}: no se pudo crear la tarea de cotizacion ({created.Error}).");
+                continue;
+            }
+
+            var rfq = new RequerimientoRfq
+            {
+                TenantId = tid,
+                Numero = numero,
+                ProveedorId = provId,
+                ProveedorContactoId = null,
+                TaskItemId = created.Value.Item.Id,
+                Estado = RfqEstado.Enviada,
+                FechaEnvio = DateTimeOffset.UtcNow,
+                SolicitanteNombre = actorName,
+            };
+            _db.RequerimientoRfqs.Add(rfq);
+            var rows = new List<Dictionary<string, string?>>(lineas.Count);
+            foreach (var l in lineas)
+            {
+                var clave = ClaveProducto(l.Padre.ItemId, l.Padre.Descripcion);
+                _db.RequerimientoRfqLineas.Add(new RequerimientoRfqLinea
+                {
+                    TenantId = tid,
+                    RfqId = rfq.Id,
+                    RequerimientoCompraHijoId = null,
+                    RequerimientoId = l.Padre.Id,
+                    ClaveProducto = clave,
+                    ItemId = l.Padre.ItemId,
+                    Descripcion = l.Padre.Descripcion,
+                    Cantidad = l.Cantidad,
+                    UnidadMedida = l.Padre.UnidadMedida,
+                    FechaRequerida = l.Padre.FechaNecesidad,
+                });
+                rows.Add(BuildRfqRow(rfqMap, l.Padre.ItemId, l.Padre.Descripcion, l.Cantidad, l.Padre.UnidadMedida, l.Padre.FechaNecesidad, inv));
+            }
+            await _db.SaveChangesAsync(ct);
+            if (rfqFormDefId is Guid rdef)
+            {
+                await PersistRfqSeedAsync(rfq, created.Value.Item.Number, rows, rfqMap.GridFieldCode!, rdef, tid, ct);
+            }
+            creadas.Add(new RfqDto(rfq.Id, rfq.Numero, provId, provNombre, rfq.Estado,
+                rfq.TaskItemId, created.Value.Item.Number, rfq.FechaEnvio, rfq.CreatedAt, lineas.Count, Array.Empty<RfqLineaDto>()));
+        }
+        return new CotizarCandidatosResultado(true, null, creadas.Count, omitidas, avisos, creadas);
+    }
+
+    // Proveedores (de los pedidos) con una oferta VIGENTE del producto: proveedor -> (fin de la ventana, precio).
+    // Por proveedor se toma su oferta mas reciente. La ventana se resuelve con RfqVigencia: "vigente hasta" de la
+    // oferta, o los dias de vigencia de la matriz (regla del proveedor que aplique a la necesidad -incluye Familia-
+    // o su default) desde la fecha de la cotizacion. Sin ventana = no cuenta como vigente.
+    private async Task<Dictionary<Guid, (DateTimeOffset Hasta, decimal Precio)>> OfertasVigentesAsync(
+        RequerimientoCompra padre, string clave, IReadOnlyList<Guid> provIds, CancellationToken ct)
+    {
+        var result = new Dictionary<Guid, (DateTimeOffset, decimal)>();
+        var ofertas = await _db.RequerimientoCotizaciones.AsNoTracking()
+            .Where(c => c.ClaveProducto == clave && provIds.Contains(c.ProveedorId))
+            .Select(c => new { c.ProveedorId, c.PrecioUnitario, c.VigenciaHasta, c.FechaCotizacion, c.CreatedAt })
+            .ToListAsync(ct);
+        if (ofertas.Count == 0) { return result; }
+
+        var reglas = await _config.ListReglasAsync(ct);
+        var provVig = await _config.GetProveedorVigenciaMapAsync(ct);
+        var dims = await NeedDimValuesAsync(padre, ct);
+        var ahora = DateTimeOffset.UtcNow;
+        foreach (var g in ofertas.GroupBy(o => o.ProveedorId))
+        {
+            var ult = g.OrderByDescending(o => o.FechaCotizacion ?? o.CreatedAt).First();
+            var dias = ResolverVigenciaDias(reglas, provVig, dims, g.Key);
+            var hasta = RfqVigencia.VigenteHasta(ult.VigenciaHasta, ult.FechaCotizacion, ult.CreatedAt, dias);
+            if (hasta is DateTimeOffset h && RfqVigencia.EstaVigente(h, ahora)) { result[g.Key] = (h, ult.PrecioUnitario); }
+        }
+        return result;
+    }
+
     // ==================== Ola F: fan-out desde la MATRIZ ====================
     // Resuelve los proveedores de la regla MAS ESPECIFICA que aplica al producto de la necesidad. Una regla
     // (mismo juego de condiciones) puede tener VARIAS filas, una por proveedor, cada una con su proceso de
@@ -1229,8 +1522,9 @@ public sealed class RequerimientoService : IRequerimientoService
     {
         var vacio = (IReadOnlyList<ReglaProveedorResueltoDto>)Array.Empty<ReglaProveedorResueltoDto>();
         var padre = await _db.RequerimientosCompra.AsNoTracking().FirstOrDefaultAsync(r => r.Id == requerimientoId, ct);
-        if (padre?.ItemId is not Guid itemId) { return vacio; }  // la matriz resuelve por dimensiones del item del catalogo
-        var itemDims = await ItemDimValuesAsync(itemId, ct);
+        if (padre is null) { return vacio; }
+        // La matriz resuelve por las dimensiones del item del catalogo (si tiene) y por la Familia de la necesidad.
+        var itemDims = await NeedDimValuesAsync(padre, ct);
         if (itemDims is null) { return vacio; }
 
         var reglas = await _config.ListReglasAsync(ct);
@@ -1345,6 +1639,157 @@ public sealed class RequerimientoService : IRequerimientoService
         await _db.SaveChangesAsync(ct);
     }
 
+    // ---- Orden de compra: siembra de formularios (OC + recepcion) ----
+
+    private sealed record OcLineaSemilla(string Clave, string Descripcion, decimal Cantidad, string Unidad,
+        decimal Precio, decimal IvaPct, decimal Descuento, decimal Flete, decimal Total, DateTimeOffset? FechaEntrega);
+
+    private sealed record OcEncabezadoSemilla(string Numero, DateOnly Fecha, string Proveedor, string? Nit,
+        string? Contacto, decimal Subtotal, decimal Descuento, decimal Iva, decimal Fletes, decimal Total);
+
+    // Fecha "hoy" en la zona del tenant (regla 9: nada de fechas implicitas del servidor). Bogota por defecto.
+    private async Task<DateOnly> HoyTenantAsync(CancellationToken ct)
+        => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, await TzTenantAsync(ct)).DateTime);
+
+    private async Task<TimeZoneInfo> TzTenantAsync(CancellationToken ct)
+    {
+        var tzId = _tenant.TenantId is Guid t
+            ? await _db.Tenants.AsNoTracking().Where(x => x.Id == t).Select(x => x.TimeZoneId).FirstOrDefaultAsync(ct)
+            : null;
+        TimeZoneInfo tz;
+        try { tz = TimeZoneInfo.FindSystemTimeZoneById(string.IsNullOrWhiteSpace(tzId) ? "America/Bogota" : tzId); }
+        catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException)
+        {
+            tz = TimeZoneInfo.CreateCustomTimeZone("COT", TimeSpan.FromHours(-5), "COT", "COT");
+        }
+        return tz;
+    }
+
+    // Siembra, anclados a la tarea de la OC (Reference = numero de tarea): (1) el formulario de la Orden de compra
+    // (encabezado + grilla con las lineas y sus montos) -- de el sale el PDF que el paso del flujo adjunta al
+    // WhatsApp y al correo del proveedor --, y (2) el borrador de la recepcion con lo PEDIDO por linea.
+    private async Task SeedOrdenCompraFormsAsync(OcFormMapDto map, string taskNumber, OcEncabezadoSemilla enc,
+        List<OcLineaSemilla> lineas, CancellationToken ct)
+    {
+        if (_tenant.TenantId is not Guid tid) { return; }
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        static string Num(decimal v) => Math.Round(v, 2).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+
+        if (map.FormDefinitionId is Guid ocDef)
+        {
+            var campos = new Dictionary<string, string?>(StringComparer.Ordinal);
+            void Put(string? code, string? value) { if (!string.IsNullOrWhiteSpace(code)) { campos[code!] = value ?? string.Empty; } }
+            Put(map.CampoNumero, enc.Numero);
+            Put(map.CampoFecha, enc.Fecha.ToString("yyyy-MM-dd", inv));
+            Put(map.CampoProveedor, enc.Proveedor);
+            Put(map.CampoNit, enc.Nit);
+            Put(map.CampoContacto, enc.Contacto);
+            Put(map.CampoSubtotal, Num(enc.Subtotal));
+            Put(map.CampoDescuento, Num(enc.Descuento));
+            Put(map.CampoIva, Num(enc.Iva));
+            Put(map.CampoFletes, Num(enc.Fletes));
+            Put(map.CampoTotal, Num(enc.Total));
+
+            List<Dictionary<string, string?>>? rows = null;
+            if (!string.IsNullOrWhiteSpace(map.GridFieldCode))
+            {
+                rows = new List<Dictionary<string, string?>>(lineas.Count);
+                foreach (var l in lineas)
+                {
+                    var row = new Dictionary<string, string?>(StringComparer.Ordinal);
+                    void Col(string? col, string? value) { if (!string.IsNullOrWhiteSpace(col)) { row[col!] = value ?? string.Empty; } }
+                    Col(map.ColClave, l.Clave);
+                    Col(map.ColDescripcion, l.Descripcion);
+                    Col(map.ColCantidad, Num(l.Cantidad));
+                    Col(map.ColUnidad, l.Unidad);
+                    Col(map.ColPrecio, Num(l.Precio));
+                    Col(map.ColIva, Num(l.IvaPct));
+                    Col(map.ColDescuento, Num(l.Descuento));
+                    Col(map.ColFlete, Num(l.Flete));
+                    Col(map.ColTotal, Num(l.Total));
+                    if (l.FechaEntrega is DateTimeOffset fe) { Col(map.ColFechaEntrega, fe.ToString("yyyy-MM-dd", inv)); }
+                    rows.Add(row);
+                }
+            }
+            await PersistFormSeedAsync(ocDef, taskNumber, campos, map.GridFieldCode, rows, tid, ct);
+        }
+
+        if (map.RecepcionFormId is Guid recDef)
+        {
+            var campos = new Dictionary<string, string?>(StringComparer.Ordinal);
+            if (!string.IsNullOrWhiteSpace(map.RecCampoNumero)) { campos[map.RecCampoNumero!] = enc.Numero; }
+            if (!string.IsNullOrWhiteSpace(map.RecCampoProveedor)) { campos[map.RecCampoProveedor!] = enc.Proveedor; }
+            List<Dictionary<string, string?>>? rows = null;
+            if (!string.IsNullOrWhiteSpace(map.RecepcionGrid))
+            {
+                rows = new List<Dictionary<string, string?>>(lineas.Count);
+                foreach (var l in lineas)
+                {
+                    var row = new Dictionary<string, string?>(StringComparer.Ordinal);
+                    if (!string.IsNullOrWhiteSpace(map.RecColClave)) { row[map.RecColClave!] = l.Clave; }
+                    if (!string.IsNullOrWhiteSpace(map.RecColDescripcion)) { row[map.RecColDescripcion!] = l.Descripcion; }
+                    if (!string.IsNullOrWhiteSpace(map.RecColPedida)) { row[map.RecColPedida!] = Num(l.Cantidad); }
+                    if (!string.IsNullOrWhiteSpace(map.RecColUnidad)) { row[map.RecColUnidad!] = l.Unidad; }
+                    rows.Add(row);
+                }
+            }
+            await PersistFormSeedAsync(recDef, taskNumber, campos, map.RecepcionGrid, rows, tid, ct);
+        }
+    }
+
+    // Escribe la respuesta (borrador) de un formulario anclada a la tarea con campos simples + una grilla. Si ya
+    // existe un BORRADOR para (definicion, numero de tarea) -- p.ej. el paso del flujo lo materializo vacio al
+    // llegar --, se le FUSIONAN los valores (no se duplica); si ya fue enviado, no se toca. Mismo formato de
+    // documento que FormResponseService ({ fieldCode: { value, type } }), con el tipo real de cada campo.
+    private async Task PersistFormSeedAsync(Guid defId, string taskNumber, Dictionary<string, string?> campos,
+        string? grid, List<Dictionary<string, string?>>? rows, Guid tid, CancellationToken ct)
+    {
+        var web = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        var tipos = await _db.FormQuestions.AsNoTracking().Where(q => q.DefinitionId == defId)
+            .Select(q => new { q.FieldCode, q.ControlType }).ToListAsync(ct);
+        var tipoDe = tipos.GroupBy(t => t.FieldCode).ToDictionary(g => g.Key, g => g.First().ControlType.ToString(), StringComparer.Ordinal);
+
+        var existing = await _db.FormResponses
+            .Where(r => r.DefinitionId == defId && r.Reference == taskNumber)
+            .OrderBy(r => r.CreatedAt).FirstOrDefaultAsync(ct);
+        if (existing is not null && existing.Status != FormResponseStatus.Draft) { return; }
+
+        Dictionary<string, Ecorex.Application.Forms.FormFieldValue> doc;
+        try
+        {
+            doc = existing is not null && !string.IsNullOrWhiteSpace(existing.Data)
+                ? JsonSerializer.Deserialize<Dictionary<string, Ecorex.Application.Forms.FormFieldValue>>(existing.Data, web)
+                    ?? new(StringComparer.Ordinal)
+                : new(StringComparer.Ordinal);
+        }
+        catch (JsonException) { doc = new(StringComparer.Ordinal); }
+
+        foreach (var (code, value) in campos)
+        {
+            if (!tipoDe.TryGetValue(code, out var tipo)) { continue; }   // campo inexistente en el formulario: se ignora
+            doc[code] = new(value ?? string.Empty, tipo);
+        }
+        if (!string.IsNullOrWhiteSpace(grid) && rows is not null)
+        {
+            doc[grid!] = new(JsonSerializer.Serialize(rows, web), FormControlType.GridDetail.ToString());
+        }
+
+        var data = JsonSerializer.Serialize(doc, web);
+        if (existing is not null) { existing.Data = data; }
+        else
+        {
+            _db.FormResponses.Add(new FormResponse
+            {
+                TenantId = tid,
+                DefinitionId = defId,
+                Reference = taskNumber,
+                Status = FormResponseStatus.Draft,
+                Data = data,
+            });
+        }
+        await _db.SaveChangesAsync(ct);
+    }
+
     public async Task<IReadOnlyList<RfqDto>> ListRfqAsync(int max = 100, CancellationToken ct = default)
     {
         if (max <= 0) { max = 100; }
@@ -1427,9 +1872,11 @@ public sealed class RequerimientoService : IRequerimientoService
 
     public async Task<IReadOnlyList<OcProveedorLineaDto>> GetPlanificadoPorProveedorAsync(CancellationToken ct = default)
     {
-        // Todos los hijos planificados CON proveedor del tenant (el filtro global por tenant ya aplica).
+        // Todo lo que esta EN PLANIFICACION con proveedor (aun sin orden de compra emitida), de TODOS los
+        // proveedores del tenant (el filtro global por tenant ya aplica). Lo ya gestionado no se repite aqui.
         var hijos = await _db.RequerimientoCompraHijos.AsNoTracking()
-            .Where(h => h.ProveedorId != null)
+            .Where(h => h.ProveedorId != null && h.TaskItemId == null
+                        && h.Estado != RequerimientoEstado.Ejecutado && h.Estado != RequerimientoEstado.Cerrado)
             .OrderBy(h => h.FechaProgramadaCompra).ToListAsync(ct);
         if (hijos.Count == 0) { return Array.Empty<OcProveedorLineaDto>(); }
 
@@ -1461,8 +1908,17 @@ public sealed class RequerimientoService : IRequerimientoService
         var contactos = new Dictionary<Guid, ProveedorContactoDto?>();
         foreach (var pid in provIds) { contactos[pid] = await GetProveedorContactoAsync(pid, ct); }
 
+        // Punto #4: flete de cada linea desde la oferta del proveedor (reparto entre divisiones de la misma oferta).
+        var fletesLinea = await FletesDeLineasAsync(hijos.Select(h =>
+        {
+            reqMap.TryGetValue(h.RequerimientoId, out var rq0);
+            return new OcFleteLinea(ClaveProducto(rq0?.ItemId, rq0?.Descripcion), h.ProveedorId!.Value, h.PrecioUnitario, h.Cantidad);
+        }).ToList(), ct);
+        var idxLinea = 0;
+
         return hijos.Select(h =>
         {
+            var fleteLinea = fletesLinea[idxLinea++];
             var pid = h.ProveedorId!.Value;
             reqMap.TryGetValue(h.RequerimientoId, out var rq);
             var producto = rq is null
@@ -1480,8 +1936,125 @@ public sealed class RequerimientoService : IRequerimientoService
                 rq?.UnidadMedida,
                 h.Cantidad, h.PrecioUnitario, h.FechaProgramadaCompra,
                 h.CaracteristicasDespacho, h.TiempoEntrega, h.Estado, h.TaskItemId, h.CotizacionTaskItemId,
-                h.IvaPct ?? ComprasFiscal.IvaDefault, h.DescuentoPct, h.DescuentoValor);
+                h.IvaPct ?? ComprasFiscal.IvaDefault, h.DescuentoPct, h.DescuentoValor, fleteLinea);
         }).ToList();
+    }
+
+    public async Task<IReadOnlyList<OcTramiteDto>> GetOrdenesEnTramiteAsync(IReadOnlyCollection<Guid>? requerimientoIds = null, CancellationToken ct = default)
+    {
+        // Una OC = la actividad que creo "Generar orden de compra" (hijo.TaskItemId). El filtro por tenant ya aplica.
+        var gestionadas = _db.RequerimientoCompraHijos.AsNoTracking().Where(h => h.TaskItemId != null);
+        List<Guid> taskIds;
+        if (requerimientoIds is not null)
+        {
+            var rids = requerimientoIds.Distinct().ToList();
+            if (rids.Count == 0) { return Array.Empty<OcTramiteDto>(); }
+            taskIds = await gestionadas.Where(h => rids.Contains(h.RequerimientoId))
+                .Select(h => h.TaskItemId!.Value).Distinct().ToListAsync(ct);
+        }
+        else
+        {
+            taskIds = await gestionadas.Select(h => h.TaskItemId!.Value).Distinct().ToListAsync(ct);
+        }
+        if (taskIds.Count == 0) { return Array.Empty<OcTramiteDto>(); }
+
+        // Lineas COMPLETAS de cada OC (aunque el filtro venga de una sola necesidad).
+        var hijos = await gestionadas.Where(h => taskIds.Contains(h.TaskItemId!.Value)).ToListAsync(ct);
+        var tareas = await _db.TaskItems.AsNoTracking().Where(t => taskIds.Contains(t.Id))
+            .Select(t => new { t.Id, t.Number, t.Title, t.Status, t.CreatedAt, t.BoardId, t.ColumnId })
+            .ToListAsync(ct);
+        if (tareas.Count == 0) { return Array.Empty<OcTramiteDto>(); }
+
+        var colIds = tareas.Where(t => t.ColumnId != null).Select(t => t.ColumnId!.Value).Distinct().ToList();
+        var cols = colIds.Count == 0
+            ? new Dictionary<Guid, (string Name, string? Color, bool IsDone)>()
+            : (await _db.TaskBoardColumns.AsNoTracking().Where(c => colIds.Contains(c.Id))
+                .Select(c => new { c.Id, c.Name, c.Color, c.IsDone }).ToListAsync(ct))
+                .ToDictionary(c => c.Id, c => (c.Name, c.Color, c.IsDone));
+        var boardIds = tareas.Where(t => t.BoardId != null).Select(t => t.BoardId!.Value).Distinct().ToList();
+        var boards = boardIds.Count == 0
+            ? new Dictionary<Guid, string>()
+            : await _db.TaskBoards.AsNoTracking().Where(b => boardIds.Contains(b.Id)).ToDictionaryAsync(b => b.Id, b => b.Name, ct);
+
+        var reqIds = hijos.Select(h => h.RequerimientoId).Distinct().ToList();
+        var reqs = await _db.RequerimientosCompra.AsNoTracking().Where(r => reqIds.Contains(r.Id))
+            .Select(r => new { r.Id, r.Descripcion, r.ItemId, r.UnidadMedida }).ToListAsync(ct);
+        var reqMap = reqs.ToDictionary(x => x.Id);
+        var itemIds = reqs.Where(x => x.ItemId != null).Select(x => x.ItemId!.Value).Distinct().ToList();
+        var itemNames = itemIds.Count == 0
+            ? new Dictionary<Guid, string>()
+            : await _db.Items.AsNoTracking().Where(i => itemIds.Contains(i.Id)).ToDictionaryAsync(i => i.Id, i => i.Name, ct);
+        var provIds = hijos.Where(h => h.ProveedorId != null).Select(h => h.ProveedorId!.Value).Distinct().ToList();
+        var provNames = provIds.Count == 0
+            ? new Dictionary<Guid, string>()
+            : await _db.Terceros.AsNoTracking().Where(t => provIds.Contains(t.Id)).ToDictionaryAsync(t => t.Id, t => t.Nombre, ct);
+
+        // Total con la MISMA regla fiscal de la OC (descuento + IVA + flete de la oferta), como al generarla.
+        var fletes = await FletesDeLineasAsync(hijos.Select(h =>
+        {
+            reqMap.TryGetValue(h.RequerimientoId, out var rq0);
+            return new OcFleteLinea(ClaveProducto(rq0?.ItemId, rq0?.Descripcion), h.ProveedorId ?? Guid.Empty, h.PrecioUnitario, h.Cantidad);
+        }).ToList(), ct);
+        var lineas = hijos.Select((h, i) =>
+        {
+            reqMap.TryGetValue(h.RequerimientoId, out var rq);
+            var producto = rq is null ? "(producto)"
+                : (!string.IsNullOrWhiteSpace(rq.Descripcion) ? rq.Descripcion
+                    : (rq.ItemId is Guid iid && itemNames.TryGetValue(iid, out var inm) ? inm : "(producto)"));
+            var f = ComprasFiscal.Calcular(h.PrecioUnitario, h.Cantidad, h.IvaPct ?? ComprasFiscal.IvaDefault,
+                h.DescuentoPct, h.DescuentoValor, fletes[i]);
+            return (TaskId: h.TaskItemId!.Value, h.ProveedorId,
+                Dto: new OcTramiteLineaDto(h.Id, h.RequerimientoId, producto, h.Cantidad, rq?.UnidadMedida, f.Total, h.Estado));
+        }).ToList();
+
+        var tz = await TzTenantAsync(ct);
+        var res = new List<OcTramiteDto>(tareas.Count);
+        foreach (var t in tareas)
+        {
+            var mias = lineas.Where(l => l.TaskId == t.Id).ToList();
+            if (mias.Count == 0) { continue; }
+            var provId = mias.Select(l => l.ProveedorId).FirstOrDefault(p => p != null);
+            (string Name, string? Color, bool IsDone)? col = t.ColumnId is Guid cid && cols.TryGetValue(cid, out var cv) ? cv : null;
+            var dtos = mias.Select(l => l.Dto).OrderBy(l => l.Producto, StringComparer.OrdinalIgnoreCase).ToList();
+            var cerrada = t.Status is TaskItemStatus.Done or TaskItemStatus.Closed
+                          || col?.IsDone == true
+                          || dtos.All(l => l.Recibida);
+            res.Add(new OcTramiteDto(t.Id, t.Number, OcNumeroDeTitulo(t.Title), t.Title,
+                provId, provId is Guid pid && provNames.TryGetValue(pid, out var pn) ? pn : "(proveedor)",
+                TimeZoneInfo.ConvertTime(t.CreatedAt, tz), dtos.Sum(l => l.Total),
+                t.BoardId, t.BoardId is Guid bid && boards.TryGetValue(bid, out var bn) ? bn : null,
+                col?.Name, col?.Color, cerrada, dtos));
+        }
+        return res.OrderByDescending(o => o.Creada).ToList();
+    }
+
+    /// <summary>El titulo de la actividad de OC empieza con su consecutivo ("OC-0001 Orden de compra: ...").</summary>
+    internal static string? OcNumeroDeTitulo(string? titulo)
+    {
+        if (string.IsNullOrWhiteSpace(titulo)) { return null; }
+        var i = titulo.IndexOf(" Orden de compra", StringComparison.OrdinalIgnoreCase);
+        return i > 0 ? titulo[..i].Trim() : null;
+    }
+
+    public async Task<IReadOnlyList<decimal>> CalcularFletesOcAsync(IReadOnlyList<OcFleteConsulta> lineas, CancellationToken ct = default)
+        => await FletesDeLineasAsync((lineas ?? Array.Empty<OcFleteConsulta>())
+            .Select(l => new OcFleteLinea(ClaveProducto(l.ItemId, l.Descripcion), l.ProveedorId, l.Precio, l.Cantidad)).ToList(), ct);
+
+    // Punto #4: flete por linea de la Orden de compra, resuelto desde las ofertas del proveedor (ver OcFletes).
+    private async Task<IReadOnlyList<decimal>> FletesDeLineasAsync(IReadOnlyList<OcFleteLinea> lineas, CancellationToken ct)
+    {
+        if (lineas.Count == 0) { return Array.Empty<decimal>(); }
+        var fletes = await _config.GetCotizacionFletesAsync(ct);
+        if (fletes.Count == 0) { return new decimal[lineas.Count]; }
+        var claves = lineas.Select(l => l.Clave).Distinct().ToList();
+        var provs = lineas.Select(l => l.ProveedorId).Distinct().ToList();
+        var ofertas = (await _db.RequerimientoCotizaciones.AsNoTracking()
+                .Where(c => claves.Contains(c.ClaveProducto) && provs.Contains(c.ProveedorId) && c.PrecioUnitario > 0m)
+                .Select(c => new { c.Id, c.ClaveProducto, c.ProveedorId, c.PrecioUnitario, c.FechaCotizacion, c.CreatedAt })
+                .ToListAsync(ct))
+            .Select(c => new OcFleteOferta(c.Id, c.ClaveProducto, c.ProveedorId, c.PrecioUnitario, c.FechaCotizacion ?? c.CreatedAt))
+            .ToList();
+        return OcFletes.Asignar(lineas, ofertas, fletes);
     }
 
     public async Task<IReadOnlyList<ProveedorContactoItemDto>> ListContactosAsync(Guid proveedorId, CancellationToken ct = default)

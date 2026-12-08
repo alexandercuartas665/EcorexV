@@ -38,6 +38,14 @@ public interface IWhatsAppConnectorService
     Task<int> ApplyWebhookToConnectedLinesAsync(Guid actorUserId, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// (Re)aplica el webhook vigente (eventos actuales) a UNA linea Evolution. Idempotente; false si no aplica
+    /// (no es Evolution, no hay webhook o servidor configurado, o Evolution rechazo). Lo usa el estudio de
+    /// contenido antes de publicar un estado para que la linea reporte sus vistas (ADR-0219).
+    /// </summary>
+    Task<bool> EnsureEvolutionWebhookAsync(Guid lineId, CancellationToken cancellationToken = default)
+        => Task.FromResult(false);
+
+    /// <summary>
     /// Envia un mensaje de prueba desde la linea a un numero (con codigo de pais). Si se pasa remoteJid
     /// (jid completo del contacto, con @s.whatsapp.net o @lid), se usa como destino; si no, se reconstruye
     /// desde los digitos. Imprescindible para contactos por LID, cuyo numero no es un telefono real.

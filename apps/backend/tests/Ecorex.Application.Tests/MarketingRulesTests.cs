@@ -102,9 +102,13 @@ public sealed class MarketingRulesTests
     public async Task Publicador_SoloTexto_UnEstadoDeTexto()
     {
         var (pub, calls) = Publicador("https://app.ejemplo.com");
-        var r = await pub.PublishAsync(new MarketingPublishRequest(Guid.NewGuid(), MarketingChannel.WhatsAppEstado, Guid.NewGuid(),
+        var proxy = _lastProxy!;
+        var linea = Guid.NewGuid();
+        var r = await pub.PublishAsync(new MarketingPublishRequest(Guid.NewGuid(), MarketingChannel.WhatsAppEstado, linea,
             "Buenos dias", "#112233", Array.Empty<MarketingPublishItem>(), 0));
         Assert.True(r.Ok, r.Error);
+        // Antes de publicar, la linea se suscribe a los acuses (vistas del estado, ADR-0219).
+        Assert.Equal(new[] { linea }, proxy.WebhookEnsured);
         Assert.Equal(1, r.PartesPublicadas);
         var c = Assert.Single(calls);
         Assert.Equal("/message/sendStatus/{instance}", c.Path);
@@ -115,6 +119,43 @@ public sealed class MarketingRulesTests
         // Esta Evolution rechaza statusJidList vacio: para todos el campo va AUSENTE.
         Assert.False(c.Body.TryGetProperty("statusJidList", out _));
     }
+
+    [Fact]
+    public async Task Publicador_ConContactos_ListaPropiaConNumeroPropioPrimeroYSinGrupos()
+    {
+        const string contactos = """
+            [{"remoteJid":"573001112233@s.whatsapp.net"},{"remoteJid":"120363000000000001@g.us"},
+             {"remoteJid":"status@broadcast"},{"remoteJid":"13135550002@bot"},{"remoteJid":"143890195693574@lid"},
+             {"remoteJid":"573217626882@s.whatsapp.net"},{"remoteJid":"573001112233:12@s.whatsapp.net"},{"id":"573009998877@s.whatsapp.net"}]
+            """;
+        var (pub, calls) = Publicador("https://app.ejemplo.com", contactsJson: contactos,
+            instancesJson: """[{"name":"x","ownerJid":"573217626882@s.whatsapp.net"}]""");
+        var r = await pub.PublishAsync(new MarketingPublishRequest(Guid.NewGuid(), MarketingChannel.WhatsAppEstado, Guid.NewGuid(),
+            "Hola", null, Array.Empty<MarketingPublishItem>(), 0));
+        Assert.True(r.Ok, r.Error);
+        var c = Assert.Single(calls);
+        Assert.False(c.Body.GetProperty("allContacts").GetBoolean());
+        var lista = c.Body.GetProperty("statusJidList").EnumerateArray().Select(e => e.GetString()).ToList();
+        Assert.Equal(new[]
+        {
+            "573217626882@s.whatsapp.net", // propio primero (cae en el primer lote de Evolution)
+            "573001112233@s.whatsapp.net",
+            "143890195693574@lid",
+            "573009998877@s.whatsapp.net"
+        }, lista);
+    }
+
+    [Theory]
+    [InlineData("573001112233@s.whatsapp.net", "573001112233@s.whatsapp.net")]
+    [InlineData("573001112233:68@S.WHATSAPP.NET", "573001112233@s.whatsapp.net")]
+    [InlineData("143890195693574:1@lid", "143890195693574@lid")]
+    [InlineData("120363000000000001@g.us", null)]
+    [InlineData("status@broadcast", null)]
+    [InlineData("13135550002@bot", null)]
+    [InlineData("573001112233", null)]
+    [InlineData("", null)]
+    public void Audiencia_NormalizaSoloPersonas(string jid, string? esperado)
+        => Assert.Equal(esperado, WhatsAppStatusAudience.NormalizePersonJid(jid));
 
     [Fact]
     public async Task Publicador_Medios_UnEstadoPorMedioYTextoEnElPrimero()
@@ -142,6 +183,7 @@ public sealed class MarketingRulesTests
     public async Task Publicador_ReanudaDesdeLaParteSiguienteYReportaFallaParcial()
     {
         var (pub, calls) = Publicador("https://app.ejemplo.com", failOnCall: 2);
+        var proxy = _lastProxy!;
         var medios = Enumerable.Range(0, 3).Select(i => new MarketingPublishItem(MarketingAssetKind.Imagen, Guid.NewGuid(), $"{i}.jpg", "image/jpeg", 10)).ToList();
         // Ya habia salido la parte 1: arranca en la 2; la 2 sale y la 3 falla.
         var r = await pub.PublishAsync(new MarketingPublishRequest(Guid.NewGuid(), MarketingChannel.WhatsAppEstado, Guid.NewGuid(), "x", null, medios, 1));
@@ -150,6 +192,7 @@ public sealed class MarketingRulesTests
         Assert.Contains("Parte 3 de 3", r.Error);
         Assert.Equal(2, calls.Count);
         Assert.Equal(string.Empty, calls[0].Body.GetProperty("caption").GetString()); // el texto iba en la parte 1
+        Assert.Empty(proxy.WebhookEnsured); // al reanudar ya se habia suscrito
     }
 
     [Fact]
@@ -165,13 +208,20 @@ public sealed class MarketingRulesTests
 
     private sealed record Call(string Path, JsonElement Body);
 
-    private static (WhatsAppStatusPublisher Pub, List<Call> Calls) Publicador(string? baseUrl, int failOnCall = 0)
+    private static ConnectorProxy? _lastProxy;
+
+    private static (WhatsAppStatusPublisher Pub, List<Call> Calls) Publicador(string? baseUrl, int failOnCall = 0,
+        string contactsJson = "[]", string instancesJson = "[]")
     {
         var calls = new List<Call>();
         var connector = DispatchProxy.Create<IWhatsAppConnectorService, ConnectorProxy>();
         var proxy = (ConnectorProxy)(object)connector;
+        _lastProxy = proxy;
         proxy.OnEvolutionCall = (path, body) =>
         {
+            // Lecturas de audiencia (contactos + numero propio): no cuentan como publicaciones.
+            if (path.StartsWith("/chat/findContacts/", StringComparison.Ordinal)) { return new EvolutionRawResult(true, 200, contactsJson, null, null); }
+            if (path.StartsWith("/instance/fetchInstances", StringComparison.Ordinal)) { return new EvolutionRawResult(true, 200, instancesJson, null, null); }
             calls.Add(new Call(path, JsonSerializer.SerializeToElement(body)));
             return calls.Count == failOnCall
                 ? new EvolutionRawResult(false, 500, "boom", null, null)
@@ -185,8 +235,16 @@ public sealed class MarketingRulesTests
     {
         public Func<string, object?, EvolutionRawResult>? OnEvolutionCall { get; set; }
 
+        /// <summary>Lineas a las que se re-aplico el webhook (vistas de estados, ADR-0219).</summary>
+        public List<Guid> WebhookEnsured { get; } = new();
+
         protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
         {
+            if (targetMethod?.Name == nameof(IWhatsAppConnectorService.EnsureEvolutionWebhookAsync) && args is not null)
+            {
+                WebhookEnsured.Add((Guid)args[0]!);
+                return Task.FromResult(true);
+            }
             if (targetMethod?.Name == nameof(IWhatsAppConnectorService.EvolutionCallAsync) && args is not null)
             {
                 return Task.FromResult(OnEvolutionCall!((string)args[2]!, args[3]));

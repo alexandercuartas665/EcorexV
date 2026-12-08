@@ -39,6 +39,23 @@ public sealed class NotificationChannelSender : INotificationChannelSender
         catch { return false; }
     }
 
+    public async Task<bool> SendEmailWithAttachmentsAsync(string toEmail, string subject, string htmlBody,
+        IReadOnlyList<EmailAttachment>? attachments, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(toEmail)) { return false; }
+        try
+        {
+            var res = await _email.SendAsync(toEmail, subject, htmlBody, sender: null, attachments, cancellationToken);
+            if (!res.Ok) { _logger.LogWarning("Correo con adjuntos no enviado: {Error}", res.Error); }
+            return res.Ok;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Correo con adjuntos fallo.");
+            return false;
+        }
+    }
+
     public async Task<WhatsAppSendOutcome> SendWhatsAppTemplateAsync(Guid lineId, string phone, string templateName, string? language,
         IReadOnlyDictionary<string, string> tokens, Guid actorUserId,
         string? attachmentBase64 = null, string? attachmentMime = null, string? attachmentFileName = null,

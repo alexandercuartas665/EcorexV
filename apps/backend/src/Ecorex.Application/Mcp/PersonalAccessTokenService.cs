@@ -46,6 +46,15 @@ public interface IPersonalAccessTokenService
     Task<bool> RevokeAsync(Guid tenantUserId, Guid actorPlatformUserId, Guid tokenId, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Quita de la lista del usuario un token YA REVOCADO (soft-delete, auditado). false si no existe, no es suyo o
+    /// sigue activo: un token activo primero se revoca, para que eliminar nunca corte una conexion por sorpresa.
+    /// </summary>
+    Task<bool> DeleteRevokedAsync(Guid tenantUserId, Guid actorPlatformUserId, Guid tokenId, CancellationToken cancellationToken = default);
+
+    /// <summary>Quita de la lista TODOS los tokens revocados del usuario (soft-delete, auditado). Devuelve cuantos.</summary>
+    Task<int> DeleteAllRevokedAsync(Guid tenantUserId, Guid actorPlatformUserId, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Resuelve un Bearer en claro a su actor. Es la UNICA lectura cross-tenant (por hash opaco). Exige
     /// token activo, del alcance pedido, personal (con TenantUserId), y usuario + tenant ACTIVOS.
     /// Marca LastUsedAt. null = no autorizado (401).
@@ -135,6 +144,36 @@ public sealed class PersonalAccessTokenService : IPersonalAccessTokenService
         return true;
     }
 
+    public async Task<bool> DeleteRevokedAsync(Guid tenantUserId, Guid actorPlatformUserId, Guid tokenId, CancellationToken cancellationToken = default)
+    {
+        var tok = await _db.TenantApiTokens.FirstOrDefaultAsync(
+            t => t.Id == tokenId && t.TenantUserId == tenantUserId && t.RevokedAt != null, cancellationToken);
+        if (tok is null) { return false; }
+        MarkDeleted(tok, tenantUserId, actorPlatformUserId);
+        await _db.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
+    public async Task<int> DeleteAllRevokedAsync(Guid tenantUserId, Guid actorPlatformUserId, CancellationToken cancellationToken = default)
+    {
+        var rows = await _db.TenantApiTokens
+            .Where(t => t.TenantUserId == tenantUserId && t.RevokedAt != null)
+            .ToListAsync(cancellationToken);
+        if (rows.Count == 0) { return 0; }
+        foreach (var tok in rows) { MarkDeleted(tok, tenantUserId, actorPlatformUserId); }
+        await _db.SaveChangesAsync(cancellationToken);
+        return rows.Count;
+    }
+
+    private void MarkDeleted(TenantApiToken tok, Guid tenantUserId, Guid actorPlatformUserId)
+    {
+        tok.IsDeleted = true;
+        tok.DeletedAt = DateTimeOffset.UtcNow;
+        tok.DeletedByTenantUserId = tenantUserId;
+        _audit.Write(actorPlatformUserId, "mcp.token.delete", nameof(TenantApiToken), tok.Id,
+            previousValue: null, newValue: new { tok.Name, tok.Scope }, tenantId: tok.TenantId, reason: AuditReason);
+    }
+
     public async Task<McpActor?> ResolveAsync(string plainToken, string scope, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(plainToken)) { return null; }
@@ -142,7 +181,7 @@ public sealed class PersonalAccessTokenService : IPersonalAccessTokenService
 
         // Unica lectura cross-tenant: por hash opaco (indice unico). Todo lo demas corre ya con el filtro global.
         var tok = await _db.TenantApiTokens.IgnoreQueryFilters()
-            .FirstOrDefaultAsync(t => t.TokenHash == hash && t.RevokedAt == null && t.Scope == scope && t.TenantUserId != null, cancellationToken);
+            .FirstOrDefaultAsync(t => t.TokenHash == hash && t.RevokedAt == null && !t.IsDeleted && t.Scope == scope && t.TenantUserId != null, cancellationToken);
         if (tok is null) { return null; }
 
         var user = await _db.TenantUsers.IgnoreQueryFilters().AsNoTracking()

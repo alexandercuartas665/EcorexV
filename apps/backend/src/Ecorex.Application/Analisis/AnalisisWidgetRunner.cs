@@ -97,6 +97,9 @@ public sealed class AnalisisWidgetRunner : IAnalisisWidgetRunner
                 ctx = ctx with { TenantZone = await _zona.ObtenerAsync(ct) };
             }
 
+            // Rango relativo de la hoja ("ultimos 7 dias"): se fija contra el dia de HOY en la zona del tenant.
+            hoja = hoja?.Resuelta(AnalisisFechas.Hoy(_reloj.GetUtcNow(), ctx.TenantZone));
+
             // Ola 7c: las selecciones por clic de OTROS widgets de la hoja filtran este.
             var extras = new FiltrosExtra(hoja, contexto, widget.ContextBindingsJson, cruces, widget.Id, ctx.TenantZone);
 
@@ -263,6 +266,9 @@ public sealed class AnalisisWidgetRunner : IAnalisisWidgetRunner
                 ctx = ctx with { TenantZone = await _zona.ObtenerAsync(ct) };
             }
 
+            // Rango relativo de la hoja ("ultimos 7 dias"): se fija contra el dia de HOY en la zona del tenant.
+            hoja = hoja?.Resuelta(AnalisisFechas.Hoy(_reloj.GetUtcNow(), ctx.TenantZone));
+
             var spec = AnalisisCruce.AdmiteSeleccion(widget) ? AnalisisJson.DeserializeSpec(widget.SpecJson) : null;
             if (spec is null || _catalog is null || condiciones.Count == 0)
             {
@@ -400,6 +406,15 @@ public sealed class AnalisisWidgetRunner : IAnalisisWidgetRunner
     private async Task<decimal?> AgregarSinGrupoAsync(ReportQuerySpec spec, ReportContext ctx, CancellationToken ct)
     {
         var agg = spec.Aggregates[0];
+
+        // Contenedor: el total se calcula EN LA BD sobre todas las filas (v0.16.451), sin el tope de los listados.
+        if (ContainerReportReader.Handles(spec.SourceKey) && spec.Lookups is not { Count: > 0 })
+        {
+            var total = await _data.QueryAsync(spec with { GroupBy = Array.Empty<string>(), Sort = Array.Empty<ReportSort>(), GroupPeriod = null }, ctx, ct);
+            var valor = total.RowCount > 0 && total.Rows[0].Count > 0 ? InMemoryReportEngine.ToDecimal(total.Rows[0][0]) : null;
+            return valor ?? (agg.Function is ReportAggregateFunction.Sum or ReportAggregateFunction.Count ? 0m : null);
+        }
+
         var campo = agg.Function == ReportAggregateFunction.Count || string.IsNullOrWhiteSpace(agg.FieldKey)
             ? await CampoCualquieraAsync(spec, ct)
             : agg.FieldKey;

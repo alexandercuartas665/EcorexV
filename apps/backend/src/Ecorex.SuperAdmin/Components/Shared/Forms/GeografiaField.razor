@@ -51,6 +51,12 @@
     private string _departamento = "";
     private string _ciudad = "";
     private string? _lastEmitted;
+    // Ultimo Value ENTRANTE ya hidratado (inicial = "no visto"). Sin esto, un valor que llega de afuera
+    // (prellenado, CONVERTIR_A_FORMULARIO, respuesta guardada) nunca coincide con _lastEmitted y cada re-render
+    // del padre volvia a consultar municipios; dos consultas solapadas tumbaban el circuito.
+    private string? _lastValueSeen = "\u0000";
+    // Turno de la ultima hidratacion: si llega otra mientras esperamos la BD, el resultado viejo se descarta.
+    private int _hydrateSeq;
 
     protected override async Task OnInitializedAsync()
         => _departamentos = await CiudadesSvc.ListDepartamentosAsync();
@@ -58,23 +64,34 @@
     protected override async Task OnParametersSetAsync()
     {
         // Solo re-hidrata desde Value si el cambio viene de AFUERA (autollenado/regla), no de
-        // nuestra propia emision, para no pisar lo que el usuario esta eligiendo.
-        if (Value == _lastEmitted) { return; }
+        // nuestra propia emision, para no pisar lo que el usuario esta eligiendo; y una sola vez por valor.
+        if (Value == _lastEmitted || Value == _lastValueSeen) { return; }
+        _lastValueSeen = Value; // ANTES del await: un re-render concurrente con el mismo Value sale arriba
+        var seq = ++_hydrateSeq;
         var (dep, ciu) = Parse(Value);
         _departamento = dep;
         _ciudad = ciu;
-        _municipios = string.IsNullOrEmpty(_departamento)
+        var municipios = string.IsNullOrEmpty(dep)
             ? Array.Empty<string>()
-            : await CiudadesSvc.ListMunicipiosAsync(_departamento);
+            : await CiudadesSvc.ListMunicipiosAsync(dep);
+        if (seq == _hydrateSeq)
+        {
+            _municipios = municipios;
+        }
     }
 
     private async Task OnDepartamentoChanged(ChangeEventArgs e)
     {
         _departamento = e.Value?.ToString() ?? "";
         _ciudad = "";
-        _municipios = string.IsNullOrEmpty(_departamento)
+        var seq = ++_hydrateSeq;
+        var municipios = string.IsNullOrEmpty(_departamento)
             ? Array.Empty<string>()
             : await CiudadesSvc.ListMunicipiosAsync(_departamento);
+        if (seq == _hydrateSeq)
+        {
+            _municipios = municipios;
+        }
         await EmitAsync();
     }
 
@@ -97,6 +114,7 @@
             payload = JsonSerializer.Serialize(new GeoValue(Pais, _departamento, _ciudad));
         }
         _lastEmitted = payload;
+        _lastValueSeen = payload; // lo que emitimos ya esta hidratado: no re-consultar cuando vuelva como Value
         await ValueChanged.InvokeAsync(payload);
     }
 

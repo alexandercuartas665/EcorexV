@@ -210,6 +210,12 @@ public class ImportProcess : TenantEntity
     /// "ejecutar ahora"). La barre <c>ImportClassifyWorker</c> y la limpia al tomarla. null = nada pendiente.
     /// </summary>
     public DateTimeOffset? ClassifyRequestedAt { get; set; }
+
+    /// <summary>
+    /// ADR-0226: "Avisar al terminar" (JSON <c>ImportNotifyConfig</c>: canal, cuando, destinatarios, texto con tokens
+    /// de la corrida). null = la programacion no avisa.
+    /// </summary>
+    public string? NotifyJson { get; set; }
 }
 
 /// <summary>
@@ -258,4 +264,7 @@ public class ImportRun : TenantEntity
 
     /// <summary>El porque, en cristiano, para el operador. En error, el mensaje del fallo.</summary>
     public string? Detail { get; set; }
+
+    /// <summary>ADR-0226: cuando se proceso el aviso de fin de corrida (enviado o descartado). Un aviso por corrida.</summary>
+    public DateTimeOffset? NotifiedAt { get; set; }
 }

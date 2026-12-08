@@ -362,6 +362,13 @@
                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
                                     <span>En este estado:</span> <strong>@AbUi.TimeInColumn(enColumnaDesde)</strong>
                                 </div>
+                                @if (!string.IsNullOrWhiteSpace(c.CloseReason))
+                                {
+                                    <div class="ab-card-closereason @AbUi.CloseReasonTone(c.CloseReason)" title="Concepto de cierre">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                                        @c.CloseReason
+                                    </div>
+                                }
                             </div>
                         }
                         <button class="ab-addtask" @onclick="@(() => OpenWizardOnBoardAsync(column.Id))">

@@ -80,14 +80,14 @@ public abstract class InicioStatsServiceTestsBase
         var r = await new InicioStatsService(ctx).GetAsync(s.MeId, canSeeRestricted: false, Bogota, now);
 
         Assert.Equal(2, r.Equipo.Activas);
-        Assert.Equal(2, r.Equipo.Cerradas7Dias);
+        Assert.Equal(2, r.Equipo.CerradasRango);
         Assert.Contains(new InicioBoardCountDto(InicioStatsCalculator.OtrosTableros, 1), r.Equipo.ActivasPorTablero);
         Assert.DoesNotContain(r.Equipo.ActivasPorTablero, x => x.Board == "Gerencia");
         Assert.Equal(new[] { new InicioBoardCountDto("Ventas", 2) }, r.Equipo.CerradasPorTablero);
 
         Assert.NotNull(r.Mio);
         Assert.Equal(1, r.Mio!.Activas);
-        Assert.Equal(1, r.Mio.Cerradas7Dias);
+        Assert.Equal(1, r.Mio.CerradasRango);
         Assert.Equal(new[] { new InicioBoardCountDto("Ventas", 1) }, r.Mio.ActivasPorTablero);
 
         // Owner/Admin: el restringido aparece con su nombre.

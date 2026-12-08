@@ -51,6 +51,8 @@ public static class DependencyInjection
         services.AddScoped<Workflows.INotifyTokenResolver, Workflows.NotifyTokenResolver>();
         services.AddScoped<Workflows.INodeNotifyService, Workflows.NodeNotifyService>();
         services.AddScoped<Workflows.IWorkflowDecisionLinkService, Workflows.WorkflowDecisionLinkService>();
+        services.AddScoped<Requerimientos.IRfqPortalService, Requerimientos.RfqPortalService>();
+        services.AddScoped<Requerimientos.IOcPortalService, Requerimientos.OcPortalService>();   // portal /orden/{token} de la Orden de compra
         services.AddScoped<Tenancy.IPipelineService, Tenancy.PipelineService>();
         services.AddScoped<Tenancy.ILeadService, Tenancy.LeadService>();
         services.AddScoped<Tenancy.IContactLoaderService, Tenancy.ContactLoaderService>();
@@ -134,6 +136,7 @@ public static class DependencyInjection
         // Motor de flujos BPMN (FASE 4, ADR-0014). El hook de reglas es el REAL del
         // RulesEngine (FASE 4 ola 3, ADR-0016): ejecuta las reglas autonomas del nodo.
         services.AddScoped<Workflows.IWorkflowEngine, Workflows.WorkflowEngine>();
+        services.AddScoped<Workflows.IWorkflowPostCommitQueue, Workflows.WorkflowPostCommitQueue>();  // trabajo de reglas tras el commit del flujo
         services.AddScoped<Workflows.IWorkflowRuleHook, Rules.WorkflowRuleHook>();
         // Salto de flujo -> tarea hija (ADR-0076): el motor lo resuelve perezosamente al alcanzar un fin con
         // JumpToDefinitionId (evita el ciclo de DI con TaskItemService).
@@ -198,7 +201,9 @@ public static class DependencyInjection
         services.AddScoped<Rules.IRuleVerb, Rules.Verbs.ConvertirAFormularioVerb>();
         services.AddScoped<Rules.IRuleVerb, Rules.Verbs.CargarFilasDesdeGrillaVerb>();   // FEATURE C: cargar filas de una grilla a otra
         services.AddScoped<Rules.IRuleVerb, Rules.Verbs.GenerarRequerimientosDesdeTablaVerb>();  // Capa 10: necesidad de compra por fila
-        services.AddScoped<Rules.IRuleVerb, Rules.Verbs.RegistrarRespuestaRfqVerb>();             // Capa 10 Ola C: respuesta del proveedor -> linea RFQ + comparador
+        services.AddScoped<Rules.IRuleVerb, Rules.Verbs.CotizarSegunMatrizVerb>();  // RFQ automatica a la matriz (1 por proveedor)
+        services.AddScoped<Rules.IRuleVerb, Rules.Verbs.RegistrarRespuestaRfqVerb>();
+        services.AddScoped<Rules.IRuleVerb, Rules.Verbs.RegistrarRecepcionOcVerb>();              // Orden de compra: recepcion por linea -> cierra lo recibido completo             // Capa 10 Ola C: respuesta del proveedor -> linea RFQ + comparador
         services.AddScoped<Rules.IRuleVerb, Rules.Verbs.DireccionarConciliadorVerb>();   // Conciliador: boton del form -> columna del renglon
         services.AddScoped<Rules.IRuleVerb, Rules.Verbs.CompletarPasoFlujoVerb>();        // Flujo: boton del form cierra el paso actual (con campos obligatorios opcionales)
         services.AddScoped<Rules.IRuleVerb, Rules.Verbs.ReiniciarFlujoTareaVerb>();       // Flujo: boton del form reinicia el ciclo reasignado al usuario de un campo (Rechazar/Redireccionar)
@@ -381,11 +386,17 @@ public static class DependencyInjection
         services.AddScoped<Tenancy.IContenedorClasificacionService, Tenancy.ContenedorClasificacionService>();
         // ADR-0202: modulo de Formacion (cursos, lecciones, asignaciones y avance).
         services.AddScoped<Formacion.IFormacionService, Formacion.FormacionService>();
+        // ADR-0225: modulo de Mantenimientos (equipos, estructuras configurables e historial).
+        services.AddScoped<Mantenimientos.IMantenimientoConfigService, Mantenimientos.MantenimientoConfigService>();
+        services.AddScoped<Mantenimientos.IMantenimientoService, Mantenimientos.MantenimientoService>();
+        services.AddScoped<Mantenimientos.IMttoProgramacionService, Mantenimientos.MantenimientoProgramacionService>();
+        services.AddScoped<Mantenimientos.IMttoProgramacionDispatcher, Mantenimientos.MttoProgramacionDispatcher>();
         // ADR-0202 ola 2: evaluacion final, certificado y reporte de avance (misma clase parcial).
         services.AddScoped<Formacion.IFormacionEvaluacionService, Formacion.FormacionService>();
         // ADR-0217: Marketing - Estudio de contenido (biblioteca, piezas, campanas y cola de publicacion por canal).
         services.AddScoped<Marketing.IMarketingService, Marketing.MarketingService>();
         services.AddScoped<Marketing.IMarketingPublishService, Marketing.MarketingPublishService>();
+        services.AddScoped<Marketing.IMarketingStatusViewRecorder, Marketing.MarketingStatusViewRecorder>();
         services.AddScoped<Marketing.IMarketingChannelPublisher, Marketing.WhatsAppStatusPublisher>();
         // ADR-0199: clasificacion con IA como paso de la importacion (la corre ImportClassifyWorker).
         services.AddScoped<DataContainers.IImportClassificationService, DataContainers.ImportClassificationService>();
@@ -440,6 +451,7 @@ public static class DependencyInjection
         services.AddScoped<Analisis.IAnalisisWidgetRunner, Analisis.AnalisisWidgetRunner>();
         services.AddScoped<Analisis.IAnalisisZonaHoraria, Analisis.AnalisisZonaHoraria>();
         services.AddScoped<Analisis.IAnalisisCompartirService, Analisis.AnalisisCompartirService>();
+        services.AddScoped<DataContainers.IImportProcessNotifyService, DataContainers.ImportProcessNotifyService>();
         services.AddScoped<Analisis.IAnalisisPortabilidad, Analisis.AnalisisPortabilidad>();
         services.AddScoped<Analisis.IAnalisisAnfitrionService, Analisis.AnalisisAnfitrionService>();
         services.AddScoped<Reporting.Sources.ContainerReportReader>();

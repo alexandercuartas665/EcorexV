@@ -66,7 +66,7 @@ public sealed class FormTemplateRenderService : IFormTemplateRenderService
 
         var questions = await _db.FormQuestions.IgnoreQueryFilters()
             .Where(q => q.DefinitionId == response.DefinitionId && q.TenantId == tenantId)
-            .Select(q => new { q.FieldCode, q.ControlType, q.Format, q.OptionsJson })
+            .Select(q => new { q.FieldCode, q.ControlType, q.Format, q.OptionsJson, q.SourceKind })
             .ToListAsync(cancellationToken);
 
         var template = templateId is Guid tid
@@ -93,11 +93,19 @@ public sealed class FormTemplateRenderService : IFormTemplateRenderService
             .Where(q => q.ControlType == FormControlType.Canvas)
             .ToDictionary(q => q.FieldCode, q => q.OptionsJson, StringComparer.OrdinalIgnoreCase);
         // Campos de eleccion: para imprimir la etiqueta (o "A, B" en multi) en vez del id/JSON crudo.
-        var fieldChoices = questions
+        // Los que toman sus valores de una fuente del sistema (usuarios, origenes de compra) guardan el ID y no
+        // traen opciones fijas: se les arman opciones sinteticas id -> nombre (FormSourceLabels).
+        var choiceQuestions = questions
             .Where(q => q.ControlType is FormControlType.Select or FormControlType.Radio or FormControlType.MultiCheck)
-            .ToDictionary(
+            .ToList();
+        var sourceLabels = await FormSourceLabels.LoadAsync(_db, tenantId,
+            choiceQuestions.Select(q => q.SourceKind), cancellationToken);
+        var fieldChoices = choiceQuestions.ToDictionary(
                 q => q.FieldCode,
-                q => (q.OptionsJson, IsMulti: q.ControlType == FormControlType.MultiCheck),
+                q => (OptionsJson: sourceLabels.TryGetValue(q.SourceKind, out var labels)
+                        ? FormSourceLabels.ToOptionsJson(labels)
+                        : q.OptionsJson,
+                      IsMulti: q.ControlType == FormControlType.MultiCheck),
                 StringComparer.OrdinalIgnoreCase);
 
         var fecha = (response.TransactionDate ?? response.SubmittedAt ?? response.CreatedAt).ToLocalTime();
@@ -515,8 +523,10 @@ public static class FormTemplateMerge
         var opts = FormFieldValidator.ParseOptions(optionsJson);
         if (isMulti)
         {
-            return string.Join(", ", FormFieldValidator.ParseMultiValues(raw)
-                .Select(id => opts.FirstOrDefault(o => string.Equals(o.Id, id, StringComparison.Ordinal))?.Label ?? id));
+            // El valor multiple suele ser un arreglo JSON, pero algunos origenes lo guardan plano ("id" o
+            // "id1,id2"): ParseMultiValues lo descartaba e imprimia vacio. SplitValues acepta ambos.
+            return string.Join(", ", FormSourceLabels.SplitValues(raw)
+                .Select(id => opts.FirstOrDefault(o => string.Equals(o.Id, id, StringComparison.OrdinalIgnoreCase))?.Label ?? id));
         }
         return opts.FirstOrDefault(o => string.Equals(o.Id, raw, StringComparison.Ordinal))?.Label ?? raw;
     }

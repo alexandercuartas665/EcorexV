@@ -1,0 +1,19 @@
+@* Recorrido de una programacion de mantenimiento (ADR-0225, ola 2): fecha -> flujo del concepto -> tablero ->
+   responsable. Es el mismo para todos los mantenimientos: lo define el concepto configurado en el modulo. *@
+@using Ecorex.Application.Mantenimientos
+
+<div class="pipe">
+    <div class="pipe-n"><span class="ic">@MttoSvg.I("calendar")</span><b>Programaci&oacute;n</b><small>Llega la fecha (menos la anticipaci&oacute;n)</small></div>
+    <span class="pipe-a"></span>
+    <div class="pipe-n"><span class="ic">@MttoSvg.I("flow")</span><b>@(Concepto?.Flujo ?? (Concepto is null ? "Sin configurar" : "Sin flujo"))</b><small>@(Concepto is null ? "Concepto de mantenimientos" : "Flujo de proceso \u00b7 " + Concepto.Nombre)</small></div>
+    <span class="pipe-a"></span>
+    <div class="pipe-n"><span class="ic">@MttoSvg.I("board")</span><b>@(Concepto?.Tablero ?? "Sin tablero")</b><small>@(Concepto?.Columna is string col ? "La actividad cae en \u201c" + col + "\u201d" : "La actividad cae en el tablero")</small></div>
+    <span class="pipe-a"></span>
+    <div class="pipe-n"><span class="ic">@MttoSvg.I(Fijo ? "user" : "users")</span><b>@Responsable</b><small>@(Fijo ? "Queda asignada" : "Asigna al t\u00e9cnico en el tablero")</small></div>
+</div>
+
+@code {
+    [Parameter] public MttoConceptoDto? Concepto { get; set; }
+    [Parameter] public string Responsable { get; set; } = "Coordinador";
+    [Parameter] public bool Fijo { get; set; }
+}

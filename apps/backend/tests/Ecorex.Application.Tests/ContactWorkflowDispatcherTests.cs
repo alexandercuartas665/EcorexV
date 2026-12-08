@@ -205,6 +205,7 @@ public class ContactWorkflowDispatcherTests
         public DbSet<Ecorex.Domain.Entities.RequerimientoFieldValue> RequerimientoFieldValues => throw new NotSupportedException();
         public DbSet<Ecorex.Domain.Entities.RequerimientoRfq> RequerimientoRfqs => throw new NotSupportedException();
         public DbSet<Ecorex.Domain.Entities.RequerimientoRfqLinea> RequerimientoRfqLineas => throw new NotSupportedException();
+        public DbSet<Ecorex.Domain.Entities.RequerimientoRfqToken> RequerimientoRfqTokens => throw new NotSupportedException();
         public DbSet<Tenant> Tenants => inner.Tenants;
         public DbSet<Tercero> Terceros => inner.Terceros;
         public DbSet<TerceroFiltro> TerceroFiltros => inner.TerceroFiltros;

@@ -12,17 +12,23 @@
         if (f is null) { continue; }
         var v = ValOf(k);
         var active = ConciliacionQuickFilters.IsActive(v, f);
+        @* Con el panel ABIERTO el chip muestra lo que tenia al abrirlo: si se re-pintara con cada seleccion se
+           ensancharia, la barra saltaria de linea y el panel se moveria bajo el cursor (el siguiente clic caia
+           en otro valor). Al cerrar se actualiza. *@
+        var frozen = _open == k;
+        var showActive = frozen ? _frozenActive : active;
+        var summary = frozen ? _frozenSummary : (active ? ConciliacionQuickFilters.Summary(v!, f) : "");
         <div class="qf-dd">
             <div class="qf-chip @(active ? "on" : "")">
                 <button class="qf-chip-main" @onclick="() => Toggle(k)" title="@f.Label">
-                    <span class="qf-lbl">@f.Label@(active ? ":" : "")</span>
-                    @if (active)
+                    <span class="qf-lbl">@f.Label@(showActive ? ":" : "")</span>
+                    @if (showActive)
                     {
-                        <span class="qf-val">@ConciliacionQuickFilters.Summary(v!, f)</span>
+                        <span class="qf-val">@summary</span>
                     }
                     <span class="qf-caret">&#9662;</span>
                 </button>
-                @if (active)
+                @if (showActive)
                 {
                     <button class="qf-x" title="Quitar este filtro" @onclick="() => ClearAsync(k)">&times;</button>
                 }
@@ -31,7 +37,7 @@
             @if (_open == k)
             {
                 <div class="qf-overlay" @onclick="Close"></div>
-                <div class="qf-panel">
+                <div class="qf-panel" @ref="_panelRef">
                     <div class="qf-title">@f.Label</div>
                     @switch (f.Type)
                     {
@@ -39,7 +45,7 @@
                             var sel = v?.Sel ?? new List<string>();
                             var shown = _distinct.Where(d => string.IsNullOrEmpty(_search)
                                 || (d.Length > 0 && d.Contains(_search, StringComparison.OrdinalIgnoreCase))).Take(200).ToList();
-                            <input class="qf-in" placeholder="Buscar valor o escribir texto..." @bind="_search" @bind:event="oninput" />
+                            <input class="qf-in" placeholder="Buscar valor o escribir texto..." @bind="_search" @bind:event="oninput" @ref="_searchRef" />
                             @if (!string.IsNullOrWhiteSpace(_search))
                             {
                                 <button class="qf-item qf-contains" @onclick="() => SetContainsAsync(k)">Que contenga &ldquo;@_search&rdquo;</button>
@@ -101,7 +107,7 @@
         @if (_open == CfgKey)
         {
             <div class="qf-overlay" @onclick="Close"></div>
-            <div class="qf-panel qf-panel-cfg">
+            <div class="qf-panel qf-panel-cfg" @ref="_panelRef">
                 <div class="qf-title">Filtros r&aacute;pidos &middot; marca los que quieres ver en la barra</div>
                 @if (UsingTenantDefault && HasTenantDefault)
                 {
@@ -177,6 +183,38 @@
     private bool _savingDefault;
     private bool _savedDefault;
 
+    // Estado del chip congelado mientras su panel esta abierto (ver el comentario del markup).
+    private bool _frozenActive;
+    private string _frozenSummary = "";
+
+    // Recien abierto: tras pintar, se acomoda el panel dentro de la pantalla y se enfoca el buscador.
+    private bool _justOpened;
+    private ElementReference _panelRef;
+    private ElementReference _searchRef;
+
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Se re-acomoda en CADA pintado con un panel abierto (no solo al abrir): anclar/desanclar campos con el
+        // panel de configuracion abierto cambia el largo de la barra y mueve el boton "+" (incluso de linea).
+        if (_open is null) { return; }
+        var focus = _justOpened;
+        _justOpened = false;
+        try
+        {
+            await JS.InvokeVoidAsync("ecorexQf.fit", _panelRef);
+            if (focus && _open != CfgKey && FieldOf(_open) is { Type: FilterFieldType.Text })
+            {
+                await _searchRef.FocusAsync();
+            }
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException or TaskCanceledException)
+        {
+            // Cosmetico: si el JS no esta (cache vieja) el panel funciona igual, solo sin acomodo/foco.
+        }
+    }
+
     private FilterField? FieldOf(string key) => AllFields.FirstOrDefault(f => f.Key == key);
     private QuickVal? ValOf(string key) => Values.TryGetValue(key, out var v) ? v : null;
     private QuickVal Ensure(string key)
@@ -191,7 +229,12 @@
         _open = key;
         _search = "";
         _savedDefault = false;
-        if (key != CfgKey && FieldOf(key) is { Type: FilterFieldType.Text })
+        _justOpened = true;
+        var f = key == CfgKey ? null : FieldOf(key);
+        var v = ValOf(key);
+        _frozenActive = f is not null && ConciliacionQuickFilters.IsActive(v, f);
+        _frozenSummary = _frozenActive ? ConciliacionQuickFilters.Summary(v!, f!) : "";
+        if (f is { Type: FilterFieldType.Text })
         {
             _distinct = DistinctOf(key).ToList();
         }

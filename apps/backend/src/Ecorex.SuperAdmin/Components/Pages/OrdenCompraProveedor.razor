@@ -1,0 +1,204 @@
+@page "/orden/{Token}"
+@layout EmptyLayout
+@attribute [AllowAnonymous]
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@using System.Globalization
+@using Ecorex.Application.Requerimientos
+@using Ecorex.SuperAdmin.Auth
+@inject IOcPortalService Portal
+@inject ILogger<OrdenCompraProveedor> Log
+
+@* PORTAL DE LA ORDEN DE COMPRA del proveedor (publico, SIN policy): el acceso lo gobierna el token opaco del enlace
+   que le envia el paso del flujo de Orden de compra ({oc.enlace}). ValidarAsync es el UNICO punto cross-tenant;
+   despues todo corre con el tenant del token fijado como ambient. El proveedor ve la orden, descarga el PDF y
+   CONFIRMA el pedido con su fecha estimada de entrega (queda en la bitacora de la tarea). Mismo lenguaje visual
+   del portal de cotizacion (/cotizar). *@
+
+<PageTitle>Orden de compra - ECOREX</PageTitle>
+
+<div class="oc-page">
+@if (_loading)
+{
+    <div class="oc-state"><p>Validando enlace...</p></div>
+}
+else if (_v is null)
+{
+    <div class="oc-state">
+        <div class="oc-ico off">&times;</div>
+        <h2>Este enlace no est&aacute; disponible.</h2>
+        <p>El enlace no es v&aacute;lido o venci&oacute;. Contacta a quien te lo comparti&oacute;.</p>
+    </div>
+}
+else
+{
+    <header class="oc-hero">
+        <div class="oc-top">
+            <div class="oc-org"><i>@Iniciales(_v.Empresa)</i><div><b>@_v.Empresa</b><small>Compras@(string.IsNullOrWhiteSpace(_v.ComprasContacto) ? "" : " \u00b7 " + _v.ComprasContacto)</small></div></div>
+            @if (_v.PdfResponseId is Guid rid)
+            {
+                <a class="oc-btn ghost" href="@($"/formularios/plantilla/{rid}/pdf" + (_v.PlantillaId is Guid pt ? $"?templateId={pt}" : ""))" target="_blank" rel="noopener">&#128196; Descargar PDF</a>
+            }
+        </div>
+        <div class="oc-eye">Orden de compra</div>
+        <h1>@_v.Numero &middot; @_v.Proveedor</h1>
+        <p>@_v.Empresa te env&iacute;a esta orden de compra. Rev&iacute;sala y confirma el pedido indicando tu fecha estimada de entrega.</p>
+        <div class="oc-chips">
+            @if (!string.IsNullOrWhiteSpace(_v.Fecha)) { <span class="oc-chip">Fecha @_v.Fecha</span> }
+            <span class="oc-chip">@_v.Lineas.Count @(_v.Lineas.Count == 1 ? "producto" : "productos")</span>
+            @if (!string.IsNullOrWhiteSpace(_v.EntregaDireccion)) { <span class="oc-chip">Entrega: @_v.EntregaDireccion</span> }
+        </div>
+    </header>
+
+    <div class="oc-shell">
+        <div class="oc-card">
+            <table class="oc-tbl">
+                <thead><tr><th>Producto</th><th class="r">Cantidad</th><th class="r">Precio</th><th class="r">Total</th><th>Entrega</th></tr></thead>
+                <tbody>
+                    @foreach (var l in _v.Lineas)
+                    {
+                        <tr>
+                            <td>@l.Descripcion</td>
+                            <td class="r">@l.Cantidad.ToString("#,##0.##", Co) @l.Unidad</td>
+                            <td class="r">@Money(l.Precio)</td>
+                            <td class="r"><b>@Money(l.Total)</b></td>
+                            <td>@(string.IsNullOrWhiteSpace(l.FechaEntrega) ? "-" : l.FechaEntrega)</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot><tr><td colspan="3" class="r">Total de la orden</td><td class="r"><b>@Money(_v.Total)</b></td><td></td></tr></tfoot>
+            </table>
+        </div>
+
+        <div class="oc-card">
+            @if (_v.Confirmacion is OcConfirmacion c && !_editar)
+            {
+                <div class="oc-done">
+                    <div class="oc-ico ok">&#10003;</div>
+                    <h2>Pedido confirmado</h2>
+                    <p>Confirmaste esta orden el @c.ConfirmadoEn.ToOffset(Bogota).ToString("yyyy-MM-dd HH:mm", Co)@(c.FechaEntrega is DateOnly f ? $" con entrega estimada el {f:yyyy-MM-dd}" : "").</p>
+                    @if (!string.IsNullOrWhiteSpace(c.Observacion)) { <p class="oc-obs">&ldquo;@c.Observacion&rdquo;</p> }
+                    <button class="oc-btn ghost" @onclick="() => _editar = true">Actualizar confirmaci&oacute;n</button>
+                </div>
+            }
+            else
+            {
+                <h2 class="oc-h2">Confirmar pedido</h2>
+                <div class="oc-grid">
+                    <label class="oc-fld">Fecha estimada de entrega
+                        <input type="date" class="oc-in" @bind="_fecha" />
+                    </label>
+                    <label class="oc-fld">Observaci&oacute;n (opcional)
+                        <textarea class="oc-in" rows="3" maxlength="1000" placeholder="Ej. despachamos en dos entregas; la segunda el viernes." @bind="_obs"></textarea>
+                    </label>
+                </div>
+                @if (_error is not null) { <div class="oc-err">@_error</div> }
+                <div class="oc-actions">
+                    <button class="oc-btn primary" disabled="@_busy" @onclick="ConfirmarAsync">@(_busy ? "Enviando..." : "Confirmar pedido")</button>
+                </div>
+            }
+        </div>
+    </div>
+}
+</div>
+
+<style>
+.oc-page{--primary:oklch(0.55 0.22 285);--primary-soft:oklch(0.96 0.025 285);--ok:#16a34a;--ok-soft:#E7F7EE;--bad:#E11D48;--bad-soft:#FDE8EF;--ink:#1B1B1E;--ink2:#5C5C66;--ink3:#A2A2AC;--line:rgba(20,20,25,.07);--line2:rgba(20,20,25,.12);
+  min-height:100vh;background:#F4F6FB;color:var(--ink);font-family:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:40px}
+.oc-page *{box-sizing:border-box}
+.oc-page button,.oc-page input,.oc-page textarea{font:inherit;color:inherit}
+.oc-state,.oc-done{text-align:center;padding:40px 16px;max-width:520px;margin:0 auto}
+.oc-state h2,.oc-done h2{margin:0 0 6px}.oc-state p,.oc-done p{color:var(--ink2);line-height:1.55;font-size:14px}
+.oc-ico{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;margin:0 auto 12px;font-size:28px;font-weight:800}
+.oc-ico.ok{background:var(--ok-soft);color:var(--ok)}.oc-ico.off{background:var(--bad-soft);color:var(--bad)}
+.oc-obs{font-style:italic}
+.oc-hero{max-width:960px;margin:0 auto;padding:24px 24px 6px}
+.oc-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.oc-org{display:flex;align-items:center;gap:10px}
+.oc-org i{width:38px;height:38px;border-radius:12px;background:#1B1B1E;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px;flex:none}
+.oc-org b{display:block;font-size:14px}.oc-org small{color:var(--ink3);font-size:11.5px}
+.oc-eye{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--primary)}
+.oc-hero h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:7px 0 6px}
+.oc-hero p{color:var(--ink2);font-size:14px;max-width:720px;margin:0;line-height:1.5}
+.oc-chips{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.oc-chip{font-size:11px;font-weight:700;color:var(--ink2);background:#F2F2F3;border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.oc-shell{max-width:960px;margin:14px auto 0;padding:0 24px;display:flex;flex-direction:column;gap:14px}
+.oc-card{border:1px solid var(--line2);border-radius:16px;background:#fff;box-shadow:0 12px 35px rgba(26,38,70,.08);padding:18px 20px;overflow-x:auto}
+.oc-tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.oc-tbl th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line2)}
+.oc-tbl td{padding:10px;border-bottom:1px solid var(--line)}
+.oc-tbl tfoot td{border-bottom:none;padding-top:12px}
+.oc-tbl .r{text-align:right;white-space:nowrap}
+.oc-h2{font-size:1.15rem;font-weight:800;margin:0 0 12px}
+.oc-grid{display:grid;grid-template-columns:220px 1fr;gap:14px}
+.oc-fld{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:600}
+.oc-in{border:1px solid var(--line2);border-radius:10px;background:#fff;padding:10px 12px;font-size:14px;outline:none;width:100%}
+.oc-in:focus{border-color:#7778ed;box-shadow:0 0 0 3px rgba(119,120,237,.2)}
+.oc-actions{display:flex;justify-content:flex-end;margin-top:12px}
+.oc-btn{border-radius:10px;padding:10px 16px;font-weight:700;font-size:13.5px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.oc-btn.primary{background:linear-gradient(135deg,oklch(0.6 0.22 285),oklch(0.45 0.24 290));color:#fff;border:none}
+.oc-btn.primary:disabled{opacity:.6;cursor:default}
+.oc-btn.ghost{background:#fff;border:1px solid var(--line2);color:var(--ink)}
+.oc-err{color:var(--bad);font-size:13px;margin-top:8px}
+@@media (max-width:640px){.oc-grid{grid-template-columns:1fr}.oc-hero h1{font-size:21px}}
+</style>
+
+@code {
+    [Parameter] public string Token { get; set; } = "";
+
+    private static readonly TimeSpan Bogota = TimeSpan.FromHours(-5);
+    private static readonly CultureInfo Co = CultureInfo.GetCultureInfo("es-CO");
+
+    private OcPortalAcceso? _acc;
+    private OcPortalVista? _v;
+    private bool _loading = true, _busy, _editar;
+    private DateTime? _fecha;
+    private string? _obs;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _acc = await Portal.ValidarAsync(Token);
+            if (_acc.Valido)
+            {
+                using (AmbientTenantContext.Begin(_acc.TenantId)) { _v = await Portal.CargarAsync(Token); }
+            }
+            if (_v?.Confirmacion is OcConfirmacion c)
+            {
+                _fecha = c.FechaEntrega?.ToDateTime(TimeOnly.MinValue);
+                _obs = c.Observacion;
+            }
+        }
+        catch (Exception ex) { Log.LogError(ex, "[OC-PORTAL] fallo al cargar la orden de compra"); _v = null; }
+        _loading = false;
+    }
+
+    private async Task ConfirmarAsync()
+    {
+        if (_acc is not { Valido: true }) { return; }
+        _error = null;
+        if (_fecha is null) { _error = "Indica la fecha estimada de entrega."; return; }
+        _busy = true;
+        try
+        {
+            using (AmbientTenantContext.Begin(_acc.TenantId))
+            {
+                var (ok, err) = await Portal.ConfirmarAsync(Token, DateOnly.FromDateTime(_fecha.Value), _obs);
+                if (!ok) { _error = err ?? "No se pudo confirmar."; return; }
+                _v = await Portal.CargarAsync(Token);
+            }
+            _editar = false;
+        }
+        catch (Exception ex) { Log.LogError(ex, "[OC-PORTAL] fallo al confirmar la orden de compra"); _error = "No se pudo confirmar. Intenta de nuevo."; }
+        finally { _busy = false; }
+    }
+
+    private static string Money(decimal v) => "$ " + v.ToString("#,##0", Co);
+
+    private static string Iniciales(string? s)
+    {
+        var partes = (s ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return partes.Length == 0 ? "?" : string.Concat(partes.Take(2).Select(p => char.ToUpperInvariant(p[0])));
+    }
+}

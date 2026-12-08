@@ -3,7 +3,8 @@
 @* Reproductor de un curso de FORMACION (ADR-0202, ola 1): temario a la izquierda (modulos -> lecciones con check de
    vista) y la leccion a la derecha segun su tipo: video (streaming con rangos), enlace YouTube/Vimeo, PDF, imagen,
    texto (iframe sandbox sin scripts), wizard HTML (iframe sandbox con scripts y SIN same-origin, token firmado) o
-   archivo descargable. "Marcar vista y continuar" guarda el avance en BD. Un curso no publicado solo lo ve quien
+   archivo descargable. El avance se marca SOLO (formacion-tracker.js): videos al ver el 90% en tiempo real y el
+   resto tras un tiempo minimo en pantalla; "Siguiente" solo navega. Quien edita conserva "Marcar vista". Un curso no publicado solo lo ve quien
    puede editar (vista previa). Solo ASCII. *@
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @using Ecorex.Application.Formacion
@@ -13,6 +14,9 @@
 @inject IServiceScopeFactory ScopeFactory
 @inject IAuthorizationService Authz
 @inject IDataProtectionProvider DataProtection
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+@implements IAsyncDisposable
 
 <PageTitle>@(_vista?.Curso.Titulo ?? "Curso") - Formacion</PageTitle>
 
@@ -136,7 +140,13 @@ else
                         }
                         else
                         {
-                            <button class="btn btn-sm btn-primary" disabled="@_busy" @onclick="MarcarAsync"><i class="fa-solid fa-check"></i> @(Siguiente is null ? "Marcar vista y terminar" : "Marcar vista y continuar")</button>
+                            @* Avance automatico: la leccion se marca sola al consumirla; "Siguiente" solo navega. *@
+                            <span class="fm-auto-hint"><i class="fa-regular fa-clock"></i> @PistaAvance(_actual)</span>
+                            @if (_canEdit)
+                            {
+                                <button class="btn btn-sm btn-outline-secondary" disabled="@_busy" @onclick="MarcarAsync" title="Solo para quien edita el curso"><i class="fa-solid fa-check"></i> Marcar vista</button>
+                            }
+                            <button class="btn btn-sm btn-primary" disabled="@(Siguiente is null)" @onclick="() => AbrirAsync(Siguiente!)">Siguiente <i class="fa-solid fa-chevron-right"></i></button>
                         }
                     </div>
                 }
@@ -191,6 +201,100 @@ else
         }
     }
 
+    // ---- avance automatico (formacion-tracker.js) ----
+    private ElementReference _mediaRef;
+    private IJSObjectReference? _tracker;
+    private DotNetObjectReference<FormacionCursoPage>? _selfRef;
+    private int? _trackHandle;
+    private bool _trackPendiente;
+    private const double RatioVideo = 0.9;
+
+    private static string PistaAvance(LeccionDto l) => l.SeMideComoVideo
+        ? "Se marca como vista al ver el 90% del video."
+        : $"Se marca como vista tras {l.SegundosParaVista} s en esta leccion.";
+
+    // YouTube necesita enablejsapi=1 (+ origin) para que el tracker lea el tiempo; Vimeo, api=1.
+    private string? EmbedConApi(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url)) { return url; }
+        var sep = url.Contains('?') ? "&" : "?";
+        if (url.Contains("youtube", StringComparison.OrdinalIgnoreCase))
+        {
+            var origin = Uri.EscapeDataString(Nav.BaseUri.TrimEnd('/'));
+            return $"{url}{sep}enablejsapi=1&origin={origin}";
+        }
+        return url.Contains("vimeo", StringComparison.OrdinalIgnoreCase) ? $"{url}{sep}api=1" : url;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_trackPendiente) { return; }
+        _trackPendiente = false;
+        await DetenerTrackerAsync();
+        var l = _actual;
+        if (l is null || _enEvaluacion || !l.TieneContenido || _vistas.Contains(l.Id)) { return; }
+        try
+        {
+            _tracker ??= await JS.InvokeAsync<IJSObjectReference>("import", $"./js/formacion-tracker.js?v={AppVersion.Current}");
+            _selfRef ??= DotNetObjectReference.Create(this);
+            var id = l.Id.ToString();
+            _trackHandle = l.Tipo switch
+            {
+                CursoLeccionTipo.Video => await _tracker.InvokeAsync<int>("trackVideo", _mediaRef, _selfRef, id, RatioVideo),
+                CursoLeccionTipo.VideoEnlace when (l.EmbedUrl ?? "").Contains("vimeo", StringComparison.OrdinalIgnoreCase)
+                    => await _tracker.InvokeAsync<int>("trackVimeo", _mediaRef, _selfRef, id, RatioVideo),
+                CursoLeccionTipo.VideoEnlace => await _tracker.InvokeAsync<int>("trackYouTube", _mediaRef, _selfRef, id, RatioVideo),
+                _ => await _tracker.InvokeAsync<int>("trackTimer", _selfRef, id, l.SegundosParaVista)
+            };
+        }
+        catch (Exception)
+        {
+            // Sin JS (circuito cerrandose, etc.): el avance automatico no corre; no rompe la pagina.
+        }
+    }
+
+    private async Task DetenerTrackerAsync()
+    {
+        if (_tracker is null || _trackHandle is not int h) { return; }
+        _trackHandle = null;
+        try { await _tracker.InvokeVoidAsync("dispose", h); } catch (Exception) { /* circuito cerrado */ }
+    }
+
+    /// <summary>Lo llama formacion-tracker.js cuando el alumno consumio la leccion (90% del video o tiempo minimo).</summary>
+    [JSInvokable]
+    public async Task OnLeccionConsumida(string leccionId)
+    {
+        if (!Guid.TryParse(leccionId, out var lid) || _vistas.Contains(lid)) { return; }
+        try
+        {
+            var avance = await RunAsync(s => s.MarcarVistaAsync(lid, _canEdit));
+            if (avance is null) { return; }
+            _vistas.Add(lid);
+            _porcentaje = avance.Porcentaje;
+            _completado = avance.Completado;
+            if (_completado && !_vista!.TieneEvaluacion && !_terminado)
+            {
+                _terminado = true;
+                _mostrarFelicitacion = true;
+            }
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (Exception)
+        {
+            // Best-effort: si falla, el alumno puede reintentar al volver a la leccion.
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await DetenerTrackerAsync();
+        if (_tracker is not null)
+        {
+            try { await _tracker.DisposeAsync(); } catch (Exception) { /* circuito cerrado */ }
+        }
+        _selfRef?.Dispose();
+    }
+
     protected override async Task OnInitializedAsync()
     {
         if (AuthState is not null)
@@ -230,6 +334,7 @@ else
         _actual = leccion;
         _error = null;
         _wizardUrl = null;
+        _trackPendiente = true;
         if (leccion.Tipo == CursoLeccionTipo.WizardHtml && leccion.ArchivoId is not null)
         {
             var target = await RunAsync(s => s.ResolverWizardAsync(leccion.Id, _canEdit));
@@ -275,6 +380,7 @@ else
     private async Task AbrirEvaluacionAsync()
     {
         _enEvaluacion = true;
+        _trackPendiente = true; // detiene el tracker de la leccion al pasar a la evaluacion
         _resultado = null;
         _respuestas.Clear();
         _error = null;
@@ -420,12 +526,12 @@ else
         {
             case CursoLeccionTipo.Video:
                 <div class="fm-media">
-                    <video controls preload="metadata" controlslist="nodownload" src="@l.RecursoUrl" @key="l.Id"></video>
+                    <video controls preload="metadata" controlslist="nodownload" src="@l.RecursoUrl" @key="l.Id" @ref="_mediaRef"></video>
                 </div>
                 break;
             case CursoLeccionTipo.VideoEnlace:
                 <div class="fm-media">
-                    <iframe class="fm-embed" src="@l.EmbedUrl" title="@l.Titulo" @key="l.Id"
+                    <iframe class="fm-embed" src="@EmbedConApi(l.EmbedUrl)" title="@l.Titulo" @key="l.Id" @ref="_mediaRef"
                             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
                             referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
                 </div>

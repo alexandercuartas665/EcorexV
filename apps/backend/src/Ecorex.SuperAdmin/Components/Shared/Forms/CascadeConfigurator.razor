@@ -27,7 +27,7 @@
             </div>
             @if (i < levels.Count - 1)
             {
-                <span class="cc-bar"></span>
+                <span class="cc-bar @(done ? "done" : "")"></span>
             }
         }
     </nav>
@@ -39,11 +39,23 @@
         var idx = i;
         var enabled = LevelEnabled(idx);
         var options = CascadeRuntime.VisibleOptions(level, SelectionsView());
-        <section class="cc-card @(enabled ? "" : "locked")">
-            <header class="cc-card-hd">
+        var wizard = Config.IsWizard;
+        // Asistente (presentation=wizard): acordeon, solo el paso abierto muestra su cuerpo.
+        var open = !wizard || _openIdx == idx;
+        <section class="cc-card @(enabled ? "" : "locked") @(wizard ? "cc-wiz" : "") @(wizard && enabled && open ? "open" : "")">
+            <header class="cc-card-hd" @onclick="@(() => ToggleWizardPanel(idx))">
                 <span class="cc-num">@(idx + 1)</span>
-                <h3>@level.Label <span class="cc-sub">@(level.Select == "single" ? "· elige una" : "· una o varias")</span></h3>
-                @if (Selected(level.Key).Count > 0)
+                <h3>@level.Label <span class="cc-sub">@(level.Select == "single" ? "· elige una" : "· una o varias")</span>
+                    @if (wizard && Selected(level.Key).Count > 0)
+                    {
+                        <span class="cc-picked">· @SelectedLabels(level)</span>
+                    }
+                </h3>
+                @if (wizard && enabled)
+                {
+                    <span class="cc-chev">@(open ? "▴" : "▾")</span>
+                }
+                else if (Selected(level.Key).Count > 0)
                 {
                     <span class="cc-count">@Selected(level.Key).Count seleccionada(s)</span>
                 }
@@ -52,7 +64,7 @@
                     <span class="cc-lock">Completa el paso anterior</span>
                 }
             </header>
-            @if (enabled)
+            @if (enabled && open)
             {
                 <div class="cc-card-bd">
                     @if (options.Count == 0)
@@ -198,6 +210,14 @@
         {
             _lastValueSeen = Value;
             Load(Value);
+            // Asistente: al (re)abrir, los pasos resueltos quedan marcados y cerrados; se abre el primero sin resolver.
+            if (Config.IsWizard) { _openIdx = FirstUnresolved(); _wizInit = true; }
+        }
+        // Primer render sin valor (formulario nuevo): el asistente arranca con el paso 1 abierto.
+        if (Config.IsWizard && !_wizInit)
+        {
+            _wizInit = true;
+            _openIdx = FirstUnresolved();
         }
     }
 
@@ -250,8 +270,50 @@
     private IReadOnlyDictionary<string, IReadOnlyList<string>> SelectionsView()
         => _sel.ToDictionary(kv => kv.Key, kv => (IReadOnlyList<string>)kv.Value, StringComparer.Ordinal);
 
+    // Pasos independientes (Config.Independent): todos habilitados. Si no, bloqueo secuencial historico.
+    // Asistente: habilitados hasta el primer paso sin resolver (los siguientes, bloqueados).
     private bool LevelEnabled(int index)
-        => index == 0 || Selected(Config.Levels[index - 1].Key).Count > 0;
+        => Config.IsWizard
+            ? index <= UnlockedMax()
+            : Config.Independent || index == 0 || Selected(Config.Levels[index - 1].Key).Count > 0;
+
+    // ---- asistente por pasos (presentation = wizard) ----
+    // Paso abierto del acordeon (null = ninguno). Se restaura al cargar: abre el primer paso sin resolver.
+    private int? _openIdx;
+    private bool _wizInit;
+
+    /// <summary>Indice mas alto habilitado = primer paso sin seleccion (o el ultimo si todos estan resueltos).</summary>
+    private int UnlockedMax()
+    {
+        for (var i = 0; i < Config.Levels.Count; i++)
+        {
+            if (Selected(Config.Levels[i].Key).Count == 0) { return i; }
+        }
+        return Config.Levels.Count - 1;
+    }
+
+    private int? FirstUnresolved()
+    {
+        for (var i = 0; i < Config.Levels.Count; i++)
+        {
+            if (Selected(Config.Levels[i].Key).Count == 0) { return i; }
+        }
+        return null;
+    }
+
+    // Click en la cabecera: abre/cierra un paso ya desbloqueado; uno bloqueado no se abre.
+    private void ToggleWizardPanel(int idx)
+    {
+        if (!Config.IsWizard || idx > UnlockedMax()) { return; }
+        _openIdx = _openIdx == idx ? null : idx;
+    }
+
+    private string SelectedLabels(CascadeLevel level)
+    {
+        var ids = Selected(level.Key);
+        var opts = level.Options ?? Array.Empty<CascadeOption>();
+        return string.Join(", ", ids.Select(id => opts.FirstOrDefault(o => o.Id == id)?.Label ?? id));
+    }
 
     private async Task Toggle(CascadeLevel level, string optionId, object? value)
     {
@@ -268,9 +330,13 @@
             // Un nivel de seleccion unica (clasificacion, ej. Oportunidad) reinicia el flujo del wizard:
             // al cambiarlo se limpian TODOS los niveles posteriores del rail (aunque no sean sus hijos
             // taxonomicos), para no arrastrar selecciones inconsistentes. Las filas huerfanas caen en Prune().
-            var pos = 0;
-            for (var k = 0; k < Config.Levels.Count; k++) { if (Config.Levels[k].Key == level.Key) { pos = k; break; } }
-            for (var j = pos + 1; j < Config.Levels.Count; j++) { Selected(Config.Levels[j].Key).Clear(); }
+            // Con pasos independientes NO se limpia nada: cada paso es una eleccion aparte.
+            if (!Config.Independent)
+            {
+                var pos = 0;
+                for (var k = 0; k < Config.Levels.Count; k++) { if (Config.Levels[k].Key == level.Key) { pos = k; break; } }
+                for (var j = pos + 1; j < Config.Levels.Count; j++) { Selected(Config.Levels[j].Key).Clear(); }
+            }
         }
         else if (on)
         {
@@ -285,6 +351,27 @@
         }
         Prune();
         await EmitAsync();
+        if (Config.IsWizard && level.Select == "single")
+        {
+            await AdvanceAfterChoiceAsync(level);
+        }
+    }
+
+    // Auto-avance del asistente (prototipo mOnChoice): al elegir en el paso n se cierra ese panel y, tras
+    // ~220 ms, se abre SOLO el paso n+1 (si n es el ultimo, solo se cierra). No borra pasos posteriores.
+    private async Task AdvanceAfterChoiceAsync(CascadeLevel level)
+    {
+        var n = -1;
+        for (var k = 0; k < Config.Levels.Count; k++) { if (Config.Levels[k].Key == level.Key) { n = k; break; } }
+        if (n < 0) { return; }
+        _openIdx = null;
+        StateHasChanged();
+        await Task.Delay(220);
+        if (n + 1 < Config.Levels.Count)
+        {
+            _openIdx = n + 1;
+        }
+        StateHasChanged();
     }
 
     // Quita selecciones cuyo padre ya no esta, y filas de tablas que ya no existen.

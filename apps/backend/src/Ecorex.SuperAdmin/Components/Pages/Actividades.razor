@@ -28,7 +28,7 @@ else if (BoardIdOrNull is Guid boardId)
 }
 else
 {
-    <ActivityBoardsIndex OnOpenBoard="OpenBoard" />
+    <ActivityBoardsIndex OnOpenBoard="OpenBoard" OnReady="OpenDeepTaskAsync" />
 }
 
 @* Deep-link a una tarea (?task={id}): abre su detalle en modal sobre la vista actual (enlace de las
@@ -52,7 +52,14 @@ else
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        // Al primer render, si el deep-link trae ?task={id}, abre el detalle de esa tarea (una sola vez).
+        // En un tablero, al primer render. En el indice se espera su OnReady: su carga inicial usa el DbContext
+        // del circuito y abrir el detalle a la vez tumbaba la pagina ("a second operation was started").
+        if (BoardIdOrNull is not null) { await OpenDeepTaskAsync(); }
+    }
+
+    /// <summary>Si el deep-link trae ?task={id}, abre el detalle de esa tarea (una sola vez).</summary>
+    private async Task OpenDeepTaskAsync()
+    {
         if (!_deepTaskOpened && _deepTaskDetail is not null && Guid.TryParse(TaskParam, out var taskId))
         {
             _deepTaskOpened = true;

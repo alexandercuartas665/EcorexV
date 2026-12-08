@@ -62,6 +62,12 @@ public sealed class ConvertirAFormularioVerb : IRuleVerb
                 + "(solo si quedan vacios). El valor puede ser una constante o un token de contexto: "
                 + "'@usuario.nombre' (nombre del usuario que convierte), '@usuario.email', '@fecha.hoy', "
                 + "'@fecha.hora'. Ej: { \"vendedor\": \"@usuario.nombre\" }."),
+            new RuleVerbParamDescriptor("seedGrid", "Sembrar filas de grilla", RuleParamType.Json, Required: false,
+                "Opcional. Crea filas NUEVAS en grillas del destino a partir de campos SUELTOS del origen: JSON "
+                + "{ grilla: [ { colDestino: valor } ] }. El valor admite {campoOrigen} (tambien dentro de un texto), "
+                + "los tokens de 'defaults' ('@usuario.nombre', '@fecha.hoy', ...) o una constante. Una fila cuyos "
+                + "{campo} quedan todos vacios no se crea. Ej.: { \"personas\": [ { \"nombre_persona\": \"{nombre}\", "
+                + "\"area_cargo\": \"{area}\", \"medio_contacto\": \"telefono\" } ] }."),
             new RuleVerbParamDescriptor("openMode", "Como abrir", RuleParamType.Text, Required: false,
                 "Opcional. 'modal' (por defecto): el host abre el registro creado en un modal.")
         ]);
@@ -92,9 +98,11 @@ public sealed class ConvertirAFormularioVerb : IRuleVerb
         var defaults = ParseMapping(context, "defaults");
         var gridMapping = ParseGridMapping(context, "gridMapping");
         var gridDerive = ParseGridDerive(context, "gridDerive");
+        var seedGrid = ParseSeedGrid(context, "seedGrid");
 
         var result = await _forms.CreateDerivedFormAsync(
-            sourceId, targetDef.Id, mapping, defaults, context.ExecutedByTenantUserId, gridMapping, gridDerive, cancellationToken);
+            sourceId, targetDef.Id, mapping, defaults, context.ExecutedByTenantUserId, gridMapping, gridDerive,
+            seedGrid, cancellationToken);
         if (!result.IsOk)
         {
             return RuleVerbResult.Fail(result.Error ?? "No se pudo crear el formulario destino.");
@@ -109,7 +117,7 @@ public sealed class ConvertirAFormularioVerb : IRuleVerb
 
     /// <summary>Lee un parametro JSON de mapa { clave: valor }. Acepta un objeto JSON o una cadena con JSON.
     /// Se reusa para 'mapping' (origen->destino) y 'defaults' (destino->valor/token).</summary>
-    private static IReadOnlyDictionary<string, string>? ParseMapping(RuleContext context, string paramName)
+    internal static IReadOnlyDictionary<string, string>? ParseMapping(RuleContext context, string paramName)
     {
         if (!context.Params.TryGetValue(paramName, out var el)) { return null; }
         if (el.ValueKind == JsonValueKind.Object) { return ReadMap(el); }
@@ -212,6 +220,51 @@ public sealed class ConvertirAFormularioVerb : IRuleVerb
                     string.IsNullOrWhiteSpace(set) ? "X" : set!.Trim()));
             }
             if (rules.Count > 0) { outer[grid.Name] = rules; }
+        }
+        return outer.Count > 0 ? outer : null;
+    }
+
+    /// <summary>Lee 'seedGrid' { grilla: [ { col: valor } ] }. Acepta objeto JSON o cadena con JSON. Cada fila es
+    /// un mapa col -> valor (tokens {campo}/@... o constante); las filas vacias se descartan.</summary>
+    private static IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>? ParseSeedGrid(
+        RuleContext context, string paramName)
+    {
+        if (!context.Params.TryGetValue(paramName, out var el)) { return null; }
+        if (el.ValueKind == JsonValueKind.Object) { return ReadSeedGrid(el); }
+        if (el.ValueKind == JsonValueKind.String)
+        {
+            var s = el.GetString();
+            if (string.IsNullOrWhiteSpace(s)) { return null; }
+            try
+            {
+                using var doc = JsonDocument.Parse(s);
+                return doc.RootElement.ValueKind == JsonValueKind.Object ? ReadSeedGrid(doc.RootElement) : null;
+            }
+            catch (JsonException) { return null; }
+        }
+        return null;
+    }
+
+    private static IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>? ReadSeedGrid(JsonElement obj)
+    {
+        var outer = new Dictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>(StringComparer.Ordinal);
+        foreach (var grid in obj.EnumerateObject())
+        {
+            // Tolerante: una sola fila como objeto equivale a una lista de una fila.
+            var items = grid.Value.ValueKind switch
+            {
+                JsonValueKind.Array => grid.Value.EnumerateArray().ToList(),
+                JsonValueKind.Object => [grid.Value],
+                _ => []
+            };
+            var rows = new List<IReadOnlyDictionary<string, string>>();
+            foreach (var r in items)
+            {
+                if (r.ValueKind != JsonValueKind.Object) { continue; }
+                var row = ReadMap(r);
+                if (row is not null) { rows.Add(row); }
+            }
+            if (rows.Count > 0) { outer[grid.Name] = rows; }
         }
         return outer.Count > 0 ? outer : null;
     }

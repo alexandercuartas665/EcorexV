@@ -28,4 +28,13 @@ public interface IEmailSender
     /// <summary>Envio con remitente propio (ADR-0185). Por defecto ignora el remitente (implementaciones de prueba).</summary>
     Task<EmailSendResult> SendAsync(string toEmail, string subject, string htmlBody, EmailSenderOverride? sender, CancellationToken cancellationToken = default)
         => SendAsync(toEmail, subject, htmlBody, cancellationToken);
+
+    /// <summary>Envio con archivos adjuntos (p.ej. el PDF de la Orden de compra que entrega el paso del flujo). Por
+    /// defecto ignora los adjuntos (implementaciones de prueba); la implementacion SMTP los agrega al mensaje.</summary>
+    Task<EmailSendResult> SendAsync(string toEmail, string subject, string htmlBody, EmailSenderOverride? sender,
+        IReadOnlyList<EmailAttachment>? attachments, CancellationToken cancellationToken = default)
+        => SendAsync(toEmail, subject, htmlBody, sender, cancellationToken);
 }
+
+/// <summary>Archivo adjunto de un correo: nombre visible, tipo MIME y contenido.</summary>
+public sealed record EmailAttachment(string FileName, string MimeType, byte[] Bytes);

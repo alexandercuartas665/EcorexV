@@ -3,7 +3,9 @@ using Ecorex.Domain.Enums;
 namespace Ecorex.Application.Requerimientos;
 
 /// <summary>Opcion generica para los selectores de la config (subcategorias, formularios...).</summary>
-public sealed record RequerimientoOpcionDto(Guid Id, string Nombre);
+/// <param name="Clave">Valor a guardar cuando la opcion NO se identifica por Guid (p. ej. la Familia, que se guarda
+/// por nombre). Null = usar <paramref name="Id"/>.</param>
+public sealed record RequerimientoOpcionDto(Guid Id, string Nombre, string? Clave = null);
 
 /// <summary>Un origen de requerimientos configurado (con nombres resueltos para mostrar).</summary>
 public sealed record RequerimientoOrigenDto(
@@ -95,6 +97,31 @@ public sealed record RfqFormMapDto(
     string? ColPrecio = null, string? ColVigencia = null, string? ColLeadTime = null,
     string? ColMarca = null, string? ColNota = null);
 
+/// <summary>Mapeo de los formularios de la ORDEN DE COMPRA (OC) y de la RECEPCION de mercancia. Al emitir la OC
+/// (Gestionar compra) el sistema SIEMBRA, anclados a la tarea de cada proveedor (Reference = numero de tarea):
+/// (1) el formulario de la OC: encabezado (numero OC-0001, fecha, proveedor, NIT, totales) + una fila por linea en
+/// la grilla (clave oculta, descripcion, cantidad, unidad, precio, IVA %, descuento, flete, total, fecha entrega).
+/// De esa respuesta sale el PDF que el PASO del flujo adjunta al WhatsApp y al correo del proveedor.
+/// (2) el borrador de la recepcion: una fila por linea con lo PEDIDO (clave, descripcion, cantidad pedida, unidad);
+/// almacen llena lo RECIBIDO, la novedad y la observacion. Todo opcional: sin formulario no se siembra nada (la OC
+/// se emite igual). Config por tenant en TenantConfiguration (sin migracion), clave "requerimientos.oc".</summary>
+public sealed record OcFormMapDto(
+    Guid? FormDefinitionId = null, string? GridFieldCode = null,
+    string? ColClave = null, string? ColDescripcion = null, string? ColCantidad = null, string? ColUnidad = null,
+    string? ColPrecio = null, string? ColIva = null, string? ColDescuento = null, string? ColFlete = null,
+    string? ColTotal = null, string? ColFechaEntrega = null,
+    string? CampoNumero = null, string? CampoFecha = null, string? CampoProveedor = null, string? CampoNit = null,
+    string? CampoContacto = null, string? CampoSubtotal = null, string? CampoDescuento = null, string? CampoIva = null,
+    string? CampoFletes = null, string? CampoTotal = null,
+    Guid? RecepcionFormId = null, string? RecepcionGrid = null,
+    string? RecColClave = null, string? RecColDescripcion = null, string? RecColPedida = null, string? RecColUnidad = null,
+    string? RecColRecibida = null, string? RecColNovedad = null, string? RecColObservacion = null,
+    string? RecCampoNumero = null, string? RecCampoProveedor = null,
+    string? Prefijo = null, Guid? PlantillaId = null);
+
+/// <summary>Campo simple (no grilla) de un formulario, para mapear el encabezado de la OC.</summary>
+public sealed record FormFieldOptionDto(string FieldCode, string Label, string ControlType);
+
 /// <summary>Una columna de una grilla (GridDetail), para los selectores del mapeo RFQ. <see cref="Hidden"/> marca
 /// las columnas ocultas (candidatas naturales para la clave tecnica).</summary>
 public sealed record RfqGridColDto(string Id, string Label, bool Hidden);
@@ -162,6 +189,17 @@ public interface IRequerimientoConfigService
     Task<IReadOnlyList<RequerimientoOpcionDto>> ListProveedoresAsync(CancellationToken ct = default);
     /// <summary>Valores posibles de una dimension (catalogo de inventario: tipo/grupo/subgrupo/marca/item).</summary>
     Task<IReadOnlyList<RequerimientoOpcionDto>> ListValoresDimensionAsync(RequerimientoDimension dimension, CancellationToken ct = default);
+
+    /// <summary>Tablas de Contenedor de datos de donde sale la jerarquia Familia > Grupo > Subgrupo (columnas por
+    /// nombre). Config por tenant en TenantConfiguration; vacia = sin catalogo (solo valores ya usados).</summary>
+    Task<IReadOnlyList<Guid>> GetJerarquiaContenedoresAsync(CancellationToken ct = default);
+    /// <summary>Guarda las tablas de la jerarquia.</summary>
+    Task SetJerarquiaContenedoresAsync(IEnumerable<Guid> containerIds, CancellationToken ct = default);
+    /// <summary>Tablas de Contenedor elegibles como catalogo de la jerarquia (las que tienen columna Familia).</summary>
+    Task<IReadOnlyList<RequerimientoOpcionDto>> ListContenedoresJerarquiaAsync(CancellationToken ct = default);
+    /// <summary>Nodos de la jerarquia (de las tablas configuradas + combinaciones ya usadas en reglas), para la
+    /// cascada del editor de reglas: cada nivel se filtra por el anterior.</summary>
+    Task<IReadOnlyList<RequerimientoJerarquiaNodo>> ListJerarquiaAsync(CancellationToken ct = default);
 
     /// <summary>Dias de vigencia de cotizacion por proveedor (default del proveedor). Mapa proveedorId -> dias.
     /// Config por tenant en TenantConfiguration (sin migracion). Solo incluye proveedores con valor definido.</summary>
@@ -234,4 +272,15 @@ public interface IRequerimientoConfigService
     /// <summary>Campos GRILLA (GridDetail) de un formulario con sus columnas, para configurar el mapeo RFQ.
     /// Vacio si el formulario no existe o no tiene grillas.</summary>
     Task<IReadOnlyList<RfqGridFieldDto>> ListGridFieldsAsync(Guid definitionId, CancellationToken ct = default);
+
+    // ---- Orden de compra + recepcion ----
+
+    /// <summary>Mapeo de los formularios de la Orden de compra y de la recepcion (nunca null).</summary>
+    Task<OcFormMapDto> GetOcFormMapAsync(CancellationToken ct = default);
+    /// <summary>Guarda el mapeo de los formularios de la Orden de compra y de la recepcion.</summary>
+    Task SetOcFormMapAsync(OcFormMapDto map, CancellationToken ct = default);
+    /// <summary>Campos simples (no grilla) de un formulario, para mapear el encabezado de la OC.</summary>
+    Task<IReadOnlyList<FormFieldOptionDto>> ListSimpleFieldsAsync(Guid definitionId, CancellationToken ct = default);
+    /// <summary>Plantillas de impresion del tenant (para el PDF de la Orden de compra).</summary>
+    Task<IReadOnlyList<RequerimientoOpcionDto>> ListPlantillasImpresionAsync(CancellationToken ct = default);
 }

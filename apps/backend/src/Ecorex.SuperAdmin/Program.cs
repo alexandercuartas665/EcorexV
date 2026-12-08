@@ -299,6 +299,8 @@ if (!disableWorkers)
     // Motor de programaciones (modulo 000889, ola P2): dispara las programaciones vencidas. Vive AQUI y no en
     // Ecorex.Workers porque el compose de prod solo levanta este servicio (ver deploy/docker-prod).
     builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.ScheduledJobWorker>();
+    // ADR-0225 ola 2: programaciones de mantenimiento -> actividades del concepto (flujo + tablero).
+    builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.MttoProgramacionWorker>();
     // Importaciones programadas (contenedor de datos): dispara los refrescos vencidos via agente y cierra
     // las peticiones colgadas. Mismo motivo para vivir aqui que el worker de arriba.
     builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.ImportSchedulerWorker>();
@@ -448,6 +450,8 @@ if (!app.Environment.IsDevelopment())
         await seeder.EnsureMaquetasMenuItemAsync();
         await seeder.EnsureCerebrosMenuItemAsync();
         await seeder.EnsureFormacionMenuItemAsync();
+        // ADR-0225: seccion "Mantenimientos" (Equipos + Configuracion) en todas las vistas de menu.
+        await seeder.EnsureMantenimientosMenuAsync();
         await seeder.EnsureMarketingMenuItemAsync();
         // Plantilla "Orden de compra" (grupo Compras) una vez por tenant (ADR-0189). Idempotente.
         await seeder.EnsureOrdenCompraTemplateAsync();
@@ -628,6 +632,8 @@ else
     await seeder.EnsureMaquetasMenuItemAsync();
     await seeder.EnsureCerebrosMenuItemAsync();
     await seeder.EnsureFormacionMenuItemAsync();
+    // ADR-0225: seccion "Mantenimientos" (Equipos + Configuracion) en todas las vistas de menu.
+    await seeder.EnsureMantenimientosMenuAsync();
     // ADR-0217: item "Estudio de contenido" (ruta marketing) debajo de "Cargador de contactos".
     await seeder.EnsureMarketingMenuItemAsync();
     // Plantilla "Orden de compra" (grupo Compras) una vez por tenant (ADR-0189). Idempotente.
@@ -1939,6 +1945,21 @@ app.MapPost("/webhooks/evolution", async (
         ? instEl.GetString() : "(sin instancia)";
     var evt = doc.RootElement.TryGetProperty("event", out var evEl) && evEl.ValueKind == System.Text.Json.JsonValueKind.String
         ? evEl.GetString() : "(sin evento)";
+
+    // Acuses (messages.update): solo interesan las VISTAS de estados propios (parche de evo2, ADR-0219). El resto de
+    // acuses (entregado/leido de chats) llega en volumen alto: se ignora sin loguear en Information.
+    if (Ecorex.SuperAdmin.RealTime.EvolutionWebhookParser.IsMessagesUpdate(doc.RootElement))
+    {
+        var view = Ecorex.SuperAdmin.RealTime.EvolutionWebhookParser.ParseStatusView(doc.RootElement);
+        if (view is null) { return Results.Ok(new { status = "ignored" }); }
+        using (Ecorex.SuperAdmin.Auth.AmbientTenantContext.Begin(view.TenantId))
+        {
+            var recorder = request.HttpContext.RequestServices.GetRequiredService<Ecorex.Application.Marketing.IMarketingStatusViewRecorder>();
+            var outcome = await recorder.RegistrarAsync(view.LineId, view.MessageId, view.ViewerJid, view.VistoAtUtc, ct);
+            log.LogDebug("Vista de estado {Outcome}. instancia={Instance}", outcome, instance);
+            return Results.Ok(new { status = outcome.ToString() });
+        }
+    }
 
     var parsed = Ecorex.SuperAdmin.RealTime.EvolutionWebhookParser.Parse(doc.RootElement);
     if (parsed is null)

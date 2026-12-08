@@ -76,7 +76,7 @@ else
 <div style="display:flex;align-items:center;justify-content:space-between;margin:26px 0 8px;">
     <div>
         <h2 style="font-size:14px;font-weight:700;margin:0;color:var(--ink-2,#4b5563);">Matriz de proveedores</h2>
-        <p class="page-sub" style="margin:2px 0 0;font-size:12px;">Asocia un proveedor del Directorio a una dimension del producto (referencia, marca, subgrupo, grupo o categoria). Al planificar, la regla MAS especifica que aplique sugiere el proveedor.</p>
+        <p class="page-sub" style="margin:2px 0 0;font-size:12px;">Asocia un proveedor del Directorio a una dimension del producto (referencia, marca, subgrupo, grupo o categoria del inventario, o la familia de la necesidad). Al planificar, la regla MAS especifica que aplique sugiere el proveedor.</p>
     </div>
     <button class="btn btn-primary btn-sm" @onclick="() => OpenRegla(null)" disabled="@_busy">+ Nueva regla</button>
 </div>
@@ -260,6 +260,125 @@ else
     </div>
 </div>
 
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:28px 0 8px;">
+    <div>
+        <h2 style="font-size:14px;font-weight:700;margin:0;color:var(--ink-2,#4b5563);">Orden de compra y recepcion</h2>
+        <p class="page-sub" style="margin:2px 0 0;font-size:12px;">Al "Generar orden de compra" se crea una tarea por proveedor con consecutivo propio (p.ej. OC-0001) y se cargan, anclados a esa tarea: el formulario de la ORDEN DE COMPRA (de su respuesta sale el PDF que el paso del flujo adjunta al WhatsApp y al correo del proveedor) y el borrador de la RECEPCION (lo pedido por linea; almacen llena lo recibido y la novedad). La columna CLAVE debe ser OCULTA en ambas grillas.</p>
+    </div>
+</div>
+<div style="border:1px solid var(--line-2,#e5e7eb);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;max-width:640px;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2,#4b5563);">Prefijo del consecutivo
+            <input style="height:34px;padding:0 8px;border:1px solid var(--line-2,#e5e7eb);border-radius:8px;font-size:13px;" placeholder="OC" maxlength="10" value="@OcGet("Prefijo")" @onchange="@(e => OcSet("Prefijo", e.Value?.ToString()))" />
+        </label>
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2,#4b5563);">Formulario de la Orden de compra
+            <select style="height:34px;padding:0 8px;border:1px solid var(--line-2,#e5e7eb);border-radius:8px;font-size:13px;" @bind="_ocFormId" @bind:after="OnOcFormChanged">
+                <option value="">(ninguno - sin PDF de OC)</option>
+                @foreach (var f in _formularios)
+                {
+                    <option value="@f.Id">@f.Nombre</option>
+                }
+            </select>
+        </label>
+    </div>
+    @if (!string.IsNullOrEmpty(_ocFormId))
+    {
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2,#4b5563);">Plantilla de impresion del PDF de la OC (la que ve el proveedor en el enlace)
+            <select style="height:34px;padding:0 8px;border:1px solid var(--line-2,#e5e7eb);border-radius:8px;font-size:13px;" @bind="_ocPlantillaId">
+                <option value="">(predeterminada del tenant)</option>
+                @foreach (var p in _plantillas)
+                {
+                    <option value="@p.Id">@p.Nombre</option>
+                }
+            </select>
+        </label>
+    }
+    @if (!string.IsNullOrEmpty(_ocFormId))
+    {
+        <div style="font-size:12px;font-weight:600;color:var(--ink-2,#4b5563);">Encabezado de la OC</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            @OcSel("Numero OC", "CampoNumero", OcCamposComoCols())
+            @OcSel("Fecha", "CampoFecha", OcCamposComoCols())
+            @OcSel("Proveedor", "CampoProveedor", OcCamposComoCols())
+            @OcSel("NIT", "CampoNit", OcCamposComoCols())
+            @OcSel("Contacto", "CampoContacto", OcCamposComoCols())
+            @OcSel("Subtotal", "CampoSubtotal", OcCamposComoCols())
+            @OcSel("Descuento", "CampoDescuento", OcCamposComoCols())
+            @OcSel("IVA", "CampoIva", OcCamposComoCols())
+            @OcSel("Fletes", "CampoFletes", OcCamposComoCols())
+            @OcSel("Total", "CampoTotal", OcCamposComoCols())
+        </div>
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2,#4b5563);">Grilla de lineas de la OC
+            <select style="height:34px;padding:0 8px;border:1px solid var(--line-2,#e5e7eb);border-radius:8px;font-size:13px;" value="@OcGet("GridFieldCode")" @onchange="@(e => OcSet("GridFieldCode", e.Value?.ToString()))">
+                <option value="">(sin grilla)</option>
+                @foreach (var g in _ocGrids)
+                {
+                    <option value="@g.FieldCode" selected="@(g.FieldCode == OcGet("GridFieldCode"))">@g.Label</option>
+                }
+            </select>
+        </label>
+        @if (OcCols("GridFieldCode", _ocGrids).Count > 0)
+        {
+            var cols = OcCols("GridFieldCode", _ocGrids);
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                @OcSel("Columna CLAVE (oculta)", "ColClave", cols)
+                @OcSel("Descripcion", "ColDescripcion", cols)
+                @OcSel("Cantidad", "ColCantidad", cols)
+                @OcSel("Unidad", "ColUnidad", cols)
+                @OcSel("Precio unitario", "ColPrecio", cols)
+                @OcSel("IVA %", "ColIva", cols)
+                @OcSel("Descuento", "ColDescuento", cols)
+                @OcSel("Flete", "ColFlete", cols)
+                @OcSel("Total linea", "ColTotal", cols)
+                @OcSel("Fecha de entrega", "ColFechaEntrega", cols)
+            </div>
+        }
+    }
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2,#4b5563);">Formulario de recepcion de mercancia
+        <select style="height:34px;padding:0 8px;border:1px solid var(--line-2,#e5e7eb);border-radius:8px;font-size:13px;" @bind="_recFormId" @bind:after="OnRecFormChanged">
+            <option value="">(ninguno - sin recepcion por linea)</option>
+            @foreach (var f in _formularios)
+            {
+                <option value="@f.Id">@f.Nombre</option>
+            }
+        </select>
+    </label>
+    @if (!string.IsNullOrEmpty(_recFormId))
+    {
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            @OcSel("Campo Numero OC", "RecCampoNumero", RecCamposComoCols())
+            @OcSel("Campo Proveedor", "RecCampoProveedor", RecCamposComoCols())
+        </div>
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2,#4b5563);">Grilla de la recepcion
+            <select style="height:34px;padding:0 8px;border:1px solid var(--line-2,#e5e7eb);border-radius:8px;font-size:13px;" value="@OcGet("RecepcionGrid")" @onchange="@(e => OcSet("RecepcionGrid", e.Value?.ToString()))">
+                <option value="">(elige)</option>
+                @foreach (var g in _recGrids)
+                {
+                    <option value="@g.FieldCode" selected="@(g.FieldCode == OcGet("RecepcionGrid"))">@g.Label</option>
+                }
+            </select>
+        </label>
+        @if (OcCols("RecepcionGrid", _recGrids).Count > 0)
+        {
+            var rcols = OcCols("RecepcionGrid", _recGrids);
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                @OcSel("Columna CLAVE (oculta)", "RecColClave", rcols)
+                @OcSel("Descripcion", "RecColDescripcion", rcols)
+                @OcSel("Cantidad pedida", "RecColPedida", rcols)
+                @OcSel("Unidad", "RecColUnidad", rcols)
+                @OcSel("Cantidad recibida (la llena almacen)", "RecColRecibida", rcols)
+                @OcSel("Novedad (la llena almacen)", "RecColNovedad", rcols)
+                @OcSel("Observacion (la llena almacen)", "RecColObservacion", rcols)
+            </div>
+            <div style="font-size:11.5px;color:var(--ink-3,#6b7280);">Al ENVIAR la recepcion, las lineas recibidas completas y sin novedad quedan CERRADAS en Requerimientos (verbo REGISTRAR_RECEPCION_OC, se cablea solo al guardar).</div>
+        }
+    }
+    @if (_ocError is not null) { <div style="color:#b91c1c;font-size:12.5px;">@_ocError</div> }
+    <div style="display:flex;justify-content:flex-end;">
+        <button class="btn btn-primary btn-sm" @onclick="SaveOcFormMap" disabled="@_busy">Guardar Orden de compra</button>
+    </div>
+</div>
+
 @if (_showRegla)
 {
     <div style="position:fixed;inset:0;z-index:4000;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;" @onclick="() => _showRegla = false">
@@ -282,7 +401,7 @@ else
                         <option value="">(elige un valor)</option>
                         @foreach (var v in _valores)
                         {
-                            <option value="@v.Id">@v.Nombre</option>
+                            <option value="@(v.Clave ?? v.Id.ToString())">@v.Nombre</option>
                         }
                     </select>
                 </label>
@@ -421,6 +540,122 @@ else
     private IReadOnlyList<RfqGridColDto> _rfqCols = new List<RfqGridColDto>();
     private string? _rfqError;
 
+    // ---- Orden de compra + recepcion (mapeo de formularios) ----
+    private readonly Dictionary<string, string> _oc = new(StringComparer.Ordinal);
+    private string _ocFormId = "";
+    private string _recFormId = "";
+    private string _ocPlantillaId = "";
+    private List<RequerimientoOpcionDto> _plantillas = new();
+    private List<RfqGridFieldDto> _ocGrids = new();
+    private List<RfqGridFieldDto> _recGrids = new();
+    private List<FormFieldOptionDto> _ocCampos = new();
+    private List<FormFieldOptionDto> _recCampos = new();
+    private string? _ocError;
+
+    private string OcGet(string key) => _oc.TryGetValue(key, out var v) ? v : "";
+    private void OcSet(string key, string? value)
+    {
+        _oc[key] = value?.Trim() ?? "";
+        if (key == "GridFieldCode") { foreach (var k in _oc.Keys.Where(k => k.StartsWith("Col", StringComparison.Ordinal)).ToList()) { _oc[k] = ""; } }
+        if (key == "RecepcionGrid") { foreach (var k in _oc.Keys.Where(k => k.StartsWith("RecCol", StringComparison.Ordinal)).ToList()) { _oc[k] = ""; } }
+    }
+
+    private IReadOnlyList<RfqGridColDto> OcCols(string gridKey, List<RfqGridFieldDto> grids)
+        => grids.FirstOrDefault(g => g.FieldCode == OcGet(gridKey))?.Columns ?? new List<RfqGridColDto>();
+    private IReadOnlyList<RfqGridColDto> OcCamposComoCols() => _ocCampos.Select(c => new RfqGridColDto(c.FieldCode, c.Label, false)).ToList();
+    private IReadOnlyList<RfqGridColDto> RecCamposComoCols() => _recCampos.Select(c => new RfqGridColDto(c.FieldCode, c.Label, false)).ToList();
+
+    private RenderFragment OcSel(string label, string key, IReadOnlyList<RfqGridColDto> cols) => __builder =>
+    {
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2,#4b5563);">@label
+            <select style="height:34px;padding:0 8px;border:1px solid var(--line-2,#e5e7eb);border-radius:8px;font-size:13px;" value="@OcGet(key)" @onchange="@(e => OcSet(key, e.Value?.ToString()))">
+                <option value="">(no usar)</option>
+                @foreach (var c in cols)
+                {
+                    <option value="@c.Id" selected="@(c.Id == OcGet(key))">@c.Label@(c.Hidden ? " (oculta)" : "")</option>
+                }
+            </select>
+        </label>
+    };
+
+    private async Task LoadOcMapAsync()
+    {
+        var map = await Svc.GetOcFormMapAsync();
+        _oc.Clear();
+        foreach (var p in typeof(OcFormMapDto).GetProperties().Where(p => p.PropertyType == typeof(string)))
+        {
+            _oc[p.Name] = (p.GetValue(map) as string) ?? "";
+        }
+        _ocFormId = map.FormDefinitionId?.ToString() ?? "";
+        _recFormId = map.RecepcionFormId?.ToString() ?? "";
+        _ocPlantillaId = map.PlantillaId?.ToString() ?? "";
+        _plantillas = (await Svc.ListPlantillasImpresionAsync()).ToList();
+        await LoadOcFormFieldsAsync();
+        await LoadRecFormFieldsAsync();
+    }
+
+    private async Task LoadOcFormFieldsAsync()
+    {
+        _ocGrids = Guid.TryParse(_ocFormId, out var f) ? (await Svc.ListGridFieldsAsync(f)).ToList() : new();
+        _ocCampos = Guid.TryParse(_ocFormId, out var f2) ? (await Svc.ListSimpleFieldsAsync(f2)).ToList() : new();
+    }
+
+    private async Task LoadRecFormFieldsAsync()
+    {
+        _recGrids = Guid.TryParse(_recFormId, out var f) ? (await Svc.ListGridFieldsAsync(f)).ToList() : new();
+        _recCampos = Guid.TryParse(_recFormId, out var f2) ? (await Svc.ListSimpleFieldsAsync(f2)).ToList() : new();
+    }
+
+    private async Task OnOcFormChanged()
+    {
+        foreach (var k in _oc.Keys.Where(k => k.StartsWith("Col", StringComparison.Ordinal) || k.StartsWith("Campo", StringComparison.Ordinal) || k == "GridFieldCode").ToList()) { _oc[k] = ""; }
+        await LoadOcFormFieldsAsync();
+    }
+
+    private async Task OnRecFormChanged()
+    {
+        foreach (var k in _oc.Keys.Where(k => k.StartsWith("Rec", StringComparison.Ordinal)).ToList()) { _oc[k] = ""; }
+        await LoadRecFormFieldsAsync();
+    }
+
+    private async Task SaveOcFormMap()
+    {
+        _ocError = null;
+        _busy = true;
+        try
+        {
+            Guid? ocDef = Guid.TryParse(_ocFormId, out var f) ? f : null;
+            Guid? recDef = Guid.TryParse(_recFormId, out var r) ? r : null;
+            if (ocDef is not null && !string.IsNullOrEmpty(OcGet("GridFieldCode")) && string.IsNullOrEmpty(OcGet("ColClave")))
+            {
+                _ocError = "Elige la columna CLAVE (oculta) de la grilla de la OC.";
+                return;
+            }
+            if (recDef is not null && (string.IsNullOrEmpty(OcGet("RecepcionGrid")) || string.IsNullOrEmpty(OcGet("RecColClave")) || string.IsNullOrEmpty(OcGet("RecColRecibida"))))
+            {
+                _ocError = "En la recepcion elige la grilla, la columna CLAVE (oculta) y la de cantidad recibida.";
+                return;
+            }
+            object map = new OcFormMapDto(FormDefinitionId: ocDef, RecepcionFormId: recDef,
+                PlantillaId: ocDef is not null && Guid.TryParse(_ocPlantillaId, out var pl) ? pl : null);
+            foreach (var p in typeof(OcFormMapDto).GetProperties().Where(p => p.PropertyType == typeof(string)))
+            {
+                var v = OcGet(p.Name);
+                p.SetValue(map, string.IsNullOrWhiteSpace(v) ? null : v);
+            }
+            await Svc.SetOcFormMapAsync((OcFormMapDto)map);
+            if (recDef is Guid wired)
+            {
+                var wire = await RuleDocs.EnsureFormSubmitVerbRuleAsync(wired, "REGISTRAR_RECEPCION_OC", "Registrar recepcion de la Orden de compra");
+                if (!wire.IsOk) { _ocError = "Mapeo guardado, pero no se pudo cablear la regla de recepcion: " + wire.Error; }
+            }
+            _msg = "Configuracion de la Orden de compra guardada.";
+            await LoadOcMapAsync();
+        }
+        catch (Exception ex) { _ocError = ex.Message; }
+        finally { _busy = false; }
+    }
+
     protected override async Task OnInitializedAsync() => await LoadAsync();
 
     private async Task LoadAsync()
@@ -431,6 +666,7 @@ else
         _reglas = (await Svc.ListReglasAsync()).ToList();
         _proveedores = (await Svc.ListProveedoresAsync()).ToList();
         await LoadRfqMapAsync();
+        await LoadOcMapAsync();
     }
 
     private async Task LoadRfqMapAsync()
@@ -607,9 +843,12 @@ else
     {
         RequerimientoDimension.Referencia => "Referencia (item)",
         RequerimientoDimension.Marca => "Marca",
-        RequerimientoDimension.Subgrupo => "Subgrupo",
-        RequerimientoDimension.Grupo => "Grupo",
+        RequerimientoDimension.Subgrupo => "Subgrupo (inventario)",
+        RequerimientoDimension.Grupo => "Grupo (inventario)",
         RequerimientoDimension.Categoria => "Categoria (tipo)",
+        RequerimientoDimension.Familia => "Familia",
+        RequerimientoDimension.GrupoFamilia => "Grupo de familia",
+        RequerimientoDimension.SubgrupoFamilia => "Subgrupo de familia",
         _ => d.ToString()
     };
 

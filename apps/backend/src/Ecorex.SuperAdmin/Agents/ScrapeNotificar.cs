@@ -68,6 +68,12 @@ public static class ScrapeNotificar
         public string? Mensaje { get; init; }
         /// <summary>Agrega el enlace directo a la tarea al final del mensaje (si hay URL publica configurada).</summary>
         public bool IncluirEnlace { get; init; } = true;
+        /// <summary>
+        /// ADR-0226: AVISO LIBRE. No necesita tarea en el contexto: manda el mensaje con las variables del dron
+        /// ({{VAR}}) y los tokens de la corrida en curso ({corrida.insertadas}, {corrida.inicio}, {flujo.nombre},
+        /// {hoy}...). Destinos: usuarios elegidos o numeros sueltos, grupo de WhatsApp o Telegram.
+        /// </summary>
+        public bool AvisoLibre { get; init; }
     }
 
     public sealed record Result(bool Ok, int Enviados, int Fallidos, string Detail);
@@ -104,6 +110,7 @@ public static class ScrapeNotificar
     {
         var cfg = Parse(step.MappingJson);
         if (cfg is null) { return Fail("El paso 'Notificar' no tiene configuracion."); }
+        if (cfg.AvisoLibre) { return await RunLibreAsync(sp, db, step, cfg, ctx, actorName, ct); }
 
         var tareaExpr = string.IsNullOrWhiteSpace(cfg.Tarea) ? ScrapeCrearActividad.DefaultOutputVar : cfg.Tarea!.Trim();
         var numero = ScrapeCrearActividad.Resolve(ctx, tareaExpr);
@@ -204,6 +211,139 @@ public static class ScrapeNotificar
         return new Result(true, ok, fail, $"{numero}: aviso por {CanalTexto(cfg.Canal)} a {ok} de {destinatarios.Count} -> {string.Join(", ", notas)}.");
 
         static Result Fail(string msg) => new(false, 0, 0, msg);
+    }
+
+    public const string DefaultMensajeLibre = "{flujo.nombre}: {corrida.insertadas} insertadas, {corrida.actualizadas} actualizadas ({hoy}).";
+
+    /// <summary>
+    /// ADR-0226: aviso LIBRE (sin tarea). Los tokens {corrida.*} salen de la corrida EN CURSO del flujo: su inicio y
+    /// lo que ya sumaron los pasos registrados desde entonces (el aviso suele ir al final del dron).
+    /// </summary>
+    private static async Task<Result> RunLibreAsync(IServiceProvider sp, IApplicationDbContext db, ScrapeStep step, Config cfg,
+        ScrapeRunContext ctx, string actorName, CancellationToken ct)
+    {
+        var error = cfg.Canal switch
+        {
+            Canal.WhatsApp when cfg.LineaId is null || string.IsNullOrWhiteSpace(cfg.Plantilla) => "WhatsApp: elige la linea y la plantilla aprobada.",
+            Canal.WhatsAppGrupo when cfg.LineaId is null || string.IsNullOrWhiteSpace(cfg.GrupoJid) => "Grupo de WhatsApp: elige la linea y el grupo (JID ...@g.us).",
+            Canal.Telegram when string.IsNullOrWhiteSpace(cfg.ChatId) => "Telegram: indica el chat (id).",
+            Canal.Campana or Canal.Correo or Canal.WhatsApp when cfg.Destino is Destino.Responsable or Destino.Concepto
+                => "Aviso libre: no hay tarea, elige 'Usuarios' o 'Numeros' como destino.",
+            _ when cfg.Destino == Destino.Numeros && cfg.Canal != Canal.WhatsApp => "Numeros sueltos: solo aplica al canal WhatsApp (plantilla).",
+            _ => null,
+        };
+        if (error is not null) { return new Result(false, 0, 0, error); }
+
+        var map = await CorridaTokensAsync(db, step.FlowId, ct);
+        var tokenSvc = sp.GetRequiredService<INotifyTokenResolver>();
+        var hoy = map.TryGetValue("__hoy", out var h) && DateOnly.TryParse(h, CultureInfo.InvariantCulture, out var d) ? d : DateOnly.FromDateTime(DateTime.UtcNow);
+        map.Remove("__hoy");
+        string R(string? t) => Render(ctx, tokenSvc, map, FechaRelativa.Expandir(t ?? string.Empty, hoy, null, out _));
+        var mensaje = R(string.IsNullOrWhiteSpace(cfg.Mensaje) ? DefaultMensajeLibre : cfg.Mensaje);
+        var asunto = R(string.IsNullOrWhiteSpace(cfg.Asunto) ? "{flujo.nombre}: aviso del dron" : cfg.Asunto);
+
+        var sender = sp.GetService<INotificationChannelSender>();
+        int ok = 0, fail = 0;
+        var notas = new List<string>();
+        if (cfg.Canal is Canal.WhatsAppGrupo or Canal.Telegram)
+        {
+            var sent = cfg.Canal == Canal.WhatsAppGrupo
+                ? sender is not null && await sender.SendWhatsAppGroupAsync(cfg.LineaId!.Value, cfg.GrupoJid!.Trim(), mensaje, Guid.Empty, ct)
+                : sender is not null && await sender.SendTelegramAsync(cfg.ChatId!.Trim(), mensaje, ct);
+            var dest = cfg.Canal == Canal.WhatsAppGrupo ? $"grupo {cfg.GrupoJid}" : $"Telegram {cfg.ChatId}";
+            return new Result(true, sent ? 1 : 0, sent ? 0 : 1, $"Aviso libre por {CanalTexto(cfg.Canal)} -> {(sent ? dest : dest + " (fallo)")}.");
+        }
+
+        var destinatarios = new List<Recipient>();
+        if (cfg.Destino == Destino.Usuarios && cfg.UsuarioIds is { Count: > 0 } ids)
+        {
+            var users = await db.TenantUsers.AsNoTracking().Where(u => ids.Contains(u.Id))
+                .Select(u => new { u.Id, u.Email, u.Phone, Name = u.PlatformUser != null ? u.PlatformUser.DisplayName : null })
+                .ToListAsync(ct);
+            destinatarios.AddRange(users.Select(u => new Recipient(u.Id, string.IsNullOrWhiteSpace(u.Name) ? u.Email : u.Name!, u.Email, u.Phone)));
+        }
+        if (cfg.Canal == Canal.WhatsApp)
+        {
+            var ya = destinatarios.Select(u => NormalizePhone(u.Phone)).Where(p => p is not null).ToHashSet(StringComparer.Ordinal);
+            foreach (var tel in NormalizePhones(cfg.Telefonos))
+            {
+                if (ya.Add(tel)) { destinatarios.Add(new Recipient(Guid.Empty, tel, null, tel)); }
+            }
+        }
+        if (destinatarios.Count == 0) { return new Result(true, 0, 0, "Aviso libre: sin destinatarios; no se notifica."); }
+
+        var notifications = cfg.Canal == Canal.Campana ? sp.GetRequiredService<INotificationService>() : null;
+        var broadcaster = cfg.Canal == Canal.Campana ? sp.GetService<INotificationBroadcaster>() : null;
+        foreach (var u in destinatarios)
+        {
+            bool sent;
+            string? motivo = null;
+            switch (cfg.Canal)
+            {
+                case Canal.Campana when u.Id != Guid.Empty:
+                    await notifications!.CreateAsync(u.Id, NotificationKind.General, Trunc(asunto, 200), Trunc(mensaje, 2000),
+                        null, null, actorName, ct);
+                    if (broadcaster is not null) { try { await broadcaster.NotificationAddedAsync(u.Id, ct); } catch { /* best-effort */ } }
+                    sent = true;
+                    break;
+                case Canal.Correo:
+                    if (string.IsNullOrWhiteSpace(u.Email)) { sent = false; motivo = "sin correo"; break; }
+                    sent = sender is not null && await sender.SendEmailAsync(u.Email!, asunto, ToHtml(mensaje, null), ct);
+                    break;
+                case Canal.WhatsApp:
+                    if (string.IsNullOrWhiteSpace(u.Phone)) { sent = false; motivo = "sin telefono"; break; }
+                    var wa = BindVariables(cfg.Variables, map, ctx, tokenSvc);
+                    WhatsAppSendOutcome? outcome = sender is null ? null : await sender.SendWhatsAppTemplateAsync(cfg.LineaId!.Value, u.Phone!, cfg.Plantilla!.Trim(),
+                        string.IsNullOrWhiteSpace(cfg.Idioma) ? null : cfg.Idioma!.Trim(), wa, Guid.Empty, cancellationToken: ct);
+                    sent = outcome?.Ok == true;
+                    motivo = sent ? null : outcome?.Error;
+                    break;
+                default:
+                    sent = false;
+                    break;
+            }
+            if (sent) { ok++; } else { fail++; }
+            notas.Add(sent ? u.Nombre : $"{u.Nombre} (fallo{(motivo is null ? "" : ": " + motivo)})");
+        }
+        return new Result(true, ok, fail, $"Aviso libre por {CanalTexto(cfg.Canal)} a {ok} de {destinatarios.Count} -> {string.Join(", ", notas)}.");
+    }
+
+    /// <summary>
+    /// Tokens de la corrida EN CURSO del flujo (ADR-0226): inicio (zona del tenant), conteos sumados de los pasos ya
+    /// registrados desde ese inicio y el nombre del flujo. "__hoy" lleva la fecha del tenant para {hoy}.
+    /// </summary>
+    internal static async Task<Dictionary<string, string>> CorridaTokensAsync(IApplicationDbContext db, Guid flowId, CancellationToken ct)
+    {
+        var flow = await db.ScrapeFlows.AsNoTracking().Where(f => f.Id == flowId)
+            .Select(f => new { f.Name, f.TenantId }).FirstOrDefaultAsync(ct);
+        var tzId = flow is null ? null : await db.Tenants.AsNoTracking().Where(t => t.Id == flow.TenantId)
+            .Select(t => t.TimeZoneId).FirstOrDefaultAsync(ct);
+        var zona = Ecorex.Application.Scheduling.ScheduledJobRecurrence.ResolveTimeZone(tzId);
+        var ahora = DateTimeOffset.UtcNow;
+        var inicio = await db.ScrapeFlowRuns.AsNoTracking()
+            .Where(r => r.FlowId == flowId && r.Result == ImportRunResult.Running)
+            .OrderByDescending(r => r.FiredAt).Select(r => (DateTimeOffset?)r.FiredAt).FirstOrDefaultAsync(ct);
+        int ins = 0, upd = 0, del = 0;
+        if (inicio is DateTimeOffset desde)
+        {
+            // Los pasos se registran como corridas de 1 paso (StepCount = 1) al terminar cada uno.
+            var pasos = await db.ScrapeFlowRuns.AsNoTracking()
+                .Where(r => r.FlowId == flowId && r.StepCount == 1 && r.FiredAt >= desde && r.Result != ImportRunResult.Running)
+                .Select(r => new { r.Inserted, r.Updated, r.Deleted }).ToListAsync(ct);
+            ins = pasos.Sum(p => p.Inserted); upd = pasos.Sum(p => p.Updated); del = pasos.Sum(p => p.Deleted);
+        }
+        string F(DateTimeOffset v) => TimeZoneInfo.ConvertTime(v, zona).ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+        return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["flujo.nombre"] = flow?.Name ?? string.Empty,
+            ["corrida.inicio"] = F(inicio ?? ahora),
+            ["corrida.ahora"] = F(ahora),
+            ["corrida.insertadas"] = ins.ToString(CultureInfo.InvariantCulture),
+            ["corrida.actualizadas"] = upd.ToString(CultureInfo.InvariantCulture),
+            ["corrida.eliminadas"] = del.ToString(CultureInfo.InvariantCulture),
+            ["corrida.total"] = (ins + upd).ToString(CultureInfo.InvariantCulture),
+            ["__hoy"] = FechaRelativa.Hoy(ahora, zona).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+        };
     }
 
     /// <summary>Variable "nueva" que acompana a la de la tarea: TAREA -> TAREA_NUEVA (o {{X}} -> X_NUEVA).</summary>

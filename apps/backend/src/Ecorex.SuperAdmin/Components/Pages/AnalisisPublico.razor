@@ -10,6 +10,7 @@
 @inject IAnalisisWidgetRunner Runner
 @inject IReportCatalog Catalogo
 @inject IAnalisisZonaHoraria ZonaHoraria
+@inject TimeProvider Reloj
 @implements IDisposable
 
 @* Visor publico de SOLO LECTURA de un libro de indicadores (ADR-0158 D7, Ola 6). Sin policy: el acceso lo
@@ -193,9 +194,12 @@
     /// Filtros guardados en la hoja: en el enlace publico son un PISO que quien abre el enlace no puede ampliar
     /// (solo acotar), para que compartir una hoja filtrada no exponga los datos que el filtro deja fuera.
     /// </summary>
-    private HojaFiltros Fijos => Hoja?.Filtros ?? new HojaFiltros();
+    private HojaFiltros Fijos => (Hoja?.Filtros ?? new HojaFiltros()).Resuelta(Hoy);
 
-    private HojaFiltros FiltrosActivos => (_filtrosTemporales ?? Fijos).DentroDe(Fijos);
+    private HojaFiltros FiltrosActivos => (_filtrosTemporales ?? Fijos).DentroDe(Fijos, Hoy);
+
+    /// <summary>Dia de hoy en la zona del tenant del enlace: resuelve los rangos relativos ("ultimos 7 dias").</summary>
+    private DateOnly Hoy => Ecorex.Application.Common.FechaRelativa.Hoy(Reloj.GetUtcNow(), _zona);
 
 
     protected override async Task OnInitializedAsync()
@@ -208,6 +212,7 @@
             using (AmbientTenantContext.Begin(_tenantId))
             {
                 _libro = await Compartir.LibroPublicoAsync(enlace.LibroId);
+                _zona ??= await ZonaHoraria.ObtenerAsync();
             }
         }
 
@@ -226,7 +231,7 @@
         _hojaId = hojaId;
         _filtrosTemporales = null;
         _cruces.Clear();
-        var f = Hoja?.Filtros ?? new HojaFiltros();
+        var f = Fijos;
         (_fDesde, _fHasta, _fVendedor, _fTablero) = (f.Desde, f.Hasta, f.Vendedor, f.Tablero);
         return CargarAsync();
     }
@@ -298,7 +303,7 @@
             Hasta = _fHasta,
             Vendedor = string.IsNullOrWhiteSpace(_fVendedor) ? null : _fVendedor.Trim(),
             Tablero = string.IsNullOrWhiteSpace(_fTablero) ? null : _fTablero.Trim()
-        }.DentroDe(Fijos);
+        }.DentroDe(Fijos, Hoy);
         _filtrosTemporales = f;
         (_fDesde, _fHasta, _fVendedor, _fTablero) = (f.Desde, f.Hasta, f.Vendedor, f.Tablero);
         return CargarAsync();
@@ -329,7 +334,7 @@
     private Task RestablecerFiltrosAsync()
     {
         _filtrosTemporales = null;
-        var f = Hoja?.Filtros ?? new HojaFiltros();
+        var f = Fijos;
         (_fDesde, _fHasta, _fVendedor, _fTablero) = (f.Desde, f.Hasta, f.Vendedor, f.Tablero);
         return CargarAsync();
     }

@@ -368,6 +368,56 @@ public abstract class DynamicFormsTestsBase
     }
 
     [Fact]
+    public async Task SubmittingLinkedForm_AssigneeFromFormField_UsesTheSubmittedValue_WithoutPriorAutosave()
+    {
+        // E1 (ADR-0225, casos de uso de mantenimientos): el encargado del paso siguiente sale de un campo del
+        // formulario. El usuario se elige y se ENVIA de una vez (sin autoguardado previo): el motor debe leer el
+        // valor enviado, no el borrador viejo de la BD.
+        var seed = await SeedTenantAsync("Forms Encargado Campo");
+        await using var ctx = _fixture.CreateContext(seed.TenantId);
+        var engine = BuildEngine(ctx, seed);
+        var definitions = BuildDefinitionService(ctx, seed);
+        var responses = BuildResponseService(ctx, seed, engine);
+
+        var workflow = (await engine.ImportBpmnAsync(new ImportBpmnRequest("FRM-ASG", "Flujo encargado por campo", LinearXml))).Value!;
+        var nodeB = await ctx.WorkflowNodes.SingleAsync(n => n.DefinitionId == workflow.Id && n.BpmnElementId == "Task_B");
+        nodeB.AssigneeSource = WorkflowAssigneeSource.FormField;
+        nodeB.AssigneeFormFieldCode = "email";
+        await ctx.SaveChangesAsync();
+        Assert.True((await engine.PublishAsync(workflow.Id)).IsOk);
+        var activityType = await ctx.ActivityTypes.SingleAsync(t => t.Id == seed.ActivityTypeId);
+        activityType.WorkflowDefinitionId = workflow.Id;
+        await ctx.SaveChangesAsync();
+
+        var form = await BuildDemoDefinitionAsync(definitions);
+        var nodeA = workflow.Nodes.Single(n => n.BpmnElementId == "Task_A");
+        Assert.True((await definitions.AssignToWorkflowNodeAsync(nodeA.Id, form.Id)).IsOk);
+
+        var taskService = BuildTaskService(ctx, seed, engine);
+        var created = await taskService.CreateAsync(
+            new CreateTaskItemRequest("Tarea encargado por campo", seed.ActivityTypeId), seed.PlatformUserId, "Tester");
+        Assert.True(created.IsOk, created.Error);
+        var taskId = created.Value!.Item.Id;
+        var instance = await ctx.WorkflowInstances.AsNoTracking().SingleAsync(i => i.TaskItemId == taskId);
+        var stepForm = Assert.Single(await responses.GetTaskStepFormsAsync(taskId));
+
+        // El borrador guardado NO trae el campo del encargado (como cuando se elige de una lista y se envia).
+        var draft = ValidDocument();
+        draft.Remove("email");
+        Assert.True((await responses.SaveAsync(stepForm.ResponseId, draft, submit: false, seed.TenantUserId)).IsOk);
+
+        var userEmail = await ctx.TenantUsers.AsNoTracking().Where(u => u.Id == seed.TenantUserId).Select(u => u.Email).SingleAsync();
+        var doc = ValidDocument();
+        doc["email"] = new FormFieldValue(userEmail, "Text");
+        var submitted = await responses.SaveAsync(stepForm.ResponseId, doc, submit: true, seed.TenantUserId);
+        Assert.True(submitted.IsOk, submitted.Error);
+
+        var stepB = await ctx.WorkflowStepHistories.AsNoTracking()
+            .SingleAsync(s => s.InstanceId == instance.Id && s.NodeId == nodeB.Id && s.IsCurrent);
+        Assert.Equal(seed.TenantUserId, stepB.AssignedToTenantUserId);
+    }
+
+    [Fact]
     public async Task SubmittingFormWithGatewayAhead_PropagatesDecision_AndEngineResolvesGateway()
     {
         var seed = await SeedTenantAsync("Forms Gateway");
@@ -814,6 +864,74 @@ public abstract class DynamicFormsTestsBase
         var acts = FormGridActivities.Parse(parsed.Single()["actividad"]);
         Assert.Equal("reunion", acts.Single().Id);
         Assert.Equal("Ana", acts.Single().Asignacion);
+    }
+
+    /// <summary>
+    /// ADR-0085 (pildoras de gestion): el hijo de gestion de una fila es un registro de trabajo. En el servidor
+    /// se trata como "registro editable": enviar lo deja en borrador y uno que quedo enviado se REABRE al
+    /// guardar. Una respuesta de la MISMA definicion que no es hijo de fila conserva el candado normal.
+    /// </summary>
+    [Fact]
+    public async Task GestionRowChild_IsAlwaysEditable_ButStandaloneResponseKeepsLock()
+    {
+        var seed = await SeedTenantAsync("Forms Gestion Editable");
+        await using var ctx = _fixture.CreateContext(seed.TenantId);
+        var definitions = BuildDefinitionService(ctx, seed);
+        var responses = BuildResponseService(ctx, seed);
+
+        var parent = await definitions.CreateAsync(new CreateFormDefinitionRequest(
+            "FRM-P" + Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(), "Contacto"));
+        var parentDef = parent.Value!.Id;
+        Assert.True((await definitions.AddQuestionAsync(parentDef, new SaveFormQuestionRequest(
+            null, "personas", "Personas", FormControlType.GridDetail,
+            OptionsJson: """[{"id":"nombre","label":"Nombre"}]"""))).IsOk);
+        Assert.True((await definitions.ActivateAsync(parentDef)).IsOk);
+
+        var child = await definitions.CreateAsync(new CreateFormDefinitionRequest(
+            "FRM-C" + Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(), "Cotizacion"));
+        var childDef = child.Value!.Id;
+        Assert.True((await definitions.AddQuestionAsync(childDef, new SaveFormQuestionRequest(
+            null, "nota", "Nota", FormControlType.Text))).IsOk);
+        Assert.True((await definitions.ActivateAsync(childDef)).IsOk);
+
+        var parentResp = (await responses.GetOrCreateDraftAsync(parentDef, "REF-GEST")).Value!.Id;
+        var added = await responses.AddRowChildAsync(parentResp, "personas", Guid.NewGuid().ToString(), childDef);
+        Assert.True(added.IsOk, added.Error);
+        var childResp = added.Value;
+
+        // "Enviar" sobre un hijo de gestion queda como borrador (no se bloquea).
+        var sent = await responses.SaveAsync(childResp, new Dictionary<string, FormFieldValue>
+        {
+            ["nota"] = new("primera", "Text"),
+        }, submit: true, seed.TenantUserId);
+        Assert.True(sent.IsOk, sent.Error);
+        Assert.Equal(FormResponseStatus.Draft, (await responses.GetAsync(childResp))!.Status);
+
+        // Uno que quedo enviado (antes del cambio) se reabre al guardar.
+        var entity = await ctx.FormResponses.FirstAsync(r => r.Id == childResp);
+        entity.Status = FormResponseStatus.Submitted;
+        await ctx.SaveChangesAsync();
+        var reopened = await responses.SaveAsync(childResp, new Dictionary<string, FormFieldValue>
+        {
+            ["nota"] = new("segunda", "Text"),
+        }, submit: false, seed.TenantUserId);
+        Assert.True(reopened.IsOk, reopened.Error);
+        var readChild = await responses.GetAsync(childResp);
+        Assert.Equal(FormResponseStatus.Draft, readChild!.Status);
+        Assert.Equal("segunda", readChild.Data["nota"].Value);
+
+        // Respuesta suelta de la misma definicion: candado normal.
+        var standalone = (await responses.GetOrCreateDraftAsync(childDef, "REF-SUELTA")).Value!.Id;
+        Assert.True((await responses.SaveAsync(standalone, new Dictionary<string, FormFieldValue>
+        {
+            ["nota"] = new("suelta", "Text"),
+        }, submit: true, seed.TenantUserId)).IsOk);
+        Assert.Equal(FormResponseStatus.Submitted, (await responses.GetAsync(standalone))!.Status);
+        var locked = await responses.SaveAsync(standalone, new Dictionary<string, FormFieldValue>
+        {
+            ["nota"] = new("otra", "Text"),
+        }, submit: false, seed.TenantUserId);
+        Assert.False(locked.IsOk);
     }
 
     /// <summary>

@@ -3544,6 +3544,9 @@ else
     // columna buscan cosas distintas a la vez.
     private readonly Dictionary<string, IReadOnlyList<FormLookupItem>> _gridLookupResults = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string?> _gridLookupNote = new(StringComparer.Ordinal);
+    // Clave que el usuario ELIGIO del panel por celda. Al salir de la celda (onchange) con ese mismo texto
+    // no se vuelve a buscar: una seleccion valida no debe poder borrarse por una re-busqueda que no la trae.
+    private readonly Dictionary<string, string> _gridLookupChosen = new(StringComparer.Ordinal);
     // Aviso "sin tarifa" de columnas RESOLVE: se llena cuando las claves de match estan completas pero
     // la resolucion no encuentra fila (dato faltante en la fuente). Dedicado (misma forma de clave que
     // _gridLookupNote) para no chocar con la purga de lookups. Valor = mensaje del tooltip.
@@ -3701,6 +3704,10 @@ else
         {
             _gridLookupNote.Remove(k);
         }
+        foreach (var k in _gridLookupChosen.Keys.Where(k => k.StartsWith(prefix, StringComparison.Ordinal)).ToList())
+        {
+            _gridLookupChosen.Remove(k);
+        }
         _gridLookupOpen.RemoveWhere(k => k.StartsWith(prefix, StringComparison.Ordinal));
         _gridLookupBusy.RemoveWhere(k => k.StartsWith(prefix, StringComparison.Ordinal));
     }
@@ -3854,6 +3861,9 @@ else
         var row = rows[rowIndex];
         var prevKey = row.GetValueOrDefault(extras.Id);
         row[extras.Id] = cfg.KeyOf(item);
+        var chosenKey = cfg.KeyOf(item);
+        if (!string.IsNullOrEmpty(chosenKey)) { _gridLookupChosen[key] = chosenKey; }
+        else { _gridLookupChosen.Remove(key); }
         ClearGridListDependents(q, row, extras.Id, prevKey);
         foreach (var (source, target) in cfg.Autofill)
         {
@@ -3885,9 +3895,24 @@ else
         {
             _gridLookupNote.Remove(key);
             _gridLookupOpen.Remove(key);
+            _gridLookupChosen.Remove(key);
             await SetGridCell(q, rowIndex, extras.Id, null);
             return;
         }
+
+        // El texto es la clave que el usuario acaba de ELEGIR del panel y la celda la conserva: ya esta
+        // resuelta y autollenada, no se re-busca (una re-busqueda que no la trajera borraria el autollenado).
+        var cellRows = GridRowsOf(q);
+        if (_gridLookupChosen.TryGetValue(key, out var chosen)
+            && string.Equals(chosen, text, StringComparison.OrdinalIgnoreCase)
+            && rowIndex >= 0 && rowIndex < cellRows.Count
+            && string.Equals(cellRows[rowIndex].GetValueOrDefault(extras.Id)?.Trim(), text, StringComparison.OrdinalIgnoreCase))
+        {
+            _gridLookupNote.Remove(key);
+            _gridLookupOpen.Remove(key);
+            return;
+        }
+        _gridLookupChosen.Remove(key);
 
         FormLookupItem? match = null;
         await _dbGate.WaitAsync();

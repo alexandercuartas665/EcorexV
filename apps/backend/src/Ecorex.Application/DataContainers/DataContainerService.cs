@@ -274,9 +274,24 @@ public sealed class DataContainerService : IDataContainerService
 
     public async Task<IReadOnlyList<DataContainerRowDto>> ListRowsAsync(Guid containerId, string? search = null, Guid? parentRowId = null, int take = 500, CancellationToken ct = default)
     {
-        var rows = await _db.DataContainerRows.AsNoTracking()
-            .Where(r => r.ContainerId == containerId && r.ParentRowId == parentRowId)
+        var rowsQ = _db.DataContainerRows.AsNoTracking()
+            .Where(r => r.ContainerId == containerId && r.ParentRowId == parentRowId);
+
+        // La busqueda se resuelve EN LA BD (EXISTS sobre las celdas) ANTES del Take: filtrar en memoria
+        // despues de truncar dejaba invisible todo lo que no cayera en las primeras 'take' filas (lookup de
+        // un catalogo de 3.475 filas solo veia 500). Mismo patron provider-neutral que ListRowsPagedAsync.
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var s = $"%{EscapeLike(search.Trim().ToLowerInvariant())}%";
+            rowsQ = rowsQ.Where(r => _db.DataContainerCells
+                .Any(c => c.RowId == r.Id && c.Value != null && EF.Functions.Like(c.Value.ToLower(), s, LikeEscape)));
+        }
+
+        // ThenBy(Id): orden ESTABLE. Una importacion masiva deja miles de filas con el mismo CreatedAt y sin
+        // desempate el Take devolvia un subconjunto distinto en cada consulta.
+        var rows = await rowsQ
             .OrderByDescending(r => r.CreatedAt)
+            .ThenBy(r => r.Id)
             .Take(take)
             .ToListAsync(ct);
         if (rows.Count == 0) { return Array.Empty<DataContainerRowDto>(); }
@@ -300,13 +315,6 @@ public sealed class DataContainerService : IDataContainerService
             grouped.TryGetValue(r.Id, out var d) ? d : new Dictionary<Guid, string?>(),
             linksByRow.TryGetValue(r.Id, out var lk) ? lk : null
         )).ToList();
-
-        if (!string.IsNullOrWhiteSpace(search))
-        {
-            var s = search.Trim().ToLowerInvariant();
-            dtos = dtos.Where(d => d.ValuesByColumnId.Values.Any(v =>
-                !string.IsNullOrEmpty(v) && v!.ToLowerInvariant().Contains(s))).ToList();
-        }
 
         return dtos;
     }

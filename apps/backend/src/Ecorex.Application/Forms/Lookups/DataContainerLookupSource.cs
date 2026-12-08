@@ -48,8 +48,11 @@ public sealed class DataContainerLookupSource : IFormLookupSource
         var eq = ResolveEqColumns(eqFilters, nameToCol);
 
         // Con filtro se trae mas para no perder filas que caigan despues del tope (p.ej. articulos de
-        // una familia en un catalogo grande); la pagina sigue acotada abajo.
-        var rows = await _containers.ListRowsAsync(containerId, request.Query, parentRowId: null,
+        // una familia en un catalogo grande); la pagina sigue acotada abajo. La busqueda (texto tecleado,
+        // o si no hay, un valor del filtro de igualdad como pre-filtro) se resuelve EN LA BD antes del tope,
+        // asi un catalogo de miles de filas no queda truncado a las primeras FetchCap.
+        var search = !string.IsNullOrWhiteSpace(request.Query) ? request.Query : NarrowingValue(eq);
+        var rows = await _containers.ListRowsAsync(containerId, search, parentRowId: null,
             take: eq is { Count: > 0 } ? FetchCap * 10 : FetchCap, ct: cancellationToken);
         if (eq is not null)
         {
@@ -114,7 +117,10 @@ public sealed class DataContainerLookupSource : IFormLookupSource
             matchCols.Add((cid, expected));
         }
 
-        var rows = await _containers.ListRowsAsync(containerId, search: null, parentRowId: null, take: FetchCap, ct: cancellationToken);
+        // Pre-filtro EN LA BD por uno de los valores esperados (contiene, sin distinguir mayusculas) y luego
+        // igualdad exacta en memoria: sin esto solo se miraban las primeras FetchCap filas del contenedor.
+        var rows = await _containers.ListRowsAsync(containerId, NarrowingValue(matchCols), parentRowId: null,
+            take: FetchCap * 10, ct: cancellationToken);
         foreach (var row in rows)
         {
             var hit = true;
@@ -169,6 +175,23 @@ public sealed class DataContainerLookupSource : IFormLookupSource
             list.Add((cid, expected));
         }
         return list;
+    }
+
+    /// <summary>Valor para pre-filtrar en la BD (busqueda "contiene") antes de la igualdad exacta en memoria.
+    /// Prefiere un valor NO numerico: la igualdad numerica acepta 3 == 3.0 y "3.0" no esta contenido en "3".
+    /// Null si no hay filtros o solo hay numeros (entonces no se pre-filtra).</summary>
+    internal static string? NarrowingValue(IReadOnlyList<(Guid ColId, string Expected)>? filters)
+    {
+        if (filters is null) { return null; }
+        foreach (var (_, expected) in filters)
+        {
+            var v = expected?.Trim();
+            if (!string.IsNullOrEmpty(v) && !decimal.TryParse(v, NumberStyles.Any, CultureInfo.InvariantCulture, out _))
+            {
+                return v;
+            }
+        }
+        return null;
     }
 
     // Igualdad EXACTA (decision del usuario): numerica si ambos lados son numero (3 == 3.0), si no

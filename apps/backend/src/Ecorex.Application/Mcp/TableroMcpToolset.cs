@@ -115,7 +115,12 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
     private readonly IWhatsAppTemplateService? _waTemplates;
     private readonly IReadOnlyList<Gestor.TemplateAgent.ITemplateAgentToolset>? _templateAgents;
     private readonly Gestor.IEmailUnsubscribeService? _unsubscribes;
+    private readonly Marketing.IMarketingService? _marketing;
     private readonly IAuditWriter? _audit;
+    // ADR-0226: aviso al terminar una importacion + enlace publico del libro.
+    private readonly DataContainers.IImportProcessNotifyService? _importNotify;
+    private readonly Analisis.IAnalisisCompartirService? _analisisShare;
+    private readonly Workflows.INotifyLinkBuilder? _links;
 
     public TableroMcpToolset(IApplicationDbContext db, IActivityBoardService boards, ITaskItemService tasks, IWorkflowInboxService inbox,
         ITerceroService? terceros = null, IDirectorioToolset? directorio = null, ITerceroVinculoService? vinculos = null,
@@ -135,9 +140,15 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
         Gestor.IGestorContactosService? gestor = null, IContactWorkflowService? contactFlows = null,
         Gestor.IEmailTemplateService? mailTemplates = null, IWhatsAppTemplateService? waTemplates = null,
         IEnumerable<Gestor.TemplateAgent.ITemplateAgentToolset>? templateAgents = null,
-        Gestor.IEmailUnsubscribeService? unsubscribes = null, IAuditWriter? audit = null)
+        Gestor.IEmailUnsubscribeService? unsubscribes = null, Marketing.IMarketingService? marketing = null,
+        IAuditWriter? audit = null, DataContainers.IImportProcessNotifyService? importNotify = null,
+        Analisis.IAnalisisCompartirService? analisisShare = null, Workflows.INotifyLinkBuilder? links = null)
     {
+        _importNotify = importNotify;
+        _analisisShare = analisisShare;
+        _links = links;
         _gestor = gestor;
+        _marketing = marketing;
         _contactFlows = contactFlows;
         _mailTemplates = mailTemplates;
         _waTemplates = waTemplates;
@@ -200,6 +211,8 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
         if (_dataModel is not null) { set.UnionWith(ContainerReadOnly); }
         if (_agents is not null) { set.UnionWith(AgentReadOnly); }
         if (HasMarketing) { set.UnionWith(MarketingReadOnly); }
+        if (HasEstudio) { set.UnionWith(EstudioReadOnly); }
+        if (HasImportNotify) { set.UnionWith(ImportNotifyReadOnly); }
         if (HasMailTemplates) { set.UnionWith(MailTplReadOnly); }
         if (HasWaTemplates) { set.UnionWith(WaTplReadOnly); }
         set.UnionWith(ReportingReadOnlyExposed());
@@ -216,6 +229,7 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
         if (_dataModel is not null) { set.UnionWith(ContainerDestructive); }
         if (_agents is not null) { set.UnionWith(AgentDestructive); }
         if (HasMarketing) { set.UnionWith(MarketingDestructive); }
+        if (HasEstudio) { set.UnionWith(EstudioDestructive); }
         if (HasMailTemplates) { set.UnionWith(MailTplDestructive); }
         if (HasWaTemplates) { set.UnionWith(WaTplDestructive); }
         set.UnionWith(FormDestructive.Where(FormToolNames.Contains));
@@ -234,10 +248,13 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
         if (_dataModel is not null) { all.AddRange(ContainerSpecs); all.AddRange(ContainerRowSpecs); }
         if (_agents is not null) { all.AddRange(AgentSpecs); }
         if (HasMarketing) { all.AddRange(MarketingSpecs); }
+        if (HasEstudio) { all.AddRange(EstudioSpecs); }
         if (HasMailTemplates) { all.AddRange(MailTplSpecs); }
         if (HasWaTemplates) { all.AddRange(WaTplSpecs); }
         if (HasClassify) { all.AddRange(ClassifySpecs); }
         if (HasClassifyStep) { all.AddRange(ClassifyStepSpecs); }
+        if (HasImportNotify) { all.AddRange(ImportNotifySpecs); }
+        if (HasBookLink) { all.AddRange(BookLinkSpecs); }
         all.AddRange(ReportingSpecsExposed());
         // Solo las herramientas de formularios PERMITIDAS al usuario final (ver FormBridgeAllowed).
         if (_formAuthoring is not null) { all.AddRange(_formAuthoring.GetSpecs().Where(s => FormBridgeAllowed.Contains(s.Name))); }
@@ -352,10 +369,13 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
                 _ when _dataModel is not null && ContainerToolNames.Contains(toolName) => await ExecuteContainerAsync(toolName, args, actor, cancellationToken),
                 _ when _agents is not null && AgentToolNames.Contains(toolName) => await ExecuteAgentAsync(toolName, args, actor, cancellationToken),
                 _ when HasMarketing && MarketingToolNames.Contains(toolName) => await ExecuteMarketingAsync(toolName, args, actor, cancellationToken),
+                _ when HasEstudio && EstudioToolNames.Contains(toolName) => await ExecuteEstudioAsync(toolName, args, actor, cancellationToken),
                 _ when (HasMailTemplates && MailTplToolNames.Contains(toolName)) || (HasWaTemplates && WaTplToolNames.Contains(toolName))
                     => await ExecuteTemplatesAsync(toolName, args, actor, cancellationToken),
                 _ when HasClassify && ClassifyToolNames.Contains(toolName) => await ExecuteClassifyAsync(toolName, args, actor, cancellationToken),
                 _ when HasClassifyStep && ClassifyStepToolNames.Contains(toolName) => await ExecuteClassifyStepAsync(toolName, args, actor, cancellationToken),
+                _ when HasImportNotify && ImportNotifyToolNames.Contains(toolName) => await ExecuteImportNotifyAsync(toolName, args, actor, cancellationToken),
+                _ when HasBookLink && BookLinkToolNames.Contains(toolName) => await ExecuteBookLinkAsync(args, actor, cancellationToken),
                 _ when IsReportingTool(toolName) => await ExecuteReportingAsync(toolName, args, actor, cancellationToken),
                 _ when _formAuthoring is not null && FormToolNames.Contains(toolName) => await ExecuteFormAsync(toolName, argumentsJson, actor, cancellationToken),
                 _ => Err($"Herramienta desconocida: {toolName}")

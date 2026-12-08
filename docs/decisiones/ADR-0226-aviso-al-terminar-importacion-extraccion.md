@@ -63,3 +63,19 @@ solo se guarda hasheado, asi que un aviso automatico no podia ponerlo.
 - Si dos programaciones simples apuntan al mismo flujo, ambas avisan por cada corrida programada del flujo (la
   corrida del flujo no guarda que programacion la disparo). Aceptado: es un caso raro y el aviso dice el proceso.
 - Migracion dual `AddImportProcessNotify` (solo ADD COLUMN, nullable).
+
+## Addendum 2026-12-08 - MCP del aviso y del enlace publico (ECOREX.mcp, rama feat/mcp-terminar-tarea)
+
+El MCP personal de tableros (ADR-0159) expone el aviso y el enlace como capa delgada sobre los mismos servicios:
+
+- `ver_aviso_importacion` (lectura): config del aviso de una programacion + lineas de WhatsApp + libros (con/sin
+  enlace vigente) + tokens disponibles.
+- `guardar_aviso_importacion`: crea/edita (solo cambia lo enviado) o `quitar`. Valida con `ImportNotifyRules.Validar`.
+- `probar_aviso_importacion`: `SendTestAsync` con la config guardada.
+- `enlace_publico_libro`: `estado` / `generar` (rota el anterior; la URL se devuelve UNA vez) / `revocar`.
+
+Decisiones: todo lo que sale HACIA AFUERA exige `confirmar=true` (dejar un aviso ACTIVO, probarlo, generar o
+revocar un enlace); un aviso inactivo se puede guardar sin confirmar. Permisos: contenedor de datos View (ver) /
+Edit (guardar, probar); el enlace solo lo genera/revoca un administrador (lo valida `AnalisisCompartirService`).
+Escrituras auditadas (`mcp.contenedor.aviso.*`, `mcp.analisis.enlace.*`). Alcance por token de tenant. Test dual
+`McpTablerosTests.AvisoImportacion`.

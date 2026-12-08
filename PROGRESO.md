@@ -2,6 +2,20 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-08 - v0.16.458 - MCP del Estudio de contenido + MCP del aviso "Al terminar" y enlace publico del libro (rama feat/mcp-terminar-tarea)
+
+- Agentes: ECOREX.mcp (desarrollo de la rama), ECOREX.desarrollo (integracion).
+- Hecho: 5143de15 - 18 herramientas estudio_* en el MCP personal de tableros, capa delgada sobre IMarketingService;
+  subida de medios solo por URL https con descarga anti-SSRF (McpMediaFetcher); estudio_programar exige
+  confirmar=true (addendum ADR-0217). c5ee12df - ver_aviso_importacion, guardar_aviso_importacion,
+  probar_aviso_importacion y enlace_publico_libro sobre IImportProcessNotifyService / IAnalisisCompartirService
+  (addendum ADR-0226); ctor de TableroMcpToolset con 3 parametros opcionales resueltos por DI.
+- Puerta: build Release verde, dotnet format OK en lo tocado, Application 2186/2186, Integration PG
+  McpTableros + ImportProcessNotify 42/42 (SQL Server en CI). SIN migraciones.
+- Siguiente: deploy con OK del usuario (v0.16.457 + v0.16.458). Luego configurar el aviso de SECOP por MCP.
+- Bloqueos: ninguno. PROGRESO de la rama venia con finales de linea cambiados: se conservo el del tronco y
+  se resumen aqui sus dos entradas.
+
 ## 2026-12-08 - v0.16.457 - Lookup de Contenedor: busqueda en la BD antes del tope (bug SOLDARCO)
 
 - Agentes: ECOREX.desarrollo (reporte y diagnostico de ECOREX.formularios_sol).

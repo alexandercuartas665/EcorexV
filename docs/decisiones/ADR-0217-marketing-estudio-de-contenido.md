@@ -71,3 +71,30 @@ Decisiones del usuario (2026-12-01):
   las pruebas reales se hacen con OK del usuario sobre una linea suya.
 - Sin RLS por tabla nueva (igual que los modulos recientes): el aislamiento va por el filtro global; prueba de
   aislamiento en `MarketingModuleTests` (matriz dual).
+
+## Addendum: MCP del Estudio de contenido (2026-12-01)
+
+Se expone el modulo por el servidor MCP personal de tableros (ADR-0159), como un grupo de herramientas nuevo
+(`estudio_*`, partial `TableroMcpToolset.MarketingEstudio.cs`), para que una IA o un script operen el Estudio sin
+abrir la pantalla. Es una capa DELGADA sobre `IMarketingService` (no reimplementa reglas): tablero, detalle,
+biblioteca, campanas, cola de publicaciones y opciones (lectura); campanas, medios y piezas (escritura);
+programar/cancelar/reintentar publicaciones.
+
+Decisiones:
+- **Alcance por tenant**: el token del MCP es de tenant (ADR-0159); todo corre bajo el filtro global de
+  `IMarketingService`. Nunca cruza empresas. Permiso del modulo `"marketing"` (View/Create/Edit/Delete), gateado
+  por tool igual que el MCP de marketing de ADR-0214.
+- **Subir medios SOLO por URL https** (`estudio_subir_medio`): por JSON-RPC no viajan binarios. El server descarga
+  la URL con un fetcher blindado anti-SSRF (`McpMediaFetcher`, reusa `WhatsAppMcpToolset.IsPrivateAddress`: sin
+  redirecciones, bloquea loopback/redes privadas/link-local/DNS rebinding) y entrega el stream a `SubirMedioAsync`,
+  que aplica el tope de tamano y valida el contenido real. Nunca rutas locales ni base64.
+- **Programar es accion hacia afuera**: un estado de WhatsApp lo ven todos los contactos de la linea, asi que
+  `estudio_programar` EXIGE `confirmar=true` (como encender el motor de acciones en ADR-0214). Hoy solo el canal
+  `whatsapp_estado` (linea Evolution); el resto responde "proximamente" (lo valida el servicio).
+- **Auditoria**: toda escritura se audita (`mcp.estudio.*`) como el usuario del token.
+- **Guia**: `guia_ecorex` es un cerebro de plataforma (contenido publicado, ADR-0204), no temas en codigo; la
+  orientacion del flujo (Idea -> ... -> Listo -> programar -> Publicado) va en las descripciones de las tools y en
+  la salida de `estudio_opciones`. Mas adelante se puede publicar un cerebro "estudio" por la API de plataforma
+  (ADR-0213) para enriquecer la guia, sin tocar codigo.
+- **Pruebas**: `McpTablerosTests.Estudio.cs` (matriz dual) cubre el flujo campana/pieza/programar/cancelar, el
+  guard de confirmacion, el rechazo de subida no-https, el aislamiento entre tenants y el gateo de permiso.

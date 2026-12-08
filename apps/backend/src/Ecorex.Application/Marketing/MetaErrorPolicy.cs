@@ -1,6 +1,6 @@
 namespace Ecorex.Application.Marketing;
 
-/// <summary>Que hace la cola con un error del canal (ADR-0223).</summary>
+/// <summary>Que hace la cola con un error del canal (ADR-0227).</summary>
 public enum PublishErrorKind
 {
     /// <summary>Bloqueo, token o permisos: se pausa TODA la conexion y se avisa a los administradores.</summary>

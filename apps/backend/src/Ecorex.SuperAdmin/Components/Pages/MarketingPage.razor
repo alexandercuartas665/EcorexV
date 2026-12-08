@@ -234,7 +234,7 @@ else
 
     private enum Tab { Piezas, Biblioteca, Calendario, Campanas, Publicaciones, Conexiones }
 
-    // ADR-0223: el callback de "Conectar con Facebook" vuelve a /marketing?tab=conexiones&elegir={nonce} (o &metaerror=).
+    // ADR-0227: el callback de "Conectar con Facebook" vuelve a /marketing?tab=conexiones&elegir={nonce} (o &metaerror=).
     [SupplyParameterFromQuery(Name = "tab")] private string? TabQ { get; set; }
     [SupplyParameterFromQuery(Name = "elegir")] private string? ElegirQ { get; set; }
     [SupplyParameterFromQuery(Name = "metaerror")] private string? MetaErrorQ { get; set; }
@@ -1127,7 +1127,7 @@ else
         }
     }
 
-    // ---- Facebook / Instagram (ADR-0223) ----
+    // ---- Facebook / Instagram (ADR-0227) ----
 
     private List<MetaConnectionDto> _cuentas = new();
     private HashSet<Guid> _cuentasPausadas = new();

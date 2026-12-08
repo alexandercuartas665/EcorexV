@@ -27,7 +27,7 @@ public interface IMetaAppConfigService
 }
 
 /// <summary>
-/// App de Meta de la plataforma (ADR-0223), singleton global que edita el Super Admin. El App Secret se cifra con
+/// App de Meta de la plataforma (ADR-0227), singleton global que edita el Super Admin. El App Secret se cifra con
 /// ISecretProtector y solo se re-cifra si llega un valor nuevo; cada cambio queda en la auditoria inmutable.
 /// </summary>
 public sealed class MetaAppConfigService : IMetaAppConfigService

@@ -1,4 +1,4 @@
-# ADR-0223 - Publicar en Facebook e Instagram desde el Estudio de contenido
+# ADR-0227 - Publicar en Facebook e Instagram desde el Estudio de contenido
 
 - Estado: Aceptado (2026-12-07). Olas 1 (conexion), 2 (Facebook) y 3 (Instagram) implementadas en `feat/marketing-meta`, sin deploy.
 - Contexto previo: ADR-0217 (Estudio de contenido, cola de publicacion por canal), ADR-0219 (vistas de estados).

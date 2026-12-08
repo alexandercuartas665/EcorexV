@@ -4,7 +4,7 @@ using Ecorex.Domain.Entities;
 namespace Ecorex.Application.Marketing;
 
 /// <summary>
-/// Publica en la cuenta profesional de Instagram vinculada a la pagina conectada (ADR-0223), en dos pasos de la
+/// Publica en la cuenta profesional de Instagram vinculada a la pagina conectada (ADR-0227), en dos pasos de la
 /// Graph API: crear el contenedor (POST /{ig}/media) y publicarlo (POST /{ig}/media_publish).
 /// - Una imagen JPEG: image_url + caption.
 /// - Un video en el feed o un Reel: media_type=REELS + video_url (los videos del feed salen como Reel).

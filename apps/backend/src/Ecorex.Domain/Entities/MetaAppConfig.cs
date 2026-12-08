@@ -3,7 +3,7 @@ using Ecorex.Domain.Common;
 namespace Ecorex.Domain.Entities;
 
 /// <summary>
-/// App de Meta de la PLATAFORMA (ADR-0223) para el boton "Conectar con Facebook" del Estudio de contenido.
+/// App de Meta de la PLATAFORMA (ADR-0227) para el boton "Conectar con Facebook" del Estudio de contenido.
 /// GLOBAL y singleton, la configura el Super Admin. El App Secret se guarda cifrado (ISecretProtector), nunca se
 /// expone ni se loggea; tambien firma el appsecret_proof de las llamadas a la Graph API de las paginas conectadas
 /// por OAuth.

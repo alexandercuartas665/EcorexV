@@ -71,7 +71,7 @@ public sealed record GuardarPiezaRequest(
 /// Programar una pieza en un canal. <see cref="FechaHoraLocal"/> esta en la zona del tenant; null = publicar
 /// ya (el worker la toma en su siguiente ciclo).
 /// </summary>
-/// <summary>Programar una pieza. WhatsApp: linea. Facebook/Instagram (ADR-0223): pagina conectada + formato.</summary>
+/// <summary>Programar una pieza. WhatsApp: linea. Facebook/Instagram (ADR-0227): pagina conectada + formato.</summary>
 public sealed record ProgramarPublicacionRequest(
     Guid PostId, MarketingChannel Channel, Guid? WhatsAppLineId, DateTime? FechaHoraLocal, string? TextoCanal,
     Guid? MetaConnectionId = null, MarketingPublicationFormat? Formato = null);
@@ -106,7 +106,7 @@ public interface IMarketingService
     Task<MarketingResult> CancelarPublicacionAsync(Guid publicationId, CancellationToken ct = default);
     Task<MarketingResult> ReintentarPublicacionAsync(Guid publicationId, CancellationToken ct = default);
 
-    /// <summary>ADR-0223: aprueba una publicacion en "Requiere revision" (promesas de salud) y la devuelve a la cola.</summary>
+    /// <summary>ADR-0227: aprueba una publicacion en "Requiere revision" (promesas de salud) y la devuelve a la cola.</summary>
     Task<MarketingResult> AprobarRevisionAsync(Guid publicationId, CancellationToken ct = default);
     Task<IReadOnlyList<MarketingPublicationDto>> ListarPublicacionesAsync(DateTimeOffset? desdeUtc = null,
         DateTimeOffset? hastaUtc = null, CancellationToken ct = default);
@@ -130,7 +130,7 @@ public sealed record MarketingPublishRequest(
     Guid? MetaConnectionId = null, MarketingPublicationFormat? Formato = null, bool Simular = false);
 
 /// <summary>
-/// Resultado de publicar: cuantas partes (medios) quedaron publicadas en total y los ids externos. Meta (ADR-0223)
+/// Resultado de publicar: cuantas partes (medios) quedaron publicadas en total y los ids externos. Meta (ADR-0227)
 /// agrega el enlace publico, el tipo de error (la cola decide pausar, reintentar o fallar) y, en simulacro, el
 /// detalle de las llamadas.
 /// </summary>
@@ -158,7 +158,7 @@ public interface IMarketingPublishService
     Task<int> PublishDueForTenantAsync(DateTimeOffset nowUtc, CancellationToken ct = default);
 
     /// <summary>
-    /// Simulacro (ADR-0223): valida la pieza contra el canal y arma las llamadas que haria el publicador, sin
+    /// Simulacro (ADR-0227): valida la pieza contra el canal y arma las llamadas que haria el publicador, sin
     /// enviar nada a Meta. Detalle = las llamadas en texto (sin tokens).
     /// </summary>
     Task<MarketingSimulacion> SimularAsync(ProgramarPublicacionRequest req, CancellationToken ct = default);

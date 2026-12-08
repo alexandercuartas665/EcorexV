@@ -34,7 +34,7 @@ public static class DependencyInjection
         // Servidor SMTP propio por tenant (Mi cuenta); el sender lo prefiere sobre el global.
         services.AddScoped<Tenancy.ITenantEmailConfigService, Tenancy.TenantEmailConfigService>();
         services.AddScoped<IGoogleAuthConfigService, GoogleAuthConfigService>();
-        // ADR-0223: app de Meta de la plataforma (boton "Conectar con Facebook" del Estudio de contenido).
+        // ADR-0227: app de Meta de la plataforma (boton "Conectar con Facebook" del Estudio de contenido).
         services.AddScoped<IMetaAppConfigService, MetaAppConfigService>();
         services.AddScoped<Tenancy.ITenantUserService, Tenancy.TenantUserService>();
         services.AddScoped<Tenancy.IAdvisorService, Tenancy.AdvisorService>();
@@ -394,7 +394,7 @@ public static class DependencyInjection
         services.AddScoped<Marketing.IMarketingPublishService, Marketing.MarketingPublishService>();
         services.AddScoped<Marketing.IMarketingStatusViewRecorder, Marketing.MarketingStatusViewRecorder>();
         services.AddScoped<Marketing.IMarketingChannelPublisher, Marketing.WhatsAppStatusPublisher>();
-        // ADR-0223: Facebook e Instagram por la Graph API con la pagina conectada.
+        // ADR-0227: Facebook e Instagram por la Graph API con la pagina conectada.
         services.AddScoped<Marketing.IMarketingChannelPublisher, Marketing.FacebookPagePublisher>();
         services.AddScoped<Marketing.IMarketingChannelPublisher, Marketing.InstagramPublisher>();
         // ADR-0199: clasificacion con IA como paso de la importacion (la corre ImportClassifyWorker).

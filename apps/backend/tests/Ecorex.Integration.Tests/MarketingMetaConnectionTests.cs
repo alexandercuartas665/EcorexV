@@ -11,7 +11,7 @@ using Microsoft.Extensions.Caching.Memory;
 namespace Ecorex.Integration.Tests;
 
 /// <summary>
-/// ADR-0223 (paginas de Facebook + Instagram conectadas por la empresa) en matriz dual PostgreSQL / SQL Server:
+/// ADR-0227 (paginas de Facebook + Instagram conectadas por la empresa) en matriz dual PostgreSQL / SQL Server:
 /// - Token manual: valida con Meta, guarda el token DE LA PAGINA cifrado (nunca en claro) y el Instagram vinculado.
 /// - Boton OAuth: canje de code, paginas candidatas solo para el mismo tenant y usuario, guardar marca modo OAuth y
 ///   toma vencimiento/permisos de debug_token; el nonce se consume.

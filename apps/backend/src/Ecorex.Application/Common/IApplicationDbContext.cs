@@ -68,7 +68,7 @@ public interface IApplicationDbContext
     DbSet<MarketingPublication> MarketingPublications => throw new NotSupportedException();
     DbSet<MarketingPostEvent> MarketingPostEvents => throw new NotSupportedException();
     DbSet<MarketingPublicationView> MarketingPublicationViews => throw new NotSupportedException();
-    // ADR-0223: paginas de Meta (Facebook + Instagram) conectadas por la empresa y app de Meta de la plataforma.
+    // ADR-0227: paginas de Meta (Facebook + Instagram) conectadas por la empresa y app de Meta de la plataforma.
     DbSet<MarketingMetaConnection> MarketingMetaConnections => throw new NotSupportedException();
     DbSet<MetaAppConfig> MetaAppConfigs => throw new NotSupportedException();
     DbSet<BrainTemplate> BrainTemplates => throw new NotSupportedException();

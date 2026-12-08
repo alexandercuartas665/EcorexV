@@ -425,7 +425,7 @@ public sealed class MarketingService : IMarketingService
         var error = MarketingRules.ValidarParaCanal(req.Channel, formato, texto, medios);
         if (error is not null) { return MarketingResult.Mal(error); }
 
-        // ADR-0223: Facebook/Instagram publican por una pagina conectada de la empresa.
+        // ADR-0227: Facebook/Instagram publican por una pagina conectada de la empresa.
         Guid? metaConnId = null;
         IReadOnlyList<string> promesas = Array.Empty<string>();
         if (MarketingRules.EsMeta(req.Channel))
@@ -572,7 +572,7 @@ public sealed class MarketingService : IMarketingService
         var pubIds = pubs.Select(x => x.Id).ToList();
         var vistas = await _db.MarketingPublicationViews.AsNoTracking().Where(v => pubIds.Contains(v.PublicationId))
             .GroupBy(v => v.PublicationId).Select(g => new { g.Key, N = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.N, ct);
-        // ADR-0223: nombre de la cuenta de Meta (pagina o @instagram) en la misma columna que la linea de WhatsApp.
+        // ADR-0227: nombre de la cuenta de Meta (pagina o @instagram) en la misma columna que la linea de WhatsApp.
         var connIds = pubs.Where(x => x.MetaConnectionId != null).Select(x => x.MetaConnectionId!.Value).Distinct().ToList();
         var cuentas = connIds.Count == 0
             ? new Dictionary<Guid, (string PageName, string? IgUsername)>()

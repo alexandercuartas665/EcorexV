@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 namespace Ecorex.Infrastructure.Meta;
 
 /// <summary>
-/// Cliente HTTP de la Graph API de Meta (ADR-0223): paginas de Facebook e Instagram profesional. Un solo metodo
+/// Cliente HTTP de la Graph API de Meta (ADR-0227): paginas de Facebook e Instagram profesional. Un solo metodo
 /// generico; la logica de cada operacion vive en Application. Nunca lanza: los errores de red o de Meta vuelven
 /// en <see cref="MetaResult"/>.
 /// - Graph API (graph.facebook.com): token y appsecret_proof como parametros (query en GET/DELETE, form en POST).

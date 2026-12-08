@@ -3,7 +3,7 @@ using Ecorex.Domain.Entities;
 
 namespace Ecorex.Application.Tests;
 
-/// <summary>ADR-0223: utilidades puras de la Graph API de Meta y ritmo humano de publicacion (MetaPacing).</summary>
+/// <summary>ADR-0227: utilidades puras de la Graph API de Meta y ritmo humano de publicacion (MetaPacing).</summary>
 public sealed class MarketingMetaTests
 {
     // Bogota fija (UTC-5, sin horario de verano): pruebas deterministas en cualquier SO.

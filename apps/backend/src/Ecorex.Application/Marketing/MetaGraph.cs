@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace Ecorex.Application.Marketing;
 
 // ===========================================================================
-// ADR-0223: acceso a la Graph API de Meta (paginas de Facebook + Instagram profesional).
+// ADR-0227: acceso a la Graph API de Meta (paginas de Facebook + Instagram profesional).
 // El cliente HTTP es generico (un solo SendAsync); la logica de cada operacion vive en la capa de aplicacion
 // (conexiones y publicadores) para poder probarla con un doble que registra las llamadas.
 // ===========================================================================

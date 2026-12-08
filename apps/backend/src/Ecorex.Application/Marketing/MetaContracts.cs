@@ -3,7 +3,7 @@ using Ecorex.Domain.Entities;
 namespace Ecorex.Application.Marketing;
 
 // ===========================================================================
-// ADR-0223: contratos de las paginas de Meta (Facebook + Instagram) conectadas por la empresa.
+// ADR-0227: contratos de las paginas de Meta (Facebook + Instagram) conectadas por la empresa.
 // Ningun DTO lleva tokens ni secretos.
 // ===========================================================================
 

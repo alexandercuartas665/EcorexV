@@ -46,7 +46,7 @@ public static class MarketingEndpoints
             return Results.File(file.Content, file.ContentType, enableRangeProcessing: true);
         }).AllowAnonymous();
 
-        // ADR-0223: boton "Conectar con Facebook". El state va firmado (DataProtection, 10 min) con tenant + usuario
+        // ADR-0227: boton "Conectar con Facebook". El state va firmado (DataProtection, 10 min) con tenant + usuario
         // + nonce, y el nonce ademas en una cookie HttpOnly: el callback solo acepta su propio flujo. Los tokens de
         // Meta nunca pasan por la URL: el servicio deja las paginas candidatas en memoria bajo el nonce.
         app.MapGet(MetaConnectPath, async (HttpContext http, IMetaConnectionService svc, ITenantContext tenant,

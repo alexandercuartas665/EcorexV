@@ -18,7 +18,7 @@ namespace Ecorex.Application.Marketing;
 /// - Una publicacion que quedo en Publicando (reinicio del servidor) se marca Fallida tras <see cref="StaleAfter"/>
 ///   y NO se reintenta sola: el usuario revisa el canal y decide (evita estados duplicados).
 ///
-/// Facebook/Instagram (ADR-0223):
+/// Facebook/Instagram (ADR-0227):
 /// - Una pagina PAUSADA no publica: sus publicaciones esperan en Programada hasta "Reanudar".
 /// - Ritmo humano (<see cref="MetaPacing"/>): si la publicacion vence fuera de franja, sobre el tope diario o muy
 ///   pegada a la anterior, se REPROGRAMA (no falla) y queda en la bitacora.

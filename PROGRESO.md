@@ -1,7 +1,7 @@
 # PROGRESO - ECOREX Sistema de Tareas
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
-## 2026-12-07 - Estudio de contenido: Facebook e Instagram, olas 1-3 - ADR-0223
+## 2026-12-07 - Estudio de contenido: Facebook e Instagram, olas 1-3 - ADR-0227
 
 Agente: ECOREX (Claude Opus 5.5). Rama `feat/marketing-meta` (worktree), sin deploy.
 - **Hecho**: dominio + migracion dual `AddMarketingMetaChannels` (solo ADD); `MetaAppConfig` + pagina Super Admin

@@ -16,7 +16,7 @@ public static class MarketingRules
     /// <summary>Tope practico de un video en estados de WhatsApp (por encima suele fallar o recortarse).</summary>
     public const long MaxVideoEstadoBytes = 64L * 1024 * 1024;
 
-    /// <summary>Facebook /photos acepta hasta 4 MB por foto (ADR-0223).</summary>
+    /// <summary>Facebook /photos acepta hasta 4 MB por foto (ADR-0227).</summary>
     public const long MaxFotoFacebookBytes = 4L * 1024 * 1024;
 
     /// <summary>Instagram acepta imagenes JPEG de hasta 8 MB.</summary>
@@ -194,7 +194,7 @@ public static class MarketingRules
         => ValidarParaCanal(canal, null, textoCompuesto, medios);
 
     /// <summary>
-    /// Igual, con el formato de Meta (ADR-0223). Facebook: publicacion de texto, fotos (hasta 10, 4 MB c/u) o UN
+    /// Igual, con el formato de Meta (ADR-0227). Facebook: publicacion de texto, fotos (hasta 10, 4 MB c/u) o UN
     /// video; historias = un medio por historia. Instagram: siempre con medio; imagen JPEG (8 MB) o video; 2 a 20
     /// medios = carrusel; Reel = un video; historias = un medio por historia.
     /// </summary>
@@ -303,7 +303,7 @@ public static class MarketingRules
         };
     }
 
-    // ------------------------------------------------------------------ promesas de salud (ADR-0223)
+    // ------------------------------------------------------------------ promesas de salud (ADR-0227)
 
     private static readonly (string Patron, string Frase)[] PromesasSalud =
     [

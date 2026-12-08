@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Ecorex.Integration.Tests;
 
 /// <summary>
-/// ADR-0223 olas 2-3: programar en Facebook/Instagram y la cola con reglas de Meta, en matriz dual PG / SQL Server.
+/// ADR-0227 olas 2-3: programar en Facebook/Instagram y la cola con reglas de Meta, en matriz dual PG / SQL Server.
 /// - Programar exige pagina conectada (e Instagram vinculado); promesas de salud -> "Requiere revision" (la cola
 ///   no la toma) -> Aprobar -> sale.
 /// - Exito guarda el permalink; dos vencidas de la misma pagina: la segunda se corre por la separacion minima.

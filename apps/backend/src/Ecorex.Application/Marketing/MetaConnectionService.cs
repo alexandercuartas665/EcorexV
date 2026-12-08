@@ -10,7 +10,7 @@ namespace Ecorex.Application.Marketing;
 
 /// <summary>
 /// Paginas de Meta (Facebook + Instagram profesional vinculado) que conecta cada empresa para publicar desde el
-/// Estudio de contenido (ADR-0223). Dos formas de conectar:
+/// Estudio de contenido (ADR-0227). Dos formas de conectar:
 /// - Boton "Conectar con Facebook": OAuth con la app de Meta de la plataforma (MetaAppConfig). El code se canjea
 ///   por un token largo, se listan las paginas del usuario (me/accounts) y el usuario elige cuales conectar. Las
 ///   candidatas (con su token) viven 10 min en memoria, atadas al tenant y al usuario; nunca viajan en la URL.

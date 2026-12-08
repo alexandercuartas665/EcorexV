@@ -54,13 +54,13 @@ public enum MarketingPublicationStatus
     Cancelada = 5,
 
     /// <summary>
-    /// Retenida para revision humana (ADR-0223): el texto tiene promesas de salud y la conexion de Meta pide
+    /// Retenida para revision humana (ADR-0227): el texto tiene promesas de salud y la conexion de Meta pide
     /// revisarlas. La cola NO la toma hasta que alguien la apruebe (pasa a Programada) o la descarte (Cancelada).
     /// </summary>
     RequiereRevision = 6
 }
 
-/// <summary>Formato de una publicacion en Facebook/Instagram (ADR-0223). WhatsApp siempre es estado.</summary>
+/// <summary>Formato de una publicacion en Facebook/Instagram (ADR-0227). WhatsApp siempre es estado.</summary>
 public enum MarketingPublicationFormat
 {
     /// <summary>Publicacion del muro / feed (texto, foto, varias fotos o video; carrusel en Instagram).</summary>
@@ -73,7 +73,7 @@ public enum MarketingPublicationFormat
     Reel = 3
 }
 
-/// <summary>Como se conecto una pagina de Meta (ADR-0223).</summary>
+/// <summary>Como se conecto una pagina de Meta (ADR-0227).</summary>
 public enum MetaConnectionMode
 {
     /// <summary>Boton "Conectar con Facebook" (app de Meta de la plataforma).</summary>
@@ -212,7 +212,7 @@ public sealed class MarketingPublication : TenantEntity, IVersioned
     /// <summary>Linea de WhatsApp (Evolution) para el canal WhatsAppEstado.</summary>
     public Guid? WhatsAppLineId { get; set; }
 
-    /// <summary>Pagina de Meta conectada (canales Facebook e Instagram, ADR-0223).</summary>
+    /// <summary>Pagina de Meta conectada (canales Facebook e Instagram, ADR-0227).</summary>
     public Guid? MetaConnectionId { get; set; }
 
     /// <summary>Formato en Facebook/Instagram (feed, historia o reel). Null en WhatsApp.</summary>
@@ -282,7 +282,7 @@ public sealed class MarketingPostEvent : TenantEntity
 
 /// <summary>
 /// Pagina de Facebook (y su Instagram profesional vinculado, si lo tiene) conectada por una empresa para publicar
-/// desde el Estudio de contenido (ADR-0223). Una fila por pagina. El token (de pagina o de Usuario del sistema) y
+/// desde el Estudio de contenido (ADR-0227). Una fila por pagina. El token (de pagina o de Usuario del sistema) y
 /// el App Secret propio se guardan CIFRADOS (ISecretProtector) y nunca se exponen ni se loggean.
 /// Lleva los controles de ritmo que protegen la cuenta de Meta (tope diario, separacion, franja horaria) y la
 /// pausa: ante un bloqueo (368), token invalido (190) o permisos (10, 200-299) la cola deja de publicar en esta

@@ -4368,7 +4368,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.HasIndex(x => new { x.TenantId, x.PublicationId });
             b.HasOne<MarketingPublication>().WithMany().HasForeignKey(x => x.PublicationId).OnDelete(DeleteBehavior.Cascade);
         });
-        // ADR-0223: pagina de Meta conectada (secretos cifrados, texto largo) y app de Meta de la plataforma.
+        // ADR-0227: pagina de Meta conectada (secretos cifrados, texto largo) y app de Meta de la plataforma.
         modelBuilder.Entity<MarketingMetaConnection>(b =>
         {
             b.Property(x => x.PageId).HasMaxLength(64).IsRequired();

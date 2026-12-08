@@ -5,7 +5,7 @@ using Ecorex.Domain.Entities;
 namespace Ecorex.Application.Marketing;
 
 /// <summary>
-/// Pasos de un publicador de Meta (ADR-0223): manda cada llamada a la Graph API o, en simulacro, la anota en texto
+/// Pasos de un publicador de Meta (ADR-0227): manda cada llamada a la Graph API o, en simulacro, la anota en texto
 /// (sin token) y devuelve una respuesta ficticia con ids "sim-N" para que el flujo siga igual.
 /// </summary>
 internal sealed class MetaPasos
@@ -61,7 +61,7 @@ internal sealed class MetaPasos
     }
 }
 
-/// <summary>Utilidades comunes de los publicadores de Facebook e Instagram (ADR-0223).</summary>
+/// <summary>Utilidades comunes de los publicadores de Facebook e Instagram (ADR-0227).</summary>
 internal static class MetaPublish
 {
     /// <summary>URL publica del medio (/mk/...). En simulacro una URL no publica queda como advertencia.</summary>

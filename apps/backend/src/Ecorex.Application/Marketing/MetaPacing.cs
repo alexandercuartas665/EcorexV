@@ -3,7 +3,7 @@ using Ecorex.Domain.Entities;
 namespace Ecorex.Application.Marketing;
 
 /// <summary>
-/// Ritmo humano de publicacion en Facebook/Instagram (ADR-0223), para no disparar los controles anti-abuso de
+/// Ritmo humano de publicacion en Facebook/Instagram (ADR-0227), para no disparar los controles anti-abuso de
 /// Meta. Reglas PURAS (sin BD ni reloj): se prueban solas.
 /// - Franja: solo entre HoraInicio y HoraFin, hora local del tenant.
 /// - Tope diario: MaxFeedPorDia (feed y reels) y MaxHistoriasPorDia, por red y por dia local.

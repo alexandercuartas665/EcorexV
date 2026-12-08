@@ -4,7 +4,7 @@ using Ecorex.Domain.Entities;
 namespace Ecorex.Application.Marketing;
 
 /// <summary>
-/// Publica en una pagina de Facebook por la Graph API (ADR-0223), con la pagina conectada de la publicacion.
+/// Publica en una pagina de Facebook por la Graph API (ADR-0227), con la pagina conectada de la publicacion.
 /// - Publicacion de texto: POST /{page}/feed (message).
 /// - Una foto: POST /{page}/photos (url + caption).
 /// - Varias fotos: cada una con /{page}/photos published=false y luego /{page}/feed con attached_media[n].

@@ -5,7 +5,7 @@ using Ecorex.Domain.Entities;
 namespace Ecorex.Application.Tests;
 
 /// <summary>
-/// ADR-0223 ola 2: politica de errores de Meta, promesas de salud, validacion por canal y formato, y el publicador
+/// ADR-0227 ola 2: politica de errores de Meta, promesas de salud, validacion por canal y formato, y el publicador
 /// de Facebook (llamadas exactas a la Graph API con un cliente falso, simulacro y reanudacion de historias).
 /// </summary>
 public sealed class MarketingMetaPublishTests

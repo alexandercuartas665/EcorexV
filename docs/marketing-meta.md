@@ -1,6 +1,6 @@
-# Facebook e Instagram en el Estudio de contenido (ADR-0223)
+# Facebook e Instagram en el Estudio de contenido (ADR-0227)
 
-Guia corta de operacion. El detalle de diseno esta en `docs/decisiones/ADR-0223-marketing-facebook-instagram.md`.
+Guia corta de operacion. El detalle de diseno esta en `docs/decisiones/ADR-0227-marketing-facebook-instagram.md`.
 
 ## 1. App de Meta de la plataforma (solo para el boton "Conectar con Facebook")
 

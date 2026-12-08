@@ -38,6 +38,9 @@ public interface IMttoProgramacionService
     Task<IReadOnlyList<MttoProgramacionDto>> ListAsync(Guid? equipoId, CancellationToken ct = default);
     /// <summary>Actividades creadas para el equipo, con el estado vivo de cada tarea.</summary>
     Task<IReadOnlyList<MttoActividadDto>> ActividadesAsync(Guid equipoId, CancellationToken ct = default);
+    /// <summary>Planeador (hallazgo 7): fechas de mantenimiento de TODOS los equipos entre dos dias: las proyectadas
+    /// de las programaciones activas (con su recurrencia) y las actividades ya creadas.</summary>
+    Task<IReadOnlyList<MttoPlanItemDto>> PlaneadorAsync(DateOnly desde, DateOnly hasta, CancellationToken ct = default);
 
     Task<MttoResult> GuardarAsync(GuardarProgramacionRequest req, CancellationToken ct = default);
     Task<MttoResult> CambiarActivaAsync(Guid programacionId, bool activa, CancellationToken ct = default);
@@ -60,8 +63,9 @@ public interface IMttoProgramacionService
     Task<int> SincronizarCierresAsync(Guid? equipoId = null, CancellationToken ct = default);
 
     // ---- G3: custodia ----
-    /// <summary>Donde esta el equipo, su bitacora de movimientos y los formularios de las actas.</summary>
-    Task<MttoCustodiaDto?> CustodiaAsync(Guid equipoId, CancellationToken ct = default);
+    /// <summary>Donde esta el equipo, su bitacora de movimientos (los ultimos 100; con <paramref name="todos"/>, todos)
+    /// y los formularios de las actas.</summary>
+    Task<MttoCustodiaDto?> CustodiaAsync(Guid equipoId, bool todos = false, CancellationToken ct = default);
     /// <summary>Recibe el equipo en el taller: actividad de reparacion al coordinador + intervencion + En taller.
     /// Id = movimiento (para ligar el acta), Codigo = numero de la tarea (referencia del acta).</summary>
     Task<MttoResult> RecibirAsync(RecibirEquipoRequest req, CancellationToken ct = default);
@@ -262,6 +266,52 @@ public sealed class MantenimientoProgramacionService : IMttoProgramacionService
                 responsableId is Guid r ? usuarios.GetValueOrDefault(r) : null,
                 p.Activa, p.UltimoError, generadas.GetValueOrDefault(p.Id), p.Version);
         }).ToList();
+    }
+
+    public async Task<IReadOnlyList<MttoPlanItemDto>> PlaneadorAsync(DateOnly desde, DateOnly hasta, CancellationToken ct = default)
+    {
+        if (_tenant.TenantId is not Guid tenantId || hasta < desde) { return Array.Empty<MttoPlanItemDto>(); }
+        if (hasta.DayNumber - desde.DayNumber > 400) { hasta = desde.AddDays(400); }
+        var hoy = await HoyAsync(tenantId, ct);
+
+        var progs = await _db.MttoProgramaciones.AsNoTracking()
+            .Where(p => p.Activa && p.ProximaFecha <= hasta && _db.MttoEquipos.Any(e => e.Id == p.EquipoId))
+            .ToListAsync(ct);
+        var acts = await _db.MttoActividades.AsNoTracking()
+            .Where(a => a.Fecha >= desde && a.Fecha <= hasta && a.TaskItemId != null && _db.MttoEquipos.Any(e => e.Id == a.EquipoId))
+            .ToListAsync(ct);
+        var eqIds = progs.Select(p => p.EquipoId).Concat(acts.Select(a => a.EquipoId)).Distinct().ToList();
+        if (eqIds.Count == 0) { return Array.Empty<MttoPlanItemDto>(); }
+        var equipos = await _db.MttoEquipos.AsNoTracking().Where(e => eqIds.Contains(e.Id))
+            .Select(e => new { e.Id, e.Codigo, e.Nombre, e.ClienteId }).ToDictionaryAsync(e => e.Id, ct);
+        var clienteIds = equipos.Values.Where(e => e.ClienteId != null).Select(e => e.ClienteId!.Value).Distinct().ToList();
+        var clientes = await _db.Terceros.AsNoTracking().Where(t => clienteIds.Contains(t.Id)).ToDictionaryAsync(t => t.Id, t => t.Nombre, ct);
+        var empresa = await NombreEmpresaAsync(ct);
+        string Cliente(Guid eq) => equipos[eq].ClienteId is Guid c ? clientes.GetValueOrDefault(c) ?? "\u2014" : empresa;
+
+        var items = new List<MttoPlanItemDto>();
+        foreach (var p in progs)
+        {
+            var e = equipos[p.EquipoId];
+            var fecha = p.ProximaFecha;
+            for (var n = 0; n < 500 && fecha <= hasta; n++)
+            {
+                if (fecha >= desde)
+                {
+                    items.Add(new MttoPlanItemDto(fecha, e.Id, e.Codigo, e.Nombre, Cliente(e.Id), p.Nombre, p.Tipo,
+                        fecha < hoy ? MttoPlanEstado.Vencido : MttoPlanEstado.Programado, p.Id, null, null));
+                }
+                if (p.Cada is not int cada || cada <= 0) { break; }
+                fecha = Avanzar(fecha, cada, p.Unidad);
+            }
+        }
+        foreach (var a in acts)
+        {
+            var e = equipos[a.EquipoId];
+            items.Add(new MttoPlanItemDto(a.Fecha, e.Id, e.Codigo, e.Nombre, Cliente(e.Id), a.Titulo, a.Tipo,
+                a.CerradaEn is null ? MttoPlanEstado.EnCurso : MttoPlanEstado.Cerrado, a.ProgramacionId, a.TaskNumber, a.TaskItemId));
+        }
+        return items.OrderBy(i => i.Fecha).ThenBy(i => i.EquipoCodigo).ToList();
     }
 
     public async Task<IReadOnlyList<MttoActividadDto>> ActividadesAsync(Guid equipoId, CancellationToken ct = default)
@@ -881,13 +931,14 @@ public sealed class MantenimientoProgramacionService : IMttoProgramacionService
 
     // ============================================== G3: custodia ==============================================
 
-    public async Task<MttoCustodiaDto?> CustodiaAsync(Guid equipoId, CancellationToken ct = default)
+    public async Task<MttoCustodiaDto?> CustodiaAsync(Guid equipoId, bool todos = false, CancellationToken ct = default)
     {
         var e = await _db.MttoEquipos.AsNoTracking().Where(x => x.Id == equipoId)
             .Select(x => new { x.Custodia, x.CustodiaDesde, x.Codigo }).FirstOrDefaultAsync(ct);
         if (e is null) { return null; }
-        var movs = await _db.MttoMovimientos.AsNoTracking().Where(m => m.EquipoId == equipoId)
-            .OrderByDescending(m => m.Fecha).Take(100).ToListAsync(ct);
+        var qMovs = _db.MttoMovimientos.AsNoTracking().Where(m => m.EquipoId == equipoId);
+        var totalMovs = await qMovs.CountAsync(ct);
+        var movs = await (todos ? qMovs.OrderByDescending(m => m.Fecha) : qMovs.OrderByDescending(m => m.Fecha).Take(100)).ToListAsync(ct);
         var acts = await _db.MttoActividades.AsNoTracking().Where(a => a.EquipoId == equipoId && a.TaskNumber != null)
             .OrderByDescending(a => a.CreatedAt)
             .Select(a => new { a.TaskNumber, a.TaskItemId, a.Origen, a.CerradaEn })
@@ -913,7 +964,8 @@ public sealed class MantenimientoProgramacionService : IMttoProgramacionService
             formEnt,
             recogida?.TaskNumber,
             recogida?.TaskItemId,
-            recogidaConfig);
+            recogidaConfig,
+            totalMovs);
     }
 
     public async Task<MttoResult> RecibirAsync(RecibirEquipoRequest req, CancellationToken ct = default)

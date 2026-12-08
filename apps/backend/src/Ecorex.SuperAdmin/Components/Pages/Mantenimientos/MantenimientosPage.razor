@@ -25,6 +25,10 @@
             {
                 <a class="mt-btn" href="mantenimientos-config">@MttoSvg.I("settings")Configuraci&oacute;n</a>
             }
+            @if (_rows.Count > 0)
+            {
+                <a class="mt-btn mt-planeador" href="mantenimientos-planeador" title="Calendario con las fechas de mantenimiento de todos los equipos">@MttoSvg.I("calendar")Planeador</a>
+            }
             @if (_canEdit && _rows.Count > 0)
             {
                 <button class="mt-btn" @onclick="() => _programar = true">@MttoSvg.I("calendar")Programar mantenimiento</button>

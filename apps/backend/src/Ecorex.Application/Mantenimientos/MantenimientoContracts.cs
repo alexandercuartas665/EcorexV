@@ -237,6 +237,33 @@ public sealed record MttoProgramacionDto(
     int Generadas,
     long Version);
 
+/// <summary>Estado de una fecha del planeador de mantenimientos.</summary>
+public enum MttoPlanEstado
+{
+    /// <summary>Fecha futura de una programacion activa (aun sin actividad).</summary>
+    Programado = 1,
+    /// <summary>Fecha ya pasada de una programacion activa que no genero actividad.</summary>
+    Vencido = 2,
+    /// <summary>Actividad creada y abierta.</summary>
+    EnCurso = 3,
+    /// <summary>Actividad cerrada (ya paso a la hoja de vida).</summary>
+    Cerrado = 4
+}
+
+/// <summary>Una fecha del planeador: ocurrencia proyectada de una programacion o actividad ya creada.</summary>
+public sealed record MttoPlanItemDto(
+    DateOnly Fecha,
+    Guid EquipoId,
+    string EquipoCodigo,
+    string EquipoNombre,
+    string Cliente,
+    string Titulo,
+    MttoIntervencionTipo Tipo,
+    MttoPlanEstado Estado,
+    Guid? ProgramacionId,
+    string? TaskNumber,
+    Guid? TaskItemId);
+
 /// <summary>Actividad (tarea) creada para un equipo, con el estado vivo de la tarea.</summary>
 /// <param name="Paso">Paso vigente del flujo de la tarea (null si no hay flujo o ya termino).</param>
 /// <param name="PasoEncargado">Encargado del paso vigente.</param>
@@ -300,7 +327,8 @@ public sealed record MttoCustodiaDto(
     Guid? FormEntregaId,
     string? RecogidaTaskNumber,
     Guid? RecogidaTaskItemId,
-    bool RecogidaConfigurada);
+    bool RecogidaConfigurada,
+    int TotalMovimientos = 0);
 
 /// <summary>Recibir el equipo en el taller: crea la actividad de reparacion (al coordinador) y lo deja En taller.</summary>
 public sealed record RecibirEquipoRequest(Guid EquipoId, MttoIntervencionTipo Tipo, string Motivo, string? Detalle);

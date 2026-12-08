@@ -121,6 +121,15 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
     private readonly DataContainers.IImportProcessNotifyService? _importNotify;
     private readonly Analisis.IAnalisisCompartirService? _analisisShare;
     private readonly Workflows.INotifyLinkBuilder? _links;
+    private readonly ITaskBroadcaster? _broadcaster;
+
+    /// <summary>Herramientas que cambian una tarea existente por 'numero': al terminar bien se avisa por el canal en
+    /// vivo (TaskChanged) para que los tableros y la ventana de la tarea abiertos se refresquen (hallazgo E6). Los
+    /// pasos de flujo ya avisan desde el motor; mover/terminar/asignar/comentar/checklist/tiempo no lo hacian.</summary>
+    private static readonly HashSet<string> TaskMutatingToolNames = new(StringComparer.Ordinal)
+    {
+        "mover_tarea", "terminar_tarea", "comentar", "asignar_tarea", "checklist", "registrar_tiempo", "tomar_paso", "completar_paso"
+    };
 
     public TableroMcpToolset(IApplicationDbContext db, IActivityBoardService boards, ITaskItemService tasks, IWorkflowInboxService inbox,
         ITerceroService? terceros = null, IDirectorioToolset? directorio = null, ITerceroVinculoService? vinculos = null,
@@ -142,11 +151,13 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
         IEnumerable<Gestor.TemplateAgent.ITemplateAgentToolset>? templateAgents = null,
         Gestor.IEmailUnsubscribeService? unsubscribes = null, Marketing.IMarketingService? marketing = null,
         IAuditWriter? audit = null, DataContainers.IImportProcessNotifyService? importNotify = null,
-        Analisis.IAnalisisCompartirService? analisisShare = null, Workflows.INotifyLinkBuilder? links = null)
+        Analisis.IAnalisisCompartirService? analisisShare = null, Workflows.INotifyLinkBuilder? links = null,
+        ITaskBroadcaster? broadcaster = null)
     {
         _importNotify = importNotify;
         _analisisShare = analisisShare;
         _links = links;
+        _broadcaster = broadcaster;
         _gestor = gestor;
         _marketing = marketing;
         _contactFlows = contactFlows;
@@ -341,6 +352,38 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
 
         try
         {
+            var result = await DispatchAsync(toolName, args, argumentsJson, actor, cancellationToken);
+            if (!result.IsError && _broadcaster is not null && TaskMutatingToolNames.Contains(toolName))
+            {
+                await AvisarCambioAsync(Str(args, "numero"), actor, cancellationToken);
+            }
+            return result;
+        }
+        catch (OperationCanceledException) { throw; }
+        catch (Exception ex)
+        {
+            return Err($"Error ejecutando '{toolName}': {ex.Message}");
+        }
+    }
+
+    /// <summary>Aviso en vivo best-effort: un fallo del canal no cambia el resultado de la herramienta.</summary>
+    private async Task AvisarCambioAsync(string? numero, McpActor actor, CancellationToken ct)
+    {
+        try
+        {
+            var key = numero?.Trim();
+            if (string.IsNullOrEmpty(key)) { return; }
+            var t = Guid.TryParse(key, out var gid)
+                ? await _db.TaskItems.AsNoTracking().Where(x => x.Id == gid).Select(x => new { x.Id, x.Status }).FirstOrDefaultAsync(ct)
+                : await _db.TaskItems.AsNoTracking().Where(x => x.Number == key.ToUpper()).Select(x => new { x.Id, x.Status }).FirstOrDefaultAsync(ct);
+            if (t is not null) { await _broadcaster!.TaskChangedAsync(actor.TenantId, t.Id, t.Status, ct); }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException) { /* best-effort */ }
+    }
+
+    private async Task<McpToolResult> DispatchAsync(string toolName, JsonElement args, string argumentsJson, McpActor actor, CancellationToken cancellationToken)
+    {
+        {
             return toolName switch
             {
                 "listar_tableros" => await ListBoardsAsync(actor, cancellationToken),
@@ -380,11 +423,6 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
                 _ when _formAuthoring is not null && FormToolNames.Contains(toolName) => await ExecuteFormAsync(toolName, argumentsJson, actor, cancellationToken),
                 _ => Err($"Herramienta desconocida: {toolName}")
             };
-        }
-        catch (OperationCanceledException) { throw; }
-        catch (Exception ex)
-        {
-            return Err($"Error ejecutando '{toolName}': {ex.Message}");
         }
     }
 

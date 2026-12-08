@@ -164,7 +164,7 @@ public sealed partial class FormDefinitionService : IFormDefinitionService
         }
         foreach (var question in questions)
         {
-            var structural = ValidateQuestionStructure(question.ControlType, question.OptionsJson, question.ValidationJson);
+            var structural = ValidateQuestionStructure(question.ControlType, question.OptionsJson, question.ValidationJson, question.SourceKind);
             if (structural is not null)
             {
                 return FormResult<FormDefinitionDetailDto>.Invalid($"Pregunta '{question.FieldCode}': {structural}");
@@ -1075,15 +1075,18 @@ public sealed partial class FormDefinitionService : IFormDefinitionService
         {
             return $"Ya existe una pregunta con el FieldCode '{fieldCode}' en este formulario.";
         }
-        return ValidateQuestionStructure(request.ControlType, request.OptionsJson, request.ValidationJson);
+        return ValidateQuestionStructure(request.ControlType, request.OptionsJson, request.ValidationJson, request.SourceKind);
     }
 
     /// <summary>Reglas estructurales por tipo: opciones obligatorias y pattern compilable.</summary>
-    private static string? ValidateQuestionStructure(FormControlType type, string? optionsJson, string? validationJson)
+    private static string? ValidateQuestionStructure(FormControlType type, string? optionsJson, string? validationJson,
+        FormSourceKind sourceKind = FormSourceKind.Options)
     {
         // GridDetail (tabla funcional, ADR-0021): OptionsJson define las COLUMNAS con el
-        // mismo shape [{id,label}]; exige al menos una columna valida.
-        if (type is FormControlType.Select or FormControlType.MultiCheck or FormControlType.Radio
+        // mismo shape [{id,label}]; exige al menos una columna valida. Una lista cuyas opciones vienen de una
+        // FUENTE (Usuarios del sistema, Directorio, contenedor...) no necesita opciones fijas (hallazgo E5).
+        var opcionesDeFuente = sourceKind != FormSourceKind.Options && type != FormControlType.GridDetail;
+        if (!opcionesDeFuente && type is FormControlType.Select or FormControlType.MultiCheck or FormControlType.Radio
             or FormControlType.GridDetail)
         {
             var options = FormFieldValidator.ParseOptions(optionsJson);

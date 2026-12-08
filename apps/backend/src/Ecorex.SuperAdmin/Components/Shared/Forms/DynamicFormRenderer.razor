@@ -764,7 +764,7 @@ else
                             // El DefaultValue literal admite ademas TOKENS {tareas.campo} que se resuelven del
                             // contexto de la tarea anfitriona (cliente, email, etc.); sin tarea -> quedan vacios.
                             var dyn = ResolveDynamicDefault(q.DefaultDynamic);
-                            var def = dyn ?? ResolveTokens(q.DefaultValue);
+                            var def = dyn ?? ResolveTokens(q.DefaultValue, q.ControlType == FormControlType.DateTime);
                             if (def is not null)
                             {
                                 _values[q.FieldCode] = def;
@@ -5353,7 +5353,7 @@ else
     /// <summary>Resuelve tokens {tareas.campo} del literal DefaultValue contra <see cref="TaskTokens"/>.
     /// Un token sin contexto (form fuera de tarea) o desconocido se reemplaza por vacio, para que NO
     /// genere conflicto ni deje el texto crudo. Sin tokens, devuelve el literal tal cual. Vacio -> null.</summary>
-    private string? ResolveTokens(string? raw)
+    private string? ResolveTokens(string? raw, bool fechaHora = false)
     {
         if (string.IsNullOrWhiteSpace(raw)) { return null; }
         if (!raw.Contains('{')) { return raw; }
@@ -5370,7 +5370,7 @@ else
         });
         // Tokens de SISTEMA (no dependen de la tarea): {hoy}/{hoy+N} (fecha yyyy-MM-dd, para inputs date),
         // {ahora} (HH:mm, para inputs time) y {numero} (RecordNumber del registro, ej. numero de OT).
-        resolved = FormSystemTokens.Resolve(resolved, _response?.RecordNumber, DateTimeOffset.UtcNow.ToOffset(TenantOffset));
+        resolved = FormSystemTokens.Resolve(resolved, _response?.RecordNumber, DateTimeOffset.UtcNow.ToOffset(TenantOffset), fechaHora);
         return string.IsNullOrWhiteSpace(resolved) ? null : resolved;
     }
 

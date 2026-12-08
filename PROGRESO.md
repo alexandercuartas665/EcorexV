@@ -2,6 +2,23 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-08 - Mantenimientos: mejoras de la revision de documentacion (rama claude/ecorex-mantenimientos-2f5579)
+
+- Agentes: ECOREX.mantenimientos (desarrollo), hallazgos de la sesion de documentacion.
+- Hecho: rama al dia con el tronco (v0.16.458). b728fe82 - kit de taller, aviso de codigos de cierre que faltan,
+  importar equipos desde Excel (valida por fila, crea solo las validas) y plantilla de 13 tipos. Segundo commit -
+  hoja de vida imprimible en PDF, documentos del equipo en el Gestor Documental (OrigenDocumento.Equipo, sin
+  migracion), planeador de preventivos (/mantenimientos-planeador), custodia con ultimos 100 + "Ver todos", y
+  menores: {ahora}/{hoy+N} con hora en campos fecha-hora, impresion de fecha-hora, nombre del actor en la
+  bitacora del flujo, listas con origen externo sin exigir opciones, ayuda del ancho en px, y aviso en vivo
+  (TaskChanged) cuando el MCP cambia una tarea. Anexo en ADR-0225.
+- Compuerta automatica (P1): aplicada en la configuracion de prod con OK del usuario (respaldo 2026-12-08 12:50).
+- Puerta: build verde, dotnet format OK en lo tocado, SuperAdmin 408/408, Integration PG Mantenimientos + aviso MCP
+  46/46 (SQL Server en CI). SIN migraciones.
+- Siguiente: integrar al tronco y deploy con OK del usuario. Pendientes de decision del usuario: hallazgos 8, 9, 18,
+  19 y 20. Descartado: 17 (ya estaba en el tronco).
+- Bloqueos: ninguno.
+
 ## 2026-12-08 - v0.16.458 - MCP del Estudio de contenido + MCP del aviso "Al terminar" y enlace publico del libro (rama feat/mcp-terminar-tarea)
 
 - Agentes: ECOREX.mcp (desarrollo de la rama), ECOREX.desarrollo (integracion).

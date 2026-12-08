@@ -571,7 +571,7 @@ public sealed class WorkflowEngine : IWorkflowEngine
 
         if (task is not null)
         {
-            var actor = executedByAiAgentId is not null ? "Agente de IA" : "Usuario";
+            var actor = executedByAiAgentId is not null ? "Agente de IA" : await NombreActorAsync(tenantUserId, cancellationToken);
             AddTaskActivity(task, tenantUserId, actor,
                 $"eligio la ruta hacia {target.Name ?? target.BpmnElementId} en {node.Name ?? node.BpmnElementId}");
         }
@@ -759,7 +759,7 @@ public sealed class WorkflowEngine : IWorkflowEngine
 
         if (task is not null)
         {
-            AddTaskActivity(task, tenantUserId, "Usuario",
+            AddTaskActivity(task, tenantUserId, await NombreActorAsync(tenantUserId, cancellationToken),
                 $"reabrio el paso {node.Name ?? node.BpmnElementId} del flujo");
         }
 
@@ -857,7 +857,7 @@ public sealed class WorkflowEngine : IWorkflowEngine
         {
             if (assignTo is Guid u) { task.AssigneeTenantUserId = u; }
             var who = target.Name ?? target.BpmnElementId;
-            AddTaskActivity(task, executedByTenantUserId, "Usuario",
+            AddTaskActivity(task, executedByTenantUserId, await NombreActorAsync(executedByTenantUserId, cancellationToken),
                 string.IsNullOrWhiteSpace(note)
                     ? $"reinicio el flujo en {who} y reasigno la actividad"
                     : $"reinicio el flujo en {who} y reasigno la actividad: {note.Trim()}");
@@ -1567,6 +1567,16 @@ public sealed class WorkflowEngine : IWorkflowEngine
             task = await _db.TaskItems.FirstOrDefaultAsync(t => t.Id == taskId, cancellationToken);
         }
         return new LoadedInstance((instance, steps, graph, task), null);
+    }
+
+    /// <summary>Nombre visible del usuario de la empresa que actua (bitacora de la tarea); "Usuario" si no se conoce.</summary>
+    private async Task<string> NombreActorAsync(Guid? tenantUserId, CancellationToken cancellationToken)
+    {
+        if (tenantUserId is not Guid id) { return "Usuario"; }
+        var u = await _db.TenantUsers.AsNoTracking().Where(x => x.Id == id)
+            .Select(x => new { x.Email, Nombre = x.PlatformUser != null ? x.PlatformUser.DisplayName : null })
+            .FirstOrDefaultAsync(cancellationToken);
+        return u is null ? "Usuario" : !string.IsNullOrWhiteSpace(u.Nombre) ? u.Nombre! : u.Email ?? "Usuario";
     }
 
     private void AddTaskActivity(TaskItem task, Guid? actorUserId, string actorName, string text)

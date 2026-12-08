@@ -123,6 +123,8 @@ public static class DependencyInjection
         // Agente editor de plantillas (ADR-0175): persistencia del chat + token del enlace de baja.
         services.AddScoped<Ecorex.Application.Gestor.TemplateAgent.ITemplateAgentStore, Forms.TemplateAgentStore>();
         services.AddSingleton<Ecorex.Application.Gestor.IUnsubscribeTokenProtector, Security.DataProtectionUnsubscribeTokenProtector>();
+        // Enlace de subida de imagenes/videos para la IA (ADR-0228): token cifrado con proposito propio.
+        services.AddSingleton<Ecorex.Application.Medios.IUploadTicketProtector, Security.DataProtectionUploadTicketProtector>();
         services.AddHttpClient<Ecorex.Application.Admin.IWompiApiClient, Wompi.WompiApiClient>();
         // Timeout de seguridad > 100s default, para que no tape el timeout por llamada (sendStatus=120s) del cliente.
         services.AddHttpClient<Ecorex.Application.Admin.IEvolutionApiClient, Evolution.EvolutionApiClient>(

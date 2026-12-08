@@ -9,7 +9,8 @@ public interface ITemplateGalleryService
 {
     /// <summary>Sube una imagen a la galeria del tenant. Valida el formato por su CONTENIDO (PNG/JPG/GIF), lee
     /// sus dimensiones y la deja servible en una URL publica (/i/...).</summary>
-    Task<(TemplateAssetDto? Asset, string? Error)> UploadAsync(string fileName, byte[] content, string? alt, CancellationToken cancellationToken = default);
+    /// <param name="fileRef2">Ref2 opcional del archivo en el gestor (p.ej. el enlace de subida que lo trajo, ADR-0228).</param>
+    Task<(TemplateAssetDto? Asset, string? Error)> UploadAsync(string fileName, byte[] content, string? alt, CancellationToken cancellationToken = default, string? fileRef2 = null);
 }
 
 /// <summary>
@@ -38,7 +39,7 @@ public sealed class TemplateGalleryService : ITemplateGalleryService
         _files = files;
     }
 
-    public async Task<(TemplateAssetDto? Asset, string? Error)> UploadAsync(string fileName, byte[] content, string? alt, CancellationToken cancellationToken = default)
+    public async Task<(TemplateAssetDto? Asset, string? Error)> UploadAsync(string fileName, byte[] content, string? alt, CancellationToken cancellationToken = default, string? fileRef2 = null)
     {
         if (_tenant.TenantId is not Guid tenantId) { return (null, "Sin tenant activo."); }
         if (content is null || content.Length == 0) { return (null, "El archivo esta vacio."); }
@@ -54,7 +55,7 @@ public sealed class TemplateGalleryService : ITemplateGalleryService
         var assetId = Guid.CreateVersion7();
         // Ref1 = id del recurso: la llave logica del gestor (modulo+ref1+ref2+nombre) es unica, asi se puede subir
         // dos veces un archivo con el mismo nombre.
-        var stored = await _files.SaveAsync(new FileStorageSaveRequest(Module, assetId.ToString("N"), null, display, mime, content), cancellationToken);
+        var stored = await _files.SaveAsync(new FileStorageSaveRequest(Module, assetId.ToString("N"), fileRef2, display, mime, content), cancellationToken);
 
         var a = string.IsNullOrWhiteSpace(alt) ? Path.GetFileNameWithoutExtension(display).Replace('_', ' ').Replace('-', ' ').Trim() : alt.Trim();
         var entity = new TemplateAsset

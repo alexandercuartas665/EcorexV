@@ -113,7 +113,7 @@ public sealed class MarketingService : IMarketingService
     }
 
     public async Task<MarketingResult> SubirMedioAsync(Stream content, string fileName, string? contentType, Guid? campaignId,
-        CancellationToken ct = default)
+        CancellationToken ct = default, string? fileRef2 = null)
     {
         if (_tenant.TenantId is not Guid tenantId) { return MarketingResult.Mal("No hay empresa activa."); }
         var kind = MarketingRules.TipoPorExtension(fileName);
@@ -138,12 +138,12 @@ public sealed class MarketingService : IMarketingService
                 var dims = ImageDimensions.TryRead(bytes);
                 width = dims?.Width;
                 height = dims?.Height;
-                stored = await _files.SaveAsync(new FileStorageSaveRequest(MarketingRules.FileModule, assetId.ToString("N"), null,
+                stored = await _files.SaveAsync(new FileStorageSaveRequest(MarketingRules.FileModule, assetId.ToString("N"), fileRef2,
                     nombre, mime, bytes), ct);
             }
             else
             {
-                stored = await _files.SaveStreamAsync(new FileStorageStreamSaveRequest(MarketingRules.FileModule, assetId.ToString("N"), null,
+                stored = await _files.SaveStreamAsync(new FileStorageStreamSaveRequest(MarketingRules.FileModule, assetId.ToString("N"), fileRef2,
                     nombre, MarketingRules.MimeVideo(nombre), new LimitedReadStream(content, MarketingRules.MaxVideoBytes)), ct);
             }
         }

@@ -1,0 +1,174 @@
+@page "/subir/{Token}"
+@layout EmptyLayout
+@attribute [AllowAnonymous]
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@using Ecorex.Application.Medios
+@using Ecorex.SuperAdmin.Auth
+@inject IMediaIntakeService Intake
+
+@* Pagina PUBLICA del enlace de subida (ADR-0228). La IA conectada por MCP no puede mandar archivos, asi que pide
+   un enlace (solicitar_subida) y la PERSONA sube aqui la imagen o el video; luego la IA lo recoge con estado_subida.
+   Sin login: el acceso lo gobierna el token (Data Protection, proposito propio, vence, tope de archivos). Descifrar
+   el token es lo unico sin tenant; ver y subir corren con el tenant del enlace fijado como ambient. Solo muestra el
+   nombre de la empresa y lo que se subio con este enlace. *@
+
+<PageTitle>Subir archivo - ECOREX</PageTitle>
+
+<div class="sb-page">
+    <div class="sb-card">
+        @if (_loading)
+        {
+            <p class="sb-txt"><em>Validando enlace...</em></p>
+        }
+        else if (_view is null || (!_view.Valido && _resultados.Count == 0))
+        {
+            <h1 class="sb-h">Este enlace no esta disponible.</h1>
+            <p class="sb-txt">@(_view?.Motivo ?? "El enlace no es valido o vencio.") Pidele a la IA un enlace nuevo.</p>
+        }
+        else
+        {
+            <div class="sb-tag">@MediaDestinos.Nombre(_view.Destino)</div>
+            <h1 class="sb-h">Sube tu archivo</h1>
+            @if (!string.IsNullOrWhiteSpace(_view.Empresa))
+            {
+                <p class="sb-txt">Se guardara en <b>@_view.Empresa</b>. @MediaDestinos.Formatos(_view.Destino)</p>
+            }
+            else
+            {
+                <p class="sb-txt">@MediaDestinos.Formatos(_view.Destino)</p>
+            }
+
+            @if (_view.Restantes > 0)
+            {
+                <label class="sb-drop @(_busy ? "sb-drop-busy" : null)">
+                    <InputFile OnChange="OnFilesAsync" multiple="@(_view.Restantes > 1)" accept="@MediaDestinos.Accept(_view.Destino)" disabled="@_busy" class="sb-input" />
+                    <span class="sb-drop-icon">&#8679;</span>
+                    <span class="sb-drop-main">@(_busy ? "Subiendo..." : "Toca para elegir o arrastra aqui")</span>
+                    <span class="sb-drop-sub">Puedes subir @_view.Restantes archivo(s) mas. @Vence(_view.ExpiresAt)</span>
+                </label>
+            }
+
+            @if (_resultados.Count > 0)
+            {
+                <ul class="sb-list">
+                    @foreach (var r in _resultados)
+                    {
+                        <li class="@(r.Ok ? "sb-ok" : "sb-bad")">
+                            <span class="sb-mark">@(r.Ok ? "✓" : "✕")</span>
+                            <span class="sb-name">@r.Nombre</span>
+                            @if (!r.Ok) { <span class="sb-err">@r.Error</span> }
+                        </li>
+                    }
+                </ul>
+                @if (_resultados.Any(r => r.Ok))
+                {
+                    <p class="sb-done">Listo. Vuelve a la conversacion con la IA y dile que ya subiste el archivo.</p>
+                }
+            }
+        }
+    </div>
+</div>
+
+<style>
+    .sb-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #f4f5f7; padding: 16px; font-family: Arial, Helvetica, sans-serif; }
+    .sb-card { width: 100%; max-width: 480px; background: #fff; border-radius: 14px; box-shadow: 0 6px 24px rgba(15, 23, 42, .08); padding: 28px 26px; }
+    .sb-tag { display: inline-block; font-size: 11.5px; font-weight: 700; color: #1d4ed8; background: #eff6ff; border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
+    .sb-h { font-size: 20px; font-weight: 800; color: #0f172a; margin: 0 0 10px; }
+    .sb-txt { font-size: 14px; color: #475569; line-height: 1.5; margin: 0 0 16px; }
+    .sb-drop { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; border: 2px dashed #cbd5e1; border-radius: 12px; padding: 26px 16px; text-align: center; cursor: pointer; background: #f8fafc; }
+    .sb-drop:hover { border-color: #0f172a; }
+    .sb-drop-busy { opacity: .6; cursor: default; }
+    .sb-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .sb-drop-icon { font-size: 26px; color: #0f172a; line-height: 1; }
+    .sb-drop-main { font-size: 14.5px; font-weight: 700; color: #0f172a; }
+    .sb-drop-sub { font-size: 12.5px; color: #64748b; }
+    .sb-list { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-direction: column; gap: 8px; }
+    .sb-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13.5px; border-radius: 8px; padding: 8px 10px; }
+    .sb-ok { background: #f0fdf4; color: #166534; }
+    .sb-bad { background: #fef2f2; color: #991b1b; }
+    .sb-mark { font-weight: 800; }
+    .sb-name { font-weight: 700; word-break: break-all; }
+    .sb-err { flex-basis: 100%; font-size: 12.5px; }
+    .sb-done { font-size: 14px; color: #0f172a; font-weight: 700; margin: 16px 0 0; }
+</style>
+
+@code {
+    [Parameter] public string Token { get; set; } = string.Empty;
+
+    private sealed record Resultado(string Nombre, bool Ok, string? Error);
+
+    private bool _loading = true;
+    private bool _busy;
+    private UploadTicket? _ticket;
+    private UploadTicketView? _view;
+    private readonly List<Resultado> _resultados = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var (t, motivo) = Intake.LeerEnlace(Token);
+            _ticket = t;
+            if (t is null)
+            {
+                _view = new UploadTicketView(false, motivo, null, MediaDestino.GaleriaPlantillas, 0, 0, default);
+            }
+            else
+            {
+                using (AmbientTenantContext.Begin(t.TenantId, t.PlatformUserId))
+                {
+                    _view = await Intake.VerEnlaceAsync(Token);
+                }
+            }
+        }
+        catch { _view = null; }
+        _loading = false;
+    }
+
+    private async Task OnFilesAsync(InputFileChangeEventArgs e)
+    {
+        if (_ticket is null || _view is null || _busy) { return; }
+        _busy = true;
+        StateHasChanged();
+        try
+        {
+            var max = MediaDestinos.MaxBytes(_view.Destino);
+            foreach (var f in e.GetMultipleFiles(IMediaIntakeService.MaxArchivosPorEnlace).Take(Math.Max(1, _view.Restantes)))
+            {
+                try
+                {
+                    if (f.Size > max)
+                    {
+                        _resultados.Add(new Resultado(f.Name, false, $"Pesa mas de {max / (1024 * 1024)} MB."));
+                        continue;
+                    }
+                    MediaIntakeResult res;
+                    await using (var stream = f.OpenReadStream(max))
+                    using (AmbientTenantContext.Begin(_ticket.TenantId, _ticket.PlatformUserId))
+                    {
+                        res = await Intake.SubirConEnlaceAsync(Token, stream, f.Name, f.ContentType);
+                    }
+                    _resultados.Add(new Resultado(f.Name, res.Ok, res.Ok ? null : res.Error));
+                }
+                catch
+                {
+                    _resultados.Add(new Resultado(f.Name, false, "No se pudo subir. Intenta de nuevo."));
+                }
+                StateHasChanged();
+            }
+            using (AmbientTenantContext.Begin(_ticket.TenantId, _ticket.PlatformUserId))
+            {
+                _view = await Intake.VerEnlaceAsync(Token);
+            }
+        }
+        catch { /* el estado anterior se conserva; cada archivo ya reporto su resultado */ }
+        finally { _busy = false; }
+    }
+
+    /// <summary>Tiempo restante relativo (sin depender de la zona horaria de quien abre el enlace).</summary>
+    private static string Vence(DateTimeOffset utc)
+    {
+        var min = (int)Math.Ceiling((utc - DateTimeOffset.UtcNow).TotalMinutes);
+        return min <= 1 ? "El enlace vence en un minuto." : $"El enlace vence en {min} minutos.";
+    }
+}

@@ -27,6 +27,12 @@ namespace Ecorex.Application.Mcp;
 public sealed partial class TableroMcpToolset
 {
     private const string MailTemplatesModuleKey = "plantillas-correo";
+
+    /// <summary>ADR-0228: como entra una imagen nueva a la galeria desde el MCP (la IA no puede mandar archivos).</summary>
+    private const string SubirImagenesHint =
+        "Para agregar una imagen a la galeria: si el usuario la tiene en su equipo o te la pego en el chat, " +
+        "solicitar_subida(destino=galeria_plantillas) y luego estado_subida; si ya esta en ECOREX (adjunto de tarea, " +
+        "WhatsApp, Estudio) o en una URL https, copiar_a_galeria(destino=galeria_plantillas). Nunca la pidas en base64.";
     private const string WaTemplatesModuleKey = "plantillas-whatsapp";
 
     private ITemplateAgentToolset? TemplateAgentFor(TemplateAgentKind kind) => _templateAgents?.FirstOrDefault(t => t.Kind == kind);
@@ -238,6 +244,7 @@ public sealed partial class TableroMcpToolset
             ["marca"] = vars.Node?["marca"]?.DeepClone(),
             ["imagenes"] = imgs.Node?["images"]?.DeepClone(),
             ["nota_imagenes"] = imgs.Node?["note"]?.DeepClone(),
+            ["subir_imagenes"] = HasMedios ? SubirImagenesHint : null,
             ["estilos"] = new JsonArray(EmailDesignStyles.All.Select(s => (JsonNode)new JsonObject
             {
                 ["clave"] = s.Key,
@@ -470,6 +477,7 @@ public sealed partial class TableroMcpToolset
             ["nota_variables"] = ctx.Node?["nota"]?.DeepClone(),
             ["imagenes"] = imgs.Node?["images"]?.DeepClone(),
             ["nota_imagenes"] = imgs.Node?["note"]?.DeepClone(),
+            ["subir_imagenes"] = HasMedios ? SubirImagenesHint : null,
             ["reglas_meta"] = new JsonArray(
                 "Nombre en snake_case minusculas; cada {{variable}} con un ejemplo realista.",
                 "Utility = avisos transaccionales; Marketing = promociones (Meta re-clasifica si no cuadra).",

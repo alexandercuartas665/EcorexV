@@ -271,6 +271,8 @@ builder.Services.AddScoped<Ecorex.Application.Mcp.IMaquetaMcpToolset, Ecorex.App
 builder.Services.AddSingleton<MockupSiteCache>();
 // Galeria de imagenes de plantillas (ADR-0177): sube al gestor unificado (por eso se registra aqui, no en Application).
 builder.Services.AddScoped<Ecorex.Application.Gestor.ITemplateGalleryService, Ecorex.Application.Gestor.TemplateGalleryService>();
+// Entrada de imagenes/videos por la IA (ADR-0228): enlace de subida /subir/{token} y copiar a la galeria/biblioteca.
+builder.Services.AddScoped<Ecorex.Application.Medios.IMediaIntakeService, Ecorex.Application.Medios.MediaIntakeService>();
 // Analizador de documentos (modulo /analizador-documentos): carga de lotes de PDF al almacenamiento unificado.
 builder.Services.AddScoped<Ecorex.Application.DocumentosAnalisis.IDocumentoAnalisisService, Ecorex.SuperAdmin.Services.DocumentoAnalisisService>();
 // Modulo de Analisis (ADR-0158): actor + compuerta unica de consultas por circuito (pagina, modal y embebidos).
@@ -374,21 +376,27 @@ builder.Services.AddScoped<Ecorex.SuperAdmin.Seeders.MarketplaceStarterSeeder>()
 builder.Services.AddScoped<Ecorex.SuperAdmin.Seeders.LegacyOnboardingSeeder>();
 
 // Tope de aperturas del enlace publico /a/{token} (ADR-0158 D7): 30 por minuto por IP, para que el token
-// no se pueda tantear a fuerza bruta. Fuera de /a no hay limite.
+// no se pueda tantear a fuerza bruta. Igual para el enlace de subida de la IA /subir y /api/subir (ADR-0228),
+// en su propia particion. Fuera de esas rutas no hay limite.
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     o.GlobalLimiter = System.Threading.RateLimiting.PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
-        ctx.Request.Path.StartsWithSegments("/a")
+    {
+        var prefix = ctx.Request.Path.StartsWithSegments("/a") ? "a:"
+            : ctx.Request.Path.StartsWithSegments("/subir") || ctx.Request.Path.StartsWithSegments("/api/subir") ? "s:"
+            : null;
+        return prefix is not null
             ? System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
-                "a:" + (ctx.Connection.RemoteIpAddress?.ToString() ?? "sin-ip"),
+                prefix + (ctx.Connection.RemoteIpAddress?.ToString() ?? "sin-ip"),
                 _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
                 {
                     PermitLimit = 30,
                     Window = TimeSpan.FromMinutes(1),
                     QueueLimit = 0
                 })
-            : System.Threading.RateLimiting.RateLimitPartition.GetNoLimiter("libre"));
+            : System.Threading.RateLimiting.RateLimitPartition.GetNoLimiter("libre");
+    });
 });
 
 var app = builder.Build();
@@ -2473,6 +2481,8 @@ Ecorex.SuperAdmin.Endpoints.ConfigApiEndpoints.MapConfigApiEndpoints(app);
 
 // Servidor MCP de TABLEROS para IAs externas (ADR-0159): token PERSONAL por usuario (emitido en /conectar-ia).
 Ecorex.SuperAdmin.Endpoints.McpTablerosEndpoints.MapMcpTablerosEndpoints(app);
+// Enlace de subida de imagenes/videos para agentes con codigo (ADR-0228): PUT/POST /api/subir/{token}.
+Ecorex.SuperAdmin.Endpoints.MediaUploadEndpoints.MapMediaUploadEndpoints(app);
 Ecorex.SuperAdmin.Endpoints.McpWhatsAppEndpoints.MapMcpWhatsAppEndpoints(app);
 // ADR-0182: MCP de MAQUETAS para el PC local (mismo token personal integ:maqueta que la subida de versiones).
 Ecorex.SuperAdmin.Endpoints.McpMaquetasEndpoints.MapMcpMaquetasEndpoints(app);

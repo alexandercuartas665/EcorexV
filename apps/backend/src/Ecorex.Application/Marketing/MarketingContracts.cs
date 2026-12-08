@@ -86,8 +86,9 @@ public interface IMarketingService
     // ---- Biblioteca ----
     Task<IReadOnlyList<MarketingAssetDto>> ListarMediosAsync(string? buscar = null, MarketingAssetKind? kind = null,
         Guid? campaignId = null, CancellationToken ct = default);
+    /// <param name="fileRef2">Ref2 opcional del archivo en el gestor (p.ej. el enlace de subida que lo trajo, ADR-0228).</param>
     Task<MarketingResult> SubirMedioAsync(Stream content, string fileName, string? contentType, Guid? campaignId,
-        CancellationToken ct = default);
+        CancellationToken ct = default, string? fileRef2 = null);
     Task<MarketingResult> ActualizarMedioAsync(Guid id, string? descripcion, string? etiquetas, Guid? campaignId,
         CancellationToken ct = default);
     Task<MarketingResult> EliminarMedioAsync(Guid id, CancellationToken ct = default);

@@ -35,4 +35,19 @@ public class DataContainerGridFiltersTests
         Assert.Null(DataContainerLookupSource.GridFilters("[1,2]"));
         Assert.Null(DataContainerLookupSource.GridFilters("{\"cascade\":[{\"a\":1}]}"));
     }
+
+    [Fact]
+    public void Prefiltro_prefiere_valor_no_numerico()
+    {
+        var f = new List<(Guid, string)> { (Guid.NewGuid(), "3"), (Guid.NewGuid(), " Acero ") };
+        Assert.Equal("Acero", DataContainerLookupSource.NarrowingValue(f));
+    }
+
+    [Fact]
+    public void Prefiltro_solo_numeros_o_vacio_es_null()
+    {
+        Assert.Null(DataContainerLookupSource.NarrowingValue(null));
+        Assert.Null(DataContainerLookupSource.NarrowingValue(new List<(Guid, string)>()));
+        Assert.Null(DataContainerLookupSource.NarrowingValue(new List<(Guid, string)> { (Guid.NewGuid(), "3.0"), (Guid.NewGuid(), " ") }));
+    }
 }

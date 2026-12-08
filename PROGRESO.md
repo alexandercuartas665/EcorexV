@@ -2,6 +2,17 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-08 - v0.16.457 - Lookup de Contenedor: busqueda en la BD antes del tope (bug SOLDARCO)
+
+- Agentes: ECOREX.desarrollo (reporte y diagnostico de ECOREX.formularios_sol).
+- Hecho: ListRowsAsync truncaba a 500 filas y filtraba en memoria; el lookup de "Precios" (3.475 filas,
+  CreatedAt empatado) solo veia ~14% del catalogo y al salir de la celda borraba el autollenado
+  ("codigo no existe"). Ahora la busqueda es EXISTS sobre celdas en la BD antes del Take, con orden
+  estable (ThenBy Id); MatchAsync y el filtro de igualdad pre-filtran en la BD; el renderer no re-busca
+  una clave elegida del panel. Tests: integracion dual (620 filas empatadas) + unitarios.
+- Siguiente: deploy con OK del usuario. Rama feat/marketing-meta (ADR-0223) lista, pendiente de OK para integrar.
+- Bloqueos: ninguno. Decisiones: sin ADR (correccion de bug, sin migracion).
+
 ## 2026-12-07 - v0.16.456 - Aviso al terminar una importacion o extraccion + enlace publico del libro por WhatsApp (ADR-0226, rama feat/aviso-fin-importacion)
 
 **Agentes:** ECOREX.desarrollo (Claude Opus 5.5).

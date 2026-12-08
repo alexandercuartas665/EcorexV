@@ -1,8 +1,10 @@
 using Ecorex.Application.Common;
 using Ecorex.Application.DataContainers;
+using Ecorex.Application.Forms.Lookups;
 using Ecorex.Application.Tenancy;
 using Ecorex.Domain.Entities;
 using Ecorex.Domain.Enums;
+using Microsoft.EntityFrameworkCore;
 
 namespace Ecorex.Integration.Tests;
 
@@ -109,6 +111,51 @@ public abstract class DataContainerPagingTestsBase
         // Y en su propia tabla si ve lo suyo.
         var own = await RunAsync(b, s => s.ListRowsPagedAsync(new DataRowQuery(b.ContainerId)));
         Assert.Equal(1, own.Total);
+    }
+
+    [Fact]
+    public async Task ListRows_Search_RunsBeforeTheCap_AndOrderIsStable()
+    {
+        // Catalogo de una importacion masiva: 620 filas con el MISMO CreatedAt y la buscada es la MAS VIEJA,
+        // asi que nunca cae en las primeras 500. Antes el filtro corria en memoria despues del Take y no la veia.
+        var rows = Enumerable.Range(1, 620).Select(i => ($"Producto {i:0000}", "Bogota")).ToArray();
+        rows[0] = ("Tornillo Especial", "Cali");
+        var seed = await SeedTableAsync("DC Catalogo grande", rows);
+        await using (var ctx = _fixture.CreateContext(seed.TenantId))
+        {
+            var t = new DateTimeOffset(2026, 12, 1, 5, 0, 0, TimeSpan.Zero);
+            await ctx.DataContainerRows.Where(r => r.ContainerId == seed.ContainerId)
+                .ExecuteUpdateAsync(u => u.SetProperty(r => r.CreatedAt, t));
+            var targetId = await ctx.DataContainerCells
+                .Where(c => c.ColumnId == seed.NombreColumnId && c.Value == "Tornillo Especial")
+                .Select(c => c.RowId).SingleAsync();
+            await ctx.DataContainerRows.Where(r => r.Id == targetId)
+                .ExecuteUpdateAsync(u => u.SetProperty(r => r.CreatedAt, t.AddDays(-1)));
+        }
+
+        var found = await RunAsync(seed, s => s.ListRowsAsync(seed.ContainerId, "tornillo especial"));
+        Assert.Single(found);
+        Assert.Equal("Cali", found[0].ValuesByColumnId[seed.CiudadColumnId]);
+
+        // Empate total de CreatedAt: dos consultas iguales devuelven exactamente el mismo subconjunto.
+        var a = await RunAsync(seed, s => s.ListRowsAsync(seed.ContainerId, take: 50));
+        var b = await RunAsync(seed, s => s.ListRowsAsync(seed.ContainerId, take: 50));
+        Assert.Equal(a.Select(r => r.Id), b.Select(r => r.Id));
+
+        // El lookup de formularios (busqueda tecleada y match exacto) tambien llega a la fila vieja.
+        await using (var ctx = _fixture.CreateContext(seed.TenantId))
+        {
+            var service = new DataContainerService(ctx, new TestTenantContext(seed.TenantId));
+            var lookup = new DataContainerLookupSource(service, ctx);
+            var page = await lookup.SearchAsync(new FormLookupRequest(
+                FormSourceKind.DataContainer, seed.ContainerId.ToString(), "Tornillo", null, "Nombre",
+                new[] { "Nombre", "Ciudad" }, Skip: 0, Take: 20));
+            Assert.Contains(page.Items, i => i.Display == "Tornillo Especial");
+
+            var city = await lookup.MatchAsync(seed.ContainerId.ToString(),
+                new Dictionary<string, string> { ["Nombre"] = "TORNILLO ESPECIAL" }, "Ciudad");
+            Assert.Equal("Cali", city);
+        }
     }
 
     // ---- Helpers ----

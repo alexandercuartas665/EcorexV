@@ -50,6 +50,15 @@ public interface IDirectorioModularFichaService
     /// a la seccion publica. Devuelve cuantas se crearon y cuantas fallaron.</summary>
     Task<(int Done, int Failed)> ImportAsync(string categoriaKey, IReadOnlyList<TerceroImportXlsx.TerceroImportRow> rows, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Importacion con ACTUALIZACION: por fila valida, si no existe un tercero con ese documento (o, sin
+    /// documento, con ese nombre) lo crea en la categoria; si existe y <paramref name="actualizarExistentes"/>,
+    /// actualiza solo las celdas llenas (columnas y seccion publica de la ficha) y lo agrega a la categoria
+    /// si no estaba; si no, lo omite. Devuelve el resultado por RowNumber.
+    /// </summary>
+    Task<IReadOnlyDictionary<int, TerceroImportOutcome>> ImportUpsertAsync(string categoriaKey,
+        IReadOnlyList<TerceroImportXlsx.TerceroImportRow> rows, bool actualizarExistentes, CancellationToken cancellationToken = default);
+
     /// <summary>Migra TODOS los terceros del motor Clasico al Modular (no destructivo): estampa el motor,
     /// los asigna a la categoria base "publico" y les agrega una seccion "mod_publica" mapeando los campos
     /// base (nombre/ide/correo/telefono/ciudad/cargo) sin borrar su FichasJson previo. Idempotente.

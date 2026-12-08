@@ -194,6 +194,8 @@
                         <div style="font-weight:600;color:var(--ink,#1f2430);font-size:14px;margin-bottom:2px">Sube la plantilla llena</div>
                         <div style="color:var(--ink,#1f2430);opacity:.75;font-size:13px;line-height:1.5;margin-bottom:10px">
                             Se crea <strong>un tercero por fila</strong> de la hoja <strong>"Terceros"</strong>.
+                            Si el tercero <strong>ya existe</strong> (mismo documento, o mismo nombre si la fila no trae documento)
+                            se <strong>actualiza</strong> con las celdas llenas; las celdas vacias no borran nada.
                             Las filas con error no se importan; el resto si.
                         </div>
                         <label class="dg-btn-cfg" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer">
@@ -223,23 +225,31 @@
                 {
                     <div style="margin-top:16px;display:flex;gap:16px;flex-wrap:wrap;font-size:13px">
                         <span><strong>@_impParse.Total</strong> filas</span>
-                        <span style="color:var(--t-green,#1e8e4f)"><strong>@ImportableCount</strong> a crear</span>
+                        <span style="color:var(--t-green,#1e8e4f)"><strong>@NewCount</strong> nuevos</span>
                         @if (DupCount > 0)
                         {
-                            <span style="color:var(--t-amber,#b7791f)"><strong>@DupCount</strong> ya existen (se omiten)</span>
+                            <span style="color:var(--t-amber,#b7791f)"><strong>@DupCount</strong> ya existen (@(_impActualizar ? "se actualizan" : "se omiten"))</span>
                         }
                         <span style="color:var(--t-red,#c0392b)"><strong>@_impParse.Invalid</strong> con error</span>
                     </div>
+                    @if (DupCount > 0)
+                    {
+                        <label style="margin-top:10px;display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
+                            <input type="checkbox" checked="@_impActualizar" disabled="@(_impBusy || _impFinished)"
+                                   @onchange="@(e => _impActualizar = e.Value is true)" />
+                            Actualizar los terceros que ya existen (solo con las celdas llenas)
+                        </label>
+                    }
 
                     @if (_impFinished)
                     {
                         <div style="margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--t-green-bg,#e8f7ee);color:var(--t-green,#1e8e4f);font-size:13px">
-                            Importacion terminada: <strong>@_impDone</strong> creados@(_impSkipped > 0 ? $", {_impSkipped} omitidos (ya existian)" : "")@(_impFailed > 0 ? $", {_impFailed} fallidos" : "").
+                            Importacion terminada: <strong>@_impDone</strong> creados, <strong>@_impUpdated</strong> actualizados@(_impUnchanged > 0 ? $", {_impUnchanged} sin cambios" : "")@(_impSkipped > 0 ? $", {_impSkipped} omitidos (ya existian)" : "")@(_impFailed > 0 ? $", {_impFailed} fallidos" : "").
                         </div>
                     }
-                    else if (_impBusy && _impDone + _impFailed > 0)
+                    else if (_impBusy && ImpProcessed > 0)
                     {
-                        <p style="margin:12px 0 0;color:var(--muted)">Importando... @(_impDone + _impFailed) / @ImportableCount</p>
+                        <p style="margin:12px 0 0;color:var(--muted)">Importando... @ImpProcessed / @_impParse.Valid</p>
                     }
 
                     <div style="margin-top:14px;border:1px solid var(--line,#e5e7eb);border-radius:8px;overflow:hidden">
@@ -270,9 +280,30 @@
                                             {
                                                 <span style="color:var(--t-red,#c0392b)" title="@row.Error">@row.Error</span>
                                             }
+                                            else if (_impResult.TryGetValue(row.RowNumber, out var res))
+                                            {
+                                                @switch (res.Accion)
+                                                {
+                                                    case TerceroImportAccion.Creado:
+                                                        <span style="color:var(--t-green,#1e8e4f)">Creado</span>
+                                                        break;
+                                                    case TerceroImportAccion.Actualizado:
+                                                        <span style="color:var(--t-green,#1e8e4f)">Actualizado</span>
+                                                        break;
+                                                    case TerceroImportAccion.SinCambios:
+                                                        <span style="color:var(--muted)">Sin cambios</span>
+                                                        break;
+                                                    case TerceroImportAccion.Omitido:
+                                                        <span style="color:var(--t-amber,#b7791f)">Omitido (ya existe)</span>
+                                                        break;
+                                                    default:
+                                                        <span style="color:var(--t-red,#c0392b)" title="@res.Error">@(res.Error ?? "Fallo")</span>
+                                                        break;
+                                                }
+                                            }
                                             else if (_impDupRows.Contains(row.RowNumber))
                                             {
-                                                <span style="color:var(--t-amber,#b7791f)" title="Ya existe un tercero con ese documento o nombre">Ya existe (se omite)</span>
+                                                <span style="color:var(--t-amber,#b7791f)" title="Ya existe un tercero con ese documento o nombre">@(_impActualizar ? "Ya existe (se actualiza)" : "Ya existe (se omite)")</span>
                                             }
                                             else
                                             {
@@ -296,7 +327,7 @@
                 @if (_impParse is not null && ImportableCount > 0 && !_impFinished)
                 {
                     <button class="dg-btn-new" @onclick="RunImportAsync" disabled="@_impBusy">
-                        &#8679; Importar @ImportableCount @(ImportableCount == 1 ? "nuevo" : "nuevos")
+                        &#8679; Importar @ImportableCount @(ImportableCount == 1 ? "fila" : "filas")
                     </button>
                 }
             </div>

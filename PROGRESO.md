@@ -2,6 +2,22 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-08 - v0.16.461 - Directorio: importar terceros tambien ACTUALIZA los que ya existen (rama feat/directorio-importar-actualiza)
+
+- Agentes: ECOREX.desarrollo (pedido directo del usuario).
+- Hecho: la importacion por Excel del Directorio solo creaba y omitia los existentes. Ahora, si el tercero existe
+  (mismo documento o, sin documento, mismo nombre) se actualiza SOLO con las celdas llenas: lo vacio conserva
+  (Tipo/Perfiles/Estado/TipoId vacios no imponen el valor por defecto); conserva empresa, fichas y foto; cuenta
+  "sin cambios"; documento repetido en el tenant = error claro por fila. ITerceroService.ImportRowAsync (General y
+  Especializado) e IDirectorioModularFichaService.ImportUpsertAsync (Modular: columnas + seccion publica de la
+  ficha, sin tocar codigo/fecha/usuario de creacion, agrega la categoria si falta). Casilla "Actualizar los que
+  ya existen" (encendida por defecto) y resultado por fila.
+- Puerta: build Release, dotnet format OK, Application 2294/2294, SuperAdmin 407/407, Integration PG Directorio/
+  Tercero 11/11 (3 nuevas, dual con SQL Server en CI). E2E en preview 5234 (BD local): crear y luego actualizar un
+  tercero de prueba "ZZ Prueba Importacion SAS" (quedo en la BD local). SIN migracion.
+- Siguiente: deploy con OK del usuario.
+- Bloqueos: ninguno. Decisiones: sin ADR (mejora de una funcion existente, sin cambio de modelo).
+
 ## 2026-12-08 - v0.16.460 - Subida de imagenes y videos por la IA (ADR-0228, rama feat/mcp-terminar-tarea 7e7689ac)
 
 - Agentes: ECOREX.mcp (desarrollo), ECOREX.desarrollo (integracion y revision de la superficie anonima).

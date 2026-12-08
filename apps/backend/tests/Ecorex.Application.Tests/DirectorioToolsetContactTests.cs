@@ -71,6 +71,7 @@ public class DirectorioToolsetContactTests
         public Task<IReadOnlyList<TerceroListItemDto>> ListAsync(TerceroListFilter filter, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<TerceroDetailDto?> GetAsync(Guid id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<TerceroDedupKeys> GetDedupKeysAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<TerceroImportOutcome> ImportRowAsync(TerceroImportXlsx.TerceroImportRow row, bool actualizarExistentes, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<TerceroResult<TerceroDetailDto>> UpdateAsync(Guid id, SaveTerceroRequest request, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<TerceroResult<bool>> DeleteAsync(Guid id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<TerceroResult<bool>> AssignToEmpresaAsync(Guid personaId, Guid empresaId, CancellationToken cancellationToken = default) => throw new NotSupportedException();

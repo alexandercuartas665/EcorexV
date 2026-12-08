@@ -24,6 +24,14 @@ public interface ITerceroService
     /// en lote. Incluye TODOS los terceros del tenant (empresas y personas, activos o no).</summary>
     Task<TerceroDedupKeys> GetDedupKeysAsync(CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Importa UNA fila del Excel: si no existe un tercero con ese documento (o, sin documento, con ese
+    /// nombre) lo crea; si existe y <paramref name="actualizarExistentes"/>, lo actualiza solo con las
+    /// celdas llenas (las vacias conservan lo que habia); si no, lo omite.
+    /// </summary>
+    Task<TerceroImportOutcome> ImportRowAsync(
+        TerceroImportXlsx.TerceroImportRow row, bool actualizarExistentes, CancellationToken cancellationToken = default);
+
     Task<TerceroResult<TerceroDetailDto>> UpdateAsync(
         Guid id, SaveTerceroRequest request, CancellationToken cancellationToken = default);
 

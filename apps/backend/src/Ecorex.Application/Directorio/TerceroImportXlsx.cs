@@ -6,7 +6,8 @@ namespace Ecorex.Application.Directorio;
 /// <summary>
 /// Lee la plantilla de importacion de Terceros (hoja "Terceros" que genera
 /// <see cref="TerceroTemplateXlsx"/>) y la convierte en filas tipadas listas para dar de alta con
-/// <c>ITerceroService.CreateAsync</c>. Valida por fila (no aborta todo el archivo por un error): cada
+/// <c>ITerceroService.CreateAsync</c> o para ACTUALIZAR un tercero existente
+/// (<see cref="MergeInto"/>: solo las celdas llenas pisan, las vacias conservan). Valida por fila (no aborta todo el archivo por un error): cada
 /// fila trae su <see cref="TerceroImportRow.Error"/> si no se puede importar, y el resto sigue.
 ///
 /// Multi-tenant: NO toca la BD; solo parsea. La resolucion de Vendedor -> asesor se hace con el
@@ -30,7 +31,13 @@ public static class TerceroImportXlsx
         string? Telefono,
         string? Vendedor,
         Guid? VendedorAsesorId,
-        string? Error)
+        string? Error,
+        // Si la celda vino LLENA en el Excel. Al actualizar un tercero existente, una celda vacia de
+        // Tipo/Perfiles/Estado/TipoId NO debe imponer el valor por defecto del parser.
+        bool TipoDado = true,
+        bool PerfilesDado = true,
+        bool EstadoDado = true,
+        bool IdTipoDado = true)
     {
         public bool IsValid => Error is null;
 
@@ -135,12 +142,64 @@ public static class TerceroImportXlsx
                 rows.Add(new TerceroImportRow(
                     r, nombre, tipo, perfiles, estado, idTipo,
                     Nz(numeroId), Nz(ciudad), Nz(sector), Nz(cargo), Nz(email), Nz(telefono),
-                    vendedor, vendedorAsesorId, error));
+                    vendedor, vendedorAsesorId, error,
+                    TipoDado: !string.IsNullOrWhiteSpace(tipoRaw),
+                    PerfilesDado: !string.IsNullOrWhiteSpace(perfilesRaw),
+                    EstadoDado: !string.IsNullOrWhiteSpace(estadoRaw),
+                    IdTipoDado: !string.IsNullOrWhiteSpace(tipoIdRaw)));
             }
 
             return new TerceroImportParse(rows, null);
         }
     }
+
+    /// <summary>
+    /// Request de ACTUALIZACION de un tercero existente con lo que trae la fila: solo las celdas LLENAS
+    /// pisan; una celda vacia conserva el valor actual (importar no borra datos). Se conservan siempre
+    /// la empresa a la que pertenece, las fichas y la foto (la plantilla no las trae).
+    /// </summary>
+    public static SaveTerceroRequest MergeInto(TerceroDetailDto actual, TerceroImportRow row)
+    {
+        var tipo = row.TipoDado ? row.Tipo : actual.Tipo;
+        var idTipo = row.IdTipoDado ? row.IdTipo
+            : row.NumeroId is not null && actual.IdTipo == TerceroIdTipo.Ninguno ? TerceroIdTipo.Nit
+            : actual.IdTipo;
+        var idValor = row.NumeroId ?? actual.IdValor;
+
+        // Vendedor: si la celda vino, gana lo del Excel (asesor del catalogo o texto legado); si no, el actual.
+        var vendedorDado = row.VendedorAsesorId is not null || row.Vendedor is not null;
+        var vendedorAsesorId = vendedorDado ? row.VendedorAsesorId : actual.VendedorAsesorId;
+        var vendedor = vendedorDado ? (row.VendedorAsesorId is null ? row.Vendedor : null) : actual.Vendedor;
+
+        return new SaveTerceroRequest(
+            Nombre: string.IsNullOrWhiteSpace(row.Nombre) ? actual.Nombre : row.Nombre.Trim(),
+            Tipo: tipo,
+            Perfiles: row.PerfilesDado ? row.Perfiles : actual.Perfiles,
+            Estado: row.EstadoDado ? row.Estado : actual.Estado,
+            Vendedor: vendedor,
+            Ciudad: row.Ciudad ?? actual.Ciudad,
+            IdTipo: idTipo,
+            IdValor: idValor,
+            Sector: tipo == TerceroTipo.Empresa ? row.Sector ?? actual.Sector : actual.Sector,
+            Cargo: tipo == TerceroTipo.Persona ? row.Cargo ?? actual.Cargo : actual.Cargo,
+            Email: row.Email ?? actual.Email,
+            Telefono: row.Telefono ?? actual.Telefono,
+            EmpresaId: actual.EmpresaId,
+            FichasJson: actual.FichasJson,
+            VendedorAsesorId: vendedorAsesorId,
+            ImagenUrl: actual.ImagenUrl);
+    }
+
+    /// <summary>True si el request no cambia nada respecto del tercero actual (se cuenta "sin cambios" y no se guarda).</summary>
+    public static bool SinCambios(TerceroDetailDto a, SaveTerceroRequest r)
+        => string.Equals(a.Nombre, r.Nombre, StringComparison.Ordinal)
+           && a.Tipo == r.Tipo && a.Perfiles == r.Perfiles && a.Estado == r.Estado
+           && Eq(a.Vendedor, r.Vendedor) && a.VendedorAsesorId == r.VendedorAsesorId
+           && Eq(a.Ciudad, r.Ciudad) && a.IdTipo == r.IdTipo
+           && Eq(a.IdValor, r.IdTipo == TerceroIdTipo.Ninguno ? null : r.IdValor)
+           && Eq(a.Sector, r.Sector) && Eq(a.Cargo, r.Cargo) && Eq(a.Email, r.Email) && Eq(a.Telefono, r.Telefono);
+
+    private static bool Eq(string? x, string? y) => string.Equals(Nz(x), Nz(y), StringComparison.Ordinal);
 
     private static string? Nz(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 

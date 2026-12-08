@@ -445,14 +445,14 @@ Llamada minima (solo obligatorios):
 
 **Tipo:** Escritura
 
-> Publica un ESTADO de WhatsApp (historia) de la linea: texto, imagen, video o audio. Exige 'para_todos'=true (todos los contactos) o una lista de 'contactos'. Llega a mucha gente: confirma con el usuario antes.
+> Publica un ESTADO de WhatsApp (historia) de la linea: texto, imagen, video o audio. Exige 'para_todos'=true (todos los contactos) o una lista de 'contactos'. Llega a mucha gente: confirma con el usuario antes. IMPORTANTE: para imagen y video pasa 'url' (https publica, Evolution descarga el archivo); el 'base64' NO publica el medio en estados. El audio admite 'url' o 'base64' pequeno.
 
 | Parametro | Tipo | Oblig. | Detalle |
 |---|---|---|---|
 | `tipo` | string (texto / imagen / video / audio) | SI |  |
 | `contenido` | string |  | Texto del estado (tipo texto) |
-| `url` | string |  |  |
-| `base64` | string |  |  |
+| `url` | string |  | URL https publica del medio (OBLIGATORIA para imagen y video; Evolution la descarga) |
+| `base64` | string |  | Solo audio: base64 pequeno (<2 MB). Para imagen/video usa 'url'. |
 | `pie` | string |  |  |
 | `color_fondo` | string |  | Hex, ej. #25D366 (tipo texto) |
 | `para_todos` | boolean |  |  |

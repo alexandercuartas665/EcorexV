@@ -1,12 +1,12 @@
 ---
 tipo: receta
 modulo: medios
-referencia: "[[T01 - Tableros y tareas]]"
+referencia: "[[T10 - Imagenes y videos]]"
 ---
 
 # R12 - Subir imagenes y videos (plantillas y Estudio de contenido)
 
-Volver a [[00 - LEEME PRIMERO]].
+Volver a [[00 - LEEME PRIMERO]]. Referencia: [[T10 - Imagenes y videos]].
 
 Caso tipico: el usuario quiere una imagen en una plantilla de correo, en el encabezado de una plantilla de WhatsApp o
 en una pieza del Estudio de contenido (estados de WhatsApp, redes).

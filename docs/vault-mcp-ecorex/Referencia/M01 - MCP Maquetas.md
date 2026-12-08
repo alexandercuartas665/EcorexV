@@ -1,7 +1,7 @@
 ---
 tipo: referencia
 servidor: ecorex-maquetas
-herramientas: 17
+herramientas: 20
 fuente: specs en codigo (generado)
 ---
 
@@ -22,7 +22,7 @@ Flujo: `listar_proyectos` -> `listar_solicitudes` -> `ver_solicitud` (trae la ca
 `comentar_solicitud` -> (con OK del usuario) publicar con el comando de `como_publicar_version` ->
 `resolver_solicitud`. La maqueta es HTML puro: no agregues scripts de ECOREX. Nunca escribas el token en archivos.
 
-## Herramientas (17)
+## Herramientas (20)
 
 ### `listar_proyectos`
 
@@ -217,7 +217,28 @@ Llamada minima (solo obligatorios):
 
 **Tipo:** Lectura
 
-> Lista las notas de un CEREBRO (notas tipo Obsidian: decisiones, conocimiento, lo que se construye en una maqueta): titulo, resumen, enlaces salientes y cuantas notas la enlazan. Mas recientes primero.
+> Lista las notas de un CEREBRO (notas tipo Obsidian: decisiones, conocimiento, lo que se construye en una maqueta): titulo, CARPETA, resumen, enlaces salientes y cuantas notas la enlazan. Mas recientes primero. 'carpeta' filtra a esa carpeta y sus subcarpetas.
+
+| Parametro | Tipo | Oblig. | Detalle |
+|---|---|---|---|
+| `cerebro` | string |  | Slug del cerebro (ver listar_cerebros). Tiene prioridad sobre proyecto. |
+| `proyecto` | string |  |  |
+| `carpeta` | string |  | Ruta de la carpeta, ej. 'Requerimiento/Capa 1' |
+
+Llamada minima (solo obligatorios):
+
+```json
+{
+  "name": "listar_notas",
+  "arguments": {}
+}
+```
+
+### `listar_carpetas`
+
+**Tipo:** Lectura
+
+> Arbol de CARPETAS del cerebro (como un vault de Obsidian): ruta de cada carpeta y cuantas notas tiene. Revisalo antes de crear notas para guardarlas en la carpeta que corresponde y no dejarlas sueltas.
 
 | Parametro | Tipo | Oblig. | Detalle |
 |---|---|---|---|
@@ -228,7 +249,7 @@ Llamada minima (solo obligatorios):
 
 ```json
 {
-  "name": "listar_notas",
+  "name": "listar_carpetas",
   "arguments": {}
 }
 ```
@@ -283,7 +304,7 @@ Llamada minima (solo obligatorios):
 
 **Tipo:** Escritura
 
-> Crea una nota en el cerebro (no se puede en uno de solo lectura). Sintaxis de enlaces: `[[Titulo de nota]]`, `[[Titulo|texto]]`, `[[pantalla.html]]` (pantalla de la maqueta), `[[T00046]]` (solicitud) y #etiqueta. Un enlace a una nota que no existe queda como nodo pendiente. Usala para guardar conclusiones, decisiones y preguntas abiertas.
+> Crea una nota en el cerebro (no se puede en uno de solo lectura). Sintaxis de enlaces: `[[Titulo de nota]]`, `[[Titulo|texto]]`, `[[pantalla.html]]` (pantalla de la maqueta), `[[T00046]]` (solicitud) y #etiqueta. Un enlace a una nota que no existe queda como nodo pendiente. Usala para guardar conclusiones, decisiones y preguntas abiertas. Pasa 'carpeta' (ver listar_carpetas) para guardarla organizada; si la carpeta no existe se crea. Sin carpeta queda en la raiz.
 
 | Parametro | Tipo | Oblig. | Detalle |
 |---|---|---|---|
@@ -291,6 +312,7 @@ Llamada minima (solo obligatorios):
 | `proyecto` | string |  |  |
 | `titulo` | string | SI | Max 200, sin [ ] / # ^ |
 | `contenido` | string | SI | Markdown |
+| `carpeta` | string |  | Ruta de la carpeta, ej. 'Decisiones/2026' |
 
 Llamada minima (solo obligatorios):
 
@@ -308,7 +330,7 @@ Llamada minima (solo obligatorios):
 
 **Tipo:** Escritura
 
-> Edita una nota del cerebro: modo 'agregar' (por defecto) anade el contenido al final; 'reemplazar' sustituye todo el cuerpo (pasa la 'version' que te dio ver_nota para no pisar cambios ajenos). 'nuevo_titulo' la renombra y actualiza los `[[enlaces]]` de las demas notas.
+> Edita una nota del cerebro: modo 'agregar' (por defecto) anade el contenido al final; 'reemplazar' sustituye todo el cuerpo (pasa la 'version' que te dio ver_nota para no pisar cambios ajenos). 'nuevo_titulo' la renombra y actualiza los `[[enlaces]]` de las demas notas. 'carpeta' la mueve a esa carpeta ('' = raiz).
 
 | Parametro | Tipo | Oblig. | Detalle |
 |---|---|---|---|
@@ -319,6 +341,7 @@ Llamada minima (solo obligatorios):
 | `modo` | string (agregar / reemplazar) |  |  |
 | `nuevo_titulo` | string |  |  |
 | `version` | integer |  |  |
+| `carpeta` | string |  | Mover la nota a esta carpeta ('' = raiz) |
 
 Llamada minima (solo obligatorios):
 
@@ -327,6 +350,56 @@ Llamada minima (solo obligatorios):
   "name": "editar_nota",
   "arguments": {
     "titulo": "<titulo>"
+  }
+}
+```
+
+### `mover_nota`
+
+**Tipo:** Escritura
+
+> Mueve una nota del cerebro a otra CARPETA (la crea si no existe). 'carpeta' vacia = raiz. No cambia el contenido ni los enlaces (se resuelven por titulo).
+
+| Parametro | Tipo | Oblig. | Detalle |
+|---|---|---|---|
+| `cerebro` | string |  | Slug del cerebro (ver listar_cerebros). Tiene prioridad sobre proyecto. |
+| `proyecto` | string |  |  |
+| `titulo` | string | SI |  |
+| `carpeta` | string | SI | Ruta destino, ej. 'Procesos/Compras'. Vacia = raiz. |
+
+Llamada minima (solo obligatorios):
+
+```json
+{
+  "name": "mover_nota",
+  "arguments": {
+    "titulo": "<titulo>",
+    "carpeta": "<carpeta>"
+  }
+}
+```
+
+### `mover_carpeta`
+
+**Tipo:** Escritura
+
+> Renombra o mueve una CARPETA del cerebro con todo lo que tiene (subcarpetas, notas y adjuntos). 'nueva_ruta' es la ruta completa nueva: 'Procesos/Compras v2' la renombra, 'Archivo/Compras' la mueve dentro de Archivo.
+
+| Parametro | Tipo | Oblig. | Detalle |
+|---|---|---|---|
+| `cerebro` | string |  | Slug del cerebro (ver listar_cerebros). Tiene prioridad sobre proyecto. |
+| `proyecto` | string |  |  |
+| `carpeta` | string | SI | Ruta actual |
+| `nueva_ruta` | string | SI | Ruta completa nueva |
+
+Llamada minima (solo obligatorios):
+
+```json
+{
+  "name": "mover_carpeta",
+  "arguments": {
+    "carpeta": "<carpeta>",
+    "nueva_ruta": "<nueva_ruta>"
   }
 }
 ```

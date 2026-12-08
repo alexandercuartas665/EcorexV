@@ -1,6 +1,21 @@
 # PROGRESO - ECOREX Sistema de Tareas
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
+
+## 2026-12-08 - v0.16.459 - Publicar en Facebook e Instagram desde el Estudio de contenido (ADR-0227, rama feat/marketing-meta)
+
+- Agentes: ECOREX.call_center (sesion marketing-meta, desarrollo), ECOREX.desarrollo (integracion).
+- Hecho: integra 45807401 (ola 1: conexion de paginas FB/IG por OAuth o token manual, cifrado por empresa,
+  pagina Super Admin /meta-app), 7678b656 (olas 2-3: publicadores Facebook e Instagram en la cola, ritmo,
+  politica de errores con pausa, revision de promesas de salud, simulacro, permalink) y 07054b56 (ADR
+  renumerado a 0227). Migracion dual ADD-only AddMarketingMetaChannels (PG + SQL Server).
+- Puerta: build Release verde, has-pending-model-changes limpio en ambos motores, dotnet format OK,
+  Application 2289/2289, SuperAdmin 407/407, Integration PG (Marketing + MCP + aviso + contenedores) 59/59;
+  SQL Server en CI.
+- Siguiente: deploy con OK del usuario (backup previo por migracion). Luego el usuario carga App ID/Secret
+  de Meta en /meta-app y conecta su pagina; primera publicacion visible solo con su OK.
+- Bloqueos: App Review y verificacion del negocio en Meta para clientes externos (fuera de codigo).
+
 ## 2026-12-07 - Estudio de contenido: Facebook e Instagram, olas 1-3 - ADR-0227
 
 Agente: ECOREX (Claude Opus 5.5). Rama `feat/marketing-meta` (worktree), sin deploy.

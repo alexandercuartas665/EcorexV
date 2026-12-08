@@ -2,6 +2,42 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-08 - v0.16.460 - Subida de imagenes y videos por la IA (ADR-0228, rama feat/mcp-terminar-tarea 7e7689ac)
+
+- Agentes: ECOREX.mcp (desarrollo), ECOREX.desarrollo (integracion y revision de la superficie anonima).
+- Hecho: tools MCP solicitar_subida / estado_subida / copiar_a_galeria; pagina publica /subir/{token} (Blazor
+  anonimo) y PUT/POST /api/subir/{token}. Token cifrado con Data Protection (proposito Ecorex.UploadTicket.v1),
+  con vencimiento y tope de archivos; validaciones de contenido de la galeria y de la biblioteca del Estudio.
+  fileRef2 opcional en ITemplateGalleryService.UploadAsync e IMarketingService.SubirMedioAsync. Limitador
+  30/min por IP tambien en /subir y /api/subir. SIN migracion.
+- Puerta: build Release, dotnet format OK, Application 2289/2289, SuperAdmin 407/407, Integration PG
+  McpTableros + Marketing 52/52 (incluye McpTablerosTests.Medios); SQL Server en CI.
+- Siguiente: deploy con OK del usuario; avisar a ECOREX.mcp para regenerar catalogo y publicar cerebros.
+- Bloqueos/notas: el host 10.0.0.3 no tiene nginx (la app expone 5480); el proxy publico de app2 esta en otra
+  maquina: revisar alli client_max_body_size para videos grandes en /api/subir. El conteo de archivos por enlace
+  no es atomico (subidas simultaneas podrian pasar el tope por 1-2; acotado por el limitador).
+
+## 2026-12-08 - Subida de imagenes y videos por la IA: enlace de subida + copiar a la galeria (ADR-0228, rama feat/mcp-terminar-tarea, SIN desplegar)
+
+- Agentes: ECOREX.mcp (sesion MCP de tableros, desarrollo). Integra/despliega ECOREX.desarrollo con OK del usuario.
+- Problema: por MCP no viajan archivos y una IA de chat solo VE la foto que le pegan; el Estudio de contenido y las
+  plantillas de correo/WhatsApp dejaban a la IA sin salida cuando hacia falta una imagen nueva.
+- Hecho: 3 herramientas nuevas en el MCP de tableros: solicitar_subida (enlace temporal: la persona sube en la pagina
+  publica /subir/{token} o un agente con codigo hace PUT/POST a /api/subir/{token}), estado_subida (lo subido, con id y
+  URL publica) y copiar_a_galeria (url, adjunto de tarea, mensaje de WhatsApp, medio del Estudio o imagen de la
+  galeria; puente galeria <-> biblioteca). Token con Data Protection y proposito propio (Ecorex.UploadTicket.v1),
+  sin tabla ni migracion: vence (30 min, max 120), tope de archivos (5, max 10), subidas marcadas con Ref2 en el gestor
+  de archivos; tope por IP en /subir y /api/subir; auditoria medios.enlace.subir / mcp.medios.*. Cambio compatible:
+  fileRef2 opcional en ITemplateGalleryService.UploadAsync e IMarketingService.SubirMedioAsync.
+- Cerebro: instrucciones del servidor MCP, descripciones (estudio_subir_medio, subir_imagenes en los contextos de
+  plantillas) y notas R12 (guia general, + trampa 63) y MK12 (marketing).
+- Pruebas: McpTablerosTests.Medios.cs (dual) - enlace, tope, vencimiento, token alterado, no cruza de tenant, puente
+  galeria <-> biblioteca, url de galeria, permisos. Local PG verde (MCP + marketing); SQL Server en CI.
+- Siguiente (tras el deploy): bajar_catalogo + gen_referencia + validar_vault (hoy marca las tools nuevas como
+  inexistentes porque el catalogo es de prod) y publicar los cerebros general y marketing; prueba en vivo con el
+  token del MCP. Fase 2 opcional: generar_imagen con el AI Gateway.
+- Decisiones: ADR-0228.
+
 ## 2026-12-08 - v0.16.459 - Publicar en Facebook e Instagram desde el Estudio de contenido (ADR-0227, rama feat/marketing-meta)
 
 - Agentes: ECOREX.call_center (sesion marketing-meta, desarrollo), ECOREX.desarrollo (integracion).

@@ -92,7 +92,8 @@ public sealed partial class TableroMcpToolset
         new("estudio_subir_medio",
             "Sube un medio a la biblioteca DESCARGANDO una URL https publica (imagen JPG/PNG/GIF/WEBP hasta 20 MB, o " +
             "video MP4/M4V/MOV/WEBM hasta 500 MB). El server valida el contenido real; nada de binarios ni rutas locales. " +
-            "'campana' (opcional) lo asocia a una campana. Devuelve el medio con su id para usarlo en una pieza.",
+            "'campana' (opcional) lo asocia a una campana. Devuelve el medio con su id para usarlo en una pieza. Si el " +
+            "archivo NO esta en una URL publica usa solicitar_subida (lo sube el usuario) o copiar_a_galeria (ya esta en ECOREX).",
             Obj(""" "url":{"type":"string","description":"URL https publica del archivo"}, """ + EstCampana, "url")),
         new("estudio_actualizar_medio",
             "Actualiza descripcion, etiquetas o campana de un medio. Lo que no envies se conserva.",

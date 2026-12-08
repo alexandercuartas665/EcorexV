@@ -41,6 +41,7 @@ antes de encender nada.
 | Crear una plantilla WhatsApp y que Meta la apruebe | [[MK07 - Receta plantilla WhatsApp de cero a aprobada]] |
 | Ver que se envio, que fallo y quien abrio | [[MK08 - Receta seguir y medir una campana]] |
 | Cambiar, pausar o reanudar una campana que ya corre | [[MK09 - Receta cambiar una campana en marcha]] |
+| Poner una imagen en una plantilla o en una pieza del Estudio | [[MK12 - Receta imagenes para plantillas y Estudio]] |
 | Ver todas las herramientas y parametros | [[MK11 - Referencia de herramientas de marketing]] |
 
 ## Protocolo

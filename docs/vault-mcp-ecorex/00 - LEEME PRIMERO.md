@@ -74,6 +74,7 @@ Como conectarlos: [[01 - Conectar los MCP]].
 | Crear un asistente/agente de IA | [[R09 - Crear y configurar un agente de IA]] | `crear_agente`, `encender_agente` |
 | Clasificar/enriquecer miles de filas con IA | [[R10 - Clasificar datos con IA]] | `clasificar_lote`, `configurar_paso_clasificacion` |
 | Ver un caso real completo de punta a punta | [[R11 - Caso completo de punta a punta]] | todas |
+| Poner una imagen o video en una plantilla o en el Estudio (por MCP no viajan archivos) | [[R12 - Subir imagenes y videos]] | `solicitar_subida`, `estado_subida`, `copiar_a_galeria` |
 | Trabajar maquetas HTML | [[M01 - MCP Maquetas]] | `listar_solicitudes`, `ver_solicitud` |
 | Escribir/leer por WhatsApp | [[W01 - MCP WhatsApp por linea]] | `estado_linea`, `leer_mensajes` |
 
@@ -100,7 +101,7 @@ Como conectarlos: [[01 - Conectar los MCP]].
 - [[04 - Trampas conocidas]] - errores reales ya vividos y como evitarlos. **Leelo: ahorra horas.**
 - [[05 - Solucion de problemas]] - mensajes de error y que hacer.
 
-**Recetas paso a paso**: R01 a R11 (tabla de arriba).
+**Recetas paso a paso**: R01 a R12 (tabla de arriba).
 
 **Referencia completa** (generada del catalogo real del servidor):
 - [[T01 - Tableros y tareas]] - [[T02 - Directorio de contactos]] - [[T03 - Flujos de proceso (BPMN)]]

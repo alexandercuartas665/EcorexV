@@ -163,5 +163,8 @@ antes de construir ahorra horas y evita danos en datos.
 60. **Scripts: cuerpo en UTF-8** y la respuesta util esta en `result.content[0].text` (quita el prefijo `data:`).
 61. **Casi todo acepta nombre o id**, pero si hay dos cosas con el mismo nombre usa el id.
 62. **Lee los avisos** de cada respuesta: suelen decir exactamente que falta o que se hizo a medias.
+63. **Por MCP no viajan archivos** y una foto pegada en el chat solo la ves: no pidas base64. Usa `solicitar_subida`
+    (enlace para el usuario, o PUT a `api_url` si ejecutas codigo) o `copiar_a_galeria` si ya esta en ECOREX o en una
+    URL. Ver [[R12 - Subir imagenes y videos]].
 
 Siguiente: [[05 - Solucion de problemas]].

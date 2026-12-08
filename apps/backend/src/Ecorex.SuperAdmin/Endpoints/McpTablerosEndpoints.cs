@@ -71,6 +71,10 @@ public static class McpTablerosEndpoints
         "encender_acciones_filtro solo con confirmar=true tras la aprobacion del usuario. Plantillas: crear_plantilla_correo " +
         "(debe llevar {enlace_baja}) y crear_plantilla_whatsapp (borrador); someter_plantilla_whatsapp y las pruebas tambien " +
         "exigen confirmar=true. " +
+        "Imagenes y videos (plantillas y Estudio): por MCP NO se envian archivos y tu no tienes los bytes de una foto que " +
+        "te peguen; usa solicitar_subida (enlace para que el usuario suba, o PUT a api_url si ejecutas codigo) y luego " +
+        "estado_subida; si el archivo ya esta en ECOREX (adjunto de tarea, foto de WhatsApp, Estudio) o en una URL https " +
+        "usa copiar_a_galeria. Nunca pidas el archivo en base64. " +
         "La IA solo puede lo que el usuario puede (permisos de flujos/formularios/contenedor-datos/agentes/cargador-contactos/plantillas).";
 
     public static WebApplication MapMcpTablerosEndpoints(this WebApplication app)

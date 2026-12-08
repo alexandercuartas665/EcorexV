@@ -520,6 +520,137 @@ public sealed class DirectorioModularFichaService : IDirectorioModularFichaServi
         return (done, failed);
     }
 
+    public async Task<IReadOnlyDictionary<int, TerceroImportOutcome>> ImportUpsertAsync(string categoriaKey,
+        IReadOnlyList<TerceroImportXlsx.TerceroImportRow> rows, bool actualizarExistentes, CancellationToken cancellationToken = default)
+    {
+        var result = new Dictionary<int, TerceroImportOutcome>();
+        if (_tenant.TenantId is not Guid tenantId)
+        {
+            foreach (var r in rows) { result[r.RowNumber] = new TerceroImportOutcome(TerceroImportAccion.Fallido, Error: "No hay empresa activa."); }
+            return result;
+        }
+        var key = (categoriaKey ?? string.Empty).Trim();
+        if (!await _db.DirectorioCategorias.AnyAsync(c => c.CategoriaKey == key, cancellationToken))
+        {
+            foreach (var r in rows) { result[r.RowNumber] = new TerceroImportOutcome(TerceroImportAccion.Fallido, Error: "La categoria no existe."); }
+            return result;
+        }
+        var pubKey = DirectorioModularDefaults.SeccionKey("publica");
+
+        foreach (var row in rows)
+        {
+            if (!row.IsValid) { result[row.RowNumber] = new TerceroImportOutcome(TerceroImportAccion.Fallido, Error: row.Error); continue; }
+            try
+            {
+                // Mismo criterio de identidad que la deteccion de duplicados (documento normalizado y, sin
+                // documento, el nombre). Filtro global por tenant; se toman 2 para detectar ambiguedad.
+                var ids = row.DocKey is string doc
+                    ? await _app.Terceros.AsNoTracking().Where(t => t.IdValor != null && t.IdValor.Trim().ToLower() == doc)
+                        .OrderBy(t => t.CreatedAt).Select(t => t.Id).Take(2).ToListAsync(cancellationToken)
+                    : await _app.Terceros.AsNoTracking().Where(t => t.Nombre.Trim().ToLower() == row.NameKey)
+                        .OrderBy(t => t.CreatedAt).Select(t => t.Id).Take(2).ToListAsync(cancellationToken);
+
+                if (ids.Count == 0)
+                {
+                    var (done, _) = await ImportAsync(key, new[] { row }, cancellationToken);
+                    result[row.RowNumber] = done == 1
+                        ? new TerceroImportOutcome(TerceroImportAccion.Creado)
+                        : new TerceroImportOutcome(TerceroImportAccion.Fallido, Error: "No se pudo crear el tercero.");
+                    continue;
+                }
+                if (!actualizarExistentes) { result[row.RowNumber] = new TerceroImportOutcome(TerceroImportAccion.Omitido, ids[0]); continue; }
+                if (ids.Count > 1)
+                {
+                    result[row.RowNumber] = new TerceroImportOutcome(TerceroImportAccion.Fallido, Error: row.DocKey is not null
+                        ? "Hay varios terceros con ese documento: corrigelo a mano en el directorio."
+                        : "Hay varios terceros con ese nombre y la fila no trae documento: agrega el documento.");
+                    continue;
+                }
+
+                var t = await _app.Terceros.Include(x => x.Categorias).FirstAsync(x => x.Id == ids[0], cancellationToken);
+                var cambio = AplicarFila(t, row, pubKey);
+                if (!t.Categorias.Any(c => c.CategoriaKey == key))
+                {
+                    t.Categorias.Add(new TerceroCategoria { TenantId = tenantId, CategoriaKey = key });
+                    cambio = true;
+                }
+                if (!cambio) { result[row.RowNumber] = new TerceroImportOutcome(TerceroImportAccion.SinCambios, t.Id); continue; }
+                await _app.SaveChangesAsync(cancellationToken);
+                result[row.RowNumber] = new TerceroImportOutcome(TerceroImportAccion.Actualizado, t.Id);
+            }
+            catch (Exception ex)
+            {
+                result[row.RowNumber] = new TerceroImportOutcome(TerceroImportAccion.Fallido, Error: ex.Message);
+            }
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// Pisa en el tercero solo lo que la fila trae LLENO (columnas y seccion publica de la ficha); lo vacio
+    /// conserva lo actual. No toca codigo/fecha/usuario de creacion. True si algo cambio.
+    /// </summary>
+    internal static bool AplicarFila(Tercero t, TerceroImportXlsx.TerceroImportRow row, string pubKey)
+    {
+        var cambio = false;
+        void Set<T>(T actual, T nuevo, Action<T> asignar)
+        {
+            if (!EqualityComparer<T>.Default.Equals(actual, nuevo)) { asignar(nuevo); cambio = true; }
+        }
+
+        if (row.TipoDado) { Set(t.Tipo, row.Tipo, v => t.Tipo = v); }
+        if (row.PerfilesDado) { Set(t.Perfiles, row.Perfiles, v => t.Perfiles = v); }
+        if (row.EstadoDado) { Set(t.Estado, row.Estado, v => t.Estado = v); }
+        if (!string.IsNullOrWhiteSpace(row.Nombre)) { Set(t.Nombre, row.Nombre.Trim(), v => t.Nombre = v); }
+        if (row.NumeroId is not null)
+        {
+            Set(t.IdValor, row.NumeroId, v => t.IdValor = v);
+            var idTipo = row.IdTipoDado ? row.IdTipo : t.IdTipo == TerceroIdTipo.Ninguno ? TerceroIdTipo.Nit : t.IdTipo;
+            Set(t.IdTipo, idTipo, v => t.IdTipo = v);
+        }
+        else if (row.IdTipoDado) { Set(t.IdTipo, row.IdTipo, v => t.IdTipo = v); }
+        var esEmpresa = t.Tipo == TerceroTipo.Empresa;
+        if (row.Ciudad is not null) { Set(t.Ciudad, row.Ciudad, v => t.Ciudad = v); }
+        if (esEmpresa && row.Sector is not null) { Set(t.Sector, row.Sector, v => t.Sector = v); }
+        if (!esEmpresa && row.Cargo is not null) { Set(t.Cargo, row.Cargo, v => t.Cargo = v); }
+        if (row.Email is not null) { Set(t.Email, row.Email, v => t.Email = v); }
+        if (row.Telefono is not null) { Set(t.Telefono, row.Telefono, v => t.Telefono = v); }
+        if (row.VendedorAsesorId is not null || row.Vendedor is not null)
+        {
+            Set(t.VendedorAsesorId, row.VendedorAsesorId, v => t.VendedorAsesorId = v);
+            Set(t.Vendedor, row.VendedorAsesorId is null ? row.Vendedor : null, v => t.Vendedor = v);
+        }
+
+        // Seccion publica de la ficha (lo que muestra el editor modular): mismas claves que el alta.
+        Dictionary<string, Dictionary<string, string>> fichas;
+        try
+        {
+            fichas = string.IsNullOrWhiteSpace(t.FichasJson)
+                ? new(StringComparer.Ordinal)
+                : JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(t.FichasJson) ?? new(StringComparer.Ordinal);
+        }
+        catch (JsonException) { return cambio; }  // ficha ilegible: no se toca (las columnas ya quedaron)
+        if (!fichas.TryGetValue(pubKey, out var pub)) { pub = new Dictionary<string, string>(StringComparer.Ordinal); fichas[pubKey] = pub; }
+        var fichaCambio = false;
+        void SetPub(string k, string? v)
+        {
+            if (string.IsNullOrWhiteSpace(v)) { return; }
+            if (!pub.TryGetValue(k, out var old) || old != v) { pub[k] = v; fichaCambio = true; }
+        }
+        SetPub(esEmpresa ? "nombre_empresa" : "contacto", row.Nombre?.Trim());
+        SetPub("ide", row.NumeroId);
+        SetPub("correo", row.Email);
+        SetPub("ciudad", row.Ciudad);
+        if (!esEmpresa) { SetPub("cargo", row.Cargo); }
+        SetPub(esEmpresa ? "telefono_empresa" : "telefono_contacto", row.Telefono);
+        if (fichaCambio)
+        {
+            t.FichasJson = JsonSerializer.Serialize(fichas);
+            cambio = true;
+        }
+        return cambio;
+    }
+
     public async Task<int> CountClasicoAsync(CancellationToken cancellationToken = default)
         => await _app.Terceros.CountAsync(
             t => t.DirectoryEngine == DirectoryEngine.Clasico && t.EmpresaId == null

@@ -87,6 +87,19 @@ public sealed record TerceroDedupKeys(
     IReadOnlyCollection<string> Documentos,
     IReadOnlyCollection<string> Nombres);
 
+/// <summary>Que paso con una fila del Excel de importacion de terceros.</summary>
+public enum TerceroImportAccion
+{
+    Creado,
+    Actualizado,
+    SinCambios,
+    Omitido,
+    Fallido
+}
+
+/// <summary>Resultado de importar una fila (<see cref="ITerceroService.ImportRowAsync"/>).</summary>
+public sealed record TerceroImportOutcome(TerceroImportAccion Accion, Guid? Id = null, string? Error = null);
+
 /// <summary>Alta/edicion de un tercero.</summary>
 public sealed record SaveTerceroRequest(
     string Nombre,

@@ -94,7 +94,7 @@
                     <button class="dm-dlg-x" @onclick="CloseImport">&times;</button>
                 </div>
                 <div class="dm-dlg-body">
-                    <p class="dm-dlg-hint">Los contactos se crean en la categoria <strong>@(_activo?.Title ?? "Publico")</strong> del motor Modular. Usa la misma plantilla del Directorio basico.</p>
+                    <p class="dm-dlg-hint">Los contactos se crean en la categoria <strong>@(_activo?.Title ?? "Publico")</strong> del motor Modular. Usa la misma plantilla del Directorio basico. Si el contacto <strong>ya existe</strong> (mismo documento, o mismo nombre si la fila no trae documento) se <strong>actualiza</strong> con las celdas llenas; las vacias no borran nada.</p>
                     <div class="dm-imp-actions">
                         <button class="dm-btn" @onclick="DownloadTemplateAsync" disabled="@_downloadingTpl">
                             <i class="fa fa-download"></i> @(_downloadingTpl ? "Generando..." : "Descargar plantilla")
@@ -116,13 +116,27 @@
                     {
                         <div class="dm-imp-sum">
                             <span class="dm-imp-chip">Total: <strong>@_impParse.Total</strong></span>
-                            <span class="dm-imp-chip dm-imp-ok">A crear: <strong>@ImportableCount</strong></span>
+                            <span class="dm-imp-chip dm-imp-ok">Nuevos: <strong>@NewCount</strong></span>
                             @if (_impParse.Invalid > 0) { <span class="dm-imp-chip dm-imp-bad">Con error: <strong>@_impParse.Invalid</strong></span> }
-                            @if (_impDupRows.Count > 0) { <span class="dm-imp-chip dm-imp-dup">Duplicados (se omiten): <strong>@_impDupRows.Count</strong></span> }
+                            @if (_impDupRows.Count > 0) { <span class="dm-imp-chip dm-imp-dup">Ya existen (@(_impActualizar ? "se actualizan" : "se omiten")): <strong>@_impDupRows.Count</strong></span> }
                         </div>
+                        @if (_impDupRows.Count > 0)
+                        {
+                            <label class="dm-muted" style="display:inline-flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer">
+                                <input type="checkbox" checked="@_impActualizar" disabled="@(_impBusy || _impFinished)"
+                                       @onchange="@(e => _impActualizar = e.Value is true)" />
+                                Actualizar los contactos que ya existen (solo con las celdas llenas)
+                            </label>
+                        }
                         @if (_impFinished)
                         {
-                            <div class="dm-dlg-hint">Importacion terminada: <strong>@_impDone creado(s)</strong>@(_impFailed > 0 ? $", {_impFailed} con error" : "")@(_impSkipped > 0 ? $", {_impSkipped} omitido(s)" : "").</div>
+                            <div class="dm-dlg-hint">Importacion terminada: <strong>@_impDone creado(s)</strong>, <strong>@_impUpdated actualizado(s)</strong>@(_impUnchanged > 0 ? $", {_impUnchanged} sin cambios" : "")@(_impFailed > 0 ? $", {_impFailed} con error" : "")@(_impSkipped > 0 ? $", {_impSkipped} omitido(s)" : "").</div>
+                            @if (_impErrores.Count > 0)
+                            {
+                                <ul class="dm-dlg-err" style="margin:6px 0 0;padding-left:18px">
+                                    @foreach (var err in _impErrores.Take(20)) { <li>@err</li> }
+                                </ul>
+                            }
                         }
                     }
                 </div>
@@ -521,8 +535,11 @@
     private string? _impFileName, _impFatal;
     private TerceroImportXlsx.TerceroImportParse? _impParse;
     private readonly HashSet<int> _impDupRows = new();
-    private int _impDone, _impFailed, _impSkipped;
-    private int ImportableCount => _impParse?.Rows.Count(r => r.IsValid && !_impDupRows.Contains(r.RowNumber)) ?? 0;
+    private int _impDone, _impFailed, _impSkipped, _impUpdated, _impUnchanged;
+    private bool _impActualizar = true;   // los que ya existen se actualizan (celdas llenas) en vez de omitirse
+    private readonly List<string> _impErrores = new();
+    private int NewCount => _impParse?.Rows.Count(r => r.IsValid && !_impDupRows.Contains(r.RowNumber)) ?? 0;
+    private int ImportableCount => _impActualizar ? _impParse?.Valid ?? 0 : NewCount;
     private const long ImpMaxBytes = 12L * 1024 * 1024;
     private bool _nuevaCatOpen;
     private string _nuevaCatTitle = string.Empty;
@@ -584,7 +601,7 @@
     private void OpenImport()
     {
         _impOpen = true; _impParse = null; _impFatal = null; _impFileName = null;
-        _impDone = 0; _impFailed = 0; _impSkipped = 0; _impFinished = false; _impDupRows.Clear();
+        _impDone = 0; _impFailed = 0; _impSkipped = 0; _impUpdated = 0; _impUnchanged = 0; _impErrores.Clear(); _impFinished = false; _impDupRows.Clear();
     }
 
     private void CloseImport() { if (!_impBusy) { _impOpen = false; } }
@@ -619,7 +636,7 @@
     {
         var file = e.File;
         _impFileName = file.Name;
-        _impParse = null; _impFatal = null; _impDone = 0; _impFailed = 0; _impSkipped = 0; _impFinished = false; _impDupRows.Clear();
+        _impParse = null; _impFatal = null; _impDone = 0; _impFailed = 0; _impSkipped = 0; _impUpdated = 0; _impUnchanged = 0; _impErrores.Clear(); _impFinished = false; _impDupRows.Clear();
         _impBusy = true;
         try
         {
@@ -655,14 +672,29 @@
     private async Task RunImportAsync()
     {
         if (_impParse is null || _impBusy) { return; }
-        var toCreate = _impParse.Rows.Where(r => r.IsValid && !_impDupRows.Contains(r.RowNumber)).ToList();
-        _impSkipped = _impParse.Rows.Count(r => r.IsValid && _impDupRows.Contains(r.RowNumber));
-        if (toCreate.Count == 0) { _impFinished = true; return; }
-        _impBusy = true; _impDone = 0; _impFailed = 0;
+        // Con actualizar apagado, los que ya existen se omiten sin consultar; si no, el servicio decide
+        // por fila (crear / actualizar con celdas llenas / sin cambios).
+        var rows = _impParse.Rows.Where(r => r.IsValid && (_impActualizar || !_impDupRows.Contains(r.RowNumber))).ToList();
+        _impSkipped = _impActualizar ? 0 : _impParse.Rows.Count(r => r.IsValid && _impDupRows.Contains(r.RowNumber));
+        _impDone = 0; _impFailed = 0; _impUpdated = 0; _impUnchanged = 0; _impErrores.Clear();
+        if (rows.Count == 0) { _impFinished = true; return; }
+        _impBusy = true;
         try
         {
-            var (done, failed) = await Fichas.ImportAsync(_activo?.CategoriaKey ?? "publico", toCreate);
-            _impDone = done; _impFailed = failed; _impFinished = true;
+            var res = await Fichas.ImportUpsertAsync(_activo?.CategoriaKey ?? "publico", rows, _impActualizar);
+            foreach (var row in rows)
+            {
+                var o = res.TryGetValue(row.RowNumber, out var x) ? x : new TerceroImportOutcome(TerceroImportAccion.Fallido, Error: "Sin resultado.");
+                switch (o.Accion)
+                {
+                    case TerceroImportAccion.Creado: _impDone++; break;
+                    case TerceroImportAccion.Actualizado: _impUpdated++; break;
+                    case TerceroImportAccion.SinCambios: _impUnchanged++; break;
+                    case TerceroImportAccion.Omitido: _impSkipped++; break;
+                    default: _impFailed++; _impErrores.Add($"Fila {row.RowNumber} ({row.Nombre}): {o.Error}"); break;
+                }
+            }
+            _impFinished = true;
             await ReloadListAsync();
         }
         finally { _impBusy = false; }

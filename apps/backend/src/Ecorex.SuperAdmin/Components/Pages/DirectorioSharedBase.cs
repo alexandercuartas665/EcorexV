@@ -190,14 +190,20 @@ public abstract class DirectorioSharedBase : ComponentBase, IDisposable
     protected string? _impFatal;                   // error que impide leer el archivo
     protected TerceroImportXlsx.TerceroImportParse? _impParse;
     protected readonly HashSet<int> _impDupRows = new(); // RowNumbers que ya existen (o repetidos en el archivo)
-    protected int _impDone;                        // filas ya creadas (progreso)
-    protected int _impFailed;                      // filas que fallaron al crear
-    protected int _impSkipped;                     // filas omitidas por duplicadas
+    protected bool _impActualizar = true;          // los que ya existen se ACTUALIZAN (celdas llenas) en vez de omitirse
+    protected int _impDone;                        // filas creadas (progreso)
+    protected int _impUpdated;                     // filas que actualizaron un tercero existente
+    protected int _impUnchanged;                   // filas de terceros existentes que no traian cambios
+    protected int _impFailed;                      // filas que fallaron
+    protected int _impSkipped;                     // filas omitidas por ya existir (actualizar apagado)
     protected bool _impFinished;                   // ya se corrio la importacion
+    protected readonly Dictionary<int, TerceroImportOutcome> _impResult = new(); // resultado por RowNumber
 
-    // Filas que de verdad se van a crear: validas y NO duplicadas.
-    protected int ImportableCount => _impParse?.Rows.Count(r => r.IsValid && !_impDupRows.Contains(r.RowNumber)) ?? 0;
+    // Filas nuevas (validas y que no existen) y filas que se van a procesar segun el modo.
+    protected int NewCount => _impParse?.Rows.Count(r => r.IsValid && !_impDupRows.Contains(r.RowNumber)) ?? 0;
+    protected int ImportableCount => _impActualizar ? _impParse?.Valid ?? 0 : NewCount;
     protected int DupCount => _impDupRows.Count;
+    protected int ImpProcessed => _impDone + _impUpdated + _impUnchanged + _impSkipped + _impFailed;
     // 12 MB: una plantilla de terceros con miles de filas cabe de sobra.
     protected const long ImpMaxBytes = 12L * 1024 * 1024;
 
@@ -206,7 +212,7 @@ public abstract class DirectorioSharedBase : ComponentBase, IDisposable
         if (_loading || _reloading) { return; }
         _impOpen = true;
         _impParse = null; _impFatal = null; _impFileName = null;
-        _impDone = 0; _impFailed = 0; _impSkipped = 0; _impFinished = false;
+        ResetImportCounters();
         _impDupRows.Clear();
         await Task.CompletedTask;
     }
@@ -221,7 +227,8 @@ public abstract class DirectorioSharedBase : ComponentBase, IDisposable
     {
         var file = e.File;
         _impFileName = file.Name;
-        _impParse = null; _impFatal = null; _impDone = 0; _impFailed = 0; _impSkipped = 0; _impFinished = false;
+        _impParse = null; _impFatal = null;
+        ResetImportCounters();
         _impDupRows.Clear();
         _impBusy = true;
         try
@@ -280,27 +287,51 @@ public abstract class DirectorioSharedBase : ComponentBase, IDisposable
         }
     }
 
+    protected void ResetImportCounters()
+    {
+        _impDone = 0; _impUpdated = 0; _impUnchanged = 0; _impFailed = 0; _impSkipped = 0;
+        _impFinished = false;
+        _impResult.Clear();
+    }
+
+    /// <summary>
+    /// Importa fila por fila con <see cref="ITerceroService.ImportRowAsync"/>: crea los nuevos y, si
+    /// <see cref="_impActualizar"/>, actualiza los existentes con las celdas llenas (las vacias no borran).
+    /// Con actualizar apagado, los que ya existen se omiten sin consultar.
+    /// </summary>
     protected async Task RunImportAsync()
     {
         if (_impParse is null || _impBusy) { return; }
-        var toCreate = _impParse.Rows.Where(r => r.IsValid && !_impDupRows.Contains(r.RowNumber)).ToList();
-        _impSkipped = _impParse.Rows.Count(r => r.IsValid && _impDupRows.Contains(r.RowNumber));
-        if (toCreate.Count == 0) { _impFinished = true; return; }
+        ResetImportCounters();
+        var rows = _impParse.Rows.Where(r => r.IsValid).ToList();
+        if (rows.Count == 0) { _impFinished = true; return; }
 
         _impBusy = true;
-        _impDone = 0; _impFailed = 0;
         try
         {
-            foreach (var row in toCreate)
+            foreach (var row in rows)
             {
-                try
+                TerceroImportOutcome outcome;
+                if (!_impActualizar && _impDupRows.Contains(row.RowNumber))
                 {
-                    var res = await TerceroSvc.CreateAsync(row.ToRequest());
-                    if (res.IsOk) { _impDone++; } else { _impFailed++; }
+                    outcome = new TerceroImportOutcome(TerceroImportAccion.Omitido);
                 }
-                catch { _impFailed++; }
+                else
+                {
+                    try { outcome = await TerceroSvc.ImportRowAsync(row, _impActualizar); }
+                    catch (Exception ex) { outcome = new TerceroImportOutcome(TerceroImportAccion.Fallido, Error: ex.Message); }
+                }
+                _impResult[row.RowNumber] = outcome;
+                switch (outcome.Accion)
+                {
+                    case TerceroImportAccion.Creado: _impDone++; break;
+                    case TerceroImportAccion.Actualizado: _impUpdated++; break;
+                    case TerceroImportAccion.SinCambios: _impUnchanged++; break;
+                    case TerceroImportAccion.Omitido: _impSkipped++; break;
+                    default: _impFailed++; break;
+                }
                 // Refresca el contador en vivo cada pocas filas para no saturar el render.
-                if ((_impDone + _impFailed) % 10 == 0) { StateHasChanged(); }
+                if (ImpProcessed % 10 == 0) { StateHasChanged(); }
             }
             _impFinished = true;
         }

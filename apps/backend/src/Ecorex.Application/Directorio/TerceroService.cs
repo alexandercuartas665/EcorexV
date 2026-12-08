@@ -374,6 +374,60 @@ public sealed class TerceroService : ITerceroService
         return new TerceroDedupKeys(docs, nombres);
     }
 
+    public async Task<TerceroImportOutcome> ImportRowAsync(
+        TerceroImportXlsx.TerceroImportRow row, bool actualizarExistentes, CancellationToken cancellationToken = default)
+    {
+        if (!row.IsValid) { return new TerceroImportOutcome(TerceroImportAccion.Fallido, Error: row.Error); }
+
+        // Mismo criterio de identidad que la deteccion de duplicados (GetDedupKeysAsync): documento
+        // normalizado (trim + minusculas) y, si la fila no trae documento, el nombre normalizado. Solo
+        // terceros del tenant (filtro global); se toman 2 para detectar ambiguedad.
+        List<Guid> ids;
+        await using (var db = _dbFactory.Create())
+        {
+            if (row.DocKey is string doc)
+            {
+                ids = await db.Terceros.AsNoTracking()
+                    .Where(t => t.IdValor != null && t.IdValor.Trim().ToLower() == doc)
+                    .OrderBy(t => t.CreatedAt).Select(t => t.Id).Take(2).ToListAsync(cancellationToken);
+            }
+            else
+            {
+                var name = row.NameKey;
+                ids = await db.Terceros.AsNoTracking()
+                    .Where(t => t.Nombre.Trim().ToLower() == name)
+                    .OrderBy(t => t.CreatedAt).Select(t => t.Id).Take(2).ToListAsync(cancellationToken);
+            }
+        }
+
+        if (ids.Count == 0)
+        {
+            var created = await CreateAsync(row.ToRequest(), cancellationToken);
+            return created.IsOk
+                ? new TerceroImportOutcome(TerceroImportAccion.Creado, created.Value!.Id)
+                : new TerceroImportOutcome(TerceroImportAccion.Fallido, Error: created.Error);
+        }
+        if (!actualizarExistentes) { return new TerceroImportOutcome(TerceroImportAccion.Omitido, ids[0]); }
+        if (ids.Count > 1)
+        {
+            return new TerceroImportOutcome(TerceroImportAccion.Fallido, Error: row.DocKey is not null
+                ? "Hay varios terceros con ese documento: corrigelo a mano en el directorio."
+                : "Hay varios terceros con ese nombre y la fila no trae documento: agrega el documento.");
+        }
+
+        var actual = await GetAsync(ids[0], cancellationToken);
+        if (actual is null) { return new TerceroImportOutcome(TerceroImportAccion.Fallido, Error: "El tercero no existe."); }
+        var request = TerceroImportXlsx.MergeInto(actual, row);
+        if (TerceroImportXlsx.SinCambios(actual, request))
+        {
+            return new TerceroImportOutcome(TerceroImportAccion.SinCambios, actual.Id);
+        }
+        var updated = await UpdateAsync(actual.Id, request, cancellationToken);
+        return updated.IsOk
+            ? new TerceroImportOutcome(TerceroImportAccion.Actualizado, actual.Id)
+            : new TerceroImportOutcome(TerceroImportAccion.Fallido, actual.Id, updated.Error);
+    }
+
     public async Task<TerceroResult<TerceroDetailDto>> UpdateAsync(
         Guid id, SaveTerceroRequest request, CancellationToken cancellationToken = default)
     {

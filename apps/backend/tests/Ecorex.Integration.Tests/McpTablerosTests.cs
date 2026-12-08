@@ -1993,7 +1993,9 @@ public abstract partial class McpTablerosTestsBase
         EcorexDbContext ctx, ITenantContext tenantCtx, IFormAuthoringToolset? forms = null, IScrapeFlowService? scrape = null,
         bool withContainers = false, bool withAgents = false, IContenedorClasificacionService? clasificador = null,
         bool withReports = false, Ecorex.Application.DataContainers.IImportClassificationService? importClassify = null,
-        bool withFormConfig = false, bool withMarketing = false)
+        bool withFormConfig = false, bool withMarketing = false,
+        Ecorex.Application.DataContainers.IImportProcessNotifyService? importNotify = null,
+        Ecorex.Application.Analisis.IAnalisisCompartirService? analisisShare = null, INotifyLinkBuilder? links = null)
     {
         var engine = new WorkflowEngine(ctx, tenantCtx, new NoOpWorkflowRuleHook(), new NoOpTaskBroadcaster());
         var tasks = new TaskItemService(ctx, tenantCtx, new SequenceService(ctx, tenantCtx), engine, new NoOpEmailSender(), new NodeAssigneeResolver(ctx));
@@ -2028,7 +2030,8 @@ public abstract partial class McpTablerosTestsBase
             importClassify: importClassify,
             rulesEngine: fc.Engine, ruleDocs: fc.Docs, formDefs: fc.Forms, formSnapshots: fc.Snapshots, formTokens: fc.Tokens,
             gestor: mk.Gestor, contactFlows: mk.Flows, mailTemplates: mk.Mails, waTemplates: mk.Was, templateAgents: mk.Agents,
-            audit: withMarketing ? new AuditWriter(ctx) : null);
+            audit: withMarketing || importNotify is not null ? new AuditWriter(ctx) : null,
+            importNotify: importNotify, analisisShare: analisisShare, links: links);
         return (boards, engine, toolset);
     }
 

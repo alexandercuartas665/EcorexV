@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using Ecorex.Application.Marketing;
 using Ecorex.Application.Roles;
+using Ecorex.Application.Tenancy;
 using Ecorex.Domain.Entities;
 
 namespace Ecorex.Application.Mcp;

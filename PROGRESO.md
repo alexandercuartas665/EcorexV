@@ -2,6 +2,15 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-08 - MCP del aviso "Al terminar" y del enlace publico del libro (ADR-0226 addendum) - rama feat/mcp-terminar-tarea, SIN desplegar
+
+Agente: ECOREX.mcp (Claude Opus 5.5). SIN migracion (reusa AddImportProcessNotify de v0.16.456).
+- **Hecho**: 4 herramientas nuevas en el MCP personal: ver_aviso_importacion, guardar_aviso_importacion, probar_aviso_importacion y enlace_publico_libro (estado/generar/revocar). Partial nuevo TableroMcpToolset.AvisoImportacion.cs + cableado (ctor opcional IImportProcessNotifyService, IAnalisisCompartirService, INotifyLinkBuilder). Merge del tronco (v0.16.456) a la rama para tener el servicio.
+- **Decisiones**: confirmar=true para todo lo que sale hacia afuera (aviso activo, prueba, generar/revocar enlace). Auditoria mcp.contenedor.aviso.* / mcp.analisis.enlace.*.
+- **Puerta (por riesgo)**: build Application + Integration.Tests verde; McpTableros + ImportProcessNotify en PG 42/42 (SQL Server en CI); dotnet format OK en lo tocado.
+- **Operacion (prod, por MCP)**: clasificador SECOP con SUBSECTOR (lista cerrada de 79 subcategorias en 12 sectores; incluye gestion_documental, energia_renovable_limpia, metalmecanica); columna subsector en Procesos; paso de clasificacion con salidas [sector, subsector]; 297 activas reclasificadas (limpiar_marca por id) + nuevas.
+- **Siguiente**: integrar + desplegar (ECOREX.desarrollo; deploy solo con OK del usuario por version). Luego configurar el aviso de SECOP por MCP.
+
 ## 2026-12-07 - v0.16.456 - Aviso al terminar una importacion o extraccion + enlace publico del libro por WhatsApp (ADR-0226, rama feat/aviso-fin-importacion)
 
 **Agentes:** ECOREX.desarrollo (Claude Opus 5.5).

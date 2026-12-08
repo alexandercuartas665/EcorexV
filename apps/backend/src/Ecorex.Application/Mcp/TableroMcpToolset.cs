@@ -117,6 +117,10 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
     private readonly Gestor.IEmailUnsubscribeService? _unsubscribes;
     private readonly Marketing.IMarketingService? _marketing;
     private readonly IAuditWriter? _audit;
+    // ADR-0226: aviso al terminar una importacion + enlace publico del libro.
+    private readonly DataContainers.IImportProcessNotifyService? _importNotify;
+    private readonly Analisis.IAnalisisCompartirService? _analisisShare;
+    private readonly Workflows.INotifyLinkBuilder? _links;
 
     public TableroMcpToolset(IApplicationDbContext db, IActivityBoardService boards, ITaskItemService tasks, IWorkflowInboxService inbox,
         ITerceroService? terceros = null, IDirectorioToolset? directorio = null, ITerceroVinculoService? vinculos = null,
@@ -137,8 +141,12 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
         Gestor.IEmailTemplateService? mailTemplates = null, IWhatsAppTemplateService? waTemplates = null,
         IEnumerable<Gestor.TemplateAgent.ITemplateAgentToolset>? templateAgents = null,
         Gestor.IEmailUnsubscribeService? unsubscribes = null, Marketing.IMarketingService? marketing = null,
-        IAuditWriter? audit = null)
+        IAuditWriter? audit = null, DataContainers.IImportProcessNotifyService? importNotify = null,
+        Analisis.IAnalisisCompartirService? analisisShare = null, Workflows.INotifyLinkBuilder? links = null)
     {
+        _importNotify = importNotify;
+        _analisisShare = analisisShare;
+        _links = links;
         _gestor = gestor;
         _marketing = marketing;
         _contactFlows = contactFlows;
@@ -204,6 +212,7 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
         if (_agents is not null) { set.UnionWith(AgentReadOnly); }
         if (HasMarketing) { set.UnionWith(MarketingReadOnly); }
         if (HasEstudio) { set.UnionWith(EstudioReadOnly); }
+        if (HasImportNotify) { set.UnionWith(ImportNotifyReadOnly); }
         if (HasMailTemplates) { set.UnionWith(MailTplReadOnly); }
         if (HasWaTemplates) { set.UnionWith(WaTplReadOnly); }
         set.UnionWith(ReportingReadOnlyExposed());
@@ -244,6 +253,8 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
         if (HasWaTemplates) { all.AddRange(WaTplSpecs); }
         if (HasClassify) { all.AddRange(ClassifySpecs); }
         if (HasClassifyStep) { all.AddRange(ClassifyStepSpecs); }
+        if (HasImportNotify) { all.AddRange(ImportNotifySpecs); }
+        if (HasBookLink) { all.AddRange(BookLinkSpecs); }
         all.AddRange(ReportingSpecsExposed());
         // Solo las herramientas de formularios PERMITIDAS al usuario final (ver FormBridgeAllowed).
         if (_formAuthoring is not null) { all.AddRange(_formAuthoring.GetSpecs().Where(s => FormBridgeAllowed.Contains(s.Name))); }
@@ -363,6 +374,8 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
                     => await ExecuteTemplatesAsync(toolName, args, actor, cancellationToken),
                 _ when HasClassify && ClassifyToolNames.Contains(toolName) => await ExecuteClassifyAsync(toolName, args, actor, cancellationToken),
                 _ when HasClassifyStep && ClassifyStepToolNames.Contains(toolName) => await ExecuteClassifyStepAsync(toolName, args, actor, cancellationToken),
+                _ when HasImportNotify && ImportNotifyToolNames.Contains(toolName) => await ExecuteImportNotifyAsync(toolName, args, actor, cancellationToken),
+                _ when HasBookLink && BookLinkToolNames.Contains(toolName) => await ExecuteBookLinkAsync(args, actor, cancellationToken),
                 _ when IsReportingTool(toolName) => await ExecuteReportingAsync(toolName, args, actor, cancellationToken),
                 _ when _formAuthoring is not null && FormToolNames.Contains(toolName) => await ExecuteFormAsync(toolName, argumentsJson, actor, cancellationToken),
                 _ => Err($"Herramienta desconocida: {toolName}")

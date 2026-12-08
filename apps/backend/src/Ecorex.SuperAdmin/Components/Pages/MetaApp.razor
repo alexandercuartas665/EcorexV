@@ -1,0 +1,121 @@
+@page "/meta-app"
+@attribute [Authorize(Policy = "PlatformOperator")]
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@using System.Security.Claims
+@using Ecorex.Application.Admin
+@using Ecorex.SuperAdmin.Endpoints
+@inject IMetaAppConfigService MetaSvc
+@inject NavigationManager Nav
+
+@* ADR-0227: app de Meta de la plataforma para el boton "Conectar con Facebook" del Estudio de contenido. *@
+
+<PageTitle>App de Meta - ECOREX.tareas</PageTitle>
+
+<div class="module-head">
+    <div>
+        <div class="module-eyebrow">
+            <div class="module-icon">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" fill="#1877F2"/></svg>
+            </div>
+            <span>Super Admin SaaS</span>
+        </div>
+        <h1 class="page-title" style="margin-top:12px;">App de <span>Meta</span></h1>
+        <p class="page-sub" style="margin-bottom:0;">Permite que cada empresa conecte su pagina de Facebook y su Instagram profesional con el boton "Conectar con Facebook" del Estudio de contenido. El App Secret se guarda cifrado. Las empresas tambien pueden conectar pegando un token, sin esta app.</p>
+    </div>
+</div>
+
+@if (_loading)
+{
+    <p><em>Cargando...</em></p>
+}
+else
+{
+    <div class="card-soft" style="max-width:720px;padding:22px;">
+        <div class="auth-alert" style="background:var(--muted);border:1px solid var(--border);color:var(--foreground);">
+            <strong>URI de redireccion</strong> que debes registrar en la app de Meta (Facebook Login for Business &rarr; Configuracion &rarr; URI de redireccion de OAuth validos):
+            <div style="margin-top:6px;font-family:var(--bs-font-monospace);font-size:12.5px;">@RedirectUri()</div>
+        </div>
+
+        <div class="auth-field" style="margin-top:16px;">
+            <label>App ID</label>
+            <input class="form-control" @bind="_appId" placeholder="123456789012345" inputmode="numeric" />
+        </div>
+        <div class="auth-field" style="margin-top:14px;">
+            <label>App Secret @(_hasSecret ? "(guardado; deja vacio para conservarlo)" : "")</label>
+            <input class="form-control" type="password" @bind="_appSecret" placeholder="@(_hasSecret ? "********" : "Configuracion de la app > Basica > Clave secreta")" autocomplete="new-password" />
+        </div>
+        <div class="auth-field" style="margin-top:14px;">
+            <label>config_id de Facebook Login for Business (opcional)</label>
+            <input class="form-control" @bind="_configId" placeholder="Si lo dejas vacio se piden los permisos uno a uno" inputmode="numeric" />
+        </div>
+        <div class="auth-field" style="margin-top:14px;max-width:220px;">
+            <label>Version de la Graph API</label>
+            <input class="form-control" @bind="_version" placeholder="v27.0" />
+        </div>
+
+        <div class="form-check form-switch" style="margin-top:16px;">
+            <input class="form-check-input" type="checkbox" id="metaenabled" @bind="_enabled" />
+            <label class="form-check-label" for="metaenabled">Mostrar el boton "Conectar con Facebook" a las empresas</label>
+        </div>
+
+        <div style="margin-top:18px;display:flex;gap:10px;align-items:center;">
+            <button class="btn btn-primary" @onclick="SaveAsync" disabled="@_saving">@(_saving ? "Guardando..." : "Guardar")</button>
+            @if (_savedOk) { <span class="text-success" style="font-size:.9rem;">Guardado.</span> }
+            @if (!string.IsNullOrWhiteSpace(_error)) { <span class="text-danger" style="font-size:.9rem;">@_error</span> }
+        </div>
+
+        <div class="text-muted" style="margin-top:16px;font-size:.84rem;line-height:1.5;">
+            <strong>Permisos que usa:</strong> pages_show_list, pages_read_engagement, pages_manage_posts, instagram_basic,
+            instagram_content_publish y business_management (si la pagina esta en un portafolio comercial).<br />
+            Con la app en <strong>modo Desarrollo</strong> solo pueden conectar las personas con un rol en la app
+            (administradores, desarrolladores o evaluadores). Para clientes externos la app necesita App Review y la
+            verificacion del negocio en Meta.
+        </div>
+    </div>
+}
+
+@code {
+    private string RedirectUri() => new Uri(new Uri(Nav.BaseUri), MarketingEndpoints.MetaCallbackPath.TrimStart('/')).ToString();
+
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private bool _loading = true, _saving, _savedOk, _enabled, _hasSecret;
+    private string? _error, _appId, _appSecret, _configId;
+    private string _version = "v27.0";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var c = await MetaSvc.GetAsync();
+        if (c is not null)
+        {
+            _appId = c.AppId;
+            _configId = c.LoginConfigId;
+            _version = c.GraphVersion;
+            _enabled = c.IsEnabled;
+            _hasSecret = c.HasSecret;
+        }
+        _loading = false;
+    }
+
+    private async Task SaveAsync()
+    {
+        _saving = true; _savedOk = false; _error = null;
+        try
+        {
+            var err = await MetaSvc.SaveAsync(new SaveMetaAppConfigRequest(_appId, _appSecret, _configId, _version, _enabled), await ActorAsync());
+            if (err is not null) { _error = err; return; }
+            _hasSecret = _hasSecret || !string.IsNullOrWhiteSpace(_appSecret);
+            _appSecret = null;
+            _savedOk = true;
+        }
+        catch { _error = "No se pudo guardar."; }
+        finally { _saving = false; }
+    }
+
+    private async Task<Guid> ActorAsync()
+    {
+        if (AuthState is null) { return Guid.Empty; }
+        var st = await AuthState;
+        return Guid.TryParse(st.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var id) ? id : Guid.Empty;
+    }
+}

@@ -421,8 +421,26 @@ public sealed class MarketingService : IMarketingService
                             select new MarketingPublishItem(a.Kind, a.StoredFileId, a.FileName, a.MimeType, a.SizeBytes)).ToListAsync(ct);
         var textoCanal = Clip(req.TextoCanal, 4000);
         var texto = MarketingRules.ComponerTexto(textoCanal ?? p.Texto, p.Hashtags, p.Enlace);
-        var error = MarketingRules.ValidarParaCanal(req.Channel, texto, medios);
+        var formato = MarketingRules.EsMeta(req.Channel) ? req.Formato ?? MarketingPublicationFormat.Feed : (MarketingPublicationFormat?)null;
+        var error = MarketingRules.ValidarParaCanal(req.Channel, formato, texto, medios);
         if (error is not null) { return MarketingResult.Mal(error); }
+
+        // ADR-0227: Facebook/Instagram publican por una pagina conectada de la empresa.
+        Guid? metaConnId = null;
+        IReadOnlyList<string> promesas = Array.Empty<string>();
+        if (MarketingRules.EsMeta(req.Channel))
+        {
+            if (req.MetaConnectionId is not Guid cid) { return MarketingResult.Mal("Elige la pagina conectada que publica."); }
+            var conn = await _db.MarketingMetaConnections.AsNoTracking().Where(c => c.Id == cid)
+                .Select(c => new { c.IgUserId, c.RevisarPromesasSalud }).FirstOrDefaultAsync(ct);
+            if (conn is null) { return MarketingResult.Mal("La pagina no esta conectada. Conectala en la pestana Conexiones."); }
+            if (req.Channel == MarketingChannel.Instagram && conn.IgUserId is null)
+            {
+                return MarketingResult.Mal("Esa pagina no tiene una cuenta profesional de Instagram vinculada.");
+            }
+            metaConnId = cid;
+            if (conn.RevisarPromesasSalud) { promesas = MarketingRules.DetectarPromesasSalud(texto); }
+        }
 
         Guid? lineId = null;
         if (req.Channel == MarketingChannel.WhatsAppEstado)
@@ -458,17 +476,27 @@ public sealed class MarketingService : IMarketingService
             PostId = p.Id,
             Channel = req.Channel,
             WhatsAppLineId = lineId,
+            MetaConnectionId = metaConnId,
+            Formato = formato,
             ScheduledAtUtc = cuando,
             TextoCanal = textoCanal,
-            CreatedByName = actor
+            CreatedByName = actor,
+            // Promesas de salud con revision activa: espera la aprobacion humana antes de entrar a la cola.
+            Status = promesas.Count > 0 ? MarketingPublicationStatus.RequiereRevision : MarketingPublicationStatus.Programada
         };
         _db.MarketingPublications.Add(pub);
         var desde = p.Status;
         p.Status = MarketingPostStatus.Programado;
         var tzEvt = await ZonaAsync(ct);
+        var canalTxt = MarketingRules.Etiqueta(req.Channel) + (formato is { } f && f != MarketingPublicationFormat.Feed ? $" ({MarketingRules.Etiqueta(f)})" : string.Empty);
         AddEvento(tenantId, p.Id, "programada",
-            $"{MarketingRules.Etiqueta(req.Channel)} para {TimeZoneInfo.ConvertTime(cuando, tzEvt):yyyy-MM-dd HH:mm}"
+            $"{canalTxt} para {TimeZoneInfo.ConvertTime(cuando, tzEvt):yyyy-MM-dd HH:mm}"
             + (desde != p.Status ? $" ({MarketingRules.Etiqueta(desde)} -> Programado)" : string.Empty), actor);
+        if (promesas.Count > 0)
+        {
+            AddEvento(tenantId, p.Id, "revision",
+                $"{canalTxt}: requiere revision humana. El texto menciona: {string.Join(", ", promesas)}.", actor);
+        }
         var r = await GuardarConConcurrenciaAsync(p.Id, ct);
         return r.Ok ? MarketingResult.Bien(pub.Id) : r;
     }
@@ -478,7 +506,7 @@ public sealed class MarketingService : IMarketingService
         if (_tenant.TenantId is not Guid tenantId) { return MarketingResult.Mal("No hay empresa activa."); }
         var pub = await _db.MarketingPublications.FirstOrDefaultAsync(x => x.Id == publicationId, ct);
         if (pub is null) { return MarketingResult.Mal("La publicacion no existe."); }
-        if (pub.Status is not (MarketingPublicationStatus.Programada or MarketingPublicationStatus.Fallida))
+        if (pub.Status is not (MarketingPublicationStatus.Programada or MarketingPublicationStatus.Fallida or MarketingPublicationStatus.RequiereRevision))
         {
             return MarketingResult.Mal($"No se puede cancelar una publicacion {MarketingRules.Etiqueta(pub.Status).ToLowerInvariant()}.");
         }
@@ -506,6 +534,20 @@ public sealed class MarketingService : IMarketingService
         return await GuardarConConcurrenciaAsync(pub.PostId, ct);
     }
 
+    public async Task<MarketingResult> AprobarRevisionAsync(Guid publicationId, CancellationToken ct = default)
+    {
+        if (_tenant.TenantId is not Guid tenantId) { return MarketingResult.Mal("No hay empresa activa."); }
+        var pub = await _db.MarketingPublications.FirstOrDefaultAsync(x => x.Id == publicationId, ct);
+        if (pub is null) { return MarketingResult.Mal("La publicacion no existe."); }
+        if (pub.Status != MarketingPublicationStatus.RequiereRevision) { return MarketingResult.Mal("La publicacion no esta esperando revision."); }
+        pub.Status = MarketingPublicationStatus.Programada;
+        var ahora = _clock.GetUtcNow();
+        if (pub.ScheduledAtUtc < ahora) { pub.ScheduledAtUtc = ahora; }
+        AddEvento(tenantId, pub.PostId, "revision",
+            $"{MarketingRules.Etiqueta(pub.Channel)}: revision aprobada; vuelve a la cola de publicacion.", await NombreActualAsync(ct));
+        return await GuardarConConcurrenciaAsync(pub.PostId, ct);
+    }
+
     public async Task<IReadOnlyList<MarketingPublicationDto>> ListarPublicacionesAsync(DateTimeOffset? desdeUtc = null,
         DateTimeOffset? hastaUtc = null, CancellationToken ct = default)
     {
@@ -530,16 +572,27 @@ public sealed class MarketingService : IMarketingService
         var pubIds = pubs.Select(x => x.Id).ToList();
         var vistas = await _db.MarketingPublicationViews.AsNoTracking().Where(v => pubIds.Contains(v.PublicationId))
             .GroupBy(v => v.PublicationId).Select(g => new { g.Key, N = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.N, ct);
+        // ADR-0227: nombre de la cuenta de Meta (pagina o @instagram) en la misma columna que la linea de WhatsApp.
+        var connIds = pubs.Where(x => x.MetaConnectionId != null).Select(x => x.MetaConnectionId!.Value).Distinct().ToList();
+        var cuentas = connIds.Count == 0
+            ? new Dictionary<Guid, (string PageName, string? IgUsername)>()
+            : (await _db.MarketingMetaConnections.AsNoTracking().Where(c => connIds.Contains(c.Id))
+                .Select(c => new { c.Id, c.PageName, c.IgUsername }).ToListAsync(ct))
+                .ToDictionary(c => c.Id, c => (c.PageName, c.IgUsername));
         return pubs.Select(x =>
         {
             posts.TryGetValue(x.PostId, out var post);
             string? lineaNombre = x.WhatsAppLineId is Guid lid && lineas.TryGetValue(lid, out var l)
                 ? (string.IsNullOrWhiteSpace(l.PhoneNumber) ? l.InstanceName : $"{l.InstanceName} ({l.PhoneNumber})")
                 : null;
+            if (x.MetaConnectionId is Guid mc && cuentas.TryGetValue(mc, out var cuenta))
+            {
+                lineaNombre = x.Channel == MarketingChannel.Instagram && cuenta.IgUsername is not null ? "@" + cuenta.IgUsername : cuenta.PageName;
+            }
             string? color = post?.CampaignId is Guid cid && campanas.TryGetValue(cid, out var col) ? col : null;
             return new MarketingPublicationDto(x.Id, x.PostId, post?.Titulo ?? "(pieza eliminada)", x.Channel, x.WhatsAppLineId,
                 lineaNombre, x.ScheduledAtUtc, x.Status, x.Intentos, x.PublicadaAtUtc, x.Error, x.PartesPublicadas, x.TextoCanal,
-                post?.CampaignId, color, vistas.TryGetValue(x.Id, out var nv) ? nv : 0);
+                post?.CampaignId, color, vistas.TryGetValue(x.Id, out var nv) ? nv : 0, x.MetaConnectionId, x.Formato, x.Permalink);
         }).ToList();
     }
 

@@ -47,6 +47,7 @@
     <button class="mk-tab @(_tab == Tab.Calendario ? "on" : null)" @onclick="() => CambiarTab(Tab.Calendario)"><i class="fa-regular fa-calendar"></i> Calendario</button>
     <button class="mk-tab @(_tab == Tab.Campanas ? "on" : null)" @onclick="() => CambiarTab(Tab.Campanas)"><i class="fa-solid fa-bullhorn"></i> Campanas <span class="n">@_campanas.Count</span></button>
     <button class="mk-tab @(_tab == Tab.Publicaciones ? "on" : null)" @onclick="() => CambiarTab(Tab.Publicaciones)"><i class="fa-solid fa-paper-plane"></i> Publicaciones</button>
+    <button class="mk-tab @(_tab == Tab.Conexiones ? "on" : null)" @onclick="() => CambiarTab(Tab.Conexiones)"><i class="fa-solid fa-plug"></i> Conexiones</button>
 </div>
 
 @if (_loading)
@@ -71,6 +72,10 @@ else
             break;
         case Tab.Publicaciones:
             @Publicaciones()
+            break;
+        case Tab.Conexiones:
+            <MarketingConexiones TenantId="_tenantId" UserId="_userId" CanEdit="_canEdit" Tz="_tz"
+                                 Elegir="@ElegirQ" MetaError="@MetaErrorQ" OnMensaje="m => Mostrar(m.Msg, m.Error)" />
             break;
     }
 }
@@ -227,7 +232,12 @@ else
 @code {
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
 
-    private enum Tab { Piezas, Biblioteca, Calendario, Campanas, Publicaciones }
+    private enum Tab { Piezas, Biblioteca, Calendario, Campanas, Publicaciones, Conexiones }
+
+    // ADR-0227: el callback de "Conectar con Facebook" vuelve a /marketing?tab=conexiones&elegir={nonce} (o &metaerror=).
+    [SupplyParameterFromQuery(Name = "tab")] private string? TabQ { get; set; }
+    [SupplyParameterFromQuery(Name = "elegir")] private string? ElegirQ { get; set; }
+    [SupplyParameterFromQuery(Name = "metaerror")] private string? MetaErrorQ { get; set; }
 
     private static readonly MarketingPostStatus[] Columnas =
         [MarketingPostStatus.Idea, MarketingPostStatus.EnDesarrollo, MarketingPostStatus.Listo, MarketingPostStatus.Programado, MarketingPostStatus.Publicado];
@@ -267,12 +277,14 @@ else
             _canEdit = (await Authz.AuthorizeAsync(user, Ecorex.SuperAdmin.Endpoints.MarketingEndpoints.EditPolicy)).Succeeded;
             _canDelete = (await Authz.AuthorizeAsync(user, Ecorex.SuperAdmin.Endpoints.MarketingEndpoints.DeletePolicy)).Succeeded;
         }
+        if (string.Equals(TabQ, "conexiones", StringComparison.OrdinalIgnoreCase)) { _tab = Tab.Conexiones; }
         try
         {
             _tz = await Run(s => s.ZonaAsync());
             _mes = new DateOnly(Local(DateTimeOffset.UtcNow).Year, Local(DateTimeOffset.UtcNow).Month, 1);
             _lineas = (await Run(s => s.LineasEstadoAsync())).ToList();
             _usuarios = (await Run(s => s.UsuariosAsync())).ToList();
+            await CargarCuentasAsync();
             await RecargarAsync();
         }
         catch (Exception)
@@ -311,6 +323,7 @@ else
     {
         _tab = t;
         if (t is Tab.Calendario or Tab.Publicaciones) { await CargarPublicacionesAsync(); }
+        if (t is Tab.Publicaciones or Tab.Piezas) { await CargarCuentasAsync(); }
     }
 
     private void Mostrar(string? msg, bool error = false)
@@ -847,9 +860,19 @@ else
                         <tr>
                             <td>@Local(pub.ScheduledAtUtc).ToString("dd/MM/yyyy HH:mm")</td>
                             <td><a href="javascript:void(0)" @onclick="() => AbrirAsync(pub.PostId)">@pub.PostTitulo</a></td>
-                            <td><i class="@IconoCanal(pub.Channel)"></i> @MarketingRules.Etiqueta(pub.Channel)@(pub.LineaNombre is null ? null : " - " + pub.LineaNombre)</td>
+                            <td>
+                                <i class="@IconoCanal(pub.Channel)"></i> @MarketingRules.Etiqueta(pub.Channel)@(pub.Formato is { } fmt && fmt != MarketingPublicationFormat.Feed ? " (" + MarketingRules.Etiqueta(fmt) + ")" : null)@(pub.LineaNombre is null ? null : " - " + pub.LineaNombre)
+                                @if (pub.MetaConnectionId is Guid mc && _cuentasPausadas.Contains(mc) && pub.Status == MarketingPublicationStatus.Programada)
+                                {
+                                    <div class="e">La pagina esta pausada: no se publica hasta reanudarla (pestana Conexiones).</div>
+                                }
+                            </td>
                             <td>
                                 @EstadoPub(pub)
+                                @if (pub.Permalink is not null)
+                                {
+                                    <div><a href="@pub.Permalink" target="_blank" rel="noopener noreferrer">Ver en @MarketingRules.Etiqueta(pub.Channel) <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:10px;"></i></a></div>
+                                }
                                 @if (pub.Error is not null) { <div class="e">@pub.Error</div> }
                             </td>
                             <td>@VistasPub(pub)</td>
@@ -869,6 +892,7 @@ else
             MarketingPublicationStatus.Publicada => "ok",
             MarketingPublicationStatus.Fallida => "err",
             MarketingPublicationStatus.Programada or MarketingPublicationStatus.Publicando => "sched",
+            MarketingPublicationStatus.RequiereRevision => "warn",
             _ => null
         };
         <span class="mk-tag @cls">@MarketingRules.Etiqueta(p.Status)@(p.PublicadaAtUtc is DateTimeOffset at ? " " + Local(at).ToString("dd/MM HH:mm") : null)</span>
@@ -911,6 +935,12 @@ else
     private RenderFragment AccionesPub(MarketingPublicationDto p) => __builder =>
     {
         if (!_canEdit) { return; }
+        if (p.Status == MarketingPublicationStatus.RequiereRevision)
+        {
+            <button class="btn btn-sm btn-outline-success" disabled="@_busy" title="El texto tiene promesas de salud. Apruebalo solo si lo revisaste." @onclick="() => AprobarPubAsync(p.Id)">Aprobar</button>
+            <button class="btn btn-sm btn-outline-danger" disabled="@_busy" @onclick="() => CancelarPubAsync(p.Id)">Descartar</button>
+            return;
+        }
         if (p.Status == MarketingPublicationStatus.Fallida)
         {
             <button class="btn btn-sm btn-outline-primary" disabled="@_busy" @onclick="() => ReintentarPubAsync(p.Id)">Reintentar</button>
@@ -920,6 +950,9 @@ else
             <button class="btn btn-sm btn-outline-danger" disabled="@_busy" @onclick="() => CancelarPubAsync(p.Id)">Cancelar</button>
         }
     };
+
+    private Task AprobarPubAsync(Guid id)
+        => AccionPubAsync(s => s.AprobarRevisionAsync(id), "Revision aprobada: la publicacion vuelve a la cola.");
 
     private async Task AccionPubAsync(Func<IMarketingService, Task<MarketingResult>> f, string ok)
     {
@@ -981,6 +1014,10 @@ else
         _progLinea = _lineas.FirstOrDefault(l => l.Conectada)?.Id.ToString() ?? _lineas.FirstOrDefault()?.Id.ToString() ?? string.Empty;
         _progFecha = null;
         _progTexto = null;
+        _simulacion = null;
+        await CargarCuentasAsync();
+        if (MarketingRules.EsMeta(_progCanal) && CuentasDe(_progCanal).Count == 0) { _progCanal = MarketingChannel.WhatsAppEstado; }
+        if (CuentaElegida is null) { _progCuenta = (CuentasDe(MarketingChannel.Facebook).FirstOrDefault(c => !c.Pausada) ?? _cuentas.FirstOrDefault())?.Id.ToString() ?? string.Empty; }
     }
 
     private void CargarEditor(MarketingPostDetailDto d)
@@ -1074,15 +1111,125 @@ else
         var id = await GuardarPiezaCoreAsync(null);
         if (id is not Guid postId) { return; }
         if (!ahora && _progFecha is null) { Mostrar("Elige la fecha y hora de publicacion, o usa \"Publicar ahora\".", true); return; }
-        Guid? linea = Guid.TryParse(_progLinea, out var l) ? l : null;
-        var req = new ProgramarPublicacionRequest(postId, _progCanal, linea, ahora ? null : _progFecha, string.IsNullOrWhiteSpace(_progTexto) ? null : _progTexto);
-        if (await Op(s => s.ProgramarAsync(req), ahora ? "Listo: se publica en el siguiente minuto." : "Publicacion programada."))
+        var req = ProgramarRequest(postId, ahora);
+        var aRevision = MarketingRules.EsMeta(_progCanal) && CuentaElegida?.RevisarPromesasSalud == true && PromesasPreview.Count > 0;
+        var ok = aRevision
+            ? "Publicacion creada en \"Requiere revision\": apruebala en Publicaciones cuando la revises."
+            : ahora
+                ? (MarketingRules.EsMeta(_progCanal) ? "Listo: sale en el siguiente minuto (o en el proximo hueco del ritmo de la pagina)." : "Listo: se publica en el siguiente minuto.")
+                : "Publicacion programada.";
+        if (await Op(s => s.ProgramarAsync(req), ok))
         {
             _progFecha = null;
             _progTexto = null;
+            _simulacion = null;
             await RecargarEditorAsync();
         }
     }
+
+    // ---- Facebook / Instagram (ADR-0227) ----
+
+    private List<MetaConnectionDto> _cuentas = new();
+    private HashSet<Guid> _cuentasPausadas = new();
+    private string _progCuenta = string.Empty;
+    private MarketingPublicationFormat _progFormato = MarketingPublicationFormat.Feed;
+    private string? _simulacion;
+
+    private async Task CargarCuentasAsync()
+    {
+        try
+        {
+            using var ambient = Ecorex.SuperAdmin.Auth.AmbientTenantContext.Begin(_tenantId, _userId);
+            await using var scope = ScopeFactory.CreateAsyncScope();
+            _cuentas = (await scope.ServiceProvider.GetRequiredService<IMetaConnectionService>().ListarAsync()).ToList();
+            _cuentasPausadas = _cuentas.Where(c => c.Pausada).Select(c => c.Id).ToHashSet();
+        }
+        catch (Exception)
+        {
+            _cuentas = new();
+            _cuentasPausadas = new();
+        }
+    }
+
+    private List<MetaConnectionDto> CuentasDe(MarketingChannel canal)
+        => canal == MarketingChannel.Instagram ? _cuentas.Where(c => c.IgUserId is not null).ToList() : _cuentas;
+
+    private MetaConnectionDto? CuentaElegida
+        => Guid.TryParse(_progCuenta, out var id) ? _cuentas.FirstOrDefault(c => c.Id == id) : null;
+
+    private IReadOnlyList<string> PromesasPreview => MarketingRules.DetectarPromesasSalud(TextoPreview);
+
+    private (bool Habil, string? Nota) CanalOpcion(MarketingChannel ch)
+    {
+        if (!MarketingRules.CanalDisponible(ch)) { return (false, " (proximamente)"); }
+        if (MarketingRules.EsMeta(ch) && CuentasDe(ch).Count == 0)
+        {
+            return (false, ch == MarketingChannel.Instagram ? " (conecta una pagina con Instagram)" : " (conecta una pagina en Conexiones)");
+        }
+        return (true, null);
+    }
+
+    private void CambiarCanal(ChangeEventArgs e)
+    {
+        if (!Enum.TryParse<MarketingChannel>(e.Value?.ToString(), out var ch)) { return; }
+        _progCanal = ch;
+        _simulacion = null;
+        _progFormato = MarketingPublicationFormat.Feed;
+        if (MarketingRules.EsMeta(ch))
+        {
+            var lista = CuentasDe(ch);
+            if (!lista.Any(c => c.Id.ToString() == _progCuenta))
+            {
+                _progCuenta = (lista.FirstOrDefault(c => !c.Pausada) ?? lista.FirstOrDefault())?.Id.ToString() ?? string.Empty;
+            }
+        }
+    }
+
+    private ProgramarPublicacionRequest ProgramarRequest(Guid postId, bool ahora)
+    {
+        Guid? linea = _progCanal == MarketingChannel.WhatsAppEstado && Guid.TryParse(_progLinea, out var l) ? l : null;
+        Guid? cuenta = MarketingRules.EsMeta(_progCanal) && Guid.TryParse(_progCuenta, out var c) ? c : null;
+        return new ProgramarPublicacionRequest(postId, _progCanal, linea, ahora ? null : _progFecha,
+            string.IsNullOrWhiteSpace(_progTexto) ? null : _progTexto, cuenta,
+            MarketingRules.EsMeta(_progCanal) ? _progFormato : null);
+    }
+
+    private async Task SimularAsync()
+    {
+        if (_editor?.Id is null) { return; }
+        var id = await GuardarPiezaCoreAsync(null);
+        if (id is not Guid postId) { return; }
+        var req = ProgramarRequest(postId, true);
+        _busy = true;
+        try
+        {
+            using var ambient = Ecorex.SuperAdmin.Auth.AmbientTenantContext.Begin(_tenantId, _userId);
+            await using var scope = ScopeFactory.CreateAsyncScope();
+            var r = await scope.ServiceProvider.GetRequiredService<IMarketingPublishService>().SimularAsync(req);
+            _simulacion = r.Ok
+                ? "Simulacro correcto (no se publico nada). Llamadas a Meta:\n" + r.Detalle
+                : "No se podria publicar: " + r.Error + (r.Detalle is null ? null : "\n" + r.Detalle);
+        }
+        catch (Exception)
+        {
+            _simulacion = "No se pudo hacer el simulacro. Intenta de nuevo.";
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private string AyudaCanal() => (_progCanal, _progFormato) switch
+    {
+        (MarketingChannel.WhatsAppEstado, _) => "El estado sale para todos tus contactos. Con varios medios, cada uno sale como un estado aparte y el texto va en el primero.",
+        (MarketingChannel.Facebook, MarketingPublicationFormat.Historia) => "Cada imagen o video sale como una historia aparte (el texto no se muestra en historias). Fotos de hasta 4 MB.",
+        (MarketingChannel.Facebook, _) => "Texto solo, hasta 10 fotos (4 MB c/u) o un video. Se respeta el ritmo de la pagina: tope diario, separacion y franja horaria.",
+        (MarketingChannel.Instagram, MarketingPublicationFormat.Reel) => "Un Reel es un solo video MP4/MOV vertical. El texto va como descripcion.",
+        (MarketingChannel.Instagram, MarketingPublicationFormat.Historia) => "Cada imagen JPG o video sale como una historia aparte (el texto no se muestra).",
+        (MarketingChannel.Instagram, _) => "Instagram exige imagen o video: una imagen JPG (8 MB) o 2 a 20 medios como carrusel. Maximo 2200 caracteres y 30 hashtags.",
+        _ => string.Empty
+    };
 
     private void QuitarMedio(MarketingAssetDto m) => _editor?.Medios.Remove(m);
 
@@ -1270,13 +1417,38 @@ else
                                         <div class="mk-row2">
                                             <div class="field">
                                                 <label class="form-label">Canal</label>
-                                                <select class="form-control" @bind="_progCanal">
+                                                <select class="form-control" value="@_progCanal" @onchange="CambiarCanal">
                                                     @foreach (var ch in Enum.GetValues<MarketingChannel>())
                                                     {
-                                                        <option value="@ch" disabled="@(!MarketingRules.CanalDisponible(ch))">@MarketingRules.Etiqueta(ch)@(MarketingRules.CanalDisponible(ch) ? null : " (proximamente)")</option>
+                                                        var (habil, nota) = CanalOpcion(ch);
+                                                        <option value="@ch" disabled="@(!habil)">@MarketingRules.Etiqueta(ch)@nota</option>
                                                     }
                                                 </select>
                                             </div>
+                                            @if (MarketingRules.EsMeta(_progCanal))
+                                            {
+                                                var cuentasCanal = CuentasDe(_progCanal);
+                                                <div class="field">
+                                                    <label class="form-label">@(_progCanal == MarketingChannel.Instagram ? "Cuenta de Instagram" : "Pagina de Facebook")</label>
+                                                    <select class="form-control" @bind="_progCuenta">
+                                                        @foreach (var c in cuentasCanal)
+                                                        {
+                                                            <option value="@c.Id">@(_progCanal == MarketingChannel.Instagram ? "@" + c.IgUsername + " (" + c.PageName + ")" : c.PageName)@(c.Pausada ? " - pausada" : null)</option>
+                                                        }
+                                                    </select>
+                                                </div>
+                                                <div class="field">
+                                                    <label class="form-label">Formato</label>
+                                                    <select class="form-control" @bind="_progFormato">
+                                                        <option value="@MarketingPublicationFormat.Feed">@(_progCanal == MarketingChannel.Instagram ? "Publicacion o carrusel" : "Publicacion en el muro")</option>
+                                                        @if (_progCanal == MarketingChannel.Instagram)
+                                                        {
+                                                            <option value="@MarketingPublicationFormat.Reel">Reel (un video)</option>
+                                                        }
+                                                        <option value="@MarketingPublicationFormat.Historia">Historia (una por medio)</option>
+                                                    </select>
+                                                </div>
+                                            }
                                             @if (_progCanal == MarketingChannel.WhatsAppEstado)
                                             {
                                                 <div class="field">
@@ -1308,8 +1480,23 @@ else
                                             </div>
                                             <button class="btn btn-sm btn-primary" disabled="@_busy" @onclick="() => ProgramarAsync(false)"><i class="fa-regular fa-clock"></i> Programar</button>
                                             <button class="btn btn-sm btn-outline-primary" disabled="@_busy" @onclick="() => ProgramarAsync(true)"><i class="fa-solid fa-bolt"></i> Publicar ahora</button>
+                                            @if (MarketingRules.EsMeta(_progCanal))
+                                            {
+                                                <button class="btn btn-sm btn-outline-secondary" disabled="@_busy" title="Revisa la pieza y muestra las llamadas que se harian a Meta, sin publicar nada." @onclick="SimularAsync"><i class="fa-solid fa-vial"></i> Simular</button>
+                                            }
                                         </div>
-                                        <div class="mk-muted" style="margin-top:6px;">El estado sale para todos tus contactos. Con varios medios, cada uno sale como un estado aparte y el texto va en el primero.</div>
+                                        @if (MarketingRules.EsMeta(_progCanal) && PromesasPreview.Count > 0)
+                                        {
+                                            <div class="alert alert-warning py-2" style="margin-top:8px;font-size:12.5px;">
+                                                El texto menciona <b>@string.Join(", ", PromesasPreview)</b>. Meta restringe las promesas de salud.
+                                                @(CuentaElegida?.RevisarPromesasSalud == true ? "Al programar quedara en \"Requiere revision\" hasta que alguien la apruebe." : "Esta pagina tiene la revision apagada: se publicara tal cual.")
+                                            </div>
+                                        }
+                                        @if (_simulacion is not null)
+                                        {
+                                            <pre class="mk-sim">@_simulacion</pre>
+                                        }
+                                        <div class="mk-muted" style="margin-top:6px;">@AyudaCanal()</div>
                                     }
                                     @if (_detalle is not null && _detalle.Publicaciones.Count > 0)
                                     {

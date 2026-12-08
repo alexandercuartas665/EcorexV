@@ -35,7 +35,8 @@ public sealed record MarketingPostCardDto(
 public sealed record MarketingPublicationDto(
     Guid Id, Guid PostId, string PostTitulo, MarketingChannel Channel, Guid? WhatsAppLineId, string? LineaNombre,
     DateTimeOffset ScheduledAtUtc, MarketingPublicationStatus Status, int Intentos, DateTimeOffset? PublicadaAtUtc,
-    string? Error, int PartesPublicadas, string? TextoCanal, Guid? CampaignId, string? CampaignColor, int Vistas = 0);
+    string? Error, int PartesPublicadas, string? TextoCanal, Guid? CampaignId, string? CampaignColor, int Vistas = 0,
+    Guid? MetaConnectionId = null, MarketingPublicationFormat? Formato = null, string? Permalink = null);
 
 /// <summary>Una persona que vio una publicacion (estado de WhatsApp). Nombre resuelto desde las conversaciones
 /// de la empresa cuando se conoce; Telefono null si WhatsApp entrego un id privado (@lid).</summary>
@@ -70,8 +71,10 @@ public sealed record GuardarPiezaRequest(
 /// Programar una pieza en un canal. <see cref="FechaHoraLocal"/> esta en la zona del tenant; null = publicar
 /// ya (el worker la toma en su siguiente ciclo).
 /// </summary>
+/// <summary>Programar una pieza. WhatsApp: linea. Facebook/Instagram (ADR-0227): pagina conectada + formato.</summary>
 public sealed record ProgramarPublicacionRequest(
-    Guid PostId, MarketingChannel Channel, Guid? WhatsAppLineId, DateTime? FechaHoraLocal, string? TextoCanal);
+    Guid PostId, MarketingChannel Channel, Guid? WhatsAppLineId, DateTime? FechaHoraLocal, string? TextoCanal,
+    Guid? MetaConnectionId = null, MarketingPublicationFormat? Formato = null);
 
 public interface IMarketingService
 {
@@ -102,6 +105,9 @@ public interface IMarketingService
     Task<MarketingResult> ProgramarAsync(ProgramarPublicacionRequest req, CancellationToken ct = default);
     Task<MarketingResult> CancelarPublicacionAsync(Guid publicationId, CancellationToken ct = default);
     Task<MarketingResult> ReintentarPublicacionAsync(Guid publicationId, CancellationToken ct = default);
+
+    /// <summary>ADR-0227: aprueba una publicacion en "Requiere revision" (promesas de salud) y la devuelve a la cola.</summary>
+    Task<MarketingResult> AprobarRevisionAsync(Guid publicationId, CancellationToken ct = default);
     Task<IReadOnlyList<MarketingPublicationDto>> ListarPublicacionesAsync(DateTimeOffset? desdeUtc = null,
         DateTimeOffset? hastaUtc = null, CancellationToken ct = default);
 
@@ -120,10 +126,16 @@ public sealed record MarketingPublishItem(MarketingAssetKind Kind, Guid FileId, 
 /// <summary>Lo que se publica en un canal: texto ya compuesto + medios en orden.</summary>
 public sealed record MarketingPublishRequest(
     Guid PublicationId, MarketingChannel Channel, Guid? WhatsAppLineId, string Texto, string? ColorFondo,
-    IReadOnlyList<MarketingPublishItem> Medios, int PartesYaPublicadas);
+    IReadOnlyList<MarketingPublishItem> Medios, int PartesYaPublicadas,
+    Guid? MetaConnectionId = null, MarketingPublicationFormat? Formato = null, bool Simular = false);
 
-/// <summary>Resultado de publicar: cuantas partes (medios) quedaron publicadas en total y los ids externos.</summary>
-public sealed record MarketingPublishResult(bool Ok, int PartesPublicadas, IReadOnlyList<string> ExternalIds, string? Error);
+/// <summary>
+/// Resultado de publicar: cuantas partes (medios) quedaron publicadas en total y los ids externos. Meta (ADR-0227)
+/// agrega el enlace publico, el tipo de error (la cola decide pausar, reintentar o fallar) y, en simulacro, el
+/// detalle de las llamadas.
+/// </summary>
+public sealed record MarketingPublishResult(bool Ok, int PartesPublicadas, IReadOnlyList<string> ExternalIds, string? Error,
+    string? Permalink = null, PublishErrorKind? ErrorKind = null, string? Detalle = null);
 
 /// <summary>
 /// Publicador de UN canal (estrategia). Fase 1: estados de WhatsApp; Facebook, Instagram, LinkedIn y TikTok
@@ -144,4 +156,13 @@ public interface IMarketingPublishService
 
     /// <summary>Publica lo vencido del tenant activo (AmbientTenantContext). Devuelve cuantas publicaciones proceso.</summary>
     Task<int> PublishDueForTenantAsync(DateTimeOffset nowUtc, CancellationToken ct = default);
+
+    /// <summary>
+    /// Simulacro (ADR-0227): valida la pieza contra el canal y arma las llamadas que haria el publicador, sin
+    /// enviar nada a Meta. Detalle = las llamadas en texto (sin tokens).
+    /// </summary>
+    Task<MarketingSimulacion> SimularAsync(ProgramarPublicacionRequest req, CancellationToken ct = default);
 }
+
+/// <summary>Resultado del simulacro: error de validacion o las llamadas que se harian.</summary>
+public sealed record MarketingSimulacion(bool Ok, string? Error, string? Detalle);

@@ -85,12 +85,12 @@ public sealed class WhatsAppStatusPublisher : IMarketingChannelPublisher
         return new MarketingPublishResult(true, partes, ids, null);
     }
 
-    /// <summary>La URL del medio debe ser https y publica (Evolution la descarga). Null si sirve.</summary>
-    internal static string? ValidarUrlPublica(string? url)
+    /// <summary>La URL del medio debe ser https y publica (el canal -Evolution o Meta- la descarga). Null si sirve.</summary>
+    internal static string? ValidarUrlPublica(string? url, string quien = "Evolution")
     {
         if (string.IsNullOrWhiteSpace(url))
         {
-            return "Falta la URL publica del sistema (ECOREX_PUBLIC_BASE_URL): Evolution necesita descargar el medio desde internet.";
+            return $"Falta la URL publica del sistema (ECOREX_PUBLIC_BASE_URL): {quien} necesita descargar el medio desde internet.";
         }
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
         {
@@ -98,7 +98,7 @@ public sealed class WhatsAppStatusPublisher : IMarketingChannelPublisher
         }
         if (uri.IsLoopback || uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase))
         {
-            return $"La URL publica del medio apunta a {uri.Host}: Evolution no la puede descargar. Configura ECOREX_PUBLIC_BASE_URL con un dominio publico.";
+            return $"La URL publica del medio apunta a {uri.Host}: {quien} no la puede descargar. Configura ECOREX_PUBLIC_BASE_URL con un dominio publico.";
         }
         return null;
     }

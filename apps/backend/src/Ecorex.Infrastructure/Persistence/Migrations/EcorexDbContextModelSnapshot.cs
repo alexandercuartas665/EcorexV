@@ -12248,6 +12248,155 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                     b.ToTable("marketing_campaigns", (string)null);
                 });
 
+            modelBuilder.Entity("Ecorex.Domain.Entities.MarketingMetaConnection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AccessTokenEncrypted")
+                        .HasColumnType("text")
+                        .HasColumnName("access_token_encrypted");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("CreatedByName")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("created_by_name");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedByTenantUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by_tenant_user_id");
+
+                    b.Property<TimeOnly>("HoraFin")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("hora_fin");
+
+                    b.Property<TimeOnly>("HoraInicio")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("hora_inicio");
+
+                    b.Property<string>("IgUserId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("ig_user_id");
+
+                    b.Property<string>("IgUsername")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("ig_username");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<DateTimeOffset?>("LastValidatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_validated_at_utc");
+
+                    b.Property<int>("MaxFeedPorDia")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_feed_por_dia");
+
+                    b.Property<int>("MaxHistoriasPorDia")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_historias_por_dia");
+
+                    b.Property<int>("MinutosEntre")
+                        .HasColumnType("integer")
+                        .HasColumnName("minutos_entre");
+
+                    b.Property<int>("MinutosVariacion")
+                        .HasColumnType("integer")
+                        .HasColumnName("minutos_variacion");
+
+                    b.Property<string>("Mode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("mode");
+
+                    b.Property<string>("OwnAppId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("own_app_id");
+
+                    b.Property<string>("OwnAppSecretEncrypted")
+                        .HasColumnType("text")
+                        .HasColumnName("own_app_secret_encrypted");
+
+                    b.Property<string>("PageId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("page_id");
+
+                    b.Property<string>("PageName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("page_name");
+
+                    b.Property<DateTimeOffset?>("PausedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("paused_at_utc");
+
+                    b.Property<string>("PausedReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("paused_reason");
+
+                    b.Property<bool>("RevisarPromesasSalud")
+                        .HasColumnType("boolean")
+                        .HasColumnName("revisar_promesas_salud");
+
+                    b.Property<string>("Scopes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("scopes");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("TokenExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("token_expires_at_utc");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_marketing_meta_connections");
+
+                    b.HasIndex("TenantId", "PageId")
+                        .HasDatabaseName("ix_marketing_meta_connections_tenant_id_page_id");
+
+                    b.ToTable("marketing_meta_connections", (string)null);
+                });
+
             modelBuilder.Entity("Ecorex.Domain.Entities.MarketingPost", b =>
                 {
                     b.Property<Guid>("Id")
@@ -12509,13 +12658,27 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(1000)")
                         .HasColumnName("external_ids");
 
+                    b.Property<string>("Formato")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("formato");
+
                     b.Property<int>("Intentos")
                         .HasColumnType("integer")
                         .HasColumnName("intentos");
 
+                    b.Property<Guid?>("MetaConnectionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("meta_connection_id");
+
                     b.Property<int>("PartesPublicadas")
                         .HasColumnType("integer")
                         .HasColumnName("partes_publicadas");
+
+                    b.Property<string>("Permalink")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("permalink");
 
                     b.Property<Guid>("PostId")
                         .HasColumnType("uuid")
@@ -13114,6 +13277,59 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_message_templates_tenant_id_category_sort_order");
 
                     b.ToTable("message_templates", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.MetaAppConfig", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AppId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("app_id");
+
+                    b.Property<string>("AppSecretEncrypted")
+                        .HasColumnType("text")
+                        .HasColumnName("app_secret_encrypted");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("GraphVersion")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("graph_version");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_enabled");
+
+                    b.Property<string>("LoginConfigId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("login_config_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_meta_app_configs");
+
+                    b.ToTable("meta_app_configs", (string)null);
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.MockupNote", b =>

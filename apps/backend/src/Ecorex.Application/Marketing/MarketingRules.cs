@@ -16,6 +16,18 @@ public static class MarketingRules
     /// <summary>Tope practico de un video en estados de WhatsApp (por encima suele fallar o recortarse).</summary>
     public const long MaxVideoEstadoBytes = 64L * 1024 * 1024;
 
+    /// <summary>Facebook /photos acepta hasta 4 MB por foto (ADR-0227).</summary>
+    public const long MaxFotoFacebookBytes = 4L * 1024 * 1024;
+
+    /// <summary>Instagram acepta imagenes JPEG de hasta 8 MB.</summary>
+    public const long MaxImagenInstagramBytes = 8L * 1024 * 1024;
+
+    public const int MaxFotosFacebook = 10;
+    public const int MaxCarruselInstagram = 20;
+    public const int MaxHistoriasPorPieza = 10;
+    public const int MaxTextoInstagram = 2200;
+    public const int MaxHashtagsInstagram = 30;
+
     public static readonly string[] ImagenExt = [".jpg", ".jpeg", ".png", ".gif", ".webp"];
     public static readonly string[] VideoExt = [".mp4", ".m4v", ".mov", ".webm"];
 
@@ -51,11 +63,24 @@ public static class MarketingRules
         MarketingPublicationStatus.Publicada => "Publicada",
         MarketingPublicationStatus.Fallida => "Fallida",
         MarketingPublicationStatus.Cancelada => "Cancelada",
+        MarketingPublicationStatus.RequiereRevision => "Requiere revision",
         _ => s.ToString()
     };
 
+    public static string Etiqueta(MarketingPublicationFormat f) => f switch
+    {
+        MarketingPublicationFormat.Feed => "Publicacion",
+        MarketingPublicationFormat.Historia => "Historia",
+        MarketingPublicationFormat.Reel => "Reel",
+        _ => f.ToString()
+    };
+
+    /// <summary>Canales de Meta: publican por una pagina conectada (MarketingMetaConnection).</summary>
+    public static bool EsMeta(MarketingChannel c) => c is MarketingChannel.Facebook or MarketingChannel.Instagram;
+
     /// <summary>Canales que ya publican de verdad. El resto se muestra como "proximamente".</summary>
-    public static bool CanalDisponible(MarketingChannel c) => c == MarketingChannel.WhatsAppEstado;
+    public static bool CanalDisponible(MarketingChannel c)
+        => c is MarketingChannel.WhatsAppEstado or MarketingChannel.Facebook or MarketingChannel.Instagram;
 
     /// <summary>
     /// Valida un movimiento MANUAL en el tablero. Programado y Publicado no se ponen a mano (los pone la cola o
@@ -92,7 +117,8 @@ public static class MarketingRules
     public static MarketingPostStatus EstadoSegunPublicaciones(MarketingPostStatus actual, IEnumerable<MarketingPublicationStatus> publicaciones)
     {
         var lista = publicaciones.ToList();
-        if (lista.Any(s => s is MarketingPublicationStatus.Programada or MarketingPublicationStatus.Publicando or MarketingPublicationStatus.Fallida))
+        if (lista.Any(s => s is MarketingPublicationStatus.Programada or MarketingPublicationStatus.Publicando or MarketingPublicationStatus.Fallida
+            or MarketingPublicationStatus.RequiereRevision))
         {
             return MarketingPostStatus.Programado;
         }
@@ -165,6 +191,15 @@ public static class MarketingRules
     /// como un estado aparte, en orden). Devuelve null si se puede publicar, o el error para el usuario.
     /// </summary>
     public static string? ValidarParaCanal(MarketingChannel canal, string textoCompuesto, IReadOnlyList<MarketingPublishItem> medios)
+        => ValidarParaCanal(canal, null, textoCompuesto, medios);
+
+    /// <summary>
+    /// Igual, con el formato de Meta (ADR-0227). Facebook: publicacion de texto, fotos (hasta 10, 4 MB c/u) o UN
+    /// video; historias = un medio por historia. Instagram: siempre con medio; imagen JPEG (8 MB) o video; 2 a 20
+    /// medios = carrusel; Reel = un video; historias = un medio por historia.
+    /// </summary>
+    public static string? ValidarParaCanal(MarketingChannel canal, MarketingPublicationFormat? formato, string textoCompuesto,
+        IReadOnlyList<MarketingPublishItem> medios)
     {
         if (!CanalDisponible(canal))
         {
@@ -193,6 +228,129 @@ public static class MarketingRules
                 }
             }
         }
+        if (canal == MarketingChannel.Facebook) { return ValidarFacebook(formato, medios); }
+        if (canal == MarketingChannel.Instagram) { return ValidarInstagram(formato, textoCompuesto, medios); }
         return null;
+    }
+
+    private static string? ValidarFacebook(MarketingPublicationFormat? formato, IReadOnlyList<MarketingPublishItem> medios)
+    {
+        if (formato is null) { return "Elige el formato de Facebook: publicacion o historia."; }
+        if (formato == MarketingPublicationFormat.Reel) { return "Los Reels se publican en Instagram; en Facebook usa publicacion o historia."; }
+        foreach (var m in medios)
+        {
+            var ext = Path.GetExtension(m.FileName).ToLowerInvariant();
+            if (m.Kind == MarketingAssetKind.Imagen && ext is not (".jpg" or ".jpeg" or ".png" or ".gif"))
+            {
+                return $"\"{m.FileName}\": Facebook admite fotos JPG, PNG o GIF.";
+            }
+            if (m.Kind == MarketingAssetKind.Imagen && m.SizeBytes > MaxFotoFacebookBytes)
+            {
+                return $"\"{m.FileName}\" pesa mas de 4 MB: Facebook no acepta fotos tan pesadas. Reducela y vuelve a subirla.";
+            }
+            if (m.Kind == MarketingAssetKind.Video && ext is not (".mp4" or ".m4v" or ".mov"))
+            {
+                return $"\"{m.FileName}\": Facebook admite videos MP4 o MOV.";
+            }
+        }
+        if (formato == MarketingPublicationFormat.Historia)
+        {
+            if (medios.Count == 0) { return "Una historia de Facebook necesita una imagen o un video."; }
+            return medios.Count > MaxHistoriasPorPieza ? $"Maximo {MaxHistoriasPorPieza} historias por pieza (una por medio)." : null;
+        }
+        if (medios.Any(m => m.Kind == MarketingAssetKind.Video) && medios.Count > 1)
+        {
+            return "Una publicacion de Facebook lleva fotos O un video (no ambos, ni varios videos). Separa la pieza o usa historias.";
+        }
+        return medios.Count > MaxFotosFacebook ? $"Una publicacion de Facebook lleva maximo {MaxFotosFacebook} fotos." : null;
+    }
+
+    private static string? ValidarInstagram(MarketingPublicationFormat? formato, string texto, IReadOnlyList<MarketingPublishItem> medios)
+    {
+        if (formato is null) { return "Elige el formato de Instagram: publicacion, reel o historia."; }
+        if (medios.Count == 0) { return "Instagram no publica solo texto: agrega una imagen o un video a la pieza."; }
+        foreach (var m in medios)
+        {
+            var ext = Path.GetExtension(m.FileName).ToLowerInvariant();
+            if (m.Kind == MarketingAssetKind.Imagen && ext is not (".jpg" or ".jpeg"))
+            {
+                return $"\"{m.FileName}\": Instagram solo acepta imagenes JPEG (.jpg). Exportala como JPG y vuelve a subirla.";
+            }
+            if (m.Kind == MarketingAssetKind.Imagen && m.SizeBytes > MaxImagenInstagramBytes)
+            {
+                return $"\"{m.FileName}\" pesa mas de 8 MB: Instagram no la acepta.";
+            }
+            if (m.Kind == MarketingAssetKind.Video && ext is not (".mp4" or ".m4v" or ".mov"))
+            {
+                return $"\"{m.FileName}\": Instagram admite videos MP4 o MOV.";
+            }
+        }
+        if (formato != MarketingPublicationFormat.Historia)
+        {
+            if (texto.Length > MaxTextoInstagram) { return $"El texto pasa de {MaxTextoInstagram} caracteres: Instagram lo rechaza."; }
+            var hashtags = texto.Split([' ', '\n', '\r', '\t'], StringSplitOptions.RemoveEmptyEntries).Count(w => w.StartsWith('#'));
+            if (hashtags > MaxHashtagsInstagram) { return $"Instagram admite maximo {MaxHashtagsInstagram} hashtags por publicacion."; }
+        }
+        return formato switch
+        {
+            MarketingPublicationFormat.Reel when medios.Count != 1 || medios[0].Kind != MarketingAssetKind.Video
+                => "Un Reel es exactamente UN video.",
+            MarketingPublicationFormat.Historia when medios.Count > MaxHistoriasPorPieza
+                => $"Maximo {MaxHistoriasPorPieza} historias por pieza (una por medio).",
+            MarketingPublicationFormat.Feed when medios.Count > MaxCarruselInstagram
+                => $"Un carrusel de Instagram lleva maximo {MaxCarruselInstagram} medios.",
+            _ => null
+        };
+    }
+
+    // ------------------------------------------------------------------ promesas de salud (ADR-0227)
+
+    private static readonly (string Patron, string Frase)[] PromesasSalud =
+    [
+        (@"\bcura(r|n|mos|ra|cion|tiva|tivo)?\b", "curar"),
+        (@"\bsana(r|n|cion)\b", "sanar"), // "sana" sola es adjetivo (comida sana): no cuenta
+        (@"\b(tratar|trata|tratamiento para|tratamiento de)\s+(la |el |las |los |tu |su )?(enfermedad|diabetes|cancer|artritis|hipertension|depresion|ansiedad|obesidad)", "tratar enfermedades"),
+        (@"\belimina(r|n)?\s+(la |el |las |los |tu |su )?(enfermedad|enfermedades|dolor|diabetes|cancer|artritis|hipertension|celulitis|grasa)", "eliminar enfermedades o dolor"),
+        (@"\b(baja|bajar|bajas|pierde|perder|pierdes|adelgaza|adelgazar|adelgazas)\s+(hasta\s+)?\d+\s*(kilos|kg|kgs|libras|lb|tallas)\b", "bajar de peso con cifra"),
+        (@"\bresultados?\s+(100\s*%\s*)?garantizad[oa]s?\b", "resultados garantizados"),
+        (@"\bgarantia\s+de\s+resultados?\b", "resultados garantizados"),
+        (@"\b100\s*%\s*(efectivo|efectiva|garantizado|garantizada)\b", "100% efectivo"),
+        (@"\bantes\s+y\s+despues\b", "antes y despues"),
+        (@"\bmilagros[oa]s?\b", "milagroso"),
+    ];
+
+    /// <summary>
+    /// Frases de promesas de salud en el texto (sin tildes ni mayusculas): curar, sanar, tratar o eliminar
+    /// enfermedades, bajar X kilos, resultados garantizados, antes y despues, milagroso. Vacio si no hay. Meta las
+    /// restringe; la cola manda la publicacion a revision humana si la pagina lo pide.
+    /// </summary>
+    public static IReadOnlyList<string> DetectarPromesasSalud(string? texto)
+    {
+        if (string.IsNullOrWhiteSpace(texto)) { return Array.Empty<string>(); }
+        var norm = SinTildes(texto).ToLowerInvariant();
+        var halladas = new List<string>();
+        foreach (var (patron, frase) in PromesasSalud)
+        {
+            if (!halladas.Contains(frase) && System.Text.RegularExpressions.Regex.IsMatch(norm, patron,
+                System.Text.RegularExpressions.RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(200)))
+            {
+                halladas.Add(frase);
+            }
+        }
+        return halladas;
+    }
+
+    private static string SinTildes(string s)
+    {
+        var d = s.Normalize(System.Text.NormalizationForm.FormD);
+        var sb = new System.Text.StringBuilder(d.Length);
+        foreach (var ch in d)
+        {
+            if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(ch) != System.Globalization.UnicodeCategory.NonSpacingMark)
+            {
+                sb.Append(ch);
+            }
+        }
+        return sb.ToString().Normalize(System.Text.NormalizationForm.FormC);
     }
 }

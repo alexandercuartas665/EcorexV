@@ -1,5 +1,7 @@
+using Ecorex.Application.Common;
 using Ecorex.Application.Marketing;
 using Ecorex.Application.Storage;
+using Microsoft.AspNetCore.DataProtection;
 
 namespace Ecorex.SuperAdmin.Endpoints;
 
@@ -43,5 +45,97 @@ public static class MarketingEndpoints
             http.Response.Headers["X-Content-Type-Options"] = "nosniff";
             return Results.File(file.Content, file.ContentType, enableRangeProcessing: true);
         }).AllowAnonymous();
+
+        // ADR-0227: boton "Conectar con Facebook". El state va firmado (DataProtection, 10 min) con tenant + usuario
+        // + nonce, y el nonce ademas en una cookie HttpOnly: el callback solo acepta su propio flujo. Los tokens de
+        // Meta nunca pasan por la URL: el servicio deja las paginas candidatas en memoria bajo el nonce.
+        app.MapGet(MetaConnectPath, async (HttpContext http, IMetaConnectionService svc, ITenantContext tenant,
+            IDataProtectionProvider dp, CancellationToken ct) =>
+        {
+            if (tenant.TenantId is not Guid tenantId || tenant.UserId is not Guid userId)
+            {
+                return Results.Redirect(ConexionesUrl(error: "No hay empresa activa."));
+            }
+            var nonce = Guid.NewGuid().ToString("N");
+            var state = Protector(dp).Protect($"{tenantId:N}.{userId:N}.{nonce}", MetaStateLifetime);
+            var url = await svc.UrlAutorizacionAsync(MetaRedirectUri(http), state, ct);
+            if (url is null)
+            {
+                return Results.Redirect(ConexionesUrl(error: "La conexion con Facebook no esta habilitada en la plataforma. Usa \"Agregar con token\"."));
+            }
+            http.Response.Cookies.Append(MetaNonceCookie, nonce, new CookieOptions
+            {
+                HttpOnly = true,
+                SameSite = SameSiteMode.Lax,
+                Secure = http.Request.IsHttps,
+                MaxAge = MetaStateLifetime,
+                Path = "/marketing/meta"
+            });
+            return Results.Redirect(url);
+        }).RequireAuthorization(EditPolicy);
+
+        app.MapGet(MetaCallbackPath, async (HttpContext http, IMetaConnectionService svc, ITenantContext tenant,
+            IDataProtectionProvider dp, CancellationToken ct) =>
+        {
+            var q = http.Request.Query;
+            var cookie = http.Request.Cookies[MetaNonceCookie];
+            http.Response.Cookies.Delete(MetaNonceCookie, new CookieOptions { Path = "/marketing/meta" });
+            if (!string.IsNullOrEmpty(q["error"]))
+            {
+                var motivo = q["error_reason"].ToString() == "user_denied" ? "Cancelaste la autorizacion en Facebook." : "Facebook no autorizo la conexion.";
+                return Results.Redirect(ConexionesUrl(error: motivo));
+            }
+            if (!TryReadState(dp, q["state"], out var stTenant, out var stUser, out var stNonce)
+                || string.IsNullOrEmpty(cookie) || !string.Equals(cookie, stNonce, StringComparison.Ordinal)
+                || tenant.TenantId != stTenant || tenant.UserId != stUser)
+            {
+                return Results.Redirect(ConexionesUrl(error: "La autorizacion de Facebook vencio o no corresponde a esta sesion. Intenta de nuevo."));
+            }
+            var code = q["code"].ToString();
+            if (string.IsNullOrWhiteSpace(code)) { return Results.Redirect(ConexionesUrl(error: "Facebook no devolvio el codigo de autorizacion.")); }
+            var r = await svc.CompletarOAuthAsync(code, MetaRedirectUri(http), ct);
+            return Results.Redirect(r.Ok ? ConexionesUrl(elegir: r.Nonce) : ConexionesUrl(error: r.Error));
+        }).RequireAuthorization(EditPolicy);
+    }
+
+    public const string MetaConnectPath = "/marketing/meta/conectar";
+    public const string MetaCallbackPath = "/marketing/meta/callback";
+    private const string MetaNonceCookie = "mk_meta_nonce";
+    private static readonly TimeSpan MetaStateLifetime = TimeSpan.FromMinutes(10);
+
+    /// <summary>Redirect URI que se registra en la app de Meta (misma que se manda al dialogo y al canje).</summary>
+    public static string MetaRedirectUri(HttpContext http) => $"{http.Request.Scheme}://{http.Request.Host}{MetaCallbackPath}";
+
+    private static string ConexionesUrl(string? error = null, string? elegir = null)
+    {
+        var url = "/marketing?tab=conexiones";
+        if (!string.IsNullOrWhiteSpace(elegir)) { url += "&elegir=" + Uri.EscapeDataString(elegir); }
+        if (!string.IsNullOrWhiteSpace(error))
+        {
+            url += "&metaerror=" + Uri.EscapeDataString(error.Length > 300 ? error[..300] : error);
+        }
+        return url;
+    }
+
+    private static ITimeLimitedDataProtector Protector(IDataProtectionProvider dp)
+        => dp.CreateProtector("marketing.meta.oauth.v1").ToTimeLimitedDataProtector();
+
+    private static bool TryReadState(IDataProtectionProvider dp, string? state, out Guid tenantId, out Guid userId, out string nonce)
+    {
+        tenantId = Guid.Empty;
+        userId = Guid.Empty;
+        nonce = string.Empty;
+        if (string.IsNullOrWhiteSpace(state) || state.Length > 800) { return false; }
+        try
+        {
+            var parts = Protector(dp).Unprotect(state).Split('.');
+            if (parts.Length != 3) { return false; }
+            nonce = parts[2];
+            return Guid.TryParseExact(parts[0], "N", out tenantId) && Guid.TryParseExact(parts[1], "N", out userId) && nonce.Length == 32;
+        }
+        catch (System.Security.Cryptography.CryptographicException)
+        {
+            return false;
+        }
     }
 }

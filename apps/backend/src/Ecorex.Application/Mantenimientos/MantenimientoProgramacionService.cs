@@ -26,6 +26,13 @@ public interface IMttoProgramacionService
     Task<MttoResult> GuardarAjustesAsync(Guid? subcategoriaId, CancellationToken ct = default);
     /// <summary>Concepto de las tareas "Recoger equipo" (G3). Null = sin recogidas.</summary>
     Task<MttoResult> GuardarRecogidaAsync(Guid? subcategoriaId, CancellationToken ct = default);
+    /// <summary>
+    /// Codigos de la convencion de cierre (<see cref="MttoCampos.Cierre"/>) y de las actas (<see cref="MttoCampos.Actas"/>)
+    /// que NO estan en los formularios del flujo del concepto elegido o en los formularios de las actas. Un codigo que
+    /// falta deja de llenar la hoja de vida en silencio: la configuracion lo avisa (no bloquea). Vacio = todo en orden
+    /// (o sin concepto elegido).
+    /// </summary>
+    Task<IReadOnlyList<MttoCodigoFaltanteDto>> RevisarCodigosAsync(CancellationToken ct = default);
 
     /// <summary>Programaciones (de un equipo, o de todos con null).</summary>
     Task<IReadOnlyList<MttoProgramacionDto>> ListAsync(Guid? equipoId, CancellationToken ct = default);
@@ -118,6 +125,57 @@ public sealed class MantenimientoProgramacionService : IMttoProgramacionService
     }
 
     public Task<IReadOnlyList<MttoConceptoDto>> ConceptosAsync(CancellationToken ct = default) => ConceptosInternoAsync(null, ct);
+
+    public async Task<IReadOnlyList<MttoCodigoFaltanteDto>> RevisarCodigosAsync(CancellationToken ct = default)
+    {
+        var subId = await _db.MttoAjustes.AsNoTracking().Select(a => a.SubcategoriaId).FirstOrDefaultAsync(ct);
+        if (subId is not Guid sid) { return Array.Empty<MttoCodigoFaltanteDto>(); }
+        var concepto = await _db.ActividadSubcategorias.AsNoTracking().Where(s => s.Id == sid)
+            .Select(s => new { s.WorkflowDefinitionId, s.FormDefinitionId }).FirstOrDefaultAsync(ct);
+        if (concepto is null) { return Array.Empty<MttoCodigoFaltanteDto>(); }
+
+        var formIds = new List<Guid>();
+        if (concepto.WorkflowDefinitionId is Guid wf)
+        {
+            formIds.AddRange(await _db.WorkflowNodeForms.AsNoTracking().Where(nf => nf.Node!.DefinitionId == wf)
+                .Select(nf => nf.DefinitionId).Distinct().ToListAsync(ct));
+        }
+        if (concepto.FormDefinitionId is Guid cf) { formIds.Add(cf); }
+        var actas = await FormulariosActaAsync(ct);
+        var ids = formIds.Concat(new[] { actas.Recepcion, actas.Entrega }.OfType<Guid>()).Distinct().ToList();
+        var codigos = (await _db.FormQuestions.AsNoTracking().Where(q => ids.Contains(q.DefinitionId))
+                .Select(q => new { q.DefinitionId, q.FieldCode }).ToListAsync(ct))
+            .Where(q => !string.IsNullOrWhiteSpace(q.FieldCode))
+            .ToList();
+        bool En(IEnumerable<Guid> forms, string code)
+        {
+            var set = forms.ToHashSet();
+            return codigos.Any(q => set.Contains(q.DefinitionId) && string.Equals(q.FieldCode, code, StringComparison.OrdinalIgnoreCase));
+        }
+
+        var faltan = new List<MttoCodigoFaltanteDto>();
+        const string flujo = "formularios del flujo del concepto";
+        void Cierre(string code, string dato) { if (!En(formIds, code)) { faltan.Add(new(code, dato, flujo)); } }
+        Cierre(MttoCampos.Cierre.Trabajo, "Trabajo realizado (historial)");
+        Cierre(MttoCampos.Cierre.Horas, "Horas t\u00e9cnicas (historial)");
+        Cierre(MttoCampos.Cierre.Costo, "Costo de la intervenci\u00f3n (historial)");
+        Cierre(MttoCampos.Cierre.Tecnico, "T\u00e9cnico de la intervenci\u00f3n");
+        Cierre(MttoCampos.Cierre.EstadoFinal, "Estado del equipo al cerrar");
+
+        void Acta(Guid? form, string formCode, string code, string dato)
+        {
+            if (form is Guid f && !En(new[] { f }, code)) { faltan.Add(new(code, dato, "formulario " + formCode)); }
+        }
+        if (actas.Recepcion is null) { faltan.Add(new(MttoCampos.Actas.FormRecepcion, "Acta de recepci\u00f3n (recibir y recoger equipos)", "formularios del tenant")); }
+        if (actas.Entrega is null) { faltan.Add(new(MttoCampos.Actas.FormEntrega, "Acta de entrega del equipo", "formularios del tenant")); }
+        Acta(actas.Recepcion, MttoCampos.Actas.FormRecepcion, MttoCampos.Actas.QuienEntrega, "Qui\u00e9n entrega el equipo (custodia)");
+        Acta(actas.Recepcion, MttoCampos.Actas.FormRecepcion, MttoCampos.Actas.EstadoFisico, "Estado f\u00edsico al recibir (custodia)");
+        Acta(actas.Recepcion, MttoCampos.Actas.FormRecepcion, MttoCampos.Actas.Accesorios, "Accesorios recibidos (custodia)");
+        Acta(actas.Entrega, MttoCampos.Actas.FormEntrega, MttoCampos.Actas.QuienRecibe, "Qui\u00e9n recibe el equipo (custodia)");
+        Acta(actas.Entrega, MttoCampos.Actas.FormEntrega, MttoCampos.Actas.ObservacionEntrega, "Observaciones de la entrega (custodia)");
+        Acta(actas.Entrega, MttoCampos.Actas.FormEntrega, MttoCampos.Cierre.ResultadoEntrega, "Resultado de la entrega (reparado / dado de baja)");
+        return faltan;
+    }
 
     private async Task<IReadOnlyList<MttoConceptoDto>> ConceptosInternoAsync(Guid? soloId, CancellationToken ct)
     {

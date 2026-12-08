@@ -1,0 +1,160 @@
+@* IMPORTAR EQUIPOS DESDE EXCEL (ADR-0225, hallazgo 2): plantilla por tipo de equipo (datos generales + campos de
+   su ficha), validacion fila por fila con reporte y alta de las filas validas en una transaccion. Solo ASCII. *@
+@using Ecorex.Application.Mantenimientos
+@inject IJSRuntime JS
+
+<div class="mt-modal-bg" @onclick="CerrarAsync">
+    <div class="mt-dlg md" @onclick:stopPropagation="true">
+        <div class="mt-dlg-head">
+            <div class="module-icon">@MttoSvg.I("table")</div>
+            <div><h3>Importar equipos desde Excel</h3><p>Descarga la plantilla del tipo de equipo, ll&eacute;nala y s&uacute;bela: ver&aacute;s el reporte por fila antes de crear.</p></div>
+            <button class="mt-dlg-x" title="Cerrar" @onclick="CerrarAsync">&times;</button>
+        </div>
+        <div class="mt-dlg-body">
+            <div class="form-sec">
+                <div class="form-sec-h">@MttoSvg.I("layers", 15)<h5>1. Tipo de equipo</h5></div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                    <select class="mt-in mt-imp-tipo" style="flex:1;min-width:220px;" value="@(_tipoId?.ToString() ?? "")" @onchange="CambiarTipo" disabled="@_busy">
+                        <option value="">Elige el tipo...</option>
+                        @foreach (var t in Tipos)
+                        {
+                            <option value="@t.Id">@t.Nombre</option>
+                        }
+                    </select>
+                    <button class="mt-btn mt-imp-plantilla" @onclick="DescargarPlantillaAsync" disabled="@(_tipoId is null || _busy)">@MttoSvg.I("download")Descargar plantilla</button>
+                </div>
+                <div class="muted" style="font-size:11.5px;margin-top:6px;">Cada tipo tiene su plantilla con las columnas de su ficha t&eacute;cnica. Cliente por NIT o nombre; responsable por correo.</div>
+            </div>
+            <div class="form-sec">
+                <div class="form-sec-h">@MttoSvg.I("file", 15)<h5>2. Archivo</h5></div>
+                <label class="mt-btn @(_tipoId is null || _busy ? "disabled" : null)" style="cursor:pointer;">
+                    @MttoSvg.I("file")<span>Elegir archivo .xlsx</span>
+                    <InputFile OnChange="ArchivoAsync" accept=".xlsx" style="display:none" disabled="@(_tipoId is null || _busy)" />
+                </label>
+                @if (_archivo is not null) { <span class="muted" style="margin-left:8px;font-size:12.5px;">@_archivo</span> }
+                @if (_busy && _res is null) { <div class="muted" style="margin-top:8px;">Validando...</div> }
+            </div>
+            @if (_error is not null)
+            {
+                <div class="note" style="border-color:var(--t-rose);">@MttoSvg.I("alert")@_error</div>
+            }
+            @if (_res is { Fatal: null } r)
+            {
+                <div class="form-sec mt-imp-reporte">
+                    <div class="form-sec-h">@MttoSvg.I("checkc", 15)<h5>3. Reporte</h5></div>
+                    <div class="chipsel" style="margin-bottom:8px;">
+                        <span class="mt-pill">Filas: <b>&nbsp;@r.Total</b></span>
+                        <span class="mt-pill t-green">V&aacute;lidas: <b>&nbsp;@r.Validas</b></span>
+                        @if (r.Errores.Count > 0) { <span class="mt-pill t-rose">Con error: <b>&nbsp;@r.Errores.Count</b></span> }
+                        @if (r.Creados > 0) { <span class="mt-pill t-blue">Creados: <b>&nbsp;@r.Creados</b></span> }
+                    </div>
+                    @if (r.ColumnasIgnoradas.Count > 0)
+                    {
+                        <div class="note">@MttoSvg.I("alert")Columnas no reconocidas (se ignoran): @string.Join(", ", r.ColumnasIgnoradas)</div>
+                    }
+                    @if (r.Errores.Count > 0)
+                    {
+                        <div style="border:1px solid var(--line-2);border-radius:10px;max-height:240px;overflow:auto;font-size:12.5px;">
+                            @foreach (var e in r.Errores)
+                            {
+                                <div style="padding:6px 10px;border-bottom:1px solid var(--line-2);"><b>Fila @e.Fila:</b> @e.Mensaje</div>
+                            }
+                        </div>
+                    }
+                    @if (_hecho)
+                    {
+                        <div class="note" style="border-color:var(--t-green);">@MttoSvg.I("checkc")Importaci&oacute;n terminada: @r.Creados equipo@(r.Creados == 1 ? "" : "s") creado@(r.Creados == 1 ? "" : "s").</div>
+                    }
+                </div>
+            }
+        </div>
+        <div class="mt-dlg-foot">
+            <span class="sp"></span>
+            <button class="mt-btn" @onclick="CerrarAsync" disabled="@_busy">@(_hecho ? "Cerrar" : "Cancelar")</button>
+            @if (!_hecho)
+            {
+                <button class="mt-btn mt-btn-primary mt-imp-aplicar" @onclick="ImportarAsync" disabled="@(_busy || _bytes is null || (_res?.Validas ?? 0) == 0)">
+                    @MttoSvg.I("check")Importar @(_res?.Validas ?? 0) equipo@((_res?.Validas ?? 0) == 1 ? "" : "s")
+                </button>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private const long MaxBytes = 12 * 1024 * 1024;
+
+    [Parameter, EditorRequired] public MttoRunner Runner { get; set; } = default!;
+    [Parameter] public IReadOnlyList<MttoTipoDto> Tipos { get; set; } = Array.Empty<MttoTipoDto>();
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback<string> OnImported { get; set; }
+
+    private Guid? _tipoId;
+    private string? _archivo;
+    private byte[]? _bytes;
+    private MttoImportResultDto? _res;
+    private string? _error;
+    private bool _busy;
+    private bool _hecho;
+
+    protected override void OnInitialized()
+    {
+        if (Tipos.Count == 1) { _tipoId = Tipos[0].Id; }
+    }
+
+    private void CambiarTipo(ChangeEventArgs e)
+    {
+        _tipoId = Guid.TryParse(e.Value?.ToString(), out var g) ? g : null;
+        _bytes = null; _archivo = null; _res = null; _error = null; _hecho = false;
+    }
+
+    private async Task DescargarPlantillaAsync()
+    {
+        if (_tipoId is not Guid tipo) { return; }
+        _busy = true;
+        try
+        {
+            var bytes = await Runner.Run(s => s.PlantillaImportacionAsync(tipo));
+            var nombre = Tipos.FirstOrDefault(t => t.Id == tipo)?.Nombre ?? "equipos";
+            await JS.InvokeVoidAsync("ecorexDescargarArchivo", "importar-" + MttoCampos.Slug(nombre).Replace('_', '-') + ".xlsx",
+                MantenimientoService.XlsxMime, Convert.ToBase64String(bytes));
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException) { _error = "No se pudo generar la plantilla: " + ex.Message; }
+        finally { _busy = false; }
+    }
+
+    private async Task ArchivoAsync(InputFileChangeEventArgs e)
+    {
+        if (_tipoId is not Guid tipo) { return; }
+        _archivo = e.File.Name; _bytes = null; _res = null; _error = null; _hecho = false;
+        if (e.File.Size > MaxBytes) { _error = "El archivo supera 12 MB."; return; }
+        _busy = true;
+        try
+        {
+            using var ms = new MemoryStream();
+            await e.File.OpenReadStream(MaxBytes).CopyToAsync(ms);
+            _bytes = ms.ToArray();
+            _res = await Runner.Run(s => s.ImportarEquiposAsync(tipo, new MemoryStream(_bytes), aplicar: false));
+            if (_res.Fatal is not null) { _error = _res.Fatal; _bytes = null; }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException) { _error = "No se pudo leer el archivo: " + ex.Message; _bytes = null; }
+        finally { _busy = false; }
+    }
+
+    private async Task ImportarAsync()
+    {
+        if (_tipoId is not Guid tipo || _bytes is null) { return; }
+        _busy = true;
+        try
+        {
+            _res = await Runner.Run(s => s.ImportarEquiposAsync(tipo, new MemoryStream(_bytes), aplicar: true));
+            if (_res.Fatal is not null) { _error = _res.Fatal; return; }
+            _hecho = true;
+            await OnImported.InvokeAsync(_res.Creados == 1 ? "1 equipo importado." : $"{_res.Creados} equipos importados.");
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException) { _error = "No se pudo importar: " + ex.Message; }
+        finally { _busy = false; }
+    }
+
+    private Task CerrarAsync() => _busy ? Task.CompletedTask : OnClose.InvokeAsync();
+}

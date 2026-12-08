@@ -32,6 +32,13 @@ public sealed class MttoRunner(IServiceScopeFactory scopes, Guid tenantId, Guid 
         await using var scope = scopes.CreateAsyncScope();
         return await action(scope.ServiceProvider.GetRequiredService<IMttoProgramacionService>());
     }
+
+    public async Task<T> Kit<T>(Func<IMttoKitService, Task<T>> action)
+    {
+        using var ambient = AmbientTenantContext.Begin(tenantId, userId);
+        await using var scope = scopes.CreateAsyncScope();
+        return await action(scope.ServiceProvider.GetRequiredService<IMttoKitService>());
+    }
 }
 
 /// <summary>Textos y formatos de pantalla del modulo (es-CO). Solo ASCII: tildes con escapes.</summary>

@@ -2,7 +2,7 @@
 tipo: referencia
 servidor: ecorex-tableros
 modulo: contenedores
-herramientas: 26
+herramientas: 29
 fuente: catalogo vivo tools/list (generado)
 ---
 
@@ -36,10 +36,10 @@ Reglas:
 
 Recetas: [[R05 - Crear un contenedor de datos]] - [[R06 - Conector API e importacion programada]]
 
-## Herramientas (26)
+## Herramientas (29)
 
-- **Lectura:** `listar_contenedores_datos`, `ver_contenedor_datos`, `listar_conectores`, `ver_conector`, `listar_programaciones_importacion`, `listar_corridas_importacion`, `ver_publicacion_contenedor`, `ver_filas`
-- **Escritura:** `crear_contenedor_datos`, `editar_contenedor_datos`, `agregar_tabla`, `editar_tabla`, `agregar_columna`, `editar_columna`, `agregar_relacion`, `guardar_conector`, `guardar_programacion_importacion`, `publicar_contenedor`, `agregar_filas`
+- **Lectura:** `listar_contenedores_datos`, `ver_contenedor_datos`, `listar_conectores`, `ver_conector`, `ver_aviso_importacion`, `listar_programaciones_importacion`, `listar_corridas_importacion`, `ver_publicacion_contenedor`, `ver_filas`
+- **Escritura:** `crear_contenedor_datos`, `editar_contenedor_datos`, `agregar_tabla`, `editar_tabla`, `agregar_columna`, `editar_columna`, `agregar_relacion`, `guardar_conector`, `guardar_aviso_importacion`, `probar_aviso_importacion`, `guardar_programacion_importacion`, `publicar_contenedor`, `agregar_filas`
 - **Destructivas:** `eliminar_contenedor_datos`, `eliminar_tabla`, `eliminar_columna`, `eliminar_relacion`, `eliminar_conector`, `eliminar_programacion_importacion`, `despublicar_contenedor`
 
 ### `listar_contenedores_datos`
@@ -540,6 +540,93 @@ Llamada minima (solo obligatorios):
   "arguments": {
     "contenedor": "<contenedor>",
     "conector": "<conector>"
+  }
+}
+```
+
+### `ver_aviso_importacion`
+
+**Tipo:** Lectura
+
+> Muestra el aviso 'Al terminar' de una programacion de importacion (ADR-0226): si esta activo, cuando avisa (siempre / ok / con_cambios / fallo), canal (whatsapp_grupo, whatsapp con plantilla, correo, telegram), destinatarios, mensaje y libro cuyo enlace pone {libro.enlace}. Trae ademas las lineas de WhatsApp y los libros elegibles (con o sin enlace publico vigente). 'contenedor' y 'programacion' = id o nombre.
+
+| Parametro | Tipo | Oblig. | Detalle |
+|---|---|---|---|
+| `contenedor` | string | SI |  |
+| `programacion` | string | SI | id o nombre de la programacion de importacion |
+
+Llamada minima (solo obligatorios):
+
+```json
+{
+  "name": "ver_aviso_importacion",
+  "arguments": {
+    "contenedor": "<contenedor>",
+    "programacion": "<programacion>"
+  }
+}
+```
+
+### `guardar_aviso_importacion`
+
+**Tipo:** Escritura
+
+> Crea o edita el aviso 'Al terminar' de una programacion de importacion: despues de cada corrida manda un mensaje por el canal elegido. Solo cambia lo que envies (el resto se conserva). Canales: whatsapp_grupo (texto libre a un grupo de una linea Evolution: 'linea' + 'grupo' JID ...@g.us), whatsapp (plantilla APROBADA de la linea a 'usuarios' y/o 'telefonos', con 'variables'), correo ('usuarios' y/o 'correos', 'asunto') y telegram ('chat_id'). 'cuando': siempre, ok, con_cambios (insertadas+actualizadas > 0) o fallo. 'libro' (id o nombre) activa {libro.enlace} con su enlace publico vigente (generalo con enlace_publico_libro). Tokens del mensaje: {corrida.resultado} {corrida.insertadas} {corrida.actualizadas} {corrida.eliminadas} {corrida.total} {corrida.inicio} {corrida.fin} {corrida.detalle} {proceso.nombre} {contenedor.nombre} {libro.nombre} {libro.enlace} y {hoy} / {hoy-N} (fecha del tenant). HACIA AFUERA: dejarlo ACTIVO exige confirmar=true. 'quitar'=true borra el aviso.
+
+| Parametro | Tipo | Oblig. | Detalle |
+|---|---|---|---|
+| `contenedor` | string | SI |  |
+| `programacion` | string | SI |  |
+| `activo` | boolean |  | defecto true |
+| `cuando` | string (siempre / ok / con_cambios / fallo) |  |  |
+| `canal` | string (whatsapp_grupo / whatsapp / correo / telegram) |  |  |
+| `linea` | string |  | id, nombre de instancia o telefono de la linea de WhatsApp |
+| `grupo` | string |  | whatsapp_grupo: JID del grupo (...@g.us) |
+| `plantilla` | string |  | whatsapp: nombre de la plantilla aprobada |
+| `idioma` | string |  | whatsapp: idioma de la plantilla (ej. es) |
+| `variables` | object |  | whatsapp: variable de la plantilla -> texto con tokens |
+| `usuarios` | array de string |  | whatsapp/correo: email o nombre de usuarios del tenant |
+| `telefonos` | array de string |  | whatsapp: numeros sueltos (10 digitos que empiezan por 3 = +57) |
+| `correos` | array de string |  |  |
+| `chat_id` | string |  | telegram: id del chat |
+| `asunto` | string |  | correo: asunto con tokens |
+| `mensaje` | string |  | cuerpo con tokens |
+| `libro` | string |  | id o nombre del libro para {libro.enlace}; cadena vacia = ninguno |
+| `quitar` | boolean |  | true = borra el aviso de la programacion |
+| `confirmar` | boolean |  | true cuando el usuario aprobo que el aviso ACTIVO mande mensajes reales |
+
+Llamada minima (solo obligatorios):
+
+```json
+{
+  "name": "guardar_aviso_importacion",
+  "arguments": {
+    "contenedor": "<contenedor>",
+    "programacion": "<programacion>"
+  }
+}
+```
+
+### `probar_aviso_importacion`
+
+**Tipo:** Escritura
+
+> Manda YA el aviso guardado de una programacion con datos de ejemplo (3 insertadas, 1 actualizada), sin tocar ninguna corrida, para verificar canal, destinatarios y enlace. HACIA AFUERA (mensaje real): exige confirmar=true. 'contenedor' y 'programacion' = id o nombre.
+
+| Parametro | Tipo | Oblig. | Detalle |
+|---|---|---|---|
+| `contenedor` | string | SI |  |
+| `programacion` | string | SI |  |
+| `confirmar` | boolean |  |  |
+
+Llamada minima (solo obligatorios):
+
+```json
+{
+  "name": "probar_aviso_importacion",
+  "arguments": {
+    "contenedor": "<contenedor>",
+    "programacion": "<programacion>"
   }
 }
 ```

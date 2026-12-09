@@ -2,7 +2,7 @@
 tipo: referencia
 servidor: ecorex-tableros
 modulo: reportes
-herramientas: 13
+herramientas: 14
 fuente: catalogo vivo tools/list (generado)
 ---
 
@@ -35,10 +35,10 @@ Reglas:
 
 Recetas: [[R07 - Crear reportes e indicadores]]
 
-## Herramientas (13)
+## Herramientas (14)
 
 - **Lectura:** `listar_fuentes_reporte`, `ver_fuente_reporte`, `listar_reportes`, `ver_reporte`, `listar_libros_indicadores`, `ver_libro_indicadores`
-- **Escritura:** `crear_reporte`, `crear_libro_indicadores`, `agregar_indicador`, `editar_reporte`
+- **Escritura:** `crear_reporte`, `crear_libro_indicadores`, `agregar_indicador`, `editar_reporte`, `enlace_publico_libro`
 - **Destructivas:** `archivar_reporte`, `eliminar_indicador`, `eliminar_libro_indicadores`
 
 ### `listar_fuentes_reporte`
@@ -138,8 +138,8 @@ Llamada minima (solo obligatorios):
 | `consulta.campos` | array de string |  | modo tabla: campos a mostrar (vacio = todos) |
 | `consulta.filtros` | array de objetos |  |  |
 | `consulta.filtros[].campo` | string | SI |  |
-| `consulta.filtros[].operador` | string (igual / distinto / contiene / mayor / mayor_igual / menor / menor_igual / entre / en) |  |  |
-| `consulta.filtros[].valor` | string |  |  |
+| `consulta.filtros[].operador` | string (igual / distinto / contiene / mayor / mayor_igual / menor / menor_igual / entre / en / vacio / no_vacio) |  | vacio/no_vacio: sin valor; solo contenedores y formularios |
+| `consulta.filtros[].valor` | string |  | en campos FECHA acepta relativas: hoy, hoy-N, hoy+N (se resuelven en cada consulta con el dia del tenant) |
 | `consulta.filtros[].valores` | array de string |  |  |
 | `consulta.agrupar_por` | string |  | campo por el que se agrupa (un contenedor admite uno) |
 | `consulta.periodo` | string (dia / semana / mes / trimestre / anio) |  | si agrupar_por es un campo FECHA, agrupa por ese periodo (ventas por mes) en orden cronologico |
@@ -273,8 +273,8 @@ Llamada minima (solo obligatorios):
 | `consulta.campos` | array de string |  | modo tabla: campos a mostrar (vacio = todos) |
 | `consulta.filtros` | array de objetos |  |  |
 | `consulta.filtros[].campo` | string | SI |  |
-| `consulta.filtros[].operador` | string (igual / distinto / contiene / mayor / mayor_igual / menor / menor_igual / entre / en) |  |  |
-| `consulta.filtros[].valor` | string |  |  |
+| `consulta.filtros[].operador` | string (igual / distinto / contiene / mayor / mayor_igual / menor / menor_igual / entre / en / vacio / no_vacio) |  | vacio/no_vacio: sin valor; solo contenedores y formularios |
+| `consulta.filtros[].valor` | string |  | en campos FECHA acepta relativas: hoy, hoy-N, hoy+N (se resuelven en cada consulta con el dia del tenant) |
 | `consulta.filtros[].valores` | array de string |  |  |
 | `consulta.agrupar_por` | string |  | campo por el que se agrupa (un contenedor admite uno) |
 | `consulta.periodo` | string (dia / semana / mes / trimestre / anio) |  | si agrupar_por es un campo FECHA, agrupa por ese periodo (ventas por mes) en orden cronologico |
@@ -353,8 +353,8 @@ Ejemplo real (valores genericos):
 | `consulta.campos` | array de string |  | modo tabla: campos a mostrar (vacio = todos) |
 | `consulta.filtros` | array de objetos |  |  |
 | `consulta.filtros[].campo` | string | SI |  |
-| `consulta.filtros[].operador` | string (igual / distinto / contiene / mayor / mayor_igual / menor / menor_igual / entre / en) |  |  |
-| `consulta.filtros[].valor` | string |  |  |
+| `consulta.filtros[].operador` | string (igual / distinto / contiene / mayor / mayor_igual / menor / menor_igual / entre / en / vacio / no_vacio) |  | vacio/no_vacio: sin valor; solo contenedores y formularios |
+| `consulta.filtros[].valor` | string |  | en campos FECHA acepta relativas: hoy, hoy-N, hoy+N (se resuelven en cada consulta con el dia del tenant) |
 | `consulta.filtros[].valores` | array de string |  |  |
 | `consulta.agrupar_por` | string |  | campo por el que se agrupa (un contenedor admite uno) |
 | `consulta.periodo` | string (dia / semana / mes / trimestre / anio) |  | si agrupar_por es un campo FECHA, agrupa por ese periodo (ventas por mes) en orden cronologico |
@@ -455,6 +455,30 @@ Llamada minima (solo obligatorios):
 ```json
 {
   "name": "eliminar_libro_indicadores",
+  "arguments": {
+    "libro": "<libro>"
+  }
+}
+```
+
+### `enlace_publico_libro`
+
+**Tipo:** Escritura
+
+> Enlace PUBLICO de un libro de indicadores (/a/{token}, se ve sin iniciar sesion y muestra los datos en vivo). accion=estado (defecto): si tiene enlace vigente, cuando se creo y vence. accion=generar: crea el enlace y devuelve la URL UNA sola vez; si ya habia uno lo ROTA (el anterior deja de funcionar). accion=revocar: lo apaga y el libro vuelve a compartido en el tenant. generar/revocar: solo administradores y exigen confirmar=true. 'expira_dias' opcional (sin el, no vence). 'libro' = id o nombre.
+
+| Parametro | Tipo | Oblig. | Detalle |
+|---|---|---|---|
+| `libro` | string | SI |  |
+| `accion` | string (estado / generar / revocar) |  |  |
+| `expira_dias` | integer >=1 <=3650 |  |  |
+| `confirmar` | boolean |  |  |
+
+Llamada minima (solo obligatorios):
+
+```json
+{
+  "name": "enlace_publico_libro",
   "arguments": {
     "libro": "<libro>"
   }

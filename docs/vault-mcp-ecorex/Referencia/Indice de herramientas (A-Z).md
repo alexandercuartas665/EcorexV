@@ -55,6 +55,7 @@ Todas las herramientas de los 3 servidores MCP, con su modulo. Volver a [[00 - L
 | `conectar_nodos` | [[T03 - Flujos de proceso (BPMN)]] | Escritura |
 | `configurar_paso_clasificacion` | [[T07 - Clasificacion y datos masivos con IA]] | Escritura |
 | `contacto_interno` | [[T02 - Directorio de contactos]] | Escritura |
+| `copiar_a_galeria` | [[T10 - Imagenes y videos]] | Escritura |
 | `correo_agente_nodo` | [[T03 - Flujos de proceso (BPMN)]] | Escritura |
 | `crear_agente` | [[T06 - Agentes de IA]] | Escritura |
 | `crear_contacto` | [[T02 - Directorio de contactos]] | Escritura |
@@ -118,6 +119,7 @@ Todas las herramientas de los 3 servidores MCP, con su modulo. Volver a [[00 - L
 | `eliminar_variable` | [[T04 - Drones de extraccion web]] | DESTRUCTIVA |
 | `encender_agente` | [[T06 - Agentes de IA]] | Escritura |
 | `enganchar_flujo_a_concepto` | [[T03 - Flujos de proceso (BPMN)]] | Escritura |
+| `enlace_publico_libro` | [[T08 - Reportes e indicadores]] | Escritura |
 | `enviar_contacto` | [[W01 - MCP WhatsApp por linea]] | Escritura |
 | `enviar_encuesta` | [[W01 - MCP WhatsApp por linea]] | Escritura |
 | `enviar_lista` | [[W01 - MCP WhatsApp por linea]] | Escritura |
@@ -127,6 +129,7 @@ Todas las herramientas de los 3 servidores MCP, con su modulo. Volver a [[00 - L
 | `escribiendo` | [[W01 - MCP WhatsApp por linea]] | Escritura |
 | `estado_linea` | [[W01 - MCP WhatsApp por linea]] | Lectura |
 | `estado_regla` | [[T09 - Formularios dinamicos]] | Escritura |
+| `estado_subida` | [[T10 - Imagenes y videos]] | Lectura |
 | `etiquetar_chat` | [[W01 - MCP WhatsApp por linea]] | Escritura |
 | `export_form` | [[T09 - Formularios dinamicos]] | Lectura |
 | `fallo_agente_nodo` | [[T03 - Flujos de proceso (BPMN)]] | Escritura |
@@ -137,6 +140,7 @@ Todas las herramientas de los 3 servidores MCP, con su modulo. Volver a [[00 - L
 | `get_form` | [[T09 - Formularios dinamicos]] | Lectura |
 | `get_render_urls` | [[T09 - Formularios dinamicos]] | Lectura |
 | `grafo_cerebro` | [[M01 - MCP Maquetas]] | Lectura |
+| `guardar_aviso_importacion` | [[T05 - Contenedores de datos]] | Escritura |
 | `guardar_conector` | [[T05 - Contenedores de datos]] | Escritura |
 | `guardar_contacto` | [[W01 - MCP WhatsApp por linea]] | Escritura |
 | `guardar_programacion` | [[T04 - Drones de extraccion web]] | Escritura |
@@ -161,6 +165,7 @@ Todas las herramientas de los 3 servidores MCP, con su modulo. Volver a [[00 - L
 | `listar_adjuntos` | [[M01 - MCP Maquetas]] | Lectura |
 | `listar_agentes` | [[T06 - Agentes de IA]] | Lectura |
 | `listar_campos_contacto` | [[T02 - Directorio de contactos]] | Lectura |
+| `listar_carpetas` | [[M01 - MCP Maquetas]] | Lectura |
 | `listar_cerebros` | [[M01 - MCP Maquetas]] | Lectura |
 | `listar_chats` | [[W01 - MCP WhatsApp por linea]] | Lectura |
 | `listar_conceptos` | [[T01 - Tableros y tareas]] | Lectura |
@@ -194,6 +199,8 @@ Todas las herramientas de los 3 servidores MCP, con su modulo. Volver a [[00 - L
 | `mis_pasos_pendientes` | [[T01 - Tableros y tareas]] | Lectura |
 | `move_container` | [[T09 - Formularios dinamicos]] | Escritura |
 | `move_question` | [[T09 - Formularios dinamicos]] | Escritura |
+| `mover_carpeta` | [[M01 - MCP Maquetas]] | Escritura |
+| `mover_nota` | [[M01 - MCP Maquetas]] | Escritura |
 | `mover_solicitud` | [[M01 - MCP Maquetas]] | Escritura |
 | `mover_tarea` | [[T01 - Tableros y tareas]] | Escritura |
 | `nombre_salida` | [[T03 - Flujos de proceso (BPMN)]] | Escritura |
@@ -212,6 +219,7 @@ Todas las herramientas de los 3 servidores MCP, con su modulo. Volver a [[00 - L
 | `plazo_nodo` | [[T03 - Flujos de proceso (BPMN)]] | Escritura |
 | `poner_formulario_a_nodo` | [[T03 - Flujos de proceso (BPMN)]] | Escritura |
 | `privacidad_linea` | [[W01 - MCP WhatsApp por linea]] | Escritura |
+| `probar_aviso_importacion` | [[T05 - Contenedores de datos]] | Escritura |
 | `publicar_contenedor` | [[T05 - Contenedores de datos]] | Escritura |
 | `publicar_estado` | [[W01 - MCP WhatsApp por linea]] | Escritura |
 | `publicar_flujo` | [[T03 - Flujos de proceso (BPMN)]] | Escritura |
@@ -252,6 +260,7 @@ Todas las herramientas de los 3 servidores MCP, con su modulo. Volver a [[00 - L
 | `set_status_ladder` | [[T09 - Formularios dinamicos]] | Escritura |
 | `set_theme` | [[T09 - Formularios dinamicos]] | Escritura |
 | `set_transactional` | [[T09 - Formularios dinamicos]] | Escritura |
+| `solicitar_subida` | [[T10 - Imagenes y videos]] | Escritura |
 | `subformulario_de_campo` | [[T09 - Formularios dinamicos]] | Escritura |
 | `tablero_destino_nodo` | [[T03 - Flujos de proceso (BPMN)]] | Escritura |
 | `tareas_del_contacto` | [[T02 - Directorio de contactos]] | Lectura |
@@ -268,6 +277,7 @@ Todas las herramientas de los 3 servidores MCP, con su modulo. Volver a [[00 - L
 | `ver_adjunto` | [[M01 - MCP Maquetas]] | Lectura |
 | `ver_agente` | [[T06 - Agentes de IA]] | Lectura |
 | `ver_agente_nodo` | [[T03 - Flujos de proceso (BPMN)]] | Lectura |
+| `ver_aviso_importacion` | [[T05 - Contenedores de datos]] | Lectura |
 | `ver_conector` | [[T05 - Contenedores de datos]] | Lectura |
 | `ver_contacto` | [[T02 - Directorio de contactos]] | Lectura |
 | `ver_contenedor_datos` | [[T05 - Contenedores de datos]] | Lectura |

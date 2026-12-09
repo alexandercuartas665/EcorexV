@@ -183,6 +183,25 @@ else
 
         @if (Hoja is not null)
         {
+            var nFiltros = FiltrosActivos.Cuantos();
+            @* Filtros en acordeon, cerrado por defecto: deja mas vista a los datos. El "open" lo maneja el
+               navegador (Blazor no lo pinta), asi que sobrevive a los re-render. *@
+            <details class="an-filters-acc">
+                <summary class="an-filters-sum">
+                    <span class="an-fs-t">Filtros</span>
+                    @if (nFiltros > 0)
+                    {
+                        <span class="an-fs-badge">@nFiltros @(nFiltros == 1 ? "activo" : "activos")</span>
+                    }
+                    else
+                    {
+                        <span class="an-fs-none">Sin filtros</span>
+                    }
+                    @if (!_libro.PuedeEditar && _filtrosTemporales is not null)
+                    {
+                        <span class="an-fs-none">(temporal)</span>
+                    }
+                </summary>
             <div class="an-filters" aria-label="Filtros de la hoja">
                 <div class="an-f">
                     <label>Desde</label>
@@ -212,6 +231,7 @@ else
                     <span class="an-f-note">Filtro temporal (solo para ti, no se guarda).</span>
                 }
             </div>
+            </details>
 
             @* Ola 7c: filtros puestos tocando graficos (no se guardan; viven en esta vista). *@
             @if (_cruces.Count > 0)

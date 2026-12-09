@@ -34,6 +34,13 @@ public sealed record HojaFiltros
     public bool Vacio => Desde is null && Hasta is null && !TieneRelativas
         && string.IsNullOrWhiteSpace(Vendedor) && string.IsNullOrWhiteSpace(Tablero);
 
+    /// <summary>Cuantos filtros hay puestos (desde, hasta, vendedor, tablero); para el resumen del acordeon. Puro.</summary>
+    public int Cuantos() =>
+        (Desde is not null || FechaRelativa.EsRelativa(DesdeRel) ? 1 : 0)
+        + (Hasta is not null || FechaRelativa.EsRelativa(HastaRel) ? 1 : 0)
+        + (string.IsNullOrWhiteSpace(Vendedor) ? 0 : 1)
+        + (string.IsNullOrWhiteSpace(Tablero) ? 0 : 1);
+
     /// <summary>True si algun extremo del rango es relativo (valido).</summary>
     public bool TieneRelativas => FechaRelativa.EsRelativa(DesdeRel) || FechaRelativa.EsRelativa(HastaRel);
 

@@ -115,6 +115,7 @@ Recetas: [[R08 - Crear un dron de extraccion]]"""),
      "listar_contenedores_datos ver_contenedor_datos crear_contenedor_datos editar_contenedor_datos "
      "eliminar_contenedor_datos agregar_tabla editar_tabla eliminar_tabla agregar_columna editar_columna "
      "eliminar_columna agregar_relacion eliminar_relacion listar_conectores ver_conector guardar_conector eliminar_conector "
+     "ver_aviso_importacion guardar_aviso_importacion probar_aviso_importacion "
      "listar_programaciones_importacion guardar_programacion_importacion eliminar_programacion_importacion "
      "listar_corridas_importacion ver_publicacion_contenedor publicar_contenedor despublicar_contenedor agregar_filas ver_filas",
      """Un **contenedor de datos** es una mini base de datos del cliente (modelo ER): contenedor -> **tablas** ->
@@ -178,7 +179,7 @@ Recetas: [[R10 - Clasificar datos con IA]]"""),
     ("08", "Reportes e indicadores", "reportes",
      "listar_fuentes_reporte ver_fuente_reporte listar_reportes ver_reporte crear_reporte listar_libros_indicadores "
      "ver_libro_indicadores crear_libro_indicadores agregar_indicador editar_reporte archivar_reporte eliminar_indicador "
-     "eliminar_libro_indicadores",
+     "eliminar_libro_indicadores enlace_publico_libro",
      """Dos formas de visualizar datos:
 1. **Galeria de reportes** (`crear_reporte`): un PANEL guardado (tabla, barras, torta, linea) que aparece en la
    pestana de su `categoria`.
@@ -226,6 +227,17 @@ Orden de trabajo recomendado:
    (plantilla imprimible), `create_share_link` (enlace publico /f/{token} - confirma antes).
 
 Recetas: [[R04 - Crear un formulario completo]]"""),
+    ("10", "Imagenes y videos", "medios",
+     "solicitar_subida estado_subida copiar_a_galeria",
+     """Entrada de imagenes y videos para las plantillas de correo/WhatsApp y el Estudio de contenido. Por MCP NO viajan
+archivos y una foto pegada en el chat solo la ves (no tienes los bytes): nunca pidas base64.
+
+- `solicitar_subida` da un enlace temporal: el usuario sube en la pagina o, si ejecutas codigo con internet, haces
+  PUT a `api_url`. Luego `estado_subida` devuelve el id y la URL publica de lo subido.
+- `copiar_a_galeria` trae lo que ya esta en ECOREX (adjunto de tarea, foto de WhatsApp, Estudio, galeria) o en una
+  URL https, y sirve de puente entre la galeria de plantillas y la biblioteca del Estudio.
+
+Recetas: [[R12 - Subir imagenes y videos]]"""),
 ]
 
 assigned = set()

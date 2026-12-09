@@ -2,6 +2,31 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-08 - v0.16.462 - Estudio de contenido: publicar en TikTok - ADR-0229 (integrado al tronco, SIN desplegar)
+
+- Agentes: sesion marketing (pedido directo del usuario, mientras resuelve con Facebook la clave para el App
+  Secret de Meta).
+- Hecho: canal TikTok en la misma cola del Estudio. App de TikTok de la plataforma en Super Admin `/tiktok-app`
+  (`TikTokAppConfig`: Client Key, Client Secret cifrado, auditada, habilitada; auditado). Boton "Conectar con
+  TikTok" (Login Kit web, state firmado + cookie nonce) -> `MarketingTikTokConnection` por empresa con tokens de
+  acceso y refresh CIFRADOS; renovacion automatica (2 h; el refresh rota y se guarda al instante). Pestana
+  Conexiones: tarjeta por cuenta con Diagnostico, Pausar/Reanudar, Ritmo y Desconectar (revoca + soft-delete).
+  Publicar: pantalla con las reglas de la auditoria de TikTok (nombre del creador, privacidad SIN valor por
+  defecto, comentarios/duo/stitch apagados por defecto y bloqueados si la cuenta los apago, divulgacion comercial,
+  contenido IA, textos de aceptacion de musica y contenido de marca) y modo directo o borrador. `TikTokPublisher`:
+  creator_info antes de cada envio, video por FILE_UPLOAD en trozos, fotos (1-35) por PULL_FROM_URL desde `/mk/`,
+  sondeo de estado ~4 min sin duplicar, simulacro. Ritmo humano, pausa automatica con aviso a Owner/Admin,
+  reintentos y revision de promesas de salud reutilizados de Meta (`TikTokErrorPolicy`). Migracion dual
+  `AddMarketingTikTok` (solo ADD). Guia `docs/marketing-tiktok.md`.
+- Puerta: build Release OK, dotnet format OK, Application 2337/2337 (30 nuevas de TikTok), SuperAdmin 407/407,
+  Integration PG marketing 14/14 (5 nuevas de TikTok; dual con SQL Server en CI). Preview 5275 sobre BD local
+  `ecorex_marketing`: migracion aplicada y seccion TikTok visible en Conexiones.
+- Siguiente: integrar en el tronco (ECOREX.desarrollo) y deploy con OK del usuario (backup previo por la
+  migracion). El usuario crea la app en developers.tiktok.com (Login Kit + Content Posting API con Direct Post,
+  redirect URI, verificar prefijo `/mk/`) y pega Client Key/Secret en `/tiktok-app`; pedir auditoria a TikTok.
+- Bloqueos: sin auditoria, TikTok solo deja publicar directo en "Solo yo" con la cuenta privada (el modo borrador
+  si sirve). Decisiones: ADR-0229.
+
 ## 2026-12-08 - v0.16.461 - Directorio: importar terceros tambien ACTUALIZA los que ya existen (rama feat/directorio-importar-actualiza)
 
 - Agentes: ECOREX.desarrollo (pedido directo del usuario).

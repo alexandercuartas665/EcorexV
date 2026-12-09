@@ -442,6 +442,23 @@ public sealed class MarketingService : IMarketingService
             if (conn.RevisarPromesasSalud) { promesas = MarketingRules.DetectarPromesasSalud(texto); }
         }
 
+        // ADR-0229: TikTok publica por una cuenta conectada, con las opciones que eligio el usuario.
+        Guid? tikTokConnId = null;
+        string? opcionesCanal = null;
+        if (MarketingRules.EsTikTok(req.Channel))
+        {
+            if (req.TikTokConnectionId is not Guid tid) { return MarketingResult.Mal("Elige la cuenta de TikTok que publica."); }
+            var tt = await _db.MarketingTikTokConnections.AsNoTracking().Where(c => c.Id == tid)
+                .Select(c => new { c.RevisarPromesasSalud }).FirstOrDefaultAsync(ct);
+            if (tt is null) { return MarketingResult.Mal("La cuenta de TikTok no esta conectada. Conectala en la pestana Conexiones."); }
+            if (req.TikTok is null) { return MarketingResult.Mal("Elige las opciones de TikTok (quien puede verla y demas)."); }
+            var errTt = req.TikTok.Validar(null);
+            if (errTt is not null) { return MarketingResult.Mal(errTt); }
+            tikTokConnId = tid;
+            opcionesCanal = req.TikTok.ToJson();
+            if (tt.RevisarPromesasSalud) { promesas = MarketingRules.DetectarPromesasSalud(texto); }
+        }
+
         Guid? lineId = null;
         if (req.Channel == MarketingChannel.WhatsAppEstado)
         {
@@ -477,6 +494,8 @@ public sealed class MarketingService : IMarketingService
             Channel = req.Channel,
             WhatsAppLineId = lineId,
             MetaConnectionId = metaConnId,
+            TikTokConnectionId = tikTokConnId,
+            OpcionesCanal = opcionesCanal,
             Formato = formato,
             ScheduledAtUtc = cuando,
             TextoCanal = textoCanal,
@@ -579,6 +598,12 @@ public sealed class MarketingService : IMarketingService
             : (await _db.MarketingMetaConnections.AsNoTracking().Where(c => connIds.Contains(c.Id))
                 .Select(c => new { c.Id, c.PageName, c.IgUsername }).ToListAsync(ct))
                 .ToDictionary(c => c.Id, c => (c.PageName, c.IgUsername));
+        var ttIds = pubs.Where(x => x.TikTokConnectionId != null).Select(x => x.TikTokConnectionId!.Value).Distinct().ToList();
+        var cuentasTt = ttIds.Count == 0
+            ? new Dictionary<Guid, string>()
+            : (await _db.MarketingTikTokConnections.AsNoTracking().Where(c => ttIds.Contains(c.Id))
+                .Select(c => new { c.Id, c.Username, c.DisplayName }).ToListAsync(ct))
+                .ToDictionary(c => c.Id, c => string.IsNullOrWhiteSpace(c.Username) ? c.DisplayName : "@" + c.Username);
         return pubs.Select(x =>
         {
             posts.TryGetValue(x.PostId, out var post);
@@ -589,10 +614,12 @@ public sealed class MarketingService : IMarketingService
             {
                 lineaNombre = x.Channel == MarketingChannel.Instagram && cuenta.IgUsername is not null ? "@" + cuenta.IgUsername : cuenta.PageName;
             }
+            if (x.TikTokConnectionId is Guid tc && cuentasTt.TryGetValue(tc, out var cuentaTt)) { lineaNombre = cuentaTt; }
             string? color = post?.CampaignId is Guid cid && campanas.TryGetValue(cid, out var col) ? col : null;
             return new MarketingPublicationDto(x.Id, x.PostId, post?.Titulo ?? "(pieza eliminada)", x.Channel, x.WhatsAppLineId,
                 lineaNombre, x.ScheduledAtUtc, x.Status, x.Intentos, x.PublicadaAtUtc, x.Error, x.PartesPublicadas, x.TextoCanal,
-                post?.CampaignId, color, vistas.TryGetValue(x.Id, out var nv) ? nv : 0, x.MetaConnectionId, x.Formato, x.Permalink);
+                post?.CampaignId, color, vistas.TryGetValue(x.Id, out var nv) ? nv : 0, x.MetaConnectionId, x.Formato, x.Permalink,
+                x.TikTokConnectionId);
         }).ToList();
     }
 

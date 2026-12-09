@@ -28,6 +28,12 @@ public static class MarketingRules
     public const int MaxTextoInstagram = 2200;
     public const int MaxHashtagsInstagram = 30;
 
+    /// <summary>TikTok (ADR-0229): fotos JPEG/WebP de hasta 20 MB, 1 a 35 por publicacion; video hasta 4 GB.</summary>
+    public const long MaxImagenTikTokBytes = 20L * 1024 * 1024;
+    public const int MaxFotosTikTok = 35;
+    public const int MaxTextoTikTokVideo = 2200;
+    public const int MaxTextoTikTokFotos = 4000;
+
     public static readonly string[] ImagenExt = [".jpg", ".jpeg", ".png", ".gif", ".webp"];
     public static readonly string[] VideoExt = [".mp4", ".m4v", ".mov", ".webm"];
 
@@ -80,7 +86,13 @@ public static class MarketingRules
 
     /// <summary>Canales que ya publican de verdad. El resto se muestra como "proximamente".</summary>
     public static bool CanalDisponible(MarketingChannel c)
-        => c is MarketingChannel.WhatsAppEstado or MarketingChannel.Facebook or MarketingChannel.Instagram;
+        => c is MarketingChannel.WhatsAppEstado or MarketingChannel.Facebook or MarketingChannel.Instagram or MarketingChannel.TikTok;
+
+    /// <summary>TikTok publica por una cuenta conectada (MarketingTikTokConnection, ADR-0229).</summary>
+    public static bool EsTikTok(MarketingChannel c) => c == MarketingChannel.TikTok;
+
+    /// <summary>Canales que publican por una cuenta conectada (pausa, ritmo y revision de salud).</summary>
+    public static bool UsaConexion(MarketingChannel c) => EsMeta(c) || EsTikTok(c);
 
     /// <summary>
     /// Valida un movimiento MANUAL en el tablero. Programado y Publicado no se ponen a mano (los pone la cola o
@@ -230,7 +242,38 @@ public static class MarketingRules
         }
         if (canal == MarketingChannel.Facebook) { return ValidarFacebook(formato, medios); }
         if (canal == MarketingChannel.Instagram) { return ValidarInstagram(formato, textoCompuesto, medios); }
+        if (canal == MarketingChannel.TikTok) { return ValidarTikTok(textoCompuesto, medios); }
         return null;
+    }
+
+    /// <summary>
+    /// TikTok (ADR-0229): siempre con medio; UN video (MP4, MOV o WebM) o de 1 a 35 fotos JPEG/WebP de hasta 20 MB,
+    /// sin mezclar. Texto: 2200 caracteres en video, 4000 en fotos (el titulo de las fotos es la primera linea).
+    /// </summary>
+    private static string? ValidarTikTok(string texto, IReadOnlyList<MarketingPublishItem> medios)
+    {
+        if (medios.Count == 0) { return "TikTok no publica solo texto: agrega un video o fotos a la pieza."; }
+        var videos = medios.Count(m => m.Kind == MarketingAssetKind.Video);
+        if (videos > 0 && medios.Count > 1) { return "TikTok publica UN video, o de 1 a 35 fotos (sin mezclar fotos y video)."; }
+        foreach (var m in medios)
+        {
+            var ext = Path.GetExtension(m.FileName).ToLowerInvariant();
+            if (m.Kind == MarketingAssetKind.Imagen && ext is not (".jpg" or ".jpeg" or ".webp"))
+            {
+                return $"\"{m.FileName}\": TikTok solo acepta fotos JPG o WebP. Exportala como JPG y vuelve a subirla.";
+            }
+            if (m.Kind == MarketingAssetKind.Imagen && m.SizeBytes > MaxImagenTikTokBytes)
+            {
+                return $"\"{m.FileName}\" pesa mas de 20 MB: TikTok no la acepta.";
+            }
+            if (m.Kind == MarketingAssetKind.Video && ext is not (".mp4" or ".m4v" or ".mov" or ".webm"))
+            {
+                return $"\"{m.FileName}\": TikTok admite videos MP4, MOV o WebM.";
+            }
+        }
+        if (medios.Count > MaxFotosTikTok) { return $"Una publicacion de fotos en TikTok lleva maximo {MaxFotosTikTok} fotos."; }
+        var max = videos > 0 ? MaxTextoTikTokVideo : MaxTextoTikTokFotos;
+        return texto.Length > max ? $"El texto pasa de {max} caracteres: TikTok lo rechaza." : null;
     }
 
     private static string? ValidarFacebook(MarketingPublicationFormat? formato, IReadOnlyList<MarketingPublishItem> medios)

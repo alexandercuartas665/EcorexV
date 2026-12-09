@@ -425,6 +425,8 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<MarketingPublicationView> MarketingPublicationViews => Set<MarketingPublicationView>();
     public DbSet<MarketingMetaConnection> MarketingMetaConnections => Set<MarketingMetaConnection>();
     public DbSet<MetaAppConfig> MetaAppConfigs => Set<MetaAppConfig>();
+    public DbSet<MarketingTikTokConnection> MarketingTikTokConnections => Set<MarketingTikTokConnection>();
+    public DbSet<TikTokAppConfig> TikTokAppConfigs => Set<TikTokAppConfig>();
     // ADR-0200 ola 3: cerebros plantilla de plataforma (Super Admin).
     public DbSet<BrainTemplate> BrainTemplates => Set<BrainTemplate>();
     public DbSet<BrainTemplateNote> BrainTemplateNotes => Set<BrainTemplateNote>();
@@ -4514,6 +4516,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.TextoCanal).HasMaxLength(4000);
             b.Property(x => x.Formato).HasConversion<string>().HasMaxLength(20);
             b.Property(x => x.Permalink).HasMaxLength(500);
+            b.Property(x => x.OpcionesCanal).HasMaxLength(2000);
             b.Property(x => x.ExternalIds).HasMaxLength(1000);
             b.Property(x => x.Error).HasMaxLength(1000);
             b.Property(x => x.CreatedByName).HasMaxLength(150);
@@ -4559,6 +4562,23 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.AppId).HasMaxLength(64);
             b.Property(x => x.LoginConfigId).HasMaxLength(64);
             b.Property(x => x.GraphVersion).HasMaxLength(10).IsRequired();
+        });
+        // ADR-0229: cuenta de TikTok conectada (tokens cifrados) y app de TikTok de la plataforma.
+        modelBuilder.Entity<MarketingTikTokConnection>(b =>
+        {
+            b.Property(x => x.OpenId).HasMaxLength(100).IsRequired();
+            b.Property(x => x.Username).HasMaxLength(120);
+            b.Property(x => x.DisplayName).HasMaxLength(200).IsRequired();
+            b.Property(x => x.AvatarUrl).HasMaxLength(1000);
+            b.Property(x => x.Scopes).HasMaxLength(500);
+            b.Property(x => x.PausedReason).HasMaxLength(1000);
+            b.Property(x => x.CreatedByName).HasMaxLength(150);
+            b.Property(x => x.Version).IsConcurrencyToken();
+            b.HasIndex(x => new { x.TenantId, x.OpenId });
+        });
+        modelBuilder.Entity<TikTokAppConfig>(b =>
+        {
+            b.Property(x => x.ClientKey).HasMaxLength(100);
         });
 
         modelBuilder.Entity<ImportProcess>(b =>

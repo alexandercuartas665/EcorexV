@@ -76,6 +76,8 @@ else
         case Tab.Conexiones:
             <MarketingConexiones TenantId="_tenantId" UserId="_userId" CanEdit="_canEdit" Tz="_tz"
                                  Elegir="@ElegirQ" MetaError="@MetaErrorQ" OnMensaje="m => Mostrar(m.Msg, m.Error)" />
+            <MarketingConexionesTikTok TenantId="_tenantId" UserId="_userId" CanEdit="_canEdit" Tz="_tz"
+                                       Conectada="@(TikTokQ == "ok")" OnMensaje="m => Mostrar(m.Msg, m.Error)" />
             break;
     }
 }
@@ -238,6 +240,8 @@ else
     [SupplyParameterFromQuery(Name = "tab")] private string? TabQ { get; set; }
     [SupplyParameterFromQuery(Name = "elegir")] private string? ElegirQ { get; set; }
     [SupplyParameterFromQuery(Name = "metaerror")] private string? MetaErrorQ { get; set; }
+    // ADR-0229: el callback de "Conectar con TikTok" vuelve con &tiktok=ok (o &metaerror= con el motivo).
+    [SupplyParameterFromQuery(Name = "tiktok")] private string? TikTokQ { get; set; }
 
     private static readonly MarketingPostStatus[] Columnas =
         [MarketingPostStatus.Idea, MarketingPostStatus.EnDesarrollo, MarketingPostStatus.Listo, MarketingPostStatus.Programado, MarketingPostStatus.Publicado];
@@ -862,7 +866,7 @@ else
                             <td><a href="javascript:void(0)" @onclick="() => AbrirAsync(pub.PostId)">@pub.PostTitulo</a></td>
                             <td>
                                 <i class="@IconoCanal(pub.Channel)"></i> @MarketingRules.Etiqueta(pub.Channel)@(pub.Formato is { } fmt && fmt != MarketingPublicationFormat.Feed ? " (" + MarketingRules.Etiqueta(fmt) + ")" : null)@(pub.LineaNombre is null ? null : " - " + pub.LineaNombre)
-                                @if (pub.MetaConnectionId is Guid mc && _cuentasPausadas.Contains(mc) && pub.Status == MarketingPublicationStatus.Programada)
+                                @if (((pub.MetaConnectionId is Guid mc && _cuentasPausadas.Contains(mc)) || (pub.TikTokConnectionId is Guid tc && _cuentasPausadas.Contains(tc))) && pub.Status == MarketingPublicationStatus.Programada)
                                 {
                                     <div class="e">La pagina esta pausada: no se publica hasta reanudarla (pestana Conexiones).</div>
                                 }
@@ -1017,6 +1021,9 @@ else
         _simulacion = null;
         await CargarCuentasAsync();
         if (MarketingRules.EsMeta(_progCanal) && CuentasDe(_progCanal).Count == 0) { _progCanal = MarketingChannel.WhatsAppEstado; }
+        if (MarketingRules.EsTikTok(_progCanal) && _cuentasTt.Count == 0) { _progCanal = MarketingChannel.WhatsAppEstado; }
+        ReiniciarTikTok();
+        if (MarketingRules.EsTikTok(_progCanal)) { await CargarCreatorInfoAsync(); }
         if (CuentaElegida is null) { _progCuenta = (CuentasDe(MarketingChannel.Facebook).FirstOrDefault(c => !c.Pausada) ?? _cuentas.FirstOrDefault())?.Id.ToString() ?? string.Empty; }
     }
 
@@ -1112,11 +1119,12 @@ else
         if (id is not Guid postId) { return; }
         if (!ahora && _progFecha is null) { Mostrar("Elige la fecha y hora de publicacion, o usa \"Publicar ahora\".", true); return; }
         var req = ProgramarRequest(postId, ahora);
-        var aRevision = MarketingRules.EsMeta(_progCanal) && CuentaElegida?.RevisarPromesasSalud == true && PromesasPreview.Count > 0;
+        if (MarketingRules.EsTikTok(_progCanal) && TtError is string tte) { Mostrar(tte, true); return; }
+        var aRevision = RevisionActiva && PromesasPreview.Count > 0;
         var ok = aRevision
             ? "Publicacion creada en \"Requiere revision\": apruebala en Publicaciones cuando la revises."
             : ahora
-                ? (MarketingRules.EsMeta(_progCanal) ? "Listo: sale en el siguiente minuto (o en el proximo hueco del ritmo de la pagina)." : "Listo: se publica en el siguiente minuto.")
+                ? (MarketingRules.UsaConexion(_progCanal) ? "Listo: sale en el siguiente minuto (o en el proximo hueco del ritmo de la cuenta)." : "Listo: se publica en el siguiente minuto.")
                 : "Publicacion programada.";
         if (await Op(s => s.ProgramarAsync(req), ok))
         {
@@ -1142,11 +1150,16 @@ else
             using var ambient = Ecorex.SuperAdmin.Auth.AmbientTenantContext.Begin(_tenantId, _userId);
             await using var scope = ScopeFactory.CreateAsyncScope();
             _cuentas = (await scope.ServiceProvider.GetRequiredService<IMetaConnectionService>().ListarAsync()).ToList();
-            _cuentasPausadas = _cuentas.Where(c => c.Pausada).Select(c => c.Id).ToHashSet();
+            var tt = scope.ServiceProvider.GetRequiredService<ITikTokConnectionService>();
+            _cuentasTt = (await tt.ListarAsync()).ToList();
+            _ttAuditada = await tt.AppAuditadaAsync();
+            _cuentasPausadas = _cuentas.Where(c => c.Pausada).Select(c => c.Id)
+                .Concat(_cuentasTt.Where(c => c.Pausada).Select(c => c.Id)).ToHashSet();
         }
         catch (Exception)
         {
             _cuentas = new();
+            _cuentasTt = new();
             _cuentasPausadas = new();
         }
     }
@@ -1159,6 +1172,93 @@ else
 
     private IReadOnlyList<string> PromesasPreview => MarketingRules.DetectarPromesasSalud(TextoPreview);
 
+    /// <summary>La cuenta elegida (pagina de Meta o cuenta de TikTok) retiene las promesas de salud para revision.</summary>
+    private bool RevisionActiva => MarketingRules.EsTikTok(_progCanal)
+        ? CuentaTtElegida?.RevisarPromesasSalud == true
+        : MarketingRules.EsMeta(_progCanal) && CuentaElegida?.RevisarPromesasSalud == true;
+
+    // ---- TikTok (ADR-0229) ----
+
+    private List<TikTokConnectionDto> _cuentasTt = new();
+    private bool _ttAuditada;
+    private string _ttCuenta = string.Empty;
+    private TikTokCreatorInfoDto? _ttInfo;
+    private bool _ttInfoCargando;
+    private string _ttPrivacidad = string.Empty;
+    private bool _ttComentarios, _ttDuo, _ttStitch, _ttDivulgar, _ttMarcaPropia, _ttMarca, _ttIa, _ttBorrador;
+
+    private TikTokConnectionDto? CuentaTtElegida
+        => Guid.TryParse(_ttCuenta, out var id) ? _cuentasTt.FirstOrDefault(c => c.Id == id) : null;
+
+    /// <summary>La pieza es de fotos (sin video): en TikTok no hay duo ni stitch ni etiqueta de IA.</summary>
+    private bool TtEsFoto => _editor is not null && _editor.Medios.Count > 0 && _editor.Medios.All(m => m.Kind == MarketingAssetKind.Imagen);
+
+    /// <summary>Opciones elegidas: TikTok exige que la privacidad la escoja el usuario (sin valor por defecto).</summary>
+    private TikTokOpciones OpcionesTt() => new(string.IsNullOrWhiteSpace(_ttPrivacidad) ? null : _ttPrivacidad, _ttComentarios,
+        !TtEsFoto && _ttDuo, !TtEsFoto && _ttStitch, _ttDivulgar, _ttDivulgar && _ttMarcaPropia, _ttDivulgar && _ttMarca,
+        !TtEsFoto && _ttIa, _ttBorrador);
+
+    /// <summary>Por que no se puede publicar en TikTok con lo elegido (null = se puede).</summary>
+    private string? TtError
+    {
+        get
+        {
+            if (CuentaTtElegida is null) { return "Elige la cuenta de TikTok."; }
+            if (_ttInfoCargando) { return "Consultando la cuenta en TikTok..."; }
+            if (_ttInfo?.Error is string e) { return e; }
+            return OpcionesTt().Validar(_ttInfo);
+        }
+    }
+
+    private void ReiniciarTikTok()
+    {
+        // Cada vez que se abre una pieza o se cambia de canal, todo vuelve a su estado inicial (sin privacidad elegida).
+        _ttPrivacidad = string.Empty;
+        _ttComentarios = _ttDuo = _ttStitch = _ttDivulgar = _ttMarcaPropia = _ttMarca = _ttIa = _ttBorrador = false;
+        _ttInfo = null;
+        if (CuentaTtElegida is null)
+        {
+            _ttCuenta = (_cuentasTt.FirstOrDefault(c => !c.Pausada) ?? _cuentasTt.FirstOrDefault())?.Id.ToString() ?? string.Empty;
+        }
+    }
+
+    /// <summary>creator_info en vivo (TikTok lo exige al mostrar la pantalla de publicacion).</summary>
+    private async Task CargarCreatorInfoAsync()
+    {
+        _ttInfo = null;
+        if (!Guid.TryParse(_ttCuenta, out var id)) { return; }
+        _ttInfoCargando = true;
+        try
+        {
+            using var ambient = Ecorex.SuperAdmin.Auth.AmbientTenantContext.Begin(_tenantId, _userId);
+            await using var scope = ScopeFactory.CreateAsyncScope();
+            _ttInfo = await scope.ServiceProvider.GetRequiredService<ITikTokConnectionService>().CreatorInfoAsync(id);
+            if (!string.IsNullOrEmpty(_ttPrivacidad) && !_ttInfo.Privacidades.Contains(_ttPrivacidad)) { _ttPrivacidad = string.Empty; }
+        }
+        catch (Exception)
+        {
+            _ttInfo = new TikTokCreatorInfoDto(null, null, null, Array.Empty<string>(), false, false, false, null,
+                "No se pudo consultar la cuenta en TikTok. Intenta de nuevo.");
+        }
+        finally
+        {
+            _ttInfoCargando = false;
+        }
+    }
+
+    private void CambiarDivulgar(bool on)
+    {
+        _ttDivulgar = on;
+        if (!on) { _ttMarcaPropia = _ttMarca = false; }
+    }
+
+    private void CambiarMarca(bool on)
+    {
+        _ttMarca = on;
+        // El contenido de marca no puede ser privado.
+        if (on && _ttPrivacidad == "SELF_ONLY") { _ttPrivacidad = string.Empty; }
+    }
+
     private (bool Habil, string? Nota) CanalOpcion(MarketingChannel ch)
     {
         if (!MarketingRules.CanalDisponible(ch)) { return (false, " (proximamente)"); }
@@ -1166,12 +1266,21 @@ else
         {
             return (false, ch == MarketingChannel.Instagram ? " (conecta una pagina con Instagram)" : " (conecta una pagina en Conexiones)");
         }
+        if (MarketingRules.EsTikTok(ch) && _cuentasTt.Count == 0) { return (false, " (conecta una cuenta en Conexiones)"); }
         return (true, null);
     }
 
-    private void CambiarCanal(ChangeEventArgs e)
+    private async Task CambiarCanal(ChangeEventArgs e)
     {
         if (!Enum.TryParse<MarketingChannel>(e.Value?.ToString(), out var ch)) { return; }
+        if (MarketingRules.EsTikTok(ch))
+        {
+            _progCanal = ch;
+            _simulacion = null;
+            ReiniciarTikTok();
+            await CargarCreatorInfoAsync();
+            return;
+        }
         _progCanal = ch;
         _simulacion = null;
         _progFormato = MarketingPublicationFormat.Feed;
@@ -1189,9 +1298,11 @@ else
     {
         Guid? linea = _progCanal == MarketingChannel.WhatsAppEstado && Guid.TryParse(_progLinea, out var l) ? l : null;
         Guid? cuenta = MarketingRules.EsMeta(_progCanal) && Guid.TryParse(_progCuenta, out var c) ? c : null;
+        var esTt = MarketingRules.EsTikTok(_progCanal);
+        Guid? cuentaTt = esTt && Guid.TryParse(_ttCuenta, out var t) ? t : null;
         return new ProgramarPublicacionRequest(postId, _progCanal, linea, ahora ? null : _progFecha,
             string.IsNullOrWhiteSpace(_progTexto) ? null : _progTexto, cuenta,
-            MarketingRules.EsMeta(_progCanal) ? _progFormato : null);
+            MarketingRules.EsMeta(_progCanal) ? _progFormato : null, cuentaTt, esTt ? OpcionesTt() : null);
     }
 
     private async Task SimularAsync()
@@ -1207,7 +1318,7 @@ else
             await using var scope = ScopeFactory.CreateAsyncScope();
             var r = await scope.ServiceProvider.GetRequiredService<IMarketingPublishService>().SimularAsync(req);
             _simulacion = r.Ok
-                ? "Simulacro correcto (no se publico nada). Llamadas a Meta:\n" + r.Detalle
+                ? $"Simulacro correcto (no se publico nada). Llamadas a {(MarketingRules.EsTikTok(_progCanal) ? "TikTok" : "Meta")}:\n" + r.Detalle
                 : "No se podria publicar: " + r.Error + (r.Detalle is null ? null : "\n" + r.Detalle);
         }
         catch (Exception)
@@ -1228,6 +1339,7 @@ else
         (MarketingChannel.Instagram, MarketingPublicationFormat.Reel) => "Un Reel es un solo video MP4/MOV vertical. El texto va como descripcion.",
         (MarketingChannel.Instagram, MarketingPublicationFormat.Historia) => "Cada imagen JPG o video sale como una historia aparte (el texto no se muestra).",
         (MarketingChannel.Instagram, _) => "Instagram exige imagen o video: una imagen JPG (8 MB) o 2 a 20 medios como carrusel. Maximo 2200 caracteres y 30 hashtags.",
+        (MarketingChannel.TikTok, _) => "TikTok publica un video (MP4/MOV/WebM) o de 1 a 35 fotos JPG/WebP. En fotos, la primera linea del texto es el titulo. TikTok puede tardar unos minutos en procesar la publicacion.",
         _ => string.Empty
     };
 
@@ -1449,6 +1561,25 @@ else
                                                     </select>
                                                 </div>
                                             }
+                                            @if (MarketingRules.EsTikTok(_progCanal))
+                                            {
+                                                <div class="field">
+                                                    <label class="form-label">Cuenta de TikTok</label>
+                                                    <select class="form-control" @bind="_ttCuenta" @bind:after="CargarCreatorInfoAsync">
+                                                        @foreach (var c in _cuentasTt)
+                                                        {
+                                                            <option value="@c.Id">@c.Nombre@(c.Pausada ? " - pausada" : null)</option>
+                                                        }
+                                                    </select>
+                                                </div>
+                                                <div class="field">
+                                                    <label class="form-label">Modo</label>
+                                                    <select class="form-control" @bind="_ttBorrador">
+                                                        <option value="false">Publicar directo</option>
+                                                        <option value="true">Enviar a borradores de TikTok</option>
+                                                    </select>
+                                                </div>
+                                            }
                                             @if (_progCanal == MarketingChannel.WhatsAppEstado)
                                             {
                                                 <div class="field">
@@ -1469,6 +1600,86 @@ else
                                                 </div>
                                             }
                                         </div>
+                                        @if (MarketingRules.EsTikTok(_progCanal))
+                                        {
+                                            <div class="mk-tt">
+                                                @if (_ttInfoCargando)
+                                                {
+                                                    <div class="mk-muted">Consultando la cuenta en TikTok...</div>
+                                                }
+                                                else if (_ttInfo?.Error is string ttErr)
+                                                {
+                                                    <div class="alert alert-danger py-2" style="font-size:12.5px;margin:0;">@ttErr</div>
+                                                }
+                                                else if (_ttInfo is not null)
+                                                {
+                                                    <div class="mk-tt-who">
+                                                        @if (!string.IsNullOrWhiteSpace(_ttInfo.AvatarUrl))
+                                                        {
+                                                            <img src="@_ttInfo.AvatarUrl" alt="" referrerpolicy="no-referrer" />
+                                                        }
+                                                        <span>Publica como <b>@(_ttInfo.Nickname ?? CuentaTtElegida?.DisplayName)</b>@(string.IsNullOrWhiteSpace(_ttInfo.Username) ? null : " (@" + _ttInfo.Username + ")")</span>
+                                                    </div>
+                                                    @if (_ttBorrador)
+                                                    {
+                                                        <div class="mk-muted">La pieza llega a la bandeja de TikTok del creador: el elige privacidad, musica y demas y la publica desde la app (maximo 5 borradores pendientes en 24 h).</div>
+                                                    }
+                                                    else
+                                                    {
+                                                        <div class="field" style="max-width:340px;">
+                                                            <label class="form-label">Quien puede ver esta publicacion</label>
+                                                            <select class="form-control" @bind="_ttPrivacidad">
+                                                                <option value="" disabled>Elige una opcion</option>
+                                                                @foreach (var p in _ttInfo.Privacidades)
+                                                                {
+                                                                    <option value="@p" disabled="@(p == "SELF_ONLY" && _ttDivulgar && _ttMarca)">@Ecorex.Application.Marketing.TikTokApi.EtiquetaPrivacidad(p)@(p == "SELF_ONLY" && _ttDivulgar && _ttMarca ? " (no disponible para contenido de marca)" : null)</option>
+                                                                }
+                                                            </select>
+                                                            @if (!_ttAuditada)
+                                                            {
+                                                                <div class="mk-muted" style="margin-top:4px;">La app de TikTok aun no esta auditada: elige "Solo yo (privado)" y deja la cuenta en modo privado.</div>
+                                                            }
+                                                        </div>
+                                                        <div class="mk-tt-checks">
+                                                            <span class="mk-muted">Permitir a otros:</span>
+                                                            <label class="@(_ttInfo.ComentariosApagados ? "off" : null)"><input type="checkbox" @bind="_ttComentarios" disabled="@_ttInfo.ComentariosApagados" /> Comentar</label>
+                                                            @if (!TtEsFoto)
+                                                            {
+                                                                <label class="@(_ttInfo.DuoApagado ? "off" : null)"><input type="checkbox" @bind="_ttDuo" disabled="@_ttInfo.DuoApagado" /> Duo</label>
+                                                                <label class="@(_ttInfo.StitchApagado ? "off" : null)"><input type="checkbox" @bind="_ttStitch" disabled="@_ttInfo.StitchApagado" /> Stitch</label>
+                                                            }
+                                                        </div>
+                                                        @if (!TtEsFoto && _ttInfo.MaxDuracionSeg is int maxSeg)
+                                                        {
+                                                            <div class="mk-muted">Esta cuenta publica videos de hasta @maxSeg segundos.</div>
+                                                        }
+                                                    }
+                                                    <div class="form-check form-switch" style="margin-top:8px;">
+                                                        <input class="form-check-input" type="checkbox" id="ttdiv" checked="@_ttDivulgar" @onchange="e => CambiarDivulgar(e.Value is true)" />
+                                                        <label class="form-check-label" for="ttdiv">Divulgar contenido comercial (promociona una marca, producto o servicio)</label>
+                                                    </div>
+                                                    @if (_ttDivulgar)
+                                                    {
+                                                        <div class="mk-tt-checks" style="padding-left:2.5em;">
+                                                            <label><input type="checkbox" @bind="_ttMarcaPropia" /> Tu marca (se etiqueta "Contenido promocional")</label>
+                                                            <label><input type="checkbox" checked="@_ttMarca" @onchange="e => CambiarMarca(e.Value is true)" /> Contenido de marca de un tercero (se etiqueta "Colaboracion pagada")</label>
+                                                        </div>
+                                                    }
+                                                    @if (!TtEsFoto)
+                                                    {
+                                                        <label class="mk-tt-checks" style="margin-top:4px;"><input type="checkbox" @bind="_ttIa" /> El video fue generado con IA</label>
+                                                    }
+                                                    <div class="mk-muted" style="margin-top:6px;">
+                                                        Al publicar aceptas la <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener">Confirmacion de uso de musica</a>@(_ttDivulgar && _ttMarca ? null : " de TikTok.")
+                                                        @if (_ttDivulgar && _ttMarca)
+                                                        {
+                                                            <span>y la <a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank" rel="noopener">Politica de contenido de marca</a> de TikTok.</span>
+                                                        }
+                                                        TikTok puede tardar unos minutos en procesar la publicacion.
+                                                    </div>
+                                                }
+                                            </div>
+                                        }
                                         <div class="field">
                                             <label class="form-label">Texto para este canal <span class="mk-muted">(opcional; vacio = el texto de la pieza)</span></label>
                                             <textarea class="form-control" rows="2" @bind="_progTexto" @bind:event="oninput" maxlength="4000"></textarea>
@@ -1478,18 +1689,23 @@ else
                                                 <label class="form-label">Fecha y hora (@_tz.Id)</label>
                                                 <input class="form-control" type="datetime-local" @bind="_progFecha" @bind:format="yyyy-MM-ddTHH:mm" />
                                             </div>
-                                            <button class="btn btn-sm btn-primary" disabled="@_busy" @onclick="() => ProgramarAsync(false)"><i class="fa-regular fa-clock"></i> Programar</button>
-                                            <button class="btn btn-sm btn-outline-primary" disabled="@_busy" @onclick="() => ProgramarAsync(true)"><i class="fa-solid fa-bolt"></i> Publicar ahora</button>
-                                            @if (MarketingRules.EsMeta(_progCanal))
+                                            @{ var bloqueoTt = MarketingRules.EsTikTok(_progCanal) ? TtError : null; }
+                                            <button class="btn btn-sm btn-primary" disabled="@(_busy || bloqueoTt is not null)" title="@bloqueoTt" @onclick="() => ProgramarAsync(false)"><i class="fa-regular fa-clock"></i> Programar</button>
+                                            <button class="btn btn-sm btn-outline-primary" disabled="@(_busy || bloqueoTt is not null)" title="@bloqueoTt" @onclick="() => ProgramarAsync(true)"><i class="fa-solid fa-bolt"></i> Publicar ahora</button>
+                                            @if (MarketingRules.UsaConexion(_progCanal))
                                             {
-                                                <button class="btn btn-sm btn-outline-secondary" disabled="@_busy" title="Revisa la pieza y muestra las llamadas que se harian a Meta, sin publicar nada." @onclick="SimularAsync"><i class="fa-solid fa-vial"></i> Simular</button>
+                                                <button class="btn btn-sm btn-outline-secondary" disabled="@(_busy || bloqueoTt is not null)" title="Revisa la pieza y muestra las llamadas que se harian, sin publicar nada." @onclick="SimularAsync"><i class="fa-solid fa-vial"></i> Simular</button>
                                             }
                                         </div>
-                                        @if (MarketingRules.EsMeta(_progCanal) && PromesasPreview.Count > 0)
+                                        @if (bloqueoTt is not null && !_ttInfoCargando && _ttInfo?.Error is null)
+                                        {
+                                            <div class="mk-muted" style="margin-top:4px;color:#b45309;">@bloqueoTt</div>
+                                        }
+                                        @if (MarketingRules.UsaConexion(_progCanal) && PromesasPreview.Count > 0)
                                         {
                                             <div class="alert alert-warning py-2" style="margin-top:8px;font-size:12.5px;">
-                                                El texto menciona <b>@string.Join(", ", PromesasPreview)</b>. Meta restringe las promesas de salud.
-                                                @(CuentaElegida?.RevisarPromesasSalud == true ? "Al programar quedara en \"Requiere revision\" hasta que alguien la apruebe." : "Esta pagina tiene la revision apagada: se publicara tal cual.")
+                                                El texto menciona <b>@string.Join(", ", PromesasPreview)</b>. @(MarketingRules.EsTikTok(_progCanal) ? "TikTok" : "Meta") restringe las promesas de salud.
+                                                @(RevisionActiva ? "Al programar quedara en \"Requiere revision\" hasta que alguien la apruebe." : "Esta cuenta tiene la revision apagada: se publicara tal cual.")
                                             </div>
                                         }
                                         @if (_simulacion is not null)

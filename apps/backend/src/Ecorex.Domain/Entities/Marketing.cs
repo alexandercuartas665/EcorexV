@@ -215,6 +215,15 @@ public sealed class MarketingPublication : TenantEntity, IVersioned
     /// <summary>Pagina de Meta conectada (canales Facebook e Instagram, ADR-0227).</summary>
     public Guid? MetaConnectionId { get; set; }
 
+    /// <summary>Cuenta de TikTok conectada (canal TikTok, ADR-0229).</summary>
+    public Guid? TikTokConnectionId { get; set; }
+
+    /// <summary>
+    /// Opciones propias del canal en JSON (TikTok: privacidad, comentarios, duo, stitch, divulgacion comercial,
+    /// modo directo o borrador). Null en los canales que no las usan.
+    /// </summary>
+    public string? OpcionesCanal { get; set; }
+
     /// <summary>Formato en Facebook/Instagram (feed, historia o reel). Null en WhatsApp.</summary>
     public MarketingPublicationFormat? Formato { get; set; }
 
@@ -347,6 +356,73 @@ public sealed class MarketingMetaConnection : TenantEntity, ISoftDeletable, IVer
     public TimeOnly HoraFin { get; set; } = new(21, 0);
 
     /// <summary>Retener para revision humana los textos con promesas de salud (politica de Meta).</summary>
+    public bool RevisarPromesasSalud { get; set; } = true;
+
+    public string? CreatedByName { get; set; }
+
+    public long Version { get; set; }
+
+    public bool IsDeleted { get; set; }
+    public DateTimeOffset? DeletedAt { get; set; }
+    public Guid? DeletedByTenantUserId { get; set; }
+}
+
+/// <summary>
+/// Cuenta de TikTok conectada por una empresa para publicar desde el Estudio de contenido (ADR-0229). Una fila por
+/// cuenta (open_id de TikTok). Se conecta SOLO con el boton OAuth de la app de TikTok de la plataforma: el token de
+/// acceso dura 2 h y se renueva con el refresh token (180 dias, rota en cada renovacion); ambos se guardan CIFRADOS (ISecretProtector) y
+/// nunca se exponen ni se loggean. Lleva los mismos controles de ritmo y la pausa que las paginas de Meta.
+/// TENANT-SCOPED, borrado logico, concurrencia optimista.
+/// </summary>
+public sealed class MarketingTikTokConnection : TenantEntity, ISoftDeletable, IVersioned
+{
+    /// <summary>Identificador del usuario de TikTok para la app (open_id).</summary>
+    public string OpenId { get; set; } = string.Empty;
+
+    /// <summary>Usuario (@) de la cuenta, cuando TikTok lo entrega.</summary>
+    public string? Username { get; set; }
+
+    /// <summary>Nombre visible de la cuenta (display_name / creator_nickname).</summary>
+    public string DisplayName { get; set; } = string.Empty;
+
+    public string? AvatarUrl { get; set; }
+
+    /// <summary>Token de acceso (2 h), cifrado.</summary>
+    public string? AccessTokenEncrypted { get; set; }
+
+    public DateTimeOffset? AccessExpiresAtUtc { get; set; }
+
+    /// <summary>Refresh token (180 dias), cifrado. TikTok devuelve uno nuevo en cada renovacion: siempre se guarda el ultimo.</summary>
+    public string? RefreshTokenEncrypted { get; set; }
+
+    public DateTimeOffset? RefreshExpiresAtUtc { get; set; }
+
+    /// <summary>Permisos concedidos (separados por coma).</summary>
+    public string? Scopes { get; set; }
+
+    public DateTimeOffset? LastValidatedAtUtc { get; set; }
+
+    /// <summary>Si tiene valor, la cola no publica en esta cuenta (pausa manual o por error bloqueante).</summary>
+    public DateTimeOffset? PausedAtUtc { get; set; }
+
+    public string? PausedReason { get; set; }
+
+    // ---- Ritmo (mismos criterios del encargo de Meta; ajustables por empresa) ----
+
+    /// <summary>Maximo de publicaciones por dia en esta cuenta.</summary>
+    public int MaxPorDia { get; set; } = 3;
+
+    /// <summary>Separacion minima entre publicaciones de esta cuenta, en minutos.</summary>
+    public int MinutosEntre { get; set; } = 45;
+
+    /// <summary>Variacion aleatoria que se suma al reprogramar, en minutos.</summary>
+    public int MinutosVariacion { get; set; } = 10;
+
+    public TimeOnly HoraInicio { get; set; } = new(7, 0);
+
+    public TimeOnly HoraFin { get; set; } = new(21, 0);
+
+    /// <summary>Retener para revision humana los textos con promesas de salud.</summary>
     public bool RevisarPromesasSalud { get; set; } = true;
 
     public string? CreatedByName { get; set; }

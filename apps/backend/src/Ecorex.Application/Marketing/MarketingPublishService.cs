@@ -52,9 +52,11 @@ public sealed class MarketingPublishService : IMarketingPublishService
         // Barrido de PLATAFORMA: solo ids de tenant; el trabajo real corre con el tenant ambiente.
         var stale = nowUtc - StaleAfter;
         var pausadas = _db.MarketingMetaConnections.IgnoreQueryFilters().Where(c => c.PausedAtUtc != null).Select(c => c.Id);
+        var pausadasTt = _db.MarketingTikTokConnections.IgnoreQueryFilters().Where(c => c.PausedAtUtc != null).Select(c => c.Id);
         return await _db.MarketingPublications.IgnoreQueryFilters().AsNoTracking()
             .Where(x => (x.Status == MarketingPublicationStatus.Programada && x.ScheduledAtUtc <= nowUtc
-                    && (x.MetaConnectionId == null || !pausadas.Contains(x.MetaConnectionId.Value)))
+                    && (x.MetaConnectionId == null || !pausadas.Contains(x.MetaConnectionId.Value))
+                    && (x.TikTokConnectionId == null || !pausadasTt.Contains(x.TikTokConnectionId.Value)))
                 || (x.Status == MarketingPublicationStatus.Publicando && x.UltimoIntentoAtUtc < stale))
             .Select(x => x.TenantId).Distinct().ToListAsync(ct);
     }
@@ -80,9 +82,11 @@ public sealed class MarketingPublishService : IMarketingPublishService
 
         // 2) Vencidas, en orden de fecha (las de paginas pausadas esperan).
         var pausadas = _db.MarketingMetaConnections.Where(c => c.PausedAtUtc != null).Select(c => c.Id);
+        var pausadasTt = _db.MarketingTikTokConnections.Where(c => c.PausedAtUtc != null).Select(c => c.Id);
         var ids = await _db.MarketingPublications.AsNoTracking()
             .Where(x => x.Status == MarketingPublicationStatus.Programada && x.ScheduledAtUtc <= nowUtc
-                && (x.MetaConnectionId == null || !pausadas.Contains(x.MetaConnectionId.Value)))
+                && (x.MetaConnectionId == null || !pausadas.Contains(x.MetaConnectionId.Value))
+                && (x.TikTokConnectionId == null || !pausadasTt.Contains(x.TikTokConnectionId.Value)))
             .OrderBy(x => x.ScheduledAtUtc).Select(x => x.Id).Take(BatchCap).ToListAsync(ct);
         foreach (var id in ids)
         {
@@ -94,20 +98,24 @@ public sealed class MarketingPublishService : IMarketingPublishService
 
     public async Task<MarketingSimulacion> SimularAsync(ProgramarPublicacionRequest req, CancellationToken ct = default)
     {
-        if (!MarketingRules.EsMeta(req.Channel)) { return new(false, "El simulacro esta disponible para Facebook e Instagram.", null); }
+        if (!MarketingRules.UsaConexion(req.Channel)) { return new(false, "El simulacro esta disponible para Facebook, Instagram y TikTok.", null); }
         var post = await _db.MarketingPosts.AsNoTracking().FirstOrDefaultAsync(x => x.Id == req.PostId, ct);
         if (post is null) { return new(false, "La pieza no existe.", null); }
-        if (req.MetaConnectionId is not Guid connId) { return new(false, "Elige la pagina conectada.", null); }
+        var esTikTok = MarketingRules.EsTikTok(req.Channel);
+        if (!esTikTok && req.MetaConnectionId is null) { return new(false, "Elige la pagina conectada.", null); }
+        if (esTikTok && req.TikTokConnectionId is null) { return new(false, "Elige la cuenta de TikTok conectada.", null); }
+        if (esTikTok && (req.TikTok?.Validar(null) ?? "Elige las opciones de TikTok (privacidad y demas).") is string errTt) { return new(false, errTt, null); }
 
         var medios = await MediosAsync(post.Id, ct);
         var texto = MarketingRules.ComponerTexto(MarketingService.Clip(req.TextoCanal, 4000) ?? post.Texto, post.Hashtags, post.Enlace);
-        var error = MarketingRules.ValidarParaCanal(req.Channel, req.Formato, texto, medios);
+        var error = MarketingRules.ValidarParaCanal(req.Channel, esTikTok ? null : req.Formato, texto, medios);
         if (error is not null) { return new(false, error, null); }
         var publisher = _publishers.FirstOrDefault(p => p.Channel == req.Channel);
         if (publisher is null) { return new(false, $"{MarketingRules.Etiqueta(req.Channel)} aun no tiene publicador en este servidor.", null); }
 
         var r = await publisher.PublishAsync(new MarketingPublishRequest(Guid.Empty, req.Channel, null, texto, post.ColorFondo, medios, 0,
-            connId, req.Formato, Simular: true), ct);
+            esTikTok ? null : req.MetaConnectionId, esTikTok ? null : req.Formato, Simular: true,
+            esTikTok ? req.TikTokConnectionId : null, esTikTok ? req.TikTok!.ToJson() : null), ct);
         var salud = MarketingRules.DetectarPromesasSalud(texto);
         var detalle = r.Detalle;
         if (salud.Count > 0)
@@ -144,6 +152,34 @@ public sealed class MarketingPublishService : IMarketingPublishService
                 var tz = await ZonaAsync(tenantId, ct);
                 AddEvento(tenantId, pub.PostId, "ritmo",
                     $"{MarketingRules.Etiqueta(pub.Channel)}: reprogramada por ritmo de publicacion para {TimeZoneInfo.ConvertTime(h, tz):yyyy-MM-dd HH:mm}.");
+                try { await _db.SaveChangesAsync(ct); }
+                catch (DbUpdateConcurrencyException) { /* otro ciclo o un usuario la cambio */ }
+                return false;
+            }
+        }
+
+        // TikTok (ADR-0229): la cuenta debe seguir conectada y sin pausa; luego el mismo ritmo humano.
+        if (MarketingRules.EsTikTok(pub.Channel))
+        {
+            var tt = pub.TikTokConnectionId is Guid tid
+                ? await _db.MarketingTikTokConnections.AsNoTracking().FirstOrDefaultAsync(c => c.Id == tid, ct)
+                : null;
+            if (tt is null)
+            {
+                pub.Status = MarketingPublicationStatus.Fallida;
+                pub.Error = "La cuenta de TikTok ya no esta conectada. Conectala de nuevo y reprograma.";
+                await RecalcularPiezaAsync(tenantId, pub, "fallo", $"TikTok: {pub.Error}", ct);
+                await SaveAsync(ct);
+                return true;
+            }
+            if (tt.PausedAtUtc is not null) { return false; }
+            var hueco = await HuecoTikTokAsync(pub, tt, tenantId, ct);
+            if (hueco is DateTimeOffset h)
+            {
+                pub.ScheduledAtUtc = h;
+                var tz = await ZonaAsync(tenantId, ct);
+                AddEvento(tenantId, pub.PostId, "ritmo",
+                    $"TikTok: reprogramada por ritmo de publicacion para {TimeZoneInfo.ConvertTime(h, tz):yyyy-MM-dd HH:mm}.");
                 try { await _db.SaveChangesAsync(ct); }
                 catch (DbUpdateConcurrencyException) { /* otro ciclo o un usuario la cambio */ }
                 return false;
@@ -192,7 +228,8 @@ public sealed class MarketingPublishService : IMarketingPublishService
             try
             {
                 result = await publisher.PublishAsync(new MarketingPublishRequest(pub.Id, pub.Channel, pub.WhatsAppLineId, texto,
-                    post.ColorFondo, medios, pub.PartesPublicadas, pub.MetaConnectionId, pub.Formato), ct);
+                    post.ColorFondo, medios, pub.PartesPublicadas, pub.MetaConnectionId, pub.Formato,
+                    TikTokConnectionId: pub.TikTokConnectionId, OpcionesCanal: pub.OpcionesCanal), ct);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -215,9 +252,10 @@ public sealed class MarketingPublishService : IMarketingPublishService
             pub.Error = null;
             pub.Permalink = MarketingService.Clip(result.Permalink, 500) ?? pub.Permalink;
             await RecalcularPiezaAsync(tenantId, pub, "publicada",
-                $"{canal}: publicada ({Math.Max(1, pub.PartesPublicadas)} parte(s))." + (pub.Permalink is null ? string.Empty : " " + pub.Permalink), ct);
+                $"{canal}: publicada ({Math.Max(1, pub.PartesPublicadas)} parte(s))." + (pub.Permalink is null ? string.Empty : " " + pub.Permalink)
+                + (string.IsNullOrWhiteSpace(result.Detalle) ? string.Empty : " " + result.Detalle), ct);
         }
-        else if (MarketingRules.EsMeta(pub.Channel) && result.ErrorKind == PublishErrorKind.Transitorio
+        else if (MarketingRules.UsaConexion(pub.Channel) && result.ErrorKind == PublishErrorKind.Transitorio
             && pub.Intentos < MetaErrorPolicy.MaxIntentosTransitorios)
         {
             // Reintento automatico con espera creciente; la pieza sigue Programado.
@@ -225,15 +263,15 @@ public sealed class MarketingPublishService : IMarketingPublishService
             pub.Status = MarketingPublicationStatus.Programada;
             pub.ScheduledAtUtc = cuando;
             pub.Error = MarketingService.Clip(
-                $"Reintento automatico {pub.Intentos + 1} de {MetaErrorPolicy.MaxIntentosTransitorios}. {MetaErrorPolicy.Explicar(PublishErrorKind.Transitorio)} {result.Error}", 1000);
+                $"Reintento automatico {pub.Intentos + 1} de {MetaErrorPolicy.MaxIntentosTransitorios}. {Explicar(pub.Channel, PublishErrorKind.Transitorio)} {result.Error}", 1000);
             var tz = await ZonaAsync(tenantId, ct);
             AddEvento(tenantId, pub.PostId, "reintento",
                 $"{canal}: {result.Error} Se reintenta a las {TimeZoneInfo.ConvertTime(cuando, tz):HH:mm}.");
         }
         else
         {
-            var prefijo = MarketingRules.EsMeta(pub.Channel) && result.ErrorKind is PublishErrorKind.Bloqueante or PublishErrorKind.Duplicado
-                ? MetaErrorPolicy.Explicar(result.ErrorKind.Value) + " "
+            var prefijo = MarketingRules.UsaConexion(pub.Channel) && result.ErrorKind is PublishErrorKind.Bloqueante or PublishErrorKind.Duplicado
+                ? Explicar(pub.Channel, result.ErrorKind.Value) + " "
                 : string.Empty;
             pub.Status = MarketingPublicationStatus.Fallida;
             pub.Error = MarketingService.Clip(prefijo + (result.Error ?? "El canal no publico la pieza."), 1000);
@@ -241,6 +279,10 @@ public sealed class MarketingPublishService : IMarketingPublishService
             if (result.ErrorKind == PublishErrorKind.Bloqueante && pub.MetaConnectionId is Guid connId)
             {
                 await PausarConexionAsync(tenantId, connId, $"{canal}: {result.Error}", ct);
+            }
+            else if (result.ErrorKind == PublishErrorKind.Bloqueante && pub.TikTokConnectionId is Guid ttId)
+            {
+                await PausarTikTokAsync(tenantId, ttId, $"{canal}: {result.Error}", ct);
             }
         }
         await SaveAsync(ct);
@@ -267,16 +309,44 @@ public sealed class MarketingPublishService : IMarketingPublishService
             hechas, Azar);
     }
 
-    /// <summary>Pausa la pagina por un error bloqueante de Meta y avisa a los administradores del tenant (mismo SaveChanges).</summary>
-    private async Task PausarConexionAsync(Guid tenantId, Guid connId, string motivo, CancellationToken ct)
+    private static string Explicar(MarketingChannel canal, PublishErrorKind kind)
+        => MarketingRules.EsTikTok(canal) ? TikTokErrorPolicy.Explicar(kind) : MetaErrorPolicy.Explicar(kind);
+
+    /// <summary>Hueco de ritmo de una cuenta de TikTok (mismas reglas que Meta; un solo tope diario).</summary>
+    private async Task<DateTimeOffset?> HuecoTikTokAsync(MarketingPublication pub, MarketingTikTokConnection conn, Guid tenantId, CancellationToken ct)
     {
-        var conn = await _db.MarketingMetaConnections.FirstOrDefaultAsync(c => c.Id == connId, ct);
+        var ahora = _clock.GetUtcNow();
+        var desde = ahora.AddHours(-48);
+        var recientes = await _db.MarketingPublications.AsNoTracking()
+            .Where(x => x.TikTokConnectionId == conn.Id && x.Id != pub.Id
+                && ((x.Status == MarketingPublicationStatus.Publicada && x.PublicadaAtUtc >= desde)
+                    || x.Status == MarketingPublicationStatus.Publicando))
+            .Select(x => new { x.PublicadaAtUtc, x.UltimoIntentoAtUtc, x.ScheduledAtUtc })
+            .ToListAsync(ct);
+        var hechas = recientes
+            .Select(x => new MetaPacing.Hecha(x.PublicadaAtUtc ?? x.UltimoIntentoAtUtc ?? x.ScheduledAtUtc, MarketingChannel.TikTok,
+                MarketingPublicationFormat.Feed))
+            .ToList();
+        var tz = await ZonaAsync(tenantId, ct);
+        var ajustes = new MetaPacing.Ajustes(conn.MaxPorDia, conn.MaxPorDia, conn.MinutosEntre, conn.MinutosVariacion, conn.HoraInicio, conn.HoraFin);
+        return MetaPacing.SiguienteHueco(ahora, tz, ajustes, MarketingChannel.TikTok, MarketingPublicationFormat.Feed, hechas, Azar);
+    }
+
+    /// <summary>Pausa la cuenta de TikTok por un error bloqueante y avisa a los administradores del tenant (mismo SaveChanges).</summary>
+    private async Task PausarTikTokAsync(Guid tenantId, Guid connId, string motivo, CancellationToken ct)
+    {
+        var conn = await _db.MarketingTikTokConnections.FirstOrDefaultAsync(c => c.Id == connId, ct);
         if (conn is null || conn.PausedAtUtc is not null) { return; }
         var ahora = _clock.GetUtcNow();
         var tz = await ZonaAsync(tenantId, ct);
         conn.PausedAtUtc = ahora;
         conn.PausedReason = MarketingService.Clip($"Pausada automaticamente el {TimeZoneInfo.ConvertTime(ahora, tz):yyyy-MM-dd HH:mm}. {motivo}", 1000);
+        await AvisarAdminsAsync(tenantId, $"Cuenta de TikTok pausada: {conn.DisplayName}",
+            $"{TikTokErrorPolicy.Explicar(PublishErrorKind.Bloqueante)} Detalle: {motivo}", ct);
+    }
 
+    private async Task AvisarAdminsAsync(Guid tenantId, string titulo, string cuerpo, CancellationToken ct)
+    {
         var admins = await _db.TenantUsers.AsNoTracking()
             .Where(u => (u.TenantRole == TenantRole.Owner || u.TenantRole == TenantRole.Admin) && u.Status == PlatformUserStatus.Active)
             .Select(u => u.Id).ToListAsync(ct);
@@ -287,12 +357,26 @@ public sealed class MarketingPublishService : IMarketingPublishService
                 TenantId = tenantId,
                 RecipientTenantUserId = adminId,
                 Kind = NotificationKind.General,
-                Title = MarketingService.Clip($"Pagina pausada: {conn.PageName}", 200)!,
-                Body = MarketingService.Clip($"{MetaErrorPolicy.Explicar(PublishErrorKind.Bloqueante)} Detalle: {motivo}", 1000)!,
+                Title = MarketingService.Clip(titulo, 200)!,
+                Body = MarketingService.Clip(cuerpo, 1000)!,
                 LinkRoute = "/marketing?tab=conexiones",
                 ActorName = "Cola de publicacion"
             });
         }
+    }
+
+    /// <summary>Pausa la pagina por un error bloqueante de Meta y avisa a los administradores del tenant (mismo SaveChanges).</summary>
+    private async Task PausarConexionAsync(Guid tenantId, Guid connId, string motivo, CancellationToken ct)
+    {
+        var conn = await _db.MarketingMetaConnections.FirstOrDefaultAsync(c => c.Id == connId, ct);
+        if (conn is null || conn.PausedAtUtc is not null) { return; }
+        var ahora = _clock.GetUtcNow();
+        var tz = await ZonaAsync(tenantId, ct);
+        conn.PausedAtUtc = ahora;
+        conn.PausedReason = MarketingService.Clip($"Pausada automaticamente el {TimeZoneInfo.ConvertTime(ahora, tz):yyyy-MM-dd HH:mm}. {motivo}", 1000);
+
+        await AvisarAdminsAsync(tenantId, $"Pagina pausada: {conn.PageName}",
+            $"{MetaErrorPolicy.Explicar(PublishErrorKind.Bloqueante)} Detalle: {motivo}", ct);
     }
 
     private async Task<List<MarketingPublishItem>> MediosAsync(Guid postId, CancellationToken ct)
@@ -368,6 +452,15 @@ public sealed class MarketingPublishService : IMarketingPublishService
                     if (entry.State == EntityState.Detached) { continue; }
                     post.Status = status;
                     post.PublicadoAt = publicadoAt;
+                }
+                else if (entry.Entity is MarketingTikTokConnection tt)
+                {
+                    var pausedAt = tt.PausedAtUtc;
+                    var reason = tt.PausedReason;
+                    await entry.ReloadAsync(ct);
+                    if (entry.State == EntityState.Detached) { continue; }
+                    tt.PausedAtUtc = pausedAt;
+                    tt.PausedReason = reason;
                 }
                 else if (entry.Entity is MarketingMetaConnection conn)
                 {

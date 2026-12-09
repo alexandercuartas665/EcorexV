@@ -96,7 +96,66 @@ public static class MarketingEndpoints
             var r = await svc.CompletarOAuthAsync(code, MetaRedirectUri(http), ct);
             return Results.Redirect(r.Ok ? ConexionesUrl(elegir: r.Nonce) : ConexionesUrl(error: r.Error));
         }).RequireAuthorization(EditPolicy);
+
+        // ADR-0229: boton "Conectar con TikTok". Mismo esquema que Meta: state firmado (10 min) con tenant + usuario +
+        // nonce, nonce tambien en cookie HttpOnly. El servicio canjea el code y guarda la cuenta (tokens cifrados).
+        app.MapGet(TikTokConnectPath, async (HttpContext http, ITikTokConnectionService svc, ITenantContext tenant,
+            IDataProtectionProvider dp, CancellationToken ct) =>
+        {
+            if (tenant.TenantId is not Guid tenantId || tenant.UserId is not Guid userId)
+            {
+                return Results.Redirect(ConexionesUrl(error: "No hay empresa activa."));
+            }
+            var nonce = Guid.NewGuid().ToString("N");
+            var state = Protector(dp, TikTokPurpose).Protect($"{tenantId:N}.{userId:N}.{nonce}", MetaStateLifetime);
+            var url = await svc.UrlAutorizacionAsync(TikTokRedirectUri(http), state, ct);
+            if (url is null)
+            {
+                return Results.Redirect(ConexionesUrl(error: "La conexion con TikTok no esta habilitada en la plataforma."));
+            }
+            http.Response.Cookies.Append(TikTokNonceCookie, nonce, new CookieOptions
+            {
+                HttpOnly = true,
+                SameSite = SameSiteMode.Lax,
+                Secure = http.Request.IsHttps,
+                MaxAge = MetaStateLifetime,
+                Path = "/marketing/tiktok"
+            });
+            return Results.Redirect(url);
+        }).RequireAuthorization(EditPolicy);
+
+        app.MapGet(TikTokCallbackPath, async (HttpContext http, ITikTokConnectionService svc, ITenantContext tenant,
+            IDataProtectionProvider dp, CancellationToken ct) =>
+        {
+            var q = http.Request.Query;
+            var cookie = http.Request.Cookies[TikTokNonceCookie];
+            http.Response.Cookies.Delete(TikTokNonceCookie, new CookieOptions { Path = "/marketing/tiktok" });
+            if (!string.IsNullOrEmpty(q["error"]))
+            {
+                var motivo = q["error"].ToString() == "access_denied" ? "Cancelaste la autorizacion en TikTok." : "TikTok no autorizo la conexion.";
+                return Results.Redirect(ConexionesUrl(error: motivo));
+            }
+            if (!TryReadState(dp, TikTokPurpose, q["state"], out var stTenant, out var stUser, out var stNonce)
+                || string.IsNullOrEmpty(cookie) || !string.Equals(cookie, stNonce, StringComparison.Ordinal)
+                || tenant.TenantId != stTenant || tenant.UserId != stUser)
+            {
+                return Results.Redirect(ConexionesUrl(error: "La autorizacion de TikTok vencio o no corresponde a esta sesion. Intenta de nuevo."));
+            }
+            var code = q["code"].ToString();
+            if (string.IsNullOrWhiteSpace(code)) { return Results.Redirect(ConexionesUrl(error: "TikTok no devolvio el codigo de autorizacion.")); }
+            var r = await svc.CompletarOAuthAsync(code, TikTokRedirectUri(http), ct);
+            return Results.Redirect(r.Ok ? "/marketing?tab=conexiones&tiktok=ok" : ConexionesUrl(error: r.Error));
+        }).RequireAuthorization(EditPolicy);
     }
+
+    public const string TikTokConnectPath = "/marketing/tiktok/conectar";
+    public const string TikTokCallbackPath = "/marketing/tiktok/callback";
+    private const string TikTokNonceCookie = "mk_tiktok_nonce";
+    private const string TikTokPurpose = "marketing.tiktok.oauth.v1";
+    private const string MetaPurpose = "marketing.meta.oauth.v1";
+
+    /// <summary>Redirect URI que se registra en la app de TikTok (misma que se manda al dialogo y al canje).</summary>
+    public static string TikTokRedirectUri(HttpContext http) => $"{http.Request.Scheme}://{http.Request.Host}{TikTokCallbackPath}";
 
     public const string MetaConnectPath = "/marketing/meta/conectar";
     public const string MetaCallbackPath = "/marketing/meta/callback";
@@ -117,10 +176,13 @@ public static class MarketingEndpoints
         return url;
     }
 
-    private static ITimeLimitedDataProtector Protector(IDataProtectionProvider dp)
-        => dp.CreateProtector("marketing.meta.oauth.v1").ToTimeLimitedDataProtector();
+    private static ITimeLimitedDataProtector Protector(IDataProtectionProvider dp, string purpose = MetaPurpose)
+        => dp.CreateProtector(purpose).ToTimeLimitedDataProtector();
 
     private static bool TryReadState(IDataProtectionProvider dp, string? state, out Guid tenantId, out Guid userId, out string nonce)
+        => TryReadState(dp, MetaPurpose, state, out tenantId, out userId, out nonce);
+
+    private static bool TryReadState(IDataProtectionProvider dp, string purpose, string? state, out Guid tenantId, out Guid userId, out string nonce)
     {
         tenantId = Guid.Empty;
         userId = Guid.Empty;
@@ -128,7 +190,7 @@ public static class MarketingEndpoints
         if (string.IsNullOrWhiteSpace(state) || state.Length > 800) { return false; }
         try
         {
-            var parts = Protector(dp).Unprotect(state).Split('.');
+            var parts = Protector(dp, purpose).Unprotect(state).Split('.');
             if (parts.Length != 3) { return false; }
             nonce = parts[2];
             return Guid.TryParseExact(parts[0], "N", out tenantId) && Guid.TryParseExact(parts[1], "N", out userId) && nonce.Length == 32;

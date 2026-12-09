@@ -2,6 +2,20 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-09 - Libros de indicadores: filtros en acordeon y sin campos montados (rama feat/mcp-terminar-tarea, SIN desplegar)
+
+- Agentes: ECOREX.mcp. Integra/despliega ECOREX.desarrollo con OK del usuario.
+- Problema (reportado por el usuario): en la barra de filtros de la hoja el selector de fecha (tipo + fecha) se montaba
+  sobre el campo vecino (cada campo tenia ancho fijo de 160px) y la barra quitaba espacio a los datos.
+- Hecho: en /analisis (libro) y en el enlace publico /a/{token} los filtros van en un acordeon (<details>) CERRADO por
+  defecto; el resumen muestra 'Filtros' + 'N activos' / 'Sin filtros' (+ '(temporal)' o lo 'Fijado' por quien
+  compartio). Cada campo toma su ancho natural (flex 0 0 auto, inputs de 180px; en celular 100%), asi que ya no se
+  montan. El 'open' lo maneja el navegador, sobrevive a los re-render de Blazor. Al imprimir el enlace se oculta.
+  HojaFiltros.Cuantos() (metodo puro, no se serializa) cuenta los filtros puestos.
+- Verificado en preview local (5270): libro cerrado por defecto, abre, Hace N dias + Aplicar -> '1 activo' y sigue
+  abierto; celular 375px sin montarse; enlace publico cerrado por defecto y abre bien. Build 0 errores.
+- Siguiente: integrar + desplegar (ECOREX.desarrollo, con OK del usuario).
+
 ## 2026-12-08 - Subida de imagenes y videos por la IA: enlace de subida + copiar a la galeria (ADR-0228, rama feat/mcp-terminar-tarea, SIN desplegar)
 
 - Agentes: ECOREX.mcp (sesion MCP de tableros, desarrollo). Integra/despliega ECOREX.desarrollo con OK del usuario.

@@ -68,6 +68,24 @@
         @if (Hoja is { } hoja)
         {
             var fijos = Fijos;
+            var nFiltros = FiltrosActivos.Cuantos();
+            @* Filtros en acordeon, cerrado por defecto: mas vista a los datos en el enlace compartido. *@
+            <details class="ap-filters-acc">
+                <summary class="ap-filters-sum">
+                    <span class="ap-fs-t">Filtros</span>
+                    @if (nFiltros > 0)
+                    {
+                        <span class="ap-fs-badge">@nFiltros @(nFiltros == 1 ? "activo" : "activos")</span>
+                    }
+                    else
+                    {
+                        <span class="ap-fs-none">Sin filtros</span>
+                    }
+                    @if (!fijos.Vacio)
+                    {
+                        <span class="ap-fs-none">Fijado: @Resumen(fijos)</span>
+                    }
+                </summary>
             <div class="ap-filters" aria-label="Filtros de la hoja">
                 <div class="ap-f">
                     <label>Desde</label>
@@ -105,6 +123,7 @@
                     <span class="ap-f-note fijo">Fijado por quien compartio (solo se puede acotar): @Resumen(fijos)</span>
                 }
             </div>
+            </details>
 
             @if (_cruces.Count > 0)
             {

@@ -21,11 +21,29 @@
 .ap-foot { margin-top: 28px; text-align: center; font-size: 12px; color: var(--ink-3); }
 
 /* Filtros temporales de quien abre el enlace (Ola 7c): barra de la hoja y chips de los filtros por clic. */
-.ap-filters {
-    display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; margin: 0 0 14px;
-    padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+/* En acordeon (<details>, cerrado por defecto) para dar mas vista a los datos; cada campo con su ancho
+   natural para que no se monte sobre el vecino. */
+.ap-filters-acc { margin: 0 0 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.ap-filters-sum {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 9px 12px; cursor: pointer;
+    list-style: none; user-select: none; font-size: 13px; color: var(--ink);
 }
-.ap-f { display: flex; flex-direction: column; gap: 4px; min-width: 130px; flex: 0 1 160px; }
+.ap-filters-sum::-webkit-details-marker { display: none; }
+.ap-filters-sum::before {
+    content: ""; width: 7px; height: 7px; border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2);
+    transform: rotate(-45deg); transition: transform .15s ease; margin: 0 4px 0 2px;
+}
+.ap-filters-acc[open] > .ap-filters-sum::before { transform: rotate(45deg); }
+.ap-filters-sum:hover { color: var(--brand); }
+.ap-fs-t { font-weight: 700; }
+.ap-fs-badge { font-size: 11.5px; font-weight: 700; color: var(--on-brand); background: var(--brand); border-radius: 999px; padding: 2px 9px; }
+.ap-fs-none { font-size: 12px; color: var(--ink-3); }
+.ap-filters {
+    display: flex; align-items: flex-end; gap: 12px 14px; flex-wrap: wrap;
+    padding: 10px 12px 12px; border-top: 1px solid var(--line);
+}
+.ap-f { display: flex; flex-direction: column; gap: 4px; min-width: 150px; flex: 0 0 auto; }
+.ap-f > .ap-input { width: 180px; }
 .ap-f label { font-size: 11px; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
 .ap-input {
     width: 100%; box-sizing: border-box; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink);
@@ -72,6 +90,7 @@
     .ap-tab { flex: 0 0 auto; padding: 9px 12px; }
     .ap-filters { padding: 8px; gap: 8px; }
     .ap-f { flex: 1 1 calc(50% - 8px); min-width: 0; }
+    .ap-f > .ap-input { width: 100%; }
     .ap-f-actions { flex-basis: 100%; }
     .ap-grid { gap: 12px; }
     .ap-grid ::deep .aw-card { min-width: 0; max-width: 100%; }
@@ -82,7 +101,7 @@
 /* Imprimir: una hoja limpia, sin botones ni pestanas. */
 @media print {
     .ap-shell { background: #fff; padding: 0; }
-    .ap-head-actions, .ap-tabs, .ap-foot, .ap-filters, .ap-hint, .ap-cruce button, .ap-link { display: none; }
+    .ap-head-actions, .ap-tabs, .ap-foot, .ap-filters-acc, .ap-hint, .ap-cruce button, .ap-link { display: none; }
     .ap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ap-grid ::deep .aw-card { break-inside: avoid; box-shadow: none; }
 }

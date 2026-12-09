@@ -2,6 +2,16 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-09 - v0.16.467 - La reactivacion solo rescata a quien quedo a medias
+
+- **Agentes**: ECOREX.desarrollo. Rama feat/reactivacion-solo-rescate (fac29435). Sin migracion.
+- **Regla (usuario)**: la reactivacion busca SOLO contactos que no llegaron a tarea ni a lead.
+- **Problema**: solo miraba el lead de la conversacion; ANA cierra creando una tarea, asi que a quien ya termino le
+  llegaba "quedamos a mitad de tu solicitud".
+- **Hecho**: AgentReactivacionService omite la conversacion si tiene lead o tarea ligada, o si existe tarea o lead con su
+  mismo telefono (ultimos 10 digitos). Cuenta cualquier estado, tambien cerradas. Texto del panel ajustado.
+- **Pruebas**: Application 2394, SuperAdmin 412, integracion PG 5; build Release y formato OK.
+
 ## 2026-12-09 - v0.16.466 - Responder BAJA retira al cliente de los mensajes automaticos
 
 - **Agentes**: ECOREX.desarrollo. Rama feat/baja-opt-out (9b4ba53b). Sin migracion.

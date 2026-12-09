@@ -145,20 +145,6 @@ public sealed class AgentReactivacionService : IAgentReactivacionService
                 if (conv.WhatsAppLineId is not Guid lineId) { continue; }
                 if (AgentControlCommands.IsBlocked(conv.ContactPhone, blocked)) { continue; }
 
-                // Cierre / asesor humano: si el lead esta cerrado o lo atiende una persona, no reactivar.
-                if (conv.LeadId is Guid leadId)
-                {
-                    var lead = await _db.Leads.AsNoTracking()
-                        .Where(l => l.Id == leadId)
-                        .Select(l => new { l.ArchivedAt, l.Status, l.AssignedToTenantUserId })
-                        .FirstOrDefaultAsync(cancellationToken);
-                    if (lead is not null)
-                    {
-                        if (lead.ArchivedAt is not null || lead.Status != LeadStatus.Open) { continue; }
-                        if (lead.AssignedToTenantUserId is not null) { continue; }   // asesor humano al mando
-                    }
-                }
-
                 // Un paso de flujo espera la respuesta de esta conversacion: no interferir.
                 var ownedByStep = await _db.WorkflowStepHistories.AsNoTracking()
                     .AnyAsync(s => s.PendingWhatsAppConversationId == conv.Id && s.IsCurrent, cancellationToken);
@@ -189,6 +175,10 @@ public sealed class AgentReactivacionService : IAgentReactivacionService
 
                 var phone = Digits(conv.ContactPhone);
                 if (phone.Length == 0) { continue; }
+
+                // SOLO RESCATE: la reactivacion recupera al que quedo a medias. Si el contacto ya llego a tarea o lead
+                // su solicitud esta en manos de un asesor. Va al final porque hace consultas.
+                if (await LlegoATareaOLeadAsync(conv, phone, cancellationToken)) { continue; }
 
                 // Regla de Meta: <=24h texto libre; >24h plantilla (o se OMITE el paso).
                 if (horas <= ServiceWindow.TotalHours)
@@ -239,6 +229,30 @@ public sealed class AgentReactivacionService : IAgentReactivacionService
         // Persistir todo (envios, avances/omisiones de paso, reinicios de estado y bitacora) en una sola vez.
         await _db.SaveChangesAsync(cancellationToken);
         return sentCount;
+    }
+
+    /// <summary>
+    /// True si el contacto ya tiene una tarea o un lead, en cualquier estado: ligados a la conversacion, o con su mismo
+    /// telefono (ultimos 10 digitos), que cubre los creados a mano y los leads del agente, que no guardan la conversacion.
+    /// El sufijo de 4 digitos es solo un prefiltro en BD que tolera numeros guardados con espacios o guiones.
+    /// </summary>
+    private async Task<bool> LlegoATareaOLeadAsync(Conversation conv, string digits, CancellationToken ct)
+    {
+        if (conv.LeadId is not null || conv.CurrentTaskItemId is not null) { return true; }
+        if (await _db.TaskItems.AsNoTracking().AnyAsync(t => t.ConversationId == conv.Id, ct)) { return true; }
+
+        if (digits.Length < 7) { return false; }
+        var sufijo = Last10(digits);
+        var like = "%" + digits[^4..];
+        var tareas = await _db.TaskItems.AsNoTracking()
+            .Where(t => t.RequesterPhone != null && EF.Functions.Like(t.RequesterPhone, like))
+            .Select(t => t.RequesterPhone).Distinct().ToListAsync(ct);
+        if (tareas.Any(p => Last10(Digits(p)) == sufijo)) { return true; }
+
+        var leads = await _db.Leads.AsNoTracking()
+            .Where(l => l.ContactPhone != null && EF.Functions.Like(l.ContactPhone, like))
+            .Select(l => l.ContactPhone).Distinct().ToListAsync(ct);
+        return leads.Any(p => Last10(Digits(p)) == sufijo);
     }
 
     // Registra el saliente + avanza el estado de reactivacion + deja la bitacora del paso enviado.
@@ -309,6 +323,8 @@ public sealed class AgentReactivacionService : IAgentReactivacionService
             ["bot"] = agentName
         };
     }
+
+    private static string Last10(string digits) => digits.Length > 10 ? digits[^10..] : digits;
 
     private static string Digits(string? s) => string.IsNullOrEmpty(s) ? "" : new string(s.Where(char.IsDigit).ToArray());
 }

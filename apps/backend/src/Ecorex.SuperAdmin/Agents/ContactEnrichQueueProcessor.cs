@@ -19,7 +19,7 @@ public interface IContactEnrichQueueProcessor
 /// <summary>
 /// Cola del paso "Completar datos" (ADR-0230). El motor de acciones solo encola (Pending); aqui se toma el mas
 /// antiguo, se marca <see cref="ContactWorkflowRunStatus.Processing"/>, la Colmena busca (via
-/// <see cref="ITerceroContactEnricher"/>) y el run queda Sent / Skipped / Failed con el resumen. Un Processing de mas
+/// <see cref="ITerceroContactEnricher"/>) y el run queda Sent / NoData / Skipped / Failed con el resumen. Un Processing de mas
 /// de <see cref="StaleAfter"/> (el proceso se reinicio a mitad de una busqueda) pasa a Failed para que el motor lo
 /// reintente con la politica normal (espera + tope de intentos).
 /// </summary>

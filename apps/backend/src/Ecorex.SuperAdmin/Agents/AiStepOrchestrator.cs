@@ -21,8 +21,10 @@ public sealed record AiStepContext(
     // contactos lo suben para barrer TODO el listado.
     int ExtractScrollRounds = 4);
 
-/// <summary>Como quedo el paso de IA.</summary>
-public sealed record AiStepOutcome(bool Ok, int Inserted, int Updated, int Deleted, string? Error, int RoundsUsed);
+/// <summary>Como quedo el paso de IA. <paramref name="Conclusive"/> = el agente SI llego a leer la pagina (no hubo
+/// error de navegador, bloqueo ni tope de tiempo): si no guardo filas es porque no habia nada, no por un fallo.</summary>
+public sealed record AiStepOutcome(
+    bool Ok, int Inserted, int Updated, int Deleted, string? Error, int RoundsUsed, bool Conclusive = false);
 
 /// <summary>
 /// Orquesta un paso de IA (modulo 000730, Ola 4, doc 03 s2): un agente de IA maneja el navegador para
@@ -76,6 +78,8 @@ public sealed class AiStepOrchestrator(
         var deadline = DateTimeOffset.UtcNow + TimeSpan.FromSeconds(ctx.MaxSeconds is > 0 ? ctx.MaxSeconds : 90);
         int ins = 0, upd = 0, del = 0, round = 0;
         var saved = false;
+        var pageRead = false;         // la ULTIMA lectura trajo contenido de verdad (ver AiStepOutcome.Conclusive).
+        var timedOut = false;
         var firstStepRetried = false; // A4: reintento unico del primer paso si el modelo no llama ninguna tool.
 
         // El navegador del agente es EFIMERO por orden (abre-ejecuta-cierra, sin estado entre ordenes),
@@ -88,6 +92,7 @@ public sealed class AiStepOrchestrator(
             if (DateTimeOffset.UtcNow >= deadline)
             {
                 log.LogInformation("[IA-PASO] tope de tiempo alcanzado en la ronda {Round}", round);
+                timedOut = true;
                 break;
             }
 
@@ -126,7 +131,7 @@ public sealed class AiStepOrchestrator(
             messages.Add(new AiToolMessage("assistant", completion.Text, completion.ToolCalls));
             foreach (var call in completion.ToolCalls)
             {
-                if (DateTimeOffset.UtcNow >= deadline) { break; }
+                if (DateTimeOffset.UtcNow >= deadline) { timedOut = true; break; }
 
                 string toolResult;
                 if (call.Name == "guardar_filas")
@@ -138,6 +143,7 @@ public sealed class AiStepOrchestrator(
                 else
                 {
                     toolResult = await ExecuteBrowserToolAsync(ctx, session, call.Name, call.ArgumentsJson, ct);
+                    if (call.Name == "leer_html") { pageRead = IsUsefulRead(toolResult); }
                 }
                 messages.Add(new AiToolMessage("tool", toolResult, ToolCallId: call.Id, ToolName: call.Name));
             }
@@ -146,10 +152,27 @@ public sealed class AiStepOrchestrator(
         if (!saved)
         {
             return new AiStepOutcome(false, ins, upd, del,
-                "El paso de IA termino sin guardar filas (tope de pasos/tiempo, o no encontro datos).", round);
+                "El paso de IA termino sin guardar filas (tope de pasos/tiempo, o no encontro datos).", round,
+                Conclusive: pageRead && !timedOut);
         }
-        return new AiStepOutcome(true, ins, upd, del, null, round);
+        return new AiStepOutcome(true, ins, upd, del, null, round, Conclusive: pageRead);
     }
+
+    /// <summary>True si una lectura trajo la pagina: no es error, ni vacio, ni la verificacion antirobots de Google
+    /// (que se lee "bien" pero no dice nada sobre lo buscado).</summary>
+    internal static bool IsUsefulRead(string toolResult)
+    {
+        if (string.IsNullOrWhiteSpace(toolResult)
+            || toolResult.StartsWith("error:", StringComparison.Ordinal)
+            || toolResult.StartsWith("(la pagina no devolvio", StringComparison.Ordinal))
+        {
+            return false;
+        }
+        return !BlockMarks.Any(m => toolResult.Contains(m, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static readonly string[] BlockMarks =
+        { "google.com/sorry", "unusual traffic", "trafico inusual", "tr\u00e1fico inusual" };
 
     // ---- Tools ----
 

@@ -30,6 +30,16 @@ public class TerceroContactEnricherTests
         Assert.Contains("3001234567", phones);
     }
 
+    [Theory]
+    [InlineData("{\"title\":\"Acme - Google Maps\",\"text\":\"Cra 1\"}", true)]
+    [InlineData("error: el navegador no respondio a tiempo.", false)]
+    [InlineData("(la pagina no devolvio contenido legible)", false)]
+    [InlineData("{\"url\":\"https://www.google.com/sorry/index?x=1\"}", false)]
+    [InlineData("Our systems have detected unusual traffic from your computer network", false)]
+    [InlineData("", false)]
+    public void IsUsefulRead_DistingueLeerDeFallarOSerBloqueado(string lectura, bool esperado)
+        => Assert.Equal(esperado, AiStepOrchestrator.IsUsefulRead(lectura));
+
     [Fact]
     public void ReadBaseFicha_LeeSitioYMaps()
     {

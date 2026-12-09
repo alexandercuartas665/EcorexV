@@ -152,6 +152,17 @@ public sealed class ContactWorkflowDispatcher : IContactWorkflowDispatcher
                     if (cancellationToken.IsCancellationRequested) { break; }
                     if (!InWindow(schedule, localDate, localTime, isoDay)) { continue; }
 
+                    // Completar datos (ADR-0230): el motor solo ENCOLA (runs Pending); la Colmena los procesa aparte
+                    // (ContactEnrichWorker), de a uno, para no frenar este barrido con navegaciones de minutos.
+                    // Lleva su propio RepeatEvery/PackageSize (ContactEnrichRules.NewRoom): el DispatchedAtUtc de sus
+                    // runs cambia al procesarlos, asi que no sirve para medir el intervalo de abajo.
+                    if (step.StepType == ContactWorkflowStepType.CompletarDatos)
+                    {
+                        written += await EnqueueEnrichAsync(
+                            tenantId, step.Id, step.ParamsJson, schedule, segment, localDate, nowUtc, cancellationToken);
+                        continue;
+                    }
+
                     // Rate: no volver a correr esta ventana antes de RepeatEvery minutos.
                     if (schedule.RepeatEvery is int every && every > 0)
                     {
@@ -164,15 +175,6 @@ public sealed class ContactWorkflowDispatcher : IContactWorkflowDispatcher
                         {
                             continue;
                         }
-                    }
-
-                    // Completar datos (ADR-0230): el motor solo ENCOLA (runs Pending); la Colmena los procesa aparte
-                    // (ContactEnrichWorker), de a uno, para no frenar este barrido con navegaciones de minutos.
-                    if (step.StepType == ContactWorkflowStepType.CompletarDatos)
-                    {
-                        written += await EnqueueEnrichAsync(
-                            tenantId, step.Id, step.ParamsJson, schedule, segment, localDate, nowUtc, cancellationToken);
-                        continue;
                     }
 
                     // Dedupe: contactos que YA tienen una fila para (paso, ventana, dia). Un Sent nunca se repite;
@@ -785,8 +787,8 @@ public sealed class ContactWorkflowDispatcher : IContactWorkflowDispatcher
     /// Encola en el paso "Completar datos" a las EMPRESAS del segmento a las que les falta el telefono o el correo
     /// pedidos, como runs <see cref="ContactWorkflowRunStatus.Pending"/> (canal "colmena"). A quien ya se le busco
     /// (cualquier dia, cualquier resultado) NO se le vuelve a buscar; solo los Failed (Colmena apagada, IA caida)
-    /// vuelven a la cola en la MISMA fila segun <see cref="ContactWorkflowRetryPolicy"/>. El tamano de la tanda es
-    /// el PackageSize del horario (o <see cref="ContactEnrichRules.DefaultBatch"/>) menos lo que sigue en cola.
+    /// vuelven a la cola en la MISMA fila segun <see cref="ContactWorkflowRetryPolicy"/>. Cuantas nuevas entran lo
+    /// decide <see cref="ContactEnrichRules.NewRoom"/>: un paquete por dia, o uno cada RepeatEvery minutos.
     /// </summary>
     private async Task<int> EnqueueEnrichAsync(
         Guid tenantId, Guid stepId, string? paramsJson, ScheduleRow schedule, List<SegmentContact> segment,
@@ -802,7 +804,17 @@ public sealed class ContactWorkflowDispatcher : IContactWorkflowDispatcher
         // Historial COMPLETO del paso (todos los dias): es la memoria de a quien ya se le busco.
         var history = await _db.ContactWorkflowRuns
             .Where(r => r.ContactWorkflowStepId == stepId)
-            .Select(r => new { r.Id, r.TerceroId, r.Status, r.Attempts, r.DispatchedAtUtc })
+            .Select(r => new
+            {
+                r.Id,
+                r.TerceroId,
+                r.Status,
+                r.Attempts,
+                r.DispatchedAtUtc,
+                r.CreatedAt,
+                r.ContactWorkflowScheduleId,
+                r.WindowDate
+            })
             .ToListAsync(cancellationToken);
         var queued = history.Count(r => r.Status is ContactWorkflowRunStatus.Pending or ContactWorkflowRunStatus.Processing);
         var room = ContactEnrichRules.BatchSize(schedule.PackageSize, queued);
@@ -841,10 +853,13 @@ public sealed class ContactWorkflowDispatcher : IContactWorkflowDispatcher
                 _db.ContactWorkflowRuns.Entry(run).State = EntityState.Detached;
             }
         }
-        room -= written;
-        if (room <= 0) { return written; }
 
-        // 2) Empresas nuevas para este paso (nunca buscadas), en el orden del segmento.
+        // 2) Empresas nuevas para este paso (nunca buscadas), en el orden del segmento, hasta el tope de la ventana.
+        var hoy = history.Where(r => r.ContactWorkflowScheduleId == schedule.Id && r.WindowDate == localDate).ToList();
+        room = ContactEnrichRules.NewRoom(
+            schedule.PackageSize, schedule.RepeatEvery, queued + written, hoy.Count,
+            hoy.Count > 0 ? hoy.Max(r => r.CreatedAt) : null, nowUtc);
+        if (room <= 0) { return written; }
         var seen = history.Select(r => r.TerceroId).ToHashSet();
         var added = new List<ContactWorkflowRun>();
         foreach (var c in segment.Where(c => needing.ContainsKey(c.Id) && !seen.Contains(c.Id)).Take(room))
@@ -858,6 +873,7 @@ public sealed class ContactWorkflowDispatcher : IContactWorkflowDispatcher
                 TerceroId = c.Id,
                 WindowDate = localDate,
                 DispatchedAtUtc = nowUtc,
+                CreatedAt = nowUtc, // base del "Repetir cada" (DispatchedAtUtc cambia al procesar)
                 Status = ContactWorkflowRunStatus.Pending,
                 Channel = ContactEnrichChannel.Name,
                 Attempts = 1

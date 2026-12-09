@@ -1,5 +1,6 @@
 using Ecorex.Application.Gestor;
 using Ecorex.Application.Tenancy;
+using Ecorex.Domain.Enums;
 using Xunit;
 
 namespace Ecorex.Application.Tests;
@@ -34,6 +35,32 @@ public class ContactEnrichRulesTests
     [InlineData(500, 0, ContactEnrichRules.HardBatch)]
     public void BatchSize_DescuentaLoQueSigueEnCola(int? package, int queued, int esperado)
         => Assert.Equal(esperado, ContactEnrichRules.BatchSize(package, queued));
+
+    private static readonly DateTimeOffset Ahora = new(2026, 12, 9, 12, 0, 0, TimeSpan.Zero);
+
+    [Theory]
+    [InlineData(5, 0, 0, 5)]    // nada encolado hoy
+    [InlineData(5, 0, 5, 0)]    // ya se encolo el paquete de hoy: NO se rellena aunque la cola este vacia
+    [InlineData(5, 2, 3, 2)]    // faltan 2 del dia
+    [InlineData(null, 0, ContactEnrichRules.DefaultBatch, 0)]
+    public void NewRoom_SinRepetir_ElPaqueteEsElTopeDelDia(int? package, int queued, int hoy, int esperado)
+        => Assert.Equal(esperado, ContactEnrichRules.NewRoom(package, null, queued, hoy, Ahora.AddHours(-1), Ahora));
+
+    [Theory]
+    [InlineData(59, 0)]   // aun no pasa el intervalo
+    [InlineData(60, 5)]   // otro paquete
+    public void NewRoom_ConRepetir_EncolaOtroPaqueteCadaIntervalo(int minutos, int esperado)
+        => Assert.Equal(esperado, ContactEnrichRules.NewRoom(5, 60, 0, 5, Ahora.AddMinutes(-minutos), Ahora));
+
+    [Fact]
+    public void StatusLabel_DistingueEncontradoDeSinDatos()
+    {
+        Assert.Equal("Encontrado", ContactEnrichRules.StatusLabel(ContactWorkflowRunStatus.Sent));
+        Assert.Equal("Sin datos", ContactEnrichRules.StatusLabel(ContactWorkflowRunStatus.NoData));
+        Assert.Equal("En cola", ContactEnrichRules.StatusLabel(ContactWorkflowRunStatus.Pending));
+        Assert.Equal("Buscando", ContactEnrichRules.StatusLabel(ContactWorkflowRunStatus.Processing));
+        Assert.Equal("Fallo", ContactEnrichRules.StatusLabel(ContactWorkflowRunStatus.Failed));
+    }
 
     [Theory]
     [InlineData("CLINICA DENTAL SONRISA S.A.S.", "Clinica Dental Sonrisa", true)]

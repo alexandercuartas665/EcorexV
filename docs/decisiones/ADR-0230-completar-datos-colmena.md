@@ -15,7 +15,14 @@
 3. **El motor solo ENCOLA** (runs `Pending`, canal `colmena`). Una busqueda tarda 1-3 minutos, asi que la hace
    aparte el worker `ContactEnrichWorker` (cada 30 s, de una en una por tenant, 2 por ciclo) para no frenar los
    envios de correo/WhatsApp del motor. Estado nuevo `ContactWorkflowRunStatus.Processing = 4` ("Buscando").
-   - Tamano de paquete de la ventana = cuantas hay en cola a la vez (10 por defecto, tope 50).
+   - Tamano de paquete de la ventana = maximo de empresas por DIA (10 por defecto, tope 50). Con "Repetir cada"
+     N minutos se encola otro paquete cada N minutos, medidos desde que se encolo el anterior
+     (`ContactEnrichRules.NewRoom`). [Ajuste 2026-12-09: antes solo limitaba la cola y se rellenaba sin fin.]
+   - "No encontro" no es "fallo": si el agente leyo Maps y no habia ficha o dato, el run queda `NoData = 5`
+     ("Sin datos", final, no se reintenta). `Failed` es solo lo tecnico (Colmena apagada, IA caida, tiempo agotado o
+     verificacion antirobots de Google). Lo decide `AiStepOutcome.Conclusive`. [Ajuste 2026-12-09.]
+   - En el disenador los runs de este paso dicen En cola / Buscando / Encontrado / Sin datos / Fallo / Omitido
+     (`ContactEnrichRules.StatusLabel`), no "Enviado". [Ajuste 2026-12-09.]
    - A cada empresa se le busca UNA vez por paso (dedupe por historial completo, no por dia). Un fallo tecnico
      (Colmena apagada, IA caida) se reintenta con la politica normal (15 min, maximo 3 intentos). Una busqueda
      colgada mas de 15 min pasa a Fallida y entra a esa misma politica.

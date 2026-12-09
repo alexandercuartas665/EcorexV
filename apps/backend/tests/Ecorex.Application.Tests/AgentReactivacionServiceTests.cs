@@ -28,6 +28,7 @@ public class AgentReactivacionServiceTests
         public DbSet<Message> Messages => Set<Message>();
         public DbSet<TenantBlockedNumber> TenantBlockedNumbers => Set<TenantBlockedNumber>();
         public DbSet<Lead> Leads => Set<Lead>();
+        public DbSet<TaskItem> TaskItems => Set<TaskItem>();
         public DbSet<WorkflowStepHistory> WorkflowStepHistories => Set<WorkflowStepHistory>();
         public DbSet<AiAgentRunLog> AiAgentRunLogs => Set<AiAgentRunLog>();
         public DbSet<Tenant> Tenants => Set<Tenant>();
@@ -37,6 +38,13 @@ public class AgentReactivacionServiceTests
             b.Entity<Message>(e => e.Ignore(x => x.Conversation));
             b.Entity<AiAgentLineBinding>(e => { e.Ignore(x => x.Agent); e.Ignore(x => x.WhatsAppLine); });
             b.Entity<Lead>(e => e.Ignore(x => x.Stage));
+            b.Entity<TaskItem>(e =>
+            {
+                e.Ignore(x => x.ActivityType); e.Ignore(x => x.Subcategoria); e.Ignore(x => x.Entidad);
+                e.Ignore(x => x.Tercero); e.Ignore(x => x.AssigneeTenantUser); e.Ignore(x => x.Board);
+                e.Ignore(x => x.Column); e.Ignore(x => x.Project); e.Ignore(x => x.Milestone);
+                e.Ignore(x => x.WorkflowInstance); e.Ignore(x => x.Parent); e.Ignore(x => x.SourceTask);
+            });
             b.Entity<WorkflowStepHistory>(e => { e.Ignore(x => x.Instance); e.Ignore(x => x.Node); });
         }
     }
@@ -219,7 +227,7 @@ public class AgentReactivacionServiceTests
         public DbSet<ProjectMilestone> ProjectMilestones => throw new NotSupportedException();
         public DbSet<ProjectBudgetItem> ProjectBudgetItems => throw new NotSupportedException();
         public DbSet<ProjectDofa> ProjectDofas => throw new NotSupportedException();
-        public DbSet<TaskItem> TaskItems => throw new NotSupportedException();
+        public DbSet<TaskItem> TaskItems => inner.TaskItems;
         public DbSet<TaskItemTag> TaskItemTags => throw new NotSupportedException();
         public DbSet<TaskItemTagAssignment> TaskItemTagAssignments => throw new NotSupportedException();
         public DbSet<TaskBoardColumnTag> TaskBoardColumnTags => throw new NotSupportedException();
@@ -644,6 +652,64 @@ public class AgentReactivacionServiceTests
         Assert.Equal(0, sent);
         Assert.Empty(conn.TextSends);
         Assert.Empty(sender.TemplateSends);
+    }
+
+    // ---- Solo rescate: quien ya llego a tarea o lead no recibe nada ----
+
+    private static async Task<(int Sent, InnerDb Inner, FakeConnector Conn)> RunRescate(Action<InnerDb, Conversation> seed)
+    {
+        var now = DateTimeOffset.UtcNow;
+        var (svc, inner, conn, _) = NewService(now);
+        var agentId = SeedAgent(inner, Cfg(new AgentReactivacionPaso(4, "Sigues ahi?")));
+        var conv = SeedConversation(inner, SeedLine(inner, agentId), phone: "573001112233");
+        SeedInbound(inner, conv.Id, now.AddHours(-5));
+        seed(inner, conv);
+        inner.SaveChanges();
+        return (await svc.RunTenantAsync(), inner, conn);
+    }
+
+    private static TaskItem Tarea(Guid? convId = null, string? phone = null, TaskItemStatus status = TaskItemStatus.Active)
+        => new() { TenantId = Tenant, Number = "T1", Title = "Lead", ConversationId = convId, RequesterPhone = phone, Status = status };
+
+    private static void AssertNoEscribe((int Sent, InnerDb Inner, FakeConnector Conn) r)
+    {
+        Assert.Equal(0, r.Sent);
+        Assert.Empty(r.Conn.TextSends);
+        Assert.Equal(0, r.Inner.Conversations.Single().ReactivacionUltimoPaso);
+    }
+
+    [Theory]
+    [InlineData(TaskItemStatus.Active)]
+    [InlineData(TaskItemStatus.Closed)]
+    public async Task Con_tarea_de_la_conversacion_no_envia(TaskItemStatus status)
+        => AssertNoEscribe(await RunRescate((db, c) => db.TaskItems.Add(Tarea(c.Id, status: status))));
+
+    [Theory]
+    [InlineData("3001112233")]
+    [InlineData("+57 300 111 2233")]
+    public async Task Con_tarea_o_lead_de_su_telefono_no_envia(string phone)
+    {
+        AssertNoEscribe(await RunRescate((db, _) => db.TaskItems.Add(Tarea(phone: phone))));
+        AssertNoEscribe(await RunRescate((db, _) => db.Leads.Add(new Lead { TenantId = Tenant, ContactName = "C", ContactPhone = phone })));
+    }
+
+    [Fact]
+    public async Task Con_lead_abierto_no_envia()
+    {
+        var lead = new Lead { TenantId = Tenant, ContactName = "Cliente", Status = LeadStatus.Open };
+        AssertNoEscribe(await RunRescate((db, c) => { db.Leads.Add(lead); c.LeadId = lead.Id; }));
+    }
+
+    [Fact]
+    public async Task Tarea_o_lead_de_otro_contacto_si_rescata()
+    {
+        var r = await RunRescate((db, _) =>
+        {
+            db.TaskItems.Add(Tarea(Guid.NewGuid(), "3109992233"));   // mismos 4 ultimos digitos, otro numero
+            db.Leads.Add(new Lead { TenantId = Tenant, ContactName = "Otro", ContactPhone = "3109992233" });
+        });
+        Assert.Equal(1, r.Sent);
+        Assert.Single(r.Conn.TextSends);
     }
 
     [Fact]

@@ -65,6 +65,35 @@ public abstract class AgentOptOutTestsBase
         Assert.Equal(0, await ctx.TenantBlockedNumbers.CountAsync());
     }
 
+    /// <summary>
+    /// La reactivacion solo rescata a quien no llego a tarea ni lead. El lead guarda el telefono con formato y sin
+    /// conversacion: recorre todas las consultas de la regla. Conector en null: si intentara enviar, la prueba revienta.
+    /// </summary>
+    [Fact]
+    public async Task Reactivacion_no_escribe_a_quien_ya_tiene_lead()
+    {
+        var s = await SeedAsync(reactivacion: true, outbound: "Hola");
+        await using var ctx = _fixture.CreateContext(s.TenantId);
+        var conv = await ctx.Conversations.SingleAsync();
+        ctx.Messages.Add(new Message
+        {
+            TenantId = s.TenantId,
+            ConversationId = conv.Id,
+            Direction = MessageDirection.Inbound,
+            Body = "Quiero cotizar",
+            MessageType = "text",
+            SentAt = DateTimeOffset.UtcNow.AddHours(-5)
+        });
+        var stage = new PipelineStage { TenantId = s.TenantId, Name = "LEAD" };
+        ctx.PipelineStages.Add(stage);
+        ctx.Leads.Add(new Lead { TenantId = s.TenantId, ContactName = "Cliente", ContactPhone = "+57 300 123 4567", StageId = stage.Id });
+        await ctx.SaveChangesAsync();
+
+        var svc = new AgentReactivacionService(ctx, null!, null!, null!, TimeProvider.System);
+        Assert.Equal(0, await svc.RunTenantAsync());
+        Assert.Equal(0, conv.ReactivacionUltimoPaso);
+    }
+
     private sealed record Seed(Guid TenantId, Guid LineId);
 
     private async Task<Seed> SeedAsync(bool reactivacion, string? outbound)

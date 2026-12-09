@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using Ecorex.Application.Tenancy;
+using Ecorex.Domain.Enums;
 
 namespace Ecorex.Application.Gestor;
 
@@ -18,18 +19,46 @@ public static class ContactEnrichChannel
 /// </summary>
 public static class ContactEnrichRules
 {
-    /// <summary>Encolados por ventana si el horario no fija PackageSize. Cada uno es 1-3 min de Colmena.</summary>
+    /// <summary>Empresas por paquete si el horario no fija PackageSize. Cada una es 1-3 min de Colmena.</summary>
     public const int DefaultBatch = 10;
 
-    /// <summary>Tope duro por ventana aunque el horario pida mas (la cola se procesa de a uno).</summary>
+    /// <summary>Tope duro por paquete aunque el horario pida mas (la cola se procesa de a uno).</summary>
     public const int HardBatch = 50;
 
-    /// <summary>Cuantos se encolan en esta ventana: PackageSize (o el default) menos lo que sigue en cola.</summary>
+    /// <summary>Tamano del paquete: PackageSize del horario (hasta <see cref="HardBatch"/>) o el default.</summary>
+    public static int PackageCap(int? packageSize)
+        => packageSize is int ps && ps > 0 ? Math.Min(ps, HardBatch) : DefaultBatch;
+
+    /// <summary>Espacio en la cola: el paquete menos lo que sigue en cola.</summary>
     public static int BatchSize(int? packageSize, int alreadyQueued)
+        => Math.Max(0, PackageCap(packageSize) - Math.Max(0, alreadyQueued));
+
+    /// <summary>
+    /// Cuantas empresas NUEVAS se pueden encolar ahora en una ventana. Sin "Repetir cada" el paquete es el tope del
+    /// DIA: una vez encolado no se rellena, aunque la cola se vacie. Con "Repetir cada" N minutos se encola otro
+    /// paquete cuando pasaron N minutos desde el anterior (el desfase se mide al ENCOLAR, no al procesar).
+    /// </summary>
+    public static int NewRoom(int? packageSize, int? repeatEvery, int queued, int enqueuedToday,
+        DateTimeOffset? lastEnqueuedUtc, DateTimeOffset nowUtc)
     {
-        var cap = packageSize is int ps && ps > 0 ? Math.Min(ps, HardBatch) : DefaultBatch;
-        return Math.Max(0, cap - Math.Max(0, alreadyQueued));
+        var room = BatchSize(packageSize, queued);
+        if (repeatEvery is int every && every > 0)
+        {
+            return lastEnqueuedUtc is DateTimeOffset last && nowUtc - last < TimeSpan.FromMinutes(every) ? 0 : room;
+        }
+        return Math.Min(room, Math.Max(0, PackageCap(packageSize) - Math.Max(0, enqueuedToday)));
     }
+
+    /// <summary>Estado de un run del canal colmena en palabras del usuario (aqui no se "envia" nada).</summary>
+    public static string StatusLabel(ContactWorkflowRunStatus status) => status switch
+    {
+        ContactWorkflowRunStatus.Sent => "Encontrado",
+        ContactWorkflowRunStatus.NoData => "Sin datos",
+        ContactWorkflowRunStatus.Processing => "Buscando",
+        ContactWorkflowRunStatus.Failed => "Fallo",
+        ContactWorkflowRunStatus.Skipped => "Omitido",
+        _ => "En cola"
+    };
 
     /// <summary>True si el tercero es una EMPRESA y le falta alguno de los datos que el paso busca.</summary>
     public static bool NeedsData(bool esEmpresa, string? telefono, string? email, ContactWorkflowEnrichParams p)

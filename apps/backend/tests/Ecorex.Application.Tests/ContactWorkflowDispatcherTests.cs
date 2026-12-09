@@ -839,7 +839,7 @@ public class ContactWorkflowDispatcherTests
     // ---- Completar datos (ADR-0230): el motor solo ENCOLA empresas sin telefono/correo ----
 
     private static (ContactWorkflowDispatcher Dispatcher, InnerDb Inner, Guid StepId, Dictionary<string, Guid> Ids) BuildEnrich(
-        string? paramsJson, int? packageSize = null)
+        string? paramsJson, int? packageSize = null, int? repeatEvery = null)
     {
         var inner = new InnerDb(new DbContextOptionsBuilder<InnerDb>()
             .UseInMemoryDatabase("cwd-enrich-" + Guid.NewGuid()).Options);
@@ -878,7 +878,8 @@ public class ContactWorkflowDispatcherTests
             StartTime = new TimeOnly(0, 0),
             EndTime = new TimeOnly(23, 59),
             ActiveDays = AllDays,
-            PackageSize = packageSize
+            PackageSize = packageSize,
+            RepeatEvery = repeatEvery
         });
         inner.SaveChanges();
 
@@ -913,7 +914,7 @@ public class ContactWorkflowDispatcherTests
     }
 
     [Fact]
-    public async Task CompletarDatos_respeta_el_paquete_y_espera_que_se_vacie_la_cola()
+    public async Task CompletarDatos_el_paquete_es_el_tope_del_dia()
     {
         var now = new DateTimeOffset(2026, 12, 9, 12, 0, 0, TimeSpan.Zero);
         var (dispatcher, inner, _, _) = BuildEnrich(EnrichParams, packageSize: 1);
@@ -923,8 +924,43 @@ public class ContactWorkflowDispatcherTests
         Assert.Equal(0, await dispatcher.RunDueForTenantAsync(now.AddMinutes(1)));
         foreach (var r in await inner.ContactWorkflowRuns.ToListAsync()) { r.Status = ContactWorkflowRunStatus.Sent; }
         await inner.SaveChangesAsync();
-        Assert.Equal(1, await dispatcher.RunDueForTenantAsync(now.AddMinutes(2)));
+        // Ya se proceso, pero el paquete del dia se gasto: la cola NO se rellena hasta manana.
+        Assert.Equal(0, await dispatcher.RunDueForTenantAsync(now.AddMinutes(2)));
+        Assert.Equal(0, await dispatcher.RunDueForTenantAsync(now.AddHours(5)));
+        Assert.Equal(1, await dispatcher.RunDueForTenantAsync(now.AddDays(1)));
         Assert.Equal(2, await inner.ContactWorkflowRuns.CountAsync());
+    }
+
+    [Fact]
+    public async Task CompletarDatos_con_Repetir_cada_encola_otro_paquete_al_cumplirse_el_intervalo()
+    {
+        var now = new DateTimeOffset(2026, 12, 9, 12, 0, 0, TimeSpan.Zero);
+        var (dispatcher, inner, _, _) = BuildEnrich(EnrichParams, packageSize: 1, repeatEvery: 60);
+
+        Assert.Equal(1, await dispatcher.RunDueForTenantAsync(now));
+        // El procesador la toma 30 min despues (DispatchedAtUtc cambia): el intervalo se mide desde que se ENCOLO.
+        foreach (var r in await inner.ContactWorkflowRuns.ToListAsync())
+        {
+            r.Status = ContactWorkflowRunStatus.NoData;
+            r.DispatchedAtUtc = now.AddMinutes(30);
+        }
+        await inner.SaveChangesAsync();
+        Assert.Equal(0, await dispatcher.RunDueForTenantAsync(now.AddMinutes(45)));
+        Assert.Equal(1, await dispatcher.RunDueForTenantAsync(now.AddMinutes(60)));
+        Assert.Equal(2, await inner.ContactWorkflowRuns.CountAsync());
+    }
+
+    [Fact]
+    public async Task CompletarDatos_sin_datos_no_se_reintenta()
+    {
+        var now = new DateTimeOffset(2026, 12, 9, 12, 0, 0, TimeSpan.Zero);
+        var (dispatcher, inner, _, _) = BuildEnrich(EnrichParams);
+        await dispatcher.RunDueForTenantAsync(now);
+        foreach (var r in await inner.ContactWorkflowRuns.ToListAsync()) { r.Status = ContactWorkflowRunStatus.NoData; }
+        await inner.SaveChangesAsync();
+
+        Assert.Equal(0, await dispatcher.RunDueForTenantAsync(now.AddMinutes(30)));
+        Assert.Equal(0, await dispatcher.RunDueForTenantAsync(now.AddDays(1)));
     }
 
     [Fact]

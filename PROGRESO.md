@@ -2,6 +2,19 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-09 - v0.16.468 - Completar datos (ADR-0230): tope real, "Sin datos" y etiquetas (rama fix/completar-datos-ajustes, d19595e8)
+
+- Agentes: sesion contactos (pedido del usuario tras la primera prueba real en prod, BITCODE: 5 empresas, 2 con
+  telefono, 2 sin datos, 1 "Fallo" que en realidad era una empresa sin ficha).
+- Hecho: (1) el paquete de la ventana es el tope del DIA; con "Repetir cada" entra otro paquete cada N minutos
+  (antes la cola se rellenaba hasta acabar el filtro). (2) Estado nuevo `ContactWorkflowRunStatus.NoData = 5`: la
+  empresa sin ficha o sin dato queda "Sin datos" y no se reintenta; "Fallo" queda solo para lo tecnico, incluida la
+  verificacion antirobots de Google. (3) El disenador dice En cola / Buscando / Encontrado / Sin datos en vez de
+  "Enviado".
+- Puerta (por area, SIN migracion): build Release OK, dotnet format OK, Application 2377/2377, SuperAdmin 418/418,
+  Integration PG `ContactEnrichQueue` 4/4 (SQL Server en CI). UI del disenador sin probar en navegador.
+- Siguiente: deploy con OK del usuario; luego corrida de ~50 empresas en BITCODE.
+
 ## 2026-12-09 - v0.16.467 - La reactivacion solo rescata a quien quedo a medias
 
 - **Agentes**: ECOREX.desarrollo. Rama feat/reactivacion-solo-rescate (fac29435). Sin migracion.

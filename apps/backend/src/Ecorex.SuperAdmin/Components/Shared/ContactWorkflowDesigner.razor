@@ -396,8 +396,8 @@
                                         Solo EMPRESAS del filtro a las que les falte el dato. La Colmena abre su ficha de Google Maps
                                         (nombre + ciudad) y el servidor lee su sitio web; el dato se escribe directo y SOLO si el campo esta
                                         vacio (nunca se pisa), con una nota en la bitacora del contacto. A cada empresa se le busca una sola vez.
-                                        Cada busqueda tarda 1-3 min: "Tamano de paquete" de la ventana = cuantas se encolan por ventana (10 si
-                                        lo dejas vacio). Tip: crea el filtro con "Naturaleza = Empresa" y "Telefono vacio".
+                                        Cada busqueda tarda 1-3 min. "Tam. paquete" de la ventana = maximo de empresas por DIA (10 si lo dejas
+                                        vacio, hasta 50); si llenas "Repetir cada", se encola otro paquete cada esos minutos. Tip: crea el filtro con "Naturaleza = Empresa" y "Telefono vacio".
                                     </span>
                                 </div>
                             }
@@ -536,7 +536,7 @@
                                                 <td class="nowrap">@r.FechaLocal.ToString("dd/MM HH:mm")</td>
                                                 <td>@r.Contacto</td>
                                                 <td>@r.Paso <span class="cw-runs-ch">@r.Canal</span></td>
-                                                <td><span class="cw-run-st @RunCss(r.Estado)">@RunLabel(r.Estado)</span>@if (r.Intentos > 1) { <span class="cw-runs-ch">x@(r.Intentos)</span> }</td>
+                                                <td><span class="cw-run-st @RunCss(r.Estado)">@RunLabel(r)</span>@if (r.Intentos > 1) { <span class="cw-runs-ch">x@(r.Intentos)</span> }</td>
                                                 <td>
                                                     @if (r.Llamada is { } ll)
                                                     {
@@ -1088,13 +1088,15 @@
         finally { _runsBusy = false; }
     }
 
+    private static string RunLabel(ContactWorkflowRunDto r) => r.Canal == ContactEnrichChannel.Name
+        ? ContactEnrichRules.StatusLabel(r.Estado) // Completar datos (ADR-0230): aqui no se "envia" nada.
+        : RunLabel(r.Estado);
+
     private static string RunLabel(ContactWorkflowRunStatus st) => st switch
     {
         ContactWorkflowRunStatus.Sent => "Enviado",
         ContactWorkflowRunStatus.Failed => "Fallo",
         ContactWorkflowRunStatus.Skipped => "Omitido",
-        // Completar datos (ADR-0230): la Colmena esta buscando esta empresa ahora mismo.
-        ContactWorkflowRunStatus.Processing => "Buscando",
         _ => "Pendiente"
     };
 
@@ -1102,6 +1104,7 @@
     {
         ContactWorkflowRunStatus.Sent => "ok",
         ContactWorkflowRunStatus.Failed => "err",
+        ContactWorkflowRunStatus.NoData => "mute",
         _ => "warn"
     };
 

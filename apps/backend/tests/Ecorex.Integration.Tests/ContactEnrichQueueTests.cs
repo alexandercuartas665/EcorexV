@@ -82,8 +82,24 @@ public abstract class ContactEnrichQueueTestsBase
         Assert.Null(t.Email);
         Assert.False(await ctx.TerceroNotas.AnyAsync(n => n.TerceroId == seed.TerceroId));
         var run = await ctx.ContactWorkflowRuns.SingleAsync(r => r.Id == seed.RunId);
-        Assert.Equal(ContactWorkflowRunStatus.Sent, run.Status);
+        Assert.Equal(ContactWorkflowRunStatus.NoData, run.Status);
         Assert.Contains("no coincide", run.ExternalRef);
+    }
+
+    [Fact]
+    public async Task Empresa_sin_ficha_queda_Sin_datos_y_no_Fallo()
+    {
+        // El agente leyo Maps bien pero no habia ficha: termina sin filas (Ok=false) y CONCLUYENTE.
+        var seed = await SeedAsync("Taller Los Pinos", telefono: null, email: null, fichas: null);
+        var sinFicha = new FakeOrchestrator(row: null, ok: false, error: "termino sin guardar filas", conclusive: true);
+
+        await ProcessAsync(seed.TenantId, sinFicha, new FakeFetcher(new()), DateTimeOffset.UtcNow);
+
+        await using var ctx = _fixture.CreateContext(seed.TenantId);
+        var run = await ctx.ContactWorkflowRuns.SingleAsync(r => r.Id == seed.RunId);
+        Assert.Equal(ContactWorkflowRunStatus.NoData, run.Status);
+        Assert.Contains("No se encontro la ficha", run.ExternalRef);
+        Assert.Null(run.Error);
     }
 
     [Fact]
@@ -207,7 +223,7 @@ public abstract class ContactEnrichQueueTestsBase
     }
 
     /// <summary>Colmena + IA simuladas: entregan la fila al sumidero como lo haria 'guardar_filas'.</summary>
-    private sealed class FakeOrchestrator(Dictionary<string, string?>? row, bool ok = true, string? error = null) : IAiStepOrchestrator
+    private sealed class FakeOrchestrator(Dictionary<string, string?>? row, bool ok = true, string? error = null, bool conclusive = false) : IAiStepOrchestrator
     {
         public AiStepContext? Last { get; private set; }
 
@@ -218,7 +234,7 @@ public abstract class ContactEnrichQueueTestsBase
             {
                 await ctx.SinkOverride.IngestAsync(Guid.Empty, ctx.TenantId, null, new[] { (IReadOnlyDictionary<string, string?>)row }, ct);
             }
-            return new AiStepOutcome(ok, 0, row is null ? 0 : 1, 0, error, 1);
+            return new AiStepOutcome(ok, 0, row is null ? 0 : 1, 0, error, 1, conclusive);
         }
     }
 

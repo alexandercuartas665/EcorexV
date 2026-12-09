@@ -62,7 +62,7 @@ public sealed class TerceroContactEnricher(
 
         var needTel = p.Telefono && string.IsNullOrWhiteSpace(t.Telefono);
         var needMail = p.Correo && string.IsNullOrWhiteSpace(t.Email);
-        if (!needTel && !needMail) { return new(ContactWorkflowRunStatus.Sent, "Ya tenia los datos.", null); }
+        if (!needTel && !needMail) { return new(ContactWorkflowRunStatus.Skipped, null, "Ya tenia los datos."); }
 
         if (string.IsNullOrWhiteSpace(p.ClientId) || p.AgenteId is not Guid agentId)
         {
@@ -123,10 +123,12 @@ public sealed class TerceroContactEnricher(
             ? mapsMail ?? ContactSearchRunner.RankEmailsByOwnDomain(ContactSearchRunner.DistinctKeep(webMails), sitio ?? string.Empty).FirstOrDefault()
             : null;
 
-        // Sin ficha util y sin nada que escribir: si la Colmena fallo, es un fallo TECNICO (se reintenta).
-        if (tel is null && mail is null && !outcome.Ok && sink.Row is null)
+        // Sin fila y sin nada que escribir: si el agente NO alcanzo a leer Maps (Colmena apagada, bloqueo, tiempo) es un
+        // fallo TECNICO y se reintenta; si si lo leyo, es que la empresa no tiene ficha (Sin datos, mas abajo).
+        if (tel is null && mail is null && sink.Row is null && !outcome.Conclusive)
         {
-            return Fail("La Colmena no pudo leer Google Maps: " + (outcome.Error ?? "sin motivo"));
+            return Fail("La Colmena no pudo leer Google Maps: "
+                + (outcome.Error ?? "la pagina no cargo o Google pidio una verificacion."));
         }
 
         // 3) Escritura: solo lo vacio; ficha base y nota en el MISMO SaveChanges (transaccional).
@@ -163,13 +165,15 @@ public sealed class TerceroContactEnricher(
         {
             detail = descartada is not null
                 ? $"La ficha de Maps (\"{Clip(descartada, 60)}\") no coincide con el nombre: no se escribio nada."
-                : "No se encontraron datos nuevos en Google Maps ni en el sitio web.";
+                : sink.Row is null
+                    ? "No se encontro la ficha de la empresa en Google Maps."
+                    : "No se encontraron datos nuevos en Google Maps ni en el sitio web.";
         }
 
         if (partes.Count > 0 || fichaCambio) { await db.SaveChangesAsync(ct); }
 
         log.LogInformation("[COMPLETAR-DATOS] tercero={TerceroId} resultado=\"{Detail}\"", t.Id, detail);
-        return new(ContactWorkflowRunStatus.Sent, Clip(detail, 200), null);
+        return new(partes.Count > 0 ? ContactWorkflowRunStatus.Sent : ContactWorkflowRunStatus.NoData, Clip(detail, 200), null);
     }
 
     private static ContactEnrichOutcome Fail(string error) => new(ContactWorkflowRunStatus.Failed, null, Clip(error, 600));

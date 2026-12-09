@@ -22,5 +22,9 @@ public enum ContactWorkflowRunStatus
 
     /// <summary>En curso (ADR-0230): el procesador de "Completar datos" tomo el run Pending y la Colmena esta
     /// buscando. Si queda colgado (reinicio del proceso) se pasa a Failed y se reintenta segun la politica.</summary>
-    Processing = 4
+    Processing = 4,
+
+    /// <summary>La busqueda de "Completar datos" (ADR-0230) termino bien pero NO hallo nada que escribir (la empresa no
+    /// tiene ficha, no publica el dato, o la ficha es de otra). Es final: no se reintenta.</summary>
+    NoData = 5
 }

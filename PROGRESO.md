@@ -2,6 +2,20 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-09 - v0.16.466 - Responder BAJA retira al cliente de los mensajes automaticos
+
+- **Agentes**: ECOREX.desarrollo. Rama feat/baja-opt-out (9b4ba53b). Sin migracion.
+- **Problema**: los mensajes de ANA (SOLDARCO) ofrecen "responde BAJA", pero nada atendia la palabra; ademas contaba como
+  respuesta nueva y reiniciaba la secuencia de reactivacion (a las 4 h el cliente recibia otro mensaje).
+- **Hecho**: la ingesta (ChatIngestService) agrega el numero a la lista negra del tenant en la misma transaccion del
+  mensaje y deja nota en la bitacora del agente; el agente confirma UNA vez, sin modelo. Reglas puras en AgentOptOut.
+- **Decision**: solo cuenta si el mensaje entero es la peticion, hay agente conectado a la linea y se le ofrecio la baja
+  (reactivacion encendida o un saliente con la palabra BAJA en mayusculas); no aplica si un paso de flujo espera la
+  respuesta. Asi "baja" como prioridad no bloquea a nadie. Para deshacerlo se quita de la lista negra.
+- **Pruebas**: Application 2388, SuperAdmin 412, integracion PG de ingesta/baja 4; build Release y formato OK.
+- **Pendiente**: la reactivacion tambien escribe a quien ya termino su solicitud (las conversaciones de ANA no tienen
+  lead, que es lo unico que la detiene). Campanas y mensajes de flujos no consultan la lista negra.
+
 ## 2026-12-09 - v0.16.465 - Agentes: ventana horaria en la reactivacion (integrado al tronco, SIN desplegar)
 
 - Agentes: ECOREX.desarrollo (pedido por ECOREX.agentes.sol). Rama feat/reactivacion-horario (d2df3be3).

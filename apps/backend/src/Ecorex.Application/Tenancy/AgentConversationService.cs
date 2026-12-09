@@ -63,15 +63,22 @@ public sealed class AgentConversationService : IAgentConversationService
         var agent = await _db.AiAgents.AsNoTracking().FirstOrDefaultAsync(a => a.Id == binding.AgentId && a.IsActive, cancellationToken);
         if (agent is null) { return; }
 
+        // LISTA NEGRA: si el numero del contacto esta bloqueado por el tenant, ningun agente lo atiende. Si el bloqueo
+        // es por BAJA se confirma una sola vez. Va antes de la pausa por cupo: la confirmacion no usa el modelo.
+        var blocked = await _db.TenantBlockedNumbers.AsNoTracking()
+            .Select(b => new { b.Phone, b.Note }).ToListAsync(cancellationToken);
+        if (AgentControlCommands.IsBlocked(conv.ContactPhone, blocked.Select(b => b.Phone)))
+        {
+            var optedOut = blocked.Any(b => b.Note == AgentOptOut.BlockNote
+                && AgentControlCommands.IsBlocked(conv.ContactPhone, new[] { b.Phone }));
+            if (optedOut) { await ConfirmOptOutAsync(conv, lineId, agent.Id, cancellationToken); }
+            return;
+        }
+
         // PROVEEDOR SIN CUPO/SALDO (2026-11-16): mientras su llamada esta pausada no se intenta ni se escribe nada en
         // la bitacora (antes cada barrido de 2 min dejaba Inbound+Prompt+Error por conversacion: 3.634 errores en una
         // noche). La conversacion sigue pendiente y el barrido la atiende cuando el proveedor vuelve a tener cupo.
         if (_quotaGuard?.IsPaused(agent.Provider, out _) == true) { return; }
-
-        // LISTA NEGRA: si el numero del contacto esta bloqueado por el tenant, ningun agente lo atiende.
-        var blockedPhones = await _db.TenantBlockedNumbers.AsNoTracking()
-            .Select(b => b.Phone).ToListAsync(cancellationToken);
-        if (AgentControlCommands.IsBlocked(conv.ContactPhone, blockedPhones)) { return; }
 
         // ADR-0092: si un PASO DE FLUJO "posee" esta conversacion (pregunto por WhatsApp y espera la respuesta),
         // el agente conversacional se CALLA: la respuesta la procesa el agente del flujo, no SARA. Igual que el
@@ -300,6 +307,28 @@ public sealed class AgentConversationService : IAgentConversationService
                     .ExecuteUpdateAsync(s => s.SetProperty(c => c.LastAnsweredInboundAt, answeredAt), cancellationToken);
             }
         }
+    }
+
+    // Confirma la BAJA si el ultimo entrante la pide y aun no se ha respondido. El cursor avanza ANTES de enviar: un
+    // fallo del proveedor deja la confirmacion sin salir (con rastro en la bitacora), pero nunca la repite.
+    private async Task ConfirmOptOutAsync(Conversation conv, Guid lineId, Guid agentId, CancellationToken cancellationToken)
+    {
+        var last = await _db.Messages.AsNoTracking()
+            .Where(m => m.ConversationId == conv.Id && m.Direction == MessageDirection.Inbound)
+            .OrderByDescending(m => m.SentAt)
+            .Select(m => new { m.Body, m.SentAt })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (last is null || last.SentAt <= (conv.LastAnsweredInboundAt ?? DateTimeOffset.MinValue)
+            || !AgentOptOut.IsOptOut(last.Body)) { return; }
+
+        await _db.Conversations.Where(c => c.Id == conv.Id)
+            .ExecuteUpdateAsync(s => s.SetProperty(c => c.LastAnsweredInboundAt, last.SentAt), cancellationToken);
+
+        var sent = await _chat.SendViaLineAsync(conv.Id, lineId, AgentOptOut.ConfirmationText, Guid.Empty, cancellationToken);
+        await LogAsync(conv.TenantId, conv.Id, agentId,
+            sent.Ok ? AiAgentRunLogKind.Reply : AiAgentRunLogKind.Error,
+            sent.Ok ? "Baja confirmada al cliente" : "No se pudo confirmar la baja al cliente",
+            sent.Ok ? AgentOptOut.ConfirmationText : sent.Error, null, cancellationToken);
     }
 
     // Reaccion automatica (emoji) al ultimo mensaje entrante del cliente, sin pasar por el LLM.

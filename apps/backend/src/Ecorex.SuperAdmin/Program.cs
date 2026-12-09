@@ -314,6 +314,9 @@ if (!disableWorkers)
     // Motor de acciones por filtro de contactos (ADR-0056, Fase 2): dispara las ventanas vigentes de cada
     // ContactWorkflow activo (dedupe/rate). Mismo motivo para vivir aqui que los workers de arriba.
     builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.ContactWorkflowWorker>();
+    // Cola del paso "Completar datos" (ADR-0230): la Colmena busca telefono/correo de las empresas encoladas por el
+    // motor, de una en una y aparte, para no frenar los envios del worker de arriba.
+    builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.ContactEnrichWorker>();
     // Estado de aprobacion de plantillas WhatsApp sometidas a Meta via YCloud (ADR-0184): cada 10 min pasa las
     // que estan en revision a Aprobada/Rechazada/Pausada, para que aparezcan solas en el paso WhatsApp del motor.
     builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.WhatsAppTemplateStatusWorker>();

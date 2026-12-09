@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Ecorex.Application.Common;
+using Ecorex.Application.Gestor;
 using Ecorex.Domain.Entities;
 using Ecorex.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -70,7 +71,8 @@ public sealed class ContactWorkflowService : IContactWorkflowService
                 h.Id, h.StartDate, h.EndDate, h.StartTime, h.EndTime, h.ActiveDays,
                 h.TemplateId, h.AccountId, h.RepeatEvery, h.PackageSize)).ToList(),
             s.StepType == ContactWorkflowStepType.WhatsApp ? DeserializeWhatsApp(s.ParamsJson) : null,
-            s.StepType == ContactWorkflowStepType.Email ? DeserializeEmail(s.ParamsJson) : null)).ToList();
+            s.StepType == ContactWorkflowStepType.Email ? DeserializeEmail(s.ParamsJson) : null,
+            s.StepType == ContactWorkflowStepType.CompletarDatos ? DeserializeEnrich(s.ParamsJson) : null)).ToList();
 
         return new ContactWorkflowDto(wf.Id, wf.TerceroFiltroId, wf.Nombre, wf.Activo, steps);
     }
@@ -97,6 +99,22 @@ public sealed class ContactWorkflowService : IContactWorkflowService
             if (!Enum.IsDefined(typeof(ContactWorkflowStepType), s.StepType))
             {
                 return ContactWorkflowResult<ContactWorkflowDto>.Invalid("Tipo de accion no valido.");
+            }
+            // Completar datos (ADR-0230): sin Colmena o sin agente IA el paso no puede correr; sin dato a buscar
+            // no tiene sentido. Se valida aqui para que el error salga al guardar y no como un paso mudo.
+            if (s.StepType == ContactWorkflowStepType.CompletarDatos)
+            {
+                var e = s.Enrich;
+                if (e is null || string.IsNullOrWhiteSpace(e.ClientId) || e.AgenteId is null)
+                {
+                    return ContactWorkflowResult<ContactWorkflowDto>.Invalid(
+                        "En 'Completar datos' elige el agente Colmena y el agente IA.");
+                }
+                if (!e.Telefono && !e.Correo)
+                {
+                    return ContactWorkflowResult<ContactWorkflowDto>.Invalid(
+                        "En 'Completar datos' marca al menos un dato a buscar (telefono o correo).");
+                }
             }
         }
 
@@ -147,6 +165,7 @@ public sealed class ContactWorkflowService : IContactWorkflowService
                 ContactWorkflowStepType.Llamada => SerializeCall(s.Call),
                 ContactWorkflowStepType.WhatsApp => SerializeWhatsApp(s.WhatsApp),
                 ContactWorkflowStepType.Email => SerializeEmail(s.Email),
+                ContactWorkflowStepType.CompletarDatos => SerializeEnrich(s.Enrich),
                 _ => null
             };
             var label = string.IsNullOrWhiteSpace(s.Label) ? DefaultLabel(s.StepType) : s.Label.Trim();
@@ -287,7 +306,8 @@ public sealed class ContactWorkflowService : IContactWorkflowService
             r.Channel,
             r.Status,
             r.Attempts,
-            r.Error,
+            // Completar datos (ADR-0230): el resumen de lo hallado ("Telefono ... (Google Maps)") viaja en ExternalRef.
+            r.Error ?? (r.Channel == ContactEnrichChannel.Name ? r.ExternalRef : null),
             r.DeliveryStatus,
             r.DeliveryDetail,
             r.OpenedAtUtc is DateTimeOffset o ? TimeZoneInfo.ConvertTime(o, tz).DateTime : null,
@@ -314,6 +334,7 @@ public sealed class ContactWorkflowService : IContactWorkflowService
         ContactWorkflowStepType.WhatsApp => "WhatsApp",
         ContactWorkflowStepType.Email => "E-mail",
         ContactWorkflowStepType.Llamada => "Llamada CRM",
+        ContactWorkflowStepType.CompletarDatos => "Completar datos",
         _ => "Paso"
     };
 
@@ -365,6 +386,24 @@ public sealed class ContactWorkflowService : IContactWorkflowService
         return p.RemitenteNombre is null && p.RemitenteCorreo is null && p.ResponderA is null
             ? null
             : JsonSerializer.Serialize(p, JsonOpts);
+    }
+
+    /// <summary>Parametros del paso Completar datos (ADR-0230). Siempre se guardan (aunque esten incompletos) para
+    /// que el disenador los recupere; el motor no encola si falta la Colmena o el agente.</summary>
+    internal static string? SerializeEnrich(ContactWorkflowEnrichParams? p)
+    {
+        if (p is null) { return null; }
+        var clientId = string.IsNullOrWhiteSpace(p.ClientId) ? null : p.ClientId.Trim();
+        var pais = string.IsNullOrWhiteSpace(p.Pais) ? null : SurrogateText.SafeTruncate(p.Pais.Trim(), 60);
+        return JsonSerializer.Serialize(new ContactWorkflowEnrichParams(clientId, p.AgenteId, p.Telefono, p.Correo, pais), JsonOpts);
+    }
+
+    /// <summary>Lee los parametros del paso Completar datos (ADR-0230). Null si no hay o el JSON es invalido.</summary>
+    public static ContactWorkflowEnrichParams? DeserializeEnrich(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) { return null; }
+        try { return JsonSerializer.Deserialize<ContactWorkflowEnrichParams>(json, JsonOpts); }
+        catch (JsonException) { return null; }
     }
 
     internal static ContactWorkflowEmailParams? DeserializeEmail(string? json)

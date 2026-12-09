@@ -166,6 +166,15 @@ public sealed class ContactWorkflowDispatcher : IContactWorkflowDispatcher
                         }
                     }
 
+                    // Completar datos (ADR-0230): el motor solo ENCOLA (runs Pending); la Colmena los procesa aparte
+                    // (ContactEnrichWorker), de a uno, para no frenar este barrido con navegaciones de minutos.
+                    if (step.StepType == ContactWorkflowStepType.CompletarDatos)
+                    {
+                        written += await EnqueueEnrichAsync(
+                            tenantId, step.Id, step.ParamsJson, schedule, segment, localDate, nowUtc, cancellationToken);
+                        continue;
+                    }
+
                     // Dedupe: contactos que YA tienen una fila para (paso, ventana, dia). Un Sent nunca se repite;
                     // un Failed/Skipped se REINTENTA sobre la misma fila segun ContactWorkflowRetryPolicy.
                     var existing = await _db.ContactWorkflowRuns
@@ -352,6 +361,10 @@ public sealed class ContactWorkflowDispatcher : IContactWorkflowDispatcher
 
             case ContactWorkflowStepType.Llamada:
                 return await ExecuteLlamadaAsync(paramsJson, contact, actor, runId, cancellationToken);
+
+            case ContactWorkflowStepType.CompletarDatos:
+                // Nunca se ejecuta en linea: lo encola EnqueueEnrichAsync y lo procesa ContactEnrichWorker.
+                return (ContactWorkflowRunStatus.Pending, ContactEnrichChannel.Name, null, null);
 
             case ContactWorkflowStepType.MensajeRed:
                 // No hay canal de "responder redes" para INICIAR una conversacion saliente: el dispatcher
@@ -762,8 +775,108 @@ public sealed class ContactWorkflowDispatcher : IContactWorkflowDispatcher
                 string.IsNullOrWhiteSpace(t.EmpresaNombre) ? t.Sector : t.EmpresaNombre,
                 t.Cargo, t.Ciudad,
                 string.IsNullOrWhiteSpace(t.AsesorNombre) ? t.Vendedor : t.AsesorNombre,
-                t.Sector, t.AsesorFirma))
+                t.Sector, t.AsesorFirma, t.Tipo == TerceroTipo.Empresa))
             .ToList();
+    }
+
+    // ---- Completar datos (ADR-0230): cola de la Colmena ----
+
+    /// <summary>
+    /// Encola en el paso "Completar datos" a las EMPRESAS del segmento a las que les falta el telefono o el correo
+    /// pedidos, como runs <see cref="ContactWorkflowRunStatus.Pending"/> (canal "colmena"). A quien ya se le busco
+    /// (cualquier dia, cualquier resultado) NO se le vuelve a buscar; solo los Failed (Colmena apagada, IA caida)
+    /// vuelven a la cola en la MISMA fila segun <see cref="ContactWorkflowRetryPolicy"/>. El tamano de la tanda es
+    /// el PackageSize del horario (o <see cref="ContactEnrichRules.DefaultBatch"/>) menos lo que sigue en cola.
+    /// </summary>
+    private async Task<int> EnqueueEnrichAsync(
+        Guid tenantId, Guid stepId, string? paramsJson, ScheduleRow schedule, List<SegmentContact> segment,
+        DateOnly localDate, DateTimeOffset nowUtc, CancellationToken cancellationToken)
+    {
+        var p = ContactWorkflowService.DeserializeEnrich(paramsJson);
+        if (p is null || string.IsNullOrWhiteSpace(p.ClientId) || p.AgenteId is null || (!p.Telefono && !p.Correo))
+        {
+            _logger.LogDebug("Paso Completar datos {StepId} sin Colmena/agente/datos a buscar: no se encola.", stepId);
+            return 0;
+        }
+
+        // Historial COMPLETO del paso (todos los dias): es la memoria de a quien ya se le busco.
+        var history = await _db.ContactWorkflowRuns
+            .Where(r => r.ContactWorkflowStepId == stepId)
+            .Select(r => new { r.Id, r.TerceroId, r.Status, r.Attempts, r.DispatchedAtUtc })
+            .ToListAsync(cancellationToken);
+        var queued = history.Count(r => r.Status is ContactWorkflowRunStatus.Pending or ContactWorkflowRunStatus.Processing);
+        var room = ContactEnrichRules.BatchSize(schedule.PackageSize, queued);
+        if (room == 0) { return 0; }
+
+        // Solo cuenta quien HOY sigue necesitando el dato (si alguien lo lleno a mano, ya no se busca).
+        var needing = segment
+            .Where(c => ContactEnrichRules.NeedsData(c.EsEmpresa, c.Telefono, c.Email, p))
+            .ToDictionary(c => c.Id);
+        var written = 0;
+
+        // 1) Reintentos de Failed: vuelven a la cola sobre la MISMA fila (Attempts++), con espera y tope.
+        var retryIds = history
+            .Where(r => r.Status == ContactWorkflowRunStatus.Failed && needing.ContainsKey(r.TerceroId)
+                && ContactWorkflowRetryPolicy.ShouldRetry(r.Status, r.Attempts, r.DispatchedAtUtc, nowUtc))
+            .OrderBy(r => r.DispatchedAtUtc)
+            .Select(r => r.Id)
+            .Take(room)
+            .ToList();
+        foreach (var id in retryIds)
+        {
+            var run = await _db.ContactWorkflowRuns.FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
+            if (run is null || run.Status != ContactWorkflowRunStatus.Failed) { continue; }
+            run.Attempts++;
+            run.Status = ContactWorkflowRunStatus.Pending;
+            run.DispatchedAtUtc = nowUtc;
+            run.Error = null;
+            try
+            {
+                await _db.SaveChangesAsync(cancellationToken);
+                written++;
+            }
+            catch (DbUpdateException)
+            {
+                // Otra instancia ya lo re-encolo (Attempts es token de concurrencia).
+                _db.ContactWorkflowRuns.Entry(run).State = EntityState.Detached;
+            }
+        }
+        room -= written;
+        if (room <= 0) { return written; }
+
+        // 2) Empresas nuevas para este paso (nunca buscadas), en el orden del segmento.
+        var seen = history.Select(r => r.TerceroId).ToHashSet();
+        var added = new List<ContactWorkflowRun>();
+        foreach (var c in segment.Where(c => needing.ContainsKey(c.Id) && !seen.Contains(c.Id)).Take(room))
+        {
+            var run = new ContactWorkflowRun
+            {
+                Id = Guid.CreateVersion7(),
+                TenantId = tenantId,
+                ContactWorkflowStepId = stepId,
+                ContactWorkflowScheduleId = schedule.Id,
+                TerceroId = c.Id,
+                WindowDate = localDate,
+                DispatchedAtUtc = nowUtc,
+                Status = ContactWorkflowRunStatus.Pending,
+                Channel = ContactEnrichChannel.Name,
+                Attempts = 1
+            };
+            _db.ContactWorkflowRuns.Add(run);
+            added.Add(run);
+        }
+        if (added.Count == 0) { return written; }
+        try
+        {
+            await _db.SaveChangesAsync(cancellationToken);
+            written += added.Count;
+        }
+        catch (DbUpdateException)
+        {
+            // Choque con el indice de dedupe: otra instancia ya encolo esta tanda. Idempotencia, no error.
+            foreach (var run in added) { _db.ContactWorkflowRuns.Entry(run).State = EntityState.Detached; }
+        }
+        return written;
     }
 
     // ---- Ventana / horario ----
@@ -860,5 +973,5 @@ public sealed class ContactWorkflowDispatcher : IContactWorkflowDispatcher
     private sealed record SegmentContact(
         Guid Id, string Nombre, string? Email, string? Telefono,
         string? Empresa, string? Cargo, string? Ciudad,
-        string? Vendedor = null, string? Sector = null, string? Firma = null);
+        string? Vendedor = null, string? Sector = null, string? Firma = null, bool EsEmpresa = false);
 }

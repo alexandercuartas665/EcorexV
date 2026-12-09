@@ -3,6 +3,10 @@ using PDFtoImage;
 
 namespace Ecorex.Infrastructure.Pdf;
 
+// CA1416: PDFtoImage declara soporte para Windows, Linux, macOS y Android; el producto solo corre en Windows (dev) y
+// Linux (prod y CI). Sin esto, "dotnet format --verify-no-changes" sale con error y el CI nunca llega a las pruebas.
+#pragma warning disable CA1416
+
 /// <summary>
 /// Rasterizador de PDF con PDFium (via PDFtoImage): cada pagina sale como JPEG para la IA de vision. El binario
 /// de PDFium y SkiaSharp viene con el paquete; en Linux (prod) requiere el native asset de SkiaSharp (ver

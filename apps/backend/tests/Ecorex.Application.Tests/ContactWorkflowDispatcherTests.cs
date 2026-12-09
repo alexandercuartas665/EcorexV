@@ -836,4 +836,125 @@ public class ContactWorkflowDispatcherTests
 
         Assert.Single(voice.Requests);
     }
+    // ---- Completar datos (ADR-0230): el motor solo ENCOLA empresas sin telefono/correo ----
+
+    private static (ContactWorkflowDispatcher Dispatcher, InnerDb Inner, Guid StepId, Dictionary<string, Guid> Ids) BuildEnrich(
+        string? paramsJson, int? packageSize = null)
+    {
+        var inner = new InnerDb(new DbContextOptionsBuilder<InnerDb>()
+            .UseInMemoryDatabase("cwd-enrich-" + Guid.NewGuid()).Options);
+        inner.Tenants.Add(new Tenant { Id = TenantId, Name = "Tenant", TimeZoneId = "UTC" });
+        var filtro = new TerceroFiltro { TenantId = TenantId, Nombre = "Todos", CriteriosJson = "[]" };
+        inner.TerceroFiltros.Add(filtro);
+
+        var ids = new Dictionary<string, Guid>();
+        void Add(string key, TerceroTipo tipo, string? tel, string? mail)
+        {
+            var t = new Tercero { TenantId = TenantId, Nombre = key, Tipo = tipo, Estado = TerceroEstado.Activo, Telefono = tel, Email = mail };
+            inner.Terceros.Add(t);
+            ids[key] = t.Id;
+        }
+        Add("EmpresaVacia", TerceroTipo.Empresa, null, null);
+        Add("EmpresaSinCorreo", TerceroTipo.Empresa, "3001112233", null);
+        Add("EmpresaCompleta", TerceroTipo.Empresa, "3001112233", "a@b.co");
+        Add("PersonaVacia", TerceroTipo.Persona, null, null);
+
+        var wf = new ContactWorkflow { TenantId = TenantId, TerceroFiltroId = filtro.Id, Nombre = "Acciones", Activo = true };
+        inner.ContactWorkflows.Add(wf);
+        var step = new ContactWorkflowStep
+        {
+            TenantId = TenantId,
+            ContactWorkflowId = wf.Id,
+            StepType = ContactWorkflowStepType.CompletarDatos,
+            Label = "Completar datos",
+            Orden = 0,
+            ParamsJson = paramsJson
+        };
+        inner.ContactWorkflowSteps.Add(step);
+        inner.ContactWorkflowSchedules.Add(new ContactWorkflowSchedule
+        {
+            TenantId = TenantId,
+            ContactWorkflowStepId = step.Id,
+            StartTime = new TimeOnly(0, 0),
+            EndTime = new TimeOnly(23, 59),
+            ActiveDays = AllDays,
+            PackageSize = packageSize
+        });
+        inner.SaveChanges();
+
+        var dispatcher = new ContactWorkflowDispatcher(
+            new FakeAppDb(inner), new FakeTenantContext(TenantId), new FakeWhatsApp(), new FakeEmail(), new FakeTasks(), new FakeVoice(),
+            TimeProvider.System, NullLogger<ContactWorkflowDispatcher>.Instance);
+        return (dispatcher, inner, step.Id, ids);
+    }
+
+    private static readonly string EnrichParams = JsonSerializer.Serialize(
+        new ContactWorkflowEnrichParams("cli_test", Guid.NewGuid()), new JsonSerializerOptions(JsonSerializerDefaults.Web));
+
+    [Fact]
+    public async Task CompletarDatos_encola_solo_empresas_con_datos_faltantes_y_no_repite()
+    {
+        var now = new DateTimeOffset(2026, 12, 9, 12, 0, 0, TimeSpan.Zero);
+        var (dispatcher, inner, _, ids) = BuildEnrich(EnrichParams);
+
+        var written = await dispatcher.RunDueForTenantAsync(now);
+
+        Assert.Equal(2, written);
+        var runs = await inner.ContactWorkflowRuns.AsNoTracking().ToListAsync();
+        Assert.Equal(new[] { ids["EmpresaSinCorreo"], ids["EmpresaVacia"] }.OrderBy(x => x), runs.Select(r => r.TerceroId).OrderBy(x => x));
+        Assert.All(runs, r => Assert.Equal(ContactWorkflowRunStatus.Pending, r.Status));
+        Assert.All(runs, r => Assert.Equal(ContactEnrichChannel.Name, r.Channel));
+
+        // Aunque la cola se vacie (procesados) y pase el dia, a quien ya se le busco no se le vuelve a buscar.
+        foreach (var r in await inner.ContactWorkflowRuns.ToListAsync()) { r.Status = ContactWorkflowRunStatus.Sent; }
+        await inner.SaveChangesAsync();
+        Assert.Equal(0, await dispatcher.RunDueForTenantAsync(now.AddDays(1)));
+        Assert.Equal(2, await inner.ContactWorkflowRuns.CountAsync());
+    }
+
+    [Fact]
+    public async Task CompletarDatos_respeta_el_paquete_y_espera_que_se_vacie_la_cola()
+    {
+        var now = new DateTimeOffset(2026, 12, 9, 12, 0, 0, TimeSpan.Zero);
+        var (dispatcher, inner, _, _) = BuildEnrich(EnrichParams, packageSize: 1);
+
+        Assert.Equal(1, await dispatcher.RunDueForTenantAsync(now));
+        // Sigue 1 Pending en cola: no se encola otra hasta que se procese.
+        Assert.Equal(0, await dispatcher.RunDueForTenantAsync(now.AddMinutes(1)));
+        foreach (var r in await inner.ContactWorkflowRuns.ToListAsync()) { r.Status = ContactWorkflowRunStatus.Sent; }
+        await inner.SaveChangesAsync();
+        Assert.Equal(1, await dispatcher.RunDueForTenantAsync(now.AddMinutes(2)));
+        Assert.Equal(2, await inner.ContactWorkflowRuns.CountAsync());
+    }
+
+    [Fact]
+    public async Task CompletarDatos_Failed_vuelve_a_la_cola_en_la_misma_fila_tras_la_espera()
+    {
+        var now = new DateTimeOffset(2026, 12, 9, 12, 0, 0, TimeSpan.Zero);
+        var (dispatcher, inner, _, _) = BuildEnrich(EnrichParams);
+        await dispatcher.RunDueForTenantAsync(now);
+        foreach (var r in await inner.ContactWorkflowRuns.ToListAsync())
+        {
+            r.Status = ContactWorkflowRunStatus.Failed;
+            r.Error = "Colmena apagada";
+        }
+        await inner.SaveChangesAsync();
+
+        Assert.Equal(0, await dispatcher.RunDueForTenantAsync(now.AddMinutes(5)));   // antes de la espera
+        Assert.Equal(2, await dispatcher.RunDueForTenantAsync(now.AddMinutes(16)));  // pasada la espera
+        var runs = await inner.ContactWorkflowRuns.AsNoTracking().ToListAsync();
+        Assert.Equal(2, runs.Count);
+        Assert.All(runs, r => Assert.Equal(ContactWorkflowRunStatus.Pending, r.Status));
+        Assert.All(runs, r => Assert.Equal(2, r.Attempts));
+        Assert.All(runs, r => Assert.Null(r.Error));
+    }
+
+    [Fact]
+    public async Task CompletarDatos_sin_Colmena_o_agente_no_encola()
+    {
+        var now = new DateTimeOffset(2026, 12, 9, 12, 0, 0, TimeSpan.Zero);
+        var (dispatcher, inner, _, _) = BuildEnrich(paramsJson: null);
+        Assert.Equal(0, await dispatcher.RunDueForTenantAsync(now));
+        Assert.Equal(0, await inner.ContactWorkflowRuns.CountAsync());
+    }
 }

@@ -24,7 +24,22 @@ public sealed record ContactWorkflowStepDto(
     // Paso WhatsApp: linea + contenido (texto libre o plantilla aprobada). Null en otros tipos.
     ContactWorkflowWhatsAppParams? WhatsApp = null,
     // Paso E-mail: remitente de la campana (ADR-0185). Null = remitente del servidor configurado.
-    ContactWorkflowEmailParams? Email = null);
+    ContactWorkflowEmailParams? Email = null,
+    // Paso Completar datos (ADR-0230): Colmena + agente IA + que buscar. Null en otros tipos.
+    ContactWorkflowEnrichParams? Enrich = null);
+
+/// <summary>
+/// Parametros del paso Completar datos (ParamsJson, ADR-0230). <see cref="ClientId"/> = agente Colmena que navega
+/// (su allow-list de dominios aplica); <see cref="AgenteId"/> = agente IA que guia la navegacion (su proveedor
+/// debe estar habilitado). <see cref="Telefono"/>/<see cref="Correo"/> = que datos buscar (solo se escriben si el
+/// campo del tercero esta vacio). <see cref="Pais"/> afina la busqueda en Maps junto con la ciudad del tercero.
+/// </summary>
+public sealed record ContactWorkflowEnrichParams(
+    string? ClientId = null,
+    Guid? AgenteId = null,
+    bool Telefono = true,
+    bool Correo = true,
+    string? Pais = "Colombia");
 
 /// <summary>
 /// Parametros del paso E-mail (ParamsJson, ADR-0185): remitente COMERCIAL de la campana. <see cref="RemitenteNombre"/>
@@ -192,7 +207,9 @@ public sealed record SaveContactWorkflowStepRequest(
     // Null = paso nuevo.
     Guid? Id = null,
     // Paso E-mail: remitente de la campana (ADR-0185).
-    ContactWorkflowEmailParams? Email = null);
+    ContactWorkflowEmailParams? Email = null,
+    // Paso Completar datos (ADR-0230).
+    ContactWorkflowEnrichParams? Enrich = null);
 
 public sealed record SaveContactWorkflowScheduleRequest(
     DateOnly? StartDate,

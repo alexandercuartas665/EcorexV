@@ -18,5 +18,9 @@ public enum ContactWorkflowRunStatus
     Failed = 2,
 
     /// <summary>La accion no aplica al contacto (sin dato requerido o canal no disponible). Ver <c>Error</c>.</summary>
-    Skipped = 3
+    Skipped = 3,
+
+    /// <summary>En curso (ADR-0230): el procesador de "Completar datos" tomo el run Pending y la Colmena esta
+    /// buscando. Si queda colgado (reinicio del proceso) se pasa a Failed y se reintenta segun la politica.</summary>
+    Processing = 4
 }

@@ -20,5 +20,13 @@ public enum ContactWorkflowStepType
     Email = 3,
 
     /// <summary>Llamada CRM / Gestion: crea una gestion CRM. UNICO tipo con campos (ParamsJson).</summary>
-    Llamada = 4
+    Llamada = 4,
+
+    /// <summary>
+    /// Completar datos (ADR-0230): la Colmena busca el TELEFONO y/o el CORREO que le faltan a una EMPRESA del
+    /// segmento (ficha de Google Maps + sitio web leido por el servidor) y los escribe en el tercero solo si el
+    /// campo esta vacio. El motor solo ENCOLA (run Pending); lo procesa ContactEnrichWorker uno por uno, para no
+    /// frenar los envios de correo/WhatsApp con navegaciones de minutos. ParamsJson = ContactWorkflowEnrichParams.
+    /// </summary>
+    CompletarDatos = 5
 }

@@ -532,8 +532,11 @@ public sealed class ContactSearchRunner : IContactSearchRunner
     // (10 digitos); el dedup/orden lo hace DistinctKeep aguas arriba.
     private static readonly Regex TelHrefRx =
         new(@"tel:([+0-9().\s\-]{6,})", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    // Bordes (?<!\d) / (?!\d): el numero NO puede ser un pedazo de una corrida de digitos mas larga (IDs, precios,
+    // tokens). Antes, en el HTML crudo, los scripts/JSON de la pagina daban decenas de "celulares" falsos de 10
+    // digitos (ADR-0230): ahora el patron de texto corre sobre el TEXTO VISIBLE (sin script/style ni etiquetas).
     private static readonly Regex PhoneTextRx = new(
-        @"(?:\+?57[\s.\-]?)?(?:3\d{2}[\s.\-]?\d{3}[\s.\-]?\d{4}|\(?60\d\)?[\s.\-]?\d{3}[\s.\-]?\d{4})",
+        @"(?<![\d])(?:\+?57[\s.\-]?)?(?:3\d{2}[\s.\-]?\d{3}[\s.\-]?\d{4}|\(?60\d\)?[\s.\-]?\d{3}[\s.\-]?\d{4})(?![\d])",
         RegexOptions.Compiled);
 
     internal static IEnumerable<string> ExtractPhones(string html)
@@ -543,7 +546,7 @@ public sealed class ContactSearchRunner : IContactSearchRunner
             var n = NormalizePhone(m.Groups[1].Value);
             if (n is not null) { yield return n; }
         }
-        foreach (Match m in PhoneTextRx.Matches(html))
+        foreach (Match m in PhoneTextRx.Matches(VisibleText(html)))
         {
             var n = NormalizePhone(m.Value);
             if (n is not null) { yield return n; }
@@ -565,7 +568,7 @@ public sealed class ContactSearchRunner : IContactSearchRunner
     // Busca en el HTML un enlace a una pagina de "Contacto/Contact" del MISMO host (para reintentar el correo).
     private static readonly Regex HrefRx = new(@"href\s*=\s*[""']([^""']+)[""']", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-    private static string? FindContactLink(string html, string baseUrl)
+    internal static string? FindContactLink(string html, string baseUrl)
     {
         if (!Uri.TryCreate(baseUrl, UriKind.Absolute, out var baseUri)) { return null; }
         foreach (Match m in HrefRx.Matches(html))
@@ -590,11 +593,18 @@ public sealed class ContactSearchRunner : IContactSearchRunner
 
     private static string HtmlToText(string html)
     {
+        var s = VisibleText(html);
+        return s.Length > 6000 ? s[..6000] : s;
+    }
+
+    /// <summary>Texto VISIBLE completo de un HTML (sin script/style ni etiquetas, entidades decodificadas,
+    /// espacios colapsados), sin recorte: base de la extraccion de telefonos (el pie de pagina cuenta).</summary>
+    internal static string VisibleText(string html)
+    {
         var s = ScriptStyleRx.Replace(html, " ");
         s = TagRx.Replace(s, " ");
         s = System.Net.WebUtility.HtmlDecode(s);
-        s = WsRx.Replace(s, " ").Trim();
-        return s.Length > 6000 ? s[..6000] : s;
+        return WsRx.Replace(s, " ").Trim();
     }
 
     private async Task<string?> SummarizeCompanyAsync(AiProviderChoice choice, string empresa, string siteText, CancellationToken ct)
@@ -1020,7 +1030,7 @@ public sealed class ProspectoWebEnrichSink : IScrapeRowSink
 
     /// <summary>Devuelve un correo si el texto parece un email (una @ y un punto en el dominio); si no, null.
     /// Tolera un valor con prefijo "mailto:".</summary>
-    private static string? CleanEmail(string? value)
+    internal static string? CleanEmail(string? value)
     {
         var v = value?.Trim();
         if (string.IsNullOrEmpty(v)) { return null; }

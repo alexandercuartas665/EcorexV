@@ -1,6 +1,6 @@
 @* ContactWorkflowDesigner: disenador de acciones por filtro de contactos (ADR-0056, Fase 1).
-   Port del ucWorkflowDesigner legacy como LISTA SECUENCIAL de pasos (no grafo BPMN). Paleta de 5
-   acciones (Conectar / Mensaje Red / WhatsApp / E-mail / Llamada CRM), pasos reordenables, campos
+   Port del ucWorkflowDesigner legacy como LISTA SECUENCIAL de pasos (no grafo BPMN). Paleta de 6
+   acciones (Conectar / Mensaje Red / WhatsApp / E-mail / Llamada CRM / Completar datos ADR-0230), pasos reordenables, campos
    CRM del paso Llamada y N ventanas de horario por paso. Guarda via IContactWorkflowService.
    El host lo abre por @@ref: OpenAsync(filtroId, nombre). La EJECUCION (Fase 2) la hace el
    ContactWorkflowDispatcher/ContactWorkflowWorker; aqui SOLO se guarda la configuracion.
@@ -18,6 +18,7 @@
 @inject IFormDefinitionService FormDefSvc
 @inject IWhatsAppLineService WaLineSvc
 @inject IWhatsAppTemplateService WaTemplateSvc
+@inject Ecorex.Application.Agents.IAgentClientService ClientSvc
 
 @if (_open)
 {
@@ -354,6 +355,53 @@
                                 </div>
                             }
 
+                            @* Paso Completar datos (ADR-0230): la Colmena busca telefono/correo de las EMPRESAS del filtro
+                               que no los tienen (ficha de Google Maps + sitio web) y los escribe solo si el campo esta vacio. *@
+                            @if (st.StepType == ContactWorkflowStepType.CompletarDatos)
+                            {
+                                <div class="cw-call">
+                                    <div class="cw-field">
+                                        <label>Agente Colmena</label>
+                                        <select @bind="st.EnrichClientId">
+                                            <option value="">-- Elige la Colmena --</option>
+                                            @foreach (var c in _clients)
+                                            {
+                                                <option value="@c.ClientId">@c.Name</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="cw-field">
+                                        <label>Agente IA</label>
+                                        <select value="@(st.AgenteId?.ToString() ?? "")"
+                                                @onchange="e => st.AgenteId = Guid.TryParse(e.Value?.ToString(), out var g) ? g : (Guid?)null">
+                                            <option value="">-- Elige un agente --</option>
+                                            @foreach (var a in _agents)
+                                            {
+                                                <option value="@a.Id">@a.Name</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="cw-field">
+                                        <label>Datos a buscar</label>
+                                        <div style="display:flex;gap:14px;align-items:center;min-height:34px;">
+                                            <label style="display:flex;gap:6px;align-items:center;font-weight:400;"><input type="checkbox" @bind="st.EnrichTelefono" /> Telefono</label>
+                                            <label style="display:flex;gap:6px;align-items:center;font-weight:400;"><input type="checkbox" @bind="st.EnrichCorreo" /> Correo</label>
+                                        </div>
+                                    </div>
+                                    <div class="cw-field">
+                                        <label>Pais (afina la busqueda)</label>
+                                        <input @bind="st.EnrichPais" placeholder="Colombia" />
+                                    </div>
+                                    <span class="cw-email-hint" style="grid-column:1/-1;">
+                                        Solo EMPRESAS del filtro a las que les falte el dato. La Colmena abre su ficha de Google Maps
+                                        (nombre + ciudad) y el servidor lee su sitio web; el dato se escribe directo y SOLO si el campo esta
+                                        vacio (nunca se pisa), con una nota en la bitacora del contacto. A cada empresa se le busca una sola vez.
+                                        Cada busqueda tarda 1-3 min: "Tamano de paquete" de la ventana = cuantas se encolan por ventana (10 si
+                                        lo dejas vacio). Tip: crea el filtro con "Naturaleza = Empresa" y "Telefono vacio".
+                                    </span>
+                                </div>
+                            }
+
                             @* Campos del paso E-mail: plantilla + vista previa (SMTP, cascada tenant->global) *@
                             @if (st.StepType == ContactWorkflowStepType.Email)
                             {
@@ -605,6 +653,8 @@
     private bool _runsBusy;
     // Llamada IA (ADR-0190): lineas de voz del tenant y fila de llamada abierta (audio + transcripcion).
     private List<RetellVoiceLineDto> _voiceLines = new();
+    // Completar datos (ADR-0230): agentes Colmena del tenant.
+    private IReadOnlyList<Ecorex.Application.Agents.AgentClientDto> _clients = Array.Empty<Ecorex.Application.Agents.AgentClientDto>();
     private ContactWorkflowRunDto? _openCall;
     private static readonly int[] RetryMinuteOptions = { 5, 15, 30, 60, 120, 240 };
     private const string FixedOption = "__fijo";
@@ -633,6 +683,7 @@
         _forms = (await FormDefSvc.ListAsync()).ToList();
         _lines = (await WaLineSvc.ListAsync()).ToList();
         _voiceLines = (await VoiceLineSvc.ListAsync()).Where(l => l.IsEnabled).ToList();
+        _clients = await ClientSvc.ListAsync();
         _openCall = null;
         await LoadWaTemplatesAsync();
 
@@ -684,6 +735,14 @@
                 vm.EmailRemitenteNombre = s.Email?.RemitenteNombre;
                 vm.EmailRemitenteCorreo = s.Email?.RemitenteCorreo;
                 vm.EmailResponderA = s.Email?.ResponderA;
+                if (s.StepType == ContactWorkflowStepType.CompletarDatos && s.Enrich is { } en)
+                {
+                    vm.EnrichClientId = en.ClientId;
+                    vm.AgenteId = en.AgenteId;
+                    vm.EnrichTelefono = en.Telefono;
+                    vm.EnrichCorreo = en.Correo;
+                    vm.EnrichPais = en.Pais;
+                }
                 if (s.StepType == ContactWorkflowStepType.WhatsApp)
                 {
                     // Config nueva en ParamsJson; compatibilidad con pasos viejos (texto en TemplateId de la
@@ -757,6 +816,15 @@
                 : "El objetivo 'Llenar formulario' requiere al menos un formulario permitido.";
             return;
         }
+        var enrichMal = _steps.FirstOrDefault(s => s.StepType == ContactWorkflowStepType.CompletarDatos
+            && (string.IsNullOrWhiteSpace(s.EnrichClientId) || s.AgenteId is null || (!s.EnrichTelefono && !s.EnrichCorreo)));
+        if (enrichMal is not null)
+        {
+            _error = (!enrichMal.EnrichTelefono && !enrichMal.EnrichCorreo)
+                ? "En 'Completar datos' marca al menos un dato a buscar."
+                : "En 'Completar datos' elige el agente Colmena y el agente IA.";
+            return;
+        }
         var waError = _steps.Where(s => s.StepType == ContactWorkflowStepType.WhatsApp)
             .Select(ValidateWhatsApp).FirstOrDefault(e => e is not null);
         if (waError is not null)
@@ -793,6 +861,10 @@
                 s.Id,
                 s.StepType == ContactWorkflowStepType.Email
                     ? new ContactWorkflowEmailParams(s.EmailRemitenteNombre, s.EmailRemitenteCorreo, s.EmailResponderA)
+                    : null,
+                s.StepType == ContactWorkflowStepType.CompletarDatos
+                    ? new ContactWorkflowEnrichParams(s.EnrichClientId, s.AgenteId, s.EnrichTelefono, s.EnrichCorreo,
+                        string.IsNullOrWhiteSpace(s.EnrichPais) ? null : s.EnrichPais.Trim())
                     : null)).ToList();
 
             var req = new SaveContactWorkflowRequest(null, _activo, steps);
@@ -843,6 +915,8 @@
     private static readonly string IcoMail = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/><path d=\"m22 7-10 5L2 7\"/></svg>";
     private static readonly string IcoPhone = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.81.36 1.6.7 2.35a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.73-1.32a2 2 0 0 1 2.11-.45c.75.34 1.54.57 2.35.7A2 2 0 0 1 22 16.92z\"/></svg>";
 
+    private static readonly string IcoSearch = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m21 21-4.3-4.3\"/></svg>";
+
     private static readonly PaletteItem[] Palette =
     {
         new(ContactWorkflowStepType.Conectar,   "#334155", "Conectar",    "Enlace",       IcoLink),
@@ -850,6 +924,7 @@
         new(ContactWorkflowStepType.WhatsApp,   "#10b981", "WhatsApp",    "Directo",      IcoWa),
         new(ContactWorkflowStepType.Email,      "#f43f5e", "E-mail",      "SMTP",         IcoMail),
         new(ContactWorkflowStepType.Llamada,    "#f59e0b", "Llamada",     "Gestion o voz IA", IcoPhone),
+        new(ContactWorkflowStepType.CompletarDatos, "#0ea5e9", "Completar datos", "Colmena: tel/correo", IcoSearch),
     };
 
     private static PaletteItem MetaFor(ContactWorkflowStepType type)
@@ -1018,6 +1093,8 @@
         ContactWorkflowRunStatus.Sent => "Enviado",
         ContactWorkflowRunStatus.Failed => "Fallo",
         ContactWorkflowRunStatus.Skipped => "Omitido",
+        // Completar datos (ADR-0230): la Colmena esta buscando esta empresa ahora mismo.
+        ContactWorkflowRunStatus.Processing => "Buscando",
         _ => "Pendiente"
     };
 
@@ -1113,6 +1190,11 @@
         public string? WaTexto { get; set; }
         public Guid? WaPlantillaId { get; set; }
         public Dictionary<string, string> WaVars { get; } = new();
+        // Paso Completar datos (ADR-0230): Colmena + que buscar (el agente IA usa AgenteId).
+        public string? EnrichClientId { get; set; }
+        public bool EnrichTelefono { get; set; } = true;
+        public bool EnrichCorreo { get; set; } = true;
+        public string? EnrichPais { get; set; } = "Colombia";
         public List<ScheduleVM> Schedules { get; } = new();
     }
 

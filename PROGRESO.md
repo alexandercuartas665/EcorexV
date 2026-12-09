@@ -2,6 +2,25 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-09 - Directorio: la Colmena completa telefono y correo de las empresas - ADR-0230 (rama feat/completar-contacto-colmena, SIN integrar)
+
+- Agentes: sesion contactos (pedido del usuario: "usar el agente colmena para buscar telefonos y correos de los
+  clientes que no tienen esos datos"). Decisiones con el usuario: escribir directo al cliente (solo campos
+  vacios), solo empresas, primera prueba en BITCODE, disparo desde un filtro dinamico.
+- Hecho: paso nuevo "Completar datos" en el motor de acciones por filtro (ADR-0056). El motor encola las
+  empresas del filtro sin telefono/correo (paquete por ventana, una sola busqueda por empresa, reintento de
+  fallos tecnicos) y `ContactEnrichWorker` las procesa aparte con la Colmena: ficha de Google Maps (validando que
+  el nombre coincida) + sitio web leido por el servidor; escribe solo lo vacio, completa sitio_web/maps_url y deja
+  nota en la bitacora del tercero. Estado "Buscando" en el disenador. Arreglo de telefonos falsos del sitio web
+  (scripts/JSON). Antes, en la misma sesion: el buscador de contactos de BITCODE en prod paso al agente
+  "Clasificador contactos DeepSeek" (prueba real OK: 3 empresas + 10 personas).
+- Puerta (por area, sin migracion): build Release OK, dotnet format OK, Application 2359/2359, SuperAdmin 412/412,
+  Integration PG `ContactEnrichQueue` 3/3 (dual con SQL Server en CI); EF sin cambios de modelo en PG y SQL Server.
+- Siguiente: integrar al tronco y deploy con OK del usuario (sin migracion); prueba real en prod con BITCODE:
+  filtro "empresas sin telefono" + paso con la Colmena y el agente DeepSeek (la Colmena del usuario apunta a
+  prod, asi que el E2E con Colmena real solo se puede hacer alla).
+- Decisiones: ADR-0230.
+
 ## 2026-12-08 - v0.16.462 - Estudio de contenido: publicar en TikTok - ADR-0229 (integrado al tronco, SIN desplegar)
 
 - Agentes: sesion marketing (pedido directo del usuario, mientras resuelve con Facebook la clave para el App

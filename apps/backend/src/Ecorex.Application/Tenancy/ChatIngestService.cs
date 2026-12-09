@@ -160,6 +160,14 @@ public sealed class ChatIngestService : IChatIngestService
             }
         }
 
+        // RETIRO (BAJA): se guarda en la MISMA transaccion que el mensaje, sin depender del agente ni del modelo. Antes
+        // nadie atendia la palabra y, peor, contaba como respuesta nueva y reiniciaba la secuencia de reactivacion.
+        // Si un paso de flujo espera la respuesta, ese texto es la respuesta al flujo, no un retiro.
+        if (waitingSteps.Count == 0 && lineId is Guid optOutLineId && AgentOptOut.IsOptOut(payload.Body))
+        {
+            await ApplyOptOutAsync(tenantId, optOutLineId, conversation, now, cancellationToken);
+        }
+
         // ADR-0125 (v2): la MEDIA que el cliente envia (comprobante de pago, documento, imagen) debe caer como
         // ADJUNTO en la tarea CORRECTA. El camino del flujo solo lee el texto (WorkflowAgentContextBuilder) y no toca
         // la media; este es el unico punto que tiene a la vez el inbound con su MediaUrl recien creado y el estado del
@@ -282,6 +290,57 @@ public sealed class ChatIngestService : IChatIngestService
         }
 
         return ChatIngestResult.Accepted;
+    }
+
+    /// <summary>
+    /// Agrega el numero a la lista negra del tenant si a este contacto se le ofrecio la baja: el agente conectado a la
+    /// linea tiene reactivacion encendida (sus mensajes y plantillas la ofrecen) o algun saliente del hilo menciono BAJA.
+    /// Solo agrega al contexto: lo persiste el SaveChanges de la ingesta. IgnoreQueryFilters + TenantId explicito
+    /// porque el webhook corre sin tenant ambiente.
+    /// </summary>
+    private async Task ApplyOptOutAsync(Guid tenantId, Guid lineId, Conversation conversation, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        if (conversation.RemoteJid?.EndsWith("@g.us", StringComparison.OrdinalIgnoreCase) == true) { return; }   // grupo
+
+        var agent = await (from b in _db.AiAgentLineBindings.IgnoreQueryFilters()
+                           join a in _db.AiAgents.IgnoreQueryFilters() on b.AgentId equals a.Id
+                           where b.TenantId == tenantId && a.TenantId == tenantId
+                               && b.WhatsAppLineId == lineId && b.IsConnected && a.IsActive
+                           select new { a.Id, a.ReactivacionJson })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (agent is null) { return; }   // sin agente no hay mensajes automaticos que detener
+
+        if (AgentReactivacionConfig.Parse(agent.ReactivacionJson).IsNoop)
+        {
+            var outbound = await _db.Messages.IgnoreQueryFilters()
+                .Where(m => m.TenantId == tenantId && m.ConversationId == conversation.Id && m.Direction == MessageDirection.Outbound)
+                .OrderByDescending(m => m.SentAt)
+                .Select(m => m.Body)
+                .Take(50)
+                .ToListAsync(cancellationToken);
+            if (!outbound.Any(AgentOptOut.OffersOptOut)) { return; }
+        }
+
+        var digits = new string(conversation.ContactPhone.Where(char.IsDigit).ToArray());
+        if (digits.Length < 7) { return; }   // la lista negra ignora entradas mas cortas
+
+        var blocked = await _db.TenantBlockedNumbers.IgnoreQueryFilters()
+            .Where(b => b.TenantId == tenantId)
+            .Select(b => b.Phone)
+            .ToListAsync(cancellationToken);
+        if (AgentControlCommands.IsBlocked(digits, blocked)) { return; }
+
+        _db.TenantBlockedNumbers.Add(new TenantBlockedNumber { TenantId = tenantId, Phone = digits, Note = AgentOptOut.BlockNote });
+        _db.AiAgentRunLogs.Add(new AiAgentRunLog
+        {
+            TenantId = tenantId,
+            ConversationId = conversation.Id,
+            AgentId = agent.Id,
+            OccurredAt = now,
+            Kind = AiAgentRunLogKind.Info,
+            Title = "El cliente pidio BAJA",
+            Content = "El numero quedo en la lista negra: el agente no le responde ni lo reactiva. Para deshacerlo, quitalo de la lista negra."
+        });
     }
 
     private bool TokenMatches(string encrypted, string provided)

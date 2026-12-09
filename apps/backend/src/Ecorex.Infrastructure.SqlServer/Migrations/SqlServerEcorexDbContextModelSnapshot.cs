@@ -12674,6 +12674,11 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("meta_connection_id");
 
+                    b.Property<string>("OpcionesCanal")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)")
+                        .HasColumnName("opciones_canal");
+
                     b.Property<int>("PartesPublicadas")
                         .HasColumnType("int")
                         .HasColumnName("partes_publicadas");
@@ -12709,6 +12714,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasMaxLength(4000)
                         .HasColumnType("nvarchar(4000)")
                         .HasColumnName("texto_canal");
+
+                    b.Property<Guid?>("TikTokConnectionId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tik_tok_connection_id");
 
                     b.Property<DateTimeOffset?>("UltimoIntentoAtUtc")
                         .HasColumnType("datetimeoffset")
@@ -12809,6 +12818,144 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasDatabaseName("ix_marketing_publication_views_tenant_id_publication_id");
 
                     b.ToTable("marketing_publication_views", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.MarketingTikTokConnection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("AccessExpiresAtUtc")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("access_expires_at_utc");
+
+                    b.Property<string>("AccessTokenEncrypted")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("access_token_encrypted");
+
+                    b.Property<string>("AvatarUrl")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("avatar_url");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("CreatedByName")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)")
+                        .HasColumnName("created_by_name");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedByTenantUserId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("deleted_by_tenant_user_id");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("display_name");
+
+                    b.Property<TimeOnly>("HoraFin")
+                        .HasColumnType("time")
+                        .HasColumnName("hora_fin");
+
+                    b.Property<TimeOnly>("HoraInicio")
+                        .HasColumnType("time")
+                        .HasColumnName("hora_inicio");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<DateTimeOffset?>("LastValidatedAtUtc")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("last_validated_at_utc");
+
+                    b.Property<int>("MaxPorDia")
+                        .HasColumnType("int")
+                        .HasColumnName("max_por_dia");
+
+                    b.Property<int>("MinutosEntre")
+                        .HasColumnType("int")
+                        .HasColumnName("minutos_entre");
+
+                    b.Property<int>("MinutosVariacion")
+                        .HasColumnType("int")
+                        .HasColumnName("minutos_variacion");
+
+                    b.Property<string>("OpenId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("open_id");
+
+                    b.Property<DateTimeOffset?>("PausedAtUtc")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("paused_at_utc");
+
+                    b.Property<string>("PausedReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("paused_reason");
+
+                    b.Property<DateTimeOffset?>("RefreshExpiresAtUtc")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("refresh_expires_at_utc");
+
+                    b.Property<string>("RefreshTokenEncrypted")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("refresh_token_encrypted");
+
+                    b.Property<bool>("RevisarPromesasSalud")
+                        .HasColumnType("bit")
+                        .HasColumnName("revisar_promesas_salud");
+
+                    b.Property<string>("Scopes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("scopes");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("updated_by");
+
+                    b.Property<string>("Username")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)")
+                        .HasColumnName("username");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_marketing_tik_tok_connections");
+
+                    b.HasIndex("TenantId", "OpenId")
+                        .HasDatabaseName("ix_marketing_tik_tok_connections_tenant_id_open_id");
+
+                    b.ToTable("marketing_tik_tok_connections", (string)null);
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.MarketplaceItem", b =>
@@ -23012,6 +23159,52 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasDatabaseName("ix_tercero_vinculos_tenant_id_persona_id_organizacion_id");
 
                     b.ToTable("tercero_vinculos", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.TikTokAppConfig", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Auditada")
+                        .HasColumnType("bit")
+                        .HasColumnName("auditada");
+
+                    b.Property<string>("ClientKey")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("client_key");
+
+                    b.Property<string>("ClientSecretEncrypted")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("client_secret_encrypted");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("created_by");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("bit")
+                        .HasColumnName("is_enabled");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_tik_tok_app_configs");
+
+                    b.ToTable("tik_tok_app_configs", (string)null);
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.UserTablePreference", b =>

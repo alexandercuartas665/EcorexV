@@ -1,0 +1,335 @@
+@* Estudio de contenido - pestana Conexiones, bloque TikTok (ADR-0229): cuentas de TikTok que la empresa conecta con
+   el boton "Conectar con TikTok" (app de la plataforma). Diagnostico (creator_info), pausa, ritmo de publicacion y
+   desconexion (revoca el acceso en TikTok). Ningun token llega a la UI. Solo ASCII. *@
+@using Ecorex.Application.Marketing
+@inject IServiceScopeFactory ScopeFactory
+
+<div class="mk-filters" style="justify-content:space-between;margin-top:26px;">
+    <div class="mk-muted" style="max-width:720px;">
+        <strong style="color:var(--foreground);"><i class="fa-brands fa-tiktok"></i> TikTok.</strong>
+        Conecta la cuenta de TikTok de la empresa para publicar videos y fotos desde aqui, de forma directa o como
+        borrador para terminarlo en la app. El acceso se renueva solo y se guarda cifrado; aplica el mismo ritmo humano
+        y la pausa automatica que en Meta.
+    </div>
+    @if (CanEdit && _oauth)
+    {
+        <div class="mk-actions">
+            <a class="btn btn-sm btn-dark" href="@Ecorex.SuperAdmin.Endpoints.MarketingEndpoints.TikTokConnectPath" data-enhance-nav="false">
+                <i class="fa-brands fa-tiktok"></i> Conectar con TikTok
+            </a>
+        </div>
+    }
+</div>
+
+@if (Conectada && !_okVisto)
+{
+    <div class="alert alert-success py-2 mk-alert d-flex justify-content-between align-items-center">
+        <span>Cuenta de TikTok conectada. Usa Diagnostico para ver que puede publicar.</span>
+        <button class="btn btn-sm btn-link p-0" @onclick="() => _okVisto = true">&times;</button>
+    </div>
+}
+
+@if (!_cargando && !_auditada && (_conexiones.Count > 0 || _oauth))
+{
+    <div class="alert alert-warning py-2 mk-alert">
+        La app de TikTok de la plataforma aun no esta auditada por TikTok: por ahora solo publica en privado ("Solo yo")
+        y la cuenta debe estar en modo privado. El envio a borradores si funciona.
+    </div>
+}
+
+@if (_cargando)
+{
+    <div class="mk-muted">Cargando cuentas de TikTok...</div>
+}
+else if (_conexiones.Count == 0)
+{
+    <div class="mk-empty">
+        Aun no hay cuentas de TikTok conectadas.
+        @if (CanEdit)
+        {
+            <span>@(_oauth ? "Usa \"Conectar con TikTok\"." : "La conexion con TikTok aun no esta habilitada en la plataforma.")</span>
+        }
+    </div>
+}
+else
+{
+    <div class="mk-meta-grid">
+        @foreach (var c in _conexiones)
+        {
+            <div class="mk-meta-card @(c.Pausada ? "paused" : null)">
+                <div class="mk-meta-head">
+                    @if (!string.IsNullOrWhiteSpace(c.AvatarUrl))
+                    {
+                        <img src="@c.AvatarUrl" alt="" referrerpolicy="no-referrer" style="width:28px;height:28px;border-radius:50%;object-fit:cover;" />
+                    }
+                    else
+                    {
+                        <i class="fa-brands fa-tiktok" style="font-size:20px;"></i>
+                    }
+                    <div style="min-width:0;">
+                        <div class="mk-meta-name" title="@c.DisplayName">@c.DisplayName</div>
+                        <div class="mk-muted">@(string.IsNullOrWhiteSpace(c.Username) ? "Cuenta de TikTok" : "@" + c.Username)</div>
+                    </div>
+                    @if (c.Pausada)
+                    {
+                        <span class="mk-tag err" style="margin-left:auto;">Pausada</span>
+                    }
+                    else
+                    {
+                        <span class="mk-tag ok" style="margin-left:auto;">Activa</span>
+                    }
+                </div>
+
+                <div class="mk-card-meta">
+                    <span class="mk-tag @(VenceClase(c))">@Vence(c)</span>
+                </div>
+
+                @if (c.Pausada)
+                {
+                    <div class="mk-meta-paused"><i class="fa-solid fa-circle-pause"></i> @c.PausedReason</div>
+                }
+
+                <div class="mk-meta-rule">
+                    @c.MaxPorDia publicaciones por dia; @c.MinutosEntre min entre publicaciones
+                    @(c.MinutosVariacion > 0 ? $"(+0 a {c.MinutosVariacion} al azar)" : null); de @c.HoraInicio.ToString("HH:mm") a @c.HoraFin.ToString("HH:mm").
+                    Revision de promesas de salud: @(c.RevisarPromesasSalud ? "activa" : "apagada").
+                </div>
+                <div class="mk-muted">
+                    @(c.LastValidatedAtUtc is DateTimeOffset v ? "Verificada " + Local(v).ToString("dd/MM/yyyy HH:mm") : "Sin verificar")
+                </div>
+
+                @if (_diag.TryGetValue(c.Id, out var checks))
+                {
+                    <div class="mk-meta-checks">
+                        @foreach (var k in checks)
+                        {
+                            <div class="mk-meta-check">
+                                <i class="fa-solid @(k.Ok ? (k.Advertencia ? "fa-triangle-exclamation w" : "fa-circle-check ok") : "fa-circle-xmark bad")"></i>
+                                <div><strong>@k.Nombre.</strong> @k.Detalle</div>
+                            </div>
+                        }
+                    </div>
+                }
+
+                @if (CanEdit)
+                {
+                    <div class="mk-meta-actions">
+                        <button class="btn btn-sm btn-outline-secondary" disabled="@_busy" @onclick="() => DiagnosticoAsync(c.Id)"><i class="fa-solid fa-stethoscope"></i> Diagnostico</button>
+                        @if (c.Pausada)
+                        {
+                            <button class="btn btn-sm btn-outline-success" disabled="@_busy" @onclick="() => ReanudarAsync(c)"><i class="fa-solid fa-play"></i> Reanudar</button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-sm btn-outline-secondary" disabled="@_busy" @onclick="() => PausarAsync(c)"><i class="fa-solid fa-pause"></i> Pausar</button>
+                        }
+                        <button class="btn btn-sm btn-outline-secondary" disabled="@_busy" @onclick="() => AbrirAjustes(c)"><i class="fa-solid fa-sliders"></i> Ritmo</button>
+                        @if (_confirmarQuitar == c.Id)
+                        {
+                            <button class="btn btn-sm btn-danger" disabled="@_busy" @onclick="() => DesconectarAsync(c)">Confirmar</button>
+                            <button class="btn btn-sm btn-link" @onclick="() => _confirmarQuitar = null">Cancelar</button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-sm btn-outline-danger" disabled="@_busy" @onclick="() => _confirmarQuitar = c.Id"><i class="fa-solid fa-link-slash"></i> Desconectar</button>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+}
+
+@if (_aj is not null)
+{
+    <div class="modal-overlay">
+        <div class="modal-dialog" style="max-width:520px;">
+            <div class="modal-head">
+                <h3><i class="fa-solid fa-sliders"></i> Ritmo de publicacion en TikTok</h3>
+                <button class="modal-close" @onclick="() => _aj = null">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="mk-muted" style="margin-bottom:10px;">@_aj.Nombre. Si una publicacion vence fuera de estas reglas, la cola la corre al siguiente hueco valido (no falla). TikTok ademas limita cada cuenta a unas 15 publicaciones diarias por API.</div>
+                <div class="mk-meta-form">
+                    <label>Publicaciones por dia <input class="form-control form-control-sm" type="number" min="1" max="15" @bind="_aj.MaxPorDia" /></label>
+                    <label>Minutos entre publicaciones <input class="form-control form-control-sm" type="number" min="0" max="720" @bind="_aj.MinutosEntre" /></label>
+                    <label>Variacion al azar (min) <input class="form-control form-control-sm" type="number" min="0" max="120" @bind="_aj.Variacion" /></label>
+                    <label>Publicar desde <input class="form-control form-control-sm" type="time" @bind="_aj.Inicio" /></label>
+                    <label>Hasta <input class="form-control form-control-sm" type="time" @bind="_aj.Fin" /></label>
+                </div>
+                <div class="form-check form-switch" style="margin-top:12px;">
+                    <input class="form-check-input" type="checkbox" id="ttrevsalud" @bind="_aj.RevisarSalud" />
+                    <label class="form-check-label" for="ttrevsalud">Pedir revision humana si el texto promete curar, bajar de peso o resultados garantizados</label>
+                </div>
+                @if (_ajError is not null)
+                {
+                    <div class="text-danger" style="margin-top:10px;font-size:12.5px;">@_ajError</div>
+                }
+            </div>
+            <div class="modal-foot">
+                <span style="flex:1"></span>
+                <button class="btn btn-sm btn-outline-secondary" @onclick="() => _aj = null">Cancelar</button>
+                <button class="btn btn-sm btn-primary" disabled="@_busy" @onclick="GuardarAjustesAsync">Guardar</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public Guid TenantId { get; set; }
+    [Parameter] public Guid UserId { get; set; }
+    [Parameter] public bool CanEdit { get; set; }
+    [Parameter] public TimeZoneInfo Tz { get; set; } = TimeZoneInfo.Utc;
+    /// <summary>El callback de TikTok volvio con ?tiktok=ok.</summary>
+    [Parameter] public bool Conectada { get; set; }
+    [Parameter] public EventCallback<(string Msg, bool Error)> OnMensaje { get; set; }
+
+    private sealed class AjustesForm
+    {
+        public Guid Id { get; set; }
+        public long Version { get; set; }
+        public string Nombre { get; set; } = string.Empty;
+        public int MaxPorDia { get; set; }
+        public int MinutosEntre { get; set; }
+        public int Variacion { get; set; }
+        public TimeOnly Inicio { get; set; }
+        public TimeOnly Fin { get; set; }
+        public bool RevisarSalud { get; set; }
+    }
+
+    private bool _cargando = true;
+    private bool _busy;
+    private bool _oauth;
+    private bool _auditada;
+    private bool _okVisto;
+    private List<TikTokConnectionDto> _conexiones = new();
+    private readonly Dictionary<Guid, IReadOnlyList<MetaCheckDto>> _diag = new();
+    private Guid? _confirmarQuitar;
+    private AjustesForm? _aj;
+    private string? _ajError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _oauth = await Run(s => s.OAuthDisponibleAsync());
+            _auditada = await Run(s => s.AppAuditadaAsync());
+            await RecargarAsync();
+        }
+        catch (Exception)
+        {
+            await Avisar("No se pudieron cargar las cuentas de TikTok.", true);
+        }
+        _cargando = false;
+    }
+
+    private async Task<T> Run<T>(Func<ITikTokConnectionService, Task<T>> f)
+    {
+        using var ambient = Ecorex.SuperAdmin.Auth.AmbientTenantContext.Begin(TenantId, UserId);
+        await using var scope = ScopeFactory.CreateAsyncScope();
+        return await f(scope.ServiceProvider.GetRequiredService<ITikTokConnectionService>());
+    }
+
+    private async Task RecargarAsync() => _conexiones = (await Run(s => s.ListarAsync())).ToList();
+
+    private Task Avisar(string msg, bool error = false) => OnMensaje.InvokeAsync((msg, error));
+
+    private async Task<bool> OpAsync(Func<ITikTokConnectionService, Task<MarketingResult>> f, string? ok)
+    {
+        _busy = true;
+        try
+        {
+            var r = await Run(f);
+            if (!r.Ok) { await Avisar(r.Error ?? "No se pudo completar la operacion.", true); return false; }
+            if (ok is not null) { await Avisar(ok); }
+            await RecargarAsync();
+            return true;
+        }
+        catch (Exception)
+        {
+            await Avisar("No se pudo completar la operacion. Intenta de nuevo.", true);
+            return false;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task DiagnosticoAsync(Guid id)
+    {
+        _busy = true;
+        try
+        {
+            _diag[id] = await Run(s => s.DiagnosticoAsync(id));
+            await RecargarAsync();
+        }
+        catch (Exception)
+        {
+            await Avisar("No se pudo completar el diagnostico.", true);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private Task PausarAsync(TikTokConnectionDto c)
+        => OpAsync(s => s.PausarAsync(c.Id, null), c.Nombre + " pausada. Nada se publicara en ella hasta reanudar.");
+
+    private Task ReanudarAsync(TikTokConnectionDto c)
+        => OpAsync(s => s.ReanudarAsync(c.Id), c.Nombre + " reanudada. La cola vuelve a publicar en esta cuenta.");
+
+    private async Task DesconectarAsync(TikTokConnectionDto c)
+    {
+        _confirmarQuitar = null;
+        if (await OpAsync(s => s.DesconectarAsync(c.Id), c.Nombre + " desconectada. Se revoco el acceso y se borro de ECOREX."))
+        {
+            _diag.Remove(c.Id);
+        }
+    }
+
+    private void AbrirAjustes(TikTokConnectionDto c)
+    {
+        _ajError = null;
+        _aj = new AjustesForm
+        {
+            Id = c.Id, Version = c.Version, Nombre = c.Nombre, MaxPorDia = c.MaxPorDia, MinutosEntre = c.MinutosEntre,
+            Variacion = c.MinutosVariacion, Inicio = c.HoraInicio, Fin = c.HoraFin, RevisarSalud = c.RevisarPromesasSalud
+        };
+    }
+
+    private async Task GuardarAjustesAsync()
+    {
+        if (_aj is null) { return; }
+        var req = new GuardarAjustesTikTokRequest(_aj.Id, _aj.Version, _aj.MaxPorDia, _aj.MinutosEntre, _aj.Variacion, _aj.Inicio, _aj.Fin,
+            _aj.RevisarSalud);
+        _busy = true;
+        try
+        {
+            var r = await Run(s => s.GuardarAjustesAsync(req));
+            if (!r.Ok) { _ajError = r.Error; return; }
+            _aj = null;
+            await RecargarAsync();
+            await Avisar("Ritmo guardado.");
+        }
+        catch (Exception)
+        {
+            _ajError = "No se pudo guardar. Intenta de nuevo.";
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private DateTimeOffset Local(DateTimeOffset utc) => TimeZoneInfo.ConvertTime(utc, Tz);
+
+    private string Vence(TikTokConnectionDto c)
+        => c.RefreshExpiresAtUtc is DateTimeOffset v ? "Autorizacion vence " + Local(v).ToString("dd/MM/yyyy") : "Autorizacion vigente";
+
+    private static string? VenceClase(TikTokConnectionDto c)
+        => c.RefreshExpiresAtUtc is DateTimeOffset v
+            ? (v <= DateTimeOffset.UtcNow ? "err" : v <= DateTimeOffset.UtcNow.AddDays(15) ? "warn" : null)
+            : null;
+}

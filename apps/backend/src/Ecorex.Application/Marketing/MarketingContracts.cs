@@ -36,7 +36,8 @@ public sealed record MarketingPublicationDto(
     Guid Id, Guid PostId, string PostTitulo, MarketingChannel Channel, Guid? WhatsAppLineId, string? LineaNombre,
     DateTimeOffset ScheduledAtUtc, MarketingPublicationStatus Status, int Intentos, DateTimeOffset? PublicadaAtUtc,
     string? Error, int PartesPublicadas, string? TextoCanal, Guid? CampaignId, string? CampaignColor, int Vistas = 0,
-    Guid? MetaConnectionId = null, MarketingPublicationFormat? Formato = null, string? Permalink = null);
+    Guid? MetaConnectionId = null, MarketingPublicationFormat? Formato = null, string? Permalink = null,
+    Guid? TikTokConnectionId = null);
 
 /// <summary>Una persona que vio una publicacion (estado de WhatsApp). Nombre resuelto desde las conversaciones
 /// de la empresa cuando se conoce; Telefono null si WhatsApp entrego un id privado (@lid).</summary>
@@ -74,7 +75,8 @@ public sealed record GuardarPiezaRequest(
 /// <summary>Programar una pieza. WhatsApp: linea. Facebook/Instagram (ADR-0227): pagina conectada + formato.</summary>
 public sealed record ProgramarPublicacionRequest(
     Guid PostId, MarketingChannel Channel, Guid? WhatsAppLineId, DateTime? FechaHoraLocal, string? TextoCanal,
-    Guid? MetaConnectionId = null, MarketingPublicationFormat? Formato = null);
+    Guid? MetaConnectionId = null, MarketingPublicationFormat? Formato = null,
+    Guid? TikTokConnectionId = null, TikTokOpciones? TikTok = null);
 
 public interface IMarketingService
 {
@@ -128,7 +130,8 @@ public sealed record MarketingPublishItem(MarketingAssetKind Kind, Guid FileId, 
 public sealed record MarketingPublishRequest(
     Guid PublicationId, MarketingChannel Channel, Guid? WhatsAppLineId, string Texto, string? ColorFondo,
     IReadOnlyList<MarketingPublishItem> Medios, int PartesYaPublicadas,
-    Guid? MetaConnectionId = null, MarketingPublicationFormat? Formato = null, bool Simular = false);
+    Guid? MetaConnectionId = null, MarketingPublicationFormat? Formato = null, bool Simular = false,
+    Guid? TikTokConnectionId = null, string? OpcionesCanal = null);
 
 /// <summary>
 /// Resultado de publicar: cuantas partes (medios) quedaron publicadas en total y los ids externos. Meta (ADR-0227)

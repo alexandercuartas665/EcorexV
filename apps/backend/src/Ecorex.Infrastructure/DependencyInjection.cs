@@ -139,6 +139,9 @@ public static class DependencyInjection
         // ADR-0227: Graph API de Meta (paginas de Facebook + Instagram). Timeout por llamada dentro del cliente.
         services.AddHttpClient<Ecorex.Application.Marketing.IMetaGraphClient, Meta.MetaGraphClient>(
             c => c.Timeout = TimeSpan.FromSeconds(120));
+        // ADR-0229: API de TikTok (Login Kit + Content Posting). Timeout por llamada dentro del cliente.
+        services.AddHttpClient<Ecorex.Application.Marketing.ITikTokApiClient, TikTok.TikTokApiClient>(
+            c => c.Timeout = TimeSpan.FromSeconds(130));
         // Timeout por LLAMADA al proveedor de IA: sin el, el HttpClient usa 100s por defecto y, con la
         // cadena de reintentos, una corrida del agente podia colgarse minutos. 60s acota cada llamada; el
         // tope de reloj de la corrida completa (RunTimeoutMinutes) y el reaper de esperas cubren el resto.

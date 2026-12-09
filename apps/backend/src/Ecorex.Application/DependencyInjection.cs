@@ -36,6 +36,8 @@ public static class DependencyInjection
         services.AddScoped<IGoogleAuthConfigService, GoogleAuthConfigService>();
         // ADR-0227: app de Meta de la plataforma (boton "Conectar con Facebook" del Estudio de contenido).
         services.AddScoped<IMetaAppConfigService, MetaAppConfigService>();
+        // ADR-0229: app de TikTok de la plataforma (boton "Conectar con TikTok").
+        services.AddScoped<ITikTokAppConfigService, TikTokAppConfigService>();
         services.AddScoped<Tenancy.ITenantUserService, Tenancy.TenantUserService>();
         services.AddScoped<Tenancy.IAdvisorService, Tenancy.AdvisorService>();
         services.AddScoped<Tenancy.IEvolutionConfigService, Tenancy.EvolutionConfigService>();
@@ -398,12 +400,14 @@ public static class DependencyInjection
         // ADR-0217: Marketing - Estudio de contenido (biblioteca, piezas, campanas y cola de publicacion por canal).
         services.AddScoped<Marketing.IMarketingService, Marketing.MarketingService>();
         services.AddScoped<Marketing.IMetaConnectionService, Marketing.MetaConnectionService>();
+        services.AddScoped<Marketing.ITikTokConnectionService, Marketing.TikTokConnectionService>();
         services.AddScoped<Marketing.IMarketingPublishService, Marketing.MarketingPublishService>();
         services.AddScoped<Marketing.IMarketingStatusViewRecorder, Marketing.MarketingStatusViewRecorder>();
         services.AddScoped<Marketing.IMarketingChannelPublisher, Marketing.WhatsAppStatusPublisher>();
         // ADR-0227: Facebook e Instagram por la Graph API con la pagina conectada.
         services.AddScoped<Marketing.IMarketingChannelPublisher, Marketing.FacebookPagePublisher>();
         services.AddScoped<Marketing.IMarketingChannelPublisher, Marketing.InstagramPublisher>();
+        services.AddScoped<Marketing.IMarketingChannelPublisher, Marketing.TikTokPublisher>();
         // ADR-0199: clasificacion con IA como paso de la importacion (la corre ImportClassifyWorker).
         services.AddScoped<DataContainers.IImportClassificationService, DataContainers.ImportClassificationService>();
         // Toolset de Inventario: el agente CONSULTA (solo lectura) items, precios y existencias.

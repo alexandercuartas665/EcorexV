@@ -84,6 +84,8 @@ public interface IApplicationDbContext
     // ADR-0227: paginas de Meta (Facebook + Instagram) conectadas por la empresa y app de Meta de la plataforma.
     DbSet<MarketingMetaConnection> MarketingMetaConnections => throw new NotSupportedException();
     DbSet<MetaAppConfig> MetaAppConfigs => throw new NotSupportedException();
+    DbSet<MarketingTikTokConnection> MarketingTikTokConnections => throw new NotSupportedException();
+    DbSet<TikTokAppConfig> TikTokAppConfigs => throw new NotSupportedException();
     DbSet<BrainTemplate> BrainTemplates => throw new NotSupportedException();
     DbSet<BrainTemplateNote> BrainTemplateNotes => throw new NotSupportedException();
     DbSet<PlatformApiToken> PlatformApiTokens => throw new NotSupportedException();

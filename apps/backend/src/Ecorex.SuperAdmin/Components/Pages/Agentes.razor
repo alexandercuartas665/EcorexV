@@ -663,6 +663,40 @@ else
                                     </div>
                                 </div>
 
+                                <div class="form-label">Horario permitido</div>
+                                <div class="card" style="padding:10px;margin-bottom:14px;">
+                                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;" class="small">
+                                        Solo despertar conversaciones entre
+                                        <select class="form-control" style="width:110px;" @bind="_reactHoraInicio" disabled="@_busy">
+                                            <option value="">Sin limite</option>
+                                            @for (var h = 0; h < 24; h++)
+                                            {
+                                                <option value="@h">@h.ToString("00"):00</option>
+                                            }
+                                        </select>
+                                        y
+                                        <select class="form-control" style="width:110px;" @bind="_reactHoraFin" disabled="@_busy">
+                                            <option value="">Sin limite</option>
+                                            @for (var h = 0; h < 24; h++)
+                                            {
+                                                <option value="@h">@h.ToString("00"):00</option>
+                                            }
+                                        </select>
+                                        <span class="text-muted">(hora de @_reactZona)</span>
+                                    </div>
+                                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+                                        @foreach (var d in ReactDiasOrden)
+                                        {
+                                            var dia = d;
+                                            var on = _reactDias.Contains(dia);
+                                            <button type="button" class="btn btn-sm @(on ? "btn-primary" : "btn-outline-secondary")" style="min-width:46px;" @onclick="() => ToggleReactDia(dia)" disabled="@_busy">@ReactDiaCorto(dia)</button>
+                                        }
+                                    </div>
+                                    <div class="text-muted" style="font-size:11px;margin-top:6px;">
+                                        Fuera de este horario el agente NO envia: el paso queda pendiente y sale en la primera corrida dentro del horario (no se salta). La hora final no se incluye (07:00 a 20:00 = hasta las 19:59). Sin horas = todo el dia; sin dias marcados = todos los dias.
+                                    </div>
+                                </div>
+
                                 <div class="form-label">Pasos de seguimiento</div>
                                 @if (_reactPasos.Count == 0)
                                 {
@@ -2574,6 +2608,34 @@ else
     private string? _reactError;
     private List<ReactPasoRow> _reactPasos = new();
     private List<WhatsAppTemplateDto> _reactTemplates = new();
+    // Ventana horaria (hora local del tenant). Vacio = sin limite.
+    private int? _reactHoraInicio;
+    private int? _reactHoraFin;
+    private HashSet<DayOfWeek> _reactDias = new();
+    private string _reactZona = "America/Bogota";
+
+    private static readonly DayOfWeek[] ReactDiasOrden =
+    {
+        DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday,
+        DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday
+    };
+
+    private static string ReactDiaCorto(DayOfWeek d) => d switch
+    {
+        DayOfWeek.Monday => "Lun",
+        DayOfWeek.Tuesday => "Mar",
+        DayOfWeek.Wednesday => "Mie",
+        DayOfWeek.Thursday => "Jue",
+        DayOfWeek.Friday => "Vie",
+        DayOfWeek.Saturday => "Sab",
+        _ => "Dom"
+    };
+
+    private void ToggleReactDia(DayOfWeek d)
+    {
+        if (!_reactDias.Remove(d)) { _reactDias.Add(d); }
+        _reactSaved = false;
+    }
 
     // Fila editable de un paso de reactivacion.
     private sealed class ReactPasoRow
@@ -2589,6 +2651,10 @@ else
     {
         var cfg = await ReactSvc.GetConfigAsync(agentId);
         _reactHabilitada = cfg.Habilitada;
+        _reactHoraInicio = cfg.VentanaInicioHora;
+        _reactHoraFin = cfg.VentanaFinHora;
+        _reactDias = new HashSet<DayOfWeek>(cfg.DiasPermitidos ?? Array.Empty<DayOfWeek>());
+        _reactZona = await ReactSvc.GetZonaHorariaAsync(agentId);
         _reactPasos = (cfg.Pasos ?? Array.Empty<AgentReactivacionPaso>())
             .Select(p => new ReactPasoRow
             {
@@ -2639,8 +2705,16 @@ else
                 { _reactError = "Cada paso habilitado necesita un mensaje de texto y/o una plantilla."; return; }
             }
 
+            // Ventana: las dos horas o ninguna; todos los dias marcados = sin restriccion de dia.
+            if (_reactHoraInicio.HasValue != _reactHoraFin.HasValue)
+            { _reactError = "Elige la hora de inicio y la de fin (o deja ambas en 'Sin limite')."; return; }
+            if (_reactHoraInicio is int hi && hi == _reactHoraFin)
+            { _reactError = "La hora de inicio y la de fin no pueden ser iguales."; return; }
+            var dias = _reactDias.Count is 0 or 7 ? null : ReactDiasOrden.Where(_reactDias.Contains).ToList();
+
             var actor = await ActorAsync();
-            var ok = await ReactSvc.SaveConfigAsync(id, new AgentReactivacionConfig(_reactHabilitada, pasos), actor);
+            var ok = await ReactSvc.SaveConfigAsync(id, new AgentReactivacionConfig(_reactHabilitada, pasos,
+                _reactHoraInicio, _reactHoraFin, dias), actor);
             _reactSaved = ok;
             if (!ok) { _reactError = "No se pudo guardar."; }
         }

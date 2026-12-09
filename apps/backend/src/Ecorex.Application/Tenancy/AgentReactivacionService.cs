@@ -1,8 +1,11 @@
 using Ecorex.Application.Common;
 using Ecorex.Application.Notifications;
+using Ecorex.Application.Scheduling;
 using Ecorex.Domain.Entities;
 using Ecorex.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Ecorex.Application.Tenancy;
 
@@ -14,6 +17,7 @@ public sealed class AgentReactivacionService : IAgentReactivacionService
     private readonly INotificationChannelSender _sender;
     private readonly IAuditWriter _audit;
     private readonly TimeProvider _clock;
+    private readonly ILogger<AgentReactivacionService> _log;
 
     /// <summary>Ventana de servicio de WhatsApp (Meta): dentro de 24h desde el ultimo entrante del cliente se
     /// puede enviar texto libre; fuera de ella SOLO plantilla aprobada.</summary>
@@ -23,13 +27,15 @@ public sealed class AgentReactivacionService : IAgentReactivacionService
     private const int MaxConversationsPerAgent = 500;
 
     public AgentReactivacionService(IApplicationDbContext db, IWhatsAppConnectorService connector,
-        INotificationChannelSender sender, IAuditWriter audit, TimeProvider clock)
+        INotificationChannelSender sender, IAuditWriter audit, TimeProvider clock,
+        ILogger<AgentReactivacionService>? log = null)
     {
         _db = db;
         _connector = connector;
         _sender = sender;
         _audit = audit;
         _clock = clock;
+        _log = log ?? NullLogger<AgentReactivacionService>.Instance;
     }
 
     public async Task<AgentReactivacionConfig> GetConfigAsync(Guid agentId, CancellationToken cancellationToken = default)
@@ -52,11 +58,23 @@ public sealed class AgentReactivacionService : IAgentReactivacionService
 
         _audit.Write(actorUserId, "ai-agent.reactivacion-config", nameof(Domain.Entities.AiAgent), agent.Id,
             previousValue: new { hadConfig = previous is not null },
-            newValue: new { config.Habilitada, pasos = config.Pasos?.Count ?? 0 },
+            newValue: new { config.Habilitada, pasos = config.Pasos?.Count ?? 0, config.VentanaInicioHora, config.VentanaFinHora, dias = config.DiasPermitidos?.Count ?? 0 },
             tenantId: agent.TenantId);
 
         await _db.SaveChangesAsync(cancellationToken);
         return true;
+    }
+
+    public async Task<string> GetZonaHorariaAsync(Guid agentId, CancellationToken cancellationToken = default)
+    {
+        var tenantId = await _db.AiAgents.AsNoTracking()
+            .Where(a => a.Id == agentId).Select(a => (Guid?)a.TenantId).FirstOrDefaultAsync(cancellationToken);
+        string? tzId = null;
+        if (tenantId is Guid t)
+        {
+            tzId = await _db.Tenants.AsNoTracking().Where(x => x.Id == t).Select(x => x.TimeZoneId).FirstOrDefaultAsync(cancellationToken);
+        }
+        return ScheduledJobRecurrence.ResolveTimeZone(tzId).Id;
     }
 
     public async Task<int> RunTenantAsync(CancellationToken cancellationToken = default)
@@ -67,7 +85,7 @@ public sealed class AgentReactivacionService : IAgentReactivacionService
         // Agentes activos con reactivacion configurada (el filtro global ya acota al tenant ambiente).
         var agents = await _db.AiAgents.AsNoTracking()
             .Where(a => a.IsActive && a.ReactivacionJson != null)
-            .Select(a => new { a.Id, a.Name, a.ReactivacionJson })
+            .Select(a => new { a.Id, a.Name, a.ReactivacionJson, a.TenantId })
             .ToListAsync(cancellationToken);
         if (agents.Count == 0) { return 0; }
 
@@ -75,11 +93,37 @@ public sealed class AgentReactivacionService : IAgentReactivacionService
         var blocked = await _db.TenantBlockedNumbers.AsNoTracking()
             .Select(b => b.Phone).ToListAsync(cancellationToken);
 
+        // Zona horaria del tenant (regla #9): se lee solo si algun agente tiene ventana horaria configurada.
+        var zonas = new Dictionary<Guid, TimeZoneInfo>();
+
         foreach (var agent in agents)
         {
             var config = AgentReactivacionConfig.Parse(agent.ReactivacionJson);
             if (config.IsNoop) { continue; }
             var pasos = config.PasosActivos;   // habilitados, ordenados por offset
+
+            // VENTANA HORARIA: fuera de ella el agente no despierta a nadie. NO se envia y NO se avanza ningun
+            // paso (ni siquiera las omisiones por la regla de Meta): la secuencia queda intacta y sale en la
+            // proxima corrida dentro de la ventana. Un solo Debug por agente y corrida (sin spam por conversacion).
+            if (config.TieneVentana)
+            {
+                if (!zonas.TryGetValue(agent.TenantId, out var zona))
+                {
+                    var tzId = await _db.Tenants.AsNoTracking()
+                        .Where(t => t.Id == agent.TenantId)
+                        .Select(t => t.TimeZoneId)
+                        .FirstOrDefaultAsync(cancellationToken);
+                    zona = ScheduledJobRecurrence.ResolveTimeZone(tzId);
+                    zonas[agent.TenantId] = zona;
+                }
+                var local = TimeZoneInfo.ConvertTime(now, zona).DateTime;
+                if (!config.PermiteEnviar(local))
+                {
+                    _log.LogDebug("Reactivacion del agente {AgentId} pospuesta por horario ({Local:yyyy-MM-dd HH:mm} {Zona})",
+                        agent.Id, local, zona.Id);
+                    continue;
+                }
+            }
 
             // Lineas conectadas a este agente.
             var lineIds = await _db.AiAgentLineBindings.AsNoTracking()

@@ -15,6 +15,10 @@ public interface IAgentReactivacionService
     /// <summary>Guarda la configuracion de reactivacion del agente. Devuelve false si el agente no existe.</summary>
     Task<bool> SaveConfigAsync(Guid agentId, AgentReactivacionConfig config, Guid actorUserId, CancellationToken cancellationToken = default);
 
+    /// <summary>Zona horaria (IANA) con la que se evalua la ventana horaria del agente: Tenant.TimeZoneId del
+    /// tenant del agente, o America/Bogota si no tiene. Solo informativa para la UI.</summary>
+    Task<string> GetZonaHorariaAsync(Guid agentId, CancellationToken cancellationToken = default);
+
     /// <summary>
     /// Corre una pasada de reactivacion para el tenant AMBIENTE (el worker fija el TenantId en el scope, asi
     /// el filtro global acota las consultas). Envia como maximo UN paso por conversacion en esta corrida y es

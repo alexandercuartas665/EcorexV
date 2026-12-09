@@ -2,6 +2,16 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-09 - v0.16.465 - Agentes: ventana horaria en la reactivacion (integrado al tronco, SIN desplegar)
+
+- Agentes: ECOREX.desarrollo (pedido por ECOREX.agentes.sol). Rama feat/reactivacion-horario (d2df3be3).
+- Problema: la secuencia de reactivacion corria 24/7 y podia despertar una conversacion de madrugada.
+- Hecho: AgentReactivacionConfig (JSON del agente, SIN migracion) suma VentanaInicioHora, VentanaFinHora (fin
+  EXCLUSIVO; soporta cruce de medianoche) y DiasPermitidos. Fuera de la ventana, en hora de Tenant.TimeZoneId
+  (si no tiene, America/Bogota), RunTenantAsync no envia ni avanza el paso: solo pospone. Sin ventana = 24/7.
+- UI: panel Reactivacion de Agentes, con dos selectores de hora, chips de dias y la zona del tenant.
+- Siguiente: desplegar con OK del usuario; despues ECOREX.agentes.sol configura ANA (SOLDARCO).
+
 ## 2026-12-09 - v0.16.464 - Directorio: la Colmena completa telefono y correo de las empresas - ADR-0230 (integrado al tronco, SIN desplegar)
 
 - Agentes: sesion contactos (pedido del usuario: "usar el agente colmena para buscar telefonos y correos de los

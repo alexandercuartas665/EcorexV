@@ -30,6 +30,7 @@ public class AgentReactivacionServiceTests
         public DbSet<Lead> Leads => Set<Lead>();
         public DbSet<WorkflowStepHistory> WorkflowStepHistories => Set<WorkflowStepHistory>();
         public DbSet<AiAgentRunLog> AiAgentRunLogs => Set<AiAgentRunLog>();
+        public DbSet<Tenant> Tenants => Set<Tenant>();
 
         protected override void OnModelCreating(ModelBuilder b)
         {
@@ -121,7 +122,7 @@ public class AgentReactivacionServiceTests
 
         public DbSet<PlatformUser> PlatformUsers => throw new NotSupportedException();
         public DbSet<TenantUser> TenantUsers => throw new NotSupportedException();
-        public DbSet<Tenant> Tenants => throw new NotSupportedException();
+        public DbSet<Tenant> Tenants => inner.Tenants;
         public DbSet<TenantEmailConfig> TenantEmailConfigs => throw new NotSupportedException();
         public DbSet<TenantTelegramConfig> TenantTelegramConfigs => throw new NotSupportedException();
         public DbSet<Ecorex.Domain.Entities.RetellVoiceLine> RetellVoiceLines => throw new NotSupportedException();
@@ -428,6 +429,116 @@ public class AgentReactivacionServiceTests
     }
 
     private static AgentReactivacionConfig Cfg(params AgentReactivacionPaso[] pasos) => new(true, pasos);
+
+    private static void SeedTenant(InnerDb inner, string? tz = "America/Bogota")
+    {
+        inner.Tenants.Add(new Tenant { Id = Tenant, Name = "Tenant", TimeZoneId = tz });
+    }
+
+    // Escenario estandar: paso de texto a las 4h, ultimo entrante hace 5h, corrida a la hora UTC dada.
+    private static async Task<(int Sent, InnerDb Inner, FakeConnector Conn)> RunConVentana(
+        DateTimeOffset nowUtc, int? inicio, int? fin, IReadOnlyList<DayOfWeek>? dias = null, string? tz = "America/Bogota")
+    {
+        var (svc, inner, conn, _) = NewService(nowUtc);
+        SeedTenant(inner, tz);
+        var agentId = SeedAgent(inner, new AgentReactivacionConfig(true,
+            new[] { new AgentReactivacionPaso(4, "Sigues ahi?") }, inicio, fin, dias));
+        var lineId = SeedLine(inner, agentId);
+        var conv = SeedConversation(inner, lineId);
+        SeedInbound(inner, conv.Id, nowUtc.AddHours(-5));
+        inner.SaveChanges();
+        var sent = await svc.RunTenantAsync();
+        return (sent, inner, conn);
+    }
+
+    // 2026-12-09 es miercoles. Bogota = UTC-5 (sin horario de verano).
+    private static DateTimeOffset Bogota(int day, int hour) => new DateTimeOffset(2026, 12, day, 0, 0, 0, TimeSpan.FromHours(-5)).AddHours(hour);
+
+    // ---- Ventana horaria ----
+
+    [Fact]
+    public async Task Ventana_dentro_envia_y_avanza()
+    {
+        var (sent, inner, conn) = await RunConVentana(Bogota(9, 9), 7, 20);
+        Assert.Equal(1, sent);
+        Assert.Single(conn.TextSends);
+        Assert.Equal(1, inner.Conversations.Single().ReactivacionUltimoPaso);
+    }
+
+    [Fact]
+    public async Task Ventana_madrugada_pospone_sin_avanzar()
+    {
+        var (sent, inner, conn) = await RunConVentana(Bogota(9, 1), 7, 20);   // 01:00 Bogota
+        Assert.Equal(0, sent);
+        Assert.Empty(conn.TextSends);
+        var conv = inner.Conversations.Single();
+        Assert.Equal(0, conv.ReactivacionUltimoPaso);
+        Assert.Null(conv.ReactivacionUltimoEnvioAt);
+        Assert.Empty(inner.AiAgentRunLogs);   // sin bitacora por ciclo nocturno
+    }
+
+    [Fact]
+    public async Task Ventana_hora_fin_es_exclusiva()
+    {
+        var (sent, _, _) = await RunConVentana(Bogota(9, 20), 7, 20);   // 20:00 ya esta fuera
+        Assert.Equal(0, sent);
+    }
+
+    [Fact]
+    public async Task Sin_ventana_corre_24_7()
+    {
+        var (sent, _, conn) = await RunConVentana(Bogota(9, 1), null, null);
+        Assert.Equal(1, sent);
+        Assert.Single(conn.TextSends);
+    }
+
+    [Fact]
+    public async Task Ventana_que_cruza_medianoche()
+    {
+        Assert.Equal(1, (await RunConVentana(Bogota(9, 1), 20, 6)).Sent);   // 01:00 dentro de 20..6
+        Assert.Equal(0, (await RunConVentana(Bogota(9, 9), 20, 6)).Sent);   // 09:00 fuera
+    }
+
+    [Fact]
+    public async Task Dia_no_permitido_pospone()
+    {
+        var lunASab = new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday };
+        var (domingo, innerDom, _) = await RunConVentana(Bogota(13, 9), 7, 20, lunASab);   // 13-dic = domingo
+        Assert.Equal(0, domingo);
+        Assert.Equal(0, innerDom.Conversations.Single().ReactivacionUltimoPaso);
+        Assert.Equal(1, (await RunConVentana(Bogota(12, 9), 7, 20, lunASab)).Sent);         // sabado
+    }
+
+    [Fact]
+    public async Task Ventana_usa_la_zona_del_tenant_no_UTC()
+    {
+        // 23:00 UTC = 18:00 Bogota: en UTC estaria FUERA de 7..20, en la zona del tenant esta DENTRO -> envia.
+        var at = new DateTimeOffset(2026, 12, 9, 23, 0, 0, TimeSpan.Zero);
+        Assert.Equal(1, (await RunConVentana(at, 7, 20)).Sent);
+    }
+
+    [Fact]
+    public async Task Tenant_sin_zona_usa_Bogota()
+    {
+        var at = new DateTimeOffset(2026, 12, 9, 23, 0, 0, TimeSpan.Zero);   // 18:00 Bogota
+        Assert.Equal(1, (await RunConVentana(at, 7, 20, tz: null)).Sent);
+    }
+
+    [Fact]
+    public void Config_ventana_round_trip_json()
+    {
+        var cfg = new AgentReactivacionConfig(true, new[] { new AgentReactivacionPaso(4, "x") }, 7, 20,
+            new[] { DayOfWeek.Monday, DayOfWeek.Saturday });
+        var back = AgentReactivacionConfig.Parse(cfg.Serialize());
+        Assert.Equal(7, back.VentanaInicioHora);
+        Assert.Equal(20, back.VentanaFinHora);
+        Assert.Equal(new[] { DayOfWeek.Monday, DayOfWeek.Saturday }, back.DiasPermitidos);
+        Assert.True(back.TieneVentana);
+        // JSON viejo (sin ventana) sigue siendo 24/7.
+        var viejo = AgentReactivacionConfig.Parse("{\"habilitada\":true,\"pasos\":[{\"offsetHoras\":4,\"mensajeTexto\":\"x\"}]}");
+        Assert.False(viejo.TieneVentana);
+        Assert.True(viejo.PermiteEnviar(new DateTime(2026, 12, 9, 3, 0, 0)));
+    }
 
     // ---- Tests ----
 

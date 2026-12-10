@@ -2,6 +2,15 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-10 - (por integrar) - Orden de la cola de publicaciones en empate (rama fix/marketing-orden-cola)
+
+- **Agentes**: sesion de marketing, a pedido de ECOREX.desarrollo (CI reparado: fallaba
+  MarketingMetaColaTests_SqlServer.Cola_Permalink_Separacion_Y_TopeDiario). Sin migracion.
+- **Causa**: la cola ordenaba las vencidas solo por ScheduledAtUtc; en un empate SQL Server podia tomar primero la segunda.
+- **Hecho**: desempate por CreatedAt y luego Id. Igual en la lista de publicaciones, la bitacora de la pieza y el
+  calendario (que mostraba los empates al reves). La prueba no se toco.
+- **Pruebas**: build Release y formato OK, Application 2403/2403, Integration PG Marketing 22/22. SQL Server lo valida el CI.
+
 ## 2026-12-10 - v0.16.469 - Mover una tarea a otro tablero
 
 - **Agentes**: ECOREX.desarrollo. Rama feat/mover-tarea-de-tablero (5c6623c3). Sin migracion.

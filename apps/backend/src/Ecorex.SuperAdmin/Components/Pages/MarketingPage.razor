@@ -700,7 +700,8 @@ else
         var hoy = DateOnly.FromDateTime(Local(DateTimeOffset.UtcNow));
         var pubsPorDia = _pubs.Where(p => p.Status != MarketingPublicationStatus.Cancelada && (_filtroCamp is null || p.CampaignId == _filtroCamp))
             .GroupBy(p => DateOnly.FromDateTime(Local(p.PublicadaAtUtc ?? p.ScheduledAtUtc)))
-            .ToDictionary(g => g.Key, g => g.OrderBy(p => p.ScheduledAtUtc).ToList());
+            // _pubs llega de la mas nueva a la mas vieja: se invierte para que un empate salga en el orden de la cola.
+            .ToDictionary(g => g.Key, g => g.Reverse().OrderBy(p => p.ScheduledAtUtc).ToList());
         var programadas = _pubs.Select(p => p.PostId).ToHashSet();
         var metas = _cards.Where(c => c.FechaObjetivo is not null && !programadas.Contains(c.Id) && c.Status != MarketingPostStatus.Archivado)
             .GroupBy(c => c.FechaObjetivo!.Value).ToDictionary(g => g.Key, g => g.ToList());

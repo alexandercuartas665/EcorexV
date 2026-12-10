@@ -43,9 +43,11 @@
     return out;
   }
   M.tabs.resultados = function (m) {
-    return '<div class="an-tabs">' + [['resumen', 'Resumen'], ['metodos', 'M\u00e9todos']].map(function (x) { return '<button class="an-tab ' + (hoja === x[0] ? 'on' : '') + '" data-act="hoja" data-x="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div><div class="an-grid">' + (hoja === 'resumen' ? resumen(m) : metodos(m)) + '</div>';
+    var hs = [['resumen', 'Resumen'], ['vs', M.HOJAS.vs[0]], ['metodos', 'M\u00e9todos']].concat(M.HOJAS.pasado[3](m) ? [['pasado', M.HOJAS.pasado[0]]] : []); if (!hs.some(function (q) { return q[0] === hoja; })) { hoja = 'resumen'; }
+    return '<div class="an-tabs">' + hs.map(function (x) { return '<button class="an-tab ' + (hoja === x[0] ? 'on' : '') + '" data-act="hoja" data-x="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div><div class="an-grid">' + (hoja === 'resumen' ? resumen(m) : hoja === 'metodos' ? metodos(m) : M.HOJAS[hoja][1](m, w, kpi)) + '</div>';
   };
   M.after.resultados = function (m) {
+    if (M.HOJAS[hoja] && M.HOJAS[hoja][2]) { M.HOJAS[hoja][2](m); }
     var host = M.$('#lb-g'); if (!host) { return; }
     var x = m.total ? m.tot : m.items[0], n = M.N, off = n - x.y.length, p, b;
     if (m.total) { p = []; for (var i = 0; i < 12; i++) { p.push(m.items.reduce(function (s, q) { return s + q.p[i]; }, 0)); } var v = 0; m.items.forEach(function (q) { v += q.mae * q.mae * 1.57; }); b = Math.sqrt(v) * 1.8 + M.mean(p) * 0.03; }

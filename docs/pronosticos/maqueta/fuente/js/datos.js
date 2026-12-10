@@ -100,7 +100,8 @@
   ];
   M.modelo = function (id) { return M.MODELOS.filter(function (m) { return m.id === id; })[0]; };
 
-  var Z = { A: 2.05, B: 1.64, C: 1.28, V: 2.33, E: 1.64, N: 1.28 };
+  var Z = M.Z = { A: 2.05, B: 1.64, C: 1.28, V: 2.33, E: 1.64, N: 1.28 };
+  M.NIV = { A: 98, B: 95, C: 90, V: 99, E: 95, N: 90 };
   function suma(a, k) { var s = 0; for (var i = 0; i < k; i++) { s += a[i]; } return s; }
   M.suma = suma;
 

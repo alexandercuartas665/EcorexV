@@ -866,6 +866,34 @@ td.cerca { background: var(--t-green-bg); font-weight: 700; }
 .mt-mas { margin-top: 10px; } .sub-h .mt-mas { margin: 0 10px 0 0; } .wz-fam { margin: 20px 0 8px; font-size: 13.5px; font-weight: 800; } .wz-fam .muted { font-weight: 500; font-size: 12.5px; margin-left: 4px; } .wz-fb { display: flex; gap: 8px; flex-wrap: wrap; }
 @media (max-width: 760px) { .mt-g, .mt-g.tres, .mt-i { grid-template-columns: 1fr; } .mt-s .sub-h { flex-direction: column; gap: 2px; } }
 .mt-lead { flex-direction: row !important; align-items: center; gap: 16px !important; width: 100%; margin: 4px 0 14px; } .mt-lead > span:nth-child(2) { flex: 1; min-width: 0; } .mt-lead b { display: block; font-size: 15.5px; } .mt-lead span span { font-size: 13px; color: var(--ink-2); } .mt-lead em { font-style: normal; font-weight: 700; font-size: 13px; white-space: nowrap; } @media (max-width: 760px) { .mt-lead em { display: none; } }
+
+/* ---- Ampliacion a las 7 olas ---- */
+.mock-flag { letter-spacing: 0; text-transform: none; font-size: 11.5px; line-height: 1.25; }
+.module-head > .mh { flex: 1 1 420px; min-width: 0; } .module-head > .head-actions { flex: none; }
+.chip-b { font: inherit; font-size: 12px; color: inherit; cursor: pointer; } .chip-b:hover { border-color: var(--ink-3); } .chip.al { background: var(--t-amber-bg); border-color: transparent; }
+.module-icon.gd { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; flex: none; } .module-icon.gd svg { width: 26px; height: 26px; }
+.tope { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--ink-3); margin-bottom: 12px; } .tope .bar { flex: 1; height: 8px; border-radius: 99px; background: var(--surface-3); overflow: hidden; } .tope .bar i { display: block; height: 100%; border-radius: 99px; background: var(--t-blue); } .tope.gr { margin: 12px 0; } .tope.gr .bar { height: 12px; } .tope.lleno .bar i { background: var(--t-rose); }
+.hist-b { display: flex; gap: 8px; flex-wrap: wrap; } .hist-f svg { vertical-align: -2px; }
+.vacio-g { border: 1px dashed var(--line-2); border-radius: 20px; padding: 46px 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; } .vacio-g svg { width: 170px; height: 127px; } .vacio-g .btn svg { width: 15px; height: 15px; } .vacio-g h3 { margin: 0; font-size: 19px; } .vacio-g p { margin: 0 0 10px; color: var(--ink-2); }
+.tipos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; } .tipo { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--line-2); border-radius: 14px; padding: 14px 16px; cursor: pointer; } .tipo.on { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink) inset; } .tipo input { accent-color: var(--ink); margin-top: 3px; } .tipo b { display: block; font-size: 14.5px; } .tipo small { color: var(--ink-2); font-size: 12.5px; line-height: 1.4; }
+.cg-t { display: grid; grid-template-columns: repeat(4, 1fr); margin: 18px 0 4px; } .cg-t div + div { border-left: 1px solid var(--line); padding-left: 14px; } .cg-t span { display: block; font-size: 11.5px; color: var(--ink-3); } .cg-t b { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; } .cg-t .al b { color: var(--t-rose); }
+.cg-op { display: flex; gap: 8px; flex-wrap: wrap; }
+.cuadre { display: flex; gap: 12px; align-items: flex-start; margin-top: 16px; padding: 12px 14px; border-radius: 14px; background: var(--t-green-bg); } .cuadre svg { color: var(--t-green); flex: none; margin-top: 1px; } .cuadre b { display: block; font-size: 14px; } .cuadre span { font-size: 12.5px; color: var(--ink-2); }
+.hi-g { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } .hi-c { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; } .hi-c thead th { cursor: default; } .hi-c .in { height: 30px; } .hi-g .in { max-width: 210px; }
+.rbv { fill: var(--t-blue); } .rb:hover .rbv { fill: var(--ink); } .gr.res { display: block; height: auto; }
+.hp-av { display: flex; gap: 9px; align-items: center; margin-top: 14px; font-size: 13.5px; } .hp-av input { accent-color: var(--ink); width: 16px; height: 16px; }
+.ex-r { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 2px 0 14px; font-size: 13.5px; } .ex-r .in { margin: 0 4px; }
+.cr-e { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; } .cr-p > div { display: flex; gap: 14px; padding: 0 0 18px; position: relative; } .cr-p > div:not(:last-child)::before { content: ""; position: absolute; left: 13px; top: 28px; bottom: 0; width: 2px; background: var(--line-2); } .cr-p .pn { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-3); color: var(--ink-3); flex: none; } .cr-p .ok .pn { background: var(--t-green-bg); color: var(--t-green); } .cr-p .er .pn { background: var(--t-rose-bg); color: var(--t-rose); } .cr-p .av .pn { background: var(--t-amber-bg); color: var(--t-amber); } .cr-p b { display: block; font-size: 14px; } .cr-p span:not(.pn) { font-size: 13px; color: var(--ink-2); } .cr-p .no b { color: var(--ink-3); }
+.cr-av { display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13px; } .cr-av svg { color: var(--t-amber); flex: none; margin-top: 2px; } .cr-av span { display: block; color: var(--ink-2); }
+.niv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; } .niv-c { border: 1px solid var(--line-2); border-radius: 14px; padding: 14px; display: grid; grid-template-columns: auto 1fr; gap: 12px; } .niv-c .abc { align-self: start; } .niv-c b { display: block; font-size: 14px; } .niv-c small { display: block; font-size: 12px; color: var(--ink-2); } .niv-c label { grid-column: 1 / -1; font-size: 12px; color: var(--ink-3); display: flex; flex-direction: column; gap: 4px; }
+.pv { max-width: 640px; } .pv h5 { margin: 22px 0 10px; font-size: 13.5px; } .pv-t { display: flex; gap: 14px; align-items: center; } .pv-t b { display: block; font-size: 20px; letter-spacing: -.02em; } .pv-t div span { color: var(--ink-2); font-size: 13.5px; }
+.ap-q { width: 96px; text-align: right; } #ap-t { font-size: 13.5px; } #ap-t b { font-size: 16px; }
+.ap-f { display: grid; grid-template-columns: 220px 1fr 70px; gap: 18px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); } .ap-f:first-of-type { border: 0; } .ap-l b { display: block; font-size: 14.5px; } .ap-l small { color: var(--ink-3); font-size: 12px; } .ap-b { display: grid; grid-template-columns: 120px 1fr 96px; gap: 6px 12px; align-items: center; font-size: 12.5px; } .ap-b em { height: 14px; border-radius: 5px; background: var(--surface-3); overflow: hidden; } .ap-b em i { display: block; height: 100%; border-radius: 5px; } .ap-b > b { text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; } .ap-f > .pill { justify-self: end; }
+.es-g { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); margin-bottom: 14px; } .es-l { display: block; font-size: 13.5px; color: var(--ink-2); margin-top: 12px; } .es-l b { float: right; color: var(--ink); } .es-l .seg { float: right; } .es-l input { margin-top: 8px; } .es-s { display: flex; gap: 8px; margin-top: 24px; clear: both; } .es-s .in { flex: 1; }
+.es-ks { display: grid; gap: 4px; } .es-k { padding: 10px 0; border-top: 1px solid var(--line); } .es-k:first-child { border: 0; } .es-k span { font-size: 13px; color: var(--ink-2); display: block; } .es-k b { font-size: 24px; font-weight: 800; letter-spacing: -.02em; margin-right: 10px; } .es-k small { font-size: 12.5px; color: var(--ink-3); } .es-n td { background: var(--t-violet-bg); }
+.modal.ia { height: min(680px, calc(100vh - 48px)); } .ia-c { display: flex; flex-direction: column; gap: 12px; background: var(--surface-2); } .ia-m { max-width: 82%; padding: 11px 15px; border-radius: 16px; font-size: 14px; line-height: 1.45; } .ia-m.ia { background: var(--surface); border: 1px solid var(--line-2); border-bottom-left-radius: 5px; align-self: flex-start; } .ia-m.yo { background: var(--brand); color: var(--on-brand); border-bottom-right-radius: 5px; align-self: flex-end; } .ia-m.esp { color: var(--ink-3); } .ia-s { display: flex; gap: 8px; flex-wrap: wrap; } .ia-s .chip { cursor: pointer; font: inherit; font-size: 12.5px; color: inherit; }
+.ia-p { margin: 10px 0 12px; } .ia-p > div { display: grid; grid-template-columns: 20px 112px 1fr; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13.5px; align-items: start; } .ia-m .ia-p b, .ia-m .ia-p span:not(.ok) { color: var(--ink); } .ia-p .ok { color: var(--t-green); } .ia-p .av .ok { color: var(--t-amber); } .ia-p .ok svg { width: 14px; height: 14px; margin-top: 3px; } .ia-b { display: flex; gap: 8px; } .modal.ia textarea { flex: 1; }
+@media (max-width: 900px) { .niv, .tipos, .es-g, .hi-g { grid-template-columns: 1fr; } .cg-t { grid-template-columns: 1fr 1fr; gap: 10px 0; } .ap-f { grid-template-columns: 1fr; gap: 8px; } .ap-b { grid-template-columns: 92px 1fr 84px; } .mock-flag { font-size: 9.5px; border-radius: 10px; } .ex-r[style*="span 4"] { grid-column: span 1 !important; } }
 </style>
 </head>
 <body>
@@ -916,7 +944,7 @@ td.cerca { background: var(--t-green-bg); font-weight: 700; }
       <button class="icon-btn" title="Colapsar men&#250;" data-act="sidebar"><span data-ico="panel"></span></button>
       <div class="crumb" id="crumb"></div>
       <span class="top-spacer"></span>
-      <span class="mock-flag" title="Maqueta: datos inventados, nada se guarda">Maqueta</span>
+      <span class="mock-flag" title="Datos inventados, nada se guarda">SIMULACI&#211;N - m&#243;dulo en dise&#241;o, no construido. Las pantallas son una maqueta</span>
       <button class="icon-btn" title="Tema claro / oscuro" data-act="theme"><span data-ico="moon"></span></button>
     </header>
     <main class="content" id="vista"></main>
@@ -1883,7 +1911,8 @@ td.cerca { background: var(--t-green-bg); font-weight: 700; }
   ];
   M.modelo = function (id) { return M.MODELOS.filter(function (m) { return m.id === id; })[0]; };
 
-  var Z = { A: 2.05, B: 1.64, C: 1.28, V: 2.33, E: 1.64, N: 1.28 };
+  var Z = M.Z = { A: 2.05, B: 1.64, C: 1.28, V: 2.33, E: 1.64, N: 1.28 };
+  M.NIV = { A: 98, B: 95, C: 90, V: 99, E: 95, N: 90 };
   function suma(a, k) { var s = 0; for (var i = 0; i < k; i++) { s += a[i]; } return s; }
   M.suma = suma;
 
@@ -2562,14 +2591,15 @@ td.cerca { background: var(--t-green-bg); font-weight: 700; }
       '<div class="pm-k"><div><b>' + m.items.length + '</b><span>' + m.varios + '</span></div><div title="De cada 100 ' + m.uni + ' reales, en cu\u00e1ntas se equivoc\u00f3 el pron\u00f3stico en la simulaci\u00f3n a ciegas"><b>' + M.num(m.errProm, 0) + '%</b><span>error a ciegas</span></div><div><b class="' + (alertas.length ? 'al' : '') + '">' + alertas.length + '</b><span>piden atenci\u00f3n</span></div></div>' +
       '<div class="pm-f">' + M.metTag(lid) + '<span class="muted">' + (m.entrenado ? 'ayuda en ' : 'gana en ') + m.ganan[lid] + ' de ' + m.items.length + '</span><span class="cd-spacer"></span><span class="pm-go">Abrir ' + I('chevr', 14) + '</span></div></div></article>';
   }
+  function vis() { return M.NUEVA ? M.MODELOS.filter(function (m) { return (M.CREADOS || []).indexOf(m.id) >= 0; }) : M.MODELOS; }
   function cabMod(sub) {
     var t = { modelos: ['Modelos de pron\u00f3stico', 'Cada tarjeta es un modelo: qu\u00e9 se predice, con qu\u00e9 datos y con cu\u00e1les m\u00e9todos.'], corridas: ['Corridas', 'Cada vez que un modelo se calcula queda aqu\u00ed, con lo que tard\u00f3 y lo que fall\u00f3.'], historicos: ['Hist\u00f3ricos', 'Tablas de gran volumen con la historia que alimenta los modelos.'], metodos: ['M\u00e9todos', M.METODOS.length + ' formas de calcular un pron\u00f3stico. Cada modelo corre los que elijas y mezcla los 3 que menos fallan.'] }[sub];
-    return '<div class="module-head"><div><div class="module-eyebrow"><div class="module-icon">' + I('activity') + '</div><span>Pron\u00f3sticos</span></div><h1 class="page-title">' + t[0] + '</h1><p class="page-sub">' + t[1] + '</p></div><div class="head-actions">' + (sub === 'historicos' ? '<button class="btn btn-primary" data-act="cargar" data-k="0">' + I('download') + 'Cargar datos</button>' : '<button class="btn btn-primary" data-act="nuevo">' + I('plus') + 'Nuevo modelo</button>') + '</div></div>' +
-      '<div class="mod-tabs">' + [['modelos', 'group', 'Modelos', M.MODELOS.length], ['corridas', 'history', 'Corridas', M.CORRIDAS.length], ['historicos', 'db', 'Hist\u00f3ricos', M.HIST.length], ['metodos', 'calc', 'M\u00e9todos', M.METODOS.length]].map(function (x) { return '<button class="mod-tab ' + (sub === x[0] ? 'on' : '') + '" data-act="ir" data-v="' + x[0] + '">' + I(x[1]) + x[2] + ' <span class="badge-n">' + x[3] + '</span></button>'; }).join('') + '</div>';
+    return '<div class="module-head"><div><div class="module-eyebrow"><div class="module-icon">' + I('activity') + '</div><span>Pron\u00f3sticos</span></div><h1 class="page-title">' + t[0] + '</h1><p class="page-sub">' + t[1] + '</p></div><div class="head-actions">' + (sub === 'historicos' ? '<button class="btn btn-primary" data-act="contNuevo">' + I('plus') + 'Nuevo Contenedor</button>' : (sub === 'modelos' ? '<button class="btn" data-act="iaArma" title="Propuesta: la IA arma el modelo y t\u00fa lo apruebas">' + I('sparkles') + 'Armar con la IA</button>' : '') + '<button class="btn btn-primary" data-act="nuevo">' + I('plus') + 'Nuevo modelo</button>') + '</div></div>' +
+      '<div class="mod-tabs">' + [['modelos', 'group', 'Modelos', vis().length], ['corridas', 'history', 'Corridas', M.CORRIDAS.length], ['historicos', 'db', 'Hist\u00f3ricos', M.HIST.length], ['metodos', 'calc', 'M\u00e9todos', M.METODOS.length]].map(function (x) { return '<button class="mod-tab ' + (sub === x[0] ? 'on' : '') + '" data-act="ir" data-v="' + x[0] + '">' + I(x[1]) + x[2] + ' <span class="badge-n">' + x[3] + '</span></button>'; }).join('') + '</div>';
   }
   function vModelos() {
-    return cabMod('modelos') + '<div class="kpis">' + atencion().filter(function (a) { return a[3]; }).map(function (a) { return '<div class="kpi" data-act="abrir" data-id="' + a[0] + '" data-sem="' + a[1] + '"><div class="l"><i class="dot" style="background:var(--t-' + a[2] + ')"></i>' + M.modelo(a[0]).tipo + '</div><div class="v">' + a[3] + ' <small>' + a[4] + '</small></div></div>'; }).join('') + '</div>' +
-      '<div class="pms">' + M.MODELOS.map(tarjeta).join('') + '<article class="pm pm-n" data-act="nuevo" tabindex="0">' + M.art('nuevo', 'slate') + '<h3>Nuevo modelo</h3><p>Cartera, flujo de caja o lo que tenga historia en una tabla.</p></article></div>';
+    return cabMod('modelos') + (M.NUEVA ? '' : '<div class="kpis">') + (M.NUEVA ? [] : atencion()).filter(function (a) { return a[3]; }).map(function (a) { return '<div class="kpi" data-act="abrir" data-id="' + a[0] + '" data-sem="' + a[1] + '"><div class="l"><i class="dot" style="background:var(--t-' + a[2] + ')"></i>' + M.modelo(a[0]).tipo + '</div><div class="v">' + a[3] + ' <small>' + a[4] + '</small></div></div>'; }).join('') + (M.NUEVA ? '' : '</div>') +
+      '<div class="pms">' + vis().map(tarjeta).join('') + (M.NUEVA ? '' : M.tarjetaCartera()) + '<article class="pm pm-n" data-act="nuevo" tabindex="0">' + M.art('nuevo', 'slate') + '<h3>Nuevo modelo</h3><p>Cartera, flujo de caja o lo que tenga historia en una tabla.</p></article></div>';
   }
   function sparks() {
     M.$$('[data-spark]').forEach(function (el) {
@@ -2586,7 +2616,7 @@ td.cerca { background: var(--t-green-bg); font-weight: 700; }
   function vCorridas() {
     var run = M.RUN && M.RUN.on ? '<tr class="row" data-act="abrir" data-id="' + M.RUN.m.id + '" data-tab="calculo"><td><span class="code">C-0152</span></td><td><b>' + M.RUN.m.tipo + '</b> <span class="muted">' + M.RUN.m.nombre + '</span></td><td>Ahora</td><td>Manual</td><td class="num">' + M.num(M.RUN.pct(), 0) + '%</td><td><span class="pill t-blue">' + I('repeat', 12) + 'Calculando</span></td></tr>' : '';
     return cabMod('corridas') + '<div class="grid-wrap"><table class="cd-grid"><thead><tr><th>Corrida</th><th>Modelo</th><th>Cu\u00e1ndo</th><th>Origen</th><th class="num">Tard\u00f3</th><th>Resultado</th></tr></thead><tbody>' + run +
-      M.CORRIDAS.map(function (c) { var m = M.modelo(c[1]), e = EST[c[5]]; return '<tr class="row" data-act="abrir" data-id="' + c[1] + '" data-tab="resultados"><td><span class="code">' + c[0] + '</span></td><td><b>' + m.tipo + '</b> <span class="muted">' + m.nombre + '</span></td><td>' + c[2] + '</td><td>' + c[3] + '</td><td class="num">' + c[4] + '</td><td><span class="pill t-' + e[0] + '">' + I(e[1], 12) + c[6] + '</span></td></tr>'; }).join('') + '</tbody></table></div>';
+      M.CORRIDAS.map(function (c) { var m = M.modelo(c[1]), e = EST[c[5]]; return '<tr class="row" data-act="verCorrida" data-c="' + c[0] + '"><td><span class="code">' + c[0] + '</span></td><td><b>' + m.tipo + '</b> <span class="muted">' + m.nombre + '</span></td><td>' + c[2] + '</td><td>' + c[3] + '</td><td class="num">' + c[4] + '</td><td><span class="pill t-' + e[0] + '">' + I(e[1], 12) + c[6] + '</span></td></tr>'; }).join('') + '</tbody></table></div>';
   }
   function vHist() {
     return cabMod('historicos') + '<div class="hist-g">' + M.HIST.map(function (x, i) {
@@ -2611,9 +2641,9 @@ td.cerca { background: var(--t-green-bg); font-weight: 700; }
   var TABS = [['datos', 'table', 'Datos'], ['calculo', 'bolt', 'C\u00e1lculo'], ['propio', 'sparkles', 'Modelo propio'], ['ciegas', 'eye', 'Simulaci\u00f3n a ciegas'], ['resultados', 'chart', 'Resultados']];
   function vModelo() {
     var m = M.mod(); M.entrenaModelo(m);
-    return '<div class="module-head"><div class="mh"><div class="mh-art">' + M.art(m.id, m.tone) + '</div><div><div class="module-eyebrow"><span>' + m.tipo + '</span></div><h1 class="page-title">' + m.nombre + '</h1><div class="f-meta"><span class="chip">' + I('db') + m.fuente + ', ' + M.num(m.regs) + ' registros</span><span class="chip">' + I('calendar') + m.freq + '</span><span class="chip">' + I('clock') + '\u00daltima corrida: ' + m.ultima + '</span></div></div></div>' +
-      '<div class="head-actions"><button class="btn" data-act="configurar">' + I('settings') + 'Configurar</button><button class="btn btn-primary" data-act="correr">' + I('bolt') + (m.corriendo ? 'Ver el c\u00e1lculo' : 'Calcular') + '</button></div></div>' +
-      '<div class="mod-tabs">' + TABS.map(function (t) { return '<button class="mod-tab ' + (S.tab === t[0] ? 'on' : '') + '" data-act="mtab" data-t="' + t[0] + '">' + I(t[1]) + t[2] + (t[0] === 'datos' ? ' <span class="badge-n">' + m.items.length + '</span>' : t[0] === 'calculo' && m.corriendo ? ' <span class="badge-n girando">' + I('repeat', 11) + '</span>' : '') + '</button>'; }).join('') + '</div><div id="cuerpo"></div>';
+    return '<div class="module-head"><div class="mh"><div class="mh-art">' + M.art(m.id, m.tone) + '</div><div><div class="module-eyebrow"><span>' + m.tipo + '</span></div><h1 class="page-title">' + m.nombre + '</h1><div class="f-meta"><span class="chip">' + I('db') + m.fuente + ', ' + M.num(m.regs) + ' registros</span><button class="chip chip-b" data-act="programar" title="Cambiar cu\u00e1ndo se calcula">' + I('calendar') + m.freq + '</button><span class="chip">' + I('clock') + '\u00daltima corrida: ' + m.ultima + '</span>' + ({ rop: 1, fer: 1, med: 1 }[m.id] ? M.PROP : '') + '</div></div></div>' +
+      '<div class="head-actions">' + (m.k === 'inv' ? '<button class="btn" data-act="importancia">' + I('tag') + 'Importancia</button>' : '') + '<button class="btn" data-act="configurar">' + I('settings') + 'Configurar</button><button class="btn btn-primary" data-act="correr">' + I('bolt') + (m.corriendo ? 'Ver el c\u00e1lculo' : 'Calcular') + '</button></div></div>' +
+      '<div class="mod-tabs">' + TABS.concat(m.k === 'inv' ? [['escenarios', 'copy', 'Escenarios']] : []).map(function (t) { return '<button class="mod-tab ' + (S.tab === t[0] ? 'on' : '') + '" data-act="mtab" data-t="' + t[0] + '">' + I(t[1]) + t[2] + (t[0] === 'datos' ? ' <span class="badge-n">' + m.items.length + '</span>' : t[0] === 'calculo' && m.corriendo ? ' <span class="badge-n girando">' + I('repeat', 11) + '</span>' : '') + '</button>'; }).join('') + '</div><div id="cuerpo"></div>';
   }
 
   /* ---------------- Pestana Datos (la tabla vive en tabla.js) ---------------- */
@@ -2634,12 +2664,12 @@ td.cerca { background: var(--t-green-bg); font-weight: 700; }
   M.tabs = {
     datos: function (m) {
       var dudas = m.items.filter(function (x) { return x.duda; }), reg = S.vista === 'reg';
-      return (reg ? '' : '<div id="t-k"></div>' + (dudas.length ? '<div class="note avis">' + I('alert') + '<span>' + (dudas.length === 1 ? (m.duda ? m.duda.uno : 'Un art\u00edculo tiene un mes en cero') : dudas.length + (m.duda ? m.duda.varios : ' art\u00edculos tienen un mes en cero')) + (m.duda ? m.duda.aviso : ' que no parece normal. \u00bfNo hubo ventas, o estaba agotado?') + '</span><span class="cd-spacer"></span><button class="btn btn-sm" data-act="dudas">Revisar</button></div>' : '')) + '<div class="cd-filtros" id="t-b1"></div><div class="cd-toolbar" id="t-b2"></div><div id="grid"></div>';
+      return (reg ? '' : '<div id="t-k"></div>' + M.notaViejo(m) + (dudas.length ? '<div class="note avis">' + I('alert') + '<span>' + (dudas.length === 1 ? (m.duda ? m.duda.uno : 'Un art\u00edculo tiene un mes en cero') : dudas.length + (m.duda ? m.duda.varios : ' art\u00edculos tienen un mes en cero')) + (m.duda ? m.duda.aviso : ' que no parece normal. \u00bfNo hubo ventas, o estaba agotado?') + '</span><span class="cd-spacer"></span><button class="btn btn-sm" data-act="dudas">Revisar</button></div>' : '')) + '<div class="cd-filtros" id="t-b1"></div><div class="cd-toolbar" id="t-b2"></div><div id="grid"></div>';
     }
   };
   M.after = { datos: function () { M.tabla.pinta(); } };
 
-  ACT.marcar = function (el) { var id = el.getAttribute('data-id'), x = M.mod().items.filter(function (z) { return z.id === id; })[0]; if (!x.sug) { return; } if (S.sel[id]) { delete S.sel[id]; } else { S.sel[id] = 1; } M.pintaTab(true); };
+  ACT.marcar = function (el) { var id = el.getAttribute('data-id'), x = M.mod().items.filter(function (z) { return z.id === id; })[0]; if (!x.sug || x.env) { return; } if (S.sel[id]) { delete S.sel[id]; } else { S.sel[id] = 1; } M.pintaTab(true); };
   ACT.aprobar = function () { var n = Object.keys(S.sel).length; S.sel = {}; M.pintaTab(true); M.toast(n === 1 ? 'Se envi\u00f3 1 art\u00edculo a Requerimientos y Compras' : 'Se enviaron ' + n + ' art\u00edculos a Requerimientos y Compras'); };
   ACT.dudas = function () {
     var m = M.mod(), ds = m.items.filter(function (x) { return x.duda; });
@@ -2665,11 +2695,11 @@ td.cerca { background: var(--t-green-bg); font-weight: 700; }
   M.render = function () {
     var v = M.$('#vista'); if (M.alSalir) { M.alSalir(); M.alSalir = null; }
     if (S.v === 'modelo') { v.innerHTML = vModelo(); M.pintaTab(); }
-    else { v.innerHTML = S.v === 'modelos' ? vModelos() : S.v === 'corridas' ? vCorridas() : S.v === 'metodos' ? M.vMetodos(cabMod('metodos')) : vHist(); if (S.v === 'modelos') { sparks(); } }
+    else { v.innerHTML = S.v === 'modelos' ? vModelos() : S.v === 'corridas' ? vCorridas() : S.v === 'metodos' ? M.vMetodos(cabMod('metodos')) : M.VISTAS[S.v] ? M.VISTAS[S.v][0]() : M.vHist(cabMod('historicos')); if (S.v === 'modelos') { sparks(); } }
     var m = S.v === 'modelo' ? M.mod() : null;
-    M.$('#crumb').innerHTML = '<a data-act="ir" data-v="modelos">Pron\u00f3sticos</a><span class="sep">/</span>' + (m ? '<a data-act="ir" data-v="modelos">Modelos</a><span class="sep">/</span><span class="cur">' + m.nombre + '</span>' : '<span class="cur">' + { modelos: 'Modelos', corridas: 'Corridas', historicos: 'Hist\u00f3ricos', metodos: 'M\u00e9todos' }[S.v] + '</span>');
-    M.$$('.nav-sub .nav-link').forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-v') === (m ? 'modelos' : S.v)); });
-    M.$('#nav-n').textContent = M.MODELOS.length;
+    M.$('#crumb').innerHTML = '<a data-act="ir" data-v="modelos">Pron\u00f3sticos</a><span class="sep">/</span>' + (m ? '<a data-act="ir" data-v="modelos">Modelos</a><span class="sep">/</span><span class="cur">' + m.nombre + '</span>' : M.VISTAS[S.v] ? '<a data-act="ir" data-v="' + M.VISTAS[S.v][2] + '">' + { modelos: 'Modelos', historicos: 'Hist\u00f3ricos' }[M.VISTAS[S.v][2]] + '</a><span class="sep">/</span><span class="cur">' + M.VISTAS[S.v][1]() + '</span>' : '<span class="cur">' + { modelos: 'Modelos', corridas: 'Corridas', historicos: 'Hist\u00f3ricos', metodos: 'M\u00e9todos' }[S.v] + '</span>');
+    M.$$('.nav-sub .nav-link').forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-v') === (m ? 'modelos' : M.VISTAS[S.v] ? M.VISTAS[S.v][2] : S.v)); });
+    M.$('#nav-n').textContent = vis().length;
     if (M.pastilla) { M.pastilla(); }
   };
   M.ir = function (id, tab, sem) { S.v = 'modelo'; S.m = id; S.tab = tab || 'datos'; S.q = ''; S.sem = sem || null; S.sel = {}; S.vista = 'tabla'; M.tabla.cierra(); M.render(); window.scrollTo(0, 0); };
@@ -2704,7 +2734,7 @@ td.cerca { background: var(--t-green-bg); font-weight: 700; }
   function colsModelo(m) {
     var inv = m.k === 'inv', F = m.fmt, c, P = function (k, l, ref, v, o) { return Object.assign({ k: k, l: l, t: 'num', ref: ref, v: v, f: F, ag: 'sum' }, o || {}); }, X = function (k, l, v, o) { return Object.assign({ k: k, l: l, t: 'text', v: v }, o || {}); };
     var sem = X('sem', 'Estado', function (x) { return x.sem[1]; }, { sk: function (x) { return x.sem[2]; }, c: function (x) { return M.semPill(x.sem); } });
-    var nom = X('name', cap(m.uno), function (x) { return x.name; }, { c: function (x) { return '<span class="cell-eq"><span class="code">' + x.code + '</span><b>' + h(x.name) + '</b>' + (x.duda ? ' <span class="pill t-amber" title="' + x.duda + (m.duda ? m.duda.tip : ' qued\u00f3 en cero. \u00bfNo hubo ventas o estaba agotado?') + '">' + I('alert', 11) + (m.duda ? m.duda.pill : 'Mes en cero') + '</span>' : '') + (m.marca ? m.marca(x) : '') + (x.abc ? ' <span class="abc" title="' + M.imp(x) + (m.sinAbc ? '' : ': seg\u00fan el dinero que mueve') + '">' + x.abc + '</span>' : '') + '</span>'; } });
+    var nom = X('name', cap(m.uno), function (x) { return x.name; }, { c: function (x) { return '<span class="cell-eq"><span class="code">' + x.code + '</span><b>' + h(x.name) + '</b>' + (x.duda ? ' <span class="pill t-amber" title="' + x.duda + (m.duda ? m.duda.tip : ' qued\u00f3 en cero. \u00bfNo hubo ventas o estaba agotado?') + '">' + I('alert', 11) + (m.duda ? m.duda.pill : 'Mes en cero') + '</span>' : '') + (m.marca ? m.marca(x) : '') + (x.env ? ' <span class="pill t-blue" title="Ya est\u00e1 en Requerimientos y Compras">' + I('check', 11) + 'Enviado, ' + x.env + '</span>' : '') + (x.abc ? ' <span class="abc" title="' + M.imp(x) + (m.sinAbc ? '' : ': seg\u00fan el dinero que mueve') + '">' + x.abc + '</span>' : '') + '</span>'; } });
     var gru = X('grupo', m.grupoL, function (x) { return x.grupo; }, { hid: 1 });
     var sp = { k: 'sp', l: '2 a\u00f1os y lo que viene', t: 'graf', v: function (x) { return x.f12; }, c: function (x) { return M.mini(x.y, x.p, M.col(x.usa)); } };
     var r12 = P('r12', '\u00daltimos 12 meses', 'ultimos_12', function (x) { return x.r12; }, { hid: inv ? 1 : 0 }), f12 = P('f12', 'Pr\u00f3ximos 12 meses', 'proximos_12', function (x) { return x.f12; }, { c: function (x) { return '<b>' + F(x.f12) + '</b>'; } });
@@ -2976,7 +3006,7 @@ td.cerca { background: var(--t-green-bg); font-weight: 700; }
   function fila(x) {
     var mk = T.st.marks[x.id], nt = T.st.notas[x.id];
     return '<tr class="' + (T.reg ? '' : 'row ') + (mk ? 'mk' : '') + '" style="' + (mk ? '--mk:' + mk : '') + '" data-ctx="' + x.id + '" ' + (T.reg ? '' : 'data-act="item" data-id="' + x.id + '"') + (nt ? ' title="' + h(nt) + '"' : '') + '>' +
-      (chk() ? '<td class="ck ' + (T.st.frozen ? 'frz' : '') + '" data-act="marcar" data-id="' + x.id + '"><input type="checkbox" aria-label="Aprobar compra de ' + h(x.name) + '" ' + (S.sel[x.id] ? 'checked' : '') + (x.sug ? '' : ' disabled') + '></td>' : '') +
+      (chk() ? '<td class="ck ' + (T.st.frozen ? 'frz' : '') + '" data-act="marcar" data-id="' + x.id + '"><input type="checkbox" aria-label="Aprobar compra de ' + h(x.name) + '" ' + (S.sel[x.id] ? 'checked' : '') + (x.sug && !x.env ? '' : ' disabled') + '></td>' : '') +
       T.vis.map(function (c, i) { var ed = c.dyn && c.fl.t !== 'calc'; return '<td class="' + cls(c, i) + (ed ? 'ed' : '') + (T.st.anchos[c.k] ? ' corta' : '') + '" style="' + anc(c) + '"' + (ed ? ' data-act="nada"' : '') + '>' + (c.c ? c.c(x) : txt(c, x) === VACIO ? '<span class="muted">\u2014</span>' : h(txt(c, x))) + (nt && c === T.vis[0] ? ' <span class="nota-i">' + I('chat', 12) + '</span>' : '') + '</td>'; }).join('') + '</tr>';
   }
   function grupos(xs, lv, path) {
@@ -3328,7 +3358,7 @@ td.cerca { background: var(--t-green-bg); font-weight: 700; }
     return '<div class="stage-hero" style="height:210px;--acc-bg:var(--t-' + m.tone + '-bg)">' + M.art(m.id, m.tone, 'ill') + '</div><div class="stage-meters" id="fi-med">' + medidores() + '</div><div id="fi-si">' + si() + '</div>';
   }
   function cab() {
-    var x = F.x, m = F.m, T = [['pron', 'activity', 'Pron\u00f3stico'], ['calc', 'calc', 'C\u00f3mo se calcul\u00f3'], ['hist', 'history', 'Historia']]; if (m.tab) { T.splice(1, 0, m.tab); }
+    var x = F.x, m = F.m, T = [['pron', 'activity', 'Pron\u00f3stico'], ['calc', 'calc', 'C\u00f3mo se calcul\u00f3'], ['hist', 'history', 'Historia']]; if (m.k === 'inv') { T.push(['prox', 'clock', 'Pr\u00f3xima venta']); } if (m.tab) { T.splice(1, 0, m.tab); }
     var chips = m.k === 'inv' ? [[I('mappin'), x.bod], [I('building'), x.prov], [I('clock'), 'Entrega en ' + x.lead + ' d\u00edas'], [I('tag'), M.imp(x)]].concat((m.chips ? m.chips(x) : []).map(function (c) { return [I(c[0]), c[1]]; })) : [[I('tag'), x.grupo]].concat(m.id === 'red' ? [[I('clock'), 'Mejor momento: ' + x.mejor]] : []);
     return '<div class="f-top"><span class="code">' + x.code + '</span><span class="muted">' + x.grupo + '</span><span class="cd-spacer"></span><button class="modal-x" data-act="closeModal" title="Cerrar (Esc)">\u00d7</button></div><div class="f-title">' + h(x.name) + ' <span id="fi-sem">' + M.semPill(x.sem) + '</span></div><div class="f-meta">' + chips.map(function (c) { return '<span class="chip">' + c[0] + h(c[1]) + '</span>'; }).join('') + '</div><div class="f-tabs">' + T.map(function (t) { return '<button class="f-tab ' + (F.tab === t[0] ? 'on' : '') + '" data-act="fiTab" data-t="' + t[0] + '">' + I(t[1]) + t[2] + '</button>'; }).join('') + '</div>';
   }
@@ -3349,11 +3379,12 @@ td.cerca { background: var(--t-green-bg); font-weight: 700; }
     var x = F.x, m = F.m;
     if (F.tab === 'pron') { return '<div><div id="fi-g"></div><div class="pie-g">Se usa la mezcla. Toca un m\u00e9todo para usar solo ese en este ' + m.uno + '. El porcentaje es su error en la simulaci\u00f3n a ciegas.</div></div>' + metodosLista(); }
     if (m.tab && F.tab === m.tab[0]) { return m.tab[3](x); }
+    if (F.tab === 'prox') { return M.proxVenta(x); }
     if (F.tab === 'calc') {
       var ps;
       if (m.k === 'inv') {
         var lead = x.leadX || x.lead;
-        ps = [['Se vende al mes', M.num(x.p[0] * (1 + (x.crecX || 0) / 100), 0) + ' und', M.met(x.usa).nombre], ['Se vender\u00eda mientras llega el pedido', M.num(x.dEnt, 0) + ' und', lead + ' d\u00edas de entrega'], ['Reserva por si se vende m\u00e1s', M.num(x.res, 0) + ' und', M.imp(x) + ': ' + { A: '98', B: '95', C: '90', V: '99', E: '95', N: '90' }[x.abc] + '% de las veces sin agotarse'], ['Punto de pedido', M.num(x.pr) + ' und', 'Lo anterior, sumado'], ['Hay disponible', M.num(x.disp) + ' und', x.lleg ? M.num(x.stock) + ' en bodega y ' + M.num(x.lleg) + ' en camino' : 'Todo en bodega'], ['Compra sugerida', M.num(x.sug) + ' und', x.sug ? 'Para llegar al punto de pedido y cubrir un mes m\u00e1s' : 'Lo disponible supera el punto de pedido']]; if (m.pasos) { m.pasos(x, ps); }
+        ps = [['Se vende al mes', M.num(x.p[0] * (1 + (x.crecX || 0) / 100), 0) + ' und', M.met(x.usa).nombre], ['Se vender\u00eda mientras llega el pedido', M.num(x.dEnt, 0) + ' und', lead + ' d\u00edas de entrega'], ['Reserva por si se vende m\u00e1s', M.num(x.res, 0) + ' und', M.imp(x) + ': ' + M.NIV[x.abc] + '% de las veces sin agotarse'], ['Punto de pedido', M.num(x.pr) + ' und', 'Lo anterior, sumado'], ['Hay disponible', M.num(x.disp) + ' und', x.lleg ? M.num(x.stock) + ' en bodega y ' + M.num(x.lleg) + ' en camino' : 'Todo en bodega'], ['Compra sugerida', M.num(x.sug) + ' und', x.sug ? 'Para llegar al punto de pedido y cubrir un mes m\u00e1s' : 'Lo disponible supera el punto de pedido']]; if (m.pasos) { m.pasos(x, ps); }
       } else if (m.id === 'pre') { ps = [['\u00daltimo a\u00f1o', m.fmt(x.r12), 'Suma de los 12 meses reales'], ['Pr\u00f3ximo a\u00f1o', m.fmt(x.f12), M.met(x.usa).nombre], ['Presupuesto aprobado', m.fmt(x.aprob), 'Lo carg\u00f3 Finanzas'], ['Diferencia', M.pctTxt(x.desv), x.sem[1]]]; }
       else if (m.id === 'red') { ps = [['Alcance del pr\u00f3ximo mes', M.num(x.p[0]), M.met(x.usa).nombre], ['Publicaciones al mes', x.pubs, 'Promedio de los \u00faltimos 3 meses'], ['Alcance por publicaci\u00f3n', M.num(x.porPub), 'Lo primero, dividido en lo segundo'], ['Contra los \u00faltimos 3 meses', M.pctTxt(x.vs), x.sem[1]]]; }
       else { ps = [['Demanda del pr\u00f3ximo mes', m.fmt(x.p[0]) + ' mil', M.met(x.usa).nombre], ['Capacidad de la l\u00ednea', m.fmt(x.cap) + ' mil', 'Un mes con los turnos actuales'], ['Uso previsto', M.num(x.uso) + '%', 'Demanda sobre capacidad'], ['Turnos sugeridos', x.turnos, x.sem[1]]]; }
@@ -4031,9 +4062,11 @@ td.cerca { background: var(--t-green-bg); font-weight: 700; }
     return out;
   }
   M.tabs.resultados = function (m) {
-    return '<div class="an-tabs">' + [['resumen', 'Resumen'], ['metodos', 'M\u00e9todos']].map(function (x) { return '<button class="an-tab ' + (hoja === x[0] ? 'on' : '') + '" data-act="hoja" data-x="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div><div class="an-grid">' + (hoja === 'resumen' ? resumen(m) : metodos(m)) + '</div>';
+    var hs = [['resumen', 'Resumen'], ['vs', M.HOJAS.vs[0]], ['metodos', 'M\u00e9todos']].concat(M.HOJAS.pasado[3](m) ? [['pasado', M.HOJAS.pasado[0]]] : []); if (!hs.some(function (q) { return q[0] === hoja; })) { hoja = 'resumen'; }
+    return '<div class="an-tabs">' + hs.map(function (x) { return '<button class="an-tab ' + (hoja === x[0] ? 'on' : '') + '" data-act="hoja" data-x="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div><div class="an-grid">' + (hoja === 'resumen' ? resumen(m) : hoja === 'metodos' ? metodos(m) : M.HOJAS[hoja][1](m, w, kpi)) + '</div>';
   };
   M.after.resultados = function (m) {
+    if (M.HOJAS[hoja] && M.HOJAS[hoja][2]) { M.HOJAS[hoja][2](m); }
     var host = M.$('#lb-g'); if (!host) { return; }
     var x = m.total ? m.tot : m.items[0], n = M.N, off = n - x.y.length, p, b;
     if (m.total) { p = []; for (var i = 0; i < 12; i++) { p.push(m.items.reduce(function (s, q) { return s + q.p[i]; }, 0)); } var v = 0; m.items.forEach(function (q) { v += q.mae * q.mae * 1.57; }); b = Math.sqrt(v) * 1.8 + M.mean(p) * 0.03; }
@@ -4064,7 +4097,7 @@ td.cerca { background: var(--t-green-bg); font-weight: 700; }
   function pasoHtml() {
     var t = M.modelo(A.tipo);
     if (A.paso === 0) {
-      return '<h4>\u00bfQu\u00e9 quieres predecir?</h4><p class="hint">Elige el tipo. Trae su tabla, sus avisos y sus c\u00e1lculos listos para ajustar.</p><div class="grp-tiles">' + M.MODELOS.map(function (m) { return '<div class="gtile ' + (A.tipo === m.id ? 'on' : '') + '" data-act="wzTipo" data-k="' + m.id + '"><div class="ill">' + M.art(m.id, m.tone) + '</div><div class="t">' + m.tipo + '</div><div class="s">' + m.desc + '</div></div>'; }).join('') + '</div><div class="fgrid" style="margin-top:18px"><div class="fld w6"><label>Nombre del modelo</label><input class="in" id="wz-nom" data-on="input:wzNom" value="' + h(A.nombre) + '" placeholder="Por ejemplo: Repuestos de la bodega norte"></div></div>';
+      return (A.ia ? '<div class="note blue" style="margin-bottom:14px">' + I('sparkles') + '<span>La IA llen\u00f3 los cinco pasos. Rev\u00edsalos y cambia lo que quieras.</span></div>' : '') + '<h4>\u00bfQu\u00e9 quieres predecir?</h4><p class="hint">Elige el tipo. Trae su tabla, sus avisos y sus c\u00e1lculos listos para ajustar.</p><div class="grp-tiles">' + M.MODELOS.map(function (m) { return '<div class="gtile ' + (A.tipo === m.id ? 'on' : '') + '" data-act="wzTipo" data-k="' + m.id + '"><div class="ill">' + M.art(m.id, m.tone) + '</div><div class="t">' + m.tipo + '</div><div class="s">' + m.desc + '</div></div>'; }).join('') + '</div><div class="fgrid" style="margin-top:18px"><div class="fld w6"><label>Nombre del modelo</label><input class="in" id="wz-nom" data-on="input:wzNom" value="' + h(A.nombre) + '" placeholder="Por ejemplo: Repuestos de la bodega norte"></div></div>';
     }
     if (A.paso === 1) {
       return '<h4>\u00bfDe d\u00f3nde salen los datos?</h4><p class="hint">Un Hist\u00f3rico guarda millones de registros y ya trae res\u00famenes por mes.</p><div class="cli-list" style="margin:0 0 18px">' + M.HIST.map(function (x) { return '<div class="cli ' + (A.fuente === x.n ? 'on' : '') + '" data-act="wzFte" data-k="' + h(x.n) + '"><span class="module-icon">' + I('db') + '</span><div><div class="t">' + x.n + '</div><div class="s">' + M.num(x.r) + ' registros</div></div></div>'; }).join('') + '</div><div class="form-sec"><div class="form-sec-h"><h5>Qu\u00e9 es cada columna</h5></div><div class="mapa">' + (t.campos || CAMPOS[A.tipo]).map(function (c) { return '<div><b>' + c[0] + '</b>' + I('chevl', 14) + '<select class="in"><option>' + c[1] + '</option></select><span class="pill t-green">' + I('check', 12) + 'Reconocida</span></div>'; }).join('') + '</div></div>';
@@ -4076,7 +4109,7 @@ td.cerca { background: var(--t-green-bg); font-weight: 700; }
       var tot = A.anios * 12 + A.oc;
       return '<h4>\u00bfC\u00f3mo ponerlo a prueba?</h4><p class="hint">Se esconde el \u00faltimo tramo, cada m\u00e9todo lo adivina y se compara con lo que de verdad pas\u00f3.</p><div class="linea"><div class="li-a" style="flex:' + A.anios * 12 + '"><b>Aprende con esto</b><span>' + A.anios + ' a\u00f1os</span></div><div class="li-o" style="flex:' + A.oc + '"><b>' + I('eye', 13) + ' Oculto</b><span>' + (A.oc === 12 ? '1 a\u00f1o' : A.oc + ' meses') + '</span></div></div><div class="pie-g" style="display:flex;justify-content:space-between"><span>' + M.mes(Math.max(0, M.N - tot), true) + '</span><span>' + M.mes(M.N - 1, true) + '</span></div><div class="fgrid" style="margin-top:20px"><div class="fld w3"><label>A\u00f1os para aprender</label><input type="range" min="1" max="5" value="' + A.anios + '" data-on="input:wzAn"></div><div class="fld w3"><label>Meses que se esconden</label><input type="range" min="3" max="24" step="3" value="' + A.oc + '" data-on="input:wzOc"></div></div>';
     }
-    return '<h4>\u00bfCu\u00e1ndo avisar?</h4><p class="hint">Estas reglas ponen el color de cada ' + t.uno + '. La compra o el cambio siempre lo aprueba una persona.</p><div class="regs">' + (t.reglas || REG[A.tipo]).map(function (r) { return '<div class="reg"><span class="pill t-' + r[1] + '"><i class="d"></i>' + r[0] + '</span><span>' + r[2] + '</span><label class="switch"><input type="checkbox" checked><span></span></label></div>'; }).join('') + '</div><div class="fgrid" style="margin-top:18px"><div class="fld w3"><label>Se calcula</label><select class="in"><option>' + t.freq + '</option><option>Solo cuando yo lo pida</option></select></div><div class="fld w3"><label>Avisar a</label><select class="in"><option>Usuario demo</option><option>Nadie</option></select></div></div>';
+    return '<h4>\u00bfCu\u00e1ndo avisar?</h4><p class="hint">Estas reglas ponen el color de cada ' + t.uno + '. La compra o el cambio siempre lo aprueba una persona. ' + M.EJ + '</p><div class="regs">' + (t.reglas || REG[A.tipo]).map(function (r) { return '<div class="reg"><span class="pill t-' + r[1] + '"><i class="d"></i>' + r[0] + '</span><span>' + r[2] + '</span><label class="switch"><input type="checkbox" checked><span></span></label></div>'; }).join('') + '</div><div class="fgrid" style="margin-top:18px"><div class="fld w3"><label>Se calcula</label><select class="in"><option>' + t.freq + '</option><option>Solo cuando yo lo pida</option></select></div><div class="fld w3"><label>Avisar a</label><select class="in"><option>Usuario demo</option><option>Nadie</option></select></div></div>';
   }
   function pinta() {
     var t = M.modelo(A.tipo), sub = [t.tipo, A.paso > 1 || A.ed ? A.fuente : '', A.paso > 2 || A.ed ? A.met.length + ' elegidos' : '', A.paso > 3 || A.ed ? A.anios + ' a\u00f1os y ' + A.oc + ' meses' : '', ''];
@@ -4088,11 +4121,12 @@ td.cerca { background: var(--t-green-bg); font-weight: 700; }
   function abre(o) {
     A = o; A.bg = M.modal('<div class="modal-head"><div><h3>' + (A.ed ? 'Configurar ' + h(A.nombre) : 'Nuevo modelo') + '</h3></div><button class="modal-x" data-act="closeModal">\u00d7</button></div><div class="wz" style="flex:1;min-height:0;overflow:hidden"></div><div class="modal-foot"></div>', 'md ancho'); pinta();
   }
-  ACT.nuevo = function () { abre({ paso: 0, tipo: 'inv', nombre: '', fuente: 'Ventas 2020-2026', met: M.METODOS.map(function (q) { return q.id; }), anios: 5, oc: 12 }); };
+  M.abreAsistente = abre;
+  ACT.nuevo = function () { abre({ paso: 0, tipo: 'inv', nombre: '', fuente: M.HIST.length ? M.HIST[0].n : '', met: M.METODOS.map(function (q) { return q.id; }), anios: 5, oc: 12 }); };
   ACT.configurar = function () { var m = M.mod(); abre({ ed: m, paso: 2, tipo: m.id, nombre: m.nombre, fuente: m.fuente, met: m.metodos.slice(), anios: m.anios, oc: m.oculto }); };
   ACT.wzIr = function (el) { A.paso = +el.getAttribute('data-i'); pinta(); };
   ACT.wzSig = function () { A.paso++; pinta(); }; ACT.wzAtras = function () { A.paso--; pinta(); };
-  ACT.wzTipo = function (el) { if (A.ed) { M.toast('El tipo no se cambia en un modelo que ya existe'); return; } A.tipo = el.getAttribute('data-k'); A.fuente = M.modelo(A.tipo).fuente; pinta(); };
+  ACT.wzTipo = function (el) { if (A.ed) { M.toast('El tipo no se cambia en un modelo que ya existe'); return; } A.tipo = el.getAttribute('data-k'); A.fuente = M.NUEVA && M.HIST.length ? M.HIST[0].n : M.modelo(A.tipo).fuente; pinta(); };
   ACT.wzFte = function (el) { A.fuente = el.getAttribute('data-k'); pinta(); };
   ACT.wzMet = function (el) { var k = el.getAttribute('data-k'), i = A.met.indexOf(k); if (i >= 0) { if (A.met.length < 3) { M.toast('Deja al menos dos m\u00e9todos para poder comparar'); return; } A.met.splice(i, 1); } else { A.met.push(k); } A.met = M.METODOS.map(function (q) { return q.id; }).filter(function (q) { return A.met.indexOf(q) >= 0; }); pinta(); };
   ACT.wzTodos = function () { A.met = M.METODOS.map(function (q) { return q.id; }); pinta(); };
@@ -4103,9 +4137,390 @@ td.cerca { background: var(--t-green-bg); font-weight: 700; }
   function linea() { var a = A.bg.querySelector('.li-a'), o = A.bg.querySelector('.li-o'); a.style.flex = A.anios * 12; o.style.flex = A.oc; a.querySelector('span').textContent = A.anios + (A.anios === 1 ? ' a\u00f1o' : ' a\u00f1os'); o.querySelector('span').textContent = A.oc === 12 ? '1 a\u00f1o' : A.oc + ' meses'; A.bg.querySelector('.linea + .pie-g span').textContent = M.mes(Math.max(0, M.N - A.anios * 12 - A.oc), true); A.bg.querySelector('.wz-preview').innerHTML = previa(); }
   ACT.wzFin = function () {
     var m = A.ed || M.modelo(A.tipo); m.metodos = A.met.slice(); m.anios = A.anios; m.oculto = A.oc;
-    if (!A.ed && A.nombre) { M.toast('En la maqueta, el modelo nuevo usa los datos de ejemplo de ' + m.tipo); }
+    if (M.NUEVA) { M.CREADOS = [m.id]; m.nombre = A.nombre || m.nombre; m.fuente = A.fuente; }
+    else if (!A.ed && A.nombre) { M.toast('En la maqueta, el modelo nuevo usa los datos de ejemplo de ' + m.tipo); }
     M.resetCiegas(); M.closeModal(A.bg); if (M.RUN.on) { M.RUN.on = false; } M.ir(m.id, 'calculo'); ACT.correr();
   };
+})();
+</script>
+<script>/* =====================================================================
+   MAQUETA Pronosticos - OLAS 1 y 2: Contenedor de tipo Historico, carga por
+   partes con tope a la vista, carga diaria, correccion de un periodo,
+   resumenes y existencias con la fecha del dato. Todo inventado.
+   ===================================================================== */
+(function () {
+  'use strict';
+  var M = window.M, h = M.h, I = M.I, ACT = M.ACT, ON = M.ON, S = M.S;
+  var TOPE = 12000000;
+  M.EJ = '<span class="pill t-slate" title="El n\u00famero definitivo lo decide el usuario">Regla de ejemplo</span>';
+  M.PROP = '<span class="pill t-violet" title="Idea sugerida, falta aprobarla">[PROPUESTA]</span>';
+  function cab(t, p) { return '<div class="modal-head"><div><h3>' + t + '</h3>' + (p ? '<p>' + p + '</p>' : '') + '</div><button class="modal-x" data-act="closeModal">\u00d7</button></div>'; }
+  M.cabModal = cab;
+
+  var CARG = [['10 dic 2026, 3:20 a. m.', 1.02], ['9 dic 2026, 3:20 a. m.', 0.97], ['8 dic 2026, 3:20 a. m.', 1.1], ['7 dic 2026, 3:20 a. m.', 0.4], ['6 dic 2026, 3:20 a. m.', 0.9]];
+  M.HIST.forEach(function (x) {
+    x.prog = x.m === 'inv' ? null : 'Cada d\u00eda, 3:20 a. m.';
+    x.cargas = x.m === 'inv' ? [['4 dic 2026, 9:12 a. m.', 18640, 18640, 0]] : CARG.map(function (c) { var n = Math.round(x.hoy * c[1]); return [c[0], Math.round(n * 1.12), n, Math.round(n * 1.12) - n]; });
+  });
+  M.EXIST = [{ n: 'Existencias y compras en camino', m: 'inv', dias: 3 }];
+  M.BOD_F = { 'Bodega Norte': 0, 'Bodega Centro': 0, 'Bodega Sur': 9 };
+  M.viejos = function () { return M.NUEVA || !M.EXIST.length ? [] : M.modelo('inv').items.filter(function (x) { return M.BOD_F[x.bod] > M.EXIST[0].dias; }); };
+  function fDato(b) { return M.fds(M.addDays(M.TODAY, -M.BOD_F[b])); }
+
+  /* ---------------- Lista de Contenedores ---------------- */
+  function barra(x) { var p = x.r / TOPE * 100; return '<div class="tope" title="Cu\u00e1nto cabe en este Contenedor"><span class="bar"><i style="width:' + Math.max(0.5, p) + '%"></i></span><span>' + M.num(x.r / 1e6, 1) + ' de 12 millones</span></div>'; }
+  M.vHist = function (cabeza) {
+    if (!M.HIST.length && !M.EXIST.length) { return cabeza + '<div class="vacio-g">' + M.art('nuevo', 'slate') + '<h3>Todav\u00eda no hay Contenedores</h3><p>Crea uno de tipo Hist\u00f3rico para guardar las ventas, y otro para las existencias.</p><button class="btn btn-primary" data-act="contNuevo">' + I('plus') + 'Nuevo Contenedor</button></div>'; }
+    return cabeza + '<div class="hist-g">' + M.HIST.map(function (x, i) {
+      var m = x.m && M.modelo(x.m);
+      return '<div class="hist-c"><div class="hist-h"><div class="module-icon">' + I('db') + '</div><div><h3>' + h(x.n) + '</h3><span class="muted">' + (x.r ? 'Desde ' + x.desde + ', ocupa ' + x.peso : 'Sin datos todav\u00eda') + '</span></div><span class="cd-spacer"></span><span class="pill t-blue">Hist\u00f3rico</span></div><div class="hist-v"><b>' + M.num(x.r) + '</b> registros</div>' + barra(x) +
+        '<div class="hist-r">' + (x.r ? ['Por d\u00eda', 'Por semana', 'Por mes'].map(function (t) { return '<span class="pill t-green">' + I('check', 12) + t + '</span>'; }).join('') + '<span class="muted">res\u00famenes listos</span>' : '<span class="muted">Los res\u00famenes aparecen al cargar</span>') + '</div>' +
+        '<div class="hist-f"><span>' + (x.prog ? I('repeat', 13) + ' ' + x.prog : 'Carga diaria sin programar') + '</span><span class="cd-spacer"></span>' + (m && !M.NUEVA ? '<span>Lo usa <button class="cd-link" data-act="abrir" data-id="' + x.m + '">' + m.tipo + '</button></span>' : '') + '</div><div class="hist-b"><button class="btn btn-sm' + (x.r ? '' : ' btn-primary') + '" data-act="cargar" data-k="' + i + '">' + I('download') + 'Cargar datos</button>' + (x.r ? '<button class="btn btn-sm" data-act="histVer" data-k="' + i + '">' + I('chart') + 'Ver res\u00famenes</button>' : '') + '</div></div>';
+    }).join('') + M.EXIST.map(function (x) {
+      var v = M.viejos().length;
+      return '<div class="hist-c"><div class="hist-h"><div class="module-icon">' + I('box') + '</div><div><h3>' + h(x.n) + '</h3><span class="muted">Lo que hay hoy y lo que viene</span></div><span class="cd-spacer"></span><span class="pill t-slate">Normal</span></div><div class="hist-v"><b>' + (x.vacio ? 0 : M.modelo('inv').items.length) + '</b> art\u00edculos</div><div class="hist-r">' + (x.vacio ? '<span class="muted">Sin datos todav\u00eda</span>' : v ? '<span class="pill t-amber">' + I('alert', 12) + 'Bodega Sur, sin actualizar hace 9 d\u00edas</span>' : '<span class="pill t-green">' + I('check', 12) + 'Al d\u00eda</span>') + '</div><div class="hist-f"><span>Avisa si el dato pasa de ' + x.dias + ' d\u00edas</span></div><div class="hist-b">' + (x.vacio ? '<button class="btn btn-sm btn-primary" data-act="exLlena">' + I('download') + 'Cargar datos</button>' : '<button class="btn btn-sm" data-act="exVer">' + I('table') + 'Ver existencias</button>') + '</div></div>';
+    }).join('') + '</div>';
+  };
+
+  /* ---------------- Nuevo Contenedor ---------------- */
+  var COLS = {
+    ventas: [['Fecha de la venta', 'Fecha', 'Ordena la historia'], ['Factura y l\u00ednea', 'Texto', 'Evita duplicados'], ['Art\u00edculo', 'Texto', ''], ['Cantidad', 'N\u00famero', ''], ['Qui\u00e9n compr\u00f3', 'Texto', ''], ['Bodega', 'Texto', ''], ['Precio', 'N\u00famero', ''], ['Costo', 'N\u00famero', ''], ['Proveedor', 'Texto', ''], ['D\u00edas de entrega', 'N\u00famero', '']],
+    exist: [['Art\u00edculo', 'Texto', 'Evita duplicados'], ['Bodega', 'Texto', 'Evita duplicados'], ['Existencias', 'N\u00famero', ''], ['En camino', 'N\u00famero', ''], ['Llega el', 'Fecha', ''], ['Fecha del dato', 'Fecha', 'Avisa si est\u00e1 viejo']]
+  };
+  var N = null;
+  function nuevoHtml() {
+    return '<div class="fgrid"><div class="fld w3"><label>Nombre</label><input class="in" id="cn-nom" data-on="input:cnNom" placeholder="Por ejemplo: Ventas de repuestos" value="' + h(N.n) + '"></div><div class="fld w3"><label>Empezar con las columnas de</label><select class="in" id="cn-pla" data-on="change:cnPla"><option value="ventas"' + (N.p === 'ventas' ? ' selected' : '') + '>Ventas</option><option value="exist"' + (N.p === 'exist' ? ' selected' : '') + '>Existencias y compras en camino</option></select></div></div>' +
+      '<div class="tipos">' + [['norm', 'Normal', 'Listas y datos que cambian. Es el Contenedor de siempre.'], ['hist', 'Hist\u00f3rico', 'Millones de registros con fecha. Trae res\u00famenes por d\u00eda, semana y mes.']].map(function (t) { return '<label class="tipo ' + (N.t === t[0] ? 'on' : '') + '"><input type="radio" name="cn-t" value="' + t[0] + '" data-on="change:cnTipo"' + (N.t === t[0] ? ' checked' : '') + '><span><b>' + t[1] + '</b><small>' + t[2] + '</small></span></label>'; }).join('') + '</div>' +
+      '<div class="grid-wrap" style="min-height:0;max-height:none"><table class="cd-grid"><thead><tr><th>Columna</th><th>Guarda</th><th>Para qu\u00e9 sirve</th></tr></thead><tbody>' + COLS[N.p].map(function (c) { return '<tr><td><b>' + c[0] + '</b></td><td>' + c[1] + '</td><td>' + (c[2] ? '<span class="pill t-blue">' + c[2] + '</span>' : '') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+  }
+  function pintaN() { M.$('.modal-body', N.bg).innerHTML = nuevoHtml(); }
+  ACT.contNuevo = function () {
+    N = { n: '', t: 'hist', p: 'ventas' };
+    N.bg = M.modal(cab('Nuevo Contenedor de datos', 'Es el mismo Contenedor de ECOREX, con un tipo m\u00e1s: Hist\u00f3rico.') + '<div class="modal-body">' + nuevoHtml() + '</div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="cnCrea">' + I('check') + 'Crear Contenedor</button></div>', 'md');
+  };
+  ON.cnNom = function (el) { N.n = el.value; };
+  ON.cnPla = function (el) { N.p = el.value; N.t = N.p === 'exist' ? 'norm' : 'hist'; pintaN(); };
+  ON.cnTipo = function (el) { N.t = el.value; pintaN(); };
+  ACT.cnCrea = function () {
+    if (!N.n.trim()) { M.toast('Escribe un nombre para el Contenedor'); M.$('#cn-nom').focus(); return; }
+    if (N.p === 'exist') { M.EXIST.push({ n: N.n, m: 'inv', dias: 3, vacio: 1 }); } else { M.HIST.unshift({ n: N.n, m: M.NUEVA ? 'inv' : null, r: 0, peso: '0 MB', hoy: 0, desde: 'ene 2021', cargas: [] }); }
+    M.closeModal(N.bg); S.v = 'historicos'; M.render(); M.toast('Se cre\u00f3 el Contenedor ' + h(N.n));
+  };
+  ACT.exLlena = function () { M.EXIST.forEach(function (x) { x.vacio = 0; }); M.render(); M.toast('Entraron 48 art\u00edculos con su fecha'); };
+
+  /* ---------------- Cargar por partes, con el tope a la vista ---------------- */
+  var C = null;
+  function archivos(x) { return x.r ? [['ventas_2019_2020.csv', 600000], ['ventas_2010_2019.csv', 9400000]] : [['ventas_2021_2025.csv', 4812340], ['ventas_2005_2025.csv', 13640000]]; }
+  function cargaHtml() {
+    var x = C.x, f = archivos(x)[C.f], reg = C.parte ? C.parte : f[1], queda = x.r + reg, sobra = queda - TOPE;
+    return '<div class="fld"><label>Archivo</label><select class="in" id="cg-f" data-on="change:cgArch">' + archivos(x).map(function (a, i) { return '<option value="' + i + '"' + (i === C.f ? ' selected' : '') + '>' + a[0] + ', ' + M.num(a[1]) + ' registros</option>'; }).join('') + '</select></div>' +
+      '<div class="cg-t"><div><span>Ya hay</span><b>' + M.num(x.r) + '</b></div><div><span>Entran</span><b>' + M.num(reg) + '</b></div><div class="' + (sobra > 0 ? 'al' : '') + '"><span>Quedar\u00edan</span><b>' + M.num(queda) + '</b></div><div><span>Caben</span><b>' + M.num(TOPE) + '</b></div></div>' +
+      '<div class="tope gr ' + (sobra > 0 ? 'lleno' : '') + '"><span class="bar"><i style="width:' + Math.min(100, queda / TOPE * 100) + '%"></i></span></div>' +
+      (sobra > 0 ? '<div class="note avis cg-no">' + I('alert') + '<span><b>No caben ' + M.num(sobra) + ' registros.</b> No se carga nada hasta que elijas qu\u00e9 hacer.</span></div><div class="cg-op"><button class="btn btn-sm" data-act="cgRecorta">Cargar solo los a\u00f1os m\u00e1s recientes</button><button class="btn btn-sm" data-act="cgPide">Pedir m\u00e1s espacio</button></div>' : C.parte ? '<div class="note blue">' + I('check') + '<span>Entran los a\u00f1os m\u00e1s recientes. Los que quedan fuera se anotan en la bit\u00e1cora.</span></div>' : '');
+  }
+  function pintaC() { M.$('.modal-body', C.bg).innerHTML = cargaHtml(); var f = archivos(C.x)[C.f], s = C.x.r + (C.parte || f[1]) > TOPE, b = M.$('[data-act=cgVa]', C.bg); b.disabled = s; }
+  ACT.cargar = function (el) {
+    var x = M.HIST[+el.getAttribute('data-k') || 0]; C = { x: x, f: 0, parte: 0 };
+    C.bg = M.modal(cab('Cargar datos en ' + h(x.n), 'Se carga por partes. Si una falla, se repite solo esa.') + '<div class="modal-body"></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="cgVa">' + I('download') + 'Empezar la carga</button></div>', 'sm', function () { clearInterval(C.t); });
+    pintaC();
+  };
+  ON.cgArch = function (el) { C.f = +el.value; C.parte = 0; pintaC(); };
+  ACT.cgRecorta = function () { C.parte = Math.floor((TOPE - C.x.r) * 0.9 / 100000) * 100000; pintaC(); };
+  ACT.cgPide = function () { M.toast('Se avis\u00f3 al administrador de la plataforma. No se carg\u00f3 nada.'); };
+  ACT.cgVa = function () {
+    var x = C.x, f = archivos(x)[C.f], tot = C.parte || f[1], partes = 24, hecho = 0, malo = 13, bg = C.bg;
+    M.$('.modal-foot', bg).innerHTML = '<span class="sp"></span><button class="btn" data-act="closeModal">Seguir en segundo plano</button>';
+    M.$('.modal-body', bg).innerHTML = '<div class="partes">' + new Array(partes).fill('<i></i>').join('') + '</div><div class="carga-n"><b id="cg-n">0</b> de ' + M.num(tot) + ' registros<span class="cd-spacer"></span><span id="cg-e">Leyendo el archivo</span></div><div id="cg-r"></div>';
+    var ps = M.$$('.partes i', bg);
+    function fin() {
+      x.r += tot; x.peso = M.num(x.r / 4300000, 1) + ' GB'; x.cargas.unshift(['Hace un momento', tot, tot, 0]);
+      M.$('#cg-e', bg).innerHTML = '<span class="pill t-green">' + I('check', 12) + 'Listo</span>';
+      M.$('#cg-r', bg).innerHTML = '<div class="cuadre">' + I('checkc', 20) + '<div><b>El total coincide</b><span>En el archivo: ' + M.num(tot) + '. Cargados: ' + M.num(tot) + '. Repetidos: 0.</span></div></div>';
+      M.$('.modal-foot', bg).innerHTML = '<span class="sp"></span><button class="btn btn-primary" data-act="closeModal">Cerrar</button>';
+      if (S.v === 'historicos' || S.v === 'hist') { M.render(); }
+    }
+    C.t = setInterval(function () {
+      if (hecho === malo && !ps[malo].classList.contains('mal')) { ps[malo].className = 'mal'; M.$('#cg-e', bg).textContent = 'La parte 14 fall\u00f3, se repite sola'; return; }
+      if (hecho < partes) { ps[hecho].className = 'ok'; hecho++; M.$('#cg-n', bg).textContent = M.num(Math.round(tot / partes * hecho)); M.$('#cg-e', bg).textContent = hecho < partes ? 'Cargando la parte ' + (hecho + 1) + ' de ' + partes : 'Armando los res\u00famenes'; return; }
+      clearInterval(C.t); fin();
+    }, 190);
+  };
+
+  /* ---------------- Detalle del Historico: resumenes y cargas ---------------- */
+  var H = { k: 0, por: 'mes', art: '' };
+  ACT.histVer = function (el) { H.k = +el.getAttribute('data-k'); H.por = 'mes'; H.art = ''; S.v = 'hist'; M.render(); window.scrollTo(0, 0); };
+  function modeloDe(x) { return M.modelo(x.m || 'inv'); }
+  // reparte el ultimo mes en dias, sin perder ni una unidad
+  function porDia(v) { var w = [], i, s = 0, o = []; for (i = 0; i < 30; i++) { var d = new Date(2026, 10, i + 1).getDay(), q = d === 0 ? 0 : (d === 6 ? 0.6 : 1) * (0.8 + ((i * 7) % 5) * 0.1); w.push(q); s += q; } var ac = 0; for (i = 0; i < 30; i++) { var r = i === 29 ? v - ac : Math.round(v * w[i] / s); ac += r; o.push(r); } return o; }
+  function datosRes(x) {
+    var m = modeloDe(x), it = H.art ? m.items.filter(function (q) { return q.id === H.art; })[0] : null, y = it ? it.y : (m.tot || m.items[0]).y, n = M.N, o = [], i;
+    if (H.por === 'mes') { var d = y.slice(-24); d.forEach(function (v, k) { o.push([M.mes(n - d.length + k), v, M.mes(n - d.length + k, true)]); }); }
+    else if (H.por === 'dia') { porDia(Math.round(y[y.length - 1])).forEach(function (v, k) { o.push([(k + 1) % 5 === 0 || k === 0 ? (k + 1) + ' nov' : '', v, (k + 1) + ' de noviembre de 2026']); }); }
+    else { var tres = y.slice(-3), q = []; tres.forEach(function (v) { q = q.concat([0.22, 0.24, 0.26, 0.28].map(function (f) { return Math.round(v * f); })); }); for (i = 0; i < 12; i++) { var f0 = M.addDays(new Date(2026, 8, 7), i * 7); o.push([M.fdShort(f0), q[i], 'Semana del ' + M.fds(f0)]); } }
+    return { o: o, m: m, it: it };
+  }
+  function grafRes(o, fmt) {
+    var W = 720, Hh = 250, L = 10, B = 28, T = 22, mx = Math.max.apply(null, o.map(function (q) { return q[1]; }).concat([1])), bw = (W - L * 2) / o.length, s = '', im = 0;
+    o.forEach(function (q, i) { if (q[1] > o[im][1]) { im = i; } });
+    o.forEach(function (q, i) { var hh = q[1] / mx * (Hh - B - T); s += '<g class="rb"><title>' + q[2] + ': ' + fmt(q[1]) + '</title><rect x="' + (L + i * bw) + '" y="' + T + '" width="' + bw + '" height="' + (Hh - B - T) + '" fill="transparent"/><rect class="rbv" x="' + (L + i * bw + 2) + '" y="' + (Hh - B - Math.max(q[1] ? 1.5 : 0, hh)) + '" width="' + Math.max(2, bw - 4) + '" height="' + Math.max(q[1] ? 1.5 : 0, hh) + '" rx="3"/></g>' + (i === im ? '<text class="ax fuerte" x="' + (L + i * bw + bw / 2) + '" y="' + (Hh - B - hh - 6) + '" text-anchor="' + (i < 2 ? 'start' : i > o.length - 3 ? 'end' : 'middle') + '">' + fmt(q[1]) + '</text>' : ''); if (q[0] && (o.length < 14 || o.length === 30 || i % 3 === 0)) { s += '<text class="ax" x="' + (L + i * bw + bw / 2) + '" y="' + (Hh - 8) + '" text-anchor="middle">' + q[0] + '</text>'; } });
+    return '<svg class="gr res" viewBox="0 0 ' + W + ' ' + Hh + '" width="100%"><line class="gl base" x1="' + L + '" x2="' + (W - L) + '" y1="' + (Hh - B) + '" y2="' + (Hh - B) + '"/>' + s + '</svg>';
+  }
+  function resumen() {
+    var x = M.HIST[H.k], D = datosRes(x), t = D.o.reduce(function (s, q) { return s + q[1]; }, 0), qp = { dia: 'noviembre de 2026', semana: 'las \u00faltimas 12 semanas', mes: 'los \u00faltimos 24 meses' }[H.por];
+    return '<div class="cs-h"><h4>Resumen</h4><span class="cd-spacer"></span><select class="in" id="hi-art" data-on="change:hiArt"><option value="">Todos los ' + D.m.varios + '</option>' + D.m.items.slice(0, 30).map(function (q) { return '<option value="' + q.id + '"' + (H.art === q.id ? ' selected' : '') + '>' + h(q.name) + '</option>'; }).join('') + '</select><span class="seg" id="hi-por">' + [['dia', 'Por d\u00eda'], ['semana', 'Por semana'], ['mes', 'Por mes']].map(function (p) { return '<button class="' + (H.por === p[0] ? 'on' : '') + '" data-act="hiPor" data-x="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</span></div>' + grafRes(D.o, D.m.fmt) +
+      '<div class="cuadre">' + I('checkc', 20) + '<div><b>' + D.m.mide + ' en ' + qp + ': ' + D.m.fmt(t) + '</b><span>Suma igual que los registros. Sale del resumen, sin volver a leer los ' + M.num(x.r) + '.</span></div></div>';
+  }
+  function vHistorico() {
+    var x = M.HIST[H.k];
+    return '<div class="module-head"><div class="mh"><div class="module-icon gd">' + I('db', 26) + '</div><div><div class="module-eyebrow"><span>Contenedor de tipo Hist\u00f3rico</span></div><h1 class="page-title">' + h(x.n) + '</h1><div class="f-meta"><span class="chip">' + I('db') + M.num(x.r) + ' registros</span><span class="chip">' + I('calendar') + 'Desde ' + x.desde + '</span><span class="chip">' + I('repeat') + (x.prog || 'Carga diaria sin programar') + '</span></div></div></div><div class="head-actions"><button class="btn" data-act="hiCorr">' + I('edit') + 'Corregir un periodo</button><button class="btn" data-act="hiProg">' + I('calendar') + 'Programar la carga</button><button class="btn btn-primary" data-act="cargar" data-k="' + H.k + '">' + I('download') + 'Cargar datos</button></div></div>' +
+      '<div class="sala-g hi-g"><section class="caja-s" id="hi-res">' + resumen() + '</section><section class="caja-s"><div class="cs-h"><h4>\u00daltimas cargas</h4></div>' + barra(x) + '<table class="cd-grid hi-c"><thead><tr><th>Cu\u00e1ndo</th><th class="num">Le\u00eddos</th><th class="num">Nuevos</th><th class="num">Repetidos</th></tr></thead><tbody>' + x.cargas.slice(0, 6).map(function (c) { return '<tr><td>' + c[0] + '</td><td class="num">' + M.num(c[1]) + '</td><td class="num"><b>' + M.num(c[2]) + '</b></td><td class="num">' + M.num(c[3]) + '</td></tr>'; }).join('') + '</tbody></table><div class="pie-g">Los repetidos se reconocen por factura y l\u00ednea: no se guardan dos veces.</div></section></div>';
+  }
+  ACT.hiPor = function (el) { H.por = el.getAttribute('data-x'); M.$('#hi-res').innerHTML = resumen(); };
+  ON.hiArt = function (el) { H.art = el.value; M.$('#hi-res').innerHTML = resumen(); };
+
+  /* ---------------- Programar la carga diaria ---------------- */
+  ACT.hiProg = function () {
+    M.modal(cab('Programar la carga', 'Trae solo lo nuevo. Lo que ya est\u00e1 no se duplica.') + '<div class="modal-body"><div class="fgrid"><div class="fld w3"><label>Traer de</label><select class="in"><option>Conexi\u00f3n de datos: sistema contable</option><option>Archivo en una carpeta</option></select></div><div class="fld w3"><label>Cada</label><select class="in" id="hp-c"><option>D\u00eda</option><option>Lunes</option><option>Hora</option></select></div><div class="fld w3"><label>A las</label><input class="in" type="time" id="hp-h" value="03:20"></div><div class="fld w3"><label>Si un registro ya est\u00e1</label><select class="in"><option>Actualizarlo</option><option>Dejarlo como est\u00e1</option></select></div></div><label class="hp-av"><input type="checkbox" checked> Avisarme si la carga falla o algo no cabe</label></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="hpGuarda">' + I('check') + 'Guardar</button></div>', 'sm');
+  };
+  function hora(v) { var a = v.split(':'), n = +a[0]; return (n % 12 || 12) + ':' + a[1] + (n < 12 ? ' a. m.' : ' p. m.'); }
+  M.hora = hora;
+  ACT.hpGuarda = function (el) { var x = M.HIST[H.k], c = M.$('#hp-c').value; x.prog = 'Cada ' + c.toLowerCase() + (c === 'Hora' ? '' : ', ' + hora(M.$('#hp-h').value || '03:20')); M.closeModal(el.closest('.modal-bg')); M.render(); M.toast('La carga qued\u00f3 programada: ' + x.prog.toLowerCase()); };
+
+  /* ---------------- Corregir un periodo ---------------- */
+  ACT.hiCorr = function () {
+    var op = function (s) { var o = ''; for (var i = M.N - 1; i >= M.N - 12; i--) { o += '<option value="' + i + '"' + (i === s ? ' selected' : '') + '>' + M.mes(i, true) + '</option>'; } return o; };
+    M.modal(cab('Corregir un periodo', 'Se vuelven a traer solo los meses que elijas. El resto no se toca.') + '<div class="modal-body"><div class="fgrid"><div class="fld w3"><label>Desde</label><select class="in" id="hc-a">' + op(M.N - 2) + '</select></div><div class="fld w3"><label>Hasta</label><select class="in" id="hc-b">' + op(M.N - 1) + '</select></div></div><div id="hc-r"></div></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="hcVa">' + I('repeat') + 'Traer de nuevo</button></div>', 'sm');
+  };
+  ACT.hcVa = function (el) {
+    var a = +M.$('#hc-a').value, b = +M.$('#hc-b').value, x = M.HIST[H.k], bg = el.closest('.modal-bg'), f = [], i; if (b < a) { i = a; a = b; b = i; }
+    for (i = a; i <= b; i++) { var n = 61204 + (i * 977) % 8000; f.push([M.mes(i, true), n, i === b ? 38 : 0, 0]); }
+    M.$('#hc-r').innerHTML = '<table class="cd-grid hi-c" style="margin-top:16px"><thead><tr><th>Mes</th><th class="num">Registros</th><th class="num">Corregidos</th><th class="num">Duplicados</th></tr></thead><tbody>' + f.map(function (q) { return '<tr><td>' + q[0] + '</td><td class="num">' + M.num(q[1]) + '</td><td class="num"><b>' + q[2] + '</b></td><td class="num">' + q[3] + '</td></tr>'; }).join('') + '</tbody></table><div class="cuadre">' + I('checkc', 20) + '<div><b>Se corrigieron 38 registros</b><span>Los res\u00famenes ya est\u00e1n rehechos. ' + (x.m ? 'Conviene volver a calcular ' + M.modelo(x.m).tipo.toLowerCase() + '.' : '') + '</span></div></div>';
+    x.cargas.unshift(['Hace un momento', f.reduce(function (s, q) { return s + q[1]; }, 0), 0, f.reduce(function (s, q) { return s + q[1]; }, 0) - 38]);
+    M.$('.modal-foot', bg).innerHTML = '<span class="sp"></span><button class="btn btn-primary" data-act="hcFin">Cerrar</button>';
+  };
+  ACT.hcFin = function (el) { M.closeModal(el.closest('.modal-bg')); M.render(); };
+
+  /* ---------------- Existencias y compras en camino ---------------- */
+  ACT.exVer = function () { S.v = 'exist'; M.render(); window.scrollTo(0, 0); };
+  function vExist() {
+    var E = M.EXIST[0], v = M.viejos(), its = M.modelo('inv').items.slice().sort(function (a, b) { return M.BOD_F[b.bod] - M.BOD_F[a.bod] || (a.code < b.code ? -1 : 1); });
+    return '<div class="module-head"><div class="mh"><div class="module-icon gd">' + I('box', 26) + '</div><div><div class="module-eyebrow"><span>Contenedor de datos</span></div><h1 class="page-title">' + h(E.n) + '</h1><div class="f-meta">' + Object.keys(M.BOD_F).map(function (b) { var d = M.BOD_F[b]; return '<span class="chip' + (d > E.dias ? ' al' : '') + '">' + I(d > E.dias ? 'alert' : 'check') + b + ', ' + (d ? 'hace ' + d + ' d\u00edas' : 'de hoy') + '</span>'; }).join('') + '</div></div></div><div class="head-actions"><button class="btn btn-primary" data-act="exHoy">' + I('repeat') + 'Actualizar ahora</button></div></div>' +
+      (v.length ? '<div class="note avis">' + I('alert') + '<span>Las existencias de Bodega Sur son del ' + fDato('Bodega Sur') + '. La compra sugerida de ' + v.length + ' art\u00edculos puede estar equivocada.</span></div>' : '') +
+      '<div class="ex-r"><label>Avisar si un dato tiene m\u00e1s de <select class="in" id="ex-d" data-on="change:exDias">' + [1, 2, 3, 5, 7, 10].map(function (n) { return '<option' + (n === E.dias ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select> d\u00edas</label>' + M.EJ + '</div>' +
+      '<div class="grid-wrap" style="max-height:470px"><table class="cd-grid"><thead><tr><th>Art\u00edculo</th><th>Bodega</th><th class="num">Existencias</th><th class="num">En camino</th><th>Llega el</th><th>Fecha del dato</th></tr></thead><tbody>' + its.map(function (x, i) { var d = M.BOD_F[x.bod]; return '<tr><td><span class="code">' + x.code + '</span> <b>' + h(x.name) + '</b></td><td>' + x.bod + '</td><td class="num">' + M.num(x.stock) + '</td><td class="num">' + (x.lleg ? M.num(x.lleg) : '<span class="muted">0</span>') + '</td><td>' + (x.lleg ? M.fds(M.addDays(M.TODAY, 3 + i % 9)) : '<span class="muted">Nada pedido</span>') + '</td><td>' + (d > E.dias ? '<span class="pill t-amber">' + I('alert', 11) + fDato(x.bod) + '</span>' : fDato(x.bod)) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+  }
+  ACT.exHoy = function () { M.BOD_F['Bodega Sur'] = 0; M.render(); M.toast('Las existencias quedaron al d\u00eda'); };
+  ON.exDias = function (el) { M.EXIST[0].dias = +el.value; M.render(); };
+  M.notaViejo = function (m) { var v = m.id === 'inv' ? M.viejos() : []; return v.length ? '<div class="note avis" id="n-viejo">' + I('clock') + '<span>Las existencias de Bodega Sur son de hace 9 d\u00edas. La compra sugerida de ' + v.length + ' art\u00edculos puede estar equivocada.</span><span class="cd-spacer"></span><button class="btn btn-sm" data-act="exVer">Ver las existencias</button></div>' : ''; };
+
+  M.VISTAS = { hist: [vHistorico, function () { return h(M.HIST[H.k].n); }, 'historicos'], exist: [vExist, function () { return 'Existencias'; }, 'historicos'] };
+})();
+</script>
+<script>/* =====================================================================
+   MAQUETA Pronosticos - OLAS 3 y 5: por que fallo una corrida, programar el
+   calculo, importancia, proxima venta, aprobar la compra, lo predicho contra
+   lo vendido y la prueba con el ano pasado.
+   ===================================================================== */
+(function () {
+  'use strict';
+  var M = window.M, h = M.h, I = M.I, ACT = M.ACT, ON = M.ON, S = M.S, cab = M.cabModal;
+  function mill(v) { return '$ ' + M.num(v / 1e6, 1) + ' M'; }
+
+  /* ---------------- Detalle de una corrida ---------------- */
+  var EST = { ok: ['green', 'Completado'], av: ['amber', 'Con advertencias'], er: ['rose', 'Fallido'], ca: ['slate', 'Cancelado'] };
+  ACT.verCorrida = function (el) {
+    var c = M.CORRIDAS.filter(function (q) { return q[0] === el.getAttribute('data-c'); })[0], m = M.modelo(c[1]), k = c[5], mal = k === 'er', pasos = [['Leer los datos', mal ? 'er' : 'ok', mal ? 'El Hist\u00f3rico ' + m.fuente + ' no respondi\u00f3. Se intent\u00f3 3 veces, cada 20 segundos.' : M.num(m.regs) + ' registros del Hist\u00f3rico ' + m.fuente], ['Calcular los m\u00e9todos', mal ? 'no' : k === 'ca' ? 'ca' : k, mal ? 'No se lleg\u00f3 a este paso' : k === 'ca' ? 'La detuvo el usuario' : m.metodos.length + ' m\u00e9todos en ' + m.items.length + ' ' + m.varios], ['Comparar y mezclar', mal || k === 'ca' ? 'no' : 'ok', mal || k === 'ca' ? 'No se lleg\u00f3 a este paso' : 'Cada ' + m.uno + ' qued\u00f3 con sus 3 mejores'], ['Guardar los resultados', mal || k === 'ca' ? 'no' : 'ok', mal || k === 'ca' ? 'Siguen los resultados de la corrida anterior' : 'Ya se ven en la tabla']];
+    var avisos = k !== 'av' ? '' : '<div class="sub-h" style="margin-top:18px"><h4>Advertencias</h4>' + M.PROP + '</div>' + m.items.filter(function (x) { return x.bt.r.cro && x.bt.r.cro.na; }).slice(0, /2/.test(c[6]) ? 2 : 1).map(function (x) { return '<div class="cr-av">' + I('alert', 15) + '<div><b>' + h(x.name) + '</b><span>Croston no aplica: ' + x.bt.r.cro.na.toLowerCase() + '. Los dem\u00e1s m\u00e9todos siguieron.</span></div></div>'; }).join('');
+    M.modal(cab('Corrida ' + c[0], m.tipo + ', ' + c[2]) + '<div class="modal-body"><div class="cr-e"><span class="pill t-' + EST[k][0] + '"><i class="d"></i>' + EST[k][1] + '</span><span class="muted">' + c[3] + ', tard\u00f3 ' + c[4] + '</span></div><div class="cr-p">' + pasos.map(function (p) { return '<div class="' + p[1] + '"><span class="pn">' + (p[1] === 'ok' ? I('check', 14) : p[1] === 'er' ? I('x', 14) : p[1] === 'av' ? I('alert', 14) : '') + '</span><div><b>' + p[0] + '</b><span>' + p[2] + '</span></div></div>'; }).join('') + '</div>' + avisos + (mal ? '<div class="note blue" id="cr-nota">' + I('check') + '<span>Nada se perdi\u00f3 ni se reemplaz\u00f3 por ceros: la tabla muestra la \u00faltima corrida buena.</span></div>' : '') + '</div><div class="modal-foot"><button class="btn" data-act="crVer" data-id="' + m.id + '">Ver los resultados</button><span class="sp"></span><button class="btn btn-primary" data-act="crRep" data-id="' + m.id + '">' + I('repeat') + 'Repetir</button></div>', 'sm');
+  };
+  ACT.crVer = function (el) { M.closeModal(el.closest('.modal-bg')); M.ir(el.getAttribute('data-id'), 'resultados'); };
+  ACT.crRep = function (el) { M.closeModal(el.closest('.modal-bg')); M.ir(el.getAttribute('data-id'), 'calculo'); ACT.correr(); };
+
+  /* ---------------- Programar el calculo ---------------- */
+  ACT.programar = function () {
+    var m = M.mod();
+    M.modal(cab('Programar el c\u00e1lculo', h(m.nombre) + ' se calcula solo. Tambi\u00e9n puedes hacerlo a mano cuando quieras.') + '<div class="modal-body"><div class="fgrid"><div class="fld w3"><label>Se calcula</label><select class="in" id="pg-c"><option>Cada lunes</option><option>Todos los d\u00edas</option><option>El d\u00eda 5 de cada mes</option><option>Solo cuando yo lo pida</option></select></div><div class="fld w3"><label>A las</label><input class="in" type="time" id="pg-h" value="05:12"></div><div class="fld w6"><label>Avisar a</label><select class="in"><option>Analista y comprador</option><option>Solo al analista</option><option>Nadie</option></select></div></div><label class="hp-av"><input type="checkbox" checked> Esperar a que termine la carga diaria de datos</label><label class="hp-av"><input type="checkbox" checked> Si falla, dejar los resultados anteriores y avisar</label></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="pgGuarda">' + I('check') + 'Guardar</button></div>', 'sm');
+  };
+  ACT.pgGuarda = function (el) { var c = M.$('#pg-c').value; M.mod().freq = /Solo/.test(c) ? 'Solo a mano' : c + ', ' + M.hora(M.$('#pg-h').value || '05:12'); M.closeModal(el.closest('.modal-bg')); M.render(); M.toast('El c\u00e1lculo qued\u00f3 programado'); };
+
+  /* ---------------- Importancia ---------------- */
+  var G = null;
+  function niveles(m) { return m.sinAbc && m.id === 'med' ? ['V', 'E', 'N'] : ['A', 'B', 'C']; }
+  var QUE = { A: 'Mueven la mayor parte del dinero', B: 'Mueven una parte media', C: 'Mueven poco dinero', V: 'Sin ellos corre riesgo una vida', E: 'Hacen falta, pero hay otra opci\u00f3n', N: 'Se puede esperar' };
+  ACT.importancia = function () {
+    var m = M.mod(), o = m.items.slice().sort(function (a, b) { return b.r12 * b.costo - a.r12 * a.costo; }).slice(0, 9); G = {};
+    M.modal(cab('Importancia de los ' + m.varios, 'Entre m\u00e1s importante, m\u00e1s reserva para que casi nunca se agote.') + '<div class="modal-body"><div class="niv">' + niveles(m).map(function (k) { return '<div class="niv-c"><span class="abc">' + k + '</span><div><b>' + M.imp({ abc: k }) + '</b><small>' + QUE[k] + '</small><small>' + m.items.filter(function (x) { return x.abc === k; }).length + ' ' + m.varios + '</small></div><label>Que no se agote<select class="in" data-on="change:imNiv" data-k="' + k + '">' + [80, 85, 90, 95, 98, 99].map(function (p) { return '<option value="' + p + '"' + (M.NIV[k] === p ? ' selected' : '') + '>' + p + '% de las veces</option>'; }).join('') + '</select></label></div>'; }).join('') + '</div><div class="ex-r">' + M.EJ + '<span class="muted">Los porcentajes y qui\u00e9n marca lo cr\u00edtico est\u00e1n por decidir.</span></div><table class="cd-grid hi-c"><thead><tr><th>' + m.uno.charAt(0).toUpperCase() + m.uno.slice(1) + '</th><th class="num">Dinero que mueve en el a\u00f1o</th><th>Importancia</th></tr></thead><tbody>' + o.map(function (x) { return '<tr><td><span class="code">' + x.code + '</span> <b>' + h(x.name) + '</b></td><td class="num">' + mill(x.r12 * x.costo) + '</td><td><select class="in" data-on="change:imArt" data-id="' + x.id + '">' + niveles(m).map(function (k) { return '<option' + (x.abc === k ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></td></tr>'; }).join('') + '</tbody></table></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="imGuarda">' + I('check') + 'Guardar</button></div>', 'md');
+  };
+  ON.imNiv = function (el) { (G.n = G.n || {})[el.getAttribute('data-k')] = +el.value; };
+  ON.imArt = function (el) { (G.a = G.a || {})[el.getAttribute('data-id')] = el.value; };
+  ACT.imGuarda = function (el) {
+    var m = M.mod(), antes = m.items.reduce(function (s, x) { return s + x.res; }, 0); m.sinAbc = true;
+    Object.keys(G.n || {}).forEach(function (k) { M.NIV[k] = G.n[k]; M.Z[k] = { 80: 0.84, 85: 1.04, 90: 1.28, 95: 1.64, 98: 2.05, 99: 2.33 }[G.n[k]]; });
+    m.items.forEach(function (x) { if (G.a && G.a[x.id]) { x.abc = G.a[x.id]; } M.calcItem(m, x); });
+    var d = m.items.reduce(function (s, x) { return s + x.res; }, 0) - antes; M.closeModal(el.closest('.modal-bg')); M.render();
+    M.toast('Importancia guardada. La reserva total ' + (Math.abs(d) < 1 ? 'queda igual' : (d > 0 ? 'sube ' : 'baja ') + M.num(Math.abs(d)) + ' unidades'));
+  };
+
+  /* ---------------- Proxima venta ---------------- */
+  M.proxVenta = function (x) {
+    var px = Math.max(1, x.prox), q = function (p) { return Math.max(0, Math.round(-Math.log(1 - p) * px)); }, a = q(0.1), b = Math.max(a + 1, q(0.9)), dias = [];
+    [0.35, 0.7, 1, 1.5, 2.3, 3.2].forEach(function (f) { var d = Math.max(1, Math.round(px * f)); if (dias.indexOf(d) < 0) { dias.push(d); } }); if (dias.length < 4) { dias = [1, 2, 3, 5, 7]; }
+    var todos = px <= 1;
+    return '<div class="pv"><div class="pv-t"><span class="aw-i t-blue">' + I('clock', 20) + '</span><div><b>' + (todos ? 'Se vende casi todos los d\u00edas' : 'Entre el ' + M.fdShort(M.addDays(M.TODAY, a)) + ' y el ' + M.fdShort(M.addDays(M.TODAY, b))) + '</b><span>' + (todos ? 'La pr\u00f3xima venta ser\u00eda hoy o ma\u00f1ana.' : 'Lo m\u00e1s probable, en unos ' + px + ' d\u00edas. En 8 de cada 10 casos cae dentro de ese rango.') + '</span></div></div><h5>Probabilidad de que ya se haya vendido</h5>' + M.barras(dias.map(function (d) { var p = (1 - Math.exp(-d / px)) * 100; if (todos) { p = Math.min(99, 100 - 100 * Math.pow(0.12, d)); } return { l: 'En ' + d + (d === 1 ? ' d\u00eda' : ' d\u00edas'), v: p, t: M.num(p) + '%', color: 'var(--m-mez)' }; })) + '<div class="pie-g">Se calcula para el art\u00edculo, no para un cliente: cada cu\u00e1nto se ha vendido y cu\u00e1nto hace de la \u00faltima vez.</div></div>';
+  };
+
+  /* ---------------- Aprobar la compra ---------------- */
+  var P = null, SEQ = 418;
+  function totalP() { return P.f.reduce(function (s, r) { return s + (r.si ? r.q * r.x.costo : 0); }, 0); }
+  function pieP() { var n = P.f.filter(function (r) { return r.si && r.q > 0; }).length; M.$('#ap-t').innerHTML = M.num(n) + ' ' + (n === 1 ? P.m.uno : P.m.varios) + ', <b>' + M.money(totalP()) + '</b>'; M.$('[data-act=apVa]').disabled = !n; }
+  ACT.aprobar = function () {
+    var m = M.mod(), ids = Object.keys(S.sel); P = { m: m, f: m.items.filter(function (x) { return ids.indexOf(x.id) >= 0; }).map(function (x) { return { x: x, q: x.sug, si: true }; }) };
+    M.modal(cab('Aprobar la compra', 'Revisa y ajusta las cantidades. Nada se compra hasta que apruebes.') + '<div class="modal-body"><table class="cd-grid hi-c" id="ap-g"><thead><tr><th class="ck"></th><th>Art\u00edculo</th><th>Proveedor</th><th class="num">Sugerido</th><th class="num">Comprar</th><th class="num">Costo</th></tr></thead><tbody>' + P.f.map(function (r, i) { return '<tr><td class="ck"><input type="checkbox" checked data-on="change:apSi" data-i="' + i + '" aria-label="Incluir"></td><td><b>' + h(r.x.name) + '</b></td><td>' + h(r.x.prov) + '</td><td class="num">' + M.num(r.x.sug) + '</td><td class="num"><input class="in ap-q" type="number" min="0" value="' + r.q + '" data-on="input:apQ" data-i="' + i + '"></td><td class="num" id="ap-c' + i + '">' + M.money(r.q * r.x.costo) + '</td></tr>'; }).join('') + '</tbody></table><div class="fgrid" style="margin-top:16px"><div class="fld w3"><label>Origen</label><select class="in"><option>Reabastecimiento</option></select></div><div class="fld w3"><label>Se necesita para</label><input class="in" type="date" value="2026-12-18"></div></div></div><div class="modal-foot"><span id="ap-t"></span><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="apVa">' + I('check') + 'Aprobar y enviar</button></div>', 'md');
+    pieP();
+  };
+  ON.apSi = function (el) { P.f[+el.getAttribute('data-i')].si = el.checked; pieP(); };
+  ON.apQ = function (el) { var r = P.f[+el.getAttribute('data-i')]; r.q = Math.max(0, +el.value || 0); M.$('#ap-c' + el.getAttribute('data-i')).textContent = M.money(r.q * r.x.costo); pieP(); };
+  ACT.apVa = function (el) {
+    var bg = el.closest('.modal-bg'), f = P.f.filter(function (r) { return r.si && r.q > 0; }); f.forEach(function (r) { SEQ++; r.n = 'REQ-' + ('0000' + SEQ).slice(-4); r.x.env = r.n; }); S.sel = {};
+    M.$('.modal', bg).innerHTML = cab('Compra enviada', 'Las necesidades ya est\u00e1n en Requerimientos y Compras.') + '<div class="modal-body"><div class="cuadre">' + I('checkc', 20) + '<div><b>Se ' + (f.length === 1 ? 'cre\u00f3 1 necesidad' : 'crearon ' + f.length + ' necesidades') + '</b><span>Desde aqu\u00ed sigue el proceso de siempre: planificar, cotizar y hacer la orden de compra.</span></div></div><table class="cd-grid hi-c" style="margin-top:14px"><thead><tr><th>Necesidad</th><th>Art\u00edculo</th><th class="num">Cantidad</th><th>Origen</th><th>Estado</th></tr></thead><tbody>' + f.map(function (r) { return '<tr><td><span class="code">' + r.n + '</span></td><td><b>' + h(r.x.name) + '</b></td><td class="num">' + M.num(r.q) + '</td><td>Reabastecimiento</td><td><span class="pill t-blue">Recibido</span></td></tr>'; }).join('') + '</tbody></table></div><div class="modal-foot"><span class="sp"></span><button class="btn btn-primary" data-act="closeModal">Cerrar</button></div>';
+    M.pintaTab(true);
+  };
+
+  /* ---------------- Libro: lo predicho contra lo vendido ---------------- */
+  M.HOJAS = M.HOJAS || {};
+  function meses(m) {
+    var xs = m.total ? m.items.filter(function (x) { return x.bt.real && x.bt.real.length === m.oculto && x.bt.best; }) : [m.items[0]], n = m.oculto, o = [], i;
+    for (i = 0; i < n; i++) { var p = 0, r = 0; xs.forEach(function (x) { p += x.bt.r[x.bt.best].p[i]; r += x.bt.real[i]; }); o.push({ i: M.N - n + i, p: p, r: r }); }
+    return { o: o, n: xs.length };
+  }
+  M.HOJAS.vs = ['Predicho y real', function (m, w, kpi) {
+    var d = meses(m), p = 0, r = 0, mejor = null, peor = null; d.o.forEach(function (q) { p += q.p; r += q.r; q.d = (q.p / q.r - 1) * 100; if (!mejor || Math.abs(q.d) < Math.abs(mejor.d)) { mejor = q; } if (!peor || Math.abs(q.d) > Math.abs(peor.d)) { peor = q; } });
+    return kpi('activity', 'blue', M.corto(p), 'Se predijo, hace ' + (m.oculto === 12 ? 'un a\u00f1o' : m.oculto + ' meses')) + kpi('check', 'green', M.corto(r), 'Pas\u00f3 de verdad', M.pctTxt((p / r - 1) * 100) + ' de diferencia', Math.abs(p / r - 1) < 0.08) + kpi('calendar', 'violet', M.mes(mejor.i), 'El mes m\u00e1s acertado: ' + M.pctTxt(mejor.d)) + kpi('alert', 'amber', M.mes(peor.i), 'El mes menos acertado: ' + M.pctTxt(peor.d)) +
+      w(m.total ? 'Lo que se dijo y lo que pas\u00f3' : h(m.items[0].name) + ': lo que se dijo y lo que pas\u00f3', '<div class="ci-leg"><span><i style="background:var(--ink)"></i>Real</span><span><i style="background:var(--m-mez)"></i>Predicho</span></div><div id="lb-vs"></div>', 2, 'Se toma el pron\u00f3stico tal como se guard\u00f3, sin corregirlo despu\u00e9s.') +
+      w('Mes a mes', '<div style="max-height:296px;overflow:auto"><table class="cd-grid hi-c"><thead><tr><th>Mes</th><th class="num">Predicho</th><th class="num">Real</th><th class="num">Diferencia</th></tr></thead><tbody>' + d.o.map(function (q) { return '<tr><td>' + M.mes(q.i, true) + '</td><td class="num">' + m.fmt(q.p) + '</td><td class="num"><b>' + m.fmt(q.r) + '</b></td><td class="num">' + M.pctTxt(q.d) + '</td></tr>'; }).join('') + '</tbody></table></div>', 2);
+  }, function (m) { var d = meses(m), o = d.o; M.chart(M.$('#lb-vs'), { h: 262, i0: o[0].i, i1: o[o.length - 1].i, fmt: m.fmt, autoMin: true, series: [{ name: 'Real', color: 'var(--ink)', w: 2.5, pts: o.map(function (q) { return [q.i, q.r]; }) }, { name: 'Predicho', color: 'var(--m-mez)', w: 3, pts: o.map(function (q) { return [q.i, q.p]; }) }] }); }];
+
+  /* ---------------- Libro: probar con el ano pasado [PROPUESTA] ---------------- */
+  // dia por dia: la misma demanda y el mismo arranque, dos formas de pedir
+  function simula(m) {
+    var A = { ag: 0, per: 0, din: 0, mes: [] }, B = { ag: 0, per: 0, din: 0, mes: [] }, i; for (i = 0; i < 12; i++) { A.mes.push(0); B.mes.push(0); }
+    var xs = m.items.filter(function (x) { return x.bt.real && x.bt.real.length === 12 && x.bt.best && x.y.length >= 40; });
+    xs.forEach(function (x) {
+      var y = x.bt.real, p = x.bt.r[x.bt.best].p, ant = x.y.slice(-18, -12), lead = Math.max(2, x.lead);
+      [[A, false], [B, true]].forEach(function (z) {
+        var st = M.mean(ant) * 1.2, cam = [], R = z[0];
+        for (var d = 0; d < 360; d++) {
+          var k = Math.floor(d / 30), dem = y[k] / 30; cam = cam.filter(function (c) { if (c[0] <= d) { st += c[1]; return false; } return true; });
+          if (dem > st + 1e-6) { R.ag++; R.mes[k]++; R.per += dem - st; st = 0; } else { st -= dem; }
+          R.din += st * x.costo / 360;
+          if (d % 7 === 0) {
+            var pos = st + cam.reduce(function (s, c) { return s + c[1]; }, 0);
+            if (z[1]) { var dE = 0; for (var e = 0; e < lead; e++) { dE += p[Math.min(11, Math.floor((d + e) / 30))] / 30; } if (pos < dE + x.res) { cam.push([d + lead, dE + x.res + p[Math.min(11, k)] - pos]); } }
+            else { var ult = k ? y[k - 1] : ant[5]; if (pos < ult / 30 * lead) { cam.push([d + lead, ult]); } }
+          }
+        }
+      });
+    });
+    return { A: A, B: B, n: xs.length };
+  }
+  M.HOJAS.pasado = ['Probar con el a\u00f1o pasado', function (m, w) {
+    var r = m._sim || (m._sim = simula(m)), A = r.A, B = r.B, t = A.mes.reduce(function (s, v) { return s + v; }, 0);
+    var fila = function (l, a, b, f, n) { var mx = Math.max(a, b, 1e-9), mj = b < a; return '<div class="ap-f"><div class="ap-l"><b>' + l + '</b><small>' + n + '</small></div><div class="ap-b"><span>Como antes</span><em><i style="width:' + Math.max(1, a / mx * 100) + '%;background:var(--ink-3)"></i></em><b>' + f(a) + '</b><span>Con el pron\u00f3stico</span><em><i style="width:' + Math.max(1, b / mx * 100) + '%;background:var(--m-mez)"></i></em><b>' + f(b) + '</b></div><span class="pill t-' + (mj ? 'green' : 'amber') + '">' + (a ? M.pctTxt((b / a - 1) * 100) : '') + '</span></div>'; };
+    var por = m.items.length ? t / r.n : 0;
+    return '<div class="ex-r" style="grid-column:span 4">' + M.PROP + M.EJ + '<span class="muted">"Como antes" es un ejemplo: pedir lo mismo que se vendi\u00f3 el mes pasado, sin reserva.</span></div>' +
+      w('Si el a\u00f1o pasado se hubiera comprado con el pron\u00f3stico', fila('D\u00edas sin existencias', A.ag, B.ag, function (v) { return M.num(v); }, 'Sumados en ' + r.n + ' ' + m.varios) + fila('Ventas que se perdieron', A.per, B.per, function (v) { return M.num(v) + ' und'; }, 'Alguien pidi\u00f3 y no hab\u00eda') + fila('Dinero en bodega', A.din, B.din, mill, 'Promedio del a\u00f1o'), 4, 'Se repite el a\u00f1o d\u00eda por d\u00eda con las ventas reales. El pron\u00f3stico solo usa lo que se sab\u00eda antes de empezar.') +
+      w('D\u00edas sin existencias, mes a mes', '<table class="cd-grid hi-c"><thead><tr><th></th>' + A.mes.map(function (_, i) { return '<th class="num">' + M.mes(M.N - 12 + i) + '</th>'; }).join('') + '</tr></thead><tbody><tr><td><b>Como antes</b></td>' + A.mes.map(function (v) { return '<td class="num">' + M.num(v) + '</td>'; }).join('') + '</tr><tr><td><b>Con el pron\u00f3stico</b></td>' + B.mes.map(function (v, i) { return '<td class="num ' + (v < A.mes[i] ? 'cerca' : '') + '">' + M.num(v) + '</td>'; }).join('') + '</tr></tbody></table>', 4, por ? '' : '');
+  }, null, function (m) { return m.k === 'inv'; }];
+})();
+</script>
+<script>/* =====================================================================
+   MAQUETA Pronosticos - OLA 7: escenarios guardados, armar un modelo con la
+   IA y cartera. Todo inventado: la IA de aqui es un guion, no responde de
+   verdad.
+   ===================================================================== */
+(function () {
+  'use strict';
+  var M = window.M, h = M.h, I = M.I, ACT = M.ACT, ON = M.ON, S = M.S, cab = M.cabModal;
+  function mill(v) { return '$ ' + M.num(v / 1e6, 1) + ' M'; }
+
+  /* ---------------- Escenarios ---------------- */
+  var E = { m: null, v: 0, l: 0, n: 'esp' }, GUA = {};
+  var NIV = [['baja', 'Baja'], ['esp', 'Esperada'], ['alta', 'Alta']];
+  function corre(m, e) {
+    var r = { cost: 0, ya: 0, und: 0 }, f = e.n === 'baja' ? -1 : e.n === 'alta' ? 1 : 0;
+    m.items.forEach(function (x) {
+      var k = (1 + e.v / 100) * (1 + f * Math.min(40, x.err || m.errProm) / 100); x.crecX = (k - 1) * 100; x.leadX = e.l ? x.lead + e.l : null; M.calcItem(m, x);
+      r.cost += x.sug * x.costo; r.und += x.f12 * k; if (x.sem[0] === 'rose') { r.ya++; }
+      x.crecX = null; x.leadX = null; M.calcItem(m, x);
+    });
+    return r;
+  }
+  function lista(m) { return GUA[m.id] || (GUA[m.id] = [{ nom: 'Si las ventas crecen 20%', v: 20, l: 0, n: 'esp' }, { nom: 'Si el proveedor tarda 15 d\u00edas m\u00e1s', v: 0, l: 15, n: 'esp' }]); }
+  function txtE(e) { return [e.v ? 'Ventas ' + M.pctTxt(e.v) : '', e.l ? 'Entrega ' + e.l + ' d\u00edas m\u00e1s' : '', e.n === 'baja' ? 'Demanda baja' : e.n === 'alta' ? 'Demanda alta' : ''].filter(Boolean).join(', ') || 'Sin cambios'; }
+  function comp(l, a, b, f) { var d = a ? (b / a - 1) * 100 : 0; return '<div class="es-k"><span>' + l + '</span><b>' + f(b) + '</b><small>Hoy: ' + f(a) + (Math.round(d) ? ', cambia ' + M.pctTxt(d) : '') + '</small></div>'; }
+  function vivo(m) { var b = corre(m, { v: 0, l: 0, n: 'esp' }), r = corre(m, E), n = function (v) { return M.num(v); }; M.$('#es-r').innerHTML = comp('Costo de la compra sugerida', b.cost, r.cost, mill) + comp(m.varios.charAt(0).toUpperCase() + m.varios.slice(1) + ' por comprar ya', b.ya, r.ya, n) + comp('Unidades que se vender\u00edan en 12 meses', b.und, r.und, function (v) { return M.corto(v); }); }
+  function tablaE(m) {
+    var b = corre(m, { v: 0, l: 0, n: 'esp' }), fs = [{ nom: 'Lo que dice hoy el pron\u00f3stico', v: 0, l: 0, n: 'esp', fijo: 1 }].concat(lista(m)).map(function (e, i) { return { e: e, r: corre(m, e), i: i - 1 }; }), mx = Math.max.apply(null, fs.map(function (f) { return f.r.cost; }));
+    M.$('#es-t').innerHTML = '<table class="cd-grid hi-c"><thead><tr><th>Escenario</th><th>Qu\u00e9 cambia</th><th class="num">Por comprar ya</th><th>Costo de la compra sugerida</th><th class="num">Contra hoy</th><th></th></tr></thead><tbody>' + fs.map(function (f) { return '<tr' + (f.e.nuevo ? ' class="es-n"' : '') + '><td><b>' + h(f.e.nom) + '</b></td><td>' + (f.e.fijo ? '<span class="muted">Es el punto de partida</span>' : txtE(f.e)) + '</td><td class="num">' + f.r.ya + '</td><td><span class="life" style="min-width:240px"><span class="bar"><i style="width:' + f.r.cost / mx * 100 + '%;background:' + (f.e.fijo ? 'var(--ink-3)' : 'var(--m-mez)') + '"></i></span><b>' + mill(f.r.cost) + '</b></span></td><td class="num">' + (f.e.fijo ? '' : M.pctTxt((f.r.cost / b.cost - 1) * 100)) + '</td><td>' + (f.e.fijo ? '' : '<button class="saved-ico" title="Eliminar" data-act="esX" data-i="' + f.i + '">' + I('trash') + '</button>') + '</td></tr>'; }).join('') + '</tbody></table>';
+  }
+  M.tabs.escenarios = function (m) {
+    if (E.m !== m) { E = { m: m, v: 0, l: 0, n: 'esp' }; }
+    return '<div class="sala-g es-g"><section class="caja-s"><div class="cs-h"><h4>Qu\u00e9 pasa si</h4>' + M.PROP + '</div><label class="es-l">Las ventas cambian <b id="es-v">' + M.pctTxt(E.v) + '</b><input type="range" min="-50" max="100" step="5" value="' + E.v + '" data-on="input:esV"></label><label class="es-l">El proveedor tarda <b id="es-d">' + E.l + ' d\u00edas m\u00e1s</b><input type="range" min="0" max="45" step="5" value="' + E.l + '" data-on="input:esL"></label><div class="es-l">La demanda resulta <span class="seg" id="es-n">' + NIV.map(function (q) { return '<button class="' + (E.n === q[0] ? 'on' : '') + '" data-act="esN" data-x="' + q[0] + '">' + q[1] + '</button>'; }).join('') + '</span></div><div class="es-s"><input class="in" id="es-nom" placeholder="Nombre del escenario"><button class="btn btn-primary btn-sm" data-act="esG">' + I('check') + 'Guardar</button></div></section><section class="caja-s"><div class="cs-h"><h4>Qu\u00e9 cambiar\u00eda</h4></div><div class="es-ks" id="es-r"></div></section></div><section class="caja-s"><div class="cs-h"><h4>Escenarios guardados</h4><span class="muted">Ninguno cambia el pron\u00f3stico ni lo que se compra</span></div><div id="es-t"></div></section>';
+  };
+  M.after.escenarios = function (m) { vivo(m); tablaE(m); };
+  ON.esV = function (el) { E.v = +el.value; M.$('#es-v').textContent = M.pctTxt(E.v); vivo(E.m); };
+  ON.esL = function (el) { E.l = +el.value; M.$('#es-d').textContent = E.l + ' d\u00edas m\u00e1s'; vivo(E.m); };
+  ACT.esN = function (el) { E.n = el.getAttribute('data-x'); M.$$('#es-n button').forEach(function (b) { b.classList.toggle('on', b === el); }); vivo(E.m); };
+  ACT.esG = function () { var i = M.$('#es-nom'), l = lista(E.m); l.forEach(function (q) { q.nuevo = 0; }); l.push({ nom: i.value.trim() || txtE(E), v: E.v, l: E.l, n: E.n, nuevo: 1 }); i.value = ''; tablaE(E.m); M.toast('Se guard\u00f3 el escenario'); };
+  ACT.esX = function (el) { lista(E.m).splice(+el.getAttribute('data-i'), 1); tablaE(E.m); };
+
+  /* ---------------- Armar un modelo con la IA ---------------- */
+  var CLAVE = [['rop', /ropa|talla|prenda|moda/i], ['fer', /ferreter|tornill|cemento/i], ['med', /medicament|farmacia|vence/i], ['pre', /presupuest|gasto|ingreso/i], ['red', /redes|instagram|publica/i], ['pro', /produc|planta|fabrica/i]];
+  var A = null;
+  ACT.iaArma = function () {
+    A = { bg: M.modal(cab('Armar un modelo con la IA', 'Cuenta qu\u00e9 quieres saber. La IA propone, t\u00fa revisas y apruebas.') + '<div class="modal-body ia-c" id="ia-c"><div class="ia-m ia">\u00bfQu\u00e9 te gustar\u00eda predecir? Puedes decirlo con tus palabras.</div><div class="ia-s">' + ['Qu\u00e9 repuestos comprar cada lunes', 'Qu\u00e9 tallas me van a faltar', 'Si me voy a pasar del presupuesto'].map(function (t) { return '<button class="chip" data-act="iaSug">' + t + '</button>'; }).join('') + '</div></div><div class="modal-foot"><textarea class="in" id="ia-t" rows="2" placeholder="Escribe aqu\u00ed"></textarea><button class="btn btn-primary" data-act="iaVa">' + I('sparkles') + 'Proponer</button></div>', 'md ia') };
+  };
+  ACT.iaSug = function (el) { M.$('#ia-t').value = el.textContent; M.$('#ia-t').focus(); };
+  ACT.iaVa = function () {
+    var t = M.$('#ia-t').value.trim(), c = M.$('#ia-c'); if (!t) { M.$('#ia-t').focus(); return; }
+    var k = CLAVE.filter(function (q) { return q[1].test(t); })[0], m = M.modelo(k ? k[0] : 'inv'); A.k = m.id; M.$('#ia-t').value = '';
+    var s = M.$('.ia-s', c); if (s) { s.remove(); }
+    c.insertAdjacentHTML('beforeend', '<div class="ia-m yo">' + h(t) + '</div><div class="ia-m ia esp" id="ia-e">Revisando qu\u00e9 datos hay</div>'); c.scrollTop = 1e6;
+    setTimeout(function () {
+      var e = M.$('#ia-e'); if (!e) { return; } var inv = m.k === 'inv';
+      e.className = 'ia-m ia'; e.removeAttribute('id');
+      e.innerHTML = 'Te propongo este modelo:<div class="ia-p">' + [['Qu\u00e9 predice', m.tipo + ': ' + m.mide.toLowerCase()], ['Con qu\u00e9 datos', 'El Hist\u00f3rico ' + m.fuente + ', que ya existe'], ['M\u00e9todos', 'Los ' + M.METODOS.length + '. Cada ' + m.uno + ' mezcla sus 3 mejores'], ['Prueba', 'Aprende con 5 a\u00f1os y esconde el \u00faltimo'], ['Avisos', inv ? 'Comprar ya y Pedir pronto' : 'Los de siempre para ' + m.tipo.toLowerCase()], ['Se calcula', m.freq]].map(function (r) { return '<div><span class="ok">' + I('check', 13) + '</span><b>' + r[0] + '</b><span>' + r[1] + '</span></div>'; }).join('') + (inv ? '<div class="av"><span class="ok">' + I('alert', 13) + '</span><b>Me falta</b><span>No encontr\u00e9 qui\u00e9n actualiza las existencias. \u00bfPuedes confirmarlo?</span></div>' : '') + '</div><div class="ia-b"><button class="btn btn-primary btn-sm" data-act="iaUsa">Revisar en el asistente</button><button class="btn btn-sm" data-act="iaOtra">Pedir otra cosa</button></div><div class="pie-g">No se crea nada hasta que lo apruebes.</div>'; c.scrollTop = 1e6;
+    }, 700);
+  };
+  ACT.iaOtra = function () { M.$('#ia-t').focus(); };
+  ACT.iaUsa = function () { var m = M.modelo(A.k); M.closeModal(A.bg); M.abreAsistente({ paso: 0, tipo: m.id, nombre: m.nombre, fuente: m.fuente, met: M.METODOS.map(function (q) { return q.id; }), anios: 5, oc: 12, ia: 1 }); };
+
+  /* ---------------- Cartera ---------------- */
+  var CL = [['Transportes El Roble', 6, 0.28], ['Ingenio La Ceiba', 14, 0.62], ['Constructora Altavista', 27, 0.86], ['Agr\u00edcola Monteverde', 9, 0.45], ['Taller Los Andes', 2, 0.12], ['Cooperativa La Uni\u00f3n', 8, 0.75]], F = [], i;
+  for (i = 0; i < 14; i++) { var c = CL[(i * 5) % 6], ve = M.addDays(M.TODAY, [0, 5, 12, 3, 20, 8, 26, 15, 1, 33, 18, 40, 10, 47][i]), at = Math.max(0, c[1] + (i * 3) % 5 - 2); F.push({ c: c[0], d: 'FV-' + (2041 + i * 3), v: [8400, 3150, 21800, 5600, 1250, 9300, 2700, 14600, 18900, 4100, 1980, 7650, 11200, 6300][i] * 1000, ve: ve, at: at, pg: M.addDays(ve, at), a: Math.max(0, Math.round(at * 0.5)), b: Math.round(at * 1.6) + 2, p: c[2] }); }
+  F.forEach(function (f) { f.s = f.p > 0.7 ? ['rose', 'Muy probable que se atrase', 0] : f.p > 0.4 ? ['amber', 'Puede atrasarse', 1] : ['green', 'Pagar\u00eda a tiempo', 2]; });
+  F.sort(function (a, b) { return a.s[2] - b.s[2] || b.v - a.v; });
+  function sem(fn) { var o = []; for (var k = 0; k < 8; k++) { o.push(0); } F.forEach(function (f) { var d = M.diffDays(f[fn], M.TODAY), q = Math.min(7, Math.floor(d / 7)); o[q] += f.v; }); return o; }
+  function grafC() {
+    var a = sem('ve'), b = sem('pg'), W = 1040, H = 230, B = 30, T = 24, mx = Math.max.apply(null, a.concat(b)), g = (W - 20) / 8, s = '';
+    var bar = function (x, v, cl, t) { var hh = v / mx * (H - B - T); return v ? '<g><title>' + t + ': ' + mill(v) + '</title><rect x="' + x + '" y="' + (H - B - hh) + '" width="' + (g / 2 - 9) + '" height="' + hh + '" rx="4" style="fill:' + cl + '"/></g>' : ''; };
+    for (var k = 0; k < 8; k++) { var x = 10 + k * g + 8; s += bar(x, a[k], 'var(--ink-3)', 'Vence') + bar(x + g / 2 - 7, b[k], 'var(--m-mez)', 'Pagar\u00eda') + '<text class="ax" x="' + (x + g / 2 - 8) + '" y="' + (H - 9) + '" text-anchor="middle">' + (k === 7 ? 'Despu\u00e9s' : M.fdShort(M.addDays(M.TODAY, k * 7))) + '</text>'; }
+    return '<svg class="gr" viewBox="0 0 ' + W + ' ' + H + '" width="100%"><line class="gl base" x1="10" x2="1030" y1="' + (H - B) + '" y2="' + (H - B) + '"/>' + s + '</svg>';
+  }
+  function vCartera() {
+    var tot = F.reduce(function (s, f) { return s + f.v; }, 0), m30 = F.filter(function (f) { return M.diffDays(f.pg, M.TODAY) <= 30; }).reduce(function (s, f) { return s + f.v; }, 0), v30 = F.filter(function (f) { return M.diffDays(f.ve, M.TODAY) <= 30; }).reduce(function (s, f) { return s + f.v; }, 0), rz = F.filter(function (f) { return f.s[0] === 'rose'; }), k = function (ic, t, v, l) { return '<div class="aw"><div class="aw-k"><span class="aw-i t-' + t + '">' + I(ic, 20) + '</span></div><div class="aw-v">' + v + '</div><div class="aw-l">' + l + '</div></div>'; };
+    return '<div class="module-head"><div class="mh"><div class="module-icon gd">' + I('dollar', 26) + '</div><div><div class="module-eyebrow"><span>Cartera</span></div><h1 class="page-title">Cu\u00e1ndo pagar\u00eda cada cliente</h1><div class="f-meta">' + M.PROP + '<span class="chip">' + I('file') + F.length + ' facturas por cobrar</span><span class="chip">' + I('clock') + '\u00daltima corrida: hoy</span></div></div></div></div><div class="note blue" id="ca-n">' + I('lock') + '<span><b>Una predicci\u00f3n nunca modifica la contabilidad.</b> Aqu\u00ed no se registra ning\u00fan pago ni se cambia una fecha.</span></div>' +
+      '<div class="an-grid" style="margin:14px 0">' + k('dollar', 'blue', mill(tot), 'Por cobrar') + k('calendar', 'slate', mill(v30), 'Vence en los pr\u00f3ximos 30 d\u00edas') + k('check', 'green', mill(m30), 'Entrar\u00eda de verdad en 30 d\u00edas') + k('alert', 'rose', rz.length, 'Facturas que casi seguro se atrasan') + '</div>' +
+      '<section class="caja-s" style="margin-bottom:14px"><div class="cs-h"><h4>Cu\u00e1ndo entrar\u00eda el dinero</h4><span class="cd-spacer"></span><div class="ci-leg"><span><i style="background:var(--ink-3)"></i>Cuando vence</span><span><i style="background:var(--m-mez)"></i>Cuando pagar\u00eda</span></div></div>' + grafC() + '</section>' +
+      '<div class="grid-wrap" id="ca-g" style="max-height:none"><table class="cd-grid"><thead><tr><th>Estado</th><th>Cliente</th><th>Factura</th><th class="num">Valor</th><th>Vence</th><th>Pagar\u00eda el</th><th class="num">Riesgo de atraso</th></tr></thead><tbody>' + F.map(function (f, j) { return '<tr class="row" data-act="caVer" data-i="' + j + '"><td>' + M.semPill(f.s) + '</td><td><b>' + f.c + '</b></td><td><span class="code">' + f.d + '</span></td><td class="num">' + M.money(f.v) + '</td><td>' + M.fds(f.ve) + '</td><td><b>' + M.fds(f.pg) + '</b> <span class="muted">entre ' + M.fdShort(M.addDays(f.ve, f.a)) + ' y ' + M.fdShort(M.addDays(f.ve, f.b)) + '</span></td><td class="num">' + M.num(f.p * 100) + '%</td></tr>'; }).join('') + '</tbody></table></div>';
+  }
+  ACT.caVer = function (el) {
+    var f = F[+el.getAttribute('data-i')], o = [], q; for (q = 0; q < 8; q++) { o.push(Math.max(0, Math.round(f.at * (0.6 + ((q * 5) % 7) * 0.13)))); }
+    M.modal(cab(f.c, 'Factura ' + f.d + ', ' + M.money(f.v)) + '<div class="modal-body"><div class="pv"><div class="pv-t"><span class="aw-i t-' + f.s[0] + '">' + I('calendar', 20) + '</span><div><b>Vence el ' + M.fds(f.ve) + ', pagar\u00eda el ' + M.fds(f.pg) + '</b><span>Hay ' + M.num(f.p * 100) + '% de probabilidad de que se atrase.</span></div></div><h5>Cu\u00e1ntos d\u00edas tard\u00f3 de m\u00e1s en sus \u00faltimas 8 facturas</h5>' + M.barras(o.map(function (v, n) { return { l: 'Factura ' + (n + 1), v: v, t: v + (v === 1 ? ' d\u00eda' : ' d\u00edas'), color: 'var(--m-mez)' }; })) + '</div></div>', 'sm');
+  };
+  ACT.cartera = function () { S.v = 'cartera'; M.render(); window.scrollTo(0, 0); };
+  M.tarjetaCartera = function () { return '<article class="pm" data-act="cartera" tabindex="0"><div class="pm-st" style="--acc-bg:var(--t-slate-bg)">' + M.art('pre', 'slate') + '<span class="pm-e">' + M.PROP + '</span></div><div class="pm-b"><div class="pm-t">Cartera</div><h3>Cu\u00e1ndo pagar\u00eda cada cliente</h3><p>La fecha probable de pago de cada factura, sin tocar la contabilidad.</p><div class="pm-k"><div><b>' + F.length + '</b><span>facturas</span></div><div><b>6</b><span>clientes</span></div><div><b class="al">' + F.filter(function (f) { return f.s[0] === 'rose'; }).length + '</b><span>piden atenci\u00f3n</span></div></div><div class="pm-f"><span class="cd-spacer"></span><span class="pm-go">Abrir ' + I('chevr', 14) + '</span></div></div></article>'; };
+  M.VISTAS.cartera = [vCartera, function () { return 'Cartera'; }, 'modelos'];
 })();
 </script>
 <script>/* MAQUETA Pronosticos - arranque. Enlaces directos: #inv/ciegas, #pre/resultados, #corridas */
@@ -4122,7 +4537,8 @@ td.cerca { background: var(--t-green-bg); font-weight: 700; }
     if (M.load('dark', false)) { document.documentElement.classList.add('dark'); }
     M.$$('[data-ico]').forEach(function (el) { if (!el.innerHTML.trim()) { el.innerHTML = M.I(el.getAttribute('data-ico')); } });
     var q = location.hash.slice(1).split('/');
-    if (M.modelo(q[0])) { M.ir(q[0], q[1]); } else { if (['corridas', 'historicos', 'metodos'].indexOf(q[0]) >= 0) { M.S.v = q[0]; } M.render(); }
+    if (q[0] === 'nueva') { M.NUEVA = true; M.CORRIDAS.length = 0; M.EXIST.length = 0; M.HIST.length = 0; M.S.v = 'historicos'; if (q[1] === 'modelos') { M.HIST.push({ n: 'Ventas de repuestos', m: 'inv', r: 4812340, peso: '1,1 GB', hoy: 0, desde: 'ene 2021', cargas: [] }); M.S.v = 'modelos'; } }
+    if (M.modelo(q[0])) { M.ir(q[0], q[1]); } else { if (['corridas', 'historicos', 'metodos', 'exist', 'cartera'].indexOf(q[0]) >= 0) { M.S.v = q[0]; } M.render(); }
     // los demas modelos se entrenan uno por uno, sin frenar la primera pintura
     var fila = M.MODELOS.filter(function (m) { return !m.entrenado; });
     setTimeout(function sigue() { var m = fila.shift(); if (!m) { if ((M.S.v === 'modelos' || M.S.v === 'metodos') && !M.$('.modal-bg')) { M.render(); } return; } M.entrenaModelo(m); setTimeout(sigue, 40); }, 900);

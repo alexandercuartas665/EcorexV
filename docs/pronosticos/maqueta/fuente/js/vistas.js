@@ -39,14 +39,15 @@
       '<div class="pm-k"><div><b>' + m.items.length + '</b><span>' + m.varios + '</span></div><div title="De cada 100 ' + m.uni + ' reales, en cu\u00e1ntas se equivoc\u00f3 el pron\u00f3stico en la simulaci\u00f3n a ciegas"><b>' + M.num(m.errProm, 0) + '%</b><span>error a ciegas</span></div><div><b class="' + (alertas.length ? 'al' : '') + '">' + alertas.length + '</b><span>piden atenci\u00f3n</span></div></div>' +
       '<div class="pm-f">' + M.metTag(lid) + '<span class="muted">' + (m.entrenado ? 'ayuda en ' : 'gana en ') + m.ganan[lid] + ' de ' + m.items.length + '</span><span class="cd-spacer"></span><span class="pm-go">Abrir ' + I('chevr', 14) + '</span></div></div></article>';
   }
+  function vis() { return M.NUEVA ? M.MODELOS.filter(function (m) { return (M.CREADOS || []).indexOf(m.id) >= 0; }) : M.MODELOS; }
   function cabMod(sub) {
     var t = { modelos: ['Modelos de pron\u00f3stico', 'Cada tarjeta es un modelo: qu\u00e9 se predice, con qu\u00e9 datos y con cu\u00e1les m\u00e9todos.'], corridas: ['Corridas', 'Cada vez que un modelo se calcula queda aqu\u00ed, con lo que tard\u00f3 y lo que fall\u00f3.'], historicos: ['Hist\u00f3ricos', 'Tablas de gran volumen con la historia que alimenta los modelos.'], metodos: ['M\u00e9todos', M.METODOS.length + ' formas de calcular un pron\u00f3stico. Cada modelo corre los que elijas y mezcla los 3 que menos fallan.'] }[sub];
-    return '<div class="module-head"><div><div class="module-eyebrow"><div class="module-icon">' + I('activity') + '</div><span>Pron\u00f3sticos</span></div><h1 class="page-title">' + t[0] + '</h1><p class="page-sub">' + t[1] + '</p></div><div class="head-actions">' + (sub === 'historicos' ? '<button class="btn btn-primary" data-act="cargar" data-k="0">' + I('download') + 'Cargar datos</button>' : '<button class="btn btn-primary" data-act="nuevo">' + I('plus') + 'Nuevo modelo</button>') + '</div></div>' +
-      '<div class="mod-tabs">' + [['modelos', 'group', 'Modelos', M.MODELOS.length], ['corridas', 'history', 'Corridas', M.CORRIDAS.length], ['historicos', 'db', 'Hist\u00f3ricos', M.HIST.length], ['metodos', 'calc', 'M\u00e9todos', M.METODOS.length]].map(function (x) { return '<button class="mod-tab ' + (sub === x[0] ? 'on' : '') + '" data-act="ir" data-v="' + x[0] + '">' + I(x[1]) + x[2] + ' <span class="badge-n">' + x[3] + '</span></button>'; }).join('') + '</div>';
+    return '<div class="module-head"><div><div class="module-eyebrow"><div class="module-icon">' + I('activity') + '</div><span>Pron\u00f3sticos</span></div><h1 class="page-title">' + t[0] + '</h1><p class="page-sub">' + t[1] + '</p></div><div class="head-actions">' + (sub === 'historicos' ? '<button class="btn btn-primary" data-act="contNuevo">' + I('plus') + 'Nuevo Contenedor</button>' : (sub === 'modelos' ? '<button class="btn" data-act="iaArma" title="Propuesta: la IA arma el modelo y t\u00fa lo apruebas">' + I('sparkles') + 'Armar con la IA</button>' : '') + '<button class="btn btn-primary" data-act="nuevo">' + I('plus') + 'Nuevo modelo</button>') + '</div></div>' +
+      '<div class="mod-tabs">' + [['modelos', 'group', 'Modelos', vis().length], ['corridas', 'history', 'Corridas', M.CORRIDAS.length], ['historicos', 'db', 'Hist\u00f3ricos', M.HIST.length], ['metodos', 'calc', 'M\u00e9todos', M.METODOS.length]].map(function (x) { return '<button class="mod-tab ' + (sub === x[0] ? 'on' : '') + '" data-act="ir" data-v="' + x[0] + '">' + I(x[1]) + x[2] + ' <span class="badge-n">' + x[3] + '</span></button>'; }).join('') + '</div>';
   }
   function vModelos() {
-    return cabMod('modelos') + '<div class="kpis">' + atencion().filter(function (a) { return a[3]; }).map(function (a) { return '<div class="kpi" data-act="abrir" data-id="' + a[0] + '" data-sem="' + a[1] + '"><div class="l"><i class="dot" style="background:var(--t-' + a[2] + ')"></i>' + M.modelo(a[0]).tipo + '</div><div class="v">' + a[3] + ' <small>' + a[4] + '</small></div></div>'; }).join('') + '</div>' +
-      '<div class="pms">' + M.MODELOS.map(tarjeta).join('') + '<article class="pm pm-n" data-act="nuevo" tabindex="0">' + M.art('nuevo', 'slate') + '<h3>Nuevo modelo</h3><p>Cartera, flujo de caja o lo que tenga historia en una tabla.</p></article></div>';
+    return cabMod('modelos') + (M.NUEVA ? '' : '<div class="kpis">') + (M.NUEVA ? [] : atencion()).filter(function (a) { return a[3]; }).map(function (a) { return '<div class="kpi" data-act="abrir" data-id="' + a[0] + '" data-sem="' + a[1] + '"><div class="l"><i class="dot" style="background:var(--t-' + a[2] + ')"></i>' + M.modelo(a[0]).tipo + '</div><div class="v">' + a[3] + ' <small>' + a[4] + '</small></div></div>'; }).join('') + (M.NUEVA ? '' : '</div>') +
+      '<div class="pms">' + vis().map(tarjeta).join('') + (M.NUEVA ? '' : M.tarjetaCartera()) + '<article class="pm pm-n" data-act="nuevo" tabindex="0">' + M.art('nuevo', 'slate') + '<h3>Nuevo modelo</h3><p>Cartera, flujo de caja o lo que tenga historia en una tabla.</p></article></div>';
   }
   function sparks() {
     M.$$('[data-spark]').forEach(function (el) {
@@ -63,7 +64,7 @@
   function vCorridas() {
     var run = M.RUN && M.RUN.on ? '<tr class="row" data-act="abrir" data-id="' + M.RUN.m.id + '" data-tab="calculo"><td><span class="code">C-0152</span></td><td><b>' + M.RUN.m.tipo + '</b> <span class="muted">' + M.RUN.m.nombre + '</span></td><td>Ahora</td><td>Manual</td><td class="num">' + M.num(M.RUN.pct(), 0) + '%</td><td><span class="pill t-blue">' + I('repeat', 12) + 'Calculando</span></td></tr>' : '';
     return cabMod('corridas') + '<div class="grid-wrap"><table class="cd-grid"><thead><tr><th>Corrida</th><th>Modelo</th><th>Cu\u00e1ndo</th><th>Origen</th><th class="num">Tard\u00f3</th><th>Resultado</th></tr></thead><tbody>' + run +
-      M.CORRIDAS.map(function (c) { var m = M.modelo(c[1]), e = EST[c[5]]; return '<tr class="row" data-act="abrir" data-id="' + c[1] + '" data-tab="resultados"><td><span class="code">' + c[0] + '</span></td><td><b>' + m.tipo + '</b> <span class="muted">' + m.nombre + '</span></td><td>' + c[2] + '</td><td>' + c[3] + '</td><td class="num">' + c[4] + '</td><td><span class="pill t-' + e[0] + '">' + I(e[1], 12) + c[6] + '</span></td></tr>'; }).join('') + '</tbody></table></div>';
+      M.CORRIDAS.map(function (c) { var m = M.modelo(c[1]), e = EST[c[5]]; return '<tr class="row" data-act="verCorrida" data-c="' + c[0] + '"><td><span class="code">' + c[0] + '</span></td><td><b>' + m.tipo + '</b> <span class="muted">' + m.nombre + '</span></td><td>' + c[2] + '</td><td>' + c[3] + '</td><td class="num">' + c[4] + '</td><td><span class="pill t-' + e[0] + '">' + I(e[1], 12) + c[6] + '</span></td></tr>'; }).join('') + '</tbody></table></div>';
   }
   function vHist() {
     return cabMod('historicos') + '<div class="hist-g">' + M.HIST.map(function (x, i) {
@@ -88,9 +89,9 @@
   var TABS = [['datos', 'table', 'Datos'], ['calculo', 'bolt', 'C\u00e1lculo'], ['propio', 'sparkles', 'Modelo propio'], ['ciegas', 'eye', 'Simulaci\u00f3n a ciegas'], ['resultados', 'chart', 'Resultados']];
   function vModelo() {
     var m = M.mod(); M.entrenaModelo(m);
-    return '<div class="module-head"><div class="mh"><div class="mh-art">' + M.art(m.id, m.tone) + '</div><div><div class="module-eyebrow"><span>' + m.tipo + '</span></div><h1 class="page-title">' + m.nombre + '</h1><div class="f-meta"><span class="chip">' + I('db') + m.fuente + ', ' + M.num(m.regs) + ' registros</span><span class="chip">' + I('calendar') + m.freq + '</span><span class="chip">' + I('clock') + '\u00daltima corrida: ' + m.ultima + '</span></div></div></div>' +
-      '<div class="head-actions"><button class="btn" data-act="configurar">' + I('settings') + 'Configurar</button><button class="btn btn-primary" data-act="correr">' + I('bolt') + (m.corriendo ? 'Ver el c\u00e1lculo' : 'Calcular') + '</button></div></div>' +
-      '<div class="mod-tabs">' + TABS.map(function (t) { return '<button class="mod-tab ' + (S.tab === t[0] ? 'on' : '') + '" data-act="mtab" data-t="' + t[0] + '">' + I(t[1]) + t[2] + (t[0] === 'datos' ? ' <span class="badge-n">' + m.items.length + '</span>' : t[0] === 'calculo' && m.corriendo ? ' <span class="badge-n girando">' + I('repeat', 11) + '</span>' : '') + '</button>'; }).join('') + '</div><div id="cuerpo"></div>';
+    return '<div class="module-head"><div class="mh"><div class="mh-art">' + M.art(m.id, m.tone) + '</div><div><div class="module-eyebrow"><span>' + m.tipo + '</span></div><h1 class="page-title">' + m.nombre + '</h1><div class="f-meta"><span class="chip">' + I('db') + m.fuente + ', ' + M.num(m.regs) + ' registros</span><button class="chip chip-b" data-act="programar" title="Cambiar cu\u00e1ndo se calcula">' + I('calendar') + m.freq + '</button><span class="chip">' + I('clock') + '\u00daltima corrida: ' + m.ultima + '</span>' + ({ rop: 1, fer: 1, med: 1 }[m.id] ? M.PROP : '') + '</div></div></div>' +
+      '<div class="head-actions">' + (m.k === 'inv' ? '<button class="btn" data-act="importancia">' + I('tag') + 'Importancia</button>' : '') + '<button class="btn" data-act="configurar">' + I('settings') + 'Configurar</button><button class="btn btn-primary" data-act="correr">' + I('bolt') + (m.corriendo ? 'Ver el c\u00e1lculo' : 'Calcular') + '</button></div></div>' +
+      '<div class="mod-tabs">' + TABS.concat(m.k === 'inv' ? [['escenarios', 'copy', 'Escenarios']] : []).map(function (t) { return '<button class="mod-tab ' + (S.tab === t[0] ? 'on' : '') + '" data-act="mtab" data-t="' + t[0] + '">' + I(t[1]) + t[2] + (t[0] === 'datos' ? ' <span class="badge-n">' + m.items.length + '</span>' : t[0] === 'calculo' && m.corriendo ? ' <span class="badge-n girando">' + I('repeat', 11) + '</span>' : '') + '</button>'; }).join('') + '</div><div id="cuerpo"></div>';
   }
 
   /* ---------------- Pestana Datos (la tabla vive en tabla.js) ---------------- */
@@ -111,12 +112,12 @@
   M.tabs = {
     datos: function (m) {
       var dudas = m.items.filter(function (x) { return x.duda; }), reg = S.vista === 'reg';
-      return (reg ? '' : '<div id="t-k"></div>' + (dudas.length ? '<div class="note avis">' + I('alert') + '<span>' + (dudas.length === 1 ? (m.duda ? m.duda.uno : 'Un art\u00edculo tiene un mes en cero') : dudas.length + (m.duda ? m.duda.varios : ' art\u00edculos tienen un mes en cero')) + (m.duda ? m.duda.aviso : ' que no parece normal. \u00bfNo hubo ventas, o estaba agotado?') + '</span><span class="cd-spacer"></span><button class="btn btn-sm" data-act="dudas">Revisar</button></div>' : '')) + '<div class="cd-filtros" id="t-b1"></div><div class="cd-toolbar" id="t-b2"></div><div id="grid"></div>';
+      return (reg ? '' : '<div id="t-k"></div>' + M.notaViejo(m) + (dudas.length ? '<div class="note avis">' + I('alert') + '<span>' + (dudas.length === 1 ? (m.duda ? m.duda.uno : 'Un art\u00edculo tiene un mes en cero') : dudas.length + (m.duda ? m.duda.varios : ' art\u00edculos tienen un mes en cero')) + (m.duda ? m.duda.aviso : ' que no parece normal. \u00bfNo hubo ventas, o estaba agotado?') + '</span><span class="cd-spacer"></span><button class="btn btn-sm" data-act="dudas">Revisar</button></div>' : '')) + '<div class="cd-filtros" id="t-b1"></div><div class="cd-toolbar" id="t-b2"></div><div id="grid"></div>';
     }
   };
   M.after = { datos: function () { M.tabla.pinta(); } };
 
-  ACT.marcar = function (el) { var id = el.getAttribute('data-id'), x = M.mod().items.filter(function (z) { return z.id === id; })[0]; if (!x.sug) { return; } if (S.sel[id]) { delete S.sel[id]; } else { S.sel[id] = 1; } M.pintaTab(true); };
+  ACT.marcar = function (el) { var id = el.getAttribute('data-id'), x = M.mod().items.filter(function (z) { return z.id === id; })[0]; if (!x.sug || x.env) { return; } if (S.sel[id]) { delete S.sel[id]; } else { S.sel[id] = 1; } M.pintaTab(true); };
   ACT.aprobar = function () { var n = Object.keys(S.sel).length; S.sel = {}; M.pintaTab(true); M.toast(n === 1 ? 'Se envi\u00f3 1 art\u00edculo a Requerimientos y Compras' : 'Se enviaron ' + n + ' art\u00edculos a Requerimientos y Compras'); };
   ACT.dudas = function () {
     var m = M.mod(), ds = m.items.filter(function (x) { return x.duda; });
@@ -142,11 +143,11 @@
   M.render = function () {
     var v = M.$('#vista'); if (M.alSalir) { M.alSalir(); M.alSalir = null; }
     if (S.v === 'modelo') { v.innerHTML = vModelo(); M.pintaTab(); }
-    else { v.innerHTML = S.v === 'modelos' ? vModelos() : S.v === 'corridas' ? vCorridas() : S.v === 'metodos' ? M.vMetodos(cabMod('metodos')) : vHist(); if (S.v === 'modelos') { sparks(); } }
+    else { v.innerHTML = S.v === 'modelos' ? vModelos() : S.v === 'corridas' ? vCorridas() : S.v === 'metodos' ? M.vMetodos(cabMod('metodos')) : M.VISTAS[S.v] ? M.VISTAS[S.v][0]() : M.vHist(cabMod('historicos')); if (S.v === 'modelos') { sparks(); } }
     var m = S.v === 'modelo' ? M.mod() : null;
-    M.$('#crumb').innerHTML = '<a data-act="ir" data-v="modelos">Pron\u00f3sticos</a><span class="sep">/</span>' + (m ? '<a data-act="ir" data-v="modelos">Modelos</a><span class="sep">/</span><span class="cur">' + m.nombre + '</span>' : '<span class="cur">' + { modelos: 'Modelos', corridas: 'Corridas', historicos: 'Hist\u00f3ricos', metodos: 'M\u00e9todos' }[S.v] + '</span>');
-    M.$$('.nav-sub .nav-link').forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-v') === (m ? 'modelos' : S.v)); });
-    M.$('#nav-n').textContent = M.MODELOS.length;
+    M.$('#crumb').innerHTML = '<a data-act="ir" data-v="modelos">Pron\u00f3sticos</a><span class="sep">/</span>' + (m ? '<a data-act="ir" data-v="modelos">Modelos</a><span class="sep">/</span><span class="cur">' + m.nombre + '</span>' : M.VISTAS[S.v] ? '<a data-act="ir" data-v="' + M.VISTAS[S.v][2] + '">' + { modelos: 'Modelos', historicos: 'Hist\u00f3ricos' }[M.VISTAS[S.v][2]] + '</a><span class="sep">/</span><span class="cur">' + M.VISTAS[S.v][1]() + '</span>' : '<span class="cur">' + { modelos: 'Modelos', corridas: 'Corridas', historicos: 'Hist\u00f3ricos', metodos: 'M\u00e9todos' }[S.v] + '</span>');
+    M.$$('.nav-sub .nav-link').forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-v') === (m ? 'modelos' : M.VISTAS[S.v] ? M.VISTAS[S.v][2] : S.v)); });
+    M.$('#nav-n').textContent = vis().length;
     if (M.pastilla) { M.pastilla(); }
   };
   M.ir = function (id, tab, sem) { S.v = 'modelo'; S.m = id; S.tab = tab || 'datos'; S.q = ''; S.sem = sem || null; S.sel = {}; S.vista = 'tabla'; M.tabla.cierra(); M.render(); window.scrollTo(0, 0); };

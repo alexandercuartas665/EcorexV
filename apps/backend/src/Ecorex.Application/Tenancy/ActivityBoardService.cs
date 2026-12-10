@@ -987,6 +987,205 @@ public sealed class ActivityBoardService : IActivityBoardService
         return TaskCoreResult<bool>.Ok(true);
     }
 
+    // ---- Mover a otro tablero ----
+
+    public async Task<TaskCoreResult<MoveBoardOptionsDto>> GetMoveBoardOptionsAsync(Guid taskItemId, Guid actorUserId, CancellationToken cancellationToken = default)
+    {
+        await using var db = _dbFactory.Create();
+        var task = await db.TaskItems.AsNoTracking()
+            .Where(t => t.Id == taskItemId)
+            .Select(t => new { t.Id, t.BoardId, t.CustomFieldsJson })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (task is null)
+        {
+            return TaskCoreResult<MoveBoardOptionsDto>.NotFound("Tarea no encontrada.");
+        }
+
+        var boards = await db.TaskBoards.AsNoTracking()
+            .Where(b => b.Kind == TaskBoardKind.Activities && !b.IsArchived && b.Id != task.BoardId)
+            .OrderBy(b => b.SortOrder).ThenBy(b => b.Name)
+            .ToListAsync(cancellationToken);
+        var actor = await LoadBoardActorAsync(db, actorUserId, cancellationToken);
+        boards = boards.Where(b => actor.SeesAll || IsBoardVisibleTo(b.AllowedUserIdsJson, actor.TenantUserId)).ToList();
+
+        var ids = boards.Select(b => b.Id).ToList();
+        var columns = await db.TaskBoardColumns.AsNoTracking()
+            .Where(c => ids.Contains(c.BoardId) && !c.IsDone)
+            .OrderBy(c => c.SortOrder).ThenBy(c => c.Name)
+            .Select(c => new { c.BoardId, c.Id, c.Name })
+            .ToListAsync(cancellationToken);
+        var captured = await LoadCapturedFieldsAsync(db, task.BoardId, task.CustomFieldsJson, cancellationToken);
+        var targetKeys = captured.Count == 0
+            ? new HashSet<(Guid, string)>()
+            : (await db.TaskFieldDefinitions.AsNoTracking()
+                .Where(f => ids.Contains(f.BoardId))
+                .Select(f => new { f.BoardId, f.FieldKey })
+                .ToListAsync(cancellationToken)).Select(f => (f.BoardId, f.FieldKey)).ToHashSet();
+
+        var targets = boards
+            .Select(b => new MoveBoardTargetDto(b.Id, b.Code, b.Name,
+                columns.Where(c => c.BoardId == b.Id).Select(c => new MoveBoardColumnDto(c.Id, c.Name)).ToList(),
+                captured.Where(f => !targetKeys.Contains((b.Id, f.Key))).Select(f => f.Label).ToList()))
+            .Where(t => t.Columns.Count > 0)
+            .ToList();
+        var subtasks = await db.TaskItems.AsNoTracking()
+            .CountAsync(t => t.ParentId == task.Id && t.BoardId == task.BoardId, cancellationToken);
+        var flowRunning = await db.WorkflowInstances.AsNoTracking()
+            .AnyAsync(i => i.TaskItemId == task.Id && i.Status == WorkflowInstanceStatus.Running, cancellationToken);
+        return TaskCoreResult<MoveBoardOptionsDto>.Ok(new MoveBoardOptionsDto(targets, subtasks, flowRunning));
+    }
+
+    public async Task<TaskCoreResult<bool>> MoveTaskToBoardAsync(Guid taskItemId, Guid targetBoardId, Guid? targetColumnId, Guid actorUserId, string actorName, CancellationToken cancellationToken = default)
+    {
+        var task = await _db.TaskItems.FirstOrDefaultAsync(t => t.Id == taskItemId, cancellationToken);
+        if (task is null)
+        {
+            return TaskCoreResult<bool>.NotFound("Tarea no encontrada.");
+        }
+        if (task.Status == TaskItemStatus.Closed)
+        {
+            return TaskCoreResult<bool>.Invalid("La tarea esta cerrada: no se puede mover de tablero.");
+        }
+        if (task.IsArchived)
+        {
+            return TaskCoreResult<bool>.Invalid("La tarea esta archivada. Restaurala antes de moverla de tablero.");
+        }
+        if (task.BoardId == targetBoardId)
+        {
+            return TaskCoreResult<bool>.Invalid("La tarea ya esta en ese tablero.");
+        }
+        var board = await _db.TaskBoards.AsNoTracking()
+            .FirstOrDefaultAsync(b => b.Id == targetBoardId && b.Kind == TaskBoardKind.Activities && !b.IsArchived, cancellationToken);
+        var actor = await LoadBoardActorAsync(_db, actorUserId, cancellationToken);
+        // Un tablero restringido se reporta igual que uno inexistente: no se revela que existe.
+        if (board is null || !(actor.SeesAll || IsBoardVisibleTo(board.AllowedUserIdsJson, actor.TenantUserId)))
+        {
+            return TaskCoreResult<bool>.NotFound("Tablero de actividades no encontrado.");
+        }
+        var columns = await _db.TaskBoardColumns.AsNoTracking()
+            .Where(c => c.BoardId == targetBoardId)
+            .OrderBy(c => c.SortOrder).ThenBy(c => c.Name)
+            .ToListAsync(cancellationToken);
+        var column = targetColumnId is Guid requested
+            ? columns.FirstOrDefault(c => c.Id == requested)
+            : columns.FirstOrDefault(c => !c.IsDone);
+        if (column is null)
+        {
+            return TaskCoreResult<bool>.Invalid(targetColumnId is null
+                ? "El tablero destino no tiene columnas abiertas."
+                : "La columna no pertenece al tablero destino.");
+        }
+        if (column.IsDone)
+        {
+            return TaskCoreResult<bool>.Invalid("Elige una columna que no sea de cierre; la tarea se cierra despues, en su nuevo tablero.");
+        }
+
+        var fromBoardId = task.BoardId;
+        var fromBoardName = fromBoardId is null
+            ? null
+            : await _db.TaskBoards.AsNoTracking().Where(b => b.Id == fromBoardId).Select(b => b.Name).FirstOrDefaultAsync(cancellationToken);
+        var fromColumnName = task.ColumnId is null
+            ? null
+            : await _db.TaskBoardColumns.AsNoTracking().Where(c => c.Id == task.ColumnId).Select(c => c.Name).FirstOrDefaultAsync(cancellationToken);
+
+        var text = fromBoardId is null
+            ? $"agrego la tarea al tablero '{board.Name}' (columna '{column.Name}')"
+            : $"movio la tarea del tablero '{fromBoardName ?? "(desconocido)"}' (columna '{fromColumnName ?? "sin columna"}') al tablero '{board.Name}' (columna '{column.Name}')";
+        // Los campos son POR tablero: los que el destino no tiene dejan de verse y se descartan al guardar
+        // campos alli. Sus valores quedan escritos en la bitacora para no perderlos.
+        var captured = await LoadCapturedFieldsAsync(_db, fromBoardId, task.CustomFieldsJson, cancellationToken);
+        if (captured.Count > 0)
+        {
+            var targetKeys = (await _db.TaskFieldDefinitions.AsNoTracking()
+                .Where(f => f.BoardId == targetBoardId).Select(f => f.FieldKey).ToListAsync(cancellationToken)).ToHashSet(StringComparer.Ordinal);
+            var lost = captured.Where(f => !targetKeys.Contains(f.Key)).Select(f => $"{f.Label}: {f.Value}").ToList();
+            if (lost.Count > 0)
+            {
+                text += ". Campos que el nuevo tablero no tiene: " + string.Join("; ", lost);
+            }
+        }
+
+        // La tarea viaja con sus subtareas del MISMO tablero (las hijas que un flujo puso en otro se quedan).
+        // Las subtareas ya terminadas caen en la columna de cierre del destino, si tiene.
+        var moving = await _db.TaskItems
+            .Where(t => t.ParentId == task.Id && t.BoardId == fromBoardId)
+            .OrderBy(t => t.BoardSortOrder).ThenBy(t => t.CreatedAt)
+            .ToListAsync(cancellationToken);
+        moving.Insert(0, task);
+        var doneColumn = columns.FirstOrDefault(c => c.IsDone) ?? column;
+        var now = DateTimeOffset.UtcNow;
+        foreach (var group in moving.GroupBy(t =>
+            t.Id != task.Id && t.Status is (TaskItemStatus.Done or TaskItemStatus.Closed) ? doneColumn.Id : column.Id).ToList())
+        {
+            var next = (await _db.TaskItems
+                .Where(t => t.ColumnId == group.Key)
+                .Select(t => (int?)t.BoardSortOrder)
+                .MaxAsync(cancellationToken) ?? -1) + 1;
+            foreach (var t in group)
+            {
+                t.BoardId = targetBoardId;
+                t.ColumnId = group.Key;
+                t.ColumnEnteredAt = now;
+                t.BoardSortOrder = next++;
+            }
+        }
+        foreach (var t in moving)
+        {
+            _db.TaskItemActivities.Add(new TaskItemActivity
+            {
+                TenantId = t.TenantId,
+                TaskItemId = t.Id,
+                Type = TaskActivityType.Action,
+                ActorUserId = actorUserId,
+                ActorName = string.IsNullOrWhiteSpace(actorName) ? "Sistema" : actorName.Trim(),
+                Text = t.Id == task.Id ? text : $"paso al tablero '{board.Name}' junto con su tarea principal {task.Number}"
+            });
+        }
+        try
+        {
+            await _db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return TaskCoreResult<bool>.Conflict(ConflictMessage);
+        }
+        return TaskCoreResult<bool>.Ok(true);
+    }
+
+    /// <summary>Usuario que mueve: su TenantUserId y si ve todos los tableros (Owner/Admin).</summary>
+    private static async Task<(Guid? TenantUserId, bool SeesAll)> LoadBoardActorAsync(IApplicationDbContext db, Guid actorUserId, CancellationToken cancellationToken)
+    {
+        var user = await db.TenantUsers.AsNoTracking()
+            .Where(u => u.PlatformUserId == actorUserId)
+            .Select(u => new { u.Id, u.TenantRole })
+            .FirstOrDefaultAsync(cancellationToken);
+        return user is null ? (null, false) : (user.Id, user.TenantRole is TenantRole.Owner or TenantRole.Admin);
+    }
+
+    /// <summary>Campos del tablero que la tarea tiene diligenciados (clave, etiqueta y valor).</summary>
+    private static async Task<List<(string Key, string Label, string Value)>> LoadCapturedFieldsAsync(IApplicationDbContext db, Guid? boardId, string? json, CancellationToken cancellationToken)
+    {
+        var result = new List<(string, string, string)>();
+        if (boardId is not Guid id || string.IsNullOrWhiteSpace(json)) { return result; }
+        Dictionary<string, System.Text.Json.JsonElement>? values;
+        try { values = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, System.Text.Json.JsonElement>>(json); }
+        catch (System.Text.Json.JsonException) { return result; }
+        if (values is null || values.Count == 0) { return result; }
+        var fields = await db.TaskFieldDefinitions.AsNoTracking()
+            .Where(f => f.BoardId == id)
+            .OrderBy(f => f.SortOrder)
+            .Select(f => new { f.FieldKey, f.Label })
+            .ToListAsync(cancellationToken);
+        foreach (var f in fields)
+        {
+            if (values.TryGetValue(f.FieldKey, out var v) && !string.IsNullOrWhiteSpace(v.ToString()))
+            {
+                result.Add((f.FieldKey, f.Label, v.ToString()));
+            }
+        }
+        return result;
+    }
+
     // ---- Creacion rapida ----
 
     public async Task<TaskCoreResult<TaskItemDetailDto>> QuickCreateTaskAsync(QuickCreateTaskRequest request, Guid actorUserId, string actorName, CancellationToken cancellationToken = default)

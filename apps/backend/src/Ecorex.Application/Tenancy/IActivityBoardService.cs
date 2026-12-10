@@ -63,6 +63,16 @@ public interface IActivityBoardService
     /// <summary>Cuelga una tarea existente del tablero (columna dada o la primera).</summary>
     Task<TaskCoreResult<bool>> AddTaskToBoardAsync(Guid taskItemId, Guid boardId, Guid? columnId, Guid actorUserId, string actorName, CancellationToken cancellationToken = default);
 
+    /// <summary>Destinos posibles para mover la tarea a OTRO tablero (solo los que el usuario puede ver).</summary>
+    Task<TaskCoreResult<MoveBoardOptionsDto>> GetMoveBoardOptionsAsync(Guid taskItemId, Guid actorUserId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Mueve la tarea (y sus subtareas del mismo tablero) a OTRO tablero de actividades. Conserva numero,
+    /// estado, encargado, historial, adjuntos y formularios. La columna destino no puede ser de cierre
+    /// (cerrar exige el concepto, ADR-0123). Todo en un solo guardado.
+    /// </summary>
+    Task<TaskCoreResult<bool>> MoveTaskToBoardAsync(Guid taskItemId, Guid targetBoardId, Guid? targetColumnId, Guid actorUserId, string actorName, CancellationToken cancellationToken = default);
+
     /// <summary>Saca la tarea del tablero (la tarea sigue existiendo fuera de tableros).</summary>
     Task<TaskCoreResult<bool>> RemoveFromBoardAsync(Guid taskItemId, Guid actorUserId, string actorName, CancellationToken cancellationToken = default);
 

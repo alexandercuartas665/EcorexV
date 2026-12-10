@@ -220,6 +220,24 @@ public sealed record QuickCreateTaskRequest(
     // Ola 6: crear-desde-tablero clasifica por CONCEPTO (subcategoria sin proceso).
     Guid? SubcategoriaId = null);
 
+/// <summary>Columna elegible como destino al mover una tarea de tablero (nunca una de cierre).</summary>
+public sealed record MoveBoardColumnDto(Guid Id, string Name);
+
+/// <summary>
+/// Tablero al que se puede mover una tarea. FieldsLost = etiquetas de los campos del tablero actual que la
+/// tarea tiene diligenciados y que el tablero destino NO tiene (dejan de verse; quedan en la bitacora).
+/// </summary>
+public sealed record MoveBoardTargetDto(
+    Guid BoardId, string? Code, string Name,
+    IReadOnlyList<MoveBoardColumnDto> Columns, IReadOnlyList<string> FieldsLost);
+
+/// <summary>
+/// Opciones para mover una tarea a otro tablero: destinos visibles para el usuario, cuantas subtareas se
+/// van con ella y si tiene un flujo en marcha (el flujo puede volver a ubicarla al avanzar).
+/// </summary>
+public sealed record MoveBoardOptionsDto(
+    IReadOnlyList<MoveBoardTargetDto> Targets, int SubtaskCount, bool FlowRunning);
+
 /// <summary>
 /// Resultado del movimiento de tarjeta. StatusChangedToDone indica si la transicion
 /// oportunista a Done se aplico; si la maquina de estados no la permite, la tarjeta se

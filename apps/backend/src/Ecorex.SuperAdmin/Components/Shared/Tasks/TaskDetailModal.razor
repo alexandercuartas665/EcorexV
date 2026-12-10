@@ -86,6 +86,25 @@
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
                         </button>
                     }
+                    @* Tuerca: acciones poco frecuentes, para no llenar de botones la cabecera. *@
+                    @if (!readOnly && !item.IsArchived)
+                    {
+                        <div class="tk-pill-anchor" @onclick:stopPropagation="true">
+                            <button class="tb-modal-close" title="Mas opciones" aria-label="Mas opciones" aria-expanded="@(_openMenu == "gear" ? "true" : "false")"
+                                    disabled="@_busy" @onclick="@(() => ToggleMenu("gear"))">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0-1.17-2.8H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 2.8 1.17l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                            </button>
+                            @if (_openMenu == "gear")
+                            {
+                                <div class="tk-pill-pop tk-pill-pop-right">
+                                    <button class="tk-pill-item" @onclick="OpenMoveBoardAsync" disabled="@_busy">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;flex:none;"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+                                        Mover a otro tablero
+                                    </button>
+                                </div>
+                            }
+                        </div>
+                    }
                     <button class="tb-modal-close" @onclick="CloseAsync" aria-label="Cerrar">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
                     </button>
@@ -170,6 +189,71 @@
                             {
                                 <span style="align-self:center;font-size:12.5px;font-weight:700;color:var(--danger,#b4232a);">Seguro?</span>
                                 <button class="btn btn-sm btn-primary" @onclick="@(() => ConfirmReopenAsync())" disabled="@_busy">Si, reabrir</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @* Mover la tarea a OTRO tablero (desde la tuerca). *@
+            @if (_moveBoard is not null)
+            {
+                var mbTarget = _moveBoard.Targets.FirstOrDefault(t => t.BoardId.ToString() == _moveBoardId);
+                <div class="tk-closeask-overlay" @onclick="@(() => _moveBoard = null)" @onclick:stopPropagation="true">
+                    <div class="tk-closeask" role="dialog" aria-label="Mover a otro tablero" @onclick:stopPropagation="true">
+                        <div class="tk-closeask-h">Mover a otro tablero</div>
+                        @if (_moveBoard.Targets.Count == 0)
+                        {
+                            <p class="tk-closeask-sub">No hay otro tablero al que puedas mover esta tarea.</p>
+                        }
+                        else
+                        {
+                            <p class="tk-closeask-sub">La tarea <strong>@item.Number</strong> conserva su n&uacute;mero, historial, adjuntos y formularios.</p>
+                            <label class="tk-mb-label" for="tk-mb-board">Tablero</label>
+                            <select id="tk-mb-board" class="form-select" @bind="_moveBoardId" @bind:after="OnMoveBoardChosen" disabled="@_busy">
+                                <option value="">Elige un tablero...</option>
+                                @foreach (var t in _moveBoard.Targets)
+                                {
+                                    <option value="@t.BoardId">@t.Name</option>
+                                }
+                            </select>
+                            @if (mbTarget is not null)
+                            {
+                                <label class="tk-mb-label" for="tk-mb-column">Columna</label>
+                                <select id="tk-mb-column" class="form-select" @bind="_moveBoardColumnId" disabled="@_busy">
+                                    @foreach (var c in mbTarget.Columns)
+                                    {
+                                        <option value="@c.Id">@c.Name</option>
+                                    }
+                                </select>
+                                @if (_moveBoard.SubtaskCount > 0 || _moveBoard.FlowRunning || mbTarget.FieldsLost.Count > 0)
+                                {
+                                    <ul class="tk-mb-notes">
+                                        @if (_moveBoard.SubtaskCount > 0)
+                                        {
+                                            <li>@(_moveBoard.SubtaskCount == 1 ? "Su subtarea se mueve con ella." : $"Sus {_moveBoard.SubtaskCount} subtareas se mueven con ella.")</li>
+                                        }
+                                        @if (_moveBoard.FlowRunning)
+                                        {
+                                            <li>Tiene un flujo en marcha: al avanzar, el flujo puede llevarla de nuevo a su tablero.</li>
+                                        }
+                                        @if (mbTarget.FieldsLost.Count > 0)
+                                        {
+                                            <li>Ese tablero no tiene estos campos: @string.Join(", ", mbTarget.FieldsLost). Sus datos quedan en la bit&aacute;cora.</li>
+                                        }
+                                    </ul>
+                                }
+                            }
+                        }
+                        @if (_moveBoardError is not null)
+                        {
+                            <p class="tk-closeask-sub" style="color:var(--danger,#b4232a);">@_moveBoardError</p>
+                        }
+                        <div class="tk-closeask-foot">
+                            <button class="btn btn-sm btn-outline-secondary" @onclick="@(() => _moveBoard = null)" disabled="@_busy">@(_moveBoard.Targets.Count == 0 ? "Cerrar" : "Cancelar")</button>
+                            @if (_moveBoard.Targets.Count > 0)
+                            {
+                                <button class="btn btn-sm btn-primary" @onclick="ConfirmMoveBoardAsync" disabled="@(_busy || mbTarget is null)">@(_busy ? "Moviendo..." : "Mover")</button>
                             }
                         </div>
                     </div>
@@ -1973,6 +2057,11 @@
     private string _reopenReason = "";
     private bool _reopenArmed;
     private string? _moveNote;
+    // Mover a OTRO tablero (tuerca): opciones cargadas (null = dialogo cerrado) y seleccion.
+    private MoveBoardOptionsDto? _moveBoard;
+    private string _moveBoardId = "";
+    private string _moveBoardColumnId = "";
+    private string? _moveBoardError;
     private string _newCheckText = "";
     private string _addAssigneeId = "";
 
@@ -2072,6 +2161,7 @@
             _projects = (await ProjectsSvc.ListAsync(includeArchived: true)).ToList();
             _editingTitle = _editingDesc = _confirmClose = _confirmArchive = false;
             _conflict = _actionError = _workLogError = _attError = _moveNote = null;
+            _moveBoard = null;
             _showWorkLogs = false;
             _workLogs = Array.Empty<TaskWorkLogDto>();
             _editWorkLogId = _confirmDeleteWorkLogId = null;
@@ -2388,6 +2478,62 @@
             _busy = false;
             _openMenu = null;
         }
+    }
+
+    // ===== Mover a OTRO tablero (tuerca) =====
+
+    private async Task OpenMoveBoardAsync()
+    {
+        if (_detail is null) { return; }
+        _openMenu = null;
+        _busy = true;
+        try
+        {
+            var result = await BoardsSvc.GetMoveBoardOptionsAsync(_detail.Item.Id, await ActorAsync());
+            if (!result.IsOk)
+            {
+                _actionError = result.Error;
+                return;
+            }
+            _moveBoardId = _moveBoardColumnId = "";
+            _moveBoardError = null;
+            _moveBoard = result.Value;
+        }
+        finally { _busy = false; }
+    }
+
+    // Al elegir tablero, la columna arranca en la primera del destino.
+    private void OnMoveBoardChosen()
+    {
+        _moveBoardError = null;
+        _moveBoardColumnId = _moveBoard?.Targets.FirstOrDefault(t => t.BoardId.ToString() == _moveBoardId)?
+            .Columns.FirstOrDefault()?.Id.ToString() ?? "";
+    }
+
+    private async Task ConfirmMoveBoardAsync()
+    {
+        if (_detail is null || _busy) { return; }
+        var target = _moveBoard?.Targets.FirstOrDefault(t => t.BoardId.ToString() == _moveBoardId);
+        if (target is null || !Guid.TryParse(_moveBoardColumnId, out var columnId)) { return; }
+        _busy = true;
+        _moveBoardError = null;
+        try
+        {
+            var taskId = _detail.Item.Id;
+            var result = await BoardsSvc.MoveTaskToBoardAsync(taskId, target.BoardId, columnId, await ActorAsync(), await ActorNameAsync());
+            if (!result.IsOk)
+            {
+                _moveBoardError = result.Error;
+                return;
+            }
+            _moveBoard = null;
+            // Las flechas anterior/siguiente recorrian la columna del tablero que se acaba de dejar.
+            _navSiblings = null;
+            await ReloadAsync(taskId);
+            _moveNote = $"La tarea ahora esta en el tablero {target.Name}.";
+            await NotifyChangedAsync(taskId, _detail?.Item.Status ?? TaskItemStatus.Pending);
+        }
+        finally { _busy = false; }
     }
 
     // ===== Etiquetas (varias por tarea; la columna puede restringir cuales) =====

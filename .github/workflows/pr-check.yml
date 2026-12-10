@@ -32,9 +32,36 @@ permissions:
   checks: write # dorny/test-reporter publica el resumen como check run
 
 jobs:
-  build-test:
+  # Aparte de las pruebas: un fallo de formato no debe ocultar si las pruebas pasan (asi estuvo el CI, en rojo y sin
+  # probar nada, hasta el 2026-12-09) y tarda ~10 min que aqui corren en paralelo.
+  formato:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/backend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore Ecorex.sln
+
+      # Gate BLOQUEANTE: el arbol se saneo con `dotnet format` el 2026-07-03
+      # (33 errores WHITESPACE heredados corregidos en el mismo commit que
+      # estrena este workflow), asi que verify-no-changes debe pasar siempre.
+      - name: Formato (dotnet format)
+        run: dotnet format Ecorex.sln --verify-no-changes --no-restore
+
+  build-test:
+    runs-on: ubuntu-latest
+    # La matriz dual completa tarda mas de una hora (cada clase levanta y migra sus contenedores).
+    timeout-minutes: 240
     defaults:
       run:
         working-directory: apps/backend
@@ -65,12 +92,6 @@ jobs:
       # (4 hoy, p. ej. ASPDEPR005) que se iran saneando por fases.
       - name: Build (Release)
         run: dotnet build Ecorex.sln -c Release --no-restore
-
-      # Gate BLOQUEANTE: el arbol se saneo con `dotnet format` el 2026-07-03
-      # (33 errores WHITESPACE heredados corregidos en el mismo commit que
-      # estrena este workflow), asi que verify-no-changes debe pasar siempre.
-      - name: Formato (dotnet format)
-        run: dotnet format Ecorex.sln --verify-no-changes --no-restore
 
       - name: Tests unitarios (Domain + Application)
         run: |

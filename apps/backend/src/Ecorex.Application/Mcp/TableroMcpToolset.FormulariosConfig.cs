@@ -201,7 +201,7 @@ public sealed partial class TableroMcpToolset
             Obj(FormProp + "," + CampoProp + ",\"subformulario\":{\"type\":\"string\",\"description\":\"Formulario hijo (id, codigo o titulo)\"}",
                 "formulario", "campo")),
         new("diseno_campo",
-            "Diseno visual de UN control: etiqueta (tamano, negrita, cursiva, color, ocultar), caja (fondo, borde, grosor, " +
+            "Diseno visual de UN control (campo, boton, texto o divisor; filas y secciones van por update_container con style_json): etiqueta (tamano, negrita, cursiva, color, ocultar), caja (fondo, borde, grosor, " +
             "redondeo, alto, alineacion), valor (tamano, negrita, color) y bloque (margenes, fondo). Solo cambia las claves " +
             "que envias en 'estilo'; 'quitar' devuelve claves al tema y limpiar=true vuelve al estilo del tema. Colores #hex, medidas " +
             "en px; lo invalido se descarta.",
@@ -219,7 +219,8 @@ public sealed partial class TableroMcpToolset
     private static readonly string[] StyleKeys =
     {
         "labelSize", "labelBold", "labelItalic", "labelColor", "hideLabel", "boxBg", "borderColor", "borderWidth",
-        "radius", "height", "align", "marginTop", "marginBottom", "blockBg", "valueSize", "valueBold", "valueColor"
+        "radius", "height", "align", "marginTop", "marginBottom", "marginLeft", "marginRight", "blockBg", "valueSize",
+        "valueBold", "valueColor", "fullWidth"
     };
 
     private const string EstiloProp = "\"estilo\":{\"type\":\"object\",\"properties\":{" +
@@ -233,13 +234,16 @@ public sealed partial class TableroMcpToolset
         "\"align\":{\"type\":\"string\",\"enum\":[\"left\",\"center\",\"right\"]}," +
         "\"marginTop\":{\"type\":\"integer\",\"description\":\"0-120 px\"}," +
         "\"marginBottom\":{\"type\":\"integer\",\"description\":\"0-120 px\"}," +
+        "\"marginLeft\":{\"type\":\"integer\",\"description\":\"0-120 px\"}," +
+        "\"marginRight\":{\"type\":\"integer\",\"description\":\"0-120 px\"}," +
+        "\"fullWidth\":{\"type\":\"boolean\",\"description\":\"Solo botones: todo el ancho\"}," +
         "\"blockBg\":{\"type\":\"string\",\"description\":\"#hex\"}," +
         "\"valueSize\":{\"type\":\"integer\",\"description\":\"8-64 px\"}," +
         "\"valueBold\":{\"type\":\"boolean\"},\"valueColor\":{\"type\":\"string\",\"description\":\"#hex\"}" +
         "},\"additionalProperties\":false}," +
         "\"quitar\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"labelSize\",\"labelBold\",\"labelItalic\"," +
         "\"labelColor\",\"hideLabel\",\"boxBg\",\"borderColor\",\"borderWidth\",\"radius\",\"height\",\"align\",\"marginTop\"," +
-        "\"marginBottom\",\"blockBg\",\"valueSize\",\"valueBold\",\"valueColor\"]},\"description\":\"Claves que vuelven al tema\"}";
+        "\"marginBottom\",\"marginLeft\",\"marginRight\",\"fullWidth\",\"blockBg\",\"valueSize\",\"valueBold\",\"valueColor\"]},\"description\":\"Claves que vuelven al tema\"}";
 
     private async Task<McpToolResult> ExecuteFormConfigAsync(string tool, JsonElement args, McpActor actor, CancellationToken ct)
     {

@@ -1615,7 +1615,7 @@ else
 
     private SaveFormContainerRequest ToRequest(FormContainerDto c) => new(
         c.Name, c.ContainerType, c.ParentId, c.Style, c.TabsJson, c.Width, c.IsLocked, c.IsHidden,
-        c.InlineLabels, c.AllowedCargosJson, c.VisibleWhenJson, c.FillFreeWidth);
+        c.InlineLabels, c.AllowedCargosJson, c.VisibleWhenJson, c.FillFreeWidth, c.StyleJson);
 
     private async Task PatchQuestionAsync(FormQuestionDto q, Func<SaveFormQuestionRequest, SaveFormQuestionRequest> patch)
     {
@@ -2962,9 +2962,14 @@ else
                 </div>
             </div>
         }
-        @if (node.IsQuestion && (!node.IsDoc || node.Q!.ControlType == FormControlType.Heading))
+        @* Espacio no lleva diseno: su alto ya es la separacion. *@
+        @if (node.IsQuestion && node.Q!.ControlType != FormControlType.Spacer)
         {
             @RenderEstiloControl(node.Q!)
+        }
+        @if (node.IsContainer)
+        {
+            @RenderEstiloContenedor(node.C!)
         }
         @if (node is { IsDoc: true, Q.ControlType: FormControlType.Paragraph })
         {
@@ -3262,70 +3267,188 @@ else
         </div>
     };
 
+    private RenderFragment StyleGroupTitle(string title) => __builder =>
+    {
+        <div style="font-size:11px;font-weight:700;opacity:.75;margin:12px 0 4px;">@title</div>
+    };
+
+    private RenderFragment StyleAlignInput(string label, string? value, Func<string?, Task> set) => __builder =>
+    {
+        <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:12px;min-width:92px;">@label</span>
+            <select class="fb-select" style="width:auto;" value="@(value ?? "")"
+                    @onchange="@(e => set(string.IsNullOrEmpty(e.Value?.ToString()) ? null : e.Value!.ToString()))">
+                <option value="">Auto</option>
+                <option value="left">Izquierda</option>
+                <option value="center">Centro</option>
+                <option value="right">Derecha</option>
+            </select>
+        </div>
+    };
+
+    private RenderFragment StyleCheck(string label, bool value, Func<bool, Task> set) => __builder =>
+    {
+        <label class="pl-toggle"><input type="checkbox" checked="@value" @onchange="@(e => set((bool)e.Value!))" /> @label</label>
+    };
+
+    // Los grupos que se muestran dependen del elemento: solo se ofrece lo que el renderer de verdad aplica.
     private RenderFragment RenderEstiloControl(FormQuestionDto q) => __builder =>
     {
         var st = FormFieldStyle.Parse(q.StyleJson);
         var isHeading = q.ControlType == FormControlType.Heading;
+        var isLiteral = q.ControlType == FormControlType.Literal;
+        var isText = isHeading || isLiteral || q.ControlType == FormControlType.Paragraph;
+        var isDivider = q.ControlType == FormControlType.Divider;
+        var isButton = q.ControlType is FormControlType.Button or FormControlType.ActionButton;
+        var isInput = !isText && !isDivider && !isButton;
         <div class="fb-field">
             <div style="display:flex;align-items:center;justify-content:space-between;">
-                <label style="margin:0;">Diseno del control</label>
+                <label style="margin:0;">Diseno</label>
                 @if (!st.IsEmpty)
                 {
                     <button type="button" class="btn btn-sm btn-outline-secondary" style="font-size:11px;padding:1px 8px;"
                             @onclick="@(() => PatchStyleAsync(q, _ => FormFieldStyle.Empty))">Restablecer</button>
                 }
             </div>
-            <div class="fb-hint">Solo cambia este control; lo que dejes en "auto"/"tema" sigue el tema del formulario. Se ve en la vista previa y al llenar.</div>
+            <div class="fb-hint">Solo cambia este elemento; lo que dejes en "auto"/"tema" sigue el tema del formulario. Se ve en la vista previa y al llenar.</div>
 
-            <div style="font-size:11px;font-weight:700;opacity:.75;margin:10px 0 4px;">@(isHeading ? "TEXTO DEL TITULO" : "ETIQUETA")</div>
-            <div style="display:flex;flex-direction:column;gap:6px;">
-                @StyleNumberInput("Tamano", st.LabelSize, 8, 48, v => PatchStyleAsync(q, s => s with { LabelSize = v }))
-                <div style="display:flex;gap:12px;flex-wrap:wrap;">
-                    <label class="pl-toggle"><input type="checkbox" checked="@st.LabelBold" @onchange="@(e => PatchStyleAsync(q, s => s with { LabelBold = (bool)e.Value! }))" /> Negrita</label>
-                    <label class="pl-toggle"><input type="checkbox" checked="@st.LabelItalic" @onchange="@(e => PatchStyleAsync(q, s => s with { LabelItalic = (bool)e.Value! }))" /> Cursiva</label>
-                    @if (!isHeading)
+            @if (isInput || isText)
+            {
+                @StyleGroupTitle(isHeading ? "TEXTO DEL TITULO" : isText ? "TEXTO" : "ETIQUETA")
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                    @StyleNumberInput("Tamano", st.LabelSize, 8, 48, v => PatchStyleAsync(q, s => s with { LabelSize = v }))
+                    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                        @StyleCheck("Negrita", st.LabelBold, v => PatchStyleAsync(q, s => s with { LabelBold = v }))
+                        @StyleCheck("Cursiva", st.LabelItalic, v => PatchStyleAsync(q, s => s with { LabelItalic = v }))
+                        @if (isInput)
+                        {
+                            @StyleCheck("Ocultar etiqueta", st.HideLabel, v => PatchStyleAsync(q, s => s with { HideLabel = v }))
+                        }
+                    </div>
+                    @StyleColorInput("Color", st.LabelColor, v => PatchStyleAsync(q, s => s with { LabelColor = v }))
+                    @if (isText)
                     {
-                        <label class="pl-toggle"><input type="checkbox" checked="@st.HideLabel" @onchange="@(e => PatchStyleAsync(q, s => s with { HideLabel = (bool)e.Value! }))" /> Ocultar etiqueta</label>
+                        @StyleAlignInput("Alineacion", st.Align, v => PatchStyleAsync(q, s => s with { Align = v }))
                     }
                 </div>
-                @StyleColorInput("Color", st.LabelColor, v => PatchStyleAsync(q, s => s with { LabelColor = v }))
-            </div>
+            }
 
-            @if (!isHeading)
+            @if (isInput || isLiteral || isButton)
             {
-                <div style="font-size:11px;font-weight:700;opacity:.75;margin:12px 0 4px;">CAJA DEL CONTROL</div>
+                @StyleGroupTitle(isButton ? "BOTON" : isLiteral ? "CAJA" : "CAJA DEL CONTROL")
                 <div style="display:flex;flex-direction:column;gap:6px;">
                     @StyleColorInput("Fondo", st.BoxBg, v => PatchStyleAsync(q, s => s with { BoxBg = v }))
                     @StyleColorInput("Color borde", st.BorderColor, v => PatchStyleAsync(q, s => s with { BorderColor = v }))
                     @StyleNumberInput("Grosor borde", st.BorderWidth, 0, 8, v => PatchStyleAsync(q, s => s with { BorderWidth = v }))
                     @StyleNumberInput("Redondeo", st.Radius, 0, 40, v => PatchStyleAsync(q, s => s with { Radius = v }))
-                    @StyleNumberInput("Alto", st.Height, 20, 400, v => PatchStyleAsync(q, s => s with { Height = v }))
-                    <div style="display:flex;align-items:center;gap:6px;">
-                        <span style="font-size:12px;min-width:92px;">Alineacion</span>
-                        <select class="fb-select" style="width:auto;" value="@(st.Align ?? "")"
-                                @onchange="@(e => PatchStyleAsync(q, s => s with { Align = string.IsNullOrEmpty(e.Value?.ToString()) ? null : e.Value!.ToString() }))">
-                            <option value="">Auto</option>
-                            <option value="left">Izquierda</option>
-                            <option value="center">Centro</option>
-                            <option value="right">Derecha</option>
-                        </select>
-                    </div>
+                    @if (!isLiteral)
+                    {
+                        @StyleNumberInput("Alto", st.Height, 20, 400, v => PatchStyleAsync(q, s => s with { Height = v }))
+                        @StyleAlignInput(isButton ? "Posicion" : "Alineacion", st.Align, v => PatchStyleAsync(q, s => s with { Align = v }))
+                    }
+                    @if (isButton)
+                    {
+                        @StyleCheck("Todo el ancho", st.FullWidth, v => PatchStyleAsync(q, s => s with { FullWidth = v }))
+                    }
                 </div>
+            }
 
-                <div style="font-size:11px;font-weight:700;opacity:.75;margin:12px 0 4px;">LETRA DEL VALOR</div>
+            @if (isInput || isButton)
+            {
+                @StyleGroupTitle(isButton ? "LETRA DEL BOTON" : "LETRA DEL VALOR")
                 <div style="display:flex;flex-direction:column;gap:6px;">
                     @StyleNumberInput("Tamano", st.ValueSize, 8, 64, v => PatchStyleAsync(q, s => s with { ValueSize = v }))
-                    <label class="pl-toggle"><input type="checkbox" checked="@st.ValueBold" @onchange="@(e => PatchStyleAsync(q, s => s with { ValueBold = (bool)e.Value! }))" /> Negrita</label>
+                    @if (isInput)
+                    {
+                        @StyleCheck("Negrita", st.ValueBold, v => PatchStyleAsync(q, s => s with { ValueBold = v }))
+                    }
                     @StyleColorInput("Color", st.ValueColor, v => PatchStyleAsync(q, s => s with { ValueColor = v }))
                 </div>
             }
 
-            <div style="font-size:11px;font-weight:700;opacity:.75;margin:12px 0 4px;">BLOQUE</div>
+            @if (isDivider)
+            {
+                @StyleGroupTitle("LINEA")
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                    @StyleColorInput("Color", st.BorderColor, v => PatchStyleAsync(q, s => s with { BorderColor = v }))
+                    @StyleNumberInput("Grosor", st.BorderWidth, 1, 8, v => PatchStyleAsync(q, s => s with { BorderWidth = v }))
+                </div>
+            }
+
+            @StyleGroupTitle(isDivider ? "MARGENES" : "MARGENES Y FONDO")
             <div style="display:flex;flex-direction:column;gap:6px;">
                 @StyleNumberInput("Margen arriba", st.MarginTop, 0, 120, v => PatchStyleAsync(q, s => s with { MarginTop = v }))
                 @StyleNumberInput("Margen abajo", st.MarginBottom, 0, 120, v => PatchStyleAsync(q, s => s with { MarginBottom = v }))
-                @StyleColorInput("Fondo resaltado", st.BlockBg, v => PatchStyleAsync(q, s => s with { BlockBg = v }))
+                @StyleNumberInput("Margen izq.", st.MarginLeft, 0, 120, v => PatchStyleAsync(q, s => s with { MarginLeft = v }))
+                @StyleNumberInput("Margen der.", st.MarginRight, 0, 120, v => PatchStyleAsync(q, s => s with { MarginRight = v }))
+                @if (!isDivider)
+                {
+                    @StyleColorInput("Fondo resaltado", st.BlockBg, v => PatchStyleAsync(q, s => s with { BlockBg = v }))
+                }
             </div>
+        </div>
+    };
+
+    // ===== Diseno POR CONTENEDOR (FormContainer.StyleJson -> FormContainerStyle, saneado en el servicio) =====
+    private Task PatchContainerStyleAsync(FormContainerDto c, Func<FormContainerStyle, FormContainerStyle> change)
+    {
+        var json = FormContainerStyle.ToJson(change(FormContainerStyle.Parse(c.StyleJson)));
+        return PatchContainerAsync(c, r => r with { StyleJson = json });
+    }
+
+    private RenderFragment RenderEstiloContenedor(FormContainerDto c) => __builder =>
+    {
+        var st = FormContainerStyle.Parse(c.StyleJson);
+        // Fila y columna no pintan su nombre: no tienen titulo que disenar ni sombra que quitar.
+        var isGroup = c.ContainerType is FormContainerType.Row or FormContainerType.Col;
+        <div class="fb-field">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+                <label style="margin:0;">Diseno</label>
+                @if (!st.IsEmpty)
+                {
+                    <button type="button" class="btn btn-sm btn-outline-secondary" style="font-size:11px;padding:1px 8px;"
+                            @onclick="@(() => PatchContainerStyleAsync(c, _ => FormContainerStyle.Empty))">Restablecer</button>
+                }
+            </div>
+            <div class="fb-hint">Lo que dejes en "auto"/"tema" sigue el tema del formulario. Se ve en la vista previa y al llenar.</div>
+
+            @StyleGroupTitle("ESPACIADO")
+            <div style="display:flex;flex-direction:column;gap:6px;">
+                @StyleNumberInput("Margen arriba", st.MarginTop, 0, 120, v => PatchContainerStyleAsync(c, s => s with { MarginTop = v }))
+                @StyleNumberInput("Margen abajo", st.MarginBottom, 0, 120, v => PatchContainerStyleAsync(c, s => s with { MarginBottom = v }))
+                @StyleNumberInput("Margen izq.", st.MarginLeft, 0, 120, v => PatchContainerStyleAsync(c, s => s with { MarginLeft = v }))
+                @StyleNumberInput("Margen der.", st.MarginRight, 0, 120, v => PatchContainerStyleAsync(c, s => s with { MarginRight = v }))
+                @StyleNumberInput("Relleno", st.Padding, 0, 80, v => PatchContainerStyleAsync(c, s => s with { Padding = v }))
+                @StyleNumberInput("Separacion", st.Gap, 0, 60, v => PatchContainerStyleAsync(c, s => s with { Gap = v }))
+            </div>
+            <div class="fb-hint">Relleno: espacio entre el borde y el contenido. Separacion: espacio entre los elementos de adentro.</div>
+
+            @StyleGroupTitle("CAJA")
+            <div style="display:flex;flex-direction:column;gap:6px;">
+                @StyleColorInput("Fondo", st.Bg, v => PatchContainerStyleAsync(c, s => s with { Bg = v }))
+                @StyleColorInput("Color borde", st.BorderColor, v => PatchContainerStyleAsync(c, s => s with { BorderColor = v }))
+                @StyleNumberInput("Grosor borde", st.BorderWidth, 0, 8, v => PatchContainerStyleAsync(c, s => s with { BorderWidth = v }))
+                @StyleNumberInput("Redondeo", st.Radius, 0, 40, v => PatchContainerStyleAsync(c, s => s with { Radius = v }))
+                @if (!isGroup)
+                {
+                    @StyleCheck("Sin sombra", st.NoShadow, v => PatchContainerStyleAsync(c, s => s with { NoShadow = v }))
+                }
+            </div>
+
+            @if (!isGroup)
+            {
+                @StyleGroupTitle("TITULO DE LA SECCION")
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                    @StyleCheck("Ocultar titulo", st.HideTitle, v => PatchContainerStyleAsync(c, s => s with { HideTitle = v }))
+                    @if (!st.HideTitle)
+                    {
+                        @StyleNumberInput("Tamano", st.TitleSize, 8, 48, v => PatchContainerStyleAsync(c, s => s with { TitleSize = v }))
+                        @StyleColorInput("Color", st.TitleColor, v => PatchContainerStyleAsync(c, s => s with { TitleColor = v }))
+                        @StyleAlignInput("Alineacion", st.TitleAlign, v => PatchContainerStyleAsync(c, s => s with { TitleAlign = v }))
+                        @StyleCheck("Sin pasar a mayusculas", st.TitlePlain, v => PatchContainerStyleAsync(c, s => s with { TitlePlain = v }))
+                    }
+                </div>
+            }
         </div>
     };
 

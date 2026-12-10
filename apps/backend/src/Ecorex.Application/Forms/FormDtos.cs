@@ -37,7 +37,9 @@ public sealed record FormContainerDto(
     // Visibilidad condicional de la seccion por valor de una pregunta ({field,op,value}). Null = siempre visible.
     string? VisibleWhenJson = null,
     // Crecer para ocupar el ancho libre de su fila si una seccion hermana se oculta (layout del formulario).
-    bool FillFreeWidth = false);
+    bool FillFreeWidth = false,
+    // Diseno del contenedor (FormContainerStyle): espaciado, caja y titulo.
+    string? StyleJson = null);
 
 public sealed record FormQuestionDto(
     Guid Id, Guid? ContainerId, string FieldCode, string Label, string? Caption,
@@ -155,7 +157,9 @@ public sealed record SaveFormContainerRequest(
     // Visibilidad condicional de la seccion por valor de una pregunta ({field,op,value}). Null = siempre visible.
     string? VisibleWhenJson = null,
     // Crecer para ocupar el ancho libre de su fila si una seccion hermana se oculta (layout del formulario).
-    bool FillFreeWidth = false);
+    bool FillFreeWidth = false,
+    // Diseno del contenedor (FormContainerStyle): espaciado, caja y titulo.
+    string? StyleJson = null);
 
 /// <summary>
 /// Width (1..12) es la fuente del layout del constructor (ADR-0021). Si viene en 12 (el

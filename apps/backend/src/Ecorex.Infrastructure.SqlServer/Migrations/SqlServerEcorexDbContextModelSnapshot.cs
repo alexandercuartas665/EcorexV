@@ -9821,6 +9821,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("nvarchar(300)")
                         .HasColumnName("style");
 
+                    b.Property<string>("StyleJson")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("style_json");
+
                     b.Property<string>("TabsJson")
                         .HasColumnType("nvarchar(max)")
                         .HasColumnName("tabs_json");

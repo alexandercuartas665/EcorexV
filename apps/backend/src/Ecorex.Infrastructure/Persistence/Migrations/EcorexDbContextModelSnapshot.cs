@@ -9819,6 +9819,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(300)")
                         .HasColumnName("style");
 
+                    b.Property<string>("StyleJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("style_json");
+
                     b.Property<string>("TabsJson")
                         .HasColumnType("jsonb")
                         .HasColumnName("tabs_json");

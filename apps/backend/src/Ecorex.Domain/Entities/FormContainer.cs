@@ -66,4 +66,10 @@ public class FormContainer : TenantEntity
     /// oculta el Visor y "Fila" tiene esto activo, "Fila" pasa a ocupar 12.
     /// </summary>
     public bool FillFreeWidth { get; set; }
+
+    /// <summary>
+    /// Diseno del contenedor (espaciado, caja y titulo) como JSON saneado. Null = estilo del tema.
+    /// Esquema y saneo en <c>Ecorex.Application.Forms.FormContainerStyle</c>.
+    /// </summary>
+    public string? StyleJson { get; set; }
 }

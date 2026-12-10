@@ -629,7 +629,7 @@ public abstract class DynamicFormsTestsBase
 
         // Contenedor Row con Width y Tabs con TabsJson: round-trip completo.
         var row = await definitions.AddContainerAsync(definition.Id, new SaveFormContainerRequest(
-            "Datos del cliente", FormContainerType.Row, Width: 12));
+            "Datos del cliente", FormContainerType.Row, Width: 12, StyleJson: """{"padding":16,"bg":"#F8FAFC","x":"y"}"""));
         Assert.True(row.IsOk, row.Error);
         var tabs = await definitions.AddContainerAsync(definition.Id, new SaveFormContainerRequest(
             "Pestanas", FormContainerType.Tabs, TabsJson: """["General","Detalle"]""", IsHidden: true));
@@ -639,6 +639,9 @@ public abstract class DynamicFormsTestsBase
         var rowDto = detail!.Containers.Single(c => c.Id == row.Value!.Id);
         Assert.Equal(FormContainerType.Row, rowDto.ContainerType);
         Assert.Equal(12, rowDto.Width);
+        // Diseno del contenedor: se guarda saneado.
+        Assert.Equal(new FormContainerStyle { Padding = 16, Bg = "#f8fafc" }, FormContainerStyle.Parse(rowDto.StyleJson));
+        Assert.DoesNotContain("\"x\"", rowDto.StyleJson);
         var tabsDto = detail.Containers.Single(c => c.Id == tabs.Value!.Id);
         Assert.Equal(FormContainerType.Tabs, tabsDto.ContainerType);
         // jsonb (PG) normaliza el formato del JSON: comparar el contenido parseado.
@@ -718,6 +721,10 @@ public abstract class DynamicFormsTestsBase
             null, "total", "Total", FormControlType.Number, Format: "currency",
             CalcExpression: "{a}+{b}"))).IsOk);
 
+        // Seccion con diseno propio (fondo y relleno).
+        Assert.True((await definitions.AddContainerAsync(srcId, new SaveFormContainerRequest(
+            "Con diseno", FormContainerType.Section, StyleJson: """{"padding":16,"bg":"#f8fafc"}"""))).IsOk);
+
         // Export -> Import crea un formulario NUEVO, igual que "traer de la galeria".
         var export = await definitions.ExportAsync(srcId);
         Assert.True(export.IsOk, export.Error);
@@ -736,6 +743,9 @@ public abstract class DynamicFormsTestsBase
         Assert.Equal(
             new[] { "Borrador", "Enviado", "Aprobado" },
             System.Text.Json.JsonSerializer.Deserialize<List<string>>(detail.StatusLadderJson!));
+
+        Assert.Equal(new FormContainerStyle { Padding = 16, Bg = "#f8fafc" },
+            FormContainerStyle.Parse(Assert.Single(detail.Containers).StyleJson));
 
         // El contenido (pregunta con calc/format) tambien se trajo.
         var total = detail.Questions.Single(q => q.FieldCode == "total");

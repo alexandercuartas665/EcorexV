@@ -2,6 +2,19 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-10 - v0.16.471 - Diseno en textos, botones, filas y secciones de los formularios
+
+- **Agentes**: ECOREX.desarrollo. Rama feat/form-estilos-textos-filas (118c6312). Migracion dual aditiva AddFormContainerStyle.
+- **Pedido (usuario)**: los campos tenian opciones de estilo pero los textos y las filas no, y faltaban margenes.
+- **Diagnostico**: Texto y Divisor no tenian panel; las filas y secciones solo tenian un CSS interno sin pantalla; en
+  los botones el panel mostraba opciones que no hacian nada (el estilo solo apuntaba a las cajas de captura).
+- **Hecho**: diseno en Texto, Texto fijo, Divisor, Boton y Boton (imprimir); margenes a los cuatro lados; en filas,
+  columnas, secciones y pestanas: margenes, relleno, separacion, fondo, borde, redondeo, sombra y titulo. MCP incluido.
+- **De paso**: update_container desde el agente apagaba "ocupar el ancho libre"; ya lo conserva.
+- **Pruebas**: Application 2410, SuperAdmin 418, integracion PG 134; build Release y formato OK. Probado en la app local.
+- **CI**: main quedo en verde en v0.16.470 con la matriz dual, la primera vez desde noviembre.
+- **Limites**: no se aplica a la impresion del registro; en celular los margenes laterales se anulan.
+
 ## 2026-12-10 - v0.16.470 - Orden de la cola de publicaciones en empate y CI reparado
 
 - **Agentes**: sesion de marketing, a pedido de ECOREX.desarrollo (CI reparado: fallaba

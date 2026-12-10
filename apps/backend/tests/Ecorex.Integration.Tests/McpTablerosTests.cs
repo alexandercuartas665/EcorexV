@@ -412,7 +412,8 @@ public abstract partial class McpTablerosTestsBase
         });
         await ctx.SaveChangesAsync();
         var svc = new TerceroService(ctx, _fixture.CreateFactory(seed.TenantId), tenant, new DirectoryVariantService(ctx, tenant),
-            new DataLookupService(ctx, new DataContainerService(ctx, tenant)));
+            new DataLookupService(ctx, new DataContainerService(ctx, tenant)),
+            new TerceroDefaultsService(ctx, new DataLookupService(ctx, new DataContainerService(ctx, tenant))));
 
         var clasico = Assert.Single(await svc.ListAsync(new TerceroListFilter()), r => r.Nombre == "Grilla SAS");
         Assert.Equal("Oro", clasico.Filtrables!["segmento"]);
@@ -2005,7 +2006,8 @@ public abstract partial class McpTablerosTestsBase
         var inbox = new WorkflowInboxService(ctx, tenantCtx, new NodeAssigneeResolver(ctx), engine, flowDesign, new NoOpAgentStepRunner());
         var tenant = tenantCtx;
         var terceros = new TerceroService(ctx, _fixture.CreateFactory(tenant.TenantId), tenant, new DirectoryVariantService(ctx, tenant),
-            new DataLookupService(ctx, new DataContainerService(ctx, tenant)));
+            new DataLookupService(ctx, new DataContainerService(ctx, tenant)),
+            new TerceroDefaultsService(ctx, new DataLookupService(ctx, new DataContainerService(ctx, tenant))));
         IDataModelService? dataModel = null;
         IDataImportConfigService? dataImport = null;
         IDataContainerModuleService? dataModule = null;

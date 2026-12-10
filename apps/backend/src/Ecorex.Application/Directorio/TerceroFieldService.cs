@@ -237,6 +237,7 @@ public sealed class TerceroFieldService : ITerceroFieldService
             Formula = formula,
             ShowInFilter = request.ShowInFilter,
             RepeatWithFieldKey = Clean(request.RepeatWithFieldKey),
+            DefaultOnCreate = TerceroFieldDefaults.Normalize(request.FieldType, request.DefaultOnCreate),
             IsSystem = false
         };
         _db.TerceroFieldDefinitions.Add(field);
@@ -275,6 +276,7 @@ public sealed class TerceroFieldService : ITerceroFieldService
         field.Formula = formula;
         field.ShowInFilter = request.ShowInFilter;
         field.RepeatWithFieldKey = Clean(request.RepeatWithFieldKey);
+        field.DefaultOnCreate = TerceroFieldDefaults.Normalize(request.FieldType, request.DefaultOnCreate);
         await _db.SaveChangesAsync(cancellationToken);
         return Map(field);
     }
@@ -421,7 +423,7 @@ public sealed class TerceroFieldService : ITerceroFieldService
 
     private static TerceroFieldDto Map(TerceroFieldDefinition f) =>
         new(f.Id, f.FichaKey, f.FieldKey, f.Label, f.FieldType, f.Column, f.SortOrder, f.Options, f.Description,
-            f.AllowMultiple, f.IsSystem, f.Formula, f.ShowInFilter, f.RepeatWithFieldKey);
+            f.AllowMultiple, f.IsSystem, f.Formula, f.ShowInFilter, f.RepeatWithFieldKey, f.DefaultOnCreate);
 
     private static string EnsureUniqueKey(string key, IReadOnlyCollection<string> existing)
     {

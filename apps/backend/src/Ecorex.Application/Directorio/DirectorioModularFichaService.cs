@@ -22,6 +22,7 @@ public sealed class DirectorioModularFichaService : IDirectorioModularFichaServi
     private readonly ISequenceService _sequences;
     private readonly TimeProvider _clock;
     private readonly IDirectorioModularAccessService _acceso;
+    private readonly ITerceroDefaultsService _defaults;
 
     // Consecutivo por tenant del Directorio (regla 2.1, "Datos Automaticos de Sistema"): TER-000001,
     // TER-000002, ... Emitido por ISequenceService (CAS atomico, ADR-0013), sin choque cross-tenant.
@@ -33,7 +34,8 @@ public sealed class DirectorioModularFichaService : IDirectorioModularFichaServi
     private static readonly string[] SistemaCampos = { "codigo", "fecha_creacion", "usuario_creador" };
 
     public DirectorioModularFichaService(IApplicationDbContext app, IDirectorioModularDbContext db,
-        ITenantContext tenant, ISequenceService sequences, TimeProvider clock, IDirectorioModularAccessService acceso)
+        ITenantContext tenant, ISequenceService sequences, TimeProvider clock, IDirectorioModularAccessService acceso,
+        ITerceroDefaultsService defaults)
     {
         _app = app;
         _db = db;
@@ -41,6 +43,7 @@ public sealed class DirectorioModularFichaService : IDirectorioModularFichaServi
         _sequences = sequences;
         _clock = clock;
         _acceso = acceso;
+        _defaults = defaults;
     }
 
     public async Task<ModularFichaDto?> GetFichaAsync(string categoriaKey, CancellationToken cancellationToken = default)
@@ -126,7 +129,7 @@ public sealed class DirectorioModularFichaService : IDirectorioModularFichaServi
                 .Select(c => new ModularCampoConfigDto(
                     c.Id, c.FieldKey, c.Label, c.FieldType, AnchoDe(c.Column),
                     c.Options, c.RequeridoEn, c.ReadOnly, c.IsSystem, c.Description, c.SortOrder,
-                    c.NotasDesarrollador))
+                    c.NotasDesarrollador, c.DefaultOnCreate))
                 .ToList();
             var usada = comp.Where(x => x.FichaKey == sec.FichaKey)
                 .Select(x => catByKey.TryGetValue(x.CategoriaKey, out var c)
@@ -214,6 +217,7 @@ public sealed class DirectorioModularFichaService : IDirectorioModularFichaServi
         ApplyValores(t, valores, lockTipo: tipo);
         var codigo = await _sequences.NextAsync(SequenceCode, SequencePrefix, SequencePadding, cancellationToken);
         StampSistema(valores, codigo, fechaLocal, usuario);
+        TerceroFieldDefaults.Stamp(valores, await _defaults.GetAsync(DirectoryEngine.Modular, cancellationToken));
         t.FichasJson = JsonSerializer.Serialize(valores);
         t.Categorias.Add(new TerceroCategoria { TenantId = tenantId, CategoriaKey = categoriaKey });
         _app.Terceros.Add(t);
@@ -290,6 +294,7 @@ public sealed class DirectorioModularFichaService : IDirectorioModularFichaServi
         await _sequences.EnsureSequenceAsync(SequenceCode, cancellationToken);
         var codigo = await _sequences.NextAsync(SequenceCode, SequencePrefix, SequencePadding, cancellationToken);
         StampSistema(valores, codigo, await ResolveFechaLocalAsync(cancellationToken), await ResolveUsuarioAsync(cancellationToken));
+        TerceroFieldDefaults.Stamp(valores, await _defaults.GetAsync(DirectoryEngine.Modular, cancellationToken));
         org.FichasJson = JsonSerializer.Serialize(valores);
         // La organizacion aparece en las mismas categorias que la persona.
         foreach (var ck in persona.Categorias.Select(c => c.CategoriaKey).Distinct())
@@ -469,6 +474,8 @@ public sealed class DirectorioModularFichaService : IDirectorioModularFichaServi
         var fechaLocal = await ResolveFechaLocalAsync(cancellationToken);
         var usuario = await ResolveUsuarioAsync(cancellationToken);
 
+        var defaults = await _defaults.GetAsync(DirectoryEngine.Modular, cancellationToken);
+
         int done = 0, failed = 0;
         foreach (var row in rows.Where(r => r.IsValid))
         {
@@ -508,7 +515,9 @@ public sealed class DirectorioModularFichaService : IDirectorioModularFichaServi
                 pub["codigo"] = await _sequences.NextAsync(SequenceCode, SequencePrefix, SequencePadding, cancellationToken);
                 pub["fecha_creacion"] = fechaLocal.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
                 pub["usuario_creador"] = usuario;
-                t.FichasJson = JsonSerializer.Serialize(new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal) { [pubKey] = pub });
+                var valores = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal) { [pubKey] = pub };
+                TerceroFieldDefaults.Stamp(valores, defaults);
+                t.FichasJson = JsonSerializer.Serialize(valores);
 
                 t.Categorias.Add(new TerceroCategoria { TenantId = tenantId, CategoriaKey = key });
                 _app.Terceros.Add(t);

@@ -81,4 +81,11 @@ public class TerceroFieldDefinition : TenantEntity
     /// modal "Configurar directorio". Distinta de <see cref="Description"/>, que si es ayuda al usuario.
     /// </summary>
     public string? NotasDesarrollador { get; set; }
+
+    /// <summary>
+    /// Valor con el que nace este campo en un registro NUEVO, en ambos motores (ADR-0231). Null = vacio;
+    /// "@first" = primer elemento de la lista; otro texto = valor fijo (la opcion de un Select o el Id de
+    /// fila de un Lookup). Solo aplica a Select y Lookup; nunca cambia registros existentes.
+    /// </summary>
+    public string? DefaultOnCreate { get; set; }
 }

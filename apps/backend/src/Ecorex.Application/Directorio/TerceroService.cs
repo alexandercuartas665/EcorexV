@@ -20,10 +20,12 @@ public sealed class TerceroService : ITerceroService
     private readonly ITenantContext _tenant;
     private readonly IDirectoryVariantService _variant;
     private readonly IDataLookupService _lookup;
+    private readonly ITerceroDefaultsService _defaults;
 
     public TerceroService(
         IApplicationDbContext db, IApplicationDbContextFactory dbFactory,
-        ITenantContext tenant, IDirectoryVariantService variant, IDataLookupService lookup)
+        ITenantContext tenant, IDirectoryVariantService variant, IDataLookupService lookup,
+        ITerceroDefaultsService defaults)
     {
         _variant = variant;
         _db = db;
@@ -34,6 +36,7 @@ public sealed class TerceroService : ITerceroService
         _dbFactory = dbFactory;
         _tenant = tenant;
         _lookup = lookup;
+        _defaults = defaults;
     }
 
     public async Task<IReadOnlyList<TerceroListItemDto>> ListAsync(
@@ -349,6 +352,11 @@ public sealed class TerceroService : ITerceroService
             }
         }
 
+        // Campos con "valor por defecto al crear" (ADR-0231): se estampan aqui y no solo en el modal, para que
+        // apliquen a toda alta (importacion, agentes...) y aunque la ficha no se vea con ese perfil.
+        entity.FichasJson = TerceroFieldDefaults.Stamp(
+            entity.FichasJson, await _defaults.GetAsync(entity.DirectoryEngine, cancellationToken));
+
         _db.Terceros.Add(entity);
         await _db.SaveChangesAsync(cancellationToken);
 
@@ -662,6 +670,8 @@ public sealed class TerceroService : ITerceroService
             Telefono = Normalize(contacto.Telefono),
             EmpresaId = contacto.TerceroId
         };
+        persona.FichasJson = TerceroFieldDefaults.Stamp(
+            persona.FichasJson, await _defaults.GetAsync(persona.DirectoryEngine, cancellationToken));
         _db.Terceros.Add(persona);
         _db.TerceroContactos.Remove(contacto);
         await _db.SaveChangesAsync(cancellationToken);

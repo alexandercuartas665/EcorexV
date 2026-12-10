@@ -621,6 +621,7 @@ public abstract class DirectorioSharedBase : ComponentBase, IDisposable
     protected string? _cfgFormulaError;
     protected bool _cfgShowInFilter;
     protected string _cfgRepeatWith = "";
+    protected string _cfgDefault = "";   // valor por defecto al crear (ADR-0231)
 
     // ---- Campo Lista DEPENDIENTE de otro campo (opciones que cambian segun el valor del padre) ----
     // _cfgDependsOn: "" = lista plana; "sector" = depende del campo duro Sector; si no, clave de otro
@@ -1175,6 +1176,7 @@ public abstract class DirectorioSharedBase : ComponentBase, IDisposable
         _cfgFormulaError = null;
         _cfgShowInFilter = false;
         _cfgRepeatWith = "";
+        _cfgDefault = "";
         _cfgAnchor = "sector";
         _cfgFixedEditing = null;
         _cfgDependsOn = "";
@@ -1195,6 +1197,7 @@ public abstract class DirectorioSharedBase : ComponentBase, IDisposable
         _cfgFormulaError = null;
         _cfgShowInFilter = f.ShowInFilter;
         _cfgRepeatWith = f.RepeatWithFieldKey ?? "";
+        _cfgDefault = f.DefaultOnCreate ?? "";
         _cfgAnchor = _cfgAnchors.TryGetValue(f.FieldKey, out var anc) && !string.IsNullOrWhiteSpace(anc) ? anc : "sector";
         // Lista dependiente: si el Options es JSON de dependencia, cargar padre + sub-opciones por valor.
         _cfgDependsOn = "";
@@ -1249,7 +1252,7 @@ public abstract class DirectorioSharedBase : ComponentBase, IDisposable
             if (_cfgEditingId is Guid editId)
             {
                 var upd = await FieldSvc.UpdateFieldAsync(editId, new UpdateTerceroFieldRequest(
-                    label, _cfgType, _cfgColumn, options, desc, false, formula, _cfgShowInFilter, repeat));
+                    label, _cfgType, _cfgColumn, options, desc, false, formula, _cfgShowInFilter, repeat, _cfgDefault));
                 if (upd is null)
                 {
                     _cfgError = "No se pudo guardar el campo.";
@@ -1259,7 +1262,7 @@ public abstract class DirectorioSharedBase : ComponentBase, IDisposable
             else
             {
                 var created = await FieldSvc.CreateFieldAsync(new CreateTerceroFieldRequest(
-                    _cfgFicha, label, _cfgType, _cfgColumn, options, null, desc, false, formula, _cfgShowInFilter, repeat));
+                    _cfgFicha, label, _cfgType, _cfgColumn, options, null, desc, false, formula, _cfgShowInFilter, repeat, _cfgDefault));
                 if (created is null)
                 {
                     _cfgError = "No se pudo crear el campo. Revisa la ficha seleccionada.";
@@ -1404,7 +1407,7 @@ public abstract class DirectorioSharedBase : ComponentBase, IDisposable
         {
             await FieldSvc.UpdateFieldAsync(f.Id, new UpdateTerceroFieldRequest(
                 f.Label, f.FieldType, newCol, f.Options, f.Description, f.AllowMultiple,
-                f.Formula, f.ShowInFilter, f.RepeatWithFieldKey));
+                f.Formula, f.ShowInFilter, f.RepeatWithFieldKey, f.DefaultOnCreate));
             await LoadCfgFieldsAsync();
         }
         finally { _busy = false; }

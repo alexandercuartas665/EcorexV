@@ -108,7 +108,7 @@ public sealed class DirectorioModularConfigService : IDirectorioModularConfigSer
     // ---- Campos ----
 
     public async Task<string?> CrearCampoAsync(string fichaKey, string label, TerceroFieldType tipo, string ancho,
-        string? opciones, bool requerido, string? descripcion, string? notasDesarrollador,
+        string? opciones, bool requerido, string? descripcion, string? notasDesarrollador, string? defaultOnCreate,
         CancellationToken cancellationToken = default)
     {
         var key = (fichaKey ?? string.Empty).Trim();
@@ -135,6 +135,7 @@ public sealed class DirectorioModularConfigService : IDirectorioModularConfigSer
             RequeridoEn = requerido ? "empresa,contacto" : null,
             Description = string.IsNullOrWhiteSpace(descripcion) ? null : descripcion.Trim(),
             NotasDesarrollador = string.IsNullOrWhiteSpace(notasDesarrollador) ? null : notasDesarrollador.Trim(),
+            DefaultOnCreate = TerceroFieldDefaults.Normalize(tipo, defaultOnCreate),
             SortOrder = maxOrder + 1,
             IsSystem = false
         });
@@ -143,7 +144,7 @@ public sealed class DirectorioModularConfigService : IDirectorioModularConfigSer
     }
 
     public async Task<string?> ActualizarCampoAsync(Guid id, string label, TerceroFieldType tipo, string ancho,
-        string? opciones, bool requerido, string? descripcion, string? notasDesarrollador,
+        string? opciones, bool requerido, string? descripcion, string? notasDesarrollador, string? defaultOnCreate,
         CancellationToken cancellationToken = default)
     {
         var f = await _app.TerceroFieldDefinitions.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
@@ -159,6 +160,7 @@ public sealed class DirectorioModularConfigService : IDirectorioModularConfigSer
         f.RequeridoEn = requerido ? "empresa,contacto" : null;
         f.Description = string.IsNullOrWhiteSpace(descripcion) ? null : descripcion.Trim();
         f.NotasDesarrollador = string.IsNullOrWhiteSpace(notasDesarrollador) ? null : notasDesarrollador.Trim();
+        f.DefaultOnCreate = TerceroFieldDefaults.Normalize(tipo, defaultOnCreate);
         await _app.SaveChangesAsync(cancellationToken);
         return null;
     }

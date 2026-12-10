@@ -1919,6 +1919,8 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.VisibleWhenJson).HasColumnType(jsonColumnType);
             // Crecer para ocupar el ancho libre de la fila si un hermano se oculta (layout).
             b.Property(x => x.FillFreeWidth).HasDefaultValue(false);
+            // Diseno por contenedor (espaciado, caja, titulo). Aditiva, JSON nullable.
+            b.Property(x => x.StyleJson).HasColumnType(jsonColumnType);
             b.Property(x => x.Width).HasDefaultValue(12);
             b.HasOne(x => x.Definition).WithMany()
                 .HasForeignKey(x => x.DefinitionId).OnDelete(DeleteBehavior.Cascade);

@@ -60,3 +60,17 @@ En el disenador de formularios el usuario pidio tres cosas:
 - Fix de paso: el `ToRequest` del disenador no arrastraba `VisibleWhenJson`, asi que cualquier cambio de un
   campo borraba su "Mostrar solo si".
 - El MCP de formularios acepta `is_read_only` y `style_json` en add/update_question.
+
+## Ampliacion 2026-12-10: diseno en textos, botones y contenedores
+
+- El diseno por control solo se aplicaba a cajas de captura: en Boton y Boton (imprimir) el panel mostraba
+  opciones sin efecto, y Texto y Divisor no tenian panel. Ahora cada elemento muestra solo lo que el renderer aplica.
+- `FormFieldStyle` suma `marginLeft`, `marginRight` (borde transparente, para no desbordar la columna) y `fullWidth`
+  (botones). En textos el grupo "etiqueta" es el texto; en el divisor el borde es la linea.
+- `FormContainer.StyleJson` + `FormContainerStyle`: margenes, relleno, separacion, fondo, borde, redondeo, sombra y
+  titulo de filas, columnas, secciones y pestanas. Mismo saneo. `FormContainer.Style` (CSS libre) se conserva y se
+  emite antes. Migracion dual aditiva `AddFormContainerStyle` (JSON nullable).
+- En pantallas de hasta 760 px los margenes laterales se anulan.
+- No se aplica a la impresion del registro (`FormPrint`).
+- MCP: `add_container`, `update_container` y el alta masiva aceptan `style_json`; `update_container` conserva
+  "ocupar el ancho libre", que antes se apagaba al editar desde el agente.

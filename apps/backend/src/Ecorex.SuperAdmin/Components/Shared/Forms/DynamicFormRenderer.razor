@@ -883,7 +883,7 @@ else
         var max = Math.Max(_wizardMax.GetValueOrDefault(container.Id), cur);
         var pct = (int)Math.Round((cur + 1) * 100.0 / total);
         var tabRootQuestions = QuestionsOf(container.Id);
-        <div class="dfr-segment dfr-wiz" style="@container.Style">
+        <div class="dfr-segment dfr-wiz @ContainerClass(container)" style="@ContainerStyle(container, withWidth: false)">
             <div class="dfr-segment-head">@container.Name</div>
             <div class="dfr-wiz-grid">
                 <aside class="dfr-wiz-side" role="tablist">
@@ -1008,7 +1008,7 @@ else
                 @RenderWizard(container, panels, names, active)
                 return;
             }
-            <div class="dfr-segment dfr-tabs" style="@container.Style">
+            <div class="dfr-segment dfr-tabs @ContainerClass(container)" style="@ContainerStyle(container, withWidth: false)">
                 <div class="dfr-segment-head">@container.Name</div>
                 @if (panels.Count > 0)
                 {
@@ -1051,14 +1051,13 @@ else
                es exclusivo de Section/Segment. Antes un Row con nombre salia como banda repetida y ensuciaba
                los formatos oficiales; ademas, forzar Rows SIN nombre hacia que el agente no los distinguiera
                en get_form y los recreara en bucle. Con esto, el agente puede nombrarlos sin efecto visual. *@
-            <div class="@GroupCssClass(container)"
-                 style="@(WidthStyle(container) + container.Style)">
+            <div class="@GroupCssClass(container) @ContainerClass(container)" style="@ContainerStyle(container)">
                 @RenderContainerChildren(container, stack: container.ContainerType == FormContainerType.Col)
             </div>
             return;
         }
 
-        <div class="dfr-segment" style="@(WidthStyle(container) + container.Style)">
+        <div class="dfr-segment @ContainerClass(container)" style="@ContainerStyle(container)">
             <div class="dfr-segment-head">@container.Name</div>
             @RenderContainerChildren(container, stack: false)
         </div>
@@ -1067,7 +1066,7 @@ else
     /// <summary>Cuerpo de una pestana: mismo render que un contenedor normal, sin duplicar el marco.</summary>
     private RenderFragment RenderContainerBody(FormContainerDto container) => __builder =>
     {
-        <div class="dfr-tabpanel" role="tabpanel">
+        <div class="dfr-tabpanel @ContainerClass(container)" role="tabpanel" style="@FormContainerStyleOf(container).InlineStyle()">
             @if (container.ContainerType is FormContainerType.Row or FormContainerType.Col)
             {
                 @RenderContainerChildren(container, stack: container.ContainerType == FormContainerType.Col)
@@ -1114,10 +1113,28 @@ else
         }
     };
 
-    private static string WidthStyle(FormContainerDto container)
+    private static string? WidthPct(FormContainerDto container)
         => container.Width is >= 1 and < 12
-            ? $"width:{Math.Round(container.Width / 12d * 100, 2).ToString(System.Globalization.CultureInfo.InvariantCulture)}%;"
-            : "";
+            ? Math.Round(container.Width / 12d * 100, 2).ToString(System.Globalization.CultureInfo.InvariantCulture) + "%"
+            : null;
+
+    private static Ecorex.Application.Forms.FormContainerStyle FormContainerStyleOf(FormContainerDto container)
+        => Ecorex.Application.Forms.FormContainerStyle.Parse(container.StyleJson);
+
+    /// <summary>Clases bandera del diseno del contenedor (StyleJson). Vacio = estilo del tema.</summary>
+    private static string ContainerClass(FormContainerDto container) => FormContainerStyleOf(container).CssClasses();
+
+    /// <summary>Ancho + CSS libre heredado (Style) + diseno del contenedor (StyleJson), en ese orden.</summary>
+    private static string ContainerStyle(FormContainerDto container, bool withWidth = true)
+    {
+        var pct = withWidth ? WidthPct(container) : null;
+        var libre = string.IsNullOrWhiteSpace(container.Style) ? "" : container.Style.Trim().TrimEnd(';') + ";";
+        return (pct is null ? "" : $"width:{pct};") + libre + FormContainerStyleOf(container).InlineStyle(pct);
+    }
+
+    /// <summary>Textos de documento: el diseno por control les aplica distinto que a las cajas de captura.</summary>
+    private static string StyleKindClass(FormControlType type)
+        => type is FormControlType.Paragraph or FormControlType.Literal or FormControlType.Heading ? "fs-k-text" : "";
 
     private RenderFragment RenderQuestion(FormQuestionDto q, bool forceFullWidth = false) => __builder =>
     {
@@ -1138,7 +1155,7 @@ else
            un objeto puntual (p.ej. .field-total { font-weight:800 }). El diseno POR CONTROL (StyleJson,
            saneado en FormFieldStyle) agrega clases bandera + variables CSS; sin estilo no agrega nada. *@
         var fieldStyle = Ecorex.Application.Forms.FormFieldStyle.Parse(q.StyleJson);
-        <div class="@(forceFullWidth ? "col-12" : string.IsNullOrWhiteSpace(q.GridCol) ? "col-12" : q.GridCol) field-@q.FieldCode @fieldStyle.CssClasses()"
+        <div class="@(forceFullWidth ? "col-12" : string.IsNullOrWhiteSpace(q.GridCol) ? "col-12" : q.GridCol) field-@q.FieldCode @fieldStyle.CssClasses() @(fieldStyle.IsEmpty ? "" : StyleKindClass(q.ControlType))"
              style="@(fieldStyle.IsEmpty ? null : fieldStyle.InlineStyle())">
             @switch (q.ControlType)
             {

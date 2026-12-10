@@ -260,7 +260,7 @@ public sealed class MarketingService : IMarketingService
                             select a).ToListAsync(ct);
         var pubs = await ListarPublicacionesCoreAsync(_db.MarketingPublications.AsNoTracking().Where(x => x.PostId == id), ct);
         var eventos = await _db.MarketingPostEvents.AsNoTracking().Where(e => e.PostId == id)
-            .OrderByDescending(e => e.CreatedAt).Take(100)
+            .OrderByDescending(e => e.CreatedAt).ThenByDescending(e => e.Id).Take(100)
             .Select(e => new MarketingEventDto(e.CreatedAt, e.Tipo, e.Detalle, e.ActorNombre)).ToListAsync(ct);
         return new MarketingPostDetailDto(p.Id, p.Titulo, p.Texto, p.Hashtags, p.Enlace, p.Status, p.CampaignId,
             p.ResponsableUserId, p.ResponsableNombre, p.FechaObjetivo, p.ColorFondo, p.PublicadoAt, p.CreatedByName,
@@ -578,7 +578,8 @@ public sealed class MarketingService : IMarketingService
 
     private async Task<List<MarketingPublicationDto>> ListarPublicacionesCoreAsync(IQueryable<MarketingPublication> q, CancellationToken ct)
     {
-        var pubs = await q.OrderByDescending(x => x.ScheduledAtUtc).Take(500).ToListAsync(ct);
+        var pubs = await q.OrderByDescending(x => x.ScheduledAtUtc).ThenByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id)
+            .Take(500).ToListAsync(ct);
         if (pubs.Count == 0) { return new List<MarketingPublicationDto>(); }
         var postIds = pubs.Select(x => x.PostId).Distinct().ToList();
         var posts = await _db.MarketingPosts.AsNoTracking()

@@ -80,14 +80,16 @@ public sealed class MarketingPublishService : IMarketingPublishService
         }
         if (colgadas.Count > 0) { await SaveAsync(ct); }
 
-        // 2) Vencidas, en orden de fecha (las de paginas pausadas esperan).
+        // 2) Vencidas, en orden de fecha (las de paginas pausadas esperan). Si empatan sale primero la que se creo
+        // antes; Id no sirve de primer desempate porque SQL Server ordena los Guid distinto y pierde el orden v7.
         var pausadas = _db.MarketingMetaConnections.Where(c => c.PausedAtUtc != null).Select(c => c.Id);
         var pausadasTt = _db.MarketingTikTokConnections.Where(c => c.PausedAtUtc != null).Select(c => c.Id);
         var ids = await _db.MarketingPublications.AsNoTracking()
             .Where(x => x.Status == MarketingPublicationStatus.Programada && x.ScheduledAtUtc <= nowUtc
                 && (x.MetaConnectionId == null || !pausadas.Contains(x.MetaConnectionId.Value))
                 && (x.TikTokConnectionId == null || !pausadasTt.Contains(x.TikTokConnectionId.Value)))
-            .OrderBy(x => x.ScheduledAtUtc).Select(x => x.Id).Take(BatchCap).ToListAsync(ct);
+            .OrderBy(x => x.ScheduledAtUtc).ThenBy(x => x.CreatedAt).ThenBy(x => x.Id)
+            .Select(x => x.Id).Take(BatchCap).ToListAsync(ct);
         foreach (var id in ids)
         {
             if (ct.IsCancellationRequested) { break; }

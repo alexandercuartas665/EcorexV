@@ -1,0 +1,67 @@
+@* Nuevo Contenedor de tipo Historico. El tipo Normal se crea donde siempre: en Contenedor de datos. *@
+@using Ecorex.Application.Historicos
+@using Ecorex.Domain.Enums
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+
+<div class="mt-modal-bg">
+    <div class="mt-dlg md">
+        <div class="mt-dlg-head">
+            <div><h3>Nuevo Contenedor de datos</h3><p>Es el mismo Contenedor de ECOREX, con un tipo m&aacute;s: Hist&oacute;rico.</p></div>
+            <button class="mt-dlg-x" title="Cerrar" @onclick="OnCerrar">&times;</button>
+        </div>
+        <div class="mt-dlg-body">
+            @if (_error is not null) { <div class="note mal">@MttoSvg.I("alert")<span>@_error</span></div> }
+            <div class="fld"><label>Nombre</label><input class="mt-in" placeholder="Por ejemplo: Ventas de repuestos" maxlength="150" @bind="_nombre" @bind:event="oninput" /></div>
+            <div class="tipos">
+                <label class="tipo on"><input type="radio" name="hn-t" checked /><span><b>Hist&oacute;rico</b><small>Millones de registros con fecha. Se carga por partes desde un archivo o una conexi&oacute;n.</small></span></label>
+                <a class="tipo" href="/contenedor-datos" style="text-decoration:none;color:inherit;"><span><b>Normal</b><small>Listas y datos que cambian. Se crea en Contenedor de datos, como siempre.</small></span></a>
+            </div>
+            <div class="hi-w">
+                <table class="cd-grid hi-c">
+                    <thead><tr><th>Columna</th><th>Guarda</th><th>Para qu&eacute; sirve</th></tr></thead>
+                    <tbody>
+                        @foreach (var p in HistoricoPapeles.Todos)
+                        {
+                            <tr>
+                                <td><b>@p.Nombre</b></td>
+                                <td>@(p.Tipo switch { DataContainerColumnType.Date => "Fecha", DataContainerColumnType.Text => "Texto", _ => "N\u00famero" })</td>
+                                <td>
+                                    @if (p.Ayuda.Length > 0) { <span class="mt-pill t-blue">@p.Ayuda</span> }
+                                    else if (p.Obligatorio) { <span class="mt-pill t-slate">Obligatoria</span> }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="mt-dlg-foot">
+            <span class="sp"></span>
+            <button class="mt-btn" @onclick="OnCerrar">Cancelar</button>
+            <button class="mt-btn mt-btn-primary" disabled="@(_ocupado || string.IsNullOrWhiteSpace(_nombre))" @onclick="CrearAsync">@MttoSvg.I("check")Crear Contenedor</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PronosticoRunner Runner { get; set; } = default!;
+    [Parameter] public EventCallback OnCerrar { get; set; }
+    [Parameter] public EventCallback<Guid> OnCreado { get; set; }
+
+    private string _nombre = "";
+    private string? _error;
+    private bool _ocupado;
+
+    private async Task CrearAsync()
+    {
+        if (_ocupado) { return; }
+        _ocupado = true;
+        try
+        {
+            var r = await Runner.Hist(s => s.CrearAsync(_nombre, Runner.UserId));
+            if (r.Ok) { await OnCreado.InvokeAsync(r.Id!.Value); }
+            else { _error = r.Mensaje; }
+        }
+        finally { _ocupado = false; }
+    }
+}

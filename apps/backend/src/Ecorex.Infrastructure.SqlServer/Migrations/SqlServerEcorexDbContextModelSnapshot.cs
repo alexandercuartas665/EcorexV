@@ -6512,6 +6512,14 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("tenant_id");
 
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("Normal")
+                        .HasColumnName("tipo");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("datetimeoffset")
                         .HasColumnName("updated_at");
@@ -11000,6 +11008,311 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasName("pk_google_auth_configs");
 
                     b.ToTable("google_auth_configs", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.HistoricoCarga", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<long>("Choques")
+                        .HasColumnType("bigint")
+                        .HasColumnName("choques");
+
+                    b.Property<Guid>("ContainerId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("container_id");
+
+                    b.Property<long>("Corregidos")
+                        .HasColumnType("bigint")
+                        .HasColumnName("corregidos");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateOnly?>("Desde")
+                        .HasColumnType("date")
+                        .HasColumnName("desde");
+
+                    b.Property<string>("Detalle")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("detalle");
+
+                    b.Property<long>("Eliminados")
+                        .HasColumnType("bigint")
+                        .HasColumnName("eliminados");
+
+                    b.Property<string>("Equipo")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)")
+                        .HasColumnName("equipo");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("estado");
+
+                    b.Property<long>("Fuera")
+                        .HasColumnType("bigint")
+                        .HasColumnName("fuera");
+
+                    b.Property<DateOnly?>("Hasta")
+                        .HasColumnType("date")
+                        .HasColumnName("hasta");
+
+                    b.Property<DateTimeOffset?>("LatidoAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("latido_at");
+
+                    b.Property<long>("Leidos")
+                        .HasColumnType("bigint")
+                        .HasColumnName("leidos");
+
+                    b.Property<string>("MapeoJson")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("mapeo_json");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)")
+                        .HasColumnName("nombre");
+
+                    b.Property<long>("Nuevos")
+                        .HasColumnType("bigint")
+                        .HasColumnName("nuevos");
+
+                    b.Property<string>("Origen")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("origen");
+
+                    b.Property<int>("PartesListas")
+                        .HasColumnType("int")
+                        .HasColumnName("partes_listas");
+
+                    b.Property<int>("PartesTotal")
+                        .HasColumnType("int")
+                        .HasColumnName("partes_total");
+
+                    b.Property<long>("Rechazados")
+                        .HasColumnType("bigint")
+                        .HasColumnName("rechazados");
+
+                    b.Property<long>("Repetidos")
+                        .HasColumnType("bigint")
+                        .HasColumnName("repetidos");
+
+                    b.Property<string>("RevisionJson")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("revision_json");
+
+                    b.Property<string>("Ruta")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("ruta");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("TerminadaAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("terminada_at");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_historico_cargas");
+
+                    b.HasIndex("ContainerId")
+                        .HasDatabaseName("ix_historico_cargas_container_id");
+
+                    b.HasIndex("Estado", "Equipo")
+                        .HasDatabaseName("ix_historico_cargas_estado_equipo");
+
+                    b.HasIndex("TenantId", "ContainerId", "CreatedAt")
+                        .HasDatabaseName("ix_historico_cargas_tenant_id_container_id_created_at");
+
+                    b.ToTable("historico_cargas", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.HistoricoContenedor", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ColumnasJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("columnas_json");
+
+                    b.Property<Guid>("ContainerId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("container_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateOnly?>("Desde")
+                        .HasColumnType("date")
+                        .HasColumnName("desde");
+
+                    b.Property<DateOnly?>("Hasta")
+                        .HasColumnType("date")
+                        .HasColumnName("hasta");
+
+                    b.Property<long>("Registros")
+                        .HasColumnType("bigint")
+                        .HasColumnName("registros");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<long>("Tope")
+                        .HasColumnType("bigint")
+                        .HasColumnName("tope");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_historico_contenedores");
+
+                    b.HasIndex("ContainerId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_historico_contenedores_container_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_historico_contenedores_tenant_id");
+
+                    b.ToTable("historico_contenedores", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.HistoricoRegistro", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Articulo")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)")
+                        .HasColumnName("articulo");
+
+                    b.Property<string>("Bodega")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)")
+                        .HasColumnName("bodega");
+
+                    b.Property<decimal>("Cantidad")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("cantidad");
+
+                    b.Property<Guid>("CargaId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("carga_id");
+
+                    b.Property<byte[]>("Clave")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("varbinary(16)")
+                        .HasColumnName("clave");
+
+                    b.Property<string>("Cliente")
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)")
+                        .HasColumnName("cliente");
+
+                    b.Property<Guid>("ContainerId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("container_id");
+
+                    b.Property<decimal?>("Costo")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("costo");
+
+                    b.Property<int?>("DiasEntrega")
+                        .HasColumnType("int")
+                        .HasColumnName("dias_entrega");
+
+                    b.Property<string>("Documento")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("documento");
+
+                    b.Property<string>("ExtrasJson")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("extras_json");
+
+                    b.Property<DateOnly>("Fecha")
+                        .HasColumnType("date")
+                        .HasColumnName("fecha");
+
+                    b.Property<decimal?>("Precio")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("precio");
+
+                    b.Property<string>("Proveedor")
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)")
+                        .HasColumnName("proveedor");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_historico_registros");
+
+                    b.HasIndex("Clave", "ContainerId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_historico_registros_clave_container_id");
+
+                    b.HasIndex("ContainerId", "Fecha")
+                        .HasDatabaseName("ix_historico_registros_container_id_fecha");
+
+                    b.HasIndex("ContainerId", "Articulo", "Fecha")
+                        .HasDatabaseName("ix_historico_registros_container_id_articulo_fecha");
+
+                    b.ToTable("historico_registros", (string)null);
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.ImportProcess", b =>
@@ -26342,6 +26655,40 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasConstraintName("fk_form_tokens_form_definitions_definition_id");
 
                     b.Navigation("Definition");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.HistoricoCarga", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.DataContainer", "Container")
+                        .WithMany()
+                        .HasForeignKey("ContainerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_historico_cargas_data_containers_container_id");
+
+                    b.Navigation("Container");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.HistoricoContenedor", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.DataContainer", "Container")
+                        .WithMany()
+                        .HasForeignKey("ContainerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_historico_contenedores_data_containers_container_id");
+
+                    b.Navigation("Container");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.HistoricoRegistro", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.DataContainer", null)
+                        .WithMany()
+                        .HasForeignKey("ContainerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_historico_registros_data_containers_container_id");
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.ImportProcess", b =>

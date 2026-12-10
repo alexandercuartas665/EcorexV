@@ -71,6 +71,11 @@ public interface IApplicationDbContext
     DbSet<MttoProgramacion> MttoProgramaciones => throw new NotSupportedException();
     DbSet<MttoActividad> MttoActividades => throw new NotSupportedException();
     DbSet<MttoMovimiento> MttoMovimientos => throw new NotSupportedException();
+
+    // ADR-0232: Historico de gran volumen del Contenedor (Pronosticos).
+    DbSet<HistoricoContenedor> HistoricoContenedores => throw new NotSupportedException();
+    DbSet<HistoricoRegistro> HistoricoRegistros => throw new NotSupportedException();
+    DbSet<HistoricoCarga> HistoricoCargas => throw new NotSupportedException();
     DbSet<CursoPregunta> CursoPreguntas => throw new NotSupportedException();
     DbSet<CursoIntento> CursoIntentos => throw new NotSupportedException();
     // ADR-0217: modulo Marketing - Estudio de contenido.

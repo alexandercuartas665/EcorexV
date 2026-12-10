@@ -2,6 +2,23 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-10 - rama feat/pronosticos - Pronosticos, ola 1: Historicos de gran volumen
+
+- **Agentes**: ECOREX.pronosticos. ADR-0232. Migracion dual aditiva AddHistoricoGranVolumen. Sin desplegar.
+- **Pedido (usuario)**: tablas de varios millones de registros para los pronosticos y que nada se corte sin avisar.
+- **Hecho**: tipo de Contenedor "Historico" (una fila tipada por venta en vez de una por celda); carga por partes de
+  50.000 que se revisa antes de guardar y repite solo la parte que falla; recarga sin duplicar (identidad por factura y
+  linea); corregir un periodo avisando cuantos registros se borrarian; carga diaria con los conectores que ya existen.
+  Los topes de 100.000 (agente) y 200.000 (tabla derivada) ya se avisan. Menu Pronosticos > Historicos.
+- **Defecto hallado y corregido**: el indice unico empezaba por container_id y, sin estadisticas, PostgreSQL leia todo el
+  contenedor por cada fila (10 min 56 s para 120.000 lineas). Ahora empieza por la clave.
+- **Pruebas**: Application 2437, Domain 35, SuperAdmin 418, integracion PG 572, Historico en SQL Server 8; build y formato OK. 5.000.000 de ventas en cada motor, dos veces:
+  PostgreSQL 13 min 8 s y 20 min 15 s; SQL Server 13 min 30 s y 6 min 13 s; la segunda vez, 0 nuevos. Pantalla
+  probada en la empresa de demostracion (puerto 5294, base compartida): carga, recarga, correccion, celular y oscuro.
+- **Limites**: el tope de 12 millones es una regla de ejemplo; falta ver la carga diaria con una conexion real; los
+  resumenes por dia, semana y mes son la ola 2.
+- **Siguiente**: validacion del usuario y ola 2.
+
 ## 2026-12-10 - v0.16.471 - Diseno en textos, botones, filas y secciones de los formularios
 
 - **Agentes**: ECOREX.desarrollo. Rama feat/form-estilos-textos-filas (118c6312). Migracion dual aditiva AddFormContainerStyle.

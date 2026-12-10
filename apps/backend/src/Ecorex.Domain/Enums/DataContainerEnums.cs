@@ -1,5 +1,14 @@
 namespace Ecorex.Domain.Enums;
 
+/// <summary>Como guarda sus registros una tabla del Contenedor (ADR-0232).</summary>
+public enum DataContainerTipo
+{
+    /// <summary>Celda por celda (EAV): catalogos y tablas que se editan a mano.</summary>
+    Normal,
+    /// <summary>Un registro por venta, con fecha: para millones de filas. Se carga, no se edita.</summary>
+    Historico
+}
+
 /// <summary>
 /// Tipo de un campo (columna) de un Contenedor de datos (modulo Contenedor de datos). Portado del
 /// DataColumnType del hermano CUBOT.redmanager y ampliado con <see cref="Submodel"/> para soportar

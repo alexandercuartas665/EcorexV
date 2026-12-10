@@ -413,6 +413,10 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<MttoProgramacion> MttoProgramaciones => Set<MttoProgramacion>();
     public DbSet<MttoActividad> MttoActividades => Set<MttoActividad>();
     public DbSet<MttoMovimiento> MttoMovimientos => Set<MttoMovimiento>();
+    // ADR-0232: Historico de gran volumen.
+    public DbSet<HistoricoContenedor> HistoricoContenedores => Set<HistoricoContenedor>();
+    public DbSet<HistoricoRegistro> HistoricoRegistros => Set<HistoricoRegistro>();
+    public DbSet<HistoricoCarga> HistoricoCargas => Set<HistoricoCarga>();
     public DbSet<CursoPregunta> CursoPreguntas => Set<CursoPregunta>();
     public DbSet<CursoIntento> CursoIntentos => Set<CursoIntento>();
     // ADR-0217: modulo Marketing - Estudio de contenido.
@@ -3796,6 +3800,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
         {
             b.Property(x => x.Name).HasMaxLength(200).IsRequired();
             b.Property(x => x.Description).HasMaxLength(1000);
+            b.Property(x => x.Tipo).HasConversion<string>().HasMaxLength(20).HasDefaultValue(DataContainerTipo.Normal);
             // Tabla -> contenedor (modelo): borrar el contenedor borra sus tablas.
             b.HasOne(x => x.Model).WithMany(x => x.Tables)
                 .HasForeignKey(x => x.ModelId).OnDelete(DeleteBehavior.Cascade);
@@ -4471,6 +4476,48 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.HasOne(x => x.Equipo).WithMany().HasForeignKey(x => x.EquipoId).OnDelete(DeleteBehavior.Cascade);
         });
 
+        // ADR-0232: Historico de gran volumen (Pronosticos). El registro no tiene FK a la carga (sobrevive a ella) y
+        // solo se escribe en bloque (IHistoricoStore). Todo vive y muere con su tabla (Cascade).
+        modelBuilder.Entity<HistoricoContenedor>(b =>
+        {
+            b.Property(x => x.ColumnasJson).HasColumnType(jsonColumnType).IsRequired();
+            b.HasIndex(x => x.ContainerId).IsUnique();
+            b.HasIndex(x => x.TenantId);
+            b.HasOne(x => x.Container).WithMany().HasForeignKey(x => x.ContainerId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<HistoricoRegistro>(b =>
+        {
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedOnAdd();
+            b.Property(x => x.Clave).HasMaxLength(16).IsRequired();
+            b.Property(x => x.Documento).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Articulo).HasMaxLength(120).IsRequired();
+            b.Property(x => x.Bodega).HasMaxLength(80);
+            b.Property(x => x.Cliente).HasMaxLength(160);
+            b.Property(x => x.Proveedor).HasMaxLength(160);
+            b.Property(x => x.Cantidad).HasPrecision(18, 4);
+            b.Property(x => x.Precio).HasPrecision(18, 4);
+            b.Property(x => x.Costo).HasPrecision(18, 4);
+            // El contenedor ya es de un solo tenant: va primero y asi el mismo indice sirve a la FK.
+            b.HasIndex(x => new { x.Clave, x.ContainerId }).IsUnique();
+            b.HasIndex(x => new { x.ContainerId, x.Articulo, x.Fecha });
+            b.HasIndex(x => new { x.ContainerId, x.Fecha });
+            b.HasOne<DataContainer>().WithMany().HasForeignKey(x => x.ContainerId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<HistoricoCarga>(b =>
+        {
+            b.Property(x => x.Origen).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Nombre).HasMaxLength(260).IsRequired();
+            b.Property(x => x.Ruta).HasMaxLength(500);
+            b.Property(x => x.Equipo).HasMaxLength(120);
+            b.Property(x => x.MapeoJson).HasColumnType(jsonColumnType);
+            b.Property(x => x.RevisionJson).HasColumnType(jsonColumnType);
+            b.Property(x => x.Detalle).HasMaxLength(1000);
+            b.HasIndex(x => new { x.TenantId, x.ContainerId, x.CreatedAt });
+            b.HasIndex(x => new { x.Estado, x.Equipo });
+            b.HasOne(x => x.Container).WithMany().HasForeignKey(x => x.ContainerId).OnDelete(DeleteBehavior.Cascade);
+        });
         // ADR-0217: Marketing - Estudio de contenido. Pieza = agregado (borrado logico + Version); sus medios
         // y publicaciones viven con ella (Cascade). El medio de biblioteca no se borra fisicamente (Restrict).
         modelBuilder.Entity<MarketingCampaign>(b =>

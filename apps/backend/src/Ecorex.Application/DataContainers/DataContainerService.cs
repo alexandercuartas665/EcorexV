@@ -458,6 +458,7 @@ public sealed class DataContainerService : IDataContainerService
         if (_tenantContext.TenantId is not Guid tenantId) { return null; }
         var container = await _db.DataContainers.FirstOrDefaultAsync(c => c.Id == req.ContainerId, ct);
         if (container is null) { return null; }
+        if (container.Tipo == DataContainerTipo.Historico) { throw new InvalidOperationException(Historicos.HistoricoGuarda.Mensaje); }
 
         // Clasificar columnas: las que guardan celda (escalares + Reference) y las de relacion N:N.
         var cols = await _db.DataContainerColumns.AsNoTracking()
@@ -577,6 +578,7 @@ public sealed class DataContainerService : IDataContainerService
 
     public async Task<int> ClearRowsAsync(Guid containerId, Guid actorUserId, CancellationToken ct = default)
     {
+        await Historicos.HistoricoGuarda.ExigirNormalAsync(_db, containerId, ct);
         var rowIds = await _db.DataContainerRows
             .Where(r => r.ContainerId == containerId).Select(r => r.Id).ToListAsync(ct);
         if (rowIds.Count == 0) { return 0; }
@@ -606,6 +608,10 @@ public sealed class DataContainerService : IDataContainerService
         if (container is null)
         {
             return new DataImportResult(false, 0, 0, new[] { "Modelo no encontrado." });
+        }
+        if (container.Tipo == DataContainerTipo.Historico)
+        {
+            return new DataImportResult(false, 0, 0, new[] { Historicos.HistoricoGuarda.Mensaje });
         }
         // Solo columnas ESCALARES participan del Excel (las de tipo Submodel se excluyen).
         var columns = await _db.DataContainerColumns.AsNoTracking()
@@ -828,6 +834,16 @@ public sealed class DataContainerService : IDataContainerService
         if (toRemove.Count > 0)
         {
             var removeIds = toRemove.Select(cc => cc.Id).ToList();
+            if (entity.Tipo == DataContainerTipo.Historico)
+            {
+                // ADR-0232: las columnas con papel (fecha, articulo, cantidad...) son las que lee el motor de pronosticos.
+                var papeles = await _db.HistoricoContenedores.Where(h => h.ContainerId == entity.Id).Select(h => h.ColumnasJson).FirstOrDefaultAsync(ct) ?? "";
+                var fija = toRemove.FirstOrDefault(cc => papeles.Contains(cc.Id.ToString(), StringComparison.OrdinalIgnoreCase));
+                if (fija is not null)
+                {
+                    throw new InvalidOperationException($"La columna '{fija.Name}' es propia del Hist\u00f3rico y no se puede quitar. Si quieres, c\u00e1mbiale el nombre.");
+                }
+            }
             var hasCells = await _db.DataContainerCells.AnyAsync(cell => removeIds.Contains(cell.ColumnId), ct);
             if (hasCells)
             {

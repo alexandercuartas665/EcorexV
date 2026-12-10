@@ -351,6 +351,12 @@ if (!disableWorkers || string.Equals(
 {
     builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.MarketingPublishWorker>();
 }
+// ADR-0232: cargas de los Historicos. Igual que el anterior, en DESARROLLO se enciende solo con su propia variable.
+if (!disableWorkers || string.Equals(
+    Environment.GetEnvironmentVariable("ECOREX_ENABLE_HISTORICOS_WORKER"), "true", StringComparison.OrdinalIgnoreCase))
+{
+    builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.HistoricoCargaWorker>();
+}
 // Tunel de desarrollo real (cloudflared); reemplaza el no-op de Application.
 builder.Services.AddSingleton<Ecorex.Application.Tenancy.IDevTunnel, Ecorex.SuperAdmin.RealTime.CloudflaredTunnel>();
 // Gate por circuito que serializa el acceso al DbContext desde todos los DynamicFormRenderer del
@@ -463,6 +469,7 @@ if (!app.Environment.IsDevelopment())
         await seeder.EnsureFormacionMenuItemAsync();
         // ADR-0225: seccion "Mantenimientos" (Equipos + Configuracion) en todas las vistas de menu.
         await seeder.EnsureMantenimientosMenuAsync();
+        await seeder.EnsurePronosticosMenuAsync();
         await seeder.EnsureMarketingMenuItemAsync();
         // Plantilla "Orden de compra" (grupo Compras) una vez por tenant (ADR-0189). Idempotente.
         await seeder.EnsureOrdenCompraTemplateAsync();
@@ -645,6 +652,8 @@ else
     await seeder.EnsureFormacionMenuItemAsync();
     // ADR-0225: seccion "Mantenimientos" (Equipos + Configuracion) en todas las vistas de menu.
     await seeder.EnsureMantenimientosMenuAsync();
+    // ADR-0232: seccion "Pronosticos" (Historicos).
+    await seeder.EnsurePronosticosMenuAsync();
     // ADR-0217: item "Estudio de contenido" (ruta marketing) debajo de "Cargador de contactos".
     await seeder.EnsureMarketingMenuItemAsync();
     // Plantilla "Orden de compra" (grupo Compras) una vez por tenant (ADR-0189). Idempotente.

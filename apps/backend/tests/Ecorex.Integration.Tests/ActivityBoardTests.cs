@@ -492,7 +492,126 @@ public abstract class ActivityBoardTestsBase
         }
     }
 
+    // Mover una tarea creada por error en un tablero equivocado: pasa con sus subtareas, conserva numero y
+    // estado, y los campos que el destino no tiene quedan escritos en la bitacora.
+    [Fact]
+    public async Task MoveTaskToBoard_CarriesSubtasks_AndLogsFieldsMissingInTarget()
+    {
+        var seed = await SeedTenantAsync("Boards MoverTablero");
+        await using var ctx = _fixture.CreateContext(seed.TenantId);
+        var service = BuildBoardService(ctx, new TestTenantContext(seed.TenantId, seed.PlatformUserId));
+        var (from, fromCols) = await CreateBoardAsync(ctx, service, seed, "Origen");
+        var (to, toCols) = await CreateBoardAsync(ctx, service, seed, "Destino");
+
+        // "comun" existe en ambos tableros; "solo_origen" no existe en el destino.
+        ctx.TaskFieldDefinitions.AddRange(
+            new TaskFieldDefinition { TenantId = seed.TenantId, BoardId = from, FieldKey = "comun", Label = "Campo comun" },
+            new TaskFieldDefinition { TenantId = seed.TenantId, BoardId = from, FieldKey = "solo_origen", Label = "Solo origen" },
+            new TaskFieldDefinition { TenantId = seed.TenantId, BoardId = to, FieldKey = "comun", Label = "Campo comun" });
+        await ctx.SaveChangesAsync();
+
+        var task = await QuickAsync(service, seed, from, fromCols[0].Id, "Mal ubicada");
+        var openSub = await QuickAsync(service, seed, from, fromCols[0].Id, "Sub abierta");
+        var doneSub = await QuickAsync(service, seed, from, fromCols[0].Id, "Sub terminada");
+        var elsewhere = await QuickAsync(service, seed, to, toCols[1].Id, "Hija en otro tablero");
+        var outsider = await QuickAsync(service, seed, from, fromCols[0].Id, "Ajena");
+        (await ctx.TaskItems.FirstAsync(t => t.Id == task.Id)).CustomFieldsJson = "{\"comun\":\"A\",\"solo_origen\":\"Valor B\"}";
+        (await ctx.TaskItems.FirstAsync(t => t.Id == openSub.Id)).ParentId = task.Id;
+        var doneRow = await ctx.TaskItems.FirstAsync(t => t.Id == doneSub.Id);
+        doneRow.ParentId = task.Id;
+        doneRow.Status = TaskItemStatus.Done;
+        (await ctx.TaskItems.FirstAsync(t => t.Id == elsewhere.Id)).ParentId = task.Id;
+        await ctx.SaveChangesAsync();
+
+        // Opciones: solo el destino, sin columnas de cierre, con el campo que se pierde y 2 subtareas.
+        var options = (await service.GetMoveBoardOptionsAsync(task.Id, seed.PlatformUserId)).Value!;
+        var target = Assert.Single(options.Targets);
+        Assert.Equal(to, target.BoardId);
+        Assert.DoesNotContain(target.Columns, c => c.Id == toCols.Single(x => x.IsDone).Id);
+        Assert.Equal(new[] { "Solo origen" }, target.FieldsLost.ToArray());
+        Assert.Equal(2, options.SubtaskCount);
+        Assert.False(options.FlowRunning);
+
+        var moved = await service.MoveTaskToBoardAsync(task.Id, to, toCols[1].Id, seed.PlatformUserId, "Tester");
+        Assert.True(moved.IsOk, moved.Error);
+
+        await using var check = _fixture.CreateContext(seed.TenantId);
+        var rows = await check.TaskItems.AsNoTracking().ToDictionaryAsync(t => t.Id);
+        Assert.Equal((to, toCols[1].Id), (rows[task.Id].BoardId!.Value, rows[task.Id].ColumnId!.Value));
+        Assert.Equal(task.Number, rows[task.Id].Number);
+        Assert.Equal(task.Status, rows[task.Id].Status);
+        Assert.NotNull(rows[task.Id].ColumnEnteredAt);
+        Assert.Equal((to, toCols[1].Id), (rows[openSub.Id].BoardId!.Value, rows[openSub.Id].ColumnId!.Value));
+        Assert.Equal((to, toCols.Single(c => c.IsDone).Id), (rows[doneSub.Id].BoardId!.Value, rows[doneSub.Id].ColumnId!.Value));
+        Assert.Equal((from, fromCols[0].Id), (rows[outsider.Id].BoardId!.Value, rows[outsider.Id].ColumnId!.Value));
+        // Quedan al final de la columna, sin chocar con la que ya estaba.
+        Assert.True(rows[task.Id].BoardSortOrder > rows[elsewhere.Id].BoardSortOrder);
+        Assert.True(rows[openSub.Id].BoardSortOrder > rows[task.Id].BoardSortOrder);
+
+        var log = await check.TaskItemActivities.AsNoTracking()
+            .Where(a => a.TaskItemId == task.Id).Select(a => a.Text).ToListAsync();
+        var entry = Assert.Single(log, t => t.StartsWith("movio la tarea del tablero 'Origen'"));
+        Assert.Contains("al tablero 'Destino'", entry);
+        Assert.Contains("Solo origen: Valor B", entry);
+        Assert.DoesNotContain("Campo comun", entry);
+    }
+
+    [Fact]
+    public async Task MoveTaskToBoard_RejectsInvalidDestinations()
+    {
+        var seed = await SeedTenantAsync("Boards MoverTablero Reglas");
+        var other = await SeedTenantAsync("Boards MoverTablero Ajeno");
+        await using var ctx = _fixture.CreateContext(seed.TenantId);
+        var service = BuildBoardService(ctx, new TestTenantContext(seed.TenantId, seed.PlatformUserId));
+        var (from, fromCols) = await CreateBoardAsync(ctx, service, seed, "Origen");
+        var (to, toCols) = await CreateBoardAsync(ctx, service, seed, "Destino");
+        var task = await QuickAsync(service, seed, from, fromCols[0].Id, "Tarea");
+
+        // Tablero restringido a OTRO usuario: no se ofrece ni se acepta; Admin si puede.
+        var hidden = (await service.CreateBoardAsync(
+            new CreateActivityBoardRequest("Oculto", AllowedUserIds: new[] { seed.SecondUserId }),
+            seed.PlatformUserId, "Tester")).Value!.Id;
+        // Tablero de OTRO tenant: invisible por el filtro global.
+        Guid foreign;
+        await using (var otherCtx = _fixture.CreateContext(other.TenantId))
+        {
+            foreign = (await CreateBoardAsync(otherCtx,
+                BuildBoardService(otherCtx, new TestTenantContext(other.TenantId, other.PlatformUserId)), other, "Ajeno")).Id;
+        }
+
+        async Task<TaskCoreStatus> MoveAsync(Guid boardId, Guid? columnId)
+            => (await service.MoveTaskToBoardAsync(task.Id, boardId, columnId, seed.PlatformUserId, "Tester")).Status;
+
+        Assert.DoesNotContain((await service.GetMoveBoardOptionsAsync(task.Id, seed.PlatformUserId)).Value!.Targets, t => t.BoardId == hidden);
+        Assert.Equal(TaskCoreStatus.NotFound, await MoveAsync(hidden, null));
+        Assert.Equal(TaskCoreStatus.NotFound, await MoveAsync(foreign, null));
+        Assert.Equal(TaskCoreStatus.Invalid, await MoveAsync(from, null));
+        Assert.Equal(TaskCoreStatus.Invalid, await MoveAsync(to, fromCols[0].Id));
+        Assert.Equal(TaskCoreStatus.Invalid, await MoveAsync(to, toCols.Single(c => c.IsDone).Id));
+
+        var row = await ctx.TaskItems.FirstAsync(t => t.Id == task.Id);
+        row.Status = TaskItemStatus.Closed;
+        await ctx.SaveChangesAsync();
+        Assert.Equal(TaskCoreStatus.Invalid, await MoveAsync(to, null));
+        row.Status = TaskItemStatus.Active;
+        (await ctx.TenantUsers.FirstAsync(u => u.Id == seed.OwnerUserId)).TenantRole = TenantRole.Admin;
+        await ctx.SaveChangesAsync();
+        Assert.Equal(TaskCoreStatus.Ok, await MoveAsync(hidden, null));
+    }
+
     // ---- Helpers ----
+
+    private static async Task<(Guid Id, List<TaskBoardColumn> Columns)> CreateBoardAsync(
+        EcorexDbContext ctx, ActivityBoardService service, SeedData seed, string name)
+    {
+        var id = (await service.CreateBoardAsync(new CreateActivityBoardRequest(name), seed.PlatformUserId, "Tester")).Value!.Id;
+        return (id, await ctx.TaskBoardColumns.AsNoTracking()
+            .Where(c => c.BoardId == id).OrderBy(c => c.SortOrder).ToListAsync());
+    }
+
+    private static async Task<TaskItemSummaryDto> QuickAsync(ActivityBoardService service, SeedData seed, Guid boardId, Guid columnId, string title)
+        => (await service.QuickCreateTaskAsync(new QuickCreateTaskRequest(boardId, columnId, title),
+            seed.PlatformUserId, "Tester")).Value!.Item;
 
     private TaskBoardService BuildColumnService(EcorexDbContext ctx, ITenantContext tenantContext)
         => new(ctx, tenantContext, new AuditWriter(ctx), _fixture.CreateFactory(tenantContext.TenantId));

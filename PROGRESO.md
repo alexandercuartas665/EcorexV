@@ -2,6 +2,17 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-10 - v0.16.469 - Mover una tarea a otro tablero
+
+- **Agentes**: ECOREX.desarrollo. Rama feat/mover-tarea-de-tablero (5c6623c3). Sin migracion.
+- **Pedido (usuario)**: hay tareas creadas por error en el tablero equivocado y no habia como moverlas.
+- **Hecho**: tuerca en la cabecera del modal de la tarea con "Mover a otro tablero" (tablero + columna). La tarea conserva
+  numero, estado, historial, adjuntos y formularios; sus subtareas del mismo tablero van con ella.
+- **Reglas**: solo ofrece tableros que el usuario puede ver (validado tambien en el servidor) y columnas que no son de
+  cierre; no aplica a tareas cerradas o archivadas. Los campos que el destino no tiene quedan escritos en la bitacora.
+  Si la tarea tiene un flujo en marcha se avisa: al avanzar, el flujo puede devolverla a su tablero.
+- **Pruebas**: integracion PG 37 (2 nuevas), Application 2403, SuperAdmin 418; build Release y formato OK. Probado en la app local.
+
 ## 2026-12-09 - v0.16.468 - Completar datos (ADR-0230): tope real, "Sin datos" y etiquetas (rama fix/completar-datos-ajustes, d19595e8)
 
 - Agentes: sesion contactos (pedido del usuario tras la primera prueba real en prod, BITCODE: 5 empresas, 2 con

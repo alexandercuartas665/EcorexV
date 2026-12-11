@@ -34,6 +34,15 @@ public static class PronosticoFmt
 {
     public static readonly CultureInfo Co = CultureInfo.GetCultureInfo("es-CO");
 
+    /// <summary>La hora con la que se muestran las corridas.</summary>
+    public static readonly TimeZoneInfo Zona = ZonaDe("America/Bogota");
+
+    private static TimeZoneInfo ZonaDe(string id)
+    {
+        try { return TimeZoneInfo.FindSystemTimeZoneById(id); }
+        catch (TimeZoneNotFoundException) { return TimeZoneInfo.CreateCustomTimeZone(id, TimeSpan.FromHours(-5), id, id); }
+    }
+
     public static string N(long v) => v.ToString("#,##0", Co);
 
     /// <summary>"12 millones", "4,8 millones" o el numero tal cual.</summary>

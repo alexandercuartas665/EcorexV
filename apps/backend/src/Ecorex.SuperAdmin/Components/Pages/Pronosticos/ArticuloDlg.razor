@@ -1,0 +1,118 @@
+@* Un articulo: lo que vendio, lo que viene y como le fue a cada metodo. *@
+@using System.Globalization
+@using Ecorex.Application.Pronosticos
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+
+<div class="mt-modal-bg" @onclick="OnCerrar">
+    <div class="mt-dlg md" @onclick:stopPropagation="true">
+        <div class="mt-dlg-head">
+            <div><h3>@Fila.Articulo</h3><p><span class="mt-pill t-@Fila.Estado.Tono">@Fila.Estado.Texto</span></p></div>
+            <button class="mt-dlg-x" title="Cerrar" @onclick="OnCerrar">&times;</button>
+        </div>
+        <div class="mt-dlg-body">
+            @if (Fila.Aviso is { } av) { <div class="note avis">@MttoSvg.I("alert")<span>@av</span></div> }
+            <div class="ar-k">
+                <div><span>&Uacute;ltimos 12 meses</span><b>@ModeloFmt.Cant(Fila.Ultimos12)</b></div>
+                @if (Fila.Proximos12 is { } p) { <div><span>Pr&oacute;ximos 12 meses</span><b>@ModeloFmt.Cant(p)</b></div> }
+                @if (Fila.Existencias is { } x) { <div><span>Existencias@(Fila.EnCamino is > 0 ? " + en camino" : "")</span><b>@ModeloFmt.Cant(x)@(Fila.EnCamino is > 0 ? " + " + ModeloFmt.Cant(Fila.EnCamino) : "")</b></div> }
+                @if (Fila.Alcanza is { } a) { <div><span>Alcanza para</span><b>@ModeloFmt.Alcanza(a)</b></div> }
+            </div>
+            @if (Fila.Serie.Length > 0)
+            {
+                @Grafico
+                <div class="pm-leg" style="margin:4px 0 18px;"><span><i class="hist"></i>Vendido cada mes</span>@if (Fila.Pronostico.Length > 0) { <span><i style="background:@ModeloFmt.Color(Fila.Metodo)"></i>Pron&oacute;stico con @ModeloFmt.Corto(Fila.Metodo)</span> }</div>
+            }
+            @if (_notas is null) { <div class="muted">Cargando...</div> }
+            else if (_notas.Count > 0)
+            {
+                <div class="cs-h"><h4>C&oacute;mo le fue a cada m&eacute;todo</h4><span class="muted">Error al adivinar meses que ya pasaron</span></div>
+                <div class="me-l">
+                    @foreach (var n in _notas.OrderBy(n => n.Id == Fila.Metodo ? 0 : n.Error is null ? 2 : 1).ThenBy(n => n.Error))
+                    {
+                        <div class="me @(n.Id == Fila.Metodo ? "gana" : "") @(n.Error is null ? "no" : "")">
+                            <i style="background:@ModeloFmt.Fondo(n.Id)"></i>
+                            <div><b>@PronosticoMetodos.De(n.Id)?.Nombre@if (n.Id == Fila.Metodo) { <span class="mt-pill t-green" style="margin-left:8px;">El mejor</span> }</b><span>@n.Nota</span></div>
+                            <span class="ba">@if (n.Error is { } e) { <i style="width:@PronosticoFmt.Pct((long)Math.Min(e, 100), 100)%;background:@ModeloFmt.Color(n.Id)"></i> }</span>
+                            <em>@(n.Error is null ? "-" : ModeloFmt.Error(n.Error))</em>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PronosticoRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public Guid ModeloId { get; set; }
+    [Parameter, EditorRequired] public PronosticoFila Fila { get; set; } = default!;
+    [Parameter] public EventCallback OnCerrar { get; set; }
+
+    private IReadOnlyList<PronosticoMetodoNota>? _notas;
+
+    protected override async Task OnInitializedAsync()
+        => _notas = await Runner.En<IPronosticoService, IReadOnlyList<PronosticoMetodoNota>>(s => s.MetodosAsync(ModeloId, Fila.Articulo));
+
+    private const int Ancho = 820, Alto = 270, Izq = 46, Der = 12, Arr = 34, Aba = 26;
+
+    /// <summary>Los ultimos tres anios y lo que viene. Al pasar por un mes se ve su numero.</summary>
+    private RenderFragment Grafico => __builder =>
+    {
+        var h = Fila.Serie.TakeLast(36).ToArray();
+        var primero = Fila.Desde.AddMonths(Fila.Serie.Length - h.Length);
+        var todo = h.Concat(Fila.Pronostico).ToArray();
+        var (tope, marcas) = Escala(todo.Max());
+        var anchoMes = (Ancho - Izq - Der) / (double)Math.Max(1, todo.Length - 1);
+        double X(int i) => Izq + i * anchoMes;
+        double Y(double v) => Alto - Aba - Math.Max(0, v) / tope * (Alto - Arr - Aba);
+        string Linea(IEnumerable<double> v, int desde) => string.Join(' ', v.Select((z, i) => (i == 0 ? "M" : "L") + D(X(i + desde)) + " " + D(Y(z))));
+        var color = ModeloFmt.Color(Fila.Metodo);
+        var lim = h.Length - 1;
+        <svg class="gr-l" viewBox="0 0 @Ancho @Alto" role="img" aria-label="@("Ventas por mes y pron\u00f3stico")">
+            @if (Fila.Pronostico.Length > 0) { <rect class="fondo" x="@D(X(lim))" y="@Arr" width="@D(Ancho - Der - X(lim))" height="@(Alto - Arr - Aba)" /> }
+            @for (var j = 0; j <= marcas; j++)
+            {
+                var v = tope * j / marcas;
+                <line class="gl @(j == 0 ? "base" : "")" x1="@Izq" x2="@(Ancho - Der)" y1="@D(Y(v))" y2="@D(Y(v))" />
+                @Rotulo("ax", Izq - 7, Y(v) + 4, "end", Eje(v))
+            }
+            @for (var i = 0; i < todo.Length; i++)
+            {
+                var mes = primero.AddMonths(i);
+                @if (mes.Month is 1 or 7) { @Rotulo(mes.Month == 7 ? "ax fino" : "ax", X(i), Alto - 8, "middle", mes.Month == 1 ? mes.Year.ToString(CultureInfo.InvariantCulture) : "jul") }
+            }
+            <path class="hist" d="@Linea(h, 0)" />
+            @if (Fila.Pronostico.Length > 0) { <path class="fut" style="stroke:@color" d="@Linea(Fila.Pronostico.Prepend(h[lim]), lim)" /> }
+            @for (var i = 0; i < todo.Length; i++)
+            {
+                var cx = Math.Clamp(X(i), Izq + 66, Ancho - Der - 66);
+                <g class="hv">
+                    <rect class="hit" x="@D(X(i) - anchoMes / 2)" y="0" width="@D(anchoMes)" height="@(Alto - Aba)" />
+                    <line class="hair" x1="@D(X(i))" x2="@D(X(i))" y1="@Arr" y2="@(Alto - Aba)" />
+                    <circle class="pt" cx="@D(X(i))" cy="@D(Y(todo[i]))" r="4.5" style="fill:@(i > lim ? color : "var(--ink-2)")" />
+                    <rect class="caja-t" x="@D(cx - 66)" y="0" width="132" height="27" rx="8" />
+                    @Rotulo("tx n", cx, 18, "middle", $"{PronosticoFmt.Mes(primero.AddMonths(i))}: {ModeloFmt.Cant((decimal)Math.Round(todo[i], 1))}")
+                </g>
+            }
+        </svg>
+    };
+
+    /// <summary>Un texto del grafico (la etiqueta text de SVG choca con la de Razor).</summary>
+    private static MarkupString Rotulo(string clase, double x, double y, string ancla, string texto)
+        => new($"<text class=\"{clase}\" x=\"{D(x)}\" y=\"{D(y)}\" text-anchor=\"{ancla}\">{System.Net.WebUtility.HtmlEncode(texto)}</text>");
+
+    private static string D(double v) => ModeloFmt.D(v);
+
+    private static string Eje(double v) => v >= 1_000_000 ? (v / 1_000_000).ToString("0.#", PronosticoFmt.Co) + " M" : v >= 10_000 ? (v / 1000).ToString("0.#", PronosticoFmt.Co) + " mil" : v.ToString("#,##0.##", PronosticoFmt.Co);
+
+    /// <summary>Un tope redondo y cuantas marcas lleva: de 1, 2 o 5 por potencias de diez.</summary>
+    private static (double Tope, int Marcas) Escala(double max)
+    {
+        if (max <= 0) { return (1, 1); }
+        var bruto = max / 4;
+        var pot = Math.Pow(10, Math.Floor(Math.Log10(bruto)));
+        var paso = pot * (bruto / pot <= 1 ? 1 : bruto / pot <= 2 ? 2 : bruto / pot <= 5 ? 5 : 10);
+        var n = Math.Max(1, (int)Math.Ceiling(max / paso));
+        return (n * paso, n);
+    }
+}

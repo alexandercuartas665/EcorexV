@@ -1,0 +1,260 @@
+using Ecorex.Application.Common;
+using Ecorex.Application.Historicos;
+using Ecorex.Application.Scheduling;
+using Ecorex.Domain.Entities;
+using Ecorex.Domain.Enums;
+using Microsoft.EntityFrameworkCore;
+
+namespace Ecorex.Application.Pronosticos;
+
+/// <summary>Los modelos de pronostico: crearlos, calcularlos y ver sus resultados (ADR-0234).</summary>
+public sealed class PronosticoService(IApplicationDbContext db, ITenantContext tenant, IExistenciaService existencias, TimeProvider reloj) : IPronosticoService
+{
+    // ---- Modelos ----
+
+    public Task<IReadOnlyList<PronosticoModeloDto>> ListarAsync(CancellationToken ct = default) => LeerAsync(null, ct);
+
+    public async Task<PronosticoModeloDto?> ObtenerAsync(Guid id, CancellationToken ct = default) => (await LeerAsync(id, ct)).FirstOrDefault();
+
+    private async Task<IReadOnlyList<PronosticoModeloDto>> LeerAsync(Guid? soloEste, CancellationToken ct)
+    {
+        var modelos = await db.PronosticoModelos.AsNoTracking().Where(m => soloEste == null || m.Id == soloEste).OrderBy(m => m.CreatedAt).ToListAsync(ct);
+        if (modelos.Count == 0) { return []; }
+        var ids = modelos.Select(m => m.Id).ToList();
+        var tablas = modelos.Select(m => m.HistoricoId).Concat(modelos.Where(m => m.ExistenciaId != null).Select(m => m.ExistenciaId!.Value)).Distinct().ToList();
+        var nombres = await db.DataContainers.AsNoTracking().Where(c => tablas.Contains(c.Id)).ToDictionaryAsync(c => c.Id, c => c.Name, ct);
+        var vigentes = modelos.Where(m => m.CorridaVigenteId != null).Select(m => m.CorridaVigenteId!.Value).ToList();
+        var ultimas = await db.PronosticoCorridas.Where(c => ids.Contains(c.ModeloId)).GroupBy(c => c.ModeloId).Select(g => g.Max(c => c.Numero)).ToListAsync(ct);
+        var corridas = await CorridasAsync(db.PronosticoCorridas.Where(c => vigentes.Contains(c.Id) || (ids.Contains(c.ModeloId) && ultimas.Contains(c.Numero))), ct);
+
+        return modelos.Select(m => new PronosticoModeloDto(
+            m.Id, m.Nombre, m.Tipo, m.HistoricoId, nombres.GetValueOrDefault(m.HistoricoId), m.ExistenciaId, m.ExistenciaId is { } e ? nombres.GetValueOrDefault(e) : null,
+            PronosticoMetodos.Validos(m.Metodos.Split(',')), m.Anios, m.Oculto, m.Articulos, m.ComprarYaDias, m.PedirProntoDias, m.SobraDias,
+            PronosticoHorario.De(m.Cron), m.ProximaAt, m.EsperarCarga, m.AvisarA,
+            corridas.FirstOrDefault(c => c.Id == m.CorridaVigenteId), corridas.Where(c => c.ModeloId == m.Id).MaxBy(c => c.Numero))).ToList();
+    }
+
+    public async Task<PronosticoRespuesta> GuardarAsync(PronosticoModeloEdit e, CancellationToken ct = default)
+    {
+        var nombre = e.Nombre.Trim();
+        var metodos = PronosticoMetodos.Validos(e.Metodos);
+        if (nombre.Length == 0) { return PronosticoRespuesta.Mal("Ponle un nombre al modelo."); }
+        if (nombre.Length > 120) { return PronosticoRespuesta.Mal("El nombre es muy largo."); }
+        if (e.Tipo != PronosticoTipo.Inventario) { return PronosticoRespuesta.Mal("Por ahora solo se puede crear un modelo de inventario."); }
+        if (metodos.Count < 2) { return PronosticoRespuesta.Mal("Elige por lo menos dos m\u00e9todos, para poder compararlos."); }
+        if (e.Anios is < 1 or > 5) { return PronosticoRespuesta.Mal("Aprende con 1 a 5 a\u00f1os."); }
+        if (e.Oculto is < 3 or > 24) { return PronosticoRespuesta.Mal("Se esconden de 3 a 24 meses."); }
+        if (e.Articulos is < 1) { return PronosticoRespuesta.Mal("Escribe cu\u00e1ntos art\u00edculos calcular."); }
+        int[] dias = [.. new[] { e.ComprarYaDias, e.PedirProntoDias, e.SobraDias }.Where(d => d != null).Select(d => d!.Value)];
+        if (dias.Any(d => d is < 1 or > 365)) { return PronosticoRespuesta.Mal("Los d\u00edas de los avisos van de 1 a 365."); }
+        if (!dias.SequenceEqual(dias.Distinct().Order())) { return PronosticoRespuesta.Mal("Los d\u00edas de los avisos van de menor a mayor: primero comprar ya, luego pedir pronto y al final sobra."); }
+        if (e.HistoricoId is not { } h || !await db.HistoricoContenedores.AnyAsync(x => x.ContainerId == h, ct)) { return PronosticoRespuesta.Mal("Elige de d\u00f3nde salen las ventas."); }
+        if (e.ExistenciaId is { } x2 && !await db.ExistenciaContenedores.AnyAsync(x => x.ContainerId == x2, ct)) { return PronosticoRespuesta.Mal("Esas existencias ya no est\u00e1n. Elige otras."); }
+        if (e.AvisarA is { } a && !await db.TenantUsers.AnyAsync(u => u.Id == a, ct)) { return PronosticoRespuesta.Mal("La persona a la que se avisa ya no est\u00e1 en la empresa."); }
+
+        var m = e.Id is { } id ? await db.PronosticoModelos.FirstOrDefaultAsync(x => x.Id == id, ct) : null;
+        if (e.Id is not null && m is null) { return PronosticoRespuesta.Mal("Ese modelo ya no existe."); }
+        if (m is null)
+        {
+            m = new PronosticoModelo { TenantId = Tenant(), Tipo = e.Tipo };
+            db.PronosticoModelos.Add(m);
+        }
+        m.Nombre = nombre;
+        m.HistoricoId = h;
+        m.ExistenciaId = e.ExistenciaId;
+        m.Metodos = string.Join(',', metodos);
+        (m.Anios, m.Oculto, m.Articulos) = (e.Anios, e.Oculto, e.Articulos);
+        (m.ComprarYaDias, m.PedirProntoDias, m.SobraDias) = (e.ComprarYaDias, e.PedirProntoDias, e.SobraDias);
+        await HorarioAsync(m, e.Horario, e.EsperarCarga, e.AvisarA, ct);
+        await db.SaveChangesAsync(ct);
+        return PronosticoRespuesta.Bien(m.Id);
+    }
+
+    public async Task<PronosticoRespuesta> ProgramarAsync(Guid id, PronosticoHorario? horario, bool esperarCarga, Guid? avisarA, CancellationToken ct = default)
+    {
+        if (await db.PronosticoModelos.FirstOrDefaultAsync(x => x.Id == id, ct) is not { } m) { return PronosticoRespuesta.Mal("Ese modelo ya no existe."); }
+        if (avisarA is { } a && !await db.TenantUsers.AnyAsync(u => u.Id == a, ct)) { return PronosticoRespuesta.Mal("Esa persona ya no est\u00e1 en la empresa."); }
+        await HorarioAsync(m, horario, esperarCarga, avisarA, ct);
+        await db.SaveChangesAsync(ct);
+        return PronosticoRespuesta.Bien(id);
+    }
+
+    private async Task HorarioAsync(PronosticoModelo m, PronosticoHorario? horario, bool esperarCarga, Guid? avisarA, CancellationToken ct)
+    {
+        m.Cron = horario?.Cron();
+        m.ProximaAt = PronosticoHorario.Proxima(m.Cron, reloj.GetUtcNow(), await ZonaAsync(db, m.TenantId, ct));
+        (m.EsperarCarga, m.AvisarA) = (esperarCarga, avisarA);
+    }
+
+    public async Task<PronosticoRespuesta> EliminarAsync(Guid id, Guid actor, CancellationToken ct = default)
+    {
+        if (await db.PronosticoModelos.FirstOrDefaultAsync(x => x.Id == id, ct) is not { } m) { return PronosticoRespuesta.Mal("Ese modelo ya no existe."); }
+        var ahora = reloj.GetUtcNow();
+        await using var tx = await db.BeginTransactionAsync(ct);
+        await db.PronosticoCorridas.Where(c => c.ModeloId == id && (c.Estado == PronosticoCorridaEstado.EnCola || c.Estado == PronosticoCorridaEstado.Calculando))
+            .ExecuteUpdateAsync(s => s.SetProperty(c => c.Estado, PronosticoCorridaEstado.Cancelada).SetProperty(c => c.TerminadaAt, ahora), ct);
+        m.IsDeleted = true;
+        m.DeletedAt = ahora;
+        m.DeletedByTenantUserId = await db.TenantUsers.Where(u => u.PlatformUserId == actor).Select(u => (Guid?)u.Id).FirstOrDefaultAsync(ct);
+        m.ProximaAt = null;
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return PronosticoRespuesta.Bien(id);
+    }
+
+    public async Task<IReadOnlyList<PronosticoOpcion>> PersonasAsync(CancellationToken ct = default)
+        => (await db.TenantUsers.AsNoTracking().Where(u => u.Status == PlatformUserStatus.Active)
+            .Select(u => new { u.Id, u.Email, Nombre = u.PlatformUser!.DisplayName }).ToListAsync(ct))
+            .Select(u => new PronosticoOpcion(u.Id, string.IsNullOrWhiteSpace(u.Nombre) ? u.Email : u.Nombre)).OrderBy(u => u.Nombre, StringComparer.CurrentCultureIgnoreCase).ToList();
+
+    // ---- Corridas ----
+
+    public async Task<PronosticoRespuesta> CalcularAsync(Guid id, Guid? actor, PronosticoCorridaOrigen origen = PronosticoCorridaOrigen.Manual, CancellationToken ct = default)
+    {
+        if (!await db.PronosticoModelos.AnyAsync(m => m.Id == id, ct)) { return PronosticoRespuesta.Mal("Ese modelo ya no existe."); }
+        if (await db.PronosticoCorridas.AnyAsync(c => c.ModeloId == id && (c.Estado == PronosticoCorridaEstado.EnCola || c.Estado == PronosticoCorridaEstado.Calculando), ct))
+        {
+            return PronosticoRespuesta.Mal("Este modelo ya se est\u00e1 calculando.");
+        }
+        for (var intento = 1; ; intento++)
+        {
+            var numero = (await db.PronosticoCorridas.MaxAsync(c => (int?)c.Numero, ct) ?? 0) + 1;
+            var c = new PronosticoCorrida { TenantId = Tenant(), ModeloId = id, Numero = numero, Origen = origen, PedidaPor = actor };
+            db.PronosticoCorridas.Add(c);
+            try
+            {
+                await db.SaveChangesAsync(ct);
+                return PronosticoRespuesta.Bien(c.Id);
+            }
+            catch (DbUpdateException) when (intento < 3)
+            {
+                db.PronosticoCorridas.Remove(c); // alguien tomo ese numero en el mismo instante: se prueba con el siguiente
+            }
+        }
+    }
+
+    public async Task<PronosticoRespuesta> CancelarAsync(Guid corridaId, CancellationToken ct = default)
+    {
+        var ahora = reloj.GetUtcNow();
+        var n = await db.PronosticoCorridas.Where(c => c.Id == corridaId && (c.Estado == PronosticoCorridaEstado.EnCola || c.Estado == PronosticoCorridaEstado.Calculando))
+            .ExecuteUpdateAsync(s => s.SetProperty(c => c.Estado, PronosticoCorridaEstado.Cancelada).SetProperty(c => c.TerminadaAt, ahora)
+                .SetProperty(c => c.Detalle, "La cancelaste. Siguen los resultados anteriores."), ct);
+        return n > 0 ? PronosticoRespuesta.Bien(corridaId) : PronosticoRespuesta.Mal("Ese c\u00e1lculo ya hab\u00eda terminado.");
+    }
+
+    public async Task<IReadOnlyList<PronosticoCorridaDto>> CorridasAsync(Guid? modeloId, int cuantas = 50, CancellationToken ct = default)
+        => await CorridasAsync(db.PronosticoCorridas.Where(c => modeloId == null || c.ModeloId == modeloId).OrderByDescending(c => c.Numero).Take(cuantas), ct);
+
+    public async Task<(PronosticoCorridaDto Corrida, IReadOnlyList<PronosticoRenglon> Bitacora)?> CorridaAsync(Guid corridaId, CancellationToken ct = default)
+    {
+        if ((await CorridasAsync(db.PronosticoCorridas.Where(c => c.Id == corridaId), ct)).FirstOrDefault() is not { } c) { return null; }
+        var json = await db.PronosticoCorridas.Where(x => x.Id == corridaId).Select(x => x.BitacoraJson).FirstOrDefaultAsync(ct);
+        return (c, PronosticoJson.Leer<List<PronosticoRenglon>>(json) ?? []);
+    }
+
+    private async Task<List<PronosticoCorridaDto>> CorridasAsync(IQueryable<PronosticoCorrida> q, CancellationToken ct)
+    {
+        // Sin la bitacora (pesa) y solo las de modelos que siguen vivos (el filtro de borrado aplica a la union).
+        var l = await (from c in q.AsNoTracking()
+                       join m in db.PronosticoModelos on c.ModeloId equals m.Id
+                       select new { c.Id, c.ModeloId, m.Nombre, c.Numero, c.Origen, c.Estado, c.PedidaPor, c.Paso, c.Total, c.Listos, c.SinPronostico, c.Fallos, c.Detalle, c.ResumenJson, c.CreatedAt, c.IniciadaAt, c.TerminadaAt })
+            .OrderByDescending(c => c.Numero).ToListAsync(ct);
+        var quienes = l.Where(c => c.PedidaPor != null).Select(c => c.PedidaPor!.Value).Distinct().ToList();
+        var nombres = quienes.Count == 0 ? [] : await db.TenantUsers.AsNoTracking().Where(u => quienes.Contains(u.PlatformUserId))
+            .Select(u => new { u.PlatformUserId, u.PlatformUser!.DisplayName }).ToDictionaryAsync(u => u.PlatformUserId, u => u.DisplayName, ct);
+        return l.Select(c => new PronosticoCorridaDto(c.Id, c.ModeloId, c.Nombre, c.Numero, c.Origen, c.Estado, c.PedidaPor is { } p ? nombres.GetValueOrDefault(p) : null,
+            c.Paso, c.Total, c.Listos, c.SinPronostico, c.Fallos, c.Detalle, PronosticoJson.Leer<PronosticoResumen>(c.ResumenJson), c.CreatedAt, c.IniciadaAt, c.TerminadaAt)).ToList();
+    }
+
+    // ---- Resultados ----
+
+    public async Task<PronosticoTabla?> TablaAsync(Guid modeloId, CancellationToken ct = default)
+    {
+        if (await db.PronosticoModelos.AsNoTracking().FirstOrDefaultAsync(m => m.Id == modeloId, ct) is not { } m) { return null; }
+        var hoy = Hoy(reloj, await ZonaAsync(db, m.TenantId, ct));
+        var campos = PronosticoJson.Leer<List<PronosticoCampo>>(m.CamposJson) ?? [];
+        var valores = (await db.PronosticoCampoValores.AsNoTracking().Where(v => v.ModeloId == modeloId).ToListAsync(ct)).ToDictionary(v => (v.Articulo, v.Campo), v => v.Valor);
+        if (m.CorridaVigenteId is not { } corrida) { return new([], campos, valores, hoy); }
+
+        var hay = m.ExistenciaId is { } ex && await existencias.ObtenerAsync(ex, ct) is { } dto ? PorArticulo(dto) : null;
+        var datos = await db.PronosticoResultados.AsNoTracking().Where(r => r.CorridaId == corrida)
+            .Select(r => new { r.Articulo, r.Estado, r.Metodo, r.Error, r.Desde, r.SerieJson, r.PronosticoJson, r.Ultimos12, r.Proximos12, r.ProximoMes, r.Aviso }).ToListAsync(ct);
+        var filas = datos.Select(r =>
+        {
+            var serie = PronosticoJson.Leer<double[]>(r.SerieJson) ?? [];
+            var p = PronosticoJson.Leer<double[]>(r.PronosticoJson) ?? [];
+            var e = hay?.GetValueOrDefault(r.Articulo.Trim());
+            var alcanza = PronosticoSemaforo.Alcanza(e is null ? null : e.Hay + e.Viene, p, r.Desde.AddMonths(serie.Length), hoy);
+            return new PronosticoFila
+            {
+                Articulo = r.Articulo, Resultado = r.Estado, Metodo = r.Metodo, Error = r.Error, Desde = r.Desde, Serie = serie, Pronostico = p,
+                Ultimos12 = r.Ultimos12, Proximos12 = r.Proximos12, ProximoMes = r.ProximoMes, Aviso = r.Aviso,
+                Existencias = e?.Hay, EnCamino = e?.Viene, Viejo = e?.Viejo ?? false, Alcanza = alcanza,
+                Estado = PronosticoSemaforo.De(p.Length > 0, hay is not null, alcanza, m.ComprarYaDias, m.PedirProntoDias, m.SobraDias)
+            };
+        }).OrderBy(f => f.Estado.Orden).ThenByDescending(f => f.Ultimos12).ToList();
+        return new(filas, campos, valores, hoy);
+    }
+
+    internal sealed record Hay1(decimal Hay, decimal Viene, bool Viejo);
+
+    /// <summary>Lo que hay y lo que viene de cada articulo, sumando las bodegas (E7, falta que el usuario lo fije).</summary>
+    internal static Dictionary<string, Hay1> PorArticulo(ExistenciaDto e)
+        => e.Filas.GroupBy(f => f.Articulo.Trim(), StringComparer.OrdinalIgnoreCase).Where(g => g.Any(f => f.Existencias is not null))
+            .ToDictionary(g => g.Key, g => new Hay1(g.Sum(f => f.Existencias ?? 0), g.Sum(f => f.EnCamino ?? 0), g.Any(f => f.Viejo)), StringComparer.OrdinalIgnoreCase);
+
+    public async Task<IReadOnlyList<PronosticoMetodoNota>> MetodosAsync(Guid modeloId, string articulo, CancellationToken ct = default)
+    {
+        var json = await (from m in db.PronosticoModelos
+                          join r in db.PronosticoResultados on m.CorridaVigenteId equals r.CorridaId
+                          where m.Id == modeloId && r.Articulo == articulo
+                          select r.MetodosJson).FirstOrDefaultAsync(ct);
+        return PronosticoJson.Leer<List<PronosticoMetodoNota>>(json) ?? [];
+    }
+
+    public async Task<PronosticoRespuesta> GuardarCamposAsync(Guid modeloId, IReadOnlyList<PronosticoCampo> campos, CancellationToken ct = default)
+    {
+        if (await db.PronosticoModelos.FirstOrDefaultAsync(x => x.Id == modeloId, ct) is not { } m) { return PronosticoRespuesta.Mal("Ese modelo ya no existe."); }
+        if (campos.Count > PronosticoCampos.Maximo) { return PronosticoRespuesta.Mal($"Caben {PronosticoCampos.Maximo} campos."); }
+        var sistema = PronosticoColumnas.Sistema;
+        if (campos.Any(c => c.Clave.Length is 0 or > 80) || campos.Select(c => c.Clave).Concat(sistema.Select(s => s.Clave)).GroupBy(k => k).Any(g => g.Count() > 1)) { return PronosticoRespuesta.Mal("Hay dos campos con la misma clave."); }
+        foreach (var c in campos)
+        {
+            if (c is { Tipo: CampoTipo.Calculado, PorCondiciones: true }) { c.Formula = PronosticoCampos.ArmarFormula(c, sistema, campos); }
+            if (PronosticoCampos.Revisar(c, sistema, campos) is { } mal) { return PronosticoRespuesta.Mal(string.IsNullOrWhiteSpace(c.Nombre) ? mal : $"{c.Nombre}: {mal}"); }
+        }
+        var claves = campos.Select(c => c.Clave).ToList();
+        await using var tx = await db.BeginTransactionAsync(ct);
+        await db.PronosticoCampoValores.Where(v => v.ModeloId == modeloId && !claves.Contains(v.Campo)).ExecuteDeleteAsync(ct);
+        m.CamposJson = PronosticoJson.De(campos);
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return PronosticoRespuesta.Bien(modeloId);
+    }
+
+    public async Task<PronosticoRespuesta> EscribirAsync(Guid modeloId, string articulo, string campo, string? valor, CancellationToken ct = default)
+    {
+        valor = valor?.Trim() ?? "";
+        if (valor.Length > 500) { return PronosticoRespuesta.Mal("El texto es muy largo: caben 500 letras."); }
+        var json = await db.PronosticoModelos.Where(m => m.Id == modeloId).Select(m => m.CamposJson).FirstOrDefaultAsync(ct);
+        if (PronosticoJson.Leer<List<PronosticoCampo>>(json)?.FirstOrDefault(x => x.Clave == campo) is not { Tipo: not CampoTipo.Calculado } c) { return PronosticoRespuesta.Mal("Ese campo ya no existe."); }
+        if (c.Tipo == CampoTipo.Lista && valor.Length > 0 && !c.Opciones.Contains(valor)) { return PronosticoRespuesta.Mal("Esa opci\u00f3n ya no est\u00e1 en la lista."); }
+        if (c.Tipo == CampoTipo.Fecha && valor.Length > 0 && PronosticoFormula.Fecha(valor) is null) { return PronosticoRespuesta.Mal("Esa fecha no es v\u00e1lida."); }
+
+        var v = await db.PronosticoCampoValores.FirstOrDefaultAsync(x => x.ModeloId == modeloId && x.Articulo == articulo && x.Campo == campo, ct);
+        if (valor.Length == 0) { if (v is not null) { db.PronosticoCampoValores.Remove(v); } }
+        else if (v is not null) { v.Valor = valor; }
+        else { db.PronosticoCampoValores.Add(new PronosticoCampoValor { TenantId = Tenant(), ModeloId = modeloId, Articulo = articulo, Campo = campo, Valor = valor }); }
+        await db.SaveChangesAsync(ct);
+        return PronosticoRespuesta.Bien();
+    }
+
+    // ---- Apoyo ----
+
+    private Guid Tenant() => tenant.TenantId ?? throw new InvalidOperationException("Falta la empresa.");
+
+    internal static async Task<TimeZoneInfo> ZonaAsync(IApplicationDbContext db, Guid tenantId, CancellationToken ct)
+        => ScheduledJobRecurrence.ResolveTimeZone(await db.Tenants.AsNoTracking().Where(t => t.Id == tenantId).Select(t => t.TimeZoneId).FirstOrDefaultAsync(ct));
+
+    internal static DateOnly Hoy(TimeProvider reloj, TimeZoneInfo zona) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(reloj.GetUtcNow(), zona).DateTime);
+}

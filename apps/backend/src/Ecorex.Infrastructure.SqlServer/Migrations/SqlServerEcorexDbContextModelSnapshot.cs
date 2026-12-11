@@ -16836,6 +16836,356 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                     b.ToTable("project_types", (string)null);
                 });
 
+            modelBuilder.Entity("Ecorex.Domain.Entities.PronosticoCampoValor", b =>
+                {
+                    b.Property<Guid>("ModeloId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("modelo_id");
+
+                    b.Property<string>("Articulo")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)")
+                        .HasColumnName("articulo");
+
+                    b.Property<string>("Campo")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)")
+                        .HasColumnName("campo");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Valor")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("valor");
+
+                    b.HasKey("ModeloId", "Articulo", "Campo")
+                        .HasName("pk_pronostico_campo_valores");
+
+                    b.ToTable("pronostico_campo_valores", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PronosticoCorrida", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<string>("BitacoraJson")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("bitacora_json");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Detalle")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("detalle");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("estado");
+
+                    b.Property<int>("Fallos")
+                        .HasColumnType("int")
+                        .HasColumnName("fallos");
+
+                    b.Property<DateTimeOffset?>("IniciadaAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("iniciada_at");
+
+                    b.Property<int>("Intentos")
+                        .HasColumnType("int")
+                        .HasColumnName("intentos");
+
+                    b.Property<DateTimeOffset?>("LatidoAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("latido_at");
+
+                    b.Property<int>("Listos")
+                        .HasColumnType("int")
+                        .HasColumnName("listos");
+
+                    b.Property<Guid>("ModeloId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("modelo_id");
+
+                    b.Property<int>("Numero")
+                        .HasColumnType("int")
+                        .HasColumnName("numero");
+
+                    b.Property<string>("Origen")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("origen");
+
+                    b.Property<int>("Paso")
+                        .HasColumnType("int")
+                        .HasColumnName("paso");
+
+                    b.Property<Guid?>("PedidaPor")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("pedida_por");
+
+                    b.Property<string>("ResumenJson")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("resumen_json");
+
+                    b.Property<int>("SinPronostico")
+                        .HasColumnType("int")
+                        .HasColumnName("sin_pronostico");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("TerminadaAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("terminada_at");
+
+                    b.Property<int>("Total")
+                        .HasColumnType("int")
+                        .HasColumnName("total");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pronostico_corridas");
+
+                    b.HasIndex("Estado")
+                        .HasDatabaseName("ix_pronostico_corridas_estado");
+
+                    b.HasIndex("ModeloId", "CreatedAt")
+                        .HasDatabaseName("ix_pronostico_corridas_modelo_id_created_at");
+
+                    b.HasIndex("TenantId", "Numero")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pronostico_corridas_tenant_id_numero");
+
+                    b.ToTable("pronostico_corridas", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PronosticoModelo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Anios")
+                        .HasColumnType("int")
+                        .HasColumnName("anios");
+
+                    b.Property<int?>("Articulos")
+                        .HasColumnType("int")
+                        .HasColumnName("articulos");
+
+                    b.Property<Guid?>("AvisarA")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("avisar_a");
+
+                    b.Property<string>("CamposJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("campos_json");
+
+                    b.Property<int?>("ComprarYaDias")
+                        .HasColumnType("int")
+                        .HasColumnName("comprar_ya_dias");
+
+                    b.Property<Guid?>("CorridaVigenteId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("corrida_vigente_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Cron")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)")
+                        .HasColumnName("cron");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedByTenantUserId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("deleted_by_tenant_user_id");
+
+                    b.Property<bool>("EsperarCarga")
+                        .HasColumnType("bit")
+                        .HasColumnName("esperar_carga");
+
+                    b.Property<Guid?>("ExistenciaId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("existencia_id");
+
+                    b.Property<Guid>("HistoricoId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("historico_id");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("Metodos")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)")
+                        .HasColumnName("metodos");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)")
+                        .HasColumnName("nombre");
+
+                    b.Property<int>("Oculto")
+                        .HasColumnType("int")
+                        .HasColumnName("oculto");
+
+                    b.Property<int?>("PedirProntoDias")
+                        .HasColumnType("int")
+                        .HasColumnName("pedir_pronto_dias");
+
+                    b.Property<DateTimeOffset?>("ProximaAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("proxima_at");
+
+                    b.Property<int?>("SobraDias")
+                        .HasColumnType("int")
+                        .HasColumnName("sobra_dias");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("tipo");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pronostico_modelos");
+
+                    b.HasIndex("ProximaAt")
+                        .HasDatabaseName("ix_pronostico_modelos_proxima_at");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_pronostico_modelos_tenant_id");
+
+                    b.ToTable("pronostico_modelos", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PronosticoResultado", b =>
+                {
+                    b.Property<Guid>("CorridaId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("corrida_id");
+
+                    b.Property<string>("Articulo")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)")
+                        .HasColumnName("articulo");
+
+                    b.Property<string>("Aviso")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("aviso");
+
+                    b.Property<DateOnly>("Desde")
+                        .HasColumnType("date")
+                        .HasColumnName("desde");
+
+                    b.Property<double?>("Error")
+                        .HasColumnType("float")
+                        .HasColumnName("error");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("estado");
+
+                    b.Property<string>("Metodo")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("metodo");
+
+                    b.Property<string>("MetodosJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("metodos_json");
+
+                    b.Property<string>("PronosticoJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("pronostico_json");
+
+                    b.Property<decimal?>("ProximoMes")
+                        .HasPrecision(28, 4)
+                        .HasColumnType("decimal(28,4)")
+                        .HasColumnName("proximo_mes");
+
+                    b.Property<decimal?>("Proximos12")
+                        .HasPrecision(28, 4)
+                        .HasColumnType("decimal(28,4)")
+                        .HasColumnName("proximos12");
+
+                    b.Property<string>("SerieJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("serie_json");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<decimal>("Ultimos12")
+                        .HasPrecision(28, 4)
+                        .HasColumnType("decimal(28,4)")
+                        .HasColumnName("ultimos12");
+
+                    b.HasKey("CorridaId", "Articulo")
+                        .HasName("pk_pronostico_resultados");
+
+                    b.ToTable("pronostico_resultados", (string)null);
+                });
+
             modelBuilder.Entity("Ecorex.Domain.Entities.ProspectoScrapeado", b =>
                 {
                     b.Property<Guid>("Id")
@@ -27615,6 +27965,36 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasConstraintName("fk_project_milestones_projects_project_id");
 
                     b.Navigation("Project");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PronosticoCampoValor", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.PronosticoModelo", null)
+                        .WithMany()
+                        .HasForeignKey("ModeloId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_pronostico_campo_valores_pronostico_modelos_modelo_id");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PronosticoCorrida", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.PronosticoModelo", null)
+                        .WithMany()
+                        .HasForeignKey("ModeloId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_pronostico_corridas_pronostico_modelos_modelo_id");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PronosticoResultado", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.PronosticoCorrida", null)
+                        .WithMany()
+                        .HasForeignKey("CorridaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_pronostico_resultados_pronostico_corridas_corrida_id");
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.ProspectoScrapeado", b =>

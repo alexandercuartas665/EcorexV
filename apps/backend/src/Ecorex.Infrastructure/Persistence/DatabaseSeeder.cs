@@ -3336,6 +3336,7 @@ public sealed class DatabaseSeeder : IMenuProvisioningService
     public Task EnsurePronosticosMenuAsync(CancellationToken cancellationToken = default)
         => EnsureMenuSectionAsync("pronosticos-sec", "Pronosticos", "chart",
         [
+            ("Modelos", "pronosticos/modelos"),
             ("Historicos", "pronosticos/historicos"),
         ], cancellationToken);
 

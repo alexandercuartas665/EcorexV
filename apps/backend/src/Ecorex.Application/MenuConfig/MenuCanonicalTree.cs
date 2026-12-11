@@ -84,6 +84,7 @@ public static class MenuCanonicalTree
 
         // Modulo de Pronosticos (ADR-0232). Backfill para BD ya sembradas: EnsurePronosticosMenuAsync.
         Section("Pronosticos", "pronosticos-sec", "chart",
+            Item("Modelos", "pronosticos/modelos"),
             Item("Historicos", "pronosticos/historicos")),
 
         // Los cinco catalogos de inventario (000556/000506/000502/000606/000498) viven en UN modulo con

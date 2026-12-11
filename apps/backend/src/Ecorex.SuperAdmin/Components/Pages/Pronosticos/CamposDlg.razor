@@ -1,0 +1,390 @@
+@* Campos propios de la tabla: datos que se escriben y calculos con condiciones (caso CU-17). *@
+@using System.Text.Json
+@using Ecorex.Application.Pronosticos
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@inject IJSRuntime JS
+
+<div class="mt-modal-bg">
+    <div class="mt-dlg cp-dlg">
+        <div class="mt-dlg-head">
+            <div class="module-icon">@MttoSvg.I("columns")</div>
+            <div><h3>Campos de la tabla</h3><p>Columnas nuevas y c&aacute;lculos con las otras columnas.</p></div>
+            <button class="mt-dlg-x" title="Cerrar" @onclick="() => OnCerrar.InvokeAsync(false)">&times;</button>
+        </div>
+        <div class="cp">
+            <div class="cp-l">
+                <button class="dd-add" @onclick="Nuevo">+ Campo nuevo</button>
+                <div class="cp-s">Creados por ti</div>
+                @if (_l.Count == 0) { <div class="dd-empty">Todav&iacute;a no hay campos.</div> }
+                @for (var i = 0; i < _l.Count; i++)
+                {
+                    var (n, c) = (i, _l[i]);
+                    <div class="cp-i @(c == _c ? "on" : "")" @key="c" @onclick="() => Elegir(c)">
+                        <span class="cp-o">@if (c.Tipo == CampoTipo.Calculado) { @MttoSvg.I("calc", 12) } else { @(n + 1) }</span>
+                        <span class="cp-n"><b>@(string.IsNullOrWhiteSpace(c.Nombre) ? "Sin nombre" : c.Nombre)</b><small>@NombreTipo(c.Tipo)</small></span>
+                        <button class="saved-ico" title="Subir" disabled="@(n == 0)" @onclick="() => Subir(n)" @onclick:stopPropagation="true">@MttoSvg.I("up")</button>
+                        <button class="saved-ico" title="Eliminar" @onclick="() => Quitar(c)" @onclick:stopPropagation="true">@MttoSvg.I("trash")</button>
+                    </div>
+                }
+                <div class="cp-s sis">Del sistema</div>
+                @foreach (var b in PronosticoColumnas.Sistema)
+                {
+                    <div class="cp-i sis"><span class="cp-o">@MttoSvg.I(b.Tipo == FormulaTipo.Numero ? "hash" : "txt", 12)</span><span class="cp-n"><b>@b.Nombre</b><small>@("{" + b.Clave + "}")</small></span></div>
+                }
+            </div>
+            <div class="cp-r">
+                @if (_c is null)
+                {
+                    <div class="cp-v">@MttoSvg.I("calc", 34)<b>Crea una columna nueva</b><span>Puede ser un dato que escribes o un c&aacute;lculo con las otras columnas.</span><button class="mt-btn mt-btn-primary mt-btn-sm" @onclick="Nuevo">@MttoSvg.I("plus")Campo nuevo</button></div>
+                }
+                else
+                {
+                    <div class="cp-g">
+                        <div class="fld"><label>Nombre</label><input class="mt-in" maxlength="80" placeholder="Nombre de la columna" value="@_c.Nombre" @oninput="e => Nombrar(e.Value?.ToString())" /></div>
+                        <div class="fld"><label>Tipo</label>
+                            <select class="mt-in" value="@_c.Tipo" @onchange="e => CambiarTipo(Enum.Parse<CampoTipo>(e.Value!.ToString()!))">
+                                @foreach (var t in Enum.GetValues<CampoTipo>().OrderBy(t => t == CampoTipo.Calculado ? 0 : 1)) { <option value="@t">@NombreTipo(t)</option> }
+                            </select>
+                        </div>
+                    </div>
+                    @if (_c.Tipo == CampoTipo.Lista)
+                    {
+                        <div class="fld"><label>Opciones, una en cada rengl&oacute;n</label><textarea class="mt-in" rows="4" style="height:auto;" @key="_c" @onchange="e => Opciones(e.Value?.ToString())">@string.Join('\n', _c.Opciones)</textarea></div>
+                    }
+                    @if (_c.Tipo == CampoTipo.Calculado)
+                    {
+                        <div class="cp-m"><div class="seg">
+                            <button class="@(_c.PorCondiciones ? "" : "on")" @onclick="() => Modo(false)">@MttoSvg.I("calc")Escribir la f&oacute;rmula</button>
+                            <button class="@(_c.PorCondiciones ? "on" : "")" @onclick="() => Modo(true)">@MttoSvg.I("flow")Armar con condiciones</button>
+                        </div></div>
+                        @if (_c.PorCondiciones) { @Condiciones(_c) } else { @Formula(_c) }
+                        @Previa(_c)
+                    }
+                    @if (_c.Tipo == CampoTipo.Numero || (_c.Tipo == CampoTipo.Calculado && TipoDe(_c.Clave) == FormulaTipo.Numero))
+                    {
+                        <div class="cp-g tres">
+                            <div class="fld"><label>Se muestra como</label>
+                                <select class="mt-in" @bind="_c.Formato"><option value="@CampoFormato.Numero">N&uacute;mero</option><option value="@CampoFormato.Pesos">Pesos</option><option value="@CampoFormato.Porcentaje">Porcentaje</option></select>
+                            </div>
+                            @if (_c.Tipo == CampoTipo.Calculado || _c.Formato != CampoFormato.Numero)
+                            {
+                                <div class="fld"><label>Decimales</label><select class="mt-in" @bind="_c.Decimales"><option value="0">0</option><option value="1">1</option><option value="2">2</option></select></div>
+                            }
+                            @if (_c.Formato != CampoFormato.Porcentaje)
+                            {
+                                <div class="fld"><label>En los totales</label><select class="mt-in" @bind="_c.Suma"><option value="true">Se suma</option><option value="false">No se suma</option></select></div>
+                            }
+                        </div>
+                    }
+                    <div class="fld"><label>Descripci&oacute;n (opcional)</label><input class="mt-in" maxlength="300" placeholder="@("Para qu\u00e9 sirve esta columna")" @bind="_c.Descripcion" /></div>
+                }
+            </div>
+        </div>
+        <div class="mt-dlg-foot">
+            <span class="cp-e">@_error</span>
+            <span class="sp"></span>
+            <button class="mt-btn" @onclick="() => OnCerrar.InvokeAsync(false)">Cancelar</button>
+            <button class="mt-btn mt-btn-primary" disabled="@_ocupado" @onclick="GuardarAsync">Guardar</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PronosticoRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public Guid ModeloId { get; set; }
+    [Parameter, EditorRequired] public IReadOnlyList<ModeloFila> Filas { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlyList<PronosticoCampo> Campos { get; set; } = [];
+    [Parameter, EditorRequired] public DateOnly Hoy { get; set; }
+    /// <summary>true si se guardo.</summary>
+    [Parameter] public EventCallback<bool> OnCerrar { get; set; }
+
+    private static readonly (string Grupo, string[] Funciones)[] Grupos =
+    [
+        ("Condiciones", ["SI", "SEGUN", "Y", "O", "NO", "ENTRE", "CONTIENE", "VACIO"]),
+        ("N\u00fameros", ["SUM", "MIN", "MAX", "ABS", "ROUND"]),
+        ("Toda la columna", ["TOTAL", "PROMEDIO", "PUESTO"]),
+        ("Fechas", ["HOY", "DIAS"])
+    ];
+    private static readonly (string Se, string Mete)[] Signos = [("+", " + "), ("\u2212", " - "), ("\u00d7", " * "), ("\u00f7", " / "), ("(", "("), (")", ")"), (">", " > "), ("<", " < "), ("=", " = "), (",", ", ")];
+
+    private List<PronosticoCampo> _l = [];
+    private HashSet<PronosticoCampo> _nuevos = [];
+    private PronosticoCampo? _c;
+    private string? _error, _ayuda;
+    private bool _ocupado;
+
+    protected override void OnInitialized()
+    {
+        // Una copia: hasta guardar, la tabla sigue con los campos de antes.
+        _l = JsonSerializer.Deserialize<List<PronosticoCampo>>(JsonSerializer.Serialize(Campos)) ?? [];
+        _c = _l.FirstOrDefault();
+    }
+
+    private static string NombreTipo(CampoTipo t) => t switch { CampoTipo.Calculado => "Calculado", CampoTipo.Numero => "N\u00famero", CampoTipo.Fecha => "Fecha", CampoTipo.SiNo => "S\u00ed o no", CampoTipo.Lista => "Lista", _ => "Texto" };
+
+    private FormulaTipo? TipoDe(string clave) => PronosticoCampos.TipoDe(clave, PronosticoColumnas.Sistema, _l);
+
+    /// <summary>Las columnas que puede usar este campo: las del sistema y los demas campos.</summary>
+    private IEnumerable<(string Clave, string Nombre, bool Mia)> Usables(PronosticoCampo c)
+        => PronosticoColumnas.Sistema.Select(b => (b.Clave, b.Nombre, false)).Concat(_l.Where(x => x != c && !string.IsNullOrWhiteSpace(x.Nombre)).Select(x => (x.Clave, x.Nombre, true)));
+
+    // ---- La lista ----
+
+    private void Elegir(PronosticoCampo c) => (_c, _error, _ayuda) = (c, null, null);
+
+    private void Nuevo()
+    {
+        if (_l.Count >= PronosticoCampos.Maximo) { _error = $"Caben {PronosticoCampos.Maximo} campos."; return; }
+        var c = new PronosticoCampo { Clave = ClaveDe("campo", null) };
+        _l.Add(c);
+        _nuevos.Add(c);
+        Elegir(c);
+    }
+
+    private string ClaveDe(string nombre, PronosticoCampo? propio) => PronosticoCampos.ClaveNueva(nombre, _l.Where(x => x != propio).Select(x => x.Clave).Concat(PronosticoColumnas.Sistema.Select(b => b.Clave)));
+
+    /// <summary>La clave sale del nombre mientras el campo es nuevo; despues no cambia, para no danar las formulas que la usan.</summary>
+    private void Nombrar(string? nombre)
+    {
+        _error = null;
+        _c!.Nombre = nombre ?? "";
+        if (!_nuevos.Contains(_c)) { return; }
+        var usada = _l.Any(x => x != _c && (x.Formula.Contains("{" + _c.Clave + "}", StringComparison.Ordinal) || x.Casos.Any(q => q.Condiciones.Any(z => z.Campo == _c.Clave || z.Contra == _c.Clave))));
+        if (!usada) { _c.Clave = ClaveDe(_c.Nombre, _c); }
+    }
+
+    private void Subir(int i) => (_l[i - 1], _l[i]) = (_l[i], _l[i - 1]);
+
+    private void Quitar(PronosticoCampo c)
+    {
+        _l.Remove(c);
+        _error = null;
+        if (_c == c) { _c = _l.FirstOrDefault(); }
+    }
+
+    private void CambiarTipo(CampoTipo t)
+    {
+        _error = null;
+        _c!.Tipo = t;
+        if (t is CampoTipo.Texto or CampoTipo.Fecha or CampoTipo.SiNo or CampoTipo.Lista) { (_c.Formato, _c.Decimales) = (CampoFormato.Numero, 0); }
+    }
+
+    private void Opciones(string? texto) => _c!.Opciones = [.. (texto ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct()];
+
+    // ---- Formula escrita ----
+
+    private RenderFragment Formula(PronosticoCampo c) => __builder =>
+    {
+        <div class="fld"><label>F&oacute;rmula</label><textarea id="cp-f" class="mt-in cp-f" rows="3" style="height:auto;" spellcheck="false" placeholder="@("SI({existencias} < 100, \"Pedir\", \"Esperar\")")" value="@c.Formula" @oninput="@(e => { c.Formula = e.Value?.ToString() ?? ""; _error = null; })"></textarea></div>
+        <div class="cp-ops">@foreach (var (se, mete) in Signos) { <button type="button" @onclick="@(() => MeterAsync(mete, ""))">@se</button> }</div>
+        <div class="cp-fg">
+            @foreach (var (grupo, fs) in Grupos)
+            {
+                <div class="cp-fs"><span>@grupo</span>@foreach (var f in fs) { <button type="button" title="@PronosticoFormula.Funciones[f].Ayuda" @onclick="() => FuncionAsync(f)">@f</button> }</div>
+            }
+        </div>
+        @if (_ayuda is not null) { <div class="cp-ay">@_ayuda</div> }
+        <div class="cp-cs">@foreach (var (clave, nombre, mia) in Usables(c)) { <button type="button" class="@(mia ? "mio" : "")" title="@("{" + clave + "}")" @onclick="@(() => MeterAsync("{" + clave + "}", ""))">@nombre</button> }</div>
+    };
+
+    private async Task FuncionAsync(string f)
+    {
+        _ayuda = PronosticoFormula.Funciones[f].Ayuda;
+        await MeterAsync(f + "(", ")");
+    }
+
+    /// <summary>Mete el texto donde esta el cursor.</summary>
+    private async Task MeterAsync(string antes, string despues)
+    {
+        try { await JS.InvokeVoidAsync("ecorexAgentEditor.wrap", "cp-f", antes, despues); }
+        catch (JSDisconnectedException) { }
+    }
+
+    // ---- Condiciones ----
+
+    private void Modo(bool condiciones)
+    {
+        _error = null;
+        _c!.PorCondiciones = condiciones;
+        if (condiciones && _c.Casos.Count == 0) { _c.Casos.Add(new CampoCaso { Condiciones = [Condicion()] }); }
+        Armar();
+    }
+
+    private static CampoCondicion Condicion() => new() { Campo = "proximos_12", Operador = ">" };
+
+    /// <summary>La formula sale de los casos: se rehace con cada cambio.</summary>
+    private void Armar()
+    {
+        if (_c is { PorCondiciones: true }) { _c.Formula = PronosticoCampos.ArmarFormula(_c, PronosticoColumnas.Sistema, _l); }
+        _error = null;
+    }
+
+    private void Cambiar(Action cambio)
+    {
+        cambio();
+        Armar();
+    }
+
+    private void CambiarCampo(CampoCondicion z, string campo)
+    {
+        var antes = TipoDe(z.Campo);
+        z.Campo = campo;
+        if (TipoDe(campo) == antes) { return; }
+        z.Operador = PronosticoCampos.Operadores[TipoDe(campo) ?? FormulaTipo.Numero][0].Id;
+        (z.Valor, z.Contra) = ("", "");
+    }
+
+    private void QuitarCondicion(CampoCaso q, CampoCondicion z)
+    {
+        q.Condiciones.Remove(z);
+        if (q.Condiciones.Count == 0) { q.Condiciones.Add(Condicion()); }
+    }
+
+    private RenderFragment Condiciones(PronosticoCampo c) => __builder =>
+    {
+        <div class="cn">
+            @for (var i = 0; i < c.Casos.Count; i++)
+            {
+                var (ni, q) = (i, c.Casos[i]);
+                <div class="cn-c" @key="q">
+                    @for (var j = 0; j < q.Condiciones.Count; j++)
+                    {
+                        var (nj, z) = (j, q.Condiciones[j]);
+                        var tipo = TipoDe(z.Campo) ?? FormulaTipo.Numero;
+                        <div class="cn-q" @key="z">
+                            @if (nj > 0) { <button type="button" class="cn-yo" title="Cambiar entre Y y O" @onclick="() => Cambiar(() => q.Alguna = !q.Alguna)">@(q.Alguna ? "O" : "Y")</button> }
+                            else { <b class="cn-l">@(ni > 0 ? "Si no, pero" : "Si")</b> }
+                            <select class="mt-in" aria-label="Campo" value="@z.Campo" @onchange="e => Cambiar(() => CambiarCampo(z, e.Value!.ToString()!))">
+                                @foreach (var (clave, nombre, _) in Usables(c)) { <option value="@clave">@nombre</option> }
+                            </select>
+                            <select class="mt-in" aria-label="@("Comparaci\u00f3n")" value="@z.Operador" @onchange="e => Cambiar(() => z.Operador = e.Value!.ToString()!)">
+                                @foreach (var (id, nombre) in PronosticoCampos.Operadores[tipo]) { <option value="@id">@nombre</option> }
+                            </select>
+                            <span class="cn-v">
+                                @if (!PronosticoCampos.SinValor(z.Operador))
+                                {
+                                    <select class="mt-in" aria-label="@("Contra qu\u00e9")" value="@z.Contra" @onchange="@(e => Cambiar(() => z.Contra = e.Value?.ToString() ?? ""))">
+                                        <option value="">este valor</option>
+                                        @if (tipo == FormulaTipo.Fecha) { <option value="@("@hoy")">hoy</option> }
+                                        @foreach (var (clave, nombre, _) in Usables(c).Where(u => u.Clave != z.Campo && TipoDe(u.Clave) == tipo)) { <option value="@clave">@nombre</option> }
+                                    </select>
+                                    @if (z.Contra.Length == 0)
+                                    {
+                                        @if (tipo == FormulaTipo.Texto && Valores(z.Campo) is { Count: > 0 } vs && z.Operador != "contiene")
+                                        {
+                                            <select class="mt-in" aria-label="Valor" value="@z.Valor" @onchange="@(e => Cambiar(() => z.Valor = e.Value?.ToString() ?? ""))">
+                                                <option value=""></option>
+                                                @foreach (var v in vs) { <option value="@v">@v</option> }
+                                            </select>
+                                        }
+                                        else
+                                        {
+                                            <input class="mt-in" aria-label="Valor" type="@(tipo == FormulaTipo.Numero ? "number" : tipo == FormulaTipo.Fecha ? "date" : "text")" step="any" value="@z.Valor" @oninput="@(e => Cambiar(() => z.Valor = e.Value?.ToString() ?? ""))" />
+                                        }
+                                    }
+                                }
+                            </span>
+                            @if (q.Condiciones.Count > 1) { <button type="button" class="saved-ico" title="@("Quitar condici\u00f3n")" @onclick="() => Cambiar(() => QuitarCondicion(q, z))">&times;</button> }
+                        </div>
+                    }
+                    <div class="cn-r">
+                        <b class="cn-l">mostrar</b>
+                        <input class="mt-in" placeholder="@("Un texto, un n\u00famero o = y un c\u00e1lculo")" value="@q.Mostrar" @oninput="@(e => Cambiar(() => q.Mostrar = e.Value?.ToString() ?? ""))" />
+                        @Colores(q)
+                        <button type="button" class="mt-btn mt-btn-sm" @onclick="() => Cambiar(() => q.Condiciones.Add(Condicion()))">@MttoSvg.I("plus")Condici&oacute;n</button>
+                        @if (c.Casos.Count > 1) { <button type="button" class="dd-del" title="Quitar caso" @onclick="() => Cambiar(() => c.Casos.Remove(q))">@MttoSvg.I("trash", 13)</button> }
+                    </div>
+                </div>
+            }
+            <button type="button" class="dd-add" @onclick="() => Cambiar(() => c.Casos.Add(new CampoCaso { Condiciones = [Condicion()] }))">+ Otro caso</button>
+            <div class="cn-c fin"><div class="cn-r">
+                <b class="cn-l">En los dem&aacute;s</b>
+                <input class="mt-in" placeholder="@("Qu\u00e9 mostrar si nada se cumple")" value="@c.Sino.Mostrar" @oninput="@(e => Cambiar(() => c.Sino.Mostrar = e.Value?.ToString() ?? ""))" />
+                @Colores(c.Sino)
+            </div></div>
+        </div>
+        <code class="cn-f">@c.Formula</code>
+    };
+
+    /// <summary>Lo que hay hoy en una columna de texto, para elegirlo de una lista. Vacio si son muchos.</summary>
+    private List<string> Valores(string campo)
+    {
+        var clave = _l.FirstOrDefault(x => x.Clave == campo);
+        if (clave is { Tipo: CampoTipo.Lista }) { return clave.Opciones; }
+        if (clave is not null || campo == "articulo") { return []; }
+        return [.. Filas.Select(f => PronosticoColumnas.Valor(f.F, campo)).OfType<string>().Where(v => v.Length > 0).Distinct().Order()];
+    }
+
+    private RenderFragment Colores(CampoSalida s) => __builder =>
+    {
+        <span class="cn-t">
+            @foreach (var (id, nombre) in PronosticoCampos.Colores)
+            {
+                <button type="button" class="@(s.Color == id ? "on" : "") @(id.Length == 0 ? "nin" : "")" title="@nombre" aria-label="@nombre" style="@(id.Length == 0 ? "" : $"background:var(--t-{id})")" @onclick="() => s.Color = id"></button>
+            }
+        </span>
+    };
+
+    // ---- Vista previa ----
+
+    private RenderFragment Previa(PronosticoCampo c) => __builder =>
+    {
+        // El nombre puede faltar todavia: aqui solo importa si el calculo se puede hacer.
+        var prueba = string.IsNullOrWhiteSpace(c.Nombre);
+        if (prueba) { c.Nombre = "Campo"; }
+        var mal = !c.PorCondiciones && string.IsNullOrWhiteSpace(c.Formula) ? "Escribe la f\u00f3rmula o toca las columnas y los signos." : PronosticoCampos.Revisar(c, PronosticoColumnas.Sistema, _l);
+        if (prueba) { c.Nombre = ""; }
+        var vacia = string.IsNullOrWhiteSpace(c.Formula) || c.PorCondiciones;
+        @if (mal is not null)
+        {
+            <div class="cp-pv @(vacia ? "" : "mal")">@MttoSvg.I(vacia ? "calc" : "alert", 16)<span>@mal</span></div>
+        }
+        else if (Filas.Count > 0)
+        {
+            var v = ModeloFila.Calculos(Filas, _l, Hoy)[c.Clave];
+            if (TipoDe(c.Clave) is FormulaTipo.Texto or FormulaTipo.Condicion)
+            {
+                var grupos = v.GroupBy(x => ModeloFila.Texto(c, x)).OrderByDescending(g => g.Count()).ToList();
+                <div class="cp-pv ok">
+                    <div class="cp-pt">As&iacute; quedan los @PronosticoFmt.N(Filas.Count) art&iacute;culos</div>
+                    @foreach (var g in grupos.Take(7))
+                    {
+                        <div class="row2">
+                            <span class="cp-res">@if (g.Key.Length == 0) { <span class="muted">Vac&iacute;o</span> } else if (PronosticoCampos.Color(c, g.First()) is { } color) { <span class="mt-pill t-@color">@g.Key</span> } else { @g.Key }</span>
+                            <span class="cp-ba"><i style="width:@PronosticoFmt.Pct(g.Count(), Filas.Count)%"></i></span><b>@PronosticoFmt.N(g.Count())</b>
+                        </div>
+                    }
+                    @if (grupos.Count > 7) { <div class="muted">y @PronosticoFmt.N(grupos.Count - 7) m&aacute;s</div> }
+                </div>
+            }
+            else
+            {
+                <div class="cp-pv ok">
+                    <div class="cp-pt">As&iacute; queda</div>
+                    @for (var i = 0; i < Math.Min(3, Filas.Count); i++)
+                    {
+                        var texto = ModeloFila.Texto(c, v[i]);
+                        <div class="row2"><span>@Filas[i].F.Articulo</span><b>@(texto.Length == 0 ? "Vac\u00edo" : texto)</b></div>
+                    }
+                </div>
+            }
+        }
+    };
+
+    // ---- Guardar ----
+
+    private async Task GuardarAsync()
+    {
+        if (_ocupado) { return; }
+        foreach (var c in _l)
+        {
+            if (c is { Tipo: CampoTipo.Calculado, PorCondiciones: true }) { c.Formula = PronosticoCampos.ArmarFormula(c, PronosticoColumnas.Sistema, _l); }
+            if (PronosticoCampos.Revisar(c, PronosticoColumnas.Sistema, _l) is { } mal) { Elegir(c); _error = mal; return; }
+        }
+        _ocupado = true;
+        var r = await Runner.En<IPronosticoService, PronosticoRespuesta>(s => s.GuardarCamposAsync(ModeloId, _l));
+        _ocupado = false;
+        if (!r.Ok) { _error = r.Mensaje; return; }
+        await OnCerrar.InvokeAsync(true);
+    }
+}

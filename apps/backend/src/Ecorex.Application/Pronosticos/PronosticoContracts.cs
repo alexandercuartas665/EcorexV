@@ -1,0 +1,286 @@
+using System.Globalization;
+using System.Text.Json;
+using Cronos;
+using Ecorex.Domain.Entities;
+
+namespace Ecorex.Application.Pronosticos;
+
+public sealed record PronosticoRespuesta(bool Ok, string? Mensaje = null, Guid? Id = null)
+{
+    public static PronosticoRespuesta Mal(string mensaje) => new(false, mensaje);
+    public static PronosticoRespuesta Bien(Guid? id = null) => new(true, null, id);
+}
+
+/// <summary>Lo que se llena en el asistente.</summary>
+public sealed class PronosticoModeloEdit
+{
+    public Guid? Id { get; set; }
+    public string Nombre { get; set; } = "";
+    public PronosticoTipo Tipo { get; set; } = PronosticoTipo.Inventario;
+    public Guid? HistoricoId { get; set; }
+    public Guid? ExistenciaId { get; set; }
+    public List<string> Metodos { get; set; } = [];
+    public int Anios { get; set; } = 5;
+    public int Oculto { get; set; } = 12;
+    public int? Articulos { get; set; }
+    public int? ComprarYaDias { get; set; } = PronosticoSemaforo.EjemploComprarYa;
+    public int? PedirProntoDias { get; set; } = PronosticoSemaforo.EjemploPedirPronto;
+    public int? SobraDias { get; set; } = PronosticoSemaforo.EjemploSobra;
+    public PronosticoHorario? Horario { get; set; }
+    public bool EsperarCarga { get; set; } = true;
+    public Guid? AvisarA { get; set; }
+}
+
+/// <summary>Un modelo, como se ve en su tarjeta.</summary>
+public sealed record PronosticoModeloDto(
+    Guid Id, string Nombre, PronosticoTipo Tipo, Guid HistoricoId, string? Historico, Guid? ExistenciaId, string? Existencia,
+    IReadOnlyList<string> Metodos, int Anios, int Oculto, int? Articulos, int? ComprarYaDias, int? PedirProntoDias, int? SobraDias,
+    PronosticoHorario? Horario, DateTimeOffset? ProximaAt, bool EsperarCarga, Guid? AvisarA,
+    PronosticoCorridaDto? Vigente, PronosticoCorridaDto? Ultima)
+{
+    public bool Calculando => Ultima is { Activa: true };
+    /// <summary>El ultimo intento no termino: lo que se ve es de antes.</summary>
+    public bool Fallo => Ultima is { Estado: PronosticoCorridaEstado.Fallida or PronosticoCorridaEstado.TiempoAgotado };
+
+    public PronosticoModeloEdit Editar() => new()
+    {
+        Id = Id, Nombre = Nombre, Tipo = Tipo, HistoricoId = HistoricoId, ExistenciaId = ExistenciaId, Metodos = [.. Metodos], Anios = Anios, Oculto = Oculto,
+        Articulos = Articulos, ComprarYaDias = ComprarYaDias, PedirProntoDias = PedirProntoDias, SobraDias = SobraDias, Horario = Horario, EsperarCarga = EsperarCarga, AvisarA = AvisarA
+    };
+}
+
+public sealed record PronosticoCorridaDto(
+    Guid Id, Guid ModeloId, string Modelo, int Numero, PronosticoCorridaOrigen Origen, PronosticoCorridaEstado Estado, string? Quien, int Paso, int Total, int Listos, int SinPronostico, int Fallos,
+    string? Detalle, PronosticoResumen? Resumen, DateTimeOffset CreadaAt, DateTimeOffset? IniciadaAt, DateTimeOffset? TerminadaAt)
+{
+    public string Codigo => "C-" + Numero.ToString("0000", CultureInfo.InvariantCulture);
+    public bool Activa => Estado is PronosticoCorridaEstado.EnCola or PronosticoCorridaEstado.Calculando;
+    public bool Termino => Estado is PronosticoCorridaEstado.Lista or PronosticoCorridaEstado.ConAvisos;
+    public int Hechos => Listos + SinPronostico + Fallos;
+    public TimeSpan? Tardo => TerminadaAt - IniciadaAt;
+}
+
+public sealed record PronosticoRenglon(DateTimeOffset Hora, string Tono, string Texto);
+
+/// <summary>Los totales de una corrida.</summary>
+/// <param name="Error">Error general: pesa mas lo que mas se vende.</param>
+/// <param name="Ganan">Cuantos articulos gano cada metodo.</param>
+/// <param name="Atencion">Cuantos articulos piden atencion segun las reglas del modelo.</param>
+/// <param name="Serie">Los ultimos 24 meses de todos los articulos juntos.</param>
+public sealed record PronosticoResumen(double? Error, string? Lider, IReadOnlyDictionary<string, int> Ganan, decimal Ultimos12, decimal Proximos12, int? Atencion, DateOnly Hasta, double[] Serie, double[] Futuro);
+
+/// <summary>Un articulo en la tabla de resultados.</summary>
+public sealed class PronosticoFila
+{
+    public required string Articulo { get; init; }
+    public PronosticoResultadoEstado Resultado { get; init; }
+    /// <summary>Primer mes de <see cref="Serie"/>.</summary>
+    public DateOnly Desde { get; init; }
+    public double[] Serie { get; init; } = [];
+    public double[] Pronostico { get; init; } = [];
+    public string? Metodo { get; init; }
+    public double? Error { get; init; }
+    public decimal Ultimos12 { get; init; }
+    public decimal? Proximos12 { get; init; }
+    public decimal? ProximoMes { get; init; }
+    public string? Aviso { get; init; }
+
+    public decimal? Existencias { get; init; }
+    public decimal? EnCamino { get; init; }
+    /// <summary>El dato de existencias esta viejo.</summary>
+    public bool Viejo { get; init; }
+    /// <summary>Dias que alcanza lo que hay mas lo que viene en camino. Null si no se sabe; mas de un anio es <see cref="PronosticoSemaforo.MasDeUnAnio"/>.</summary>
+    public double? Alcanza { get; init; }
+    public PronosticoSemaforo.Estado Estado { get; init; } = PronosticoSemaforo.SinPronostico;
+
+    public DateOnly PrimerMes => Desde.AddMonths(Serie.Length);
+}
+
+public sealed record PronosticoTabla(IReadOnlyList<PronosticoFila> Filas, IReadOnlyList<PronosticoCampo> Campos, IReadOnlyDictionary<(string Articulo, string Campo), string> Valores, DateOnly Hoy);
+
+/// <summary>Como le fue a un metodo con un articulo, para mostrarlo.</summary>
+public sealed record PronosticoMetodoNota(string Id, double? Error, string Nota, bool Sirve, bool Fallo);
+
+public sealed record PronosticoOpcion(Guid Id, string Nombre);
+
+/// <summary>Que tan urgente es cada articulo, segun los dias que le alcanzan las existencias. REGLA DE EJEMPLO (E3).</summary>
+public static class PronosticoSemaforo
+{
+    public const int EjemploComprarYa = 15, EjemploPedirPronto = 30, EjemploSobra = 180;
+    public const double MasDeUnAnio = 9999;
+
+    public sealed record Estado(string Texto, string Tono, int Orden, bool Atencion);
+
+    public static readonly Estado ComprarYa = new("Comprar ya", "rose", 0, true);
+    public static readonly Estado PedirPronto = new("Pedir pronto", "amber", 1, true);
+    public static readonly Estado Bien = new("Bien", "green", 2, false);
+    public static readonly Estado Sobra = new("Sobra", "blue", 3, false);
+    public static readonly Estado SinExistencias = new("Sin existencias", "slate", 4, false);
+    public static readonly Estado SinPronostico = new("Sin pron\u00f3stico", "slate", 5, true);
+    /// <summary>El modelo no compara con existencias: solo dice que ya hay pronostico.</summary>
+    public static readonly Estado Listo = new("Listo", "green", 2, false);
+
+    /// <summary>Para cuantos dias alcanza, gastando mes a mes lo que dice el pronostico.</summary>
+    /// <param name="p">El pronostico, desde <paramref name="primerMes"/>.</param>
+    public static double? Alcanza(decimal? disponible, double[] p, DateOnly primerMes, DateOnly hoy)
+    {
+        if (disponible is not { } d || p.Length == 0) { return null; }
+        var queda = (double)d;
+        if (queda <= 0) { return 0; }
+        double dias = 0;
+        for (var i = 0; i < p.Length; i++)
+        {
+            var mes = primerMes.AddMonths(i);
+            var delMes = DateTime.DaysInMonth(mes.Year, mes.Month);
+            var faltan = mes.AddDays(delMes).DayNumber - Math.Max(mes.DayNumber, hoy.DayNumber);
+            if (faltan <= 0) { continue; } // ese mes ya paso
+            var gasta = p[i] * faltan / delMes;
+            if (gasta >= queda && gasta > 0) { return dias + faltan * queda / gasta; }
+            queda -= gasta;
+            dias += faltan;
+        }
+        return MasDeUnAnio;
+    }
+
+    public static Estado De(bool hayPronostico, bool conExistencias, double? alcanza, int? comprarYa, int? pedirPronto, int? sobra)
+        => !hayPronostico ? SinPronostico
+            : !conExistencias ? Listo
+            : alcanza is not { } a ? SinExistencias
+            : comprarYa is { } c && a < c ? ComprarYa
+            : pedirPronto is { } p && a < p ? PedirPronto
+            : sobra is { } s && a > s ? Sobra
+            : Bien;
+}
+
+public enum PronosticoCada { Dia, Semana, Mes }
+
+/// <summary>Cada cuanto se calcula solo un modelo, en la hora de la empresa.</summary>
+/// <param name="Dia">Dia de la semana (0 domingo a 6 sabado) o del mes (1 a 28), segun <paramref name="Cada"/>.</param>
+public sealed record PronosticoHorario(PronosticoCada Cada, int Dia, TimeOnly Hora)
+{
+    private static readonly CultureInfo Co = CultureInfo.GetCultureInfo("es-CO");
+    private static readonly string[] Dias = ["domingo", "lunes", "martes", "mi\u00e9rcoles", "jueves", "viernes", "s\u00e1bado"];
+
+    public string Cron() => Cada switch
+    {
+        PronosticoCada.Dia => $"{Hora.Minute} {Hora.Hour} * * *",
+        PronosticoCada.Semana => $"{Hora.Minute} {Hora.Hour} * * {Math.Clamp(Dia, 0, 6)}",
+        _ => $"{Hora.Minute} {Hora.Hour} {Math.Clamp(Dia, 1, 28)} * *"
+    };
+
+    public string Texto() => Cada switch
+    {
+        PronosticoCada.Dia => "Todos los d\u00edas",
+        PronosticoCada.Semana => "Cada " + Dias[Math.Clamp(Dia, 0, 6)],
+        _ => $"El d\u00eda {Dia} de cada mes"
+    } + ", " + Hora.ToString("h:mm", CultureInfo.InvariantCulture) + (Hora.Hour < 12 ? " a. m." : " p. m.");
+
+    public static PronosticoHorario? De(string? cron)
+    {
+        var p = (cron ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (p.Length != 5 || !int.TryParse(p[0], out var m) || !int.TryParse(p[1], out var h) || m is < 0 or > 59 || h is < 0 or > 23) { return null; }
+        var hora = new TimeOnly(h, m);
+        return int.TryParse(p[4], out var sem) ? new(PronosticoCada.Semana, sem, hora) : int.TryParse(p[2], out var dia) ? new(PronosticoCada.Mes, dia, hora) : new(PronosticoCada.Dia, 0, hora);
+    }
+
+    /// <summary>La proxima vez, en UTC. Null si no hay horario.</summary>
+    public static DateTimeOffset? Proxima(string? cron, DateTimeOffset despuesDe, TimeZoneInfo zona)
+        => De(cron) is { } h ? CronExpression.Parse(h.Cron()).GetNextOccurrence(despuesDe, zona)?.ToUniversalTime() : null;
+}
+
+/// <summary>Las columnas del sistema que se pueden usar en las formulas de los campos.</summary>
+public static class PronosticoColumnas
+{
+    public static readonly IReadOnlyList<CampoBase> Sistema =
+    [
+        new("articulo", "Art\u00edculo", FormulaTipo.Texto),
+        new("estado", "Estado", FormulaTipo.Texto),
+        new("existencias", "Existencias", FormulaTipo.Numero),
+        new("en_camino", "En camino", FormulaTipo.Numero),
+        new("alcanza_dias", "Alcanza para (d\u00edas)", FormulaTipo.Numero),
+        new("proximo_mes", "Pr\u00f3ximo mes", FormulaTipo.Numero),
+        new("proximos_12", "Pr\u00f3ximos 12 meses", FormulaTipo.Numero),
+        new("ultimos_12", "\u00daltimos 12 meses", FormulaTipo.Numero),
+        new("metodo", "M\u00e9todo", FormulaTipo.Texto),
+        new("error_pct", "Error a ciegas (%)", FormulaTipo.Numero)
+    ];
+
+    public static object? Valor(PronosticoFila f, string clave) => clave switch
+    {
+        "articulo" => f.Articulo,
+        "estado" => f.Estado.Texto,
+        "existencias" => (double?)f.Existencias,
+        "en_camino" => (double?)f.EnCamino,
+        "alcanza_dias" => f.Alcanza,
+        "proximo_mes" => (double?)f.ProximoMes,
+        "proximos_12" => (double?)f.Proximos12,
+        "ultimos_12" => (double)f.Ultimos12,
+        "metodo" => PronosticoMetodos.De(f.Metodo)?.Corto,
+        "error_pct" => f.Error,
+        _ => null
+    };
+
+    /// <summary>Lo que se escribio a mano en un campo, en su tipo.</summary>
+    public static object? Escrito(PronosticoCampo c, string? v) => c.Tipo switch
+    {
+        CampoTipo.SiNo => v == "1",
+        _ when string.IsNullOrEmpty(v) => null,
+        CampoTipo.Numero => PronosticoFormula.Numero(v),
+        CampoTipo.Fecha => PronosticoFormula.Fecha(v),
+        _ => v
+    };
+}
+
+public interface IPronosticoService
+{
+    Task<IReadOnlyList<PronosticoModeloDto>> ListarAsync(CancellationToken ct = default);
+    Task<PronosticoModeloDto?> ObtenerAsync(Guid id, CancellationToken ct = default);
+    /// <summary>Crea o cambia un modelo. No calcula: para eso esta <see cref="CalcularAsync"/>.</summary>
+    Task<PronosticoRespuesta> GuardarAsync(PronosticoModeloEdit m, CancellationToken ct = default);
+    Task<PronosticoRespuesta> EliminarAsync(Guid id, Guid actor, CancellationToken ct = default);
+    Task<PronosticoRespuesta> ProgramarAsync(Guid id, PronosticoHorario? horario, bool esperarCarga, Guid? avisarA, CancellationToken ct = default);
+    /// <summary>Personas a las que se puede avisar.</summary>
+    Task<IReadOnlyList<PronosticoOpcion>> PersonasAsync(CancellationToken ct = default);
+
+    /// <summary>Pone el calculo en la fila. Si ya hay uno andando, lo dice.</summary>
+    Task<PronosticoRespuesta> CalcularAsync(Guid id, Guid? actor, PronosticoCorridaOrigen origen = PronosticoCorridaOrigen.Manual, CancellationToken ct = default);
+    Task<PronosticoRespuesta> CancelarAsync(Guid corridaId, CancellationToken ct = default);
+    Task<IReadOnlyList<PronosticoCorridaDto>> CorridasAsync(Guid? modeloId, int cuantas = 50, CancellationToken ct = default);
+    Task<(PronosticoCorridaDto Corrida, IReadOnlyList<PronosticoRenglon> Bitacora)?> CorridaAsync(Guid corridaId, CancellationToken ct = default);
+
+    Task<PronosticoTabla?> TablaAsync(Guid modeloId, CancellationToken ct = default);
+    /// <summary>Como le fue a cada metodo con un articulo.</summary>
+    Task<IReadOnlyList<PronosticoMetodoNota>> MetodosAsync(Guid modeloId, string articulo, CancellationToken ct = default);
+    Task<PronosticoRespuesta> GuardarCamposAsync(Guid modeloId, IReadOnlyList<PronosticoCampo> campos, CancellationToken ct = default);
+    Task<PronosticoRespuesta> EscribirAsync(Guid modeloId, string articulo, string campo, string? valor, CancellationToken ct = default);
+}
+
+/// <summary>El trabajo en segundo plano (lo llama PronosticoWorker, en el contexto de cada empresa).</summary>
+public interface IPronosticoCalculador
+{
+    /// <summary>Modelos, de todas las empresas, a los que les llego la hora de calcularse.</summary>
+    Task<IReadOnlyList<(Guid TenantId, Guid ModeloId)>> VencidosAsync(CancellationToken ct = default);
+    /// <summary>Pone en la fila un modelo vencido y deja lista su proxima vez.</summary>
+    Task EncolarVencidoAsync(Guid modeloId, CancellationToken ct = default);
+    /// <summary>Corridas en la fila, de todas las empresas.</summary>
+    Task<IReadOnlyList<(Guid TenantId, Guid CorridaId)>> PendientesAsync(CancellationToken ct = default);
+    /// <summary>Vuelve a poner en la fila lo que quedo a medias si el servidor se apago.</summary>
+    Task RecuperarAsync(CancellationToken ct = default);
+    Task ProcesarAsync(Guid corridaId, CancellationToken ct = default);
+}
+
+/// <summary>Un problema que se le puede explicar a la persona tal cual.</summary>
+public sealed class PronosticoException(string mensaje) : Exception(mensaje);
+
+internal static class PronosticoJson
+{
+    private static readonly JsonSerializerOptions Opciones = new(JsonSerializerDefaults.Web);
+    public static string De<T>(T v) => JsonSerializer.Serialize(v, Opciones);
+
+    public static T? Leer<T>(string? json) where T : class
+    {
+        if (string.IsNullOrEmpty(json)) { return null; }
+        try { return JsonSerializer.Deserialize<T>(json, Opciones); }
+        catch (JsonException) { return null; }
+    }
+}

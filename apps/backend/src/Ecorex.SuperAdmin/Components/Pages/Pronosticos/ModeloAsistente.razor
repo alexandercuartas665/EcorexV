@@ -1,0 +1,269 @@
+@* Crear o configurar un modelo, en cinco pasos (caso CU-11). *@
+@using Ecorex.Application.Historicos
+@using Ecorex.Application.Pronosticos
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+
+<div class="mt-modal-bg">
+    <div class="mt-dlg">
+        <div class="mt-dlg-head">
+            <div><h3>@(Modelo is null ? "Nuevo modelo" : "Configurar " + Modelo.Nombre)</h3></div>
+            <button class="mt-dlg-x" title="Cerrar" @onclick="OnCerrar">&times;</button>
+        </div>
+        <div class="wz">
+            <aside class="wz-aside">
+                @for (var i = 0; i < Pasos.Length; i++)
+                {
+                    var n = i;
+                    var hecho = n < _paso || Modelo is not null;
+                    <div class="wz-step @(n == _paso ? "on" : hecho ? "done" : "")" @onclick="() => { if (hecho) { Ir(n); } }">
+                        <span class="n">@if (n < _paso) { @MttoSvg.I("check", 14) } else { @(n + 1) }</span>
+                        <div>@Pasos[n]@if (hecho && Resumen(n) is { Length: > 0 } s) { <small>@s</small> }</div>
+                    </div>
+                }
+                <div class="wz-preview">
+                    @ModeloFmt.Arte("inv", "blue")
+                    <div class="t">@(string.IsNullOrWhiteSpace(_m.Nombre) ? "Inventario" : _m.Nombre)</div>
+                    <div class="s">@(_m.Metodos.Count) m&eacute;todos, aprende de @Anios(_m.Anios)</div>
+                </div>
+            </aside>
+            <div class="wz-main">
+                @if (_error is not null) { <div class="note mal" style="margin-bottom:14px;">@MttoSvg.I("alert")<span>@_error</span></div> }
+                @if (!_listo) { <div class="muted">Cargando...</div> }
+                else if (_paso == 0)
+                {
+                    <h4>&iquest;Qu&eacute; quieres predecir?</h4>
+                    <p class="hint">Elige el tipo y ponle un nombre.</p>
+                    <div class="grp-tiles">
+                        @foreach (var t in ModeloFmt.Tipos)
+                        {
+                            <div class="gtile @(t.Tipo == _m.Tipo ? "on" : "") @(t.Listo ? "" : "no")">
+                                <div class="ill">@ModeloFmt.Arte(t.Arte, t.Tono)</div>
+                                <div class="t">@t.Nombre</div>
+                                <div class="s">@(t.Listo ? t.Descripcion : "M\u00e1s adelante")</div>
+                            </div>
+                        }
+                    </div>
+                    <div class="fgrid" style="margin-top:18px;">
+                        <div class="fld w6"><label>Nombre del modelo</label><input class="mt-in" maxlength="120" placeholder="Por ejemplo: Repuestos de la bodega norte" @bind="_m.Nombre" @bind:event="oninput" /></div>
+                    </div>
+                }
+                else if (_paso == 1)
+                {
+                    <h4>&iquest;De d&oacute;nde salen los datos?</h4>
+                    <p class="hint">Las ventas que ya cargaste en Hist&oacute;ricos.</p>
+                    @if (_historicos.Count == 0)
+                    {
+                        <div class="vacio-g">@MttoSvg.I("db")<h3>Todav&iacute;a no hay ventas cargadas</h3><p>Primero c&aacute;rgalas en Hist&oacute;ricos.</p><a class="mt-btn mt-btn-primary" href="/pronosticos/historicos">Ir a Hist&oacute;ricos</a></div>
+                    }
+                    else
+                    {
+                        <div class="cli-list" style="margin:0 0 20px;">
+                            @foreach (var x in _historicos)
+                            {
+                                <div class="cli @(_m.HistoricoId == x.ContainerId ? "on" : "")" @onclick="() => _m.HistoricoId = x.ContainerId">
+                                    <span class="module-icon">@MttoSvg.I("db")</span>
+                                    <div><div class="t">@x.Nombre</div><div class="s">@PronosticoFmt.Corto(x.Registros) registros@(x.Desde is { } d && x.Hasta is { } h ? $", {PronosticoFmt.Mes(d)} a {PronosticoFmt.Mes(h)}" : "")</div></div>
+                                </div>
+                            }
+                        </div>
+                        <div class="fgrid">
+                            <div class="fld w6"><label>Existencias</label>
+                                <select class="mt-in" value="@(_m.ExistenciaId?.ToString() ?? "")" @onchange="e => _m.ExistenciaId = Guid.TryParse(e.Value?.ToString(), out var g) ? g : null">
+                                    <option value="">Sin existencias: solo el pron&oacute;stico</option>
+                                    @foreach (var x in _existencias) { <option value="@x.ContainerId" selected="@(_m.ExistenciaId == x.ContainerId)">@x.Nombre</option> }
+                                </select>
+                                <div class="pie-g" style="margin-top:6px;">Con existencias la tabla dice para cu&aacute;ntos d&iacute;as alcanza y qu&eacute; toca comprar.</div>
+                            </div>
+                            <div class="fld w6"><label>&iquest;Cu&aacute;ntos art&iacute;culos?</label>
+                                <span class="seg">
+                                    <button class="@(_m.Articulos is null ? "on" : "")" @onclick="() => _m.Articulos = null">Todos</button>
+                                    <button class="@(_m.Articulos is null ? "" : "on")" @onclick="() => _m.Articulos ??= 200">Los que m&aacute;s se venden</button>
+                                </span>
+                                @if (_m.Articulos is not null) { <input class="mt-in" type="number" min="1" style="width:120px;margin-left:8px;" @bind="_m.Articulos" /> }
+                            </div>
+                        </div>
+                    }
+                }
+                else if (_paso == 2)
+                {
+                    <h4>&iquest;Con qu&eacute; m&eacute;todos?</h4>
+                    <p class="hint">Se prueban todos los que marques y cada art&iacute;culo se queda con el que menos se equivoca.</p>
+                    <div class="wz-fb">
+                        <button class="mt-btn mt-btn-sm" @onclick="() => _m.Metodos = PronosticoMetodos.Todos.Select(q => q.Id).ToList()">Marcar los @PronosticoMetodos.Todos.Count</button>
+                        <button class="mt-btn mt-btn-sm" @onclick="() => _m.Metodos = PronosticoMetodos.MasUsados.ToList()">Solo los 5 que m&aacute;s se usan</button>
+                    </div>
+                    @foreach (var f in PronosticoMetodos.Familias)
+                    {
+                        <h5 class="wz-fam">@f.Nombre <span class="muted">@f.Para</span></h5>
+                        <div class="wz-met">
+                            @foreach (var q in PronosticoMetodos.Todos.Where(q => q.Familia == f.Nombre))
+                            {
+                                var on = _m.Metodos.Contains(q.Id);
+                                <button class="wm @(on ? "on" : "")" title="@q.Explica" @onclick="() => Marcar(q.Id)">
+                                    <i style="background:@ModeloFmt.Fondo(q.Id)"></i><div><b>@q.Nombre</b><span>@q.Sirve</span></div><em>@if (on) { @MttoSvg.I("check", 14) }</em>
+                                </button>
+                            }
+                        </div>
+                    }
+                }
+                else if (_paso == 3)
+                {
+                    <h4>&iquest;C&oacute;mo ponerlo a prueba?</h4>
+                    <p class="hint">Se esconde el &uacute;ltimo tramo, cada m&eacute;todo lo adivina y se compara con lo que de verdad pas&oacute;.</p>
+                    <div class="linea">
+                        <div class="li-a" style="flex:@(_m.Anios * 12)"><b>Aprende con esto</b><span>@Anios(_m.Anios)</span></div>
+                        <div class="li-o" style="flex:@_m.Oculto"><b>@MttoSvg.I("eye", 13) Oculto</b><span>@(_m.Oculto == 12 ? "1 a\u00f1o" : _m.Oculto + " meses")</span></div>
+                    </div>
+                    @if (Elegido?.Hasta is { } fin)
+                    {
+                        <div class="pie-g" style="display:flex;justify-content:space-between;margin-top:6px;"><span>@PronosticoFmt.Mes(fin.AddMonths(-_m.Anios * 12 - _m.Oculto + 1))</span><span>@PronosticoFmt.Mes(fin)</span></div>
+                    }
+                    <div class="fgrid" style="margin-top:20px;">
+                        <div class="fld w3"><label>A&ntilde;os para aprender: <b>@_m.Anios</b></label><input type="range" min="1" max="5" value="@_m.Anios" @oninput="e => _m.Anios = int.Parse(e.Value!.ToString()!)" /></div>
+                        <div class="fld w3"><label>Meses que se esconden: <b>@_m.Oculto</b></label><input type="range" min="3" max="24" step="3" value="@_m.Oculto" @oninput="e => _m.Oculto = int.Parse(e.Value!.ToString()!)" /></div>
+                    </div>
+                }
+                else
+                {
+                    <h4>&iquest;Cu&aacute;ndo avisar?</h4>
+                    <p class="hint">Estas reglas ponen el color de cada art&iacute;culo. La compra siempre la aprueba una persona. <span class="mt-pill ej">Regla de ejemplo</span></p>
+                    @if (_m.ExistenciaId is null)
+                    {
+                        <div class="note blue">@MttoSvg.I("alert")<span>Este modelo no mira existencias: los colores aparecen cuando las elijas en "Los datos".</span></div>
+                    }
+                    else
+                    {
+                        @Regla("Comprar ya", "rose", "Alcanza para menos de", _m.ComprarYaDias, PronosticoSemaforo.EjemploComprarYa, v => _m.ComprarYaDias = v)
+                        @Regla("Pedir pronto", "amber", "Alcanza para menos de", _m.PedirProntoDias, PronosticoSemaforo.EjemploPedirPronto, v => _m.PedirProntoDias = v)
+                        @Regla("Sobra", "blue", "Alcanza para m\u00e1s de", _m.SobraDias, PronosticoSemaforo.EjemploSobra, v => _m.SobraDias = v)
+                    }
+                    <div style="margin-top:18px;"><ModeloHorario @ref="_h" Horario="_m.Horario" EsperarCarga="_m.EsperarCarga" AvisarA="_m.AvisarA" Personas="_personas" /></div>
+                }
+            </div>
+        </div>
+        <div class="mt-dlg-foot">
+            @if (_paso > 0) { <button class="mt-btn" @onclick="() => Ir(_paso - 1)">Atr&aacute;s</button> }
+            @if (Modelo is not null && PuedeEliminar)
+            {
+                if (_borrar)
+                {
+                    <span class="muted">&iquest;Eliminar el modelo?</span>
+                    <button class="mt-btn mt-btn-sm" @onclick="() => _borrar = false">No</button>
+                    <button class="mt-btn mt-btn-sm" style="color:var(--danger);" disabled="@_ocupado" @onclick="EliminarAsync">S&iacute;, eliminar</button>
+                }
+                else { <button class="mt-btn" style="color:var(--danger);" @onclick="() => _borrar = true">@MttoSvg.I("trash")Eliminar</button> }
+            }
+            <span class="sp"></span>
+            @if (_listo && (Modelo is not null || _paso == Pasos.Length - 1))
+            {
+                <button class="mt-btn mt-btn-primary" disabled="@_ocupado" @onclick="GuardarAsync">@MttoSvg.I("bolt")@(Modelo is null ? "Crear y calcular" : "Guardar y calcular")</button>
+            }
+            @if (_paso < Pasos.Length - 1) { <button class="mt-btn @(Modelo is null ? "mt-btn-primary" : "")" @onclick="() => Ir(_paso + 1)">Siguiente</button> }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PronosticoRunner Runner { get; set; } = default!;
+    /// <summary>Null para crear uno nuevo.</summary>
+    [Parameter] public PronosticoModeloDto? Modelo { get; set; }
+    [Parameter] public bool PuedeEliminar { get; set; }
+    [Parameter] public EventCallback OnCerrar { get; set; }
+    [Parameter] public EventCallback<Guid> OnGuardado { get; set; }
+    [Parameter] public EventCallback OnEliminado { get; set; }
+
+    private static readonly string[] Pasos = ["Qu\u00e9 predecir", "Los datos", "Los m\u00e9todos", "Simulaci\u00f3n a ciegas", "Cu\u00e1ndo avisar"];
+    private PronosticoModeloEdit _m = new() { Metodos = PronosticoMetodos.Todos.Select(q => q.Id).ToList() };
+    private IReadOnlyList<HistoricoDto> _historicos = [];
+    private IReadOnlyList<ExistenciaDto> _existencias = [];
+    private IReadOnlyList<PronosticoOpcion> _personas = [];
+    private ModeloHorario? _h;
+    private int _paso;
+    private string? _error;
+    private bool _listo, _ocupado, _borrar;
+
+    private HistoricoDto? Elegido => _historicos.FirstOrDefault(x => x.ContainerId == _m.HistoricoId);
+
+    private static string Anios(int n) => n == 1 ? "1 a\u00f1o" : $"{n} a\u00f1os";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Modelo is not null) { (_m, _paso) = (Modelo.Editar(), 2); }
+        _historicos = await Runner.En<IHistoricoService, IReadOnlyList<HistoricoDto>>(s => s.ListarAsync());
+        _existencias = await Runner.En<IExistenciaService, IReadOnlyList<ExistenciaDto>>(s => s.ListarAsync());
+        _personas = await Runner.En<IPronosticoService, IReadOnlyList<PronosticoOpcion>>(s => s.PersonasAsync());
+        if (Modelo is null)
+        {
+            _m.HistoricoId = _historicos.FirstOrDefault(x => x.Registros > 0)?.ContainerId;
+            if (_existencias.Count == 1) { _m.ExistenciaId = _existencias[0].ContainerId; }
+        }
+        _listo = true;
+    }
+
+    private string Resumen(int i) => i switch
+    {
+        0 => "Inventario",
+        1 => Elegido?.Nombre ?? "",
+        2 => $"{_m.Metodos.Count} elegidos",
+        3 => $"{Anios(_m.Anios)} y {_m.Oculto} meses",
+        _ => ""
+    };
+
+    /// <summary>Guarda lo del ultimo paso antes de salir de el: al cambiar de paso ese formulario desaparece.</summary>
+    private void Tomar()
+    {
+        if (_h is null || _paso != Pasos.Length - 1) { return; }
+        (_m.Horario, _m.EsperarCarga, _m.AvisarA) = (_h.Leer(), _h.EsperaCarga, _h.Avisa);
+    }
+
+    private void Ir(int paso)
+    {
+        Tomar();
+        _error = null;
+        if (paso > _paso && Modelo is null)
+        {
+            if (_paso == 0 && string.IsNullOrWhiteSpace(_m.Nombre)) { _error = "Ponle un nombre al modelo."; return; }
+            if (_paso == 1 && _m.HistoricoId is null) { _error = "Elige de d\u00f3nde salen las ventas."; return; }
+        }
+        _paso = paso;
+    }
+
+    private void Marcar(string id)
+    {
+        _error = null;
+        if (!_m.Metodos.Contains(id)) { _m.Metodos.Add(id); }
+        else if (_m.Metodos.Count < 3) { _error = "Deja al menos dos m\u00e9todos para poder comparar."; }
+        else { _m.Metodos.Remove(id); }
+    }
+
+    private async Task GuardarAsync()
+    {
+        if (_ocupado) { return; }
+        Tomar();
+        _ocupado = true;
+        var r = await Runner.En<IPronosticoService, PronosticoRespuesta>(s => s.GuardarAsync(_m));
+        if (!r.Ok) { (_error, _ocupado) = (r.Mensaje, false); return; }
+        // Si ya se estaba calculando, sigue ese calculo: el modelo queda guardado igual.
+        await Runner.En<IPronosticoService, PronosticoRespuesta>(s => s.CalcularAsync(r.Id!.Value, Runner.UserId));
+        _ocupado = false;
+        await OnGuardado.InvokeAsync(r.Id!.Value);
+    }
+
+    private async Task EliminarAsync()
+    {
+        if (_ocupado) { return; }
+        _ocupado = true;
+        var r = await Runner.En<IPronosticoService, PronosticoRespuesta>(s => s.EliminarAsync(Modelo!.Id, Runner.UserId));
+        _ocupado = false;
+        if (!r.Ok) { _error = r.Mensaje; return; }
+        await OnEliminado.InvokeAsync();
+    }
+
+    private RenderFragment Regla(string nombre, string tono, string texto, int? dias, int ejemplo, Action<int?> poner) =>
+        @<div class="reg">
+            <span class="mt-pill t-@tono">@nombre</span>
+            <span>@if (dias is { } d) { @texto <input class="mt-in" type="number" min="1" max="365" value="@d" aria-label="@("D\u00edas")" @onchange="@(e => { if (int.TryParse(e.Value?.ToString(), out var v)) { poner(v); } })" /> @("d\u00edas") } else { <span class="muted">No se usa</span> }</span>
+            <label class="switch" title="Usar esta regla"><input type="checkbox" checked="@(dias is not null)" @onchange="e => poner(e.Value is true ? ejemplo : null)" /><span></span></label>
+        </div>;
+}

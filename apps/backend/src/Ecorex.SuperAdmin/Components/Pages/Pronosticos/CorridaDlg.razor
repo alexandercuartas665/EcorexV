@@ -1,0 +1,109 @@
+@* Que paso en una corrida, paso a paso, y repetirla si fallo (caso CU-14). *@
+@using Ecorex.Application.Pronosticos
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@inject NavigationManager Nav
+
+<div class="mt-modal-bg">
+    <div class="mt-dlg sm">
+        <div class="mt-dlg-head">
+            <div><h3>Corrida @_c?.Codigo</h3><p>@(_c is null ? "" : $"{_c.Modelo}, {ModeloFmt.Cuando(_c.CreadaAt, PronosticoFmt.Zona)}")</p></div>
+            <button class="mt-dlg-x" title="Cerrar" @onclick="() => OnCerrar.InvokeAsync(false)">&times;</button>
+        </div>
+        <div class="mt-dlg-body">
+            @if (_error is not null) { <div class="note mal">@MttoSvg.I("alert")<span>@_error</span></div> }
+            @if (_c is null) { <div class="muted">@(_leido ? "Esa corrida ya no est\u00e1." : "Cargando...")</div> }
+            else
+            {
+                var e = ModeloFmt.Estado(_c.Estado);
+                <div class="cr-e">
+                    <span class="mt-pill @e.Tono">@MttoSvg.I(e.Icono, 12)@e.Texto</span>
+                    <span class="muted">@(_c.Origen == PronosticoCorridaOrigen.Programada ? "Programada" : _c.Quien is null ? "Manual" : "La pidi\u00f3 " + _c.Quien)@(_c.Tardo is null ? "" : ", tard\u00f3 " + ModeloFmt.Tardo(_c.Tardo))</span>
+                </div>
+                <div class="cr-p">
+                    @for (var i = 0; i < Pasos.Length; i++)
+                    {
+                        var k = Como(i);
+                        <div class="@k">
+                            <span class="pn">@if (k == "ok") { @MttoSvg.I("check", 14) } else if (k == "er") { @MttoSvg.I("x", 14) } else if (k == "av") { @MttoSvg.I("alert", 14) } else if (k == "va") { @MttoSvg.I("repeat", 14) }</span>
+                            <div><b>@Pasos[i]</b><span>@Que(i, k)</span></div>
+                        </div>
+                    }
+                </div>
+                @if (_c.Estado is PronosticoCorridaEstado.Fallida or PronosticoCorridaEstado.TiempoAgotado or PronosticoCorridaEstado.Cancelada)
+                {
+                    <div class="note blue">@MttoSvg.I("check")<span>Nada se perdi&oacute; ni se reemplaz&oacute; por ceros: la tabla muestra la &uacute;ltima corrida buena.</span></div>
+                }
+                @if (_bita.Count > 0)
+                {
+                    <div class="cs-h" style="margin:16px 0 4px;"><h4>Bit&aacute;cora</h4></div>
+                    <ModeloBitacora Renglones="_bita" />
+                }
+            }
+        </div>
+        @if (_c is not null)
+        {
+            <div class="mt-dlg-foot">
+                <button class="mt-btn" @onclick="VerAsync">Ver los resultados</button>
+                <span class="sp"></span>
+                @if (PuedeRepetir && !_c.Activa) { <button class="mt-btn mt-btn-primary" disabled="@_ocupado" @onclick="RepetirAsync">@MttoSvg.I("repeat")Repetir</button> }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PronosticoRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public Guid CorridaId { get; set; }
+    [Parameter] public bool PuedeRepetir { get; set; }
+    /// <summary>true si se volvio a calcular.</summary>
+    [Parameter] public EventCallback<bool> OnCerrar { get; set; }
+
+    private static readonly string[] Pasos = ["Leer los datos", "Calcular y comparar", "Guardar los resultados"];
+    private PronosticoCorridaDto? _c;
+    private IReadOnlyList<PronosticoRenglon> _bita = [];
+    private string? _error;
+    private bool _leido, _ocupado;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (await Runner.En<IPronosticoService, (PronosticoCorridaDto, IReadOnlyList<PronosticoRenglon>)?>(s => s.CorridaAsync(CorridaId)) is { } x) { (_c, _bita) = x; }
+        _leido = true;
+    }
+
+    private string Como(int i)
+    {
+        if (_c!.Termino) { return i == 1 && _c.Estado == PronosticoCorridaEstado.ConAvisos ? "av" : "ok"; }
+        if (_c.Estado == PronosticoCorridaEstado.EnCola || i > _c.Paso) { return "no"; }
+        return i < _c.Paso ? "ok" : _c.Estado == PronosticoCorridaEstado.Calculando ? "va" : _c.Estado == PronosticoCorridaEstado.Cancelada ? "no" : "er";
+    }
+
+    private string Que(int i, string k) => k switch
+    {
+        "er" => _c!.Detalle ?? "Se detuvo aqu\u00ed",
+        "no" => _c!.Estado == PronosticoCorridaEstado.EnCola ? "Espera su turno" : i == _c.Paso ? _c.Detalle ?? "Se cancel\u00f3" : _c.Estado == PronosticoCorridaEstado.Calculando ? "Sigue" : "No se lleg\u00f3 a este paso",
+        _ => i switch
+        {
+            0 => _c!.Total > 0 ? $"{PronosticoFmt.N(_c.Total)} {(_c.Total == 1 ? "art\u00edculo" : "art\u00edculos")} con ventas" : "Leyendo las ventas",
+            1 => $"{PronosticoFmt.N(_c!.Listos)} con pron\u00f3stico" + (_c.SinPronostico > 0 ? $", {PronosticoFmt.N(_c.SinPronostico)} sin historia suficiente" : "") + (_c.Fallos > 0 ? $", {PronosticoFmt.N(_c.Fallos)} no se pudieron calcular" : ""),
+            _ => k == "ok" ? "Ya se ven en la tabla" : "Guardando"
+        }
+    };
+
+    private async Task VerAsync()
+    {
+        await OnCerrar.InvokeAsync(false);
+        Nav.NavigateTo($"/pronosticos/modelo/{_c!.ModeloId}");
+    }
+
+    private async Task RepetirAsync()
+    {
+        if (_ocupado) { return; }
+        _ocupado = true;
+        var r = await Runner.En<IPronosticoService, PronosticoRespuesta>(s => s.CalcularAsync(_c!.ModeloId, Runner.UserId));
+        _ocupado = false;
+        if (!r.Ok) { _error = r.Mensaje; return; }
+        await OnCerrar.InvokeAsync(true);
+        Nav.NavigateTo($"/pronosticos/modelo/{_c!.ModeloId}?ver=calculo");
+    }
+}

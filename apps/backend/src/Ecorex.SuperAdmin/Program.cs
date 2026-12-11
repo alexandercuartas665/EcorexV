@@ -356,6 +356,7 @@ if (!disableWorkers || string.Equals(
     Environment.GetEnvironmentVariable("ECOREX_ENABLE_HISTORICOS_WORKER"), "true", StringComparison.OrdinalIgnoreCase))
 {
     builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.HistoricoCargaWorker>();
+    builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.PronosticoWorker>(); // ADR-0234
 }
 // Tunel de desarrollo real (cloudflared); reemplaza el no-op de Application.
 builder.Services.AddSingleton<Ecorex.Application.Tenancy.IDevTunnel, Ecorex.SuperAdmin.RealTime.CloudflaredTunnel>();

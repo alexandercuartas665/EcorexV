@@ -1,0 +1,9 @@
+@* El nombre de un metodo con su color. *@
+@if (Ecorex.Application.Pronosticos.PronosticoMetodos.De(Id) is { } m)
+{
+    <span class="met"><i style="background:@ModeloFmt.Fondo(m.Id)"></i>@m.Corto</span>
+}
+
+@code {
+    [Parameter] public string? Id { get; set; }
+}

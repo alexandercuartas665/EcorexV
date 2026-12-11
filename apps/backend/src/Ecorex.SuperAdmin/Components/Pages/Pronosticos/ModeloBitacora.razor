@@ -1,0 +1,18 @@
+@* Los renglones de la bitacora de una corrida. *@
+@using Ecorex.Application.Pronosticos
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+
+<div class="bita">
+    @foreach (var b in Renglones)
+    {
+        <div class="bl @b.Tono">
+            <time>@ModeloFmt.Hora(TimeZoneInfo.ConvertTime(b.Hora, PronosticoFmt.Zona))</time>
+            @MttoSvg.I(b.Tono switch { "ok" => "check", "av" => "alert", _ => "x" })
+            <span>@b.Texto</span>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<PronosticoRenglon> Renglones { get; set; } = [];
+}

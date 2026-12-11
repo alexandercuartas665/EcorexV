@@ -422,6 +422,11 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<HistoricoArticulo> HistoricoArticulos => Set<HistoricoArticulo>();
     public DbSet<HistoricoMesCero> HistoricoMesesCero => Set<HistoricoMesCero>();
     public DbSet<ExistenciaContenedor> ExistenciaContenedores => Set<ExistenciaContenedor>();
+    // ADR-0234: Pronosticos.
+    public DbSet<PronosticoModelo> PronosticoModelos => Set<PronosticoModelo>();
+    public DbSet<PronosticoCorrida> PronosticoCorridas => Set<PronosticoCorrida>();
+    public DbSet<PronosticoResultado> PronosticoResultados => Set<PronosticoResultado>();
+    public DbSet<PronosticoCampoValor> PronosticoCampoValores => Set<PronosticoCampoValor>();
     public DbSet<CursoPregunta> CursoPreguntas => Set<CursoPregunta>();
     public DbSet<CursoIntento> CursoIntentos => Set<CursoIntento>();
     // ADR-0217: modulo Marketing - Estudio de contenido.
@@ -4563,6 +4568,53 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.HasIndex(x => x.ContainerId).IsUnique();
             b.HasIndex(x => x.TenantId);
             b.HasOne(x => x.Container).WithMany().HasForeignKey(x => x.ContainerId).OnDelete(DeleteBehavior.Cascade);
+        });
+        // ADR-0234: Pronosticos. La corrida y sus resultados viven y mueren con su modelo (Cascade). Sin FK a las tablas de
+        // datos a proposito: si borran la tabla, el modelo y lo que ya calculo se quedan.
+        modelBuilder.Entity<PronosticoModelo>(b =>
+        {
+            b.Property(x => x.Nombre).HasMaxLength(120).IsRequired();
+            b.Property(x => x.Tipo).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Metodos).HasMaxLength(300).IsRequired();
+            b.Property(x => x.CamposJson).HasColumnType(jsonColumnType).IsRequired();
+            b.Property(x => x.Cron).HasMaxLength(120);
+            b.HasIndex(x => x.TenantId);
+            b.HasIndex(x => x.ProximaAt);
+        });
+        modelBuilder.Entity<PronosticoCorrida>(b =>
+        {
+            b.Property(x => x.Origen).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Detalle).HasMaxLength(1000);
+            b.Property(x => x.ResumenJson).HasColumnType(jsonColumnType);
+            b.Property(x => x.BitacoraJson).HasColumnType(jsonColumnType);
+            b.HasIndex(x => new { x.TenantId, x.Numero }).IsUnique();
+            b.HasIndex(x => new { x.ModeloId, x.CreatedAt });
+            b.HasIndex(x => x.Estado);
+            b.HasOne<PronosticoModelo>().WithMany().HasForeignKey(x => x.ModeloId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PronosticoResultado>(b =>
+        {
+            b.HasKey(x => new { x.CorridaId, x.Articulo });
+            b.Property(x => x.Articulo).HasMaxLength(120);
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Metodo).HasMaxLength(20);
+            b.Property(x => x.SerieJson).HasColumnType(jsonColumnType).IsRequired();
+            b.Property(x => x.PronosticoJson).HasColumnType(jsonColumnType).IsRequired();
+            b.Property(x => x.MetodosJson).HasColumnType(jsonColumnType).IsRequired();
+            b.Property(x => x.Ultimos12).HasPrecision(28, 4);
+            b.Property(x => x.Proximos12).HasPrecision(28, 4);
+            b.Property(x => x.ProximoMes).HasPrecision(28, 4);
+            b.Property(x => x.Aviso).HasMaxLength(500);
+            b.HasOne<PronosticoCorrida>().WithMany().HasForeignKey(x => x.CorridaId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PronosticoCampoValor>(b =>
+        {
+            b.HasKey(x => new { x.ModeloId, x.Articulo, x.Campo });
+            b.Property(x => x.Articulo).HasMaxLength(120);
+            b.Property(x => x.Campo).HasMaxLength(80);
+            b.Property(x => x.Valor).HasMaxLength(500).IsRequired();
+            b.HasOne<PronosticoModelo>().WithMany().HasForeignKey(x => x.ModeloId).OnDelete(DeleteBehavior.Cascade);
         });
         // ADR-0217: Marketing - Estudio de contenido. Pieza = agregado (borrado logico + Version); sus medios
         // y publicaciones viven con ella (Cascade). El medio de biblioteca no se borra fisicamente (Restrict).

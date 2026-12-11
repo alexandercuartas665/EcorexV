@@ -81,6 +81,11 @@ public interface IApplicationDbContext
     DbSet<HistoricoArticulo> HistoricoArticulos => throw new NotSupportedException();
     DbSet<HistoricoMesCero> HistoricoMesesCero => throw new NotSupportedException();
     DbSet<ExistenciaContenedor> ExistenciaContenedores => throw new NotSupportedException();
+    // ADR-0234: Pronosticos.
+    DbSet<PronosticoModelo> PronosticoModelos => throw new NotSupportedException();
+    DbSet<PronosticoCorrida> PronosticoCorridas => throw new NotSupportedException();
+    DbSet<PronosticoResultado> PronosticoResultados => throw new NotSupportedException();
+    DbSet<PronosticoCampoValor> PronosticoCampoValores => throw new NotSupportedException();
     DbSet<CursoPregunta> CursoPreguntas => throw new NotSupportedException();
     DbSet<CursoIntento> CursoIntentos => throw new NotSupportedException();
     // ADR-0217: modulo Marketing - Estudio de contenido.

@@ -1,0 +1,369 @@
+using Ecorex.Application.Common;
+using Ecorex.Application.Historicos;
+using Ecorex.Application.Notifications;
+using Ecorex.Application.Pronosticos;
+using Ecorex.Domain.Entities;
+using Ecorex.Domain.Enums;
+using Ecorex.Infrastructure.Historicos;
+using Ecorex.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
+using Xunit;
+
+namespace Ecorex.Integration.Tests;
+
+/// <summary>
+/// Modelos de pronostico (ADR-0234, Pronosticos ola 3, casos CU-10 a CU-17): calcular en segundo plano, que un articulo
+/// que falla no tumbe a los demas, que un calculo que falla deje los resultados anteriores, programarlo y los campos propios.
+/// </summary>
+public sealed class PronosticoTests_Postgres(PostgresTenantIsolationFixture fixture) : IClassFixture<PostgresTenantIsolationFixture>
+{
+    private static readonly DateTimeOffset Ahora = new(2026, 12, 11, 15, 0, 0, TimeSpan.Zero);
+    /// <summary>El ultimo mes completo.</summary>
+    private static readonly DateOnly Fin = new(2026, 11, 1);
+
+    [Fact]
+    public async Task Doscientos_articulos_y_el_que_falla_no_tumba_a_los_demas()
+    {
+        var (tenant, hist) = await HistoricoAsync(Enumerable.Range(1, 203).SelectMany(a => Meses($"ART-{a:000}", 48, i => a == 13 ? 7777 : 1000 - a + i % 12)));
+        var (usuario, quien) = await PersonaAsync(tenant);
+        Guid exist;
+        await using (var ctx = fixture.CreateContext(tenant))
+        {
+            exist = (await Exist(ctx, tenant).CrearAsync("Existencias")).Id!.Value;
+            var ruta = HistoricoArchivos.NuevaRuta();
+            await File.WriteAllLinesAsync(ruta, ["Articulo;Bodega;Stock;En camino", "ART-001;Norte;100;50", "art-001;Sur;50;", "ART-002;Norte;9000;"]);
+            Assert.True((await Exist(ctx, tenant).CargarAsync(exist, ruta, new ExistenciaMapeo { Columnas = ExistenciaPapeles.Sugerir(["Articulo", "Bodega", "Stock", "En camino"]) })).Ok);
+        }
+        var id = await ModeloAsync(tenant, hist, e => { e.Articulos = 200; e.ExistenciaId = exist; e.AvisarA = usuario; });
+
+        // El metodo se rompe solo en el articulo 13 (el de los 7777): los demas tienen que salir igual.
+        MetodoResultado Delicado(double[] y, int h) => y[0] == 7777 ? throw new InvalidOperationException("prueba") : new(Enumerable.Repeat(y[^1], h).ToArray(), "prueba");
+        var c = await CalcularAsync(tenant, id, _ => [Metodo("mm", Delicado), Metodo("ses", Delicado)], quien);
+
+        Assert.Equal((PronosticoCorridaEstado.ConAvisos, 200, 199, 1, 0), (c.Estado, c.Total, c.Listos, c.Fallos, c.SinPronostico));
+        Assert.Equal((2, PronosticoCorridaOrigen.Manual, "Ana Prueba", "C-0001"), (c.Paso, c.Origen, c.Quien, c.Codigo));
+        Assert.Equal((Fin, 24, 12, "mm"), (c.Resumen!.Hasta, c.Resumen.Serie.Length, c.Resumen.Futuro.Length, c.Resumen.Lider));
+
+        var t = (await EnAsync(tenant, s => s.TablaAsync(id)))!;
+        Assert.Equal(200, t.Filas.Count); // los 3 que menos venden quedaron por fuera
+        var malo = t.Filas.Single(f => f.Articulo == "ART-013");
+        Assert.Equal((PronosticoResultadoEstado.Fallo, 0, null, "Sin pron\u00f3stico"), (malo.Resultado, malo.Pronostico.Length, malo.Proximos12, malo.Estado.Texto));
+        var uno = t.Filas.Single(f => f.Articulo == "ART-001");
+        Assert.Equal((150m, 50m, "Comprar ya"), (uno.Existencias, uno.EnCamino, uno.Estado.Texto)); // suma las bodegas
+        Assert.Equal((48, new DateOnly(2022, 12, 1), new DateOnly(2026, 12, 1)), (uno.Serie.Length, uno.Desde, uno.PrimerMes));
+        Assert.Equal((uno.Serie.TakeLast(12).Sum(), uno.Pronostico.Sum()), ((double)uno.Ultimos12, (double)uno.Proximos12!.Value));
+        Assert.Equal("Sobra", t.Filas.Single(f => f.Articulo == "ART-002").Estado.Texto);
+        Assert.Equal("Comprar ya", t.Filas[0].Estado.Texto); // primero lo urgente
+        Assert.Equal(c.Resumen.Atencion, t.Filas.Count(f => f.Estado.Atencion));
+
+        var notas = await EnAsync(tenant, s => s.MetodosAsync(id, "ART-013"));
+        Assert.All(notas, n => Assert.True(n.Fallo));
+        var bitacora = (await EnAsync(tenant, s => s.CorridaAsync(c.Id)))!.Value.Bitacora;
+        Assert.Contains(bitacora, r => r.Tono == "er" && r.Texto.StartsWith("ART-013"));
+        await using (var ctx = fixture.CreateContext(tenant))
+        {
+            // La misma persona lo pidio y esta en la lista de avisos: le llega uno solo.
+            var aviso = Assert.Single(await ctx.Notifications.ToListAsync());
+            Assert.Equal((usuario, $"/pronosticos/modelo/{id}"), (aviso.RecipientTenantUserId, aviso.LinkRoute));
+        }
+    }
+
+    [Fact]
+    public async Task Un_calculo_que_falla_deja_los_resultados_anteriores()
+    {
+        var (tenant, hist) = await HistoricoAsync([.. Meses("A", 48, i => 10 + i % 12), .. Meses("B", 3, _ => 5)]);
+        var id = await ModeloAsync(tenant, hist);
+        var buena = await CalcularAsync(tenant, id);
+        Assert.Equal((PronosticoCorridaEstado.ConAvisos, 1, 1), (buena.Estado, buena.Listos, buena.SinPronostico)); // B tiene 3 meses
+        var antes = (await EnAsync(tenant, s => s.TablaAsync(id)))!.Filas;
+        Assert.Contains("3 meses", antes.Single(f => f.Articulo == "B").Aviso);
+        Assert.Equal(16, (await EnAsync(tenant, s => s.MetodosAsync(id, "A"))).Count);
+
+        // Se queda sin datos.
+        await CambiarAsync(tenant, hist, h => h.Registros = 0);
+        var mala = await CalcularAsync(tenant, id);
+        Assert.Equal((PronosticoCorridaEstado.Fallida, true), (mala.Estado, mala.Detalle!.Contains("todav\u00eda no tiene ventas")));
+        await IgualQueAntesAsync(buena.Id);
+
+        // La cancelan a mitad: lo que alcanzo a guardar se borra.
+        await CambiarAsync(tenant, hist, h => h.Registros = 51);
+        var cancelada = await CalcularAsync(tenant, id, ids =>
+        [
+            Metodo("mm", (y, h) =>
+            {
+                using var ctx = fixture.CreateContext(tenant);
+                ctx.PronosticoCorridas.Where(x => x.Estado == PronosticoCorridaEstado.Calculando).ExecuteUpdate(s => s.SetProperty(x => x.Estado, PronosticoCorridaEstado.Cancelada));
+                return new(new double[h], "");
+            })
+        ]);
+        Assert.Equal(PronosticoCorridaEstado.Cancelada, cancelada.Estado);
+        await IgualQueAntesAsync(buena.Id);
+        await using (var ctx = fixture.CreateContext(tenant)) { Assert.Equal(0, await ctx.PronosticoResultados.CountAsync(r => r.CorridaId != buena.Id)); }
+
+        // La tabla de ventas desaparece: el modelo sigue ahi, con lo que ya habia.
+        await using (var ctx = fixture.CreateContext(tenant)) { await ctx.DataContainers.Where(x => x.Id == hist).ExecuteDeleteAsync(); }
+        Assert.Contains("ya no existe", (await CalcularAsync(tenant, id)).Detalle);
+        await IgualQueAntesAsync(buena.Id);
+
+        async Task IgualQueAntesAsync(Guid vigente)
+        {
+            var m = (await EnAsync(tenant, s => s.ObtenerAsync(id)))!;
+            Assert.Equal(vigente, m.Vigente!.Id);
+            Assert.NotEqual(vigente, m.Ultima!.Id);
+            var ahora = (await EnAsync(tenant, s => s.TablaAsync(id)))!.Filas;
+            Assert.Equal(antes.Select(f => (f.Articulo, f.Proximos12, f.Metodo)), ahora.Select(f => (f.Articulo, f.Proximos12, f.Metodo)));
+        }
+    }
+
+    [Fact]
+    public async Task Solo_cuenta_meses_completos_y_respeta_lo_agotado()
+    {
+        // Diciembre va a medias (hoy es 11) y en mayo de 2026 estaba agotado.
+        var (tenant, hist) = await HistoricoAsync([.. Meses("A", 36, _ => 100).Where(m => m.Mes != new DateOnly(2026, 5, 1)), new HistoricoMes { Articulo = "A", Mes = new(2026, 12, 1), Cantidad = 3 },
+            new HistoricoMes { Articulo = "NUEVO", Mes = new(2026, 12, 1), Cantidad = 8 }, .. Meses("DEV", 36, i => i == 20 ? -50 : 100)]);
+        await using (var ctx = fixture.CreateContext(tenant))
+        {
+            ctx.HistoricoMesesCero.Add(new HistoricoMesCero { TenantId = tenant, ContainerId = hist, Articulo = "A", Mes = new(2026, 5, 1), Sugerido = 90, Estado = HistoricoCeroEstado.Agotado });
+            await ctx.SaveChangesAsync();
+        }
+        var id = await ModeloAsync(tenant, hist);
+        var c = await CalcularAsync(tenant, id);
+        Assert.Equal((2, 2, PronosticoCorridaEstado.ConAvisos), (c.Total, c.Listos, c.Estado));
+        Assert.Contains((await EnAsync(tenant, s => s.CorridaAsync(c.Id)))!.Value.Bitacora, r => r.Texto.StartsWith("1 art\u00edculo apenas empez\u00f3"));
+        var filas = (await EnAsync(tenant, s => s.TablaAsync(id)))!.Filas;
+        var a = filas.Single(f => f.Articulo == "A");
+        Assert.Equal((36, 90d, 100d, new DateOnly(2026, 12, 1)), (a.Serie.Length, a.Serie[29], a.Serie[^1], a.PrimerMes));
+        Assert.Equal(0, filas.Single(f => f.Articulo == "DEV").Serie[20]); // una devolucion grande no es venta negativa
+
+        // Si los datos se quedan a mitad de un mes ya pasado, ese mes tampoco cuenta: pareceria una caida.
+        await CambiarAsync(tenant, hist, h => h.Hasta = new DateOnly(2026, 11, 4));
+        c = await CalcularAsync(tenant, id);
+        Assert.Contains((await EnAsync(tenant, s => s.CorridaAsync(c.Id)))!.Value.Bitacora, r => r.Tono == "av" && r.Texto.Contains("solo hasta el 4"));
+        Assert.Equal(new DateOnly(2026, 11, 1), (await EnAsync(tenant, s => s.TablaAsync(id)))!.Filas.Single(f => f.Articulo == "A").PrimerMes);
+    }
+
+    [Fact]
+    public async Task Programado_se_encola_una_vez_y_espera_la_carga()
+    {
+        var (tenant, hist) = await HistoricoAsync([.. Meses("A", 30, _ => 10)]);
+        var id = await ModeloAsync(tenant, hist);
+        Assert.True((await EnAsync(tenant, s => s.ProgramarAsync(id, new(PronosticoCada.Dia, 0, new(5, 12)), true, null))).Ok);
+        Assert.Equal(new DateTimeOffset(2026, 12, 12, 10, 12, 0, TimeSpan.Zero), (await EnAsync(tenant, s => s.ObtenerAsync(id)))!.ProximaAt);
+        Assert.DoesNotContain((tenant, id), await CalculadorAsync(null, c => c.VencidosAsync()));
+
+        var manana = Ahora.AddDays(1);
+        Assert.Contains((tenant, id), await CalculadorAsync(null, c => c.VencidosAsync(), manana));
+        Guid carga;
+        await using (var ctx = fixture.CreateContext(tenant))
+        {
+            var x = new HistoricoCarga { TenantId = tenant, ContainerId = hist, Nombre = "ventas.csv", Estado = HistoricoCargaEstado.Cargando };
+            ctx.HistoricoCargas.Add(x);
+            await ctx.SaveChangesAsync();
+            carga = x.Id;
+        }
+        await CalculadorAsync(tenant, c => c.EncolarVencidoAsync(id), manana);
+        Assert.Empty(await EnAsync(tenant, s => s.CorridasAsync(id)));
+
+        await using (var ctx = fixture.CreateContext(tenant)) { await ctx.HistoricoCargas.Where(x => x.Id == carga).ExecuteUpdateAsync(s => s.SetProperty(x => x.Estado, HistoricoCargaEstado.Lista)); }
+        await CalculadorAsync(tenant, c => c.EncolarVencidoAsync(id), manana);
+        await CalculadorAsync(tenant, c => c.EncolarVencidoAsync(id), manana);
+        var corrida = Assert.Single(await EnAsync(tenant, s => s.CorridasAsync(id)));
+        Assert.Equal((PronosticoCorridaOrigen.Programada, PronosticoCorridaEstado.EnCola), (corrida.Origen, corrida.Estado));
+        Assert.Equal(new DateTimeOffset(2026, 12, 13, 10, 12, 0, TimeSpan.Zero), (await EnAsync(tenant, s => s.ObtenerAsync(id)))!.ProximaAt);
+        Assert.Contains((tenant, corrida.Id), await CalculadorAsync(null, c => c.PendientesAsync()));
+        Assert.False((await EnAsync(tenant, s => s.CalcularAsync(id, null))).Ok); // ya hay uno en la fila
+
+        // El servidor se apaga a mitad: se repite una vez; la segunda se da por fallida.
+        foreach (var espera in new[] { PronosticoCorridaEstado.EnCola, PronosticoCorridaEstado.Fallida })
+        {
+            await using (var ctx = fixture.CreateContext(tenant))
+            {
+                await ctx.PronosticoCorridas.Where(x => x.Id == corrida.Id).ExecuteUpdateAsync(s => s.SetProperty(x => x.Estado, PronosticoCorridaEstado.Calculando).SetProperty(x => x.Intentos, x => x.Intentos + 1).SetProperty(x => x.LatidoAt, Ahora.AddMinutes(-20)));
+            }
+            await CalculadorAsync(null, c => c.RecuperarAsync());
+            Assert.Equal(espera, (await EnAsync(tenant, s => s.CorridaAsync(corrida.Id)))!.Value.Corrida.Estado);
+        }
+    }
+
+    [Fact]
+    public async Task Los_campos_propios_se_guardan_y_se_revisan()
+    {
+        var (tenant, hist) = await HistoricoAsync([.. Meses("A", 30, _ => 10)]);
+        var id = await ModeloAsync(tenant, hist);
+        await CalcularAsync(tenant, id);
+        PronosticoCampo nota = new() { Clave = "nota", Nombre = "Nota", Tipo = CampoTipo.Texto }, lista = new() { Clave = "color", Nombre = "Color", Tipo = CampoTipo.Lista, Opciones = ["Rojo", "Azul"] };
+        PronosticoCampo calc = new() { Clave = "doble", Nombre = "Doble", Formula = "{ultimos_12} * 2" };
+        Assert.True((await EnAsync(tenant, s => s.GuardarCamposAsync(id, [nota, lista, calc]))).Ok);
+        Assert.Contains("Doble: No existe", (await EnAsync(tenant, s => s.GuardarCamposAsync(id, [nota, new() { Clave = "doble", Nombre = "Doble", Formula = "{nada}" }]))).Mensaje);
+        Assert.False((await EnAsync(tenant, s => s.GuardarCamposAsync(id, [new() { Clave = "articulo", Nombre = "x", Tipo = CampoTipo.Texto }]))).Ok);
+
+        Assert.True((await EnAsync(tenant, s => s.EscribirAsync(id, "A", "nota", " hola "))).Ok);
+        Assert.True((await EnAsync(tenant, s => s.EscribirAsync(id, "A", "color", "Rojo"))).Ok);
+        Assert.False((await EnAsync(tenant, s => s.EscribirAsync(id, "A", "color", "Verde"))).Ok);
+        Assert.False((await EnAsync(tenant, s => s.EscribirAsync(id, "A", "doble", "3"))).Ok);
+        var t = (await EnAsync(tenant, s => s.TablaAsync(id)))!;
+        Assert.Equal((3, "hola", "Rojo"), (t.Campos.Count, t.Valores[("A", "nota")], t.Valores[("A", "color")]));
+        Assert.Equal(240d, PronosticoCampos.Calcular(1, (k, i) => PronosticoColumnas.Valor(t.Filas[i], k), t.Campos, t.Hoy)["doble"][0]);
+
+        // Los valores siguen ahi despues de otro calculo, y se van con su campo.
+        await CalcularAsync(tenant, id);
+        Assert.Equal(2, (await EnAsync(tenant, s => s.TablaAsync(id)))!.Valores.Count);
+        Assert.True((await EnAsync(tenant, s => s.EscribirAsync(id, "A", "color", ""))).Ok);
+        Assert.True((await EnAsync(tenant, s => s.GuardarCamposAsync(id, [calc]))).Ok);
+        Assert.Empty((await EnAsync(tenant, s => s.TablaAsync(id)))!.Valores);
+    }
+
+    [Fact]
+    public async Task Otra_empresa_no_ve_ni_toca_nada()
+    {
+        var (tenant, hist) = await HistoricoAsync([.. Meses("A", 30, _ => 10)]);
+        var id = await ModeloAsync(tenant, hist);
+        var c = await CalcularAsync(tenant, id);
+        var (ajeno, _) = await HistoricoAsync([.. Meses("Z", 30, _ => 10)]);
+
+        Assert.Empty(await EnAsync(ajeno, s => s.ListarAsync()));
+        Assert.Empty(await EnAsync(ajeno, s => s.CorridasAsync(null)));
+        Assert.Empty(await EnAsync(ajeno, s => s.MetodosAsync(id, "A")));
+        Assert.Null(await EnAsync(ajeno, s => s.ObtenerAsync(id)));
+        Assert.Null(await EnAsync(ajeno, s => s.TablaAsync(id)));
+        Assert.Null(await EnAsync(ajeno, s => s.CorridaAsync(c.Id)));
+        Assert.False((await EnAsync(ajeno, s => s.CalcularAsync(id, null))).Ok);
+        Assert.False((await EnAsync(ajeno, s => s.CancelarAsync(c.Id))).Ok);
+        Assert.False((await EnAsync(ajeno, s => s.EliminarAsync(id, Guid.Empty))).Ok);
+        Assert.False((await EnAsync(ajeno, s => s.ProgramarAsync(id, null, true, null))).Ok);
+        Assert.False((await EnAsync(ajeno, s => s.GuardarCamposAsync(id, []))).Ok);
+        Assert.False((await EnAsync(ajeno, s => s.EscribirAsync(id, "A", "x", "1"))).Ok);
+        // Ni puede armar un modelo con las ventas de otro.
+        Assert.Contains("de d\u00f3nde salen", (await EnAsync(ajeno, s => s.GuardarAsync(Edit(hist)))).Mensaje);
+
+        // Y al borrarlo, su dueno tampoco lo vuelve a ver, pero no se pierde de la base.
+        Assert.True((await EnAsync(tenant, s => s.EliminarAsync(id, Guid.Empty))).Ok);
+        Assert.Empty(await EnAsync(tenant, s => s.ListarAsync()));
+        Assert.Empty(await EnAsync(tenant, s => s.CorridasAsync(null)));
+        await using var ctx = fixture.CreateContext(tenant);
+        Assert.True((await ctx.PronosticoModelos.IgnoreQueryFilters().SingleAsync(m => m.Id == id)).IsDeleted);
+    }
+
+    [Fact]
+    public async Task Lo_que_no_sirve_se_dice_al_guardar()
+    {
+        var (tenant, hist) = await HistoricoAsync([.. Meses("A", 30, _ => 10)]);
+        async Task MalAsync(string parte, Action<PronosticoModeloEdit> cambio)
+        {
+            var e = Edit(hist);
+            cambio(e);
+            var r = await EnAsync(tenant, s => s.GuardarAsync(e));
+            Assert.False(r.Ok);
+            Assert.Contains(parte, r.Mensaje);
+        }
+        await MalAsync("nombre", e => e.Nombre = " ");
+        await MalAsync("dos m\u00e9todos", e => e.Metodos = ["mm", "inventado"]);
+        await MalAsync("a 5 a\u00f1os", e => e.Anios = 9);
+        await MalAsync("a 24 meses", e => e.Oculto = 2);
+        await MalAsync("menor a mayor", e => (e.ComprarYaDias, e.PedirProntoDias) = (30, 15));
+        await MalAsync("solo se puede crear", e => e.Tipo = PronosticoTipo.Redes);
+        await MalAsync("existencias", e => e.ExistenciaId = Guid.NewGuid());
+        await MalAsync("a la que se avisa", e => e.AvisarA = Guid.NewGuid());
+        await MalAsync("ya no existe", e => e.Id = Guid.NewGuid());
+    }
+
+    // ---- Apoyo ----
+
+    private static PronosticoMetodo Metodo(string id, Func<double[], int, MetodoResultado> f) => PronosticoMetodos.De(id)! with { Calcular = f };
+
+    /// <summary>Los ultimos meses completos de un articulo.</summary>
+    private static IEnumerable<HistoricoMes> Meses(string articulo, int cuantos, Func<int, int> cantidad)
+        => Enumerable.Range(0, cuantos).Select(i => new HistoricoMes { Articulo = articulo, Mes = Fin.AddMonths(i - cuantos + 1), Cantidad = cantidad(i) });
+
+    private static PronosticoModeloEdit Edit(Guid hist) => new() { Nombre = "Repuestos", HistoricoId = hist, Metodos = [.. PronosticoMetodos.Todos.Select(m => m.Id)] };
+
+    private async Task<Guid> ModeloAsync(Guid tenant, Guid hist, Action<PronosticoModeloEdit>? cambio = null)
+    {
+        var e = Edit(hist);
+        cambio?.Invoke(e);
+        var r = await EnAsync(tenant, s => s.GuardarAsync(e));
+        Assert.True(r.Ok, r.Mensaje);
+        return r.Id!.Value;
+    }
+
+    private async Task<PronosticoCorridaDto> CalcularAsync(Guid tenant, Guid modelo, Func<IReadOnlyList<string>, IReadOnlyList<PronosticoMetodo>>? catalogo = null, Guid? quien = null)
+    {
+        var r = await EnAsync(tenant, s => s.CalcularAsync(modelo, quien));
+        Assert.True(r.Ok, r.Mensaje);
+        await CalculadorAsync(tenant, c => { if (catalogo is not null) { c.Catalogo = catalogo; } return c.ProcesarAsync(r.Id!.Value); });
+        return (await EnAsync(tenant, s => s.CorridaAsync(r.Id!.Value)))!.Value.Corrida;
+    }
+
+    private async Task<(Guid Tenant, Guid Historico)> HistoricoAsync(IEnumerable<HistoricoMes> meses)
+    {
+        var tenant = Guid.CreateVersion7();
+        var lista = meses.ToList();
+        await using (var ctx = fixture.CreateContext(null))
+        {
+            ctx.Tenants.Add(new Tenant { Id = tenant, Name = "Pronosticos " + tenant });
+            await ctx.SaveChangesAsync();
+        }
+        Guid id;
+        await using (var ctx = fixture.CreateContext(tenant)) { id = (await new HistoricoService(ctx, new Tenant1(tenant), new Reloj(Ahora)).CrearAsync("Ventas", Guid.Empty)).Id!.Value; }
+        await using (var ctx = fixture.CreateContext(tenant))
+        {
+            foreach (var m in lista) { (m.TenantId, m.ContainerId, m.Registros, m.Valor) = (tenant, id, 1, m.Cantidad); }
+            ctx.HistoricoMeses.AddRange(lista);
+            ctx.HistoricoArticulos.AddRange(lista.GroupBy(m => m.Articulo).Select(g => new HistoricoArticulo { TenantId = tenant, ContainerId = id, Articulo = g.Key, Registros = g.Count(), Cantidad = g.Sum(m => m.Cantidad), Valor = g.Sum(m => m.Valor), Desde = g.Min(m => m.Mes), Hasta = g.Max(m => m.Mes) }));
+            await ctx.SaveChangesAsync();
+        }
+        await CambiarAsync(tenant, id, h => (h.Registros, h.Desde, h.Hasta, h.CambioAt, h.ResumidoAt) = (lista.Count, lista.Min(m => m.Mes), lista.Max(m => m.Mes).AddMonths(1).AddDays(-1), Ahora, Ahora));
+        return (tenant, id);
+    }
+
+    private async Task CambiarAsync(Guid tenant, Guid hist, Action<HistoricoContenedor> cambio)
+    {
+        await using var ctx = fixture.CreateContext(tenant);
+        cambio(await ctx.HistoricoContenedores.SingleAsync(h => h.ContainerId == hist));
+        await ctx.SaveChangesAsync();
+    }
+
+    private async Task<(Guid TenantUser, Guid Platform)> PersonaAsync(Guid tenant)
+    {
+        await using var ctx = fixture.CreateContext(tenant);
+        var p = new PlatformUser { Email = $"ana-{tenant:N}@pronosticos.test", DisplayName = "Ana Prueba", PasswordHash = "x" };
+        var u = new TenantUser { TenantId = tenant, PlatformUserId = p.Id, Email = p.Email };
+        ctx.PlatformUsers.Add(p);
+        ctx.TenantUsers.Add(u);
+        await ctx.SaveChangesAsync();
+        return (u.Id, p.Id);
+    }
+
+    private async Task<T> EnAsync<T>(Guid tenant, Func<IPronosticoService, Task<T>> accion)
+    {
+        await using var ctx = fixture.CreateContext(tenant);
+        return await accion(Servicio(ctx, tenant, Ahora));
+    }
+
+    private Task CalculadorAsync(Guid? tenant, Func<PronosticoCalculador, Task> accion, DateTimeOffset? ahora = null) => CalculadorAsync(tenant, async c => { await accion(c); return 0; }, ahora);
+
+    private async Task<T> CalculadorAsync<T>(Guid? tenant, Func<PronosticoCalculador, Task<T>> accion, DateTimeOffset? ahora = null)
+    {
+        await using var ctx = fixture.CreateContext(tenant);
+        var t = new Tenant1(tenant ?? Guid.Empty);
+        var reloj = new Reloj(ahora ?? Ahora);
+        return await accion(new PronosticoCalculador(ctx, fixture.CreateFactory(tenant), Servicio(ctx, t.TenantId!.Value, reloj.GetUtcNow()), new HistoricoResumen(ctx, new PostgresHistoricoStore(ctx, t), reloj),
+            new ExistenciaService(ctx, t, reloj), new NotificationService(ctx), reloj, NullLogger<PronosticoCalculador>.Instance));
+    }
+
+    private static PronosticoService Servicio(EcorexDbContext ctx, Guid tenant, DateTimeOffset ahora) => new(ctx, new Tenant1(tenant), new ExistenciaService(ctx, new Tenant1(tenant), new Reloj(ahora)), new Reloj(ahora));
+
+    private static ExistenciaService Exist(EcorexDbContext ctx, Guid tenant) => new(ctx, new Tenant1(tenant), new Reloj(Ahora));
+
+    private sealed class Reloj(DateTimeOffset ahora) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => ahora;
+    }
+
+    private sealed class Tenant1(Guid id) : ITenantContext
+    {
+        public Guid? TenantId { get; } = id;
+        public Guid? UserId => null;
+    }
+}

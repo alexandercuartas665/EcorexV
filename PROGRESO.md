@@ -2,6 +2,24 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 3: modelos, metodos, calculo y tabla
+
+- **Agentes**: ECOREX.pronosticos. ADR-0234. Migracion dual aditiva PronosticosModelos. Sin desplegar.
+- **Pedido (usuario)**: seguir con la ola 3 (casos CU-10 a CU-17).
+- **Hecho**: pantalla de modelos con una tarjeta por modelo y asistente de cinco pasos; 16 metodos, y cada articulo se
+  queda con el que menos se equivoca; calculo en segundo plano, a mano o programado, con avance y bitacora (si falla,
+  siguen los resultados anteriores y se repite con un boton); tabla con la dinamica de Mantenimientos y Conciliacion
+  DIAN (EcxGrid), detalle por articulo, columnas propias y formulas con condiciones escritas o armadas con listas.
+- **Defecto hallado y corregido**: un mes ya pasado con datos a medias se contaba como caida de ventas. Ya no cuenta y se
+  avisa en la bitacora; en la prueba el error general bajo de 22% a 15%.
+- **Pruebas**: Application 2580, Domain 35, SuperAdmin 418, integracion PG 582; formato OK. 200 articulos con los 16
+  metodos: 2 s. Pantallas probadas en la empresa de demostracion (puerto 5294): computador, celular y oscuro.
+- **Limites**: reglas de ejemplo marcadas en pantalla (colores del semaforo); en el ADR estan las demas. En la tabla
+  falta: renombrar columna, tipo de total por columna, CSV, color y nota por fila, y campos de varias opciones, enlace y
+  lista de Contenedor. La tarjeta del inicio no tiene indicadores propios por modelo.
+- **Siguiente**: validacion del usuario de las olas 1 a 3, y ola 4 (simulacion a ciegas, sala de calculo y mezcla de los
+  tres mejores).
+
 ## 2026-12-10 - rama feat/pronosticos - Pronosticos, ola 2: resumenes y calidad de los datos
 
 - **Agentes**: ECOREX.pronosticos. ADR-0233. Migracion dual aditiva AddHistoricoResumenes. Sin desplegar.

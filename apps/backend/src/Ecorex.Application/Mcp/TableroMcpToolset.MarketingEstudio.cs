@@ -10,11 +10,11 @@ namespace Ecorex.Application.Mcp;
 /// <summary>
 /// ESTUDIO DE CONTENIDO (marketing, ADR-0217) en el servidor MCP personal de tableros (ADR-0159). Capa DELGADA
 /// sobre <see cref="IMarketingService"/>: biblioteca de medios, piezas con estado (Idea -> En desarrollo -> Listo
-/// -> Programado -> Publicado -> Archivado), campanas y la cola de publicacion (hoy: estados de WhatsApp por linea
-/// Evolution). No reimplementa reglas: el servicio valida transiciones, concurrencia y contenido por canal.
+/// -> Programado -> Publicado -> Archivado), campanas y la cola de publicacion (estados de WhatsApp, Facebook, Instagram y
+/// TikTok; ver TableroMcpToolset.MarketingRedes.cs). No reimplementa reglas: el servicio valida transiciones,
+/// concurrencia y contenido por canal.
 ///
-/// SEGURIDAD: <c>estudio_programar</c> publica HACIA AFUERA (un estado de WhatsApp lo ven TODOS los contactos de la
-/// linea): exige confirmar=true. Subir medios es SOLO por URL https publica, con descarga blindada anti-SSRF
+/// SEGURIDAD: <c>estudio_programar</c> publica HACIA AFUERA: exige confirmar=true. Subir medios es SOLO por URL https publica, con descarga blindada anti-SSRF
 /// (<see cref="McpMediaFetcher"/>); nunca binarios ni rutas locales. Escrituras auditadas (mcp.estudio.*).
 ///
 /// PERMISO: modulo "marketing" (View/Create/Edit/Delete). Aislamiento por el filtro global del servicio (tenant
@@ -29,7 +29,8 @@ public sealed partial class TableroMcpToolset
     private static readonly HashSet<string> EstudioReadOnly = new(StringComparer.Ordinal)
     {
         "estudio_tablero", "estudio_pieza", "estudio_biblioteca", "estudio_campanas",
-        "estudio_publicaciones", "estudio_opciones"
+        "estudio_publicaciones", "estudio_opciones", "estudio_conexiones", "estudio_simular", "estudio_resultados",
+        "estudio_vistas"
     };
 
     private static readonly HashSet<string> EstudioDestructive = new(StringComparer.Ordinal)
@@ -40,7 +41,8 @@ public sealed partial class TableroMcpToolset
     private static readonly HashSet<string> EstudioToolNames = new(StringComparer.Ordinal)
     {
         "estudio_tablero", "estudio_pieza", "estudio_biblioteca", "estudio_campanas",
-        "estudio_publicaciones", "estudio_opciones",
+        "estudio_publicaciones", "estudio_opciones", "estudio_conexiones", "estudio_simular", "estudio_resultados",
+        "estudio_vistas", "estudio_aprobar_revision",
         "estudio_guardar_campana", "estudio_eliminar_campana",
         "estudio_subir_medio", "estudio_actualizar_medio", "estudio_eliminar_medio",
         "estudio_guardar_pieza", "estudio_mover_pieza", "estudio_marcar_publicada", "estudio_eliminar_pieza",
@@ -71,13 +73,31 @@ public sealed partial class TableroMcpToolset
             "Lista las campanas (id, nombre, objetivo, color, fechas, numero de piezas).",
             EstVacio),
         new("estudio_publicaciones",
-            "Cola de publicaciones (programadas, publicando, publicadas, fallidas, canceladas) con pieza, canal, linea, " +
-            "fecha programada (UTC) y error. 'desde'/'hasta' (yyyy-MM-dd, zona del tenant) acotan por fecha programada.",
+            "Cola de publicaciones de todas las redes (programadas, publicando, publicadas, fallidas, canceladas, por revisar) con " +
+            "pieza, canal, cuenta, formato, fecha programada (UTC), error, enlace y cifras. 'desde'/'hasta' (yyyy-MM-dd, zona del " +
+            "tenant) acotan por fecha programada. Para analizar resultados usa estudio_resultados.",
             Obj(""" "desde":{"type":"string","description":"yyyy-MM-dd"},"hasta":{"type":"string","description":"yyyy-MM-dd"} """)),
         new("estudio_opciones",
-            "Lo necesario para preparar y programar: lineas de WhatsApp Evolution para estados, usuarios (responsables), " +
-            "zona horaria del tenant, canales disponibles (hoy solo estado de WhatsApp), estados de pieza y limites de medios.",
+            "Lo necesario para preparar y programar: canales y si estan listos (con sus cuentas), lineas de WhatsApp, usuarios " +
+            "(responsables), zona horaria, estados de pieza y limites de medios por red.",
             EstVacio),
+        new("estudio_conexiones",
+            "Cuentas conectadas para publicar (paginas de Facebook con su Instagram, TikTok y lineas de WhatsApp): id, si esta " +
+            "PAUSADA y por que, ritmo (tope diario, separacion, horario). 'diagnostico'=true revisa en vivo permisos y token de cada " +
+            "una y las privacidades que permite TikTok (mas lento).",
+            Obj(""" "diagnostico":{"type":"boolean"} """)),
+        new("estudio_simular",
+            "Ensayo SIN publicar en facebook, instagram o tiktok: valida medios, texto, cuenta y formato y muestra las llamadas que " +
+            "se harian. Usala antes de estudio_programar. No sirve para estados de WhatsApp.",
+            Obj(EstPieza + "," + EstCanal + "," + EstCuenta + "," + EstFormato + "," + """ "texto_canal":{"type":"string","description":"texto propio para este canal"}, """ + EstTikTok, "pieza", "canal")),
+        new("estudio_resultados",
+            "RESULTADOS de lo publicado: totales por red y, por publicacion, vistas, alcance, me gusta, comentarios (cantidad), " +
+            "compartidos, guardados y enlace, de mayor a menor vistas. Ultimos 30 dias si no das fechas. 'actualizar'=true pide " +
+            "cifras frescas a Meta ahora. Filtra por canal, pieza o campana.",
+            Obj(""" "desde":{"type":"string","description":"yyyy-MM-dd"},"hasta":{"type":"string","description":"yyyy-MM-dd"},"canal":{"type":"string","enum":["whatsapp_estado","facebook","instagram","tiktok"]},"pieza":{"type":"string","description":"id de la pieza"}, """ + EstCampana + "," + """ "actualizar":{"type":"boolean"} """)),
+        new("estudio_vistas",
+            "Quien vio un ESTADO DE WHATSAPP (nombre, telefono y hora). Facebook, Instagram y TikTok no lo revelan.",
+            Obj(""" "publicacion":{"type":"string","description":"id de la publicacion"} """, "publicacion")),
 
         // ---------------- Campanas ----------------
         new("estudio_guardar_campana",
@@ -123,10 +143,16 @@ public sealed partial class TableroMcpToolset
 
         // ---------------- Publicacion ----------------
         new("estudio_programar",
-            "Programa (o publica ya) una pieza en Listo (o ya publicada, para sacarla otra vez) en un canal. HOY solo 'whatsapp_estado' (linea Evolution). " +
-            "PUBLICA HACIA AFUERA: un estado lo ven TODOS los contactos de la linea, por eso EXIGE confirmar=true. " +
-            "'cuando' (yyyy-MM-dd HH:mm, zona del tenant) para programar; vacio = publicar en el proximo ciclo del worker.",
-            Obj(EstPieza + "," + """ "canal":{"type":"string","description":"whatsapp_estado (unico disponible hoy)"},"linea":{"type":"string","description":"id de la linea Evolution (estudio_opciones)"},"cuando":{"type":"string","description":"yyyy-MM-dd HH:mm en la zona del tenant; vacio = ahora"},"texto_canal":{"type":"string","description":"texto propio para este canal (si no, usa el de la pieza)"},"confirmar":{"type":"boolean","description":"true SOLO despues de que el usuario aprobo publicar"} """, "pieza", "confirmar")),
+            "Publica o programa una pieza en Listo (o ya publicada, para otra red) en UN canal: whatsapp_estado, facebook, instagram " +
+            "o tiktok. Repite la llamada por cada red. PUBLICA HACIA AFUERA: exige confirmar=true despues de que el usuario apruebe " +
+            "texto, medios, red, cuenta y hora; sin confirmar responde lo que haria. 'cuando' (yyyy-MM-dd HH:mm, zona del tenant); " +
+            "vacio = ya (el ritmo de la cuenta puede correrla). whatsapp_estado pide 'linea'; las demas 'cuenta' (si hay varias); " +
+            "tiktok pide 'tiktok'. Ensaya antes con estudio_simular.",
+            Obj(EstPieza + "," + EstCanal + "," + EstCuenta + "," + EstFormato + "," + """ "linea":{"type":"string","description":"solo whatsapp_estado: id de la linea Evolution (estudio_conexiones)"},"cuando":{"type":"string","description":"yyyy-MM-dd HH:mm en la zona del tenant; vacio = ahora"},"texto_canal":{"type":"string","description":"texto propio para este canal (si no, usa el de la pieza); los hashtags y el enlace de la pieza se agregan al final"}, """ + EstTikTok + "," + """ "confirmar":{"type":"boolean","description":"true SOLO despues de que el usuario aprobo publicar"} """, "pieza", "canal")),
+        new("estudio_aprobar_revision",
+            "Aprueba una publicacion en 'Requiere revision' (el texto promete resultados de salud) y la devuelve a la cola. Exige " +
+            "confirmar=true: la decision es del usuario, no tuya.",
+            Obj(""" "publicacion":{"type":"string","description":"id de la publicacion"},"confirmar":{"type":"boolean"} """, "publicacion")),
         new("estudio_cancelar_publicacion",
             "Cancela una publicacion Programada o Fallida (no una que ya se esta publicando o que ya salio).",
             Obj(""" "publicacion":{"type":"string","description":"id de la publicacion (estudio_publicaciones / estudio_pieza)"} """, "publicacion")),
@@ -160,6 +186,11 @@ public sealed partial class TableroMcpToolset
             "estudio_campanas" => await EstCampanasAsync(ct),
             "estudio_publicaciones" => await EstPublicacionesAsync(args, ct),
             "estudio_opciones" => await EstOpcionesAsync(ct),
+            "estudio_conexiones" => await EstConexionesAsync(args, ct),
+            "estudio_simular" => await EstSimularAsync(args, ct),
+            "estudio_resultados" => await EstResultadosAsync(args, ct),
+            "estudio_vistas" => await EstVistasAsync(args, ct),
+            "estudio_aprobar_revision" => await EstAprobarRevisionAsync(args, actor, ct),
             "estudio_guardar_campana" => await EstGuardarCampanaAsync(args, actor, ct),
             "estudio_eliminar_campana" => await EstEliminarCampanaAsync(args, actor, ct),
             "estudio_subir_medio" => await EstSubirMedioAsync(args, actor, ct),
@@ -216,8 +247,8 @@ public sealed partial class TableroMcpToolset
         if (desde is not null || hasta is not null)
         {
             var zona = await _marketing!.ZonaAsync(ct);
-            if (desde is DateOnly dd) { d1 = new DateTimeOffset(TimeZoneInfo.ConvertTimeToUtc(dd.ToDateTime(TimeOnly.MinValue), zona), TimeSpan.Zero); }
-            if (hasta is DateOnly hh) { d2 = new DateTimeOffset(TimeZoneInfo.ConvertTimeToUtc(hh.AddDays(1).ToDateTime(TimeOnly.MinValue), zona), TimeSpan.Zero); }
+            if (desde is DateOnly dd) { d1 = InicioDia(dd, zona); }
+            if (hasta is DateOnly hh) { d2 = InicioDia(hh.AddDays(1), zona); }
         }
         var pubs = await _marketing!.ListarPublicacionesAsync(d1, d2, ct);
         return Ok(new { total = pubs.Count, publicaciones = pubs.Select(PublicacionOut) });
@@ -229,19 +260,26 @@ public sealed partial class TableroMcpToolset
         var usuarios = await _marketing.UsuariosAsync(ct);
         var zona = await _marketing.ZonaAsync(ct);
         var ahora = TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, zona);
+        var meta = _metaConns is null ? [] : await _metaConns.ListarAsync(ct);
+        var tiktok = _tikTokConns is null ? [] : await _tikTokConns.ListarAsync(ct);
         return Ok(new
         {
             lineas_whatsapp_estado = lineas.Select(l => new { id = l.Id, nombre = l.Nombre, numero = l.Numero, conectada = l.Conectada }),
             usuarios = usuarios.Select(u => new { id = u.Id, nombre = u.Nombre }),
             zona = zona.Id,
             ahora_local = ahora.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture),
+            // listo = hay con que publicar hoy (cuenta o linea conectada).
             canales = new object[]
             {
-                new { clave = "whatsapp_estado", nombre = "Estado de WhatsApp", disponible = true },
-                new { clave = "facebook", nombre = "Facebook", disponible = false },
-                new { clave = "instagram", nombre = "Instagram", disponible = false },
-                new { clave = "linkedin", nombre = "LinkedIn", disponible = false },
-                new { clave = "tiktok", nombre = "TikTok", disponible = false }
+                new { clave = "whatsapp_estado", nombre = "Estado de WhatsApp", listo = lineas.Any(l => l.Conectada), formatos = new[] { "estado" },
+                    cuentas = lineas.Select(l => new { id = l.Id, nombre = l.Nombre, pausada = !l.Conectada }) },
+                new { clave = "facebook", nombre = "Facebook", listo = meta.Any(c => !c.Pausada), formatos = new[] { "publicacion", "historia" },
+                    cuentas = meta.Select(c => new { id = c.Id, nombre = c.PageName, pausada = c.Pausada }) },
+                new { clave = "instagram", nombre = "Instagram", listo = meta.Any(c => c.IgUserId is not null && !c.Pausada), formatos = new[] { "publicacion", "historia", "reel" },
+                    cuentas = meta.Where(c => c.IgUserId is not null).Select(c => new { id = c.Id, nombre = "@" + c.IgUsername, pausada = c.Pausada }) },
+                new { clave = "tiktok", nombre = "TikTok", listo = tiktok.Any(c => !c.Pausada), formatos = new[] { "video o fotos" },
+                    cuentas = tiktok.Select(c => new { id = c.Id, nombre = c.Nombre, pausada = c.Pausada }) },
+                new { clave = "linkedin", nombre = "LinkedIn", listo = false, nota = "proximamente: aun no publica" }
             },
             estados_pieza = new object[]
             {
@@ -256,10 +294,15 @@ public sealed partial class TableroMcpToolset
             {
                 imagen = "JPG, PNG, GIF o WEBP, hasta 20 MB",
                 video = "MP4, M4V, MOV o WEBM, hasta 500 MB",
-                estado_whatsapp = "imagen JPG/PNG, video MP4 hasta 64 MB; cada medio sale como un estado aparte, en orden"
+                pieza = "maximo 10 medios por pieza",
+                whatsapp_estado = "texto solo, imagen JPG/PNG o video MP4 hasta 64 MB; cada medio sale como un estado aparte, en orden",
+                facebook = "publicacion: texto solo, hasta 10 fotos JPG/PNG/GIF de 4 MB o UN video MP4/MOV (no mezclar); historia: un medio por historia",
+                instagram = "siempre con medio; imagenes SOLO JPG hasta 8 MB, video MP4/MOV; varios medios = carrusel; reel = un video; texto hasta 2200 caracteres y 30 hashtags",
+                tiktok = "UN video MP4/MOV/WebM, o fotos JPG/WebP hasta 20 MB (no PNG, no mezclar); texto hasta 2200 en video y 4000 en fotos"
             },
-            nota = "Flujo: crea la pieza (Idea) -> En desarrollo -> Listo -> estudio_programar (confirmar) -> el worker publica. " +
-                   "Subir medios es por URL https (estudio_subir_medio)."
+            nota = "Flujo: subir medios -> crear la pieza -> Listo -> estudio_simular -> estudio_programar (confirmar) por cada red -> la cola " +
+                   "publica -> estudio_resultados. Subir archivos: URL publica con estudio_subir_medio; del equipo del usuario con " +
+                   "solicitar_subida; si ya esta en ECOREX con copiar_a_galeria. Ejemplos completos: guia_ecorex tema=marketing."
         });
     }
 
@@ -413,30 +456,37 @@ public sealed partial class TableroMcpToolset
 
     private async Task<McpToolResult> EstProgramarAsync(JsonElement args, McpActor actor, CancellationToken ct)
     {
-        if (GuidArg(args, "pieza") is not Guid id) { return Err("Indica 'pieza' (id)."); }
-        var (canal, ec) = CanalDe(Str(args, "canal"));
-        if (ec is not null) { return Err(ec); }
+        var (destino, error) = await ResolverDestinoAsync(args, ct);
+        if (error is not null) { return Err(error); }
+        var req = destino!.Req;
         if (Bool(args, "confirmar") != true)
         {
-            return Err("Programar publica el contenido HACIA AFUERA (un estado de WhatsApp lo ven TODOS los contactos de " +
-                       "la linea). Muestrale al usuario que vas a publicar y repite con confirmar=true solo si lo aprueba.");
+            return Err($"Programar publica HACIA AFUERA. Se publicaria \"{destino.Titulo}\" en {destino.Donde}, {Str(args, "cuando") ?? "ahora"}. " +
+                       string.Concat(destino.Avisos.Select(a => "OJO: " + a + " ")) +
+                       "Muestraselo al usuario y repite con confirmar=true solo si lo aprueba.");
         }
-        var (cuando, et) = FechaHora(args, "cuando");
-        if (et is not null) { return Err(et); }
-        var req = new ProgramarPublicacionRequest(id, canal!.Value, GuidArg(args, "linea"), cuando, Str(args, "texto_canal"));
         var res = await _marketing!.ProgramarAsync(req, ct);
         if (!res.Ok) { return Err(res.Error!); }
         await AuditMarketingAsync(actor, "mcp.estudio.programar", nameof(MarketingPublication), res.Id,
-            new { pieza = id, canal = canal!.Value.ToString(), cuando = Str(args, "cuando") ?? "ahora" }, ct);
-        var d = await _marketing.DetalleAsync(id, ct);
+            new { pieza = req.PostId, canal = req.Channel.ToString(), cuenta = req.MetaConnectionId ?? req.TikTokConnectionId ?? req.WhatsAppLineId,
+                formato = req.Formato?.ToString(), cuando = Str(args, "cuando") ?? "ahora" }, ct);
+        var d = await _marketing.DetalleAsync(req.PostId, ct);
+        var pub = d?.Publicaciones.FirstOrDefault(x => x.Id == res.Id);
+        if (pub?.Status == MarketingPublicationStatus.RequiereRevision)
+        {
+            destino.Avisos.Add("Quedo en REVISION: el texto promete resultados de salud. No sale hasta que el usuario la apruebe (estudio_aprobar_revision) o se cancele.");
+        }
         return Ok(new
         {
             ok = true,
             publicacion_id = res.Id,
+            donde = destino.Donde,
+            estado = pub is null ? null : MarketingRules.Etiqueta(pub.Status),
+            avisos = destino.Avisos,
             pieza = d is null ? null : DetalleOut(d),
-            nota = cuando is null
-                ? "En cola: el worker la publica en su proximo ciclo (aprox. 1 min). Sigue el estado con estudio_publicaciones."
-                : "Programada para la fecha indicada. Sigue el estado con estudio_publicaciones."
+            nota = (req.FechaHoraLocal is null
+                ? "En cola: el worker la publica en su proximo ciclo (aprox. 1 min; el ritmo de la cuenta puede correrla)."
+                : "Programada para la fecha indicada.") + " Sigue el estado con estudio_publicaciones y los resultados con estudio_resultados."
         });
     }
 
@@ -513,6 +563,11 @@ public sealed partial class TableroMcpToolset
         canal = MarketingRules.Etiqueta(x.Channel),
         linea = x.LineaNombre,
         linea_id = x.WhatsAppLineId,
+        cuenta_id = x.MetaConnectionId ?? x.TikTokConnectionId,
+        formato = x.Formato is { } f ? MarketingRules.Etiqueta(f) : null,
+        texto_canal = x.TextoCanal,
+        enlace = x.Permalink,
+        vistas_estado = x.Channel == MarketingChannel.WhatsAppEstado && x.Status == MarketingPublicationStatus.Publicada ? x.Vistas : (int?)null,
         programada_utc = x.ScheduledAtUtc,
         estado = MarketingRules.Etiqueta(x.Status),
         estado_clave = x.Status.ToString(),
@@ -630,7 +685,7 @@ public sealed partial class TableroMcpToolset
 
     private static (MarketingChannel? Canal, string? Error) CanalDe(string? s)
     {
-        if (string.IsNullOrWhiteSpace(s)) { return (MarketingChannel.WhatsAppEstado, null); }
+        if (string.IsNullOrWhiteSpace(s)) { return (null, "Indica 'canal': whatsapp_estado, facebook, instagram o tiktok."); }
         var c = s.Trim().ToLowerInvariant().Replace(' ', '_') switch
         {
             "whatsapp_estado" or "estado" or "estado_whatsapp" or "whatsapp" => MarketingChannel.WhatsAppEstado,
@@ -640,6 +695,6 @@ public sealed partial class TableroMcpToolset
             "tiktok" => MarketingChannel.TikTok,
             _ => (MarketingChannel?)null
         };
-        return c is null ? (null, "'canal' no reconocido. Hoy solo: whatsapp_estado.") : (c, null);
+        return c is null ? (null, "'canal' no reconocido. Usa whatsapp_estado, facebook, instagram o tiktok.") : (c, null);
     }
 }

@@ -104,6 +104,28 @@ TEMAS = {
                                      "restaurar_plantilla_whatsapp", "archivar_plantilla_whatsapp"]),
         ],
     },
+    # Estudio de contenido (ADR-0217/0227/0229): vive dentro del cerebro de marketing.
+    "estudio": {
+        "tema": "marketing",
+        "files": ["TableroMcpToolset.MarketingEstudio.cs", "TableroMcpToolset.MarketingRedes.cs", "TableroMcpToolset.Medios.cs"],
+        "out": os.path.join("vault-mcp-marketing", "Referencia", "MK17 - Referencia de herramientas del Estudio.md"),
+        "title": "MK17 - Referencia de herramientas del Estudio",
+        "read_only": {"estudio_tablero", "estudio_pieza", "estudio_biblioteca", "estudio_campanas", "estudio_publicaciones",
+                      "estudio_opciones", "estudio_conexiones", "estudio_simular", "estudio_resultados", "estudio_vistas",
+                      "estado_subida"},
+        "destructive": {"estudio_eliminar_campana", "estudio_eliminar_medio", "estudio_eliminar_pieza", "estudio_programar",
+                        "estudio_aprobar_revision"},
+        "groups": [
+            ("Descubrir", ["estudio_opciones", "estudio_conexiones", "estudio_tablero", "estudio_pieza", "estudio_campanas"]),
+            ("Subir y organizar medios", ["estudio_biblioteca", "solicitar_subida", "estado_subida", "copiar_a_galeria",
+                                          "estudio_subir_medio", "estudio_actualizar_medio", "estudio_eliminar_medio"]),
+            ("Piezas y campanas", ["estudio_guardar_pieza", "estudio_mover_pieza", "estudio_marcar_publicada",
+                                   "estudio_eliminar_pieza", "estudio_guardar_campana", "estudio_eliminar_campana"]),
+            ("Publicar", ["estudio_simular", "estudio_programar", "estudio_publicaciones", "estudio_cancelar_publicacion",
+                          "estudio_reintentar_publicacion", "estudio_aprobar_revision"]),
+            ("Resultados", ["estudio_resultados", "estudio_vistas"]),
+        ],
+    },
 }
 
 
@@ -222,7 +244,7 @@ def generate(tema):
     listed = [n for _, names in cfg["groups"] for n in names]
     missing = sorted(set(specs) - set(listed))
     assert not missing, "herramientas sin grupo: %s" % missing
-    lines = ["---", "tipo: referencia", "tema: " + tema, "generado: gen_referencia_codigo.py (no editar a mano)", "---", "",
+    lines = ["---", "tipo: referencia", "tema: " + cfg.get("tema", tema), "generado: gen_referencia_codigo.py (no editar a mano)", "---", "",
              "# " + cfg["title"], "",
              "Volver a [[00 - LEEME PRIMERO]]. Generada del codigo del servidor. %d herramientas del MCP de tableros." % len(specs),
              "", "Marcas: (lectura) no cambia nada; (confirmar) quita, borra o reemplaza algo: confirma con el usuario.", ""]

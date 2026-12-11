@@ -178,7 +178,12 @@ extra_ok = {"agregar_filas_a_contenedor", "actualizar_filas_por_clave", "clasifi
             "agente_ia", "devolver_a_persona",
             # cerebro de marketing (ADR-0214): campos de respuesta de probar/revisar/opciones y de las plantillas
             "alcance_motor", "con_correo", "con_correo_de_baja", "con_telefono_valido", "listo_para_encender",
-            "lineas_whatsapp", "exige_plantilla_aprobada", "somete_a_meta", "motivo_rechazo"}
+            "lineas_whatsapp", "exige_plantilla_aprobada", "somete_a_meta", "motivo_rechazo",
+            # Estudio de contenido: valores y campos de respuesta
+            "whatsapp_estado", "privacidades_permitidas", "ahora_local", "solo_yo", "read_insights", "me_gusta",
+            # Subida de archivos (ADR-0228): destinos, origenes y campos de respuesta
+            "galeria_plantillas", "biblioteca_estudio", "api_url", "adjunto_tarea", "mensaje_whatsapp", "medio_estudio",
+            "imagen_galeria"}
 seen = set()
 for f in files:
     if os.path.basename(os.path.dirname(f)) == "Referencia":

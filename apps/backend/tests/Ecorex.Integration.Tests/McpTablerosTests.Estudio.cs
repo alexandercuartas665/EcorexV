@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Ecorex.Application.Admin;
 using Ecorex.Application.Common;
 using Ecorex.Application.Marketing;
 using Ecorex.Application.Mcp;
@@ -11,7 +12,7 @@ using Ecorex.Infrastructure.Persistence;
 namespace Ecorex.Integration.Tests;
 
 /// <summary>
-/// MCP del Estudio de contenido (marketing, ADR-0217) en matriz dual PostgreSQL / SQL Server. Capa delgada sobre
+/// MCP del Estudio de contenido (marketing, ADR-0217). Capa delgada sobre
 /// IMarketingService, por eso se prueba el cableado del toolset (parseo de args, estado derivado, confirmacion de
 /// publicacion hacia afuera, aislamiento por tenant y gateo de permiso), no de nuevo las reglas del servicio.
 /// </summary>
@@ -124,14 +125,231 @@ public abstract class McpTablerosEstudioTestsBase
         Assert.Contains("permiso", r2.Json);
     }
 
+    /// <summary>Facebook e Instagram: cuenta, formato, simulacro, revision de salud y resultados, sin cruzar empresas.</summary>
+    [Fact]
+    public async Task Redes_Meta_Programar_Simular_Resultados_ViaMcp()
+    {
+        var t = await SeedTenantAsync("Estudio Redes");
+        var user = await SeedUserAsync(t, "red");
+        var otra = await SeedTenantAsync("Estudio Redes Otra");
+        var uOtra = await SeedUserAsync(otra, "redb");
+        var files = new MemFiles();
+        await using var ctx = _fixture.CreateContext(t);
+        var pub = new FakePublisher();
+        var ts = Toolset(ctx, t, user, files, roles: null, pub);
+        var actor = Actor(t, user);
+
+        // Sin cuentas: opciones lo dice y programar explica donde conectar.
+        var p1 = await PiezaJpgAsync(ctx, t, user, files, ts, actor, "Lanzamiento", "Nuevo catalogo");
+        var sin = await Call(ts, actor, "estudio_programar", new { pieza = p1, canal = "facebook", confirmar = true });
+        Assert.True(sin.IsError);
+        Assert.Contains("Conexiones", sin.Json);
+
+        var conIg = await SeedMetaAsync(t, "Pagina Uno", "marcauno");
+        var sinIg = await SeedMetaAsync(t, "Pagina Dos", null);
+
+        // El canal es obligatorio; sin confirmar no se programa y se dice donde saldria.
+        Assert.True((await Call(ts, actor, "estudio_programar", new { pieza = p1, confirmar = true })).IsError);
+        var pre = await Call(ts, actor, "estudio_programar", new { pieza = p1, canal = "instagram", formato = "historia" });
+        Assert.True(pre.IsError);
+        Assert.Contains("@marcauno, historia", pre.Json);
+        Assert.Equal(0, IntProp(await Call(ts, actor, "estudio_publicaciones", new { }), "total"));
+
+        // Facebook tiene dos paginas: hay que elegir (por nombre o id). Instagram solo una: se resuelve sola.
+        var varias = await Call(ts, actor, "estudio_programar", new { pieza = p1, canal = "facebook", confirmar = true });
+        Assert.True(varias.IsError);
+        Assert.Contains(sinIg.ToString(), varias.Json);
+        Assert.True((await Call(ts, actor, "estudio_programar", new { pieza = p1, canal = "instagram", cuenta = sinIg.ToString(), confirmar = true })).IsError);
+
+        // Simulacro: pasa por el publicador en modo simulacro y no crea publicaciones.
+        var sim = await Call(ts, actor, "estudio_simular", new { pieza = p1, canal = "instagram" });
+        Assert.False(sim.IsError, sim.Json);
+        Assert.True(Root(sim).GetProperty("ok").GetBoolean());
+        Assert.True(pub.Ultima!.Simular);
+        Assert.Equal((conIg, MarketingPublicationFormat.Feed), (pub.Ultima.MetaConnectionId!.Value, pub.Ultima.Formato!.Value));
+        Assert.False(Root(await Call(ts, actor, "estudio_simular", new { pieza = p1, canal = "instagram", formato = "reel" })).GetProperty("ok").GetBoolean());
+        Assert.Equal(0, IntProp(await Call(ts, actor, "estudio_publicaciones", new { }), "total"));
+
+        // Programar en las dos redes la misma pieza.
+        var fb = await Call(ts, actor, "estudio_programar", new { pieza = p1, canal = "facebook", cuenta = "pagina dos", confirmar = true });
+        Assert.False(fb.IsError, fb.Json);
+        var ig = await Call(ts, actor, "estudio_programar", new { pieza = p1, canal = "instagram", cuenta = "@MarcaUno", formato = "historia", confirmar = true });
+        Assert.False(ig.IsError, ig.Json);
+        var cola = Root(await Call(ts, actor, "estudio_publicaciones", new { })).GetProperty("publicaciones").EnumerateArray().ToList();
+        var cIg = cola.Single(x => x.GetProperty("id").GetString() == GuidProp(ig, "publicacion_id").ToString());
+        Assert.Equal(("Instagram", "Historia", conIg.ToString()),
+            (cIg.GetProperty("canal").GetString()!, cIg.GetProperty("formato").GetString()!, cIg.GetProperty("cuenta_id").GetString()!));
+
+        // Promesa de salud: queda en revision y solo se aprueba con confirmar=true.
+        var p2 = await PiezaJpgAsync(ctx, t, user, files, ts, actor, "Dieta", "Resultados garantizados");
+        var salud = await Call(ts, actor, "estudio_programar", new { pieza = p2, canal = "instagram", confirmar = true });
+        Assert.False(salud.IsError, salud.Json);
+        Assert.Equal("Requiere revision", StrProp(salud, "estado"));
+        var saludId = GuidProp(salud, "publicacion_id").ToString();
+        Assert.True((await Call(ts, actor, "estudio_aprobar_revision", new { publicacion = saludId })).IsError);
+        Assert.False((await Call(ts, actor, "estudio_aprobar_revision", new { publicacion = saludId, confirmar = true })).IsError);
+
+        // Cuenta pausada: se avisa en conexiones y al programar.
+        await using (var c2 = _fixture.CreateContext(t))
+        {
+            var c = await c2.MarketingMetaConnections.FindAsync(conIg);
+            c!.PausedAtUtc = Ahora;
+            c.PausedReason = "token vencido";
+            await c2.SaveChangesAsync();
+        }
+        Assert.Contains("token vencido", (await Call(ts, actor, "estudio_conexiones", new { })).Json);
+        Assert.Contains("PAUSADA", (await Call(ts, actor, "estudio_programar", new { pieza = p1, canal = "instagram" })).Json);
+
+        // Resultados: cifras de Meta + vistas del estado de WhatsApp.
+        Guid estado;
+        await using (var c3 = _fixture.CreateContext(t))
+        {
+            var post = Guid.Parse(p1);
+            MarketingPublication Pub(MarketingChannel canal, Guid? conn) => new()
+            {
+                TenantId = t, PostId = post, Channel = canal, MetaConnectionId = conn, ScheduledAtUtc = Ahora, PublicadaAtUtc = Ahora,
+                Formato = conn is null ? null : MarketingPublicationFormat.Feed, Status = MarketingPublicationStatus.Publicada, Permalink = conn is null ? null : "https://www.facebook.com/x/1"
+            };
+            var a = Pub(MarketingChannel.Facebook, sinIg);
+            var b = Pub(MarketingChannel.WhatsAppEstado, null);
+            c3.MarketingPublications.AddRange(a, b);
+            c3.MarketingPublicationStats.Add(new MarketingPublicationStats { TenantId = t, PublicationId = a.Id, Vistas = 50, MeGusta = 4, IntentoAtUtc = Ahora, ActualizadoAtUtc = Ahora });
+            c3.MarketingPublicationViews.Add(new MarketingPublicationView { TenantId = t, PublicationId = b.Id, ExternalMessageId = "m1", ViewerJid = "573001112233@s.whatsapp.net", ViewerPhone = "573001112233", VistoAtUtc = Ahora });
+            await c3.SaveChangesAsync();
+            estado = b.Id;
+        }
+        var res = Root(await Call(ts, actor, "estudio_resultados", new { desde = "2026-11-25", hasta = "2026-12-05" }));
+        Assert.Equal(2, res.GetProperty("publicadas").GetInt32());
+        var primera = res.GetProperty("publicaciones")[0];
+        Assert.Equal((50, 4, "2026-12-01 10:00"), (primera.GetProperty("vistas").GetInt32(), primera.GetProperty("me_gusta").GetInt32(), primera.GetProperty("publicada").GetString()!));
+        Assert.Equal("https://www.facebook.com/x/1", primera.GetProperty("enlace").GetString());
+        var soloWa = Root(await Call(ts, actor, "estudio_resultados", new { pieza = p1, canal = "whatsapp_estado" }));
+        Assert.Equal(1, soloWa.GetProperty("totales")[0].GetProperty("vistas").GetInt32());
+        Assert.Contains("573001112233", (await Call(ts, actor, "estudio_vistas", new { publicacion = estado.ToString() })).Json);
+        Assert.True((await Call(ts, actor, "estudio_vistas", new { publicacion = GuidProp(fb, "publicacion_id").ToString() })).IsError);
+
+        // Otra empresa: ni cuentas, ni resultados, ni puede aprobar o ver vistas ajenas.
+        await using var ctxB = _fixture.CreateContext(otra);
+        var tsB = Toolset(ctxB, otra, uOtra, new MemFiles(), roles: null, new FakePublisher());
+        var actorB = Actor(otra, uOtra);
+        Assert.Equal(0, Root(await Call(tsB, actorB, "estudio_conexiones", new { })).GetProperty("meta").GetArrayLength());
+        Assert.Equal(0, IntProp(await Call(tsB, actorB, "estudio_resultados", new { desde = "2026-11-25" }), "publicadas"));
+        Assert.True((await Call(tsB, actorB, "estudio_vistas", new { publicacion = estado.ToString() })).IsError);
+        Assert.True((await Call(tsB, actorB, "estudio_simular", new { pieza = p1, canal = "instagram" })).IsError);
+    }
+
+    /// <summary>TikTok: la privacidad la elige el usuario y debe permitirla la cuenta; en fotos no hay duo ni stitch.</summary>
+    [Fact]
+    public async Task Redes_TikTok_ViaMcp()
+    {
+        var t = await SeedTenantAsync("Estudio TikTok");
+        var user = await SeedUserAsync(t, "tik");
+        var files = new MemFiles();
+        await using (var seed = _fixture.CreateContext(t))
+        {
+            seed.MarketingTikTokConnections.Add(new MarketingTikTokConnection
+            {
+                TenantId = t, OpenId = "open-" + Guid.NewGuid().ToString("N")[..8], DisplayName = "Marca", Username = "marca",
+                AccessTokenEncrypted = "x", AccessExpiresAtUtc = Ahora.AddHours(1), RefreshTokenEncrypted = "y",
+                RefreshExpiresAtUtc = Ahora.AddDays(100), Scopes = "user.info.basic,video.publish,video.upload"
+            });
+            await seed.SaveChangesAsync();
+        }
+        await using var ctx = _fixture.CreateContext(t);
+        var ts = Toolset(ctx, t, user, files, roles: null, new FakePublisher());
+        var actor = Actor(t, user);
+        var p = await PiezaJpgAsync(ctx, t, user, files, ts, actor, "Reto", "Mira esto");
+
+        Assert.Contains("privacidad", (await Call(ts, actor, "estudio_programar", new { pieza = p, canal = "tiktok", confirmar = true })).Json);
+        // "todos" no esta entre las que permite la cuenta.
+        var todos = await Call(ts, actor, "estudio_programar", new { pieza = p, canal = "tiktok", tiktok = new { privacidad = "todos" }, confirmar = true });
+        Assert.True(todos.IsError);
+        Assert.Contains("no permite la privacidad", todos.Json);
+        Assert.Contains("solo_yo", (await Call(ts, actor, "estudio_conexiones", new { diagnostico = true })).Json);
+
+        var ok = await Call(ts, actor, "estudio_programar",
+            new { pieza = p, canal = "tiktok", tiktok = new { privacidad = "solo_yo", permitir_duo = true }, confirmar = true });
+        Assert.False(ok.IsError, ok.Json);
+        var id = GuidProp(ok, "publicacion_id");
+        var op = TikTokOpciones.Parse((await ctx.MarketingPublications.FindAsync(id))!.OpcionesCanal)!;
+        Assert.Equal(("SELF_ONLY", false), (op.Privacidad!, op.PermitirDuo));
+    }
+
     // ---- Helpers ----
 
     private sealed record Usuario(Guid PlatformUserId, Guid TenantUserId);
 
-    private TableroMcpToolset Toolset(EcorexDbContext ctx, Guid tenantId, Usuario user, IFileStorageService files, IRolService? roles)
+    private TableroMcpToolset Toolset(EcorexDbContext ctx, Guid tenantId, Usuario user, IFileStorageService files, IRolService? roles,
+        IMarketingChannelPublisher? publisher = null)
     {
-        var marketing = new MarketingService(ctx, new TestTenantContext(tenantId, user.PlatformUserId), files, new FixedClock(Ahora));
-        return new TableroMcpToolset(ctx, null!, null!, null!, roles: roles, marketing: marketing, audit: new AuditWriter(ctx));
+        var tenant = new TestTenantContext(tenantId, user.PlatformUserId);
+        var clock = new FixedClock(Ahora);
+        var audit = new AuditWriter(ctx);
+        var marketing = new MarketingService(ctx, tenant, files, clock);
+        // Solo se usan para listar (Meta) y consultar la cuenta (TikTok): lo demas va en null.
+        return new TableroMcpToolset(ctx, null!, null!, null!, roles: roles, marketing: marketing, audit: audit,
+            marketingPublish: publisher is null ? null : new MarketingPublishService(ctx, tenant, [publisher], clock),
+            metaConns: new MetaConnectionService(ctx, tenant, null!, null!, null!, files, null!, audit, clock),
+            tikTokConns: new TikTokConnectionService(ctx, tenant, new PlainProtector(), new FakeTikTok(), new FakeTikTokApp(), audit, clock));
+    }
+
+    /// <summary>Pieza en Listo con una imagen JPG en la biblioteca. Devuelve el id.</summary>
+    private static async Task<string> PiezaJpgAsync(EcorexDbContext ctx, Guid tenantId, Usuario user, IFileStorageService files,
+        TableroMcpToolset ts, McpActor actor, string titulo, string texto)
+    {
+        var jpg = new byte[64];
+        new byte[] { 0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, (byte)'J', (byte)'F', (byte)'I', (byte)'F', 0 }.CopyTo(jpg, 0);
+        var m = await new MarketingService(ctx, new TestTenantContext(tenantId, user.PlatformUserId), files, new FixedClock(Ahora))
+            .SubirMedioAsync(new MemoryStream(jpg), "foto.jpg", "image/jpeg", null);
+        Assert.True(m.Ok, m.Error);
+        var p = await Call(ts, actor, "estudio_guardar_pieza", new { titulo, texto, medios = new[] { m.Id.ToString() }, estado_inicial = "listo" });
+        Assert.False(p.IsError, p.Json);
+        return GuidProp(p, "pieza", "id").ToString();
+    }
+
+    private async Task<Guid> SeedMetaAsync(Guid tenantId, string pagina, string? ig)
+    {
+        await using var ctx = _fixture.CreateContext(tenantId);
+        var c = new MarketingMetaConnection
+        {
+            TenantId = tenantId, PageId = Guid.NewGuid().ToString("N")[..12], PageName = pagina, Mode = MetaConnectionMode.Manual,
+            AccessTokenEncrypted = "x", IgUserId = ig is null ? null : "1784", IgUsername = ig
+        };
+        ctx.MarketingMetaConnections.Add(c);
+        await ctx.SaveChangesAsync();
+        return c.Id;
+    }
+
+    private sealed class FakePublisher : IMarketingChannelPublisher
+    {
+        public MarketingPublishRequest? Ultima { get; private set; }
+        public MarketingChannel Channel => MarketingChannel.Instagram;
+        public Task<MarketingPublishResult> PublishAsync(MarketingPublishRequest request, CancellationToken ct = default)
+        {
+            Ultima = request;
+            return Task.FromResult(new MarketingPublishResult(true, 1, Array.Empty<string>(), null, Detalle: "POST /media"));
+        }
+    }
+
+    private sealed class FakeTikTok : ITikTokApiClient
+    {
+        public Task<TikTokResult> SendAsync(TikTokRequest request, CancellationToken ct = default)
+            => Task.FromResult(new TikTokResult(true, 200,
+                "{\"data\":{\"creator_username\":\"marca\",\"privacy_level_options\":[\"SELF_ONLY\",\"MUTUAL_FOLLOW_FRIENDS\"]},\"error\":{\"code\":\"ok\"}}"));
+    }
+
+    private sealed class FakeTikTokApp : ITikTokAppConfigService
+    {
+        public Task<TikTokAppConfigDto?> GetAsync(CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<string?> SaveAsync(SaveTikTokAppConfigRequest request, Guid actorUserId, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<TikTokAppCredentials?> GetCredentialsAsync(CancellationToken ct = default)
+            => Task.FromResult<TikTokAppCredentials?>(new("ck", "cs", false, true));
+    }
+
+    private sealed class PlainProtector : ISecretProtector
+    {
+        public string Protect(string plaintext) => plaintext;
+        public string Unprotect(string ciphertext) => ciphertext;
     }
 
     private static McpActor Actor(Guid tenantId, Usuario user)

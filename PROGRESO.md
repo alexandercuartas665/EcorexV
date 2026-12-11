@@ -2,6 +2,19 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-11 - v0.16.474 (rama feat/mcp-terminar-tarea, c261aa73) - MCP del Estudio: publicar en todas las redes y leer resultados
+
+- **Agentes**: sesion ECOREX.mcp. Sin migracion. ADR-0217 addendum 2.
+- **Pedido (usuario)**: que el MCP sirva para publicar en todas las redes del Estudio, leer la actividad de lo publicado, y que
+  el cerebro tenga ejemplos claros.
+- **Hecho**: estudio_programar publica en Facebook, Instagram y TikTok ademas de estados de WhatsApp (antes solo WhatsApp, y la
+  ayuda decia que las demas no existian). Cinco herramientas nuevas: estudio_conexiones, estudio_simular, estudio_resultados,
+  estudio_vistas y estudio_aprobar_revision. La ayuda de Conectar IA las muestra en su propia area.
+- **Cambio a tener en cuenta**: estudio_programar exige 'canal' (antes, si faltaba, publicaba en WhatsApp).
+- **Cerebro**: notas MK13 a MK17 del tema marketing. Se publican DESPUES del despliegue.
+- **Pruebas**: build Release OK; integracion PG de MCP y Marketing 61/61; Application 2436; ayuda MCP 18. Sin publicar de verdad en
+  ninguna red ni ver en pantalla el area nueva de Conectar IA.
+
 ## 2026-12-11 - v0.16.473 - Graficas: error al desmontar en el prerender
 
 - **Agentes**: ECOREX.desarrollo. Rama fix/echart-prerender. Sin migracion.

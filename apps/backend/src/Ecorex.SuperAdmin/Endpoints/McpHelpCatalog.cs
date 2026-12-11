@@ -61,6 +61,10 @@ public static class McpHelpCatalog
         new("marketing", "Marketing: filtros y acciones", "fa-bullhorn",
             "Filtros de contactos y secuencias de acciones (correo y WhatsApp) con ventanas, orden y encendido.",
             ["Crea un filtro de contactos de Antioquia sin compras en 90 dias y prueba cuantos trae, sin encender acciones."]),
+        new("estudio", "Estudio de contenido (redes)", "fa-photo-film",
+            "Preparar piezas y campanas, subir fotos y videos, publicar o programar en Facebook, Instagram, TikTok y estados de WhatsApp, y leer vistas y reacciones.",
+            ["Prepara una publicacion para Instagram con las fotos que te voy a subir, simulala y muestramela antes de publicar.",
+             "Que publicaciones tuvieron mas vistas este mes en cada red?"]),
         new("plantillas", "Plantillas de correo y WhatsApp", "fa-envelope-open-text",
             "Crear, verificar, previsualizar y probar plantillas de correo y de WhatsApp; someterlas a Meta e importar su estado.",
             ["Crea una plantilla de WhatsApp de recordatorio de pago, verificala y dime si cumple las reglas de Meta antes de someterla."]),
@@ -113,6 +117,7 @@ public static class McpHelpCatalog
     {
         if (tool == "guia_ecorex") { return "guia"; }
         if (TareasNames.Contains(tool)) { return "tareas"; }
+        if (tool.StartsWith("estudio_", StringComparison.Ordinal) || tool is "solicitar_subida" or "estado_subida" or "copiar_a_galeria") { return "estudio"; }
         if (tool.Contains("filtro", StringComparison.Ordinal) || tool.Contains("paso_accion", StringComparison.Ordinal)
             || tool.Contains("pasos_accion", StringComparison.Ordinal) || tool is "agregar_paso_correo" or "agregar_paso_whatsapp")
         {

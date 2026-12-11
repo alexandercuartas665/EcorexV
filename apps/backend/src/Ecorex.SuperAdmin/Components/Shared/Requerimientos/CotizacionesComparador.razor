@@ -17,7 +17,7 @@
         <div class="rqc-head-actions">
             @if (CanEdit)
             {
-                <button class="btn btn-outline-secondary btn-sm" @onclick="SembrarAsync" disabled="@_busy"
+                <button class="btn btn-outline-secondary btn-sm" @onclick="AbrirSembrar" disabled="@_busy"
                         title="Trae proveedores de la matriz y el ultimo precio del historico como ofertas iniciales">Sembrar</button>
                 <button class="btn btn-outline-secondary btn-sm" @onclick="AbrirNueva" disabled="@_busy">+ Agregar oferta</button>
             }
@@ -424,8 +424,12 @@
 
     @if (_showForm && CanEdit)
     {
-        <div class="rqc-form">
-            <div class="rqc-form-title">@(_editId is null ? "Nueva oferta" : "Editar oferta")</div>
+        <div class="rqc-modal-back">
+        <div class="rqc-modal rqc-form" @onclick:stopPropagation="true">
+            <div class="rqc-modal-head">
+                <div class="rqc-form-title">@(_editId is null ? "Nueva oferta" : "Editar oferta")@(string.IsNullOrWhiteSpace(_fProvNombre) ? "" : $": {_fProvNombre}")</div>
+                <button class="btn btn-link btn-sm" @onclick="() => _showForm = false" disabled="@_busy" title="Cerrar">&times;</button>
+            </div>
             <datalist id="rqc-prov-list">
                 @foreach (var p in _provs) { <option value="@p.Nombre"></option> }
             </datalist>
@@ -500,6 +504,52 @@
                 <button class="btn btn-primary btn-sm" @onclick="GuardarOfertaAsync" disabled="@_busy">Guardar oferta</button>
                 <button class="btn btn-outline-secondary btn-sm" @onclick="() => _showForm = false" disabled="@_busy">Cancelar</button>
             </div>
+        </div>
+        </div>
+    }
+
+    @if (_showSembrar && CanEdit)
+    {
+        <div class="rqc-modal-back">
+        <div class="rqc-modal rqc-modal-sm" @onclick:stopPropagation="true">
+            <div class="rqc-modal-head">
+                <div class="rqc-form-title">Sembrar ofertas</div>
+                <button class="btn btn-link btn-sm" @onclick="() => _showSembrar = false" disabled="@_busy" title="Cerrar">&times;</button>
+            </div>
+            @if (_sembradas is null)
+            {
+                <p class="rqc-modal-txt">Trae como ofertas iniciales a los proveedores de la <strong>matriz de proveedores</strong> de este producto, con el <strong>ultimo precio del historico</strong> de compras. Solo se agregan proveedores que aun no tienen oferta. No se envia nada a los proveedores.</p>
+                <div class="rqc-modal-txt">Producto: <strong>@(string.IsNullOrWhiteSpace(Descripcion) ? "-" : Descripcion)</strong> &middot; Cantidad: <strong>@Cantidad.ToString("#,##0.##")</strong></div>
+                @if (_error is not null) { <div class="rqc-msg rqc-err">@_error</div> }
+                <div class="rqc-form-actions">
+                    <button class="btn btn-primary btn-sm" @onclick="SembrarAsync" disabled="@_busy">@(_busy ? "Sembrando..." : "Sembrar ofertas")</button>
+                    <button class="btn btn-outline-secondary btn-sm" @onclick="() => _showSembrar = false" disabled="@_busy">Cancelar</button>
+                </div>
+            }
+            else
+            {
+                @if (_sembradas.Count == 0)
+                {
+                    <p class="rqc-modal-txt">No se encontraron proveedores nuevos para sembrar: los de la matriz ya tienen oferta o no hay historico.</p>
+                }
+                else
+                {
+                    <p class="rqc-modal-txt">Se agregaron @_sembradas.Count oferta(s). Revisa y ajusta cada una con <strong>Editar</strong> en su tarjeta.</p>
+                    <table class="rqc-sem-tbl">
+                        <thead><tr><th>Proveedor</th><th class="num">Precio unit.</th><th>Origen</th></tr></thead>
+                        <tbody>
+                            @foreach (var so in _sembradas)
+                            {
+                                <tr><td>@(so.ProveedorNombre ?? "-")</td><td class="num">@(so.PrecioUnitario > 0m ? Money(so.PrecioUnitario) : "sin precio")</td><td>@so.Fuente</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                <div class="rqc-form-actions">
+                    <button class="btn btn-primary btn-sm" @onclick="() => _showSembrar = false">Cerrar</button>
+                </div>
+            }
+        </div>
         </div>
     }
 </div>
@@ -1074,15 +1124,25 @@
         _targetDate = int.TryParse(txt, out var n) && n >= 0 ? DateTime.Today.AddDays(n) : null;
     }
 
+    // Sembrar en modal: primero explica que hace; al ejecutar muestra las ofertas nuevas que agrego.
+    private bool _showSembrar;
+    private List<CotizacionDto>? _sembradas;
+
+    private void AbrirSembrar()
+    {
+        _sembradas = null; _error = null; _info = null; _showSembrar = true;
+    }
+
     private async Task SembrarAsync()
     {
         _busy = true; _error = null; _info = null;
         try
         {
-            var antes = _ofertas.Count;
+            var antes = _ofertas.Select(o => o.Id).ToHashSet();
             _ofertas = (await Svc.SembrarCotizacionesAsync(ItemId, Descripcion, Cantidad)).ToList();
             RecalcMin();
-            var nuevas = _ofertas.Count - antes;
+            _sembradas = _ofertas.Where(o => !antes.Contains(o.Id)).ToList();
+            var nuevas = _sembradas.Count;
             _info = nuevas > 0 ? $"Se sembraron {nuevas} oferta(s) desde la matriz/historico." : "No se encontraron proveedores nuevos para sembrar.";
             if (ShowBasket) { await LoadBasketAsync(); }
         }

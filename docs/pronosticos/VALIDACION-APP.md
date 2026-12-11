@@ -63,8 +63,8 @@ PG o unitarias), no se repitio en pantalla. **Parcial** = funciona con una condi
 
 ## Observaciones
 
-1. La tarjeta del modelo cuenta "piden atencion" al calcular. Si despues se escribe un presupuesto aprobado, una
-   capacidad o un empaque, la tarjeta no cambia hasta el siguiente calculo (la tabla si cambia al momento).
-2. La direccion `?ver=simulacion` abre la pestania Datos, no la de simulacion.
+1. Corregido el 2026-12-11: la tarjeta del modelo contaba "piden atencion" solo al calcular. Ahora vuelve a contar al
+   guardar en la ficha el presupuesto aprobado, la capacidad, el empaque o la importancia (probado: pasa de 0 a 1).
+2. Corregido el 2026-12-11: la direccion `?ver=simulacion` abria la pestania Datos; ahora abre la simulacion a ciegas.
 3. Redes, produccion, ropa, ferreteria y medicamentos no tienen un modelo de muestra en la demo: se crean con el
    asistente, pero hacen falta historicos propios (publicaciones, produccion, tallas, lotes) para verlos con datos.

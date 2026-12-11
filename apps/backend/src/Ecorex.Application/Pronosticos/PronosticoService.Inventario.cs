@@ -28,6 +28,7 @@ public sealed partial class PronosticoService
             Poner(hay.GetValueOrDefault(articulo), modeloId, articulo, x => x.Importancia = importancias[articulo]);
         }
         await db.SaveChangesAsync(ct);
+        await RecontarAsync(modeloId, ct);
         return PronosticoRespuesta.Bien(modeloId);
     }
 
@@ -42,7 +43,20 @@ public sealed partial class PronosticoService
         if (!await db.PronosticoModelos.AnyAsync(m => m.Id == modeloId && db.PronosticoResultados.Any(r => r.CorridaId == m.CorridaVigenteId && r.Articulo == articulo), ct)) { return PronosticoRespuesta.Mal("Ese art\u00edculo todav\u00eda no se ha calculado."); }
         Poner(await db.PronosticoArticulos.FirstOrDefaultAsync(x => x.ModeloId == modeloId && x.Articulo == articulo, ct), modeloId, articulo, x => (x.DiasEntrega, x.Costo, x.Proveedor, x.Meta, x.Empaque) = (e.Entrega, e.Costo, proveedor, e.Meta, e.Empaque));
         await db.SaveChangesAsync(ct);
+        await RecontarAsync(modeloId, ct);
         return PronosticoRespuesta.Bien(modeloId);
+    }
+
+    /// <summary>Lo escrito a mano cambia los colores: la tarjeta del modelo vuelve a contar cuantos piden atencion.</summary>
+    private async Task RecontarAsync(Guid modeloId, CancellationToken ct)
+    {
+        if (await db.PronosticoModelos.AsNoTracking().FirstOrDefaultAsync(m => m.Id == modeloId, ct) is not { CorridaVigenteId: { } vigente } m) { return; }
+        var corrida = db.PronosticoCorridas.Where(c => c.Id == vigente);
+        if (PronosticoJson.Leer<PronosticoResumen>(await corrida.Select(c => c.ResumenJson).FirstOrDefaultAsync(ct)) is not { } r) { return; }
+        var atencion = (await FilasAsync(db, existencias, m, vigente, Hoy(reloj, await ZonaAsync(db, m.TenantId, ct)), ct)).Filas.Count(f => f.Estado.Atencion);
+        if (atencion == r.Atencion) { return; }
+        var json = PronosticoJson.De(r with { Atencion = atencion });
+        await corrida.ExecuteUpdateAsync(s => s.SetProperty(c => c.ResumenJson, json), ct);
     }
 
     /// <summary>Cambia lo corregido de un articulo. Si ya no queda nada corregido, la fila se quita.</summary>

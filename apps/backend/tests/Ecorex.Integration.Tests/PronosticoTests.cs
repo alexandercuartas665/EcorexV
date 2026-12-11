@@ -478,6 +478,7 @@ public sealed class PronosticoTests_Postgres(PostgresTenantIsolationFixture fixt
         Assert.Equal((1000m, 20d, "Se pasa"), (a.Meta, a.Diferencia, a.Estado.Texto)); // 1.200 previsto contra 1.000 aprobado
         Assert.Equal(("En l\u00ednea", 1300m), (n.Estado.Texto, n.Corregido.Meta));
         Assert.Equal("ARRIENDO", t.Filas[0].Articulo); // lo que se pasa va primero
+        Assert.Equal(1, (await EnAsync(tenant, s => s.CorridasAsync(pre, 1)))[0].Resumen!.Atencion); // la tarjeta lo cuenta sin recalcular
         Assert.False((await EnAsync(tenant, s => s.CorregirAsync(pre, "NOMINA", new(Meta: -5)))).Ok);
 
         // Produccion: el proximo mes contra la capacidad del mes.

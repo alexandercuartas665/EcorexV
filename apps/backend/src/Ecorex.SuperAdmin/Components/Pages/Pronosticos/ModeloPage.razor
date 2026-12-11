@@ -115,7 +115,7 @@
         _editar = (await AuthZ.AuthorizeAsync(user, "Perm:pronosticos/modelos:Edit")).Succeeded;
         _eliminar = (await AuthZ.AuthorizeAsync(user, "Perm:pronosticos/modelos:Delete")).Succeeded;
         if (_editar) { _personas = await _r.En<IPronosticoService, IReadOnlyList<PronosticoOpcion>>(s => s.PersonasAsync()); }
-        if (Ver is "calculo" or "ciegas" or "resultados") { _tab = Ver; }
+        if (Ver is "calculo" or "ciegas" or "resultados") { _tab = Ver; } else if (Ver is "simulacion") { _tab = "ciegas"; }
         await LeerAsync();
         _leyendo = false;
         _ = SeguirAsync();

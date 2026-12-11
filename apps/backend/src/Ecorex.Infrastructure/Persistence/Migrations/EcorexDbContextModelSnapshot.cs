@@ -9782,6 +9782,12 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("definition_id");
 
+                    b.Property<bool>("EditableOnMobile")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("editable_on_mobile");
+
                     b.Property<bool>("FillFreeWidth")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")

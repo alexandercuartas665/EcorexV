@@ -54,6 +54,15 @@ public interface IFormResponseService
         CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Guardado del tablero movil sobre las secciones "Editables en la vista movil" (FormContainer.EditableOnMobile):
+    /// toma lo guardado y reemplaza SOLO los campos de esas secciones con <paramref name="data"/>. No envia ni reabre:
+    /// una respuesta Enviada sigue Enviada. Queda en la auditoria del formulario. Error si no hay secciones editables.
+    /// </summary>
+    Task<FormResult<FormResponseDto>> SaveMobileSectionsAsync(
+        Guid responseId, IReadOnlyDictionary<string, FormFieldValue> data, Guid? actorTenantUserId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Formularios exigidos por los pasos current del flujo de una tarea: para cada paso
     /// cuyo nodo tenga WorkflowNodeForm, asegura (idempotente) el borrador de respuesta
     /// con Reference = numero de la tarea y su FormFlowLink, y los devuelve para la UI.

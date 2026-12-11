@@ -248,7 +248,7 @@
             <div class="mv-step-head">
                 <div class="mv-step-head-row">
                     <div style="min-width:0;">
-                        <div class="mv-step-kicker">@(of.Mode == FormRenderMode.Fill ? "FORMULARIO" : "FORMULARIO - SOLO CONSULTA")</div>
+                        <div class="mv-step-kicker">@(of.Mode == FormRenderMode.Fill ? "FORMULARIO" : $"FORMULARIO - {of.Form.Tag.ToUpperInvariant()}")</div>
                         <div class="mv-step-title">@of.Card.Number · @of.Form.Title</div>
                     </div>
                     <button class="mv-close" @onclick="CloseForm" aria-label="Cerrar">
@@ -269,6 +269,7 @@
                                      SubmittedByTenantUserId="@_actorTenantUserId"
                                      TaskTokens="@TaskTokens(of.Card)"
                                      EmbeddedInTask="true"
+                                     MobileSurface="@(of.Card.Status != TaskItemStatus.Closed)"
                                      OnSubmitted="@OnFormSubmittedAsync" />
             </div>
         </div>

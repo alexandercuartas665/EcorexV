@@ -772,6 +772,7 @@ public sealed class ActivityBoardService : IActivityBoardService
         await using var db = _dbFactory.Create();
         var origins = new List<ActivityOriginDto>();
         string? client = null, document = null, phone = null, concept = null;
+        var tz = TimeZoneInfo.Utc;
         var visited = new HashSet<Guid>();
         Guid? current = taskId;
         // Sube por la cadena de origen (la propia tarea + 4 saltos). El cliente sale del primer eslabon que lo tenga:
@@ -793,7 +794,11 @@ public sealed class ActivityBoardService : IActivityBoardService
                     TerceroDoc = t.Tercero == null ? null : t.Tercero.IdValor,
                     TerceroTel = t.Tercero == null ? null : t.Tercero.Telefono,
                     Board = t.Board == null ? null : t.Board.Name,
-                    Concept = t.Subcategoria == null ? null : t.Subcategoria.Nombre
+                    Concept = t.Subcategoria == null ? null : t.Subcategoria.Nombre,
+                    t.TenantId,
+                    t.CreatedAt,
+                    CreatedByName = db.PlatformUsers.Where(p => p.Id == t.CreatedBy)
+                        .Select(p => p.DisplayName ?? p.Email).FirstOrDefault()
                 })
                 .FirstOrDefaultAsync(cancellationToken);
             if (row is null)
@@ -801,8 +806,19 @@ public sealed class ActivityBoardService : IActivityBoardService
                 if (depth == 0) { return null; }
                 break;
             }
-            if (depth == 0) { concept = row.Concept; }
-            else { origins.Add(new ActivityOriginDto(id, row.Number, row.Title, row.Board)); }
+            if (depth == 0)
+            {
+                concept = row.Concept;
+                // Fechas en la zona horaria del tenant (el servidor corre en UTC).
+                var tzId = await db.Tenants.AsNoTracking().Where(t => t.Id == row.TenantId)
+                    .Select(t => t.TimeZoneId).FirstOrDefaultAsync(cancellationToken);
+                tz = Scheduling.ScheduledJobRecurrence.ResolveTimeZone(tzId);
+            }
+            else
+            {
+                origins.Add(new ActivityOriginDto(id, row.Number, row.Title, row.Board,
+                    Blank(row.CreatedByName), TimeZoneInfo.ConvertTime(row.CreatedAt, tz)));
+            }
             if (client is null && (Blank(row.Tercero) ?? Blank(row.RequesterName)) is string name)
             {
                 client = name;

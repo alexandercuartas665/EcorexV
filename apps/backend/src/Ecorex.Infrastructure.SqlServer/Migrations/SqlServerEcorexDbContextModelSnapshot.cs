@@ -9784,6 +9784,12 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("definition_id");
 
+                    b.Property<bool>("EditableOnMobile")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false)
+                        .HasColumnName("editable_on_mobile");
+
                     b.Property<bool>("FillFreeWidth")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")

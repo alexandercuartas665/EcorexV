@@ -152,6 +152,8 @@ public class ActividadesToolsetTests
             return Task.FromResult(FormResult<FormResponseDto>.Ok(dto));
         }
 
+        public Task<FormResult<FormResponseDto>> SaveMobileSectionsAsync(Guid responseId, IReadOnlyDictionary<string, FormFieldValue> data,
+            Guid? actorTenantUserId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<FormResult<FormResponseDto>> GetOrCreateDraftAsync(Guid definitionId, string? reference, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<FormResponseDto?> GetAsync(Guid responseId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<FormResult<FormResponseDto>> SetReferenceAsync(Guid responseId, string reference, CancellationToken cancellationToken = default) => throw new NotSupportedException();

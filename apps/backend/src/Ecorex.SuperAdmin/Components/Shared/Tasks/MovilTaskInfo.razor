@@ -27,6 +27,10 @@
                     <div class="mvi-origin">
                         <strong>@o.Number</strong> @o.Title
                         @if (!string.IsNullOrWhiteSpace(o.BoardName)) { <small>@o.BoardName</small> }
+                        @if (o.CreatedByName is { } by)
+                        {
+                            <small class="mvi-by">Cargada por @by@(o.CreatedAt is { } at ? $" el {at:dd/MM/yyyy}" : "")</small>
+                        }
                     </div>
                 }
             </div>

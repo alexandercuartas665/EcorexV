@@ -39,7 +39,9 @@ public sealed record FormContainerDto(
     // Crecer para ocupar el ancho libre de su fila si una seccion hermana se oculta (layout del formulario).
     bool FillFreeWidth = false,
     // Diseno del contenedor (FormContainerStyle): espaciado, caja y titulo.
-    string? StyleJson = null);
+    string? StyleJson = null,
+    // Editable en el tablero movil aunque el formulario este Enviado o sea heredado (solo esta seccion).
+    bool EditableOnMobile = false);
 
 public sealed record FormQuestionDto(
     Guid Id, Guid? ContainerId, string FieldCode, string Label, string? Caption,
@@ -159,7 +161,9 @@ public sealed record SaveFormContainerRequest(
     // Crecer para ocupar el ancho libre de su fila si una seccion hermana se oculta (layout del formulario).
     bool FillFreeWidth = false,
     // Diseno del contenedor (FormContainerStyle): espaciado, caja y titulo.
-    string? StyleJson = null);
+    string? StyleJson = null,
+    // Editable en el tablero movil aunque el formulario este Enviado o sea heredado (solo esta seccion).
+    bool EditableOnMobile = false);
 
 /// <summary>
 /// Width (1..12) es la fuente del layout del constructor (ADR-0021). Si viene en 12 (el

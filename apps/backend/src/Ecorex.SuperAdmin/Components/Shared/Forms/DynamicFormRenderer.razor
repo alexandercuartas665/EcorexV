@@ -224,6 +224,17 @@ else
             </div>
             }
         }
+        else if (_mobileSectionsMode)
+        {
+            @* Tablero movil: solo las secciones "Editables en la vista movil" estan habilitadas; se guardan sin
+               reabrir ni enviar el formulario (sigue Enviado). *@
+            <div class="dfr-foot">
+                <span class="dfr-autosave">
+                    @(_lastSavedAt is null ? "Solo las secciones editables se guardan" : $"Cambios guardados {_lastSavedAt:HH:mm:ss}")
+                </span>
+                <button class="btn btn-primary" @onclick="SaveMobileSectionsAsync" disabled="@_busy">Guardar cambios</button>
+            </div>
+        }
 
         @* Dialogo del boton "Imprimir plantilla": elige plantilla + formato y genera el documento con
            los datos del registro guardado (no imprime el formulario). *@
@@ -504,6 +515,15 @@ else
     /// del wizard). Los demas hosts (detalle de tarea, modulo standalone) lo dejan en false.</summary>
     [Parameter] public bool EmbeddedInTask { get; set; }
 
+    /// <summary>El formulario se abre en el TABLERO MOVIL. Si se abre en consulta (ReadOnly: enviado, heredado de la
+    /// tarea origen) y la definicion tiene secciones "Editables en la vista movil", esas secciones se habilitan y
+    /// se guardan con "Guardar cambios" (SaveMobileSectionsAsync, sin reabrir ni enviar); lo demas sigue en consulta.</summary>
+    [Parameter] public bool MobileSurface { get; set; }
+
+    // Modo "secciones editables en el movil": calculado al cargar (ver ResolveMobileSections).
+    private bool _mobileSectionsMode;
+    private HashSet<string> _mobileEditableFields = new(StringComparer.Ordinal);
+
     /// <summary>Opt-in para hosts que NO son el wizard: honra el HideSubmitBar de la definicion y oculta la
     /// barra de Enviar/Imprimir aunque EmbeddedInTask sea false (p.ej. el modal de /autorizacion-compras-dian,
     /// que tiene sus propias acciones Guardar cambios / Solicitar autorizacion). Con la barra oculta el autosave
@@ -627,14 +647,14 @@ else
     private bool EffectiveKeepEditable => KeepEditable || _theme.KeepEditable;
     // "Bloqueado" = enviado Y sin registro-editable. Con registro-editable el formulario sigue editable tras
     // enviar (lo usa el formulario del concepto mientras la tarea este abierta). Default: IsLocked == IsSubmitted.
-    private bool IsLocked => IsSubmitted && !EffectiveKeepEditable;
+    private bool IsLocked => IsSubmitted && !EffectiveKeepEditable && !_mobileSectionsMode;
 
     /// <summary>Oculta la barra de Enviar/Imprimir/autoguardado cuando la definicion lo pide (HideSubmitBar) Y
     /// el host es el wizard de crear tarea (EmbeddedInTask) o lo honra explicitamente (HonorHideSubmitBar, p.ej.
     /// el modal de autorizacion). Tambien apaga el autosave periodico: el host debe llamar FlushDraftAsync().</summary>
     private bool HideSubmitChrome => (EmbeddedInTask || HonorHideSubmitBar) && _definition?.HideSubmitBar == true;
     // Editable en Fill (llenado real) y en Sandbox (vista previa interactiva de borrador, sin persistir).
-    private bool IsEditableMode => Mode is FormRenderMode.Fill or FormRenderMode.Sandbox;
+    private bool IsEditableMode => Mode is FormRenderMode.Fill or FormRenderMode.Sandbox || _mobileSectionsMode;
     private bool IsDisabled => _busy || !IsEditableMode || IsLocked;
 
     protected override async Task OnParametersSetAsync()
@@ -802,6 +822,8 @@ else
             _loadInProgress = false;
         }
 
+        ResolveMobileSections();
+
         // Autosave del borrador cada 30 segundos (solo Fill y solo si hay cambios). Se APAGA cuando la barra
         // esta oculta (wizard + HideSubmitBar): ahi el guardado lo hace el "Listo" del wizard (FlushDraftAsync).
         _autosaveTimer?.Dispose();
@@ -827,7 +849,8 @@ else
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (_definition is null || IsDisabled) { return; }
-        foreach (var q in _definition.Questions.Where(x => x.ControlType == FormControlType.Signature))
+        foreach (var q in _definition.Questions.Where(x => x.ControlType == FormControlType.Signature
+                     && (!_mobileSectionsMode || _mobileEditableFields.Contains(x.FieldCode))))
         {
             try { await JS.InvokeVoidAsync("ecorexFormCapture.initSignature", $"sig-{q.Id}"); }
             catch (JSException) { /* JS aun no disponible: se reintenta en el siguiente render */ }
@@ -5142,7 +5165,52 @@ else
     // Permisos por campo (ola F6, doc 01 D8): FieldVisibilityJson = { "hide":[...], "readonly":[...] }.
     private bool IsFieldHidden(FormQuestionDto q) => FieldRoleMatch(q.FieldVisibilityJson, "hide");
     // "No editable" para todos (IsReadOnly) aplica sin rol, tambien en el formulario publico /f/.
-    private bool IsFieldReadonly(FormQuestionDto q) => q.IsReadOnly || FieldRoleMatch(q.FieldVisibilityJson, "readonly");
+    private bool IsFieldReadonly(FormQuestionDto q) => q.IsReadOnly || FieldRoleMatch(q.FieldVisibilityJson, "readonly")
+        // Movil (secciones editables): fuera de esas secciones todo sigue en consulta.
+        || (_mobileSectionsMode && !_mobileEditableFields.Contains(q.FieldCode));
+
+    // Activa el modo "secciones editables en el movil" solo si: se abrio desde el tablero movil, en consulta, con
+    // una respuesta cargada y la definicion tiene alguna seccion marcada. Si no, el formulario se comporta igual.
+    private void ResolveMobileSections()
+    {
+        _mobileSectionsMode = false;
+        _mobileEditableFields = new HashSet<string>(StringComparer.Ordinal);
+        if (!MobileSurface || Mode != FormRenderMode.ReadOnly || _response is null || _definition is null) { return; }
+        var codes = Ecorex.Application.Forms.FormMobileSections.EditableFieldCodes(
+            _definition.Containers.Select(c => (c.Id, c.ParentId, c.EditableOnMobile)),
+            _definition.Questions.Select(q => (q.ContainerId, q.FieldCode)));
+        if (codes.Count == 0) { return; }
+        _mobileEditableFields = codes;
+        _mobileSectionsMode = true;
+    }
+
+    // "Guardar cambios" del movil: solo los campos de las secciones editables (el servidor ignora el resto).
+    private async Task SaveMobileSectionsAsync()
+    {
+        if (_response is null || !_mobileSectionsMode) { return; }
+        await FlushCanvasesAsync();
+        _busy = true;
+        _globalError = null;
+        await _dbGate.WaitAsync();
+        try
+        {
+            using var ambient = BeginAmbient();
+            var result = await ResponsesSvc.SaveMobileSectionsAsync(_response.Id, BuildDocument(), SubmittedByTenantUserId);
+            if (!result.IsOk || result.Value is null)
+            {
+                _globalError = result.Error ?? "No se pudieron guardar los cambios.";
+                return;
+            }
+            _response = result.Value;
+            _dirty = false;
+            _lastSavedAt = DateTimeOffset.Now;
+        }
+        finally
+        {
+            _dbGate.Release();
+            _busy = false;
+        }
+    }
 
     // Estilo "tarjetas" para Radio/MultiCheck (opt-in): se guarda en Format=="cards" (Format no aplica a
     // controles de opcion, asi que se reutiliza sin migracion). Solo cambia la presentacion.

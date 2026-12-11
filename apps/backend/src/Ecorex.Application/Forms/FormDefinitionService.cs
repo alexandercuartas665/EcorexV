@@ -302,7 +302,8 @@ public sealed partial class FormDefinitionService : IFormDefinitionService
             AllowedCargosJson = Normalize(request.AllowedCargosJson),
             VisibleWhenJson = Normalize(request.VisibleWhenJson),
             FillFreeWidth = request.FillFreeWidth,
-            StyleJson = FormContainerStyle.Normalize(request.StyleJson)
+            StyleJson = FormContainerStyle.Normalize(request.StyleJson),
+            EditableOnMobile = request.EditableOnMobile
         };
         _db.FormContainers.Add(container);
         TouchRevision(definition);
@@ -361,6 +362,7 @@ public sealed partial class FormDefinitionService : IFormDefinitionService
         container.VisibleWhenJson = Normalize(request.VisibleWhenJson);
         container.FillFreeWidth = request.FillFreeWidth;
         container.StyleJson = FormContainerStyle.Normalize(request.StyleJson);
+        container.EditableOnMobile = request.EditableOnMobile;
         await TouchRevisionAsync(container.DefinitionId, cancellationToken);
         await _db.SaveChangesAsync(cancellationToken);
         return FormResult<FormContainerDto>.Ok(ToDto(container));
@@ -956,7 +958,7 @@ public sealed partial class FormDefinitionService : IFormDefinitionService
     private static FormContainerDto ToDto(FormContainer c)
         => new(c.Id, c.Name, c.ContainerType, c.ParentId, c.SortOrder, c.Style,
             c.TabsJson, c.Width, c.IsLocked, c.IsHidden, c.InlineLabels, c.AllowedCargosJson, c.VisibleWhenJson,
-            c.FillFreeWidth, c.StyleJson);
+            c.FillFreeWidth, c.StyleJson, c.EditableOnMobile);
 
     private static FormQuestionDto ToDto(FormQuestion q)
         => new(q.Id, q.ContainerId, q.FieldCode, q.Label, q.Caption, q.HelpText, q.ControlType,

@@ -2,6 +2,19 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-11 (noche) - ECOREX.desarrollo: secciones editables en el movil + quien cargo el origen (v0.16.478)
+
+- **Hecho**: opcion por seccion "Editable en la vista movil" (FormContainer.EditableOnMobile, migracion dual
+  FormContainerEditableOnMobile, ADR-0232). En el tablero movil, un formulario enviado, heredado de la tarea
+  origen o de un paso cerrado habilita SOLO esas secciones y se guarda con "Guardar cambios"
+  (SaveMobileSectionsAsync): sigue Enviado, el servidor ignora campos fuera de las secciones marcadas y deja
+  auditoria. Respeta el cargo de la seccion; no aplica a tareas cerradas. La ficha del lector muestra quien
+  cargo cada tarea de origen y cuando (zona horaria del tenant). Toggle tambien en las herramientas MCP
+  (editable_on_mobile).
+- **Pruebas**: Application 2453, SuperAdmin 418, Integration PG formularios/MCP 127 (incluye
+  MobileSections_EditSubmittedForm_OnlyFlaggedSection_StaysSubmitted), FormMobileSectionsTests; format OK.
+- **Siguiente**: OK del usuario para desplegar (lleva migracion: backup previo).
+
 ## 2026-12-11 (tarde) - ECOREX.desarrollo: buscador y formularios en el tablero movil (v0.16.477)
 
 - **Hecho**: el tablero movil tiene buscador (busca solo medio segundo despues de la ultima letra) por numero,

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using Ecorex.Application.Pronosticos;
 using Ecorex.Domain.Entities;
+using Ecorex.Domain.Enums;
 using Microsoft.AspNetCore.Components;
 
 namespace Ecorex.SuperAdmin.Components.Pages.Pronosticos;
@@ -36,6 +37,18 @@ public static class ModeloFmt
 
     /// <summary>Una cantidad: con un decimal solo si es peque\u00f1a.</summary>
     public static string Cant(decimal? v) => v is not { } n ? "" : n.ToString(Math.Abs(n) < 10 && n != Math.Truncate(n) ? "0.#" : "#,##0", PronosticoFmt.Co);
+
+    /// <summary>Dinero: "$ 1,2 M" o "$ 12.300".</summary>
+    public static string Plata(decimal? v) => v is not { } n ? "" : Math.Abs(n) >= 1_000_000 ? $"$ {(n / 1_000_000).ToString("#,##0.#", PronosticoFmt.Co)} M" : $"$ {n.ToString("#,##0", PronosticoFmt.Co)}";
+
+    /// <summary>Como va en Compras lo que se aprobo. Null: alli lo borraron.</summary>
+    public static string EnCompras(RequerimientoEstado? e) => e switch
+    {
+        null => "Lo quitaron de Compras",
+        RequerimientoEstado.ConProveedor => "Con proveedor",
+        RequerimientoEstado.EnOrdenCompra => "En orden de compra",
+        { } x => x.ToString()
+    };
 
     public static string Error(double? e) => e is { } v ? v.ToString(v > 999 ? "'m\u00e1s de 999'" : "0", PronosticoFmt.Co) + "%" : "";
 

@@ -428,6 +428,8 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<PronosticoResultado> PronosticoResultados => Set<PronosticoResultado>();
     public DbSet<PronosticoCampoValor> PronosticoCampoValores => Set<PronosticoCampoValor>();
     public DbSet<PronosticoEleccion> PronosticoElecciones => Set<PronosticoEleccion>();
+    public DbSet<PronosticoArticulo> PronosticoArticulos => Set<PronosticoArticulo>();
+    public DbSet<PronosticoEnvio> PronosticoEnvios => Set<PronosticoEnvio>();
     public DbSet<CursoPregunta> CursoPreguntas => Set<CursoPregunta>();
     public DbSet<CursoIntento> CursoIntentos => Set<CursoIntento>();
     // ADR-0217: modulo Marketing - Estudio de contenido.
@@ -4609,6 +4611,10 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Proximos12).HasPrecision(28, 4);
             b.Property(x => x.ProximoMes).HasPrecision(28, 4);
             b.Property(x => x.Aviso).HasMaxLength(500);
+            b.Property(x => x.CiegasJson).HasColumnType(jsonColumnType);
+            b.Property(x => x.Valor12).HasPrecision(28, 4);
+            b.Property(x => x.Costo).HasPrecision(18, 4);
+            b.Property(x => x.Proveedor).HasMaxLength(160);
             b.HasOne<PronosticoCorrida>().WithMany().HasForeignKey(x => x.CorridaId).OnDelete(DeleteBehavior.Cascade);
         });
         modelBuilder.Entity<PronosticoCampoValor>(b =>
@@ -4625,6 +4631,25 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.HasKey(x => new { x.ModeloId, x.Articulo });
             b.Property(x => x.Articulo).HasMaxLength(120);
             b.Property(x => x.Metodo).HasMaxLength(20).IsRequired();
+            b.HasOne<PronosticoModelo>().WithMany().HasForeignKey(x => x.ModeloId).OnDelete(DeleteBehavior.Cascade);
+        });
+        // ADR-0236: lo que una persona corrige de un articulo, y las compras que aprobo.
+        modelBuilder.Entity<PronosticoArticulo>(b =>
+        {
+            b.HasKey(x => new { x.ModeloId, x.Articulo });
+            b.Property(x => x.Articulo).HasMaxLength(120);
+            b.Property(x => x.Importancia).HasMaxLength(1);
+            b.Property(x => x.Costo).HasPrecision(18, 4);
+            b.Property(x => x.Proveedor).HasMaxLength(160);
+            b.HasOne<PronosticoModelo>().WithMany().HasForeignKey(x => x.ModeloId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PronosticoEnvio>(b =>
+        {
+            b.Property(x => x.Articulo).HasMaxLength(120).IsRequired();
+            b.Property(x => x.Sugerida).HasPrecision(18, 4);
+            b.Property(x => x.Cantidad).HasPrecision(18, 4);
+            b.HasIndex(x => new { x.ModeloId, x.Articulo });
+            b.HasIndex(x => x.TenantId);
             b.HasOne<PronosticoModelo>().WithMany().HasForeignKey(x => x.ModeloId).OnDelete(DeleteBehavior.Cascade);
         });
         // ADR-0217: Marketing - Estudio de contenido. Pieza = agregado (borrado logico + Version); sus medios

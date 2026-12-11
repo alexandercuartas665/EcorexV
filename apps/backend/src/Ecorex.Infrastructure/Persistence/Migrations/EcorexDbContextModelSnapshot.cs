@@ -16833,6 +16833,46 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                     b.ToTable("project_types", (string)null);
                 });
 
+            modelBuilder.Entity("Ecorex.Domain.Entities.PronosticoArticulo", b =>
+                {
+                    b.Property<Guid>("ModeloId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("modelo_id");
+
+                    b.Property<string>("Articulo")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("articulo");
+
+                    b.Property<decimal?>("Costo")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("costo");
+
+                    b.Property<int?>("DiasEntrega")
+                        .HasColumnType("integer")
+                        .HasColumnName("dias_entrega");
+
+                    b.Property<string>("Importancia")
+                        .HasMaxLength(1)
+                        .HasColumnType("character varying(1)")
+                        .HasColumnName("importancia");
+
+                    b.Property<string>("Proveedor")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("proveedor");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("ModeloId", "Articulo")
+                        .HasName("pk_pronostico_articulos");
+
+                    b.ToTable("pronostico_articulos", (string)null);
+                });
+
             modelBuilder.Entity("Ecorex.Domain.Entities.PronosticoCampoValor", b =>
                 {
                     b.Property<Guid>("ModeloId")
@@ -17020,6 +17060,81 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                     b.ToTable("pronostico_elecciones", (string)null);
                 });
 
+            modelBuilder.Entity("Ecorex.Domain.Entities.PronosticoEnvio", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Articulo")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("articulo");
+
+                    b.Property<decimal>("Cantidad")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("cantidad");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset>("EnviadoAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("enviado_at");
+
+                    b.Property<DateTimeOffset?>("LiberadoAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("liberado_at");
+
+                    b.Property<Guid>("ModeloId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("modelo_id");
+
+                    b.Property<Guid?>("Por")
+                        .HasColumnType("uuid")
+                        .HasColumnName("por");
+
+                    b.Property<Guid>("RequerimientoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("requerimiento_id");
+
+                    b.Property<decimal?>("Sugerida")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("sugerida");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pronostico_envios");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_pronostico_envios_tenant_id");
+
+                    b.HasIndex("ModeloId", "Articulo")
+                        .HasDatabaseName("ix_pronostico_envios_modelo_id_articulo");
+
+                    b.ToTable("pronostico_envios", (string)null);
+                });
+
             modelBuilder.Entity("Ecorex.Domain.Entities.PronosticoModelo", b =>
                 {
                     b.Property<Guid>("Id")
@@ -17073,6 +17188,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("deleted_by_tenant_user_id");
 
+                    b.Property<int>("DiasEntrega")
+                        .HasColumnType("integer")
+                        .HasColumnName("dias_entrega");
+
                     b.Property<bool>("EsperarCarga")
                         .HasColumnType("boolean")
                         .HasColumnName("esperar_carga");
@@ -17094,6 +17213,18 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)")
                         .HasColumnName("metodos");
+
+                    b.Property<int>("NivelA")
+                        .HasColumnType("integer")
+                        .HasColumnName("nivel_a");
+
+                    b.Property<int>("NivelB")
+                        .HasColumnType("integer")
+                        .HasColumnName("nivel_b");
+
+                    b.Property<int>("NivelC")
+                        .HasColumnType("integer")
+                        .HasColumnName("nivel_c");
 
                     b.Property<string>("Nombre")
                         .IsRequired()
@@ -17163,9 +17294,26 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(500)")
                         .HasColumnName("aviso");
 
+                    b.Property<double?>("CadaDias")
+                        .HasColumnType("double precision")
+                        .HasColumnName("cada_dias");
+
+                    b.Property<string>("CiegasJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("ciegas_json");
+
+                    b.Property<decimal?>("Costo")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("costo");
+
                     b.Property<DateOnly>("Desde")
                         .HasColumnType("date")
                         .HasColumnName("desde");
+
+                    b.Property<int?>("DiasEntrega")
+                        .HasColumnType("integer")
+                        .HasColumnName("dias_entrega");
 
                     b.Property<double?>("Error")
                         .HasColumnType("double precision")
@@ -17197,6 +17345,11 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("jsonb")
                         .HasColumnName("pronostico_json");
 
+                    b.Property<string>("Proveedor")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("proveedor");
+
                     b.Property<decimal?>("ProximoMes")
                         .HasPrecision(28, 4)
                         .HasColumnType("numeric(28,4)")
@@ -17216,10 +17369,19 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("tenant_id");
 
+                    b.Property<DateOnly?>("UltimaVenta")
+                        .HasColumnType("date")
+                        .HasColumnName("ultima_venta");
+
                     b.Property<decimal>("Ultimos12")
                         .HasPrecision(28, 4)
                         .HasColumnType("numeric(28,4)")
                         .HasColumnName("ultimos12");
+
+                    b.Property<decimal>("Valor12")
+                        .HasPrecision(28, 4)
+                        .HasColumnType("numeric(28,4)")
+                        .HasColumnName("valor12");
 
                     b.HasKey("CorridaId", "Articulo")
                         .HasName("pk_pronostico_resultados");
@@ -28006,6 +28168,16 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                     b.Navigation("Project");
                 });
 
+            modelBuilder.Entity("Ecorex.Domain.Entities.PronosticoArticulo", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.PronosticoModelo", null)
+                        .WithMany()
+                        .HasForeignKey("ModeloId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_pronostico_articulos_pronostico_modelos_modelo_id");
+                });
+
             modelBuilder.Entity("Ecorex.Domain.Entities.PronosticoCampoValor", b =>
                 {
                     b.HasOne("Ecorex.Domain.Entities.PronosticoModelo", null)
@@ -28034,6 +28206,16 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_pronostico_elecciones_pronostico_modelos_modelo_id");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PronosticoEnvio", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.PronosticoModelo", null)
+                        .WithMany()
+                        .HasForeignKey("ModeloId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_pronostico_envios_pronostico_modelos_modelo_id");
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.PronosticoResultado", b =>

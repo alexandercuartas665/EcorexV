@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Ecorex.Application.Pronosticos;
 
 /// <summary>Los modelos de pronostico: crearlos, calcularlos y ver sus resultados (ADR-0234).</summary>
-public sealed class PronosticoService(IApplicationDbContext db, ITenantContext tenant, IExistenciaService existencias, TimeProvider reloj) : IPronosticoService
+public sealed partial class PronosticoService(IApplicationDbContext db, ITenantContext tenant, IExistenciaService existencias, TimeProvider reloj) : IPronosticoService
 {
     // ---- Modelos ----
 
@@ -29,7 +29,7 @@ public sealed class PronosticoService(IApplicationDbContext db, ITenantContext t
 
         return modelos.Select(m => new PronosticoModeloDto(
             m.Id, m.Nombre, m.Tipo, m.HistoricoId, nombres.GetValueOrDefault(m.HistoricoId), m.ExistenciaId, m.ExistenciaId is { } e ? nombres.GetValueOrDefault(e) : null,
-            PronosticoMetodos.Validos(m.Metodos.Split(',')), m.Anios, m.Oculto, m.Articulos, m.ComprarYaDias, m.PedirProntoDias, m.SobraDias,
+            PronosticoMetodos.Validos(m.Metodos.Split(',')), m.Anios, m.Oculto, m.Articulos, m.ComprarYaDias is not null, m.PedirProntoDias is not null, m.SobraDias, m.DiasEntrega,
             PronosticoHorario.De(m.Cron), m.ProximaAt, m.EsperarCarga, m.AvisarA,
             corridas.FirstOrDefault(c => c.Id == m.CorridaVigenteId), corridas.Where(c => c.ModeloId == m.Id).MaxBy(c => c.Numero))).ToList();
     }
@@ -45,9 +45,8 @@ public sealed class PronosticoService(IApplicationDbContext db, ITenantContext t
         if (e.Anios is < 1 or > 5) { return PronosticoRespuesta.Mal("Aprende con 1 a 5 a\u00f1os."); }
         if (e.Oculto is < 3 or > 24) { return PronosticoRespuesta.Mal("Se esconden de 3 a 24 meses."); }
         if (e.Articulos is < 1) { return PronosticoRespuesta.Mal("Escribe cu\u00e1ntos art\u00edculos calcular."); }
-        int[] dias = [.. new[] { e.ComprarYaDias, e.PedirProntoDias, e.SobraDias }.Where(d => d != null).Select(d => d!.Value)];
-        if (dias.Any(d => d is < 1 or > 365)) { return PronosticoRespuesta.Mal("Los d\u00edas de los avisos van de 1 a 365."); }
-        if (!dias.SequenceEqual(dias.Distinct().Order())) { return PronosticoRespuesta.Mal("Los d\u00edas de los avisos van de menor a mayor: primero comprar ya, luego pedir pronto y al final sobra."); }
+        if (e.SobraDias is < 1 or > 365) { return PronosticoRespuesta.Mal("Los d\u00edas del aviso de lo que sobra van de 1 a 365."); }
+        if (e.DiasEntrega is < 1 or > 365) { return PronosticoRespuesta.Mal("Los d\u00edas de entrega van de 1 a 365."); }
         if (e.HistoricoId is not { } h || !await db.HistoricoContenedores.AnyAsync(x => x.ContainerId == h, ct)) { return PronosticoRespuesta.Mal("Elige de d\u00f3nde salen las ventas."); }
         if (e.ExistenciaId is { } x2 && !await db.ExistenciaContenedores.AnyAsync(x => x.ContainerId == x2, ct)) { return PronosticoRespuesta.Mal("Esas existencias ya no est\u00e1n. Elige otras."); }
         if (e.AvisarA is { } a && !await db.TenantUsers.AnyAsync(u => u.Id == a, ct)) { return PronosticoRespuesta.Mal("La persona a la que se avisa ya no est\u00e1 en la empresa."); }
@@ -64,7 +63,7 @@ public sealed class PronosticoService(IApplicationDbContext db, ITenantContext t
         m.ExistenciaId = e.ExistenciaId;
         m.Metodos = string.Join(',', metodos);
         (m.Anios, m.Oculto, m.Articulos) = (e.Anios, e.Oculto, e.Articulos);
-        (m.ComprarYaDias, m.PedirProntoDias, m.SobraDias) = (e.ComprarYaDias, e.PedirProntoDias, e.SobraDias);
+        (m.ComprarYaDias, m.PedirProntoDias, m.SobraDias, m.DiasEntrega) = (e.ComprarYa ? 1 : null, e.PedirPronto ? 1 : null, e.SobraDias, e.DiasEntrega);
         await HorarioAsync(m, e.Horario, e.EsperarCarga, e.AvisarA, ct);
         await db.SaveChangesAsync(ct);
         return PronosticoRespuesta.Bien(m.Id);
@@ -174,18 +173,38 @@ public sealed class PronosticoService(IApplicationDbContext db, ITenantContext t
         var hoy = Hoy(reloj, await ZonaAsync(db, m.TenantId, ct));
         var campos = PronosticoJson.Leer<List<PronosticoCampo>>(m.CamposJson) ?? [];
         var valores = (await db.PronosticoCampoValores.AsNoTracking().Where(v => v.ModeloId == modeloId).ToListAsync(ct)).ToDictionary(v => (v.Articulo, v.Campo), v => v.Valor);
-        if (m.CorridaVigenteId is not { } corrida) { return new([], campos, valores, hoy); }
+        var (filas, dinero) = m.CorridaVigenteId is { } corrida ? await FilasAsync(db, existencias, m, corrida, hoy, ct) : ([], InventarioBase.Unidades);
+        return new(filas, campos, valores, hoy) { NivelA = m.NivelA, NivelB = m.NivelB, NivelC = m.NivelC, Base = dinero };
+    }
+
+    /// <summary>Los articulos de una corrida, con lo que hay de cada uno y cuanto comprar. Primero lo mas urgente.</summary>
+    internal static async Task<(IReadOnlyList<PronosticoFila> Filas, InventarioBase Base)> FilasAsync(IApplicationDbContext db, IExistenciaService existencias, PronosticoModelo m, Guid corrida, DateOnly hoy, CancellationToken ct)
+    {
+        var modeloId = m.Id;
         var fijos = (await db.PronosticoElecciones.AsNoTracking().Where(x => x.ModeloId == modeloId).ToListAsync(ct)).ToDictionary(x => x.Articulo, x => x.Metodo);
 
         var hay = m.ExistenciaId is { } ex && await existencias.ObtenerAsync(ex, ct) is { } dto ? PorArticulo(dto) : null;
         var datos = await db.PronosticoResultados.AsNoTracking().Where(r => r.CorridaId == corrida)
-            .Select(r => new { r.Articulo, r.Estado, r.Metodo, r.Mezcla, r.Error, r.Desde, r.SerieJson, r.PronosticoJson, r.Ultimos12, r.Proximos12, r.ProximoMes, r.Aviso }).ToListAsync(ct);
+            .Select(r => new { r.Articulo, r.Estado, r.Metodo, r.Mezcla, r.Error, r.Desde, r.SerieJson, r.PronosticoJson, r.Ultimos12, r.Proximos12, r.ProximoMes, r.Aviso, r.Valor12, r.Costo, r.Proveedor, r.DiasEntrega, r.UltimaVenta, r.CadaDias }).ToListAsync(ct);
+        var corregidos = (await db.PronosticoArticulos.AsNoTracking().Where(x => x.ModeloId == modeloId).ToListAsync(ct)).ToDictionary(x => x.Articulo);
+        var enviados = (await EnviosAsync(db, modeloId, true, ct)).GroupBy(x => x.Articulo).ToDictionary(g => g.Key, g => g.MaxBy(x => x.EnviadoAt));
+        decimal? Costo(string articulo, decimal? deLosDatos) => corregidos.GetValueOrDefault(articulo)?.Costo ?? deLosDatos;
+        var dinero = PronosticoInventario.Base(datos.ConvertAll(r => (r.Ultimos12, Costo(r.Articulo, r.Costo), r.Valor12)));
+        var mueve = datos.ToDictionary(r => r.Articulo, r => PronosticoInventario.Dinero(dinero, r.Ultimos12, Costo(r.Articulo, r.Costo), r.Valor12));
+        var clases = PronosticoInventario.Clasificar(mueve.Select(x => (x.Key, x.Value)));
+
         var filas = datos.Select(r =>
         {
             var serie = PronosticoJson.Leer<double[]>(r.SerieJson) ?? [];
             var p = PronosticoJson.Leer<double[]>(r.PronosticoJson) ?? [];
             var e = hay?.GetValueOrDefault(r.Articulo.Trim());
-            var alcanza = PronosticoSemaforo.Alcanza(e is null ? null : e.Hay + e.Viene, p, r.Desde.AddMonths(serie.Length), hoy);
+            var primerMes = r.Desde.AddMonths(serie.Length);
+            var alcanza = PronosticoSemaforo.Alcanza(e is null ? null : e.Hay + e.Viene, p, primerMes, hoy);
+            var mano = corregidos.GetValueOrDefault(r.Articulo);
+            var clase = mano?.Importancia ?? clases[r.Articulo];
+            var nivel = clase switch { "A" => m.NivelA, "B" => m.NivelB, _ => m.NivelC };
+            var entrega = mano?.DiasEntrega ?? r.DiasEntrega;
+            var compra = p.Length == 0 ? null : PronosticoInventario.Reponer(p, primerMes, hoy, entrega ?? m.DiasEntrega, nivel, PronosticoInventario.ErrorMensual(r.Error, serie, m.Oculto), e is null ? null : e.Hay + e.Viene);
             return new PronosticoFila
             {
                 Articulo = r.Articulo,
@@ -205,10 +224,23 @@ public sealed class PronosticoService(IApplicationDbContext db, ITenantContext t
                 EnCamino = e?.Viene,
                 Viejo = e?.Viejo ?? false,
                 Alcanza = alcanza,
-                Estado = PronosticoSemaforo.De(p.Length > 0, hay is not null, alcanza, m.ComprarYaDias, m.PedirProntoDias, m.SobraDias)
+                Estado = PronosticoSemaforo.De(hay is not null, compra, alcanza, m.ComprarYaDias is not null, m.PedirProntoDias is not null, m.SobraDias),
+                Compra = compra,
+                Importancia = clase,
+                ImportanciaAMano = mano?.Importancia is not null,
+                Nivel = nivel,
+                Dinero = mueve[r.Articulo],
+                Entrega = entrega ?? m.DiasEntrega,
+                EntregaGeneral = entrega is null,
+                Proveedor = mano?.Proveedor ?? r.Proveedor,
+                Costo = Costo(r.Articulo, r.Costo),
+                Corregido = new(mano?.DiasEntrega, mano?.Costo, mano?.Proveedor),
+                UltimaVenta = r.UltimaVenta,
+                CadaDias = r.CadaDias,
+                Envio = enviados.GetValueOrDefault(r.Articulo)
             };
-        }).OrderBy(f => f.Estado.Orden).ThenByDescending(f => f.Ultimos12).ToList();
-        return new(filas, campos, valores, hoy);
+        }).OrderBy(f => f.Estado.Orden).ThenBy(f => f.Importancia, StringComparer.Ordinal).ThenByDescending(f => f.Ultimos12).ToList();
+        return (filas, dinero);
     }
 
     internal sealed record Hay1(decimal Hay, decimal Viene, bool Viejo);
@@ -242,6 +274,10 @@ public sealed class PronosticoService(IApplicationDbContext db, ITenantContext t
         var partes = (nota?.De ?? (nota is null ? [] : [nota.Id])).Select(id => PronosticoMetodos.De(id) is { } q ? PronosticoCalculo.Intentar(q, aprende, PronosticoCalculo.Horizonte).P : null).ToList();
         if (nota is null || partes.Count == 0 || partes.Any(p => p is null)) { return PronosticoRespuesta.Mal($"{PronosticoMetodos.De(metodo)?.Corto ?? "Ese m\u00e9todo"} no sirve para este art\u00edculo."); }
         PronosticoCalculador.Poner(r, nota.Id, nota.De, nota.Error, [.. Enumerable.Range(0, PronosticoCalculo.Horizonte).Select(i => partes.Average(p => p![i]))]);
+        // Lo mismo, sin ver los ultimos meses. La mezcla a ciegas la eligen otros examenes: hasta el proximo calculo se promedian los mismos metodos.
+        var corte = serie.Length - m.Oculto;
+        var sinVer = corte > 0 && PronosticoCalculo.Entreno(serie[..corte], m.Anios) is { } entreno ? (nota.De ?? [nota.Id]).Select(id => PronosticoCalculo.Intentar(PronosticoMetodos.De(id)!, entreno, m.Oculto).P).ToList() : [];
+        PronosticoCalculador.Ciegas(r, sinVer.Count == 0 || sinVer.Any(p => p is null) ? null : [.. Enumerable.Range(0, m.Oculto).Select(i => sinVer.Average(p => p![i]))]);
 
         var e = await db.PronosticoElecciones.FirstOrDefaultAsync(x => x.ModeloId == modeloId && x.Articulo == articulo, ct);
         if (metodo is null) { if (e is not null) { db.PronosticoElecciones.Remove(e); } }

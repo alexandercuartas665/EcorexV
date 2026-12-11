@@ -164,16 +164,11 @@ public sealed class PronosticoCalculador(
 
         var agotados = (await db.HistoricoMesesCero.AsNoTracking().Where(z => z.ContainerId == m.HistoricoId && z.Estado == HistoricoCeroEstado.Agotado).Select(z => new { z.Articulo, z.Mes, z.Sugerido }).ToListAsync(ct))
             .ToLookup(z => z.Articulo, z => (z.Mes, z.Sugerido));
-        Dictionary<string, PronosticoService.Hay1>? hay = null;
         if (m.ExistenciaId is { } ex)
         {
             var e = await existencias.ObtenerAsync(ex, ct);
             if (e is null) { b.Anotar("av", "Las existencias de este modelo ya no est\u00e1n: se calcula sin ellas"); }
-            else
-            {
-                hay = PronosticoService.PorArticulo(e);
-                if (e.ArticulosViejos > 0) { b.Anotar("av", $"Las existencias de {N(e.ArticulosViejos)} {(e.ArticulosViejos == 1 ? "art\u00edculo son viejas" : "art\u00edculos son viejas")}: puede que ya no sean ciertas"); }
-            }
+            else if (e.ArticulosViejos > 0) { b.Anotar("av", $"Las existencias de {N(e.ArticulosViejos)} {(e.ArticulosViejos == 1 ? "art\u00edculo son viejas" : "art\u00edculos son viejas")}: puede que ya no sean ciertas"); }
         }
 
         // 2. Calcular y comparar los metodos
@@ -258,19 +253,18 @@ public sealed class PronosticoCalculador(
                 Mezclar(r, m, metodos, examenes[r.Articulo], vecinos.Hoy, vecinos.Ciegas, elecciones.GetValueOrDefault(r.Articulo));
                 return ValueTask.CompletedTask;
             });
+            await VentasAsync(otro, m.HistoricoId, filas, fin, hoy, ct);
             await otro.SaveChangesAsync(ct);
             foreach (var r in filas)
             {
                 var p = PronosticoJson.Leer<double[]>(r.PronosticoJson) ?? [];
                 t.Sumar(r, p);
                 carrera.SumarMezcla(r);
-                var e = hay?.GetValueOrDefault(r.Articulo.Trim());
-                var alcanza = PronosticoSemaforo.Alcanza(e is null ? null : e.Hay + e.Viene, p, fin.AddMonths(1), hoy);
-                if (PronosticoSemaforo.De(p.Length > 0, hay is not null, alcanza, m.ComprarYaDias, m.PedirProntoDias, m.SobraDias).Atencion) { t.Atencion++; }
             }
             b.Avance = carrera.Avance();
             await AvanceAsync(corrida.Id, b, ct);
         }
+        t.Atencion = (await PronosticoService.FilasAsync(db, existencias, m, corrida.Id, hoy, ct)).Filas.Count(f => f.Estado.Atencion);
         var avance = carrera.Avance().Carriles;
         if (avance.FirstOrDefault(x => x.Id == PronosticoMezcla.Id) is { Error: { } conMezcla, Aplica: var aplica } && avance.Where(x => x.Id != PronosticoMezcla.Id && x.Error is not null && x.Aplica >= aplica).MinBy(x => x.Error) is { } solo)
         {
@@ -319,6 +313,7 @@ public sealed class PronosticoCalculador(
             if (c.P is not { } p) { r.Estado = c.Metodos.Count > 0 && c.Metodos.All(x => x.Fallo) ? PronosticoResultadoEstado.Fallo : PronosticoResultadoEstado.SinPronostico; return new(r, c, null); }
             r.Estado = PronosticoResultadoEstado.Listo;
             Poner(r, c.Metodo!, null, c.Error, p);
+            Ciegas(r, c.Metodos.First(x => x.Id == c.Metodo).Ciegas);
             var ciegas = y[..Math.Max(0, y.Length - m.Oculto)];
             return new(r, c, new(PronosticoMezcla.Examinar(y, metodos, m.Anios), PronosticoMezcla.Peso(y), PronosticoMezcla.Examinar(ciegas, metodos, m.Anios), PronosticoMezcla.Peso(ciegas)));
         }
@@ -331,12 +326,46 @@ public sealed class PronosticoCalculador(
         }
     }
 
+    /// <summary>Lo que dicen las ventas de unos articulos: cuanto cuestan, quien los vende, cuanto tardan y cada cuanto se venden (ADR-0236).</summary>
+    private static async Task VentasAsync(IApplicationDbContext db, Guid historico, List<PronosticoResultado> filas, DateOnly fin, DateOnly hoy, CancellationToken ct)
+    {
+        var articulos = filas.ConvertAll(r => r.Articulo);
+        var anio = fin.AddMonths(-11);
+        var desde = fin.AddMonths(-23);
+        var ventas = db.HistoricoRegistros.AsNoTracking().Where(x => x.ContainerId == historico && articulos.Contains(x.Articulo) && x.Fecha >= desde && x.Fecha <= hoy && x.Cantidad > 0);
+        var ritmo = await ventas.GroupBy(x => x.Articulo).Select(g => new
+        {
+            g.Key,
+            Dias = g.Select(x => x.Fecha).Distinct().Count(),
+            Primera = g.Min(x => x.Fecha),
+            Ultima = g.Max(x => x.Fecha),
+            Costo = g.Average(x => x.Fecha >= anio && x.Costo > 0 ? x.Costo : null),
+            Entrega = g.Average(x => x.DiasEntrega > 0 ? (double?)x.DiasEntrega : null)
+        }).ToDictionaryAsync(x => x.Key, ct);
+        var proveedores = (await ventas.Where(x => x.Proveedor != null && x.Proveedor != "").GroupBy(x => new { x.Articulo, x.Proveedor }).Select(g => new { g.Key.Articulo, g.Key.Proveedor, Ultima = g.Max(x => x.Fecha) }).ToListAsync(ct))
+            .GroupBy(x => x.Articulo).ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.Ultima).ThenBy(x => x.Proveedor, StringComparer.Ordinal).First().Proveedor);
+        var valor = await db.HistoricoMeses.AsNoTracking().Where(x => x.ContainerId == historico && articulos.Contains(x.Articulo) && x.Mes >= anio && x.Mes <= fin)
+            .GroupBy(x => x.Articulo).Select(g => new { g.Key, Valor = g.Sum(x => x.Valor) }).ToDictionaryAsync(x => x.Key, x => x.Valor, ct);
+        foreach (var r in filas)
+        {
+            r.Valor12 = Math.Max(0, valor.GetValueOrDefault(r.Articulo));
+            r.Proveedor = proveedores.GetValueOrDefault(r.Articulo);
+            if (ritmo.GetValueOrDefault(r.Articulo) is not { } x) { continue; }
+            r.Costo = x.Costo is { } c ? Math.Round(c, 4) : null;
+            r.DiasEntrega = x.Entrega is { } d ? (int)Math.Clamp(Math.Round(d), 1, 365) : null;
+            (r.UltimaVenta, r.CadaDias) = (x.Ultima, PronosticoInventario.Cada(x.Dias, x.Primera, x.Ultima));
+        }
+    }
+
     internal static void Poner(PronosticoResultado r, string metodo, IReadOnlyList<string>? mezcla, double? error, double[] p)
     {
         (r.Metodo, r.Mezcla, r.Error) = (metodo, mezcla is null ? null : string.Join(',', mezcla), error is { } e ? Math.Round(e, 2) : null);
         r.PronosticoJson = PronosticoJson.De(Redondo(p));
         (r.Proximos12, r.ProximoMes) = (Dinero(p.Sum()), Dinero(p[0]));
     }
+
+    /// <summary>Guarda lo que habria dicho de los meses escondidos. Null si no se pudo probar.</summary>
+    internal static void Ciegas(PronosticoResultado r, double[]? p) => r.CiegasJson = p is null ? null : PronosticoJson.De(Redondo(p));
 
     /// <summary>Cambia el pronostico de un articulo por la mezcla de sus mejores, o por el unico metodo que alguien eligio.</summary>
     private void Mezclar(PronosticoResultado r, PronosticoModelo m, IReadOnlyList<PronosticoMetodo> metodos, Examenes ex, double?[] hoy, double?[] ciegas, string? elegido)
@@ -353,12 +382,15 @@ public sealed class PronosticoCalculador(
                 var error = prueba is null ? null : PronosticoCalculo.Error(y[corte..], prueba.P, y[..corte]);
                 notas.Insert(0, new(PronosticoMezcla.Id, error is { } e ? Math.Round(e, 1) : null, PronosticoMezcla.Nombres(z.De), true, false, z.De));
                 Poner(r, PronosticoMezcla.Id, z.De, error, z.P);
+                Ciegas(r, prueba?.P);
                 r.MetodosJson = PronosticoJson.De(notas);
             }
             if (elegido is null) { return; }
             if (metodos.FirstOrDefault(x => x.Id == elegido) is { } uno && PronosticoCalculo.Intentar(uno, y[Math.Max(0, y.Length - m.Anios * 12)..], PronosticoCalculo.Horizonte).P is { } p)
             {
                 Poner(r, uno.Id, null, notas.FirstOrDefault(n => n.Id == uno.Id)?.Error, p);
+                var corte = y.Length - m.Oculto;
+                Ciegas(r, corte > 0 && PronosticoCalculo.Entreno(y[..corte], m.Anios) is { } entreno ? PronosticoCalculo.Intentar(uno, entreno, m.Oculto).P : null);
             }
             else { r.Aviso ??= $"Pediste dejarlo con {PronosticoMetodos.De(elegido)?.Corto}, pero ya no sirve para este art\u00edculo"; }
         }

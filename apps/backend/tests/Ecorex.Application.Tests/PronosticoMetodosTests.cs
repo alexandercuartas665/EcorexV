@@ -175,21 +175,6 @@ public sealed class PronosticoMetodosTests
         Assert.Null(PronosticoSemaforo.Alcanza(5, [], new DateOnly(2026, 10, 1), Hoy));
     }
 
-    [Theory]
-    [InlineData(true, true, 10d, "Comprar ya")]
-    [InlineData(true, true, 20d, "Pedir pronto")]
-    [InlineData(true, true, 100d, "Bien")]
-    [InlineData(true, true, 200d, "Sobra")]
-    [InlineData(true, true, null, "Sin existencias")]
-    [InlineData(true, false, null, "Listo")]
-    [InlineData(false, true, 10d, "Sin pron\u00f3stico")]
-    public void El_estado_sale_de_las_reglas(bool hay, bool con, double? dias, string estado)
-        => Assert.Equal(estado, PronosticoSemaforo.De(hay, con, dias, 15, 30, 180).Texto);
-
-    [Fact]
-    public void Una_regla_apagada_no_marca()
-        => Assert.Equal("Bien", PronosticoSemaforo.De(true, true, 3, null, null, null).Texto);
-
     // ---- Horario ----
 
     [Theory]

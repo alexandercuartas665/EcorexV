@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using Cronos;
 using Ecorex.Domain.Entities;
+using Ecorex.Domain.Enums;
 
 namespace Ecorex.Application.Pronosticos;
 
@@ -23,9 +24,11 @@ public sealed class PronosticoModeloEdit
     public int Anios { get; set; } = 5;
     public int Oculto { get; set; } = 12;
     public int? Articulos { get; set; }
-    public int? ComprarYaDias { get; set; } = PronosticoSemaforo.EjemploComprarYa;
-    public int? PedirProntoDias { get; set; } = PronosticoSemaforo.EjemploPedirPronto;
+    /// <summary>Si avisa cuando lo disponible no alcanza hasta que llegue un pedido, y cuando ya toca pedir.</summary>
+    public bool ComprarYa { get; set; } = true;
+    public bool PedirPronto { get; set; } = true;
     public int? SobraDias { get; set; } = PronosticoSemaforo.EjemploSobra;
+    public int DiasEntrega { get; set; } = PronosticoInventario.EjemploEntrega;
     public PronosticoHorario? Horario { get; set; }
     public bool EsperarCarga { get; set; } = true;
     public Guid? AvisarA { get; set; }
@@ -34,7 +37,7 @@ public sealed class PronosticoModeloEdit
 /// <summary>Un modelo, como se ve en su tarjeta.</summary>
 public sealed record PronosticoModeloDto(
     Guid Id, string Nombre, PronosticoTipo Tipo, Guid HistoricoId, string? Historico, Guid? ExistenciaId, string? Existencia,
-    IReadOnlyList<string> Metodos, int Anios, int Oculto, int? Articulos, int? ComprarYaDias, int? PedirProntoDias, int? SobraDias,
+    IReadOnlyList<string> Metodos, int Anios, int Oculto, int? Articulos, bool ComprarYa, bool PedirPronto, int? SobraDias, int DiasEntrega,
     PronosticoHorario? Horario, DateTimeOffset? ProximaAt, bool EsperarCarga, Guid? AvisarA,
     PronosticoCorridaDto? Vigente, PronosticoCorridaDto? Ultima)
 {
@@ -53,9 +56,10 @@ public sealed record PronosticoModeloDto(
         Anios = Anios,
         Oculto = Oculto,
         Articulos = Articulos,
-        ComprarYaDias = ComprarYaDias,
-        PedirProntoDias = PedirProntoDias,
+        ComprarYa = ComprarYa,
+        PedirPronto = PedirPronto,
         SobraDias = SobraDias,
+        DiasEntrega = DiasEntrega,
         Horario = Horario,
         EsperarCarga = EsperarCarga,
         AvisarA = AvisarA
@@ -125,10 +129,74 @@ public sealed class PronosticoFila
     public double? Alcanza { get; init; }
     public PronosticoSemaforo.Estado Estado { get; init; } = PronosticoSemaforo.SinPronostico;
 
+    /// <summary>Cuanto comprar y por que. Null si no hay pronostico.</summary>
+    public Reposicion? Compra { get; init; }
+    /// <summary>A, B o C: mientras mas importante, mas reserva.</summary>
+    public string Importancia { get; init; } = "C";
+    /// <summary>La puso una persona.</summary>
+    public bool ImportanciaAMano { get; init; }
+    /// <summary>De cada 100 veces, cuantas no se debe agotar.</summary>
+    public int Nivel { get; init; }
+    /// <summary>Lo que mueve en el anio. Ver <see cref="PronosticoTabla.Base"/>.</summary>
+    public decimal Dinero { get; init; }
+    /// <summary>Cuantos dias tarda en llegar un pedido, y si se sabe de este articulo o es el general del modelo.</summary>
+    public int Entrega { get; init; }
+    public bool EntregaGeneral { get; init; }
+    public string? Proveedor { get; init; }
+    public decimal? Costo { get; init; }
+    /// <summary>Lo que se escribio a mano de este articulo.</summary>
+    public PronosticoArticuloEdit Corregido { get; init; } = new();
+    public DateOnly? UltimaVenta { get; init; }
+    /// <summary>Cada cuantos dias se vende. Null si se ha vendido muy pocas veces.</summary>
+    public double? CadaDias { get; init; }
+    /// <summary>Ya se mando a Compras y todavia no llega.</summary>
+    public PronosticoEnvioDto? Envio { get; init; }
+
+    /// <summary>Lo que cuesta la compra sugerida. Null si no se sabe.</summary>
+    public decimal? CuestaComprar => Compra?.Sugerida * Costo;
     public DateOnly PrimerMes => Desde.AddMonths(Serie.Length);
 }
 
-public sealed record PronosticoTabla(IReadOnlyList<PronosticoFila> Filas, IReadOnlyList<PronosticoCampo> Campos, IReadOnlyDictionary<(string Articulo, string Campo), string> Valores, DateOnly Hoy);
+public sealed record PronosticoTabla(IReadOnlyList<PronosticoFila> Filas, IReadOnlyList<PronosticoCampo> Campos, IReadOnlyDictionary<(string Articulo, string Campo), string> Valores, DateOnly Hoy)
+{
+    /// <summary>Que no se agote: de cada 100 veces, segun la importancia.</summary>
+    public int NivelA { get; init; }
+    public int NivelB { get; init; }
+    public int NivelC { get; init; }
+    public InventarioBase Base { get; init; }
+}
+
+/// <summary>Lo que una persona corrige de un articulo. Null: lo que digan los datos.</summary>
+public sealed record PronosticoArticuloEdit(int? Entrega = null, decimal? Costo = null, string? Proveedor = null);
+
+/// <summary>Lo que una persona aprueba comprar.</summary>
+public sealed record PronosticoCompra(string Articulo, decimal Cantidad);
+
+/// <summary>Una compra aprobada.</summary>
+/// <param name="Estado">Como va en Compras. Null si alli la borraron.</param>
+/// <param name="Abierta">Todavia no llega: no se puede pedir otra vez.</param>
+/// <param name="Vendido">Lo que se ha vendido desde que se aprobo. Solo en el libro.</param>
+public sealed record PronosticoEnvioDto(Guid Id, string Articulo, DateTimeOffset EnviadoAt, decimal? Sugerida, decimal Cantidad, string? Quien, RequerimientoEstado? Estado, bool Abierta, decimal? Vendido = null);
+
+/// <summary>El libro de resultados: que tanto se ha podido confiar en el modelo.</summary>
+/// <param name="Meses">Lo que se predijo y lo que paso, del mes mas viejo al mas nuevo.</param>
+/// <param name="Metodos">Como le fue a cada metodo, del mejor al peor.</param>
+/// <param name="Calor">El error de cada metodo en los articulos que mas venden.</param>
+public sealed record PronosticoLibro(IReadOnlyList<PronosticoLibroMes> Meses, IReadOnlyList<PronosticoLibroMetodo> Metodos, IReadOnlyList<PronosticoLibroArticulo> Calor, IReadOnlyList<PronosticoEnvioDto> Envios);
+
+/// <param name="Guardado">Se habia guardado antes de que pasara. Si no, es lo que habria dicho sin ver esos meses.</param>
+public sealed record PronosticoLibroMes(DateOnly Mes, double Predicho, double Real, bool Guardado)
+{
+    public double? Error => Real > 0 ? Math.Abs(Predicho - Real) / Real * 100 : null;
+}
+
+/// <param name="Articulos">En cuantos articulos se usa, solo o en la mezcla.</param>
+public sealed record PronosticoLibroMetodo(string Id, double? Error, int Articulos);
+public sealed record PronosticoLibroArticulo(string Articulo, IReadOnlyDictionary<string, double> Errores);
+
+/// <summary>La prueba con los meses escondidos: comprar como antes o con el pronostico.</summary>
+/// <param name="EnDinero">La bodega se mide en dinero; si no se conocen los costos, en unidades.</param>
+public sealed record PronosticoPrueba(DateOnly Desde, IReadOnlyList<PruebaMes> Meses, int Articulos, bool EnDinero);
 
 /// <summary>Como le fue a un metodo con un articulo, para mostrarlo.</summary>
 /// <param name="De">Solo en la mezcla: los metodos que promedia.</param>
@@ -136,10 +204,10 @@ public sealed record PronosticoMetodoNota(string Id, double? Error, string Nota,
 
 public sealed record PronosticoOpcion(Guid Id, string Nombre);
 
-/// <summary>Que tan urgente es cada articulo, segun los dias que le alcanzan las existencias. REGLA DE EJEMPLO (E3).</summary>
+/// <summary>Que tan urgente es cada articulo, segun lo que hay y lo que tarda en llegar un pedido. REGLA DE EJEMPLO (E3).</summary>
 public static class PronosticoSemaforo
 {
-    public const int EjemploComprarYa = 15, EjemploPedirPronto = 30, EjemploSobra = 180;
+    public const int EjemploSobra = 180;
     public const double MasDeUnAnio = 9999;
 
     public sealed record Estado(string Texto, string Tono, int Orden, bool Atencion);
@@ -175,13 +243,14 @@ public static class PronosticoSemaforo
         return MasDeUnAnio;
     }
 
-    public static Estado De(bool hayPronostico, bool conExistencias, double? alcanza, int? comprarYa, int? pedirPronto, int? sobra)
-        => !hayPronostico ? SinPronostico
+    /// <param name="r">Null si no hay pronostico.</param>
+    public static Estado De(bool conExistencias, Reposicion? r, double? alcanza, bool comprarYa, bool pedirPronto, int? sobra)
+        => r is null ? SinPronostico
             : !conExistencias ? Listo
-            : alcanza is not { } a ? SinExistencias
-            : comprarYa is { } c && a < c ? ComprarYa
-            : pedirPronto is { } p && a < p ? PedirPronto
-            : sobra is { } s && a > s ? Sobra
+            : r.Disponible is not { } hay ? SinExistencias
+            : comprarYa && (double)hay < r.MientrasLlega ? ComprarYa
+            : pedirPronto && hay < r.PuntoPedido ? PedirPronto
+            : sobra is { } s && alcanza > s ? Sobra
             : Bien;
 }
 
@@ -235,7 +304,14 @@ public static class PronosticoColumnas
         new("proximos_12", "Pr\u00f3ximos 12 meses", FormulaTipo.Numero),
         new("ultimos_12", "\u00daltimos 12 meses", FormulaTipo.Numero),
         new("metodo", "M\u00e9todo", FormulaTipo.Texto),
-        new("error_pct", "Error a ciegas (%)", FormulaTipo.Numero)
+        new("error_pct", "Error a ciegas (%)", FormulaTipo.Numero),
+        new("importancia", "Importancia", FormulaTipo.Texto),
+        new("dias_entrega", "D\u00edas de entrega", FormulaTipo.Numero),
+        new("reserva", "Reserva", FormulaTipo.Numero),
+        new("punto_pedido", "Punto de pedido", FormulaTipo.Numero),
+        new("compra_sugerida", "Compra sugerida", FormulaTipo.Numero),
+        new("costo_unidad", "Costo por unidad", FormulaTipo.Numero),
+        new("proveedor_usual", "Proveedor usual", FormulaTipo.Texto)
     ];
 
     public static object? Valor(PronosticoFila f, string clave) => clave switch
@@ -250,6 +326,13 @@ public static class PronosticoColumnas
         "ultimos_12" => (double)f.Ultimos12,
         "metodo" => PronosticoMetodos.De(f.Metodo)?.Corto,
         "error_pct" => f.Error,
+        "importancia" => f.Importancia,
+        "dias_entrega" => (double)f.Entrega,
+        "reserva" => f.Compra?.Reserva,
+        "punto_pedido" => (double?)f.Compra?.PuntoPedido,
+        "compra_sugerida" => (double?)f.Compra?.Sugerida,
+        "costo_unidad" => (double?)f.Costo,
+        "proveedor_usual" => f.Proveedor,
         _ => null
     };
 
@@ -288,6 +371,22 @@ public interface IPronosticoService
     Task<PronosticoRespuesta> ElegirAsync(Guid modeloId, string articulo, string? metodo, Guid? quien, CancellationToken ct = default);
     Task<PronosticoRespuesta> GuardarCamposAsync(Guid modeloId, IReadOnlyList<PronosticoCampo> campos, CancellationToken ct = default);
     Task<PronosticoRespuesta> EscribirAsync(Guid modeloId, string articulo, string campo, string? valor, CancellationToken ct = default);
+
+    // ---- Inventario (ADR-0236) ----
+
+    /// <summary>Cuanta reserva guardar segun la importancia, y que tan importantes son algunos articulos.</summary>
+    /// <param name="importancias">Articulo y su importancia (A, B, C). Null: la que le toque por el dinero que mueve.</param>
+    Task<PronosticoRespuesta> ImportanciaAsync(Guid modeloId, int nivelA, int nivelB, int nivelC, IReadOnlyDictionary<string, string?> importancias, CancellationToken ct = default);
+    /// <summary>Corrige los dias de entrega, el costo y el proveedor de un articulo.</summary>
+    Task<PronosticoRespuesta> CorregirAsync(Guid modeloId, string articulo, PronosticoArticuloEdit datos, CancellationToken ct = default);
+    /// <summary>Crea las necesidades en Requerimientos y Compras. Todas o ninguna.</summary>
+    /// <param name="para">Para cuando se necesita.</param>
+    Task<PronosticoRespuesta> AprobarAsync(Guid modeloId, IReadOnlyList<PronosticoCompra> compras, DateOnly? para, Guid? quien, CancellationToken ct = default);
+    /// <summary>Ya llego lo que se pidio de un articulo: se puede volver a pedir.</summary>
+    Task<PronosticoRespuesta> LiberarAsync(Guid modeloId, string articulo, CancellationToken ct = default);
+    Task<PronosticoLibro?> LibroAsync(Guid modeloId, CancellationToken ct = default);
+    /// <summary>Repite los meses escondidos comprando con el pronostico. Null si todavia no se puede.</summary>
+    Task<PronosticoPrueba?> ProbarAsync(Guid modeloId, CancellationToken ct = default);
 }
 
 /// <summary>El trabajo en segundo plano (lo llama PronosticoWorker, en el contexto de cada empresa).</summary>

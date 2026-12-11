@@ -13,7 +13,7 @@ window.prn = (function () {
   function media(a) { return a.length ? a.reduce(function (s, v) { return s + v; }, 0) / a.length : 0; }
 
   /* ---------------- Grafico de lineas ----------------
-     o: {h, i0, i1, anio, mes, series: [{nombre, color, w, raya, op, tip, pts, fin}], velo, corte, max} */
+     o: {h, i0, i1, anio, mes, series: [{nombre, color, w, raya, op, tip, pts, fin}], velo, corte, max, fondo (desde que mes es futuro), banda: [[mes, menos, mas]], color} */
   function nice(max) {
     if (max <= 0) { return 1; }
     var raw = max / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
@@ -23,6 +23,7 @@ window.prn = (function () {
   function grafico(host, o) {
     var W = Math.max(260, host.clientWidth || 600), H = o.h || 300, L = 52, R = 16, T = 14, B = 26, max = o.max || 0, mn = Infinity;
     o.series.forEach(function (s) { s.pts.forEach(function (p) { if (p[0] >= o.i0) { if (!o.max && p[1] > max) { max = p[1]; } if (p[1] < mn) { mn = p[1]; } } }); });
+    (o.banda || []).forEach(function (p) { max = Math.max(max, p[2]); mn = Math.min(mn, p[1]); });
     var base = mn > max * 0.4 && isFinite(mn) ? mn * 0.92 : 0, st = nice((max - base) * 1.06), top = Math.max(base + st, Math.ceil(max * 1.02 / st) * st);
     base = Math.floor(base / st) * st;
     var X = function (i) { return L + (i - o.i0) / Math.max(1, o.i1 - o.i0) * (W - L - R); };
@@ -36,6 +37,8 @@ window.prn = (function () {
       g += '<text x="' + X(i) + '" y="' + (H - 8) + '" class="ax" text-anchor="middle">' + (cada === 12 ? anio(i) : MES[mes(i)] + ' ' + String(anio(i)).slice(2)) + '</text>';
     }
     var body = '';
+    if (o.fondo != null) { body += '<rect x="' + X(o.fondo) + '" y="' + T + '" width="' + (W - R - X(o.fondo)) + '" height="' + (H - T - B) + '" class="fondo" rx="8"/>'; }
+    if (o.banda) { body += '<path d="' + camino(o.banda.map(function (p) { return [p[0], p[2]]; }).concat(o.banda.slice().reverse().map(function (p) { return [p[0], p[1]]; })), X, Y) + 'Z" style="fill:' + (o.color || 'var(--m-mm)') + '" opacity=".16"/>'; }
     o.series.forEach(function (s) {
       body += '<path d="' + camino(s.pts.filter(function (p) { return p[0] >= o.i0; }), X, Y) + '" fill="none" style="stroke:' + s.color + '" stroke-width="' + (s.w || 2) + '" stroke-linejoin="round" stroke-linecap="round"' + (s.raya ? ' stroke-dasharray="' + s.raya + '"' : '') + ' opacity="' + (s.op == null ? 1 : s.op) + '"/>';
       if (s.fin && s.pts.length) { var u = s.pts[s.pts.length - 1]; body += '<circle cx="' + X(u[0]) + '" cy="' + Y(u[1]) + '" r="4.5" style="fill:' + s.color + ';stroke:var(--surface)" stroke-width="2"/>'; }
@@ -72,6 +75,15 @@ window.prn = (function () {
     tip.innerHTML = '<div class="h">' + MESL[g.mes(i)] + ' ' + g.anio(i) + '</div>' + filas + (o.velo != null && i > o.velo ? '<div class="oc">Venta real oculta</div>' : '');
     tip.style.display = 'block';
     var tw = tip.offsetWidth; tip.style.left = Math.max(0, x + 14 + tw > g.W ? x - tw - 14 : x + 14) + 'px'; tip.style.top = g.T + 'px';
+  }
+
+  /* Un grafico suelto, que se vuelve a dibujar si cambia el ancho. */
+  function linea(host, o) {
+    if (!host || !o) { return; }
+    host._o = o;
+    if (!host._ro) { host._ro = new ResizeObserver(function () { if (host._w !== host.clientWidth) { host._w = host.clientWidth; grafico(host, host._o); } }); host._ro.observe(host); }
+    host._w = host.clientWidth;
+    grafico(host, o);
   }
 
   /* ---------------- Simulacion a ciegas ----------------
@@ -337,5 +349,5 @@ window.prn = (function () {
     sala.appendChild(c); setTimeout(function () { c.remove(); }, 2700);
   }
 
-  return { ciegas: ciegas, revela: revela, para: para, esconde: esconde, fuera: fuera, muestra: muestra, piensa: piensa, ver: ver, confeti: confeti };
+  return { ciegas: ciegas, revela: revela, para: para, esconde: esconde, fuera: fuera, muestra: muestra, linea: linea, piensa: piensa, ver: ver, confeti: confeti };
 })();

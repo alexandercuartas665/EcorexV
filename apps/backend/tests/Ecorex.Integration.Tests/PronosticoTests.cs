@@ -223,6 +223,125 @@ public sealed class PronosticoTests_Postgres(PostgresTenantIsolationFixture fixt
     }
 
     [Fact]
+    public async Task De_lo_que_viene_a_la_compra_aprobada()
+    {
+        var (tenant, hist) = await HistoricoAsync([.. Meses("A", 60, _ => 300), .. Meses("B", 60, _ => 60), .. Meses("C", 60, _ => 3)]);
+        var (usuario, quien) = await PersonaAsync(tenant);
+        Guid exist;
+        await using (var ctx = fixture.CreateContext(tenant))
+        {
+            exist = (await Exist(ctx, tenant).CrearAsync("Existencias")).Id!.Value;
+            var ruta = HistoricoArchivos.NuevaRuta();
+            await File.WriteAllLinesAsync(ruta, ["Articulo;Bodega;Stock;En camino", "A;Norte;100;50", "B;Norte;1000;"]);
+            Assert.True((await Exist(ctx, tenant).CargarAsync(exist, ruta, new ExistenciaMapeo { Columnas = ExistenciaPapeles.Sugerir(["Articulo", "Bodega", "Stock", "En camino"]) })).Ok);
+            ctx.Items.Add(new Item { TenantId = tenant, Sku = "A", Name = "Filtro de aceite" });
+            await ctx.SaveChangesAsync();
+        }
+        // Seis ventas de A, una cada 40 dias: lo que cuesta, quien lo vende y cuanto tarda salen de ahi.
+        await VentasAsync(tenant, hist, Enumerable.Range(0, 6).Select(i => ("A", new DateOnly(2026, 5, 1).AddDays(i * 40), 300m, (decimal?)(i == 0 ? 0 : 10 + i), i < 5 ? "Uno" : "Dos", (int?)(i < 3 ? 20 : 30))));
+        var id = await ModeloAsync(tenant, hist, e => { e.ExistenciaId = exist; e.Metodos = ["mm", "ses"]; });
+        var c = await CalcularAsync(tenant, id);
+        Assert.Equal((3, 1), (c.Listos, c.Resumen!.Atencion)); // A, por comprar
+
+        async Task<PronosticoTabla> TablaAsync() => (await EnAsync(tenant, s => s.TablaAsync(id)))!;
+        async Task<PronosticoFila> FilaAsync(string articulo) => (await TablaAsync()).Filas.Single(f => f.Articulo == articulo);
+
+        var t = await TablaAsync();
+        Assert.Equal((98, 95, 90, InventarioBase.Ventas), (t.NivelA, t.NivelB, t.NivelC, t.Base)); // solo se conoce el costo de uno
+        var (a, b, x) = (t.Filas.Single(f => f.Articulo == "A"), t.Filas.Single(f => f.Articulo == "B"), t.Filas.Single(f => f.Articulo == "C"));
+        Assert.Equal(("A", "B", "C", 98), (a.Importancia, b.Importancia, x.Importancia, a.Nivel));
+        // Siempre vende lo mismo, asi que no hay reserva. En 25 dias: 21 de diciembre y 4 de enero = 241,9. Y un mes mas: 300.
+        Assert.Equal((25, false, "Dos", 13m, 242m, 150m, 392m, "Comprar ya"), (a.Entrega, a.EntregaGeneral, a.Proveedor, a.Costo, a.Compra!.PuntoPedido, a.Compra.Disponible, a.Compra.Sugerida, a.Estado.Texto));
+        Assert.Equal((new DateOnly(2026, 11, 17), 40d), (a.UltimaVenta, a.CadaDias));
+        Assert.Equal((15, true, null, null, 0m, "Sobra"), (b.Entrega, b.EntregaGeneral, b.Proveedor, b.Costo, b.Compra!.Sugerida, b.Estado.Texto));
+        Assert.Equal((null, null), (x.Compra!.Sugerida, x.CadaDias));
+
+        // Se corrige lo que haga falta, y se puede volver atras.
+        Assert.True((await EnAsync(tenant, s => s.CorregirAsync(id, "A", new(40, 12.5m, " Tres ")))).Ok);
+        a = await FilaAsync("A");
+        Assert.Equal((40, 12.5m, "Tres"), (a.Entrega, a.Costo, a.Proveedor));
+        Assert.True(a.Compra!.PuntoPedido > 242);
+        Assert.Equal(new PronosticoArticuloEdit(40, 12.5m, "Tres"), a.Corregido);
+        Assert.True((await EnAsync(tenant, s => s.CorregirAsync(id, "A", new()))).Ok);
+        Assert.Equal((25, 13m, "Dos"), (await FilaAsync("A")) is var f1 ? (f1.Entrega, f1.Costo, f1.Proveedor) : default);
+        await using (var ctx = fixture.CreateContext(tenant)) { Assert.Equal(0, await ctx.PronosticoArticulos.CountAsync()); }
+        Assert.False((await EnAsync(tenant, s => s.CorregirAsync(id, "A", new(400)))).Ok);
+        Assert.False((await EnAsync(tenant, s => s.CorregirAsync(id, "A", new(null, -1)))).Ok);
+        Assert.False((await EnAsync(tenant, s => s.CorregirAsync(id, "NADA", new(5)))).Ok);
+
+        // La importancia: cuanta reserva, y alguien puede decir que C es critico.
+        Assert.Contains("98", (await EnAsync(tenant, s => s.ImportanciaAsync(id, 70, 95, 90, new Dictionary<string, string?>()))).Mensaje);
+        Assert.True((await EnAsync(tenant, s => s.ImportanciaAsync(id, 99, 90, 80, new Dictionary<string, string?> { ["C"] = "A" }))).Ok);
+        x = await FilaAsync("C");
+        Assert.Equal(("A", true, 99), (x.Importancia, x.ImportanciaAMano, x.Nivel));
+        Assert.True((await EnAsync(tenant, s => s.ImportanciaAsync(id, 99, 90, 80, new Dictionary<string, string?> { ["C"] = null }))).Ok);
+        Assert.Equal(("C", 80), (await FilaAsync("C")) is var f2 ? (f2.Importancia, f2.Nivel) : default);
+
+        // Una persona aprueba: llega a Requerimientos y Compras.
+        Assert.False((await EnAsync(tenant, s => s.AprobarAsync(id, [new("A", 0)], null, quien))).Ok);
+        Assert.False((await EnAsync(tenant, s => s.AprobarAsync(id, [new("A", 5)], new DateOnly(2026, 12, 10), quien))).Ok);
+        Assert.True((await EnAsync(tenant, s => s.AprobarAsync(id, [new("A", 400)], new DateOnly(2026, 12, 18), quien))).Ok);
+        await using (var ctx = fixture.CreateContext(tenant))
+        {
+            var r = await ctx.RequerimientosCompra.Include(r => r.Origen).SingleAsync();
+            Assert.Equal(("Reabastecimiento", 400m, "A - Filtro de aceite", RequerimientoEstado.Recibido, usuario, "Ana Prueba"), (r.Origen!.Nombre, r.Cantidad, r.Descripcion, r.Estado, r.SolicitanteUserId, r.SolicitanteNombre));
+            Assert.Equal(new DateTimeOffset(2026, 12, 18, 12, 0, 0, TimeSpan.Zero), r.FechaNecesidad);
+            Assert.Equal((await ctx.Items.SingleAsync()).Id, r.ItemId);
+            Assert.Contains("392", r.Observaciones);
+        }
+        var envio = (await FilaAsync("A")).Envio!;
+        Assert.Equal((400m, 392m, "Ana Prueba", RequerimientoEstado.Recibido, true), (envio.Cantidad, envio.Sugerida, envio.Quien, envio.Estado, envio.Abierta));
+
+        // No se pide dos veces, y si uno de la lista no se puede, no se crea ninguno.
+        Assert.Contains("ya se envi\u00f3", (await EnAsync(tenant, s => s.AprobarAsync(id, [new("B", 5), new("A", 3)], null, quien))).Mensaje);
+        await using (var ctx = fixture.CreateContext(tenant)) { Assert.Equal((1, 1), (await ctx.RequerimientosCompra.CountAsync(), await ctx.PronosticoEnvios.CountAsync())); }
+
+        // El libro dice cuanto se ha vendido desde entonces, y como le fue al pronostico.
+        await VentasAsync(tenant, hist, [("A", new DateOnly(2026, 12, 10), 50m, null, null, null), ("A", new DateOnly(2026, 12, 11), 7m, null, null, null)]);
+        var libro = (await EnAsync(tenant, s => s.LibroAsync(id)))!;
+        Assert.Equal((12, 363d, 363d, false), (libro.Meses.Count, Math.Round(libro.Meses[^1].Predicho, 1), libro.Meses[^1].Real, libro.Meses[^1].Guardado));
+        Assert.Equal(Fin, libro.Meses[^1].Mes);
+        Assert.Equal((7m, 400m), (libro.Envios.Single().Vendido, libro.Envios.Single().Cantidad));
+        Assert.Equal(["A", "B", "C"], libro.Calor.Select(y => y.Articulo));
+        Assert.Equal(["mez", "mm", "ses"], libro.Metodos.Select(y => y.Id).Order());
+
+        // La prueba con el anio pasado: A pierde ventas comprando como antes, y con el pronostico casi nada.
+        var prueba = (await EnAsync(tenant, s => s.ProbarAsync(id)))!;
+        Assert.Equal((12, 3, false, new DateOnly(2025, 12, 1)), (prueba.Meses.Count, prueba.Articulos, prueba.EnDinero, prueba.Desde));
+        Assert.Equal(363, prueba.Meses[0].Vendido, 3);
+
+        // Ya llego: se puede volver a pedir. Tambien si en Compras lo cierran.
+        Assert.True((await EnAsync(tenant, s => s.LiberarAsync(id, "A"))).Ok);
+        Assert.False((await EnAsync(tenant, s => s.LiberarAsync(id, "A"))).Ok);
+        Assert.Null((await FilaAsync("A")).Envio);
+        Assert.True((await EnAsync(tenant, s => s.AprobarAsync(id, [new("A", 10), new("B", 2.5m)], null, quien))).Ok);
+        await using (var ctx = fixture.CreateContext(tenant))
+        {
+            Assert.Equal((3, 1), (await ctx.RequerimientosCompra.CountAsync(), await ctx.RequerimientoOrigenes.CountAsync()));
+            await ctx.RequerimientosCompra.Where(r => r.Cantidad == 2.5m).ExecuteUpdateAsync(s => s.SetProperty(r => r.Estado, RequerimientoEstado.Cerrado));
+        }
+        Assert.NotNull((await FilaAsync("A")).Envio);
+        Assert.Null((await FilaAsync("B")).Envio);
+    }
+
+    [Fact]
+    public async Task El_libro_toma_lo_que_se_habia_guardado_antes()
+    {
+        var (tenant, hist) = await HistoricoAsync([.. Meses("A", 60, i => i == 59 ? 150 : 100)]);
+        var id = await ModeloAsync(tenant, hist, e => e.Metodos = ["mm", "ses"]);
+        // Se calculo cuando noviembre todavia no habia pasado.
+        await CambiarAsync(tenant, hist, h => h.Hasta = new DateOnly(2026, 10, 31));
+        await CalcularAsync(tenant, id);
+        await CambiarAsync(tenant, hist, h => h.Hasta = new DateOnly(2026, 11, 30));
+        await CalcularAsync(tenant, id);
+        var l = (await EnAsync(tenant, s => s.LibroAsync(id)))!.Meses;
+        Assert.Equal((Fin, 150d, true, 33d), (l[^1].Mes, l[^1].Real, l[^1].Guardado, Math.Round(l[^1].Error!.Value)));
+        Assert.Equal(100, l[^1].Predicho, 1);
+        Assert.All(l.Take(l.Count - 1), m => Assert.False(m.Guardado));
+        Assert.Equal(12, l.Count);
+    }
+
+    [Fact]
     public async Task Programado_se_encola_una_vez_y_espera_la_carga()
     {
         var (tenant, hist) = await HistoricoAsync([.. Meses("A", 30, _ => 10)]);
@@ -314,6 +433,17 @@ public sealed class PronosticoTests_Postgres(PostgresTenantIsolationFixture fixt
         Assert.False((await EnAsync(ajeno, s => s.GuardarCamposAsync(id, []))).Ok);
         Assert.False((await EnAsync(ajeno, s => s.EscribirAsync(id, "A", "x", "1"))).Ok);
         Assert.False((await EnAsync(ajeno, s => s.ElegirAsync(id, "A", "sn", null))).Ok);
+        Assert.False((await EnAsync(ajeno, s => s.ImportanciaAsync(id, 98, 95, 90, new Dictionary<string, string?> { ["A"] = "C" }))).Ok);
+        Assert.False((await EnAsync(ajeno, s => s.CorregirAsync(id, "A", new(3, 5, "Otro")))).Ok);
+        Assert.False((await EnAsync(ajeno, s => s.AprobarAsync(id, [new("A", 5)], null, null))).Ok);
+        Assert.Null(await EnAsync(ajeno, s => s.LibroAsync(id)));
+        Assert.Null(await EnAsync(ajeno, s => s.ProbarAsync(id)));
+        Assert.True((await EnAsync(tenant, s => s.AprobarAsync(id, [new("A", 5)], null, null))).Ok);
+        Assert.False((await EnAsync(ajeno, s => s.LiberarAsync(id, "A"))).Ok);
+        await using (var de = fixture.CreateContext(ajeno))
+        {
+            Assert.Equal((0, 0, 0), (await de.RequerimientosCompra.CountAsync(), await de.PronosticoEnvios.CountAsync(), await de.PronosticoArticulos.CountAsync()));
+        }
         // Ni puede armar un modelo con las ventas de otro.
         Assert.Contains("de d\u00f3nde salen", (await EnAsync(ajeno, s => s.GuardarAsync(Edit(hist)))).Mensaje);
 
@@ -341,7 +471,8 @@ public sealed class PronosticoTests_Postgres(PostgresTenantIsolationFixture fixt
         await MalAsync("dos m\u00e9todos", e => e.Metodos = ["mm", "inventado"]);
         await MalAsync("a 5 a\u00f1os", e => e.Anios = 9);
         await MalAsync("a 24 meses", e => e.Oculto = 2);
-        await MalAsync("menor a mayor", e => (e.ComprarYaDias, e.PedirProntoDias) = (30, 15));
+        await MalAsync("lo que sobra", e => e.SobraDias = 0);
+        await MalAsync("entrega", e => e.DiasEntrega = 400);
         await MalAsync("solo se puede crear", e => e.Tipo = PronosticoTipo.Redes);
         await MalAsync("existencias", e => e.ExistenciaId = Guid.NewGuid());
         await MalAsync("a la que se avisa", e => e.AvisarA = Guid.NewGuid());
@@ -395,6 +526,14 @@ public sealed class PronosticoTests_Postgres(PostgresTenantIsolationFixture fixt
         }
         await CambiarAsync(tenant, id, h => (h.Registros, h.Desde, h.Hasta, h.CambioAt, h.ResumidoAt) = (lista.Count, lista.Min(m => m.Mes), lista.Max(m => m.Mes).AddMonths(1).AddDays(-1), Ahora, Ahora));
         return (tenant, id);
+    }
+
+    /// <summary>Ventas sueltas, con lo que traiga cada una.</summary>
+    private async Task VentasAsync(Guid tenant, Guid hist, IEnumerable<(string Articulo, DateOnly Fecha, decimal Cantidad, decimal? Costo, string? Proveedor, int? Entrega)> ventas)
+    {
+        await using var ctx = fixture.CreateContext(tenant);
+        ctx.HistoricoRegistros.AddRange(ventas.Select(v => new HistoricoRegistro { TenantId = tenant, ContainerId = hist, Clave = Guid.NewGuid().ToByteArray(), Documento = "F", Fecha = v.Fecha, Articulo = v.Articulo, Cantidad = v.Cantidad, Costo = v.Costo, Proveedor = v.Proveedor, DiasEntrega = v.Entrega }));
+        await ctx.SaveChangesAsync();
     }
 
     private async Task CambiarAsync(Guid tenant, Guid hist, Action<HistoricoContenedor> cambio)

@@ -134,10 +134,14 @@
                     }
                     else
                     {
-                        @Regla("Comprar ya", "rose", "Alcanza para menos de", _m.ComprarYaDias, PronosticoSemaforo.EjemploComprarYa, v => _m.ComprarYaDias = v)
-                        @Regla("Pedir pronto", "amber", "Alcanza para menos de", _m.PedirProntoDias, PronosticoSemaforo.EjemploPedirPronto, v => _m.PedirProntoDias = v)
-                        @Regla("Sobra", "blue", "Alcanza para m\u00e1s de", _m.SobraDias, PronosticoSemaforo.EjemploSobra, v => _m.SobraDias = v)
+                        @Regla("Comprar ya", "rose", @<text>No alcanza hasta que llegue el pedido</text>, _m.ComprarYa, v => _m.ComprarYa = v)
+                        @Regla("Pedir pronto", "amber", @<text>Alcanza, pero ya est&aacute; por debajo del punto de pedido</text>, _m.PedirPronto, v => _m.PedirPronto = v)
+                        @Regla("Sobra", "blue", @<text>Alcanza para m&aacute;s de <input class="mt-in" type="number" min="1" max="3650" value="@_m.SobraDias" aria-label="@("D\u00edas")" @onchange="@(e => { if (int.TryParse(e.Value?.ToString(), out var v)) { _m.SobraDias = v; } })" /> d&iacute;as</text>, _m.SobraDias is not null, v => _m.SobraDias = v ? PronosticoSemaforo.EjemploSobra : null)
                     }
+                    <div class="reg">
+                        <b>Entrega</b>
+                        <span>Un pedido tarda en llegar <input class="mt-in" type="number" min="1" max="365" value="@_m.DiasEntrega" aria-label="@("D\u00edas de entrega")" @onchange="@(e => { if (int.TryParse(e.Value?.ToString(), out var v)) { _m.DiasEntrega = v; } })" /> d&iacute;as, si no se sabe el de cada art&iacute;culo</span>
+                    </div>
                     <div style="margin-top:18px;"><ModeloHorario @ref="_h" Horario="_m.Horario" EsperarCarga="_m.EsperarCarga" AvisarA="_m.AvisarA" Personas="_personas" /></div>
                 }
             </div>
@@ -260,10 +264,10 @@
         await OnEliminado.InvokeAsync();
     }
 
-    private RenderFragment Regla(string nombre, string tono, string texto, int? dias, int ejemplo, Action<int?> poner) =>
+    private RenderFragment Regla(string nombre, string tono, RenderFragment texto, bool usa, Action<bool> poner) =>
         @<div class="reg">
             <span class="mt-pill t-@tono">@nombre</span>
-            <span>@if (dias is { } d) { @texto <input class="mt-in" type="number" min="1" max="365" value="@d" aria-label="@("D\u00edas")" @onchange="@(e => { if (int.TryParse(e.Value?.ToString(), out var v)) { poner(v); } })" /> @("d\u00edas") } else { <span class="muted">No se usa</span> }</span>
-            <label class="switch" title="Usar esta regla"><input type="checkbox" checked="@(dias is not null)" @onchange="e => poner(e.Value is true ? ejemplo : null)" /><span></span></label>
+            <span>@if (usa) { @texto } else { <span class="muted">No se usa</span> }</span>
+            <label class="switch" title="Usar esta regla"><input type="checkbox" checked="@usa" @onchange="e => poner(e.Value is true)" /><span></span></label>
         </div>;
 }

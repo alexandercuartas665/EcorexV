@@ -64,10 +64,18 @@ public sealed class PronosticoModelo : TenantEntity, ISoftDeletable
     /// <summary>Solo los que mas venden. Null: todos.</summary>
     public int? Articulos { get; set; }
 
-    // REGLA DE EJEMPLO (E3, falta que el usuario la fije): dias que alcanzan las existencias. Null = apagada.
+    // REGLA DE EJEMPLO (E3, falta que el usuario la fije). Null = apagada. Desde la ola 5 (ADR-0236) las dos primeras solo
+    // dicen si estan encendidas: cuando comprar lo dice el punto de pedido de cada articulo, y el numero ya no se usa.
     public int? ComprarYaDias { get; set; }
     public int? PedirProntoDias { get; set; }
     public int? SobraDias { get; set; }
+
+    // REGLA DE EJEMPLO (E4): de cada 100 veces, cuantas no se debe agotar un articulo segun su importancia.
+    public int NivelA { get; set; } = 98;
+    public int NivelB { get; set; } = 95;
+    public int NivelC { get; set; } = 90;
+    /// <summary>Cuantos dias tarda en llegar un pedido, cuando no se sabe del articulo.</summary>
+    public int DiasEntrega { get; set; } = 15;
 
     /// <summary>Columnas que agrego el usuario. Ver <c>PronosticoCampo</c>.</summary>
     public string CamposJson { get; set; } = "[]";
@@ -149,6 +157,50 @@ public sealed class PronosticoResultado : ITenantScoped
     public decimal? ProximoMes { get; set; }
     /// <summary>Por que no hay pronostico, o que conviene revisar.</summary>
     public string? Aviso { get; set; }
+
+    /// <summary>Lo que habria dicho de los ultimos meses, sin verlos (JSON, numeros). Null si no se pudo probar.</summary>
+    public string? CiegasJson { get; set; }
+    /// <summary>La plata vendida en los ultimos 12 meses.</summary>
+    public decimal Valor12 { get; set; }
+
+    // Lo que dicen las ventas del articulo (ADR-0236). Null: los datos no lo traen.
+    public decimal? Costo { get; set; }
+    public string? Proveedor { get; set; }
+    public int? DiasEntrega { get; set; }
+    public DateOnly? UltimaVenta { get; set; }
+    /// <summary>Cada cuantos dias se vende. Null si se ha vendido muy pocas veces.</summary>
+    public double? CadaDias { get; set; }
+}
+
+/// <summary>Lo que una persona corrigio de un articulo: manda sobre lo que digan los datos. Sin fila o en null: lo de los datos.</summary>
+public sealed class PronosticoArticulo : ITenantScoped
+{
+    public Guid TenantId { get; set; }
+    public Guid ModeloId { get; set; }
+    public string Articulo { get; set; } = null!;
+    /// <summary>A, B o C.</summary>
+    public string? Importancia { get; set; }
+    public int? DiasEntrega { get; set; }
+    public decimal? Costo { get; set; }
+    public string? Proveedor { get; set; }
+}
+
+/// <summary>Una compra sugerida que alguien aprobo y paso a Requerimientos y Compras.</summary>
+public sealed class PronosticoEnvio : TenantEntity
+{
+    public Guid ModeloId { get; set; }
+    public string Articulo { get; set; } = null!;
+    /// <summary>Lo que sugeria el sistema en ese momento.</summary>
+    public decimal? Sugerida { get; set; }
+    /// <summary>Lo que aprobo la persona.</summary>
+    public decimal Cantidad { get; set; }
+    /// <summary>La necesidad que se creo. Sin FK: si la borran, el articulo se puede volver a pedir.</summary>
+    public Guid RequerimientoId { get; set; }
+    /// <summary>Quien la aprobo (PlatformUser).</summary>
+    public Guid? Por { get; set; }
+    public DateTimeOffset EnviadoAt { get; set; }
+    /// <summary>Alguien dijo que ya llego: se puede volver a pedir.</summary>
+    public DateTimeOffset? LiberadoAt { get; set; }
 }
 
 /// <summary>Lo que una persona escribio en una columna que ella misma agrego.</summary>

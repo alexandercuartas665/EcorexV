@@ -2,6 +2,23 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 5: inventarios y compra sugerida
+
+- **Agentes**: ECOREX.pronosticos. ADR-0236. Migracion dual aditiva PronosticosInventario. Sin desplegar.
+- **Pedido (usuario)**: seguir con la ola 5 (casos CU-23 a CU-29). Decidio la regla de la mezcla: hasta 3 metodos, y no
+  entra el que falle mas de 1,5 veces lo que falla el mejor (commit 092d3f32).
+- **Hecho**: por articulo, punto de pedido, reserva y compra sugerida explicados paso a paso, con "que pasa si"; colores
+  segun lo que tarda en llegar el pedido; importancia A, B y C por dinero, que se puede cambiar; proxima venta como un rango;
+  una persona marca, ajusta y aprueba, y queda la necesidad en Requerimientos y Compras con origen Reabastecimiento, sin
+  pedir dos veces lo mismo; libro de resultados (resumen, lo predicho contra lo real, metodos y prueba con el anio pasado).
+- **Verificacion**: las cuentas coinciden con un calculo aparte (`docs/pronosticos/verificacion/inventario.py`).
+- **Pruebas**: Application 2617, Domain 35, SuperAdmin 418; integracion PG de Pronosticos 11; sin cambios de modelo
+  pendientes en los dos motores. Pantallas probadas en la empresa de demostracion (puerto 5294): computador, celular y
+  oscuro. PENDIENTE de terminar: la integracion PG completa y dotnet format.
+- **Limites**: reglas de ejemplo marcadas en pantalla (porcentajes de reserva, "como antes"). Suma todas las bodegas; sin
+  multiplos de empaque ni minimos de compra. Los calculos anteriores hay que repetirlos para llenar el libro.
+- **Siguiente**: validacion del usuario de las olas 1 a 5 (la 5 se da por lista tras un mes de piloto), y ola 6.
+
 ## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 4: simulacion a ciegas, sala de calculo y mezcla
 
 - **Agentes**: ECOREX.pronosticos. ADR-0235. Migracion dual aditiva PronosticosMezcla. Sin desplegar.

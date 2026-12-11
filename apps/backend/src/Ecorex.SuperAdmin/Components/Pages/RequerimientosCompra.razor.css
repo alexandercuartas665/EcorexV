@@ -427,3 +427,23 @@ tr.req-consol:hover > td { background: var(--brand-soft, #eef2ff); }
     color: var(--brand, #4f46e5);
     border-bottom-color: var(--brand, #4f46e5);
 }
+
+/* Sub-pestanas dentro de una pestana del modal (Planificacion: Divisiones / Matriz y candidatos) */
+.req-subtabs { display: flex; gap: 6px; margin: 0 0 12px; }
+.req-subtab {
+    appearance: none;
+    border: 1px solid var(--line-2, #e5e7eb);
+    background: var(--surface, #fff);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-3, #6b7280);
+    cursor: pointer;
+}
+.req-subtab:hover { color: var(--ink, #1f2937); }
+.req-subtab.on {
+    color: var(--brand, #4f46e5);
+    background: var(--brand-soft, #eef2ff);
+    border-color: var(--brand, #4f46e5);
+}

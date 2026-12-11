@@ -829,7 +829,16 @@ else
                     DefaultOrigenIds="@(_planRegs.Where(r => r.OrigenId != null).Select(r => r.OrigenId!.Value).Distinct().ToList())" />
                 }
 
-                @if (_planTab == "plan")
+                @if (_planTab == "plan" && _canConfig)
+                {
+                    @* Sub-pestanas de Planificacion: las divisiones (compras programadas) y la matriz/candidatos de cotizacion. *@
+                    <div class="req-subtabs">
+                        <button class="req-subtab @(_planSubTab == "divisiones" ? "on" : "")" @onclick='() => _planSubTab = "divisiones"'>Divisiones (@_pHijos.Count)</button>
+                        <button class="req-subtab @(_planSubTab == "matriz" ? "on" : "")" @onclick='() => _planSubTab = "matriz"' title="Matriz de proveedores, candidatos y solicitudes de cotizacion (RFQ) de este producto">Matriz y candidatos@(_matrizProvs.Count > 0 ? $" ({_matrizProvs.Count})" : "")</button>
+                    </div>
+                }
+
+                @if (_planTab == "plan" && (!_canConfig || _planSubTab == "divisiones"))
                 {
                 <div style="overflow:auto;border:1px solid var(--line-2,#e5e7eb);border-radius:8px;">
                     <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
@@ -1247,14 +1256,14 @@ else
                     <OcEnTramitePanel RequerimientoIds="@(_planRegs.Select(r => r.Id).ToList())" />
                 }
 
-                @if (_canConfig && _planTab == "cotizacion")
+                @if (_canConfig && _planTab == "plan" && _planSubTab == "matriz")
                 {
-                    <div style="margin-top:14px;border-top:1px solid var(--line,#f1f5f9);padding-top:12px;">
+                    <div>
                         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                             <div style="font-size:12px;font-weight:700;color:var(--ink-2,#4b5563);">Cotizar a varios proveedores (candidatos)</div>
                             <button class="btn btn-outline-primary btn-sm" @onclick="ToggleCandidatos" disabled="@_busy">@(_showCandidatos ? "Ocultar" : "Elegir candidatos")</button>
                         </div>
-                        <div style="font-size:11.5px;color:var(--ink-3,#6b7280);margin:4px 0 8px;">Pide el MISMO producto a varios proveedores a la vez (1 RFQ por proveedor, sin comprometer distribucion). Las respuestas caen en el comparador de arriba; al final adjudicas aqui asignando el proveedor/precio ganador al hijo.</div>
+                        <div style="font-size:11.5px;color:var(--ink-3,#6b7280);margin:4px 0 8px;">Pide el MISMO producto a varios proveedores a la vez (1 RFQ por proveedor, sin comprometer distribucion). Las respuestas caen en el comparador de la pestana Cotizacion; al final adjudicas aqui asignando el proveedor/precio ganador al hijo.</div>
                         @if (_matrizProvs.Count > 0)
                         {
                             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--brand-soft,#eef2ff);border:1px solid var(--line,#e5e7eb);border-radius:8px;padding:8px 10px;margin-bottom:8px;">
@@ -2077,6 +2086,7 @@ else
     private bool _showPlan;
     private bool _showTramite;                // vista general "OC en tramite" (todo el tenant)
     private string _planTab = "detalle";      // pestana activa del modal (Detalle | cotizacion | plan | oc)
+    private string _planSubTab = "divisiones"; // sub-pestana de Planificacion (divisiones | matriz)
     private string _ocProvFilter = "";        // filtro por proveedor en el tab "Orden de compra" ("" = todos)
     private string _ocFechaFilter = "";       // filtro por fecha planeada (yyyy-MM-dd; "" = todas)
     private string _ocMode = "grupo";         // "grupo" = lo de este articulo | "global" = todo lo de estos proveedores
@@ -3992,6 +4002,7 @@ else
         _planIsGroup = false;
         _planRegs = new() { r };
         _planTab = "detalle";
+        _planSubTab = "divisiones";
         _ocProvFilter = "";
         _ocFechaFilter = "";
         _ocMode = "grupo";
@@ -4022,6 +4033,7 @@ else
         _planIsGroup = true;
         _planRegs = grp;
         _planTab = "detalle";
+        _planSubTab = "divisiones";
         _ocProvFilter = "";
         _ocFechaFilter = "";
         _ocMode = "grupo";
@@ -4211,7 +4223,7 @@ else
         }
 
         _planError = null;
-        _planTab = "plan";   // al usar una oferta, pasa a Planificacion para ver/ajustar la division
+        _planTab = "plan"; _planSubTab = "divisiones";   // al usar una oferta, pasa a Planificacion para ver/ajustar la division
         StateHasChanged();
     }
 

@@ -428,7 +428,7 @@ tr.req-consol:hover > td { background: var(--brand-soft, #eef2ff); }
     border-bottom-color: var(--brand, #4f46e5);
 }
 
-/* Sub-pestanas dentro de una pestana del modal (Planificacion: Divisiones / Matriz y candidatos) */
+/* Sub-pestanas dentro de una pestana del modal (Cotizacion: Comparador / Matriz y candidatos) */
 .req-subtabs { display: flex; gap: 6px; margin: 0 0 12px; }
 .req-subtab {
     appearance: none;

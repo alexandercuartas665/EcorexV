@@ -599,6 +599,65 @@ public abstract class ActivityBoardTestsBase
         Assert.Equal(TaskCoreStatus.Ok, await MoveAsync(hidden, null));
     }
 
+    [Fact]
+    public async Task Search_BySourceTaskNumber_FindsDescendantsOnBoard_AndCardContextShowsOrigin()
+    {
+        var seed = await SeedTenantAsync("Boards Buscar Origen");
+        await using var ctx = _fixture.CreateContext(seed.TenantId);
+        var service = BuildBoardService(ctx, new TestTenantContext(seed.TenantId, seed.PlatformUserId));
+        var (quotes, quoteCols) = await CreateBoardAsync(ctx, service, seed, "Comercial");
+        var (orders, orderCols) = await CreateBoardAsync(ctx, service, seed, "Ordenes");
+
+        // Cotizacion (T00001, archivada) -> intermedia (T00002) -> orden de trabajo (T00003); T00004 no tiene relacion.
+        var quote = await QuickAsync(service, seed, quotes, quoteCols[0].Id, "Cotizacion");
+        var middle = await QuickAsync(service, seed, quotes, quoteCols[0].Id, "Intermedia");
+        var order = await QuickAsync(service, seed, orders, orderCols[0].Id, "Orden");
+        var other = await QuickAsync(service, seed, orders, orderCols[0].Id, "Ajena");
+        var rows = await ctx.TaskItems.Where(t => t.BoardId == quotes || t.BoardId == orders).ToDictionaryAsync(t => t.Id);
+        rows[quote.Id].IsArchived = true;
+        rows[quote.Id].RequesterName = "INGENIO DEL CAUCA";
+        rows[quote.Id].RequesterPhone = "3001112233";
+        rows[middle.Id].SourceTaskId = quote.Id;
+        rows[order.Id].ParentId = middle.Id;
+        await ctx.SaveChangesAsync();
+
+        async Task<Guid[]> FindAsync(string text)
+            => (await service.GetBoardDetailAsync(orders, new ActivityBoardDetailFilter(Text: text)))
+                .Value!.Columns.SelectMany(c => c.Cards).Select(c => c.Id).ToArray();
+
+        // Por la cotizacion (dos saltos), como la escriba: la orden aparece y la ajena no.
+        foreach (var text in new[] { quote.Number, "000001", "1", quote.Number + "-1" })
+        {
+            Assert.Contains(order.Id, await FindAsync(text));
+        }
+        Assert.Equal(new[] { order.Id }, await FindAsync(quote.Number));
+        // Por el origen inmediato y por su propio numero con otro relleno.
+        Assert.Equal(new[] { order.Id }, await FindAsync(middle.Number));
+        Assert.Equal(new[] { order.Id }, await FindAsync("000003"));
+        Assert.Equal(new[] { other.Id }, await FindAsync("000004"));
+        // Los contadores cuentan lo mismo que se ve.
+        var counters = (await service.GetBoardDetailAsync(orders, new ActivityBoardDetailFilter(Text: "000001"))).Value!.ScopeCounters;
+        Assert.Equal(1, counters.Team);
+
+        // El lector movil resuelve igual.
+        Assert.Equal(order.Id, await service.ResolveScannedTaskOnBoardAsync(orders, "000001"));
+        Assert.Null(await service.ResolveScannedTaskOnBoardAsync(orders, "T00999"));
+
+        // Contexto de la tarjeta: cadena de origen (la cercana primero) y cliente heredado de la cotizacion.
+        var info = await service.GetCardContextAsync(order.Id);
+        Assert.Equal(new[] { middle.Number, quote.Number }, info!.Origins.Select(o => o.Number).ToArray());
+        Assert.Equal("Comercial", info.Origins[0].BoardName);
+        Assert.Equal("INGENIO DEL CAUCA", info.Client);
+        Assert.Equal("3001112233", info.ClientPhone);
+
+        // Otra empresa no ve nada de esto, aunque conozca los ids.
+        var foreign = await SeedTenantAsync("Boards Buscar Origen Ajeno");
+        await using var foreignCtx = _fixture.CreateContext(foreign.TenantId);
+        var foreignService = BuildBoardService(foreignCtx, new TestTenantContext(foreign.TenantId, foreign.PlatformUserId));
+        Assert.Null(await foreignService.GetCardContextAsync(order.Id));
+        Assert.Null(await foreignService.ResolveScannedTaskOnBoardAsync(orders, quote.Number));
+    }
+
     // ---- Helpers ----
 
     private static async Task<(Guid Id, List<TaskBoardColumn> Columns)> CreateBoardAsync(

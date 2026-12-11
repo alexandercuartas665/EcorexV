@@ -6,6 +6,7 @@
 @using Ecorex.Application.Forms
 @using Ecorex.Domain.Enums
 @using Ecorex.SuperAdmin.Components.Shared.Forms
+@using Ecorex.SuperAdmin.Components.Shared.Tasks
 @inject IActivityBoardService BoardsSvc
 @inject ITenantUserService TenantUsersSvc
 @inject IFormResponseService FormsSvc
@@ -100,6 +101,10 @@
                         <span class="mv-prio" style="--prio-fg:@PriorityColor(card.Priority);--prio-bg:@PriorityBg(card.Priority)">@PriorityLabel(card.Priority)</span>
                     </div>
                     <div class="mv-title">@card.Title</div>
+                    @if (!string.IsNullOrWhiteSpace(card.RequesterName) || card.ParentNumber is not null)
+                    {
+                        <div class="mv-card-sub">@card.RequesterName@(card.ParentNumber is null ? "" : $"{(string.IsNullOrWhiteSpace(card.RequesterName) ? "" : " - ")}Origen {card.ParentNumber}")</div>
+                    }
                     <div class="mv-meta">
                         @if (card.Assignee is { } asg)
                         {
@@ -157,6 +162,7 @@
             </div>
             <div class="mv-confirm-title">@pc.Title</div>
             <div class="mv-confirm-assignee">@(pc.Assignee?.DisplayName ?? "Sin asignar")</div>
+            <MovilTaskInfo @key="pc.Id" Card="pc" Info="_info" />
 
             <div class="mv-transition">
                 <span class="mv-chip" style="--chip:@fromC">@_pendingFrom?.Name</span>
@@ -201,6 +207,8 @@
                 }
             </div>
             <div class="mv-step-body">
+                <div class="mv-confirm-title">@sc.Title</div>
+                <MovilTaskInfo @key="sc.Id" Card="sc" Info="_info" />
                 <DynamicFormRenderer DefinitionId="@sf.DefinitionId"
                                      ResponseId="@sf.ResponseId"
                                      Reference="@sf.Reference"
@@ -226,6 +234,8 @@
                 <span class="mv-num">@ccard.Number</span>
             </div>
             <div class="mv-confirm-title">@(cstep.NodeName ?? ccard.Title)</div>
+            @if (cstep.NodeName is not null) { <div class="mv-confirm-assignee">@ccard.Title</div> }
+            <MovilTaskInfo @key="ccard.Id" Card="ccard" Info="_info" />
             <div class="mv-step-note" style="margin:6px 0 14px;">
                 @if (cstep.IsGatewayAhead && cstep.ApprovalOptions.Count > 0)
                 {
@@ -264,6 +274,7 @@
             <div class="mv-grip"></div>
             <div class="mv-sheet-title">@mcard.Number</div>
             <div class="mv-sheet-sub">@mcard.Title</div>
+            <MovilTaskInfo @key="mcard.Id" Card="mcard" Info="_info" />
             <div class="mv-sheet-lbl">Mover a estado:</div>
             @foreach (var col in _detail!.Columns.OrderBy(c => c.SortOrder))
             {
@@ -346,6 +357,9 @@
 
     private ActivityCardDto? _moveCard;
 
+    // Cliente y tarea de origen de la actividad leida o tocada (lo que la tarjeta no trae).
+    private ActivityCardContextDto? _info;
+
     // Avance pendiente de confirmar (tras escanear): la actividad y la transicion propuesta.
     private ActivityCardDto? _pendingCard;
     private ActivityBoardColumnDto? _pendingFrom;
@@ -417,7 +431,20 @@
         finally { _loading = false; }
     }
 
-    private void OpenMove(ActivityCardDto card) => _moveCard = card;
+    private async Task OpenMove(ActivityCardDto card)
+    {
+        _moveCard = card;
+        await LoadInfoAsync(card.Id);
+    }
+
+    // Es informativo: si falla, la hoja se muestra igual con lo que ya trae la tarjeta.
+    private async Task LoadInfoAsync(Guid taskId)
+    {
+        _info = null;
+        try { _info = await BoardsSvc.GetCardContextAsync(taskId); }
+        catch { /* ver arriba */ }
+    }
+
     private void CloseMove() => _moveCard = null;
 
     // Concepto de cierre pendiente (ADR-0123): al mover a una columna de cierre con conceptos, se pregunta.
@@ -557,6 +584,8 @@
             await RestartCameraAsync();
             return;
         }
+
+        await LoadInfoAsync(found.Id);
 
         // 3) Si la tarea tiene FLUJO: SIEMPRE se va al paso ACTUAL del flujo (nunca avance por columna). El
         //    operario concreta la accion ahi (formulario del paso + eventual compuerta); al enviar, el flujo

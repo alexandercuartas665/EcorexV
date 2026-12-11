@@ -1,0 +1,11 @@
+/* Ficha corta de la actividad (tablero movil). */
+.mvi { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-2); text-align: left; }
+.mvi-row { display: flex; gap: 10px; padding: 5px 0; align-items: baseline; }
+.mvi-lbl { flex: 0 0 92px; font-size: .74rem; font-weight: 700; color: var(--ink-3); }
+.mvi-val { flex: 1; min-width: 0; font-size: .9rem; color: var(--ink); line-height: 1.35; overflow-wrap: anywhere; }
+.mvi-val small { display: block; font-size: .76rem; color: var(--ink-3); }
+.mvi-origin + .mvi-origin { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); }
+.mvi-desc { white-space: pre-line; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+.mvi-desc.open { display: block; overflow: visible; }
+.mvi-more { border: 0; background: transparent; padding: 6px 0 0; font: inherit; font-size: .8rem; font-weight: 700; color: var(--ink-2); cursor: pointer; }
+.mvi-details > summary { padding: 7px 0 3px; font-size: .8rem; font-weight: 700; color: var(--ink-2); cursor: pointer; }

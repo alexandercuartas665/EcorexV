@@ -1,0 +1,105 @@
+@using Ecorex.Application.Tenancy
+
+@* Ficha corta de la actividad para el tablero movil: cliente, tarea de origen y resumen a la vista; el resto
+   (encargado, fechas, concepto, avance) en "Mas datos". Se muestra al leer el codigo y al tocar una tarjeta. *@
+
+<div class="mvi">
+    @if (Info?.Client is { } client)
+    {
+        <div class="mvi-row">
+            <span class="mvi-lbl">Cliente</span>
+            <div class="mvi-val">
+                <strong>@client</strong>
+                @if (Join(Info.ClientDocument, Info.ClientPhone) is { } sub)
+                {
+                    <small>@sub</small>
+                }
+            </div>
+        </div>
+    }
+    @if (Info is { Origins.Count: > 0 })
+    {
+        <div class="mvi-row">
+            <span class="mvi-lbl">Tarea origen</span>
+            <div class="mvi-val">
+                @foreach (var o in Info.Origins)
+                {
+                    <div class="mvi-origin">
+                        <strong>@o.Number</strong> @o.Title
+                        @if (!string.IsNullOrWhiteSpace(o.BoardName)) { <small>@o.BoardName</small> }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    @if (Summary is { } resumen)
+    {
+        <div class="mvi-row">
+            <span class="mvi-lbl">Resumen</span>
+            <div class="mvi-val">
+                <div class="mvi-desc @(_expanded ? "open" : "")" @onclick="@(() => _expanded = !_expanded)">@resumen</div>
+                @if (resumen.Length > 160)
+                {
+                    <button type="button" class="mvi-more" @onclick="@(() => _expanded = !_expanded)">@(_expanded ? "Ver menos" : "Ver todo")</button>
+                }
+            </div>
+        </div>
+    }
+    <details class="mvi-details">
+        <summary>Mas datos</summary>
+        <div class="mvi-row"><span class="mvi-lbl">Encargado</span><div class="mvi-val">@People</div></div>
+        @if (!string.IsNullOrWhiteSpace(Info?.Concept))
+        {
+            <div class="mvi-row"><span class="mvi-lbl">Concepto</span><div class="mvi-val">@Info!.Concept</div></div>
+        }
+        @if (Card.DueDate is { } due)
+        {
+            <div class="mvi-row"><span class="mvi-lbl">Vence</span><div class="mvi-val">@due.ToString("dd/MM/yyyy")</div></div>
+        }
+        <div class="mvi-row"><span class="mvi-lbl">En este estado</span><div class="mvi-val">@Since(Card.ColumnEnteredAt ?? Card.CreatedAt)</div></div>
+        @if (Card.ChecklistTotal + Card.SubtaskTotal > 0)
+        {
+            <div class="mvi-row"><span class="mvi-lbl">Avance</span><div class="mvi-val">@(Card.ChecklistDone + Card.SubtaskDone) de @(Card.ChecklistTotal + Card.SubtaskTotal)</div></div>
+        }
+        @if (Card.Tags.Count > 0)
+        {
+            <div class="mvi-row"><span class="mvi-lbl">Etiquetas</span><div class="mvi-val">@string.Join(", ", Card.Tags.Select(t => t.Name))</div></div>
+        }
+        @if (Card.AttachmentsCount + Card.CommentsCount > 0)
+        {
+            <div class="mvi-row"><span class="mvi-lbl">Tiene</span><div class="mvi-val">@Card.AttachmentsCount adjunto(s), @Card.CommentsCount comentario(s)</div></div>
+        }
+    </details>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ActivityCardDto Card { get; set; } = null!;
+    [Parameter] public ActivityCardContextDto? Info { get; set; }
+
+    private bool _expanded;
+
+    private string? Summary
+        => string.IsNullOrWhiteSpace(Card.Description) || string.Equals(Card.Description.Trim(), Card.Title.Trim(), StringComparison.OrdinalIgnoreCase)
+            ? null : Card.Description.Trim();
+
+    private string People
+    {
+        get
+        {
+            var names = new[] { Card.Assignee?.DisplayName }.Concat(Card.TeamAssignees.Select(m => m.DisplayName))
+                .Where(n => !string.IsNullOrWhiteSpace(n)).Distinct().ToList();
+            return names.Count == 0 ? "Sin asignar" : string.Join(", ", names);
+        }
+    }
+
+    private static string? Join(string? a, string? b)
+        => string.Join(" - ", new[] { a, b }.Where(x => !string.IsNullOrWhiteSpace(x))) is { Length: > 0 } s ? s : null;
+
+    private static string Since(DateTimeOffset from)
+    {
+        var t = DateTimeOffset.UtcNow - from;
+        if (t.TotalDays >= 1) { return (int)t.TotalDays == 1 ? "hace 1 dia" : $"hace {(int)t.TotalDays} dias"; }
+        if (t.TotalHours >= 1) { return (int)t.TotalHours == 1 ? "hace 1 hora" : $"hace {(int)t.TotalHours} horas"; }
+        return "hace menos de 1 hora";
+    }
+}

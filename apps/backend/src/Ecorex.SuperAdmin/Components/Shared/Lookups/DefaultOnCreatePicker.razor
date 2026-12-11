@@ -1,0 +1,78 @@
+@using Ecorex.Application.DataLookups
+@using Ecorex.Application.Directorio
+@inject IDataLookupService LookupSvc
+@inject Ecorex.SuperAdmin.Services.CircuitFormGate FormGate
+
+@* Selector "Al crear un registro" de un campo tipo lista del Directorio (ADR-0231): vacio, el primer
+   elemento de la lista o un valor fijo. Lo comparten los editores de campo de los dos motores. *@
+
+<label class="doc-lbl">Al crear un registro <span class="doc-hint">(organizacion o contacto)</span></label>
+<select class="doc-sel" value="@Value" @onchange="OnChangeAsync" aria-label="Valor al crear un registro">
+    <option value="" selected="@string.IsNullOrEmpty(Value)">Nace vacio</option>
+    @if (!_dependiente)
+    {
+        <option value="@TerceroFieldDefaults.First" selected="@(Value == TerceroFieldDefaults.First)">@PrimeroTexto()</option>
+    }
+    @foreach (var o in _opciones)
+    {
+        <option value="@o.Value" selected="@(Value == o.Value)">@o.Label</option>
+    }
+    @if (EsHuerfano)
+    {
+        <option value="@Value" selected>(ese valor ya no esta en la lista)</option>
+    }
+</select>
+
+@code {
+    [Parameter] public TerceroFieldType FieldType { get; set; }
+
+    /// <summary>Las opciones tal como se guardan: texto por linea (Select) o el JSON del Lookup.</summary>
+    [Parameter] public string? Options { get; set; }
+
+    [Parameter] public string Value { get; set; } = string.Empty;
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+
+    private const int MaxFilas = 100;
+
+    private IReadOnlyList<(string Value, string Label)> _opciones = Array.Empty<(string, string)>();
+    private string? _cargado;
+    private bool _dependiente;
+    private bool _completa = true;
+
+    // Con la lista recortada no se puede afirmar que el valor guardado ya no exista.
+    private bool EsHuerfano => !string.IsNullOrEmpty(Value) && Value != TerceroFieldDefaults.First
+        && _completa && _opciones.All(o => o.Value != Value);
+
+    private string PrimeroTexto() => _opciones.Count == 0
+        ? "Primer elemento de la lista"
+        : $"Primer elemento de la lista (hoy: {_opciones[0].Label})";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var firma = $"{FieldType}|{Options}";
+        if (firma == _cargado) { return; }
+        _cargado = firma;
+        _dependiente = FieldType == TerceroFieldType.Select && DependentSelectOptions.TryParse(Options) is not null;
+        _completa = true;
+
+        if (FieldType != TerceroFieldType.Lookup)
+        {
+            _opciones = TerceroFieldDefaults.SelectOptions(Options).Select(o => (o, o)).ToList();
+            return;
+        }
+        _opciones = Array.Empty<(string, string)>();
+        if (DataLookupConfig.TryParse(Options) is not { } cfg) { return; }
+
+        await FormGate.Gate.WaitAsync();
+        try
+        {
+            var page = await LookupSvc.SearchForFieldAsync(cfg, null, pageSize: MaxFilas);
+            if (_cargado != firma) { return; }   // cambio la tabla mientras se consultaba
+            _opciones = page.Rows.Select(r => (r.RowId.ToString(), r.Label)).ToList();
+            _completa = page.Total <= page.Rows.Count;
+        }
+        finally { FormGate.Gate.Release(); }
+    }
+
+    private Task OnChangeAsync(ChangeEventArgs e) => ValueChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty);
+}

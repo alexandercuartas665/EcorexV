@@ -2,6 +2,21 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-10 - v0.16.472 - Directorio: valor por defecto al crear, por campo (ADR-0231)
+
+- **Agentes**: sesion Directorio; integra ECOREX.desarrollo (rama feat/directorio-modular, 5c22bcf7). MIGRACION dual `AddTerceroFieldDefaultOnCreate` (una columna nula).
+- **Pedido (usuario)**: todo registro nuevo, organizacion o contacto, debe nacer en el primer estado del ciclo de vida, y
+  debe ser configurable en el campo ("seleccionar por defecto el primer elemento de la lista").
+- **Hecho**: en el editor de un campo Lista o Lista del Contenedor (motores Clasico y Modular), "Al crear un registro":
+  Nace vacio / Primer elemento / un valor fijo. El modal lo precarga y el servidor lo estampa en toda alta (modal,
+  contacto, importacion, agentes, prospectos). No pisa lo digitado ni cambia registros existentes.
+- **De paso**: al editar, el modal ya no borra esos campos cuando su ficha no se ve con el perfil del tercero.
+- **Pruebas**: build Release y formato OK, Application 2413, SuperAdmin 418, integracion PG 56 (6 nuevas). Puerta del
+  tronco: Application 2420, SuperAdmin 418, integracion PG 107, sin migraciones pendientes en los dos motores.
+  Probado en la app local con copia de SOLDARCO (Directorio General); el editor del Modular no se probo en navegador.
+- **Siguiente**: deploy con OK del usuario y configurar el campo en la empresa. En AGROMETALICAS
+  "Estado ciclo vida" es hoy de tipo Texto: hay que pasarlo a Lista.
+
 ## 2026-12-10 - v0.16.471 - Diseno en textos, botones, filas y secciones de los formularios
 
 - **Agentes**: ECOREX.desarrollo. Rama feat/form-estilos-textos-filas (118c6312). Migracion dual aditiva AddFormContainerStyle.

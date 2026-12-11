@@ -428,6 +428,14 @@
                             </div>
                             <div class="cfg-meta">Lista los terceros del Directorio del perfil elegido. Guarda la referencia al tercero (la etiqueta se actualiza sola).</div>
                         }
+                        @if (TerceroFieldDefaults.Supports(_fTipo))
+                        {
+                            <div class="cfg-fld">
+                                <DefaultOnCreatePicker FieldType="_fTipo"
+                                                       Options="@(_fTipo == TerceroFieldType.Lookup ? BuildLookupOptions() : _fOpciones)"
+                                                       @bind-Value="_fDefault" />
+                            </div>
+                        }
                         <div class="cfg-fld"><label>Descripcion <span class="cfg-meta">(opcional)</span></label>
                             <input class="cfg-input" @bind="_fDesc" /></div>
                         <div class="cfg-fld"><label>Notas de desarrollador <span class="cfg-meta">(interna, no se muestra al usuario)</span></label>
@@ -486,6 +494,7 @@
     private bool _fReq;
     private string _fDesc = string.Empty;
     private string _fNotas = string.Empty;
+    private string _fDefault = string.Empty;   // valor por defecto al crear (ADR-0231)
     private readonly List<CampoTablaCol> _fCols = new();   // columnas cuando el tipo es Tabla
 
     // ---- Campo tipo lista del Contenedor (Lookup): config a JSON en Options ----
@@ -615,6 +624,7 @@
         _fReq = false;
         _fDesc = string.Empty;
         _fNotas = string.Empty;
+        _fDefault = string.Empty;
         _fCols.Clear();
         ResetLookupCfg();
         _dirPerfil = string.Empty;
@@ -880,6 +890,7 @@
         _fReq = !string.IsNullOrWhiteSpace(f.RequeridoEn);
         _fDesc = f.Descripcion ?? string.Empty;
         _fNotas = f.NotasDesarrollador ?? string.Empty;
+        _fDefault = f.DefaultOnCreate ?? string.Empty;
         _fCols.Clear();
         ResetLookupCfg();
         _dirPerfil = string.Empty;
@@ -921,11 +932,11 @@
         string? err;
         if (_fEditId is Guid editId)
         {
-            err = await Config.ActualizarCampoAsync(editId, _fLabel, _fTipo, _fAncho, opts, _fReq, _fDesc, _fNotas);
+            err = await Config.ActualizarCampoAsync(editId, _fLabel, _fTipo, _fAncho, opts, _fReq, _fDesc, _fNotas, _fDefault);
         }
         else
         {
-            err = await Config.CrearCampoAsync(seccionKey, _fLabel, _fTipo, _fAncho, opts, _fReq, _fDesc, _fNotas);
+            err = await Config.CrearCampoAsync(seccionKey, _fLabel, _fTipo, _fAncho, opts, _fReq, _fDesc, _fNotas, _fDefault);
         }
         if (err is not null) { _msg = err; return; }
 

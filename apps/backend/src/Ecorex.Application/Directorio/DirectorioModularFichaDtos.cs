@@ -55,7 +55,7 @@ public sealed record ModularSeccionConfigDto(
 public sealed record ModularCampoConfigDto(
     Guid Id, string FieldKey, string Label, TerceroFieldType Type, string Ancho,
     string? Options, string? RequeridoEn, bool ReadOnly, bool IsSystem, string? Descripcion, int SortOrder,
-    string? NotasDesarrollador);
+    string? NotasDesarrollador, string? DefaultOnCreate = null);
 
 /// <summary>Categoria que usa una seccion (para el bloque "Usada por las categorias").</summary>
 public sealed record ModularUsoCategoriaDto(string CategoriaKey, string Title, string? Color);

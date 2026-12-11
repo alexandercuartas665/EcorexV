@@ -6,6 +6,7 @@
 @using Microsoft.AspNetCore.Components.Authorization
 @using Ecorex.SuperAdmin.Components.Shared.Directorio
 @inject IDirectorioModularFichaService Fichas
+@inject ITerceroDefaultsService Defaults
 @inject Ecorex.Application.Asesores.IAsesorService AsesorSvc
 @inject Ecorex.SuperAdmin.Services.CircuitFormGate FormGate
 @inject IJSRuntime JS
@@ -431,6 +432,8 @@
         }
 
         if (catKey is null) { return; }
+        // Antes de asignar _ficha: los campos lista consultan la BD en cuanto se pintan.
+        var defaults = _isEdit ? Array.Empty<TerceroDefaultValue>() : await Defaults.GetAsync(DirectoryEngine.Modular);
         _ficha = await Fichas.GetFichaAsync(catKey);
         if (_ficha is not null)
         {
@@ -442,6 +445,8 @@
                 {
                     foreach (var kv in prev) { dict[kv.Key] = kv.Value; }
                 }
+                // Registro nuevo: los campos con "valor por defecto al crear" nacen ya elegidos (ADR-0231).
+                foreach (var d in defaults.Where(d => d.FichaKey == sec.FichaKey)) { dict[d.FieldKey] = d.Value; }
                 _valores[sec.FichaKey] = dict;
             }
 

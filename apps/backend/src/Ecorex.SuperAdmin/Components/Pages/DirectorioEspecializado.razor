@@ -706,6 +706,14 @@
                                 </select>
                             </div>
                         }
+                        @if (TerceroFieldDefaults.Supports(_cfgType) && string.IsNullOrEmpty(_cfgRepeatWith))
+                        {
+                            <div style="min-width:0" class="dg-fld-full">
+                                <DefaultOnCreatePicker FieldType="_cfgType"
+                                                       Options="@(_cfgType == TerceroFieldType.Lookup ? BuildLookupOptions() : BuildSelectOptions())"
+                                                       @bind-Value="_cfgDefault" />
+                            </div>
+                        }
                         @if (_cfgType != TerceroFieldType.Separator)
                         {
                             <div style="min-width:0" class="dg-fld-full">

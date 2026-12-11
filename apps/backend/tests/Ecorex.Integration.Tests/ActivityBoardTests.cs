@@ -640,8 +640,8 @@ public abstract class ActivityBoardTestsBase
         Assert.Equal(1, counters.Team);
 
         // El lector movil resuelve igual.
-        Assert.Equal(order.Id, await service.ResolveScannedTaskOnBoardAsync(orders, "000001"));
-        Assert.Null(await service.ResolveScannedTaskOnBoardAsync(orders, "T00999"));
+        Assert.Equal(new[] { order.Id }, await service.ResolveScannedTasksOnBoardAsync(orders, "000001"));
+        Assert.Empty(await service.ResolveScannedTasksOnBoardAsync(orders, "T00999"));
 
         // Contexto de la tarjeta: cadena de origen (la cercana primero) y cliente heredado de la cotizacion.
         var info = await service.GetCardContextAsync(order.Id);
@@ -650,12 +650,20 @@ public abstract class ActivityBoardTestsBase
         Assert.Equal("INGENIO DEL CAUCA", info.Client);
         Assert.Equal("3001112233", info.ClientPhone);
 
+        // Si de la misma origen salieron varias ordenes se devuelven todas (elige el operario); una archivada no cuenta.
+        rows[other.Id].SourceTaskId = middle.Id;
+        await ctx.SaveChangesAsync();
+        Assert.Equal(new[] { order.Id, other.Id }, await service.ResolveScannedTasksOnBoardAsync(orders, "000001"));
+        rows[other.Id].IsArchived = true;
+        await ctx.SaveChangesAsync();
+        Assert.Equal(new[] { order.Id }, await service.ResolveScannedTasksOnBoardAsync(orders, "000001"));
+
         // Otra empresa no ve nada de esto, aunque conozca los ids.
         var foreign = await SeedTenantAsync("Boards Buscar Origen Ajeno");
         await using var foreignCtx = _fixture.CreateContext(foreign.TenantId);
         var foreignService = BuildBoardService(foreignCtx, new TestTenantContext(foreign.TenantId, foreign.PlatformUserId));
         Assert.Null(await foreignService.GetCardContextAsync(order.Id));
-        Assert.Null(await foreignService.ResolveScannedTaskOnBoardAsync(orders, quote.Number));
+        Assert.Empty(await foreignService.ResolveScannedTasksOnBoardAsync(orders, quote.Number));
     }
 
     // ---- Helpers ----

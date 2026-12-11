@@ -39,12 +39,12 @@ public interface IActivityBoardService
     Task<TaskCoreResult<ActivityBoardDetailDto>> GetBoardDetailAsync(Guid boardId, ActivityBoardDetailFilter filter, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Resuelve un numero de tarea ESCANEADO a la tarjeta que vive en el tablero indicado: devuelve el Id de la
-    /// propia tarea si esta en el tablero, o el de un DESCENDIENTE (hijo/nieto generado por regla/flujo via
-    /// SourceTaskId) que este en ese tablero. Null si nada aplica. Sirve al lector movil cuando la tarea salto a
+    /// Resuelve un numero de tarea ESCANEADO a las tarjetas que viven en el tablero indicado: la propia tarea si
+    /// esta en el tablero, o sus DESCENDIENTES mas cercanos (hijos, y si no hay, nietos...) que esten en ese
+    /// tablero. Vacio si nada aplica; varias si de la misma origen salieron varias (elige el operario). Sirve al lector movil cuando la tarea salto a
     /// otro tablero generando un nuevo codigo: escaneando el codigo ORIGEN se localiza la tarjeta descendiente.
     /// </summary>
-    Task<Guid?> ResolveScannedTaskOnBoardAsync(Guid boardId, string scannedNumber, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<Guid>> ResolveScannedTasksOnBoardAsync(Guid boardId, string scannedNumber, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Lo que la tarjeta no trae y el lector movil muestra al leer una actividad: cliente, concepto y la cadena de

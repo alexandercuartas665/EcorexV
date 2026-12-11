@@ -683,14 +683,14 @@ public sealed class ActivityBoardService : IActivityBoardService
             board.AutoArchiveDoneDays, seeAllRestrictionOn, canSeeAllTasks));
     }
 
-    public async Task<Guid?> ResolveScannedTaskOnBoardAsync(Guid boardId, string scannedNumber, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<Guid>> ResolveScannedTasksOnBoardAsync(Guid boardId, string scannedNumber, CancellationToken cancellationToken = default)
     {
         // Los numeros de tarea se generan SIEMPRE en mayuscula (prefijo "T" + relleno). El usuario puede
         // teclear "t00057" a mano: se normaliza a mayuscula para que el match exacto en BD no falle
         // (Postgres es sensible a mayusculas). El match directo en memoria ya era case-insensitive.
         // TaskNumberText ademas acepta "1258", "001258" o el numero de la cotizacion ("T01258-1").
         var num = (scannedNumber ?? string.Empty).Trim().ToUpperInvariant();
-        if (num.Length == 0) { return null; }
+        if (num.Length == 0) { return []; }
         var canonical = TaskNumberText.Canonical(num) ?? num;
 
         await using var db = _dbFactory.Create();
@@ -700,18 +700,17 @@ public sealed class ActivityBoardService : IActivityBoardService
             .OrderByDescending(t => t.Number == num)
             .Select(t => new { t.Id, t.BoardId })
             .FirstOrDefaultAsync(cancellationToken);
-        if (scanned is null) { return null; }
+        if (scanned is null) { return []; }
 
         // Si la propia tarea vive en el tablero, esa es la tarjeta.
-        if (scanned.BoardId == boardId) { return scanned.Id; }
+        if (scanned.BoardId == boardId) { return [scanned.Id]; }
 
         // Descendientes por SourceTaskId (generada por regla/flujo) O ParentId (subtarea / salto de flujo a
         // tarea hija, ADR-0076: la hija nace con ParentId=padre y suele SALTAR a otro tablero con su propio
         // numero). Se siguen AMBAS relaciones porque "hijo/nieto" incluye las dos: asi el lector localiza al
         // descendiente en ESTE tablero sin importar como se genero, y funciona con los datos ya existentes
         // (no todas las hijas tienen SourceTaskId). Gana el mas cercano (hijo antes que nieto).
-        return (await FindDescendantsOnBoardAsync(db, boardId, scanned.Id, includeArchived: false, firstLevelOnly: true, cancellationToken))
-            .Select(id => (Guid?)id).FirstOrDefault();
+        return await FindDescendantsOnBoardAsync(db, boardId, scanned.Id, includeArchived: false, firstLevelOnly: true, cancellationToken);
     }
 
     /// <summary>

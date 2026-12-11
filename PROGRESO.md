@@ -2,7 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
-## 2026-12-11 - v0.16.475 (rama feat/buscar-tarea-origen) - Buscar por la tarea de origen y ficha en el tablero movil
+## 2026-12-11 - v0.16.476 (rama feat/movil-elegir-ot) - Tablero movil: elegir entre varias ordenes del mismo origen
+
+- **Agentes**: ECOREX.desarrollo. Sin migracion.
+- **Pedido (usuario)**: si de una cotizacion salieron varias ordenes, al leer su codigo el tablero movil abria la primera.
+- **Hecho**: si el codigo leido tiene varias tarjetas en el tablero se muestra la lista (numero, titulo y estado) y el operario
+  elige; con una sola sigue directo. `ResolveScannedTasksOnBoardAsync` devuelve todas las del nivel mas cercano.
+
+## 2026-12-11 - v0.16.475 (rama feat/buscar-tarea-origen, EN PRODUCCION 2026-12-11) - Buscar por la tarea de origen y ficha en el tablero movil
 
 - **Agentes**: ECOREX.desarrollo. Sin migracion.
 - **Pedido (usuario)**: en el tablero de ordenes de trabajo a veces solo se tiene el codigo de la tarea de origen; y en el tablero

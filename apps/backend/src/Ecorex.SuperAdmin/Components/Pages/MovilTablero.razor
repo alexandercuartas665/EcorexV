@@ -281,7 +281,7 @@
                         disabled="@_busy" @onclick="@(() => ChooseAsync(choice))">
                     <span class="mv-dot"></span>
                     <span style="min-width:0;">@choice.Number - @choice.Title</span>
-                    <span class="mv-state-cur">@cc.Name</span>
+                    <span class="mv-state-cur" style="color:var(--ink-2);white-space:nowrap">@cc.Name</span>
                 </button>
             }
             <button class="mv-sheet-close" @onclick="ClearChoices">Cancelar</button>

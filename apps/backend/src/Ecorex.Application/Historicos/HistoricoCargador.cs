@@ -232,8 +232,9 @@ public sealed class HistoricoCargador(IApplicationDbContext db, IHistoricoStore 
     private async Task ActualizarTotalesAsync(Guid containerId, CancellationToken ct)
     {
         var t = await store.TotalesAsync(containerId, ct);
+        DateTimeOffset? ahora = reloj.GetUtcNow();
         await db.HistoricoContenedores.Where(h => h.ContainerId == containerId).ExecuteUpdateAsync(s => s
-            .SetProperty(h => h.Registros, t.Registros).SetProperty(h => h.Desde, t.Desde).SetProperty(h => h.Hasta, t.Hasta), ct);
+            .SetProperty(h => h.Registros, t.Registros).SetProperty(h => h.Desde, t.Desde).SetProperty(h => h.Hasta, t.Hasta).SetProperty(h => h.CambioAt, ahora), ct);
     }
 }
 

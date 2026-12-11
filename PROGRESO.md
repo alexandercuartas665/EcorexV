@@ -2,6 +2,21 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-10 - rama feat/pronosticos - Pronosticos, ola 2: resumenes y calidad de los datos
+
+- **Agentes**: ECOREX.pronosticos. ADR-0233. Migracion dual aditiva AddHistoricoResumenes. Sin desplegar.
+- **Pedido (usuario)**: seguir con la ola 2 (casos CU-06 a CU-09).
+- **Hecho**: resumenes por dia, semana y mes que se rehacen solos despues de cada carga, de todo o de un articulo;
+  aviso de meses en cero que no parecen normales, para que una persona diga si no hubo ventas o estaba agotado;
+  Contenedor de existencias y compras en camino con carga desde archivo, que actualiza por articulo y bodega; aviso de
+  datos viejos (que dato, de cuando es y a cuantos articulos afecta).
+- **Pruebas**: Application 2448, Domain 35, SuperAdmin 418, integracion PG 575; Historico en los dos motores; formato OK.
+  5.000.000 de ventas por motor: armar los resumenes tarda 48 s en PostgreSQL y 7 s en SQL Server; traer cualquiera, 118 ms
+  o menos. Pantallas probadas en la empresa de demostracion (puerto 5294): computador, celular y oscuro.
+- **Limites**: son reglas de ejemplo, marcadas en pantalla, cuando se pregunta por un mes en cero y los 3 dias del dato
+  viejo. Falta probar "Actualizar ahora" de existencias con una conexion real.
+- **Siguiente**: validacion del usuario de las olas 1 y 2, y ola 3 (modelos, metodos, calculo y tabla).
+
 ## 2026-12-10 - rama feat/pronosticos - Pronosticos, ola 1: Historicos de gran volumen
 
 - **Agentes**: ECOREX.pronosticos. ADR-0232. Migracion dual aditiva AddHistoricoGranVolumen. Sin desplegar.

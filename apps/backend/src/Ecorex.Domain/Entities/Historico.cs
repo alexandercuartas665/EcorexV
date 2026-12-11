@@ -25,6 +25,89 @@ public sealed class HistoricoContenedor : TenantEntity
     public long Registros { get; set; }
     public DateOnly? Desde { get; set; }
     public DateOnly? Hasta { get; set; }
+
+    /// <summary>Ultima vez que cambiaron los registros.</summary>
+    public DateTimeOffset? CambioAt { get; set; }
+    /// <summary>El <see cref="CambioAt"/> hasta el que llegan los resumenes. Si es distinto, hay que rehacerlos.</summary>
+    public DateTimeOffset? ResumidoAt { get; set; }
+}
+
+/// <summary>Resumen de un dia de todo el Historico. Las semanas salen de aqui. Se rehace entero despues de cada carga.</summary>
+public sealed class HistoricoDia : ITenantScoped
+{
+    public Guid TenantId { get; set; }
+    public Guid ContainerId { get; set; }
+    public DateOnly Fecha { get; set; }
+    public long Registros { get; set; }
+    public decimal Cantidad { get; set; }
+    /// <summary>Suma de cantidad por precio; los registros sin precio no suman.</summary>
+    public decimal Valor { get; set; }
+}
+
+/// <summary>Resumen de un mes de un articulo en una bodega.</summary>
+public sealed class HistoricoMes : ITenantScoped
+{
+    public Guid TenantId { get; set; }
+    public Guid ContainerId { get; set; }
+    public string Articulo { get; set; } = null!;
+    /// <summary>Vacia si el registro no la trae.</summary>
+    public string Bodega { get; set; } = "";
+    /// <summary>Primer dia del mes.</summary>
+    public DateOnly Mes { get; set; }
+    public long Registros { get; set; }
+    public decimal Cantidad { get; set; }
+    public decimal Valor { get; set; }
+}
+
+/// <summary>Un articulo del Historico con sus totales.</summary>
+public sealed class HistoricoArticulo : ITenantScoped
+{
+    public Guid TenantId { get; set; }
+    public Guid ContainerId { get; set; }
+    public string Articulo { get; set; } = null!;
+    public long Registros { get; set; }
+    public decimal Cantidad { get; set; }
+    public decimal Valor { get; set; }
+    /// <summary>Primer y ultimo mes con registros.</summary>
+    public DateOnly Desde { get; set; }
+    public DateOnly Hasta { get; set; }
+}
+
+/// <summary>Que se decidio sobre un mes en cero.</summary>
+public enum HistoricoCeroEstado
+{
+    PorRevisar = 1,
+    /// <summary>De verdad nadie compro: el cero se queda.</summary>
+    SinVentas = 2,
+    /// <summary>No habia que vender: el mes no cuenta como falta de ventas.</summary>
+    Agotado = 3
+}
+
+/// <summary>Un mes en cero que no parece normal y lo que una persona dijo de el. La decision sobrevive a las recargas.</summary>
+public sealed class HistoricoMesCero : TenantEntity
+{
+    public Guid ContainerId { get; set; }
+    public DataContainer? Container { get; set; }
+    public string Articulo { get; set; } = null!;
+    public DateOnly Mes { get; set; }
+    /// <summary>Con cuanto se rellena si estaba agotado: el promedio del mes anterior y el siguiente.</summary>
+    public decimal Sugerido { get; set; }
+    public HistoricoCeroEstado Estado { get; set; } = HistoricoCeroEstado.PorRevisar;
+    public Guid? DecididoPor { get; set; }
+    public DateTimeOffset? DecididoAt { get; set; }
+}
+
+/// <summary>
+/// Contenedor de existencias y compras en camino (1:1 con un <see cref="DataContainer"/> Normal). Guarda que columna es
+/// cada cosa y desde cuantos dias un dato se considera viejo.
+/// </summary>
+public sealed class ExistenciaContenedor : TenantEntity
+{
+    public Guid ContainerId { get; set; }
+    public DataContainer? Container { get; set; }
+    /// <summary>JSON papel -> Id de columna. Ver <c>ExistenciaPapeles</c>.</summary>
+    public string ColumnasJson { get; set; } = "{}";
+    public int DiasAviso { get; set; }
 }
 
 /// <summary>

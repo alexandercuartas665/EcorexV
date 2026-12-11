@@ -63,6 +63,18 @@
             </div>
         }
 
+        @if (_h.MesesEnCero > 0)
+        {
+            <div class="note avis">
+                @MttoSvg.I("alert")
+                <span>@(_h.MesesEnCero == 1 ? "Un art\u00edculo tiene un mes en cero que no parece normal." : $"{PronosticoFmt.N(_h.MesesEnCero)} art\u00edculos tienen un mes en cero que no parece normal.") &iquest;No hubo ventas, o estaba agotado?</span>
+                <span class="cd-spacer"></span>
+                <button class="mt-btn mt-btn-sm" @onclick="() => _ceros = true">@(_editar ? "Revisar" : "Ver")</button>
+            </div>
+        }
+
+        <div class="sala-g hi-g">
+        <HistoricoResumenCaja Runner="_r!" Historico="_h" />
         <section class="caja-s">
             <div class="cs-h"><h4>&Uacute;ltimas cargas</h4></div>
             <div class="tope" title="@("Cu\u00e1nto cabe en este Contenedor")">
@@ -107,11 +119,20 @@
                 <div class="pie-g">Los repetidos se reconocen por factura y l&iacute;nea: no se guardan dos veces.</div>
             }
         </section>
+        </div>
+        @if (_h.MesesEnCero == 0 && _hayRevisados)
+        {
+            <div class="pie-g">No hay meses en cero por revisar. <button class="cd-link" @onclick="() => _ceros = true">Ver los que ya revisaste</button></div>
+        }
     }
 
     @if (_abierta && _h is not null)
     {
         <HistoricoCargar Runner="_r!" Historico="_h" CargaId="_cargaId" Periodo="_periodo" OnCerrar="CerrarAsync" />
+    }
+    @if (_ceros && _h is not null)
+    {
+        <HistoricoCerosDlg Runner="_r!" ContainerId="_h.ContainerId" PuedeEditar="_editar" OnCerrar="CerrarAsync" />
     }
     @if (_programar && _h is not null)
     {
@@ -128,7 +149,7 @@
     private HistoricoDto? _h;
     private IReadOnlyList<HistoricoCargaDto> _cargas = [];
     private Guid? _cargaId;
-    private bool _leyendo = true, _editar, _abierta, _periodo, _programar;
+    private bool _leyendo = true, _editar, _abierta, _periodo, _programar, _ceros, _hayRevisados;
 
     private HistoricoCargaDto? EnCurso => _cargas.FirstOrDefault(c => c.Activa) ?? _cargas.FirstOrDefault(c => c.Estado == HistoricoCargaEstado.Revisada);
 
@@ -147,9 +168,10 @@
     {
         _h = await _r!.Hist(s => s.ObtenerAsync(Id));
         _cargas = _h is null ? [] : await _r.Hist(s => s.CargasAsync(Id));
+        _hayRevisados = _h is { MesesEnCero: 0 } && (await _r.En<IHistoricoResumen, (IReadOnlyList<HistoricoCeroDto>, int Total)>(s => s.CerosAsync(Id, true, 0))).Total > 0;
     }
 
-    /// <summary>Con una carga en marcha, la pagina se refresca sola.</summary>
+    /// <summary>Con una carga o un resumen en marcha, la pagina se refresca sola.</summary>
     private async Task SeguirAsync()
     {
         using var t = new PeriodicTimer(TimeSpan.FromSeconds(3));
@@ -157,7 +179,8 @@
         {
             while (await t.WaitForNextTickAsync(_fin.Token))
             {
-                if (_abierta || EnCurso is not { Activa: true }) { continue; }
+                // Tambien mientras se arman los resumenes, que es justo despues de una carga.
+                if (_abierta || _ceros || _programar || (EnCurso is not { Activa: true } && _h is not { ResumenListo: false })) { continue; }
                 await LeerAsync();
                 await InvokeAsync(StateHasChanged);
             }
@@ -169,7 +192,7 @@
 
     private async Task CerrarAsync()
     {
-        _abierta = _programar = false;
+        _abierta = _programar = _ceros = false;
         await LeerAsync();
     }
 

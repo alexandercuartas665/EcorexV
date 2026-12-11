@@ -48,6 +48,39 @@
 .pr .cd-grid.hi-c tbody tr:last-child td { border-bottom: 0; }
 .pr .cd-grid.hi-c td.txt { white-space: normal; min-width: 190px; max-width: 340px; overflow-wrap: anywhere; }
 
+/* Resumenes, meses en cero y existencias (ola 2) */
+.pr .hist-r { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 12.5px; }
+.pr .sala-g { display: grid; gap: 14px; align-items: start; }
+.pr .hi-g { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+.pr .gr.res { display: block; height: auto; }
+.pr .gl { stroke: var(--line); stroke-width: 1; }
+.pr .gl.base { stroke: var(--line-2); }
+.pr .ax { font-size: 11px; fill: var(--ink-3); font-family: inherit; font-variant-numeric: tabular-nums; }
+.pr .ax.fuerte { font-size: 12px; font-weight: 700; fill: var(--ink-2); }
+.pr .rb { cursor: pointer; }
+.pr .rbv { fill: var(--t-blue); }
+.pr .rb:hover .rbv, .pr .rb.on .rbv { fill: var(--ink); }
+.pr .pie-g b { color: var(--ink); }
+.pr .pie-g .cd-link { border: 0; background: transparent; padding: 0; font: inherit; color: var(--ink); text-decoration: underline; cursor: pointer; }
+.pr .hi-b { position: relative; width: 210px; }
+.pr .hi-b .mt-in { width: 100%; padding-right: 28px; }
+.pr .hi-x { position: absolute; right: 4px; top: 4px; width: 26px; height: 26px; border: 0; background: transparent; color: var(--ink-3); font-size: 16px; cursor: pointer; }
+.pr .hi-l { position: absolute; z-index: 20; top: 38px; left: 0; right: 0; max-height: 260px; overflow-y: auto; background: var(--surface); border: 1px solid var(--line-2); border-radius: 12px; box-shadow: var(--sh-lg); padding: 5px; }
+.pr .hi-l button { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 7px 9px; border-radius: 8px; font-size: 13px; color: var(--ink); cursor: pointer; overflow-wrap: anywhere; }
+.pr .hi-l button:hover, .pr .hi-l button.on { background: var(--surface-2); }
+.pr .hi-l .muted { display: block; padding: 7px 9px; font-size: 12.5px; }
+.pr .ex-r { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 2px 0 14px; font-size: 13.5px; }
+.pr .ex-r label .mt-in { margin: 0 4px; }
+.pr .ex-r > .mt-in { width: 240px; max-width: 100%; }
+.pr .f-meta .mt-chip.al { background: var(--t-amber-bg); border-color: transparent; }
+.pr .duda { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.pr .duda:last-of-type { border-bottom: 0; }
+.pr .duda > div:first-child { flex: 1; min-width: 150px; overflow-wrap: anywhere; }
+.pr .duda .muted { display: block; font-size: 12.5px; }
+.pr .mini-c { flex: none; overflow: visible; }
+.pr .mini-c polyline { fill: none; stroke: var(--t-blue); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.pr .mini-c circle { fill: var(--t-rose); stroke: var(--surface); stroke-width: 2; }
+
 /* Nuevo Contenedor */
 .pr .tipos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
 .pr .tipo { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--line-2); border-radius: 14px; padding: 14px 16px; cursor: pointer; }
@@ -94,7 +127,13 @@
 .pr .cuadre span { font-size: 12.5px; color: var(--ink-2); }
 
 @media (prefers-reduced-motion: reduce) { .pr .partes i.va { animation: none; } }
+@media (max-width: 1500px) { .pr .hi-g { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 900px) {
+    /* La grafica se encoge con la pantalla: la letra crece para seguir leyendose y sobran fechas. */
+    .pr .gr.res .ax { font-size: 22px; }
+    .pr .gr.res .ax.fuerte { font-size: 24px; }
+    .pr .gr.res .ax.fino { display: none; }
+    .pr .hi-b { width: 100%; }
     .pr .tipos { grid-template-columns: 1fr; }
     .pr .cg-t { grid-template-columns: 1fr 1fr; gap: 10px 0; }
     .pr .cg-t div:nth-child(3) { border-left: 0; padding-left: 0; }

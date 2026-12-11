@@ -1,4 +1,4 @@
-@* Nuevo Contenedor de tipo Historico. El tipo Normal se crea donde siempre: en Contenedor de datos. *@
+@* Nuevo Contenedor: Historico (ventas) o Normal con las columnas de existencias y compras en camino. *@
 @using Ecorex.Application.Historicos
 @using Ecorex.Domain.Enums
 @using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
@@ -11,18 +11,26 @@
         </div>
         <div class="mt-dlg-body">
             @if (_error is not null) { <div class="note mal">@MttoSvg.I("alert")<span>@_error</span></div> }
-            <div class="fld"><label>Nombre</label><input class="mt-in" placeholder="Por ejemplo: Ventas de repuestos" maxlength="150" @bind="_nombre" @bind:event="oninput" /></div>
+            <div class="fgrid">
+                <div class="fld w3"><label>Nombre</label><input class="mt-in" placeholder="@(_exist ? "Por ejemplo: Existencias de repuestos" : "Por ejemplo: Ventas de repuestos")" maxlength="150" @bind="_nombre" @bind:event="oninput" /></div>
+                <div class="fld w3"><label>Empezar con las columnas de</label>
+                    <select class="mt-in" value="@(_exist ? "exist" : "ventas")" @onchange="@(e => _exist = e.Value?.ToString() == "exist")">
+                        <option value="ventas">Ventas</option>
+                        <option value="exist">Existencias y compras en camino</option>
+                    </select>
+                </div>
+            </div>
             <div class="tipos">
-                <label class="tipo on"><input type="radio" name="hn-t" checked /><span><b>Hist&oacute;rico</b><small>Millones de registros con fecha. Se carga por partes desde un archivo o una conexi&oacute;n.</small></span></label>
-                <a class="tipo" href="/contenedor-datos" style="text-decoration:none;color:inherit;"><span><b>Normal</b><small>Listas y datos que cambian. Se crea en Contenedor de datos, como siempre.</small></span></a>
+                <label class="tipo @(_exist ? "on" : "")"><input type="radio" name="hn-t" checked="@_exist" @onchange="() => _exist = true" /><span><b>Normal</b><small>Listas y datos que cambian. Es el Contenedor de siempre.</small></span></label>
+                <label class="tipo @(_exist ? "" : "on")"><input type="radio" name="hn-t" checked="@(!_exist)" @onchange="() => _exist = false" /><span><b>Hist&oacute;rico</b><small>Millones de registros con fecha. Trae res&uacute;menes por d&iacute;a, semana y mes.</small></span></label>
             </div>
             <div class="hi-w">
                 <table class="cd-grid hi-c">
                     <thead><tr><th>Columna</th><th>Guarda</th><th>Para qu&eacute; sirve</th></tr></thead>
                     <tbody>
-                        @foreach (var p in HistoricoPapeles.Todos)
+                        @foreach (var p in Columnas())
                         {
-                            <tr>
+                            <tr @key="p.Nombre">
                                 <td><b>@p.Nombre</b></td>
                                 <td>@(p.Tipo switch { DataContainerColumnType.Date => "Fecha", DataContainerColumnType.Text => "Texto", _ => "N\u00famero" })</td>
                                 <td>
@@ -46,11 +54,15 @@
 @code {
     [Parameter, EditorRequired] public PronosticoRunner Runner { get; set; } = default!;
     [Parameter] public EventCallback OnCerrar { get; set; }
-    [Parameter] public EventCallback<Guid> OnCreado { get; set; }
+    /// <summary>El Contenedor creado y si es de existencias.</summary>
+    [Parameter] public EventCallback<(Guid Id, bool Existencias)> OnCreado { get; set; }
 
     private string _nombre = "";
     private string? _error;
-    private bool _ocupado;
+    private bool _ocupado, _exist;
+
+    private IEnumerable<(string Nombre, DataContainerColumnType Tipo, string Ayuda, bool Obligatorio)> Columnas()
+        => _exist ? ExistenciaPapeles.Todos.Select(p => (p.Nombre, p.Tipo, p.Ayuda, p.Obligatorio)) : HistoricoPapeles.Todos.Select(p => (p.Nombre, p.Tipo, p.Ayuda, p.Obligatorio));
 
     private async Task CrearAsync()
     {
@@ -58,8 +70,9 @@
         _ocupado = true;
         try
         {
-            var r = await Runner.Hist(s => s.CrearAsync(_nombre, Runner.UserId));
-            if (r.Ok) { await OnCreado.InvokeAsync(r.Id!.Value); }
+            var exist = _exist;
+            var r = exist ? await Runner.En<IExistenciaService, HistoricoResultado>(s => s.CrearAsync(_nombre)) : await Runner.Hist(s => s.CrearAsync(_nombre, Runner.UserId));
+            if (r.Ok) { await OnCreado.InvokeAsync((r.Id!.Value, exist)); }
             else { _error = r.Mensaje; }
         }
         finally { _ocupado = false; }

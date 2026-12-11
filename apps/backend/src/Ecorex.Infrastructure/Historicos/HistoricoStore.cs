@@ -67,6 +67,33 @@ public abstract class HistoricoStore(EcorexDbContext db, ITenantContext tenant) 
             .Select(g => new HistoricoTotales(g.LongCount(), g.Min(r => r.Fecha), g.Max(r => r.Fecha)))
             .FirstOrDefaultAsync(ct) ?? new HistoricoTotales(0, null, null));
 
+    public async Task ResumirAsync(Guid containerId, CancellationToken ct = default)
+    {
+        var tenantId = await ExigirAsync(containerId, ct);
+        await EnTransaccionAsync(async (con, tx) =>
+        {
+            const string Sumas = "COUNT(*), SUM(cantidad), SUM(cantidad * COALESCE(precio, 0)) FROM historico_registros WHERE container_id = @c GROUP BY";
+            string[] pasos =
+            [
+                "DELETE FROM historico_dias WHERE container_id = @c",
+                "DELETE FROM historico_meses WHERE container_id = @c",
+                "DELETE FROM historico_articulos WHERE container_id = @c",
+                $"INSERT INTO historico_dias (tenant_id, container_id, fecha, registros, cantidad, valor) SELECT @t, @c, fecha, {Sumas} fecha",
+                $"INSERT INTO historico_meses (tenant_id, container_id, articulo, bodega, mes, registros, cantidad, valor) SELECT @t, @c, articulo, COALESCE(bodega, ''), {Mes}, {Sumas} articulo, COALESCE(bodega, ''), {Mes}",
+                "INSERT INTO historico_articulos (tenant_id, container_id, articulo, registros, cantidad, valor, desde, hasta) SELECT @t, @c, articulo, SUM(registros), SUM(cantidad), SUM(valor), MIN(mes), MAX(mes) FROM historico_meses WHERE container_id = @c GROUP BY articulo"
+            ];
+            foreach (var sql in pasos)
+            {
+                await using var cmd = Orden(con, tx, sql, ("@t", tenantId), ("@c", containerId));
+                await cmd.ExecuteNonQueryAsync(ct);
+            }
+            return 0;
+        }, ct);
+    }
+
+    /// <summary>El primer dia del mes de la venta, en el SQL de cada motor.</summary>
+    protected abstract string Mes { get; }
+
     /// <summary>Deja las filas en la tabla temporal, vacia de lo anterior.</summary>
     protected abstract Task CopiarAsync(DbConnection con, DbTransaction tx, IEnumerable<HistoricoFila> filas, CancellationToken ct);
     protected abstract Task<(int Nuevos, int Corregidos, int Choques)> FusionarAsync(DbConnection con, DbTransaction tx, Guid tenantId, Guid containerId, Guid cargaId, bool marcarTodas, CancellationToken ct);
@@ -118,6 +145,8 @@ public abstract class HistoricoStore(EcorexDbContext db, ITenantContext tenant) 
 
 public sealed class PostgresHistoricoStore(EcorexDbContext db, ITenantContext tenant) : HistoricoStore(db, tenant)
 {
+    protected override string Mes => "date_trunc('month', fecha)::date";
+
     private const string Campos = "clave, documento, fecha, articulo, cantidad, bodega, precio, costo, cliente, proveedor, dias_entrega, extras_json";
     private static readonly string[] Comparables = Campos.Split(", ")[1..];
 
@@ -193,6 +222,8 @@ public sealed class PostgresHistoricoStore(EcorexDbContext db, ITenantContext te
 
 public sealed class SqlServerHistoricoStore(EcorexDbContext db, ITenantContext tenant) : HistoricoStore(db, tenant)
 {
+    protected override string Mes => "DATEFROMPARTS(YEAR(fecha), MONTH(fecha), 1)";
+
     private static readonly string[] Columnas = ["clave", "documento", "fecha", "articulo", "cantidad", "bodega", "precio", "costo", "cliente", "proveedor", "dias_entrega", "extras_json"];
     private static readonly string Campos = string.Join(", ", Columnas);
     private static readonly string Distinto = $"EXISTS (SELECT {De("r")} EXCEPT SELECT {De("n")})";

@@ -1,0 +1,193 @@
+@page "/pronosticos/existencias/{Id:guid}"
+@attribute [Authorize(Policy = "Perm:pronosticos/historicos:View")]
+@* PRONOSTICOS - Existencias y compras en camino (ADR-0233, ola 2): lo que hay, lo que viene, y que dato esta viejo. *@
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@using Ecorex.Application.Historicos
+@using Ecorex.SuperAdmin.Agents
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@inject IServiceScopeFactory ScopeFactory
+@inject IAuthorizationService AuthZ
+@inject ILogger<ExistenciasPage> Log
+
+<PageTitle>@(_e?.Nombre ?? "Existencias") - Pron&oacute;sticos</PageTitle>
+
+<div class="mt pr">
+    @if (_leyendo)
+    {
+        <div class="muted" style="padding:30px 4px;">Cargando...</div>
+    }
+    else if (_e is null)
+    {
+        <div class="vacio-g">
+            @MttoSvg.I("box")
+            <h3>Este Contenedor ya no existe</h3>
+            <a class="mt-btn" href="/pronosticos/historicos">Ver los Hist&oacute;ricos</a>
+        </div>
+    }
+    else
+    {
+        <div class="module-head">
+            <div class="mh">
+                <div class="module-icon">@MttoSvg.I("box", 26)</div>
+                <div>
+                    <div class="module-eyebrow"><a href="/pronosticos/historicos" style="color:inherit;text-decoration:none;"><span>Pron&oacute;sticos &middot; Hist&oacute;ricos</span></a></div>
+                    <h1 class="page-title">@_e.Nombre</h1>
+                    <div class="f-meta">
+                        @foreach (var b in _e.Bodegas.Take(6))
+                        {
+                            <span class="mt-chip @(b.Viejo ? "al" : "")">@MttoSvg.I(b.Viejo ? "alert" : "check")@(b.Nombre ?? "Sin bodega"), @PronosticoFmt.Hace(b.Dias)</span>
+                        }
+                        @if (_e.Bodegas.Count > 6) { <span class="mt-chip">y @(_e.Bodegas.Count - 6) m&aacute;s</span> }
+                    </div>
+                </div>
+            </div>
+            @if (_editar && _e.Faltan.Count == 0)
+            {
+                <div class="head-actions">
+                    @if (_e.Actualizacion is not null)
+                    {
+                        <button class="mt-btn" disabled="@_ocupado" @onclick="ActualizarAsync">@MttoSvg.I("repeat")Actualizar ahora</button>
+                    }
+                    <button class="mt-btn mt-btn-primary" @onclick="() => _cargar = true">@MttoSvg.I("download")Cargar datos</button>
+                </div>
+            }
+        </div>
+
+        @if (_aviso is { } av) { <div class="note @(av.Bien ? "blue" : "mal")" style="margin-bottom:12px;">@MttoSvg.I(av.Bien ? "check" : "alert")<span>@av.Texto</span></div> }
+        @if (_e.Faltan.Count > 0)
+        {
+            <div class="note mal">@MttoSvg.I("alert")<span>A este Contenedor le quitaron la columna @string.Join(" y ", _e.Faltan), y sin ella no se puede leer. Crea uno nuevo desde Hist&oacute;ricos.</span></div>
+        }
+        else if (_e.Filas.Count == 0)
+        {
+            <div class="vacio-g">
+                @MttoSvg.I("box")
+                <h3>Todav&iacute;a no tiene datos</h3>
+                <p>Sube un archivo con lo que hay en cada bodega y lo que viene en camino.</p>
+                @if (_editar) { <button class="mt-btn mt-btn-primary" @onclick="() => _cargar = true">@MttoSvg.I("download")Cargar datos</button> }
+            </div>
+        }
+        else
+        {
+            @if (_e.ArticulosViejos > 0)
+            {
+                <div class="note avis">@MttoSvg.I("alert")<span>@PronosticoFmt.DatosViejos(_e)</span></div>
+            }
+            @if (_e.SinEntender > 0)
+            {
+                <div class="note avis">@MttoSvg.I("alert")<span>@PronosticoFmt.N(_e.SinEntender) @(_e.SinEntender == 1 ? "dato no se entiende y sale vac\u00edo" : "datos no se entienden y salen vac\u00edos"). Rev&iacute;salos en <a href="/contenedor-datos">Contenedor de datos</a>.</span></div>
+            }
+            <div class="ex-r">
+                <label>Avisar si un dato tiene m&aacute;s de
+                    <select class="mt-in" disabled="@(!_editar)" value="@_e.DiasAviso" @onchange="AvisoAsync">
+                        @foreach (var n in Dias()) { <option value="@n" selected="@(n == _e.DiasAviso)">@n</option> }
+                    </select>
+                    @(_e.DiasAviso == 1 ? "d\u00eda" : "d\u00edas")
+                </label>
+                <span class="mt-pill t-slate" title="@("El n\u00famero definitivo lo decide el usuario")">Regla de ejemplo</span>
+                <span class="cd-spacer"></span>
+                <input class="mt-in" placeholder="@("Buscar art\u00edculo o bodega")" value="@_buscar" @oninput="Buscar" />
+            </div>
+            var filas = Filtradas();
+            <div class="hi-w">
+                <table class="cd-grid hi-c">
+                    <thead><tr><th>Art&iacute;culo</th><th>Bodega</th><th class="num">Existencias</th><th class="num">En camino</th><th>Llega el</th><th>Fecha del dato</th></tr></thead>
+                    <tbody>
+                        @foreach (var f in filas.Take(_cuantas))
+                        {
+                            <tr>
+                                <td><b>@f.Articulo</b></td>
+                                <td>@(f.Bodega ?? "")</td>
+                                <td class="num">@Num(f.Existencias)</td>
+                                <td class="num">@if (f.EnCamino is > 0) { <span>@Num(f.EnCamino)</span> } else { <span class="muted">0</span> }</td>
+                                <td>@if (f.EnCamino is > 0) { <span>@(f.Llega is null ? "Sin fecha" : MttoFmt.Fecha(f.Llega))</span> } else { <span class="muted">Nada pedido</span> }</td>
+                                <td>@if (f.Viejo) { <span class="mt-pill t-amber">@MttoSvg.I("alert", 11)@MttoFmt.Fecha(f.Dato)</span> } else { <span>@MttoFmt.Fecha(f.Dato)</span> }</td>
+                            </tr>
+                        }
+                        @if (filas.Count == 0) { <tr><td colspan="6" class="muted">Nada coincide con esa b&uacute;squeda.</td></tr> }
+                    </tbody>
+                </table>
+            </div>
+            @if (filas.Count > _cuantas)
+            {
+                <div class="ex-r" style="margin:14px 0 0;"><button class="mt-btn mt-btn-sm" @onclick="() => _cuantas += Tanda">Ver m&aacute;s</button><span class="muted">@PronosticoFmt.N(_cuantas) de @PronosticoFmt.N(filas.Count)</span></div>
+            }
+            <div class="pie-g">Si no trae la fecha del dato, se usa el d&iacute;a en que cambi&oacute; el registro. @(_e.Repetidas > 0 ? $"Hay {PronosticoFmt.N(_e.Repetidas)} registros repetidos: vale el m\u00e1s reciente de cada uno." : "")</div>
+        }
+    }
+
+    @if (_cargar && _e is not null)
+    {
+        <ExistenciasCargar Runner="_r!" Existencias="_e" OnCerrar="CerrarAsync" />
+    }
+</div>
+
+@code {
+    private const int Tanda = 200;
+
+    [Parameter] public Guid Id { get; set; }
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private PronosticoRunner? _r;
+    private ExistenciaDto? _e;
+    private (bool Bien, string Texto)? _aviso;
+    private string _buscar = "";
+    private int _cuantas = Tanda;
+    private bool _leyendo = true, _editar, _cargar, _ocupado;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthState is null) { return; }
+        var user = (await AuthState).User;
+        _r = PronosticoRunner.De(user, ScopeFactory);
+        _editar = (await AuthZ.AuthorizeAsync(user, "Perm:pronosticos/historicos:Edit")).Succeeded;
+        await LeerAsync();
+        _leyendo = false;
+    }
+
+    private async Task LeerAsync() => _e = await _r!.En<IExistenciaService, ExistenciaDto?>(s => s.ObtenerAsync(Id));
+
+    private IEnumerable<int> Dias() => new[] { 1, 2, 3, 5, 7, 10 }.Append(_e!.DiasAviso).Distinct().Order();
+
+    private void Buscar(ChangeEventArgs e) => (_buscar, _cuantas) = (e.Value?.ToString() ?? "", Tanda);
+
+    private List<ExistenciaFila> Filtradas()
+    {
+        var b = _buscar.Trim();
+        return _e!.Filas.Where(f => b.Length == 0 || f.Articulo.Contains(b, StringComparison.OrdinalIgnoreCase) || f.Bodega?.Contains(b, StringComparison.OrdinalIgnoreCase) == true).ToList();
+    }
+
+    private async Task AvisoAsync(ChangeEventArgs e)
+    {
+        if (!int.TryParse(e.Value?.ToString(), out var n)) { return; }
+        await _r!.En<IExistenciaService, bool>(s => s.CambiarAvisoAsync(Id, n));
+        await LeerAsync();
+    }
+
+    private async Task ActualizarAsync()
+    {
+        if (_ocupado || _e?.Actualizacion is not { } proceso) { return; }
+        _ocupado = true;
+        try
+        {
+            var r = await _r!.En<IProcessRunner, RunProcessResult>(s => s.RunNowAsync(proceso));
+            _aviso = r.Ok ? (true, "La conexi\u00f3n ya est\u00e1 trayendo los datos. Si vienen de otro equipo pueden tardar: vuelve a entrar en un momento.") : (false, r.Message);
+            await LeerAsync();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Log.LogWarning(ex, "No se pudieron actualizar las existencias {Id}.", Id);
+            _aviso = (false, "No se pudo actualizar. Revisa la conexi\u00f3n en Contenedor de datos.");
+        }
+        finally { _ocupado = false; }
+    }
+
+    private async Task CerrarAsync()
+    {
+        _cargar = false;
+        _aviso = null;
+        await LeerAsync();
+    }
+
+    private static string Num(decimal? v) => v is { } n ? n.ToString("#,##0.##", PronosticoFmt.Co) : "";
+}

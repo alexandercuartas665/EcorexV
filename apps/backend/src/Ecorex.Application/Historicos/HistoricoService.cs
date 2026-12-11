@@ -50,7 +50,7 @@ public sealed class HistoricoService(IApplicationDbContext db, ITenantContext te
         var filas = await db.HistoricoContenedores.AsNoTracking()
             .Where(h => soloEste == null || h.ContainerId == soloEste)
             .OrderBy(h => h.Container!.Name)
-            .Select(h => new { h.ContainerId, h.Container!.ModelId, h.Container.Name, h.Registros, h.Tope, h.Desde, h.Hasta })
+            .Select(h => new { h.ContainerId, h.Container!.ModelId, h.Container.Name, h.Registros, h.Tope, h.Desde, h.Hasta, h.CambioAt, h.ResumidoAt })
             .ToListAsync(ct);
         if (filas.Count == 0) { return []; }
         var ids = filas.Select(f => f.ContainerId).ToList();
@@ -60,8 +60,11 @@ public sealed class HistoricoService(IApplicationDbContext db, ITenantContext te
             .Where(p => p.IsActive && p.ScheduleKind != ImportScheduleKind.Manual && p.Connector != null && p.Connector.ContainerId != null && ids.Contains(p.Connector.ContainerId.Value))
             .Select(p => new { p.Connector!.ContainerId, p.Name }).ToListAsync(ct))
             .GroupBy(p => p.ContainerId!.Value).ToDictionary(g => g.Key, g => g.First().Name);
+        var ceros = await db.HistoricoMesesCero.AsNoTracking().Where(z => ids.Contains(z.ContainerId) && z.Estado == HistoricoCeroEstado.PorRevisar)
+            .GroupBy(z => z.ContainerId).Select(g => new { g.Key, N = g.Select(z => z.Articulo).Distinct().Count() }).ToDictionaryAsync(g => g.Key, g => g.N, ct);
         return filas.Select(f => new HistoricoDto(f.ContainerId, f.ModelId, f.Name, f.Registros, f.Tope, f.Desde, f.Hasta,
-            programas.GetValueOrDefault(f.ContainerId), activas.TryGetValue(f.ContainerId, out var c) ? Dto(c) : null)).ToList();
+            programas.GetValueOrDefault(f.ContainerId), activas.TryGetValue(f.ContainerId, out var c) ? Dto(c) : null,
+            f.CambioAt == f.ResumidoAt && (f.CambioAt is not null || f.Registros == 0), ceros.GetValueOrDefault(f.ContainerId))).ToList();
     }
 
     public async Task<IReadOnlyList<HistoricoCargaDto>> CargasAsync(Guid containerId, int cuantas = 10, CancellationToken ct = default)

@@ -3,6 +3,7 @@ using System.Security.Claims;
 using Ecorex.Application.Historicos;
 using Ecorex.Domain.Entities;
 using Ecorex.SuperAdmin.Auth;
+using Ecorex.SuperAdmin.Components.Pages.Mantenimientos;
 
 namespace Ecorex.SuperAdmin.Components.Pages.Pronosticos;
 
@@ -42,6 +43,18 @@ public static class PronosticoFmt
 
     public static string Pct(long parte, long total)
         => (total <= 0 ? 0 : Math.Clamp(parte * 100m / total, parte > 0 ? 0.5m : 0, 100)).ToString("0.##", CultureInfo.InvariantCulture);
+
+    /// <summary>"de hoy", "de ayer" o "hace 9 dias".</summary>
+    public static string Hace(int dias) => dias switch { 0 => "de hoy", 1 => "de ayer", _ => $"hace {N(dias)} d\u00edas" };
+
+    /// <summary>Que dato esta viejo, de cuando es y a cuantos articulos afecta.</summary>
+    public static string DatosViejos(ExistenciaDto e)
+    {
+        var viejas = e.Bodegas.Where(b => b.Viejo).ToList();
+        var de = viejas.Count == 1 && viejas[0].Nombre is { } n ? $"Las existencias de {n} son" : viejas.Count > 1 ? $"Las existencias de {N(viejas.Count)} bodegas son" : "Las existencias son";
+        var cuando = viejas.Count > 1 ? $"de hace {N(viejas.Min(b => b.Dias))} d\u00edas o m\u00e1s" : $"del {MttoFmt.Fecha(viejas[0].Dato)}";
+        return $"{de} {cuando}. La compra sugerida de {N(e.ArticulosViejos)} {(e.ArticulosViejos == 1 ? "art\u00edculo" : "art\u00edculos")} puede estar equivocada.";
+    }
 
     public static (string Texto, string Tono) Estado(HistoricoCargaEstado e) => e switch
     {

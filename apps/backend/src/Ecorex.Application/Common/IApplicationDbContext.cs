@@ -76,6 +76,11 @@ public interface IApplicationDbContext
     DbSet<HistoricoContenedor> HistoricoContenedores => throw new NotSupportedException();
     DbSet<HistoricoRegistro> HistoricoRegistros => throw new NotSupportedException();
     DbSet<HistoricoCarga> HistoricoCargas => throw new NotSupportedException();
+    DbSet<HistoricoDia> HistoricoDias => throw new NotSupportedException();
+    DbSet<HistoricoMes> HistoricoMeses => throw new NotSupportedException();
+    DbSet<HistoricoArticulo> HistoricoArticulos => throw new NotSupportedException();
+    DbSet<HistoricoMesCero> HistoricoMesesCero => throw new NotSupportedException();
+    DbSet<ExistenciaContenedor> ExistenciaContenedores => throw new NotSupportedException();
     DbSet<CursoPregunta> CursoPreguntas => throw new NotSupportedException();
     DbSet<CursoIntento> CursoIntentos => throw new NotSupportedException();
     // ADR-0217: modulo Marketing - Estudio de contenido.

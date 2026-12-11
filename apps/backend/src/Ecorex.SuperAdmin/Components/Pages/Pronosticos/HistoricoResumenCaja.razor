@@ -1,0 +1,208 @@
+@* El resumen de un Historico (ADR-0233): cuanto se vendio por dia, semana o mes, de todo o de un articulo. *@
+@using System.Globalization
+@using Ecorex.Application.Historicos
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+
+<section class="caja-s">
+    <div class="cs-h">
+        <h4>Resumen</h4>
+        <span class="cd-spacer"></span>
+        <div class="hi-b" @onfocusout="Soltar">
+            <input class="mt-in" placeholder="@("Todos los art\u00edculos")" title="@("Busca un art\u00edculo")" autocomplete="off" value="@_texto"
+                   @onfocus="BuscarAsync" @oninput="e => EscribirAsync(e.Value?.ToString())" @onkeydown="TeclaAsync" />
+            @if (_articulo is not null)
+            {
+                <button class="hi-x" title="@("Ver todos los art\u00edculos")" @onclick="() => ElegirAsync(null)">&times;</button>
+            }
+            @if (_abierto)
+            {
+                <div class="hi-l">
+                    @foreach (var a in _opciones)
+                    {
+                        <button @key="a" class="@(a == _articulo ? "on" : "")" @onmousedown:preventDefault="true" @onclick="() => ElegirAsync(a)">@a</button>
+                    }
+                    @if (_opciones.Count == 0) { <span class="muted">No hay art&iacute;culos con ese nombre</span> }
+                </div>
+            }
+        </div>
+        <span class="seg">
+            @foreach (var (p, t) in Formas)
+            {
+                <button class="@(_por == p ? "on" : "")" @onclick="() => CambiarAsync(p)">@t</button>
+            }
+        </span>
+    </div>
+
+    @if (_error) { <div class="note mal">@MttoSvg.I("alert")<span>No se pudo leer el resumen. Vuelve a entrar en un momento.</span></div> }
+    else if (_s is null)
+    {
+        <div class="vacio-g" style="padding:30px 20px;"><h3 style="font-size:16px;">@(Historico.Registros == 0 ? "Todav\u00eda no hay ventas" : "Armando los res\u00famenes")</h3><p>@(Historico.Registros == 0 ? "El resumen aparece al cargar los datos." : "Tarda unos segundos. Aparece solo.")</p></div>
+    }
+    else
+    {
+        <svg class="gr res" viewBox="0 0 @Ancho @Alto" width="100%" role="img" aria-label="@Titulo(_s)">
+            <line class="gl base" x1="@Lado" x2="@(Ancho - Lado)" y1="@(Alto - Abajo)" y2="@(Alto - Abajo)" />
+            @for (var i = 0; i < _s.Puntos.Count; i++)
+            {
+                var k = i;
+                var p = _s.Puntos[i];
+                var h = Altura(p.Cantidad);
+                <g class="rb @(k == _marcado ? "on" : "")" @key="p.Desde" @onclick="() => _marcado = _marcado == k ? null : k">
+                    <title>@Nombre(p.Desde): @Num(p.Cantidad)</title>
+                    <rect x="@F(X(i))" y="@Arriba" width="@F(Paso)" height="@(Alto - Abajo - Arriba)" fill="transparent" />
+                    <rect class="rbv" x="@F(X(i) + 2)" y="@F(Alto - Abajo - h)" width="@F(Math.Max(2, Paso - 4))" height="@F(h)" rx="3" />
+                </g>
+            }
+            @Rotulo(_marcado ?? Mayor)
+            @for (var i = 0; i < _s.Puntos.Count; i += Cada) { @Eje(i) }
+        </svg>
+        <div class="pie-g">
+            @if (_marcado is { } m) { <b>@Nombre(_s.Puntos[m].Desde): @Num(_s.Puntos[m].Cantidad)</b> }
+            else { <span>Toca una barra para ver su cantidad.</span> }
+        </div>
+        @if (Historico is { ResumenListo: true, CargaActiva: null })
+        {
+            <div class="cuadre">
+                @MttoSvg.I("checkc", 20)
+                <div><b>Unidades en @Titulo(_s): @Num(_s.Total)</b><span>Suma igual que los registros. Sale del resumen, sin volver a leer los @PronosticoFmt.N(Historico.Registros).</span></div>
+            </div>
+        }
+        else
+        {
+            <div class="note blue" style="margin-top:16px;align-items:center;">@MttoSvg.I("repeat")<span>Hay datos nuevos. El resumen se est&aacute; rehaciendo y se actualiza solo.</span></div>
+        }
+    }
+</section>
+
+@code {
+    private const int Ancho = 720, Alto = 250, Lado = 10, Abajo = 28, Arriba = 26;
+    private static readonly (HistoricoPor, string)[] Formas = [(HistoricoPor.Dia, "Por d\u00eda"), (HistoricoPor.Semana, "Por semana"), (HistoricoPor.Mes, "Por mes")];
+
+    [Parameter, EditorRequired] public PronosticoRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public HistoricoDto Historico { get; set; } = default!;
+
+    private HistoricoSerie? _s;
+    private HistoricoPor _por = HistoricoPor.Mes;
+    private string? _articulo;
+    private string _texto = "";
+    private IReadOnlyList<string> _opciones = [];
+    private int? _marcado;
+    private bool _abierto, _error;
+    private int _busqueda;
+    private (bool, long)? _visto;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // Solo se vuelve a leer cuando el resumen cambio, no en cada refresco de la pagina.
+        var ahora = (Historico.ResumenListo, Historico.Registros);
+        if (_visto == ahora) { return; }
+        _visto = ahora;
+        await LeerAsync();
+    }
+
+    private async Task LeerAsync()
+    {
+        try
+        {
+            var (por, articulo) = (_por, _articulo);
+            var s = await Runner.En<IHistoricoResumen, HistoricoSerie?>(r => r.SerieAsync(Historico.ContainerId, por, articulo));
+            if (por != _por || articulo != _articulo) { return; }
+            (_s, _error) = (s, false);
+            if (_marcado >= (_s?.Puntos.Count ?? 0)) { _marcado = null; }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException) { _error = true; }
+    }
+
+    private async Task CambiarAsync(HistoricoPor por)
+    {
+        (_por, _marcado) = (por, null);
+        await LeerAsync();
+    }
+
+    // ---- Elegir articulo ----
+
+    private Task BuscarAsync() => OpcionesAsync(_articulo is null ? _texto : null);
+
+    private Task EscribirAsync(string? t)
+    {
+        _texto = t ?? "";
+        return OpcionesAsync(_texto);
+    }
+
+    private async Task OpcionesAsync(string? buscar)
+    {
+        var n = ++_busqueda;
+        var r = await Runner.En<IHistoricoResumen, IReadOnlyList<string>>(s => s.ArticulosAsync(Historico.ContainerId, buscar, 30));
+        // Si mientras tanto se escribio otra letra, esta respuesta ya no sirve.
+        if (n == _busqueda) { (_opciones, _abierto) = (r, true); }
+    }
+
+    private async Task ElegirAsync(string? articulo)
+    {
+        _busqueda++;
+        (_articulo, _texto, _abierto, _marcado) = (articulo, articulo ?? "", false, null);
+        await LeerAsync();
+    }
+
+    private async Task TeclaAsync(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") { Soltar(); }
+        else if (e.Key == "Enter")
+        {
+            if (_texto.Trim().Length == 0) { await ElegirAsync(null); return; }
+            // Con la lista a medio llegar, Enter elegiria uno que no coincide.
+            var r = await Runner.En<IHistoricoResumen, IReadOnlyList<string>>(s => s.ArticulosAsync(Historico.ContainerId, _texto, 30));
+            if (r.Count > 0) { await ElegirAsync(r.FirstOrDefault(o => string.Equals(o, _texto.Trim(), StringComparison.OrdinalIgnoreCase)) ?? r[0]); }
+        }
+    }
+
+    private void Soltar() => (_busqueda, _abierto, _texto) = (_busqueda + 1, false, _articulo ?? "");
+
+    // ---- Dibujo ----
+
+    private decimal Paso => (Ancho - Lado * 2) / (decimal)_s!.Puntos.Count;
+    private decimal X(int i) => Lado + i * Paso;
+    private int Mayor => _s!.Puntos.Select((p, i) => (p.Cantidad, i)).MaxBy(x => x.Cantidad).i;
+    private int Cada => _s!.Puntos.Count >= 28 ? 5 : _s.Puntos.Count >= 14 ? 3 : 1;
+
+    private decimal Altura(decimal v)
+    {
+        var mayor = _s!.Puntos.Max(p => p.Cantidad);
+        return v <= 0 || mayor <= 0 ? 0 : Math.Max(1.5m, v / mayor * (Alto - Abajo - Arriba));
+    }
+
+    // El elemento text de SVG choca con el <text> de Razor: se arma como marcado. Todo lo que entra son numeros y fechas.
+    private static MarkupString Texto(string clase, decimal x, decimal y, string ancla, string t)
+        => new($"<text class=\"{clase}\" x=\"{F(x)}\" y=\"{F(y)}\" text-anchor=\"{ancla}\">{System.Net.WebUtility.HtmlEncode(t)}</text>");
+
+    private MarkupString Rotulo(int i)
+    {
+        var p = _s!.Puntos[i];
+        var n = _s.Puntos.Count;
+        var (ancla, x) = i < n * 0.1m ? ("start", X(i) + 2) : i >= n * 0.9m ? ("end", X(i) + Paso - 2) : ("middle", X(i) + Paso / 2);
+        return Texto("ax fuerte", x, Alto - Abajo - Altura(p.Cantidad) - 6, ancla, Num(p.Cantidad));
+    }
+
+    private MarkupString Eje(int i)
+        => Texto(i % (Cada * 3) == 0 ? "ax" : "ax fino", i == 0 && Paso < 40 ? Lado : X(i) + Paso / 2, Alto - 8, i == 0 && Paso < 40 ? "start" : "middle", Corto(_s!.Puntos[i].Desde));
+
+    private static string F(decimal v) => v.ToString("0.##", CultureInfo.InvariantCulture);
+    private static string Num(decimal v) => v.ToString("#,##0.##", PronosticoFmt.Co);
+
+    private string Corto(DateOnly f) => f.ToString(_s!.Por == HistoricoPor.Mes ? "MMM yy" : "d MMM", PronosticoFmt.Co).Replace(".", "");
+
+    private string Nombre(DateOnly f) => _s!.Por switch
+    {
+        HistoricoPor.Mes => f.ToString("MMMM 'de' yyyy", PronosticoFmt.Co),
+        HistoricoPor.Semana => "Semana del " + MttoFmt.Fecha(f),
+        _ => MttoFmt.Fecha(f)
+    };
+
+    private static string Titulo(HistoricoSerie s) => s.Por switch
+    {
+        _ when s.Puntos.Count == 1 => "el \u00fanico periodo con datos",
+        HistoricoPor.Mes => $"los \u00faltimos {s.Puntos.Count} meses con datos",
+        HistoricoPor.Semana => $"las \u00faltimas {s.Puntos.Count} semanas con datos",
+        _ => $"los \u00faltimos {s.Puntos.Count} d\u00edas con datos"
+    };
+}

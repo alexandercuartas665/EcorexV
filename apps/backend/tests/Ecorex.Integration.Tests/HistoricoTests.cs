@@ -212,6 +212,129 @@ public abstract class HistoricoTestsBase(TenantIsolationDbFixture fixture, ITest
         }
     }
 
+    // ---- Ola 2 (ADR-0233): resumenes, meses en cero y existencias. Casos CU-06 a CU-09 ----
+
+    [Fact]
+    public async Task El_resumen_suma_igual_que_los_registros()
+    {
+        var (tenant, id) = await CrearAsync();
+        Assert.Null(await ResumenAsync(tenant, r => r.SerieAsync(id, HistoricoPor.Mes, null)));
+        await CargarAsync(tenant, id, Ventas(20_000).Append("2026-09-30;DEV;1;ART-0007;-30;;;500").Append("2026-09-30;SB;1;ART-0007;2;;;"));
+        Assert.Contains((tenant, id), await ResumenAsync(tenant, r => r.PendientesAsync(), TimeSpan.FromMinutes(1)));
+        await using (var ctx = fixture.CreateContext(tenant)) { Assert.False((await Servicio(ctx, tenant).ObtenerAsync(id))!.ResumenListo); }
+
+        await ArmarAsync(tenant, id);
+        Assert.DoesNotContain((tenant, id), await ResumenAsync(tenant, r => r.PendientesAsync(), TimeSpan.FromMinutes(1)));
+        await ComprobarResumenAsync(tenant, id, "ART-0007");
+
+        // Corregir un periodo cambia lo guardado: el resumen queda pendiente, y al rehacerlo vuelve a cuadrar.
+        await CargarAsync(tenant, id, ["2026-09-30;DEV;1;ART-0007;-10;;;500"], desde: new(2026, 9, 1), hasta: new(2026, 9, 30));
+        Assert.Contains((tenant, id), await ResumenAsync(tenant, r => r.PendientesAsync(), TimeSpan.FromMinutes(1)));
+        await ArmarAsync(tenant, id);
+        await ComprobarResumenAsync(tenant, id, "ART-0007");
+        var sep = (await ResumenAsync(tenant, r => r.SerieAsync(id, HistoricoPor.Mes, null)))!.Puntos.Single(p => p.Desde == new DateOnly(2026, 9, 1));
+        Assert.Equal(-10, sep.Cantidad);
+
+        // Lo que trae una conexion tambien lo deja pendiente.
+        await using (var ctx = fixture.CreateContext(tenant)) { await (await SesionAsync(ctx, tenant, id)).IngestChunkAsync([Fila("2026-09-15", "CX", "ART-0007", "5")], default); }
+        Assert.Contains((tenant, id), await ResumenAsync(tenant, r => r.PendientesAsync(), TimeSpan.FromMinutes(1)));
+        // ... pero no mientras la conexion sigue trayendo.
+        Assert.DoesNotContain((tenant, id), await ResumenAsync(tenant, r => r.PendientesAsync(), TimeSpan.FromMinutes(-1)));
+
+        // Otra empresa no ve nada, ni puede rehacerlo.
+        var (ajeno, _) = await CrearAsync();
+        Assert.Null(await ResumenAsync(ajeno, r => r.SerieAsync(id, HistoricoPor.Mes, null)));
+        Assert.Empty(await ResumenAsync(ajeno, r => r.ArticulosAsync(id, null, 10)));
+        await using (var ctx = fixture.CreateContext(ajeno)) { await Assert.ThrowsAsync<InvalidOperationException>(() => Almacen(ctx, ajeno).ResumirAsync(id)); }
+
+        // Borrar la tabla se lleva sus resumenes.
+        await using (var ctx = fixture.CreateContext(tenant))
+        {
+            Assert.True(await new DataContainerService(ctx, new Tenant1(tenant)).DeleteAsync(id, Guid.Empty));
+            Assert.Equal((0, 0, 0), (await ctx.HistoricoDias.CountAsync(), await ctx.HistoricoMeses.CountAsync(), await ctx.HistoricoArticulos.CountAsync()));
+        }
+    }
+
+    [Fact]
+    public async Task Un_mes_en_cero_se_pregunta_y_la_respuesta_se_respeta()
+    {
+        var (tenant, id) = await CrearAsync();
+        // "Tornillo" se vende 24 meses salvo mayo de 2025; "Cadena" solo de vez en cuando: ahi el cero es lo normal.
+        var lineas = Enumerable.Range(0, 24).Select(i => new DateOnly(2024, 10, 1).AddMonths(i)).Where(m => m != new DateOnly(2025, 5, 1))
+            .Select((m, i) => $"{m:yyyy-MM-dd};T{i};1;Tornillo;{100 + m.Month};;;10").ToList();
+        lineas.AddRange([.. Enumerable.Range(0, 12).Select(i => $"{new DateOnly(2024, 10, 1).AddMonths(i * 2):yyyy-MM-dd};C{i};1;Cadena;1;;;900")]);
+        await CargarAsync(tenant, id, lineas);
+        await ArmarAsync(tenant, id);
+
+        var (lista, total) = await ResumenAsync(tenant, r => r.CerosAsync(id, false, 50));
+        var z = Assert.Single(lista);
+        Assert.Equal((1, "Tornillo", new DateOnly(2025, 5, 1), 105m), (total, z.Articulo, z.Mes, z.Sugerido)); // (104 + 106) / 2
+        Assert.Equal((13, 0m, 104m), (z.Alrededor.Count, z.Alrededor[6].Cantidad, z.Alrededor[5].Cantidad));
+        await using (var ctx = fixture.CreateContext(tenant)) { Assert.Equal(1, (await Servicio(ctx, tenant).ObtenerAsync(id))!.MesesEnCero); }
+
+        var (ajeno, _) = await CrearAsync();
+        Assert.False(await ResumenAsync(ajeno, r => r.DecidirAsync(z.Id, HistoricoCeroEstado.SinVentas, Guid.Empty)));
+        Assert.True(await ResumenAsync(tenant, r => r.DecidirAsync(z.Id, HistoricoCeroEstado.Agotado, Guid.NewGuid())));
+
+        // La respuesta sobrevive a la carga siguiente.
+        await CargarAsync(tenant, id, ["2026-10-01;T99;1;Tornillo;90;;;10"]);
+        await ArmarAsync(tenant, id);
+        Assert.Equal(0, (await ResumenAsync(tenant, r => r.CerosAsync(id, false, 50))).Total);
+        Assert.Equal(HistoricoCeroEstado.Agotado, Assert.Single((await ResumenAsync(tenant, r => r.CerosAsync(id, true, 50))).Lista).Estado);
+
+        // Si ese mes resulta que si tuvo ventas, deja de ser un cero.
+        await CargarAsync(tenant, id, ["2025-05-20;T50;1;Tornillo;80;;;10"]);
+        await ArmarAsync(tenant, id);
+        Assert.Equal((0, 0), ((await ResumenAsync(tenant, r => r.CerosAsync(id, false, 50))).Total, (await ResumenAsync(tenant, r => r.CerosAsync(id, true, 50))).Total));
+    }
+
+    [Fact]
+    public async Task Las_existencias_se_actualizan_y_avisan_si_el_dato_esta_viejo()
+    {
+        var (tenant, _) = await CrearAsync();
+        var ahora = new DateTimeOffset(2026, 12, 10, 3, 0, 0, TimeSpan.Zero); // en Bogota todavia es 9 de diciembre
+        Guid id;
+        await using (var ctx = fixture.CreateContext(tenant)) { id = (await Exist(ctx, tenant, ahora).CrearAsync("Existencias")).Id!.Value; }
+
+        var c = await ExistenciasAsync(tenant, id, ahora, "Articulo;Bodega;Stock;En camino;Llega el;Fecha", "A1;Norte;10,5;4;2026-12-20;2026-12-08", "A2;Norte;7;;;2026-12-06", "A1;Sur;3;;;2026-11-30", "A3;Sur;muchos;;;");
+        Assert.Equal((true, 3, 0, 1), (c.Ok, c.Nuevas, c.Actualizadas, c.Rechazadas));
+        Assert.Contains("existencias", c.Ejemplos![0].Motivo);
+        var e = await LeerAsync();
+        Assert.Equal((2, 1), (e.Articulos, e.ArticulosViejos));
+        Assert.Equal(("Sur", new DateOnly(2026, 11, 30), 9, true), (e.Bodegas[0].Nombre, e.Bodegas[0].Dato, e.Bodegas[0].Dias, e.Bodegas[0].Viejo));
+        Assert.Equal((3, false), (e.Bodegas[1].Dias, e.Bodegas[1].Viejo)); // 3 dias justos todavia no es viejo
+        var a1 = e.Filas.Single(f => f is { Articulo: "A1", Bodega: "Norte" });
+        Assert.Equal((10.5m, 4m, new DateOnly(2026, 12, 20), new DateOnly(2026, 12, 8)), (a1.Existencias, a1.EnCamino, a1.Llega, a1.Dato));
+
+        // Otro archivo, sin fecha: actualiza A1 Norte (sin importar mayusculas), agrega A4 y no toca lo demas. El dato es de hoy.
+        c = await ExistenciasAsync(tenant, id, ahora, "Articulo;Bodega;Stock", "a1;NORTE;99;", "A4;Norte;1;");
+        Assert.Equal((1, 1), (c.Nuevas, c.Actualizadas));
+        e = await LeerAsync();
+        a1 = e.Filas.Single(f => f is { Articulo: "A1", Bodega: "Norte" });
+        Assert.Equal((99m, 4m, new DateOnly(2026, 12, 9)), (a1.Existencias, a1.EnCamino, a1.Dato));
+        Assert.Equal((4, 0), (e.Filas.Count, e.Repetidas));
+
+        await using (var ctx = fixture.CreateContext(tenant)) { Assert.True(await Exist(ctx, tenant, ahora).CambiarAvisoAsync(id, 10)); }
+        Assert.Equal(0, (await LeerAsync()).ArticulosViejos);
+
+        // Si el archivo no se entiende, no se guarda nada; y otra empresa ni lo ve.
+        c = await ExistenciasAsync(tenant, id, ahora, "Articulo;Bodega;Stock", "A1;Norte;?");
+        Assert.Equal((false, 1), (c.Ok, c.Rechazadas));
+        var (ajeno, _) = await CrearAsync();
+        await using (var ctx = fixture.CreateContext(ajeno))
+        {
+            Assert.Empty(await Exist(ctx, ajeno, ahora).ListarAsync());
+            Assert.False(await Exist(ctx, ajeno, ahora).CambiarAvisoAsync(id, 1));
+        }
+        Assert.False((await ExistenciasAsync(ajeno, id, ahora, "Articulo;Stock", "A1;5")).Ok);
+
+        async Task<ExistenciaDto> LeerAsync()
+        {
+            await using var ctx = fixture.CreateContext(tenant);
+            return (await Exist(ctx, tenant, ahora).ObtenerAsync(id))!;
+        }
+    }
+
     /// <summary>Criterio de salida de la ola 1. Tarda minutos: solo con ECOREX_PRUEBA_VOLUMEN=5000000.</summary>
     [Fact]
     public async Task Volumen()
@@ -228,6 +351,75 @@ public abstract class HistoricoTestsBase(TenantIsolationDbFixture fixture, ITest
         salida.WriteLine($"Segunda carga: {reloj.Elapsed}. {c.Estado} nuevos={c.Nuevos:N0} repetidos={c.Repetidos:N0} {c.Detalle}");
         Assert.Equal((0, (long)n), (c.Nuevos, c.Repetidos));
         await TotalAsync(tenant, id, n);
+
+        // Criterio de salida de la ola 2: el resumen suma igual y traerlo tarda menos de un segundo.
+        reloj.Restart();
+        await ArmarAsync(tenant, id);
+        salida.WriteLine($"Armar los resumenes: {reloj.Elapsed}");
+        await ComprobarResumenAsync(tenant, id, "ART-0007");
+        foreach (var por in Enum.GetValues<HistoricoPor>())
+        {
+            foreach (var art in new[] { null, "ART-0007", "ART-1234" })
+            {
+                reloj.Restart();
+                Assert.NotNull(await ResumenAsync(tenant, r => r.SerieAsync(id, por, art)));
+                salida.WriteLine($"Resumen por {por} de {art ?? "todos"}: {reloj.ElapsedMilliseconds} ms");
+                Assert.True(reloj.ElapsedMilliseconds < 1000, $"Tardo {reloj.ElapsedMilliseconds} ms");
+            }
+        }
+        reloj.Restart();
+        Assert.Equal(30, (await ResumenAsync(tenant, r => r.ArticulosAsync(id, "art-1", 30))).Count);
+        salida.WriteLine($"Buscar articulo: {reloj.ElapsedMilliseconds} ms");
+    }
+
+    // ---- Apoyo de la ola 2 ----
+
+    private async Task<T> ResumenAsync<T>(Guid tenant, Func<HistoricoResumen, Task<T>> accion, TimeSpan? corrido = null)
+    {
+        await using var ctx = fixture.CreateContext(tenant);
+        return await accion(new HistoricoResumen(ctx, Almacen(ctx, tenant), corrido is { } c ? new Reloj(DateTimeOffset.UtcNow + c) : TimeProvider.System));
+    }
+
+    private Task ArmarAsync(Guid tenant, Guid id) => ResumenAsync(tenant, async r => { await r.ArmarAsync(id); return 0; });
+
+    /// <summary>Compara el resumen con los registros, por cada forma, para todo y para un articulo.</summary>
+    private async Task ComprobarResumenAsync(Guid tenant, Guid id, string articulo)
+    {
+        await using var ctx = fixture.CreateContext(tenant);
+        ctx.Database.SetCommandTimeout(600);
+        Assert.True((await Servicio(ctx, tenant).ObtenerAsync(id))!.ResumenListo);
+        foreach (var art in new[] { null, articulo })
+        {
+            var reg = ctx.HistoricoRegistros.Where(r => r.ContainerId == id && (art == null || r.Articulo == art));
+            var dias = await reg.GroupBy(r => r.Fecha).Select(g => new { g.Key, N = g.Sum(r => r.Cantidad) }).ToListAsync();
+            foreach (var por in Enum.GetValues<HistoricoPor>())
+            {
+                var s = (await ResumenAsync(tenant, r => r.SerieAsync(id, por, art)))!;
+                var esperado = dias.Where(d => d.Key >= s.Desde && d.Key <= s.Hasta).GroupBy(d => HistoricoResumen.Inicio(por, d.Key)).ToDictionary(g => g.Key, g => g.Sum(d => d.N));
+                Assert.All(s.Puntos, p => Assert.Equal(esperado.GetValueOrDefault(p.Desde), p.Cantidad));
+                Assert.Equal(esperado.Values.Sum(), s.Total);
+                Assert.Equal(por switch { HistoricoPor.Mes => 24, HistoricoPor.Semana => 12, _ => 30 }, s.Puntos.Count);
+            }
+            var meses = ctx.HistoricoMeses.Where(m => m.ContainerId == id && (art == null || m.Articulo == art));
+            Assert.Equal((await reg.LongCountAsync(), dias.Sum(d => d.N)), (await meses.SumAsync(m => m.Registros), await meses.SumAsync(m => m.Cantidad)));
+            Assert.Equal(await reg.SumAsync(r => r.Cantidad * (r.Precio ?? 0)), await meses.SumAsync(m => m.Valor));
+        }
+        Assert.Equal(await ctx.HistoricoRegistros.Where(r => r.ContainerId == id).Select(r => r.Articulo).Distinct().CountAsync(), await ctx.HistoricoArticulos.CountAsync(a => a.ContainerId == id));
+    }
+
+    private async Task<ExistenciaCarga> ExistenciasAsync(Guid tenant, Guid id, DateTimeOffset ahora, params string[] lineas)
+    {
+        var ruta = HistoricoArchivos.NuevaRuta();
+        await File.WriteAllLinesAsync(ruta, lineas);
+        await using var ctx = fixture.CreateContext(tenant);
+        return await Exist(ctx, tenant, ahora).CargarAsync(id, ruta, new ExistenciaMapeo { Columnas = ExistenciaPapeles.Sugerir(lineas[0].Split(';')) });
+    }
+
+    private static ExistenciaService Exist(EcorexDbContext ctx, Guid tenant, DateTimeOffset ahora) => new(ctx, new Tenant1(tenant), new Reloj(ahora));
+
+    private sealed class Reloj(DateTimeOffset ahora) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => ahora;
     }
 
     // ---- Apoyo ----
@@ -345,6 +537,7 @@ public abstract class HistoricoTestsBase(TenantIsolationDbFixture fixture, ITest
         public Task<int> ContarExistentesAsync(Guid containerId, IReadOnlyList<HistoricoFila> filas, CancellationToken ct = default) => real.ContarExistentesAsync(containerId, filas, ct);
         public Task<int> BorrarFaltantesAsync(Guid containerId, Guid cargaId, DateOnly desde, DateOnly hasta, CancellationToken ct = default) => real.BorrarFaltantesAsync(containerId, cargaId, desde, hasta, ct);
         public Task<HistoricoTotales> TotalesAsync(Guid containerId, CancellationToken ct = default) => real.TotalesAsync(containerId, ct);
+        public Task ResumirAsync(Guid containerId, CancellationToken ct = default) => real.ResumirAsync(containerId, ct);
     }
 }
 

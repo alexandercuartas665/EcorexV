@@ -32,8 +32,12 @@ public interface IHistoricoStore
     Task<int> BorrarFaltantesAsync(Guid containerId, Guid cargaId, DateOnly desde, DateOnly hasta, CancellationToken ct = default);
 
     Task<HistoricoTotales> TotalesAsync(Guid containerId, CancellationToken ct = default);
+
+    /// <summary>Rehace los resumenes (por dia, por mes y por articulo) a partir de los registros.</summary>
+    Task ResumirAsync(Guid containerId, CancellationToken ct = default);
 }
-public sealed record HistoricoDto(Guid ContainerId, Guid? ModelId, string Nombre, long Registros, long Tope, DateOnly? Desde, DateOnly? Hasta, string? Programacion, HistoricoCargaDto? CargaActiva);
+public sealed record HistoricoDto(Guid ContainerId, Guid? ModelId, string Nombre, long Registros, long Tope, DateOnly? Desde, DateOnly? Hasta, string? Programacion, HistoricoCargaDto? CargaActiva,
+    bool ResumenListo, int MesesEnCero);
 
 public sealed record HistoricoCargaDto(
     Guid Id, Guid ContainerId, HistoricoCargaOrigen Origen, HistoricoCargaEstado Estado, string Nombre, DateOnly? Desde, DateOnly? Hasta,

@@ -246,6 +246,8 @@ public static class DependencyInjection
         // ADR-0232: Historico de gran volumen (Pronosticos). El almacen por proveedor lo registra Infrastructure.
         services.AddScoped<Historicos.IHistoricoService, Historicos.HistoricoService>();
         services.AddScoped<Historicos.IHistoricoCargador, Historicos.HistoricoCargador>();
+        services.AddScoped<Historicos.IHistoricoResumen, Historicos.HistoricoResumen>();
+        services.AddScoped<Historicos.IExistenciaService, Historicos.ExistenciaService>();
         // Contenedor (DataModel): agrupa varias tablas + relaciones internas (lienzo ER). Reusa el
         // nivel tabla via IDataContainerService.
         services.AddScoped<DataContainers.IDataModelService, DataContainers.DataModelService>();

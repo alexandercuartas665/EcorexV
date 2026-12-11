@@ -8927,6 +8927,59 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                     b.ToTable("evolution_master_configs", (string)null);
                 });
 
+            modelBuilder.Entity("Ecorex.Domain.Entities.ExistenciaContenedor", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ColumnasJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("columnas_json");
+
+                    b.Property<Guid>("ContainerId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("container_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("created_by");
+
+                    b.Property<int>("DiasAviso")
+                        .HasColumnType("int")
+                        .HasColumnName("dias_aviso");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_existencia_contenedores");
+
+                    b.HasIndex("ContainerId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_existencia_contenedores_container_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_existencia_contenedores_tenant_id");
+
+                    b.ToTable("existencia_contenedores", (string)null);
+                });
+
             modelBuilder.Entity("Ecorex.Domain.Entities.Expediente", b =>
                 {
                     b.Property<Guid>("Id")
@@ -11010,6 +11063,49 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                     b.ToTable("google_auth_configs", (string)null);
                 });
 
+            modelBuilder.Entity("Ecorex.Domain.Entities.HistoricoArticulo", b =>
+                {
+                    b.Property<Guid>("ContainerId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("container_id");
+
+                    b.Property<string>("Articulo")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)")
+                        .HasColumnName("articulo");
+
+                    b.Property<decimal>("Cantidad")
+                        .HasPrecision(28, 4)
+                        .HasColumnType("decimal(28,4)")
+                        .HasColumnName("cantidad");
+
+                    b.Property<DateOnly>("Desde")
+                        .HasColumnType("date")
+                        .HasColumnName("desde");
+
+                    b.Property<DateOnly>("Hasta")
+                        .HasColumnType("date")
+                        .HasColumnName("hasta");
+
+                    b.Property<long>("Registros")
+                        .HasColumnType("bigint")
+                        .HasColumnName("registros");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<decimal>("Valor")
+                        .HasPrecision(28, 4)
+                        .HasColumnType("decimal(28,4)")
+                        .HasColumnName("valor");
+
+                    b.HasKey("ContainerId", "Articulo")
+                        .HasName("pk_historico_articulos");
+
+                    b.ToTable("historico_articulos", (string)null);
+                });
+
             modelBuilder.Entity("Ecorex.Domain.Entities.HistoricoCarga", b =>
                 {
                     b.Property<Guid>("Id")
@@ -11160,6 +11256,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("id");
 
+                    b.Property<DateTimeOffset?>("CambioAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("cambio_at");
+
                     b.Property<string>("ColumnasJson")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)")
@@ -11189,6 +11289,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("registros");
 
+                    b.Property<DateTimeOffset?>("ResumidoAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("resumido_at");
+
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("tenant_id");
@@ -11216,6 +11320,157 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasDatabaseName("ix_historico_contenedores_tenant_id");
 
                     b.ToTable("historico_contenedores", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.HistoricoDia", b =>
+                {
+                    b.Property<Guid>("ContainerId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("container_id");
+
+                    b.Property<DateOnly>("Fecha")
+                        .HasColumnType("date")
+                        .HasColumnName("fecha");
+
+                    b.Property<decimal>("Cantidad")
+                        .HasPrecision(28, 4)
+                        .HasColumnType("decimal(28,4)")
+                        .HasColumnName("cantidad");
+
+                    b.Property<long>("Registros")
+                        .HasColumnType("bigint")
+                        .HasColumnName("registros");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<decimal>("Valor")
+                        .HasPrecision(28, 4)
+                        .HasColumnType("decimal(28,4)")
+                        .HasColumnName("valor");
+
+                    b.HasKey("ContainerId", "Fecha")
+                        .HasName("pk_historico_dias");
+
+                    b.ToTable("historico_dias", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.HistoricoMes", b =>
+                {
+                    b.Property<Guid>("ContainerId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("container_id");
+
+                    b.Property<string>("Articulo")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)")
+                        .HasColumnName("articulo");
+
+                    b.Property<DateOnly>("Mes")
+                        .HasColumnType("date")
+                        .HasColumnName("mes");
+
+                    b.Property<string>("Bodega")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)")
+                        .HasColumnName("bodega");
+
+                    b.Property<decimal>("Cantidad")
+                        .HasPrecision(28, 4)
+                        .HasColumnType("decimal(28,4)")
+                        .HasColumnName("cantidad");
+
+                    b.Property<long>("Registros")
+                        .HasColumnType("bigint")
+                        .HasColumnName("registros");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<decimal>("Valor")
+                        .HasPrecision(28, 4)
+                        .HasColumnType("decimal(28,4)")
+                        .HasColumnName("valor");
+
+                    b.HasKey("ContainerId", "Articulo", "Mes", "Bodega")
+                        .HasName("pk_historico_meses");
+
+                    b.ToTable("historico_meses", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.HistoricoMesCero", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Articulo")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)")
+                        .HasColumnName("articulo");
+
+                    b.Property<Guid>("ContainerId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("container_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DecididoAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("decidido_at");
+
+                    b.Property<Guid?>("DecididoPor")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("decidido_por");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("estado");
+
+                    b.Property<DateOnly>("Mes")
+                        .HasColumnType("date")
+                        .HasColumnName("mes");
+
+                    b.Property<decimal>("Sugerido")
+                        .HasPrecision(28, 4)
+                        .HasColumnType("decimal(28,4)")
+                        .HasColumnName("sugerido");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_historico_meses_cero");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_historico_meses_cero_tenant_id");
+
+                    b.HasIndex("ContainerId", "Articulo", "Mes")
+                        .IsUnique()
+                        .HasDatabaseName("ix_historico_meses_cero_container_id_articulo_mes");
+
+                    b.ToTable("historico_meses_cero", (string)null);
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.HistoricoRegistro", b =>
@@ -26380,6 +26635,18 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                     b.Navigation("Documento");
                 });
 
+            modelBuilder.Entity("Ecorex.Domain.Entities.ExistenciaContenedor", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.DataContainer", "Container")
+                        .WithMany()
+                        .HasForeignKey("ContainerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_existencia_contenedores_data_containers_container_id");
+
+                    b.Navigation("Container");
+                });
+
             modelBuilder.Entity("Ecorex.Domain.Entities.ExpedienteCampo", b =>
                 {
                     b.HasOne("Ecorex.Domain.Entities.Expediente", "Expediente")
@@ -26657,6 +26924,16 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                     b.Navigation("Definition");
                 });
 
+            modelBuilder.Entity("Ecorex.Domain.Entities.HistoricoArticulo", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.DataContainer", null)
+                        .WithMany()
+                        .HasForeignKey("ContainerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_historico_articulos_data_containers_container_id");
+                });
+
             modelBuilder.Entity("Ecorex.Domain.Entities.HistoricoCarga", b =>
                 {
                     b.HasOne("Ecorex.Domain.Entities.DataContainer", "Container")
@@ -26677,6 +26954,38 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_historico_contenedores_data_containers_container_id");
+
+                    b.Navigation("Container");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.HistoricoDia", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.DataContainer", null)
+                        .WithMany()
+                        .HasForeignKey("ContainerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_historico_dias_data_containers_container_id");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.HistoricoMes", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.DataContainer", null)
+                        .WithMany()
+                        .HasForeignKey("ContainerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_historico_meses_data_containers_container_id");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.HistoricoMesCero", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.DataContainer", "Container")
+                        .WithMany()
+                        .HasForeignKey("ContainerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_historico_meses_cero_data_containers_container_id");
 
                     b.Navigation("Container");
                 });

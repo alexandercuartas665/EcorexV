@@ -85,6 +85,12 @@ internal sealed class HistoricoIngestSession(
                 .ExecuteUpdateAsync(s => s.SetProperty(h => h.Registros, h => h.Registros + res.Nuevos), ct);
             // Al no confirmar la transaccion, esta parte no entra; y se dice: nada se corta en silencio.
             if (caben == 0) { throw new HistoricoException($"El Hist\u00f3rico lleg\u00f3 a su tope de {_h.Tope:N0} registros. Esta parte no se carg\u00f3."); }
+            if (res.Nuevos + res.Corregidos > 0)
+            {
+                // Los resumenes ya no cuadran: el worker los rehace cuando la conexion deje de traer datos.
+                DateTimeOffset? ahora = DateTimeOffset.UtcNow;
+                await db.HistoricoContenedores.Where(h => h.ContainerId == containerId).ExecuteUpdateAsync(s => s.SetProperty(h => h.CambioAt, ahora), ct);
+            }
             if (filas.Count > 0)
             {
                 DateOnly min = filas.Min(f => f.Fecha), max = filas.Max(f => f.Fecha);

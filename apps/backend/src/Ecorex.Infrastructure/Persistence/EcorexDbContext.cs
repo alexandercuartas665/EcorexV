@@ -417,6 +417,11 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<HistoricoContenedor> HistoricoContenedores => Set<HistoricoContenedor>();
     public DbSet<HistoricoRegistro> HistoricoRegistros => Set<HistoricoRegistro>();
     public DbSet<HistoricoCarga> HistoricoCargas => Set<HistoricoCarga>();
+    public DbSet<HistoricoDia> HistoricoDias => Set<HistoricoDia>();
+    public DbSet<HistoricoMes> HistoricoMeses => Set<HistoricoMes>();
+    public DbSet<HistoricoArticulo> HistoricoArticulos => Set<HistoricoArticulo>();
+    public DbSet<HistoricoMesCero> HistoricoMesesCero => Set<HistoricoMesCero>();
+    public DbSet<ExistenciaContenedor> ExistenciaContenedores => Set<ExistenciaContenedor>();
     public DbSet<CursoPregunta> CursoPreguntas => Set<CursoPregunta>();
     public DbSet<CursoIntento> CursoIntentos => Set<CursoIntento>();
     // ADR-0217: modulo Marketing - Estudio de contenido.
@@ -4516,6 +4521,47 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Detalle).HasMaxLength(1000);
             b.HasIndex(x => new { x.TenantId, x.ContainerId, x.CreatedAt });
             b.HasIndex(x => new { x.Estado, x.Equipo });
+            b.HasOne(x => x.Container).WithMany().HasForeignKey(x => x.ContainerId).OnDelete(DeleteBehavior.Cascade);
+        });
+        // Resumenes (ADR-0233): los escribe solo IHistoricoStore.ResumirAsync, en bloque. Clave natural: no llevan Id.
+        modelBuilder.Entity<HistoricoDia>(b =>
+        {
+            b.HasKey(x => new { x.ContainerId, x.Fecha });
+            b.Property(x => x.Cantidad).HasPrecision(28, 4);
+            b.Property(x => x.Valor).HasPrecision(28, 4);
+            b.HasOne<DataContainer>().WithMany().HasForeignKey(x => x.ContainerId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<HistoricoMes>(b =>
+        {
+            b.HasKey(x => new { x.ContainerId, x.Articulo, x.Mes, x.Bodega });
+            b.Property(x => x.Articulo).HasMaxLength(120);
+            b.Property(x => x.Bodega).HasMaxLength(80);
+            b.Property(x => x.Cantidad).HasPrecision(28, 4);
+            b.Property(x => x.Valor).HasPrecision(28, 4);
+            b.HasOne<DataContainer>().WithMany().HasForeignKey(x => x.ContainerId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<HistoricoArticulo>(b =>
+        {
+            b.HasKey(x => new { x.ContainerId, x.Articulo });
+            b.Property(x => x.Articulo).HasMaxLength(120);
+            b.Property(x => x.Cantidad).HasPrecision(28, 4);
+            b.Property(x => x.Valor).HasPrecision(28, 4);
+            b.HasOne<DataContainer>().WithMany().HasForeignKey(x => x.ContainerId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<HistoricoMesCero>(b =>
+        {
+            b.Property(x => x.Articulo).HasMaxLength(120).IsRequired();
+            b.Property(x => x.Sugerido).HasPrecision(28, 4);
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(20);
+            b.HasIndex(x => new { x.ContainerId, x.Articulo, x.Mes }).IsUnique();
+            b.HasIndex(x => x.TenantId);
+            b.HasOne(x => x.Container).WithMany().HasForeignKey(x => x.ContainerId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<ExistenciaContenedor>(b =>
+        {
+            b.Property(x => x.ColumnasJson).HasColumnType(jsonColumnType).IsRequired();
+            b.HasIndex(x => x.ContainerId).IsUnique();
+            b.HasIndex(x => x.TenantId);
             b.HasOne(x => x.Container).WithMany().HasForeignKey(x => x.ContainerId).OnDelete(DeleteBehavior.Cascade);
         });
         // ADR-0217: Marketing - Estudio de contenido. Pieza = agregado (borrado logico + Version); sus medios

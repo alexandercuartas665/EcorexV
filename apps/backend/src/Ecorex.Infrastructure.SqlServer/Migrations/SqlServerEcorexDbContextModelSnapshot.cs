@@ -12759,6 +12759,84 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                     b.ToTable("marketing_publications", (string)null);
                 });
 
+            modelBuilder.Entity("Ecorex.Domain.Entities.MarketingPublicationStats", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("ActualizadoAtUtc")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("actualizado_at_utc");
+
+                    b.Property<long?>("Alcance")
+                        .HasColumnType("bigint")
+                        .HasColumnName("alcance");
+
+                    b.Property<long?>("Comentarios")
+                        .HasColumnType("bigint")
+                        .HasColumnName("comentarios");
+
+                    b.Property<long?>("Compartidos")
+                        .HasColumnType("bigint")
+                        .HasColumnName("compartidos");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Error")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("error");
+
+                    b.Property<long?>("Guardados")
+                        .HasColumnType("bigint")
+                        .HasColumnName("guardados");
+
+                    b.Property<DateTimeOffset>("IntentoAtUtc")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("intento_at_utc");
+
+                    b.Property<long?>("MeGusta")
+                        .HasColumnType("bigint")
+                        .HasColumnName("me_gusta");
+
+                    b.Property<Guid>("PublicationId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("publication_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("updated_by");
+
+                    b.Property<long?>("Vistas")
+                        .HasColumnType("bigint")
+                        .HasColumnName("vistas");
+
+                    b.HasKey("Id")
+                        .HasName("pk_marketing_publication_stats");
+
+                    b.HasIndex("PublicationId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_marketing_publication_stats_publication_id");
+
+                    b.ToTable("marketing_publication_stats", (string)null);
+                });
+
             modelBuilder.Entity("Ecorex.Domain.Entities.MarketingPublicationView", b =>
                 {
                     b.Property<Guid>("Id")
@@ -26561,6 +26639,16 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasConstraintName("fk_marketing_publications_marketing_posts_post_id");
 
                     b.Navigation("Post");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.MarketingPublicationStats", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.MarketingPublication", null)
+                        .WithMany()
+                        .HasForeignKey("PublicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_marketing_publication_stats_marketing_publications_publication_id");
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.MarketingPublicationView", b =>

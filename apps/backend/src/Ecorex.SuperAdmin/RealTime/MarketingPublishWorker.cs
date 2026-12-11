@@ -7,12 +7,14 @@ namespace Ecorex.SuperAdmin.RealTime;
 /// Cola de publicacion del Estudio de contenido (ADR-0217). Cada minuto barre los tenants con publicaciones
 /// vencidas (solo ids) y publica lo de cada uno con <see cref="AmbientTenantContext.Begin"/>, de modo que el
 /// filtro global de EF aisla al tenant aunque no haya HttpContext. Vive en SuperAdmin (como ContactWorkflowWorker)
-/// porque en produccion solo corre ese servicio.
+/// porque en produccion solo corre ese servicio. Cada 5 minutos refresca ademas las cifras de Facebook/Instagram.
 /// </summary>
 public sealed class MarketingPublishWorker : BackgroundService
 {
     private static readonly TimeSpan Period = TimeSpan.FromMinutes(1);
+    private const int CiclosPorCifras = 5;
 
+    private int _ciclo;
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<MarketingPublishWorker> _logger;
@@ -43,6 +45,22 @@ public sealed class MarketingPublishWorker : BackgroundService
                 _logger.LogError(ex, "Fallo el ciclo de publicacion de marketing; se reintenta en {Period}.", Period);
             }
 
+            if (_ciclo++ % CiclosPorCifras == 0)
+            {
+                try
+                {
+                    await RunInsightsAsync(stoppingToken);
+                }
+                catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+                {
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Fallo el refresco de cifras de marketing.");
+                }
+            }
+
             try
             {
                 if (!await timer.WaitForNextTickAsync(stoppingToken)) { break; }
@@ -50,6 +68,33 @@ public sealed class MarketingPublishWorker : BackgroundService
             catch (OperationCanceledException)
             {
                 break;
+            }
+        }
+    }
+
+    /// <summary>Cifras de Facebook/Instagram (vistas, me gusta...) de las empresas a las que les toca.</summary>
+    private async Task RunInsightsAsync(CancellationToken ct)
+    {
+        var nowUtc = _timeProvider.GetUtcNow();
+        IReadOnlyList<Guid> tenants;
+        await using (var scope = _scopeFactory.CreateAsyncScope())
+        {
+            tenants = await scope.ServiceProvider.GetRequiredService<IMarketingInsightsService>().FindTenantsWithDueAsync(nowUtc, ct);
+        }
+        foreach (var tenantId in tenants)
+        {
+            if (ct.IsCancellationRequested) { break; }
+            try
+            {
+                await using var scope = _scopeFactory.CreateAsyncScope();
+                using (AmbientTenantContext.Begin(tenantId))
+                {
+                    await scope.ServiceProvider.GetRequiredService<IMarketingInsightsService>().RefreshDueForTenantAsync(nowUtc, ct);
+                }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogError(ex, "Fallo el refresco de cifras de marketing del tenant {TenantId}.", tenantId);
             }
         }
     }

@@ -2,6 +2,17 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-10 - (rama feat/marketing-cifras-redes) - Vistas y reacciones de Facebook e Instagram
+
+- **Agentes**: sesion de marketing. Incluye fix/marketing-otra-red. Migracion dual aditiva AddMarketingPublicationStats.
+- **Pedido (usuario)**: en Publicaciones no se veian las vistas de Facebook e Instagram (la columna solo contaba estados de WhatsApp).
+- **Hecho**: vistas, personas alcanzadas, me gusta, comentarios, compartidos y guardados por publicacion (ADR-0227, ampliacion).
+  Las trae el worker de marketing y el boton "Actualizar"; tambien salen en el MCP. Si falta un permiso la pantalla dice cual.
+- **Falta (usuario)**: agregar en la app de Meta read_insights, pages_read_user_content e instagram_manage_insights y reconectar
+  la pagina. Sin eso solo salen me gusta y comentarios. Facebook solo da vistas a paginas con 100 o mas me gusta.
+- **Pruebas**: build Release y formato OK, Application 2426, SuperAdmin 418, integracion PG Marketing y aislamiento 31. Sin
+  probar contra Meta real ni en pantalla.
+
 ## 2026-12-10 - (rama fix/marketing-otra-red) - Una pieza ya publicada se puede programar en otra red
 
 - **Agentes**: sesion de marketing. Sin migracion. Pendiente de integrar.

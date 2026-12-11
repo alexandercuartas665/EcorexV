@@ -847,8 +847,8 @@ else
                     <option value="@c.Id">@c.Nombre</option>
                 }
             </select>
-            <button class="btn btn-sm btn-outline-secondary" @onclick="CargarPublicacionesAsync"><i class="fa-solid fa-rotate"></i> Actualizar</button>
-            <span class="mk-muted">La cola revisa cada minuto lo que toca publicar. Horas en la zona de la empresa.</span>
+            <button class="btn btn-sm btn-outline-secondary" disabled="@_actualizando" @onclick="ActualizarPublicacionesAsync"><i class="fa-solid fa-rotate @(_actualizando ? "fa-spin" : null)"></i> @(_actualizando ? "Actualizando..." : "Actualizar")</button>
+            <span class="mk-muted">La cola revisa cada minuto lo que toca publicar. Horas en la zona de la empresa. Las vistas de Facebook e Instagram las entrega Meta y pueden tardar hasta 48 horas.</span>
         </div>
         @if (lista.Count == 0)
         {
@@ -903,9 +903,66 @@ else
         <span class="mk-tag @cls">@MarketingRules.Etiqueta(p.Status)@(p.PublicadaAtUtc is DateTimeOffset at ? " " + Local(at).ToString("dd/MM HH:mm") : null)</span>
     };
 
+    private bool _actualizando;
+
+    /// <summary>Trae las cifras de Facebook/Instagram de Meta y recarga la lista.</summary>
+    private async Task ActualizarPublicacionesAsync()
+    {
+        _actualizando = true;
+        try
+        {
+            using var ambient = Ecorex.SuperAdmin.Auth.AmbientTenantContext.Begin(_tenantId, _userId);
+            await using var scope = ScopeFactory.CreateAsyncScope();
+            await scope.ServiceProvider.GetRequiredService<IMarketingInsightsService>().RefreshNowAsync();
+        }
+        catch (Exception)
+        {
+            Mostrar("No se pudieron traer las cifras de Meta. Intenta de nuevo.", true);
+        }
+        finally
+        {
+            await CargarPublicacionesAsync();
+            _actualizando = false;
+        }
+    }
+
+    private static string Cifra(long? n) => n?.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("es-CO")) ?? "-";
+
+    /// <summary>Cifras de Facebook/Instagram: totales que entrega Meta (no dice quien vio).</summary>
+    private RenderFragment CifrasPub(MarketingPublicationDto p) => __builder =>
+    {
+        var c = p.Cifras;
+        if (c is null)
+        {
+            <span class="mk-muted">-</span>
+            return;
+        }
+        var ayuda = $"Vistas {Cifra(c.Vistas)}. Personas alcanzadas {Cifra(c.Alcance)}. Me gusta {Cifra(c.MeGusta)}. Comentarios {Cifra(c.Comentarios)}. Compartidos {Cifra(c.Compartidos)}."
+            + (p.Channel == MarketingChannel.Instagram ? $" Guardados {Cifra(c.Guardados)}." : null)
+            + (c.ActualizadoAtUtc is DateTimeOffset at ? $" Actualizado {Local(at):dd/MM HH:mm}." : null);
+        <div style="white-space:nowrap;" title="@ayuda">
+            <span><i class="fa-regular fa-eye"></i> @Cifra(c.Vistas)</span>
+            <span style="margin-left:8px;"><i class="fa-regular fa-heart"></i> @Cifra(c.MeGusta)</span>
+            <span style="margin-left:8px;"><i class="fa-regular fa-comment"></i> @Cifra(c.Comentarios)</span>
+        </div>
+        if (c.Alcance is not null)
+        {
+            <div class="mk-muted">@Cifra(c.Alcance) @(c.Alcance == 1 ? "persona" : "personas")</div>
+        }
+        if (c.Error is not null)
+        {
+            <div class="mk-muted" style="max-width:220px;white-space:normal;font-size:11.5px;">@c.Error</div>
+        }
+    };
+
     // Vistas de un estado de WhatsApp (ADR-0219): llegan por el webhook de evo2 parcheado.
     private RenderFragment VistasPub(MarketingPublicationDto p) => __builder =>
     {
+        if (MarketingRules.EsMeta(p.Channel) && p.Status == MarketingPublicationStatus.Publicada)
+        {
+            <text>@CifrasPub(p)</text>
+            return;
+        }
         if (p.Channel != MarketingChannel.WhatsAppEstado || p.Status != MarketingPublicationStatus.Publicada)
         {
             <span class="mk-muted">-</span>

@@ -283,7 +283,141 @@ public abstract class MarketingMetaColaTestsBase
         Assert.Equal(4, fb.Requests.Count);
     }
 
+    /// <summary>
+    /// Cifras de Meta: se guardan por publicacion, se respeta el intervalo, lo que falla conserva el ultimo valor y no
+    /// pausa la pagina, y otra empresa no las ve.
+    /// </summary>
+    [Fact]
+    public async Task Cifras_SeGuardan_RespetanElIntervalo_YNoPausan()
+    {
+        var t = await SeedTenantAsync("Meta Cifras");
+        var otra = await SeedTenantAsync("Meta Cifras Otra");
+        var user = await SeedUserAsync(t, "gil", TenantRole.Advisor);
+        var conn = await SeedConexionAsync(t, ig: true);
+        Guid fb, ig;
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var post = await PiezaAsync(Svc(ctx, t, user, Ahora), "Cifras", "Hola");
+            MarketingPublication Pub(MarketingChannel canal, string ids, MarketingPublicationFormat formato, DateTimeOffset cuando) => new()
+            {
+                TenantId = t,
+                PostId = post,
+                Channel = canal,
+                MetaConnectionId = conn,
+                ExternalIds = ids,
+                Formato = formato,
+                ScheduledAtUtc = cuando,
+                PublicadaAtUtc = cuando,
+                Status = MarketingPublicationStatus.Publicada
+            };
+            var pFb = Pub(MarketingChannel.Facebook, "111_5", MarketingPublicationFormat.Feed, Ahora.AddHours(-1));
+            var pIg = Pub(MarketingChannel.Instagram, "900", MarketingPublicationFormat.Feed, Ahora.AddHours(-1));
+            // No se consultan: historia de Facebook, historia de Instagram vencida y lo de hace mas de un mes.
+            ctx.MarketingPublications.AddRange(pFb, pIg,
+                Pub(MarketingChannel.Facebook, "777", MarketingPublicationFormat.Historia, Ahora.AddHours(-1)),
+                Pub(MarketingChannel.Instagram, "778", MarketingPublicationFormat.Historia, Ahora.AddHours(-25)),
+                Pub(MarketingChannel.Instagram, "779", MarketingPublicationFormat.Feed, Ahora.AddDays(-31)));
+            await ctx.SaveChangesAsync();
+            (fb, ig) = (pFb.Id, pIg.Id);
+        }
+
+        var graph = new FakeGraph();
+        graph.On("v27.0/900", r => Json("{\"like_count\":3,\"comments_count\":1}"));
+        graph.On("v27.0/900/insights", _ => Json("{\"data\":[{\"name\":\"views\",\"values\":[{\"value\":40}]},{\"name\":\"reach\",\"values\":[{\"value\":25}]}]}"));
+        graph.On("v27.0/111_5", r => r.Fields!["fields"].StartsWith("comments", StringComparison.Ordinal)
+            ? Json("{\"comments\":{\"summary\":{\"total_count\":2}}}")
+            : Json("{\"reactions\":{\"summary\":{\"total_count\":7}}}"));
+        graph.On("v27.0/111_5/insights", _ => new MetaResult(false, 403, null, 200, null, "permiso"));
+
+        async Task<int> Refrescar(DateTimeOffset cuando)
+        {
+            await using (var sys = _fixture.CreateContext(tenantId: null))
+            {
+                var due = await Insights(sys, null, graph, conn, cuando).FindTenantsWithDueAsync(cuando);
+                Assert.DoesNotContain(otra, due);
+            }
+            await using var ctx = _fixture.CreateContext(t);
+            return await Insights(ctx, t, graph, conn, cuando).RefreshDueForTenantAsync(cuando);
+        }
+
+        Assert.Equal(2, await Refrescar(Ahora));
+        Assert.Equal(0, await Refrescar(Ahora.AddMinutes(20)));
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var lista = await Svc(ctx, t, user, Ahora).ListarPublicacionesAsync();
+            var cIg = lista.Single(x => x.Id == ig).Cifras!;
+            Assert.Equal((40, 25, 3, 1), (cIg.Vistas, cIg.Alcance, cIg.MeGusta, cIg.Comentarios));
+            Assert.Null(cIg.Error);
+            var cFb = lista.Single(x => x.Id == fb).Cifras!;
+            Assert.Null(cFb.Vistas);
+            Assert.Equal((7, 2, 0), (cFb.MeGusta, cFb.Comentarios, cFb.Compartidos));
+            Assert.Contains("read_insights", cFb.Error);
+            Assert.Equal(2, await ctx.MarketingPublicationStats.CountAsync());
+            // Que falte el permiso de cifras no pausa la pagina.
+            Assert.Null((await ctx.MarketingMetaConnections.SingleAsync(x => x.Id == conn)).PausedAtUtc);
+        }
+
+        // Meta cae: se conserva lo ultimo. Luego vuelve con mas vistas.
+        graph.On("v27.0/900/insights", _ => MetaResult.Network("sin red"));
+        Assert.Equal(2, await Refrescar(Ahora.AddMinutes(31)));
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var s = await ctx.MarketingPublicationStats.SingleAsync(x => x.PublicationId == ig);
+            Assert.Equal(40, s.Vistas);
+            Assert.NotNull(s.Error);
+        }
+        graph.On("v27.0/900/insights", _ => Json("{\"data\":[{\"name\":\"views\",\"values\":[{\"value\":41}]}]}"));
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            // El boton no espera los 30 minutos, pero no repite lo consultado hace menos de uno.
+            Assert.Equal(0, await Insights(ctx, t, graph, conn, Ahora.AddMinutes(31.5)).RefreshNowAsync());
+            Assert.Equal(2, await Insights(ctx, t, graph, conn, Ahora.AddMinutes(33)).RefreshNowAsync());
+            var s = await ctx.MarketingPublicationStats.AsNoTracking().SingleAsync(x => x.PublicationId == ig);
+            Assert.Equal((41, 25), (s.Vistas, s.Alcance));
+            Assert.Null(s.Error);
+        }
+
+        await using (var ctx = _fixture.CreateContext(otra)) { Assert.Empty(await ctx.MarketingPublicationStats.ToListAsync()); }
+    }
+
     // ---- Helpers ----
+
+    private static MetaResult Json(string body) => new(true, 200, body);
+
+    private static MarketingInsightsService Insights(EcorexDbContext ctx, Guid? tenantId, FakeGraph graph, Guid connId, DateTimeOffset now)
+        => new(ctx, new TestTenantContext(tenantId), new FakeConexiones(connId), graph, new FixedClock(now));
+
+    private sealed class FakeGraph : IMetaGraphClient
+    {
+        private readonly Dictionary<string, Func<MetaRequest, MetaResult>> _routes = new(StringComparer.Ordinal);
+
+        public void On(string path, Func<MetaRequest, MetaResult> handler) => _routes[path] = handler;
+
+        public Task<MetaResult> SendAsync(MetaRequest request, CancellationToken ct = default)
+            => Task.FromResult(_routes[request.Path](request));
+    }
+
+    /// <summary>Solo resuelve la pagina con un token de mentira; lo demas no se usa en las cifras.</summary>
+    private sealed class FakeConexiones(Guid connId) : IMetaConnectionService
+    {
+        public Task<(MetaCanal? Canal, string? Error)> ResolverAsync(Guid id, CancellationToken ct = default)
+            => Task.FromResult<(MetaCanal?, string?)>((new MetaCanal(new MarketingMetaConnection { Id = connId, PageId = "111" },
+                new MetaCreds("token", null), "v27.0"), null));
+
+        public Task<IReadOnlyList<MetaConnectionDto>> ListarAsync(CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<bool> OAuthDisponibleAsync(CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<MarketingResult> ConectarManualAsync(ConectarMetaManualRequest req, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<string?> UrlAutorizacionAsync(string redirectUri, string state, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<MetaOAuthResultado> CompletarOAuthAsync(string code, string redirectUri, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<IReadOnlyList<MetaPaginaCandidataDto>> CandidatasAsync(string nonce, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<MarketingResult> GuardarCandidatasAsync(string nonce, IReadOnlyList<string> pageIds, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<IReadOnlyList<MetaCheckDto>> DiagnosticoAsync(Guid id, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<MarketingResult> PruebaOcultaAsync(Guid id, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<MarketingResult> PausarAsync(Guid id, string? motivo, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<MarketingResult> ReanudarAsync(Guid id, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<MarketingResult> GuardarAjustesAsync(GuardarAjustesMetaRequest req, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<MarketingResult> DesconectarAsync(Guid id, CancellationToken ct = default) => throw new NotSupportedException();
+    }
 
     private static readonly TimeZoneInfo Bogota = Ecorex.Application.Scheduling.ScheduledJobRecurrence.ResolveTimeZone("America/Bogota");
 

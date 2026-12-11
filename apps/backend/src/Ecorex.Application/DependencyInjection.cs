@@ -402,6 +402,7 @@ public static class DependencyInjection
         services.AddScoped<Marketing.IMetaConnectionService, Marketing.MetaConnectionService>();
         services.AddScoped<Marketing.ITikTokConnectionService, Marketing.TikTokConnectionService>();
         services.AddScoped<Marketing.IMarketingPublishService, Marketing.MarketingPublishService>();
+        services.AddScoped<Marketing.IMarketingInsightsService, Marketing.MarketingInsightsService>();
         services.AddScoped<Marketing.IMarketingStatusViewRecorder, Marketing.MarketingStatusViewRecorder>();
         services.AddScoped<Marketing.IMarketingChannelPublisher, Marketing.WhatsAppStatusPublisher>();
         // ADR-0227: Facebook e Instagram por la Graph API con la pagina conectada.

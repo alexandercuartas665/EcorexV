@@ -423,6 +423,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<MarketingPublication> MarketingPublications => Set<MarketingPublication>();
     public DbSet<MarketingPostEvent> MarketingPostEvents => Set<MarketingPostEvent>();
     public DbSet<MarketingPublicationView> MarketingPublicationViews => Set<MarketingPublicationView>();
+    public DbSet<MarketingPublicationStats> MarketingPublicationStats => Set<MarketingPublicationStats>();
     public DbSet<MarketingMetaConnection> MarketingMetaConnections => Set<MarketingMetaConnection>();
     public DbSet<MetaAppConfig> MetaAppConfigs => Set<MetaAppConfig>();
     public DbSet<MarketingTikTokConnection> MarketingTikTokConnections => Set<MarketingTikTokConnection>();
@@ -4542,6 +4543,12 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             // Una persona cuenta una vez por publicacion aunque vea varias partes del estado.
             b.HasIndex(x => new { x.PublicationId, x.ViewerJid }).IsUnique();
             b.HasIndex(x => new { x.TenantId, x.PublicationId });
+            b.HasOne<MarketingPublication>().WithMany().HasForeignKey(x => x.PublicationId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<MarketingPublicationStats>(b =>
+        {
+            b.Property(x => x.Error).HasMaxLength(500);
+            b.HasIndex(x => x.PublicationId).IsUnique();
             b.HasOne<MarketingPublication>().WithMany().HasForeignKey(x => x.PublicationId).OnDelete(DeleteBehavior.Cascade);
         });
         // ADR-0227: pagina de Meta conectada (secretos cifrados, texto largo) y app de Meta de la plataforma.

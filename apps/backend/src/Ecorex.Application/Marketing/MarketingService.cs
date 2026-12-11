@@ -592,6 +592,9 @@ public sealed class MarketingService : IMarketingService
         var pubIds = pubs.Select(x => x.Id).ToList();
         var vistas = await _db.MarketingPublicationViews.AsNoTracking().Where(v => pubIds.Contains(v.PublicationId))
             .GroupBy(v => v.PublicationId).Select(g => new { g.Key, N = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.N, ct);
+        var cifras = await _db.MarketingPublicationStats.AsNoTracking().Where(s => pubIds.Contains(s.PublicationId))
+            .ToDictionaryAsync(s => s.PublicationId, s => new MarketingCifrasDto(s.Vistas, s.Alcance, s.MeGusta, s.Comentarios,
+                s.Compartidos, s.Guardados, s.ActualizadoAtUtc, s.Error), ct);
         // ADR-0227: nombre de la cuenta de Meta (pagina o @instagram) en la misma columna que la linea de WhatsApp.
         var connIds = pubs.Where(x => x.MetaConnectionId != null).Select(x => x.MetaConnectionId!.Value).Distinct().ToList();
         var cuentas = connIds.Count == 0
@@ -620,7 +623,7 @@ public sealed class MarketingService : IMarketingService
             return new MarketingPublicationDto(x.Id, x.PostId, post?.Titulo ?? "(pieza eliminada)", x.Channel, x.WhatsAppLineId,
                 lineaNombre, x.ScheduledAtUtc, x.Status, x.Intentos, x.PublicadaAtUtc, x.Error, x.PartesPublicadas, x.TextoCanal,
                 post?.CampaignId, color, vistas.TryGetValue(x.Id, out var nv) ? nv : 0, x.MetaConnectionId, x.Formato, x.Permalink,
-                x.TikTokConnectionId);
+                x.TikTokConnectionId, cifras.GetValueOrDefault(x.Id));
         }).ToList();
     }
 

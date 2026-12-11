@@ -519,6 +519,17 @@ public sealed partial class TableroMcpToolset
         intentos = x.Intentos,
         publicada_utc = x.PublicadaAtUtc,
         partes_publicadas = x.PartesPublicadas,
+        cifras = x.Cifras is null ? null : new
+        {
+            vistas = x.Cifras.Vistas,
+            alcance = x.Cifras.Alcance,
+            me_gusta = x.Cifras.MeGusta,
+            comentarios = x.Cifras.Comentarios,
+            compartidos = x.Cifras.Compartidos,
+            guardados = x.Cifras.Guardados,
+            actualizado = x.Cifras.ActualizadoAtUtc,
+            aviso = x.Cifras.Error
+        },
         error = x.Error
     };
 

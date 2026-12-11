@@ -207,8 +207,15 @@ public abstract class McpTablerosEstudioTestsBase
             var post = Guid.Parse(p1);
             MarketingPublication Pub(MarketingChannel canal, Guid? conn) => new()
             {
-                TenantId = t, PostId = post, Channel = canal, MetaConnectionId = conn, ScheduledAtUtc = Ahora, PublicadaAtUtc = Ahora,
-                Formato = conn is null ? null : MarketingPublicationFormat.Feed, Status = MarketingPublicationStatus.Publicada, Permalink = conn is null ? null : "https://www.facebook.com/x/1"
+                TenantId = t,
+                PostId = post,
+                Channel = canal,
+                MetaConnectionId = conn,
+                ScheduledAtUtc = Ahora,
+                PublicadaAtUtc = Ahora,
+                Formato = conn is null ? null : MarketingPublicationFormat.Feed,
+                Status = MarketingPublicationStatus.Publicada,
+                Permalink = conn is null ? null : "https://www.facebook.com/x/1"
             };
             var a = Pub(MarketingChannel.Facebook, sinIg);
             var b = Pub(MarketingChannel.WhatsAppEstado, null);
@@ -249,9 +256,15 @@ public abstract class McpTablerosEstudioTestsBase
         {
             seed.MarketingTikTokConnections.Add(new MarketingTikTokConnection
             {
-                TenantId = t, OpenId = "open-" + Guid.NewGuid().ToString("N")[..8], DisplayName = "Marca", Username = "marca",
-                AccessTokenEncrypted = "x", AccessExpiresAtUtc = Ahora.AddHours(1), RefreshTokenEncrypted = "y",
-                RefreshExpiresAtUtc = Ahora.AddDays(100), Scopes = "user.info.basic,video.publish,video.upload"
+                TenantId = t,
+                OpenId = "open-" + Guid.NewGuid().ToString("N")[..8],
+                DisplayName = "Marca",
+                Username = "marca",
+                AccessTokenEncrypted = "x",
+                AccessExpiresAtUtc = Ahora.AddHours(1),
+                RefreshTokenEncrypted = "y",
+                RefreshExpiresAtUtc = Ahora.AddDays(100),
+                Scopes = "user.info.basic,video.publish,video.upload"
             });
             await seed.SaveChangesAsync();
         }
@@ -312,8 +325,13 @@ public abstract class McpTablerosEstudioTestsBase
         await using var ctx = _fixture.CreateContext(tenantId);
         var c = new MarketingMetaConnection
         {
-            TenantId = tenantId, PageId = Guid.NewGuid().ToString("N")[..12], PageName = pagina, Mode = MetaConnectionMode.Manual,
-            AccessTokenEncrypted = "x", IgUserId = ig is null ? null : "1784", IgUsername = ig
+            TenantId = tenantId,
+            PageId = Guid.NewGuid().ToString("N")[..12],
+            PageName = pagina,
+            Mode = MetaConnectionMode.Manual,
+            AccessTokenEncrypted = "x",
+            IgUserId = ig is null ? null : "1784",
+            IgUsername = ig
         };
         ctx.MarketingMetaConnections.Add(c);
         await ctx.SaveChangesAsync();

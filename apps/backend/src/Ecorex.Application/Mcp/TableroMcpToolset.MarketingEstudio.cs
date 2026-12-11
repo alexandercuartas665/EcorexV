@@ -468,8 +468,14 @@ public sealed partial class TableroMcpToolset
         var res = await _marketing!.ProgramarAsync(req, ct);
         if (!res.Ok) { return Err(res.Error!); }
         await AuditMarketingAsync(actor, "mcp.estudio.programar", nameof(MarketingPublication), res.Id,
-            new { pieza = req.PostId, canal = req.Channel.ToString(), cuenta = req.MetaConnectionId ?? req.TikTokConnectionId ?? req.WhatsAppLineId,
-                formato = req.Formato?.ToString(), cuando = Str(args, "cuando") ?? "ahora" }, ct);
+            new
+            {
+                pieza = req.PostId,
+                canal = req.Channel.ToString(),
+                cuenta = req.MetaConnectionId ?? req.TikTokConnectionId ?? req.WhatsAppLineId,
+                formato = req.Formato?.ToString(),
+                cuando = Str(args, "cuando") ?? "ahora"
+            }, ct);
         var d = await _marketing.DetalleAsync(req.PostId, ct);
         var pub = d?.Publicaciones.FirstOrDefault(x => x.Id == res.Id);
         if (pub?.Status == MarketingPublicationStatus.RequiereRevision)

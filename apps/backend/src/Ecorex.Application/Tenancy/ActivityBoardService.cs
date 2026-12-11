@@ -774,8 +774,13 @@ public sealed class ActivityBoardService : IActivityBoardService
                 .Where(t => t.Id == id)
                 .Select(t => new
                 {
-                    t.Number, t.Title, t.SourceTaskId, t.ParentId,
-                    t.RequesterName, t.RequesterDocument, t.RequesterPhone,
+                    t.Number,
+                    t.Title,
+                    t.SourceTaskId,
+                    t.ParentId,
+                    t.RequesterName,
+                    t.RequesterDocument,
+                    t.RequesterPhone,
                     Tercero = t.Tercero == null ? null : t.Tercero.Nombre,
                     TerceroDoc = t.Tercero == null ? null : t.Tercero.IdValor,
                     TerceroTel = t.Tercero == null ? null : t.Tercero.Telefono,

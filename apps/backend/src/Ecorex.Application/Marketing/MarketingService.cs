@@ -408,9 +408,9 @@ public sealed class MarketingService : IMarketingService
         if (_tenant.TenantId is not Guid tenantId) { return MarketingResult.Mal("No hay empresa activa."); }
         var p = await _db.MarketingPosts.FirstOrDefaultAsync(x => x.Id == req.PostId, ct);
         if (p is null) { return MarketingResult.Mal("La pieza no existe."); }
-        if (p.Status is not (MarketingPostStatus.Listo or MarketingPostStatus.Programado))
+        if (!MarketingRules.Programable(p.Status))
         {
-            return MarketingResult.Mal("Solo se programan piezas en Listo. Termina la pieza y muevela a Listo.");
+            return MarketingResult.Mal("Solo se programan piezas en Listo (o ya publicadas, para otra red). Termina la pieza y muevela a Listo.");
         }
 
         // Validacion del contenido contra el canal (texto compuesto + medios en orden).
@@ -592,6 +592,9 @@ public sealed class MarketingService : IMarketingService
         var pubIds = pubs.Select(x => x.Id).ToList();
         var vistas = await _db.MarketingPublicationViews.AsNoTracking().Where(v => pubIds.Contains(v.PublicationId))
             .GroupBy(v => v.PublicationId).Select(g => new { g.Key, N = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.N, ct);
+        var cifras = await _db.MarketingPublicationStats.AsNoTracking().Where(s => pubIds.Contains(s.PublicationId))
+            .ToDictionaryAsync(s => s.PublicationId, s => new MarketingCifrasDto(s.Vistas, s.Alcance, s.MeGusta, s.Comentarios,
+                s.Compartidos, s.Guardados, s.ActualizadoAtUtc, s.Error), ct);
         // ADR-0227: nombre de la cuenta de Meta (pagina o @instagram) en la misma columna que la linea de WhatsApp.
         var connIds = pubs.Where(x => x.MetaConnectionId != null).Select(x => x.MetaConnectionId!.Value).Distinct().ToList();
         var cuentas = connIds.Count == 0
@@ -620,7 +623,7 @@ public sealed class MarketingService : IMarketingService
             return new MarketingPublicationDto(x.Id, x.PostId, post?.Titulo ?? "(pieza eliminada)", x.Channel, x.WhatsAppLineId,
                 lineaNombre, x.ScheduledAtUtc, x.Status, x.Intentos, x.PublicadaAtUtc, x.Error, x.PartesPublicadas, x.TextoCanal,
                 post?.CampaignId, color, vistas.TryGetValue(x.Id, out var nv) ? nv : 0, x.MetaConnectionId, x.Formato, x.Permalink,
-                x.TikTokConnectionId);
+                x.TikTokConnectionId, cifras.GetValueOrDefault(x.Id));
         }).ToList();
     }
 
@@ -693,7 +696,7 @@ public sealed class MarketingService : IMarketingService
         var estados = await _db.MarketingPublications.AsNoTracking().Where(x => x.PostId == p.Id)
             .Select(x => new { x.Id, x.Status }).ToListAsync(ct);
         var efectivos = estados.Select(x => x.Id == cambiadaId ? nuevoEstado : x.Status);
-        p.Status = MarketingRules.EstadoSegunPublicaciones(p.Status, efectivos);
+        p.Status = MarketingRules.EstadoSegunPublicaciones(p.Status, efectivos, p.PublicadoAt is not null);
     }
 
     private void AddEvento(Guid tenantId, Guid postId, string tipo, string? detalle, string? actor)

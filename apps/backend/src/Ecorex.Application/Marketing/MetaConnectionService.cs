@@ -21,7 +21,11 @@ namespace Ecorex.Application.Marketing;
 public sealed class MetaConnectionService : IMetaConnectionService
 {
     private static readonly TimeSpan CandidatasTtl = TimeSpan.FromMinutes(10);
-    private const string Scopes = "pages_show_list,pages_read_engagement,pages_manage_posts,instagram_basic,instagram_content_publish,business_management";
+    private const string Scopes = "pages_show_list,pages_read_engagement,pages_manage_posts,instagram_basic,instagram_content_publish,business_management,"
+        + ScopesCifras;
+
+    /// <summary>Permisos para ver cifras (vistas, alcance, comentarios). Sin ellos se publica igual.</summary>
+    private const string ScopesCifras = "read_insights,pages_read_user_content,instagram_manage_insights";
     private const string PageFields = "id,name,access_token,instagram_business_account{id,username}";
 
     private readonly IApplicationDbContext _db;
@@ -230,6 +234,11 @@ public sealed class MetaConnectionService : IMetaConnectionService
                     checks.Add(new("Permisos de Instagram", faltanIg.Count == 0,
                         faltanIg.Count == 0 ? "instagram_basic, instagram_content_publish" : "Faltan: " + string.Join(", ", faltanIg)));
                 }
+                var sinCifras = ScopesCifras.Split(',').Where(s => !d.Scopes.Contains(s) && (c.IgUserId is not null || !s.StartsWith("instagram_"))).ToList();
+                checks.Add(new("Permisos de cifras", true, sinCifras.Count == 0
+                    ? "vistas, alcance y comentarios"
+                    : $"Se puede publicar, pero para ver todas las cifras faltan: {string.Join(", ", sinCifras)}. Agregalos en la app de Meta y vuelve a conectar.",
+                    Advertencia: sinCifras.Count > 0));
                 c.Scopes = MarketingService.Clip(string.Join(',', d.Scopes), 1000);
                 c.TokenExpiresAtUtc = d.ExpiresAt;
             }

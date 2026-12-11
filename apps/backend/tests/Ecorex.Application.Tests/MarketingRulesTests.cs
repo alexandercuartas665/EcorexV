@@ -24,6 +24,16 @@ public sealed class MarketingRulesTests
     public void ValidarMovimiento(MarketingPostStatus desde, MarketingPostStatus hacia, bool permitido)
         => Assert.Equal(permitido, MarketingRules.ValidarMovimiento(desde, hacia) is null);
 
+    [Theory]
+    [InlineData(MarketingPostStatus.Idea, false)]
+    [InlineData(MarketingPostStatus.EnDesarrollo, false)]
+    [InlineData(MarketingPostStatus.Archivado, false)]
+    [InlineData(MarketingPostStatus.Listo, true)]
+    [InlineData(MarketingPostStatus.Programado, true)]
+    [InlineData(MarketingPostStatus.Publicado, true)]
+    public void Programable(MarketingPostStatus estado, bool esperado)
+        => Assert.Equal(esperado, MarketingRules.Programable(estado));
+
     [Fact]
     public void EstadoSegunPublicaciones()
     {
@@ -36,6 +46,11 @@ public sealed class MarketingRulesTests
             new[] { MarketingPublicationStatus.Publicada, MarketingPublicationStatus.Cancelada }));
         Assert.Equal(MarketingPostStatus.Listo, MarketingRules.EstadoSegunPublicaciones(MarketingPostStatus.Programado,
             new[] { MarketingPublicationStatus.Cancelada }));
+        // Ya habia salido (marcada a mano): cancelar lo de la otra red la deja en Publicado, no en Listo.
+        Assert.Equal(MarketingPostStatus.Publicado, MarketingRules.EstadoSegunPublicaciones(MarketingPostStatus.Programado,
+            new[] { MarketingPublicationStatus.Cancelada }, yaPublicada: true));
+        Assert.Equal(MarketingPostStatus.Programado, MarketingRules.EstadoSegunPublicaciones(MarketingPostStatus.Publicado,
+            new[] { MarketingPublicationStatus.Programada }, yaPublicada: true));
         Assert.Equal(MarketingPostStatus.Archivado, MarketingRules.EstadoSegunPublicaciones(MarketingPostStatus.Archivado,
             new[] { MarketingPublicationStatus.Publicada }));
         Assert.Equal(MarketingPostStatus.Idea, MarketingRules.EstadoSegunPublicaciones(MarketingPostStatus.Idea,

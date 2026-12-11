@@ -277,6 +277,39 @@ public sealed class MarketingPublicationView : TenantEntity
     public DateTimeOffset VistoAtUtc { get; set; }
 }
 
+/// <summary>
+/// Cifras de una publicacion en Facebook o Instagram (ADR-0227): una fila por publicacion, se actualiza en cada
+/// consulta. Meta solo entrega totales, no quien vio. Va aparte de <see cref="MarketingPublication"/> para no chocar
+/// con su control de concurrencia.
+/// </summary>
+public sealed class MarketingPublicationStats : TenantEntity
+{
+    public Guid PublicationId { get; set; }
+
+    public long? Vistas { get; set; }
+
+    /// <summary>Personas distintas que la vieron.</summary>
+    public long? Alcance { get; set; }
+
+    public long? MeGusta { get; set; }
+
+    public long? Comentarios { get; set; }
+
+    public long? Compartidos { get; set; }
+
+    /// <summary>Solo Instagram.</summary>
+    public long? Guardados { get; set; }
+
+    /// <summary>Ultima consulta que trajo cifras; null si aun no ha traido ninguna.</summary>
+    public DateTimeOffset? ActualizadoAtUtc { get; set; }
+
+    /// <summary>Ultima consulta a Meta, con o sin exito.</summary>
+    public DateTimeOffset IntentoAtUtc { get; set; }
+
+    /// <summary>Por que falta alguna cifra (permiso, conexion); null si todo vino.</summary>
+    public string? Error { get; set; }
+}
+
 /// <summary>Bitacora APPEND-ONLY de una pieza (cambios de estado, programaciones, resultados).</summary>
 public sealed class MarketingPostEvent : TenantEntity
 {

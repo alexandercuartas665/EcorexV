@@ -416,7 +416,7 @@ public sealed class MarketingPublishService : IMarketingPublishService
         var estados = await _db.MarketingPublications.AsNoTracking().Where(x => x.PostId == post.Id)
             .Select(x => new { x.Id, x.Status }).ToListAsync(ct);
         var efectivos = estados.Select(x => x.Id == cambiada.Id ? cambiada.Status : x.Status);
-        var nuevo = MarketingRules.EstadoSegunPublicaciones(post.Status, efectivos);
+        var nuevo = MarketingRules.EstadoSegunPublicaciones(post.Status, efectivos, post.PublicadoAt is not null);
         if (nuevo == MarketingPostStatus.Publicado && post.Status != MarketingPostStatus.Publicado)
         {
             post.PublicadoAt = _clock.GetUtcNow();

@@ -2,6 +2,36 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-11 - v0.16.473 - Graficas: error al desmontar en el prerender
+
+- **Agentes**: ECOREX.desarrollo. Rama fix/echart-prerender. Sin migracion.
+- **Hecho**: EChart llamaba al navegador al desmontarse durante el prerender y dejaba una excepcion en el registro.
+- **Ojo al desplegar (marketing)**: produccion pide los permisos a Meta por URL (sin config_id). Hasta agregar los tres
+  permisos de cifras en la app de Meta, conectar o reconectar una pagina puede fallar; las ya conectadas siguen publicando.
+
+## 2026-12-10 - v0.16.473 (rama feat/marketing-cifras-redes, a18121a7) - Vistas y reacciones de Facebook e Instagram
+
+- **Agentes**: sesion de marketing. Incluye fix/marketing-otra-red. Migracion dual aditiva AddMarketingPublicationStats.
+- **Pedido (usuario)**: en Publicaciones no se veian las vistas de Facebook e Instagram (la columna solo contaba estados de WhatsApp).
+- **Hecho**: vistas, personas alcanzadas, me gusta, comentarios, compartidos y guardados por publicacion (ADR-0227, ampliacion).
+  Las trae el worker de marketing y el boton "Actualizar"; tambien salen en el MCP. Si falta un permiso la pantalla dice cual.
+- **Falta (usuario)**: agregar en la app de Meta read_insights, pages_read_user_content e instagram_manage_insights y reconectar
+  la pagina. Sin eso solo salen me gusta y comentarios. Facebook solo da vistas a paginas con 100 o mas me gusta.
+- **Pruebas**: build Release y formato OK, Application 2426, SuperAdmin 418, integracion PG Marketing y aislamiento 31. Sin
+  probar contra Meta real ni en pantalla.
+
+## 2026-12-10 - v0.16.473 (rama fix/marketing-otra-red) - Una pieza ya publicada se puede programar en otra red
+
+- **Agentes**: sesion de marketing. Sin migracion.
+- **Pedido (usuario)**: tras salir en Facebook, la pieza quedaba en Publicado y no dejaba programarla en Instagram; tocaba copiarla.
+- **Hecho**: una pieza en Publicado se programa igual que una en Listo (MarketingRules.Programable). Si se cancela la segunda
+  red vuelve a Publicado, no a Listo (tambien si se habia marcado a mano). Aviso en el editor cuando la pieza ya salio o esta en
+  cola por la misma red, cuenta y formato.
+- **De paso**: si la cola cambiaba el estado con el editor abierto, guardar fallaba con "Otra persona cambio esta pieza"; ahora
+  el editor toma la version nueva cuando el contenido sigue igual, y solo avisa si de verdad alguien lo edito.
+- **Pruebas**: build Release y formato OK, Application 2416, SuperAdmin 418, Integration PG Marketing 23. La pantalla no se probo.
+- **Validado en prod (v0.16.471)**: primera publicacion real de BITCODE en Facebook y en Instagram.
+
 ## 2026-12-10 - v0.16.472 - Directorio: valor por defecto al crear, por campo (ADR-0231)
 
 - **Agentes**: sesion Directorio; integra ECOREX.desarrollo (rama feat/directorio-modular, 5c22bcf7). MIGRACION dual `AddTerceroFieldDefaultOnCreate` (una columna nula).

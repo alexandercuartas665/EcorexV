@@ -588,3 +588,129 @@
 @media (prefers-reduced-motion: reduce) {
     .mv-overlay, .mv-sheet, .mv-confirm, .mv-step, .mv-toast, .mv-card, .mv-col-head, .mv-hero, .mv-change svg, .mv-fab { animation: none !important; transition: none !important; }
 }
+
+/* ---- Buscador del tablero ---- */
+.mv-search {
+    position: relative;
+    margin: 12px 14px 2px;
+}
+
+.mv-search > svg {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    transform: translateY(-50%);
+    color: var(--ink-3);
+    pointer-events: none;
+}
+
+.mv-search input {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 1rem;
+    font-family: inherit;
+    padding: 13px 44px 13px 42px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--sh-sm);
+    transition: border-color .16s, box-shadow .16s;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.mv-search input::-webkit-search-cancel-button { display: none; }
+
+.mv-search input:focus {
+    outline: none;
+    border-color: var(--ink-3);
+    box-shadow: 0 0 0 3px var(--surface-3);
+}
+
+.mv-search-x {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink-3);
+    display: grid;
+    place-items: center;
+}
+
+.mv-search-x svg { width: 16px; height: 16px; }
+
+.mv-search-note {
+    margin: 6px 18px 0;
+    font-size: .82rem;
+    color: var(--ink-3);
+}
+
+/* ---- Formularios de la tarea (hoja de la tarjeta) ---- */
+.mv-forms-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 12px 0 4px;
+    padding: 13px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: .95rem;
+    font-weight: 600;
+}
+
+.mv-forms-btn svg { width: 18px; height: 18px; }
+.mv-forms-btn:disabled { opacity: .6; }
+
+.mv-forms-empty {
+    margin: 12px 0 4px;
+    font-size: .88rem;
+    color: var(--ink-3);
+    text-align: center;
+}
+
+.mv-form-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    margin-bottom: 8px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-family: inherit;
+}
+
+.mv-form-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mv-form-main strong { font-size: .95rem; font-weight: 600; }
+.mv-form-main small { font-size: .78rem; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.mv-form-tag {
+    flex-shrink: 0;
+    font-size: .72rem;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--surface-3);
+    color: var(--ink-2);
+    white-space: nowrap;
+}
+
+.mv-form-tag.step { background: #202024; color: #fff; }
+.mv-form-tag.draft { background: #fef3c7; color: #92400e; }
+.mv-form-tag.done { background: #dcfce7; color: #166534; }

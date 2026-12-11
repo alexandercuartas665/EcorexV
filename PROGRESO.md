@@ -2,6 +2,18 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-11 (tarde) - ECOREX.desarrollo: buscador y formularios en el tablero movil (v0.16.477)
+
+- **Hecho**: el tablero movil tiene buscador (busca solo medio segundo despues de la ultima letra) por numero,
+  tarea de origen, titulo, descripcion y cliente. La busqueda de tableros (tambien escritorio) encuentra el cliente
+  aunque la tarea no lo tenga: el del directorio y el de la tarea de origen (origen, padre y origen del padre).
+  Al tocar una tarjeta, boton **Formularios de la tarea**: lista el formulario del paso actual (abre el modal del
+  paso; al enviar avanza el flujo) y los de la tarea por genero; borradores editables, enviados, heredados de la
+  tarea origen o tarea cerrada solo en consulta (misma regla que escritorio). El lector quita la busqueda antes
+  de localizar la tarjeta. Va junto con la v0.16.476 (lista para escoger la orden) en un solo despliegue.
+- **Pruebas**: ActivityBoardTests en PG (nueva asercion: busca por el cliente heredado de la cotizacion).
+- **Siguiente**: OK del usuario para desplegar 476+477. Sin migracion.
+
 ## 2026-12-11 - v0.16.476 (rama feat/movil-elegir-ot) - Tablero movil: elegir entre varias ordenes del mismo origen
 
 - **Agentes**: ECOREX.desarrollo. Sin migracion.

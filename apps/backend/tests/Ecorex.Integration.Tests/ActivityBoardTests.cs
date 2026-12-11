@@ -635,6 +635,8 @@ public abstract class ActivityBoardTestsBase
         Assert.Equal(new[] { order.Id }, await FindAsync(middle.Number));
         Assert.Equal(new[] { order.Id }, await FindAsync("000003"));
         Assert.Equal(new[] { other.Id }, await FindAsync("000004"));
+        // Por el cliente, que la orden no tiene: lo hereda de la cotizacion (orden -> padre -> origen).
+        Assert.Equal(new[] { order.Id }, await FindAsync("ingenio del"));
         // Los contadores cuentan lo mismo que se ve.
         var counters = (await service.GetBoardDetailAsync(orders, new ActivityBoardDetailFilter(Text: "000001"))).Value!.ScopeCounters;
         Assert.Equal(1, counters.Team);

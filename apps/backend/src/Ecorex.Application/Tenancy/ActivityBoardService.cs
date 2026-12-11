@@ -548,7 +548,16 @@ public sealed class ActivityBoardService : IActivityBoardService
                 || (t.Description != null && t.Description.ToLower().Contains(text))
                 || (t.RequesterName != null && t.RequesterName.ToLower().Contains(text))
                 || (t.RequesterEmail != null && t.RequesterEmail.ToLower().Contains(text))
-                || (t.RequesterPhone != null && t.RequesterPhone.ToLower().Contains(text)));
+                || (t.RequesterPhone != null && t.RequesterPhone.ToLower().Contains(text))
+                // Cliente: el del directorio y el de la tarea de origen (las generadas por regla nacen sin
+                // contacto: lo tiene la cotizacion de la que salieron, o la orden de la que salio la subtarea).
+                || (t.Tercero != null && t.Tercero.Nombre.ToLower().Contains(text))
+                || (t.SourceTask != null && ((t.SourceTask.RequesterName != null && t.SourceTask.RequesterName.ToLower().Contains(text))
+                    || (t.SourceTask.Tercero != null && t.SourceTask.Tercero.Nombre.ToLower().Contains(text))))
+                || (t.Parent != null && ((t.Parent.RequesterName != null && t.Parent.RequesterName.ToLower().Contains(text))
+                    || (t.Parent.Tercero != null && t.Parent.Tercero.Nombre.ToLower().Contains(text))
+                    || (t.Parent.SourceTask != null && t.Parent.SourceTask.RequesterName != null
+                        && t.Parent.SourceTask.RequesterName.ToLower().Contains(text)))));
         }
 
         // Contadores por alcance (con los demas filtros aplicados, ignorando el alcance).

@@ -80,6 +80,23 @@
             </div>
         </div>
 
+        @* ---- Buscador: numero, tarea de origen, titulo, descripcion o cliente (busca al dejar de escribir) ---- *@
+        <div class="mv-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" placeholder="Buscar tarea, origen o cliente..." value="@_search"
+                   @oninput="OnSearchInput" />
+            @if (!string.IsNullOrEmpty(_search))
+            {
+                <button type="button" class="mv-search-x" @onclick="ClearSearchAsync" aria-label="Limpiar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            }
+        </div>
+        @if (!string.IsNullOrWhiteSpace(_search))
+        {
+            <div class="mv-search-note">@(totalCards == 0 ? $"Nada coincide con \"{_search.Trim()}\"." : $"{totalCards} coinciden con \"{_search.Trim()}\".")</div>
+        }
+
         @* ---- Actividades agrupadas por ESTADO (columna) ---- *@
         @foreach (var col in cols)
         {
@@ -91,7 +108,7 @@
             </div>
             @if (col.Cards.Count == 0)
             {
-                <div class="mv-empty">Sin actividades.</div>
+                <div class="mv-empty">@(string.IsNullOrWhiteSpace(_search) ? "Sin actividades." : "Ninguna coincide.")</div>
             }
             @foreach (var card in col.Cards)
             {
@@ -222,6 +239,42 @@
     </div>
 }
 
+@* ---- Un formulario de la tarea abierto desde su hoja: borradores editables, lo enviado o heredado solo se consulta ---- *@
+@if (_openForm is { } of)
+{
+    <div class="mv-overlay bottom" style="z-index:88" @onclick="CloseForm">
+        <div class="mv-step" @onclick:stopPropagation="true">
+            <div class="mv-grip"></div>
+            <div class="mv-step-head">
+                <div class="mv-step-head-row">
+                    <div style="min-width:0;">
+                        <div class="mv-step-kicker">@(of.Mode == FormRenderMode.Fill ? "FORMULARIO" : "FORMULARIO - SOLO CONSULTA")</div>
+                        <div class="mv-step-title">@of.Card.Number · @of.Form.Title</div>
+                    </div>
+                    <button class="mv-close" @onclick="CloseForm" aria-label="Cerrar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                @if (of.Mode == FormRenderMode.Fill)
+                {
+                    <div class="mv-step-note">Lo que escribes se guarda solo como borrador.</div>
+                }
+            </div>
+            <div class="mv-step-body">
+                <DynamicFormRenderer @key="of.Form.ResponseId"
+                                     DefinitionId="@of.Form.DefinitionId"
+                                     ResponseId="@of.Form.ResponseId"
+                                     Reference="@of.Form.Reference"
+                                     Mode="@of.Mode"
+                                     SubmittedByTenantUserId="@_actorTenantUserId"
+                                     TaskTokens="@TaskTokens(of.Card)"
+                                     EmbeddedInTask="true"
+                                     OnSubmitted="@OnFormSubmittedAsync" />
+            </div>
+        </div>
+    </div>
+}
+
 @* ---- Hoja de CIERRE/AVANCE del paso actual (cuando el paso no tiene formulario por diligenciar) ----
    Muestra el nodo actual y un boton para AVANZAR (cierra el paso -> el flujo mueve la tarjeta al siguiente
    nodo). Si adelante hay una compuerta, ofrece un boton por cada RUTA (que se pasa como approvalResult). *@
@@ -298,7 +351,36 @@
             <div class="mv-sheet-title">@mcard.Number</div>
             <div class="mv-sheet-sub">@mcard.Title</div>
             <MovilTaskInfo @key="mcard.Id" Card="mcard" Info="_info" />
-            <div class="mv-sheet-lbl">Mover a estado:</div>
+
+            @* Formularios de la tarea: se cargan al pedirlos (el del paso actual se crea al abrirlo, como en escritorio). *@
+            @if (_forms is null)
+            {
+                <button class="mv-forms-btn" @onclick="@(() => LoadFormsAsync(mcard))" disabled="@_formsLoading">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+                    @(_formsLoading ? "Buscando formularios..." : "Formularios de la tarea")
+                </button>
+            }
+            else if (_forms.Count == 0)
+            {
+                <div class="mv-forms-empty">Esta tarea no tiene formularios.</div>
+            }
+            else
+            {
+                <div class="mv-sheet-lbl">Formularios:</div>
+                @foreach (var f in _forms)
+                {
+                    var form = f;
+                    <button class="mv-form-item" @onclick="@(() => OpenFormAsync(mcard, form))">
+                        <span class="mv-form-main">
+                            <strong>@form.Title</strong>
+                            @if (form.Sub is { } sub) { <small>@sub</small> }
+                        </span>
+                        <span class="mv-form-tag @form.TagClass">@form.Tag</span>
+                    </button>
+                }
+            }
+
+            <div class="mv-sheet-lbl" style="margin-top:14px;">Mover a estado:</div>
             @foreach (var col in _detail!.Columns.OrderBy(c => c.SortOrder))
             {
                 var c = string.IsNullOrWhiteSpace(col.Color) ? "#64748b" : col.Color!;
@@ -448,11 +530,13 @@
     private async Task ReloadAsync()
     {
         if (_boardId is not Guid id) { return; }
-        _loading = true;
+        // Al buscar no se muestra "Cargando...": borraria la caja mientras el operario escribe.
+        _loading = _detail is null;
         try
         {
             var res = await BoardsSvc.GetBoardDetailAsync(id, new ActivityBoardDetailFilter(Scope: ActivityBoardScope.Team,
-                CurrentTenantUserId: _actorTenantUserId, CanSeeRestricted: _canSeeAllBoards));
+                CurrentTenantUserId: _actorTenantUserId, CanSeeRestricted: _canSeeAllBoards,
+                Text: string.IsNullOrWhiteSpace(_search) ? null : _search.Trim()));
             _detail = res.IsOk ? res.Value : null;
         }
         finally { _loading = false; }
@@ -461,6 +545,7 @@
     private async Task OpenMove(ActivityCardDto card)
     {
         _moveCard = card;
+        _forms = null;
         await LoadInfoAsync(card.Id);
     }
 
@@ -472,7 +557,124 @@
         catch { /* ver arriba */ }
     }
 
-    private void CloseMove() => _moveCard = null;
+    private void CloseMove() { _moveCard = null; _forms = null; }
+
+    // ---- Buscador (al dejar de escribir) ----
+    private string? _search;
+    private CancellationTokenSource? _searchCts;
+
+    private async Task OnSearchInput(ChangeEventArgs e)
+    {
+        _search = e.Value?.ToString();
+        _searchCts?.Cancel();
+        var cts = _searchCts = new CancellationTokenSource();
+        try { await Task.Delay(450, cts.Token); }
+        catch (TaskCanceledException) { return; }
+        await ReloadAsync();
+    }
+
+    private async Task ClearSearchAsync()
+    {
+        _searchCts?.Cancel();
+        _search = null;
+        await ReloadAsync();
+    }
+
+    // ---- Formularios de la tarea (hoja de la tarjeta) ----
+    // Una fila de la lista: el paso pendiente del flujo se atiende con el modal del paso (al enviar avanza el
+    // flujo); los demas abren en el visor con la regla de escritorio (borrador editable; enviado, heredado de la
+    // tarea origen o tarea cerrada = solo consulta).
+    private sealed record MovilForm(
+        Guid DefinitionId, Guid ResponseId, string? Reference, string Title, string? Sub,
+        string Tag, string TagClass, bool Editable, TaskStepFormDto? PendingStep);
+
+    private sealed record OpenFormState(ActivityCardDto Card, MovilForm Form, FormRenderMode Mode);
+
+    private List<MovilForm>? _forms;
+    private bool _formsLoading;
+    private OpenFormState? _openForm;
+
+    private async Task LoadFormsAsync(ActivityCardDto card)
+    {
+        _formsLoading = true;
+        try
+        {
+            var list = new List<MovilForm>();
+            var seen = new HashSet<Guid>();
+            if (card.HasFlow)
+            {
+                foreach (var s in await FormsSvc.GetTaskStepFormsAsync(card.Id))
+                {
+                    if (!seen.Add(s.ResponseId)) { continue; }
+                    var pending = s.LinkStatus == FormFlowLinkStatus.Pending;
+                    list.Add(new MovilForm(s.DefinitionId, s.ResponseId, s.Reference, s.FormTitle,
+                        s.NodeName is null ? s.Reference : $"Paso: {s.NodeName}",
+                        pending ? "Paso actual" : "Del proceso", pending ? "step" : "",
+                        pending, pending ? s : null));
+                }
+            }
+            var closed = card.Status == TaskItemStatus.Closed;
+            foreach (var g in await FormsSvc.GetTaskFormGenerosAsync(card.Id))
+            {
+                foreach (var it in g.Items.Where(i => seen.Add(i.ResponseId)))
+                {
+                    var editable = !closed && !g.Inherited && it.Status != FormResponseStatus.Submitted;
+                    var sub = string.Join(" - ", new[] { it.Reference, it.Titulo, it.Cliente }.Where(x => !string.IsNullOrWhiteSpace(x)));
+                    var (tag, cls) = g.Inherited ? ("De la tarea origen", "")
+                        : it.Status == FormResponseStatus.Submitted ? ("Enviado", "done") : ("Borrador", "draft");
+                    list.Add(new MovilForm(g.DefinitionId, it.ResponseId, it.Reference, g.FormTitle,
+                        sub.Length == 0 ? null : sub, tag, cls, editable, null));
+                }
+            }
+            _forms = list;
+        }
+        catch
+        {
+            ShowToast("No se pudieron leer los formularios de la tarea.", false);
+        }
+        finally { _formsLoading = false; }
+    }
+
+    private async Task OpenFormAsync(ActivityCardDto card, MovilForm form)
+    {
+        if (form.PendingStep is { } step)
+        {
+            _moveCard = null; _forms = null;
+            await LoadInfoAsync(card.Id);
+            _stepCard = card;
+            _stepForm = step;
+            return;
+        }
+        _openForm = new OpenFormState(card, form, form.Editable ? FormRenderMode.Fill : FormRenderMode.ReadOnly);
+    }
+
+    private void CloseForm() => _openForm = null;
+
+    private async Task OnFormSubmittedAsync(FormResponseDto _)
+    {
+        var card = _openForm?.Card;
+        _openForm = null;
+        ShowToast("Formulario enviado.", true);
+        if (card is not null && _moveCard?.Id == card.Id) { await LoadFormsAsync(card); }
+    }
+
+    // Datos de la tarea para los campos que se prellenan con ellos (como en escritorio, lo que la tarjeta trae).
+    private IReadOnlyDictionary<string, string?> TaskTokens(ActivityCardDto card)
+    {
+        var client = _info?.Client ?? card.RequesterName;
+        return new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["cliente"] = client,
+            ["contacto"] = client,
+            ["solicitante"] = client,
+            ["telefono"] = _info?.ClientPhone,
+            ["nit"] = _info?.ClientDocument,
+            ["documento"] = _info?.ClientDocument,
+            ["identificacion"] = _info?.ClientDocument,
+            ["titulo"] = card.Title,
+            ["numero"] = card.Number,
+        };
+    }
 
     // Concepto de cierre pendiente (ADR-0123): al mover a una columna de cierre con conceptos, se pregunta.
     private ActivityCardDto? _conceptCard;
@@ -589,6 +791,10 @@
         var raw = (code ?? "").Trim();
         if (raw.Length == 0 || _detail is null) { return; }
         _scanError = null;   // limpia el resultado del intento anterior
+
+        // El lector trabaja sobre TODO el tablero: si habia una busqueda, se quita antes de localizar la tarjeta.
+        if (!string.IsNullOrWhiteSpace(_search)) { _searchCts?.Cancel(); _search = null; await ReloadAsync(); }
+        if (_detail is null) { return; }
 
         var cols = _detail.Columns.OrderBy(c => c.SortOrder).ToList();
 

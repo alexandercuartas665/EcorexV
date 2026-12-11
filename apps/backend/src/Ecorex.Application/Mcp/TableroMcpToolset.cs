@@ -123,6 +123,11 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
     private readonly Workflows.INotifyLinkBuilder? _links;
     // ADR-0228: entrada de imagenes/videos por la IA (enlace de subida + copiar a la galeria/biblioteca).
     private readonly Medios.IMediaIntakeService? _medios;
+    // ADR-0227 / ADR-0229: redes del Estudio de contenido (cuentas conectadas, simulacro y cifras).
+    private readonly Marketing.IMarketingPublishService? _marketingPublish;
+    private readonly Marketing.IMarketingInsightsService? _marketingInsights;
+    private readonly Marketing.IMetaConnectionService? _metaConns;
+    private readonly Marketing.ITikTokConnectionService? _tikTokConns;
 
     public TableroMcpToolset(IApplicationDbContext db, IActivityBoardService boards, ITaskItemService tasks, IWorkflowInboxService inbox,
         ITerceroService? terceros = null, IDirectorioToolset? directorio = null, ITerceroVinculoService? vinculos = null,
@@ -145,8 +150,14 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
         Gestor.IEmailUnsubscribeService? unsubscribes = null, Marketing.IMarketingService? marketing = null,
         IAuditWriter? audit = null, DataContainers.IImportProcessNotifyService? importNotify = null,
         Analisis.IAnalisisCompartirService? analisisShare = null, Workflows.INotifyLinkBuilder? links = null,
-        Medios.IMediaIntakeService? medios = null)
+        Medios.IMediaIntakeService? medios = null, Marketing.IMarketingPublishService? marketingPublish = null,
+        Marketing.IMarketingInsightsService? marketingInsights = null, Marketing.IMetaConnectionService? metaConns = null,
+        Marketing.ITikTokConnectionService? tikTokConns = null)
     {
+        _marketingPublish = marketingPublish;
+        _marketingInsights = marketingInsights;
+        _metaConns = metaConns;
+        _tikTokConns = tikTokConns;
         _medios = medios;
         _importNotify = importNotify;
         _analisisShare = analisisShare;

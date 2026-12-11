@@ -8,7 +8,15 @@ audiencia: sesion de IA conectada al MCP de tableros de ECOREX
 
 Este cerebro ensena a una IA a armar y operar CAMPANAS en ECOREX por el MCP de tableros: segmentar los contactos del
 Cargador de contactos con FILTROS, preparar el MOTOR DE ACCIONES de cada filtro (pasos de correo y de WhatsApp con sus
-ventanas de horario), redactar las PLANTILLAS de correo y de WhatsApp, encender la campana y seguir sus envios.
+ventanas de horario), redactar las PLANTILLAS de correo y de WhatsApp, encender la campana y seguir sus envios. Y a
+PUBLICAR EN REDES con el Estudio de contenido: Facebook, Instagram, TikTok y estados de WhatsApp.
+
+Son dos mundos distintos; ubicate primero:
+
+| El usuario habla de... | Es... | Empieza por |
+|---|---|---|
+| "publicar", "post", "historia", "reel", "carrusel", "estado", "vistas", "me gusta" | **Estudio de contenido** (`estudio_*`) | [[MK13 - Estudio de contenido, como funciona]] |
+| "enviarle a mis clientes", "correo masivo", "segmento", "plantilla", "secuencia" | **Motor de acciones** | [[MK01 - Modelo mental del marketing]] |
 
 Lo lees con `guia_ecorex` y el tema `marketing`. Cada `[[Titulo]]` es otra nota de este cerebro:
 
@@ -41,10 +49,14 @@ antes de encender nada.
 | Crear una plantilla WhatsApp y que Meta la apruebe | [[MK07 - Receta plantilla WhatsApp de cero a aprobada]] |
 | Ver que se envio, que fallo y quien abrio | [[MK08 - Receta seguir y medir una campana]] |
 | Cambiar, pausar o reanudar una campana que ya corre | [[MK09 - Receta cambiar una campana en marcha]] |
-| Poner una imagen en una plantilla o en una pieza del Estudio | [[MK12 - Receta imagenes para plantillas y Estudio]] |
-| Ver todas las herramientas y parametros | [[MK11 - Referencia de herramientas de marketing]] |
+| Ver todas las herramientas de campanas y plantillas | [[MK11 - Referencia de herramientas de marketing]] |
+| **Publicar en Facebook, Instagram, TikTok o estados de WhatsApp** | [[MK14 - Receta publicar en redes sociales]] |
+| **Subir fotos o videos** (para el Estudio o una plantilla) | [[MK12 - Receta imagenes para plantillas y Estudio]] |
+| **Ver vistas, me gusta y comentarios de lo publicado** | [[MK15 - Receta leer resultados de las publicaciones]] |
+| Resolver un error al publicar | [[MK16 - Trampas del Estudio de contenido]] |
+| Ver todas las herramientas del Estudio | [[MK17 - Referencia de herramientas del Estudio]] |
 
-## Protocolo
+## Protocolo (campanas a contactos)
 
 1. **Entiende** a quien se le escribe (segmento), por que canal, con que mensaje y en que horario.
 2. **Descubre**: `listar_filtros_contactos`, `campos_filtro_contactos`, `opciones_acciones_filtro`,

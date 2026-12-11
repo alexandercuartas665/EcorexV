@@ -55,6 +55,28 @@ Puente entre la biblioteca del Estudio y la galeria de plantillas:
 | Plantilla de correo | la `url` de la galeria dentro del HTML (`<img src=...>`) |
 | Pieza del Estudio | el `id` del medio en `medios` de `estudio_guardar_pieza` |
 
+## Caso completo: fotos del usuario a una pieza del Estudio
+
+```json
+{"name": "solicitar_subida", "arguments": {"destino": "biblioteca_estudio", "descripcion": "Fotos del lanzamiento", "max_archivos": 5}}
+```
+
+El usuario abre el `enlace`, sube y te avisa. Entonces:
+
+```json
+{"name": "estado_subida", "arguments": {"enlace_id": "<enlace_id>"}}
+{"name": "estudio_guardar_pieza", "arguments": {"titulo": "Lanzamiento", "texto": "Ya llego.", "medios": ["<id 1>", "<id 2>"], "estado_inicial": "listo"}}
+```
+
+Si el archivo ya esta en una URL https publica, va directo:
+
+```json
+{"name": "estudio_subir_medio", "arguments": {"url": "https://ejemplo.com/video.mp4"}}
+```
+
+Sigue con [[MK14 - Receta publicar en redes sociales]]. **Formato segun la red:** JPG sirve en todas; PNG no sirve en
+Instagram ni TikTok; para video, MP4 sirve en todas (hasta 64 MB si va a un estado de WhatsApp).
+
 ## Trampas
 
 - Galeria de plantillas: solo PNG, JPG o GIF hasta 3 MB (lo ideal para correo es menos de 300 KB). WEBP y SVG no se

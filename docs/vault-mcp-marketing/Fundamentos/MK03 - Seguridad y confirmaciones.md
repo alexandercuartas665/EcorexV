@@ -23,6 +23,8 @@ de madrugada) no se puede deshacer: el correo o el WhatsApp ya salio. Por eso el
 | `someter_plantilla_whatsapp` | en YCloud CREA la plantilla en la cuenta real de WhatsApp de la empresa |
 | `prueba_plantilla_whatsapp` | manda un WhatsApp real |
 | `prueba_plantilla_correo` | manda un correo real (solo al correo de tu usuario) |
+| `estudio_programar` | publica en una red social: lo ve todo el mundo |
+| `estudio_aprobar_revision` | publica un texto que promete resultados de salud: lo decide una persona |
 
 ## La regla
 

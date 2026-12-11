@@ -5,7 +5,7 @@
 ## 2026-12-11 (noche) - ECOREX.desarrollo: secciones editables en el movil + quien cargo el origen (v0.16.478)
 
 - **Hecho**: opcion por seccion "Editable en la vista movil" (FormContainer.EditableOnMobile, migracion dual
-  FormContainerEditableOnMobile, ADR-0232). En el tablero movil, un formulario enviado, heredado de la tarea
+  FormContainerEditableOnMobile, ADR-0238; 0232-0237 los tomo la rama de pronosticos). En el tablero movil, un formulario enviado, heredado de la tarea
   origen o de un paso cerrado habilita SOLO esas secciones y se guarda con "Guardar cambios"
   (SaveMobileSectionsAsync): sigue Enviado, el servidor ignora campos fuera de las secciones marcadas y deja
   auditoria. Respeta el cargo de la seccion; no aplica a tareas cerradas. La ficha del lector muestra quien

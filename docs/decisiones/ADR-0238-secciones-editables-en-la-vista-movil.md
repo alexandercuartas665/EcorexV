@@ -1,4 +1,4 @@
-# ADR-0232: Secciones editables en la vista movil
+# ADR-0238: Secciones editables en la vista movil
 
 **Estado:** Aceptado
 **Fecha:** 2026-12-11

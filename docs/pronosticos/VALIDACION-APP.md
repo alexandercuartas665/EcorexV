@@ -1,0 +1,70 @@
+# Validacion en la aplicacion real - olas 1 a 6
+
+> 2026-12-11. Rama `feat/pronosticos` (ola 6 = 316b3665), puerto local 5294, EMPRESA_DEMOSTRACION, datos de prueba
+> inventados. Se repitieron las 8 historias del manual simulado (`manual/simulador.html`) sobre la aplicacion, no
+> sobre la maqueta. Sin despliegue.
+
+Estados: **OK** = se hizo en pantalla y dio lo esperado. **Pruebas** = cubierto por pruebas automaticas (integracion
+PG o unitarias), no se repitio en pantalla. **Parcial** = funciona con una condicion. **No construido** = ola 7.
+
+## Historias
+
+| Historia | Resultado | Que se vio |
+|---|---|---|
+| H1 Empresa nueva | OK | Nuevo Contenedor con tipo Historico y plantillas Ventas / Existencias (ya con Lote y Vence el). Dialogo de carga por partes. La subida de un archivo grande no se repitio en pantalla (Pruebas). |
+| H2 Un mes en cero | OK | Aviso "2 articulos tienen un mes en cero". Se marco BUJIA-B como agotado y el aviso bajo a 1. |
+| H3 El primer modelo | OK | Asistente de 5 pasos, 7 tipos, "Solo los 5 que mas se usan", simulacion, avisos, Crear y calcular. Calculo de 3.003 articulos terminado y anotado. |
+| H4 Cual metodo acierta | OK | Cortina 6 / 12 / 18 meses, Revelar lo que paso, tabla de quien acerto mas, metodo por metodo, sala de calculo. |
+| H5 El lunes del comprador | OK | Semaforos (Comprar ya, Pedir pronto...), agrupado por prioridad, ficha con "Como se calculo" paso a paso, proxima venta y "Ya se envio a Compras" en estado Recibido. |
+| H6 Gerencia revisa | OK | Tarjetas de modelos con error y avisos; Resultados: Resumen, Predicho y real, Metodos, Probar con el anio pasado [PROPUESTA]. |
+| H7 Presupuesto | OK | Modelo de presupuesto; se escribio 1.400 aprobado a FILTRO-A: "Se pasa", +15,7 %. Filtro por "Se pasa" deja solo ese rubro. |
+| H8 Que pasa si y modelo propio | No construido | Ola 7. |
+
+## Casos de uso
+
+| Caso | Estado | Nota |
+|---|---|---|
+| CU-01 Crear Contenedor Historico | OK | |
+| CU-02 Cargar por partes | OK / Pruebas | Dialogo en pantalla; la carga grande, por pruebas e historia de cargas. |
+| CU-03 Saber que no cabe | Pruebas | Barra "120.065 de 12 millones" visible. |
+| CU-04 Programar la carga diaria | Parcial | Pide una conexion de Contenedor de datos; la demo no tiene. |
+| CU-05 Corregir un periodo | OK | Dialogo y cargas de correccion en la historia. |
+| CU-06 Ventas por dia, semana o mes | OK | Suma igual que los registros. |
+| CU-07 Mes en cero | OK | H2. |
+| CU-08 Contenedor de existencias | OK | |
+| CU-09 Dato viejo | OK | "Bodega Sur, sin actualizar hace 10 dias" y aviso en la tabla. |
+| CU-10 Modelos de un vistazo | OK | Ver observacion 1. |
+| CU-11 Asistente | OK | |
+| CU-12 Elegir metodos | OK | 16 metodos + mezcla; el modelo propio es de la ola 7. |
+| CU-13 Calcular en segundo plano | OK | |
+| CU-14 Fallo de calculo | Pruebas | |
+| CU-15 Programar el calculo | OK | "Todos los dias, 5:12 a. m." en Repuestos. |
+| CU-16 Ordenar, agrupar, columnas | OK | |
+| CU-17 Campo calculado | OK / Pruebas | Boton Campos en la tabla. |
+| CU-18 Simular a ciegas | OK | |
+| CU-19 Arrastrar la cortina | OK | |
+| CU-20 Uno por uno | OK | |
+| CU-21 Sala de calculo | OK | |
+| CU-22 Mezcla o uno solo | OK | "Usar solo este" en la ficha. |
+| CU-23 Que comprar hoy | OK | |
+| CU-24 De donde sale la compra | OK | |
+| CU-25 Importancia | OK | Solo en modelos de inventario. |
+| CU-26 Proxima venta | OK | |
+| CU-27 Aprobar la compra | OK | Lo enviado en la ola 5 sigue marcado "Recibido". |
+| CU-28 Predicho y real | OK | |
+| CU-29 Probar con el anio pasado [PROPUESTA] | OK | |
+| CU-30 Presupuesto | OK | H7. |
+| CU-31 Redes sociales | Pruebas | |
+| CU-32 Capacidad de la planta | Pruebas | |
+| CU-33 Ropa por tallas [PROPUESTA] | Pruebas | |
+| CU-34 Ferreteria por empaque [PROPUESTA] | Pruebas | |
+| CU-35 Medicamentos por vencimiento [PROPUESTA] | Pruebas | |
+| CU-36 a CU-39 | No construido | Ola 7. |
+
+## Observaciones
+
+1. La tarjeta del modelo cuenta "piden atencion" al calcular. Si despues se escribe un presupuesto aprobado, una
+   capacidad o un empaque, la tarjeta no cambia hasta el siguiente calculo (la tabla si cambia al momento).
+2. La direccion `?ver=simulacion` abre la pestania Datos, no la de simulacion.
+3. Redes, produccion, ropa, ferreteria y medicamentos no tienen un modelo de muestra en la demo: se crean con el
+   asistente, pero hacen falta historicos propios (publicaciones, produccion, tallas, lotes) para verlos con datos.

@@ -619,7 +619,7 @@
                 foreach (var it in g.Items.Where(i => seen.Add(i.ResponseId)))
                 {
                     var editable = !closed && !g.Inherited && it.Status != FormResponseStatus.Submitted;
-                    var sub = string.Join(" - ", new[] { it.Reference, it.Titulo, it.Cliente }.Where(x => !string.IsNullOrWhiteSpace(x)));
+                    var sub = string.Join(" - ", new[] { it.Reference, it.Titulo, it.Cliente }.Where(x => !string.IsNullOrWhiteSpace(x)).Distinct(StringComparer.OrdinalIgnoreCase));
                     var (tag, cls) = g.Inherited ? ("De la tarea origen", "")
                         : it.Status == FormResponseStatus.Submitted ? ("Enviado", "done") : ("Borrador", "draft");
                     list.Add(new MovilForm(g.DefinitionId, it.ResponseId, it.Reference, g.FormTitle,

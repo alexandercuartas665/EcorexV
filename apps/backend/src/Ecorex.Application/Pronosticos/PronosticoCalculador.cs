@@ -243,7 +243,7 @@ public sealed class PronosticoCalculador(
         }
         await GuardarLoteAsync();
 
-        // 3. Mezclar los 3 mejores de cada articulo: hay que esperar a que todos hayan presentado sus examenes.
+        // 3. Mezclar los mejores de cada articulo: hay que esperar a que todos hayan presentado sus examenes.
         b.Paso = 2;
         await AvanceAsync(corrida.Id, b, ct);
         var vecinos = (Hoy: PronosticoMezcla.Vecinos(examenes.Select(x => (x.Key, x.Value.PesoHoy, x.Value.Hoy)), metodos.Count),
@@ -274,7 +274,7 @@ public sealed class PronosticoCalculador(
         var avance = carrera.Avance().Carriles;
         if (avance.FirstOrDefault(x => x.Id == PronosticoMezcla.Id) is { Error: { } conMezcla, Aplica: var aplica } && avance.Where(x => x.Id != PronosticoMezcla.Id && x.Error is not null && x.Aplica >= aplica).MinBy(x => x.Error) is { } solo)
         {
-            b.Anotar("ok", $"La mezcla de los 3 mejores se equivoca en {conMezcla.ToString("0.#", Co)} de cada 100; usar solo {PronosticoMetodos.De(solo.Id)?.Corto} en todos, en {solo.Error!.Value.ToString("0.#", Co)}");
+            b.Anotar("ok", $"La mezcla de los mejores se equivoca en {conMezcla.ToString("0.#", Co)} de cada 100; usar solo {PronosticoMetodos.De(solo.Id)?.Corto} en todos, en {solo.Error!.Value.ToString("0.#", Co)}");
         }
 
         var nuevos = b.Total - b.Listos - b.Sin - b.Fallos;
@@ -338,7 +338,7 @@ public sealed class PronosticoCalculador(
         (r.Proximos12, r.ProximoMes) = (Dinero(p.Sum()), Dinero(p[0]));
     }
 
-    /// <summary>Cambia el pronostico de un articulo por la mezcla de sus 3 mejores, o por el unico metodo que alguien eligio.</summary>
+    /// <summary>Cambia el pronostico de un articulo por la mezcla de sus mejores, o por el unico metodo que alguien eligio.</summary>
     private void Mezclar(PronosticoResultado r, PronosticoModelo m, IReadOnlyList<PronosticoMetodo> metodos, Examenes ex, double?[] hoy, double?[] ciegas, string? elegido)
     {
         try

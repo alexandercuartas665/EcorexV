@@ -128,7 +128,7 @@ public sealed class PronosticoResultado : ITenantScoped
     public Guid CorridaId { get; set; }
     public string Articulo { get; set; } = null!;
     public PronosticoResultadoEstado Estado { get; set; }
-    /// <summary>El metodo que se uso: casi siempre la mezcla de los 3 mejores. Null si no hay pronostico.</summary>
+    /// <summary>El metodo que se uso: casi siempre la mezcla de los mejores. Null si no hay pronostico.</summary>
     public string? Metodo { get; set; }
     /// <summary>Si se uso la mezcla, los metodos que promedia (ids separados por coma).</summary>
     public string? Mezcla { get; set; }

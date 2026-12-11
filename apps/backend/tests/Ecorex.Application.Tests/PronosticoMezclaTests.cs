@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Ecorex.Application.Tests;
 
-/// <summary>La simulacion a ciegas y la mezcla de los 3 mejores (ADR-0235, Pronosticos ola 4).</summary>
+/// <summary>La simulacion a ciegas y la mezcla de los mejores (ADR-0235, Pronosticos ola 4).</summary>
 public sealed class PronosticoMezclaTests
 {
     // ---- Los errores coinciden con un calculo hecho aparte ----
@@ -31,7 +31,7 @@ public sealed class PronosticoMezclaTests
     [InlineData(12, 5, "B", "holt,ses,sn", 14.526158, 17.667238, 8.747856, 7.718696, 24.431818, 272.552083, 295.625000)]
     [InlineData(12, 5, "C", "holt,ses,sn", 6.535948, 9.523810, 9.523810, 0.000000, 10.084034, 10.352941, 10.235294)]
     [InlineData(6, 3, "A", "holt,sn,ses", 3.837719, 9.539474, 12.801535, 11.759868, 13.733553, 211.476190, 217.190476)]
-    [InlineData(6, 3, "B", "sn,ses,mm", 9.054210, 20.415225, 7.439446, 8.996540, 22.906574, 262.083333, 273.750000)]
+    [InlineData(6, 3, "B", "sn,ses", 11.937716, 20.415225, 7.439446, 8.996540, 22.906574, 270.000000, 287.500000)]
     [InlineData(6, 3, "C", "sn,ses,holt", 13.518651, 18.032787, 9.836066, 0.000000, 22.523165, 11.043478, 11.594203)]
     [InlineData(18, 2, "A", "holt,ses,sn", 4.908991, 8.604523, 18.257033, 16.050745, 13.105830, 186.898551, 203.840580)]
     [InlineData(18, 2, "B", "holt,ses,sn", 12.762496, 14.965986, 8.163265, 8.049887, 22.715173, 267.391304, 291.376812)]
@@ -112,21 +112,29 @@ public sealed class PronosticoMezclaTests
     // ---- La mezcla ----
 
     [Fact]
-    public void La_mezcla_es_el_promedio_de_los_tres_y_respeta_lo_que_no_aplica()
+    public void La_mezcla_es_el_promedio_de_los_mejores_y_respeta_lo_que_no_aplica()
     {
         var y = Articulos["A"];
         var notas = PronosticoMezcla.Examinar(y, PronosticoMetodos.Todos, 5);
         var nadie = new double?[PronosticoMetodos.Todos.Count];
         var m = PronosticoMezcla.Mezclar(y, PronosticoMetodos.Todos, 5, 12, notas, nadie)!;
-        Assert.Equal(3, m.De.Distinct().Count());
+        Assert.InRange(m.De.Distinct().Count(), 1, PronosticoMezcla.Cuantos);
         var uno = m.De.Select(id => PronosticoMetodos.De(id)!.Calcular(y, 12).P!).ToList();
         for (var i = 0; i < 12; i++) { Assert.Equal(uno.Average(p => p[i]), m.P[i], 9); }
         Assert.DoesNotContain(m.De, id => id is "cro" or "sba" or "tsb"); // se vende todos los meses
 
         // Con dos alcanza; con uno, no hay que mezclar. Sin examenes ni vecinos, tampoco.
-        Assert.Equal(2, PronosticoMezcla.Mezclar(y, Sencillos[..2], 5, 12, PronosticoMezcla.Examinar(y, Sencillos[..2], 5), new double?[2])!.De.Count);
+        Assert.Equal(2, PronosticoMezcla.Mezclar(y, Sencillos[..2], 5, 12, [new(10, 100, 1), new(12, 100, 1)], new double?[2])!.De.Count);
         Assert.Null(PronosticoMezcla.Mezclar(y, Sencillos[..1], 5, 12, PronosticoMezcla.Examinar(y, Sencillos[..1], 5), new double?[1]));
         Assert.Null(PronosticoMezcla.Mezclar(Articulos["C"], Sencillos, 5, 12, PronosticoMezcla.Examinar(Articulos["C"], Sencillos, 5), new double?[4]));
+
+        // Si el mejor le saca mucha ventaja a los demas, queda solo. Hasta 1,5 veces su error, entran.
+        double[] fija = [.. Enumerable.Range(0, 60).Select(i => 100d + Temporada[i % 12])];
+        Assert.Equal(["sn"], PronosticoMezcla.Mezclar(fija, Sencillos, 5, 12, PronosticoMezcla.Examinar(fija, Sencillos, 5), new double?[4])!.De);
+        Examen[] casi = [new(150, 1000, 3), new(100, 1000, 3), new(151, 1000, 3), new(150, 1000, 3)];
+        Assert.Equal(["mm", "ses", "holt"], PronosticoMezcla.Mezclar(y, Sencillos, 5, 12, casi, new double?[4])!.De);
+        casi[0] = new(151, 1000, 3);
+        Assert.Equal(["mm", "holt"], PronosticoMezcla.Mezclar(y, Sencillos, 5, 12, casi, new double?[4])!.De);
 
         // Uno que se rompe o que dice puros ceros no entra, aunque a los demas articulos les haya ido bien con el.
         PronosticoMetodo[] malos = [Falso("hw", (_, _) => throw new InvalidOperationException()), Falso("ari", (_, h) => new double[h]), .. Sencillos];

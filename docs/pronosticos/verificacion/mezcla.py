@@ -1,4 +1,4 @@
-# Verificacion de la mezcla de los 3 mejores y de la simulacion a ciegas (ADR-0235).
+# Verificacion de la mezcla de los mejores (hasta 3) y de la simulacion a ciegas (ADR-0235).
 # Calcula lo mismo que PronosticoMezcla.cs y PronosticoCiegas.cs, pero escrito aparte y sin mirar ese codigo: los numeros que
 # imprime son los que espera PronosticoMezclaTests.cs. Usa cuatro metodos sencillos, para poder revisarlos a mano.
 #   python mezcla.py
@@ -49,8 +49,9 @@ def mezcla(visto, anios, h, ve):
     ex = examen(visto, anios)
     nota = {m: (ex[m][0] / ex[m][1] * ex[m][2] + 2 * ve[m]) / (ex[m][2] + 2) if ex[m][1] > 0 else ve[m] for m in METODOS}
     tres = sorted(METODOS, key=lambda m: nota[m])[:3]
+    tres = [m for m in tres if nota[m] <= nota[tres[0]] * 1.5]  # el que falle mucho mas que el mejor no entra
     ps = [METODOS[m](entreno(visto, anios), h) for m in tres]
-    return tres, [sum(x) / 3 for x in zip(*ps)]
+    return tres, [sum(x) / len(tres) for x in zip(*ps)]
 
 
 def error(real, p):

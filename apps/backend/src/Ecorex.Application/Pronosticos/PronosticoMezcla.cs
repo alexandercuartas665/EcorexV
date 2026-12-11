@@ -11,18 +11,20 @@ public readonly record struct Examen(double E, double R, int N)
 }
 
 /// <summary>El promedio de los mejores metodos de un articulo.</summary>
-/// <param name="De">Los metodos que se mezclaron, del mejor al tercero.</param>
+/// <param name="De">Los metodos que se mezclaron, del mejor al tercero. Puede ser uno solo.</param>
 public sealed record Mezclado(double[] P, IReadOnlyList<string> De);
 
 /// <summary>
-/// La mezcla de los 3 mejores (ADR-0235): cada metodo rinde examen en tres epocas pasadas, se quedan los 3 que menos se
-/// equivocaron y se promedian. A la nota propia del articulo se le suma un poco la de los articulos que mas venden, para que
+/// La mezcla de los mejores (ADR-0235): cada metodo rinde examen en tres epocas pasadas, se quedan hasta 3, los que menos se
+/// equivocaron, y se promedian. Uno que falle mucho mas que el mejor no entra, aunque quede solo el mejor. A la nota propia del articulo se le suma un poco la de los articulos que mas venden, para que
 /// la suerte de una sola epoca no decida. Todo recibe la historia YA RECORTADA: no hay forma de que vea los meses escondidos.
 /// </summary>
 public static class PronosticoMezcla
 {
     public const string Id = "mez";
     public const int Cuantos = 3;
+    /// <summary>Entra el que se equivoque hasta estas veces lo que se equivoca el mejor.</summary>
+    public const double Parecido = 1.5;
     /// <summary>Cada epoca empieza estos meses antes del final y se prueba con los 12 que siguen.</summary>
     private static readonly int[] Epocas = [12, 18, 24];
     private const int Tramo = 12;
@@ -73,22 +75,22 @@ public static class PronosticoMezcla
         return Array.ConvertAll(suma, s => s.Nota);
     }
 
-    /// <summary>Mezcla los 3 mejores. Null si no hay por lo menos dos con nota que puedan predecir.</summary>
+    /// <summary>Mezcla los mejores. Null si no hay por lo menos dos con nota que puedan predecir: no habria con que comparar.</summary>
     /// <param name="visto">Solo los meses que se pueden ver.</param>
     /// <param name="propias">Los examenes de este articulo, con los mismos meses vistos.</param>
     public static Mezclado? Mezclar(double[] visto, IReadOnlyList<PronosticoMetodo> metodos, int anios, int horizonte, Examen[] propias, double?[] vecinos)
     {
         if (PronosticoCalculo.Entreno(visto, anios) is not { } entreno) { return null; }
-        List<string> ids = [];
-        var suma = new double[horizonte];
+        List<(string Id, double Nota, double[] P)> van = [];
         foreach (var i in Enumerable.Range(0, metodos.Count).Where(i => Nota(propias[i], vecinos[i]) is not null).OrderBy(i => Nota(propias[i], vecinos[i])))
         {
             if (Predecir(metodos[i], entreno, horizonte) is not { } p) { continue; }
-            ids.Add(metodos[i].Id);
-            for (var j = 0; j < horizonte; j++) { suma[j] += p[j]; }
-            if (ids.Count == Cuantos) { break; }
+            van.Add((metodos[i].Id, Nota(propias[i], vecinos[i])!.Value, p));
+            if (van.Count == Cuantos) { break; }
         }
-        return ids.Count < 2 ? null : new(Array.ConvertAll(suma, s => s / ids.Count), ids);
+        if (van.Count < 2) { return null; }
+        van.RemoveAll(x => x.Nota > van[0].Nota * Parecido);
+        return new([.. Enumerable.Range(0, horizonte).Select(j => van.Average(x => x.P[j]))], van.ConvertAll(x => x.Id));
     }
 
     internal static double? Nota(Examen propia, double? vecinos)
@@ -125,7 +127,7 @@ public static class PronosticoCiegas
     /// <summary>Cuantos meses se pueden esconder de una historia. 0 si es muy corta para simular.</summary>
     public static int Tope(int meses) => meses - MinimoVisto is var t && t < MinimoOculto ? 0 : Math.Min(t, MaximoOculto);
 
-    /// <summary>Esconde los ultimos meses, cada metodo los adivina y se suma la mezcla de los 3 mejores.</summary>
+    /// <summary>Esconde los ultimos meses, cada metodo los adivina y se suma la mezcla de los mejores.</summary>
     /// <param name="vecinos">La nota de los demas articulos, medida con los mismos meses escondidos. Null si no hay con quien comparar.</param>
     public static SimulacionCiega Simular(double[] y, IReadOnlyList<PronosticoMetodo> metodos, int anios, int oculto, double?[]? vecinos = null)
     {

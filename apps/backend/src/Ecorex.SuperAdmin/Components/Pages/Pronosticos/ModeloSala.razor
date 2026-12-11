@@ -56,7 +56,7 @@
 
     <div class="sala-g2">
         <section class="caja-s">
-            <div class="cs-h"><h4>Art&iacute;culos</h4><span class="muted">@(Corre ? "Los \u00faltimos que terminaron" : $"Cada uno mezcla sus 3 mejores m\u00e9todos{(Modelo.Vigente?.Listos > Mosaico ? $". Los {Mosaico} que m\u00e1s venden" : "")}")</span></div>
+            <div class="cs-h"><h4>Art&iacute;culos</h4><span class="muted">@(Corre ? "Los \u00faltimos que terminaron" : $"Cada uno mezcla hasta 3, sus mejores m\u00e9todos{(Modelo.Vigente?.Listos > Mosaico ? $". Los {Mosaico} que m\u00e1s venden" : "")}")</span></div>
             @if (_mosaico.Count == 0) { <div class="muted">@(Corre ? "Esperando el primer resultado" : "Todav\u00eda no hay resultados.")</div> }
             <div class="mosaico">
                 @foreach (var x in _mosaico)
@@ -130,7 +130,7 @@
         _mosaico = Corre
             ? (Avance?.Ultimos ?? []).DistinctBy(x => x.Articulo).Select(x => new Celda(x.Articulo, x.Metodo, x.Metodo is null ? "Sin pron\u00f3stico" : $"{ModeloFmt.Corto(x.Metodo)}{Coma(x.Error)}")).ToList()
             : Filas.Select(f => f.F).Where(f => f.Metodo is not null).OrderByDescending(f => f.Ultimos12).Take(Mosaico)
-                .Select(f => new Celda(f.Articulo, f.Mezcla.Count > 0 ? f.Mezcla[0] : f.Metodo, (f.Mezcla.Count > 0 ? $"{ModeloFmt.Corto(f.Mezcla[0])} +{f.Mezcla.Count - 1}" : ModeloFmt.Corto(f.Metodo)) + Coma(f.Error))).ToList();
+                .Select(f => new Celda(f.Articulo, f.Mezcla.Count > 0 ? f.Mezcla[0] : f.Metodo, (f.Mezcla.Count > 0 ? ModeloFmt.Corto(f.Mezcla[0]) + (f.Mezcla.Count > 1 ? $" +{f.Mezcla.Count - 1}" : "") : ModeloFmt.Corto(f.Metodo)) + Coma(f.Error))).ToList();
 
         if (_corria && C is { Termino: true } c) { _confeti = c.Id; }
         _corria = Corre;
@@ -143,13 +143,13 @@
     {
         get
         {
-            if (C is not { } c) { return ("Todav\u00eda no se ha calculado", $"Prueba {Modelo.Metodos.Count} m\u00e9todos con cada art\u00edculo y mezcla los 3 mejores."); }
+            if (C is not { } c) { return ("Todav\u00eda no se ha calculado", $"Prueba {Modelo.Metodos.Count} m\u00e9todos con cada art\u00edculo y mezcla los mejores, hasta 3."); }
             if (c.Estado == PronosticoCorridaEstado.EnCola) { return ("Espera su turno", "Empieza en unos segundos. Puedes seguir trabajando."); }
             if (c.Activa)
             {
                 var van = c.IniciadaAt is { } i ? Math.Max(0, (DateTimeOffset.UtcNow - i).TotalSeconds) : 0;
                 var faltan = c.Hechos > 0 && c.Paso < 2 ? van / c.Hechos * (c.Total - c.Hechos) : 0;
-                return c.Paso >= 2 ? ("Mezclando los 3 mejores de cada art\u00edculo", $"Ya casi. Van {Seg(van)}.")
+                return c.Paso >= 2 ? ("Mezclando los mejores de cada art\u00edculo", $"Ya casi. Van {Seg(van)}.")
                     : c.Total == 0 ? ("Leyendo las ventas", "Puedes seguir trabajando.")
                     : ($"Calculando {PronosticoFmt.N(c.Total)} {(c.Total == 1 ? "art\u00edculo" : "art\u00edculos")} con {Modelo.Metodos.Count} m\u00e9todos", $"{PronosticoFmt.N(c.Hechos)} de {PronosticoFmt.N(c.Total)} listos. Van {Seg(van)}{(faltan >= 1 ? $", faltan unos {Seg(faltan)}" : "")}.");
             }

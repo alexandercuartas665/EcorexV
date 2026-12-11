@@ -26,7 +26,7 @@
             else if (_notas.Count > 0)
             {
                 <div class="cs-h"><h4>C&oacute;mo le fue a cada m&eacute;todo</h4><span class="muted">Error al adivinar meses que ya pasaron</span><span class="cd-spacer"></span><button type="button" class="mt-btn mt-btn-sm" @onclick="() => OnCiegas.InvokeAsync(Fila.Articulo)">@MttoSvg.I("eye")Ver a ciegas</button></div>
-                @if (Fila.Mezcla.Count > 0) { <div class="note blue">@MttoSvg.I("layers")<span>El pron&oacute;stico es el promedio de @Lista(Fila.Mezcla).@(PuedeEditar ? " Si prefieres, deja uno solo." : "")</span></div> }
+                @if (Fila.Mezcla.Count > 0) { <div class="note blue">@MttoSvg.I("layers")<span>@(Fila.Mezcla.Count == 1 ? $"El pron\u00f3stico usa solo {Lista(Fila.Mezcla)}: los dem\u00e1s se equivocan mucho m\u00e1s." : $"El pron\u00f3stico es el promedio de {Lista(Fila.Mezcla)}.")@(PuedeEditar && Fila.Mezcla.Count > 1 ? " Si prefieres, deja uno solo." : "")</span></div> }
                 else if (Fila.Fijo) { <div class="note blue">@MttoSvg.I("check")<span>Alguien dej&oacute; solo @ModeloFmt.Corto(Fila.Metodo) en este art&iacute;culo.</span>@if (PuedeEditar) { <span class="cd-spacer"></span><button type="button" class="cd-link" disabled="@_ocupado" @onclick="() => ElegirAsync(null)">Volver a la mezcla</button> }</div> }
                 @if (_mal is not null) { <div class="note mal">@MttoSvg.I("alert")<span>@_mal</span></div> }
                 <div class="me-l">
@@ -35,7 +35,7 @@
                         var usa = n.Id == Fila.Metodo;
                         <div class="me con @(usa ? "gana" : "") @(n.Error is null && !usa ? "no" : "")" @key="n.Id">
                             <i style="background:@ModeloFmt.Fondo(n.Id)"></i>
-                            <div><b>@PronosticoMetodos.De(n.Id)?.Nombre@if (usa) { <span class="mt-pill t-green" style="margin-left:8px;">En uso</span> } else if (n.Id == _mejor) { <span class="mt-pill t-blue" style="margin-left:8px;">El de menor error</span> }</b><span>@(n.De is { Count: > 0 } de ? Lista(de) : n.Nota)</span></div>
+                            <div><b>@PronosticoMetodos.De(n.Id)?.Nombre@if (usa) { <span class="mt-pill t-green" style="margin-left:8px;">En uso</span> } else if (n.Id == _mejor) { <span class="mt-pill t-blue" style="margin-left:8px;">El de menor error</span> }</b><span>@(n.De is { Count: > 0 } de ? (de.Count == 1 ? "Solo " : "") + Lista(de) : n.Nota)</span></div>
                             <span class="ba">@if (n.Error is { } e) { <i style="width:@PronosticoFmt.Pct((long)Math.Min(e, 100), 100)%;background:@ModeloFmt.Color(n.Id)"></i> }</span>
                             <em>@(n.Error is null ? "-" : ModeloFmt.Error(n.Error))</em>
                             @if (PuedeEditar) { <span class="us">@if (!usa && n.Sirve) { <button type="button" class="cd-link" disabled="@_ocupado" @onclick="() => ElegirAsync(n.Id)">@(n.Id == PronosticoMezcla.Id ? "Usar la mezcla" : "Usar solo este")</button> }</span> }

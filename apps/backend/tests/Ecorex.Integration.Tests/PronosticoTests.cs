@@ -151,19 +151,19 @@ public sealed class PronosticoTests_Postgres(PostgresTenantIsolationFixture fixt
         var id = await ModeloAsync(tenant, hist, e => e.Metodos = [.. pedidos]);
         var c = await CalcularAsync(tenant, id);
         Assert.Equal(3, c.Listos);
-        Assert.Equal(9, c.Resumen!.Ganan.Values.Sum()); // tres metodos por articulo
-        Assert.Contains(c.Resumen.Lider, pedidos);
+        Assert.Contains(c.Resumen!.Lider, pedidos);
 
         // Todos salen con la mezcla, hasta C, que es muy corto para examinarlo: lo ayudan los demas.
         var antes = (await EnAsync(tenant, s => s.TablaAsync(id)))!.Filas;
         Assert.All(antes, f => Assert.Equal(("mez", false), (f.Metodo, f.Fijo)));
+        Assert.Equal(antes.Sum(f => f.Mezcla.Count), c.Resumen.Ganan.Values.Sum());
         var metodos = pedidos.Select(x => PronosticoMetodos.De(x)!).ToList();
         var vecinos = PronosticoCiegas.Vecinos(antes.Select(f => (f.Articulo, f.Serie)), metodos, 5, 12);
         foreach (var f in antes)
         {
             var notas = await EnAsync(tenant, s => s.MetodosAsync(id, f.Articulo));
             var mez = notas.Single(n => n.Id == "mez");
-            Assert.Equal(3, mez.De!.Count);
+            Assert.InRange(mez.De!.Count, 1, PronosticoMezcla.Cuantos);
             Assert.Equal(mez.De, f.Mezcla);
             var partes = mez.De.Select(x => PronosticoMetodos.De(x)!.Calcular(f.Serie, 12).P!).ToList();
             Assert.All(f.Pronostico.Select((v, i) => (v, i)), x => Assert.Equal(partes.Average(p => p[x.i]), x.v, 2));

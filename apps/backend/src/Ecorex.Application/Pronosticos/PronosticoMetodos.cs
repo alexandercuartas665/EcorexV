@@ -63,7 +63,7 @@ public static class PronosticoMetodos
     private static readonly string[] Conocidos = ["mm", "ses", "holt", "hw", "cro", "sn", "reg"];
 
     /// <summary>La mezcla (ADR-0235): no es uno del catalogo, sale de ellos. La arma PronosticoMezcla.</summary>
-    public static readonly PronosticoMetodo Mezcla = new(PronosticoMezcla.Id, "Mezcla de los 3 mejores", "Mezcla", "Mezclan", "Prueba todos los m\u00e9todos en tres \u00e9pocas pasadas, se queda con los 3 que menos se equivocaron y los promedia.", "Cualquier art\u00edculo: es lo que se usa si no dejas uno solo", "3 a\u00f1os, o que otros art\u00edculos los tengan", "Cu\u00e1les tres, art\u00edculo por art\u00edculo", PronosticoMezcla.Id, (_, _) => MetodoResultado.No("Se arma con los dem\u00e1s m\u00e9todos"));
+    public static readonly PronosticoMetodo Mezcla = new(PronosticoMezcla.Id, "Mezcla de los mejores", "Mezcla", "Mezclan", "Prueba todos los m\u00e9todos en tres \u00e9pocas pasadas, se queda con los que menos se equivocaron, hasta 3, y los promedia. El que falle mucho m\u00e1s que el mejor no entra.", "Cualquier art\u00edculo: es lo que se usa si no dejas uno solo", "3 a\u00f1os, o que otros art\u00edculos los tengan", "Cu\u00e1les, art\u00edculo por art\u00edculo", PronosticoMezcla.Id, (_, _) => MetodoResultado.No("Se arma con los dem\u00e1s m\u00e9todos"));
 
     public static PronosticoMetodo? De(string? id) => id is null ? null : id == PronosticoMezcla.Id ? Mezcla : PorId.GetValueOrDefault(id);
 

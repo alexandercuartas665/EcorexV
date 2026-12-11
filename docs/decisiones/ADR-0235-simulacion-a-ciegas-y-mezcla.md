@@ -16,8 +16,10 @@ comprueba que ningun metodo vio el tramo escondido.
 1. **Nadie ve lo escondido, por construccion.** `PronosticoCiegas` recorta la historia en la primera linea y todo lo demas
    (metodos, examenes, mezcla) recibe solo el pedazo visto. No hay un "no mires": el dato no llega.
 2. **La mezcla escoge con examenes, no con el resultado que se muestra.** Cada metodo adivina 12 meses en tres epocas
-   pasadas (hace 12, 18 y 24 meses); los 3 que menos se equivocan se promedian. Escoger mirando los meses que despues se
+   pasadas (hace 12, 18 y 24 meses); los que menos se equivocan, hasta 3, se promedian. Escoger mirando los meses que despues se
    usan para medir haria ver la mezcla mejor de lo que es.
+   **[USUARIO, 2026-12-11]** El que se equivoque mas de 1,5 veces lo que se equivoca el mejor no entra, aunque quede uno
+   solo: en los datos de demostracion, meter siempre tres fallaba 23,1% y con esta regla 16,1%.
 3. **La nota de los articulos que mas venden ayuda un poco** (hasta 100, con el peso de dos epocas): una sola epoca con
    suerte no decide, y un articulo nuevo, que no alcanza a rendir examen, puede mezclar.
 4. **El calculo va en dos pasadas**: primero cada articulo con todos los metodos y sus examenes; al final, cuando ya se

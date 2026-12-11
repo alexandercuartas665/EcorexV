@@ -294,7 +294,7 @@ window.prn = (function () {
     var Y = esc(y), s = piso(), u = y[N - 1], m = media(y.slice(-8)), k = tope(t / 0.3) * 5.5, e = suave((t - 0.34) / 0.14), z = suave((t - 0.58) / 0.22), fin = [0.5, 0.75, 0.95, 1.08, 1.22, 1.5, 1.75], col = { 2: 'var(--m-hw)', 3: 'var(--m-ses)', 4: 'var(--m-reg)' }, med = (fin[2] + fin[3] + fin[4]) / 3;
     y.forEach(function (v, j) { s += bar(j, v, Y, 0.3); });
     fin.forEach(function (q, i) { var b = [2, 3, 4].indexOf(i) >= 0, r = b ? q + (med - q) * z : q, pts = []; for (var a = 0; a <= k; a += 0.5) { pts.push([X(N - 1 + a), Y(Math.max(0, u + (m * r - u) * a / 5.5))]); } s += lin(pts, b && e > 0.5 ? (z > 0.97 ? c : col[i]) : 'var(--ink-3)', b ? 2 + e + (z > 0.97 ? 1 : 0) : 1.6, 'opacity="' + (b ? 0.9 : 0.7 * (1 - e * 0.8)) + '"'); });
-    return s + txt(t < 0.34 ? '1. Cada m\u00e9todo da su respuesta' : t < 0.58 ? '2. Quedan los 3 que menos han fallado' : '3. Se promedian');
+    return s + txt(t < 0.34 ? '1. Cada m\u00e9todo da su respuesta' : t < 0.58 ? '2. Quedan los que menos han fallado' : '3. Se promedian');
   };
 
   /* o: {metodos: [{id, nombre, explica, color, fondo}], y, ver} */

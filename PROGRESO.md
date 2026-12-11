@@ -2,6 +2,26 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 7 (parte 1): modelo propio
+
+- Agentes: Claude Code (Opus 5.5).
+- Hecho:
+  - `PronosticoPropio` (Application): gradient boosting propio en C# sobre el promedio de 7 metodos, 12 senales,
+    80 rondas con parada temprana en un examen interno, determinista. Sin librerias externas.
+  - Calculador: guarda las historias de los articulos listos y entrena dos veces (sin los meses escondidos y con todo)
+    antes de mezclar; anota "prop" en cada articulo, en la carrera y en la bitacora; si compite, se usa solo donde
+    acierta mas que lo que habia y nunca sobre una eleccion manual.
+  - Modo por modelo en `opciones_json` (Compite / Solo observa / Apagado; por defecto observa). `PropioAsync` en el servicio.
+  - Pestana "Modelo propio" en el modelo (`ModeloPropio.razor`): curva de aprendizaje, bosque, en que se fija,
+    si le gana a los demas y donde acierta mas. CSS de la maqueta con prefijo `.pr`.
+  - ADR-0239 (el 0238 ya estaba tomado en otra rama).
+  - Pruebas: 4 unitarias (`PronosticoPropioTests`) + 1 de integracion PG (compite, apagado, modo invalido).
+  - Verificado en la vista previa (5294) con el modelo demo "Repuestos y consumibles": 197 articulos, paro en la ronda 54,
+    en uso en 4 articulos; en el conjunto todavia no le gana a "Ano pasado" (datos de demo muy estacionales).
+- Siguiente: ola 7 parte 2 (escenarios "que pasa si"), parte 3 (armar modelo con la IA), parte 4 (cartera).
+- Bloqueos: ninguno. Sin push ni deploy.
+- Decisiones: ADR-0239.
+
 ## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 6: cada negocio con sus avisos
 
 - **Agentes**: ECOREX.pronosticos. ADR-0237. Migracion dual aditiva PronosticosOtros. Sin desplegar.

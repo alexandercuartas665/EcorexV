@@ -157,6 +157,9 @@ public sealed class PronosticoCalculador(
         if (fin < Mes(primera)) { throw new PronosticoException("Todav\u00eda no hay un mes completo de ventas."); }
 
         var metodos = Catalogo(PronosticoMetodos.Validos(m.Metodos.Split(',')));
+        var modo = PronosticoOpciones.De(m.Tipo, m.OpcionesJson).Propio;
+        // El modelo propio necesita ver todos los articulos antes de opinar de uno: se guardan sus historias.
+        var series = modo == PronosticoPropioModo.Apagado ? null : new List<(string Articulo, double[] Y)>();
         var lista = db.HistoricoArticulos.AsNoTracking().Where(a => a.ContainerId == m.HistoricoId);
         var elegidos = m.Articulos is { } tope ? (await lista.OrderByDescending(a => a.Valor).ThenByDescending(a => a.Cantidad).ThenBy(a => a.Articulo).Take(tope).Select(a => a.Articulo).ToListAsync(ct)).ToHashSet() : null;
         b.Total = elegidos?.Count ?? await lista.CountAsync(ct);
@@ -202,6 +205,7 @@ public sealed class PronosticoCalculador(
                 t.Historia(pendientes[i].Meses);
                 carrera.Sumar(r, c);
                 if (examen is not null) { examenes[r.Articulo] = examen; }
+                if (series is not null && r.Estado == PronosticoResultadoEstado.Listo && PronosticoJson.Leer<double[]>(r.SerieJson) is { } serie) { series.Add((r.Articulo, serie)); }
                 if (r.Estado == PronosticoResultadoEstado.Listo) { b.Listos++; } else if (r.Estado == PronosticoResultadoEstado.Fallo) { b.Fallos++; } else { b.Sin++; }
                 if (r.Estado != PronosticoResultadoEstado.Listo || UnMetodoFallo(r))
                 {
@@ -244,6 +248,8 @@ public sealed class PronosticoCalculador(
         var vecinos = (Hoy: PronosticoMezcla.Vecinos(examenes.Select(x => (x.Key, x.Value.PesoHoy, x.Value.Hoy)), metodos.Count),
             Ciegas: PronosticoMezcla.Vecinos(examenes.Select(x => (x.Key, x.Value.PesoCiegas, x.Value.Ciegas)), metodos.Count));
         var elecciones = (await db.PronosticoElecciones.AsNoTracking().Where(x => x.ModeloId == m.Id).ToListAsync(ct)).ToDictionary(x => x.Articulo, x => x.Metodo);
+        var propio = series is { Count: > 0 } ? await EntrenarAsync(series, m, fin, b, corrida.Id, ct) : null;
+        var vaPropio = new System.Collections.Concurrent.ConcurrentBag<PropioDe>();
         foreach (var lote in orden.Chunk(Lote))
         {
             await using var otro = fabrica.Create();
@@ -251,6 +257,7 @@ public sealed class PronosticoCalculador(
             await Parallel.ForEachAsync(filas.Where(r => r.Estado == PronosticoResultadoEstado.Listo), new ParallelOptions { MaxDegreeOfParallelism = Hilos, CancellationToken = ct }, (r, _) =>
             {
                 Mezclar(r, m, metodos, examenes[r.Articulo], vecinos.Hoy, vecinos.Ciegas, elecciones.GetValueOrDefault(r.Articulo));
+                if (propio is not null && Propio(r, m, propio, modo, elecciones.ContainsKey(r.Articulo)) is { } de) { vaPropio.Add(de); }
                 return ValueTask.CompletedTask;
             });
             await VentasAsync(otro, m.HistoricoId, filas, fin, hoy, ct);
@@ -261,10 +268,15 @@ public sealed class PronosticoCalculador(
                 t.Sumar(r, p);
                 carrera.SumarMezcla(r);
             }
+            foreach (var x in vaPropio) { carrera.Otro(PronosticoPropio.Id, x.Error, x.Vende); }
+            propio?.De.AddRange(vaPropio);
+            vaPropio.Clear();
             b.Avance = carrera.Avance();
             await AvanceAsync(corrida.Id, b, ct);
         }
         t.Atencion = (await PronosticoService.FilasAsync(db, existencias, m, corrida.Id, hoy, ct)).Filas.Count(f => f.Estado.Atencion);
+        if (propio is not null) { t.Propio = propio.Resumen(modo, b.Listos); b.Anotar("ok", propio.Lectura(modo)); }
+        else if (series is not null) { t.Propio = new(modo, 0, 0, 0, 0, [], [], null, 0, 0, 0, [], "Ning\u00fan art\u00edculo tiene historia para entrenarlo", b.Listos); }
         var avance = carrera.Avance().Carriles;
         if (avance.FirstOrDefault(x => x.Id == PronosticoMezcla.Id) is { Error: { } conMezcla, Aplica: var aplica } && avance.Where(x => x.Id != PronosticoMezcla.Id && x.Error is not null && x.Aplica >= aplica).MinBy(x => x.Error) is { } solo)
         {
@@ -397,6 +409,98 @@ public sealed class PronosticoCalculador(
         catch (Exception x) { log.LogWarning(x, "No se pudo mezclar el articulo {Articulo} en la corrida {CorridaId}.", r.Articulo, r.CorridaId); }
     }
 
+    // ---- Modelo propio (ADR-0239) ----
+
+    /// <summary>Como le fue al propio en un articulo.</summary>
+    /// <param name="Sigue">El mejor de los demas metodos y su error. Null si ninguno se pudo medir.</param>
+    private sealed record PropioDe(string Articulo, double? Error, decimal Vende, (string Id, double Error)? Sigue, bool Usado);
+
+    /// <summary>Los dos entrenamientos: sin ver los meses escondidos, para medirlo, y con todo, para predecir.</summary>
+    private sealed class Aprendido(PronosticoPropio.Entrenado ciego, PronosticoPropio.Entrenado todo, int proximoCiego, int proximo)
+    {
+        public readonly PronosticoPropio.Entrenado Ciego = ciego, Todo = todo;
+        public readonly int ProximoCiego = proximoCiego, Proximo = proximo;
+        public readonly List<PropioDe> De = [];
+
+        public PronosticoPropioResumen Resumen(PronosticoPropioModo modo, int total)
+        {
+            var medidos = De.Where(x => x.Error is not null && x.Vende > 0).ToList();
+            var peso = medidos.Sum(x => (double)x.Vende);
+            var comparados = De.Where(x => x.Error is not null && x.Sigue is not null).ToList();
+            var ganan = comparados.Where(x => x.Error < x.Sigue!.Value.Error).ToList();
+            var donde = ganan.OrderByDescending(x => x.Sigue!.Value.Error - x.Error!.Value).ThenBy(x => x.Articulo, StringComparer.Ordinal).Take(7)
+                .Select(x => new PronosticoPropioGana(x.Articulo, Math.Round(x.Error!.Value, 1), x.Sigue!.Value.Id, Math.Round(x.Sigue!.Value.Error, 1))).ToList();
+            return new(modo, Ciego.Articulos, Ciego.Meses, Ciego.Ejemplos, Ciego.Rondas, Ciego.Curva, Ciego.Importancia,
+                peso > 0 ? Math.Round(medidos.Sum(x => x.Error!.Value * (double)x.Vende) / peso, 1) : null, comparados.Count, ganan.Count, De.Count(x => x.Usado), donde, Ciego.NoAlcanza, total);
+        }
+
+        public string Lectura(PronosticoPropioModo modo)
+        {
+            if (Ciego.NoAlcanza is { } no) { return "Modelo propio: " + char.ToLowerInvariant(no[0]) + no[1..]; }
+            var r = Resumen(modo, 0);
+            var gana = $"acierta m\u00e1s que todos en {N(r.Gana)} de {N(r.Comparados)} art\u00edculos";
+            return modo == PronosticoPropioModo.Compite
+                ? $"El modelo propio aprendi\u00f3 de {N(r.Articulos)} art\u00edculos; {gana} y qued\u00f3 en uso en {N(r.Usa)}"
+                : $"El modelo propio aprendi\u00f3 de {N(r.Articulos)} art\u00edculos y {gana}. Solo observa: no se usa";
+        }
+    }
+
+    /// <summary>Entrena dos veces con los articulos que mas venden: sin los meses escondidos y con todo.</summary>
+    private async Task<Aprendido?> EntrenarAsync(List<(string Articulo, double[] Y)> series, PronosticoModelo m, DateOnly fin, Cuaderno b, Guid corridaId, CancellationToken ct)
+    {
+        var mas = series.OrderByDescending(x => PronosticoMezcla.Peso(x.Y)).ThenBy(x => x.Articulo, StringComparer.Ordinal).Take(PronosticoPropio.MaximoArticulos).Select(x => x.Y).ToList();
+        b.Anotar("ok", $"Entrenando el modelo propio con {N(mas.Count)} {(mas.Count == 1 ? "art\u00edculo" : "art\u00edculos")}, los que m\u00e1s venden");
+        await AvanceAsync(corridaId, b, ct);
+        var proximo = fin.Month % 12;
+        var proximoCiego = ((fin.Month - m.Oculto) % 12 + 12) % 12;
+        try
+        {
+            // Lo que se mide nunca vio los meses escondidos.
+            var ciego = await Task.Run(() => PronosticoPropio.Entrenar([.. mas.Where(y => y.Length > m.Oculto).Select(y => y[..^m.Oculto])], proximoCiego, m.Anios, ct), ct);
+            var todo = ciego.NoAlcanza is null ? await Task.Run(() => PronosticoPropio.Entrenar(mas, proximo, m.Anios, ct), ct) : ciego;
+            if (mas.Count < PronosticoPropio.PocosArticulos && ciego.NoAlcanza is null) { b.Anotar("av", $"El modelo propio aprendi\u00f3 de solo {N(mas.Count)} art\u00edculos: lo normal es que todav\u00eda no gane"); }
+            return new(ciego, todo, proximoCiego, proximo);
+        }
+        catch (OperationCanceledException) { throw; }
+        catch (Exception ex)
+        {
+            log.LogWarning(ex, "No se pudo entrenar el modelo propio en la corrida {CorridaId}.", corridaId);
+            b.Anotar("av", "El modelo propio no se pudo entrenar esta vez: los dem\u00e1s m\u00e9todos siguieron");
+            return null;
+        }
+    }
+
+    /// <summary>Mide el propio a ciegas en un articulo, lo anota con los demas y, si compite y acierta mas, lo deja en uso.</summary>
+    /// <param name="fijo">Una persona eligio un metodo para este articulo: se respeta.</param>
+    private PropioDe? Propio(PronosticoResultado r, PronosticoModelo m, Aprendido a, PronosticoPropioModo modo, bool fijo)
+    {
+        try
+        {
+            var y = PronosticoJson.Leer<double[]>(r.SerieJson) ?? [];
+            if (a.Todo.Predecir(y, PronosticoCalculo.Horizonte, a.Proximo) is not { } p) { return null; }
+            var corte = y.Length - m.Oculto;
+            var ciega = corte >= 12 ? a.Ciego.Predecir(y[..corte], m.Oculto, a.ProximoCiego) : null;
+            var error = ciega is null ? null : PronosticoCalculo.Error(y[corte..], ciega, y[..corte]);
+            var notas = PronosticoJson.Leer<List<PronosticoMetodoNota>>(r.MetodosJson) ?? [];
+            notas.RemoveAll(n => n.Id == PronosticoPropio.Id);
+            var sigue = notas.Where(n => n.Id != PronosticoMezcla.Id && n.Error is not null).MinBy(n => n.Error);
+            notas.Add(new(PronosticoPropio.Id, error is { } e ? Math.Round(e, 1) : null, $"Aprendi\u00f3 de {N(a.Todo.Articulos)} art\u00edculos", true, false));
+            r.MetodosJson = PronosticoJson.De(notas);
+            var usado = modo == PronosticoPropioModo.Compite && !fijo && error is { } x && r.Error is { } actual && Math.Round(x, 2) < actual;
+            if (usado)
+            {
+                Poner(r, PronosticoPropio.Id, null, error, p);
+                Ciegas(r, ciega);
+            }
+            return new(r.Articulo, error, r.Ultimos12, sigue is { Error: { } se } ? (sigue.Id, se) : null, usado);
+        }
+        catch (Exception x)
+        {
+            log.LogWarning(x, "El modelo propio no pudo con el articulo {Articulo} en la corrida {CorridaId}.", r.Articulo, r.CorridaId);
+            return null;
+        }
+    }
+
     /// <summary>El ultimo articulo calculado, con los que mas se acercaron a los meses escondidos.</summary>
     private static PronosticoMuestra? Muestra(Hecho[] hechos, int oculto)
     {
@@ -475,6 +579,7 @@ public sealed class PronosticoCalculador(
         private double _error, _peso;
         private decimal _ultimos, _proximos;
         public int Atencion;
+        public PronosticoPropioResumen? Propio;
 
         public void Historia(SortedDictionary<DateOnly, decimal> meses)
         {
@@ -491,7 +596,7 @@ public sealed class PronosticoCalculador(
             if (r.Error is { } e && r.Ultimos12 > 0) { _error += e * (double)r.Ultimos12; _peso += (double)r.Ultimos12; }
         }
 
-        public PronosticoResumen Resumen() => new(_peso > 0 ? Math.Round(_error / _peso, 1) : null, _ganan.Count == 0 ? null : _ganan.MaxBy(g => g.Value).Key, _ganan, _ultimos, _proximos, Atencion, fin, Redondo(_serie), Redondo(_futuro));
+        public PronosticoResumen Resumen() => new(_peso > 0 ? Math.Round(_error / _peso, 1) : null, _ganan.Count == 0 ? null : _ganan.MaxBy(g => g.Value).Key, _ganan, _ultimos, _proximos, Atencion, fin, Redondo(_serie), Redondo(_futuro), Propio);
     }
 
     /// <summary>Cuanto lleva cada metodo, con el mismo peso del error general.</summary>
@@ -506,6 +611,9 @@ public sealed class PronosticoCalculador(
             foreach (var x in c?.Metodos ?? []) { Uno(x.Id, x.Error, r.Ultimos12); }
             Termino(new(r.Articulo, r.Metodo, r.Error));
         }
+
+        /// <summary>Un metodo que no esta en el catalogo, como el modelo propio.</summary>
+        public void Otro(string id, double? error, decimal vende) => Uno(id, error, vende);
 
         public void SumarMezcla(PronosticoResultado r)
         {

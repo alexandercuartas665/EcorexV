@@ -65,7 +65,10 @@ public static class PronosticoMetodos
     /// <summary>La mezcla (ADR-0235): no es uno del catalogo, sale de ellos. La arma PronosticoMezcla.</summary>
     public static readonly PronosticoMetodo Mezcla = new(PronosticoMezcla.Id, "Mezcla de los mejores", "Mezcla", "Mezclan", "Prueba todos los m\u00e9todos en tres \u00e9pocas pasadas, se queda con los que menos se equivocaron, hasta 3, y los promedia. El que falle mucho m\u00e1s que el mejor no entra.", "Cualquier art\u00edculo: es lo que se usa si no dejas uno solo", "3 a\u00f1os, o que otros art\u00edculos los tengan", "Cu\u00e1les, art\u00edculo por art\u00edculo", PronosticoMezcla.Id, (_, _) => MetodoResultado.No("Se arma con los dem\u00e1s m\u00e9todos"));
 
-    public static PronosticoMetodo? De(string? id) => id is null ? null : id == PronosticoMezcla.Id ? Mezcla : PorId.GetValueOrDefault(id);
+    /// <summary>El modelo propio (ADR-0239): tampoco es uno del catalogo; aprende con todos los articulos a la vez.</summary>
+    public static readonly PronosticoMetodo Propio = new(PronosticoPropio.Id, "Modelo propio", "Propio", "Mezclan", "Aprende con todos los art\u00edculos de la empresa en qu\u00e9 casos el promedio de los m\u00e9todos conocidos se equivoca, y lo corrige. Solo usa los datos de esta empresa.", "Muchos art\u00edculos con varios a\u00f1os de historia", "3 a\u00f1os en por lo menos 50 art\u00edculos", "Cu\u00e1ntas rondas de correcci\u00f3n aprende: para cuando deja de mejorar", "prop", (_, _) => MetodoResultado.No("Se entrena con todos los art\u00edculos a la vez"));
+
+    public static PronosticoMetodo? De(string? id) => id switch { null => null, PronosticoMezcla.Id => Mezcla, PronosticoPropio.Id => Propio, _ => PorId.GetValueOrDefault(id) };
 
     /// <summary>De una lista cualquiera, los que existen, en el orden del catalogo.</summary>
     public static List<string> Validos(IEnumerable<string>? ids)

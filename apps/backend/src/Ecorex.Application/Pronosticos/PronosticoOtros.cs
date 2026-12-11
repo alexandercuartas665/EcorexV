@@ -19,6 +19,8 @@ public sealed record PronosticoOpciones
     public int QuietoDias { get; init; } = 180;
     /// <summary>Ropa: lo que separa la referencia de la talla en el codigo del articulo ("CAMISA-01/M").</summary>
     public string Separador { get; init; } = "/";
+    /// <summary>El modelo propio (ADR-0239): compite, solo observa o esta apagado. Observa desde el comienzo (nota 16).</summary>
+    public PronosticoPropioModo Propio { get; init; } = PronosticoPropioModo.Observa;
 
     public static PronosticoOpciones Ejemplo(PronosticoTipo t) => t switch
     {
@@ -45,8 +47,20 @@ public sealed record PronosticoOpciones
         if (t == PronosticoTipo.Ropa && RebajarDias is < 7 or > 730) { return "Los d\u00edas para rebajar van de 7 a 730."; }
         if (t == PronosticoTipo.Ropa && (Separador ?? "").Trim().Length is < 1 or > 3) { return "Escribe lo que separa la referencia de la talla, por ejemplo /."; }
         if (t == PronosticoTipo.Ferreteria && QuietoDias is < 7 or > 730) { return "Los d\u00edas sin movimiento van de 7 a 730."; }
+        if (!Enum.IsDefined(Propio)) { return "Elige si el modelo propio compite, solo observa o est\u00e1 apagado."; }
         return null;
     }
+}
+
+/// <summary>Que hace el modelo propio con lo que aprende.</summary>
+public enum PronosticoPropioModo
+{
+    /// <summary>No se entrena.</summary>
+    Apagado = 0,
+    /// <summary>Se entrena y se compara, pero no se usa.</summary>
+    Observa = 1,
+    /// <summary>Se usa en los articulos donde acierta mas que lo que habia.</summary>
+    Compite = 2
 }
 
 public static class PronosticoTipos

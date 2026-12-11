@@ -103,7 +103,21 @@ public sealed record PronosticoMuestraLinea(string Id, double[] P);
 /// <param name="Ganan">En cuantos articulos se usa cada metodo, en la mezcla o solo.</param>
 /// <param name="Atencion">Cuantos articulos piden atencion segun las reglas del modelo.</param>
 /// <param name="Serie">Los ultimos 24 meses de todos los articulos juntos.</param>
-public sealed record PronosticoResumen(double? Error, string? Lider, IReadOnlyDictionary<string, int> Ganan, decimal Ultimos12, decimal Proximos12, int? Atencion, DateOnly Hasta, double[] Serie, double[] Futuro);
+public sealed record PronosticoResumen(double? Error, string? Lider, IReadOnlyDictionary<string, int> Ganan, decimal Ultimos12, decimal Proximos12, int? Atencion, DateOnly Hasta, double[] Serie, double[] Futuro, PronosticoPropioResumen? Propio = null);
+
+/// <summary>Lo que aprendio el modelo propio en una corrida y como le fue contra los demas (ADR-0239).</summary>
+/// <param name="Curva">Error en el examen interno al empezar y despues de cada ronda.</param>
+/// <param name="Error">De cada 100, en cuantas se equivoco a ciegas, con el mismo peso del error general. Null si no se pudo medir.</param>
+/// <param name="Comparados">Articulos donde se pudo comparar con los demas metodos.</param>
+/// <param name="Gana">Donde se equivoco menos que todos los demas metodos.</param>
+/// <param name="Usa">Donde quedo en uso: solo si compite y acierta mas que lo que habia.</param>
+/// <param name="NoAlcanza">Por que no pudo entrenar. Null si entreno.</param>
+/// <param name="Total">Articulos con pronostico en la corrida.</param>
+public sealed record PronosticoPropioResumen(PronosticoPropioModo Modo, int Articulos, int Meses, int Ejemplos, int Rondas, double[] Curva, IReadOnlyList<PronosticoSenal> Importancia,
+    double? Error, int Comparados, int Gana, int Usa, IReadOnlyList<PronosticoPropioGana> Donde, string? NoAlcanza, int Total);
+
+/// <summary>Un articulo donde el propio acerto mas que todos: con cuanto y quien le sigue.</summary>
+public sealed record PronosticoPropioGana(string Articulo, double Error, string Sigue, double ErrorSigue);
 
 /// <summary>Un articulo en la tabla de resultados.</summary>
 public sealed class PronosticoFila
@@ -400,6 +414,8 @@ public interface IPronosticoService
     Task<PronosticoRespuesta> GuardarAsync(PronosticoModeloEdit m, CancellationToken ct = default);
     Task<PronosticoRespuesta> EliminarAsync(Guid id, Guid actor, CancellationToken ct = default);
     Task<PronosticoRespuesta> ProgramarAsync(Guid id, PronosticoHorario? horario, bool esperarCarga, Guid? avisarA, CancellationToken ct = default);
+    /// <summary>Si el modelo propio compite, solo observa o esta apagado (ADR-0239). Cuenta desde el proximo calculo.</summary>
+    Task<PronosticoRespuesta> PropioAsync(Guid id, PronosticoPropioModo modo, CancellationToken ct = default);
     /// <summary>Personas a las que se puede avisar.</summary>
     Task<IReadOnlyList<PronosticoOpcion>> PersonasAsync(CancellationToken ct = default);
 

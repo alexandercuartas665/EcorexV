@@ -303,7 +303,8 @@ public sealed class PronosticoTests_Postgres(PostgresTenantIsolationFixture fixt
         Assert.Equal(Fin, libro.Meses[^1].Mes);
         Assert.Equal((7m, 400m), (libro.Envios.Single().Vendido, libro.Envios.Single().Cantidad));
         Assert.Equal(["A", "B", "C"], libro.Calor.Select(y => y.Articulo));
-        Assert.Equal(["mez", "mm", "ses"], libro.Metodos.Select(y => y.Id).Order());
+        // El propio solo observa por defecto: se mide con los demas.
+        Assert.Equal(["mez", "mm", "prop", "ses"], libro.Metodos.Select(y => y.Id).Order());
 
         // La prueba con el anio pasado: A pierde ventas comprando como antes, y con el pronostico casi nada.
         var prueba = (await EnAsync(tenant, s => s.ProbarAsync(id)))!;
@@ -579,6 +580,39 @@ public sealed class PronosticoTests_Postgres(PostgresTenantIsolationFixture fixt
     private static PronosticoMetodo Metodo(string id, Func<double[], int, MetodoResultado> f) => PronosticoMetodos.De(id)! with { Calcular = f };
 
     /// <summary>Los ultimos meses completos de un articulo.</summary>
+    [Fact]
+    public async Task El_modelo_propio_aprende_con_todos_y_solo_se_usa_donde_acierta_mas()
+    {
+        // 60 articulos inventados de 4 anios: diciembre vende el doble y cada uno tiene su nivel.
+        var r = new Random(11);
+        var (tenant, hist) = await HistoricoAsync(Enumerable.Range(0, 60).SelectMany(a =>
+        {
+            var nivel = 30 + r.Next(150);
+            return Meses($"ART-{a:00}", 48, i => (int)Math.Round(nivel * (Fin.AddMonths(i - 47).Month == 12 ? 2 : 1) * (0.8 + r.NextDouble() * 0.4)));
+        }).ToList());
+        var compite = await ModeloAsync(tenant, hist, e => { e.Metodos = ["mm", "ses", "sn"]; e.Opciones = new() { Propio = PronosticoPropioModo.Compite }; });
+        var c = await CalcularAsync(tenant, compite);
+        var p = c.Resumen!.Propio!;
+        Assert.Null(p.NoAlcanza);
+        Assert.Equal((PronosticoPropioModo.Compite, 60, 60), (p.Modo, p.Articulos, p.Total));
+        Assert.Equal(81, p.Curva.Length);
+        Assert.True(p.Comparados > 0 && p.Gana <= p.Comparados && p.Usa <= p.Gana + p.Comparados);
+        Assert.NotNull(p.Error);
+        var t = (await EnAsync(tenant, s => s.TablaAsync(compite)))!;
+        Assert.Equal(p.Usa, t.Filas.Count(f => f.Metodo == PronosticoPropio.Id));
+        var (corrida, _, avance) = (await EnAsync(tenant, s => s.CorridaAsync(c.Id)))!.Value;
+        Assert.Contains(avance!.Carriles, x => x.Id == PronosticoPropio.Id && x.Error is not null);
+        Assert.Contains("modelo propio", string.Join(" ", (await EnAsync(tenant, s => s.CorridaAsync(corrida.Id)))!.Value.Bitacora.Select(b => b.Texto)), StringComparison.OrdinalIgnoreCase);
+
+        // Apagado: no se entrena, no se anota y no compite.
+        Assert.True((await EnAsync(tenant, s => s.PropioAsync(compite, PronosticoPropioModo.Apagado))).Ok);
+        Assert.Equal(PronosticoPropioModo.Apagado, (await EnAsync(tenant, s => s.ObtenerAsync(compite)))!.Opciones.Propio);
+        var c2 = await CalcularAsync(tenant, compite);
+        Assert.Null(c2.Resumen!.Propio);
+        Assert.DoesNotContain((await EnAsync(tenant, s => s.TablaAsync(compite)))!.Filas, f => f.Metodo == PronosticoPropio.Id);
+        Assert.False((await EnAsync(tenant, s => s.PropioAsync(compite, (PronosticoPropioModo)9))).Ok);
+    }
+
     private static IEnumerable<HistoricoMes> Meses(string articulo, int cuantos, Func<int, int> cantidad)
         => Enumerable.Range(0, cuantos).Select(i => new HistoricoMes { Articulo = articulo, Mes = Fin.AddMonths(i - cuantos + 1), Cantidad = cantidad(i) });
 

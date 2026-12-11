@@ -31,7 +31,8 @@ public sealed partial class PronosticoService(IApplicationDbContext db, ITenantC
             m.Id, m.Nombre, m.Tipo, m.HistoricoId, nombres.GetValueOrDefault(m.HistoricoId), m.ExistenciaId, m.ExistenciaId is { } e ? nombres.GetValueOrDefault(e) : null,
             PronosticoMetodos.Validos(m.Metodos.Split(',')), m.Anios, m.Oculto, m.Articulos, m.ComprarYaDias is not null, m.PedirProntoDias is not null, m.SobraDias, m.DiasEntrega,
             PronosticoHorario.De(m.Cron), m.ProximaAt, m.EsperarCarga, m.AvisarA,
-            corridas.FirstOrDefault(c => c.Id == m.CorridaVigenteId), corridas.Where(c => c.ModeloId == m.Id).MaxBy(c => c.Numero)) { Opciones = PronosticoOpciones.De(m.Tipo, m.OpcionesJson) }).ToList();
+            corridas.FirstOrDefault(c => c.Id == m.CorridaVigenteId), corridas.Where(c => c.ModeloId == m.Id).MaxBy(c => c.Numero))
+        { Opciones = PronosticoOpciones.De(m.Tipo, m.OpcionesJson) }).ToList();
     }
 
     public async Task<PronosticoRespuesta> GuardarAsync(PronosticoModeloEdit e, CancellationToken ct = default)
@@ -71,6 +72,15 @@ public sealed partial class PronosticoService(IApplicationDbContext db, ITenantC
         await HorarioAsync(m, e.Horario, e.EsperarCarga, e.AvisarA, ct);
         await db.SaveChangesAsync(ct);
         return PronosticoRespuesta.Bien(m.Id);
+    }
+
+    public async Task<PronosticoRespuesta> PropioAsync(Guid id, PronosticoPropioModo modo, CancellationToken ct = default)
+    {
+        if (!Enum.IsDefined(modo)) { return PronosticoRespuesta.Mal("Elige si el modelo propio compite, solo observa o est\u00e1 apagado."); }
+        if (await db.PronosticoModelos.FirstOrDefaultAsync(x => x.Id == id, ct) is not { } m) { return PronosticoRespuesta.Mal("Ese modelo ya no existe."); }
+        m.OpcionesJson = (PronosticoOpciones.De(m.Tipo, m.OpcionesJson) with { Propio = modo }).Json();
+        await db.SaveChangesAsync(ct);
+        return PronosticoRespuesta.Bien(id);
     }
 
     public async Task<PronosticoRespuesta> ProgramarAsync(Guid id, PronosticoHorario? horario, bool esperarCarga, Guid? avisarA, CancellationToken ct = default)

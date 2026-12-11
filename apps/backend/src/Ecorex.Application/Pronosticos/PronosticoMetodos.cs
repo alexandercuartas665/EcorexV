@@ -62,7 +62,10 @@ public static class PronosticoMetodos
     /// <summary>Los que promedia el combinado.</summary>
     private static readonly string[] Conocidos = ["mm", "ses", "holt", "hw", "cro", "sn", "reg"];
 
-    public static PronosticoMetodo? De(string? id) => id is not null && PorId.TryGetValue(id, out var m) ? m : null;
+    /// <summary>La mezcla (ADR-0235): no es uno del catalogo, sale de ellos. La arma PronosticoMezcla.</summary>
+    public static readonly PronosticoMetodo Mezcla = new(PronosticoMezcla.Id, "Mezcla de los 3 mejores", "Mezcla", "Mezclan", "Prueba todos los m\u00e9todos en tres \u00e9pocas pasadas, se queda con los 3 que menos se equivocaron y los promedia.", "Cualquier art\u00edculo: es lo que se usa si no dejas uno solo", "3 a\u00f1os, o que otros art\u00edculos los tengan", "Cu\u00e1les tres, art\u00edculo por art\u00edculo", PronosticoMezcla.Id, (_, _) => MetodoResultado.No("Se arma con los dem\u00e1s m\u00e9todos"));
+
+    public static PronosticoMetodo? De(string? id) => id is null ? null : id == PronosticoMezcla.Id ? Mezcla : PorId.GetValueOrDefault(id);
 
     /// <summary>De una lista cualquiera, los que existen, en el orden del catalogo.</summary>
     public static List<string> Validos(IEnumerable<string>? ids)

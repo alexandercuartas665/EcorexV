@@ -79,6 +79,8 @@
         }
     }
 
+    @if (_tab != "modelos" && _lista?.FirstOrDefault(m => m.Calculando) is { } va) { <PronosticoPastilla Modelo="va" /> }
+
     @if (_nuevo && _r is not null) { <ModeloAsistente Runner="_r" OnCerrar="() => _nuevo = false" OnGuardado="Creado" /> }
     @if (_corrida is { } cid && _r is not null) { <CorridaDlg @key="cid" Runner="_r" CorridaId="cid" PuedeRepetir="_editar" OnCerrar="CerrarCorridaAsync" /> }
 </div>
@@ -98,7 +100,7 @@
     private (string, string) Titulo => _tab switch
     {
         "corridas" => ("Corridas", "Cada vez que un modelo se calcula queda aqu\u00ed, con lo que tard\u00f3 y lo que fall\u00f3."),
-        "metodos" => ("M\u00e9todos", $"{PronosticoMetodos.Todos.Count} formas de calcular un pron\u00f3stico. Cada art\u00edculo se queda con la que menos se equivoca."),
+        "metodos" => ("M\u00e9todos", $"{PronosticoMetodos.Todos.Count} formas de calcular un pron\u00f3stico. Cada art\u00edculo mezcla las 3 que menos se equivocan."),
         _ => ("Modelos de pron\u00f3stico", "Cada tarjeta es un modelo: qu\u00e9 se predice, con qu\u00e9 datos y con cu\u00e1les m\u00e9todos.")
     };
 
@@ -187,7 +189,7 @@
                     <p class="muted" style="margin:18px 0;">@(m.Calculando ? "Los resultados aparecen al terminar." : "Todav\u00eda no se ha calculado.")</p>
                 }
                 <div class="pm-f">
-                    @if (r?.Lider is { } l && v is not null) { <ModeloMetodo Id="@l" /><span class="muted">gana en @PronosticoFmt.N(r.Ganan[l]) de @PronosticoFmt.N(v.Listos)</span> }
+                    @if (r?.Lider is { } l && v is not null) { <ModeloMetodo Id="@l" /><span class="muted">ayuda en @PronosticoFmt.N(r.Ganan[l]) de @PronosticoFmt.N(v.Listos)</span> }
                     <span class="cd-spacer"></span><span class="pm-go">Abrir @MttoSvg.I("chevr", 14)</span>
                 </div>
             </div>

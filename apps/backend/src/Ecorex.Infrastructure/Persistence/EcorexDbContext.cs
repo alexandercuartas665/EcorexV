@@ -427,6 +427,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<PronosticoCorrida> PronosticoCorridas => Set<PronosticoCorrida>();
     public DbSet<PronosticoResultado> PronosticoResultados => Set<PronosticoResultado>();
     public DbSet<PronosticoCampoValor> PronosticoCampoValores => Set<PronosticoCampoValor>();
+    public DbSet<PronosticoEleccion> PronosticoElecciones => Set<PronosticoEleccion>();
     public DbSet<CursoPregunta> CursoPreguntas => Set<CursoPregunta>();
     public DbSet<CursoIntento> CursoIntentos => Set<CursoIntento>();
     // ADR-0217: modulo Marketing - Estudio de contenido.
@@ -4588,6 +4589,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Detalle).HasMaxLength(1000);
             b.Property(x => x.ResumenJson).HasColumnType(jsonColumnType);
             b.Property(x => x.BitacoraJson).HasColumnType(jsonColumnType);
+            b.Property(x => x.AvanceJson).HasColumnType(jsonColumnType);
             b.HasIndex(x => new { x.TenantId, x.Numero }).IsUnique();
             b.HasIndex(x => new { x.ModeloId, x.CreatedAt });
             b.HasIndex(x => x.Estado);
@@ -4599,6 +4601,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Articulo).HasMaxLength(120);
             b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(20);
             b.Property(x => x.Metodo).HasMaxLength(20);
+            b.Property(x => x.Mezcla).HasMaxLength(80);
             b.Property(x => x.SerieJson).HasColumnType(jsonColumnType).IsRequired();
             b.Property(x => x.PronosticoJson).HasColumnType(jsonColumnType).IsRequired();
             b.Property(x => x.MetodosJson).HasColumnType(jsonColumnType).IsRequired();
@@ -4614,6 +4617,14 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Articulo).HasMaxLength(120);
             b.Property(x => x.Campo).HasMaxLength(80);
             b.Property(x => x.Valor).HasMaxLength(500).IsRequired();
+            b.HasOne<PronosticoModelo>().WithMany().HasForeignKey(x => x.ModeloId).OnDelete(DeleteBehavior.Cascade);
+        });
+        // ADR-0235: el metodo que alguien dejo fijo en un articulo.
+        modelBuilder.Entity<PronosticoEleccion>(b =>
+        {
+            b.HasKey(x => new { x.ModeloId, x.Articulo });
+            b.Property(x => x.Articulo).HasMaxLength(120);
+            b.Property(x => x.Metodo).HasMaxLength(20).IsRequired();
             b.HasOne<PronosticoModelo>().WithMany().HasForeignKey(x => x.ModeloId).OnDelete(DeleteBehavior.Cascade);
         });
         // ADR-0217: Marketing - Estudio de contenido. Pieza = agregado (borrado logico + Version); sus medios

@@ -4,7 +4,8 @@ namespace Ecorex.Application.Pronosticos;
 /// <param name="Error">De cada 100 unidades reales, en cuantas se equivoco en los meses escondidos. Null si no se pudo medir.</param>
 /// <param name="Nota">Como quedo ajustado o, si no dio resultado, por que.</param>
 /// <param name="Fallo">No es que no aplique: se rompio al calcular.</param>
-public sealed record MetodoMedido(string Id, double[]? P, double? Error, string Nota, bool Fallo);
+/// <param name="Ciegas">Lo que dijo de los meses escondidos.</param>
+public sealed record MetodoMedido(string Id, double[]? P, double? Error, string Nota, bool Fallo, double[]? Ciegas = null);
 
 /// <summary>El pronostico de un articulo.</summary>
 /// <param name="Metodo">El metodo que se uso. Null si ninguno pudo: el articulo queda sin pronostico, nunca en cero.</param>
@@ -28,18 +29,16 @@ public static class PronosticoCalculo
     /// <param name="oculto">Cuantos meses se esconden para medir.</param>
     public static ArticuloCalculado Calcular(double[] y, IReadOnlyList<PronosticoMetodo> metodos, int anios, int oculto, int horizonte = Horizonte)
     {
-        var aprende = anios * 12;
         var corte = y.Length - oculto;
-        var entreno = corte >= MinimoParaAprender ? y[Math.Max(0, corte - aprende)..corte] : null;
-        var todo = y[Math.Max(0, y.Length - aprende)..];
+        var entreno = corte > 0 ? Entreno(y[..corte], anios) : null;
+        var todo = y[Math.Max(0, y.Length - anios * 12)..];
 
         var medidos = new List<MetodoMedido>(metodos.Count);
         foreach (var m in metodos)
         {
             var (p, nota, fallo) = Intentar(m, todo, horizonte);
-            double? error = null;
-            if (p is not null && entreno is not null && Intentar(m, entreno, oculto).P is { } ciegas) { error = Error(y[corte..], ciegas, entreno); }
-            medidos.Add(new(m.Id, p, error, nota, fallo));
+            var ciegas = p is not null && entreno is not null ? Intentar(m, entreno, oculto).P : null;
+            medidos.Add(new(m.Id, p, ciegas is null ? null : Error(y[corte..], ciegas, entreno), nota, fallo, ciegas));
         }
 
         // El de menor error; si ninguno se pudo medir, el primero que pudo predecir (el catalogo va de sencillo a complejo).
@@ -52,8 +51,12 @@ public static class PronosticoCalculo
         return new ArticuloCalculado(mejor?.Id, mejor?.P, mejor?.Error, medidos, aviso);
     }
 
+    /// <summary>Con que meses aprende un metodo: los ultimos anios de lo que se puede ver. Null si son muy pocos.</summary>
+    /// <param name="visto">La historia ya recortada en el corte: lo escondido no llega hasta aqui.</param>
+    public static double[]? Entreno(double[] visto, int anios) => visto.Length < MinimoParaAprender ? null : visto[Math.Max(0, visto.Length - anios * 12)..];
+
     /// <summary>Corre un metodo sin dejar que un problema suyo tumbe a los demas.</summary>
-    private static (double[]? P, string Nota, bool Fallo) Intentar(PronosticoMetodo m, double[] y, int h)
+    internal static (double[]? P, string Nota, bool Fallo) Intentar(PronosticoMetodo m, double[] y, int h)
     {
         try
         {

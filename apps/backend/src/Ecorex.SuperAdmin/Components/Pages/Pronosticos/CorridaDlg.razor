@@ -59,7 +59,7 @@
     /// <summary>true si se volvio a calcular.</summary>
     [Parameter] public EventCallback<bool> OnCerrar { get; set; }
 
-    private static readonly string[] Pasos = ["Leer los datos", "Calcular y comparar", "Guardar los resultados"];
+    private static readonly string[] Pasos = ["Leer los datos", "Calcular y comparar", "Mezclar y guardar"];
     private PronosticoCorridaDto? _c;
     private IReadOnlyList<PronosticoRenglon> _bita = [];
     private string? _error;
@@ -67,7 +67,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        if (await Runner.En<IPronosticoService, (PronosticoCorridaDto, IReadOnlyList<PronosticoRenglon>)?>(s => s.CorridaAsync(CorridaId)) is { } x) { (_c, _bita) = x; }
+        if (await Runner.En<IPronosticoService, (PronosticoCorridaDto, IReadOnlyList<PronosticoRenglon>, PronosticoAvance?)?>(s => s.CorridaAsync(CorridaId)) is { } x) { (_c, _bita, _) = x; }
         _leido = true;
     }
 

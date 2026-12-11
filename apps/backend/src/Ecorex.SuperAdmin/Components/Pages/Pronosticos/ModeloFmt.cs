@@ -79,6 +79,9 @@ public static class ModeloFmt
             : $"repeating-linear-gradient({(m.Id is "tsb" or "sari" ? "45deg" : "135deg")},{c} 0 3px,color-mix(in srgb,{c} 35%,var(--surface)) 3px 6px)";
     }
 
+    /// <summary>La linea de una variante va a rayas, para no confundirla con su pariente.</summary>
+    public static string? Raya(string? id) => PronosticoMetodos.De(id) is not { } m || m.Color == m.Id ? null : m.Id is "tsb" or "sari" ? "2 5" : "8 5";
+
     public static string Corto(string? id) => PronosticoMetodos.De(id)?.Corto ?? "";
 
     // ---- Dibujos ----

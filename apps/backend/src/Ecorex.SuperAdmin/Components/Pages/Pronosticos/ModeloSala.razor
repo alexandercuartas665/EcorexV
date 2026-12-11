@@ -1,0 +1,196 @@
+@* Sala de calculo (ADR-0235): la carrera de metodos, como piensa cada uno, los articulos y la bitacora. Sigue en segundo plano. *@
+@using Ecorex.Application.Pronosticos
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@inject IJSRuntime Js
+
+<div class="sala @(Corre ? "run" : "")" @ref="_sala">
+    <section class="sala-top">
+        @if (C is not null)
+        {
+            <div class="aro"><svg viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="38" class="bgc" /><circle cx="46" cy="46" r="38" class="fgc" transform="rotate(-90 46 46)" stroke-dasharray="238.8" style="stroke-dashoffset:@ModeloFmt.D(238.8 * (1 - Avanza / 100d))" /></svg><b>@Avanza%</b></div>
+        }
+        <div class="sala-t">
+            <h3>@Titulo.H</h3>
+            <p>@Titulo.P</p>
+        </div>
+        <span class="cd-spacer"></span>
+        @if (Corre)
+        {
+            <a class="mt-btn mt-btn-sm" href="/pronosticos/modelos">@MttoSvg.I("layers")Seguir en segundo plano</a>
+            @if (PuedeEditar) { <button type="button" class="mt-btn mt-btn-sm" @onclick="() => OnCancelar.InvokeAsync(C!.Id)">Cancelar</button> }
+        }
+        else
+        {
+            @if (PuedeEditar) { <button type="button" class="mt-btn mt-btn-sm" @onclick="OnCalcular">@MttoSvg.I("repeat")@(C is null ? "Calcular" : "Volver a calcular")</button> }
+            @if (Modelo.Vigente is not null) { <button type="button" class="mt-btn mt-btn-primary mt-btn-sm" @onclick="OnCiegas">@MttoSvg.I("eye")Ver la simulaci&oacute;n a ciegas</button> }
+        }
+    </section>
+
+    <div class="sala-g">
+        <section class="caja-s">
+            <div class="cs-h"><h4>Carrera de m&eacute;todos</h4><span class="muted">Gana el de menor error. Toca uno para ver c&oacute;mo piensa.</span></div>
+            @{ var mx = Math.Max(1, _carrera.Where(x => !x.Poco).Max(x => x.Error) ?? 1); }
+            <div class="carrera" style="height:@((_verM ? _carrera.Count : Math.Min(Visibles, _carrera.Count)) * 54)px">
+                @foreach (var f in _carrera.OrderBy(x => x.Id, StringComparer.Ordinal))
+                {
+                    var i = _carrera.IndexOf(f);
+                    <button type="button" @key="f.Id" class="lane @(i == 0 && f.Error is not null ? "lider" : "")" data-k="@f.Id" style="--c:@ModeloFmt.Color(f.Id);--b:@ModeloFmt.Fondo(f.Id);--av:@Avanza%;transform:translateY(@(i * 54)px)" tabindex="@(!_verM && i >= Visibles ? "-1" : "0")" @onclick="() => VerAsync(f.Id)">
+                        <span class="pos">@(i + 1)</span>
+                        <span class="ln"><b>@ModeloFmt.Corto(f.Id)</b><small>@f.Nota</small></span>
+                        <span class="lb"><i style="width:@PronosticoFmt.Pct((long)(Math.Min(f.Error ?? 0, mx) * 100), (long)(mx * 100))%"></i></span>
+                        <span class="le">@if (f.Error is { } e) { @(Pct(e)) } else { <span class="muted">-</span> }</span>
+                    </button>
+                }
+            </div>
+            @if (_carrera.Count > Visibles) { <button type="button" class="cd-link" style="margin-top:10px;" @onclick="() => _verM = !_verM">@(_verM ? "Ver solo los mejores" : $"Ver los {_carrera.Count} m\u00e9todos")</button> }
+        </section>
+        <div class="col">
+            <section class="caja-s"><div class="ex" @ref="_piensa"></div></section>
+            @if (Corre && Avance?.Muestra is { } mu)
+            {
+                <section class="caja-s"><div class="cs-h"><h4>@mu.Articulo</h4><span class="muted">Los que m&aacute;s se acercaron a los meses escondidos</span></div><div @ref="_muestra" style="min-height:210px"></div></section>
+            }
+        </div>
+    </div>
+
+    <div class="sala-g2">
+        <section class="caja-s">
+            <div class="cs-h"><h4>Art&iacute;culos</h4><span class="muted">@(Corre ? "Los \u00faltimos que terminaron" : $"Cada uno mezcla sus 3 mejores m\u00e9todos{(Modelo.Vigente?.Listos > Mosaico ? $". Los {Mosaico} que m\u00e1s venden" : "")}")</span></div>
+            @if (_mosaico.Count == 0) { <div class="muted">@(Corre ? "Esperando el primer resultado" : "Todav\u00eda no hay resultados.")</div> }
+            <div class="mosaico">
+                @foreach (var x in _mosaico)
+                {
+                    <button type="button" @key="x.Articulo" class="mo-c" style="--c:@ModeloFmt.Color(x.Color)" title="@x.Articulo" disabled="@Corre" @onclick="() => OnArticulo.InvokeAsync(x.Articulo)"><span>@x.Articulo</span><small>@x.Nota</small></button>
+                }
+            </div>
+        </section>
+        <section class="caja-s">
+            <div class="cs-h"><h4>Bit&aacute;cora</h4></div>
+            @if (Bitacora.Count == 0) { <div class="muted">Esperando el primer resultado</div> }
+            else { <ModeloBitacora Renglones="Bitacora" /> }
+        </section>
+    </div>
+
+    @if (Corridas.Count > 0)
+    {
+        <section class="caja-s"><div class="cs-h"><h4>Corridas</h4></div><ModeloCorridas Corridas="Corridas" OnVer="c => OnCorrida.InvokeAsync(c.Id)" /></section>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PronosticoModeloDto Modelo { get; set; } = default!;
+    [Parameter, EditorRequired] public IReadOnlyList<ModeloFila> Filas { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlyList<PronosticoCorridaDto> Corridas { get; set; } = [];
+    [Parameter] public IReadOnlyList<PronosticoRenglon> Bitacora { get; set; } = [];
+    [Parameter] public PronosticoAvance? Avance { get; set; }
+    [Parameter] public bool PuedeEditar { get; set; }
+    [Parameter] public EventCallback OnCalcular { get; set; }
+    [Parameter] public EventCallback<Guid> OnCancelar { get; set; }
+    [Parameter] public EventCallback OnCiegas { get; set; }
+    [Parameter] public EventCallback<string> OnArticulo { get; set; }
+    [Parameter] public EventCallback<Guid> OnCorrida { get; set; }
+
+    private const int Visibles = 9, Mosaico = 60;
+
+    private sealed record Carril(string Id, double? Error, bool Poco, string Nota);
+    private sealed record Celda(string Articulo, string? Color, string Nota);
+
+    private List<Carril> _carrera = [];
+    private List<Celda> _mosaico = [];
+    private bool _verM, _corria;
+    private Guid? _confeti;
+    private ElementReference _sala, _piensa, _muestra;
+    private string? _muestraHecha;
+    private bool _muestraVista;
+
+    /// <summary>La ultima corrida.</summary>
+    private PronosticoCorridaDto? C => Corridas.Count > 0 ? Corridas[0] : null;
+    private bool Corre => C is { Activa: true };
+    private int Avanza => C is not { } c ? 0 : !c.Activa ? (c.Termino ? 100 : Pasado(c)) : c.Paso >= 2 ? 99 : Math.Min(95, Pasado(c));
+    private static int Pasado(PronosticoCorridaDto c) => c.Total == 0 ? 0 : (int)Math.Floor(c.Hechos * 100d / c.Total);
+
+    protected override void OnParametersSet()
+    {
+        var total = C?.Termino == true ? C.Listos : C?.Hechos ?? 0;
+        var va = Avance?.Carriles.ToDictionary(x => x.Id) ?? [];
+        // Con una corrida vieja no hay carrera guardada: se ven los metodos del modelo, sin nota.
+        var ids = new[] { PronosticoMezcla.Id }.Concat(Corre || va.Count == 0 ? Modelo.Metodos : va.Keys.Where(k => k != PronosticoMezcla.Id));
+        _carrera = ids.Select(id =>
+            {
+                var x = va.GetValueOrDefault(id);
+                var n = x?.Aplica ?? 0;
+                var poco = total > 0 && n < total * 0.5;
+                var nota = va.Count == 0 && !Corre ? "" : id == PronosticoMezcla.Id && n == 0 ? (Corre ? "Espera a los dem\u00e1s" : "No se pudo medir")
+                    : Corre ? $"{PronosticoFmt.N(n)} de {PronosticoFmt.N(C!.Total)}" : n == 0 ? "No aplica en estos datos" : poco ? $"Solo aplica en {PronosticoFmt.N(n)}" : n < total ? $"Listo, aplica en {PronosticoFmt.N(n)}" : "Listo";
+                return new Carril(id, x?.Error, poco, nota);
+            })
+            .OrderBy(x => x.Error is null).ThenBy(x => x.Poco).ThenBy(x => x.Error).ToList();
+
+        _mosaico = Corre
+            ? (Avance?.Ultimos ?? []).DistinctBy(x => x.Articulo).Select(x => new Celda(x.Articulo, x.Metodo, x.Metodo is null ? "Sin pron\u00f3stico" : $"{ModeloFmt.Corto(x.Metodo)}{Coma(x.Error)}")).ToList()
+            : Filas.Select(f => f.F).Where(f => f.Metodo is not null).OrderByDescending(f => f.Ultimos12).Take(Mosaico)
+                .Select(f => new Celda(f.Articulo, f.Mezcla.Count > 0 ? f.Mezcla[0] : f.Metodo, (f.Mezcla.Count > 0 ? $"{ModeloFmt.Corto(f.Mezcla[0])} +{f.Mezcla.Count - 1}" : ModeloFmt.Corto(f.Metodo)) + Coma(f.Error))).ToList();
+
+        if (_corria && C is { Termino: true } c) { _confeti = c.Id; }
+        _corria = Corre;
+    }
+
+    private static string Coma(double? e) => e is null ? "" : ", " + ModeloFmt.Error(e);
+    private static string Pct(double e) => e > 999 ? "+999%" : e.ToString("0.#", PronosticoFmt.Co) + "%";
+
+    private (string H, string P) Titulo
+    {
+        get
+        {
+            if (C is not { } c) { return ("Todav\u00eda no se ha calculado", $"Prueba {Modelo.Metodos.Count} m\u00e9todos con cada art\u00edculo y mezcla los 3 mejores."); }
+            if (c.Estado == PronosticoCorridaEstado.EnCola) { return ("Espera su turno", "Empieza en unos segundos. Puedes seguir trabajando."); }
+            if (c.Activa)
+            {
+                var van = c.IniciadaAt is { } i ? Math.Max(0, (DateTimeOffset.UtcNow - i).TotalSeconds) : 0;
+                var faltan = c.Hechos > 0 && c.Paso < 2 ? van / c.Hechos * (c.Total - c.Hechos) : 0;
+                return c.Paso >= 2 ? ("Mezclando los 3 mejores de cada art\u00edculo", $"Ya casi. Van {Seg(van)}.")
+                    : c.Total == 0 ? ("Leyendo las ventas", "Puedes seguir trabajando.")
+                    : ($"Calculando {PronosticoFmt.N(c.Total)} {(c.Total == 1 ? "art\u00edculo" : "art\u00edculos")} con {Modelo.Metodos.Count} m\u00e9todos", $"{PronosticoFmt.N(c.Hechos)} de {PronosticoFmt.N(c.Total)} listos. Van {Seg(van)}{(faltan >= 1 ? $", faltan unos {Seg(faltan)}" : "")}.");
+            }
+            var cuando = ModeloFmt.Cuando(c.CreadaAt, PronosticoFmt.Zona);
+            if (!c.Termino) { return (c.Estado == PronosticoCorridaEstado.Cancelada ? "Cancelaste el c\u00e1lculo" : "El \u00faltimo c\u00e1lculo no termin\u00f3", $"{cuando}. {c.Detalle}{(Modelo.Vigente is null ? "" : " Nada se perdi\u00f3: la tabla muestra la \u00faltima corrida buena.")}"); }
+            var r = c.Resumen;
+            var sin = (c.SinPronostico > 0 ? $" {PronosticoFmt.N(c.SinPronostico)} sin historia suficiente." : "") + (c.Fallos > 0 ? $" {PronosticoFmt.N(c.Fallos)} no se pudieron calcular." : "");
+            return ($"Listo. {PronosticoFmt.N(c.Listos)} de {PronosticoFmt.N(c.Total)} art\u00edculos con pron\u00f3stico",
+                (r?.Lider is { } l && r.Ganan.GetValueOrDefault(l) is var g ? $"El que m\u00e1s ayud\u00f3 fue {ModeloFmt.Corto(l)}: se usa en {PronosticoFmt.N(g)}. " : "") + (r?.Error is { } e ? $"En conjunto, el error a ciegas fue de {ModeloFmt.Error(e)}. " : "") + $"{cuando}, tard\u00f3 {ModeloFmt.Tardo(c.Tardo)}.{sin}");
+        }
+    }
+
+    private static string Seg(double s) => s < 90 ? $"{s:0} s" : $"{s / 60:0} min";
+
+    private Task VerAsync(string id) => JsAsync("prn.ver", _piensa, id);
+
+    protected override async Task OnAfterRenderAsync(bool primera)
+    {
+        if (primera)
+        {
+            var y = Filas.Select(f => f.F).Where(f => f.Serie.Length >= 24).MaxBy(f => f.Ultimos12)?.Serie[^24..] ?? [];
+            await JsAsync("prn.piensa", _piensa, new
+            {
+                y,
+                metodos = new[] { PronosticoMezcla.Id }.Concat(Modelo.Metodos).Select(PronosticoMetodos.De).OfType<PronosticoMetodo>().Select(m => new { id = m.Id, nombre = m.Nombre, explica = m.Explica, color = m.Color, fondo = ModeloFmt.Fondo(m.Id) }).ToArray()
+            });
+        }
+        var hay = Corre && Avance?.Muestra is not null;
+        if (hay && (!_muestraVista || Avance!.Muestra!.Articulo != _muestraHecha))
+        {
+            var m = Avance!.Muestra!;
+            _muestraHecha = m.Articulo;
+            await JsAsync("prn.muestra", _muestra, new { y = m.Serie, oculto = m.Oculto, anio = m.Desde.Year, mes = m.Desde.Month, titulo = m.Articulo, series = m.Lineas.Select(l => new { nombre = ModeloFmt.Corto(l.Id), color = ModeloFmt.Color(l.Id), raya = ModeloFmt.Raya(l.Id), p = l.P }).ToArray() });
+        }
+        _muestraVista = hay;
+        if (_confeti is not null) { _confeti = null; await JsAsync("prn.confeti", _sala); }
+    }
+
+    private async Task JsAsync(string funcion, params object?[] args)
+    {
+        try { await Js.InvokeVoidAsync(funcion, args); }
+        catch (Exception e) when (e is JSException or JSDisconnectedException or OperationCanceledException or ObjectDisposedException) { } // solo son dibujos
+    }
+}

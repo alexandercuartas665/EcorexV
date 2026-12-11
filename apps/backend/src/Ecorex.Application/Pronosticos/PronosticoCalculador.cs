@@ -21,7 +21,7 @@ public sealed class PronosticoCalculador(
     /// <summary>Sin senal de vida por este tiempo, se da por apagado.</summary>
     private static readonly TimeSpan Silencio = TimeSpan.FromMinutes(15);
     /// <summary>Cuantos articulos se calculan y guardan de una vez.</summary>
-    private const int Lote = 100;
+    private const int Lote = 50;
     /// <summary>Un mes cuenta como completo si la ultima venta cae en sus ultimos dias (fines de semana y festivos incluidos).</summary>
     private const int Cierre = 6;
     private const int Intentos = 2;
@@ -73,6 +73,7 @@ public sealed class PronosticoCalculador(
     {
         private readonly List<PronosticoRenglon> _l = [];
         public int Paso, Total, Listos, Sin, Fallos, Problemas;
+        public PronosticoAvance? Avance;
         public void Anotar(string tono, string texto) => _l.Add(new(reloj.GetUtcNow(), tono, texto));
         public string Json() => PronosticoJson.De(_l);
     }
@@ -180,13 +181,16 @@ public sealed class PronosticoCalculador(
         await AvanceAsync(corrida.Id, b, ct);
         b.Anotar("ok", $"{N(metodos.Count)} m\u00e9todos, probados con {m.Oculto} meses escondidos");
         var t = new Totales(fin);
+        var carrera = new Carrera(metodos);
+        var examenes = new Dictionary<string, Examenes>();
+        var orden = new List<string>();
         var pendientes = new List<(string Articulo, SortedDictionary<DateOnly, decimal> Meses)>(Lote);
 
         async Task GuardarLoteAsync()
         {
             if (pendientes.Count == 0) { return; }
-            var hechos = new (PronosticoResultado R, double[] P)[pendientes.Count];
-            await Parallel.ForAsync(0, pendientes.Count, new ParallelOptions { MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount / 2, 1, 4), CancellationToken = ct }, (i, _) =>
+            var hechos = new Hecho[pendientes.Count];
+            await Parallel.ForAsync(0, pendientes.Count, new ParallelOptions { MaxDegreeOfParallelism = Hilos, CancellationToken = ct }, (i, _) =>
             {
                 hechos[i] = Articulo(corrida, m, metodos, pendientes[i].Articulo, pendientes[i].Meses, agotados[pendientes[i].Articulo], fin);
                 return ValueTask.CompletedTask;
@@ -198,11 +202,11 @@ public sealed class PronosticoCalculador(
             }
             for (var i = 0; i < hechos.Length; i++)
             {
-                var (r, p) = hechos[i];
-                t.Sumar(r, p, pendientes[i].Meses);
-                var e = hay?.GetValueOrDefault(r.Articulo.Trim());
-                var alcanza = PronosticoSemaforo.Alcanza(e is null ? null : e.Hay + e.Viene, p, fin.AddMonths(1), hoy);
-                if (PronosticoSemaforo.De(p.Length > 0, hay is not null, alcanza, m.ComprarYaDias, m.PedirProntoDias, m.SobraDias).Atencion) { t.Atencion++; }
+                var (r, c, examen) = hechos[i];
+                orden.Add(r.Articulo);
+                t.Historia(pendientes[i].Meses);
+                carrera.Sumar(r, c);
+                if (examen is not null) { examenes[r.Articulo] = examen; }
                 if (r.Estado == PronosticoResultadoEstado.Listo) { b.Listos++; } else if (r.Estado == PronosticoResultadoEstado.Fallo) { b.Fallos++; } else { b.Sin++; }
                 if (r.Estado != PronosticoResultadoEstado.Listo || UnMetodoFallo(r))
                 {
@@ -211,6 +215,8 @@ public sealed class PronosticoCalculador(
                 }
             }
             pendientes.Clear();
+            if (Muestra(hechos, m.Oculto) is { } muestra) { carrera.Muestra = muestra; }
+            b.Avance = carrera.Avance();
             await AvanceAsync(corrida.Id, b, ct);
         }
         static bool UnMetodoFallo(PronosticoResultado r) => r.Aviso is not null && r.MetodosJson.Contains("\"fallo\":true", StringComparison.Ordinal);
@@ -237,8 +243,40 @@ public sealed class PronosticoCalculador(
         }
         await GuardarLoteAsync();
 
-        // 3. Guardar los resultados
+        // 3. Mezclar los 3 mejores de cada articulo: hay que esperar a que todos hayan presentado sus examenes.
         b.Paso = 2;
+        await AvanceAsync(corrida.Id, b, ct);
+        var vecinos = (Hoy: PronosticoMezcla.Vecinos(examenes.Select(x => (x.Key, x.Value.PesoHoy, x.Value.Hoy)), metodos.Count),
+            Ciegas: PronosticoMezcla.Vecinos(examenes.Select(x => (x.Key, x.Value.PesoCiegas, x.Value.Ciegas)), metodos.Count));
+        var elecciones = (await db.PronosticoElecciones.AsNoTracking().Where(x => x.ModeloId == m.Id).ToListAsync(ct)).ToDictionary(x => x.Articulo, x => x.Metodo);
+        foreach (var lote in orden.Chunk(Lote))
+        {
+            await using var otro = fabrica.Create();
+            var filas = await otro.PronosticoResultados.Where(r => r.CorridaId == corrida.Id && lote.Contains(r.Articulo)).ToListAsync(ct);
+            await Parallel.ForEachAsync(filas.Where(r => r.Estado == PronosticoResultadoEstado.Listo), new ParallelOptions { MaxDegreeOfParallelism = Hilos, CancellationToken = ct }, (r, _) =>
+            {
+                Mezclar(r, m, metodos, examenes[r.Articulo], vecinos.Hoy, vecinos.Ciegas, elecciones.GetValueOrDefault(r.Articulo));
+                return ValueTask.CompletedTask;
+            });
+            await otro.SaveChangesAsync(ct);
+            foreach (var r in filas)
+            {
+                var p = PronosticoJson.Leer<double[]>(r.PronosticoJson) ?? [];
+                t.Sumar(r, p);
+                carrera.SumarMezcla(r);
+                var e = hay?.GetValueOrDefault(r.Articulo.Trim());
+                var alcanza = PronosticoSemaforo.Alcanza(e is null ? null : e.Hay + e.Viene, p, fin.AddMonths(1), hoy);
+                if (PronosticoSemaforo.De(p.Length > 0, hay is not null, alcanza, m.ComprarYaDias, m.PedirProntoDias, m.SobraDias).Atencion) { t.Atencion++; }
+            }
+            b.Avance = carrera.Avance();
+            await AvanceAsync(corrida.Id, b, ct);
+        }
+        var avance = carrera.Avance().Carriles;
+        if (avance.FirstOrDefault(x => x.Id == PronosticoMezcla.Id) is { Error: { } conMezcla, Aplica: var aplica } && avance.Where(x => x.Id != PronosticoMezcla.Id && x.Error is not null && x.Aplica >= aplica).MinBy(x => x.Error) is { } solo)
+        {
+            b.Anotar("ok", $"La mezcla de los 3 mejores se equivoca en {conMezcla.ToString("0.#", Co)} de cada 100; usar solo {PronosticoMetodos.De(solo.Id)?.Corto} en todos, en {solo.Error!.Value.ToString("0.#", Co)}");
+        }
+
         var nuevos = b.Total - b.Listos - b.Sin - b.Fallos;
         b.Total -= nuevos;
         if (nuevos > 0) { b.Anotar("av", $"{N(nuevos)} {(nuevos == 1 ? "art\u00edculo apenas empez\u00f3" : "art\u00edculos apenas empezaron")} a venderse este mes: entran en el pr\u00f3ximo c\u00e1lculo"); }
@@ -250,13 +288,19 @@ public sealed class PronosticoCalculador(
         await TerminarAsync(corrida, m, b, t.Resumen(), avisa, detalle, ct);
     }
 
-    private (PronosticoResultado, double[]) Articulo(PronosticoCorrida corrida, PronosticoModelo m, IReadOnlyList<PronosticoMetodo> metodos, string articulo, SortedDictionary<DateOnly, decimal> meses, IEnumerable<(DateOnly Mes, decimal Sugerido)> agotados, DateOnly fin)
+    private static readonly int Hilos = Math.Clamp(Environment.ProcessorCount / 2, 1, 4);
+
+    /// <summary>Los examenes de un articulo: con toda su historia y sin los meses escondidos.</summary>
+    private sealed record Examenes(Examen[] Hoy, double PesoHoy, Examen[] Ciegas, double PesoCiegas);
+    private sealed record Hecho(PronosticoResultado R, ArticuloCalculado? C, Examenes? E);
+
+    private Hecho Articulo(PronosticoCorrida corrida, PronosticoModelo m, IReadOnlyList<PronosticoMetodo> metodos, string articulo, SortedDictionary<DateOnly, decimal> meses, IEnumerable<(DateOnly Mes, decimal Sugerido)> agotados, DateOnly fin)
     {
         var r = new PronosticoResultado { TenantId = corrida.TenantId, CorridaId = corrida.Id, Articulo = articulo, Desde = fin, Estado = PronosticoResultadoEstado.SinPronostico };
         try
         {
             var conVentas = meses.Where(x => x.Value > 0).Select(x => x.Key).ToList();
-            if (conVentas.Count == 0) { r.Aviso = "No tiene ventas"; return (r, []); }
+            if (conVentas.Count == 0) { r.Aviso = "No tiene ventas"; return new(r, null, null); }
             r.Desde = conVentas[0];
             var y = new double[(fin.Year - r.Desde.Year) * 12 + fin.Month - r.Desde.Month + 1];
             // Una devolucion mas grande que las ventas del mes no es una venta negativa: cuenta como cero (E8).
@@ -272,28 +316,70 @@ public sealed class PronosticoCalculador(
             var c = PronosticoCalculo.Calcular(y, metodos, m.Anios, m.Oculto);
             r.MetodosJson = PronosticoJson.De(c.Metodos.Select(x => new PronosticoMetodoNota(x.Id, x.Error is { } e ? Math.Round(e, 1) : null, x.Nota, x.P is not null, x.Fallo)));
             r.Aviso = c.Aviso;
-            if (c.P is not { } p) { r.Estado = c.Metodos.Count > 0 && c.Metodos.All(x => x.Fallo) ? PronosticoResultadoEstado.Fallo : PronosticoResultadoEstado.SinPronostico; return (r, []); }
+            if (c.P is not { } p) { r.Estado = c.Metodos.Count > 0 && c.Metodos.All(x => x.Fallo) ? PronosticoResultadoEstado.Fallo : PronosticoResultadoEstado.SinPronostico; return new(r, c, null); }
             r.Estado = PronosticoResultadoEstado.Listo;
-            (r.Metodo, r.Error) = (c.Metodo, c.Error is { } err ? Math.Round(err, 2) : null);
-            r.PronosticoJson = PronosticoJson.De(Redondo(p));
-            (r.Proximos12, r.ProximoMes) = (Dinero(p.Sum()), Dinero(p[0]));
-            return (r, p);
+            Poner(r, c.Metodo!, null, c.Error, p);
+            var ciegas = y[..Math.Max(0, y.Length - m.Oculto)];
+            return new(r, c, new(PronosticoMezcla.Examinar(y, metodos, m.Anios), PronosticoMezcla.Peso(y), PronosticoMezcla.Examinar(ciegas, metodos, m.Anios), PronosticoMezcla.Peso(ciegas)));
         }
         catch (Exception ex)
         {
             log.LogWarning(ex, "No se pudo calcular el articulo {Articulo} en la corrida {CorridaId}.", articulo, corrida.Id);
             (r.Estado, r.Aviso) = (PronosticoResultadoEstado.Fallo, "No se pudo calcular este art\u00edculo");
-            (r.Metodo, r.Error, r.PronosticoJson, r.Proximos12, r.ProximoMes) = (null, null, "[]", null, null);
-            return (r, []);
+            (r.Metodo, r.Mezcla, r.Error, r.PronosticoJson, r.Proximos12, r.ProximoMes) = (null, null, null, "[]", null, null);
+            return new(r, null, null);
         }
+    }
+
+    internal static void Poner(PronosticoResultado r, string metodo, IReadOnlyList<string>? mezcla, double? error, double[] p)
+    {
+        (r.Metodo, r.Mezcla, r.Error) = (metodo, mezcla is null ? null : string.Join(',', mezcla), error is { } e ? Math.Round(e, 2) : null);
+        r.PronosticoJson = PronosticoJson.De(Redondo(p));
+        (r.Proximos12, r.ProximoMes) = (Dinero(p.Sum()), Dinero(p[0]));
+    }
+
+    /// <summary>Cambia el pronostico de un articulo por la mezcla de sus 3 mejores, o por el unico metodo que alguien eligio.</summary>
+    private void Mezclar(PronosticoResultado r, PronosticoModelo m, IReadOnlyList<PronosticoMetodo> metodos, Examenes ex, double?[] hoy, double?[] ciegas, string? elegido)
+    {
+        try
+        {
+            var y = PronosticoJson.Leer<double[]>(r.SerieJson) ?? [];
+            var notas = PronosticoJson.Leer<List<PronosticoMetodoNota>>(r.MetodosJson) ?? [];
+            if (PronosticoMezcla.Mezclar(y, metodos, m.Anios, PronosticoCalculo.Horizonte, ex.Hoy, hoy) is { } z)
+            {
+                // Su error se mide como el de los demas: mezclando sin ver los meses escondidos.
+                var corte = y.Length - m.Oculto;
+                var prueba = corte > 0 ? PronosticoMezcla.Mezclar(y[..corte], metodos, m.Anios, m.Oculto, ex.Ciegas, ciegas) : null;
+                var error = prueba is null ? null : PronosticoCalculo.Error(y[corte..], prueba.P, y[..corte]);
+                notas.Insert(0, new(PronosticoMezcla.Id, error is { } e ? Math.Round(e, 1) : null, PronosticoMezcla.Nombres(z.De), true, false, z.De));
+                Poner(r, PronosticoMezcla.Id, z.De, error, z.P);
+                r.MetodosJson = PronosticoJson.De(notas);
+            }
+            if (elegido is null) { return; }
+            if (metodos.FirstOrDefault(x => x.Id == elegido) is { } uno && PronosticoCalculo.Intentar(uno, y[Math.Max(0, y.Length - m.Anios * 12)..], PronosticoCalculo.Horizonte).P is { } p)
+            {
+                Poner(r, uno.Id, null, notas.FirstOrDefault(n => n.Id == uno.Id)?.Error, p);
+            }
+            else { r.Aviso ??= $"Pediste dejarlo con {PronosticoMetodos.De(elegido)?.Corto}, pero ya no sirve para este art\u00edculo"; }
+        }
+        catch (Exception x) { log.LogWarning(x, "No se pudo mezclar el articulo {Articulo} en la corrida {CorridaId}.", r.Articulo, r.CorridaId); }
+    }
+
+    /// <summary>El ultimo articulo calculado, con los que mas se acercaron a los meses escondidos.</summary>
+    private static PronosticoMuestra? Muestra(Hecho[] hechos, int oculto)
+    {
+        if (hechos.LastOrDefault(x => x.C?.Error is not null) is not { C: { } c } h) { return null; }
+        var y = PronosticoJson.Leer<double[]>(h.R.SerieJson) ?? [];
+        var desde = Math.Max(0, y.Length - 48);
+        return new(h.R.Articulo, h.R.Desde.AddMonths(desde), y[desde..], oculto, c.Metodos.Where(x => x.Ciegas is not null && x.Error is not null).OrderBy(x => x.Error).Take(6).Select(x => new PronosticoMuestraLinea(x.Id, Redondo(x.Ciegas!))).ToList());
     }
 
     /// <summary>Da senal de vida, muestra el avance y se entera si la cancelaron.</summary>
     private async Task AvanceAsync(Guid corridaId, Cuaderno b, CancellationToken ct)
     {
         DateTimeOffset? ahora = reloj.GetUtcNow();
-        var bitacora = b.Json();
-        if (await Corrida(corridaId).ExecuteUpdateAsync(s => s.SetProperty(c => c.LatidoAt, ahora).SetProperty(c => c.Paso, b.Paso).SetProperty(c => c.Total, b.Total)
+        var (bitacora, avance) = (b.Json(), b.Avance is null ? null : PronosticoJson.De(b.Avance));
+        if (await Corrida(corridaId).ExecuteUpdateAsync(s => s.SetProperty(c => c.LatidoAt, ahora).SetProperty(c => c.AvanceJson, avance).SetProperty(c => c.Paso, b.Paso).SetProperty(c => c.Total, b.Total)
             .SetProperty(c => c.Listos, b.Listos).SetProperty(c => c.SinPronostico, b.Sin).SetProperty(c => c.Fallos, b.Fallos).SetProperty(c => c.BitacoraJson, bitacora), ct) == 0) { throw new CanceladaException(); }
     }
 
@@ -358,18 +444,57 @@ public sealed class PronosticoCalculador(
         private decimal _ultimos, _proximos;
         public int Atencion;
 
-        public void Sumar(PronosticoResultado r, double[] p, SortedDictionary<DateOnly, decimal> meses)
+        public void Historia(SortedDictionary<DateOnly, decimal> meses)
         {
             for (var i = 0; i < 24; i++) { _serie[i] += Math.Max(0, (double)meses.GetValueOrDefault(fin.AddMonths(i - 23))); }
+        }
+
+        public void Sumar(PronosticoResultado r, double[] p)
+        {
             for (var i = 0; i < p.Length; i++) { _futuro[i] += p[i]; }
             _ultimos += r.Ultimos12;
             _proximos += r.Proximos12 ?? 0;
-            if (r.Metodo is { } id) { _ganan[id] = _ganan.GetValueOrDefault(id) + 1; }
+            foreach (var id in r.Mezcla?.Split(',') ?? (r.Metodo is { } uno ? [uno] : [])) { _ganan[id] = _ganan.GetValueOrDefault(id) + 1; }
             // El error general pesa mas lo que mas se vende.
             if (r.Error is { } e && r.Ultimos12 > 0) { _error += e * (double)r.Ultimos12; _peso += (double)r.Ultimos12; }
         }
 
         public PronosticoResumen Resumen() => new(_peso > 0 ? Math.Round(_error / _peso, 1) : null, _ganan.Count == 0 ? null : _ganan.MaxBy(g => g.Value).Key, _ganan, _ultimos, _proximos, Atencion, fin, Redondo(_serie), Redondo(_futuro));
+    }
+
+    /// <summary>Cuanto lleva cada metodo, con el mismo peso del error general.</summary>
+    private sealed class Carrera(IReadOnlyList<PronosticoMetodo> metodos)
+    {
+        private readonly Dictionary<string, (double Error, double Peso, int N)> _va = metodos.ToDictionary(x => x.Id, _ => (0d, 0d, 0));
+        private readonly Queue<PronosticoTerminado> _ultimos = [];
+        public PronosticoMuestra? Muestra;
+
+        public void Sumar(PronosticoResultado r, ArticuloCalculado? c)
+        {
+            foreach (var x in c?.Metodos ?? []) { Uno(x.Id, x.Error, r.Ultimos12); }
+            Termino(new(r.Articulo, r.Metodo, r.Error));
+        }
+
+        public void SumarMezcla(PronosticoResultado r)
+        {
+            Termino(new(r.Articulo, r.Metodo, r.Error));
+            if (PronosticoJson.Leer<List<PronosticoMetodoNota>>(r.MetodosJson)?.FirstOrDefault(n => n.Id == PronosticoMezcla.Id) is { } n) { Uno(n.Id, n.Error, r.Ultimos12); }
+        }
+
+        private void Termino(PronosticoTerminado x)
+        {
+            _ultimos.Enqueue(x);
+            if (_ultimos.Count > 24) { _ultimos.Dequeue(); }
+        }
+
+        private void Uno(string id, double? error, decimal vende)
+        {
+            if (error is not { } e || vende <= 0) { return; }
+            var (x, p, n) = _va.GetValueOrDefault(id);
+            _va[id] = (x + e * (double)vende, p + (double)vende, n + 1);
+        }
+
+        public PronosticoAvance Avance() => new(_va.Select(x => new PronosticoCarril(x.Key, x.Value.Peso > 0 ? Math.Round(x.Value.Error / x.Value.Peso, 1) : null, x.Value.N)).ToList(), [.. _ultimos.Reverse()], Muestra);
     }
 
     private static readonly System.Globalization.CultureInfo Co = System.Globalization.CultureInfo.GetCultureInfo("es-CO");

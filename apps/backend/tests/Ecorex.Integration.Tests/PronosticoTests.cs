@@ -78,7 +78,7 @@ public sealed class PronosticoTests_Postgres(PostgresTenantIsolationFixture fixt
         Assert.Equal((PronosticoCorridaEstado.ConAvisos, 1, 1), (buena.Estado, buena.Listos, buena.SinPronostico)); // B tiene 3 meses
         var antes = (await EnAsync(tenant, s => s.TablaAsync(id)))!.Filas;
         Assert.Contains("3 meses", antes.Single(f => f.Articulo == "B").Aviso);
-        Assert.Equal(16, (await EnAsync(tenant, s => s.MetodosAsync(id, "A"))).Count);
+        Assert.Equal(17, (await EnAsync(tenant, s => s.MetodosAsync(id, "A"))).Count); // los 16 y la mezcla
 
         // Se queda sin datos.
         await CambiarAsync(tenant, hist, h => h.Registros = 0);
@@ -141,6 +141,85 @@ public sealed class PronosticoTests_Postgres(PostgresTenantIsolationFixture fixt
         c = await CalcularAsync(tenant, id);
         Assert.Contains((await EnAsync(tenant, s => s.CorridaAsync(c.Id)))!.Value.Bitacora, r => r.Tono == "av" && r.Texto.Contains("solo hasta el 4"));
         Assert.Equal(new DateOnly(2026, 11, 1), (await EnAsync(tenant, s => s.TablaAsync(id)))!.Filas.Single(f => f.Articulo == "A").PrimerMes);
+    }
+
+    [Fact]
+    public async Task Cada_articulo_usa_la_mezcla_y_se_puede_dejar_uno_solo()
+    {
+        string[] pedidos = ["mm", "ses", "holt", "sn", "reg"];
+        var (tenant, hist) = await HistoricoAsync([.. Meses("A", 60, i => 100 + i + i % 12 * 5), .. Meses("B", 48, i => 40 + i * 7 % 9), .. Meses("C", 20, i => 10 + i % 3)]);
+        var id = await ModeloAsync(tenant, hist, e => e.Metodos = [.. pedidos]);
+        var c = await CalcularAsync(tenant, id);
+        Assert.Equal(3, c.Listos);
+        Assert.Equal(9, c.Resumen!.Ganan.Values.Sum()); // tres metodos por articulo
+        Assert.Contains(c.Resumen.Lider, pedidos);
+
+        // Todos salen con la mezcla, hasta C, que es muy corto para examinarlo: lo ayudan los demas.
+        var antes = (await EnAsync(tenant, s => s.TablaAsync(id)))!.Filas;
+        Assert.All(antes, f => Assert.Equal(("mez", false), (f.Metodo, f.Fijo)));
+        var metodos = pedidos.Select(x => PronosticoMetodos.De(x)!).ToList();
+        var vecinos = PronosticoCiegas.Vecinos(antes.Select(f => (f.Articulo, f.Serie)), metodos, 5, 12);
+        foreach (var f in antes)
+        {
+            var notas = await EnAsync(tenant, s => s.MetodosAsync(id, f.Articulo));
+            var mez = notas.Single(n => n.Id == "mez");
+            Assert.Equal(3, mez.De!.Count);
+            Assert.Equal(mez.De, f.Mezcla);
+            var partes = mez.De.Select(x => PronosticoMetodos.De(x)!.Calcular(f.Serie, 12).P!).ToList();
+            Assert.All(f.Pronostico.Select((v, i) => (v, i)), x => Assert.Equal(partes.Average(p => p[x.i]), x.v, 2));
+            // El error que se guarda es el mismo que se ve en la simulacion a ciegas.
+            var s = PronosticoCiegas.Simular(f.Serie, metodos, 5, 12, vecinos);
+            Assert.All(notas.Where(n => n.Error is not null), n => Assert.Equal(n.Error!.Value, PronosticoCalculo.Error(s.Real, s.Metodos.Single(m => m.Id == n.Id).P!)!.Value, 1));
+        }
+        var avance = (await EnAsync(tenant, s => s.CorridaAsync(c.Id)))!.Value.Avance!;
+        Assert.Equal(pedidos.Append("mez").Order(), avance.Carriles.Select(x => x.Id).Order());
+        Assert.All(avance.Carriles, x => Assert.True(x.Aplica >= 2 && x.Error is not null)); // a C le falta historia para el del anio pasado y la regresion
+        Assert.Equal(3, avance.Carriles.Single(x => x.Id == "mez").Aplica);
+        Assert.Equal((6, 12), (avance.Ultimos.Count, avance.Muestra!.Oculto));
+        Assert.Equal(c.Resumen.Error!.Value, avance.Carriles.Single(x => x.Id == "mez").Error!.Value, 0);
+
+        // A se deja solo con el del anio pasado: cambia ya mismo, y sigue asi en el proximo calculo.
+        Assert.True((await EnAsync(tenant, s => s.ElegirAsync(id, "A", "sn", null))).Ok);
+        for (var vez = 0; vez < 2; vez++)
+        {
+            var filas = (await EnAsync(tenant, s => s.TablaAsync(id)))!.Filas;
+            var a = filas.Single(f => f.Articulo == "A");
+            Assert.Equal(("sn", true), (a.Metodo, a.Fijo));
+            Assert.Equal(a.Serie[^12..], a.Pronostico);
+            Assert.Equal((double)a.Proximos12!.Value, a.Pronostico.Sum(), 3);
+            var b = filas.Single(f => f.Articulo == "B");
+            Assert.Equal(("mez", false), (b.Metodo, b.Fijo));
+            if (vez == 0) { await CalcularAsync(tenant, id); }
+        }
+
+        // Y vuelve a la mezcla.
+        Assert.True((await EnAsync(tenant, s => s.ElegirAsync(id, "A", null, null))).Ok);
+        var otra = (await EnAsync(tenant, s => s.TablaAsync(id)))!.Filas.Single(f => f.Articulo == "A");
+        var primera = antes.Single(f => f.Articulo == "A");
+        Assert.Equal(("mez", false, primera.Proximos12), (otra.Metodo, otra.Fijo, otra.Proximos12));
+
+        // Lo que no se puede, se dice.
+        Assert.Contains("no sirve", (await EnAsync(tenant, s => s.ElegirAsync(id, "A", "cro", null))).Mensaje); // no esta en el modelo
+        Assert.False((await EnAsync(tenant, s => s.ElegirAsync(id, "NADA", "sn", null))).Ok);
+        var (ajeno, _) = await HistoricoAsync([.. Meses("Z", 30, _ => 10)]);
+        Assert.False((await EnAsync(ajeno, s => s.ElegirAsync(id, "A", "sn", null))).Ok);
+    }
+
+    [Fact]
+    public async Task El_metodo_que_se_dejo_y_ya_no_sirve_vuelve_a_la_mezcla()
+    {
+        var (tenant, hist) = await HistoricoAsync([.. Meses("A", 48, i => 100 + i)]);
+        var id = await ModeloAsync(tenant, hist, e => e.Metodos = ["mm", "ses", "holt", "sn"]);
+        await CalcularAsync(tenant, id);
+        Assert.True((await EnAsync(tenant, s => s.ElegirAsync(id, "A", "sn", null))).Ok);
+        // Lo quitan del modelo.
+        var e = (await EnAsync(tenant, s => s.ObtenerAsync(id)))!.Editar();
+        e.Metodos = ["mm", "ses", "holt"];
+        Assert.True((await EnAsync(tenant, s => s.GuardarAsync(e))).Ok);
+        await CalcularAsync(tenant, id);
+        var a = Assert.Single((await EnAsync(tenant, s => s.TablaAsync(id)))!.Filas);
+        Assert.Equal(("mez", false), (a.Metodo, a.Fijo));
+        Assert.Contains("ya no sirve", a.Aviso);
     }
 
     [Fact]
@@ -234,6 +313,7 @@ public sealed class PronosticoTests_Postgres(PostgresTenantIsolationFixture fixt
         Assert.False((await EnAsync(ajeno, s => s.ProgramarAsync(id, null, true, null))).Ok);
         Assert.False((await EnAsync(ajeno, s => s.GuardarCamposAsync(id, []))).Ok);
         Assert.False((await EnAsync(ajeno, s => s.EscribirAsync(id, "A", "x", "1"))).Ok);
+        Assert.False((await EnAsync(ajeno, s => s.ElegirAsync(id, "A", "sn", null))).Ok);
         // Ni puede armar un modelo con las ventas de otro.
         Assert.Contains("de d\u00f3nde salen", (await EnAsync(ajeno, s => s.GuardarAsync(Edit(hist)))).Mensaje);
 

@@ -16872,6 +16872,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("AvanceJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("avance_json");
+
                     b.Property<string>("BitacoraJson")
                         .HasColumnType("jsonb")
                         .HasColumnName("bitacora_json");
@@ -16979,6 +16983,41 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_pronostico_corridas_tenant_id_numero");
 
                     b.ToTable("pronostico_corridas", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PronosticoEleccion", b =>
+                {
+                    b.Property<Guid>("ModeloId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("modelo_id");
+
+                    b.Property<string>("Articulo")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("articulo");
+
+                    b.Property<DateTimeOffset>("ElegidoAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("elegido_at");
+
+                    b.Property<Guid?>("ElegidoPor")
+                        .HasColumnType("uuid")
+                        .HasColumnName("elegido_por");
+
+                    b.Property<string>("Metodo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("metodo");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("ModeloId", "Articulo")
+                        .HasName("pk_pronostico_elecciones");
+
+                    b.ToTable("pronostico_elecciones", (string)null);
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.PronosticoModelo", b =>
@@ -17147,6 +17186,11 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("jsonb")
                         .HasColumnName("metodos_json");
+
+                    b.Property<string>("Mezcla")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("mezcla");
 
                     b.Property<string>("PronosticoJson")
                         .IsRequired()
@@ -27980,6 +28024,16 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_pronostico_corridas_pronostico_modelos_modelo_id");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PronosticoEleccion", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.PronosticoModelo", null)
+                        .WithMany()
+                        .HasForeignKey("ModeloId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_pronostico_elecciones_pronostico_modelos_modelo_id");
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.PronosticoResultado", b =>

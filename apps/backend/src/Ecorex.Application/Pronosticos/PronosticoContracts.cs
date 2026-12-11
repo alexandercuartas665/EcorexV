@@ -44,8 +44,21 @@ public sealed record PronosticoModeloDto(
 
     public PronosticoModeloEdit Editar() => new()
     {
-        Id = Id, Nombre = Nombre, Tipo = Tipo, HistoricoId = HistoricoId, ExistenciaId = ExistenciaId, Metodos = [.. Metodos], Anios = Anios, Oculto = Oculto,
-        Articulos = Articulos, ComprarYaDias = ComprarYaDias, PedirProntoDias = PedirProntoDias, SobraDias = SobraDias, Horario = Horario, EsperarCarga = EsperarCarga, AvisarA = AvisarA
+        Id = Id,
+        Nombre = Nombre,
+        Tipo = Tipo,
+        HistoricoId = HistoricoId,
+        ExistenciaId = ExistenciaId,
+        Metodos = [.. Metodos],
+        Anios = Anios,
+        Oculto = Oculto,
+        Articulos = Articulos,
+        ComprarYaDias = ComprarYaDias,
+        PedirProntoDias = PedirProntoDias,
+        SobraDias = SobraDias,
+        Horario = Horario,
+        EsperarCarga = EsperarCarga,
+        AvisarA = AvisarA
     };
 }
 
@@ -62,9 +75,24 @@ public sealed record PronosticoCorridaDto(
 
 public sealed record PronosticoRenglon(DateTimeOffset Hora, string Tono, string Texto);
 
+/// <summary>Como va la carrera de metodos, y lo ultimo que se calculo.</summary>
+public sealed record PronosticoAvance(IReadOnlyList<PronosticoCarril> Carriles, IReadOnlyList<PronosticoTerminado> Ultimos, PronosticoMuestra? Muestra);
+
+/// <summary>Un metodo en la carrera.</summary>
+/// <param name="Error">Su error hasta ahora: pesa mas lo que mas se vende.</param>
+/// <param name="Aplica">En cuantos articulos se pudo medir.</param>
+public sealed record PronosticoCarril(string Id, double? Error, int Aplica);
+
+public sealed record PronosticoTerminado(string Articulo, string? Metodo, double? Error);
+
+/// <summary>Un articulo recien calculado: su historia y lo que dijeron de los meses escondidos los que mas se acercaron.</summary>
+public sealed record PronosticoMuestra(string Articulo, DateOnly Desde, double[] Serie, int Oculto, IReadOnlyList<PronosticoMuestraLinea> Lineas);
+public sealed record PronosticoMuestraLinea(string Id, double[] P);
+
 /// <summary>Los totales de una corrida.</summary>
 /// <param name="Error">Error general: pesa mas lo que mas se vende.</param>
-/// <param name="Ganan">Cuantos articulos gano cada metodo.</param>
+/// <param name="Lider">El metodo que ayuda en mas articulos.</param>
+/// <param name="Ganan">En cuantos articulos se usa cada metodo, en la mezcla o solo.</param>
 /// <param name="Atencion">Cuantos articulos piden atencion segun las reglas del modelo.</param>
 /// <param name="Serie">Los ultimos 24 meses de todos los articulos juntos.</param>
 public sealed record PronosticoResumen(double? Error, string? Lider, IReadOnlyDictionary<string, int> Ganan, decimal Ultimos12, decimal Proximos12, int? Atencion, DateOnly Hasta, double[] Serie, double[] Futuro);
@@ -79,6 +107,10 @@ public sealed class PronosticoFila
     public double[] Serie { get; init; } = [];
     public double[] Pronostico { get; init; } = [];
     public string? Metodo { get; init; }
+    /// <summary>Los metodos que promedia, si usa la mezcla.</summary>
+    public IReadOnlyList<string> Mezcla { get; init; } = [];
+    /// <summary>Una persona dejo este articulo con un solo metodo.</summary>
+    public bool Fijo { get; init; }
     public double? Error { get; init; }
     public decimal Ultimos12 { get; init; }
     public decimal? Proximos12 { get; init; }
@@ -99,7 +131,8 @@ public sealed class PronosticoFila
 public sealed record PronosticoTabla(IReadOnlyList<PronosticoFila> Filas, IReadOnlyList<PronosticoCampo> Campos, IReadOnlyDictionary<(string Articulo, string Campo), string> Valores, DateOnly Hoy);
 
 /// <summary>Como le fue a un metodo con un articulo, para mostrarlo.</summary>
-public sealed record PronosticoMetodoNota(string Id, double? Error, string Nota, bool Sirve, bool Fallo);
+/// <param name="De">Solo en la mezcla: los metodos que promedia.</param>
+public sealed record PronosticoMetodoNota(string Id, double? Error, string Nota, bool Sirve, bool Fallo, IReadOnlyList<string>? De = null);
 
 public sealed record PronosticoOpcion(Guid Id, string Nombre);
 
@@ -246,11 +279,13 @@ public interface IPronosticoService
     Task<PronosticoRespuesta> CalcularAsync(Guid id, Guid? actor, PronosticoCorridaOrigen origen = PronosticoCorridaOrigen.Manual, CancellationToken ct = default);
     Task<PronosticoRespuesta> CancelarAsync(Guid corridaId, CancellationToken ct = default);
     Task<IReadOnlyList<PronosticoCorridaDto>> CorridasAsync(Guid? modeloId, int cuantas = 50, CancellationToken ct = default);
-    Task<(PronosticoCorridaDto Corrida, IReadOnlyList<PronosticoRenglon> Bitacora)?> CorridaAsync(Guid corridaId, CancellationToken ct = default);
+    Task<(PronosticoCorridaDto Corrida, IReadOnlyList<PronosticoRenglon> Bitacora, PronosticoAvance? Avance)?> CorridaAsync(Guid corridaId, CancellationToken ct = default);
 
     Task<PronosticoTabla?> TablaAsync(Guid modeloId, CancellationToken ct = default);
     /// <summary>Como le fue a cada metodo con un articulo.</summary>
     Task<IReadOnlyList<PronosticoMetodoNota>> MetodosAsync(Guid modeloId, string articulo, CancellationToken ct = default);
+    /// <summary>Deja un articulo con un solo metodo, desde ya y en los proximos calculos. Null: vuelve a la mezcla.</summary>
+    Task<PronosticoRespuesta> ElegirAsync(Guid modeloId, string articulo, string? metodo, Guid? quien, CancellationToken ct = default);
     Task<PronosticoRespuesta> GuardarCamposAsync(Guid modeloId, IReadOnlyList<PronosticoCampo> campos, CancellationToken ct = default);
     Task<PronosticoRespuesta> EscribirAsync(Guid modeloId, string articulo, string campo, string? valor, CancellationToken ct = default);
 }

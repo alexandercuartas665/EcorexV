@@ -2,6 +2,23 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 4: simulacion a ciegas, sala de calculo y mezcla
+
+- **Agentes**: ECOREX.pronosticos. ADR-0235. Migracion dual aditiva PronosticosMezcla. Sin desplegar.
+- **Pedido (usuario)**: seguir con la ola 4 (casos CU-18 a CU-22).
+- **Hecho**: simulacion a ciegas (esconde los ultimos meses, cada metodo los adivina y al revelar se ve quien acerto),
+  con cortina que se arrastra, grafica por metodo y tabla mes a mes; sala de calculo con carrera de metodos, animacion
+  de como piensa cada uno y aviso flotante en las pantallas de Pronosticos; cada articulo mezcla sus 3 mejores metodos y
+  se puede dejar uno solo.
+- **Verificacion**: los errores coinciden con un calculo aparte (`docs/pronosticos/verificacion/mezcla.py`) y hay pruebas
+  de que ningun metodo recibe el tramo escondido.
+- **Hallazgo por decidir**: en los datos de demostracion (inventados) la mezcla de 3 se equivoca 23,1% y solo "Ano pasado"
+  15,2%: el tercer metodo suele ser malo y dana el promedio. Con "hasta 3, si se equivocan parecido al mejor" baja a 16,1%.
+- **Pruebas**: Application 2599, Domain 35, SuperAdmin 418, integracion PG 584; formato OK. Pantallas probadas en la
+  empresa de demostracion (puerto 5294): computador, celular y oscuro.
+- **Limites**: los calculos anteriores siguen con un solo metodo hasta volver a calcular.
+- **Siguiente**: decidir la regla de la mezcla, validacion del usuario de las olas 1 a 4, y ola 5 (inventarios).
+
 ## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 3: modelos, metodos, calculo y tabla
 
 - **Agentes**: ECOREX.pronosticos. ADR-0234. Migracion dual aditiva PronosticosModelos. Sin desplegar.

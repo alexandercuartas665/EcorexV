@@ -3,7 +3,7 @@ using Ecorex.Domain.Common;
 namespace Ecorex.Domain.Entities;
 
 // =====================================================================================================
-// PRONOSTICOS (ADR-0234, ola 3). Un MODELO es lo que configura el usuario: que predecir, con que datos, con que
+// PRONOSTICOS (ADR-0234 y ADR-0235). Un MODELO es lo que configura el usuario: que predecir, con que datos, con que
 // metodos y cuando. Cada calculo es una CORRIDA, y sus resultados se guardan aparte de los anteriores: solo cuando
 // termina bien el modelo pasa a mostrar los nuevos. Una corrida que falla nunca borra ni reemplaza lo que habia.
 // =====================================================================================================
@@ -104,7 +104,7 @@ public sealed class PronosticoCorrida : TenantEntity
     public DateTimeOffset? LatidoAt { get; set; }
     public int Intentos { get; set; }
 
-    /// <summary>0 leer los datos, 1 calcular, 2 guardar. Dice en que iba si fallo.</summary>
+    /// <summary>0 leer los datos, 1 calcular, 2 mezclar y guardar. Dice en que iba si fallo.</summary>
     public int Paso { get; set; }
     public int Total { get; set; }
     public int Listos { get; set; }
@@ -117,17 +117,21 @@ public sealed class PronosticoCorrida : TenantEntity
     public string? ResumenJson { get; set; }
     /// <summary>Renglones de la bitacora (JSON), con tope.</summary>
     public string? BitacoraJson { get; set; }
+    /// <summary>La carrera de metodos y lo ultimo que se calculo (JSON). Ver <c>PronosticoAvance</c>.</summary>
+    public string? AvanceJson { get; set; }
 }
 
-/// <summary>El pronostico de un articulo en una corrida. Se escribe en bloque y no se edita.</summary>
+/// <summary>El pronostico de un articulo en una corrida. Se escribe en bloque; solo cambia si alguien elige otro metodo para el articulo.</summary>
 public sealed class PronosticoResultado : ITenantScoped
 {
     public Guid TenantId { get; set; }
     public Guid CorridaId { get; set; }
     public string Articulo { get; set; } = null!;
     public PronosticoResultadoEstado Estado { get; set; }
-    /// <summary>El metodo que menos se equivoco. Null si no hay pronostico.</summary>
+    /// <summary>El metodo que se uso: casi siempre la mezcla de los 3 mejores. Null si no hay pronostico.</summary>
     public string? Metodo { get; set; }
+    /// <summary>Si se uso la mezcla, los metodos que promedia (ids separados por coma).</summary>
+    public string? Mezcla { get; set; }
     /// <summary>De cada 100 unidades, en cuantas se equivoco. Null si no se pudo medir.</summary>
     public double? Error { get; set; }
 
@@ -155,4 +159,16 @@ public sealed class PronosticoCampoValor : ITenantScoped
     public string Articulo { get; set; } = null!;
     public string Campo { get; set; } = null!;
     public string Valor { get; set; } = "";
+}
+
+/// <summary>El unico metodo con el que una persona quiso dejar un articulo. Sin fila: usa la mezcla.</summary>
+public sealed class PronosticoEleccion : ITenantScoped
+{
+    public Guid TenantId { get; set; }
+    public Guid ModeloId { get; set; }
+    public string Articulo { get; set; } = null!;
+    public string Metodo { get; set; } = null!;
+    /// <summary>Quien lo eligio (PlatformUser).</summary>
+    public Guid? ElegidoPor { get; set; }
+    public DateTimeOffset ElegidoAt { get; set; }
 }

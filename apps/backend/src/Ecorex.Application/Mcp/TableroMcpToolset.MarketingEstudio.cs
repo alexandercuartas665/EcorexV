@@ -123,7 +123,7 @@ public sealed partial class TableroMcpToolset
 
         // ---------------- Publicacion ----------------
         new("estudio_programar",
-            "Programa (o publica ya) una pieza en Listo en un canal. HOY solo 'whatsapp_estado' (linea Evolution). " +
+            "Programa (o publica ya) una pieza en Listo (o ya publicada, para sacarla otra vez) en un canal. HOY solo 'whatsapp_estado' (linea Evolution). " +
             "PUBLICA HACIA AFUERA: un estado lo ven TODOS los contactos de la linea, por eso EXIGE confirmar=true. " +
             "'cuando' (yyyy-MM-dd HH:mm, zona del tenant) para programar; vacio = publicar en el proximo ciclo del worker.",
             Obj(EstPieza + "," + """ "canal":{"type":"string","description":"whatsapp_estado (unico disponible hoy)"},"linea":{"type":"string","description":"id de la linea Evolution (estudio_opciones)"},"cuando":{"type":"string","description":"yyyy-MM-dd HH:mm en la zona del tenant; vacio = ahora"},"texto_canal":{"type":"string","description":"texto propio para este canal (si no, usa el de la pieza)"},"confirmar":{"type":"boolean","description":"true SOLO despues de que el usuario aprobo publicar"} """, "pieza", "confirmar")),

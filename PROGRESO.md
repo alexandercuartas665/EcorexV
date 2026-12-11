@@ -2,6 +2,18 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-10 - (rama fix/marketing-otra-red) - Una pieza ya publicada se puede programar en otra red
+
+- **Agentes**: sesion de marketing. Sin migracion. Pendiente de integrar.
+- **Pedido (usuario)**: tras salir en Facebook, la pieza quedaba en Publicado y no dejaba programarla en Instagram; tocaba copiarla.
+- **Hecho**: una pieza en Publicado se programa igual que una en Listo (MarketingRules.Programable). Si se cancela la segunda
+  red vuelve a Publicado, no a Listo (tambien si se habia marcado a mano). Aviso en el editor cuando la pieza ya salio o esta en
+  cola por la misma red, cuenta y formato.
+- **De paso**: si la cola cambiaba el estado con el editor abierto, guardar fallaba con "Otra persona cambio esta pieza"; ahora
+  el editor toma la version nueva cuando el contenido sigue igual, y solo avisa si de verdad alguien lo edito.
+- **Pruebas**: build Release y formato OK, Application 2416, SuperAdmin 418, Integration PG Marketing 23. La pantalla no se probo.
+- **Validado en prod (v0.16.471)**: primera publicacion real de BITCODE en Facebook y en Instagram.
+
 ## 2026-12-10 - v0.16.471 - Diseno en textos, botones, filas y secciones de los formularios
 
 - **Agentes**: ECOREX.desarrollo. Rama feat/form-estilos-textos-filas (118c6312). Migracion dual aditiva AddFormContainerStyle.

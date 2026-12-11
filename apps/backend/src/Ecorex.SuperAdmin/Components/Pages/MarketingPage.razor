@@ -1058,10 +1058,45 @@ else
 
     private bool PuedeEditarPieza => _editor is not null && (_editor.Id is null ? _canCreate : _canEdit);
 
+    /// <summary>
+    /// La cola cambia el estado de la pieza mientras el editor esta abierto (sale por una red y queda en Publicado). Si el
+    /// contenido en BD sigue igual al que se cargo, se toma la version nueva y no se pierde lo que el usuario lleva; si de
+    /// verdad otra persona edito el contenido, la version vieja se queda y el guardado avisa del choque.
+    /// </summary>
+    private async Task PonerVersionAlDiaAsync(PiezaForm f)
+    {
+        if (f.Id is not Guid id || _detalle is not { } antes) { return; }
+        var hoy = await Run(s => s.DetalleAsync(id));
+        if (hoy is null || hoy.Version == f.Version) { return; }
+        var igual = hoy.Titulo == antes.Titulo && hoy.Texto == antes.Texto && hoy.Hashtags == antes.Hashtags
+            && hoy.Enlace == antes.Enlace && hoy.CampaignId == antes.CampaignId && hoy.ResponsableUserId == antes.ResponsableUserId
+            && hoy.FechaObjetivo == antes.FechaObjetivo && hoy.ColorFondo == antes.ColorFondo
+            && hoy.Medios.Select(m => m.Id).SequenceEqual(antes.Medios.Select(m => m.Id));
+        if (igual) { f.Version = hoy.Version; }
+    }
+
+    /// <summary>Aviso cuando la pieza ya salio (o va a salir) por la misma red y cuenta elegidas: publicar otra vez la repite.</summary>
+    private string? AvisoRepetida()
+    {
+        if (_detalle is null) { return null; }
+        var r = ProgramarRequest(_detalle.Id, true);
+        var previa = _detalle.Publicaciones.FirstOrDefault(p => p.Channel == r.Channel
+            && p.Status is MarketingPublicationStatus.Publicada or MarketingPublicationStatus.Publicando
+                or MarketingPublicationStatus.Programada or MarketingPublicationStatus.RequiereRevision
+            && p.WhatsAppLineId == r.WhatsAppLineId && p.MetaConnectionId == r.MetaConnectionId
+            && p.TikTokConnectionId == r.TikTokConnectionId && (r.Formato is null || p.Formato == r.Formato));
+        if (previa is null) { return null; }
+        var donde = MarketingRules.Etiqueta(r.Channel) + (previa.LineaNombre is null ? null : $" ({previa.LineaNombre})");
+        return previa.Status == MarketingPublicationStatus.Publicada
+            ? $"Esta pieza ya salio en {donde}. Si la publicas otra vez, sale repetida."
+            : $"Esta pieza ya esta en la cola de {donde}. Si la programas otra vez, sale repetida.";
+    }
+
     private async Task<Guid?> GuardarPiezaCoreAsync(string? ok)
     {
         if (_editor is null) { return null; }
         var f = _editor;
+        await PonerVersionAlDiaAsync(f);
         var req = new GuardarPiezaRequest(f.Id, f.Version, f.Titulo, f.Texto, f.Hashtags, f.Enlace,
             Guid.TryParse(f.Campana, out var c) ? c : null, Guid.TryParse(f.Responsable, out var u) ? u : null,
             f.FechaObjetivo, f.ColorFondo, f.Medios.Select(m => m.Id).ToList(), f.Id is null ? f.Status : null);
@@ -1389,7 +1424,7 @@ else
     {
         var f = _editor!;
         var editable = PuedeEditarPieza;
-        var programable = f.Id is not null && f.Status is MarketingPostStatus.Listo or MarketingPostStatus.Programado;
+        var programable = f.Id is not null && MarketingRules.Programable(f.Status);
         <div class="modal-overlay">
             <div class="modal-dialog mk-dialog">
                 <div class="modal-head">
@@ -1698,6 +1733,10 @@ else
                                                 <button class="btn btn-sm btn-outline-secondary" disabled="@(_busy || bloqueoTt is not null)" title="Revisa la pieza y muestra las llamadas que se harian, sin publicar nada." @onclick="SimularAsync"><i class="fa-solid fa-vial"></i> Simular</button>
                                             }
                                         </div>
+                                        @if (AvisoRepetida() is string repetida)
+                                        {
+                                            <div class="mk-muted" style="margin-top:4px;color:#b45309;">@repetida</div>
+                                        }
                                         @if (bloqueoTt is not null && !_ttInfoCargando && _ttInfo?.Error is null)
                                         {
                                             <div class="mk-muted" style="margin-top:4px;color:#b45309;">@bloqueoTt</div>

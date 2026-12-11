@@ -408,9 +408,9 @@ public sealed class MarketingService : IMarketingService
         if (_tenant.TenantId is not Guid tenantId) { return MarketingResult.Mal("No hay empresa activa."); }
         var p = await _db.MarketingPosts.FirstOrDefaultAsync(x => x.Id == req.PostId, ct);
         if (p is null) { return MarketingResult.Mal("La pieza no existe."); }
-        if (p.Status is not (MarketingPostStatus.Listo or MarketingPostStatus.Programado))
+        if (!MarketingRules.Programable(p.Status))
         {
-            return MarketingResult.Mal("Solo se programan piezas en Listo. Termina la pieza y muevela a Listo.");
+            return MarketingResult.Mal("Solo se programan piezas en Listo (o ya publicadas, para otra red). Termina la pieza y muevela a Listo.");
         }
 
         // Validacion del contenido contra el canal (texto compuesto + medios en orden).
@@ -693,7 +693,7 @@ public sealed class MarketingService : IMarketingService
         var estados = await _db.MarketingPublications.AsNoTracking().Where(x => x.PostId == p.Id)
             .Select(x => new { x.Id, x.Status }).ToListAsync(ct);
         var efectivos = estados.Select(x => x.Id == cambiadaId ? nuevoEstado : x.Status);
-        p.Status = MarketingRules.EstadoSegunPublicaciones(p.Status, efectivos);
+        p.Status = MarketingRules.EstadoSegunPublicaciones(p.Status, efectivos, p.PublicadoAt is not null);
     }
 
     private void AddEvento(Guid tenantId, Guid postId, string tipo, string? detalle, string? actor)

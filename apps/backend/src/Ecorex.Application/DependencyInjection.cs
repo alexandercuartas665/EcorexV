@@ -282,6 +282,7 @@ public static class DependencyInjection
         services.AddScoped<Asesores.IAsesorService, Asesores.AsesorService>();
         // Campos configurables por ficha (000232): vuelven las fichas del tercero datos por tenant.
         services.AddScoped<Directorio.ITerceroFieldService, Directorio.TerceroFieldService>();
+        services.AddScoped<Directorio.ITerceroDefaultsService, Directorio.TerceroDefaultsService>();
         services.AddScoped<Directorio.ITerceroFichaService, Directorio.TerceroFichaService>();
         services.AddScoped<Directorio.IDirectorioLayoutConfigService, Directorio.DirectorioLayoutConfigService>();
         services.AddScoped<Directorio.ITerceroFormService, Directorio.TerceroFormService>();

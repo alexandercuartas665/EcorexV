@@ -142,8 +142,8 @@ Correr `deploy/docker/preflight.ps1` ANTES de `docker compose up -d`.
 
 1. **Multi-tenant REAL**: `TenantId` + `HasQueryFilter` global + RLS. PROHIBIDO filtrar
    a mano por columna. Una query cross-tenant debe ser imposible por construccion.
-2. **DAL dual**: nunca SQL crudo fuera de repositorios por proveedor. Toda prueba de
-   integracion corre en Postgres Y SQL Server (Testcontainers).
+2. **DAL dual**: nunca SQL crudo fuera de repositorios por proveedor. Las migraciones se generan
+   para los dos motores; las pruebas de integracion corren SOLO en PostgreSQL (2026-12-10).
 3. **SQL parametrizado** (cero concatenacion). Prohibido `FromSqlRaw` con interpolacion de usuario.
 4. **Transacciones** en toda operacion multi-tabla; rollback total si un paso falla.
 5. **Soft-delete + cascada diferida** (nunca DELETE directo de agregados). Auditoria
@@ -165,7 +165,7 @@ Correr `deploy/docker/preflight.ps1` ANTES de `docker compose up -d`.
 - Resolucion de tenant: claim JWT `tenant_id` -> subdominio/header -> 400 (nunca default silencioso).
 - PlatformAdmin es el UNICO acceso cross-tenant, via `IPlatformDbContext` auditado, con MFA.
 - **El test de aislamiento cross-tenant DEBE fallar si algo de esto se rompe** y corre
-  en AMBOS motores. Es condicion de merge.
+  en PostgreSQL. Es condicion de merge.
 
 ---
 
@@ -192,8 +192,9 @@ disponibilidad, no-show, Wompi de salon. Hacerlo con ADR y en commits separados.
 ## 8. Checklist antes de cada commit
 
 - [ ] `dotnet build` verde en `apps/backend/Ecorex.sln`.
-- [ ] `dotnet test` verde en proyectos tocados (Integration.Tests requiere Docker, corre dual).
-- [ ] Test de aislamiento cross-tenant pasa (cuando exista, en AMBOS motores).
+- [ ] `dotnet test` verde en proyectos tocados (Integration.Tests requiere Docker; solo PostgreSQL:
+      `--filter "FullyQualifiedName!~_SqlServer"`).
+- [ ] Test de aislamiento cross-tenant pasa en PostgreSQL.
 - [ ] Sin secretos versionados; sin credenciales/tokens en logs.
 - [ ] Sin queries tenant-scoped sin filtro global; sin SQL crudo fuera de repos por proveedor.
 - [ ] Operaciones multi-tabla en transaccion; borrados como soft-delete.
@@ -201,7 +202,7 @@ disponibilidad, no-show, Wompi de salon. Hacerlo con ADR y en commits separados.
 - [ ] Actualizar `PROGRESO.md` (cada sesion) y, si cierra modulo, `INVENTARIO GENERAL.md` del vault.
 - [ ] Decision arquitectonica nueva -> ADR en `docs/decisiones/` + reflejo en el vault.
 - [ ] Archivos nuevos en ASCII.
-- [ ] El CI (`.github/workflows/pr-check.yml`, ADR-0018) corre estos gates en cada PR a main: gitleaks, build Release, dotnet format, tests unitarios y la matriz dual de integracion (PG + SQL Server via Testcontainers).
+- [ ] El CI (`.github/workflows/pr-check.yml`, ADR-0018) corre estos gates en cada PR a main: gitleaks, build Release, dotnet format, tests unitarios e integracion en PostgreSQL (Testcontainers).
 
 ---
 

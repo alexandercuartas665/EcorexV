@@ -20,14 +20,17 @@ public sealed class GestorContactosService : IGestorContactosService
     private readonly IApplicationDbContext _db;
     private readonly ITenantContext _tenant;
     private readonly IOportunidadEstadoService _estados;
+    private readonly ITerceroDefaultsService _defaults;
 
     private static readonly JsonSerializerOptions JsonOpts = new(JsonSerializerDefaults.Web);
 
-    public GestorContactosService(IApplicationDbContext db, ITenantContext tenant, IOportunidadEstadoService estados)
+    public GestorContactosService(IApplicationDbContext db, ITenantContext tenant, IOportunidadEstadoService estados,
+        ITerceroDefaultsService defaults)
     {
         _db = db;
         _tenant = tenant;
         _estados = estados;
+        _defaults = defaults;
     }
 
     // ---- KPIs ----
@@ -111,6 +114,8 @@ public sealed class GestorContactosService : IGestorContactosService
             columnas = defaults.ToList();
         }
         var primera = columnas[0];
+        // Valores con los que nace todo registro nuevo del Directorio (ADR-0231).
+        var iniciales = await _defaults.GetAsync(DirectoryEngine.Clasico, cancellationToken);
 
         // --- Camino EMPRESA (Maps con personas de LinkedIn enriquecidas) ---
         // Un prospecto es una EMPRESA si NO pertenece a otra (EmpresaProspectoId null) y tiene
@@ -137,7 +142,7 @@ public sealed class GestorContactosService : IGestorContactosService
                 Telefono = Normalize(prospecto.Telefono),
                 Sector = Normalize(prospecto.Empresa),
                 ImagenUrl = prospecto.ImagenUrl,
-                FichasJson = BuildBaseFichaJson(prospecto),
+                FichasJson = TerceroFieldDefaults.Stamp(BuildBaseFichaJson(prospecto), iniciales),
                 BolsaColumnaId = primera.Id
             };
             _db.Terceros.Add(empresaTercero);
@@ -164,7 +169,7 @@ public sealed class GestorContactosService : IGestorContactosService
                         Telefono = Normalize(child.Telefono),
                         Sector = Normalize(child.Empresa),
                         ImagenUrl = child.ImagenUrl,
-                        FichasJson = BuildBaseFichaJson(child),
+                        FichasJson = TerceroFieldDefaults.Stamp(BuildBaseFichaJson(child), iniciales),
                         EmpresaId = empresaTercero.Id,
                         BolsaColumnaId = primera.Id
                     };
@@ -194,7 +199,7 @@ public sealed class GestorContactosService : IGestorContactosService
             BolsaColumnaId = primera.Id
         };
         // Ficha "Base" (000232): direccion + sitio web + URL de Maps + frase de busqueda del prospecto.
-        tercero.FichasJson = BuildBaseFichaJson(prospecto);
+        tercero.FichasJson = TerceroFieldDefaults.Stamp(BuildBaseFichaJson(prospecto), iniciales);
 
         // Amarre persona -> empresa. PREFERIDO: amarre FUERTE por FK del scraping (EmpresaProspectoId, del
         // enriquecimiento LinkedIn) con PROMOCION ENCADENADA: si la empresa-prospecto aun no es Tercero, se
@@ -225,7 +230,7 @@ public sealed class GestorContactosService : IGestorContactosService
                         Email = Normalize(empProsp.Correo),
                         Telefono = Normalize(empProsp.Telefono),
                         ImagenUrl = empProsp.ImagenUrl,
-                        FichasJson = BuildBaseFichaJson(empProsp),
+                        FichasJson = TerceroFieldDefaults.Stamp(BuildBaseFichaJson(empProsp), iniciales),
                         BolsaColumnaId = primera.Id
                     };
                     _db.Terceros.Add(empresaTercero);

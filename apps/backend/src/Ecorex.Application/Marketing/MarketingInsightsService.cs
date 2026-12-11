@@ -239,11 +239,17 @@ public static class MetaInsights
         {
             using var doc = JsonDocument.Parse(r.Body);
             if (doc.RootElement.ValueKind != JsonValueKind.Object || !doc.RootElement.TryGetProperty("data", out var data)
-                || data.ValueKind != JsonValueKind.Array) { return null; }
+                || data.ValueKind != JsonValueKind.Array)
+            {
+                return null;
+            }
             foreach (var m in data.EnumerateArray())
             {
                 if (m.ValueKind != JsonValueKind.Object || !m.TryGetProperty("name", out var n) || n.ValueKind != JsonValueKind.String
-                    || n.GetString() != nombre) { continue; }
+                    || n.GetString() != nombre)
+                {
+                    continue;
+                }
                 if (m.TryGetProperty("values", out var vs) && vs.ValueKind == JsonValueKind.Array && vs.GetArrayLength() > 0
                     && vs[0].ValueKind == JsonValueKind.Object && vs[0].TryGetProperty("value", out var v) && Entero(v) is long a) { return a; }
                 if (m.TryGetProperty("total_value", out var t) && t.ValueKind == JsonValueKind.Object

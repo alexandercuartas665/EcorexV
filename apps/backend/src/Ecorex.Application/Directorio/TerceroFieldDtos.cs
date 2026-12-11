@@ -10,6 +10,7 @@ namespace Ecorex.Application.Directorio;
 /// <param name="Formula">Solo si FieldType=Calculated. Ver ADR-0029.</param>
 /// <param name="ShowInFilter">El campo se ofrece como filtro en el listado.</param>
 /// <param name="RepeatWithFieldKey">Clave del campo numerico que dice cuantas veces se repite este.</param>
+/// <param name="DefaultOnCreate">Valor con el que nace en un registro nuevo. Ver <see cref="TerceroFieldDefaults"/>.</param>
 public sealed record TerceroFieldDto(
     Guid Id,
     string FichaKey,
@@ -24,7 +25,8 @@ public sealed record TerceroFieldDto(
     bool IsSystem = false,
     string? Formula = null,
     bool ShowInFilter = false,
-    string? RepeatWithFieldKey = null);
+    string? RepeatWithFieldKey = null,
+    string? DefaultOnCreate = null);
 
 /// <summary>Alta de un campo configurable en una ficha.</summary>
 public sealed record CreateTerceroFieldRequest(
@@ -38,7 +40,8 @@ public sealed record CreateTerceroFieldRequest(
     bool AllowMultiple = false,
     string? Formula = null,
     bool ShowInFilter = false,
-    string? RepeatWithFieldKey = null);
+    string? RepeatWithFieldKey = null,
+    string? DefaultOnCreate = null);
 
 /// <summary>
 /// Edicion de un campo configurable. La ficha y la clave no cambian aqui: la clave es estable
@@ -54,7 +57,8 @@ public sealed record UpdateTerceroFieldRequest(
     bool AllowMultiple = false,
     string? Formula = null,
     bool ShowInFilter = false,
-    string? RepeatWithFieldKey = null);
+    string? RepeatWithFieldKey = null,
+    string? DefaultOnCreate = null);
 
 /// <summary>Nuevo orden de los campos: lista de ids en el orden deseado.</summary>
 public sealed record ReorderFieldsRequest(IReadOnlyList<Guid> OrderedFieldIds);

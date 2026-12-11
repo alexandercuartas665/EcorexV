@@ -1,11 +1,11 @@
 # CI de ECOREX Tareas (FASE 7, ADR-0018).
 #
 # Gate de merge: este workflow debe estar verde para mezclar a main.
-# Corre build Release + tests unitarios + tests de integracion con la
-# MATRIZ DUAL de base de datos. La matriz NO vive en el YAML: vive en los
-# propios tests (cada clase de Ecorex.Integration.Tests corre dos veces,
-# una contra postgres:16-alpine y otra contra mssql/server:2022-latest,
-# via fixtures de Testcontainers). Por eso NO usamos `services:` de
+# Corre build Release + tests unitarios + tests de integracion SOLO contra
+# PostgreSQL (decision del usuario 2026-12-10: produccion usa PostgreSQL).
+# Las clases *_SqlServer siguen en el codigo, pero el filtro las excluye.
+# El motor lo pone cada clase de Ecorex.Integration.Tests via fixtures
+# de Testcontainers. Por eso NO usamos `services:` de
 # Actions: los contenedores los levanta y destruye Testcontainers DENTRO
 # del runner (docker esta disponible en ubuntu-latest de fabrica), con la
 # misma configuracion (migraciones por proveedor, interceptores) que usa
@@ -60,8 +60,8 @@ jobs:
 
   build-test:
     runs-on: ubuntu-latest
-    # La matriz dual completa tarda mas de una hora (cada clase levanta y migra sus contenedores).
-    timeout-minutes: 240
+    # Cada clase de integracion levanta y migra su contenedor PostgreSQL.
+    timeout-minutes: 120
     defaults:
       run:
         working-directory: apps/backend
@@ -100,13 +100,11 @@ jobs:
           dotnet test tests/Ecorex.Application.Tests -c Release --no-build \
             --logger "trx;LogFileName=application.trx" --results-directory ./TestResults
 
-      # Matriz dual: cada clase de test corre contra Postgres Y SQL Server
-      # (Testcontainers levanta ambos motores dentro del runner). El primer
-      # run descarga las imagenes (~1.6 GB el mssql); queda cacheado a nivel
-      # de corrida, no entre corridas.
-      - name: Tests de integracion (matriz dual PG + SQL Server)
+      # Solo PostgreSQL: el filtro excluye las clases *_SqlServer.
+      - name: Tests de integracion (PostgreSQL)
         run: |
           dotnet test tests/Ecorex.Integration.Tests -c Release --no-build \
+            --filter "FullyQualifiedName!~_SqlServer" \
             --logger "trx;LogFileName=integration.trx" --results-directory ./TestResults
 
       - name: Resumen de tests

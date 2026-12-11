@@ -548,6 +548,8 @@ public partial class TerceroModal
         _fichaValues.Clear();
         _fichaOpen.Clear();
         await LoadFichaFieldsAsync();
+        // Campos con "valor por defecto al crear" (ADR-0231): nacen ya elegidos.
+        TerceroFieldDefaults.Stamp(_fichaValues, await DefaultsSvc.GetAsync(DirectoryEngine.Clasico));
         // Si nace con un perfil preseleccionado, abre sus fichas de datos (las que ese perfil hace visibles).
         if (preselectPerfil != TerceroPerfil.Ninguno)
         {
@@ -620,7 +622,8 @@ public partial class TerceroModal
         if (!string.IsNullOrWhiteSpace(perfil)) { baseFicha["perfil"] = perfil.Trim(); }
         if (baseFicha.Count > 0)
         {
-            _fichaValues["base"] = baseFicha;
+            // Se mezcla (no se reemplaza) para no perder los valores por defecto de la ficha.
+            foreach (var (campo, valor) in baseFicha) { SetFichaRaw("base", campo, valor); }
             _fichaOpen.Add("base");
         }
         StateHasChanged();
@@ -1032,6 +1035,15 @@ public partial class TerceroModal
                 .Where(kv => !string.IsNullOrWhiteSpace(kv.Value))
                 .ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal);
             if (nonEmpty.Count > 0) { fichas[def.FichaKey] = nonEmpty; }
+        }
+        // Un campo con valor por defecto al crear (ADR-0231) aplica a todo registro, asi que se conserva aunque
+        // su ficha no se vea con los perfiles actuales; si no, la primera edicion lo borraria.
+        foreach (var f in AllFieldDefs().Where(f => f.DefaultOnCreate is not null))
+        {
+            var valor = GetFicha(f.FichaKey, f.FieldKey);
+            if (string.IsNullOrWhiteSpace(valor)) { continue; }
+            if (!fichas.TryGetValue(f.FichaKey, out var m)) { fichas[f.FichaKey] = m = new Dictionary<string, string>(StringComparer.Ordinal); }
+            m[f.FieldKey] = valor;
         }
         var fichasJson = fichas.Count > 0 ? JsonSerializer.Serialize(fichas) : null;
 

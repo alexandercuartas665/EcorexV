@@ -112,7 +112,8 @@ public abstract class TerceroImportUpsertTestsBase
         await using var ctx = _fixture.CreateContext(tenantId);
         var tenant = new TestTenantContext(tenantId);
         var svc = new TerceroService(ctx, _fixture.CreateFactory(tenantId), tenant, new DirectoryVariantService(ctx, tenant),
-            new DataLookupService(ctx, new DataContainerService(ctx, tenant)));
+            new DataLookupService(ctx, new DataContainerService(ctx, tenant)),
+            new TerceroDefaultsService(ctx, new DataLookupService(ctx, new DataContainerService(ctx, tenant))));
         return await action(svc);
     }
 

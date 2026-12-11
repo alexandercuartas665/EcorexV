@@ -2632,6 +2632,8 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.RequeridoEn).HasMaxLength(40);
             // Notas internas del configurador sobre el campo (Directorio Modular). No se muestra en la ficha.
             b.Property(x => x.NotasDesarrollador).HasMaxLength(2000);
+            // Valor con el que nace el campo en un registro nuevo (ADR-0231).
+            b.Property(x => x.DefaultOnCreate).HasMaxLength(200);
             b.HasIndex(x => new { x.TenantId, x.FichaKey, x.SortOrder });
             b.HasIndex(x => new { x.TenantId, x.FichaKey, x.FieldKey }).IsUnique();
         });

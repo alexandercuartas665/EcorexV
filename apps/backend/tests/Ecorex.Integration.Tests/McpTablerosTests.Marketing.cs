@@ -2,6 +2,9 @@ using System.Reflection;
 using System.Text.Json;
 using Ecorex.Application.Common;
 using Ecorex.Application.Crm;
+using Ecorex.Application.DataContainers;
+using Ecorex.Application.DataLookups;
+using Ecorex.Application.Directorio;
 using Ecorex.Application.Gestor;
 using Ecorex.Application.Gestor.TemplateAgent;
 using Ecorex.Application.Mcp;
@@ -255,7 +258,8 @@ public abstract partial class McpTablerosTestsBase
             new EmailTemplateAgentToolset(ctx, tenant, new NoOpEmailSender(), links, new EmailBrandService(ctx, tenant, links)),
             new WhatsAppTemplateAgentToolset(ctx, was, links)
         };
-        return (new GestorContactosService(ctx, tenant, new OportunidadEstadoService(ctx, tenant)),
+        return (new GestorContactosService(ctx, tenant, new OportunidadEstadoService(ctx, tenant),
+                new TerceroDefaultsService(ctx, new DataLookupService(ctx, new DataContainerService(ctx, tenant)))),
             new ContactWorkflowService(ctx, tenant, new AuditWriter(ctx)),
             new EmailTemplateService(ctx, tenant), was, agents);
     }

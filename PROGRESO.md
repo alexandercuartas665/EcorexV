@@ -21,7 +21,8 @@
   ayuda decia que las demas no existian). Cinco herramientas nuevas: estudio_conexiones, estudio_simular, estudio_resultados,
   estudio_vistas y estudio_aprobar_revision. La ayuda de Conectar IA las muestra en su propia area.
 - **Cambio a tener en cuenta**: estudio_programar exige 'canal' (antes, si faltaba, publicaba en WhatsApp).
-- **Cerebro**: notas MK13 a MK17 del tema marketing. Se publican DESPUES del despliegue.
+- **Cerebro**: notas MK13 a MK17 del tema marketing, publicadas el 2026-12-11 (marketing v3, general v10) tras desplegar la
+  v0.16.475. Comprobado en produccion solo lectura: conexiones, opciones, publicaciones, resultados, vistas y simular.
 - **Pruebas**: build Release OK; integracion PG de MCP y Marketing 61/61; Application 2436; ayuda MCP 18. Sin publicar de verdad en
   ninguna red ni ver en pantalla el area nueva de Conectar IA.
 

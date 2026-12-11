@@ -32,6 +32,8 @@ public sealed class PronosticoModeloEdit
     public PronosticoHorario? Horario { get; set; }
     public bool EsperarCarga { get; set; } = true;
     public Guid? AvisarA { get; set; }
+    /// <summary>Las reglas propias del tipo (ADR-0237).</summary>
+    public PronosticoOpciones Opciones { get; set; } = new();
 }
 
 /// <summary>Un modelo, como se ve en su tarjeta.</summary>
@@ -44,6 +46,7 @@ public sealed record PronosticoModeloDto(
     public bool Calculando => Ultima is { Activa: true };
     /// <summary>El ultimo intento no termino: lo que se ve es de antes.</summary>
     public bool Fallo => Ultima is { Estado: PronosticoCorridaEstado.Fallida or PronosticoCorridaEstado.TiempoAgotado };
+    public PronosticoOpciones Opciones { get; init; } = new();
 
     public PronosticoModeloEdit Editar() => new()
     {
@@ -62,7 +65,8 @@ public sealed record PronosticoModeloDto(
         DiasEntrega = DiasEntrega,
         Horario = Horario,
         EsperarCarga = EsperarCarga,
-        AvisarA = AvisarA
+        AvisarA = AvisarA,
+        Opciones = Opciones
     };
 }
 
@@ -152,6 +156,27 @@ public sealed class PronosticoFila
     /// <summary>Ya se mando a Compras y todavia no llega.</summary>
     public PronosticoEnvioDto? Envio { get; init; }
 
+    // ---- Ola 6 (ADR-0237): lo propio de cada tipo de modelo ----
+    /// <summary>Presupuesto aprobado del anio o capacidad del mes, escrita por una persona.</summary>
+    public decimal? Meta { get; init; }
+    public decimal? Empaque { get; init; }
+    /// <summary>Presupuesto: lo previsto para 12 meses contra lo aprobado, en porcentaje.</summary>
+    public double? Diferencia { get; init; }
+    /// <summary>Redes: los proximos 12 meses contra los ultimos 12, en porcentaje.</summary>
+    public double? Cambio { get; init; }
+    /// <summary>Produccion: lo del proximo mes como porcentaje de la capacidad.</summary>
+    public double? Uso { get; init; }
+    /// <summary>Medicamentos: lo que se venceria antes de venderse, y el vencimiento mas cercano.</summary>
+    public decimal Vencera { get; init; }
+    public DateOnly? Vence { get; init; }
+    public IReadOnlyList<PronosticoOtros.Lote> Lotes { get; init; } = [];
+    /// <summary>Ropa: el articulo sin la talla.</summary>
+    public string? Referencia { get; init; }
+    /// <summary>Ferreteria: hay existencias y no se vende hace mucho.</summary>
+    public bool Quieto { get; init; }
+    /// <summary>Lo que vale lo que hay en bodega.</summary>
+    public decimal? EnBodega => Existencias * Costo;
+
     /// <summary>Lo que cuesta la compra sugerida. Null si no se sabe.</summary>
     public decimal? CuestaComprar => Compra?.Sugerida * Costo;
     public DateOnly PrimerMes => Desde.AddMonths(Serie.Length);
@@ -164,10 +189,12 @@ public sealed record PronosticoTabla(IReadOnlyList<PronosticoFila> Filas, IReadO
     public int NivelB { get; init; }
     public int NivelC { get; init; }
     public InventarioBase Base { get; init; }
+    public PronosticoTipo Tipo { get; init; }
+    public PronosticoOpciones Opciones { get; init; } = new();
 }
 
 /// <summary>Lo que una persona corrige de un articulo. Null: lo que digan los datos.</summary>
-public sealed record PronosticoArticuloEdit(int? Entrega = null, decimal? Costo = null, string? Proveedor = null);
+public sealed record PronosticoArticuloEdit(int? Entrega = null, decimal? Costo = null, string? Proveedor = null, decimal? Meta = null, decimal? Empaque = null);
 
 /// <summary>Lo que una persona aprueba comprar.</summary>
 public sealed record PronosticoCompra(string Articulo, decimal Cantidad);
@@ -311,7 +338,17 @@ public static class PronosticoColumnas
         new("punto_pedido", "Punto de pedido", FormulaTipo.Numero),
         new("compra_sugerida", "Compra sugerida", FormulaTipo.Numero),
         new("costo_unidad", "Costo por unidad", FormulaTipo.Numero),
-        new("proveedor_usual", "Proveedor usual", FormulaTipo.Texto)
+        new("proveedor_usual", "Proveedor usual", FormulaTipo.Texto),
+        // Ola 6 (ADR-0237): lo propio de cada tipo de modelo. Vacio en los tipos que no lo usan.
+        new("aprobado", "Presupuesto aprobado", FormulaTipo.Numero),
+        new("diferencia_pct", "Diferencia (%)", FormulaTipo.Numero),
+        new("cambio_pct", "Cambio (%)", FormulaTipo.Numero),
+        new("capacidad", "Capacidad al mes", FormulaTipo.Numero),
+        new("uso_pct", "Uso previsto (%)", FormulaTipo.Numero),
+        new("referencia", "Referencia", FormulaTipo.Texto),
+        new("empaque", "Unidades por empaque", FormulaTipo.Numero),
+        new("dinero_bodega", "Dinero en bodega", FormulaTipo.Numero),
+        new("se_vencerian", "Se vencer\u00edan", FormulaTipo.Numero)
     ];
 
     public static object? Valor(PronosticoFila f, string clave) => clave switch
@@ -332,6 +369,14 @@ public static class PronosticoColumnas
         "punto_pedido" => (double?)f.Compra?.PuntoPedido,
         "compra_sugerida" => (double?)f.Compra?.Sugerida,
         "costo_unidad" => (double?)f.Costo,
+        "aprobado" or "capacidad" => (double?)f.Meta,
+        "diferencia_pct" => f.Diferencia,
+        "cambio_pct" => f.Cambio,
+        "uso_pct" => f.Uso,
+        "referencia" => f.Referencia,
+        "empaque" => (double?)f.Empaque,
+        "dinero_bodega" => (double?)f.EnBodega,
+        "se_vencerian" => f.Lotes.Count > 0 ? (double)f.Vencera : null,
         "proveedor_usual" => f.Proveedor,
         _ => null
     };

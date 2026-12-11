@@ -37,8 +37,10 @@ public sealed partial class PronosticoService
         if (e.Entrega is < 1 or > 365) { return PronosticoRespuesta.Mal("Los d\u00edas de entrega van de 1 a 365."); }
         if (e.Costo is <= 0 or > 1_000_000_000_000m) { return PronosticoRespuesta.Mal("Ese costo no es v\u00e1lido."); }
         if (proveedor is { Length: > 160 }) { return PronosticoRespuesta.Mal("El nombre del proveedor es muy largo."); }
+        if (e.Meta is < 0 or > 1_000_000_000_000m) { return PronosticoRespuesta.Mal("Ese valor no es v\u00e1lido."); }
+        if (e.Empaque is <= 0 or > 1_000_000m) { return PronosticoRespuesta.Mal("Las unidades del empaque van de 1 en adelante."); }
         if (!await db.PronosticoModelos.AnyAsync(m => m.Id == modeloId && db.PronosticoResultados.Any(r => r.CorridaId == m.CorridaVigenteId && r.Articulo == articulo), ct)) { return PronosticoRespuesta.Mal("Ese art\u00edculo todav\u00eda no se ha calculado."); }
-        Poner(await db.PronosticoArticulos.FirstOrDefaultAsync(x => x.ModeloId == modeloId && x.Articulo == articulo, ct), modeloId, articulo, x => (x.DiasEntrega, x.Costo, x.Proveedor) = (e.Entrega, e.Costo, proveedor));
+        Poner(await db.PronosticoArticulos.FirstOrDefaultAsync(x => x.ModeloId == modeloId && x.Articulo == articulo, ct), modeloId, articulo, x => (x.DiasEntrega, x.Costo, x.Proveedor, x.Meta, x.Empaque) = (e.Entrega, e.Costo, proveedor, e.Meta, e.Empaque));
         await db.SaveChangesAsync(ct);
         return PronosticoRespuesta.Bien(modeloId);
     }
@@ -49,7 +51,7 @@ public sealed partial class PronosticoService
         var nuevo = x is null;
         x ??= new PronosticoArticulo { TenantId = Tenant(), ModeloId = modeloId, Articulo = articulo };
         cambio(x);
-        var vacio = x is { Importancia: null, DiasEntrega: null, Costo: null, Proveedor: null };
+        var vacio = x is { Importancia: null, DiasEntrega: null, Costo: null, Proveedor: null, Meta: null, Empaque: null };
         if (nuevo && !vacio) { db.PronosticoArticulos.Add(x); }
         else if (!nuevo && vacio) { db.PronosticoArticulos.Remove(x); }
     }

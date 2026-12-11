@@ -4580,6 +4580,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Tipo).HasConversion<string>().HasMaxLength(20);
             b.Property(x => x.Metodos).HasMaxLength(300).IsRequired();
             b.Property(x => x.CamposJson).HasColumnType(jsonColumnType).IsRequired();
+            b.Property(x => x.OpcionesJson).HasColumnType(jsonColumnType).IsRequired();
             b.Property(x => x.Cron).HasMaxLength(120);
             b.HasIndex(x => x.TenantId);
             b.HasIndex(x => x.ProximaAt);
@@ -4641,6 +4642,8 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Importancia).HasMaxLength(1);
             b.Property(x => x.Costo).HasPrecision(18, 4);
             b.Property(x => x.Proveedor).HasMaxLength(160);
+            b.Property(x => x.Meta).HasPrecision(18, 4);
+            b.Property(x => x.Empaque).HasPrecision(18, 4);
             b.HasOne<PronosticoModelo>().WithMany().HasForeignKey(x => x.ModeloId).OnDelete(DeleteBehavior.Cascade);
         });
         modelBuilder.Entity<PronosticoEnvio>(b =>

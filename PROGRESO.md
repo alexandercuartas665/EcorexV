@@ -2,6 +2,25 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 6: cada negocio con sus avisos
+
+- **Agentes**: ECOREX.pronosticos. ADR-0237. Migracion dual aditiva PronosticosOtros. Sin desplegar.
+- **Pedido (usuario)**: seguir con la ola 6 hasta el final (casos CU-30 a CU-35) y luego repetir el manual simulado
+  contra la aplicacion.
+- **Hecho**: el asistente ofrece los 7 tipos de la maqueta (inventario, presupuesto, redes, produccion, ropa, ferreteria,
+  medicamentos), cada uno con sus avisos en "Cuando avisar". Presupuesto: lo previsto contra lo aprobado (Se pasa, Vigilar,
+  En linea). Redes: el proximo anio contra el ultimo (Cayendo, Creciendo, Estable). Produccion: el proximo mes contra la
+  capacidad (No alcanza, Al limite, Alcanza, Capacidad libre). Ropa: la talla sale del codigo; Faltan tallas, Reponer ya y
+  Rebajar. Ferreteria: compra redondeada al empaque, Sin movimiento y dinero en bodega. Medicamentos: existencias por lote
+  con vencimiento; lo que se venceria antes de venderse no cuenta; Por vencer; Vital/Esencial/No esencial. Presupuesto
+  aprobado, capacidad y empaque se escriben en la ficha. Columnas propias de cada tipo en la tabla y en las formulas.
+- **Pruebas**: Application 2654, Domain 35, SuperAdmin 418; integracion PG 589 (3 nuevas de esta ola); sin cambios de modelo
+  pendientes en los dos motores. Presupuesto probado en pantalla (puerto 5294). Formato OK.
+- **Limites**: todos los porcentajes y dias son reglas de ejemplo (E17). Coleccion nueva de ropa sin historia prestada
+  (E18). Tallas, empaques y lotes se leen del codigo, la ficha y las existencias (E21). El presupuesto se compara con los
+  proximos 12 meses, como la maqueta.
+- **Siguiente**: validacion del usuario de las olas 1 a 6 con el manual simulado; ola 7.
+
 ## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 5: inventarios y compra sugerida
 
 - **Agentes**: ECOREX.pronosticos. ADR-0236. Migracion dual aditiva PronosticosInventario. Sin desplegar.

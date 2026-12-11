@@ -182,7 +182,7 @@ public sealed class PronosticoFormulaTests
     [Fact]
     public void Las_columnas_del_sistema_existen_en_la_fila()
     {
-        var f = new PronosticoFila { Articulo = "A", Existencias = 5, EnCamino = 1, Alcanza = 9, ProximoMes = 2, Proximos12 = 24, Ultimos12 = 20, Metodo = "mm", Error = 3, Estado = PronosticoSemaforo.Bien, Compra = new(1, 1, 1, 2, 6, 0), Costo = 4, Proveedor = "Norte", Entrega = 15 };
+        var f = new PronosticoFila { Articulo = "A", Existencias = 5, EnCamino = 1, Alcanza = 9, ProximoMes = 2, Proximos12 = 24, Ultimos12 = 20, Metodo = "mm", Error = 3, Estado = PronosticoSemaforo.Bien, Compra = new(1, 1, 1, 2, 6, 0), Costo = 4, Proveedor = "Norte", Entrega = 15, Meta = 10, Diferencia = 1, Cambio = 2, Uso = 50, Referencia = "A", Empaque = 6, Lotes = [new(5, new DateOnly(2027, 1, 1))] };
         Assert.All(PronosticoColumnas.Sistema, c => Assert.NotNull(PronosticoColumnas.Valor(f, c.Clave)));
     }
 }

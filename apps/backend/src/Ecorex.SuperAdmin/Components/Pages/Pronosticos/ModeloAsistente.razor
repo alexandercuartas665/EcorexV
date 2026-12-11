@@ -22,8 +22,8 @@
                     </div>
                 }
                 <div class="wz-preview">
-                    @ModeloFmt.Arte("inv", "blue")
-                    <div class="t">@(string.IsNullOrWhiteSpace(_m.Nombre) ? "Inventario" : _m.Nombre)</div>
+                    @ModeloFmt.Arte(ModeloFmt.Tipo(_m.Tipo).Arte, ModeloFmt.Tipo(_m.Tipo).Tono)
+                    <div class="t">@(string.IsNullOrWhiteSpace(_m.Nombre) ? ModeloFmt.Tipo(_m.Tipo).Nombre : _m.Nombre)</div>
                     <div class="s">@(_m.Metodos.Count) m&eacute;todos, aprende de @Anios(_m.Anios)</div>
                 </div>
             </aside>
@@ -33,14 +33,14 @@
                 else if (_paso == 0)
                 {
                     <h4>&iquest;Qu&eacute; quieres predecir?</h4>
-                    <p class="hint">Elige el tipo y ponle un nombre.</p>
+                    <p class="hint">Elige el tipo. Trae su tabla, sus avisos y sus c&aacute;lculos listos para ajustar.</p>
                     <div class="grp-tiles">
                         @foreach (var t in ModeloFmt.Tipos)
                         {
-                            <div class="gtile @(t.Tipo == _m.Tipo ? "on" : "") @(t.Listo ? "" : "no")">
+                            <div class="gtile @(t.Tipo == _m.Tipo ? "on" : "")" @onclick="() => Elegir(t.Tipo)">
                                 <div class="ill">@ModeloFmt.Arte(t.Arte, t.Tono)</div>
                                 <div class="t">@t.Nombre</div>
-                                <div class="s">@(t.Listo ? t.Descripcion : "M\u00e1s adelante")</div>
+                                <div class="s">@t.Descripcion</div>
                             </div>
                         }
                     </div>
@@ -68,14 +68,17 @@
                             }
                         </div>
                         <div class="fgrid">
+                            @if (PronosticoTipos.Inventario(_m.Tipo))
+                            {
                             <div class="fld w6"><label>Existencias</label>
                                 <select class="mt-in" value="@(_m.ExistenciaId?.ToString() ?? "")" @onchange="e => _m.ExistenciaId = Guid.TryParse(e.Value?.ToString(), out var g) ? g : null">
                                     <option value="">Sin existencias: solo el pron&oacute;stico</option>
                                     @foreach (var x in _existencias) { <option value="@x.ContainerId" selected="@(_m.ExistenciaId == x.ContainerId)">@x.Nombre</option> }
                                 </select>
-                                <div class="pie-g" style="margin-top:6px;">Con existencias la tabla dice para cu&aacute;ntos d&iacute;as alcanza y qu&eacute; toca comprar.</div>
+                                <div class="pie-g" style="margin-top:6px;">@ConExistencias</div>
                             </div>
-                            <div class="fld w6"><label>&iquest;Cu&aacute;ntos art&iacute;culos?</label>
+                            }
+                            <div class="fld w6"><label>&iquest;Cu&aacute;ntos @ModeloFmt.Fila(_m.Tipo).Varios?</label>
                                 <span class="seg">
                                     <button class="@(_m.Articulos is null ? "on" : "")" @onclick="() => _m.Articulos = null">Todos</button>
                                     <button class="@(_m.Articulos is null ? "" : "on")" @onclick="() => _m.Articulos ??= 200">Los que m&aacute;s se venden</button>
@@ -88,7 +91,7 @@
                 else if (_paso == 2)
                 {
                     <h4>&iquest;Con qu&eacute; m&eacute;todos?</h4>
-                    <p class="hint">Se prueban todos los que marques y cada art&iacute;culo se queda con el que menos se equivoca.</p>
+                    <p class="hint">Se prueban todos los que marques y cada @ModeloFmt.Fila(_m.Tipo).Uno se queda con el que menos se equivoca.</p>
                     <div class="wz-fb">
                         <button class="mt-btn mt-btn-sm" @onclick="() => _m.Metodos = PronosticoMetodos.Todos.Select(q => q.Id).ToList()">Marcar los @PronosticoMetodos.Todos.Count</button>
                         <button class="mt-btn mt-btn-sm" @onclick="() => _m.Metodos = PronosticoMetodos.MasUsados.ToList()">Solo los 5 que m&aacute;s se usan</button>
@@ -127,21 +130,60 @@
                 else
                 {
                     <h4>&iquest;Cu&aacute;ndo avisar?</h4>
-                    <p class="hint">Estas reglas ponen el color de cada art&iacute;culo. La compra siempre la aprueba una persona. <span class="mt-pill ej">Regla de ejemplo</span></p>
-                    @if (_m.ExistenciaId is null)
+                    <p class="hint">Estas reglas ponen el color de cada @ModeloFmt.Fila(_m.Tipo).Uno. La compra o el cambio siempre lo aprueba una persona. <span class="mt-pill ej">Regla de ejemplo</span></p>
+                    @if (_m.Tipo == PronosticoTipo.Presupuesto)
+                    {
+                        @Regla("Se pasa", "rose", @<text>El gasto previsto supera lo aprobado en m&aacute;s de @Pct(_o.Aviso2, v => _m.Opciones = _o with { Aviso2 = v })</text>, true, null)
+                        @Regla("Vigilar", "amber", @<text>La diferencia pasa de @Pct(_o.Aviso1, v => _m.Opciones = _o with { Aviso1 = v })</text>, true, null)
+                        <div class="pie-g">El presupuesto aprobado de cada rubro se escribe en su ficha.</div>
+                    }
+                    else if (_m.Tipo == PronosticoTipo.Redes)
+                    {
+                        @Regla("Cayendo", "rose", @<text>El alcance del pr&oacute;ximo a&ntilde;o baja m&aacute;s de @Pct(_o.Aviso1, v => _m.Opciones = _o with { Aviso1 = v })</text>, true, null)
+                        @Regla("Creciendo", "green", @<text>El alcance del pr&oacute;ximo a&ntilde;o sube m&aacute;s de @Pct(_o.Aviso2, v => _m.Opciones = _o with { Aviso2 = v })</text>, true, null)
+                    }
+                    else if (_m.Tipo == PronosticoTipo.Produccion)
+                    {
+                        @Regla("No alcanza", "rose", @<text>La demanda supera la capacidad del mes</text>, true, null)
+                        @Regla("Al l\u00edmite", "amber", @<text>Se usar&iacute;a m&aacute;s del @Pct(_o.Capacidad, v => _m.Opciones = _o with { Capacidad = (int)v }) de la capacidad</text>, true, null)
+                        <div class="pie-g">La capacidad de cada producto se escribe en su ficha.</div>
+                    }
+                    else if (_m.ExistenciaId is null)
                     {
                         <div class="note blue">@MttoSvg.I("alert")<span>Este modelo no mira existencias: los colores aparecen cuando las elijas en "Los datos".</span></div>
                     }
                     else
                     {
-                        @Regla("Comprar ya", "rose", @<text>No alcanza hasta que llegue el pedido</text>, _m.ComprarYa, v => _m.ComprarYa = v)
-                        @Regla("Pedir pronto", "amber", @<text>Alcanza, pero ya est&aacute; por debajo del punto de pedido</text>, _m.PedirPronto, v => _m.PedirPronto = v)
-                        @Regla("Sobra", "blue", @<text>Alcanza para m&aacute;s de <input class="mt-in" type="number" min="1" max="3650" value="@_m.SobraDias" aria-label="@("D\u00edas")" @onchange="@(e => { if (int.TryParse(e.Value?.ToString(), out var v)) { _m.SobraDias = v; } })" /> d&iacute;as</text>, _m.SobraDias is not null, v => _m.SobraDias = v ? PronosticoSemaforo.EjemploSobra : null)
+                        @Regla(_m.Tipo == PronosticoTipo.Ropa ? "Reponer ya" : "Comprar ya", "rose", @<text>@(_m.Tipo == PronosticoTipo.Medicamentos ? "Lo que sirve" : "Lo disponible") no alcanza hasta que llegue el pedido</text>, _m.ComprarYa, v => _m.ComprarYa = v)
+                        @if (_m.Tipo == PronosticoTipo.Ropa)
+                        {
+                            @Regla("Faltan tallas", "amber", @<text>El total alcanza, pero se agota al menos una talla. La talla va despu&eacute;s de <input class="mt-in" style="width:52px;" maxlength="3" value="@_o.Separador" aria-label="Separador de la talla" @onchange="@(e => _m.Opciones = _o with { Separador = e.Value?.ToString() ?? "" })" /> en el c&oacute;digo</text>, true, null)
+                        }
+                        @Regla("Pedir pronto", "amber", @<text>@(_m.Tipo == PronosticoTipo.Medicamentos ? "Lo que sirve" : "Lo disponible") est&aacute; por debajo del punto de pedido</text>, _m.PedirPronto, v => _m.PedirPronto = v)
+                        @if (_m.Tipo == PronosticoTipo.Ropa)
+                        {
+                            @Regla("Rebajar", "violet", @<text>Hay para m&aacute;s de @Dias(_o.RebajarDias, v => _m.Opciones = _o with { RebajarDias = v }) d&iacute;as y puede pasar la temporada</text>, true, null)
+                        }
+                        else
+                        {
+                            @Regla("Sobra", "blue", @<text>Alcanza para m&aacute;s de @Dias(_m.SobraDias ?? PronosticoSemaforo.EjemploSobra, v => _m.SobraDias = v) d&iacute;as</text>, _m.SobraDias is not null, v => _m.SobraDias = v ? PronosticoSemaforo.EjemploSobra : null)
+                        }
+                        @if (_m.Tipo == PronosticoTipo.Ferreteria)
+                        {
+                            @Regla("Sin movimiento", "slate", @<text>Lleva m&aacute;s de @Dias(_o.QuietoDias, v => _m.Opciones = _o with { QuietoDias = v }) d&iacute;as sin una venta: no se sugiere comprar</text>, true, null)
+                        }
+                        @if (_m.Tipo == PronosticoTipo.Medicamentos)
+                        {
+                            @Regla("Por vencer", "violet", @<text>Parte de un lote se vencer&iacute;a antes de venderse</text>, true, null)
+                        }
                     }
+                    @if (PronosticoTipos.Inventario(_m.Tipo))
+                    {
                     <div class="reg">
                         <b>Entrega</b>
-                        <span>Un pedido tarda en llegar <input class="mt-in" type="number" min="1" max="365" value="@_m.DiasEntrega" aria-label="@("D\u00edas de entrega")" @onchange="@(e => { if (int.TryParse(e.Value?.ToString(), out var v)) { _m.DiasEntrega = v; } })" /> d&iacute;as, si no se sabe el de cada art&iacute;culo</span>
+                        <span>Un pedido tarda en llegar @Dias(_m.DiasEntrega, v => _m.DiasEntrega = v) d&iacute;as, si no se sabe el de cada @ModeloFmt.Fila(_m.Tipo).Uno</span>
                     </div>
+                    }
                     <div style="margin-top:18px;"><ModeloHorario @ref="_h" Horario="_m.Horario" EsperarCarga="_m.EsperarCarga" AvisarA="_m.AvisarA" Personas="_personas" /></div>
                 }
             </div>
@@ -207,7 +249,7 @@
 
     private string Resumen(int i) => i switch
     {
-        0 => "Inventario",
+        0 => ModeloFmt.Tipo(_m.Tipo).Nombre,
         1 => Elegido?.Nombre ?? "",
         2 => $"{_m.Metodos.Count} elegidos",
         3 => $"{Anios(_m.Anios)} y {_m.Oculto} meses",
@@ -264,10 +306,37 @@
         await OnEliminado.InvokeAsync();
     }
 
-    private RenderFragment Regla(string nombre, string tono, RenderFragment texto, bool usa, Action<bool> poner) =>
+    private PronosticoOpciones _o => _m.Opciones;
+    private const string DiasTxt = "D\u00edas";
+
+    private string ConExistencias => _m.Tipo switch
+    {
+        PronosticoTipo.Medicamentos => "Con existencias por lote y su vencimiento, la tabla dice qu\u00e9 se vencer\u00eda antes de venderse.",
+        PronosticoTipo.Ropa => "Con existencias por talla, la tabla dice qu\u00e9 talla falta y qu\u00e9 conviene rebajar.",
+        _ => "Con existencias la tabla dice para cu\u00e1ntos d\u00edas alcanza y qu\u00e9 toca comprar."
+    };
+
+    /// <summary>Cambia el tipo: trae sus avisos de ejemplo. Presupuesto, redes y produccion no miran existencias.</summary>
+    private void Elegir(PronosticoTipo t)
+    {
+        if (t == _m.Tipo) { return; }
+        _m.Tipo = t;
+        _m.Opciones = PronosticoOpciones.Ejemplo(t);
+        if (!PronosticoTipos.Inventario(t)) { _m.ExistenciaId = null; }
+        else if (_m.ExistenciaId is null && _existencias.Count == 1) { _m.ExistenciaId = _existencias[0].ContainerId; }
+    }
+
+    /// <param name="poner">Null: la regla siempre se usa.</param>
+    private RenderFragment Regla(string nombre, string tono, RenderFragment texto, bool usa, Action<bool>? poner) =>
         @<div class="reg">
             <span class="mt-pill t-@tono">@nombre</span>
             <span>@if (usa) { @texto } else { <span class="muted">No se usa</span> }</span>
-            <label class="switch" title="Usar esta regla"><input type="checkbox" checked="@usa" @onchange="e => poner(e.Value is true)" /><span></span></label>
+            @if (poner is not null) { <label class="switch" title="Usar esta regla"><input type="checkbox" checked="@usa" @onchange="e => poner(e.Value is true)" /><span></span></label> }
         </div>;
+
+    private RenderFragment Dias(int valor, Action<int> poner) =>
+        @<input class="mt-in" type="number" min="1" max="730" value="@valor" aria-label="@DiasTxt" @onchange="@(e => { if (int.TryParse(e.Value?.ToString(), out var v)) { poner(v); } })" />;
+
+    private RenderFragment Pct(double valor, Action<double> poner) =>
+        @<span><input class="mt-in" type="number" min="0" max="100" step="0.5" value="@valor.ToString(System.Globalization.CultureInfo.InvariantCulture)" aria-label="Porcentaje" @onchange="@(e => { if (double.TryParse(e.Value?.ToString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v)) { poner(v); } })" />%</span>;
 }

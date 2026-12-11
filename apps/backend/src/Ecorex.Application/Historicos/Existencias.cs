@@ -24,7 +24,10 @@ public static class ExistenciaPapeles
         new("existencias", "Existencias", DataContainerColumnType.Decimal, true, "", ["existencias", "existencia", "stock", "saldo", "disponible", "cantidad", "inventario"]),
         new("camino", "En camino", DataContainerColumnType.Decimal, false, "", ["encamino", "pedido", "transito", "entransito", "porllegar", "ordenado"]),
         new("llega", "Llega el", DataContainerColumnType.Date, false, "", ["llegael", "llegada", "fechallegada", "fechaentrega", "fechadellegada"]),
-        new("fecha", "Fecha del dato", DataContainerColumnType.Date, false, "Avisa si est\u00e1 viejo", ["fechadeldato", "fechadato", "fecha", "fechacorte", "corte", "actualizado"])
+        new("fecha", "Fecha del dato", DataContainerColumnType.Date, false, "Avisa si est\u00e1 viejo", ["fechadeldato", "fechadato", "fecha", "fechacorte", "corte", "actualizado"]),
+        // Ola 6 (ADR-0237): un articulo puede venir en varias lineas, una por lote.
+        new("lote", "Lote", DataContainerColumnType.Text, false, "Una l\u00ednea por lote", ["lote", "numerolote", "nolote", "batch"]),
+        new("vence", "Vence el", DataContainerColumnType.Date, false, "Avisa lo que se vencer\u00eda", ["vence", "vencimiento", "fechavence", "fechavencimiento", "fechadevencimiento", "caducidad"])
     ];
 
     /// <summary>Propone que columna del archivo va en cada papel.</summary>
@@ -58,7 +61,7 @@ public sealed class ExistenciaMapeo
 }
 
 /// <param name="Dato">De cuando es el dato: la columna "Fecha del dato" o, si esta vacia, el dia en que cambio el registro.</param>
-public sealed record ExistenciaFila(string Articulo, string? Bodega, decimal? Existencias, decimal? EnCamino, DateOnly? Llega, DateOnly Dato, int Dias, bool Viejo);
+public sealed record ExistenciaFila(string Articulo, string? Bodega, decimal? Existencias, decimal? EnCamino, DateOnly? Llega, DateOnly Dato, int Dias, bool Viejo, string? Lote = null, DateOnly? Vence = null);
 
 /// <summary>Una bodega y su dato mas viejo.</summary>
 public sealed record ExistenciaBodega(string? Nombre, DateOnly Dato, int Dias, bool Viejo);
@@ -137,7 +140,7 @@ public sealed class ExistenciaService(IApplicationDbContext db, ITenantContext t
 
         // Las celdas guardan el numero con punto; solo si lo escrito a mano dice otra cosa se usa la coma.
         var coma = HistoricoInterprete.DetectarComaDecimal(filas.SelectMany(f => new[] { f.Valores.GetValueOrDefault("existencias"), f.Valores.GetValueOrDefault("camino") }), sinPistas: false);
-        var mesPrimero = HistoricoInterprete.DetectarMesPrimero(filas.SelectMany(f => new[] { f.Valores.GetValueOrDefault("llega"), f.Valores.GetValueOrDefault("fecha") }));
+        var mesPrimero = HistoricoInterprete.DetectarMesPrimero(filas.SelectMany(f => new[] { f.Valores.GetValueOrDefault("llega"), f.Valores.GetValueOrDefault("fecha"), f.Valores.GetValueOrDefault("vence") }));
         var hoy = Dia(reloj.GetUtcNow(), zona);
         var malas = 0;
         decimal? Numero(string? t)
@@ -161,14 +164,16 @@ public sealed class ExistenciaService(IApplicationDbContext db, ITenantContext t
             var dato = Fecha(v.GetValueOrDefault("fecha")) ?? Dia(toque, zona);
             var dias = Math.Max(0, hoy.DayNumber - dato.DayNumber);
             r.Add(new ExistenciaFila(v["articulo"], v.GetValueOrDefault("bodega"), Numero(v.GetValueOrDefault("existencias")), Numero(v.GetValueOrDefault("camino")),
-                Fecha(v.GetValueOrDefault("llega")), dato, dias, dias > diasAviso));
+                Fecha(v.GetValueOrDefault("llega")), dato, dias, dias > diasAviso, v.GetValueOrDefault("lote"), Fecha(v.GetValueOrDefault("vence"))));
         }
         // Una conexion puede haber traido dos veces lo mismo: vale el dato mas reciente.
-        var unicas = r.GroupBy(f => Llave(f.Articulo, f.Bodega)).Select(g => g.MaxBy(f => f.Dato)!).OrderByDescending(f => f.Dias > diasAviso ? f.Dias : 0).ThenBy(f => f.Articulo, StringComparer.OrdinalIgnoreCase).ToList();
+        var unicas = r.GroupBy(f => Llave(f.Articulo, f.Bodega, f.Lote)).Select(g => g.MaxBy(f => f.Dato)!).OrderByDescending(f => f.Dias > diasAviso ? f.Dias : 0).ThenBy(f => f.Articulo, StringComparer.OrdinalIgnoreCase).ToList();
         return (unicas, r.Count - unicas.Count, malas);
     }
 
-    private static string Llave(string articulo, string? bodega) => articulo.Trim().ToUpperInvariant() + "\n" + (bodega ?? "").Trim().ToUpperInvariant();
+    /// <summary>Lo que hace unica una linea: articulo, bodega y, si lo trae, lote.</summary>
+    private static string Llave(string articulo, string? bodega, string? lote = null)
+        => articulo.Trim().ToUpperInvariant() + "\n" + (bodega ?? "").Trim().ToUpperInvariant() + (string.IsNullOrWhiteSpace(lote) ? "" : "\n" + lote.Trim().ToUpperInvariant());
 
     private static DateOnly Dia(DateTimeOffset t, TimeZoneInfo zona) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(t, zona).DateTime);
 
@@ -216,6 +221,23 @@ public sealed class ExistenciaService(IApplicationDbContext db, ITenantContext t
         if (json is null) { return new(false, "Este Contenedor ya no existe."); }
         if (mapeo.Faltantes() is { Count: > 0 } faltan) { return new(false, $"Falta decir qu\u00e9 columna trae: {string.Join(", ", faltan)}."); }
         var columnas = await ColumnasAsync(containerId, json, ct);
+        // Un Contenedor de antes de la ola 6 no tiene Lote ni Vence: si el archivo los trae, nacen ahora.
+        var nuevas0 = ExistenciaPapeles.Todos.Where(p => mapeo.Columnas.ContainsKey(p.Clave) && !(JsonSerializer.Deserialize<Dictionary<string, Guid>>(json) ?? []).ContainsKey(p.Clave)).ToList();
+        if (nuevas0.Count > 0)
+        {
+            var guardado = JsonSerializer.Deserialize<Dictionary<string, Guid>>(json) ?? [];
+            var orden = await db.DataContainerColumns.Where(c => c.ContainerId == containerId).Select(c => (int?)c.SortOrder).MaxAsync(ct) ?? 0;
+            foreach (var p in nuevas0)
+            {
+                var col = new DataContainerColumn { TenantId = tenantId, ContainerId = containerId, Name = p.Nombre, Type = p.Tipo, SortOrder = ++orden, IsRequired = false };
+                db.DataContainerColumns.Add(col);
+                guardado[p.Clave] = col.Id;
+                columnas[p.Clave] = col.Id;
+            }
+            json = JsonSerializer.Serialize(guardado);
+            await db.SaveChangesAsync(ct);
+            await db.ExistenciaContenedores.Where(e => e.ContainerId == containerId).ExecuteUpdateAsync(s => s.SetProperty(e => e.ColumnasJson, json), ct);
+        }
         if (ExistenciaPapeles.Todos.FirstOrDefault(p => mapeo.Columnas.ContainsKey(p.Clave) && !columnas.ContainsKey(p.Clave)) is { } quitada)
         {
             return new(false, $"La columna \"{quitada.Nombre}\" ya no est\u00e1 en el Contenedor.");
@@ -235,7 +257,7 @@ public sealed class ExistenciaService(IApplicationDbContext db, ITenantContext t
                 if (Interpretar(mapeo, pos, v, out var motivo) is not { } f) { rechazos.Add(new HistoricoRechazo(linea, motivo!)); continue; }
                 // Sin fecha en el archivo, el dato es de hoy: la persona lo acaba de traer.
                 if (columnas.ContainsKey("fecha") && f.GetValueOrDefault("fecha") is null) { f["fecha"] = hoy; }
-                filas[Llave(f["articulo"]!, f.GetValueOrDefault("bodega"))] = f;
+                filas[Llave(f["articulo"]!, f.GetValueOrDefault("bodega"), f.GetValueOrDefault("lote"))] = f;
             }
         }
         var ejemplos = rechazos.Take(5).ToList();
@@ -245,6 +267,7 @@ public sealed class ExistenciaService(IApplicationDbContext db, ITenantContext t
         await using var tx = db.HasActiveTransaction ? null : await db.BeginTransactionAsync(ct);
         var deArticulo = columnas["articulo"];
         Guid? deBodega = columnas.TryGetValue("bodega", out var b) ? b : null;
+        Guid? deLote = columnas.TryGetValue("lote", out var lo) ? lo : null;
         var ids = columnas.Values.ToList();
         var celdas = (await (from r in db.DataContainerRows
                              where r.ContainerId == containerId && r.ParentRowId == null
@@ -256,7 +279,7 @@ public sealed class ExistenciaService(IApplicationDbContext db, ITenantContext t
         {
             var art = g.FirstOrDefault(c => c.ColumnId == deArticulo)?.Value;
             if (string.IsNullOrWhiteSpace(art)) { continue; }
-            guardadas.TryAdd(Llave(art, g.FirstOrDefault(c => c.ColumnId == deBodega)?.Value), g.ToList());
+            guardadas.TryAdd(Llave(art, g.FirstOrDefault(c => c.ColumnId == deBodega)?.Value, g.FirstOrDefault(c => c.ColumnId == deLote)?.Value), g.ToList());
         }
         int nuevas = 0, actualizadas = 0;
         foreach (var (llave, f) in filas)
@@ -274,7 +297,7 @@ public sealed class ExistenciaService(IApplicationDbContext db, ITenantContext t
             foreach (var (papel, valor) in f)
             {
                 // El articulo y la bodega se quedan como estaban escritos: "NORTE" en un archivo no crea otra bodega.
-                if (papel == "articulo" || (existe && papel == "bodega")) { continue; }
+                if (papel == "articulo" || (existe && papel is "bodega" or "lote")) { continue; }
                 var col = columnas[papel];
                 if (actual!.FirstOrDefault(c => c.ColumnId == col) is { } celda) { celda.Value = valor; }
                 else if (valor is not null) { db.DataContainerCells.Add(new DataContainerCell { TenantId = tenantId, RowId = actual[0].RowId, ColumnId = col, Value = valor }); }

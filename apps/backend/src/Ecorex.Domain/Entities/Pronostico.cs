@@ -14,7 +14,13 @@ public enum PronosticoTipo
     Inventario = 1,
     Presupuesto = 2,
     Redes = 3,
-    Produccion = 4
+    Produccion = 4,
+    /// <summary>Inventario por tallas, con aviso de rebajar (ADR-0237).</summary>
+    Ropa = 5,
+    /// <summary>Inventario que se compra por empaque, con aviso de lo que no se mueve.</summary>
+    Ferreteria = 6,
+    /// <summary>Inventario con lotes que se vencen.</summary>
+    Medicamentos = 7
 }
 
 public enum PronosticoCorridaEstado
@@ -79,6 +85,8 @@ public sealed class PronosticoModelo : TenantEntity, ISoftDeletable
 
     /// <summary>Columnas que agrego el usuario. Ver <c>PronosticoCampo</c>.</summary>
     public string CamposJson { get; set; } = "[]";
+    /// <summary>Las reglas propias de cada tipo de modelo (ADR-0237). Ver <c>PronosticoOpciones</c>.</summary>
+    public string OpcionesJson { get; set; } = "{}";
 
     /// <summary>Cada cuanto se calcula solo (cron de 5 campos, en la hora de la empresa). Null: solo a mano.</summary>
     public string? Cron { get; set; }
@@ -183,6 +191,10 @@ public sealed class PronosticoArticulo : ITenantScoped
     public int? DiasEntrega { get; set; }
     public decimal? Costo { get; set; }
     public string? Proveedor { get; set; }
+    /// <summary>Presupuesto del anio o capacidad del mes, segun el tipo de modelo (ADR-0237).</summary>
+    public decimal? Meta { get; set; }
+    /// <summary>Cuantas unidades trae el empaque en que se compra.</summary>
+    public decimal? Empaque { get; set; }
 }
 
 /// <summary>Una compra sugerida que alguien aprobo y paso a Requerimientos y Compras.</summary>

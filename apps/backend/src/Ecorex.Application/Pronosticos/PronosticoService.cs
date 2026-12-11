@@ -31,7 +31,7 @@ public sealed partial class PronosticoService(IApplicationDbContext db, ITenantC
             m.Id, m.Nombre, m.Tipo, m.HistoricoId, nombres.GetValueOrDefault(m.HistoricoId), m.ExistenciaId, m.ExistenciaId is { } e ? nombres.GetValueOrDefault(e) : null,
             PronosticoMetodos.Validos(m.Metodos.Split(',')), m.Anios, m.Oculto, m.Articulos, m.ComprarYaDias is not null, m.PedirProntoDias is not null, m.SobraDias, m.DiasEntrega,
             PronosticoHorario.De(m.Cron), m.ProximaAt, m.EsperarCarga, m.AvisarA,
-            corridas.FirstOrDefault(c => c.Id == m.CorridaVigenteId), corridas.Where(c => c.ModeloId == m.Id).MaxBy(c => c.Numero))).ToList();
+            corridas.FirstOrDefault(c => c.Id == m.CorridaVigenteId), corridas.Where(c => c.ModeloId == m.Id).MaxBy(c => c.Numero)) { Opciones = PronosticoOpciones.De(m.Tipo, m.OpcionesJson) }).ToList();
     }
 
     public async Task<PronosticoRespuesta> GuardarAsync(PronosticoModeloEdit e, CancellationToken ct = default)
@@ -40,7 +40,8 @@ public sealed partial class PronosticoService(IApplicationDbContext db, ITenantC
         var metodos = PronosticoMetodos.Validos(e.Metodos);
         if (nombre.Length == 0) { return PronosticoRespuesta.Mal("Ponle un nombre al modelo."); }
         if (nombre.Length > 120) { return PronosticoRespuesta.Mal("El nombre es muy largo."); }
-        if (e.Tipo != PronosticoTipo.Inventario) { return PronosticoRespuesta.Mal("Por ahora solo se puede crear un modelo de inventario."); }
+        if (!Enum.IsDefined(e.Tipo)) { return PronosticoRespuesta.Mal("Elige qu\u00e9 se va a pronosticar."); }
+        if (e.Opciones.Validar(e.Tipo) is { } malo) { return PronosticoRespuesta.Mal(malo); }
         if (metodos.Count < 2) { return PronosticoRespuesta.Mal("Elige por lo menos dos m\u00e9todos, para poder compararlos."); }
         if (e.Anios is < 1 or > 5) { return PronosticoRespuesta.Mal("Aprende con 1 a 5 a\u00f1os."); }
         if (e.Oculto is < 3 or > 24) { return PronosticoRespuesta.Mal("Se esconden de 3 a 24 meses."); }
@@ -55,12 +56,15 @@ public sealed partial class PronosticoService(IApplicationDbContext db, ITenantC
         if (e.Id is not null && m is null) { return PronosticoRespuesta.Mal("Ese modelo ya no existe."); }
         if (m is null)
         {
-            m = new PronosticoModelo { TenantId = Tenant(), Tipo = e.Tipo };
+            m = new PronosticoModelo { TenantId = Tenant() };
             db.PronosticoModelos.Add(m);
         }
+        m.Tipo = e.Tipo;
+        m.OpcionesJson = e.Opciones.Json();
         m.Nombre = nombre;
         m.HistoricoId = h;
-        m.ExistenciaId = e.ExistenciaId;
+        // Presupuesto, redes y produccion no se comparan con existencias.
+        m.ExistenciaId = PronosticoTipos.Inventario(e.Tipo) ? e.ExistenciaId : null;
         m.Metodos = string.Join(',', metodos);
         (m.Anios, m.Oculto, m.Articulos) = (e.Anios, e.Oculto, e.Articulos);
         (m.ComprarYaDias, m.PedirProntoDias, m.SobraDias, m.DiasEntrega) = (e.ComprarYa ? 1 : null, e.PedirPronto ? 1 : null, e.SobraDias, e.DiasEntrega);
@@ -174,7 +178,7 @@ public sealed partial class PronosticoService(IApplicationDbContext db, ITenantC
         var campos = PronosticoJson.Leer<List<PronosticoCampo>>(m.CamposJson) ?? [];
         var valores = (await db.PronosticoCampoValores.AsNoTracking().Where(v => v.ModeloId == modeloId).ToListAsync(ct)).ToDictionary(v => (v.Articulo, v.Campo), v => v.Valor);
         var (filas, dinero) = m.CorridaVigenteId is { } corrida ? await FilasAsync(db, existencias, m, corrida, hoy, ct) : ([], InventarioBase.Unidades);
-        return new(filas, campos, valores, hoy) { NivelA = m.NivelA, NivelB = m.NivelB, NivelC = m.NivelC, Base = dinero };
+        return new(filas, campos, valores, hoy) { NivelA = m.NivelA, NivelB = m.NivelB, NivelC = m.NivelC, Base = dinero, Tipo = m.Tipo, Opciones = PronosticoOpciones.De(m.Tipo, m.OpcionesJson) };
     }
 
     /// <summary>Los articulos de una corrida, con lo que hay de cada uno y cuanto comprar. Primero lo mas urgente.</summary>
@@ -193,18 +197,53 @@ public sealed partial class PronosticoService(IApplicationDbContext db, ITenantC
         var mueve = datos.ToDictionary(r => r.Articulo, r => PronosticoInventario.Dinero(dinero, r.Ultimos12, Costo(r.Articulo, r.Costo), r.Valor12));
         var clases = PronosticoInventario.Clasificar(mueve.Select(x => (x.Key, x.Value)));
 
-        var filas = datos.Select(r =>
+        var o = PronosticoOpciones.De(m.Tipo, m.OpcionesJson);
+        var pasos = datos.Select(r =>
         {
             var serie = PronosticoJson.Leer<double[]>(r.SerieJson) ?? [];
             var p = PronosticoJson.Leer<double[]>(r.PronosticoJson) ?? [];
             var e = hay?.GetValueOrDefault(r.Articulo.Trim());
             var primerMes = r.Desde.AddMonths(serie.Length);
-            var alcanza = PronosticoSemaforo.Alcanza(e is null ? null : e.Hay + e.Viene, p, primerMes, hoy);
             var mano = corregidos.GetValueOrDefault(r.Articulo);
+            // Medicamentos: lo que se venceria antes de venderse no cuenta como disponible.
+            var (vencera, vence) = m.Tipo == PronosticoTipo.Medicamentos && e is { Lotes.Count: > 0 } && p.Length > 0 ? PronosticoOtros.Vencera(e.Lotes, p, primerMes, hoy) : (0m, null);
+            decimal? disponible = e is null ? null : e.Hay + e.Viene - vencera;
+            var alcanza = PronosticoSemaforo.Alcanza(disponible, p, primerMes, hoy);
             var clase = mano?.Importancia ?? clases[r.Articulo];
             var nivel = clase switch { "A" => m.NivelA, "B" => m.NivelB, _ => m.NivelC };
             var entrega = mano?.DiasEntrega ?? r.DiasEntrega;
-            var compra = p.Length == 0 ? null : PronosticoInventario.Reponer(p, primerMes, hoy, entrega ?? m.DiasEntrega, nivel, PronosticoInventario.ErrorMensual(r.Error, serie, m.Oculto), e is null ? null : e.Hay + e.Viene);
+            var compra = p.Length == 0 ? null : PronosticoInventario.Reponer(p, primerMes, hoy, entrega ?? m.DiasEntrega, nivel, PronosticoInventario.ErrorMensual(r.Error, serie, m.Oculto), disponible);
+            var quieto = m.Tipo == PronosticoTipo.Ferreteria && PronosticoOtros.Quieto(e?.Hay, r.UltimaVenta, hoy, o);
+            if (compra is not null && m.Tipo == PronosticoTipo.Ferreteria) { compra = compra with { Sugerida = quieto ? 0 : PronosticoOtros.Redondear(compra.Sugerida, mano?.Empaque) }; }
+            var estado = PronosticoSemaforo.De(hay is not null, compra, alcanza, m.ComprarYaDias is not null, m.PedirProntoDias is not null, m.SobraDias);
+            return (r, serie, p, e, mano, vencera, vence, disponible, alcanza, clase, nivel, entrega, compra, quieto, estado);
+        }).ToList();
+        // Ropa: si la referencia completa alcanza, lo que falla es el reparto de tallas.
+        var referencias = m.Tipo != PronosticoTipo.Ropa ? null
+            : pasos.GroupBy(x => PronosticoOtros.Referencia(x.r.Articulo, o.Separador), StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(g => g.Key, g => g.Sum(x => x.disponible ?? 0) >= (decimal)g.Sum(x => x.compra?.MientrasLlega ?? 0), StringComparer.OrdinalIgnoreCase);
+
+        var filas = pasos.Select(x =>
+        {
+            var (r, serie, p, e, mano, vencera, vence, disponible, alcanza, clase, nivel, entrega, compra, quieto, estado) = x;
+            var referencia = referencias is null ? null : PronosticoOtros.Referencia(r.Articulo, o.Separador);
+            var meta = mano?.Meta;
+            var diferencia = m.Tipo == PronosticoTipo.Presupuesto ? PronosticoOtros.Diferencia(r.Proximos12, meta) : null;
+            var cambio = m.Tipo == PronosticoTipo.Redes ? PronosticoOtros.Cambio(r.Proximos12, r.Ultimos12) : null;
+            var uso = m.Tipo == PronosticoTipo.Produccion ? PronosticoOtros.Uso(r.ProximoMes, meta) : null;
+            if (p.Length > 0)
+            {
+                estado = m.Tipo switch
+                {
+                    PronosticoTipo.Presupuesto => PronosticoOtros.EstadoPresupuesto(diferencia, o),
+                    PronosticoTipo.Redes => PronosticoOtros.EstadoRedes(cambio, o),
+                    PronosticoTipo.Produccion => PronosticoOtros.EstadoProduccion(uso, o),
+                    PronosticoTipo.Ropa when hay is not null => PronosticoOtros.Ropa(estado, referencias![referencia!], alcanza, o),
+                    PronosticoTipo.Ferreteria when quieto => PronosticoEstados.SinMovimiento,
+                    PronosticoTipo.Medicamentos => PronosticoOtros.Medicamento(estado, vencera),
+                    _ => estado
+                };
+            }
             return new PronosticoFila
             {
                 Articulo = r.Articulo,
@@ -224,7 +263,7 @@ public sealed partial class PronosticoService(IApplicationDbContext db, ITenantC
                 EnCamino = e?.Viene,
                 Viejo = e?.Viejo ?? false,
                 Alcanza = alcanza,
-                Estado = PronosticoSemaforo.De(hay is not null, compra, alcanza, m.ComprarYaDias is not null, m.PedirProntoDias is not null, m.SobraDias),
+                Estado = estado,
                 Compra = compra,
                 Importancia = clase,
                 ImportanciaAMano = mano?.Importancia is not null,
@@ -234,7 +273,17 @@ public sealed partial class PronosticoService(IApplicationDbContext db, ITenantC
                 EntregaGeneral = entrega is null,
                 Proveedor = mano?.Proveedor ?? r.Proveedor,
                 Costo = Costo(r.Articulo, r.Costo),
-                Corregido = new(mano?.DiasEntrega, mano?.Costo, mano?.Proveedor),
+                Corregido = new(mano?.DiasEntrega, mano?.Costo, mano?.Proveedor, mano?.Meta, mano?.Empaque),
+                Meta = meta,
+                Empaque = mano?.Empaque,
+                Diferencia = diferencia,
+                Cambio = cambio,
+                Uso = uso,
+                Vencera = vencera,
+                Vence = vence,
+                Lotes = e?.Lotes ?? [],
+                Referencia = referencia,
+                Quieto = quieto,
                 UltimaVenta = r.UltimaVenta,
                 CadaDias = r.CadaDias,
                 Envio = enviados.GetValueOrDefault(r.Articulo)
@@ -243,12 +292,13 @@ public sealed partial class PronosticoService(IApplicationDbContext db, ITenantC
         return (filas, dinero);
     }
 
-    internal sealed record Hay1(decimal Hay, decimal Viene, bool Viejo);
+    internal sealed record Hay1(decimal Hay, decimal Viene, bool Viejo, IReadOnlyList<PronosticoOtros.Lote> Lotes);
 
     /// <summary>Lo que hay y lo que viene de cada articulo, sumando las bodegas (E7, falta que el usuario lo fije).</summary>
     internal static Dictionary<string, Hay1> PorArticulo(ExistenciaDto e)
         => e.Filas.GroupBy(f => f.Articulo.Trim(), StringComparer.OrdinalIgnoreCase).Where(g => g.Any(f => f.Existencias is not null))
-            .ToDictionary(g => g.Key, g => new Hay1(g.Sum(f => f.Existencias ?? 0), g.Sum(f => f.EnCamino ?? 0), g.Any(f => f.Viejo)), StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(g => g.Key, g => new Hay1(g.Sum(f => f.Existencias ?? 0), g.Sum(f => f.EnCamino ?? 0), g.Any(f => f.Viejo),
+                g.Where(f => f.Vence is not null && f.Existencias > 0).Select(f => new PronosticoOtros.Lote(f.Existencias!.Value, f.Vence, f.Lote)).OrderBy(l => l.Vence).ToList()), StringComparer.OrdinalIgnoreCase);
 
     public async Task<IReadOnlyList<PronosticoMetodoNota>> MetodosAsync(Guid modeloId, string articulo, CancellationToken ct = default)
     {

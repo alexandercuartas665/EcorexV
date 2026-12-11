@@ -455,6 +455,99 @@ public sealed class PronosticoTests_Postgres(PostgresTenantIsolationFixture fixt
         Assert.True((await ctx.PronosticoModelos.IgnoreQueryFilters().SingleAsync(m => m.Id == id)).IsDeleted);
     }
 
+    // ---- Ola 6 (ADR-0237): cada negocio con sus avisos ----
+
+    [Fact]
+    public async Task Presupuesto_y_produccion_se_comparan_con_lo_que_escribe_una_persona()
+    {
+        var (tenant, hist) = await HistoricoAsync([.. Meses("ARRIENDO", 36, _ => 100), .. Meses("NOMINA", 36, _ => 100)]);
+        Guid exist;
+        await using (var ctx = fixture.CreateContext(tenant)) { exist = (await Exist(ctx, tenant).CrearAsync("Existencias")).Id!.Value; }
+        // El presupuesto no se compara con existencias, aunque se las pongan.
+        var pre = await ModeloAsync(tenant, hist, e => { e.Tipo = PronosticoTipo.Presupuesto; e.Opciones = PronosticoOpciones.Ejemplo(PronosticoTipo.Presupuesto); e.ExistenciaId = exist; e.Metodos = ["mm", "ses"]; });
+        Assert.Null((await EnAsync(tenant, s => s.ObtenerAsync(pre)))!.ExistenciaId);
+        Assert.Equal(0, (await CalcularAsync(tenant, pre)).Resumen!.Atencion);
+        var t = (await EnAsync(tenant, s => s.TablaAsync(pre)))!;
+        Assert.Equal((PronosticoTipo.Presupuesto, 8d), (t.Tipo, t.Opciones.Aviso2));
+        Assert.All(t.Filas, f => Assert.Equal("Sin presupuesto", f.Estado.Texto));
+
+        Assert.True((await EnAsync(tenant, s => s.CorregirAsync(pre, "ARRIENDO", new(Meta: 1000)))).Ok);
+        Assert.True((await EnAsync(tenant, s => s.CorregirAsync(pre, "NOMINA", new(Meta: 1300)))).Ok);
+        t = (await EnAsync(tenant, s => s.TablaAsync(pre)))!;
+        var (a, n) = (t.Filas.Single(f => f.Articulo == "ARRIENDO"), t.Filas.Single(f => f.Articulo == "NOMINA"));
+        Assert.Equal((1000m, 20d, "Se pasa"), (a.Meta, a.Diferencia, a.Estado.Texto)); // 1.200 previsto contra 1.000 aprobado
+        Assert.Equal(("En l\u00ednea", 1300m), (n.Estado.Texto, n.Corregido.Meta));
+        Assert.Equal("ARRIENDO", t.Filas[0].Articulo); // lo que se pasa va primero
+        Assert.False((await EnAsync(tenant, s => s.CorregirAsync(pre, "NOMINA", new(Meta: -5)))).Ok);
+
+        // Produccion: el proximo mes contra la capacidad del mes.
+        var pro = await ModeloAsync(tenant, hist, e => { e.Tipo = PronosticoTipo.Produccion; e.Metodos = ["mm", "ses"]; });
+        await CalcularAsync(tenant, pro);
+        Assert.True((await EnAsync(tenant, s => s.CorregirAsync(pro, "ARRIENDO", new(Meta: 90)))).Ok);
+        Assert.True((await EnAsync(tenant, s => s.CorregirAsync(pro, "NOMINA", new(Meta: 250)))).Ok);
+        var filas = (await EnAsync(tenant, s => s.TablaAsync(pro)))!.Filas;
+        Assert.Equal(("No alcanza", 111.1), filas.Single(f => f.Articulo == "ARRIENDO") is var x ? (x.Estado.Texto, x.Uso) : default);
+        Assert.Equal(("Capacidad libre", 40d), filas.Single(f => f.Articulo == "NOMINA") is var y ? (y.Estado.Texto, y.Uso) : default);
+    }
+
+    [Fact]
+    public async Task Medicamentos_por_lote_y_lo_que_se_venceria()
+    {
+        var (tenant, hist) = await HistoricoAsync([.. Meses("AMOXI", 36, _ => 30)]);
+        Guid exist;
+        await using (var ctx = fixture.CreateContext(tenant))
+        {
+            exist = (await Exist(ctx, tenant).CrearAsync("Farmacia")).Id!.Value;
+            var ruta = HistoricoArchivos.NuevaRuta();
+            await File.WriteAllLinesAsync(ruta, ["Articulo;Bodega;Lote;Vencimiento;Stock", "AMOXI;Central;L1;2027-01-01;50", "AMOXI;Central;L2;2027-06-01;100"]);
+            var mapeo = new ExistenciaMapeo { Columnas = ExistenciaPapeles.Sugerir(["Articulo", "Bodega", "Lote", "Vencimiento", "Stock"]) };
+            Assert.Equal(("Lote", "Vencimiento"), (mapeo.Columnas["lote"], mapeo.Columnas["vence"]));
+            var r = await Exist(ctx, tenant).CargarAsync(exist, ruta, mapeo);
+            Assert.Equal((true, 2), (r.Ok, r.Nuevas)); // un renglon por lote
+            r = await Exist(ctx, tenant).CargarAsync(exist, ruta, mapeo);
+            Assert.Equal((2, 0), (r.Actualizadas, r.Nuevas));
+        }
+        var id = await ModeloAsync(tenant, hist, e => { e.Tipo = PronosticoTipo.Medicamentos; e.ExistenciaId = exist; e.Metodos = ["mm", "ses"]; });
+        await CalcularAsync(tenant, id);
+        var f = Assert.Single((await EnAsync(tenant, s => s.TablaAsync(id)))!.Filas);
+        // Del 11 al 31 de diciembre se venden 20,3 del lote L1: se vencerian 29,7. Lo que sirve: 120,3.
+        Assert.Equal((150m, 2, new DateOnly(2027, 1, 1), "Por vencer"), (f.Existencias, f.Lotes.Count, f.Vence, f.Estado.Texto));
+        Assert.Equal(29.68m, f.Vencera);
+        Assert.Equal(120.32m, f.Compra!.Disponible);
+    }
+
+    [Fact]
+    public async Task Ferreteria_por_empaque_y_ropa_por_talla()
+    {
+        var (tenant, hist) = await HistoricoAsync([.. Meses("TUBO", 36, _ => 23), .. Meses("BROCA", 36, _ => 5), .. Meses("CAM/S", 36, _ => 10), .. Meses("CAM/M", 36, _ => 10)]);
+        Guid exist;
+        await using (var ctx = fixture.CreateContext(tenant))
+        {
+            exist = (await Exist(ctx, tenant).CrearAsync("Bodega")).Id!.Value;
+            var ruta = HistoricoArchivos.NuevaRuta();
+            await File.WriteAllLinesAsync(ruta, ["Articulo;Stock", "TUBO;0", "BROCA;40", "CAM/S;0", "CAM/M;100"]);
+            Assert.True((await Exist(ctx, tenant).CargarAsync(exist, ruta, new ExistenciaMapeo { Columnas = ExistenciaPapeles.Sugerir(["Articulo", "Stock"]) })).Ok);
+        }
+        // La broca no se vende desde enero de 2025: es dinero quieto.
+        await VentasAsync(tenant, hist, [("TUBO", new DateOnly(2026, 11, 20), 23m, 1000m, null, null), ("BROCA", new DateOnly(2025, 1, 10), 5m, 8000m, null, null)]);
+        var fer = await ModeloAsync(tenant, hist, e => { e.Tipo = PronosticoTipo.Ferreteria; e.ExistenciaId = exist; e.Metodos = ["mm", "ses"]; });
+        await CalcularAsync(tenant, fer);
+        var antes = (await EnAsync(tenant, s => s.TablaAsync(fer)))!.Filas.Single(f => f.Articulo == "TUBO").Compra!.Sugerida!.Value;
+        Assert.True((await EnAsync(tenant, s => s.CorregirAsync(fer, "TUBO", new(Empaque: 25)))).Ok);
+        Assert.True((await EnAsync(tenant, s => s.CorregirAsync(fer, "BROCA", new(Costo: 8000)))).Ok);
+        var filas = (await EnAsync(tenant, s => s.TablaAsync(fer)))!.Filas;
+        var (tubo, broca) = (filas.Single(f => f.Articulo == "TUBO"), filas.Single(f => f.Articulo == "BROCA"));
+        Assert.Equal(Math.Ceiling(antes / 25) * 25, tubo.Compra!.Sugerida);
+        Assert.Equal((true, "Sin movimiento", 0m, 320000m), (broca.Quieto, broca.Estado.Texto, broca.Compra!.Sugerida, broca.EnBodega));
+
+        // Ropa: la camisa tiene 100 en M y nada en S. La referencia alcanza: falta repartir tallas.
+        var rop = await ModeloAsync(tenant, hist, e => { e.Tipo = PronosticoTipo.Ropa; e.ExistenciaId = exist; e.Metodos = ["mm", "ses"]; });
+        await CalcularAsync(tenant, rop);
+        filas = (await EnAsync(tenant, s => s.TablaAsync(rop)))!.Filas;
+        Assert.Equal(("CAM", "Faltan tallas"), filas.Single(f => f.Articulo == "CAM/S") is var s1 ? (s1.Referencia, s1.Estado.Texto) : default);
+        Assert.Equal("Rebajar", filas.Single(f => f.Articulo == "CAM/M").Estado.Texto); // 100 alcanzan para 10 meses
+    }
+
     [Fact]
     public async Task Lo_que_no_sirve_se_dice_al_guardar()
     {
@@ -473,7 +566,8 @@ public sealed class PronosticoTests_Postgres(PostgresTenantIsolationFixture fixt
         await MalAsync("a 24 meses", e => e.Oculto = 2);
         await MalAsync("lo que sobra", e => e.SobraDias = 0);
         await MalAsync("entrega", e => e.DiasEntrega = 400);
-        await MalAsync("solo se puede crear", e => e.Tipo = PronosticoTipo.Redes);
+        await MalAsync("mayor que", e => { e.Tipo = PronosticoTipo.Presupuesto; e.Opciones = new() { Aviso1 = 8, Aviso2 = 3 }; });
+        await MalAsync("Elige qu", e => e.Tipo = (PronosticoTipo)99);
         await MalAsync("existencias", e => e.ExistenciaId = Guid.NewGuid());
         await MalAsync("a la que se avisa", e => e.AvisarA = Guid.NewGuid());
         await MalAsync("ya no existe", e => e.Id = Guid.NewGuid());

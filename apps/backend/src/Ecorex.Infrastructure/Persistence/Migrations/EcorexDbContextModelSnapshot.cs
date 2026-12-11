@@ -16853,10 +16853,20 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("dias_entrega");
 
+                    b.Property<decimal?>("Empaque")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("empaque");
+
                     b.Property<string>("Importancia")
                         .HasMaxLength(1)
                         .HasColumnType("character varying(1)")
                         .HasColumnName("importancia");
+
+                    b.Property<decimal?>("Meta")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("meta");
 
                     b.Property<string>("Proveedor")
                         .HasMaxLength(160)
@@ -17235,6 +17245,11 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                     b.Property<int>("Oculto")
                         .HasColumnType("integer")
                         .HasColumnName("oculto");
+
+                    b.Property<string>("OpcionesJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("opciones_json");
 
                     b.Property<int?>("PedirProntoDias")
                         .HasColumnType("integer")

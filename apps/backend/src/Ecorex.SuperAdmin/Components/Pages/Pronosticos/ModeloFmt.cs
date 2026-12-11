@@ -14,11 +14,32 @@ public static class ModeloFmt
 
     public static readonly IReadOnlyList<TipoInfo> Tipos =
     [
-        new(PronosticoTipo.Inventario, "Inventario", "Qu\u00e9 comprar y cu\u00e1ndo, art\u00edculo por art\u00edculo.", "inv", "blue", true),
-        new(PronosticoTipo.Presupuesto, "Presupuesto", "Cu\u00e1nto entrar\u00e1 y saldr\u00e1 el pr\u00f3ximo a\u00f1o.", "pre", "green", false),
-        new(PronosticoTipo.Redes, "Redes sociales", "Qu\u00e9 formato conviene publicar.", "red", "violet", false),
-        new(PronosticoTipo.Produccion, "Producci\u00f3n", "Cu\u00e1nto fabricar y si alcanza la capacidad.", "pro", "amber", false)
+        new(PronosticoTipo.Inventario, "Inventario", "Qu\u00e9 comprar, cu\u00e1nto y cu\u00e1ndo, art\u00edculo por art\u00edculo.", "inv", "blue", true),
+        new(PronosticoTipo.Presupuesto, "Presupuesto", "Cu\u00e1nto entrar\u00e1 y saldr\u00e1 el pr\u00f3ximo a\u00f1o, rubro por rubro.", "pre", "green", true),
+        new(PronosticoTipo.Redes, "Redes sociales", "Qu\u00e9 formato conviene publicar y a cu\u00e1nta gente llegar\u00eda.", "red", "violet", true),
+        new(PronosticoTipo.Produccion, "Producci\u00f3n", "Cu\u00e1nto fabricar y si la capacidad alcanza, l\u00ednea por l\u00ednea.", "pro", "amber", true),
+        new(PronosticoTipo.Ropa, "Inventario de ropa", "Qu\u00e9 reponer por talla y qu\u00e9 rebajar antes de que pase la temporada.", "inv", "rose", true),
+        new(PronosticoTipo.Ferreteria, "Inventario de ferreter\u00eda", "Cu\u00e1ntas cajas o bultos pedir y qu\u00e9 dinero est\u00e1 quieto en la bodega.", "inv", "amber", true),
+        new(PronosticoTipo.Medicamentos, "Inventario de medicamentos", "Qu\u00e9 pedir sin que falte lo vital y qu\u00e9 se vencer\u00eda antes de venderse.", "inv", "violet", true)
     ];
+
+    /// <summary>Como se le dice a cada fila segun el tipo: rubro, formato, producto...</summary>
+    public static (string Uno, string Varios) Fila(PronosticoTipo t) => t switch
+    {
+        PronosticoTipo.Presupuesto => ("rubro", "rubros"),
+        PronosticoTipo.Redes => ("formato", "formatos"),
+        PronosticoTipo.Produccion or PronosticoTipo.Ferreteria => ("producto", "productos"),
+        PronosticoTipo.Medicamentos => ("medicamento", "medicamentos"),
+        _ => ("art\u00edculo", "art\u00edculos")
+    };
+
+    /// <summary>La importancia como se dice en cada negocio: en farmacia, vital, esencial o no esencial.</summary>
+    public static string Importancia(PronosticoTipo t, string abc) => t == PronosticoTipo.Medicamentos
+        ? abc switch { "A" => "Vital", "B" => "Esencial", _ => "No esencial" }
+        : abc;
+
+    /// <summary>Un porcentaje con signo: +5,2% o -3%.</summary>
+    public static string Pct(double? v) => v is not { } x ? "" : (x > 0 ? "+" : "") + x.ToString("0.#", PronosticoFmt.Co) + "%";
 
     public static TipoInfo Tipo(PronosticoTipo t) => Tipos.First(x => x.Tipo == t);
 

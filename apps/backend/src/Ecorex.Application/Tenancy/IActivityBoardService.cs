@@ -47,6 +47,12 @@ public interface IActivityBoardService
     Task<Guid?> ResolveScannedTaskOnBoardAsync(Guid boardId, string scannedNumber, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Lo que la tarjeta no trae y el lector movil muestra al leer una actividad: cliente, concepto y la cadena de
+    /// tareas de ORIGEN (la mas cercana primero). Null si la tarea no existe.
+    /// </summary>
+    Task<ActivityCardContextDto?> GetCardContextAsync(Guid taskId, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Guarda (o limpia con null) la config de columnas de la vista Lista del tablero (Ola 2
     /// ADR-0065). Config COMPARTIDA por tablero: la ven todos. Ver <c>TaskListViewConfig</c>.
     /// </summary>

@@ -2,6 +2,17 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-11 - (rama feat/buscar-tarea-origen, SIN desplegar) - Buscar por la tarea de origen y ficha en el tablero movil
+
+- **Agentes**: ECOREX.desarrollo. Sin migracion.
+- **Pedido (usuario)**: en el tablero de ordenes de trabajo a veces solo se tiene el codigo de la tarea de origen; y en el tablero
+  movil, al leer el codigo, ver cliente, tarea origen y resumen ademas del proceso.
+- **Hecho**: el buscador del tablero encuentra las tarjetas que nacieron de la tarea buscada (hasta 6 saltos, aunque el origen este
+  archivado o en otro tablero) y entiende el numero con o sin T, ceros o sufijo de cotizacion (`TaskNumberText`): "001258" no
+  encontraba ni la propia T01258. El lector movil usa la misma regla. Ficha `MovilTaskInfo` al leer o tocar una tarjeta: cliente
+  (heredado del origen si la tarea no lo tiene), cadena de origen, resumen y mas datos.
+- **Pruebas**: TaskNumberText 14/14, ActivityBoard PG 12/12.
+
 ## 2026-12-11 - v0.16.473 - Graficas: error al desmontar en el prerender
 
 - **Agentes**: ECOREX.desarrollo. Rama fix/echart-prerender. Sin migracion.

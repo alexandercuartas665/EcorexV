@@ -12,9 +12,9 @@
   una persona marca, ajusta y aprueba, y queda la necesidad en Requerimientos y Compras con origen Reabastecimiento, sin
   pedir dos veces lo mismo; libro de resultados (resumen, lo predicho contra lo real, metodos y prueba con el anio pasado).
 - **Verificacion**: las cuentas coinciden con un calculo aparte (`docs/pronosticos/verificacion/inventario.py`).
-- **Pruebas**: Application 2617, Domain 35, SuperAdmin 418; integracion PG de Pronosticos 11; sin cambios de modelo
+- **Pruebas**: Application 2617, Domain 35, SuperAdmin 418; integracion PG 586; sin cambios de modelo
   pendientes en los dos motores. Pantallas probadas en la empresa de demostracion (puerto 5294): computador, celular y
-  oscuro. PENDIENTE de terminar: la integracion PG completa y dotnet format.
+  oscuro. Formato OK.
 - **Limites**: reglas de ejemplo marcadas en pantalla (porcentajes de reserva, "como antes"). Suma todas las bodegas; sin
   multiplos de empaque ni minimos de compra. Los calculos anteriores hay que repetirlos para llenar el libro.
 - **Siguiente**: validacion del usuario de las olas 1 a 5 (la 5 se da por lista tras un mes de piloto), y ola 6.

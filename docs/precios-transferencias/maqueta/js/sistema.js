@@ -91,7 +91,7 @@
   /* ---------------- Tablero de tareas del sistema ---------------- */
   var B = { estado: null, user: null, obl: null, alc: 'equipo', vista: 'tablero' };
   M.BOARD = B;
-  function tareasVisibles() { var ids = M.encVisibles().map(function (e) { return e.id; }); return M.TAREAS.filter(function (t) { return ids.indexOf(t.encId) >= 0; }); }
+  function tareasVisibles() { var ids = M.encVisibles().map(function (e) { return e.id; }); return M.TAREAS.filter(function (t) { return ids.indexOf(t.encId) >= 0 && !t.archivada; }); }
   function filtrar(ts) {
     return ts.filter(function (t) {
       if (B.alc === 'mias' && (t.responsableId !== M.ME.id || t.hecho)) { return false; }
@@ -189,7 +189,7 @@
   function renderTarea() {
     var box = M.$('#sys-tm'); if (!box) { return; }
     var t = M.tarea(T.tid), e = M.enc(t.encId), c = M.cliente(e.clienteId), fl = M.FLUJOS[t.flujo], u = M.user(t.responsableId), col = M.colDe(t), p = fl.pasos[Math.min(t.paso, fl.pasos.length - 1)], pr = prio(e);
-    var html = '<div class="sys-tm-h"><span class="crumb">ECOREX / Actividades / <b>' + t.codigo + ' \u00b7 ' + h(M.OBL_TXT[t.obl]) + '</b></span><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div>';
+    var html = '<div class="sys-tm-h"><span class="crumb">ECOREX / Actividades / <b>' + t.codigo + ' \u00b7 ' + h(M.OBL_TXT[t.obl]) + '</b></span>' + (M.novArchBtn ? M.novArchBtn(t) : '') + '<button class="modal-x" data-act="closeModal">' + I('x') + '</button></div>';
     html += '<div class="sys-tm-tabs">' + [['gen', 'Desc. General'], ['adv', 'Avanzado'], ['app', 'Aplicaciones'], ['arc', 'Archivos']].map(function (x) { return '<button class="' + (T.tab === x[0] ? 'on' : '') + '" data-act="tmTab" data-t="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div><div class="sys-tm-b">';
     if (T.tab === 'gen') {
       html += '<div class="sys-card"><h3>' + t.codigo + ' \u00b7 ' + h(fl.nombre) + '</h3><div class="muted">Encargado: <b>' + h(corto(u)) + '</b> \u00b7 Cliente: <b>' + h(c.nombre) + '</b> \u00b7 Encargo <b>' + e.codigo + '</b></div>';

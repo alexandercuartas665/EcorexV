@@ -752,4 +752,180 @@
     if (!p) { return s; }
     return s.replace(/<\/div>$/, '<div class="muted" style="font-size:11.5px" id="nv-pub-cli">Versi\u00f3n ' + p.v + ' emitida a nombre de ' + h(p.cliente || M.cliente(e.clienteId).nombre) + '</div></div>');
   };
+  /* ================= Grupos F (DIAN y terceros) y G (fallas del sistema) ================= */
+  M.novLabFgHtml = function (e) {
+    if (M.ME.cara !== 'firma' || e.presentado || e.lateral) { return ''; }
+    var x = '<div class="sec" id="nv-labfg"><div class="sec-h">' + I('alert') + '<h5>Laboratorio DIAN y fallas del sistema</h5></div><div style="display:flex;gap:6px;flex-wrap:wrap">' +
+      '<button class="btn btn-sm" data-act="novDianResp" data-r="RECH" id="nv-dian-rech">Respuesta DIAN: RECHAZADO (KDM-12)</button>' +
+      '<button class="btn btn-sm" data-act="novDianResp" data-r="OK" id="nv-dian-ok">Regenerar y reintentar</button>' +
+      '<button class="btn btn-sm" data-act="novIaFallo" id="nv-ia-fallo">La IA no responde (pr\u00f3ximo intento)</button>' +
+      '<button class="btn btn-sm" data-act="novUpCorte" id="nv-up-corte">Subir EEFF 60 MB con corte</button>' +
+      (e.subida && e.subida.estado === 'Interrumpida' ? '<button class="btn btn-sm btn-primary" data-act="novUpRean" id="nv-up-rean">Reanudar la subida (' + e.subida.recibido + ' de ' + e.subida.tam + ' MB)</button>' : '') + '</div>';
+    var it = (e.xml && e.xml.intentos) || [];
+    if (it.length) { x += '<div id="nv-xml-int" style="margin-top:8px">' + it.map(function (i) { return '<div class="obl-row"><span class="pill ' + (i.resp === 'EXITOSO' ? 't-green' : 't-rose') + '">' + i.resp + '</span><span>Intento ' + i.n + ' \u00b7 ' + h(i.nombre) + '</span></div>'; }).join('') + '</div>'; }
+    return x + '</div>';
+  };
+
+  /* NV-F01: la DIAN rechaza el XML 1125 */
+  ACT.novDianResp = function (el) {
+    var e = M.F.e, r = el.getAttribute('data-r'); e.xml = e.xml || { intentos: [] };
+    var n = e.xml.intentos.length + 1, nom = 'Dmuisca_1125_' + e.codigo + '_intento' + n + '.xml', ops = e.operaciones || [];
+    if (r === 'RECH') {
+      var errs = [{ casilla: 'Casilla 42 (monto de la operaci\u00f3n)', celda: 'D2', op: ops[0] && ops[0].id, txt: 'El monto no coincide con el total del tipo de operaci\u00f3n' }, { casilla: 'Casilla 18 (identificaci\u00f3n del vinculado)', celda: 'B3', op: ops[1] && ops[1].id, txt: 'Identificaci\u00f3n del vinculado no v\u00e1lida' }];
+      e.xml.intentos.push({ n: n, nombre: nom, resp: 'RECHAZADO', errores: errs, f: M.iso(M.TODAY) }); e.dianRech = true; e.sem = M.L.semaforo(e);
+      M.log(e, 'Respuesta DIAN RECHAZADO del XML 1125 (intento ' + n + ', ' + nom + '): ' + errs.length + ' error(es). La DI no cambia de estado');
+      M.persist(); M.refreshFicha();
+      M.modal('<div class="modal-head"><h3>XML 1125 rechazado (intento ' + n + ')</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body" id="nv-dian-res">' + errs.map(function (x, i) { return '<div class="obl-row"><span class="pill t-rose">' + h(x.casilla) + '</span><span>' + h(x.txt) + '</span><span class="sp"></span><button class="btn btn-sm" data-act="novDianCelda" data-c="' + x.celda + '" id="nv-dian-celda-' + i + '">Ir a la celda ' + x.celda + '</button></div>'; }).join('') + '<div class="muted" style="margin-top:8px">Intentos: ' + n + '. Cada XML queda guardado con su respuesta.</div></div>', 'md');
+      return;
+    }
+    e.xml.intentos.push({ n: n, nombre: nom, resp: 'EXITOSO', f: M.iso(M.TODAY) }); e.dianRech = false; e.sem = M.L.semaforo(e);
+    M.log(e, 'XML 1125 regenerado y reenviado (intento ' + n + '): respuesta EXITOSO'); M.persist(); M.refreshFicha();
+  };
+  ACT.novDianCelda = function (el) { var e = M.F.e; M.F.nvCelda = el.getAttribute('data-c'); M.closeModal(); M.openEnc(e.id, 'matriz'); M.toast('Celda ' + M.F.nvCelda + ' de la matriz'); };
+  var semOrig = M.L.semaforo;
+  M.L.semaforo = function (e) {
+    var s = semOrig(e);
+    if (e.dianRech && e.vence && !e.presentado) { var dh = M.L.habilesEntre(M.TODAY, e.vence); if (dh <= 5) { return { c: 'rojo', txt: 'XML 1125 rechazado y vence en ' + dh + ' d\u00eda(s) h\u00e1bil(es)' }; } }
+    return s;
+  };
+
+  /* NV-F02: la firma electronica del cliente esta vencida (tarea 3 dias habiles antes, escala a la socia) */
+  M.novIfeFecha = function (e) { var d = new Date(e.vence.getTime()), k = 0; while (k < 3) { d = M.addDays(d, -1); if (M.L.esHabil(d)) { k++; } } return d; };
+  function ifeRevisar() {
+    M.ENCARGOS.forEach(function (e) {
+      if (e.presentado || e.lateral || e.borrador || !e.alcance || !e.alcance.DI || !e.vence) { return; }
+      var t = e.ifeTarea;
+      if (!t && M.TODAY >= M.novIfeFecha(e)) { e.ifeTarea = { titulo: 'Verificar RUT e IFE del representante', resp: 'c-adm', creada: M.iso(M.TODAY), vence: M.iso(e.vence), hecho: false }; M.log(e, 'Tarea del cliente creada: Verificar RUT e IFE (3 d\u00edas h\u00e1biles antes del vencimiento)'); return; }
+      if (t && !t.hecho && !t.escalada && M.iso(M.TODAY) > t.creada) { t.escalada = 'u-soc'; e.exposicion = 'Firma electr\u00f3nica del cliente sin verificar; vence el ' + M.fd(e.vence); M.log(e, 'La tarea Verificar RUT e IFE no se marc\u00f3: escala a ' + M.user('u-soc').nombre + '. ' + e.exposicion); }
+    });
+  }
+  ACT.novIfeOk = function () { var e = M.F.e; e.ifeTarea.hecho = true; M.log(e, 'RUT e IFE verificados por ' + M.ME.nombre); M.persist(); M.refreshFicha(); };
+  var carOrig = M.renderCartera;
+  M.renderCartera = function () {
+    carOrig();
+    var ex = M.encVisibles().filter(function (e) { return e.exposicion && !e.presentado; }), box = M.$('#tab-cartera');
+    if (ex.length && box) { box.insertAdjacentHTML('beforeend', '<div class="sec" id="nv-expo" style="margin-top:12px"><div class="sec-h">' + I('alert') + '<h5>Exposici\u00f3n por terceros</h5></div>' + ex.map(function (e) { return '<div class="obl-row"><span class="pill t-rose">' + h(M.cliente(e.clienteId).nombre) + '</span><span>' + h(e.exposicion) + '</span></div>'; }).join('') + '</div>'); }
+  };
+
+  /* NV-G01: el worker estuvo caido: cada disparo vencido sale una vez, marcado tardio; lo que ya paso se ofrece para omitir */
+  var avOrig = M.avanzarDias;
+  M.avanzarDias = function (n) {
+    var antes = M.TODAY, hasta = M.addDays(M.TODAY, n), omit = [];
+    M.PROGS.forEach(function (p) {
+      var e = M.enc(p.encId); if (!p.activa || p.estado !== 'Programada' || e.borrador) { return; }
+      var d = M.disparoDe(p); if (!(d < antes && d <= hasta)) { return; }
+      if (M.COLUMNAS.indexOf(e.etapa) > M.FLUJOS[p.flujo].pasos[0].col) { p.estado = 'Por revisar'; p.nvTarde = M.iso(d); omit.push(p); M.log(e, 'Worker: ' + p.flujo + ' ten\u00eda que dispararse el ' + M.fd(d) + ', pero el encargo ya pas\u00f3 esa etapa: se ofrece omitirlo (P10)'); }
+    });
+    var disp = avOrig(n);
+    disp.forEach(function (p) { var d = M.disparoDe(p); if (d < antes) { var t = M.tarea(p.tareaId); t.tardio = M.iso(d); M.log(M.enc(p.encId), 'Disparo tard\u00edo de ' + p.flujo + ' (tarea ' + t.codigo + '): le tocaba el ' + M.fd(d)); } });
+    ifeRevisar();
+    M.F.nvOmit = omit.map(function (p) { return p.id; });
+    if (omit.length) {
+      M.modal('<div class="modal-head"><h3>Disparos que ya no tienen sentido</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body" id="nv-tard">' + omit.map(function (p) { var e = M.enc(p.encId); return '<div class="obl-row"><span>' + h(p.flujo) + ' \u00b7 ' + h(M.cliente(e.clienteId).nombre) + ' (le tocaba el ' + M.fd(M.parseIso(p.nvTarde)) + '; etapa actual: ' + h(e.etapa) + ')</span><span class="sp"></span><button class="btn btn-sm" data-act="novTardOmit" data-id="' + p.id + '" id="nv-tard-omit-' + p.id + '">Omitir</button><button class="btn btn-sm" data-act="novTardDisp" data-id="' + p.id + '" id="nv-tard-disp-' + p.id + '">Disparar</button></div>'; }).join('') + '</div>', 'lg');
+    }
+    M.persist(); return disp;
+  };
+  function progId(id) { return M.PROGS.filter(function (q) { return q.id === id; })[0]; }
+  ACT.novTardOmit = function (el) { var p = progId(el.getAttribute('data-id')); p.estado = 'Omitida'; M.log(M.enc(p.encId), p.flujo + ' omitido por ' + M.ME.nombre + ': la etapa ya hab\u00eda pasado'); el.closest('.obl-row').remove(); M.persist(); };
+  ACT.novTardDisp = function (el) { var p = progId(el.getAttribute('data-id')); p.estado = 'Programada'; var t = M.disparar(p, true); t.tardio = p.nvTarde; el.closest('.obl-row').remove(); M.persist(); };
+
+  /* NV-G02: un flujo se dispara dos veces: llave de idempotencia encargo + obligacion + programacion */
+  M.novLlave = function (p) { return p.encId + '|' + p.obl + '|' + p.id; };
+  var dispOrig = M.disparar;
+  M.disparar = function (p, silent) {
+    var k = M.novLlave(p), ex = M.TAREAS.filter(function (t) { return t.idem === k && !t.cancelada; })[0];
+    if (ex && !p.tareaId) { p.tareaId = ex.id; p.estado = 'Disparada'; M.F.nvIdem = (M.F.nvIdem || 0) + 1; M.log(M.enc(p.encId), 'Reintento de ' + p.flujo + ' con la misma llave (' + k + '): no se cre\u00f3 otra tarea; sigue ' + ex.codigo); M.persist(); return ex; }
+    var t = dispOrig(p, silent); if (t && !t.idem) { t.idem = k; } return t;
+  };
+
+  /* NV-G03: archivar la tarea que creo el flujo (nunca se borra) */
+  M.novArchBtn = function (t) { return t.archivada ? '' : '<button class="btn btn-sm" data-act="novArch" data-tid="' + t.id + '" id="nv-arch">Archivar</button>'; };
+  ACT.novArch = function (el) { var t = M.tarea(el.getAttribute('data-tid')); t.archivada = { u: M.ME.id, f: M.iso(M.TODAY) }; M.log(M.enc(t.encId), 'Tarea ' + t.codigo + ' del flujo ' + t.flujo + ' archivada por ' + M.ME.nombre + ' (no se borra)'); M.persist(); M.closeModal(); M.refreshAll(); };
+  ACT.novArchRest = function (el) { var t = M.tarea(el.getAttribute('data-tid')); t.archHist = (t.archHist || []).concat([t.archivada]); t.archivada = null; M.log(M.enc(t.encId), 'Tarea ' + t.codigo + ' restaurada por ' + M.ME.nombre + ' con su historial'); M.persist(); M.refreshAll(); if (M.F.e) { M.refreshFicha(); } };
+
+  /* Lateral de la ficha: tarea del cliente (F02), acuse en archivo (F03), tareas archivadas (G03) */
+  var eqOrig = M.novEquipoHtml;
+  M.novEquipoHtml = function (e) {
+    var x = eqOrig(e), ar = M.TAREAS.filter(function (t) { return t.encId === e.id && t.archivada; });
+    if (ar.length && M.ME.cara === 'firma') { x += '<div class="note amber" id="nv-arch-alert" style="margin-top:6px">Tarea del flujo archivada: ' + ar.map(function (t) { return t.codigo + ' <button class="btn btn-sm" data-act="novArchRest" data-tid="' + t.id + '" id="nv-arch-rest-' + t.id + '">Restaurar</button>'; }).join(' ') + '</div>'; }
+    if (e.ifeTarea && !e.ifeTarea.hecho) { x += '<div class="note ' + (e.ifeTarea.escalada ? 'red' : 'amber') + '" id="nv-ife" style="margin-top:6px">' + h(e.ifeTarea.titulo) + (e.ifeTarea.escalada ? ' \u00b7 escalada a la socia' : '') + (M.ME.cara === 'cliente' ? ' <button class="btn btn-sm" data-act="novIfeOk" id="nv-ife-ok">Marcar verificado</button>' : '') + '</div>'; }
+    if (!e.presentado && e.alcance && e.alcance.DI) { x += '<button class="btn btn-sm" data-act="novAcuseArch" id="nv-kdm-13" style="margin-top:6px">Cargar archivo de acuse (KDM-13)</button>'; }
+    return x;
+  };
+
+  /* NV-F03: un acuse que no corresponde (NIT, ano o formulario distinto) */
+  ACT.novAcuseArch = function () {
+    var e = M.F.e, cl = M.cliente(e.clienteId), a = { nit: '999000077', ag: e.ag - 1, form: '110' }, mal = [];
+    if (a.nit !== String(cl.nit)) { mal.push('NIT ' + a.nit + ' (la obligaci\u00f3n es del ' + cl.nit + ')'); }
+    if (a.ag !== e.ag) { mal.push('a\u00f1o ' + a.ag + ' (la obligaci\u00f3n es del ' + e.ag + ')'); }
+    if (a.form !== '120') { mal.push('formulario ' + a.form + ' (se espera el 120)'); }
+    e.acusesRech = (e.acusesRech || []).concat([{ f: M.iso(M.TODAY), u: M.ME.id, motivo: mal.join('; ') }]);
+    M.log(e, 'Acuse rechazado (cargado por ' + M.ME.nombre + '): no corresponde a la obligaci\u00f3n: ' + mal.join('; ') + '. La DI no cambia de estado');
+    M.F.nvMsg = 'Acuse rechazado: ' + mal.join('; '); M.persist(); M.refreshFicha(); M.toast(M.F.nvMsg);
+  };
+
+  /* NV-F04: requerimiento de la DIAN despues de presentado */
+  var btnOrig = M.novBtns;
+  M.novBtns = function (e) {
+    var x = btnOrig(e);
+    if (e.presentado && M.ME.cara === 'firma' && !e.reqDian && !e.corrigeDe) { x += '<button class="btn btn-sm" data-act="novReq" id="nv-req">' + I('alert') + 'Registrar requerimiento DIAN</button>'; }
+    if (e.reqDian) { x += '<span class="pill t-red" id="nv-req-pill">Requerimiento sobre ' + M.OBL_CORTO[e.reqDian.obl] + ': expediente congelado</span>'; }
+    return x;
+  };
+  ACT.novReq = function () {
+    M.modal('<div class="modal-head"><h3>Requerimiento de la DIAN</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><div class="fld"><label>Obligaci\u00f3n</label><select class="in" id="nv-req-obl"><option value="IL">Informe local</option><option value="DI">Declaraci\u00f3n informativa</option></select></div><div class="fld"><label>Fecha de notificaci\u00f3n</label><input class="in" type="date" id="nv-req-f" value="' + M.iso(M.TODAY) + '"></div><div class="muted" style="font-size:11.5px">Plazo de respuesta del requerimiento ordinario: 3 meses (ET 707) [Verificar con asesor].</div></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Volver</button><button class="btn btn-primary" data-act="novReqOk" id="nv-req-ok">Registrar</button></div>', 'md');
+  };
+  ACT.novReqOk = function () {
+    var e = M.F.e, k = M.$('#nv-req-obl').value, f = M.parseIso(M.$('#nv-req-f').value), plazo = new Date(f.getFullYear(), f.getMonth() + 3, f.getDate());
+    var n = {}; for (var x in e) { n[x] = e[x]; }
+    ['vinculados', 'operaciones', 'forms', 'comparables', 'hallazgos'].forEach(function (q) { n[q] = JSON.parse(JSON.stringify(e[q] || [])); });
+    n.id = e.id + '-r1'; n.codigo = e.codigo + '-R1'; n.etapa = 'An\u00e1lisis'; n.presentado = false; n.lateral = null; n.doc = null; n.aprobadoPor = null; n.reqDian = null; n.correcciones = [];
+    n.atiendeReq = { de: e.id, obl: k, f: M.iso(f), plazo: M.iso(plazo) }; n.vence = plazo; n.diasRestantes = 20;
+    n.alcance = { DI: k === 'DI', IL: k === 'IL', IM: false, CBC: false }; n.manual = n.alcance;
+    n.oblEstado = {}; ['DI', 'IL', 'IM', 'CBC'].forEach(function (q) { n.oblEstado[q] = { estado: q === k ? 'Pendiente' : 'No aplica', acuse: '' }; });
+    n.bitacora = [{ f: M.iso(M.TODAY), u: M.ME.id, t: 'Encargo de atenci\u00f3n del requerimiento sobre ' + M.OBL_CORTO[k] + ' de ' + e.codigo + '; responder antes del ' + M.fd(plazo) }];
+    n.sem = M.L.semaforo(n); M.ENCARGOS.push(n);
+    var nT = M.TAREAS.length + 1; M.TAREAS.push({ id: M.uid('tk'), codigo: 'T-PT-' + ('000' + nT).slice(-4), encId: n.id, obl: k, flujo: M.FLUJO_POR_OBL[k], paso: 0, responsableId: 'u-ger', creada: M.iso(M.TODAY), vence: M.iso(plazo), hecho: false, nueva: true });
+    e.reqDian = { obl: k, f: M.iso(f), plazo: M.iso(plazo), atencion: n.id }; e.congelado = true;
+    M.log(e, 'Requerimiento ordinario sobre ' + M.OBL_CORTO[k] + ' notificado el ' + M.fd(f) + ': encargo de atenci\u00f3n ' + n.codigo + ' con plazo ' + M.fd(plazo) + '. El expediente original queda congelado');
+    M.persist(); M.closeModal(); M.refreshFicha(); M.toast('Requerimiento registrado: ' + n.codigo);
+  };
+  var subOrig = M.subir;
+  M.subir = function (e, fk, k) {
+    if (e && e.congelado) { M.F.nvBloq = (M.F.nvBloq || 0) + 1; M.log(e, 'Intento bloqueado de cambiar el expediente congelado por el requerimiento (' + M.ME.nombre + ')'); return { nombre: '', toast: 'Expediente congelado por el requerimiento de la DIAN' }; }
+    return subOrig.apply(this, arguments);
+  };
+  var corrOrig = ACT.novCorr;
+  ACT.novCorr = function (el) {
+    var r = corrOrig(el), e = M.F.e, s = M.$('#nv-sit');
+    if (e && e.reqDian && s) { s.value = 'req'; Array.prototype.forEach.call(s.options, function (o) { if (o.value === 'vol') { o.disabled = true; } }); s.dispatchEvent(new Event('change', { bubbles: true })); }
+    return r;
+  };
+
+  /* NV-G04: la IA no responde o inventa una cifra (AiUsageLog) */
+  ACT.novIaFallo = function () { var e = M.F.e; e.iaFalla = 1; M.toast('El pr\u00f3ximo borrador IA fallar\u00e1 por tiempo agotado (simulado)'); };
+  var genOrig = ACT.ndGen;
+  ACT.ndGen = function (el) {
+    var e = M.F.e, c = el.getAttribute('data-node'); e.aiUsageLog = e.aiUsageLog || [];
+    if (e.iaFalla > 0) {
+      e.iaFalla--; e.aiUsageLog.push({ f: M.iso(M.TODAY), u: M.ME.id, nodo: c, res: 'Tiempo agotado', tokens: 0 });
+      M.log(e, 'Borrador IA del ' + c + ' fall\u00f3: el proveedor no respondi\u00f3 a tiempo. El nodo no cambi\u00f3; intento registrado en AiUsageLog');
+      M.persist(); M.refreshFicha(); M.toast('La IA no respondi\u00f3: el ' + c + ' qued\u00f3 como estaba; reintente'); return false;
+    }
+    var r = genOrig(el); if (r) { var s = e.doc.nodos[c]; e.aiUsageLog.push({ f: M.iso(M.TODAY), u: M.ME.id, nodo: c, res: /\[\[validacion/.test(s.texto || '') ? 'Borrador con cifra sin fuente' : 'Borrador', tokens: 1800 }); M.persist(); }
+    return r;
+  };
+
+  /* NV-G05: una subida grande se corta a la mitad y se reanuda */
+  ACT.novUpCorte = function () {
+    var e = M.F.e; e.subida = { nombre: 'eeff-2025-firmados.pdf', tam: 60, recibido: 30, estado: 'Interrumpida', f: M.iso(M.TODAY) };
+    M.log(e, 'Subida de eeff-2025-firmados.pdf (60 MB) interrumpida en el 50 %: no se registra un archivo incompleto'); M.persist(); M.refreshFicha();
+  };
+  ACT.novUpRean = function () {
+    var e = M.F.e, s = e.subida; s.reanudadaDesde = s.recibido; s.recibido = s.tam;
+    var r = subOrig(e, 'F3', 'eeff'), f = e.forms.F3; f.datos = f.datos || {}; f.datos.eeff = r.nombre;
+    var x = (e.expediente || []).filter(function (q) { return q.nombre === r.nombre; }).slice(-1)[0];
+    s.estado = 'Completa'; s.shaOk = !!(x && x.sha && x.sha.length === 64);
+    M.log(e, 'Subida reanudada desde ' + s.reanudadaDesde + ' MB y completada; huella verificada: ' + (s.shaOk ? 'coincide' : 'NO coincide')); M.persist(); M.refreshFicha();
+  };
 })();

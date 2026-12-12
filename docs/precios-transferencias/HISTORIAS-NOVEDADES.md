@@ -1,6 +1,6 @@
 # Historias de novedades - Modulo Precios de Transferencia (Capa 12)
 
-> PAQUETE PREPARADO; 39 DE 48 YA SIMULADAS EN LA MAQUETA.
+> PAQUETE PREPARADO; 48 DE 48 YA SIMULADAS EN LA MAQUETA.
 > correos *.test). Cifras legales con su fuente y [Verificar con asesor]. Reglas nuevas marcadas [PROPUESTA].
 
 ## Por que existe este paquete
@@ -14,7 +14,7 @@ que la DIAN rechaza, un trabajador que se va con tareas abiertas, un parametro d
 Un sistema construido solo para ir hacia adelante no sabe devolverse. Estas historias obligan a que el modulo
 sepa **suspender, cancelar, reabrir, revertir, corregir y reintentar** sin perder datos ni trazabilidad.
 
-Ya se simularon 39 de las 48: cada una es un caso NV-xx del simulador de la maqueta y cumple junto
+Ya se simularon 48 de las 48: cada una es un caso NV-xx del simulador de la maqueta y cumple junto
 con los 60 casos anteriores. Para las que falten, este documento deja listo lo necesario: los ambientes de arranque, el kit de datos malos y, por historia, los pasos y el resultado esperado.
 
 ## Principios que el software debe cumplir (aplican a todas las historias)
@@ -431,7 +431,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-4.
 - **Pasos:** cargar la respuesta RECHAZADO; ver los errores por casilla; ir a la celda; regenerar; reintentar.
 - **Esperado:** la obligacion no pasa a Presentada. Los errores se muestran por casilla con enlace a la fila de la matriz. Se cuentan los intentos y cada XML queda guardado con su respuesta. Si se acerca el vencimiento, el semaforo pasa a rojo.
-- **Reglas:** D04 extendido. **Hoy:** No (G03 solo cubre la respuesta EXITOSO).
+- **Reglas:** D04 extendido. **Hoy:** SIMULADA, caso NV-F01 de la maqueta (cumple).
 
 ### NV-F02 - La firma electronica del cliente esta vencida
 - **Historia:** Como gerente quiero enterarme a tiempo de que el cliente no podra firmar.
@@ -439,7 +439,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-4, con la fecha 3 dias habiles antes del vencimiento.
 - **Pasos:** correr el worker; ver la tarea del cliente "Verificar RUT e IFE"; no marcarla; avanzar un dia.
 - **Esperado:** la tarea se crea 3 dias habiles antes (nota 06, linea de tiempo). Si no se marca, escala a la socia y la exposicion se muestra en la cartera.
-- **Reglas:** P8. **Hoy:** No.
+- **Reglas:** P8. **Hoy:** SIMULADA, caso NV-F02 de la maqueta (cumple).
 
 ### NV-F03 - Acuse que no corresponde
 - **Historia:** Como gerente quiero que el sistema rechace un acuse de otro NIT u otro ano.
@@ -447,7 +447,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-4.
 - **Pasos:** C-ADM carga KDM-13 como acuse del F120.
 - **Esperado:** el NIT, el ano y el formulario del acuse se comparan con la obligacion; si no coinciden, se rechaza con el motivo. La obligacion no cambia de estado.
-- **Reglas:** H08 extendido. **Hoy:** No.
+- **Reglas:** H08 extendido. **Hoy:** SIMULADA, caso NV-F03 de la maqueta (cumple).
 
 ### NV-F04 - Llega un requerimiento de la DIAN despues de presentado
 - **Historia:** Como socia quiero atender un requerimiento con el expediente congelado.
@@ -455,7 +455,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-5.
 - **Pasos:** registrar el requerimiento con su fecha; ver el encargo de atencion enlazado; intentar editar el IL.
 - **Esperado:** se crea un encargo de atencion con plazo y tareas. El expediente original queda bloqueado contra cambios. La correccion, si aplica, usa la tarifa posterior al requerimiento (NV-B06).
-- **Reglas:** RN-PT-107. **Hoy:** No.
+- **Reglas:** RN-PT-107. **Hoy:** SIMULADA, caso NV-F04 de la maqueta (cumple).
 
 ## G. Fallas del sistema
 
@@ -465,7 +465,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-6.
 - **Pasos:** correr el worker con la fecha del 13/08/2026.
 - **Esperado:** cada programacion vencida se dispara una sola vez, marcada "disparo tardio" con la fecha que le tocaba. Lo que ya no tiene sentido (la etapa ya paso) se ofrece para omitir (P10).
-- **Reglas:** P7, P10. **Hoy:** No (F01 cubre la fecha exacta).
+- **Reglas:** P7, P10. **Hoy:** SIMULADA, caso NV-G01 de la maqueta (cumple).
 
 ### NV-G02 - Un flujo se dispara dos veces
 - **Historia:** Como gerente quiero una sola tarea aunque el flujo se reintente.
@@ -473,7 +473,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-1.
 - **Pasos:** disparar FLW-PT-IL; repetir el disparo con la misma llave.
 - **Esperado:** sale una sola tarea en PRY-0071; la llave de idempotencia es encargo + obligacion + programacion.
-- **Reglas:** P7. **Hoy:** No.
+- **Reglas:** P7. **Hoy:** SIMULADA, caso NV-G02 de la maqueta (cumple).
 
 ### NV-G03 - Alguien archiva la tarea que creo el flujo
 - **Historia:** Como gerente quiero que el flujo no quede huerfano si archivan su tarea.
@@ -481,7 +481,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-2.
 - **Pasos:** archivar la tarjeta; abrir el encargo; restaurarla.
 - **Esperado:** el encargo muestra la alerta "tarea del flujo archivada". Restaurar devuelve la tarjeta con su historial. Nunca se borra fisicamente.
-- **Reglas:** P2. **Hoy:** No.
+- **Reglas:** P2. **Hoy:** SIMULADA, caso NV-G03 de la maqueta (cumple).
 
 ### NV-G04 - La IA no responde o inventa una cifra
 - **Historia:** Como documentador quiero que un borrador fallido no ensucie el documento.
@@ -489,7 +489,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-3.
 - **Pasos:** pedir el borrador IA; ver el error; reintentar; ver la cifra marcada.
 - **Esperado:** el error no deja el nodo en un estado intermedio. La cifra sin fuente queda marcada y bloquea Aceptar hasta que se resuelva (G05). El intento queda registrado en AiUsageLog.
-- **Reglas:** G05 extendido. **Hoy:** Parcial (G05 marca la cifra).
+- **Reglas:** G05 extendido. **Hoy:** SIMULADA, caso NV-G04 de la maqueta (cumple).
 
 ### NV-G05 - Una subida grande falla a la mitad
 - **Historia:** Como administradora del cliente quiero reanudar la subida de 60 MB sin empezar de cero.
@@ -497,7 +497,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-1.
 - **Pasos:** subir el archivo; simular el corte; reanudar.
 - **Esperado:** la solicitud no pasa a Cargado con un archivo incompleto. La subida se reanuda y la huella se verifica al final.
-- **Reglas:** C09 extendido. **Hoy:** No.
+- **Reglas:** C09 extendido. **Hoy:** SIMULADA, caso NV-G05 de la maqueta (cumple).
 
 ---
 
@@ -510,9 +510,9 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 | C. Datos y archivos malos | 11 | 11 simuladas (grupo completo) |
 | D. Mal uso del procedimiento y de los usuarios | 8 | 8 simuladas (grupo completo) |
 | E. Cambios de contexto | 6 | 6 simuladas (grupo completo) |
-| F. DIAN y terceros | 4 | ninguna cubierta |
-| G. Fallas del sistema | 5 | 1 parciales |
-| **Total** | **48** | **39 simuladas, 1 parciales** |
+| F. DIAN y terceros | 4 | 4 simuladas (grupo completo) |
+| G. Fallas del sistema | 5 | 5 simuladas (grupo completo) |
+| **Total** | **48** | **48 simuladas, 0 parciales** |
 
 Prioridad sugerida para simular: A y B primero (son las que rompen un sistema hecho solo para ir hacia adelante),
 despues C y F, y al final D, E y G.

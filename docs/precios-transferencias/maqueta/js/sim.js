@@ -1017,6 +1017,82 @@
     ],
     check: function () { var a = M.iso(M.enc('enc-1').vence), b = M.iso(M.enc('enc-6').vence), d = M.enc('enc-6').diasRestantes; return [a === M.F.simC && b === '2026-09-17' && M.F.simD === '2026-09-16' && d === M.F.simE + 1, 'EMPRESA DEMO (9 sep): ' + M.F.simC + ' > ' + a + ' \u00b7 TECNOLOG\u00cdA SIMULADA: ' + M.F.simD + ' > ' + b + ' \u00b7 holgura ' + M.F.simE + ' > ' + d]; } });
 
+  function eeffN(e) { return (e.expediente || []).filter(function (r) { return r.nombre === 'eeff-2025-firmados.pdf'; }).length; }
+  caso({ id: 'NV-F01', g: 'Novedades', t: 'La DIAN rechaza el XML 1125', actor: 'u-doc', d: 'A cuatro d\u00edas h\u00e1biles del vencimiento, la DIAN rechaza el XML de TECNOLOG\u00cdA SIMULADA (KDM-12).', esperado: 'La DI no pasa a Presentada; los errores salen por casilla con enlace a la celda; se cuentan los intentos y cada XML queda con su respuesta; el sem\u00e1foro pasa a rojo.',
+    pre: function () { M.TODAY = new Date(2026, 8, 10); X.user('u-doc'); },
+    pasos: [
+      ['Cargar la respuesta RECHAZADO', '#nv-dian-res', function () { X.open('enc-6', 'formularios'); X.click('#nv-dian-rech'); M.F.simB = M.$('#nv-dian-res').innerText; M.F.simD = M.enc('enc-6').sem.c; }],
+      ['Ir a la celda del primer error', '#f-head', function () { X.click('#nv-dian-celda-0'); }],
+      ['Corregir, regenerar y reintentar', '#nv-dian-ok', function () { X.open('enc-6', 'formularios'); X.click('#nv-dian-ok'); }]
+    ],
+    check: function () { var e = M.enc('enc-6'), it = e.xml.intentos; return [/Casilla 42/.test(M.F.simB || '') && M.F.nvCelda === 'D2' && M.F.simD === 'rojo' && it.length === 2 && it[0].resp === 'RECHAZADO' && it[1].resp === 'EXITOSO' && e.oblEstado.DI.estado === 'Pendiente', 'Errores por casilla: ' + (/Casilla 42/.test(M.F.simB || '') ? 's\u00ed' : 'no') + ' \u00b7 enlace a la celda ' + M.F.nvCelda + ' \u00b7 sem\u00e1foro tras el rechazo: ' + M.F.simD + ' \u00b7 intentos: ' + it.map(function (i) { return i.resp; }).join(', ') + ' \u00b7 DI: ' + e.oblEstado.DI.estado]; } });
+
+  caso({ id: 'NV-F02', g: 'Novedades', t: 'La firma electr\u00f3nica del cliente est\u00e1 vencida', actor: 'u-ger', d: 'El worker corre tres d\u00edas h\u00e1biles antes del vencimiento de EMPRESA DEMO; Mario no marca la tarea.', esperado: 'La tarea "Verificar RUT e IFE" se crea 3 d\u00edas h\u00e1biles antes; si no se marca, escala a la socia y la exposici\u00f3n se ve en la cartera.',
+    pre: function () { M.TODAY = M.addDays(M.novIfeFecha(nvE()), -1); },
+    pasos: [
+      ['Correr el worker el d\u00eda de la tarea', '#f-head', function () { M.avanzarDias(1); M.closeModal(); M.F.simB = nvE().ifeTarea ? nvE().ifeTarea.creada : '-'; }],
+      ['Nadie la marca: avanza un d\u00eda', '#f-head', function () { M.avanzarDias(1); M.closeModal(); }],
+      ['Ver la cartera', '#nv-expo', function () { X.go('cartera'); }]
+    ],
+    check: function () { var t = nvE().ifeTarea || {}, ex = M.$('#nv-expo'); return [M.F.simB === M.iso(M.novIfeFecha(nvE())) && t.escalada === 'u-soc' && !!ex && /EMPRESA DEMO/.test(ex.innerText), 'Tarea creada el ' + M.F.simB + ' (3 d\u00edas h\u00e1biles antes del ' + M.iso(nvE().vence) + ') \u00b7 escalada a: ' + (t.escalada ? M.user(t.escalada).nombre : '-') + ' \u00b7 exposici\u00f3n en la cartera: ' + (ex ? 's\u00ed' : 'no')]; } });
+
+  caso({ id: 'NV-F03', g: 'Novedades', t: 'Acuse que no corresponde', actor: 'c-adm', d: 'Mario carga como acuse del F120 un archivo de otro NIT, otro a\u00f1o y otro formulario (KDM-13).', esperado: 'Se comparan NIT, a\u00f1o y formulario con la obligaci\u00f3n; se rechaza con el motivo y la DI no cambia de estado.',
+    pasos: [['Abrir el encargo', '#nv-kdm-13', function () { X.open('enc-1', 'resumen'); }], ['Cargar el archivo de acuse', '#nv-kdm-13', function () { X.click('#nv-kdm-13'); }]],
+    check: function () { var e = nvE(), r = (e.acusesRech || [])[0] || {}; return [/NIT/.test(r.motivo || '') && /a\u00f1o/.test(r.motivo || '') && /formulario/.test(r.motivo || '') && e.oblEstado.DI.estado === 'Pendiente', 'Motivo: ' + (r.motivo || '-') + ' \u00b7 DI: ' + e.oblEstado.DI.estado]; } });
+
+  caso({ id: 'NV-F04', g: 'Novedades', t: 'Llega un requerimiento de la DIAN despu\u00e9s de presentado', actor: 'u-soc', d: 'La DIAN notifica a FARMA DEMOSTRATIVA un requerimiento ordinario sobre el IL ya presentado.', esperado: 'Nace un encargo de atenci\u00f3n con plazo y tarea; el expediente original queda congelado; la correcci\u00f3n usa la tarifa posterior al requerimiento.',
+    pre: function () { X.user('u-soc'); M.F.nvBloq = 0; M.F.simC = (M.enc('enc-8').expediente || []).length; },
+    pasos: [
+      ['Registrar el requerimiento sobre el IL', '#nv-req', function () { X.open('enc-8', 'resumen'); X.click('#nv-req'); X.set('#nv-req-obl', 'IL'); X.click('#nv-req-ok'); }],
+      ['Intentar cambiar el expediente: bloqueado', '#f-head', function () { M.subir(M.enc('enc-8'), 'F3', 'eeff'); }],
+      ['Abrir la correcci\u00f3n del IL', '#nv-corr-IL', function () { X.open('enc-8', 'resumen'); X.click('#nv-corr-IL'); M.F.simB = M.$('#nv-sit').value; M.F.simD = M.$('#nv-sit option[value="vol"]').disabled; M.closeModal(); }]
+    ],
+    check: function () { var e = M.enc('enc-8'), a = M.enc('enc-8-r1'), t = M.TAREAS.filter(function (x) { return x.encId === 'enc-8-r1'; }).length; return [!!a && !!a.atiendeReq.plazo && t === 1 && e.congelado && M.F.nvBloq >= 1 && (e.expediente || []).length === M.F.simC && M.F.simB === 'req' && M.F.simD === true, 'Encargo de atenci\u00f3n: ' + (a ? a.codigo + ' con plazo ' + a.atiendeReq.plazo + ' y ' + t + ' tarea' : '-') + ' \u00b7 expediente congelado (cambio bloqueado: ' + M.F.nvBloq + ') \u00b7 correcci\u00f3n con tarifa: ' + M.F.simB + ' (voluntaria deshabilitada: ' + M.F.simD + ')']; } });
+
+  caso({ id: 'NV-G01', g: 'Novedades', t: 'El worker estuvo ca\u00eddo diez d\u00edas', actor: 'u-ger', d: 'El worker no corri\u00f3 del 15 al 25 de julio; al volver, varias programaciones est\u00e1n vencidas.', esperado: 'Cada disparo vencido sale una sola vez, marcado tard\u00edo con su fecha; lo que ya no tiene sentido (la etapa pas\u00f3) se ofrece para omitir; correrlo otra vez no duplica.',
+    pre: function () { M.TODAY = new Date(2026, 6, 25); M.F.simC = M.TAREAS.length; },
+    pasos: [
+      ['Correr el worker al volver', '#nv-tard', function () { M.F.simDisp = M.avanzarDias(0); }],
+      ['Omitir el disparo que ya no aplica', '#nv-tard-omit-pg-enc-4-DI', function () { X.click('#nv-tard-omit-pg-enc-4-DI'); M.closeModal(); }],
+      ['Correr el worker otra vez', '#f-head', function () { M.F.simB = M.TAREAS.length; M.avanzarDias(0); M.closeModal(); }]
+    ],
+    check: function () { var d = M.F.simDisp || [], ts = d.map(function (p) { return M.tarea(p.tareaId); }), tard = ts.filter(function (t) { return t.tardio; }).length, p4 = M.PROGS.filter(function (p) { return p.id === 'pg-enc-4-DI'; })[0], p6 = M.PROGS.filter(function (p) { return p.id === 'pg-enc-6-DI'; })[0]; return [d.length === 3 && tard === 3 && p4.estado === 'Omitida' && p6.estado === 'Por revisar' && M.TAREAS.length === M.F.simB && M.F.simB === M.F.simC + 3, 'Disparos tard\u00edos: ' + tard + ' de ' + d.length + ' (' + ts.map(function (t) { return t.codigo + ' le tocaba ' + t.tardio; }).join(', ') + ') \u00b7 omitido: ' + p4.estado + ' \u00b7 ofrecido: ' + p6.estado + ' \u00b7 segunda corrida: ' + (M.TAREAS.length - M.F.simB) + ' tareas nuevas']; } });
+
+  caso({ id: 'NV-G02', g: 'Novedades', t: 'Un flujo se dispara dos veces', actor: 'u-ger', d: 'Tras un error de red, el disparo del flujo de DEMO ZONA FRANCA se reintenta sin saber que el primero s\u00ed lleg\u00f3.', esperado: 'Sale una sola tarea; la llave es encargo + obligaci\u00f3n + programaci\u00f3n.',
+    pre: function () { M.F.nvIdem = 0; },
+    pasos: [
+      ['Disparar la programaci\u00f3n', '#f-head', function () { M.ACT.dispararProg({ getAttribute: function () { return 'pg-enc-9-DI'; } }); M.F.simB = M.PROGS.filter(function (p) { return p.id === 'pg-enc-9-DI'; })[0].tareaId; }],
+      ['Se pierde la respuesta y el disparo se reintenta', '#f-head', function () { var p = M.PROGS.filter(function (q) { return q.id === 'pg-enc-9-DI'; })[0]; p.tareaId = null; p.estado = 'Programada'; M.disparar(p, true); }]
+    ],
+    check: function () { var n = M.TAREAS.filter(function (t) { return t.encId === 'enc-9' && t.obl === 'DI' && !t.cancelada; }).length, p = M.PROGS.filter(function (q) { return q.id === 'pg-enc-9-DI'; })[0]; return [n === 1 && M.F.nvIdem === 1 && p.tareaId === M.F.simB, 'Tareas de la DI: ' + n + ' \u00b7 reintentos absorbidos: ' + M.F.nvIdem + ' \u00b7 llave: ' + M.novLlave(p)]; } });
+
+  caso({ id: 'NV-G03', g: 'Novedades', t: 'Alguien archiva la tarea que cre\u00f3 el flujo', actor: 'u-ger', d: 'Un usuario archiva en el tablero la tarjeta de EMPRESA DEMO.', esperado: 'El encargo muestra la alerta de tarea archivada; restaurar la devuelve con su historial; nunca se borra.',
+    pre: function () { M.F.simC = M.TAREAS.filter(function (t) { return t.encId === 'enc-1' && !t.hecho; })[0].id; },
+    pasos: [
+      ['Abrir la tarea en el tablero y archivarla', '#nv-arch', function () { X.go('tablero'); M.openTarea(M.F.simC); X.click('#nv-arch'); M.F.simB = !!M.$('#kb [data-tid="' + M.F.simC + '"]'); }],
+      ['Abrir el encargo: alerta', '#nv-arch-alert', function () { X.open('enc-1', 'resumen'); }],
+      ['Restaurarla', '[data-act="novArchRest"]', function () { X.click('[data-act="novArchRest"]'); X.go('tablero'); }]
+    ],
+    check: function () { var t = M.tarea(M.F.simC); return [M.F.simB === false && !!t && !t.archivada && (t.archHist || []).length === 1 && !!M.$('#kb [data-tid="' + M.F.simC + '"]') && nvBit('archivada por'), 'En el tablero tras archivar: ' + M.F.simB + ' \u00b7 la tarea sigue existiendo: ' + !!t + ' \u00b7 restaurada con historial: ' + ((t.archHist || []).length === 1) + ' \u00b7 de vuelta en el tablero: ' + !!M.$('#kb [data-tid="' + M.F.simC + '"]')]; } });
+
+  caso({ id: 'NV-G04', g: 'Novedades', t: 'La IA no responde o inventa una cifra', actor: 'u-doc', d: 'El proveedor de IA agota el tiempo; en el segundo intento el borrador del 2.2 trae una cifra sin fuente.', esperado: 'El error no deja el nodo a medias; la cifra queda marcada y bloquea aprobar; cada intento queda en AiUsageLog.',
+    pre: function () { X.user('u-doc'); },
+    pasos: [
+      ['Guardar el F-C3', '#fc3-save', function () { X.open('enc-3', 'analisis'); X.set('#just', 'TU con MCG: los 4 criterios revisados.'); X.click('#fc3-sug'); X.click('#fc3-save'); }],
+      ['El proveedor de IA va a fallar', '#nv-ia-fallo', function () { X.open('enc-3', 'formularios'); X.click('#nv-ia-fallo'); }],
+      ['Pedir el borrador del 2.2: error', '#nd-gen', function () { X.open('enc-3', 'documento'); X.click('[data-act="docSel"][data-node="2.2"]'); var s = M.enc('enc-3').doc.nodos['2.2']; M.F.simC = s.estado + '|' + (s.texto || ''); X.click('#nd-gen'); var s2 = M.enc('enc-3').doc.nodos['2.2']; M.F.simB = s2.estado + '|' + (s2.texto || ''); }],
+      ['Reintentar, aceptar e intentar aprobar', '#nd-apr', function () { X.click('#nd-gen'); X.click('#nd-acc'); X.click('#nd-apr'); }]
+    ],
+    check: function () { var e = M.enc('enc-3'), n = e.doc.nodos['2.2'], lg = e.aiUsageLog || []; return [M.F.simB === M.F.simC && lg.length === 2 && lg[0].res === 'Tiempo agotado' && /cifra sin fuente/.test(lg[1].res) && n.estado !== 'Aprobado' && /validacion/.test(n.texto), 'Tras el error el nodo qued\u00f3 igual: ' + (M.F.simB === M.F.simC) + ' \u00b7 AiUsageLog: ' + lg.map(function (x) { return x.res; }).join(', ') + ' \u00b7 2.2 ' + n.estado + ' (aprobar bloqueado por la marca)']; } });
+
+  caso({ id: 'NV-G05', g: 'Novedades', t: 'Una subida grande falla a la mitad', actor: 'c-adm', d: 'La conexi\u00f3n se cae al 50 % de los EEFF de 60 MB.', esperado: 'No queda un archivo incompleto cargado; la subida se reanuda y la huella se verifica al final.',
+    pre: function () { X.user('u-ger'); M.F.simC = eeffN(nvE()); },
+    pasos: [
+      ['Subir el archivo y cortar la conexi\u00f3n', '#nv-up-corte', function () { X.open('enc-1', 'formularios'); X.click('#nv-up-corte'); M.F.simB = eeffN(nvE()) + '|' + ((nvE().forms.F3.datos || {}).eeff || ''); }],
+      ['Reanudar', '#nv-up-rean', function () { X.click('#nv-up-rean'); }]
+    ],
+    check: function () { var s = nvE().subida; return [M.F.simB === M.F.simC + '|' && eeffN(nvE()) === M.F.simC + 1 && s.reanudadaDesde === 30 && s.shaOk && !!nvE().forms.F3.datos.eeff, 'Con el corte: archivos ' + M.F.simB.split('|')[0] + ', campo vac\u00edo \u00b7 reanudada desde ' + s.reanudadaDesde + ' MB \u00b7 huella verificada: ' + s.shaOk + ' \u00b7 archivos al final: ' + eeffN(nvE())]; } });
+
   /* ---------------- Ejecucion ---------------- */
   var RUN = { c: null, i: 0, auto: false, speed: 900, res: M.load('simres', {}), timer: null, queue: null };
   function cursorTo(el) {

@@ -51,6 +51,7 @@
             <button class="mod-tab @(_tab == "calculo" ? "on" : "")" @onclick="IrCalculoAsync">@MttoSvg.I("calc")C&aacute;lculo</button>
             <button class="mod-tab @(_tab == "ciegas" ? "on" : "")" @onclick="() => IrCiegas(null)">@MttoSvg.I("eye")Simulaci&oacute;n a ciegas</button>
             <button class="mod-tab @(_tab == "resultados" ? "on" : "")" @onclick="@(() => _tab = "resultados")">@MttoSvg.I("chart")Resultados</button>
+            @if (PronosticoTipos.Inventario(_m.Tipo)) { <button class="mod-tab @(_tab == "escenarios" ? "on" : "")" @onclick="@(() => _tab = "escenarios")">@MttoSvg.I("copy")Escenarios</button> }
             <button class="mod-tab @(_tab == "propio" ? "on" : "")" @onclick="@(() => _tab = "propio")">@MttoSvg.I("sparkles")Modelo propio</button>
         </div>
 
@@ -60,6 +61,7 @@
 
         @if (_tab == "datos") { @Datos }
         else if (_tab == "resultados") { <ModeloLibro @key="@((_vista, _envios))" Runner="_r!" Modelo="_m" Filas="_filas" OnEstado="VerEstado" /> }
+        else if (_tab == "escenarios" && PronosticoTipos.Inventario(_m.Tipo)) { <ModeloEscenarios Runner="_r!" Modelo="_m" PuedeEditar="_editar" OnCambio="LeerAsync" /> }
         else if (_tab == "propio") { <ModeloPropio Runner="_r!" Modelo="_m" PuedeEditar="_editar" OnCalcular="CalcularAsync" OnArticulo="VerArticulo" OnCambio="LeerAsync" /> }
         else if (_tab == "ciegas") { <ModeloCiegas @key="@((_vista, _ciegas))" Modelo="_m" Filas="_filas" Articulo="@_ciegas" OnVer="VerArticulo" /> }
         else { <ModeloSala Modelo="_m" Filas="_filas" Corridas="_corridas" Bitacora="_bita" Avance="_avance" PuedeEditar="_editar" OnCalcular="CalcularAsync" OnCancelar="CancelarAsync" OnCiegas="() => IrCiegas(null)" OnArticulo="VerArticulo" OnCorrida="id => _corrida = id" /> }
@@ -117,7 +119,7 @@
         _editar = (await AuthZ.AuthorizeAsync(user, "Perm:pronosticos/modelos:Edit")).Succeeded;
         _eliminar = (await AuthZ.AuthorizeAsync(user, "Perm:pronosticos/modelos:Delete")).Succeeded;
         if (_editar) { _personas = await _r.En<IPronosticoService, IReadOnlyList<PronosticoOpcion>>(s => s.PersonasAsync()); }
-        if (Ver is "calculo" or "ciegas" or "resultados" or "propio") { _tab = Ver; } else if (Ver is "simulacion") { _tab = "ciegas"; }
+        if (Ver is "calculo" or "ciegas" or "resultados" or "propio" or "escenarios") { _tab = Ver; } else if (Ver is "simulacion") { _tab = "ciegas"; }
         await LeerAsync();
         _leyendo = false;
         _ = SeguirAsync();

@@ -613,6 +613,39 @@ public sealed class PronosticoTests_Postgres(PostgresTenantIsolationFixture fixt
         Assert.False((await EnAsync(tenant, s => s.PropioAsync(compite, (PronosticoPropioModo)9))).Ok);
     }
 
+    [Fact]
+    public async Task Un_escenario_que_pasa_si_no_cambia_el_pronostico_y_se_guarda_en_el_modelo()
+    {
+        var (tenant, hist) = await HistoricoAsync([.. Meses("A", 36, _ => 100), .. Meses("B", 36, i => 50 + i)]);
+        var modelo = await ModeloAsync(tenant, hist, e => e.Metodos = ["mm", "ses"]);
+        await CalcularAsync(tenant, modelo);
+        var antes = (await EnAsync(tenant, s => s.TablaAsync(modelo)))!.Filas.Select(f => f.Proximos12).ToList();
+
+        var mas = new PronosticoQueSi("", 20, 15, PronosticoDemanda.Esperada);
+        var c = (await EnAsync(tenant, s => s.QueSiAsync(modelo, [PronosticoQueSi.Hoy, mas, mas with { Ventas = -50 }])))!;
+        Assert.Equal(3, c.Count);
+        Assert.InRange(c[1].Unidades, c[0].Unidades * 1.2m - 1, c[0].Unidades * 1.2m + 1);
+        Assert.True(c[2].Unidades < c[0].Unidades);
+        Assert.Null(await EnAsync(tenant, s => s.QueSiAsync(modelo, [mas with { Nombre = "x", Ventas = 300 }])));
+
+        // Guardar sin nombre lo nombra con lo que cambia; editar el modelo en el asistente no lo borra.
+        Assert.True((await EnAsync(tenant, s => s.GuardarQueSiAsync(modelo, mas))).Ok);
+        Assert.False((await EnAsync(tenant, s => s.GuardarQueSiAsync(modelo, mas with { Dias = 99 }))).Ok);
+        var m = (await EnAsync(tenant, s => s.ObtenerAsync(modelo)))!;
+        Assert.Equal("Ventas +20%, Entrega 15 d\u00edas m\u00e1s", m.Opciones.Escenarios.Single().Nombre);
+        var e = m.Editar();
+        e.Opciones = e.Opciones with { Escenarios = [], Propio = PronosticoPropioModo.Apagado };
+        Assert.True((await EnAsync(tenant, s => s.GuardarAsync(e))).Ok);
+        m = (await EnAsync(tenant, s => s.ObtenerAsync(modelo)))!;
+        Assert.Single(m.Opciones.Escenarios);
+        Assert.Equal(PronosticoPropioModo.Observa, m.Opciones.Propio);
+
+        Assert.False((await EnAsync(tenant, s => s.BorrarQueSiAsync(modelo, 5))).Ok);
+        Assert.True((await EnAsync(tenant, s => s.BorrarQueSiAsync(modelo, 0))).Ok);
+        Assert.Empty((await EnAsync(tenant, s => s.ObtenerAsync(modelo)))!.Opciones.Escenarios);
+        Assert.Equal(antes, (await EnAsync(tenant, s => s.TablaAsync(modelo)))!.Filas.Select(f => f.Proximos12));
+    }
+
     private static IEnumerable<HistoricoMes> Meses(string articulo, int cuantos, Func<int, int> cantidad)
         => Enumerable.Range(0, cuantos).Select(i => new HistoricoMes { Articulo = articulo, Mes = Fin.AddMonths(i - cuantos + 1), Cantidad = cantidad(i) });
 

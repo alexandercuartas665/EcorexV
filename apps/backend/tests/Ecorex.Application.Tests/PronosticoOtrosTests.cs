@@ -160,4 +160,18 @@ public sealed class PronosticoOtrosTests
         Assert.NotNull(new PronosticoOpciones { QuietoDias = 3 }.Validar(PronosticoTipo.Ferreteria));
         Assert.Null(new PronosticoOpciones().Validar(PronosticoTipo.Medicamentos));
     }
+
+    [Fact]
+    public void Un_escenario_mueve_las_ventas_y_la_demanda_con_el_error_del_articulo_hasta_un_tope()
+    {
+        var q = new PronosticoQueSi("x", 20, 15, PronosticoDemanda.Esperada);
+        Assert.Equal(1.2, q.Factor(30), 6);
+        Assert.Equal(1.2 * 0.9, (q with { Demanda = PronosticoDemanda.Baja }).Factor(10), 6);
+        Assert.Equal(1.2 * 1.4, (q with { Demanda = PronosticoDemanda.Alta }).Factor(90), 6);
+        Assert.Equal("Ventas +20%, Entrega 15 d\u00edas m\u00e1s", q.Texto());
+        Assert.Equal("Sin cambios", PronosticoQueSi.Hoy.Texto());
+        Assert.Null(PronosticoQueSi.Hoy.Validar());
+        Assert.NotNull((q with { Ventas = -60 }).Validar());
+        Assert.NotNull((q with { Nombre = " " }).Validar());
+    }
 }

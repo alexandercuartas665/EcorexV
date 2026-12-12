@@ -2,6 +2,23 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 7 (parte 2): escenarios "que pasa si"
+
+- Agentes: Claude Code (Opus 5.5).
+- Hecho:
+  - `PronosticoQueSi` (ventas -50..100%, entrega 0..45 dias mas, demanda baja/esperada/alta segun el error de cada
+    articulo, tope 40%) y `PronosticoQueSiCifras` (costo de la compra, por comprar ya, unidades a 12 meses).
+  - `FilasAsync` acepta un escenario opcional: otra lectura de la tabla, sin guardar nada.
+  - Servicio: `QueSiAsync`, `GuardarQueSiAsync` (sin nombre se nombra con lo que cambia), `BorrarQueSiAsync`;
+    hasta 12 por modelo en `opciones_json`. Guardar el modelo en el asistente conserva escenarios y modo del propio.
+  - Pestana "Escenarios" (solo modelos de inventario), segun la maqueta `futuro.js`.
+  - ADR-0240. Pruebas: 1 unitaria + 1 de integracion PG.
+  - Verificado en la vista previa (5294), "Repuestos y consumibles": ventas +20% y entrega 15 dias mas: compra de
+    $ 1,4 M a $ 2,5 M (+83%), por comprar ya de 1 a 4, unidades +20%. Guardar, borrar y guardar sin nombre OK.
+- Siguiente: ola 7 parte 3 (armar modelo con la IA) y parte 4 (cartera).
+- Bloqueos: ninguno. Sin push ni deploy.
+- Decisiones: ADR-0240.
+
 ## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 7 (parte 1): modelo propio
 
 - Agentes: Claude Code (Opus 5.5).

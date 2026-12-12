@@ -18,7 +18,7 @@ PG o unitarias), no se repitio en pantalla. **Parcial** = funciona con una condi
 | H5 El lunes del comprador | OK | Semaforos (Comprar ya, Pedir pronto...), agrupado por prioridad, ficha con "Como se calculo" paso a paso, proxima venta y "Ya se envio a Compras" en estado Recibido. |
 | H6 Gerencia revisa | OK | Tarjetas de modelos con error y avisos; Resultados: Resumen, Predicho y real, Metodos, Probar con el anio pasado [PROPUESTA]. |
 | H7 Presupuesto | OK | Modelo de presupuesto; se escribio 1.400 aprobado a FILTRO-A: "Se pasa", +15,7 %. Filtro por "Se pasa" deja solo ese rubro. |
-| H8 Que pasa si y modelo propio | Parcial | Modelo propio listo (CU-37); escenarios (CU-36) en construccion. |
+| H8 Que pasa si y modelo propio | OK | Modelo propio (CU-37) y escenarios (CU-36) en la vista previa. |
 
 ## Casos de uso
 
@@ -60,7 +60,8 @@ PG o unitarias), no se repitio en pantalla. **Parcial** = funciona con una condi
 | CU-34 Ferreteria por empaque [PROPUESTA] | Pruebas | |
 | CU-35 Medicamentos por vencimiento [PROPUESTA] | Pruebas | |
 | CU-37 | OK | Pestana "Modelo propio": entreno con 197 articulos del demo, paro en la ronda 54, en uso en 4 (ADR-0239). |
-| CU-36, CU-38, CU-39 | No construido | Ola 7, partes 2 a 4. |
+| CU-36 | OK | Pestana "Escenarios": ventas +20% y entrega +15 dias suben la compra 83%; guardar y borrar OK (ADR-0240). |
+| CU-38, CU-39 | No construido | Ola 7, partes 3 y 4. |
 
 ## Observaciones
 

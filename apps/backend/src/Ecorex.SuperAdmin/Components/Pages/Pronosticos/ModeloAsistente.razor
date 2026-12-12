@@ -321,7 +321,7 @@
     {
         if (t == _m.Tipo) { return; }
         _m.Tipo = t;
-        _m.Opciones = PronosticoOpciones.Ejemplo(t);
+        _m.Opciones = PronosticoOpciones.Ejemplo(t) with { Propio = _m.Opciones.Propio, Escenarios = _m.Opciones.Escenarios };
         if (!PronosticoTipos.Inventario(t)) { _m.ExistenciaId = null; }
         else if (_m.ExistenciaId is null && _existencias.Count == 1) { _m.ExistenciaId = _existencias[0].ContainerId; }
     }

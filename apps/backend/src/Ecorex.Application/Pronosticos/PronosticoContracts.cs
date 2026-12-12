@@ -416,6 +416,11 @@ public interface IPronosticoService
     Task<PronosticoRespuesta> ProgramarAsync(Guid id, PronosticoHorario? horario, bool esperarCarga, Guid? avisarA, CancellationToken ct = default);
     /// <summary>Si el modelo propio compite, solo observa o esta apagado (ADR-0239). Cuenta desde el proximo calculo.</summary>
     Task<PronosticoRespuesta> PropioAsync(Guid id, PronosticoPropioModo modo, CancellationToken ct = default);
+    /// <summary>Lo que daria cada escenario sobre el pronostico vigente, en el mismo orden (ADR-0240). Null si el modelo no es de inventario o no tiene calculo.</summary>
+    Task<IReadOnlyList<PronosticoQueSiCifras>?> QueSiAsync(Guid modeloId, IReadOnlyList<PronosticoQueSi> casos, CancellationToken ct = default);
+    /// <summary>Guarda un escenario en el modelo. Sin nombre, se nombra con lo que cambia.</summary>
+    Task<PronosticoRespuesta> GuardarQueSiAsync(Guid modeloId, PronosticoQueSi escenario, CancellationToken ct = default);
+    Task<PronosticoRespuesta> BorrarQueSiAsync(Guid modeloId, int indice, CancellationToken ct = default);
     /// <summary>Personas a las que se puede avisar.</summary>
     Task<IReadOnlyList<PronosticoOpcion>> PersonasAsync(CancellationToken ct = default);
 

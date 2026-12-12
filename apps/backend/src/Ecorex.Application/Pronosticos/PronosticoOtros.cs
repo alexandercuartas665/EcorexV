@@ -21,6 +21,8 @@ public sealed record PronosticoOpciones
     public string Separador { get; init; } = "/";
     /// <summary>El modelo propio (ADR-0239): compite, solo observa o esta apagado. Observa desde el comienzo (nota 16).</summary>
     public PronosticoPropioModo Propio { get; init; } = PronosticoPropioModo.Observa;
+    /// <summary>Los escenarios "que pasa si" guardados (ADR-0240). No cambian el pronostico ni lo que se compra.</summary>
+    public IReadOnlyList<PronosticoQueSi> Escenarios { get; init; } = [];
 
     public static PronosticoOpciones Ejemplo(PronosticoTipo t) => t switch
     {
@@ -34,6 +36,11 @@ public sealed record PronosticoOpciones
         => string.IsNullOrWhiteSpace(json) || json.Trim() == "{}" ? Ejemplo(t) : PronosticoJson.Leer<PronosticoOpciones>(json) ?? Ejemplo(t);
 
     public string Json() => JsonSerializer.Serialize(this);
+
+    /// <summary>Iguales si dicen lo mismo, escenarios incluidos (una lista se compara por lo que tiene, no por ser la misma).</summary>
+    public bool Equals(PronosticoOpciones? o) => o is not null && Json() == o.Json();
+
+    public override int GetHashCode() => Json().GetHashCode(StringComparison.Ordinal);
 
     /// <summary>Null si estan bien; si no, que corregir.</summary>
     public string? Validar(PronosticoTipo t)
@@ -62,6 +69,55 @@ public enum PronosticoPropioModo
     /// <summary>Se usa en los articulos donde acierta mas que lo que habia.</summary>
     Compite = 2
 }
+
+/// <summary>Como resulta la demanda en un escenario: la esperada, o tanto como suele equivocarse el pronostico, por debajo o por encima.</summary>
+public enum PronosticoDemanda
+{
+    Baja = -1,
+    Esperada = 0,
+    Alta = 1
+}
+
+/// <summary>Un escenario "que pasa si" (ola 7, ADR-0240). Se calcula sobre el pronostico vigente sin cambiarlo.</summary>
+/// <param name="Ventas">Cuanto cambian las ventas, en porcentaje: de -50 a 100.</param>
+/// <param name="Dias">Cuantos dias mas tarda el proveedor: de 0 a 45.</param>
+public sealed record PronosticoQueSi(string Nombre, int Ventas, int Dias, PronosticoDemanda Demanda)
+{
+    /// <summary>Cuantos se guardan por modelo.</summary>
+    public const int Tope = 12;
+    /// <summary>Hasta cuanto mueve la demanda baja o alta: el error del articulo, con este tope.</summary>
+    public const double TopeError = 40;
+
+    public static readonly PronosticoQueSi Hoy = new("Lo que dice hoy el pron\u00f3stico", 0, 0, PronosticoDemanda.Esperada);
+
+    /// <summary>Por cuanto se multiplica lo que vende un articulo que suele equivocarse <paramref name="error"/> de cada 100.</summary>
+    public double Factor(double error) => (1 + Ventas / 100d) * (1 + (int)Demanda * Math.Clamp(error, 0, TopeError) / 100);
+
+    /// <summary>Null si esta bien; si no, que corregir.</summary>
+    public string? Validar() => (Nombre ?? "").Trim().Length is 0 or > 80 ? "Escribe un nombre de hasta 80 letras."
+        : Ventas is < -50 or > 100 ? "El cambio de las ventas va de -50% a 100%."
+        : Dias is < 0 or > 45 ? "Los d\u00edas de m\u00e1s van de 0 a 45."
+        : !Enum.IsDefined(Demanda) ? "Elige c\u00f3mo resulta la demanda."
+        : null;
+
+    /// <summary>Lo que cambia, en palabras: "Ventas +20%, Entrega 15 d\u00edas m\u00e1s".</summary>
+    public string Texto()
+    {
+        var t = string.Join(", ", new[]
+        {
+            Ventas != 0 ? $"Ventas {(Ventas > 0 ? "+" : "")}{Ventas}%" : null,
+            Dias != 0 ? $"Entrega {Dias} d\u00edas m\u00e1s" : null,
+            Demanda switch { PronosticoDemanda.Baja => "Demanda baja", PronosticoDemanda.Alta => "Demanda alta", _ => null }
+        }.OfType<string>());
+        return t.Length > 0 ? t : "Sin cambios";
+    }
+}
+
+/// <summary>Lo que daria un escenario.</summary>
+/// <param name="Costo">Costo de la compra sugerida. Un articulo sin costo no suma.</param>
+/// <param name="Ya">Articulos que habria que comprar ya.</param>
+/// <param name="Unidades">Lo que se venderia en los proximos 12 meses.</param>
+public sealed record PronosticoQueSiCifras(decimal Costo, int Ya, decimal Unidades);
 
 public static class PronosticoTipos
 {

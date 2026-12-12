@@ -65,7 +65,7 @@ PG o unitarias), no se repitio en pantalla. **Parcial** = funciona con una condi
 | CU-35 Medicamentos por vencimiento [PROPUESTA] | Pruebas | |
 | CU-37 | OK | Pestana "Modelo propio": entreno con 197 articulos del demo, paro en la ronda 54, en uso en 4 (ADR-0239). |
 | CU-36 | OK | Pestana "Escenarios": ventas +20% y entrega +15 dias suben la compra 83%; guardar y borrar OK (ADR-0240). |
-| CU-38 | Parcial | Boton "Armar con la IA" y asistente lleno (ADR-0241); la demo no tiene agente de IA activo, el camino con IA real solo tiene pruebas unitarias. |
+| CU-38 | OK | Con un agente de prueba (Gemini) creado en la demo local: "que repuestos comprar cada lunes, con lo que hay en bodega" propuso Historico + existencias, cada lunes 5:00 y 2 "Me falta"; el asistente se abrio lleno y no se creo nada. 1 llamada, 597 tokens en AiUsageLog. |
 | CU-39 | OK | Cartera (ADR-0242): 104 facturas ficticias de 8 clientes; fecha probable, rango, riesgo y detalle por cliente. Nunca toca la contabilidad. |
 
 ## Observaciones
@@ -77,5 +77,5 @@ PG o unitarias), no se repitio en pantalla. **Parcial** = funciona con una condi
    asistente, pero hacen falta historicos propios (publicaciones, produccion, tallas, lotes) para verlos con datos.
 4. Segunda corrida: el modelo de presupuesto se calculo antes de la ola 7, asi que su pestana "Modelo propio" dice
    "Todavia no se ha entrenado"; se entrena en el proximo calculo. No es un error.
-5. Segunda corrida: "Armar con la IA" sigue Parcial (la demo no tiene agente de IA activo).
+5. "Armar con la IA": en la demo local se creo el agente "Asistente de pronosticos (prueba)" (Gemini, en produccion) para probarlo; corregidas las tildes de la descripcion de los tipos que se muestra en la propuesta.
 6. Cartera: en la demo quedo "Cartera clientes demo" con 104 facturas inventadas de 8 clientes (24 por cobrar).

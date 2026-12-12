@@ -35,13 +35,13 @@ public sealed class PronosticoIaService(
     /// <summary>Los nombres que entiende la IA para cada tipo.</summary>
     private static readonly (string Clave, PronosticoTipo Tipo, string Que)[] Tipos =
     [
-        ("inventario", PronosticoTipo.Inventario, "cuanto se vendera de cada articulo y que comprar (repuestos, insumos, mercancia en general)"),
+        ("inventario", PronosticoTipo.Inventario, "cuánto se venderá de cada artículo y qué comprar (repuestos, insumos, mercancía en general)"),
         ("ropa", PronosticoTipo.Ropa, "inventario de ropa por referencia y talla"),
-        ("ferreteria", PronosticoTipo.Ferreteria, "inventario de ferreteria que se compra por cajas o empaques"),
+        ("ferreteria", PronosticoTipo.Ferreteria, "inventario de ferretería que se compra por cajas o empaques"),
         ("medicamentos", PronosticoTipo.Medicamentos, "inventario de medicamentos o productos que se vencen por lote"),
         ("presupuesto", PronosticoTipo.Presupuesto, "el gasto o el ingreso por cuenta, contra el presupuesto aprobado"),
         ("redes", PronosticoTipo.Redes, "el alcance o las interacciones de las publicaciones en redes sociales"),
-        ("produccion", PronosticoTipo.Produccion, "lo que hay que producir por linea, contra la capacidad de la planta")
+        ("produccion", PronosticoTipo.Produccion, "lo que hay que producir por línea, contra la capacidad de la planta")
     ];
 
     public async Task<PronosticoPropuesta> ProponerAsync(string pedido, CancellationToken ct = default)

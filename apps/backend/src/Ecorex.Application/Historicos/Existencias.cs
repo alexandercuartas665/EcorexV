@@ -27,7 +27,7 @@ public static class ExistenciaPapeles
         new("fecha", "Fecha del dato", DataContainerColumnType.Date, false, "Avisa si est\u00e1 viejo", ["fechadeldato", "fechadato", "fecha", "fechacorte", "corte", "actualizado"]),
         // Ola 6 (ADR-0237): un articulo puede venir en varias lineas, una por lote.
         new("lote", "Lote", DataContainerColumnType.Text, false, "Una l\u00ednea por lote", ["lote", "numerolote", "nolote", "batch"]),
-        new("vence", "Vence el", DataContainerColumnType.Date, false, "Avisa lo que se vencer\u00eda", ["vence", "vencimiento", "fechavence", "fechavencimiento", "fechadevencimiento", "caducidad"])
+        new("vence", "Vence el", DataContainerColumnType.Date, false, "Avisa lo que se vencer\u00eda", ["vence", "venceel", "vencimiento", "fechavence", "fechavencimiento", "fechadevencimiento", "caducidad"])
     ];
 
     /// <summary>Propone que columna del archivo va en cada papel.</summary>

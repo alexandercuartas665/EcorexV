@@ -190,7 +190,7 @@
             <div class="pm-b">
                 <div class="pm-t">@t.Nombre</div>
                 <h3>@m.Nombre</h3>
-                <p>@(m.Historico is null ? "La tabla de ventas ya no existe" : $"Predice las ventas de {m.Historico}")</p>
+                <p>@(m.Historico is null ? "La tabla de ventas ya no existe" : m.Tipo is Ecorex.Domain.Entities.PronosticoTipo.Presupuesto or Ecorex.Domain.Entities.PronosticoTipo.Redes or Ecorex.Domain.Entities.PronosticoTipo.Produccion ? $"Pronostica con los datos de {m.Historico}" : $"Predice las ventas de {m.Historico}")</p>
                 @if (r is not null && v is not null)
                 {
                     <div class="pm-sp">@ModeloFmt.Mini(r.Serie, r.Futuro, r.Lider, 320, 66, true)</div>

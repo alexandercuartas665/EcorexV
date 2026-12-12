@@ -20,8 +20,8 @@ public static class CarteraPapeles
         new("cliente", "Cliente", DataContainerColumnType.Text, true, "", ["cliente", "tercero", "nombrecliente", "razonsocial", "nombre", "deudor"]),
         new("factura", "Factura", DataContainerColumnType.Text, true, "Evita duplicados", ["factura", "numerofactura", "nrofactura", "nofactura", "documento", "numero", "consecutivo"]),
         new("valor", "Valor", DataContainerColumnType.Decimal, true, "", ["valor", "saldo", "total", "monto", "importe", "valorfactura", "valortotal"]),
-        new("emitida", "Emitida el", DataContainerColumnType.Date, false, "", ["fechafactura", "emitida", "emision", "fechaemision", "expedida", "fecha"]),
-        new("vence", "Vence el", DataContainerColumnType.Date, true, "", ["vence", "vencimiento", "fechavence", "fechavencimiento", "fechadevencimiento"]),
+        new("emitida", "Emitida el", DataContainerColumnType.Date, false, "", ["fechafactura", "emitida", "emitidael", "emision", "fechaemision", "expedida", "fecha"]),
+        new("vence", "Vence el", DataContainerColumnType.Date, true, "", ["vence", "venceel", "vencimiento", "fechavence", "fechavencimiento", "fechadevencimiento"]),
         new("pagada", "Pagada el", DataContainerColumnType.Date, false, "Vac\u00eda si no se ha pagado", ["pagada", "pagadael", "fechapago", "fechadepago", "pago", "cancelada", "fecharecaudo"])
     ];
 

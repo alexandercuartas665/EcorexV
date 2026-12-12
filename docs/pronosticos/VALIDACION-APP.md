@@ -58,11 +58,11 @@ PG o unitarias), no se repitio en pantalla. **Parcial** = funciona con una condi
 | CU-28 Predicho y real | OK | |
 | CU-29 Probar con el anio pasado [PROPUESTA] | OK | |
 | CU-30 Presupuesto | OK | H7. |
-| CU-31 Redes sociales | Pruebas | |
-| CU-32 Capacidad de la planta | Pruebas | |
-| CU-33 Ropa por tallas [PROPUESTA] | Pruebas | |
-| CU-34 Ferreteria por empaque [PROPUESTA] | Pruebas | |
-| CU-35 Medicamentos por vencimiento [PROPUESTA] | Pruebas | |
+| CU-31 Redes sociales | OK | 2026-12-12: "Alcance en redes (prueba)", 5 formatos. Foto -17,4 % Cayendo, Reel +13,4 % Creciendo, 3 Estables. |
+| CU-32 Capacidad de la planta | OK | 3 lineas; capacidad escrita en la ficha: 118,9 % No alcanza, 92,9 % Al limite, 42,3 % Capacidad libre (49,3 % Alcanza). Sin capacidad: "Sin capacidad". |
+| CU-33 Ropa por tallas [PROPUESTA] | OK | 7 tallas de 2 referencias: Reponer ya, Faltan tallas (S y XL cuando la referencia CAMISA-01 alcanza), Bien y Rebajar (M con 269 dias). |
+| CU-34 Ferreteria por empaque [PROPUESTA] | OK | Con cajas de 50 la compra de TORNILLO-6MM pasa de 1.019 a 1.050; LLAVE-ANTIGUA sin venta desde abril: Sin movimiento. |
+| CU-35 Medicamentos por vencimiento [PROPUESTA] | OK | Lotes con Vence el: AMOXICILINA con un lote de dic. 2026 se venceria 214 antes de venderse; con un lote nuevo: Por vencer. Vital y Esencial. |
 | CU-37 | OK | Pestana "Modelo propio": entreno con 197 articulos del demo, paro en la ronda 54, en uso en 4 (ADR-0239). |
 | CU-36 | OK | Pestana "Escenarios": ventas +20% y entrega +15 dias suben la compra 83%; guardar y borrar OK (ADR-0240). |
 | CU-38 | OK | Con un agente de prueba (Gemini) creado en la demo local: "que repuestos comprar cada lunes, con lo que hay en bodega" propuso Historico + existencias, cada lunes 5:00 y 2 "Me falta"; el asistente se abrio lleno y no se creo nada. 1 llamada, 597 tokens en AiUsageLog. |
@@ -73,9 +73,12 @@ PG o unitarias), no se repitio en pantalla. **Parcial** = funciona con una condi
 1. Corregido el 2026-12-11: la tarjeta del modelo contaba "piden atencion" solo al calcular. Ahora vuelve a contar al
    guardar en la ficha el presupuesto aprobado, la capacidad, el empaque o la importancia (probado: pasa de 0 a 1).
 2. Corregido el 2026-12-11: la direccion `?ver=simulacion` abria la pestania Datos; ahora abre la simulacion a ciegas.
-3. Redes, produccion, ropa, ferreteria y medicamentos no tienen un modelo de muestra en la demo: se crean con el
-   asistente, pero hacen falta historicos propios (publicaciones, produccion, tallas, lotes) para verlos con datos.
+3. Resuelto el 2026-12-12: se crearon en la demo local 5 historicos inventados (redes, produccion, ropa, ferreteria,
+   farmacia), el Contenedor "Existencias tiendas (prueba)" con lotes y un modelo por tipo; los 7 tipos calculan.
 4. Segunda corrida: el modelo de presupuesto se calculo antes de la ola 7, asi que su pestana "Modelo propio" dice
    "Todavia no se ha entrenado"; se entrena en el proximo calculo. No es un error.
 5. "Armar con la IA": en la demo local se creo el agente "Asistente de pronosticos (prueba)" (Gemini, en produccion) para probarlo; corregidas las tildes de la descripcion de los tipos que se muestra en la propuesta.
+7. Corregido el 2026-12-12: el encabezado "Vence el" (el nombre de la propia columna) no se reconocia solo al cargar
+   existencias ni cartera; tampoco "Emitida el". La tarjeta de presupuesto, redes y produccion decia "Predice las
+   ventas de...": ahora dice "Pronostica con los datos de...".
 6. Cartera: en la demo quedo "Cartera clientes demo" con 104 facturas inventadas de 8 clientes (24 por cobrar).

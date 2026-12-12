@@ -583,4 +583,173 @@
     oc.estado = 'Abierta'; oc.reabierta = (oc.reabierta || 0) + 1;
     M.log(e, fk + ' \u00b7 observaci\u00f3n reabierta por ' + M.ME.nombre + ': la respuesta no cambi\u00f3 el dato'); M.persist(); M.refreshFicha();
   };
+  /* ================= Grupo E: cambios de contexto ================= */
+  /* NV-E01 / E02 / E06: reabrir un ano aprobado (RN-PT-111) con lista de impacto antes de aprobar */
+  var L2 = M.L;
+  function encsAg(ag) { return M.ENCARGOS.filter(function (e) { return e.ag === +ag && !e.corrigeDe; }); }
+  function oblsDe(s) { var o = {}; ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) { o[k] = !!(s.obligaciones[k] && s.obligaciones[k].aplica); }); return o; }
+  M.novImpacto = function (ag) {
+    return encsAg(ag).map(function (e) {
+      var cl = M.cliente(e.clienteId), s = L2.sujecion(e), a = oblsDe(e.suj), b = oblsDe(s), v = L2.vencimiento(cl.nit, e.ag).fecha, vc = L2.vencimientoCbc(e.ag).fecha;
+      var gana = [], pierde = [];
+      ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) { if (b[k] && !a[k]) { gana.push(k); } if (a[k] && !b[k]) { pierde.push(k); } });
+      return { e: e, presentado: !!e.presentado, gana: gana, pierde: pierde, v0: M.iso(e.vence), v1: M.iso(v), vc0: M.iso(e.venceCbc), vc1: M.iso(vc), suj: s };
+    });
+  };
+  function parHtml(ag, p) {
+    if (M.ME.cara !== 'firma') { return ''; }
+    var r = p.reab, x = '<div id="nv-par-' + ag + '" style="margin-top:10px;border-top:1px dashed var(--line-2);padding-top:8px">';
+    if (p.estado === 'Aprobado' && (!r || r.estado === 'Cerrada')) { x += '<button class="btn btn-sm" data-act="novParReab" data-ag="' + ag + '" id="nv-par-reab-' + ag + '">' + I('history') + 'Pedir reapertura (RN-PT-111)</button>'; }
+    else if (r && r.estado === 'Solicitada') { x += '<div class="src-box">Reapertura pedida por ' + h(M.user(r.por).nombre) + ': ' + h(r.motivo) + '</div><button class="btn btn-sm btn-primary" data-act="novParReabApr" data-ag="' + ag + '" id="nv-par-reabapr-' + ag + '">Aprobar la reapertura</button>'; }
+    else if (r && r.estado === 'Abierta') {
+      x += '<div class="note amber" id="nv-par-abierta-' + ag + '">A\u00f1o reabierto: ' + h(r.motivo) + '. Al aprobar se recalcula cada encargo del AG; los presentados no se tocan.</div>';
+      x += '<div class="fld" style="margin-top:6px"><label>Fuente del cambio (obligatoria)</label><input class="in" data-on="change:novParFuente" data-ag="' + ag + '" id="nv-par-fuente-' + ag + '" value="' + h(r.fuente || '') + '"></div>';
+      x += '<button class="btn btn-sm" data-act="novParImp" data-ag="' + ag + '" id="nv-par-imp-' + ag + '">Ver el impacto</button>';
+    }
+    return x + '</div>';
+  }
+  var rpOrig = M.renderParams;
+  M.renderParams = function () {
+    rpOrig();
+    [2025, 2026].forEach(function (ag) { var sec = M.$('#tab-params .sec[data-ag="' + ag + '"]'); if (sec) { sec.insertAdjacentHTML('beforeend', parHtml(ag, M.PARAMS[ag])); } });
+  };
+  ACT.novParReab = function (el) {
+    M.F.nvParAg = el.getAttribute('data-ag');
+    modalMotivo('Reabrir los par\u00e1metros del AG ' + M.F.nvParAg, 'El a\u00f1o vuelve a Borrador para corregirlo. La socia aprueba la reapertura y despu\u00e9s el cambio; antes de aprobar se ve qu\u00e9 encargos cambian. Lo presentado no se toca.', 'nv-par-reab-ok', 'Pedir la reapertura', 'novParReabOk');
+  };
+  ACT.novParReabOk = function () {
+    var m = motivo(); if (!m) { return; }
+    var p = M.PARAMS[M.F.nvParAg]; p.reab = { estado: 'Solicitada', por: M.ME.id, motivo: m, f: M.iso(M.TODAY) };
+    p.cambios = p.cambios || []; p.cambios.unshift({ t: M.iso(M.TODAY), por: M.ME.nombre, txt: 'Reapertura pedida: ' + m });
+    M.persist(); M.closeModal(); M.renderParams(); M.toast('Reapertura pedida a la socia');
+  };
+  ACT.novParReabApr = function (el) {
+    var p = M.PARAMS[el.getAttribute('data-ag')];
+    if (M.ME.rol !== 'T-SOC') { M.toast('Solo la socia aprueba la reapertura'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
+    p.reab.estado = 'Abierta'; p.reab.aprobo = M.ME.id; p.estado = 'Borrador'; p.editadoPor = null;
+    p.cambios.unshift({ t: M.iso(M.TODAY), por: M.ME.nombre, txt: 'Reapertura aprobada: el a\u00f1o vuelve a Borrador' });
+    M.persist(); M.renderParams(); M.toast('AG ' + p.ag + ' reabierto: corrija y vuelva a aprobar');
+  };
+  M.ON.novParFuente = function (el) { var p = M.PARAMS[el.getAttribute('data-ag')]; p.reab.fuente = el.value.trim(); M.persist(); };
+  function impHtml(ag) {
+    var im = M.novImpacto(ag), nC = 0;
+    var rows = im.map(function (r) {
+      var mv = r.v0 !== r.v1 || r.vc0 !== r.vc1, ch = r.gana.length || r.pierde.length || mv; if (ch) { nC++; }
+      return '<tr id="nv-imp-' + r.e.id + '"><td>' + h(M.cliente(r.e.clienteId).nombre) + '</td><td>' + (r.presentado ? '<span class="pill t-slate">Presentado: solo alerta</span>' : '') + (r.gana.length ? '<span class="pill t-green">Gana ' + r.gana.join(', ') + '</span>' : '') + (r.pierde.length ? '<span class="pill t-red">Pierde ' + r.pierde.join(', ') + '</span>' : '') + (mv ? '<span class="pill t-amber">Vence ' + M.fd(M.parseIso(r.v0)) + ' > ' + M.fd(M.parseIso(r.v1)) + '</span>' : '') + (!ch ? '<span class="muted">Sin cambio</span>' : '') + '</td></tr>';
+    }).join('');
+    return { n: im.length, cambian: nC, html: '<table class="dt" id="nv-imp"><thead><tr><th>Encargo</th><th>Qu\u00e9 cambia</th></tr></thead><tbody>' + rows + '</tbody></table>' };
+  }
+  ACT.novParImp = function (el) {
+    var ag = el.getAttribute('data-ag'), x = impHtml(ag);
+    M.F.nvImpVisto = ag;
+    M.modal('<div class="modal-head"><h3>Impacto de los par\u00e1metros del AG ' + ag + '</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><div class="src-box" id="nv-imp-res">' + x.n + ' encargo(s) del AG; ' + x.cambian + ' cambian.</div>' + x.html + '</div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Volver</button></div>', 'lg');
+  };
+  var apOrig = ACT.aprobarParams;
+  ACT.aprobarParams = function (el) {
+    var ag = el.getAttribute('data-ag'), p = M.PARAMS[ag];
+    if (!p.reab || p.reab.estado !== 'Abierta') { return apOrig(el); }
+    if (!p.reab.fuente) { M.toast('Escriba la fuente del cambio antes de aprobar'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
+    if (M.F.nvImpVisto !== ag) { M.toast('Vea primero la lista de impacto (P4)'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
+    var im = M.novImpacto(ag), r = apOrig(el); if (!r) { return r; }
+    M.F.nvImpVisto = null; p.reab.estado = 'Cerrada'; p.reabHist = (p.reabHist || []).concat([p.reab]);
+    var res = { movidos: 0, cambios: 0, alertas: 0 };
+    im.forEach(function (x) {
+      var e = x.e, mv = x.v0 !== x.v1 || x.vc0 !== x.vc1;
+      if (x.presentado) { { e.alertaParams = 'Par\u00e1metros del AG ' + ag + ' corregidos tras presentar: revisar si procede una correcci\u00f3n'; M.log(e, e.alertaParams + ' (' + p.reab.fuente + '). No se toc\u00f3 nada'); res.alertas++; } return; }
+      e.suj = x.suj;
+      if (x.gana.length || x.pierde.length) { e.oblCambio = { gana: x.gana, pierde: x.pierde, f: M.iso(M.TODAY) }; M.log(e, 'Recalculo por par\u00e1metros (' + p.reab.fuente + '): ' + (x.gana.length ? 'gana ' + x.gana.join(', ') : '') + (x.pierde.length ? ' pierde ' + x.pierde.join(', ') : '') + '. Confirmar el alcance'); res.cambios++; }
+      if (mv) {
+        var dh = L2.habilesEntre(M.parseIso(x.v0), M.parseIso(x.v1));
+        e.vence = M.parseIso(x.v1); e.venceCbc = M.parseIso(x.vc1); e.diasRestantes = (e.diasRestantes || 0) + (x.v1 > x.v0 ? dh : -L2.habilesEntre(M.parseIso(x.v1), M.parseIso(x.v0)));
+        M.PROGS.forEach(function (q) { if (q.encId === e.id && q.estado !== 'Cumplida' && q.estado !== 'Cancelada') { q.vence = q.obl === 'CBC' ? x.vc1 : x.v1; } });
+        M.TAREAS.forEach(function (t) { if (t.encId === e.id && !t.hecho) { t.vence = t.obl === 'CBC' ? x.vc1 : x.v1; } });
+        M.log(e, 'Vencimiento movido de ' + M.fd(M.parseIso(x.v0)) + ' a ' + M.fd(M.parseIso(x.v1)) + ' (' + p.reab.fuente + '). Programaciones y tareas reprogramadas, no duplicadas. Aviso a ' + M.user(e.gerenteId || 'u-ger').nombre);
+        M.F.nvAvisos = (M.F.nvAvisos || []).concat([{ u: e.gerenteId || 'u-ger', enc: e.id }]); res.movidos++;
+      }
+      e.sem = L2.semaforo(e);
+    });
+    p.cambios.unshift({ t: M.iso(M.TODAY), por: M.ME.nombre, txt: 'Aprobado tras reapertura: ' + res.movidos + ' vencimiento(s) movidos, ' + res.cambios + ' encargo(s) con obligaciones distintas, ' + res.alertas + ' alerta(s) a presentados' });
+    M.F.nvParRes = res; M.persist(); M.renderParams(); return r;
+  };
+
+  /* NV-E03: el cliente deja de estar obligado (EEFF corregidos) */
+  M.novContextoHtml = function (e) {
+    if (M.ME.cara !== 'firma' || e.presentado || e.lateral) { return ''; }
+    var x = '<div class="sec" id="nv-ctx"><div class="sec-h">' + I('settings') + '<h5>Cambios de contexto</h5></div><div style="display:flex;gap:6px;flex-wrap:wrap">';
+    x += '<button class="btn btn-sm" data-act="novEeffc" id="nv-eeffc">EEFF corregidos</button><button class="btn btn-sm" data-act="novVt" id="nv-vt">Vinculado no informado</button><button class="btn btn-sm" data-act="novRz" id="nv-rz">Cambio de raz\u00f3n social</button></div>';
+    var pend = Object.keys(e.noAplica || {}).filter(function (k) { return e.noAplica[k].auto && !e.noAplica[k].ok; });
+    if (pend.length) { x += '<div class="note amber" style="margin-top:8px" id="nv-dec">Ya no aplican: ' + pend.map(function (k) { return M.OBL_CORTO[k]; }).join(', ') + '. El trabajo hecho se conserva. Decide la socia: <button class="btn btn-sm" data-act="novReducir" id="nv-reducir">Reducir el alcance</button> o cerrar el encargo.</div>'; }
+    return x + '</div>';
+  };
+  ACT.novEeffc = function () {
+    var e = M.F.e;
+    M.modal('<div class="modal-head"><h3>EEFF corregidos</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><div class="fld"><label>Patrimonio bruto ($)</label><input class="in" id="nv-pat" value="' + (e.patrimonio || 0) + '"></div><div class="fld"><label>Ingresos brutos ($)</label><input class="in" id="nv-ingr" value="' + (e.ingresos || 0) + '"></div></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Volver</button><button class="btn btn-primary" data-act="novEeffcOk" id="nv-eeffc-ok">Aceptar y recalcular</button></div>', 'md');
+  };
+  ACT.novEeffcOk = function () {
+    var e = M.F.e, pat = +String(M.$('#nv-pat').value).replace(/\D/g, ''), ing = +String(M.$('#nv-ingr').value).replace(/\D/g, '');
+    e.eeffHist = (e.eeffHist || []).concat([{ patrimonio: e.patrimonio, ingresos: e.ingresos, f: M.iso(M.TODAY), u: M.ME.id }]);
+    e.patrimonio = pat; e.ingresos = ing; var s = L2.sujecion(e), b = oblsDe(s), sale = [];
+    ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) { if (e.alcance[k] && !b[k] && ['Presentada', 'Notificada', 'No aplica'].indexOf(e.oblEstado[k].estado) < 0) { sale.push(k); e.noAplica = e.noAplica || {}; e.noAplica[k] = { ok: false, auto: true, soporte: 'EEFF corregidos del ' + M.fd(M.TODAY), motivo: 'Con los EEFF corregidos ya no supera el umbral (RN-PT-108)', u: M.ME.id, f: M.iso(M.TODAY) }; } });
+    e.suj = s;
+    M.log(e, 'EEFF corregidos aceptados por ' + M.ME.nombre + ': ' + (sale.length ? sale.map(function (k) { return M.OBL_CORTO[k]; }).join(', ') + ' pasan a No aplica (pendiente de la socia)' : 'las obligaciones no cambian') + (b.DI && s.obligaciones.DI.motivo.indexOf('no cooperante') >= 0 ? '. La DI sigue: hay operaciones con jurisdicci\u00f3n no cooperante' : ''));
+    M.F.nvSale = sale; M.persist(); M.closeModal(); M.refreshFicha();
+  };
+  ACT.novReducir = function () {
+    var e = M.F.e; if (!soloSocio()) { return; }
+    var ks = Object.keys(e.noAplica || {}).filter(function (k) { return e.noAplica[k].auto && !e.noAplica[k].ok; });
+    ks.forEach(function (k) { ACT.novNaApr({ getAttribute: function () { return k; } }); });
+    M.log(e, 'La socia redujo el alcance: ' + ks.map(function (k) { return M.OBL_CORTO[k]; }).join(', ') + ' en No aplica con soporte; el trabajo hecho se conserva');
+    M.persist(); M.refreshFicha();
+  };
+
+  /* NV-E04: aparece tarde un vinculado no informado */
+  ACT.novVt = function () {
+    var ps = (L2.param(M.F.e.ag).jnc || []).slice(0, 6).concat(['Estados Unidos', 'Panam\u00e1']);
+    M.modal('<div class="modal-head"><h3>Vinculado no informado</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><div class="fld"><label>Nombre</label><input class="in" id="nv-vt-nombre"></div><div class="fld"><label>Pa\u00eds</label><select class="in" id="nv-vt-pais">' + ps.map(function (x) { return '<option>' + h(x) + '</option>'; }).join('') + '</select></div><div class="fld"><label>Principal del pr\u00e9stamo recibido ($)</label><input class="in" id="nv-vt-monto"></div></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Volver</button><button class="btn btn-primary" data-act="novVtOk" id="nv-vt-ok">Agregar y ver la cascada</button></div>', 'md');
+  };
+  ACT.novVtOk = function () {
+    var e = M.F.e, nom = M.$('#nv-vt-nombre').value.trim(), pais = M.$('#nv-vt-pais').value, pr = +String(M.$('#nv-vt-monto').value).replace(/\D/g, '');
+    if (!nom || !(pr > 0)) { M.toast('Nombre y principal son obligatorios'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return; }
+    var vid = 'v-tarde-' + e.id; e.vinculados.push({ id: vid, nombre: nom, pais: pais, tipoVinc: 1, taxId: 'XX-' + e.id, ciudad: '', tardio: M.iso(M.TODAY) });
+    e.operaciones.push({ id: 'op-tarde-' + e.id, tipo: '42', vinculadoId: vid, monto: Math.round(pr * 0.08), principal: pr, metodo: 'PC', tardia: true });
+    var jnc = L2.isJnc(pais, e.ag), a = e.alcance, s = L2.sujecion(e), b = oblsDe(s), nuevas = [];
+    ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) {
+      if (b[k] && !a[k]) {
+        a[k] = true; e.oblEstado[k] = { estado: 'Pendiente', acuse: '' }; nuevas.push(k);
+        var tpl = M.PROGS.filter(function (q) { return q.obl === k; })[0] || {}, vence = k === 'CBC' ? e.venceCbc : e.vence;
+        M.PROGS.push({ id: 'pg-' + e.id + '-' + k, encId: e.id, obl: k, flujo: M.FLUJO_POR_OBL[k], diasAntes: tpl.diasAntes || 60, vence: M.iso(vence), activa: true, responsableId: k === 'DI' || k === 'CBC' ? 'u-ger' : 'u-doc', tablero: 'Encargos PT', estado: 'Programada', nueva: 'Vinculado tard\u00edo' });
+      }
+    });
+    e.suj = s; e.matrizEstado = 'Desactualizado'; e.rangoEstado = 'Desactualizado';
+    var nd = M.marcarDesact(e, 'rango', 'Vinculado tard\u00edo ' + nom);
+    if (e.arrPor) { e.arrHist = (e.arrHist || []).concat([{ aprobo: e.arrPor, revirtio: M.ME.id, f: M.iso(M.TODAY), motivo: 'Vinculado tard\u00edo ' + nom, etapa: e.etapa }]); e.arrPor = null; e.arrReq = true; }
+    M.log(e, 'Vinculado no informado agregado: ' + nom + ' (' + pais + (jnc ? ', JNC' : '') + '). Matriz y rango Desactualizado; ' + nd + ' nodo(s) y el paquete DI Desactualizado' + (e.arrReq ? '; C-ARR requiere re-aprobaci\u00f3n' : '') + (nuevas.length ? '; obligaci\u00f3n nueva: ' + nuevas.join(', ') + ' con su programaci\u00f3n' : ''));
+    M.F.nvNuevas = nuevas; M.persist(); M.closeModal(); M.refreshFicha();
+  };
+
+  /* NV-E05: cambio de razon social (lo publicado conserva el nombre de su fecha) */
+  ACT.novRz = function () {
+    var cl = M.cliente(M.F.e.clienteId);
+    M.modal('<div class="modal-head"><h3>Cambio de raz\u00f3n social</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><div class="fld"><label>Raz\u00f3n social nueva</label><input class="in" id="nv-rz-nombre" value="' + h(cl.nombre) + '"></div><div class="fld"><label>NIT</label><input class="in" id="nv-rz-nit" value="' + h(cl.nit) + '"></div><div class="muted" style="font-size:11.5px">Si cambia el NIT se crea un cliente nuevo enlazado; lo publicado no cambia.</div></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Volver</button><button class="btn btn-primary" data-act="novRzOk" id="nv-rz-ok">Guardar</button></div>', 'md');
+  };
+  ACT.novRzOk = function () {
+    var e = M.F.e, cl = M.cliente(e.clienteId), nom = M.$('#nv-rz-nombre').value.trim(), nit = M.$('#nv-rz-nit').value.replace(/\D/g, '');
+    if (nit !== String(cl.nit)) {
+      var n = JSON.parse(JSON.stringify(cl)); n.id = cl.id + '-n'; n.nombre = nom; n.nit = nit; n.enlazadoDe = cl.id; M.CLIENTES.push(n);
+      M.log(e, 'Cambio de NIT: se cre\u00f3 el cliente nuevo ' + nom + ' enlazado a ' + cl.nombre + '; este encargo y lo publicado no cambian');
+      M.persist(); M.closeModal(); M.refreshFicha(); return;
+    }
+    var old = cl.nombre;
+    M.ENCARGOS.forEach(function (x) { if (x.clienteId !== cl.id || !x.doc) { return; } if (x.doc.pub && !x.doc.pub.cliente) { x.doc.pub.cliente = old; } (x.doc.hist || []).forEach(function (v) { if (!v.cliente) { v.cliente = old; } }); M.log(x, 'Raz\u00f3n social cambiada de ' + old + ' a ' + nom + ' (mismo NIT). Lo publicado conserva el nombre de su fecha'); });
+    cl.nombres = (cl.nombres || []).concat([{ nombre: old, hasta: M.iso(M.TODAY) }]); cl.nombre = nom;
+    M.persist(); M.closeModal(); M.refreshFicha(); M.toast('Raz\u00f3n social actualizada');
+  };
+  var pubOrig = ACT.fPublicar;
+  ACT.fPublicar = function (el) { var r = pubOrig(el); var e = M.F.e; if (r && e && e.doc && e.doc.pub) { e.doc.pub.cliente = M.cliente(e.clienteId).nombre; } return r; };
+  var ent2 = M.entregablesHtml;
+  M.entregablesHtml = function (e) {
+    var s = ent2(e), p = e.doc && e.doc.pub;
+    if (!p) { return s; }
+    return s.replace(/<\/div>$/, '<div class="muted" style="font-size:11.5px" id="nv-pub-cli">Versi\u00f3n ' + p.v + ' emitida a nombre de ' + h(p.cliente || M.cliente(e.clienteId).nombre) + '</div></div>');
+  };
 })();

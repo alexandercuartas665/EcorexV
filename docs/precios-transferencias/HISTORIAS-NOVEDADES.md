@@ -1,6 +1,6 @@
 # Historias de novedades - Modulo Precios de Transferencia (Capa 12)
 
-> PAQUETE PREPARADO; 33 DE 48 YA SIMULADAS EN LA MAQUETA.
+> PAQUETE PREPARADO; 39 DE 48 YA SIMULADAS EN LA MAQUETA.
 > correos *.test). Cifras legales con su fuente y [Verificar con asesor]. Reglas nuevas marcadas [PROPUESTA].
 
 ## Por que existe este paquete
@@ -14,7 +14,7 @@ que la DIAN rechaza, un trabajador que se va con tareas abiertas, un parametro d
 Un sistema construido solo para ir hacia adelante no sabe devolverse. Estas historias obligan a que el modulo
 sepa **suspender, cancelar, reabrir, revertir, corregir y reintentar** sin perder datos ni trazabilidad.
 
-Ya se simularon 33 de las 48: cada una es un caso NV-xx del simulador de la maqueta y cumple junto
+Ya se simularon 39 de las 48: cada una es un caso NV-xx del simulador de la maqueta y cumple junto
 con los 60 casos anteriores. Para las que falten, este documento deja listo lo necesario: los ambientes de arranque, el kit de datos malos y, por historia, los pasos y el resultado esperado.
 
 ## Principios que el software debe cumplir (aplican a todas las historias)
@@ -381,7 +381,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-6.
 - **Pasos:** pedir la reapertura; ver la lista de impacto (6 encargos, cuales cambian de obligacion); la socia aprueba la reapertura; corregir; aprobar.
 - **Esperado:** la lista de impacto aparece antes de confirmar (P4). Las obligaciones se recalculan: se marcan los encargos que ganan o pierden una obligacion. Los encargos Presentados no se tocan y solo reciben una alerta (P5). Todo queda trazado.
-- **Reglas:** RN-PT-111, A03 extendido. **Hoy:** No (A09 dice que un ano aprobado no se edita, pero no ofrece salida).
+- **Reglas:** RN-PT-111, A03 extendido. **Hoy:** SIMULADA, caso NV-E01 de la maqueta (cumple).
 
 ### NV-E02 - Cambia un plazo por decreto a mitad de temporada
 - **Historia:** Como metodologia quiero mover los vencimientos cuando el Gobierno cambia el calendario.
@@ -389,7 +389,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-6.
 - **Pasos:** cargar el nuevo calendario con su fuente; aprobar; ver la cartera.
 - **Esperado:** los vencimientos se mueven y las programaciones se recalculan. Las tareas ya creadas cambian de fecha, no se duplican, y se avisa a los gerentes.
-- **Reglas:** RN-PT-111. **Hoy:** No.
+- **Reglas:** RN-PT-111. **Hoy:** SIMULADA, caso NV-E02 de la maqueta (cumple).
 
 ### NV-E03 - El cliente deja de estar obligado
 - **Historia:** Como gerente quiero ajustar el encargo cuando el cliente ya no supera el umbral.
@@ -397,7 +397,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-2.
 - **Pasos:** aceptar los EEFF corregidos; ver el recalculo; confirmar las obligaciones que pasan a No aplica.
 - **Esperado:** las obligaciones afectadas pasan a No aplica con soporte (RN-PT-108). El trabajo hecho se conserva. La socia decide entre cerrar o reducir el alcance. Una operacion JNC sigue obligando aunque no se supere el umbral (B01).
-- **Reglas:** RN-PT-108. **Hoy:** No.
+- **Reglas:** RN-PT-108. **Hoy:** SIMULADA, caso NV-E03 de la maqueta (cumple).
 
 ### NV-E04 - Aparece tarde un vinculado no informado
 - **Historia:** Como gerente quiero incorporar una operacion que el cliente olvido, despues del arranque.
@@ -405,7 +405,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-3.
 - **Pasos:** agregar el vinculado y la operacion; ver la cascada.
 - **Esperado:** la matriz, el rango, los nodos y el paquete DI pasan a Desactualizado, y C-ARR queda "Requiere re-aprobacion". Si la operacion crea una obligacion nueva (JNC), esta aparece con su programacion.
-- **Reglas:** P4. **Hoy:** No.
+- **Reglas:** P4. **Hoy:** SIMULADA, caso NV-E04 de la maqueta (cumple).
 
 ### NV-E05 - El cliente cambia de razon social
 - **Historia:** Como gerente quiero actualizar el nombre del cliente sin alterar lo ya emitido.
@@ -413,7 +413,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-4.
 - **Pasos:** cambiar la razon social; ver los entregables publicados; generar uno nuevo.
 - **Esperado:** lo publicado conserva el nombre de su fecha y lo nuevo usa el nombre nuevo. El historial muestra el cambio. Si cambia el NIT, se trata como cliente nuevo enlazado.
-- **Reglas:** P5. **Hoy:** No.
+- **Reglas:** P5. **Hoy:** SIMULADA, caso NV-E05 de la maqueta (cumple).
 
 ### NV-E06 - Un festivo nuevo mueve un vencimiento
 - **Historia:** Como metodologia quiero agregar un dia no habil decretado tarde.
@@ -421,7 +421,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-6.
 - **Pasos:** agregar el festivo en los parametros (reapertura RN-PT-111); ver los vencimientos.
 - **Esperado:** los vencimientos que contaban ese dia se corren un dia habil y la holgura se recalcula.
-- **Reglas:** A09, RN-PT-111. **Hoy:** Parcial (A09 edita festivos en Borrador).
+- **Reglas:** A09, RN-PT-111. **Hoy:** SIMULADA, caso NV-E06 de la maqueta (cumple).
 
 ## F. DIAN y terceros
 
@@ -509,10 +509,10 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 | B. Marcha atras y reapertura | 8 | 8 simuladas (grupo completo) |
 | C. Datos y archivos malos | 11 | 11 simuladas (grupo completo) |
 | D. Mal uso del procedimiento y de los usuarios | 8 | 8 simuladas (grupo completo) |
-| E. Cambios de contexto | 6 | 1 parciales |
+| E. Cambios de contexto | 6 | 6 simuladas (grupo completo) |
 | F. DIAN y terceros | 4 | ninguna cubierta |
 | G. Fallas del sistema | 5 | 1 parciales |
-| **Total** | **48** | **33 simuladas, 2 parciales** |
+| **Total** | **48** | **39 simuladas, 1 parciales** |
 
 Prioridad sugerida para simular: A y B primero (son las que rompen un sistema hecho solo para ir hacia adelante),
 despues C y F, y al final D, E y G.

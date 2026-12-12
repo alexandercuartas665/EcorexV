@@ -955,6 +955,68 @@
     ],
     check: function () { var oc = nvE().forms.F2.obsCampo.contratos; return [M.F.simB && oc.sinCambio && oc.estado === 'Abierta' && oc.reabierta === 1, 'Marca "el dato no cambi\u00f3": ' + (M.F.simB ? 's\u00ed' : 'no') + ' \u00b7 estado tras reabrir: ' + oc.estado]; } });
 
+  function parIn(k) { return '#tab-params input[data-ag="2025"][data-k="' + k + '"]'; }
+  function reabrir2025(mot) {
+    X.user('u-met'); X.go('params'); X.click('#nv-par-reab-2025'); X.type('#nv-motivo', mot); X.click('#nv-par-reab-ok');
+    X.user('u-soc'); X.go('params'); X.click('#nv-par-reabapr-2025'); X.user('u-met'); X.go('params');
+  }
+  function aprobar2025(fuente) {
+    X.set('#nv-par-fuente-2025', fuente); X.click('#nv-par-imp-2025'); M.F.simB = M.$('#nv-imp-res').innerText; M.closeModal();
+    X.user('u-soc'); X.go('params'); X.click('[data-act="aprobarParams"][data-ag="2025"]');
+  }
+  caso({ id: 'NV-E01', g: 'Novedades', t: 'Los par\u00e1metros del a\u00f1o estaban mal y hay que reabrirlos', actor: 'u-met', d: 'La UVT 2025 se aprob\u00f3 mal digitada; Laura pide la reapertura y la corrige.', esperado: 'La lista de impacto aparece antes de aprobar; se marcan los encargos que ganan o pierden una obligaci\u00f3n; los presentados no se tocan y solo reciben una alerta; todo queda trazado.',
+    pre: function () { M.F.nvBloq = 0; M.F.simC = JSON.stringify(M.enc('enc-8').oblEstado); },
+    pasos: [
+      ['Laura pide la reapertura y la socia la aprueba', '#nv-par-abierta-2025', function () { reabrir2025('La UVT 2025 qued\u00f3 mal digitada'); }],
+      ['Laura corrige la UVT', parIn('uvt'), function () { X.set(parIn('uvt'), '55000'); }],
+      ['La socia aprueba sin ver el impacto: bloqueado', '[data-act="aprobarParams"][data-ag="2025"]', function () { X.user('u-soc'); X.go('params'); X.set('#nv-par-fuente-2025', 'Res. DIAN de UVT [ficticia para la prueba]'); X.click('[data-act="aprobarParams"][data-ag="2025"]'); M.F.simD = M.PARAMS[2025].estado; }],
+      ['Ver el impacto y aprobar', '#nv-par-imp-2025', function () { aprobar2025('Res. DIAN de UVT [ficticia para la prueba]'); }]
+    ],
+    check: function () { var e10 = M.enc('enc-10'), e8 = M.enc('enc-8'), oc = e10.oblCambio || { pierde: [] }; return [M.F.nvBloq >= 1 && M.F.simD === 'Borrador' && /10 encargo/.test(M.F.simB || '') && M.PARAMS[2025].estado === 'Aprobado' && oc.pierde.indexOf('DI') >= 0 && !!e8.alertaParams && JSON.stringify(e8.oblEstado) === M.F.simC && nvBitE(e10, 'Recalculo por par'), 'Sin ver impacto: bloqueado (' + M.F.nvBloq + ') \u00b7 ' + (M.F.simB || '-') + ' \u00b7 DEMO LOG\u00cdSTICA pierde: ' + oc.pierde.join(', ') + ' \u00b7 presentado con alerta y sin cambios: ' + (!!e8.alertaParams && JSON.stringify(e8.oblEstado) === M.F.simC)]; } });
+
+  caso({ id: 'NV-E02', g: 'Novedades', t: 'Un decreto corre el vencimiento de la DI', actor: 'u-met', d: 'Un decreto [ficticio para la prueba] corre una semana el vencimiento de la DI.', esperado: 'Los vencimientos se mueven; programaciones y tareas cambian de fecha sin duplicarse; se avisa a los gerentes.',
+    pre: function () { M.F.simC = M.TAREAS.length; M.F.simE = M.iso(M.enc('enc-1').vence); M.F.nvAvisos = []; },
+    pasos: [
+      ['Reabrir el AG 2025', '#nv-par-abierta-2025', function () { reabrir2025('Decreto que corre los plazos'); }],
+      ['Cargar el nuevo calendario (primer d\u00eda h\u00e1bil 12)', parIn('diaInicio'), function () { X.set(parIn('diaInicio'), '12'); }],
+      ['Ver el impacto y aprobar', '#nv-par-imp-2025', function () { aprobar2025('Decreto 9999 de 2026 [ficticio para la prueba]'); }]
+    ],
+    check: function () { var e = M.enc('enc-1'), v = M.iso(e.vence), ts = M.TAREAS.filter(function (t) { return t.encId === 'enc-1' && !t.hecho && t.obl !== 'CBC'; }), ps = M.PROGS.filter(function (p) { return p.encId === 'enc-1' && p.obl === 'DI'; })[0]; return [v > M.F.simE && M.TAREAS.length === M.F.simC && ts.every(function (t) { return t.vence === v; }) && ps.vence === v && M.F.nvAvisos.length >= 5 && M.iso(M.enc('enc-8').vence) === '2026-09-18', 'EMPRESA DEMO: ' + M.F.simE + ' > ' + v + ' \u00b7 tareas ' + M.F.simC + ' > ' + M.TAREAS.length + ' (sin duplicar) \u00b7 programaci\u00f3n DI: ' + ps.vence + ' \u00b7 avisos a gerentes: ' + M.F.nvAvisos.length + ' \u00b7 presentado sin mover: ' + M.iso(M.enc('enc-8').vence)]; } });
+
+  caso({ id: 'NV-E03', g: 'Novedades', t: 'El cliente deja de estar obligado', actor: 'u-ger', d: 'Con los EEFF corregidos, COMERCIAL EJEMPLO queda por debajo del tope; EMPRESA DEMO tambi\u00e9n, pero opera con una JNC.', esperado: 'Las obligaciones afectadas pasan a No aplica con soporte; el trabajo hecho se conserva; la socia decide; la operaci\u00f3n JNC sigue obligando a la DI.',
+    pre: function () { var e = M.enc('enc-2'); X.open('enc-2', 'formularios'); M.F.simC = ['F1','F2','F3','F4'].map(function (k) { return e.forms[k].estado + JSON.stringify(e.forms[k].datos || {}); }).join('|'); },
+    pasos: [
+      ['Cargar los EEFF corregidos de COMERCIAL EJEMPLO', '#nv-eeffc', function () { X.open('enc-2', 'formularios'); X.click('#nv-eeffc'); X.set('#nv-pat', '1000000000'); X.set('#nv-ingr', '1000000000'); X.click('#nv-eeffc-ok'); M.F.simD = (M.F.nvSale || []).slice(); }],
+      ['La socia reduce el alcance', '#nv-reducir', function () { X.user('u-soc'); X.open('enc-2', 'formularios'); X.click('#nv-reducir'); }],
+      ['Lo mismo en EMPRESA DEMO, que opera con JNC', '#nv-eeffc', function () { X.user('u-ger'); X.open('enc-1', 'formularios'); X.click('#nv-eeffc'); X.set('#nv-pat', '1000000000'); X.set('#nv-ingr', '1000000000'); X.click('#nv-eeffc-ok'); M.F.simE = (M.F.nvSale || []).slice(); }]
+    ],
+    check: function () { var e = M.enc('enc-2'), na = M.F.simD.every(function (k) { return e.oblEstado[k].estado === 'No aplica' && e.noAplica[k].ok && /EEFF/.test(e.noAplica[k].soporte); }); return [M.F.simD.indexOf('DI') >= 0 && na && (['F1','F2','F3','F4'].map(function (k) { return e.forms[k].estado + JSON.stringify(e.forms[k].datos || {}); }).join('|')) === M.F.simC && M.F.simE.indexOf('DI') < 0, 'COMERCIAL EJEMPLO a No aplica: ' + M.F.simD.join(', ') + ' (con soporte: ' + na + ') \u00b7 formularios intactos: ' + ((['F1','F2','F3','F4'].map(function (k) { return e.forms[k].estado + JSON.stringify(e.forms[k].datos || {}); }).join('|')) === M.F.simC) + ' \u00b7 EMPRESA DEMO sale de: ' + (M.F.simE.join(', ') || 'nada') + ' (la DI sigue por la JNC)']; } });
+
+  caso({ id: 'NV-E04', g: 'Novedades', t: 'Aparece tarde un vinculado no informado', actor: 'u-ger', d: 'Se descubre un pr\u00e9stamo con una vinculada en Qatar (JNC) despu\u00e9s del arranque.', esperado: 'Matriz, rango, nodos y paquete DI quedan Desactualizado y C-ARR requiere re-aprobaci\u00f3n; si nace una obligaci\u00f3n nueva, aparece con su programaci\u00f3n.',
+    pasos: [
+      ['Agregar el vinculado en INDUSTRIAS MUESTRA', '#nv-vt', function () { X.open('enc-3', 'formularios'); X.click('#nv-vt'); X.set('#nv-vt-nombre', 'Prestamista Ficticio LLC'); X.set('#nv-vt-pais', 'Qatar'); X.set('#nv-vt-monto', '600000000'); X.click('#nv-vt-ok'); }],
+      ['Lo mismo en DEMO LOG\u00cdSTICA, que no ten\u00eda IL', '#nv-vt', function () { X.open('enc-10', 'formularios'); X.click('#nv-vt'); X.set('#nv-vt-nombre', 'Prestamista Ficticio LLC'); X.set('#nv-vt-pais', 'Qatar'); X.set('#nv-vt-monto', '600000000'); X.click('#nv-vt-ok'); }]
+    ],
+    check: function () { var e = M.enc('enc-3'), e10 = M.enc('enc-10'), pg = M.PROGS.filter(function (p) { return p.encId === 'enc-10' && p.obl === 'IL'; })[0]; return [e.matrizEstado === 'Desactualizado' && e.rangoEstado === 'Desactualizado' && !e.arrPor && e.arrReq && e10.alcance.IL && !!pg && pg.estado === 'Programada', 'INDUSTRIAS MUESTRA: matriz ' + e.matrizEstado + ', rango ' + e.rangoEstado + ', C-ARR ' + (e.arrReq ? 'requiere re-aprobaci\u00f3n' : 'vigente') + ' \u00b7 DEMO LOG\u00cdSTICA gana: ' + (M.F.nvNuevas || []).join(', ') + ' con programaci\u00f3n ' + (pg ? pg.estado : '-')]; } });
+
+  caso({ id: 'NV-E05', g: 'Novedades', t: 'El cliente cambia de raz\u00f3n social', actor: 'u-ger', d: 'TECNOLOG\u00cdA SIMULADA S.A.S. pasa a llamarse TECNOLOG\u00cdA SIMULADA HOLDING S.A.S. con el mismo NIT, despu\u00e9s de publicar la versi\u00f3n 1.', esperado: 'Lo publicado conserva el nombre de su fecha; lo nuevo usa el nombre nuevo; el historial muestra el cambio.',
+    pre: function () { X.user('u-soc'); correrPasos('G09'); X.user('u-ger'); },
+    pasos: [
+      ['Cambiar la raz\u00f3n social', '#nv-rz', function () { X.open('enc-6', 'formularios'); X.click('#nv-rz'); X.set('#nv-rz-nombre', 'TECNOLOG\u00cdA SIMULADA HOLDING S.A.S.'); X.click('#nv-rz-ok'); M.F.simB = M.enc('enc-6').doc.pub.cliente; }],
+      ['Abrir la versi\u00f3n 2', '#nv-ver', function () { X.open('enc-6', 'documento'); X.click('#nv-ver'); X.type('#nv-motivo', 'Actualizar la raz\u00f3n social'); X.click('#nv-ver-ok'); }],
+      ['La socia aprueba y el gerente publica', '#f-pub', function () { X.user('u-soc'); X.open('enc-6', 'resumen'); X.click('[data-act="fAprobar"]'); X.user('u-ger'); X.open('enc-6', 'documento'); X.click('#f-pub'); }]
+    ],
+    check: function () { var e = M.enc('enc-6'), v1 = (e.doc.hist || [])[0] || {}, cl = M.cliente('cl-6'); return [M.F.simB === 'TECNOLOG\u00cdA SIMULADA S.A.S.' && v1.cliente === 'TECNOLOG\u00cdA SIMULADA S.A.S.' && e.doc.pub.v === 2 && e.doc.pub.cliente === cl.nombre && (cl.nombres || []).length === 1, 'Versi\u00f3n 1 a nombre de: ' + v1.cliente + ' \u00b7 versi\u00f3n ' + e.doc.pub.v + ' a nombre de: ' + e.doc.pub.cliente + ' \u00b7 nombres anteriores: ' + (cl.nombres || []).length]; } });
+
+  caso({ id: 'NV-E06', g: 'Novedades', t: 'Un festivo nuevo mueve un vencimiento', actor: 'u-met', d: 'Se declara d\u00eda c\u00edvico el 15 de septiembre de 2026 [ficticio para la prueba].', esperado: 'Los vencimientos que contaban ese d\u00eda se corren un d\u00eda h\u00e1bil y la holgura se recalcula; los anteriores no cambian.',
+    pre: function () { M.F.simC = M.iso(M.enc('enc-1').vence); M.F.simD = M.iso(M.enc('enc-6').vence); M.F.simE = M.enc('enc-6').diasRestantes; },
+    pasos: [
+      ['Reabrir el AG 2025', '#nv-par-abierta-2025', function () { reabrir2025('D\u00eda c\u00edvico decretado tarde'); }],
+      ['Agregar el festivo', '#par-fest-new-2025', function () { X.set('#par-fest-new-2025', '2026-09-15'); X.click('[data-act="parAdd"][data-ag="2025"][data-k="festivos"]'); }],
+      ['Ver el impacto y aprobar', '#nv-par-imp-2025', function () { aprobar2025('Decreto de d\u00eda c\u00edvico [ficticio para la prueba]'); }]
+    ],
+    check: function () { var a = M.iso(M.enc('enc-1').vence), b = M.iso(M.enc('enc-6').vence), d = M.enc('enc-6').diasRestantes; return [a === M.F.simC && b === '2026-09-17' && M.F.simD === '2026-09-16' && d === M.F.simE + 1, 'EMPRESA DEMO (9 sep): ' + M.F.simC + ' > ' + a + ' \u00b7 TECNOLOG\u00cdA SIMULADA: ' + M.F.simD + ' > ' + b + ' \u00b7 holgura ' + M.F.simE + ' > ' + d]; } });
+
   /* ---------------- Ejecucion ---------------- */
   var RUN = { c: null, i: 0, auto: false, speed: 900, res: M.load('simres', {}), timer: null, queue: null };
   function cursorTo(el) {

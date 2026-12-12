@@ -2,6 +2,20 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-12 (7) - Precios de Transferencia: paquete de historias de novedades (preparado, no simulado)
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Pedido:** el usuario vivio en otro proyecto un sistema construido sobre simulaciones de camino feliz que revento con las
+  novedades (cliente que no paga, orden cancelada). Pidio preparar historias de novedades y sus ambientes, sin correrlas.
+- **Hecho:** `docs/precios-transferencias/HISTORIAS-NOVEDADES.md` (vault: nota 22). 48 historias en 7 grupos: cancelaciones y
+  suspensiones, marcha atras y reapertura, datos y archivos malos, mal uso, cambios de contexto, DIAN y fallas del sistema.
+  Trae 10 principios (todo estado tiene salida, nada se borra, motivo obligatorio, cascada visible, lo presentado no se toca,
+  compensar, idempotencia, lo legal sigue corriendo, quien revierte, reanudar sin rafaga), 12 transiciones [PROPUESTA]
+  RN-PT-100 a 111, 7 ambientes de arranque (AMB-0 a AMB-6) y un kit de 14 datos malos (KDM). Hoy la maqueta no cubre
+  ninguna completa (13 parciales).
+- **Siguiente:** construir en la maqueta los modos AMB y las transiciones propuestas, simular A y B primero.
+- **Vault:** commit local (sin push, vault divergido).
+
 ## 2026-12-12 (6) - Precios de Transferencia: el manual se entiende sin saber del tema (sin codigo de la app)
 
 - **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.

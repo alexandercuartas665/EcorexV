@@ -10,16 +10,16 @@ Hecho con el metodo del kit de manuales simulados, variante **"sin aplicacion"**
 
 | Archivo | Que es |
 |---|---|
-| `index.html` | Manual con 48 casos de uso (olas 0 a 7 de la ficha + casos propios de la maqueta), capturas con marcas numeradas, matriz de resultados y vacios E#. |
-| `simulador.html` | 8 historias de usuario (H1-H8, 60 pasos) reproducidas sobre las capturas: cursor, campos que se llenan y narracion. |
-| `capturas/*.html` | 67 pantallas de la maqueta congeladas (DOM serializado, sin scripts) a 1440x900. |
+| `index.html` | Manual con 48 casos de uso (olas 0 a 7 de la ficha + casos propios de la maqueta), capturas con marcas numeradas, matriz de resultados y decisiones E#. |
+| `simulador.html` | 12 historias de usuario (H1-H12, 144 pasos) reproducidas sobre las capturas: cursor, campos que se llenan y narracion. |
+| `capturas/*.html` | 151 pantallas de la maqueta congeladas (DOM serializado, sin scripts) a 1440x900. |
 | `capturas.js` | Tamano y marcas (x, y, w, h) de cada captura. |
 | `js/historias.js` | Las historias: pasos, captura, acciones (fill, pick, check, click, look) y caso de uso del manual. |
 | `css/ecorex-pt.css` | CSS de la maqueta (ecorex.css + pt.css) que usan las capturas. |
 | `empaquetar.ps1` | Arma `Manual-PreciosTransferencia-ECOREX.zip` (no se versiona) que abre con doble clic. |
 
-Casos y resultados: `../CASOS-DE-USO.md` (banco) y `../RESULTADOS-CASOS.md` (estado MAQUETA / AMPLIADA / SOLO TEXTO y
-vacios E1-E17). Los 28 casos automaticos del simulador interno de la maqueta estan en `../CASOS-SIMULADOR-MAQUETA.md`.
+Casos y resultados: `../CASOS-DE-USO.md` (banco) y `../RESULTADOS-CASOS.md` (estado MAQUETA / AMPLIADA; ninguno queda SOLO TEXTO;
+decisiones E1-E18, E1 abierto). Los 55 casos automaticos del simulador interno de la maqueta estan en `../CASOS-SIMULADOR-MAQUETA.md`.
 
 ## Como verlo
 

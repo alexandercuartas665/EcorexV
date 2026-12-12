@@ -2,6 +2,19 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-12 (10) - Precios de Transferencia: las 48 novedades simuladas en la maqueta
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Hecho (maqueta, `js/novedades.js` + ganchos en `ficha.js`, `forms.js`, `doc.js`, `prog.js`, `sistema.js`):**
+  - B01, B03, B05 y B06: reabrir un formulario aceptado, emision que se cae con un hallazgo nuevo, correccion de lo presentado con su sancion.
+  - Grupo C (11): laboratorio de datos malos con el kit KDM (columnas, formatos, cuarentena, duplicados, moneda, descuadre que bloquea C-AM, vinculado duplicado, plantilla vieja, mover entre entidades del grupo).
+  - Grupo D (8): doble envio, edicion simultanea sin pisar, retiro de personas con reasignacion, transferencia del C-ADM, orden de los pasos, segregacion, sesion vencida y respuesta sin corregir.
+  - Grupo E (6): reapertura de un ano aprobado con lista de impacto (RN-PT-111), decreto, festivo, cliente que deja de estar obligado, vinculado tardio y razon social.
+  - Grupos F y G (9): XML rechazado, IFE vencida, acuse ajeno, requerimiento DIAN, worker caido, idempotencia de disparos, tarea archivada, falla de la IA y subida reanudable.
+- **Verificado:** simulador de la maqueta 108 de 108 casos cumplen (60 previos + 48 novedades).
+- **Pendiente:** capturas de las novedades en el manual; llevar las reglas [PROPUESTA] RN-PT-100 a 111 al desarrollo real.
+- **Vault:** maqueta y nota 22 sincronizadas; commit local (sin push, vault divergido).
+
 ## 2026-12-12 (9) - Precios de Transferencia: 10 de las 48 novedades simuladas
 
 - **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.

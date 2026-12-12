@@ -320,4 +320,157 @@
     M.log(o, M.OBL_CORTO[k] + ' CORREGIDA por ' + n.codigo + ' (RN-PT-107)'); M.log(n, 'Acuse de la correcci\u00f3n cargado; ' + o.codigo + ' queda con ' + M.OBL_CORTO[k] + ' Corregida');
     M.persist(); M.refreshFicha(); M.toast(M.OBL_CORTO[k] + ' de ' + o.codigo + ' queda Corregida');
   };
+  /* ================= Grupo C: datos y archivos malos (kit KDM) ================= */
+  var TRM = 4000; // valor de prueba de los parametros del ano; fuente real: Banco de la Republica [Verificar con asesor]
+  var TOL = 1; // tolerancia de cuadre matriz vs EEFF en %, parametrizable [PROPUESTA]
+  M.KDM = {
+    'KDM-01': { n: 'matriz-columnas-desordenadas.xlsx', t: 'Matriz con columnas en otro orden y sin Tax ID' },
+    'KDM-02': { n: 'matriz-formato-eeuu.xlsx', t: 'Matriz con n\u00fameros en formato de EE. UU.' },
+    'KDM-03': { n: 'eeff-2025-protegido.pdf', t: 'PDF protegido con clave' },
+    'KDM-04': { n: 'contrato-servicios.pdf', t: 'Archivo con la firma de prueba antivirus EICAR' },
+    'KDM-05': { n: 'contrato-licencia.pdf', t: 'Archivo de 0 bytes' },
+    'KDM-06': { n: 'eeff-2025-firmados.pdf', t: 'El mismo EEFF otra vez (misma huella)' },
+    'KDM-06b': { n: 'eeff-2025-firmados.pdf', t: 'Versi\u00f3n corregida de los EEFF' },
+    'KDM-07': { n: 'eeff-2024.pdf', t: 'EEFF del a\u00f1o 2024' },
+    'KDM-08': { n: 'matriz-en-usd.xlsx', t: 'Matriz en USD marcada como COP' },
+    'KDM-09': { n: 'vinculados-duplicados.xlsx', t: 'Vinculado repetido con otro nombre y NIT con DV errado' },
+    'KDM-10': { n: 'matriz-descuadrada.xlsx', t: 'Matriz que supera en 12 % los ingresos de los EEFF' },
+    'KDM-11': { n: 'matriz-fechas-signos.xlsx', t: 'Operaci\u00f3n de 2026 y monto negativo' },
+    'KDM-14': { n: 'plantilla-F2-v1.xlsx', t: 'Plantilla F2 de la versi\u00f3n anterior' }
+  };
+  M.novKdmHtml = function (e) {
+    if (M.ME.cara !== 'firma' || e.presentado || e.lateral) { return ''; }
+    return '<div class="sec" id="nv-kdm"><div class="sec-h">' + I('alert') + '<h5>Laboratorio de datos malos (kit KDM de HISTORIAS-NOVEDADES)</h5></div><div style="display:flex;gap:6px;flex-wrap:wrap">' +
+      Object.keys(M.KDM).map(function (k) { return '<button class="btn btn-sm" data-act="novKdm" data-k="' + k + '" id="nv-' + k.toLowerCase() + '" title="' + h(M.KDM[k].t) + '">' + k + '</button>'; }).join('') + '</div>' +
+      ((e.ingestas || []).length ? '<div id="nv-ing" style="margin-top:8px">' + e.ingestas.slice(-6).map(function (x) { return '<div class="obl-row"><span class="pill ' + (x.ok ? 't-green' : 't-rose') + '">' + h(x.res) + '</span><span>' + h(x.n) + '</span><span class="sp"></span><span class="muted" style="font-size:11px">' + h(x.det) + '</span></div>'; }).join('') + '</div>' : '') + '</div>';
+  };
+  function ingesta(e, k, ok, res, det) {
+    e.ingestas = (e.ingestas || []).concat([{ kdm: k, n: M.KDM[k].n, ok: ok, res: res, det: det, f: M.iso(M.TODAY) }]);
+    M.log(e, 'Carga ' + M.KDM[k].n + ' (' + k + '): ' + res + '. ' + det);
+  }
+  function resModal(tit, body, foot) {
+    M.modal('<div class="modal-head"><h3>' + tit + '</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body" id="nv-kdm-res">' + body + '</div><div class="modal-foot"><span class="sp"></span>' + (foot || '') + '<button class="btn" data-act="closeModal">Cerrar</button></div>', 'md');
+  }
+  function shaC(k) { return M.sha('contenido:' + k.replace('KDM-06', 'EEFF-OK')); }
+  ACT.novKdm = function (el) {
+    var e = M.F.e, k = el.getAttribute('data-k'), f = M.KDM[k];
+    if (k === 'KDM-01') {
+      var map = [['Vinculado', 'Vinculado (C)'], ['Monto', 'Monto (D)'], ['Tipo', 'Tipo de operaci\u00f3n (B)'], ['M\u00e9todo', 'M\u00e9todo (E)']];
+      ingesta(e, k, false, 'Rechazado completo', 'Falta la columna obligatoria Tax ID; no se carg\u00f3 ninguna fila');
+      resModal('Importar ' + f.n, '<p>Columnas reconocidas por su encabezado (mapeo propuesto):</p>' + map.map(function (m) { return '<div class="obl-row"><span>' + m[0] + '</span><span class="sp"></span><span class="pill t-green">' + m[1] + '</span></div>'; }).join('') + '<div class="note" id="nv-kdm-falta" style="margin-top:8px">Falta la columna obligatoria <b>Tax ID</b>. El archivo se rechaza completo: no queda ninguna fila a medio cargar.</div>');
+    } else if (k === 'KDM-02') {
+      M.F.nvUS = ['1,234,567.89', '380,000,000.00', '95,250.5', '2,600,000,000', '12.75'];
+      resModal('Importar ' + f.n, '<p>El formato num\u00e9rico es ambiguo. As\u00ed se leer\u00eda cada valor si es formato de EE. UU.:</p><div id="nv-prev">' + M.F.nvUS.map(function (s) { return '<div class="obl-row"><span class="src">' + s + '</span><span class="sp"></span><b>' + M.num(Number(s.replace(/,/g, '')), 2) + '</b></div>'; }).join('') + '</div><p class="muted">Nada se carga hasta confirmar el formato.</p>', '<button class="btn btn-primary" data-act="novKdmUS" id="nv-kdm-conf">Confirmar formato EE. UU. e importar</button>');
+    } else if (k === 'KDM-03' || k === 'KDM-04' || k === 'KDM-05') {
+      var mot = { 'KDM-03': 'protegido con clave: no se puede leer', 'KDM-04': 'fall\u00f3 el an\u00e1lisis de seguridad (firma EICAR)', 'KDM-05': 'archivo vac\u00edo (0 bytes)' }[k];
+      e.cuarentena = (e.cuarentena || []).concat([{ n: f.n, motivo: mot, f: M.iso(M.TODAY), estado: k === 'KDM-04' ? 'En cuarentena' : 'Rechazado' }]);
+      ingesta(e, k, false, k === 'KDM-04' ? 'En cuarentena' : 'Rechazado', mot + '. No entra al expediente; aviso al cliente y al gerente');
+      resModal('Cargar ' + f.n, '<div class="note" id="nv-kdm-mot">' + (k === 'KDM-04' ? 'En cuarentena' : 'Rechazado') + ': ' + mot + '. La solicitud sigue sin cargar y el archivo no entra al expediente. Se avis\u00f3 al cliente y al gerente.</div>');
+    } else if (k === 'KDM-06' || k === 'KDM-06b') {
+      var x = e.expediente = e.expediente || [], vivo = x.filter(function (r) { return r.nombre === f.n && r.estado !== 'Reemplazado'; })[0];
+      if (vivo && (vivo.shaC || shaC('KDM-06')) === shaC(k)) {
+        ingesta(e, k, false, 'Duplicado', 'Misma huella SHA-256 que ' + vivo.ri + ' v' + vivo.v + ': no se duplica');
+        resModal('Cargar ' + f.n, '<div class="note" id="nv-kdm-mot">Duplicado: tiene la misma huella SHA-256 que ' + vivo.ri + ' v' + vivo.v + '. No se agrega otra vez.</div>');
+      } else {
+        var v = x.filter(function (r) { return r.nombre === f.n; }).length;
+        if (vivo) { vivo.estado = 'Reemplazado'; }
+        var r = { ri: vivo ? vivo.ri : 'RI-' + ('0' + (x.length + 1)).slice(-2), nombre: f.n, tam: '58 MB', v: v + 1, por: M.ME.id, f: M.iso(M.TODAY), sha: M.sha(e.id + f.n + (v + 1)), shaC: shaC(k), mal: 'OK', alertas: [], estado: 'Disponible' };
+        x.push(r); e.eeffDesact = true; M.marcarDesact(e, 'rango', 'cambiaron los EEFF');
+        ingesta(e, k, true, 'Versi\u00f3n nueva', (vivo ? vivo.ri + ' v' + vivo.v + ' queda Reemplazado (consultable)' : 'primera versi\u00f3n') + '; lo que depende de los EEFF queda Desactualizado');
+        resModal('Cargar ' + f.n, '<div class="note blue" id="nv-kdm-mot">Versi\u00f3n ' + r.v + ' cargada. ' + (vivo ? 'La versi\u00f3n ' + vivo.v + ' queda Reemplazada y sigue consultable.' : '') + ' Lo que depende de los EEFF queda Desactualizado.</div>');
+      }
+    } else if (k === 'KDM-07') {
+      e.eeffAlerta = { n: f.n, periodo: 2024, estado: 'Con alerta' };
+      ingesta(e, k, false, 'Con alerta', 'El periodo del documento (2024) no coincide con el AG ' + e.ag + '; no se acepta sin observaci\u00f3n firmada');
+      resModal('Cargar ' + f.n, '<div class="note" id="nv-kdm-mot">El documento es del <b>2024</b> y el encargo es del AG ' + e.ag + '. No se puede aceptar sin una observaci\u00f3n firmada.</div><div class="fld" style="margin-top:10px"><label>Observaci\u00f3n firmada (para aceptar de todos modos)</label><textarea class="in" id="nv-obs" rows="2"></textarea></div>', '<button class="btn btn-primary" data-act="novEeffAcep" id="nv-eeff-acep">Aceptar</button>');
+    } else if (k === 'KDM-08') {
+      var ops = [{ monto: 650000 }, { monto: 95000 }], suma = ops.reduce(function (a, o) { return a + o.monto; }, 0), ing = (e.eeff && e.eeff.ingresosNetos) || e.ingresos, rat = ing / suma;
+      M.F.nvUSD = ops;
+      ingesta(e, k, false, 'Alerta de moneda', 'Las operaciones suman ' + M.money(suma) + ' frente a ingresos de ' + M.money(ing) + ' (x' + M.num(Math.round(rat)) + ')');
+      resModal('Importar ' + f.n, '<div class="note" id="nv-kdm-mot">Orden de magnitud sospechoso: las operaciones suman ' + M.money(suma) + ' y los ingresos de los EEFF son ' + M.money(ing) + ' (unas ' + M.num(Math.round(rat)) + ' veces). Parece estar en <b>USD</b>.</div><p class="muted">TRM de los par\u00e1metros del a\u00f1o: ' + M.num(TRM) + ' (valor de prueba; fuente: Banco de la Rep\u00fablica [Verificar con asesor]).</p>', '<button class="btn btn-primary" data-act="novUsd" id="nv-usd">Convertir con la TRM e importar</button>');
+    } else if (k === 'KDM-09') {
+      var v0 = e.vinculados[0];
+      e.vinculados.push({ id: 'v-dup', nombre: v0.nombre + ' L.L.C.', pais: v0.pais, tipoV: v0.tipoV, taxId: v0.taxId, ciudad: v0.ciudad });
+      e.operaciones.push({ id: M.uid('op'), tipo: '30', vinculadoId: 'v-dup', monto: 120000000, metodo: 'TU' });
+      var dvOk = M.L.dv('999000001'), dvMal = (dvOk + 1) % 10;
+      M.F.nvDup = { a: v0.id, b: 'v-dup', dvMal: dvMal, dvOk: dvOk };
+      ingesta(e, k, false, 'Posible duplicado', v0.nombre + ' y ' + v0.nombre + ' L.L.C. tienen el mismo Tax ID ' + v0.taxId + '; NIT 999.000.001 con DV ' + dvMal + ' rechazado (es ' + dvOk + ')');
+      resModal('Importar ' + f.n, '<div class="note" id="nv-kdm-mot">Posible duplicado por <b>Tax ID ' + h(v0.taxId) + '</b> (nunca por nombre): ' + h(v0.nombre) + ' y ' + h(v0.nombre) + ' L.L.C.</div><div class="note" style="margin-top:6px">El NIT 999.000.001-' + dvMal + ' tiene el DV errado: el correcto es ' + dvOk + '. No se acepta.</div>', '<button class="btn btn-primary" data-act="novUnir" id="nv-unir">Unir los dos vinculados</button>');
+    } else if (k === 'KDM-10') {
+      var ing2 = (e.eeff && e.eeff.ingresosNetos) || e.ingresos, dif = 12;
+      e.obsCuadre = { dif: dif, tol: TOL, estado: 'Abierta', txt: 'Las operaciones con vinculados superan en ' + dif + ' % los ingresos de los EEFF (tolerancia ' + TOL + ' %)' };
+      ingesta(e, k, true, 'Cargado con observaci\u00f3n', e.obsCuadre.txt + '; C-AM no se aprueba hasta explicarlo');
+      resModal('Importar ' + f.n, '<div class="note" id="nv-kdm-mot">' + e.obsCuadre.txt + '. La carga se permite, pero <b>C-AM queda bloqueada</b> hasta cerrar la observaci\u00f3n con una explicaci\u00f3n.</div><div class="fld" style="margin-top:10px"><label>Explicaci\u00f3n para cerrar la observaci\u00f3n</label><textarea class="in" id="nv-obs" rows="2"></textarea></div>', '<button class="btn btn-primary" data-act="novCuadreOk" id="nv-cuadre-ok">Cerrar la observaci\u00f3n</button>');
+    } else if (k === 'KDM-11') {
+      var v1 = e.vinculados[0];
+      e.operaciones.push({ id: M.uid('op'), tipo: '30', vinculadoId: v1.id, monto: 50000000, metodo: 'TU', fecha: (e.ag + 1) + '-02-15' });
+      e.operaciones.push({ id: M.uid('op'), tipo: '30', vinculadoId: v1.id, monto: -8000000, metodo: 'TU' });
+      ingesta(e, k, false, 'Errores A', 'Una operaci\u00f3n fechada fuera del AG y un monto negativo; ver la celda exacta en la matriz');
+      resModal('Importar ' + f.n, '<div class="note" id="nv-kdm-mot">Se cargaron 2 filas con <b>errores A</b>: una fechada el 15/02/' + (e.ag + 1) + ' (fuera del AG ' + e.ag + ') y una con monto negativo. Vea la celda exacta en la matriz.</div>');
+    } else if (k === 'KDM-14') {
+      ingesta(e, k, false, 'Rechazado', 'Plantilla F2 v1 (sin la columna de tasa); la vigente es la v2. No se ley\u00f3 nada');
+      resModal('Cargar ' + f.n, '<div class="note" id="nv-kdm-mot">La plantilla es la <b>versi\u00f3n 1</b> (sin la columna de tasa). La vigente es la <b>versi\u00f3n 2</b>: <a href="#" data-act="f2Plantilla">descargar la vigente</a>. No se ley\u00f3 ninguna fila.</div>');
+    }
+    M.persist(); M.refreshFicha();
+  };
+  ACT.novKdmUS = function () {
+    var e = M.F.e, v = e.vinculados[0];
+    M.F.nvUS.forEach(function (s) { e.operaciones.push({ id: M.uid('op'), tipo: '30', vinculadoId: v.id, monto: Number(s.replace(/,/g, '')), metodo: 'TU', nvUS: s }); });
+    ingesta(e, 'KDM-02', true, 'Importado', M.F.nvUS.length + ' filas le\u00eddas en formato EE. UU. tras confirmar');
+    M.persist(); M.closeModal(); M.refreshFicha(); M.toast('Formato confirmado: ' + M.F.nvUS.length + ' filas importadas');
+  };
+  ACT.novEeffAcep = function () {
+    var e = M.F.e, o = (M.$('#nv-obs').value || '').trim();
+    if (!o) { M.toast('Sin observaci\u00f3n firmada no se aceptan EEFF de otro a\u00f1o'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return; }
+    e.eeffAlerta.estado = 'Aceptado con observaci\u00f3n'; e.eeffAlerta.obs = o; e.eeffAlerta.u = M.ME.id;
+    M.log(e, 'EEFF ' + e.eeffAlerta.n + ' aceptados con observaci\u00f3n firmada por ' + M.ME.nombre + ': ' + o);
+    M.persist(); M.closeModal(); M.refreshFicha();
+  };
+  ACT.novUsd = function () {
+    var e = M.F.e, v = e.vinculados[0];
+    M.F.nvUSD.forEach(function (o) { e.operaciones.push({ id: M.uid('op'), tipo: '30', vinculadoId: v.id, monto: o.monto * TRM, metodo: 'TU', conv: 'USD ' + M.num(o.monto) + ' x TRM ' + M.num(TRM) }); });
+    ingesta(e, 'KDM-08', true, 'Convertido', M.F.nvUSD.length + ' filas convertidas con TRM ' + M.num(TRM) + '; la conversi\u00f3n queda trazada en cada fila');
+    M.persist(); M.closeModal(); M.refreshFicha();
+  };
+  ACT.novUnir = function () {
+    var e = M.F.e, d = M.F.nvDup, n = 0;
+    e.operaciones.forEach(function (o) { if (o.vinculadoId === d.b) { o.vinculadoId = d.a; o.unidoDe = d.b; n++; } });
+    var dup = e.vinculados.filter(function (v) { return v.id === d.b; })[0];
+    e.vinculados = e.vinculados.filter(function (v) { return v.id !== d.b; });
+    e.vinculadosUnidos = (e.vinculadosUnidos || []).concat([{ v: dup, en: d.a, f: M.iso(M.TODAY), u: M.ME.id }]);
+    M.log(e, 'Vinculados unidos por Tax ID: ' + dup.nombre + ' pasa a ' + e.vinculados.filter(function (v) { return v.id === d.a; })[0].nombre + '; ' + n + ' operaci\u00f3n(es) reasignadas; el registro original queda en el historial');
+    M.persist(); M.closeModal(); M.refreshFicha();
+  };
+  ACT.novCuadreOk = function () {
+    var e = M.F.e, o = (M.$('#nv-obs').value || '').trim();
+    if (!o) { M.toast('Explique la diferencia para cerrar la observaci\u00f3n'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return; }
+    e.obsCuadre.estado = 'Cerrada'; e.obsCuadre.expl = o;
+    M.log(e, 'Observaci\u00f3n de cuadre cerrada: ' + o); M.persist(); M.closeModal(); M.refreshFicha();
+  };
+  var vmOrig = M.L.validarMatriz;
+  M.L.validarMatriz = function (enc) {
+    var out = vmOrig(enc);
+    (enc.operaciones || []).forEach(function (o, i) {
+      if (o.fecha && +o.fecha.slice(0, 4) !== enc.ag) { out.push({ sev: 'A', cod: 'RN-PT-31', celda: 'F' + (i + 2), txt: 'Operaci\u00f3n fechada ' + o.fecha + ', fuera del AG ' + enc.ag + '.' }); }
+      if (o.monto < 0) { out.push({ sev: 'A', cod: 'RN-PT-31', celda: 'D' + (i + 2), txt: 'Monto negativo (' + M.money(o.monto) + ').' }); }
+    });
+    return out;
+  };
+
+  /* NV-C11: mover un insumo a la entidad correcta del mismo grupo */
+  M.novMoverHtml = function (e) {
+    if (M.ME.cara !== 'firma' || !(e.expediente || []).length) { return ''; }
+    var r = e.expediente.filter(function (x) { return x.estado !== 'Movido' && x.estado !== 'Reemplazado'; })[0];
+    if (!r) { return ''; }
+    return '<div class="sec" id="nv-mover"><div class="sec-h">' + I('history') + '<h5>Insumo cargado en la entidad equivocada</h5></div><div class="fx"><span>' + h(r.ri + ' ' + r.nombre) + '</span><select class="in" id="nv-mover-dest">' + M.ENCARGOS.filter(function (x) { return x.id !== e.id && !x.corrigeDe; }).map(function (x) { return '<option value="' + x.id + '">' + x.codigo + ' \u00b7 ' + h(M.cliente(x.clienteId).nombre) + '</option>'; }).join('') + '</select><button class="btn btn-sm" data-act="novMover" data-ri="' + r.ri + '" id="nv-mover-ok">Mover</button></div></div>';
+  };
+  ACT.novMover = function (el) {
+    var e = M.F.e, ri = el.getAttribute('data-ri'), d = M.enc(M.$('#nv-mover-dest').value), co = M.cliente(e.clienteId), cd = M.cliente(d.clienteId);
+    var grupo = co.id === cd.id || (co.modos.indexOf('propia') >= 0 && cd.modos.indexOf('propia') >= 0);
+    if (!grupo) { M.toast('Solo se mueve entre entidades del mismo cliente o grupo: ' + cd.nombre + ' es otro cliente'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return; }
+    var r = e.expediente.filter(function (x) { return x.ri === ri && x.estado !== 'Movido'; })[0], c = {}; for (var k in r) { c[k] = r[k]; }
+    d.expediente = (d.expediente || []).concat([c]); c.movidoDe = e.codigo; r.estado = 'Movido'; r.movidoA = d.codigo;
+    M.log(e, r.ri + ' ' + r.nombre + ' MOVIDO a ' + d.codigo + ' con su huella; aqu\u00ed queda como Movido'); M.log(d, r.ri + ' ' + r.nombre + ' recibido desde ' + e.codigo + ' con su huella original');
+    M.persist(); M.refreshFicha(); M.toast(r.nombre + ' movido a ' + d.codigo);
+  };
 })();

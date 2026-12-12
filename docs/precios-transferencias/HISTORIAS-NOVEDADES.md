@@ -1,6 +1,6 @@
 # Historias de novedades - Modulo Precios de Transferencia (Capa 12)
 
-> PAQUETE PREPARADO; 14 DE 48 YA SIMULADAS EN LA MAQUETA.
+> PAQUETE PREPARADO; 25 DE 48 YA SIMULADAS EN LA MAQUETA.
 > correos *.test). Cifras legales con su fuente y [Verificar con asesor]. Reglas nuevas marcadas [PROPUESTA].
 
 ## Por que existe este paquete
@@ -14,7 +14,7 @@ que la DIAN rechaza, un trabajador que se va con tareas abiertas, un parametro d
 Un sistema construido solo para ir hacia adelante no sabe devolverse. Estas historias obligan a que el modulo
 sepa **suspender, cancelar, reabrir, revertir, corregir y reintentar** sin perder datos ni trazabilidad.
 
-Ya se simularon 14 de las 48: cada una es un caso NV-xx del simulador de la maqueta y cumple junto
+Ya se simularon 25 de las 48: cada una es un caso NV-xx del simulador de la maqueta y cumple junto
 con los 60 casos anteriores. Para las que falten, este documento deja listo lo necesario: los ambientes de arranque, el kit de datos malos y, por historia, los pasos y el resultado esperado.
 
 ## Principios que el software debe cumplir (aplican a todas las historias)
@@ -225,7 +225,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-1.
 - **Pasos:** importar KDM-01; ver el mapeo propuesto por encabezado; ver el rechazo por la columna Tax ID faltante.
 - **Esperado:** el importador reconoce las columnas por su encabezado y propone un mapeo, sin cargar a ciegas. Si falta una columna obligatoria, rechaza el archivo completo con la lista de lo que falta. No queda ninguna fila a medio cargar (transaccion).
-- **Reglas:** P6. **Hoy:** Parcial (D01 importa un archivo con el orden correcto).
+- **Reglas:** P6. **Hoy:** SIMULADA, caso NV-C01 de la maqueta (cumple).
 
 ### NV-C02 - Formato numerico de otro pais
 - **Historia:** Como documentador quiero que los montos con separadores de EE. UU. se lean bien.
@@ -233,7 +233,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-1.
 - **Pasos:** importar KDM-02; ver la vista previa de 5 filas interpretadas; confirmar el formato.
 - **Esperado:** el sistema detecta que el formato es ambiguo y muestra como leyo cada valor antes de confirmar. Nunca convierte en silencio 1,234,567.89 en 1.234 ni en 1.234.567.890.
-- **Reglas:** RN-PT-51 extendida. **Hoy:** No.
+- **Reglas:** RN-PT-51 extendida. **Hoy:** SIMULADA, caso NV-C02 de la maqueta (cumple).
 
 ### NV-C03 - Archivo vacio, protegido o con virus
 - **Historia:** Como administradora del cliente quiero saber por que mi archivo no entro.
@@ -241,7 +241,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-1.
 - **Pasos:** cargar cada archivo en su solicitud de anexo.
 - **Esperado:** los tres quedan En cuarentena o rechazados con un motivo claro ("archivo vacio", "protegido con clave", "fallo el analisis de seguridad"). La solicitud no pasa a Cargado y el archivo no entra al expediente. Se avisa al cliente y al gerente.
-- **Reglas:** C09 extendido. **Hoy:** Parcial (C09 cubre tamano y la hoja de otro cliente).
+- **Reglas:** C09 extendido. **Hoy:** SIMULADA, caso NV-C03 de la maqueta (cumple).
 
 ### NV-C04 - El mismo archivo dos veces y una version nueva
 - **Historia:** Como administradora del cliente quiero subir una version corregida de los EEFF sin duplicar.
@@ -249,7 +249,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-1.
 - **Pasos:** subir KDM-06 dos veces; subir la version corregida.
 - **Esperado:** la segunda subida identica se detecta por la huella SHA-256 y no se duplica. La version nueva deja la anterior en Reemplazado, aun consultable, y lo que dependia de los EEFF pasa a Desactualizado.
-- **Reglas:** P2, P4. **Hoy:** No.
+- **Reglas:** P2, P4. **Hoy:** SIMULADA, caso NV-C04 de la maqueta (cumple).
 
 ### NV-C05 - EEFF de otro ano
 - **Historia:** Como gerente quiero que el sistema me alerte si los EEFF no son del ano gravable.
@@ -257,7 +257,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-1.
 - **Pasos:** cargar KDM-07; intentar aceptarlo.
 - **Esperado:** al cargar, se pide (o se lee) el periodo del documento; si no coincide con AG 2025, aparece una alerta y no se puede Aceptar sin una observacion firmada.
-- **Reglas:** [PROPUESTA]. **Hoy:** No.
+- **Reglas:** [PROPUESTA]. **Hoy:** SIMULADA, caso NV-C05 de la maqueta (cumple).
 
 ### NV-C06 - Montos en otra moneda
 - **Historia:** Como documentador quiero detectar una matriz en dolares marcada como pesos.
@@ -265,7 +265,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-2.
 - **Pasos:** importar KDM-08; ver la alerta de orden de magnitud; convertir con la TRM del parametro del ano.
 - **Esperado:** el sistema compara contra los ingresos de los EEFF y alerta cuando la diferencia es de orden x1.000. Convierte con la TRM fijada en los parametros del ano (fuente: Banco de la Republica [Verificar con asesor]) y deja trazada la conversion.
-- **Reglas:** RN-PT-51 extendida. **Hoy:** No.
+- **Reglas:** RN-PT-51 extendida. **Hoy:** SIMULADA, caso NV-C06 de la maqueta (cumple).
 
 ### NV-C07 - La matriz no cuadra con los EEFF
 - **Historia:** Como documentador quiero saber si las operaciones con vinculados son coherentes con los EEFF.
@@ -273,7 +273,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-2.
 - **Pasos:** importar KDM-10; ver la diferencia; intentar pasar C-AM.
 - **Esperado:** la carga se permite, pero queda una observacion con la diferencia (12 % contra una tolerancia parametrizable, propuesta del 1 %). Mientras la observacion no se cierre con explicacion, C-AM no se aprueba.
-- **Reglas:** [PROPUESTA]. **Hoy:** No.
+- **Reglas:** [PROPUESTA]. **Hoy:** SIMULADA, caso NV-C07 de la maqueta (cumple).
 
 ### NV-C08 - Vinculado duplicado y DV errado
 - **Historia:** Como gerente quiero unir dos vinculados que son el mismo.
@@ -281,7 +281,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-1.
 - **Pasos:** ver la alerta de posible duplicado por el Tax ID; unirlos; corregir el DV.
 - **Esperado:** el sistema propone unir por Tax ID o NIT, nunca por nombre. Al unir, las operaciones de los dos quedan en uno y el cambio queda trazado. El DV se calcula y el DV errado no se acepta.
-- **Reglas:** A01 extendido. **Hoy:** Parcial (A01 bloquea el DV errado en el alta).
+- **Reglas:** A01 extendido. **Hoy:** SIMULADA, caso NV-C08 de la maqueta (cumple).
 
 ### NV-C09 - Operacion fuera del ano y monto negativo
 - **Historia:** Como documentador quiero que la matriz no acepte operaciones fuera del periodo.
@@ -289,7 +289,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-2.
 - **Pasos:** importar; ver los errores con la celda exacta.
 - **Esperado:** la fecha fuera del AG 2025 y el valor negativo aparecen como error A en la celda exacta, como en D03.
-- **Reglas:** RN-PT-31. **Hoy:** Parcial (D03 tiene V1 a V3, no estas dos).
+- **Reglas:** RN-PT-31. **Hoy:** SIMULADA, caso NV-C09 de la maqueta (cumple).
 
 ### NV-C10 - Plantilla vieja
 - **Historia:** Como administradora del cliente quiero saber que use una plantilla desactualizada.
@@ -297,7 +297,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-1.
 - **Pasos:** cargar KDM-14 en el F2 por plantilla.
 - **Esperado:** el sistema detecta la version de la plantilla, rechaza con el enlace a la vigente y no lee nada parcialmente.
-- **Reglas:** C08 extendido. **Hoy:** No.
+- **Reglas:** C08 extendido. **Hoy:** SIMULADA, caso NV-C10 de la maqueta (cumple).
 
 ### NV-C11 - Datos de otra empresa del grupo
 - **Historia:** Como gerente quiero mover un insumo cargado en la entidad equivocada del grupo sin pedirlo de nuevo.
@@ -305,7 +305,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-6.
 - **Pasos:** marcar el insumo como "de otra entidad"; moverlo al encargo correcto.
 - **Esperado:** el insumo pasa al otro encargo con su RI-nn y su huella; el encargo de origen lo muestra como Movido, no como borrado. Solo se puede mover entre entidades del mismo cliente.
-- **Reglas:** P2, regla inviolable 1. **Hoy:** No.
+- **Reglas:** P2, regla inviolable 1. **Hoy:** SIMULADA, caso NV-C11 de la maqueta (cumple).
 
 ## D. Mal uso del procedimiento y de los usuarios
 
@@ -507,12 +507,12 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 |---|---|---|
 | A. Cancelaciones, suspensiones y cobro | 6 | 6 simuladas (grupo completo) |
 | B. Marcha atras y reapertura | 8 | 8 simuladas (grupo completo) |
-| C. Datos y archivos malos | 11 | 4 parciales |
+| C. Datos y archivos malos | 11 | 11 simuladas (grupo completo) |
 | D. Mal uso del procedimiento y de los usuarios | 8 | 3 parciales |
 | E. Cambios de contexto | 6 | 1 parciales |
 | F. DIAN y terceros | 4 | ninguna cubierta |
 | G. Fallas del sistema | 5 | 1 parciales |
-| **Total** | **48** | **14 simuladas, 9 parciales** |
+| **Total** | **48** | **25 simuladas, 5 parciales** |
 
 Prioridad sugerida para simular: A y B primero (son las que rompen un sistema hecho solo para ir hacia adelante),
 despues C y F, y al final D, E y G.

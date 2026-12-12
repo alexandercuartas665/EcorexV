@@ -833,6 +833,62 @@
         'Voluntaria: ' + (b.match(/= [^(]+/) || ['-'])[0] + ' \u00b7 tras requerimiento: ' + (c.match(/= [^(]+/) || ['-'])[0] + ' \u00b7 tras liquidaci\u00f3n oficial: bloqueado (' + M.F.nvBloq + ') \u00b7 correcciones creadas: ' + (o.correcciones || []).length];
     } });
 
+  function kdm(k) { X.click('#nv-' + k.toLowerCase()); }
+  function ultIng() { var a = nvE().ingestas || []; return a[a.length - 1] || {}; }
+  function abrirLab() { X.open('enc-1', 'formularios'); }
+  caso({ id: 'NV-C01', g: 'Novedades', t: 'Matriz con las columnas en otro orden y sin Tax ID', actor: 'u-doc', d: 'El cliente cambi\u00f3 el orden de las columnas y borr\u00f3 la de Tax ID (KDM-01).', esperado: 'Se propone el mapeo por encabezado; por faltar una columna obligatoria se rechaza el archivo completo; ninguna fila queda a medio cargar.',
+    pre: function () { M.F.simC = nvE().operaciones.length; },
+    pasos: [['Abrir el laboratorio de datos', '#nv-kdm', abrirLab], ['Importar KDM-01', '#nv-kdm-res', function () { kdm('KDM-01'); M.F.simB = !!M.$('#nv-kdm-falta'); }]],
+    check: function () { var n = nvE().operaciones.length; return [M.F.simB && n === M.F.simC && ultIng().res === 'Rechazado completo', 'Mapeo propuesto y falta Tax ID: ' + (M.F.simB ? 's\u00ed' : 'no') + ' \u00b7 filas ' + n + ' de ' + M.F.simC + ' \u00b7 resultado: ' + ultIng().res]; } });
+
+  caso({ id: 'NV-C02', g: 'Novedades', t: 'N\u00fameros con formato de otro pa\u00eds', actor: 'u-doc', d: 'La matriz viene con separadores de EE. UU. (KDM-02).', esperado: 'Se muestra c\u00f3mo se ley\u00f3 cada valor y nada se carga hasta confirmar; al confirmar, 1,234,567.89 entra como 1.234.567,89.',
+    pre: function () { M.F.simC = nvE().operaciones.length; },
+    pasos: [['Abrir el laboratorio', '#nv-kdm', abrirLab], ['Importar KDM-02: vista previa', '#nv-prev', function () { kdm('KDM-02'); M.F.simB = M.$('#nv-prev').innerText; }],
+      ['Cerrar sin confirmar: no se carga nada', '#nv-kdm', function () { M.closeModal(); M.F.simD = nvE().operaciones.length; }],
+      ['Importar otra vez y confirmar el formato', '#nv-kdm-conf', function () { kdm('KDM-02'); X.click('#nv-kdm-conf'); }]],
+    check: function () { var o = nvE().operaciones.filter(function (x) { return x.nvUS === '1,234,567.89'; })[0]; return [/1\.234\.567,89/.test(M.F.simB || '') && M.F.simD === M.F.simC && !!o && Math.abs(o.monto - 1234567.89) < 1e-6, 'Vista previa correcta: ' + (/1\.234\.567,89/.test(M.F.simB || '') ? 's\u00ed' : 'no') + ' \u00b7 sin confirmar: ' + (M.F.simD - M.F.simC) + ' filas \u00b7 1,234,567.89 entr\u00f3 como ' + (o ? M.num(o.monto, 2) : '-')]; } });
+
+  caso({ id: 'NV-C03', g: 'Novedades', t: 'Archivo vac\u00edo, protegido o con virus', actor: 'u-ger', d: 'Se cargan KDM-03 (protegido), KDM-04 (EICAR) y KDM-05 (0 bytes).', esperado: 'Los tres quedan rechazados o en cuarentena con su motivo; ninguno entra al expediente; se avisa al cliente y al gerente.',
+    pasos: [['Abrir el laboratorio', '#nv-kdm', abrirLab], ['Cargar el PDF protegido', '#nv-kdm-res', function () { kdm('KDM-03'); M.closeModal(); }], ['Cargar el archivo con EICAR', '#nv-kdm-res', function () { kdm('KDM-04'); M.closeModal(); }], ['Cargar el archivo vac\u00edo', '#nv-kdm-res', function () { kdm('KDM-05'); }]],
+    check: function () { var e = nvE(), q = e.cuarentena || [], nom = q.map(function (x) { return x.n; }), dentro = (e.expediente || []).filter(function (r) { return nom.indexOf(r.nombre) >= 0; }).length; return [q.length === 3 && dentro === 0 && q.some(function (x) { return x.estado === 'En cuarentena'; }), q.map(function (x) { return x.estado + ': ' + x.motivo; }).join(' \u00b7 ') + ' \u00b7 en el expediente: ' + dentro]; } });
+
+  caso({ id: 'NV-C04', g: 'Novedades', t: 'El mismo archivo dos veces y una versi\u00f3n nueva', actor: 'c-adm', d: 'Se suben los EEFF dos veces (KDM-06) y luego una versi\u00f3n corregida (KDM-06b).', esperado: 'El duplicado se detecta por la huella y no se agrega; la versi\u00f3n nueva deja la anterior en Reemplazado y lo que depende de los EEFF queda Desactualizado.',
+    pre: function () { X.user('u-ger'); },
+    pasos: [['Abrir el laboratorio', '#nv-kdm', abrirLab], ['Subir los EEFF', '#nv-kdm-res', function () { kdm('KDM-06'); M.closeModal(); }], ['Subirlos otra vez', '#nv-kdm-res', function () { kdm('KDM-06'); M.closeModal(); }], ['Subir la versi\u00f3n corregida', '#nv-kdm-res', function () { kdm('KDM-06b'); }]],
+    check: function () { var e = nvE(), x = (e.expediente || []).filter(function (r) { return r.nombre === 'eeff-2025-firmados.pdf'; }), vivos = x.filter(function (r) { return r.estado !== 'Reemplazado'; }).length, rem = x.filter(function (r) { return r.estado === 'Reemplazado'; }).length, dup = (e.ingestas || []).some(function (i) { return i.res === 'Duplicado'; }); return [dup && vivos === 1 && rem >= 1 && e.eeffDesact, 'Duplicado detectado: ' + (dup ? 's\u00ed' : 'no') + ' \u00b7 versiones: ' + x.length + ' (vigente ' + vivos + ', reemplazadas ' + rem + ') \u00b7 dependientes desactualizados: ' + (e.eeffDesact ? 's\u00ed' : 'no')]; } });
+
+  caso({ id: 'NV-C05', g: 'Novedades', t: 'EEFF de otro a\u00f1o', actor: 'u-ger', d: 'Llegan los EEFF de 2024 para el AG 2025 (KDM-07).', esperado: 'Alerta de periodo; no se aceptan sin observaci\u00f3n firmada; con ella quedan aceptados y trazados.',
+    pre: function () { M.F.nvBloq = 0; },
+    pasos: [['Abrir el laboratorio', '#nv-kdm', abrirLab], ['Cargar KDM-07', '#nv-kdm-res', function () { kdm('KDM-07'); }], ['Aceptar sin observaci\u00f3n: bloqueado', '#nv-eeff-acep', function () { X.click('#nv-eeff-acep'); }], ['Aceptar con observaci\u00f3n firmada', '#nv-obs', function () { X.type('#nv-obs', 'El cliente confirma que son los definitivos; el 2025 llega en agosto'); X.click('#nv-eeff-acep'); }]],
+    check: function () { var a = nvE().eeffAlerta || {}; return [M.F.nvBloq >= 1 && a.periodo === 2024 && a.estado === 'Aceptado con observaci\u00f3n', 'Periodo detectado: ' + a.periodo + ' \u00b7 sin observaci\u00f3n bloqueado: ' + M.F.nvBloq + ' \u00b7 estado: ' + a.estado]; } });
+
+  caso({ id: 'NV-C06', g: 'Novedades', t: 'Montos en otra moneda', actor: 'u-doc', d: 'La matriz viene en USD marcada como COP (KDM-08).', esperado: 'Alerta por orden de magnitud frente a los EEFF; se convierte con la TRM de los par\u00e1metros y la conversi\u00f3n queda trazada en cada fila.',
+    pasos: [['Abrir el laboratorio', '#nv-kdm', abrirLab], ['Importar KDM-08: alerta', '#nv-kdm-mot', function () { kdm('KDM-08'); M.F.simB = M.$('#nv-kdm-mot').innerText; }], ['Convertir con la TRM', '#nv-usd', function () { X.click('#nv-usd'); }]],
+    check: function () { var o = nvE().operaciones.filter(function (x) { return x.conv; }); return [/USD/.test(M.F.simB || '') && o.length === 2 && o[0].monto === 650000 * 4000, 'Alerta de moneda: ' + (/USD/.test(M.F.simB || '') ? 's\u00ed' : 'no') + ' \u00b7 filas convertidas: ' + o.length + ' \u00b7 ' + (o[0] ? o[0].conv + ' = ' + M.money(o[0].monto) : '-')]; } });
+
+  caso({ id: 'NV-C07', g: 'Novedades', t: 'La matriz no cuadra con los EEFF', actor: 'u-doc', d: 'Las operaciones con vinculados superan en 12 % los ingresos de los EEFF (KDM-10).', esperado: 'La carga se permite con una observaci\u00f3n; C-AM queda bloqueada hasta cerrarla con explicaci\u00f3n.',
+    pre: function () { M.F.nvBloq = 0; },
+    pasos: [['Abrir el laboratorio', '#nv-kdm', abrirLab], ['Importar KDM-10', '#nv-kdm-res', function () { kdm('KDM-10'); M.F.simB = M.gate(nvE(), 'C-AM').motivo; }], ['Cerrar sin explicaci\u00f3n: bloqueado', '#nv-cuadre-ok', function () { X.click('#nv-cuadre-ok'); }], ['Cerrar con explicaci\u00f3n', '#nv-obs', function () { X.type('#nv-obs', 'Incluye reembolsos de gastos que no son ingreso'); X.click('#nv-cuadre-ok'); }]],
+    check: function () { var g = M.gate(nvE(), 'C-AM'); return [/cuadre/.test(M.F.simB || '') && M.F.nvBloq >= 1 && nvE().obsCuadre.estado === 'Cerrada' && !/cuadre/.test(g.motivo), 'C-AM con la observaci\u00f3n abierta: "' + M.F.simB + '" \u00b7 sin explicaci\u00f3n bloqueado: ' + M.F.nvBloq + ' \u00b7 despu\u00e9s: ' + g.motivo]; } });
+
+  caso({ id: 'NV-C08', g: 'Novedades', t: 'Vinculado duplicado y DV errado', actor: 'u-ger', d: 'Llegan dos vinculados con el mismo Tax ID y un NIT con DV errado (KDM-09).', esperado: 'Se propone unir por Tax ID, no por nombre; al unir, las operaciones pasan al que queda y el registro original se conserva; el DV errado no se acepta.',
+    pasos: [['Abrir el laboratorio', '#nv-kdm', abrirLab], ['Importar KDM-09', '#nv-kdm-mot', function () { kdm('KDM-09'); M.F.simB = M.$('#nv-kdm-res').innerText; }], ['Unir los vinculados', '#nv-unir', function () { X.click('#nv-unir'); }]],
+    check: function () { var e = nvE(), dup = e.vinculados.some(function (v) { return v.id === 'v-dup'; }), opsDup = e.operaciones.filter(function (o) { return o.vinculadoId === 'v-dup'; }).length, un = (e.vinculadosUnidos || []).length; return [/Tax ID/.test(M.F.simB || '') && /DV errado/.test(M.F.simB || '') && !dup && opsDup === 0 && un === 1, 'Propuesta por Tax ID y DV rechazado: ' + (/DV errado/.test(M.F.simB || '') ? 's\u00ed' : 'no') + ' \u00b7 duplicado activo: ' + dup + ' \u00b7 operaciones sin reasignar: ' + opsDup + ' \u00b7 registro conservado: ' + un]; } });
+
+  caso({ id: 'NV-C09', g: 'Novedades', t: 'Operaci\u00f3n fuera del a\u00f1o y monto negativo', actor: 'u-doc', d: 'La matriz trae una operaci\u00f3n de 2026 y un monto negativo (KDM-11).', esperado: 'Ambas aparecen como error A en la celda exacta.',
+    pasos: [['Abrir el laboratorio', '#nv-kdm', abrirLab], ['Importar KDM-11', '#nv-kdm-res', function () { kdm('KDM-11'); }], ['Ver la validaci\u00f3n de la matriz', '#f-head', function () { M.closeModal(); X.open('enc-1', 'matriz'); }]],
+    check: function () { var v = M.L.validarMatriz(nvE()).filter(function (x) { return /fuera del AG|Monto negativo/.test(x.txt); }); return [v.length === 2 && v.every(function (x) { return x.sev === 'A' && x.celda; }), v.map(function (x) { return x.sev + ' ' + x.celda + ': ' + x.txt; }).join(' \u00b7 ')]; } });
+
+  caso({ id: 'NV-C10', g: 'Novedades', t: 'Plantilla vieja', actor: 'c-adm', d: 'El cliente usa la plantilla F2 de la versi\u00f3n anterior (KDM-14).', esperado: 'Se detecta la versi\u00f3n, se rechaza con el enlace a la vigente y no se lee ninguna fila.',
+    pre: function () { X.user('u-ger'); M.F.simC = nvE().operaciones.length; },
+    pasos: [['Abrir el laboratorio', '#nv-kdm', abrirLab], ['Cargar KDM-14', '#nv-kdm-mot', function () { kdm('KDM-14'); M.F.simB = M.$('#nv-kdm-mot').innerText; }]],
+    check: function () { return [/versi\u00f3n 2/.test(M.F.simB || '') && nvE().operaciones.length === M.F.simC && ultIng().res === 'Rechazado', 'Rechazo con enlace a la vigente: ' + (/versi\u00f3n 2/.test(M.F.simB || '') ? 's\u00ed' : 'no') + ' \u00b7 filas le\u00eddas: ' + (nvE().operaciones.length - M.F.simC)]; } });
+
+  caso({ id: 'NV-C11', g: 'Novedades', t: 'Un insumo cargado en la entidad equivocada del grupo', actor: 'u-ger', d: 'Un archivo de EMPRESA DEMO era de otra entidad del grupo.', esperado: 'Se mueve con su RI-nn y su huella; en el origen queda como Movido, no borrado; no se puede mover a otro cliente.',
+    pre: function () { M.F.nvBloq = 0; abrirLab(); kdm('KDM-06b'); M.closeModal(); },
+    pasos: [['Abrir los formularios', '#nv-mover', abrirLab], ['Intentar moverlo a otro cliente: bloqueado', '#nv-mover-ok', function () { X.set('#nv-mover-dest', 'enc-3'); X.click('#nv-mover-ok'); }], ['Moverlo a la entidad del grupo', '#nv-mover-ok', function () { X.set('#nv-mover-dest', 'enc-10'); M.F.simB = M.$('#nv-mover-ok').getAttribute('data-ri'); X.click('#nv-mover-ok'); }]],
+    check: function () { var e = nvE(), o = (e.expediente || []).filter(function (r) { return r.ri === M.F.simB; }), d = (M.enc('enc-10').expediente || []).filter(function (r) { return r.movidoDe === e.codigo; })[0]; return [M.F.nvBloq >= 1 && o.some(function (r) { return r.estado === 'Movido'; }) && !!d && d.sha === o.filter(function (r) { return r.estado === 'Movido'; })[0].sha, 'A otro cliente: bloqueado (' + M.F.nvBloq + ') \u00b7 origen: ' + o.map(function (r) { return r.estado || 'Disponible'; }).join(', ') + ' \u00b7 destino con la misma huella: ' + (d ? 's\u00ed' : 'no')]; } });
+
   /* ---------------- Ejecucion ---------------- */
   var RUN = { c: null, i: 0, auto: false, speed: 900, res: M.load('simres', {}), timer: null, queue: null };
   function cursorTo(el) {

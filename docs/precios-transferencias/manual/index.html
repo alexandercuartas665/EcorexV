@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual - Precios de Transferencia | ECOREX</title>
+<link rel="stylesheet" href="css/manual.css">
+</head>
+<body>
+<!-- Generado a partir de la MAQUETA del modulo (no construido). Cada captura es el DOM de la maqueta congelado
+     (capturas/*.html) con su CSS (css/ecorex-pt.css). Datos ficticios. -->
+<div class="sim-aviso" style="background:#FEF3C7;color:#92400E;border-bottom:1px solid #FCD34D;padding:7px 14px;font:600 12.5px/1.4 system-ui,sans-serif">SIMULACI&Oacute;N &middot; m&oacute;dulo en dise&ntilde;o, no construido. Las pantallas son una maqueta con datos ficticios; presentar ante la DIAN, correos, IA y publicaciones son simulados.</div>
+<div class="layout">
+<nav class="nav" aria-label="Indice del manual">
+  <div class="nav-brand"><span class="logo">PT</span><span>Precios de Transferencia<small>Manual de usuario &middot; SIMULACI&Oacute;N</small></span></div>
+  <input id="q" class="nav-search" type="search" placeholder="Buscar en los casos..." aria-label="Buscar en los casos">
+  <div class="nav-filters" role="group" aria-label="Filtrar por perfil">
+    <button type="button" class="on" data-tipo="todos">Todos</button>
+    <button type="button" data-tipo="config">Configuraci&oacute;n</button>
+    <button type="button" data-tipo="firma">Firma</button>
+    <button type="button" data-tipo="cliente">Cliente</button>
+  </div>
+  <a class="nav-sim" href="simulador.html">&#9654; Simulador de historias de usuario</a>
+  <h4>Empezar</h4>
+  <a href="#inicio"><span class="n">&middot;</span>Qu&eacute; es el m&oacute;dulo</a>
+  <a href="#conceptos"><span class="n">&middot;</span>Conceptos clave</a>
+  <a href="#pantalla"><span class="n">&middot;</span>Recorrido de la pantalla</a>
+  <a href="#configuracion"><span class="n">&middot;</span>Configuraci&oacute;n inicial</a>
+  <h4>A. Par&#225;metros del a&#241;o y sujeci&#243;n</h4>
+  <a href="#cu-01"><span class="n">01</span>Cargar los par&#225;metros del a&#241;o con su fuente</a>
+  <a href="#cu-02"><span class="n">02</span>Aprobar los par&#225;metros del a&#241;o</a>
+  <a href="#cu-03"><span class="n">03</span>Bloqueo por a&#241;o sin par&#225;metros aprobados (RN-PT-01)</a>
+  <a href="#cu-04"><span class="n">04</span>Calcular la sujeci&#243;n de una entidad</a>
+  <a href="#cu-05"><span class="n">05</span>Calcular el vencimiento por &#250;ltimo d&#237;gito del NIT</a>
+  <h4>B. Clientes, encargos y portal</h4>
+  <a href="#cu-06"><span class="n">06</span>Registrar el cliente con NIT y DV validado</a>
+  <a href="#cu-07"><span class="n">07</span>Registrar vinculados del exterior, uno en jurisdicci&#243;n no cooperante</a>
+  <a href="#cu-08"><span class="n">08</span>Crear el encargo</a>
+  <a href="#cu-09"><span class="n">09</span>Activar el encargo y avisar al cliente</a>
+  <a href="#cu-10"><span class="n">10</span>Primer ingreso del cliente: qu&#233; le falta</a>
+  <a href="#cu-11"><span class="n">11</span>Invitar a un colaborador externo con vencimiento</a>
+  <a href="#cu-12"><span class="n">12</span>El cliente solo ve lo suyo</a>
+  <a href="#cu-13"><span class="n">13</span>Autogesti&#243;n: la empresa se gestiona a s&#237; misma</a>
+  <a href="#cu-14"><span class="n">14</span>La grilla de encargos con todo su poder</a>
+  <h4>C. Formularios del cliente</h4>
+  <a href="#cu-15"><span class="n">15</span>Diligenciar el F1 y enviarlo</a>
+  <a href="#cu-16"><span class="n">16</span>Descargar el F2 como plantilla, diligenciarlo fuera de l&#237;nea y recargarlo</a>
+  <a href="#cu-17"><span class="n">17</span>Cargar estados financieros grandes y un Excel con residuos</a>
+  <a href="#cu-18"><span class="n">18</span>Declarar una brecha (un anexo que no existe)</a>
+  <a href="#cu-19"><span class="n">19</span>Devolver un formulario con observaci&#243;n</a>
+  <a href="#cu-20"><span class="n">20</span>Tasa con error de escala en el F2 (RN-PT-51)</a>
+  <a href="#cu-21"><span class="n">21</span>El tablero no deja avanzar sin insumos completos</a>
+  <a href="#cu-22"><span class="n">22</span>Aceptar los formularios y pasar la compuerta C-ARR</a>
+  <h4>D. Matriz de operaciones y declaraci&#243;n informativa</h4>
+  <a href="#cu-23"><span class="n">23</span>Matriz de operaciones con validaciones</a>
+  <a href="#cu-24"><span class="n">24</span>Detectar una tasa con error de escala en la matriz</a>
+  <a href="#cu-25"><span class="n">25</span>Sujeci&#243;n por tipo de operaci&#243;n (pr&#233;stamos por el principal)</a>
+  <a href="#cu-26"><span class="n">26</span>Generar el paquete de soporte de la declaraci&#243;n (formato 1125)</a>
+  <a href="#cu-27"><span class="n">27</span>Generar el XML del formato 1125</a>
+  <h4>E. An&#225;lisis econ&#243;mico</h4>
+  <a href="#cu-28"><span class="n">28</span>Justificar el m&#233;todo (F-C3)</a>
+  <a href="#cu-29"><span class="n">29</span>Comparables con fuente y fecha; rechazar con motivo</a>
+  <a href="#cu-30"><span class="n">30</span>Calcular el rango intercuartil paso a paso</a>
+  <a href="#cu-31"><span class="n">31</span>Parte analizada fuera del rango: ajuste a la mediana</a>
+  <a href="#cu-32"><span class="n">32</span>Cambio en el rango: entregables desactualizados</a>
+  <h4>F. Biblioteca metodol&#243;gica y documento</h4>
+  <a href="#cu-33"><span class="n">33</span>Crear un subt&#237;tulo nuevo en la biblioteca metodol&#243;gica</a>
+  <a href="#cu-34"><span class="n">34</span>Abrir un nodo del documento con su protocolo e insumos</a>
+  <a href="#cu-35"><span class="n">35</span>Generar un borrador del nodo con IA (simulado)</a>
+  <a href="#cu-36"><span class="n">36</span>Aceptar el borrador y aprobar el nodo</a>
+  <a href="#cu-37"><span class="n">37</span>Verificaci&#243;n cruzada y cotejo informe local contra declaraci&#243;n</a>
+  <a href="#cu-38"><span class="n">38</span>Detector de residuos en el texto</a>
+  <h4>G. Calidad y emisi&#243;n</h4>
+  <a href="#cu-39"><span class="n">39</span>Registrar un hallazgo: sin evidencia RI-nn no se guarda</a>
+  <a href="#cu-40"><span class="n">40</span>Hallazgos y sem&#225;foro del encargo</a>
+  <a href="#cu-41"><span class="n">41</span>El documentador no puede aprobar la emisi&#243;n</a>
+  <a href="#cu-42"><span class="n">42</span>El socio aprueba la emisi&#243;n (C-EMI)</a>
+  <a href="#cu-43"><span class="n">43</span>El cliente descarga los productos</a>
+  <h4>H. Presentaci&#243;n, seguimiento y flujos programados</h4>
+  <a href="#cu-44"><span class="n">44</span>Estado por obligaci&#243;n y acuses</a>
+  <a href="#cu-45"><span class="n">45</span>Calcular la exposici&#243;n por presentar tarde</a>
+  <a href="#cu-46"><span class="n">46</span>Cartera: sem&#225;foros y vencimientos</a>
+  <a href="#cu-47"><span class="n">47</span>Bit&#225;cora de mejora continua</a>
+  <a href="#cu-48"><span class="n">48</span>Programar los flujos y dejarlos correr</a>
+  <h4>Cierre</h4>
+  <a href="#matriz"><span class="n">&middot;</span>Matriz de resultados</a>
+  <a href="#vacios"><span class="n">&middot;</span>Vac&iacute;os por decidir (E#)</a>
+</nav>
+
+<main class="main">
+
+<section class="block" id="inicio" style="margin-top:0">
+  <div class="hero">
+    <div class="eyebrow">ECOREX &middot; Sistema de Tareas &middot; M&oacute;dulo Precios de Transferencia (Capa 12)</div>
+    <h1>Manual de usuario: encargos de precios de transferencia, de los par&aacute;metros del a&ntilde;o a la presentaci&oacute;n</h1>
+    <p>El m&oacute;dulo lleva el <b>encargo anual</b> de precios de transferencia de cada cliente (o de la propia empresa): calcula qu&eacute; obligaciones tiene (declaraci&oacute;n informativa, informe local, informe maestro y pa&iacute;s por pa&iacute;s) <b>con su fuente legal</b>, su vencimiento por NIT, y deja <b>programados los flujos</b> que crean las tareas en el tablero con sus formularios. Compuertas, hallazgos y sem&aacute;foros impiden avanzar o emitir si falta algo.</p>
+    <p><b>Importante:</b> el m&oacute;dulo est&aacute; en dise&ntilde;o. Cada pantalla de este manual es una <b>captura de la maqueta</b> (su HTML congelado, con sus estilos), no de un producto construido. Los n&uacute;meros rojos <span class="m">1</span> se&ntilde;alan los controles de cada paso; pase el cursor por la leyenda para resaltarlos y haga clic en una pantalla para verla en grande. Los datos son ficticios.</p>
+    <div class="stats">
+      <div class="stat"><b>48</b><span>casos de uso de la ficha (olas 0 a 7) y de la maqueta</span></div>
+      <div class="stat ok"><b>33</b><span>MAQUETA: se recorren completos en la maqueta</span></div>
+      <div class="stat"><b>1</b><span>AMPLIADA: se agreg&oacute; un control a la maqueta</span></div>
+      <div class="stat warn"><b>14</b><span>SOLO TEXTO: se describen, no se simulan</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="conceptos">
+  <h2>Conceptos clave</h2>
+  <p class="lead">Siete ideas bastan para entender el m&oacute;dulo.</p>
+  <div class="grid2">
+    <div class="card"><h3>Encargo</h3><p>Un cliente (o una entidad del propio grupo) y un a&ntilde;o gravable. Re&uacute;ne vinculados, operaciones, formularios, an&aacute;lisis, hallazgos y bit&aacute;cora. C&oacute;digo <code>ENC-AA-NNN</code>.</p></div>
+    <div class="card"><h3>Obligaciones y sujeci&oacute;n</h3><p>Con patrimonio, ingresos y operaciones en UVT el sistema decide si aplica <b>DI</b> (declaraci&oacute;n informativa), <b>IL</b> (informe local, por tipo de operaci&oacute;n), <b>IM</b> (informe maestro) y <b>CbC</b> (pa&iacute;s por pa&iacute;s: presenta o notifica). Cada resultado dice la regla, la cifra y la norma.</p></div>
+    <div class="card"><h3>Par&aacute;metros del a&ntilde;o</h3><p>UVT, topes, plazos y versi&oacute;n del formato 1125 por a&ntilde;o gravable, cada uno con su fuente. Metodolog&iacute;a los prepara y solo el socio los aprueba; un a&ntilde;o en borrador no calcula nada (RN-PT-01).</p></div>
+    <div class="card"><h3>Programador y flujos</h3><p>Por cada obligaci&oacute;n se programa cu&aacute;ntos d&iacute;as antes del vencimiento se dispara su flujo. Un worker diario lo dispara y crea la tarjeta en el <b>Tablero PT</b>:</p>
+      <div class="flowline"><span>Por iniciar</span><i>&rarr;</i><span>Insumos del cliente</span><i>&rarr;</i><span>&#9670; C-ARR</span><i>&rarr;</i><span>An&aacute;lisis</span><i>&rarr;</i><span>Documento y QA</span><i>&rarr;</i><span>&#9670; C-EMI</span><i>&rarr;</i><span>Presentado</span></div></div>
+    <div class="card"><h3>Compuertas</h3><p><b>C-ARR</b> insumos completos, <b>C-AM</b> matriz sin errores A, <b>C-EXT</b> m&eacute;todo justificado y comparables con fuente, <b>C-EMI</b> aprobaci&oacute;n del socio sin hallazgos A abiertos. El tablero no deja pasar una tarjeta si su compuerta no est&aacute; en verde.</p></div>
+    <div class="card"><h3>Dos caras y dos modos</h3><p>La <b>firma</b> ve todo; el <b>cliente</b> solo su portal (qu&eacute; le falta, sus formularios y flujos), nunca borradores ni compuertas. En modo <b>Mi empresa</b> la propia compa&ntilde;&iacute;a gestiona sus entidades sin una firma.</p></div>
+    <div class="card"><h3>Hallazgos y sem&aacute;foro</h3><p>Calidad registra hallazgos con evidencia <code>RI-nn</code> y severidad A, B o C. El sem&aacute;foro del encargo combina holgura y hallazgos: un A abierto lo pone en rojo y bloquea la emisi&oacute;n.</p></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Actores</h3>
+    <ul>
+      <li><b>Metodolog&iacute;a (T-MET)</b>: prepara los par&aacute;metros del a&ntilde;o y los cat&aacute;logos.</li>
+      <li><b>Gerente del encargo (T-GER)</b>: crea encargos, revisa y devuelve formularios, programa los flujos.</li>
+      <li><b>Socio (T-SOC)</b>: aprueba par&aacute;metros y la emisi&oacute;n (C-EMI); registra la presentaci&oacute;n.</li>
+      <li><b>Documentador (T-DOC)</b>: matriz de operaciones, vinculados, an&aacute;lisis econ&oacute;mico y paquete 1125.</li>
+      <li><b>Calidad (T-QA)</b>: registra hallazgos con evidencia y vigila el sem&aacute;foro.</li>
+      <li><b>Administrador y colaborador del cliente (C-ADM, C-COL)</b>: diligencian y env&iacute;an los formularios desde el portal.</li>
+      <li><b>Sistema</b>: calcula sujeci&oacute;n, vencimientos, rango y sanciones; valida; dispara los flujos; deja bit&aacute;cora.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="block" id="pantalla">
+  <h2>Recorrido de la pantalla</h2>
+  <p class="lead">Men&uacute; <b>M&oacute;dulos &middot; Precios de Transferencia</b>. La pantalla principal es la grilla de encargos con sus indicadores.</p>
+  <figure class="cap" data-cap="s01-encargos">
+    <ul class="leg">
+      <li data-n="1"><b>Firma</b> (varios clientes) o <b>Mi empresa</b> (autogesti&oacute;n).</li>
+      <li data-n="2">Pesta&ntilde;as: Encargos, Clientes, Programador, Tablero PT, Calendario, Par&aacute;metros y Simulador.</li>
+      <li data-n="3">Indicadores; cada uno filtra la grilla al pulsarlo.</li>
+      <li data-n="4">Filtros Y/O, filtros guardados y filtros r&aacute;pidos anclados.</li>
+      <li data-n="5">Ordenar, agrupar con subtotales, columnas, columnas fijas, CSV y Excel.</li>
+      <li data-n="6">La grilla: obligaciones, vencimiento, etapa, avance y sem&aacute;foro. Clic abre la ficha.</li>
+      <li data-n="7"><b>Par&aacute;metros</b> y <b>Nuevo encargo</b>.</li>
+    </ul>
+  </figure>
+  <p style="margin-top:14px">La <b>ficha del encargo</b> re&uacute;ne todo el trabajo:</p>
+  <figure class="cap" data-cap="s02-ficha">
+    <ul class="leg">
+      <li data-n="1">Panel lateral: sem&aacute;foro, obligaciones con vencimiento y estado, compuertas y equipo.</li>
+      <li data-n="2">Acciones: recalcular, aprobar emisi&oacute;n, presentar (simulado), paquete 1125.</li>
+      <li data-n="3">Pesta&ntilde;as: resumen, vinculados, matriz, formularios, an&aacute;lisis, flujos, sanciones, bit&aacute;cora.</li>
+      <li data-n="4">Por qu&eacute; tiene cada obligaci&oacute;n, con su fuente.</li>
+      <li data-n="5">Compuerta con su estado y el motivo si est&aacute; cerrada.</li>
+    </ul>
+  </figure>
+  <div class="grid2" style="margin-top:12px">
+    <figure class="cap" data-cap="s06-flujos" data-marks="1"><figcaption>Pesta&ntilde;a Flujos y tareas: cada flujo disparado con su paso actual.</figcaption></figure>
+    <figure class="cap" data-cap="s07-simulador" data-marks="0"><figcaption>La maqueta trae su propio simulador con 28 casos autom&aacute;ticos (ver <code>CASOS-SIMULADOR-MAQUETA.md</code>).</figcaption></figure>
+  </div>
+</section>
+
+<section class="block" id="configuracion">
+  <h2>Configuraci&oacute;n inicial (una vez por temporada)</h2>
+  <p class="lead">Antes de crear encargos: <b>par&aacute;metros del a&ntilde;o</b> preparados por metodolog&iacute;a y aprobados por el socio (<a href="#cu-01">CU-01</a> y <a href="#cu-02">CU-02</a>). Al crear cada encargo se ajusta la <b>programaci&oacute;n de sus flujos</b> (<a href="#cu-48">CU-48</a>).</p>
+  <figure class="cap" data-cap="h1-05">
+    <ul class="leg">
+      <li data-n="1">A&ntilde;o en borrador con sus cifras y fuentes.</li>
+      <li data-n="2"><b>Aprobar par&aacute;metros</b> (solo el socio).</li>
+    </ul>
+  </figure>
+</section>
+
+<section class="block" id="seccion-a">
+  <h2>A. Par&#225;metros del a&#241;o y sujeci&#243;n <small style="font-weight:500;color:#6b7280">(Ola 0)</small></h2>
+
+<article class="cu" id="cu-01" data-equipo="config">
+    <div class="cu-head"><span class="cu-id">CU-01</span><div><h3>Cargar los par&#225;metros del a&#241;o con su fuente</h3>
+      <div class="cu-meta"><span class="pill gray">Metodolog&#237;a (T-MET)</span><span class="pill violet">Configuraci&#243;n</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha A01</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> el a&#241;o queda en Borrador con cada cifra y su fuente.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h1/1">H1 &middot; paso 1</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: A03</span></div>
+    <ol class="steps">
+      <li><p>En <span class="k">Par&#225;metros del a&#241;o</span> revise el a&#241;o gravable en <b>Borrador</b>. Escriba cada cifra (UVT, topes de patrimonio e ingresos, tope por tipo de operaci&#243;n y JNC, d&#237;a h&#225;bil inicial, versi&#243;n del formato 1125). Debajo de cada una aparece su fuente.</p>
+        <figure class="cap" data-cap="h1-01">
+          <ul class="leg">
+            <li data-n="1">Cifra del a&#241;o en borrador (aqu&#237;, la UVT 2026).</li>
+            <li data-n="2">Estado del a&#241;o: <b>Borrador</b>.</li>
+            <li data-n="3">El a&#241;o anterior, ya aprobado, como referencia.</li>
+          </ul>
+        </figure></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> Los festivos, la lista de jurisdicciones no cooperantes y las tarifas de sanci&#243;n est&#225;n fijos en la maqueta; no se editan desde esta pantalla (E1).</div>
+  </article>
+
+<article class="cu" id="cu-02" data-equipo="config">
+    <div class="cu-head"><span class="cu-id">CU-02</span><div><h3>Aprobar los par&#225;metros del a&#241;o</h3>
+      <div class="cu-meta"><span class="pill gray">Socio (T-SOC)</span><span class="pill violet">Configuraci&#243;n</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha A02</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> estado Aprobado, con qui&#233;n y cu&#225;ndo; desde ah&#237; se pueden crear encargos de ese a&#241;o.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h1/2">H1 &middot; paso 2</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: A03</span></div>
+    <ol class="steps">
+      <li><p>Si quien prepar&#243; las cifras pulsa <span class="k">Aprobar par&#225;metros</span>, el sistema lo rechaza: quien prepara no aprueba.</p>
+        <figure class="cap" data-cap="h1-02">
+          <ul class="leg">
+            <li data-n="1">Aprobar par&#225;metros.</li>
+            <li data-n="2">Mensaje: solo el socio aprueba (segregaci&#243;n).</li>
+          </ul>
+        </figure></li>
+      <li><p>Entre como socio, revise las cifras y sus fuentes y pulse <span class="k">Aprobar par&#225;metros</span>.</p>
+        <figure class="cap" data-cap="h1-05">
+          <ul class="leg">
+            <li data-n="1">Cifras y fuentes del a&#241;o en borrador.</li>
+            <li data-n="2">Aprobar par&#225;metros.</li>
+          </ul>
+        </figure></li>
+      <li><p>El a&#241;o queda <b>Aprobado</b> y la pantalla dice qui&#233;n lo aprob&#243; y cu&#225;ndo.</p>
+        <figure class="cap" data-cap="h1-06">
+          <ul class="leg">
+            <li data-n="1">Estado <b>Aprobado</b>.</li>
+            <li data-n="2">Confirmaci&#243;n.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+<article class="cu" id="cu-03" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-03</span><div><h3>Bloqueo por a&#241;o sin par&#225;metros aprobados (RN-PT-01)</h3>
+      <div class="cu-meta"><span class="pill gray">Gerente (T-GER)</span><span class="pill blue">Firma</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha A03</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> el asistente se detiene con el motivo; no se calcula nada con cifras en borrador.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h1/3">H1 &middot; paso 3</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: A02</span></div>
+    <ol class="steps">
+      <li><p>Pulse <span class="k">Nuevo encargo</span>, elija el cliente y un a&#241;o gravable cuyos par&#225;metros est&#233;n en borrador.</p>
+        <figure class="cap" data-cap="h1-03">
+          <ul class="leg">
+            <li data-n="1">Cliente existente del directorio.</li>
+            <li data-n="2">A&#241;o gravable (2026, en borrador).</li>
+            <li data-n="3">Siguiente.</li>
+          </ul>
+        </figure></li>
+      <li><p>Al llegar a las cifras del a&#241;o el asistente muestra el aviso y no deja seguir.</p>
+        <figure class="cap" data-cap="h1-04">
+          <ul class="leg">
+            <li data-n="1">Aviso RN-PT-01: par&#225;metros sin aprobar.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+<article class="cu" id="cu-04" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-04</span><div><h3>Calcular la sujeci&#243;n de una entidad</h3>
+      <div class="cu-meta"><span class="pill gray">Sistema</span><span class="pill blue">Firma</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha A04</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> obligaciones DI, IL por tipo, IM y pa&#237;s por pa&#237;s, cada una con la regla, la cifra que la activ&#243; y su fuente.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h2/6">H2 &middot; paso 6</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: A01, B01, B04</span></div>
+    <ol class="steps">
+      <li><p>En el asistente escriba el patrimonio bruto y los ingresos brutos del a&#241;o: se convierten a UVT con la UVT aprobada y se comparan con los topes.</p>
+        <figure class="cap" data-cap="h2-06">
+          <ul class="leg">
+            <li data-n="1">Patrimonio bruto.</li>
+            <li data-n="2">Ingresos brutos.</li>
+            <li data-n="3">Conversi&#243;n a UVT y topes.</li>
+            <li data-n="4">Siguiente.</li>
+          </ul>
+        </figure></li>
+      <li><p>Registre las operaciones con vinculados. Debajo, cada tipo de operaci&#243;n se mide contra 45.000 UVT (10.000 si es con jurisdicci&#243;n no cooperante).</p>
+        <figure class="cap" data-cap="h2-07">
+          <ul class="leg">
+            <li data-n="1">Agregar operaci&#243;n.</li>
+            <li data-n="2">Tipo de operaci&#243;n (casilla 61 del 1125).</li>
+            <li data-n="3">Monto.</li>
+            <li data-n="4">Sujeci&#243;n por tipo.</li>
+            <li data-n="5">Siguiente.</li>
+          </ul>
+        </figure></li>
+      <li><p>El sistema muestra cada obligaci&#243;n con su porqu&#233; y su fuente. Una operaci&#243;n con un pa&#237;s de la lista JNC obliga a declarar aunque no se superen los topes.</p>
+        <figure class="cap" data-cap="h2-08">
+          <ul class="leg">
+            <li data-n="1">Obligaciones calculadas con regla, cifra y fuente.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+<article class="cu" id="cu-05" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-05</span><div><h3>Calcular el vencimiento por &#250;ltimo d&#237;gito del NIT</h3>
+      <div class="cu-meta"><span class="pill gray">Sistema</span><span class="pill blue">Firma</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha A05</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> NIT terminado en 4, AG 2025: 14/09/2026; pa&#237;s por pa&#237;s: 15/12/2026.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h1/7">H1 &middot; paso 7</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: B03</span></div>
+    <ol class="steps">
+      <li><p>En <span class="k">Calendario</span> vea el mes con cada vencimiento y disparo, y la tabla de plazos por &#250;ltimo d&#237;gito del NIT (d&#237;gito 1 = 7.&#186; d&#237;a h&#225;bil de septiembre ... d&#237;gito 0 = 16.&#186;).</p>
+        <figure class="cap" data-cap="h1-07">
+          <ul class="leg">
+            <li data-n="1">Calendario del mes con vencimientos y disparos.</li>
+            <li data-n="2">Plazos por &#250;ltimo d&#237;gito del NIT y del pa&#237;s por pa&#237;s.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+</section>
+
+<section class="block" id="seccion-b">
+  <h2>B. Clientes, encargos y portal <small style="font-weight:500;color:#6b7280">(Ola 1)</small></h2>
+
+<article class="cu" id="cu-06" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-06</span><div><h3>Registrar el cliente con NIT y DV validado</h3>
+      <div class="cu-meta"><span class="pill gray">Gerente (T-GER)</span><span class="pill blue">Firma</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha B01</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> cliente creado; un DV que no cumple el m&#243;dulo 11 de la DIAN no deja seguir.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h2/2">H2 &middot; paso 2</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: A01</span></div>
+    <ol class="steps">
+      <li><p>En el paso 1 del asistente escriba la raz&#243;n social y el NIT sin DV: el DV se calcula solo. Escriba el DV y pulse <span class="k">Siguiente</span>.</p>
+        <figure class="cap" data-cap="h2-02">
+          <ul class="leg">
+            <li data-n="1">Raz&#243;n social.</li>
+            <li data-n="2">NIT sin DV.</li>
+            <li data-n="3">DV calculado por el sistema.</li>
+            <li data-n="4">DV digitado.</li>
+            <li data-n="5">Siguiente.</li>
+          </ul>
+        </figure></li>
+      <li><p>Si el DV no coincide, el campo lo dice y el asistente no avanza.</p>
+        <figure class="cap" data-cap="h2-03">
+          <ul class="leg">
+            <li data-n="1">DV inv&#225;lido.</li>
+          </ul>
+        </figure></li>
+      <li><p>Corrija el DV y contin&#250;e.</p>
+        <figure class="cap" data-cap="h2-04">
+          <ul class="leg">
+            <li data-n="1">DV correcto.</li>
+            <li data-n="2">Siguiente.</li>
+          </ul>
+        </figure></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> El grupo (matriz &#250;ltima y directa) lo diligencia el cliente en el F1; el asistente no lo pide.</div>
+  </article>
+
+<article class="cu" id="cu-07" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-07</span><div><h3>Registrar vinculados del exterior, uno en jurisdicci&#243;n no cooperante</h3>
+      <div class="cu-meta"><span class="pill gray">Gerente (T-GER)</span><span class="pill blue">Firma</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha B02</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> el vinculado en JNC queda marcado y cambia los topes que aplican.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h2/5">H2 &middot; paso 5</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: A01, B01</span></div>
+    <ol class="steps">
+      <li><p>En el paso 2 pulse <span class="k">Agregar vinculado</span>, escriba el nombre, elija el pa&#237;s y el tipo de vinculaci&#243;n y escriba el Tax ID.</p>
+        <figure class="cap" data-cap="h2-05">
+          <ul class="leg">
+            <li data-n="1">Agregar vinculado.</li>
+            <li data-n="2">Nombre del vinculado.</li>
+            <li data-n="3">Pa&#237;s (Bahamas est&#225; en la lista JNC).</li>
+            <li data-n="4">Tax ID.</li>
+            <li data-n="5">Siguiente.</li>
+          </ul>
+        </figure></li>
+      <li><p>En la ficha del encargo, pesta&#241;a <b>Vinculados</b>, un cambio de pa&#237;s recalcula las obligaciones al instante: AGRO FICTICIO pasa a declarar al tener un vinculado en Bahamas.</p></li>
+    </ol>
+  </article>
+
+<article class="cu" id="cu-08" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-08</span><div><h3>Crear el encargo</h3>
+      <div class="cu-meta"><span class="pill gray">Gerente (T-GER)</span><span class="pill blue">Firma</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha B03</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> encargo ENC-AA-NNN con obligaciones, vencimiento, sem&#225;foro y flujos programados.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h2/1">H2 &middot; paso 1</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: A01</span></div>
+    <ol class="steps">
+      <li><p>En la grilla de encargos pulse <span class="k">Nuevo encargo</span>.</p>
+        <figure class="cap" data-cap="h2-01">
+          <ul class="leg">
+            <li data-n="1">Nuevo encargo.</li>
+          </ul>
+        </figure></li>
+      <li><p>En el &#250;ltimo paso revise la programaci&#243;n de cada flujo (d&#237;as antes del vencimiento y responsable) y pulse <span class="k">Crear encargo</span>.</p>
+        <figure class="cap" data-cap="h2-09">
+          <ul class="leg">
+            <li data-n="1">Programaci&#243;n por obligaci&#243;n.</li>
+            <li data-n="2">Crear encargo.</li>
+          </ul>
+        </figure></li>
+      <li><p>El encargo aparece en la grilla. Los flujos cuya fecha de disparo ya pas&#243; se disparan de una vez.</p>
+        <figure class="cap" data-cap="h2-10">
+          <ul class="leg">
+            <li data-n="1">Encargo nuevo en la grilla.</li>
+          </ul>
+        </figure></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> El &#225;rbol de nodos del documento se ver&#225; en la ola 5; la maqueta no lo crea (E13).</div>
+  </article>
+
+<article class="cu" id="cu-09" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-09</span><div><h3>Activar el encargo y avisar al cliente</h3>
+      <div class="cu-meta"><span class="pill gray">Socio (T-SOC)</span><span class="pill blue">Firma</span><span class="pill warn">SOLO TEXTO</span><span class="pill gray">Ficha B04</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> aviso al contacto del cliente sin datos confidenciales; tarjeta en el tablero.</div>
+    <div class="note blue" style="margin-top:10px"><b>Por qu&#233; no se simula:</b> En la maqueta el encargo queda activo al crearse y el cliente se entera por su portal. Falta decidir si la activaci&#243;n es un paso aparte del socio y qu&#233; dice el aviso (E2).</div>
+  </article>
+
+<article class="cu" id="cu-10" data-equipo="cliente">
+    <div class="cu-head"><span class="cu-id">CU-10</span><div><h3>Primer ingreso del cliente: qu&#233; le falta</h3>
+      <div class="cu-meta"><span class="pill gray">Administrador del cliente (C-ADM)</span><span class="pill ok">Cliente</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha B05</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> el cliente ve cu&#225;ntos formularios le faltan, el vencimiento y el avance.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h3/1">H3 &middot; paso 1</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: C01, H01</span></div>
+    <ol class="steps">
+      <li><p>Al entrar, el portal muestra <b>Le faltan N formularios</b> y cada formulario con su avance y estado. Pulse uno para diligenciarlo.</p>
+        <figure class="cap" data-cap="h3-01">
+          <ul class="leg">
+            <li data-n="1">Cu&#225;nto le falta y de qu&#233; encargo.</li>
+            <li data-n="2">Formulario F1 con su avance.</li>
+          </ul>
+        </figure></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> La invitaci&#243;n con vigencia de 72 horas, el doble factor (MFA) y la autorizaci&#243;n de tratamiento de datos no se simulan (E3).</div>
+  </article>
+
+<article class="cu" id="cu-11" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-11</span><div><h3>Invitar a un colaborador externo con vencimiento</h3>
+      <div class="cu-meta"><span class="pill gray">Gerente (T-GER)</span><span class="pill blue">Firma</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha B06</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> sin fecha de vencimiento la invitaci&#243;n no se guarda; con fecha se env&#237;a (simulado).</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h4/9">H4 &middot; paso 9</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: C05</span></div>
+    <ol class="steps">
+      <li><p>En la ficha, pesta&#241;a Formularios, pulse <span class="k">Invitar externo</span>, escriba el correo y guarde sin fecha: el sistema lo impide (RN-PT-98).</p>
+        <figure class="cap" data-cap="h4-09">
+          <ul class="leg">
+            <li data-n="1">Correo del invitado.</li>
+            <li data-n="2">Guardar.</li>
+            <li data-n="3">Vencimiento obligatorio.</li>
+          </ul>
+        </figure></li>
+      <li><p>Escriba la fecha de vencimiento y guarde.</p>
+        <figure class="cap" data-cap="h4-10">
+          <ul class="leg">
+            <li data-n="1">Fecha de vencimiento.</li>
+            <li data-n="2">Guardar.</li>
+          </ul>
+        </figure></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> En la maqueta invita la firma. Que el administrador del cliente invite a sus colaboradores y les asigne secciones queda por construir (E4).</div>
+  </article>
+
+<article class="cu" id="cu-12" data-equipo="cliente">
+    <div class="cu-head"><span class="cu-id">CU-12</span><div><h3>El cliente solo ve lo suyo</h3>
+      <div class="cu-meta"><span class="pill gray">Administrador del cliente (C-ADM)</span><span class="pill ok">Cliente</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha B07</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> un encargo visible, tres pesta&#241;as, ninguna compuerta ni borrador de la firma.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h3/5">H3 &middot; paso 5</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: H01</span></div>
+    <ol class="steps">
+      <li><p>Abra el encargo desde el portal. La ficha del cliente solo tiene Resumen, Formularios y Flujos (RN-PT-95).</p>
+        <figure class="cap" data-cap="h3-05">
+          <ul class="leg">
+            <li data-n="1">Solo tres pesta&#241;as.</li>
+            <li data-n="2">Sus obligaciones y vencimientos.</li>
+          </ul>
+        </figure></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> Intentar abrir por URL un archivo de otro cliente es una prueba de seguridad que se har&#225; en desarrollo; la maqueta no maneja archivos reales (E5).</div>
+  </article>
+
+<article class="cu" id="cu-13" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-13</span><div><h3>Autogesti&#243;n: la empresa se gestiona a s&#237; misma</h3>
+      <div class="cu-meta"><span class="pill gray">Gerente (T-GER)</span><span class="pill blue">Firma</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha -</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> en modo Mi empresa solo se ven las entidades del propio grupo.</div>
+    <div class="cu-sim"><span>Caso autom&aacute;tico de la maqueta: A04</span></div>
+    <ol class="steps">
+      <li><p>Arriba, cambie de <span class="k">Firma</span> a <span class="k">Mi empresa</span>. La grilla deja solo las entidades del grupo y Clientes pasa a llamarse Entidades del grupo.</p>
+        <figure class="cap" data-cap="s04-mi-empresa">
+          <ul class="leg">
+            <li data-n="1">Modo Mi empresa.</li>
+            <li data-n="2">Solo las entidades propias.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+<article class="cu" id="cu-14" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-14</span><div><h3>La grilla de encargos con todo su poder</h3>
+      <div class="cu-meta"><span class="pill gray">Socio (T-SOC)</span><span class="pill blue">Firma</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha -</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> filtros guardados, agrupaci&#243;n con subtotales, filas marcadas e indicadores que filtran.</div>
+    <div class="cu-sim"><span>Caso autom&aacute;tico de la maqueta: A05, H02</span></div>
+    <ol class="steps">
+      <li><p>Abra <span class="k">Guardados</span> y aplique <b>Rojos y amarillos</b>; agrupe por etapa y marque una fila con clic derecho.</p>
+        <figure class="cap" data-cap="s03-grilla">
+          <ul class="leg">
+            <li data-n="1">Filtros guardados del equipo.</li>
+            <li data-n="2">Agrupar.</li>
+            <li data-n="3">Fila marcada en rojo.</li>
+            <li data-n="4">Conteo y totales.</li>
+          </ul>
+        </figure></li>
+      <li><p>Pulse un indicador (por ejemplo <b>Sem&#225;foro rojo</b>) para filtrar la grilla.</p>
+        <figure class="cap" data-cap="h8-06">
+          <ul class="leg">
+            <li data-n="1">Indicador Sem&#225;foro rojo.</li>
+            <li data-n="2">Encargo en riesgo.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+</section>
+
+<section class="block" id="seccion-c">
+  <h2>C. Formularios del cliente <small style="font-weight:500;color:#6b7280">(Ola 2)</small></h2>
+
+<article class="cu" id="cu-15" data-equipo="cliente">
+    <div class="cu-head"><span class="cu-id">CU-15</span><div><h3>Diligenciar el F1 y enviarlo</h3>
+      <div class="cu-meta"><span class="pill gray">Administrador del cliente (C-ADM)</span><span class="pill ok">Cliente</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha C01</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> F1 Enviado; los errores se se&#241;alan al escribir.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h3/2">H3 &middot; paso 2</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: C01</span></div>
+    <ol class="steps">
+      <li><p>Escriba los datos. Un DV que no corresponde se marca en rojo al instante.</p>
+        <figure class="cap" data-cap="h3-02">
+          <ul class="leg">
+            <li data-n="1">DV digitado.</li>
+            <li data-n="2">Mensaje junto al campo.</li>
+          </ul>
+        </figure></li>
+      <li><p>Corrija, adjunte los soportes (carga simulada) y pulse <span class="k">Enviar a la firma</span>.</p>
+        <figure class="cap" data-cap="h3-03">
+          <ul class="leg">
+            <li data-n="1">DV corregido.</li>
+            <li data-n="2">Organigrama adjunto (simulado).</li>
+            <li data-n="3">Enviar a la firma.</li>
+          </ul>
+        </figure></li>
+      <li><p>El F1 queda <b>Enviado</b> y el portal actualiza lo que falta.</p>
+        <figure class="cap" data-cap="h3-04">
+          <ul class="leg">
+            <li data-n="1">F1 Enviado.</li>
+            <li data-n="2">Lo que falta.</li>
+          </ul>
+        </figure></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> El autoguardado y la declaraci&#243;n de veracidad al enviar no est&#225;n en la maqueta (E6).</div>
+  </article>
+
+<article class="cu" id="cu-16" data-equipo="cliente">
+    <div class="cu-head"><span class="cu-id">CU-16</span><div><h3>Descargar el F2 como plantilla, diligenciarlo fuera de l&#237;nea y recargarlo</h3>
+      <div class="cu-meta"><span class="pill gray">Colaborador del cliente (C-COL)</span><span class="pill ok">Cliente</span><span class="pill warn">SOLO TEXTO</span><span class="pill gray">Ficha C02</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> resumen de lo le&#237;do antes de confirmar.</div>
+    <div class="note blue" style="margin-top:10px"><b>Por qu&#233; no se simula:</b> La maqueta solo simula adjuntar la matriz. Falta definir la plantilla Excel y el resumen previo a confirmar (E7).</div>
+  </article>
+
+<article class="cu" id="cu-17" data-equipo="cliente">
+    <div class="cu-head"><span class="cu-id">CU-17</span><div><h3>Cargar estados financieros grandes y un Excel con residuos</h3>
+      <div class="cu-meta"><span class="pill gray">Colaborador del cliente (C-COL)</span><span class="pill ok">Cliente</span><span class="pill warn">SOLO TEXTO</span><span class="pill gray">Ficha C03</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> evidencia RI-nn con huella SHA-256; alerta por hojas de otra empresa y v&#237;nculos externos.</div>
+    <div class="note blue" style="margin-top:10px"><b>Por qu&#233; no se simula:</b> Requiere carga real de archivos, antimalware, huella y detector de residuos; no se simula (E17).</div>
+  </article>
+
+<article class="cu" id="cu-18" data-equipo="cliente">
+    <div class="cu-head"><span class="cu-id">CU-18</span><div><h3>Declarar una brecha (un anexo que no existe)</h3>
+      <div class="cu-meta"><span class="pill gray">Administrador del cliente (C-ADM)</span><span class="pill ok">Cliente</span><span class="pill warn">SOLO TEXTO</span><span class="pill gray">Ficha C04</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> estado Brecha declarada con motivo; cuenta para C-ARR.</div>
+    <div class="note blue" style="margin-top:10px"><b>Por qu&#233; no se simula:</b> La maqueta no tiene el estado Brecha declarada ni su efecto en la compuerta C-ARR (E8).</div>
+  </article>
+
+<article class="cu" id="cu-19" data-equipo="firma cliente">
+    <div class="cu-head"><span class="cu-id">CU-19</span><div><h3>Devolver un formulario con observaci&#243;n</h3>
+      <div class="cu-meta"><span class="pill gray">Gerente (T-GER)</span><span class="pill blue">Firma</span><span class="pill ok">Cliente</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha C05</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> el formulario queda Devuelto y el cliente ve la observaci&#243;n en su portal.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h4/1">H4 &middot; paso 1</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: C02</span></div>
+    <ol class="steps">
+      <li><p>En la ficha, pesta&#241;a <b>Formularios</b>, abra el formulario enviado.</p>
+        <figure class="cap" data-cap="h4-01">
+          <ul class="leg">
+            <li data-n="1">Pesta&#241;a Formularios.</li>
+            <li data-n="2">F2 enviado por el cliente.</li>
+          </ul>
+        </figure></li>
+      <li><p>Pulse <span class="k">Devolver</span>, escriba qu&#233; falta y acepte.</p>
+        <figure class="cap" data-cap="h4-02">
+          <ul class="leg">
+            <li data-n="1">Observaci&#243;n.</li>
+            <li data-n="2">Aceptar.</li>
+          </ul>
+        </figure></li>
+      <li><p>El cliente ve el F2 <b>Devuelto</b> con la observaci&#243;n.</p>
+        <figure class="cap" data-cap="h4-03">
+          <ul class="leg">
+            <li data-n="1">F2 Devuelto con la observaci&#243;n.</li>
+          </ul>
+        </figure></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> La observaci&#243;n es por formulario; por campo, como pide la ficha, queda por construir (E9).</div>
+  </article>
+
+<article class="cu" id="cu-20" data-equipo="cliente">
+    <div class="cu-head"><span class="cu-id">CU-20</span><div><h3>Tasa con error de escala en el F2 (RN-PT-51)</h3>
+      <div class="cu-meta"><span class="pill gray">Administrador del cliente (C-ADM)</span><span class="pill ok">Cliente</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha -</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> el campo se marca y no deja enviar; con 6,8 se env&#237;a.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h4/4">H4 &middot; paso 4</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: C03</span></div>
+    <ol class="steps">
+      <li><p>Adjunte la matriz y los contratos y escriba la tasa. Una tasa de 6800 % se marca como posible error de escala x1.000.</p>
+        <figure class="cap" data-cap="h4-04">
+          <ul class="leg">
+            <li data-n="1">Matriz adjunta (simulado).</li>
+            <li data-n="2">Tasa de referencia.</li>
+            <li data-n="3">Alerta de escala.</li>
+          </ul>
+        </figure></li>
+      <li><p>Corrija la tasa y pulse <span class="k">Enviar a la firma</span>.</p>
+        <figure class="cap" data-cap="h4-05">
+          <ul class="leg">
+            <li data-n="1">Tasa corregida.</li>
+            <li data-n="2">Enviar a la firma.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+<article class="cu" id="cu-21" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-21</span><div><h3>El tablero no deja avanzar sin insumos completos</h3>
+      <div class="cu-meta"><span class="pill gray">Gerente (T-GER)</span><span class="pill blue">Firma</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha C06</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> movimiento rechazado con el motivo (RN-PT-40) y registrado en la bit&#225;cora.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h4/6">H4 &middot; paso 6</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: F03</span></div>
+    <ol class="steps">
+      <li><p>En el <span class="k">Tablero PT</span> arrastre una tarjeta a una columna posterior. Si el cliente no ha enviado todo, el tablero la devuelve y dice por qu&#233;.</p>
+        <figure class="cap" data-cap="h4-06">
+          <ul class="leg">
+            <li data-n="1">Tarjeta IL de EMPRESA DEMO.</li>
+            <li data-n="2">Columna An&#225;lisis (compuerta C-ARR antes).</li>
+            <li data-n="3">Motivo del bloqueo.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+<article class="cu" id="cu-22" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-22</span><div><h3>Aceptar los formularios y pasar la compuerta C-ARR</h3>
+      <div class="cu-meta"><span class="pill gray">Gerente (T-GER)</span><span class="pill blue">Firma</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha C07</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> C-ARR en verde y el encargo en Validaci&#243;n.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h4/7">H4 &middot; paso 7</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: C04</span></div>
+    <ol class="steps">
+      <li><p>Abra cada formulario enviado y pulse <span class="k">Aceptar</span>.</p>
+        <figure class="cap" data-cap="h4-07">
+          <ul class="leg">
+            <li data-n="1">Aceptar.</li>
+          </ul>
+        </figure></li>
+      <li><p>Con los cuatro aceptados, C-ARR queda en verde en el panel del encargo.</p>
+        <figure class="cap" data-cap="h4-08">
+          <ul class="leg">
+            <li data-n="1">Compuerta C-ARR en verde.</li>
+            <li data-n="2">Confirmaci&#243;n.</li>
+          </ul>
+        </figure></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> En la ficha C-ARR la aprueba el socio; en la maqueta pasa sola al aceptar los cuatro formularios (E10).</div>
+  </article>
+
+</section>
+
+<section class="block" id="seccion-d">
+  <h2>D. Matriz de operaciones y declaraci&#243;n informativa <small style="font-weight:500;color:#6b7280">(Ola 3)</small></h2>
+
+<article class="cu" id="cu-23" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-23</span><div><h3>Matriz de operaciones con validaciones</h3>
+      <div class="cu-meta"><span class="pill gray">Documentador (T-DOC)</span><span class="pill blue">Firma</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha D01</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> cada hallazgo con su regla: vinculado sin Tax ID, descuadre contra estados financieros.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h5/1">H5 &middot; paso 1</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: D02</span></div>
+    <ol class="steps">
+      <li><p>En la pesta&#241;a <b>Matriz de operaciones</b> vea las validaciones V1 (estructura), V2 (cuadre con EEFF) y las reglas del formato 1125. Pulse <span class="k">Importar Excel</span> para cargar la matriz (simulado).</p>
+        <figure class="cap" data-cap="h5-01">
+          <ul class="leg">
+            <li data-n="1">Validaciones con su regla y severidad.</li>
+            <li data-n="2">Importar Excel (simulado).</li>
+          </ul>
+        </figure></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> La validaci&#243;n V3 y la referencia exacta a la celda del Excel quedan para desarrollo.</div>
+  </article>
+
+<article class="cu" id="cu-24" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-24</span><div><h3>Detectar una tasa con error de escala en la matriz</h3>
+      <div class="cu-meta"><span class="pill gray">Sistema</span><span class="pill blue">Firma</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha D02</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> alerta RN-PT-51 en la fila del pr&#233;stamo; corregida, desaparece.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h5/2">H5 &middot; paso 2</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: D01</span></div>
+    <ol class="steps">
+      <li><p>Tras importar, una tasa de 720 % se se&#241;ala como error de escala.</p>
+        <figure class="cap" data-cap="h5-02">
+          <ul class="leg">
+            <li data-n="1">Tasa importada.</li>
+            <li data-n="2">Alerta RN-PT-51.</li>
+          </ul>
+        </figure></li>
+      <li><p>Corrija la tasa en la celda: la alerta desaparece.</p>
+        <figure class="cap" data-cap="h5-03">
+          <ul class="leg">
+            <li data-n="1">Tasa corregida.</li>
+            <li data-n="2">Validaciones sin la alerta.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+<article class="cu" id="cu-25" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-25</span><div><h3>Sujeci&#243;n por tipo de operaci&#243;n (pr&#233;stamos por el principal)</h3>
+      <div class="cu-meta"><span class="pill gray">Sistema</span><span class="pill blue">Firma</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha D03</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> los tipos a documentar en el informe local quedan marcados.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h5/4">H5 &middot; paso 4</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: B02</span></div>
+    <ol class="steps">
+      <li><p>En la matriz, el pr&#233;stamo tiene intereses y principal. Escriba el principal.</p>
+        <figure class="cap" data-cap="h5-04">
+          <ul class="leg">
+            <li data-n="1">Principal del pr&#233;stamo.</li>
+          </ul>
+        </figure></li>
+      <li><p>En el Resumen, la tabla de sujeci&#243;n mide los pr&#233;stamos (tipos 13 y 42) por el principal.</p>
+        <figure class="cap" data-cap="h5-05">
+          <ul class="leg">
+            <li data-n="1">Tipo 42: se documenta en el informe local.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+<article class="cu" id="cu-26" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-26</span><div><h3>Generar el paquete de soporte de la declaraci&#243;n (formato 1125)</h3>
+      <div class="cu-meta"><span class="pill gray">Documentador (T-DOC)</span><span class="pill blue">Firma</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha D04</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> con errores A en la matriz no se genera; sin errores se genera (simulado).</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h5/6">H5 &middot; paso 6</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: D02</span></div>
+    <ol class="steps">
+      <li><p>Pulse <span class="k">Paquete 1125</span>. Si hay errores A (aqu&#237;, un vinculado sin Tax ID) no se genera.</p>
+        <figure class="cap" data-cap="h5-06">
+          <ul class="leg">
+            <li data-n="1">Paquete 1125.</li>
+            <li data-n="2">Motivo del bloqueo.</li>
+          </ul>
+        </figure></li>
+      <li><p>En <b>Vinculados</b> complete el Tax ID y vuelva a pulsar <span class="k">Paquete 1125</span>.</p>
+        <figure class="cap" data-cap="h5-07">
+          <ul class="leg">
+            <li data-n="1">Tax ID.</li>
+            <li data-n="2">Paquete 1125.</li>
+          </ul>
+        </figure></li>
+      <li><p>La bit&#225;cora registra el paquete generado.</p>
+        <figure class="cap" data-cap="h5-08">
+          <ul class="leg">
+            <li data-n="1">Registro en la bit&#225;cora.</li>
+            <li data-n="2">Confirmaci&#243;n (simulado).</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+<article class="cu" id="cu-27" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-27</span><div><h3>Generar el XML del formato 1125</h3>
+      <div class="cu-meta"><span class="pill gray">Gerente (T-GER)</span><span class="pill blue">Firma</span><span class="pill warn">SOLO TEXTO</span><span class="pill gray">Ficha D05</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> archivo XML de ejemplo; nunca se presenta.</div>
+    <div class="note blue" style="margin-top:10px"><b>Por qu&#233; no se simula:</b> Depende de la decisi&#243;n D-PT-03; la maqueta no genera archivos (E14).</div>
+  </article>
+
+</section>
+
+<section class="block" id="seccion-e">
+  <h2>E. An&#225;lisis econ&#243;mico <small style="font-weight:500;color:#6b7280">(Ola 4)</small></h2>
+
+<article class="cu" id="cu-28" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-28</span><div><h3>Justificar el m&#233;todo (F-C3)</h3>
+      <div class="cu-meta"><span class="pill gray">Documentador (T-DOC)</span><span class="pill blue">Firma</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha E01</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> sin justificaci&#243;n con los cuatro criterios C-EXT no pasa (RN-PT-61).</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h6/5">H6 &middot; paso 5</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: E03</span></div>
+    <ol class="steps">
+      <li><p>En <b>An&#225;lisis econ&#243;mico</b> escriba la justificaci&#243;n del m&#233;todo con los cuatro criterios. La compuerta C-EXT pasa a verde.</p>
+        <figure class="cap" data-cap="h6-05">
+          <ul class="leg">
+            <li data-n="1">Justificaci&#243;n del m&#233;todo.</li>
+            <li data-n="2">Compuerta C-EXT.</li>
+          </ul>
+        </figure></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> El descarte expl&#237;cito de los dem&#225;s m&#233;todos y el resto del F-C3 quedan para desarrollo.</div>
+  </article>
+
+<article class="cu" id="cu-29" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-29</span><div><h3>Comparables con fuente y fecha; rechazar con motivo</h3>
+      <div class="cu-meta"><span class="pill gray">Documentador (T-DOC)</span><span class="pill blue">Firma</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha E02</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> lista de aceptados y rechazados; un comparable sin fuente bloquea C-EXT (RN-PT-65).</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h6/1">H6 &middot; paso 1</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: E02, E03</span></div>
+    <ol class="steps">
+      <li><p>Vea los comparables con su fuente, fecha de consulta e indicador.</p>
+        <figure class="cap" data-cap="h6-01">
+          <ul class="leg">
+            <li data-n="1">Comparables con fuente y fecha.</li>
+            <li data-n="2">Justificaci&#243;n del m&#233;todo.</li>
+          </ul>
+        </figure></li>
+      <li><p>Pulse rechazar en un comparable y escriba el motivo.</p>
+        <figure class="cap" data-cap="h6-03">
+          <ul class="leg">
+            <li data-n="1">Motivo del rechazo.</li>
+            <li data-n="2">Aceptar.</li>
+          </ul>
+        </figure></li>
+      <li><p>Un comparable agregado sin fuente ni fecha vuelve a bloquear C-EXT.</p>
+        <figure class="cap" data-cap="h6-06">
+          <ul class="leg">
+            <li data-n="1">Agregar comparable.</li>
+            <li data-n="2">C-EXT bloqueada.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+<article class="cu" id="cu-30" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-30</span><div><h3>Calcular el rango intercuartil paso a paso</h3>
+      <div class="cu-meta"><span class="pill gray">Sistema</span><span class="pill blue">Firma</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha E03</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> Q1 4,30; mediana 7,15; Q3 9,45 (c&#225;lculo literal del DUR, no el CUARTIL de Excel).</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h6/2">H6 &middot; paso 2</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: E01</span></div>
+    <ol class="steps">
+      <li><p>El rango se muestra en una l&#237;nea con los valores y los pasos del DUR 1.2.2.2.4.5.</p>
+        <figure class="cap" data-cap="h6-02">
+          <ul class="leg">
+            <li data-n="1">Rango y pasos del c&#225;lculo.</li>
+            <li data-n="2">Ajuste (ver CU-31).</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+<article class="cu" id="cu-31" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-31</span><div><h3>Parte analizada fuera del rango: ajuste a la mediana</h3>
+      <div class="cu-meta"><span class="pill gray">Sistema</span><span class="pill blue">Firma</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha E04</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> ajuste calculado hacia la mediana, para la casilla 86.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h6/4">H6 &middot; paso 4</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: E01, E02</span></div>
+    <ol class="steps">
+      <li><p>Si la parte analizada queda fuera del rango, el sistema calcula el ajuste a la mediana. Al rechazar un comparable se recalcula todo.</p>
+        <figure class="cap" data-cap="h6-04">
+          <ul class="leg">
+            <li data-n="1">Rango con 9 comparables.</li>
+            <li data-n="2">Ajuste recalculado.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+<article class="cu" id="cu-32" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-32</span><div><h3>Cambio en el rango: entregables desactualizados</h3>
+      <div class="cu-meta"><span class="pill gray">Documentador (T-DOC)</span><span class="pill blue">Firma</span><span class="pill warn">SOLO TEXTO</span><span class="pill gray">Ficha E05</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> cap&#237;tulos 3 y 4, resumen y paquete DI quedan Desactualizados.</div>
+    <div class="note blue" style="margin-top:10px"><b>Por qu&#233; no se simula:</b> La maqueta recalcula el rango y el ajuste, pero no tiene entregables que marcar como desactualizados (E15).</div>
+  </article>
+
+</section>
+
+<section class="block" id="seccion-f">
+  <h2>F. Biblioteca metodol&#243;gica y documento <small style="font-weight:500;color:#6b7280">(Ola 5)</small></h2>
+
+<article class="cu" id="cu-33" data-equipo="config">
+    <div class="cu-head"><span class="cu-id">CU-33</span><div><h3>Crear un subt&#237;tulo nuevo en la biblioteca metodol&#243;gica</h3>
+      <div class="cu-meta"><span class="pill gray">Metodolog&#237;a (T-MET)</span><span class="pill violet">Configuraci&#243;n</span><span class="pill warn">SOLO TEXTO</span><span class="pill gray">Ficha F01</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> aparece en encargos nuevos, no en los activos.</div>
+    <div class="note blue" style="margin-top:10px"><b>Por qu&#233; no se simula:</b> La biblioteca metodol&#243;gica y la construcci&#243;n del documento (ola 5) no est&#225;n en la maqueta (E13).</div>
+  </article>
+
+<article class="cu" id="cu-34" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-34</span><div><h3>Abrir un nodo del documento con su protocolo e insumos</h3>
+      <div class="cu-meta"><span class="pill gray">Documentador (T-DOC)</span><span class="pill blue">Firma</span><span class="pill warn">SOLO TEXTO</span><span class="pill gray">Ficha F02</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> panel con protocolo, insumos, plantilla y normas.</div>
+    <div class="note blue" style="margin-top:10px"><b>Por qu&#233; no se simula:</b> La biblioteca metodol&#243;gica y la construcci&#243;n del documento (ola 5) no est&#225;n en la maqueta (E13).</div>
+  </article>
+
+<article class="cu" id="cu-35" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-35</span><div><h3>Generar un borrador del nodo con IA (simulado)</h3>
+      <div class="cu-meta"><span class="pill gray">Sistema</span><span class="pill blue">Firma</span><span class="pill warn">SOLO TEXTO</span><span class="pill gray">Ficha F03</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> borrador con marca de validaci&#243;n donde falta fuente.</div>
+    <div class="note blue" style="margin-top:10px"><b>Por qu&#233; no se simula:</b> La biblioteca metodol&#243;gica y la construcci&#243;n del documento (ola 5) no est&#225;n en la maqueta (E13).</div>
+  </article>
+
+<article class="cu" id="cu-36" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-36</span><div><h3>Aceptar el borrador y aprobar el nodo</h3>
+      <div class="cu-meta"><span class="pill gray">Documentador (T-DOC)</span><span class="pill blue">Firma</span><span class="pill warn">SOLO TEXTO</span><span class="pill gray">Ficha F04</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> nodo Aprobado; el avance del documento sube por peso.</div>
+    <div class="note blue" style="margin-top:10px"><b>Por qu&#233; no se simula:</b> La biblioteca metodol&#243;gica y la construcci&#243;n del documento (ola 5) no est&#225;n en la maqueta (E13).</div>
+  </article>
+
+<article class="cu" id="cu-37" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-37</span><div><h3>Verificaci&#243;n cruzada y cotejo informe local contra declaraci&#243;n</h3>
+      <div class="cu-meta"><span class="pill gray">Sistema</span><span class="pill blue">Firma</span><span class="pill warn">SOLO TEXTO</span><span class="pill gray">Ficha F05</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> hallazgo de severidad A si el m&#233;todo difiere.</div>
+    <div class="note blue" style="margin-top:10px"><b>Por qu&#233; no se simula:</b> La biblioteca metodol&#243;gica y la construcci&#243;n del documento (ola 5) no est&#225;n en la maqueta (E13).</div>
+  </article>
+
+<article class="cu" id="cu-38" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-38</span><div><h3>Detector de residuos en el texto</h3>
+      <div class="cu-meta"><span class="pill gray">Sistema</span><span class="pill blue">Firma</span><span class="pill warn">SOLO TEXTO</span><span class="pill gray">Ficha F06</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> un c&#243;digo interno olvidado bloquea el paso a C-EMI.</div>
+    <div class="note blue" style="margin-top:10px"><b>Por qu&#233; no se simula:</b> La biblioteca metodol&#243;gica y la construcci&#243;n del documento (ola 5) no est&#225;n en la maqueta (E13).</div>
+  </article>
+
+</section>
+
+<section class="block" id="seccion-g">
+  <h2>G. Calidad y emisi&#243;n <small style="font-weight:500;color:#6b7280">(Ola 6)</small></h2>
+
+<article class="cu" id="cu-39" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-39</span><div><h3>Registrar un hallazgo: sin evidencia RI-nn no se guarda</h3>
+      <div class="cu-meta"><span class="pill gray">Calidad (T-QA)</span><span class="pill blue">Firma</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha G01</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> sin RI-nn se rechaza (RN-PT-91); con evidencia se guarda.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h7/1">H7 &middot; paso 1</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: G01</span></div>
+    <ol class="steps">
+      <li><p>En la ficha pulse <span class="k">Nuevo hallazgo</span>.</p>
+        <figure class="cap" data-cap="h7-01">
+          <ul class="leg">
+            <li data-n="1">Panel del encargo con compuertas y sem&#225;foro.</li>
+            <li data-n="2">Nuevo hallazgo.</li>
+          </ul>
+        </figure></li>
+      <li><p>Describa el hallazgo y guarde sin evidencia: el sistema lo impide.</p>
+        <figure class="cap" data-cap="h7-02">
+          <ul class="leg">
+            <li data-n="1">Descripci&#243;n.</li>
+            <li data-n="2">Guardar.</li>
+            <li data-n="3">Falta la evidencia RI-nn.</li>
+          </ul>
+        </figure></li>
+      <li><p>Elija la severidad y la evidencia y guarde.</p>
+        <figure class="cap" data-cap="h7-03">
+          <ul class="leg">
+            <li data-n="1">Severidad.</li>
+            <li data-n="2">Evidencia RI-07.</li>
+            <li data-n="3">Guardar.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+<article class="cu" id="cu-40" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-40</span><div><h3>Hallazgos y sem&#225;foro del encargo</h3>
+      <div class="cu-meta"><span class="pill gray">Sistema</span><span class="pill blue">Firma</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha G02</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> un hallazgo A abierto pone el sem&#225;foro en rojo (RN-PT-92); al cerrarlo, vuelve.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h7/4">H7 &middot; paso 4</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: G01, H02</span></div>
+    <ol class="steps">
+      <li><p>Con un hallazgo A abierto el sem&#225;foro del encargo pasa a rojo.</p>
+        <figure class="cap" data-cap="h7-04">
+          <ul class="leg">
+            <li data-n="1">Sem&#225;foro en rojo.</li>
+            <li data-n="2">Confirmaci&#243;n.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+<article class="cu" id="cu-41" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-41</span><div><h3>El documentador no puede aprobar la emisi&#243;n</h3>
+      <div class="cu-meta"><span class="pill gray">Documentador (T-DOC)</span><span class="pill blue">Firma</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha G03</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> bloqueado por segregaci&#243;n: solo el socio aprueba C-EMI.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h7/5">H7 &middot; paso 5</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: G02</span></div>
+    <ol class="steps">
+      <li><p>Pulse <span class="k">Aprobar emisi&#243;n (C-EMI)</span> con un usuario que no es socio: el sistema lo rechaza.</p>
+        <figure class="cap" data-cap="h7-05">
+          <ul class="leg">
+            <li data-n="1">Aprobar emisi&#243;n.</li>
+            <li data-n="2">Mensaje: solo el socio.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+<article class="cu" id="cu-42" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-42</span><div><h3>El socio aprueba la emisi&#243;n (C-EMI)</h3>
+      <div class="cu-meta"><span class="pill gray">Socio (T-SOC)</span><span class="pill blue">Firma</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha G04</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> con un hallazgo A abierto no se aprueba; cerrado y con el m&#233;todo justificado, s&#237;.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h7/6">H7 &middot; paso 6</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: G02, G03</span></div>
+    <ol class="steps">
+      <li><p>Como socio pulse <span class="k">Aprobar emisi&#243;n (C-EMI)</span>: si hay un hallazgo A abierto, la compuerta lo dice.</p>
+        <figure class="cap" data-cap="h7-06">
+          <ul class="leg">
+            <li data-n="1">Aprobar emisi&#243;n.</li>
+            <li data-n="2">Compuerta C-EMI con el motivo.</li>
+            <li data-n="3">Mensaje.</li>
+          </ul>
+        </figure></li>
+      <li><p>Cierre el hallazgo corregido y complete la justificaci&#243;n del m&#233;todo.</p>
+        <figure class="cap" data-cap="h7-07">
+          <ul class="leg">
+            <li data-n="1">Justificaci&#243;n del m&#233;todo.</li>
+            <li data-n="2">C-EXT en verde.</li>
+            <li data-n="3">Aprobar emisi&#243;n.</li>
+          </ul>
+        </figure></li>
+      <li><p>La emisi&#243;n queda aprobada por el socio, con fecha.</p>
+        <figure class="cap" data-cap="h7-08">
+          <ul class="leg">
+            <li data-n="1">C-EMI aprobada.</li>
+            <li data-n="2">Confirmaci&#243;n.</li>
+          </ul>
+        </figure></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> La versi&#243;n publicada inmutable con huella SHA-256 no se simula (E11).</div>
+  </article>
+
+<article class="cu" id="cu-43" data-equipo="cliente">
+    <div class="cu-head"><span class="cu-id">CU-43</span><div><h3>El cliente descarga los productos</h3>
+      <div class="cu-meta"><span class="pill gray">Administrador del cliente (C-ADM)</span><span class="pill ok">Cliente</span><span class="pill warn">SOLO TEXTO</span><span class="pill gray">Ficha G05</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> enlace de 15 minutos; la descarga queda en la bit&#225;cora.</div>
+    <div class="note blue" style="margin-top:10px"><b>Por qu&#233; no se simula:</b> La maqueta no publica archivos ni genera enlaces de descarga (E11).</div>
+  </article>
+
+</section>
+
+<section class="block" id="seccion-h">
+  <h2>H. Presentaci&#243;n, seguimiento y flujos programados <small style="font-weight:500;color:#6b7280">(Ola 7)</small></h2>
+
+<article class="cu" id="cu-44" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-44</span><div><h3>Estado por obligaci&#243;n y acuses</h3>
+      <div class="cu-meta"><span class="pill gray">Socio (T-SOC)</span><span class="pill blue">Firma</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha H01</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> DI, IL e IM Presentadas y pa&#237;s por pa&#237;s Notificado, cada una con su acuse (simulado).</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h8/1">H8 &middot; paso 1</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: G03</span></div>
+    <ol class="steps">
+      <li><p>Con la emisi&#243;n aprobada pulse <span class="k">Presentar (simulado)</span>. ECOREX no presenta ante la DIAN: registra lo presentado.</p>
+        <figure class="cap" data-cap="h8-01">
+          <ul class="leg">
+            <li data-n="1">Presentar (simulado).</li>
+          </ul>
+        </figure></li>
+      <li><p>El panel muestra cada obligaci&#243;n con su estado y acuse.</p>
+        <figure class="cap" data-cap="h8-02">
+          <ul class="leg">
+            <li data-n="1">Obligaciones con estado y acuse.</li>
+            <li data-n="2">Confirmaci&#243;n.</li>
+          </ul>
+        </figure></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> En la ficha los acuses los carga el cliente; en la maqueta los registra la firma (E12).</div>
+  </article>
+
+<article class="cu" id="cu-45" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-45</span><div><h3>Calcular la exposici&#243;n por presentar tarde</h3>
+      <div class="cu-meta"><span class="pill gray">Socio (T-SOC)</span><span class="pill blue">Firma</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha H02</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> sanci&#243;n con base, tarifa, tope que limit&#243;, reducci&#243;n y norma.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h8/5">H8 &middot; paso 5</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: G04</span></div>
+    <ol class="steps">
+      <li><p>En la pesta&#241;a <b>Sanciones</b> elija la conducta, escriba los d&#237;as de retraso y active la reducci&#243;n si aplica.</p>
+        <figure class="cap" data-cap="h8-05">
+          <ul class="leg">
+            <li data-n="1">D&#237;as de retraso.</li>
+            <li data-n="2">Reducci&#243;n del 50 %.</li>
+            <li data-n="3">C&#225;lculo con base, tope y norma (ET 260-11).</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+<article class="cu" id="cu-46" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-46</span><div><h3>Cartera: sem&#225;foros y vencimientos</h3>
+      <div class="cu-meta"><span class="pill gray">Socio (T-SOC)</span><span class="pill blue">Firma</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha H03</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> el encargo en riesgo se encuentra con un clic.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h8/6">H8 &middot; paso 6</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: H02, B03</span></div>
+    <ol class="steps">
+      <li><p>En la grilla, los indicadores resumen la cartera; <b>Sem&#225;foro rojo</b> deja solo los encargos en riesgo. El calendario (CU-05) muestra los vencimientos del mes.</p>
+        <figure class="cap" data-cap="h8-06">
+          <ul class="leg">
+            <li data-n="1">Indicador Sem&#225;foro rojo.</li>
+            <li data-n="2">Encargo en riesgo.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+<article class="cu" id="cu-47" data-equipo="config">
+    <div class="cu-head"><span class="cu-id">CU-47</span><div><h3>Bit&#225;cora de mejora continua</h3>
+      <div class="cu-meta"><span class="pill gray">Sistema</span><span class="pill violet">Configuraci&#243;n</span><span class="pill warn">SOLO TEXTO</span><span class="pill gray">Ficha H04</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> el mismo hallazgo en tres encargos genera una alerta y una propuesta de cambio de plantilla.</div>
+    <div class="note blue" style="margin-top:10px"><b>Por qu&#233; no se simula:</b> No est&#225; en la maqueta (E16).</div>
+  </article>
+
+<article class="cu" id="cu-48" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-48</span><div><h3>Programar los flujos y dejarlos correr</h3>
+      <div class="cu-meta"><span class="pill gray">Gerente (T-GER)</span><span class="pill blue">Firma</span><span class="pill violet">AMPLIADA</span><span class="pill gray">Ficha -</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> cada obligaci&#243;n dispara su flujo N d&#237;as antes del vencimiento y crea la tarjeta en el tablero.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h2/9">H2 &middot; paso 9</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: F01, F02</span></div>
+    <ol class="steps">
+      <li><p>En el <span class="k">Programador</span> abra una programaci&#243;n: cambie los d&#237;as antes y el responsable y vea los pasos del flujo con sus compuertas.</p>
+        <figure class="cap" data-cap="s05-programacion">
+          <ul class="leg">
+            <li data-n="1">D&#237;as antes del vencimiento.</li>
+            <li data-n="2">Responsable.</li>
+            <li data-n="3">Pasos del flujo (&#9670; = compuerta).</li>
+            <li data-n="4">Guardar.</li>
+          </ul>
+        </figure></li>
+      <li><p>La grilla del programador muestra cada flujo con su fecha de disparo. Pulse <span class="k">Correr worker</span> para simular el paso de diez d&#237;as.</p>
+        <figure class="cap" data-cap="h8-03">
+          <ul class="leg">
+            <li data-n="1">Programaciones con su fecha de disparo.</li>
+            <li data-n="2">Correr worker (simulado).</li>
+          </ul>
+        </figure></li>
+      <li><p>Los flujos que llegaron a su fecha se disparan y aparecen en el tablero.</p>
+        <figure class="cap" data-cap="h8-04">
+          <ul class="leg">
+            <li data-n="1">Tarjetas nuevas en Por iniciar.</li>
+            <li data-n="2">Fecha simulada.</li>
+            <li data-n="3">Resumen del worker.</li>
+          </ul>
+        </figure></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> Para este caso se agreg&#243; a la maqueta el bot&#243;n <b>Correr worker</b> en el Programador (AMPLIADA).</div>
+  </article>
+
+</section>
+
+<section class="block" id="matriz">
+  <h2>Matriz de resultados</h2>
+  <p class="lead">Variante &laquo;sin aplicaci&oacute;n&raquo;: no hay PASA ni FALLA. <b>MAQUETA</b> = el caso se recorre completo en la maqueta; <b>AMPLIADA</b> = se agreg&oacute; un control a la maqueta para cubrirlo; <b>SOLO TEXTO</b> = se describe pero no se simula. Detalle en <code>docs/precios-transferencias/RESULTADOS-CASOS.md</code>.</p>
+  <table class="mx">
+    <thead><tr><th>CU</th><th>Caso</th><th>Ficha</th><th>Caso autom&aacute;tico</th><th>Perfil</th><th>Estado</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#cu-01">01</a></td><td>Cargar los par&#225;metros del a&#241;o con su fuente</td><td>A01</td><td>A03</td><td><span class="pill violet">Configuraci&#243;n</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-02">02</a></td><td>Aprobar los par&#225;metros del a&#241;o</td><td>A02</td><td>A03</td><td><span class="pill violet">Configuraci&#243;n</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-03">03</a></td><td>Bloqueo por a&#241;o sin par&#225;metros aprobados (RN-PT-01)</td><td>A03</td><td>A02</td><td><span class="pill blue">Firma</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-04">04</a></td><td>Calcular la sujeci&#243;n de una entidad</td><td>A04</td><td>A01, B01, B04</td><td><span class="pill blue">Firma</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-05">05</a></td><td>Calcular el vencimiento por &#250;ltimo d&#237;gito del NIT</td><td>A05</td><td>B03</td><td><span class="pill blue">Firma</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-06">06</a></td><td>Registrar el cliente con NIT y DV validado</td><td>B01</td><td>A01</td><td><span class="pill blue">Firma</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-07">07</a></td><td>Registrar vinculados del exterior, uno en jurisdicci&#243;n no cooperante</td><td>B02</td><td>A01, B01</td><td><span class="pill blue">Firma</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-08">08</a></td><td>Crear el encargo</td><td>B03</td><td>A01</td><td><span class="pill blue">Firma</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-09">09</a></td><td>Activar el encargo y avisar al cliente</td><td>B04</td><td>-</td><td><span class="pill blue">Firma</span></td><td><span class="pill warn">SOLO TEXTO</span></td></tr>
+      <tr><td><a href="#cu-10">10</a></td><td>Primer ingreso del cliente: qu&#233; le falta</td><td>B05</td><td>C01, H01</td><td><span class="pill ok">Cliente</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-11">11</a></td><td>Invitar a un colaborador externo con vencimiento</td><td>B06</td><td>C05</td><td><span class="pill blue">Firma</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-12">12</a></td><td>El cliente solo ve lo suyo</td><td>B07</td><td>H01</td><td><span class="pill ok">Cliente</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-13">13</a></td><td>Autogesti&#243;n: la empresa se gestiona a s&#237; misma</td><td>-</td><td>A04</td><td><span class="pill blue">Firma</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-14">14</a></td><td>La grilla de encargos con todo su poder</td><td>-</td><td>A05, H02</td><td><span class="pill blue">Firma</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-15">15</a></td><td>Diligenciar el F1 y enviarlo</td><td>C01</td><td>C01</td><td><span class="pill ok">Cliente</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-16">16</a></td><td>Descargar el F2 como plantilla, diligenciarlo fuera de l&#237;nea y recargarlo</td><td>C02</td><td>-</td><td><span class="pill ok">Cliente</span></td><td><span class="pill warn">SOLO TEXTO</span></td></tr>
+      <tr><td><a href="#cu-17">17</a></td><td>Cargar estados financieros grandes y un Excel con residuos</td><td>C03</td><td>-</td><td><span class="pill ok">Cliente</span></td><td><span class="pill warn">SOLO TEXTO</span></td></tr>
+      <tr><td><a href="#cu-18">18</a></td><td>Declarar una brecha (un anexo que no existe)</td><td>C04</td><td>-</td><td><span class="pill ok">Cliente</span></td><td><span class="pill warn">SOLO TEXTO</span></td></tr>
+      <tr><td><a href="#cu-19">19</a></td><td>Devolver un formulario con observaci&#243;n</td><td>C05</td><td>C02</td><td><span class="pill blue">Firma</span><span class="pill ok">Cliente</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-20">20</a></td><td>Tasa con error de escala en el F2 (RN-PT-51)</td><td>-</td><td>C03</td><td><span class="pill ok">Cliente</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-21">21</a></td><td>El tablero no deja avanzar sin insumos completos</td><td>C06</td><td>F03</td><td><span class="pill blue">Firma</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-22">22</a></td><td>Aceptar los formularios y pasar la compuerta C-ARR</td><td>C07</td><td>C04</td><td><span class="pill blue">Firma</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-23">23</a></td><td>Matriz de operaciones con validaciones</td><td>D01</td><td>D02</td><td><span class="pill blue">Firma</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-24">24</a></td><td>Detectar una tasa con error de escala en la matriz</td><td>D02</td><td>D01</td><td><span class="pill blue">Firma</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-25">25</a></td><td>Sujeci&#243;n por tipo de operaci&#243;n (pr&#233;stamos por el principal)</td><td>D03</td><td>B02</td><td><span class="pill blue">Firma</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-26">26</a></td><td>Generar el paquete de soporte de la declaraci&#243;n (formato 1125)</td><td>D04</td><td>D02</td><td><span class="pill blue">Firma</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-27">27</a></td><td>Generar el XML del formato 1125</td><td>D05</td><td>-</td><td><span class="pill blue">Firma</span></td><td><span class="pill warn">SOLO TEXTO</span></td></tr>
+      <tr><td><a href="#cu-28">28</a></td><td>Justificar el m&#233;todo (F-C3)</td><td>E01</td><td>E03</td><td><span class="pill blue">Firma</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-29">29</a></td><td>Comparables con fuente y fecha; rechazar con motivo</td><td>E02</td><td>E02, E03</td><td><span class="pill blue">Firma</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-30">30</a></td><td>Calcular el rango intercuartil paso a paso</td><td>E03</td><td>E01</td><td><span class="pill blue">Firma</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-31">31</a></td><td>Parte analizada fuera del rango: ajuste a la mediana</td><td>E04</td><td>E01, E02</td><td><span class="pill blue">Firma</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-32">32</a></td><td>Cambio en el rango: entregables desactualizados</td><td>E05</td><td>-</td><td><span class="pill blue">Firma</span></td><td><span class="pill warn">SOLO TEXTO</span></td></tr>
+      <tr><td><a href="#cu-33">33</a></td><td>Crear un subt&#237;tulo nuevo en la biblioteca metodol&#243;gica</td><td>F01</td><td>-</td><td><span class="pill violet">Configuraci&#243;n</span></td><td><span class="pill warn">SOLO TEXTO</span></td></tr>
+      <tr><td><a href="#cu-34">34</a></td><td>Abrir un nodo del documento con su protocolo e insumos</td><td>F02</td><td>-</td><td><span class="pill blue">Firma</span></td><td><span class="pill warn">SOLO TEXTO</span></td></tr>
+      <tr><td><a href="#cu-35">35</a></td><td>Generar un borrador del nodo con IA (simulado)</td><td>F03</td><td>-</td><td><span class="pill blue">Firma</span></td><td><span class="pill warn">SOLO TEXTO</span></td></tr>
+      <tr><td><a href="#cu-36">36</a></td><td>Aceptar el borrador y aprobar el nodo</td><td>F04</td><td>-</td><td><span class="pill blue">Firma</span></td><td><span class="pill warn">SOLO TEXTO</span></td></tr>
+      <tr><td><a href="#cu-37">37</a></td><td>Verificaci&#243;n cruzada y cotejo informe local contra declaraci&#243;n</td><td>F05</td><td>-</td><td><span class="pill blue">Firma</span></td><td><span class="pill warn">SOLO TEXTO</span></td></tr>
+      <tr><td><a href="#cu-38">38</a></td><td>Detector de residuos en el texto</td><td>F06</td><td>-</td><td><span class="pill blue">Firma</span></td><td><span class="pill warn">SOLO TEXTO</span></td></tr>
+      <tr><td><a href="#cu-39">39</a></td><td>Registrar un hallazgo: sin evidencia RI-nn no se guarda</td><td>G01</td><td>G01</td><td><span class="pill blue">Firma</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-40">40</a></td><td>Hallazgos y sem&#225;foro del encargo</td><td>G02</td><td>G01, H02</td><td><span class="pill blue">Firma</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-41">41</a></td><td>El documentador no puede aprobar la emisi&#243;n</td><td>G03</td><td>G02</td><td><span class="pill blue">Firma</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-42">42</a></td><td>El socio aprueba la emisi&#243;n (C-EMI)</td><td>G04</td><td>G02, G03</td><td><span class="pill blue">Firma</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-43">43</a></td><td>El cliente descarga los productos</td><td>G05</td><td>-</td><td><span class="pill ok">Cliente</span></td><td><span class="pill warn">SOLO TEXTO</span></td></tr>
+      <tr><td><a href="#cu-44">44</a></td><td>Estado por obligaci&#243;n y acuses</td><td>H01</td><td>G03</td><td><span class="pill blue">Firma</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-45">45</a></td><td>Calcular la exposici&#243;n por presentar tarde</td><td>H02</td><td>G04</td><td><span class="pill blue">Firma</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-46">46</a></td><td>Cartera: sem&#225;foros y vencimientos</td><td>H03</td><td>H02, B03</td><td><span class="pill blue">Firma</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-47">47</a></td><td>Bit&#225;cora de mejora continua</td><td>H04</td><td>-</td><td><span class="pill violet">Configuraci&#243;n</span></td><td><span class="pill warn">SOLO TEXTO</span></td></tr>
+      <tr><td><a href="#cu-48">48</a></td><td>Programar los flujos y dejarlos correr</td><td>-</td><td>F01, F02</td><td><span class="pill blue">Firma</span></td><td><span class="pill violet">AMPLIADA</span></td></tr>
+    </tbody>
+  </table>
+  <p class="foot" style="border:0;margin-top:10px;padding:0">Totales: <b>33 MAQUETA / 1 AMPLIADA / 14 SOLO TEXTO</b>. Los 28 casos autom&aacute;ticos del simulador de la maqueta cumplen (28/28).</p>
+</section>
+
+<section class="block" id="vacios">
+  <h2>Vac&iacute;os por decidir (E#)</h2>
+  <p class="lead">Preguntas concretas para el usuario o para desarrollo. Ninguna se resolvi&oacute; por iniciativa propia.</p>
+  <table class="mx">
+    <thead><tr><th>C&oacute;digo</th><th>Casos</th><th>Pregunta o pendiente</th></tr></thead>
+    <tbody>
+      <tr><td><b>E1</b></td><td>CU-01</td><td>Festivos, lista JNC y tarifas de sanci&#243;n: &#191;se editan por a&#241;o en Par&#225;metros, con fuente y aprobaci&#243;n del socio?</td></tr>
+      <tr><td><b>E2</b></td><td>CU-09</td><td>&#191;La activaci&#243;n del encargo es un paso aparte del socio? &#191;Qu&#233; dice el aviso al cliente (sin datos confidenciales)?</td></tr>
+      <tr><td><b>E3</b></td><td>CU-10</td><td>Invitaci&#243;n de 72 h, MFA y autorizaci&#243;n de datos del primer ingreso: se dise&#241;an con el n&#250;cleo de identidad de ECOREX.</td></tr>
+      <tr><td><b>E4</b></td><td>CU-11</td><td>El administrador del cliente invita a sus colaboradores y les asigna secciones de los formularios.</td></tr>
+      <tr><td><b>E5</b></td><td>CU-12</td><td>Prueba de seguridad: abrir por URL un archivo de otro cliente debe negar el acceso y dejar evento.</td></tr>
+      <tr><td><b>E6</b></td><td>CU-15</td><td>Autoguardado y declaraci&#243;n de veracidad al enviar un formulario.</td></tr>
+      <tr><td><b>E7</b></td><td>CU-16</td><td>Plantilla Excel del F2 para diligenciar fuera de l&#237;nea y resumen de lo le&#237;do antes de confirmar.</td></tr>
+      <tr><td><b>E8</b></td><td>CU-18</td><td>Estado Brecha declarada (anexo que no existe) y c&#243;mo cuenta para C-ARR.</td></tr>
+      <tr><td><b>E9</b></td><td>CU-19</td><td>Observaciones por campo, con respuesta del cliente y cierre.</td></tr>
+      <tr><td><b>E10</b></td><td>CU-22</td><td>&#191;C-ARR la aprueba el socio (ficha) o pasa sola al aceptar los cuatro formularios (maqueta)?</td></tr>
+      <tr><td><b>E11</b></td><td>CU-42, CU-43</td><td>Versi&#243;n publicada inmutable con SHA-256 y descarga con enlace de 15 minutos.</td></tr>
+      <tr><td><b>E12</b></td><td>CU-44</td><td>&#191;Qui&#233;n carga los acuses de presentaci&#243;n: el cliente (ficha) o la firma (maqueta)?</td></tr>
+      <tr><td><b>E13</b></td><td>CU-08, CU-33 a CU-38</td><td>Biblioteca metodol&#243;gica, &#225;rbol de nodos, borradores con IA, cotejo y detector de residuos (ola 5).</td></tr>
+      <tr><td><b>E14</b></td><td>CU-27</td><td>XML del formato 1125: depende de la decisi&#243;n D-PT-03.</td></tr>
+      <tr><td><b>E15</b></td><td>CU-32</td><td>Desactualizaci&#243;n en cascada de cap&#237;tulos y paquete al cambiar el rango.</td></tr>
+      <tr><td><b>E16</b></td><td>CU-47</td><td>Bit&#225;cora de mejora continua con alertas por hallazgos repetidos.</td></tr>
+      <tr><td><b>E17</b></td><td>CU-17</td><td>Carga de archivos grandes con antimalware, huella SHA-256 y detector de residuos en Excel.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<div class="foot">ECOREX &middot; Sistema de Tareas &middot; M&oacute;dulo Precios de Transferencia (Capa 12, en dise&ntilde;o). Manual generado el 12 dic 2026 a partir de la maqueta con datos ficticios. Las cifras legales llevan su fuente; las marcadas [Verificar] deben confirmarse con la norma vigente.</div>
+</main>
+</div>
+<script src="capturas.js"></script>
+<script src="js/manual.js"></script>
+</body>
+</html>

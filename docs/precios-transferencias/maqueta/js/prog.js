@@ -41,6 +41,7 @@
     M.toast('Worker: ' + M.fd(M.TODAY) + ' \u00b7 ' + disp.length + ' flujo(s) disparado(s)');
     return disp;
   };
+  ACT.workerRun = function () { M.F.simDisp = M.avanzarDias(10); };
   ACT.openProg = function (el) {
     var p = M.PROGS.filter(function (x) { return x.id === el.getAttribute('data-id'); })[0], e = M.enc(p.encId), fl = M.FLUJOS[p.flujo];
     var body = '<div class="kv"><div><div class="k">Encargo</div><div class="v">' + e.codigo + ' \u00b7 ' + h(M.cliente(e.clienteId).nombre) + '</div></div><div><div class="k">Obligaci\u00f3n</div><div class="v">' + M.OBL_TXT[p.obl] + '</div></div><div><div class="k">Vence</div><div class="v">' + M.fd(M.parseIso(p.vence)) + '</div></div><div><div class="k">Dispara</div><div class="v">' + M.fd(M.disparoDe(p)) + '</div></div></div>';

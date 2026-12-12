@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de historias de usuario - Precios de Transferencia | ECOREX</title>
+<link rel="stylesheet" href="css/simulador.css">
+</head>
+<body>
+<!-- SIMULACION: modulo en diseno, no construido. Pantallas = maqueta congelada con datos ficticios. -->
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:99;background:#FEF3C7;color:#92400E;border-top:1px solid #FCD34D;padding:4px 12px;font:600 11.5px/1.4 system-ui,sans-serif;text-align:center">SIMULACI&Oacute;N &middot; m&oacute;dulo en dise&ntilde;o, no construido &middot; datos ficticios</div>
+<div class="sim">
+  <aside class="side">
+    <div class="side-head">
+      <div class="brand"><span class="logo">PT</span><span>Simulador de Precios de Transferencia<small>Historias de usuario sobre la maqueta</small></span></div>
+      <div class="brand-links"><a href="index.html">&#8592; Manual de casos de uso</a><span class="kbd"><kbd>&#8592;</kbd> <kbd>&#8594;</kbd> paso &middot; <kbd>espacio</kbd> reproducir</span></div>
+    </div>
+    <div class="stories" id="stories" aria-label="Historias"></div>
+    <div class="story-info" id="story-info"></div>
+    <ol class="steps" id="steps" aria-label="Pasos de la historia"></ol>
+  </aside>
+  <main class="main">
+    <div class="narr">
+      <span class="actor" id="actor"></span>
+      <div class="narr-body">
+        <h1 class="step-t" id="step-t"></h1>
+        <p class="step-x" id="step-x"></p>
+      </div>
+    </div>
+    <div class="viewport" id="viewport">
+      <div class="frame" id="frame">
+        <div class="stage" id="stage"></div>
+        <div class="ov" id="ov"></div>
+        <div class="done-badge" id="done-badge">&#10003; Historia completa</div>
+      </div>
+    </div>
+    <div class="ctrl">
+      <button class="btn" id="prev" type="button" title="Paso anterior (flecha izquierda)">&#8592;</button>
+      <button class="btn play" id="play" type="button" title="Reproducir / pausar (espacio)">&#9654; Reproducir</button>
+      <button class="btn" id="next" type="button" title="Paso siguiente (flecha derecha)">&#8594;</button>
+      <button class="btn" id="replay" type="button" title="Repetir este paso">&#8635;</button>
+      <div class="prog" id="prog" aria-label="Avance de la historia"></div>
+      <label class="speed">Cada paso <input type="range" id="speed" min="1" max="10" step="1" value="3" aria-label="Segundos por paso"> <b id="speed-v">3 s</b></label>
+    </div>
+  </main>
+</div>
+<script src="capturas.js"></script>
+<script src="js/historias.js"></script>
+<script src="js/simulador.js"></script>
+</body>
+</html>

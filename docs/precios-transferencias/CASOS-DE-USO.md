@@ -1,501 +1,120 @@
-# Casos de uso simulados - Modulo Precios de Transferencia (Capa 12)
-
-> SIMULACION: modulo en diseno, no construido. Datos ficticios (FIRMA DEMO PT, EMPRESA DEMO S.A.S., NIT 999.000.0xx). Presentar ante la DIAN, correos, IA y publicaciones son simulados. Cifras legales con su fuente; las marcadas [Verificar] deben confirmarse con la norma vigente.
-
-Maqueta: `maqueta/index.html` (abrir en el navegador; pestana **Simulador de casos**). Cada caso restaura el estado base, mueve la interfaz real con un cursor simulado y verifica el resultado esperado. Enlace directo a un caso: `index.html#caso=A01`.
-
-Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **28 de 28 cumplen**.
-
-## Indice
-
-| Caso | Grupo | Titulo | Actor | Resultado |
-|---|---|---|---|---|
-| A01 | Alta y configuracion | Crear un encargo para un cliente nuevo | T-GER | CUMPLE |
-| A02 | Alta y configuracion | Bloqueo por parametros del ano sin aprobar (RN-PT-01) | T-GER | CUMPLE |
-| A03 | Alta y configuracion | Aprobar parametros AG 2026 con segregacion | T-MET | CUMPLE |
-| A04 | Alta y configuracion | Autogestion: la empresa se gestiona a si misma | T-GER | CUMPLE |
-| A05 | Grilla | Todo el poder de la grilla: filtro guardado, agrupar, ordenar y marcar | T-SOC | CUMPLE |
-| B01 | Sujecion y obligaciones | Una empresa pequena con operacion JNC queda obligada a declarar | T-MET | CUMPLE |
-| B02 | Sujecion y obligaciones | El prestamo se mide por el principal, no por los intereses | T-DOC | CUMPLE |
-| B03 | Sujecion y obligaciones | Vencimiento por ultimo digito del NIT | T-GER | CUMPLE |
-| B04 | Sujecion y obligaciones | Matriz colombiana grande: presenta el informe pais por pais | T-MET | CUMPLE |
-| C01 | Formularios del cliente | El cliente diligencia F1 y lo envia | C-ADM | CUMPLE |
-| C02 | Formularios del cliente | La firma devuelve F2 con observacion | T-GER | CUMPLE |
-| C03 | Formularios del cliente | Tasa del prestamo con error de escala x1.000 (RN-PT-51) | C-ADM | CUMPLE |
-| C04 | Formularios del cliente | La firma acepta los 4 formularios: pasa la compuerta C-ARR | T-GER | CUMPLE |
-| C05 | Formularios del cliente | Invitado externo sin vencimiento no se crea (RN-PT-98) | T-GER | CUMPLE |
-| D01 | Matriz de operaciones | Importar Excel con tasa x1.000 y corregirla | T-DOC | CUMPLE |
-| D02 | Matriz de operaciones | Vinculado sin Tax ID bloquea el paquete 1125 | T-DOC | CUMPLE |
-| E01 | Analisis economico | Rango intercuartil literal y ajuste a la mediana | T-DOC | CUMPLE |
-| E02 | Analisis economico | Rechazar un comparable con motivo recalcula el rango | T-DOC | CUMPLE |
-| E03 | Analisis economico | Compuerta C-EXT: justificacion del metodo y fuente de comparables | T-DOC | CUMPLE |
-| F01 | Programador y tablero | El worker dispara los flujos al llegar la fecha | T-GER | CUMPLE |
-| F02 | Programador y tablero | Cambiar los dias antes, pausar y disparar ahora | T-GER | CUMPLE |
-| F03 | Programador y tablero | El tablero bloquea avanzar sin compuerta | T-GER | CUMPLE |
-| G01 | Calidad y emision | Hallazgo sin RI-nn no se guarda; con RI pone el semaforo en rojo | T-QA | CUMPLE |
-| G02 | Calidad y emision | C-EMI: solo el socio aprueba y nunca con hallazgo A abierto | T-DOC | CUMPLE |
-| G03 | Calidad y emision | Presentar ante la DIAN (simulado) y cargar acuses | T-SOC | CUMPLE |
-| G04 | Calidad y emision | Presentacion extemporanea y exposicion a sancion | T-SOC | CUMPLE |
-| H01 | Roles y portal | El cliente solo ve lo suyo y no ve borradores ni compuertas | C-ADM | CUMPLE |
-| H02 | Roles y portal | KPIs y semaforo de la cartera | T-SOC | CUMPLE |
-
-## Alta y configuracion
-
-### A01 - Crear un encargo para un cliente nuevo
-
-- **Actor:** Andres Gerente (T-GER)
-- **Contexto:** El gerente registra un cliente con NIT y DV, sus vinculados, cifras y operaciones; el sistema calcula las obligaciones y programa los flujos.
-- **Esperado:** Encargo creado con DI, IL, IM y CbC (notifica) y 4 programaciones; DV erroneo bloqueado.
-
-**Pasos:**
-
-1. Abrir el asistente Nuevo encargo
-2. Escribir la razon social
-3. Escribir el NIT 999000011: el DV se calcula solo
-4. Digitar un DV equivocado (0) y pulsar Siguiente: se bloquea
-5. Corregir el DV con el valor del modulo 11
-6. Agregar un vinculado en Estados Unidos con Tax ID
-7. Pasar a cifras del ano
-8. Patrimonio $ 6.000 millones e ingresos $ 4.000 millones: se convierten a UVT
-9. Siguiente y registrar compra de inventarios por $ 2.500 millones
-10. Ver las obligaciones calculadas con su fuente
-11. Ver la programacion de flujos (dias antes y responsables)
-12. Crear el encargo
-
-**Resultado obtenido:** CUMPLE - ENC-25-011: DI,IL,IM,CBC - 4 programaciones - vence 09/09/2026
-
-### A02 - Bloqueo por parametros del ano sin aprobar (RN-PT-01)
-
-- **Actor:** Andres Gerente (T-GER)
-- **Contexto:** Se intenta crear un encargo del AG 2026 cuyos parametros estan en borrador.
-- **Esperado:** El asistente se detiene en el paso 3 con el aviso RN-PT-01.
-
-**Pasos:**
-
-1. Abrir el asistente
-2. Elegir el cliente COMERCIAL EJEMPLO
-3. Cambiar el ano gravable a 2026 (borrador)
-4. Siguiente: vinculados
-5. El paso 3 muestra el bloqueo
-6. Intentar seguir
-
-**Resultado obtenido:** CUMPLE - Paso actual: 3 - bloqueo visible: true
-
-### A03 - Aprobar parametros AG 2026 con segregacion
-
-- **Actor:** Laura Metodologia (T-MET)
-- **Contexto:** La responsable de metodologia ajusta la UVT 2026 e intenta aprobar; solo el socio puede hacerlo.
-- **Esperado:** Metodologia no aprueba; la socia aprueba y el ano queda Aprobado.
-
-**Pasos:**
-
-1. Ir a Parametros del ano
-2. Editar la UVT 2026
-3. Intentar aprobar como metodologia: bloqueado
-4. Entrar como la socia (T-SOC)
-5. Aprobar los parametros
-
-**Resultado obtenido:** CUMPLE - AG 2026: Aprobado por Sofia Socia
-
-### A04 - Autogestion: la empresa se gestiona a si misma
-
-- **Actor:** Andres Gerente (T-GER)
-- **Contexto:** Se cambia del modo firma (varios clientes) al modo empresa: solo se ven las entidades propias.
-- **Esperado:** En autogestion la grilla muestra 3 encargos (EMPRESA DEMO y dos entidades del grupo).
-
-**Pasos:**
-
-1. Modo firma: la grilla muestra todos los clientes
-2. Cambiar a Mi empresa - autogestion
-3. Ver las entidades del grupo
-4. Volver a encargos
-
-**Resultado obtenido:** CUMPLE - Modo propia - 3 encargos visibles
-
-## Grilla
-
-### A05 - Todo el poder de la grilla: filtro guardado, agrupar, ordenar y marcar
-
-- **Actor:** Sofia Socia (T-SOC)
-- **Contexto:** La socia aplica el filtro guardado "Rojos y amarillos", agrupa por etapa y marca una fila.
-- **Esperado:** Quedan solo los encargos en rojo o amarillo agrupados por etapa; la fila marcada conserva su color.
-
-**Pasos:**
-
-1. Abrir el menu de filtros guardados
-2. Aplicar "Rojos y amarillos" (condicion O)
-3. Agrupar por etapa
-4. Marcar en rojo la fila de SERVICIOS PRUEBA
-5. Ver el conteo y subtotales del grupo
-
-**Resultado obtenido:** CUMPLE - 2 encargos (ENC-25-003 amarillo, ENC-25-004 rojo)
-
-## Sujecion y obligaciones
-
-### B01 - Una empresa pequena con operacion JNC queda obligada a declarar
-
-- **Actor:** Laura Metodologia (T-MET)
-- **Contexto:** AGRO FICTICIO no supera topes. Se cambia el pais del vinculado a Bahamas (lista JNC).
-- **Esperado:** Pasa a estar obligada a DI por ET 260-7, aunque no supere 100.000 / 61.000 UVT.
-
-**Pasos:**
-
-1. Abrir el encargo de AGRO FICTICIO
-2. Ver que hoy no tiene obligaciones
-3. Ir a Vinculados
-4. Cambiar el pais a Bahamas
-5. Volver al resumen: DI obligatoria por JNC
-
-**Resultado obtenido:** CUMPLE - DI: true - Operaciones con jurisdiccion no cooperante
-
-### B02 - El prestamo se mide por el principal, no por los intereses
-
-- **Actor:** Diego Documentador (T-DOC)
-- **Contexto:** EMPRESA DEMO paga intereses por $ 95 millones sobre un principal de $ 1.800 millones (36.145 UVT). Se corrige el principal a $ 2.500 millones.
-- **Esperado:** El tipo 42 pasa de "Solo se declara" a "Documenta en IL" (50.202 UVT > 45.000).
-
-**Pasos:**
-
-1. Abrir EMPRESA DEMO - Resumen
-2. Ir a la matriz de operaciones
-3. Cambiar el principal del prestamo a $ 2.500 millones
-4. Ver la sujecion por tipo en el resumen
-
-**Resultado obtenido:** CUMPLE - Tipo 42: 50.202 UVT - documenta
-
-### B03 - Vencimiento por ultimo digito del NIT
-
-- **Actor:** Andres Gerente (T-GER)
-- **Contexto:** El calendario calcula el dia habil de septiembre de 2026 segun el ultimo digito (1 = 7.o habil ... 0 = 16.o).
-- **Esperado:** NIT terminado en 4 vence el 14/09/2026; en 1 el 09/09/2026; en 0 el 22/09/2026; CbC el 15/12/2026.
-
-**Pasos:**
-
-1. Abrir el calendario
-2. Ver la tabla de plazos por digito
-3. Saltar a diciembre: pais por pais
-
-**Resultado obtenido:** CUMPLE - digito 4: 14/09/2026 - 1: 09/09/2026 - 0: 22/09/2026 - CbC: 15/12/2026
-
-### B04 - Matriz colombiana grande: presenta el informe pais por pais
-
-- **Actor:** Laura Metodologia (T-MET)
-- **Contexto:** FARMA DEMOSTRATIVA es matriz colombiana con ingresos consolidados de $ 4,4 billones (> 81.000.000 UVT).
-- **Esperado:** CbC en modo Presenta (no solo notifica) e IM obligatorio.
-
-**Pasos:**
-
-1. Abrir FARMA DEMOSTRATIVA
-2. Leer la tarjeta CbC y su fuente
-
-**Resultado obtenido:** CUMPLE - CbC: Presenta - IM: true
-
-## Formularios del cliente
-
-### C01 - El cliente diligencia F1 y lo envia
-
-- **Actor:** Mario Cliente (C-ADM)
-- **Contexto:** Mario (cliente) entra a su portal, abre F1, digita un DV equivocado, lo corrige, adjunta el organigrama y envia.
-- **Esperado:** F1 queda Enviado; el DV erroneo se senalo en vivo.
-
-**Pasos:**
-
-1. El cliente ve su portal "Le faltan..."
-2. Abrir F1
-3. Digitar DV 9 (incorrecto)
-4. Corregir el DV
-5. Adjuntar el organigrama (simulado)
-6. Enviar a la firma
-
-**Resultado obtenido:** CUMPLE - F1: Enviado
-
-### C02 - La firma devuelve F2 con observacion
-
-- **Actor:** Andres Gerente (T-GER)
-- **Contexto:** El gerente revisa F2 enviado y lo devuelve; el cliente ve la observacion en su portal.
-- **Esperado:** F2 Devuelto con la observacion visible para el cliente.
-
-**Pasos:**
-
-1. Abrir EMPRESA DEMO - Formularios
-2. Abrir F2 (Enviado)
-3. Devolver con observacion
-4. Escribir la observacion y guardar
-5. Entrar como el cliente y ver su portal
-
-**Resultado obtenido:** CUMPLE - F2: Devuelto - Falta el contrato del prestamo con Grupo Demo Holdings
-
-### C03 - Tasa del prestamo con error de escala x1.000 (RN-PT-51)
-
-- **Actor:** Mario Cliente (C-ADM)
-- **Contexto:** Con F2 devuelto, el cliente escribe la tasa 6800 (quiso decir 6,8 %).
-- **Esperado:** El campo se marca en rojo y no deja enviar; con 6,8 se envia.
-
-**Pasos:**
-
-1. Abrir F2 devuelto
-2. Adjuntar matriz y contratos
-3. Escribir la tasa 6800
-4. Intentar enviar: bloqueado
-5. Corregir a 6,8 y enviar
-
-**Resultado obtenido:** CUMPLE - F2: Enviado - tasa 6,8
-
-### C04 - La firma acepta los 4 formularios: pasa la compuerta C-ARR
-
-- **Actor:** Andres Gerente (T-GER)
-- **Contexto:** El cliente envio todo; el gerente acepta F1 a F4.
-- **Esperado:** C-ARR en verde y el encargo pasa a Validacion (C-ARR).
-
-**Pasos:**
-
-1. Abrir EMPRESA DEMO - Formularios
-2. Aceptar F1
-3. Aceptar F2
-4. Aceptar F3
-5. Aceptar F4 y ver la compuerta
-
-**Resultado obtenido:** CUMPLE - C-ARR OK - etapa Validacion (C-ARR)
-
-### C05 - Invitado externo sin vencimiento no se crea (RN-PT-98)
-
-- **Actor:** Andres Gerente (T-GER)
-- **Contexto:** Se invita a un auditor externo a ver los formularios.
-- **Esperado:** Sin fecha de vencimiento se bloquea; con fecha se envia la invitacion (simulada).
-
-**Pasos:**
-
-1. Abrir EMPRESA DEMO - Formularios
-2. Invitar colaborador externo
-3. Guardar sin fecha: bloqueado
-4. Poner vencimiento 30/09/2026 y guardar
-
-**Resultado obtenido:** CUMPLE - Invitado externo auditor@externo.test hasta 2026-09-30
-
-## Matriz de operaciones
-
-### D01 - Importar Excel con tasa x1.000 y corregirla
-
-- **Actor:** Diego Documentador (T-DOC)
-- **Contexto:** Se importa la matriz desde Excel; trae un prestamo con tasa 720 %.
-- **Esperado:** Aparece la alerta RN-PT-51 en la celda de tasa; corregida a 7,2 desaparece.
-
-**Pasos:**
-
-1. Abrir EMPRESA DEMO - Matriz
-2. Importar Excel (simulado)
-3. Ver la validacion RN-PT-51
-4. Corregir la tasa a 7,2
-
-**Resultado obtenido:** CUMPLE - Sin alertas de escala
-
-### D02 - Vinculado sin Tax ID bloquea el paquete 1125
-
-- **Actor:** Diego Documentador (T-DOC)
-- **Contexto:** Demo Envases Mexico no tiene Tax ID: es error A de la matriz.
-- **Esperado:** El paquete 1125 no se genera; con el Tax ID se genera (simulado).
-
-**Pasos:**
-
-1. Abrir EMPRESA DEMO - Matriz
-2. Intentar generar el paquete 1125
-3. Ir a Vinculados y escribir el Tax ID
-4. Generar el paquete 1125
-
-**Resultado obtenido:** CUMPLE - Paquete 1125 generado (simulado)
-
-## Analisis economico
-
-### E01 - Rango intercuartil literal y ajuste a la mediana
-
-- **Actor:** Diego Documentador (T-DOC)
-- **Contexto:** 10 comparables aceptados (uno rechazado). La parte analizada obtuvo 3,00 %.
-- **Esperado:** Q1 4,30 - mediana 7,15 - Q3 9,45; fuera del rango: ajuste a la mediana (casilla 86).
-
-**Pasos:**
-
-1. Abrir EMPRESA DEMO - Analisis economico
-2. Ver el rango con los pasos del DUR
-3. Ver el ajuste calculado
-
-**Resultado obtenido:** CUMPLE - Q1 4,30 - Med 7,15 - Q3 9,45
-
-### E02 - Rechazar un comparable con motivo recalcula el rango
-
-- **Actor:** Diego Documentador (T-DOC)
-- **Contexto:** Se rechaza "Comparable Diez Inc." (14,00 %) por funciones distintas.
-- **Esperado:** Con 9 valores la mediana pasa a 6,80 y el motivo queda en la bitacora.
-
-**Pasos:**
-
-1. Abrir el analisis economico
-2. Rechazar Comparable Diez Inc.
-3. Escribir el motivo
-
-**Resultado obtenido:** CUMPLE - 9 comparables - mediana 6,80
-
-### E03 - Compuerta C-EXT: justificacion del metodo y fuente de comparables
-
-- **Actor:** Diego Documentador (T-DOC)
-- **Contexto:** INDUSTRIAS MUESTRA tiene comparables pero falta justificar el metodo (RN-PT-61).
-- **Esperado:** Con la justificacion C-EXT pasa; un comparable sin fuente la vuelve a bloquear (RN-PT-65).
-
-**Pasos:**
-
-1. Abrir INDUSTRIAS MUESTRA - Analisis
-2. Escribir la justificacion con los 4 criterios
-3. C-EXT en verde
-4. Agregar un comparable sin fuente
-
-**Resultado obtenido:** CUMPLE - C-EXT: Comparables sin fuente o fecha (RN-PT-65)
-
-## Programador y tablero
-
-### F01 - El worker dispara los flujos al llegar la fecha
-
-- **Actor:** Andres Gerente (T-GER)
-- **Contexto:** Se adelanta el reloj simulado 10 dias: las programaciones de DI que vencen en septiembre se disparan 60 dias antes.
-- **Esperado:** Se crean tareas nuevas en el tablero y las programaciones pasan a Disparada.
-
-**Pasos:**
-
-1. Ir al programador
-2. Ver las que esperan disparo
-3. Adelantar el reloj 10 dias (worker diario)
-4. Ver las tarjetas nuevas en el tablero
-
-**Resultado obtenido:** CUMPLE - 5 flujo(s) disparado(s): FLW-PT-DI ENC-25-004, FLW-PT-DI ENC-25-006, FLW-PT-DI ENC-25-007, FLW-PT-DI ENC-25-009, FLW-PT-DI ENC-25-010
-
-### F02 - Cambiar los dias antes, pausar y disparar ahora
-
-- **Actor:** Andres Gerente (T-GER)
-- **Contexto:** La programacion CbC de EMPRESA DEMO dispara 30 dias antes; se cambia a 150 y se dispara manualmente.
-- **Esperado:** Nueva fecha de disparo; al disparar se crea la tarea CbC.
-
-**Pasos:**
-
-1. Abrir la programacion CbC de EMPRESA DEMO
-2. Cambiar a 150 dias antes y guardar
-3. Disparar ahora desde el menu contextual
-
-**Resultado obtenido:** CUMPLE - Dias antes 150 - Disparada - tarea T-PT-0021
-
-### F03 - El tablero bloquea avanzar sin compuerta
-
-- **Actor:** Andres Gerente (T-GER)
-- **Contexto:** Se intenta arrastrar la tarea IL de EMPRESA DEMO de "Insumos del cliente" a "Analisis" sin que el cliente haya enviado todo.
-- **Esperado:** Movimiento rechazado con el motivo (RN-PT-40 / C-ARR) y registrado en la bitacora.
-
-**Pasos:**
-
-1. Ir al tablero PT
-2. Arrastrar la tarjeta IL de EMPRESA DEMO a Analisis
-
-**Resultado obtenido:** CUMPLE - Columna Insumos del cliente - Intento bloqueado de mover T-PT-0002 a Analisis: El cliente no ha enviado F1, F3, F4 (RN-PT-40)
-
-## Calidad y emision
-
-### G01 - Hallazgo sin RI-nn no se guarda; con RI pone el semaforo en rojo
-
-- **Actor:** Carla Calidad (T-QA)
-- **Contexto:** La revisora de calidad registra un hallazgo A sobre INDUSTRIAS MUESTRA.
-- **Esperado:** Sin RI-nn se rechaza (RN-PT-91); con RI-07 se guarda y el semaforo pasa a rojo (RN-PT-92).
-
-**Pasos:**
-
-1. Abrir INDUSTRIAS MUESTRA
-2. Nuevo hallazgo
-3. Escribir la descripcion sin RI y guardar: rechazado
-4. Elegir RI-07 y guardar
-
-**Resultado obtenido:** CUMPLE - Semaforo rojo - 2 hallazgos
-
-### G02 - C-EMI: solo el socio aprueba y nunca con hallazgo A abierto
-
-- **Actor:** Diego Documentador (T-DOC)
-- **Contexto:** SERVICIOS PRUEBA tiene un hallazgo A abierto. El documentador intenta aprobar; luego la socia.
-- **Esperado:** Documentador rechazado; socia bloqueada por el hallazgo; tras cerrarlo y justificar el metodo, aprueba.
-
-**Pasos:**
-
-1. Abrir SERVICIOS PRUEBA como documentador
-2. Intentar aprobar la emision
-3. Entrar como la socia e intentar aprobar
-4. Cerrar el hallazgo A
-5. Justificar el metodo (C-EXT)
-6. Aprobar la emision
-
-**Resultado obtenido:** CUMPLE - Aprobado por: Sofia Socia - etapa Aprobacion (C-EMI)
-
-### G03 - Presentar ante la DIAN (simulado) y cargar acuses
-
-- **Actor:** Sofia Socia (T-SOC)
-- **Contexto:** TECNOLOGIA SIMULADA esta lista: la socia aprueba y presenta.
-- **Esperado:** DI, IL e IM Presentadas y CbC Notificada con acuse simulado; tareas en Presentado.
-
-**Pasos:**
-
-1. Abrir TECNOLOGIA SIMULADA
-2. Aprobar la emision (C-EMI)
-3. Presentar (simulado)
-4. Ver los acuses en el panel lateral
-
-**Resultado obtenido:** CUMPLE - DI Presentada - Acuse DIAN 91461950 (simulado)
-
-### G04 - Presentacion extemporanea y exposicion a sancion
-
-- **Actor:** Sofia Socia (T-SOC)
-- **Contexto:** El reloj llega al 25/09/2026 y COMERCIAL EJEMPLO (vence 10/09) se presenta tarde.
-- **Esperado:** La bitacora marca EXTEMPORANEA y la calculadora B1 muestra la exposicion con su tope y fuente.
-
-**Pasos:**
-
-1. Abrir COMERCIAL EJEMPLO (vencido)
-2. Aprobar y presentar tarde (simulado)
-3. Ir a Sanciones: B1 con 15 dias de retraso
-4. Activar la reduccion del 50 %
-
-**Resultado obtenido:** CUMPLE - Exposicion $ 1.505.000 (sin tope)
-
-## Roles y portal
-
-### H01 - El cliente solo ve lo suyo y no ve borradores ni compuertas
-
-- **Actor:** Mario Cliente (C-ADM)
-- **Contexto:** Mario (cliente de EMPRESA DEMO) entra: portal con su encargo; la ficha muestra solo Resumen, Formularios y Flujos.
-- **Esperado:** 1 encargo visible, 3 pestanas, sin compuertas; no puede crear encargos (RN-PT-95).
-
-**Pasos:**
-
-1. Portal del cliente
-2. Abrir el encargo
-3. Ver pestanas disponibles
-4. Intentar crear un encargo
-
-**Resultado obtenido:** CUMPLE - 1 encargo - 3 pestanas - 0 compuertas visibles
-
-### H02 - KPIs y semaforo de la cartera
-
-- **Actor:** Sofia Socia (T-SOC)
-- **Contexto:** La socia revisa la cartera: clic en el KPI "Semaforo rojo".
-- **Esperado:** Solo queda SERVICIOS PRUEBA (hallazgo A abierto).
-
-**Pasos:**
-
-1. Ver los KPIs de la cartera
-2. Clic en Semaforo rojo
-3. Abrir el encargo en rojo
-
-**Resultado obtenido:** CUMPLE - ENC-25-004 SERVICIOS PRUEBA LTDA
+# Casos de uso - Modulo Precios de Transferencia (Capa 12)
+
+> SIMULACION: modulo en diseno, no construido. Banco de casos del manual simulado (`manual/index.html`), tomado de la
+> ficha `17 - Hand-off manual simulado Precios de Transferencia` del vault (olas 0 a 7) mas los casos propios de la maqueta.
+> Datos ficticios. Los 28 casos automaticos del simulador de la maqueta estan en `CASOS-SIMULADOR-MAQUETA.md`.
 
 ## Actores
 
-| Codigo | Persona (ficticia) | Que hace |
+| Codigo | Lado | Que hace |
 |---|---|---|
-| T-MET | Laura Metodologia | Responsable de metodologia: propone parametros del ano, define sujecion |
-| T-GER | Andres Gerente | Gerente del encargo: crea encargos, revisa formularios, programa flujos |
-| T-SOC | Sofia Socia | Socia: aprueba parametros y emision (C-EMI); unica que firma |
-| T-DOC | Diego Documentador | Arma matriz, vinculados, analisis economico y paquete 1125 |
-| T-QA | Carla Calidad | Revisora de calidad: registra hallazgos con RI-nn |
-| C-ADM | Mario Cliente / Elena Comercial | Administrador del cliente: diligencia y envia F1 a F4 desde su portal |
-| C-COL | Paula Colaboradora | Colaboradora del cliente: diligencia formularios asignados |
+| T-MET | Firma | Prepara parametros del ano y catalogos |
+| T-GER | Firma | Crea encargos, revisa y devuelve formularios, programa flujos |
+| T-SOC | Firma | Aprueba parametros y emision (C-EMI); registra la presentacion |
+| T-DOC | Firma | Matriz, vinculados, analisis economico, paquete 1125 |
+| T-QA | Firma | Hallazgos con evidencia RI-nn y semaforo |
+| C-ADM / C-COL | Cliente | Diligencian y envian formularios desde el portal |
+| Sistema | - | Calcula sujecion, vencimientos, rango y sanciones; valida; dispara flujos; bitacora |
+
+Perfiles: **Configuracion**, **Firma**, **Cliente**.
+
+## A. Parametros del ano y sujecion (Ola 0)
+
+| CU | Caso | Actor | Perfil | Resultado esperado | Ficha | Caso automatico |
+|---|---|---|---|---|---|---|
+| CU-01 | Cargar los parametros del ano con su fuente | Metodologia (T-MET) | Configuracion | el ano queda en Borrador con cada cifra y su fuente. | A01 | A03 |
+| CU-02 | Aprobar los parametros del ano | Socio (T-SOC) | Configuracion | estado Aprobado, con quien y cuando; desde ahi se pueden crear encargos de ese ano. | A02 | A03 |
+| CU-03 | Bloqueo por ano sin parametros aprobados (RN-PT-01) | Gerente (T-GER) | Firma | el asistente se detiene con el motivo; no se calcula nada con cifras en borrador. | A03 | A02 |
+| CU-04 | Calcular la sujecion de una entidad | Sistema | Firma | obligaciones DI, IL por tipo, IM y pais por pais, cada una con la regla, la cifra que la activo y su fuente. | A04 | A01, B01, B04 |
+| CU-05 | Calcular el vencimiento por ultimo digito del NIT | Sistema | Firma | NIT terminado en 4, AG 2025: 14/09/2026; pais por pais: 15/12/2026. | A05 | B03 |
+
+## B. Clientes, encargos y portal (Ola 1)
+
+| CU | Caso | Actor | Perfil | Resultado esperado | Ficha | Caso automatico |
+|---|---|---|---|---|---|---|
+| CU-06 | Registrar el cliente con NIT y DV validado | Gerente (T-GER) | Firma | cliente creado; un DV que no cumple el modulo 11 de la DIAN no deja seguir. | B01 | A01 |
+| CU-07 | Registrar vinculados del exterior, uno en jurisdiccion no cooperante | Gerente (T-GER) | Firma | el vinculado en JNC queda marcado y cambia los topes que aplican. | B02 | A01, B01 |
+| CU-08 | Crear el encargo | Gerente (T-GER) | Firma | encargo ENC-AA-NNN con obligaciones, vencimiento, semaforo y flujos programados. | B03 | A01 |
+| CU-09 | Activar el encargo y avisar al cliente | Socio (T-SOC) | Firma | aviso al contacto del cliente sin datos confidenciales; tarjeta en el tablero. | B04 | - |
+| CU-10 | Primer ingreso del cliente: que le falta | Administrador del cliente (C-ADM) | Cliente | el cliente ve cuantos formularios le faltan, el vencimiento y el avance. | B05 | C01, H01 |
+| CU-11 | Invitar a un colaborador externo con vencimiento | Gerente (T-GER) | Firma | sin fecha de vencimiento la invitacion no se guarda; con fecha se envia (simulado). | B06 | C05 |
+| CU-12 | El cliente solo ve lo suyo | Administrador del cliente (C-ADM) | Cliente | un encargo visible, tres pestanas, ninguna compuerta ni borrador de la firma. | B07 | H01 |
+| CU-13 | Autogestion: la empresa se gestiona a si misma | Gerente (T-GER) | Firma | en modo Mi empresa solo se ven las entidades del propio grupo. | - | A04 |
+| CU-14 | La grilla de encargos con todo su poder | Socio (T-SOC) | Firma | filtros guardados, agrupacion con subtotales, filas marcadas e indicadores que filtran. | - | A05, H02 |
+
+## C. Formularios del cliente (Ola 2)
+
+| CU | Caso | Actor | Perfil | Resultado esperado | Ficha | Caso automatico |
+|---|---|---|---|---|---|---|
+| CU-15 | Diligenciar el F1 y enviarlo | Administrador del cliente (C-ADM) | Cliente | F1 Enviado; los errores se senalan al escribir. | C01 | C01 |
+| CU-16 | Descargar el F2 como plantilla, diligenciarlo fuera de linea y recargarlo | Colaborador del cliente (C-COL) | Cliente | resumen de lo leido antes de confirmar. | C02 | - |
+| CU-17 | Cargar estados financieros grandes y un Excel con residuos | Colaborador del cliente (C-COL) | Cliente | evidencia RI-nn con huella SHA-256; alerta por hojas de otra empresa y vinculos externos. | C03 | - |
+| CU-18 | Declarar una brecha (un anexo que no existe) | Administrador del cliente (C-ADM) | Cliente | estado Brecha declarada con motivo; cuenta para C-ARR. | C04 | - |
+| CU-19 | Devolver un formulario con observacion | Gerente (T-GER) | Firma, Cliente | el formulario queda Devuelto y el cliente ve la observacion en su portal. | C05 | C02 |
+| CU-20 | Tasa con error de escala en el F2 (RN-PT-51) | Administrador del cliente (C-ADM) | Cliente | el campo se marca y no deja enviar; con 6,8 se envia. | - | C03 |
+| CU-21 | El tablero no deja avanzar sin insumos completos | Gerente (T-GER) | Firma | movimiento rechazado con el motivo (RN-PT-40) y registrado en la bitacora. | C06 | F03 |
+| CU-22 | Aceptar los formularios y pasar la compuerta C-ARR | Gerente (T-GER) | Firma | C-ARR en verde y el encargo en Validacion. | C07 | C04 |
+
+## D. Matriz de operaciones y declaracion informativa (Ola 3)
+
+| CU | Caso | Actor | Perfil | Resultado esperado | Ficha | Caso automatico |
+|---|---|---|---|---|---|---|
+| CU-23 | Matriz de operaciones con validaciones | Documentador (T-DOC) | Firma | cada hallazgo con su regla: vinculado sin Tax ID, descuadre contra estados financieros. | D01 | D02 |
+| CU-24 | Detectar una tasa con error de escala en la matriz | Sistema | Firma | alerta RN-PT-51 en la fila del prestamo; corregida, desaparece. | D02 | D01 |
+| CU-25 | Sujecion por tipo de operacion (prestamos por el principal) | Sistema | Firma | los tipos a documentar en el informe local quedan marcados. | D03 | B02 |
+| CU-26 | Generar el paquete de soporte de la declaracion (formato 1125) | Documentador (T-DOC) | Firma | con errores A en la matriz no se genera; sin errores se genera (simulado). | D04 | D02 |
+| CU-27 | Generar el XML del formato 1125 | Gerente (T-GER) | Firma | archivo XML de ejemplo; nunca se presenta. | D05 | - |
+
+## E. Analisis economico (Ola 4)
+
+| CU | Caso | Actor | Perfil | Resultado esperado | Ficha | Caso automatico |
+|---|---|---|---|---|---|---|
+| CU-28 | Justificar el metodo (F-C3) | Documentador (T-DOC) | Firma | sin justificacion con los cuatro criterios C-EXT no pasa (RN-PT-61). | E01 | E03 |
+| CU-29 | Comparables con fuente y fecha; rechazar con motivo | Documentador (T-DOC) | Firma | lista de aceptados y rechazados; un comparable sin fuente bloquea C-EXT (RN-PT-65). | E02 | E02, E03 |
+| CU-30 | Calcular el rango intercuartil paso a paso | Sistema | Firma | Q1 4,30; mediana 7,15; Q3 9,45 (calculo literal del DUR, no el CUARTIL de Excel). | E03 | E01 |
+| CU-31 | Parte analizada fuera del rango: ajuste a la mediana | Sistema | Firma | ajuste calculado hacia la mediana, para la casilla 86. | E04 | E01, E02 |
+| CU-32 | Cambio en el rango: entregables desactualizados | Documentador (T-DOC) | Firma | capitulos 3 y 4, resumen y paquete DI quedan Desactualizados. | E05 | - |
+
+## F. Biblioteca metodologica y documento (Ola 5)
+
+| CU | Caso | Actor | Perfil | Resultado esperado | Ficha | Caso automatico |
+|---|---|---|---|---|---|---|
+| CU-33 | Crear un subtitulo nuevo en la biblioteca metodologica | Metodologia (T-MET) | Configuracion | aparece en encargos nuevos, no en los activos. | F01 | - |
+| CU-34 | Abrir un nodo del documento con su protocolo e insumos | Documentador (T-DOC) | Firma | panel con protocolo, insumos, plantilla y normas. | F02 | - |
+| CU-35 | Generar un borrador del nodo con IA (simulado) | Sistema | Firma | borrador con marca de validacion donde falta fuente. | F03 | - |
+| CU-36 | Aceptar el borrador y aprobar el nodo | Documentador (T-DOC) | Firma | nodo Aprobado; el avance del documento sube por peso. | F04 | - |
+| CU-37 | Verificacion cruzada y cotejo informe local contra declaracion | Sistema | Firma | hallazgo de severidad A si el metodo difiere. | F05 | - |
+| CU-38 | Detector de residuos en el texto | Sistema | Firma | un codigo interno olvidado bloquea el paso a C-EMI. | F06 | - |
+
+## G. Calidad y emision (Ola 6)
+
+| CU | Caso | Actor | Perfil | Resultado esperado | Ficha | Caso automatico |
+|---|---|---|---|---|---|---|
+| CU-39 | Registrar un hallazgo: sin evidencia RI-nn no se guarda | Calidad (T-QA) | Firma | sin RI-nn se rechaza (RN-PT-91); con evidencia se guarda. | G01 | G01 |
+| CU-40 | Hallazgos y semaforo del encargo | Sistema | Firma | un hallazgo A abierto pone el semaforo en rojo (RN-PT-92); al cerrarlo, vuelve. | G02 | G01, H02 |
+| CU-41 | El documentador no puede aprobar la emision | Documentador (T-DOC) | Firma | bloqueado por segregacion: solo el socio aprueba C-EMI. | G03 | G02 |
+| CU-42 | El socio aprueba la emision (C-EMI) | Socio (T-SOC) | Firma | con un hallazgo A abierto no se aprueba; cerrado y con el metodo justificado, si. | G04 | G02, G03 |
+| CU-43 | El cliente descarga los productos | Administrador del cliente (C-ADM) | Cliente | enlace de 15 minutos; la descarga queda en la bitacora. | G05 | - |
+
+## H. Presentacion, seguimiento y flujos programados (Ola 7)
+
+| CU | Caso | Actor | Perfil | Resultado esperado | Ficha | Caso automatico |
+|---|---|---|---|---|---|---|
+| CU-44 | Estado por obligacion y acuses | Socio (T-SOC) | Firma | DI, IL e IM Presentadas y pais por pais Notificado, cada una con su acuse (simulado). | H01 | G03 |
+| CU-45 | Calcular la exposicion por presentar tarde | Socio (T-SOC) | Firma | sancion con base, tarifa, tope que limito, reduccion y norma. | H02 | G04 |
+| CU-46 | Cartera: semaforos y vencimientos | Socio (T-SOC) | Firma | el encargo en riesgo se encuentra con un clic. | H03 | H02, B03 |
+| CU-47 | Bitacora de mejora continua | Sistema | Configuracion | el mismo hallazgo en tres encargos genera una alerta y una propuesta de cambio de plantilla. | H04 | - |
+| CU-48 | Programar los flujos y dejarlos correr | Gerente (T-GER) | Firma | cada obligacion dispara su flujo N dias antes del vencimiento y crea la tarjeta en el tablero. | - | F01, F02 |
+
+## Historias del simulador del manual
+
+| Historia | Titulo | Perfil | Pasos |
+|---|---|---|---|
+| H1 | Nueva temporada: parametros del ano gravable | Configuracion | 7 |
+| H2 | Encargo nuevo: de los datos del cliente a los flujos programados | Firma | 10 |
+| H3 | Primer dia del cliente en el portal | Cliente | 5 |
+| H4 | Insumos con problemas hasta pasar la compuerta C-ARR | Firma, Cliente | 10 |
+| H5 | Matriz de operaciones y paquete del formato 1125 | Firma | 8 |
+| H6 | Analisis economico: rango, ajuste y compuerta C-EXT | Firma | 6 |
+| H7 | De la revision de calidad a la emision | Firma | 8 |
+| H8 | Presentar, vigilar los flujos y medir la exposicion | Firma | 6 |

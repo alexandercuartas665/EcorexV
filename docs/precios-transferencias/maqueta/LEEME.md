@@ -33,4 +33,4 @@ de sanciones (ET 260-11) y bitacora.
 Selector superior: **Firma** (gestiona varios clientes) o **Mi empresa** (autogestion).
 Cambiar de usuario (abajo a la izquierda) muestra lo que ve cada rol, incluida la cara del cliente.
 
-Casos documentados: `../CASOS-DE-USO.md`.
+Casos automaticos del simulador interno: `../CASOS-SIMULADOR-MAQUETA.md`. Manual simulado (48 casos, 8 historias): `../manual/` y `../CASOS-DE-USO.md`.

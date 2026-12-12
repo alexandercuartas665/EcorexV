@@ -2,6 +2,19 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-12 - Manual simulado de Precios de Transferencia (kit de manuales, variante sin aplicacion; sin codigo de la app)
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Hecho:** `docs/precios-transferencias/manual/`: `index.html` con 48 casos de uso (olas 0-7 de la ficha 17 + casos de la maqueta),
+  67 capturas congeladas de la maqueta con marcas numeradas, `simulador.html` con 8 historias (H1-H8, 60 pasos), matriz y vacios E1-E17;
+  `empaquetar.ps1` arma `Manual-PreciosTransferencia-ECOREX.zip` (no versionado). Banco `CASOS-DE-USO.md` y `RESULTADOS-CASOS.md`:
+  33 MAQUETA / 1 AMPLIADA / 14 SOLO TEXTO. Los 28 casos automaticos de la maqueta pasan a `CASOS-SIMULADOR-MAQUETA.md`.
+  Maqueta: boton **Correr worker +10 dias (simulado)** en el Programador (CU-48).
+- **Vault:** `Capa 12/manual-simulado-precios-transferencia/` + notas 20 y 21, enlaces en 00 y 19 (commit 8653afb, sin push).
+  Paquete copiado a la carpeta comercial `PRODUCTO - ECOREX Precios de Transferencia/Manual Simulado/`.
+- **Siguiente:** que el usuario revise el manual y responda los vacios E1-E17 (RESULTADOS-CASOS.md).
+- **Bloqueos:** ninguno. Sin deploy, sin BD, sin tocar la app.
+
 ## 2026-12-11 (noche, 3) - Maqueta navegable de Precios de Transferencia + 28 casos de uso (sin codigo de la app)
 
 - **Hecho:** `docs/precios-transferencias/maqueta/` (HTML+JS, datos ficticios, todo SIMULADO): grilla de encargos

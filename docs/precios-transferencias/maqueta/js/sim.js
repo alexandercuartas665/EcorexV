@@ -715,6 +715,37 @@
         'Estado: ' + (e.lateral ? e.lateral.estado : '-') + ' \u00b7 paquete con acuses y sin papeles internos: ' + (/No lleva/.test(t) ? 's\u00ed' : 'no') + ' \u00b7 botones de reapertura: ' + (btn ? 's\u00ed' : 'no') + ' \u00b7 acceso del cliente: ' + M.F.simD + ' hoy, ' + M.F.simE + ' a los 31 d\u00edas'];
     } });
 
+  function nvCol(t) { if (t.hecho) { return 6; } var fl = M.FLUJOS[t.flujo]; return fl.pasos[Math.min(t.paso, fl.pasos.length - 1)].col; }
+  caso({ id: 'NV-B02', g: 'Novedades', t: 'La socia aprob\u00f3 C-ARR por error y la revierte', actor: 'u-soc', d: 'COMERCIAL AN\u00c1LISIS tiene C-ARR aprobada y est\u00e1 en An\u00e1lisis. La socia nota que aprob\u00f3 el encargo equivocado y revierte la compuerta.', esperado: 'Sin motivo no revierte; con motivo C-ARR vuelve a Pendiente, la aprobaci\u00f3n original queda en el historial, las tareas salen por Devuelto a "Validaci\u00f3n (C-ARR)" y quedan marcadas.',
+    pre: function () { M.F.nvBloq = 0; },
+    pasos: [
+      ['Abrir el encargo en An\u00e1lisis', '#nv-arrrev', function () { X.open('enc-3', 'resumen'); }],
+      ['Pulsar Revertir C-ARR: ver el impacto', '#nv-impacto', function () { X.click('#nv-arrrev'); }],
+      ['Confirmar sin motivo: bloqueado', '#nv-arrrev-ok', function () { X.click('#nv-arrrev-ok'); }],
+      ['Escribir el motivo y revertir', '#nv-motivo', function () { X.type('#nv-motivo', 'Aprob\u00e9 el encargo equivocado'); X.click('#nv-arrrev-ok'); }],
+      ['Ver la compuerta en Pendiente', '[data-gate="C-ARR"]', null]
+    ],
+    check: function () {
+      var e = M.enc('enc-3'), g = M.gate(e, 'C-ARR'), ts = M.TAREAS.filter(function (t) { return t.encId === 'enc-3' && !t.hecho; }), h0 = (e.arrHist || [])[0] || {};
+      return [M.F.nvBloq >= 1 && !g.ok && h0.aprobo === 'u-soc' && e.etapa === M.COLUMNAS[2] && ts.every(function (t) { return nvCol(t) <= 2 && t.devuelta; }) && (e.bitacora || []).some(function (b) { return b.t.indexOf('REVERTIDA') >= 0; }),
+        'Sin motivo bloqueado: ' + M.F.nvBloq + ' \u00b7 C-ARR: ' + (g.ok ? 'aprobada' : 'pendiente') + ' \u00b7 historial: aprob\u00f3 ' + (h0.aprobo ? M.user(h0.aprobo).nombre : '-') + ', revirti\u00f3 ' + (h0.revirtio ? M.user(h0.revirtio).nombre : '-') + ' \u00b7 etapa: ' + e.etapa + ' \u00b7 tareas devueltas: ' + ts.filter(function (t) { return t.devuelta; }).length + ' de ' + ts.length];
+    } });
+
+  caso({ id: 'NV-B08', g: 'Novedades', t: 'Devolver una tarjeta a la etapa anterior exige motivo', actor: 'u-ger', d: 'El borrador de una tarea de COMERCIAL AN\u00c1LISIS se hizo con el rango viejo. El gerente la devuelve una columna.', esperado: 'Al retroceder se pide motivo; sin motivo no se mueve; con motivo la tarea vuelve, el flujo sale por Devuelto y se avisa al responsable. El cliente no puede retroceder tarjetas.',
+    pre: function () { M.F.nvBloq = 0; },
+    pasos: [
+      ['Ir al tablero', '#kb', function () { X.go('tablero'); }],
+      ['Arrastrar la tarjeta a la columna anterior: pide motivo', '#nv-ret-ok', function () { var t = M.TAREAS.filter(function (x) { return x.encId === 'enc-3' && !x.hecho; })[0]; M.F.simC = { id: t.id, de: nvCol(t) }; M.moverTarea(t, nvCol(t) - 1); M.F.simB = !!M.$('#nv-ret-ok'); }],
+      ['Devolver sin motivo: bloqueado', '#nv-ret-ok', function () { X.click('#nv-ret-ok'); M.F.simD = nvCol(M.tarea(M.F.simC.id)); }],
+      ['Escribir el motivo y devolver', '#nv-motivo', function () { X.type('#nv-motivo', 'El borrador usa el rango viejo'); X.click('#nv-ret-ok'); }],
+      ['El cliente intenta retroceder: no puede', '#kb', function () { X.user('c-adm'); M.F.simE = M.moverTarea(M.tarea(M.F.simC.id), 0); }]
+    ],
+    check: function () {
+      var t = M.tarea(M.F.simC.id), c = nvCol(t);
+      return [M.F.simB === true && M.F.simD === M.F.simC.de && M.F.nvBloq >= 1 && c === M.F.simC.de - 1 && !!t.devuelta && M.F.simE === false && (M.enc('enc-3').bitacora || []).some(function (b) { return b.t.indexOf('DEVUELTA') >= 0; }),
+        t.codigo + ': pidi\u00f3 motivo ' + (M.F.simB ? 's\u00ed' : 'no') + ' \u00b7 sin motivo qued\u00f3 en ' + M.COLUMNAS[M.F.simD] + ' \u00b7 con motivo pas\u00f3 de ' + M.COLUMNAS[M.F.simC.de] + ' a ' + M.COLUMNAS[c] + ' \u00b7 cliente pudo retroceder: ' + M.F.simE];
+    } });
+
   /* ---------------- Ejecucion ---------------- */
   var RUN = { c: null, i: 0, auto: false, speed: 900, res: M.load('simres', {}), timer: null, queue: null };
   function cursorTo(el) {

@@ -2,6 +2,20 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-12 (9) - Precios de Transferencia: 10 de las 48 novedades simuladas
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Hecho (maqueta, `js/novedades.js` + ganchos en `ficha.js`, `prog.js`, `doc.js`):**
+  - NV-A05: una obligacion pasa a No aplica con soporte y aprobacion de la socia, sin tocar las demas; se revierte.
+  - NV-A06: cerrar y entregar el expediente (entregables, acuses, bitacora; sin papeles internos) con fin de acceso.
+  - NV-B02: la socia revierte C-ARR; la aprobacion queda en el historial y las tareas salen por Devuelto.
+  - NV-B04: lo publicado no se edita; nace la version 2, que vuelve a pasar por C-EMI; la 1 queda Reemplazada.
+  - NV-B07: restaurar un comparable pide motivo y guarda el historial; el rango vuelve al original.
+  - NV-B08: devolver una tarjeta a una columna anterior pide motivo y avisa al responsable.
+- **Verificado:** simulador de la maqueta 70 de 70 casos cumplen (60 previos + 10 novedades).
+- **Pendiente:** B01, B03, B05, B06 y los grupos C a G (38 historias); capturas de las novedades en el manual.
+- **Vault:** maqueta y nota 22 sincronizadas; commit local (sin push, vault divergido).
+
 ## 2026-12-12 (8) - Precios de Transferencia: la maqueta ya sabe devolverse (NV-A01 a NV-A04)
 
 - **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.

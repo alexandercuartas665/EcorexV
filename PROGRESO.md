@@ -2,6 +2,31 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-12 (3) - Precios de Transferencia: el simulador prueba el manual de punta a punta (sin codigo de la app)
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Pedido:** el usuario vio el simulador corto frente al manual y pidio que las simulaciones probaran el manual "de cabo a rabo".
+  Eligio las dos vias (temporada continua + cada caso a fondo) y verificacion paso a paso con tabla de cobertura.
+- **Maqueta (para llevar un encargo NUEVO hasta Presentado):** el asistente registra al administrador del portal del cliente nuevo
+  y la activacion le envia la invitacion (72 h, doble factor); el analisis importa 10 comparables de la base con fuente y fecha
+  (simulado); el F3 enviado fija ventas, costos y el indicador de la parte analizada (MCG). 55/55 casos siguen cumpliendo.
+- **Simulador del manual:** 68 simulaciones, 548 pasos, 555 capturas:
+  - T1 temporada completa (114 pasos): EXPORTADORA DEMO S.A.S. de los parametros aprobados a Presentado, sin reinicios y con
+    todos los roles. Incluye los errores que el sistema ataja: DV invalido, JNC, invitacion vencida y reenvio, MFA errado, 403,
+    veracidad, brecha, tasa x1.000 (F2 y matriz), tablero bloqueado, C-ARR del gerente, paquete sin PLI, F-C3 sin justificar,
+    marcas sin validar, residuo, hallazgo sin RI, emision bloqueada, comparable rechazado con secciones desactualizadas, enlace
+    vencido y acuse invalido. Tiene 41 verificaciones de resultado en la corrida.
+  - H1-H12: las mismas 144 pasos de antes.
+  - Los 55 casos de la maqueta paso a paso (290 pasos). Cada uno termina en su veredicto (55 CUMPLE).
+  - El simulador agrupa por Temporada, Historias y Casos por grupo, tiene buscador y muestra esperado contra obtenido.
+- **Manual:** cada paso escrito lleva el enlace a su paso en el simulador (146/146). La nueva seccion "Cobertura del simulador"
+  da, por CU, los pasos del manual, la temporada, las historias, los casos y su veredicto: 48/48 cubiertos.
+  `RESULTADOS-CASOS.md` y `CASOS-DE-USO.md` traen la misma cobertura.
+- **Capturas:** se quitan las pestanas ocultas de la maqueta (no se ven); bajan de 88 MB a 28 MB. El ZIP pesa 9,2 MB.
+- **Vault:** maqueta, manual y notas 00, 20 y 21 copiadas (commit sin push). El ZIP y la copia descomprimida estan en la carpeta comercial.
+- **Siguiente:** que el usuario revise la temporada en el celular y decida el E1.
+- **Bloqueos:** ninguno. Sin deploy, sin BD, sin tocar la app.
+
 ## 2026-12-12 (2) - Precios de Transferencia: todo el manual simulado, sin casos SOLO TEXTO (sin codigo de la app)
 
 - **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.

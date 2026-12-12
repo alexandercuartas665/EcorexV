@@ -2,6 +2,20 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-11 (noche) - Documentacion: Capa 12 Precios y Transferencias (vault, sin codigo)
+
+- **Hecho**: cerebro de precios de transferencia en el vault de tareas, carpeta
+  `01. Requerimiento/Capa 12 Precios y Transferencias/` (19 notas, commit a589b4d LOCAL en el vault, sin
+  push porque el vault sigue divergido). Marco juridico (ET 260-1 a 260-11, DUR 1625, D. 2229/2023,
+  Res. 227/2025, formato 1125 v13, sanciones, doctrina y sentencias), resumen del ERS-PT-01 de TP&T y de
+  la especificacion hermana de revisoria fiscal, proceso del encargo en clave BPMN, mapeo a ECOREX,
+  modelo de datos, reglas RN-PT, plan por 8 olas y hand-off (ficha del kit + prompt) para la sesion que
+  construira la maqueta y el manual simulado en `docs/precios-transferencias/`.
+- **Pruebas**: no aplica (solo documentacion). Calculos de plazos y del rango intercuartil verificados a mano.
+- **Siguiente**: el usuario decide D-PT-01..08 (tenant, piloto, XML 1125, nube, Word, nucleo comun con
+  revisoria fiscal) y arranca la sesion de la maqueta con el prompt de la nota 17.
+- **Decisiones**: ninguna de arquitectura (sin ADR). Datos de la maqueta siempre ficticios.
+
 ## 2026-12-11 (noche) - ECOREX.desarrollo: secciones editables en el movil + quien cargo el origen (v0.16.478)
 
 - **Hecho**: opcion por seccion "Editable en la vista movil" (FormContainer.EditableOnMobile, migracion dual

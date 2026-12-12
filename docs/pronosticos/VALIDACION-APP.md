@@ -1,8 +1,12 @@
-# Validacion en la aplicacion real - olas 1 a 6
+# Validacion en la aplicacion real - olas 1 a 7
 
 > 2026-12-11. Rama `feat/pronosticos` (ola 6 = 316b3665), puerto local 5294, EMPRESA_DEMOSTRACION, datos de prueba
 > inventados. Se repitieron las 8 historias del manual simulado (`manual/simulador.html`) sobre la aplicacion, no
 > sobre la maqueta. Sin despliegue.
+>
+> **Segunda corrida, 2026-12-11, con la ola 7 completa (74aa9091).** Se repitieron las 8 historias: todas siguen OK.
+> Para no ensuciar la BD compartida no se volvio a crear un modelo (el asistente se recorrio hasta "Crear y calcular")
+> ni a enviar compras (se verifico lo enviado en la primera corrida). Nuevo: CU-36 a CU-39 (ola 7).
 
 Estados: **OK** = se hizo en pantalla y dio lo esperado. **Pruebas** = cubierto por pruebas automaticas (integracion
 PG o unitarias), no se repitio en pantalla. **Parcial** = funciona con una condicion. **No construido** = ola 7.
@@ -18,7 +22,7 @@ PG o unitarias), no se repitio en pantalla. **Parcial** = funciona con una condi
 | H5 El lunes del comprador | OK | Semaforos (Comprar ya, Pedir pronto...), agrupado por prioridad, ficha con "Como se calculo" paso a paso, proxima venta y "Ya se envio a Compras" en estado Recibido. |
 | H6 Gerencia revisa | OK | Tarjetas de modelos con error y avisos; Resultados: Resumen, Predicho y real, Metodos, Probar con el anio pasado [PROPUESTA]. |
 | H7 Presupuesto | OK | Modelo de presupuesto; se escribio 1.400 aprobado a FILTRO-A: "Se pasa", +15,7 %. Filtro por "Se pasa" deja solo ese rubro. |
-| H8 Que pasa si y modelo propio | OK | Modelo propio (CU-37) y escenarios (CU-36) en la vista previa. |
+| H8 Que pasa si y modelo propio | OK | Escenario guardado "Ventas +20%, Entrega 15 dias mas": compra de $ 1,4 M a $ 2,5 M (+83 %), el pronostico no cambia. Modelo propio: 197 articulos, 54 rondas, "Todavia no, en el conjunto" (33,9 contra 14,8 de Anio pasado), en uso en 4. |
 
 ## Casos de uso
 
@@ -71,3 +75,7 @@ PG o unitarias), no se repitio en pantalla. **Parcial** = funciona con una condi
 2. Corregido el 2026-12-11: la direccion `?ver=simulacion` abria la pestania Datos; ahora abre la simulacion a ciegas.
 3. Redes, produccion, ropa, ferreteria y medicamentos no tienen un modelo de muestra en la demo: se crean con el
    asistente, pero hacen falta historicos propios (publicaciones, produccion, tallas, lotes) para verlos con datos.
+4. Segunda corrida: el modelo de presupuesto se calculo antes de la ola 7, asi que su pestana "Modelo propio" dice
+   "Todavia no se ha entrenado"; se entrena en el proximo calculo. No es un error.
+5. Segunda corrida: "Armar con la IA" sigue Parcial (la demo no tiene agente de IA activo).
+6. Cartera: en la demo quedo "Cartera clientes demo" con 104 facturas inventadas de 8 clientes (24 por cobrar).

@@ -65,6 +65,7 @@
       html += '<h6>Compuertas</h6><div class="gate-l">' + M.gates(e).map(function (g) { return '<div class="gate-it ' + (g.ok ? 'ok' : 'no') + '" data-gate="' + g.id + '"><span class="ic">' + (g.ok ? '\u2713' : '!') + '</span><div><b>' + g.id + ' \u00b7 ' + g.n + '</b><span>' + h(g.motivo) + '</span></div></div>'; }).join('') + '</div>';
     }
     html += '<h6>Equipo</h6><div class="who">' + [['Gerente', e.gerenteId], ['Socio', e.socioId], ['Documentador', e.docId], ['Calidad', e.qaId]].map(function (x) { return '<div style="display:flex;gap:8px;align-items:center;font-size:12px"><span class="muted" style="width:90px">' + x[0] + '</span>' + M.avatar(M.user(x[1])) + '</div>'; }).join('') + '</div>';
+    if (M.novEquipoHtml) { html += M.novEquipoHtml(e); }
     M.$('#f-side').innerHTML = html;
   }
   var TABS = [['resumen', 'Resumen', 'eye'], ['vinculados', 'Vinculados', 'users'], ['matriz', 'Matriz de operaciones', 'sheet'], ['formularios', 'Formularios', 'form'], ['analisis', 'An\u00e1lisis econ\u00f3mico', 'chart'], ['documento', 'Documento', 'file'], ['flujos', 'Flujos y tareas', 'flow'], ['sanciones', 'Sanciones', 'scale'], ['bitacora', 'Bit\u00e1cora', 'history']];
@@ -127,6 +128,7 @@
   M.HZ_TIPOS = { 'AL-DI': 'Informe local distinto a la declaraci\u00f3n (cotejo AL-DI)', RANGO: 'Rango o tabla de comparables', CIFRA: 'Cifra sin fuente', RESIDUO: 'Residuo en el texto', FORMATO: 'Formato y presentaci\u00f3n', INSUMO: 'Insumo incompleto del cliente' };
   ACT.closeHallazgo = function (el) {
     var x = F.e.hallazgos.filter(function (y) { return y.id === el.getAttribute('data-id'); })[0];
+    if (M.ME.rol === 'T-QA' && M.ME.id === F.e.docId) { M.log(F.e, 'Intento bloqueado por segregaci\u00f3n: ' + M.ME.nombre + ' quiso cerrar un hallazgo sobre su propio trabajo'); M.persist(); M.toast('Segregaci\u00f3n: nadie revisa ni aprueba lo que \u00e9l mismo hizo'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
     if (M.ME.rol !== 'T-QA') { M.toast('Solo Calidad (T-QA) cierra un hallazgo, con evidencia de la correcci\u00f3n. Usuario actual: ' + M.ME.rolTxt); return false; }
     var ris = '<option value="">(opcional)</option>' + (F.e.expediente || []).map(function (r) { return '<option value="' + r.ri + '">' + r.ri + ' \u00b7 ' + h(r.nombre) + '</option>'; }).join('');
     M.modal('<div class="modal-head"><h3>Cerrar hallazgo ' + x.sev + '</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><p class="muted" style="margin:0 0 10px">' + h(x.txt) + ' (' + x.ri + ')</p><div class="fx"><div class="fld w6"><label>Evidencia de la correcci\u00f3n <span class="req">*</span></label><textarea class="in" id="hc-ev" placeholder="Qu\u00e9 se corrigi\u00f3 y d\u00f3nde se ve"></textarea></div><div class="fld w3"><label>Soporte en el expediente</label><select class="in" id="hc-ri">' + ris + '</select></div></div></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="saveCierre" data-id="' + x.id + '" id="hc-ok">Cerrar hallazgo</button></div>', 'sm');

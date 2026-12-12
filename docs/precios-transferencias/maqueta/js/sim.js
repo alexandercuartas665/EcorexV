@@ -889,6 +889,72 @@
     pasos: [['Abrir los formularios', '#nv-mover', abrirLab], ['Intentar moverlo a otro cliente: bloqueado', '#nv-mover-ok', function () { X.set('#nv-mover-dest', 'enc-3'); X.click('#nv-mover-ok'); }], ['Moverlo a la entidad del grupo', '#nv-mover-ok', function () { X.set('#nv-mover-dest', 'enc-10'); M.F.simB = M.$('#nv-mover-ok').getAttribute('data-ri'); X.click('#nv-mover-ok'); }]],
     check: function () { var e = nvE(), o = (e.expediente || []).filter(function (r) { return r.ri === M.F.simB; }), d = (M.enc('enc-10').expediente || []).filter(function (r) { return r.movidoDe === e.codigo; })[0]; return [M.F.nvBloq >= 1 && o.some(function (r) { return r.estado === 'Movido'; }) && !!d && d.sha === o.filter(function (r) { return r.estado === 'Movido'; })[0].sha, 'A otro cliente: bloqueado (' + M.F.nvBloq + ') \u00b7 origen: ' + o.map(function (r) { return r.estado || 'Disponible'; }).join(', ') + ' \u00b7 destino con la misma huella: ' + (d ? 's\u00ed' : 'no')]; } });
 
+  caso({ id: 'NV-D01', g: 'Novedades', t: 'Doble clic en Enviar y en Aprobar', actor: 'u-soc', d: 'Con la red lenta llega dos veces el clic de Enviar del F3 y dos veces el de Aprobar C-ARR.', esperado: 'Una sola acci\u00f3n, una sola entrada en la bit\u00e1cora; el segundo env\u00edo se ignora sin error.',
+    pre: function () { var e = M.enc('enc-2'); ['F1', 'F2', 'F3', 'F4'].forEach(function (k) { e.forms[k].estado = 'Aceptado'; }); e.arrPor = null; M.fillForm(M.enc('enc-1'), 'F3'); M.F.nvIgn = 0; M.persist(); },
+    pasos: [
+      ['Mario env\u00eda el F3 con doble clic', '#tab-portal [data-form="F3"]', function () { X.user('c-adm'); X.click('#tab-portal [data-form="F3"]'); X.click('[data-act="formSubmit"]'); M.$('#ver-chk').checked = true; var b = M.$('#ver-ok'); M.ACT.formEnviarOk(b); M.ACT.formEnviarOk(b); }],
+      ['La socia aprueba C-ARR con doble clic', '#f-arr', function () { X.user('u-soc'); X.open('enc-2', 'resumen'); M.ACT.fArr(); M.ACT.fArr(); }]
+    ],
+    check: function () { var n = M.enc('enc-2').bitacora.filter(function (b) { return b.t.indexOf('C-ARR aprobada') >= 0; }).length, f3 = M.enc('enc-1').forms.F3.estado; return [n === 1 && f3 === 'Enviado' && M.F.nvIgn === 1, 'F3: ' + f3 + ' (segundo env\u00edo ignorado: ' + M.F.nvIgn + ') \u00b7 entradas "C-ARR aprobada": ' + n]; } });
+
+  caso({ id: 'NV-D02', g: 'Novedades', t: 'Dos personas editan la misma secci\u00f3n a la vez', actor: 'u-doc', d: 'Diego abre una secci\u00f3n del documento; mientras la edita, Andr\u00e9s guarda la suya.', esperado: 'Al guardar, Diego ve el conflicto con las dos versiones para comparar; lo de Andr\u00e9s no se pisa.',
+    pre: function () { var e = M.enc('enc-4'); M.F.simC = M.docNodos(e).filter(function (n) { return e.doc.nodos[n.c] && e.doc.nodos[n.c].texto; })[0].c; },
+    pasos: [
+      ['Abrir la secci\u00f3n en el documento', '[data-act="novEditNodo"]', function () { X.open('enc-4', 'documento'); X.click('[data-act="docSel"][data-node="' + M.F.simC + '"]'); }],
+      ['Diego abre el editor', '#nv-nodo-txt', function () { X.click('[data-act="novEditNodo"]'); }],
+      ['Mientras tanto Andr\u00e9s guarda su versi\u00f3n', '#nv-nodo-txt', function () { var e = M.enc('enc-4'); M.novGuardarNodo(e, M.F.simC, 'Texto de Andr\u00e9s', e.doc.nodos[M.F.simC].ver || 0, 'u-ger'); }],
+      ['Diego guarda: conflicto', '#nv-conf', function () { M.$('#nv-nodo-txt').value = 'Texto de Diego'; X.click('#nv-edit-save'); }]
+    ],
+    check: function () { var s = M.enc('enc-4').doc.nodos[M.F.simC], c = !!M.$('#nv-conf'), suyo = (M.$('#nv-conf-suyo') || {}).innerText; return [c && s.texto === 'Texto de Andr\u00e9s' && suyo === 'Texto de Diego' && nvBitE(M.enc('enc-4'), 'Conflicto'), 'Conflicto mostrado: ' + c + ' \u00b7 guardado: "' + s.texto + '" \u00b7 lo de Diego para comparar: "' + suyo + '"']; } });
+
+  caso({ id: 'NV-D03', g: 'Novedades', t: 'El documentador se va con tareas abiertas', actor: 'u-soc', d: 'Diego se retira de la firma con tareas y encargos a su cargo.', esperado: 'No se desactiva sin reasignar; al reasignar, tareas y encargos pasan completos y Diego pierde el acceso.',
+    pre: function () { M.F.nvBloq = 0; M.F.simC = M.TAREAS.filter(function (t) { return t.responsableId === 'u-doc' && !t.hecho; }).length; },
+    pasos: [
+      ['Abrir un encargo y pulsar Retiro', '#nv-retiro', function () { X.open('enc-1', 'resumen'); X.click('#nv-retiro'); }],
+      ['Desactivar sin reasignar: bloqueado', '#nv-retiro-ok', function () { X.click('#nv-retiro-ok'); }],
+      ['Reasignar al gerente y desactivar', '#nv-reasig', function () { X.set('#nv-reasig', 'u-ger'); X.click('#nv-retiro-ok'); }]
+    ],
+    check: function () { var t = M.TAREAS.filter(function (x) { return x.responsableId === 'u-doc' && !x.hecho && !x.cancelada; }).length, en = M.ENCARGOS.filter(function (x) { return x.docId === 'u-doc'; }).length; return [M.F.nvBloq >= 1 && t === 0 && en === 0 && !M.novPuedeEntrar('u-doc'), 'Sin reasignar bloqueado: ' + M.F.nvBloq + ' \u00b7 tareas de Diego: ' + M.F.simC + ' > ' + t + ' \u00b7 encargos a su nombre: ' + en + ' \u00b7 puede entrar: ' + M.novPuedeEntrar('u-doc')]; } });
+
+  caso({ id: 'NV-D04', g: 'Novedades', t: 'Cambia la administradora del cliente', actor: 'u-ger', d: 'Mario (C-ADM de EMPRESA DEMO) renuncia; Paula toma el rol.', esperado: 'No se revoca a Mario sin transferir antes; al transferir, Paula es C-ADM, Mario pierde el acceso, sus invitaciones siguen vigentes y nunca falta administrador.',
+    pre: function () { M.F.nvBloq = 0; M.INVIT.push({ id: 'inv-nvd04', nombre: 'Invitada Prueba', correo: 'invitada@empresademo.test', tipo: 'Colaborador', secs: ['F1'], vence: '', clienteId: 'cl-1', inv: M.iso(M.TODAY), estado: 'Invitado' }); M.F.simC = nvE().bitacora.filter(function (b) { return b.u === 'c-adm'; }).length; },
+    pasos: [
+      ['Abrir los accesos del cliente', '#nv-adm', function () { X.open('enc-1', 'formularios'); }],
+      ['Revocar a Mario primero: bloqueado', '#nv-rev-adm', function () { X.click('#nv-rev-adm'); }],
+      ['Transferir el rol a Paula', '#nv-transf-c-col', function () { X.click('#nv-transf-c-col'); }]
+    ],
+    check: function () { var p = M.user('c-col'), m = M.user('c-adm'), inv = M.INVIT.filter(function (x) { return x.id === 'inv-nvd04'; })[0], adms = M.USERS.filter(function (u) { return u.clienteId === 'cl-1' && u.rol === 'C-ADM' && u.activo !== false; }).length, bm = nvE().bitacora.filter(function (b) { return b.u === 'c-adm'; }).length; M.INVIT = M.INVIT.filter(function (x) { return x.id !== 'inv-nvd04'; }); return [M.F.nvBloq >= 1 && p.rol === 'C-ADM' && m.activo === false && inv.estado === 'Invitado' && inv.invitadoPor === 'c-adm' && adms === 1 && bm === M.F.simC, 'Revocar primero: bloqueado (' + M.F.nvBloq + ') \u00b7 Paula: ' + p.rol + ' \u00b7 Mario activo: ' + (m.activo !== false) + ' \u00b7 invitaci\u00f3n de Mario: ' + inv.estado + ' \u00b7 administradores activos: ' + adms + ' \u00b7 entradas de Mario en la bit\u00e1cora intactas: ' + bm]; } });
+
+  caso({ id: 'NV-D05', g: 'Novedades', t: 'Saltarse el orden de los pasos', actor: 'c-adm', d: 'Mario carga el acuse de la DI antes de que la firma emita; el gerente intenta presentar sin C-EMI.', esperado: 'Ambas acciones se bloquean con un mensaje que dice qu\u00e9 falta y qui\u00e9n lo tiene.',
+    pasos: [
+      ['El portal de Mario no ofrece cargar acuses antes de la emisi\u00f3n', '#f-head', function () { X.open('enc-1', 'resumen'); M.F.simD = !M.$('#ac-in-DI'); }],
+      ['Aunque la petici\u00f3n llegue igual, se bloquea', '#f-head', function () { var i = document.createElement('input'); i.id = 'ac-in-DI'; i.value = '912345678'; document.body.appendChild(i); M.ACT.cargarAcuse({ getAttribute: function () { return 'DI'; } }); i.remove(); }],
+      ['El gerente intenta presentar sin C-EMI', '#f-head', function () { X.user('u-ger'); X.open('enc-1', 'resumen'); M.F.simB = M.ACT.fPresentar(); }]
+    ],
+    check: function () { var e = nvE(); return [M.F.simD === true && e.oblEstado.DI.estado === 'Pendiente' && /socia/.test(M.F.nvMsg || '') && M.F.simB === false && !e.presentado, 'Portal sin opci\u00f3n de acuse: ' + M.F.simD + ' \u00b7 petici\u00f3n forzada: bloqueada ("' + (M.F.nvMsg || '-') + '") \u00b7 DI: ' + e.oblEstado.DI.estado + ' \u00b7 presentar sin C-EMI: ' + (M.F.simB === false ? 'bloqueado' : 'permitido')]; } });
+
+  caso({ id: 'NV-D06', g: 'Novedades', t: 'Aprobar el propio trabajo', actor: 'u-doc', d: 'Diego tambi\u00e9n tiene rol de Calidad e intenta cerrar un hallazgo sobre su propio encargo.', esperado: 'Se bloquea por segregaci\u00f3n; el hallazgo sigue Abierto y el intento queda registrado.',
+    pre: function () { M.F.nvBloq = 0; var u = M.user('u-doc'); u.rol = 'T-QA'; X.user('u-doc'); },
+    pasos: [['Abrir el encargo con el hallazgo', '[data-act="closeHallazgo"]', function () { X.open('enc-4', 'resumen'); }], ['Intentar cerrarlo', '[data-act="closeHallazgo"]', function () { X.click('[data-act="closeHallazgo"]'); }]],
+    check: function () { var e = M.enc('enc-4'), x = e.hallazgos[0]; return [M.F.nvBloq >= 1 && x.estado === 'Abierto' && nvBitE(e, 'segregaci'), 'Hallazgo: ' + x.estado + ' \u00b7 intento registrado: ' + (nvBitE(e, 'segregaci') ? 's\u00ed' : 'no')]; } });
+
+  caso({ id: 'NV-D07', g: 'Novedades', t: 'La sesi\u00f3n vence mientras se diligencia', actor: 'c-adm', d: 'Mario escribe parte del F3 y se va 40 minutos; la sesi\u00f3n vence.', esperado: 'Lo escrito queda guardado y se recupera al volver; el formulario no se env\u00eda incompleto.',
+    pasos: [
+      ['Abrir el F3 y escribir un dato', '#tab-portal [data-form="F3"]', function () { X.click('#tab-portal [data-form="F3"]'); var inp = M.$$('input.in[data-on]').filter(function (i) { return i.type === 'text' && !i.readOnly && !i.disabled; })[0]; M.F.simC = inp.getAttribute('data-k') || inp.getAttribute('data-f'); inp.value = 'Dato a medio llenar'; inp.dispatchEvent(new Event('change', { bubbles: true })); inp.dispatchEvent(new Event('input', { bubbles: true })); }],
+      ['Pasan 40 minutos: la sesi\u00f3n vence', '#f-head', function () { M.novExpirar(); }],
+      ['Volver a entrar y abrir el F3', '#tab-portal [data-form="F3"]', function () { X.user('c-adm'); X.click('#tab-portal [data-form="F3"]'); }]
+    ],
+    check: function () { var f = nvE().forms.F3, s = JSON.stringify(f.datos || {}); return [M.F.nvRecupOk === true && s.indexOf('Dato a medio llenar') >= 0 && f.estado !== 'Enviado', 'Recuperado: ' + (M.F.nvRecupOk ? 's\u00ed' : 'no') + ' \u00b7 dato guardado: ' + (s.indexOf('Dato a medio llenar') >= 0 ? 's\u00ed' : 'no') + ' \u00b7 F3: ' + f.estado]; } });
+
+  caso({ id: 'NV-D08', g: 'Novedades', t: 'Responder la observaci\u00f3n sin corregir el dato', actor: 'u-ger', d: 'El gerente observa el campo Contratos del F2; Mario responde "ya est\u00e1" sin cambiar nada.', esperado: 'La observaci\u00f3n queda Respondida (no Cerrada), el sistema marca que el dato no cambi\u00f3 y el gerente la reabre.',
+    pre: function () { M.fillForm(M.enc('enc-1'), 'F2'); M.persist(); },
+    pasos: [
+      ['Observar el campo Contratos y devolver', '#obs-contratos', function () { X.open('enc-1', 'formularios'); X.click('#f-body [data-form="F2"]'); X.click('#obs-contratos'); X.prompt('Adjunte la versi\u00f3n firmada'); X.click('[data-act="formDevolver"]'); }],
+      ['Mario responde sin cambiar el dato', '#obs-resp-contratos', function () { X.user('c-adm'); X.click('#tab-portal [data-form="F2"]'); X.click('#obs-resp-contratos'); X.prompt('Ya est\u00e1'); }],
+      ['El gerente ve la marca y reabre', '#obs-reab-contratos', function () { X.user('u-ger'); X.open('enc-1', 'formularios'); X.click('#f-body [data-form="F2"]'); M.F.simB = !!M.$('#obs-sincambio-contratos'); X.click('#obs-reab-contratos'); }]
+    ],
+    check: function () { var oc = nvE().forms.F2.obsCampo.contratos; return [M.F.simB && oc.sinCambio && oc.estado === 'Abierta' && oc.reabierta === 1, 'Marca "el dato no cambi\u00f3": ' + (M.F.simB ? 's\u00ed' : 'no') + ' \u00b7 estado tras reabrir: ' + oc.estado]; } });
+
   /* ---------------- Ejecucion ---------------- */
   var RUN = { c: null, i: 0, auto: false, speed: 900, res: M.load('simres', {}), timer: null, queue: null };
   function cursorTo(el) {

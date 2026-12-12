@@ -1,6 +1,6 @@
 # Historias de novedades - Modulo Precios de Transferencia (Capa 12)
 
-> PAQUETE PREPARADO; 25 DE 48 YA SIMULADAS EN LA MAQUETA.
+> PAQUETE PREPARADO; 33 DE 48 YA SIMULADAS EN LA MAQUETA.
 > correos *.test). Cifras legales con su fuente y [Verificar con asesor]. Reglas nuevas marcadas [PROPUESTA].
 
 ## Por que existe este paquete
@@ -14,7 +14,7 @@ que la DIAN rechaza, un trabajador que se va con tareas abiertas, un parametro d
 Un sistema construido solo para ir hacia adelante no sabe devolverse. Estas historias obligan a que el modulo
 sepa **suspender, cancelar, reabrir, revertir, corregir y reintentar** sin perder datos ni trazabilidad.
 
-Ya se simularon 25 de las 48: cada una es un caso NV-xx del simulador de la maqueta y cumple junto
+Ya se simularon 33 de las 48: cada una es un caso NV-xx del simulador de la maqueta y cumple junto
 con los 60 casos anteriores. Para las que falten, este documento deja listo lo necesario: los ambientes de arranque, el kit de datos malos y, por historia, los pasos y el resultado esperado.
 
 ## Principios que el software debe cumplir (aplican a todas las historias)
@@ -315,7 +315,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-1.
 - **Pasos:** doble clic en Enviar F3; doble clic en Aprobar C-ARR.
 - **Esperado:** una sola accion, una sola entrada en la bitacora y un solo aviso. El boton se deshabilita mientras procesa.
-- **Reglas:** P7. **Hoy:** No.
+- **Reglas:** P7. **Hoy:** SIMULADA, caso NV-D01 de la maqueta (cumple).
 
 ### NV-D02 - Dos personas editan lo mismo a la vez
 - **Historia:** Como documentador quiero no pisar el trabajo de un companero.
@@ -323,7 +323,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-3.
 - **Pasos:** A y B abren el nodo; A guarda; B intenta guardar.
 - **Esperado:** B recibe un aviso de conflicto con la opcion de comparar; nada se pisa (concurrencia optimista, regla inviolable 8).
-- **Reglas:** P2. **Hoy:** No.
+- **Reglas:** P2. **Hoy:** SIMULADA, caso NV-D02 de la maqueta (cumple).
 
 ### NV-D03 - El documentador se va con tareas abiertas
 - **Historia:** Como gerente quiero reasignar todo lo de un documentador que sale de la firma.
@@ -331,7 +331,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-6.
 - **Pasos:** desactivar al usuario; ver su carga; reasignar en bloque.
 - **Esperado:** no se puede desactivar sin antes reasignar o confirmar. Sus borradores pasan al nuevo responsable con el historial, y el usuario pierde el acceso de inmediato.
-- **Reglas:** P6. **Hoy:** No.
+- **Reglas:** P6. **Hoy:** SIMULADA, caso NV-D03 de la maqueta (cumple).
 
 ### NV-D04 - Cambia la administradora del cliente
 - **Historia:** Como gerente quiero pasar el rol C-ADM a otra persona cuando la actual renuncia.
@@ -339,7 +339,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-1.
 - **Pasos:** invitar a la nueva C-ADM; transferir el rol; revocar a la saliente.
 - **Esperado:** las invitaciones que hizo la saliente quedan vigentes (son de la empresa), pero se registra quien las hizo. La saliente pierde el acceso. Lo que envio queda a su nombre en la bitacora. Nunca hay un cliente sin C-ADM.
-- **Reglas:** H05 extendido. **Hoy:** No.
+- **Reglas:** H05 extendido. **Hoy:** SIMULADA, caso NV-D04 de la maqueta (cumple).
 
 ### NV-D05 - Saltarse el orden
 - **Historia:** Como firma quiero que el cliente no pueda adelantarse a pasos que aun no tocan.
@@ -347,7 +347,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-3.
 - **Pasos:** C-ADM intenta cargar el acuse del F120; T-GER intenta marcar la DI como presentada.
 - **Esperado:** las dos acciones se bloquean con un mensaje que dice que falta y quien lo tiene.
-- **Reglas:** RN-PT-96, P9. **Hoy:** Parcial (F03 y F05 cubren el tablero).
+- **Reglas:** RN-PT-96, P9. **Hoy:** SIMULADA, caso NV-D05 de la maqueta (cumple).
 
 ### NV-D06 - Aprobar el propio trabajo
 - **Historia:** Como firma quiero que nadie revise ni apruebe lo que el mismo hizo.
@@ -355,7 +355,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-3.
 - **Pasos:** el documentador intenta cerrar un hallazgo sobre su propio nodo.
 - **Esperado:** se bloquea por segregacion. El hallazgo sigue Abierto y queda registrado el intento.
-- **Reglas:** P9, G08 extendido. **Hoy:** Parcial (G08 cubre rol, no autoria).
+- **Reglas:** P9, G08 extendido. **Hoy:** SIMULADA, caso NV-D06 de la maqueta (cumple).
 
 ### NV-D07 - La sesion expira mientras se diligencia
 - **Historia:** Como colaboradora del cliente quiero no perder un F3 largo si se vence la sesion.
@@ -363,7 +363,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-1.
 - **Pasos:** llenar media pagina; simular la expiracion; volver a entrar.
 - **Esperado:** el autoguardado conserva lo escrito y al volver se ofrece recuperarlo. Nunca se envia un formulario incompleto.
-- **Reglas:** [PROPUESTA]. **Hoy:** No.
+- **Reglas:** [PROPUESTA]. **Hoy:** SIMULADA, caso NV-D07 de la maqueta (cumple).
 
 ### NV-D08 - Responder sin corregir
 - **Historia:** Como gerente quiero que una observacion no se cierre solo porque el cliente respondio.
@@ -371,7 +371,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-1.
 - **Pasos:** C-ADM responde la observacion del F2 sin cambiar la tasa; el gerente revisa.
 - **Esperado:** la observacion queda Respondida, no Cerrada. El sistema marca que el campo no cambio y el gerente puede reabrirla.
-- **Reglas:** C07 extendido. **Hoy:** Parcial (C07 cubre el ciclo normal).
+- **Reglas:** C07 extendido. **Hoy:** SIMULADA, caso NV-D08 de la maqueta (cumple).
 
 ## E. Cambios de contexto
 
@@ -508,11 +508,11 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 | A. Cancelaciones, suspensiones y cobro | 6 | 6 simuladas (grupo completo) |
 | B. Marcha atras y reapertura | 8 | 8 simuladas (grupo completo) |
 | C. Datos y archivos malos | 11 | 11 simuladas (grupo completo) |
-| D. Mal uso del procedimiento y de los usuarios | 8 | 3 parciales |
+| D. Mal uso del procedimiento y de los usuarios | 8 | 8 simuladas (grupo completo) |
 | E. Cambios de contexto | 6 | 1 parciales |
 | F. DIAN y terceros | 4 | ninguna cubierta |
 | G. Fallas del sistema | 5 | 1 parciales |
-| **Total** | **48** | **25 simuladas, 5 parciales** |
+| **Total** | **48** | **33 simuladas, 2 parciales** |
 
 Prioridad sugerida para simular: A y B primero (son las que rompen un sistema hecho solo para ir hacia adelante),
 despues C y F, y al final D, E y G.

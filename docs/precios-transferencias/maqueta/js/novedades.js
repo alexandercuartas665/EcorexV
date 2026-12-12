@@ -473,4 +473,114 @@
     M.log(e, r.ri + ' ' + r.nombre + ' MOVIDO a ' + d.codigo + ' con su huella; aqu\u00ed queda como Movido'); M.log(d, r.ri + ' ' + r.nombre + ' recibido desde ' + e.codigo + ' con su huella original');
     M.persist(); M.refreshFicha(); M.toast(r.nombre + ' movido a ' + d.codigo);
   };
+  /* ================= Grupo D: mal uso del procedimiento y de los usuarios ================= */
+  /* Usuarios: se restauran en cada reset del simulador (D03 y D04 los modifican) */
+  var USERS0 = JSON.stringify(M.USERS);
+  var srOrig = M.sysReset;
+  M.sysReset = function () {
+    var u0 = JSON.parse(USERS0);
+    M.USERS.length = 0; u0.forEach(function (u) { M.USERS.push(u); });
+    if (srOrig) { return srOrig.apply(this, arguments); }
+  };
+
+  /* NV-D01: un boton no procesa dos clics seguidos (P7) */
+  var envOrig = ACT.formEnviarOk;
+  ACT.formEnviarOk = function (el) { if (!M.$('#ver-chk')) { M.F.nvIgn = (M.F.nvIgn || 0) + 1; return false; } return envOrig(el); };
+
+  /* NV-D02: dos personas editan la misma seccion (concurrencia optimista, regla 8) */
+  M.novEditBtn = function (e, c) { return '<button class="btn btn-sm" data-act="novEditNodo" data-node="' + c + '" id="nv-edit-' + c.replace(/\./g, '-') + '">' + I('file') + 'Editar el texto</button>'; };
+  M.novGuardarNodo = function (e, c, texto, base, uid) {
+    var s = e.doc.nodos[c]; s.ver = s.ver || 0;
+    if (base !== s.ver) { return { conflicto: true, suyo: texto, otro: s.texto, otroPor: s.por, ver: s.ver }; }
+    s.texto = texto; s.ver++; s.por = uid; s.f = M.iso(M.TODAY); if (s.estado === 'Borrador IA' || s.estado === 'Aprobado') { s.estado = 'En edici\u00f3n'; }
+    M.log(e, 'Secci\u00f3n ' + c + ' guardada por ' + M.user(uid).nombre + ' (versi\u00f3n ' + s.ver + ')'); M.persist();
+    return { conflicto: false, ver: s.ver };
+  };
+  ACT.novEditNodo = function (el) {
+    var e = M.F.e, c = el.getAttribute('data-node'), s = e.doc.nodos[c];
+    M.F.nvEd = { c: c, base: s.ver || 0 };
+    M.modal('<div class="modal-head"><h3>Editar la secci\u00f3n ' + c + '</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><textarea class="in" id="nv-nodo-txt" rows="6">' + h(s.texto || '') + '</textarea><div class="muted" style="font-size:11px;margin-top:4px">Abierta sobre la versi\u00f3n ' + (s.ver || 0) + '</div></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="novEditSave" id="nv-edit-save">Guardar</button></div>', 'lg');
+  };
+  ACT.novEditSave = function () {
+    var e = M.F.e, d = M.F.nvEd, r = M.novGuardarNodo(e, d.c, M.$('#nv-nodo-txt').value, d.base, M.ME.id);
+    M.closeModal();
+    if (r.conflicto) {
+      M.log(e, 'Conflicto al guardar la secci\u00f3n ' + d.c + ': ' + M.user(r.otroPor).nombre + ' guard\u00f3 antes (versi\u00f3n ' + r.ver + '); nada se pis\u00f3');
+      M.modal('<div class="modal-head"><h3>Otra persona guard\u00f3 antes</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body" id="nv-conf"><p>' + h(M.user(r.otroPor).nombre) + ' guard\u00f3 la versi\u00f3n ' + r.ver + ' mientras usted editaba. Nada se pis\u00f3: compare y vuelva a guardar sobre la versi\u00f3n nueva.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><b>Lo que est\u00e1 guardado</b><div class="src-box" id="nv-conf-otro">' + h(r.otro) + '</div></div><div><b>Lo suyo (sin guardar)</b><div class="src-box" id="nv-conf-suyo">' + h(r.suyo) + '</div></div></div></div>', 'lg');
+    } else { M.refreshFicha(); M.toast('Secci\u00f3n guardada (versi\u00f3n ' + r.ver + ')'); }
+  };
+
+  /* NV-D03: retiro de un documentador con tareas abiertas */
+  M.novEquipoHtml = function (e) {
+    if (M.ME.cara !== 'firma' || (M.ME.rol !== 'T-SOC' && M.ME.rol !== 'T-GER')) { return ''; }
+    var d = M.user(e.docId);
+    return d && d.activo !== false ? '<button class="btn btn-sm" data-act="novRetiro" data-u="' + d.id + '" id="nv-retiro" style="margin-top:6px">' + I('user') + 'Retiro de ' + h(d.nombre) + '</button>' : '';
+  };
+  ACT.novRetiro = function (el) {
+    var u = M.user(el.getAttribute('data-u')), ts = M.TAREAS.filter(function (t) { return t.responsableId === u.id && !t.hecho && !t.cancelada; }), es = M.ENCARGOS.filter(function (x) { return x.docId === u.id; });
+    M.F.nvRet = u.id;
+    var ops = M.USERS.filter(function (x) { return x.cara === 'firma' && x.id !== u.id && x.activo !== false; });
+    M.modal('<div class="modal-head"><h3>Retiro de ' + h(u.nombre) + '</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><div class="src-box" id="nv-carga">Carga actual: <b>' + ts.length + ' tarea(s) abiertas</b> en el tablero y <b>' + es.length + ' encargo(s)</b> como documentador. Sus borradores pasan con su historial.</div>' +
+      '<div class="fld" style="margin-top:10px"><label>Reasignar todo a</label><select class="in" id="nv-reasig"><option value="">(elija)</option>' + ops.map(function (x) { return '<option value="' + x.id + '">' + h(x.nombre) + ' \u00b7 ' + h(x.rolTxt) + '</option>'; }).join('') + '</select></div></div>' +
+      '<div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Volver</button><button class="btn btn-primary" data-act="novRetiroOk" id="nv-retiro-ok">Reasignar y desactivar</button></div>', 'md');
+  };
+  ACT.novRetiroOk = function () {
+    var u = M.user(M.F.nvRet), a = M.$('#nv-reasig').value;
+    if (!a) { M.toast('No se desactiva sin reasignar antes su carga'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return; }
+    var n = 0, m = 0;
+    M.TAREAS.forEach(function (t) { if (t.responsableId === u.id && !t.hecho && !t.cancelada) { t.responsableId = a; t.reasignadaDe = u.id; n++; } });
+    M.ENCARGOS.forEach(function (x) { if (x.docId === u.id) { x.docId = a; m++; M.log(x, 'Documentador reasignado de ' + u.nombre + ' a ' + M.user(a).nombre + ' por retiro; borradores e historial pasan completos'); } });
+    u.activo = false; u.retiro = M.iso(M.TODAY);
+    M.persist(); M.closeModal(); if (M.F.e) { M.refreshFicha(); }
+    M.toast(u.nombre + ' desactivado: ' + n + ' tarea(s) y ' + m + ' encargo(s) reasignados');
+  };
+  M.novPuedeEntrar = function (id) { var u = M.user(id); return !!u && u.activo !== false; };
+
+  /* NV-D04: cambia la administradora del cliente */
+  M.novAdmHtml = function (e) {
+    if (M.ME.cara !== 'firma') { return ''; }
+    var us = M.USERS.filter(function (u) { return u.clienteId === e.clienteId && u.cara === 'cliente' && u.activo !== false; }), adm = us.filter(function (u) { return u.rol === 'C-ADM'; });
+    if (!adm.length) { return ''; }
+    var otros = us.filter(function (u) { return u.rol !== 'C-ADM'; });
+    return '<div class="sec" id="nv-adm"><div class="sec-h">' + I('users') + '<h5>Administrador del cliente</h5></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-sm" data-act="novRevAdm" data-u="' + adm[0].id + '" id="nv-rev-adm">Revocar a ' + h(adm[0].nombre) + '</button>' + otros.map(function (o) { return '<button class="btn btn-sm btn-primary" data-act="novTransf" data-de="' + adm[0].id + '" data-a="' + o.id + '" id="nv-transf-' + o.id + '">Transferir C-ADM a ' + h(o.nombre) + '</button>'; }).join('') + '</div></div>';
+  };
+  ACT.novRevAdm = function (el) {
+    var u = M.user(el.getAttribute('data-u')), otros = M.USERS.filter(function (x) { return x.clienteId === u.clienteId && x.rol === 'C-ADM' && x.activo !== false && x.id !== u.id; });
+    if (!otros.length) { M.toast('No se revoca: el cliente quedar\u00eda sin administrador. Transfiera primero el rol'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return; }
+    u.activo = false; M.persist(); M.refreshFicha();
+  };
+  ACT.novTransf = function (el) {
+    var de = M.user(el.getAttribute('data-de')), a = M.user(el.getAttribute('data-a')), e = M.F.e;
+    a.rol = 'C-ADM'; a.rolTxt = 'Administrador del cliente'; de.activo = false; de.retiro = M.iso(M.TODAY);
+    (M.INVIT || []).forEach(function (x) { if (x.clienteId === de.clienteId && !x.invitadoPor) { x.invitadoPor = de.id; } });
+    M.log(e, 'Rol C-ADM transferido de ' + de.nombre + ' a ' + a.nombre + '; ' + de.nombre + ' pierde el acceso; sus invitaciones siguen vigentes y lo que envi\u00f3 queda a su nombre');
+    M.persist(); M.refreshFicha(); M.toast('C-ADM transferido a ' + a.nombre);
+  };
+
+  /* NV-D05: no adelantarse a los pasos */
+  M.novOrden = function (e) { return (!e.presentado && !e.aprobadoPor && !(e.doc && e.doc.pub)) ? 'A\u00fan no hay emisi\u00f3n aprobada (C-EMI): la tiene ' + M.user(e.socioId).nombre + ' (socia). El acuse se carga despu\u00e9s de presentar' : ''; };
+
+  /* NV-D07: la sesion vence mientras se diligencia: autoguardado y recuperacion */
+  M.novExpirar = function () {
+    M.persist(); M.$$('.modal-bg').forEach(function (b) { if (b.id !== 'simdock') { b._onClose = null; b.remove(); } });
+    M.F.nvRecup = { u: M.ME.id, f: M.iso(M.TODAY) }; M.toast('La sesi\u00f3n venci\u00f3 por inactividad (simulado); lo escrito qued\u00f3 guardado');
+  };
+  function recup() {
+    if (M.F.nvRecup && M.F.nvRecup.u === M.ME.id) { M.F.nvRecup = null; M.F.nvRecupOk = true; M.toast('Se recuper\u00f3 lo que escribi\u00f3 antes de que venciera la sesi\u00f3n'); }
+  }
+  var pfOrig = ACT.portalForm;
+  if (pfOrig) { ACT.portalForm = function (el) { var r = pfOrig(el); recup(); return r; }; }
+  var ofOrig = ACT.openForm;
+  ACT.openForm = function (el) {
+    var r = ofOrig(el);
+    if (M.F.nvRecup && M.F.nvRecup.u === M.ME.id) { M.F.nvRecup = null; M.F.nvRecupOk = true; M.toast('Se recuper\u00f3 lo que escribi\u00f3 antes de que venciera la sesi\u00f3n'); }
+    return r;
+  };
+
+  /* NV-D08: responder sin corregir no cierra la observacion */
+  ACT.novObsReabrir = function (el) {
+    var e = M.F.e, fk = el.getAttribute('data-f'), q = el.getAttribute('data-k'), oc = e.forms[fk].obsCampo[q];
+    oc.estado = 'Abierta'; oc.reabierta = (oc.reabierta || 0) + 1;
+    M.log(e, fk + ' \u00b7 observaci\u00f3n reabierta por ' + M.ME.nombre + ': la respuesta no cambi\u00f3 el dato'); M.persist(); M.refreshFicha();
+  };
 })();

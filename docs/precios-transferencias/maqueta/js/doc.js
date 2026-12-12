@@ -167,6 +167,7 @@
     html += '<div style="margin-bottom:10px"><div class="muted" style="font-size:11.5px;margin-bottom:4px">Texto' + (s.estado === 'Borrador IA' ? ' \u00b7 borrador de IA (simulado): nadie lo ha aceptado (RN-PT-84)' : '') + '</div><div id="nd-texto" style="border:1px solid var(--line-2);border-radius:10px;padding:10px;min-height:46px;font-size:13px;line-height:1.5">' + (s.texto ? marcar(s.texto) : '<span class="muted">Sin redactar.</span>') + '</div>';
     if (mk.length && firma && !pub) { html += '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">' + mk.map(function (m, i) { return '<button class="btn btn-sm" data-act="ndFuente" data-node="' + n.c + '" data-i="' + i + '" id="nd-fuente-' + i + '">' + I('link') + 'Validar con fuente: ' + h(m.slice(14, -2)) + '</button>'; }).join('') + '</div>'; }
     html += '</div>';
+    if (firma && !pub && M.novEditBtn) { html += '<div style="margin-bottom:8px">' + M.novEditBtn(e, n.c) + '</div>'; }
     if (s.por) { html += '<div class="muted" style="font-size:11.5px;margin-bottom:8px">\u00daltima acci\u00f3n: ' + h(M.user(s.por).nombre) + (s.f ? ' \u00b7 ' + M.fd(M.parseIso(s.f)) : '') + '</div>'; }
     if (firma && !pub) {
       html += '<div style="display:flex;gap:8px;flex-wrap:wrap">';
@@ -412,6 +413,7 @@
   };
   ACT.cargarAcuse = function (el) {
     var e = F.e, k = el.getAttribute('data-k'), v = (M.$('#ac-in-' + k).value || '').replace(/\D/g, '');
+    var nvO = M.novOrden ? M.novOrden(e) : ''; if (nvO) { M.F.nvMsg = nvO; M.toast(nvO); M.log(e, 'Intento bloqueado de cargar el acuse de ' + M.OBL_CORTO[k] + ' por ' + M.ME.nombre + ': ' + nvO); M.persist(); return false; }
     if (!/^\d{9,14}$/.test(v)) { M.toast('El n\u00famero del acuse tiene de 9 a 14 d\u00edgitos'); return false; }
     e.oblEstado[k] = { estado: k === 'CBC' ? 'Notificada' : 'Presentada', acuse: 'Acuse DIAN ' + v + ' (cargado por ' + M.ME.nombre + ')' };
     M.log(e, 'Acuse de ' + M.OBL_CORTO[k] + ' cargado por ' + M.ME.nombre + ': ' + v);

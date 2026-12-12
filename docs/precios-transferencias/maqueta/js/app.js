@@ -15,6 +15,8 @@
     plan: ['Calendario de vencimientos', 'Vencimientos por NIT, pa\u00eds por pa\u00eds y fechas de disparo de los flujos.'],
     params: ['Par\u00e1metros del a\u00f1o gravable', 'UVT, topes, plazos y versi\u00f3n del formato: todo con su fuente y aprobaci\u00f3n.'],
     sim: ['Simulador de casos de uso', 'Casos paso a paso que mueven la interfaz real de la maqueta y verifican el resultado esperado.'],
+    bib: ['Biblioteca metodol\u00f3gica', 'Plantilla versionada del documento: cada nodo con protocolo, insumos, plantilla y normas. Solo Metodolog\u00eda la edita y el cliente nunca la ve.'],
+    cartera: ['Cartera de encargos', 'Encargos por etapa, sem\u00e1foros y vencimientos de las pr\u00f3ximas 6 semanas.'],
     portal: ['Mis pendientes de precios de transferencia', 'Portal del cliente: formularios que la firma le solicita y su estado.']
   };
 
@@ -23,7 +25,7 @@
   function showTab(t) {
     if (M.ME.cara === 'cliente' && ['portal', 'sim'].indexOf(t) < 0) { t = 'portal'; }
     TAB = t;
-    ['encargos', 'clientes', 'prog', 'tablero', 'plan', 'params', 'sim', 'portal'].forEach(function (k) { M.$('#tab-' + k).style.display = k === t ? '' : 'none'; });
+    ['encargos', 'clientes', 'prog', 'tablero', 'plan', 'cartera', 'params', 'bib', 'sim', 'portal'].forEach(function (k) { M.$('#tab-' + k).style.display = k === t ? '' : 'none'; });
     M.$$('.mod-tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t); });
     M.$$('.nav-sub .nav-link').forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-t') === t); });
     var tt = TITLES[t]; if (t === 'clientes' && M.MODO === 'propia') { tt = ['Entidades del grupo', 'En autogesti\u00f3n la empresa administra sus propias entidades y sus encargos por a\u00f1o.']; }
@@ -40,6 +42,8 @@
     if (TAB === 'params') { M.renderParams(); }
     if (TAB === 'sim') { M.renderSim(); }
     if (TAB === 'portal') { M.renderPortal(); }
+    if (TAB === 'bib') { M.renderBib(); }
+    if (TAB === 'cartera') { M.renderCartera(); }
     counts();
   }
   M.refreshAll = function () { M.ENCARGOS.forEach(function (e) { e.sem = M.L.semaforo(e); }); renderTab(); };

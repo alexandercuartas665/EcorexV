@@ -22,15 +22,21 @@ y entrar a http://127.0.0.1:8775/index.html
 | Programador | Una programacion por obligacion (DI, IL, IM, CbC): dias antes del vencimiento, responsable, pausar, disparar ahora. |
 | Tablero PT | Kanban de las tareas disparadas; arrastrar respeta compuertas C-ARR, C-AM, C-EXT, C-EMI. |
 | Calendario | Vencimientos por ultimo digito del NIT, CbC y fechas de disparo. |
+| Cartera | Encargos activos por color y etapa, vencimientos de las proximas 6 semanas por semana y encargos en rojo con su motivo. |
 | Parametros | UVT, topes y plazos por ano gravable con fuente; solo la socia aprueba (segregacion). |
-| Simulador de casos | 28 casos paso a paso con cursor simulado; "Correr todos" verifica cada resultado. |
+| Biblioteca | Arbol del informe local por version, subtitulos nuevos (solo metodologia), encargos anclados y mejora continua por hallazgos repetidos. |
+| Simulador de casos | 55 casos paso a paso con cursor simulado; "Correr todos" verifica cada resultado. |
 
 Ficha del encargo: resumen con obligaciones y fuente, vinculados, matriz de operaciones
-(validaciones V1/V2/R1125/RN-PT-51), formularios F1-F4 (portal del cliente), analisis
-economico (rango intercuartil del DUR y ajuste a la mediana), flujos y tareas, calculadora
-de sanciones (ET 260-11) y bitacora.
+(validaciones V1/V2/R1125/RN-PT-51), formularios F1-F4 (portal del cliente, con observaciones por campo,
+brechas, plantilla del F2, veracidad y expediente con huella), analisis economico (rango
+intercuartil del DUR, ajuste a la mediana, casilla 86 y F-C3), documento del informe local
+(arbol de la biblioteca, borradores IA simulados, verificacion cruzada, residuos y publicacion),
+flujos y tareas, calculadora de sanciones (ET 260-11, dias calendario o habiles) y bitacora.
+El encargo nace en Borrador y lo activa la socia; el cliente entra con doble factor y descarga
+con enlaces de 15 minutos.
 
 Selector superior: **Firma** (gestiona varios clientes) o **Mi empresa** (autogestion).
 Cambiar de usuario (abajo a la izquierda) muestra lo que ve cada rol, incluida la cara del cliente.
 
-Casos automaticos del simulador interno: `../CASOS-SIMULADOR-MAQUETA.md`. Manual simulado (48 casos, 8 historias): `../manual/` y `../CASOS-DE-USO.md`.
+Casos automaticos del simulador interno: `../CASOS-SIMULADOR-MAQUETA.md`. Manual simulado (48 casos, 12 historias): `../manual/` y `../CASOS-DE-USO.md`.

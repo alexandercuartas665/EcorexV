@@ -63,6 +63,7 @@
     while (d <= b) { if (L.esHabil(d)) { n++; } d = M.addDays(d, 1); }
     return n;
   };
+  L.sumarHabiles = function (d, n) { var x = new Date(d.getTime()), k = 0; while (k < n) { x = M.addDays(x, 1); if (L.esHabil(x)) { k++; } } return x; };
   L.ultimoDigito = function (nit) { var s = String(nit).replace(/\D/g, ''); return +s.charAt(s.length - 1); };
   /* RN-PT-20: digito 1 -> 7.o dia habil ... digito 0 -> 16.o (D. 2229/2023) */
   L.ordinalPorDigito = function (dig, p) { return (p ? p.diaInicio : 7) + ((dig + 9) % 10); };
@@ -201,6 +202,10 @@
     if (enc.eeff && enc.eeff.egresosVinc && Math.abs(compras - enc.eeff.egresosVinc) > enc.eeff.egresosVinc * 0.01) {
       out.push({ sev: 'B', cod: 'V2', celda: 'Total egresos', txt: 'Egresos con vinculados de la matriz (' + M.money(compras) + ') difieren de los EEFF (' + M.money(enc.eeff.egresosVinc) + ').' });
     }
+    // V3: matriz contra lo declarado en los formularios (RN-PT-49)
+    var f2 = enc.forms && enc.forms.F2 && enc.forms.F2.datos;
+    if (f2 && f2.nVinc && +f2.nVinc !== vincs.length) { out.push({ sev: 'B', cod: 'V3', celda: 'F2 n\u00famero de vinculados', txt: 'El F2 declara ' + f2.nVinc + ' vinculado(s) y la matriz tiene ' + vincs.length + '.' }); }
+    if (f2 && f2.nOps && +f2.nOps !== (enc.operaciones || []).length) { out.push({ sev: 'B', cod: 'V3', celda: 'F2 n\u00famero de operaciones', txt: 'El F2 declara ' + f2.nOps + ' operaci\u00f3n(es) y la matriz tiene ' + (enc.operaciones || []).length + '.' }); }
     return out;
   };
 

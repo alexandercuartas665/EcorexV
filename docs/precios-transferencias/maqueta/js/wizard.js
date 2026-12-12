@@ -154,21 +154,21 @@
     var a = alcance(), cli = W.cliId && M.cliente(W.cliId);
     if (!cli) { cli = { id: M.uid('cl'), nombre: W.nombre.toUpperCase(), nit: W.nit, dv: L.dv(W.nit), actividad: W.actividad, ciudad: W.ciudad, color: ['#0891B2', '#DB2777', '#65A30D', '#EA580C'][M.CLIENTES.length % 4], modos: [M.MODO], contacto: 'contacto@' + W.nit + '.test' }; M.CLIENTES.push(cli); }
     var n = M.ENCARGOS.length + 1;
-    var e = { id: M.uid('enc'), codigo: 'ENC-' + String(W.ag).slice(2) + '-' + ('00' + n).slice(-3), clienteId: cli.id, ag: W.ag, etapa: 'Por iniciar', patrimonio: W.patrimonio, ingresos: W.ingresos, grupoMultinacional: W.grupo, matrizColombiana: W.matrizCol, ingresosConsolidados: W.consolidados, matriz: W.matriz,
+    var e = { id: M.uid('enc'), codigo: 'ENC-' + String(W.ag).slice(2) + '-' + ('00' + n).slice(-3), clienteId: cli.id, ag: W.ag, etapa: 'Por iniciar', borrador: true, expediente: [], patrimonio: W.patrimonio, ingresos: W.ingresos, grupoMultinacional: W.grupo, matrizColombiana: W.matrizCol, ingresosConsolidados: W.consolidados, matriz: W.matriz,
       vinculados: W.vinculados, operaciones: W.operaciones, eeff: {}, forms: null, comparables: [], gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 40, hallazgos: [], avance: 0, alcance: a, manual: W.manual, bitacora: [] };
     e.forms = { F1: { estado: 'Pendiente', avance: 0, datos: {}, obs: [] }, F2: { estado: 'Pendiente', avance: 0, datos: {}, obs: [] }, F3: { estado: 'Pendiente', avance: 0, datos: {}, obs: [] }, F4: { estado: 'Pendiente', avance: 0, datos: {}, obs: [] } };
     M.ENCARGOS.push(e); M.derivar(e); e.alcance = a;
-    M.log(e, 'Encargo creado desde el asistente: ' + ['DI', 'IL', 'IM', 'CBC'].filter(function (k) { return a[k]; }).map(function (k) { return M.OBL_CORTO[k]; }).join(', '));
+    M.log(e, 'Encargo creado en Borrador desde el asistente: ' + ['DI', 'IL', 'IM', 'CBC'].filter(function (k) { return a[k]; }).map(function (k) { return M.OBL_CORTO[k]; }).join(', '));
     var nDisp = 0;
     ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) {
       if (!a[k]) { return; }
       var pp = W.progs[k], p = { id: M.uid('pg'), encId: e.id, obl: k, flujo: M.FLUJO_POR_OBL[k], diasAntes: pp.dias, vence: M.iso(k === 'CBC' ? e.venceCbc : e.vence), activa: pp.activa, responsableId: pp.resp, tablero: 'Encargos PT', estado: 'Programada', tareaId: null };
       M.PROGS.push(p);
-      if (p.activa && M.addDays(M.parseIso(p.vence), -p.diasAntes) <= M.TODAY) { M.disparar(p, true); nDisp++; }
+      if (p.activa && M.addDays(M.parseIso(p.vence), -p.diasAntes) <= M.TODAY) { nDisp++; }
     });
     var top = BG; M.closeModal(top);
     M.persist(); M.refreshAll();
-    M.toast('Encargo ' + e.codigo + ' creado \u00b7 ' + M.PROGS.filter(function (p) { return p.encId === e.id; }).length + ' programaci\u00f3n(es)' + (nDisp ? ' \u00b7 ' + nDisp + ' disparada(s) ya' : ''), 'Abrir', function () { M.openEnc(e.id); });
+    M.toast('Encargo ' + e.codigo + ' creado en Borrador \u00b7 ' + M.PROGS.filter(function (p) { return p.encId === e.id; }).length + ' programaci\u00f3n(es)' + ' \u00b7 el socio debe activarlo' + (nDisp ? ' (' + nDisp + ' flujo(s) se disparan al activar)' : ''), 'Abrir', function () { M.openEnc(e.id); });
     M.lastCreated = e;
     return e;
   };

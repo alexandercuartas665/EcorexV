@@ -22,7 +22,8 @@
     { id: 'u-qa', nombre: 'Carla Calidad', rol: 'T-QA', rolTxt: 'Revisora de calidad', cara: 'firma', color: '#C77A06', correo: 'carla@firmademo.test' },
     { id: 'c-adm', nombre: 'Mario Cliente', rol: 'C-ADM', rolTxt: 'Administrador del cliente', cara: 'cliente', clienteId: 'cl-1', color: '#E11D48', correo: 'mario@empresademo.test' },
     { id: 'c-col', nombre: 'Paula Colaboradora', rol: 'C-COL', rolTxt: 'Colaboradora del cliente', cara: 'cliente', clienteId: 'cl-1', color: '#0891B2', correo: 'paula@empresademo.test' },
-    { id: 'c-adm2', nombre: 'Elena Comercial', rol: 'C-ADM', rolTxt: 'Administradora del cliente', cara: 'cliente', clienteId: 'cl-2', color: '#9333EA', correo: 'elena@comercialejemplo.test' }
+    { id: 'c-adm2', nombre: 'Elena Comercial', rol: 'C-ADM', rolTxt: 'Administradora del cliente', cara: 'cliente', clienteId: 'cl-2', color: '#9333EA', correo: 'elena@comercialejemplo.test' },
+    { id: 'c-adm3', nombre: 'Tatiana Cliente', rol: 'C-ADM', rolTxt: 'Administradora del cliente', cara: 'cliente', clienteId: 'cl-6', color: '#0D9488', correo: 'tatiana@tecnologiasimulada.test' }
   ];
   M.user = function (id) { return M.USERS.filter(function (u) { return u.id === id; })[0]; };
   M.ME = M.user(M.load('me', 'u-ger')) || M.user('u-ger');
@@ -46,6 +47,28 @@
 
   /* ---------------- Encargos ---------------- */
   var MM = 1000000;
+  /* Huella simulada de 64 hex (no es SHA-256 real: la maqueta no maneja archivos) */
+  M.sha = function (s) { var h = 2166136261, out = ''; s = String(s); for (var r = 0; r < 8; r++) { for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i) + r; h = Math.imul(h, 16777619) >>> 0; } out += ('0000000' + h.toString(16)).slice(-8); } return out; };
+  /* Motivos tipo de la biblioteca para descartar metodos (RN-PT-61); el documentador los revisa */
+  M.DESCARTE_STD = {
+    PC: 'No hay precios de operaciones comparables no controladas con el mismo bien y las mismas condiciones.',
+    PR: 'La compa\u00f1\u00eda no revende los bienes sin transformarlos; no aplica el margen de reventa.',
+    CA: 'No hay informaci\u00f3n confiable de costos de los comparables para medir el margen sobre costos directos.',
+    PU: 'Ninguna de las partes aporta intangibles \u00fanicos ni hay operaciones altamente integradas.',
+    TU: 'Hay informaci\u00f3n de comparables m\u00e1s directa que el margen operacional a nivel de transacci\u00f3n.'
+  };
+  function desc(met) { var o = {}; Object.keys(M.DESCARTE_STD).forEach(function (k) { if (k !== met) { o[k] = M.DESCARTE_STD[k]; } }); return o; }
+  var DESPUES = ['An\u00e1lisis', 'Documento y QA', 'Aprobaci\u00f3n (C-EMI)', 'Presentado'];
+  /* Expediente semilla: los archivos de los formularios enviados o aceptados (RI-nn + huella) */
+  function expSeed(e) {
+    var x = [], st = function (k) { return ['Enviado', 'Aceptado'].indexOf(e.forms[k].estado) >= 0; };
+    var add = function (fk, k, n, tam, por) { x.push({ ri: 'RI-' + ('0' + (x.length + 1)).slice(-2), nombre: n, tam: tam, v: 1, por: por, f: '2026-06-20', sha: M.sha(e.id + n), mal: 'OK', alertas: [] }); if (fk) { e.forms[fk].datos[k] = n; } };
+    if (st('F1')) { add('F1', 'organigrama', 'organigrama-grupo.pdf', '0,8 MB', 'cliente'); }
+    if (st('F2')) { add('F2', 'matrizXls', 'matriz-operaciones-2025.xlsx', '0,3 MB', 'cliente'); add('F2', 'contratos', 'contratos-intercompania.zip', '4,1 MB', 'cliente'); }
+    if (st('F3')) { add('F3', 'eeff', 'eeff-2025-firmados.pdf', '6,2 MB', 'cliente'); }
+    if (DESPUES.indexOf(e.etapa) >= 0) { add(null, null, 'soporte-comparables-base-simulada.xlsx', '1,2 MB', 'u-doc'); add(null, null, 'papel-trabajo-rango.xlsx', '0,2 MB', 'u-doc'); add(null, null, 'papel-trabajo-cotejo-al-di.pdf', '0,4 MB', 'u-doc'); }
+    return x;
+  }
   function V(id, nombre, pais, tipo, taxId, ciudad) { return { id: id, nombre: nombre, pais: pais, tipoVinc: tipo, taxId: taxId, ciudad: ciudad }; }
   function O(tipo, vinc, monto, extra) { var o = { id: M.uid('op'), tipo: tipo, vinculadoId: vinc, monto: monto }; for (var k in extra || {}) { o[k] = extra[k]; } return o; }
   var COMP10 = [['Comparable Uno S.A.', 2.10], ['Comparable Dos Ltd.', 3.40], ['Comparable Tres S.A.', 4.00], ['Comparable Cuatro Inc.', 5.20], ['Comparable Cinco S.A.', 6.80], ['Comparable Seis GmbH', 7.50], ['Comparable Siete S.A.', 8.10], ['Comparable Ocho Ltd.', 9.90], ['Comparable Nueve S.A.', 11.30], ['Comparable Diez Inc.', 14.00]];
@@ -81,13 +104,13 @@
       vinculados: [V('v-7', 'Muestra Chemicals AG', 'Suiza', 1, 'CHE-101.202.303', 'Basilea'), V('v-8', 'Muestra Brasil Ltda.', 'Brasil', 5, 'BR-11222333000144', 'S\u00e3o Paulo')],
       operaciones: [O('30', 'v-7', 5400 * MM, { metodo: 'TU', pli: 'MCG' }), O('34', 'v-7', 900 * MM, { metodo: 'TU', pli: 'MCG' }), O('01', 'v-8', 1700 * MM, { metodo: 'TU', pli: 'MO' })],
       eeff: { egresosVinc: 6300 * MM }, forms: formsBase({ F1: 'Aceptado', F2: 'Aceptado', F3: 'Aceptado', F4: 'Aceptado' }), comparables: comps(false), pliParte: 6.1, ventasParte: 8800 * MM, costosParte: 8294 * MM,
-      gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 28, hallazgos: [{ id: 'h-1', sev: 'B', txt: 'Tabla de rango sin rotulo de Q3', ri: 'RI-04', estado: 'Abierto' }], avance: 58 },
+      gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 28, hallazgos: [{ id: 'h-1', sev: 'B', tipo: 'RANGO', txt: 'Tabla de rango sin r\u00f3tulo de Q3', ri: 'RI-06', estado: 'Abierto' }], avance: 58 },
     { id: 'enc-4', clienteId: 'cl-4', ag: 2025, etapa: 'Documento y QA', patrimonio: 6100 * MM, ingresos: 5200 * MM, grupoMultinacional: true, matrizColombiana: false,
       matriz: 'Prueba Software LLC (Estados Unidos)',
       vinculados: [V('v-9', 'Prueba Software LLC', 'Estados Unidos', 1, 'US-88-7766', 'Austin')],
-      operaciones: [O('04', 'v-9', 2900 * MM, { metodo: 'CA', pli: 'MCG' }), O('54', 'v-9', 640 * MM, { metodo: 'TU', pli: 'MO' })],
+      operaciones: [O('04', 'v-9', 2900 * MM, { metodo: 'TU', pli: 'MCG' }), O('54', 'v-9', 640 * MM, { metodo: 'TU', pli: 'MO' })],
       eeff: { egresosVinc: 640 * MM }, forms: formsBase({ F1: 'Aceptado', F2: 'Aceptado', F3: 'Aceptado', F4: 'Aceptado' }), comparables: comps(false), pliParte: 8.4, ventasParte: 5200 * MM, costosParte: 4797 * MM,
-      gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 70, hallazgos: [{ id: 'h-2', sev: 'A', txt: 'M\u00e9todo del IL distinto al de la DI (cotejo AL-DI)', ri: 'RI-07', estado: 'Abierto' }], avance: 76 },
+      gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 20, hallazgos: [{ id: 'h-2', sev: 'A', tipo: 'AL-DI', txt: 'M\u00e9todo del IL distinto al de la DI (cotejo AL-DI)', ri: 'RI-07', estado: 'Abierto' }], avance: 76 },
     { id: 'enc-5', clienteId: 'cl-5', ag: 2025, etapa: 'Por iniciar', patrimonio: 1900 * MM, ingresos: 2100 * MM, grupoMultinacional: false, matrizColombiana: false,
       vinculados: [V('v-10', 'Flores Ficticias BV', 'Pa\u00edses Bajos', 5, 'NL-8899', '\u00c1msterdam')],
       operaciones: [O('01', 'v-10', 640 * MM, { metodo: 'PC' })], eeff: {}, forms: formsBase(), comparables: [], gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 5, hallazgos: [], avance: 0 },
@@ -96,7 +119,7 @@
       vinculados: [V('v-11', 'Simulada Tech Corp', 'Estados Unidos', 1, 'US-12-3456', 'San Jos\u00e9'), V('v-12', 'Simulada Qatar LLC', 'Qatar', 5, 'QA-7781', 'Doha')],
       operaciones: [O('31', 'v-11', 3900 * MM, { metodo: 'PR', pli: 'MB' }), O('36', 'v-12', 560 * MM, { metodo: 'TU', pli: 'MCG' })],
       eeff: { egresosVinc: 4460 * MM }, forms: formsBase({ F1: 'Aceptado', F2: 'Aceptado', F3: 'Aceptado', F4: 'Aceptado' }), comparables: comps(false), pliParte: 7.9, ventasParte: 6400 * MM, costosParte: 5931 * MM,
-      gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 8, hallazgos: [{ id: 'h-3', sev: 'C', txt: 'Formato de miles inconsistente en anexo', ri: 'RI-02', estado: 'Cerrado' }], avance: 92 },
+      gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 8, hallazgos: [{ id: 'h-3', sev: 'C', tipo: 'FORMATO', txt: 'Formato de miles inconsistente en anexo', ri: 'RI-02', estado: 'Cerrado' }], avance: 92 },
     { id: 'enc-7', clienteId: 'cl-7', ag: 2025, etapa: 'Insumos del cliente', patrimonio: 5300 * MM, ingresos: 3300 * MM, grupoMultinacional: false, matrizColombiana: false,
       vinculados: [V('v-13', 'Ejemplar Shipping Inc.', 'Panam\u00e1', 5, 'PA-6610', 'Col\u00f3n')],
       operaciones: [O('43', 'v-13', 2350 * MM, { metodo: 'PC' })], eeff: { egresosVinc: 2350 * MM }, forms: formsBase({ F1: 'Devuelto', F2: 'Aceptado' }), comparables: [],
@@ -106,7 +129,7 @@
       vinculados: [V('v-14', 'Farma Demo Per\u00fa S.A.C.', 'Per\u00fa', 1, 'PE-20555', 'Lima'), V('v-15', 'Farma Demo Espa\u00f1a S.L.', 'Espa\u00f1a', 1, 'ES-B11223344', 'Barcelona')],
       operaciones: [O('01', 'v-14', 6200 * MM, { metodo: 'TU', pli: 'MO' }), O('25', 'v-15', 2600 * MM, { metodo: 'TU', pli: 'MO' })],
       eeff: { egresosVinc: 0 }, forms: formsBase({ F1: 'Aceptado', F2: 'Aceptado', F3: 'Aceptado', F4: 'Aceptado' }), comparables: comps(false), pliParte: 7.0, ventasParte: 15000 * MM, costosParte: 14000 * MM,
-      gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 0, hallazgos: [], avance: 100, presentado: true },
+      gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 0, hallazgos: [{ id: 'h-4', sev: 'A', tipo: 'AL-DI', txt: 'M\u00e9todo del IL distinto al de la DI en la operaci\u00f3n 25 (cotejo AL-DI)', ri: 'RI-07', estado: 'Cerrado', evidencia: 'Matriz de la DI corregida antes de presentar (RI-02)' }], avance: 100, presentado: true },
     // modo "propia": EMPRESA DEMO S.A.S. gestiona su grupo
     { id: 'enc-9', clienteId: 'cl-9', ag: 2025, etapa: 'Insumos del cliente', patrimonio: 2600 * MM, ingresos: 3400 * MM, grupoMultinacional: true, matrizColombiana: false,
       matriz: 'Grupo Demo Holdings (Panam\u00e1)',
@@ -117,7 +140,15 @@
       vinculados: [V('v-17', 'Grupo Demo Holdings', 'Panam\u00e1', 1, 'PA-778812', 'Ciudad de Panam\u00e1')],
       operaciones: [O('33', 'v-17', 210 * MM, { metodo: 'TU', pli: 'MCG' })], eeff: {}, forms: formsBase(), comparables: [], gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 45, hallazgos: [], avance: 0 }
   ];
-  E.forEach(function (e, i) { e.codigo = 'ENC-25-' + ('00' + (i + 1)).slice(-3); e.bitacora = [{ f: '2026-06-02', u: 'u-ger', t: 'Encargo creado desde el asistente' }]; });
+  E.forEach(function (e, i) { e.codigo = 'ENC-25-' + ('00' + (i + 1)).slice(-3); e.bitacora = [{ f: '2026-06-02', u: 'u-ger', t: 'Encargo creado desde el asistente' }, { f: '2026-06-03', u: 'u-soc', t: 'Encargo activado: biblioteca v3 anclada (RN-PT-04)' }].reverse(); });
+  E.forEach(function (e) {
+    if (['F1', 'F2', 'F3', 'F4'].every(function (k) { return e.forms[k].estado === 'Aceptado'; })) { e.arrPor = 'u-soc'; }
+    e.bibVer = 3; e.expediente = expSeed(e);
+  });
+  E[3].metodoIL = 'CA'; E[3].pliIL = 'MCG';
+  E[3].bitacora.unshift({ f: '2026-07-10', u: 'u-qa', t: 'Hallazgo A registrado: cotejo AL-DI, la DI declara TU y el informe local analiza CA (RI-07)' });
+  E[5].metodoIL = 'PR'; E[5].pliIL = 'MB'; E[5].justMetodo = 'PR con MB: distribuidor de equipos sin transformaci\u00f3n; hechos, informaci\u00f3n, comparabilidad y ajustes revisados.'; E[5].descarte = desc('PR');
+  E[7].metodoIL = 'TU'; E[7].pliIL = 'MO'; E[7].justMetodo = 'TU con MO: distribuidor de rutina; los 4 criterios revisados.'; E[7].descarte = desc('TU'); E[7].aprobadoPor = 'u-soc';
   return E;
   }
   M.ENCARGOS = M.load('encargos', null) || seedEncargos();
@@ -214,6 +245,6 @@
     M.save('encargos', M.ENCARGOS.map(function (e) { var c = {}; for (var k in e) { if (k !== 'suj' && k !== 'sem') { c[k] = e[k]; } } c.vence = M.iso(e.vence); c.venceCbc = M.iso(e.venceCbc); return c; }));
     M.save('clientes', M.CLIENTES); M.save('progs', M.PROGS); M.save('tareas', M.TAREAS); L.saveParams();
   };
-  M.resetDemo = function () { ['encargos', 'clientes', 'progs', 'tareas', 'params', 'marks', 'saved', 'order', 'hidden', 'pinned', 'me', 'modo', 'today'].forEach(function (k) { try { localStorage.removeItem('pt.' + k); } catch (x) { /* */ } }); location.reload(); };
+  M.resetDemo = function () { ['encargos', 'clientes', 'progs', 'tareas', 'params', 'bib', 'acc', 'invit', 'min', 'marks', 'saved', 'order', 'hidden', 'pinned', 'me', 'modo', 'today'].forEach(function (k) { try { localStorage.removeItem('pt.' + k); } catch (x) { /* */ } }); location.reload(); };
   M.log = function (e, t) { e.bitacora = e.bitacora || []; e.bitacora.unshift({ f: M.iso(M.TODAY), u: M.ME.id, t: t }); };
 })();

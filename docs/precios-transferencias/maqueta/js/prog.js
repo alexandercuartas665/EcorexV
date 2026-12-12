@@ -22,6 +22,7 @@
   };
   ACT.dispararProg = function (el) {
     var p = M.PROGS.filter(function (x) { return x.id === el.getAttribute('data-id'); })[0];
+    if (M.enc(p.encId).borrador) { M.toast('El encargo est\u00e1 en Borrador: el socio debe activarlo primero'); return; }
     if (!p.activa) { M.toast('La programaci\u00f3n est\u00e1 pausada'); return; }
     if (p.tareaId) { M.toast('Ya fue disparada: tarea ' + M.tarea(p.tareaId).codigo); return; }
     M.disparar(p); M.refreshAll(); if (M.F.e) { M.refreshFicha(); }
@@ -35,7 +36,7 @@
   M.avanzarDias = function (n) {
     M.TODAY = M.addDays(M.TODAY, n); M.save('today', M.iso(M.TODAY));
     var disp = [];
-    M.PROGS.forEach(function (p) { if (p.activa && p.estado === 'Programada' && M.disparoDe(p) <= M.TODAY) { M.disparar(p, true); disp.push(p); } });
+    M.PROGS.forEach(function (p) { if (p.activa && p.estado === 'Programada' && !M.enc(p.encId).borrador && M.disparoDe(p) <= M.TODAY) { M.disparar(p, true); disp.push(p); } });
     M.ENCARGOS.forEach(function (e) { e.diasRestantes = Math.max(0, (e.diasRestantes || 0) - Math.round(n / 3)); e.sem = L.semaforo(e); });
     M.persist(); M.refreshAll();
     M.toast('Worker: ' + M.fd(M.TODAY) + ' \u00b7 ' + disp.length + ' flujo(s) disparado(s)');

@@ -2,6 +2,22 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-12 (6) - Precios de Transferencia: el manual se entiende sin saber del tema (sin codigo de la app)
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Pedido:** revision honesta del manual pensando en un lector que no sabe de precios de transferencia. El usuario eligio
+  base para novatos, linea de tiempo con ruta por rol y preguntas frecuentes (el vocabulario interno se queda).
+- **Hecho (`docs/precios-transferencias/manual/index.html`, generado):**
+  - "Que son los precios de transferencia": la idea, por que existe, que se entrega (DI, IL, IM, CbC), como se prueba
+    (comparables, rango, mediana) y los 5 metodos (ET 260-2 y 260-3, con [Verificar con asesor]).
+  - Glosario de 43 terminos; "El ano y que leer segun su rol" (calendario del AG 2025 enlazado a los CU y CU por actor).
+  - "Por que no puedo avanzar?": 17 bloqueos con que significan, que hacer y el CU donde se ve.
+  - "Reglas del modulo": 21 reglas RN-PT en lenguaje llano con los CU donde aparecen.
+  - Nuevo grupo "Ayuda" en el indice y un aviso al inicio para el lector nuevo.
+- **Verificado:** navegador (secciones y enlaces), auditoria de leyendas/capturas/ASCII/correos OK; ZIP regenerado.
+- **Vault:** copia del manual sincronizada; commit local en el vault (sin push, vault divergido).
+- **Siguiente:** nada pendiente en el manual; la corrida real sigue esperando el desarrollo del modulo.
+
 ## 2026-12-12 (5) - Precios de Transferencia: usa las piezas del sistema y sus pantallas tienen vida (sin codigo de la app)
 
 - **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.

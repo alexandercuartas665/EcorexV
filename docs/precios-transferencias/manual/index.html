@@ -24,7 +24,10 @@
   <a class="nav-sim nav-maq" href="../maqueta/index.html" target="_blank" rel="noopener">&#9638; Abrir la maqueta navegable</a>
   <h4>Empezar</h4>
   <a href="#inicio"><span class="n">&middot;</span>Qu&eacute; es el m&oacute;dulo</a>
+  <a href="#que-son"><span class="n">&middot;</span>Qu&eacute; son los precios de transferencia</a>
   <a href="#conceptos"><span class="n">&middot;</span>Conceptos clave</a>
+  <a href="#glosario"><span class="n">&middot;</span>Glosario</a>
+  <a href="#tiempo"><span class="n">&middot;</span>El a&ntilde;o y qu&eacute; leer seg&uacute;n su rol</a>
   <a href="#pantalla"><span class="n">&middot;</span>Recorrido de la pantalla</a>
   <a href="#configuracion"><span class="n">&middot;</span>Configuraci&oacute;n inicial</a>
   <h4>A. Par&#225;metros del a&#241;o y sujeci&#243;n</h4>
@@ -83,6 +86,9 @@
   <a href="#cu-46"><span class="n">46</span>Cartera: sem&#225;foros y vencimientos</a>
   <a href="#cu-47"><span class="n">47</span>Bit&#225;cora de mejora continua</a>
   <a href="#cu-48"><span class="n">48</span>Programar los flujos y dejarlos correr</a>
+  <h4>Ayuda</h4>
+  <a href="#faq"><span class="n">&middot;</span>&iquest;Por qu&eacute; no puedo avanzar?</a>
+  <a href="#reglas"><span class="n">&middot;</span>Reglas del m&oacute;dulo (RN-PT)</a>
   <h4>Cierre</h4>
   <a href="#cobertura"><span class="n">&middot;</span>Cobertura del simulador</a>
   <a href="#matriz"><span class="n">&middot;</span>Matriz de resultados</a>
@@ -96,6 +102,7 @@
     <div class="eyebrow">ECOREX &middot; Sistema de Tareas &middot; M&oacute;dulo Precios de Transferencia (Capa 12)</div>
     <h1>Manual de usuario: encargos de precios de transferencia, de los par&aacute;metros del a&ntilde;o a la presentaci&oacute;n</h1>
     <p>El m&oacute;dulo lleva el <b>encargo anual</b> de precios de transferencia de cada cliente (o de la propia empresa): calcula qu&eacute; obligaciones tiene (declaraci&oacute;n informativa, informe local, informe maestro y pa&iacute;s por pa&iacute;s) <b>con su fuente legal</b>, su vencimiento por NIT, y deja <b>programados los flujos</b> que crean las tareas en el tablero con sus formularios. Compuertas, hallazgos y sem&aacute;foros impiden avanzar o emitir si falta algo.</p>
+    <p><b>&iquest;Es nuevo en el tema?</b> Lea primero <a href="#que-son">Qu&eacute; son los precios de transferencia</a> (cinco minutos), tenga a mano el <a href="#glosario">glosario</a> y vea <a href="#tiempo">qu&eacute; leer seg&uacute;n su rol</a>. Si algo no lo deja avanzar, est&aacute; en <a href="#faq">preguntas frecuentes</a>.</p>
     <p><b>Importante:</b> el m&oacute;dulo est&aacute; en dise&ntilde;o. Cada pantalla de este manual es una <b>captura de la maqueta</b> (su HTML congelado, con sus estilos), no de un producto construido. La maqueta tambi&eacute;n se puede recorrer libremente: <a href="../maqueta/index.html" target="_blank" rel="noopener">abrir la maqueta navegable</a> (cambie de usuario abajo a la izquierda para ver cada rol). Los n&uacute;meros rojos <span class="m">1</span> se&ntilde;alan los controles de cada paso; pase el cursor por la leyenda para resaltarlos y haga clic en una pantalla para verla en grande. Los datos son ficticios.</p>
     <p><b>C&#243;mo leer el simulador:</b> la <b>temporada completa</b> sigue un solo encargo nuevo de punta a punta, sin reinicios. Cada <b>historia</b> arranca del estado inicial de la maqueta y no contin&#250;a la anterior (por eso en la H5 el F1 aparece sin enviar aunque en la H3 el cliente lo envi&#243;); cuando salta un tramo, el paso lo dice con &laquo;no se muestra&raquo;. Cada <b>caso autom&#225;tico</b> corre sus pasos y termina con su veredicto. Ver <a href="#cobertura">Cobertura del simulador</a>.</p>
     <div class="stats">
@@ -105,6 +112,33 @@
       <div class="stat warn"><b>73</b><span>simulaciones (1 temporada, 12 historias y 60 casos) con 583 pasos capturados</span></div>
     </div>
   </div>
+</section>
+
+
+<section class="block" id="que-son">
+  <h2>Qu&eacute; son los precios de transferencia (para quien no sabe del tema)</h2>
+  <p class="lead">Si nunca ha trabajado en esto, lea esta secci&oacute;n primero. Son cinco minutos.</p>
+  <div class="grid2">
+    <div class="card"><h3>La idea en una frase</h3><p>Cuando dos empresas del <b>mismo grupo</b> (por ejemplo, una filial en Colombia y su casa matriz en Panam&aacute;) se venden, se prestan o se cobran algo entre ellas, deben ponerse el <b>mismo precio que pactar&iacute;an dos empresas que no se conocen</b>. Eso se llama <b>principio de plena competencia</b> (ET art. 260-2 [Verificar con asesor]).</p></div>
+    <div class="card"><h3>Por qu&eacute; existe</h3><p>Sin esa regla un grupo podr&iacute;a &laquo;mover&raquo; utilidades al pa&iacute;s con menos impuestos solo cambiando los precios internos. La DIAN pide demostrar que los precios con <b>vinculados</b> son de mercado, y sanciona si no se demuestra o si se entrega tarde.</p></div>
+    <div class="card"><h3>Qu&eacute; hay que entregar</h3><ul>
+      <li><b>DI &middot; Declaraci&oacute;n informativa</b>: un formulario con el resumen de las operaciones con vinculados y su anexo, el formato 1125.</li>
+      <li><b>IL &middot; Informe local</b>: el documento que explica y prueba, operaci&oacute;n por operaci&oacute;n, que los precios son de mercado.</li>
+      <li><b>IM &middot; Informe maestro</b>: la foto del grupo completo (estructura, negocio, pol&iacute;ticas).</li>
+      <li><b>CbC &middot; Informe pa&iacute;s por pa&iacute;s</b>: cifras del grupo en cada pa&iacute;s; en Colombia muchas veces solo se <b>notifica</b> qui&eacute;n lo presenta.</li>
+    </ul><p>No todos los clientes tienen las cuatro: depende de su tama&ntilde;o y del monto de sus operaciones. El sistema lo calcula (<a href="#cu-04">CU-04</a>).</p></div>
+    <div class="card"><h3>C&oacute;mo se prueba que un precio es de mercado</h3><p>Se buscan <b>comparables</b>: empresas o transacciones independientes parecidas. Con su rentabilidad se arma un <b>rango</b> (la franja central de los comparables, entre el primer y el tercer cuartil). Si la rentabilidad del cliente cae dentro, est&aacute; bien; si cae fuera, se <b>ajusta a la mediana</b> y ese ajuste se declara (<a href="#cu-30">CU-30</a>, <a href="#cu-31">CU-31</a>).</p></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Los cinco m&eacute;todos (ET art. 260-3 [Verificar con asesor])</h3>
+    <table class="mx"><thead><tr><th>Sigla</th><th>M&eacute;todo</th><th>En palabras simples</th></tr></thead><tbody>
+      <tr><td><b>PC</b></td><td>Precio comparable no controlado</td><td>Compara el precio directamente con el de una venta igual entre independientes. Es el m&aacute;s exacto, pero rara vez hay datos.</td></tr>
+      <tr><td><b>PR</b></td><td>Precio de reventa</td><td>Para quien compra al grupo y revende: mira si su margen bruto de reventa es como el de distribuidores independientes.</td></tr>
+      <tr><td><b>CA</b></td><td>Costo adicionado</td><td>Para quien fabrica o presta servicios al grupo: mira si lo que gana sobre sus costos es normal.</td></tr>
+      <tr><td><b>PU</b></td><td>Partici&oacute;n de utilidades</td><td>Cuando las dos empresas aportan algo &uacute;nico: reparte la utilidad conjunta como lo har&iacute;an socios independientes.</td></tr>
+      <tr><td><b>TU</b></td><td>M&aacute;rgenes transaccionales de utilidad de operaci&oacute;n</td><td>Compara un indicador de rentabilidad (PLI) del cliente con el de empresas comparables. Es el m&aacute;s usado en la pr&aacute;ctica.</td></tr>
+    </tbody></table>
+    <p style="margin-top:8px">El documentador escoge uno y debe explicar por qu&eacute; descarta los dem&aacute;s; sin eso el sistema no deja seguir (<a href="#cu-28">CU-28</a>).</p></div>
+  <div class="card" style="margin-top:14px"><h3>Qui&eacute;n hace qu&eacute;, en una l&iacute;nea</h3><p>El <b>cliente</b> entrega la informaci&oacute;n en su portal. La <b>firma</b> la valida, hace el an&aacute;lisis, redacta el informe, lo revisa (Calidad) y el <b>socio</b> aprueba antes de presentar. El sistema no deja saltarse pasos: cada etapa tiene una <b>compuerta</b> que solo se abre si lo anterior est&aacute; completo.</p></div>
 </section>
 
 <section class="block" id="conceptos">
@@ -131,6 +165,81 @@
       <li><b>Sistema</b>: calcula sujeci&oacute;n, vencimientos, rango y sanciones; valida; dispara los flujos; deja bit&aacute;cora.</li>
     </ul>
   </div>
+</section>
+
+
+<section class="block" id="glosario">
+  <h2>Glosario</h2>
+  <p class="lead">Las palabras y siglas del manual, en lenguaje simple. Las normas citadas llevan [Verificar con asesor]: el manual explica el m&oacute;dulo, no reemplaza la asesor&iacute;a tributaria.</p>
+  <table class="mx"><thead><tr><th style="width:210px">T&eacute;rmino</th><th>Qu&eacute; significa</th></tr></thead><tbody>
+    <tr><td><b>Ajuste a la mediana</b></td><td>Si la rentabilidad del cliente cae fuera del rango, se corrige hasta la mediana. El valor del ajuste va a la casilla 86 del formato 1125.</td></tr>
+    <tr><td><b>AG (a&ntilde;o gravable)</b></td><td>El a&ntilde;o fiscal que se reporta. El AG 2025 se presenta en 2026.</td></tr>
+    <tr><td><b>Biblioteca metodol&oacute;gica</b></td><td>La plantilla del informe local de la firma, por secciones, con su protocolo e insumos. Solo Metodolog&iacute;a la cambia.</td></tr>
+    <tr><td><b>Bit&aacute;cora</b></td><td>El registro de todo lo que pas&oacute; en el encargo: qui&eacute;n, qu&eacute; y cu&aacute;ndo. No se borra.</td></tr>
+    <tr><td><b>Brecha</b></td><td>Un dato o anexo que el cliente declara que no existe, con su motivo, para no frenar el formulario.</td></tr>
+    <tr><td><b>C-ARR, C-AM, C-EXT, C-EMI</b></td><td>Las cuatro compuertas: arranque (insumos completos), matriz sin errores, an&aacute;lisis econ&oacute;mico justificado y emisi&oacute;n aprobada por el socio.</td></tr>
+    <tr><td><b>Candidato</b></td><td>Estado del documento cuando pas&oacute; la verificaci&oacute;n y est&aacute; listo para que el socio lo apruebe.</td></tr>
+    <tr><td><b>CbC</b></td><td>Informe pa&iacute;s por pa&iacute;s (Country-by-Country). Lo presenta el grupo; en Colombia a veces solo se notifica.</td></tr>
+    <tr><td><b>Comparable</b></td><td>Empresa o transacci&oacute;n independiente parecida a la del cliente. Debe tener fuente y fecha de consulta.</td></tr>
+    <tr><td><b>Compuerta (&#9670;)</b></td><td>Punto de control del flujo: si falta algo, la tarea no avanza y el sistema dice por qu&eacute;.</td></tr>
+    <tr><td><b>DI</b></td><td>Declaraci&oacute;n informativa de precios de transferencia (formulario 120 con su anexo, el formato 1125 [Verificar]).</td></tr>
+    <tr><td><b>DIAN</b></td><td>La autoridad de impuestos de Colombia.</td></tr>
+    <tr><td><b>DUR</b></td><td>Decreto &Uacute;nico Reglamentario en materia tributaria (D. 1625 de 2016). All&iacute; est&aacute; la f&oacute;rmula del rango.</td></tr>
+    <tr><td><b>DV</b></td><td>D&iacute;gito de verificaci&oacute;n del NIT. El sistema lo calcula y rechaza uno mal escrito.</td></tr>
+    <tr><td><b>EEFF</b></td><td>Estados financieros (balance y estado de resultados) del a&ntilde;o.</td></tr>
+    <tr><td><b>Encargo</b></td><td>El trabajo de un cliente para un a&ntilde;o gravable. C&oacute;digo ENC-AA-NNN.</td></tr>
+    <tr><td><b>ET</b></td><td>Estatuto Tributario: la ley de impuestos de Colombia. Los art&iacute;culos 260-1 a 260-11 son los de precios de transferencia.</td></tr>
+    <tr><td><b>Expediente</b></td><td>Los archivos del encargo, cada uno con su n&uacute;mero RI-nn y su huella.</td></tr>
+    <tr><td><b>F1, F2, F3, F4</b></td><td>Los cuatro formularios que llena el cliente: datos generales y del grupo, vinculados y operaciones, estados financieros y an&aacute;lisis funcional.</td></tr>
+    <tr><td><b>F-C3</b></td><td>Formulario interno donde la firma justifica el m&eacute;todo y descarta los dem&aacute;s.</td></tr>
+    <tr><td><b>Formato 1125</b></td><td>El anexo de la declaraci&oacute;n informativa con el detalle de cada operaci&oacute;n con vinculados.</td></tr>
+    <tr><td><b>Hallazgo</b></td><td>Un error que encuentra Calidad. Severidad A (grave, bloquea la emisi&oacute;n), B o C.</td></tr>
+    <tr><td><b>IL</b></td><td>Informe local (documentaci&oacute;n comprobatoria): prueba que los precios son de mercado.</td></tr>
+    <tr><td><b>IM</b></td><td>Informe maestro: la descripci&oacute;n del grupo multinacional completo.</td></tr>
+    <tr><td><b>JNC</b></td><td>Jurisdicci&oacute;n no cooperante (antes &laquo;para&iacute;so fiscal&raquo;). Las operaciones con ellas tienen topes m&aacute;s bajos y sanciones mayores.</td></tr>
+    <tr><td><b>Mediana</b></td><td>El valor del medio cuando los comparables se ordenan de menor a mayor.</td></tr>
+    <tr><td><b>NIT</b></td><td>N&uacute;mero de identificaci&oacute;n tributaria de la empresa. Su &uacute;ltimo d&iacute;gito define el d&iacute;a en que vence.</td></tr>
+    <tr><td><b>Parte analizada</b></td><td>La empresa (o la operaci&oacute;n) cuyo precio se prueba. Normalmente el cliente.</td></tr>
+    <tr><td><b>Plena competencia</b></td><td>Pactar con el vinculado lo mismo que con un extra&ntilde;o. Es el principio de todo el r&eacute;gimen.</td></tr>
+    <tr><td><b>PLI</b></td><td>Indicador de rentabilidad que se compara: margen bruto (MB), margen operacional (MO), margen sobre costos y gastos (MCG) o rentabilidad sobre activos (ROA).</td></tr>
+    <tr><td><b>Q1 y Q3 (cuartiles)</b></td><td>Los l&iacute;mites del rango: Q1 deja por debajo una cuarta parte de los comparables; Q3, tres cuartas partes.</td></tr>
+    <tr><td><b>Rango intercuartil</b></td><td>La franja entre Q1 y Q3. Si el cliente cae dentro, sus precios se consideran de mercado.</td></tr>
+    <tr><td><b>Residuos</b></td><td>Restos que no deben salir en el documento: c&oacute;digos internos, comentarios, marcas de borrador o datos de otro cliente.</td></tr>
+    <tr><td><b>RI-nn</b></td><td>N&uacute;mero de un archivo del expediente (RI-01, RI-02&hellip;). Toda evidencia se cita con su RI.</td></tr>
+    <tr><td><b>RN-PT-nn</b></td><td>Una regla de negocio del m&oacute;dulo. Est&aacute;n todas en <a href="#reglas">Reglas del m&oacute;dulo</a>.</td></tr>
+    <tr><td><b>Sem&aacute;foro</b></td><td>Color del encargo: verde va bien, amarillo poco margen o hallazgo B, rojo vencido, sin margen o hallazgo A abierto.</td></tr>
+    <tr><td><b>SHA-256 (huella)</b></td><td>Una &laquo;huella digital&raquo; del archivo: si alguien lo cambia, la huella cambia. Prueba que el archivo es el mismo.</td></tr>
+    <tr><td><b>Sujeci&oacute;n</b></td><td>Estar obligado. El sistema calcula si el cliente est&aacute; sujeto a DI, IL, IM y CbC.</td></tr>
+    <tr><td><b>Tablero de tareas</b></td><td>El tablero del sistema ECOREX donde caen las tareas de cada flujo. Sus columnas son las etapas del encargo.</td></tr>
+    <tr><td><b>UVT</b></td><td>Unidad de valor tributario: un valor en pesos que la DIAN fija cada a&ntilde;o. Los topes se expresan en UVT para no cambiar la ley cada a&ntilde;o.</td></tr>
+    <tr><td><b>Veracidad (declaraci&oacute;n de)</b></td><td>Lo que marca el cliente al enviar: que lo entregado es cierto y completo.</td></tr>
+    <tr><td><b>Vinculado</b></td><td>Empresa del mismo grupo (matriz, filial, hermana) o relacionada por control. Las operaciones con ellas son las que se revisan.</td></tr>
+    <tr><td><b>Worker</b></td><td>Un proceso autom&aacute;tico que corre cada d&iacute;a: dispara los flujos que llegaron a su fecha.</td></tr>
+  </tbody></table>
+</section>
+
+<section class="block" id="tiempo">
+  <h2>El a&ntilde;o de un encargo y qu&eacute; leer seg&uacute;n su rol</h2>
+  <p class="lead">Ejemplo con el a&ntilde;o gravable 2025, que se presenta en 2026. Las fechas son las de la maqueta (los d&iacute;as de disparo se cambian en el Programador).</p>
+  <table class="mx"><thead><tr><th style="width:170px">Cu&aacute;ndo</th><th>Qu&eacute; pasa</th><th style="width:150px">Qui&eacute;n</th><th style="width:150px">Casos</th></tr></thead><tbody>
+    <tr><td>Enero a marzo de 2026</td><td>Metodolog&iacute;a carga UVT, topes, festivos, lista JNC y tarifas del a&ntilde;o; el socio los aprueba. Sin eso nada calcula.</td><td>Metodolog&iacute;a, socio</td><td><a href="#cu-01">CU-01</a>, <a href="#cu-02">CU-02</a></td></tr>
+    <tr><td>Marzo a abril</td><td>Se crea el encargo de cada cliente: el sistema calcula sus obligaciones y su vencimiento; el socio lo activa y el cliente recibe su invitaci&oacute;n.</td><td>Gerente, socio</td><td><a href="#cu-08">CU-08</a>, <a href="#cu-09">CU-09</a></td></tr>
+    <tr><td>Junio a julio</td><td>Los flujos se disparan solos (IL 90 d&iacute;as antes, IM 75, DI 60). El cliente llena F1 a F4; la firma los revisa y el socio abre la compuerta C-ARR.</td><td>Cliente, gerente, socio</td><td><a href="#cu-15">CU-15</a>, <a href="#cu-22">CU-22</a></td></tr>
+    <tr><td>Julio a agosto</td><td>Matriz de operaciones, an&aacute;lisis econ&oacute;mico (m&eacute;todo, comparables, rango) y redacci&oacute;n del informe local.</td><td>Documentador</td><td><a href="#cu-23">CU-23</a>, <a href="#cu-30">CU-30</a>, <a href="#cu-34">CU-34</a></td></tr>
+    <tr><td>Agosto</td><td>Calidad revisa y registra hallazgos; el socio aprueba la emisi&oacute;n (C-EMI).</td><td>Calidad, socio</td><td><a href="#cu-39">CU-39</a>, <a href="#cu-42">CU-42</a></td></tr>
+    <tr><td>Septiembre de 2026</td><td>Vencen DI, IL e IM seg&uacute;n el &uacute;ltimo d&iacute;gito del NIT. Se presenta (simulado) y se carga el acuse.</td><td>Socio, gerente</td><td><a href="#cu-05">CU-05</a>, <a href="#cu-44">CU-44</a></td></tr>
+    <tr><td>Diciembre de 2026</td><td>Vence el pa&iacute;s por pa&iacute;s (CbC): informe o notificaci&oacute;n. El flujo se dispara 30 d&iacute;as antes.</td><td>Gerente</td><td><a href="#cu-44">CU-44</a></td></tr>
+  </tbody></table>
+  <h3 style="margin-top:22px">Qu&eacute; leer seg&uacute;n su rol</h3>
+  <p>Tambi&eacute;n puede usar los botones <b>Configuraci&oacute;n / Firma / Cliente</b> del men&uacute; para ver solo sus casos.</p>
+  <table class="mx"><thead><tr><th style="width:210px">Si usted es&hellip;</th><th style="width:300px">Por d&oacute;nde empezar</th><th>Sus casos</th></tr></thead><tbody>
+    <tr><td><b>Administrador o colaborador del cliente</b></td><td>Empiece por CU-10 (primer ingreso) y CU-15 (llenar el F1).</td><td><a href="#cu-10">CU-10</a>, <a href="#cu-11">CU-11</a>, <a href="#cu-12">CU-12</a>, <a href="#cu-15">CU-15</a>, <a href="#cu-16">CU-16</a>, <a href="#cu-17">CU-17</a>, <a href="#cu-18">CU-18</a>, <a href="#cu-20">CU-20</a>, <a href="#cu-43">CU-43</a>, <a href="#cu-44">CU-44</a></td></tr>
+    <tr><td><b>Gerente del encargo</b></td><td>Empiece por CU-08 (crear el encargo) y CU-48 (programar los flujos).</td><td><a href="#cu-03">CU-03</a>, <a href="#cu-06">CU-06</a>, <a href="#cu-07">CU-07</a>, <a href="#cu-08">CU-08</a>, <a href="#cu-11">CU-11</a>, <a href="#cu-13">CU-13</a>, <a href="#cu-19">CU-19</a>, <a href="#cu-21">CU-21</a>, <a href="#cu-22">CU-22</a>, <a href="#cu-27">CU-27</a>, <a href="#cu-43">CU-43</a>, <a href="#cu-48">CU-48</a></td></tr>
+    <tr><td><b>Socio</b></td><td>Empiece por CU-02 (aprobar el a&ntilde;o) y CU-42 (aprobar la emisi&oacute;n).</td><td><a href="#cu-02">CU-02</a>, <a href="#cu-09">CU-09</a>, <a href="#cu-14">CU-14</a>, <a href="#cu-22">CU-22</a>, <a href="#cu-42">CU-42</a>, <a href="#cu-45">CU-45</a>, <a href="#cu-46">CU-46</a></td></tr>
+    <tr><td><b>Documentador</b></td><td>Empiece por CU-23 (matriz de operaciones) y CU-30 (rango).</td><td><a href="#cu-23">CU-23</a>, <a href="#cu-26">CU-26</a>, <a href="#cu-28">CU-28</a>, <a href="#cu-29">CU-29</a>, <a href="#cu-32">CU-32</a>, <a href="#cu-34">CU-34</a>, <a href="#cu-36">CU-36</a>, <a href="#cu-41">CU-41</a></td></tr>
+    <tr><td><b>Calidad</b></td><td>Empiece por CU-39 (registrar un hallazgo) y CU-40 (cerrarlo).</td><td><a href="#cu-39">CU-39</a>, <a href="#cu-40">CU-40</a>, <a href="#cu-47">CU-47</a></td></tr>
+    <tr><td><b>Metodolog&iacute;a</b></td><td>Empiece por CU-01 (par&aacute;metros del a&ntilde;o) y CU-33 (biblioteca).</td><td><a href="#cu-01">CU-01</a>, <a href="#cu-33">CU-33</a>, <a href="#cu-47">CU-47</a></td></tr>
+  </tbody></table>
 </section>
 
 <section class="block" id="pantalla">
@@ -1823,6 +1932,59 @@
     <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> Para este caso se agreg&#243; a la maqueta el bot&#243;n <b>Correr worker</b> en el Programador (AMPLIADA).</div>
   </article>
 
+</section>
+
+
+<section class="block" id="faq">
+  <h2>Preguntas frecuentes: &iquest;por qu&eacute; no puedo avanzar?</h2>
+  <p class="lead">Cuando el sistema bloquea algo, siempre dice el motivo. Busque aqu&iacute; el mensaje que ve.</p>
+  <table class="mx"><thead><tr><th style="width:260px">Lo que ve</th><th>Qu&eacute; significa</th><th>Qu&eacute; hacer</th><th style="width:110px">Ver</th></tr></thead><tbody>
+    <tr><td><b>&laquo;El a&ntilde;o est&aacute; en Borrador&raquo; y no calcula obligaciones ni vencimientos</b></td><td>Los par&aacute;metros del a&ntilde;o no est&aacute;n aprobados (RN-PT-01).</td><td>Pida al socio que apruebe el a&ntilde;o en Par&aacute;metros del a&ntilde;o.</td><td><a href="#cu-03">CU-03</a>, <a href="#cu-02">CU-02</a></td></tr>
+    <tr><td><b>&laquo;No se puede mover: el cliente no ha enviado F1, F3&hellip;&raquo;</b></td><td>Faltan formularios del cliente; la tarea no pasa de Insumos (RN-PT-40).</td><td>Revise en la ficha qu&eacute; falta y env&iacute;e un recordatorio al cliente desde Formularios.</td><td><a href="#cu-21">CU-21</a></td></tr>
+    <tr><td><b>&laquo;C-ARR: formularios aceptados, falta la aprobaci&oacute;n del socio&raquo;</b></td><td>Todo lleg&oacute; y est&aacute; aceptado, pero el socio no ha abierto la compuerta.</td><td>El socio pulsa Aprobar insumos (C-ARR).</td><td><a href="#cu-22">CU-22</a></td></tr>
+    <tr><td><b>El gerente no puede aceptar un formulario</b></td><td>Hay una observaci&oacute;n sin cerrar.</td><td>Lea la respuesta del cliente, cierre la observaci&oacute;n y luego acepte.</td><td><a href="#cu-19">CU-19</a></td></tr>
+    <tr><td><b>&laquo;Posible error de escala x1.000&raquo; en una tasa</b></td><td>La tasa parece escrita en otra escala (6800 en vez de 6,8) (RN-PT-51).</td><td>Corrija el valor; el cliente no puede enviar hasta hacerlo.</td><td><a href="#cu-20">CU-20</a>, <a href="#cu-24">CU-24</a></td></tr>
+    <tr><td><b>La matriz muestra errores A</b></td><td>Datos que contradicen el formato 1125 o la estructura (RN-PT-31). Bloquean C-AM.</td><td>Pulse Ir en cada error para ir a la celda y corr&iacute;jala.</td><td><a href="#cu-23">CU-23</a></td></tr>
+    <tr><td><b>&laquo;C-EXT&raquo;: m&eacute;todo sin justificar o comparable sin fuente</b></td><td>El F-C3 est&aacute; incompleto o hay un comparable aceptado sin fuente y fecha (RN-PT-61, RN-PT-65).</td><td>Complete la justificaci&oacute;n y el descarte de cada m&eacute;todo; agregue fuente o rechace el comparable.</td><td><a href="#cu-28">CU-28</a>, <a href="#cu-29">CU-29</a></td></tr>
+    <tr><td><b>Los entregables dicen &laquo;Desactualizado&raquo;</b></td><td>Cambi&oacute; algo que usan (por ejemplo, el rango) despu&eacute;s de generarlos (RN-PT-81).</td><td>Vuelva a generarlos; el documento vuelve a verificaci&oacute;n.</td><td><a href="#cu-32">CU-32</a></td></tr>
+    <tr><td><b>La secci&oacute;n no se deja aprobar</b></td><td>El borrador de IA no se ha aceptado o tiene marcas pendientes (RN-PT-84, RN-PT-82).</td><td>Acepte el borrador, resuelva cada marca y apruebe.</td><td><a href="#cu-36">CU-36</a></td></tr>
+    <tr><td><b>El documento no pasa a Candidato</b></td><td>Hay residuos, marcas o diferencias entre el informe local y la declaraci&oacute;n (RN-PT-86 a 88).</td><td>Corra la verificaci&oacute;n, corrija lo que se&ntilde;ala y vuelva a verificar.</td><td><a href="#cu-37">CU-37</a>, <a href="#cu-38">CU-38</a></td></tr>
+    <tr><td><b>&laquo;C-EMI: hallazgo A abierto&raquo;</b></td><td>Calidad encontr&oacute; un error grave y no lo ha cerrado (RN-PT-92).</td><td>Corrija el error; Calidad lo cierra con la evidencia (RI-nn) y luego el socio aprueba.</td><td><a href="#cu-40">CU-40</a>, <a href="#cu-42">CU-42</a></td></tr>
+    <tr><td><b>El documentador no puede aprobar la emisi&oacute;n</b></td><td>Es a prop&oacute;sito: quien prepara no aprueba (segregaci&oacute;n).</td><td>La aprobaci&oacute;n la hace el socio.</td><td><a href="#cu-41">CU-41</a></td></tr>
+    <tr><td><b>El hallazgo no se guarda</b></td><td>Falta la evidencia RI-nn (RN-PT-91).</td><td>Escoja el archivo del expediente que lo prueba.</td><td><a href="#cu-39">CU-39</a></td></tr>
+    <tr><td><b>No me deja invitar a un externo</b></td><td>Falta la fecha de vencimiento del acceso (RN-PT-98).</td><td>Ponga hasta cu&aacute;ndo puede entrar.</td><td><a href="#cu-11">CU-11</a></td></tr>
+    <tr><td><b>El enlace de descarga venci&oacute;</b></td><td>Los enlaces duran 15 minutos (RN-PT-97).</td><td>Pida otro desde Entregables y acuses; queda en la bit&aacute;cora.</td><td><a href="#cu-43">CU-43</a></td></tr>
+    <tr><td><b>Soy cliente y no veo compuertas ni borradores</b></td><td>Es a prop&oacute;sito: el cliente solo ve lo suyo y lo que la firma publica (RN-PT-95).</td><td>Nada que hacer; para dudas escriba a su gerente.</td><td><a href="#cu-12">CU-12</a></td></tr>
+    <tr><td><b>Me rechaza un festivo</b></td><td>El festivo debe ser del a&ntilde;o en que vencen las obligaciones (AG + 1) y de lunes a viernes.</td><td>Revise el a&ntilde;o de la fecha.</td><td><a href="#cu-01">CU-01</a></td></tr>
+  </tbody></table>
+</section>
+
+<section class="block" id="reglas">
+  <h2>Reglas del m&oacute;dulo (RN-PT)</h2>
+  <p class="lead">Las reglas que el manual cita entre par&eacute;ntesis, en una l&iacute;nea cada una, con los casos donde se ven.</p>
+  <table class="mx"><thead><tr><th style="width:110px">Regla</th><th>Qu&eacute; dice</th><th style="width:220px">D&oacute;nde se ve</th></tr></thead><tbody>
+    <tr><td><b>RN-PT-01</b></td><td>Un a&ntilde;o con par&aacute;metros en Borrador no calcula nada.</td><td><a href="#cu-03">CU-03</a></td></tr>
+    <tr><td><b>RN-PT-04</b></td><td>Al activar, el encargo queda anclado a la versi&oacute;n vigente de la biblioteca; los cambios posteriores no lo afectan.</td><td><a href="#cu-09">CU-09</a>, <a href="#cu-33">CU-33</a></td></tr>
+    <tr><td><b>RN-PT-31</b></td><td>La matriz de operaciones se valida contra el formato 1125; los errores A bloquean C-AM.</td><td><a href="#cu-23">CU-23</a></td></tr>
+    <tr><td><b>RN-PT-40</b></td><td>Sin los cuatro formularios del cliente aceptados no hay arranque (C-ARR).</td><td><a href="#cu-21">CU-21</a>, <a href="#cu-22">CU-22</a></td></tr>
+    <tr><td><b>RN-PT-44</b></td><td>Cada archivo cargado recibe n&uacute;mero RI-nn y huella; un Excel con hojas de otra empresa o v&iacute;nculos externos genera alerta.</td><td><a href="#cu-17">CU-17</a></td></tr>
+    <tr><td><b>RN-PT-51</b></td><td>Una tasa mayor que 100 o menor que 0,001 se marca como posible error de escala.</td><td><a href="#cu-20">CU-20</a>, <a href="#cu-24">CU-24</a></td></tr>
+    <tr><td><b>RN-PT-61</b></td><td>El F-C3 exige justificar el m&eacute;todo y descartar cada m&eacute;todo no elegido.</td><td><a href="#cu-28">CU-28</a></td></tr>
+    <tr><td><b>RN-PT-65</b></td><td>Un comparable sin fuente o sin fecha de consulta bloquea C-EXT.</td><td><a href="#cu-29">CU-29</a></td></tr>
+    <tr><td><b>RN-PT-81</b></td><td>Si cambia algo que usa un entregable, el entregable queda Desactualizado.</td><td><a href="#cu-32">CU-32</a></td></tr>
+    <tr><td><b>RN-PT-82</b></td><td>Una secci&oacute;n con marcas pendientes no se aprueba.</td><td><a href="#cu-36">CU-36</a></td></tr>
+    <tr><td><b>RN-PT-84</b></td><td>Un borrador de IA no se aprueba sin que una persona lo acepte.</td><td><a href="#cu-36">CU-36</a></td></tr>
+    <tr><td><b>RN-PT-85</b></td><td>Sin sus insumos listos, una secci&oacute;n no se redacta.</td><td><a href="#cu-34">CU-34</a></td></tr>
+    <tr><td><b>RN-PT-86</b></td><td>Sin diferencias, marcas ni residuos, el documento pasa a Candidato.</td><td><a href="#cu-37">CU-37</a></td></tr>
+    <tr><td><b>RN-PT-87</b></td><td>Si el informe local y la declaraci&oacute;n difieren en m&eacute;todo o PLI, se abre un hallazgo A.</td><td><a href="#cu-37">CU-37</a></td></tr>
+    <tr><td><b>RN-PT-88</b></td><td>Un residuo en el documento impide Candidato y bloquea C-EMI.</td><td><a href="#cu-38">CU-38</a></td></tr>
+    <tr><td><b>RN-PT-91</b></td><td>Un hallazgo sin evidencia RI-nn no se guarda.</td><td><a href="#cu-39">CU-39</a></td></tr>
+    <tr><td><b>RN-PT-92</b></td><td>Un hallazgo A abierto pone el sem&aacute;foro en rojo; un B, en amarillo. Solo Calidad cierra, con evidencia.</td><td><a href="#cu-40">CU-40</a></td></tr>
+    <tr><td><b>RN-PT-95</b></td><td>El cliente nunca ve compuertas, hallazgos ni borradores de la firma.</td><td><a href="#cu-12">CU-12</a></td></tr>
+    <tr><td><b>RN-PT-96</b></td><td>El aviso al cliente no lleva cifras, nombres de vinculados ni adjuntos.</td><td><a href="#cu-09">CU-09</a></td></tr>
+    <tr><td><b>RN-PT-97</b></td><td>Cada versi&oacute;n publicada es inmutable; los enlaces de descarga duran 15 minutos y quedan en la bit&aacute;cora.</td><td><a href="#cu-43">CU-43</a></td></tr>
+    <tr><td><b>RN-PT-98</b></td><td>Un usuario externo solo se invita con fecha de vencimiento.</td><td><a href="#cu-11">CU-11</a></td></tr>
+  </tbody></table>
 </section>
 
 <section class="block" id="cobertura">

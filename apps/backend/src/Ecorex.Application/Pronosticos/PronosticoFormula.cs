@@ -93,8 +93,17 @@ public static class PronosticoFormula
 
     private static readonly Dictionary<string, string> Alias = new()
     {
-        ["IF"] = "SI", ["IFS"] = "SEGUN", ["AND"] = "Y", ["OR"] = "O", ["NOT"] = "NO", ["SUMA"] = "SUM",
-        ["REDONDEAR"] = "ROUND", ["TODAY"] = "HOY", ["DATE"] = "FECHA", ["AVG"] = "PROMEDIO", ["RANK"] = "PUESTO"
+        ["IF"] = "SI",
+        ["IFS"] = "SEGUN",
+        ["AND"] = "Y",
+        ["OR"] = "O",
+        ["NOT"] = "NO",
+        ["SUMA"] = "SUM",
+        ["REDONDEAR"] = "ROUND",
+        ["TODAY"] = "HOY",
+        ["DATE"] = "FECHA",
+        ["AVG"] = "PROMEDIO",
+        ["RANK"] = "PUESTO"
     };
 
     // ---- Leer ----

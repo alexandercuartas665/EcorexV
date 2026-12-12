@@ -254,9 +254,9 @@
     if (!e.aprobadoPor) { M.toast('No se publica: falta la aprobaci\u00f3n del socio (C-EMI)'); return false; }
     e.doc = e.doc || { nodos: {}, verificado: false, pub: null };
     if (e.doc.pub) { M.toast('La versi\u00f3n ' + e.doc.pub.v + ' ya est\u00e1 publicada y es inmutable'); return false; }
-    e.doc.pub = pubDe(e, M.ME.id, M.iso(M.TODAY));
-    M.log(e, 'Versi\u00f3n 1 publicada por ' + M.ME.nombre + ': ' + e.doc.pub.archivos.length + ' archivo(s), inmutable, SHA-256 ' + e.doc.pub.sha.slice(0, 16) + '\u2026 (simulado). El cliente la ve en Entregables');
-    M.refreshFicha(); M.toast('Versi\u00f3n 1 publicada (inmutable): el cliente ya ve los entregables'); return true;
+    e.doc.pub = pubDe(e, M.ME.id, M.iso(M.TODAY)); e.doc.pub.v = e.doc.nextV || 1;
+    M.log(e, 'Versi\u00f3n ' + e.doc.pub.v + ' publicada por ' + M.ME.nombre + ': ' + e.doc.pub.archivos.length + ' archivo(s), inmutable, SHA-256 ' + e.doc.pub.sha.slice(0, 16) + '\u2026 (simulado). El cliente la ve en Entregables');
+    M.refreshFicha(); M.toast('Versi\u00f3n ' + e.doc.pub.v + ' publicada (inmutable): el cliente ya ve los entregables'); return true;
   };
   function progsPorDisparar(e) { return M.PROGS.filter(function (p) { return p.encId === e.id && p.activa && p.estado === 'Programada' && M.disparoDe(p) <= M.TODAY; }); }
   ACT.fActivar = function () {

@@ -746,6 +746,37 @@
         t.codigo + ': pidi\u00f3 motivo ' + (M.F.simB ? 's\u00ed' : 'no') + ' \u00b7 sin motivo qued\u00f3 en ' + M.COLUMNAS[M.F.simD] + ' \u00b7 con motivo pas\u00f3 de ' + M.COLUMNAS[M.F.simC.de] + ' a ' + M.COLUMNAS[c] + ' \u00b7 cliente pudo retroceder: ' + M.F.simE];
     } });
 
+  caso({ id: 'NV-B07', g: 'Novedades', t: 'Se rechaza un comparable por error y se restaura con motivo', actor: 'u-doc', d: 'Diego rechaza "Comparable Diez Inc." y luego ve que el motivo era equivocado.', esperado: 'Restaurar pide motivo; el rango vuelve al valor original; el comparable guarda los dos movimientos en su historial.',
+    pre: function () { M.F.nvBloq = 0; M.F.simC = L.rango(M.enc('enc-1').comparables.filter(function (c) { return c.estado === 'Aceptado'; }).map(function (c) { return c.valor; })).med; },
+    pasos: [
+      ['Abrir el an\u00e1lisis econ\u00f3mico', '.f-tab[data-t="analisis"]', function () { X.open('enc-1', 'analisis'); }],
+      ['Rechazar Comparable Diez Inc.', '[data-act="toggleComp"][data-id="cp-9"]', function () { X.click('[data-act="toggleComp"][data-id="cp-9"]'); X.prompt('Funciones distintas'); M.F.simB = L.rango(M.enc('enc-1').comparables.filter(function (c) { return c.estado === 'Aceptado'; }).map(function (c) { return c.valor; })).med; }],
+      ['Restaurar sin motivo: bloqueado', '[data-act="toggleComp"][data-id="cp-9"]', function () { X.click('[data-act="toggleComp"][data-id="cp-9"]'); X.prompt(''); M.closeModal(); M.F.simD = M.enc('enc-1').comparables.filter(function (x) { return x.id === 'cp-9'; })[0].estado; }],
+      ['Restaurar con motivo', '#pm-in', function () { X.click('[data-act="toggleComp"][data-id="cp-9"]'); X.prompt('El rechazo era por otro comparable'); }]
+    ],
+    check: function () {
+      var e = M.enc('enc-1'), c = e.comparables.filter(function (x) { return x.id === 'cp-9'; })[0], med = L.rango(e.comparables.filter(function (x) { return x.estado === 'Aceptado'; }).map(function (x) { return x.valor; })).med, hs = (c.hist || []).map(function (x) { return x.a; }).join(' > ');
+      return [c.estado === 'Aceptado' && M.F.simD === 'Rechazado' && Math.abs(med - M.F.simC) < 1e-9 && Math.abs(M.F.simB - M.F.simC) > 1e-9 && hs === 'Rechazado > Restaurado',
+        'Mediana: ' + M.num(M.F.simC, 2) + ' > ' + M.num(M.F.simB, 2) + ' al rechazar > ' + M.num(med, 2) + ' al restaurar \u00b7 sin motivo sigue: ' + M.F.simD + ' \u00b7 historial: ' + hs];
+    } });
+
+  caso({ id: 'NV-B04', g: 'Novedades', t: 'La versi\u00f3n publicada tiene un error: nace la versi\u00f3n 2', actor: 'u-ger', d: 'Tras publicar la versi\u00f3n 1 de TECNOLOG\u00cdA SIMULADA, el cliente detecta un error de digitaci\u00f3n.', esperado: 'La versi\u00f3n 1 no se edita ni se sobrescribe; se abre la 2 con motivo; vuelve a necesitar C-EMI; el cliente ve la 2 vigente y la 1 Reemplazada y descargable.',
+    pre: function () { M.F.nvBloq = 0; X.user('u-soc'); correrPasos('G09'); X.user('u-ger'); M.F.simC = M.enc('enc-6').doc.pub.sha; },
+    pasos: [
+      ['Abrir el encargo publicado', '#nv-ver', function () { X.open('enc-6', 'documento'); }],
+      ['Pulsar Nueva versi\u00f3n sin motivo: bloqueado', '#nv-ver-ok', function () { X.click('#nv-ver'); X.click('#nv-ver-ok'); }],
+      ['Escribir el motivo y abrir la versi\u00f3n 2', '#nv-motivo', function () { X.type('#nv-motivo', 'Error de digitaci\u00f3n en la tabla 3.2'); X.click('#nv-ver-ok'); }],
+      ['Publicar sin C-EMI: bloqueado', '#f-pub', function () { X.click('#f-pub'); M.F.simB = !M.enc('enc-6').doc.pub; }],
+      ['La socia aprueba de nuevo la emisi\u00f3n', '[data-act="fAprobar"]', function () { X.user('u-soc'); X.open('enc-6', 'resumen'); X.click('[data-act="fAprobar"]'); }],
+      ['El gerente publica la versi\u00f3n 2', '#f-pub', function () { X.user('u-ger'); X.open('enc-6', 'documento'); X.click('#f-pub'); }],
+      ['Ver los entregables que ve el cliente', '#f-head', function () { M.F.simE = M.entregablesHtml(M.enc('enc-6')); }]
+    ],
+    check: function () {
+      var e = M.enc('enc-6'), p = e.doc.pub, h1 = (e.doc.hist || [])[0] || {}, t = M.F.simE || '';
+      return [!!p && p.v === 2 && h1.v === 1 && h1.sha === M.F.simC && h1.estado === 'Reemplazada' && M.F.simB === true && M.F.nvBloq >= 1 && /Reemplazada/.test(t),
+        'Vigente: v' + (p ? p.v : '-') + ' \u00b7 v1 ' + (h1.estado || '-') + ' con su huella intacta: ' + (h1.sha === M.F.simC ? 's\u00ed' : 'no') + ' \u00b7 publicar sin C-EMI bloqueado: ' + M.F.simB + ' \u00b7 sin motivo bloqueado: ' + M.F.nvBloq + ' \u00b7 entregables muestran la v1 Reemplazada: ' + (/Reemplazada/.test(t) ? 's\u00ed' : 'no')];
+    } });
+
   /* ---------------- Ejecucion ---------------- */
   var RUN = { c: null, i: 0, auto: false, speed: 900, res: M.load('simres', {}), timer: null, queue: null };
   function cursorTo(el) {

@@ -1,6 +1,6 @@
 # Historias de novedades - Modulo Precios de Transferencia (Capa 12)
 
-> PAQUETE PREPARADO; 8 DE 48 YA SIMULADAS (grupo A completo, NV-B02 y NV-B08). Datos ficticios (FIRMA DEMO PT, EMPRESA DEMO S.A.S., NIT 999.000.0xx,
+> PAQUETE PREPARADO; 10 DE 48 YA SIMULADAS (grupo A completo; del B: B02, B04, B07 y B08). Datos ficticios (FIRMA DEMO PT, EMPRESA DEMO S.A.S., NIT 999.000.0xx,
 > correos *.test). Cifras legales con su fuente y [Verificar con asesor]. Reglas nuevas marcadas [PROPUESTA].
 
 ## Por que existe este paquete
@@ -15,7 +15,8 @@ Un sistema construido solo para ir hacia adelante no sabe devolverse. Estas hist
 sepa **suspender, cancelar, reabrir, revertir, corregir y reintentar** sin perder datos ni trazabilidad.
 
 Ya se simulo el grupo A completo (NV-A01 a NV-A06: suspender, reanudar, cancelar, deshacer, una obligacion No aplica
-y cerrar con entrega del expediente) y del grupo B NV-B02 (revertir C-ARR) y NV-B08 (devolver una tarjeta con motivo);
+y cerrar con entrega del expediente) y del grupo B NV-B02 (revertir C-ARR), NV-B04 (nueva version de lo publicado), NV-B07 (restaurar un comparable) y
+NV-B08 (devolver una tarjeta con motivo);
 son casos del simulador de la maqueta y cumplen junto con los 60 anteriores. Para las demas, este documento deja listo lo necesario: los ambientes de arranque, el kit de datos malos y, por historia, los pasos y el resultado esperado.
 
 ## Principios que el software debe cumplir (aplican a todas las historias)
@@ -184,7 +185,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-4.
 - **Pasos:** intentar editar la v1 (bloqueado); pulsar "Nueva version"; corregir; pasar C-EMI de nuevo; publicar la v2; entrar como C-ADM.
 - **Esperado:** la v1 no se puede editar (P5). La v2 nace con su motivo y pasa otra vez por calidad y C-EMI. El portal muestra la v2 como vigente y la v1 como Reemplazada, aun descargable. La bitacora conserva quien descargo la v1. Al cliente se le avisa sin cifras.
-- **Reglas:** RN-PT-106, P5. **Hoy:** Parcial (G09 crea una version inmutable, no la reemplaza).
+- **Reglas:** RN-PT-106, P5. **Hoy:** SIMULADA, caso NV-B04 de la maqueta (cumple).
 
 ### NV-B05 - Ya presentado, se descubre un error en la declaracion informativa
 - **Historia:** Como socia quiero corregir una DI ya presentada para reducir la sancion.
@@ -208,7 +209,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-3.
 - **Pasos:** rechazar un comparable con motivo; ver el nuevo rango; restaurarlo con otro motivo.
 - **Esperado:** el rango vuelve al valor original. Los dos movimientos quedan en el historial del comparable, y los nodos que usan el rango pasan a Desactualizado y luego vuelven a quedar listos para revisar.
-- **Reglas:** RN-PT-109. **Hoy:** Parcial (E02 rechaza, no restaura).
+- **Reglas:** RN-PT-109. **Hoy:** SIMULADA, caso NV-B07 de la maqueta (cumple).
 
 ### NV-B08 - Mover una tarjeta hacia atras en el tablero
 - **Historia:** Como gerente quiero devolver una tarea a la etapa anterior cuando el trabajo no sirve.
@@ -507,13 +508,13 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 | Grupo | Historias | Hoy en la maqueta |
 |---|---|---|
 | A. Cancelaciones, suspensiones y cobro | 6 | 6 simuladas (grupo completo) |
-| B. Marcha atras y reapertura | 8 | 2 simuladas, 4 parciales |
+| B. Marcha atras y reapertura | 8 | 4 simuladas, 2 parciales |
 | C. Datos y archivos malos | 11 | 4 parciales |
 | D. Mal uso del procedimiento y de los usuarios | 8 | 3 parciales |
 | E. Cambios de contexto | 6 | 1 parcial |
 | F. DIAN y terceros | 4 | ninguna cubierta |
 | G. Fallas del sistema | 5 | 1 parcial |
-| **Total** | **48** | **8 simuladas, 13 parciales** |
+| **Total** | **48** | **10 simuladas, 11 parciales** |
 
 Prioridad sugerida para simular: A y B primero (son las que rompen un sistema hecho solo para ir hacia adelante),
 despues C y F, y al final D, E y G.

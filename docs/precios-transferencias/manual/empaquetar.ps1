@@ -7,6 +7,9 @@ $dst = Join-Path $tmp 'Manual-PreciosTransferencia-ECOREX'
 New-Item -ItemType Directory -Force $dst | Out-Null
 foreach ($f in 'index.html', 'simulador.html', 'capturas.js') { Copy-Item (Join-Path $src $f) $dst }
 foreach ($d in 'css', 'js', 'capturas') { Copy-Item (Join-Path $src $d) $dst -Recurse }
+# la maqueta navegable va dentro del paquete; los enlaces ../maqueta/ pasan a maqueta/
+Copy-Item (Join-Path (Split-Path $src -Parent) 'maqueta') (Join-Path $dst 'maqueta') -Recurse
+foreach ($f in 'index.html', 'simulador.html') { $p = Join-Path $dst $f; [IO.File]::WriteAllText($p, ([IO.File]::ReadAllText($p) -replace '\.\./maqueta/', 'maqueta/'), [Text.Encoding]::ASCII) }
 # cada captura .html -> .js con su contenido (window.__CAPHTML) para leerla desde file://
 Get-ChildItem (Join-Path $dst 'capturas') -Filter *.html | ForEach-Object {
   $html = [IO.File]::ReadAllText($_.FullName)
@@ -20,7 +23,8 @@ MANUAL DEL MODULO PRECIOS DE TRANSFERENCIA - ECOREX (SIMULACION)
 1. Descomprima esta carpeta completa.
 2. Abra con doble clic:
    - simulador.html : historias de usuario paso a paso o en modo pelicula.
-   - index.html     : manual con los 48 casos de uso (33 en la maqueta, 1 ampliado, 14 solo texto).
+   - index.html     : manual con los 48 casos de uso, todos simulados (33 en la maqueta, 15 ampliados).
+   - maqueta\index.html : la maqueta navegable para recorrerla libremente.
 Use Chrome o Edge. Modulo en diseno, no construido: las pantallas son una maqueta
 y los datos son ficticios. Presentar ante la DIAN, correos e IA son simulados.
 "@

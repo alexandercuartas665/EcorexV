@@ -2,6 +2,26 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-12 (2) - Precios de Transferencia: todo el manual simulado, sin casos SOLO TEXTO (sin codigo de la app)
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Pedido:** el usuario vio secciones como "Biblioteca metodologica y documento" marcadas en azul como "no se simula" y pidio que
+  todo quedara simulado y detallado, sin huecos.
+- **Maqueta:** nuevo `js/doc.js`. Agrega la biblioteca metodologica con versiones, la pestana Documento (arbol, panel, IA simulada,
+  marcas, residuos, cotejo AL-DI y Candidato), el expediente con RI-nn y huella, el encargo en Borrador con activacion por la socia,
+  el portal con MFA y equipo del cliente, el 403 por URL, la publicacion inmutable con enlaces de 15 min, los acuses del cliente,
+  la cartera, el XML 1125 de ejemplo y la mejora continua.
+  En `forms.js`/`ficha.js` agrega observaciones por campo, brecha, plantilla F2, veracidad, F-C3 con descarte, casilla 86, cascada
+  de desactualizados y dias habiles en sanciones. Solo T-QA cierra hallazgos, con evidencia.
+  Dato enc-4: dias restantes 70 -> 20 (con 76 % de avance el semaforo no volvia a verde al cerrar el hallazgo).
+- **Simulador interno:** 55 casos, 55 cumplen (`CASOS-SIMULADOR-MAQUETA.md` regenerado).
+- **Manual:** 48 casos = 33 MAQUETA + 15 AMPLIADA + 0 SOLO TEXTO. Hay 12 historias (H1-H12, 144 pasos) y 151 capturas;
+  cada leyenda coincide con sus marcas. Los vacios E# quedan como decisiones: E14 y E18 los decidio el usuario y el resto siguen la
+  ficha 17. **E1 sigue abierto** (festivos, JNC y tarifas editables por ano).
+- **Vault:** maqueta, manual y notas 00, 19, 20 y 21 copiadas (commit sin push). El ZIP esta en la carpeta comercial.
+- **Siguiente:** que el usuario revise el manual en el celular y decida el E1.
+- **Bloqueos:** ninguno. Sin deploy, sin BD, sin tocar la app.
+
 ## 2026-12-12 - Manual simulado de Precios de Transferencia (kit de manuales, variante sin aplicacion; sin codigo de la app)
 
 - **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.

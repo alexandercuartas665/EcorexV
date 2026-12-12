@@ -276,8 +276,14 @@
     e.borrador = false; e.bibVer = M.BIB.version; e.activado = { por: M.ME.id, f: M.iso(M.TODAY) };
     ps.forEach(function (p) { M.disparar(p, true); });
     M.docSync(e);
+    var cli = M.cliente(e.clienteId), nu = null;
+    if (!M.USERS.some(function (u) { return u.clienteId === e.clienteId; })) {
+      nu = { id: M.uid('cu'), nombre: cli.admNom || ('Administrador ' + cli.nombre), rol: 'C-ADM', rolTxt: 'Administrador del cliente', cara: 'cliente', clienteId: cli.id, color: '#7C3AED', correo: cli.contacto, extra: true };
+      M.USERS.push(nu); M.ACC[nu.id] = { estado: 'Invitado', inv: M.iso(M.TODAY), paso: 'mfa', secs: ALL.slice() };
+      M.log(e, 'Invitaci\u00f3n al portal enviada a ' + nu.nombre + ' (' + nu.correo + '): administrador del cliente, v\u00e1lida 72 h, con doble factor (correo simulado)');
+    }
     M.log(e, 'Encargo activado por ' + M.ME.nombre + ': biblioteca v' + e.bibVer + ' anclada (RN-PT-04), ' + ps.length + ' flujo(s) disparado(s), aviso al cliente sin cifras (RN-PT-96, correo simulado)');
-    M.refreshFicha(); M.toast('Encargo activo: biblioteca v' + e.bibVer + ' anclada \u00b7 ' + ps.length + ' tarjeta(s) en el tablero'); return true;
+    M.refreshFicha(); M.toast('Encargo activo: biblioteca v' + e.bibVer + ' anclada \u00b7 ' + ps.length + ' tarjeta(s) en el tablero' + (nu ? ' \u00b7 invitaci\u00f3n enviada a ' + nu.nombre : '')); return true;
   };
 
   /* ---------------- Expediente (RN-PT-42 y RN-PT-44) ---------------- */
@@ -302,6 +308,7 @@
   /* ---------------- Accesos del cliente (B05, B06, B07) ---------------- */
   var ALL = ['F1', 'F2', 'F3', 'F4'];
   function accDef() { return { 'c-adm': { estado: 'Activo', secs: ALL.slice() }, 'c-col': { estado: 'Activo', secs: ['F2', 'F3'] }, 'c-adm2': { estado: 'Invitado', inv: '2026-07-14', secs: ALL.slice() }, 'c-adm3': { estado: 'Activo', secs: ALL.slice() } }; }
+  (M.load('usrx', null) || []).forEach(function (u) { if (!M.user(u.id)) { M.USERS.push(u); } });
   M.ACC = M.load('acc', null) || accDef();
   M.INVIT = M.load('invit', null) || [];
   M.MIN = M.load('min', null) || 0;
@@ -517,7 +524,7 @@
   };
 
   /* ---------------- Persistencia ---------------- */
-  var p0 = M.persist; M.persist = function () { p0(); M.save('bib', M.BIB); M.save('acc', M.ACC); M.save('invit', M.INVIT); M.save('min', M.MIN); };
-  var r0 = M.resetMem; M.resetMem = function () { r0(); M.BIB = bibDef(); M.ACC = accDef(); M.INVIT = []; M.MIN = 0; BSEL = null; M.ENCARGOS.forEach(M.docInit); };
+  var p0 = M.persist; M.persist = function () { p0(); M.save('bib', M.BIB); M.save('acc', M.ACC); M.save('invit', M.INVIT); M.save('min', M.MIN); M.save('usrx', M.USERS.filter(function (u) { return u.extra; })); };
+  var r0 = M.resetMem; M.resetMem = function () { r0(); M.BIB = bibDef(); M.ACC = accDef(); M.INVIT = []; M.MIN = 0; M.USERS = M.USERS.filter(function (u) { return !u.extra; }); BSEL = null; M.ENCARGOS.forEach(M.docInit); };
   M.ENCARGOS.forEach(function (e) { if (e.alcance) { M.docInit(e); } });
 })();

@@ -11,7 +11,7 @@
 
   function nuevo(cliId) {
     var c = cliId && M.cliente(cliId);
-    return { step: 0, cliId: c ? c.id : '', nombre: c ? c.nombre : '', nit: c ? c.nit : '', dv: c ? String(c.dv) : '', actividad: c ? c.actividad : '', ciudad: c ? c.ciudad : 'Bogot\u00e1', ag: 2025,
+    return { step: 0, cliId: c ? c.id : '', nombre: c ? c.nombre : '', nit: c ? c.nit : '', dv: c ? String(c.dv) : '', actividad: c ? c.actividad : '', ciudad: c ? c.ciudad : 'Bogot\u00e1', admNom: '', admMail: '', ag: 2025,
       grupo: true, matrizCol: false, consolidados: 0, matriz: '', vinculados: [], patrimonio: 0, ingresos: 0, operaciones: [], manual: {}, progs: null, errs: {} };
   }
   function encLike() { return { ag: W.ag, patrimonio: W.patrimonio, ingresos: W.ingresos, grupoMultinacional: W.grupo, matrizColombiana: W.matrizCol, ingresosConsolidados: W.consolidados, vinculados: W.vinculados, operaciones: W.operaciones }; }
@@ -49,6 +49,7 @@
     html += fld('DV <span class="req">*</span>', inp('dv', W.dv, 'id="wz-dv"'), '', W.errs.dv, 'M\u00f3dulo 11 DIAN (RN-PT-30)');
     html += fld('Actividad', inp('actividad', W.actividad), 'w3');
     html += fld('Ciudad', inp('ciudad', W.ciudad), 'w3');
+    if (!W.cliId) { html += fld('Administrador del portal del cliente', inp('admNom', W.admNom, 'id="wz-admnom" placeholder="Nombre de quien recibe la invitaci\u00f3n"'), 'w3', null, 'Se invita al activar el encargo (72 h, doble factor)'); html += fld('Correo del administrador', inp('admMail', W.admMail, 'id="wz-admmail" placeholder="correo@cliente.test"'), 'w3'); }
     html += '</div>';
     if (W.nit) { var v = L.vencimiento(W.nit, W.ag); html += '<div class="note blue" style="margin-top:14px">' + I('calendar') + '<div>\u00daltimo d\u00edgito <b>' + L.ultimoDigito(W.nit) + '</b>: vence el <b>' + v.ordinal + '.\u00ba d\u00eda h\u00e1bil de septiembre de ' + (W.ag + 1) + ' = ' + M.fd(v.fecha) + '</b>. <span class="src">' + v.fuente + '</span></div></div>'; }
     return html;
@@ -152,7 +153,7 @@
   };
   M.wzCreate = ACT.wzCreate = function () {
     var a = alcance(), cli = W.cliId && M.cliente(W.cliId);
-    if (!cli) { cli = { id: M.uid('cl'), nombre: W.nombre.toUpperCase(), nit: W.nit, dv: L.dv(W.nit), actividad: W.actividad, ciudad: W.ciudad, color: ['#0891B2', '#DB2777', '#65A30D', '#EA580C'][M.CLIENTES.length % 4], modos: [M.MODO], contacto: 'contacto@' + W.nit + '.test' }; M.CLIENTES.push(cli); }
+    if (!cli) { cli = { id: M.uid('cl'), nombre: W.nombre.toUpperCase(), nit: W.nit, dv: L.dv(W.nit), actividad: W.actividad, ciudad: W.ciudad, color: ['#0891B2', '#DB2777', '#65A30D', '#EA580C'][M.CLIENTES.length % 4], modos: [M.MODO], contacto: W.admMail || 'contacto@' + W.nit + '.test', admNom: W.admNom || '' }; M.CLIENTES.push(cli); }
     var n = M.ENCARGOS.length + 1;
     var e = { id: M.uid('enc'), codigo: 'ENC-' + String(W.ag).slice(2) + '-' + ('00' + n).slice(-3), clienteId: cli.id, ag: W.ag, etapa: 'Por iniciar', borrador: true, expediente: [], patrimonio: W.patrimonio, ingresos: W.ingresos, grupoMultinacional: W.grupo, matrizColombiana: W.matrizCol, ingresosConsolidados: W.consolidados, matriz: W.matriz,
       vinculados: W.vinculados, operaciones: W.operaciones, eeff: {}, forms: null, comparables: [], gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 40, hallazgos: [], avance: 0, alcance: a, manual: W.manual, bitacora: [] };

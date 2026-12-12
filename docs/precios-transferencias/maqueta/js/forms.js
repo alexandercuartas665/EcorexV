@@ -197,7 +197,7 @@
     e.forms[k].veraz = { por: M.ME.id, f: M.iso(M.TODAY) };
     e.forms[k].estado = 'Enviado'; e.forms[k].avance = 100; CUR.showErr = false; CUR.k = null;
     var d = e.forms[k].datos;
-    if (k === 'F3') { e.eeff = e.eeff || {}; e.eeff.egresosVinc = Number(String(d.egresosVinc).replace(/\./g, '')); }
+    if (k === 'F3') { e.eeff = e.eeff || {}; e.eeff.egresosVinc = Number(String(d.egresosVinc).replace(/\./g, '')); var vn = Number(String(d.ingresos || '').replace(/\./g, '')), cs = Number(String(d.costos || '').replace(/\./g, '')); if (vn && cs) { e.ventasParte = vn; e.costosParte = cs; if (e.pliParte == null) { e.pliParte = Math.round((vn - cs) / cs * 10000) / 100; M.log(e, 'Indicador de la parte analizada calculado del F3: MCG = (ingresos - costos) / costos = ' + M.num(e.pliParte, 2) + ' %'); } } }
     M.log(e, M.FORMS[k].titulo + ' enviado por ' + M.ME.nombre + ' con declaraci\u00f3n de veracidad'); M.refreshFicha(); M.toast(M.FORMS[k].titulo.split(' \u00b7 ')[0] + ' enviado. La firma fue notificada (simulado)');
     return true;
   };

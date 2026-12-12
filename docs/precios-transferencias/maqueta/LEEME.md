@@ -34,9 +34,11 @@ intercuartil del DUR, ajuste a la mediana, casilla 86 y F-C3), documento del inf
 (arbol de la biblioteca, borradores IA simulados, verificacion cruzada, residuos y publicacion),
 flujos y tareas, calculadora de sanciones (ET 260-11, dias calendario o habiles) y bitacora.
 El encargo nace en Borrador y lo activa la socia; el cliente entra con doble factor y descarga
-con enlaces de 15 minutos.
+con enlaces de 15 minutos. Un encargo de cliente nuevo se puede llevar de punta a punta: el asistente
+registra al administrador del portal (se invita al activar), el analisis importa comparables de la base
+con fuente y fecha (simulado) y el F3 enviado calcula el indicador de la parte analizada.
 
 Selector superior: **Firma** (gestiona varios clientes) o **Mi empresa** (autogestion).
 Cambiar de usuario (abajo a la izquierda) muestra lo que ve cada rol, incluida la cara del cliente.
 
-Casos automaticos del simulador interno: `../CASOS-SIMULADOR-MAQUETA.md`. Manual simulado (48 casos, 12 historias): `../manual/` y `../CASOS-DE-USO.md`.
+Casos automaticos del simulador interno: `../CASOS-SIMULADOR-MAQUETA.md`. Manual simulado (48 casos; simulador con la temporada completa, 12 historias y los 55 casos con veredicto): `../manual/` y `../CASOS-DE-USO.md`.

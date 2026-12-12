@@ -963,8 +963,9 @@ public abstract partial class McpTablerosTestsBase
         var owner = Actor(seed, owner: true);
 
         var nuevas = con.GetSpecs().Select(s => s.Name).Except(sin.GetSpecs().Select(s => s.Name)).ToList();
-        Assert.Equal(33, nuevas.Count);
+        Assert.Equal(34, nuevas.Count);
         Assert.Contains("diseno_campo", nuevas);
+        Assert.Contains("diseno_seccion", nuevas);
         Assert.Contains("renombrar_campo", nuevas);
         Assert.Contains("crear_regla", nuevas);
         Assert.Contains("regla_al_enviar", nuevas);
@@ -1161,6 +1162,32 @@ public abstract partial class McpTablerosTestsBase
         Assert.True(qStyled.IsReadOnly); // el diseno no borra otras propiedades
         await Ok("diseno_campo", new { formulario = "F-CFG", campo = "total", limpiar = true });
         Assert.Null((await ctx.FormQuestions.AsNoTracking().SingleAsync(q => q.DefinitionId == def.Id && q.FieldCode == "total")).StyleJson);
+
+        // Diseno de una seccion: mezcla, acota, quita, ancho libre y no toca el resto del contenedor.
+        var cargo = """["00000000-0000-0000-0000-000000000001"]""";
+        var sec = (await forms.AddContainerAsync(def.Id, new Ecorex.Application.Forms.SaveFormContainerRequest(
+            "Datos del cliente", FormContainerType.Section, null, null, AllowedCargosJson: cargo))).Value!;
+        await Ok("diseno_seccion", new { formulario = "F-CFG", seccion = sec.Name, estilo = new { padding = 20, bg = "#F1F8E9" } });
+        var ds = await Ok("diseno_seccion", new { formulario = "F-CFG", seccion = sec.Id, estilo = new { titleSize = 99, hideTitle = true }, ancho_libre = true });
+        var est = ds.GetProperty("estilo");
+        Assert.Equal(20, est.GetProperty("padding").GetInt32());
+        Assert.Equal("#f1f8e9", est.GetProperty("bg").GetString());
+        Assert.Equal(48, est.GetProperty("titleSize").GetInt32()); // acotado
+        Assert.True(est.GetProperty("hideTitle").GetBoolean());
+        Assert.True(ds.GetProperty("ancho_libre").GetBoolean());
+        Assert.Contains("no valida", await Fail("diseno_seccion", new { formulario = "F-CFG", seccion = sec.Id, estilo = new { labelSize = 12 } }));
+        Assert.Contains("seccion", await Fail("diseno_seccion", new { formulario = "F-CFG", seccion = "No existe", estilo = new { gap = 4 } }));
+        var ds2 = await Ok("diseno_seccion", new { formulario = "F-CFG", seccion = sec.Id, quitar = new[] { "bg" } });
+        Assert.False(ds2.GetProperty("estilo").TryGetProperty("bg", out _));
+        var secDb = await ctx.FormContainers.AsNoTracking().SingleAsync(c => c.Id == sec.Id);
+        Assert.Equal(sec.Name, secDb.Name);
+        Assert.Equal(sec.ContainerType, secDb.ContainerType);
+        Assert.Equal(cargo, secDb.AllowedCargosJson); // el acceso por cargo no se pierde
+        Assert.True(secDb.FillFreeWidth);
+        await Ok("diseno_seccion", new { formulario = "F-CFG", seccion = sec.Id, limpiar = true, ancho_libre = false });
+        var secLimpia = await ctx.FormContainers.AsNoTracking().SingleAsync(c => c.Id == sec.Id);
+        Assert.Null(secLimpia.StyleJson);
+        Assert.False(secLimpia.FillFreeWidth);
 
         // Renombrar el nombre interno: simulacion primero (no guarda), luego aplicar.
         var sim = await Ok("renombrar_campo", new { formulario = "F-CFG", campo = "total", nuevo_codigo = "total_general" });

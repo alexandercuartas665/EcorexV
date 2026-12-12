@@ -106,7 +106,7 @@ public static class McpHelpCatalog
     private static readonly HashSet<string> FormulariosNames = new(StringComparer.Ordinal)
     {
         "ocultar_barra_envio", "registro_editable", "activate", "deactivate", "archive",
-        "valor_por_defecto_dinamico"
+        "valor_por_defecto_dinamico", "diseno_seccion"
     };
 
     private static readonly string[] EnglishFormPrefixes =

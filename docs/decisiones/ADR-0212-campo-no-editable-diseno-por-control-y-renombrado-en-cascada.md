@@ -74,3 +74,15 @@ En el disenador de formularios el usuario pidio tres cosas:
 - No se aplica a la impresion del registro (`FormPrint`).
 - MCP: `add_container`, `update_container` y el alta masiva aceptan `style_json`; `update_container` conserva
   "ocupar el ancho libre", que antes se apagaba al editar desde el agente.
+
+## Ampliacion 2026-12-12: todo el diseno por el MCP
+
+- `diseno_seccion` (nueva): diseno de UNA seccion, fila, columna, pestanas o modal con el mismo contrato que
+  `diseno_campo` (mezcla las claves enviadas, `quitar`, `limpiar`) sobre `FormContainer.StyleJson`, y
+  `ancho_libre` para "ocupar el ancho libre". `update_container` + `style_json` reemplaza el diseno completo; la IA
+  usa `diseno_seccion` para retocar. Rechaza claves que no son del contenedor.
+- `add_container` y `update_container` declaran `fill_free_width`, `is_hidden`, `is_locked` y `tabs_json` (el
+  servidor ya los aceptaba pero el esquema no los mostraba); `add_question` y `update_question`, `is_hidden` e
+  `is_locked`. Sin migracion.
+- Cerebro de formularios: FO13 (secciones y filas), FO14 (textos, divisores y botones: que claves aplican a
+  cada elemento) y FO15 (secciones editables en el celular, ADR-0238).

@@ -2,6 +2,15 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-12 - ECOREX.mcp: todo el diseno de formularios por el MCP (rama feat/mcp-terminar-tarea, SIN desplegar)
+
+- **Hecho**: herramienta nueva `diseno_seccion` (diseno de secciones, filas y columnas que mezcla en vez de
+  reemplazar, y "ocupar el ancho libre"); `add/update_container` declaran `fill_free_width`, `is_hidden`,
+  `is_locked` y `tabs_json`; `add/update_question`, `is_hidden` e `is_locked`. ADR-0212 ampliacion 2026-12-12.
+  Sin migracion. Cerebro de formularios: notas FO13, FO14 y FO15; FO10, FO11 (regenerada), FO12 y el indice.
+- **Pruebas**: build OK; Application (formularios y chat) 223; ayuda MCP 18; integracion PG McpTableros 33; format OK.
+- **Siguiente**: integrar y desplegar con OK del usuario; despues publicar el cerebro de formularios (v3).
+
 ## 2026-12-12 - ECOREX.desarrollo: merge feat/pronosticos (9cc064e3) al tronco como v0.16.479
 
 - **Hecho**: integrado el modulo Pronosticos completo (olas 1 a 7: historicos de gran volumen, resumenes y

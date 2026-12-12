@@ -2,6 +2,15 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-12 - ECOREX.desarrollo: merge feat/pronosticos (9cc064e3) al tronco como v0.16.479
+
+- **Hecho**: integrado el modulo Pronosticos completo (olas 1 a 7: historicos de gran volumen, resumenes y
+  existencias, 16 metodos, simulacion a ciegas y mezcla, compra sugerida, modelo propio, escenarios, Armar con
+  la IA, cartera; ADR-0232 a 0237 y 0239 a 0242). Unico conflicto PROGRESO.md (se conservan las entradas de las
+  dos ramas). 14 migraciones aditivas (7 PG + 7 SQL Server) intercaladas con las 3 del tronco.
+- **Siguiente**: OK del usuario para desplegar (lleva migraciones: backup previo). En prod, Armar con la IA
+  necesita un agente de IA activo en la empresa; los datos de prueba de la BD local no se migran.
+
 ## 2026-12-11 (noche) - ECOREX.desarrollo: secciones editables en el movil + quien cargo el origen (v0.16.478)
 
 - **Hecho**: opcion por seccion "Editable en la vista movil" (FormContainer.EditableOnMobile, migracion dual
@@ -101,6 +110,180 @@
   Probado en la app local con copia de SOLDARCO (Directorio General); el editor del Modular no se probo en navegador.
 - **Siguiente**: deploy con OK del usuario y configurar el campo en la empresa. En AGROMETALICAS
   "Estado ciclo vida" es hoy de tipo Texto: hay que pasarlo a Lista.
+## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 7 (parte 4): cuando pagaria cada cliente (cartera)
+
+- Agentes: Claude Code (Opus 5.5).
+- Hecho:
+  - Entidad `CarteraContenedor` + tabla `cartera_contenedores` (migracion `PronosticosCartera`, aditiva, PG y SQL Server).
+    Las facturas viven en un Contenedor de datos normal; la tabla solo guarda que columna es cada cosa.
+  - `CarteraService`: crear, cargar CSV/Excel (actualiza por factura, nunca borra, todo o nada), listar y vista.
+    `CarteraCalculo` (puro): fecha probable por la mediana de atrasos de las ultimas 8 pagadas del cliente, rango
+    p25-p75, probabilidad de atraso suavizada con la de todos, vencidas nunca antes de hoy. Umbrales 70/40 %
+    [REGLA DE EJEMPLO].
+  - Pantalla `/pronosticos/cartera`: 4 indicadores, barras por semana (vence vs pagaria), tabla y detalle con los
+    atrasos del cliente; dialogo `CarteraCargar`; tarjeta "Cartera" en Modelos. Aviso: nunca toca la contabilidad.
+  - ADR-0242. Pruebas: 4 unitarias (`CarteraCalculoTests`) + 1 de integracion PG (`CarteraTests`).
+  - Vista previa (5294): cartera de ejemplo con 104 facturas ficticias de 8 clientes; 24 por cobrar, prediccion y
+    detalle correctos.
+- Siguiente: validacion del usuario de toda la ola 7.
+- Bloqueos: ninguno.
+- Decisiones: ADR-0242.
+
+## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 7 (parte 3): armar un modelo con la IA
+
+- Agentes: Claude Code (Opus 5.5).
+- Hecho:
+  - `PronosticoIaService` (Application): manda a la IA el pedido y la lista de historicos/existencias (sin ventas),
+    lee el JSON con desconfianza y arma un `PronosticoModeloEdit` + renglones "Me falta". Consumo en `AiUsageLog`
+    (fuente `pronosticos-armar`), cupos via el cliente del AI Gateway.
+  - Boton "Armar con la IA" en Modelos y dialogo tipo conversacion (`ModeloIaDlg`); "Revisar en el asistente" abre
+    el asistente lleno con un aviso. No se crea nada hasta guardar.
+  - ADR-0241. Pruebas: 3 unitarias (`PronosticoIaTests`).
+  - Vista previa (5294): la empresa demo no tiene agente de IA activo; el dialogo lo dice y ofrece el asistente.
+    El camino con IA real no se probo en pantalla.
+- Siguiente: ola 7 parte 4 (cartera: cuando pagaria cada cliente).
+- Bloqueos: para probar la IA real hace falta un agente activo en la empresa demo (decision del usuario).
+- Decisiones: ADR-0241.
+
+## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 7 (parte 2): escenarios "que pasa si"
+
+- Agentes: Claude Code (Opus 5.5).
+- Hecho:
+  - `PronosticoQueSi` (ventas -50..100%, entrega 0..45 dias mas, demanda baja/esperada/alta segun el error de cada
+    articulo, tope 40%) y `PronosticoQueSiCifras` (costo de la compra, por comprar ya, unidades a 12 meses).
+  - `FilasAsync` acepta un escenario opcional: otra lectura de la tabla, sin guardar nada.
+  - Servicio: `QueSiAsync`, `GuardarQueSiAsync` (sin nombre se nombra con lo que cambia), `BorrarQueSiAsync`;
+    hasta 12 por modelo en `opciones_json`. Guardar el modelo en el asistente conserva escenarios y modo del propio.
+  - Pestana "Escenarios" (solo modelos de inventario), segun la maqueta `futuro.js`.
+  - ADR-0240. Pruebas: 1 unitaria + 1 de integracion PG.
+  - Verificado en la vista previa (5294), "Repuestos y consumibles": ventas +20% y entrega 15 dias mas: compra de
+    $ 1,4 M a $ 2,5 M (+83%), por comprar ya de 1 a 4, unidades +20%. Guardar, borrar y guardar sin nombre OK.
+- Siguiente: ola 7 parte 3 (armar modelo con la IA) y parte 4 (cartera).
+- Bloqueos: ninguno. Sin push ni deploy.
+- Decisiones: ADR-0240.
+
+## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 7 (parte 1): modelo propio
+
+- Agentes: Claude Code (Opus 5.5).
+- Hecho:
+  - `PronosticoPropio` (Application): gradient boosting propio en C# sobre el promedio de 7 metodos, 12 senales,
+    80 rondas con parada temprana en un examen interno, determinista. Sin librerias externas.
+  - Calculador: guarda las historias de los articulos listos y entrena dos veces (sin los meses escondidos y con todo)
+    antes de mezclar; anota "prop" en cada articulo, en la carrera y en la bitacora; si compite, se usa solo donde
+    acierta mas que lo que habia y nunca sobre una eleccion manual.
+  - Modo por modelo en `opciones_json` (Compite / Solo observa / Apagado; por defecto observa). `PropioAsync` en el servicio.
+  - Pestana "Modelo propio" en el modelo (`ModeloPropio.razor`): curva de aprendizaje, bosque, en que se fija,
+    si le gana a los demas y donde acierta mas. CSS de la maqueta con prefijo `.pr`.
+  - ADR-0239 (el 0238 ya estaba tomado en otra rama).
+  - Pruebas: 4 unitarias (`PronosticoPropioTests`) + 1 de integracion PG (compite, apagado, modo invalido).
+  - Verificado en la vista previa (5294) con el modelo demo "Repuestos y consumibles": 197 articulos, paro en la ronda 54,
+    en uso en 4 articulos; en el conjunto todavia no le gana a "Ano pasado" (datos de demo muy estacionales).
+- Siguiente: ola 7 parte 2 (escenarios "que pasa si"), parte 3 (armar modelo con la IA), parte 4 (cartera).
+- Bloqueos: ninguno. Sin push ni deploy.
+- Decisiones: ADR-0239.
+
+## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 6: cada negocio con sus avisos
+
+- **Agentes**: ECOREX.pronosticos. ADR-0237. Migracion dual aditiva PronosticosOtros. Sin desplegar.
+- **Pedido (usuario)**: seguir con la ola 6 hasta el final (casos CU-30 a CU-35) y luego repetir el manual simulado
+  contra la aplicacion.
+- **Hecho**: el asistente ofrece los 7 tipos de la maqueta (inventario, presupuesto, redes, produccion, ropa, ferreteria,
+  medicamentos), cada uno con sus avisos en "Cuando avisar". Presupuesto: lo previsto contra lo aprobado (Se pasa, Vigilar,
+  En linea). Redes: el proximo anio contra el ultimo (Cayendo, Creciendo, Estable). Produccion: el proximo mes contra la
+  capacidad (No alcanza, Al limite, Alcanza, Capacidad libre). Ropa: la talla sale del codigo; Faltan tallas, Reponer ya y
+  Rebajar. Ferreteria: compra redondeada al empaque, Sin movimiento y dinero en bodega. Medicamentos: existencias por lote
+  con vencimiento; lo que se venceria antes de venderse no cuenta; Por vencer; Vital/Esencial/No esencial. Presupuesto
+  aprobado, capacidad y empaque se escriben en la ficha. Columnas propias de cada tipo en la tabla y en las formulas.
+- **Pruebas**: Application 2654, Domain 35, SuperAdmin 418; integracion PG 589 (3 nuevas de esta ola); sin cambios de modelo
+  pendientes en los dos motores. Presupuesto probado en pantalla (puerto 5294). Formato OK.
+- **Limites**: todos los porcentajes y dias son reglas de ejemplo (E17). Coleccion nueva de ropa sin historia prestada
+  (E18). Tallas, empaques y lotes se leen del codigo, la ficha y las existencias (E21). El presupuesto se compara con los
+  proximos 12 meses, como la maqueta.
+- **Siguiente**: validacion del usuario de las olas 1 a 6 con el manual simulado; ola 7.
+
+## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 5: inventarios y compra sugerida
+
+- **Agentes**: ECOREX.pronosticos. ADR-0236. Migracion dual aditiva PronosticosInventario. Sin desplegar.
+- **Pedido (usuario)**: seguir con la ola 5 (casos CU-23 a CU-29). Decidio la regla de la mezcla: hasta 3 metodos, y no
+  entra el que falle mas de 1,5 veces lo que falla el mejor (commit 092d3f32).
+- **Hecho**: por articulo, punto de pedido, reserva y compra sugerida explicados paso a paso, con "que pasa si"; colores
+  segun lo que tarda en llegar el pedido; importancia A, B y C por dinero, que se puede cambiar; proxima venta como un rango;
+  una persona marca, ajusta y aprueba, y queda la necesidad en Requerimientos y Compras con origen Reabastecimiento, sin
+  pedir dos veces lo mismo; libro de resultados (resumen, lo predicho contra lo real, metodos y prueba con el anio pasado).
+- **Verificacion**: las cuentas coinciden con un calculo aparte (`docs/pronosticos/verificacion/inventario.py`).
+- **Pruebas**: Application 2617, Domain 35, SuperAdmin 418; integracion PG 586; sin cambios de modelo
+  pendientes en los dos motores. Pantallas probadas en la empresa de demostracion (puerto 5294): computador, celular y
+  oscuro. Formato OK.
+- **Limites**: reglas de ejemplo marcadas en pantalla (porcentajes de reserva, "como antes"). Suma todas las bodegas; sin
+  multiplos de empaque ni minimos de compra. Los calculos anteriores hay que repetirlos para llenar el libro.
+- **Siguiente**: validacion del usuario de las olas 1 a 5 (la 5 se da por lista tras un mes de piloto), y ola 6.
+
+## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 4: simulacion a ciegas, sala de calculo y mezcla
+
+- **Agentes**: ECOREX.pronosticos. ADR-0235. Migracion dual aditiva PronosticosMezcla. Sin desplegar.
+- **Pedido (usuario)**: seguir con la ola 4 (casos CU-18 a CU-22).
+- **Hecho**: simulacion a ciegas (esconde los ultimos meses, cada metodo los adivina y al revelar se ve quien acerto),
+  con cortina que se arrastra, grafica por metodo y tabla mes a mes; sala de calculo con carrera de metodos, animacion
+  de como piensa cada uno y aviso flotante en las pantallas de Pronosticos; cada articulo mezcla sus 3 mejores metodos y
+  se puede dejar uno solo.
+- **Verificacion**: los errores coinciden con un calculo aparte (`docs/pronosticos/verificacion/mezcla.py`) y hay pruebas
+  de que ningun metodo recibe el tramo escondido.
+- **Hallazgo por decidir**: en los datos de demostracion (inventados) la mezcla de 3 se equivoca 23,1% y solo "Ano pasado"
+  15,2%: el tercer metodo suele ser malo y dana el promedio. Con "hasta 3, si se equivocan parecido al mejor" baja a 16,1%.
+- **Pruebas**: Application 2599, Domain 35, SuperAdmin 418, integracion PG 584; formato OK. Pantallas probadas en la
+  empresa de demostracion (puerto 5294): computador, celular y oscuro.
+- **Limites**: los calculos anteriores siguen con un solo metodo hasta volver a calcular.
+- **Siguiente**: decidir la regla de la mezcla, validacion del usuario de las olas 1 a 4, y ola 5 (inventarios).
+
+## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 3: modelos, metodos, calculo y tabla
+
+- **Agentes**: ECOREX.pronosticos. ADR-0234. Migracion dual aditiva PronosticosModelos. Sin desplegar.
+- **Pedido (usuario)**: seguir con la ola 3 (casos CU-10 a CU-17).
+- **Hecho**: pantalla de modelos con una tarjeta por modelo y asistente de cinco pasos; 16 metodos, y cada articulo se
+  queda con el que menos se equivoca; calculo en segundo plano, a mano o programado, con avance y bitacora (si falla,
+  siguen los resultados anteriores y se repite con un boton); tabla con la dinamica de Mantenimientos y Conciliacion
+  DIAN (EcxGrid), detalle por articulo, columnas propias y formulas con condiciones escritas o armadas con listas.
+- **Defecto hallado y corregido**: un mes ya pasado con datos a medias se contaba como caida de ventas. Ya no cuenta y se
+  avisa en la bitacora; en la prueba el error general bajo de 22% a 15%.
+- **Pruebas**: Application 2580, Domain 35, SuperAdmin 418, integracion PG 582; formato OK. 200 articulos con los 16
+  metodos: 2 s. Pantallas probadas en la empresa de demostracion (puerto 5294): computador, celular y oscuro.
+- **Limites**: reglas de ejemplo marcadas en pantalla (colores del semaforo); en el ADR estan las demas. En la tabla
+  falta: renombrar columna, tipo de total por columna, CSV, color y nota por fila, y campos de varias opciones, enlace y
+  lista de Contenedor. La tarjeta del inicio no tiene indicadores propios por modelo.
+- **Siguiente**: validacion del usuario de las olas 1 a 3, y ola 4 (simulacion a ciegas, sala de calculo y mezcla de los
+  tres mejores).
+
+## 2026-12-10 - rama feat/pronosticos - Pronosticos, ola 2: resumenes y calidad de los datos
+
+- **Agentes**: ECOREX.pronosticos. ADR-0233. Migracion dual aditiva AddHistoricoResumenes. Sin desplegar.
+- **Pedido (usuario)**: seguir con la ola 2 (casos CU-06 a CU-09).
+- **Hecho**: resumenes por dia, semana y mes que se rehacen solos despues de cada carga, de todo o de un articulo;
+  aviso de meses en cero que no parecen normales, para que una persona diga si no hubo ventas o estaba agotado;
+  Contenedor de existencias y compras en camino con carga desde archivo, que actualiza por articulo y bodega; aviso de
+  datos viejos (que dato, de cuando es y a cuantos articulos afecta).
+- **Pruebas**: Application 2448, Domain 35, SuperAdmin 418, integracion PG 575; Historico en los dos motores; formato OK.
+  5.000.000 de ventas por motor: armar los resumenes tarda 48 s en PostgreSQL y 7 s en SQL Server; traer cualquiera, 118 ms
+  o menos. Pantallas probadas en la empresa de demostracion (puerto 5294): computador, celular y oscuro.
+- **Limites**: son reglas de ejemplo, marcadas en pantalla, cuando se pregunta por un mes en cero y los 3 dias del dato
+  viejo. Falta probar "Actualizar ahora" de existencias con una conexion real.
+- **Siguiente**: validacion del usuario de las olas 1 y 2, y ola 3 (modelos, metodos, calculo y tabla).
+
+## 2026-12-10 - rama feat/pronosticos - Pronosticos, ola 1: Historicos de gran volumen
+
+- **Agentes**: ECOREX.pronosticos. ADR-0232. Migracion dual aditiva AddHistoricoGranVolumen. Sin desplegar.
+- **Pedido (usuario)**: tablas de varios millones de registros para los pronosticos y que nada se corte sin avisar.
+- **Hecho**: tipo de Contenedor "Historico" (una fila tipada por venta en vez de una por celda); carga por partes de
+  50.000 que se revisa antes de guardar y repite solo la parte que falla; recarga sin duplicar (identidad por factura y
+  linea); corregir un periodo avisando cuantos registros se borrarian; carga diaria con los conectores que ya existen.
+  Los topes de 100.000 (agente) y 200.000 (tabla derivada) ya se avisan. Menu Pronosticos > Historicos.
+- **Defecto hallado y corregido**: el indice unico empezaba por container_id y, sin estadisticas, PostgreSQL leia todo el
+  contenedor por cada fila (10 min 56 s para 120.000 lineas). Ahora empieza por la clave.
+- **Pruebas**: Application 2437, Domain 35, SuperAdmin 418, integracion PG 572, Historico en SQL Server 8; build y formato OK. 5.000.000 de ventas en cada motor, dos veces:
+  PostgreSQL 13 min 8 s y 20 min 15 s; SQL Server 13 min 30 s y 6 min 13 s; la segunda vez, 0 nuevos. Pantalla
+  probada en la empresa de demostracion (puerto 5294, base compartida): carga, recarga, correccion, celular y oscuro.
+- **Limites**: el tope de 12 millones es una regla de ejemplo; falta ver la carga diaria con una conexion real; los
+  resumenes por dia, semana y mes son la ola 2.
+- **Siguiente**: validacion del usuario y ola 2.
 
 ## 2026-12-10 - v0.16.471 - Diseno en textos, botones, filas y secciones de los formularios
 

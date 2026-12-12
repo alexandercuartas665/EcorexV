@@ -3325,14 +3325,24 @@ public sealed class DatabaseSeeder : IMenuProvisioningService
     /// TODOS los tenants (incluidas las copias personalizadas) si aun no existen. No duplica: si el usuario movio un
     /// item a otra seccion, se respeta. Los menus NUEVOS ya lo traen por el arbol canonico.
     /// </summary>
-    public async Task EnsureMantenimientosMenuAsync(CancellationToken cancellationToken = default)
-    {
-        var views = await _db.MenuViews.IgnoreQueryFilters().OrderBy(v => v.TenantId).ThenBy(v => v.SortOrder).ToListAsync(cancellationToken);
-        var items = new (string Name, string Route)[]
-        {
+    public Task EnsureMantenimientosMenuAsync(CancellationToken cancellationToken = default)
+        => EnsureMenuSectionAsync("mantenimientos-sec", "Mantenimientos", "wrench",
+        [
             ("Equipos", "mantenimientos"),
             ("Configuracion de mantenimientos", "mantenimientos-config"),
-        };
+        ], cancellationToken);
+
+    /// <summary>Backfill IDEMPOTENTE del modulo de Pronosticos (ADR-0232), con las mismas reglas que el de Mantenimientos.</summary>
+    public Task EnsurePronosticosMenuAsync(CancellationToken cancellationToken = default)
+        => EnsureMenuSectionAsync("pronosticos-sec", "Pronosticos", "chart",
+        [
+            ("Modelos", "pronosticos/modelos"),
+            ("Historicos", "pronosticos/historicos"),
+        ], cancellationToken);
+
+    private async Task EnsureMenuSectionAsync(string sectionSlug, string sectionName, string iconKey, (string Name, string Route)[] items, CancellationToken cancellationToken)
+    {
+        var views = await _db.MenuViews.IgnoreQueryFilters().OrderBy(v => v.TenantId).ThenBy(v => v.SortOrder).ToListAsync(cancellationToken);
         foreach (var view in views)
         {
             var faltan = new List<(string Name, string Route)>();
@@ -3345,7 +3355,7 @@ public sealed class DatabaseSeeder : IMenuProvisioningService
             if (faltan.Count == 0) { continue; }
 
             var section = await _db.MenuNodes.IgnoreQueryFilters()
-                .FirstOrDefaultAsync(n => n.MenuViewId == view.Id && n.Kind == MenuNodeKind.Section && n.Route == "mantenimientos-sec", cancellationToken);
+                .FirstOrDefaultAsync(n => n.MenuViewId == view.Id && n.Kind == MenuNodeKind.Section && n.Route == sectionSlug, cancellationToken);
             if (section is null)
             {
                 var maxSort = await _db.MenuNodes.IgnoreQueryFilters()
@@ -3357,9 +3367,9 @@ public sealed class DatabaseSeeder : IMenuProvisioningService
                     MenuViewId = view.Id,
                     ParentId = null,
                     Kind = MenuNodeKind.Section,
-                    Name = "Mantenimientos",
-                    IconKey = "wrench",
-                    Route = "mantenimientos-sec",
+                    Name = sectionName,
+                    IconKey = iconKey,
+                    Route = sectionSlug,
                     State = MenuNodeState.Ready,
                     IsVisible = true,
                     SortOrder = maxSort + 1

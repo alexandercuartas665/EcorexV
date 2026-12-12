@@ -1,0 +1,483 @@
+@page "/pronosticos/modelo/{Id:guid}"
+@attribute [Authorize(Policy = "Perm:pronosticos/modelos:View")]
+@* PRONOSTICOS - Un modelo (ADR-0234, ola 3): la tabla de resultados y el calculo. *@
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@using Ecorex.Application.Pronosticos
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@using Ecorex.SuperAdmin.Components.Shared.Grid
+@implements IDisposable
+@inject IServiceScopeFactory ScopeFactory
+@inject IAuthorizationService AuthZ
+@inject NavigationManager Nav
+
+<PageTitle>@(_m?.Nombre ?? "Modelo") - Pron&oacute;sticos</PageTitle>
+
+<div class="mt pr">
+    @if (_leyendo) { <div class="muted" style="padding:30px 4px;">Cargando...</div> }
+    else if (_m is null)
+    {
+        <div class="vacio-g">@MttoSvg.I("activity")<h3>Este modelo ya no existe</h3><a class="mt-btn" href="/pronosticos/modelos">Ver los modelos</a></div>
+    }
+    else
+    {
+        var t = ModeloFmt.Tipo(_m.Tipo);
+        <div class="module-head">
+            <div class="mh">
+                <div class="mh-art">@ModeloFmt.Arte(t.Arte, t.Tono)</div>
+                <div>
+                    <div class="module-eyebrow"><a href="/pronosticos/modelos" style="color:inherit;text-decoration:none;"><span>Pron&oacute;sticos &middot; Modelos</span></a></div>
+                    <h1 class="page-title">@_m.Nombre</h1>
+                    <div class="f-meta">
+                        <span class="mt-chip">@MttoSvg.I("db")@(_m.Historico ?? "La tabla de ventas ya no existe")</span>
+                        @if (_editar) { <button class="mt-chip" style="cursor:pointer;background:transparent;color:inherit;font:inherit;font-weight:600;" title="Cambiar el horario" @onclick="() => _programar = true">@MttoSvg.I("calendar")@Horario</button> }
+                        else { <span class="mt-chip">@MttoSvg.I("calendar")@Horario</span> }
+                        @if (_m.Vigente is { } v) { <span class="mt-chip">@MttoSvg.I("clock")Calculado: @ModeloFmt.Cuando(v.TerminadaAt, PronosticoFmt.Zona)</span> }
+                    </div>
+                </div>
+            </div>
+            @if (_editar)
+            {
+                <div class="head-actions">
+                    @if (_tabla is not null && _filas.Count > 0 && PronosticoTipos.Inventario(_m.Tipo)) { <button class="mt-btn" @onclick="() => _importancia = true">@MttoSvg.I("tag")Importancia</button> }
+                    <button class="mt-btn" @onclick="() => _configurar = true">@MttoSvg.I("settings")Configurar</button>
+                    <button class="mt-btn mt-btn-primary @(_m.Calculando ? "girando" : "")" disabled="@(_m.Calculando || _ocupado)" @onclick="CalcularAsync">@MttoSvg.I(_m.Calculando ? "repeat" : "bolt")@(_m.Calculando ? "Calculando" : "Calcular")</button>
+                </div>
+            }
+        </div>
+
+        <div class="mod-tabs">
+            <button class="mod-tab @(_tab == "datos" ? "on" : "")" @onclick="@(() => _tab = "datos")">@MttoSvg.I("table")Datos <span class="badge-n">@PronosticoFmt.N(_filas.Count)</span></button>
+            <button class="mod-tab @(_tab == "calculo" ? "on" : "")" @onclick="IrCalculoAsync">@MttoSvg.I("calc")C&aacute;lculo</button>
+            <button class="mod-tab @(_tab == "ciegas" ? "on" : "")" @onclick="() => IrCiegas(null)">@MttoSvg.I("eye")Simulaci&oacute;n a ciegas</button>
+            <button class="mod-tab @(_tab == "resultados" ? "on" : "")" @onclick="@(() => _tab = "resultados")">@MttoSvg.I("chart")Resultados</button>
+            @if (PronosticoTipos.Inventario(_m.Tipo)) { <button class="mod-tab @(_tab == "escenarios" ? "on" : "")" @onclick="@(() => _tab = "escenarios")">@MttoSvg.I("copy")Escenarios</button> }
+            <button class="mod-tab @(_tab == "propio" ? "on" : "")" @onclick="@(() => _tab = "propio")">@MttoSvg.I("sparkles")Modelo propio</button>
+        </div>
+
+        @if (_aviso is not null) { <div class="note mal">@MttoSvg.I("alert")<span>@_aviso</span></div> }
+
+        @if (_bien is not null) { <div class="note bien">@MttoSvg.I("checkc")<span>@_bien</span><span class="cd-spacer"></span><button class="cd-link" @onclick="() => _bien = null">Cerrar</button></div> }
+
+        @if (_tab == "datos") { @Datos }
+        else if (_tab == "resultados") { <ModeloLibro @key="@((_vista, _envios))" Runner="_r!" Modelo="_m" Filas="_filas" OnEstado="VerEstado" /> }
+        else if (_tab == "escenarios" && PronosticoTipos.Inventario(_m.Tipo)) { <ModeloEscenarios Runner="_r!" Modelo="_m" PuedeEditar="_editar" OnCambio="LeerAsync" /> }
+        else if (_tab == "propio") { <ModeloPropio Runner="_r!" Modelo="_m" PuedeEditar="_editar" OnCalcular="CalcularAsync" OnArticulo="VerArticulo" OnCambio="LeerAsync" /> }
+        else if (_tab == "ciegas") { <ModeloCiegas @key="@((_vista, _ciegas))" Modelo="_m" Filas="_filas" Articulo="@_ciegas" OnVer="VerArticulo" /> }
+        else { <ModeloSala Modelo="_m" Filas="_filas" Corridas="_corridas" Bitacora="_bita" Avance="_avance" PuedeEditar="_editar" OnCalcular="CalcularAsync" OnCancelar="CancelarAsync" OnCiegas="() => IrCiegas(null)" OnArticulo="VerArticulo" OnCorrida="id => _corrida = id" /> }
+
+        @if (_m.Calculando && _tab != "calculo") { <PronosticoPastilla Modelo="_m" OnAbrir="IrCalculoAsync" /> }
+    }
+
+    @if (_r is not null && _m is not null)
+    {
+        @if (_configurar) { <ModeloAsistente Runner="_r" Modelo="_m" PuedeEliminar="_eliminar" OnCerrar="() => _configurar = false" OnGuardado="ConfiguradoAsync" OnEliminado="@(() => Nav.NavigateTo("/pronosticos/modelos"))" /> }
+        @if (_programar) { <ModeloProgramar Runner="_r" Modelo="_m" Personas="_personas" OnCerrar="ProgramadoAsync" /> }
+        @if (_campos && _tabla is not null) { <CamposDlg Runner="_r" ModeloId="Id" Filas="_filas" Campos="_tabla.Campos" Hoy="_tabla.Hoy" OnCerrar="CamposAsync" /> }
+        @if (_articulo is not null) { <ArticuloDlg @key="_articulo.F.Articulo" Runner="_r" Modelo="_m" Tabla="_tabla!" Fila="_articulo.F" PuedeEditar="_editar" OnCerrar="() => _articulo = null" OnCambio="ElegidoAsync" OnCiegas="IrCiegas" /> }
+        @if (_importancia && _tabla is not null) { <ImportanciaDlg Runner="_r" ModeloId="Id" Tabla="_tabla" OnCerrar="ImportanciaAsync" /> }
+        @if (_aprobar is not null && _tabla is not null) { <AprobarDlg Runner="_r" Modelo="_m" Filas="_aprobar" Hoy="_tabla.Hoy" OnCerrar="AprobadoAsync" /> }
+        @if (_corrida is { } cid) { <CorridaDlg @key="cid" Runner="_r" CorridaId="cid" PuedeRepetir="_editar" OnCerrar="CorridaCerradaAsync" /> }
+    }
+</div>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [Parameter] public Guid Id { get; set; }
+    [SupplyParameterFromQuery(Name = "ver")] public string? Ver { get; set; }
+
+    private PronosticoRunner? _r;
+    private PronosticoModeloDto? _m;
+    private PronosticoTabla? _tabla;
+    private IReadOnlyList<ModeloFila> _filas = [];
+    private Dictionary<string, PronosticoCampo> _porClave = [];
+    private IReadOnlyList<GridColumn<ModeloFila>> _cols = [];
+    private IReadOnlyList<PronosticoCorridaDto> _corridas = [];
+    private IReadOnlyList<PronosticoRenglon> _bita = [];
+    private PronosticoAvance? _avance;
+    private IReadOnlyList<PronosticoOpcion> _personas = [];
+    private ModeloFila? _articulo;
+    private string _tab = "datos", _q = "";
+    private string? _estado, _aviso, _bien, _ciegas;
+    /// <summary>Los articulos marcados para comprar.</summary>
+    private readonly HashSet<string> _sel = [];
+    private IReadOnlyList<PronosticoFila>? _aprobar;
+    private int _envios;
+    private Guid? _corrida, _vista;
+    private bool _leyendo = true, _editar, _eliminar, _ocupado, _configurar, _programar, _campos, _importancia;
+    private readonly CancellationTokenSource _fin = new();
+
+    private string Horario => _m!.Horario is not { } h ? "Sin programar" : h.Texto();
+
+    private List<ModeloFila> Visibles => _filas.Where(f => (_estado is null || f.F.Estado.Texto == _estado) && (_q.Length == 0 || f.F.Articulo.Contains(_q, StringComparison.OrdinalIgnoreCase))).ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthState is null) { return; }
+        var user = (await AuthState).User;
+        _r = PronosticoRunner.De(user, ScopeFactory);
+        _editar = (await AuthZ.AuthorizeAsync(user, "Perm:pronosticos/modelos:Edit")).Succeeded;
+        _eliminar = (await AuthZ.AuthorizeAsync(user, "Perm:pronosticos/modelos:Delete")).Succeeded;
+        if (_editar) { _personas = await _r.En<IPronosticoService, IReadOnlyList<PronosticoOpcion>>(s => s.PersonasAsync()); }
+        if (Ver is "calculo" or "ciegas" or "resultados" or "propio" or "escenarios") { _tab = Ver; } else if (Ver is "simulacion") { _tab = "ciegas"; }
+        await LeerAsync();
+        _leyendo = false;
+        _ = SeguirAsync();
+    }
+
+    public void Dispose() => _fin.Cancel();
+
+    private async Task LeerAsync()
+    {
+        _m = await _r!.En<IPronosticoService, PronosticoModeloDto?>(s => s.ObtenerAsync(Id));
+        if (_m is null) { return; }
+        if (_tabla is null || _vista != _m.Vigente?.Id) { await LeerTablaAsync(); }
+        if (_tab == "calculo") { await LeerCalculoAsync(); }
+    }
+
+    private async Task LeerTablaAsync()
+    {
+        _tabla = await _r!.En<IPronosticoService, PronosticoTabla?>(s => s.TablaAsync(Id));
+        _vista = _m?.Vigente?.Id;
+        if (_tabla is null) { return; }
+        var filas = _tabla.Filas.Select(f => new ModeloFila(f)).ToList();
+        foreach (var f in filas)
+        {
+            foreach (var c in _tabla.Campos) { if (_tabla.Valores.TryGetValue((f.F.Articulo, c.Clave), out var v)) { f.Escrito[c.Clave] = v; } }
+        }
+        _filas = filas;
+        _porClave = _tabla.Campos.ToDictionary(c => c.Clave);
+        ModeloFila.Calcular(_filas, _tabla.Campos, _tabla.Hoy);
+        _sel.RemoveWhere(a => !_filas.Any(f => f.F.Articulo == a && SePuede(f)));
+        _cols = Columnas();
+        if (_estado is not null && _filas.All(f => f.F.Estado.Texto != _estado)) { _estado = null; }
+    }
+
+    private async Task LeerCalculoAsync()
+    {
+        _corridas = await _r!.En<IPronosticoService, IReadOnlyList<PronosticoCorridaDto>>(s => s.CorridasAsync(Id, 10));
+        var x = _corridas.Count == 0 ? null : await _r.En<IPronosticoService, (PronosticoCorridaDto Corrida, IReadOnlyList<PronosticoRenglon> Bitacora, PronosticoAvance? Avance)?>(s => s.CorridaAsync(_corridas[0].Id));
+        (_bita, _avance) = (x?.Bitacora ?? [], x?.Avance);
+    }
+
+    private async Task IrCalculoAsync()
+    {
+        _tab = "calculo";
+        await LeerCalculoAsync();
+    }
+
+    private void VerEstado(string estado) => (_tab, _estado) = ("datos", estado);
+
+    private void IrCiegas(string? articulo) => (_tab, _ciegas, _articulo) = ("ciegas", articulo, null);
+
+    /// <summary>Abre un articulo; sin articulo, la tabla de resultados.</summary>
+    private void VerArticulo(string articulo)
+    {
+        if (articulo.Length == 0) { _tab = "datos"; return; }
+        _articulo = _filas.FirstOrDefault(f => f.F.Articulo == articulo);
+    }
+
+    /// <summary>Cambiaron algo del articulo: su metodo, sus datos o si ya llego.</summary>
+    private async Task ElegidoAsync()
+    {
+        var cual = _articulo?.F.Articulo;
+        await LeerTablaAsync();
+        _articulo = _filas.FirstOrDefault(f => f.F.Articulo == cual);
+    }
+
+    /// <summary>Mientras calcula, la pantalla se actualiza sola.</summary>
+    private async Task SeguirAsync()
+    {
+        using var t = new PeriodicTimer(TimeSpan.FromSeconds(2));
+        try
+        {
+            while (await t.WaitForNextTickAsync(_fin.Token))
+            {
+                if (_m?.Calculando == true) { await InvokeAsync(async () => { await LeerAsync(); StateHasChanged(); }); }
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (ObjectDisposedException) { }
+    }
+
+    // ---- Acciones ----
+
+    private async Task CalcularAsync()
+    {
+        if (_ocupado) { return; }
+        _ocupado = true;
+        var r = await _r!.En<IPronosticoService, PronosticoRespuesta>(s => s.CalcularAsync(Id, _r.UserId));
+        _aviso = r.Ok ? null : r.Mensaje;
+        _tab = "calculo";
+        await LeerAsync();
+        _ocupado = false;
+    }
+
+    private async Task CancelarAsync(Guid corrida)
+    {
+        var r = await _r!.En<IPronosticoService, PronosticoRespuesta>(s => s.CancelarAsync(corrida));
+        _aviso = r.Ok ? null : r.Mensaje;
+        await LeerAsync();
+    }
+
+    private async Task ConfiguradoAsync(Guid id)
+    {
+        _configurar = false;
+        _tab = "calculo";
+        _tabla = null; // los avisos y las existencias pueden haber cambiado
+        await LeerAsync();
+    }
+
+    private async Task ProgramadoAsync(bool guardo)
+    {
+        _programar = false;
+        if (guardo) { await LeerAsync(); }
+    }
+
+    private async Task CamposAsync(bool guardo)
+    {
+        _campos = false;
+        if (guardo) { await LeerTablaAsync(); }
+    }
+
+    private async Task ImportanciaAsync(bool guardo)
+    {
+        _importancia = false;
+        if (!guardo) { return; }
+        var antes = Reserva();
+        await LeerTablaAsync();
+        var d = Reserva() - antes;
+        _bien = "Importancia guardada. La reserva total " + (Math.Abs(d) < 1 ? "queda igual." : $"{(d > 0 ? "sube" : "baja")} {ModeloFmt.Cant((decimal)Math.Round(Math.Abs(d)))} unidades.");
+    }
+
+    private double Reserva() => _filas.Sum(f => f.F.Compra?.Reserva ?? 0);
+
+    // ---- La compra ----
+
+    /// <summary>Se puede pedir: hay cantidad sugerida y no se ha mandado ya a Compras.</summary>
+    private static bool SePuede(ModeloFila f) => f.F.Compra?.Sugerida is > 0 && f.F.Envio is null;
+
+    private void Marcar(string articulo, bool si) { if (si) { _sel.Add(articulo); } else { _sel.Remove(articulo); } }
+
+    private void MarcarVisibles() => _sel.UnionWith(Visibles.Where(SePuede).Select(f => f.F.Articulo));
+
+    private void Aprobar() => _aprobar = _filas.Where(f => _sel.Contains(f.F.Articulo) && SePuede(f)).Select(f => f.F).ToList();
+
+    private async Task AprobadoAsync(bool envio)
+    {
+        _aprobar = null;
+        if (!envio) { return; }
+        _sel.Clear();
+        _envios++;
+        await LeerTablaAsync();
+    }
+
+    private async Task CorridaCerradaAsync(bool cambio)
+    {
+        _corrida = null;
+        if (cambio) { _tab = "calculo"; await LeerAsync(); }
+    }
+
+    private async Task EscribirAsync(ModeloFila f, PronosticoCampo c, string? valor)
+    {
+        valor = valor?.Trim() ?? "";
+        var r = await _r!.En<IPronosticoService, PronosticoRespuesta>(s => s.EscribirAsync(Id, f.F.Articulo, c.Clave, valor));
+        _aviso = r.Ok ? null : r.Mensaje;
+        if (!r.Ok) { return; }
+        if (valor.Length == 0) { f.Escrito.Remove(c.Clave); } else { f.Escrito[c.Clave] = valor; }
+        ModeloFila.Calcular(_filas, _tabla!.Campos, _tabla.Hoy);
+    }
+
+    // ---- Columnas ----
+
+    private List<GridColumn<ModeloFila>> Columnas()
+    {
+        var hay = _m!.ExistenciaId is not null;
+        List<GridColumn<ModeloFila>> l = [];
+        if (hay && _editar)
+        {
+            l.Add(new() { Key = "sel", Label = "Pedir", Value = f => null, Sortable = false, Groupable = false, Filterable = false, Exportable = false, Cell = f => @<span @onclick:stopPropagation="true">@if (SePuede(f)) { <input type="checkbox" class="sel" aria-label="Pedir @f.F.Articulo" checked="@_sel.Contains(f.F.Articulo)" @onchange="e => Marcar(f.F.Articulo, e.Value is true)" /> }</span> });
+        }
+        l.Add(new() { Key = "estado", Label = "Estado", Value = f => f.F.Estado.Texto, Cell = f => @<span class="mt-pill t-@f.F.Estado.Tono" title="@f.F.Aviso">@f.F.Estado.Texto</span> });
+        l.Add(new() { Key = "articulo", Label = "Art\u00edculo", Value = f => f.F.Articulo, Cell = f => @<b>@f.F.Articulo</b> });
+        l.Add(new() { Key = "grafico", Label = "2 a\u00f1os y lo que viene", Value = f => null, Groupable = false, Sortable = false, Filterable = false, Exportable = false, Cell = f => @<text>@ModeloFmt.Mini(f.F.Serie, f.F.Pronostico, f.F.Metodo)</text> });
+        if (hay)
+        {
+            l.Add(new() { Key = "existencias", Label = "Existencias", Type = GridColType.Number, Summable = true, Groupable = false, Value = f => f.F.Existencias, Text = f => ModeloFmt.Cant(f.F.Existencias), Cell = Existencias });
+            l.Add(new() { Key = "alcanza_dias", Label = "Alcanza para", Type = GridColType.Number, Groupable = false, Value = f => f.F.Alcanza is { } a ? (decimal)Math.Floor(a) : null, Text = f => ModeloFmt.Alcanza(f.F.Alcanza) });
+            l.Add(new() { Key = "compra_sugerida", Label = "Compra sugerida", Type = GridColType.Number, Summable = true, Groupable = false, Value = f => f.F.Compra?.Sugerida, Text = f => ModeloFmt.Cant(f.F.Compra?.Sugerida), Cell = f => @<text>@if (f.F.Envio is { } en) { <span class="mt-pill t-blue" title="@($"Se pidieron {ModeloFmt.Cant(en.Cantidad)}. Va en: {ModeloFmt.EnCompras(en.Estado)}")">@MttoSvg.I("truck")En Compras</span> } else { <b>@ModeloFmt.Cant(f.F.Compra?.Sugerida)</b> }</text> });
+        }
+        l.AddRange(DelTipo(hay));
+        var inv = PronosticoTipos.Inventario(_m.Tipo);
+        if (inv) { l.Add(new() { Key = "punto_pedido", Label = "Punto de pedido", Type = GridColType.Number, Groupable = false, Value = f => f.F.Compra?.PuntoPedido, Text = f => ModeloFmt.Cant(f.F.Compra?.PuntoPedido) }); }
+        if (inv) { l.Add(new() { Key = "importancia", Label = "Importancia", Value = f => ModeloFmt.Importancia(_m.Tipo, f.F.Importancia), Cell = f => @<span class="abc" title="@(f.F.ImportanciaAMano ? "La puso una persona" : "Por el dinero que mueve")">@ModeloFmt.Importancia(_m.Tipo, f.F.Importancia)</span> }); }
+        if (inv) { l.Add(new() { Key = "reserva", Label = "Reserva", Type = GridColType.Number, Summable = true, Groupable = false, DefaultHidden = true, Value = f => (decimal?)f.F.Compra?.Reserva, Text = f => ModeloFmt.Cant((decimal?)f.F.Compra?.Reserva) }); }
+        if (inv) { l.Add(new() { Key = "dias_entrega", Label = "D\u00edas de entrega", Type = GridColType.Number, DefaultHidden = true, Value = f => (decimal)f.F.Entrega, Text = f => f.F.Entrega.ToString(PronosticoFmt.Co) + (f.F.EntregaGeneral ? " (general)" : "") }); }
+        if (inv) { l.Add(new() { Key = "proveedor_usual", Label = "Proveedor usual", DefaultHidden = true, Value = f => f.F.Proveedor }); }
+        if (inv) { l.Add(new() { Key = "costo_unidad", Label = "Costo por unidad", Type = GridColType.Number, Groupable = false, DefaultHidden = true, Value = f => f.F.Costo, Text = f => ModeloFmt.Plata(f.F.Costo) }); }
+        if (inv) { l.Add(new() { Key = "costo_compra", Label = "Costo de la compra", Type = GridColType.Number, Summable = true, Groupable = false, DefaultHidden = true, Value = f => f.F.CuestaComprar, Text = f => ModeloFmt.Plata(f.F.CuestaComprar) }); }
+        l.Add(new() { Key = "proximos_12", Label = "Pr\u00f3ximos 12 meses", Type = GridColType.Number, Summable = true, Groupable = false, Value = f => f.F.Proximos12, Text = f => ModeloFmt.Cant(f.F.Proximos12), Cell = f => @<b>@ModeloFmt.Cant(f.F.Proximos12)</b> });
+        l.Add(new() { Key = "ultimos_12", Label = "\u00daltimos 12 meses", Type = GridColType.Number, Summable = true, Groupable = false, DefaultHidden = true, Value = f => f.F.Ultimos12, Text = f => ModeloFmt.Cant(f.F.Ultimos12) });
+        l.Add(new() { Key = "proximo_mes", Label = "Pr\u00f3ximo mes", Type = GridColType.Number, Summable = true, Groupable = false, DefaultHidden = true, Value = f => f.F.ProximoMes, Text = f => ModeloFmt.Cant(f.F.ProximoMes) });
+        if (hay) { l.Add(new() { Key = "en_camino", Label = "En camino", Type = GridColType.Number, Summable = true, Groupable = false, DefaultHidden = true, Value = f => f.F.EnCamino, Text = f => ModeloFmt.Cant(f.F.EnCamino) }); }
+        l.Add(new() { Key = "metodo", Label = "M\u00e9todo", Value = f => ModeloFmt.Corto(f.F.Metodo), Cell = f => @<span title="@(f.F.Fijo ? "Alguien dej\u00f3 solo este" : string.Join(", ", f.F.Mezcla.Select(ModeloFmt.Corto)))"><ModeloMetodo Id="@f.F.Metodo" />@if (f.F.Fijo) { <span class="muted" style="margin-left:5px;font-size:11.5px;">fijo</span> }</span> });
+        l.Add(new() { Key = "error_pct", Label = "Error", Type = GridColType.Number, Groupable = false, Value = f => ModeloFila.Num(f.F.Error), Text = f => ModeloFmt.Error(f.F.Error) });
+        foreach (var c in _tabla!.Campos) { l.Add(Propia(c)); }
+        return l;
+    }
+
+    /// <summary>Las columnas propias de cada tipo de modelo (ADR-0237), con los nombres de la maqueta.</summary>
+    private List<GridColumn<ModeloFila>> DelTipo(bool hay)
+    {
+        List<GridColumn<ModeloFila>> l = [];
+        switch (_m!.Tipo)
+        {
+            case PronosticoTipo.Presupuesto:
+                l.Add(new() { Key = "aprobado", Label = "Presupuesto aprobado", Type = GridColType.Number, Summable = true, Groupable = false, Value = f => f.F.Meta, Text = f => ModeloFmt.Cant(f.F.Meta), Cell = f => Meta(f, "Presupuesto aprobado") });
+                l.Add(new() { Key = "diferencia_pct", Label = "Diferencia", Type = GridColType.Number, Groupable = false, Value = f => ModeloFila.Num(f.F.Diferencia), Text = f => ModeloFmt.Pct(f.F.Diferencia) });
+                break;
+            case PronosticoTipo.Redes:
+                l.Add(new() { Key = "cambio_pct", Label = "Cambio", Type = GridColType.Number, Groupable = false, Value = f => ModeloFila.Num(f.F.Cambio), Text = f => ModeloFmt.Pct(f.F.Cambio) });
+                l.Add(new() { Key = "alcance_extra", Label = "Alcance de m\u00e1s", Type = GridColType.Number, Summable = true, Groupable = false, Value = f => f.F.Proximos12 - f.F.Ultimos12, Text = f => ModeloFmt.Cant(f.F.Proximos12 - f.F.Ultimos12) });
+                break;
+            case PronosticoTipo.Produccion:
+                l.Add(new() { Key = "capacidad", Label = "Capacidad al mes", Type = GridColType.Number, Summable = true, Groupable = false, Value = f => f.F.Meta, Text = f => ModeloFmt.Cant(f.F.Meta), Cell = f => Meta(f, "Capacidad al mes") });
+                l.Add(new() { Key = "uso_pct", Label = "Uso previsto", Type = GridColType.Number, Groupable = false, Value = f => ModeloFila.Num(f.F.Uso), Text = f => f.F.Uso is { } u ? ModeloFmt.Pct(u).TrimStart('+') : "", Cell = Uso });
+                break;
+            case PronosticoTipo.Ropa:
+                l.Add(new() { Key = "referencia", Label = "Referencia", Value = f => f.F.Referencia });
+                break;
+            case PronosticoTipo.Ferreteria when hay:
+                l.Add(new() { Key = "dinero_bodega", Label = "Dinero en bodega", Type = GridColType.Number, Summable = true, Groupable = false, Value = f => f.F.EnBodega, Text = f => ModeloFmt.Plata(f.F.EnBodega), Cell = f => f.F.Quieto ? @<b>@ModeloFmt.Plata(f.F.EnBodega)</b> : @<text>@ModeloFmt.Plata(f.F.EnBodega)</text> });
+                l.Add(new() { Key = "empaque", Label = "Empaque", Type = GridColType.Number, Groupable = false, DefaultHidden = true, Value = f => f.F.Empaque, Text = f => f.F.Empaque is { } e ? "De " + ModeloFmt.Cant(e) : "" });
+                break;
+            case PronosticoTipo.Medicamentos when hay:
+                l.Add(new() { Key = "vence", Label = "Vence primero", Type = GridColType.Date, Groupable = false, Value = f => f.F.Vence?.ToDateTime(TimeOnly.MinValue), Text = f => f.F.Vence is { } v ? PronosticoFmt.Mes(v) : "", Cell = f => f.F.Vence is { } v ? @<text>@PronosticoFmt.Mes(v)</text> : @<span class="muted">Sin lotes</span> });
+                l.Add(new() { Key = "se_vencerian", Label = "Se vencer\u00edan", Type = GridColType.Number, Summable = true, Groupable = false, Value = f => f.F.Vencera, Text = f => ModeloFmt.Cant(f.F.Vencera), Cell = f => f.F.Vencera > 0 ? @<b style="color:var(--t-violet)">@ModeloFmt.Cant(f.F.Vencera)</b> : @<span class="muted">0</span> });
+                break;
+        }
+        return l;
+    }
+
+    /// <summary>La meta del renglon: se escribe en la ficha. Vacia, invita a escribirla.</summary>
+    private RenderFragment Meta(ModeloFila f, string que) => __builder =>
+    {
+        if (f.F.Meta is { } m) { @ModeloFmt.Cant(m) }
+        else { <span class="muted" title="@($"Escribe {que.ToLowerInvariant()} en la ficha")">Sin dato</span> }
+    };
+
+    private RenderFragment Uso(ModeloFila f) => __builder =>
+    {
+        if (f.F.Uso is not { } u) { <span class="muted">Sin capacidad</span> return; }
+        <span class="life" style="min-width:130px"><span class="bar"><i style="width:@(ModeloFmt.D(Math.Min(100, u)))%;background:var(--t-@f.F.Estado.Tono)"></i></span><b>@ModeloFmt.Pct(u).TrimStart('+')</b></span>
+    };
+
+    private RenderFragment Existencias(ModeloFila f) => __builder =>
+    {
+        @ModeloFmt.Cant(f.F.Existencias)
+        if (f.F.EnCamino is > 0) { <span class="muted" title="En camino"> +@ModeloFmt.Cant(f.F.EnCamino)</span> }
+        if (f.F.Viejo) { <span style="color:var(--t-amber);margin-left:4px;" title="@("Este dato de existencias est\u00e1 viejo")">@MttoSvg.I("alert", 13)</span> }
+    };
+
+    private GridColumn<ModeloFila> Propia(PronosticoCampo c)
+    {
+        var tipo = PronosticoCampos.TipoDe(c.Clave, PronosticoColumnas.Sistema, _tabla!.Campos) switch
+        {
+            FormulaTipo.Numero => GridColType.Number,
+            FormulaTipo.Fecha => GridColType.Date,
+            FormulaTipo.Condicion => GridColType.Bool,
+            _ => GridColType.Text
+        };
+        return new()
+        {
+            Key = c.Clave, Label = c.Nombre, Type = tipo, Section = "Campos propios", Summable = tipo == GridColType.Number && c.Suma && c.Formato != CampoFormato.Porcentaje,
+            Value = f => f.Valor(c.Clave, _porClave) is var v && tipo == GridColType.Number ? ModeloFila.Num(v) : v,
+            Text = f => ModeloFila.Texto(c, f.Valor(c.Clave, _porClave)),
+            Cell = f => c.Tipo != CampoTipo.Calculado && _editar ? Celda(f, c) : Leida(f, c)
+        };
+    }
+
+    private RenderFragment Leida(ModeloFila f, PronosticoCampo c) => __builder =>
+    {
+        var v = f.Valor(c.Clave, _porClave);
+        var txt = ModeloFila.Texto(c, v);
+        if (PronosticoCampos.Color(c, v) is { } color) { <span class="mt-pill t-@color">@txt</span> }
+        else { @txt }
+    };
+
+    private RenderFragment Celda(ModeloFila f, PronosticoCampo c) => __builder =>
+    {
+        var escrito = f.Escrito.GetValueOrDefault(c.Clave) ?? "";
+        <span @onclick:stopPropagation="true">
+            @if (c.Tipo == CampoTipo.SiNo)
+            {
+                <input type="checkbox" aria-label="@c.Nombre" checked="@(escrito == "1")" @onchange="@(e => EscribirAsync(f, c, e.Value is true ? "1" : ""))" />
+            }
+            else if (c.Tipo == CampoTipo.Lista)
+            {
+                <select class="mt-in cel" aria-label="@c.Nombre" value="@escrito" @onchange="e => EscribirAsync(f, c, e.Value?.ToString())">
+                    <option value="">-</option>
+                    @foreach (var o in c.Opciones) { <option value="@o">@o</option> }
+                </select>
+            }
+            else
+            {
+                <input class="mt-in cel @(c.Tipo == CampoTipo.Numero ? "cel-n" : "")" aria-label="@c.Nombre" type="@(c.Tipo == CampoTipo.Numero ? "number" : c.Tipo == CampoTipo.Fecha ? "date" : "text")" step="any" maxlength="500" value="@escrito" @onchange="e => EscribirAsync(f, c, e.Value?.ToString())" />
+            }
+        </span>
+    };
+
+    private RenderFragment Comprar => __builder =>
+    {
+        if (!_editar || _m!.ExistenciaId is null) { return; }
+        if (_sel.Count > 0)
+        {
+            <button class="mt-btn mt-btn-sm" @onclick="() => _sel.Clear()">Quitar todos</button>
+            <button class="mt-btn mt-btn-sm mt-btn-primary" @onclick="Aprobar">@MttoSvg.I("truck")Aprobar @PronosticoFmt.N(_sel.Count) y enviar a Compras</button>
+        }
+        else if (Visibles.Count(SePuede) is > 0 and var n)
+        {
+            <button class="mt-btn mt-btn-sm" title="@("Marca los que se ven y tienen compra sugerida")" @onclick="MarcarVisibles">@MttoSvg.I("truck")Marcar @PronosticoFmt.N(n) por comprar</button>
+        }
+    };
+
+    // ---- Datos ----
+
+    private RenderFragment Datos => __builder =>
+    {
+        @if (_m!.Fallo && _m.Vigente is { } buena)
+        {
+            <div class="note avis">@MttoSvg.I("alert")<span>El \u00faltimo c\u00e1lculo no termin\u00f3. Estos resultados son de antes: @ModeloFmt.Cuando(buena.TerminadaAt, PronosticoFmt.Zona).</span><span class="cd-spacer"></span><button class="cd-link" @onclick="() => _corrida = _m.Ultima!.Id">Ver qu\u00e9 pas\u00f3</button></div>
+        }
+        @if (_filas.Count(f => f.F.Viejo) is > 0 and var viejos)
+        {
+            <div class="note avis">@MttoSvg.I("clock")<span>@(viejos == 1 ? "1 art\u00edculo tiene" : $"{PronosticoFmt.N(viejos)} art\u00edculos tienen") las existencias desactualizadas: "Alcanza para" puede estar equivocado.</span><span class="cd-spacer"></span><a class="cd-link" href="/pronosticos/historicos">Actualizarlas</a></div>
+        }
+        @if (_filas.Count == 0)
+        {
+            <div class="vacio-g">
+                @MttoSvg.I("activity")
+                <h3>@(_m.Calculando ? "Calculando" : "Todav\u00eda no hay resultados")</h3>
+                <p>@(_m.Calculando ? "La tabla aparece al terminar." : "Se llena al calcular el modelo.")</p>
+                @if (_editar && !_m.Calculando) { <button class="mt-btn mt-btn-primary" @onclick="CalcularAsync">@MttoSvg.I("bolt")Calcular</button> }
+            </div>
+        }
+        else
+        {
+            <div class="kpis">
+                @foreach (var g in _filas.GroupBy(f => f.F.Estado).OrderBy(g => g.Key.Orden))
+                {
+                    <button type="button" class="kpi @(_estado == g.Key.Texto ? "on" : "")" style="text-align:left;font:inherit;" @onclick="() => _estado = _estado == g.Key.Texto ? null : g.Key.Texto">
+                        <span class="l"><i class="dot" style="background:var(--t-@g.Key.Tono)"></i>@g.Key.Texto</span><span class="v">@PronosticoFmt.N(g.Count())</span>
+                    </button>
+                }
+                @if (_m.ExistenciaId is not null) { <span class="mt-pill ej" style="align-self:center;" title="@("Las reglas de los colores se cambian en Configurar")">Regla de ejemplo</span> }
+            </div>
+            <div class="cd-toolbar"><label class="cd-search">@MttoSvg.I("search")<input placeholder="@("Buscar art\u00edculo...")" value="@_q" @oninput="@(e => _q = e.Value?.ToString()?.Trim() ?? "")" /></label></div>
+            <EcxGrid TItem="ModeloFila" Items="Visibles" Columns="_cols" TableKey="@($"pronostico-{Id:N}")" FilterModule="Pronosticos" RowKey="f => f.F.Articulo" OnRowClick="f => _articulo = f"
+                     ExportName="@_m.Nombre" EmptyText="@("Ning\u00fan art\u00edculo coincide.")" DefaultPageSize="50">
+                <ToolbarExtra>@Comprar @if (_editar) { <button class="mt-btn mt-btn-sm" @onclick="() => _campos = true">@MttoSvg.I("calc")Campos</button> }</ToolbarExtra>
+            </EcxGrid>
+        }
+    };
+}

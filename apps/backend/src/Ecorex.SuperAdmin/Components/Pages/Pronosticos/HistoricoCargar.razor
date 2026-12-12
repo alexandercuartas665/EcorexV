@@ -1,0 +1,442 @@
+@* Cargar datos (o corregir un periodo) en un Historico: subir -> decir que columna es cada cosa -> revisar el archivo entero
+   sin guardar nada -> confirmar -> cargar por partes. La carga vive en el servidor: se puede cerrar y volver. *@
+@implements IAsyncDisposable
+@using System.Globalization
+@using Ecorex.Application.Historicos
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@using Microsoft.AspNetCore.Components.Forms
+@inject ILogger<HistoricoCargar> Log
+
+<div class="mt-modal-bg">
+    <div class="mt-dlg" style="width:min(680px,100%);">
+        <div class="mt-dlg-head">
+            <div style="min-width:0;">
+                <h3>@(EsPeriodo ? "Corregir un periodo de " : "Cargar datos en ")@Historico.Nombre</h3>
+                <p>@(EsPeriodo ? "Se reemplazan solo los meses que elijas. El resto no se toca." : "Se carga por partes. Si una falla, se repite solo esa.")</p>
+            </div>
+            <button class="mt-dlg-x" title="Cerrar" @onclick="CerrarAsync">&times;</button>
+        </div>
+
+        <div class="mt-dlg-body">
+            @if (_error is not null) { <div class="note mal">@MttoSvg.I("alert")<span>@_error</span></div> }
+
+            @if (_carga is null && _vistazo is null)
+            {
+                @if (Periodo)
+                {
+                    <div class="fgrid" style="margin-bottom:16px;">
+                        <div class="fld w3"><label>Desde</label><input class="mt-in" type="month" @bind="_mesDesde" /></div>
+                        <div class="fld w3"><label>Hasta</label><input class="mt-in" type="month" @bind="_mesHasta" /></div>
+                    </div>
+                    <div class="note avis">@MttoSvg.I("alert")<span>Lo guardado de esos meses que no venga en el archivo se borra. Sube los meses completos.</span></div>
+                }
+                @if (_subiendo)
+                {
+                    <div class="carga-n" style="margin-top:0;"><b>@_nombreArchivo</b><span class="cd-spacer"></span><span>@Mb(_subido) de @Mb(_tamano)</span></div>
+                    <div class="tope gr"><span class="bar"><i style="width:@PronosticoFmt.Pct(_subido, _tamano)%"></i></span></div>
+                    <div class="pie-g">@(_subido >= _tamano ? "Leyendo las columnas..." : "Subiendo. No cierres esta ventana todav\u00eda.")</div>
+                }
+                else
+                {
+                    <div class="suelta">
+                        @MttoSvg.I("download")
+                        <b>Elige el archivo de ventas</b>
+                        CSV o texto de hasta 2 GB, o Excel de hasta 20 MB. La primera fila lleva los nombres de las columnas.
+                        <InputFile OnChange="SubirAsync" accept=".csv,.txt,.xlsx" />
+                    </div>
+                }
+            }
+            else if (_carga is null)
+            {
+                <div class="cg-c">
+                    @for (var i = 0; i < HistoricoPapeles.Todos.Count; i++)
+                    {
+                        var p = HistoricoPapeles.Todos[i];
+                        <div><b>@p.Nombre</b>@if (p.Obligatorio) { <span class="req"> *</span> }</div>
+                        <div class="par">
+                            <select class="mt-in" value="@Col(p.Clave, 0)" @onchange="e => Elegir(p.Clave, 0, e)">
+                                <option value="">@(p.Obligatorio ? "Elige la columna" : "No la trae")</option>
+                                @foreach (var h in _vistazo!.Encabezados) { <option value="@h">@h</option> }
+                            </select>
+                            @if (i == HistoricoPapeles.Documento && Col(p.Clave, 0).Length > 0)
+                            {
+                                <select class="mt-in" title="@("Si la factura y la l\u00ednea vienen en dos columnas")" value="@Col(p.Clave, 1)" @onchange="e => Elegir(p.Clave, 1, e)">
+                                    <option value="">y nada m&aacute;s</option>
+                                    @foreach (var h in _vistazo!.Encabezados) { <option value="@h">y @h</option> }
+                                </select>
+                            }
+                        </div>
+                        <div class="ej" title="@Ejemplo(p.Clave)">@Ejemplo(p.Clave)</div>
+                    }
+                </div>
+                <div class="cg-l">
+                    <div class="fld"><label>Los decimales van con</label>
+                        <select class="mt-in" value="@(_mapeo.ComaDecimal ? "c" : "p")" @onchange="@(e => _mapeo.ComaDecimal = e.Value?.ToString() == "c")">
+                            <option value="c">Coma: 1.234,56</option><option value="p">Punto: 1,234.56</option>
+                        </select>
+                    </div>
+                    <div class="fld"><label>En las fechas va primero</label>
+                        <select class="mt-in" value="@(_mapeo.MesPrimero ? "m" : "d")" @onchange="@(e => _mapeo.MesPrimero = e.Value?.ToString() == "m")">
+                            <option value="d">El d&iacute;a: 25/12/2026</option><option value="m">El mes: 12/25/2026</option>
+                        </select>
+                    </div>
+                </div>
+                var (bien, total, motivo) = Prueba();
+                <div class="pie-g">
+                    @if (_mapeo.Faltantes().Count == 0)
+                    {
+                        <span>De las primeras @PronosticoFmt.N(total) l&iacute;neas se entienden @PronosticoFmt.N(bien). @motivo</span>
+                    }
+                </div>
+            }
+            else if (_carga.Estado == HistoricoCargaEstado.Revisando)
+            {
+                <div class="carga-n" style="margin-top:0;"><b>@PronosticoFmt.N(_carga.Leidos)</b> registros le&iacute;dos<span class="cd-spacer"></span><span class="mt-pill t-blue">Leyendo el archivo</span></div>
+                <div class="pie-g">Se lee completo antes de guardar nada, para decirte cu&aacute;nto trae y si cabe.</div>
+            }
+            else if (_carga.Estado == HistoricoCargaEstado.Revisada && _carga.Revision is { } rev)
+            {
+                var entran = rev.Entran(SoloDesde);
+                var queda = Historico.Registros + entran;
+                var sobra = queda - Historico.Tope;
+                <div class="cg-t">
+                    <div><span>@(EsPeriodo ? "Hay en esos meses" : "Ya hay")</span><b>@PronosticoFmt.N(EsPeriodo ? rev.EnPeriodo : Historico.Registros)</b></div>
+                    <div><span>Trae el archivo</span><b>@PronosticoFmt.N(EsPeriodo ? rev.Buenos : entran)</b></div>
+                    <div class="@(sobra > 0 ? "al" : "")"><span>@(EsPeriodo ? "Quedar\u00edan en total" : "Quedar\u00edan, m\u00e1ximo")</span><b>@PronosticoFmt.N(queda)</b></div>
+                    <div><span>Caben</span><b>@PronosticoFmt.N(Historico.Tope)</b></div>
+                </div>
+                <div class="tope gr @(sobra > 0 ? "lleno" : "")"><span class="bar"><i style="width:@PronosticoFmt.Pct(queda, Historico.Tope)%"></i></span></div>
+                @if (sobra > 0)
+                {
+                    var anio = rev.AnioQueCabe(Historico.Tope - Historico.Registros);
+                    <div class="note avis">@MttoSvg.I("alert")<span><b>No caben @PronosticoFmt.N(sobra) registros.</b> No se carga nada hasta que elijas qu&eacute; hacer.</span></div>
+                    <div class="cg-op">
+                        @if (anio is { } a && !EsPeriodo)
+                        {
+                            <button class="mt-btn mt-btn-sm" @onclick="() => _anioDesde = a">Cargar solo desde @a</button>
+                        }
+                        else { <span class="muted">Ni el a&ntilde;o m&aacute;s reciente cabe completo. Divide el archivo o ampl&iacute;a el tope.</span> }
+                    </div>
+                }
+                else if (_anioDesde is { } a)
+                {
+                    <div class="note blue" style="margin-bottom:12px;">@MttoSvg.I("check")<span>Entra desde @a. Se quedan fuera @PronosticoFmt.N(rev.Buenos - entran) registros anteriores, y as&iacute; queda anotado en la carga.</span></div>
+                }
+                @if (rev is { Desde: { } de, Hasta: { } ha })
+                {
+                    <div class="pie-g" style="margin:0 0 12px;">El archivo va de @MttoFmt.Fecha(de) a @MttoFmt.Fecha(ha).@if (rev.YaEstaban > 0) { <span> @PronosticoFmt.N(rev.YaEstaban) ya estaban guardados.</span> }</div>
+                }
+                @if (EsPeriodo && rev.EnPeriodo > rev.Buenos)
+                {
+                    <div class="note mal">@MttoSvg.I("alert")<span><b>Se borrar&aacute;n al menos @PronosticoFmt.N(rev.EnPeriodo - rev.Buenos) registros.</b> Esos meses tienen @PronosticoFmt.N(rev.EnPeriodo) y el archivo solo trae @PronosticoFmt.N(rev.Buenos). Contin&uacute;a solo si el archivo est&aacute; completo.</span></div>
+                }
+                @if (rev.Rechazados > 0)
+                {
+                    <div class="note avis" style="align-items:flex-start;">
+                        @MttoSvg.I("alert")
+                        <div>
+                            <b>@PronosticoFmt.N(rev.Rechazados) registros no se entienden y no se @(EsPeriodo ? "puede corregir el periodo as\u00ed" : "cargan").</b>
+                            <ul class="cg-ma">
+                                @foreach (var x in rev.Ejemplos.Take(5)) { <li>L&iacute;nea @PronosticoFmt.N(x.Linea): @x.Motivo</li> }
+                            </ul>
+                        </div>
+                    </div>
+                }
+                @if (rev.Fuera > 0)
+                {
+                    <div class="note" style="margin-bottom:12px;">@MttoSvg.I("calendar")<span>@PronosticoFmt.N(rev.Fuera) registros son de otras fechas y no se tocan.</span></div>
+                }
+                @if (rev.MismoDocumento > 0)
+                {
+                    <div class="note avis">@MttoSvg.I("alert")<span><b>@PronosticoFmt.N(rev.MismoDocumento) l&iacute;neas repiten factura y l&iacute;nea con datos distintos.</b> Quedar&iacute;a solo la &uacute;ltima. Revisa que el identificador lleve tambi&eacute;n el n&uacute;mero de l&iacute;nea.</span></div>
+                }
+            }
+            else
+            {
+                var total = _carga.Revision?.Total ?? _carga.Leidos;
+                <div class="partes @(Cuadros > 24 ? "fina" : "")">
+                    @for (var i = 0; i < Cuadros; i++)
+                    {
+                        <i class="@Cuadro(i)"></i>
+                    }
+                </div>
+                <div class="carga-n">
+                    <b>@PronosticoFmt.N(_carga.Leidos)</b> de @PronosticoFmt.N(total) registros
+                    <span class="cd-spacer"></span>
+                    @{ var (texto, tono) = PronosticoFmt.Estado(_carga.Estado); }
+                    @if (_carga.Estado == HistoricoCargaEstado.Cargando && _carga.PartesListas < _carga.PartesTotal)
+                    {
+                        <span>Cargando la parte @(_carga.PartesListas + 1) de @_carga.PartesTotal</span>
+                    }
+                    else { <span class="mt-pill @tono">@texto</span> }
+                </div>
+                @if (_carga.Estado == HistoricoCargaEstado.Lista)
+                {
+                    <div class="cuadre">
+                        @MttoSvg.I("checkc", 20)
+                        <div>
+                            <b>@(Cuadra ? "El total coincide" : "La carga termin\u00f3")</b>
+                            <span>@Resumen()</span>
+                        </div>
+                    </div>
+                    @if (_carga.Choques > 0)
+                    {
+                        <div class="note avis" style="margin-top:12px;">@MttoSvg.I("alert")<span>@PronosticoFmt.N(_carga.Choques) l&iacute;neas traen la misma factura y l&iacute;nea: qued&oacute; la &uacute;ltima de cada una.</span></div>
+                    }
+                }
+                else if (_carga.Estado == HistoricoCargaEstado.Fallida)
+                {
+                    <div class="cuadre mal">@MttoSvg.I("alert", 20)<div><b>La carga se detuvo</b><span>@_carga.Detalle Lo que ya entr&oacute; se conserva.</span></div></div>
+                }
+            }
+        </div>
+
+        <div class="mt-dlg-foot">
+            <span class="sp"></span>
+            @if (_carga is null)
+            {
+                <button class="mt-btn" @onclick="CerrarAsync">Cancelar</button>
+                @if (_vistazo is not null)
+                {
+                    <button class="mt-btn mt-btn-primary" disabled="@(_ocupado || _mapeo.Faltantes().Count > 0)" title="@(_mapeo.Faltantes() is { Count: > 0 } f ? "Falta: " + string.Join(", ", f) : null)" @onclick="RevisarAsync">@MttoSvg.I("check")Revisar el archivo</button>
+                }
+            }
+            else if (_carga.Estado == HistoricoCargaEstado.Revisada)
+            {
+                <button class="mt-btn" disabled="@_ocupado" @onclick="DescartarAsync">No cargarlo</button>
+                <button class="mt-btn mt-btn-primary" disabled="@(_ocupado || !SePuedeCargar)" @onclick="() => HacerAsync(s => s.ConfirmarAsync(_carga!.Id, SoloDesde))">@MttoSvg.I("download")Empezar la carga</button>
+            }
+            else if (_carga.Activa)
+            {
+                <button class="mt-btn mt-btn-danger" disabled="@_ocupado" @onclick="() => HacerAsync(s => s.CancelarAsync(_carga!.Id))">Detener</button>
+                <button class="mt-btn" @onclick="CerrarAsync">Seguir en segundo plano</button>
+            }
+            else
+            {
+                @if (_carga.Estado == HistoricoCargaEstado.Fallida && _carga.Revision is not null)
+                {
+                    <button class="mt-btn" disabled="@_ocupado" @onclick="() => HacerAsync(s => s.ReanudarAsync(_carga!.Id))">@MttoSvg.I("repeat")Retomar donde iba</button>
+                }
+                <button class="mt-btn mt-btn-primary" @onclick="CerrarAsync">Cerrar</button>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private const long TopeArchivo = 2L * 1024 * 1024 * 1024;
+
+    [Parameter, EditorRequired] public PronosticoRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public HistoricoDto Historico { get; set; } = default!;
+    /// <summary>Una carga que ya existe: abre su avance en vez de pedir archivo.</summary>
+    [Parameter] public Guid? CargaId { get; set; }
+    /// <summary>Corregir un periodo: pide los meses y reemplaza solo esos.</summary>
+    [Parameter] public bool Periodo { get; set; }
+    [Parameter] public EventCallback OnCerrar { get; set; }
+
+    private readonly CancellationTokenSource _fin = new();
+    private HistoricoCargaDto? _carga;
+    private HistoricoVistazo? _vistazo;
+    private HistoricoMapeo _mapeo = new();
+    private string? _ruta, _error;
+    private string _nombreArchivo = "";
+    private long _subido, _tamano;
+    private bool _subiendo, _ocupado;
+    private int? _anioDesde;
+    private DateOnly _mesDesde = MttoFmt.Hoy(), _mesHasta = MttoFmt.Hoy();
+
+    private bool EsPeriodo => Periodo || _carga?.Origen == HistoricoCargaOrigen.Periodo;
+    private DateOnly? SoloDesde => _anioDesde is { } a ? new DateOnly(a, 1, 1) : null;
+    private bool SePuedeCargar => _carga?.Revision is { Buenos: > 0 } r && !(EsPeriodo && r.Rechazados > 0) && Historico.Registros + r.Entran(SoloDesde) <= Historico.Tope;
+    private int Cuadros => Math.Clamp(_carga!.PartesTotal, 1, 72);
+    private bool Cuadra => _carga is { } c && c.Revision?.Total == c.Nuevos + c.Corregidos + c.Repetidos + c.Rechazados + c.Fuera;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _mesDesde = new DateOnly(_mesDesde.Year, _mesDesde.Month, 1);
+        _mesHasta = _mesDesde;
+        if (CargaId is { } id) { _carga = await Runner.Hist(s => s.CargaAsync(id)); }
+        _ = SeguirAsync();
+    }
+
+    /// <summary>Mientras haya algo en marcha, se pregunta como va.</summary>
+    private async Task SeguirAsync()
+    {
+        using var t = new PeriodicTimer(TimeSpan.FromSeconds(1.5));
+        try
+        {
+            while (await t.WaitForNextTickAsync(_fin.Token))
+            {
+                if (_carga is not { Activa: true } c) { continue; }
+                _carga = await Runner.Hist(s => s.CargaAsync(c.Id));
+                // Lo que hay guardado pudo cambiar mientras se leia: las cuentas de "caben" se hacen con lo de ahora.
+                if (_carga?.Activa != true && await Runner.Hist(s => s.ObtenerAsync(Historico.ContainerId)) is { } h) { Historico = h; }
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex)
+        {
+            Log.LogWarning(ex, "No se pudo leer el avance de la carga.");
+            _error = "Se perdi\u00f3 el avance. La carga sigue en el servidor: cierra y vuelve a entrar.";
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    // ---- Subir ----
+
+    private async Task SubirAsync(InputFileChangeEventArgs e)
+    {
+        _error = null;
+        var f = e.File;
+        if (Periodo && _mesHasta < _mesDesde) { _error = "Revisa los meses: el primero va antes del \u00faltimo."; return; }
+        if (f.Size > TopeArchivo) { _error = "El archivo pasa de 2 GB. Div\u00eddelo en varios: se pueden cargar uno tras otro."; return; }
+        (_nombreArchivo, _tamano, _subido, _subiendo) = (f.Name, f.Size, 0, true);
+        var ruta = HistoricoArchivos.NuevaRuta();
+        try
+        {
+            await using (var de = f.OpenReadStream(TopeArchivo, _fin.Token))
+            await using (var a = File.Create(ruta))
+            {
+                var buf = new byte[256 * 1024];
+                var pintado = Environment.TickCount64;
+                int n;
+                while ((n = await de.ReadAsync(buf, _fin.Token)) > 0)
+                {
+                    await a.WriteAsync(buf.AsMemory(0, n), _fin.Token);
+                    _subido += n;
+                    if (Environment.TickCount64 - pintado > 300) { pintado = Environment.TickCount64; StateHasChanged(); }
+                }
+            }
+            StateHasChanged();
+            (_ruta, _vistazo) = await Task.Run(() => Abrir(ruta, _tamano));
+            _mapeo = _vistazo.Sugerido;
+            if (_vistazo.Encabezados.Count < 4) { throw new HistoricoException("No se reconocen columnas en el archivo. Gu\u00e1rdalo como CSV con los nombres en la primera fila."); }
+        }
+        catch (Exception ex) when (!_fin.IsCancellationRequested)
+        {
+            HistoricoArchivos.Borrar(ruta);
+            HistoricoArchivos.Borrar(_ruta);
+            (_ruta, _vistazo) = (null, null);
+            if (ex is not HistoricoException) { Log.LogWarning(ex, "No se pudo leer el archivo subido a un Historico."); }
+            _error = ex is HistoricoException ? ex.Message : "No se pudo leer el archivo. Revisa que no est\u00e9 da\u00f1ado y vuelve a intentarlo.";
+        }
+        catch (Exception) { HistoricoArchivos.Borrar(ruta); }
+        finally { _subiendo = false; }
+    }
+
+    private static (string, HistoricoVistazo) Abrir(string ruta, long tamano)
+    {
+        if (HistoricoExcel.EsLibro(ruta))
+        {
+            if (tamano > HistoricoExcel.TopeBytes) { throw new HistoricoException("El archivo de Excel pasa de 20 MB. Gu\u00e1rdalo como CSV y s\u00fabelo de nuevo."); }
+            var csv = HistoricoArchivos.NuevaRuta();
+            HistoricoExcel.ACsv(ruta, csv);
+            HistoricoArchivos.Borrar(ruta);
+            ruta = csv;
+        }
+        return (ruta, HistoricoArchivo.Vistazo(ruta));
+    }
+
+    private static string Mb(long b) => (b / 1048576m).ToString("#,##0.0", PronosticoFmt.Co) + " MB";
+
+    // ---- Columnas ----
+
+    private string Col(string papel, int cual) => _mapeo.Columnas.TryGetValue(papel, out var c) && c.Count > cual ? c[cual] : "";
+
+    private void Elegir(string papel, int cual, ChangeEventArgs e)
+    {
+        var v = e.Value?.ToString() ?? "";
+        var c = _mapeo.Columnas.TryGetValue(papel, out var x) ? x : [];
+        while (c.Count > cual) { c.RemoveAt(c.Count - 1); }
+        if (v.Length > 0) { c.Add(v); }
+        if (c.Count == 0) { _mapeo.Columnas.Remove(papel); } else { _mapeo.Columnas[papel] = c; }
+        HistoricoArchivo.Deducir(_mapeo, _vistazo!.Encabezados, _vistazo.Muestra);
+    }
+
+    private string Ejemplo(string papel)
+    {
+        if (!_mapeo.Columnas.TryGetValue(papel, out var cols) || _vistazo!.Muestra.Count == 0) { return ""; }
+        var enc = _vistazo.Encabezados.ToList();
+        var fila = _vistazo.Muestra[0];
+        return string.Join("-", cols.Select(c => enc.IndexOf(c) is var i and >= 0 && i < fila.Count ? fila[i] : ""));
+    }
+
+    private (int Bien, int Total, string? Motivo) Prueba()
+    {
+        var t = new HistoricoInterprete(_mapeo, _vistazo!.Encabezados);
+        var muestra = _vistazo.Muestra.Take(200).ToList();
+        string? motivo = null;
+        var bien = muestra.Count(f => { var ok = t.Leer(f, out var m) is not null; motivo ??= m; return ok; });
+        return (bien, muestra.Count, motivo is null ? null : $"{motivo}.");
+    }
+
+    // ---- Revisar y cargar ----
+
+    private async Task RevisarAsync()
+    {
+        if (_ocupado) { return; }
+        _ocupado = true;
+        _error = null;
+        try
+        {
+            DateOnly? desde = Periodo ? new DateOnly(_mesDesde.Year, _mesDesde.Month, 1) : null;
+            DateOnly? hasta = Periodo ? new DateOnly(_mesHasta.Year, _mesHasta.Month, 1).AddMonths(1).AddDays(-1) : null;
+            var r = await Runner.Hist(s => s.IniciarAsync(Historico.ContainerId, _nombreArchivo, _ruta!, _mapeo, desde, hasta));
+            if (!r.Ok) { _error = r.Mensaje; return; }
+            // Desde aqui el archivo es de la carga: ya no se borra al cerrar.
+            _ruta = null;
+            _carga = await Runner.Hist(s => s.CargaAsync(r.Id!.Value));
+        }
+        finally { _ocupado = false; }
+    }
+
+    private async Task HacerAsync(Func<IHistoricoService, Task<HistoricoResultado>> accion)
+    {
+        if (_ocupado) { return; }
+        _ocupado = true;
+        try
+        {
+            var r = await Runner.Hist(accion);
+            _error = r.Mensaje;
+            _carga = await Runner.Hist(s => s.CargaAsync(_carga!.Id));
+        }
+        finally { _ocupado = false; }
+    }
+
+    private async Task DescartarAsync()
+    {
+        await HacerAsync(s => s.CancelarAsync(_carga!.Id));
+        await CerrarAsync();
+    }
+
+    private string Cuadro(int i)
+    {
+        var c = _carga!;
+        var hechos = c.Estado == HistoricoCargaEstado.Lista ? Cuadros : c.PartesTotal == 0 ? 0 : c.PartesListas * Cuadros / c.PartesTotal;
+        return i < hechos ? "ok" : i > hechos ? "" : c.Estado switch { HistoricoCargaEstado.Cargando => "va", HistoricoCargaEstado.Fallida => "mal", _ => "" };
+    }
+
+    private string Resumen()
+    {
+        var c = _carga!;
+        var partes = new List<string> { $"En el archivo: {PronosticoFmt.N(c.Revision?.Total ?? c.Leidos)}", $"Nuevos: {PronosticoFmt.N(c.Nuevos)}" };
+        if (c.Corregidos > 0) { partes.Add($"Corregidos: {PronosticoFmt.N(c.Corregidos)}"); }
+        partes.Add($"Repetidos: {PronosticoFmt.N(c.Repetidos)}");
+        if (c.Rechazados > 0) { partes.Add($"No se entienden: {PronosticoFmt.N(c.Rechazados)}"); }
+        if (c.Fuera > 0) { partes.Add($"De otras fechas: {PronosticoFmt.N(c.Fuera)}"); }
+        if (c.Eliminados > 0) { partes.Add($"Borrados porque ya no vienen: {PronosticoFmt.N(c.Eliminados)}"); }
+        return string.Join(". ", partes) + ".";
+    }
+
+    private Task CerrarAsync() => OnCerrar.InvokeAsync();
+
+    public async ValueTask DisposeAsync()
+    {
+        await _fin.CancelAsync();
+        // Subido pero nunca revisado: nadie mas lo va a usar.
+        HistoricoArchivos.Borrar(_ruta);
+        _fin.Dispose();
+    }
+}

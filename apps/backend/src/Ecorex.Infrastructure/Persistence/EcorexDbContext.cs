@@ -413,6 +413,25 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<MttoProgramacion> MttoProgramaciones => Set<MttoProgramacion>();
     public DbSet<MttoActividad> MttoActividades => Set<MttoActividad>();
     public DbSet<MttoMovimiento> MttoMovimientos => Set<MttoMovimiento>();
+    // ADR-0232: Historico de gran volumen.
+    public DbSet<HistoricoContenedor> HistoricoContenedores => Set<HistoricoContenedor>();
+    public DbSet<HistoricoRegistro> HistoricoRegistros => Set<HistoricoRegistro>();
+    public DbSet<HistoricoCarga> HistoricoCargas => Set<HistoricoCarga>();
+    public DbSet<HistoricoDia> HistoricoDias => Set<HistoricoDia>();
+    public DbSet<HistoricoMes> HistoricoMeses => Set<HistoricoMes>();
+    public DbSet<HistoricoArticulo> HistoricoArticulos => Set<HistoricoArticulo>();
+    public DbSet<HistoricoMesCero> HistoricoMesesCero => Set<HistoricoMesCero>();
+    public DbSet<ExistenciaContenedor> ExistenciaContenedores => Set<ExistenciaContenedor>();
+    // ADR-0242: Cartera (cuando pagaria cada cliente).
+    public DbSet<CarteraContenedor> CarteraContenedores => Set<CarteraContenedor>();
+    // ADR-0234: Pronosticos.
+    public DbSet<PronosticoModelo> PronosticoModelos => Set<PronosticoModelo>();
+    public DbSet<PronosticoCorrida> PronosticoCorridas => Set<PronosticoCorrida>();
+    public DbSet<PronosticoResultado> PronosticoResultados => Set<PronosticoResultado>();
+    public DbSet<PronosticoCampoValor> PronosticoCampoValores => Set<PronosticoCampoValor>();
+    public DbSet<PronosticoEleccion> PronosticoElecciones => Set<PronosticoEleccion>();
+    public DbSet<PronosticoArticulo> PronosticoArticulos => Set<PronosticoArticulo>();
+    public DbSet<PronosticoEnvio> PronosticoEnvios => Set<PronosticoEnvio>();
     public DbSet<CursoPregunta> CursoPreguntas => Set<CursoPregunta>();
     public DbSet<CursoIntento> CursoIntentos => Set<CursoIntento>();
     // ADR-0217: modulo Marketing - Estudio de contenido.
@@ -3800,6 +3819,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
         {
             b.Property(x => x.Name).HasMaxLength(200).IsRequired();
             b.Property(x => x.Description).HasMaxLength(1000);
+            b.Property(x => x.Tipo).HasConversion<string>().HasMaxLength(20).HasDefaultValue(DataContainerTipo.Normal);
             // Tabla -> contenedor (modelo): borrar el contenedor borra sus tablas.
             b.HasOne(x => x.Model).WithMany(x => x.Tables)
                 .HasForeignKey(x => x.ModelId).OnDelete(DeleteBehavior.Cascade);
@@ -4475,6 +4495,180 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.HasOne(x => x.Equipo).WithMany().HasForeignKey(x => x.EquipoId).OnDelete(DeleteBehavior.Cascade);
         });
 
+        // ADR-0232: Historico de gran volumen (Pronosticos). El registro no tiene FK a la carga (sobrevive a ella) y
+        // solo se escribe en bloque (IHistoricoStore). Todo vive y muere con su tabla (Cascade).
+        modelBuilder.Entity<HistoricoContenedor>(b =>
+        {
+            b.Property(x => x.ColumnasJson).HasColumnType(jsonColumnType).IsRequired();
+            b.HasIndex(x => x.ContainerId).IsUnique();
+            b.HasIndex(x => x.TenantId);
+            b.HasOne(x => x.Container).WithMany().HasForeignKey(x => x.ContainerId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<HistoricoRegistro>(b =>
+        {
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedOnAdd();
+            b.Property(x => x.Clave).HasMaxLength(16).IsRequired();
+            b.Property(x => x.Documento).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Articulo).HasMaxLength(120).IsRequired();
+            b.Property(x => x.Bodega).HasMaxLength(80);
+            b.Property(x => x.Cliente).HasMaxLength(160);
+            b.Property(x => x.Proveedor).HasMaxLength(160);
+            b.Property(x => x.Cantidad).HasPrecision(18, 4);
+            b.Property(x => x.Precio).HasPrecision(18, 4);
+            b.Property(x => x.Costo).HasPrecision(18, 4);
+            // El contenedor ya es de un solo tenant: va primero y asi el mismo indice sirve a la FK.
+            b.HasIndex(x => new { x.Clave, x.ContainerId }).IsUnique();
+            b.HasIndex(x => new { x.ContainerId, x.Articulo, x.Fecha });
+            b.HasIndex(x => new { x.ContainerId, x.Fecha });
+            b.HasOne<DataContainer>().WithMany().HasForeignKey(x => x.ContainerId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<HistoricoCarga>(b =>
+        {
+            b.Property(x => x.Origen).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Nombre).HasMaxLength(260).IsRequired();
+            b.Property(x => x.Ruta).HasMaxLength(500);
+            b.Property(x => x.Equipo).HasMaxLength(120);
+            b.Property(x => x.MapeoJson).HasColumnType(jsonColumnType);
+            b.Property(x => x.RevisionJson).HasColumnType(jsonColumnType);
+            b.Property(x => x.Detalle).HasMaxLength(1000);
+            b.HasIndex(x => new { x.TenantId, x.ContainerId, x.CreatedAt });
+            b.HasIndex(x => new { x.Estado, x.Equipo });
+            b.HasOne(x => x.Container).WithMany().HasForeignKey(x => x.ContainerId).OnDelete(DeleteBehavior.Cascade);
+        });
+        // Resumenes (ADR-0233): los escribe solo IHistoricoStore.ResumirAsync, en bloque. Clave natural: no llevan Id.
+        modelBuilder.Entity<HistoricoDia>(b =>
+        {
+            b.HasKey(x => new { x.ContainerId, x.Fecha });
+            b.Property(x => x.Cantidad).HasPrecision(28, 4);
+            b.Property(x => x.Valor).HasPrecision(28, 4);
+            b.HasOne<DataContainer>().WithMany().HasForeignKey(x => x.ContainerId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<HistoricoMes>(b =>
+        {
+            b.HasKey(x => new { x.ContainerId, x.Articulo, x.Mes, x.Bodega });
+            b.Property(x => x.Articulo).HasMaxLength(120);
+            b.Property(x => x.Bodega).HasMaxLength(80);
+            b.Property(x => x.Cantidad).HasPrecision(28, 4);
+            b.Property(x => x.Valor).HasPrecision(28, 4);
+            b.HasOne<DataContainer>().WithMany().HasForeignKey(x => x.ContainerId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<HistoricoArticulo>(b =>
+        {
+            b.HasKey(x => new { x.ContainerId, x.Articulo });
+            b.Property(x => x.Articulo).HasMaxLength(120);
+            b.Property(x => x.Cantidad).HasPrecision(28, 4);
+            b.Property(x => x.Valor).HasPrecision(28, 4);
+            b.HasOne<DataContainer>().WithMany().HasForeignKey(x => x.ContainerId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<HistoricoMesCero>(b =>
+        {
+            b.Property(x => x.Articulo).HasMaxLength(120).IsRequired();
+            b.Property(x => x.Sugerido).HasPrecision(28, 4);
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(20);
+            b.HasIndex(x => new { x.ContainerId, x.Articulo, x.Mes }).IsUnique();
+            b.HasIndex(x => x.TenantId);
+            b.HasOne(x => x.Container).WithMany().HasForeignKey(x => x.ContainerId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<CarteraContenedor>(b =>
+        {
+            b.Property(x => x.ColumnasJson).HasColumnType(jsonColumnType).IsRequired();
+            b.HasIndex(x => x.ContainerId).IsUnique();
+            b.HasIndex(x => x.TenantId);
+            b.HasOne(x => x.Container).WithMany().HasForeignKey(x => x.ContainerId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ExistenciaContenedor>(b =>
+        {
+            b.Property(x => x.ColumnasJson).HasColumnType(jsonColumnType).IsRequired();
+            b.HasIndex(x => x.ContainerId).IsUnique();
+            b.HasIndex(x => x.TenantId);
+            b.HasOne(x => x.Container).WithMany().HasForeignKey(x => x.ContainerId).OnDelete(DeleteBehavior.Cascade);
+        });
+        // ADR-0234: Pronosticos. La corrida y sus resultados viven y mueren con su modelo (Cascade). Sin FK a las tablas de
+        // datos a proposito: si borran la tabla, el modelo y lo que ya calculo se quedan.
+        modelBuilder.Entity<PronosticoModelo>(b =>
+        {
+            b.Property(x => x.Nombre).HasMaxLength(120).IsRequired();
+            b.Property(x => x.Tipo).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Metodos).HasMaxLength(300).IsRequired();
+            b.Property(x => x.CamposJson).HasColumnType(jsonColumnType).IsRequired();
+            b.Property(x => x.OpcionesJson).HasColumnType(jsonColumnType).IsRequired();
+            b.Property(x => x.Cron).HasMaxLength(120);
+            b.HasIndex(x => x.TenantId);
+            b.HasIndex(x => x.ProximaAt);
+        });
+        modelBuilder.Entity<PronosticoCorrida>(b =>
+        {
+            b.Property(x => x.Origen).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Detalle).HasMaxLength(1000);
+            b.Property(x => x.ResumenJson).HasColumnType(jsonColumnType);
+            b.Property(x => x.BitacoraJson).HasColumnType(jsonColumnType);
+            b.Property(x => x.AvanceJson).HasColumnType(jsonColumnType);
+            b.HasIndex(x => new { x.TenantId, x.Numero }).IsUnique();
+            b.HasIndex(x => new { x.ModeloId, x.CreatedAt });
+            b.HasIndex(x => x.Estado);
+            b.HasOne<PronosticoModelo>().WithMany().HasForeignKey(x => x.ModeloId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PronosticoResultado>(b =>
+        {
+            b.HasKey(x => new { x.CorridaId, x.Articulo });
+            b.Property(x => x.Articulo).HasMaxLength(120);
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Metodo).HasMaxLength(20);
+            b.Property(x => x.Mezcla).HasMaxLength(80);
+            b.Property(x => x.SerieJson).HasColumnType(jsonColumnType).IsRequired();
+            b.Property(x => x.PronosticoJson).HasColumnType(jsonColumnType).IsRequired();
+            b.Property(x => x.MetodosJson).HasColumnType(jsonColumnType).IsRequired();
+            b.Property(x => x.Ultimos12).HasPrecision(28, 4);
+            b.Property(x => x.Proximos12).HasPrecision(28, 4);
+            b.Property(x => x.ProximoMes).HasPrecision(28, 4);
+            b.Property(x => x.Aviso).HasMaxLength(500);
+            b.Property(x => x.CiegasJson).HasColumnType(jsonColumnType);
+            b.Property(x => x.Valor12).HasPrecision(28, 4);
+            b.Property(x => x.Costo).HasPrecision(18, 4);
+            b.Property(x => x.Proveedor).HasMaxLength(160);
+            b.HasOne<PronosticoCorrida>().WithMany().HasForeignKey(x => x.CorridaId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PronosticoCampoValor>(b =>
+        {
+            b.HasKey(x => new { x.ModeloId, x.Articulo, x.Campo });
+            b.Property(x => x.Articulo).HasMaxLength(120);
+            b.Property(x => x.Campo).HasMaxLength(80);
+            b.Property(x => x.Valor).HasMaxLength(500).IsRequired();
+            b.HasOne<PronosticoModelo>().WithMany().HasForeignKey(x => x.ModeloId).OnDelete(DeleteBehavior.Cascade);
+        });
+        // ADR-0235: el metodo que alguien dejo fijo en un articulo.
+        modelBuilder.Entity<PronosticoEleccion>(b =>
+        {
+            b.HasKey(x => new { x.ModeloId, x.Articulo });
+            b.Property(x => x.Articulo).HasMaxLength(120);
+            b.Property(x => x.Metodo).HasMaxLength(20).IsRequired();
+            b.HasOne<PronosticoModelo>().WithMany().HasForeignKey(x => x.ModeloId).OnDelete(DeleteBehavior.Cascade);
+        });
+        // ADR-0236: lo que una persona corrige de un articulo, y las compras que aprobo.
+        modelBuilder.Entity<PronosticoArticulo>(b =>
+        {
+            b.HasKey(x => new { x.ModeloId, x.Articulo });
+            b.Property(x => x.Articulo).HasMaxLength(120);
+            b.Property(x => x.Importancia).HasMaxLength(1);
+            b.Property(x => x.Costo).HasPrecision(18, 4);
+            b.Property(x => x.Proveedor).HasMaxLength(160);
+            b.Property(x => x.Meta).HasPrecision(18, 4);
+            b.Property(x => x.Empaque).HasPrecision(18, 4);
+            b.HasOne<PronosticoModelo>().WithMany().HasForeignKey(x => x.ModeloId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PronosticoEnvio>(b =>
+        {
+            b.Property(x => x.Articulo).HasMaxLength(120).IsRequired();
+            b.Property(x => x.Sugerida).HasPrecision(18, 4);
+            b.Property(x => x.Cantidad).HasPrecision(18, 4);
+            b.HasIndex(x => new { x.ModeloId, x.Articulo });
+            b.HasIndex(x => x.TenantId);
+            b.HasOne<PronosticoModelo>().WithMany().HasForeignKey(x => x.ModeloId).OnDelete(DeleteBehavior.Cascade);
+        });
         // ADR-0217: Marketing - Estudio de contenido. Pieza = agregado (borrado logico + Version); sus medios
         // y publicaciones viven con ella (Cascade). El medio de biblioteca no se borra fisicamente (Restrict).
         modelBuilder.Entity<MarketingCampaign>(b =>

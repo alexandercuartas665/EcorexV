@@ -1,0 +1,126 @@
+@* Programar la carga diaria: usa las conexiones y programaciones que ya existen en Contenedor de datos (sin motor nuevo). *@
+@using System.Globalization
+@using Ecorex.Application.DataContainers
+@using Ecorex.Application.Historicos
+@using Ecorex.Domain.Enums
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+
+<div class="mt-modal-bg">
+    <div class="mt-dlg sm">
+        <div class="mt-dlg-head">
+            <div><h3>Programar la carga</h3><p>Trae lo nuevo y corrige lo que cambi&oacute;. Lo que ya est&aacute; no se duplica.</p></div>
+            <button class="mt-dlg-x" title="Cerrar" @onclick="OnCerrar">&times;</button>
+        </div>
+        <div class="mt-dlg-body">
+            @if (_error is not null) { <div class="note mal">@MttoSvg.I("alert")<span>@_error</span></div> }
+            @if (_conexiones is null) { <div class="muted">Cargando...</div> }
+            else if (_conexiones.Count == 0)
+            {
+                <div class="vacio-g" style="padding:26px 18px;">
+                    @MttoSvg.I("link")
+                    <h3 style="font-size:16px;">Falta la conexi&oacute;n</h3>
+                    <p>Cr&eacute;ala en Contenedor de datos, en "@Historico.Nombre", y vuelve aqu&iacute; a ponerle horario.</p>
+                    <a class="mt-btn mt-btn-primary" href="/contenedor-datos">Ir a Contenedor de datos</a>
+                </div>
+            }
+            else
+            {
+                <div class="fgrid">
+                    <div class="fld w6"><label>Traer de</label>
+                        <select class="mt-in" @bind="_conexion">
+                            @foreach (var c in _conexiones) { <option value="@c.Id">@c.Name</option> }
+                        </select>
+                    </div>
+                    @if (_equipos.Count > 0)
+                    {
+                        <div class="fld w6"><label>Desde qu&eacute; equipo</label>
+                            <select class="mt-in" @bind="_equipo">
+                                <option value="">El servidor de ECOREX</option>
+                                @foreach (var e in _equipos) { <option value="@e.Id">@e.Name</option> }
+                            </select>
+                        </div>
+                    }
+                    <div class="fld w3"><label>Cada</label>
+                        <select class="mt-in" @bind="_cada"><option value="dia">D&iacute;a</option><option value="lunes">Lunes</option><option value="hora">Hora</option></select>
+                    </div>
+                    <div class="fld w3"><label>@(_cada == "hora" ? "Desde las" : "A las")</label><input class="mt-in" type="time" disabled="@(_cada == "hora")" @bind="_hora" /></div>
+                </div>
+                @if (_actual is not null)
+                {
+                    <div class="pie-g">Ya est&aacute; programada como "@_actual.Name"@(_actual.IsActive ? "" : ", pero apagada"). Al guardar se cambia su horario.</div>
+                }
+            }
+        </div>
+        <div class="mt-dlg-foot">
+            <span class="sp"></span>
+            <button class="mt-btn" @onclick="OnCerrar">Cancelar</button>
+            @if (_conexiones is { Count: > 0 })
+            {
+                <button class="mt-btn mt-btn-primary" disabled="@_ocupado" @onclick="GuardarAsync">@MttoSvg.I("check")Guardar</button>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PronosticoRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public HistoricoDto Historico { get; set; } = default!;
+    [Parameter] public EventCallback OnCerrar { get; set; }
+
+    private IReadOnlyList<DataConnectorDto>? _conexiones;
+    private IReadOnlyList<DataClientDto> _equipos = [];
+    private ImportProcessDto? _actual;
+    private Guid _conexion;
+    private string _equipo = "", _cada = "dia";
+    private TimeOnly _hora = new(3, 20);
+    private string? _error;
+    private bool _ocupado;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Historico.ModelId is not { } modelo) { _conexiones = []; return; }
+        var todas = await Runner.En<IDataImportConfigService, IReadOnlyList<DataConnectorDto>>(s => s.ListConnectorsAsync(modelo));
+        _equipos = (await Runner.En<IDataImportConfigService, IReadOnlyList<DataClientDto>>(s => s.ListClientsAsync())).Where(c => c.IsActive).ToList();
+        var procesos = await Runner.En<IDataImportConfigService, IReadOnlyList<ImportProcessDto>>(s => s.ListProcessesAsync(modelo));
+        var mias = todas.Where(c => c.ContainerId == Historico.ContainerId && c.IsActive).ToList();
+        _actual = procesos.Where(p => mias.Any(c => c.Id == p.ConnectorId)).OrderByDescending(p => p.IsActive).FirstOrDefault();
+        if (mias.Count > 0) { _conexion = _actual?.ConnectorId ?? mias[0].Id; }
+        _equipo = _actual?.ClientId?.ToString() ?? "";
+        LeerHorario(_actual?.CronExpression);
+        _conexiones = mias;
+    }
+
+    private void LeerHorario(string? cron)
+    {
+        var p = (cron ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (p.Length != 5 || !int.TryParse(p[0], out var min)) { return; }
+        if (p[1] == "*") { _cada = "hora"; return; }
+        if (!int.TryParse(p[1], out var h) || h > 23 || min > 59) { return; }
+        (_hora, _cada) = (new TimeOnly(h, min), p[4] == "1" ? "lunes" : "dia");
+    }
+
+    private async Task GuardarAsync()
+    {
+        if (_ocupado) { return; }
+        _ocupado = true;
+        _error = null;
+        try
+        {
+            var (cron, texto) = _cada switch
+            {
+                "hora" => ("5 * * * *", "Cada hora"),
+                "lunes" => ($"{_hora.Minute} {_hora.Hour} * * 1", $"Cada lunes, {Hora()}"),
+                _ => ($"{_hora.Minute} {_hora.Hour} * * *", $"Cada d\u00eda, {Hora()}")
+            };
+            // El modo no importa: en un Historico siempre se agrega o corrige, nunca se vacia.
+            var req = new SaveImportProcessRequest(_actual?.Id, Historico.ModelId!.Value, _conexion, Guid.TryParse(_equipo, out var e) ? e : null, texto,
+                ImportScheduleKind.Cron, null, cron, true, ApiImportMode.Append);
+            if (await Runner.En<IDataImportConfigService, ImportProcessDto?>(s => s.SaveProcessAsync(req, Runner.UserId)) is null) { _error = "No se pudo guardar el horario."; return; }
+            await OnCerrar.InvokeAsync();
+        }
+        catch (InvalidOperationException ex) { _error = ex.Message; }
+        finally { _ocupado = false; }
+    }
+
+    private string Hora() => _hora.ToString("h:mm", CultureInfo.InvariantCulture) + (_hora.Hour < 12 ? " a. m." : " p. m.");
+}

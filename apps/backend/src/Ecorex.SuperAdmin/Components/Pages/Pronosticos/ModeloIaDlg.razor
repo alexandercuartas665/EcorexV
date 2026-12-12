@@ -1,0 +1,89 @@
+@* Armar un modelo con la IA (ola 7, ADR-0241): la persona cuenta qu&eacute; quiere, la IA propone y el asistente se abre lleno para revisar. *@
+@using Ecorex.Application.Pronosticos
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+
+<div class="mt-modal-bg">
+    <div class="mt-dlg ia-dlg" role="dialog" aria-label="Armar un modelo con la IA">
+        <div class="mt-dlg-head">
+            <div><h3>Armar un modelo con la IA</h3><p class="muted" style="margin:2px 0 0;font-size:13px;">Cuenta qu&eacute; quieres saber. La IA propone, t&uacute; revisas y apruebas.</p></div>
+            <button class="mt-dlg-x" title="Cerrar" @onclick="OnCerrar">&times;</button>
+        </div>
+        <div class="ia-c">
+            <div class="ia-m ia">&iquest;Qu&eacute; te gustar&iacute;a predecir? Puedes decirlo con tus palabras.</div>
+            @if (_charla.Count == 0)
+            {
+                <div class="ia-s">
+                    @foreach (var s in Sugerencias) { <button type="button" class="chip" @onclick="() => _texto = s">@s</button> }
+                </div>
+            }
+            @foreach (var (yo, p) in _charla)
+            {
+                <div class="ia-m yo">@yo</div>
+                @if (p is null) { <div class="ia-m ia esp">Revisando qu&eacute; datos hay</div> }
+                else if (!p.Ok) { <div class="ia-m ia">@p.Error</div> }
+                else
+                {
+                    <div class="ia-m ia">
+                        @p.Respuesta
+                        <div class="ia-p">
+                            @foreach (var r in p.Renglones)
+                            {
+                                <div class="@(r.Falta ? "av" : "")"><span class="ok">@MttoSvg.I(r.Falta ? "alert" : "check", 13)</span><b>@r.Titulo</b><span>@r.Texto</span></div>
+                            }
+                        </div>
+                        @if (ReferenceEquals(p, _ultima))
+                        {
+                            <div class="ia-b">
+                                <button type="button" class="mt-btn mt-btn-primary mt-btn-sm" @onclick="() => OnUsar.InvokeAsync(p.Modelo!)">Revisar en el asistente</button>
+                                <button type="button" class="mt-btn mt-btn-sm" @onclick="Otra">Pedir otra cosa</button>
+                            </div>
+                            <div class="pie-g">No se crea nada hasta que lo apruebes.</div>
+                        }
+                    </div>
+                }
+            }
+        </div>
+        <div class="ia-f">
+            <textarea class="mt-in" rows="2" maxlength="@PronosticoIaService.MaximoPedido" placeholder="Escribe aqu&iacute;" aria-label="Qu&eacute; te gustar&iacute;a predecir" @bind="_texto" @bind:event="oninput" disabled="@_pensando"></textarea>
+            <button type="button" class="mt-btn mt-btn-primary" disabled="@(_pensando || string.IsNullOrWhiteSpace(_texto))" @onclick="ProponerAsync">@MttoSvg.I("sparkles")Proponer</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PronosticoRunner Runner { get; set; } = default!;
+    [Parameter] public EventCallback OnCerrar { get; set; }
+    /// <summary>La persona quiere revisar la propuesta: se abre el asistente con ella.</summary>
+    [Parameter] public EventCallback<PronosticoModeloEdit> OnUsar { get; set; }
+
+    private static readonly string[] Sugerencias = ["Qu\u00e9 repuestos comprar cada lunes", "Qu\u00e9 tallas me van a faltar", "Si me voy a pasar del presupuesto"];
+
+    private readonly List<(string Yo, PronosticoPropuesta? P)> _charla = [];
+    private PronosticoPropuesta? _ultima;
+    private string? _texto;
+    private bool _pensando;
+
+    private async Task ProponerAsync()
+    {
+        var t = (_texto ?? "").Trim();
+        if (t.Length == 0 || _pensando) { return; }
+        _pensando = true;
+        _texto = null;
+        _charla.Add((t, null));
+        var i = _charla.Count - 1;
+        StateHasChanged();
+        try
+        {
+            var p = await Runner.En<IPronosticoIaService, PronosticoPropuesta>(s => s.ProponerAsync(t));
+            _charla[i] = (t, p);
+            if (p.Ok) { _ultima = p; }
+        }
+        catch (Exception)
+        {
+            _charla[i] = (t, PronosticoPropuesta.Mal("La IA no respondi\u00f3. Intenta de nuevo o usa el asistente."));
+        }
+        finally { _pensando = false; }
+    }
+
+    private void Otra() => _ultima = null;
+}

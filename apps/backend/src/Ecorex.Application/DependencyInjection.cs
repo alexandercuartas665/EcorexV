@@ -243,6 +243,16 @@ public static class DependencyInjection
         // Nucleo de ingesta EAV reutilizable (doc 03 s6): lo comparten el import REST y el
         // importador via agente (Append/Replace/Upsert sobre fila+celdas).
         services.AddScoped<DataContainers.IRowIngestService, DataContainers.RowIngestService>();
+        // ADR-0232: Historico de gran volumen (Pronosticos). El almacen por proveedor lo registra Infrastructure.
+        services.AddScoped<Historicos.IHistoricoService, Historicos.HistoricoService>();
+        services.AddScoped<Historicos.IHistoricoCargador, Historicos.HistoricoCargador>();
+        services.AddScoped<Historicos.IHistoricoResumen, Historicos.HistoricoResumen>();
+        services.AddScoped<Historicos.IExistenciaService, Historicos.ExistenciaService>();
+        // ADR-0234: Pronosticos.
+        services.AddScoped<Pronosticos.IPronosticoService, Pronosticos.PronosticoService>();
+        services.AddScoped<Pronosticos.IPronosticoIaService, Pronosticos.PronosticoIaService>();
+        services.AddScoped<Pronosticos.ICarteraService, Pronosticos.CarteraService>();
+        services.AddScoped<Pronosticos.IPronosticoCalculador, Pronosticos.PronosticoCalculador>();
         // Contenedor (DataModel): agrupa varias tablas + relaciones internas (lienzo ER). Reusa el
         // nivel tabla via IDataContainerService.
         services.AddScoped<DataContainers.IDataModelService, DataContainers.DataModelService>();

@@ -1,0 +1,33 @@
+@* La lista de corridas: en la pagina de modelos (de todos) y dentro de cada modelo. *@
+@using Ecorex.Application.Pronosticos
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+
+<div class="hi-w">
+    <table class="cd-grid hi-c">
+        <thead><tr><th>Corrida</th>@if (ConModelo) { <th>Modelo</th> }<th>Cu&aacute;ndo</th><th>Origen</th><th class="num">Tard&oacute;</th><th>Resultado</th></tr></thead>
+        <tbody>
+            @foreach (var c in Corridas)
+            {
+                var e = ModeloFmt.Estado(c.Estado);
+                <tr class="mt-row" @key="c.Id" @onclick="() => OnVer.InvokeAsync(c)">
+                    <td><span class="code">@c.Codigo</span></td>
+                    @if (ConModelo) { <td><b>@c.Modelo</b></td> }
+                    <td>@ModeloFmt.Cuando(c.CreadaAt, PronosticoFmt.Zona)</td>
+                    <td>@(c.Origen == Ecorex.Domain.Entities.PronosticoCorridaOrigen.Programada ? "Programada" : c.Quien ?? "Manual")</td>
+                    <td class="num">@ModeloFmt.Tardo(c.Tardo)</td>
+                    <td>
+                        <span class="mt-pill @e.Tono">@MttoSvg.I(e.Icono, 12)@e.Texto</span>
+                        @if (c.Termino) { <span class="muted" style="margin-left:6px;">@PronosticoFmt.N(c.Listos) de @PronosticoFmt.N(c.Total)</span> }
+                        else if (c.Estado == Ecorex.Domain.Entities.PronosticoCorridaEstado.Calculando && c.Total > 0) { <span class="muted" style="margin-left:6px;">@PronosticoFmt.Pct(c.Hechos, c.Total)%</span> }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<PronosticoCorridaDto> Corridas { get; set; } = [];
+    [Parameter] public bool ConModelo { get; set; }
+    [Parameter] public EventCallback<PronosticoCorridaDto> OnVer { get; set; }
+}

@@ -1,0 +1,207 @@
+@page "/pronosticos/historicos/{Id:guid}"
+@attribute [Authorize(Policy = "Perm:pronosticos/historicos:View")]
+@* PRONOSTICOS - un Historico (ADR-0232, ola 1): cuanto tiene, sus cargas, y cargar / corregir / programar. *@
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@implements IDisposable
+@using Ecorex.Application.Historicos
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@inject IServiceScopeFactory ScopeFactory
+@inject IAuthorizationService AuthZ
+
+<PageTitle>@(_h?.Nombre ?? "Hist\u00f3rico") - Pron&oacute;sticos</PageTitle>
+
+<div class="mt pr">
+    @if (_leyendo)
+    {
+        <div class="muted" style="padding:30px 4px;">Cargando...</div>
+    }
+    else if (_h is null)
+    {
+        <div class="vacio-g">
+            @MttoSvg.I("db")
+            <h3>Este Hist&oacute;rico ya no existe</h3>
+            <a class="mt-btn" href="/pronosticos/historicos">Ver los Hist&oacute;ricos</a>
+        </div>
+    }
+    else
+    {
+        <div class="module-head">
+            <div class="mh">
+                <div class="module-icon">@MttoSvg.I("db", 26)</div>
+                <div>
+                    <div class="module-eyebrow"><a href="/pronosticos/historicos" style="color:inherit;text-decoration:none;"><span>Pron&oacute;sticos &middot; Hist&oacute;ricos</span></a></div>
+                    <h1 class="page-title">@_h.Nombre</h1>
+                    <div class="f-meta">
+                        <span class="mt-chip">@MttoSvg.I("db")@PronosticoFmt.N(_h.Registros) registros</span>
+                        @if (_h is { Desde: { } d, Hasta: { } a })
+                        {
+                            <span class="mt-chip">@MttoSvg.I("calendar")Del @MttoFmt.Fecha(d) al @MttoFmt.Fecha(a)</span>
+                        }
+                        <span class="mt-chip">@MttoSvg.I("repeat")@(_h.Programacion ?? "Carga diaria sin programar")</span>
+                    </div>
+                </div>
+            </div>
+            @if (_editar)
+            {
+                <div class="head-actions">
+                    <button class="mt-btn" disabled="@(_h.Registros == 0 || EnCurso is not null)" @onclick="() => Abrir(null, true)">@MttoSvg.I("edit")Corregir un periodo</button>
+                    <button class="mt-btn" @onclick="() => _programar = true">@MttoSvg.I("calendar")Programar la carga</button>
+                    <button class="mt-btn mt-btn-primary" disabled="@(EnCurso is not null)" @onclick="() => Abrir(null, false)">@MttoSvg.I("download")Cargar datos</button>
+                </div>
+            }
+        </div>
+
+        @if (EnCurso is { } c)
+        {
+            var (texto, _) = PronosticoFmt.Estado(c.Estado);
+            <div class="note @(c.Estado == HistoricoCargaEstado.Revisada ? "avis" : "blue")" style="margin-bottom:14px;align-items:center;font-size:13px;">
+                @MttoSvg.I("download")
+                <span><b>@c.Nombre</b>: @(c.Estado == HistoricoCargaEstado.Revisada ? "ya se ley\u00f3 y espera que confirmes la carga." : c.PartesTotal > 0 ? $"{texto.ToLowerInvariant()}, parte {c.PartesListas} de {c.PartesTotal}." : $"{texto.ToLowerInvariant()}.")</span>
+                <span class="cd-spacer"></span>
+                @if (_editar) { <button class="mt-btn mt-btn-sm" @onclick="() => Abrir(c.Id, false)">@(c.Estado == HistoricoCargaEstado.Revisada ? "Revisar y cargar" : "Ver el avance")</button> }
+            </div>
+        }
+
+        @if (_h.MesesEnCero > 0)
+        {
+            <div class="note avis">
+                @MttoSvg.I("alert")
+                <span>@(_h.MesesEnCero == 1 ? "Un art\u00edculo tiene un mes en cero que no parece normal." : $"{PronosticoFmt.N(_h.MesesEnCero)} art\u00edculos tienen un mes en cero que no parece normal.") &iquest;No hubo ventas, o estaba agotado?</span>
+                <span class="cd-spacer"></span>
+                <button class="mt-btn mt-btn-sm" @onclick="() => _ceros = true">@(_editar ? "Revisar" : "Ver")</button>
+            </div>
+        }
+
+        <div class="sala-g hi-g">
+        <HistoricoResumenCaja Runner="_r!" Historico="_h" />
+        <section class="caja-s">
+            <div class="cs-h"><h4>&Uacute;ltimas cargas</h4></div>
+            <div class="tope" title="@("Cu\u00e1nto cabe en este Contenedor")">
+                <span class="bar"><i style="width:@PronosticoFmt.Pct(_h.Registros, _h.Tope)%"></i></span>
+                <span>@PronosticoFmt.Corto(_h.Registros) de @PronosticoFmt.Corto(_h.Tope)</span>
+            </div>
+            @if (_cargas.Count == 0)
+            {
+                <div class="vacio-g" style="padding:30px 20px;">
+                    <h3 style="font-size:16px;">Todav&iacute;a no tiene datos</h3>
+                    <p>Sube un archivo con las ventas, o programa una carga desde una conexi&oacute;n.</p>
+                </div>
+            }
+            else
+            {
+                <div class="hi-w">
+                    <table class="cd-grid hi-c">
+                        <thead><tr><th>Cu&aacute;ndo</th><th>De d&oacute;nde</th><th>Estado</th><th class="num">Le&iacute;dos</th><th class="num">Nuevos</th><th class="num">Corregidos</th><th class="num">Repetidos</th><th class="num">No entraron</th></tr></thead>
+                        <tbody>
+                            @foreach (var x in _cargas)
+                            {
+                                var (t, tono) = PronosticoFmt.Estado(x.Estado);
+                                <tr @key="x.Id">
+                                    <td>@MttoFmt.FechaHora(x.CreadaAt)</td>
+                                    <td class="txt">
+                                        @x.Nombre
+                                        @if (x is { Origen: HistoricoCargaOrigen.Periodo, Desde: { } de, Hasta: { } ha }) { <span class="muted"> (corrige de @PronosticoFmt.Mes(de) a @PronosticoFmt.Mes(ha))</span> }
+                                        @if (x.Eliminados > 0) { <span class="muted"> &middot; @PronosticoFmt.N(x.Eliminados) borrados</span> }
+                                        @if (x.Detalle is { Length: > 0 } && x.Estado != HistoricoCargaEstado.Cancelada) { <div class="muted" style="font-size:11.5px;">@x.Detalle</div> }
+                                    </td>
+                                    <td><span class="mt-pill @tono">@t</span></td>
+                                    <td class="num">@PronosticoFmt.N(x.Leidos)</td>
+                                    <td class="num"><b>@PronosticoFmt.N(x.Nuevos)</b></td>
+                                    <td class="num">@PronosticoFmt.N(x.Corregidos)</td>
+                                    <td class="num">@PronosticoFmt.N(x.Repetidos)</td>
+                                    <td class="num" title="@NoEntraron(x)">@PronosticoFmt.N(x.Rechazados + x.Fuera)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pie-g">Los repetidos se reconocen por factura y l&iacute;nea: no se guardan dos veces.</div>
+            }
+        </section>
+        </div>
+        @if (_h.MesesEnCero == 0 && _hayRevisados)
+        {
+            <div class="pie-g">No hay meses en cero por revisar. <button class="cd-link" @onclick="() => _ceros = true">Ver los que ya revisaste</button></div>
+        }
+    }
+
+    @if (_abierta && _h is not null)
+    {
+        <HistoricoCargar Runner="_r!" Historico="_h" CargaId="_cargaId" Periodo="_periodo" OnCerrar="CerrarAsync" />
+    }
+    @if (_ceros && _h is not null)
+    {
+        <HistoricoCerosDlg Runner="_r!" ContainerId="_h.ContainerId" PuedeEditar="_editar" OnCerrar="CerrarAsync" />
+    }
+    @if (_programar && _h is not null)
+    {
+        <HistoricoProgramar Runner="_r!" Historico="_h" OnCerrar="CerrarAsync" />
+    }
+</div>
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private readonly CancellationTokenSource _fin = new();
+    private PronosticoRunner? _r;
+    private HistoricoDto? _h;
+    private IReadOnlyList<HistoricoCargaDto> _cargas = [];
+    private Guid? _cargaId;
+    private bool _leyendo = true, _editar, _abierta, _periodo, _programar, _ceros, _hayRevisados;
+
+    private HistoricoCargaDto? EnCurso => _cargas.FirstOrDefault(c => c.Activa) ?? _cargas.FirstOrDefault(c => c.Estado == HistoricoCargaEstado.Revisada);
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthState is null) { return; }
+        var user = (await AuthState).User;
+        _r = PronosticoRunner.De(user, ScopeFactory);
+        _editar = (await AuthZ.AuthorizeAsync(user, "Perm:pronosticos/historicos:Edit")).Succeeded;
+        await LeerAsync();
+        _leyendo = false;
+        _ = SeguirAsync();
+    }
+
+    private async Task LeerAsync()
+    {
+        _h = await _r!.Hist(s => s.ObtenerAsync(Id));
+        _cargas = _h is null ? [] : await _r.Hist(s => s.CargasAsync(Id));
+        _hayRevisados = _h is { MesesEnCero: 0 } && (await _r.En<IHistoricoResumen, (IReadOnlyList<HistoricoCeroDto>, int Total)>(s => s.CerosAsync(Id, true, 0))).Total > 0;
+    }
+
+    /// <summary>Con una carga o un resumen en marcha, la pagina se refresca sola.</summary>
+    private async Task SeguirAsync()
+    {
+        using var t = new PeriodicTimer(TimeSpan.FromSeconds(3));
+        try
+        {
+            while (await t.WaitForNextTickAsync(_fin.Token))
+            {
+                // Tambien mientras se arman los resumenes, que es justo despues de una carga.
+                if (_abierta || _ceros || _programar || (EnCurso is not { Activa: true } && _h is not { ResumenListo: false })) { continue; }
+                await LeerAsync();
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    private void Abrir(Guid? cargaId, bool periodo) => (_cargaId, _periodo, _abierta) = (cargaId, periodo, true);
+
+    private async Task CerrarAsync()
+    {
+        _abierta = _programar = _ceros = false;
+        await LeerAsync();
+    }
+
+    private static string NoEntraron(HistoricoCargaDto c)
+        => $"No se entienden: {PronosticoFmt.N(c.Rechazados)}. De otras fechas: {PronosticoFmt.N(c.Fuera)}.";
+
+    public void Dispose()
+    {
+        _fin.Cancel();
+        _fin.Dispose();
+    }
+}

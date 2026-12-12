@@ -1,0 +1,240 @@
+@page "/pronosticos/cartera"
+@page "/pronosticos/cartera/{Id:guid}"
+@attribute [Authorize(Policy = "Perm:pronosticos/modelos:View")]
+@* PRONOSTICOS - Cartera (ola 7, ADR-0242): cu&aacute;ndo pagar&iacute;a cada cliente, por c&oacute;mo ha pagado antes. Nunca toca la contabilidad. *@
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@using Ecorex.Application.Pronosticos
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@inject IServiceScopeFactory ScopeFactory
+@inject IAuthorizationService AuthZ
+@inject NavigationManager Nav
+
+<PageTitle>Cartera - Pron&oacute;sticos</PageTitle>
+
+<div class="mt pr">
+    @if (_leyendo) { <div class="muted" style="padding:30px 4px;">Cargando...</div> }
+    else
+    {
+        <div class="module-head">
+            <div class="mh">
+                <div class="module-icon">@MttoSvg.I("dollar", 26)</div>
+                <div>
+                    <div class="module-eyebrow"><a href="/pronosticos/modelos" style="color:inherit;text-decoration:none;"><span>Pron&oacute;sticos &middot; Cartera</span></a></div>
+                    <h1 class="page-title">Cu&aacute;ndo pagar&iacute;a cada cliente</h1>
+                    <div class="f-meta">
+                        <span class="mt-chip">@MttoSvg.I("lock")Solo con datos de esta empresa</span>
+                        @if (_v is not null) { <span class="mt-chip">@MttoSvg.I("file")@PronosticoFmt.N(_v.Abiertas.Count) @(_v.Abiertas.Count == 1 ? "factura" : "facturas") por cobrar</span> }
+                        @foreach (var c in _lista.Where(c => c.ContainerId != _v?.ContainerId))
+                        {
+                            <a class="mt-chip" href="/pronosticos/cartera/@c.ContainerId">@c.Nombre</a>
+                        }
+                    </div>
+                </div>
+            </div>
+            @if (_editar)
+            {
+                <div class="head-actions">
+                    <button class="mt-btn" @onclick="() => _crear = !_crear">@MttoSvg.I("plus")Nueva cartera</button>
+                    @if (_v is { Faltan.Count: 0 }) { <button class="mt-btn mt-btn-primary" @onclick="() => _cargar = true">@MttoSvg.I("download")Cargar facturas</button> }
+                </div>
+            }
+        </div>
+
+        @if (_aviso is not null) { <div class="note mal" style="margin-bottom:12px;">@MttoSvg.I("alert")<span>@_aviso</span></div> }
+        @if (_crear || (_lista.Count == 0 && _editar))
+        {
+            <section class="caja-s" style="margin-bottom:14px;">
+                <div class="cs-h"><h4>Nueva cartera</h4><span class="muted">Se crea un Contenedor de datos con cliente, factura, valor, vence y pagada</span></div>
+                <div class="es-s" style="margin-top:6px;">
+                    <input class="mt-in in" maxlength="150" placeholder="Nombre, por ejemplo Cartera clientes" @bind="_nombre" aria-label="Nombre de la cartera" />
+                    <button class="mt-btn mt-btn-primary mt-btn-sm" disabled="@_ocupado" @onclick="CrearAsync">@MttoSvg.I("check")Crear</button>
+                </div>
+            </section>
+        }
+
+        <div class="note blue" style="margin-bottom:14px;">@MttoSvg.I("lock")<span><b>Una predicci&oacute;n nunca modifica la contabilidad.</b> Aqu&iacute; no se registra ning&uacute;n pago ni se cambia una fecha.</span></div>
+
+        @if (_v is null)
+        {
+            @if (_lista.Count == 0)
+            {
+                <div class="vacio-g">@MttoSvg.I("dollar")<h3>Todav&iacute;a no hay cartera</h3><p>@(_editar ? "Crea una y sube las facturas, pagadas y por cobrar." : "Quien administra el m\u00f3dulo puede crear la primera.")</p></div>
+            }
+        }
+        else if (_v.Faltan.Count > 0)
+        {
+            <div class="note mal">@MttoSvg.I("alert")<span>A este Contenedor le quitaron la columna @string.Join(" y ", _v.Faltan), y sin ella no se puede leer. Crea una cartera nueva.</span></div>
+        }
+        else if (_v.Abiertas.Count == 0)
+        {
+            <div class="vacio-g">
+                @MttoSvg.I("dollar")
+                <h3>@(_v.Pagadas == 0 ? "Todav\u00eda no tiene facturas" : "No hay facturas por cobrar")</h3>
+                <p>Sube las facturas de los &uacute;ltimos a&ntilde;os: las pagadas ense&ntilde;an c&oacute;mo paga cada cliente; las que no tienen fecha de pago son las que se predicen.</p>
+                @if (_editar) { <button class="mt-btn mt-btn-primary" @onclick="() => _cargar = true">@MttoSvg.I("download")Cargar facturas</button> }
+            </div>
+        }
+        else
+        {
+            @if (_v.SinEntender > 0) { <div class="note avis" style="margin-bottom:12px;">@MttoSvg.I("alert")<span>@PronosticoFmt.N(_v.SinEntender) @(_v.SinEntender == 1 ? "factura no se entiende y no se tuvo en cuenta" : "facturas no se entienden y no se tuvieron en cuenta"). Rev&iacute;salas en <a href="/contenedor-datos">Contenedor de datos</a>.</span></div> }
+            <div class="an-grid" style="margin:0 0 14px;">
+                @Kpi("dollar", "blue", Plata(_v.PorCobrar), "Por cobrar")
+                @Kpi("calendar", "slate", Plata(_v.Vence30), "Vence en los pr\u00f3ximos 30 d\u00edas")
+                @Kpi("check", "green", Plata(_v.Entraria30), "Entrar\u00eda de verdad en 30 d\u00edas")
+                @Kpi("alert", "rose", PronosticoFmt.N(_v.EnRiesgo), _v.EnRiesgo == 1 ? "Factura vencida o que casi seguro se atrasa" : "Facturas vencidas o que casi seguro se atrasan")
+            </div>
+            <section class="caja-s" style="margin-bottom:14px;">
+                <div class="cs-h"><h4>Cu&aacute;ndo entrar&iacute;a el dinero</h4><span class="cd-spacer"></span><div class="ci-leg"><span><i style="background:var(--ink-3)"></i>Cuando vence</span><span><i style="background:var(--m-mez)"></i>Cuando pagar&iacute;a</span></div></div>
+                @((MarkupString)Grafico(_v))
+            </section>
+            <div class="hi-w">
+                <table class="cd-grid hi-c">
+                    <thead><tr><th>Estado</th><th>Cliente</th><th>Factura</th><th class="num">Valor</th><th>Vence</th><th>Pagar&iacute;a el</th><th class="num">Riesgo de atraso</th></tr></thead>
+                    <tbody>
+                        @foreach (var p in _v.Abiertas.Take(_cuantas))
+                        {
+                            <tr @key="p.F.Factura" style="cursor:pointer;" @onclick="() => _ver = p">
+                                <td><span class="mt-pill t-@p.Estado.Tono">@p.Estado.Texto</span></td>
+                                <td><b>@p.F.Cliente</b>@if (p.Poca) { <span class="muted" title="@($"Tiene menos de {CarteraCalculo.Minimo} facturas pagadas: se us\u00f3 lo de todos los clientes")"> *</span> }</td>
+                                <td><span class="code">@p.F.Factura</span></td>
+                                <td class="num">@Plata(p.F.Valor, true)</td>
+                                <td>@MttoFmt.Fecha(p.F.Vence)</td>
+                                <td><b>@MttoFmt.Fecha(p.Pagaria)</b> <span class="muted">entre @Corta(p.Desde) y @Corta(p.Hasta)</span></td>
+                                <td class="num">@((p.Riesgo * 100).ToString("0", PronosticoFmt.Co))%</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (_v.Abiertas.Count > _cuantas)
+            {
+                <div class="ex-r" style="margin:14px 0 0;"><button class="mt-btn mt-btn-sm" @onclick="() => _cuantas += Tanda">Ver m&aacute;s</button><span class="muted">@PronosticoFmt.N(_cuantas) de @PronosticoFmt.N(_v.Abiertas.Count)</span></div>
+            }
+            <div class="pie-g">Aprende de @PronosticoFmt.N(_v.Pagadas) @(_v.Pagadas == 1 ? "factura pagada" : "facturas pagadas"): cu&aacute;ntos d&iacute;as se pas&oacute; cada cliente en sus &uacute;ltimas @CarteraCalculo.Ultimas. Con menos de @CarteraCalculo.Minimo (*) se usa lo de todos los clientes. <span class="mt-pill t-slate">Regla de ejemplo</span></div>
+        }
+    }
+
+    @if (_cargar && _v is not null && _r is not null) { <CarteraCargar Runner="_r" ContainerId="_v.ContainerId" Nombre="@_v.Nombre" OnCerrar="CerrarAsync" /> }
+
+    @if (_ver is { } x)
+    {
+        <div class="mt-modal-bg" @onclick="() => _ver = null">
+            <div class="mt-dlg" style="width:min(560px,100%);" @onclick:stopPropagation="true">
+                <div class="mt-dlg-head">
+                    <div><h3>@x.F.Cliente</h3><p>Factura @x.F.Factura, @Plata(x.F.Valor, true)</p></div>
+                    <button class="mt-dlg-x" title="Cerrar" @onclick="() => _ver = null">&times;</button>
+                </div>
+                <div class="mt-dlg-body">
+                    <div class="pv">
+                        <div class="pv-t"><span class="aw-i t-@x.Estado.Tono">@MttoSvg.I("calendar", 20)</span><div><b>Vence el @MttoFmt.Fecha(x.F.Vence), pagar&iacute;a el @MttoFmt.Fecha(x.Pagaria)</b><span>@Explica(x)</span></div></div>
+                        @if (x.Atrasos.Count > 0)
+                        {
+                            <h5>Cu&aacute;ntos d&iacute;as se pas&oacute; en sus &uacute;ltimas @x.Atrasos.Count facturas</h5>
+                            <PronosticoBarras Barras="@x.Atrasos.Select((d, i) => new PronosticoBarras.Barra(i == 0 ? "La m\u00e1s reciente" : $"{i + 1}.\u00aa", Math.Max(0, d), d <= 0 ? (d == 0 ? "A tiempo" : $"{-d} {(d == -1 ? "d\u00eda" : "d\u00edas")} antes") : $"{d} {(d == 1 ? "d\u00eda" : "d\u00edas")}", "var(--m-mez)")).ToList()" />
+                        }
+                        else { <p class="muted">Este cliente no tiene facturas pagadas: se us&oacute; c&oacute;mo pagan todos.</p> }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private const int Tanda = 200;
+
+    [Parameter] public Guid? Id { get; set; }
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private PronosticoRunner? _r;
+    private IReadOnlyList<CarteraDto> _lista = [];
+    private CarteraVista? _v;
+    private CarteraPrediccion? _ver;
+    private string? _aviso, _nombre;
+    private int _cuantas = Tanda;
+    private bool _leyendo = true, _editar, _cargar, _crear, _ocupado;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthState is null) { return; }
+        var user = (await AuthState).User;
+        _r = PronosticoRunner.De(user, ScopeFactory);
+        _editar = (await AuthZ.AuthorizeAsync(user, "Perm:pronosticos/historicos:Edit")).Succeeded;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_r is null) { return; }
+        await LeerAsync();
+        _leyendo = false;
+    }
+
+    private async Task LeerAsync()
+    {
+        _lista = await _r!.En<ICarteraService, IReadOnlyList<CarteraDto>>(s => s.ListarAsync());
+        var id = Id ?? _lista.FirstOrDefault()?.ContainerId;
+        _v = id is { } x ? await _r.En<ICarteraService, CarteraVista?>(s => s.VistaAsync(x)) : null;
+        _cuantas = Tanda;
+    }
+
+    private async Task CrearAsync()
+    {
+        _ocupado = true;
+        _aviso = null;
+        try
+        {
+            var nombre = _nombre ?? "";
+            var r = await _r!.En<ICarteraService, Ecorex.Application.Historicos.HistoricoResultado>(s => s.CrearAsync(nombre));
+            if (!r.Ok) { _aviso = r.Mensaje; return; }
+            (_crear, _nombre) = (false, null);
+            Nav.NavigateTo($"/pronosticos/cartera/{r.Id}");
+        }
+        finally { _ocupado = false; }
+    }
+
+    private async Task CerrarAsync()
+    {
+        _cargar = false;
+        await LeerAsync();
+    }
+
+    private static string Plata(decimal v) => v >= 1_000_000 ? "$ " + (v / 1_000_000m).ToString("0.0", PronosticoFmt.Co) + " M" : "$ " + PronosticoFmt.N((long)Math.Round(v));
+
+    private static string Plata(decimal v, bool completo) => completo ? "$ " + PronosticoFmt.N((long)Math.Round(v)) : Plata(v);
+
+    private static string Corta(DateOnly d) => d.ToString("d MMM", PronosticoFmt.Co);
+
+    private static string Explica(CarteraPrediccion x)
+        => x.Estado == CarteraCalculo.Vencida ? $"Ya se venci\u00f3 y no se ha pagado. Lo m\u00e1s probable es que pague entre el {Corta(x.Desde)} y el {Corta(x.Hasta)}."
+            : $"Hay {(x.Riesgo * 100).ToString("0", PronosticoFmt.Co)}% de probabilidad de que se atrase. Lo normal en este cliente es pagar entre el {Corta(x.Desde)} y el {Corta(x.Hasta)}.";
+
+    private static RenderFragment Kpi(string icono, string tono, string valor, string texto) => __builder =>
+    {
+        <div class="aw"><div class="aw-k"><span class="aw-i t-@tono">@MttoSvg.I(icono, 20)</span></div><div class="aw-v">@valor</div><div class="aw-l">@texto</div></div>
+    };
+
+    /// <summary>Barras por semana: lo que vence contra lo que se pagar&#237;a.</summary>
+    private static string Grafico(CarteraVista v)
+    {
+        const double W = 1040, H = 230, B = 30, T = 24;
+        var s = v.Semanas;
+        var mx = (double)Math.Max(1, s.Max(x => Math.Max(x.Vence, x.Pagaria)));
+        var g = (W - 20) / s.Count;
+        var b = new System.Text.StringBuilder($"<svg class=\"gr\" viewBox=\"0 0 {W} {H}\" width=\"100%\" role=\"img\" aria-label=\"Cu\u00e1ndo entrar\u00eda el dinero\"><line class=\"gl base\" x1=\"10\" x2=\"{W - 10}\" y1=\"{H - B}\" y2=\"{H - B}\"/>");
+        string D(double x) => ModeloFmt.D(Math.Round(x, 1));
+        void Barra(double x, decimal val, string color, string t)
+        {
+            if (val <= 0) { return; }
+            var hh = (double)val / mx * (H - B - T);
+            b.Append($"<g><title>{t}: {Plata(val)}</title><rect x=\"{D(x)}\" y=\"{D(H - B - hh)}\" width=\"{D(g / 2 - 9)}\" height=\"{D(hh)}\" rx=\"4\" style=\"fill:{color}\"/></g>");
+        }
+        for (var k = 0; k < s.Count; k++)
+        {
+            var x = 10 + k * g + 8;
+            Barra(x, s[k].Vence, "var(--ink-3)", "Vence");
+            Barra(x + g / 2 - 7, s[k].Pagaria, "var(--m-mez)", "Pagar\u00eda");
+            b.Append($"<text class=\"ax\" x=\"{D(x + g / 2 - 8)}\" y=\"{H - 9}\" text-anchor=\"middle\">{(k == s.Count - 1 ? "Despu&#233;s" : Corta(s[k].Desde))}</text>");
+        }
+        return b.Append("</svg>").ToString();
+    }
+}

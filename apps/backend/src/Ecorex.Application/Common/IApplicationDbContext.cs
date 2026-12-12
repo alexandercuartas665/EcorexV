@@ -71,6 +71,26 @@ public interface IApplicationDbContext
     DbSet<MttoProgramacion> MttoProgramaciones => throw new NotSupportedException();
     DbSet<MttoActividad> MttoActividades => throw new NotSupportedException();
     DbSet<MttoMovimiento> MttoMovimientos => throw new NotSupportedException();
+
+    // ADR-0232: Historico de gran volumen del Contenedor (Pronosticos).
+    DbSet<HistoricoContenedor> HistoricoContenedores => throw new NotSupportedException();
+    DbSet<HistoricoRegistro> HistoricoRegistros => throw new NotSupportedException();
+    DbSet<HistoricoCarga> HistoricoCargas => throw new NotSupportedException();
+    DbSet<HistoricoDia> HistoricoDias => throw new NotSupportedException();
+    DbSet<HistoricoMes> HistoricoMeses => throw new NotSupportedException();
+    DbSet<HistoricoArticulo> HistoricoArticulos => throw new NotSupportedException();
+    DbSet<HistoricoMesCero> HistoricoMesesCero => throw new NotSupportedException();
+    DbSet<ExistenciaContenedor> ExistenciaContenedores => throw new NotSupportedException();
+    // ADR-0242: Cartera (cuando pagaria cada cliente).
+    DbSet<CarteraContenedor> CarteraContenedores => throw new NotSupportedException();
+    // ADR-0234: Pronosticos.
+    DbSet<PronosticoModelo> PronosticoModelos => throw new NotSupportedException();
+    DbSet<PronosticoCorrida> PronosticoCorridas => throw new NotSupportedException();
+    DbSet<PronosticoResultado> PronosticoResultados => throw new NotSupportedException();
+    DbSet<PronosticoCampoValor> PronosticoCampoValores => throw new NotSupportedException();
+    DbSet<PronosticoEleccion> PronosticoElecciones => throw new NotSupportedException();
+    DbSet<PronosticoArticulo> PronosticoArticulos => throw new NotSupportedException();
+    DbSet<PronosticoEnvio> PronosticoEnvios => throw new NotSupportedException();
     DbSet<CursoPregunta> CursoPreguntas => throw new NotSupportedException();
     DbSet<CursoIntento> CursoIntentos => throw new NotSupportedException();
     // ADR-0217: modulo Marketing - Estudio de contenido.

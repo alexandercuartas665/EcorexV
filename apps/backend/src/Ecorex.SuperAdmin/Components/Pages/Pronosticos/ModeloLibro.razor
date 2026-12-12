@@ -1,0 +1,293 @@
+@* El libro de resultados de un modelo (ADR-0236, casos CU-28 y CU-29): resumen, lo predicho contra lo real, los metodos y la prueba
+   con el anio pasado. *@
+@using Ecorex.Application.Pronosticos
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@inject IJSRuntime Js
+
+<div class="an-tabs">
+    @foreach (var (id, nombre) in Hojas) { <button @key="id" class="an-tab @(_hoja == id ? "on" : "")" @onclick="() => IrAsync(id)">@nombre</button> }
+</div>
+@if (!_leido) { <div class="muted" style="padding:20px 4px;">Cargando...</div> }
+else if (_libro is null || Modelo.Vigente?.Resumen is null) { <div class="vacio-g">@MttoSvg.I("chart")<h3>Todav&#237;a no hay resultados</h3><p>El libro se llena al calcular el modelo.</p></div> }
+else
+{
+    <div class="an-grid" @key="_hoja">
+        @if (_hoja == "resumen") { @Resumen }
+        else if (_hoja == "vs") { @Vs }
+        else if (_hoja == "metodos") { @Metodos }
+        else { @Pasado }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public PronosticoRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public PronosticoModeloDto Modelo { get; set; } = default!;
+    [Parameter, EditorRequired] public IReadOnlyList<ModeloFila> Filas { get; set; } = [];
+    /// <summary>Ver en la tabla los articulos que estan asi.</summary>
+    [Parameter] public EventCallback<string> OnEstado { get; set; }
+
+    private static readonly (string Id, string Nombre)[] Hojas = [("resumen", "Resumen"), ("vs", "Predicho y real"), ("metodos", "M\u00e9todos"), ("pasado", "Probar con el a\u00f1o pasado")];
+
+    private PronosticoLibro? _libro;
+    private PronosticoPrueba? _prueba;
+    private string _hoja = "resumen";
+    private bool _leido, _probado, _pintar;
+    private ElementReference _graf;
+
+    private PronosticoResumen R => Modelo.Vigente!.Resumen!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _libro = await Runner.En<IPronosticoService, PronosticoLibro?>(s => s.LibroAsync(Modelo.Id));
+        (_leido, _pintar) = (true, true);
+    }
+
+    private async Task IrAsync(string hoja)
+    {
+        (_hoja, _pintar) = (hoja, true);
+        if (hoja != "pasado" || _probado) { return; }
+        StateHasChanged();
+        _prueba = await Runner.En<IPronosticoService, PronosticoPrueba?>(s => s.ProbarAsync(Modelo.Id));
+        _probado = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_pintar || !_leido || _libro is null || Modelo.Vigente?.Resumen is null) { return; }
+        _pintar = false;
+        var dibujo = _hoja switch { "resumen" => DeTodo(), "vs" when _libro.Meses.Count > 1 => DeVs(), _ => null };
+        if (dibujo is null) { return; }
+        try { await Js.InvokeVoidAsync("prn.linea", _graf, dibujo); }
+        catch (JSDisconnectedException) { }
+        catch (JSException) { }
+        catch (TaskCanceledException) { }
+    }
+
+    private static string Pct(double v) => Math.Round(v) is var r && r == 0 ? "0%" : (r > 0 ? "+" : "") + r.ToString("0", PronosticoFmt.Co) + "%";
+    private static string N1(double v) => v.ToString("0.#", PronosticoFmt.Co);
+    private static string Num(double v) => ModeloFmt.Cant((decimal)Math.Round(v, 1));
+    private static string Grande(double v) => v >= 10_000 ? PronosticoFmt.Corto((long)Math.Round(v)) : Num(v);
+
+    private static RenderFragment Kpi(string icono, string tono, string valor, string texto, string? dato = null, bool bueno = true) =>
+        @<div class="aw"><div class="aw-k"><span class="aw-i t-@tono">@MttoSvg.I(icono, 20)</span>@if (dato is not null) { <span class="mt-pill t-@(bueno ? "green" : "rose")">@dato</span> }</div><div class="aw-v">@valor</div><div class="aw-l">@texto</div></div>;
+
+    // ---- Resumen ----
+
+    private RenderFragment Resumen => __builder =>
+    {
+        var sn = _libro!.Metodos.FirstOrDefault(m => m.Id == "sn")?.Error;
+        var (va, viene) = ((double)R.Ultimos12, (double)R.Proximos12);
+        var comprar = Filas.Where(f => f.F.Compra?.Sugerida is > 0 && f.F.Envio is null).OrderByDescending(f => f.F.Compra!.Sugerida).ToList();
+        var van = Filas.Count(f => f.F.Envio is not null);
+        var ya = van == 0 ? "" : $". {PronosticoFmt.N(van)} {(van == 1 ? "art\u00edculo ya va" : "art\u00edculos ya van")} en Compras";
+        var conCosto = comprar.Count > 0 && comprar.All(f => f.F.CuestaComprar is not null);
+        @Kpi("gauge", "blue", R.Error is { } e ? N1(e) + "%" : "Sin dato", "Error a ciegas." + (sn is { } s ? $" Copiar el a\u00f1o pasado dar\u00eda {N1(s)}%" : ""), sn is { } x && R.Error is { } y && x > y ? $"{N1(x - y)} puntos mejor" : null)
+        @Kpi("activity", "violet", Grande(viene), "Unidades que se vender\u00edan en 12 meses", va > 0 ? Pct((viene / va - 1) * 100) : null, viene >= va)
+        @if (Modelo.ExistenciaId is null) { @Kpi("group", "amber", PronosticoFmt.N(Filas.Count), "Art\u00edculos en el modelo") }
+        else if (conCosto) { @Kpi("dollar", "amber", ModeloFmt.Plata(comprar.Sum(f => f.F.CuestaComprar)), "Costo de la compra por aprobar" + ya) }
+        else { @Kpi("truck", "amber", Grande((double)comprar.Sum(f => f.F.Compra!.Sugerida!.Value)), "Unidades por aprobar" + ya) }
+        @Kpi("alert", "rose", PronosticoFmt.N(Filas.Count(f => f.F.Estado == PronosticoSemaforo.ComprarYa && f.F.Envio is null)), "Art\u00edculos urgentes sin pedir")
+        <div class="aw w4">
+            <div class="aw-h">Lo que pas&#243; y lo que viene</div>
+            <div @ref="_graf" class="lb-g"></div>
+            <div class="pie-g">@(Margen is null ? "Suma de todos los art\u00edculos." : "La franja muestra el rango probable: en 8 de cada 10 casos la realidad queda adentro.")</div>
+        </div>
+        <div class="aw w2">
+            <div class="aw-h">Compra m&#225;s urgente</div>
+            @if (comprar.Count == 0) { <div class="muted">@(Modelo.ExistenciaId is null ? "Este modelo no mira existencias." : van > 0 ? "Todo lo que hac\u00eda falta ya va en Compras." : "No hay nada por comprar.")</div> }
+            else { <PronosticoBarras Barras="@comprar.OrderBy(f => f.F.Estado.Orden).ThenByDescending(f => f.F.Compra!.Sugerida).Take(7).Select(f => new PronosticoBarras.Barra(f.F.Articulo, (double)f.F.Compra!.Sugerida!.Value, ModeloFmt.Cant(f.F.Compra.Sugerida) + " und")).ToList()" /> }
+        </div>
+        <div class="aw w2">
+            <div class="aw-h">C&#243;mo est&#225;n los art&#237;culos</div>
+            <div class="sems">
+                @foreach (var g in Filas.GroupBy(f => f.F.Estado).OrderBy(g => g.Key.Orden))
+                {
+                    <button type="button" class="smf" @key="g.Key.Texto" @onclick="() => OnEstado.InvokeAsync(g.Key.Texto)"><span class="mt-pill t-@g.Key.Tono">@g.Key.Texto</span><span class="life"><span class="bar"><i style="width:@PronosticoFmt.Pct(g.Count(), Filas.Count)%;background:var(--t-@g.Key.Tono)"></i></span></span><b>@PronosticoFmt.N(g.Count())</b></button>
+                }
+            </div>
+            <div class="pie-g">Toca un estado para ver esos art&#237;culos.</div>
+        </div>
+    };
+
+    /// <summary>Que tanto se aparta la realidad del total, en 8 de cada 10 meses, segun los meses que se probaron. Null si no se ha probado.</summary>
+    private double? Margen => _libro is { Meses.Count: >= 3 } l ? l.Meses.Average(m => Math.Abs(m.Predicho - m.Real)) * 1.6 : null;
+
+    private object DeTodo()
+    {
+        var y = R.Serie;
+        var n = y.Length;
+        var futuro = R.Futuro.Select((v, i) => new[] { n + i, v }).Prepend([n - 1, y[^1]]).ToArray();
+        var primero = R.Hasta.AddMonths(1 - n);
+        return new
+        {
+            h = 280, i0 = 0, i1 = n + R.Futuro.Length - 1, anio = primero.Year, mes = primero.Month, fondo = n - 1, titulo = "Lo que pas\u00f3 y lo que viene",
+            banda = Margen is { } b ? R.Futuro.Select((v, i) => new[] { n + i, Math.Max(0, v - b), v + b }).Prepend([n - 1, y[^1], y[^1]]).ToArray() : null,
+            color = "var(--m-mm)",
+            series = new object[]
+            {
+                new { nombre = "Real", color = "var(--ink)", w = 2, pts = y.Select((v, i) => new[] { i, v }).ToArray() },
+                new { nombre = "Pron\u00f3stico", color = "var(--m-mm)", w = 3, fin = true, pts = futuro }
+            }
+        };
+    }
+
+    // ---- Predicho y real ----
+
+    private RenderFragment Vs => __builder =>
+    {
+        var l = _libro!.Meses;
+        if (l.Count == 0)
+        {
+            <div class="aw w4"><div class="vacio-g">@MttoSvg.I("chart")<h3>Todav&#237;a no hay con qu&#233; comparar</h3><p>Vuelve a calcular el modelo para llenar esta hoja.</p></div></div>
+        }
+        else
+        {
+            var (p, r) = (l.Sum(m => m.Predicho), l.Sum(m => m.Real));
+            var con = l.Where(m => m.Error is not null).ToList();
+            var dif = r > 0 ? (p / r - 1) * 100 : 0;
+            var guardados = l.Count(m => m.Guardado);
+            @Kpi("activity", "blue", Grande(p), $"Unidades que se predijeron en {l.Count} {(l.Count == 1 ? "mes" : "meses")}")
+            @Kpi("check", "green", Grande(r), "Unidades que se vendieron de verdad", r > 0 ? Pct(dif) + " de diferencia" : null, Math.Abs(dif) < 8)
+            @if (con.Count > 0)
+            {
+                var (mejor, peor) = (con.MinBy(m => m.Error)!, con.MaxBy(m => m.Error)!);
+                @Kpi("calendar", "violet", PronosticoFmt.Mes(mejor.Mes), $"El mes m\u00e1s acertado: {Pct((mejor.Predicho / mejor.Real - 1) * 100)}")
+                @Kpi("alert", "amber", PronosticoFmt.Mes(peor.Mes), $"El mes menos acertado: {Pct((peor.Predicho / peor.Real - 1) * 100)}")
+            }
+            <div class="aw w2">
+                <div class="aw-h">Lo que se dijo y lo que pas&#243;</div>
+                <div class="ci-leg"><span><i style="background:var(--ink)"></i>Real</span><span><i style="background:var(--m-mez)"></i>Predicho</span></div>
+                @if (l.Count > 1) { <div @ref="_graf" class="lb-g"></div> }
+                <div class="pie-g">@(guardados == l.Count ? "Se toma el pron\u00f3stico tal como se guard\u00f3, sin corregirlo despu\u00e9s." : guardados == 0 ? "Todav\u00eda no hay pron\u00f3sticos guardados que ya se puedan comprobar: es lo que se habr\u00eda dicho sin ver esos meses." : "Los meses marcados \"Guardado\" son pron\u00f3sticos hechos antes de que pasara el mes. Los dem\u00e1s, lo que se habr\u00eda dicho sin verlos.")</div>
+            </div>
+            <div class="aw w2">
+                <div class="aw-h">Mes a mes</div>
+                <div class="tbl-x" style="max-height:320px;">
+                    <table class="cd-grid hi-c">
+                        <thead><tr><th>Mes</th><th class="num">Predicho</th><th class="num">Real</th><th class="num">Diferencia</th><th></th></tr></thead>
+                        <tbody>@foreach (var m in l.Reverse()) { <tr @key="m.Mes"><td>@PronosticoFmt.Mes(m.Mes)</td><td class="num">@Num(m.Predicho)</td><td class="num"><b>@Num(m.Real)</b></td><td class="num">@(m.Real > 0 ? Pct((m.Predicho / m.Real - 1) * 100) : "")</td><td>@if (m.Guardado) { <span class="mt-pill t-green">Guardado</span> } else { <span class="mt-pill t-slate">A ciegas</span> }</td></tr> }</tbody>
+                    </table>
+                </div>
+            </div>
+        }
+        <div class="aw w4">
+            <div class="aw-h">Compras aprobadas</div>
+            @if (_libro.Envios.Count == 0) { <div class="muted">Cuando se apruebe una compra, aqu&#237; se compara lo pedido con lo que se vendi&#243; desde ese d&#237;a.</div> }
+            else
+            {
+                <div class="tbl-x" style="max-height:360px;">
+                    <table class="cd-grid hi-c">
+                        <thead><tr><th>Fecha</th><th>Art&#237;culo</th><th class="num">Se sugiri&#243;</th><th class="num">Se pidi&#243;</th><th class="num">Se ha vendido desde entonces</th><th>En Compras</th><th>Aprob&#243;</th></tr></thead>
+                        <tbody>@foreach (var x in _libro.Envios) { <tr @key="x.Id"><td>@ModeloFmt.Cuando(x.EnviadoAt, PronosticoFmt.Zona)</td><td><b>@x.Articulo</b></td><td class="num">@ModeloFmt.Cant(x.Sugerida)</td><td class="num"><b>@ModeloFmt.Cant(x.Cantidad)</b></td><td class="num">@ModeloFmt.Cant(x.Vendido)</td><td>@ModeloFmt.EnCompras(x.Estado)@(x.Abierta || x.Estado is null ? "" : ", ya lleg\u00f3")</td><td>@x.Quien</td></tr> }</tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    };
+
+    private object DeVs()
+    {
+        var l = _libro!.Meses;
+        double Pos(DateOnly d) => (d.Year - l[0].Mes.Year) * 12 + d.Month - l[0].Mes.Month;
+        return new
+        {
+            h = 262, i0 = 0, i1 = (int)Pos(l[^1].Mes), anio = l[0].Mes.Year, mes = l[0].Mes.Month, titulo = "Lo que se dijo y lo que pas\u00f3",
+            series = new object[]
+            {
+                new { nombre = "Real", color = "var(--ink)", w = 2.5, pts = l.Select(m => new[] { Pos(m.Mes), m.Real }).ToArray() },
+                new { nombre = "Predicho", color = "var(--m-mez)", w = 3d, pts = l.Select(m => new[] { Pos(m.Mes), m.Predicho }).ToArray() }
+            }
+        };
+    }
+
+    // ---- Metodos ----
+
+    private RenderFragment Metodos => __builder =>
+    {
+        var con = _libro!.Metodos.Where(m => m.Error is not null).ToList();
+        var entran = _libro.Metodos.Where(m => m.Articulos > 0 && m.Id != PronosticoMezcla.Id).OrderByDescending(m => m.Articulos).ToList();
+        var columnas = _libro.Metodos.Where(m => _libro.Calor.Any(a => a.Errores.ContainsKey(m.Id))).Select(m => m.Id).ToList();
+        var peor = Math.Min(90, _libro.Calor.SelectMany(a => a.Errores.Values).DefaultIfEmpty(1).Max());
+        <div class="aw w2">
+            <div class="aw-h">Error de cada m&#233;todo</div>
+            <PronosticoBarras Barras="@con.Select(m => new PronosticoBarras.Barra(ModeloFmt.Corto(m.Id), Math.Min(m.Error!.Value, 200), ModeloFmt.Error(m.Error), ModeloFmt.Fondo(m.Id))).ToList()" />
+            <div class="pie-g">Entre m&#225;s corta la barra, mejor.</div>
+        </div>
+        <div class="aw w2">
+            <div class="aw-h">En cu&#225;ntos art&#237;culos se usa cada uno</div>
+            @if (entran.Count == 0) { <div class="muted">Sin datos todav&#237;a.</div> }
+            else { <PronosticoBarras Barras="@entran.Select(m => new PronosticoBarras.Barra(ModeloFmt.Corto(m.Id), m.Articulos, PronosticoFmt.N(m.Articulos), ModeloFmt.Fondo(m.Id))).ToList()" /> }
+            <div class="pie-g">Cada art&#237;culo mezcla hasta 3 m&#233;todos: los que le aciertan parecido. Ninguno sirve para todos.</div>
+        </div>
+        <div class="aw w4">
+            <div class="aw-h">D&#243;nde se equivoca cada m&#233;todo</div>
+            <div class="tbl-x">
+                <table class="calor err">
+                    <thead><tr><th></th>@foreach (var id in columnas) { <th @key="id" title="@PronosticoMetodos.De(id)?.Nombre">@ModeloFmt.Corto(id)</th> }</tr></thead>
+                    <tbody>
+                        @foreach (var a in _libro.Calor)
+                        {
+                            <tr @key="a.Articulo"><th>@a.Articulo</th>
+                                @foreach (var id in columnas)
+                                {
+                                    if (a.Errores.TryGetValue(id, out var e)) { <td style="--k:@((int)(Math.Min(1, e / peor) * 72))%">@ModeloFmt.Error(e)</td> }
+                                    else { <td class="na">-</td> }
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="pie-g">Error a ciegas en los art&#237;culos que m&#225;s se venden. Entre m&#225;s claro, mejor. El guion es que ese m&#233;todo no aplica.</div>
+        </div>
+    };
+
+    // ---- El anio pasado ----
+
+    private RenderFragment Pasado => __builder =>
+    {
+        if (!_probado) { <div class="muted w4" style="padding:20px 4px;">Repitiendo el a&#241;o d&#237;a por d&#237;a...</div> }
+        else if (_prueba is not { } t)
+        {
+            <div class="aw w4"><div class="vacio-g">@MttoSvg.I("history")<h3>Todav&#237;a no se puede probar</h3><p>Vuelve a calcular el modelo para llenar esta hoja.</p></div></div>
+        }
+        else
+        {
+            var s = t.Meses.Aggregate(PruebaMes.Cero, (a, b) => a + b);
+            var n = t.Meses.Count;
+            <div class="ex-r w4" style="margin:0;"><span class="mt-pill t-slate">Propuesta</span><span class="mt-pill ej">Regla de ejemplo</span><span class="muted">"Como antes" es un ejemplo: pedir lo mismo que se vendi&#243; el mes pasado, sin reserva.</span></div>
+            <div class="aw w4">
+                <div class="aw-h">Si estos @n meses se hubiera comprado con el pron&#243;stico</div>
+                @Compara("D\u00edas sin existencias", $"Sumados en {PronosticoFmt.N(t.Articulos)} art\u00edculos", s.SinAntes, s.SinPron, Num)
+                @Compara("Ventas que se perdieron", "Alguien pidi\u00f3 y no hab\u00eda", s.PerdidoAntes, s.PerdidoPron, v => Num(v) + " und")
+                @Compara(t.EnDinero ? "Dinero en bodega" : "Unidades en bodega", "Promedio de cada d\u00eda", s.BodegaAntes / n, s.BodegaPron / n, v => t.EnDinero ? ModeloFmt.Plata((decimal)v) : Num(v))
+                <div class="pie-g">Se repite el a&#241;o d&#237;a por d&#237;a con las ventas reales. El pron&#243;stico solo usa lo que se sab&#237;a antes de empezar.</div>
+            </div>
+            <div class="aw w4">
+                <div class="aw-h">D&#237;as sin existencias, mes a mes</div>
+                <div class="tbl-x">
+                    <table class="cd-grid hi-c">
+                        <thead><tr><th></th>@for (var i = 0; i < n; i++) { <th class="num">@PronosticoFmt.Mes(t.Desde.AddMonths(i))</th> }</tr></thead>
+                        <tbody>
+                            <tr><td><b>Como antes</b></td>@foreach (var m in t.Meses) { <td class="num">@Num(m.SinAntes)</td> }</tr>
+                            <tr><td><b>Con el pron&#243;stico</b></td>@foreach (var m in t.Meses) { <td class="num @(m.SinPron < m.SinAntes ? "cerca" : "")">@Num(m.SinPron)</td> }</tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    };
+
+    private static RenderFragment Compara(string nombre, string nota, double antes, double pron, Func<double, string> texto) => __builder =>
+    {
+        var mx = Math.Max(Math.Max(antes, pron), 1e-9);
+        <div class="ap-f">
+            <div class="ap-l"><b>@nombre</b><small>@nota</small></div>
+            <div class="ap-b">
+                <span>Como antes</span><em><i style="width:@ModeloFmt.D(antes / mx * 100)%;background:var(--ink-3)"></i></em><b>@texto(antes)</b>
+                <span>Con el pron&#243;stico</span><em><i style="width:@ModeloFmt.D(pron / mx * 100)%;background:var(--m-mez)"></i></em><b>@texto(pron)</b>
+            </div>
+            @if (antes > 0) { <span class="mt-pill t-@(pron < antes ? "green" : "amber")">@Pct(pron > 0 ? Math.Max(-99, (pron / antes - 1) * 100) : -100)</span> }
+        </div>
+    };
+}

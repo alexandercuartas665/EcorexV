@@ -1,0 +1,174 @@
+@page "/pronosticos/historicos"
+@attribute [Authorize(Policy = "Perm:pronosticos/historicos:View")]
+@* PRONOSTICOS - Historicos (ADR-0232, ola 1): las tablas de gran volumen con la historia que alimenta los modelos. *@
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@using Ecorex.Application.Historicos
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@inject IServiceScopeFactory ScopeFactory
+@inject IAuthorizationService AuthZ
+@inject NavigationManager Nav
+
+<PageTitle>Hist&oacute;ricos - Pron&oacute;sticos</PageTitle>
+
+<div class="mt pr">
+    <div class="module-head">
+        <div>
+            <div class="module-eyebrow"><div class="module-icon">@MttoSvg.I("activity")</div><span>Pron&oacute;sticos</span></div>
+            <h1 class="page-title">Hist&oacute;ricos</h1>
+            <p class="page-sub" style="margin-bottom:0;">Tablas de gran volumen con la historia que alimenta los modelos.</p>
+        </div>
+        <div class="head-actions">
+            @if (_crear && _lista is not null && _lista.Count + _exist.Count > 0)
+            {
+                <button class="mt-btn mt-btn-primary" @onclick="() => _nuevo = true">@MttoSvg.I("plus")Nuevo Contenedor</button>
+            }
+        </div>
+    </div>
+
+    @if (_lista is null)
+    {
+        <div class="muted" style="padding:30px 4px;">Cargando...</div>
+    }
+    else if (_lista.Count + _exist.Count == 0)
+    {
+        <div class="vacio-g">
+            @MttoSvg.I("db")
+            <h3>Todav&iacute;a no hay Contenedores</h3>
+            <p>Crea uno de tipo Hist&oacute;rico para guardar las ventas, y otro para las existencias.</p>
+            @if (_crear)
+            {
+                <button class="mt-btn mt-btn-primary" @onclick="() => _nuevo = true">@MttoSvg.I("plus")Nuevo Contenedor</button>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="hist-g">
+            @foreach (var h in _lista)
+            {
+                <div class="hist-c" @key="h.ContainerId">
+                    <div class="hist-h">
+                        <div class="module-icon">@MttoSvg.I("db")</div>
+                        <div style="min-width:0;">
+                            <h3>@h.Nombre</h3>
+                            <span class="muted">@(h is { Desde: { } d, Hasta: { } a } ? $"De {PronosticoFmt.Mes(d)} a {PronosticoFmt.Mes(a)}" : "Sin datos todav\u00eda")</span>
+                        </div>
+                        <span class="cd-spacer"></span>
+                        <span class="mt-pill t-blue">Hist&oacute;rico</span>
+                    </div>
+                    <div class="hist-v"><b>@PronosticoFmt.N(h.Registros)</b> registros</div>
+                    <div class="tope" title="@("Cu\u00e1nto cabe en este Contenedor")">
+                        <span class="bar"><i style="width:@PronosticoFmt.Pct(h.Registros, h.Tope)%"></i></span>
+                        <span>@PronosticoFmt.Corto(h.Registros) de @PronosticoFmt.Corto(h.Tope)</span>
+                    </div>
+                    <div class="hist-r">
+                        @if (h.Registros == 0) { <span class="muted">Los res&uacute;menes aparecen al cargar</span> }
+                        else if (!h.ResumenListo) { <span class="muted">Armando los res&uacute;menes</span> }
+                        else
+                        {
+                            foreach (var t in new[] { "Por d\u00eda", "Por semana", "Por mes" }) { <span class="mt-pill t-green">@MttoSvg.I("check", 12)@t</span> }
+                            <span class="muted">res&uacute;menes listos</span>
+                        }
+                    </div>
+                    <div class="hist-f">
+                        @if (h.CargaActiva is { } c)
+                        {
+                            var (texto, tono) = PronosticoFmt.Estado(c.Estado);
+                            <span class="mt-pill @tono">@texto</span>
+                            @if (c.PartesTotal > 0) { <span>parte @c.PartesListas de @c.PartesTotal</span> }
+                        }
+                        else
+                        {
+                            @MttoSvg.I("repeat")<span>@(h.Programacion ?? "Carga diaria sin programar")</span>
+                        }
+                    </div>
+                    <div class="hist-b">
+                        @if (_editar)
+                        {
+                            <button class="mt-btn mt-btn-sm @(h.Registros == 0 ? "mt-btn-primary" : "")" @onclick="() => Cargar(h)">@MttoSvg.I("download")@(h.CargaActiva is null ? "Cargar datos" : "Ver el avance")</button>
+                        }
+                        <a class="mt-btn mt-btn-sm" href="/pronosticos/historicos/@h.ContainerId">@MttoSvg.I(h.Registros > 0 ? "chart" : "eye")@(h.Registros > 0 ? "Ver res\u00famenes" : "Ver detalle")</a>
+                    </div>
+                </div>
+            }
+            @foreach (var e in _exist)
+            {
+                var vieja = e.Bodegas.FirstOrDefault(b => b.Viejo);
+                <div class="hist-c" @key="e.ContainerId">
+                    <div class="hist-h">
+                        <div class="module-icon">@MttoSvg.I("box")</div>
+                        <div style="min-width:0;">
+                            <h3>@e.Nombre</h3>
+                            <span class="muted">Lo que hay hoy y lo que viene</span>
+                        </div>
+                        <span class="cd-spacer"></span>
+                        <span class="mt-pill t-slate">Normal</span>
+                    </div>
+                    <div class="hist-v"><b>@PronosticoFmt.N(e.Articulos)</b> @(e.Articulos == 1 ? "art\u00edculo" : "art\u00edculos")</div>
+                    <div class="hist-r">
+                        @if (e.Faltan.Count > 0) { <span class="mt-pill t-rose">@MttoSvg.I("alert", 12)Le falta la columna @string.Join(" y ", e.Faltan)</span> }
+                        else if (e.Filas.Count == 0) { <span class="muted">Sin datos todav&iacute;a</span> }
+                        else if (vieja is not null) { <span class="mt-pill t-amber" style="white-space:normal;">@MttoSvg.I("alert", 12)@(vieja.Nombre ?? "Los datos"), sin actualizar @PronosticoFmt.Hace(vieja.Dias)</span> }
+                        else { <span class="mt-pill t-green">@MttoSvg.I("check", 12)Al d&iacute;a</span> }
+                    </div>
+                    <div class="hist-f"><span>Avisa si el dato pasa de @e.DiasAviso @(e.DiasAviso == 1 ? "d\u00eda" : "d\u00edas")</span></div>
+                    <div class="hist-b">
+                        <a class="mt-btn mt-btn-sm @(e.Filas.Count == 0 ? "mt-btn-primary" : "")" href="/pronosticos/existencias/@e.ContainerId">@MttoSvg.I(e.Filas.Count == 0 ? "download" : "table")@(e.Filas.Count == 0 ? "Cargar datos" : "Ver existencias")</a>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    @if (_nuevo && _r is not null)
+    {
+        <HistoricoNuevo Runner="_r" OnCerrar="() => _nuevo = false" OnCreado="CreadoAsync" />
+    }
+    @if (_cargar is not null && _r is not null)
+    {
+        <HistoricoCargar @key="_cargar.ContainerId" Runner="_r" Historico="_cargar" CargaId="_cargar.CargaActiva?.Id" OnCerrar="CerrarCargaAsync" />
+    }
+</div>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private PronosticoRunner? _r;
+    private IReadOnlyList<HistoricoDto>? _lista;
+    private IReadOnlyList<ExistenciaDto> _exist = [];
+    private HistoricoDto? _cargar;
+    private bool _nuevo, _crear, _editar;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthState is null) { return; }
+        var user = (await AuthState).User;
+        _r = PronosticoRunner.De(user, ScopeFactory);
+        _crear = (await AuthZ.AuthorizeAsync(user, "Perm:pronosticos/historicos:Create")).Succeeded;
+        _editar = (await AuthZ.AuthorizeAsync(user, "Perm:pronosticos/historicos:Edit")).Succeeded;
+        await LeerAsync();
+    }
+
+    private async Task LeerAsync()
+    {
+        _exist = await _r!.En<IExistenciaService, IReadOnlyList<ExistenciaDto>>(s => s.ListarAsync());
+        _lista = await _r.Hist(s => s.ListarAsync());
+    }
+
+    private void Cargar(HistoricoDto h) => _cargar = h;
+
+    private async Task CerrarCargaAsync()
+    {
+        _cargar = null;
+        await LeerAsync();
+    }
+
+    private async Task CreadoAsync((Guid Id, bool Existencias) nuevo)
+    {
+        _nuevo = false;
+        if (nuevo.Existencias) { Nav.NavigateTo($"/pronosticos/existencias/{nuevo.Id}"); return; }
+        await LeerAsync();
+        // Recien creado esta vacio: lo natural es cargarle datos.
+        if (_editar) { _cargar = _lista!.FirstOrDefault(h => h.ContainerId == nuevo.Id); }
+    }
+}

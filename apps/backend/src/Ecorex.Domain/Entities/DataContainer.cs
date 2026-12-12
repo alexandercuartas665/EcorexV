@@ -30,6 +30,9 @@ public class DataContainer : TenantEntity
     /// DEPRECADO por el rediseno: la alimentacion ahora se configura por conector a nivel del modelo.</summary>
     public DataSourceKind SourceKind { get; set; } = DataSourceKind.Manual;
 
+    /// <summary>Normal (EAV) o Historico de gran volumen (ADR-0232): sus registros viven en historico_registros.</summary>
+    public DataContainerTipo Tipo { get; set; } = DataContainerTipo.Normal;
+
     // ---- Anidamiento (submodelos / matrices) ----
     /// <summary>Contenedor padre si este es un sub-contenedor; null si es raiz.</summary>
     public Guid? ParentContainerId { get; set; }

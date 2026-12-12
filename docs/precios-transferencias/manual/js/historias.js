@@ -12,7 +12,7 @@ window.HISTORIAS = [
     "cap": "t1-001",
     "actor": "Socia",
     "titulo": "Par\xe1metros del a\xf1o aprobados",
-    "texto": "La temporada empieza en Par\xe1metros del a\xf1o: Sof\xeda (socia) confirma que el AG 2025 est\xe1 Aprobado, con la UVT, los topes y sus fuentes legales. Sin esto no se crea ning\xfan encargo del a\xf1o.",
+    "texto": "La temporada empieza en Par\xe1metros del a\xf1o: Sof\xeda (socia) confirma que el AG 2025 est\xe1 Aprobado, con la UVT, los topes, los festivos del a\xf1o de vencimientos, la lista JNC y las tarifas de sanci\xf3n, cada uno con su fuente legal. Sin esto no se crea ning\xfan encargo del a\xf1o.",
     "a": [
      [
       "look",
@@ -2169,7 +2169,7 @@ window.HISTORIAS = [
   "tipo": "historia",
   "titulo": "Nueva temporada: par\xe1metros del a\xf1o gravable",
   "perfil": "config",
-  "resumen": "Antes de la temporada, Metodolog\xeda carga la UVT 2026 con su fuente. El sistema no deja trabajar un a\xf1o en borrador; la Socia lo aprueba y desde ah\xed se calculan los vencimientos.",
+  "resumen": "Antes de la temporada, Metodolog\xeda carga la UVT 2026, los festivos, la lista JNC y las tarifas de sanci\xf3n, cada uno con su fuente. El sistema no deja trabajar un a\xf1o en borrador; la Socia lo aprueba y desde ah\xed se calculan los vencimientos.",
   "ficha": "FIRMA DEMO PT \xb7 Par\xe1metros AG 2026 \xb7 UVT $ 52.374 [Verificar]",
   "pasos": [
    {
@@ -2189,6 +2189,44 @@ window.HISTORIAS = [
      [
       "look",
       3
+     ]
+    ],
+    "cu": "cu-01"
+   },
+   {
+    "cap": "h1-01b",
+    "actor": "Metodolog\xeda",
+    "titulo": "Festivos y lista JNC del a\xf1o",
+    "texto": "En el mismo borrador, Laura agrega el festivo del 01/09/2027 (simulado: los festivos del AG 2026 son los de 2027, cuando vencen sus obligaciones) y \xabJurisdicci\xf3n Demo\xbb a la lista de jurisdicciones no cooperantes. Cada lista muestra su fuente y cada cambio queda anotado.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ],
+     [
+      "look",
+      3
+     ]
+    ],
+    "cu": "cu-01"
+   },
+   {
+    "cap": "h1-01c",
+    "actor": "Metodolog\xeda",
+    "titulo": "Tarifas de sanci\xf3n del a\xf1o",
+    "texto": "Ajusta la tarifa B1 por mes de 0,1 % a 0,12 % (simulado). Las tarifas y topes de sanci\xf3n del ET 260-11 tambi\xe9n son par\xe1metros del a\xf1o: la calculadora de sanciones usa las del a\xf1o gravable del encargo.",
+    "a": [
+     [
+      "fill",
+      1
+     ],
+     [
+      "look",
+      2
      ]
     ],
     "cu": "cu-01"
@@ -7516,6 +7554,156 @@ window.HISTORIAS = [
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
     "texto": "Resultado esperado: Los encargos activos siguen con la v3 (sin 2.9); el encargo nuevo trae el 2.9 (RN-PT-04). Resultado obtenido: Biblioteca v4 \xb7 activo con 2.9: false \xb7 nuevo con 2.9: true.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cA09",
+  "tipo": "caso",
+  "grupo": "Alta y configuraci\xf3n",
+  "titulo": "A09 \xb7 Festivos, JNC y tarifas de sanci\xf3n por a\xf1o (E1)",
+  "perfil": "firma",
+  "resumen": "Laura (metodolog\xeda) prepara el AG 2026 en Borrador: agrega un festivo de septiembre de 2027 (simulado), una jurisdicci\xf3n a la lista JNC y ajusta una tarifa de sanci\xf3n. El sistema rechaza lo que no cuadra y solo la socia aprueba.",
+  "ficha": "Caso automatizado A09 \xb7 Alta y configuraci\xf3n \xb7 empieza Laura (T-MET)",
+  "esperado": "Festivo de otro a\xf1o, festivo en fin de semana y JNC repetida se rechazan; metodolog\xeda no aprueba; la socia aprueba y el AG 2026 usa el festivo (el vencimiento se corre un d\xeda h\xe1bil), la JNC nueva y la tarifa nueva; el AG 2025 aprobado no cambia.",
+  "verif": {
+   "ok": true,
+   "txt": "AG 2026 Aprobado por Sof\xeda Socia \xb7 3 cambios \xb7 vencimiento d\xedgito 1: 09/09/2027 -> 10/09/2027 \xb7 JNC nueva solo en 2026: true \xb7 tarifa B1/mes 0,12 %",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cA09-01",
+    "actor": "Laura (T-MET)",
+    "titulo": "Ir a Par\xe1metros del a\xf1o: AG 2026 en Borrador",
+    "texto": "Ir a Par\xe1metros del a\xf1o: AG 2026 en Borrador.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cA09-02",
+    "actor": "Laura (T-MET)",
+    "titulo": "Agregar un festivo de 2026 al AG 2026: rechazado (sus festivos son de 2027)",
+    "texto": "Agregar un festivo de 2026 al AG 2026: rechazado (sus festivos son de 2027).",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cA09-03",
+    "actor": "Laura (T-MET)",
+    "titulo": "Agregar el s\xe1bado 04/09/2027: rechazado (fin de semana)",
+    "texto": "Agregar el s\xe1bado 04/09/2027: rechazado (fin de semana).",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cA09-04",
+    "actor": "Laura (T-MET)",
+    "titulo": "Agregar el mi\xe9rcoles 01/09/2027 como festivo (simulado)",
+    "texto": "Agregar el mi\xe9rcoles 01/09/2027 como festivo (simulado).",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cA09-05",
+    "actor": "Laura (T-MET)",
+    "titulo": "Agregar \xabJurisdicci\xf3n Demo\xbb a la lista JNC",
+    "texto": "Agregar \xabJurisdicci\xf3n Demo\xbb a la lista JNC.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cA09-06",
+    "actor": "Laura (T-MET)",
+    "titulo": "Agregarla otra vez: rechazado (ya est\xe1)",
+    "texto": "Agregarla otra vez: rechazado (ya est\xe1).",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cA09-07",
+    "actor": "Laura (T-MET)",
+    "titulo": "Ajustar la tarifa B1 por mes de 0,1 % a 0,12 % (simulado)",
+    "texto": "Ajustar la tarifa B1 por mes de 0,1 % a 0,12 % (simulado).",
+    "a": [
+     [
+      "fill",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cA09-08",
+    "actor": "Laura (T-MET)",
+    "titulo": "Intentar aprobar como metodolog\xeda: bloqueado (segregaci\xf3n)",
+    "texto": "Intentar aprobar como metodolog\xeda: bloqueado (segregaci\xf3n).",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cA09-09",
+    "actor": "Laura (T-MET)",
+    "titulo": "Entrar como la socia y revisar los cambios del borrador",
+    "texto": "Entrar como la socia y revisar los cambios del borrador.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cA09-10",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Aprobar los par\xe1metros del AG 2026",
+    "texto": "Aprobar los par\xe1metros del AG 2026.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cA09-11",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Festivo de otro a\xf1o, festivo en fin de semana y JNC repetida se rechazan; metodolog\xeda no aprueba; la socia aprueba y el AG 2026 usa el festivo (el vencimiento se corre un d\xeda h\xe1bil), la JNC nueva y la tarifa nueva; el AG 2025 aprobado no cambia. Resultado obtenido: AG 2026 Aprobado por Sof\xeda Socia \xb7 3 cambios \xb7 vencimiento d\xedgito 1: 09/09/2027 -> 10/09/2027 \xb7 JNC nueva solo en 2026: true \xb7 tarifa B1/mes 0,12 %.",
     "a": [
      [
       "look",

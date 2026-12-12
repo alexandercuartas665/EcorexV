@@ -2,7 +2,7 @@
 
 > SIMULACION: modulo en diseno, no construido. Banco de casos del manual simulado (`manual/index.html`), tomado de la
 > ficha `17 - Hand-off manual simulado Precios de Transferencia` del vault (olas 0 a 7) mas los casos propios de la maqueta.
-> Datos ficticios. Los 55 casos automaticos del simulador de la maqueta estan en `CASOS-SIMULADOR-MAQUETA.md`.
+> Datos ficticios. Los 56 casos automaticos del simulador de la maqueta estan en `CASOS-SIMULADOR-MAQUETA.md`.
 
 ## Actores
 
@@ -22,7 +22,7 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 
 | CU | Caso | Actor | Perfil | Resultado esperado | Ficha | Caso automatico |
 |---|---|---|---|---|---|---|
-| CU-01 | Cargar los parametros del ano con su fuente | Metodologia (T-MET) | Configuracion | el ano queda en Borrador con cada cifra y su fuente. | A01 | A03 |
+| CU-01 | Cargar los parametros del ano con su fuente | Metodologia (T-MET) | Configuracion | el ano queda en Borrador con cada cifra, festivos, lista JNC y tarifas de sancion, todo con su fuente y cada cambio anotado. | A01 | A03, A09 |
 | CU-02 | Aprobar los parametros del ano | Socio (T-SOC) | Configuracion | estado Aprobado, con quien y cuando; desde ahi se pueden crear encargos de ese ano. | A02 | A03 |
 | CU-03 | Bloqueo por ano sin parametros aprobados (RN-PT-01) | Gerente (T-GER) | Firma | el asistente se detiene con el motivo; no se calcula nada con cifras en borrador. | A03 | A02 |
 | CU-04 | Calcular la sujecion de una entidad | Sistema | Firma | obligaciones DI, IL por tipo, IM y pais por pais, cada una con la regla, la cifra que la activo y su fuente. | A04 | A01, B01, B04 |
@@ -111,7 +111,7 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | Id | Tipo | Titulo | Perfil | Pasos |
 |---|---|---|---|---|
 | T1 | temporada | Temporada completa: un encargo nuevo de punta a punta | Configuracion, Firma, Cliente | 114 |
-| H1 | historia | Nueva temporada: parametros del ano gravable | Configuracion | 7 |
+| H1 | historia | Nueva temporada: parametros del ano gravable | Configuracion | 9 |
 | H2 | historia | Encargo nuevo: de la biblioteca a la activacion por la socia | Firma | 18 |
 | H3 | historia | Primer dia del cliente en el portal | Cliente | 6 |
 | H4 | historia | Primer ingreso seguro, equipo del cliente y permisos | Cliente | 13 |
@@ -124,4 +124,4 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | H11 | historia | Publicar, descargar, cargar acuses y vigilar la cartera | Firma, Cliente | 16 |
 | H12 | historia | Mejora continua: el mismo hallazgo en tres encargos | Configuracion | 5 |
 
-Ademas, los 55 casos automaticos de la maqueta tienen su simulacion paso a paso con veredicto (ver `RESULTADOS-CASOS.md`).
+Ademas, los 56 casos automaticos de la maqueta tienen su simulacion paso a paso con veredicto (ver `RESULTADOS-CASOS.md`).

@@ -102,7 +102,7 @@
       <div class="stat"><b>48</b><span>casos de uso de la ficha (olas 0 a 7) y de la maqueta</span></div>
       <div class="stat ok"><b>33</b><span>MAQUETA: se recorren completos en la maqueta</span></div>
       <div class="stat"><b>15</b><span>AMPLIADA: se agreg&oacute; un control a la maqueta</span></div>
-      <div class="stat warn"><b>68</b><span>simulaciones (1 temporada, 12 historias y 55 casos) con 548 pasos capturados</span></div>
+      <div class="stat warn"><b>69</b><span>simulaciones (1 temporada, 12 historias y 56 casos) con 561 pasos capturados</span></div>
     </div>
   </div>
 </section>
@@ -159,7 +159,7 @@
   </figure>
   <div class="grid2" style="margin-top:12px">
     <figure class="cap" data-cap="s06-flujos" data-marks="1"><figcaption>Pesta&ntilde;a Flujos y tareas: cada flujo disparado con su paso actual.</figcaption></figure>
-    <figure class="cap" data-cap="s07-simulador" data-marks="0"><figcaption>La maqueta trae su propio simulador con 55 casos autom&aacute;ticos (ver <code>CASOS-SIMULADOR-MAQUETA.md</code>).</figcaption></figure>
+    <figure class="cap" data-cap="s07-simulador" data-marks="0"><figcaption>La maqueta trae su propio simulador con 56 casos autom&aacute;ticos (ver <code>CASOS-SIMULADOR-MAQUETA.md</code>).</figcaption></figure>
   </div>
 </section>
 
@@ -180,8 +180,8 @@
 <article class="cu" id="cu-01" data-equipo="config">
     <div class="cu-head"><span class="cu-id">CU-01</span><div><h3>Cargar los par&#225;metros del a&#241;o con su fuente</h3>
       <div class="cu-meta"><span class="pill gray">Metodolog&#237;a (T-MET)</span><span class="pill violet">Configuraci&#243;n</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha A01</span></div></div></div>
-    <div class="cu-goal"><b>Resultado esperado:</b> el a&#241;o queda en Borrador con cada cifra y su fuente.</div>
-    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#h1/1">H1 &middot; paso 1</a><span class="cu-cas">Casos autom&aacute;ticos: <a class="vk ok" href="simulador.html#cA03/1" title="A03 &#183; Aprobar par&#225;metros AG 2026 con segregaci&#243;n">A03 &#10003;</a></span></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> el a&#241;o queda en Borrador con cada cifra, festivos, lista JNC y tarifas de sanci&#243;n, todo con su fuente y cada cambio anotado.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#h1/1">H1 &middot; paso 1 <small>(3 pasos)</small></a><span class="cu-cas">Casos autom&aacute;ticos: <a class="vk ok" href="simulador.html#cA03/1" title="A03 &#183; Aprobar par&#225;metros AG 2026 con segregaci&#243;n">A03 &#10003;</a> <a class="vk ok" href="simulador.html#cA09/1" title="A09 &#183; Festivos, JNC y tarifas de sanci&#243;n por a&#241;o (E1)">A09 &#10003;</a></span></div>
     <ol class="steps">
       <li><p>En <span class="k">Par&#225;metros del a&#241;o</span> revise el a&#241;o gravable en <b>Borrador</b>. Escriba cada cifra (UVT, topes de patrimonio e ingresos, tope por tipo de operaci&#243;n y JNC, d&#237;a h&#225;bil inicial, versi&#243;n del formato 1125). Debajo de cada una aparece su fuente.</p>
         <figure class="cap" data-cap="h1-01">
@@ -191,15 +191,30 @@
             <li data-n="3">El a&#241;o anterior, ya aprobado, como referencia.</li>
           </ul>
         </figure><a class="st-sim" href="simulador.html#h1/1">&#9654; Este paso en el simulador: H1 &middot; paso 1</a></li>
+      <li><p>M&#225;s abajo est&#225;n los <b>festivos</b> del a&#241;o en que vencen las obligaciones (para el AG 2026, los de 2027) y la <b>lista de jurisdicciones no cooperantes</b>. Escoja la fecha y pulse <span class="k">Agregar festivo</span>; escriba la jurisdicci&#243;n y pulse <span class="k">Agregar a la lista</span>. El sistema rechaza un festivo de otro a&#241;o o en fin de semana y una jurisdicci&#243;n repetida (caso A09).</p>
+        <figure class="cap" data-cap="h1-01b">
+          <ul class="leg">
+            <li data-n="1">Festivos de 2027 del AG 2026, con su fuente.</li>
+            <li data-n="2">Lista JNC del a&#241;o, con la jurisdicci&#243;n agregada.</li>
+            <li data-n="3">Confirmaci&#243;n: el cambio queda en borrador hasta que la socia apruebe.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h1/2">&#9654; Este paso en el simulador: H1 &middot; paso 2</a></li>
+      <li><p>En <b>Tarifas de sanci&#243;n</b> ajuste la tarifa o el tope que cambi&#243; (ET 260-11). La calculadora de sanciones de cada encargo usa las tarifas de su a&#241;o gravable. Todos los cambios del borrador quedan listados con qui&#233;n y cu&#225;ndo, para que la socia los revise antes de aprobar.</p>
+        <figure class="cap" data-cap="h1-01c">
+          <ul class="leg">
+            <li data-n="1">Tarifa editada (aqu&#237;, B1 por mes: 0,12 %).</li>
+            <li data-n="2">Cambios del borrador con qui&#233;n y cu&#225;ndo.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h1/3">&#9654; Este paso en el simulador: H1 &middot; paso 3</a></li>
     </ol>
-    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> Los festivos, la lista de jurisdicciones no cooperantes y las tarifas de sanci&#243;n est&#225;n fijos en la maqueta; no se editan desde esta pantalla (E1).</div>
+    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> Decisi&#243;n E1 del usuario: festivos, lista JNC y tarifas de sanci&#243;n son par&#225;metros del a&#241;o con su fuente; los aprueba la socia. Un a&#241;o aprobado ya no se edita.</div>
   </article>
 
 <article class="cu" id="cu-02" data-equipo="config">
     <div class="cu-head"><span class="cu-id">CU-02</span><div><h3>Aprobar los par&#225;metros del a&#241;o</h3>
       <div class="cu-meta"><span class="pill gray">Socio (T-SOC)</span><span class="pill violet">Configuraci&#243;n</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha A02</span></div></div></div>
     <div class="cu-goal"><b>Resultado esperado:</b> estado Aprobado, con qui&#233;n y cu&#225;ndo; desde ah&#237; se pueden crear encargos de ese a&#241;o.</div>
-    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#t1/1">Temporada &middot; paso 1</a> <a href="simulador.html#h1/2">H1 &middot; paso 2 <small>(3 pasos)</small></a><span class="cu-cas">Casos autom&aacute;ticos: <a class="vk ok" href="simulador.html#cA03/1" title="A03 &#183; Aprobar par&#225;metros AG 2026 con segregaci&#243;n">A03 &#10003;</a></span></div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#t1/1">Temporada &middot; paso 1</a> <a href="simulador.html#h1/4">H1 &middot; paso 4 <small>(3 pasos)</small></a><span class="cu-cas">Casos autom&aacute;ticos: <a class="vk ok" href="simulador.html#cA03/1" title="A03 &#183; Aprobar par&#225;metros AG 2026 con segregaci&#243;n">A03 &#10003;</a></span></div>
     <ol class="steps">
       <li><p>Si quien prepar&#243; las cifras pulsa <span class="k">Aprobar par&#225;metros</span>, el sistema lo rechaza: quien prepara no aprueba.</p>
         <figure class="cap" data-cap="h1-02">
@@ -207,21 +222,21 @@
             <li data-n="1">Aprobar par&#225;metros.</li>
             <li data-n="2">Mensaje: solo el socio aprueba (segregaci&#243;n).</li>
           </ul>
-        </figure><a class="st-sim" href="simulador.html#h1/2">&#9654; Este paso en el simulador: H1 &middot; paso 2</a></li>
+        </figure><a class="st-sim" href="simulador.html#h1/4">&#9654; Este paso en el simulador: H1 &middot; paso 4</a></li>
       <li><p>Entre como socio, revise las cifras y sus fuentes y pulse <span class="k">Aprobar par&#225;metros</span>.</p>
         <figure class="cap" data-cap="h1-05">
           <ul class="leg">
             <li data-n="1">Cifras y fuentes del a&#241;o en borrador.</li>
             <li data-n="2">Aprobar par&#225;metros.</li>
           </ul>
-        </figure><a class="st-sim" href="simulador.html#h1/5">&#9654; Este paso en el simulador: H1 &middot; paso 5</a></li>
+        </figure><a class="st-sim" href="simulador.html#h1/7">&#9654; Este paso en el simulador: H1 &middot; paso 7</a></li>
       <li><p>El a&#241;o queda <b>Aprobado</b> y la pantalla dice qui&#233;n lo aprob&#243; y cu&#225;ndo.</p>
         <figure class="cap" data-cap="h1-06">
           <ul class="leg">
             <li data-n="1">Estado <b>Aprobado</b>.</li>
             <li data-n="2">Confirmaci&#243;n.</li>
           </ul>
-        </figure><a class="st-sim" href="simulador.html#h1/6">&#9654; Este paso en el simulador: H1 &middot; paso 6</a></li>
+        </figure><a class="st-sim" href="simulador.html#h1/8">&#9654; Este paso en el simulador: H1 &middot; paso 8</a></li>
     </ol>
   </article>
 
@@ -229,7 +244,7 @@
     <div class="cu-head"><span class="cu-id">CU-03</span><div><h3>Bloqueo por a&#241;o sin par&#225;metros aprobados (RN-PT-01)</h3>
       <div class="cu-meta"><span class="pill gray">Gerente (T-GER)</span><span class="pill blue">Firma</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha A03</span></div></div></div>
     <div class="cu-goal"><b>Resultado esperado:</b> el asistente se detiene con el motivo; no se calcula nada con cifras en borrador.</div>
-    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#h1/3">H1 &middot; paso 3 <small>(2 pasos)</small></a><span class="cu-cas">Casos autom&aacute;ticos: <a class="vk ok" href="simulador.html#cA02/1" title="A02 &#183; Bloqueo por par&#225;metros del a&#241;o sin aprobar (RN-PT-01)">A02 &#10003;</a></span></div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#h1/5">H1 &middot; paso 5 <small>(2 pasos)</small></a><span class="cu-cas">Casos autom&aacute;ticos: <a class="vk ok" href="simulador.html#cA02/1" title="A02 &#183; Bloqueo por par&#225;metros del a&#241;o sin aprobar (RN-PT-01)">A02 &#10003;</a></span></div>
     <ol class="steps">
       <li><p>Pulse <span class="k">Nuevo encargo</span>, elija el cliente y un a&#241;o gravable cuyos par&#225;metros est&#233;n en borrador.</p>
         <figure class="cap" data-cap="h1-03">
@@ -238,13 +253,13 @@
             <li data-n="2">A&#241;o gravable (2026, en borrador).</li>
             <li data-n="3">Siguiente.</li>
           </ul>
-        </figure><a class="st-sim" href="simulador.html#h1/3">&#9654; Este paso en el simulador: H1 &middot; paso 3</a></li>
+        </figure><a class="st-sim" href="simulador.html#h1/5">&#9654; Este paso en el simulador: H1 &middot; paso 5</a></li>
       <li><p>Al llegar a las cifras del a&#241;o el asistente muestra el aviso y no deja seguir.</p>
         <figure class="cap" data-cap="h1-04">
           <ul class="leg">
             <li data-n="1">Aviso RN-PT-01: par&#225;metros sin aprobar.</li>
           </ul>
-        </figure><a class="st-sim" href="simulador.html#h1/4">&#9654; Este paso en el simulador: H1 &middot; paso 4</a></li>
+        </figure><a class="st-sim" href="simulador.html#h1/6">&#9654; Este paso en el simulador: H1 &middot; paso 6</a></li>
     </ol>
   </article>
 
@@ -286,7 +301,7 @@
     <div class="cu-head"><span class="cu-id">CU-05</span><div><h3>Calcular el vencimiento por &#250;ltimo d&#237;gito del NIT</h3>
       <div class="cu-meta"><span class="pill gray">Sistema</span><span class="pill blue">Firma</span><span class="pill ok">MAQUETA</span><span class="pill gray">Ficha A05</span></div></div></div>
     <div class="cu-goal"><b>Resultado esperado:</b> NIT terminado en 4, AG 2025: 14/09/2026; pa&#237;s por pa&#237;s: 15/12/2026.</div>
-    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#t1/11">Temporada &middot; paso 11</a> <a href="simulador.html#h1/7">H1 &middot; paso 7</a><span class="cu-cas">Casos autom&aacute;ticos: <a class="vk ok" href="simulador.html#cB03/1" title="B03 &#183; Vencimiento por &#250;ltimo d&#237;gito del NIT">B03 &#10003;</a></span></div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#t1/11">Temporada &middot; paso 11</a> <a href="simulador.html#h1/9">H1 &middot; paso 9</a><span class="cu-cas">Casos autom&aacute;ticos: <a class="vk ok" href="simulador.html#cB03/1" title="B03 &#183; Vencimiento por &#250;ltimo d&#237;gito del NIT">B03 &#10003;</a></span></div>
     <ol class="steps">
       <li><p>En <span class="k">Calendario</span> vea el mes con cada vencimiento y disparo, y la tabla de plazos por &#250;ltimo d&#237;gito del NIT (d&#237;gito 1 = 7.&#186; d&#237;a h&#225;bil de septiembre ... d&#237;gito 0 = 16.&#186;).</p>
         <figure class="cap" data-cap="h1-07">
@@ -294,7 +309,7 @@
             <li data-n="1">Calendario del mes con vencimientos y disparos.</li>
             <li data-n="2">Plazos por &#250;ltimo d&#237;gito del NIT y del pa&#237;s por pa&#237;s.</li>
           </ul>
-        </figure><a class="st-sim" href="simulador.html#h1/7">&#9654; Este paso en el simulador: H1 &middot; paso 7</a></li>
+        </figure><a class="st-sim" href="simulador.html#h1/9">&#9654; Este paso en el simulador: H1 &middot; paso 9</a></li>
     </ol>
   </article>
 
@@ -1731,20 +1746,20 @@
   <p class="lead">El simulador prueba el manual de punta a punta de tres formas. La <b>temporada completa</b> lleva un solo encargo nuevo, sin reinicios, desde los par&aacute;metros aprobados hasta Presentado, pasando por todos los roles y por los errores que el sistema debe atajar. Las <b>historias de usuario</b> recorren cada tramo con los encargos de ejemplo. Los <b>casos autom&aacute;ticos</b> ejecutan cada caso de la maqueta paso a paso y terminan con su veredicto (CUMPLE o NO CUMPLE) contra el resultado esperado.</p>
   <div class="stats">
     <div class="stat"><b>114</b><span>pasos de la temporada completa (un encargo, todos los roles)</span></div>
-    <div class="stat"><b>144</b><span>pasos en 12 historias de usuario</span></div>
-    <div class="stat ok"><b>55/55</b><span>casos autom&aacute;ticos que cumplen (290 pasos con veredicto)</span></div>
-    <div class="stat ok"><b>146/146</b><span>pasos del manual con su paso en el simulador</span></div>
+    <div class="stat"><b>146</b><span>pasos en 12 historias de usuario</span></div>
+    <div class="stat ok"><b>56/56</b><span>casos autom&aacute;ticos que cumplen (301 pasos con veredicto)</span></div>
+    <div class="stat ok"><b>148/148</b><span>pasos del manual con su paso en el simulador</span></div>
   </div>
   <h3 style="margin-top:18px">Por caso de uso</h3>
   <p class="foot" style="border:0;padding:0;margin:0 0 8px">Cada paso escrito en el manual lleva el enlace a su paso en el simulador. &laquo;Cubierto&raquo; = todos los pasos del manual tienen su pantalla en el simulador, el caso de uso aparece en la temporada, en una historia o en un caso autom&aacute;tico, y sus casos autom&aacute;ticos cumplen.</p>
   <table class="mx">
     <thead><tr><th>CU</th><th>Caso de uso</th><th>Pasos del manual en el simulador</th><th>Temporada completa</th><th>Historias</th><th>Casos autom&aacute;ticos</th><th>Cobertura</th></tr></thead>
     <tbody>
-      <tr><td><a href="#cu-01">01</a></td><td>Cargar los par&#225;metros del a&#241;o con su fuente</td><td>1 de 1</td><td>&mdash;</td><td><a href="simulador.html#h1/1">H1 &middot; paso 1</a></td><td><a class="vk ok" href="simulador.html#cA03/1" title="A03 &#183; Aprobar par&#225;metros AG 2026 con segregaci&#243;n">A03 &#10003;</a></td><td><span class="pill ok">Cubierto</span></td></tr>
-      <tr><td><a href="#cu-02">02</a></td><td>Aprobar los par&#225;metros del a&#241;o</td><td>3 de 3</td><td><a href="simulador.html#t1/1">Temporada &middot; paso 1</a></td><td><a href="simulador.html#h1/2">H1 &middot; paso 2 <small>(3 pasos)</small></a></td><td><a class="vk ok" href="simulador.html#cA03/1" title="A03 &#183; Aprobar par&#225;metros AG 2026 con segregaci&#243;n">A03 &#10003;</a></td><td><span class="pill ok">Cubierto</span></td></tr>
-      <tr><td><a href="#cu-03">03</a></td><td>Bloqueo por a&#241;o sin par&#225;metros aprobados (RN-PT-01)</td><td>2 de 2</td><td>&mdash;</td><td><a href="simulador.html#h1/3">H1 &middot; paso 3 <small>(2 pasos)</small></a></td><td><a class="vk ok" href="simulador.html#cA02/1" title="A02 &#183; Bloqueo por par&#225;metros del a&#241;o sin aprobar (RN-PT-01)">A02 &#10003;</a></td><td><span class="pill ok">Cubierto</span></td></tr>
+      <tr><td><a href="#cu-01">01</a></td><td>Cargar los par&#225;metros del a&#241;o con su fuente</td><td>3 de 3</td><td>&mdash;</td><td><a href="simulador.html#h1/1">H1 &middot; paso 1 <small>(3 pasos)</small></a></td><td><a class="vk ok" href="simulador.html#cA03/1" title="A03 &#183; Aprobar par&#225;metros AG 2026 con segregaci&#243;n">A03 &#10003;</a> <a class="vk ok" href="simulador.html#cA09/1" title="A09 &#183; Festivos, JNC y tarifas de sanci&#243;n por a&#241;o (E1)">A09 &#10003;</a></td><td><span class="pill ok">Cubierto</span></td></tr>
+      <tr><td><a href="#cu-02">02</a></td><td>Aprobar los par&#225;metros del a&#241;o</td><td>3 de 3</td><td><a href="simulador.html#t1/1">Temporada &middot; paso 1</a></td><td><a href="simulador.html#h1/4">H1 &middot; paso 4 <small>(3 pasos)</small></a></td><td><a class="vk ok" href="simulador.html#cA03/1" title="A03 &#183; Aprobar par&#225;metros AG 2026 con segregaci&#243;n">A03 &#10003;</a></td><td><span class="pill ok">Cubierto</span></td></tr>
+      <tr><td><a href="#cu-03">03</a></td><td>Bloqueo por a&#241;o sin par&#225;metros aprobados (RN-PT-01)</td><td>2 de 2</td><td>&mdash;</td><td><a href="simulador.html#h1/5">H1 &middot; paso 5 <small>(2 pasos)</small></a></td><td><a class="vk ok" href="simulador.html#cA02/1" title="A02 &#183; Bloqueo por par&#225;metros del a&#241;o sin aprobar (RN-PT-01)">A02 &#10003;</a></td><td><span class="pill ok">Cubierto</span></td></tr>
       <tr><td><a href="#cu-04">04</a></td><td>Calcular la sujeci&#243;n de una entidad</td><td>3 de 3</td><td><a href="simulador.html#t1/9">Temporada &middot; paso 9 <small>(2 pasos)</small></a></td><td><a href="simulador.html#h2/9">H2 &middot; paso 9 <small>(3 pasos)</small></a></td><td><a class="vk ok" href="simulador.html#cA01/1" title="A01 &#183; Crear un encargo para un cliente nuevo">A01 &#10003;</a> <a class="vk ok" href="simulador.html#cB01/1" title="B01 &#183; Una empresa peque&#241;a con operaci&#243;n JNC queda obligada a declarar">B01 &#10003;</a> <a class="vk ok" href="simulador.html#cB04/1" title="B04 &#183; Matriz colombiana grande: presenta el informe pa&#237;s por pa&#237;s">B04 &#10003;</a></td><td><span class="pill ok">Cubierto</span></td></tr>
-      <tr><td><a href="#cu-05">05</a></td><td>Calcular el vencimiento por &#250;ltimo d&#237;gito del NIT</td><td>1 de 1</td><td><a href="simulador.html#t1/11">Temporada &middot; paso 11</a></td><td><a href="simulador.html#h1/7">H1 &middot; paso 7</a></td><td><a class="vk ok" href="simulador.html#cB03/1" title="B03 &#183; Vencimiento por &#250;ltimo d&#237;gito del NIT">B03 &#10003;</a></td><td><span class="pill ok">Cubierto</span></td></tr>
+      <tr><td><a href="#cu-05">05</a></td><td>Calcular el vencimiento por &#250;ltimo d&#237;gito del NIT</td><td>1 de 1</td><td><a href="simulador.html#t1/11">Temporada &middot; paso 11</a></td><td><a href="simulador.html#h1/9">H1 &middot; paso 9</a></td><td><a class="vk ok" href="simulador.html#cB03/1" title="B03 &#183; Vencimiento por &#250;ltimo d&#237;gito del NIT">B03 &#10003;</a></td><td><span class="pill ok">Cubierto</span></td></tr>
       <tr><td><a href="#cu-06">06</a></td><td>Registrar el cliente con NIT y DV validado</td><td>3 de 3</td><td><a href="simulador.html#t1/4">Temporada &middot; paso 4 <small>(3 pasos)</small></a></td><td><a href="simulador.html#h2/5">H2 &middot; paso 5 <small>(3 pasos)</small></a></td><td><a class="vk ok" href="simulador.html#cA01/1" title="A01 &#183; Crear un encargo para un cliente nuevo">A01 &#10003;</a></td><td><span class="pill ok">Cubierto</span></td></tr>
       <tr><td><a href="#cu-07">07</a></td><td>Registrar vinculados del exterior, uno en jurisdicci&#243;n no cooperante</td><td>2 de 2</td><td><a href="simulador.html#t1/7">Temporada &middot; paso 7 <small>(2 pasos)</small></a></td><td><a href="simulador.html#h2/8">H2 &middot; paso 8</a></td><td><a class="vk ok" href="simulador.html#cA01/1" title="A01 &#183; Crear un encargo para un cliente nuevo">A01 &#10003;</a> <a class="vk ok" href="simulador.html#cB01/1" title="B01 &#183; Una empresa peque&#241;a con operaci&#243;n JNC queda obligada a declarar">B01 &#10003;</a></td><td><span class="pill ok">Cubierto</span></td></tr>
       <tr><td><a href="#cu-08">08</a></td><td>Crear el encargo</td><td>4 de 4</td><td><a href="simulador.html#t1/3">Temporada &middot; paso 3 <small>(3 pasos)</small></a></td><td><a href="simulador.html#h2/4">H2 &middot; paso 4 <small>(3 pasos)</small></a></td><td><a class="vk ok" href="simulador.html#cA01/1" title="A01 &#183; Crear un encargo para un cliente nuevo">A01 &#10003;</a> <a class="vk ok" href="simulador.html#cA06/1" title="A06 &#183; El encargo nuevo nace en Borrador con su &#225;rbol de secciones e insumos">A06 &#10003;</a></td><td><span class="pill ok">Cubierto</span></td></tr>
@@ -1826,6 +1841,7 @@
       <tr><td><a href="simulador.html#cA06/1">A06</a></td><td>Alta y configuraci&#243;n</td><td>El encargo nuevo nace en Borrador con su &#225;rbol de secciones e insumos</td><td>Encargo en Borrador, sin flujos disparados, con el &#225;rbol de la biblioteca vigente (provisional) y la lista de insumos que pide.</td><td>ENC-25-011 en Borrador &#183; 11 secciones Pendientes &#183; 0 tareas</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="simulador.html#cA07/1">A07</a></td><td>Alta y configuraci&#243;n</td><td>La socia activa el encargo: aviso sin cifras y tarjetas en el tablero</td><td>Biblioteca anclada (RN-PT-04), aviso al cliente sin cifras ni vinculados (RN-PT-96) y los flujos vencidos en el tablero.</td><td>Biblioteca v3 &#183; 3 tarjeta(s) &#183; aviso sin cifras: true</td><td>5</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="simulador.html#cA08/1">A08</a></td><td>Alta y configuraci&#243;n</td><td>Biblioteca v4: el subt&#237;tulo nuevo solo llega a los encargos nuevos</td><td>Los encargos activos siguen con la v3 (sin 2.9); el encargo nuevo trae el 2.9 (RN-PT-04).</td><td>Biblioteca v4 &#183; activo con 2.9: false &#183; nuevo con 2.9: true</td><td>6</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cA09/1">A09</a></td><td>Alta y configuraci&#243;n</td><td>Festivos, JNC y tarifas de sanci&#243;n por a&#241;o (E1)</td><td>Festivo de otro a&#241;o, festivo en fin de semana y JNC repetida se rechazan; metodolog&#237;a no aprueba; la socia aprueba y el AG 2026 usa el festivo (el vencimiento se corre un d&#237;a h&#225;bil), la JNC nueva y la tarifa nueva; el AG 2025 aprobado no cambia.</td><td>AG 2026 Aprobado por Sof&#237;a Socia &#183; 3 cambios &#183; vencimiento d&#237;gito 1: 09/09/2027 -> 10/09/2027 &#183; JNC nueva solo en 2026: true &#183; tarifa B1/mes 0,12 %</td><td>11</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="simulador.html#cC06/1">C06</a></td><td>Formularios del cliente</td><td>Brecha declarada: el documento no existe y se dice por qu&#233;</td><td>El campo queda como Brecha declarada, cuenta para enviar y la socia la ve al aprobar C-ARR.</td><td>F2 Enviado &#183; brecha: La compa&#241;&#237;a no tiene contratos escritos con este vinculado</td><td>5</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="simulador.html#cC07/1">C07</a></td><td>Formularios del cliente</td><td>Observaci&#243;n por campo: abierta, respondida y cerrada</td><td>La observaci&#243;n pasa Abierta, Respondida y Cerrada; el F2 queda Aceptado solo despu&#233;s de cerrarla.</td><td>Antes de cerrar: Enviado &#183; ahora Aceptado &#183; observaci&#243;n Cerrada</td><td>8</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="simulador.html#cC08/1">C08</a></td><td>Formularios del cliente</td><td>F2 por plantilla Excel: resumen de lo le&#237;do antes de confirmar</td><td>Antes de guardar ve vinculados, operaciones, totales y alertas; al confirmar queda en el expediente con RI-nn.</td><td>plantilla-F2-ENC-25-001-diligenciada.xlsx &#183; RI-03 &#183; 4 vinculados</td><td>5</td><td><span class="pill ok">CUMPLE</span></td></tr>
@@ -1861,7 +1877,7 @@ Casilla 86</td><td>3</td><td><span class="pill ok">CUMPLE</span></td></tr>
   <table class="mx">
     <thead><tr><th>CU</th><th>Caso</th><th>Ficha</th><th>Caso autom&aacute;tico</th><th>Perfil</th><th>Estado</th></tr></thead>
     <tbody>
-      <tr><td><a href="#cu-01">01</a></td><td>Cargar los par&#225;metros del a&#241;o con su fuente</td><td>A01</td><td>A03</td><td><span class="pill violet">Configuraci&#243;n</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
+      <tr><td><a href="#cu-01">01</a></td><td>Cargar los par&#225;metros del a&#241;o con su fuente</td><td>A01</td><td>A03, A09</td><td><span class="pill violet">Configuraci&#243;n</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
       <tr><td><a href="#cu-02">02</a></td><td>Aprobar los par&#225;metros del a&#241;o</td><td>A02</td><td>A03</td><td><span class="pill violet">Configuraci&#243;n</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
       <tr><td><a href="#cu-03">03</a></td><td>Bloqueo por a&#241;o sin par&#225;metros aprobados (RN-PT-01)</td><td>A03</td><td>A02</td><td><span class="pill blue">Firma</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
       <tr><td><a href="#cu-04">04</a></td><td>Calcular la sujeci&#243;n de una entidad</td><td>A04</td><td>A01, B01, B04</td><td><span class="pill blue">Firma</span></td><td><span class="pill ok">MAQUETA</span></td></tr>
@@ -1911,16 +1927,16 @@ Casilla 86</td><td>3</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="#cu-48">48</a></td><td>Programar los flujos y dejarlos correr</td><td>-</td><td>F01, F02</td><td><span class="pill blue">Firma</span></td><td><span class="pill violet">AMPLIADA</span></td></tr>
     </tbody>
   </table>
-  <p class="foot" style="border:0;margin-top:10px;padding:0">Totales: <b>33 MAQUETA / 15 AMPLIADA / 0 SOLO TEXTO</b>. Los 55 casos autom&aacute;ticos del simulador de la maqueta cumplen (55/55). Ning&uacute;n caso queda SOLO TEXTO.</p>
+  <p class="foot" style="border:0;margin-top:10px;padding:0">Totales: <b>33 MAQUETA / 15 AMPLIADA / 0 SOLO TEXTO</b>. Los 56 casos autom&aacute;ticos del simulador de la maqueta cumplen (55/55). Ning&uacute;n caso queda SOLO TEXTO.</p>
 </section>
 
 <section class="block" id="vacios">
   <h2>Decisiones y pendientes (E#)</h2>
-  <p class="lead">Los vac&iacute;os que ten&iacute;a el manual y c&oacute;mo quedaron. Lo resuelto en la maqueta sigue lo que dice la ficha 17 del vault; lo que no estaba en la ficha lo decidi&oacute; el usuario. Queda abierto uno.</p>
+  <p class="lead">Los vac&iacute;os que ten&iacute;a el manual y c&oacute;mo quedaron. Lo resuelto en la maqueta sigue lo que dice la ficha 17 del vault; lo que no estaba en la ficha lo decidi&oacute; el usuario. No queda ninguno abierto.</p>
   <table class="mx">
     <thead><tr><th>C&oacute;digo</th><th>Casos</th><th>Estado</th><th>Decisi&oacute;n o pendiente</th></tr></thead>
     <tbody>
-      <tr><td><b>E1</b></td><td>CU-01</td><td>Abierto</td><td>Festivos, lista JNC y tarifas de sanci&#243;n: &#191;se editan por a&#241;o en Par&#225;metros, con fuente y aprobaci&#243;n del socio? En la maqueta siguen fijos.</td></tr>
+      <tr><td><b>E1</b></td><td>CU-01</td><td>Decidido por el usuario</td><td>Festivos, lista JNC y tarifas de sanci&#243;n se editan por a&#241;o en Par&#225;metros, con su fuente, y los aprueba la socia (caso A09).</td></tr>
       <tr><td><b>E2</b></td><td>CU-09</td><td>Resuelto en la maqueta (ficha B04)</td><td>La activaci&#243;n es un paso aparte del socio; el aviso al cliente no lleva cifras, vinculados ni adjuntos (RN-PT-96).</td></tr>
       <tr><td><b>E3</b></td><td>CU-10</td><td>Resuelto en la maqueta (ficha B05)</td><td>Invitaci&#243;n de 72 h, c&#243;digo de doble factor y autorizaci&#243;n de datos (Ley 1581 de 2012) en el primer ingreso.</td></tr>
       <tr><td><b>E4</b></td><td>CU-11</td><td>Resuelto en la maqueta (ficha B06)</td><td>El administrador del cliente invita a colaboradores y externos y les asigna secciones; un externo exige vencimiento (RN-PT-98).</td></tr>

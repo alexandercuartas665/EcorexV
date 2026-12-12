@@ -4,7 +4,7 @@
 
 Maqueta: `maqueta/index.html` (abrir en el navegador; pestana **Simulador de casos**). Cada caso restaura el estado base, mueve la interfaz real con un cursor simulado y verifica el resultado esperado. Enlace directo a un caso: `index.html#caso=A01`.
 
-Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **55 de 55 cumplen**.
+Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **56 de 56 cumplen**.
 
 ## Indice
 
@@ -41,6 +41,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 | A06 | Alta y configuraci\xf3n | El encargo nuevo nace en Borrador con su \xe1rbol de secciones e insumos | T-GER | CUMPLE |
 | A07 | Alta y configuraci\xf3n | La socia activa el encargo: aviso sin cifras y tarjetas en el tablero | T-SOC | CUMPLE |
 | A08 | Alta y configuraci\xf3n | Biblioteca v4: el subt\xedtulo nuevo solo llega a los encargos nuevos | T-MET | CUMPLE |
+| A09 | Alta y configuraci\xf3n | Festivos, JNC y tarifas de sanci\xf3n por a\xf1o (E1) | T-MET | CUMPLE |
 | C06 | Formularios del cliente | Brecha declarada: el documento no existe y se dice por qu\xe9 | C-ADM | CUMPLE |
 | C07 | Formularios del cliente | Observaci\xf3n por campo: abierta, respondida y cerrada | T-GER | CUMPLE |
 | C08 | Formularios del cliente | F2 por plantilla Excel: resumen de lo le\xeddo antes de confirmar | C-ADM | CUMPLE |
@@ -568,6 +569,27 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 5. El gerente crea un encargo nuevo y abre su \xe1rbol
 
 **Resultado obtenido:** CUMPLE - Biblioteca v4 \xb7 activo con 2.9: false \xb7 nuevo con 2.9: true
+
+### A09 - Festivos, JNC y tarifas de sanci\xf3n por a\xf1o (E1)
+
+- **Actor:** Laura Metodolog\xeda (T-MET)
+- **Contexto:** Laura (metodolog\xeda) prepara el AG 2026 en Borrador: agrega un festivo de septiembre de 2027 (simulado), una jurisdicci\xf3n a la lista JNC y ajusta una tarifa de sanci\xf3n. El sistema rechaza lo que no cuadra y solo la socia aprueba.
+- **Esperado:** Festivo de otro a\xf1o, festivo en fin de semana y JNC repetida se rechazan; metodolog\xeda no aprueba; la socia aprueba y el AG 2026 usa el festivo (el vencimiento se corre un d\xeda h\xe1bil), la JNC nueva y la tarifa nueva; el AG 2025 aprobado no cambia.
+
+**Pasos:**
+
+1. Ir a Par\xe1metros del a\xf1o: AG 2026 en Borrador
+2. Agregar un festivo de 2026 al AG 2026: rechazado (sus festivos son de 2027)
+3. Agregar el s\xe1bado 04/09/2027: rechazado (fin de semana)
+4. Agregar el mi\xe9rcoles 01/09/2027 como festivo (simulado)
+5. Agregar "Jurisdicci\xf3n Demo" a la lista JNC
+6. Agregarla otra vez: rechazado (ya est\xe1)
+7. Ajustar la tarifa B1 por mes de 0,1 % a 0,12 % (simulado)
+8. Intentar aprobar como metodolog\xeda: bloqueado (segregaci\xf3n)
+9. Entrar como la socia y revisar los cambios del borrador
+10. Aprobar los par\xe1metros del AG 2026
+
+**Resultado obtenido:** CUMPLE - AG 2026 Aprobado por Sof\xeda Socia \xb7 3 cambios \xb7 vencimiento d\xedgito 1: 09/09/2027 -> 10/09/2027 \xb7 JNC nueva solo en 2026: true \xb7 tarifa B1/mes 0,12 %
 
 ## Formularios del cliente
 

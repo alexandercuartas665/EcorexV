@@ -4,11 +4,11 @@
 > completo en la maqueta; **AMPLIADA** = se agrego un control a la maqueta para cubrirlo; **SOLO TEXTO** = se describe
 > pero no se simula. Corrida del 12 dic 2026 sobre `maqueta/` (datos ficticios).
 
-**Totales: 33 MAQUETA / 15 AMPLIADA / 0 SOLO TEXTO** (de 48 casos). Simulador automatico de la maqueta: 55 de 55 cumplen. Ningun caso queda SOLO TEXTO.
+**Totales: 33 MAQUETA / 15 AMPLIADA / 0 SOLO TEXTO** (de 48 casos). Simulador automatico de la maqueta: 56 de 56 cumplen. Ningun caso queda SOLO TEXTO.
 
 | CU | Caso | Estado | Capturas | Nota |
 |---|---|---|---|---|
-| CU-01 | Cargar los parametros del ano con su fuente | MAQUETA | h1-01 | Los festivos, la lista de jurisdicciones no cooperantes y las tarifas de sancion estan fijos en la maqueta; no se editan desde esta pantalla (E1). |
+| CU-01 | Cargar los parametros del ano con su fuente | MAQUETA | h1-01, h1-01b, h1-01c | Decision E1 del usuario: festivos, lista JNC y tarifas de sancion son parametros del ano con su fuente; los aprueba la socia. Un ano aprobado ya no se edita. |
 | CU-02 | Aprobar los parametros del ano | MAQUETA | h1-02, h1-05, h1-06 |  |
 | CU-03 | Bloqueo por ano sin parametros aprobados (RN-PT-01) | MAQUETA | h1-03, h1-04 |  |
 | CU-04 | Calcular la sujecion de una entidad | MAQUETA | h2-09, h2-10, h2-11 |  |
@@ -59,11 +59,11 @@
 
 ## Cobertura del simulador por caso de uso
 
-Temporada completa: 114 pasos. Historias: 12 con 144 pasos. Casos automaticos: 55 de 55 cumplen (290 pasos con veredicto).
+Temporada completa: 114 pasos. Historias: 12 con 146 pasos. Casos automaticos: 56 de 56 cumplen (301 pasos con veredicto).
 
 | CU | Pasos del manual en el simulador | Temporada (pasos) | Historias | Casos automaticos |
 |---|---|---|---|---|
-| CU-01 | 1 de 1 | - | H1 | A03 CUMPLE |
+| CU-01 | 3 de 3 | - | H1 | A03 CUMPLE, A09 CUMPLE |
 | CU-02 | 3 de 3 | 1 | H1 | A03 CUMPLE |
 | CU-03 | 2 de 2 | - | H1 | A02 CUMPLE |
 | CU-04 | 3 de 3 | 2 | H2 | A01 CUMPLE, B01 CUMPLE, B04 CUMPLE |
@@ -147,6 +147,7 @@ Temporada completa: 114 pasos. Historias: 12 con 144 pasos. Casos automaticos: 5
 | A06 | Alta y configuracion | Encargo en Borrador, sin flujos disparados, con el arbol de la biblioteca vigente (provisional) y la lista de insumos que pide. | ENC-25-011 en Borrador - 11 secciones Pendientes - 0 tareas | 4 | CUMPLE |
 | A07 | Alta y configuracion | Biblioteca anclada (RN-PT-04), aviso al cliente sin cifras ni vinculados (RN-PT-96) y los flujos vencidos en el tablero. | Biblioteca v3 - 3 tarjeta(s) - aviso sin cifras: true | 5 | CUMPLE |
 | A08 | Alta y configuracion | Los encargos activos siguen con la v3 (sin 2.9); el encargo nuevo trae el 2.9 (RN-PT-04). | Biblioteca v4 - activo con 2.9: false - nuevo con 2.9: true | 6 | CUMPLE |
+| A09 | Alta y configuracion | Festivo de otro ano, festivo en fin de semana y JNC repetida se rechazan; metodologia no aprueba; la socia aprueba y el AG 2026 usa el festivo (el vencimiento se corre un dia habil), la JNC nueva y la tarifa nueva; el AG 2025 aprobado no cambia. | AG 2026 Aprobado por Sofia Socia - 3 cambios - vencimiento digito 1: 09/09/2027 -> 10/09/2027 - JNC nueva solo en 2026: true - tarifa B1/mes 0,12 % | 11 | CUMPLE |
 | C06 | Formularios del cliente | El campo queda como Brecha declarada, cuenta para enviar y la socia la ve al aprobar C-ARR. | F2 Enviado - brecha: La compania no tiene contratos escritos con este vinculado | 5 | CUMPLE |
 | C07 | Formularios del cliente | La observacion pasa Abierta, Respondida y Cerrada; el F2 queda Aceptado solo despues de cerrarla. | Antes de cerrar: Enviado - ahora Aceptado - observacion Cerrada | 8 | CUMPLE |
 | C08 | Formularios del cliente | Antes de guardar ve vinculados, operaciones, totales y alertas; al confirmar queda en el expediente con RI-nn. | plantilla-F2-ENC-25-001-diligenciada.xlsx - RI-03 - 4 vinculados | 5 | CUMPLE |
@@ -195,7 +196,7 @@ Casilla 86 | 3 | CUMPLE |
 
 | Codigo | Casos | Estado | Decision o pendiente |
 |---|---|---|---|
-| E1 | CU-01 | Abierto | Festivos, lista JNC y tarifas de sancion: se editan por ano en Parametros, con fuente y aprobacion del socio? En la maqueta siguen fijos. |
+| E1 | CU-01 | Decidido por el usuario | Festivos, lista JNC y tarifas de sancion se editan por ano en Parametros, con su fuente, y los aprueba la socia (caso A09). |
 | E2 | CU-09 | Resuelto en la maqueta (ficha B04) | La activacion es un paso aparte del socio; el aviso al cliente no lleva cifras, vinculados ni adjuntos (RN-PT-96). |
 | E3 | CU-10 | Resuelto en la maqueta (ficha B05) | Invitacion de 72 h, codigo de doble factor y autorizacion de datos (Ley 1581 de 2012) en el primer ingreso. |
 | E4 | CU-11 | Resuelto en la maqueta (ficha B06) | El administrador del cliente invita a colaboradores y externos y les asigna secciones; un externo exige vencimiento (RN-PT-98). |
@@ -214,4 +215,4 @@ Casilla 86 | 3 | CUMPLE |
 | E17 | CU-17 | Resuelto en la maqueta (ficha C03) | Carga de archivos grandes con antimalware, huella SHA-256 y detector de residuos en Excel (simulados). |
 | E18 | CU-40 | Decidido por el usuario | Solo Calidad (T-QA) cierra un hallazgo, y con evidencia de la correccion. |
 
-Lo resuelto en la maqueta sigue la ficha 17 del vault; E14 y E18 los decidio el usuario; E1 sigue abierto.
+Lo resuelto en la maqueta sigue la ficha 17 del vault; E1, E14 y E18 los decidio el usuario.

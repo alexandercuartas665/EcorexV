@@ -11,15 +11,15 @@ Hecho con el metodo del kit de manuales simulados, variante **"sin aplicacion"**
 | Archivo | Que es |
 |---|---|
 | `index.html` | Manual con 48 casos de uso (olas 0 a 7 de la ficha + casos propios de la maqueta), capturas con marcas numeradas, enlace de cada paso a su paso en el simulador, cobertura del simulador, matriz de resultados y decisiones E#. |
-| `simulador.html` | 68 simulaciones (548 pasos) reproducidas sobre las capturas: la temporada completa (T1, 114 pasos: un encargo nuevo de punta a punta, todos los roles, sin reinicios), 12 historias de usuario (H1-H12, 144 pasos) y los 55 casos automaticos de la maqueta paso a paso (290 pasos) con su veredicto CUMPLE / NO CUMPLE. Cursor, campos que se llenan y narracion. |
-| `capturas/*.html` | 555 pantallas de la maqueta congeladas (DOM serializado, sin scripts ni pestanas ocultas) a 1440x900. |
+| `simulador.html` | 69 simulaciones (561 pasos) reproducidas sobre las capturas: la temporada completa (T1, 114 pasos: un encargo nuevo de punta a punta, todos los roles, sin reinicios), 12 historias de usuario (H1-H12, 146 pasos) y los 56 casos automaticos de la maqueta paso a paso (301 pasos) con su veredicto CUMPLE / NO CUMPLE. Cursor, campos que se llenan y narracion. |
+| `capturas/*.html` | 568 pantallas de la maqueta congeladas (DOM serializado, sin scripts ni pestanas ocultas) a 1440x900. |
 | `capturas.js` | Tamano y marcas (x, y, w, h) de cada captura. |
 | `js/historias.js` | Temporada, historias y casos: pasos, captura, acciones (fill, pick, check, click, look), caso de uso del manual y, en los casos, esperado, obtenido y veredicto. |
 | `css/ecorex-pt.css` | CSS de la maqueta (ecorex.css + pt.css) que usan las capturas. |
 | `empaquetar.ps1` | Arma `Manual-PreciosTransferencia-ECOREX.zip` (no se versiona) que abre con doble clic. |
 
 Casos y resultados: `../CASOS-DE-USO.md` (banco) y `../RESULTADOS-CASOS.md` (estado MAQUETA / AMPLIADA; ninguno queda SOLO TEXTO;
-decisiones E1-E18, E1 abierto). Los 55 casos automaticos del simulador interno de la maqueta estan en `../CASOS-SIMULADOR-MAQUETA.md`.
+decisiones E1-E18, todas resueltas). Los 56 casos automaticos del simulador interno de la maqueta estan en `../CASOS-SIMULADOR-MAQUETA.md`.
 
 ## Como verlo
 

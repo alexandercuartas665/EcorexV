@@ -140,12 +140,69 @@
 
   /* ---------------- Parametros del ano (RF-ADM-04, RN-PT-01) ---------------- */
   var PCAMPOS = [['uvt', 'Valor UVT del a\u00f1o', 'uvt'], ['topePatrimonio', 'Tope patrimonio (UVT)', 'topes'], ['topeIngresos', 'Tope ingresos (UVT)', 'topes'], ['topeTipo', 'Tope por tipo de operaci\u00f3n (UVT)', 'topes'], ['topeJnc', 'Tope JNC por tipo (UVT)', 'topes'], ['diaInicio', 'D\u00eda h\u00e1bil inicial (d\u00edgito 1)', 'plazos'], ['version1125', 'Versi\u00f3n del formato 1125', 'formato']];
+
+  /* E1: festivos, JNC y tarifas por a\u00f1o, con fuente; se editan en Borrador y los aprueba la socia */
+  var TARF = [
+    ['B1', 'DI extempor\u00e1nea, hasta 5 d\u00edas h\u00e1biles', 'b1Corta', 'b1CortaTope', null],
+    ['B1', 'DI extempor\u00e1nea, m\u00e1s de 5 d\u00edas (por mes)', 'b1Larga', 'b1LargaTope', 'b1LargaTotal'],
+    ['A1', 'Documentaci\u00f3n extempor\u00e1nea, hasta 5 d\u00edas h\u00e1biles', 'a1Corta', 'a1CortaTope', null],
+    ['A1', 'Documentaci\u00f3n extempor\u00e1nea, m\u00e1s de 5 d\u00edas (por mes)', 'a1Larga', 'a1LargaTope', 'a1LargaTotal'],
+    ['B3', 'Omisi\u00f3n de informaci\u00f3n (operaciones bajo el tope)', 'b3', 'b3TopeMenor', null],
+    ['B3', 'Omisi\u00f3n de informaci\u00f3n (operaciones sobre el tope)', null, 'b3TopeMayor', null],
+    ['B3', 'Omisi\u00f3n de informaci\u00f3n con JNC', 'b3Jnc', 'b3TopeJnc', null],
+    ['B5', 'No presentar la DI (tras emplazamiento)', 'b5', 'b5Tope', null]];
+  var TARN = { b1Corta: 'B1 hasta 5 d\u00edas (%)', b1CortaTope: 'B1 hasta 5 d\u00edas (tope UVT)', b1Larga: 'B1 por mes (%)', b1LargaTope: 'B1 tope mensual (UVT)', b1LargaTotal: 'B1 tope total (UVT)', a1Corta: 'A1 hasta 5 d\u00edas (%)', a1CortaTope: 'A1 hasta 5 d\u00edas (tope UVT)', a1Larga: 'A1 por mes (%)', a1LargaTope: 'A1 tope mensual (UVT)', a1LargaTotal: 'A1 tope total (UVT)', b3: 'B3 (%)', b3Jnc: 'B3 con JNC (%)', b3TopeMenor: 'B3 tope bajo (UVT)', b3TopeMayor: 'B3 tope alto (UVT)', b3TopeJnc: 'B3 tope JNC (UVT)', b5: 'B5 (%)', b5Tope: 'B5 tope (UVT)' };
+  function nfmt(v) { return String(v).replace('.', ','); }
+  function tarCell(ag, p, k, ed) { if (!k) { return '<td class="ro">&mdash;</td>'; } return '<td>' + (ed ? '<input class="in" style="width:86px" data-on="change:parTar" data-ag="' + ag + '" data-k="' + k + '" value="' + nfmt(p.tarifas[k]) + '">' : '<b>' + nfmt(p.tarifas[k]) + '</b>') + '</td>'; }
+  function parE1(ag, p, ed) {
+    var x = '<div class="par-e1" style="margin-top:12px">';
+    x += '<div class="sec-h" style="margin-top:6px"><h5 style="font-size:13px">Festivos de ' + p.festAnio + ' (a\u00f1o de los vencimientos) &middot; ' + p.festivos.length + '</h5></div>';
+    x += '<div id="par-fest-' + ag + '" style="display:flex;flex-wrap:wrap;gap:5px">' + p.festivos.slice().sort().map(function (f) { return '<span class="pill" style="background:var(--surface-2,#F3F4F6)">' + M.fd(M.parse ? M.parse(f) : new Date(f + 'T00:00:00')).slice(0, 5) + (ed ? ' <a href="javascript:void 0" data-act="parRm" data-ag="' + ag + '" data-k="festivos" data-v="' + f + '" title="Quitar">&times;</a>' : '') + '</span>'; }).join('') + '</div>';
+    if (ed) { x += '<div style="display:flex;gap:6px;margin-top:6px"><input class="in" type="date" id="par-fest-new-' + ag + '" style="width:160px"><button class="btn btn-sm" data-act="parAdd" data-ag="' + ag + '" data-k="festivos" id="par-fest-add-' + ag + '">' + I('plus') + 'Agregar festivo</button></div>'; }
+    x += '<div class="src-box">' + h(p.fuentes.festivos) + '</div>';
+    x += '<div class="sec-h" style="margin-top:10px"><h5 style="font-size:13px">Jurisdicciones no cooperantes (JNC) &middot; ' + p.jnc.length + '</h5></div>';
+    x += '<div id="par-jnc-' + ag + '" style="display:flex;flex-wrap:wrap;gap:5px;max-height:96px;overflow:auto">' + p.jnc.map(function (j) { return '<span class="pill" style="background:var(--surface-2,#F3F4F6)">' + h(j) + (ed ? ' <a href="javascript:void 0" data-act="parRm" data-ag="' + ag + '" data-k="jnc" data-v="' + h(j) + '" title="Quitar">&times;</a>' : '') + '</span>'; }).join('') + '</div>';
+    if (ed) { x += '<div style="display:flex;gap:6px;margin-top:6px"><input class="in" id="par-jnc-new-' + ag + '" placeholder="Jurisdicci\u00f3n a agregar" style="width:220px"><button class="btn btn-sm" data-act="parAdd" data-ag="' + ag + '" data-k="jnc" id="par-jnc-add-' + ag + '">' + I('plus') + 'Agregar a la lista</button></div>'; }
+    x += '<div class="src-box">' + h(p.fuentes.jnc) + '</div>';
+    x += '<div class="sec-h" style="margin-top:10px"><h5 style="font-size:13px">Tarifas de sanci\u00f3n</h5></div>';
+    x += '<table class="dt" id="par-tar-' + ag + '"><thead><tr><th>Conducta</th><th>Tarifa %</th><th>Tope UVT</th><th>Tope total UVT</th></tr></thead><tbody>' + TARF.map(function (r) { return '<tr><td class="ro"><b>' + r[0] + '</b> ' + r[1] + '</td>' + (r[2] ? tarCell(ag, p, r[2], ed) : '<td class="ro">igual</td>') + tarCell(ag, p, r[3], ed) + tarCell(ag, p, r[4], ed) + '</tr>'; }).join('') + '</tbody></table>';
+    x += '<div class="src-box">' + h(p.fuentes.tarifas) + '</div>';
+    if (p.cambios.length) { x += '<div id="par-cambios-' + ag + '" style="margin-top:8px;font-size:12px"><b>Cambios ' + (ed ? 'del borrador' : 'aprobados') + '</b><ul style="margin:4px 0 0 16px">' + p.cambios.slice(0, 5).map(function (c) { return '<li>' + h(c.txt) + ' <span class="muted">(' + h(c.por) + ', ' + h(M.fd(new Date(c.t + 'T00:00:00'))) + ')</span></li>'; }).join('') + '</ul></div>'; }
+    return x + '</div>';
+  }
+  function cambio(p, txt) { p.editadoPor = M.ME.id; p.cambios = p.cambios || []; p.cambios.unshift({ t: M.iso(M.TODAY), por: M.ME.nombre, txt: txt }); M.persist(); M.renderParams(); M.toast(txt + ' (queda en borrador hasta que la socia apruebe)'); }
+  function editable(p) { if (p.estado === 'Aprobado') { M.toast('El AG ' + p.ag + ' ya est\u00e1 aprobado: sus par\u00e1metros no se editan'); return false; } if (M.ME.cara === 'cliente') { M.toast('El cliente no edita par\u00e1metros'); return false; } return true; }
+  ON.parTar = function (el) {
+    var p = M.PARAMS[el.getAttribute('data-ag')], k = el.getAttribute('data-k'), raw = String(el.value).trim(), v = Number(raw.indexOf(',') >= 0 ? raw.replace(/\./g, '').replace(',', '.') : raw);
+    if (!editable(p)) { M.renderParams(); return false; }
+    if (!(v > 0)) { M.toast('Valor inv\u00e1lido para ' + TARN[k] + ': debe ser un n\u00famero mayor que cero'); M.renderParams(); return false; }
+    var a = p.tarifas[k]; if (a === v) { return false; } p.tarifas[k] = v; cambio(p, 'Tarifa ' + TARN[k] + ': ' + nfmt(a) + ' -> ' + nfmt(v)); return true;
+  };
+  ACT.parAdd = function (el) {
+    var ag = el.getAttribute('data-ag'), k = el.getAttribute('data-k'), p = M.PARAMS[ag];
+    if (!editable(p)) { return false; }
+    var inp = M.$('#par-' + (k === 'festivos' ? 'fest' : 'jnc') + '-new-' + ag), v = String(inp ? inp.value : '').trim();
+    if (!v) { M.toast(k === 'festivos' ? 'Escoja la fecha del festivo' : 'Escriba la jurisdicci\u00f3n'); return false; }
+    if (k === 'festivos') {
+      if (+v.slice(0, 4) !== p.festAnio) { M.toast('Rechazado: los festivos del AG ' + ag + ' son del a\u00f1o ' + p.festAnio + ', cuando vencen sus obligaciones'); return false; }
+      if (p.festivos.indexOf(v) >= 0) { M.toast('Ese festivo ya est\u00e1 en la lista'); return false; }
+      var d = new Date(v + 'T00:00:00'); if (d.getDay() === 0 || d.getDay() === 6) { M.toast('Rechazado: ' + M.fd(d) + ' es fin de semana; no cambia los d\u00edas h\u00e1biles'); return false; }
+      p.festivos.push(v); p.festivos.sort(); cambio(p, 'Festivo agregado: ' + M.fd(d)); return true;
+    }
+    if (p.jnc.some(function (j) { return j.toLowerCase() === v.toLowerCase(); })) { M.toast('Rechazado: ' + v + ' ya est\u00e1 en la lista JNC del AG ' + ag); return false; }
+    p.jnc.push(v); cambio(p, 'JNC agregada: ' + v); return true;
+  };
+  ACT.parRm = function (el) {
+    var ag = el.getAttribute('data-ag'), k = el.getAttribute('data-k'), v = el.getAttribute('data-v'), p = M.PARAMS[ag];
+    if (!editable(p)) { return false; }
+    p[k] = p[k].filter(function (x) { return x !== v; }); cambio(p, (k === 'festivos' ? 'Festivo quitado: ' + M.fd(new Date(v + 'T00:00:00')) : 'JNC quitada: ' + v)); return true;
+  };
   M.renderParams = function () {
     var html = '<div class="note blue" style="margin-bottom:12px">' + I('lock') + '<div>Todas las cifras legales son <b>par\u00e1metros del a\u00f1o con su fuente</b>. Un a\u00f1o en <b>Borrador</b> no permite calcular obligaciones (RN-PT-01). La responsable de metodolog\u00eda propone y el socio aprueba; quien edit\u00f3 no aprueba.</div></div><div class="sec-grid">';
     [2025, 2026].forEach(function (ag) {
       var p = M.PARAMS[ag], ed = p.estado !== 'Aprobado';
       html += '<div class="sec" data-ag="' + ag + '"><div class="sec-h">' + I('settings') + '<h5>A\u00f1o gravable ' + ag + '</h5><span class="sp"></span><span class="pill ' + (ed ? 't-amber' : 't-green') + '" id="par-est-' + ag + '">' + p.estado + '</span></div>';
-      html += '<table class="dt"><tbody>' + PCAMPOS.map(function (c) { return '<tr><td class="ro" style="width:45%">' + c[1] + '</td><td>' + (ed ? '<input class="in" data-on="change:param" data-ag="' + ag + '" data-k="' + c[0] + '" value="' + h(p[c[0]]) + '">' : '<b>' + h(typeof p[c[0]] === 'number' ? M.num(p[c[0]]) : p[c[0]]) + '</b>') + '<div class="src-box">' + h(p.fuentes[c[2]]) + '</div></td></tr>'; }).join('') + '</tbody></table>';
+      html += '<table class="dt"><tbody>' + PCAMPOS.map(function (c) { return '<tr><td class="ro" style="width:45%">' + c[1] + '</td><td>' + (ed ? '<input class="in" data-on="change:param" data-ag="' + ag + '" data-k="' + c[0] + '" value="' + h(p[c[0]]) + '">' : '<b>' + h(typeof p[c[0]] === 'number' ? M.num(p[c[0]]) : p[c[0]]) + '</b>') + '<div class="src-box">' + h(p.fuentes[c[2]]) + '</div></td></tr>'; }).join('') + '</tbody></table>' + parE1(ag, p, ed);
       html += '<div style="display:flex;gap:8px;margin-top:10px;align-items:center">' + (ed ? '<span class="muted" style="font-size:12px">' + (p.editadoPor ? 'Editado por ' + h(M.user(p.editadoPor).nombre) : 'Sin cambios') + '</span><span style="flex:1"></span><button class="btn btn-primary btn-sm" data-act="aprobarParams" data-ag="' + ag + '" id="par-apr-' + ag + '">' + I('check') + 'Aprobar par\u00e1metros</button>' : '<span class="muted" style="font-size:12px">Aprobado por ' + h(p.aprobadoPor) + ' el ' + h(p.aprobadoEl) + '</span>') + '</div></div>';
     });
     html += '</div>';
@@ -156,7 +213,7 @@
     var ag = el.getAttribute('data-ag'), p = M.PARAMS[ag];
     if (M.ME.rol !== 'T-SOC') { M.toast('Solo el socio (T-SOC) aprueba los par\u00e1metros. Usuario actual: ' + M.ME.rolTxt); return false; }
     if (p.editadoPor === M.ME.id) { M.toast('Segregaci\u00f3n: quien edit\u00f3 los par\u00e1metros no puede aprobarlos'); return false; }
-    p.estado = 'Aprobado'; p.aprobadoPor = M.ME.nombre; p.aprobadoEl = M.iso(M.TODAY); M.persist(); M.renderParams(); M.toast('Par\u00e1metros AG ' + ag + ' aprobados: ya se pueden calcular obligaciones');
+    p.estado = 'Aprobado'; p.aprobadoPor = M.ME.nombre; p.aprobadoEl = M.iso(M.TODAY); M.persist(); M.renderParams(); M.toast('Par\u00e1metros AG ' + ag + ' aprobados' + (p.cambios.length ? ' con ' + p.cambios.length + ' cambio(s) de festivos, JNC o tarifas' : '') + ': ya se pueden calcular obligaciones');
     return true;
   };
 })();

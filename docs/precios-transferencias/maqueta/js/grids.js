@@ -20,7 +20,7 @@
   function cli(e) { return M.cliente(e.clienteId); }
   function opsTotal(e) { return (e.operaciones || []).reduce(function (a, o) { return a + (o.monto || 0); }, 0); }
   M.opsTotal = opsTotal;
-  function hasJnc(e) { return (e.vinculados || []).some(function (v) { return L.isJnc(v.pais); }); }
+  function hasJnc(e) { return (e.vinculados || []).some(function (v) { return L.isJnc(v.pais, e.ag); }); }
   function bucket(d) { if (!d) { return 'Sin fecha'; } var n = M.diffDays(d, M.TODAY); return n < 0 ? 'Vencido' : n <= 30 ? 'Pr\u00f3ximos 30 d\u00edas' : n <= 60 ? '31 a 60 d\u00edas' : 'M\u00e1s adelante'; }
   var BUCKETS = ['Vencido', 'Pr\u00f3ximos 30 d\u00edas', '31 a 60 d\u00edas', 'M\u00e1s adelante', 'Sin fecha'];
 

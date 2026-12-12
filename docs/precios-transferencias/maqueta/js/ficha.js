@@ -186,7 +186,7 @@
     var html = '<div class="form-head"><h5 style="margin:0;font-size:14px">Vinculados del encargo</h5><span class="sp"></span><button class="btn btn-sm btn-primary" data-act="addVinc">' + I('plus') + 'Vinculado</button></div>';
     html += '<table class="dt mtx"><thead><tr><th>Nombre</th><th>Pa\u00eds</th><th>Tipo de vinculaci\u00f3n</th><th>Tax ID</th><th>Ciudad</th><th>Alertas</th><th></th></tr></thead><tbody>';
     e.vinculados.forEach(function (v) {
-      var jnc = L.isJnc(v.pais), paises = L.PAISES.indexOf(v.pais) < 0 ? L.PAISES.concat([v.pais]) : L.PAISES;
+      var jnc = L.isJnc(v.pais, F.e.ag), paises = L.PAISES.indexOf(v.pais) < 0 ? L.PAISES.concat([v.pais]) : L.PAISES;
       html += '<tr data-vid="' + v.id + '"><td><input class="in" value="' + h(v.nombre) + '" data-on="change:vinc" data-f="nombre"></td><td><select class="in" data-on="change:vinc" data-f="pais">' + paises.map(function (p) { return '<option ' + (p === v.pais ? 'selected' : '') + '>' + h(p) + '</option>'; }).join('') + '</select></td>';
       html += '<td><select class="in" data-on="change:vinc" data-f="tipoVinc">' + Object.keys(L.VINC).map(function (k) { return '<option value="' + k + '" ' + (+k === +v.tipoVinc ? 'selected' : '') + '>' + k + ' \u00b7 ' + L.VINC[k] + '</option>'; }).join('') + '</select></td>';
       html += '<td class="' + (v.taxId ? '' : 'cell-bad') + '"><input class="in" value="' + h(v.taxId) + '" placeholder="Obligatorio" data-on="change:vinc" data-f="taxId"></td><td><input class="in" value="' + h(v.ciudad) + '" data-on="change:vinc" data-f="ciudad"></td>';
@@ -195,7 +195,7 @@
     html += '</tbody></table><div class="note" style="margin-top:10px">' + I('alert') + '<div>Al elegir un pa\u00eds de la lista de <b>jurisdicciones no cooperantes</b> (DUR 1.2.2.5.1) el vinculado se marca JNC: sus operaciones cuentan contra el tope de 10.000 UVT y obligan a declarar aunque no se superen los topes de tama\u00f1o (ET 260-7).</div></div>';
     return html;
   }
-  ON.vinc = function (el) { var v = F.e.vinculados.filter(function (x) { return x.id === el.closest('tr').getAttribute('data-vid'); })[0]; var f = el.getAttribute('data-f'); v[f] = f === 'tipoVinc' ? +el.value : el.value; M.log(F.e, 'Vinculado ' + v.nombre + ': ' + f + ' = ' + el.value); M.refreshFicha(); if (f === 'pais' && L.isJnc(el.value)) { M.toast(el.value + ' es jurisdicci\u00f3n no cooperante: operaciones marcadas JNC'); } };
+  ON.vinc = function (el) { var v = F.e.vinculados.filter(function (x) { return x.id === el.closest('tr').getAttribute('data-vid'); })[0]; var f = el.getAttribute('data-f'); v[f] = f === 'tipoVinc' ? +el.value : el.value; M.log(F.e, 'Vinculado ' + v.nombre + ': ' + f + ' = ' + el.value); M.refreshFicha(); if (f === 'pais' && L.isJnc(el.value, F.e.ag)) { M.toast(el.value + ' es jurisdicci\u00f3n no cooperante: operaciones marcadas JNC'); } };
   ACT.addVinc = function () { F.e.vinculados.push({ id: M.uid('v'), nombre: 'Nuevo vinculado', pais: 'Estados Unidos', tipoVinc: 5, taxId: '', ciudad: '' }); M.refreshFicha(); };
   ACT.rmVinc = function (el) { var id = el.getAttribute('data-id'); if (F.e.operaciones.some(function (o) { return o.vinculadoId === id; })) { M.toast('No se puede quitar: tiene operaciones en la matriz'); return; } F.e.vinculados = F.e.vinculados.filter(function (v) { return v.id !== id; }); M.refreshFicha(); };
 
@@ -211,7 +211,7 @@
       var cls = function (col) { var s = byCell[col + r]; return s === 'A' ? 'cell-bad' : s ? 'cell-warn' : ''; };
       var pres = L.esPrestamo(o.tipo);
       html += '<tr data-oid="' + o.id + '"><td class="ro muted">' + r + '</td><td class="' + cls('B') + '"><select class="in" data-on="change:op" data-f="tipo">' + Object.keys(L.TIPOS).map(function (k) { return '<option value="' + k + '" ' + (k === o.tipo ? 'selected' : '') + '>' + h(L.tipoTxt(k)) + ' (' + L.TIPOS[k][1] + ')</option>'; }).join('') + '</select></td>';
-      html += '<td class="' + cls('C') + '"><select class="in" data-on="change:op" data-f="vinculadoId">' + e.vinculados.map(function (v) { return '<option value="' + v.id + '" ' + (v.id === o.vinculadoId ? 'selected' : '') + '>' + h(v.nombre) + (L.isJnc(v.pais) ? ' (JNC)' : '') + '</option>'; }).join('') + '</select></td>';
+      html += '<td class="' + cls('C') + '"><select class="in" data-on="change:op" data-f="vinculadoId">' + e.vinculados.map(function (v) { return '<option value="' + v.id + '" ' + (v.id === o.vinculadoId ? 'selected' : '') + '>' + h(v.nombre) + (L.isJnc(v.pais, F.e.ag) ? ' (JNC)' : '') + '</option>'; }).join('') + '</select></td>';
       html += '<td class="' + cls('D') + '"><input class="in" value="' + (o.monto || '') + '" data-on="change:op" data-f="monto" style="text-align:right"></td>';
       html += '<td class="' + cls('E') + '">' + (pres ? '<input class="in" value="' + (o.principal || '') + '" data-on="change:op" data-f="principal" style="text-align:right">' : '<span class="muted">\u2014</span>') + '</td>';
       html += '<td class="' + cls('F') + '">' + (pres ? '<input class="in" value="' + (o.tasa == null ? '' : o.tasa) + '" data-on="change:op" data-f="tasa" style="text-align:right">' : '<span class="muted">\u2014</span>') + '</td>';
@@ -322,7 +322,7 @@
   function tSanc(e) {
     var s = F.sanc, base = s.conducta === 'B3' ? Math.round(M.opsTotal(e) * 0.2) : M.opsTotal(e);
     var pres = s.unidad === 'habiles' ? L.sumarHabiles(e.vence, s.dias) : M.addDays(e.vence, s.dias);
-    var r = L.sancion({ conducta: s.conducta, base: base, vence: e.vence, presenta: pres, jnc: (e.vinculados || []).some(function (v) { return L.isJnc(v.pais); }), opsTotal: M.opsTotal(e), ag: e.ag, reduccion: s.reduccion });
+    var r = L.sancion({ conducta: s.conducta, base: base, vence: e.vence, presenta: pres, jnc: (e.vinculados || []).some(function (v) { return L.isJnc(v.pais, F.e.ag); }), opsTotal: M.opsTotal(e), ag: e.ag, reduccion: s.reduccion });
     var html = '<div class="note blue" style="margin-bottom:12px">' + I('alert') + '<div>Calculadora de <b>exposici\u00f3n</b> (no es una liquidaci\u00f3n oficial). Tarifas y topes de ET 260-11 como par\u00e1metros; marca [Verificar] donde la norma cambia.</div></div>';
     html += '<div class="fx"><div class="fld w3"><label>Conducta</label><select class="in" id="sanc-conducta" data-on="change:sanc" data-f="conducta">' + Object.keys(L.CONDUCTAS).map(function (k) { return '<option value="' + k + '" ' + (k === s.conducta ? 'selected' : '') + '>' + k + ' \u00b7 ' + L.CONDUCTAS[k].txt + '</option>'; }).join('') + '</select></div>';
     if (s.conducta === 'B1' || s.conducta === 'A1') { html += '<div class="fld"><label>D\u00edas de retraso</label><input class="in" id="sanc-dias" type="number" value="' + s.dias + '" data-on="change:sanc" data-f="dias"></div><div class="fld"><label>Contados en</label><select class="in" id="sanc-unidad" data-on="change:sanc" data-f="unidad"><option value="calendario" ' + (s.unidad !== 'habiles' ? 'selected' : '') + '>D\u00edas calendario</option><option value="habiles" ' + (s.unidad === 'habiles' ? 'selected' : '') + '>D\u00edas h\u00e1biles</option></select></div>'; }

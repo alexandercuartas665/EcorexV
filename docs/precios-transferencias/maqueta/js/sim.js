@@ -344,6 +344,26 @@
     ],
     check: function () { var a = M.docNodos(M.enc('enc-3')).some(function (n) { return n.c === '2.9'; }), b = M.docNodos(M.lastCreated).some(function (n) { return n.c === '2.9'; }); return [M.BIB.version === 4 && !a && b, 'Biblioteca v' + M.BIB.version + ' \u00b7 activo con 2.9: ' + a + ' \u00b7 nuevo con 2.9: ' + b]; } });
 
+  caso({ id: 'A09', g: 'Alta y configuraci\u00f3n', t: 'Festivos, JNC y tarifas de sanci\u00f3n por a\u00f1o (E1)', actor: 'u-met', d: 'Laura (metodolog\u00eda) prepara el AG 2026 en Borrador: agrega un festivo de septiembre de 2027 (simulado), una jurisdicci\u00f3n a la lista JNC y ajusta una tarifa de sanci\u00f3n. El sistema rechaza lo que no cuadra y solo la socia aprueba.', esperado: 'Festivo de otro a\u00f1o, festivo en fin de semana y JNC repetida se rechazan; metodolog\u00eda no aprueba; la socia aprueba y el AG 2026 usa el festivo (el vencimiento se corre un d\u00eda h\u00e1bil), la JNC nueva y la tarifa nueva; el AG 2025 aprobado no cambia.',
+    pre: function () { M.__vA09 = L.vencimiento('999000011', 2026).fecha; },
+    pasos: [
+      ['Ir a Par\u00e1metros del a\u00f1o: AG 2026 en Borrador', '#par-fest-2026', function () { X.go('params'); }],
+      ['Agregar un festivo de 2026 al AG 2026: rechazado (sus festivos son de 2027)', '#par-fest-add-2026', function () { X.set('#par-fest-new-2026', '2026-12-31', 'input'); X.click('#par-fest-add-2026'); }],
+      ['Agregar el s\u00e1bado 04/09/2027: rechazado (fin de semana)', '#par-fest-add-2026', function () { X.set('#par-fest-new-2026', '2027-09-04', 'input'); X.click('#par-fest-add-2026'); }],
+      ['Agregar el mi\u00e9rcoles 01/09/2027 como festivo (simulado)', '#par-fest-2026', function () { X.set('#par-fest-new-2026', '2027-09-01', 'input'); X.click('#par-fest-add-2026'); }],
+      ['Agregar \u00abJurisdicci\u00f3n Demo\u00bb a la lista JNC', '#par-jnc-2026', function () { X.set('#par-jnc-new-2026', 'Jurisdicci\u00f3n Demo', 'input'); X.click('#par-jnc-add-2026'); }],
+      ['Agregarla otra vez: rechazado (ya est\u00e1)', '#par-jnc-add-2026', function () { X.set('#par-jnc-new-2026', 'jurisdicci\u00f3n demo', 'input'); X.click('#par-jnc-add-2026'); }],
+      ['Ajustar la tarifa B1 por mes de 0,1 % a 0,12 % (simulado)', '[data-on="change:parTar"][data-ag="2026"][data-k="b1Larga"]', function () { X.set('[data-on="change:parTar"][data-ag="2026"][data-k="b1Larga"]', '0,12', 'change'); }],
+      ['Intentar aprobar como metodolog\u00eda: bloqueado (segregaci\u00f3n)', '#par-apr-2026', function () { X.click('#par-apr-2026'); }],
+      ['Entrar como la socia y revisar los cambios del borrador', '#par-cambios-2026', function () { X.user('u-soc'); X.go('params'); }],
+      ['Aprobar los par\u00e1metros del AG 2026', '#par-apr-2026', function () { X.click('#par-apr-2026'); }]
+    ],
+    check: function () {
+      var p = M.PARAMS[2026], v = L.vencimiento('999000011', 2026).fecha, corre = L.habilesEntre(M.__vA09, v) === 1 && v > M.__vA09;
+      var jnc = L.isJnc('Jurisdicci\u00f3n Demo', 2026) && !L.isJnc('Jurisdicci\u00f3n Demo', 2025);
+      var ok = p.estado === 'Aprobado' && p.aprobadoPor === 'Sof\u00eda Socia' && p.festivos.indexOf('2027-09-01') >= 0 && p.festivos.indexOf('2026-12-31') < 0 && p.festivos.indexOf('2027-09-04') < 0 && corre && jnc && p.jnc.length === M.PARAMS[2025].jnc.length + 1 && p.tarifas.b1Larga === 0.12 && M.PARAMS[2025].tarifas.b1Larga === 0.1 && p.cambios.length === 3;
+      return [ok, 'AG 2026 ' + p.estado + ' por ' + p.aprobadoPor + ' \u00b7 ' + p.cambios.length + ' cambios \u00b7 vencimiento d\u00edgito 1: ' + M.fd(M.__vA09) + ' -> ' + M.fd(v) + ' \u00b7 JNC nueva solo en 2026: ' + jnc + ' \u00b7 tarifa B1/mes ' + String(p.tarifas.b1Larga).replace('.', ',') + ' %']; } });
+
   caso({ id: 'C06', g: 'Formularios del cliente', t: 'Brecha declarada: el documento no existe y se dice por qu\u00e9', actor: 'c-adm', d: 'El F2 fue devuelto y no hay contratos escritos con el vinculado. Mario declara la brecha con su motivo.', esperado: 'El campo queda como Brecha declarada, cuenta para enviar y la socia la ve al aprobar C-ARR.',
     pre: function () { M.fillForm(M.enc('enc-1'), 'F2'); var f = M.enc('enc-1').forms.F2; f.estado = 'Devuelto'; f.obs = ['Falta el contrato del pr\u00e9stamo']; f.datos.contratos = ''; M.persist(); M.setUser('c-adm'); },
     pasos: [

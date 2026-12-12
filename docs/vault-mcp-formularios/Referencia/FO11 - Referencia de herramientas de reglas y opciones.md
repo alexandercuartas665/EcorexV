@@ -6,7 +6,7 @@ generado: gen_referencia_codigo.py (no editar a mano)
 
 # FO11 - Referencia de herramientas de reglas y opciones
 
-Volver a [[00 - LEEME PRIMERO]]. Generada del codigo del servidor. 33 herramientas del MCP de tableros.
+Volver a [[00 - LEEME PRIMERO]]. Generada del codigo del servidor. 34 herramientas del MCP de tableros.
 
 Marcas: (lectura) no cambia nada; (confirmar) quita, borra o reemplaza algo: confirma con el usuario.
 
@@ -320,18 +320,6 @@ En un campo de tipo Subform: el formulario HIJO (maestro-detalle) que se llena d
 | `campo` | string | si | Codigo del campo (field_code), id o etiqueta (ver get_form) |
 | `subformulario` | string |  | Formulario hijo (id, codigo o titulo) |
 
-### `diseno_campo`
-
-Diseno visual de UN control: etiqueta (tamano, negrita, cursiva, color, ocultar), caja (fondo, borde, grosor, redondeo, alto, alineacion), valor (tamano, negrita, color) y bloque (margenes, fondo). Solo cambia las claves que envias en 'estilo'; 'quitar' devuelve claves al tema y limpiar=true vuelve al estilo del tema. Colores #hex, medidas en px; lo invalido se descarta.
-
-| Parametro | Tipo | Obligatorio | Nota |
-|---|---|---|---|
-| `formulario` | string | si | Id, codigo o titulo (ver list_forms) |
-| `campo` | string | si | Codigo del campo (field_code), id o etiqueta (ver get_form) |
-| `estilo` | object |  |  |
-| `quitar` | lista de string (labelSize / labelBold / labelItalic / labelColor / hideLabel / boxBg / borderColor / borderWidth / radius / height / align / marginTop / marginBottom / blockBg / valueSize / valueBold / valueColor) |  | Claves que vuelven al tema |
-| `limpiar` | boolean |  |  |
-
 ### `renombrar_campo`
 
 Cambia el NOMBRE INTERNO (field_code) de un campo EN CASCADA dentro del formulario: respuestas guardadas, calculos, condicionales, grillas, autollenado, reglas propias y propiedades. aplicar=false (por defecto) solo SIMULA y lista lo que cambiaria y las ADVERTENCIAS (plantillas, avisos de flujo, reportes y reglas compartidas que hay que revisar a mano). Muestra la simulacion al usuario y repite con aplicar=true. La etiqueta visible se cambia con update_question.
@@ -342,4 +330,31 @@ Cambia el NOMBRE INTERNO (field_code) de un campo EN CASCADA dentro del formular
 | `campo` | string | si | Codigo del campo (field_code), id o etiqueta (ver get_form) |
 | `nuevo_codigo` | string | si | minusculas, numeros y _ |
 | `aplicar` | boolean |  |  |
+
+## Diseno visual
+
+### `diseno_campo`
+
+Diseno visual de UN control (campo, boton, texto o divisor; filas y secciones van por update_container con style_json): etiqueta (tamano, negrita, cursiva, color, ocultar), caja (fondo, borde, grosor, redondeo, alto, alineacion), valor (tamano, negrita, color) y bloque (margenes, fondo). Solo cambia las claves que envias en 'estilo'; 'quitar' devuelve claves al tema y limpiar=true vuelve al estilo del tema. Colores #hex, medidas en px; lo invalido se descarta.
+
+| Parametro | Tipo | Obligatorio | Nota |
+|---|---|---|---|
+| `formulario` | string | si | Id, codigo o titulo (ver list_forms) |
+| `campo` | string | si | Codigo del campo (field_code), id o etiqueta (ver get_form) |
+| `estilo` | object |  |  |
+| `quitar` | lista de string (labelSize / labelBold / labelItalic / labelColor / hideLabel / boxBg / borderColor / borderWidth / radius / height / align / marginTop / marginBottom / marginLeft / marginRight / fullWidth / blockBg / valueSize / valueBold / valueColor) |  | Claves que vuelven al tema |
+| `limpiar` | boolean |  |  |
+
+### `diseno_seccion`
+
+Diseno visual de UNA seccion, fila, columna, pestanas o modal: espaciado (margenes, relleno, separacion entre elementos), caja (fondo, borde, grosor, redondeo, sin sombra) y titulo (tamano, color, alineacion, sin mayusculas, ocultar). En filas y columnas el titulo y la sombra no aplican. Solo cambia las claves que envias en 'estilo'; 'quitar' devuelve claves al tema y limpiar=true vuelve al estilo del tema. 'ancho_libre' activa o apaga 'ocupar el ancho libre' (crece si un hermano de la fila se oculta). Colores #hex, medidas en px.
+
+| Parametro | Tipo | Obligatorio | Nota |
+|---|---|---|---|
+| `formulario` | string | si | Id, codigo o titulo (ver list_forms) |
+| `seccion` | string | si | Id o nombre del contenedor (ver get_form) |
+| `estilo` | object |  |  |
+| `quitar` | lista de string (marginTop / marginBottom / marginLeft / marginRight / padding / gap / bg / borderColor / borderWidth / radius / noShadow / titleSize / titleColor / titleAlign / titlePlain / hideTitle) |  | Claves que vuelven al tema |
+| `limpiar` | boolean |  |  |
+| `ancho_libre` | boolean |  |  |
 

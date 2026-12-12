@@ -31,3 +31,9 @@ Volver a [[00 - LEEME PRIMERO]].
 12. **Eliminar una regla que ya corrio.** No se puede (el historial es inmutable): `estado_regla` inactiva.
 13. **Probar con datos reales.** `create_record`, envios y enlaces publicos crean registros y tareas de verdad:
     avisa al usuario y marca los datos de prueba.
+14. **Retocar una seccion con `update_container` + `style_json`.** Reemplaza TODO el diseno de la seccion. Usa
+    `diseno_seccion`, que mezcla, y `diseno_campo` para los controles.
+15. **Claves que no aplican.** Titulo y sombra no existen en filas ni columnas; `fullWidth` solo en botones; un
+    divisor solo usa color, grosor y margenes. Se guardan pero no se ven ([[FO14 - Receta diseno de textos, divisores y botones]]).
+16. **Ocultar con `is_hidden` lo que depende de una respuesta.** `is_hidden` oculta siempre; para ocultar segun lo
+    que se responde usa `visible_when_json`.

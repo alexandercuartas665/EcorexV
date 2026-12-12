@@ -70,4 +70,30 @@ public class FormContainerStyleTests
             JsonDocument.Parse("""{"style_json":"{\"gap\":4}"}""").RootElement, cur);
         Assert.Equal("""{"gap":4}""", estilo.StyleJson);
     }
+
+    [Fact]
+    public void Agente_ContenedorAnchoLibreOcultoFijoYPestanas()
+    {
+        var cur = new FormContainerDto(Guid.NewGuid(), "Datos", FormContainerType.Tabs, null, 0, null, FillFreeWidth: true);
+        var apagar = FormAuthoringToolset.BuildContainerRequest(
+            JsonDocument.Parse("""{"fill_free_width":false,"is_hidden":true,"is_locked":true}""").RootElement, cur);
+        Assert.False(apagar.FillFreeWidth);
+        Assert.True(apagar.IsHidden);
+        Assert.True(apagar.IsLocked);
+
+        var nuevo = FormAuthoringToolset.BuildContainerRequest(
+            JsonDocument.Parse("""{"name":"Pasos","container_type":"Tabs","fill_free_width":true,"tabs_json":"{\"tabs\":[\"Uno\",\"Dos\"],\"presentation\":\"wizard\"}"}""").RootElement);
+        Assert.True(nuevo.FillFreeWidth);
+        Assert.True(FormTabsConfig.Parse(nuevo.TabsJson).IsWizard);
+        Assert.Equal(new[] { "Uno", "Dos" }, FormTabsConfig.Parse(nuevo.TabsJson).Tabs);
+    }
+
+    [Fact]
+    public void Agente_PreguntaOcultaYFija()
+    {
+        var oculta = FormAuthoringToolset.BuildQuestionRequest(
+            JsonDocument.Parse("""{"field_code":"x","label":"X","control_type":"Text","is_hidden":true,"is_locked":true}""").RootElement, null);
+        Assert.True(oculta.IsHidden);
+        Assert.True(oculta.IsLocked);
+    }
 }

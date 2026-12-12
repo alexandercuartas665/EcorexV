@@ -120,6 +120,7 @@
     if (!txt) { M.$('#hz-txt').closest('.fld').classList.add('err'); return false; }
     var tp = M.$('#hz-tipo').value; if (!tp) { M.$('#hz-tipo').closest('.fld').classList.add('err'); M.toast('Elija el tipo de hallazgo'); return false; }
     F.e.hallazgos.push({ id: M.uid('h'), sev: M.$('#hz-sev').value, tipo: tp, ri: ri, txt: txt, estado: 'Abierto', por: M.ME.id });
+    if (M.novHallazgoPost) { M.novHallazgoPost(F.e, M.$('#hz-sev').value); }
     M.log(F.e, 'Hallazgo ' + M.$('#hz-sev').value + ' registrado (' + ri + ')'); M.closeModal(); M.refreshFicha(); M.toast('Hallazgo registrado; sem\u00e1foro: ' + F.e.sem.c);
     return true;
   };

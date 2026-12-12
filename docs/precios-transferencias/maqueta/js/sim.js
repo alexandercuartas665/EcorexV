@@ -777,6 +777,62 @@
         'Vigente: v' + (p ? p.v : '-') + ' \u00b7 v1 ' + (h1.estado || '-') + ' con su huella intacta: ' + (h1.sha === M.F.simC ? 's\u00ed' : 'no') + ' \u00b7 publicar sin C-EMI bloqueado: ' + M.F.simB + ' \u00b7 sin motivo bloqueado: ' + M.F.nvBloq + ' \u00b7 entregables muestran la v1 Reemplazada: ' + (/Reemplazada/.test(t) ? 's\u00ed' : 'no')];
     } });
 
+  function nvBitE(e, txt) { return (e.bitacora || []).some(function (b) { return b.t.indexOf(txt) >= 0; }); }
+  caso({ id: 'NV-B01', g: 'Novedades', t: 'El cliente necesita corregir un formulario ya aceptado', actor: 'u-ger', d: 'En INDUSTRIAS MUESTRA el contrato del pr\u00e9stamo cambi\u00f3 despu\u00e9s de aceptado el F2. El gerente lo reabre a pedido del cliente.', esperado: 'Sin motivo no se reabre; con motivo el F2 vuelve a Devuelto, la versi\u00f3n aceptada queda en el historial, lo que depende de \u00e9l queda Desactualizado y C-ARR requiere re-aprobaci\u00f3n.',
+    pre: function () { M.F.nvBloq = 0; },
+    pasos: [
+      ['Abrir los formularios', '#nv-reab', function () { X.open('enc-3', 'formularios'); }],
+      ['Reabrir el F2: ver el impacto', '#nv-impacto', function () { X.click('#nv-reab-F2'); }],
+      ['Confirmar sin motivo: bloqueado', '#nv-reab-ok', function () { X.click('#nv-reab-ok'); }],
+      ['Escribir el motivo y reabrir', '#nv-motivo', function () { X.type('#nv-motivo', 'El contrato del pr\u00e9stamo cambi\u00f3: tasa real 7,2 %'); X.click('#nv-reab-ok'); }]
+    ],
+    check: function () {
+      var e = M.enc('enc-3'), f = e.forms.F2, g = M.gate(e, 'C-ARR');
+      return [M.F.nvBloq >= 1 && f.estado === 'Devuelto' && (f.versiones || []).length === 1 && !g.ok && e.arrReq && nvBitE(e, 'REABIERTO'),
+        'Sin motivo bloqueado: ' + M.F.nvBloq + ' \u00b7 F2: ' + f.estado + ' \u00b7 versiones guardadas: ' + (f.versiones || []).length + ' \u00b7 C-ARR: ' + (g.ok ? 'aprobada' : 'requiere re-aprobaci\u00f3n')];
+    } });
+
+  caso({ id: 'NV-B03', g: 'Novedades', t: 'Aparece un hallazgo A despu\u00e9s de aprobada la emisi\u00f3n', actor: 'u-qa', d: 'La socia aprob\u00f3 C-EMI de TECNOLOG\u00cdA SIMULADA; antes de publicar, Calidad encuentra un error de c\u00e1lculo.', esperado: 'Al registrar el hallazgo A, C-EMI vuelve sola a Pendiente con su motivo y queda en el historial; publicar queda bloqueado.',
+    pre: function () { X.user('u-soc'); X.open('enc-6', 'resumen'); X.click('[data-act="fAprobar"]'); X.user('u-qa'); M.F.simC = !!M.enc('enc-6').aprobadoPor; },
+    pasos: [
+      ['Abrir el encargo con la emisi\u00f3n aprobada', '[data-act="newHallazgo"]', function () { X.open('enc-6', 'resumen'); }],
+      ['Registrar el hallazgo A', '#hz-save', function () { X.click('[data-act="newHallazgo"]'); M.$('#hz-sev').value = 'A'; M.$('#hz-tipo').value = 'AL-DI'; M.$('#hz-ri').value = 'RI-07'; M.$('#hz-txt').value = 'Error de c\u00e1lculo en la mediana'; X.click('#hz-save'); }],
+      ['El gerente intenta publicar: bloqueado', '#f-pub', function () { X.user('u-ger'); X.open('enc-6', 'documento'); X.click('#f-pub'); }]
+    ],
+    check: function () {
+      var e = M.enc('enc-6');
+      return [M.F.simC === true && !e.aprobadoPor && (e.emiHist || []).length === 1 && !(e.doc && e.doc.pub) && nvBitE(e, 'C-EMI vuelve a Pendiente'),
+        'Antes: C-EMI ' + (M.F.simC ? 'aprobada' : '-') + ' \u00b7 despu\u00e9s del hallazgo: ' + (e.aprobadoPor ? 'aprobada' : 'pendiente') + ' \u00b7 historial: ' + (e.emiHist || []).length + ' \u00b7 publicado: ' + (e.doc && e.doc.pub ? 's\u00ed' : 'no')];
+    } });
+
+  caso({ id: 'NV-B05', g: 'Novedades', t: 'Ya presentada, se descubre un error en la declaraci\u00f3n informativa', actor: 'u-soc', d: 'En un encargo presentado se omiti\u00f3 una operaci\u00f3n. La socia corrige la DI.', esperado: 'Se crea un encargo de correcci\u00f3n enlazado con la sanci\u00f3n reducida al 50 %; lo presentado queda intacto; al cargar el acuse, la DI original queda Corregida.',
+    pre: function () { M.F.nvBloq = 0; M.F.simC = M.enc('enc-8').operaciones.length; },
+    pasos: [
+      ['Abrir el encargo presentado', '#nv-corr-DI', function () { X.open('enc-8', 'resumen'); }],
+      ['Pulsar Corregir en la DI: ver la sanci\u00f3n', '#nv-sanc', function () { X.click('#nv-corr-DI'); M.F.simB = M.$('#nv-sanc').innerText; }],
+      ['Crear el encargo de correcci\u00f3n', '#nv-corr-ok', function () { X.click('#nv-corr-ok'); M.F.simD = M.enc('enc-8').oblEstado.DI.estado; }],
+      ['Agregar la operaci\u00f3n omitida en la correcci\u00f3n', '#f-head', function () { M.lastCorr.operaciones.push(JSON.parse(JSON.stringify(M.lastCorr.operaciones[0]))); X.open(M.lastCorr.id, 'resumen'); }],
+      ['Cargar el acuse de la correcci\u00f3n', '#nv-acuse-corr', function () { X.click('#nv-acuse-corr'); }]
+    ],
+    check: function () {
+      var o = M.enc('enc-8'), n = M.lastCorr || {};
+      return [n.corrigeDe === 'enc-8' && /50 %/.test(M.F.simB || '') && M.F.simD === 'Presentada' && o.operaciones.length === M.F.simC && o.oblEstado.DI.estado === 'Corregida' && n.oblEstado.DI.estado === 'Presentada',
+        'Correcci\u00f3n ' + (n.codigo || '-') + ' enlazada \u00b7 sanci\u00f3n reducida al 50 %: ' + (/50 %/.test(M.F.simB || '') ? 's\u00ed' : 'no') + ' \u00b7 original al crear: ' + M.F.simD + ' \u00b7 operaciones del original ' + o.operaciones.length + ' de ' + M.F.simC + ' \u00b7 al cargar el acuse: ' + o.oblEstado.DI.estado];
+    } });
+
+  caso({ id: 'NV-B06', g: 'Novedades', t: 'Corregir el informe local presentado: cu\u00e1nto cuesta y cu\u00e1ndo ya no se puede', actor: 'u-soc', d: 'Hay que cambiar el m\u00e9todo de una operaci\u00f3n del IL presentado.', esperado: 'Voluntaria: 1 % con tope 5.000 UVT; tras requerimiento: 4 % con tope 20.000 UVT; tras liquidaci\u00f3n oficial: bloqueado.',
+    pre: function () { M.F.nvBloq = 0; },
+    pasos: [
+      ['Abrir el encargo y pulsar Corregir en el IL', '#nv-sanc', function () { X.open('enc-8', 'resumen'); X.click('#nv-corr-IL'); M.F.simB = M.$('#nv-sanc').innerText; }],
+      ['Cambiar a "despu\u00e9s de requerimiento"', '#nv-sit', function () { X.set('#nv-sit', 'req'); M.F.simC = M.$('#nv-sanc').innerText; }],
+      ['Cambiar a "despu\u00e9s de liquidaci\u00f3n oficial" e intentar: bloqueado', '#nv-corr-ok', function () { X.set('#nv-sit', 'liq'); X.click('#nv-corr-ok'); }]
+    ],
+    check: function () {
+      var b = M.F.simB || '', c = M.F.simC || '', o = M.enc('enc-8');
+      return [/1 %/.test(b) && /5\.000 UVT/.test(b) && /4 %/.test(c) && /20\.000 UVT/.test(c) && M.F.nvBloq >= 1 && !(o.correcciones || []).length,
+        'Voluntaria: ' + (b.match(/= [^(]+/) || ['-'])[0] + ' \u00b7 tras requerimiento: ' + (c.match(/= [^(]+/) || ['-'])[0] + ' \u00b7 tras liquidaci\u00f3n oficial: bloqueado (' + M.F.nvBloq + ') \u00b7 correcciones creadas: ' + (o.correcciones || []).length];
+    } });
+
   /* ---------------- Ejecucion ---------------- */
   var RUN = { c: null, i: 0, auto: false, speed: 900, res: M.load('simres', {}), timer: null, queue: null };
   function cursorTo(el) {

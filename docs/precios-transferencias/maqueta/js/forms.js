@@ -90,6 +90,7 @@
       var f = e.forms[k], p = f.estado === 'Aceptado' ? 100 : avance(e, k);
       return '<div class="fitem" data-act="openForm" data-k="' + k + '" data-form="' + k + '"><span class="prog-ring" style="--p:' + p + '"><b>' + p + '%</b></span><div><div class="t">' + h(M.FORMS[k].titulo) + ' <span class="sys-code" title="Formulario del constructor del sistema">' + M.FORX[k] + '</span></div><div class="s">' + h(M.FORMS[k].desc) + '</div>' + (f.obs.length ? '<div class="s" style="color:var(--t-rose)">Observaci\u00f3n: ' + h(f.obs[f.obs.length - 1]) + '</div>' : '') + '</div><span class="sp"></span>' + M.formPill(f.estado) + '</div>';
     }).join('') + '</div>';
+    if (!cl && M.novReabrirHtml) { html += M.novReabrirHtml(e); }
     html += M.expedienteHtml(e); if (!cl) { html += M.accesosHtml(e); }
     return html;
   };

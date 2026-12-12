@@ -1,6 +1,6 @@
 # Historias de novedades - Modulo Precios de Transferencia (Capa 12)
 
-> PAQUETE PREPARADO; 10 DE 48 YA SIMULADAS (grupo A completo; del B: B02, B04, B07 y B08). Datos ficticios (FIRMA DEMO PT, EMPRESA DEMO S.A.S., NIT 999.000.0xx,
+> PAQUETE PREPARADO; 14 DE 48 YA SIMULADAS EN LA MAQUETA.
 > correos *.test). Cifras legales con su fuente y [Verificar con asesor]. Reglas nuevas marcadas [PROPUESTA].
 
 ## Por que existe este paquete
@@ -14,10 +14,8 @@ que la DIAN rechaza, un trabajador que se va con tareas abiertas, un parametro d
 Un sistema construido solo para ir hacia adelante no sabe devolverse. Estas historias obligan a que el modulo
 sepa **suspender, cancelar, reabrir, revertir, corregir y reintentar** sin perder datos ni trazabilidad.
 
-Ya se simulo el grupo A completo (NV-A01 a NV-A06: suspender, reanudar, cancelar, deshacer, una obligacion No aplica
-y cerrar con entrega del expediente) y del grupo B NV-B02 (revertir C-ARR), NV-B04 (nueva version de lo publicado), NV-B07 (restaurar un comparable) y
-NV-B08 (devolver una tarjeta con motivo);
-son casos del simulador de la maqueta y cumplen junto con los 60 anteriores. Para las demas, este documento deja listo lo necesario: los ambientes de arranque, el kit de datos malos y, por historia, los pasos y el resultado esperado.
+Ya se simularon 14 de las 48: cada una es un caso NV-xx del simulador de la maqueta y cumple junto
+con los 60 casos anteriores. Para las que falten, este documento deja listo lo necesario: los ambientes de arranque, el kit de datos malos y, por historia, los pasos y el resultado esperado.
 
 ## Principios que el software debe cumplir (aplican a todas las historias)
 
@@ -161,7 +159,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-3.
 - **Pasos:** C-ADM pide reabrir el F2 con motivo; el gerente ve la lista de impacto y reabre; C-ADM corrige y envia; el gerente acepta.
 - **Esperado:** el F2 vuelve a Devuelto. Pasan a Desactualizado la matriz (fila del prestamo), el rango del prestamo, los nodos 3.x que lo usan y el paquete DI. C-ARR queda "Requiere re-aprobacion" porque el cambio toca un insumo esencial. La version vieja del F2 queda consultable. Al aceptar, todo lo Desactualizado se recalcula y queda listo para revisar.
-- **Reglas:** RN-PT-104, P4. **Hoy:** Parcial (E06 cubre la cascada del rango, no la reapertura del formulario).
+- **Reglas:** RN-PT-104, P4. **Hoy:** SIMULADA, caso NV-B01 de la maqueta (cumple).
 
 ### NV-B02 - La socia aprueba una compuerta por error
 - **Historia:** Como socia quiero revertir la aprobacion de C-ARR que di por error, sin borrar el registro.
@@ -177,7 +175,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-3 con C-EMI Aprobada, sin publicar.
 - **Pasos:** registrar el hallazgo A con su RI-nn; intentar publicar como gerente.
 - **Esperado:** C-EMI vuelve sola a Pendiente con el motivo "hallazgo A abierto despues de la aprobacion" y el semaforo pasa a rojo. Publicar queda bloqueado. Se avisa a la socia.
-- **Reglas:** RN-PT-105, G02 extendido. **Hoy:** Parcial (G02 impide aprobar con un hallazgo abierto, no revierte una aprobacion ya dada).
+- **Reglas:** RN-PT-105, G02 extendido. **Hoy:** SIMULADA, caso NV-B03 de la maqueta (cumple).
 
 ### NV-B04 - La version publicada tiene un error
 - **Historia:** Como gerente quiero corregir un informe ya publicado al cliente sin alterar lo que el cliente descargo.
@@ -193,7 +191,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-5.
 - **Pasos:** en la obligacion DI pulsar Corregir; ver el encargo de correccion creado y enlazado; agregar la operacion; generar el XML con concepto 2 (reemplazo); ver la sancion calculada.
 - **Esperado:** el encargo original queda intacto (P5). Se crea un encargo de correccion enlazado (nota 10). La sancion se calcula reducida al 50 % por corregir antes del pliego o requerimiento (ET 260-11 B6 [Verificar con asesor]). La obligacion pasa a Corregida cuando se carga el nuevo acuse. El plazo maximo para corregir es el termino del art. 588, hoy 3 anos [Verificar].
-- **Reglas:** RN-PT-107. **Hoy:** No.
+- **Reglas:** RN-PT-107. **Hoy:** SIMULADA, caso NV-B05 de la maqueta (cumple).
 
 ### NV-B06 - Correccion del informe local despues de presentado, y el limite
 - **Historia:** Como socia quiero saber cuanto cuesta corregir el IL y cuando ya no se puede.
@@ -201,7 +199,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-5; segunda variante con "liquidacion oficial notificada".
 - **Pasos:** pulsar Corregir IL; ver el calculo de la sancion; repetir en la variante.
 - **Esperado:** la sancion es del 1 % de las operaciones corregidas con tope de 5.000 UVT, o del 4 % con tope de 20.000 UVT si ya hubo requerimiento o pliego (ET 260-11 A7 [Verificar con asesor]). En la variante, el sistema bloquea: despues de la liquidacion oficial no se puede corregir.
-- **Reglas:** RN-PT-107. **Hoy:** No.
+- **Reglas:** RN-PT-107. **Hoy:** SIMULADA, caso NV-B06 de la maqueta (cumple).
 
 ### NV-B07 - Se rechaza un comparable y luego se restaura
 - **Historia:** Como documentador quiero restaurar un comparable que rechace por error.
@@ -508,13 +506,13 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 | Grupo | Historias | Hoy en la maqueta |
 |---|---|---|
 | A. Cancelaciones, suspensiones y cobro | 6 | 6 simuladas (grupo completo) |
-| B. Marcha atras y reapertura | 8 | 4 simuladas, 2 parciales |
+| B. Marcha atras y reapertura | 8 | 8 simuladas (grupo completo) |
 | C. Datos y archivos malos | 11 | 4 parciales |
 | D. Mal uso del procedimiento y de los usuarios | 8 | 3 parciales |
-| E. Cambios de contexto | 6 | 1 parcial |
+| E. Cambios de contexto | 6 | 1 parciales |
 | F. DIAN y terceros | 4 | ninguna cubierta |
-| G. Fallas del sistema | 5 | 1 parcial |
-| **Total** | **48** | **10 simuladas, 11 parciales** |
+| G. Fallas del sistema | 5 | 1 parciales |
+| **Total** | **48** | **14 simuladas, 9 parciales** |
 
 Prioridad sugerida para simular: A y B primero (son las que rompen un sistema hecho solo para ir hacia adelante),
 despues C y F, y al final D, E y G.

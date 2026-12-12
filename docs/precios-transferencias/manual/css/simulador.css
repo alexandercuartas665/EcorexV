@@ -44,6 +44,25 @@ button { font: inherit; }
 .tag.firma { background: var(--t-blue-bg); color: var(--t-blue); }
 .tag.config { background: var(--t-violet-bg); color: var(--t-violet); }
 .tag.movil { background: var(--t-violet-bg); color: var(--t-violet); }
+.tag.ok { background: var(--t-green-bg); color: var(--t-green); }
+.tag.ko { background: var(--t-rose-bg); color: var(--t-rose); }
+.sfind { width: 100%; box-sizing: border-box; border: 1px solid var(--line-2); border-radius: 10px; padding: 7px 10px; font: 500 12.5px 'Hanken Grotesk', sans-serif; background: var(--surface); color: var(--ink); }
+.sgrp { border: 1px solid var(--line); border-radius: 12px; padding: 0 6px; background: var(--surface-2); }
+.sgrp > summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 8px; padding: 8px 4px; font-weight: 800; font-size: 12.5px; }
+.sgrp > summary::-webkit-details-marker { display: none; }
+.sgrp > summary::before { content: '\25B8'; color: var(--ink-3); font-size: 11px; }
+.sgrp[open] > summary::before { content: '\25BE'; }
+.sgrp > summary .gm { margin-left: auto; font-weight: 600; font-size: 11.5px; color: var(--ink-3); }
+.sgrp[open] { padding-bottom: 6px; }
+.sgrp .story { margin-top: 6px; width: 100%; }
+.story.caso .id { width: auto; min-width: 30px; padding: 0 4px; font-size: 11px; }
+.verif { margin-top: 8px; border-radius: 10px; padding: 8px 10px; font-size: 12px; display: grid; gap: 2px; }
+.verif b { font-size: 13px; }
+.verif.ok { background: var(--t-green-bg); }
+.verif.ok b { color: var(--t-green); }
+.verif.ko { background: var(--t-rose-bg); }
+.verif.ko b { color: var(--t-rose); }
+.verif .esp, .verif .obt { color: var(--ink-2); }
 .story-info { padding: 12px 18px 8px; }
 .story-info h2 { margin: 0 0 4px; font-size: 15.5px; letter-spacing: -.01em; line-height: 1.3; }
 .story-info p { margin: 0 0 6px; color: var(--ink-2); font-size: 13px; }
@@ -90,6 +109,7 @@ button { font: inherit; }
 @keyframes rip { from { transform: scale(.4); opacity: 1; } to { transform: scale(3.2); opacity: 0; } }
 .done-badge { position: absolute; right: 14px; top: 14px; background: var(--t-green); color: #fff; font: 700 12px 'Hanken Grotesk', sans-serif; padding: 5px 12px; border-radius: 999px; box-shadow: var(--sh-md); opacity: 0; transition: opacity .3s; }
 .done-badge.show { opacity: 1; }
+.done-badge.ko { background: var(--t-rose); }
 .nocap { color: var(--ink-3); }
 
 .ctrl { display: flex; align-items: center; gap: 10px; padding: 10px 24px 14px; background: var(--surface); border-top: 1px solid var(--line); flex-wrap: wrap; }

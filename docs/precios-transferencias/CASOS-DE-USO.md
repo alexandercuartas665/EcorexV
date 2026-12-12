@@ -106,19 +106,22 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | CU-47 | Bitacora de mejora continua | Calidad (T-QA) y Metodologia (T-MET) | Configuracion | el mismo tipo de hallazgo en tres encargos genera una alerta y una propuesta de cambio; metodologia la acepta y sube la version de la biblioteca. | H04 | G10 |
 | CU-48 | Programar los flujos y dejarlos correr | Gerente (T-GER) | Firma | cada obligacion dispara su flujo N dias antes del vencimiento y crea la tarjeta en el tablero. | - | F01, F02 |
 
-## Historias del simulador del manual
+## Simulaciones del manual (temporada completa e historias)
 
-| Historia | Titulo | Perfil | Pasos |
-|---|---|---|---|
-| H1 | Nueva temporada: parametros del ano gravable | Configuracion | 7 |
-| H2 | Encargo nuevo: de la biblioteca a la activacion por la socia | Firma | 18 |
-| H3 | Primer dia del cliente en el portal | Cliente | 6 |
-| H4 | Primer ingreso seguro, equipo del cliente y permisos | Cliente | 13 |
-| H5 | Insumos con problemas hasta pasar la compuerta C-ARR | Firma, Cliente | 17 |
-| H6 | Insumos dificiles: plantilla del F2, archivos grandes y brecha | Firma, Cliente | 11 |
-| H7 | Matriz de operaciones y paquete del formato 1125 | Firma | 11 |
-| H8 | Analisis economico: rango, ajuste, F-C3 y compuerta C-EXT | Firma | 8 |
-| H9 | Documento del informe local: de la plantilla a Candidato | Firma | 17 |
-| H10 | De la revision de calidad a la emision | Firma | 15 |
-| H11 | Publicar, descargar, cargar acuses y vigilar la cartera | Firma, Cliente | 16 |
-| H12 | Mejora continua: el mismo hallazgo en tres encargos | Configuracion | 5 |
+| Id | Tipo | Titulo | Perfil | Pasos |
+|---|---|---|---|---|
+| T1 | temporada | Temporada completa: un encargo nuevo de punta a punta | Configuracion, Firma, Cliente | 114 |
+| H1 | historia | Nueva temporada: parametros del ano gravable | Configuracion | 7 |
+| H2 | historia | Encargo nuevo: de la biblioteca a la activacion por la socia | Firma | 18 |
+| H3 | historia | Primer dia del cliente en el portal | Cliente | 6 |
+| H4 | historia | Primer ingreso seguro, equipo del cliente y permisos | Cliente | 13 |
+| H5 | historia | Insumos con problemas hasta pasar la compuerta C-ARR | Firma, Cliente | 17 |
+| H6 | historia | Insumos dificiles: plantilla del F2, archivos grandes y brecha | Firma, Cliente | 11 |
+| H7 | historia | Matriz de operaciones y paquete del formato 1125 | Firma | 11 |
+| H8 | historia | Analisis economico: rango, ajuste, F-C3 y compuerta C-EXT | Firma | 8 |
+| H9 | historia | Documento del informe local: de la plantilla a Candidato | Firma | 17 |
+| H10 | historia | De la revision de calidad a la emision | Firma | 15 |
+| H11 | historia | Publicar, descargar, cargar acuses y vigilar la cartera | Firma, Cliente | 16 |
+| H12 | historia | Mejora continua: el mismo hallazgo en tres encargos | Configuracion | 5 |
+
+Ademas, los 55 casos automaticos de la maqueta tienen su simulacion paso a paso con veredicto (ver `RESULTADOS-CASOS.md`).

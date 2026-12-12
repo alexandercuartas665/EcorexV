@@ -22,7 +22,8 @@ MANUAL DEL MODULO PRECIOS DE TRANSFERENCIA - ECOREX (SIMULACION)
 
 1. Descomprima esta carpeta completa.
 2. Abra con doble clic:
-   - simulador.html : historias de usuario paso a paso o en modo pelicula.
+   - simulador.html : temporada completa (un encargo de punta a punta), 12 historias
+                      y 55 casos con veredicto, paso a paso o en modo pelicula.
    - index.html     : manual con los 48 casos de uso, todos simulados (33 en la maqueta, 15 ampliados).
    - maqueta\index.html : la maqueta navegable para recorrerla libremente.
 Use Chrome o Edge. Modulo en diseno, no construido: las pantallas son una maqueta

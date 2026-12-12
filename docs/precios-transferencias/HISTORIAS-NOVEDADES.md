@@ -1,6 +1,6 @@
 # Historias de novedades - Modulo Precios de Transferencia (Capa 12)
 
-> PAQUETE PREPARADO; 4 DE 48 YA SIMULADAS (NV-A01 a NV-A04). Datos ficticios (FIRMA DEMO PT, EMPRESA DEMO S.A.S., NIT 999.000.0xx,
+> PAQUETE PREPARADO; 6 DE 48 YA SIMULADAS (grupo A completo). Datos ficticios (FIRMA DEMO PT, EMPRESA DEMO S.A.S., NIT 999.000.0xx,
 > correos *.test). Cifras legales con su fuente y [Verificar con asesor]. Reglas nuevas marcadas [PROPUESTA].
 
 ## Por que existe este paquete
@@ -14,8 +14,8 @@ que la DIAN rechaza, un trabajador que se va con tareas abiertas, un parametro d
 Un sistema construido solo para ir hacia adelante no sabe devolverse. Estas historias obligan a que el modulo
 sepa **suspender, cancelar, reabrir, revertir, corregir y reintentar** sin perder datos ni trazabilidad.
 
-Ya se simularon 4 (NV-A01 a NV-A04: suspender, reanudar, cancelar y deshacer; casos del simulador de la maqueta,
-que cumplen junto con los 60 anteriores). Para las demas, este documento deja listo lo necesario: los ambientes de arranque, el kit de datos malos y, por historia, los pasos y el resultado esperado.
+Ya se simulo el grupo A completo (NV-A01 a NV-A06: suspender, reanudar, cancelar, deshacer, una obligacion No aplica
+y cerrar con entrega del expediente; casos del simulador de la maqueta, que cumplen junto con los 60 anteriores). Para las demas, este documento deja listo lo necesario: los ambientes de arranque, el kit de datos malos y, por historia, los pasos y el resultado esperado.
 
 ## Principios que el software debe cumplir (aplican a todas las historias)
 
@@ -141,7 +141,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-3.
 - **Pasos:** en Obligaciones, marcar IM como No aplica; intentarlo sin soporte (bloqueado); adjuntar la carta del grupo; la socia aprueba; luego revertir a Pendiente.
 - **Esperado:** con la carta adjunta, el IM pasa a No aplica, sus nodos pasan a No aplica y la programacion FLW-PT-IM se cancela; la DI y el IL no cambian. Al revertir, todo vuelve y la programacion se ofrece para disparar (P10).
-- **Reglas:** RN-PT-108. **Hoy:** No.
+- **Reglas:** RN-PT-108. **Hoy:** SIMULADA, caso NV-A05 de la maqueta (cumple).
 
 ### NV-A06 - El cliente se va a otra firma despues de la emision
 - **Historia:** Como socia quiero entregar el expediente y cerrar el acceso de un cliente que se retira.
@@ -149,7 +149,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-4.
 - **Pasos:** pulsar Cerrar encargo; generar el paquete de entrega del expediente; definir la fecha de fin de acceso al portal.
 - **Esperado:** el paquete lleva los entregables publicados, los acuses y la bitacora de descargas. El acceso del cliente vence en la fecha fijada. Los papeles de trabajo internos no se entregan. El encargo queda Cerrado y no se puede reabrir; se puede consultar.
-- **Reglas:** P2, P5. **Hoy:** No.
+- **Reglas:** P2, P5. **Hoy:** SIMULADA, caso NV-A06 de la maqueta (cumple).
 
 ## B. Marcha atras y reapertura
 
@@ -505,14 +505,14 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 
 | Grupo | Historias | Hoy en la maqueta |
 |---|---|---|
-| A. Cancelaciones, suspensiones y cobro | 6 | 4 simuladas (NV-A01 a A04) |
+| A. Cancelaciones, suspensiones y cobro | 6 | 6 simuladas (grupo completo) |
 | B. Marcha atras y reapertura | 8 | 4 parciales |
 | C. Datos y archivos malos | 11 | 4 parciales |
 | D. Mal uso del procedimiento y de los usuarios | 8 | 3 parciales |
 | E. Cambios de contexto | 6 | 1 parcial |
 | F. DIAN y terceros | 4 | ninguna cubierta |
 | G. Fallas del sistema | 5 | 1 parcial |
-| **Total** | **48** | **4 simuladas, 13 parciales** |
+| **Total** | **48** | **6 simuladas, 13 parciales** |
 
 Prioridad sugerida para simular: A y B primero (son las que rompen un sistema hecho solo para ir hacia adelante),
 despues C y F, y al final D, E y G.

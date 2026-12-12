@@ -31,7 +31,7 @@
     ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) {
       if (keep && keep[k] && !e.alcance[k] && e.manual && e.manual[k]) { e.alcance[k] = true; }
       if (!e.oblEstado[k]) { e.oblEstado[k] = { estado: 'Pendiente', acuse: '' }; }
-      if (e.alcance[k] && e.oblEstado[k].estado === 'No aplica') { e.oblEstado[k].estado = 'Pendiente'; }
+      if (e.alcance[k] && e.oblEstado[k].estado === 'No aplica' && !(e.noAplica && e.noAplica[k] && e.noAplica[k].ok)) { e.oblEstado[k].estado = 'Pendiente'; }
       if (!e.alcance[k] && e.oblEstado[k].estado === 'Pendiente') { e.oblEstado[k].estado = 'No aplica'; }
     });
     var col = M.COLUMNAS.indexOf(e.etapa); if (e.etapa !== 'Presentado') { e.avance = Math.max(e.avance || 0, Math.round(col / 6 * 100)); }
@@ -39,6 +39,7 @@
   };
 
   M.openEnc = function (id, tab) {
+    var nvE = M.enc(id); if (M.ME.cara === 'cliente' && nvE && M.novAccesoCliente && !M.novAccesoCliente(nvE)) { M.toast('El acceso a este encargo venci' + String.fromCharCode(243)); return; }
     var e = M.enc(id); if (!e) { return; }
     if (F.bg) { M.closeModal(F.bg); }
     F.e = e; F.tab = tab || (M.ME.cara === 'cliente' ? 'formularios' : 'resumen');
@@ -57,7 +58,7 @@
     html += '<h6>Obligaciones y vencimientos</h6><div>';
     ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) {
       var on = e.alcance[k], st = e.oblEstado[k] || {}, v = k === 'CBC' ? e.venceCbc : e.vence;
-      html += '<div class="obl-row"><span class="k">' + M.OBL_CORTO[k] + '</span><span>' + (on ? M.fd(v) : '<span class="muted">No aplica</span>') + '</span><span class="sp"></span>' + (on ? '<span class="pill ' + (st.estado === 'Presentada' || st.estado === 'Notificada' ? 't-green' : 't-amber') + '" title="' + h(st.acuse || '') + '">' + h(st.estado) + '</span>' : '') + '</div>';
+      html += '<div class="obl-row"><span class="k">' + M.OBL_CORTO[k] + '</span><span>' + (on ? M.fd(v) : '<span class="muted">No aplica</span>') + '</span><span class="sp"></span>' + (on ? '<span class="pill ' + (st.estado === 'Presentada' || st.estado === 'Notificada' ? 't-green' : 't-amber') + '" title="' + h(st.acuse || '') + '">' + h(st.estado) + '</span>' : '') + (M.novOblBtn ? M.novOblBtn(e, k) : '') + '</div>';
     });
     html += '</div><div class="src-box">Vence el <b>' + e.venceOrd + '.\u00ba d\u00eda h\u00e1bil</b> de septiembre de ' + (e.ag + 1) + ' por d\u00edgito ' + L.ultimoDigito(c.nit) + ' del NIT \u00b7 D. 2229/2023 art. 1.6.1.13.2.28. CbC: 10.\u00ba h\u00e1bil de diciembre.</div>';
     if (M.ME.cara === 'firma') {

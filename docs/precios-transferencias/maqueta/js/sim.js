@@ -686,6 +686,35 @@
         'Deshecha: ' + (b.ok ? 's\u00ed' : 'no') + ' \u00b7 tareas a\u00fan canceladas: ' + b.ab + ' \u00b7 programaciones pausadas para revisar: ' + b.pa + ' \u00b7 a los 31 d\u00edas sigue ' + (e.lateral ? e.lateral.estado : '-') + ' (bloqueos: ' + M.F.nvBloq + ')'];
     } });
 
+  caso({ id: 'NV-A05', g: 'Novedades', t: 'Se cancela una sola obligaci\u00f3n: el IM lo presenta la matriz', actor: 'u-ger', d: 'El cliente informa que el informe maestro lo presenta la casa matriz. El gerente lo marca No aplica con soporte, la socia aprueba y luego se revierte.', esperado: 'Sin soporte no se pide; con soporte y aprobaci\u00f3n de la socia el IM queda No aplica y su programaci\u00f3n y tareas se cancelan; DI e IL no cambian; al revertir vuelve a Pendiente con la programaci\u00f3n pausada para revisar.',
+    pre: function () { M.F.nvBloq = 0; var e = nvE(); M.F.simC = { di: e.oblEstado.DI.estado, il: e.oblEstado.IL.estado }; },
+    pasos: [
+      ['Abrir el encargo y pulsar No aplica en el IM', '#nv-na-IM', function () { X.open('enc-1', 'resumen'); X.click('#nv-na-IM'); }],
+      ['Pedir sin soporte: bloqueado', '#nv-na-ok', function () { X.type('#nv-motivo', 'Lo presenta la casa matriz'); X.click('#nv-na-ok'); }],
+      ['Adjuntar la carta del grupo y pedir aprobaci\u00f3n', '#nv-soporte', function () { X.type('#nv-soporte', 'carta-grupo-im.pdf'); X.click('#nv-na-ok'); }],
+      ['Entrar como la socia y aprobar', '#nv-naapr-IM', function () { X.user('u-soc'); X.open('enc-1', 'resumen'); X.click('#nv-naapr-IM'); var e = nvE(); M.F.simB = { im: e.oblEstado.IM.estado, di: e.oblEstado.DI.estado, il: e.oblEstado.IL.estado, pg: M.PROGS.filter(function (p) { return p.encId === 'enc-1' && p.obl === 'IM'; })[0].estado, ta: M.TAREAS.filter(function (t) { return t.encId === 'enc-1' && t.obl === 'IM' && !t.hecho && !t.cancelada; }).length }; }],
+      ['Revertir a Pendiente', '#nv-narev-IM', function () { X.click('#nv-narev-IM'); }]
+    ],
+    check: function () {
+      var e = nvE(), b = M.F.simB || {}, p = M.PROGS.filter(function (q) { return q.encId === 'enc-1' && q.obl === 'IM'; })[0];
+      return [M.F.nvBloq >= 1 && b.im === 'No aplica' && b.pg === 'Cancelada' && b.ta === 0 && b.di === M.F.simC.di && b.il === M.F.simC.il && e.oblEstado.IM.estado === 'Pendiente' && !p.activa && p.nvRevisar && nvBit('RN-PT-108'),
+        'Sin soporte bloqueado: ' + M.F.nvBloq + ' \u00b7 aprobado: IM ' + b.im + ', programaci\u00f3n ' + b.pg + ', tareas IM abiertas ' + b.ta + ' \u00b7 DI ' + b.di + ' e IL ' + b.il + ' sin cambio \u00b7 tras revertir: IM ' + e.oblEstado.IM.estado + ', programaci\u00f3n ' + (p.activa ? 'activa' : 'pausada para revisar')];
+    } });
+
+  caso({ id: 'NV-A06', g: 'Novedades', t: 'El cliente se va a otra firma: cerrar y entregar el expediente', actor: 'u-soc', d: 'Un cliente con todo presentado cambia de firma. La socia cierra el encargo, genera el paquete y fija el fin del acceso al portal.', esperado: 'El paquete lleva entregables, acuses y bit\u00e1cora de descargas, no los papeles internos; el encargo queda Cerrado sin botones de reapertura y el acceso del cliente vence en la fecha fijada.',
+    pre: function () { M.F.nvBloq = 0; },
+    pasos: [
+      ['Abrir el encargo presentado', '#nv-cerrar', function () { X.open('enc-8', 'resumen'); }],
+      ['Pulsar Cerrar y entregar: ver el contenido del paquete', '#nv-paquete', function () { X.click('#nv-cerrar'); M.F.simB = M.$('#nv-paquete').innerText; }],
+      ['Confirmar con el fin de acceso a 30 d\u00edas', '#nv-cerrar-ok', function () { X.click('#nv-cerrar-ok'); }],
+      ['Pasan 31 d\u00edas: el acceso del cliente venci\u00f3', '#nv-pill', function () { M.F.simD = M.novAccesoCliente(M.enc('enc-8')); M.TODAY = M.addDays(M.TODAY, 31); M.F.simE = M.novAccesoCliente(M.enc('enc-8')); X.open('enc-8', 'resumen'); }]
+    ],
+    check: function () {
+      var e = M.enc('enc-8'), t = M.F.simB || '', btn = !!M.$('#nv-susp') || !!M.$('#nv-canc') || !!M.$('#nv-desh') || !!M.$('#nv-cerrar');
+      return [!!e.lateral && e.lateral.estado === 'Cerrado' && /Acuses/.test(t) && /No lleva/.test(t) && !btn && M.F.simD === true && M.F.simE === false,
+        'Estado: ' + (e.lateral ? e.lateral.estado : '-') + ' \u00b7 paquete con acuses y sin papeles internos: ' + (/No lleva/.test(t) ? 's\u00ed' : 'no') + ' \u00b7 botones de reapertura: ' + (btn ? 's\u00ed' : 'no') + ' \u00b7 acceso del cliente: ' + M.F.simD + ' hoy, ' + M.F.simE + ' a los 31 d\u00edas'];
+    } });
+
   /* ---------------- Ejecucion ---------------- */
   var RUN = { c: null, i: 0, auto: false, speed: 900, res: M.load('simres', {}), timer: null, queue: null };
   function cursorTo(el) {

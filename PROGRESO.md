@@ -2,6 +2,25 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 7 (parte 4): cuando pagaria cada cliente (cartera)
+
+- Agentes: Claude Code (Opus 5.5).
+- Hecho:
+  - Entidad `CarteraContenedor` + tabla `cartera_contenedores` (migracion `PronosticosCartera`, aditiva, PG y SQL Server).
+    Las facturas viven en un Contenedor de datos normal; la tabla solo guarda que columna es cada cosa.
+  - `CarteraService`: crear, cargar CSV/Excel (actualiza por factura, nunca borra, todo o nada), listar y vista.
+    `CarteraCalculo` (puro): fecha probable por la mediana de atrasos de las ultimas 8 pagadas del cliente, rango
+    p25-p75, probabilidad de atraso suavizada con la de todos, vencidas nunca antes de hoy. Umbrales 70/40 %
+    [REGLA DE EJEMPLO].
+  - Pantalla `/pronosticos/cartera`: 4 indicadores, barras por semana (vence vs pagaria), tabla y detalle con los
+    atrasos del cliente; dialogo `CarteraCargar`; tarjeta "Cartera" en Modelos. Aviso: nunca toca la contabilidad.
+  - ADR-0242. Pruebas: 4 unitarias (`CarteraCalculoTests`) + 1 de integracion PG (`CarteraTests`).
+  - Vista previa (5294): cartera de ejemplo con 104 facturas ficticias de 8 clientes; 24 por cobrar, prediccion y
+    detalle correctos.
+- Siguiente: validacion del usuario de toda la ola 7.
+- Bloqueos: ninguno.
+- Decisiones: ADR-0242.
+
 ## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 7 (parte 3): armar un modelo con la IA
 
 - Agentes: Claude Code (Opus 5.5).

@@ -81,6 +81,8 @@ public interface IApplicationDbContext
     DbSet<HistoricoArticulo> HistoricoArticulos => throw new NotSupportedException();
     DbSet<HistoricoMesCero> HistoricoMesesCero => throw new NotSupportedException();
     DbSet<ExistenciaContenedor> ExistenciaContenedores => throw new NotSupportedException();
+    // ADR-0242: Cartera (cuando pagaria cada cliente).
+    DbSet<CarteraContenedor> CarteraContenedores => throw new NotSupportedException();
     // ADR-0234: Pronosticos.
     DbSet<PronosticoModelo> PronosticoModelos => throw new NotSupportedException();
     DbSet<PronosticoCorrida> PronosticoCorridas => throw new NotSupportedException();

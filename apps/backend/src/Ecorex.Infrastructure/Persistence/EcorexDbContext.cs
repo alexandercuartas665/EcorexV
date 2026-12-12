@@ -422,6 +422,8 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<HistoricoArticulo> HistoricoArticulos => Set<HistoricoArticulo>();
     public DbSet<HistoricoMesCero> HistoricoMesesCero => Set<HistoricoMesCero>();
     public DbSet<ExistenciaContenedor> ExistenciaContenedores => Set<ExistenciaContenedor>();
+    // ADR-0242: Cartera (cuando pagaria cada cliente).
+    public DbSet<CarteraContenedor> CarteraContenedores => Set<CarteraContenedor>();
     // ADR-0234: Pronosticos.
     public DbSet<PronosticoModelo> PronosticoModelos => Set<PronosticoModelo>();
     public DbSet<PronosticoCorrida> PronosticoCorridas => Set<PronosticoCorrida>();
@@ -4565,6 +4567,14 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.HasIndex(x => x.TenantId);
             b.HasOne(x => x.Container).WithMany().HasForeignKey(x => x.ContainerId).OnDelete(DeleteBehavior.Cascade);
         });
+        modelBuilder.Entity<CarteraContenedor>(b =>
+        {
+            b.Property(x => x.ColumnasJson).HasColumnType(jsonColumnType).IsRequired();
+            b.HasIndex(x => x.ContainerId).IsUnique();
+            b.HasIndex(x => x.TenantId);
+            b.HasOne(x => x.Container).WithMany().HasForeignKey(x => x.ContainerId).OnDelete(DeleteBehavior.Cascade);
+        });
+
         modelBuilder.Entity<ExistenciaContenedor>(b =>
         {
             b.Property(x => x.ColumnasJson).HasColumnType(jsonColumnType).IsRequired();

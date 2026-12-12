@@ -3696,6 +3696,55 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                     b.ToTable("card_tags", (string)null);
                 });
 
+            modelBuilder.Entity("Ecorex.Domain.Entities.CarteraContenedor", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ColumnasJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("columnas_json");
+
+                    b.Property<Guid>("ContainerId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("container_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_cartera_contenedores");
+
+                    b.HasIndex("ContainerId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_cartera_contenedores_container_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_cartera_contenedores_tenant_id");
+
+                    b.ToTable("cartera_contenedores", (string)null);
+                });
+
             modelBuilder.Entity("Ecorex.Domain.Entities.Cita", b =>
                 {
                     b.Property<Guid>("Id")
@@ -26622,6 +26671,18 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasConstraintName("fk_brain_template_notes_brain_templates_template_id");
 
                     b.Navigation("Template");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.CarteraContenedor", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.DataContainer", "Container")
+                        .WithMany()
+                        .HasForeignKey("ContainerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_cartera_contenedores_data_containers_container_id");
+
+                    b.Navigation("Container");
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.Cita", b =>

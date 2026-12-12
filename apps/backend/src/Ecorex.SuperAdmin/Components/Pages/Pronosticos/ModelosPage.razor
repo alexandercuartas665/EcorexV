@@ -41,6 +41,14 @@
     {
         <div class="pms">
             @foreach (var m in _lista) { @Tarjeta(m) }
+            <a class="pm" href="/pronosticos/cartera">
+                <div class="pm-st" style="--acc-bg:var(--t-slate-bg)">@ModeloFmt.Arte("pre", "slate")</div>
+                <div class="pm-b">
+                    <div class="pm-t">Cartera</div>
+                    <h3>Cu&aacute;ndo pagar&iacute;a cada cliente</h3>
+                    <p>La fecha probable de pago de cada factura, sin tocar la contabilidad.</p>
+                </div>
+            </a>
             @if (_crear)
             {
                 <article class="pm pm-n" tabindex="0" role="button" @onclick="() => _nuevo = true" @onkeydown="@(e => { if (e.Key == "Enter") { _nuevo = true; } })">

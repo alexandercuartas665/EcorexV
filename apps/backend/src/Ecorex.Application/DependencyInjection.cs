@@ -251,6 +251,7 @@ public static class DependencyInjection
         // ADR-0234: Pronosticos.
         services.AddScoped<Pronosticos.IPronosticoService, Pronosticos.PronosticoService>();
         services.AddScoped<Pronosticos.IPronosticoIaService, Pronosticos.PronosticoIaService>();
+        services.AddScoped<Pronosticos.ICarteraService, Pronosticos.CarteraService>();
         services.AddScoped<Pronosticos.IPronosticoCalculador, Pronosticos.PronosticoCalculador>();
         // Contenedor (DataModel): agrupa varias tablas + relaciones internas (lienzo ER). Reusa el
         // nivel tabla via IDataContainerService.

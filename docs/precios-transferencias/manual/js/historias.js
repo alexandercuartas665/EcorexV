@@ -554,7 +554,7 @@ window.HISTORIAS = [
     "cap": "h4-07",
     "actor": "Gerente",
     "titulo": "Acepta los formularios",
-    "texto": "Con todo recibido, Andr\xe9s revisa cada formulario en la ficha y pulsa \xabAceptar\xbb; aqu\xed, el F4.",
+    "texto": "D\xedas despu\xe9s (no se muestra) el cliente env\xeda F1, F3 y F4 y Andr\xe9s acepta F1 a F3. Falta el F4: lo abre y pulsa \xabAceptar\xbb.",
     "a": [
      [
       "click",
@@ -972,7 +972,7 @@ window.HISTORIAS = [
     "cap": "h7-06",
     "actor": "Socia",
     "titulo": "Bloqueada por el hallazgo",
-    "texto": "Sof\xeda intenta aprobar: un hallazgo A abierto lo impide y la compuerta C-EMI lo dice.",
+    "texto": "Sof\xeda intenta aprobar. SERVICIOS PRUEBA ya ten\xeda su propio hallazgo A abierto (no es el que Carla registr\xf3 en INDUSTRIAS MUESTRA): la compuerta C-EMI lo impide y lo dice.",
     "a": [
      [
       "click",
@@ -993,7 +993,7 @@ window.HISTORIAS = [
     "cap": "h7-07",
     "actor": "Socia",
     "titulo": "Cierra el hallazgo y justifica",
-    "texto": "Cierra el hallazgo ya corregido y completa la justificaci\xf3n del m\xe9todo en An\xe1lisis econ\xf3mico.",
+    "texto": "El equipo corrige lo se\xf1alado (no se muestra). Sof\xeda cierra el hallazgo y completa la justificaci\xf3n del m\xe9todo en An\xe1lisis econ\xf3mico.",
     "a": [
      [
       "fill",
@@ -1087,7 +1087,7 @@ window.HISTORIAS = [
     "cap": "h8-04",
     "actor": "Sistema",
     "titulo": "Flujos disparados",
-    "texto": "El worker dispara los flujos que llegaron a su fecha y crea sus tarjetas en el Tablero PT, en \xabPor iniciar\xbb.",
+    "texto": "El worker dispara los flujos que llegaron a su fecha: crea sus tareas en el Tablero PT, los encargos que estaban en \xabPor iniciar\xbb pasan a \xabInsumos del cliente\xbb y se env\xedan los formularios al cliente (correo simulado).",
     "a": [
      [
       "look",
@@ -1096,10 +1096,6 @@ window.HISTORIAS = [
      [
       "look",
       2
-     ],
-     [
-      "look",
-      3
      ]
     ],
     "cu": "cu-48"
@@ -1108,7 +1104,7 @@ window.HISTORIAS = [
     "cap": "h8-05",
     "actor": "Socia",
     "titulo": "Exposici\xf3n a sanci\xf3n",
-    "texto": "COMERCIAL EJEMPLO se present\xf3 15 d\xedas tarde. En Sanciones, Sof\xeda indica los d\xedas y activa la reducci\xf3n del 50 %: ve la base, la tarifa, el tope y la norma.",
+    "texto": "Antes de decidir, Sof\xeda mide cu\xe1nto costar\xeda que COMERCIAL EJEMPLO presentara la declaraci\xf3n informativa 15 d\xedas tarde. En Sanciones indica los d\xedas y activa la reducci\xf3n del 50 %: ve la base, la tarifa, el tope y la norma.",
     "a": [
      [
       "fill",

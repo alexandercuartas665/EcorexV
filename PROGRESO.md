@@ -12,7 +12,11 @@
   Maqueta: boton **Correr worker +10 dias (simulado)** en el Programador (CU-48).
 - **Vault:** `Capa 12/manual-simulado-precios-transferencia/` + notas 20 y 21, enlaces en 00 y 19 (commit 8653afb, sin push).
   Paquete copiado a la carpeta comercial `PRODUCTO - ECOREX Precios de Transferencia/Manual Simulado/`.
-- **Siguiente:** que el usuario revise el manual y responda los vacios E1-E17 (RESULTADOS-CASOS.md).
+- **Siguiente:** que el usuario revise el manual y responda los vacios E1-E18 (RESULTADOS-CASOS.md).
+- **Auditoria del manual (misma fecha):** cruce automatico marca por marca de las 67 capturas. Corregido: H8 decia que el worker deja
+  las tarjetas en Por iniciar (pasan a Insumos del cliente); H4 y H7 saltaban tramos sin decirlo (ahora dicen "no se muestra");
+  H8 copiaba comparables de otro cliente para preparar la sancion (quitado); 2 marcas tapadas por avisos. Nuevo vacio E18 (quien
+  cierra un hallazgo). Calculadora de sanciones y plazos verificados contra ET 260-11 y D. 2229/2023 transcritos en el vault.
 - **Bloqueos:** ninguno. Sin deploy, sin BD, sin tocar la app.
 
 ## 2026-12-11 (noche, 3) - Maqueta navegable de Precios de Transferencia + 28 casos de uso (sin codigo de la app)

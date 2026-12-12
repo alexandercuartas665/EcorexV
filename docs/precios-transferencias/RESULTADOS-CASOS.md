@@ -29,12 +29,12 @@
 | CU-19 | Devolver un formulario con observacion | MAQUETA | h4-01, h4-02, h4-03 | La observacion es por formulario; por campo, como pide la ficha, queda por construir (E9). |
 | CU-20 | Tasa con error de escala en el F2 (RN-PT-51) | MAQUETA | h4-04, h4-05 |  |
 | CU-21 | El tablero no deja avanzar sin insumos completos | MAQUETA | h4-06 |  |
-| CU-22 | Aceptar los formularios y pasar la compuerta C-ARR | MAQUETA | h4-07, h4-08 | En la ficha C-ARR la aprueba el socio; en la maqueta pasa sola al aceptar los cuatro formularios (E10). |
+| CU-22 | Aceptar los formularios y pasar la compuerta C-ARR | MAQUETA | h4-07, h4-08 | En la ficha C-ARR la aprueba el socio; en la maqueta pasa sola al aceptar los cuatro formularios (E10). En la historia H4, el envio de F1, F3 y F4 por el cliente y la aceptacion de F1 a F3 ocurren entre el paso 6 y el 7 y no se muestran. |
 | CU-23 | Matriz de operaciones con validaciones | MAQUETA | h5-01 | La validacion V3 y la referencia exacta a la celda del Excel quedan para desarrollo. |
 | CU-24 | Detectar una tasa con error de escala en la matriz | MAQUETA | h5-02, h5-03 |  |
 | CU-25 | Sujecion por tipo de operacion (prestamos por el principal) | MAQUETA | h5-04, h5-05 |  |
 | CU-26 | Generar el paquete de soporte de la declaracion (formato 1125) | MAQUETA | h5-06, h5-07, h5-08 |  |
-| CU-27 | Generar el XML del formato 1125 | SOLO TEXTO | - | Depende de la decision D-PT-03; la maqueta no genera archivos (E14). |
+| CU-27 | Generar el XML del formato 1125 | SOLO TEXTO | - | Depende de la decision D-PT-03 (E14). El paquete del CU-26 solo muestra el nombre que tendria el archivo (Dmuisca_..._1125_2025.xml) y el numero de registros: no se genera ningun XML. |
 | CU-28 | Justificar el metodo (F-C3) | MAQUETA | h6-05 | El descarte explicito de los demas metodos y el resto del F-C3 quedan para desarrollo. |
 | CU-29 | Comparables con fuente y fecha; rechazar con motivo | MAQUETA | h6-01, h6-03, h6-06 |  |
 | CU-30 | Calcular el rango intercuartil paso a paso | MAQUETA | h6-02 |  |
@@ -49,7 +49,7 @@
 | CU-39 | Registrar un hallazgo: sin evidencia RI-nn no se guarda | MAQUETA | h7-01, h7-02, h7-03 |  |
 | CU-40 | Hallazgos y semaforo del encargo | MAQUETA | h7-04 |  |
 | CU-41 | El documentador no puede aprobar la emision | MAQUETA | h7-05 |  |
-| CU-42 | El socio aprueba la emision (C-EMI) | MAQUETA | h7-06, h7-07, h7-08 | La version publicada inmutable con huella SHA-256 no se simula (E11). |
+| CU-42 | El socio aprueba la emision (C-EMI) | MAQUETA | h7-06, h7-07, h7-08 | El hallazgo que bloquea es uno que SERVICIOS PRUEBA ya tenia abierto, no el registrado en el CU-39. En la maqueta lo cierra la socia; quien puede cerrar un hallazgo esta por decidir (E18). La version publicada inmutable con huella SHA-256 no se simula (E11). |
 | CU-43 | El cliente descarga los productos | SOLO TEXTO | - | La maqueta no publica archivos ni genera enlaces de descarga (E11). |
 | CU-44 | Estado por obligacion y acuses | MAQUETA | h8-01, h8-02 | En la ficha los acuses los carga el cliente; en la maqueta los registra la firma (E12). |
 | CU-45 | Calcular la exposicion por presentar tarde | MAQUETA | h8-05 |  |
@@ -81,6 +81,7 @@
 | E14 | CU-27 | XML del formato 1125: depende de la decision D-PT-03. |
 | E15 | CU-32 | Desactualizacion en cascada de capitulos y paquete al cambiar el rango. |
 | E16 | CU-47 | Bitacora de mejora continua con alertas por hallazgos repetidos. |
+| E18 | CU-42 | Quien puede cerrar un hallazgo: calidad (T-QA), el socio o ambos? Se exige evidencia de la correccion? |
 | E17 | CU-17 | Carga de archivos grandes con antimalware, huella SHA-256 y detector de residuos en Excel. |
 
 Ninguna brecha se cerro por iniciativa propia: cada E# se pregunta al usuario o pasa a desarrollo.

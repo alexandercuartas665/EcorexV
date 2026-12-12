@@ -95,6 +95,7 @@
     <h1>Manual de usuario: encargos de precios de transferencia, de los par&aacute;metros del a&ntilde;o a la presentaci&oacute;n</h1>
     <p>El m&oacute;dulo lleva el <b>encargo anual</b> de precios de transferencia de cada cliente (o de la propia empresa): calcula qu&eacute; obligaciones tiene (declaraci&oacute;n informativa, informe local, informe maestro y pa&iacute;s por pa&iacute;s) <b>con su fuente legal</b>, su vencimiento por NIT, y deja <b>programados los flujos</b> que crean las tareas en el tablero con sus formularios. Compuertas, hallazgos y sem&aacute;foros impiden avanzar o emitir si falta algo.</p>
     <p><b>Importante:</b> el m&oacute;dulo est&aacute; en dise&ntilde;o. Cada pantalla de este manual es una <b>captura de la maqueta</b> (su HTML congelado, con sus estilos), no de un producto construido. Los n&uacute;meros rojos <span class="m">1</span> se&ntilde;alan los controles de cada paso; pase el cursor por la leyenda para resaltarlos y haga clic en una pantalla para verla en grande. Los datos son ficticios.</p>
+    <p><b>C&#243;mo leer las historias:</b> cada historia del simulador arranca del estado inicial de la maqueta; no contin&#250;a la anterior (por eso en la H4 el F1 aparece sin enviar aunque en la H3 el cliente lo envi&#243;). Cuando una historia salta un tramo, el paso lo dice con &laquo;no se muestra&raquo;.</p>
     <div class="stats">
       <div class="stat"><b>48</b><span>casos de uso de la ficha (olas 0 a 7) y de la maqueta</span></div>
       <div class="stat ok"><b>33</b><span>MAQUETA: se recorren completos en la maqueta</span></div>
@@ -638,7 +639,7 @@
           </ul>
         </figure></li>
     </ol>
-    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> En la ficha C-ARR la aprueba el socio; en la maqueta pasa sola al aceptar los cuatro formularios (E10).</div>
+    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> En la ficha C-ARR la aprueba el socio; en la maqueta pasa sola al aceptar los cuatro formularios (E10). En la historia H4, el env&#237;o de F1, F3 y F4 por el cliente y la aceptaci&#243;n de F1 a F3 ocurren entre el paso 6 y el 7 y no se muestran.</div>
   </article>
 
 </section>
@@ -741,7 +742,7 @@
     <div class="cu-head"><span class="cu-id">CU-27</span><div><h3>Generar el XML del formato 1125</h3>
       <div class="cu-meta"><span class="pill gray">Gerente (T-GER)</span><span class="pill blue">Firma</span><span class="pill warn">SOLO TEXTO</span><span class="pill gray">Ficha D05</span></div></div></div>
     <div class="cu-goal"><b>Resultado esperado:</b> archivo XML de ejemplo; nunca se presenta.</div>
-    <div class="note blue" style="margin-top:10px"><b>Por qu&#233; no se simula:</b> Depende de la decisi&#243;n D-PT-03; la maqueta no genera archivos (E14).</div>
+    <div class="note blue" style="margin-top:10px"><b>Por qu&#233; no se simula:</b> Depende de la decisi&#243;n D-PT-03 (E14). El paquete del CU-26 solo muestra el nombre que tendr&#237;a el archivo (Dmuisca_..._1125_2025.xml) y el n&#250;mero de registros: no se genera ning&#250;n XML.</div>
   </article>
 
 </section>
@@ -981,7 +982,7 @@
           </ul>
         </figure></li>
     </ol>
-    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> La versi&#243;n publicada inmutable con huella SHA-256 no se simula (E11).</div>
+    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> El hallazgo que bloquea es uno que SERVICIOS PRUEBA ya ten&#237;a abierto, no el registrado en el CU-39. En la maqueta lo cierra la socia; qui&#233;n puede cerrar un hallazgo est&#225; por decidir (E18). La versi&#243;n publicada inmutable con huella SHA-256 no se simula (E11).</div>
   </article>
 
 <article class="cu" id="cu-43" data-equipo="cliente">
@@ -1025,7 +1026,7 @@
     <div class="cu-goal"><b>Resultado esperado:</b> sanci&#243;n con base, tarifa, tope que limit&#243;, reducci&#243;n y norma.</div>
     <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h8/5">H8 &middot; paso 5</a><span style="margin-left:10px;color:#6b7280">Caso autom&aacute;tico de la maqueta: G04</span></div>
     <ol class="steps">
-      <li><p>En la pesta&#241;a <b>Sanciones</b> elija la conducta, escriba los d&#237;as de retraso y active la reducci&#243;n si aplica.</p>
+      <li><p>En la pesta&#241;a <b>Sanciones</b> elija la conducta, escriba los d&#237;as de retraso (aqu&#237;, 15 d&#237;as calendario: m&#225;s de cinco h&#225;biles, un mes o fracci&#243;n) y active la reducci&#243;n si aplica. Es una calculadora: sirve para medir la exposici&#243;n antes de presentar.</p>
         <figure class="cap" data-cap="h8-05">
           <ul class="leg">
             <li data-n="1">D&#237;as de retraso.</li>
@@ -1081,12 +1082,11 @@
             <li data-n="2">Correr worker (simulado).</li>
           </ul>
         </figure></li>
-      <li><p>Los flujos que llegaron a su fecha se disparan y aparecen en el tablero.</p>
+      <li><p>Los flujos que llegaron a su fecha se disparan: sus tareas aparecen en el tablero, los encargos que estaban en Por iniciar pasan a <b>Insumos del cliente</b> y se env&#237;an los formularios al cliente (correo simulado).</p>
         <figure class="cap" data-cap="h8-04">
           <ul class="leg">
-            <li data-n="1">Tarjetas nuevas en Por iniciar.</li>
-            <li data-n="2">Fecha simulada.</li>
-            <li data-n="3">Resumen del worker.</li>
+            <li data-n="1">Columna Insumos del cliente con las tareas disparadas.</li>
+            <li data-n="2">Resumen del worker: nueva fecha simulada (diez d&#237;as despu&#233;s) y flujos disparados.</li>
           </ul>
         </figure></li>
     </ol>
@@ -1176,6 +1176,7 @@
       <tr><td><b>E14</b></td><td>CU-27</td><td>XML del formato 1125: depende de la decisi&#243;n D-PT-03.</td></tr>
       <tr><td><b>E15</b></td><td>CU-32</td><td>Desactualizaci&#243;n en cascada de cap&#237;tulos y paquete al cambiar el rango.</td></tr>
       <tr><td><b>E16</b></td><td>CU-47</td><td>Bit&#225;cora de mejora continua con alertas por hallazgos repetidos.</td></tr>
+      <tr><td><b>E18</b></td><td>CU-42</td><td>&#191;Qui&#233;n puede cerrar un hallazgo: calidad (T-QA), el socio o ambos? &#191;Se exige evidencia de la correcci&#243;n?</td></tr>
       <tr><td><b>E17</b></td><td>CU-17</td><td>Carga de archivos grandes con antimalware, huella SHA-256 y detector de residuos en Excel.</td></tr>
     </tbody>
   </table>

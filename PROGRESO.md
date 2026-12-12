@@ -2,6 +2,23 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-12 (4) - Precios de Transferencia: E1 decidido y simulado (sin codigo de la app)
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Decision del usuario (E1):** los festivos, la lista JNC y las tarifas de sancion son parametros del ano con su fuente; los
+  aprueba la socia. Un ano aprobado ya no se edita. Con esto quedan resueltas las decisiones E1-E18.
+- **Maqueta:** Parametros del ano tiene festivos (los del ano en que vencen las obligaciones: AG 2026 -> 2027), lista JNC y
+  tabla de tarifas y topes del ET 260-11, editables en Borrador. Se rechazan un festivo de otro ano, uno en fin de semana y una
+  JNC repetida. Cada cambio queda anotado con quien y cuando. El motor usa los del ano: dias habiles y vencimientos,
+  `isJnc(pais, ag)` y calculadora de sanciones. Caso nuevo A09: el festivo corre el vencimiento del digito 1 del 09/09/2027 al
+  10/09/2027. 56/56 casos cumplen.
+- **Simulador del manual:** H1 suma 2 pasos (festivos y JNC; tarifas). Quedan 69 simulaciones, 561 pasos y 568 capturas. El
+  CU-01 del manual tiene 2 pasos nuevos; la cobertura cubre 148/148 pasos y 48/48 CU.
+- **Repo:** la rama `claude/precios-transferencias-docs-49923c` se subio a GitHub con permiso del usuario.
+- **Vault:** queda local. Esta divergido de GitHub (53 commits locales y 9 remotos) y el usuario lo reconciliara.
+- **Siguiente:** que el usuario revise en el celular.
+- **Bloqueos:** ninguno. Sin deploy, sin BD, sin tocar la app.
+
 ## 2026-12-12 (3) - Precios de Transferencia: el simulador prueba el manual de punta a punta (sin codigo de la app)
 
 - **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.

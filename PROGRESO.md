@@ -2,6 +2,15 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-12 (11) - Precios de Transferencia: las 48 novedades en el manual con sus capturas
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Hecho:** seccion "Novedades: cuando algo sale mal" en `manual/index.html` (7 grupos, 48 historias con que pasa, que hace el sistema, pasos, pantalla clave y enlace al simulador); 216 capturas nuevas (cNV-*); simulador del manual con 121 simulaciones y 799 pasos; `CASOS-SIMULADOR-MAQUETA.md` regenerado con los 108 casos (sin los escapes \xNN que traia).
+- **Arreglo:** `simulador.js` no reconocia ids con guion en el enlace (#cNV-A01/1); ahora si.
+- **Verificado:** 108 de 108 casos cumplen; las 48 figuras de novedades cargan su captura (0 faltantes); NV-G05 abre en su paso desde el enlace.
+- **Pendiente:** llevar las reglas [PROPUESTA] RN-PT-100 a 111 al desarrollo real.
+- **Commit:** 7e4fabff.
+
 ## 2026-12-12 (10) - Precios de Transferencia: las 48 novedades simuladas en la maqueta
 
 - **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.

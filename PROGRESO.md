@@ -2,6 +2,17 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-11 (noche, 2) - Documentacion: Marco Legal de la Capa 12 transcrito (vault, sin codigo)
+
+- **Hecho:** 126 notas en `Capa 12 Precios y Transferencias/Marco Legal/` del vault (commit 8fd6dbe, sin push):
+  una por articulo del ET (28), DUR 1625 (52), Res. 227 (11), D. 2229 (3), mas leyes 1607/1819/2277,
+  doctrina DIAN, sentencias, CDI (art. 9 y MAP), Decision 578, anexo T6.3, instructivo F120 y manual DIAN.
+  Cada nota: para que le sirve al sistema, reglas RN-PT que la controlan, relaciones y texto literal.
+  Hub: `00 - Mapa del Marco Legal PT`. Notas 00-18 con enlaces de vuelta autogenerados.
+- **Vacios:** CDI Chile, Francia y Portugal sin texto usable (escaneado/OCR); Corea e India solo decreto
+  promulgatorio; OCDE y NIIF solo resumen; faltan Res. UVT anual, Res. 5744/2024 y Ley 2010/2019.
+- **Siguiente:** el usuario revisa las notas; luego, con su OK, lanzar la sesion de maqueta (nota 17).
+
 ## 2026-12-11 (noche) - Documentacion: Capa 12 Precios y Transferencias (vault, sin codigo)
 
 - **Hecho**: cerebro de precios de transferencia en el vault de tareas, carpeta

@@ -125,6 +125,7 @@ Llamada minima (solo obligatorios):
 | `containers[].parent_id` | string |  |  |
 | `containers[].width` | integer |  |  |
 | `containers[].style` | string |  |  |
+| `containers[].style_json` | string |  | Diseno del contenedor: {marginTop,marginBottom,marginLeft,marginRight,padding,gap,bg,borderColor,borderWidth,radius,noShadow,titleSize,titleColor,titleAlign(left/center/right),titlePlain,hideTitle}; colores #hex, medidas en px |
 | `containers[].inline_labels` | boolean |  |  |
 | `containers[].allowed_cargos_json` | string |  |  |
 | `containers[].visible_when_json` | string |  |  |
@@ -441,7 +442,13 @@ Llamada minima (solo obligatorios):
 | `parent_id` | string |  | Contenedor padre (opcional; raiz si se omite) |
 | `width` | integer |  |  |
 | `inline_labels` | boolean |  |  |
+| `editable_on_mobile` | boolean |  | Editable en el tablero movil aunque el formulario este enviado o venga de la tarea origen |
+| `fill_free_width` | boolean |  | Ocupar el ancho libre: si un hermano de la misma fila se oculta, este contenedor crece para llenar el hueco |
+| `is_hidden` | boolean |  | Oculto (ojo del disenador): ni el contenedor ni lo que tiene dentro se pintan |
+| `is_locked` | boolean |  | Fijo en el layout (candado del disenador): no se puede reordenar |
+| `tabs_json` | string |  | Solo container_type=Tabs: nombres de las pestanas ["Datos","Detalle"], o {"tabs":[...],"presentation":"wizard"} para mostrarlas como asistente paso a paso |
 | `style` | string |  |  |
+| `style_json` | string |  | Diseno del contenedor: {marginTop,marginBottom,marginLeft,marginRight,padding,gap,bg,borderColor,borderWidth,radius,noShadow,titleSize,titleColor,titleAlign(left/center/right),titlePlain,hideTitle}; colores #hex, medidas en px |
 | `visible_when_json` | string |  | Condicion de visibilidad {"field":"codigo","op":"equals/notEquals/includes/empty/notEmpty","value":"x"} |
 | `allowed_cargos_json` | string |  | Arreglo JSON de ids de OrgUnit (Cargo/Dependencia) de list_org_units; vacio/omitido = sin restriccion |
 
@@ -470,7 +477,13 @@ Llamada minima (solo obligatorios):
 | `container_type` | string |  |  |
 | `width` | integer |  |  |
 | `inline_labels` | boolean |  |  |
+| `editable_on_mobile` | boolean |  | Editable en el tablero movil aunque el formulario este enviado o venga de la tarea origen |
+| `fill_free_width` | boolean |  | Ocupar el ancho libre: si un hermano de la misma fila se oculta, este contenedor crece para llenar el hueco |
+| `is_hidden` | boolean |  | Oculto (ojo del disenador): ni el contenedor ni lo que tiene dentro se pintan |
+| `is_locked` | boolean |  | Fijo en el layout (candado del disenador): no se puede reordenar |
+| `tabs_json` | string |  | Solo container_type=Tabs: nombres de las pestanas ["Datos","Detalle"], o {"tabs":[...],"presentation":"wizard"} para mostrarlas como asistente paso a paso |
 | `style` | string |  |  |
+| `style_json` | string |  | Diseno del contenedor: {marginTop,marginBottom,marginLeft,marginRight,padding,gap,bg,borderColor,borderWidth,radius,noShadow,titleSize,titleColor,titleAlign(left/center/right),titlePlain,hideTitle}; colores #hex, medidas en px |
 | `parent_id` | string |  |  |
 | `visible_when_json` | string |  |  |
 | `allowed_cargos_json` | string |  |  |
@@ -543,7 +556,9 @@ Llamada minima (solo obligatorios):
 | `validation_json` | string |  |  |
 | `visible_when_json` | string |  | Muestra/oculta el campo segun otra pregunta {"field":"codigo","op":"equals/notEquals/includes/empty/notEmpty","value":"x"} |
 | `is_read_only` | boolean |  | No editable para todos (tambien en /f/): solo lo llenan default, prellenado o reglas |
-| `style_json` | string |  | Diseno del control: {labelSize,labelBold,labelItalic,labelColor,hideLabel,boxBg,borderColor,borderWidth,radius,height,align(left/center/right),marginTop,marginBottom,blockBg,valueSize,valueBold,valueColor}; colores #hex, medidas en px |
+| `is_hidden` | boolean |  | Oculto (ojo del disenador): no se pinta ni se valida, aunque sea obligatorio |
+| `is_locked` | boolean |  | Fijo en el layout (candado del disenador): no se puede reordenar |
+| `style_json` | string |  | Diseno del control: {labelSize,labelBold,labelItalic,labelColor,hideLabel,boxBg,borderColor,borderWidth,radius,height,align(left/center/right),marginTop,marginBottom,marginLeft,marginRight,blockBg,valueSize,valueBold,valueColor,fullWidth(solo botones)}; colores #hex, medidas en px |
 
 Llamada minima (solo obligatorios):
 
@@ -591,7 +606,9 @@ Llamada minima (solo obligatorios):
 | `validation_json` | string |  |  |
 | `visible_when_json` | string |  |  |
 | `is_read_only` | boolean |  | No editable para todos (tambien en /f/): solo lo llenan default, prellenado o reglas |
-| `style_json` | string |  | Diseno del control: {labelSize,labelBold,labelItalic,labelColor,hideLabel,boxBg,borderColor,borderWidth,radius,height,align(left/center/right),marginTop,marginBottom,blockBg,valueSize,valueBold,valueColor}; colores #hex, medidas en px |
+| `is_hidden` | boolean |  | Oculto (ojo del disenador): no se pinta ni se valida, aunque sea obligatorio |
+| `is_locked` | boolean |  | Fijo en el layout (candado del disenador): no se puede reordenar |
+| `style_json` | string |  | Diseno del control: {labelSize,labelBold,labelItalic,labelColor,hideLabel,boxBg,borderColor,borderWidth,radius,height,align(left/center/right),marginTop,marginBottom,marginLeft,marginRight,blockBg,valueSize,valueBold,valueColor,fullWidth(solo botones)}; colores #hex, medidas en px |
 
 Llamada minima (solo obligatorios):
 
@@ -1803,7 +1820,7 @@ Llamada minima (solo obligatorios):
 
 **Tipo:** Escritura
 
-> Diseno visual de UN control: etiqueta (tamano, negrita, cursiva, color, ocultar), caja (fondo, borde, grosor, redondeo, alto, alineacion), valor (tamano, negrita, color) y bloque (margenes, fondo). Solo cambia las claves que envias en 'estilo'; 'quitar' devuelve claves al tema y limpiar=true vuelve al estilo del tema. Colores #hex, medidas en px; lo invalido se descarta.
+> Diseno visual de UN control (campo, boton, texto o divisor; filas y secciones van por update_container con style_json): etiqueta (tamano, negrita, cursiva, color, ocultar), caja (fondo, borde, grosor, redondeo, alto, alineacion), valor (tamano, negrita, color) y bloque (margenes, fondo). Solo cambia las claves que envias en 'estilo'; 'quitar' devuelve claves al tema y limpiar=true vuelve al estilo del tema. Colores #hex, medidas en px; lo invalido se descarta.
 
 | Parametro | Tipo | Oblig. | Detalle |
 |---|---|---|---|
@@ -1823,6 +1840,9 @@ Llamada minima (solo obligatorios):
 | `estilo.align` | string (left / center / right) |  |  |
 | `estilo.marginTop` | integer |  | 0-120 px |
 | `estilo.marginBottom` | integer |  | 0-120 px |
+| `estilo.marginLeft` | integer |  | 0-120 px |
+| `estilo.marginRight` | integer |  | 0-120 px |
+| `estilo.fullWidth` | boolean |  | Solo botones: todo el ancho |
 | `estilo.blockBg` | string |  | #hex |
 | `estilo.valueSize` | integer |  | 8-64 px |
 | `estilo.valueBold` | boolean |  |  |

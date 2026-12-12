@@ -1,0 +1,160 @@
+/* =====================================================================
+   MAQUETA Precios de Transferencia - PROGRAMADOR + WORKER (simulado),
+   TABLERO PT (kanban con compuertas), CALENDARIO y PARAMETROS DEL ANO.
+   ===================================================================== */
+(function () {
+  'use strict';
+  var M = window.M, L = M.L, h = M.h, I = M.I, ACT = M.ACT, ON = M.ON;
+
+  /* ---------------- Disparo de programaciones ---------------- */
+  M.disparoDe = function (p) { return M.addDays(M.parseIso(p.vence), -p.diasAntes); };
+  M.disparar = function (p, silent) {
+    if (p.tareaId) { return M.tarea(p.tareaId); }
+    var e = M.enc(p.encId), n = M.TAREAS.length + 1;
+    var t = { id: M.uid('tk'), codigo: 'T-PT-' + ('000' + n).slice(-4), encId: e.id, obl: p.obl, flujo: p.flujo, paso: 0, responsableId: p.responsableId, creada: M.iso(M.TODAY), vence: p.vence, hecho: false, nueva: true };
+    M.TAREAS.push(t); p.estado = 'Disparada'; p.tareaId = t.id;
+    if (e.etapa === 'Por iniciar') { e.etapa = 'Insumos del cliente'; }
+    var fl = M.FLUJOS[p.flujo];
+    M.log(e, 'Programador dispar\u00f3 ' + p.flujo + ': tarea ' + t.codigo + ' en el tablero' + (fl.pasos[0].forms ? '; formularios ' + fl.pasos[0].forms.join(', ') + ' enviados al cliente (correo simulado)' : ''));
+    if (!silent) { M.toast('Flujo ' + p.flujo + ' disparado: tarea ' + t.codigo + ' creada en el tablero', 'Ver tablero', function () { M.showTab('tablero'); }); }
+    M.persist();
+    return t;
+  };
+  ACT.dispararProg = function (el) {
+    var p = M.PROGS.filter(function (x) { return x.id === el.getAttribute('data-id'); })[0];
+    if (!p.activa) { M.toast('La programaci\u00f3n est\u00e1 pausada'); return; }
+    if (p.tareaId) { M.toast('Ya fue disparada: tarea ' + M.tarea(p.tareaId).codigo); return; }
+    M.disparar(p); M.refreshAll(); if (M.F.e) { M.refreshFicha(); }
+  };
+  ACT.toggleProg = function (el) {
+    var p = M.PROGS.filter(function (x) { return x.id === el.getAttribute('data-id'); })[0];
+    p.activa = !p.activa; M.log(M.enc(p.encId), 'Programaci\u00f3n ' + p.flujo + (p.activa ? ' reanudada' : ' pausada')); M.persist(); M.refreshAll();
+    M.toast('Programaci\u00f3n ' + (p.activa ? 'reanudada' : 'pausada'));
+  };
+  /* Worker diario (simulado): avanza el reloj y dispara lo que corresponda */
+  M.avanzarDias = function (n) {
+    M.TODAY = M.addDays(M.TODAY, n); M.save('today', M.iso(M.TODAY));
+    var disp = [];
+    M.PROGS.forEach(function (p) { if (p.activa && p.estado === 'Programada' && M.disparoDe(p) <= M.TODAY) { M.disparar(p, true); disp.push(p); } });
+    M.ENCARGOS.forEach(function (e) { e.diasRestantes = Math.max(0, (e.diasRestantes || 0) - Math.round(n / 3)); e.sem = L.semaforo(e); });
+    M.persist(); M.refreshAll();
+    M.toast('Worker: ' + M.fd(M.TODAY) + ' \u00b7 ' + disp.length + ' flujo(s) disparado(s)');
+    return disp;
+  };
+  ACT.openProg = function (el) {
+    var p = M.PROGS.filter(function (x) { return x.id === el.getAttribute('data-id'); })[0], e = M.enc(p.encId), fl = M.FLUJOS[p.flujo];
+    var body = '<div class="kv"><div><div class="k">Encargo</div><div class="v">' + e.codigo + ' \u00b7 ' + h(M.cliente(e.clienteId).nombre) + '</div></div><div><div class="k">Obligaci\u00f3n</div><div class="v">' + M.OBL_TXT[p.obl] + '</div></div><div><div class="k">Vence</div><div class="v">' + M.fd(M.parseIso(p.vence)) + '</div></div><div><div class="k">Dispara</div><div class="v">' + M.fd(M.disparoDe(p)) + '</div></div></div>';
+    body += '<div class="fx" style="margin-top:14px"><div class="fld"><label>D\u00edas antes</label><input class="in" type="number" id="pg-dias" value="' + p.diasAntes + '"></div><div class="fld w3"><label>Responsable</label><select class="in" id="pg-resp">' + M.USERS.filter(function (u) { return u.cara === 'firma'; }).map(function (u) { return '<option value="' + u.id + '" ' + (u.id === p.responsableId ? 'selected' : '') + '>' + h(u.nombre) + ' \u00b7 ' + u.rol + '</option>'; }).join('') + '</select></div></div>';
+    body += '<h5 style="margin:16px 0 8px">Pasos del flujo ' + p.flujo + '</h5><div class="step-chain">' + fl.pasos.map(function (s, i) { return (i ? '<i>\u203a</i>' : '') + '<span>' + (s.gate ? '\u25c6 ' : '') + h(s.n) + '</span>'; }).join('') + '</div>';
+    M.modal('<div class="modal-head"><h3>Programaci\u00f3n ' + p.flujo + '</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' + body + '</div><div class="modal-foot"><button class="btn" data-act="dispararProg" data-id="' + p.id + '">' + I('zap') + 'Disparar ahora</button><span class="sp"></span><button class="btn" data-act="closeModal">Cerrar</button><button class="btn btn-primary" data-act="saveProg" data-id="' + p.id + '">Guardar</button></div>', 'md');
+  };
+  ACT.saveProg = function (el) { var p = M.PROGS.filter(function (x) { return x.id === el.getAttribute('data-id'); })[0]; p.diasAntes = +M.$('#pg-dias').value; p.responsableId = M.$('#pg-resp').value; M.closeModal(); M.persist(); M.refreshAll(); M.toast('Programaci\u00f3n guardada: dispara el ' + M.fd(M.disparoDe(p))); };
+
+  /* ---------------- Tablero PT (kanban) ---------------- */
+  function colDe(t) { if (t.hecho) { return 6; } var fl = M.FLUJOS[t.flujo]; return fl.pasos[Math.min(t.paso, fl.pasos.length - 1)].col; }
+  M.colDe = colDe;
+  M.moveTasksTo = function (e, col, done) {
+    M.TAREAS.filter(function (t) { return t.encId === e.id; }).forEach(function (t) {
+      var fl = M.FLUJOS[t.flujo], idx = 0; fl.pasos.forEach(function (s, i) { if (s.col <= col) { idx = i; } });
+      t.paso = idx; if (done) { t.hecho = true; t.paso = fl.pasos.length - 1; }
+    });
+  };
+  /* Compuerta que exige entrar a cada columna */
+  M.gateParaColumna = function (e, t, col) {
+    if (col >= 2) { var faltan = ['F1', 'F2', 'F3', 'F4'].filter(function (k) { return ['Enviado', 'Aceptado'].indexOf(e.forms[k].estado) < 0; }); if (faltan.length && t.obl !== 'CBC') { return 'El cliente no ha enviado ' + faltan.join(', ') + ' (RN-PT-40)'; } }
+    if (col >= 3) { var g = M.gate(e, 'C-ARR'); if (!g.ok && t.obl !== 'CBC') { return 'Compuerta C-ARR: ' + g.motivo; } }
+    if (col >= 4) { var g2 = M.gate(e, 'C-AM'); if (!g2.ok && (t.obl === 'DI' || t.obl === 'IL')) { return 'Compuerta C-AM: ' + g2.motivo; } if (t.obl === 'IL') { var g3 = M.gate(e, 'C-EXT'); if (!g3.ok) { return 'Compuerta C-EXT: ' + g3.motivo; } } }
+    if (col >= 6 && !e.aprobadoPor) { return 'Compuerta C-EMI: falta la aprobaci\u00f3n del socio'; }
+    return null;
+  };
+  M.moverTarea = function (t, col) {
+    var e = M.enc(t.encId), cur = colDe(t);
+    if (col === cur) { return true; }
+    if (M.ME.cara === 'cliente') { M.toast('El cliente no mueve tareas del tablero'); return false; }
+    if (col > cur) { var err = M.gateParaColumna(e, t, col); if (err) { M.toast('No se puede mover: ' + err); M.log(e, 'Intento bloqueado de mover ' + t.codigo + ' a ' + M.COLUMNAS[col] + ': ' + err); M.persist(); return false; } }
+    var fl = M.FLUJOS[t.flujo], idx = 0; fl.pasos.forEach(function (s, i) { if (s.col <= col) { idx = i; } });
+    t.paso = idx; t.hecho = col === 6;
+    var act = M.TAREAS.filter(function (x) { return x.encId === e.id && !x.hecho; });
+    var minCol = act.length ? Math.min.apply(null, act.map(colDe)) : 6;
+    if (e.etapa !== 'Presentado') { e.etapa = M.COLUMNAS[Math.max(1, minCol)]; }
+    M.log(e, t.codigo + ' movida a ' + M.COLUMNAS[col]); M.recalc(e); M.persist();
+    return true;
+  };
+  var DRAG = null;
+  M.renderTablero = function () {
+    var ids = M.encVisibles().map(function (e) { return e.id; }), ts = M.TAREAS.filter(function (t) { return ids.indexOf(t.encId) >= 0; });
+    var html = '<div class="note blue" style="margin-bottom:12px">' + I('board') + '<div>Tablero <b>Encargos PT</b>: una tarjeta por flujo disparado. Arrastre la tarjeta para avanzar; el tablero aplica las compuertas (\u25c6) y bloquea si falta algo.</div></div><div class="kb" id="kb">';
+    var GATES = { 2: 'RN-PT-40', 3: 'C-ARR', 4: 'C-AM / C-EXT', 6: 'C-EMI' };
+    M.COLUMNAS.forEach(function (c, i) {
+      var cs = ts.filter(function (t) { return colDe(t) === i; });
+      html += '<div class="kb-col" data-col="' + i + '"><div class="kb-h">' + h(c) + (GATES[i] ? ' <span class="gate">\u25c6 ' + GATES[i] + '</span>' : '') + '<span class="n">' + cs.length + '</span></div>';
+      cs.forEach(function (t) {
+        var e = M.enc(t.encId), cl = M.cliente(e.clienteId), fl = M.FLUJOS[t.flujo], u = M.user(t.responsableId);
+        html += '<div class="kb-card ' + (t.hecho ? 'done ' : '') + (t.nueva ? 'new' : '') + '" draggable="true" data-tid="' + t.id + '" data-act="openEnc" data-id="' + e.id + '" data-tab="flujos"><div class="c1"><span>' + t.codigo + '</span><span style="flex:1"></span>' + L.semHtml(e.sem) + '</div><div class="c2">' + M.OBL_CORTO[t.obl] + ' \u00b7 ' + h(cl.nombre) + '</div><div class="muted" style="font-size:11px;margin-bottom:6px">' + h(fl.pasos[Math.min(t.paso, fl.pasos.length - 1)].n) + '</div><div class="c3">' + M.dueHtml(M.parseIso(t.vence)) + '<span style="flex:1"></span>' + (u ? '<span class="mini-av"><i style="background:' + u.color + '">' + u.nombre.split(' ').map(function (x) { return x[0]; }).join('').slice(0, 2) + '</i></span>' : '') + '</div></div>';
+      });
+      html += '</div>';
+    });
+    html += '</div>';
+    M.$('#tab-tablero').innerHTML = html;
+    ts.forEach(function (t) { t.nueva = false; });
+    M.$$('#kb .kb-card').forEach(function (c) {
+      c.addEventListener('dragstart', function (ev) { DRAG = c.getAttribute('data-tid'); c.classList.add('drag'); ev.dataTransfer.effectAllowed = 'move'; });
+      c.addEventListener('dragend', function () { c.classList.remove('drag'); });
+    });
+    M.$$('#kb .kb-col').forEach(function (col) {
+      col.addEventListener('dragover', function (ev) { ev.preventDefault(); col.classList.add('over'); });
+      col.addEventListener('dragleave', function () { col.classList.remove('over'); });
+      col.addEventListener('drop', function (ev) { ev.preventDefault(); col.classList.remove('over'); var t = M.tarea(DRAG); if (t && M.moverTarea(t, +col.getAttribute('data-col'))) { M.toast(t.codigo + ' movida a ' + M.COLUMNAS[+col.getAttribute('data-col')]); } M.refreshAll(); });
+    });
+  };
+
+  /* ---------------- Calendario de vencimientos ---------------- */
+  var CAL = { y: 2026, m: 8 };
+  M.calGo = function (y, m) { CAL.y = y; CAL.m = m; M.renderPlan(); };
+  ACT.calNav = function (el) { var d = +el.getAttribute('data-d'); CAL.m += d; if (CAL.m < 0) { CAL.m = 11; CAL.y--; } if (CAL.m > 11) { CAL.m = 0; CAL.y++; } M.renderPlan(); };
+  M.renderPlan = function () {
+    var encs = M.encVisibles(), ev = {};
+    function add(d, x) { var k = M.iso(d); (ev[k] = ev[k] || []).push(x); }
+    encs.forEach(function (e) {
+      var c = M.cliente(e.clienteId);
+      if (e.alcance.DI || e.alcance.IL) { add(e.vence, { t: 'Vence ' + ['DI', 'IL', 'IM'].filter(function (k) { return e.alcance[k]; }).map(function (k) { return M.OBL_CORTO[k]; }).join('+') + ' \u00b7 ' + c.nombre, c: e.etapa === 'Presentado' ? 'var(--t-green)' : e.sem.c === 'rojo' ? 'var(--t-rose)' : 'var(--t-blue)', id: e.id }); }
+      if (e.alcance.CBC) { add(e.venceCbc, { t: 'CbC \u00b7 ' + c.nombre, c: 'var(--t-violet)', id: e.id }); }
+    });
+    M.PROGS.forEach(function (p) { if (encs.indexOf(M.enc(p.encId)) >= 0 && p.estado === 'Programada' && p.activa) { add(M.disparoDe(p), { t: 'Dispara ' + p.flujo + ' \u00b7 ' + M.cliente(M.enc(p.encId).clienteId).nombre, c: 'var(--t-amber)', id: p.encId }); } });
+    var first = new Date(CAL.y, CAL.m, 1), start = M.addDays(first, -((first.getDay() + 6) % 7));
+    var html = '<div style="display:grid;grid-template-columns:1fr 300px;gap:14px"><div class="cal"><div class="cal-h"><button class="mini-btn" data-act="calNav" data-d="-1">' + I('chevl') + '</button><b>' + M.MESES_L[CAL.m] + ' ' + CAL.y + '</b><button class="mini-btn" data-act="calNav" data-d="1">' + I('chevr') + '</button><span style="flex:1"></span><span class="pill t-blue">Vencimiento</span><span class="pill t-violet">CbC</span><span class="pill t-amber">Disparo</span></div><div class="cal-g">';
+    ['Lun', 'Mar', 'Mi\u00e9', 'Jue', 'Vie', 'S\u00e1b', 'Dom'].forEach(function (d) { html += '<div class="cal-dw">' + d + '</div>'; });
+    for (var i = 0; i < 42; i++) {
+      var d = M.addDays(start, i), k = M.iso(d), es = ev[k] || [], fest = L.esFestivo(d);
+      html += '<div class="cal-d ' + (d.getMonth() !== CAL.m ? 'out ' : '') + (k === M.iso(M.TODAY) ? 'today' : '') + '"' + (fest ? ' style="background:var(--t-rose-bg)" title="Festivo"' : '') + '><span class="dn">' + d.getDate() + '</span>' + es.slice(0, 3).map(function (x) { return '<span class="cal-ev" style="color:' + x.c + ';background:var(--surface-2)" data-act="openEnc" data-id="' + x.id + '" title="' + h(x.t) + '">' + h(x.t) + '</span>'; }).join('') + (es.length > 3 ? '<span class="cal-more">+' + (es.length - 3) + ' m\u00e1s</span>' : '') + '</div>';
+    }
+    html += '</div></div>';
+    var ag = 2025;
+    html += '<div class="sec"><div class="sec-h">' + I('calendar') + '<h5>Plazos AG ' + ag + ' por \u00faltimo d\u00edgito del NIT</h5></div><table class="dt"><thead><tr><th>D\u00edgito</th><th>H\u00e1bil</th><th>Fecha</th></tr></thead><tbody>';
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].forEach(function (dg) { var n = L.ordinalPorDigito(dg, L.param(ag)), f = L.nHabil(ag + 1, 9, n); html += '<tr><td class="ro"><b>' + dg + '</b></td><td class="ro">' + n + '.\u00ba</td><td class="ro">' + M.fd(f) + '</td></tr>'; });
+    html += '<tr><td class="ro"><b>CbC</b></td><td class="ro">10.\u00ba dic</td><td class="ro">' + M.fd(L.vencimientoCbc(ag).fecha) + '</td></tr></tbody></table><div class="src-box">D. 2229/2023 art. 1.6.1.13.2.28 y .29 \u00b7 festivos ' + (ag + 1) + ' cargados como par\u00e1metro [Verificar con calendario oficial].</div></div></div>';
+    M.$('#tab-plan').innerHTML = html;
+  };
+
+  /* ---------------- Parametros del ano (RF-ADM-04, RN-PT-01) ---------------- */
+  var PCAMPOS = [['uvt', 'Valor UVT del a\u00f1o', 'uvt'], ['topePatrimonio', 'Tope patrimonio (UVT)', 'topes'], ['topeIngresos', 'Tope ingresos (UVT)', 'topes'], ['topeTipo', 'Tope por tipo de operaci\u00f3n (UVT)', 'topes'], ['topeJnc', 'Tope JNC por tipo (UVT)', 'topes'], ['diaInicio', 'D\u00eda h\u00e1bil inicial (d\u00edgito 1)', 'plazos'], ['version1125', 'Versi\u00f3n del formato 1125', 'formato']];
+  M.renderParams = function () {
+    var html = '<div class="note blue" style="margin-bottom:12px">' + I('lock') + '<div>Todas las cifras legales son <b>par\u00e1metros del a\u00f1o con su fuente</b>. Un a\u00f1o en <b>Borrador</b> no permite calcular obligaciones (RN-PT-01). La responsable de metodolog\u00eda propone y el socio aprueba; quien edit\u00f3 no aprueba.</div></div><div class="sec-grid">';
+    [2025, 2026].forEach(function (ag) {
+      var p = M.PARAMS[ag], ed = p.estado !== 'Aprobado';
+      html += '<div class="sec" data-ag="' + ag + '"><div class="sec-h">' + I('settings') + '<h5>A\u00f1o gravable ' + ag + '</h5><span class="sp"></span><span class="pill ' + (ed ? 't-amber' : 't-green') + '" id="par-est-' + ag + '">' + p.estado + '</span></div>';
+      html += '<table class="dt"><tbody>' + PCAMPOS.map(function (c) { return '<tr><td class="ro" style="width:45%">' + c[1] + '</td><td>' + (ed ? '<input class="in" data-on="change:param" data-ag="' + ag + '" data-k="' + c[0] + '" value="' + h(p[c[0]]) + '">' : '<b>' + h(typeof p[c[0]] === 'number' ? M.num(p[c[0]]) : p[c[0]]) + '</b>') + '<div class="src-box">' + h(p.fuentes[c[2]]) + '</div></td></tr>'; }).join('') + '</tbody></table>';
+      html += '<div style="display:flex;gap:8px;margin-top:10px;align-items:center">' + (ed ? '<span class="muted" style="font-size:12px">' + (p.editadoPor ? 'Editado por ' + h(M.user(p.editadoPor).nombre) : 'Sin cambios') + '</span><span style="flex:1"></span><button class="btn btn-primary btn-sm" data-act="aprobarParams" data-ag="' + ag + '" id="par-apr-' + ag + '">' + I('check') + 'Aprobar par\u00e1metros</button>' : '<span class="muted" style="font-size:12px">Aprobado por ' + h(p.aprobadoPor) + ' el ' + h(p.aprobadoEl) + '</span>') + '</div></div>';
+    });
+    html += '</div>';
+    M.$('#tab-params').innerHTML = html;
+  };
+  ON.param = function (el) { var p = M.PARAMS[el.getAttribute('data-ag')], k = el.getAttribute('data-k'); p[k] = k === 'version1125' ? el.value : Number(String(el.value).replace(/\./g, '').replace(',', '.')); p.editadoPor = M.ME.id; M.persist(); M.renderParams(); M.toast('Par\u00e1metro ' + k + ' actualizado'); };
+  ACT.aprobarParams = function (el) {
+    var ag = el.getAttribute('data-ag'), p = M.PARAMS[ag];
+    if (M.ME.rol !== 'T-SOC') { M.toast('Solo el socio (T-SOC) aprueba los par\u00e1metros. Usuario actual: ' + M.ME.rolTxt); return false; }
+    if (p.editadoPor === M.ME.id) { M.toast('Segregaci\u00f3n: quien edit\u00f3 los par\u00e1metros no puede aprobarlos'); return false; }
+    p.estado = 'Aprobado'; p.aprobadoPor = M.ME.nombre; p.aprobadoEl = M.iso(M.TODAY); M.persist(); M.renderParams(); M.toast('Par\u00e1metros AG ' + ag + ' aprobados: ya se pueden calcular obligaciones');
+    return true;
+  };
+})();

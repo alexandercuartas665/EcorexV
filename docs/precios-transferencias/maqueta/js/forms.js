@@ -1,0 +1,183 @@
+/* =====================================================================
+   MAQUETA Precios de Transferencia - FORMULARIOS DE CAPTURA (F1-F4)
+   que el flujo envia al cliente; render dinamico con validacion,
+   autoguardado (%), envio, revision de la firma (aceptar / devolver con
+   observacion) y portal del cliente "Que me falta".
+   ===================================================================== */
+(function () {
+  'use strict';
+  var M = window.M, L = M.L, h = M.h, I = M.I, ACT = M.ACT, ON = M.ON;
+
+  /* Definicion de los formularios (en ECOREX vivirian en el DynamicFormRenderer) */
+  M.FORMS = {
+    F1: { titulo: 'F1 \u00b7 Informaci\u00f3n general y del grupo', desc: 'Datos del contribuyente, grupo multinacional y entidad que presenta el informe pa\u00eds por pa\u00eds.', campos: [
+      { k: 'razon', l: 'Raz\u00f3n social', t: 'text', req: true, w: 3, pre: function (e) { return M.cliente(e.clienteId).nombre; } },
+      { k: 'nit', l: 'NIT (sin DV)', t: 'nit', req: true, w: 2, pre: function (e) { return M.cliente(e.clienteId).nit; } },
+      { k: 'dv', l: 'DV', t: 'dv', req: true, w: 1, pre: function (e) { return String(M.cliente(e.clienteId).dv); }, help: 'M\u00f3dulo 11 DIAN (RN-PT-30)' },
+      { k: 'actividad', l: 'Actividad econ\u00f3mica principal', t: 'text', req: true, w: 3, pre: function (e) { return M.cliente(e.clienteId).actividad; } },
+      { k: 'grupo', l: '\u00bfPertenece a un grupo multinacional?', t: 'select', ops: ['S\u00ed', 'No'], req: true, w: 3, pre: function (e) { return e.grupoMultinacional ? 'S\u00ed' : 'No'; } },
+      { k: 'matriz', l: 'Matriz controlante y pa\u00eds', t: 'text', req: false, w: 3, pre: function (e) { return e.matriz || ''; }, showIf: function (d) { return d.grupo === 'S\u00ed'; } },
+      { k: 'cbc', l: 'Entidad que presenta el informe pa\u00eds por pa\u00eds', t: 'text', req: false, w: 3, showIf: function (d) { return d.grupo === 'S\u00ed'; }, help: 'Para la notificaci\u00f3n (F120 casillas 37-44)' },
+      { k: 'contacto', l: 'Correo del responsable', t: 'email', req: true, w: 3, pre: function (e) { return M.cliente(e.clienteId).contacto; } },
+      { k: 'organigrama', l: 'Organigrama del grupo (adjunto)', t: 'file', req: true, w: 3 }
+    ] },
+    F2: { titulo: 'F2 \u00b7 Vinculados y operaciones', desc: 'Matriz de operaciones con vinculados (plantilla Excel) y soporte de cada contrato.', campos: [
+      { k: 'matrizXls', l: 'Matriz de operaciones (plantilla Excel)', t: 'file', req: true, w: 3, help: 'Se valida al cargar: V1 estructura, R1125, escala de tasas' },
+      { k: 'nVinc', l: 'N\u00famero de vinculados', t: 'number', req: true, w: 1, pre: function (e) { return String(e.vinculados.length); } },
+      { k: 'nOps', l: 'N\u00famero de operaciones', t: 'number', req: true, w: 2, pre: function (e) { return String(e.operaciones.length); } },
+      { k: 'contratos', l: 'Contratos intercompa\u00f1\u00eda (adjuntos)', t: 'file', req: true, w: 3 },
+      { k: 'prestamos', l: '\u00bfHay pr\u00e9stamos con vinculados?', t: 'select', ops: ['S\u00ed', 'No'], req: true, w: 3, pre: function (e) { return e.operaciones.some(function (o) { return L.esPrestamo(o.tipo); }) ? 'S\u00ed' : 'No'; } },
+      { k: 'tasaRef', l: 'Tasa pactada del pr\u00e9stamo (% E.A.)', t: 'rate', req: true, w: 3, showIf: function (d) { return d.prestamos === 'S\u00ed'; }, help: 'Ej.: 6,8. Valores mayores a 100 o menores a 0,001 se alertan (RN-PT-51)' }
+    ] },
+    F3: { titulo: 'F3 \u00b7 Estados financieros segmentados', desc: 'Cifras del a\u00f1o gravable para el an\u00e1lisis econ\u00f3mico y el cuadre V2.', campos: [
+      { k: 'ingresos', l: 'Ingresos operacionales', t: 'money', req: true, w: 2, pre: function (e) { return String(e.ingresos); } },
+      { k: 'costos', l: 'Costos y gastos operacionales', t: 'money', req: true, w: 2 },
+      { k: 'patrimonio', l: 'Patrimonio bruto a 31-dic', t: 'money', req: true, w: 2, pre: function (e) { return String(e.patrimonio); } },
+      { k: 'egresosVinc', l: 'Egresos con vinculados seg\u00fan EEFF', t: 'money', req: true, w: 3, help: 'Se cruza con la matriz (V2)' },
+      { k: 'eeff', l: 'Estados financieros firmados (adjunto)', t: 'file', req: true, w: 3 }
+    ] },
+    F4: { titulo: 'F4 \u00b7 An\u00e1lisis funcional', desc: 'Funciones, activos y riesgos de la compa\u00f1\u00eda y de sus vinculados.', campos: [
+      { k: 'funciones', l: 'Funciones principales que realiza', t: 'textarea', req: true, w: 6 },
+      { k: 'activos', l: 'Activos relevantes (tangibles e intangibles)', t: 'textarea', req: true, w: 3 },
+      { k: 'riesgos', l: 'Riesgos que asume (mercado, inventario, cr\u00e9dito, cambiario)', t: 'multi', ops: ['Mercado', 'Inventario', 'Cr\u00e9dito', 'Cambiario', 'Producto'], req: true, w: 3 },
+      { k: 'reestr', l: '\u00bfHubo reestructuraciones en el a\u00f1o?', t: 'select', ops: ['No', 'S\u00ed'], req: true, w: 2 },
+      { k: 'reestrDesc', l: 'Describa la reestructuraci\u00f3n', t: 'textarea', req: true, w: 4, showIf: function (d) { return d.reestr === 'S\u00ed'; } }
+    ] }
+  };
+  M.EJEMPLO = { // datos de relleno rapido para el simulador
+    F1: { organigrama: 'organigrama-grupo.pdf', cbc: 'Grupo Demo Holdings (Panam\u00e1)' },
+    F2: { matrizXls: 'matriz-operaciones-2025.xlsx', contratos: 'contratos-intercompania.zip', tasaRef: '6,8' },
+    F3: { costos: '4563000000', egresosVinc: '3100000000', eeff: 'eeff-2025-firmados.pdf' },
+    F4: { funciones: 'Manufactura y venta local de envases; compras de materia prima al grupo.', activos: 'Planta de producci\u00f3n y marca licenciada.', riesgos: ['Mercado', 'Inventario'], reestr: 'No' }
+  };
+
+  function vis(def, d) { return def.campos.filter(function (c) { return !c.showIf || c.showIf(d); }); }
+  function datos(e, k) { var f = e.forms[k], d = f.datos; M.FORMS[k].campos.forEach(function (c) { if (d[c.k] == null && c.pre) { d[c.k] = c.pre(e); } }); return d; }
+  function validar(e, k) {
+    var d = datos(e, k), err = {};
+    vis(M.FORMS[k], d).forEach(function (c) {
+      var v = d[c.k], vacio = v == null || v === '' || (Array.isArray(v) && !v.length);
+      if (c.req && vacio) { err[c.k] = 'Obligatorio'; return; }
+      if (vacio) { return; }
+      if (c.t === 'email' && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v)) { err[c.k] = 'Correo inv\u00e1lido'; }
+      if (c.t === 'nit' && !/^\d{6,10}$/.test(v)) { err[c.k] = 'Solo d\u00edgitos (6 a 10)'; }
+      if (c.t === 'dv' && !L.nitValido(d.nit, v)) { err[c.k] = 'DV no corresponde: deber\u00eda ser ' + L.dv(d.nit); }
+      if (c.t === 'rate') { var n = Number(String(v).replace(',', '.')); if (isNaN(n)) { err[c.k] = 'N\u00famero inv\u00e1lido'; } else if (n > 100 || n < 0.001) { err[c.k] = 'Escala sospechosa (x1.000): RN-PT-51'; } }
+      if (c.t === 'money' && !/^\d+$/.test(String(v).replace(/\./g, ''))) { err[c.k] = 'Solo n\u00fameros'; }
+    });
+    return err;
+  }
+  function avance(e, k) { var d = datos(e, k), vv = vis(M.FORMS[k], d).filter(function (c) { return c.req; }), ok = vv.filter(function (c) { var v = d[c.k]; return !(v == null || v === '' || (Array.isArray(v) && !v.length)); }); return vv.length ? Math.round(ok.length / vv.length * 100) : 100; }
+  M.formAvance = avance;
+  M.formValidar = validar;
+
+  var CUR = { k: null, showErr: false };
+  M.formsPend = function (e) { return ['F1', 'F2', 'F3', 'F4'].filter(function (k) { return e.forms[k].estado !== 'Aceptado'; }); };
+  var TONE = { Pendiente: 't-slate', 'En diligenciamiento': 't-amber', Enviado: 't-blue', Devuelto: 't-rose', Aceptado: 't-green' };
+  M.formPill = function (st) { return '<span class="pill ' + (TONE[st] || 't-slate') + '"><i class="d"></i>' + h(st) + '</span>'; };
+
+  M.tForms = function (e) {
+    if (CUR.k && !M.FORMS[CUR.k]) { CUR.k = null; }
+    if (CUR.k) { return formView(e, CUR.k); }
+    var cl = M.ME.cara === 'cliente', html = '';
+    html += '<div class="note ' + (cl ? 'blue' : '') + '" style="margin-bottom:12px">' + I('form') + '<div>' + (cl ? 'Diligencie cada formulario; se guarda solo. Cuando est\u00e9 completo pulse <b>Enviar a la firma</b>. Si la firma lo devuelve ver\u00e1 la observaci\u00f3n.' : 'El paso <b>Solicitar insumos</b> del flujo env\u00eda estos formularios al cliente (correo simulado). La compuerta <b>C-ARR</b> exige los cuatro <b>Aceptados</b> (RN-PT-40).') + '</div></div>';
+    if (!cl) { html += '<div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn btn-sm" data-act="enviarForms">' + I('send') + 'Enviar recordatorio al cliente (simulado)</button><button class="btn btn-sm" data-act="invitarExterno">' + I('user') + 'Invitar colaborador externo</button></div>'; }
+    html += '<div class="flist">' + ['F1', 'F2', 'F3', 'F4'].map(function (k) {
+      var f = e.forms[k], p = f.estado === 'Aceptado' ? 100 : avance(e, k);
+      return '<div class="fitem" data-act="openForm" data-k="' + k + '" data-form="' + k + '"><span class="prog-ring" style="--p:' + p + '"><b>' + p + '%</b></span><div><div class="t">' + h(M.FORMS[k].titulo) + '</div><div class="s">' + h(M.FORMS[k].desc) + '</div>' + (f.obs.length ? '<div class="s" style="color:var(--t-rose)">Observaci\u00f3n: ' + h(f.obs[f.obs.length - 1]) + '</div>' : '') + '</div><span class="sp"></span>' + M.formPill(f.estado) + '</div>';
+    }).join('') + '</div>';
+    return html;
+  };
+  function inputHtml(c, v, ro) {
+    var a = ' data-on="input:fval" data-k="' + c.k + '"' + (ro ? ' disabled' : '');
+    if (c.t === 'select') { return '<select class="in"' + a.replace('input:', 'change:') + '><option value="">Seleccione...</option>' + c.ops.map(function (o) { return '<option ' + (o === v ? 'selected' : '') + '>' + h(o) + '</option>'; }).join('') + '</select>'; }
+    if (c.t === 'textarea') { return '<textarea class="in"' + a + '>' + h(v || '') + '</textarea>'; }
+    if (c.t === 'multi') { return '<div style="display:flex;gap:6px;flex-wrap:wrap">' + c.ops.map(function (o) { var on = (v || []).indexOf(o) >= 0; return '<button class="btn btn-sm ' + (on ? 'btn-primary' : '') + '" data-act="fmulti" data-k="' + c.k + '" data-v="' + h(o) + '"' + (ro ? ' disabled' : '') + '>' + h(o) + '</button>'; }).join('') + '</div>'; }
+    if (c.t === 'file') { return v ? '<div class="fitem" style="padding:6px 10px">' + I('file') + '<span>' + h(v) + '</span><span class="sp"></span>' + (ro ? '' : '<button class="rm" data-act="fileRm" data-k="' + c.k + '">\u00d7</button>') + '</div>' : '<button class="btn btn-sm" data-act="fileUp" data-k="' + c.k + '"' + (ro ? ' disabled' : '') + '>' + I('upload') + 'Adjuntar (simulado)</button>'; }
+    if (c.t === 'money') { return '<input class="in" style="text-align:right"' + a + ' value="' + h(v || '') + '" placeholder="0">'; }
+    return '<input class="in"' + a + ' value="' + h(v || '') + '"' + (c.t === 'email' ? ' type="email"' : '') + '>';
+  }
+  function formView(e, k) {
+    var def = M.FORMS[k], f = e.forms[k], d = datos(e, k), err = CUR.showErr ? validar(e, k) : {}, cl = M.ME.cara === 'cliente';
+    var ro = cl ? (f.estado === 'Enviado' || f.estado === 'Aceptado') : true;
+    var p = f.estado === 'Aceptado' ? 100 : avance(e, k);
+    var html = '<div class="form-head"><button class="btn btn-sm btn-ghost" data-act="formBack">' + I('chevl') + 'Formularios</button><span class="prog-ring" style="--p:' + p + '"><b id="f-pct">' + p + '%</b></span><div><div style="font-weight:800">' + h(def.titulo) + '</div><div class="muted" style="font-size:12px">' + h(def.desc) + '</div></div><span class="sp"></span>' + M.formPill(f.estado) + '</div>';
+    if (f.obs.length) { html += '<div class="note" style="margin-bottom:10px;background:var(--t-rose-bg);color:var(--t-rose)">' + I('alert') + '<div><b>Devuelto por la firma:</b> ' + h(f.obs[f.obs.length - 1]) + '</div></div>'; }
+    if (!cl) { html += '<div class="note" style="margin-bottom:10px">' + I('eye') + '<div>Vista de revisi\u00f3n de la firma (solo lectura). ' + (f.estado === 'Enviado' ? 'Puede aceptarlo o devolverlo con observaci\u00f3n.' : 'Est\u00e1 en estado ' + h(f.estado) + '.') + '</div></div>'; }
+    html += '<div class="fx" id="fx-' + k + '">' + vis(def, d).map(function (c) {
+      return '<div class="fld ' + (c.w === 6 ? 'w6' : c.w === 3 ? 'w3' : '') + (err[c.k] ? ' err' : '') + '" style="' + (c.w === 1 ? 'grid-column:span 1' : '') + '" data-fk="' + c.k + '"><label>' + h(c.l) + (c.req ? ' <span class="req">*</span>' : '') + '</label>' + inputHtml(c, d[c.k], ro) + (err[c.k] ? '<span class="msg">' + h(err[c.k]) + '</span>' : c.help ? '<span class="help">' + h(c.help) + '</span>' : '') + '</div>';
+    }).join('') + '</div>';
+    html += '<div style="display:flex;gap:8px;margin-top:16px;align-items:center"><span class="muted" style="font-size:11.5px" id="f-saved">' + (f.guardado ? 'Guardado autom\u00e1ticamente ' + h(f.guardado) : '') + '</span><span style="flex:1"></span>';
+    if (cl && !ro) { html += '<button class="btn" data-act="fillEjemplo" data-k="' + k + '">' + I('sparkles') + 'Llenar con ejemplo</button><button class="btn btn-primary" data-act="formSubmit" data-k="' + k + '">' + I('send') + 'Enviar a la firma</button>'; }
+    if (!cl && f.estado === 'Enviado') { html += '<button class="btn btn-danger" data-act="formDevolver" data-k="' + k + '">' + I('x') + 'Devolver con observaci\u00f3n</button><button class="btn btn-primary" data-act="formAceptar" data-k="' + k + '">' + I('check') + 'Aceptar</button>'; }
+    html += '</div>';
+    return html;
+  }
+  function rerender() { if (M.F.e && M.F.tab === 'formularios') { M.renderFichaBody(); } }
+  ACT.openForm = function (el) { CUR.k = el.getAttribute('data-k'); CUR.showErr = false; rerender(); };
+  ACT.formBack = function () { CUR.k = null; rerender(); M.refreshFicha(); };
+  M.formReset = function () { CUR.k = null; CUR.showErr = false; };
+  function touch(e, k) {
+    var f = e.forms[k];
+    if (f.estado === 'Pendiente' || f.estado === 'Devuelto') { f.estado = 'En diligenciamiento'; }
+    f.avance = avance(e, k); f.guardado = 'hace un momento'; M.persist();
+  }
+  ON.fval = function (el) {
+    var e = M.F.e, k = CUR.k, d = datos(e, k), c = M.FORMS[k].campos.filter(function (x) { return x.k === el.getAttribute('data-k'); })[0];
+    d[c.k] = el.value; touch(e, k);
+    if (el.tagName === 'SELECT') { rerender(); return; }
+    if (c.t === 'dv' || c.t === 'rate' || c.t === 'nit' || c.t === 'email') {
+      var er = validar(e, k)[c.k], fl = el.closest('.fld'), ms = fl.querySelector('.msg, .help');
+      fl.classList.toggle('err', !!er && String(el.value).length > 0);
+      if (er && String(el.value).length > 0) { if (ms) { ms.className = 'msg'; ms.textContent = er; } else { fl.insertAdjacentHTML('beforeend', '<span class="msg">' + h(er) + '</span>'); } }
+      else if (ms && ms.className === 'msg') { ms.className = 'help'; ms.textContent = c.help || ''; }
+    }
+    var pc = M.$('#f-pct'); if (pc) { pc.textContent = avance(e, k) + '%'; pc.parentNode.style.setProperty('--p', avance(e, k)); }
+    var sv = M.$('#f-saved'); if (sv) { sv.textContent = 'Guardado autom\u00e1ticamente hace un momento'; }
+  };
+  ACT.fmulti = function (el) { var d = datos(M.F.e, CUR.k), k = el.getAttribute('data-k'), v = el.getAttribute('data-v'); d[k] = d[k] || []; var i = d[k].indexOf(v); if (i >= 0) { d[k].splice(i, 1); } else { d[k].push(v); } touch(M.F.e, CUR.k); rerender(); };
+  ACT.fileUp = function (el) { var k = el.getAttribute('data-k'), d = datos(M.F.e, CUR.k); d[k] = (M.EJEMPLO[CUR.k] && M.EJEMPLO[CUR.k][k]) || 'soporte.pdf'; touch(M.F.e, CUR.k); rerender(); M.toast('Archivo adjuntado (simulado): ' + d[k]); };
+  ACT.fileRm = function (el) { datos(M.F.e, CUR.k)[el.getAttribute('data-k')] = ''; touch(M.F.e, CUR.k); rerender(); };
+  M.fillForm = function (e, k) { var d = datos(e, k), ej = M.EJEMPLO[k]; Object.keys(ej).forEach(function (x) { d[x] = Array.isArray(ej[x]) ? ej[x].slice() : ej[x]; }); touch(e, k); };
+  ACT.fillEjemplo = function (el) { M.fillForm(M.F.e, el.getAttribute('data-k')); rerender(); M.toast('Formulario llenado con datos de ejemplo'); };
+  ACT.formSubmit = function (el) {
+    var e = M.F.e, k = el.getAttribute('data-k'), err = validar(e, k);
+    if (Object.keys(err).length) { CUR.showErr = true; rerender(); M.toast('No se puede enviar: ' + Object.keys(err).length + ' campo(s) con error'); return false; }
+    e.forms[k].estado = 'Enviado'; e.forms[k].avance = 100; CUR.showErr = false; CUR.k = null;
+    var d = e.forms[k].datos;
+    if (k === 'F3') { e.eeff = e.eeff || {}; e.eeff.egresosVinc = Number(String(d.egresosVinc).replace(/\./g, '')); }
+    M.log(e, M.FORMS[k].titulo + ' enviado por el cliente'); M.refreshFicha(); M.toast(M.FORMS[k].titulo.split(' \u00b7 ')[0] + ' enviado. La firma fue notificada (simulado)');
+    return true;
+  };
+  ACT.formAceptar = function (el) { var e = M.F.e, k = el.getAttribute('data-k'); e.forms[k].estado = 'Aceptado'; e.forms[k].avance = 100; CUR.k = null; M.log(e, M.FORMS[k].titulo + ' aceptado por ' + M.ME.nombre); afterForms(e); M.refreshFicha(); M.toast(k + ' aceptado'); };
+  ACT.formDevolver = function (el) {
+    var e = M.F.e, k = el.getAttribute('data-k');
+    M.promptModal('Devolver ' + k + ' al cliente', 'Observaci\u00f3n (la ver\u00e1 el cliente)', 'Falta el soporte del contrato del pr\u00e9stamo', function (o) { e.forms[k].estado = 'Devuelto'; e.forms[k].obs.push(o); CUR.k = null; M.log(e, k + ' devuelto: ' + o); M.refreshFicha(); M.toast(k + ' devuelto al cliente con observaci\u00f3n (correo simulado)'); });
+  };
+  function afterForms(e) {
+    if (!M.formsPend(e).length && M.COLUMNAS.indexOf(e.etapa) <= 1) { e.etapa = M.COLUMNAS[2]; M.moveTasksTo(e, 2); M.log(e, 'Insumos completos: pasa a Validaci\u00f3n (C-ARR)'); }
+  }
+  ACT.enviarForms = function () { var e = M.F.e; M.log(e, 'Recordatorio de formularios enviado al cliente (simulado)'); M.toast('Recordatorio enviado (simulado) a ' + M.cliente(e.clienteId).contacto); };
+  ACT.invitarExterno = function () {
+    var body = '<div class="fx"><div class="fld w3"><label>Correo del invitado <span class="req">*</span></label><input class="in" id="inv-mail" value="auditor@externo.test"></div><div class="fld w3"><label>Vence el acceso <span class="req">*</span></label><input class="in" id="inv-vence" type="date" value=""><span class="help">RN-PT-98: un invitado externo debe tener fecha de vencimiento</span></div><div class="fld w6"><label>Formularios que puede ver</label><div style="display:flex;gap:6px">' + ['F1', 'F2', 'F3', 'F4'].map(function (k) { return '<span class="pill t-blue">' + k + '</span>'; }).join('') + '</div></div></div>';
+    M.modal('<div class="modal-head"><h3>Invitar colaborador externo</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' + body + '</div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="saveInvitado" id="inv-save">Invitar</button></div>', 'sm');
+  };
+  ACT.saveInvitado = function () {
+    var v = M.$('#inv-vence').value;
+    if (!v) { M.$('#inv-vence').closest('.fld').classList.add('err'); M.toast('RN-PT-98: falta la fecha de vencimiento del acceso'); return false; }
+    M.log(M.F.e, 'Invitado externo ' + M.$('#inv-mail').value + ' hasta ' + v); M.closeModal(); M.toast('Invitaci\u00f3n enviada (simulado); acceso hasta ' + v); return true;
+  };
+
+  /* ---------------- Portal del cliente: que me falta ---------------- */
+  M.renderPortal = function () {
+    var encs = M.encVisibles(), c = M.cliente(M.ME.clienteId), html = '';
+    var pend = 0; encs.forEach(function (e) { pend += M.formsPend(e).filter(function (k) { return e.forms[k].estado !== 'Enviado'; }).length; });
+    html += '<div class="portal-hero"><span class="prog-ring" style="--p:' + (encs.length ? Math.round(encs.reduce(function (a, e) { return a + (4 - M.formsPend(e).length); }, 0) / (encs.length * 4) * 100) : 0) + ';width:64px;height:64px"><b style="width:50px;height:50px">' + pend + '</b></span><div><div class="big">' + (pend ? 'Le faltan ' + pend + ' formulario(s)' : 'No tiene pendientes') + '</div><div class="muted">' + h(c.nombre) + ' \u00b7 la firma solo ve lo que usted env\u00eda; los borradores de la firma no se muestran aqu\u00ed (RN-PT-95).</div></div></div>';
+    encs.forEach(function (e) {
+      html += '<div class="sec" style="margin-bottom:12px"><div class="sec-h">' + I('briefcase') + '<h5>' + e.codigo + ' \u00b7 A\u00f1o gravable ' + e.ag + '</h5><span class="sp"></span>' + M.dueHtml(e.vence) + '</div>';
+      html += '<div class="flist">' + ['F1', 'F2', 'F3', 'F4'].map(function (k) { var f = e.forms[k], p = f.estado === 'Aceptado' ? 100 : avance(e, k); return '<div class="fitem" data-act="portalForm" data-id="' + e.id + '" data-k="' + k + '" data-form="' + k + '"><span class="prog-ring" style="--p:' + p + '"><b>' + p + '%</b></span><div><div class="t">' + h(M.FORMS[k].titulo) + '</div><div class="s">' + (f.estado === 'Devuelto' ? '<span style="color:var(--t-rose)">Devuelto: ' + h(f.obs[f.obs.length - 1]) + '</span>' : h(M.FORMS[k].desc)) + '</div></div><span class="sp"></span>' + M.formPill(f.estado) + '</div>'; }).join('') + '</div></div>';
+    });
+    M.$('#tab-portal').innerHTML = html || '<div class="muted">Sin encargos.</div>';
+  };
+  ACT.portalForm = function (el) { M.openEnc(el.getAttribute('data-id'), 'formularios'); CUR.k = el.getAttribute('data-k'); CUR.showErr = false; rerender(); };
+})();

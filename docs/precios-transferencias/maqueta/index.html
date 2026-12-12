@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Precios de Transferencia - ECOREX.tareas (maqueta)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&amp;display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/ecorex.css">
+<link rel="stylesheet" href="css/pt.css">
+</head>
+<body>
+<div class="sim-banner" id="simbanner"><span data-ico="alert"></span><b>SIMULACI&Oacute;N</b> &middot; m&oacute;dulo en dise&ntilde;o, no construido. Datos ficticios; presentar ante la DIAN, correos, IA y publicaciones son simulados. Cifras legales con su fuente y marca [Verificar] donde aplica.</div>
+<div class="shell">
+
+  <nav class="rail" aria-label="Navegacion rapida">
+    <a class="rail-btn" title="Inicio" data-act="fake"><span data-ico="home"></span></a>
+    <a class="rail-btn" title="Tareas" data-act="tab" data-t="tablero"><span data-ico="tasks"></span></a>
+    <a class="rail-btn" title="Flujos" data-act="fake"><span data-ico="flow"></span></a>
+    <a class="rail-btn" title="Formularios" data-act="fake"><span data-ico="form"></span></a>
+    <a class="rail-btn active" title="Precios de Transferencia" data-act="tab" data-t="encargos"><span data-ico="globe"></span></a>
+    <span class="rail-spacer"></span>
+    <a class="rail-btn" title="Calendario" data-act="tab" data-t="plan"><span data-ico="calendar"></span></a>
+    <a class="rail-btn" title="Simulador de casos" data-act="tab" data-t="sim"><span data-ico="play"></span></a>
+    <a class="rail-btn" title="Alertas" data-act="fake"><span data-ico="bell"></span></a>
+    <span class="rail-av" id="rail-av" title="">AG</span>
+  </nav>
+
+  <aside class="sidebar">
+    <div class="ws-head">
+      <div class="ws-row" data-act="pickMode"><span class="tenant-tile" id="ten-tile">F</span><div><div class="tenant-name" id="ten-name">FIRMA DEMO PT</div><div class="tenant-sub" id="ten-sub">ECOREX Sistema de Tareas</div></div><span class="chev" data-ico="chevd" style="margin-left:auto"></span></div>
+    </div>
+    <label class="search"><span data-ico="search"></span><input type="search" placeholder="Buscar"><span class="kbd">Ctrl K</span></label>
+    <nav class="nav">
+      <a class="nav-link" data-act="fake"><span data-ico="home"></span>Inicio</a>
+      <div class="nav-label">Modulos</div>
+      <a class="nav-link" data-act="fake"><span data-ico="list"></span>Mis Procesos<span class="n">2</span><span class="chev" data-ico="chevd"></span></a>
+      <a class="nav-link" data-act="fake"><span data-ico="building"></span>Negocio<span class="n">4</span><span class="chev" data-ico="chevd"></span></a>
+      <a class="nav-link" data-act="fake"><span data-ico="wrench"></span>Mantenimientos<span class="chev" data-ico="chevd"></span></a>
+      <a class="nav-link active" data-act="navGroup"><span data-ico="globe"></span>Precios de Transferencia<span class="nav-new">NUEVO</span><span class="chev" data-ico="chevd"></span></a>
+      <div class="nav-sub">
+        <a class="nav-link active" data-act="tab" data-t="encargos">Encargos<span class="n" id="nav-n-enc"></span></a>
+        <a class="nav-link" data-act="tab" data-t="clientes" id="nav-clientes">Clientes</a>
+        <a class="nav-link" data-act="tab" data-t="prog">Programador</a>
+        <a class="nav-link" data-act="tab" data-t="tablero">Tablero PT</a>
+        <a class="nav-link" data-act="tab" data-t="plan">Calendario de vencimientos</a>
+        <a class="nav-link" data-act="tab" data-t="params">Par&aacute;metros del a&ntilde;o</a>
+        <a class="nav-link" data-act="tab" data-t="sim">Simulador de casos</a>
+      </div>
+      <a class="nav-link" data-act="fake"><span data-ico="file"></span>Gestor Documental<span class="n">1</span><span class="chev" data-ico="chevd"></span></a>
+      <a class="nav-link" data-act="fake"><span data-ico="chart"></span>Reportes<span class="n">5</span><span class="chev" data-ico="chevd"></span></a>
+    </nav>
+    <div class="user" data-act="pickUser" title="Cambiar de usuario (rol)">
+      <span class="avatar" id="u-av">AG</span>
+      <div><div class="nm" id="u-nm"></div><div class="rl" id="u-rl"></div></div>
+      <button class="theme-btn" title="Tema claro / oscuro" data-act="theme"><span data-ico="moon"></span></button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <span class="ver">v0.16.4xx</span>
+      <button class="icon-btn" title="Colapsar menu" data-act="sidebar"><span data-ico="panel"></span></button>
+      <div class="crumb"><span id="crumb-ten">FIRMA DEMO PT</span><span class="sep">/</span><span>Precios de Transferencia</span><span class="sep">/</span><span class="cur" id="crumb-cur">Encargos</span></div>
+      <span class="top-spacer"></span>
+      <div class="mode-sw" id="modesw"></div>
+      <span class="hoy-chip" title="Fecha simulada de la maqueta (se puede adelantar en el Simulador)"><span data-ico="clock"></span>Hoy: <b id="hoy"></b></span>
+      <span class="mock-flag" title="Maqueta HTML: datos de demostracion, nada se guarda en el servidor">Simulaci&oacute;n</span>
+      <button class="top-chip" data-act="pickUser"><span data-ico="user"></span><span id="top-user">Usuario</span></button>
+    </header>
+
+    <main class="content">
+      <div class="module-head">
+        <div>
+          <div class="module-eyebrow"><div class="module-icon"><span data-ico="globe"></span></div><span>Precios de Transferencia</span><span class="pill t-violet" id="ag-chip">AG 2025</span></div>
+          <h1 class="page-title" id="page-title">Encargos de precios de transferencia</h1>
+          <p class="page-sub" id="page-sub">Cada encargo es un cliente y un a&ntilde;o gravable. El asistente calcula qu&eacute; obligaciones tiene (DI, IL, IM, CbC), su vencimiento por NIT y deja programados los flujos que crean las tareas en el tablero.</p>
+        </div>
+        <div class="head-actions" id="head-actions">
+          <button class="btn" data-act="tab" data-t="params"><span data-ico="settings"></span>Par&aacute;metros</button>
+          <button class="btn btn-primary" data-act="newEncargo"><span data-ico="plus"></span>Nuevo encargo</button>
+        </div>
+      </div>
+
+      <div class="mod-tabs" id="modtabs">
+        <button class="mod-tab on" data-act="tab" data-t="encargos"><span data-ico="briefcase"></span>Encargos <span class="badge-n" id="n-enc"></span></button>
+        <button class="mod-tab" data-act="tab" data-t="clientes" id="mt-clientes"><span data-ico="building"></span>Clientes <span class="badge-n" id="n-cli"></span></button>
+        <button class="mod-tab" data-act="tab" data-t="prog"><span data-ico="repeat"></span>Programador <span class="badge-n" id="n-prog"></span></button>
+        <button class="mod-tab" data-act="tab" data-t="tablero"><span data-ico="board"></span>Tablero PT <span class="badge-n" id="n-tab"></span></button>
+        <button class="mod-tab" data-act="tab" data-t="plan"><span data-ico="calendar"></span>Calendario</button>
+        <button class="mod-tab" data-act="tab" data-t="params"><span data-ico="settings"></span>Par&aacute;metros</button>
+        <button class="mod-tab sim-tab" data-act="tab" data-t="sim"><span data-ico="play"></span>Simulador de casos <span class="badge-n" id="n-sim"></span></button>
+      </div>
+
+      <section id="tab-encargos" data-gridhost="enc">
+        <div class="kpis" id="e-kpis"></div>
+        <div class="cd-filtros" id="e-bar1"></div>
+        <div class="cd-toolbar" id="e-bar2"></div>
+        <div id="e-gridbox"></div>
+        <div class="grid-foot"><span id="e-gcount"></span><span>Clic en una fila abre el encargo &middot; clic derecho marca la fila &middot; arrastra encabezados para reordenar</span></div>
+      </section>
+      <section id="tab-clientes" data-gridhost="cli" style="display:none">
+        <div class="kpis" id="c-kpis"></div>
+        <div class="cd-filtros" id="c-bar1"></div>
+        <div class="cd-toolbar" id="c-bar2"></div>
+        <div id="c-gridbox"></div>
+        <div class="grid-foot"><span id="c-gcount"></span><span>Clic abre la ficha del cliente con sus encargos por a&ntilde;o</span></div>
+      </section>
+      <section id="tab-prog" data-gridhost="prg" style="display:none">
+        <div class="note blue" style="margin-bottom:12px"><span data-ico="repeat"></span><div>El <b>programador</b> guarda, por encargo y obligaci&oacute;n, cu&aacute;ntos d&iacute;as antes del vencimiento se dispara el flujo. Un worker (simulado) revisa cada d&iacute;a y crea la tarea en el tablero con sus formularios. Adelanta el d&iacute;a en el Simulador o usa <b>Disparar ahora</b>.</div></div>
+        <div class="kpis" id="p-kpis"></div>
+        <div class="cd-filtros" id="p-bar1"></div>
+        <div class="cd-toolbar" id="p-bar2"></div>
+        <div id="p-gridbox"></div>
+        <div class="grid-foot"><span id="p-gcount"></span><span>Clic en una fila abre la programaci&oacute;n</span></div>
+      </section>
+      <section id="tab-tablero" style="display:none"></section>
+      <section id="tab-plan" style="display:none"></section>
+      <section id="tab-params" style="display:none"></section>
+      <section id="tab-sim" style="display:none"></section>
+      <section id="tab-portal" style="display:none"></section>
+    </main>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+<div class="sim-cursor" id="simcursor"></div>
+<div class="sim-dock" id="simdock" style="display:none"></div>
+
+<script src="js/icons.js"></script>
+<script src="js/core.js"></script>
+<script src="js/legal.js"></script>
+<script src="js/data.js"></script>
+<script src="js/grid.js"></script>
+<script src="js/grids.js"></script>
+<script src="js/ficha.js"></script>
+<script src="js/forms.js"></script>
+<script src="js/wizard.js"></script>
+<script src="js/prog.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

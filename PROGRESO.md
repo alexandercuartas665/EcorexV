@@ -2,6 +2,19 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-11 (noche, 3) - Maqueta navegable de Precios de Transferencia + 28 casos de uso (sin codigo de la app)
+
+- **Hecho:** `docs/precios-transferencias/maqueta/` (HTML+JS, datos ficticios, todo SIMULADO): grilla de encargos
+  con todo el motor de tabla, ficha del encargo (obligaciones con fuente, vinculados, matriz con validaciones
+  V1/V2/R1125/RN-PT-51, formularios F1-F4 con validacion en vivo, rango intercuartil del DUR y ajuste,
+  sanciones ET 260-11, bitacora), asistente de alta en 6 pasos, programador de flujos (dias antes por
+  obligacion, worker simulado), tablero kanban con compuertas, calendario por digito del NIT, parametros del
+  ano con segregacion, portal del cliente y modo Firma / Mi empresa.
+- **Simulador:** 28 casos paso a paso con cursor (`CASOS-DE-USO.md`); corrida automatica 28 de 28 cumplen.
+- **Vault:** copia en `Capa 12/maqueta-precios-transferencia/` + nota 19 de casos (commit 7b47ea8, sin push).
+- **Siguiente:** que el usuario recorra la maqueta y valide; luego decidir olas de construccion real.
+- **Bloqueos:** ninguno. Cifras marcadas [Verificar] siguen pendientes de confirmar con norma vigente.
+
 ## 2026-12-11 (noche, 2) - Documentacion: Marco Legal de la Capa 12 transcrito (vault, sin codigo)
 
 - **Hecho:** 126 notas en `Capa 12 Precios y Transferencias/Marco Legal/` del vault (commit 8fd6dbe, sin push):

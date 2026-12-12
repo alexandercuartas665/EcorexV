@@ -2,6 +2,20 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-12 (8) - Precios de Transferencia: la maqueta ya sabe devolverse (NV-A01 a NV-A04)
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Pedido:** con lo que quedaba de la semana, avanzar lo mas posible en simular las novedades.
+- **Hecho:** `maqueta/js/novedades.js` (nuevo) y ganchos en `ficha.js`, `prog.js`, `sistema.js`, `index.html`, `sim.js`.
+  La ficha del encargo trae Suspender, Reanudar, Cancelar encargo y Deshacer cancelacion (solo la socia, motivo
+  obligatorio, impacto antes de confirmar). Suspender pausa programaciones y congela tareas; el worker no dispara y el
+  tablero no deja mover; el cliente ve "Encargo suspendido". Reanudar vuelve a la misma etapa y lo vencido se decide uno
+  por uno. Cancelar cierra tareas como Cancelada sin borrarlas, detiene programaciones, revoca invitaciones y muestra el
+  avance para facturar. Deshacer vale 30 dias; despues se bloquea.
+- **Verificado:** 4 casos nuevos NV-A01 a NV-A04 en el simulador de la maqueta; 64 de 64 cumplen.
+- **Pendiente:** NV-A05, NV-A06 y los grupos B a G (44 historias); el manual aun no muestra estos 4 casos con capturas.
+- **Vault:** maqueta y nota 22 sincronizadas; commit local (sin push, vault divergido).
+
 ## 2026-12-12 (7) - Precios de Transferencia: paquete de historias de novedades (preparado, no simulado)
 
 - **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.

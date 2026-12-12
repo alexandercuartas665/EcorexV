@@ -2,6 +2,32 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-12 (5) - Precios de Transferencia: usa las piezas del sistema y sus pantallas tienen vida (sin codigo de la app)
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Glosas del usuario:** (1) las pantallas no tenian la vida de Mantenimientos; (2) los formularios y flujos estaban
+  hechos a mano, no con el constructor de formularios ni el disenador de flujos; (3) el "Tablero PT" era un kanban propio,
+  no el tablero del sistema. El usuario pidio corregir las tres.
+- **Maqueta (`docs/precios-transferencias/maqueta/`), modulo nuevo `js/sistema.js` + `css/sistema.css`, replica del prototipo:**
+  - Tareas: el tablero de tareas DEL SISTEMA (PRY-0071), con filtros por chips, alcances equipo/mias/no asignadas y vistas
+    tablero/lista/calendario/Gantt. La tarjeta abre el modal de tarea (Desc. General, Avanzado, Aplicaciones, Archivos) con
+    el diagrama BPMN del flujo, la etapa actual y sus compuertas; el Avance respeta C-ARR, C-AM, C-EXT y C-EMI.
+  - Flujos: FLW-PT-DI/IL/IM/CBC en el disenador de flujos (modulo 000291), con panel de detalle por nodo; las compuertas
+    salen por Aprobado o Devuelto.
+  - Formularios: F1-F4 y F-C3 en el constructor de formularios (modulo 000131, codigos FORX-201 a 205), con estructura,
+    vista navegador/tableta/movil y reglas por campo.
+  - El rail y el menu abren Tareas, Flujos y Formularios (antes eran botones sin accion).
+- **Vida visual (`js/vida.js` + `css/vida.css`, lenguaje de Mantenimientos):** pulso del encargo en el Resumen (anillos de
+  vencimiento y avance, reloj en vivo, horas del equipo que se actualizan solas, etapas animadas); rango intercuartil animado
+  y medidor de la parte analizada; anillos del portal del cliente que se llenan.
+- **Simulador:** casos nuevos F04-F07 (tarea creada por el flujo, avance bloqueado por la compuerta, compuerta del disenador,
+  regla del constructor). 60/60 cumplen. Quedan 73 simulaciones, 583 pasos y 596 capturas. La temporada T1 (116 pasos) y
+  H2/H5 muestran la tarea con su flujo. El manual suma una seccion de piezas del sistema y vida visual; cobertura 153/153.
+- **Vault:** sincronizado y commit local d3af9e5. Sigue sin push: esta divergido (55 locales / 9 remotos) y lo reconcilia
+  el usuario.
+- **Siguiente:** que el usuario revise la maqueta y el manual.
+- **Bloqueos:** ninguno.
+
 ## 2026-12-12 (4) - Precios de Transferencia: E1 decidido y simulado (sin codigo de la app)
 
 - **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.

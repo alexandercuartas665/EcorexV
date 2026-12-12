@@ -7,6 +7,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&amp;display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/ecorex.css">
 <link rel="stylesheet" href="css/pt.css">
+<link rel="stylesheet" href="css/sistema.css">
+<link rel="stylesheet" href="css/vida.css">
 </head>
 <body>
 <div class="sim-banner" id="simbanner"><span data-ico="alert"></span><b>SIMULACI&Oacute;N</b> &middot; m&oacute;dulo en dise&ntilde;o, no construido. Datos ficticios; presentar ante la DIAN, correos, IA y publicaciones son simulados. Cifras legales con su fuente y marca [Verificar] donde aplica.</div>
@@ -14,9 +16,9 @@
 
   <nav class="rail" aria-label="Navegacion rapida">
     <a class="rail-btn" title="Inicio" data-act="fake"><span data-ico="home"></span></a>
-    <a class="rail-btn" title="Tareas" data-act="tab" data-t="tablero"><span data-ico="tasks"></span></a>
-    <a class="rail-btn" title="Flujos" data-act="fake"><span data-ico="flow"></span></a>
-    <a class="rail-btn" title="Formularios" data-act="fake"><span data-ico="form"></span></a>
+    <a class="rail-btn" title="Tablero de tareas" data-act="tab" data-t="tablero"><span data-ico="tasks"></span></a>
+    <a class="rail-btn" title="Flujos del proceso" data-act="tab" data-t="flujos"><span data-ico="flow"></span></a>
+    <a class="rail-btn" title="Formularios" data-act="tab" data-t="formularios"><span data-ico="form"></span></a>
     <a class="rail-btn active" title="Precios de Transferencia" data-act="tab" data-t="encargos"><span data-ico="globe"></span></a>
     <span class="rail-spacer"></span>
     <a class="rail-btn" title="Calendario" data-act="tab" data-t="plan"><span data-ico="calendar"></span></a>
@@ -41,7 +43,9 @@
         <a class="nav-link active" data-act="tab" data-t="encargos">Encargos<span class="n" id="nav-n-enc"></span></a>
         <a class="nav-link" data-act="tab" data-t="clientes" id="nav-clientes">Clientes</a>
         <a class="nav-link" data-act="tab" data-t="prog">Programador</a>
-        <a class="nav-link" data-act="tab" data-t="tablero">Tablero PT</a>
+        <a class="nav-link" data-act="tab" data-t="tablero">Tablero de tareas</a>
+        <a class="nav-link" data-act="tab" data-t="flujos">Flujos del proceso</a>
+        <a class="nav-link" data-act="tab" data-t="formularios">Formularios</a>
         <a class="nav-link" data-act="tab" data-t="plan">Calendario de vencimientos</a>
         <a class="nav-link" data-act="tab" data-t="cartera">Cartera</a>
         <a class="nav-link" data-act="tab" data-t="params">Par&aacute;metros del a&ntilde;o</a>
@@ -87,7 +91,9 @@
         <button class="mod-tab on" data-act="tab" data-t="encargos"><span data-ico="briefcase"></span>Encargos <span class="badge-n" id="n-enc"></span></button>
         <button class="mod-tab" data-act="tab" data-t="clientes" id="mt-clientes"><span data-ico="building"></span>Clientes <span class="badge-n" id="n-cli"></span></button>
         <button class="mod-tab" data-act="tab" data-t="prog"><span data-ico="repeat"></span>Programador <span class="badge-n" id="n-prog"></span></button>
-        <button class="mod-tab" data-act="tab" data-t="tablero"><span data-ico="board"></span>Tablero PT <span class="badge-n" id="n-tab"></span></button>
+        <button class="mod-tab" data-act="tab" data-t="tablero"><span data-ico="board"></span>Tareas <span class="badge-n" id="n-tab"></span></button>
+        <button class="mod-tab" data-act="tab" data-t="flujos"><span data-ico="flow"></span>Flujos</button>
+        <button class="mod-tab" data-act="tab" data-t="formularios"><span data-ico="form"></span>Formularios</button>
         <button class="mod-tab" data-act="tab" data-t="plan"><span data-ico="calendar"></span>Calendario</button>
         <button class="mod-tab" data-act="tab" data-t="cartera"><span data-ico="gauge"></span>Cartera</button>
         <button class="mod-tab" data-act="tab" data-t="params"><span data-ico="settings"></span>Par&aacute;metros</button>
@@ -118,6 +124,8 @@
         <div class="grid-foot"><span id="p-gcount"></span><span>Clic en una fila abre la programaci&oacute;n</span></div>
       </section>
       <section id="tab-tablero" style="display:none"></section>
+      <section id="tab-flujos" style="display:none"></section>
+      <section id="tab-formularios" style="display:none"></section>
       <section id="tab-plan" style="display:none"></section>
       <section id="tab-params" style="display:none"></section>
       <section id="tab-cartera" style="display:none"></section>
@@ -141,6 +149,8 @@
 <script src="js/forms.js"></script>
 <script src="js/wizard.js"></script>
 <script src="js/prog.js"></script>
+<script src="js/sistema.js"></script>
+<script src="js/vida.js"></script>
 <script src="js/doc.js"></script>
 <script src="js/sim.js"></script>
 <script src="js/app.js"></script>

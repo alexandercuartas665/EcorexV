@@ -17,7 +17,7 @@
       M.F.bg = null; M.F.e = null; M.W = null; M.formReset(); M.F.sanc = { conducta: 'B1', dias: 12, reduccion: false }; M.F.simB = null; M.F.simC = null; M.F.docSel = null;
       M.resetMem(); M.MODO = modo || 'firma'; M.ME = M.user(user || 'u-ger');
       Object.keys(M.GRIDS).forEach(function (k) { var S = M.GRIDS[k].S; S.quick = {}; S.tree = null; S.kpi = null; S.search = ''; S.activeSaved = null; S.menu = null; S.groups = (M.GRIDS[k].cfg.groups || []).slice(); S.collapsed = {}; S.marks = {}; M.GRIDS[k].persist(); });
-      M.persist(); M.calGo(2026, 8); M.setModo(M.MODO); M.setUser(M.ME.id);
+      if (M.sysReset) { M.sysReset(); } M.persist(); M.calGo(2026, 8); M.setModo(M.MODO); M.setUser(M.ME.id);
     },
     go: function (t) { M.showTab(t); },
     user: function (id) { M.setUser(id); },
@@ -245,10 +245,43 @@
 
   caso({ id: 'F03', g: 'Programador y tablero', t: 'El tablero bloquea avanzar sin compuerta', actor: 'u-ger', d: 'Se intenta arrastrar la tarea IL de EMPRESA DEMO de "Insumos del cliente" a "An\u00e1lisis" sin que el cliente haya enviado todo.', esperado: 'Movimiento rechazado con el motivo (RN-PT-40 / C-ARR) y registrado en la bit\u00e1cora.',
     pasos: [
-      ['Ir al tablero PT', '#kb', function () { X.go('tablero'); }],
+      ['Ir al tablero de tareas', '#kb', function () { X.go('tablero'); }],
       ['Arrastrar la tarjeta IL de EMPRESA DEMO a An\u00e1lisis', function () { var t = M.TAREAS.filter(function (x) { return x.encId === 'enc-1' && x.obl === 'IL'; })[0]; return M.$('[data-tid="' + t.id + '"]'); }, function () { var t = M.TAREAS.filter(function (x) { return x.encId === 'enc-1' && x.obl === 'IL'; })[0]; M.moverTarea(t, 3); M.refreshAll(); }]
     ],
     check: function () { var t = M.TAREAS.filter(function (x) { return x.encId === 'enc-1' && x.obl === 'IL'; })[0], b = M.enc('enc-1').bitacora[0].t; return [M.colDe(t) === 1 && /bloqueado/.test(b), 'Columna ' + M.COLUMNAS[M.colDe(t)] + ' \u00b7 ' + b]; } });
+
+  caso({ id: 'F04', g: 'Programador y tablero', t: 'El flujo crea la tarea en el tablero del sistema y se abre con su flujo', actor: 'u-ger', d: 'Se dispara la programaci\u00f3n CbC de EMPRESA DEMO. La tarea cae en el tablero del sistema (Administrar actividades) y se abre en el modal de tarea con el diagrama BPMN y sus formularios vinculados.', esperado: 'Tarjeta nueva en el tablero PRY-0071; la tarea muestra el flujo FLW-PT-CBC con la etapa actual y el formulario F1 (FORX-201) del constructor.',
+    pasos: [
+      ['Disparar la programaci\u00f3n CbC de EMPRESA DEMO', '#tab-prog', function () { X.go('prog'); M.ACT.dispararProg({ getAttribute: function () { return 'pg-enc-1-CBC'; } }); }],
+      ['Ver la tarjeta nueva en el tablero del sistema', function () { var p = M.PROGS.filter(function (x) { return x.id === 'pg-enc-1-CBC'; })[0]; return M.$('#kb [data-tid="' + p.tareaId + '"]'); }, function () { X.go('tablero'); }],
+      ['Abrir la tarea: diagrama del flujo con la etapa actual', '#sys-tm', function () { var p = M.PROGS.filter(function (x) { return x.id === 'pg-enc-1-CBC'; })[0]; M.openTarea(p.tareaId); }],
+      ['Pesta\u00f1a Aplicaciones: formularios vinculados del constructor', '.sys-fcards', function () { X.click('[data-act="tmTab"][data-t="app"]'); }]
+    ],
+    check: function () { var p = M.PROGS.filter(function (x) { return x.id === 'pg-enc-1-CBC'; })[0], t = p.tareaId && M.tarea(p.tareaId), fc = M.$('#sys-tm .sys-fcards'); return [!!t && !!fc && /FORX-201/.test(fc.textContent), (t ? t.codigo + ' en ' + M.TABLERO.codigo : 'sin tarea') + ' \u00b7 formularios vinculados: ' + M.$$('#sys-tm .sys-fcard small').map(function (x) { return x.textContent; }).join(', ')]; } });
+
+  caso({ id: 'F05', g: 'Programador y tablero', t: 'El avance de la tarea respeta la compuerta del flujo', actor: 'u-ger', d: 'Desde el modal de la tarea IL de EMPRESA DEMO se intenta poner el Avance en "An\u00e1lisis" sin que el cliente haya enviado todo.', esperado: 'El sistema rechaza el cambio con el motivo de la compuerta (RN-PT-40 / C-ARR), la tarjeta no se mueve y queda en la bit\u00e1cora.',
+    pasos: [
+      ['Abrir la tarea IL de EMPRESA DEMO', '#sys-tm', function () { X.go('tablero'); var t = M.TAREAS.filter(function (x) { return x.encId === 'enc-1' && x.obl === 'IL'; })[0]; M.openTarea(t.id); }],
+      ['Cambiar el Avance a An\u00e1lisis', '#tm-col', function () { X.set('#tm-col', '3', 'change'); }]
+    ],
+    check: function () { var t = M.TAREAS.filter(function (x) { return x.encId === 'enc-1' && x.obl === 'IL'; })[0], b = M.enc('enc-1').bitacora[0].t; return [M.colDe(t) === 1 && /bloqueado/.test(b), 'Columna ' + M.COLUMNAS[M.colDe(t)] + ' \u00b7 ' + b]; } });
+
+  caso({ id: 'F06', g: 'Programador y tablero', t: 'Dise\u00f1ador de flujos: la compuerta C-ARR sale por Aprobado o Devuelto', actor: 'u-ger', d: 'Se abre el flujo FLW-PT-IL en el dise\u00f1ador BPMN del sistema (m\u00f3dulo 000291) y se toca el nodo de la compuerta C-ARR.', esperado: 'El panel Detalle de actividad muestra tipo Aprobaci\u00f3n (gateway), cargo T-SOC y las dos reglas de salida: Aprobado hacia el an\u00e1lisis y Devuelto hacia Solicitar insumos.',
+    pasos: [
+      ['Ir a Flujos del proceso', '#fl-list', function () { X.go('flujos'); }],
+      ['Abrir FLW-PT-IL en el dise\u00f1ador', '#fl-des', function () { X.click('#fl-list [data-f="FLW-PT-IL"]'); }],
+      ['Tocar la compuerta C-ARR', '#fl-side', function () { M.ACT.flNodo({ getAttribute: function (a) { return a === 'data-f' ? 'FLW-PT-IL' : '1'; } }); }]
+    ],
+    check: function () { var s = M.$('#fl-side'), tx = s ? s.textContent : ''; return [/Aprobado/.test(tx) && /Devuelto/.test(tx) && /T-SOC/.test(tx), s ? 'Nodo: ' + M.$('#fl-side h4').textContent + ' \u00b7 salidas Aprobado / Devuelto' : 'sin panel']; } });
+
+  caso({ id: 'F07', g: 'Programador y tablero', t: 'Constructor de formularios: el F2 trae la regla de la tasa', actor: 'u-ger', d: 'Se abre el F2 en el constructor de formularios del sistema (motor EAV, m\u00f3dulo 000131) y se revisan las reglas del campo de la tasa del pr\u00e9stamo.', esperado: 'El campo es condicional (visible si hay pr\u00e9stamos) y valida el rango de la tasa (RN-PT-51).',
+    pasos: [
+      ['Ir a Formularios', '#fx-list', function () { X.go('formularios'); }],
+      ['Abrir F2 en el constructor', '#fx-des', function () { X.click('#fx-list [data-k="F2"]'); }],
+      ['Seleccionar el campo Tasa pactada', '.sys-fx-f.on', function () { X.click('.sys-paper [data-k="tasaRef"]'); }],
+      ['Ver la pesta\u00f1a Reglas', '#fx-side', function () { X.click('[data-act="fbTab"][data-t="reg"]'); }]
+    ],
+    check: function () { var tx = (M.$('#fx-side') || {}).textContent || ''; return [/Visible si/.test(tx) && /RN-PT-51/.test(tx), 'Tasa pactada: visible si hay pr\u00e9stamos con vinculados \u00b7 validaci\u00f3n RN-PT-51 (alerta si es mayor que 100 o menor que 0,001)']; } });
 
   caso({ id: 'G01', g: 'Calidad y emisi\u00f3n', t: 'Hallazgo sin RI-nn no se guarda; con RI pone el sem\u00e1foro en rojo', actor: 'u-qa', d: 'La revisora de calidad registra un hallazgo A sobre INDUSTRIAS MUESTRA.', esperado: 'Sin RI-nn se rechaza (RN-PT-91); con RI-07 se guarda y el sem\u00e1foro pasa a rojo (RN-PT-92).',
     pasos: [

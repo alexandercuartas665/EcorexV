@@ -14,9 +14,9 @@
 
   <nav class="rail" aria-label="Navegacion rapida">
     <a class="rail-btn" title="Inicio" data-act="fake"><span data-ico="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><path d="M9 22V12h6v10"></path></svg></span></a>
-    <a class="rail-btn" title="Tareas" data-act="tab" data-t="tablero"><span data-ico="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"></path><path d="m3 6 1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"></path></svg></span></a>
-    <a class="rail-btn" title="Flujos" data-act="fake"><span data-ico="flow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"></circle><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"></path><circle cx="18" cy="5" r="3"></circle></svg></span></a>
-    <a class="rail-btn" title="Formularios" data-act="fake"><span data-ico="form"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg></span></a>
+    <a class="rail-btn" title="Tablero de tareas" data-act="tab" data-t="tablero"><span data-ico="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"></path><path d="m3 6 1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"></path></svg></span></a>
+    <a class="rail-btn" title="Flujos del proceso" data-act="tab" data-t="flujos"><span data-ico="flow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"></circle><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"></path><circle cx="18" cy="5" r="3"></circle></svg></span></a>
+    <a class="rail-btn" title="Formularios" data-act="tab" data-t="formularios"><span data-ico="form"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg></span></a>
     <a class="rail-btn active" title="Precios de Transferencia" data-act="tab" data-t="encargos"><span data-ico="globe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg></span></a>
     <span class="rail-spacer"></span>
     <a class="rail-btn" title="Calendario" data-act="tab" data-t="plan"><span data-ico="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg></span></a>
@@ -41,7 +41,9 @@
         <a class="nav-link active" data-act="tab" data-t="encargos">Encargos<span class="n" id="nav-n-enc">8</span></a>
         <a class="nav-link" data-act="tab" data-t="clientes" id="nav-clientes">Clientes</a>
         <a class="nav-link" data-act="tab" data-t="prog">Programador</a>
-        <a class="nav-link" data-act="tab" data-t="tablero">Tablero PT</a>
+        <a class="nav-link" data-act="tab" data-t="tablero">Tablero de tareas</a>
+        <a class="nav-link" data-act="tab" data-t="flujos">Flujos del proceso</a>
+        <a class="nav-link" data-act="tab" data-t="formularios">Formularios</a>
         <a class="nav-link" data-act="tab" data-t="plan">Calendario de vencimientos</a>
         <a class="nav-link" data-act="tab" data-t="cartera">Cartera</a>
         <a class="nav-link" data-act="tab" data-t="params">Par&#225;metros del a&#241;o</a>
@@ -87,12 +89,14 @@
         <button class="mod-tab on" data-act="tab" data-t="encargos"><span data-ico="briefcase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg></span>Encargos <span class="badge-n" id="n-enc">8</span></button>
         <button class="mod-tab" data-act="tab" data-t="clientes" id="mt-clientes"><span data-ico="building"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"></rect><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"></path></svg></span>Clientes <span class="badge-n" id="n-cli">8</span></button>
         <button class="mod-tab" data-act="tab" data-t="prog"><span data-ico="repeat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"></path><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"></path><path d="M21 13v1a4 4 0 0 1-4 4H3"></path></svg></span>Programador <span class="badge-n" id="n-prog">26</span></button>
-        <button class="mod-tab" data-act="tab" data-t="tablero"><span data-ico="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M8 7v7M12 7v4M16 7v9"></path></svg></span>Tablero PT <span class="badge-n" id="n-tab">14</span></button>
+        <button class="mod-tab" data-act="tab" data-t="tablero"><span data-ico="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M8 7v7M12 7v4M16 7v9"></path></svg></span>Tareas <span class="badge-n" id="n-tab">14</span></button>
+        <button class="mod-tab" data-act="tab" data-t="flujos"><span data-ico="flow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"></circle><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"></path><circle cx="18" cy="5" r="3"></circle></svg></span>Flujos</button>
+        <button class="mod-tab" data-act="tab" data-t="formularios"><span data-ico="form"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg></span>Formularios</button>
         <button class="mod-tab" data-act="tab" data-t="plan"><span data-ico="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg></span>Calendario</button>
         <button class="mod-tab" data-act="tab" data-t="cartera"><span data-ico="gauge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg></span>Cartera</button>
         <button class="mod-tab" data-act="tab" data-t="params"><span data-ico="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></span>Par&#225;metros</button>
         <button class="mod-tab" data-act="tab" data-t="bib"><span data-ico="layers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7z"></path><path d="m2 17 10 5 10-5M2 12l10 5 10-5"></path></svg></span>Biblioteca</button>
-        <button class="mod-tab sim-tab" data-act="tab" data-t="sim"><span data-ico="play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l14 8-14 8z"></path></svg></span>Simulador de casos <span class="badge-n" id="n-sim">56</span></button>
+        <button class="mod-tab sim-tab" data-act="tab" data-t="sim"><span data-ico="play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l14 8-14 8z"></path></svg></span>Simulador de casos <span class="badge-n" id="n-sim">60</span></button>
       </div>
 
       <section id="tab-encargos" data-gridhost="enc" style="">
@@ -111,10 +115,14 @@
       
       
       
+      
+      
     </main>
   </div>
 </div>
 <div class="toasts" id="toasts"></div>
+
+
 
 
 

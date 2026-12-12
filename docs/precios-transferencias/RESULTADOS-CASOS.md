@@ -4,7 +4,7 @@
 > completo en la maqueta; **AMPLIADA** = se agrego un control a la maqueta para cubrirlo; **SOLO TEXTO** = se describe
 > pero no se simula. Corrida del 12 dic 2026 sobre `maqueta/` (datos ficticios).
 
-**Totales: 33 MAQUETA / 15 AMPLIADA / 0 SOLO TEXTO** (de 48 casos). Simulador automatico de la maqueta: 56 de 56 cumplen. Ningun caso queda SOLO TEXTO.
+**Totales: 33 MAQUETA / 15 AMPLIADA / 0 SOLO TEXTO** (de 48 casos). Simulador automatico de la maqueta: 60 de 60 cumplen. Ningun caso queda SOLO TEXTO.
 
 | CU | Caso | Estado | Capturas | Nota |
 |---|---|---|---|---|
@@ -16,7 +16,7 @@
 | CU-06 | Registrar el cliente con NIT y DV validado | MAQUETA | h2-05, h2-06, h2-07 | El grupo (matriz ultima y directa) lo diligencia el cliente en el F1; el asistente no lo pide. |
 | CU-07 | Registrar vinculados del exterior, uno en jurisdiccion no cooperante | MAQUETA | h2-08 |  |
 | CU-08 | Crear el encargo | MAQUETA | h2-04, h2-12, h2-13, h2-14 |  |
-| CU-09 | Activar el encargo y avisar al cliente | AMPLIADA | h2-15, h2-16, h2-17, h2-18 | Se agregaron a la maqueta el estado Borrador del encargo y el boton Activar encargo con su aviso (AMPLIADA). |
+| CU-09 | Activar el encargo y avisar al cliente | AMPLIADA | h2-15, h2-16, h2-17, h2-18, h2-18b, h2-18c | Se agregaron a la maqueta el estado Borrador del encargo y el boton Activar encargo con su aviso (AMPLIADA). |
 | CU-10 | Primer ingreso del cliente: invitacion, doble factor y que le falta | MAQUETA | h4-01, h4-02, h4-03, h4-04 |  |
 | CU-11 | Invitar a colaboradores y externos con vencimiento | MAQUETA | h4-05, h4-06, h4-07, h4-08, h4-09, h5-16, h5-17 |  |
 | CU-12 | El cliente solo ve lo suyo | MAQUETA | h3-06, h4-10, h4-11, h4-12, h4-13 |  |
@@ -28,7 +28,7 @@
 | CU-18 | Declarar una brecha (un anexo que no existe) | AMPLIADA | h6-09, h6-10 | Se agrego a la maqueta el estado Brecha declarada y su efecto en C-ARR (AMPLIADA). |
 | CU-19 | Devolver un formulario con observacion por campo | MAQUETA | h5-01, h5-02, h5-03, h5-04, h5-05, h5-10 |  |
 | CU-20 | Tasa con error de escala en el F2 (RN-PT-51) | MAQUETA | h5-06, h5-07, h5-08 |  |
-| CU-21 | El tablero no deja avanzar sin insumos completos | MAQUETA | h5-09 |  |
+| CU-21 | El tablero no deja avanzar sin insumos completos | MAQUETA | h5-09, h5-09b |  |
 | CU-22 | Aceptar los formularios y aprobar la compuerta C-ARR | MAQUETA | h5-11, h5-12, h5-13, h5-14, h5-15 | En la historia H5, el envio y la aceptacion del F1 y el F3 ocurren entre los pasos 10 y 11 y no se muestran. |
 | CU-23 | Matriz de operaciones con validaciones | MAQUETA | h7-01, h7-02 |  |
 | CU-24 | Detectar una tasa con error de escala en la matriz | MAQUETA | h7-03, h7-04 |  |
@@ -55,11 +55,11 @@
 | CU-45 | Calcular la exposicion por presentar tarde | MAQUETA | h11-13 |  |
 | CU-46 | Cartera: semaforos y vencimientos | MAQUETA | h11-14, h11-15, h11-16 |  |
 | CU-47 | Bitacora de mejora continua | AMPLIADA | h12-01, h12-02, h12-03, h12-04, h12-05 | Se agrego a la maqueta la seccion Mejora continua de la Biblioteca (AMPLIADA). |
-| CU-48 | Programar los flujos y dejarlos correr | AMPLIADA | s05-programacion, h11-11, h11-12 | Para este caso se agrego a la maqueta el boton Correr worker en el Programador (AMPLIADA). |
+| CU-48 | Programar los flujos y dejarlos correr | AMPLIADA | s05-programacion, h11-11, h11-12, s10-disenador, s11-constructor | Para este caso se agrego a la maqueta el boton Correr worker en el Programador (AMPLIADA). |
 
 ## Cobertura del simulador por caso de uso
 
-Temporada completa: 114 pasos. Historias: 12 con 146 pasos. Casos automaticos: 56 de 56 cumplen (301 pasos con veredicto).
+Temporada completa: 116 pasos. Historias: 12 con 149 pasos. Casos automaticos: 60 de 60 cumplen (318 pasos con veredicto).
 
 | CU | Pasos del manual en el simulador | Temporada (pasos) | Historias | Casos automaticos |
 |---|---|---|---|---|
@@ -71,7 +71,7 @@ Temporada completa: 114 pasos. Historias: 12 con 146 pasos. Casos automaticos: 5
 | CU-06 | 3 de 3 | 3 | H2 | A01 CUMPLE |
 | CU-07 | 2 de 2 | 2 | H2 | A01 CUMPLE, B01 CUMPLE |
 | CU-08 | 4 de 4 | 3 | H2 | A01 CUMPLE, A06 CUMPLE |
-| CU-09 | 4 de 4 | 5 | H2 | A07 CUMPLE |
+| CU-09 | 6 de 6 | 7 | H2 | A07 CUMPLE, F04 CUMPLE |
 | CU-10 | 4 de 4 | 7 | H3, H4 | C01 CUMPLE, H01 CUMPLE, H03 CUMPLE, H04 CUMPLE |
 | CU-11 | 7 de 7 | 2 | H4, H5 | C05 CUMPLE, H05 CUMPLE |
 | CU-12 | 5 de 5 | 2 | H3, H4 | H01 CUMPLE, H06 CUMPLE |
@@ -83,7 +83,7 @@ Temporada completa: 114 pasos. Historias: 12 con 146 pasos. Casos automaticos: 5
 | CU-18 | 2 de 2 | 2 | H6 | C06 CUMPLE |
 | CU-19 | 6 de 6 | 5 | H5 | C02 CUMPLE, C07 CUMPLE |
 | CU-20 | 3 de 3 | 2 | H5 | C03 CUMPLE |
-| CU-21 | 1 de 1 | 2 | H5 | F03 CUMPLE |
+| CU-21 | 2 de 2 | 2 | H5 | F03 CUMPLE, F05 CUMPLE |
 | CU-22 | 5 de 5 | 4 | H5 | C04 CUMPLE, C10 CUMPLE |
 | CU-23 | 2 de 2 | 4 | H7 | D02 CUMPLE, D03 CUMPLE |
 | CU-24 | 2 de 2 | 1 | H7 | D01 CUMPLE |
@@ -110,7 +110,7 @@ Temporada completa: 114 pasos. Historias: 12 con 146 pasos. Casos automaticos: 5
 | CU-45 | 1 de 1 | 1 | H11 | G04 CUMPLE, H10 CUMPLE |
 | CU-46 | 3 de 3 | 1 | H11 | H02 CUMPLE, H09 CUMPLE, B03 CUMPLE |
 | CU-47 | 5 de 5 | 1 | H12 | G10 CUMPLE |
-| CU-48 | 3 de 3 | 3 | H2, H11 | F01 CUMPLE, F02 CUMPLE |
+| CU-48 | 5 de 5 | 3 | H2, H11 | F01 CUMPLE, F02 CUMPLE, F06 CUMPLE, F07 CUMPLE |
 
 ## Casos automaticos: esperado contra obtenido
 
@@ -138,6 +138,10 @@ Temporada completa: 114 pasos. Historias: 12 con 146 pasos. Casos automaticos: 5
 | F01 | Programador y tablero | Se crean tareas nuevas en el tablero y las programaciones pasan a Disparada. | 5 flujo(s) disparado(s): FLW-PT-DI ENC-25-004, FLW-PT-DI ENC-25-006, FLW-PT-DI ENC-25-007, FLW-PT-DI ENC-25-009, FLW-PT-DI ENC-25-010 | 5 | CUMPLE |
 | F02 | Programador y tablero | Nueva fecha de disparo; al disparar se crea la tarea CbC. | Dias antes 150 - Disparada - tarea T-PT-0021 | 4 | CUMPLE |
 | F03 | Programador y tablero | Movimiento rechazado con el motivo (RN-PT-40 / C-ARR) y registrado en la bitacora. | Columna Insumos del cliente - Intento bloqueado de mover T-PT-0002 a Analisis: El cliente no ha enviado F1, F3, F4 (RN-PT-40) | 3 | CUMPLE |
+| F04 | Programador y tablero | Tarjeta nueva en el tablero PRY-0071; la tarea muestra el flujo FLW-PT-CBC con la etapa actual y el formulario F1 (FORX-201) del constructor. | T-PT-0021 en PRY-0071 - formularios vinculados: FORX-201 - En diligenciamiento | 5 | CUMPLE |
+| F05 | Programador y tablero | El sistema rechaza el cambio con el motivo de la compuerta (RN-PT-40 / C-ARR), la tarjeta no se mueve y queda en la bitacora. | Columna Insumos del cliente - Intento bloqueado de mover T-PT-0002 a Analisis: El cliente no ha enviado F1, F3, F4 (RN-PT-40) | 3 | CUMPLE |
+| F06 | Programador y tablero | El panel Detalle de actividad muestra tipo Aprobacion (gateway), cargo T-SOC y las dos reglas de salida: Aprobado hacia el analisis y Devuelto hacia Solicitar insumos. | Nodo: Validar insumos (compuerta C-ARR) - salidas Aprobado / Devuelto | 4 | CUMPLE |
+| F07 | Programador y tablero | El campo es condicional (visible si hay prestamos) y valida el rango de la tasa (RN-PT-51). | Tasa pactada: visible si hay prestamos con vinculados - validacion RN-PT-51 (alerta si es mayor que 100 o menor que 0,001) | 5 | CUMPLE |
 | G01 | Calidad y emision | Sin RI-nn se rechaza (RN-PT-91); con RI-07 se guarda y el semaforo pasa a rojo (RN-PT-92). | Semaforo rojo - 2 hallazgos | 5 | CUMPLE |
 | G02 | Calidad y emision | Documentador rechazado; socia bloqueada por el hallazgo; Diego corrige la DI y verifica (Candidato); Calidad cierra con evidencia; con el F-C3 guardado la socia aprueba. | Aprobado por: Sofia Socia - etapa Aprobacion (C-EMI) | 10 | CUMPLE |
 | G03 | Calidad y emision | DI, IL e IM Presentadas y CbC Notificada con acuse simulado; tareas en Presentado. | DI Presentada - Acuse DIAN 91175478 (simulado) | 5 | CUMPLE |

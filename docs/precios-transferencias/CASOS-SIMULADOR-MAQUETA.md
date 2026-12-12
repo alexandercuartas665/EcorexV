@@ -4,7 +4,7 @@
 
 Maqueta: `maqueta/index.html` (abrir en el navegador; pestana **Simulador de casos**). Cada caso restaura el estado base, mueve la interfaz real con un cursor simulado y verifica el resultado esperado. Enlace directo a un caso: `index.html#caso=A01`.
 
-Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **56 de 56 cumplen**.
+Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **60 de 60 cumplen**.
 
 ## Indice
 
@@ -32,6 +32,10 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 | F01 | Programador y tablero | El worker dispara los flujos al llegar la fecha | T-GER | CUMPLE |
 | F02 | Programador y tablero | Cambiar los d\xedas antes, pausar y disparar ahora | T-GER | CUMPLE |
 | F03 | Programador y tablero | El tablero bloquea avanzar sin compuerta | T-GER | CUMPLE |
+| F04 | Programador y tablero | El flujo crea la tarea en el tablero del sistema y se abre con su flujo | T-GER | CUMPLE |
+| F05 | Programador y tablero | El avance de la tarea respeta la compuerta del flujo | T-GER | CUMPLE |
+| F06 | Programador y tablero | Dise\xf1ador de flujos: la compuerta C-ARR sale por Aprobado o Devuelto | T-GER | CUMPLE |
+| F07 | Programador y tablero | Constructor de formularios: el F2 trae la regla de la tasa | T-GER | CUMPLE |
 | G01 | Calidad y emisi\xf3n | Hallazgo sin RI-nn no se guarda; con RI pone el sem\xe1foro en rojo | T-QA | CUMPLE |
 | G02 | Calidad y emisi\xf3n | C-EMI: solo el socio aprueba y nunca con hallazgo A abierto | T-DOC | CUMPLE |
 | G03 | Calidad y emisi\xf3n | Presentar ante la DIAN (simulado) y cargar acuses | T-SOC | CUMPLE |
@@ -420,10 +424,67 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 **Pasos:**
 
-1. Ir al tablero PT
+1. Ir al tablero de tareas
 2. Arrastrar la tarjeta IL de EMPRESA DEMO a An\xe1lisis
 
 **Resultado obtenido:** CUMPLE - Columna Insumos del cliente \xb7 Intento bloqueado de mover T-PT-0002 a An\xe1lisis: El cliente no ha enviado F1, F3, F4 (RN-PT-40)
+
+### F04 - El flujo crea la tarea en el tablero del sistema y se abre con su flujo
+
+- **Actor:** Andr\xe9s Gerente (T-GER)
+- **Contexto:** Se dispara la programaci\xf3n CbC de EMPRESA DEMO. La tarea cae en el tablero del sistema (Administrar actividades) y se abre en el modal de tarea con el diagrama BPMN y sus formularios vinculados.
+- **Esperado:** Tarjeta nueva en el tablero PRY-0071; la tarea muestra el flujo FLW-PT-CBC con la etapa actual y el formulario F1 (FORX-201) del constructor.
+
+**Pasos:**
+
+1. Disparar la programaci\xf3n CbC de EMPRESA DEMO
+2. Ver la tarjeta nueva en el tablero del sistema
+3. Abrir la tarea: diagrama del flujo con la etapa actual
+4. Pesta\xf1a Aplicaciones: formularios vinculados del constructor
+
+**Resultado obtenido:** CUMPLE - T-PT-0021 en PRY-0071 \xb7 formularios vinculados: FORX-201 \xb7 En diligenciamiento
+
+### F05 - El avance de la tarea respeta la compuerta del flujo
+
+- **Actor:** Andr\xe9s Gerente (T-GER)
+- **Contexto:** Desde el modal de la tarea IL de EMPRESA DEMO se intenta poner el Avance en "An\xe1lisis" sin que el cliente haya enviado todo.
+- **Esperado:** El sistema rechaza el cambio con el motivo de la compuerta (RN-PT-40 / C-ARR), la tarjeta no se mueve y queda en la bit\xe1cora.
+
+**Pasos:**
+
+1. Abrir la tarea IL de EMPRESA DEMO
+2. Cambiar el Avance a An\xe1lisis
+
+**Resultado obtenido:** CUMPLE - Columna Insumos del cliente \xb7 Intento bloqueado de mover T-PT-0002 a An\xe1lisis: El cliente no ha enviado F1, F3, F4 (RN-PT-40)
+
+### F06 - Dise\xf1ador de flujos: la compuerta C-ARR sale por Aprobado o Devuelto
+
+- **Actor:** Andr\xe9s Gerente (T-GER)
+- **Contexto:** Se abre el flujo FLW-PT-IL en el dise\xf1ador BPMN del sistema (m\xf3dulo 000291) y se toca el nodo de la compuerta C-ARR.
+- **Esperado:** El panel Detalle de actividad muestra tipo Aprobaci\xf3n (gateway), cargo T-SOC y las dos reglas de salida: Aprobado hacia el an\xe1lisis y Devuelto hacia Solicitar insumos.
+
+**Pasos:**
+
+1. Ir a Flujos del proceso
+2. Abrir FLW-PT-IL en el dise\xf1ador
+3. Tocar la compuerta C-ARR
+
+**Resultado obtenido:** CUMPLE - Nodo: Validar insumos (compuerta C-ARR) \xb7 salidas Aprobado / Devuelto
+
+### F07 - Constructor de formularios: el F2 trae la regla de la tasa
+
+- **Actor:** Andr\xe9s Gerente (T-GER)
+- **Contexto:** Se abre el F2 en el constructor de formularios del sistema (motor EAV, m\xf3dulo 000131) y se revisan las reglas del campo de la tasa del pr\xe9stamo.
+- **Esperado:** El campo es condicional (visible si hay pr\xe9stamos) y valida el rango de la tasa (RN-PT-51).
+
+**Pasos:**
+
+1. Ir a Formularios
+2. Abrir F2 en el constructor
+3. Seleccionar el campo Tasa pactada
+4. Ver la pesta\xf1a Reglas
+
+**Resultado obtenido:** CUMPLE - Tasa pactada: visible si hay pr\xe9stamos con vinculados \xb7 validaci\xf3n RN-PT-51 (alerta si es mayor que 100 o menor que 0,001)
 
 ## Calidad y emisi\xf3n
 

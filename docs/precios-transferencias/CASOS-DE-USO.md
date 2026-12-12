@@ -2,7 +2,7 @@
 
 > SIMULACION: modulo en diseno, no construido. Banco de casos del manual simulado (`manual/index.html`), tomado de la
 > ficha `17 - Hand-off manual simulado Precios de Transferencia` del vault (olas 0 a 7) mas los casos propios de la maqueta.
-> Datos ficticios. Los 56 casos automaticos del simulador de la maqueta estan en `CASOS-SIMULADOR-MAQUETA.md`.
+> Datos ficticios. Los 60 casos automaticos del simulador de la maqueta estan en `CASOS-SIMULADOR-MAQUETA.md`.
 
 ## Actores
 
@@ -35,7 +35,7 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | CU-06 | Registrar el cliente con NIT y DV validado | Gerente (T-GER) | Firma | cliente creado; un DV que no cumple el modulo 11 de la DIAN no deja seguir. | B01 | A01 |
 | CU-07 | Registrar vinculados del exterior, uno en jurisdiccion no cooperante | Gerente (T-GER) | Firma | el vinculado en JNC queda marcado y cambia los topes que aplican. | B02 | A01, B01 |
 | CU-08 | Crear el encargo | Gerente (T-GER) | Firma | encargo ENC-AA-NNN en Borrador, con obligaciones, vencimiento, semaforo, flujos programados, el arbol provisional del documento y la lista de insumos. | B03 | A01, A06 |
-| CU-09 | Activar el encargo y avisar al cliente | Socio (T-SOC) | Firma | biblioteca anclada (RN-PT-04), aviso al contacto del cliente sin cifras ni vinculados (RN-PT-96) y tarjetas en el tablero. | B04 | A07 |
+| CU-09 | Activar el encargo y avisar al cliente | Socio (T-SOC) | Firma | biblioteca anclada (RN-PT-04), aviso al contacto del cliente sin cifras ni vinculados (RN-PT-96) y tarjetas en el tablero. | B04 | A07, F04 |
 | CU-10 | Primer ingreso del cliente: invitacion, doble factor y que le falta | Administrador del cliente (C-ADM) | Cliente | con la invitacion vigente (72 h), el codigo de doble factor y la autorizacion de datos entra al portal y ve cuantos formularios le faltan. | B05 | C01, H01, H03, H04 |
 | CU-11 | Invitar a colaboradores y externos con vencimiento | Administrador del cliente (C-ADM) y Gerente (T-GER) | Firma, Cliente | el administrador del cliente invita por secciones; sin fecha de vencimiento un externo no se invita (RN-PT-98); la firma ve los accesos. | B06 | C05, H05 |
 | CU-12 | El cliente solo ve lo suyo | Colaborador del cliente (C-COL) | Cliente | un encargo visible, tres pestanas, solo sus secciones; una URL de otro cliente devuelve 403 y queda registrada. | B07 | H01, H06 |
@@ -52,7 +52,7 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | CU-18 | Declarar una brecha (un anexo que no existe) | Administrador del cliente (C-ADM) | Cliente | estado Brecha declarada con motivo; cuenta como respondido y la socia la ve al aprobar C-ARR. | C04 | C06 |
 | CU-19 | Devolver un formulario con observacion por campo | Gerente (T-GER) | Firma, Cliente | la observacion queda en el campo; el cliente responde; la firma la cierra y solo entonces acepta. | C05 | C02, C07 |
 | CU-20 | Tasa con error de escala en el F2 (RN-PT-51) | Administrador del cliente (C-ADM) | Cliente | el campo se marca y no deja enviar; con 6,8 se envia. | - | C03 |
-| CU-21 | El tablero no deja avanzar sin insumos completos | Gerente (T-GER) | Firma | movimiento rechazado con el motivo (RN-PT-40) y registrado en la bitacora. | C06 | F03 |
+| CU-21 | El tablero no deja avanzar sin insumos completos | Gerente (T-GER) | Firma | movimiento rechazado con el motivo (RN-PT-40) y registrado en la bitacora. | C06 | F03, F05 |
 | CU-22 | Aceptar los formularios y aprobar la compuerta C-ARR | Gerente (T-GER) y Socio (T-SOC) | Firma, Cliente | el gerente acepta los cuatro formularios; el socio aprueba C-ARR y el encargo pasa a Analisis. Sin el F4 no hay arranque. | C07 | C04, C10 |
 
 ## D. Matriz de operaciones y declaracion informativa (Ola 3)
@@ -104,18 +104,18 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | CU-45 | Calcular la exposicion por presentar tarde | Socio (T-SOC) | Firma | sancion con fechas, base, tarifa, tope que limito, reduccion y norma; los dias pueden contarse calendario o habiles. | H02 | G04, H10 |
 | CU-46 | Cartera: semaforos y vencimientos | Socio (T-SOC) | Firma | cartera con encargos por color, barras por etapa, vencimientos de 6 semanas y rojos con su motivo; el encargo en riesgo se encuentra con un clic. | H03 | H02, H09, B03 |
 | CU-47 | Bitacora de mejora continua | Calidad (T-QA) y Metodologia (T-MET) | Configuracion | el mismo tipo de hallazgo en tres encargos genera una alerta y una propuesta de cambio; metodologia la acepta y sube la version de la biblioteca. | H04 | G10 |
-| CU-48 | Programar los flujos y dejarlos correr | Gerente (T-GER) | Firma | cada obligacion dispara su flujo N dias antes del vencimiento y crea la tarjeta en el tablero. | - | F01, F02 |
+| CU-48 | Programar los flujos y dejarlos correr | Gerente (T-GER) | Firma | cada obligacion dispara su flujo N dias antes del vencimiento y crea la tarjeta en el tablero. | - | F01, F02, F06, F07 |
 
 ## Simulaciones del manual (temporada completa e historias)
 
 | Id | Tipo | Titulo | Perfil | Pasos |
 |---|---|---|---|---|
-| T1 | temporada | Temporada completa: un encargo nuevo de punta a punta | Configuracion, Firma, Cliente | 114 |
+| T1 | temporada | Temporada completa: un encargo nuevo de punta a punta | Configuracion, Firma, Cliente | 116 |
 | H1 | historia | Nueva temporada: parametros del ano gravable | Configuracion | 9 |
-| H2 | historia | Encargo nuevo: de la biblioteca a la activacion por la socia | Firma | 18 |
+| H2 | historia | Encargo nuevo: de la biblioteca a la activacion por la socia | Firma | 20 |
 | H3 | historia | Primer dia del cliente en el portal | Cliente | 6 |
 | H4 | historia | Primer ingreso seguro, equipo del cliente y permisos | Cliente | 13 |
-| H5 | historia | Insumos con problemas hasta pasar la compuerta C-ARR | Firma, Cliente | 17 |
+| H5 | historia | Insumos con problemas hasta pasar la compuerta C-ARR | Firma, Cliente | 18 |
 | H6 | historia | Insumos dificiles: plantilla del F2, archivos grandes y brecha | Firma, Cliente | 11 |
 | H7 | historia | Matriz de operaciones y paquete del formato 1125 | Firma | 11 |
 | H8 | historia | Analisis economico: rango, ajuste, F-C3 y compuerta C-EXT | Firma | 8 |
@@ -124,4 +124,4 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | H11 | historia | Publicar, descargar, cargar acuses y vigilar la cartera | Firma, Cliente | 16 |
 | H12 | historia | Mejora continua: el mismo hallazgo en tres encargos | Configuracion | 5 |
 
-Ademas, los 56 casos automaticos de la maqueta tienen su simulacion paso a paso con veredicto (ver `RESULTADOS-CASOS.md`).
+Ademas, los 60 casos automaticos de la maqueta tienen su simulacion paso a paso con veredicto (ver `RESULTADOS-CASOS.md`).

@@ -54,6 +54,7 @@
 
   function vis(def, d) { return def.campos.filter(function (c) { return !c.showIf || c.showIf(d); }); }
   function datos(e, k) { var f = e.forms[k], d = f.datos; M.FORMS[k].campos.forEach(function (c) { if (d[c.k] == null && c.pre) { d[c.k] = c.pre(e); } }); return d; }
+  M.formDatos = datos;
   function validar(e, k) {
     var d = datos(e, k), err = {}, br = e.forms[k].brechas || {};
     vis(M.FORMS[k], d).forEach(function (c) {
@@ -87,7 +88,7 @@
     if (!cl) { html += '<div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn btn-sm" data-act="enviarForms">' + I('send') + 'Enviar recordatorio al cliente (simulado)</button><button class="btn btn-sm" data-act="invitarExterno">' + I('user') + 'Invitar colaborador externo</button></div>'; }
     html += '<div class="flist">' + ['F1', 'F2', 'F3', 'F4'].map(function (k) {
       var f = e.forms[k], p = f.estado === 'Aceptado' ? 100 : avance(e, k);
-      return '<div class="fitem" data-act="openForm" data-k="' + k + '" data-form="' + k + '"><span class="prog-ring" style="--p:' + p + '"><b>' + p + '%</b></span><div><div class="t">' + h(M.FORMS[k].titulo) + '</div><div class="s">' + h(M.FORMS[k].desc) + '</div>' + (f.obs.length ? '<div class="s" style="color:var(--t-rose)">Observaci\u00f3n: ' + h(f.obs[f.obs.length - 1]) + '</div>' : '') + '</div><span class="sp"></span>' + M.formPill(f.estado) + '</div>';
+      return '<div class="fitem" data-act="openForm" data-k="' + k + '" data-form="' + k + '"><span class="prog-ring" style="--p:' + p + '"><b>' + p + '%</b></span><div><div class="t">' + h(M.FORMS[k].titulo) + ' <span class="sys-code" title="Formulario del constructor del sistema">' + M.FORX[k] + '</span></div><div class="s">' + h(M.FORMS[k].desc) + '</div>' + (f.obs.length ? '<div class="s" style="color:var(--t-rose)">Observaci\u00f3n: ' + h(f.obs[f.obs.length - 1]) + '</div>' : '') + '</div><span class="sp"></span>' + M.formPill(f.estado) + '</div>';
     }).join('') + '</div>';
     html += M.expedienteHtml(e); if (!cl) { html += M.accesosHtml(e); }
     return html;
@@ -233,7 +234,7 @@
     html += '<div class="portal-hero"><span class="prog-ring" style="--p:' + (encs.length ? Math.round(encs.reduce(function (a, e) { return a + (4 - M.formsPend(e).length); }, 0) / (encs.length * 4) * 100) : 0) + ';width:64px;height:64px"><b style="width:50px;height:50px">' + pend + '</b></span><div><div class="big">' + (pend ? 'Le faltan ' + pend + ' formulario(s)' : 'No tiene pendientes') + '</div><div class="muted">' + h(c.nombre) + ' \u00b7 la firma solo ve lo que usted env\u00eda; los borradores de la firma no se muestran aqu\u00ed (RN-PT-95).</div></div></div>';
     encs.forEach(function (e) {
       html += '<div class="sec" style="margin-bottom:12px"><div class="sec-h">' + I('briefcase') + '<h5>' + e.codigo + ' \u00b7 A\u00f1o gravable ' + e.ag + '</h5><span class="sp"></span><button class="btn btn-sm" data-act="openEnc" data-id="' + e.id + '" data-tab="resumen" id="pe-' + e.id + '">' + I('download') + 'Entregables y acuses</button>' + M.dueHtml(e.vence) + '</div>';
-      html += '<div class="flist">' + ['F1', 'F2', 'F3', 'F4'].map(function (k) { var f = e.forms[k], p = f.estado === 'Aceptado' ? 100 : avance(e, k), ok = M.puedeSeccion(k); return '<div class="fitem" ' + (ok ? 'data-act="portalForm"' : 'style="opacity:.55;cursor:default"') + ' data-id="' + e.id + '" data-k="' + k + '" data-form="' + k + '"><span class="prog-ring" style="--p:' + p + '"><b>' + p + '%</b></span><div><div class="t">' + h(M.FORMS[k].titulo) + '</div><div class="s">' + (!ok ? 'Asignado a otro usuario de su empresa' : f.estado === 'Devuelto' ? '<span style="color:var(--t-rose)">Devuelto: ' + h(f.obs[f.obs.length - 1]) + '</span>' : h(M.FORMS[k].desc)) + '</div></div><span class="sp"></span>' + M.formPill(f.estado) + '</div>'; }).join('') + '</div></div>';
+      html += '<div class="flist">' + ['F1', 'F2', 'F3', 'F4'].map(function (k) { var f = e.forms[k], p = f.estado === 'Aceptado' ? 100 : avance(e, k), ok = M.puedeSeccion(k); return '<div class="fitem" ' + (ok ? 'data-act="portalForm"' : 'style="opacity:.55;cursor:default"') + ' data-id="' + e.id + '" data-k="' + k + '" data-form="' + k + '"><span class="prog-ring" style="--p:' + p + '"><b>' + p + '%</b></span><div><div class="t">' + h(M.FORMS[k].titulo) + ' <span class="sys-code" title="Formulario del constructor del sistema">' + M.FORX[k] + '</span></div><div class="s">' + (!ok ? 'Asignado a otro usuario de su empresa' : f.estado === 'Devuelto' ? '<span style="color:var(--t-rose)">Devuelto: ' + h(f.obs[f.obs.length - 1]) + '</span>' : h(M.FORMS[k].desc)) + '</div></div><span class="sp"></span>' + M.formPill(f.estado) + '</div>'; }).join('') + '</div></div>';
     });
     html = M.urlBarHtml() + html + M.equipoHtml();
     M.$('#tab-portal').innerHTML = html || '<div class="muted">Sin encargos.</div>';

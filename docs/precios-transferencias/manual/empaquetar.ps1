@@ -23,8 +23,9 @@ MANUAL DEL MODULO PRECIOS DE TRANSFERENCIA - ECOREX (SIMULACION)
 1. Descomprima esta carpeta completa.
 2. Abra con doble clic:
    - simulador.html : temporada completa (un encargo de punta a punta), 12 historias
-                      y 60 casos con veredicto, paso a paso o en modo pelicula.
-   - index.html     : manual con los 48 casos de uso, todos simulados (33 en la maqueta, 15 ampliados).
+                      y 108 casos con veredicto (48 son novedades), paso a paso o en modo pelicula.
+   - index.html     : manual con los 48 casos de uso, todos simulados (33 en la maqueta, 15 ampliados)
+                      y las 48 novedades (cuando algo sale mal) con su captura.
    - maqueta\index.html : la maqueta navegable para recorrerla libremente.
 Use Chrome o Edge. Modulo en diseno, no construido: las pantallas son una maqueta
 y los datos son ficticios. Presentar ante la DIAN, correos e IA son simulados.

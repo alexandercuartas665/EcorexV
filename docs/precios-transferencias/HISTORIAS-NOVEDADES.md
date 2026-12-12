@@ -1,6 +1,7 @@
 # Historias de novedades - Modulo Precios de Transferencia (Capa 12)
 
-> PAQUETE PREPARADO; 48 DE 48 YA SIMULADAS EN LA MAQUETA.
+> PAQUETE PREPARADO; 48 DE 48 YA SIMULADAS EN LA MAQUETA Y LLEVADAS AL MANUAL CON SUS CAPTURAS
+> (`manual/index.html#novedades`, 216 pasos capturados en el simulador).
 > correos *.test). Cifras legales con su fuente y [Verificar con asesor]. Reglas nuevas marcadas [PROPUESTA].
 
 ## Por que existe este paquete
@@ -526,3 +527,4 @@ despues C y F, y al final D, E y G.
    El `check` debe probar tanto el estado nuevo como que nada se borro (P2) y que los flujos y tareas quedaron
    compensados (P6).
 4. Correr con `runCasos(true)` y llevar los resultados al manual, con capturas, como los 60 casos actuales.
+   HECHO el 2026-12-12: seccion Novedades del manual y casos cNV-* del simulador.

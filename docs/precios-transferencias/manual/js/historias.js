@@ -9926,5 +9926,3461 @@ window.HISTORIAS = [
     "veredicto": "CUMPLE"
    }
   ]
+ },
+ {
+  "id": "cNV-A01",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-A01 \xb7 El cliente no paga: la socia suspende el encargo",
+  "perfil": "firma",
+  "resumen": "EMPRESA DEMO tiene la factura vencida a 60 d\xedas. La socia suspende el encargo sin perder lo hecho.",
+  "ficha": "Caso automatizado NV-A01 \xb7 Novedades \xb7 empieza Sof\xeda (T-SOC)",
+  "esperado": "Sin motivo no se suspende; con motivo el encargo queda Suspendido, las programaciones pausadas, el worker no dispara nada, el tablero no deja avanzar y el cliente ve \"Encargo suspendido\". Nada se borra.",
+  "verif": {
+   "ok": true,
+   "txt": "Estado: Suspendido \xb7 sin motivo bloqueado: 1 \xb7 mover tarea: false \xb7 disparos del worker: 0 \xb7 programaciones activas: 0 \xb7 tareas 3 de 3 \xb7 cliente ve: \"Encargo suspendido: comun\xedquese con la firma\"",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-A01-01",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Abrir el encargo de EMPRESA DEMO",
+    "texto": "Abrir el encargo de EMPRESA DEMO.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A01-02",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Pulsar Suspender: ver el impacto",
+    "texto": "Pulsar Suspender: ver el impacto.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A01-03",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Confirmar sin motivo: bloqueado",
+    "texto": "Confirmar sin motivo: bloqueado.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A01-04",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Escribir el motivo y confirmar",
+    "texto": "Escribir el motivo y confirmar.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A01-05",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Intentar avanzar una tarea del tablero: bloqueado",
+    "texto": "Intentar avanzar una tarea del tablero: bloqueado.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A01-06",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Correr el worker 20 d\xedas: no dispara nada del encargo",
+    "texto": "Correr el worker 20 d\xedas: no dispara nada del encargo.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A01-07",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Entrar como el cliente: ve el encargo suspendido",
+    "texto": "Entrar como el cliente: ve el encargo suspendido.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A01-08",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Sin motivo no se suspende; con motivo el encargo queda Suspendido, las programaciones pausadas, el worker no dispara nada, el tablero no deja avanzar y el cliente ve \"Encargo suspendido\". Nada se borra. Resultado obtenido: Estado: Suspendido \xb7 sin motivo bloqueado: 1 \xb7 mover tarea: false \xb7 disparos del worker: 0 \xb7 programaciones activas: 0 \xb7 tareas 3 de 3 \xb7 cliente ve: \"Encargo suspendido: comun\xedquese con la firma\".",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-A02",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-A02 \xb7 El cliente paga y el encargo se reanuda sin r\xe1faga",
+  "perfil": "firma",
+  "resumen": "Tras NV-A01 pasan 40 d\xedas m\xe1s. El cliente paga y la socia reanuda.",
+  "ficha": "Caso automatizado NV-A02 \xb7 Novedades \xb7 empieza Sof\xeda (T-SOC)",
+  "esperado": "Vuelve a la misma etapa; lo vencido durante la suspensi\xf3n no se dispara solo: se decide una por una (disparar u omitir) y no se duplican tareas.",
+  "verif": {
+   "ok": true,
+   "txt": "Etapa: Insumos del cliente \xb7 tareas: 4 (antes de decidir 3, duplicadas 0) \xb7 omitidas: 0 \xb7 vencidas en la suspensi\xf3n: 1 \xb7 pendientes por decidir: 0",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-A02-01",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Abrir el encargo suspendido",
+    "texto": "Abrir el encargo suspendido.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A02-02",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Reanudar",
+    "texto": "Reanudar.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A02-03",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Ver las programaciones vencidas en la suspensi\xf3n",
+    "texto": "Ver las programaciones vencidas en la suspensi\xf3n.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A02-04",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Disparar la primera",
+    "texto": "Disparar la primera.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A02-05",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Omitir las dem\xe1s",
+    "texto": "Omitir las dem\xe1s.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A02-06",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Vuelve a la misma etapa; lo vencido durante la suspensi\xf3n no se dispara solo: se decide una por una (disparar u omitir) y no se duplican tareas. Resultado obtenido: Etapa: Insumos del cliente \xb7 tareas: 4 (antes de decidir 3, duplicadas 0) \xb7 omitidas: 0 \xb7 vencidas en la suspensi\xf3n: 1 \xb7 pendientes por decidir: 0.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-A03",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-A03 \xb7 El cliente cancela la orden a mitad del trabajo",
+  "perfil": "firma",
+  "resumen": "EMPRESA DEMO cancela el encargo con el trabajo en curso.",
+  "ficha": "Caso automatizado NV-A03 \xb7 Novedades \xb7 empieza Sof\xeda (T-SOC)",
+  "esperado": "Antes de confirmar se ve el impacto y el avance para facturar; despu\xe9s el encargo queda Cancelado, las tareas se cierran como Cancelada sin borrarse, las programaciones se detienen y las invitaciones se revocan.",
+  "verif": {
+   "ok": true,
+   "txt": "Estado: Cancelado \xb7 tareas 3 de 3 (abiertas sin cancelar: 0) \xb7 programaciones vivas: 0 \xb7 invitaciones vigentes: 0 \xb7 impacto mostrado: s\xed",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-A03-01",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Abrir el encargo",
+    "texto": "Abrir el encargo.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A03-02",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Pulsar Cancelar encargo: ver lo que se afectar\xe1",
+    "texto": "Pulsar Cancelar encargo: ver lo que se afectar\xe1.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A03-03",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Escribir el motivo y confirmar",
+    "texto": "Escribir el motivo y confirmar.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A03-04",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Ver el tablero: tarjetas en Cancelada",
+    "texto": "Ver el tablero: tarjetas en Cancelada.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A03-05",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Entrar como el cliente",
+    "texto": "Entrar como el cliente.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A03-06",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Antes de confirmar se ve el impacto y el avance para facturar; despu\xe9s el encargo queda Cancelado, las tareas se cierran como Cancelada sin borrarse, las programaciones se detienen y las invitaciones se revocan. Resultado obtenido: Estado: Cancelado \xb7 tareas 3 de 3 (abiertas sin cancelar: 0) \xb7 programaciones vivas: 0 \xb7 invitaciones vigentes: 0 \xb7 impacto mostrado: s\xed.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-A04",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-A04 \xb7 Se cancel\xf3 el encargo equivocado: deshacer dentro de 30 d\xedas",
+  "perfil": "firma",
+  "resumen": "Tras NV-A03 la socia nota que cancel\xf3 el encargo equivocado y lo deshace. Luego se prueba el l\xedmite de 30 d\xedas.",
+  "ficha": "Caso automatizado NV-A04 \xb7 Novedades \xb7 empieza Sof\xeda (T-SOC)",
+  "esperado": "Vuelve a la etapa previa, las tareas se reabren y las programaciones quedan pausadas para revisar; pasados 30 d\xedas ya no se puede deshacer.",
+  "verif": {
+   "ok": true,
+   "txt": "Deshecha: s\xed \xb7 tareas a\xfan canceladas: 0 \xb7 programaciones pausadas para revisar: 1 \xb7 a los 31 d\xedas sigue Cancelado (bloqueos: 1)",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-A04-01",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Abrir el encargo cancelado",
+    "texto": "Abrir el encargo cancelado.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A04-02",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Deshacer la cancelaci\xf3n",
+    "texto": "Deshacer la cancelaci\xf3n.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A04-03",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Variante: cancelar otra vez",
+    "texto": "Variante: cancelar otra vez.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A04-04",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Pasan 31 d\xedas e intentar deshacer: bloqueado",
+    "texto": "Pasan 31 d\xedas e intentar deshacer: bloqueado.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A04-05",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Vuelve a la etapa previa, las tareas se reabren y las programaciones quedan pausadas para revisar; pasados 30 d\xedas ya no se puede deshacer. Resultado obtenido: Deshecha: s\xed \xb7 tareas a\xfan canceladas: 0 \xb7 programaciones pausadas para revisar: 1 \xb7 a los 31 d\xedas sigue Cancelado (bloqueos: 1).",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-A05",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-A05 \xb7 Se cancela una sola obligaci\xf3n: el IM lo presenta la matriz",
+  "perfil": "firma",
+  "resumen": "El cliente informa que el informe maestro lo presenta la casa matriz. El gerente lo marca No aplica con soporte, la socia aprueba y luego se revierte.",
+  "ficha": "Caso automatizado NV-A05 \xb7 Novedades \xb7 empieza Andr\xe9s (T-GER)",
+  "esperado": "Sin soporte no se pide; con soporte y aprobaci\xf3n de la socia el IM queda No aplica y su programaci\xf3n y tareas se cancelan; DI e IL no cambian; al revertir vuelve a Pendiente con la programaci\xf3n pausada para revisar.",
+  "verif": {
+   "ok": true,
+   "txt": "Sin soporte bloqueado: 1 \xb7 aprobado: IM No aplica, programaci\xf3n Cancelada, tareas IM abiertas 0 \xb7 DI Pendiente e IL Pendiente sin cambio \xb7 tras revertir: IM Pendiente, programaci\xf3n pausada para revisar",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-A05-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir el encargo y pulsar No aplica en el IM",
+    "texto": "Abrir el encargo y pulsar No aplica en el IM.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A05-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Pedir sin soporte: bloqueado",
+    "texto": "Pedir sin soporte: bloqueado.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A05-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Adjuntar la carta del grupo y pedir aprobaci\xf3n",
+    "texto": "Adjuntar la carta del grupo y pedir aprobaci\xf3n.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A05-04",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Entrar como la socia y aprobar",
+    "texto": "Entrar como la socia y aprobar.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A05-05",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Revertir a Pendiente",
+    "texto": "Revertir a Pendiente.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A05-06",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Sin soporte no se pide; con soporte y aprobaci\xf3n de la socia el IM queda No aplica y su programaci\xf3n y tareas se cancelan; DI e IL no cambian; al revertir vuelve a Pendiente con la programaci\xf3n pausada para revisar. Resultado obtenido: Sin soporte bloqueado: 1 \xb7 aprobado: IM No aplica, programaci\xf3n Cancelada, tareas IM abiertas 0 \xb7 DI Pendiente e IL Pendiente sin cambio \xb7 tras revertir: IM Pendiente, programaci\xf3n pausada para revisar.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-A06",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-A06 \xb7 El cliente se va a otra firma: cerrar y entregar el expediente",
+  "perfil": "firma",
+  "resumen": "Un cliente con todo presentado cambia de firma. La socia cierra el encargo, genera el paquete y fija el fin del acceso al portal.",
+  "ficha": "Caso automatizado NV-A06 \xb7 Novedades \xb7 empieza Sof\xeda (T-SOC)",
+  "esperado": "El paquete lleva entregables, acuses y bit\xe1cora de descargas, no los papeles internos; el encargo queda Cerrado sin botones de reapertura y el acceso del cliente vence en la fecha fijada.",
+  "verif": {
+   "ok": true,
+   "txt": "Estado: Cerrado \xb7 paquete con acuses y sin papeles internos: s\xed \xb7 botones de reapertura: no \xb7 acceso del cliente: true hoy, false a los 31 d\xedas",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-A06-01",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Abrir el encargo presentado",
+    "texto": "Abrir el encargo presentado.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A06-02",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Pulsar Cerrar y entregar: ver el contenido del paquete",
+    "texto": "Pulsar Cerrar y entregar: ver el contenido del paquete.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A06-03",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Confirmar con el fin de acceso a 30 d\xedas",
+    "texto": "Confirmar con el fin de acceso a 30 d\xedas.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A06-04",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Pasan 31 d\xedas: el acceso del cliente venci\xf3",
+    "texto": "Pasan 31 d\xedas: el acceso del cliente venci\xf3.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A06-05",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: El paquete lleva entregables, acuses y bit\xe1cora de descargas, no los papeles internos; el encargo queda Cerrado sin botones de reapertura y el acceso del cliente vence en la fecha fijada. Resultado obtenido: Estado: Cerrado \xb7 paquete con acuses y sin papeles internos: s\xed \xb7 botones de reapertura: no \xb7 acceso del cliente: true hoy, false a los 31 d\xedas.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-B02",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-B02 \xb7 La socia aprob\xf3 C-ARR por error y la revierte",
+  "perfil": "firma",
+  "resumen": "COMERCIAL AN\xc1LISIS tiene C-ARR aprobada y est\xe1 en An\xe1lisis. La socia nota que aprob\xf3 el encargo equivocado y revierte la compuerta.",
+  "ficha": "Caso automatizado NV-B02 \xb7 Novedades \xb7 empieza Sof\xeda (T-SOC)",
+  "esperado": "Sin motivo no revierte; con motivo C-ARR vuelve a Pendiente, la aprobaci\xf3n original queda en el historial, las tareas salen por Devuelto a \"Validaci\xf3n (C-ARR)\" y quedan marcadas.",
+  "verif": {
+   "ok": true,
+   "txt": "Sin motivo bloqueado: 1 \xb7 C-ARR: pendiente \xb7 historial: aprob\xf3 Sof\xeda Socia, revirti\xf3 Sof\xeda Socia \xb7 etapa: Validaci\xf3n (C-ARR) \xb7 tareas devueltas: 3 de 3",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-B02-01",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Abrir el encargo en An\xe1lisis",
+    "texto": "Abrir el encargo en An\xe1lisis.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B02-02",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Pulsar Revertir C-ARR: ver el impacto",
+    "texto": "Pulsar Revertir C-ARR: ver el impacto.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B02-03",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Confirmar sin motivo: bloqueado",
+    "texto": "Confirmar sin motivo: bloqueado.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B02-04",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Escribir el motivo y revertir",
+    "texto": "Escribir el motivo y revertir.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B02-05",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Ver la compuerta en Pendiente",
+    "texto": "Ver la compuerta en Pendiente.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B02-06",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Sin motivo no revierte; con motivo C-ARR vuelve a Pendiente, la aprobaci\xf3n original queda en el historial, las tareas salen por Devuelto a \"Validaci\xf3n (C-ARR)\" y quedan marcadas. Resultado obtenido: Sin motivo bloqueado: 1 \xb7 C-ARR: pendiente \xb7 historial: aprob\xf3 Sof\xeda Socia, revirti\xf3 Sof\xeda Socia \xb7 etapa: Validaci\xf3n (C-ARR) \xb7 tareas devueltas: 3 de 3.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-B08",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-B08 \xb7 Devolver una tarjeta a la etapa anterior exige motivo",
+  "perfil": "firma",
+  "resumen": "El borrador de una tarea de COMERCIAL AN\xc1LISIS se hizo con el rango viejo. El gerente la devuelve una columna.",
+  "ficha": "Caso automatizado NV-B08 \xb7 Novedades \xb7 empieza Andr\xe9s (T-GER)",
+  "esperado": "Al retroceder se pide motivo; sin motivo no se mueve; con motivo la tarea vuelve, el flujo sale por Devuelto y se avisa al responsable. El cliente no puede retroceder tarjetas.",
+  "verif": {
+   "ok": true,
+   "txt": "T-PT-0007: pidi\xf3 motivo s\xed \xb7 sin motivo qued\xf3 en An\xe1lisis \xb7 con motivo pas\xf3 de An\xe1lisis a Validaci\xf3n (C-ARR) \xb7 cliente pudo retroceder: false",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-B08-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Ir al tablero",
+    "texto": "Ir al tablero.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B08-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Arrastrar la tarjeta a la columna anterior: pide motivo",
+    "texto": "Arrastrar la tarjeta a la columna anterior: pide motivo.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B08-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Devolver sin motivo: bloqueado",
+    "texto": "Devolver sin motivo: bloqueado.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B08-04",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Escribir el motivo y devolver",
+    "texto": "Escribir el motivo y devolver.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B08-05",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "El cliente intenta retroceder: no puede",
+    "texto": "El cliente intenta retroceder: no puede.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B08-06",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Al retroceder se pide motivo; sin motivo no se mueve; con motivo la tarea vuelve, el flujo sale por Devuelto y se avisa al responsable. El cliente no puede retroceder tarjetas. Resultado obtenido: T-PT-0007: pidi\xf3 motivo s\xed \xb7 sin motivo qued\xf3 en An\xe1lisis \xb7 con motivo pas\xf3 de An\xe1lisis a Validaci\xf3n (C-ARR) \xb7 cliente pudo retroceder: false.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-B07",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-B07 \xb7 Se rechaza un comparable por error y se restaura con motivo",
+  "perfil": "firma",
+  "resumen": "Diego rechaza \"Comparable Diez Inc.\" y luego ve que el motivo era equivocado.",
+  "ficha": "Caso automatizado NV-B07 \xb7 Novedades \xb7 empieza Diego (T-DOC)",
+  "esperado": "Restaurar pide motivo; el rango vuelve al valor original; el comparable guarda los dos movimientos en su historial.",
+  "verif": {
+   "ok": true,
+   "txt": "Mediana: 7,15 > 6,80 al rechazar > 7,15 al restaurar \xb7 sin motivo sigue: Rechazado \xb7 historial: Rechazado > Restaurado",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-B07-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir el an\xe1lisis econ\xf3mico",
+    "texto": "Abrir el an\xe1lisis econ\xf3mico.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B07-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Rechazar Comparable Diez Inc.",
+    "texto": "Rechazar Comparable Diez Inc..",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B07-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Restaurar sin motivo: bloqueado",
+    "texto": "Restaurar sin motivo: bloqueado.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B07-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Restaurar con motivo",
+    "texto": "Restaurar con motivo.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B07-05",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Restaurar pide motivo; el rango vuelve al valor original; el comparable guarda los dos movimientos en su historial. Resultado obtenido: Mediana: 7,15 > 6,80 al rechazar > 7,15 al restaurar \xb7 sin motivo sigue: Rechazado \xb7 historial: Rechazado > Restaurado.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-B04",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-B04 \xb7 La versi\xf3n publicada tiene un error: nace la versi\xf3n 2",
+  "perfil": "firma",
+  "resumen": "Tras publicar la versi\xf3n 1 de TECNOLOG\xcdA SIMULADA, el cliente detecta un error de digitaci\xf3n.",
+  "ficha": "Caso automatizado NV-B04 \xb7 Novedades \xb7 empieza Andr\xe9s (T-GER)",
+  "esperado": "La versi\xf3n 1 no se edita ni se sobrescribe; se abre la 2 con motivo; vuelve a necesitar C-EMI; el cliente ve la 2 vigente y la 1 Reemplazada y descargable.",
+  "verif": {
+   "ok": true,
+   "txt": "Vigente: v2 \xb7 v1 Reemplazada con su huella intacta: s\xed \xb7 publicar sin C-EMI bloqueado: true \xb7 sin motivo bloqueado: 1 \xb7 entregables muestran la v1 Reemplazada: s\xed",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-B04-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir el encargo publicado",
+    "texto": "Abrir el encargo publicado.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Pulsar Nueva versi\xf3n sin motivo: bloqueado",
+    "texto": "Pulsar Nueva versi\xf3n sin motivo: bloqueado.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Escribir el motivo y abrir la versi\xf3n 2",
+    "texto": "Escribir el motivo y abrir la versi\xf3n 2.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-04",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Publicar sin C-EMI: bloqueado",
+    "texto": "Publicar sin C-EMI: bloqueado.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-05",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "La socia aprueba de nuevo la emisi\xf3n",
+    "texto": "La socia aprueba de nuevo la emisi\xf3n.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-06",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "El gerente publica la versi\xf3n 2",
+    "texto": "El gerente publica la versi\xf3n 2.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-07",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Ver los entregables que ve el cliente",
+    "texto": "Ver los entregables que ve el cliente.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-08",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: La versi\xf3n 1 no se edita ni se sobrescribe; se abre la 2 con motivo; vuelve a necesitar C-EMI; el cliente ve la 2 vigente y la 1 Reemplazada y descargable. Resultado obtenido: Vigente: v2 \xb7 v1 Reemplazada con su huella intacta: s\xed \xb7 publicar sin C-EMI bloqueado: true \xb7 sin motivo bloqueado: 1 \xb7 entregables muestran la v1 Reemplazada: s\xed.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-B01",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-B01 \xb7 El cliente necesita corregir un formulario ya aceptado",
+  "perfil": "firma",
+  "resumen": "En INDUSTRIAS MUESTRA el contrato del pr\xe9stamo cambi\xf3 despu\xe9s de aceptado el F2. El gerente lo reabre a pedido del cliente.",
+  "ficha": "Caso automatizado NV-B01 \xb7 Novedades \xb7 empieza Andr\xe9s (T-GER)",
+  "esperado": "Sin motivo no se reabre; con motivo el F2 vuelve a Devuelto, la versi\xf3n aceptada queda en el historial, lo que depende de \xe9l queda Desactualizado y C-ARR requiere re-aprobaci\xf3n.",
+  "verif": {
+   "ok": true,
+   "txt": "Sin motivo bloqueado: 1 \xb7 F2: Devuelto \xb7 versiones guardadas: 1 \xb7 C-ARR: requiere re-aprobaci\xf3n",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-B01-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir los formularios",
+    "texto": "Abrir los formularios.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B01-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Reabrir el F2: ver el impacto",
+    "texto": "Reabrir el F2: ver el impacto.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B01-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Confirmar sin motivo: bloqueado",
+    "texto": "Confirmar sin motivo: bloqueado.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B01-04",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Escribir el motivo y reabrir",
+    "texto": "Escribir el motivo y reabrir.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B01-05",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Sin motivo no se reabre; con motivo el F2 vuelve a Devuelto, la versi\xf3n aceptada queda en el historial, lo que depende de \xe9l queda Desactualizado y C-ARR requiere re-aprobaci\xf3n. Resultado obtenido: Sin motivo bloqueado: 1 \xb7 F2: Devuelto \xb7 versiones guardadas: 1 \xb7 C-ARR: requiere re-aprobaci\xf3n.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-B03",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-B03 \xb7 Aparece un hallazgo A despu\xe9s de aprobada la emisi\xf3n",
+  "perfil": "firma",
+  "resumen": "La socia aprob\xf3 C-EMI de TECNOLOG\xcdA SIMULADA; antes de publicar, Calidad encuentra un error de c\xe1lculo.",
+  "ficha": "Caso automatizado NV-B03 \xb7 Novedades \xb7 empieza Carla (T-QA)",
+  "esperado": "Al registrar el hallazgo A, C-EMI vuelve sola a Pendiente con su motivo y queda en el historial; publicar queda bloqueado.",
+  "verif": {
+   "ok": true,
+   "txt": "Antes: C-EMI aprobada \xb7 despu\xe9s del hallazgo: pendiente \xb7 historial: 1 \xb7 publicado: no",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-B03-01",
+    "actor": "Carla (T-QA)",
+    "titulo": "Abrir el encargo con la emisi\xf3n aprobada",
+    "texto": "Abrir el encargo con la emisi\xf3n aprobada.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B03-02",
+    "actor": "Carla (T-QA)",
+    "titulo": "Registrar el hallazgo A",
+    "texto": "Registrar el hallazgo A.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B03-03",
+    "actor": "Carla (T-QA)",
+    "titulo": "El gerente intenta publicar: bloqueado",
+    "texto": "El gerente intenta publicar: bloqueado.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B03-04",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Al registrar el hallazgo A, C-EMI vuelve sola a Pendiente con su motivo y queda en el historial; publicar queda bloqueado. Resultado obtenido: Antes: C-EMI aprobada \xb7 despu\xe9s del hallazgo: pendiente \xb7 historial: 1 \xb7 publicado: no.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-B05",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-B05 \xb7 Ya presentada, se descubre un error en la declaraci\xf3n informativa",
+  "perfil": "firma",
+  "resumen": "En un encargo presentado se omiti\xf3 una operaci\xf3n. La socia corrige la DI.",
+  "ficha": "Caso automatizado NV-B05 \xb7 Novedades \xb7 empieza Sof\xeda (T-SOC)",
+  "esperado": "Se crea un encargo de correcci\xf3n enlazado con la sanci\xf3n reducida al 50 %; lo presentado queda intacto; al cargar el acuse, la DI original queda Corregida.",
+  "verif": {
+   "ok": true,
+   "txt": "Correcci\xf3n ENC-25-008-C1 enlazada \xb7 sanci\xf3n reducida al 50 %: s\xed \xb7 original al crear: Presentada \xb7 operaciones del original 2 de 2 \xb7 al cargar el acuse: Corregida",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-B05-01",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Abrir el encargo presentado",
+    "texto": "Abrir el encargo presentado.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-02",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Pulsar Corregir en la DI: ver la sanci\xf3n",
+    "texto": "Pulsar Corregir en la DI: ver la sanci\xf3n.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-03",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Crear el encargo de correcci\xf3n",
+    "texto": "Crear el encargo de correcci\xf3n.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-04",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Agregar la operaci\xf3n omitida en la correcci\xf3n",
+    "texto": "Agregar la operaci\xf3n omitida en la correcci\xf3n.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-05",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Cargar el acuse de la correcci\xf3n",
+    "texto": "Cargar el acuse de la correcci\xf3n.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-06",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Se crea un encargo de correcci\xf3n enlazado con la sanci\xf3n reducida al 50 %; lo presentado queda intacto; al cargar el acuse, la DI original queda Corregida. Resultado obtenido: Correcci\xf3n ENC-25-008-C1 enlazada \xb7 sanci\xf3n reducida al 50 %: s\xed \xb7 original al crear: Presentada \xb7 operaciones del original 2 de 2 \xb7 al cargar el acuse: Corregida.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-B06",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-B06 \xb7 Corregir el informe local presentado: cu\xe1nto cuesta y cu\xe1ndo ya no se puede",
+  "perfil": "firma",
+  "resumen": "Hay que cambiar el m\xe9todo de una operaci\xf3n del IL presentado.",
+  "ficha": "Caso automatizado NV-B06 \xb7 Novedades \xb7 empieza Sof\xeda (T-SOC)",
+  "esperado": "Voluntaria: 1 % con tope 5.000 UVT; tras requerimiento: 4 % con tope 20.000 UVT; tras liquidaci\xf3n oficial: bloqueado.",
+  "verif": {
+   "ok": true,
+   "txt": "Voluntaria: = $ 88.000.000  \xb7 tras requerimiento: = $ 352.000.000  \xb7 tras liquidaci\xf3n oficial: bloqueado (1) \xb7 correcciones creadas: 0",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-B06-01",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Abrir el encargo y pulsar Corregir en el IL",
+    "texto": "Abrir el encargo y pulsar Corregir en el IL.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B06-02",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Cambiar a \"despu\xe9s de requerimiento\"",
+    "texto": "Cambiar a \"despu\xe9s de requerimiento\".",
+    "a": [
+     [
+      "pick",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B06-03",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Cambiar a \"despu\xe9s de liquidaci\xf3n oficial\" e intentar: bloqueado",
+    "texto": "Cambiar a \"despu\xe9s de liquidaci\xf3n oficial\" e intentar: bloqueado.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B06-04",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Voluntaria: 1 % con tope 5.000 UVT; tras requerimiento: 4 % con tope 20.000 UVT; tras liquidaci\xf3n oficial: bloqueado. Resultado obtenido: Voluntaria: = $ 88.000.000  \xb7 tras requerimiento: = $ 352.000.000  \xb7 tras liquidaci\xf3n oficial: bloqueado (1) \xb7 correcciones creadas: 0.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-C01",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-C01 \xb7 Matriz con las columnas en otro orden y sin Tax ID",
+  "perfil": "firma",
+  "resumen": "El cliente cambi\xf3 el orden de las columnas y borr\xf3 la de Tax ID (KDM-01).",
+  "ficha": "Caso automatizado NV-C01 \xb7 Novedades \xb7 empieza Diego (T-DOC)",
+  "esperado": "Se propone el mapeo por encabezado; por faltar una columna obligatoria se rechaza el archivo completo; ninguna fila queda a medio cargar.",
+  "verif": {
+   "ok": true,
+   "txt": "Mapeo propuesto y falta Tax ID: s\xed \xb7 filas 5 de 5 \xb7 resultado: Rechazado completo",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-C01-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir el laboratorio de datos",
+    "texto": "Abrir el laboratorio de datos.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C01-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Importar KDM-01",
+    "texto": "Importar KDM-01.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C01-03",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Se propone el mapeo por encabezado; por faltar una columna obligatoria se rechaza el archivo completo; ninguna fila queda a medio cargar. Resultado obtenido: Mapeo propuesto y falta Tax ID: s\xed \xb7 filas 5 de 5 \xb7 resultado: Rechazado completo.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-C02",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-C02 \xb7 N\xfameros con formato de otro pa\xeds",
+  "perfil": "firma",
+  "resumen": "La matriz viene con separadores de EE. UU. (KDM-02).",
+  "ficha": "Caso automatizado NV-C02 \xb7 Novedades \xb7 empieza Diego (T-DOC)",
+  "esperado": "Se muestra c\xf3mo se ley\xf3 cada valor y nada se carga hasta confirmar; al confirmar, 1,234,567.89 entra como 1.234.567,89.",
+  "verif": {
+   "ok": true,
+   "txt": "Vista previa correcta: s\xed \xb7 sin confirmar: 0 filas \xb7 1,234,567.89 entr\xf3 como 1.234.567,89",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-C02-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir el laboratorio",
+    "texto": "Abrir el laboratorio.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C02-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Importar KDM-02: vista previa",
+    "texto": "Importar KDM-02: vista previa.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C02-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Cerrar sin confirmar: no se carga nada",
+    "texto": "Cerrar sin confirmar: no se carga nada.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C02-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Importar otra vez y confirmar el formato",
+    "texto": "Importar otra vez y confirmar el formato.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C02-05",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Se muestra c\xf3mo se ley\xf3 cada valor y nada se carga hasta confirmar; al confirmar, 1,234,567.89 entra como 1.234.567,89. Resultado obtenido: Vista previa correcta: s\xed \xb7 sin confirmar: 0 filas \xb7 1,234,567.89 entr\xf3 como 1.234.567,89.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-C03",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-C03 \xb7 Archivo vac\xedo, protegido o con virus",
+  "perfil": "firma",
+  "resumen": "Se cargan KDM-03 (protegido), KDM-04 (EICAR) y KDM-05 (0 bytes).",
+  "ficha": "Caso automatizado NV-C03 \xb7 Novedades \xb7 empieza Andr\xe9s (T-GER)",
+  "esperado": "Los tres quedan rechazados o en cuarentena con su motivo; ninguno entra al expediente; se avisa al cliente y al gerente.",
+  "verif": {
+   "ok": true,
+   "txt": "Rechazado: protegido con clave: no se puede leer \xb7 En cuarentena: fall\xf3 el an\xe1lisis de seguridad (firma EICAR) \xb7 Rechazado: archivo vac\xedo (0 bytes) \xb7 en el expediente: 0",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-C03-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir el laboratorio",
+    "texto": "Abrir el laboratorio.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C03-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Cargar el PDF protegido",
+    "texto": "Cargar el PDF protegido.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C03-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Cargar el archivo con EICAR",
+    "texto": "Cargar el archivo con EICAR.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C03-04",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Cargar el archivo vac\xedo",
+    "texto": "Cargar el archivo vac\xedo.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C03-05",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Los tres quedan rechazados o en cuarentena con su motivo; ninguno entra al expediente; se avisa al cliente y al gerente. Resultado obtenido: Rechazado: protegido con clave: no se puede leer \xb7 En cuarentena: fall\xf3 el an\xe1lisis de seguridad (firma EICAR) \xb7 Rechazado: archivo vac\xedo (0 bytes) \xb7 en el expediente: 0.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-C04",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-C04 \xb7 El mismo archivo dos veces y una versi\xf3n nueva",
+  "perfil": "cliente",
+  "resumen": "Se suben los EEFF dos veces (KDM-06) y luego una versi\xf3n corregida (KDM-06b).",
+  "ficha": "Caso automatizado NV-C04 \xb7 Novedades \xb7 empieza Mario (C-ADM)",
+  "esperado": "El duplicado se detecta por la huella y no se agrega; la versi\xf3n nueva deja la anterior en Reemplazado y lo que depende de los EEFF queda Desactualizado.",
+  "verif": {
+   "ok": true,
+   "txt": "Duplicado detectado: s\xed \xb7 versiones: 2 (vigente 1, reemplazadas 1) \xb7 dependientes desactualizados: s\xed",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-C04-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir el laboratorio",
+    "texto": "Abrir el laboratorio.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C04-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Subir los EEFF",
+    "texto": "Subir los EEFF.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C04-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Subirlos otra vez",
+    "texto": "Subirlos otra vez.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C04-04",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Subir la versi\xf3n corregida",
+    "texto": "Subir la versi\xf3n corregida.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C04-05",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: El duplicado se detecta por la huella y no se agrega; la versi\xf3n nueva deja la anterior en Reemplazado y lo que depende de los EEFF queda Desactualizado. Resultado obtenido: Duplicado detectado: s\xed \xb7 versiones: 2 (vigente 1, reemplazadas 1) \xb7 dependientes desactualizados: s\xed.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-C05",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-C05 \xb7 EEFF de otro a\xf1o",
+  "perfil": "firma",
+  "resumen": "Llegan los EEFF de 2024 para el AG 2025 (KDM-07).",
+  "ficha": "Caso automatizado NV-C05 \xb7 Novedades \xb7 empieza Andr\xe9s (T-GER)",
+  "esperado": "Alerta de periodo; no se aceptan sin observaci\xf3n firmada; con ella quedan aceptados y trazados.",
+  "verif": {
+   "ok": true,
+   "txt": "Periodo detectado: 2024 \xb7 sin observaci\xf3n bloqueado: 1 \xb7 estado: Aceptado con observaci\xf3n",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-C05-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir el laboratorio",
+    "texto": "Abrir el laboratorio.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C05-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Cargar KDM-07",
+    "texto": "Cargar KDM-07.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C05-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Aceptar sin observaci\xf3n: bloqueado",
+    "texto": "Aceptar sin observaci\xf3n: bloqueado.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C05-04",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Aceptar con observaci\xf3n firmada",
+    "texto": "Aceptar con observaci\xf3n firmada.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C05-05",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Alerta de periodo; no se aceptan sin observaci\xf3n firmada; con ella quedan aceptados y trazados. Resultado obtenido: Periodo detectado: 2024 \xb7 sin observaci\xf3n bloqueado: 1 \xb7 estado: Aceptado con observaci\xf3n.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-C06",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-C06 \xb7 Montos en otra moneda",
+  "perfil": "firma",
+  "resumen": "La matriz viene en USD marcada como COP (KDM-08).",
+  "ficha": "Caso automatizado NV-C06 \xb7 Novedades \xb7 empieza Diego (T-DOC)",
+  "esperado": "Alerta por orden de magnitud frente a los EEFF; se convierte con la TRM de los par\xe1metros y la conversi\xf3n queda trazada en cada fila.",
+  "verif": {
+   "ok": true,
+   "txt": "Alerta de moneda: s\xed \xb7 filas convertidas: 2 \xb7 USD 650.000 x TRM 4.000 = $ 2.600.000.000",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-C06-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir el laboratorio",
+    "texto": "Abrir el laboratorio.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C06-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Importar KDM-08: alerta",
+    "texto": "Importar KDM-08: alerta.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C06-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Convertir con la TRM",
+    "texto": "Convertir con la TRM.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C06-04",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Alerta por orden de magnitud frente a los EEFF; se convierte con la TRM de los par\xe1metros y la conversi\xf3n queda trazada en cada fila. Resultado obtenido: Alerta de moneda: s\xed \xb7 filas convertidas: 2 \xb7 USD 650.000 x TRM 4.000 = $ 2.600.000.000.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-C07",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-C07 \xb7 La matriz no cuadra con los EEFF",
+  "perfil": "firma",
+  "resumen": "Las operaciones con vinculados superan en 12 % los ingresos de los EEFF (KDM-10).",
+  "ficha": "Caso automatizado NV-C07 \xb7 Novedades \xb7 empieza Diego (T-DOC)",
+  "esperado": "La carga se permite con una observaci\xf3n; C-AM queda bloqueada hasta cerrarla con explicaci\xf3n.",
+  "verif": {
+   "ok": true,
+   "txt": "C-AM con la observaci\xf3n abierta: \"Observaci\xf3n de cuadre abierta: Las operaciones con vinculados superan en 12 % los ingresos de los EEFF (tolerancia 1 %)\" \xb7 sin explicaci\xf3n bloqueado: 1 \xb7 despu\xe9s: 1 error(es) A en la matriz (V1/R1125)",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-C07-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir el laboratorio",
+    "texto": "Abrir el laboratorio.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C07-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Importar KDM-10",
+    "texto": "Importar KDM-10.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C07-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Cerrar sin explicaci\xf3n: bloqueado",
+    "texto": "Cerrar sin explicaci\xf3n: bloqueado.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C07-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Cerrar con explicaci\xf3n",
+    "texto": "Cerrar con explicaci\xf3n.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C07-05",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: La carga se permite con una observaci\xf3n; C-AM queda bloqueada hasta cerrarla con explicaci\xf3n. Resultado obtenido: C-AM con la observaci\xf3n abierta: \"Observaci\xf3n de cuadre abierta: Las operaciones con vinculados superan en 12 % los ingresos de los EEFF (tolerancia 1 %)\" \xb7 sin explicaci\xf3n bloqueado: 1 \xb7 despu\xe9s: 1 error(es) A en la matriz (V1/R1125).",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-C08",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-C08 \xb7 Vinculado duplicado y DV errado",
+  "perfil": "firma",
+  "resumen": "Llegan dos vinculados con el mismo Tax ID y un NIT con DV errado (KDM-09).",
+  "ficha": "Caso automatizado NV-C08 \xb7 Novedades \xb7 empieza Andr\xe9s (T-GER)",
+  "esperado": "Se propone unir por Tax ID, no por nombre; al unir, las operaciones pasan al que queda y el registro original se conserva; el DV errado no se acepta.",
+  "verif": {
+   "ok": true,
+   "txt": "Propuesta por Tax ID y DV rechazado: s\xed \xb7 duplicado activo: false \xb7 operaciones sin reasignar: 0 \xb7 registro conservado: 1",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-C08-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir el laboratorio",
+    "texto": "Abrir el laboratorio.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C08-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Importar KDM-09",
+    "texto": "Importar KDM-09.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C08-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Unir los vinculados",
+    "texto": "Unir los vinculados.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C08-04",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Se propone unir por Tax ID, no por nombre; al unir, las operaciones pasan al que queda y el registro original se conserva; el DV errado no se acepta. Resultado obtenido: Propuesta por Tax ID y DV rechazado: s\xed \xb7 duplicado activo: false \xb7 operaciones sin reasignar: 0 \xb7 registro conservado: 1.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-C09",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-C09 \xb7 Operaci\xf3n fuera del a\xf1o y monto negativo",
+  "perfil": "firma",
+  "resumen": "La matriz trae una operaci\xf3n de 2026 y un monto negativo (KDM-11).",
+  "ficha": "Caso automatizado NV-C09 \xb7 Novedades \xb7 empieza Diego (T-DOC)",
+  "esperado": "Ambas aparecen como error A en la celda exacta.",
+  "verif": {
+   "ok": true,
+   "txt": "A F7: Operaci\xf3n fechada 2026-02-15, fuera del AG 2025. \xb7 A D8: Monto negativo ($ -8.000.000).",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-C09-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir el laboratorio",
+    "texto": "Abrir el laboratorio.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C09-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Importar KDM-11",
+    "texto": "Importar KDM-11.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C09-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Ver la validaci\xf3n de la matriz",
+    "texto": "Ver la validaci\xf3n de la matriz.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C09-04",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Ambas aparecen como error A en la celda exacta. Resultado obtenido: A F7: Operaci\xf3n fechada 2026-02-15, fuera del AG 2025. \xb7 A D8: Monto negativo ($ -8.000.000)..",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-C10",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-C10 \xb7 Plantilla vieja",
+  "perfil": "cliente",
+  "resumen": "El cliente usa la plantilla F2 de la versi\xf3n anterior (KDM-14).",
+  "ficha": "Caso automatizado NV-C10 \xb7 Novedades \xb7 empieza Mario (C-ADM)",
+  "esperado": "Se detecta la versi\xf3n, se rechaza con el enlace a la vigente y no se lee ninguna fila.",
+  "verif": {
+   "ok": true,
+   "txt": "Rechazo con enlace a la vigente: s\xed \xb7 filas le\xeddas: 0",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-C10-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir el laboratorio",
+    "texto": "Abrir el laboratorio.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C10-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Cargar KDM-14",
+    "texto": "Cargar KDM-14.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C10-03",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Se detecta la versi\xf3n, se rechaza con el enlace a la vigente y no se lee ninguna fila. Resultado obtenido: Rechazo con enlace a la vigente: s\xed \xb7 filas le\xeddas: 0.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-C11",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-C11 \xb7 Un insumo cargado en la entidad equivocada del grupo",
+  "perfil": "firma",
+  "resumen": "Un archivo de EMPRESA DEMO era de otra entidad del grupo.",
+  "ficha": "Caso automatizado NV-C11 \xb7 Novedades \xb7 empieza Andr\xe9s (T-GER)",
+  "esperado": "Se mueve con su RI-nn y su huella; en el origen queda como Movido, no borrado; no se puede mover a otro cliente.",
+  "verif": {
+   "ok": true,
+   "txt": "A otro cliente: bloqueado (1) \xb7 origen: Movido \xb7 destino con la misma huella: s\xed",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-C11-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir los formularios",
+    "texto": "Abrir los formularios.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C11-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Intentar moverlo a otro cliente: bloqueado",
+    "texto": "Intentar moverlo a otro cliente: bloqueado.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C11-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Moverlo a la entidad del grupo",
+    "texto": "Moverlo a la entidad del grupo.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C11-04",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Se mueve con su RI-nn y su huella; en el origen queda como Movido, no borrado; no se puede mover a otro cliente. Resultado obtenido: A otro cliente: bloqueado (1) \xb7 origen: Movido \xb7 destino con la misma huella: s\xed.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-D01",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-D01 \xb7 Doble clic en Enviar y en Aprobar",
+  "perfil": "firma",
+  "resumen": "Con la red lenta llega dos veces el clic de Enviar del F3 y dos veces el de Aprobar C-ARR.",
+  "ficha": "Caso automatizado NV-D01 \xb7 Novedades \xb7 empieza Sof\xeda (T-SOC)",
+  "esperado": "Una sola acci\xf3n, una sola entrada en la bit\xe1cora; el segundo env\xedo se ignora sin error.",
+  "verif": {
+   "ok": true,
+   "txt": "F3: Enviado (segundo env\xedo ignorado: 1) \xb7 entradas \"C-ARR aprobada\": 1",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-D01-01",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Mario env\xeda el F3 con doble clic",
+    "texto": "Mario env\xeda el F3 con doble clic.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-D01-02",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "La socia aprueba C-ARR con doble clic",
+    "texto": "La socia aprueba C-ARR con doble clic.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-D01-03",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Una sola acci\xf3n, una sola entrada en la bit\xe1cora; el segundo env\xedo se ignora sin error. Resultado obtenido: F3: Enviado (segundo env\xedo ignorado: 1) \xb7 entradas \"C-ARR aprobada\": 1.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-D02",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-D02 \xb7 Dos personas editan la misma secci\xf3n a la vez",
+  "perfil": "firma",
+  "resumen": "Diego abre una secci\xf3n del documento; mientras la edita, Andr\xe9s guarda la suya.",
+  "ficha": "Caso automatizado NV-D02 \xb7 Novedades \xb7 empieza Diego (T-DOC)",
+  "esperado": "Al guardar, Diego ve el conflicto con las dos versiones para comparar; lo de Andr\xe9s no se pisa.",
+  "verif": {
+   "ok": true,
+   "txt": "Conflicto mostrado: true \xb7 guardado: \"Texto de Andr\xe9s\" \xb7 lo de Diego para comparar: \"Texto de Diego\"",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-D02-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir la secci\xf3n en el documento",
+    "texto": "Abrir la secci\xf3n en el documento.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-D02-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Diego abre el editor",
+    "texto": "Diego abre el editor.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-D02-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Mientras tanto Andr\xe9s guarda su versi\xf3n",
+    "texto": "Mientras tanto Andr\xe9s guarda su versi\xf3n.",
+    "a": [
+     [
+      "fill",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-D02-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Diego guarda: conflicto",
+    "texto": "Diego guarda: conflicto.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-D02-05",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Al guardar, Diego ve el conflicto con las dos versiones para comparar; lo de Andr\xe9s no se pisa. Resultado obtenido: Conflicto mostrado: true \xb7 guardado: \"Texto de Andr\xe9s\" \xb7 lo de Diego para comparar: \"Texto de Diego\".",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-D03",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-D03 \xb7 El documentador se va con tareas abiertas",
+  "perfil": "firma",
+  "resumen": "Diego se retira de la firma con tareas y encargos a su cargo.",
+  "ficha": "Caso automatizado NV-D03 \xb7 Novedades \xb7 empieza Sof\xeda (T-SOC)",
+  "esperado": "No se desactiva sin reasignar; al reasignar, tareas y encargos pasan completos y Diego pierde el acceso.",
+  "verif": {
+   "ok": true,
+   "txt": "Sin reasignar bloqueado: 1 \xb7 tareas de Diego: 13 > 0 \xb7 encargos a su nombre: 0 \xb7 puede entrar: false",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-D03-01",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Abrir un encargo y pulsar Retiro",
+    "texto": "Abrir un encargo y pulsar Retiro.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-D03-02",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Desactivar sin reasignar: bloqueado",
+    "texto": "Desactivar sin reasignar: bloqueado.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-D03-03",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Reasignar al gerente y desactivar",
+    "texto": "Reasignar al gerente y desactivar.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-D03-04",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: No se desactiva sin reasignar; al reasignar, tareas y encargos pasan completos y Diego pierde el acceso. Resultado obtenido: Sin reasignar bloqueado: 1 \xb7 tareas de Diego: 13 > 0 \xb7 encargos a su nombre: 0 \xb7 puede entrar: false.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-D04",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-D04 \xb7 Cambia la administradora del cliente",
+  "perfil": "firma",
+  "resumen": "Mario (C-ADM de EMPRESA DEMO) renuncia; Paula toma el rol.",
+  "ficha": "Caso automatizado NV-D04 \xb7 Novedades \xb7 empieza Andr\xe9s (T-GER)",
+  "esperado": "No se revoca a Mario sin transferir antes; al transferir, Paula es C-ADM, Mario pierde el acceso, sus invitaciones siguen vigentes y nunca falta administrador.",
+  "verif": {
+   "ok": true,
+   "txt": "Revocar primero: bloqueado (1) \xb7 Paula: C-ADM \xb7 Mario activo: false \xb7 invitaci\xf3n de Mario: Invitado \xb7 administradores activos: 1 \xb7 entradas de Mario en la bit\xe1cora intactas: 0",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-D04-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir los accesos del cliente",
+    "texto": "Abrir los accesos del cliente.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-D04-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Revocar a Mario primero: bloqueado",
+    "texto": "Revocar a Mario primero: bloqueado.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-D04-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Transferir el rol a Paula",
+    "texto": "Transferir el rol a Paula.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-D04-04",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: No se revoca a Mario sin transferir antes; al transferir, Paula es C-ADM, Mario pierde el acceso, sus invitaciones siguen vigentes y nunca falta administrador. Resultado obtenido: Revocar primero: bloqueado (1) \xb7 Paula: C-ADM \xb7 Mario activo: false \xb7 invitaci\xf3n de Mario: Invitado \xb7 administradores activos: 1 \xb7 entradas de Mario en la bit\xe1cora intactas: 0.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-D05",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-D05 \xb7 Saltarse el orden de los pasos",
+  "perfil": "cliente",
+  "resumen": "Mario carga el acuse de la DI antes de que la firma emita; el gerente intenta presentar sin C-EMI.",
+  "ficha": "Caso automatizado NV-D05 \xb7 Novedades \xb7 empieza Mario (C-ADM)",
+  "esperado": "Ambas acciones se bloquean con un mensaje que dice qu\xe9 falta y qui\xe9n lo tiene.",
+  "verif": {
+   "ok": true,
+   "txt": "Portal sin opci\xf3n de acuse: true \xb7 petici\xf3n forzada: bloqueada (\"A\xfan no hay emisi\xf3n aprobada (C-EMI): la tiene Sof\xeda Socia (socia). El acuse se carga despu\xe9s de presentar\") \xb7 DI: Pendiente \xb7 presentar sin C-EMI: bloqueado",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-D05-01",
+    "actor": "Mario (C-ADM)",
+    "titulo": "El portal de Mario no ofrece cargar acuses antes de la emisi\xf3n",
+    "texto": "El portal de Mario no ofrece cargar acuses antes de la emisi\xf3n.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-D05-02",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Aunque la petici\xf3n llegue igual, se bloquea",
+    "texto": "Aunque la petici\xf3n llegue igual, se bloquea.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-D05-03",
+    "actor": "Mario (C-ADM)",
+    "titulo": "El gerente intenta presentar sin C-EMI",
+    "texto": "El gerente intenta presentar sin C-EMI.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-D05-04",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Ambas acciones se bloquean con un mensaje que dice qu\xe9 falta y qui\xe9n lo tiene. Resultado obtenido: Portal sin opci\xf3n de acuse: true \xb7 petici\xf3n forzada: bloqueada (\"A\xfan no hay emisi\xf3n aprobada (C-EMI): la tiene Sof\xeda Socia (socia). El acuse se carga despu\xe9s de presentar\") \xb7 DI: Pendiente \xb7 presentar sin C-EMI: bloqueado.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-D06",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-D06 \xb7 Aprobar el propio trabajo",
+  "perfil": "firma",
+  "resumen": "Diego tambi\xe9n tiene rol de Calidad e intenta cerrar un hallazgo sobre su propio encargo.",
+  "ficha": "Caso automatizado NV-D06 \xb7 Novedades \xb7 empieza Diego (T-QA)",
+  "esperado": "Se bloquea por segregaci\xf3n; el hallazgo sigue Abierto y el intento queda registrado.",
+  "verif": {
+   "ok": true,
+   "txt": "Hallazgo: Abierto \xb7 intento registrado: s\xed",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-D06-01",
+    "actor": "Diego (T-QA)",
+    "titulo": "Abrir el encargo con el hallazgo",
+    "texto": "Abrir el encargo con el hallazgo.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-D06-02",
+    "actor": "Diego (T-QA)",
+    "titulo": "Intentar cerrarlo",
+    "texto": "Intentar cerrarlo.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-D06-03",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Se bloquea por segregaci\xf3n; el hallazgo sigue Abierto y el intento queda registrado. Resultado obtenido: Hallazgo: Abierto \xb7 intento registrado: s\xed.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-D07",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-D07 \xb7 La sesi\xf3n vence mientras se diligencia",
+  "perfil": "cliente",
+  "resumen": "Mario escribe parte del F3 y se va 40 minutos; la sesi\xf3n vence.",
+  "ficha": "Caso automatizado NV-D07 \xb7 Novedades \xb7 empieza Mario (C-ADM)",
+  "esperado": "Lo escrito queda guardado y se recupera al volver; el formulario no se env\xeda incompleto.",
+  "verif": {
+   "ok": true,
+   "txt": "Recuperado: s\xed \xb7 dato guardado: s\xed \xb7 F3: En diligenciamiento",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-D07-01",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Abrir el F3 y escribir un dato",
+    "texto": "Abrir el F3 y escribir un dato.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-D07-02",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Pasan 40 minutos: la sesi\xf3n vence",
+    "texto": "Pasan 40 minutos: la sesi\xf3n vence.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-D07-03",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Volver a entrar y abrir el F3",
+    "texto": "Volver a entrar y abrir el F3.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-D07-04",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Lo escrito queda guardado y se recupera al volver; el formulario no se env\xeda incompleto. Resultado obtenido: Recuperado: s\xed \xb7 dato guardado: s\xed \xb7 F3: En diligenciamiento.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-D08",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-D08 \xb7 Responder la observaci\xf3n sin corregir el dato",
+  "perfil": "firma",
+  "resumen": "El gerente observa el campo Contratos del F2; Mario responde \"ya est\xe1\" sin cambiar nada.",
+  "ficha": "Caso automatizado NV-D08 \xb7 Novedades \xb7 empieza Andr\xe9s (T-GER)",
+  "esperado": "La observaci\xf3n queda Respondida (no Cerrada), el sistema marca que el dato no cambi\xf3 y el gerente la reabre.",
+  "verif": {
+   "ok": true,
+   "txt": "Marca \"el dato no cambi\xf3\": s\xed \xb7 estado tras reabrir: Abierta",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-D08-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Observar el campo Contratos y devolver",
+    "texto": "Observar el campo Contratos y devolver.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-D08-02",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Mario responde sin cambiar el dato",
+    "texto": "Mario responde sin cambiar el dato.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-D08-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "El gerente ve la marca y reabre",
+    "texto": "El gerente ve la marca y reabre.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-D08-04",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: La observaci\xf3n queda Respondida (no Cerrada), el sistema marca que el dato no cambi\xf3 y el gerente la reabre. Resultado obtenido: Marca \"el dato no cambi\xf3\": s\xed \xb7 estado tras reabrir: Abierta.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-E01",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-E01 \xb7 Los par\xe1metros del a\xf1o estaban mal y hay que reabrirlos",
+  "perfil": "firma",
+  "resumen": "La UVT 2025 se aprob\xf3 mal digitada; Laura pide la reapertura y la corrige.",
+  "ficha": "Caso automatizado NV-E01 \xb7 Novedades \xb7 empieza Laura (T-MET)",
+  "esperado": "La lista de impacto aparece antes de aprobar; se marcan los encargos que ganan o pierden una obligaci\xf3n; los presentados no se tocan y solo reciben una alerta; todo queda trazado.",
+  "verif": {
+   "ok": true,
+   "txt": "Sin ver impacto: bloqueado (1) \xb7 10 encargo(s) del AG; 2 cambian. \xb7 DEMO LOG\xcdSTICA pierde: DI \xb7 presentado con alerta y sin cambios: true",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-E01-01",
+    "actor": "Laura (T-MET)",
+    "titulo": "Laura pide la reapertura y la socia la aprueba",
+    "texto": "Laura pide la reapertura y la socia la aprueba.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E01-02",
+    "actor": "Laura (T-MET)",
+    "titulo": "Laura corrige la UVT",
+    "texto": "Laura corrige la UVT.",
+    "a": [
+     [
+      "fill",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E01-03",
+    "actor": "Laura (T-MET)",
+    "titulo": "La socia aprueba sin ver el impacto: bloqueado",
+    "texto": "La socia aprueba sin ver el impacto: bloqueado.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E01-04",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Ver el impacto y aprobar",
+    "texto": "Ver el impacto y aprobar.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E01-05",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: La lista de impacto aparece antes de aprobar; se marcan los encargos que ganan o pierden una obligaci\xf3n; los presentados no se tocan y solo reciben una alerta; todo queda trazado. Resultado obtenido: Sin ver impacto: bloqueado (1) \xb7 10 encargo(s) del AG; 2 cambian. \xb7 DEMO LOG\xcdSTICA pierde: DI \xb7 presentado con alerta y sin cambios: true.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-E02",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-E02 \xb7 Un decreto corre el vencimiento de la DI",
+  "perfil": "firma",
+  "resumen": "Un decreto [ficticio para la prueba] corre una semana el vencimiento de la DI.",
+  "ficha": "Caso automatizado NV-E02 \xb7 Novedades \xb7 empieza Laura (T-MET)",
+  "esperado": "Los vencimientos se mueven; programaciones y tareas cambian de fecha sin duplicarse; se avisa a los gerentes.",
+  "verif": {
+   "ok": true,
+   "txt": "EMPRESA DEMO: 2026-09-09 > 2026-09-16 \xb7 tareas 20 > 20 (sin duplicar) \xb7 programaci\xf3n DI: 2026-09-16 \xb7 avisos a gerentes: 9 \xb7 presentado sin mover: 2026-09-18",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-E02-01",
+    "actor": "Laura (T-MET)",
+    "titulo": "Reabrir el AG 2025",
+    "texto": "Reabrir el AG 2025.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E02-02",
+    "actor": "Laura (T-MET)",
+    "titulo": "Cargar el nuevo calendario (primer d\xeda h\xe1bil 12)",
+    "texto": "Cargar el nuevo calendario (primer d\xeda h\xe1bil 12).",
+    "a": [
+     [
+      "fill",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E02-03",
+    "actor": "Laura (T-MET)",
+    "titulo": "Ver el impacto y aprobar",
+    "texto": "Ver el impacto y aprobar.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E02-04",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Los vencimientos se mueven; programaciones y tareas cambian de fecha sin duplicarse; se avisa a los gerentes. Resultado obtenido: EMPRESA DEMO: 2026-09-09 > 2026-09-16 \xb7 tareas 20 > 20 (sin duplicar) \xb7 programaci\xf3n DI: 2026-09-16 \xb7 avisos a gerentes: 9 \xb7 presentado sin mover: 2026-09-18.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-E03",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-E03 \xb7 El cliente deja de estar obligado",
+  "perfil": "firma",
+  "resumen": "Con los EEFF corregidos, COMERCIAL EJEMPLO queda por debajo del tope; EMPRESA DEMO tambi\xe9n, pero opera con una JNC.",
+  "ficha": "Caso automatizado NV-E03 \xb7 Novedades \xb7 empieza Andr\xe9s (T-GER)",
+  "esperado": "Las obligaciones afectadas pasan a No aplica con soporte; el trabajo hecho se conserva; la socia decide; la operaci\xf3n JNC sigue obligando a la DI.",
+  "verif": {
+   "ok": true,
+   "txt": "COMERCIAL EJEMPLO a No aplica: DI, IL, IM (con soporte: true) \xb7 formularios intactos: true \xb7 EMPRESA DEMO sale de: nada (la DI sigue por la JNC)",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-E03-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Cargar los EEFF corregidos de COMERCIAL EJEMPLO",
+    "texto": "Cargar los EEFF corregidos de COMERCIAL EJEMPLO.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E03-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "La socia reduce el alcance",
+    "texto": "La socia reduce el alcance.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E03-03",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Lo mismo en EMPRESA DEMO, que opera con JNC",
+    "texto": "Lo mismo en EMPRESA DEMO, que opera con JNC.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E03-04",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Las obligaciones afectadas pasan a No aplica con soporte; el trabajo hecho se conserva; la socia decide; la operaci\xf3n JNC sigue obligando a la DI. Resultado obtenido: COMERCIAL EJEMPLO a No aplica: DI, IL, IM (con soporte: true) \xb7 formularios intactos: true \xb7 EMPRESA DEMO sale de: nada (la DI sigue por la JNC).",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-E04",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-E04 \xb7 Aparece tarde un vinculado no informado",
+  "perfil": "firma",
+  "resumen": "Se descubre un pr\xe9stamo con una vinculada en Qatar (JNC) despu\xe9s del arranque.",
+  "ficha": "Caso automatizado NV-E04 \xb7 Novedades \xb7 empieza Andr\xe9s (T-GER)",
+  "esperado": "Matriz, rango, nodos y paquete DI quedan Desactualizado y C-ARR requiere re-aprobaci\xf3n; si nace una obligaci\xf3n nueva, aparece con su programaci\xf3n.",
+  "verif": {
+   "ok": true,
+   "txt": "INDUSTRIAS MUESTRA: matriz Desactualizado, rango Desactualizado, C-ARR requiere re-aprobaci\xf3n \xb7 DEMO LOG\xcdSTICA gana: IL, IM con programaci\xf3n Programada",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-E04-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Agregar el vinculado en INDUSTRIAS MUESTRA",
+    "texto": "Agregar el vinculado en INDUSTRIAS MUESTRA.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E04-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Lo mismo en DEMO LOG\xcdSTICA, que no ten\xeda IL",
+    "texto": "Lo mismo en DEMO LOG\xcdSTICA, que no ten\xeda IL.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E04-03",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Matriz, rango, nodos y paquete DI quedan Desactualizado y C-ARR requiere re-aprobaci\xf3n; si nace una obligaci\xf3n nueva, aparece con su programaci\xf3n. Resultado obtenido: INDUSTRIAS MUESTRA: matriz Desactualizado, rango Desactualizado, C-ARR requiere re-aprobaci\xf3n \xb7 DEMO LOG\xcdSTICA gana: IL, IM con programaci\xf3n Programada.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-E05",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-E05 \xb7 El cliente cambia de raz\xf3n social",
+  "perfil": "firma",
+  "resumen": "TECNOLOG\xcdA SIMULADA S.A.S. pasa a llamarse TECNOLOG\xcdA SIMULADA HOLDING S.A.S. con el mismo NIT, despu\xe9s de publicar la versi\xf3n 1.",
+  "ficha": "Caso automatizado NV-E05 \xb7 Novedades \xb7 empieza Andr\xe9s (T-GER)",
+  "esperado": "Lo publicado conserva el nombre de su fecha; lo nuevo usa el nombre nuevo; el historial muestra el cambio.",
+  "verif": {
+   "ok": true,
+   "txt": "Versi\xf3n 1 a nombre de: TECNOLOG\xcdA SIMULADA S.A.S. \xb7 versi\xf3n 2 a nombre de: TECNOLOG\xcdA SIMULADA HOLDING S.A.S. \xb7 nombres anteriores: 1",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-E05-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Cambiar la raz\xf3n social",
+    "texto": "Cambiar la raz\xf3n social.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E05-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir la versi\xf3n 2",
+    "texto": "Abrir la versi\xf3n 2.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E05-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "La socia aprueba y el gerente publica",
+    "texto": "La socia aprueba y el gerente publica.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E05-04",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Lo publicado conserva el nombre de su fecha; lo nuevo usa el nombre nuevo; el historial muestra el cambio. Resultado obtenido: Versi\xf3n 1 a nombre de: TECNOLOG\xcdA SIMULADA S.A.S. \xb7 versi\xf3n 2 a nombre de: TECNOLOG\xcdA SIMULADA HOLDING S.A.S. \xb7 nombres anteriores: 1.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-E06",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-E06 \xb7 Un festivo nuevo mueve un vencimiento",
+  "perfil": "firma",
+  "resumen": "Se declara d\xeda c\xedvico el 15 de septiembre de 2026 [ficticio para la prueba].",
+  "ficha": "Caso automatizado NV-E06 \xb7 Novedades \xb7 empieza Laura (T-MET)",
+  "esperado": "Los vencimientos que contaban ese d\xeda se corren un d\xeda h\xe1bil y la holgura se recalcula; los anteriores no cambian.",
+  "verif": {
+   "ok": true,
+   "txt": "EMPRESA DEMO (9 sep): 2026-09-09 > 2026-09-09 \xb7 TECNOLOG\xcdA SIMULADA: 2026-09-16 > 2026-09-17 \xb7 holgura 8 > 9",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-E06-01",
+    "actor": "Laura (T-MET)",
+    "titulo": "Reabrir el AG 2025",
+    "texto": "Reabrir el AG 2025.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E06-02",
+    "actor": "Laura (T-MET)",
+    "titulo": "Agregar el festivo",
+    "texto": "Agregar el festivo.",
+    "a": [
+     [
+      "fill",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E06-03",
+    "actor": "Laura (T-MET)",
+    "titulo": "Ver el impacto y aprobar",
+    "texto": "Ver el impacto y aprobar.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E06-04",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Los vencimientos que contaban ese d\xeda se corren un d\xeda h\xe1bil y la holgura se recalcula; los anteriores no cambian. Resultado obtenido: EMPRESA DEMO (9 sep): 2026-09-09 > 2026-09-09 \xb7 TECNOLOG\xcdA SIMULADA: 2026-09-16 > 2026-09-17 \xb7 holgura 8 > 9.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-F01",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-F01 \xb7 La DIAN rechaza el XML 1125",
+  "perfil": "firma",
+  "resumen": "A cuatro d\xedas h\xe1biles del vencimiento, la DIAN rechaza el XML de TECNOLOG\xcdA SIMULADA (KDM-12).",
+  "ficha": "Caso automatizado NV-F01 \xb7 Novedades \xb7 empieza Diego (T-DOC)",
+  "esperado": "La DI no pasa a Presentada; los errores salen por casilla con enlace a la celda; se cuentan los intentos y cada XML queda con su respuesta; el sem\xe1foro pasa a rojo.",
+  "verif": {
+   "ok": true,
+   "txt": "Errores por casilla: s\xed \xb7 enlace a la celda D2 \xb7 sem\xe1foro tras el rechazo: rojo \xb7 intentos: RECHAZADO, EXITOSO \xb7 DI: Pendiente",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-F01-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Cargar la respuesta RECHAZADO",
+    "texto": "Cargar la respuesta RECHAZADO.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Ir a la celda del primer error",
+    "texto": "Ir a la celda del primer error.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Corregir, regenerar y reintentar",
+    "texto": "Corregir, regenerar y reintentar.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-04",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: La DI no pasa a Presentada; los errores salen por casilla con enlace a la celda; se cuentan los intentos y cada XML queda con su respuesta; el sem\xe1foro pasa a rojo. Resultado obtenido: Errores por casilla: s\xed \xb7 enlace a la celda D2 \xb7 sem\xe1foro tras el rechazo: rojo \xb7 intentos: RECHAZADO, EXITOSO \xb7 DI: Pendiente.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-F02",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-F02 \xb7 La firma electr\xf3nica del cliente est\xe1 vencida",
+  "perfil": "firma",
+  "resumen": "El worker corre tres d\xedas h\xe1biles antes del vencimiento de EMPRESA DEMO; Mario no marca la tarea.",
+  "ficha": "Caso automatizado NV-F02 \xb7 Novedades \xb7 empieza Andr\xe9s (T-GER)",
+  "esperado": "La tarea \"Verificar RUT e IFE\" se crea 3 d\xedas h\xe1biles antes; si no se marca, escala a la socia y la exposici\xf3n se ve en la cartera.",
+  "verif": {
+   "ok": true,
+   "txt": "Tarea creada el 2026-09-04 (3 d\xedas h\xe1biles antes del 2026-09-09) \xb7 escalada a: Sof\xeda Socia \xb7 exposici\xf3n en la cartera: s\xed",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-F02-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Correr el worker el d\xeda de la tarea",
+    "texto": "Correr el worker el d\xeda de la tarea.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F02-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Nadie la marca: avanza un d\xeda",
+    "texto": "Nadie la marca: avanza un d\xeda.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F02-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Ver la cartera",
+    "texto": "Ver la cartera.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F02-04",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: La tarea \"Verificar RUT e IFE\" se crea 3 d\xedas h\xe1biles antes; si no se marca, escala a la socia y la exposici\xf3n se ve en la cartera. Resultado obtenido: Tarea creada el 2026-09-04 (3 d\xedas h\xe1biles antes del 2026-09-09) \xb7 escalada a: Sof\xeda Socia \xb7 exposici\xf3n en la cartera: s\xed.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-F03",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-F03 \xb7 Acuse que no corresponde",
+  "perfil": "cliente",
+  "resumen": "Mario carga como acuse del F120 un archivo de otro NIT, otro a\xf1o y otro formulario (KDM-13).",
+  "ficha": "Caso automatizado NV-F03 \xb7 Novedades \xb7 empieza Mario (C-ADM)",
+  "esperado": "Se comparan NIT, a\xf1o y formulario con la obligaci\xf3n; se rechaza con el motivo y la DI no cambia de estado.",
+  "verif": {
+   "ok": true,
+   "txt": "Motivo: NIT 999000077 (la obligaci\xf3n es del 999000001); a\xf1o 2024 (la obligaci\xf3n es del 2025); formulario 110 (se espera el 120) \xb7 DI: Pendiente",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-F03-01",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Abrir el encargo",
+    "texto": "Abrir el encargo.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F03-02",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Cargar el archivo de acuse",
+    "texto": "Cargar el archivo de acuse.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F03-03",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Se comparan NIT, a\xf1o y formulario con la obligaci\xf3n; se rechaza con el motivo y la DI no cambia de estado. Resultado obtenido: Motivo: NIT 999000077 (la obligaci\xf3n es del 999000001); a\xf1o 2024 (la obligaci\xf3n es del 2025); formulario 110 (se espera el 120) \xb7 DI: Pendiente.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-F04",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-F04 \xb7 Llega un requerimiento de la DIAN despu\xe9s de presentado",
+  "perfil": "firma",
+  "resumen": "La DIAN notifica a FARMA DEMOSTRATIVA un requerimiento ordinario sobre el IL ya presentado.",
+  "ficha": "Caso automatizado NV-F04 \xb7 Novedades \xb7 empieza Sof\xeda (T-SOC)",
+  "esperado": "Nace un encargo de atenci\xf3n con plazo y tarea; el expediente original queda congelado; la correcci\xf3n usa la tarifa posterior al requerimiento.",
+  "verif": {
+   "ok": true,
+   "txt": "Encargo de atenci\xf3n: ENC-25-008-R1 con plazo 2026-10-15 y 1 tarea \xb7 expediente congelado (cambio bloqueado: 1) \xb7 correcci\xf3n con tarifa: req (voluntaria deshabilitada: true)",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-F04-01",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Registrar el requerimiento sobre el IL",
+    "texto": "Registrar el requerimiento sobre el IL.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F04-02",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Intentar cambiar el expediente: bloqueado",
+    "texto": "Intentar cambiar el expediente: bloqueado.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F04-03",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Abrir la correcci\xf3n del IL",
+    "texto": "Abrir la correcci\xf3n del IL.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F04-04",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Nace un encargo de atenci\xf3n con plazo y tarea; el expediente original queda congelado; la correcci\xf3n usa la tarifa posterior al requerimiento. Resultado obtenido: Encargo de atenci\xf3n: ENC-25-008-R1 con plazo 2026-10-15 y 1 tarea \xb7 expediente congelado (cambio bloqueado: 1) \xb7 correcci\xf3n con tarifa: req (voluntaria deshabilitada: true).",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-G01",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-G01 \xb7 El worker estuvo ca\xeddo diez d\xedas",
+  "perfil": "firma",
+  "resumen": "El worker no corri\xf3 del 15 al 25 de julio; al volver, varias programaciones est\xe1n vencidas.",
+  "ficha": "Caso automatizado NV-G01 \xb7 Novedades \xb7 empieza Andr\xe9s (T-GER)",
+  "esperado": "Cada disparo vencido sale una sola vez, marcado tard\xedo con su fecha; lo que ya no tiene sentido (la etapa pas\xf3) se ofrece para omitir; correrlo otra vez no duplica.",
+  "verif": {
+   "ok": true,
+   "txt": "Disparos tard\xedos: 3 de 3 (T-PT-0021 le tocaba 2026-07-19, T-PT-0022 le tocaba 2026-07-23, T-PT-0023 le tocaba 2026-07-24) \xb7 omitido: Omitida \xb7 ofrecido: Por revisar \xb7 segunda corrida: 0 tareas nuevas",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-G01-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Correr el worker al volver",
+    "texto": "Correr el worker al volver.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-G01-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Omitir el disparo que ya no aplica",
+    "texto": "Omitir el disparo que ya no aplica.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-G01-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Correr el worker otra vez",
+    "texto": "Correr el worker otra vez.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-G01-04",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Cada disparo vencido sale una sola vez, marcado tard\xedo con su fecha; lo que ya no tiene sentido (la etapa pas\xf3) se ofrece para omitir; correrlo otra vez no duplica. Resultado obtenido: Disparos tard\xedos: 3 de 3 (T-PT-0021 le tocaba 2026-07-19, T-PT-0022 le tocaba 2026-07-23, T-PT-0023 le tocaba 2026-07-24) \xb7 omitido: Omitida \xb7 ofrecido: Por revisar \xb7 segunda corrida: 0 tareas nuevas.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-G02",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-G02 \xb7 Un flujo se dispara dos veces",
+  "perfil": "firma",
+  "resumen": "Tras un error de red, el disparo del flujo de DEMO ZONA FRANCA se reintenta sin saber que el primero s\xed lleg\xf3.",
+  "ficha": "Caso automatizado NV-G02 \xb7 Novedades \xb7 empieza Andr\xe9s (T-GER)",
+  "esperado": "Sale una sola tarea; la llave es encargo + obligaci\xf3n + programaci\xf3n.",
+  "verif": {
+   "ok": true,
+   "txt": "Tareas de la DI: 1 \xb7 reintentos absorbidos: 1 \xb7 llave: enc-9|DI|pg-enc-9-DI",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-G02-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Disparar la programaci\xf3n",
+    "texto": "Disparar la programaci\xf3n.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-G02-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Se pierde la respuesta y el disparo se reintenta",
+    "texto": "Se pierde la respuesta y el disparo se reintenta.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-G02-03",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Sale una sola tarea; la llave es encargo + obligaci\xf3n + programaci\xf3n. Resultado obtenido: Tareas de la DI: 1 \xb7 reintentos absorbidos: 1 \xb7 llave: enc-9|DI|pg-enc-9-DI.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-G03",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-G03 \xb7 Alguien archiva la tarea que cre\xf3 el flujo",
+  "perfil": "firma",
+  "resumen": "Un usuario archiva en el tablero la tarjeta de EMPRESA DEMO.",
+  "ficha": "Caso automatizado NV-G03 \xb7 Novedades \xb7 empieza Andr\xe9s (T-GER)",
+  "esperado": "El encargo muestra la alerta de tarea archivada; restaurar la devuelve con su historial; nunca se borra.",
+  "verif": {
+   "ok": true,
+   "txt": "En el tablero tras archivar: false \xb7 la tarea sigue existiendo: true \xb7 restaurada con historial: true \xb7 de vuelta en el tablero: true",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-G03-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir la tarea en el tablero y archivarla",
+    "texto": "Abrir la tarea en el tablero y archivarla.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-G03-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir el encargo: alerta",
+    "texto": "Abrir el encargo: alerta.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-G03-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Restaurarla",
+    "texto": "Restaurarla.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-G03-04",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: El encargo muestra la alerta de tarea archivada; restaurar la devuelve con su historial; nunca se borra. Resultado obtenido: En el tablero tras archivar: false \xb7 la tarea sigue existiendo: true \xb7 restaurada con historial: true \xb7 de vuelta en el tablero: true.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-G04",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-G04 \xb7 La IA no responde o inventa una cifra",
+  "perfil": "firma",
+  "resumen": "El proveedor de IA agota el tiempo; en el segundo intento el borrador del 2.2 trae una cifra sin fuente.",
+  "ficha": "Caso automatizado NV-G04 \xb7 Novedades \xb7 empieza Diego (T-DOC)",
+  "esperado": "El error no deja el nodo a medias; la cifra queda marcada y bloquea aprobar; cada intento queda en AiUsageLog.",
+  "verif": {
+   "ok": true,
+   "txt": "Tras el error el nodo qued\xf3 igual: true \xb7 AiUsageLog: Tiempo agotado, Borrador con cifra sin fuente \xb7 2.2 En revisi\xf3n (aprobar bloqueado por la marca)",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-G04-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Guardar el F-C3",
+    "texto": "Guardar el F-C3.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-G04-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "El proveedor de IA va a fallar",
+    "texto": "El proveedor de IA va a fallar.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-G04-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Pedir el borrador del 2.2: error",
+    "texto": "Pedir el borrador del 2.2: error.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-G04-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Reintentar, aceptar e intentar aprobar",
+    "texto": "Reintentar, aceptar e intentar aprobar.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-G04-05",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: El error no deja el nodo a medias; la cifra queda marcada y bloquea aprobar; cada intento queda en AiUsageLog. Resultado obtenido: Tras el error el nodo qued\xf3 igual: true \xb7 AiUsageLog: Tiempo agotado, Borrador con cifra sin fuente \xb7 2.2 En revisi\xf3n (aprobar bloqueado por la marca).",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cNV-G05",
+  "tipo": "caso",
+  "grupo": "Novedades",
+  "titulo": "NV-G05 \xb7 Una subida grande falla a la mitad",
+  "perfil": "cliente",
+  "resumen": "La conexi\xf3n se cae al 50 % de los EEFF de 60 MB.",
+  "ficha": "Caso automatizado NV-G05 \xb7 Novedades \xb7 empieza Mario (C-ADM)",
+  "esperado": "No queda un archivo incompleto cargado; la subida se reanuda y la huella se verifica al final.",
+  "verif": {
+   "ok": true,
+   "txt": "Con el corte: archivos 0, campo vac\xedo \xb7 reanudada desde 30 MB \xb7 huella verificada: true \xb7 archivos al final: 1",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cNV-G05-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Subir el archivo y cortar la conexi\xf3n",
+    "texto": "Subir el archivo y cortar la conexi\xf3n.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-G05-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Reanudar",
+    "texto": "Reanudar.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-G05-03",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: No queda un archivo incompleto cargado; la subida se reanuda y la huella se verifica al final. Resultado obtenido: Con el corte: archivos 0, campo vac\xedo \xb7 reanudada desde 30 MB \xb7 huella verificada: true \xb7 archivos al final: 1.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
  }
 ];

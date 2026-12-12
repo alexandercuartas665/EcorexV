@@ -27,7 +27,7 @@ y entrar a http://127.0.0.1:8775/index.html
 | Cartera | Encargos activos por color y etapa, vencimientos de las proximas 6 semanas por semana y encargos en rojo con su motivo. |
 | Parametros | UVT, topes y plazos por ano gravable con fuente; solo la socia aprueba (segregacion). |
 | Biblioteca | Arbol del informe local por version, subtitulos nuevos (solo metodologia), encargos anclados y mejora continua por hallazgos repetidos. |
-| Simulador de casos | 60 casos paso a paso con cursor simulado; "Correr todos" verifica cada resultado. |
+| Simulador de casos | 108 casos paso a paso (60 + 48 novedades) con cursor simulado; "Correr todos" verifica cada resultado. |
 
 Ficha del encargo: resumen con obligaciones y fuente, vinculados, matriz de operaciones
 (validaciones V1/V2/R1125/RN-PT-51), formularios F1-F4 (portal del cliente, con observaciones por campo,
@@ -47,4 +47,4 @@ intercuartil y un medidor de donde cae la parte analizada, y el portal del clien
 Selector superior: **Firma** (gestiona varios clientes) o **Mi empresa** (autogestion).
 Cambiar de usuario (abajo a la izquierda) muestra lo que ve cada rol, incluida la cara del cliente.
 
-Casos automaticos del simulador interno: `../CASOS-SIMULADOR-MAQUETA.md`. Manual simulado (48 casos; simulador con la temporada completa, 12 historias y los 60 casos con veredicto): `../manual/` y `../CASOS-DE-USO.md`.
+Casos automaticos del simulador interno: `../CASOS-SIMULADOR-MAQUETA.md`. Manual simulado (48 casos; simulador con la temporada completa, 12 historias y los 108 casos con veredicto, 48 de ellos novedades con su seccion en el manual): `../manual/` y `../CASOS-DE-USO.md`.

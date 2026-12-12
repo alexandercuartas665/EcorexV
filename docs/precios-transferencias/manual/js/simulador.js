@@ -390,14 +390,14 @@
   try { var sv = +localStorage.getItem('sim-speed'); if (sv >= 1 && sv <= 10) st.speed = sv; } catch (e) {}
   speedIn.value = st.speed;
   speedOut.textContent = st.speed + ' s';
-  var m = /^#([A-Za-z]+\d+)(?:\/(\d+))?/.exec(location.hash), hi = 0, si = 0;
+  var m = /^#([A-Za-z]+(?:-[A-Za-z]+)?\d+)(?:\/(\d+))?/.exec(location.hash), hi = 0, si = 0;
   if (m) {
     HIST.forEach(function (h, i) { if (h.id === m[1]) hi = i; });
     si = Math.max(0, Math.min((+m[2] || 1) - 1, HIST[hi].pasos.length - 1));
   }
   if (HIST.length) go(hi, si, false);
   window.addEventListener('hashchange', function () {
-    var mm = /^#([A-Za-z]+\d+)(?:\/(\d+))?/.exec(location.hash);
+    var mm = /^#([A-Za-z]+(?:-[A-Za-z]+)?\d+)(?:\/(\d+))?/.exec(location.hash);
     if (!mm) return;
     HIST.forEach(function (h, i) { if (h.id === mm[1] && (i !== st.h || (+mm[2] || 1) - 1 !== st.s)) go(i, Math.max(0, (+mm[2] || 1) - 1), false); });
   });

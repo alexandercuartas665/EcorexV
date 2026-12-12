@@ -86,6 +86,15 @@
   <a href="#cu-46"><span class="n">46</span>Cartera: sem&#225;foros y vencimientos</a>
   <a href="#cu-47"><span class="n">47</span>Bit&#225;cora de mejora continua</a>
   <a href="#cu-48"><span class="n">48</span>Programar los flujos y dejarlos correr</a>
+  <h4>Novedades (cuando algo sale mal)</h4>
+  <a href="#novedades"><span class="n">&middot;</span>Qu&eacute; son y c&oacute;mo leerlas</a>
+  <a href="#novedades-a"><span class="n">A</span>Cancelaciones, suspensiones y cobro</a>
+  <a href="#novedades-b"><span class="n">B</span>Marcha atr&aacute;s y reapertura</a>
+  <a href="#novedades-c"><span class="n">C</span>Datos y archivos malos</a>
+  <a href="#novedades-d"><span class="n">D</span>Mal uso del procedimiento y de los usuarios</a>
+  <a href="#novedades-e"><span class="n">E</span>Cambios de contexto</a>
+  <a href="#novedades-f"><span class="n">F</span>DIAN y terceros</a>
+  <a href="#novedades-g"><span class="n">G</span>Fallas del sistema</a>
   <h4>Ayuda</h4>
   <a href="#faq"><span class="n">&middot;</span>&iquest;Por qu&eacute; no puedo avanzar?</a>
   <a href="#reglas"><span class="n">&middot;</span>Reglas del m&oacute;dulo (RN-PT)</a>
@@ -104,12 +113,12 @@
     <p>El m&oacute;dulo lleva el <b>encargo anual</b> de precios de transferencia de cada cliente (o de la propia empresa): calcula qu&eacute; obligaciones tiene (declaraci&oacute;n informativa, informe local, informe maestro y pa&iacute;s por pa&iacute;s) <b>con su fuente legal</b>, su vencimiento por NIT, y deja <b>programados los flujos</b> que crean las tareas en el tablero con sus formularios. Compuertas, hallazgos y sem&aacute;foros impiden avanzar o emitir si falta algo.</p>
     <p><b>&iquest;Es nuevo en el tema?</b> Lea primero <a href="#que-son">Qu&eacute; son los precios de transferencia</a> (cinco minutos), tenga a mano el <a href="#glosario">glosario</a> y vea <a href="#tiempo">qu&eacute; leer seg&uacute;n su rol</a>. Si algo no lo deja avanzar, est&aacute; en <a href="#faq">preguntas frecuentes</a>.</p>
     <p><b>Importante:</b> el m&oacute;dulo est&aacute; en dise&ntilde;o. Cada pantalla de este manual es una <b>captura de la maqueta</b> (su HTML congelado, con sus estilos), no de un producto construido. La maqueta tambi&eacute;n se puede recorrer libremente: <a href="../maqueta/index.html" target="_blank" rel="noopener">abrir la maqueta navegable</a> (cambie de usuario abajo a la izquierda para ver cada rol). Los n&uacute;meros rojos <span class="m">1</span> se&ntilde;alan los controles de cada paso; pase el cursor por la leyenda para resaltarlos y haga clic en una pantalla para verla en grande. Los datos son ficticios.</p>
-    <p><b>C&#243;mo leer el simulador:</b> la <b>temporada completa</b> sigue un solo encargo nuevo de punta a punta, sin reinicios. Cada <b>historia</b> arranca del estado inicial de la maqueta y no contin&#250;a la anterior (por eso en la H5 el F1 aparece sin enviar aunque en la H3 el cliente lo envi&#243;); cuando salta un tramo, el paso lo dice con &laquo;no se muestra&raquo;. Cada <b>caso autom&#225;tico</b> corre sus pasos y termina con su veredicto. Ver <a href="#cobertura">Cobertura del simulador</a>.</p>
+    <p><b>C&#243;mo leer el simulador:</b> la <b>temporada completa</b> sigue un solo encargo nuevo de punta a punta, sin reinicios. Cada <b>historia</b> arranca del estado inicial de la maqueta y no contin&#250;a la anterior (por eso en la H5 el F1 aparece sin enviar aunque en la H3 el cliente lo envi&#243;); cuando salta un tramo, el paso lo dice con &laquo;no se muestra&raquo;. Cada <b>caso autom&#225;tico</b> corre sus pasos y termina con su veredicto. Ver <a href="#cobertura">Cobertura del simulador</a>. Lo que el sistema hace cuando algo sale mal (cliente que no paga, reaperturas, archivos malos, rechazo de la DIAN, fallas) est&aacute; en <a href="#novedades">Novedades</a>, con sus 48 historias simuladas.</p>
     <div class="stats">
       <div class="stat"><b>48</b><span>casos de uso de la ficha (olas 0 a 7) y de la maqueta</span></div>
       <div class="stat ok"><b>33</b><span>MAQUETA: se recorren completos en la maqueta</span></div>
       <div class="stat"><b>15</b><span>AMPLIADA: se agreg&oacute; un control a la maqueta</span></div>
-      <div class="stat warn"><b>73</b><span>simulaciones (1 temporada, 12 historias y 60 casos) con 583 pasos capturados</span></div>
+      <div class="stat warn"><b>121</b><span>simulaciones (1 temporada, 12 historias y 108 casos) con 799 pasos capturados</span></div>
     </div>
   </div>
 </section>
@@ -268,7 +277,7 @@
   </figure>
   <div class="grid2" style="margin-top:12px">
     <figure class="cap" data-cap="s06-flujos" data-marks="1"><figcaption>Pesta&ntilde;a Flujos y tareas: cada flujo disparado con su paso actual.</figcaption></figure>
-    <figure class="cap" data-cap="s07-simulador" data-marks="0"><figcaption>La maqueta trae su propio simulador con 60 casos autom&aacute;ticos (ver <code>CASOS-SIMULADOR-MAQUETA.md</code>).</figcaption></figure>
+    <figure class="cap" data-cap="s07-simulador" data-marks="0"><figcaption>La maqueta trae su propio simulador con 108 casos autom&aacute;ticos (ver <code>CASOS-SIMULADOR-MAQUETA.md</code>).</figcaption></figure>
   </div>
   <h3 style="margin-top:22px">Usa las piezas del sistema ECOREX</h3>
   <p>El m&oacute;dulo no trae un tablero, flujos ni formularios propios: usa los del sistema. Cada flujo disparado es una <b>tarea</b> del tablero de tareas (Administrar actividades); su recorrido es un flujo del <b>dise&ntilde;ador BPMN</b> y sus formularios salen del <b>constructor de formularios</b>.</p>
@@ -1934,6 +1943,932 @@
 
 </section>
 
+<section class="block" id="novedades">
+
+  <h2>Novedades: cuando algo sale mal</h2>
+
+  <p class="lead">Los casos de uso de arriba siguen el camino previsto. Esta secci&oacute;n prueba lo contrario: el cliente que no paga, el formulario aceptado que hay que reabrir, el archivo malo, la DIAN que rechaza, el trabajador que se va o el worker que se cae. Un sistema hecho solo para ir hacia adelante no sabe devolverse; este debe saber <b>suspender, cancelar, reabrir, revertir, corregir y reintentar</b> sin borrar datos y dejando todo en la bit&aacute;cora.</p>
+
+  <div class="stats">
+
+    <div class="stat"><b>48</b><span>historias de novedades en 7 grupos</span></div>
+
+    <div class="stat ok"><b>48/48</b><span>simuladas en la maqueta y cumplen</span></div>
+
+    <div class="stat"><b>216</b><span>pasos con su pantalla en el simulador</span></div>
+
+  </div>
+
+  <p class="foot" style="border:0;padding:0;margin:8px 0 0">Cada historia muestra qu&eacute; pasa, qu&eacute; debe hacer el sistema, la pantalla clave y el enlace a su simulaci&oacute;n paso a paso. Detalle (ambiente, pasos y reglas [PROPUESTA]) en <code>docs/precios-transferencias/HISTORIAS-NOVEDADES.md</code>.</p>
+
+</section>
+
+<section class="block" id="novedades-a">
+  <h2>Novedades A. Cancelaciones, suspensiones y cobro <small style="font-weight:500;color:#6b7280">(6)</small></h2>
+  <p class="lead">El cliente no paga, cancela o se va: el encargo se suspende, se cancela o se deshace sin perder lo hecho.</p>
+
+<article class="cu" id="nv-a01" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-A01</span><div><h3>El cliente no paga: la socia suspende el encargo</h3>
+      <div class="cu-meta"><span class="pill gray">Sof&#237;a (T-SOC)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: RN-PT-100, P3, P6, P8</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> EMPRESA DEMO tiene la factura vencida a 60 d&#237;as. La socia suspende el encargo sin perder lo hecho.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Sin motivo no se suspende; con motivo el encargo queda Suspendido, las programaciones pausadas, el worker no dispara nada, el tablero no deja avanzar y el cliente ve "Encargo suspendido". Nada se borra.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-A01/1">Caso NV-A01 &middot; 8 pasos</a> <a class="vk ok" href="simulador.html#cNV-A01/1" title="NV-A01 &#183; El cliente no paga: la socia suspende el encargo">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-A01/1">Abrir el encargo de EMPRESA DEMO</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A01/2">Pulsar Suspender: ver el impacto</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A01/3">Confirmar sin motivo: bloqueado</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A01/4">Escribir el motivo y confirmar</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A01/5">Intentar avanzar una tarea del tablero: bloqueado</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A01/6">Correr el worker 20 d&#237;as: no dispara nada del encargo</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A01/7">Entrar como el cliente: ve el encargo suspendido</a> <small>(Sof&#237;a (T-SOC))</small></li></ol></li>
+      <li><p>La pantalla clave: Entrar como el cliente: ve el encargo suspendido.</p>
+        <figure class="cap" data-cap="cNV-A01-07">
+          <ul class="leg">
+            <li data-n="1">Entrar como el cliente: ve el encargo suspendido</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-A01/7">&#9654; Este paso en el simulador: caso NV-A01 &middot; paso 7</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Estado: Suspendido &#183; sin motivo bloqueado: 1 &#183; mover tarea: false &#183; disparos del worker: 0 &#183; programaciones activas: 0 &#183; tareas 3 de 3 &#183; cliente ve: "Encargo suspendido: comun&#237;quese con la firma"</div>
+  </article>
+
+<article class="cu" id="nv-a02" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-A02</span><div><h3>El cliente paga y el encargo se reanuda sin r&#225;faga</h3>
+      <div class="cu-meta"><span class="pill gray">Sof&#237;a (T-SOC)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: RN-PT-101, P7, P10</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> Tras NV-A01 pasan 40 d&#237;as m&#225;s. El cliente paga y la socia reanuda.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Vuelve a la misma etapa; lo vencido durante la suspensi&#243;n no se dispara solo: se decide una por una (disparar u omitir) y no se duplican tareas.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-A02/1">Caso NV-A02 &middot; 6 pasos</a> <a class="vk ok" href="simulador.html#cNV-A02/1" title="NV-A02 &#183; El cliente paga y el encargo se reanuda sin r&#225;faga">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-A02/1">Abrir el encargo suspendido</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A02/2">Reanudar</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A02/3">Ver las programaciones vencidas en la suspensi&#243;n</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A02/4">Disparar la primera</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A02/5">Omitir las dem&#225;s</a> <small>(Sof&#237;a (T-SOC))</small></li></ol></li>
+      <li><p>La pantalla clave: Omitir las dem&#225;s.</p>
+        <figure class="cap" data-cap="cNV-A02-05">
+          <ul class="leg">
+            <li data-n="1">Omitir las dem&#225;s</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-A02/5">&#9654; Este paso en el simulador: caso NV-A02 &middot; paso 5</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Etapa: Insumos del cliente &#183; tareas: 4 (antes de decidir 3, duplicadas 0) &#183; omitidas: 0 &#183; vencidas en la suspensi&#243;n: 1 &#183; pendientes por decidir: 0</div>
+  </article>
+
+<article class="cu" id="nv-a03" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-A03</span><div><h3>El cliente cancela la orden a mitad del trabajo</h3>
+      <div class="cu-meta"><span class="pill gray">Sof&#237;a (T-SOC)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: RN-PT-102, P2, P4, P6</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> EMPRESA DEMO cancela el encargo con el trabajo en curso.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Antes de confirmar se ve el impacto y el avance para facturar; despu&#233;s el encargo queda Cancelado, las tareas se cierran como Cancelada sin borrarse, las programaciones se detienen y las invitaciones se revocan.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-A03/1">Caso NV-A03 &middot; 6 pasos</a> <a class="vk ok" href="simulador.html#cNV-A03/1" title="NV-A03 &#183; El cliente cancela la orden a mitad del trabajo">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-A03/1">Abrir el encargo</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A03/2">Pulsar Cancelar encargo: ver lo que se afectar&#225;</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A03/3">Escribir el motivo y confirmar</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A03/4">Ver el tablero: tarjetas en Cancelada</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A03/5">Entrar como el cliente</a> <small>(Sof&#237;a (T-SOC))</small></li></ol></li>
+      <li><p>La pantalla clave: Entrar como el cliente.</p>
+        <figure class="cap" data-cap="cNV-A03-05">
+          <ul class="leg">
+            <li data-n="1">Entrar como el cliente</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-A03/5">&#9654; Este paso en el simulador: caso NV-A03 &middot; paso 5</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Estado: Cancelado &#183; tareas 3 de 3 (abiertas sin cancelar: 0) &#183; programaciones vivas: 0 &#183; invitaciones vigentes: 0 &#183; impacto mostrado: s&#237;</div>
+  </article>
+
+<article class="cu" id="nv-a04" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-A04</span><div><h3>Se cancel&#243; el encargo equivocado: deshacer dentro de 30 d&#237;as</h3>
+      <div class="cu-meta"><span class="pill gray">Sof&#237;a (T-SOC)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: RN-PT-103</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> Tras NV-A03 la socia nota que cancel&#243; el encargo equivocado y lo deshace. Luego se prueba el l&#237;mite de 30 d&#237;as.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Vuelve a la etapa previa, las tareas se reabren y las programaciones quedan pausadas para revisar; pasados 30 d&#237;as ya no se puede deshacer.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-A04/1">Caso NV-A04 &middot; 5 pasos</a> <a class="vk ok" href="simulador.html#cNV-A04/1" title="NV-A04 &#183; Se cancel&#243; el encargo equivocado: deshacer dentro de 30 d&#237;as">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-A04/1">Abrir el encargo cancelado</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A04/2">Deshacer la cancelaci&#243;n</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A04/3">Variante: cancelar otra vez</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A04/4">Pasan 31 d&#237;as e intentar deshacer: bloqueado</a> <small>(Sof&#237;a (T-SOC))</small></li></ol></li>
+      <li><p>La pantalla clave: Pasan 31 d&#237;as e intentar deshacer: bloqueado.</p>
+        <figure class="cap" data-cap="cNV-A04-04">
+          <ul class="leg">
+            <li data-n="1">Pasan 31 d&#237;as e intentar deshacer: bloqueado</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-A04/4">&#9654; Este paso en el simulador: caso NV-A04 &middot; paso 4</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Deshecha: s&#237; &#183; tareas a&#250;n canceladas: 0 &#183; programaciones pausadas para revisar: 1 &#183; a los 31 d&#237;as sigue Cancelado (bloqueos: 1)</div>
+  </article>
+
+<article class="cu" id="nv-a05" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-A05</span><div><h3>Se cancela una sola obligaci&#243;n: el IM lo presenta la matriz</h3>
+      <div class="cu-meta"><span class="pill gray">Andr&#233;s (T-GER)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: RN-PT-108</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> El cliente informa que el informe maestro lo presenta la casa matriz. El gerente lo marca No aplica con soporte, la socia aprueba y luego se revierte.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Sin soporte no se pide; con soporte y aprobaci&#243;n de la socia el IM queda No aplica y su programaci&#243;n y tareas se cancelan; DI e IL no cambian; al revertir vuelve a Pendiente con la programaci&#243;n pausada para revisar.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-A05/1">Caso NV-A05 &middot; 6 pasos</a> <a class="vk ok" href="simulador.html#cNV-A05/1" title="NV-A05 &#183; Se cancela una sola obligaci&#243;n: el IM lo presenta la matriz">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-A05/1">Abrir el encargo y pulsar No aplica en el IM</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-A05/2">Pedir sin soporte: bloqueado</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-A05/3">Adjuntar la carta del grupo y pedir aprobaci&#243;n</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-A05/4">Entrar como la socia y aprobar</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-A05/5">Revertir a Pendiente</a> <small>(Sof&#237;a (T-SOC))</small></li></ol></li>
+      <li><p>La pantalla clave: Revertir a Pendiente.</p>
+        <figure class="cap" data-cap="cNV-A05-05">
+          <ul class="leg">
+            <li data-n="1">Revertir a Pendiente</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-A05/5">&#9654; Este paso en el simulador: caso NV-A05 &middot; paso 5</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Sin soporte bloqueado: 1 &#183; aprobado: IM No aplica, programaci&#243;n Cancelada, tareas IM abiertas 0 &#183; DI Pendiente e IL Pendiente sin cambio &#183; tras revertir: IM Pendiente, programaci&#243;n pausada para revisar</div>
+  </article>
+
+<article class="cu" id="nv-a06" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-A06</span><div><h3>El cliente se va a otra firma: cerrar y entregar el expediente</h3>
+      <div class="cu-meta"><span class="pill gray">Sof&#237;a (T-SOC)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: P2, P5</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> Un cliente con todo presentado cambia de firma. La socia cierra el encargo, genera el paquete y fija el fin del acceso al portal.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> El paquete lleva entregables, acuses y bit&#225;cora de descargas, no los papeles internos; el encargo queda Cerrado sin botones de reapertura y el acceso del cliente vence en la fecha fijada.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-A06/1">Caso NV-A06 &middot; 5 pasos</a> <a class="vk ok" href="simulador.html#cNV-A06/1" title="NV-A06 &#183; El cliente se va a otra firma: cerrar y entregar el expediente">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-A06/1">Abrir el encargo presentado</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A06/2">Pulsar Cerrar y entregar: ver el contenido del paquete</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A06/3">Confirmar con el fin de acceso a 30 d&#237;as</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A06/4">Pasan 31 d&#237;as: el acceso del cliente venci&#243;</a> <small>(Sof&#237;a (T-SOC))</small></li></ol></li>
+      <li><p>La pantalla clave: Pasan 31 d&#237;as: el acceso del cliente venci&#243;.</p>
+        <figure class="cap" data-cap="cNV-A06-04">
+          <ul class="leg">
+            <li data-n="1">Pasan 31 d&#237;as: el acceso del cliente venci&#243;</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-A06/4">&#9654; Este paso en el simulador: caso NV-A06 &middot; paso 4</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Estado: Cerrado &#183; paquete con acuses y sin papeles internos: s&#237; &#183; botones de reapertura: no &#183; acceso del cliente: true hoy, false a los 31 d&#237;as</div>
+  </article>
+
+</section>
+
+<section class="block" id="novedades-b">
+  <h2>Novedades B. Marcha atr&aacute;s y reapertura <small style="font-weight:500;color:#6b7280">(8)</small></h2>
+  <p class="lead">Lo aprobado, aceptado, publicado o presentado se reabre con motivo, con versi&oacute;n nueva y con su rastro.</p>
+
+<article class="cu" id="nv-b02" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-B02</span><div><h3>La socia aprob&#243; C-ARR por error y la revierte</h3>
+      <div class="cu-meta"><span class="pill gray">Sof&#237;a (T-SOC)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: RN-PT-105, RN-PT-110, P9</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> COMERCIAL AN&#193;LISIS tiene C-ARR aprobada y est&#225; en An&#225;lisis. La socia nota que aprob&#243; el encargo equivocado y revierte la compuerta.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Sin motivo no revierte; con motivo C-ARR vuelve a Pendiente, la aprobaci&#243;n original queda en el historial, las tareas salen por Devuelto a "Validaci&#243;n (C-ARR)" y quedan marcadas.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-B02/1">Caso NV-B02 &middot; 6 pasos</a> <a class="vk ok" href="simulador.html#cNV-B02/1" title="NV-B02 &#183; La socia aprob&#243; C-ARR por error y la revierte">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-B02/1">Abrir el encargo en An&#225;lisis</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-B02/2">Pulsar Revertir C-ARR: ver el impacto</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-B02/3">Confirmar sin motivo: bloqueado</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-B02/4">Escribir el motivo y revertir</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-B02/5">Ver la compuerta en Pendiente</a> <small>(Sof&#237;a (T-SOC))</small></li></ol></li>
+      <li><p>La pantalla clave: Ver la compuerta en Pendiente.</p>
+        <figure class="cap" data-cap="cNV-B02-05">
+          <ul class="leg">
+            <li data-n="1">Ver la compuerta en Pendiente</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-B02/5">&#9654; Este paso en el simulador: caso NV-B02 &middot; paso 5</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Sin motivo bloqueado: 1 &#183; C-ARR: pendiente &#183; historial: aprob&#243; Sof&#237;a Socia, revirti&#243; Sof&#237;a Socia &#183; etapa: Validaci&#243;n (C-ARR) &#183; tareas devueltas: 3 de 3</div>
+  </article>
+
+<article class="cu" id="nv-b08" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-B08</span><div><h3>Devolver una tarjeta a la etapa anterior exige motivo</h3>
+      <div class="cu-meta"><span class="pill gray">Andr&#233;s (T-GER)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: RN-PT-110</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> El borrador de una tarea de COMERCIAL AN&#193;LISIS se hizo con el rango viejo. El gerente la devuelve una columna.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Al retroceder se pide motivo; sin motivo no se mueve; con motivo la tarea vuelve, el flujo sale por Devuelto y se avisa al responsable. El cliente no puede retroceder tarjetas.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-B08/1">Caso NV-B08 &middot; 6 pasos</a> <a class="vk ok" href="simulador.html#cNV-B08/1" title="NV-B08 &#183; Devolver una tarjeta a la etapa anterior exige motivo">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-B08/1">Ir al tablero</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B08/2">Arrastrar la tarjeta a la columna anterior: pide motivo</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B08/3">Devolver sin motivo: bloqueado</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B08/4">Escribir el motivo y devolver</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B08/5">El cliente intenta retroceder: no puede</a> <small>(Andr&#233;s (T-GER))</small></li></ol></li>
+      <li><p>La pantalla clave: El cliente intenta retroceder: no puede.</p>
+        <figure class="cap" data-cap="cNV-B08-05">
+          <ul class="leg">
+            <li data-n="1">El cliente intenta retroceder: no puede</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-B08/5">&#9654; Este paso en el simulador: caso NV-B08 &middot; paso 5</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> T-PT-0007: pidi&#243; motivo s&#237; &#183; sin motivo qued&#243; en An&#225;lisis &#183; con motivo pas&#243; de An&#225;lisis a Validaci&#243;n (C-ARR) &#183; cliente pudo retroceder: false</div>
+  </article>
+
+<article class="cu" id="nv-b07" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-B07</span><div><h3>Se rechaza un comparable por error y se restaura con motivo</h3>
+      <div class="cu-meta"><span class="pill gray">Diego (T-DOC)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: RN-PT-109</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> Diego rechaza "Comparable Diez Inc." y luego ve que el motivo era equivocado.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Restaurar pide motivo; el rango vuelve al valor original; el comparable guarda los dos movimientos en su historial.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-B07/1">Caso NV-B07 &middot; 5 pasos</a> <a class="vk ok" href="simulador.html#cNV-B07/1" title="NV-B07 &#183; Se rechaza un comparable por error y se restaura con motivo">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-B07/1">Abrir el an&#225;lisis econ&#243;mico</a> <small>(Diego (T-DOC))</small></li><li><a href="simulador.html#cNV-B07/2">Rechazar Comparable Diez Inc.</a> <small>(Diego (T-DOC))</small></li><li><a href="simulador.html#cNV-B07/3">Restaurar sin motivo: bloqueado</a> <small>(Diego (T-DOC))</small></li><li><a href="simulador.html#cNV-B07/4">Restaurar con motivo</a> <small>(Diego (T-DOC))</small></li></ol></li>
+      <li><p>La pantalla clave: Restaurar con motivo.</p>
+        <figure class="cap" data-cap="cNV-B07-04">
+          <ul class="leg">
+            <li data-n="1">Restaurar con motivo</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-B07/4">&#9654; Este paso en el simulador: caso NV-B07 &middot; paso 4</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Mediana: 7,15 > 6,80 al rechazar > 7,15 al restaurar &#183; sin motivo sigue: Rechazado &#183; historial: Rechazado > Restaurado</div>
+  </article>
+
+<article class="cu" id="nv-b04" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-B04</span><div><h3>La versi&#243;n publicada tiene un error: nace la versi&#243;n 2</h3>
+      <div class="cu-meta"><span class="pill gray">Andr&#233;s (T-GER)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: RN-PT-106, P5</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> Tras publicar la versi&#243;n 1 de TECNOLOG&#205;A SIMULADA, el cliente detecta un error de digitaci&#243;n.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> La versi&#243;n 1 no se edita ni se sobrescribe; se abre la 2 con motivo; vuelve a necesitar C-EMI; el cliente ve la 2 vigente y la 1 Reemplazada y descargable.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-B04/1">Caso NV-B04 &middot; 8 pasos</a> <a class="vk ok" href="simulador.html#cNV-B04/1" title="NV-B04 &#183; La versi&#243;n publicada tiene un error: nace la versi&#243;n 2">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-B04/1">Abrir el encargo publicado</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B04/2">Pulsar Nueva versi&#243;n sin motivo: bloqueado</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B04/3">Escribir el motivo y abrir la versi&#243;n 2</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B04/4">Publicar sin C-EMI: bloqueado</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B04/5">La socia aprueba de nuevo la emisi&#243;n</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B04/6">El gerente publica la versi&#243;n 2</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-B04/7">Ver los entregables que ve el cliente</a> <small>(Andr&#233;s (T-GER))</small></li></ol></li>
+      <li><p>La pantalla clave: Ver los entregables que ve el cliente.</p>
+        <figure class="cap" data-cap="cNV-B04-07">
+          <ul class="leg">
+            <li data-n="1">Ver los entregables que ve el cliente</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-B04/7">&#9654; Este paso en el simulador: caso NV-B04 &middot; paso 7</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Vigente: v2 &#183; v1 Reemplazada con su huella intacta: s&#237; &#183; publicar sin C-EMI bloqueado: true &#183; sin motivo bloqueado: 1 &#183; entregables muestran la v1 Reemplazada: s&#237;</div>
+  </article>
+
+<article class="cu" id="nv-b01" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-B01</span><div><h3>El cliente necesita corregir un formulario ya aceptado</h3>
+      <div class="cu-meta"><span class="pill gray">Andr&#233;s (T-GER)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: RN-PT-104, P4</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> En INDUSTRIAS MUESTRA el contrato del pr&#233;stamo cambi&#243; despu&#233;s de aceptado el F2. El gerente lo reabre a pedido del cliente.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Sin motivo no se reabre; con motivo el F2 vuelve a Devuelto, la versi&#243;n aceptada queda en el historial, lo que depende de &#233;l queda Desactualizado y C-ARR requiere re-aprobaci&#243;n.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-B01/1">Caso NV-B01 &middot; 5 pasos</a> <a class="vk ok" href="simulador.html#cNV-B01/1" title="NV-B01 &#183; El cliente necesita corregir un formulario ya aceptado">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-B01/1">Abrir los formularios</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B01/2">Reabrir el F2: ver el impacto</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B01/3">Confirmar sin motivo: bloqueado</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B01/4">Escribir el motivo y reabrir</a> <small>(Andr&#233;s (T-GER))</small></li></ol></li>
+      <li><p>La pantalla clave: Escribir el motivo y reabrir.</p>
+        <figure class="cap" data-cap="cNV-B01-04">
+          <ul class="leg">
+            <li data-n="1">Escribir el motivo y reabrir</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-B01/4">&#9654; Este paso en el simulador: caso NV-B01 &middot; paso 4</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Sin motivo bloqueado: 1 &#183; F2: Devuelto &#183; versiones guardadas: 1 &#183; C-ARR: requiere re-aprobaci&#243;n</div>
+  </article>
+
+<article class="cu" id="nv-b03" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-B03</span><div><h3>Aparece un hallazgo A despu&#233;s de aprobada la emisi&#243;n</h3>
+      <div class="cu-meta"><span class="pill gray">Carla (T-QA)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: RN-PT-105, G02 extendido</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> La socia aprob&#243; C-EMI de TECNOLOG&#205;A SIMULADA; antes de publicar, Calidad encuentra un error de c&#225;lculo.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Al registrar el hallazgo A, C-EMI vuelve sola a Pendiente con su motivo y queda en el historial; publicar queda bloqueado.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-B03/1">Caso NV-B03 &middot; 4 pasos</a> <a class="vk ok" href="simulador.html#cNV-B03/1" title="NV-B03 &#183; Aparece un hallazgo A despu&#233;s de aprobada la emisi&#243;n">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-B03/1">Abrir el encargo con la emisi&#243;n aprobada</a> <small>(Carla (T-QA))</small></li><li><a href="simulador.html#cNV-B03/2">Registrar el hallazgo A</a> <small>(Carla (T-QA))</small></li><li><a href="simulador.html#cNV-B03/3">El gerente intenta publicar: bloqueado</a> <small>(Carla (T-QA))</small></li></ol></li>
+      <li><p>La pantalla clave: El gerente intenta publicar: bloqueado.</p>
+        <figure class="cap" data-cap="cNV-B03-03">
+          <ul class="leg">
+            <li data-n="1">El gerente intenta publicar: bloqueado</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-B03/3">&#9654; Este paso en el simulador: caso NV-B03 &middot; paso 3</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Antes: C-EMI aprobada &#183; despu&#233;s del hallazgo: pendiente &#183; historial: 1 &#183; publicado: no</div>
+  </article>
+
+<article class="cu" id="nv-b05" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-B05</span><div><h3>Ya presentada, se descubre un error en la declaraci&#243;n informativa</h3>
+      <div class="cu-meta"><span class="pill gray">Sof&#237;a (T-SOC)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: RN-PT-107</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> En un encargo presentado se omiti&#243; una operaci&#243;n. La socia corrige la DI.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Se crea un encargo de correcci&#243;n enlazado con la sanci&#243;n reducida al 50 %; lo presentado queda intacto; al cargar el acuse, la DI original queda Corregida.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-B05/1">Caso NV-B05 &middot; 6 pasos</a> <a class="vk ok" href="simulador.html#cNV-B05/1" title="NV-B05 &#183; Ya presentada, se descubre un error en la declaraci&#243;n informativa">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-B05/1">Abrir el encargo presentado</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-B05/2">Pulsar Corregir en la DI: ver la sanci&#243;n</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-B05/3">Crear el encargo de correcci&#243;n</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-B05/4">Agregar la operaci&#243;n omitida en la correcci&#243;n</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-B05/5">Cargar el acuse de la correcci&#243;n</a> <small>(Sof&#237;a (T-SOC))</small></li></ol></li>
+      <li><p>La pantalla clave: Cargar el acuse de la correcci&#243;n.</p>
+        <figure class="cap" data-cap="cNV-B05-05">
+          <ul class="leg">
+            <li data-n="1">Cargar el acuse de la correcci&#243;n</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-B05/5">&#9654; Este paso en el simulador: caso NV-B05 &middot; paso 5</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Correcci&#243;n ENC-25-008-C1 enlazada &#183; sanci&#243;n reducida al 50 %: s&#237; &#183; original al crear: Presentada &#183; operaciones del original 2 de 2 &#183; al cargar el acuse: Corregida</div>
+  </article>
+
+<article class="cu" id="nv-b06" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-B06</span><div><h3>Corregir el informe local presentado: cu&#225;nto cuesta y cu&#225;ndo ya no se puede</h3>
+      <div class="cu-meta"><span class="pill gray">Sof&#237;a (T-SOC)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: RN-PT-107</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> Hay que cambiar el m&#233;todo de una operaci&#243;n del IL presentado.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Voluntaria: 1 % con tope 5.000 UVT; tras requerimiento: 4 % con tope 20.000 UVT; tras liquidaci&#243;n oficial: bloqueado.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-B06/1">Caso NV-B06 &middot; 4 pasos</a> <a class="vk ok" href="simulador.html#cNV-B06/1" title="NV-B06 &#183; Corregir el informe local presentado: cu&#225;nto cuesta y cu&#225;ndo ya no se puede">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-B06/1">Abrir el encargo y pulsar Corregir en el IL</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-B06/2">Cambiar a "despu&#233;s de requerimiento"</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-B06/3">Cambiar a "despu&#233;s de liquidaci&#243;n oficial" e intentar: bloqueado</a> <small>(Sof&#237;a (T-SOC))</small></li></ol></li>
+      <li><p>La pantalla clave: Cambiar a "despu&#233;s de liquidaci&#243;n oficial" e intentar: bloqueado.</p>
+        <figure class="cap" data-cap="cNV-B06-03">
+          <ul class="leg">
+            <li data-n="1">Cambiar a "despu&#233;s de liquidaci&#243;n oficial" e intentar: bloqueado</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-B06/3">&#9654; Este paso en el simulador: caso NV-B06 &middot; paso 3</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Voluntaria: = $ 88.000.000  &#183; tras requerimiento: = $ 352.000.000  &#183; tras liquidaci&#243;n oficial: bloqueado (1) &#183; correcciones creadas: 0</div>
+  </article>
+
+</section>
+
+<section class="block" id="novedades-c">
+  <h2>Novedades C. Datos y archivos malos <small style="font-weight:500;color:#6b7280">(11)</small></h2>
+  <p class="lead">Archivos vac&iacute;os, repetidos, de otro a&ntilde;o, en otra moneda o de otra empresa: el sistema los detecta antes de usarlos.</p>
+
+<article class="cu" id="nv-c01" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-C01</span><div><h3>Matriz con las columnas en otro orden y sin Tax ID</h3>
+      <div class="cu-meta"><span class="pill gray">Diego (T-DOC)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: P6</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> El cliente cambi&#243; el orden de las columnas y borr&#243; la de Tax ID (KDM-01).</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Se propone el mapeo por encabezado; por faltar una columna obligatoria se rechaza el archivo completo; ninguna fila queda a medio cargar.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-C01/1">Caso NV-C01 &middot; 3 pasos</a> <a class="vk ok" href="simulador.html#cNV-C01/1" title="NV-C01 &#183; Matriz con las columnas en otro orden y sin Tax ID">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-C01/1">Abrir el laboratorio de datos</a> <small>(Diego (T-DOC))</small></li><li><a href="simulador.html#cNV-C01/2">Importar KDM-01</a> <small>(Diego (T-DOC))</small></li></ol></li>
+      <li><p>La pantalla clave: Importar KDM-01.</p>
+        <figure class="cap" data-cap="cNV-C01-02">
+          <ul class="leg">
+            <li data-n="1">Importar KDM-01</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-C01/2">&#9654; Este paso en el simulador: caso NV-C01 &middot; paso 2</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Mapeo propuesto y falta Tax ID: s&#237; &#183; filas 5 de 5 &#183; resultado: Rechazado completo</div>
+  </article>
+
+<article class="cu" id="nv-c02" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-C02</span><div><h3>N&#250;meros con formato de otro pa&#237;s</h3>
+      <div class="cu-meta"><span class="pill gray">Diego (T-DOC)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: RN-PT-51 extendida</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> La matriz viene con separadores de EE. UU. (KDM-02).</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Se muestra c&#243;mo se ley&#243; cada valor y nada se carga hasta confirmar; al confirmar, 1,234,567.89 entra como 1.234.567,89.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-C02/1">Caso NV-C02 &middot; 5 pasos</a> <a class="vk ok" href="simulador.html#cNV-C02/1" title="NV-C02 &#183; N&#250;meros con formato de otro pa&#237;s">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-C02/1">Abrir el laboratorio</a> <small>(Diego (T-DOC))</small></li><li><a href="simulador.html#cNV-C02/2">Importar KDM-02: vista previa</a> <small>(Diego (T-DOC))</small></li><li><a href="simulador.html#cNV-C02/3">Cerrar sin confirmar: no se carga nada</a> <small>(Diego (T-DOC))</small></li><li><a href="simulador.html#cNV-C02/4">Importar otra vez y confirmar el formato</a> <small>(Diego (T-DOC))</small></li></ol></li>
+      <li><p>La pantalla clave: Importar otra vez y confirmar el formato.</p>
+        <figure class="cap" data-cap="cNV-C02-04">
+          <ul class="leg">
+            <li data-n="1">Importar otra vez y confirmar el formato</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-C02/4">&#9654; Este paso en el simulador: caso NV-C02 &middot; paso 4</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Vista previa correcta: s&#237; &#183; sin confirmar: 0 filas &#183; 1,234,567.89 entr&#243; como 1.234.567,89</div>
+  </article>
+
+<article class="cu" id="nv-c03" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-C03</span><div><h3>Archivo vac&#237;o, protegido o con virus</h3>
+      <div class="cu-meta"><span class="pill gray">Andr&#233;s (T-GER)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: C09 extendido</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> Se cargan KDM-03 (protegido), KDM-04 (EICAR) y KDM-05 (0 bytes).</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Los tres quedan rechazados o en cuarentena con su motivo; ninguno entra al expediente; se avisa al cliente y al gerente.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-C03/1">Caso NV-C03 &middot; 5 pasos</a> <a class="vk ok" href="simulador.html#cNV-C03/1" title="NV-C03 &#183; Archivo vac&#237;o, protegido o con virus">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-C03/1">Abrir el laboratorio</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-C03/2">Cargar el PDF protegido</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-C03/3">Cargar el archivo con EICAR</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-C03/4">Cargar el archivo vac&#237;o</a> <small>(Andr&#233;s (T-GER))</small></li></ol></li>
+      <li><p>La pantalla clave: Cargar el archivo vac&#237;o.</p>
+        <figure class="cap" data-cap="cNV-C03-04">
+          <ul class="leg">
+            <li data-n="1">Cargar el archivo vac&#237;o</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-C03/4">&#9654; Este paso en el simulador: caso NV-C03 &middot; paso 4</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Rechazado: protegido con clave: no se puede leer &#183; En cuarentena: fall&#243; el an&#225;lisis de seguridad (firma EICAR) &#183; Rechazado: archivo vac&#237;o (0 bytes) &#183; en el expediente: 0</div>
+  </article>
+
+<article class="cu" id="nv-c04" data-equipo="cliente">
+    <div class="cu-head"><span class="cu-id">NV-C04</span><div><h3>El mismo archivo dos veces y una versi&#243;n nueva</h3>
+      <div class="cu-meta"><span class="pill gray">Mario (C-ADM)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: P2, P4</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> Se suben los EEFF dos veces (KDM-06) y luego una versi&#243;n corregida (KDM-06b).</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> El duplicado se detecta por la huella y no se agrega; la versi&#243;n nueva deja la anterior en Reemplazado y lo que depende de los EEFF queda Desactualizado.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-C04/1">Caso NV-C04 &middot; 5 pasos</a> <a class="vk ok" href="simulador.html#cNV-C04/1" title="NV-C04 &#183; El mismo archivo dos veces y una versi&#243;n nueva">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-C04/1">Abrir el laboratorio</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-C04/2">Subir los EEFF</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-C04/3">Subirlos otra vez</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-C04/4">Subir la versi&#243;n corregida</a> <small>(Andr&#233;s (T-GER))</small></li></ol></li>
+      <li><p>La pantalla clave: Subir la versi&#243;n corregida.</p>
+        <figure class="cap" data-cap="cNV-C04-04">
+          <ul class="leg">
+            <li data-n="1">Subir la versi&#243;n corregida</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-C04/4">&#9654; Este paso en el simulador: caso NV-C04 &middot; paso 4</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Duplicado detectado: s&#237; &#183; versiones: 2 (vigente 1, reemplazadas 1) &#183; dependientes desactualizados: s&#237;</div>
+  </article>
+
+<article class="cu" id="nv-c05" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-C05</span><div><h3>EEFF de otro a&#241;o</h3>
+      <div class="cu-meta"><span class="pill gray">Andr&#233;s (T-GER)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: [PROPUESTA]</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> Llegan los EEFF de 2024 para el AG 2025 (KDM-07).</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Alerta de periodo; no se aceptan sin observaci&#243;n firmada; con ella quedan aceptados y trazados.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-C05/1">Caso NV-C05 &middot; 5 pasos</a> <a class="vk ok" href="simulador.html#cNV-C05/1" title="NV-C05 &#183; EEFF de otro a&#241;o">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-C05/1">Abrir el laboratorio</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-C05/2">Cargar KDM-07</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-C05/3">Aceptar sin observaci&#243;n: bloqueado</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-C05/4">Aceptar con observaci&#243;n firmada</a> <small>(Andr&#233;s (T-GER))</small></li></ol></li>
+      <li><p>La pantalla clave: Aceptar con observaci&#243;n firmada.</p>
+        <figure class="cap" data-cap="cNV-C05-04">
+          <ul class="leg">
+            <li data-n="1">Aceptar con observaci&#243;n firmada</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-C05/4">&#9654; Este paso en el simulador: caso NV-C05 &middot; paso 4</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Periodo detectado: 2024 &#183; sin observaci&#243;n bloqueado: 1 &#183; estado: Aceptado con observaci&#243;n</div>
+  </article>
+
+<article class="cu" id="nv-c06" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-C06</span><div><h3>Montos en otra moneda</h3>
+      <div class="cu-meta"><span class="pill gray">Diego (T-DOC)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: RN-PT-51 extendida</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> La matriz viene en USD marcada como COP (KDM-08).</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Alerta por orden de magnitud frente a los EEFF; se convierte con la TRM de los par&#225;metros y la conversi&#243;n queda trazada en cada fila.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-C06/1">Caso NV-C06 &middot; 4 pasos</a> <a class="vk ok" href="simulador.html#cNV-C06/1" title="NV-C06 &#183; Montos en otra moneda">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-C06/1">Abrir el laboratorio</a> <small>(Diego (T-DOC))</small></li><li><a href="simulador.html#cNV-C06/2">Importar KDM-08: alerta</a> <small>(Diego (T-DOC))</small></li><li><a href="simulador.html#cNV-C06/3">Convertir con la TRM</a> <small>(Diego (T-DOC))</small></li></ol></li>
+      <li><p>La pantalla clave: Convertir con la TRM.</p>
+        <figure class="cap" data-cap="cNV-C06-03">
+          <ul class="leg">
+            <li data-n="1">Convertir con la TRM</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-C06/3">&#9654; Este paso en el simulador: caso NV-C06 &middot; paso 3</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Alerta de moneda: s&#237; &#183; filas convertidas: 2 &#183; USD 650.000 x TRM 4.000 = $ 2.600.000.000</div>
+  </article>
+
+<article class="cu" id="nv-c07" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-C07</span><div><h3>La matriz no cuadra con los EEFF</h3>
+      <div class="cu-meta"><span class="pill gray">Diego (T-DOC)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: [PROPUESTA]</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> Las operaciones con vinculados superan en 12 % los ingresos de los EEFF (KDM-10).</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> La carga se permite con una observaci&#243;n; C-AM queda bloqueada hasta cerrarla con explicaci&#243;n.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-C07/1">Caso NV-C07 &middot; 5 pasos</a> <a class="vk ok" href="simulador.html#cNV-C07/1" title="NV-C07 &#183; La matriz no cuadra con los EEFF">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-C07/1">Abrir el laboratorio</a> <small>(Diego (T-DOC))</small></li><li><a href="simulador.html#cNV-C07/2">Importar KDM-10</a> <small>(Diego (T-DOC))</small></li><li><a href="simulador.html#cNV-C07/3">Cerrar sin explicaci&#243;n: bloqueado</a> <small>(Diego (T-DOC))</small></li><li><a href="simulador.html#cNV-C07/4">Cerrar con explicaci&#243;n</a> <small>(Diego (T-DOC))</small></li></ol></li>
+      <li><p>La pantalla clave: Cerrar con explicaci&#243;n.</p>
+        <figure class="cap" data-cap="cNV-C07-04">
+          <ul class="leg">
+            <li data-n="1">Cerrar con explicaci&#243;n</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-C07/4">&#9654; Este paso en el simulador: caso NV-C07 &middot; paso 4</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> C-AM con la observaci&#243;n abierta: "Observaci&#243;n de cuadre abierta: Las operaciones con vinculados superan en 12 % los ingresos de los EEFF (tolerancia 1 %)" &#183; sin explicaci&#243;n bloqueado: 1 &#183; despu&#233;s: 1 error(es) A en la matriz (V1/R1125)</div>
+  </article>
+
+<article class="cu" id="nv-c08" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-C08</span><div><h3>Vinculado duplicado y DV errado</h3>
+      <div class="cu-meta"><span class="pill gray">Andr&#233;s (T-GER)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: A01 extendido</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> Llegan dos vinculados con el mismo Tax ID y un NIT con DV errado (KDM-09).</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Se propone unir por Tax ID, no por nombre; al unir, las operaciones pasan al que queda y el registro original se conserva; el DV errado no se acepta.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-C08/1">Caso NV-C08 &middot; 4 pasos</a> <a class="vk ok" href="simulador.html#cNV-C08/1" title="NV-C08 &#183; Vinculado duplicado y DV errado">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-C08/1">Abrir el laboratorio</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-C08/2">Importar KDM-09</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-C08/3">Unir los vinculados</a> <small>(Andr&#233;s (T-GER))</small></li></ol></li>
+      <li><p>La pantalla clave: Unir los vinculados.</p>
+        <figure class="cap" data-cap="cNV-C08-03">
+          <ul class="leg">
+            <li data-n="1">Unir los vinculados</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-C08/3">&#9654; Este paso en el simulador: caso NV-C08 &middot; paso 3</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Propuesta por Tax ID y DV rechazado: s&#237; &#183; duplicado activo: false &#183; operaciones sin reasignar: 0 &#183; registro conservado: 1</div>
+  </article>
+
+<article class="cu" id="nv-c09" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-C09</span><div><h3>Operaci&#243;n fuera del a&#241;o y monto negativo</h3>
+      <div class="cu-meta"><span class="pill gray">Diego (T-DOC)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: RN-PT-31</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> La matriz trae una operaci&#243;n de 2026 y un monto negativo (KDM-11).</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Ambas aparecen como error A en la celda exacta.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-C09/1">Caso NV-C09 &middot; 4 pasos</a> <a class="vk ok" href="simulador.html#cNV-C09/1" title="NV-C09 &#183; Operaci&#243;n fuera del a&#241;o y monto negativo">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-C09/1">Abrir el laboratorio</a> <small>(Diego (T-DOC))</small></li><li><a href="simulador.html#cNV-C09/2">Importar KDM-11</a> <small>(Diego (T-DOC))</small></li><li><a href="simulador.html#cNV-C09/3">Ver la validaci&#243;n de la matriz</a> <small>(Diego (T-DOC))</small></li></ol></li>
+      <li><p>La pantalla clave: Ver la validaci&#243;n de la matriz.</p>
+        <figure class="cap" data-cap="cNV-C09-03">
+          <ul class="leg">
+            <li data-n="1">Ver la validaci&#243;n de la matriz</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-C09/3">&#9654; Este paso en el simulador: caso NV-C09 &middot; paso 3</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> A F7: Operaci&#243;n fechada 2026-02-15, fuera del AG 2025. &#183; A D8: Monto negativo ($ -8.000.000).</div>
+  </article>
+
+<article class="cu" id="nv-c10" data-equipo="cliente">
+    <div class="cu-head"><span class="cu-id">NV-C10</span><div><h3>Plantilla vieja</h3>
+      <div class="cu-meta"><span class="pill gray">Mario (C-ADM)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: C08 extendido</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> El cliente usa la plantilla F2 de la versi&#243;n anterior (KDM-14).</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Se detecta la versi&#243;n, se rechaza con el enlace a la vigente y no se lee ninguna fila.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-C10/1">Caso NV-C10 &middot; 3 pasos</a> <a class="vk ok" href="simulador.html#cNV-C10/1" title="NV-C10 &#183; Plantilla vieja">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-C10/1">Abrir el laboratorio</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-C10/2">Cargar KDM-14</a> <small>(Andr&#233;s (T-GER))</small></li></ol></li>
+      <li><p>La pantalla clave: Cargar KDM-14.</p>
+        <figure class="cap" data-cap="cNV-C10-02">
+          <ul class="leg">
+            <li data-n="1">Cargar KDM-14</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-C10/2">&#9654; Este paso en el simulador: caso NV-C10 &middot; paso 2</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Rechazo con enlace a la vigente: s&#237; &#183; filas le&#237;das: 0</div>
+  </article>
+
+<article class="cu" id="nv-c11" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-C11</span><div><h3>Un insumo cargado en la entidad equivocada del grupo</h3>
+      <div class="cu-meta"><span class="pill gray">Andr&#233;s (T-GER)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: P2, regla inviolable 1</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> Un archivo de EMPRESA DEMO era de otra entidad del grupo.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Se mueve con su RI-nn y su huella; en el origen queda como Movido, no borrado; no se puede mover a otro cliente.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-C11/1">Caso NV-C11 &middot; 4 pasos</a> <a class="vk ok" href="simulador.html#cNV-C11/1" title="NV-C11 &#183; Un insumo cargado en la entidad equivocada del grupo">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-C11/1">Abrir los formularios</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-C11/2">Intentar moverlo a otro cliente: bloqueado</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-C11/3">Moverlo a la entidad del grupo</a> <small>(Andr&#233;s (T-GER))</small></li></ol></li>
+      <li><p>La pantalla clave: Moverlo a la entidad del grupo.</p>
+        <figure class="cap" data-cap="cNV-C11-03">
+          <ul class="leg">
+            <li data-n="1">Moverlo a la entidad del grupo</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-C11/3">&#9654; Este paso en el simulador: caso NV-C11 &middot; paso 3</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> A otro cliente: bloqueado (1) &#183; origen: Movido &#183; destino con la misma huella: s&#237;</div>
+  </article>
+
+</section>
+
+<section class="block" id="novedades-d">
+  <h2>Novedades D. Mal uso del procedimiento y de los usuarios <small style="font-weight:500;color:#6b7280">(8)</small></h2>
+  <p class="lead">Doble clic, edici&oacute;n simult&aacute;nea, saltarse el orden, aprobar lo propio o irse con tareas abiertas.</p>
+
+<article class="cu" id="nv-d01" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-D01</span><div><h3>Doble clic en Enviar y en Aprobar</h3>
+      <div class="cu-meta"><span class="pill gray">Sof&#237;a (T-SOC)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: P7</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> Con la red lenta llega dos veces el clic de Enviar del F3 y dos veces el de Aprobar C-ARR.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Una sola acci&#243;n, una sola entrada en la bit&#225;cora; el segundo env&#237;o se ignora sin error.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-D01/1">Caso NV-D01 &middot; 3 pasos</a> <a class="vk ok" href="simulador.html#cNV-D01/1" title="NV-D01 &#183; Doble clic en Enviar y en Aprobar">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-D01/1">Mario env&#237;a el F3 con doble clic</a> <small>(Mario (C-ADM))</small></li><li><a href="simulador.html#cNV-D01/2">La socia aprueba C-ARR con doble clic</a> <small>(Sof&#237;a (T-SOC))</small></li></ol></li>
+      <li><p>La pantalla clave: La socia aprueba C-ARR con doble clic.</p>
+        <figure class="cap" data-cap="cNV-D01-02">
+          <ul class="leg">
+            <li data-n="1">La socia aprueba C-ARR con doble clic</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-D01/2">&#9654; Este paso en el simulador: caso NV-D01 &middot; paso 2</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> F3: Enviado (segundo env&#237;o ignorado: 1) &#183; entradas "C-ARR aprobada": 1</div>
+  </article>
+
+<article class="cu" id="nv-d02" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-D02</span><div><h3>Dos personas editan la misma secci&#243;n a la vez</h3>
+      <div class="cu-meta"><span class="pill gray">Diego (T-DOC)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: P2</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> Diego abre una secci&#243;n del documento; mientras la edita, Andr&#233;s guarda la suya.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Al guardar, Diego ve el conflicto con las dos versiones para comparar; lo de Andr&#233;s no se pisa.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-D02/1">Caso NV-D02 &middot; 5 pasos</a> <a class="vk ok" href="simulador.html#cNV-D02/1" title="NV-D02 &#183; Dos personas editan la misma secci&#243;n a la vez">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-D02/1">Abrir la secci&#243;n en el documento</a> <small>(Diego (T-DOC))</small></li><li><a href="simulador.html#cNV-D02/2">Diego abre el editor</a> <small>(Diego (T-DOC))</small></li><li><a href="simulador.html#cNV-D02/3">Mientras tanto Andr&#233;s guarda su versi&#243;n</a> <small>(Diego (T-DOC))</small></li><li><a href="simulador.html#cNV-D02/4">Diego guarda: conflicto</a> <small>(Diego (T-DOC))</small></li></ol></li>
+      <li><p>La pantalla clave: Diego guarda: conflicto.</p>
+        <figure class="cap" data-cap="cNV-D02-04">
+          <ul class="leg">
+            <li data-n="1">Diego guarda: conflicto</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-D02/4">&#9654; Este paso en el simulador: caso NV-D02 &middot; paso 4</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Conflicto mostrado: true &#183; guardado: "Texto de Andr&#233;s" &#183; lo de Diego para comparar: "Texto de Diego"</div>
+  </article>
+
+<article class="cu" id="nv-d03" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-D03</span><div><h3>El documentador se va con tareas abiertas</h3>
+      <div class="cu-meta"><span class="pill gray">Sof&#237;a (T-SOC)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: P6</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> Diego se retira de la firma con tareas y encargos a su cargo.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> No se desactiva sin reasignar; al reasignar, tareas y encargos pasan completos y Diego pierde el acceso.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-D03/1">Caso NV-D03 &middot; 4 pasos</a> <a class="vk ok" href="simulador.html#cNV-D03/1" title="NV-D03 &#183; El documentador se va con tareas abiertas">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-D03/1">Abrir un encargo y pulsar Retiro</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-D03/2">Desactivar sin reasignar: bloqueado</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-D03/3">Reasignar al gerente y desactivar</a> <small>(Sof&#237;a (T-SOC))</small></li></ol></li>
+      <li><p>La pantalla clave: Reasignar al gerente y desactivar.</p>
+        <figure class="cap" data-cap="cNV-D03-03">
+          <ul class="leg">
+            <li data-n="1">Reasignar al gerente y desactivar</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-D03/3">&#9654; Este paso en el simulador: caso NV-D03 &middot; paso 3</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Sin reasignar bloqueado: 1 &#183; tareas de Diego: 13 > 0 &#183; encargos a su nombre: 0 &#183; puede entrar: false</div>
+  </article>
+
+<article class="cu" id="nv-d04" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-D04</span><div><h3>Cambia la administradora del cliente</h3>
+      <div class="cu-meta"><span class="pill gray">Andr&#233;s (T-GER)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: H05 extendido</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> Mario (C-ADM de EMPRESA DEMO) renuncia; Paula toma el rol.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> No se revoca a Mario sin transferir antes; al transferir, Paula es C-ADM, Mario pierde el acceso, sus invitaciones siguen vigentes y nunca falta administrador.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-D04/1">Caso NV-D04 &middot; 4 pasos</a> <a class="vk ok" href="simulador.html#cNV-D04/1" title="NV-D04 &#183; Cambia la administradora del cliente">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-D04/1">Abrir los accesos del cliente</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-D04/2">Revocar a Mario primero: bloqueado</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-D04/3">Transferir el rol a Paula</a> <small>(Andr&#233;s (T-GER))</small></li></ol></li>
+      <li><p>La pantalla clave: Transferir el rol a Paula.</p>
+        <figure class="cap" data-cap="cNV-D04-03">
+          <ul class="leg">
+            <li data-n="1">Transferir el rol a Paula</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-D04/3">&#9654; Este paso en el simulador: caso NV-D04 &middot; paso 3</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Revocar primero: bloqueado (1) &#183; Paula: C-ADM &#183; Mario activo: false &#183; invitaci&#243;n de Mario: Invitado &#183; administradores activos: 1 &#183; entradas de Mario en la bit&#225;cora intactas: 0</div>
+  </article>
+
+<article class="cu" id="nv-d05" data-equipo="cliente">
+    <div class="cu-head"><span class="cu-id">NV-D05</span><div><h3>Saltarse el orden de los pasos</h3>
+      <div class="cu-meta"><span class="pill gray">Mario (C-ADM)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: RN-PT-96, P9</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> Mario carga el acuse de la DI antes de que la firma emita; el gerente intenta presentar sin C-EMI.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Ambas acciones se bloquean con un mensaje que dice qu&#233; falta y qui&#233;n lo tiene.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-D05/1">Caso NV-D05 &middot; 4 pasos</a> <a class="vk ok" href="simulador.html#cNV-D05/1" title="NV-D05 &#183; Saltarse el orden de los pasos">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-D05/1">El portal de Mario no ofrece cargar acuses antes de la emisi&#243;n</a> <small>(Mario (C-ADM))</small></li><li><a href="simulador.html#cNV-D05/2">Aunque la petici&#243;n llegue igual, se bloquea</a> <small>(Mario (C-ADM))</small></li><li><a href="simulador.html#cNV-D05/3">El gerente intenta presentar sin C-EMI</a> <small>(Mario (C-ADM))</small></li></ol></li>
+      <li><p>La pantalla clave: El gerente intenta presentar sin C-EMI.</p>
+        <figure class="cap" data-cap="cNV-D05-03">
+          <ul class="leg">
+            <li data-n="1">El gerente intenta presentar sin C-EMI</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-D05/3">&#9654; Este paso en el simulador: caso NV-D05 &middot; paso 3</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Portal sin opci&#243;n de acuse: true &#183; petici&#243;n forzada: bloqueada ("A&#250;n no hay emisi&#243;n aprobada (C-EMI): la tiene Sof&#237;a Socia (socia). El acuse se carga despu&#233;s de presentar") &#183; DI: Pendiente &#183; presentar sin C-EMI: bloqueado</div>
+  </article>
+
+<article class="cu" id="nv-d06" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-D06</span><div><h3>Aprobar el propio trabajo</h3>
+      <div class="cu-meta"><span class="pill gray">Diego (T-QA)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: P9, G08 extendido</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> Diego tambi&#233;n tiene rol de Calidad e intenta cerrar un hallazgo sobre su propio encargo.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Se bloquea por segregaci&#243;n; el hallazgo sigue Abierto y el intento queda registrado.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-D06/1">Caso NV-D06 &middot; 3 pasos</a> <a class="vk ok" href="simulador.html#cNV-D06/1" title="NV-D06 &#183; Aprobar el propio trabajo">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-D06/1">Abrir el encargo con el hallazgo</a> <small>(Diego (T-QA))</small></li><li><a href="simulador.html#cNV-D06/2">Intentar cerrarlo</a> <small>(Diego (T-QA))</small></li></ol></li>
+      <li><p>La pantalla clave: Intentar cerrarlo.</p>
+        <figure class="cap" data-cap="cNV-D06-02">
+          <ul class="leg">
+            <li data-n="1">Intentar cerrarlo</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-D06/2">&#9654; Este paso en el simulador: caso NV-D06 &middot; paso 2</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Hallazgo: Abierto &#183; intento registrado: s&#237;</div>
+  </article>
+
+<article class="cu" id="nv-d07" data-equipo="cliente">
+    <div class="cu-head"><span class="cu-id">NV-D07</span><div><h3>La sesi&#243;n vence mientras se diligencia</h3>
+      <div class="cu-meta"><span class="pill gray">Mario (C-ADM)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: [PROPUESTA]</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> Mario escribe parte del F3 y se va 40 minutos; la sesi&#243;n vence.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Lo escrito queda guardado y se recupera al volver; el formulario no se env&#237;a incompleto.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-D07/1">Caso NV-D07 &middot; 4 pasos</a> <a class="vk ok" href="simulador.html#cNV-D07/1" title="NV-D07 &#183; La sesi&#243;n vence mientras se diligencia">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-D07/1">Abrir el F3 y escribir un dato</a> <small>(Mario (C-ADM))</small></li><li><a href="simulador.html#cNV-D07/2">Pasan 40 minutos: la sesi&#243;n vence</a> <small>(Mario (C-ADM))</small></li><li><a href="simulador.html#cNV-D07/3">Volver a entrar y abrir el F3</a> <small>(Mario (C-ADM))</small></li></ol></li>
+      <li><p>La pantalla clave: Volver a entrar y abrir el F3.</p>
+        <figure class="cap" data-cap="cNV-D07-03">
+          <ul class="leg">
+            <li data-n="1">Volver a entrar y abrir el F3</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-D07/3">&#9654; Este paso en el simulador: caso NV-D07 &middot; paso 3</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Recuperado: s&#237; &#183; dato guardado: s&#237; &#183; F3: En diligenciamiento</div>
+  </article>
+
+<article class="cu" id="nv-d08" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-D08</span><div><h3>Responder la observaci&#243;n sin corregir el dato</h3>
+      <div class="cu-meta"><span class="pill gray">Andr&#233;s (T-GER)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: C07 extendido</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> El gerente observa el campo Contratos del F2; Mario responde "ya est&#225;" sin cambiar nada.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> La observaci&#243;n queda Respondida (no Cerrada), el sistema marca que el dato no cambi&#243; y el gerente la reabre.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-D08/1">Caso NV-D08 &middot; 4 pasos</a> <a class="vk ok" href="simulador.html#cNV-D08/1" title="NV-D08 &#183; Responder la observaci&#243;n sin corregir el dato">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-D08/1">Observar el campo Contratos y devolver</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-D08/2">Mario responde sin cambiar el dato</a> <small>(Mario (C-ADM))</small></li><li><a href="simulador.html#cNV-D08/3">El gerente ve la marca y reabre</a> <small>(Andr&#233;s (T-GER))</small></li></ol></li>
+      <li><p>La pantalla clave: El gerente ve la marca y reabre.</p>
+        <figure class="cap" data-cap="cNV-D08-03">
+          <ul class="leg">
+            <li data-n="1">El gerente ve la marca y reabre</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-D08/3">&#9654; Este paso en el simulador: caso NV-D08 &middot; paso 3</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Marca "el dato no cambi&#243;": s&#237; &#183; estado tras reabrir: Abierta</div>
+  </article>
+
+</section>
+
+<section class="block" id="novedades-e">
+  <h2>Novedades E. Cambios de contexto <small style="font-weight:500;color:#6b7280">(6)</small></h2>
+  <p class="lead">Cambia un par&aacute;metro, un plazo, un festivo, la raz&oacute;n social o la obligaci&oacute;n del cliente a mitad de temporada.</p>
+
+<article class="cu" id="nv-e01" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-E01</span><div><h3>Los par&#225;metros del a&#241;o estaban mal y hay que reabrirlos</h3>
+      <div class="cu-meta"><span class="pill gray">Laura (T-MET)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: RN-PT-111, A03 extendido</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> La UVT 2025 se aprob&#243; mal digitada; Laura pide la reapertura y la corrige.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> La lista de impacto aparece antes de aprobar; se marcan los encargos que ganan o pierden una obligaci&#243;n; los presentados no se tocan y solo reciben una alerta; todo queda trazado.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-E01/1">Caso NV-E01 &middot; 5 pasos</a> <a class="vk ok" href="simulador.html#cNV-E01/1" title="NV-E01 &#183; Los par&#225;metros del a&#241;o estaban mal y hay que reabrirlos">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-E01/1">Laura pide la reapertura y la socia la aprueba</a> <small>(Laura (T-MET))</small></li><li><a href="simulador.html#cNV-E01/2">Laura corrige la UVT</a> <small>(Laura (T-MET))</small></li><li><a href="simulador.html#cNV-E01/3">La socia aprueba sin ver el impacto: bloqueado</a> <small>(Laura (T-MET))</small></li><li><a href="simulador.html#cNV-E01/4">Ver el impacto y aprobar</a> <small>(Sof&#237;a (T-SOC))</small></li></ol></li>
+      <li><p>La pantalla clave: Ver el impacto y aprobar.</p>
+        <figure class="cap" data-cap="cNV-E01-04">
+          <ul class="leg">
+            <li data-n="1">Ver el impacto y aprobar</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-E01/4">&#9654; Este paso en el simulador: caso NV-E01 &middot; paso 4</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Sin ver impacto: bloqueado (1) &#183; 10 encargo(s) del AG; 2 cambian. &#183; DEMO LOG&#205;STICA pierde: DI &#183; presentado con alerta y sin cambios: true</div>
+  </article>
+
+<article class="cu" id="nv-e02" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-E02</span><div><h3>Un decreto corre el vencimiento de la DI</h3>
+      <div class="cu-meta"><span class="pill gray">Laura (T-MET)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: RN-PT-111</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> Un decreto [ficticio para la prueba] corre una semana el vencimiento de la DI.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Los vencimientos se mueven; programaciones y tareas cambian de fecha sin duplicarse; se avisa a los gerentes.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-E02/1">Caso NV-E02 &middot; 4 pasos</a> <a class="vk ok" href="simulador.html#cNV-E02/1" title="NV-E02 &#183; Un decreto corre el vencimiento de la DI">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-E02/1">Reabrir el AG 2025</a> <small>(Laura (T-MET))</small></li><li><a href="simulador.html#cNV-E02/2">Cargar el nuevo calendario (primer d&#237;a h&#225;bil 12)</a> <small>(Laura (T-MET))</small></li><li><a href="simulador.html#cNV-E02/3">Ver el impacto y aprobar</a> <small>(Laura (T-MET))</small></li></ol></li>
+      <li><p>La pantalla clave: Ver el impacto y aprobar.</p>
+        <figure class="cap" data-cap="cNV-E02-03">
+          <ul class="leg">
+            <li data-n="1">Ver el impacto y aprobar</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-E02/3">&#9654; Este paso en el simulador: caso NV-E02 &middot; paso 3</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> EMPRESA DEMO: 2026-09-09 > 2026-09-16 &#183; tareas 20 > 20 (sin duplicar) &#183; programaci&#243;n DI: 2026-09-16 &#183; avisos a gerentes: 9 &#183; presentado sin mover: 2026-09-18</div>
+  </article>
+
+<article class="cu" id="nv-e03" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-E03</span><div><h3>El cliente deja de estar obligado</h3>
+      <div class="cu-meta"><span class="pill gray">Andr&#233;s (T-GER)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: RN-PT-108</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> Con los EEFF corregidos, COMERCIAL EJEMPLO queda por debajo del tope; EMPRESA DEMO tambi&#233;n, pero opera con una JNC.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Las obligaciones afectadas pasan a No aplica con soporte; el trabajo hecho se conserva; la socia decide; la operaci&#243;n JNC sigue obligando a la DI.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-E03/1">Caso NV-E03 &middot; 4 pasos</a> <a class="vk ok" href="simulador.html#cNV-E03/1" title="NV-E03 &#183; El cliente deja de estar obligado">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-E03/1">Cargar los EEFF corregidos de COMERCIAL EJEMPLO</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-E03/2">La socia reduce el alcance</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-E03/3">Lo mismo en EMPRESA DEMO, que opera con JNC</a> <small>(Sof&#237;a (T-SOC))</small></li></ol></li>
+      <li><p>La pantalla clave: Lo mismo en EMPRESA DEMO, que opera con JNC.</p>
+        <figure class="cap" data-cap="cNV-E03-03">
+          <ul class="leg">
+            <li data-n="1">Lo mismo en EMPRESA DEMO, que opera con JNC</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-E03/3">&#9654; Este paso en el simulador: caso NV-E03 &middot; paso 3</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> COMERCIAL EJEMPLO a No aplica: DI, IL, IM (con soporte: true) &#183; formularios intactos: true &#183; EMPRESA DEMO sale de: nada (la DI sigue por la JNC)</div>
+  </article>
+
+<article class="cu" id="nv-e04" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-E04</span><div><h3>Aparece tarde un vinculado no informado</h3>
+      <div class="cu-meta"><span class="pill gray">Andr&#233;s (T-GER)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: P4</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> Se descubre un pr&#233;stamo con una vinculada en Qatar (JNC) despu&#233;s del arranque.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Matriz, rango, nodos y paquete DI quedan Desactualizado y C-ARR requiere re-aprobaci&#243;n; si nace una obligaci&#243;n nueva, aparece con su programaci&#243;n.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-E04/1">Caso NV-E04 &middot; 3 pasos</a> <a class="vk ok" href="simulador.html#cNV-E04/1" title="NV-E04 &#183; Aparece tarde un vinculado no informado">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-E04/1">Agregar el vinculado en INDUSTRIAS MUESTRA</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-E04/2">Lo mismo en DEMO LOG&#205;STICA, que no ten&#237;a IL</a> <small>(Andr&#233;s (T-GER))</small></li></ol></li>
+      <li><p>La pantalla clave: Lo mismo en DEMO LOG&#205;STICA, que no ten&#237;a IL.</p>
+        <figure class="cap" data-cap="cNV-E04-02">
+          <ul class="leg">
+            <li data-n="1">Lo mismo en DEMO LOG&#205;STICA, que no ten&#237;a IL</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-E04/2">&#9654; Este paso en el simulador: caso NV-E04 &middot; paso 2</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> INDUSTRIAS MUESTRA: matriz Desactualizado, rango Desactualizado, C-ARR requiere re-aprobaci&#243;n &#183; DEMO LOG&#205;STICA gana: IL, IM con programaci&#243;n Programada</div>
+  </article>
+
+<article class="cu" id="nv-e05" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-E05</span><div><h3>El cliente cambia de raz&#243;n social</h3>
+      <div class="cu-meta"><span class="pill gray">Andr&#233;s (T-GER)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: P5</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> TECNOLOG&#205;A SIMULADA S.A.S. pasa a llamarse TECNOLOG&#205;A SIMULADA HOLDING S.A.S. con el mismo NIT, despu&#233;s de publicar la versi&#243;n 1.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Lo publicado conserva el nombre de su fecha; lo nuevo usa el nombre nuevo; el historial muestra el cambio.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-E05/1">Caso NV-E05 &middot; 4 pasos</a> <a class="vk ok" href="simulador.html#cNV-E05/1" title="NV-E05 &#183; El cliente cambia de raz&#243;n social">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-E05/1">Cambiar la raz&#243;n social</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-E05/2">Abrir la versi&#243;n 2</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-E05/3">La socia aprueba y el gerente publica</a> <small>(Andr&#233;s (T-GER))</small></li></ol></li>
+      <li><p>La pantalla clave: La socia aprueba y el gerente publica.</p>
+        <figure class="cap" data-cap="cNV-E05-03">
+          <ul class="leg">
+            <li data-n="1">La socia aprueba y el gerente publica</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-E05/3">&#9654; Este paso en el simulador: caso NV-E05 &middot; paso 3</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Versi&#243;n 1 a nombre de: TECNOLOG&#205;A SIMULADA S.A.S. &#183; versi&#243;n 2 a nombre de: TECNOLOG&#205;A SIMULADA HOLDING S.A.S. &#183; nombres anteriores: 1</div>
+  </article>
+
+<article class="cu" id="nv-e06" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-E06</span><div><h3>Un festivo nuevo mueve un vencimiento</h3>
+      <div class="cu-meta"><span class="pill gray">Laura (T-MET)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: A09, RN-PT-111</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> Se declara d&#237;a c&#237;vico el 15 de septiembre de 2026 [ficticio para la prueba].</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Los vencimientos que contaban ese d&#237;a se corren un d&#237;a h&#225;bil y la holgura se recalcula; los anteriores no cambian.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-E06/1">Caso NV-E06 &middot; 4 pasos</a> <a class="vk ok" href="simulador.html#cNV-E06/1" title="NV-E06 &#183; Un festivo nuevo mueve un vencimiento">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-E06/1">Reabrir el AG 2025</a> <small>(Laura (T-MET))</small></li><li><a href="simulador.html#cNV-E06/2">Agregar el festivo</a> <small>(Laura (T-MET))</small></li><li><a href="simulador.html#cNV-E06/3">Ver el impacto y aprobar</a> <small>(Laura (T-MET))</small></li></ol></li>
+      <li><p>La pantalla clave: Ver el impacto y aprobar.</p>
+        <figure class="cap" data-cap="cNV-E06-03">
+          <ul class="leg">
+            <li data-n="1">Ver el impacto y aprobar</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-E06/3">&#9654; Este paso en el simulador: caso NV-E06 &middot; paso 3</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> EMPRESA DEMO (9 sep): 2026-09-09 > 2026-09-09 &#183; TECNOLOG&#205;A SIMULADA: 2026-09-16 > 2026-09-17 &#183; holgura 8 > 9</div>
+  </article>
+
+</section>
+
+<section class="block" id="novedades-f">
+  <h2>Novedades F. DIAN y terceros <small style="font-weight:500;color:#6b7280">(4)</small></h2>
+  <p class="lead">La DIAN rechaza, la firma electr&oacute;nica vence, el acuse no corresponde o llega un requerimiento.</p>
+
+<article class="cu" id="nv-f01" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-F01</span><div><h3>La DIAN rechaza el XML 1125</h3>
+      <div class="cu-meta"><span class="pill gray">Diego (T-DOC)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: D04 extendido</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> A cuatro d&#237;as h&#225;biles del vencimiento, la DIAN rechaza el XML de TECNOLOG&#205;A SIMULADA (KDM-12).</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> La DI no pasa a Presentada; los errores salen por casilla con enlace a la celda; se cuentan los intentos y cada XML queda con su respuesta; el sem&#225;foro pasa a rojo.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-F01/1">Caso NV-F01 &middot; 4 pasos</a> <a class="vk ok" href="simulador.html#cNV-F01/1" title="NV-F01 &#183; La DIAN rechaza el XML 1125">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-F01/1">Cargar la respuesta RECHAZADO</a> <small>(Diego (T-DOC))</small></li><li><a href="simulador.html#cNV-F01/2">Ir a la celda del primer error</a> <small>(Diego (T-DOC))</small></li><li><a href="simulador.html#cNV-F01/3">Corregir, regenerar y reintentar</a> <small>(Diego (T-DOC))</small></li></ol></li>
+      <li><p>La pantalla clave: Corregir, regenerar y reintentar.</p>
+        <figure class="cap" data-cap="cNV-F01-03">
+          <ul class="leg">
+            <li data-n="1">Corregir, regenerar y reintentar</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-F01/3">&#9654; Este paso en el simulador: caso NV-F01 &middot; paso 3</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Errores por casilla: s&#237; &#183; enlace a la celda D2 &#183; sem&#225;foro tras el rechazo: rojo &#183; intentos: RECHAZADO, EXITOSO &#183; DI: Pendiente</div>
+  </article>
+
+<article class="cu" id="nv-f02" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-F02</span><div><h3>La firma electr&#243;nica del cliente est&#225; vencida</h3>
+      <div class="cu-meta"><span class="pill gray">Andr&#233;s (T-GER)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: P8</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> El worker corre tres d&#237;as h&#225;biles antes del vencimiento de EMPRESA DEMO; Mario no marca la tarea.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> La tarea "Verificar RUT e IFE" se crea 3 d&#237;as h&#225;biles antes; si no se marca, escala a la socia y la exposici&#243;n se ve en la cartera.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-F02/1">Caso NV-F02 &middot; 4 pasos</a> <a class="vk ok" href="simulador.html#cNV-F02/1" title="NV-F02 &#183; La firma electr&#243;nica del cliente est&#225; vencida">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-F02/1">Correr el worker el d&#237;a de la tarea</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-F02/2">Nadie la marca: avanza un d&#237;a</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-F02/3">Ver la cartera</a> <small>(Andr&#233;s (T-GER))</small></li></ol></li>
+      <li><p>La pantalla clave: Ver la cartera.</p>
+        <figure class="cap" data-cap="cNV-F02-03">
+          <ul class="leg">
+            <li data-n="1">Ver la cartera</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-F02/3">&#9654; Este paso en el simulador: caso NV-F02 &middot; paso 3</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Tarea creada el 2026-09-04 (3 d&#237;as h&#225;biles antes del 2026-09-09) &#183; escalada a: Sof&#237;a Socia &#183; exposici&#243;n en la cartera: s&#237;</div>
+  </article>
+
+<article class="cu" id="nv-f03" data-equipo="cliente">
+    <div class="cu-head"><span class="cu-id">NV-F03</span><div><h3>Acuse que no corresponde</h3>
+      <div class="cu-meta"><span class="pill gray">Mario (C-ADM)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: H08 extendido</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> Mario carga como acuse del F120 un archivo de otro NIT, otro a&#241;o y otro formulario (KDM-13).</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Se comparan NIT, a&#241;o y formulario con la obligaci&#243;n; se rechaza con el motivo y la DI no cambia de estado.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-F03/1">Caso NV-F03 &middot; 3 pasos</a> <a class="vk ok" href="simulador.html#cNV-F03/1" title="NV-F03 &#183; Acuse que no corresponde">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-F03/1">Abrir el encargo</a> <small>(Mario (C-ADM))</small></li><li><a href="simulador.html#cNV-F03/2">Cargar el archivo de acuse</a> <small>(Mario (C-ADM))</small></li></ol></li>
+      <li><p>La pantalla clave: Cargar el archivo de acuse.</p>
+        <figure class="cap" data-cap="cNV-F03-02">
+          <ul class="leg">
+            <li data-n="1">Cargar el archivo de acuse</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-F03/2">&#9654; Este paso en el simulador: caso NV-F03 &middot; paso 2</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Motivo: NIT 999000077 (la obligaci&#243;n es del 999000001); a&#241;o 2024 (la obligaci&#243;n es del 2025); formulario 110 (se espera el 120) &#183; DI: Pendiente</div>
+  </article>
+
+<article class="cu" id="nv-f04" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-F04</span><div><h3>Llega un requerimiento de la DIAN despu&#233;s de presentado</h3>
+      <div class="cu-meta"><span class="pill gray">Sof&#237;a (T-SOC)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: RN-PT-107</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> La DIAN notifica a FARMA DEMOSTRATIVA un requerimiento ordinario sobre el IL ya presentado.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Nace un encargo de atenci&#243;n con plazo y tarea; el expediente original queda congelado; la correcci&#243;n usa la tarifa posterior al requerimiento.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-F04/1">Caso NV-F04 &middot; 4 pasos</a> <a class="vk ok" href="simulador.html#cNV-F04/1" title="NV-F04 &#183; Llega un requerimiento de la DIAN despu&#233;s de presentado">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-F04/1">Registrar el requerimiento sobre el IL</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-F04/2">Intentar cambiar el expediente: bloqueado</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-F04/3">Abrir la correcci&#243;n del IL</a> <small>(Sof&#237;a (T-SOC))</small></li></ol></li>
+      <li><p>La pantalla clave: Abrir la correcci&#243;n del IL.</p>
+        <figure class="cap" data-cap="cNV-F04-03">
+          <ul class="leg">
+            <li data-n="1">Abrir la correcci&#243;n del IL</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-F04/3">&#9654; Este paso en el simulador: caso NV-F04 &middot; paso 3</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Encargo de atenci&#243;n: ENC-25-008-R1 con plazo 2026-10-15 y 1 tarea &#183; expediente congelado (cambio bloqueado: 1) &#183; correcci&#243;n con tarifa: req (voluntaria deshabilitada: true)</div>
+  </article>
+
+</section>
+
+<section class="block" id="novedades-g">
+  <h2>Novedades G. Fallas del sistema <small style="font-weight:500;color:#6b7280">(5)</small></h2>
+  <p class="lead">El worker se cae, un flujo se dispara dos veces, la IA falla o una subida se corta.</p>
+
+<article class="cu" id="nv-g01" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-G01</span><div><h3>El worker estuvo ca&#237;do diez d&#237;as</h3>
+      <div class="cu-meta"><span class="pill gray">Andr&#233;s (T-GER)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: P7, P10</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> El worker no corri&#243; del 15 al 25 de julio; al volver, varias programaciones est&#225;n vencidas.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Cada disparo vencido sale una sola vez, marcado tard&#237;o con su fecha; lo que ya no tiene sentido (la etapa pas&#243;) se ofrece para omitir; correrlo otra vez no duplica.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-G01/1">Caso NV-G01 &middot; 4 pasos</a> <a class="vk ok" href="simulador.html#cNV-G01/1" title="NV-G01 &#183; El worker estuvo ca&#237;do diez d&#237;as">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-G01/1">Correr el worker al volver</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-G01/2">Omitir el disparo que ya no aplica</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-G01/3">Correr el worker otra vez</a> <small>(Andr&#233;s (T-GER))</small></li></ol></li>
+      <li><p>La pantalla clave: Correr el worker otra vez.</p>
+        <figure class="cap" data-cap="cNV-G01-03">
+          <ul class="leg">
+            <li data-n="1">Correr el worker otra vez</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-G01/3">&#9654; Este paso en el simulador: caso NV-G01 &middot; paso 3</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Disparos tard&#237;os: 3 de 3 (T-PT-0021 le tocaba 2026-07-19, T-PT-0022 le tocaba 2026-07-23, T-PT-0023 le tocaba 2026-07-24) &#183; omitido: Omitida &#183; ofrecido: Por revisar &#183; segunda corrida: 0 tareas nuevas</div>
+  </article>
+
+<article class="cu" id="nv-g02" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-G02</span><div><h3>Un flujo se dispara dos veces</h3>
+      <div class="cu-meta"><span class="pill gray">Andr&#233;s (T-GER)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: P7</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> Tras un error de red, el disparo del flujo de DEMO ZONA FRANCA se reintenta sin saber que el primero s&#237; lleg&#243;.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Sale una sola tarea; la llave es encargo + obligaci&#243;n + programaci&#243;n.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-G02/1">Caso NV-G02 &middot; 3 pasos</a> <a class="vk ok" href="simulador.html#cNV-G02/1" title="NV-G02 &#183; Un flujo se dispara dos veces">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-G02/1">Disparar la programaci&#243;n</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-G02/2">Se pierde la respuesta y el disparo se reintenta</a> <small>(Andr&#233;s (T-GER))</small></li></ol></li>
+      <li><p>La pantalla clave: Se pierde la respuesta y el disparo se reintenta.</p>
+        <figure class="cap" data-cap="cNV-G02-02">
+          <ul class="leg">
+            <li data-n="1">Se pierde la respuesta y el disparo se reintenta</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-G02/2">&#9654; Este paso en el simulador: caso NV-G02 &middot; paso 2</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Tareas de la DI: 1 &#183; reintentos absorbidos: 1 &#183; llave: enc-9|DI|pg-enc-9-DI</div>
+  </article>
+
+<article class="cu" id="nv-g03" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-G03</span><div><h3>Alguien archiva la tarea que cre&#243; el flujo</h3>
+      <div class="cu-meta"><span class="pill gray">Andr&#233;s (T-GER)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: P2</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> Un usuario archiva en el tablero la tarjeta de EMPRESA DEMO.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> El encargo muestra la alerta de tarea archivada; restaurar la devuelve con su historial; nunca se borra.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-G03/1">Caso NV-G03 &middot; 4 pasos</a> <a class="vk ok" href="simulador.html#cNV-G03/1" title="NV-G03 &#183; Alguien archiva la tarea que cre&#243; el flujo">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-G03/1">Abrir la tarea en el tablero y archivarla</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-G03/2">Abrir el encargo: alerta</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-G03/3">Restaurarla</a> <small>(Andr&#233;s (T-GER))</small></li></ol></li>
+      <li><p>La pantalla clave: Restaurarla.</p>
+        <figure class="cap" data-cap="cNV-G03-03">
+          <ul class="leg">
+            <li data-n="1">Restaurarla</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-G03/3">&#9654; Este paso en el simulador: caso NV-G03 &middot; paso 3</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> En el tablero tras archivar: false &#183; la tarea sigue existiendo: true &#183; restaurada con historial: true &#183; de vuelta en el tablero: true</div>
+  </article>
+
+<article class="cu" id="nv-g04" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">NV-G04</span><div><h3>La IA no responde o inventa una cifra</h3>
+      <div class="cu-meta"><span class="pill gray">Diego (T-DOC)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: G05 extendido</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> El proveedor de IA agota el tiempo; en el segundo intento el borrador del 2.2 trae una cifra sin fuente.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> El error no deja el nodo a medias; la cifra queda marcada y bloquea aprobar; cada intento queda en AiUsageLog.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-G04/1">Caso NV-G04 &middot; 5 pasos</a> <a class="vk ok" href="simulador.html#cNV-G04/1" title="NV-G04 &#183; La IA no responde o inventa una cifra">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-G04/1">Guardar el F-C3</a> <small>(Diego (T-DOC))</small></li><li><a href="simulador.html#cNV-G04/2">El proveedor de IA va a fallar</a> <small>(Diego (T-DOC))</small></li><li><a href="simulador.html#cNV-G04/3">Pedir el borrador del 2.2: error</a> <small>(Diego (T-DOC))</small></li><li><a href="simulador.html#cNV-G04/4">Reintentar, aceptar e intentar aprobar</a> <small>(Diego (T-DOC))</small></li></ol></li>
+      <li><p>La pantalla clave: Reintentar, aceptar e intentar aprobar.</p>
+        <figure class="cap" data-cap="cNV-G04-04">
+          <ul class="leg">
+            <li data-n="1">Reintentar, aceptar e intentar aprobar</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-G04/4">&#9654; Este paso en el simulador: caso NV-G04 &middot; paso 4</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Tras el error el nodo qued&#243; igual: true &#183; AiUsageLog: Tiempo agotado, Borrador con cifra sin fuente &#183; 2.2 En revisi&#243;n (aprobar bloqueado por la marca)</div>
+  </article>
+
+<article class="cu" id="nv-g05" data-equipo="cliente">
+    <div class="cu-head"><span class="cu-id">NV-G05</span><div><h3>Una subida grande falla a la mitad</h3>
+      <div class="cu-meta"><span class="pill gray">Mario (C-ADM)</span><span class="pill ok">CUMPLE</span><span class="pill violet">Reglas: C09 extendido</span></div></div></div>
+    <div class="cu-goal"><b>Qu&eacute; pasa:</b> La conexi&#243;n se cae al 50 % de los EEFF de 60 MB.</div>
+    <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> No queda un archivo incompleto cargado; la subida se reanuda y la huella se verifica al final.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-G05/1">Caso NV-G05 &middot; 3 pasos</a> <a class="vk ok" href="simulador.html#cNV-G05/1" title="NV-G05 &#183; Una subida grande falla a la mitad">Veredicto &#10003;</a></div>
+    <ol class="steps">
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-G05/1">Subir el archivo y cortar la conexi&#243;n</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-G05/2">Reanudar</a> <small>(Andr&#233;s (T-GER))</small></li></ol></li>
+      <li><p>La pantalla clave: Reanudar.</p>
+        <figure class="cap" data-cap="cNV-G05-02">
+          <ul class="leg">
+            <li data-n="1">Reanudar</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#cNV-G05/2">&#9654; Este paso en el simulador: caso NV-G05 &middot; paso 2</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Con el corte: archivos 0, campo vac&#237;o &#183; reanudada desde 30 MB &#183; huella verificada: true &#183; archivos al final: 1</div>
+  </article>
+
+</section>
+
 
 <section class="block" id="faq">
   <h2>Preguntas frecuentes: &iquest;por qu&eacute; no puedo avanzar?</h2>
@@ -1993,7 +2928,7 @@
   <div class="stats">
     <div class="stat"><b>116</b><span>pasos de la temporada completa (un encargo, todos los roles)</span></div>
     <div class="stat"><b>149</b><span>pasos en 12 historias de usuario</span></div>
-    <div class="stat ok"><b>60/60</b><span>casos autom&aacute;ticos que cumplen (318 pasos con veredicto)</span></div>
+    <div class="stat ok"><b>108/108</b><span>casos autom&aacute;ticos que cumplen (534 pasos con veredicto)</span></div>
     <div class="stat ok"><b>153/153</b><span>pasos del manual con su paso en el simulador</span></div>
   </div>
   <h3 style="margin-top:18px">Por caso de uso</h3>
@@ -2052,7 +2987,7 @@
     </tbody>
   </table>
   <h3 style="margin-top:18px">Casos autom&aacute;ticos: esperado contra obtenido</h3>
-  <p class="foot" style="border:0;padding:0;margin:0 0 8px">Cada caso corre sobre la maqueta desde su estado inicial; el &uacute;ltimo paso de su simulaci&oacute;n muestra el veredicto. Todos los casos est&aacute;n asociados a un caso de uso.</p>
+  <p class="foot" style="border:0;padding:0;margin:0 0 8px">Cada caso corre sobre la maqueta desde su estado inicial; el &uacute;ltimo paso de su simulaci&oacute;n muestra el veredicto. Todos los casos est&aacute;n asociados a un caso de uso o a una <a href="#novedades">novedad</a>.</p>
   <table class="mx">
     <thead><tr><th>Caso</th><th>Grupo</th><th>Qu&eacute; prueba</th><th>Resultado esperado</th><th>Resultado obtenido</th><th>Pasos</th><th>Veredicto</th></tr></thead>
     <tbody>
@@ -2117,6 +3052,54 @@ Casilla 86</td><td>3</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="simulador.html#cH08/1">H08</a></td><td>Roles y portal</td><td>El cliente ve el estado por obligaci&#243;n y carga los acuses</td><td>Un n&#250;mero corto se rechaza; con todos los acuses el encargo pasa a Presentado.</td><td>Primer intento: Pendiente &#183; etapa Presentado &#183; DI Acuse DIAN 91000001234 (cargado por Tatiana Cliente)</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="simulador.html#cH09/1">H09</a></td><td>Roles y portal</td><td>Cartera de la socia: etapas, vencimientos y rojo por holgura negativa</td><td>Barras por etapa, vencimientos de 6 semanas por semana y encargos en rojo por holgura negativa.</td><td>Rojos antes: 1 &#183; con holgura negativa: ENC-25-001, ENC-25-007, ENC-25-010</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="simulador.html#cH10/1">H10</a></td><td>Roles y portal</td><td>Exposici&#243;n por presentar la DI 12 d&#237;as h&#225;biles tarde</td><td>La fecha de presentaci&#243;n se cuenta en d&#237;as h&#225;biles y la exposici&#243;n sale con su fuente.</td><td>Se presenta el 28/09/2026 &#183; $ 3.010.000</td><td>3</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-A01/1">NV-A01</a></td><td>Novedades</td><td>El cliente no paga: la socia suspende el encargo</td><td>Sin motivo no se suspende; con motivo el encargo queda Suspendido, las programaciones pausadas, el worker no dispara nada, el tablero no deja avanzar y el cliente ve "Encargo suspendido". Nada se borra.</td><td>Estado: Suspendido &#183; sin motivo bloqueado: 1 &#183; mover tarea: false &#183; disparos del worker: 0 &#183; programaciones activas: 0 &#183; tareas 3 de 3 &#183; cliente ve: "Encargo suspendido: comun&#237;quese con la firma"</td><td>8</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-A02/1">NV-A02</a></td><td>Novedades</td><td>El cliente paga y el encargo se reanuda sin r&#225;faga</td><td>Vuelve a la misma etapa; lo vencido durante la suspensi&#243;n no se dispara solo: se decide una por una (disparar u omitir) y no se duplican tareas.</td><td>Etapa: Insumos del cliente &#183; tareas: 4 (antes de decidir 3, duplicadas 0) &#183; omitidas: 0 &#183; vencidas en la suspensi&#243;n: 1 &#183; pendientes por decidir: 0</td><td>6</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-A03/1">NV-A03</a></td><td>Novedades</td><td>El cliente cancela la orden a mitad del trabajo</td><td>Antes de confirmar se ve el impacto y el avance para facturar; despu&#233;s el encargo queda Cancelado, las tareas se cierran como Cancelada sin borrarse, las programaciones se detienen y las invitaciones se revocan.</td><td>Estado: Cancelado &#183; tareas 3 de 3 (abiertas sin cancelar: 0) &#183; programaciones vivas: 0 &#183; invitaciones vigentes: 0 &#183; impacto mostrado: s&#237;</td><td>6</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-A04/1">NV-A04</a></td><td>Novedades</td><td>Se cancel&#243; el encargo equivocado: deshacer dentro de 30 d&#237;as</td><td>Vuelve a la etapa previa, las tareas se reabren y las programaciones quedan pausadas para revisar; pasados 30 d&#237;as ya no se puede deshacer.</td><td>Deshecha: s&#237; &#183; tareas a&#250;n canceladas: 0 &#183; programaciones pausadas para revisar: 1 &#183; a los 31 d&#237;as sigue Cancelado (bloqueos: 1)</td><td>5</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-A05/1">NV-A05</a></td><td>Novedades</td><td>Se cancela una sola obligaci&#243;n: el IM lo presenta la matriz</td><td>Sin soporte no se pide; con soporte y aprobaci&#243;n de la socia el IM queda No aplica y su programaci&#243;n y tareas se cancelan; DI e IL no cambian; al revertir vuelve a Pendiente con la programaci&#243;n pausada para revisar.</td><td>Sin soporte bloqueado: 1 &#183; aprobado: IM No aplica, programaci&#243;n Cancelada, tareas IM abiertas 0 &#183; DI Pendiente e IL Pendiente sin cambio &#183; tras revertir: IM Pendiente, programaci&#243;n pausada para revisar</td><td>6</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-A06/1">NV-A06</a></td><td>Novedades</td><td>El cliente se va a otra firma: cerrar y entregar el expediente</td><td>El paquete lleva entregables, acuses y bit&#225;cora de descargas, no los papeles internos; el encargo queda Cerrado sin botones de reapertura y el acceso del cliente vence en la fecha fijada.</td><td>Estado: Cerrado &#183; paquete con acuses y sin papeles internos: s&#237; &#183; botones de reapertura: no &#183; acceso del cliente: true hoy, false a los 31 d&#237;as</td><td>5</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-B02/1">NV-B02</a></td><td>Novedades</td><td>La socia aprob&#243; C-ARR por error y la revierte</td><td>Sin motivo no revierte; con motivo C-ARR vuelve a Pendiente, la aprobaci&#243;n original queda en el historial, las tareas salen por Devuelto a "Validaci&#243;n (C-ARR)" y quedan marcadas.</td><td>Sin motivo bloqueado: 1 &#183; C-ARR: pendiente &#183; historial: aprob&#243; Sof&#237;a Socia, revirti&#243; Sof&#237;a Socia &#183; etapa: Validaci&#243;n (C-ARR) &#183; tareas devueltas: 3 de 3</td><td>6</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-B08/1">NV-B08</a></td><td>Novedades</td><td>Devolver una tarjeta a la etapa anterior exige motivo</td><td>Al retroceder se pide motivo; sin motivo no se mueve; con motivo la tarea vuelve, el flujo sale por Devuelto y se avisa al responsable. El cliente no puede retroceder tarjetas.</td><td>T-PT-0007: pidi&#243; motivo s&#237; &#183; sin motivo qued&#243; en An&#225;lisis &#183; con motivo pas&#243; de An&#225;lisis a Validaci&#243;n (C-ARR) &#183; cliente pudo retroceder: false</td><td>6</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-B07/1">NV-B07</a></td><td>Novedades</td><td>Se rechaza un comparable por error y se restaura con motivo</td><td>Restaurar pide motivo; el rango vuelve al valor original; el comparable guarda los dos movimientos en su historial.</td><td>Mediana: 7,15 > 6,80 al rechazar > 7,15 al restaurar &#183; sin motivo sigue: Rechazado &#183; historial: Rechazado > Restaurado</td><td>5</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-B04/1">NV-B04</a></td><td>Novedades</td><td>La versi&#243;n publicada tiene un error: nace la versi&#243;n 2</td><td>La versi&#243;n 1 no se edita ni se sobrescribe; se abre la 2 con motivo; vuelve a necesitar C-EMI; el cliente ve la 2 vigente y la 1 Reemplazada y descargable.</td><td>Vigente: v2 &#183; v1 Reemplazada con su huella intacta: s&#237; &#183; publicar sin C-EMI bloqueado: true &#183; sin motivo bloqueado: 1 &#183; entregables muestran la v1 Reemplazada: s&#237;</td><td>8</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-B01/1">NV-B01</a></td><td>Novedades</td><td>El cliente necesita corregir un formulario ya aceptado</td><td>Sin motivo no se reabre; con motivo el F2 vuelve a Devuelto, la versi&#243;n aceptada queda en el historial, lo que depende de &#233;l queda Desactualizado y C-ARR requiere re-aprobaci&#243;n.</td><td>Sin motivo bloqueado: 1 &#183; F2: Devuelto &#183; versiones guardadas: 1 &#183; C-ARR: requiere re-aprobaci&#243;n</td><td>5</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-B03/1">NV-B03</a></td><td>Novedades</td><td>Aparece un hallazgo A despu&#233;s de aprobada la emisi&#243;n</td><td>Al registrar el hallazgo A, C-EMI vuelve sola a Pendiente con su motivo y queda en el historial; publicar queda bloqueado.</td><td>Antes: C-EMI aprobada &#183; despu&#233;s del hallazgo: pendiente &#183; historial: 1 &#183; publicado: no</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-B05/1">NV-B05</a></td><td>Novedades</td><td>Ya presentada, se descubre un error en la declaraci&#243;n informativa</td><td>Se crea un encargo de correcci&#243;n enlazado con la sanci&#243;n reducida al 50 %; lo presentado queda intacto; al cargar el acuse, la DI original queda Corregida.</td><td>Correcci&#243;n ENC-25-008-C1 enlazada &#183; sanci&#243;n reducida al 50 %: s&#237; &#183; original al crear: Presentada &#183; operaciones del original 2 de 2 &#183; al cargar el acuse: Corregida</td><td>6</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-B06/1">NV-B06</a></td><td>Novedades</td><td>Corregir el informe local presentado: cu&#225;nto cuesta y cu&#225;ndo ya no se puede</td><td>Voluntaria: 1 % con tope 5.000 UVT; tras requerimiento: 4 % con tope 20.000 UVT; tras liquidaci&#243;n oficial: bloqueado.</td><td>Voluntaria: = $ 88.000.000  &#183; tras requerimiento: = $ 352.000.000  &#183; tras liquidaci&#243;n oficial: bloqueado (1) &#183; correcciones creadas: 0</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-C01/1">NV-C01</a></td><td>Novedades</td><td>Matriz con las columnas en otro orden y sin Tax ID</td><td>Se propone el mapeo por encabezado; por faltar una columna obligatoria se rechaza el archivo completo; ninguna fila queda a medio cargar.</td><td>Mapeo propuesto y falta Tax ID: s&#237; &#183; filas 5 de 5 &#183; resultado: Rechazado completo</td><td>3</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-C02/1">NV-C02</a></td><td>Novedades</td><td>N&#250;meros con formato de otro pa&#237;s</td><td>Se muestra c&#243;mo se ley&#243; cada valor y nada se carga hasta confirmar; al confirmar, 1,234,567.89 entra como 1.234.567,89.</td><td>Vista previa correcta: s&#237; &#183; sin confirmar: 0 filas &#183; 1,234,567.89 entr&#243; como 1.234.567,89</td><td>5</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-C03/1">NV-C03</a></td><td>Novedades</td><td>Archivo vac&#237;o, protegido o con virus</td><td>Los tres quedan rechazados o en cuarentena con su motivo; ninguno entra al expediente; se avisa al cliente y al gerente.</td><td>Rechazado: protegido con clave: no se puede leer &#183; En cuarentena: fall&#243; el an&#225;lisis de seguridad (firma EICAR) &#183; Rechazado: archivo vac&#237;o (0 bytes) &#183; en el expediente: 0</td><td>5</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-C04/1">NV-C04</a></td><td>Novedades</td><td>El mismo archivo dos veces y una versi&#243;n nueva</td><td>El duplicado se detecta por la huella y no se agrega; la versi&#243;n nueva deja la anterior en Reemplazado y lo que depende de los EEFF queda Desactualizado.</td><td>Duplicado detectado: s&#237; &#183; versiones: 2 (vigente 1, reemplazadas 1) &#183; dependientes desactualizados: s&#237;</td><td>5</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-C05/1">NV-C05</a></td><td>Novedades</td><td>EEFF de otro a&#241;o</td><td>Alerta de periodo; no se aceptan sin observaci&#243;n firmada; con ella quedan aceptados y trazados.</td><td>Periodo detectado: 2024 &#183; sin observaci&#243;n bloqueado: 1 &#183; estado: Aceptado con observaci&#243;n</td><td>5</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-C06/1">NV-C06</a></td><td>Novedades</td><td>Montos en otra moneda</td><td>Alerta por orden de magnitud frente a los EEFF; se convierte con la TRM de los par&#225;metros y la conversi&#243;n queda trazada en cada fila.</td><td>Alerta de moneda: s&#237; &#183; filas convertidas: 2 &#183; USD 650.000 x TRM 4.000 = $ 2.600.000.000</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-C07/1">NV-C07</a></td><td>Novedades</td><td>La matriz no cuadra con los EEFF</td><td>La carga se permite con una observaci&#243;n; C-AM queda bloqueada hasta cerrarla con explicaci&#243;n.</td><td>C-AM con la observaci&#243;n abierta: "Observaci&#243;n de cuadre abierta: Las operaciones con vinculados superan en 12 % los ingresos de los EEFF (tolerancia 1 %)" &#183; sin explicaci&#243;n bloqueado: 1 &#183; despu&#233;s: 1 error(es) A en la matriz (V1/R1125)</td><td>5</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-C08/1">NV-C08</a></td><td>Novedades</td><td>Vinculado duplicado y DV errado</td><td>Se propone unir por Tax ID, no por nombre; al unir, las operaciones pasan al que queda y el registro original se conserva; el DV errado no se acepta.</td><td>Propuesta por Tax ID y DV rechazado: s&#237; &#183; duplicado activo: false &#183; operaciones sin reasignar: 0 &#183; registro conservado: 1</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-C09/1">NV-C09</a></td><td>Novedades</td><td>Operaci&#243;n fuera del a&#241;o y monto negativo</td><td>Ambas aparecen como error A en la celda exacta.</td><td>A F7: Operaci&#243;n fechada 2026-02-15, fuera del AG 2025. &#183; A D8: Monto negativo ($ -8.000.000).</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-C10/1">NV-C10</a></td><td>Novedades</td><td>Plantilla vieja</td><td>Se detecta la versi&#243;n, se rechaza con el enlace a la vigente y no se lee ninguna fila.</td><td>Rechazo con enlace a la vigente: s&#237; &#183; filas le&#237;das: 0</td><td>3</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-C11/1">NV-C11</a></td><td>Novedades</td><td>Un insumo cargado en la entidad equivocada del grupo</td><td>Se mueve con su RI-nn y su huella; en el origen queda como Movido, no borrado; no se puede mover a otro cliente.</td><td>A otro cliente: bloqueado (1) &#183; origen: Movido &#183; destino con la misma huella: s&#237;</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-D01/1">NV-D01</a></td><td>Novedades</td><td>Doble clic en Enviar y en Aprobar</td><td>Una sola acci&#243;n, una sola entrada en la bit&#225;cora; el segundo env&#237;o se ignora sin error.</td><td>F3: Enviado (segundo env&#237;o ignorado: 1) &#183; entradas "C-ARR aprobada": 1</td><td>3</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-D02/1">NV-D02</a></td><td>Novedades</td><td>Dos personas editan la misma secci&#243;n a la vez</td><td>Al guardar, Diego ve el conflicto con las dos versiones para comparar; lo de Andr&#233;s no se pisa.</td><td>Conflicto mostrado: true &#183; guardado: "Texto de Andr&#233;s" &#183; lo de Diego para comparar: "Texto de Diego"</td><td>5</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-D03/1">NV-D03</a></td><td>Novedades</td><td>El documentador se va con tareas abiertas</td><td>No se desactiva sin reasignar; al reasignar, tareas y encargos pasan completos y Diego pierde el acceso.</td><td>Sin reasignar bloqueado: 1 &#183; tareas de Diego: 13 > 0 &#183; encargos a su nombre: 0 &#183; puede entrar: false</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-D04/1">NV-D04</a></td><td>Novedades</td><td>Cambia la administradora del cliente</td><td>No se revoca a Mario sin transferir antes; al transferir, Paula es C-ADM, Mario pierde el acceso, sus invitaciones siguen vigentes y nunca falta administrador.</td><td>Revocar primero: bloqueado (1) &#183; Paula: C-ADM &#183; Mario activo: false &#183; invitaci&#243;n de Mario: Invitado &#183; administradores activos: 1 &#183; entradas de Mario en la bit&#225;cora intactas: 0</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-D05/1">NV-D05</a></td><td>Novedades</td><td>Saltarse el orden de los pasos</td><td>Ambas acciones se bloquean con un mensaje que dice qu&#233; falta y qui&#233;n lo tiene.</td><td>Portal sin opci&#243;n de acuse: true &#183; petici&#243;n forzada: bloqueada ("A&#250;n no hay emisi&#243;n aprobada (C-EMI): la tiene Sof&#237;a Socia (socia). El acuse se carga despu&#233;s de presentar") &#183; DI: Pendiente &#183; presentar sin C-EMI: bloqueado</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-D06/1">NV-D06</a></td><td>Novedades</td><td>Aprobar el propio trabajo</td><td>Se bloquea por segregaci&#243;n; el hallazgo sigue Abierto y el intento queda registrado.</td><td>Hallazgo: Abierto &#183; intento registrado: s&#237;</td><td>3</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-D07/1">NV-D07</a></td><td>Novedades</td><td>La sesi&#243;n vence mientras se diligencia</td><td>Lo escrito queda guardado y se recupera al volver; el formulario no se env&#237;a incompleto.</td><td>Recuperado: s&#237; &#183; dato guardado: s&#237; &#183; F3: En diligenciamiento</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-D08/1">NV-D08</a></td><td>Novedades</td><td>Responder la observaci&#243;n sin corregir el dato</td><td>La observaci&#243;n queda Respondida (no Cerrada), el sistema marca que el dato no cambi&#243; y el gerente la reabre.</td><td>Marca "el dato no cambi&#243;": s&#237; &#183; estado tras reabrir: Abierta</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-E01/1">NV-E01</a></td><td>Novedades</td><td>Los par&#225;metros del a&#241;o estaban mal y hay que reabrirlos</td><td>La lista de impacto aparece antes de aprobar; se marcan los encargos que ganan o pierden una obligaci&#243;n; los presentados no se tocan y solo reciben una alerta; todo queda trazado.</td><td>Sin ver impacto: bloqueado (1) &#183; 10 encargo(s) del AG; 2 cambian. &#183; DEMO LOG&#205;STICA pierde: DI &#183; presentado con alerta y sin cambios: true</td><td>5</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-E02/1">NV-E02</a></td><td>Novedades</td><td>Un decreto corre el vencimiento de la DI</td><td>Los vencimientos se mueven; programaciones y tareas cambian de fecha sin duplicarse; se avisa a los gerentes.</td><td>EMPRESA DEMO: 2026-09-09 > 2026-09-16 &#183; tareas 20 > 20 (sin duplicar) &#183; programaci&#243;n DI: 2026-09-16 &#183; avisos a gerentes: 9 &#183; presentado sin mover: 2026-09-18</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-E03/1">NV-E03</a></td><td>Novedades</td><td>El cliente deja de estar obligado</td><td>Las obligaciones afectadas pasan a No aplica con soporte; el trabajo hecho se conserva; la socia decide; la operaci&#243;n JNC sigue obligando a la DI.</td><td>COMERCIAL EJEMPLO a No aplica: DI, IL, IM (con soporte: true) &#183; formularios intactos: true &#183; EMPRESA DEMO sale de: nada (la DI sigue por la JNC)</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-E04/1">NV-E04</a></td><td>Novedades</td><td>Aparece tarde un vinculado no informado</td><td>Matriz, rango, nodos y paquete DI quedan Desactualizado y C-ARR requiere re-aprobaci&#243;n; si nace una obligaci&#243;n nueva, aparece con su programaci&#243;n.</td><td>INDUSTRIAS MUESTRA: matriz Desactualizado, rango Desactualizado, C-ARR requiere re-aprobaci&#243;n &#183; DEMO LOG&#205;STICA gana: IL, IM con programaci&#243;n Programada</td><td>3</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-E05/1">NV-E05</a></td><td>Novedades</td><td>El cliente cambia de raz&#243;n social</td><td>Lo publicado conserva el nombre de su fecha; lo nuevo usa el nombre nuevo; el historial muestra el cambio.</td><td>Versi&#243;n 1 a nombre de: TECNOLOG&#205;A SIMULADA S.A.S. &#183; versi&#243;n 2 a nombre de: TECNOLOG&#205;A SIMULADA HOLDING S.A.S. &#183; nombres anteriores: 1</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-E06/1">NV-E06</a></td><td>Novedades</td><td>Un festivo nuevo mueve un vencimiento</td><td>Los vencimientos que contaban ese d&#237;a se corren un d&#237;a h&#225;bil y la holgura se recalcula; los anteriores no cambian.</td><td>EMPRESA DEMO (9 sep): 2026-09-09 > 2026-09-09 &#183; TECNOLOG&#205;A SIMULADA: 2026-09-16 > 2026-09-17 &#183; holgura 8 > 9</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-F01/1">NV-F01</a></td><td>Novedades</td><td>La DIAN rechaza el XML 1125</td><td>La DI no pasa a Presentada; los errores salen por casilla con enlace a la celda; se cuentan los intentos y cada XML queda con su respuesta; el sem&#225;foro pasa a rojo.</td><td>Errores por casilla: s&#237; &#183; enlace a la celda D2 &#183; sem&#225;foro tras el rechazo: rojo &#183; intentos: RECHAZADO, EXITOSO &#183; DI: Pendiente</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-F02/1">NV-F02</a></td><td>Novedades</td><td>La firma electr&#243;nica del cliente est&#225; vencida</td><td>La tarea "Verificar RUT e IFE" se crea 3 d&#237;as h&#225;biles antes; si no se marca, escala a la socia y la exposici&#243;n se ve en la cartera.</td><td>Tarea creada el 2026-09-04 (3 d&#237;as h&#225;biles antes del 2026-09-09) &#183; escalada a: Sof&#237;a Socia &#183; exposici&#243;n en la cartera: s&#237;</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-F03/1">NV-F03</a></td><td>Novedades</td><td>Acuse que no corresponde</td><td>Se comparan NIT, a&#241;o y formulario con la obligaci&#243;n; se rechaza con el motivo y la DI no cambia de estado.</td><td>Motivo: NIT 999000077 (la obligaci&#243;n es del 999000001); a&#241;o 2024 (la obligaci&#243;n es del 2025); formulario 110 (se espera el 120) &#183; DI: Pendiente</td><td>3</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-F04/1">NV-F04</a></td><td>Novedades</td><td>Llega un requerimiento de la DIAN despu&#233;s de presentado</td><td>Nace un encargo de atenci&#243;n con plazo y tarea; el expediente original queda congelado; la correcci&#243;n usa la tarifa posterior al requerimiento.</td><td>Encargo de atenci&#243;n: ENC-25-008-R1 con plazo 2026-10-15 y 1 tarea &#183; expediente congelado (cambio bloqueado: 1) &#183; correcci&#243;n con tarifa: req (voluntaria deshabilitada: true)</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-G01/1">NV-G01</a></td><td>Novedades</td><td>El worker estuvo ca&#237;do diez d&#237;as</td><td>Cada disparo vencido sale una sola vez, marcado tard&#237;o con su fecha; lo que ya no tiene sentido (la etapa pas&#243;) se ofrece para omitir; correrlo otra vez no duplica.</td><td>Disparos tard&#237;os: 3 de 3 (T-PT-0021 le tocaba 2026-07-19, T-PT-0022 le tocaba 2026-07-23, T-PT-0023 le tocaba 2026-07-24) &#183; omitido: Omitida &#183; ofrecido: Por revisar &#183; segunda corrida: 0 tareas nuevas</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-G02/1">NV-G02</a></td><td>Novedades</td><td>Un flujo se dispara dos veces</td><td>Sale una sola tarea; la llave es encargo + obligaci&#243;n + programaci&#243;n.</td><td>Tareas de la DI: 1 &#183; reintentos absorbidos: 1 &#183; llave: enc-9|DI|pg-enc-9-DI</td><td>3</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-G03/1">NV-G03</a></td><td>Novedades</td><td>Alguien archiva la tarea que cre&#243; el flujo</td><td>El encargo muestra la alerta de tarea archivada; restaurar la devuelve con su historial; nunca se borra.</td><td>En el tablero tras archivar: false &#183; la tarea sigue existiendo: true &#183; restaurada con historial: true &#183; de vuelta en el tablero: true</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-G04/1">NV-G04</a></td><td>Novedades</td><td>La IA no responde o inventa una cifra</td><td>El error no deja el nodo a medias; la cifra queda marcada y bloquea aprobar; cada intento queda en AiUsageLog.</td><td>Tras el error el nodo qued&#243; igual: true &#183; AiUsageLog: Tiempo agotado, Borrador con cifra sin fuente &#183; 2.2 En revisi&#243;n (aprobar bloqueado por la marca)</td><td>5</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cNV-G05/1">NV-G05</a></td><td>Novedades</td><td>Una subida grande falla a la mitad</td><td>No queda un archivo incompleto cargado; la subida se reanuda y la huella se verifica al final.</td><td>Con el corte: archivos 0, campo vac&#237;o &#183; reanudada desde 30 MB &#183; huella verificada: true &#183; archivos al final: 1</td><td>3</td><td><span class="pill ok">CUMPLE</span></td></tr>
     </tbody>
   </table>
 </section>
@@ -2177,7 +3160,7 @@ Casilla 86</td><td>3</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="#cu-48">48</a></td><td>Programar los flujos y dejarlos correr</td><td>-</td><td>F01, F02, F06, F07</td><td><span class="pill blue">Firma</span></td><td><span class="pill violet">AMPLIADA</span></td></tr>
     </tbody>
   </table>
-  <p class="foot" style="border:0;margin-top:10px;padding:0">Totales: <b>33 MAQUETA / 15 AMPLIADA / 0 SOLO TEXTO</b>. Los 60 casos autom&aacute;ticos del simulador de la maqueta cumplen (60/60). Ning&uacute;n caso queda SOLO TEXTO.</p>
+  <p class="foot" style="border:0;margin-top:10px;padding:0">Totales: <b>33 MAQUETA / 15 AMPLIADA / 0 SOLO TEXTO</b>. Los 108 casos autom&aacute;ticos del simulador de la maqueta cumplen (108/108). Ning&uacute;n caso queda SOLO TEXTO.</p>
 </section>
 
 <section class="block" id="vacios">

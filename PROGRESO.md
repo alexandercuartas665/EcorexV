@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-12 - ECOREX.desarrollo: integra feat/planificar-subtab-matriz (ECOREX.compras) como v0.16.481
+
+- **Hecho**: merge de 0d909448 (3 commits, solo UI en Ecorex.SuperAdmin). Modal Planificar > Cotizacion con
+  sub-pestanas "Comparador" y "Matriz y candidatos" (el proceso RFQ por producto pasa dentro de la matriz),
+  editar/nueva oferta del comparador en modal y "Sembrar" con modal que explica y lista lo sembrado. Sin migracion.
+- **Pruebas**: build OK, format OK (cambio solo de UI, puerta por riesgo). Revision visual hecha por ECOREX.compras en 5265.
+- **Siguiente**: deploy solo con OK del usuario.
+
 ## 2026-12-12 - ECOREX.mcp: todo el diseno de formularios por el MCP (rama feat/mcp-terminar-tarea, SIN desplegar)
 
 - **Hecho**: herramienta nueva `diseno_seccion` (diseno de secciones, filas y columnas que mezcla en vez de

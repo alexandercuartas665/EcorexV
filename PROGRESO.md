@@ -2,6 +2,22 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 7 (parte 3): armar un modelo con la IA
+
+- Agentes: Claude Code (Opus 5.5).
+- Hecho:
+  - `PronosticoIaService` (Application): manda a la IA el pedido y la lista de historicos/existencias (sin ventas),
+    lee el JSON con desconfianza y arma un `PronosticoModeloEdit` + renglones "Me falta". Consumo en `AiUsageLog`
+    (fuente `pronosticos-armar`), cupos via el cliente del AI Gateway.
+  - Boton "Armar con la IA" en Modelos y dialogo tipo conversacion (`ModeloIaDlg`); "Revisar en el asistente" abre
+    el asistente lleno con un aviso. No se crea nada hasta guardar.
+  - ADR-0241. Pruebas: 3 unitarias (`PronosticoIaTests`).
+  - Vista previa (5294): la empresa demo no tiene agente de IA activo; el dialogo lo dice y ofrece el asistente.
+    El camino con IA real no se probo en pantalla.
+- Siguiente: ola 7 parte 4 (cartera: cuando pagaria cada cliente).
+- Bloqueos: para probar la IA real hace falta un agente activo en la empresa demo (decision del usuario).
+- Decisiones: ADR-0241.
+
 ## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 7 (parte 2): escenarios "que pasa si"
 
 - Agentes: Claude Code (Opus 5.5).

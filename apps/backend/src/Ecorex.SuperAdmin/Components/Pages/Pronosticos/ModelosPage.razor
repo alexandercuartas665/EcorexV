@@ -21,7 +21,11 @@
             <p class="page-sub" style="margin-bottom:0;">@Titulo.Item2</p>
         </div>
         <div class="head-actions">
-            @if (_crear) { <button class="mt-btn mt-btn-primary" @onclick="() => _nuevo = true">@MttoSvg.I("plus")Nuevo modelo</button> }
+            @if (_crear)
+            {
+                <button class="mt-btn" @onclick="() => _ia = true">@MttoSvg.I("sparkles")Armar con la IA</button>
+                <button class="mt-btn mt-btn-primary" @onclick="() => _nuevo = true">@MttoSvg.I("plus")Nuevo modelo</button>
+            }
         </div>
     </div>
 
@@ -81,7 +85,8 @@
 
     @if (_tab != "modelos" && _lista?.FirstOrDefault(m => m.Calculando) is { } va) { <PronosticoPastilla Modelo="va" /> }
 
-    @if (_nuevo && _r is not null) { <ModeloAsistente Runner="_r" OnCerrar="() => _nuevo = false" OnGuardado="Creado" /> }
+    @if (_nuevo && _r is not null) { <ModeloAsistente Runner="_r" Propuesta="_propuesta" OnCerrar="() => (_nuevo, _propuesta) = (false, null)" OnGuardado="Creado" /> }
+    @if (_ia && _r is not null) { <ModeloIaDlg Runner="_r" OnCerrar="() => _ia = false" OnUsar="Usar" /> }
     @if (_corrida is { } cid && _r is not null) { <CorridaDlg @key="cid" Runner="_r" CorridaId="cid" PuedeRepetir="_editar" OnCerrar="CerrarCorridaAsync" /> }
 </div>
 
@@ -93,7 +98,11 @@
     private IReadOnlyList<PronosticoModeloDto>? _lista;
     private IReadOnlyList<PronosticoCorridaDto> _corridas = [];
     private string _tab = "modelos";
-    private bool _nuevo, _crear, _editar;
+    private bool _nuevo, _crear, _editar, _ia;
+    /// <summary>Lo que propuso la IA, para abrir el asistente lleno (ADR-0241).</summary>
+    private PronosticoModeloEdit? _propuesta;
+
+    private void Usar(PronosticoModeloEdit m) => (_ia, _propuesta, _nuevo) = (false, m, true);
     private Guid? _corrida;
     private readonly CancellationTokenSource _fin = new();
 

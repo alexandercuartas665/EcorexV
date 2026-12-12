@@ -28,6 +28,7 @@
                 </div>
             </aside>
             <div class="wz-main">
+                @if (Propuesta is not null && Modelo is null) { <div class="note blue" style="margin-bottom:12px;">@MttoSvg.I("sparkles")<span>La IA llen&oacute; estos pasos. Rev&iacute;salos: no se crea nada hasta que guardes.</span></div> }
                 @if (_error is not null) { <div class="note mal" style="margin-bottom:14px;">@MttoSvg.I("alert")<span>@_error</span></div> }
                 @if (!_listo) { <div class="muted">Cargando...</div> }
                 else if (_paso == 0)
@@ -215,6 +216,8 @@
     /// <summary>Null para crear uno nuevo.</summary>
     [Parameter] public PronosticoModeloDto? Modelo { get; set; }
     [Parameter] public bool PuedeEliminar { get; set; }
+    /// <summary>Lo que propuso la IA para un modelo nuevo: se revisa paso a paso y no se crea hasta guardar.</summary>
+    [Parameter] public PronosticoModeloEdit? Propuesta { get; set; }
     [Parameter] public EventCallback OnCerrar { get; set; }
     [Parameter] public EventCallback<Guid> OnGuardado { get; set; }
     [Parameter] public EventCallback OnEliminado { get; set; }
@@ -239,7 +242,8 @@
         _historicos = await Runner.En<IHistoricoService, IReadOnlyList<HistoricoDto>>(s => s.ListarAsync());
         _existencias = await Runner.En<IExistenciaService, IReadOnlyList<ExistenciaDto>>(s => s.ListarAsync());
         _personas = await Runner.En<IPronosticoService, IReadOnlyList<PronosticoOpcion>>(s => s.PersonasAsync());
-        if (Modelo is null)
+        if (Modelo is null && Propuesta is not null) { _m = Propuesta; }
+        else if (Modelo is null)
         {
             _m.HistoricoId = _historicos.FirstOrDefault(x => x.Registros > 0)?.ContainerId;
             if (_existencias.Count == 1) { _m.ExistenciaId = _existencias[0].ContainerId; }

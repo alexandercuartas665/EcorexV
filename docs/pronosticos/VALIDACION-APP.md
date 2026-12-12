@@ -61,7 +61,8 @@ PG o unitarias), no se repitio en pantalla. **Parcial** = funciona con una condi
 | CU-35 Medicamentos por vencimiento [PROPUESTA] | Pruebas | |
 | CU-37 | OK | Pestana "Modelo propio": entreno con 197 articulos del demo, paro en la ronda 54, en uso en 4 (ADR-0239). |
 | CU-36 | OK | Pestana "Escenarios": ventas +20% y entrega +15 dias suben la compra 83%; guardar y borrar OK (ADR-0240). |
-| CU-38, CU-39 | No construido | Ola 7, partes 3 y 4. |
+| CU-38 | Parcial | Boton "Armar con la IA" y asistente lleno (ADR-0241); la demo no tiene agente de IA activo, el camino con IA real solo tiene pruebas unitarias. |
+| CU-39 | No construido | Ola 7, parte 4. |
 
 ## Observaciones
 

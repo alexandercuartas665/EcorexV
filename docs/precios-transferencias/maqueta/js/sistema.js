@@ -131,7 +131,7 @@
           var e = M.enc(t.encId), cl = M.cliente(e.clienteId), fl = M.FLUJOS[t.flujo], u = M.user(t.responsableId), a = avance(t), p = fl.pasos[Math.min(t.paso, fl.pasos.length - 1)];
           html += '<div class="kb-card ' + (t.hecho ? 'done ' : '') + (t.nueva ? 'new' : '') + '" style="animation-delay:' + (j * 0.05).toFixed(2) + 's" draggable="true" data-tid="' + t.id + '" data-act="openTarea">';
           html += '<div class="sk-t"><span>' + h(M.OBL_TXT[t.obl]) + ' \u00b7 ' + h(cl.nombre) + '</span><span class="dots">\u22ef</span></div>';
-          html += '<div class="sk-d">' + (t.hecho ? 'Flujo cerrado: ' : 'Paso actual: ') + h(p.n) + '</div>';
+          html += '<div class="sk-d">' + (t.cancelada ? '<span class="pill t-red" style="font-size:10px">Cancelada</span> ' : (t.congelada ? '<span class="pill t-amber" style="font-size:10px">Suspendido</span> ' : '')) + (t.hecho ? 'Flujo cerrado: ' : 'Paso actual: ') + h(p.n) + '</div>';
           html += '<div class="sk-p"><span>' + I('list') + 'Progreso</span><b>' + a.v + '/' + a.n + '</b></div><div class="sk-bar ' + (t.hecho ? 'ok' : e.sem.c === 'rojo' ? 'ko' : '') + '"><i style="width:' + Math.round(a.v * 100 / a.n) + '%"></i></div>';
           html += '<div class="sk-f"><span class="sk-code">' + t.codigo + '</span><span class="pill ' + OBLC[t.obl] + '" style="font-size:10px">' + M.OBL_CORTO[t.obl] + '</span>' + L.semHtml(e.sem) + '</div><div class="sk-who"><span>Asignado a</span><span class="sp"></span>' + av(u) + '<b style="color:var(--ink-2)">' + h(corto(u)) + '</b></div></div>';
         });

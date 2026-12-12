@@ -621,6 +621,71 @@
     check: function () { var e = M.enc('enc-2'), p = L.sumarHabiles(e.vence, 12), t = M.$('#sanc-res').innerText; return [!!M.F.lastSancion && M.F.lastSancion.valor > 0 && t.indexOf(M.fd(p)) >= 0 && L.habilesEntre(e.vence, p) === 12, 'Se presenta el ' + M.fd(p) + ' \u00b7 ' + M.money(M.F.lastSancion && M.F.lastSancion.valor)]; } });
 
 
+  /* ---------------- Novedades (HISTORIAS-NOVEDADES.md, grupo A) ---------------- */
+  function nvE() { return M.enc('enc-1'); }
+  function nvBit(txt) { return (nvE().bitacora || []).some(function (b) { return b.t.indexOf(txt) >= 0; }); }
+  caso({ id: 'NV-A01', g: 'Novedades', t: 'El cliente no paga: la socia suspende el encargo', actor: 'u-soc', d: 'EMPRESA DEMO tiene la factura vencida a 60 d\u00edas. La socia suspende el encargo sin perder lo hecho.', esperado: 'Sin motivo no se suspende; con motivo el encargo queda Suspendido, las programaciones pausadas, el worker no dispara nada, el tablero no deja avanzar y el cliente ve "Encargo suspendido". Nada se borra.',
+    pre: function () { M.F.nvBloq = 0; M.F.simC = M.TAREAS.filter(function (t) { return t.encId === 'enc-1'; }).length; },
+    pasos: [
+      ['Abrir el encargo de EMPRESA DEMO', '#nv-susp', function () { X.open('enc-1', 'resumen'); }],
+      ['Pulsar Suspender: ver el impacto', '#nv-impacto', function () { X.click('#nv-susp'); }],
+      ['Confirmar sin motivo: bloqueado', '#nv-susp-ok', function () { X.click('#nv-susp-ok'); }],
+      ['Escribir el motivo y confirmar', '#nv-motivo', function () { X.type('#nv-motivo', 'Cartera vencida 60 d\u00edas'); X.click('#nv-susp-ok'); }],
+      ['Intentar avanzar una tarea del tablero: bloqueado', '#nv-pill', function () { var t = M.TAREAS.filter(function (x) { return x.encId === 'enc-1' && !x.hecho; })[0]; M.F.simB = t ? M.moverTarea(t, 6) : null; }],
+      ['Correr el worker 20 d\u00edas: no dispara nada del encargo', '#nv-pill', function () { M.F.simD = M.avanzarDias(20).filter(function (p) { return p.encId === 'enc-1'; }).length; X.open('enc-1', 'resumen'); }],
+      ['Entrar como el cliente: ve el encargo suspendido', '#nv-pill', function () { X.user('c-adm'); X.open('enc-1', 'resumen'); }]
+    ],
+    check: function () {
+      var e = nvE(), act = M.PROGS.filter(function (p) { return p.encId === 'enc-1' && p.activa && p.estado === 'Programada'; }).length, n = M.TAREAS.filter(function (t) { return t.encId === 'enc-1'; }).length, pill = (M.$('#nv-pill') || {}).innerText || '';
+      return [!!e.lateral && e.lateral.estado === 'Suspendido' && M.F.nvBloq >= 1 && M.F.simB === false && M.F.simD === 0 && act === 0 && n === M.F.simC && nvBit('SUSPENDIDO') && /suspendido/i.test(pill),
+        'Estado: ' + (e.lateral ? e.lateral.estado : '-') + ' \u00b7 sin motivo bloqueado: ' + M.F.nvBloq + ' \u00b7 mover tarea: ' + M.F.simB + ' \u00b7 disparos del worker: ' + M.F.simD + ' \u00b7 programaciones activas: ' + act + ' \u00b7 tareas ' + n + ' de ' + M.F.simC + ' \u00b7 cliente ve: "' + pill + '"'];
+    } });
+
+  caso({ id: 'NV-A02', g: 'Novedades', t: 'El cliente paga y el encargo se reanuda sin r\u00e1faga', actor: 'u-soc', d: 'Tras NV-A01 pasan 40 d\u00edas m\u00e1s. El cliente paga y la socia reanuda.', esperado: 'Vuelve a la misma etapa; lo vencido durante la suspensi\u00f3n no se dispara solo: se decide una por una (disparar u omitir) y no se duplican tareas.',
+    pre: function () { M.F.nvBloq = 0; correrPasos('NV-A01'); X.user('u-soc'); M.avanzarDias(130); M.F.simC = nvE().lateral.etapa; },
+    pasos: [
+      ['Abrir el encargo suspendido', '#nv-rean', function () { X.open('enc-1', 'resumen'); }],
+      ['Reanudar', '#nv-rean', function () { X.click('#nv-rean'); M.F.simD = M.TAREAS.filter(function (t) { return t.encId === 'enc-1'; }).length; }],
+      ['Ver las programaciones vencidas en la suspensi\u00f3n', '#nv-pend', function () { M.F.simE = M.$$('#nv-pend [data-act="novDisp"]').length; }],
+      ['Disparar la primera', '#nv-pend', function () { var b = M.$('#nv-pend [data-act="novDisp"]'); if (b) { b.click(); } }],
+      ['Omitir las dem\u00e1s', '#f-head', function () { var b; while ((b = M.$('#nv-pend [data-act="novOmit"]'))) { b.click(); } }]
+    ],
+    check: function () {
+      var e = nvE(), ts = M.TAREAS.filter(function (t) { return t.encId === 'enc-1'; }), dup = {}, d = 0, pend = M.PROGS.filter(function (p) { return p.encId === 'enc-1' && p.nvPend; }).length, om = M.PROGS.filter(function (p) { return p.encId === 'enc-1' && p.estado === 'Omitida'; }).length;
+      ts.forEach(function (t) { var k = t.obl + '|' + t.flujo; if (dup[k]) { d++; } dup[k] = 1; });
+      return [!e.lateral && e.etapa === M.F.simC && d === 0 && pend === 0 && M.F.simE > 0 && ts.length === M.F.simD + 1 && ts.every(function (t) { return !t.congelada; }) && nvBit('REANUDADO'),
+        'Etapa: ' + e.etapa + ' \u00b7 tareas: ' + ts.length + ' (antes de decidir ' + M.F.simD + ', duplicadas ' + d + ') \u00b7 omitidas: ' + om + ' \u00b7 vencidas en la suspensi\u00f3n: ' + M.F.simE + ' \u00b7 pendientes por decidir: ' + pend];
+    } });
+
+  caso({ id: 'NV-A03', g: 'Novedades', t: 'El cliente cancela la orden a mitad del trabajo', actor: 'u-soc', d: 'EMPRESA DEMO cancela el encargo con el trabajo en curso.', esperado: 'Antes de confirmar se ve el impacto y el avance para facturar; despu\u00e9s el encargo queda Cancelado, las tareas se cierran como Cancelada sin borrarse, las programaciones se detienen y las invitaciones se revocan.',
+    pre: function () { M.F.nvBloq = 0; M.F.simC = M.TAREAS.filter(function (t) { return t.encId === 'enc-1'; }).length; },
+    pasos: [
+      ['Abrir el encargo', '#nv-canc', function () { X.open('enc-1', 'resumen'); }],
+      ['Pulsar Cancelar encargo: ver lo que se afectar\u00e1', '#nv-impacto', function () { X.click('#nv-canc'); M.F.simB = M.$('#nv-impacto').innerText; }],
+      ['Escribir el motivo y confirmar', '#nv-motivo', function () { X.type('#nv-motivo', 'El cliente cancela la orden'); X.click('#nv-canc-ok'); }],
+      ['Ver el tablero: tarjetas en Cancelada', '#kb', function () { X.go('tablero'); }],
+      ['Entrar como el cliente', '#nv-pill', function () { X.user('c-adm'); X.open('enc-1', 'resumen'); }]
+    ],
+    check: function () {
+      var e = nvE(), ts = M.TAREAS.filter(function (t) { return t.encId === 'enc-1'; }), ab = ts.filter(function (t) { return !t.hecho && !t.cancelada; }).length, pr = M.PROGS.filter(function (p) { return p.encId === 'enc-1' && p.estado === 'Programada'; }).length, inv = M.INVIT.filter(function (x) { return x.clienteId === 'cl-1' && x.estado !== 'Revocada'; }).length;
+      return [!!e.lateral && e.lateral.estado === 'Cancelado' && ts.length === M.F.simC && ab === 0 && pr === 0 && inv === 0 && /facturar/.test(M.F.simB || '') && nvBit('CANCELADO'),
+        'Estado: ' + (e.lateral ? e.lateral.estado : '-') + ' \u00b7 tareas ' + ts.length + ' de ' + M.F.simC + ' (abiertas sin cancelar: ' + ab + ') \u00b7 programaciones vivas: ' + pr + ' \u00b7 invitaciones vigentes: ' + inv + ' \u00b7 impacto mostrado: ' + (/facturar/.test(M.F.simB || '') ? 's\u00ed' : 'no')];
+    } });
+
+  caso({ id: 'NV-A04', g: 'Novedades', t: 'Se cancel\u00f3 el encargo equivocado: deshacer dentro de 30 d\u00edas', actor: 'u-soc', d: 'Tras NV-A03 la socia nota que cancel\u00f3 el encargo equivocado y lo deshace. Luego se prueba el l\u00edmite de 30 d\u00edas.', esperado: 'Vuelve a la etapa previa, las tareas se reabren y las programaciones quedan pausadas para revisar; pasados 30 d\u00edas ya no se puede deshacer.',
+    pre: function () { M.F.nvBloq = 0; correrPasos('NV-A03'); X.user('u-soc'); M.F.simC = nvE().lateral.etapa; },
+    pasos: [
+      ['Abrir el encargo cancelado', '#nv-desh', function () { X.open('enc-1', 'resumen'); }],
+      ['Deshacer la cancelaci\u00f3n', '#nv-desh', function () { X.click('#nv-desh'); var e = nvE(); M.F.simB = { ok: !e.lateral && e.etapa === M.F.simC, ab: M.TAREAS.filter(function (t) { return t.encId === 'enc-1' && t.cancelada; }).length, pa: M.PROGS.filter(function (p) { return p.encId === 'enc-1' && p.nvRevisar && !p.activa; }).length }; }],
+      ['Variante: cancelar otra vez', '#nv-canc', function () { X.click('#nv-canc'); X.type('#nv-motivo', 'Prueba del l\u00edmite'); X.click('#nv-canc-ok'); }],
+      ['Pasan 31 d\u00edas e intentar deshacer: bloqueado', '#nv-desh', function () { M.TODAY = M.addDays(M.TODAY, 31); X.open('enc-1', 'resumen'); X.click('#nv-desh'); }]
+    ],
+    check: function () {
+      var b = M.F.simB || {}, e = nvE();
+      return [b.ok && b.ab === 0 && b.pa > 0 && !!e.lateral && e.lateral.estado === 'Cancelado' && M.F.nvBloq >= 1 && nvBit('DESHECHA'),
+        'Deshecha: ' + (b.ok ? 's\u00ed' : 'no') + ' \u00b7 tareas a\u00fan canceladas: ' + b.ab + ' \u00b7 programaciones pausadas para revisar: ' + b.pa + ' \u00b7 a los 31 d\u00edas sigue ' + (e.lateral ? e.lateral.estado : '-') + ' (bloqueos: ' + M.F.nvBloq + ')'];
+    } });
+
   /* ---------------- Ejecucion ---------------- */
   var RUN = { c: null, i: 0, auto: false, speed: 900, res: M.load('simres', {}), timer: null, queue: null };
   function cursorTo(el) {

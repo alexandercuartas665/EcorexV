@@ -73,6 +73,8 @@
     var e = M.enc(t.encId), cur = colDe(t);
     if (col === cur) { return true; }
     if (M.ME.cara === 'cliente') { M.toast('El cliente no mueve tareas del tablero'); return false; }
+    if (t.cancelada) { M.toast('No se puede mover: la tarea fue cancelada con el encargo'); return false; }
+    if (M.novBloqueo && M.novBloqueo(e)) { M.toast('No se puede mover: ' + M.novBloqueo(e)); M.log(e, 'Intento bloqueado de mover ' + t.codigo + ': ' + M.novBloqueo(e)); M.persist(); return false; }
     if (col > cur) { var err = M.gateParaColumna(e, t, col); if (err) { M.toast('No se puede mover: ' + err); M.log(e, 'Intento bloqueado de mover ' + t.codigo + ' a ' + M.COLUMNAS[col] + ': ' + err); M.persist(); return false; } }
     var fl = M.FLUJOS[t.flujo], idx = 0; fl.pasos.forEach(function (s, i) { if (s.col <= col) { idx = i; } });
     t.paso = idx; t.hecho = col === 6;

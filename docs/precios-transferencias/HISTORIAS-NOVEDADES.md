@@ -1,6 +1,6 @@
 # Historias de novedades - Modulo Precios de Transferencia (Capa 12)
 
-> PAQUETE PREPARADO, NO SIMULADO TODAVIA. Datos ficticios (FIRMA DEMO PT, EMPRESA DEMO S.A.S., NIT 999.000.0xx,
+> PAQUETE PREPARADO; 4 DE 48 YA SIMULADAS (NV-A01 a NV-A04). Datos ficticios (FIRMA DEMO PT, EMPRESA DEMO S.A.S., NIT 999.000.0xx,
 > correos *.test). Cifras legales con su fuente y [Verificar con asesor]. Reglas nuevas marcadas [PROPUESTA].
 
 ## Por que existe este paquete
@@ -14,8 +14,8 @@ que la DIAN rechaza, un trabajador que se va con tareas abiertas, un parametro d
 Un sistema construido solo para ir hacia adelante no sabe devolverse. Estas historias obligan a que el modulo
 sepa **suspender, cancelar, reabrir, revertir, corregir y reintentar** sin perder datos ni trazabilidad.
 
-Ninguna de las 48 historias se ha simulado. Este documento deja listo lo necesario para hacerlo en una sesion
-siguiente: los ambientes de arranque, el kit de datos malos y, por historia, los pasos y el resultado esperado.
+Ya se simularon 4 (NV-A01 a NV-A04: suspender, reanudar, cancelar y deshacer; casos del simulador de la maqueta,
+que cumplen junto con los 60 anteriores). Para las demas, este documento deja listo lo necesario: los ambientes de arranque, el kit de datos malos y, por historia, los pasos y el resultado esperado.
 
 ## Principios que el software debe cumplir (aplican a todas las historias)
 
@@ -109,7 +109,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-2.
 - **Pasos:** abrir el encargo; pulsar Suspender; intentar sin motivo (bloqueado); escribir "Cartera vencida 60 dias"; confirmar; entrar como C-ADM y ver el portal; correr el worker con fecha 01/08/2026.
 - **Esperado:** el encargo queda Suspendido con motivo, fecha y autor. Las programaciones quedan Pausadas y el worker no dispara nada. Las tareas de PRY-0071 llevan la etiqueta "Suspendido" y no se pueden avanzar. El portal muestra "Encargo suspendido, comuniquese con la firma" sin borrar nada. El vencimiento legal sigue visible con su semaforo (P8). Todo queda en la bitacora.
-- **Reglas:** RN-PT-100, P3, P6, P8. **Hoy:** No.
+- **Reglas:** RN-PT-100, P3, P6, P8. **Hoy:** SIMULADA, caso NV-A01 de la maqueta (cumple).
 
 ### NV-A02 - El cliente paga y el encargo se reanuda
 - **Historia:** Como socia quiero reanudar el encargo donde iba para no rehacer trabajo.
@@ -117,7 +117,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** el final de NV-A01, con la fecha movida al 20/08/2026.
 - **Pasos:** pulsar Reanudar; ver la lista de programaciones vencidas durante la suspension; disparar IL ahora y omitir IM con motivo.
 - **Esperado:** vuelve a Arranque aprobado, la etapa exacta. Las programaciones vencidas no se disparan solas: se ofrecen una por una (P10). La holgura y el semaforo se recalculan con la nueva fecha. La tarea del IL se crea una sola vez.
-- **Reglas:** RN-PT-101, P7, P10. **Hoy:** No.
+- **Reglas:** RN-PT-101, P7, P10. **Hoy:** SIMULADA, caso NV-A02 de la maqueta (cumple).
 
 ### NV-A03 - El cliente cancela la orden a mitad del trabajo
 - **Historia:** Como socia quiero cancelar un encargo que el cliente ya no quiere para cerrar todo lo pendiente y cobrar lo ejecutado.
@@ -125,7 +125,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** AMB-3.
 - **Pasos:** pulsar Cancelar encargo; ver la lista de impacto; confirmar con motivo; revisar tablero, programador, portal y expediente.
 - **Esperado:** antes de confirmar, el sistema muestra lo que se afectara: 4 programaciones, N tareas abiertas, 2 invitaciones del portal, 1 borrador IA (P4). Despues, el encargo queda Cancelado. Las tareas se cierran como "Cancelada", no se borran. Los flujos se detienen y las invitaciones se revocan. Los archivos se conservan por el termino de conservacion (nota 06) y no se purgan. El avance por etapa queda como dato para facturar lo ejecutado. Desde el portal, el cliente solo puede descargar lo que ya le habian entregado.
-- **Reglas:** RN-PT-102, P2, P4, P6. **Hoy:** No.
+- **Reglas:** RN-PT-102, P2, P4, P6. **Hoy:** SIMULADA, caso NV-A03 de la maqueta (cumple).
 
 ### NV-A04 - Se cancela el encargo equivocado y se deshace
 - **Historia:** Como socia quiero deshacer una cancelacion hecha por error para no recrear el encargo.
@@ -133,7 +133,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Ambiente:** el final de NV-A03.
 - **Pasos:** abrir el encargo cancelado; pulsar Deshacer cancelacion; ver lo que se restaura; confirmar.
 - **Esperado:** vuelve al estado previo. Las tareas se reabren y las programaciones quedan Pausadas para revisarlas una por una (P10). Las invitaciones revocadas no reviven solas: se reenvian si se pide. Despues de 30 dias ya no se puede deshacer: solo se clona en un encargo nuevo.
-- **Reglas:** RN-PT-103. **Hoy:** No.
+- **Reglas:** RN-PT-103. **Hoy:** SIMULADA, caso NV-A04 de la maqueta (cumple).
 
 ### NV-A05 - Se cancela una sola obligacion
 - **Historia:** Como gerente quiero marcar el informe maestro como No aplica cuando lo presenta la matriz del grupo, sin tocar la DI ni el IL.
@@ -505,14 +505,14 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 
 | Grupo | Historias | Hoy en la maqueta |
 |---|---|---|
-| A. Cancelaciones, suspensiones y cobro | 6 | ninguna cubierta |
+| A. Cancelaciones, suspensiones y cobro | 6 | 4 simuladas (NV-A01 a A04) |
 | B. Marcha atras y reapertura | 8 | 4 parciales |
 | C. Datos y archivos malos | 11 | 4 parciales |
 | D. Mal uso del procedimiento y de los usuarios | 8 | 3 parciales |
 | E. Cambios de contexto | 6 | 1 parcial |
 | F. DIAN y terceros | 4 | ninguna cubierta |
 | G. Fallas del sistema | 5 | 1 parcial |
-| **Total** | **48** | **13 parciales, ninguna completa** |
+| **Total** | **48** | **4 simuladas, 13 parciales** |
 
 Prioridad sugerida para simular: A y B primero (son las que rompen un sistema hecho solo para ir hacia adelante),
 despues C y F, y al final D, E y G.

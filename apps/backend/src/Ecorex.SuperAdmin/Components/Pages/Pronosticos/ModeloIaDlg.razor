@@ -44,7 +44,7 @@
             }
         </div>
         <div class="ia-f">
-            <textarea class="mt-in" rows="2" maxlength="@PronosticoIaService.MaximoPedido" placeholder="Escribe aqu&iacute;" aria-label="Qu&eacute; te gustar&iacute;a predecir" @bind="_texto" @bind:event="oninput" disabled="@_pensando"></textarea>
+            <textarea class="mt-in" rows="2" maxlength="@PronosticoIaService.MaximoPedido" placeholder="@("Escribe aqu\u00ed")" aria-label="@("Qu\u00e9 te gustar\u00eda predecir")" @bind="_texto" @bind:event="oninput" disabled="@_pensando"></textarea>
             <button type="button" class="mt-btn mt-btn-primary" disabled="@(_pensando || string.IsNullOrWhiteSpace(_texto))" @onclick="ProponerAsync">@MttoSvg.I("sparkles")Proponer</button>
         </div>
     </div>

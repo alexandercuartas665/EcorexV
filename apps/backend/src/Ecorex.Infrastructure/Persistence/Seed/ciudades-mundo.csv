@@ -1,0 +1,4505 @@
+# Ciudades principales por pais (hasta 300 por pais, las mas pobladas; siempre la capital).
+# Fuente: GeoNames cities15000 (https://www.geonames.org), licencia CC BY 4.0. Nombre = asciiname.
+# Formato: Pais;Nombre (Pais = nombre de GeoPaises.Todos). Colombia NO va aqui (catalogo DANE).
+Alemania;Aachen
+Alemania;Aalen
+Alemania;Ahlen
+Alemania;Albstadt
+Alemania;Alsdorf
+Alemania;Alt-Hohenschoenhausen
+Alemania;Altona
+Alemania;Amberg
+Alemania;Arnsberg
+Alemania;Aschaffenburg
+Alemania;Augsburg
+Alemania;Bad Homburg vor der Hoehe
+Alemania;Bad Kreuznach
+Alemania;Bad Oeynhausen
+Alemania;Bad Salzuflen
+Alemania;Baden-Baden
+Alemania;Bamberg
+Alemania;Bayreuth
+Alemania;Bergedorf
+Alemania;Bergheim
+Alemania;Bergisch Gladbach
+Alemania;Bergkamen
+Alemania;Berlin
+Alemania;Berlin Koepenick
+Alemania;Bielefeld
+Alemania;Bietigheim-Bissingen
+Alemania;Billstedt
+Alemania;Bocholt
+Alemania;Bochum
+Alemania;Boeblingen
+Alemania;Bogenhausen
+Alemania;Bonn
+Alemania;Bornheim
+Alemania;Bottrop
+Alemania;Brandenburg an der Havel
+Alemania;Braunschweig
+Alemania;Bremen
+Alemania;Bremerhaven
+Alemania;Bruchsal
+Alemania;Bruehl
+Alemania;Buende
+Alemania;Castrop-Rauxel
+Alemania;Celle
+Alemania;Charlottenburg
+Alemania;Chemnitz
+Alemania;Cottbus
+Alemania;Cuxhaven
+Alemania;Darmstadt
+Alemania;Delmenhorst
+Alemania;Dessau
+Alemania;Detmold
+Alemania;Dinslaken
+Alemania;Dormagen
+Alemania;Dorsten
+Alemania;Dortmund
+Alemania;Dresden
+Alemania;Duelmen
+Alemania;Dueren
+Alemania;Duesseldorf
+Alemania;Duisburg
+Alemania;Eimsbuettel
+Alemania;Elmshorn
+Alemania;Emden
+Alemania;Erftstadt
+Alemania;Erfurt
+Alemania;Erkelenz
+Alemania;Erkrath
+Alemania;Erlangen
+Alemania;Eschweiler
+Alemania;Essen
+Alemania;Esslingen
+Alemania;Euskirchen
+Alemania;Fellbach
+Alemania;Filderstadt
+Alemania;Flensburg
+Alemania;Frankenthal
+Alemania;Frankfurt (Oder)
+Alemania;Frankfurt am Main
+Alemania;Frechen
+Alemania;Freiberg
+Alemania;Freiburg
+Alemania;Friedrichsfelde
+Alemania;Friedrichshafen
+Alemania;Friedrichshain Bezirk
+Alemania;Fuerth
+Alemania;Fulda
+Alemania;Garbsen
+Alemania;Gelsenkirchen
+Alemania;Gera
+Alemania;Gesundbrunnen
+Alemania;Giessen
+Alemania;Gifhorn
+Alemania;Gladbeck
+Alemania;Goeppingen
+Alemania;Goerlitz
+Alemania;Goettingen
+Alemania;Gohlis
+Alemania;Goslar
+Alemania;Gotha
+Alemania;Grevenbroich
+Alemania;Gronau
+Alemania;Guetersloh
+Alemania;Gummersbach
+Alemania;Hagen
+Alemania;Halle (Saale)
+Alemania;Halle-Neustadt
+Alemania;Hamburg
+Alemania;Hamburg-Mitte
+Alemania;Hamburg-Nord
+Alemania;Hameln
+Alemania;Hamm
+Alemania;Hanau am Main
+Alemania;Hannover
+Alemania;Hansestadt Stade
+Alemania;Harburg
+Alemania;Hattingen
+Alemania;Heidelberg
+Alemania;Heidenheim an der Brenz
+Alemania;Heilbronn
+Alemania;Hellersdorf
+Alemania;Hennef (Sieg)
+Alemania;Herford
+Alemania;Herne
+Alemania;Herten
+Alemania;Herzogenrath
+Alemania;Hilden
+Alemania;Hildesheim
+Alemania;Hof
+Alemania;Homburg
+Alemania;Huerth
+Alemania;Ibbenbueren
+Alemania;Ingolstadt
+Alemania;Iserlohn
+Alemania;Jena
+Alemania;Kaiserslautern
+Alemania;Kamen
+Alemania;Karlsruhe
+Alemania;Kassel
+Alemania;Kempten (Allgaeu)
+Alemania;Kerpen
+Alemania;Kiel
+Alemania;Kleve
+Alemania;Koblenz
+Alemania;Koeln
+Alemania;Koepenick
+Alemania;Konstanz
+Alemania;Krefeld
+Alemania;Kreuzberg
+Alemania;Lahr
+Alemania;Landshut
+Alemania;Langenfeld
+Alemania;Langenhagen
+Alemania;Langenhorn
+Alemania;Lankwitz
+Alemania;Lehrte
+Alemania;Leipzig
+Alemania;Leonberg
+Alemania;Leverkusen
+Alemania;Lichtenrade
+Alemania;Lichterfelde
+Alemania;Lingen
+Alemania;Lippstadt
+Alemania;Loerrach
+Alemania;Ludwigsburg
+Alemania;Ludwigshafen am Rhein
+Alemania;Luebeck
+Alemania;Luedenscheid
+Alemania;Lueneburg
+Alemania;Luenen
+Alemania;Magdeburg
+Alemania;Mainz
+Alemania;Mannheim
+Alemania;Marburg an der Lahn
+Alemania;Mariendorf
+Alemania;Marienthal
+Alemania;Marl
+Alemania;Marzahn
+Alemania;Meerbusch
+Alemania;Meiderich
+Alemania;Melle
+Alemania;Memmingen
+Alemania;Menden
+Alemania;Minden
+Alemania;Mitte
+Alemania;Moabit
+Alemania;Moenchengladbach
+Alemania;Moers
+Alemania;Monheim am Rhein
+Alemania;Muelheim
+Alemania;Muenster
+Alemania;Munich
+Alemania;Neu-Hohenschoenhausen
+Alemania;Neu-Ulm
+Alemania;Neubrandenburg
+Alemania;Neubrueck
+Alemania;Neue Neustadt
+Alemania;Neukoelln
+Alemania;Neumuenster
+Alemania;Neunkirchen
+Alemania;Neuss
+Alemania;Neustadt am Ruebenberge
+Alemania;Neustadt an der Weinstrasse
+Alemania;Neuwied
+Alemania;Nippes
+Alemania;Norderstedt
+Alemania;Nordhausen
+Alemania;Nordhorn
+Alemania;Nuremberg
+Alemania;Oberhausen
+Alemania;Oberursel
+Alemania;Offenbach
+Alemania;Offenburg
+Alemania;Ohligs
+Alemania;Oldenburg
+Alemania;Osnabrueck
+Alemania;Paderborn
+Alemania;Pankow
+Alemania;Passau
+Alemania;Peine
+Alemania;Pforzheim
+Alemania;Pirmasens
+Alemania;Plauen
+Alemania;Porz am Rhein
+Alemania;Potsdam
+Alemania;Prenzlauer Berg Bezirk
+Alemania;Pulheim
+Alemania;Rahlstedt
+Alemania;Rastatt
+Alemania;Ratingen
+Alemania;Ravensburg
+Alemania;Recklinghausen
+Alemania;Regensburg
+Alemania;Reinickendorf
+Alemania;Remscheid
+Alemania;Reutlingen
+Alemania;Rheda-Wiedenbrueck
+Alemania;Rheine
+Alemania;Rheinhausen
+Alemania;Rodenkirchen
+Alemania;Rodgau
+Alemania;Rosenheim
+Alemania;Rostock
+Alemania;Ruesselsheim am Main
+Alemania;Saarbruecken
+Alemania;Salzgitter
+Alemania;Sankt Augustin
+Alemania;Schoeneberg
+Alemania;Schwaebisch Gmuend
+Alemania;Schweinfurt
+Alemania;Schwerin
+Alemania;Schwerte
+Alemania;Siegen
+Alemania;Sindelfingen
+Alemania;Singen
+Alemania;Soest
+Alemania;Solingen
+Alemania;Speyer
+Alemania;Staaken
+Alemania;Steglitz Bezirk
+Alemania;Stolberg
+Alemania;Stralsund
+Alemania;Straubing
+Alemania;Stuttgart
+Alemania;Stuttgart-Ost
+Alemania;Suhl
+Alemania;Tempelhof
+Alemania;Treptow
+Alemania;Trier
+Alemania;Troisdorf
+Alemania;Tuebingen
+Alemania;Ulm
+Alemania;Universitats- und Hansestadt Greifswald
+Alemania;Unna
+Alemania;Velbert
+Alemania;Viersen
+Alemania;Villingen-Schwenningen
+Alemania;Waiblingen
+Alemania;Wandsbek
+Alemania;Wattenscheid
+Alemania;Wedding
+Alemania;Weimar
+Alemania;Weinheim
+Alemania;Weissensee
+Alemania;Wesel
+Alemania;Wetzlar
+Alemania;Wiesbaden
+Alemania;Wilhelmsburg
+Alemania;Wilhelmshaven
+Alemania;Willich
+Alemania;Wilmersdorf
+Alemania;Winterhude
+Alemania;Wismar
+Alemania;Witten
+Alemania;Wolfenbuettel
+Alemania;Wolfsburg
+Alemania;Worms
+Alemania;Wuerzburg
+Alemania;Wuppertal
+Alemania;Zehlendorf
+Alemania;Zwickau
+Argentina;Adrogue
+Argentina;Aguilares
+Argentina;Aimogasta
+Argentina;Albardon
+Argentina;Alderetes
+Argentina;Allen
+Argentina;Alta Gracia
+Argentina;Anatuya
+Argentina;Apostoles
+Argentina;Arrecifes
+Argentina;Arroyito
+Argentina;Arroyo Seco
+Argentina;Avellaneda
+Argentina;Ayacucho
+Argentina;Azul
+Argentina;Bahia Blanca
+Argentina;Balcarce
+Argentina;Balvanera
+Argentina;Banfield
+Argentina;Baradero
+Argentina;Barracas
+Argentina;Barranqueras
+Argentina;Belgrano
+Argentina;Bell Ville
+Argentina;Bella Vista
+Argentina;Berazategui
+Argentina;Berisso
+Argentina;Boedo
+Argentina;Bragado
+Argentina;Buenos Aires
+Argentina;Burzaco
+Argentina;Cafayate
+Argentina;Caleta Olivia
+Argentina;Campana
+Argentina;Canada de Gomez
+Argentina;Canuelas
+Argentina;Capitan Bermudez
+Argentina;Carlos Casares
+Argentina;Carmen de Patagones
+Argentina;Casilda
+Argentina;Castelar
+Argentina;Catamarca
+Argentina;Caucete
+Argentina;Centenario
+Argentina;Chacabuco
+Argentina;Chajari
+Argentina;Charata
+Argentina;Chascomus
+Argentina;Chilecito
+Argentina;Chimbas
+Argentina;Chivilcoy
+Argentina;Cinco Saltos
+Argentina;Cipolletti
+Argentina;Ciudad de Las Heras
+Argentina;Colegiales
+Argentina;Colon
+Argentina;Colonia Caroya
+Argentina;Comodoro Rivadavia
+Argentina;Concepcion del Uruguay
+Argentina;Concordia
+Argentina;Cordoba
+Argentina;Coronda
+Argentina;Coronel Brandsen
+Argentina;Coronel Pringles
+Argentina;Coronel Suarez
+Argentina;Corrientes
+Argentina;Cosquin
+Argentina;Crespo
+Argentina;Cruz del Eje
+Argentina;Curuzu Cuatia
+Argentina;Cutral-Co
+Argentina;Dean Funes
+Argentina;Diamante
+Argentina;Dolores
+Argentina;Don Torcuato
+Argentina;El Bolson
+Argentina;El Calafate
+Argentina;El Palomar
+Argentina;El Soberbio
+Argentina;Eldorado
+Argentina;Embarcacion
+Argentina;Ensenada
+Argentina;Esperanza
+Argentina;Esquel
+Argentina;Esquina
+Argentina;Ezeiza
+Argentina;Famailla
+Argentina;Federal
+Argentina;Firmat
+Argentina;Fontana
+Argentina;Formosa
+Argentina;Galvez
+Argentina;Garupa
+Argentina;General Alvear
+Argentina;General Belgrano
+Argentina;General Gueemes
+Argentina;General Jose de San Martin
+Argentina;General Juan Madariaga
+Argentina;General Mosconi
+Argentina;General Pacheco
+Argentina;General Pico
+Argentina;General Roca
+Argentina;General Villegas
+Argentina;Gobernador Galvez
+Argentina;Gobernador Virasora
+Argentina;Goya
+Argentina;Granadero Baigorria
+Argentina;Gualeguay
+Argentina;Gualeguaychu
+Argentina;Haedo
+Argentina;Hurlingham
+Argentina;Ingeniero Pablo Nogues
+Argentina;Isidro Casanova
+Argentina;Ituzaingo
+Argentina;Jardin America
+Argentina;Jesus Maria
+Argentina;Joaquin V. Gonzalez
+Argentina;Jose C. Paz
+Argentina;Juan Jose Castelli
+Argentina;Junin
+Argentina;La Calera
+Argentina;La Paz
+Argentina;La Plata
+Argentina;La Rioja
+Argentina;La Union
+Argentina;Laboulaye
+Argentina;Laferrere
+Argentina;Lanus
+Argentina;Las Brenas
+Argentina;Las Flores
+Argentina;Las Heras
+Argentina;Las Varillas
+Argentina;Leandro N. Alem
+Argentina;Libertador General San Martin
+Argentina;Lincoln
+Argentina;Lobos
+Argentina;Lomas de Zamora
+Argentina;Los Polvorines
+Argentina;Los Toldos
+Argentina;Lujan
+Argentina;Lujan de Cuyo
+Argentina;Machagai
+Argentina;Malarguee
+Argentina;Mar de Ajo
+Argentina;Mar del Plata
+Argentina;Mar del Tuyu
+Argentina;Marcos Juarez
+Argentina;Mendoza
+Argentina;Mercedes
+Argentina;Merlo
+Argentina;Miramar
+Argentina;Monte Caseros
+Argentina;Monte Chingolo
+Argentina;Montecarlo
+Argentina;Monteros
+Argentina;Moreno
+Argentina;Moron
+Argentina;Morteros
+Argentina;Muniz
+Argentina;Navarro
+Argentina;Necochea
+Argentina;Neuquen
+Argentina;Nogoya
+Argentina;Nueve de Julio
+Argentina;Obera
+Argentina;Olavarria
+Argentina;Palermo
+Argentina;Palpala
+Argentina;Parana
+Argentina;Paso de los Libres
+Argentina;Pehuajo
+Argentina;Perdriel
+Argentina;Perez
+Argentina;Pergamino
+Argentina;Pichanal
+Argentina;Pico Truncado
+Argentina;Piguee
+Argentina;Pilar
+Argentina;Pinamar
+Argentina;Pirane
+Argentina;Plottier
+Argentina;Pocito
+Argentina;Pontevedra
+Argentina;Posadas
+Argentina;Presidencia Roque Saenz Pena
+Argentina;Profesor Salvador Mazza
+Argentina;Puerto Deseado
+Argentina;Puerto Iguazu
+Argentina;Puerto Madryn
+Argentina;Puerto Rico
+Argentina;Punta Alta
+Argentina;Quilmes
+Argentina;Quitilipi
+Argentina;Rafaela
+Argentina;Ramallo
+Argentina;Rawson
+Argentina;Reconquista
+Argentina;Remedios de Escalada de San Martin
+Argentina;Resistencia
+Argentina;Retiro
+Argentina;Rio Ceballos
+Argentina;Rio Colorado
+Argentina;Rio Cuarto
+Argentina;Rio Gallegos
+Argentina;Rio Grande
+Argentina;Rio Segundo
+Argentina;Rio Tercero
+Argentina;Rivadavia
+Argentina;Rodeo del Medio
+Argentina;Rojas
+Argentina;Rosario
+Argentina;Rosario de la Frontera
+Argentina;Rosario de Lerma
+Argentina;Rufino
+Argentina;Saladas
+Argentina;Saladillo
+Argentina;Salta
+Argentina;Salto
+Argentina;San Antonio de Areco
+Argentina;San Antonio de Padua
+Argentina;San Antonio Oeste
+Argentina;San Carlos de Bariloche
+Argentina;San Carlos de Bolivar
+Argentina;San Francisco
+Argentina;San Isidro
+Argentina;San Jorge
+Argentina;San Jose de los Cerrillos
+Argentina;San Jose de Metan
+Argentina;San Juan
+Argentina;San Justo
+Argentina;San Lorenzo
+Argentina;San Luis
+Argentina;San Martin
+Argentina;San Martin de los Andes
+Argentina;San Miguel
+Argentina;San Miguel de Tucuman
+Argentina;San Miguel del Monte
+Argentina;San Nicolas de los Arroyos
+Argentina;San Pedro
+Argentina;San Pedro de Jujuy
+Argentina;San Rafael
+Argentina;San Ramon de la Nueva Oran
+Argentina;San Salvador de Jujuy
+Argentina;San Vicente
+Argentina;Santa Clara del Mar
+Argentina;Santa Elena
+Argentina;Santa Fe
+Argentina;Santa Lucia
+Argentina;Santa Maria
+Argentina;Santa Rosa
+Argentina;Santiago del Estero
+Argentina;Santo Tome
+Argentina;Santos Lugares
+Argentina;Sarandi
+Argentina;Sunchales
+Argentina;Tafi Viejo
+Argentina;Tandil
+Argentina;Tartagal
+Argentina;Termas de Rio Hondo
+Argentina;Tigre
+Argentina;Toay
+Argentina;Tortuguitas
+Argentina;Tostado
+Argentina;Trelew
+Argentina;Trenque Lauquen
+Argentina;Tres Arroyos
+Argentina;Tres Isletas
+Argentina;Tristan Suarez
+Argentina;Tunuyan
+Argentina;Tupungato
+Argentina;Ushuaia
+Argentina;Valentin Alsina
+Argentina;Veinticinco de Mayo
+Argentina;Venado Tuerto
+Argentina;Vera
+Argentina;Victoria
+Argentina;Viedma
+Argentina;Villa Allende
+Argentina;Villa Angela
+Argentina;Villa Carlos Paz
+Argentina;Villa Constitucion
+Argentina;Villa de Mayo
+Argentina;Villa del Rosario
+Argentina;Villa Dolores
+Argentina;Villa General San Martin
+Argentina;Villa Gesell
+Argentina;Villa Lugano
+Argentina;Villa Maria
+Argentina;Villa Mercedes
+Argentina;Villa Nueva
+Argentina;Villa Ocampo
+Argentina;Villa Ortuzar
+Argentina;Villa Paula de Sarmiento
+Argentina;Villa Regina
+Argentina;Villa Santa Rita
+Argentina;Villa Sarmiento
+Argentina;Villaguay
+Argentina;Yerba Buena
+Argentina;Zapala
+Argentina;Zarate
+Bolivia;Achocalla
+Bolivia;Ascencion de Guarayos
+Bolivia;Bermejo
+Bolivia;Camiri
+Bolivia;Caranavi
+Bolivia;Cobija
+Bolivia;Cochabamba
+Bolivia;Colcapirhua
+Bolivia;Cotoca
+Bolivia;El Alto
+Bolivia;El Torno
+Bolivia;Guayaramerin
+Bolivia;Huanuni
+Bolivia;La Paz
+Bolivia;Laja
+Bolivia;Llallagua
+Bolivia;Mizque
+Bolivia;Montero
+Bolivia;Oruro
+Bolivia;Potosi
+Bolivia;Punata
+Bolivia;Quillacollo
+Bolivia;Riberalta
+Bolivia;Sacaba
+Bolivia;San Borja
+Bolivia;San Ignacio de Velasco
+Bolivia;Santa Cruz de la Sierra
+Bolivia;Sipe Sipe
+Bolivia;Sucre
+Bolivia;Tarija
+Bolivia;Tiquipaya
+Bolivia;Trinidad
+Bolivia;Tupiza
+Bolivia;Viacha
+Bolivia;Villa Yapacani
+Bolivia;Villamontes
+Bolivia;Villazon
+Bolivia;Vinto
+Bolivia;Warnes
+Bolivia;Yacuiba
+Brasil;Abaetetuba
+Brasil;Aguas Claras
+Brasil;Aguas Lindas de Goias
+Brasil;Alagoinhas
+Brasil;Altamira
+Brasil;Alvorada
+Brasil;Americana
+Brasil;Ananindeua
+Brasil;Anapolis
+Brasil;Angra dos Reis
+Brasil;Aparecida de Goiania
+Brasil;Apucarana
+Brasil;Aracaju
+Brasil;Aracatuba
+Brasil;Araguaina
+Brasil;Arapiraca
+Brasil;Arapongas
+Brasil;Araraquara
+Brasil;Araras
+Brasil;Araruama
+Brasil;Araucaria
+Brasil;Atibaia
+Brasil;Balneario Camboriu
+Brasil;Barbacena
+Brasil;Barcarena
+Brasil;Barra da Tijuca
+Brasil;Barra Mansa
+Brasil;Barreiras
+Brasil;Barretos
+Brasil;Barueri
+Brasil;Bauru
+Brasil;Belem
+Brasil;Belford Roxo
+Brasil;Belo Horizonte
+Brasil;Bento Goncalves
+Brasil;Betim
+Brasil;Birigui
+Brasil;Blumenau
+Brasil;Boa Vista
+Brasil;Bosque Saude
+Brasil;Botucatu
+Brasil;Braganca
+Brasil;Braganca Paulista
+Brasil;Brasilandia
+Brasil;Brasilia
+Brasil;Brusque
+Brasil;Butanta
+Brasil;Cabo de Santo Agostinho
+Brasil;Cabo Frio
+Brasil;Cachoeirinha
+Brasil;Cachoeiro de Itapemirim
+Brasil;Camacari
+Brasil;Camaragibe
+Brasil;Cameta
+Brasil;Campina Grande
+Brasil;Campinas
+Brasil;Campo Grande
+Brasil;Campo Largo
+Brasil;Campo Limpo
+Brasil;Campos dos Goytacazes
+Brasil;Cangaiba
+Brasil;Canoas
+Brasil;Capao Redondo
+Brasil;Caraguatatuba
+Brasil;Carapicuiba
+Brasil;Cariacica
+Brasil;Caruaru
+Brasil;Cascavel
+Brasil;Castanhal
+Brasil;Caucaia
+Brasil;Caxias
+Brasil;Caxias do Sul
+Brasil;Ceilandia
+Brasil;Chapeco
+Brasil;Cidade Ademar
+Brasil;Cidade Dutra
+Brasil;Cidade Lider
+Brasil;Cidade Tiradentes
+Brasil;Colatina
+Brasil;Colombo
+Brasil;Conselheiro Lafaiete
+Brasil;Contagem
+Brasil;Copacabana
+Brasil;Cotia
+Brasil;Crato
+Brasil;Criciuma
+Brasil;Cuiaba
+Brasil;Curitiba
+Brasil;Diadema
+Brasil;Divinopolis
+Brasil;Dourados
+Brasil;Duque de Caxias
+Brasil;Embu das Artes
+Brasil;Fazenda Rio Grande
+Brasil;Feira de Santana
+Brasil;Ferraz de Vasconcelos
+Brasil;Florianopolis
+Brasil;Fortaleza
+Brasil;Foz do Iguacu
+Brasil;Franca
+Brasil;Francisco Morato
+Brasil;Franco da Rocha
+Brasil;Freguesia do O
+Brasil;Gama
+Brasil;Garanhuns
+Brasil;Goiania
+Brasil;Governador Valadares
+Brasil;Grajau
+Brasil;Gravatai
+Brasil;Guara
+Brasil;Guarapari
+Brasil;Guarapuava
+Brasil;Guaruja
+Brasil;Guarulhos
+Brasil;Hortolandia
+Brasil;Ibirite
+Brasil;Iguatemi
+Brasil;Ilheus
+Brasil;Imperatriz
+Brasil;Indaiatuba
+Brasil;Ipatinga
+Brasil;Itaborai
+Brasil;Itabuna
+Brasil;Itaguai
+Brasil;Itaim Paulista
+Brasil;Itaituba
+Brasil;Itajai
+Brasil;Itapecerica da Serra
+Brasil;Itapetininga
+Brasil;Itapevi
+Brasil;Itapipoca
+Brasil;Itaquaquecetuba
+Brasil;Itaquera
+Brasil;Itu
+Brasil;Jabaquara
+Brasil;Jaboatao dos Guararapes
+Brasil;Jacarei
+Brasil;Jaragua
+Brasil;Jaragua do Sul
+Brasil;Jardim Angela
+Brasil;Jardim Helena
+Brasil;Jardim Presidente Dutra
+Brasil;Jardim Sao Luis
+Brasil;Jau
+Brasil;Jequie
+Brasil;Ji Parana
+Brasil;Joao Pessoa
+Brasil;Joinville
+Brasil;Jose Bonifacio
+Brasil;Juazeiro
+Brasil;Juazeiro do Norte
+Brasil;Juiz de Fora
+Brasil;Jundiai
+Brasil;Lages
+Brasil;Lajeado
+Brasil;Lauro de Freitas
+Brasil;Limeira
+Brasil;Linhares
+Brasil;Londrina
+Brasil;Luziania
+Brasil;Macae
+Brasil;Macapa
+Brasil;Maceio
+Brasil;Mage
+Brasil;Manaus
+Brasil;Maraba
+Brasil;Maracanau
+Brasil;Marica
+Brasil;Marilia
+Brasil;Maringa
+Brasil;Maua
+Brasil;Mogi das Cruzes
+Brasil;Mogi Guacu
+Brasil;Montes Claros
+Brasil;Mossoro
+Brasil;Natal
+Brasil;Nilopolis
+Brasil;Niteroi
+Brasil;Nossa Senhora do Socorro
+Brasil;Nova Friburgo
+Brasil;Nova Iguacu
+Brasil;Novo Hamburgo
+Brasil;Olinda
+Brasil;Osasco
+Brasil;Paco do Lumiar
+Brasil;Palhoca
+Brasil;Palmas
+Brasil;Paranagua
+Brasil;Parauapebas
+Brasil;Parelheiros
+Brasil;Parnaiba
+Brasil;Parnamirim
+Brasil;Passo Fundo
+Brasil;Patos de Minas
+Brasil;Paulista
+Brasil;Pedreira
+Brasil;Pelotas
+Brasil;Petrolina
+Brasil;Petropolis
+Brasil;Pindamonhangaba
+Brasil;Piracicaba
+Brasil;Pirituba
+Brasil;Planaltina
+Brasil;Plano Piloto
+Brasil;Pocos de Caldas
+Brasil;Ponta Grossa
+Brasil;Porto Alegre
+Brasil;Porto Seguro
+Brasil;Porto Velho
+Brasil;Pouso Alegre
+Brasil;Praia Grande
+Brasil;Presidente Prudente
+Brasil;Queimados
+Brasil;Recife
+Brasil;Resende
+Brasil;Ribeirao das Neves
+Brasil;Ribeirao Preto
+Brasil;Rio Branco
+Brasil;Rio Claro
+Brasil;Rio das Ostras
+Brasil;Rio de Janeiro
+Brasil;Rio Grande
+Brasil;Rio Pequeno
+Brasil;Rio Verde
+Brasil;Rondonopolis
+Brasil;Sabara
+Brasil;Sacoma
+Brasil;Salto
+Brasil;Salvador
+Brasil;Samambaia
+Brasil;Santa Barbara d'Oeste
+Brasil;Santa Cruz do Sul
+Brasil;Santa Luzia
+Brasil;Santa Maria
+Brasil;Santa Rita
+Brasil;Santana de Parnaiba
+Brasil;Santarem
+Brasil;Santo Andre
+Brasil;Santos
+Brasil;Sao Bernardo do Campo
+Brasil;Sao Caetano do Sul
+Brasil;Sao Carlos
+Brasil;Sao Felix do Xingu
+Brasil;Sao Goncalo
+Brasil;Sao Joao de Meriti
+Brasil;Sao Jose
+Brasil;Sao Jose de Ribamar
+Brasil;Sao Jose do Rio Preto
+Brasil;Sao Jose dos Campos
+Brasil;Sao Jose dos Pinhais
+Brasil;Sao Leopoldo
+Brasil;Sao Lucas
+Brasil;Sao Luis
+Brasil;Sao Mateus
+Brasil;Sao Paulo
+Brasil;Sao Rafael
+Brasil;Sao Vicente
+Brasil;Sapopemba
+Brasil;Sapucaia do Sul
+Brasil;Senador Canedo
+Brasil;Serra
+Brasil;Sertaozinho
+Brasil;Sete Lagoas
+Brasil;Sinop
+Brasil;Sobral
+Brasil;Sorocaba
+Brasil;Sorriso
+Brasil;Sumare
+Brasil;Suzano
+Brasil;Taboao da Serra
+Brasil;Taguatinga
+Brasil;Tatui
+Brasil;Taubate
+Brasil;Teixeira de Freitas
+Brasil;Teofilo Otoni
+Brasil;Teresina
+Brasil;Teresopolis
+Brasil;Timon
+Brasil;Toledo
+Brasil;Tres Lagoas
+Brasil;Trindade
+Brasil;Uberaba
+Brasil;Uberlandia
+Brasil;Umuarama
+Brasil;Valinhos
+Brasil;Valparaiso de Goias
+Brasil;Varginha
+Brasil;Varzea Grande
+Brasil;Vespasiano
+Brasil;Viamao
+Brasil;Vila Andrade
+Brasil;Vila Curuca
+Brasil;Vila Jacui
+Brasil;Vila Mariana
+Brasil;Vila Velha
+Brasil;Vitoria
+Brasil;Vitoria da Conquista
+Brasil;Vitoria de Santo Antao
+Brasil;Volta Redonda
+Brasil;Votorantim
+Canada;Abbotsford
+Canada;Agincourt North
+Canada;Ahuntsic-Cartierville
+Canada;Airdrie
+Canada;Ajax
+Canada;Alma
+Canada;Ancaster
+Canada;Annex
+Canada;Arcola East
+Canada;Assiniboine South
+Canada;Aurora
+Canada;Aylmer
+Canada;Banbury-Don Mills
+Canada;Barrie
+Canada;Bay Street Corridor
+Canada;Beauport
+Canada;Belleville
+Canada;Beltline
+Canada;Bendale
+Canada;Blainville
+Canada;Boisbriand
+Canada;Bolton
+Canada;Boucherville
+Canada;Bowmanville
+Canada;Bradford
+Canada;Brampton
+Canada;Brandon
+Canada;Brant
+Canada;Brantford
+Canada;Brighouse-City Centre
+Canada;Brossard
+Canada;Burlington
+Canada;Burnaby
+Canada;Caledon
+Canada;Calgary
+Canada;Cambridge
+Canada;Campbell River
+Canada;Cartierville
+Canada;Centre City
+Canada;Centretown
+Canada;Charlesbourg
+Canada;Charlottetown
+Canada;Chateauguay
+Canada;Chatham
+Canada;Chestermere
+Canada;Chicoutimi
+Canada;Chilliwack
+Canada;Chilliwack-Downtown
+Canada;Chomedey
+Canada;Church-Yonge Corridor
+Canada;Clairlea-Birchmount
+Canada;Cloverdale
+Canada;Cochrane
+Canada;Conception Bay South
+Canada;Confederation
+Canada;Coquitlam
+Canada;Core Neighbourhoods
+Canada;Cornwall
+Canada;Cote-Saint-Luc
+Canada;Courtenay
+Canada;Dartmouth
+Canada;Delta
+Canada;Desmarchais-Crawford
+Canada;Dieppe
+Canada;Dollard-Des Ormeaux
+Canada;Don Valley Village
+Canada;Dovercourt-Wallace Emerson-Junction
+Canada;Downsview-Roding-CFB
+Canada;Downtown Vancouver
+Canada;Downtown Winnipeg
+Canada;Drummondville
+Canada;Duvernay
+Canada;East End
+Canada;East Hastings
+Canada;Edmonton
+Canada;Etobicoke
+Canada;Fairview
+Canada;Fleetwood
+Canada;Fort Erie
+Canada;Fort Garry
+Canada;Fort McMurray
+Canada;Fredericton
+Canada;Fredericton Northside
+Canada;Gatineau
+Canada;Georgetown
+Canada;Glenfield-Jane Heights
+Canada;Gloucester
+Canada;Granby
+Canada;Grande Prairie
+Canada;Grandview-Woodlands
+Canada;Greater Sudbury
+Canada;Grimsby
+Canada;Guelph
+Canada;Guildford
+Canada;Halifax
+Canada;Halton Hills
+Canada;Hamilton
+Canada;Hastings-Sunrise
+Canada;Hull
+Canada;Inkster
+Canada;Innisfil
+Canada;Islington-City Centre West
+Canada;Joliette
+Canada;Jonquiere
+Canada;Kamloops
+Canada;Kanata
+Canada;Kelowna
+Canada;Kensington-Cedar Cottage
+Canada;Killarney
+Canada;Kingston
+Canada;Kitchener
+Canada;Kitsilano
+Canada;L'Amoreaux
+Canada;La Cite-Limoilou
+Canada;La Haute-Saint-Charles
+Canada;Lakewood
+Canada;Langford
+Canada;Langley
+Canada;LaSalle
+Canada;Laval
+Canada;Laval-des-Rapides
+Canada;Lawson
+Canada;Le Plateau-Mont-Royal
+Canada;Le Sud-Ouest
+Canada;Le Vieux-Longueuil
+Canada;Leamington
+Canada;Les Rivieres
+Canada;Lethbridge
+Canada;Levis
+Canada;Lloydminster
+Canada;London
+Canada;Longueuil
+Canada;Lower Sackville
+Canada;Malvern
+Canada;Maple Ridge
+Canada;Markham
+Canada;Marpole
+Canada;Mascouche
+Canada;Medicine Hat
+Canada;Mercier-Hochelaga-Maisonneuve
+Canada;Metrotown
+Canada;Milliken
+Canada;Milton
+Canada;Mimico
+Canada;Mirabel
+Canada;Mission
+Canada;Mississauga
+Canada;Moncton
+Canada;Montreal
+Canada;Montreal-Nord
+Canada;Moose Jaw
+Canada;Mount Olive-Silverstone-Jamestown
+Canada;Mount Pleasant
+Canada;Mount Pleasant West
+Canada;Mt Pleasant
+Canada;Nanaimo
+Canada;Nepean
+Canada;Neufchatel-Est-Lebourgneuf
+Canada;New Westminster
+Canada;Newmarket
+Canada;Newton
+Canada;Niagara
+Canada;Niagara Falls
+Canada;Norfolk County
+Canada;North Bay
+Canada;North Cowichan
+Canada;North Delta
+Canada;North Vancouver
+Canada;Notre-Dame-de-Grace
+Canada;Nutana Sector
+Canada;Oakville
+Canada;Okanagan Mission
+Canada;Okotoks
+Canada;Orangeville
+Canada;Orillia
+Canada;Orleans
+Canada;Oshawa
+Canada;Ottawa
+Canada;Ottawa South
+Canada;Parc-Extension
+Canada;Parkwoods-Donalda
+Canada;Penticton
+Canada;Peterborough
+Canada;Pickering
+Canada;Pierrefonds
+Canada;Pierrefonds-Roxboro
+Canada;Point Douglas
+Canada;Pointe-Claire
+Canada;Port Coquitlam
+Canada;Port Moody
+Canada;Prince Albert
+Canada;Prince George
+Canada;Quebec
+Canada;Quinte West
+Canada;Red Deer
+Canada;Regina
+Canada;Renfrew-Collingwood
+Canada;Repentigny
+Canada;Richmond
+Canada;Richmond Hill
+Canada;Rimouski
+Canada;River East
+Canada;River Heights
+Canada;Riviere-des-Prairies-Pointe-aux-Trembles
+Canada;Rock Forest
+Canada;Rosemont-La Petite-Patrie
+Canada;Rouge
+Canada;Rutland
+Canada;Saanich
+Canada;Saguenay
+Canada;Saint John
+Canada;Saint-Constant
+Canada;Saint-Eustache
+Canada;Saint-Georges
+Canada;Saint-Hubert
+Canada;Saint-Hyacinthe
+Canada;Saint-Jean-sur-Richelieu
+Canada;Saint-Jerome
+Canada;Saint-Laurent
+Canada;Saint-Leonard
+Canada;Saint-Louis-de-Terrebonne
+Canada;Saint-Michel
+Canada;Sainte-Foy
+Canada;Sainte-Foy-Sillery-Cap-Rouge
+Canada;Sainte-Julie
+Canada;Salaberry-de-Valleyfield
+Canada;Sarnia
+Canada;Saskatoon
+Canada;Sault Ste. Marie
+Canada;Sept-Iles
+Canada;Seven Oaks
+Canada;Shawinigan
+Canada;Sherbrooke
+Canada;Sherwood Park
+Canada;Snowdon
+Canada;Sorel-Tracy
+Canada;South Riverdale
+Canada;South Surrey
+Canada;Spruce Grove
+Canada;St. Albert
+Canada;St. Boniface
+Canada;St. Catharines
+Canada;St. James-Assiniboia East
+Canada;St. John's
+Canada;St. Thomas
+Canada;St. Vital
+Canada;Stittsville
+Canada;Stoney Creek
+Canada;Stouffville
+Canada;Stratford
+Canada;Strawberry Hill
+Canada;Sunset
+Canada;Surrey
+Canada;Surrey City Centre
+Canada;Sydney
+Canada;Tam O'Shanter-Sullivan
+Canada;Terrebonne
+Canada;Thetford-Mines
+Canada;Thornhill
+Canada;Thunder Bay
+Canada;Timmins
+Canada;Toronto
+Canada;Transcona
+Canada;Trois-Rivieres
+Canada;University Heights
+Canada;Val-des-Arbres
+Canada;Vancouver
+Canada;Vaudreuil-Dorion
+Canada;Vaughan
+Canada;Verdun
+Canada;Vernon
+Canada;Victoria
+Canada;Victoria-Downtown
+Canada;Victoria-Fraserview
+Canada;Victoriaville
+Canada;Ville-Emard
+Canada;Ville-Marie
+Canada;Villeray-Saint-Michel-Parc-Extension
+Canada;Waterfront Communities-The Island
+Canada;Waterloo
+Canada;Welland
+Canada;West End
+Canada;West Hill
+Canada;West Humber-Clairville
+Canada;West Kelowna
+Canada;West Vancouver
+Canada;Westminster-Branson
+Canada;Wexford/Maryvale
+Canada;Whalley
+Canada;Whitby
+Canada;Whitchurch-Stouffville
+Canada;Whitehorse
+Canada;Willoughby
+Canada;Willowdale
+Canada;Willowdale East
+Canada;Windsor
+Canada;Winnipeg
+Canada;Woburn
+Canada;Woodstock
+Canada;York University Heights
+Chile;Alto Hospicio
+Chile;Ancud
+Chile;Angol
+Chile;Antofagasta
+Chile;Arauco
+Chile;Arica
+Chile;Batuco
+Chile;Buin
+Chile;Cabildo
+Chile;Cabrero
+Chile;Calama
+Chile;Calbuco
+Chile;Caldera
+Chile;Canete
+Chile;Carahue
+Chile;Cartagena
+Chile;Casablanca
+Chile;Castro
+Chile;Cauquenes
+Chile;Chicureo
+Chile;Chiguayante
+Chile;Chillan
+Chile;Chillan Viejo
+Chile;Chimbarongo
+Chile;Coelemu
+Chile;Coihueco
+Chile;Colbun
+Chile;Colina
+Chile;Collipulli
+Chile;Concepcion
+Chile;Concon
+Chile;Constitucion
+Chile;Copiapo
+Chile;Coquimbo
+Chile;Coronel
+Chile;Coyhaique
+Chile;Cunco
+Chile;Curacavi
+Chile;Curanilahue
+Chile;Curico
+Chile;El Monte
+Chile;El Quisco
+Chile;Freire
+Chile;Frutillar
+Chile;Graneros
+Chile;Hacienda La Calera
+Chile;Hualpen
+Chile;Hualqui
+Chile;Illapel
+Chile;Iquique
+Chile;La Calera
+Chile;La Cruz
+Chile;La Ligua
+Chile;La Pintana
+Chile;La Serena
+Chile;La Union
+Chile;Labranza
+Chile;Lampa
+Chile;Las Animas
+Chile;Lautaro
+Chile;Lebu
+Chile;Limache
+Chile;Linares
+Chile;Llaillay
+Chile;Llanquihue
+Chile;Lo Prado
+Chile;Loncoche
+Chile;Longavi
+Chile;Los Alamos
+Chile;Los Andes
+Chile;Los Angeles
+Chile;Los Vilos
+Chile;Lota
+Chile;Machali
+Chile;Maipu
+Chile;Maullin
+Chile;Melipilla
+Chile;Molina
+Chile;Mulchen
+Chile;Nacimiento
+Chile;Nueva Imperial
+Chile;Nunoa
+Chile;Osorno
+Chile;Ovalle
+Chile;Padre Hurtado
+Chile;Padre Las Casas
+Chile;Paillaco
+Chile;Paine
+Chile;Panguipulli
+Chile;Parral
+Chile;Penaflor
+Chile;Penalolen
+Chile;Penco
+Chile;Pitrufquen
+Chile;Placilla
+Chile;Pozo Almonte
+Chile;Pucon
+Chile;Puente Alto
+Chile;Puerto Aysen
+Chile;Puerto Montt
+Chile;Puerto Natales
+Chile;Puerto Varas
+Chile;Punta Arenas
+Chile;Purranque
+Chile;Putaendo
+Chile;Quellon
+Chile;Quilicura
+Chile;Quillon
+Chile;Quillota
+Chile;Quilpue
+Chile;Quintero
+Chile;Rancagua
+Chile;Renca
+Chile;Rengo
+Chile;Rio Bueno
+Chile;Sagrada Familia
+Chile;San Antonio
+Chile;San Bernardo
+Chile;San Carlos
+Chile;San Clemente
+Chile;San Esteban
+Chile;San Felipe
+Chile;San Javier
+Chile;San Pedro de la Paz
+Chile;San Vicente
+Chile;San Vicente de Tagua Tagua
+Chile;Santa Cruz
+Chile;Santiago
+Chile;Talagante
+Chile;Talca
+Chile;Talcahuano
+Chile;Temuco
+Chile;Teodoro Schmidt
+Chile;Tocopilla
+Chile;Tome
+Chile;Traiguen
+Chile;Valdivia
+Chile;Vallenar
+Chile;Valparaiso
+Chile;Victoria
+Chile;Vicuna
+Chile;Vilcun
+Chile;Villa Alemana
+Chile;Villa Mercedes
+Chile;Villarrica
+Chile;Vina del Mar
+China;Ankang
+China;Anqing
+China;Anshan
+China;Anshun
+China;Anyang
+China;Aqsu
+China;Baise
+China;Bao'an
+China;Baoding
+China;Baoji
+China;Baoshan
+China;Baotou
+China;Bayan Nur
+China;Bazhong
+China;Beijing
+China;Bengbu
+China;Benxi
+China;Bijie
+China;Binzhou
+China;Bozhou
+China;Cangzhou
+China;Changchun
+China;Changde
+China;Changning
+China;Changsha
+China;Changshu
+China;Changzhi
+China;Changzhou
+China;Chaozhou
+China;Chengde
+China;Chengdu
+China;Chengtangcun
+China;Chenzhou
+China;Chizhou
+China;Chongming
+China;Chongqing
+China;Chuxiong
+China;Chuzhou
+China;Cixi
+China;Dalian
+China;Dandong
+China;Daqing
+China;Datong
+China;Daye
+China;Dazhou
+China;Deyang
+China;Dezhou
+China;Dongcun
+China;Dongguan
+China;Dongsheng
+China;Dongying
+China;E'zhou
+China;Feicheng
+China;Fengxiang
+China;Foshan
+China;Fushun
+China;Fuxin
+China;Fuyang
+China;Fuzhou
+China;Ganzhou
+China;Guang'an
+China;Guangzhou
+China;Guankou
+China;Guigang
+China;Guilin
+China;Guiyang
+China;Guli
+China;Haikou
+China;Handan
+China;Hangzhou
+China;Hanzhong
+China;Harbin
+China;Hebi
+China;Hefei
+China;Hegang
+China;Hengyang
+China;Heshan
+China;Heze
+China;Hezhou
+China;Hohhot
+China;Hondlon
+China;Hongkou
+China;Huai'an
+China;Huaibei
+China;Huaihua
+China;Huainan
+China;Huangpu
+China;Huangshi
+China;Huizhou
+China;Huludao
+China;Huzhou
+China;Ji'an
+China;Jiading
+China;Jiamusi
+China;Jiangmen
+China;Jiangyin
+China;Jiaojiang
+China;Jiaozhou
+China;Jiaozuo
+China;Jiaxing
+China;Jieyang
+China;Jilin
+China;Jinan
+China;Jing'an
+China;Jingmen
+China;Jingzhou
+China;Jinhua
+China;Jining
+China;Jinjiang
+China;Jinshan
+China;Jinzhong
+China;Jinzhou
+China;Jiujiang
+China;Kaifeng
+China;Korla
+China;Kunming
+China;Kunshan
+China;Laibin
+China;Laiwu
+China;Laiyang
+China;Langfang
+China;Lanzhou
+China;Leshan
+China;Lhasa
+China;Lianjiang
+China;Lianyungang
+China;Liaocheng
+China;Liaoyang
+China;Linfen
+China;Lingyuan
+China;Linyi
+China;Liupanshui
+China;Liuzhou
+China;Longyan
+China;Lu'an
+China;Luancheng
+China;Lueliang
+China;Luohe
+China;Luohu District
+China;Luoyang
+China;Luzhou
+China;Ma'anshan
+China;Maoming
+China;Meishan
+China;Meizhou
+China;Mengzi
+China;Mianyang
+China;Mingguang
+China;Minhang
+China;Mudanjiang
+China;Nanchang
+China;Nanchong
+China;Nanhai
+China;Nanjing
+China;Nanning
+China;Nantong
+China;Nanyang
+China;Neijiang
+China;Ningbo
+China;Ordos
+China;Panjin
+China;Panshan
+China;Panzhihua
+China;Pingdingshan
+China;Pingdu
+China;Pingxiang
+China;Pudong
+China;Puning
+China;Putian
+China;Putuo
+China;Puxi
+China;Puyang
+China;Qingdao
+China;Qingpu
+China;Qingshan
+China;Qingyang
+China;Qingyuan
+China;Qinhuangdao
+China;Qinzhou
+China;Qionghai
+China;Qiqihar
+China;Quanzhou
+China;Qujing
+China;Quzhou
+China;Rizhao
+China;Rui'an
+China;Sanhe
+China;Sanmenxia
+China;Sanming
+China;Sanya
+China;Shanghai
+China;Shangluo
+China;Shangqiu
+China;Shangrao
+China;Shangyu
+China;Shantou
+China;Shaoguan
+China;Shaoxing
+China;Shaoyang
+China;Shenyang
+China;Shenzhen
+China;Shihezi
+China;Shijiazhuang
+China;Shiyan
+China;Shizuishan
+China;Shuangyashan
+China;Siping
+China;Sishui
+China;Songjiang
+China;Suining
+China;Suizhou
+China;Suqian
+China;Suzhou
+China;Tai'an
+China;Taicang
+China;Taiyuan
+China;Taizhou
+China;Tanggu
+China;Tangshan
+China;Tianjin
+China;Tianshui
+China;UEruemqi
+China;Ulanqab
+China;Wanning
+China;Wanxian
+China;Wanzhou
+China;Weifang
+China;Weihai
+China;Weinan
+China;Wenchang
+China;Wenzhou
+China;Wuchang
+China;Wuchuan
+China;Wuhan
+China;Wuhu
+China;Wuwei
+China;Wuxi
+China;Wuzhong
+China;Wuzhou
+China;Xi'an
+China;Xiamen
+China;Xiangtan
+China;Xiangyang
+China;Xianyang
+China;Xiaogan
+China;Xingtai
+China;Xining
+China;Xinmin
+China;Xinxiang
+China;Xinyang
+China;Xinyi
+China;Xinyu
+China;Xinzhou
+China;Xuancheng
+China;Xuchang
+China;Xuhui
+China;Xuzhou
+China;Ya'an
+China;Yancheng
+China;Yangjiang
+China;Yangpu
+China;Yangquan
+China;Yangzhou
+China;Yantai
+China;Yibin
+China;Yichang
+China;Yichun
+China;Yinchuan
+China;Yingkou
+China;Yishui
+China;Yiwu
+China;Yixing
+China;Yongzhou
+China;Yueyang
+China;Yulin
+China;Yuncheng
+China;Yunfu
+China;Zaozhuang
+China;Zhabei
+China;Zhangjiagang
+China;Zhangjiakou
+China;Zhangzhou
+China;Zhanjiang
+China;Zhaoqing
+China;Zhaotong
+China;Zhengzhou
+China;Zhenjiang
+China;Zhongshan
+China;Zhongwei
+China;Zhoushan
+China;Zhu Cheng City
+China;Zhuanghe
+China;Zhuhai
+China;Zhumadian
+China;Zhuzhou
+China;Zibo
+China;Zigong
+China;Ziyang
+China;Zoucheng
+China;Zunyi
+Costa Rica;Alajuela
+Costa Rica;Aserri
+Costa Rica;Calle Blancos
+Costa Rica;Canas
+Costa Rica;Cartago
+Costa Rica;Chacarita
+Costa Rica;Colima
+Costa Rica;Curridabat
+Costa Rica;Esparza
+Costa Rica;Guadalupe
+Costa Rica;Guapiles
+Costa Rica;Heredia
+Costa Rica;Ipis
+Costa Rica;Liberia
+Costa Rica;Limon
+Costa Rica;Mercedes Norte
+Costa Rica;Nicoya
+Costa Rica;Paraiso
+Costa Rica;Patarra
+Costa Rica;Puntarenas
+Costa Rica;Purral
+Costa Rica;Quesada
+Costa Rica;San Diego
+Costa Rica;San Felipe
+Costa Rica;San Francisco
+Costa Rica;San Isidro
+Costa Rica;San Jose
+Costa Rica;San Juan
+Costa Rica;San Juan de Dios
+Costa Rica;San Miguel
+Costa Rica;San Pablo
+Costa Rica;San Pedro
+Costa Rica;San Rafael
+Costa Rica;San Rafael Abajo
+Costa Rica;San Rafael Arriba
+Costa Rica;San Vicente
+Costa Rica;San Vicente de Moravia
+Costa Rica;Siquirres
+Costa Rica;Tejar
+Costa Rica;Turrialba
+Ecuador;Ambato
+Ecuador;Arenillas
+Ecuador;Atuntaqui
+Ecuador;Azogues
+Ecuador;Babahoyo
+Ecuador;Bahia de Caraquez
+Ecuador;Balzar
+Ecuador;Boca Suno
+Ecuador;Calceta
+Ecuador;Cariamanga
+Ecuador;Catamayo
+Ecuador;Cayambe
+Ecuador;Chone
+Ecuador;Cuenca
+Ecuador;Daule
+Ecuador;El Empalme
+Ecuador;El Triunfo
+Ecuador;Eloy Alfaro
+Ecuador;Esmeraldas
+Ecuador;Guabo
+Ecuador;Gualaceo
+Ecuador;Guaranda
+Ecuador;Guayaquil
+Ecuador;Huaquillas
+Ecuador;Ibarra
+Ecuador;Jipijapa
+Ecuador;La Libertad
+Ecuador;La Mana
+Ecuador;La Troncal
+Ecuador;Latacunga
+Ecuador;Loja
+Ecuador;Macas
+Ecuador;Machachi
+Ecuador;Machala
+Ecuador;Manta
+Ecuador;Milagro
+Ecuador;Montalvo
+Ecuador;Montecristi
+Ecuador;Naranjal
+Ecuador;Naranjito
+Ecuador;Nueva Loja
+Ecuador;Otavalo
+Ecuador;Pasaje
+Ecuador;Pedro Carbo
+Ecuador;Pelileo
+Ecuador;Pinas
+Ecuador;Playas
+Ecuador;Pomasqui
+Ecuador;Portoviejo
+Ecuador;Posorja
+Ecuador;Puerto Francisco de Orellana
+Ecuador;Pujili
+Ecuador;Puyo
+Ecuador;Quevedo
+Ecuador;Quito
+Ecuador;Riobamba
+Ecuador;Rosa Zarate
+Ecuador;Salinas
+Ecuador;Samborondon
+Ecuador;San Lorenzo de Esmeraldas
+Ecuador;Santa Elena
+Ecuador;Santa Rosa
+Ecuador;Santo Domingo de los Colorados
+Ecuador;Sucre
+Ecuador;Tena
+Ecuador;Tulcan
+Ecuador;Valencia
+Ecuador;Ventanas
+Ecuador;Vinces
+Ecuador;Yaguachi Nuevo
+Ecuador;Zamora
+El Salvador;Acajutla
+El Salvador;Aguilares
+El Salvador;Ahuachapan
+El Salvador;Antiguo Cuscatlan
+El Salvador;Apopa
+El Salvador;Ayutuxtepeque
+El Salvador;Chalatenango
+El Salvador;Chalchuapa
+El Salvador;Cojutepeque
+El Salvador;Cuscatancingo
+El Salvador;Delgado
+El Salvador;Ilopango
+El Salvador;Izalco
+El Salvador;La Libertad
+El Salvador;La Union
+El Salvador;Mejicanos
+El Salvador;Metapan
+El Salvador;Puerto El Triunfo
+El Salvador;Quezaltepeque
+El Salvador;San Francisco
+El Salvador;San Marcos
+El Salvador;San Martin
+El Salvador;San Miguel
+El Salvador;San Rafael Oriente
+El Salvador;San Salvador
+El Salvador;San Vicente
+El Salvador;Santa Ana
+El Salvador;Santa Tecla
+El Salvador;Santiago de Maria
+El Salvador;Sensuntepeque
+El Salvador;Sonsonate
+El Salvador;Sonzacate
+El Salvador;Soyapango
+El Salvador;Usulutan
+El Salvador;Zacatecoluca
+Espana;A Coruna
+Espana;Acacias
+Espana;Adeje
+Espana;Albacete
+Espana;Alcala de Guadaira
+Espana;Alcala de Henares
+Espana;Alcantarilla
+Espana;Alcobendas
+Espana;Alcorcon
+Espana;Alcoy
+Espana;Algeciras
+Espana;Algorta
+Espana;Alhaurin de la Torre
+Espana;Alicante
+Espana;Almeria
+Espana;Aluche
+Espana;Alzira
+Espana;Andujar
+Espana;Antequera
+Espana;Aranjuez
+Espana;Arganda
+Espana;Arganzuela
+Espana;Arona
+Espana;Arrecife
+Espana;Arucas
+Espana;Avila
+Espana;Aviles
+Espana;Azuqueca de Henares
+Espana;Badajoz
+Espana;Badalona
+Espana;Barajas de Madrid
+Espana;Barakaldo
+Espana;Barcelona
+Espana;Barri de les Corts
+Espana;Barri de Sant Andreu
+Espana;Basauri
+Espana;Benalmadena
+Espana;Benidorm
+Espana;Bilbao
+Espana;Blanes
+Espana;Boadilla del Monte
+Espana;Buenavista
+Espana;Burgos
+Espana;Burjassot
+Espana;Caceres
+Espana;Cadiz
+Espana;Calvia
+Espana;Campina
+Espana;Canillas
+Espana;Carabanchel
+Espana;Cartagena
+Espana;Casco Historico de Vallecas
+Espana;Casco Historico de Vicalvaro
+Espana;Castelldefels
+Espana;Castello de la Plana
+Espana;Centro
+Espana;Cerdanyola del Valles
+Espana;Ceuta
+Espana;Chamartin
+Espana;Chamberi
+Espana;Chiclana de la Frontera
+Espana;Cieza
+Espana;Ciudad Lineal
+Espana;Ciudad Real
+Espana;Ciutat Vella
+Espana;Collado-Villalba
+Espana;Colmenar Viejo
+Espana;Cordoba
+Espana;Cornella de Llobregat
+Espana;Coslada
+Espana;Cuatro Caminos
+Espana;Cuenca
+Espana;Delicias
+Espana;Denia
+Espana;Don Benito
+Espana;Dos Hermanas
+Espana;Dreta de l'Eixample
+Espana;Ecija
+Espana;Eixample
+Espana;el Camp de l'Arpa del Clot
+Espana;El Ejido
+Espana;el Guinardo
+Espana;El Prat de Llobregat
+Espana;El Puerto de Santa Maria
+Espana;el Raval
+Espana;El Vendrell
+Espana;Elche
+Espana;Elda
+Espana;Embajadores
+Espana;Entrevias
+Espana;Errenteria
+Espana;Esplugues de Llobregat
+Espana;Estepona
+Espana;Ferrol
+Espana;Figueres
+Espana;Fuencarral
+Espana;Fuencarral-El Pardo
+Espana;Fuengirola
+Espana;Fuenlabrada
+Espana;Gamonal
+Espana;Gandia
+Espana;Gasteiz / Vitoria
+Espana;Gava
+Espana;Getafe
+Espana;Getxo
+Espana;Gijon
+Espana;Girona
+Espana;Gracia
+Espana;Granada
+Espana;Granadilla de Abona
+Espana;Granollers
+Espana;Grao de Murviedro
+Espana;Guadalajara
+Espana;Guindalera
+Espana;Horta-Guinardo
+Espana;Hortaleza
+Espana;Huelva
+Espana;Huesca
+Espana;Ibiza
+Espana;Igualada
+Espana;Irun
+Espana;Jaen
+Espana;Jerez de la Frontera
+Espana;l'Antiga Esquerra de l'Eixample
+Espana;L'Hospitalet de Llobregat
+Espana;La Laguna
+Espana;La Linea de la Concepcion
+Espana;la Nova Esquerra de l'Eixample
+Espana;La Orotava
+Espana;La Rinconada
+Espana;la Vila de Gracia
+Espana;Las Aguilas
+Espana;Las Palmas de Gran Canaria
+Espana;Las Rozas de Madrid
+Espana;Latina
+Espana;Lavapies
+Espana;Leganes
+Espana;Leon
+Espana;Les Corts
+Espana;Linares
+Espana;Llefia
+Espana;Lleida
+Espana;Lloret de Mar
+Espana;Llucmajor
+Espana;Logrono
+Espana;Lorca
+Espana;Los Angeles
+Espana;Los Palacios y Villafranca
+Espana;Los Realejos
+Espana;Los Rosales
+Espana;Lucena
+Espana;Lucero
+Espana;Lugo
+Espana;Madrid
+Espana;Madrid Centro
+Espana;Mairena del Aljarafe
+Espana;Majadahonda
+Espana;Malaga
+Espana;Manacor
+Espana;Manresa
+Espana;Marbella
+Espana;Marratxi
+Espana;Maspalomas
+Espana;Mataro
+Espana;Mazarron
+Espana;Melilla
+Espana;Merida
+Espana;Mieres
+Espana;Mijas
+Espana;Miranda de Ebro
+Espana;Mirasierra
+Espana;Mislata
+Espana;Molina de Segura
+Espana;Mollet del Valles
+Espana;Moncloa-Aravaca
+Espana;Moratalaz
+Espana;Mostoles
+Espana;Motril
+Espana;Murcia
+Espana;Naron
+Espana;Nou Barris
+Espana;Numancia
+Espana;Oleiros
+Espana;Ontinyent
+Espana;Orihuela
+Espana;Ourense
+Espana;Oviedo
+Espana;Palencia
+Espana;Palma
+Espana;Palomeras Bajas
+Espana;Palomeras Sureste
+Espana;Pamplona
+Espana;Parla
+Espana;Paterna
+Espana;Pena Grande
+Espana;Pilar
+Espana;Pinar del Rey
+Espana;Pinto
+Espana;Plasencia
+Espana;Poble Sec
+Espana;Ponferrada
+Espana;Pontevedra
+Espana;Portugalete
+Espana;Pozuelo de Alarcon
+Espana;Prosperidad
+Espana;Pueblo Nuevo
+Espana;Puente de Vallecas
+Espana;Puerta Bonita
+Espana;Puerta del Angel
+Espana;Puerto del Rosario
+Espana;Puerto Real
+Espana;Puertollano
+Espana;Realejo Alto
+Espana;Retiro
+Espana;Reus
+Espana;Rincon de la Victoria
+Espana;Ripollet
+Espana;Rivas-Vaciamadrid
+Espana;Ronda
+Espana;Roquetas de Mar
+Espana;Rubi
+Espana;Sabadell
+Espana;Sagrada Familia
+Espana;Sagunto
+Espana;Salamanca
+Espana;Sama
+Espana;San Bartolome de Tirajana
+Espana;San Blas-Canillejas
+Espana;San Diego
+Espana;San Fernando
+Espana;San Fernando de Henares
+Espana;San Isidro
+Espana;San Pedro Alcantara
+Espana;San Sebastian
+Espana;San Sebastian de los Reyes
+Espana;San Vicent del Raspeig
+Espana;Sanlucar de Barrameda
+Espana;Sant Adria de Besos
+Espana;Sant Andreu
+Espana;Sant Antoni
+Espana;Sant Boi de Llobregat
+Espana;Sant Cugat del Valles
+Espana;Sant Feliu de Llobregat
+Espana;Sant Gervasi - Galvany
+Espana;Sant Marti
+Espana;Santa Coloma de Gramenet
+Espana;Santa Cruz de Tenerife
+Espana;Santa Lucia
+Espana;Santander
+Espana;Santiago de Compostela
+Espana;Sants
+Espana;Sants-Montjuic
+Espana;Santurtzi
+Espana;Santutxu
+Espana;Sarria-Sant Gervasi
+Espana;Segovia
+Espana;Sevilla
+Espana;Soria
+Espana;Talavera de la Reina
+Espana;Tarragona
+Espana;Telde
+Espana;Terrassa
+Espana;Teruel
+Espana;Tetuan de las Victorias
+Espana;Toledo
+Espana;Tomelloso
+Espana;Torre-Pacheco
+Espana;Torrejon de Ardoz
+Espana;Torrelavega
+Espana;Torremolinos
+Espana;Torrent
+Espana;Torrevieja
+Espana;Tortosa
+Espana;Tres Cantos
+Espana;Tudela
+Espana;Usera
+Espana;Utrera
+Espana;Valdefuentes
+Espana;Valdemoro
+Espana;Valencia
+Espana;Valladolid
+Espana;Vallecas
+Espana;Valverde
+Espana;Velez-Malaga
+Espana;Ventas
+Espana;Vic
+Espana;Vicalvaro
+Espana;Vigo
+Espana;Vila-real
+Espana;Viladecans
+Espana;Vilafranca del Penedes
+Espana;Vilagarcia de Arousa
+Espana;Vilanova i la Geltru
+Espana;Villa de Vallecas
+Espana;Villaverde
+Espana;Villena
+Espana;Vista Alegre
+Espana;Yecla
+Espana;Zamora
+Espana;Zaragoza
+Estados Unidos;Abilene
+Estados Unidos;Akron
+Estados Unidos;Albuquerque
+Estados Unidos;Alexandria
+Estados Unidos;Alhambra
+Estados Unidos;Allentown
+Estados Unidos;Amarillo
+Estados Unidos;Amherst
+Estados Unidos;Anaheim
+Estados Unidos;Anchorage
+Estados Unidos;Ann Arbor
+Estados Unidos;Antioch
+Estados Unidos;Arlington
+Estados Unidos;Arvada
+Estados Unidos;Astoria
+Estados Unidos;Athens
+Estados Unidos;Atlanta
+Estados Unidos;Aurora
+Estados Unidos;Austin
+Estados Unidos;Bakersfield
+Estados Unidos;Baltimore
+Estados Unidos;Baton Rouge
+Estados Unidos;Beaumont
+Estados Unidos;Bellevue
+Estados Unidos;Berkeley
+Estados Unidos;Billings
+Estados Unidos;Birmingham
+Estados Unidos;Boise
+Estados Unidos;Borough Park
+Estados Unidos;Boston
+Estados Unidos;Bridgeport
+Estados Unidos;Brooklyn
+Estados Unidos;Brownsville
+Estados Unidos;Buffalo
+Estados Unidos;Bushwick
+Estados Unidos;Cambridge
+Estados Unidos;Cape Coral
+Estados Unidos;Carlsbad
+Estados Unidos;Carrollton
+Estados Unidos;Cary
+Estados Unidos;Cedar Rapids
+Estados Unidos;Chandler
+Estados Unidos;Charleston
+Estados Unidos;Charlotte
+Estados Unidos;Chattanooga
+Estados Unidos;Chesapeake
+Estados Unidos;Chicago
+Estados Unidos;Chico
+Estados Unidos;Chula Vista
+Estados Unidos;Cincinnati
+Estados Unidos;Clarksville
+Estados Unidos;Clearwater
+Estados Unidos;Cleveland
+Estados Unidos;Colorado Springs
+Estados Unidos;Columbia
+Estados Unidos;Columbus
+Estados Unidos;Concord
+Estados Unidos;Coral Springs
+Estados Unidos;Corona
+Estados Unidos;Corpus Christi
+Estados Unidos;Costa Mesa
+Estados Unidos;Cypress
+Estados Unidos;Dallas
+Estados Unidos;Dayton
+Estados Unidos;Deer Valley
+Estados Unidos;Denton
+Estados Unidos;Denver
+Estados Unidos;Des Moines
+Estados Unidos;Detroit
+Estados Unidos;Downey
+Estados Unidos;Durham
+Estados Unidos;East Chattanooga
+Estados Unidos;East Flatbush
+Estados Unidos;East Hampton
+Estados Unidos;East Harlem
+Estados Unidos;East Independence
+Estados Unidos;East Los Angeles
+Estados Unidos;East New York
+Estados Unidos;El Monte
+Estados Unidos;El Paso
+Estados Unidos;Elgin
+Estados Unidos;Elizabeth
+Estados Unidos;Elk Grove
+Estados Unidos;Elmhurst
+Estados Unidos;Escondido
+Estados Unidos;Eugene
+Estados Unidos;Evansville
+Estados Unidos;Fairfield
+Estados Unidos;Fargo
+Estados Unidos;Fayetteville
+Estados Unidos;Fontana
+Estados Unidos;Fort Collins
+Estados Unidos;Fort Lauderdale
+Estados Unidos;Fort Wayne
+Estados Unidos;Fort Worth
+Estados Unidos;Fremont
+Estados Unidos;Fresno
+Estados Unidos;Frisco
+Estados Unidos;Fullerton
+Estados Unidos;Gainesville
+Estados Unidos;Garden Grove
+Estados Unidos;Garland
+Estados Unidos;Gilbert
+Estados Unidos;Glendale
+Estados Unidos;Grand Prairie
+Estados Unidos;Grand Rapids
+Estados Unidos;Gravesend
+Estados Unidos;Greensboro
+Estados Unidos;Gresham
+Estados Unidos;Hampton
+Estados Unidos;Harlem
+Estados Unidos;Hartford
+Estados Unidos;Hayward
+Estados Unidos;Henderson
+Estados Unidos;Hialeah
+Estados Unidos;High Point
+Estados Unidos;Hollywood
+Estados Unidos;Honolulu
+Estados Unidos;Houston
+Estados Unidos;Huntington Beach
+Estados Unidos;Huntsville
+Estados Unidos;Independence
+Estados Unidos;Indianapolis
+Estados Unidos;Inglewood
+Estados Unidos;Irvine
+Estados Unidos;Irving
+Estados Unidos;Jackson
+Estados Unidos;Jacksonville
+Estados Unidos;Jamaica
+Estados Unidos;Jersey City
+Estados Unidos;Joliet
+Estados Unidos;Kansas City
+Estados Unidos;Kent
+Estados Unidos;Killeen
+Estados Unidos;Knoxville
+Estados Unidos;Koreatown
+Estados Unidos;Lafayette
+Estados Unidos;Lakewood
+Estados Unidos;Lancaster
+Estados Unidos;Lansing
+Estados Unidos;Laredo
+Estados Unidos;Las Vegas
+Estados Unidos;Lexington
+Estados Unidos;Lexington-Fayette
+Estados Unidos;Lincoln
+Estados Unidos;Little Rock
+Estados Unidos;Long Beach
+Estados Unidos;Los Angeles
+Estados Unidos;Louisville
+Estados Unidos;Lowell
+Estados Unidos;Lubbock
+Estados Unidos;Madison
+Estados Unidos;Manchester
+Estados Unidos;Manhattan
+Estados Unidos;Maryvale
+Estados Unidos;McAllen
+Estados Unidos;McKinney
+Estados Unidos;Meads
+Estados Unidos;Memphis
+Estados Unidos;Mesa
+Estados Unidos;Mesquite
+Estados Unidos;Metairie
+Estados Unidos;Metairie Terrace
+Estados Unidos;Miami
+Estados Unidos;Miami Gardens
+Estados Unidos;Midland
+Estados Unidos;Milwaukee
+Estados Unidos;Minneapolis
+Estados Unidos;Miramar
+Estados Unidos;Mobile
+Estados Unidos;Modesto
+Estados Unidos;Montgomery
+Estados Unidos;Moreno Valley
+Estados Unidos;Murfreesboro
+Estados Unidos;Murrieta
+Estados Unidos;Naperville
+Estados Unidos;Nashville
+Estados Unidos;New Haven
+Estados Unidos;New Orleans
+Estados Unidos;New South Memphis
+Estados Unidos;New York City
+Estados Unidos;Newark
+Estados Unidos;Newport News
+Estados Unidos;Norfolk
+Estados Unidos;Norman
+Estados Unidos;North Las Vegas
+Estados Unidos;North Peoria
+Estados Unidos;North Stamford
+Estados Unidos;Oakland
+Estados Unidos;Oceanside
+Estados Unidos;Odessa
+Estados Unidos;Oklahoma City
+Estados Unidos;Olathe
+Estados Unidos;Omaha
+Estados Unidos;Ontario
+Estados Unidos;Orange
+Estados Unidos;Orlando
+Estados Unidos;Overland Park
+Estados Unidos;Oxnard
+Estados Unidos;Palm Bay
+Estados Unidos;Palmdale
+Estados Unidos;Paradise
+Estados Unidos;Pasadena
+Estados Unidos;Paterson
+Estados Unidos;Pembroke Pines
+Estados Unidos;Peoria
+Estados Unidos;Philadelphia
+Estados Unidos;Phoenix
+Estados Unidos;Pittsburgh
+Estados Unidos;Plano
+Estados Unidos;Pomona
+Estados Unidos;Port Saint Lucie
+Estados Unidos;Portland
+Estados Unidos;Providence
+Estados Unidos;Provo
+Estados Unidos;Queens
+Estados Unidos;Raleigh
+Estados Unidos;Rancho Cucamonga
+Estados Unidos;Reno
+Estados Unidos;Richardson
+Estados Unidos;Richmond
+Estados Unidos;Riverside
+Estados Unidos;Rochester
+Estados Unidos;Rockford
+Estados Unidos;Roseville
+Estados Unidos;Round Rock
+Estados Unidos;Sacramento
+Estados Unidos;Saint Paul
+Estados Unidos;Salem
+Estados Unidos;Salinas
+Estados Unidos;Salt Lake City
+Estados Unidos;San Antonio
+Estados Unidos;San Bernardino
+Estados Unidos;San Diego
+Estados Unidos;San Francisco
+Estados Unidos;San Jose
+Estados Unidos;Santa Ana
+Estados Unidos;Santa Clara
+Estados Unidos;Santa Clarita
+Estados Unidos;Santa Rosa
+Estados Unidos;Savannah
+Estados Unidos;Scottsdale
+Estados Unidos;Seattle
+Estados Unidos;Sheepshead Bay
+Estados Unidos;Shreveport
+Estados Unidos;Simi Valley
+Estados Unidos;Sioux Falls
+Estados Unidos;South Boston
+Estados Unidos;Spokane
+Estados Unidos;Spring Valley
+Estados Unidos;Springfield
+Estados Unidos;St. Louis
+Estados Unidos;St. Petersburg
+Estados Unidos;Stamford
+Estados Unidos;Staten Island
+Estados Unidos;Sterling Heights
+Estados Unidos;Stockton
+Estados Unidos;Sunnyvale
+Estados Unidos;Sunrise Manor
+Estados Unidos;Sunset Park
+Estados Unidos;Surprise
+Estados Unidos;Syracuse
+Estados Unidos;Tacoma
+Estados Unidos;Tallahassee
+Estados Unidos;Tampa
+Estados Unidos;Temecula
+Estados Unidos;Tempe
+Estados Unidos;Tempe Junction
+Estados Unidos;The Bronx
+Estados Unidos;Thornton
+Estados Unidos;Thousand Oaks
+Estados Unidos;Toledo
+Estados Unidos;Topeka
+Estados Unidos;Torrance
+Estados Unidos;Tri-Cities
+Estados Unidos;Tucson
+Estados Unidos;Tulsa
+Estados Unidos;Tuscaloosa
+Estados Unidos;Upper West Side
+Estados Unidos;Valencia
+Estados Unidos;Vallejo
+Estados Unidos;Van Nuys
+Estados Unidos;Vancouver
+Estados Unidos;Victorville
+Estados Unidos;Virginia Beach
+Estados Unidos;Visalia
+Estados Unidos;Waco
+Estados Unidos;Warren
+Estados Unidos;Washington
+Estados Unidos;Washington Heights
+Estados Unidos;West Jordan
+Estados Unidos;West Palm Beach
+Estados Unidos;West Raleigh
+Estados Unidos;West Valley City
+Estados Unidos;Westminster
+Estados Unidos;Wichita
+Estados Unidos;Wilmington
+Estados Unidos;Winston-Salem
+Estados Unidos;Worcester
+Estados Unidos;Yonkers
+Francia;Agen
+Francia;Aix-en-Provence
+Francia;Ajaccio
+Francia;Albi
+Francia;Ales
+Francia;Alfortville
+Francia;Amiens
+Francia;Angers
+Francia;Anglet
+Francia;Angouleme
+Francia;Annecy
+Francia;Antibes
+Francia;Antony
+Francia;Argenteuil
+Francia;Arles
+Francia;Arras
+Francia;Asnieres-sur-Seine
+Francia;Athis-Mons
+Francia;Aubagne
+Francia;Aubervilliers
+Francia;Aulnay-sous-Bois
+Francia;Aurillac
+Francia;Auxerre
+Francia;Avignon
+Francia;Bagneux
+Francia;Bagnolet
+Francia;Bastia
+Francia;Bayonne
+Francia;Beauvais
+Francia;Bel-Air
+Francia;Belfort
+Francia;Besancon
+Francia;Bethune
+Francia;Beziers
+Francia;Biarritz
+Francia;Blois
+Francia;Bobigny
+Francia;Bondy
+Francia;Bordeaux
+Francia;Boulogne-Billancourt
+Francia;Boulogne-sur-Mer
+Francia;Bourg-en-Bresse
+Francia;Bourges
+Francia;Brest
+Francia;Brive-la-Gaillarde
+Francia;Bron
+Francia;Caen
+Francia;Cagnes-sur-Mer
+Francia;Calais
+Francia;Caluire-et-Cuire
+Francia;Cambrai
+Francia;Cannes
+Francia;Carcassonne
+Francia;Castres
+Francia;Cergy
+Francia;Cergy-Pontoise
+Francia;Chalon-sur-Saone
+Francia;Chalons-en-Champagne
+Francia;Chambery
+Francia;Champigny-sur-Marne
+Francia;Charenton-le-Pont
+Francia;Charleville-Mezieres
+Francia;Chartres
+Francia;Chateauroux
+Francia;Chatellerault
+Francia;Chatenay-Malabry
+Francia;Chatillon
+Francia;Chelles
+Francia;Choisy-le-Roi
+Francia;Cholet
+Francia;Clamart
+Francia;Clermont-Ferrand
+Francia;Clichy
+Francia;Colmar
+Francia;Colombes
+Francia;Colomiers
+Francia;Compiegne
+Francia;Conflans-Sainte-Honorine
+Francia;Corbeil-Essonnes
+Francia;Courbevoie
+Francia;Creil
+Francia;Creteil
+Francia;Dieppe
+Francia;Dijon
+Francia;Douai
+Francia;Draguignan
+Francia;Drancy
+Francia;Dreux
+Francia;Dunkirk
+Francia;Echirolles
+Francia;Epinal
+Francia;Epinay-sur-Seine
+Francia;Evreux
+Francia;Evry
+Francia;Folie Mericourt
+Francia;Fontenay-sous-Bois
+Francia;Franconville
+Francia;Frejus
+Francia;Gagny
+Francia;Gap
+Francia;Gare
+Francia;Garges-les-Gonesse
+Francia;Gennevilliers
+Francia;Grasse
+Francia;Grenoble
+Francia;Guyancourt
+Francia;Haguenau
+Francia;Houilles
+Francia;Hyeres
+Francia;Issy-les-Moulineaux
+Francia;Istres
+Francia;Ivry-sur-Seine
+Francia;Joue-les-Tours
+Francia;Juan-les-Pins
+Francia;La Ciotat
+Francia;La Courneuve
+Francia;La Roche-sur-Yon
+Francia;La Rochelle
+Francia;La Seyne-sur-Mer
+Francia;Laval
+Francia;Le Blanc-Mesnil
+Francia;Le Cannet
+Francia;Le Havre
+Francia;Le Mans
+Francia;Le Perreux-sur-Marne
+Francia;Lens
+Francia;Les Mureaux
+Francia;Levallois-Perret
+Francia;Lievin
+Francia;Lille
+Francia;Limoges
+Francia;Livry-Gargan
+Francia;Lorient
+Francia;Lyon
+Francia;Lyon 02
+Francia;Lyon 03
+Francia;Lyon 04
+Francia;Lyon 05
+Francia;Lyon 06
+Francia;Lyon 07
+Francia;Lyon 08
+Francia;Lyon 09
+Francia;Macon
+Francia;Maison Blanche
+Francia;Maisons-Alfort
+Francia;Mantes-la-Jolie
+Francia;Marcq-en-Baroeul
+Francia;Marignane
+Francia;Marne La Vallee
+Francia;Marseille
+Francia;Marseille 01
+Francia;Marseille 03
+Francia;Marseille 04
+Francia;Marseille 05
+Francia;Marseille 06
+Francia;Marseille 07
+Francia;Marseille 08
+Francia;Marseille 09
+Francia;Marseille 10
+Francia;Marseille 11
+Francia;Marseille 12
+Francia;Marseille 13
+Francia;Marseille 14
+Francia;Marseille 15
+Francia;Martigues
+Francia;Massy
+Francia;Maubeuge
+Francia;Meaux
+Francia;Melun
+Francia;Merignac
+Francia;Metz
+Francia;Meudon
+Francia;Mont-de-Marsan
+Francia;Montauban
+Francia;Montelimar
+Francia;Montigny-le-Bretonneux
+Francia;Montlucon
+Francia;Montpellier
+Francia;Montreuil
+Francia;Montrouge
+Francia;Mulhouse
+Francia;Nancy
+Francia;Nanterre
+Francia;Nantes
+Francia;Narbonne
+Francia;Neuilly-sur-Marne
+Francia;Neuilly-sur-Seine
+Francia;Nevers
+Francia;Nice
+Francia;Nimes
+Francia;Niort
+Francia;Nogent-sur-Marne
+Francia;Noisy-le-Grand
+Francia;Noisy-le-Sec
+Francia;Orleans
+Francia;Palaiseau
+Francia;Pantin
+Francia;Paris
+Francia;Paris 03 Temple
+Francia;Paris 05 Pantheon
+Francia;Paris 06 Luxembourg
+Francia;Paris 07 Palais-Bourbon
+Francia;Paris 08 Elysee
+Francia;Paris 09 Opera
+Francia;Paris 10 Entrepot
+Francia;Paris 10e Arrondissement
+Francia;Paris 11 Popincourt
+Francia;Paris 11e Arrondissement
+Francia;Paris 12 Reuilly
+Francia;Paris 12e Arrondissement
+Francia;Paris 13 Gobelins
+Francia;Paris 13e Arrondissement
+Francia;Paris 14 Observatoire
+Francia;Paris 15 Vaugirard
+Francia;Paris 16 Passy
+Francia;Paris 17 Batignolles-Monceau
+Francia;Paris 18 Buttes-Montmartre
+Francia;Paris 19 Buttes-Chaumont
+Francia;Paris 20 Menilmontant
+Francia;Pau
+Francia;Perigueux
+Francia;Perpignan
+Francia;Pessac
+Francia;Picpus
+Francia;Plaisir
+Francia;Poissy
+Francia;Poitiers
+Francia;Pontault-Combault
+Francia;Puteaux
+Francia;Quimper
+Francia;Reims
+Francia;Rennes
+Francia;Reze
+Francia;Roanne
+Francia;Romans-sur-Isere
+Francia;Roquette
+Francia;Rosny-sous-Bois
+Francia;Roubaix
+Francia;Rouen
+Francia;Rueil-Malmaison
+Francia;Saint-Brieuc
+Francia;Saint-Chamond
+Francia;Saint-Denis
+Francia;Saint-Dizier
+Francia;Saint-Etienne
+Francia;Saint-Germain-en-Laye
+Francia;Saint-Herblain
+Francia;Saint-Malo
+Francia;Saint-Martin-d'Heres
+Francia;Saint-Maur-des-Fosses
+Francia;Saint-Nazaire
+Francia;Saint-Ouen
+Francia;Saint-Priest
+Francia;Saint-Quentin
+Francia;Saint-Quentin-en-Yvelines
+Francia;Saint-Raphael
+Francia;Sainte-Genevieve-des-Bois
+Francia;Sainte-Marguerite
+Francia;Salon-de-Provence
+Francia;Sarcelles
+Francia;Sartrouville
+Francia;Saumur
+Francia;Savigny-sur-Orge
+Francia;Schiltigheim
+Francia;Sete
+Francia;Sevran
+Francia;Six-Fours-les-Plages
+Francia;Soissons
+Francia;Stains
+Francia;Strasbourg
+Francia;Suresnes
+Francia;Talence
+Francia;Tarbes
+Francia;Thionville
+Francia;Thonon-les-Bains
+Francia;Toulon
+Francia;Toulouse
+Francia;Tourcoing
+Francia;Tours
+Francia;Tremblay-en-France
+Francia;Troyes
+Francia;Valence
+Francia;Valenciennes
+Francia;Vandoeuvre-les-Nancy
+Francia;Vannes
+Francia;Vaulx-en-Velin
+Francia;Venissieux
+Francia;Versailles
+Francia;Vienne
+Francia;Villefranche-sur-Saone
+Francia;Villejuif
+Francia;Villeneuve-d'Ascq
+Francia;Villeneuve-Saint-Georges
+Francia;Villepinte
+Francia;Villeurbanne
+Francia;Vincennes
+Francia;Viry-Chatillon
+Francia;Vitrolles
+Francia;Vitry-sur-Seine
+Francia;Wattrelos
+Guatemala;Alotenango
+Guatemala;Amatitlan
+Guatemala;Antigua Guatemala
+Guatemala;Asuncion Mita
+Guatemala;Barberena
+Guatemala;Cabrican
+Guatemala;Cantel
+Guatemala;Chicacao
+Guatemala;Chichicastenango
+Guatemala;Chimaltenango
+Guatemala;Chinautla
+Guatemala;Chiquimula
+Guatemala;Chisec
+Guatemala;Ciudad Vieja
+Guatemala;Coatepeque
+Guatemala;Coban
+Guatemala;Colomba
+Guatemala;Comalapa
+Guatemala;Comitancillo
+Guatemala;Cuilapa
+Guatemala;El Asintal
+Guatemala;El Estor
+Guatemala;El Palmar
+Guatemala;El Tejar
+Guatemala;Escuintla
+Guatemala;Esquipulas
+Guatemala;Flores
+Guatemala;Fraijanes
+Guatemala;Gualan
+Guatemala;Guastatoya
+Guatemala;Guatemala City
+Guatemala;Guazacapan
+Guatemala;Huehuetenango
+Guatemala;Jacaltenango
+Guatemala;Jalapa
+Guatemala;Jalpatagua
+Guatemala;Jocotenango
+Guatemala;Jutiapa
+Guatemala;La Esperanza
+Guatemala;La Gomera
+Guatemala;Livingston
+Guatemala;Malacatan
+Guatemala;Masagua
+Guatemala;Mazatenango
+Guatemala;Mixco
+Guatemala;Momostenango
+Guatemala;Morales
+Guatemala;Nahuala
+Guatemala;Nebaj
+Guatemala;Nuevo San Carlos
+Guatemala;Ostuncalco
+Guatemala;Palencia
+Guatemala;Palin
+Guatemala;Panzos
+Guatemala;Patulul
+Guatemala;Patzicia
+Guatemala;Patzun
+Guatemala;Petapa
+Guatemala;Poptun
+Guatemala;Puerto Barrios
+Guatemala;Puerto San Jose
+Guatemala;Quetzaltenango
+Guatemala;Rabinal
+Guatemala;Retalhuleu
+Guatemala;Salama
+Guatemala;Salcaja
+Guatemala;San Andres Itzapa
+Guatemala;San Andres Xecul
+Guatemala;San Benito
+Guatemala;San Cristobal Verapaz
+Guatemala;San Felipe
+Guatemala;San Francisco El Alto
+Guatemala;San Francisco Zapotitlan
+Guatemala;San Jose Pinula
+Guatemala;San Juan Sacatepequez
+Guatemala;San Lucas Sacatepequez
+Guatemala;San Luis Jilotepeque
+Guatemala;San Marcos
+Guatemala;San Pablo Jocopilas
+Guatemala;San Pedro Ayampuc
+Guatemala;San Pedro Carcha
+Guatemala;San Pedro Sacatepequez
+Guatemala;San Sebastian
+Guatemala;Sanarate
+Guatemala;Santa Barbara
+Guatemala;Santa Catarina Pinula
+Guatemala;Santa Cruz del Quiche
+Guatemala;Santa Lucia Cotzumalguapa
+Guatemala;Santa Maria de Jesus
+Guatemala;Santiago Atitlan
+Guatemala;Santiago Sacatepequez
+Guatemala;Solola
+Guatemala;Soloma
+Guatemala;Sumpango
+Guatemala;Tecpan Guatemala
+Guatemala;Tiquisate
+Guatemala;Totonicapan
+Guatemala;Villa Canales
+Guatemala;Villa Nueva
+Guatemala;Yepocapa
+Guatemala;Zacapa
+Guatemala;Zaragoza
+Honduras;Arizona
+Honduras;Atima
+Honduras;Azacualpa
+Honduras;Belen Gualcho
+Honduras;Catacamas
+Honduras;Choloma
+Honduras;Ciudad Choluteca
+Honduras;Cofradia
+Honduras;Colomoncagua
+Honduras;Comayagua
+Honduras;Corquin
+Honduras;Cucuyagua
+Honduras;Danli
+Honduras;Dulce Nombre de Culmi
+Honduras;El Negrito
+Honduras;El Paraiso
+Honduras;El Progreso
+Honduras;El Rosario
+Honduras;Erandique
+Honduras;Esquias
+Honduras;Gualaco
+Honduras;Iriona
+Honduras;Juticalpa
+Honduras;La Ceiba
+Honduras;La Iguala
+Honduras;La Lima
+Honduras;La Paz
+Honduras;Langue
+Honduras;Lepaera
+Honduras;Macuelizo
+Honduras;Marcovia
+Honduras;Moroceli
+Honduras;Olanchito
+Honduras;Omoa
+Honduras;Potrerillos
+Honduras;Puerto Cortez
+Honduras;Quimistan
+Honduras;Saba
+Honduras;Sabanagrande
+Honduras;San Antonio de Cortes
+Honduras;San Francisco de Yojoa
+Honduras;San Jose de Colinas
+Honduras;San Juan de Flores
+Honduras;San Lorenzo
+Honduras;San Luis
+Honduras;San Pedro de Copan
+Honduras;San Pedro Sula
+Honduras;Santa Barbara
+Honduras;Santa Cruz de Yojoa
+Honduras;Santa Rita
+Honduras;Santa Rosa de Copan
+Honduras;Siguatepeque
+Honduras;Sonaguera
+Honduras;Sulaco
+Honduras;Tegucigalpa
+Honduras;Tela
+Honduras;Teupasenti
+Honduras;Tocoa
+Honduras;Victoria
+Honduras;Villa de San Antonio
+Honduras;Villanueva
+Honduras;Yamaranguila
+Honduras;Yorito
+Honduras;Yoro
+Italia;Abbiategrasso
+Italia;Acerra
+Italia;Acilia-Castel Fusano-Ostia Antica
+Italia;Acireale
+Italia;Adrano
+Italia;Afragola
+Italia;Agrigento
+Italia;Alcamo
+Italia;Alessandria
+Italia;Alghero
+Italia;Altamura
+Italia;Ancona
+Italia;Andria
+Italia;Angri
+Italia;Anzio
+Italia;Aosta
+Italia;Aprilia
+Italia;Arcella
+Italia;Arenella
+Italia;Arezzo
+Italia;Arzano
+Italia;Ascoli Piceno
+Italia;Asti
+Italia;Avellino
+Italia;Aversa
+Italia;Avezzano
+Italia;Avvocata
+Italia;Bagheria
+Italia;Bande Nere
+Italia;Barcellona Pozzo di Gotto
+Italia;Bari
+Italia;Barletta
+Italia;Barra
+Italia;Barriera di Lanzo
+Italia;Barriera di Milano
+Italia;Bassano del Grappa
+Italia;Battipaglia
+Italia;Benevento
+Italia;Bergamo
+Italia;Biella
+Italia;Bisceglie
+Italia;Bitonto
+Italia;Bollate
+Italia;Bologna
+Italia;Bolzano
+Italia;Borgo San Paolo
+Italia;Brescia
+Italia;Brindisi
+Italia;Brugherio
+Italia;Buenos Aires - Venezia
+Italia;Busto Arsizio
+Italia;Cagliari
+Italia;Caivano
+Italia;Caltagirone
+Italia;Caltanissetta
+Italia;Campi Bisenzio
+Italia;Campo di Marte
+Italia;Campobasso
+Italia;Canicatti
+Italia;Cantu
+Italia;Capannori
+Italia;Carini
+Italia;Carpi
+Italia;Carrara
+Italia;Casal Palocco
+Italia;Casale Monferrato
+Italia;Casalecchio di Reno
+Italia;Casalnuovo di Napoli
+Italia;Cascina
+Italia;Caserta
+Italia;Casoria
+Italia;Castellammare di Stabia
+Italia;Castelvetrano
+Italia;Catania
+Italia;Catanzaro
+Italia;Cava De Tirreni
+Italia;Cenisia
+Italia;Cerignola
+Italia;Cesano Maderno
+Italia;Cesena
+Italia;Chiaia
+Italia;Chieri
+Italia;Chieti
+Italia;Chioggia
+Italia;Ciampino
+Italia;Cinisello Balsamo
+Italia;Circoiscrizione I
+Italia;Circoiscrizione II
+Italia;Circoiscrizione III
+Italia;Circoiscrizione IV
+Italia;Circoiscrizione V
+Italia;Circoiscrizione VI
+Italia;Circoiscrizione VII
+Italia;Circoiscrizione VIII
+Italia;Citta Studi
+Italia;Civitanova Marche
+Italia;Civitavecchia
+Italia;Collegno
+Italia;Cologno Monzese
+Italia;Como
+Italia;Corato
+Italia;Corsico
+Italia;Cosenza
+Italia;Crema
+Italia;Cremona
+Italia;Crotone
+Italia;Cuneo
+Italia;Desio
+Italia;Empoli
+Italia;Ercolano
+Italia;Faenza
+Italia;Fano
+Italia;Favara
+Italia;Ferrara
+Italia;Filadelfia
+Italia;Fiumicino
+Italia;Florence
+Italia;Foggia
+Italia;Foligno
+Italia;Fondi
+Italia;Forli
+Italia;Formigine
+Italia;Francavilla Fontana
+Italia;Frosinone
+Italia;Fuorigrotta
+Italia;Gallarate
+Italia;Gallaratese
+Italia;Gela
+Italia;Genoa
+Italia;Giambellino
+Italia;Giugliano in Campania
+Italia;Gorizia
+Italia;Gravina in Puglia
+Italia;Grosseto
+Italia;Grottaglie
+Italia;Grugliasco
+Italia;Guidonia Montecelio
+Italia;Imola
+Italia;Imperia
+Italia;Jesi
+Italia;L'Aquila
+Italia;La Spezia
+Italia;Ladispoli
+Italia;Lamezia Terme
+Italia;Lanciano
+Italia;Latina
+Italia;Lecce
+Italia;Lecco
+Italia;Legnano
+Italia;Licata
+Italia;Lido di Ostia
+Italia;Limbiate
+Italia;Lingotto
+Italia;Lissone
+Italia;Livorno
+Italia;Lodi
+Italia;Lodi - Corvetto
+Italia;Loreto
+Italia;Lucca
+Italia;Lucera
+Italia;Maddaloni
+Italia;Manfredonia
+Italia;Mantua
+Italia;Marano di Napoli
+Italia;Marcianise
+Italia;Marino
+Italia;Marsala
+Italia;Martina Franca
+Italia;Mascalucia
+Italia;Massa
+Italia;Matera
+Italia;Mazara del Vallo
+Italia;Melito di Napoli
+Italia;Merano
+Italia;Messina
+Italia;Mestre
+Italia;Milan
+Italia;Milazzo
+Italia;Mira Taglio
+Italia;Mirafiori Nord
+Italia;Mirafiori Sud
+Italia;Misterbianco
+Italia;Modena
+Italia;Modica
+Italia;Modugno
+Italia;Molfetta
+Italia;Moncalieri
+Italia;Monopoli
+Italia;Monte Rosello
+Italia;Monterotondo
+Italia;Montesilvano
+Italia;Monza
+Italia;Mugnano di Napoli
+Italia;Naples
+Italia;Nettuno
+Italia;Nicastro
+Italia;Nichelino
+Italia;Nocera Inferiore
+Italia;Novara
+Italia;Nuoro
+Italia;Olbia
+Italia;Oristano
+Italia;Paderno Dugnano
+Italia;Padova
+Italia;Padua
+Italia;Pagani
+Italia;Palermo
+Italia;Parella
+Italia;Parma
+Italia;Paterno
+Italia;Pavia
+Italia;Perugia
+Italia;Pesaro
+Italia;Pescara
+Italia;Piacenza
+Italia;Pianura
+Italia;Pioltello
+Italia;Piombino
+Italia;Pisa
+Italia;Pistoia
+Italia;Pomigliano d'Arco
+Italia;Ponticelli
+Italia;Pordenone
+Italia;Portici
+Italia;Potenza
+Italia;Pozzo Strada
+Italia;Pozzuoli
+Italia;Prato
+Italia;Quarto
+Italia;Quarto Oggiaro
+Italia;Quartu Sant'Elena
+Italia;Ragusa
+Italia;Ravenna
+Italia;Reggio Calabria
+Italia;Reggio nell'Emilia
+Italia;Rho
+Italia;Riccione
+Italia;Rieti
+Italia;Rimini
+Italia;Rivoli
+Italia;Rome
+Italia;Rovereto
+Italia;Rovigo
+Italia;Rozzano
+Italia;Salerno
+Italia;San Benedetto del Tronto
+Italia;San Carlo All'Arena
+Italia;San Dona di Piave
+Italia;San Donato
+Italia;San Giorgio a Cremano
+Italia;San Lorenzo
+Italia;San Salvario
+Italia;San Severo
+Italia;Sanremo
+Italia;Sant'Antimo
+Italia;Santa Maria Capua Vetere
+Italia;Saronno
+Italia;Sassari
+Italia;Sassuolo
+Italia;Savona
+Italia;Scafati
+Italia;Scandicci
+Italia;Schio
+Italia;Sciacca
+Italia;Secondigliano
+Italia;Seregno
+Italia;Sesto Fiorentino
+Italia;Sesto San Giovanni
+Italia;Settimo Torinese
+Italia;Siena
+Italia;Siracusa
+Italia;Soccavo
+Italia;Somma Vesuviana
+Italia;Taranto
+Italia;Teramo
+Italia;Terni
+Italia;Torre Annunziata
+Italia;Torre del Greco
+Italia;Trani
+Italia;Trapani
+Italia;Trento
+Italia;Treviso
+Italia;Trieste
+Italia;Turin
+Italia;Udine
+Italia;Vallette
+Italia;Varese
+Italia;Vasto
+Italia;Velletri
+Italia;Venaria Reale
+Italia;Venice
+Italia;Vercelli
+Italia;Verona
+Italia;Viareggio
+Italia;Vicenza
+Italia;Vigevano
+Italia;Viterbo
+Italia;Vittoria
+Italia;Voghera
+Italia;Vomero
+Mexico;Acambaro
+Mexico;Acapulco de Juarez
+Mexico;Acayucan
+Mexico;Agua Dulce
+Mexico;Agua Prieta
+Mexico;Aguascalientes
+Mexico;Altamira
+Mexico;Alvaro Obregon
+Mexico;Ameca
+Mexico;Amozoc de Mota
+Mexico;Apatzingan
+Mexico;Apizaco
+Mexico;Arandas
+Mexico;Atlixco
+Mexico;Autlan de Navarro
+Mexico;Azcapotzalco
+Mexico;Benito Juarez
+Mexico;Buenavista
+Mexico;Cabo San Lucas
+Mexico;Cadereyta
+Mexico;Cadereyta Jimenez
+Mexico;Campeche
+Mexico;Cancun
+Mexico;Cardenas
+Mexico;Celaya
+Mexico;Chalco de Diaz Covarrubias
+Mexico;Chetumal
+Mexico;Chiapa de Corzo
+Mexico;Chicoloapan de Juarez
+Mexico;Chihuahua
+Mexico;Chilpancingo
+Mexico;Cholula
+Mexico;Cihuatlan
+Mexico;Cintalapa de Figueroa
+Mexico;Ciudad Acuna
+Mexico;Ciudad Apodaca
+Mexico;Ciudad Benito Juarez
+Mexico;Ciudad Constitucion
+Mexico;Ciudad de Huajuapan de Leon
+Mexico;Ciudad de Villa de Alvarez
+Mexico;Ciudad del Carmen
+Mexico;Ciudad Delicias
+Mexico;Ciudad General Escobedo
+Mexico;Ciudad Guzman
+Mexico;Ciudad Hidalgo
+Mexico;Ciudad Juarez
+Mexico;Ciudad Lazaro Cardenas
+Mexico;Ciudad Lopez Mateos
+Mexico;Ciudad Madero
+Mexico;Ciudad Mante
+Mexico;Ciudad Melchor Muzquiz
+Mexico;Ciudad Mendoza
+Mexico;Ciudad Nezahualcoyotl
+Mexico;Ciudad Obregon
+Mexico;Ciudad Rio Bravo
+Mexico;Ciudad Valles
+Mexico;Ciudad Victoria
+Mexico;Coatepec
+Mexico;Coatzacoalcos
+Mexico;Colima
+Mexico;Colonia del Sol
+Mexico;Colonia del Valle
+Mexico;Colonia Lindavista
+Mexico;Colonia Nativitas
+Mexico;Comalcalco
+Mexico;Comitan
+Mexico;Cordoba
+Mexico;Cortazar
+Mexico;Coyoacan
+Mexico;Coyotepec
+Mexico;Cozumel
+Mexico;Cuauhtemoc
+Mexico;Cuautitlan
+Mexico;Cuautitlan Izcalli
+Mexico;Cuautla
+Mexico;Cuernavaca
+Mexico;Culiacan
+Mexico;Delegacion Cuajimalpa de Morelos
+Mexico;Dolores Hidalgo
+Mexico;Ecatepec de Morelos
+Mexico;El Pueblito
+Mexico;Emiliano Zapata
+Mexico;Empalme
+Mexico;Ensenada
+Mexico;Esperanza
+Mexico;Fraccionamiento Real Palmas
+Mexico;Fresnillo
+Mexico;Frontera
+Mexico;Fuentes del Valle
+Mexico;Garcia
+Mexico;Gomez Palacio
+Mexico;Guadalajara
+Mexico;Guadalupe
+Mexico;Guamuchil
+Mexico;Guanajuato
+Mexico;Guasave
+Mexico;Gustavo Adolfo Madero
+Mexico;Hacienda Santa Fe
+Mexico;Hermosillo
+Mexico;Heroica Caborca
+Mexico;Heroica Ciudad de Juchitan de Zaragoza
+Mexico;Heroica Guaymas
+Mexico;Heroica Matamoros
+Mexico;Heroica Zitacuaro
+Mexico;Hidalgo del Parral
+Mexico;Huamantla
+Mexico;Huauchinango
+Mexico;Huejutla de Reyes
+Mexico;Huixquilucan
+Mexico;Iguala de la Independencia
+Mexico;Irapuato
+Mexico;Ixmiquilpan
+Mexico;Ixtapa-Zihuatanejo
+Mexico;Ixtapaluca
+Mexico;Iztacalco
+Mexico;Iztapalapa
+Mexico;Izucar de Matamoros
+Mexico;Jacona de Plancarte
+Mexico;Jardines de la Silla
+Mexico;Jerez de Garcia Salinas
+Mexico;Jesus Maria
+Mexico;Jiutepec
+Mexico;Jose Mariano Jimenez
+Mexico;Juventino Rosas
+Mexico;Kanasin
+Mexico;La Barca
+Mexico;La Paz
+Mexico;La Piedad de Cabadas
+Mexico;Lagos de Moreno
+Mexico;Las Choapas
+Mexico;Las Guacamayas
+Mexico;Leon de los Aldama
+Mexico;Lerdo
+Mexico;Linares
+Mexico;Loma Bonita
+Mexico;Los Mochis
+Mexico;Los Reyes Acaquilpan
+Mexico;Los Reyes de Salgado
+Mexico;Magdalena Contreras
+Mexico;Manzanillo
+Mexico;Maravatio de Ocampo
+Mexico;Martinez de la Torre
+Mexico;Matamoros
+Mexico;Matehuala
+Mexico;Mazatlan
+Mexico;Melchor Ocampo
+Mexico;Merida
+Mexico;Mexicali
+Mexico;Mexico City
+Mexico;Miguel Hidalgo
+Mexico;Minatitlan
+Mexico;Miramar
+Mexico;Monclova
+Mexico;Montemorelos
+Mexico;Monterrey
+Mexico;Morelia
+Mexico;Moroleon
+Mexico;Naucalpan de Juarez
+Mexico;Navojoa
+Mexico;Nogales
+Mexico;Nueva Rosita
+Mexico;Nuevo Casas Grandes
+Mexico;Nuevo Laredo
+Mexico;Oaxaca
+Mexico;Ocosingo
+Mexico;Ocotlan
+Mexico;Ocozocoautla de Espinosa
+Mexico;Ojo de Agua
+Mexico;Orizaba
+Mexico;Pachuca de Soto
+Mexico;Palenque
+Mexico;Panuco
+Mexico;Papantla de Olarte
+Mexico;Paracho de Verduzco
+Mexico;Paraiso
+Mexico;Patzcuaro
+Mexico;Penjamo
+Mexico;Perote
+Mexico;Piedras Negras
+Mexico;Pijijiapan
+Mexico;Playa del Carmen
+Mexico;Polanco
+Mexico;Porticos de San Antonio
+Mexico;Poza Rica de Hidalgo
+Mexico;Progreso
+Mexico;Puebla
+Mexico;Puerto Penasco
+Mexico;Puerto Vallarta
+Mexico;Purisima de Bustos
+Mexico;Ramos Arizpe
+Mexico;Reynosa
+Mexico;Rio Blanco
+Mexico;Rioverde
+Mexico;Rosarito
+Mexico;Sabinas
+Mexico;Sahuayo de Morelos
+Mexico;Salamanca
+Mexico;Salina Cruz
+Mexico;Saltillo
+Mexico;Salvatierra
+Mexico;San Andres Cholula
+Mexico;San Andres Tuxtla
+Mexico;San Bernardino Tlaxcalancingo
+Mexico;San Buenaventura
+Mexico;San Cristobal de las Casas
+Mexico;San Francisco Coacalco
+Mexico;San Francisco del Rincon
+Mexico;San Francisco Tesistan
+Mexico;San Jeronimo Cuatro Vientos
+Mexico;San Jose del Cabo
+Mexico;San Jose del Castillo
+Mexico;San Juan de los Lagos
+Mexico;San Juan del Rio
+Mexico;San Luis de la Paz
+Mexico;San Luis Potosi
+Mexico;San Luis Rio Colorado
+Mexico;San Martin Azcatepec
+Mexico;San Martin Texmelucan de Labastida
+Mexico;San Mateo Atenco
+Mexico;San Miguel de Allende
+Mexico;San Miguel Topilejo
+Mexico;San Miguel Zinacantepec
+Mexico;San Nicolas de los Garza
+Mexico;San Pablo Autopan
+Mexico;San Pablo de las Salinas
+Mexico;San Pedro
+Mexico;San Pedro Garza Garcia
+Mexico;San Salvador Tizatlalli
+Mexico;Santa Ana Chiautempan
+Mexico;Santa Catarina
+Mexico;Santa Cruz Xoxocotlan
+Mexico;Santa Maria Chimalhuacan
+Mexico;Santa Rosalia de Camargo
+Mexico;Santa Teresa
+Mexico;Santiago
+Mexico;Santiago de Queretaro
+Mexico;Santiago Teyahualco
+Mexico;Santo Domingo Tehuantepec
+Mexico;Silao de la Victoria
+Mexico;Soledad de Graciano Sanchez
+Mexico;Tala
+Mexico;Tampico
+Mexico;Tapachula de Cordova y Ordonez
+Mexico;Taxco de Alarcon
+Mexico;Tecate
+Mexico;Tecoman
+Mexico;Tehuacan
+Mexico;Temixco
+Mexico;Teoloyucan
+Mexico;Tepatitlan de Morelos
+Mexico;Tepeji del Rio de Ocampo
+Mexico;Tepexpan
+Mexico;Tepic
+Mexico;Tepotzotlan
+Mexico;Texcoco de Mora
+Mexico;Teziutlan
+Mexico;Tierra Blanca
+Mexico;Tijuana
+Mexico;Tizayuca
+Mexico;Tizimin
+Mexico;Tlahuac
+Mexico;Tlalnepantla
+Mexico;Tlalpan
+Mexico;Tlapa de Comonfort
+Mexico;Tlapacoyan
+Mexico;Tlaquepaque
+Mexico;Tlaxcala
+Mexico;Toluca
+Mexico;Tonala
+Mexico;Torreon
+Mexico;Tulancingo
+Mexico;Tultepec
+Mexico;Tuxpam de Rodriguez Cano
+Mexico;Tuxtepec
+Mexico;Tuxtla
+Mexico;Uman
+Mexico;Uriangato
+Mexico;Uruapan
+Mexico;Valladolid
+Mexico;Valle de Santiago
+Mexico;Valle Hermoso
+Mexico;Venustiano Carranza
+Mexico;Veracruz
+Mexico;Victoria de Durango
+Mexico;Villa Nicolas Romero
+Mexico;Villa Vicente Guerrero
+Mexico;Villaflores
+Mexico;Villahermosa
+Mexico;Xalapa de Enriquez
+Mexico;Xalisco
+Mexico;Xico
+Mexico;Xicotepec de Juarez
+Mexico;Xochimilco
+Mexico;Yautepec
+Mexico;Zacapu
+Mexico;Zacatecas
+Mexico;Zacatelco
+Mexico;Zamora de Hidalgo
+Mexico;Zapopan
+Mexico;Zumpango
+Nicaragua;Bluefields
+Nicaragua;Boaco
+Nicaragua;Camoapa
+Nicaragua;Chichigalpa
+Nicaragua;Chinandega
+Nicaragua;Ciudad Sandino
+Nicaragua;Corinto
+Nicaragua;Diriamba
+Nicaragua;El Crucero
+Nicaragua;El Viejo
+Nicaragua;Esteli
+Nicaragua;Granada
+Nicaragua;Jalapa
+Nicaragua;Jinotega
+Nicaragua;Jinotepe
+Nicaragua;Juigalpa
+Nicaragua;La Paz Centro
+Nicaragua;Leon
+Nicaragua;Managua
+Nicaragua;Masatepe
+Nicaragua;Masaya
+Nicaragua;Matagalpa
+Nicaragua;Mateare
+Nicaragua;Nagarote
+Nicaragua;Nandaime
+Nicaragua;Nueva Guinea
+Nicaragua;Ocotal
+Nicaragua;Puerto Cabezas
+Nicaragua;Rama
+Nicaragua;Rio Blanco
+Nicaragua;Rivas
+Nicaragua;San Marcos
+Nicaragua;San Rafael del Sur
+Nicaragua;Siuna
+Nicaragua;Somotillo
+Nicaragua;Somoto
+Nicaragua;Tipitapa
+Panama;Alcalde Diaz
+Panama;Ancon
+Panama;Arraijan
+Panama;Cativa
+Panama;Changuinola
+Panama;Chilibre
+Panama;Colon
+Panama;Curundu
+Panama;David
+Panama;El Chorrillo
+Panama;Juan Diaz
+Panama;La Cabima
+Panama;La Chorrera
+Panama;La Concepcion
+Panama;Las Cumbres
+Panama;Nuevo Belen
+Panama;Panama City
+Panama;Parque Lefevre
+Panama;Pedregal
+Panama;Penonome
+Panama;Rio Abajo
+Panama;Sabanitas
+Panama;San Miguelito
+Panama;Santiago de Veraguas
+Panama;Tocumen
+Panama;Veracruz
+Paraguay;Asuncion
+Paraguay;Caacupe
+Paraguay;Caaguazu
+Paraguay;Caazapa
+Paraguay;Capiata
+Paraguay;Ciudad del Este
+Paraguay;Concepcion
+Paraguay;Coronel Oviedo
+Paraguay;Doctor Juan Eulogio Estigarribia
+Paraguay;Encarnacion
+Paraguay;Fernando de la Mora
+Paraguay;Filadelfia
+Paraguay;Ita
+Paraguay;Itaugua
+Paraguay;Lambare
+Paraguay;Limpio
+Paraguay;Loma Plata
+Paraguay;Mariano Roque Alonso
+Paraguay;Nemby
+Paraguay;Pedro Juan Caballero
+Paraguay;Pilar
+Paraguay;Presidente Franco
+Paraguay;San Antonio
+Paraguay;San Juan Bautista
+Paraguay;San Lorenzo
+Paraguay;Villa Elisa
+Paraguay;Villa Hayes
+Paraguay;Villarrica
+Paraguay;Villeta
+Paraguay;Yby Yau
+Peru;Abancay
+Peru;Aguaytia
+Peru;Andahuaylas
+Peru;Arequipa
+Peru;Atalaya
+Peru;Ayacucho
+Peru;Ayaviri
+Peru;Bagua Grande
+Peru;Barranca
+Peru;Barranco
+Peru;Belen
+Peru;Bellavista
+Peru;Brena
+Peru;Cajamarca
+Peru;Callao
+Peru;Camana
+Peru;Carmen De La Legua Reynoso
+Peru;Catacaos
+Peru;Centenario
+Peru;Cerro de Pasco
+Peru;Chachapoyas
+Peru;Chancay
+Peru;Chaupimarca
+Peru;Chepen
+Peru;Chiclayo
+Peru;Chilca
+Peru;Chimbote
+Peru;Chincha Alta
+Peru;Chocope
+Peru;Chongoyape
+Peru;Chosica
+Peru;Chulucanas
+Peru;Ciudad Satelite
+Peru;Coishco
+Peru;Cono Norte
+Peru;Contamana
+Peru;Cusco
+Peru;El Pedregal
+Peru;Ferrenafe
+Peru;Guadalupe
+Peru;Huacho
+Peru;Hualmay
+Peru;Huamachuco
+Peru;Huancavelica
+Peru;Huancayo
+Peru;Huanta
+Peru;Huanuco
+Peru;Huaral
+Peru;Huaraz
+Peru;Huarmey
+Peru;Huaura
+Peru;Ica
+Peru;Ilave
+Peru;Ilo
+Peru;Imperial
+Peru;Iquitos
+Peru;Jacobo Hunter
+Peru;Jaen
+Peru;Jauja
+Peru;Jesus Maria
+Peru;Juanjui
+Peru;Juliaca
+Peru;Junin
+Peru;La Banda
+Peru;La Breita
+Peru;La Oroya
+Peru;La Peca
+Peru;La Rinconada
+Peru;La Union
+Peru;Lambayeque
+Peru;Laredo
+Peru;Lima
+Peru;Mala
+Peru;Marcavelica
+Peru;Minas de Marcona
+Peru;Miraflores
+Peru;Moche
+Peru;Mollendo
+Peru;Monsefu
+Peru;Moquegua
+Peru;Moyobamba
+Peru;Nazca
+Peru;Nuevo Imperial
+Peru;Pacasmayo
+Peru;Paijan
+Peru;Paita
+Peru;Paramonga
+Peru;Patapo
+Peru;Picsi
+Peru;Pimentel
+Peru;Pisco
+Peru;Piura
+Peru;Pucallpa
+Peru;Puerto Maldonado
+Peru;Puno
+Peru;Querecotillo
+Peru;Quillabamba
+Peru;Requena
+Peru;Rioja
+Peru;San Antonio
+Peru;San Clemente
+Peru;San Fernando
+Peru;San Francisco De Borja
+Peru;San Isidro
+Peru;San Juan
+Peru;San Martin
+Peru;San Martin de Pangoa
+Peru;San Miguel
+Peru;San Pedro de Lloc
+Peru;San Vicente de Canete
+Peru;Sana
+Peru;Santa Ana
+Peru;Santa Anita - Los Ficus
+Peru;Santa Rosa
+Peru;Santiago
+Peru;Santiago de Cao
+Peru;Santiago de Surco
+Peru;Satipo
+Peru;Sechura
+Peru;Selva Alegre
+Peru;Sicuani
+Peru;Sullana
+Peru;Tacna
+Peru;Talara
+Peru;Tambo Grande
+Peru;Tambopata
+Peru;Tarma
+Peru;Tingo Maria
+Peru;Tocache
+Peru;Trujillo
+Peru;Tumbes
+Peru;Uchiza
+Peru;Villa Poeta Jose Galvez Barrenechea
+Peru;Viru
+Peru;Wanchaq
+Peru;Yanacancha
+Peru;Yauri
+Peru;Yurimaguas
+Peru;Zarumilla
+Portugal;Afurada de Baixo
+Portugal;Aguas Santas
+Portugal;Albufeira
+Portugal;Alcabideche
+Portugal;Alcantara
+Portugal;Alcobaca
+Portugal;Aldoar
+Portugal;Alfena
+Portugal;Alfornelos
+Portugal;Alfragide
+Portugal;Alges
+Portugal;Algueirao
+Portugal;Almada
+Portugal;Alvalade
+Portugal;Amadora
+Portugal;Amora
+Portugal;Arcos de Valdevez
+Portugal;Areeiro
+Portugal;Arouca
+Portugal;Arrentela
+Portugal;Aveiro
+Portugal;Azambuja
+Portugal;Azeitao
+Portugal;Baguim do Monte
+Portugal;Baiao
+Portugal;Bairro Novo
+Portugal;Barcelos
+Portugal;Barreiro
+Portugal;Beja
+Portugal;Belas
+Portugal;Belem
+Portugal;Benfica
+Portugal;Bomfim
+Portugal;Bougado
+Portugal;Braga
+Portugal;Braganca
+Portugal;Buraca
+Portugal;Cabeceiras de Basto
+Portugal;Cacem
+Portugal;Caldas da Rainha
+Portugal;Camara de Lobos
+Portugal;Camarate
+Portugal;Campanha
+Portugal;Campo De Ourique
+Portugal;Campo Grande
+Portugal;Canico
+Portugal;Canidelo
+Portugal;Caparica
+Portugal;Carcavelos
+Portugal;Carnaxide
+Portugal;Carnide
+Portugal;Cascais
+Portugal;Castelo Branco
+Portugal;Charneca de Caparica
+Portugal;Chaves
+Portugal;Cidade Universitaria
+Portugal;Coimbra
+Portugal;Condeixa-a-Nova
+Portugal;Corroios
+Portugal;Covilha
+Portugal;Custoias
+Portugal;Damaia
+Portugal;Eiras
+Portugal;Entroncamento
+Portugal;Ermesinde
+Portugal;Espinho
+Portugal;Esposende
+Portugal;Estoril
+Portugal;Evora
+Portugal;Fafe
+Portugal;Falagueira
+Portugal;Fanzeres
+Portugal;Faro
+Portugal;Feira
+Portugal;Felgueiras
+Portugal;Figueira da Foz
+Portugal;Funchal
+Portugal;Gondomar
+Portugal;Guarda
+Portugal;Guimaraes
+Portugal;Ilhavo
+Portugal;Lagos
+Portugal;Laranjeiro
+Portugal;Lavradio
+Portugal;Leca da Palmeira
+Portugal;Leca do Bailio
+Portugal;Leiria
+Portugal;Linda-a-Velha
+Portugal;Lisbon
+Portugal;Lordelo do Ouro
+Portugal;Loule
+Portugal;Loures
+Portugal;Lumiar
+Portugal;Maia
+Portugal;Marinha Grande
+Portugal;Marvila
+Portugal;Massama
+Portugal;Matosinhos
+Portugal;Moita
+Portugal;Moncao
+Portugal;Monsanto
+Portugal;Monte Estoril
+Portugal;Montijo
+Portugal;Moscavide e Portela
+Portugal;Odivelas
+Portugal;Oeiras
+Portugal;Olhao
+Portugal;Olivais
+Portugal;Olival
+Portugal;Oliveira do Douro
+Portugal;Ovar
+Portugal;Paco de Arcos
+Portugal;Palmela
+Portugal;Paranhos
+Portugal;Parede
+Portugal;Paredes
+Portugal;Parque das Nacoes
+Portugal;Pedroso
+Portugal;Peniche
+Portugal;Piedade
+Portugal;Pinhal Novo
+Portugal;Pombal
+Portugal;Ponta Delgada
+Portugal;Ponte de Lima
+Portugal;Pontinha
+Portugal;Portalegre
+Portugal;Portimao
+Portugal;Porto
+Portugal;Porto de Mos
+Portugal;Povoa de Santa Iria
+Portugal;Povoa de Varzim
+Portugal;Quarteira
+Portugal;Quelfes
+Portugal;Queluz
+Portugal;Quinta Do Conde
+Portugal;Ramada
+Portugal;Ribeira de Frades
+Portugal;Rio de Mouro
+Portugal;Rio Tinto
+Portugal;Sacavem
+Portugal;Santa Iria da Azoia
+Portugal;Santarem
+Portugal;Santo Antonio
+Portugal;Santo Antonio dos Olivais
+Portugal;Santo Ovidio
+Portugal;Sao Domingos de Rana
+Portugal;Sao Joao da Madeira
+Portugal;Sao Joao da Talha
+Portugal;Sao Jorge de Arroios
+Portugal;Sao Mamede de Infesta
+Portugal;Sao Martinho
+Portugal;Sao Martinho do Bispo
+Portugal;Sao Paulo de Frades
+Portugal;Sao Pedro da Cova
+Portugal;Sao Tiago de Custoias
+Portugal;Senhora da Hora
+Portugal;Sequeira
+Portugal;Sesimbra
+Portugal;Sete Rios
+Portugal;Setubal
+Portugal;Sintra
+Portugal;Tavira
+Portugal;Tomar
+Portugal;Torres Novas
+Portugal;Torres Vedras
+Portugal;Trofa
+Portugal;Valadares
+Portugal;Valongo
+Portugal;Vermoim
+Portugal;Vialonga
+Portugal;Viana do Castelo
+Portugal;Vila do Conde
+Portugal;Vila Franca de Xira
+Portugal;Vila Nova de Gaia
+Portugal;Vila Real
+Portugal;Vilar
+Portugal;Vilar de Andorinho
+Portugal;Viseu
+Reino Unido;Aberdeen
+Reino Unido;Acton
+Reino Unido;Altrincham
+Reino Unido;Archway
+Reino Unido;Ashford
+Reino Unido;Ashton-under-Lyne
+Reino Unido;Aylesbury
+Reino Unido;Ayr
+Reino Unido;Banbury
+Reino Unido;Bangor
+Reino Unido;Banstead
+Reino Unido;Barking
+Reino Unido;Barnsley
+Reino Unido;Barrow in Furness
+Reino Unido;Barry
+Reino Unido;Basildon
+Reino Unido;Basingstoke
+Reino Unido;Bath
+Reino Unido;Battersea
+Reino Unido;Bebington
+Reino Unido;Beckenham
+Reino Unido;Becontree
+Reino Unido;Bedford
+Reino Unido;Belfast
+Reino Unido;Bexhill-on-Sea
+Reino Unido;Bexley
+Reino Unido;Birkenhead
+Reino Unido;Birmingham
+Reino Unido;Blackburn
+Reino Unido;Blackpool
+Reino Unido;Bletchley
+Reino Unido;Bognor Regis
+Reino Unido;Bolton
+Reino Unido;Bootle
+Reino Unido;Boston
+Reino Unido;Bournemouth
+Reino Unido;Bracknell
+Reino Unido;Bradford
+Reino Unido;Braintree
+Reino Unido;Brent
+Reino Unido;Brentwood
+Reino Unido;Bridgend
+Reino Unido;Brighton
+Reino Unido;Bristol
+Reino Unido;Brixton
+Reino Unido;Buckley
+Reino Unido;Burnley
+Reino Unido;Burton upon Trent
+Reino Unido;Bury
+Reino Unido;Cambridge
+Reino Unido;Canary Wharf
+Reino Unido;Cannock
+Reino Unido;Canterbury
+Reino Unido;Cardiff
+Reino Unido;Carlisle
+Reino Unido;Carshalton
+Reino Unido;Castleford
+Reino Unido;Castlereagh
+Reino Unido;Catford
+Reino Unido;Chatham
+Reino Unido;Chelmsford
+Reino Unido;Chelsea
+Reino Unido;Cheltenham
+Reino Unido;Cheshunt
+Reino Unido;Chester
+Reino Unido;Chesterfield
+Reino Unido;Chingford
+Reino Unido;City of Westminster
+Reino Unido;Clacton-on-Sea
+Reino Unido;Coatbridge
+Reino Unido;Colchester
+Reino Unido;Corby
+Reino Unido;Coventry
+Reino Unido;Craigavon
+Reino Unido;Crawley
+Reino Unido;Crewe
+Reino Unido;Cricklewood
+Reino Unido;Croydon
+Reino Unido;Cumbernauld
+Reino Unido;Cwmbran
+Reino Unido;Dagenham
+Reino Unido;Darlington
+Reino Unido;Dartford
+Reino Unido;Derby
+Reino Unido;Derry
+Reino Unido;Dewsbury
+Reino Unido;Doncaster
+Reino Unido;Dudley
+Reino Unido;Dumfries
+Reino Unido;Dundee
+Reino Unido;Dunfermline
+Reino Unido;Dunstable
+Reino Unido;Durham
+Reino Unido;East Kilbride
+Reino Unido;Eastbourne
+Reino Unido;Eastleigh
+Reino Unido;Edinburgh
+Reino Unido;Edmonton
+Reino Unido;Ellesmere Port Town
+Reino Unido;Eltham
+Reino Unido;Enfield Town
+Reino Unido;Esher
+Reino Unido;Exeter
+Reino Unido;Farnborough
+Reino Unido;Feltham
+Reino Unido;Finchley
+Reino Unido;Folkestone
+Reino Unido;Fulham
+Reino Unido;Fylde
+Reino Unido;Gateshead
+Reino Unido;Gillingham
+Reino Unido;Glasgow
+Reino Unido;Gloucester
+Reino Unido;Gosport
+Reino Unido;Grantham
+Reino Unido;Gravesend
+Reino Unido;Grays
+Reino Unido;Great Sankey
+Reino Unido;Great Yarmouth
+Reino Unido;Grimsby
+Reino Unido;Guildford
+Reino Unido;Halesowen
+Reino Unido;Halifax
+Reino Unido;Hamilton
+Reino Unido;Harlow
+Reino Unido;Harrogate
+Reino Unido;Harrow
+Reino Unido;Hartlepool
+Reino Unido;Hastings
+Reino Unido;Havant
+Reino Unido;Hayes
+Reino Unido;Hemel Hempstead
+Reino Unido;Hereford
+Reino Unido;High Peak
+Reino Unido;High Wycombe
+Reino Unido;Hinckley
+Reino Unido;Horsham
+Reino Unido;Hounslow
+Reino Unido;Hove
+Reino Unido;Huddersfield
+Reino Unido;Huyton
+Reino Unido;Ilford
+Reino Unido;Inverness
+Reino Unido;Ipswich
+Reino Unido;Islington
+Reino Unido;Keighley
+Reino Unido;Kettering
+Reino Unido;Kidderminster
+Reino Unido;Kilmarnock
+Reino Unido;King's Lynn
+Reino Unido;Kingston upon Hull
+Reino Unido;Kirkby
+Reino Unido;Kirkcaldy
+Reino Unido;Lancaster
+Reino Unido;Leatherhead
+Reino Unido;Leeds
+Reino Unido;Leicester
+Reino Unido;Leigh
+Reino Unido;Leighton Buzzard
+Reino Unido;Leytonstone
+Reino Unido;Lincoln
+Reino Unido;Lisburn
+Reino Unido;Littlehampton
+Reino Unido;Liverpool
+Reino Unido;Livingston
+Reino Unido;Llanelli
+Reino Unido;London
+Reino Unido;Londonderry County Borough
+Reino Unido;Long Eaton
+Reino Unido;Loughborough
+Reino Unido;Lowestoft
+Reino Unido;Luton
+Reino Unido;Lytham St Annes
+Reino Unido;Macclesfield
+Reino Unido;Maidenhead
+Reino Unido;Maidstone
+Reino Unido;Manchester
+Reino Unido;Mansfield
+Reino Unido;Margate
+Reino Unido;Meikle Earnock
+Reino Unido;Mendip
+Reino Unido;Merthyr Tydfil
+Reino Unido;Middlesbrough
+Reino Unido;Middleton
+Reino Unido;Milton Keynes
+Reino Unido;Mitcham
+Reino Unido;Morden
+Reino Unido;Morecambe
+Reino Unido;Morley
+Reino Unido;Neath
+Reino Unido;Newark on Trent
+Reino Unido;Newcastle under Lyme
+Reino Unido;Newcastle upon Tyne
+Reino Unido;Newport
+Reino Unido;Newtownabbey
+Reino Unido;Northampton
+Reino Unido;Northwich
+Reino Unido;Norwich
+Reino Unido;Nottingham
+Reino Unido;Nuneaton
+Reino Unido;Oldham
+Reino Unido;Oxford
+Reino Unido;Paignton
+Reino Unido;Paisley
+Reino Unido;Peckham
+Reino Unido;Perth
+Reino Unido;Peterborough
+Reino Unido;Plymouth
+Reino Unido;Pontefract
+Reino Unido;Poole
+Reino Unido;Portsmouth
+Reino Unido;Preston
+Reino Unido;Purley
+Reino Unido;Putney
+Reino Unido;Reading
+Reino Unido;Redditch
+Reino Unido;Redhill
+Reino Unido;Rhondda
+Reino Unido;Rochdale
+Reino Unido;Romford
+Reino Unido;Rossendale
+Reino Unido;Rotherham
+Reino Unido;Royal Leamington Spa
+Reino Unido;Royal Tunbridge Wells
+Reino Unido;Rugby
+Reino Unido;Runcorn
+Reino Unido;Saint Peters
+Reino Unido;Sale
+Reino Unido;Salford
+Reino Unido;Salisbury
+Reino Unido;Scarborough
+Reino Unido;Scunthorpe
+Reino Unido;Sheffield
+Reino Unido;Shrewsbury
+Reino Unido;Sittingbourne
+Reino Unido;Slough
+Reino Unido;Smethwick
+Reino Unido;Solihull
+Reino Unido;South Benfleet
+Reino Unido;South Croydon
+Reino Unido;South Shields
+Reino Unido;Southall
+Reino Unido;Southampton
+Reino Unido;Southend-on-Sea
+Reino Unido;Southport
+Reino Unido;St Albans
+Reino Unido;St Helens
+Reino Unido;Stafford
+Reino Unido;Staines
+Reino Unido;Stamford Hill
+Reino Unido;Stevenage
+Reino Unido;Stockport
+Reino Unido;Stockton-on-Tees
+Reino Unido;Stoke-on-Trent
+Reino Unido;Stourbridge
+Reino Unido;Streatham
+Reino Unido;Stroud
+Reino Unido;Sunderland
+Reino Unido;Sutton
+Reino Unido;Sutton Coldfield
+Reino Unido;Swansea
+Reino Unido;Swindon
+Reino Unido;Tamworth
+Reino Unido;Taunton
+Reino Unido;Telford
+Reino Unido;Tipton
+Reino Unido;Tonypandy
+Reino Unido;Torquay
+Reino Unido;Tottenham
+Reino Unido;Tynemouth
+Reino Unido;Uxbridge
+Reino Unido;Wakefield
+Reino Unido;Wallasey
+Reino Unido;Wallsend
+Reino Unido;Walsall
+Reino Unido;Walthamstow
+Reino Unido;Warrington
+Reino Unido;Washington
+Reino Unido;Waterlooville
+Reino Unido;Watford
+Reino Unido;Wellingborough
+Reino Unido;Welwyn Garden City
+Reino Unido;Wembley
+Reino Unido;West Bromwich
+Reino Unido;Weston-super-Mare
+Reino Unido;Weymouth
+Reino Unido;Widnes
+Reino Unido;Wigan
+Reino Unido;Willenhall
+Reino Unido;Willesden
+Reino Unido;Wimbledon
+Reino Unido;Winchester
+Reino Unido;Woking
+Reino Unido;Wolverhampton
+Reino Unido;Worcester
+Reino Unido;Worksop
+Reino Unido;Worthing
+Reino Unido;Wrexham
+Reino Unido;Yeovil
+Reino Unido;York
+Republica Dominicana;Azua
+Republica Dominicana;Bajos de Haina
+Republica Dominicana;Bani
+Republica Dominicana;Bayaguana
+Republica Dominicana;Bella Vista
+Republica Dominicana;Boca Chica
+Republica Dominicana;Bonao
+Republica Dominicana;Ciudad Nueva
+Republica Dominicana;Constanza
+Republica Dominicana;Cotui
+Republica Dominicana;Cristo Rey
+Republica Dominicana;Dajabon
+Republica Dominicana;Esperanza
+Republica Dominicana;Guayacanes
+Republica Dominicana;Hato Mayor del Rey
+Republica Dominicana;Jarabacoa
+Republica Dominicana;La Romana
+Republica Dominicana;La Vega
+Republica Dominicana;Las Matas de Farfan
+Republica Dominicana;Mao
+Republica Dominicana;Moca
+Republica Dominicana;Monte Llano
+Republica Dominicana;Monte Plata
+Republica Dominicana;Nagua
+Republica Dominicana;Neiba
+Republica Dominicana;Puerto Plata
+Republica Dominicana;Punta Cana
+Republica Dominicana;Quisqueya
+Republica Dominicana;Rio Grande
+Republica Dominicana;Sabana Grande de Boya
+Republica Dominicana;Salcedo
+Republica Dominicana;Salvaleon de Higueey
+Republica Dominicana;San Cristobal
+Republica Dominicana;San Fernando de Monte Cristi
+Republica Dominicana;San Francisco de Macoris
+Republica Dominicana;San Ignacio de Sabaneta
+Republica Dominicana;San Jose de Ocoa
+Republica Dominicana;San Juan de la Maguana
+Republica Dominicana;San Pedro de Macoris
+Republica Dominicana;Santa Cruz de Barahona
+Republica Dominicana;Santa Cruz de El Seibo
+Republica Dominicana;Santiago de los Caballeros
+Republica Dominicana;Santo Domingo
+Republica Dominicana;Santo Domingo Este
+Republica Dominicana;Santo Domingo Oeste
+Republica Dominicana;Tamboril
+Republica Dominicana;Villa Altagracia
+Republica Dominicana;Villa Bisono
+Republica Dominicana;Villa Consuelo
+Republica Dominicana;Villa Francisca
+Uruguay;Artigas
+Uruguay;Barros Blancos
+Uruguay;Canelones
+Uruguay;Carmelo
+Uruguay;Colonia del Sacramento
+Uruguay;Delta del Tigre
+Uruguay;Dolores
+Uruguay;Durazno
+Uruguay;Florida
+Uruguay;Fray Bentos
+Uruguay;La Paz
+Uruguay;Las Piedras
+Uruguay;Maldonado
+Uruguay;Melo
+Uruguay;Mercedes
+Uruguay;Minas
+Uruguay;Montevideo
+Uruguay;Pando
+Uruguay;Paso de Carrasco
+Uruguay;Paysandu
+Uruguay;Progreso
+Uruguay;Rivera
+Uruguay;Rocha
+Uruguay;Salto
+Uruguay;San Carlos
+Uruguay;San Jose de Mayo
+Uruguay;Santa Lucia
+Uruguay;Tacuarembo
+Uruguay;Treinta y Tres
+Uruguay;Trinidad
+Uruguay;Young
+Venezuela;Acarigua
+Venezuela;Achaguas
+Venezuela;Altagracia de Orituco
+Venezuela;Alto Barinas
+Venezuela;Anaco
+Venezuela;Aragua de Barcelona
+Venezuela;Araure
+Venezuela;Araya
+Venezuela;Aroa
+Venezuela;Bailadores
+Venezuela;Barcelona
+Venezuela;Barinas
+Venezuela;Barinitas
+Venezuela;Barquisimeto
+Venezuela;Barrancas
+Venezuela;Baruta
+Venezuela;Bejuma
+Venezuela;Biruaca
+Venezuela;Bocono
+Venezuela;Boconoito
+Venezuela;Boraure
+Venezuela;Cabimas
+Venezuela;Cabudare
+Venezuela;Cagua
+Venezuela;Caicara
+Venezuela;Caicara del Orinoco
+Venezuela;Caja Seca
+Venezuela;Calabozo
+Venezuela;Camaguan
+Venezuela;Cantaura
+Venezuela;Capacho Nuevo
+Venezuela;Caraballeda
+Venezuela;Caracas
+Venezuela;Cariaco
+Venezuela;Caripito
+Venezuela;Carora
+Venezuela;Carrizal
+Venezuela;Carupano
+Venezuela;Casanay
+Venezuela;Casigua El Cubo
+Venezuela;Catia La Mar
+Venezuela;Caucagua
+Venezuela;Caucagueito
+Venezuela;Chacao
+Venezuela;Chaguaramas
+Venezuela;Charallave
+Venezuela;Chiquinquira
+Venezuela;Chivacoa
+Venezuela;Ciudad Bolivar
+Venezuela;Ciudad Bolivia
+Venezuela;Ciudad Guayana
+Venezuela;Ciudad Ojeda
+Venezuela;Ciudad Piar
+Venezuela;Clarines
+Venezuela;Cocorote
+Venezuela;Colon
+Venezuela;Coloncito
+Venezuela;Concepcion
+Venezuela;Coro
+Venezuela;Cua
+Venezuela;Cumana
+Venezuela;Cumanacoa
+Venezuela;Dabajuro
+Venezuela;Duaca
+Venezuela;Ejido
+Venezuela;El Cafetal
+Venezuela;El Dividive
+Venezuela;El Dorado
+Venezuela;El Hatillo
+Venezuela;El Limon
+Venezuela;El Pao
+Venezuela;El Sombrero
+Venezuela;El Tigre
+Venezuela;El Tocuyo
+Venezuela;El Vigia
+Venezuela;Elorza
+Venezuela;Encontrados
+Venezuela;Escuque
+Venezuela;Guacara
+Venezuela;Guama
+Venezuela;Guanare
+Venezuela;Guanarito
+Venezuela;Guarenas
+Venezuela;Guasdualito
+Venezuela;Guasipati
+Venezuela;Guatire
+Venezuela;Gueiguee
+Venezuela;Gueiria
+Venezuela;Higuerote
+Venezuela;Juan Griego
+Venezuela;Judibana
+Venezuela;La Asuncion
+Venezuela;La Azulita
+Venezuela;La Concepcion
+Venezuela;La Dolorita
+Venezuela;La Fria
+Venezuela;La Grita
+Venezuela;La Guaira
+Venezuela;La Guardia
+Venezuela;La Paragua
+Venezuela;La Vela de Coro
+Venezuela;La Victoria
+Venezuela;La Villa del Rosario
+Venezuela;Lagunillas
+Venezuela;Lander
+Venezuela;Las Tejerias
+Venezuela;Las Vegas
+Venezuela;Lecherias
+Venezuela;Los Dos Caminos
+Venezuela;Los Puertos de Altagracia
+Venezuela;Los Rastrojos
+Venezuela;Los Teques
+Venezuela;Machiques
+Venezuela;Maiquetia
+Venezuela;Mamporal
+Venezuela;Maracaibo
+Venezuela;Maracay
+Venezuela;Mariara
+Venezuela;Maturin
+Venezuela;Mene de Mauroa
+Venezuela;Mene Grande
+Venezuela;Merida
+Venezuela;Michelena
+Venezuela;Miranda
+Venezuela;Montalban
+Venezuela;Moron
+Venezuela;Motatan
+Venezuela;Nirgua
+Venezuela;Nueva Bolivia
+Venezuela;Obispos
+Venezuela;Ocumare del Tuy
+Venezuela;Ospino
+Venezuela;Palmira
+Venezuela;Palo Negro
+Venezuela;Pampan
+Venezuela;Pampanito
+Venezuela;Pampatar
+Venezuela;Pariaguan
+Venezuela;Petare
+Venezuela;Piritu
+Venezuela;Porlamar
+Venezuela;Pueblo Nuevo
+Venezuela;Pueblo Nuevo El Chivo
+Venezuela;Puerto Ayacucho
+Venezuela;Puerto Cabello
+Venezuela;Puerto Cumarebo
+Venezuela;Puerto La Cruz
+Venezuela;Puerto Piritu
+Venezuela;Punta Cardon
+Venezuela;Punta de Mata
+Venezuela;Punta de Piedras
+Venezuela;Punto Fijo
+Venezuela;Quibor
+Venezuela;Rio Chico
+Venezuela;Rubio
+Venezuela;Sabana de Mendoza
+Venezuela;Sabana de Parra
+Venezuela;Sabaneta
+Venezuela;San Antonio de Los Altos
+Venezuela;San Antonio del Tachira
+Venezuela;San Carlos
+Venezuela;San Carlos del Zulia
+Venezuela;San Cristobal
+Venezuela;San Felipe
+Venezuela;San Fernando de Apure
+Venezuela;San Joaquin
+Venezuela;San Jose de Barlovento
+Venezuela;San Jose de Guanipa
+Venezuela;San Josecito
+Venezuela;San Juan Bautista
+Venezuela;San Juan de los Morros
+Venezuela;San Mateo
+Venezuela;San Rafael
+Venezuela;San Rafael de Onoto
+Venezuela;San Timoteo
+Venezuela;Sanare
+Venezuela;Santa Ana
+Venezuela;Santa Barbara
+Venezuela;Santa Cruz de los Taques
+Venezuela;Santa Cruz de Mara
+Venezuela;Santa Cruz de Mora
+Venezuela;Santa Elena de Uairen
+Venezuela;Santa Rita
+Venezuela;Santa Teresa del Tuy
+Venezuela;Socopo
+Venezuela;Soledad
+Venezuela;Tabay
+Venezuela;Tacarigua
+Venezuela;Tariba
+Venezuela;Temblador
+Venezuela;Tia Juana
+Venezuela;Timotes
+Venezuela;Tinaco
+Venezuela;Tinaquillo
+Venezuela;Tovar
+Venezuela;Trujillo
+Venezuela;Tucacas
+Venezuela;Tucani
+Venezuela;Tucupido
+Venezuela;Tucupita
+Venezuela;Tumeremo
+Venezuela;Turmero
+Venezuela;Upata
+Venezuela;Urachiche
+Venezuela;Urena
+Venezuela;Valencia
+Venezuela;Valera
+Venezuela;Valle de La Pascua
+Venezuela;Villa Bruzual
+Venezuela;Villa de Cura
+Venezuela;Yaritagua
+Venezuela;Yumare
+Venezuela;Zaraza

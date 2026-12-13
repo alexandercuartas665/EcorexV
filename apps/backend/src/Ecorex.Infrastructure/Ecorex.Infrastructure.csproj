@@ -5,6 +5,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Ciudades principales por pais (GeoNames, CC BY 4.0; ADR-0243). -->
+    <EmbeddedResource Include="Persistence\Seed\ciudades-mundo.csv" LogicalName="Ecorex.Infrastructure.Seed.ciudades-mundo.csv" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="MailKit" Version="4.8.0" />
     <PackageReference Include="Microsoft.Identity.Client" Version="4.73.1" />
     <PackageReference Include="EFCore.NamingConventions" Version="10.0.1" />

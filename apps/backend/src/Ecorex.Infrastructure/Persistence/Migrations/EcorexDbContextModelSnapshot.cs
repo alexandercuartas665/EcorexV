@@ -3858,6 +3858,14 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(160)")
                         .HasColumnName("nombre");
 
+                    b.Property<string>("Pais")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasDefaultValue("Colombia")
+                        .HasColumnName("pais");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -3874,6 +3882,9 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("Departamento", "Nombre")
                         .HasDatabaseName("ix_ciudades_departamento_nombre");
+
+                    b.HasIndex("Pais", "Nombre")
+                        .HasDatabaseName("ix_ciudades_pais_nombre");
 
                     b.ToTable("ciudades", (string)null);
                 });

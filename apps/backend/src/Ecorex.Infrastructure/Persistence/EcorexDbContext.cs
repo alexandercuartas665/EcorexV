@@ -2212,8 +2212,10 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Nombre).HasMaxLength(160).IsRequired();
             b.Property(x => x.Departamento).HasMaxLength(160);
             b.Property(x => x.CodigoDane).HasMaxLength(10);
+            b.Property(x => x.Pais).HasMaxLength(80).IsRequired().HasDefaultValue("Colombia");
             b.HasIndex(x => x.Nombre);
             b.HasIndex(x => new { x.Departamento, x.Nombre });
+            b.HasIndex(x => new { x.Pais, x.Nombre });
         });
 
         modelBuilder.Entity<ScheduledJobRule>(b =>

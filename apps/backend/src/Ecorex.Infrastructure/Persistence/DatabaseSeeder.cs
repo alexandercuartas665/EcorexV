@@ -1,3 +1,4 @@
+using Ecorex.Application.Catalogos;
 using Ecorex.Application.Common.Auth;
 using Ecorex.Application.Tenancy;
 using Ecorex.Application.Workflows;
@@ -288,10 +289,11 @@ public sealed class DatabaseSeeder : IMenuProvisioningService
     public async Task EnsureCiudadesAsync(CancellationToken cancellationToken = default)
     {
         var existentes = await _db.Ciudades
-            .Select(c => new { c.Departamento, c.Nombre })
+            .Select(c => new { c.Pais, c.Departamento, c.Nombre })
             .ToListAsync(cancellationToken);
+        // Colombia: clave (Departamento, Municipio) como siempre. Resto de paises: clave (Pais, Nombre).
         var existentesSet = new HashSet<string>(
-            existentes.Select(e => $"{e.Departamento}|{e.Nombre}"),
+            existentes.Select(e => e.Pais == GeoPaises.Colombia ? $"{e.Departamento}|{e.Nombre}" : $"@{e.Pais}|{e.Nombre}"),
             StringComparer.OrdinalIgnoreCase);
 
         var nuevas = new List<Ciudad>();
@@ -299,14 +301,25 @@ public sealed class DatabaseSeeder : IMenuProvisioningService
         {
             if (existentesSet.Add($"{departamento}|{municipio}"))
             {
-                nuevas.Add(new Ciudad { Nombre = municipio, Departamento = departamento });
+                nuevas.Add(new Ciudad { Nombre = municipio, Departamento = departamento, Pais = GeoPaises.Colombia });
+            }
+        }
+
+        // Ciudades principales del resto de paises (ADR-0243): CSV embebido generado desde GeoNames (CC BY 4.0).
+        var mundo = 0;
+        foreach (var (pais, nombre) in CiudadesMundoSeedData.Leer())
+        {
+            if (existentesSet.Add($"@{pais}|{nombre}"))
+            {
+                nuevas.Add(new Ciudad { Nombre = nombre, Pais = pais });
+                mundo++;
             }
         }
 
         if (nuevas.Count == 0) { return; }
         _db.Ciudades.AddRange(nuevas);
         await _db.SaveChangesAsync(cancellationToken);
-        _logger.LogInformation("Catalogo de ciudades sembrado ({Count} municipios nuevos).", nuevas.Count);
+        _logger.LogInformation("Catalogo de ciudades sembrado ({Count} nuevas, {Mundo} de otros paises).", nuevas.Count, mundo);
     }
 
     /// <summary>

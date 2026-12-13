@@ -19,4 +19,10 @@ public class Ciudad : BaseEntity
 
     /// <summary>Codigo DANE del municipio (5 digitos), cuando se conoce. Opcional.</summary>
     public string? CodigoDane { get; set; }
+
+    /// <summary>
+    /// Pais de la ciudad, con el mismo nombre que GeoPaises.Todos (ej. "Colombia", "Mexico"). Colombia trae
+    /// departamento (DANE); el resto son ciudades principales de GeoNames sin departamento (ADR-0243).
+    /// </summary>
+    public string Pais { get; set; } = "Colombia";
 }

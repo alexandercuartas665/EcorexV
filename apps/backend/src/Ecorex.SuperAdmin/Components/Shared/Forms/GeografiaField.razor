@@ -4,8 +4,8 @@
    - Colombia: Departamento (select, catalogo DANE) y Ciudad con autocompletado
      de los municipios DANE del departamento (input + datalist nativo), que
      ademas deja escribir a mano una ciudad que no este en la lista.
-   - Otro pais: sin Departamento (oculto) y Ciudad en texto libre (no hay
-     catalogo mundial de ciudades); nunca consulta el catalogo DANE.
+   - Otro pais: sin Departamento (oculto); Ciudad sugiere las ciudades
+     principales del pais (GeoNames, ADR-0243) y tambien admite texto libre.
    Sin configuracion: al ponerlo en el formulario ya viene relacionado. El valor
    se emite como JSON {"pais","departamento","ciudad"} (string), reportable como
    cualquier campo; fuera de Colombia departamento = "".
@@ -55,8 +55,15 @@
     {
         <div class="dfr-geo-col">
             <label class="dfr-geo-lbl">Ciudad</label>
-            <input class="dfr-geo-sel" type="text" autocomplete="off" disabled="@Disabled"
-                   placeholder="Escribe la ciudad" value="@_ciudad" @onchange="OnCiudadChanged" />
+            <input class="dfr-geo-sel" type="text" list="@_listId" autocomplete="off" disabled="@Disabled"
+                   placeholder="@(_municipios.Count > 0 ? "Escribe o elige la ciudad" : "Escribe la ciudad")"
+                   value="@_ciudad" @onchange="OnCiudadChanged" />
+            <datalist id="@_listId">
+                @foreach (var c in _municipios)
+                {
+                    <option value="@c"></option>
+                }
+            </datalist>
         </div>
     }
 </div>
@@ -101,10 +108,8 @@
         _pais = pais;
         _departamento = EsColombia ? dep : "";
         _ciudad = ciu;
-        // Fuera de Colombia nunca se consulta el catalogo DANE.
-        var municipios = !EsColombia || string.IsNullOrEmpty(_departamento)
-            ? Array.Empty<string>()
-            : await CiudadesSvc.ListMunicipiosAsync(_departamento);
+        // Colombia: municipios DANE del departamento. Otro pais: sus ciudades principales (sin DANE).
+        var municipios = await CargarSugerenciasAsync();
         if (seq == _hydrateSeq)
         {
             _municipios = municipios;
@@ -117,9 +122,29 @@
         _pais = string.IsNullOrWhiteSpace(nuevo) ? GeoPaises.Colombia : nuevo;
         _departamento = "";
         _ciudad = "";
-        ++_hydrateSeq; // invalida cualquier consulta de municipios en vuelo del pais anterior
+        var seq = ++_hydrateSeq; // invalida cualquier consulta en vuelo del pais anterior
         _municipios = Array.Empty<string>();
         await EmitAsync();
+        var sugerencias = await CargarSugerenciasAsync();
+        if (seq == _hydrateSeq)
+        {
+            _municipios = sugerencias;
+        }
+    }
+
+    // Una sola consulta por cambio (pais, departamento o valor entrante); nunca en cada render.
+    private async Task<IReadOnlyList<string>> CargarSugerenciasAsync()
+    {
+        if (EsColombia)
+        {
+            return string.IsNullOrEmpty(_departamento)
+                ? Array.Empty<string>()
+                : await CiudadesSvc.ListMunicipiosAsync(_departamento);
+        }
+
+        return string.Equals(_pais, "Otro", StringComparison.OrdinalIgnoreCase)
+            ? Array.Empty<string>()
+            : await CiudadesSvc.ListCiudadesPorPaisAsync(_pais);
     }
 
     private async Task OnDepartamentoChanged(ChangeEventArgs e)
@@ -140,7 +165,7 @@
     private async Task OnCiudadChanged(ChangeEventArgs e)
     {
         _ciudad = (e.Value?.ToString() ?? "").Trim();
-        // Si escribio a mano un municipio que si esta en la lista (otras mayusculas), se normaliza al del DANE.
+        // Si escribio a mano una ciudad que si esta en la lista (otras mayusculas), se normaliza a la del catalogo.
         var match = _municipios.FirstOrDefault(m => string.Equals(m, _ciudad, StringComparison.OrdinalIgnoreCase));
         if (match is not null) { _ciudad = match; }
         await EmitAsync();

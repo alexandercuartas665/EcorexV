@@ -15,6 +15,10 @@ public sealed class CiudadCatalogService : ICiudadCatalogService
     private readonly IApplicationDbContext _db;
     private readonly IApplicationDbContextFactory? _dbFactory;
 
+    // El Directorio (listado, busqueda, departamentos y municipios) sigue siendo solo Colombia: las ciudades de
+    // otros paises (ADR-0243) solo las pide el campo Geografia por ListCiudadesPorPaisAsync.
+    private const string Colombia = GeoPaises.Colombia;
+
     public CiudadCatalogService(IApplicationDbContext db, IApplicationDbContextFactory? dbFactory = null)
     {
         _db = db;
@@ -27,6 +31,7 @@ public sealed class CiudadCatalogService : ICiudadCatalogService
         var db = lease ?? _db;
         return await db.Ciudades
             .AsNoTracking()
+            .Where(c => c.Pais == Colombia)
             .OrderBy(c => c.Nombre)
             .Select(c => new CiudadDto(c.Id, c.Nombre, c.Departamento, c.CodigoDane))
             .ToListAsync(cancellationToken);
@@ -37,7 +42,7 @@ public sealed class CiudadCatalogService : ICiudadCatalogService
         if (take <= 0) { take = 30; }
         await using var lease = _dbFactory?.Create();
         var db = lease ?? _db;
-        var q = db.Ciudades.AsNoTracking();
+        var q = db.Ciudades.AsNoTracking().Where(c => c.Pais == Colombia);
         if (!string.IsNullOrWhiteSpace(term))
         {
             // Provider-neutral case-insensitive (mismo patron que TerceroService): ToLower().Contains
@@ -59,7 +64,7 @@ public sealed class CiudadCatalogService : ICiudadCatalogService
         await using var lease = _dbFactory?.Create();
         var db = lease ?? _db;
         return await db.Ciudades.AsNoTracking()
-            .Where(c => c.Departamento != null && c.Departamento != "")
+            .Where(c => c.Pais == Colombia && c.Departamento != null && c.Departamento != "")
             .Select(c => c.Departamento!)
             .Distinct()
             .OrderBy(d => d)
@@ -73,9 +78,31 @@ public sealed class CiudadCatalogService : ICiudadCatalogService
         await using var lease = _dbFactory?.Create();
         var db = lease ?? _db;
         return await db.Ciudades.AsNoTracking()
-            .Where(c => c.Departamento == dep)
+            .Where(c => c.Pais == Colombia && c.Departamento == dep)
             .OrderBy(c => c.Nombre)
             .Select(c => c.Nombre)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<string>> ListCiudadesPorPaisAsync(string pais, string? term = null, int take = 500, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(pais)) { return Array.Empty<string>(); }
+        if (take <= 0) { take = 500; }
+        var p = pais.Trim().ToLower();
+        await using var lease = _dbFactory?.Create();
+        var db = lease ?? _db;
+        var q = db.Ciudades.AsNoTracking().Where(c => c.Pais.ToLower() == p);
+        if (!string.IsNullOrWhiteSpace(term))
+        {
+            var t = term.Trim().ToLower();
+            q = q.Where(c => c.Nombre.ToLower().Contains(t));
+        }
+
+        return await q
+            .Select(c => c.Nombre)
+            .Distinct()
+            .OrderBy(n => n)
+            .Take(take)
             .ToListAsync(cancellationToken);
     }
 }

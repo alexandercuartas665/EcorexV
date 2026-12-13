@@ -62,6 +62,7 @@ public static class DirectorioModularDefaults
         new("publica", "contacto",          "Contacto",           T, 2, RequeridoEn: "contacto"),
         new("publica", "telefono_contacto", "Telefono contacto",  TerceroFieldType.Phone, 1),
         new("publica", "cargo",             "Cargo",              T, 1),
+        new("publica", "correo_contacto",   "Correo del contacto", TerceroFieldType.Email, 2, Descripcion: "Correo de la persona; el de la empresa va en Correo electronico"),
         new("publica", "correo",            "Correo electronico", TerceroFieldType.Email, 2, ShowInFilter: true),
         new("publica", "ciudad",            "Ciudad",             TerceroFieldType.Ciudad, 1, ShowInFilter: true),
         new("publica", "pais",              "Pais",               TerceroFieldType.Pais, 1),

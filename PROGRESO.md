@@ -2,6 +2,18 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-12 - directorio: correo del contacto separado del de la empresa (Directorio Modular)
+
+- **Problema**: en el Modular habia un solo "Correo electronico"; en el alta Organizacion + Persona se copiaba a los
+  dos (v0.16.100), asi la empresa quedaba con el correo de su contacto (caso BANCO DE LA REPUBLICA).
+- **Hecho**: campo nuevo `correo_contacto` ("Correo del contacto") despues de Cargo, como el telefono: la persona usa
+  el suyo (respaldo en `correo` para fichas viejas) y la organizacion `correo`. Importacion y edicion siguen la misma
+  regla. Migracion SOLO de datos `AddModularCorreoContacto` (PG + SQL Server): agrega el campo a las empresas con el
+  Modular sembrado; idempotente. Los registros existentes NO se tocan (decision del usuario).
+- **Pruebas**: Application 2711; integracion PG 12 (3 nuevas, ModularCorreoContactoTests). Migracion probada 2 veces
+  en copia local (`ecorex_dirdef`).
+- **Antes**: la rama se puso al dia con main (v0.16.485).
+
 ## 2026-12-12 - ECOREX.desarrollo: Geografia sugiere ciudades de otros paises (ADR-0243, pedido de formularios_sol) v0.16.485
 
 - **Hecho**: Ciudad gana Pais (migracion dual CiudadPaisMundo, default Colombia, indice (Pais, Nombre)). CSV embebido

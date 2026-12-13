@@ -249,7 +249,7 @@ public sealed class DirectorioModularFichaService : IDirectorioModularFichaServi
             if (t.Tipo == TerceroTipo.Empresa) { pub["nombre_empresa"] = t.Nombre ?? ""; }
             else { pub["contacto"] = t.Nombre ?? ""; }
             if (!string.IsNullOrWhiteSpace(t.IdValor)) { pub["ide"] = t.IdValor!; }
-            if (!string.IsNullOrWhiteSpace(t.Email)) { pub["correo"] = t.Email!; }
+            if (!string.IsNullOrWhiteSpace(t.Email)) { pub[t.Tipo == TerceroTipo.Persona ? "correo_contacto" : "correo"] = t.Email!; }
             if (!string.IsNullOrWhiteSpace(t.Ciudad)) { pub["ciudad"] = t.Ciudad!; }
             if (!string.IsNullOrWhiteSpace(t.Cargo)) { pub["cargo"] = t.Cargo!; }
             if (!string.IsNullOrWhiteSpace(t.Telefono))
@@ -505,7 +505,7 @@ public sealed class DirectorioModularFichaService : IDirectorioModularFichaServi
                 var pub = new Dictionary<string, string>(StringComparer.Ordinal);
                 if (esEmpresa) { pub["nombre_empresa"] = row.Nombre; } else { pub["contacto"] = row.Nombre; }
                 if (!string.IsNullOrWhiteSpace(row.NumeroId)) { pub["ide"] = row.NumeroId!; }
-                if (!string.IsNullOrWhiteSpace(row.Email)) { pub["correo"] = row.Email!; }
+                if (!string.IsNullOrWhiteSpace(row.Email)) { pub[esEmpresa ? "correo" : "correo_contacto"] = row.Email!; }
                 if (!string.IsNullOrWhiteSpace(row.Ciudad)) { pub["ciudad"] = row.Ciudad!; }
                 if (!esEmpresa && !string.IsNullOrWhiteSpace(row.Cargo)) { pub["cargo"] = row.Cargo!; }
                 if (!string.IsNullOrWhiteSpace(row.Telefono))
@@ -648,7 +648,7 @@ public sealed class DirectorioModularFichaService : IDirectorioModularFichaServi
         }
         SetPub(esEmpresa ? "nombre_empresa" : "contacto", row.Nombre?.Trim());
         SetPub("ide", row.NumeroId);
-        SetPub("correo", row.Email);
+        SetPub(esEmpresa ? "correo" : "correo_contacto", row.Email);
         SetPub("ciudad", row.Ciudad);
         if (!esEmpresa) { SetPub("cargo", row.Cargo); }
         SetPub(esEmpresa ? "telefono_empresa" : "telefono_contacto", row.Telefono);
@@ -732,7 +732,11 @@ public sealed class DirectorioModularFichaService : IDirectorioModularFichaServi
         t.Tipo = tipo;
         t.Ciudad = FindValue(valores, "ciudad");
         t.IdValor = FindValue(valores, "ide") ?? FindValue(valores, "nit") ?? FindValue(valores, "numero_identificacion");
-        t.Email = FindValue(valores, "correo");
+        // Como el telefono: la persona usa su propio correo (con respaldo en el general, fichas anteriores) y la
+        // organizacion el general. Asi el correo del contacto no termina en la empresa.
+        t.Email = tipo == TerceroTipo.Persona
+            ? FindValue(valores, "correo_contacto") ?? FindValue(valores, "correo")
+            : FindValue(valores, "correo");
         t.Telefono = tipo == TerceroTipo.Persona ? FindValue(valores, "telefono_contacto") : FindValue(valores, "telefono_empresa");
         t.Cargo = FindValue(valores, "cargo");
         t.FichasJson = JsonSerializer.Serialize(valores);
@@ -804,11 +808,12 @@ public sealed class DirectorioModularFichaService : IDirectorioModularFichaServi
     // ---- Creacion simultanea Organizacion + Persona (O1-3): reparto de los valores de la ficha ----
 
     /// <summary>Campos EXCLUSIVOS de la persona en la seccion publica (se quitan de la organizacion).</summary>
-    private static readonly string[] CamposPersona = { "contacto", "telefono_contacto", "cargo" };
+    private static readonly string[] CamposPersona = { "contacto", "telefono_contacto", "cargo", "correo_contacto" };
 
-    /// <summary>Campos publicos COMPARTIDOS que la persona de contacto tambien hereda de la ficha (correo,
-    /// ciudad, pais). NO se quitan de la organizacion: quedan en ambos registros.</summary>
-    private static readonly string[] CamposCompartidosPersona = { "correo", "ciudad", "pais" };
+    /// <summary>Campos publicos COMPARTIDOS que la persona de contacto tambien hereda de la ficha (ciudad,
+    /// pais). NO se quitan de la organizacion: quedan en ambos registros. El correo ya NO se comparte: la
+    /// empresa usa "correo" y la persona "correo_contacto" (antes la empresa quedaba con el del contacto).</summary>
+    private static readonly string[] CamposCompartidosPersona = { "ciudad", "pais" };
 
     private static Dictionary<string, Dictionary<string, string>> CloneValores(Dictionary<string, Dictionary<string, string>> src)
         => src.ToDictionary(k => k.Key, v => new Dictionary<string, string>(v.Value, StringComparer.Ordinal), StringComparer.Ordinal);
@@ -823,8 +828,8 @@ public sealed class DirectorioModularFichaService : IDirectorioModularFichaServi
         }
     }
 
-    /// <summary>Arma la ficha de la PERSONA de contacto: sus campos propios (contacto/telefono/cargo) mas
-    /// los publicos compartidos que hereda de la ficha (correo/ciudad/pais). Todo en la seccion publica.</summary>
+    /// <summary>Arma la ficha de la PERSONA de contacto: sus campos propios (contacto/telefono/cargo/correo)
+    /// mas los publicos compartidos que hereda de la ficha (ciudad/pais). Todo en la seccion publica.</summary>
     private static Dictionary<string, Dictionary<string, string>> SoloCamposPersona(Dictionary<string, Dictionary<string, string>> valores)
     {
         var pubKey = DirectorioModularDefaults.SeccionKey("publica");

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Precios de Transferencia - Informe de avance y estimaci&#243;n | ECOREX</title>
+<style>
+:root{--bg:#F6F6F7;--surface:#fff;--surface-2:#FAFAFA;--surface-3:#F2F2F3;--ink:#1B1B1E;--ink-2:#5C5C66;--ink-3:#A2A2AC;--line:rgba(20,20,25,.08);--line-2:rgba(20,20,25,.13);
+--blue:#2563EB;--blue-bg:#E6EFFE;--rose:#E11D48;--rose-bg:#FEE7EC;--green:#16A34A;--green-bg:#DDF6E6;--amber:#C77A06;--amber-bg:#FBEFD4;--violet:#7C3AED;--violet-bg:#EEE8FD;--slate:#64748B;--slate-bg:#EEF1F5;
+--sh:0 2px 8px rgba(20,20,25,.06),0 8px 24px rgba(20,20,25,.05);--rad:18px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:14px/1.5 "Hanken Grotesk","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--blue)}
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 22px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:900;font-size:13px;flex:none}
+.top b{font-size:14px}.top small{display:block;color:var(--ink-2);font-size:11.5px}
+.nav{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
+.nav a{padding:7px 11px;border-radius:9px;color:var(--ink-2);text-decoration:none;font-weight:600;font-size:13px}
+.nav a.on,.nav a:hover{background:var(--surface-3);color:var(--ink)}
+.btn{border:1px solid var(--line-2);background:var(--surface);border-radius:10px;padding:7px 12px;font:inherit;font-weight:600;font-size:13px;color:var(--ink);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.btn:hover{background:var(--surface-3)}.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:22px}
+.hero{background:var(--ink);color:#fff;border-radius:24px;padding:30px 32px;display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:center;box-shadow:var(--sh)}
+.hero h1{margin:6px 0 10px;font-size:30px;letter-spacing:-.02em;line-height:1.15}
+.hero p{margin:0;color:rgba(255,255,255,.75);font-size:14.5px}
+.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff}
+.hero-k{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hk{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 14px}
+.hk b{display:block;font-size:24px;letter-spacing:-.02em}.hk span{font-size:12px;color:rgba(255,255,255,.7)}
+section{margin-top:34px;scroll-margin-top:70px}
+.sh{display:flex;align-items:flex-end;gap:12px;margin-bottom:14px}
+.sh h2{margin:0;font-size:21px;letter-spacing:-.01em}.sh p{margin:2px 0 0;color:var(--ink-2)}
+.sh .sp{flex:1}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--rad);box-shadow:var(--sh);padding:18px 20px}
+.grid{display:grid;gap:12px}
+.g5{grid-template-columns:repeat(5,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kpi{cursor:pointer;transition:transform .15s,box-shadow .15s;position:relative}
+.kpi:hover{transform:translateY(-2px)}
+.kpi b{display:block;font-size:26px;letter-spacing:-.02em}.kpi span{color:var(--ink-2);font-size:12.5px;font-weight:600}
+.kpi .more{display:none;margin-top:8px;font-size:12.5px;color:var(--ink-2);border-top:1px dashed var(--line-2);padding-top:8px}
+.kpi.open .more{display:block}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip i{font-style:normal;opacity:.65;margin-left:4px}
+.in{border:1px solid var(--line-2);border-radius:10px;padding:7px 10px;font:inherit;font-size:13px;background:var(--surface);color:var(--ink)}
+.tl{position:relative;margin-top:14px}
+.tl:before{content:"";position:absolute;left:96px;top:6px;bottom:6px;width:2px;background:var(--line-2)}
+.ti{display:grid;grid-template-columns:84px 26px 1fr;gap:0 10px;align-items:start;padding:7px 0}
+.ti .d{font-size:11.5px;color:var(--ink-3);font-weight:700;text-align:right;padding-top:3px}
+.ti .dot{width:14px;height:14px;border-radius:50%;margin:3px 0 0 6px;border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line-2);position:relative;z-index:1}
+.ti .bx{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 12px;cursor:pointer}
+.ti .bx:hover{border-color:var(--line-2)}
+.ti .bx b{font-size:13.5px}.ti .bx .x{display:none;color:var(--ink-2);font-size:12.5px;margin-top:4px}
+.ti.open .bx .x{display:block}
+.pill{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;margin-right:6px;vertical-align:1px}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:var(--ink-3)}
+.c-req{background:var(--violet-bg);color:var(--violet)}.c-maq{background:var(--blue-bg);color:var(--blue)}.c-man{background:var(--green-bg);color:var(--green)}
+.c-sim{background:var(--slate-bg);color:var(--slate)}.c-cal{background:var(--amber-bg);color:var(--amber)}.c-nov{background:var(--rose-bg);color:var(--rose)}.c-fix{background:var(--surface-3);color:var(--ink-2)}
+.d-req{background:var(--violet)}.d-maq{background:var(--blue)}.d-man{background:var(--green)}.d-sim{background:var(--slate)}.d-cal{background:var(--amber)}.d-nov{background:var(--rose)}.d-fix{background:var(--ink-3)}
+.bar-row{display:grid;grid-template-columns:200px 1fr 54px;gap:10px;align-items:center;padding:5px 0;font-size:13px}
+.bar{height:12px;border-radius:6px;background:var(--surface-3);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;background:var(--green);width:0;transition:width .8s cubic-bezier(.2,.9,.25,1)}
+.bar-row .n{text-align:right;font-weight:700;color:var(--ink-2)}
+table{width:100%;border-collapse:collapse;font-size:13px}.tw{overflow-x:auto}.tw table{min-width:560px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);font-weight:800;padding:8px 10px;border-bottom:1px solid var(--line-2)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.st-Existe{background:var(--green-bg);color:var(--green)}.st-Adapta{background:var(--amber-bg);color:var(--amber)}.st-Nuevo{background:var(--rose-bg);color:var(--rose)}
+.stack{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:10px 0 4px}
+.stack i{display:block;height:100%}
+.ent a{font-weight:800;text-decoration:none;color:var(--ink);font-size:14.5px}
+.ent a:hover{color:var(--blue)}.ent p{margin:6px 0 0;color:var(--ink-2);font-size:13px}.ent .mono{display:block;margin-top:8px}
+.est{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;align-items:start}
+.ctl{position:sticky;top:70px}
+.ctl h4{margin:16px 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+.ctl h4:first-child{margin-top:0}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:13px;cursor:pointer}
+.chk input{margin-top:3px}
+.chk small{display:block;color:var(--ink-3);font-size:11.5px}
+.rng{display:flex;align-items:center;gap:10px}.rng input{flex:1}.rng b{min-width:46px;text-align:right}
+.res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.rk{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.rk b{display:block;font-size:22px;letter-spacing:-.02em}.rk span{font-size:12px;color:var(--ink-2);font-weight:600}.rk small{display:block;color:var(--ink-3);font-size:11.5px;margin-top:2px}
+.ms{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;margin-top:8px;font-size:13px}
+.ms.ok{background:var(--green-bg)}.ms.warn{background:var(--amber-bg)}.ms.bad{background:var(--rose-bg)}.ms.na{background:var(--surface-3)}
+.ms b{min-width:22px;text-align:center;font-size:15px}
+.gantt{width:100%;overflow:hidden}
+.gantt svg{display:block;width:100%;height:auto}
+.blk-row{cursor:pointer}
+.blk-row:hover td{background:var(--surface-2)}
+.blk-row td:first-child{font-weight:700}
+.items{display:none}.items.open{display:table-row}
+.items td{background:var(--surface-2);padding:6px 10px 12px}
+.items table td{border-bottom:1px dashed var(--line)}
+.num{width:52px;padding:4px 6px;text-align:right}
+.off{opacity:.45}
+.risk{display:grid;grid-template-columns:70px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.risk:last-child{border-bottom:0}
+.r-Alto{background:var(--rose-bg);color:var(--rose)}.r-Medio{background:var(--amber-bg);color:var(--amber)}.r-Bajo{background:var(--green-bg);color:var(--green)}
+.note{background:var(--amber-bg);color:#6b4204;border-radius:12px;padding:10px 14px;font-size:13px;margin-top:12px}
+.foot{color:var(--ink-3);font-size:12px;text-align:center;padding:30px 0 40px}
+.fade{opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s}.fade.vis{opacity:1;transform:none}
+@media (max-width:1000px){.hero{grid-template-columns:minmax(0,1fr);padding:22px}.hero h1{font-size:23px}.top-in{padding:10px 14px}.wrap{padding:14px}.ti{grid-template-columns:56px 26px 1fr}.tl:before{left:68px}.g5{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:minmax(0,1fr)}.g2{grid-template-columns:minmax(0,1fr)}.est{grid-template-columns:minmax(0,1fr)}.ctl{position:static}.res{grid-template-columns:repeat(2,minmax(0,1fr))}.nav{display:none}.bar-row{grid-template-columns:130px 1fr 44px}}
+@media print{.top,.no-print{display:none!important}body{background:#fff}.card,.hero{box-shadow:none}.fade{opacity:1;transform:none}.ctl{position:static}.est{grid-template-columns:1fr}.kpi .more,.ti .bx .x{display:block}section{break-inside:avoid-page}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="logo">PT</div>
+    <div><b>Precios de Transferencia</b><small>Informe de avance y estimaci&#243;n &#183; 12 de diciembre de 2026</small></div>
+    <nav class="nav" id="nav">
+      <a href="#resumen">Resumen</a><a href="#hecho">Lo hecho</a><a href="#pruebas">Pruebas</a><a href="#entregables">Entregables</a><a href="#mapeo">ECOREX</a><a href="#estimacion">Estimaci&#243;n</a><a href="#supuestos">Supuestos</a>
+    </nav>
+    <button class="btn no-print" onclick="window.print()">Imprimir / PDF</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero fade" id="resumen">
+    <div>
+      <span class="tag">Capa 12 &#183; m&#243;dulo en dise&#241;o</span>
+      <h1>El m&#243;dulo de Precios de Transferencia ya se puede ver, recorrer y probar antes de construirlo</h1>
+      <p>Se escribi&#243; el requerimiento completo, se construy&#243; una maqueta navegable dentro de ECOREX y un manual simulado que la recorre de punta a punta. Adem&#225;s se prob&#243; qu&#233; pasa cuando algo sale mal. Todo con datos ficticios y sin tocar el c&#243;digo de la aplicaci&#243;n. Este informe resume lo hecho y estima cu&#225;nto tomar&#237;a desarrollarlo de verdad.</p>
+    </div>
+    <div class="hero-k">
+      <div class="hk"><b>108/108</b><span>casos del simulador cumplen</span></div>
+      <div class="hk"><b>812</b><span>pantallas capturadas</span></div>
+      <div class="hk"><b>48</b><span>novedades probadas</span></div>
+      <div class="hk"><b id="hero-est">-</b><span>estimaci&#243;n del alcance completo</span></div>
+    </div>
+  </div>
+
+  <section class="fade">
+    <div class="sh"><div><h2>En n&#250;meros</h2><p>Toca una tarjeta para ver el detalle.</p></div></div>
+    <div class="grid g5" id="stats"></div>
+  </section>
+
+  <section id="hecho" class="fade">
+    <div class="sh"><div><h2>Lo que se hizo</h2><p>Del requerimiento a la maqueta, al manual y a las novedades. Toca un hito para ver el detalle.</p></div><span class="sp"></span><input class="in no-print" id="q" placeholder="Buscar en los hitos" style="width:220px"></div>
+    <div class="chips no-print" id="tl-f"></div>
+    <div class="tl" id="tl"></div>
+  </section>
+
+  <section id="pruebas" class="fade">
+    <div class="sh"><div><h2>Pruebas en la maqueta</h2><p>Cada caso se ejecuta solo en el simulador de la maqueta y compara el resultado esperado con el obtenido.</p></div></div>
+    <div class="grid g2">
+      <div class="card"><h3 style="margin:0 0 4px;font-size:15px">60 casos del proceso</h3><p style="margin:0 0 10px;color:var(--ink-2);font-size:12.5px">Todos cumplen.</p><div id="b-casos"></div></div>
+      <div class="card"><h3 style="margin:0 0 4px;font-size:15px">48 novedades: cuando algo sale mal</h3><p style="margin:0 0 10px;color:var(--ink-2);font-size:12.5px">Todas cumplen. Se apoyan en las reglas propuestas RN-PT-100 a 111.</p><div id="b-novs"></div></div>
+    </div>
+  </section>
+
+  <section id="entregables" class="fade">
+    <div class="sh"><div><h2>Entregables</h2><p>Los enlaces abren los archivos si este informe est&#225; en <span class="mono">docs/precios-transferencias/</span>.</p></div></div>
+    <div class="grid g3" id="ent"></div>
+  </section>
+
+  <section id="mapeo" class="fade">
+    <div class="sh"><div><h2>Qu&#233; pone ECOREX y qu&#233; hay que construir</h2><p>Del mapeo del requerimiento a las piezas de ECOREX. Es la base de la estimaci&#243;n.</p></div></div>
+    <div class="card">
+      <div class="stack" id="mp-stack"></div>
+      <div class="chips no-print" id="mp-f" style="margin:10px 0"></div>
+      <div class="tw"><table><thead><tr><th>Necesidad del m&#243;dulo</th><th>Pieza de ECOREX</th><th style="width:90px">Encaje</th></tr></thead><tbody id="mp"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="estimacion" class="fade">
+    <div class="sh"><div><h2>Estimaci&#243;n de desarrollo y fechas de entrega</h2><p>Cambia el alcance, el equipo y la fecha de inicio; el c&#225;lculo y el cronograma se actualizan solos.</p></div></div>
+    <div class="est">
+      <div class="card ctl" id="ctl">
+        <h4>Escenario</h4>
+        <div class="chips" id="esc"></div>
+        <p id="esc-d" style="font-size:12.5px;color:var(--ink-2);margin:8px 0 0"></p>
+        <h4>Alcance</h4>
+        <div id="blk-chk"></div>
+        <h4>Piezas opcionales</h4>
+        <div id="opt-chk"></div>
+        <label class="chk"><input type="checkbox" id="mvp-first" checked><span>Poner el m&#237;nimo en producci&#243;n tras la ola 3<small>La salida a producci&#243;n va antes de las olas 4 a 7.</small></span></label>
+        <h4>Equipo</h4>
+        <div class="rng"><span style="min-width:74px">Personas</span><input type="range" id="devs" min="1" max="5" value="2"><b id="devs-v"></b></div>
+        <div class="rng"><span style="min-width:74px">Dedicaci&#243;n</span><input type="range" id="ded" min="40" max="100" step="10" value="80"><b id="ded-v"></b></div>
+        <div class="rng"><span style="min-width:74px">Contingencia</span><input type="range" id="cont" min="0" max="40" step="5" value="20"><b id="cont-v"></b></div>
+        <div style="margin-top:8px"><span style="font-size:13px">Productividad</span>
+          <div class="chips" id="fac" style="margin-top:6px"></div></div>
+        <h4>Calendario y costo</h4>
+        <div class="rng"><span style="min-width:74px">Inicio</span><input class="in" type="date" id="ini" style="flex:1"></div>
+        <div class="rng" style="margin-top:8px"><span style="min-width:74px">COP / d&#237;a</span><input class="in" type="number" id="tarifa" min="0" step="50000" placeholder="opcional" style="flex:1"></div>
+      </div>
+      <div>
+        <div class="res" id="res"></div>
+        <div id="ms"></div>
+        <div class="card" style="margin-top:12px"><h3 style="margin:0 0 10px;font-size:15px">Cronograma</h3><div class="gantt" id="gantt"></div></div>
+        <div class="card" style="margin-top:12px">
+          <h3 style="margin:0 0 4px;font-size:15px">Detalle por ola</h3>
+          <p style="margin:0 0 8px;color:var(--ink-2);font-size:12.5px">Toca una ola para ver sus tareas; puedes editar el m&#237;nimo (O), el probable (M) y el m&#225;ximo (P) en d&#237;as-desarrollador.</p>
+          <div class="tw"><table><thead><tr><th>Ola</th><th>Qu&#233; gana el usuario</th><th style="text-align:right">D&#237;as-dev</th><th style="text-align:right">Semanas</th><th>Entrega</th></tr></thead><tbody id="det"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="supuestos" class="fade">
+    <div class="sh"><div><h2>Supuestos y riesgos</h2><p>Lo que hay que tener presente al leer las cifras.</p></div></div>
+    <div class="grid g2">
+      <div class="card"><h3 style="margin:0 0 8px;font-size:15px">Supuestos del c&#225;lculo</h3><div id="sup"></div></div>
+      <div class="card"><h3 style="margin:0 0 8px;font-size:15px">Riesgos que mueven la fecha</h3><div id="rsg"></div></div>
+    </div>
+    <div class="note">Las cifras son una estimaci&#243;n de orden de magnitud para planear, no una cotizaci&#243;n. El plan por olas sigue como [PROPUESTA] hasta que la firma y el usuario lo aprueben. Las piezas que el mapeo marca como &#171;Existe&#187; deben confirmarse en el c&#243;digo antes de comprometer fechas.</div>
+  </section>
+
+  <div class="foot">ECOREX.tareas &#183; Capa 12 Precios de Transferencia &#183; Datos ficticios &#183; Generado el 12 de diciembre de 2026</div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var D = {"stats": [["23", "notas de requerimiento", "Vision, marco juridico (8 notas), requerimiento resumido, proceso, mapeo a ECOREX, modelo de datos, reglas, plan por olas, glosario y fuentes."], ["71 + 12", "reglas de negocio", "71 reglas RN-PT con su fuente legal y 12 propuestas nuevas de marcha atr\u00e1s (RN-PT-100 a 111)."], ["16", "m\u00f3dulos de la maqueta", "Maqueta navegable dentro del shell de ECOREX: unas 5.800 l\u00edneas de JavaScript y 1.100 de CSS."], ["48", "casos de uso en el manual", "Manual simulado con capturas numeradas; cada paso enlaza a su paso en el simulador."], ["121", "simulaciones", "Una temporada completa (116 pasos), 12 historias de usuario y 108 casos autom\u00e1ticos."], ["812", "pantallas capturadas", "799 pasos reproducibles con cursor, campos que se llenan y narraci\u00f3n."], ["108/108", "casos cumplen", "60 casos del proceso y 48 novedades (cuando algo sale mal), todos con veredicto CUMPLE."], ["153/153", "cobertura", "Todo lo que pide la ficha qued\u00f3 cubierto por al menos un caso del simulador."], ["18", "decisiones resueltas", "E1 a E18: dudas de la maqueta resueltas con el usuario y reflejadas en el manual."], ["25", "commits", "Del 11 al 12 de diciembre de 2026, todos en la rama de documentaci\u00f3n; sin tocar c\u00f3digo de la aplicaci\u00f3n."]], "hitos": [["2026-12-11", "vault", "req", "Requerimiento completo en el vault", "23 notas de la Capa 12: visi\u00f3n, marco jur\u00eddico, obligados y umbrales, m\u00e9todos, documentaci\u00f3n, F120 y 1125, plazos, sanciones, doctrina, proceso de punta a punta, mapeo a ECOREX, modelo de datos, 71 reglas, plan por olas, glosario y fuentes por verificar."], ["2026-12-11", "0776d350", "maq", "Maqueta navegable y 28 casos de uso", "Primera maqueta del m\u00f3dulo dentro del shell de ECOREX, con las dos caras: la firma y el cliente."], ["2026-12-12", "6ceb9a87", "maq", "La maqueta se ve completa en el celular", "Ancho de escritorio en el tel\u00e9fono para revisarla desde cualquier lado."], ["2026-12-12", "54d8106e", "man", "Manual simulado: 48 casos de uso y simulador de 8 historias", "Capturas con marcas numeradas y simulador paso a paso."], ["2026-12-12", "9196a100", "cal", "Auditor\u00eda del manual", "Historias sin saltos ocultos ni eventos inventados."], ["2026-12-12", "131d06a0", "maq", "La maqueta simula los casos que eran solo texto", "Ning\u00fan caso queda descrito sin poder verse."], ["2026-12-12", "8604e6ec", "man", "Manual completo, sin casos solo texto", "Todos los casos con capturas."], ["2026-12-12", "9a30dc06", "man", "Bot\u00f3n a la maqueta desde el manual y el simulador", "Del texto a la pantalla real en un clic."], ["2026-12-12", "b588946a", "maq", "Un encargo nuevo llega hasta Presentado", "La temporada completa corre en la maqueta, de punta a punta."], ["2026-12-12", "47f5dd92", "sim", "El simulador prueba el manual de punta a punta", "Temporada T1 con 116 pasos y todos los roles, sin reinicios."], ["2026-12-12", "a2329024", "req", "Decisi\u00f3n E1 y par\u00e1metros por a\u00f1o", "Festivos, jurisdicciones no cooperantes (JNC) y tarifas de sanci\u00f3n por a\u00f1o gravable."], ["2026-12-12", "c6817d9c", "man", "Manual y simulador cubren el E1", "La decisi\u00f3n llega a la documentaci\u00f3n y a las pruebas."], ["2026-12-12", "09a53987", "maq", "La maqueta usa el tablero, los flujos y los formularios del sistema", "Pantallas con vida visual: pulso del encargo, reloj al vencimiento y avance."], ["2026-12-12", "41ec3654", "man", "El manual se entiende sin saber del tema", "Secci\u00f3n para novatos, glosario, preguntas frecuentes y ruta por rol."], ["2026-12-12", "b92c4440", "nov", "Paquete de 48 historias de novedades", "10 principios, 12 transiciones de marcha atr\u00e1s y kit de datos malos."], ["2026-12-12", "3e618d40", "nov", "Suspender, reanudar, cancelar y deshacer un encargo", "Grupo A de novedades en la maqueta."], ["2026-12-12", "aaeb18ea", "nov", "Obligaci\u00f3n en No aplica y cierre con entrega del expediente", "El cliente que se va se lleva su expediente."], ["2026-12-12", "36b3d2fa", "nov", "Revertir C-ARR y devolver una tarjeta", "Exigen motivo y dejan rastro."], ["2026-12-12", "b9e38bcb", "nov", "Lo publicado no se edita: nace una versi\u00f3n nueva", "Un comparable rechazado se restaura con motivo."], ["2026-12-12", "6a814e43", "nov", "Reabrir formularios y corregir lo presentado", "Emisi\u00f3n que cae con un hallazgo nuevo; correcciones enlazadas."], ["2026-12-12", "e38a0ed1", "nov", "Resiste datos y archivos malos", "Kit KDM: columnas en otro orden, otra moneda, virus, EEFF de otro a\u00f1o."], ["2026-12-12", "da9fc503", "nov", "Resiste el mal uso del procedimiento", "Doble clic, edici\u00f3n simult\u00e1nea, aprobar el propio trabajo."], ["2026-12-12", "ad1a283a", "nov", "Resiste los cambios de contexto", "Par\u00e1metros mal aprobados, decretos, festivos nuevos, raz\u00f3n social."], ["2026-12-12", "567eb052", "nov", "Resiste a la DIAN, a terceros y a las fallas del sistema", "Worker ca\u00eddo, flujo doble, IA que no responde, subida que falla."], ["2026-12-12", "7e4fabff", "man", "Las 48 novedades llegan al manual con sus capturas", "216 capturas nuevas; 108 de 108 casos cumplen."], ["2026-12-12", "3962b4a8", "fix", "El modal del encargo cabe completo", "Pesta\u00f1as sin cortes; 812 pantallas recapturadas."]], "tipos": {"req": "Requerimiento", "maq": "Maqueta", "man": "Manual", "sim": "Simulador", "cal": "Calidad", "nov": "Novedades", "fix": "Correcci\u00f3n"}, "entregables": [["Maqueta navegable", "maqueta/index.html", "La aplicaci\u00f3n simulada con las dos caras (firma y cliente) y el simulador de casos con \u00abCorrer todos\u00bb."], ["Manual simulado", "manual/index.html", "48 casos de uso con capturas, secci\u00f3n de novedades, cobertura, glosario y ruta por rol."], ["Simulador", "manual/simulador.html", "121 simulaciones reproducidas paso a paso con veredicto."], ["Historias de novedades", "HISTORIAS-NOVEDADES.md", "48 historias, principios y las 12 transiciones propuestas."], ["Casos del simulador", "CASOS-SIMULADOR-MAQUETA.md", "Los 108 casos autom\u00e1ticos con su esperado y su obtenido."], ["Casos de uso y resultados", "CASOS-DE-USO.md", "\u00cdndice de casos de uso y matriz de resultados (RESULTADOS-CASOS.md)."]], "casos": [["Alta y configuraci\u00f3n", 8], ["Sujeci\u00f3n y obligaciones", 4], ["Formularios del cliente", 10], ["Matriz de operaciones", 4], ["An\u00e1lisis econ\u00f3mico", 6], ["Programador y tablero", 7], ["Calidad y emisi\u00f3n", 7], ["Roles y portal", 10], ["Documento", 3], ["Grilla", 1]], "novs": [["A", "Cancelaciones, suspensiones y cobro", 6], ["B", "Marcha atr\u00e1s y reapertura", 8], ["C", "Datos y archivos malos", 11], ["D", "Mal uso del procedimiento", 8], ["E", "Cambios de contexto", 6], ["F", "DIAN y terceros", 4], ["G", "Fallas del sistema", 5]], "mapeo": [["Firma de PT", "Tenant multi-tenant (TenantId + filtro global + RLS)", "Existe"], ["Encargo", "Tarea-proceso con flujo BPMN en un tablero", "Existe"], ["Etapas y compuertas", "Definici\u00f3n de flujo versionada con nodos por cargo y aprobado/rechazado", "Existe"], ["Notificaciones", "Correo con eventos de entrega, WhatsApp y plantillas editables", "Existe"], ["Agentes de IA", "Gateway multi-proveedor, registro de uso y cupos; agentes en nodos de flujo", "Existe"], ["Formularios F1 a F6 y F-C3", "Constructor de formularios (EAV a jsonb), formulario por nodo", "Adapta"], ["Cliente y entidades", "Directorio / Tercero con campos din\u00e1micos (falta NIT con DV, grupo y matriz)", "Adapta"], ["Matriz de operaciones", "Grilla del formulario o Contenedor de datos + importaci\u00f3n Excel", "Adapta"], ["Par\u00e1metros anuales y cat\u00e1logos", "Contenedor de datos (falta aprobaci\u00f3n y vigencia por a\u00f1o)", "Adapta"], ["Entregables Word", "Plantillas PDF con membrete (el cliente pide .docx editable)", "Adapta"], ["Dashboard de avance", "Libros de indicadores, motor de reportes, tableros con alcances", "Adapta"], ["Portal del cliente", "Precedente: portal de cotizaci\u00f3n /cotizar (falta usuario con MFA)", "Adapta"], ["Auditor\u00eda", "Bit\u00e1cora de flujo append-only (falta auditar cada vista y descarga)", "Adapta"], ["Motor de sujeci\u00f3n y calendario por NIT", "-", "Nuevo"], ["Rango intercuartil y ajuste a la mediana", "-", "Nuevo"], ["Hoja de Datos Can\u00f3nica y desactualizaci\u00f3n en cascada", "-", "Nuevo"], ["Biblioteca metodol\u00f3gica (\u00e1rbol del documento)", "-", "Nuevo"], ["Validaciones V1-V3 y reglas del 1125", "-", "Nuevo"], ["Calidad PRO-RAL-01 (hallazgos y sem\u00e1foro)", "-", "Nuevo"], ["Cotejo AL-DI y detector de residuos", "-", "Nuevo"], ["Expediente con RI-nn, SHA-256 y antimalware", "-", "Nuevo"], ["Calculadora de exposici\u00f3n sancionatoria", "-", "Nuevo"]], "bloques": [["0", "Par\u00e1metros del r\u00e9gimen y sujeci\u00f3n", "La firma aprueba los par\u00e1metros de cada a\u00f1o con su fuente y el sistema dice qui\u00e9n est\u00e1 obligado a qu\u00e9 y cu\u00e1ndo vence.", [["Entidades de par\u00e1metros y cat\u00e1logos (UVT, plazos, festivos, 1125, JNC, sanciones) con migraciones PG y SQL Server", 3, 4, 6, false, ""], ["Aprobaci\u00f3n y vigencia por a\u00f1o gravable", 2, 3, 5, false, ""], ["Motor de sujeci\u00f3n (topes en UVT, tipo de operaci\u00f3n, JNC)", 4, 6, 9, false, ""], ["Calendario por d\u00edgito del NIT con d\u00edas h\u00e1biles y festivos", 2, 3, 5, false, ""], ["Pantallas: par\u00e1metros, calculadora de sujeci\u00f3n, cat\u00e1logos", 3, 4, 6, false, ""], ["Pruebas unitarias y de integraci\u00f3n", 2, 3, 4, false, ""]]], ["1", "Clientes, encargos y portal del cliente", "Clientes, entidades y vinculados; el encargo nace como tarea-proceso con flujo y tablero; el cliente entra con MFA.", [["Directorio: NIT con DV, grupo, matriz y vinculados con direcciones", 3, 5, 7, false, ""], ["Encargo, obligaciones y asignaciones sobre la tarea-proceso; flujo E0-E11 configurado", 4, 6, 9, false, ""], ["Portal del cliente con MFA, invitaci\u00f3n de 72 h e invitados con vencimiento", 6, 9, 14, false, ""], ["Aislamiento por organizaci\u00f3n cliente y auditor\u00eda de cada vista", 3, 5, 8, false, ""], ["Notificaciones sin datos confidenciales", 1, 2, 3, false, ""], ["Dashboard b\u00e1sico de cartera", 2, 3, 5, false, ""], ["Pruebas (incluye aislamiento cruzado)", 3, 4, 6, false, ""]]], ["2", "Formularios del cliente y expediente", "F1 a F6 en l\u00ednea y como plantilla descargable; anexos con RI-nn y huella; observaciones por campo; compuerta C-ARR.", [["Configurar F1 a F6 en el constructor (depende de las plantillas del cliente)", 4, 6, 9, false, ""], ["Modo plantilla descargable (Excel con id oculto) y relectura", 5, 8, 12, false, ""], ["Anexos con RI-nn, SHA-256, antimalware y chequeo de Excel", 5, 7, 11, false, ""], ["Observaciones por campo con hilo", 3, 4, 6, false, ""], ["Autoguardado, avance y declaraci\u00f3n de veracidad", 2, 3, 4, false, ""], ["Compuerta C-ARR", 2, 3, 4, false, ""], ["Pruebas", 3, 4, 6, false, ""]]], ["3", "Matriz de operaciones y declaraci\u00f3n informativa", "Matriz con validaciones V1-V3 y reglas del 1125; paquete de soporte de la DI.", [["Matriz de operaciones con importaci\u00f3n Excel", 4, 6, 9, false, ""], ["Validaciones V1-V3 y reglas R1125-01 a 15", 4, 6, 9, false, ""], ["Sujeci\u00f3n por tipo de operaci\u00f3n", 2, 3, 4, false, ""], ["Paquete de soporte DI (tabla 1125 + borrador F120)", 3, 5, 7, false, ""], ["XML del 1125 para el prevalidador (decisi\u00f3n D3)", 4, 6, 10, true, "xml"], ["Pruebas", 2, 3, 5, false, ""]]], ["4", "An\u00e1lisis econ\u00f3mico y Hoja de Datos Can\u00f3nica", "F-C3, comparables con fuente, rango intercuartil paso a paso y desactualizaci\u00f3n en cascada.", [["F-C3 y comparables con fuente, fecha y motivo de rechazo", 3, 5, 7, false, ""], ["Rango intercuartil del DUR y ajuste a la mediana", 3, 4, 6, false, ""], ["Hoja de Datos Can\u00f3nica con fuente por valor y marca de desactualizado", 5, 8, 12, false, ""], ["Pantallas del an\u00e1lisis", 3, 4, 6, false, ""], ["Pruebas", 2, 4, 5, false, ""]]], ["5", "Biblioteca metodol\u00f3gica y documento", "\u00c1rbol AL/AM con fichas, estados por nodo, ensamble en Word, cotejo AL-DI y detector de residuos.", [["\u00c1rbol del documento, fichas de construcci\u00f3n y versi\u00f3n anclada al encargo", 7, 10, 15, false, ""], ["Editor de nodo con protocolo e insumos", 4, 6, 9, false, ""], ["Ensamble en Word (.docx editable)", 5, 8, 12, true, "docx"], ["Verificaci\u00f3n cruzada, cotejo AL-DI y detector de residuos", 5, 7, 11, false, ""], ["Borradores por bloque con IA y marcas de validaci\u00f3n", 6, 9, 14, true, "ia"], ["Pruebas", 3, 5, 7, false, ""]]], ["6", "Calidad, emisi\u00f3n y entrega", "Hallazgos con evidencia y sem\u00e1foro; C-EMI con segregaci\u00f3n; publicaci\u00f3n inmutable y descargas auditadas.", [["Hallazgos C1-C6 / A-D con evidencia y sem\u00e1foro", 4, 6, 8, false, ""], ["C-EMI con segregaci\u00f3n de funciones", 2, 3, 4, false, ""], ["Publicaci\u00f3n inmutable con versiones", 2, 3, 5, false, ""], ["Descargas con enlace firmado de 15 min, bit\u00e1cora y ZIP del expediente", 3, 4, 6, false, ""], ["Pruebas", 2, 3, 5, false, ""]]], ["7", "Seguimiento legal, riesgo y mejora", "Estado por obligaci\u00f3n con acuses, calculadora de sanciones y dashboard completo.", [["Estado por obligaci\u00f3n (DI, IL, IM, CbC) con acuses", 2, 3, 5, false, ""], ["Calculadora de exposici\u00f3n sancionatoria", 3, 5, 7, false, ""], ["Dashboard completo (holgura, sem\u00e1foros) y m\u00e9tricas de temporada", 4, 6, 9, false, ""], ["Bit\u00e1cora de mejora continua", 2, 3, 4, false, ""], ["Pruebas", 2, 3, 4, false, ""]]], ["N", "Novedades: marcha atr\u00e1s (RN-PT-100 a 111)", "Suspender, cancelar, reabrir, revertir y corregir sin borrar nada, con compensaci\u00f3n de flujos y avisos.", [["Estados Suspendido/Cancelado/Reabierto y reanudaci\u00f3n exacta del encargo", 3, 4, 6, true, "nov"], ["Compensaci\u00f3n en la misma transacci\u00f3n (flujos, tareas, invitaciones)", 3, 4, 6, true, "nov"], ["Reaperturas: formulario, compuerta, par\u00e1metros con lista de impacto", 3, 4, 6, true, "nov"], ["Correcciones de lo presentado y versi\u00f3n nueva de lo publicado", 2, 3, 5, true, "nov"], ["Idempotencia y reanudar sin r\u00e1faga tras ca\u00edda del worker", 2, 3, 5, true, "nov"]]], ["P", "Salida a producci\u00f3n", "Pruebas de punta a punta, seguridad, despliegue y aceptaci\u00f3n con la firma.", [["Pruebas E2E con Playwright de los criterios de aceptaci\u00f3n", 3, 5, 7, false, ""], ["Revisi\u00f3n de seguridad y rendimiento", 2, 3, 5, false, ""], ["Despliegue, configuraci\u00f3n del tenant y migraci\u00f3n de datos iniciales", 2, 3, 4, false, ""], ["Pruebas de aceptaci\u00f3n con la firma y ajustes", 3, 5, 8, false, ""]]]], "opciones": [["xml", "XML del 1125 (D3)", "El requerimiento recomienda primero el paquete Excel y el XML despu\u00e9s.", false], ["docx", "Generador Word .docx", "Sin \u00e9l, el documento sale en PDF con membrete (ya existe).", true], ["ia", "Borradores con IA", "El requerimiento recomienda no construirla sin una temporada de datos estructurados.", false], ["nov", "Novedades (RN-PT-100 a 111)", "Las 12 transiciones de marcha atr\u00e1s ya probadas en la maqueta.", true]], "escenarios": [["mvp", "M\u00ednimo para la temporada", "Olas 0 a 3 + salida a producci\u00f3n: lo que la firma necesita para recolectar AG 2026.", ["0", "1", "2", "3", "P"], {"xml": false, "docx": false, "ia": false, "nov": false}], ["full", "Completo sin IA", "Las 8 olas, novedades y Word; sin IA de redacci\u00f3n ni XML.", ["0", "1", "2", "3", "4", "5", "6", "7", "N", "P"], {"xml": false, "docx": true, "ia": false, "nov": true}], ["max", "Completo con IA y XML", "Todo el alcance, incluidas las piezas que el requerimiento deja para despu\u00e9s.", ["0", "1", "2", "3", "4", "5", "6", "7", "N", "P"], {"xml": true, "docx": true, "ia": true, "nov": true}]], "hitosCal": [["2027-03-01", "Inicio de la recolecci\u00f3n AG 2026", "Seg\u00fan el plan por olas: recolecci\u00f3n desde marzo de 2027."], ["2027-09-01", "Vencimientos DI AG 2026", "Septiembre de 2027, seg\u00fan el d\u00edgito del NIT [Verificar con el decreto de plazos]."]], "festivos": ["2026-12-08", "2026-12-25", "2027-01-01", "2027-01-11", "2027-03-22", "2027-03-25", "2027-03-26", "2027-05-01", "2027-05-10", "2027-05-31", "2027-06-07", "2027-07-05", "2027-07-20", "2027-08-07", "2027-08-16", "2027-10-18", "2027-11-01", "2027-11-15", "2027-12-08", "2027-12-25", "2028-01-01", "2028-01-10", "2028-03-20", "2028-04-13", "2028-04-14", "2028-05-01", "2028-05-29", "2028-06-19", "2028-06-26", "2028-07-03", "2028-07-20", "2028-08-07", "2028-08-21", "2028-10-16", "2028-11-06", "2028-11-13", "2028-12-08", "2028-12-25"], "supuestos": [["D\u00eda-desarrollador", "Un d\u00eda de trabajo efectivo de una persona de nivel senior (unas 6 horas productivas), que conoce ECOREX."], ["Tres puntos", "Cada tarea tiene un m\u00ednimo (O), un probable (M) y un m\u00e1ximo (P). El esperado es (O + 4M + P) / 6 y el P80 suma 0,84 veces las desviaciones, como si los desv\u00edos se acumularan (criterio conservador)."], ["Equipo", "Con m\u00e1s personas se pierde algo de eficiencia por coordinaci\u00f3n: 100 %, 90 %, 82 %, 76 % y 70 % para 1 a 5 personas."], ["Calendario", "D\u00edas h\u00e1biles de lunes a viernes sin festivos de Colombia. Las olas van en secuencia, como en el plan por olas."], ["Piezas que ya existen", "Lo marcado \u00abExiste\u00bb en el mapeo se confirm\u00f3 en la documentaci\u00f3n, no en el c\u00f3digo. Si algo no est\u00e1, la estimaci\u00f3n sube."], ["Factor de productividad", "1,0 es un equipo tradicional. El preset \u00abCon agentes IA\u00bb (0,65) es una hip\u00f3tesis basada en el ritmo de este proyecto, no una medici\u00f3n."]], "riesgos": [["Alto", "Formularios F3, F5 y F6 sin inventariar", "La firma debe entregar las plantillas vigentes de todos sus formularios; sin ellas la ola 2 no se puede cerrar."], ["Alto", "Biblioteca metodol\u00f3gica vac\u00eda al salir", "El software no sirve si la firma no carga su \u00e1rbol, fichas y protocolos. Es trabajo de la firma, no de desarrollo."], ["Alto", "Decisiones abiertas D1 a D10", "En especial D3 (XML), D4 (nube), D5 (identidad) y D8 (construir sobre ECOREX). Cada una cambia el alcance."], ["Medio", "MFA para usuarios externos", "ECOREX tiene MFA para el Super Admin; extenderlo a clientes externos es trabajo nuevo."], ["Medio", "Word editable", "El cliente pide .docx; hoy ECOREX genera PDF. Si se acepta PDF + Word b\u00e1sico, se ahorra trabajo."], ["Medio", "Lectura de Word fr\u00e1gil", "El requerimiento recomienda preferir Excel con celdas con nombre para la relectura de plantillas."], ["Bajo", "Par\u00e1metros desactualizados", "Mitigado: aprobaci\u00f3n por a\u00f1o, fuente por valor y reapertura con lista de impacto (RN-PT-111)."]]};
+  function $(s) { return document.querySelector(s); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fmt(n, d) { return Number(n).toLocaleString('es-CO', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+  var MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  function fd(d) { return d.getDate() + ' ' + MES[d.getMonth()] + ' ' + d.getFullYear(); }
+  function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function pd(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+
+  /* ---------- Resumen ---------- */
+  $('#stats').innerHTML = D.stats.map(function (s) { return '<div class="card kpi"><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span><div class="more">' + esc(s[2]) + '</div></div>'; }).join('');
+  [].forEach.call(document.querySelectorAll('.kpi'), function (k) { k.onclick = function () { k.classList.toggle('open'); }; });
+
+  /* ---------- Linea de tiempo ---------- */
+  var tf = 'todos';
+  function renderTl() {
+    var q = ($('#q').value || '').toLowerCase();
+    var L = D.hitos.filter(function (h) { return (tf === 'todos' || h[2] === tf) && (!q || (h[3] + ' ' + h[4] + ' ' + h[1]).toLowerCase().indexOf(q) >= 0); });
+    $('#tl').innerHTML = L.length ? L.map(function (h) {
+      var p = h[0].split('-');
+      return '<div class="ti"><div class="d">' + (+p[2]) + ' ' + MES[+p[1] - 1] + '</div><div><div class="dot d-' + h[2] + '"></div></div><div class="bx"><span class="pill c-' + h[2] + '">' + esc(D.tipos[h[2]]) + '</span><b>' + esc(h[3]) + '</b> <span class="mono">' + esc(h[1]) + '</span><div class="x">' + esc(h[4]) + '</div></div></div>';
+    }).join('') : '<p style="color:var(--ink-3)">Sin hitos con ese filtro.</p>';
+    [].forEach.call(document.querySelectorAll('.ti .bx'), function (b) { b.onclick = function () { b.parentNode.classList.toggle('open'); }; });
+  }
+  var cnt = {}; D.hitos.forEach(function (h) { cnt[h[2]] = (cnt[h[2]] || 0) + 1; });
+  $('#tl-f').innerHTML = '<button class="chip on" data-t="todos">Todos<i>' + D.hitos.length + '</i></button>' + Object.keys(D.tipos).map(function (k) { return cnt[k] ? '<button class="chip" data-t="' + k + '">' + esc(D.tipos[k]) + '<i>' + cnt[k] + '</i></button>' : ''; }).join('');
+  [].forEach.call(document.querySelectorAll('#tl-f .chip'), function (c) { c.onclick = function () { tf = c.getAttribute('data-t'); [].forEach.call(document.querySelectorAll('#tl-f .chip'), function (x) { x.classList.toggle('on', x === c); }); renderTl(); }; });
+  $('#q').oninput = renderTl;
+  renderTl();
+
+  /* ---------- Pruebas ---------- */
+  function bars(el, rows, max) {
+    $(el).innerHTML = rows.map(function (r) { return '<div class="bar-row"><span>' + esc(r[0]) + '</span><div class="bar"><i data-w="' + (100 * r[1] / max) + '"></i></div><span class="n">' + r[1] + '/' + r[1] + '</span></div>'; }).join('');
+  }
+  bars('#b-casos', D.casos, 10);
+  bars('#b-novs', D.novs.map(function (n) { return [n[0] + '. ' + n[1], n[2]]; }), 11);
+
+  /* ---------- Entregables ---------- */
+  $('#ent').innerHTML = D.entregables.map(function (e) { return '<div class="card ent"><a href="' + esc(e[1]) + '" target="_blank" rel="noopener">' + esc(e[0]) + ' &#8599;</a><p>' + esc(e[2]) + '</p><span class="mono">' + esc(e[1]) + '</span></div>'; }).join('');
+
+  /* ---------- Mapeo ---------- */
+  var mf = 'todos', mc = { Existe: 0, Adapta: 0, Nuevo: 0 };
+  D.mapeo.forEach(function (m) { mc[m[2]]++; });
+  var col = { Existe: 'var(--green)', Adapta: 'var(--amber)', Nuevo: 'var(--rose)' };
+  $('#mp-stack').innerHTML = ['Existe', 'Adapta', 'Nuevo'].map(function (k) { return '<i title="' + k + ': ' + mc[k] + '" style="width:' + (100 * mc[k] / D.mapeo.length) + '%;background:' + col[k] + '"></i>'; }).join('');
+  $('#mp-f').innerHTML = '<button class="chip on" data-t="todos">Todos<i>' + D.mapeo.length + '</i></button>' + ['Existe', 'Adapta', 'Nuevo'].map(function (k) { return '<button class="chip" data-t="' + k + '">' + k + '<i>' + mc[k] + '</i></button>'; }).join('');
+  function renderMp() {
+    $('#mp').innerHTML = D.mapeo.filter(function (m) { return mf === 'todos' || m[2] === mf; }).map(function (m) { return '<tr><td><b>' + esc(m[0]) + '</b></td><td style="color:var(--ink-2)">' + esc(m[1]) + '</td><td><span class="pill st-' + m[2] + '">' + m[2] + '</span></td></tr>'; }).join('');
+  }
+  [].forEach.call(document.querySelectorAll('#mp-f .chip'), function (c) { c.onclick = function () { mf = c.getAttribute('data-t'); [].forEach.call(document.querySelectorAll('#mp-f .chip'), function (x) { x.classList.toggle('on', x === c); }); renderMp(); }; });
+  renderMp();
+
+  /* ---------- Estimacion ---------- */
+  var EFF = [1, 1, 0.9, 0.82, 0.76, 0.7];
+  var FAC = [['Tradicional', 1], ['Con agentes IA', 0.65]];
+  var HOL = {}; D.festivos.forEach(function (f) { HOL[f] = 1; });
+  var S = { blk: {}, opt: {}, fac: 1, esc: 'full' };
+  D.bloques.forEach(function (b) { S.blk[b[0]] = true; });
+  D.opciones.forEach(function (o) { S.opt[o[0]] = o[3]; });
+  var ITEMS = D.bloques.map(function (b) { return b[3].map(function (it) { return { n: it[0], o: it[1], m: it[2], p: it[3], opt: it[4], k: it[5] }; }); });
+  function nextMonday() { var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + 1); while (d.getDay() !== 1) d.setDate(d.getDate() + 1); return d; }
+  $('#ini').value = iso(nextMonday());
+  function isWD(d) { var w = d.getDay(); return w !== 0 && w !== 6 && !HOL[iso(d)]; }
+  function firstWD(d) { d = new Date(d); while (!isWD(d)) d.setDate(d.getDate() + 1); return d; }
+  function addWD(d, n) { d = new Date(d); n = Math.max(1, Math.ceil(n)); var c = 0; while (true) { if (isWD(d)) { c++; if (c >= n) return d; } d.setDate(d.getDate() + 1); } }
+  function wdBetween(a, b) { var c = 0, d = new Date(a); var s = a < b ? 1 : -1; while (iso(d) !== iso(b)) { d.setDate(d.getDate() + s); if (isWD(d)) c += s; } return c; }
+
+  $('#esc').innerHTML = D.escenarios.map(function (e) { return '<button class="chip" data-e="' + e[0] + '">' + esc(e[1]) + '</button>'; }).join('');
+  $('#blk-chk').innerHTML = D.bloques.map(function (b) { return '<label class="chk"><input type="checkbox" data-b="' + b[0] + '"><span>' + (/^\d$/.test(b[0]) ? 'Ola ' + b[0] + ' \u00b7 ' : '') + esc(b[1]) + '</span></label>'; }).join('');
+  $('#opt-chk').innerHTML = D.opciones.map(function (o) { return '<label class="chk"><input type="checkbox" data-o="' + o[0] + '"><span>' + esc(o[1]) + '<small>' + esc(o[2]) + '</small></span></label>'; }).join('');
+  $('#fac').innerHTML = FAC.map(function (f) { return '<button class="chip" data-f="' + f[1] + '">' + f[0] + ' (' + String(f[1]).replace('.', ',') + ')</button>'; }).join('');
+
+  function applyEsc(id) {
+    var e = D.escenarios.filter(function (x) { return x[0] === id; })[0]; S.esc = id;
+    D.bloques.forEach(function (b) { S.blk[b[0]] = e[3].indexOf(b[0]) >= 0; });
+    Object.keys(e[4]).forEach(function (k) { S.opt[k] = e[4][k]; });
+    sync(); calc();
+  }
+  function sync() {
+    [].forEach.call(document.querySelectorAll('#esc .chip'), function (c) { c.classList.toggle('on', c.getAttribute('data-e') === S.esc); });
+    var e = D.escenarios.filter(function (x) { return x[0] === S.esc; })[0];
+    $('#esc-d').textContent = e ? e[2] : 'Escenario personalizado.';
+    [].forEach.call(document.querySelectorAll('#blk-chk input'), function (i) { i.checked = !!S.blk[i.getAttribute('data-b')]; });
+    [].forEach.call(document.querySelectorAll('#opt-chk input'), function (i) { i.checked = !!S.opt[i.getAttribute('data-o')]; });
+    [].forEach.call(document.querySelectorAll('#fac .chip'), function (c) { c.classList.toggle('on', +c.getAttribute('data-f') === S.fac); });
+  }
+  [].forEach.call(document.querySelectorAll('#esc .chip'), function (c) { c.onclick = function () { applyEsc(c.getAttribute('data-e')); }; });
+  [].forEach.call(document.querySelectorAll('#blk-chk input'), function (i) { i.onchange = function () { S.blk[i.getAttribute('data-b')] = i.checked; S.esc = ''; sync(); calc(); }; });
+  [].forEach.call(document.querySelectorAll('#opt-chk input'), function (i) { i.onchange = function () { S.opt[i.getAttribute('data-o')] = i.checked; S.esc = ''; sync(); calc(); }; });
+  [].forEach.call(document.querySelectorAll('#fac .chip'), function (c) { c.onclick = function () { S.fac = +c.getAttribute('data-f'); sync(); calc(); }; });
+  ['devs', 'ded', 'cont', 'ini', 'tarifa', 'mvp-first'].forEach(function (id) { $('#' + id).addEventListener('input', calc); $('#' + id).addEventListener('change', calc); });
+
+  var openRows = {};
+  function itemOn(it) { return !it.opt || !!S.opt[it.k]; }
+  function calc() {
+    var devs = +$('#devs').value, ded = +$('#ded').value / 100, cont = +$('#cont').value / 100, fac = S.fac;
+    $('#devs-v').textContent = devs; $('#ded-v').textContent = Math.round(ded * 100) + ' %'; $('#cont-v').textContent = Math.round(cont * 100) + ' %';
+    var cap = devs * EFF[devs] * ded;
+    var order = D.bloques.map(function (b, i) { return i; });
+    if ($('#mvp-first').checked) {
+      var p = order.filter(function (i) { return D.bloques[i][0] === 'P'; })[0];
+      order = order.filter(function (i) { return i !== p; });
+      var at = order.indexOf(order.filter(function (i) { return D.bloques[i][0] === '3'; })[0]);
+      order.splice(at + 1, 0, p);
+    }
+    var start = firstWD(pd($('#ini').value || iso(nextMonday())));
+    var cur = new Date(start), tot = 0, varT = 0, sdT = 0, rows = [], mvpEnd = null, anyMvp = false;
+    order.forEach(function (i) {
+      var b = D.bloques[i], on = !!S.blk[b[0]], e = 0, v = 0;
+      var sd = 0;
+      ITEMS[i].forEach(function (it) { if (itemOn(it)) { e += (it.o + 4 * it.m + it.p) / 6; v += Math.pow((it.p - it.o) / 6, 2); sd += (it.p - it.o) / 6; } });
+      e *= fac; v *= fac * fac; sd *= fac;
+      var r = { i: i, b: b, on: on, e: e, v: v, sd: sd };
+      if (on && e > 0) {
+        tot += e; varT += v; sdT += r.sd;
+        var days = e * (1 + cont) / cap;
+        r.days = days; r.s = new Date(cur); r.f = addWD(cur, days);
+        cur = addWD(r.f, 2);
+        if (['0', '1', '2', '3'].indexOf(b[0]) >= 0) { anyMvp = true; mvpEnd = r.f; }
+        if (b[0] === 'P' && $('#mvp-first').checked && anyMvp) mvpEnd = r.f;
+      }
+      rows.push(r);
+    });
+    var p80 = tot + 0.84 * sdT;
+    var totC = tot * (1 + cont), p80C = p80 * (1 + cont);
+    var durWD = totC / cap, durWD80 = p80C / cap;
+    var end = rows.filter(function (r) { return r.f; }).map(function (r) { return r.f; }).pop() || start;
+    var end80 = addWD(start, durWD80 + 2 * (rows.filter(function (r) { return r.f; }).length - 1));
+    var tarifa = +$('#tarifa').value || 0;
+    $('#res').innerHTML =
+      rk(fmt(totC), 'd\u00edas-desarrollador', 'P80: ' + fmt(p80C) + ' \u00b7 ' + fmt(totC * 6) + ' horas') +
+      rk(fmt(durWD / 5, 1), 'semanas de calendario', devs + (devs === 1 ? ' persona' : ' personas') + ' al ' + Math.round(ded * 100) + ' %') +
+      rk(fd(end), 'entrega estimada (P50)', 'P80: ' + fd(end80)) +
+      (tarifa ? rk('$' + fmt(totC * tarifa / 1e6, 1) + ' M', 'costo estimado (COP)', 'P80: $' + fmt(p80C * tarifa / 1e6, 1) + ' M') : rk(fmt(durWD / 21.5, 1), 'meses de calendario', 'Escribe una tarifa para ver el costo'));
+    $('#hero-est').textContent = fmt(durWD / 21.5, 1) + ' meses';
+    var h1 = pd(D.hitosCal[0][0]), h2 = pd(D.hitosCal[1][0]);
+    $('#ms').innerHTML = ms(mvpEnd, h1, anyMvp ? ($('#mvp-first').checked && S.blk.P ? 'M\u00ednimo en producci\u00f3n (olas 0 a 3 + salida)' : 'M\u00ednimo construido (olas 0 a 3)') : 'Sin olas 0 a 3 en el alcance', D.hitosCal[0]) + ms(end, h2, 'Alcance elegido terminado', D.hitosCal[1]);
+    renderGantt(rows.filter(function (r) { return r.f; }), start, end80, h1, h2);
+    renderDet(rows, cont, cap);
+  }
+  function rk(v, l, s) { return '<div class="rk"><b>' + v + '</b><span>' + l + '</span><small>' + s + '</small></div>'; }
+  function ms(d, h, label, H) {
+    if (!d) return '<div class="ms na"><b>-</b><span>' + esc(label) + '</span></div>';
+    var m = wdBetween(d, h), cls = m >= 20 ? 'ok' : (m >= 0 ? 'warn' : 'bad'), ic = m >= 20 ? '\u2713' : (m >= 0 ? '!' : '\u2715');
+    var txt = m >= 0 ? (m + ' d\u00edas h\u00e1biles antes de') : (Math.abs(m) + ' d\u00edas h\u00e1biles despu\u00e9s de');
+    return '<div class="ms ' + cls + '"><b>' + ic + '</b><span><b style="min-width:0">' + esc(label) + ': ' + fd(d) + '</b> \u00b7 ' + txt + ' ' + esc(H[1]) + ' (' + fd(h) + '). <span style="color:var(--ink-2)">' + esc(H[2]) + '</span></span></div>';
+  }
+  function renderGantt(R, start, end80, h1, h2) {
+    if (!R.length) { $('#gantt').innerHTML = '<p style="color:var(--ink-3)">Elige al menos una ola.</p>'; return; }
+    var a = new Date(start); a.setDate(1);
+    var z = new Date(Math.max(end80, h2)); z = new Date(z.getFullYear(), z.getMonth() + 1, 1);
+    var W = Math.max(640, ($('#gantt').clientWidth || 760) - 4), L = 190, rowH = 30, top = 34, H = top + R.length * rowH + 16;
+    var span = z - a; function x(d) { return L + (W - L - 10) * (d - a) / span; }
+    var s = '<svg width="100%" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" font-family="inherit">';
+    for (var m = new Date(a); m < z; m.setMonth(m.getMonth() + 1)) {
+      var xm = x(m); s += '<line x1="' + xm + '" y1="' + (top - 8) + '" x2="' + xm + '" y2="' + (H - 8) + '" stroke="rgba(20,20,25,.08)"/>';
+      s += '<text x="' + (xm + 4) + '" y="' + (top - 14) + '" font-size="10.5" fill="#A2A2AC" font-weight="700">' + MES[m.getMonth()] + (m.getMonth() === 0 || +m === +a ? ' ' + String(m.getFullYear()).slice(2) : '') + '</text>';
+    }
+    var colr = { 'P': '#1B1B1E', 'N': '#E11D48' };
+    R.forEach(function (r, k) {
+      var y = top + k * rowH, x1 = x(r.s), x2 = Math.max(x(r.f) , x1 + 4), c = colr[r.b[0]] || '#2563EB';
+      var lab = (/^\d$/.test(r.b[0]) ? 'Ola ' + r.b[0] + ' \u00b7 ' : '') + r.b[1];
+      s += '<text x="0" y="' + (y + 15) + '" font-size="12" fill="#1B1B1E" font-weight="600">' + esc(lab.length > 30 ? lab.slice(0, 29) + '\u2026' : lab) + '</text>';
+      s += '<rect x="' + x1 + '" y="' + (y + 4) + '" width="' + (x2 - x1) + '" height="16" rx="6" fill="' + c + '" opacity=".9"><title>' + esc(lab) + ': ' + fd(r.s) + ' a ' + fd(r.f) + '</title></rect>';
+      s += '<text x="' + (x2 + 5) + '" y="' + (y + 16) + '" font-size="10.5" fill="#5C5C66">' + fmt(r.days / 5, 1) + ' sem</text>';
+    });
+    [[h1, D.hitosCal[0][1], '#C77A06'], [h2, D.hitosCal[1][1], '#E11D48']].forEach(function (h) {
+      if (h[0] < a || h[0] > z) return; var xh = x(h[0]);
+      s += '<line x1="' + xh + '" y1="' + (top - 6) + '" x2="' + xh + '" y2="' + (H - 6) + '" stroke="' + h[2] + '" stroke-width="2" stroke-dasharray="4 3"><title>' + esc(h[1]) + ' (' + fd(h[0]) + ')</title></line>';
+    });
+    var xe = x(end80); s += '<line x1="' + xe + '" y1="' + (top - 6) + '" x2="' + xe + '" y2="' + (H - 6) + '" stroke="#5C5C66" stroke-width="1" stroke-dasharray="2 3"><title>Entrega P80 (' + fd(end80) + ')</title></line>';
+    s += '</svg>';
+    s += '<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);margin-top:6px"><span><i style="display:inline-block;width:14px;border-top:2px dashed #C77A06;vertical-align:middle"></i> ' + esc(D.hitosCal[0][1]) + '</span><span><i style="display:inline-block;width:14px;border-top:2px dashed #E11D48;vertical-align:middle"></i> ' + esc(D.hitosCal[1][1]) + '</span><span><i style="display:inline-block;width:14px;border-top:1px dashed #5C5C66;vertical-align:middle"></i> Entrega P80</span></div>';
+    $('#gantt').innerHTML = s;
+  }
+  function renderDet(rows, cont, cap) {
+    var h = '';
+    rows.slice().sort(function (p, q) { return p.i - q.i; }).forEach(function (r) {
+      var b = r.b, on = r.on && r.e > 0;
+      h += '<tr class="blk-row' + (on ? '' : ' off') + '" data-i="' + r.i + '"><td>' + (/^\d$/.test(b[0]) ? 'Ola ' + b[0] : b[0] === 'N' ? 'Novedades' : 'Salida') + '<div style="font-weight:600;color:var(--ink-2);font-size:12px">' + esc(b[1]) + '</div></td><td style="color:var(--ink-2)">' + esc(b[2]) + '</td><td style="text-align:right;font-weight:700">' + (on ? fmt(r.e * (1 + cont)) : '-') + '</td><td style="text-align:right">' + (on ? fmt(r.days / 5, 1) : '-') + '</td><td style="white-space:nowrap">' + (on ? fd(r.f) : 'fuera del alcance') + '</td></tr>';
+      h += '<tr class="items' + (openRows[r.i] ? ' open' : '') + '" id="it-' + r.i + '"><td colspan="5"><table><thead><tr><th>Tarea</th><th style="text-align:right">O</th><th style="text-align:right">M</th><th style="text-align:right">P</th><th style="text-align:right">Esperado</th></tr></thead><tbody>' +
+        ITEMS[r.i].map(function (it, j) { var io = itemOn(it); return '<tr class="' + (io ? '' : 'off') + '"><td>' + esc(it.n) + (it.opt ? ' <span class="pill c-fix">opcional</span>' : '') + '</td>' + ['o', 'm', 'p'].map(function (k) { return '<td style="text-align:right"><input class="in num" type="number" min="0" step="0.5" data-i="' + r.i + '" data-j="' + j + '" data-k="' + k + '" value="' + it[k] + '"></td>'; }).join('') + '<td style="text-align:right;font-weight:700">' + fmt((it.o + 4 * it.m + it.p) / 6 * S.fac, 1) + '</td></tr>'; }).join('') + '</tbody></table></td></tr>';
+    });
+    $('#det').innerHTML = h;
+    [].forEach.call(document.querySelectorAll('.blk-row'), function (tr) { tr.onclick = function () { var i = tr.getAttribute('data-i'); openRows[i] = !openRows[i]; $('#it-' + i).classList.toggle('open', !!openRows[i]); }; });
+    [].forEach.call(document.querySelectorAll('#det input.num'), function (inp) { inp.onchange = function () { var it = ITEMS[+inp.getAttribute('data-i')][+inp.getAttribute('data-j')]; it[inp.getAttribute('data-k')] = Math.max(0, +inp.value || 0); calc(); }; inp.onclick = function (e) { e.stopPropagation(); }; });
+  }
+
+  $('#sup').innerHTML = D.supuestos.map(function (s) { return '<div class="risk" style="grid-template-columns:150px 1fr"><b style="font-size:13px">' + esc(s[0]) + '</b><span style="color:var(--ink-2);font-size:13px">' + esc(s[1]) + '</span></div>'; }).join('');
+  $('#rsg').innerHTML = D.riesgos.map(function (r) { return '<div class="risk"><span><span class="pill r-' + r[0] + '">' + r[0] + '</span></span><span style="font-size:13px"><b>' + esc(r[1]) + '</b><br><span style="color:var(--ink-2)">' + esc(r[2]) + '</span></span></div>'; }).join('');
+
+  applyEsc('full');
+  window.addEventListener('resize', function () { clearTimeout(window.__rz); window.__rz = setTimeout(calc, 150); });
+
+  /* ---------- Animaciones y menu activo ---------- */
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('vis'); [].forEach.call(e.target.querySelectorAll('.bar i'), function (b) { b.style.width = b.getAttribute('data-w') + '%'; }); } }); }, { threshold: 0.08 });
+  [].forEach.call(document.querySelectorAll('.fade'), function (s) { io.observe(s); });
+  function showAll() { [].forEach.call(document.querySelectorAll('.fade'), function (s) { s.classList.add('vis'); }); [].forEach.call(document.querySelectorAll('.bar i'), function (b) { b.style.width = b.getAttribute('data-w') + '%'; }); }
+  setTimeout(showAll, 1200);
+  var secs = ['resumen', 'hecho', 'pruebas', 'entregables', 'mapeo', 'estimacion', 'supuestos'];
+  window.addEventListener('scroll', function () {
+    var cur = secs[0]; secs.forEach(function (id) { var e = document.getElementById(id); if (e && e.getBoundingClientRect().top < 120) cur = id; });
+    [].forEach.call(document.querySelectorAll('#nav a'), function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + cur); });
+  }, { passive: true });
+  window.addEventListener('beforeprint', function () { [].forEach.call(document.querySelectorAll('.fade'), function (s) { s.classList.add('vis'); }); [].forEach.call(document.querySelectorAll('.bar i'), function (b) { b.style.width = b.getAttribute('data-w') + '%'; }); });
+})();
+</script>
+</body>
+</html>

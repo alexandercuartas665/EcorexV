@@ -296,6 +296,13 @@
                         <h6 class="cfg-mb3">@(_fEditId is null ? "Nuevo campo" : "Editar campo")</h6>
                         <div class="cfg-fld"><label>Etiqueta <span class="cfg-req">*</span></label>
                             <input class="cfg-input" @bind="_fLabel" placeholder="Ej. Zona de despacho" /></div>
+                        @if (_fEditId is not null && !_fIsSystem)
+                        {
+                            <div class="cfg-fld"><label>Seccion <span class="cfg-meta">(al guardar, el campo pasa al final de la otra seccion con sus datos)</span></label>
+                                <select class="cfg-input" @bind="_fSeccion" aria-label="Seccion del campo">
+                                    @foreach (var s in _estructura.Secciones){<option value="@s.FichaKey">@s.Title</option>}
+                                </select></div>
+                        }
                         <div class="cfg-row2">
                             <div class="cfg-fld"><label>Tipo</label>
                                 <select class="cfg-input" @bind="_fTipo" @bind:after="OnTipoCampoChangedAsync">
@@ -495,6 +502,8 @@
     private string _fDesc = string.Empty;
     private string _fNotas = string.Empty;
     private string _fDefault = string.Empty;   // valor por defecto al crear (ADR-0231)
+    private string _fSeccion = string.Empty;   // seccion del campo en edicion; si cambia, al guardar se mueve
+    private bool _fIsSystem;
     private readonly List<CampoTablaCol> _fCols = new();   // columnas cuando el tipo es Tabla
 
     // ---- Campo tipo lista del Contenedor (Lookup): config a JSON en Options ----
@@ -625,6 +634,8 @@
         _fDesc = string.Empty;
         _fNotas = string.Empty;
         _fDefault = string.Empty;
+        _fSeccion = string.Empty;
+        _fIsSystem = false;
         _fCols.Clear();
         ResetLookupCfg();
         _dirPerfil = string.Empty;
@@ -891,6 +902,8 @@
         _fDesc = f.Descripcion ?? string.Empty;
         _fNotas = f.NotasDesarrollador ?? string.Empty;
         _fDefault = f.DefaultOnCreate ?? string.Empty;
+        _fSeccion = _seccionActiva ?? string.Empty;
+        _fIsSystem = f.IsSystem;
         _fCols.Clear();
         ResetLookupCfg();
         _dirPerfil = string.Empty;
@@ -933,6 +946,16 @@
         if (_fEditId is Guid editId)
         {
             err = await Config.ActualizarCampoAsync(editId, _fLabel, _fTipo, _fAncho, opts, _fReq, _fDesc, _fNotas, _fDefault);
+            if (err is null && !_fIsSystem && !string.IsNullOrEmpty(_fSeccion) && _fSeccion != seccionKey)
+            {
+                var (registros, errMover) = await Config.MoverCampoASeccionAsync(editId, _fSeccion);
+                if (errMover is not null) { _msg = errMover; _estructura = await Fichas.GetEstructuraAsync(); return; }
+                var titulo = _estructura.Secciones.FirstOrDefault(s => s.FichaKey == _fSeccion)?.Title ?? _fSeccion;
+                ResetCampoPanel();
+                _estructura = await Fichas.GetEstructuraAsync();
+                _msg = $"Campo movido a {titulo}" + (registros > 0 ? $" con el dato de {registros} registro(s)." : ".");
+                return;
+            }
         }
         else
         {

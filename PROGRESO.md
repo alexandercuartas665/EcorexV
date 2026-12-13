@@ -2,6 +2,19 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-12 - directorio: mover un campo a otra seccion (Directorio Modular)
+
+- **Pedido**: el cliente reordena muchos campos; hoy cambiar un campo de seccion era borrarlo y crearlo de nuevo.
+- **Hecho**: en Configurar directorio > Secciones y campos, al editar un campo hay un selector "Seccion"; al guardar
+  el campo pasa al final de la otra seccion CON sus datos (la ficha de cada tercero se traslada; no pisa un valor que
+  ya exista alla). Una sola transaccion; las fichas se leen sin seguimiento (el contexto del circuito puede tenerlas
+  viejas) y se escriben directo. No se mueven: campos de sistema (decision del usuario), clave repetida en el
+  destino ni campos repetidos con otros. Sin migracion.
+- **Pruebas**: Application 2711, SuperAdmin 418, integracion PG 5 (ModularMoverCampo + ModularCorreoContacto).
+  Probado en la app local (copia SOLDARCO con la variante Modular activada en la copia): "Zona prueba" paso de
+  publica a comercial con el dato "Norte" de 1 registro.
+- **Ojo**: un reporte guardado que use ese campo lo referencia por seccion.campo; tras moverlo hay que reelegirlo.
+
 ## 2026-12-12 - directorio: correo del contacto separado del de la empresa (Directorio Modular)
 
 - **Problema**: en el Modular habia un solo "Correo electronico"; en el alta Organizacion + Persona se copiaba a los

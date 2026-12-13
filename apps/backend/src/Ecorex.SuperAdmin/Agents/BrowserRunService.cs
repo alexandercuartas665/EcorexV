@@ -654,6 +654,14 @@ public sealed class BrowserRunService(
             var step = flow.Steps.FirstOrDefault(s => s.Id == stepId);
             if (step is null) { return Fail("El paso no existe en este flujo."); }
 
+            // Paso "Aplicar reglas de conciliacion": corre SOLO en el servidor (no usa navegador ni colmena), por eso
+            // va antes de exigir el agente en linea. Completa los datos del proveedor integrador y aplica las reglas
+            // del Conciliador DIAN sobre los pendientes de los CCD abiertos (de verdad).
+            if (step.Kind == ScrapeStepKind.AplicarReglasConciliacion)
+            {
+                return await RunAplicarReglasStepAsync(db, flowId, tenantId, step, ct, live);
+            }
+
             if (flow.ClientId is not Guid clientPk)
             {
                 return Fail("El flujo no tiene un agente asignado.");
@@ -1811,6 +1819,98 @@ public sealed class BrowserRunService(
             + (errores > 0 ? $", {errores} con error" : "") + ".";
         await RecordStepRunAsync(db, flowId, step.Name, true, xmlBajados, pdfBajados, 0, detalle, ct);
         return new StepRunResult(true, false, null, null, null, xmlBajados, pdfBajados, 0, detalle);
+    }
+
+    /// <summary>Config del paso "Aplicar reglas de conciliacion" (MappingJson). Defaults: completa el integrador y
+    /// aplica de verdad.</summary>
+    internal sealed record AplicarReglasStepConfig(bool CompletarIntegrador = true, bool SoloSimular = false);
+
+    /// <summary>Paso "Aplicar reglas de conciliacion": 1) completa los datos del proveedor integrador ya guardados
+    /// (idempotente, sin descargar); 2) corre las reglas del Conciliador DIAN sobre los renglones pendientes
+    /// (Por conciliar / Conciliado) de TODOS los documentos CCD abiertos. Misma logica que el boton "Aplicar
+    /// reglas" pero sin simulacion (nadie confirma en una corrida programada), salvo SoloSimular. Un documento
+    /// que falla (p.ej. concurrencia con un usuario editando) no frena a los demas; queda en el detalle.</summary>
+    private async Task<StepRunResult> RunAplicarReglasStepAsync(IApplicationDbContext db, Guid flowId, Guid tenantId,
+        ScrapeStep step, CancellationToken ct, Action<string>? live)
+    {
+        var cfg = new AplicarReglasStepConfig();
+        if (!string.IsNullOrWhiteSpace(step.MappingJson))
+        {
+            try
+            {
+                cfg = JsonSerializer.Deserialize<AplicarReglasStepConfig>(step.MappingJson!,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? cfg;
+            }
+            catch { /* json viejo/otra cosa: defaults */ }
+        }
+
+        var partes = new List<string>();
+        if (cfg.CompletarIntegrador)
+        {
+            live?.Invoke("Completando datos del proveedor integrador...");
+            try
+            {
+                var (enr, sin, tot) = await BackfillNewtonDesdeBlobAsync(tenantId, ct);
+                if (tot > 0) { partes.Add($"integrador: {enr} de {tot} completado(s)" + (sin > 0 ? $", {sin} sin archivo" : "")); }
+            }
+            catch (Exception ex)
+            {
+                // No bloquea las reglas: se cruza con lo que ya hay.
+                log.LogWarning(ex, "AplicarReglas: no se pudieron completar los datos del integrador (tenant {T}).", tenantId);
+                partes.Add("integrador: no se pudo completar (" + ex.Message + ")");
+            }
+        }
+
+        int docs = 0, renglones = 0, cambiados = 0, aprobados = 0;
+        var errores = new List<string>();
+        string? sinReglas = null;
+        try
+        {
+            // Scope fresco (el paso anterior pudo tardar). El tenant viene del ambient que fija RunStepNowAsync.
+            using var rs = scopeFactory.CreateScope();
+            var rdb = rs.ServiceProvider.GetRequiredService<IApplicationDbContext>();
+            var abiertos = await rdb.ConciliacionDianDocumentos.AsNoTracking()
+                .Where(d => d.Estado == "ABIERTO")
+                .OrderBy(d => d.Anio).ThenBy(d => d.Mes)
+                .Select(d => new { d.Id, d.Consecutivo })
+                .ToListAsync(ct);
+            foreach (var d in abiertos)
+            {
+                live?.Invoke($"Aplicando reglas en {d.Consecutivo}...");
+                try
+                {
+                    // Un scope por documento: si uno falla (concurrencia) no envenena el contexto de los siguientes.
+                    using var ds = scopeFactory.CreateScope();
+                    var reglas = ds.ServiceProvider.GetRequiredService<IConciliacionRuleService>();
+                    var r = await reglas.AplicarReglasAsync(d.Id, null, cfg.SoloSimular, ct);
+                    if (r.Error is { } err)
+                    {
+                        if (r.Renglones == 0 && err.StartsWith("No hay reglas", StringComparison.OrdinalIgnoreCase)) { sinReglas = err; break; }
+                        continue; // "No hay renglones para procesar": documento sin pendientes
+                    }
+                    docs++; renglones += r.Renglones; cambiados += r.Cambiados; aprobados += r.Aprobados;
+                }
+                catch (Exception ex)
+                {
+                    log.LogWarning(ex, "AplicarReglas: fallo en el documento {Doc} (tenant {T}).", d.Consecutivo, tenantId);
+                    errores.Add($"{d.Consecutivo}: {ex.Message}");
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            errores.Add(ex.Message);
+        }
+
+        var ok = sinReglas is null && errores.Count == 0;
+        var modo = cfg.SoloSimular ? "SIMULACION (no se escribio nada): " : "";
+        var detalle = sinReglas is not null
+            ? sinReglas
+            : modo + $"reglas en {docs} documento(s) abierto(s): {renglones} renglon(es) pendientes, {cambiados} con cambios, {aprobados} aprobado(s)"
+                + (partes.Count > 0 ? "; " + string.Join("; ", partes) : "")
+                + (errores.Count > 0 ? "; con error: " + string.Join(" | ", errores) : "") + ".";
+        await RecordStepRunAsync(db, flowId, step.Name, ok, 0, cambiados, 0, detalle, ct);
+        return new StepRunResult(ok, false, ok ? null : detalle, null, null, 0, cambiados, 0, detalle);
     }
 
     /// <summary>Backfill: rellena los datos de negocio (fecha, NIT, emisor, totales) de las filas de la fuente

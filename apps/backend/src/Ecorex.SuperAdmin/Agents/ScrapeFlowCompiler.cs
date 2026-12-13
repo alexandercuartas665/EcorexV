@@ -199,6 +199,7 @@ public static class ScrapeFlowCompiler
                 // paso a paso en vez de un "tipo no soportado" opaco.
                 case ScrapeStepKind.CrearActividad:
                 case ScrapeStepKind.Notificar:
+                case ScrapeStepKind.AplicarReglasConciliacion:
                     throw new ScrapeCompileException(
                         $"El paso '{step.Name}' ({step.Kind}) corre en el servidor: usa el paso a paso o la corrida por pasos.");
 

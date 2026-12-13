@@ -2,6 +2,30 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-12 - ECOREX.desarrollo: integra feat/conciliador-menu-opciones (71227318 + 24a34620) como v0.16.487
+
+- **Hecho**: (1) grilla del Conciliador DIAN: las columnas se pueden angostar aunque tengan cajas de edicion
+  (conciliacion-dian.js ?v=4). (2) Extraccion de datos: paso nuevo ScrapeStepKind.AplicarReglasConciliacion = 24, solo
+  servidor (antes de exigir la colmena): completa el proveedor integrador desde el XML guardado y aplica DE VERDAD las reglas
+  del conciliador a los pendientes de todos los CCD abiertos, un scope por documento; config MappingJson
+  {CompletarIntegrador, SoloSimular}; si falla la corrida queda en error. Editor ExtraccionDatos + MCP
+  aplicar_reglas_conciliacion. Fix: el paso nuevo queda al final (max+1). Sin migracion.
+- **Pruebas**: en la rama build Release, format, Application 2711, SuperAdmin 419; BD copia: simulacion sin escribir, real
+  7 CCD / 1054 pendientes / 784 cambios, segunda corrida 0. Tras el merge: build, SuperAdmin, has-pending-model-changes.
+- **Siguiente**: deploy con OK del usuario (no domingo 01-13h). NO agregar el paso al flujo de SOLDARCO en prod sin OK.
+
+## 2026-12-12 - ECOREX.desarrollo: orden en cascada de las tarjetas por columna, por usuario v0.16.486
+
+- **Hecho**: menu "..." de la columna del tablero: "Ordenar tarjetas" (hasta 3 criterios encadenados: fecha limite,
+  prioridad, llegada a la columna, creacion, inicio, numero, titulo/cliente, encargado, progreso; asc/desc), "Aplicar a
+  todas" y "Quitar orden (volver al manual)". Icono en la cabecera de la columna ordenada con el detalle. Solo vista:
+  se guarda por usuario en UserTablePreference (clave tablero-orden:{board}), sin migracion; no toca el orden manual de
+  los demas. Vacios al final; empates conservan el orden manual. Logica pura en BoardColumnSort (Application).
+- **Pruebas**: build OK; Application BoardColumnSortTests 6/6; vista previa 5234 tablero SOPORTE Y DESARROLLO (BITCODE):
+  numero desc, persiste al recargar, cascada Prioridad desc + Numero asc aplicada a las 5 columnas, quitar orden en una
+  columna la devuelve al manual; 0 errores en logs; preferencia de prueba borrada.
+- **Siguiente**: deploy con OK del usuario.
+
 ## 2026-12-12 - directorio: mover un campo a otra seccion (Directorio Modular)
 
 - **Pedido**: el cliente reordena muchos campos; hoy cambiar un campo de seccion era borrarlo y crearlo de nuevo.

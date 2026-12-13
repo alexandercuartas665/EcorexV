@@ -37,7 +37,8 @@ public static class FlowStepOutcome
     public static bool IsHardFailure(ScrapeStepKind kind, StepRunResult r, bool threw)
     {
         if (r.Ok || r.Offline) { return false; }
-        return threw || kind == ScrapeStepKind.Navigate || IsPolicyRejection(r.Error ?? r.Detail);
+        return threw || kind == ScrapeStepKind.Navigate || kind == ScrapeStepKind.AplicarReglasConciliacion
+            || IsPolicyRejection(r.Error ?? r.Detail);
     }
 
     /// <summary>Nota corta "paso: error" para el detalle de cierre.</summary>

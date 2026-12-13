@@ -229,10 +229,19 @@
             {
                 var column = col;
                 var colIdx = idx;
+                var colSort = SortOf(column.Id);
+                var colCards = BoardColumnSort.Apply(column.Cards, colSort, _detail.CardPrimaryContact);
                 <div>
                     <div class="ab-col-head">
                         <div class="ab-col-name">@column.Name</div>
                         <span class="ab-col-count" style="background:@AbUi.ColumnBadgeBg(colIdx);color:@AbUi.ColumnBadgeFg(colIdx)">@column.Cards.Count</span>
+                        @if (colSort.Count > 0)
+                        {
+                            <button class="ab-col-sorted" title="Ordenada por: @BoardColumnSort.Describe(colSort) (solo para ti). Clic para cambiar."
+                                    @onclick="@(() => OpenSortColumn(column))">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h13M3 12h9M3 18h5"/><path d="m17 15 3 3 3-3M20 6v12"/></svg>
+                            </button>
+                        }
                         <div class="ab-menu-anchor" style="margin-left:auto">
                             <button class="ab-col-menu" title="Opciones de columna" @onclick="@(() => ToggleColMenu(column.Id))" @onclick:stopPropagation="true">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
@@ -245,6 +254,13 @@
                                         @(column.IsDone ? "Desmarcar columna final" : "Marcar como columna final")
                                     </button>
                                     <button class="ab-dd-opt" @onclick="OpenAddColumn">Agregar columna al final</button>
+                                    <button class="ab-dd-opt" @onclick="@(() => OpenSortColumn(column))">
+                                        @(colSort.Count > 0 ? "Cambiar orden de las tarjetas" : "Ordenar tarjetas")
+                                    </button>
+                                    @if (colSort.Count > 0)
+                                    {
+                                        <button class="ab-dd-opt" @onclick="@(() => ClearColumnSortAsync(column.Id))">Quitar orden (volver al manual)</button>
+                                    }
                                 </div>
                             }
                         </div>
@@ -254,12 +270,12 @@
                          @ondragenter="@(() => _dragOverColumnId = column.Id)"
                          @ondragleave="@(() => { if (_dragOverColumnId == column.Id) { _dragOverColumnId = null; } })"
                          @ondrop="@(() => OnDropAsync(column))">
-                        @foreach (var card in column.Cards)
+                        @foreach (var card in colCards)
                         {
                             var c = card;
                             <div class="ab-card @(_dragTaskId == c.Id ? "dragging" : "")" draggable="true"
                                  ondragover="event.preventDefault()"
-                                 @onclick="@(() => OpenTaskAsync(c.Id, column.Cards.Select(x => x.Id).ToList()))"
+                                 @onclick="@(() => OpenTaskAsync(c.Id, colCards.Select(x => x.Id).ToList()))"
                                  @ondragstart="@(() => _dragTaskId = c.Id)"
                                  @ondrop="@(() => OnDropOnCardAsync(column, c))"
                                  @ondrop:stopPropagation="true"
@@ -1180,6 +1196,65 @@
     </div>
 }
 
+@* ---- Modal ordenar tarjetas de una columna (orden en cascada, por usuario) ---- *@
+@if (_sortOpen)
+{
+    <div class="ab-modal-overlay" @onclick="@(() => _sortOpen = false)">
+        <div class="ab-modal" @onclick:stopPropagation="true">
+            <div class="ab-modal-head">
+                <h3>Ordenar tarjetas - @_sortColName</h3>
+                <button class="ab-modal-x" @onclick="@(() => _sortOpen = false)" aria-label="Cerrar">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="ab-modal-body">
+                <p class="ab-sort-help">Ordena en cascada: si dos tarjetas empatan en el primer criterio, decide el segundo, y asi.
+                    El orden es solo tuyo y se guarda para la proxima vez; los demas siguen viendo su propio orden.</p>
+                @for (var i = 0; i < _sortDraft.Count; i++)
+                {
+                    var idx = i;
+                    var lvl = _sortDraft[idx];
+                    <div class="ab-sort-row">
+                        <span class="ab-sort-n">@(idx == 0 ? "Ordenar por" : "Luego por")</span>
+                        <select class="ab-select" value="@lvl.Field" @onchange="@(e => SetSortField(idx, e.Value?.ToString()))">
+                            @foreach (var (key, label) in BoardColumnSort.Fields)
+                            {
+                                if (!_sortDraft.Where((x, j) => j != idx).Any(x => x.Field == key))
+                                {
+                                    <option value="@key" selected="@(key == lvl.Field)">@label</option>
+                                }
+                            }
+                        </select>
+                        <select class="ab-select ab-sort-dir" value="@(lvl.Desc ? "desc" : "asc")" @onchange="@(e => SetSortDir(idx, e.Value?.ToString() == "desc"))">
+                            <option value="asc" selected="@(!lvl.Desc)">@DirLabel(lvl.Field, false)</option>
+                            <option value="desc" selected="@lvl.Desc">@DirLabel(lvl.Field, true)</option>
+                        </select>
+                        <button class="ab-sort-del" title="Quitar este criterio" @onclick="@(() => _sortDraft.RemoveAt(idx))">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                }
+                @if (_sortDraft.Count < BoardColumnSort.MaxLevels)
+                {
+                    <button class="ab-btn-secondary ab-sort-add" @onclick="AddSortLevel">+ @(_sortDraft.Count == 0 ? "Agregar criterio" : "Agregar otro criterio")</button>
+                }
+                @if (_sortDraft.Count > 0)
+                {
+                    <p class="ab-sort-help">Mientras la columna este ordenada, arrastrar una tarjeta dentro de ella no cambia lo que ves.</p>
+                }
+            </div>
+            <div class="ab-modal-foot">
+                <button class="ab-btn-secondary" disabled="@_busy" @onclick="@(() => SaveColumnSortAsync(true))"
+                        title="Usa este mismo orden en todas las columnas del tablero">Aplicar a todas</button>
+                <button class="ab-btn-secondary" @onclick="@(() => _sortOpen = false)">Cancelar</button>
+                <button class="ab-btn-commit" disabled="@_busy" @onclick="@(() => SaveColumnSortAsync(false))">
+                    @(_sortDraft.Count == 0 ? "Quitar orden" : "Aplicar")
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
 @* ---- Modal agregar columna ---- *@
 @if (_acOpen)
 {
@@ -1748,6 +1823,8 @@
         {
             _scope = ActivityBoardScope.Mine;
         }
+        // Orden en cascada por columna guardado por el usuario (solo vista; contexto propio, sin chocar con el circuito).
+        await LoadColumnSortsAsync();
         await ReloadAsync();
         // Mis Procesos (?sub=): al aterrizar, abrir el WIZARD grande "Crear actividad" (4 pasos, form-first)
         // precargado con el concepto -> NO el modal rapido. Se dispara en OnAfterRenderAsync, cuando el
@@ -2170,6 +2247,124 @@
     {
         _colMenuId = null; _cardMenuId = null;
         _cardMoveOpen = false; _cardArchiveConfirm = false;
+    }
+
+    // ---- Orden en cascada por columna, guardado POR USUARIO (UserTablePreference "tablero-orden:{board}") ----
+
+    private Dictionary<Guid, IReadOnlyList<BoardSortLevel>> _colSorts = new();
+    private Guid? _colSortsBoardId;
+    private bool _sortOpen;
+    private Guid _sortColId;
+    private string _sortColName = "";
+    private List<BoardSortLevel> _sortDraft = new();
+
+    private IReadOnlyList<BoardSortLevel> SortOf(Guid columnId)
+        => _colSorts.TryGetValue(columnId, out var levels) ? levels : Array.Empty<BoardSortLevel>();
+
+    private static string DirLabel(string field, bool desc) => field switch
+    {
+        "due" or "entered" or "created" or "start" => desc ? "Mas reciente primero" : "Mas antigua primero",
+        "priority" => desc ? "Alta primero" : "Baja primero",
+        "progress" or "number" => desc ? "Mayor primero" : "Menor primero",
+        _ => desc ? "Z a A" : "A a Z",
+    };
+
+    private async Task LoadColumnSortsAsync()
+    {
+        // Una carga por tablero (el componente puede reusarse al cambiar de tablero).
+        if (_colSortsBoardId == BoardId) { return; }
+        _colSortsBoardId = BoardId;
+        _colSorts = new();
+        try
+        {
+            if (!Guid.TryParse(_tenantId, out var tg)) { return; }
+            using var ambient = Ecorex.SuperAdmin.Auth.AmbientTenantContext.Begin(tg, await ActorAsync());
+            await using var scope = ScopeFactory.CreateAsyncScope();
+            var prefs = scope.ServiceProvider.GetRequiredService<Ecorex.Application.Preferences.IUserTablePrefsService>();
+            _colSorts = BoardColumnSort.Parse(await prefs.GetAsync(BoardColumnSort.PrefKey(BoardId)));
+        }
+        catch (Exception)
+        {
+            // Sin preferencias el tablero queda en su orden manual; no tumba la vista.
+            _colSorts = new();
+        }
+    }
+
+    private void OpenSortColumn(ActivityBoardColumnDto column)
+    {
+        CloseMenus();
+        _sortColId = column.Id;
+        _sortColName = column.Name;
+        _sortDraft = SortOf(column.Id).ToList();
+        if (_sortDraft.Count == 0) { _sortDraft.Add(new BoardSortLevel("due", false)); }
+        _sortOpen = true;
+    }
+
+    private void AddSortLevel()
+    {
+        var next = BoardColumnSort.Fields.Select(f => f.Key).FirstOrDefault(k => _sortDraft.All(l => l.Field != k));
+        if (next is not null && _sortDraft.Count < BoardColumnSort.MaxLevels) { _sortDraft.Add(new BoardSortLevel(next, false)); }
+    }
+
+    private void SetSortField(int idx, string? field)
+    {
+        if (idx < _sortDraft.Count && !string.IsNullOrEmpty(field)) { _sortDraft[idx] = _sortDraft[idx] with { Field = field }; }
+    }
+
+    private void SetSortDir(int idx, bool desc)
+    {
+        if (idx < _sortDraft.Count) { _sortDraft[idx] = _sortDraft[idx] with { Desc = desc }; }
+    }
+
+    private async Task SaveColumnSortAsync(bool allColumns)
+    {
+        var levels = BoardColumnSort.Normalize(_sortDraft);
+        var next = new Dictionary<Guid, IReadOnlyList<BoardSortLevel>>(_colSorts);
+        var targets = allColumns && _detail is not null ? _detail.Columns.Select(c => c.Id).ToList() : new List<Guid> { _sortColId };
+        foreach (var id in targets)
+        {
+            if (levels.Count == 0) { next.Remove(id); } else { next[id] = levels; }
+        }
+        if (await PersistColumnSortsAsync(next))
+        {
+            _sortOpen = false;
+            _toasts?.Success(levels.Count == 0 ? "Orden quitado: la columna vuelve al orden manual."
+                : allColumns ? "Orden aplicado a todas las columnas." : "Orden aplicado a la columna.");
+        }
+    }
+
+    private async Task ClearColumnSortAsync(Guid columnId)
+    {
+        CloseMenus();
+        var next = new Dictionary<Guid, IReadOnlyList<BoardSortLevel>>(_colSorts);
+        if (next.Remove(columnId) && await PersistColumnSortsAsync(next))
+        {
+            _toasts?.Success("Orden quitado: la columna vuelve al orden manual.");
+        }
+    }
+
+    private async Task<bool> PersistColumnSortsAsync(Dictionary<Guid, IReadOnlyList<BoardSortLevel>> next)
+    {
+        if (!Guid.TryParse(_tenantId, out var tg)) { return false; }
+        _busy = true;
+        try
+        {
+            using var ambient = Ecorex.SuperAdmin.Auth.AmbientTenantContext.Begin(tg, await ActorAsync());
+            await using var scope = ScopeFactory.CreateAsyncScope();
+            var prefs = scope.ServiceProvider.GetRequiredService<Ecorex.Application.Preferences.IUserTablePrefsService>();
+            await prefs.SaveAsync(BoardColumnSort.PrefKey(BoardId), BoardColumnSort.Serialize(next));
+            _colSorts = next;
+            return true;
+        }
+        catch (Exception)
+        {
+            _toasts?.Error("No se pudo guardar el orden. Intenta de nuevo.");
+            return false;
+        }
+        finally
+        {
+            _busy = false;
+        }
     }
 
     private void OpenRenameColumn(ActivityBoardColumnDto column)

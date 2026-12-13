@@ -51,7 +51,7 @@ public sealed class ConciliacionTareaService : IConciliacionTareaService
         Guid assignee, Guid actorUserId, string actorName, CancellationToken ct = default)
     {
         // Candado: una fila fantasma (solo en NEWTON, no en la DIAN) nunca produce tarea.
-        if (r.Origen == OrigenRenglonConciliacionDian.Newton) { return (false, "Documento solo en NEWTON (no esta en la DIAN): no puede generar tarea."); }
+        if (r.Origen == OrigenRenglonConciliacionDian.Newton) { return (false, "Documento solo en el proveedor integrador (no esta en la DIAN): no puede generar tarea."); }
         if (salida.SubcategoriaId is not Guid subId) { return (false, "La salida no tiene concepto configurado."); }
 
         // Higiene del circuito: la creacion NO hereda escrituras pendientes de otra operacion de la pestana. Si un
@@ -144,7 +144,7 @@ public sealed class ConciliacionTareaService : IConciliacionTareaService
                     {
                         // Los archivos del conciliador vienen como {cufe}_dian.pdf / {cufe}_newton.pdf.
                         var fn = f.FileName ?? string.Empty;
-                        var nombre = fn.Contains("_newton", StringComparison.OrdinalIgnoreCase) ? "Representacion grafica (NEWTON).pdf"
+                        var nombre = fn.Contains("_newton", StringComparison.OrdinalIgnoreCase) ? "Representacion grafica (proveedor integrador).pdf"
                             : fn.Contains("_dian", StringComparison.OrdinalIgnoreCase) ? "Factura electronica (DIAN).pdf"
                             : fn;
                         await _tasks.AddAttachmentAsync(

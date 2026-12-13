@@ -116,7 +116,7 @@ public sealed class ConciliacionRuleService : IConciliacionRuleService
         {
             new(ConciliacionRuleSources.ErpSourceId, "ERP DIAN (cruce)",
                 new[] { ConciliacionRuleSources.ErpColReferencia, ConciliacionRuleSources.ErpColDocInterno }),
-            new(ConciliacionRuleSources.NewtonSourceId, "Newton (plataforma)",
+            new(ConciliacionRuleSources.NewtonSourceId, "Proveedor integrador (plataforma)",
                 new[] { ConciliacionRuleSources.NewtonColCufe, ConciliacionRuleSources.NewtonColTienePdf }),
         };
 
@@ -494,6 +494,7 @@ public sealed class ConciliacionRuleService : IConciliacionRuleService
         if (_tenant.TenantId is not Guid tid) { return 0; }
         var existentes = await _db.ConciliacionRules.Select(r => r.Name).ToListAsync(ct);
         var yaHay = new HashSet<string>(existentes, StringComparer.OrdinalIgnoreCase);
+        if (yaHay.Contains(ConciliacionRuleSeed.NombreNewtonAnterior)) { yaHay.Add(ConciliacionRuleSeed.NombreNewton); }
         var nextOrder = existentes.Count == 0 ? 0 : (await _db.ConciliacionRules.MaxAsync(r => (int?)r.SortOrder, ct) ?? -1) + 1;
 
         var agregadas = 0;
@@ -526,7 +527,9 @@ public sealed class ConciliacionRuleService : IConciliacionRuleService
 public static class ConciliacionRuleSeed
 {
     public const string NombreCruceErp = "Cruce ERP (estandar)";
-    public const string NombreNewton = "Newton: plataforma (estandar)";
+    public const string NombreNewton = "Proveedor integrador: plataforma (estandar)";
+    /// <summary>Nombre anterior de la regla del integrador: si ya existe, no se vuelve a sembrar.</summary>
+    public const string NombreNewtonAnterior = "Newton: plataforma (estandar)";
     public const string NombreAutoAprobar = "Auto-aprobar cruzadas (estandar)";
 
     public static IReadOnlyList<(string Name, string Kind, string DefinitionJson)> CruceEstandar()
@@ -545,7 +548,7 @@ public static class ConciliacionRuleSeed
         var newton = new RuleLookupSpec
         {
             ContainerId = ConciliacionRuleSources.NewtonSourceId,
-            ContainerLabel = "Newton (plataforma)",
+            ContainerLabel = "Proveedor integrador (plataforma)",
             Matches = { new RuleLookupMatch { Column = ConciliacionRuleSources.NewtonColCufe, SourceField = "cufe" } },
             ReturnColumn = ConciliacionRuleSources.NewtonColTienePdf,
             TargetField = "plataforma",

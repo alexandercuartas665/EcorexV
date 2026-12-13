@@ -103,7 +103,14 @@ public enum ScrapeStepKind
     /// "Crear actividad") ya existe, por el canal elegido (campana, correo, plantilla de WhatsApp, grupo de
     /// WhatsApp o Telegram) con un mensaje-plantilla con los tokens de la tarea. Por defecto solo si la tarea es
     /// nueva en esta corrida. La config va en MappingJson (ADR-0168).</summary>
-    Notificar = 23
+    Notificar = 23,
+
+    /// <summary>Aplicar reglas de conciliacion (server-side): completa los datos del proveedor integrador ya
+    /// guardados (re-parsea el XML, sin descargar) y corre las reglas del Conciliador DIAN DE VERDAD sobre los
+    /// renglones pendientes de todos los documentos CCD abiertos, para que lleguen al usuario ya cruzados. Va al
+    /// final del flujo, despues de la ingesta y del procesado. Config opcional en MappingJson
+    /// (CompletarIntegrador, SoloSimular).</summary>
+    AplicarReglasConciliacion = 24
 }
 
 /// <summary>

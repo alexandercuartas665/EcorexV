@@ -21,6 +21,8 @@ public class FlowStepOutcomeTests
     [InlineData(ScrapeStepKind.Extract, "Dominio no permitido por la allow-list local: apps.pdpartner.com")]
     // Navegacion fallida por cualquier causa: sin pagina lo demas no sirve.
     [InlineData(ScrapeStepKind.Navigate, "El Navegador no respondio la orden 34bf30d5 en 60 s.")]
+    // Aplicar reglas de conciliacion: si no aplico (sin reglas o un CCD fallo) la corrida debe verse en error.
+    [InlineData(ScrapeStepKind.AplicarReglasConciliacion, "No hay reglas configuradas.")]
     public void Fallos_duros(ScrapeStepKind kind, string error)
     {
         Assert.True(FlowStepOutcome.IsHardFailure(kind, Fail(error), threw: false));

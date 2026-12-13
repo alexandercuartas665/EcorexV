@@ -749,7 +749,16 @@ tr.row:hover .mini.st-stop *, .eq-card:hover .mini.st-stop * { animation-play-st
 .who { display: flex; flex-direction: column; gap: 6px; }
 .who .blk { align-items: center; }
 .tag-sim { font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 6px; background: var(--t-amber-bg); color: var(--t-amber); margin-left: 6px; }
-.fx-wrap { display: grid; grid-template-columns: 330px 1fr; flex: 1; min-height: 0; }
+.fx-wrap { display: grid; grid-template-columns: clamp(260px, 27%, 330px) minmax(0, 1fr); flex: 1; min-height: 0; }
+/* La columna principal se encoge al ancho del modal (sin minmax(0,...) crecia al ancho de su contenido y el modal la cortaba). */
+.fx-wrap .f-main { min-width: 0; }
+/* Pestanas: etiqueta en una linea y, si no caben, pasan a otra fila; nunca quedan cortadas. */
+.fx-wrap .f-tabs { flex-wrap: wrap; }
+.fx-wrap .f-tab { white-space: nowrap; padding: 9px 10px; }
+@media (max-width: 900px) {
+  .fx-wrap { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .fx-wrap .f-side { max-height: 34vh; border-right: 0; border-bottom: 1px solid var(--line); }
+}
 .f-side { background: var(--surface-2); border-right: 1px solid var(--line); padding: 18px 16px; overflow: auto; display: flex; flex-direction: column; gap: 12px; }
 .f-side .who-c { display: flex; gap: 10px; align-items: center; }
 .f-side .tile { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 16px; flex: none; }
@@ -763,7 +772,7 @@ tr.row:hover .mini.st-stop *, .eq-card:hover .mini.st-stop * { animation-play-st
 .gate-it.no .ic { background: var(--t-rose-bg); color: var(--t-rose); }
 .gate-it b { display: block; font-size: 12px; }
 .gate-it span { color: var(--ink-3); font-size: 11px; }
-.obl-row { display: flex; align-items: center; gap: 8px; font-size: 12px; padding: 6px 0; border-bottom: 1px dashed var(--line-2); }
+.obl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; padding: 6px 0; border-bottom: 1px dashed var(--line-2); }
 .obl-row:last-child { border-bottom: 0; }
 .obl-row .k { font-weight: 800; width: 34px; }
 .obl-row .sp { flex: 1; }

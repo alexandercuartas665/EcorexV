@@ -2,6 +2,15 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-12 - ECOREX.desarrollo: integra feat/conciliador-menu-opciones (95df4f46) como v0.16.483
+
+- **Hecho**: barra del documento CCD del Conciliador DIAN con "Configuracion" + boton "Opciones" (menu: Traer datos,
+  Conciliar, Eventos RADIAN) y ayuda propia por accion (tooltip CSS cd-tip/data-tip). Cada opcion llama el mismo metodo
+  de antes. Solo UI (ConciliacionDian.razor + .css), sin migracion.
+- **Pruebas**: build OK (Release y Debug en la rama; build SuperAdmin tras el merge); probado en local por la sesion de
+  origen con datos ficticios.
+- **Siguiente**: deploy junto con v0.16.482 (Geografia) con OK del usuario.
+
 ## 2026-12-12 - ECOREX.desarrollo: control Geografia con pais seleccionable (pedido de formularios_sol / SOLDARCO) v0.16.482
 
 - **Hecho**: GeografiaField.razor: Pais desde GeoPaises.Todos (Colombia por defecto). Colombia: Departamento DANE +

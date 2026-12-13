@@ -609,3 +609,30 @@
 .cd-ask-def { font-size: 11.5px; color: var(--ink-3, #6b7280); }
 .cd-ask-check { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; margin-top: 6px; }
 .cd-ask-check input { margin-top: 3px; }
+
+/* Barra del documento: "Configuracion" + menu "Opciones" con ayuda propia por accion (tooltip custom). */
+.cd-opt-panel { left: auto; right: 0; min-width: 240px; max-height: none; overflow: visible; }
+.cd-opt-item:disabled { opacity: .45; cursor: default; }
+.cd-opt-item:disabled:hover { background: transparent; }
+.cd-opt-danger { color: #b91c1c; font-weight: 600; }
+.cd-opt-danger:hover { background: #fef2f2; }
+.cd-tip { position: relative; }
+.cd-tip[data-tip]::after {
+    content: attr(data-tip);
+    position: absolute; z-index: 3950; width: 280px;
+    white-space: normal; text-align: left;
+    font-size: 12px; font-weight: 400; line-height: 1.45; letter-spacing: 0;
+    color: #fff; background: #111827; padding: 8px 10px; border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.22);
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .12s ease .35s, visibility 0s linear .35s;
+}
+.cd-tip[data-tip]:hover::after, .cd-tip[data-tip]:focus-visible::after {
+    opacity: 1; visibility: visible;
+}
+.cd-tip-down::after { top: calc(100% + 8px); right: 0; }
+.cd-tip-side::after { top: 50%; right: calc(100% + 14px); transform: translateY(-50%); }
+.cd-opt-on::after { display: none; }
+@media (max-width: 720px) {
+    .cd-tip-side::after { right: auto; left: 0; top: calc(100% + 6px); transform: none; width: 230px; }
+}

@@ -95,14 +95,33 @@ else
         </label>
         <span class="cd-doc-meta">Creado: @(_selectedDoc?.FechaCreacion.ToString("dd/MM/yyyy") ?? "-")</span>
         <div style="flex:1"></div>
-        <button class="btn btn-outline-secondary btn-sm" @onclick="ImportarAsync" disabled="@_busy" title="Trae del bot DIAN las facturas del periodo que falten">Importar del bot</button>
-        <button class="btn btn-outline-secondary btn-sm" @onclick="RellenarNewtonAsync" disabled="@_busy" title="Backfill: rellena fecha y datos de las filas NEWTON historicas re-parseando el XML ya guardado (sin re-descargar). Necesario para que el historico participe de la comparacion DIAN/NEWTON por periodo.">Rellenar NEWTON</button>
-        <button class="btn btn-outline-secondary btn-sm" @onclick="AplicarReglasDryRunAsync" disabled="@_busy" title="Corre las reglas configuradas (VLOOKUP + condiciones, incluido el cruce ERP/Newton) sobre este documento. Primero muestra una simulacion.">Aplicar reglas</button>
-        <button class="btn btn-outline-secondary btn-sm" @onclick="EjecutarIntegracionDryRunAsync" disabled="@_busy" title="Envia los documentos de cada factura al sistema contable (integraciones habilitadas). Solo las pendientes que tienen el dato 'documento' y archivos. Primero muestra una confirmacion.">Ejecutar integracion</button>
-        <button class="btn btn-outline-secondary btn-sm" @onclick="AnalizarConIaAsync" disabled="@(_busy || _iaBusy)" title="El asistente de IA evalua las reglas por proveedor sobre las facturas pendientes y PROPONE a que salida/usuario va cada una (tu confirmas antes de crear las tareas)">@(_iaBusy ? "Analizando..." : "\U0001F916 Analizar con IA")</button>
-        <button class="btn btn-outline-secondary btn-sm" @onclick="AbrirConfigAsync" disabled="@_busy" title="Configurar las salidas al flujo de tareas (concepto+formulario) y las reglas de conciliacion">&#9881; Configuracion</button>
-        <button class="btn btn-outline-secondary btn-sm" @onclick="SimularEventosAsync" disabled="@_busy" title="SIMULACION: calcula que eventos RADIAN se enviarian a NEWTON, sin radicar nada">Simular eventos</button>
-        <button class="btn btn-primary btn-sm" @onclick="PrepararEnvioAsync" disabled="@_busy" title="Radica los eventos RADIAN en NEWTON (IRREVERSIBLE)">Enviar a Newton</button>
+        <button class="btn btn-outline-secondary btn-sm cd-tip cd-tip-down" @onclick="AbrirConfigAsync" disabled="@_busy"
+                data-tip="Configura las salidas a tareas (concepto y formulario), las reglas de conciliacion, el asistente de IA, la extraccion del bot y las integraciones.">&#9881; Configuracion</button>
+        <div class="cd-dd">
+            <button class="btn btn-outline-secondary btn-sm cd-tip cd-tip-down @(_openMenu == "opciones" ? "cd-opt-on" : "")"
+                    @onclick="@(() => ToggleMenu("opciones"))" data-tip="Acciones del documento: importar, reglas, IA, integracion contable y eventos RADIAN.">
+                Opciones @(_iaBusy ? "(analizando...)" : "") &#9662;
+            </button>
+            @if (_openMenu == "opciones")
+            {
+                <div class="cd-dd-overlay" @onclick="CloseMenu"></div>
+                <div class="cd-dd-panel cd-opt-panel">
+                    @foreach (var grupo in OpcionesMenu.GroupBy(o => o.Grupo))
+                    {
+                        <div class="cd-dd-title">@grupo.Key</div>
+                        @foreach (var op in grupo)
+                        {
+                            var o = op;
+                            <button class="cd-dd-item cd-opt-item cd-tip cd-tip-side @(o.Peligro ? "cd-opt-danger" : "")"
+                                    disabled="@(_busy || (o.UsaIa && _iaBusy))" data-tip="@o.Ayuda"
+                                    @onclick="@(() => EjecutarOpcionAsync(o.Accion))">
+                                @(o.UsaIa && _iaBusy ? "Analizando..." : o.Titulo)
+                            </button>
+                        }
+                    }
+                </div>
+            }
+        </div>
     </div>
 
     <div class="cd-filtros">
@@ -4644,6 +4663,45 @@ else
     }
 
     // ---- Menus de la barra ----
+    // ---- Menu "Opciones" de la barra del documento: acciones agrupadas con su ayuda (tooltip propio). ----
+    private sealed record OpcionBarra(string Grupo, string Titulo, string Ayuda, Func<Task> Accion,
+        bool UsaIa = false, bool Peligro = false);
+
+    private IEnumerable<OpcionBarra> OpcionesMenu => new OpcionBarra[]
+    {
+        new("Traer datos", "Importar del bot",
+            "Corre los flujos de extraccion configurados (si hay) y trae del bot DIAN las facturas del periodo que falten.",
+            ImportarAsync),
+        new("Traer datos", "Rellenar NEWTON",
+            "Completa fecha y datos de las filas NEWTON historicas leyendo de nuevo el XML ya guardado, sin descargar. "
+            + "Sirve para que el historico entre en la comparacion DIAN / NEWTON del periodo.",
+            RellenarNewtonAsync),
+        new("Conciliar", "Aplicar reglas",
+            "Corre las reglas configuradas (busquedas y condiciones, incluido el cruce ERP / Newton) sobre este documento. "
+            + "Primero muestra una simulacion; nada cambia hasta que confirmas.",
+            AplicarReglasDryRunAsync),
+        new("Conciliar", "\U0001F916 Analizar con IA",
+            "El asistente de IA revisa las facturas pendientes con las reglas por proveedor y PROPONE a que salida y usuario "
+            + "va cada una. Tu confirmas antes de crear las tareas.",
+            AnalizarConIaAsync, UsaIa: true),
+        new("Conciliar", "Ejecutar integracion",
+            "Envia los documentos de cada factura al sistema contable (integraciones habilitadas). Solo las pendientes que "
+            + "tienen el dato 'documento' y archivos. Primero pide confirmacion.",
+            EjecutarIntegracionDryRunAsync),
+        new("Eventos RADIAN", "Simular eventos",
+            "Simulacion: calcula que eventos RADIAN se enviarian a NEWTON, sin radicar nada.",
+            SimularEventosAsync),
+        new("Eventos RADIAN", "Enviar a Newton",
+            "Radica los eventos RADIAN en NEWTON. Es IRREVERSIBLE: primero muestra cuantos se enviarian y pide confirmacion.",
+            PrepararEnvioAsync, Peligro: true),
+    };
+
+    private async Task EjecutarOpcionAsync(Func<Task> accion)
+    {
+        CloseMenu();
+        await accion();
+    }
+
     private void ToggleMenu(string m) { _openMenu = _openMenu == m ? null : m; }
     private void CloseMenu() { _openMenu = null; }
 

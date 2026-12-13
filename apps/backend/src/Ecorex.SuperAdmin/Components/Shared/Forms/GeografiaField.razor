@@ -1,53 +1,76 @@
 @* ============================================================
-   Campo geografico Colombia (FormControlType.Geografia): 3 selects
-   ENCADENADOS Pais (fijo Colombia) -> Departamento -> Ciudad, leidos del
-   catalogo global DANE (ICiudadCatalogService). Sin configuracion: al ponerlo
-   en el formulario ya viene relacionado. El valor se emite como JSON
-   {"pais","departamento","ciudad"} (string), reportable como cualquier campo.
+   Campo geografico (FormControlType.Geografia): Pais -> Departamento -> Ciudad.
+   - Pais: lista de GeoPaises.Todos (Colombia por defecto, primero).
+   - Colombia: Departamento (select, catalogo DANE) y Ciudad con autocompletado
+     de los municipios DANE del departamento (input + datalist nativo), que
+     ademas deja escribir a mano una ciudad que no este en la lista.
+   - Otro pais: sin Departamento (oculto) y Ciudad en texto libre (no hay
+     catalogo mundial de ciudades); nunca consulta el catalogo DANE.
+   Sin configuracion: al ponerlo en el formulario ya viene relacionado. El valor
+   se emite como JSON {"pais","departamento","ciudad"} (string), reportable como
+   cualquier campo; fuera de Colombia departamento = "".
    ============================================================ *@
 @using System.Text.Json
-@inject Ecorex.Application.Catalogos.ICiudadCatalogService CiudadesSvc
+@using Ecorex.Application.Catalogos
+@inject ICiudadCatalogService CiudadesSvc
 
-<div class="dfr-geo">
+<div class="dfr-geo @(EsColombia ? "" : "dfr-geo--2")">
     <div class="dfr-geo-col">
         <label class="dfr-geo-lbl">Pais</label>
-        <select class="dfr-geo-sel" disabled>
-            <option>Colombia</option>
-        </select>
-    </div>
-    <div class="dfr-geo-col">
-        <label class="dfr-geo-lbl">Departamento</label>
-        <select class="dfr-geo-sel" disabled="@Disabled" value="@_departamento"
-                @onchange="OnDepartamentoChanged">
-            <option value="">-- Departamento --</option>
-            @foreach (var d in _departamentos)
+        <select class="dfr-geo-sel" disabled="@Disabled" value="@_pais" @onchange="OnPaisChanged">
+            @foreach (var p in PaisesVisibles)
             {
-                <option value="@d" selected="@(d == _departamento)">@d</option>
+                <option value="@p" selected="@(p == _pais)">@p</option>
             }
         </select>
     </div>
-    <div class="dfr-geo-col">
-        <label class="dfr-geo-lbl">Ciudad</label>
-        <select class="dfr-geo-sel" disabled="@(Disabled || string.IsNullOrEmpty(_departamento))"
-                value="@_ciudad" @onchange="OnCiudadChanged">
-            <option value="">@(string.IsNullOrEmpty(_departamento) ? "Elige departamento" : "-- Ciudad --")</option>
-            @foreach (var c in _municipios)
-            {
-                <option value="@c" selected="@(c == _ciudad)">@c</option>
-            }
-        </select>
-    </div>
+    @if (EsColombia)
+    {
+        <div class="dfr-geo-col">
+            <label class="dfr-geo-lbl">Departamento</label>
+            <select class="dfr-geo-sel" disabled="@Disabled" value="@_departamento"
+                    @onchange="OnDepartamentoChanged">
+                <option value="">-- Departamento --</option>
+                @foreach (var d in _departamentos)
+                {
+                    <option value="@d" selected="@(d == _departamento)">@d</option>
+                }
+            </select>
+        </div>
+        <div class="dfr-geo-col">
+            <label class="dfr-geo-lbl">Ciudad</label>
+            <input class="dfr-geo-sel" type="text" list="@_listId" autocomplete="off"
+                   disabled="@(Disabled || string.IsNullOrEmpty(_departamento))"
+                   placeholder="@(string.IsNullOrEmpty(_departamento) ? "Elige departamento" : "Escribe o elige la ciudad")"
+                   value="@_ciudad" @onchange="OnCiudadChanged" />
+            <datalist id="@_listId">
+                @foreach (var c in _municipios)
+                {
+                    <option value="@c"></option>
+                }
+            </datalist>
+        </div>
+    }
+    else
+    {
+        <div class="dfr-geo-col">
+            <label class="dfr-geo-lbl">Ciudad</label>
+            <input class="dfr-geo-sel" type="text" autocomplete="off" disabled="@Disabled"
+                   placeholder="Escribe la ciudad" value="@_ciudad" @onchange="OnCiudadChanged" />
+        </div>
+    }
 </div>
 
 @code {
-    private const string Pais = "Colombia";
-
     [Parameter] public string? Value { get; set; }
     [Parameter] public EventCallback<string> ValueChanged { get; set; }
     [Parameter] public bool Disabled { get; set; }
 
+    // id unico por instancia: varios campos Geografia en el mismo formulario no comparten sugerencias.
+    private readonly string _listId = "dfr-geo-ciu-" + Guid.NewGuid().ToString("N")[..10];
     private IReadOnlyList<string> _departamentos = Array.Empty<string>();
     private IReadOnlyList<string> _municipios = Array.Empty<string>();
+    private string _pais = GeoPaises.Colombia;
     private string _departamento = "";
     private string _ciudad = "";
     private string? _lastEmitted;
@@ -57,6 +80,12 @@
     private string? _lastValueSeen = "\u0000";
     // Turno de la ultima hidratacion: si llega otra mientras esperamos la BD, el resultado viejo se descarta.
     private int _hydrateSeq;
+
+    private bool EsColombia => string.Equals(_pais, GeoPaises.Colombia, StringComparison.OrdinalIgnoreCase);
+
+    // Un valor guardado con un pais fuera de la lista (dato viejo o importado) se sigue mostrando.
+    private IEnumerable<string> PaisesVisibles
+        => GeoPaises.Todos.Contains(_pais) ? GeoPaises.Todos : GeoPaises.Todos.Append(_pais);
 
     protected override async Task OnInitializedAsync()
         => _departamentos = await CiudadesSvc.ListDepartamentosAsync();
@@ -68,16 +97,29 @@
         if (Value == _lastEmitted || Value == _lastValueSeen) { return; }
         _lastValueSeen = Value; // ANTES del await: un re-render concurrente con el mismo Value sale arriba
         var seq = ++_hydrateSeq;
-        var (dep, ciu) = Parse(Value);
-        _departamento = dep;
+        var (pais, dep, ciu) = Parse(Value);
+        _pais = pais;
+        _departamento = EsColombia ? dep : "";
         _ciudad = ciu;
-        var municipios = string.IsNullOrEmpty(dep)
+        // Fuera de Colombia nunca se consulta el catalogo DANE.
+        var municipios = !EsColombia || string.IsNullOrEmpty(_departamento)
             ? Array.Empty<string>()
-            : await CiudadesSvc.ListMunicipiosAsync(dep);
+            : await CiudadesSvc.ListMunicipiosAsync(_departamento);
         if (seq == _hydrateSeq)
         {
             _municipios = municipios;
         }
+    }
+
+    private async Task OnPaisChanged(ChangeEventArgs e)
+    {
+        var nuevo = e.Value?.ToString();
+        _pais = string.IsNullOrWhiteSpace(nuevo) ? GeoPaises.Colombia : nuevo;
+        _departamento = "";
+        _ciudad = "";
+        ++_hydrateSeq; // invalida cualquier consulta de municipios en vuelo del pais anterior
+        _municipios = Array.Empty<string>();
+        await EmitAsync();
     }
 
     private async Task OnDepartamentoChanged(ChangeEventArgs e)
@@ -97,13 +139,16 @@
 
     private async Task OnCiudadChanged(ChangeEventArgs e)
     {
-        _ciudad = e.Value?.ToString() ?? "";
+        _ciudad = (e.Value?.ToString() ?? "").Trim();
+        // Si escribio a mano un municipio que si esta en la lista (otras mayusculas), se normaliza al del DANE.
+        var match = _municipios.FirstOrDefault(m => string.Equals(m, _ciudad, StringComparison.OrdinalIgnoreCase));
+        if (match is not null) { _ciudad = match; }
         await EmitAsync();
     }
 
     private async Task EmitAsync()
     {
-        // Vacio total -> emite null/"" para que el campo cuente como "sin valor".
+        // Sin departamento ni ciudad -> "" para que el campo cuente como "sin valor" (elegir solo el pais no basta).
         string payload;
         if (string.IsNullOrEmpty(_departamento) && string.IsNullOrEmpty(_ciudad))
         {
@@ -111,27 +156,32 @@
         }
         else
         {
-            payload = JsonSerializer.Serialize(new GeoValue(Pais, _departamento, _ciudad));
+            payload = JsonSerializer.Serialize(new GeoValue(_pais, EsColombia ? _departamento : "", _ciudad));
         }
         _lastEmitted = payload;
         _lastValueSeen = payload; // lo que emitimos ya esta hidratado: no re-consultar cuando vuelva como Value
         await ValueChanged.InvokeAsync(payload);
     }
 
-    private static (string Dep, string Ciu) Parse(string? raw)
+    private static (string Pais, string Dep, string Ciu) Parse(string? raw)
     {
-        if (string.IsNullOrWhiteSpace(raw)) { return ("", ""); }
+        if (string.IsNullOrWhiteSpace(raw)) { return (GeoPaises.Colombia, "", ""); }
         var t = raw.TrimStart();
         if (t.Length > 0 && t[0] == '{')
         {
             try
             {
                 var v = JsonSerializer.Deserialize<GeoValue>(raw);
-                if (v is not null) { return (v.Departamento ?? "", v.Ciudad ?? ""); }
+                if (v is not null)
+                {
+                    // Valores viejos (antes del pais seleccionable) siempre fueron Colombia.
+                    var pais = string.IsNullOrWhiteSpace(v.Pais) ? GeoPaises.Colombia : v.Pais.Trim();
+                    return (pais, v.Departamento ?? "", v.Ciudad ?? "");
+                }
             }
             catch (JsonException) { /* valor viejo o corrupto: cae a vacio */ }
         }
-        return ("", "");
+        return (GeoPaises.Colombia, "", "");
     }
 
     private sealed record GeoValue(string? Pais, string? Departamento, string? Ciudad);

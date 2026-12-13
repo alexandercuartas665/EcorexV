@@ -3004,6 +3004,7 @@ html.dark .ws-tenant .btn-outline-secondary { background: var(--surface); color:
 
 /* Campo geografico (FormControlType.Geografia): 3 selects encadenados Pais/Depto/Ciudad. */
 .dfr-geo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.dfr-geo--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .dfr-geo-col { display: flex; flex-direction: column; gap: 4px; }
 .dfr-geo-lbl { font-size: 11px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: .03em; }
 .dfr-geo-sel { padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; font-size: 13.5px; }

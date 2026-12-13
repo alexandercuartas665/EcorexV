@@ -2,6 +2,18 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-12 - ECOREX.desarrollo: orden en cascada de las tarjetas por columna, por usuario v0.16.486
+
+- **Hecho**: menu "..." de la columna del tablero: "Ordenar tarjetas" (hasta 3 criterios encadenados: fecha limite,
+  prioridad, llegada a la columna, creacion, inicio, numero, titulo/cliente, encargado, progreso; asc/desc), "Aplicar a
+  todas" y "Quitar orden (volver al manual)". Icono en la cabecera de la columna ordenada con el detalle. Solo vista:
+  se guarda por usuario en UserTablePreference (clave tablero-orden:{board}), sin migracion; no toca el orden manual de
+  los demas. Vacios al final; empates conservan el orden manual. Logica pura en BoardColumnSort (Application).
+- **Pruebas**: build OK; Application BoardColumnSortTests 6/6; vista previa 5234 tablero SOPORTE Y DESARROLLO (BITCODE):
+  numero desc, persiste al recargar, cascada Prioridad desc + Numero asc aplicada a las 5 columnas, quitar orden en una
+  columna la devuelve al manual; 0 errores en logs; preferencia de prueba borrada.
+- **Siguiente**: deploy con OK del usuario.
+
 ## 2026-12-12 - ECOREX.desarrollo: Geografia sugiere ciudades de otros paises (ADR-0243, pedido de formularios_sol) v0.16.485
 
 - **Hecho**: Ciudad gana Pais (migracion dual CiudadPaisMundo, default Colombia, indice (Pais, Nombre)). CSV embebido

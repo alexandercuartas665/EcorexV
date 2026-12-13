@@ -115,7 +115,7 @@ public static class ConciliacionRuleFields
         new("retefuente", "Retefuente", RuleFieldType.Number, false),
         new("ica", "ReteICA", RuleFieldType.Number, false),
         new("total", "Total factura", RuleFieldType.Number, false),
-        new("plataforma", "En Newton (plataforma)", RuleFieldType.Bool, true),
+        new("plataforma", "En el proveedor integrador (plataforma)", RuleFieldType.Bool, true),
         new("aprobada", "Factura aprobada", RuleFieldType.Bool, true),
         new("aprobada_manual", "Aprobacion manual (candado)", RuleFieldType.Bool, false),
         new("ev30", "Evento 30 (acuse)", RuleFieldType.Bool, false),

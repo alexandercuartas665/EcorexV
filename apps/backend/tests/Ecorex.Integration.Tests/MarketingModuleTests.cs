@@ -210,6 +210,69 @@ public abstract class MarketingModuleTestsBase
     }
 
     [Fact]
+    public async Task Programar_PiezaYaPublicada_SalePorOtraRed()
+    {
+        var t = await SeedTenantAsync("Marketing Otra Red");
+        var user = await SeedUserAsync(t, "dina");
+        var evo = await SeedLineAsync(t, WhatsAppProvider.Evolution);
+        var fake = new FakePublisher { Next = req => new MarketingPublishResult(true, 1, new[] { "ext" }, null) };
+
+        async Task<MarketingPostStatus> PublicarAsync(Guid postId, DateTimeOffset cuando)
+        {
+            await using (var ctx = _fixture.CreateContext(t))
+            {
+                await new MarketingPublishService(ctx, new TestTenantContext(t), new[] { fake }, new FixedClock(cuando))
+                    .PublishDueForTenantAsync(cuando);
+            }
+            await using var lectura = _fixture.CreateContext(t);
+            return (await lectura.MarketingPosts.AsNoTracking().SingleAsync(x => x.Id == postId)).Status;
+        }
+
+        async Task<Guid> ProgramarAsync(Guid postId)
+        {
+            await using var ctx = _fixture.CreateContext(t);
+            var r = await Svc(ctx, t, user, new MemFiles(), Ahora)
+                .ProgramarAsync(new ProgramarPublicacionRequest(postId, MarketingChannel.WhatsAppEstado, evo, null, null));
+            Assert.True(r.Ok, r.Error);
+            Assert.Equal(MarketingPostStatus.Programado, (await ctx.MarketingPosts.SingleAsync(x => x.Id == postId)).Status);
+            return r.Id!.Value;
+        }
+
+        Guid pieza, aMano, archivada;
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var svc = Svc(ctx, t, user, new MemFiles(), Ahora);
+            async Task<Guid> Nueva(string titulo) => (await svc.GuardarPiezaAsync(new GuardarPiezaRequest(null, null, titulo, "Hola",
+                null, null, null, null, null, null, Array.Empty<Guid>(), MarketingPostStatus.Listo))).Id!.Value;
+            pieza = await Nueva("Por dos redes");
+            aMano = await Nueva("Marcada a mano");
+            archivada = await Nueva("Archivada");
+            Assert.True((await svc.MarcarPublicadaAsync(aMano, null)).Ok);
+            var d = (await svc.DetalleAsync(archivada))!;
+            Assert.True((await svc.MoverAsync(archivada, MarketingPostStatus.Archivado, d.Version)).Ok);
+            // Archivada: no se programa.
+            Assert.False((await svc.ProgramarAsync(new ProgramarPublicacionRequest(archivada, MarketingChannel.WhatsAppEstado, evo, null, null))).Ok);
+        }
+
+        // Sale una vez, queda Publicado y se deja programar otra vez hasta volver a Publicado.
+        await ProgramarAsync(pieza);
+        Assert.Equal(MarketingPostStatus.Publicado, await PublicarAsync(pieza, Ahora));
+        await ProgramarAsync(pieza);
+        Assert.Equal(MarketingPostStatus.Publicado, await PublicarAsync(pieza, Ahora.AddMinutes(1)));
+        Assert.Equal(2, fake.Requests.Count);
+
+        // Cancelar la segunda red deja la pieza en Publicado, haya salido por la cola o marcada a mano.
+        foreach (var id in new[] { pieza, aMano })
+        {
+            var pubId = await ProgramarAsync(id);
+            await using var ctx = _fixture.CreateContext(t);
+            var svc = Svc(ctx, t, user, new MemFiles(), Ahora);
+            Assert.True((await svc.CancelarPublicacionAsync(pubId)).Ok);
+            Assert.Equal(MarketingPostStatus.Publicado, (await svc.DetalleAsync(id))!.Status);
+        }
+    }
+
+    [Fact]
     public async Task Cola_PublicacionColgada_PasaAFallida()
     {
         var t = await SeedTenantAsync("Marketing Colgada");

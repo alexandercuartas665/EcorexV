@@ -1,0 +1,201 @@
+@* Modelo propio (ola 7, ADR-0239): lo que aprendi&oacute; con todos los art&iacute;culos de la empresa y si le gana a los dem&aacute;s. *@
+@using System.Text
+@using Ecorex.Application.Pronosticos
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+
+<div class="sala">
+    <section class="sala-top en-top">
+        <span class="copa" style="--c:var(--m-prop)">@MttoSvg.I("sparkles", 22)</span>
+        <div class="sala-t"><h3>@Titulo</h3><p>@Sub</p></div>
+        <span class="cd-spacer"></span>
+        <div class="seg">
+            @foreach (var (v, t, d) in Modos)
+            {
+                <button type="button" class="@(Modo == v ? "on" : "")" title="@d" disabled="@(!PuedeEditar || _ocupado)" @onclick="() => CambiarAsync(v)">@t</button>
+            }
+        </div>
+        @if (PuedeEditar && Modo != PronosticoPropioModo.Apagado)
+        {
+            <button type="button" class="mt-btn mt-btn-primary mt-btn-sm" disabled="@Modelo.Calculando" @onclick="OnCalcular">@MttoSvg.I("repeat")@(Modelo.Calculando ? "Calculando" : "Entrenar de nuevo")</button>
+        }
+    </section>
+
+    @if (_aviso is not null) { <div class="note mal">@MttoSvg.I("alert")<span>@_aviso</span></div> }
+    @if (P is { } pr && pr.Modo != Modo && Modo != PronosticoPropioModo.Apagado)
+    {
+        <div class="note avis">@MttoSvg.I("alert")<span>Cambiaste a "@Nombre(Modo)". Lo que ves es del &uacute;ltimo c&aacute;lculo; el cambio cuenta desde el pr&oacute;ximo.</span></div>
+    }
+
+    @if (P is { NoAlcanza: null } p && Modo != PronosticoPropioModo.Apagado)
+    {
+        <div class="sala-g">
+            <section class="caja-s">
+                <div class="cs-h"><h4>C&oacute;mo aprende</h4><span class="muted">Error en un examen con meses que no estudi&oacute;</span></div>
+                @((MarkupString)Curva(p))
+                <div class="bosque">
+                    @for (var i = 0; i < p.Curva.Length - 1; i++)
+                    {
+                        <i class="@(i < p.Rondas ? "si" : "")">@((MarkupString)Pino)</i>
+                    }
+                </div>
+                <div class="pie-g">@Bosque(p)</div>
+            </section>
+            <section class="caja-s">
+                <div class="cs-h"><h4>En qu&eacute; se fija</h4><span class="muted">Lo que m&aacute;s pesa en sus correcciones</span></div>
+                @if (p.Rondas == 0) { <p class="muted">No encontr&oacute; ninguna se&ntilde;al que sirviera para corregir.</p> }
+                else { <PronosticoBarras Barras="@p.Importancia.Where(x => x.Peso >= 0.5).Take(8).Select(x => new PronosticoBarras.Barra(x.Nombre, x.Peso, x.Peso.ToString("0", PronosticoFmt.Co) + "%", "var(--m-prop)")).ToList()" /> }
+            </section>
+        </div>
+
+        <div class="sala-g">
+            <section class="caja-s">
+                <div class="cs-h"><h4>&iquest;Le gana a los dem&aacute;s?</h4><span class="muted">Errores de cada 100, a ciegas</span></div>
+                @if (Veredicto(p) is { } v)
+                {
+                    <div class="en-v @(v.Gana ? "si" : "")"><b>@(v.Gana ? "S\u00ed, en el conjunto" : "Todav\u00eda no, en el conjunto")</b><span>@v.Texto</span></div>
+                }
+                <PronosticoBarras Barras="@Tabla().Select(c => new PronosticoBarras.Barra(ModeloFmt.Corto(c.Id), c.Error ?? 0, (c.Error ?? 0).ToString("0.0", PronosticoFmt.Co), ModeloFmt.Color(c.Id))).ToList()" />
+            </section>
+            <section class="caja-s">
+                <div class="cs-h"><h4>D&oacute;nde acierta m&aacute;s</h4><span class="muted">Mejor que todos en @PronosticoFmt.N(p.Gana) de @PronosticoFmt.N(p.Comparados) art&iacute;culos</span></div>
+                @if (p.Donde.Count == 0) { <p class="muted">Por ahora, en ninguno.</p> }
+                else
+                {
+                    <div class="en-l">
+                        @foreach (var x in p.Donde)
+                        {
+                            <button type="button" @key="x.Articulo" @onclick="() => OnArticulo.InvokeAsync(x.Articulo)"><span><b>@x.Articulo</b><small>Le sigue @ModeloFmt.Corto(x.Sigue), con @x.ErrorSigue.ToString("0.0", PronosticoFmt.Co)</small></span><b class="en-e">@x.Error.ToString("0.0", PronosticoFmt.Co)</b></button>
+                        }
+                    </div>
+                }
+            </section>
+        </div>
+
+        <section class="caja-s en-r">
+            <span>Se vuelve a entrenar en cada c&aacute;lculo, con los @PronosticoFmt.N(PronosticoPropio.MaximoArticulos) art&iacute;culos que m&aacute;s venden.</span>
+            <span class="muted">@(p.Articulos < PronosticoPropio.PocosArticulos ? $"Con menos de {PronosticoPropio.PocosArticulos} art\u00edculos lo normal es que todav\u00eda no gane." : "Mejora a medida que entran m\u00e1s datos.")</span>
+            <span class="cd-spacer"></span>
+            <span class="chip">@MttoSvg.I("lock", 13)Solo aprende con datos de esta empresa</span>
+        </section>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PronosticoRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public PronosticoModeloDto Modelo { get; set; } = default!;
+    [Parameter] public bool PuedeEditar { get; set; }
+    [Parameter] public EventCallback OnCalcular { get; set; }
+    [Parameter] public EventCallback<string> OnArticulo { get; set; }
+    /// <summary>Se cambi&#243; el modo: la p&#225;gina vuelve a leer el modelo.</summary>
+    [Parameter] public EventCallback OnCambio { get; set; }
+
+    private static readonly (PronosticoPropioModo V, string T, string D)[] Modos =
+    [
+        (PronosticoPropioModo.Compite, "Compite", "Se usa donde acierta m\u00e1s que lo que hab\u00eda"),
+        (PronosticoPropioModo.Observa, "Solo observa", "Se calcula y se compara, pero no se usa"),
+        (PronosticoPropioModo.Apagado, "Apagado", "No se entrena")
+    ];
+    private const string Pino = "<svg viewBox=\"0 0 12 16\"><path d=\"M6 1 1.5 7.4h2L1 11.8h4.3V15h1.4v-3.2H11L8.5 7.4h2z\"/></svg>";
+
+    private IReadOnlyList<PronosticoCarril> _carriles = [];
+    private Guid? _leida;
+    private string? _aviso;
+    private bool _ocupado;
+
+    private PronosticoPropioModo Modo => Modelo.Opciones.Propio;
+    private PronosticoPropioResumen? P => Modelo.Vigente?.Resumen?.Propio;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Modelo.Vigente is not { } v || v.Id == _leida) { return; }
+        _leida = v.Id;
+        var x = await Runner.En<IPronosticoService, (PronosticoCorridaDto Corrida, IReadOnlyList<PronosticoRenglon> Bitacora, PronosticoAvance? Avance)?>(s => s.CorridaAsync(v.Id));
+        _carriles = x?.Avance?.Carriles ?? [];
+    }
+
+    private static string Nombre(PronosticoPropioModo m) => Modos.First(x => x.V == m).T;
+
+    private string Titulo => Modo == PronosticoPropioModo.Apagado ? "El modelo propio est\u00e1 apagado"
+        : P is null ? "Todav\u00eda no se ha entrenado"
+        : P.NoAlcanza is not null ? "Hay muy poca historia para entrenar"
+        : $"Aprendi\u00f3 de {PronosticoFmt.N(P.Articulos)} art\u00edculos con {PronosticoFmt.N(P.Meses)} meses de historia en total";
+
+    private string Sub => Modo == PronosticoPropioModo.Apagado ? "No se entrena ni se compara con los dem\u00e1s m\u00e9todos."
+        : P is null ? "Se entrena con todos los art\u00edculos en el pr\u00f3ximo c\u00e1lculo."
+        : P.NoAlcanza is { } no ? no + "."
+        : $"Revis\u00f3 {PronosticoFmt.N(P.Ejemplos)} ejemplos. Los {Modelo.Oculto} meses escondidos nunca los vio.";
+
+    private static string Bosque(PronosticoPropioResumen p)
+    {
+        var n = p.Curva.Length - 1;
+        return p.Rondas == 0 ? $"Prob\u00f3 {n} rondas y ninguna mejor\u00f3: qued\u00f3 igual al promedio de los m\u00e9todos."
+            : p.Rondas == n ? $"Cada \u00e1rbol es una ronda de correcci\u00f3n. Las {n} sirvieron."
+            : $"Cada \u00e1rbol es una ronda de correcci\u00f3n. Sirvieron {p.Rondas}; despu\u00e9s empezaba a memorizar.";
+    }
+
+    /// <summary>Los que se midieron en por lo menos la mitad de los art&#237;culos, del mejor al peor: 8 y el propio.</summary>
+    private List<PronosticoCarril> Tabla()
+    {
+        var total = Math.Max(1, P?.Total ?? 0);
+        return _carriles.Where(c => c.Error is not null && c.Aplica >= total * 0.5).OrderBy(c => c.Error).Where((c, i) => i < 8 || c.Id == PronosticoPropio.Id).ToList();
+    }
+
+    private (bool Gana, string Texto)? Veredicto(PronosticoPropioResumen p)
+    {
+        var t = Tabla();
+        if (t.FirstOrDefault(c => c.Id == PronosticoPropio.Id) is not { Error: { } yo } || t.FirstOrDefault(c => c.Id != PronosticoPropio.Id) is not { Error: { } otro } o) { return null; }
+        var gana = yo < otro - 0.05;
+        var uso = p.Modo == PronosticoPropioModo.Observa ? "Est\u00e1 en observaci\u00f3n: no se usa en ninguno."
+            : p.Usa > 0 ? $"Se usa solo en {(p.Usa == 1 ? "el art\u00edculo donde" : $"los {PronosticoFmt.N(p.Usa)} art\u00edculos donde")} acierta m\u00e1s que lo que hab\u00eda."
+            : "No se usa en ninguno.";
+        return (gana, $"Falla {yo.ToString("0.0", PronosticoFmt.Co)} de cada 100{(gana ? "; el que le sigue, " : "; el mejor, ")}{ModeloFmt.Corto(o.Id)}, {otro.ToString("0.0", PronosticoFmt.Co)}. {uso}");
+    }
+
+    private async Task CambiarAsync(PronosticoPropioModo modo)
+    {
+        if (modo == Modo || _ocupado) { return; }
+        _ocupado = true;
+        _aviso = null;
+        try
+        {
+            var r = await Runner.En<IPronosticoService, PronosticoRespuesta>(s => s.PropioAsync(Modelo.Id, modo));
+            if (!r.Ok) { _aviso = r.Mensaje; return; }
+            await OnCambio.InvokeAsync();
+        }
+        finally { _ocupado = false; }
+    }
+
+    /// <summary>La curva de aprendizaje: el error del examen ronda por ronda, contra el promedio del que parte.</summary>
+    private static string Curva(PronosticoPropioResumen p)
+    {
+        const double W = 640, H = 236, L = 46, R = 14, T = 16, B = 34;
+        var vs = p.Curva;
+        var n = Math.Max(1, vs.Length - 1);
+        double mx = vs.Max(), mn = vs.Min(), al = Math.Max(0.6, (mx - mn) * 0.2);
+        mx += al;
+        mn = Math.Max(0, mn - al);
+        double X(int i) => L + i / (double)n * (W - L - R);
+        double Y(double v) => T + (mx - v) / (mx - mn) * (H - T - B);
+        string F(double v) => ModeloFmt.D(Math.Round(v, 1));
+        var s = new StringBuilder($"<svg class=\"gr\" viewBox=\"0 0 {W} {H}\" width=\"100%\" role=\"img\" aria-label=\"Curva de aprendizaje\">");
+        for (var i = 0; i <= 3; i++)
+        {
+            var v = mn + (mx - mn) * i / 3;
+            s.Append($"<line x1=\"{L}\" x2=\"{W - R}\" y1=\"{F(Y(v))}\" y2=\"{F(Y(v))}\" class=\"gl\"/><text x=\"{L - 8}\" y=\"{F(Y(v) + 4)}\" class=\"ax\" text-anchor=\"end\">{v.ToString("0.#", PronosticoFmt.Co)}%</text>");
+        }
+        for (var i = 0; i <= n; i += 20) { s.Append($"<text x=\"{F(X(i))}\" y=\"{H - 18}\" class=\"ax\" text-anchor=\"middle\">{i}</text>"); }
+        s.Append($"<text x=\"{F((L + W - R) / 2)}\" y=\"{H - 3}\" class=\"ax\" text-anchor=\"middle\">rondas</text>");
+        s.Append($"<line x1=\"{L}\" x2=\"{W - R}\" y1=\"{F(Y(vs[0]))}\" y2=\"{F(Y(vs[0]))}\" stroke=\"var(--ink-3)\" stroke-dasharray=\"3 5\" stroke-width=\"1.6\"/><text x=\"{W - R}\" y=\"{F(Y(vs[0]) - 6)}\" class=\"ax\" text-anchor=\"end\">promedio de los m\u00e9todos</text>");
+        s.Append("<path d=\"");
+        for (var i = 0; i < vs.Length; i++) { s.Append(i == 0 ? "M" : "L").Append(F(X(i))).Append(' ').Append(F(Y(vs[i]))); }
+        s.Append("\" fill=\"none\" style=\"stroke:var(--m-prop)\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>");
+        var k = p.Rondas;
+        if (k > 0 && k < n)
+        {
+            var dcha = k > n * 0.7;
+            s.Append($"<line x1=\"{F(X(k))}\" x2=\"{F(X(k))}\" y1=\"{T}\" y2=\"{H - B}\" class=\"hair\"/><text x=\"{F(X(k) + (dcha ? -8 : 8))}\" y=\"{H - B - 8}\" class=\"ax fuerte\" text-anchor=\"{(dcha ? "end" : "start")}\">aqu\u00ed para</text>");
+        }
+        s.Append($"<circle cx=\"{F(X(k))}\" cy=\"{F(Y(vs[Math.Min(k, vs.Length - 1)]))}\" r=\"5\" style=\"fill:var(--m-prop);stroke:var(--surface)\" stroke-width=\"2\"/></svg>");
+        return s.ToString();
+    }
+}

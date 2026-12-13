@@ -90,6 +90,49 @@ public abstract class DynamicFormsTestsBase
         Assert.Equal(FormResponseStatus.Submitted, second.Value.Status);
     }
 
+    // ---- Secciones editables en la vista movil: se cambian aunque el formulario este Enviado ----
+
+    [Fact]
+    public async Task MobileSections_EditSubmittedForm_OnlyFlaggedSection_StaysSubmitted()
+    {
+        var seed = await SeedTenantAsync("Forms Movil");
+        await using var ctx = _fixture.CreateContext(seed.TenantId);
+        var definitions = BuildDefinitionService(ctx, seed);
+        var responses = BuildResponseService(ctx, seed);
+        var definition = await BuildDemoDefinitionAsync(definitions);
+
+        var draft = await responses.GetOrCreateDraftAsync(definition.Id, "REF-MOVIL");
+        var id = draft.Value!.Id;
+        Assert.True((await responses.SaveAsync(id, ValidDocument(), submit: true, seed.TenantUserId)).IsOk);
+
+        var cambios = new Dictionary<string, FormFieldValue>(ValidDocument())
+        {
+            ["nombre"] = new("Otro nombre", "Text"),     // seccion "Datos": no marcada
+            ["cantidad"] = new("40", "Number")           // seccion "Detalle": se marcara
+        };
+
+        // Sin secciones marcadas no se puede guardar desde el movil.
+        Assert.Equal(FormServiceStatus.Invalid, (await responses.SaveMobileSectionsAsync(id, cambios, seed.TenantUserId)).Status);
+
+        var detalle = definition.Containers.Single(c => c.Name == "Detalle");
+        var marcado = await definitions.UpdateContainerAsync(detalle.Id, new SaveFormContainerRequest(
+            detalle.Name, detalle.ContainerType, detalle.ParentId, EditableOnMobile: true));
+        Assert.True(marcado.IsOk, marcado.Error);
+        Assert.True(marcado.Value!.EditableOnMobile);
+
+        var saved = await responses.SaveMobileSectionsAsync(id, cambios, seed.TenantUserId);
+        Assert.True(saved.IsOk, saved.Error);
+        var read = await responses.GetAsync(id);
+        Assert.Equal(FormResponseStatus.Submitted, read!.Status);      // sigue Enviado
+        Assert.Equal("40", read.Data["cantidad"].Value);               // la seccion marcada cambia
+        Assert.Equal("Cliente Alfa SAS", read.Data["nombre"].Value);   // lo demas no se toca
+        Assert.True(await ctx.FormResponseAudits.AnyAsync(a => a.FormResponseId == id
+            && a.Note == "edicion desde el tablero movil (secciones editables)"));
+
+        // El guardado normal sigue bloqueado para un formulario enviado.
+        Assert.Equal(FormServiceStatus.Invalid, (await responses.SaveAsync(id, cambios, submit: false, seed.TenantUserId)).Status);
+    }
+
     // ---- (2) Validacion servidor en el submit ----
 
     // ---- Renombrar el nombre interno con cascada (simulacion sin efecto + aplicar) ----
@@ -629,7 +672,7 @@ public abstract class DynamicFormsTestsBase
 
         // Contenedor Row con Width y Tabs con TabsJson: round-trip completo.
         var row = await definitions.AddContainerAsync(definition.Id, new SaveFormContainerRequest(
-            "Datos del cliente", FormContainerType.Row, Width: 12));
+            "Datos del cliente", FormContainerType.Row, Width: 12, StyleJson: """{"padding":16,"bg":"#F8FAFC","x":"y"}"""));
         Assert.True(row.IsOk, row.Error);
         var tabs = await definitions.AddContainerAsync(definition.Id, new SaveFormContainerRequest(
             "Pestanas", FormContainerType.Tabs, TabsJson: """["General","Detalle"]""", IsHidden: true));
@@ -639,6 +682,9 @@ public abstract class DynamicFormsTestsBase
         var rowDto = detail!.Containers.Single(c => c.Id == row.Value!.Id);
         Assert.Equal(FormContainerType.Row, rowDto.ContainerType);
         Assert.Equal(12, rowDto.Width);
+        // Diseno del contenedor: se guarda saneado.
+        Assert.Equal(new FormContainerStyle { Padding = 16, Bg = "#f8fafc" }, FormContainerStyle.Parse(rowDto.StyleJson));
+        Assert.DoesNotContain("\"x\"", rowDto.StyleJson);
         var tabsDto = detail.Containers.Single(c => c.Id == tabs.Value!.Id);
         Assert.Equal(FormContainerType.Tabs, tabsDto.ContainerType);
         // jsonb (PG) normaliza el formato del JSON: comparar el contenido parseado.
@@ -718,6 +764,10 @@ public abstract class DynamicFormsTestsBase
             null, "total", "Total", FormControlType.Number, Format: "currency",
             CalcExpression: "{a}+{b}"))).IsOk);
 
+        // Seccion con diseno propio (fondo y relleno).
+        Assert.True((await definitions.AddContainerAsync(srcId, new SaveFormContainerRequest(
+            "Con diseno", FormContainerType.Section, StyleJson: """{"padding":16,"bg":"#f8fafc"}"""))).IsOk);
+
         // Export -> Import crea un formulario NUEVO, igual que "traer de la galeria".
         var export = await definitions.ExportAsync(srcId);
         Assert.True(export.IsOk, export.Error);
@@ -736,6 +786,9 @@ public abstract class DynamicFormsTestsBase
         Assert.Equal(
             new[] { "Borrador", "Enviado", "Aprobado" },
             System.Text.Json.JsonSerializer.Deserialize<List<string>>(detail.StatusLadderJson!));
+
+        Assert.Equal(new FormContainerStyle { Padding = 16, Bg = "#f8fafc" },
+            FormContainerStyle.Parse(Assert.Single(detail.Containers).StyleJson));
 
         // El contenido (pregunta con calc/format) tambien se trajo.
         var total = detail.Questions.Single(q => q.FieldCode == "total");

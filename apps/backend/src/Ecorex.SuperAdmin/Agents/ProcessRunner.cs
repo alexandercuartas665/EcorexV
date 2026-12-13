@@ -436,7 +436,7 @@ public sealed class ProcessRunner(
             return new(false, correlationId, $"No se pudo refrescar la tabla derivada: {ex.Message}");
         }
 
-        await runLog.CloseAsync(correlationId, outcome.Success, outcome.Inserted, outcome.Updated, outcome.Deleted, outcome.Error, ct);
+        await runLog.CloseAsync(correlationId, outcome.Success, outcome.Inserted, outcome.Updated, outcome.Deleted, outcome.Error ?? outcome.Aviso, ct);
 
         var tracked = await db.ImportProcesses.FirstOrDefaultAsync(p => p.Id == process.Id, ct);
         if (tracked is not null)
@@ -447,7 +447,7 @@ public sealed class ProcessRunner(
         }
 
         var msg = outcome.Success
-            ? $"Derivada refrescada: {outcome.Inserted} nueva(s), {outcome.Updated} actualizada(s), {outcome.Deleted} borrada(s)."
+            ? $"Derivada refrescada: {outcome.Inserted} nueva(s), {outcome.Updated} actualizada(s), {outcome.Deleted} borrada(s). {outcome.Aviso}".TrimEnd()
             : (outcome.Error ?? "El refresco no trajo resultados.");
         return new(outcome.Success, correlationId, msg);
     }

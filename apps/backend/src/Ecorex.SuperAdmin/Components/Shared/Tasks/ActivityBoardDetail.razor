@@ -181,13 +181,13 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
             </button>
             <div class="ab-tabs-right">
-                @* Buscador COMPACTO que crece al enfocar (por ID, titulo, descripcion, solicitante). Aplica
+                @* Buscador COMPACTO que crece al enfocar (por ID, tarea de origen, titulo, descripcion, solicitante). Aplica
                    al confirmar (Enter) o al salir del campo; visible en todas las vistas. *@
                 <div class="ab-search-wrap @(string.IsNullOrWhiteSpace(_fSearch) ? "" : "has-val")">
                     <svg class="ab-search-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-                    <input type="search" class="ab-search" placeholder="Buscar tarea..."
+                    <input type="search" class="ab-search" placeholder="Buscar tarea u origen..."
                            value="@_fSearch" @onchange="OnSearchChangedAsync"
-                           title="Busca por ID, titulo, descripcion o solicitante" />
+                           title="Busca por numero de la tarea o de su tarea de origen (con o sin la T y los ceros), titulo, descripcion o solicitante" />
                     @if (!string.IsNullOrWhiteSpace(_fSearch))
                     {
                         <button type="button" class="ab-search-clear" title="Limpiar busqueda" @onclick="ClearSearchAsync">&times;</button>

@@ -182,6 +182,16 @@ public sealed record ActivityCardDto(
     // Concepto de cierre (p.ej. "NEGOCIO GANADO") cuando la tarjeta esta en una columna de cierre; null si no.
     string? CloseReason = null);
 
+/// <summary>Tarea de la que nacio otra (por flujo, regla o subtarea).</summary>
+public sealed record ActivityOriginDto(Guid Id, string Number, string Title, string? BoardName,
+    // Quien la cargo (usuario creador; null si la creo el sistema) y cuando, en la zona horaria del tenant.
+    string? CreatedByName = null, DateTimeOffset? CreatedAt = null);
+
+/// <summary>Contexto de una tarjeta para el lector movil: cliente (o el de su origen), concepto y tareas de origen.</summary>
+public sealed record ActivityCardContextDto(
+    string? Client, string? ClientDocument, string? ClientPhone, string? Concept,
+    IReadOnlyList<ActivityOriginDto> Origins);
+
 public sealed record ActivityBoardColumnDto(
     Guid Id, string Name, string? Color, int SortOrder, bool IsDone,
     IReadOnlyList<ActivityCardDto> Cards);

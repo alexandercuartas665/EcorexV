@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual simulado - Pron&#243;sticos | ECOREX</title>
+<link rel="stylesheet" href="css/manual.css">
+</head>
+<body>
+<!-- SIMULACION. Generado con herramientas/armar.mjs; las capturas son la maqueta congelada, no una aplicacion. -->
+<div class="aviso" role="note">SIMULACI&#211;N - m&#243;dulo en dise&#241;o, no construido. Las pantallas son una maqueta</div>
+<div class="layout">
+<nav class="nav" aria-label="&#205;ndice del manual">
+  <div class="nav-brand"><span class="logo">P</span><span>Pron&#243;sticos<small>Manual simulado &middot; ECOREX</small></span></div>
+  <input id="q" class="nav-search" type="search" placeholder="Buscar en los casos..." aria-label="Buscar en los casos">
+  <div class="nav-filters" role="group" aria-label="Filtrar por perfil"><button type="button" class="on" data-perfil="">Todos</button><button type="button" data-perfil="configuracion">Configuraci&#243;n</button><button type="button" data-perfil="operacion">Operaci&#243;n</button><button type="button" data-perfil="consulta">Consulta</button></div>
+  <div class="nav-filters" role="group" aria-label="Filtrar por ola"><button type="button" class="on" data-ola="">Todas las olas</button><button type="button" data-ola="1" title="Ola 1: Hist&#243;rico de gran volumen">1</button><button type="button" data-ola="2" title="Ola 2: Res&#250;menes y calidad de los datos">2</button><button type="button" data-ola="3" title="Ola 3: Crear un modelo y calcularlo">3</button><button type="button" data-ola="4" title="Ola 4: Simulaci&#243;n a ciegas y sala de c&#225;lculo">4</button><button type="button" data-ola="5" title="Ola 5: Inventarios completo">5</button><button type="button" data-ola="6" title="Ola 6: Presupuesto, redes, producci&#243;n y otros inventarios">6</button><button type="button" data-ola="7" title="Ola 7: Escenarios, modelo propio, IA y cartera">7</button></div>
+  <p class="nav-cuenta" id="cuenta" aria-live="polite"></p>
+  <a class="nav-sim" href="simulador.html">&#9654; Simulador de historias de usuario</a>
+  <h4>Empezar</h4>
+  <a href="#inicio"><span class="n">&middot;</span>Qu&#233; es el m&#243;dulo</a>
+  <a href="#conceptos"><span class="n">&middot;</span>Conceptos clave</a>
+  <a href="#pantalla"><span class="n">&middot;</span>Recorrido de la pantalla</a>
+  <a href="#configuracion"><span class="n">&middot;</span>Configuraci&#243;n inicial</a>
+  <h4 data-sec="seccion-a">A. Hist&#243;rico de gran volumen</h4>
+  <a href="#cu-01"><span class="n">01</span>Crear un Hist&#243;rico</a>
+  <a href="#cu-02"><span class="n">02</span>Cargar cinco a&#241;os</a>
+  <a href="#cu-03"><span class="n">03</span>Aviso de que no cabe</a>
+  <a href="#cu-04"><span class="n">04</span>Programar la carga</a>
+  <a href="#cu-05"><span class="n">05</span>Corregir un periodo</a>
+  <h4 data-sec="seccion-b">B. Res&#250;menes y calidad de los datos</h4>
+  <a href="#cu-06"><span class="n">06</span>Ver los res&#250;menes</a>
+  <a href="#cu-07"><span class="n">07</span>Confirmar un mes en cero</a>
+  <a href="#cu-08"><span class="n">08</span>Existencias y en camino</a>
+  <a href="#cu-09"><span class="n">09</span>Aviso de dato viejo</a>
+  <h4 data-sec="seccion-c">C. Crear un modelo y calcularlo</h4>
+  <a href="#cu-10"><span class="n">10</span>Ver los modelos</a>
+  <a href="#cu-11"><span class="n">11</span>Crear un modelo</a>
+  <a href="#cu-12"><span class="n">12</span>Elegir los m&#233;todos</a>
+  <a href="#cu-13"><span class="n">13</span>Calcular en segundo plano</a>
+  <a href="#cu-14"><span class="n">14</span>Un c&#225;lculo que fall&#243;</a>
+  <a href="#cu-15"><span class="n">15</span>Programar el c&#225;lculo</a>
+  <a href="#cu-16"><span class="n">16</span>Acomodar la tabla</a>
+  <a href="#cu-17"><span class="n">17</span>Campo calculado</a>
+  <h4 data-sec="seccion-d">D. Simulaci&#243;n a ciegas y sala de c&#225;lculo</h4>
+  <a href="#cu-18"><span class="n">18</span>Simular a ciegas</a>
+  <a href="#cu-19"><span class="n">19</span>Arrastrar la cortina</a>
+  <a href="#cu-20"><span class="n">20</span>Comparar los m&#233;todos</a>
+  <a href="#cu-21"><span class="n">21</span>Sala de c&#225;lculo</a>
+  <a href="#cu-22"><span class="n">22</span>Mezcla o uno solo</a>
+  <h4 data-sec="seccion-e">E. Inventarios completo</h4>
+  <a href="#cu-23"><span class="n">23</span>Qu&#233; comprar hoy</a>
+  <a href="#cu-24"><span class="n">24</span>De d&#243;nde sale</a>
+  <a href="#cu-25"><span class="n">25</span>Importancia</a>
+  <a href="#cu-26"><span class="n">26</span>Pr&#243;xima venta</a>
+  <a href="#cu-27"><span class="n">27</span>Aprobar la compra</a>
+  <a href="#cu-28"><span class="n">28</span>Predicho y vendido</a>
+  <a href="#cu-29"><span class="n">29</span>Probar con el a&#241;o pasado</a>
+  <h4 data-sec="seccion-f">F. Otras &#225;reas</h4>
+  <a href="#cu-30"><span class="n">30</span>Presupuesto</a>
+  <a href="#cu-31"><span class="n">31</span>Redes sociales</a>
+  <a href="#cu-32"><span class="n">32</span>Producci&#243;n</a>
+  <a href="#cu-33"><span class="n">33</span>Ropa por tallas</a>
+  <a href="#cu-34"><span class="n">34</span>Ferreter&#237;a por empaque</a>
+  <a href="#cu-35"><span class="n">35</span>Medicamentos</a>
+  <h4 data-sec="seccion-g">G. Escenarios, modelo propio, IA y cartera</h4>
+  <a href="#cu-36"><span class="n">36</span>Qu&#233; pasa si</a>
+  <a href="#cu-37"><span class="n">37</span>Modelo propio</a>
+  <a href="#cu-38"><span class="n">38</span>Armar con la IA</a>
+  <a href="#cu-39"><span class="n">39</span>Cartera</a>
+  <h4>Cierre</h4>
+  <a href="#matriz"><span class="n">&middot;</span>Matriz de casos</a>
+  <a href="#vacios"><span class="n">&middot;</span>Lo que falta definir</a>
+</nav>
+
+<main class="main">
+<section class="block" id="inicio" style="margin-top:0">
+  <div class="hero">
+    <div class="eyebrow">ECOREX &middot; Sistema de Tareas &middot; M&#243;dulo Pron&#243;sticos</div>
+    <h1>Manual de usuario simulado: Pron&#243;sticos</h1>
+    <p>El m&#243;dulo mira lo que pas&#243; en los &#250;ltimos a&#241;os y calcula lo que podr&#237;a venir: cu&#225;nto se va a vender, qu&#233; comprar, cu&#225;nto y cu&#225;ndo. Prueba varios m&#233;todos, muestra cu&#225;l se equivoc&#243; menos y deja que una persona decida.</p>
+    <p><b>Este m&#243;dulo no est&#225; construido.</b> Las pantallas son una maqueta y todos los datos son inventados. El manual muestra c&#243;mo funcionar&#237;a, para revisarlo antes de desarrollarlo.</p>
+    <p>Los n&#250;meros rojos <span class="m">1</span> se&#241;alan los controles de cada paso. Pase el cursor por la leyenda para resaltarlos y pulse una pantalla para verla en grande.</p>
+    <div class="stats">
+      <div class="stat"><b>39</b><span>casos de uso simulados</span></div>
+      <div class="stat ok"><b>21</b><span>MAQUETA: la pantalla ya exist&#237;a</span></div>
+      <div class="stat azul"><b>18</b><span>AMPLIADA: se agreg&#243; la pantalla</span></div>
+      <div class="stat bad"><b>0</b><span>SOLO TEXTO: sin pantalla</span></div>
+    </div>
+  </div>
+  <h3 class="sub">Qu&#233; se gana en cada ola</h3>
+  <table class="mx"><thead><tr><th>Ola</th><th>Qu&#233; trae</th><th>Qu&#233; gana usted</th><th>Casos</th></tr></thead><tbody>
+    <tr><td><b>1</b></td><td><a href="#seccion-a">Hist&#243;rico de gran volumen</a></td><td>Cargar millones de ventas sin perder ninguna</td><td>5</td></tr>
+    <tr><td><b>2</b></td><td><a href="#seccion-b">Res&#250;menes y calidad de los datos</a></td><td>Una historia limpia, en la que se puede confiar</td><td>4</td></tr>
+    <tr><td><b>3</b></td><td><a href="#seccion-c">Crear un modelo y calcularlo</a></td><td>El primer pron&#243;stico</td><td>8</td></tr>
+    <tr><td><b>4</b></td><td><a href="#seccion-d">Simulaci&#243;n a ciegas y sala de c&#225;lculo</a></td><td>Saber cu&#225;l m&#233;todo acierta, antes de creerle</td><td>5</td></tr>
+    <tr><td><b>5</b></td><td><a href="#seccion-e">Inventarios completo</a></td><td>Qu&#233; comprar, cu&#225;nto y cu&#225;ndo</td><td>7</td></tr>
+    <tr><td><b>6</b></td><td><a href="#seccion-f">Presupuesto, redes, producci&#243;n y otros inventarios</a></td><td>El mismo motor en otras &#225;reas</td><td>6</td></tr>
+    <tr><td><b>7</b></td><td><a href="#seccion-g">Escenarios, modelo propio, IA y cartera</a></td><td>Preguntar "qu&#233; pasa si" y aprender de los datos propios</td><td>4</td></tr></tbody></table>
+  <p class="cu-e">Con las olas 1 a 5 ya se puede hacer el piloto, con 50 a 200 art&#237;culos.</p>
+</section>
+
+<section class="block" id="conceptos">
+  <h2>Conceptos clave</h2>
+  <p class="lead">Cinco ideas bastan para entender el m&#243;dulo.</p>
+  <div class="grid2">
+    <div class="card"><h3>Modelo y m&#233;todo no son lo mismo</h3><p>El <b>modelo</b> es lo que usted configura: inventario de repuestos, presupuesto, ropa. El <b>m&#233;todo</b> es la matem&#225;tica que hace la cuenta, como el promedio m&#243;vil o Holt-Winters. Un modelo usa varios m&#233;todos.</p></div>
+    <div class="card"><h3>Simulaci&#243;n a ciegas</h3><p>Se esconde el &#250;ltimo a&#241;o, los m&#233;todos lo adivinan y despu&#233;s se compara con lo que pas&#243; de verdad. As&#237; se sabe a cu&#225;l creerle.</p></div>
+    <div class="card"><h3>Tres piezas</h3><ul><li><b>Estudio de modelos</b>: donde se arma cada modelo.</li><li><b>Motor</b>: hace las cuentas, en segundo plano.</li><li><b>Centro de an&#225;lisis</b>: tablas, gr&#225;ficas y resultados.</li></ul></div>
+    <div class="card"><h3>El sistema sugiere, una persona aprueba</h3><div class="flowline"><span>Pron&#243;stico</span><i>&rarr;</i><span>Compra sugerida</span><i>&rarr;</i><span>Una persona aprueba</span><i>&rarr;</i><span>Requerimientos y Compras</span></div><p>Nada se compra solo.</p></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Cinco cosas que se guardan por separado</h3>
+    <div class="flowline"><span>Definici&#243;n</span><i>&rarr;</i><span>Ejecuci&#243;n</span><i>&rarr;</i><span>Resultado</span><i>&rarr;</i><span>Evaluaci&#243;n</span><i>&rarr;</i><span>Presentaci&#243;n</span></div>
+    <p>Qu&#233; se quiere predecir, cu&#225;ndo se calcul&#243;, qu&#233; dio, qu&#233; tanto acert&#243; y c&#243;mo se muestra. Por eso un c&#225;lculo que falla nunca se cambia por ceros ni borra el anterior.</p></div>
+  <div class="card" style="margin-top:14px"><h3>Qui&#233;n hace qu&#233;</h3>
+    <ul>
+      <li><b>Administrador</b>: crea los Contenedores, carga los datos y programa los c&#225;lculos.</li>
+      <li><b>Analista</b>: crea los modelos, elige los m&#233;todos y los pone a prueba.</li>
+      <li><b>Comprador</b>: ve qu&#233; comprar y aprueba.</li>
+      <li><b>Gerencia</b>: revisa los resultados, el presupuesto y la cartera.</li>
+      <li><b>Sistema</b>: carga, calcula y avisa.</li>
+    </ul></div>
+</section>
+
+<section class="block" id="pantalla">
+  <h2>Recorrido de la pantalla</h2>
+  <p class="lead">Entre por el men&#250; <b>Pron&#243;sticos</b>. Lo primero que se ve son los modelos.</p>
+  <figure class="cap" data-cap="s01-modelos" data-marks="1,2,3,4,5,6,7"><ul class="leg"><li data-n="1">El men&#250;: Modelos, Corridas, Hist&#243;ricos y M&#233;todos</li><li data-n="2">Las mismas cuatro partes, en pesta&#241;as</li><li data-n="3">Lo urgente de todos los modelos</li><li data-n="4">Una tarjeta por modelo</li><li data-n="5">Crear un modelo</li><li data-n="6">Armarlo con la IA <b><b>[PROPUESTA]</b></b></li><li data-n="7">Cu&#225;ntos hay, cu&#225;nto se equivoca y cu&#225;ntos piden atenci&#243;n</li></ul></figure>
+  <p class="lead" style="margin-top:22px">Al abrir un modelo aparece su tabla, con un rengl&#243;n por art&#237;culo.</p>
+  <figure class="cap" data-cap="s02-tabla" data-marks="1,2,3,4,5,6,7"><ul class="leg"><li data-n="1">Calcular, configurar, importancia y m&#225;s</li><li data-n="2">Las partes del modelo</li><li data-n="3">Sem&#225;foros: pulse uno para filtrar</li><li data-n="4">Avisos</li><li data-n="5">Filtrar, buscar y cambiar la vista</li><li data-n="6">Ordenar, agrupar, columnas y campos</li><li data-n="7">T&#237;tulos: pulse para ordenar, arrastre para mover</li></ul></figure>
+  <p class="lead" style="margin-top:22px">En <b>M&#233;todos</b> est&#225; explicada cada forma de hacer la cuenta.</p>
+  <figure class="cap" data-cap="s03-metodos" data-marks="1"><ul class="leg"><li data-n="1">M&#233;todos</li></ul></figure>
+</section>
+
+<section class="block" id="configuracion">
+  <h2>Configuraci&#243;n inicial</h2>
+  <p class="lead">Tres cosas se dejan listas una sola vez.</p>
+  <h3 class="sub">1. Los Contenedores de datos</h3>
+  <p>Uno de tipo <b>Hist&#243;rico</b> guarda las ventas y otro de tipo <b>Normal</b> guarda las existencias y lo que viene en camino. Vea <a href="#cu-01">CU-01</a>, <a href="#cu-02">CU-02</a> y <a href="#cu-08">CU-08</a>.</p>
+  <figure class="cap" data-cap="s04-historicos" data-marks="1,2,3,4,5"><ul class="leg"><li data-n="1">Nuevo Contenedor</li><li data-n="2">Un Contenedor</li><li data-n="3">Espacio que ocupa</li><li data-n="4">Cu&#225;nto hay y de cu&#225;ndo es</li><li data-n="5">Cargar y ver</li></ul></figure>
+  <h3 class="sub">2. La importancia de los art&#237;culos</h3>
+  <p>Dice cu&#225;nta reserva guardar de cada uno. Los n&#250;meros son una regla de ejemplo. Vea <a href="#cu-25">CU-25</a>.</p>
+  <figure class="cap" data-cap="s63-importancia" data-marks="1,3,4"><ul class="leg"><li data-n="1">Los tres niveles</li><li data-n="3">Cambiar un art&#237;culo</li><li data-n="4">Guardar</li></ul></figure>
+  <h3 class="sub">3. Las programaciones</h3>
+  <p>La carga trae los datos cada d&#237;a y el c&#225;lculo se hace despu&#233;s. Vea <a href="#cu-04">CU-04</a> y <a href="#cu-15">CU-15</a>.</p>
+  <figure class="cap" data-cap="s45-programar" data-marks="1,2,3,5"><ul class="leg"><li data-n="1">Qu&#233; d&#237;a</li><li data-n="2">A qu&#233; hora</li><li data-n="3">A qui&#233;n avisar</li><li data-n="5">Guardar</li></ul></figure>
+</section>
+
+<section class="block casos" id="seccion-a">
+  <h2>A. Hist&#243;rico de gran volumen</h2>
+  <p class="lead">Ola 1. Guardar a&#241;os de ventas en un Contenedor y traer lo nuevo cada d&#237;a.</p>
+  <article class="cu" id="cu-01" data-perfil="configuracion" data-ola="1">
+    <div class="cu-head"><span class="cu-id">CU-01</span><div><h3>Crear un Contenedor de tipo Hist&#243;rico</h3>
+      <div class="cu-meta"><span class="pill blue">AMPLIADA</span><span class="pill gray">Ola 1</span><span class="pill gray">Administrador</span><span class="pill violet">Configuraci&#243;n</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> queda un Contenedor con sus columnas, listo para recibir millones de registros.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&#243;n</span><a href="simulador.html#h1/1">H1 &middot; paso 1</a></div>
+    <ol class="steps">
+      <li><p>Entre a <b>Pron&#243;sticos</b>, <b>Hist&#243;ricos</b> y pulse <span class="k">Nuevo Contenedor</span>.</p><figure class="cap" data-cap="s10-empresa-nueva" data-marks="1,2"><ul class="leg"><li data-n="1">Crear el primero</li><li data-n="2">Todav&#237;a no hay datos</li></ul></figure></li>
+      <li><p>Escriba el nombre, elija las columnas de <b>Ventas</b> y deje marcado <b>Hist&#243;rico</b>. Pulse <span class="k">Crear Contenedor</span>.</p><figure class="cap" data-cap="s11-contenedor-nuevo" data-marks="1,2,3,4,5"><ul class="leg"><li data-n="1">Nombre</li><li data-n="2">Columnas ya preparadas</li><li data-n="3">Tipo Hist&#243;rico: aguanta millones</li><li data-n="4">Columnas que quedar&#225;n</li><li data-n="5">Crear</li></ul></figure></li>
+    </ol>
+    <p class="cu-e">Por definir: <a href="#vacio-e9">E9</a></p>
+  </article>
+  <article class="cu" id="cu-02" data-perfil="configuracion" data-ola="1">
+    <div class="cu-head"><span class="cu-id">CU-02</span><div><h3>Cargar cinco a&#241;os de ventas por partes</h3>
+      <div class="cu-meta"><span class="pill blue">AMPLIADA</span><span class="pill gray">Ola 1</span><span class="pill gray">Administrador</span><span class="pill violet">Configuraci&#243;n</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> entra todo el archivo y el total coincide.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&#243;n</span><a href="simulador.html#h1/3">H1 &middot; paso 3</a></div>
+    <ol class="steps">
+      <li><p>En el Contenedor, pulse <span class="k">Cargar datos</span> y elija el archivo. Antes de empezar se ve cu&#225;nto hay, cu&#225;nto entra y cu&#225;nto cabe.</p><figure class="cap" data-cap="s13-cargar-archivo" data-marks="1,2,3,4"><ul class="leg"><li data-n="1">Archivo</li><li data-n="2">Cuentas antes de cargar</li><li data-n="3">Espacio que ocupar&#237;a</li><li data-n="4">Empezar</li></ul></figure></li>
+      <li><p>El archivo entra en 24 partes. Si una falla, se repite sola y las dem&#225;s siguen.</p><figure class="cap" data-cap="s14-carga-partes" data-marks="1,2"><ul class="leg"><li data-n="1">En rojo, la parte que fall&#243;</li><li data-n="2">Avance</li></ul></figure></li>
+      <li><p>Al final, compruebe que el total del archivo y el cargado son iguales.</p><figure class="cap" data-cap="s15-carga-cuadra" data-marks="1,2"><ul class="leg"><li data-n="1">Los dos totales coinciden</li><li data-n="2">Cerrar</li></ul></figure></li>
+    </ol>
+  </article>
+  <article class="cu" id="cu-03" data-perfil="configuracion" data-ola="1">
+    <div class="cu-head"><span class="cu-id">CU-03</span><div><h3>Saber que una carga no cabe, antes de perder datos</h3>
+      <div class="cu-meta"><span class="pill blue">AMPLIADA</span><span class="pill gray">Ola 1</span><span class="pill gray">Administrador</span><span class="pill violet">Configuraci&#243;n</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> el sistema avisa cu&#225;nto sobra y no carga nada a medias.</div>
+    <div class="note blue"><b>Regla de ejemplo.</b> El tope de 12 millones todav&#237;a no se ha decidido.</div>
+    <ol class="steps">
+      <li><p>Elija un archivo muy grande. El bot&#243;n de cargar se apaga y el aviso dice cu&#225;ntos registros sobran.</p><figure class="cap" data-cap="s16-no-cabe" data-marks="1,2,3,4,5"><ul class="leg"><li data-n="1">Archivo muy grande</li><li data-n="2">Pasar&#237;a del tope</li><li data-n="3">Cu&#225;ntos no caben</li><li data-n="4">Dos salidas</li><li data-n="5">No deja empezar</li></ul></figure></li>
+      <li><p>Con <span class="k">Cargar solo los a&#241;os m&#225;s recientes</span> entra lo que cabe. Con <span class="k">Pedir m&#225;s espacio</span> se avisa al administrador de la plataforma.</p><figure class="cap" data-cap="s17-carga-recorte" data-marks="1,2,3"><ul class="leg"><li data-n="1">Ahora s&#237; cabe</li><li data-n="2">Qu&#233; se deja por fuera</li><li data-n="3">Ya se puede cargar</li></ul></figure></li>
+    </ol>
+    <p class="cu-e">Por definir: <a href="#vacio-e9">E9</a></p>
+  </article>
+  <article class="cu" id="cu-04" data-perfil="configuracion" data-ola="1">
+    <div class="cu-head"><span class="cu-id">CU-04</span><div><h3>Programar la carga diaria</h3>
+      <div class="cu-meta"><span class="pill blue">AMPLIADA</span><span class="pill gray">Ola 1</span><span class="pill gray">Administrador</span><span class="pill violet">Configuraci&#243;n</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> lo nuevo entra cada d&#237;a y lo repetido no se duplica.</div>
+    <ol class="steps">
+      <li><p>En el Hist&#243;rico, pulse <span class="k">Ver res&#250;menes</span> y luego <span class="k">Programar la carga</span>.</p><figure class="cap" data-cap="s18-historico" data-marks="1"><ul class="leg"><li data-n="1">Programar la carga</li></ul></figure></li>
+      <li><p>Elija de d&#243;nde traer los datos, cada cu&#225;nto y a qu&#233; hora. Pulse <span class="k">Guardar</span>.</p><figure class="cap" data-cap="s19-programar-carga" data-marks="1,2,3,4,5,6"><ul class="leg"><li data-n="1">De d&#243;nde</li><li data-n="2">Cada cu&#225;nto</li><li data-n="3">A qu&#233; hora</li><li data-n="4">Qu&#233; hacer con lo repetido</li><li data-n="5">Avisar si algo falla</li><li data-n="6">Guardar</li></ul></figure></li>
+      <li><p>Cada carga queda en la lista, con lo que se ley&#243;, lo nuevo y lo repetido.</p><figure class="cap" data-cap="s20-carga-diaria" data-marks="1,2"><ul class="leg"><li data-n="1">Horario de la carga</li><li data-n="2">Una fila por carga</li></ul></figure></li>
+    </ol>
+    <p class="cu-e">Por definir: <a href="#vacio-e10">E10</a></p>
+  </article>
+  <article class="cu" id="cu-05" data-perfil="operacion" data-ola="1">
+    <div class="cu-head"><span class="cu-id">CU-05</span><div><h3>Corregir un periodo ya cargado</h3>
+      <div class="cu-meta"><span class="pill blue">AMPLIADA</span><span class="pill gray">Ola 1</span><span class="pill gray">Administrador</span><span class="pill violet">Operaci&#243;n</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> los meses elegidos se vuelven a traer y solo cambia lo que estaba mal.</div>
+    <ol class="steps">
+      <li><p>En el Hist&#243;rico, pulse <span class="k">Corregir un periodo</span>. Elija desde qu&#233; mes y hasta cu&#225;l, y pulse <span class="k">Traer de nuevo</span>.</p><figure class="cap" data-cap="s21-corregir-periodo" data-marks="1,2,3"><ul class="leg"><li data-n="1">Desde</li><li data-n="2">Hasta</li><li data-n="3">Traer otra vez esos meses</li></ul></figure></li>
+      <li><p>Revise cu&#225;ntos registros cambiaron. Los dem&#225;s meses no se tocan.</p><figure class="cap" data-cap="s22-periodo-corregido" data-marks="1,2"><ul class="leg"><li data-n="1">Corregidos, mes por mes</li><li data-n="2">Los res&#250;menes ya est&#225;n al d&#237;a</li></ul></figure></li>
+    </ol>
+    <p class="cu-e">Por definir: <a href="#vacio-e10">E10</a></p>
+  </article>
+</section>
+<section class="block casos" id="seccion-b">
+  <h2>B. Res&#250;menes y calidad de los datos</h2>
+  <p class="lead">Ola 2. Revisar que la historia cuadre antes de pronosticar.</p>
+  <article class="cu" id="cu-06" data-perfil="consulta" data-ola="2">
+    <div class="cu-head"><span class="cu-id">CU-06</span><div><h3>Ver las ventas por d&#237;a, semana o mes</h3>
+      <div class="cu-meta"><span class="pill blue">AMPLIADA</span><span class="pill gray">Ola 2</span><span class="pill gray">Analista</span><span class="pill violet">Consulta</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> el resumen aparece de inmediato y suma igual que las ventas.</div>
+    <ol class="steps">
+      <li><p>Abra el Hist&#243;rico con <span class="k">Ver res&#250;menes</span>. Elija un art&#237;culo, o todos.</p><figure class="cap" data-cap="s18-historico" data-marks="4,5,6,7"><ul class="leg"><li data-n="4">Por d&#237;a, semana o mes</li><li data-n="5">Un art&#237;culo o todos</li><li data-n="6">Pase el cursor para ver el valor</li><li data-n="7">La suma coincide</li></ul></figure></li>
+      <li><p>Cambie a <span class="k">Por d&#237;a</span> para ver el &#250;ltimo mes en detalle.</p><figure class="cap" data-cap="s24-resumen-dia" data-marks="1,2,3"><ul class="leg"><li data-n="1">Por d&#237;a</li><li data-n="2">Los d&#237;as sin barra no se vendi&#243;</li><li data-n="3">El total del mes</li></ul></figure></li>
+    </ol>
+  </article>
+  <article class="cu" id="cu-07" data-perfil="operacion" data-ola="2">
+    <div class="cu-head"><span class="cu-id">CU-07</span><div><h3>Confirmar un mes en cero sospechoso</h3>
+      <div class="cu-meta"><span class="pill ok">MAQUETA</span><span class="pill gray">Ola 2</span><span class="pill gray">Analista</span><span class="pill violet">Operaci&#243;n</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> queda claro si no hubo ventas o estaba agotado, y el pron&#243;stico se corrige.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&#243;n</span><a href="simulador.html#h2/1">H2 &middot; paso 1</a></div>
+    <ol class="steps">
+      <li><p>En la tabla del modelo aparece un aviso. Pulse <span class="k">Revisar</span>.</p><figure class="cap" data-cap="s25-mes-en-cero" data-marks="1,2"><ul class="leg"><li data-n="1">Revisar</li><li data-n="2">Un mes en cero que no parece normal</li></ul></figure></li>
+      <li><p>Elija <span class="k">Estaba agotado</span> si no hab&#237;a para vender, o <span class="k">No hubo ventas</span> si nadie pidi&#243;.</p><figure class="cap" data-cap="s26-confirmar-mes" data-marks="1,2,3"><ul class="leg"><li data-n="1">El art&#237;culo y su mes</li><li data-n="2">El cero es de verdad</li><li data-n="3">El cero no cuenta</li></ul></figure></li>
+      <li><p>Si estaba agotado, ese mes se rellena y el art&#237;culo se vuelve a calcular.</p><figure class="cap" data-cap="s27-mes-confirmado" data-marks="1"><ul class="leg"><li data-n="1">Confirmado</li></ul></figure></li>
+    </ol>
+    <p class="cu-e">Por definir: <a href="#vacio-e11">E11</a></p>
+  </article>
+  <article class="cu" id="cu-08" data-perfil="configuracion" data-ola="2">
+    <div class="cu-head"><span class="cu-id">CU-08</span><div><h3>Crear el Contenedor de existencias y compras en camino</h3>
+      <div class="cu-meta"><span class="pill blue">AMPLIADA</span><span class="pill gray">Ola 2</span><span class="pill gray">Administrador</span><span class="pill violet">Configuraci&#243;n</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> el modelo sabe cu&#225;nto hay y cu&#225;nto viene en camino.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&#243;n</span><a href="simulador.html#h1/7">H1 &middot; paso 7</a></div>
+    <ol class="steps">
+      <li><p>Pulse <span class="k">Nuevo Contenedor</span> y elija las columnas de <b>Existencias y compras en camino</b>. Este queda de tipo Normal.</p><figure class="cap" data-cap="s28-existencias-nuevo" data-marks="1,2,3,4"><ul class="leg"><li data-n="1">Nombre</li><li data-n="2">Columnas de existencias</li><li data-n="3">Dice de cu&#225;ndo es cada dato</li><li data-n="4">Crear</li></ul></figure></li>
+      <li><p>Pulse <span class="k">Cargar datos</span> en la tarjeta nueva.</p><figure class="cap" data-cap="s29-existencias-vacio" data-marks="1,2"><ul class="leg"><li data-n="1">Cargar</li><li data-n="2">Todav&#237;a sin datos</li></ul></figure></li>
+    </ol>
+    <p class="cu-e">Por definir: <a href="#vacio-e2">E2</a>, <a href="#vacio-e7">E7</a>, <a href="#vacio-e8">E8</a></p>
+  </article>
+  <article class="cu" id="cu-09" data-perfil="consulta" data-ola="2">
+    <div class="cu-head"><span class="cu-id">CU-09</span><div><h3>Saber que un dato est&#225; viejo</h3>
+      <div class="cu-meta"><span class="pill blue">AMPLIADA</span><span class="pill gray">Ola 2</span><span class="pill gray">Analista</span><span class="pill violet">Consulta</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> el sistema dice qu&#233; dato, de cu&#225;ndo es y a cu&#225;ntos art&#237;culos afecta.</div>
+    <div class="note blue"><b>Regla de ejemplo.</b> Los 3 d&#237;as todav&#237;a no se han decidido.</div>
+    <ol class="steps">
+      <li><p>En la tabla del modelo, el aviso dice qu&#233; bodega no se actualiza. Pulse <span class="k">Ver las existencias</span>.</p><figure class="cap" data-cap="s02-tabla" data-marks="4"><ul class="leg"><li data-n="4">Aviso de dato viejo</li></ul></figure></li>
+      <li><p>Vea la fecha de cada dato. <span class="k">Actualizar ahora</span> los pone al d&#237;a.</p><figure class="cap" data-cap="s30-existencias" data-marks="1,2,3,4,5"><ul class="leg"><li data-n="1">La bodega atrasada</li><li data-n="2">A cu&#225;ntos art&#237;culos afecta</li><li data-n="3">Desde cu&#225;ntos d&#237;as avisa</li><li data-n="4">Fecha del dato</li><li data-n="5">Actualizar</li></ul></figure></li>
+    </ol>
+    <p class="cu-e">Por definir: <a href="#vacio-e2">E2</a>, <a href="#vacio-e12">E12</a></p>
+  </article>
+</section>
+<section class="block casos" id="seccion-c">
+  <h2>C. Crear un modelo y calcularlo</h2>
+  <p class="lead">Ola 3. Del asistente a la tabla, sin escribir c&#243;digo.</p>
+  <article class="cu" id="cu-10" data-perfil="consulta" data-ola="3">
+    <div class="cu-head"><span class="cu-id">CU-10</span><div><h3>Ver todos los modelos de un vistazo</h3>
+      <div class="cu-meta"><span class="pill ok">MAQUETA</span><span class="pill gray">Ola 3</span><span class="pill gray">Analista</span><span class="pill violet">Consulta</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> cada tarjeta muestra qu&#233; predice, su error y cu&#225;ntos piden atenci&#243;n.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&#243;n</span><a href="simulador.html#h6/1">H6 &middot; paso 1</a></div>
+    <ol class="steps">
+      <li><p>Entre a <b>Pron&#243;sticos</b>, <b>Modelos</b>. Pulse una tarjeta para abrirla.</p><figure class="cap" data-cap="s01-modelos" data-marks="3,4,7"><ul class="leg"><li data-n="3">Lo urgente de cada modelo</li><li data-n="4">Un modelo por tarjeta</li><li data-n="7">Cu&#225;ntos, error y cu&#225;ntos piden atenci&#243;n</li></ul></figure></li>
+    </ol>
+  </article>
+  <article class="cu" id="cu-11" data-perfil="operacion" data-ola="3">
+    <div class="cu-head"><span class="cu-id">CU-11</span><div><h3>Crear un modelo con el asistente</h3>
+      <div class="cu-meta"><span class="pill ok">MAQUETA</span><span class="pill gray">Ola 3</span><span class="pill gray">Analista</span><span class="pill violet">Operaci&#243;n</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> el modelo queda creado en cinco pasos, sin programar.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&#243;n</span><a href="simulador.html#h3/1">H3 &middot; paso 1</a><a href="simulador.html#h3/5">H3 &middot; paso 5</a></div>
+    <ol class="steps">
+      <li><p>Pulse <span class="k">Nuevo modelo</span>, elija qu&#233; quiere predecir y p&#243;ngale nombre.</p><figure class="cap" data-cap="s33-asistente-tipo" data-marks="1,2,3"><ul class="leg"><li data-n="1">Qu&#233; predecir</li><li data-n="2">Nombre</li><li data-n="3">Siguiente</li></ul></figure></li>
+      <li><p>Elija el Hist&#243;rico con los datos. El sistema reconoce cada columna; corrija la que no sea.</p><figure class="cap" data-cap="s34-asistente-datos" data-marks="1,2,3"><ul class="leg"><li data-n="1">De d&#243;nde salen los datos</li><li data-n="2">Qu&#233; es cada columna</li><li data-n="3">Siguiente</li></ul></figure></li>
+      <li><p>Deje los m&#233;todos marcados y siga a la simulaci&#243;n a ciegas. Decida con cu&#225;ntos a&#241;os aprende y cu&#225;ntos meses se esconden.</p><figure class="cap" data-cap="s36-asistente-ciegas" data-marks="1,2,3,4"><ul class="leg"><li data-n="1">Aprende con esto y esconde esto</li><li data-n="2">A&#241;os para aprender</li><li data-n="3">Meses escondidos</li><li data-n="4">Siguiente</li></ul></figure></li>
+      <li><p>Revise cu&#225;ndo avisa y cada cu&#225;nto se calcula. Pulse <span class="k">Crear y calcular</span>.</p><figure class="cap" data-cap="s37-asistente-avisos" data-marks="1,2,3"><ul class="leg"><li data-n="1">Avisos, regla de ejemplo</li><li data-n="2">Cada cu&#225;nto</li><li data-n="3">Crear y calcular</li></ul></figure></li>
+    </ol>
+    <p class="cu-e">Por definir: <a href="#vacio-e3">E3</a>, <a href="#vacio-e6">E6</a></p>
+  </article>
+  <article class="cu" id="cu-12" data-perfil="configuracion" data-ola="3">
+    <div class="cu-head"><span class="cu-id">CU-12</span><div><h3>Elegir los m&#233;todos de un modelo</h3>
+      <div class="cu-meta"><span class="pill ok">MAQUETA</span><span class="pill gray">Ola 3</span><span class="pill gray">Analista</span><span class="pill violet">Configuraci&#243;n</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> el modelo calcula solo con los m&#233;todos marcados.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&#243;n</span><a href="simulador.html#h3/4">H3 &middot; paso 4</a></div>
+    <ol class="steps">
+      <li><p>En un modelo que ya existe, pulse <span class="k">Configurar</span>. Pulse un m&#233;todo para marcarlo o quitarlo, y luego <span class="k">Guardar y calcular</span>.</p><figure class="cap" data-cap="s38-elegir-metodos" data-marks="1,2,3,4"><ul class="leg"><li data-n="1">Solo los 5 que m&#225;s se usan</li><li data-n="2">Marcado</li><li data-n="3">Sin marcar</li><li data-n="4">Guardar y calcular</li></ul></figure></li>
+    </ol>
+  </article>
+  <article class="cu" id="cu-13" data-perfil="operacion" data-ola="3">
+    <div class="cu-head"><span class="cu-id">CU-13</span><div><h3>Calcular en segundo plano</h3>
+      <div class="cu-meta"><span class="pill ok">MAQUETA</span><span class="pill gray">Ola 3</span><span class="pill gray">Analista</span><span class="pill violet">Operaci&#243;n</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> el c&#225;lculo sigue mientras usted trabaja en otra cosa y queda en la bit&#225;cora.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&#243;n</span><a href="simulador.html#h3/7">H3 &middot; paso 7</a></div>
+    <ol class="steps">
+      <li><p>Pulse <span class="k">Calcular</span>. Si no quiere esperar, pulse el bot&#243;n de segundo plano.</p><figure class="cap" data-cap="s39-calculando" data-marks="1,2,3"><ul class="leg"><li data-n="1">Avance</li><li data-n="2">Los m&#233;todos compiten</li><li data-n="3">Seguir en segundo plano</li></ul></figure></li>
+      <li><p>Siga trabajando. La pastilla de abajo muestra el avance y sirve para volver.</p><figure class="cap" data-cap="s40-segundo-plano" data-marks="1,2"><ul class="leg"><li data-n="1">Avance, en cualquier pantalla</li><li data-n="2">El modelo que se calcula</li></ul></figure></li>
+      <li><p>En <b>Corridas</b> queda cada c&#225;lculo, con lo que tard&#243;.</p><figure class="cap" data-cap="s41-corrida-viva" data-marks="1"><ul class="leg"><li data-n="1">El c&#225;lculo de ahora</li></ul></figure></li>
+    </ol>
+    <p class="cu-e">Por definir: <a href="#vacio-e16">E16</a></p>
+  </article>
+  <article class="cu" id="cu-14" data-perfil="operacion" data-ola="3">
+    <div class="cu-head"><span class="cu-id">CU-14</span><div><h3>Ver por qu&#233; fall&#243; un c&#225;lculo y repetirlo</h3>
+      <div class="cu-meta"><span class="pill blue">AMPLIADA</span><span class="pill gray">Ola 3</span><span class="pill gray">Analista</span><span class="pill violet">Operaci&#243;n</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> se ve el motivo, siguen los resultados anteriores y se repite con un bot&#243;n.</div>
+    <div class="note"><b>[PROPUESTA]</b> Es una idea por aprobar: que los dem&#225;s m&#233;todos sigan si uno falla.</div>
+    <ol class="steps">
+      <li><p>En <b>Corridas</b>, pulse la que fall&#243;.</p><figure class="cap" data-cap="s42-corridas" data-marks="1,2"><ul class="leg"><li data-n="1">Fall&#243;</li><li data-n="2">Termin&#243; con avisos</li></ul></figure></li>
+      <li><p>Lea en qu&#233; paso se detuvo y pulse <span class="k">Repetir</span>. La tabla sigue con la &#250;ltima corrida buena.</p><figure class="cap" data-cap="s43-corrida-fallida" data-marks="1,2,3,4"><ul class="leg"><li data-n="1">Qu&#233; pas&#243;</li><li data-n="2">Nada se cambi&#243; por ceros</li><li data-n="3">Repetir</li><li data-n="4">Ver los resultados anteriores</li></ul></figure></li>
+      <li><p>Si solo fall&#243; un m&#233;todo, la corrida termina con advertencias y dice cu&#225;l fue.</p><figure class="cap" data-cap="s44-corrida-avisos" data-marks="1,2"><ul class="leg"><li data-n="1">El paso con avisos</li><li data-n="2">Qu&#233; m&#233;todo no aplic&#243; y por qu&#233;</li></ul></figure></li>
+    </ol>
+    <p class="cu-e">Por definir: <a href="#vacio-e15">E15</a></p>
+  </article>
+  <article class="cu" id="cu-15" data-perfil="configuracion" data-ola="3">
+    <div class="cu-head"><span class="cu-id">CU-15</span><div><h3>Programar el c&#225;lculo</h3>
+      <div class="cu-meta"><span class="pill blue">AMPLIADA</span><span class="pill gray">Ola 3</span><span class="pill gray">Administrador</span><span class="pill violet">Configuraci&#243;n</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> el modelo se calcula solo, el d&#237;a y a la hora elegidos.</div>
+    <ol class="steps">
+      <li><p>En el modelo, pulse el horario que aparece bajo el t&#237;tulo. Elija el d&#237;a y la hora, y pulse <span class="k">Guardar</span>.</p><figure class="cap" data-cap="s45-programar" data-marks="1,2,3,4,5"><ul class="leg"><li data-n="1">Qu&#233; d&#237;a</li><li data-n="2">A qu&#233; hora</li><li data-n="3">A qui&#233;n avisar</li><li data-n="4">Esperar los datos y cuidar lo anterior</li><li data-n="5">Guardar</li></ul></figure></li>
+    </ol>
+  </article>
+  <article class="cu" id="cu-16" data-perfil="consulta" data-ola="3">
+    <div class="cu-head"><span class="cu-id">CU-16</span><div><h3>Ordenar, agrupar y acomodar la tabla</h3>
+      <div class="cu-meta"><span class="pill ok">MAQUETA</span><span class="pill gray">Ola 3</span><span class="pill gray">Analista</span><span class="pill violet">Consulta</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> la tabla queda como usted la quiere, y la pr&#243;xima vez la encuentra igual.</div>
+    <ol class="steps">
+      <li><p>Pulse <span class="k">Agrupar</span> y elija por qu&#233; columna. Se pueden usar varias.</p><figure class="cap" data-cap="s46-agrupar" data-marks="1,2"><ul class="leg"><li data-n="1">Agrupar</li><li data-n="2">Por qu&#233; columna</li></ul></figure></li>
+      <li><p>La flecha de cada columna ordena, fija, oculta o cambia el t&#237;tulo. Para moverla, arr&#225;strela.</p><figure class="cap" data-cap="s47-menu-columna" data-marks="1"><ul class="leg"><li data-n="1">Opciones de la columna</li></ul></figure></li>
+      <li><p>Tambi&#233;n puede verla como <b>Tarjetas</b> o <b>Registros</b>.</p><figure class="cap" data-cap="s48-tarjetas" data-marks="1"><ul class="leg"><li data-n="1">Tres formas de verla</li></ul></figure></li>
+    </ol>
+  </article>
+  <article class="cu" id="cu-17" data-perfil="configuracion" data-ola="3">
+    <div class="cu-head"><span class="cu-id">CU-17</span><div><h3>Crear un campo calculado con condiciones</h3>
+      <div class="cu-meta"><span class="pill ok">MAQUETA</span><span class="pill gray">Ola 3</span><span class="pill gray">Analista</span><span class="pill violet">Configuraci&#243;n</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> aparece una columna nueva que se llena sola seg&#250;n las reglas.</div>
+    <ol class="steps">
+      <li><p>Pulse <span class="k">Campos</span> y luego <span class="k">Campo nuevo</span>.</p><figure class="cap" data-cap="s49-campos" data-marks="1,2,3"><ul class="leg"><li data-n="1">Campo nuevo</li><li data-n="2">Campos que ya hay</li><li data-n="3">Tambi&#233;n se puede escribir la f&#243;rmula</li></ul></figure></li>
+      <li><p>Pulse <span class="k">Armar con condiciones</span> y diga qu&#233; mostrar en cada caso. Pulse <span class="k">Guardar</span>.</p><figure class="cap" data-cap="s50-campo-condicion" data-marks="1,2,3,4,5"><ul class="leg"><li data-n="1">Nombre de la columna</li><li data-n="2">La condici&#243;n</li><li data-n="3">Qu&#233; mostrar si se cumple</li><li data-n="4">Qu&#233; mostrar si no</li><li data-n="5">Guardar</li></ul></figure></li>
+      <li><p>La columna queda en la tabla. Sirve para ordenar, agrupar y filtrar.</p><figure class="cap" data-cap="s51-campo-columna" data-marks="1,2"><ul class="leg"><li data-n="1">La columna nueva</li><li data-n="2">Se llena sola</li></ul></figure></li>
+    </ol>
+  </article>
+</section>
+<section class="block casos" id="seccion-d">
+  <h2>D. Simulaci&#243;n a ciegas y sala de c&#225;lculo</h2>
+  <p class="lead">Ola 4. Poner a prueba los m&#233;todos con un a&#241;o que ninguno conoc&#237;a.</p>
+  <article class="cu" id="cu-18" data-perfil="operacion" data-ola="4">
+    <div class="cu-head"><span class="cu-id">CU-18</span><div><h3>Simular a ciegas</h3>
+      <div class="cu-meta"><span class="pill ok">MAQUETA</span><span class="pill gray">Ola 4</span><span class="pill gray">Analista</span><span class="pill violet">Operaci&#243;n</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> se ve qui&#233;n acert&#243; m&#225;s en un tramo que ning&#250;n m&#233;todo conoc&#237;a.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&#243;n</span><a href="simulador.html#h4/1">H4 &middot; paso 1</a><a href="simulador.html#h4/3">H4 &middot; paso 3</a></div>
+    <ol class="steps">
+      <li><p>Abra la pesta&#241;a <b>Simulaci&#243;n a ciegas</b>. Elija qu&#233; ver, con cu&#225;ntos a&#241;os aprende y cu&#225;nto se esconde.</p><figure class="cap" data-cap="s52-ciegas" data-marks="1,2,3,4,5"><ul class="leg"><li data-n="1">Un art&#237;culo o todos</li><li data-n="2">Con cu&#225;nto aprende</li><li data-n="3">Cu&#225;nto se esconde</li><li data-n="4">La cortina</li><li data-n="5">Revelar</li></ul></figure></li>
+      <li><p>Pulse <span class="k">Revelar lo que pas&#243;</span>. Los m&#233;todos se ordenan solos, del que menos fall&#243; al que m&#225;s.</p><figure class="cap" data-cap="s53-revelado" data-marks="1,2,3"><ul class="leg"><li data-n="1">El orden de llegada</li><li data-n="2">Qui&#233;n gan&#243; y por cu&#225;nto</li><li data-n="3">Lo que pas&#243;, contra lo que dijeron</li></ul></figure></li>
+    </ol>
+    <p class="cu-e">Por definir: <a href="#vacio-e23">E23</a></p>
+  </article>
+  <article class="cu" id="cu-19" data-perfil="operacion" data-ola="4">
+    <div class="cu-head"><span class="cu-id">CU-19</span><div><h3>Arrastrar la cortina</h3>
+      <div class="cu-meta"><span class="pill ok">MAQUETA</span><span class="pill gray">Ola 4</span><span class="pill gray">Analista</span><span class="pill violet">Operaci&#243;n</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> se esconden m&#225;s o menos meses y los errores se recalculan.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&#243;n</span><a href="simulador.html#h4/2">H4 &middot; paso 2</a></div>
+    <ol class="steps">
+      <li><p>Arrastre la cortina hacia la izquierda para esconder m&#225;s meses, o hacia la derecha para esconder menos.</p><figure class="cap" data-cap="s54-cortina" data-marks="1,2"><ul class="leg"><li data-n="1">La cortina</li><li data-n="2">Los m&#233;todos empiezan de nuevo</li></ul></figure></li>
+    </ol>
+  </article>
+  <article class="cu" id="cu-20" data-perfil="consulta" data-ola="4">
+    <div class="cu-head"><span class="cu-id">CU-20</span><div><h3>Comparar los m&#233;todos uno por uno</h3>
+      <div class="cu-meta"><span class="pill ok">MAQUETA</span><span class="pill gray">Ola 4</span><span class="pill gray">Analista</span><span class="pill violet">Consulta</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> cada m&#233;todo tiene su gr&#225;fica y la tabla dice qui&#233;n se acerc&#243; m&#225;s cada mes.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&#243;n</span><a href="simulador.html#h4/5">H4 &middot; paso 5</a></div>
+    <ol class="steps">
+      <li><p>Baje a <b>M&#233;todo por m&#233;todo</b>. Pulse una gr&#225;fica para resaltarla.</p><figure class="cap" data-cap="s55-metodo-por-metodo" data-marks="1,2,3"><ul class="leg"><li data-n="1">El m&#233;todo y su error</li><li data-n="2">Ver la tabla</li><li data-n="3">Una gr&#225;fica por m&#233;todo</li></ul></figure></li>
+      <li><p>Con <span class="k">Ver mes a mes</span> aparecen los n&#250;meros.</p><figure class="cap" data-cap="s56-mes-a-mes" data-marks="1,2"><ul class="leg"><li data-n="1">Mes por mes</li><li data-n="2">En verde, el m&#225;s cercano</li></ul></figure></li>
+    </ol>
+  </article>
+  <article class="cu" id="cu-21" data-perfil="consulta" data-ola="4">
+    <div class="cu-head"><span class="cu-id">CU-21</span><div><h3>Ver la sala de c&#225;lculo</h3>
+      <div class="cu-meta"><span class="pill ok">MAQUETA</span><span class="pill gray">Ola 4</span><span class="pill gray">Analista</span><span class="pill violet">Consulta</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> se ve la carrera de los m&#233;todos y c&#243;mo piensa cada uno.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&#243;n</span><a href="simulador.html#h4/6">H4 &middot; paso 6</a></div>
+    <ol class="steps">
+      <li><p>Abra la pesta&#241;a <b>C&#225;lculo</b>. Pulse un m&#233;todo para ver, animado, c&#243;mo piensa.</p><figure class="cap" data-cap="s57-sala" data-marks="1,2,3"><ul class="leg"><li data-n="1">La carrera</li><li data-n="2">C&#243;mo piensa el m&#233;todo</li><li data-n="3">Cambiar de m&#233;todo</li></ul></figure></li>
+      <li><p>M&#225;s abajo est&#225; cada art&#237;culo con sus mejores m&#233;todos, y la bit&#225;cora.</p><figure class="cap" data-cap="s58-sala-articulos" data-marks="1,2"><ul class="leg"><li data-n="1">Un cuadro por art&#237;culo</li><li data-n="2">Bit&#225;cora</li></ul></figure></li>
+    </ol>
+  </article>
+  <article class="cu" id="cu-22" data-perfil="operacion" data-ola="4">
+    <div class="cu-head"><span class="cu-id">CU-22</span><div><h3>Usar la mezcla de los tres mejores, o dejar uno solo</h3>
+      <div class="cu-meta"><span class="pill ok">MAQUETA</span><span class="pill gray">Ola 4</span><span class="pill gray">Analista</span><span class="pill violet">Operaci&#243;n</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> cada art&#237;culo usa la mezcla, salvo que una persona elija un m&#233;todo.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&#243;n</span><a href="simulador.html#h4/7">H4 &middot; paso 7</a></div>
+    <ol class="steps">
+      <li><p>Pulse un art&#237;culo en la tabla. Se usa la mezcla de los 3 m&#233;todos que menos fallaron en ese art&#237;culo.</p><figure class="cap" data-cap="s59-mezcla" data-marks="1,2,3"><ul class="leg"><li data-n="1">La mezcla, recomendada</li><li data-n="2">Un m&#233;todo suelto</li><li data-n="3">El pron&#243;stico</li></ul></figure></li>
+      <li><p>Para usar solo un m&#233;todo, p&#250;lselo. Para volver, pulse <b>Mezcla</b>.</p><figure class="cap" data-cap="s60-un-metodo" data-marks="1,2,3"><ul class="leg"><li data-n="1">El que se usa ahora</li><li data-n="2">Su acierto</li><li data-n="3">Volver a la mezcla</li></ul></figure></li>
+    </ol>
+  </article>
+</section>
+<section class="block casos" id="seccion-e">
+  <h2>E. Inventarios completo</h2>
+  <p class="lead">Ola 5. De la sugerencia a la compra aprobada.</p>
+  <article class="cu" id="cu-23" data-perfil="operacion" data-ola="5">
+    <div class="cu-head"><span class="cu-id">CU-23</span><div><h3>Saber qu&#233; comprar hoy</h3>
+      <div class="cu-meta"><span class="pill ok">MAQUETA</span><span class="pill gray">Ola 5</span><span class="pill gray">Comprador</span><span class="pill violet">Operaci&#243;n</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> los sem&#225;foros ponen primero lo urgente, con la cantidad sugerida.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&#243;n</span><a href="simulador.html#h5/1">H5 &middot; paso 1</a></div>
+    <div class="note blue"><b>Regla de ejemplo.</b> La regla del sem&#225;foro todav&#237;a no se ha decidido.</div>
+    <ol class="steps">
+      <li><p>Abra el modelo de inventario y pulse <b>Comprar ya</b>.</p><figure class="cap" data-cap="s61-comprar-ya" data-marks="1,2,3,4"><ul class="leg"><li data-n="1">Solo lo urgente</li><li data-n="2">Cu&#225;nto comprar</li><li data-n="3">Qu&#233; hacer</li><li data-n="4">El primero de la lista</li></ul></figure></li>
+    </ol>
+    <p class="cu-e">Por definir: <a href="#vacio-e3">E3</a>, <a href="#vacio-e8">E8</a></p>
+  </article>
+  <article class="cu" id="cu-24" data-perfil="consulta" data-ola="5">
+    <div class="cu-head"><span class="cu-id">CU-24</span><div><h3>Entender de d&#243;nde sale una compra sugerida</h3>
+      <div class="cu-meta"><span class="pill ok">MAQUETA</span><span class="pill gray">Ola 5</span><span class="pill gray">Comprador</span><span class="pill violet">Consulta</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> la ficha muestra el punto de pedido, la reserva y la cantidad, paso a paso.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&#243;n</span><a href="simulador.html#h5/3">H5 &middot; paso 3</a></div>
+    <ol class="steps">
+      <li><p>Pulse el art&#237;culo y abra <b>C&#243;mo se calcul&#243;</b>.</p><figure class="cap" data-cap="s62-como-se-calculo" data-marks="1,2,3,4,5"><ul class="leg"><li data-n="1">Lo que se vender&#237;a mientras llega</li><li data-n="2">La reserva</li><li data-n="3">El punto de pedido</li><li data-n="4">La compra sugerida</li><li data-n="5">Probar con otros n&#250;meros</li></ul></figure></li>
+    </ol>
+    <p class="cu-e">Por definir: <a href="#vacio-e8">E8</a></p>
+  </article>
+  <article class="cu" id="cu-25" data-perfil="configuracion" data-ola="5">
+    <div class="cu-head"><span class="cu-id">CU-25</span><div><h3>Fijar la importancia de los art&#237;culos</h3>
+      <div class="cu-meta"><span class="pill blue">AMPLIADA</span><span class="pill gray">Ola 5</span><span class="pill gray">Administrador</span><span class="pill violet">Configuraci&#243;n</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> lo m&#225;s importante queda con m&#225;s reserva.</div>
+    <div class="note blue"><b>Regla de ejemplo.</b> Los porcentajes de cada nivel todav&#237;a no se han decidido.</div>
+    <ol class="steps">
+      <li><p>En el modelo, pulse <span class="k">Importancia</span>. Elija qu&#233; tan seguido puede agotarse cada nivel y cambie el art&#237;culo que quiera.</p><figure class="cap" data-cap="s63-importancia" data-marks="1,2,3,4"><ul class="leg"><li data-n="1">Los tres niveles</li><li data-n="2">N&#250;meros de ejemplo</li><li data-n="3">Cambiar un art&#237;culo</li><li data-n="4">Guardar</li></ul></figure></li>
+    </ol>
+    <p class="cu-e">Por definir: <a href="#vacio-e4">E4</a>, <a href="#vacio-e6">E6</a></p>
+  </article>
+  <article class="cu" id="cu-26" data-perfil="consulta" data-ola="5">
+    <div class="cu-head"><span class="cu-id">CU-26</span><div><h3>Ver cu&#225;ndo ser&#237;a la pr&#243;xima venta</h3>
+      <div class="cu-meta"><span class="pill blue">AMPLIADA</span><span class="pill gray">Ola 5</span><span class="pill gray">Comprador</span><span class="pill violet">Consulta</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> el art&#237;culo muestra un rango de d&#237;as con su probabilidad.</div>
+    <ol class="steps">
+      <li><p>Pulse el art&#237;culo y abra <b>Pr&#243;xima venta</b>.</p><figure class="cap" data-cap="s65-proxima-venta" data-marks="1,2,3"><ul class="leg"><li data-n="1">Pr&#243;xima venta</li><li data-n="2">Entre qu&#233; d&#237;as</li><li data-n="3">Qu&#233; tan probable es</li></ul></figure></li>
+    </ol>
+  </article>
+  <article class="cu" id="cu-27" data-perfil="operacion" data-ola="5">
+    <div class="cu-head"><span class="cu-id">CU-27</span><div><h3>Aprobar la compra</h3>
+      <div class="cu-meta"><span class="pill blue">AMPLIADA</span><span class="pill gray">Ola 5</span><span class="pill gray">Comprador</span><span class="pill violet">Operaci&#243;n</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> una persona ajusta cantidades, aprueba, y las necesidades llegan a Requerimientos y Compras.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&#243;n</span><a href="simulador.html#h5/4">H5 &middot; paso 4</a></div>
+    <ol class="steps">
+      <li><p>Marque los art&#237;culos y pulse <span class="k">Aprobar y enviar a compras</span>.</p><figure class="cap" data-cap="s66-marcar-compra" data-marks="1,2"><ul class="leg"><li data-n="1">Los que se van a comprar</li><li data-n="2">Aprobar</li></ul></figure></li>
+      <li><p>Cambie la cantidad si hace falta y pulse <span class="k">Aprobar y enviar</span>. Nada se compra hasta este momento.</p><figure class="cap" data-cap="s67-aprobar-compra" data-marks="1,2,3,4,5"><ul class="leg"><li data-n="1">Cantidad</li><li data-n="2">Cu&#225;nto cuesta</li><li data-n="3">Origen</li><li data-n="4">Para cu&#225;ndo</li><li data-n="5">Aprobar y enviar</li></ul></figure></li>
+      <li><p>Cada art&#237;culo queda como una necesidad en <b>Requerimientos y Compras</b>. Desde ah&#237; sigue el proceso de siempre.</p><figure class="cap" data-cap="s68-compra-enviada" data-marks="1,2,3"><ul class="leg"><li data-n="1">Qued&#243; enviado</li><li data-n="2">Las necesidades, en estado Recibido</li><li data-n="3">Cerrar</li></ul></figure></li>
+    </ol>
+    <p class="cu-e">Por definir: <a href="#vacio-e6">E6</a>, <a href="#vacio-e13">E13</a>, <a href="#vacio-e14">E14</a></p>
+  </article>
+  <article class="cu" id="cu-28" data-perfil="consulta" data-ola="5">
+    <div class="cu-head"><span class="cu-id">CU-28</span><div><h3>Comparar lo que se predijo con lo que se vendi&#243;</h3>
+      <div class="cu-meta"><span class="pill blue">AMPLIADA</span><span class="pill gray">Ola 5</span><span class="pill gray">Gerencia</span><span class="pill violet">Consulta</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> el libro de resultados muestra la diferencia mes a mes.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&#243;n</span><a href="simulador.html#h6/2">H6 &middot; paso 2</a></div>
+    <ol class="steps">
+      <li><p>Abra <b>Resultados</b> y la hoja <b>Predicho y real</b>.</p><figure class="cap" data-cap="s71-predicho-real" data-marks="1,2,3"><ul class="leg"><li data-n="1">Se predijo y pas&#243;</li><li data-n="2">Las dos l&#237;neas</li><li data-n="3">La diferencia, mes a mes</li></ul></figure></li>
+    </ol>
+    <p class="cu-e">Por definir: <a href="#vacio-e16">E16</a></p>
+  </article>
+  <article class="cu" id="cu-29" data-perfil="consulta" data-ola="5">
+    <div class="cu-head"><span class="cu-id">CU-29</span><div><h3>Probar con el a&#241;o pasado <span class="pill warn">[PROPUESTA]</span></h3>
+      <div class="cu-meta"><span class="pill blue">AMPLIADA</span><span class="pill gray">Ola 5</span><span class="pill gray">Gerencia</span><span class="pill violet">Consulta</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> se ve qu&#233; habr&#237;a pasado con las existencias si se hubiera seguido la sugerencia.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&#243;n</span><a href="simulador.html#h6/4">H6 &middot; paso 4</a></div>
+    <div class="note"><b>[PROPUESTA]</b> Todo este caso es una idea por aprobar.</div>
+    <div class="note blue"><b>Regla de ejemplo.</b> Con qu&#233; se compara todav&#237;a no se ha decidido.</div>
+    <ol class="steps">
+      <li><p>En <b>Resultados</b>, abra <b>Probar con el a&#241;o pasado</b>.</p><figure class="cap" data-cap="s72-probar-pasado" data-marks="1,2,3,4"><ul class="leg"><li data-n="1">Es una propuesta, con una regla de ejemplo</li><li data-n="2">D&#237;as en que no habr&#237;a habido</li><li data-n="3">Dinero quieto en bodega</li><li data-n="4">Mes a mes</li></ul></figure></li>
+    </ol>
+    <p class="cu-e">Por definir: <a href="#vacio-e19">E19</a></p>
+  </article>
+</section>
+<section class="block casos" id="seccion-f">
+  <h2>F. Otras &#225;reas</h2>
+  <p class="lead">Ola 6. Las mismas pantallas, con otros datos.</p>
+  <article class="cu" id="cu-30" data-perfil="operacion" data-ola="6">
+    <div class="cu-head"><span class="cu-id">CU-30</span><div><h3>Revisar el presupuesto</h3>
+      <div class="cu-meta"><span class="pill ok">MAQUETA</span><span class="pill gray">Ola 6</span><span class="pill gray">Gerencia</span><span class="pill violet">Operaci&#243;n</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> se ven los rubros que se pasar&#237;an de lo aprobado.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&#243;n</span><a href="simulador.html#h7/1">H7 &middot; paso 1</a></div>
+    <div class="note blue"><b>Regla de ejemplo.</b> Los porcentajes de los avisos todav&#237;a no se han decidido.</div>
+    <ol class="steps">
+      <li><p>Abra el modelo de presupuesto y pulse <b>Se pasa</b>.</p><figure class="cap" data-cap="s74-presupuesto-pasa" data-marks="1,2,3"><ul class="leg"><li data-n="1">Solo los que se pasan</li><li data-n="2">El rubro</li><li data-n="3">Qu&#233; hacer</li></ul></figure></li>
+      <li><p>Pulse un rubro para ver cu&#225;nto se pasar&#237;a y por qu&#233;.</p><figure class="cap" data-cap="s75-rubro" data-marks="1,2,3"><ul class="leg"><li data-n="1">Lo que se gastar&#237;a</li><li data-n="2">Lo aprobado</li><li data-n="3">La diferencia</li></ul></figure></li>
+    </ol>
+    <p class="cu-e">Por definir: <a href="#vacio-e17">E17</a></p>
+  </article>
+  <article class="cu" id="cu-31" data-perfil="consulta" data-ola="6">
+    <div class="cu-head"><span class="cu-id">CU-31</span><div><h3>Saber qu&#233; publicar en redes</h3>
+      <div class="cu-meta"><span class="pill ok">MAQUETA</span><span class="pill gray">Ola 6</span><span class="pill gray">Analista</span><span class="pill violet">Consulta</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> se ve qu&#233; formato crece y cu&#225;l pierde alcance.</div>
+    <div class="note blue"><b>Regla de ejemplo.</b> Los porcentajes de los avisos todav&#237;a no se han decidido.</div>
+    <ol class="steps">
+      <li><p>Abra el modelo de redes sociales. Cada fila es un formato de una red.</p><figure class="cap" data-cap="s78-redes" data-marks="1,2,3"><ul class="leg"><li data-n="1">Cu&#225;ntos crecen y cu&#225;ntos caen</li><li data-n="2">Qu&#233; hacer</li><li data-n="3">A cu&#225;nta gente llegar&#237;a</li></ul></figure></li>
+    </ol>
+    <p class="cu-e">Por definir: <a href="#vacio-e17">E17</a></p>
+  </article>
+  <article class="cu" id="cu-32" data-perfil="consulta" data-ola="6">
+    <div class="cu-head"><span class="cu-id">CU-32</span><div><h3>Saber si la planta alcanza</h3>
+      <div class="cu-meta"><span class="pill ok">MAQUETA</span><span class="pill gray">Ola 6</span><span class="pill gray">Analista</span><span class="pill violet">Consulta</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> se ven los productos que no caben en la capacidad del mes.</div>
+    <div class="note blue"><b>Regla de ejemplo.</b> El 85% de capacidad todav&#237;a no se ha decidido.</div>
+    <ol class="steps">
+      <li><p>Abra el modelo de producci&#243;n.</p><figure class="cap" data-cap="s79-produccion" data-marks="1,2,3"><ul class="leg"><li data-n="1">Cu&#225;ntos no alcanzan</li><li data-n="2">Qu&#233; hacer</li><li data-n="3">El m&#225;s urgente</li></ul></figure></li>
+    </ol>
+    <p class="cu-e">Por definir: <a href="#vacio-e17">E17</a></p>
+  </article>
+  <article class="cu" id="cu-33" data-perfil="operacion" data-ola="6">
+    <div class="cu-head"><span class="cu-id">CU-33</span><div><h3>Comprar ropa por tallas</h3>
+      <div class="cu-meta"><span class="pill ok">MAQUETA</span><span class="pill gray">Ola 6</span><span class="pill gray">Comprador</span><span class="pill violet">Operaci&#243;n</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> se ve qu&#233; tallas faltan y qu&#233; conviene rebajar.</div>
+    <div class="note"><b>[PROPUESTA]</b> Es una idea por aprobar: las tallas y las rebajas.</div>
+    <ol class="steps">
+      <li><p>Abra el modelo de ropa. Los avisos dicen qu&#233; reponer, qu&#233; tallas faltan y qu&#233; rebajar.</p><figure class="cap" data-cap="s80-ropa" data-marks="1,2"><ul class="leg"><li data-n="1">Los avisos de ropa</li><li data-n="2">Una prenda</li></ul></figure></li>
+      <li><p>Pulse la prenda y abra <b>Tallas</b>.</p><figure class="cap" data-cap="s81-tallas" data-marks="1,2,3"><ul class="leg"><li data-n="1">Tallas</li><li data-n="2">Lo que hay y lo que falta</li><li data-n="3">Las que se agotan</li></ul></figure></li>
+    </ol>
+    <p class="cu-e">Por definir: <a href="#vacio-e18">E18</a>, <a href="#vacio-e21">E21</a></p>
+  </article>
+  <article class="cu" id="cu-34" data-perfil="operacion" data-ola="6">
+    <div class="cu-head"><span class="cu-id">CU-34</span><div><h3>Comprar ferreter&#237;a por empaque</h3>
+      <div class="cu-meta"><span class="pill ok">MAQUETA</span><span class="pill gray">Ola 6</span><span class="pill gray">Comprador</span><span class="pill violet">Operaci&#243;n</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> la compra se redondea al empaque y se ve el dinero quieto.</div>
+    <div class="note"><b>[PROPUESTA]</b> Es una idea por aprobar: los empaques y el dinero quieto.</div>
+    <ol class="steps">
+      <li><p>Abra el modelo de ferreter&#237;a. <b>Sin movimiento</b> muestra el dinero quieto.</p><figure class="cap" data-cap="s82-ferreteria" data-marks="1,2"><ul class="leg"><li data-n="1">Lo que no se vende</li><li data-n="2">Un producto que se compra por estiba</li></ul></figure></li>
+      <li><p>Pulse el producto y abra <b>C&#243;mo se calcul&#243;</b>. El &#250;ltimo paso redondea al empaque.</p><figure class="cap" data-cap="s83-empaque" data-marks="1,2,3"><ul class="leg"><li data-n="1">Lo que har&#237;a falta</li><li data-n="2">Redondeado a estibas</li><li data-n="3">Dinero en bodega</li></ul></figure></li>
+    </ol>
+    <p class="cu-e">Por definir: <a href="#vacio-e21">E21</a></p>
+  </article>
+  <article class="cu" id="cu-35" data-perfil="operacion" data-ola="6">
+    <div class="cu-head"><span class="cu-id">CU-35</span><div><h3>Comprar medicamentos sin que se venzan</h3>
+      <div class="cu-meta"><span class="pill ok">MAQUETA</span><span class="pill gray">Ola 6</span><span class="pill gray">Comprador</span><span class="pill violet">Operaci&#243;n</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> se descuenta lo que se vencer&#237;a antes de venderse.</div>
+    <div class="note"><b>[PROPUESTA]</b> Es una idea por aprobar: los vencimientos.</div>
+    <ol class="steps">
+      <li><p>Abra el modelo de medicamentos y mire los que est&#225;n <b>Por vencer</b>.</p><figure class="cap" data-cap="s84-medicamentos" data-marks="1,2"><ul class="leg"><li data-n="1">Por vencer</li><li data-n="2">Un medicamento</li></ul></figure></li>
+      <li><p>Pulse el medicamento y abra <b>Lotes</b>.</p><figure class="cap" data-cap="s85-lotes" data-marks="1,2,3"><ul class="leg"><li data-n="1">Lotes</li><li data-n="2">Cu&#225;ndo vence cada uno</li><li data-n="3">Lo que se perder&#237;a</li></ul></figure></li>
+    </ol>
+    <p class="cu-e">Por definir: <a href="#vacio-e4">E4</a>, <a href="#vacio-e21">E21</a></p>
+  </article>
+</section>
+<section class="block casos" id="seccion-g">
+  <h2>G. Escenarios, modelo propio, IA y cartera</h2>
+  <p class="lead">Ola 7. Lo que viene despu&#233;s del piloto.</p>
+  <article class="cu" id="cu-36" data-perfil="operacion" data-ola="7">
+    <div class="cu-head"><span class="cu-id">CU-36</span><div><h3>Guardar un escenario "qu&#233; pasa si" <span class="pill warn">[PROPUESTA]</span></h3>
+      <div class="cu-meta"><span class="pill blue">AMPLIADA</span><span class="pill gray">Ola 7</span><span class="pill gray">Analista</span><span class="pill violet">Operaci&#243;n</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> se comparan varios futuros sin tocar el pron&#243;stico real.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&#243;n</span><a href="simulador.html#h8/1">H8 &middot; paso 1</a></div>
+    <div class="note"><b>[PROPUESTA]</b> Todo este caso es una idea por aprobar.</div>
+    <ol class="steps">
+      <li><p>Abra la pesta&#241;a <b>Escenarios</b> y mueva lo que quiera probar. El resultado cambia al instante.</p><figure class="cap" data-cap="s86-escenario" data-marks="1,2,3,4,5,6"><ul class="leg"><li data-n="1">Si se vende m&#225;s o menos</li><li data-n="2">Si el proveedor se demora</li><li data-n="3">Demanda baja, esperada o alta</li><li data-n="4">Qu&#233; cambiar&#237;a</li><li data-n="5">Nombre</li><li data-n="6">Guardar</li></ul></figure></li>
+      <li><p>Al guardarlo, queda junto a los dem&#225;s para compararlos.</p><figure class="cap" data-cap="s87-escenario-guardado" data-marks="1,2"><ul class="leg"><li data-n="1">El que acaba de guardar</li><li data-n="2">Todos, contra lo de hoy</li></ul></figure></li>
+    </ol>
+    <p class="cu-e">Por definir: <a href="#vacio-e22">E22</a></p>
+  </article>
+  <article class="cu" id="cu-37" data-perfil="operacion" data-ola="7">
+    <div class="cu-head"><span class="cu-id">CU-37</span><div><h3>Entrenar el modelo propio</h3>
+      <div class="cu-meta"><span class="pill ok">MAQUETA</span><span class="pill gray">Ola 7</span><span class="pill gray">Analista</span><span class="pill violet">Operaci&#243;n</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> el sistema aprende con los datos de la empresa y dice si le gana a los dem&#225;s.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&#243;n</span><a href="simulador.html#h8/3">H8 &middot; paso 3</a></div>
+    <ol class="steps">
+      <li><p>Abra la pesta&#241;a <b>Modelo propio</b>. Elija si compite, si solo observa o si queda apagado.</p><figure class="cap" data-cap="s88-modelo-propio" data-marks="1,2,3"><ul class="leg"><li data-n="1">Compite, observa o apagado</li><li data-n="2">C&#243;mo aprende</li><li data-n="3">En qu&#233; se fija</li></ul></figure></li>
+      <li><p>M&#225;s abajo dice, sin adornos, si le gana a los dem&#225;s m&#233;todos.</p><figure class="cap" data-cap="s89-propio-compara" data-marks="1,2"><ul class="leg"><li data-n="1">&#191;Le gana a los dem&#225;s?</li><li data-n="2">D&#243;nde acierta m&#225;s</li></ul></figure></li>
+    </ol>
+    <p class="cu-e">Por definir: <a href="#vacio-e23">E23</a></p>
+  </article>
+  <article class="cu" id="cu-38" data-perfil="configuracion" data-ola="7">
+    <div class="cu-head"><span class="cu-id">CU-38</span><div><h3>Armar un modelo con ayuda de la IA <span class="pill warn">[PROPUESTA]</span></h3>
+      <div class="cu-meta"><span class="pill blue">AMPLIADA</span><span class="pill gray">Ola 7</span><span class="pill gray">Analista</span><span class="pill violet">Configuraci&#243;n</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> la IA propone, la persona revisa y aprueba.</div>
+    <div class="note"><b>[PROPUESTA]</b> Todo este caso es una idea por aprobar.</div>
+    <ol class="steps">
+      <li><p>En <b>Modelos</b>, pulse <span class="k">Armar con la IA</span> y cuente qu&#233; quiere saber.</p><figure class="cap" data-cap="s90-ia-pregunta" data-marks="1,2,3"><ul class="leg"><li data-n="1">Escr&#237;balo con sus palabras</li><li data-n="2">Pedir la propuesta</li><li data-n="3">O use un ejemplo</li></ul></figure></li>
+      <li><p>La IA propone el modelo completo y dice qu&#233; le falta.</p><figure class="cap" data-cap="s91-ia-propone" data-marks="1,2,3,4"><ul class="leg"><li data-n="1">Lo que pidi&#243;</li><li data-n="2">La propuesta</li><li data-n="3">Lo que la IA no sabe</li><li data-n="4">Revisar</li></ul></figure></li>
+      <li><p>Pulse <span class="k">Revisar en el asistente</span>. Nada se crea hasta que usted lo apruebe.</p><figure class="cap" data-cap="s92-ia-revisar" data-marks="1,2,3"><ul class="leg"><li data-n="1">Aviso: lo llen&#243; la IA</li><li data-n="2">Los cinco pasos</li><li data-n="3">Revisar el siguiente</li></ul></figure></li>
+    </ol>
+    <p class="cu-e">Por definir: <a href="#vacio-e5">E5</a></p>
+  </article>
+  <article class="cu" id="cu-39" data-perfil="consulta" data-ola="7">
+    <div class="cu-head"><span class="cu-id">CU-39</span><div><h3>Predecir cu&#225;ndo pagar&#237;a cada cliente <span class="pill warn">[PROPUESTA]</span></h3>
+      <div class="cu-meta"><span class="pill blue">AMPLIADA</span><span class="pill gray">Ola 7</span><span class="pill gray">Gerencia</span><span class="pill violet">Consulta</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> se ve la fecha probable de pago. Una predicci&#243;n nunca modifica la contabilidad.</div>
+    <div class="note"><b>[PROPUESTA]</b> Todo este caso es una idea por aprobar.</div>
+    <ol class="steps">
+      <li><p>En <b>Modelos</b>, abra <b>Cartera</b>.</p><figure class="cap" data-cap="s93-cartera" data-marks="1,2,3,4"><ul class="leg"><li data-n="1">No toca la contabilidad</li><li data-n="2">Lo que vence y lo que entrar&#237;a</li><li data-n="3">Cu&#225;ndo vence, contra cu&#225;ndo pagar&#237;a</li><li data-n="4">Factura por factura</li></ul></figure></li>
+      <li><p>Pulse una factura para ver cu&#225;nto suele tardar ese cliente.</p><figure class="cap" data-cap="s94-factura" data-marks="1,2"><ul class="leg"><li data-n="1">La fecha probable</li><li data-n="2">Cu&#225;nto tard&#243; antes</li></ul></figure></li>
+    </ol>
+    <p class="cu-e">Por definir: <a href="#vacio-e20">E20</a></p>
+  </article>
+</section>
+<p class="nada" id="nada" hidden>Ning&#250;n caso coincide con lo que busca.</p>
+
+<section class="block" id="matriz">
+  <h2>Matriz de casos</h2>
+  <p class="lead"><b>MAQUETA</b>: la pantalla ya exist&#237;a y el caso se recorre completo. <b>AMPLIADA</b>: hubo que agregar una pantalla o un control. <b>SOLO TEXTO</b>: no hay pantalla.</p>
+  <table class="mx mx-olas"><thead><tr><th>Ola</th><th>Casos</th><th>MAQUETA</th><th>AMPLIADA</th><th>SOLO TEXTO</th></tr></thead><tbody>
+    <tr><td><a href="#seccion-a">1. Hist&#243;rico de gran volumen</a></td><td>5</td><td>0</td><td>5</td><td>0</td></tr>
+    <tr><td><a href="#seccion-b">2. Res&#250;menes y calidad de los datos</a></td><td>4</td><td>1</td><td>3</td><td>0</td></tr>
+    <tr><td><a href="#seccion-c">3. Crear un modelo y calcularlo</a></td><td>8</td><td>6</td><td>2</td><td>0</td></tr>
+    <tr><td><a href="#seccion-d">4. Simulaci&#243;n a ciegas y sala de c&#225;lculo</a></td><td>5</td><td>5</td><td>0</td><td>0</td></tr>
+    <tr><td><a href="#seccion-e">5. Inventarios completo</a></td><td>7</td><td>2</td><td>5</td><td>0</td></tr>
+    <tr><td><a href="#seccion-f">6. Presupuesto, redes, producci&#243;n y otros inventarios</a></td><td>6</td><td>6</td><td>0</td><td>0</td></tr>
+    <tr><td><a href="#seccion-g">7. Escenarios, modelo propio, IA y cartera</a></td><td>4</td><td>1</td><td>3</td><td>0</td></tr>
+    <tr class="tot"><td>Total</td><td>39</td><td>21</td><td>18</td><td>0</td></tr></tbody></table>
+  <table class="mx" style="margin-top:16px"><thead><tr><th>CU</th><th>Caso</th><th>Ola</th><th>Perfil</th><th>Estado</th><th>Por definir</th></tr></thead><tbody>
+    <tr><td><a href="#cu-01">01</a></td><td>Crear un Contenedor de tipo Hist&#243;rico</td><td>1</td><td>Configuraci&#243;n</td><td><span class="pill blue">AMPLIADA</span></td><td><a href="#vacio-e9">E9</a></td></tr>
+    <tr><td><a href="#cu-02">02</a></td><td>Cargar cinco a&#241;os de ventas por partes</td><td>1</td><td>Configuraci&#243;n</td><td><span class="pill blue">AMPLIADA</span></td><td>-</td></tr>
+    <tr><td><a href="#cu-03">03</a></td><td>Saber que una carga no cabe, antes de perder datos</td><td>1</td><td>Configuraci&#243;n</td><td><span class="pill blue">AMPLIADA</span></td><td><a href="#vacio-e9">E9</a></td></tr>
+    <tr><td><a href="#cu-04">04</a></td><td>Programar la carga diaria</td><td>1</td><td>Configuraci&#243;n</td><td><span class="pill blue">AMPLIADA</span></td><td><a href="#vacio-e10">E10</a></td></tr>
+    <tr><td><a href="#cu-05">05</a></td><td>Corregir un periodo ya cargado</td><td>1</td><td>Operaci&#243;n</td><td><span class="pill blue">AMPLIADA</span></td><td><a href="#vacio-e10">E10</a></td></tr>
+    <tr><td><a href="#cu-06">06</a></td><td>Ver las ventas por d&#237;a, semana o mes</td><td>2</td><td>Consulta</td><td><span class="pill blue">AMPLIADA</span></td><td>-</td></tr>
+    <tr><td><a href="#cu-07">07</a></td><td>Confirmar un mes en cero sospechoso</td><td>2</td><td>Operaci&#243;n</td><td><span class="pill ok">MAQUETA</span></td><td><a href="#vacio-e11">E11</a></td></tr>
+    <tr><td><a href="#cu-08">08</a></td><td>Crear el Contenedor de existencias y compras en camino</td><td>2</td><td>Configuraci&#243;n</td><td><span class="pill blue">AMPLIADA</span></td><td><a href="#vacio-e2">E2</a>, <a href="#vacio-e7">E7</a>, <a href="#vacio-e8">E8</a></td></tr>
+    <tr><td><a href="#cu-09">09</a></td><td>Saber que un dato est&#225; viejo</td><td>2</td><td>Consulta</td><td><span class="pill blue">AMPLIADA</span></td><td><a href="#vacio-e2">E2</a>, <a href="#vacio-e12">E12</a></td></tr>
+    <tr><td><a href="#cu-10">10</a></td><td>Ver todos los modelos de un vistazo</td><td>3</td><td>Consulta</td><td><span class="pill ok">MAQUETA</span></td><td>-</td></tr>
+    <tr><td><a href="#cu-11">11</a></td><td>Crear un modelo con el asistente</td><td>3</td><td>Operaci&#243;n</td><td><span class="pill ok">MAQUETA</span></td><td><a href="#vacio-e3">E3</a>, <a href="#vacio-e6">E6</a></td></tr>
+    <tr><td><a href="#cu-12">12</a></td><td>Elegir los m&#233;todos de un modelo</td><td>3</td><td>Configuraci&#243;n</td><td><span class="pill ok">MAQUETA</span></td><td>-</td></tr>
+    <tr><td><a href="#cu-13">13</a></td><td>Calcular en segundo plano</td><td>3</td><td>Operaci&#243;n</td><td><span class="pill ok">MAQUETA</span></td><td><a href="#vacio-e16">E16</a></td></tr>
+    <tr><td><a href="#cu-14">14</a></td><td>Ver por qu&#233; fall&#243; un c&#225;lculo y repetirlo <b>[PROPUESTA]</b></td><td>3</td><td>Operaci&#243;n</td><td><span class="pill blue">AMPLIADA</span></td><td><a href="#vacio-e15">E15</a></td></tr>
+    <tr><td><a href="#cu-15">15</a></td><td>Programar el c&#225;lculo</td><td>3</td><td>Configuraci&#243;n</td><td><span class="pill blue">AMPLIADA</span></td><td>-</td></tr>
+    <tr><td><a href="#cu-16">16</a></td><td>Ordenar, agrupar y acomodar la tabla</td><td>3</td><td>Consulta</td><td><span class="pill ok">MAQUETA</span></td><td>-</td></tr>
+    <tr><td><a href="#cu-17">17</a></td><td>Crear un campo calculado con condiciones</td><td>3</td><td>Configuraci&#243;n</td><td><span class="pill ok">MAQUETA</span></td><td>-</td></tr>
+    <tr><td><a href="#cu-18">18</a></td><td>Simular a ciegas</td><td>4</td><td>Operaci&#243;n</td><td><span class="pill ok">MAQUETA</span></td><td><a href="#vacio-e23">E23</a></td></tr>
+    <tr><td><a href="#cu-19">19</a></td><td>Arrastrar la cortina</td><td>4</td><td>Operaci&#243;n</td><td><span class="pill ok">MAQUETA</span></td><td>-</td></tr>
+    <tr><td><a href="#cu-20">20</a></td><td>Comparar los m&#233;todos uno por uno</td><td>4</td><td>Consulta</td><td><span class="pill ok">MAQUETA</span></td><td>-</td></tr>
+    <tr><td><a href="#cu-21">21</a></td><td>Ver la sala de c&#225;lculo</td><td>4</td><td>Consulta</td><td><span class="pill ok">MAQUETA</span></td><td>-</td></tr>
+    <tr><td><a href="#cu-22">22</a></td><td>Usar la mezcla de los tres mejores, o dejar uno solo</td><td>4</td><td>Operaci&#243;n</td><td><span class="pill ok">MAQUETA</span></td><td>-</td></tr>
+    <tr><td><a href="#cu-23">23</a></td><td>Saber qu&#233; comprar hoy</td><td>5</td><td>Operaci&#243;n</td><td><span class="pill ok">MAQUETA</span></td><td><a href="#vacio-e3">E3</a>, <a href="#vacio-e8">E8</a></td></tr>
+    <tr><td><a href="#cu-24">24</a></td><td>Entender de d&#243;nde sale una compra sugerida</td><td>5</td><td>Consulta</td><td><span class="pill ok">MAQUETA</span></td><td><a href="#vacio-e8">E8</a></td></tr>
+    <tr><td><a href="#cu-25">25</a></td><td>Fijar la importancia de los art&#237;culos</td><td>5</td><td>Configuraci&#243;n</td><td><span class="pill blue">AMPLIADA</span></td><td><a href="#vacio-e4">E4</a>, <a href="#vacio-e6">E6</a></td></tr>
+    <tr><td><a href="#cu-26">26</a></td><td>Ver cu&#225;ndo ser&#237;a la pr&#243;xima venta</td><td>5</td><td>Consulta</td><td><span class="pill blue">AMPLIADA</span></td><td>-</td></tr>
+    <tr><td><a href="#cu-27">27</a></td><td>Aprobar la compra</td><td>5</td><td>Operaci&#243;n</td><td><span class="pill blue">AMPLIADA</span></td><td><a href="#vacio-e6">E6</a>, <a href="#vacio-e13">E13</a>, <a href="#vacio-e14">E14</a></td></tr>
+    <tr><td><a href="#cu-28">28</a></td><td>Comparar lo que se predijo con lo que se vendi&#243;</td><td>5</td><td>Consulta</td><td><span class="pill blue">AMPLIADA</span></td><td><a href="#vacio-e16">E16</a></td></tr>
+    <tr><td><a href="#cu-29">29</a></td><td>Probar con el a&#241;o pasado <b>[PROPUESTA]</b></td><td>5</td><td>Consulta</td><td><span class="pill blue">AMPLIADA</span></td><td><a href="#vacio-e19">E19</a></td></tr>
+    <tr><td><a href="#cu-30">30</a></td><td>Revisar el presupuesto</td><td>6</td><td>Operaci&#243;n</td><td><span class="pill ok">MAQUETA</span></td><td><a href="#vacio-e17">E17</a></td></tr>
+    <tr><td><a href="#cu-31">31</a></td><td>Saber qu&#233; publicar en redes</td><td>6</td><td>Consulta</td><td><span class="pill ok">MAQUETA</span></td><td><a href="#vacio-e17">E17</a></td></tr>
+    <tr><td><a href="#cu-32">32</a></td><td>Saber si la planta alcanza</td><td>6</td><td>Consulta</td><td><span class="pill ok">MAQUETA</span></td><td><a href="#vacio-e17">E17</a></td></tr>
+    <tr><td><a href="#cu-33">33</a></td><td>Comprar ropa por tallas <b>[PROPUESTA]</b></td><td>6</td><td>Operaci&#243;n</td><td><span class="pill ok">MAQUETA</span></td><td><a href="#vacio-e18">E18</a>, <a href="#vacio-e21">E21</a></td></tr>
+    <tr><td><a href="#cu-34">34</a></td><td>Comprar ferreter&#237;a por empaque <b>[PROPUESTA]</b></td><td>6</td><td>Operaci&#243;n</td><td><span class="pill ok">MAQUETA</span></td><td><a href="#vacio-e21">E21</a></td></tr>
+    <tr><td><a href="#cu-35">35</a></td><td>Comprar medicamentos sin que se venzan <b>[PROPUESTA]</b></td><td>6</td><td>Operaci&#243;n</td><td><span class="pill ok">MAQUETA</span></td><td><a href="#vacio-e4">E4</a>, <a href="#vacio-e21">E21</a></td></tr>
+    <tr><td><a href="#cu-36">36</a></td><td>Guardar un escenario "qu&#233; pasa si" <b>[PROPUESTA]</b></td><td>7</td><td>Operaci&#243;n</td><td><span class="pill blue">AMPLIADA</span></td><td><a href="#vacio-e22">E22</a></td></tr>
+    <tr><td><a href="#cu-37">37</a></td><td>Entrenar el modelo propio</td><td>7</td><td>Operaci&#243;n</td><td><span class="pill ok">MAQUETA</span></td><td><a href="#vacio-e23">E23</a></td></tr>
+    <tr><td><a href="#cu-38">38</a></td><td>Armar un modelo con ayuda de la IA <b>[PROPUESTA]</b></td><td>7</td><td>Configuraci&#243;n</td><td><span class="pill blue">AMPLIADA</span></td><td><a href="#vacio-e5">E5</a></td></tr>
+    <tr><td><a href="#cu-39">39</a></td><td>Predecir cu&#225;ndo pagar&#237;a cada cliente <b>[PROPUESTA]</b></td><td>7</td><td>Consulta</td><td><span class="pill blue">AMPLIADA</span></td><td><a href="#vacio-e20">E20</a></td></tr></tbody></table>
+</section>
+<section class="block" id="vacios">
+  <h2>Lo que falta definir</h2>
+  <p class="lead">Preguntas que la especificaci&#243;n todav&#237;a no responde. Mientras tanto, la maqueta usa lo que dice la cuarta columna.</p>
+  <table class="mx"><thead><tr><th>C&#243;digo</th><th>Tema</th><th>Pregunta</th><th>Qu&#233; hace hoy la maqueta</th><th>Decisi&#243;n</th></tr></thead><tbody>
+    <tr id="vacio-e1"><td><b>E1</b></td><td>Cliente piloto</td><td>&#191;Con qu&#233; cliente y qu&#233; 50 a 200 art&#237;culos se hace el piloto?</td><td>EMPRESA DEMO, 48 art&#237;culos inventados</td><td><span class="pill warn">Pendiente</span></td></tr>
+    <tr id="vacio-e2"><td><b>E2</b></td><td>Qui&#233;n actualiza las existencias</td><td>&#191;Las sube una persona, las trae una conexi&#243;n o llegan del sistema contable?</td><td>Un Contenedor con fecha por dato y un bot&#243;n para actualizar</td><td><span class="pill warn">Pendiente</span></td></tr>
+    <tr id="vacio-e3"><td><b>E3</b></td><td>Regla del sem&#225;foro</td><td>&#191;Cu&#225;ndo es "Comprar ya", "Pedir pronto" y "Sobra"?</td><td>Rojo si no alcanza hasta que llegue el pedido, amarillo si baja del punto de pedido, azul si hay para m&#225;s de 180 d&#237;as</td><td><span class="pill blue">Regla de ejemplo</span></td></tr>
+    <tr id="vacio-e4"><td><b>E4</b></td><td>Niveles por importancia</td><td>&#191;Qu&#233; porcentaje lleva cada nivel y qui&#233;n marca un art&#237;culo cr&#237;tico?</td><td>A 98%, B 95%, C 90%. Medicamentos: 99%, 95% y 90%</td><td><span class="pill blue">Regla de ejemplo</span></td></tr>
+    <tr id="vacio-e5"><td><b>E5</b></td><td>IA para armar modelos</td><td>&#191;Qu&#233; IA responde, con qu&#233; tope, y c&#243;mo se relaciona con ORION?</td><td>Un guion fijo. No se nombra a ORION</td><td><span class="pill warn">Pendiente</span></td></tr>
+    <tr id="vacio-e6"><td><b>E6</b></td><td>Permisos</td><td>&#191;Qui&#233;n puede crear modelos, cambiar la importancia y aprobar compras?</td><td>Cinco papeles de ejemplo, sin bloquear nada</td><td><span class="pill gray">Pasa a desarrollo</span></td></tr>
+    <tr id="vacio-e7"><td><b>E7</b></td><td>Art&#237;culo o art&#237;culo y bodega</td><td>&#191;Se pronostica por art&#237;culo, o por art&#237;culo en cada bodega?</td><td>Cada art&#237;culo est&#225; en una sola bodega</td><td><span class="pill warn">Pendiente</span></td></tr>
+    <tr id="vacio-e8"><td><b>E8</b></td><td>Qu&#233; cuenta como venta y como disponible</td><td>&#191;Se restan devoluciones? &#191;Lo reservado cuenta como disponible?</td><td>Venta es la cantidad facturada. Disponible es lo de bodega m&#225;s lo que viene</td><td><span class="pill gray">Pasa a desarrollo</span></td></tr>
+    <tr id="vacio-e9"><td><b>E9</b></td><td>Tope del Hist&#243;rico</td><td>&#191;Cu&#225;ntos registros caben y qui&#233;n autoriza ampliar?</td><td>12 millones por Contenedor</td><td><span class="pill blue">Regla de ejemplo</span></td></tr>
+    <tr id="vacio-e10"><td><b>E10</b></td><td>Qu&#233; hace &#250;nico a un registro</td><td>&#191;Factura y l&#237;nea bastan en todas las fuentes? &#191;Y si el origen borra una factura?</td><td>Factura y l&#237;nea. No se simula el borrado</td><td><span class="pill gray">Pasa a desarrollo</span></td></tr>
+    <tr id="vacio-e11"><td><b>E11</b></td><td>Cu&#225;ndo sospechar de un mes en cero</td><td>&#191;Qu&#233; tan raro debe ser? &#191;La correcci&#243;n cambia la historia o solo el c&#225;lculo?</td><td>Un cero entre dos meses con ventas. Se rellena con el promedio de los dos</td><td><span class="pill blue">Regla de ejemplo</span></td></tr>
+    <tr id="vacio-e12"><td><b>E12</b></td><td>Cu&#225;ndo un dato est&#225; viejo</td><td>&#191;Desde cu&#225;ntos d&#237;as se avisa?</td><td>3 d&#237;as</td><td><span class="pill blue">Regla de ejemplo</span></td></tr>
+    <tr id="vacio-e13"><td><b>E13</b></td><td>Lo que ya se envi&#243; a compras</td><td>&#191;Se descuenta de la pr&#243;xima sugerencia desde que se env&#237;a, o cuando haya orden de compra?</td><td>Queda marcado y no se puede enviar otra vez, pero la sugerencia no baja</td><td><span class="pill warn">Pendiente</span></td></tr>
+    <tr id="vacio-e14"><td><b>E14</b></td><td>C&#243;mo llega a Requerimientos</td><td>&#191;Una necesidad por art&#237;culo, o una sola con todos? &#191;Qui&#233;n queda como solicitante?</td><td>Una por art&#237;culo, origen Reabastecimiento, estado Recibido</td><td><span class="pill gray">Pasa a desarrollo</span></td></tr>
+    <tr id="vacio-e15"><td><b>E15</b></td><td>Si un m&#233;todo falla</td><td>&#191;Los dem&#225;s siguen y la corrida queda con advertencias?</td><td>S&#237;, marcado como propuesta</td><td><span class="pill warn">Pendiente</span></td></tr>
+    <tr id="vacio-e16"><td><b>E16</b></td><td>Cu&#225;nto se guarda de cada corrida</td><td>&#191;Cu&#225;ntos meses se conserva lo que se predijo, para compararlo despu&#233;s?</td><td>Un a&#241;o</td><td><span class="pill warn">Pendiente</span></td></tr>
+    <tr id="vacio-e17"><td><b>E17</b></td><td>Avisos de las otras &#225;reas</td><td>&#191;Con qu&#233; porcentajes avisan presupuesto, redes y producci&#243;n?</td><td>Presupuesto 3% y 8%, redes 5% y 8%, capacidad 85%</td><td><span class="pill blue">Regla de ejemplo</span></td></tr>
+    <tr id="vacio-e18"><td><b>E18</b></td><td>Art&#237;culos nuevos</td><td>&#191;C&#243;mo se pronostica una colecci&#243;n que todav&#237;a no tiene historia?</td><td>No se simula</td><td><span class="pill warn">Pendiente</span></td></tr>
+    <tr id="vacio-e19"><td><b>E19</b></td><td>Contra qu&#233; se prueba el a&#241;o pasado</td><td>&#191;C&#243;mo se compraba antes? Sin eso la comparaci&#243;n no dice nada</td><td>Pedir lo mismo que se vendi&#243; el mes anterior, sin reserva</td><td><span class="pill blue">Regla de ejemplo</span></td></tr>
+    <tr id="vacio-e20"><td><b>E20</b></td><td>Cartera</td><td>&#191;De d&#243;nde salen las facturas y qui&#233;n puede ver el riesgo de un cliente?</td><td>Seis clientes y 14 facturas inventadas</td><td><span class="pill gray">Pasa a desarrollo</span></td></tr>
+    <tr id="vacio-e21"><td><b>E21</b></td><td>Tallas, empaques y lotes</td><td>&#191;En qu&#233; Contenedor viven y qui&#233;n los mantiene?</td><td>Vienen con el art&#237;culo</td><td><span class="pill gray">Pasa a desarrollo</span></td></tr>
+    <tr id="vacio-e22"><td><b>E22</b></td><td>Escenarios</td><td>&#191;Los ve toda la empresa o solo quien los guard&#243;?</td><td>Los ve quien abre el modelo</td><td><span class="pill warn">Pendiente</span></td></tr>
+    <tr id="vacio-e23"><td><b>E23</b></td><td>Con cu&#225;l error se escoge</td><td>&#191;Gana el que acierta en el total o el que acierta art&#237;culo por art&#237;culo? En la maqueta no es el mismo</td><td>La simulaci&#243;n a ciegas muestra el total. La mezcla se escoge por art&#237;culo</td><td><span class="pill warn">Pendiente</span></td></tr></tbody></table>
+</section>
+
+<div class="foot">ECOREX &middot; Sistema de Tareas &middot; M&#243;dulo Pron&#243;sticos. SIMULACI&#211;N - m&#243;dulo en dise&#241;o, no construido. Las pantallas son una maqueta. Datos inventados: EMPRESA DEMO.</div>
+</main>
+</div>
+<script src="capturas.js"></script>
+<script src="js/manual.js"></script>
+</body>
+</html>

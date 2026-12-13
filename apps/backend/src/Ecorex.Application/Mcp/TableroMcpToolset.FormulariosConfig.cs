@@ -58,7 +58,7 @@ public sealed partial class TableroMcpToolset
         "cierre_automatico_formulario", "guardar_version_formulario", "listar_versiones_formulario",
         "restaurar_version_formulario", "listar_enlaces_formulario", "revocar_enlace_formulario",
         "campo_bloqueado", "campo_oculto", "valor_por_defecto_dinamico", "permisos_campo_por_rol",
-        "subformulario_de_campo", "diseno_campo", "renombrar_campo"
+        "subformulario_de_campo", "diseno_campo", "diseno_seccion", "renombrar_campo"
     };
 
     private const string FormProp = "\"formulario\":{\"type\":\"string\",\"description\":\"Id, codigo o titulo (ver list_forms)\"}";
@@ -201,11 +201,20 @@ public sealed partial class TableroMcpToolset
             Obj(FormProp + "," + CampoProp + ",\"subformulario\":{\"type\":\"string\",\"description\":\"Formulario hijo (id, codigo o titulo)\"}",
                 "formulario", "campo")),
         new("diseno_campo",
-            "Diseno visual de UN control: etiqueta (tamano, negrita, cursiva, color, ocultar), caja (fondo, borde, grosor, " +
+            "Diseno visual de UN control (campo, boton, texto o divisor; filas y secciones van por update_container con style_json): etiqueta (tamano, negrita, cursiva, color, ocultar), caja (fondo, borde, grosor, " +
             "redondeo, alto, alineacion), valor (tamano, negrita, color) y bloque (margenes, fondo). Solo cambia las claves " +
             "que envias en 'estilo'; 'quitar' devuelve claves al tema y limpiar=true vuelve al estilo del tema. Colores #hex, medidas " +
             "en px; lo invalido se descarta.",
             Obj(FormProp + "," + CampoProp + "," + EstiloProp + ",\"limpiar\":{\"type\":\"boolean\"}", "formulario", "campo")),
+        new("diseno_seccion",
+            "Diseno visual de UNA seccion, fila, columna, pestanas o modal: espaciado (margenes, relleno, separacion entre " +
+            "elementos), caja (fondo, borde, grosor, redondeo, sin sombra) y titulo (tamano, color, alineacion, sin mayusculas, " +
+            "ocultar). En filas y columnas el titulo y la sombra no aplican. Solo cambia las claves que envias en 'estilo'; " +
+            "'quitar' devuelve claves al tema y limpiar=true vuelve al estilo del tema. 'ancho_libre' activa o apaga " +
+            "'ocupar el ancho libre' (crece si un hermano de la fila se oculta). Colores #hex, medidas en px.",
+            Obj(FormProp + ",\"seccion\":{\"type\":\"string\",\"description\":\"Id o nombre del contenedor (ver get_form)\"}," +
+                EstiloSeccionProp + ",\"limpiar\":{\"type\":\"boolean\"},\"ancho_libre\":{\"type\":\"boolean\"}",
+                "formulario", "seccion")),
         new("renombrar_campo",
             "Cambia el NOMBRE INTERNO (field_code) de un campo EN CASCADA dentro del formulario: respuestas guardadas, " +
             "calculos, condicionales, grillas, autollenado, reglas propias y propiedades. aplicar=false (por defecto) solo " +
@@ -219,7 +228,8 @@ public sealed partial class TableroMcpToolset
     private static readonly string[] StyleKeys =
     {
         "labelSize", "labelBold", "labelItalic", "labelColor", "hideLabel", "boxBg", "borderColor", "borderWidth",
-        "radius", "height", "align", "marginTop", "marginBottom", "blockBg", "valueSize", "valueBold", "valueColor"
+        "radius", "height", "align", "marginTop", "marginBottom", "marginLeft", "marginRight", "blockBg", "valueSize",
+        "valueBold", "valueColor", "fullWidth"
     };
 
     private const string EstiloProp = "\"estilo\":{\"type\":\"object\",\"properties\":{" +
@@ -233,13 +243,43 @@ public sealed partial class TableroMcpToolset
         "\"align\":{\"type\":\"string\",\"enum\":[\"left\",\"center\",\"right\"]}," +
         "\"marginTop\":{\"type\":\"integer\",\"description\":\"0-120 px\"}," +
         "\"marginBottom\":{\"type\":\"integer\",\"description\":\"0-120 px\"}," +
+        "\"marginLeft\":{\"type\":\"integer\",\"description\":\"0-120 px\"}," +
+        "\"marginRight\":{\"type\":\"integer\",\"description\":\"0-120 px\"}," +
+        "\"fullWidth\":{\"type\":\"boolean\",\"description\":\"Solo botones: todo el ancho\"}," +
         "\"blockBg\":{\"type\":\"string\",\"description\":\"#hex\"}," +
         "\"valueSize\":{\"type\":\"integer\",\"description\":\"8-64 px\"}," +
         "\"valueBold\":{\"type\":\"boolean\"},\"valueColor\":{\"type\":\"string\",\"description\":\"#hex\"}" +
         "},\"additionalProperties\":false}," +
         "\"quitar\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"labelSize\",\"labelBold\",\"labelItalic\"," +
         "\"labelColor\",\"hideLabel\",\"boxBg\",\"borderColor\",\"borderWidth\",\"radius\",\"height\",\"align\",\"marginTop\"," +
-        "\"marginBottom\",\"blockBg\",\"valueSize\",\"valueBold\",\"valueColor\"]},\"description\":\"Claves que vuelven al tema\"}";
+        "\"marginBottom\",\"marginLeft\",\"marginRight\",\"fullWidth\",\"blockBg\",\"valueSize\",\"valueBold\",\"valueColor\"]},\"description\":\"Claves que vuelven al tema\"}";
+
+    private static readonly string[] SectionStyleKeys =
+    {
+        "marginTop", "marginBottom", "marginLeft", "marginRight", "padding", "gap", "bg", "borderColor", "borderWidth",
+        "radius", "noShadow", "titleSize", "titleColor", "titleAlign", "titlePlain", "hideTitle"
+    };
+
+    private const string EstiloSeccionProp = "\"estilo\":{\"type\":\"object\",\"properties\":{" +
+        "\"marginTop\":{\"type\":\"integer\",\"description\":\"0-120 px\"}," +
+        "\"marginBottom\":{\"type\":\"integer\",\"description\":\"0-120 px\"}," +
+        "\"marginLeft\":{\"type\":\"integer\",\"description\":\"0-120 px\"}," +
+        "\"marginRight\":{\"type\":\"integer\",\"description\":\"0-120 px\"}," +
+        "\"padding\":{\"type\":\"integer\",\"description\":\"Relleno: 0-80 px entre el borde y el contenido\"}," +
+        "\"gap\":{\"type\":\"integer\",\"description\":\"Separacion: 0-60 px entre los elementos de adentro\"}," +
+        "\"bg\":{\"type\":\"string\",\"description\":\"#hex\"},\"borderColor\":{\"type\":\"string\",\"description\":\"#hex\"}," +
+        "\"borderWidth\":{\"type\":\"integer\",\"description\":\"0-8 px\"}," +
+        "\"radius\":{\"type\":\"integer\",\"description\":\"0-40 px\"}," +
+        "\"noShadow\":{\"type\":\"boolean\",\"description\":\"Sin sombra (no aplica a filas ni columnas)\"}," +
+        "\"titleSize\":{\"type\":\"integer\",\"description\":\"8-48 px\"}," +
+        "\"titleColor\":{\"type\":\"string\",\"description\":\"#hex\"}," +
+        "\"titleAlign\":{\"type\":\"string\",\"enum\":[\"left\",\"center\",\"right\"]}," +
+        "\"titlePlain\":{\"type\":\"boolean\",\"description\":\"Titulo tal cual se escribio (sin pasarlo a mayusculas)\"}," +
+        "\"hideTitle\":{\"type\":\"boolean\"}" +
+        "},\"additionalProperties\":false}," +
+        "\"quitar\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"marginTop\",\"marginBottom\",\"marginLeft\"," +
+        "\"marginRight\",\"padding\",\"gap\",\"bg\",\"borderColor\",\"borderWidth\",\"radius\",\"noShadow\",\"titleSize\"," +
+        "\"titleColor\",\"titleAlign\",\"titlePlain\",\"hideTitle\"]},\"description\":\"Claves que vuelven al tema\"}";
 
     private async Task<McpToolResult> ExecuteFormConfigAsync(string tool, JsonElement args, McpActor actor, CancellationToken ct)
     {
@@ -298,6 +338,7 @@ public sealed partial class TableroMcpToolset
             "permisos_campo_por_rol" => await PatchFieldAsync(args, ct, FieldRolesPatch),
             "subformulario_de_campo" => await SetSubformAsync(args, ct),
             "diseno_campo" => await SetFieldStyleAsync(args, ct),
+            "diseno_seccion" => await SetSectionStyleAsync(args, ct),
             "renombrar_campo" => await RenameFieldAsync(args, ct),
             _ => Err($"Herramienta desconocida: {tool}")
         };
@@ -994,28 +1035,83 @@ public sealed partial class TableroMcpToolset
 
         return await PatchFieldAsync(args, ct, (r, _) =>
         {
-            if (limpiar) { return (r with { StyleJson = null }, null); }
-            JsonObject merged;
-            try { merged = JsonNode.Parse(string.IsNullOrWhiteSpace(r.StyleJson) ? "{}" : r.StyleJson) as JsonObject ?? new JsonObject(); }
-            catch (JsonException) { merged = new JsonObject(); }
-            if (hasQuitar)
-            {
-                foreach (var k in quitar.EnumerateArray().Select(x => x.GetString()).OfType<string>()) { merged.Remove(k); }
-            }
-            if (hasEstilo)
-            {
-                foreach (var p in estilo.EnumerateObject())
-                {
-                    if (!StyleKeys.Contains(p.Name, StringComparer.Ordinal))
-                    {
-                        return (r, $"Clave de estilo '{p.Name}' no valida. Claves: {string.Join(", ", StyleKeys)}.");
-                    }
-                    if (p.Value.ValueKind == JsonValueKind.Null) { merged.Remove(p.Name); continue; }
-                    merged[p.Name] = JsonNode.Parse(p.Value.GetRawText());
-                }
-            }
-            return (r with { StyleJson = merged.Count == 0 ? null : merged.ToJsonString() }, null);
+            var (json, error) = MergeStyle(r.StyleJson, args, StyleKeys, limpiar);
+            return error is not null ? (r, error) : (r with { StyleJson = json }, null);
         });
+    }
+
+    // Diseno de una seccion/fila/columna: mismo contrato que diseno_campo, sobre FormContainer.StyleJson
+    // (el servicio sanea con FormContainerStyle al guardar). PATCH: el resto del contenedor se conserva.
+    private async Task<McpToolResult> SetSectionStyleAsync(JsonElement args, CancellationToken ct)
+    {
+        var limpiar = Bool(args, "limpiar") == true;
+        var anchoLibre = Bool(args, "ancho_libre");
+        var hasEstilo = args.TryGetProperty("estilo", out var e) && e.ValueKind == JsonValueKind.Object;
+        var hasQuitar = args.TryGetProperty("quitar", out var q) && q.ValueKind == JsonValueKind.Array;
+        if (!limpiar && !hasEstilo && !hasQuitar && anchoLibre is null)
+        {
+            return Err("Envia 'estilo', 'quitar', limpiar=true o 'ancho_libre'.");
+        }
+
+        var (form, ferr) = await LoadFormDefAsync(args, ct);
+        if (form is null) { return Err(ferr!); }
+        var key = Str(args, "seccion");
+        if (key is null) { return Err("'seccion' es obligatoria (id o nombre; ver get_form)."); }
+        var cs = form.Containers;
+        var c = Guid.TryParse(key, out var g) ? cs.FirstOrDefault(x => x.Id == g)
+            : SingleOrNull(cs.Where(x => Same(x.Name, key)).ToList())
+              ?? SingleOrNull(cs.Where(x => x.Name.Contains(key, StringComparison.OrdinalIgnoreCase)).ToList());
+        if (c is null)
+        {
+            return Err($"No encontre una unica seccion '{key}' en '{form.Title}' (si hay varias con ese nombre usa su id). " +
+                $"Secciones: {string.Join(", ", cs.Take(60).Select(x => $"{x.Name} ({x.ContainerType})"))}.");
+        }
+
+        var req = FormAuthoringToolset.BuildContainerRequest(EmptyArgs, c);
+        var (json, error) = hasEstilo || hasQuitar || limpiar ? MergeStyle(c.StyleJson, args, SectionStyleKeys, limpiar) : (c.StyleJson, null);
+        if (error is not null) { return Err(error); }
+        req = req with { StyleJson = json, FillFreeWidth = anchoLibre ?? req.FillFreeWidth };
+        var res = await _formDefs!.UpdateContainerAsync(c.Id, req, ct);
+        if (!res.IsOk || res.Value is null) { return Err(res.Error ?? "No se pudo guardar la seccion."); }
+        var v = res.Value;
+        return Ok(new
+        {
+            ok = true,
+            formulario = form.Title,
+            seccion = v.Name,
+            tipo = v.ContainerType.ToString(),
+            ancho_libre = v.FillFreeWidth,
+            estilo = ParseObject(v.StyleJson)
+        });
+    }
+
+    /// <summary>
+    /// Mezcla un estilo: 'quitar' borra claves, 'estilo' pone las enviadas (null = quitar) y limpiar=true lo vacia.
+    /// Rechaza claves que no esten en <paramref name="keys"/>; el saneado de valores lo hace el servicio al guardar.
+    /// </summary>
+    internal static (string? Json, string? Error) MergeStyle(string? current, JsonElement args, IReadOnlyCollection<string> keys, bool limpiar)
+    {
+        if (limpiar) { return (null, null); }
+        JsonObject merged;
+        try { merged = JsonNode.Parse(string.IsNullOrWhiteSpace(current) ? "{}" : current) as JsonObject ?? new JsonObject(); }
+        catch (JsonException) { merged = new JsonObject(); }
+        if (args.TryGetProperty("quitar", out var quitar) && quitar.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var k in quitar.EnumerateArray().Select(x => x.GetString()).OfType<string>()) { merged.Remove(k); }
+        }
+        if (args.TryGetProperty("estilo", out var estilo) && estilo.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var p in estilo.EnumerateObject())
+            {
+                if (!keys.Contains(p.Name, StringComparer.Ordinal))
+                {
+                    return (current, $"Clave de estilo '{p.Name}' no valida. Claves: {string.Join(", ", keys)}.");
+                }
+                if (p.Value.ValueKind == JsonValueKind.Null) { merged.Remove(p.Name); continue; }
+                merged[p.Name] = JsonNode.Parse(p.Value.GetRawText());
+            }
+        }
+        return (merged.Count == 0 ? null : merged.ToJsonString(), null);
     }
 
     private async Task<McpToolResult> RenameFieldAsync(JsonElement args, CancellationToken ct)

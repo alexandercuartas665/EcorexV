@@ -1,0 +1,135 @@
+@* Meses en cero sospechosos (ADR-0233): el sistema pregunta y una persona dice si no hubo ventas o estaba agotado. *@
+@using System.Globalization
+@using Ecorex.Application.Historicos
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+
+<div class="mt-modal-bg">
+    <div class="mt-dlg" style="width:min(640px,100%);">
+        <div class="mt-dlg-head">
+            <div><h3>Meses en cero</h3><p>Si estaba agotado, ese mes no cuenta como falta de ventas y el pron&oacute;stico sube.</p></div>
+            <button class="mt-dlg-x" title="Cerrar" @onclick="OnCerrar">&times;</button>
+        </div>
+        <div class="mt-dlg-body">
+            @if (_error) { <div class="note mal">@MttoSvg.I("alert")<span>No se pudo guardar. Vuelve a intentarlo.</span></div> }
+            <div class="ex-r">
+                <span class="seg">
+                    <button class="@(!_decididos ? "on" : "")" @onclick="() => VerAsync(false)">Por revisar</button>
+                    <button class="@(_decididos ? "on" : "")" @onclick="() => VerAsync(true)">Ya revisados</button>
+                </span>
+                <span class="mt-pill t-slate" title="@("Se pregunta por un mes en cero entre dos meses con ventas, en art\u00edculos que casi siempre se venden. La regla definitiva la decide el usuario.")">Regla de ejemplo</span>
+            </div>
+            @if (_lista is null) { <div class="muted">Cargando...</div> }
+            else if (_lista.Count == 0)
+            {
+                <div class="vacio-g" style="padding:30px 20px;">
+                    <h3 style="font-size:16px;">@(_decididos ? "Todav\u00eda no has revisado ninguno" : "No queda ninguno por revisar")</h3>
+                </div>
+            }
+            else
+            {
+                @foreach (var z in _lista)
+                {
+                    var estado = _cambios.TryGetValue(z.Id, out var nuevo) ? nuevo : z.Estado;
+                    <div class="duda" @key="z.Id">
+                        <div>
+                            <b>@z.Articulo</b>
+                            <span class="muted">Cero en @Mes(z)@(estado == HistoricoCeroEstado.Agotado ? $". Se toman {z.Sugerido.ToString("#,##0.##", PronosticoFmt.Co)}" : "")</span>
+                        </div>
+                        <svg class="mini-c" viewBox="0 0 150 34" width="150" height="34" role="img" aria-label="Ventas de los meses de alrededor">
+                            <polyline points="@Linea(z)" />
+                            <circle cx="75" cy="@F(Y(z, z.Alrededor[6].Cantidad))" r="4"><title>@Mes(z): 0</title></circle>
+                        </svg>
+                        @if (PuedeEditar)
+                        {
+                            <span class="seg">
+                                <button disabled="@_ocupado" class="@(estado == HistoricoCeroEstado.SinVentas ? "on" : "")" @onclick="() => DecidirAsync(z, estado, HistoricoCeroEstado.SinVentas)">No hubo ventas</button>
+                                <button disabled="@_ocupado" class="@(estado == HistoricoCeroEstado.Agotado ? "on" : "")" @onclick="() => DecidirAsync(z, estado, HistoricoCeroEstado.Agotado)">Estaba agotado</button>
+                            </span>
+                        }
+                        else if (estado != HistoricoCeroEstado.PorRevisar)
+                        {
+                            <span class="mt-pill t-slate">@(estado == HistoricoCeroEstado.Agotado ? "Estaba agotado" : "No hubo ventas")</span>
+                        }
+                    </div>
+                }
+                @if (_lista.Count < _total)
+                {
+                    <div class="ex-r" style="margin:14px 0 0;"><button class="mt-btn mt-btn-sm" @onclick="MasAsync">Ver m&aacute;s</button><span class="muted">@PronosticoFmt.N(_lista.Count) de @PronosticoFmt.N(_total)</span></div>
+                }
+            }
+        </div>
+        <div class="mt-dlg-foot">
+            @if (_cambios.Count > 0) { <span class="muted" style="font-size:12.5px;">Tus respuestas ya quedaron guardadas.</span> }
+            <span class="sp"></span>
+            <button class="mt-btn mt-btn-primary" @onclick="OnCerrar">Cerrar</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private const int Tanda = 50;
+
+    [Parameter, EditorRequired] public PronosticoRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public Guid ContainerId { get; set; }
+    [Parameter] public bool PuedeEditar { get; set; }
+    [Parameter] public EventCallback OnCerrar { get; set; }
+
+    private readonly Dictionary<Guid, HistoricoCeroEstado> _cambios = [];
+    private IReadOnlyList<HistoricoCeroDto>? _lista;
+    private int _total, _cuantos = Tanda;
+    private bool _decididos, _ocupado, _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LeerAsync();
+        // Sin nada por revisar, lo util es ver (y poder cambiar) lo que ya se respondio.
+        if (_total == 0) { await VerAsync(true); }
+    }
+
+    private async Task LeerAsync()
+        => (_lista, _total) = await Runner.En<IHistoricoResumen, (IReadOnlyList<HistoricoCeroDto>, int)>(s => s.CerosAsync(ContainerId, _decididos, _cuantos));
+
+    private async Task VerAsync(bool decididos)
+    {
+        (_decididos, _cuantos, _lista) = (decididos, Tanda, null);
+        _cambios.Clear();
+        await LeerAsync();
+    }
+
+    private async Task MasAsync()
+    {
+        _cuantos = _lista!.Count + Tanda;
+        _cambios.Clear();
+        await LeerAsync();
+    }
+
+    private async Task DecidirAsync(HistoricoCeroDto z, HistoricoCeroEstado actual, HistoricoCeroEstado nuevo)
+    {
+        if (_ocupado) { return; }
+        _ocupado = true;
+        _error = false;
+        try
+        {
+            // Volver a tocar la respuesta marcada la quita.
+            var queda = actual == nuevo ? HistoricoCeroEstado.PorRevisar : nuevo;
+            if (await Runner.En<IHistoricoResumen, bool>(s => s.DecidirAsync(z.Id, queda, Runner.UserId))) { _cambios[z.Id] = queda; }
+            else { _error = true; }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException) { _error = true; }
+        finally { _ocupado = false; }
+    }
+
+    private static string Mes(HistoricoCeroDto z) => z.Mes.ToString("MMMM 'de' yyyy", PronosticoFmt.Co);
+
+    private static decimal Y(HistoricoCeroDto z, decimal v)
+    {
+        var mayor = z.Alrededor.Max(p => p.Cantidad);
+        return 29 - (mayor <= 0 ? 0 : Math.Max(0, v) / mayor * 24);
+    }
+
+    private static string Linea(HistoricoCeroDto z)
+        => string.Join(' ', z.Alrededor.Select((p, i) => $"{F(3 + i * 12)},{F(Y(z, p.Cantidad))}"));
+
+    private static string F(decimal v) => v.ToString("0.##", CultureInfo.InvariantCulture);
+}

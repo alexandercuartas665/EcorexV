@@ -1,0 +1,75 @@
+@* Los campos del horario: los usan el asistente y la ventana de programar. *@
+@using Ecorex.Application.Pronosticos
+
+<div class="fgrid">
+    <div class="fld w3"><label>Se calcula</label>
+        <select class="mt-in" @bind="_cada">
+            <option value="no">Solo cuando yo lo pida</option>
+            <option value="dia">Todos los d&iacute;as</option>
+            <option value="sem">Cada semana</option>
+            <option value="mes">Cada mes</option>
+        </select>
+    </div>
+    @if (_cada == "sem")
+    {
+        <div class="fld w3"><label>El d&iacute;a</label>
+            <select class="mt-in" @bind="_semana">
+                <option value="1">Lunes</option><option value="2">Martes</option><option value="3">Mi&eacute;rcoles</option><option value="4">Jueves</option><option value="5">Viernes</option><option value="6">S&aacute;bado</option><option value="0">Domingo</option>
+            </select>
+        </div>
+    }
+    @if (_cada == "mes")
+    {
+        <div class="fld w3"><label>El d&iacute;a del mes</label>
+            <select class="mt-in" @bind="_dia">@for (var i = 1; i <= 28; i++) { <option value="@i">@i</option> }</select>
+        </div>
+    }
+    @if (_cada != "no") { <div class="fld w3"><label>A las</label><input class="mt-in" type="time" @bind="_hora" /></div> }
+    <div class="fld w3"><label>Avisar a</label>
+        <select class="mt-in" @bind="_avisa">
+            <option value="">Nadie</option>
+            @foreach (var p in Personas) { <option value="@p.Id">@p.Nombre</option> }
+        </select>
+    </div>
+</div>
+@if (_cada != "no")
+{
+    <label class="hp-av"><input type="checkbox" @bind="_espera" /> Esperar a que termine la carga diaria de datos</label>
+}
+<div class="pie-g" style="margin-top:14px;">Si un c&aacute;lculo falla, quedan los resultados anteriores y se avisa.</div>
+
+@code {
+    [Parameter] public PronosticoHorario? Horario { get; set; }
+    [Parameter] public bool EsperarCarga { get; set; }
+    [Parameter] public Guid? AvisarA { get; set; }
+    [Parameter, EditorRequired] public IReadOnlyList<PronosticoOpcion> Personas { get; set; } = [];
+
+    private string _cada = "no", _avisa = "";
+    private int _semana = 1, _dia = 5;
+    private TimeOnly _hora = new(5, 12);
+    private bool _espera;
+
+    protected override void OnInitialized()
+    {
+        (_espera, _avisa) = (EsperarCarga, AvisarA?.ToString() ?? "");
+        if (Horario is not { } h) { return; }
+        _hora = h.Hora;
+        switch (h.Cada)
+        {
+            case PronosticoCada.Semana: (_cada, _semana) = ("sem", h.Dia); break;
+            case PronosticoCada.Mes: (_cada, _dia) = ("mes", h.Dia); break;
+            default: _cada = "dia"; break;
+        }
+    }
+
+    public bool EsperaCarga => _espera;
+    public Guid? Avisa => Guid.TryParse(_avisa, out var a) ? a : null;
+
+    public PronosticoHorario? Leer() => _cada switch
+    {
+        "dia" => new(PronosticoCada.Dia, 0, _hora),
+        "sem" => new(PronosticoCada.Semana, _semana, _hora),
+        "mes" => new(PronosticoCada.Mes, _dia, _hora),
+        _ => null
+    };
+}

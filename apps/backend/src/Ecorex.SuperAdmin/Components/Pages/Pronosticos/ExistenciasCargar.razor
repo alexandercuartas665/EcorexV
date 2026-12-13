@@ -1,0 +1,190 @@
+@* Cargar existencias desde un archivo: subir -> decir que columna es cada cosa -> guardar. Actualiza por articulo y bodega. *@
+@implements IDisposable
+@using Ecorex.Application.Historicos
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@using Microsoft.AspNetCore.Components.Forms
+@inject ILogger<ExistenciasCargar> Log
+
+<div class="mt-modal-bg">
+    <div class="mt-dlg" style="width:min(680px,100%);">
+        <div class="mt-dlg-head">
+            <div style="min-width:0;"><h3>Cargar datos en @Existencias.Nombre</h3><p>Se actualiza por art&iacute;culo y bodega. Lo que el archivo no traiga se queda como estaba.</p></div>
+            <button class="mt-dlg-x" title="Cerrar" @onclick="OnCerrar">&times;</button>
+        </div>
+        <div class="mt-dlg-body">
+            @if (_error is not null) { <div class="note mal">@MttoSvg.I("alert")<span>@_error</span></div> }
+            @if (_hecha is { Ok: true } c)
+            {
+                <div class="cuadre" style="margin-top:0;">
+                    @MttoSvg.I("checkc", 20)
+                    <div><b>Las existencias quedaron cargadas</b><span>Nuevos: @PronosticoFmt.N(c.Nuevas). Actualizados: @PronosticoFmt.N(c.Actualizadas).</span></div>
+                </div>
+            }
+            else if (_vistazo is null)
+            {
+                <div class="suelta">
+                    @MttoSvg.I("download")
+                    @if (_ocupado) { <b>Leyendo el archivo...</b> }
+                    else
+                    {
+                        <b>Elige el archivo de existencias</b>
+                        <span>Excel o CSV de hasta 20 MB. La primera fila lleva los nombres de las columnas.</span>
+                        <InputFile OnChange="SubirAsync" accept=".csv,.txt,.xlsx" />
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="cg-c">
+                    @foreach (var p in ExistenciaPapeles.Todos)
+                    {
+                        <div><b>@p.Nombre</b>@if (p.Obligatorio) { <span class="req"> *</span> }</div>
+                        <div class="par">
+                            <select class="mt-in" value="@Col(p.Clave)" @onchange="e => Elegir(p.Clave, e)">
+                                <option value="">@(p.Obligatorio ? "Elige la columna" : p.Clave == "fecha" ? "No la trae: es de hoy" : "No la trae")</option>
+                                @foreach (var h in _vistazo.Encabezados) { <option value="@h">@h</option> }
+                            </select>
+                        </div>
+                        <div class="ej" title="@Ejemplo(p.Clave)">@Ejemplo(p.Clave)</div>
+                    }
+                </div>
+                <div class="cg-l">
+                    <div class="fld"><label>Los decimales van con</label>
+                        <select class="mt-in" value="@(_mapeo.ComaDecimal ? "c" : "p")" @onchange="@(e => _mapeo.ComaDecimal = e.Value?.ToString() == "c")">
+                            <option value="c">Coma: 1.234,56</option><option value="p">Punto: 1,234.56</option>
+                        </select>
+                    </div>
+                    <div class="fld"><label>En las fechas va primero</label>
+                        <select class="mt-in" value="@(_mapeo.MesPrimero ? "m" : "d")" @onchange="@(e => _mapeo.MesPrimero = e.Value?.ToString() == "m")">
+                            <option value="d">El d&iacute;a: 25/12/2026</option><option value="m">El mes: 12/25/2026</option>
+                        </select>
+                    </div>
+                </div>
+            }
+            @if (_hecha is { Rechazadas: > 0 } m)
+            {
+                <div class="note avis" style="align-items:flex-start;margin-top:12px;">
+                    @MttoSvg.I("alert")
+                    <div>
+                        <b>@PronosticoFmt.N(m.Rechazadas) @(m.Rechazadas == 1 ? "l\u00ednea no se entiende y no entr\u00f3." : "l\u00edneas no se entienden y no entraron.")</b>
+                        <ul class="cg-ma">
+                            @foreach (var x in m.Ejemplos ?? []) { <li>L&iacute;nea @PronosticoFmt.N(x.Linea): @x.Motivo</li> }
+                        </ul>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="mt-dlg-foot">
+            <span class="sp"></span>
+            @if (_hecha is { Ok: true }) { <button class="mt-btn mt-btn-primary" @onclick="OnCerrar">Cerrar</button> }
+            else
+            {
+                <button class="mt-btn" @onclick="OnCerrar">Cancelar</button>
+                @if (_vistazo is not null)
+                {
+                    <button class="mt-btn mt-btn-primary" disabled="@(_ocupado || _mapeo.Faltantes().Count > 0)" @onclick="CargarAsync">@MttoSvg.I("download")@(_ocupado ? "Cargando..." : "Cargar")</button>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PronosticoRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public ExistenciaDto Existencias { get; set; } = default!;
+    [Parameter] public EventCallback OnCerrar { get; set; }
+
+    private readonly CancellationTokenSource _fin = new();
+    private HistoricoVistazo? _vistazo;
+    private ExistenciaMapeo _mapeo = new();
+    private ExistenciaCarga? _hecha;
+    private string? _ruta, _error;
+    private bool _ocupado;
+
+    private async Task SubirAsync(InputFileChangeEventArgs e)
+    {
+        _error = null;
+        if (e.File.Size > HistoricoExcel.TopeBytes) { _error = "El archivo pasa de 20 MB."; return; }
+        _ocupado = true;
+        var ruta = HistoricoArchivos.NuevaRuta();
+        try
+        {
+            await using (var de = e.File.OpenReadStream(HistoricoExcel.TopeBytes, _fin.Token))
+            await using (var a = File.Create(ruta)) { await de.CopyToAsync(a, _fin.Token); }
+            (_ruta, var v) = await Task.Run(() => Abrir(ruta));
+            if (v.Encabezados.Count < 2) { throw new HistoricoException("No se reconocen columnas en el archivo. La primera fila tiene que llevar sus nombres."); }
+            _vistazo = v;
+            _mapeo = new ExistenciaMapeo { Separador = v.Sugerido.Separador, Columnas = ExistenciaPapeles.Sugerir(v.Encabezados) };
+            Deducir();
+        }
+        catch (Exception ex)
+        {
+            HistoricoArchivos.Borrar(ruta);
+            HistoricoArchivos.Borrar(_ruta);
+            _vistazo = null;
+            if (_fin.IsCancellationRequested) { return; }
+            if (ex is not HistoricoException) { Log.LogWarning(ex, "No se pudo leer el archivo de existencias."); }
+            _error = ex is HistoricoException ? ex.Message : "No se pudo leer el archivo. Revisa que no est\u00e9 da\u00f1ado y vuelve a intentarlo.";
+        }
+        finally { _ocupado = false; }
+    }
+
+    private static (string, HistoricoVistazo) Abrir(string ruta)
+    {
+        if (HistoricoExcel.EsLibro(ruta))
+        {
+            var csv = HistoricoArchivos.NuevaRuta();
+            HistoricoExcel.ACsv(ruta, csv);
+            HistoricoArchivos.Borrar(ruta);
+            ruta = csv;
+        }
+        return (ruta, HistoricoArchivo.Vistazo(ruta));
+    }
+
+    private string Col(string papel) => _mapeo.Columnas.GetValueOrDefault(papel, "");
+
+    private IEnumerable<string?> Columna(string papel)
+    {
+        var i = _vistazo!.Encabezados.ToList().IndexOf(Col(papel));
+        return i < 0 ? [] : _vistazo.Muestra.Select(f => i < f.Count ? f[i] : null);
+    }
+
+    private void Deducir()
+    {
+        _mapeo.ComaDecimal = HistoricoInterprete.DetectarComaDecimal(Columna("existencias").Concat(Columna("camino")));
+        _mapeo.MesPrimero = HistoricoInterprete.DetectarMesPrimero(Columna("llega").Concat(Columna("fecha")));
+    }
+
+    private void Elegir(string papel, ChangeEventArgs e)
+    {
+        var v = e.Value?.ToString() ?? "";
+        if (v.Length == 0) { _mapeo.Columnas.Remove(papel); } else { _mapeo.Columnas[papel] = v; }
+        Deducir();
+    }
+
+    private string Ejemplo(string papel) => Columna(papel).FirstOrDefault(x => !string.IsNullOrWhiteSpace(x)) ?? "";
+
+    private async Task CargarAsync()
+    {
+        if (_ocupado) { return; }
+        (_ocupado, _error) = (true, null);
+        try
+        {
+            _hecha = await Runner.En<IExistenciaService, ExistenciaCarga>(s => s.CargarAsync(Existencias.ContainerId, _ruta!, _mapeo));
+            if (_hecha.Ok) { HistoricoArchivos.Borrar(_ruta); } else { _error = _hecha.Mensaje; }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Log.LogError(ex, "Fallo la carga de existencias en {ContainerId}.", Existencias.ContainerId);
+            _error = "No se pudo guardar y no qued\u00f3 nada a medias. Vuelve a intentarlo.";
+        }
+        finally { _ocupado = false; }
+    }
+
+    public void Dispose()
+    {
+        _fin.Cancel();
+        _fin.Dispose();
+        HistoricoArchivos.Borrar(_ruta);
+    }
+}

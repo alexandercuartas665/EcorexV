@@ -209,8 +209,15 @@ else
                                             <div class="dc-node-head">
                                                 <span class="dc-node-title" title="@t.Name">@t.Name</span>
                                                 <span class="dc-node-tools">
-                                                    <button class="dc-node-btn" title="Ver datos / importar Excel" @onclick="() => OpenData(t)">&#9636;</button>
-                                                    @if (_canEdit && !t.IsDerived)
+                                                    @if (t.IsHistorico)
+                                                    {
+                                                        <a class="dc-node-btn" style="text-decoration:none;" title="Ver el Hist&oacute;rico y sus cargas" href="/pronosticos/historicos/@t.Id">&#9636;</a>
+                                                    }
+                                                    else
+                                                    {
+                                                        <button class="dc-node-btn" title="Ver datos / importar Excel" @onclick="() => OpenData(t)">&#9636;</button>
+                                                    }
+                                                    @if (_canEdit && !t.IsDerived && !t.IsHistorico)
                                                     {
                                                         @* Derivar tabla (ADR-0127): solo desde tablas normales (un solo nivel). *@
                                                         <button class="dc-node-btn dc-node-btn-derive" title="Derivar tabla: crear una tabla agrupada a partir de esta" @onclick="() => OpenDerive(t)">&#8721;</button>
@@ -220,7 +227,11 @@ else
                                                         @* Editar la RECETA de la derivada (agrupacion/agregados/filtro/refresco). El lapiz de al lado edita columnas propias. *@
                                                         <button class="dc-node-btn dc-node-btn-derive" title="Editar derivacion: agrupacion, agregados, filtro y refresco" @onclick="() => OpenDeriveEdit(t)">&#9881;</button>
                                                     }
-                                                    @if (_canEdit)
+                                                    @if (_canEdit && t.IsHistorico)
+                                                    {
+                                                        <button class="dc-node-btn" title="Editar tabla" @onclick="() => OpenEditTable(t)">&#9998;</button>
+                                                    }
+                                                    else if (_canEdit)
                                                     {
                                                         <button class="dc-node-btn @(IsPublished(t.Id) ? "dc-node-btn-pub" : "")"
                                                                 title="@(IsPublished(t.Id) ? "Publicada en el menu: configurar o quitar" : "Publicar esta tabla en el menu")"
@@ -236,6 +247,10 @@ else
                                             @if (t.IsDerived)
                                             {
                                                 <div class="dc-node-derived-badge" title="@(t.IsDerivedFromOtherModel ? "Tabla derivada de una tabla de OTRO contenedor: sus filas se calculan agrupando ese origen y se refrescan por el proceso de este contenedor." : "Tabla derivada: sus filas se calculan agrupando la tabla origen y se refrescan por el proceso del contenedor.")">derivada de @(t.IsDerivedFromOtherModel ? $"{t.DerivedFromModelName} / {t.DerivedFromName}" : t.DerivedFromName)</div>
+                                            }
+                                            @if (t.IsHistorico)
+                                            {
+                                                <div class="dc-node-derived-badge">hist&oacute;rico</div>
                                             }
                                             <div class="dc-node-fields">
                                                 @if (t.Columns.Count == 0)

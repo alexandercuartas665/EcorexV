@@ -8,7 +8,8 @@ tema: formularios
 Volver a [[00 - LEEME PRIMERO]].
 
 El color, la letra y las tarjetas del formulario COMPLETO son del tema (`set_theme`, guia general). Para cambiar el
-aspecto de UN solo control usa `diseno_campo`.
+aspecto de UN solo control usa `diseno_campo`. Una seccion o fila: [[FO13 - Receta diseno de secciones y filas]].
+Titulos, textos fijos, divisores y botones usan solo algunas claves: [[FO14 - Receta diseno de textos, divisores y botones]].
 
 ## Claves del estilo
 
@@ -17,7 +18,7 @@ aspecto de UN solo control usa `diseno_campo`.
 | Etiqueta | `labelSize`, `labelBold`, `labelItalic`, `labelColor`, `hideLabel` | tamano 8-48 px; color `#hex` |
 | Caja | `boxBg`, `borderColor`, `borderWidth`, `radius`, `height`, `align` | grosor 0-8, redondeo 0-40, alto 20-400 px; `align` left, center o right |
 | Valor | `valueSize`, `valueBold`, `valueColor` | tamano 8-64 px |
-| Bloque | `marginTop`, `marginBottom`, `blockBg` | margenes 0-120 px |
+| Bloque | `marginTop`, `marginBottom`, `marginLeft`, `marginRight`, `blockBg` | margenes 0-120 px |
 
 - Solo cambia las claves que envias; lo demas del estilo se conserva.
 - `quitar` devuelve claves al estilo del tema; `limpiar=true` lo devuelve todo.

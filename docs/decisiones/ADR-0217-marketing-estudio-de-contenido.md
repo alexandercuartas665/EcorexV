@@ -98,3 +98,19 @@ Decisiones:
   (ADR-0213) para enriquecer la guia, sin tocar codigo.
 - **Pruebas**: `McpTablerosTests.Estudio.cs` (matriz dual) cubre el flujo campana/pieza/programar/cancelar, el
   guard de confirmacion, el rechazo de subida no-https, el aislamiento entre tenants y el gateo de permiso.
+
+## Addendum 2: el MCP publica en todas las redes y lee resultados (2026-12-11)
+
+El MCP del Estudio se habia quedado en estados de WhatsApp: no podia publicar en Facebook, Instagram (ADR-0227) ni TikTok
+(ADR-0229), aunque la pantalla si. Se iguala con la pantalla, siempre como capa delgada (`TableroMcpToolset.MarketingRedes.cs`):
+
+- **`estudio_programar`** recibe `cuenta`, `formato` (publicacion, historia, reel) y `tiktok` (privacidad y demas). La cuenta
+  se da por id o nombre; si hay una sola se resuelve sola. **`canal` pasa a ser obligatorio**: antes, omitirlo publicaba en
+  WhatsApp. Sin `confirmar=true` responde que se publicaria, donde y cuando, sin hacerlo.
+- **TikTok**: la privacidad la elige el usuario (no hay valor por defecto) y se contrasta en vivo con la cuenta
+  (`creator_info`) antes de programar, como hace la pantalla.
+- **Herramientas nuevas**: `estudio_conexiones` (cuentas, pausa, ritmo y diagnostico opcional), `estudio_simular` (ensayo sin
+  publicar), `estudio_resultados` (cifras por red y por publicacion), `estudio_vistas` (quien vio un estado de WhatsApp) y
+  `estudio_aprobar_revision` (promesas de salud; exige `confirmar=true`, la decision es de una persona).
+- **Fuera del MCP a proposito**: conectar cuentas, tokens, ritmo y reanudar una pausada. Ninguna salida lleva tokens.
+- **Guia**: el cerebro `marketing` gana las notas MK13 a MK17 (como funciona, publicar, resultados, trampas, referencia).

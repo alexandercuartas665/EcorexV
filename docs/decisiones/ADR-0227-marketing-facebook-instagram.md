@@ -56,3 +56,17 @@ Hechos de Meta verificados en la documentacion de la Graph API v27.0 (2026-12-07
 - Riesgos: Meta no garantiza la vigencia del token de pagina obtenido por OAuth (se guarda el vencimiento de
   debug_token y se muestra); videos grandes por `file_url` pueden requerir subida reanudable mas adelante;
   Instagram rechaza PNG (se avisa; la conversion automatica queda para despues).
+
+## Ampliacion 2026-12-10: cifras de lo publicado
+
+- **Que**: vistas, personas alcanzadas, me gusta, comentarios, compartidos y guardados de cada publicacion de Facebook e
+  Instagram (`MarketingInsightsService`, tabla `marketing_publication_stats`, migracion dual `AddMarketingPublicationStats`).
+  Son totales: Meta no dice quien vio (a diferencia de los estados de WhatsApp, ADR-0219).
+- **Cuando**: el worker de marketing cada 5 minutos, segun la edad de la publicacion (2 dias: cada 30 min; una semana: cada
+  6 h; hasta un mes: diario) y el boton "Actualizar" de Publicaciones (no repite lo consultado hace menos de un minuto).
+- **Metricas** (Graph API v27): Instagram `views,reach,shares,saved` + `like_count,comments_count`; Facebook
+  `post_media_view,post_total_media_view_unique` + reactions/comments/shares. `post_impressions*` ya no existe.
+- **Permisos nuevos**: `instagram_manage_insights`, `read_insights` y `pages_read_user_content`. Sin ellos se publica igual y la
+  pantalla dice cual falta. Un error de cifras NUNCA pausa la pagina.
+- **Limites de Meta**: hasta 48 h de demora; Facebook solo da vistas a paginas con 100 o mas me gusta; las historias de
+  Instagram dan cifras 24 horas y con 5 espectadores o mas. Las historias de Facebook y TikTok no se consultan.

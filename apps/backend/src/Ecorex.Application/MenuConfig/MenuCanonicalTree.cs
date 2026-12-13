@@ -82,6 +82,11 @@ public static class MenuCanonicalTree
             Item("Equipos", "mantenimientos"),
             Item("Configuracion de mantenimientos", "mantenimientos-config")),
 
+        // Modulo de Pronosticos (ADR-0232). Backfill para BD ya sembradas: EnsurePronosticosMenuAsync.
+        Section("Pronosticos", "pronosticos-sec", "chart",
+            Item("Modelos", "pronosticos/modelos"),
+            Item("Historicos", "pronosticos/historicos")),
+
         // Los cinco catalogos de inventario (000556/000506/000502/000606/000498) viven en UN modulo con
         // tarjetas + modal; sus rutas individuales siguen existiendo pero salen del menu.
         Section("Sistema \u00b7 Inventarios", "inv", "cube",

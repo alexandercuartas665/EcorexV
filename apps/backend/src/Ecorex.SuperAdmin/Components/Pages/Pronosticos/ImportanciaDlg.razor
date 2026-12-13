@@ -1,0 +1,92 @@
+@* Que tan importante es cada articulo y cuanta reserva se guarda (ADR-0236, caso CU-25). *@
+@using Ecorex.Application.Pronosticos
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+
+<div class="mt-modal-bg" @onclick="() => OnCerrar.InvokeAsync(false)">
+    <div class="mt-dlg md" @onclick:stopPropagation="true">
+        <div class="mt-dlg-head">
+            <div><h3>Importancia de los art&iacute;culos</h3><p>Entre m&aacute;s importante, m&aacute;s reserva para que casi nunca se agote.</p></div>
+            <button class="mt-dlg-x" title="Cerrar" @onclick="() => OnCerrar.InvokeAsync(false)">&times;</button>
+        </div>
+        <div class="mt-dlg-body">
+            @if (_error is not null) { <div class="note mal">@MttoSvg.I("alert")<span>@_error</span></div> }
+            <div class="niv">
+                @for (var i = 0; i < 3; i++)
+                {
+                    var k = i;
+                    <div class="niv-c">
+                        <span class="abc">@Letras[k]</span>
+                        <div><b>@Nombres[k]</b><small>@Que[k]</small><small>@Cuantos(Letras[k])</small></div>
+                        <label>Que no se agote
+                            <select class="mt-in" value="@_niveles[k]" @onchange="e => _niveles[k] = int.Parse(e.Value!.ToString()!)">
+                                @foreach (var n in PronosticoInventario.Niveles.Keys) { <option value="@n">@n% de las veces</option> }
+                            </select>
+                        </label>
+                    </div>
+                }
+            </div>
+            <div class="ex-r"><span class="mt-pill ej">Regla de ejemplo</span><span class="muted">Los porcentajes y qui&eacute;n marca lo cr&iacute;tico est&aacute;n por decidir.</span></div>
+            <div class="cd-toolbar"><label class="cd-search">@MttoSvg.I("search")<input placeholder="@("Buscar art\u00edculo...")" value="@_q" @oninput="@(e => _q = e.Value?.ToString()?.Trim() ?? "")" /></label></div>
+            <div class="tbl-x">
+                <table class="cd-grid hi-c">
+                    <thead><tr><th>Art&iacute;culo</th><th class="num">@(Tabla.Base == InventarioBase.Unidades ? "Unidades en el a\u00f1o" : "Dinero que mueve en el a\u00f1o")</th><th>Importancia</th></tr></thead>
+                    <tbody>
+                        @foreach (var f in Tabla.Filas.Where(f => _q.Length == 0 || f.Articulo.Contains(_q, StringComparison.OrdinalIgnoreCase)).OrderByDescending(f => f.Dinero).ThenBy(f => f.Articulo, StringComparer.Ordinal).Take(Cabe))
+                        {
+                            <tr @key="f.Articulo">
+                                <td><b>@f.Articulo</b></td>
+                                <td class="num">@(Tabla.Base == InventarioBase.Unidades ? ModeloFmt.Cant(f.Dinero) : ModeloFmt.Plata(f.Dinero))</td>
+                                <td>
+                                    <select class="mt-in" aria-label="Importancia" value="@Puesta(f)" @onchange="e => _cambios[f.Articulo] = e.Value?.ToString()">
+                                        <option value="">@(f.ImportanciaAMano ? "La que le toque" : $"La que le toca: {f.Importancia}")</option>
+                                        @foreach (var l in Letras) { <option value="@l">@l</option> }
+                                    </select>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (Tabla.Base == InventarioBase.Ventas) { <div class="pie-g">Como no se conocen los costos, el dinero es lo que se vendi&oacute;.</div> }
+            else if (Tabla.Base == InventarioBase.Unidades) { <div class="pie-g">Como no se conocen ni costos ni precios, se usan las unidades vendidas.</div> }
+        </div>
+        <div class="mt-dlg-foot">
+            <span class="sp"></span>
+            <button class="mt-btn" @onclick="() => OnCerrar.InvokeAsync(false)">Cancelar</button>
+            <button class="mt-btn mt-btn-primary" disabled="@_ocupado" @onclick="GuardarAsync">@MttoSvg.I("check")Guardar</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PronosticoRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public Guid ModeloId { get; set; }
+    [Parameter, EditorRequired] public PronosticoTabla Tabla { get; set; } = default!;
+    /// <summary>Si guardo.</summary>
+    [Parameter] public EventCallback<bool> OnCerrar { get; set; }
+
+    private const int Cabe = 9;
+    private static readonly string[] Letras = ["A", "B", "C"], Nombres = ["Muy importante", "Importante", "Normal"], Que = ["Mueven la mayor parte del dinero", "Mueven una parte media", "Mueven poco dinero"];
+
+    private readonly Dictionary<string, string?> _cambios = [];
+    private int[] _niveles = [];
+    private string _q = "";
+    private string? _error;
+    private bool _ocupado;
+
+    protected override void OnInitialized() => _niveles = [Tabla.NivelA, Tabla.NivelB, Tabla.NivelC];
+
+    private string Puesta(PronosticoFila f) => _cambios.TryGetValue(f.Articulo, out var v) ? v ?? "" : f.ImportanciaAMano ? f.Importancia : "";
+
+    private string Cuantos(string letra) => Tabla.Filas.Count(f => f.Importancia == letra) is var n && n == 1 ? "1 art\u00edculo" : $"{PronosticoFmt.N(n)} art\u00edculos";
+
+    private async Task GuardarAsync()
+    {
+        if (_ocupado) { return; }
+        _ocupado = true;
+        var cambios = _cambios.ToDictionary(x => x.Key, x => string.IsNullOrEmpty(x.Value) ? null : x.Value);
+        var r = await Runner.En<IPronosticoService, PronosticoRespuesta>(s => s.ImportanciaAsync(ModeloId, _niveles[0], _niveles[1], _niveles[2], cambios));
+        (_error, _ocupado) = (r.Ok ? null : r.Mensaje, false);
+        if (r.Ok) { await OnCerrar.InvokeAsync(true); }
+    }
+}

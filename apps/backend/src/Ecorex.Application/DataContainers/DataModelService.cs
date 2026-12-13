@@ -99,7 +99,7 @@ public sealed class DataModelService : IDataModelService
                 else if (foreign.TryGetValue(src, out var f)) { derivedFromName = f.Table; derivedFromModelName = f.Model; }
             }
             tableDtos.Add(new ModelTableDto(t.Id, t.Name, t.Description, t.CanvasX, t.CanvasY, columns,
-                t.DerivedFromContainerId, derivedFromName, derivedFromModelName));
+                t.DerivedFromContainerId, derivedFromName, derivedFromModelName, t.Tipo == DataContainerTipo.Historico));
         }
 
         // Relaciones = aristas del ER (entidad DataModelRelation) del modelo.

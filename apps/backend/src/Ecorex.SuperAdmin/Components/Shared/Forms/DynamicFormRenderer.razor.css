@@ -681,6 +681,55 @@
 .dfr-fs.fs-vsize ::deep input[type=checkbox], .dfr-fs.fs-vsize ::deep input[type=radio] { width: var(--fs-v-size); height: var(--fs-v-size); }
 .dfr-fs.fs-vcolor ::deep input[type=checkbox], .dfr-fs.fs-vcolor ::deep input[type=radio] { accent-color: var(--fs-v-color); }
 
+/* Textos de documento (parrafo, texto fijo): usan el grupo "etiqueta" del diseno. */
+.dfr-fs.fs-lsize ::deep .dfr-paragraph, .dfr-fs.fs-lsize ::deep .dfr-literal { font-size: var(--fs-l-size); }
+.dfr-fs.fs-lbold ::deep .dfr-paragraph, .dfr-fs.fs-lbold ::deep .dfr-literal { font-weight: 700; }
+.dfr-fs.fs-litalic ::deep .dfr-paragraph, .dfr-fs.fs-litalic ::deep .dfr-literal { font-style: italic; }
+.dfr-fs.fs-lcolor ::deep .dfr-paragraph, .dfr-fs.fs-lcolor ::deep .dfr-literal { color: var(--fs-l-color); }
+.dfr-fs.fs-k-text.fs-align { text-align: var(--fs-align); }
+.dfr-fs.fs-bg ::deep .dfr-literal { background: var(--fs-bg); }
+.dfr-fs.fs-bd ::deep .dfr-literal { border: var(--fs-bd-w, 1px) solid var(--fs-bd-color, #D9D9DE); }
+.dfr-fs.fs-rad ::deep .dfr-literal { border-radius: var(--fs-rad); }
+/* Divisor: color y grosor de la linea. */
+.dfr-fs.fs-bd ::deep .dfr-divider { background: var(--fs-bd-color, var(--line-2, rgba(20,20,25,.12))); height: var(--fs-bd-w, 1px); }
+/* Botones: misma caja y letra del diseno. */
+.dfr-fs.fs-bg ::deep .dfr-formbtn { background: var(--fs-bg); border-color: var(--fs-bg); }
+.dfr-fs.fs-bd ::deep .dfr-formbtn { border: var(--fs-bd-w, 1px) solid var(--fs-bd-color, var(--brand, #1B1B1E)); }
+.dfr-fs.fs-rad ::deep .dfr-formbtn { border-radius: var(--fs-rad); }
+.dfr-fs.fs-h ::deep .dfr-formbtn { height: var(--fs-h); min-height: var(--fs-h); padding-top: 0; padding-bottom: 0; justify-content: center; }
+.dfr-fs.fs-vsize ::deep .dfr-formbtn { font-size: var(--fs-v-size); }
+.dfr-fs.fs-vcolor ::deep .dfr-formbtn { color: var(--fs-v-color); }
+.dfr-fs.fs-align ::deep .dfr-formbtn-wrap { justify-content: var(--fs-align); }
+.dfr-fs.fs-full ::deep .dfr-formbtn { width: 100%; justify-content: center; }
+/* Margenes laterales: borde transparente (cuenta dentro del ancho de la columna, no la desborda). El radio
+   horizontal suma el borde para que el fondo resaltado conserve sus esquinas de 8px. */
+.dfr-fs.fs-mx {
+    border-left: var(--fs-ml, 0) solid transparent; border-right: var(--fs-mr, 0) solid transparent;
+    background-clip: padding-box;
+}
+.dfr-fs.fs-mx.fs-block {
+    background-clip: padding-box;
+    border-radius: calc(8px + var(--fs-ml, 0px)) calc(8px + var(--fs-mr, 0px)) calc(8px + var(--fs-mr, 0px)) calc(8px + var(--fs-ml, 0px)) / 8px;
+}
+
+/* ===== Diseno POR CONTENEDOR (FormContainer.StyleJson -> FormContainerStyle) =====
+   Los valores van inline; aqui solo lo que necesita hijos o el ancho de la celda. */
+.dfr-top-cell > .dfr-fc.dfr-group, .dfr-top-cell > .dfr-fc.dfr-segment { width: calc(100% - var(--fc-mx, 0px)) !important; }
+.dfr-fc.dfr-group.fc-box, .dfr-fc.dfr-tabpanel.fc-box { padding: 12px; border-radius: 10px; }
+.dfr-fc.fc-gap > .row, .dfr-fc.fc-gap > fieldset > .row, .dfr-fc.fc-gap > .dfr-tabpanel > .row {
+    --bs-gutter-x: var(--fc-gap); --bs-gutter-y: var(--fc-gap);
+}
+.dfr-fc.fc-tsize > .dfr-segment-head { font-size: var(--fc-t-size); }
+.dfr-fc.fc-tcolor > .dfr-segment-head { color: var(--fc-t-color); }
+.dfr-fc.fc-talign > .dfr-segment-head { text-align: var(--fc-t-align); }
+.dfr-fc.fc-tplain > .dfr-segment-head { text-transform: none; letter-spacing: normal; }
+.dfr-fc.fc-notitle > .dfr-segment-head { display: none; }
+@media (max-width: 760px) {
+    /* Movil: sin margenes laterales, el ancho no da. */
+    .dfr-fc { margin-left: 0 !important; margin-right: 0 !important; --fc-mx: 0px !important; }
+    .dfr-fs.fs-mx { border-left-width: 0; border-right-width: 0; }
+}
+
 /* ===== ADR-0216: ACTIVIDADES por linea (columna "activities") y PUNTAJE en vivo (Heading con "score") =====
    Tokens tomados de la maqueta aprobada CONTACTO CLIENTE (act-item, chip, lead-score, modal-actividad). */
 .dfr-acts { display: flex; flex-direction: column; min-width: 0; }

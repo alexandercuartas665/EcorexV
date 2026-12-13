@@ -531,16 +531,33 @@ public sealed class ActivityBoardService : IActivityBoardService
         if (!string.IsNullOrWhiteSpace(filter.Text))
         {
             // Busqueda de texto libre a traves de los campos de la tarea: ID (Number), Titulo, Descripcion
-            // y datos del solicitante. ToLower en ambos lados = contains case-insensitive portable
+            // y datos del solicitante, mas la tarea de ORIGEN (ver abajo). ToLower en ambos lados = contains case-insensitive portable
             // (PG es case-sensitive). Traducible en PG y SQL Server. Aplica tambien a los contadores.
             var text = filter.Text.Trim().ToLowerInvariant();
-            query = query.Where(t =>
+            // Buscar por la tarea de origen: "001258" / "1258" / "T01258-1" apuntan a T01258, y se traen las
+            // tarjetas de este tablero que nacieron de ella aunque haya saltos de por medio (cotizacion -> orden
+            // -> subtarea). El contains sobre el origen inmediato cubre ademas las busquedas parciales.
+            var familyIds = TaskNumberText.Canonical(text) is string originNumber
+                ? await FindFamilyOnBoardAsync(db, boardId, originNumber, cancellationToken)
+                : [];
+            query = query.Where(t => familyIds.Contains(t.Id)
+                || (t.SourceTask != null && t.SourceTask.Number.ToLower().Contains(text))
+                || (t.Parent != null && t.Parent.Number.ToLower().Contains(text)) ||
                 t.Number.ToLower().Contains(text)
                 || t.Title.ToLower().Contains(text)
                 || (t.Description != null && t.Description.ToLower().Contains(text))
                 || (t.RequesterName != null && t.RequesterName.ToLower().Contains(text))
                 || (t.RequesterEmail != null && t.RequesterEmail.ToLower().Contains(text))
-                || (t.RequesterPhone != null && t.RequesterPhone.ToLower().Contains(text)));
+                || (t.RequesterPhone != null && t.RequesterPhone.ToLower().Contains(text))
+                // Cliente: el del directorio y el de la tarea de origen (las generadas por regla nacen sin
+                // contacto: lo tiene la cotizacion de la que salieron, o la orden de la que salio la subtarea).
+                || (t.Tercero != null && t.Tercero.Nombre.ToLower().Contains(text))
+                || (t.SourceTask != null && ((t.SourceTask.RequesterName != null && t.SourceTask.RequesterName.ToLower().Contains(text))
+                    || (t.SourceTask.Tercero != null && t.SourceTask.Tercero.Nombre.ToLower().Contains(text))))
+                || (t.Parent != null && ((t.Parent.RequesterName != null && t.Parent.RequesterName.ToLower().Contains(text))
+                    || (t.Parent.Tercero != null && t.Parent.Tercero.Nombre.ToLower().Contains(text))
+                    || (t.Parent.SourceTask != null && t.Parent.SourceTask.RequesterName != null
+                        && t.Parent.SourceTask.RequesterName.ToLower().Contains(text)))));
         }
 
         // Contadores por alcance (con los demas filtros aplicados, ignorando el alcance).
@@ -675,47 +692,144 @@ public sealed class ActivityBoardService : IActivityBoardService
             board.AutoArchiveDoneDays, seeAllRestrictionOn, canSeeAllTasks));
     }
 
-    public async Task<Guid?> ResolveScannedTaskOnBoardAsync(Guid boardId, string scannedNumber, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<Guid>> ResolveScannedTasksOnBoardAsync(Guid boardId, string scannedNumber, CancellationToken cancellationToken = default)
     {
         // Los numeros de tarea se generan SIEMPRE en mayuscula (prefijo "T" + relleno). El usuario puede
         // teclear "t00057" a mano: se normaliza a mayuscula para que el match exacto en BD no falle
         // (Postgres es sensible a mayusculas). El match directo en memoria ya era case-insensitive.
+        // TaskNumberText ademas acepta "1258", "001258" o el numero de la cotizacion ("T01258-1").
         var num = (scannedNumber ?? string.Empty).Trim().ToUpperInvariant();
-        if (num.Length == 0) { return null; }
+        if (num.Length == 0) { return []; }
+        var canonical = TaskNumberText.Canonical(num) ?? num;
 
         await using var db = _dbFactory.Create();
         // La tarea escaneada por su numero (filtro global aplica el tenant activo).
         var scanned = await db.TaskItems.AsNoTracking()
-            .Where(t => t.Number == num)
+            .Where(t => t.Number == num || t.Number == canonical)
+            .OrderByDescending(t => t.Number == num)
             .Select(t => new { t.Id, t.BoardId })
             .FirstOrDefaultAsync(cancellationToken);
-        if (scanned is null) { return null; }
+        if (scanned is null) { return []; }
 
         // Si la propia tarea vive en el tablero, esa es la tarjeta.
-        if (scanned.BoardId == boardId) { return scanned.Id; }
+        if (scanned.BoardId == boardId) { return [scanned.Id]; }
 
         // Descendientes por SourceTaskId (generada por regla/flujo) O ParentId (subtarea / salto de flujo a
         // tarea hija, ADR-0076: la hija nace con ParentId=padre y suele SALTAR a otro tablero con su propio
         // numero). Se siguen AMBAS relaciones porque "hijo/nieto" incluye las dos: asi el lector localiza al
         // descendiente en ESTE tablero sin importar como se genero, y funciona con los datos ya existentes
-        // (no todas las hijas tienen SourceTaskId). BFS acotado (6 niveles) para no recorrer de mas.
-        var frontier = new List<Guid> { scanned.Id };
-        var visited = new HashSet<Guid> { scanned.Id };
+        // (no todas las hijas tienen SourceTaskId). Gana el mas cercano (hijo antes que nieto).
+        return await FindDescendantsOnBoardAsync(db, boardId, scanned.Id, includeArchived: false, firstLevelOnly: true, cancellationToken);
+    }
+
+    /// <summary>
+    /// Tarjetas del tablero que SON la tarea de ese numero o descienden de ella. La tarea origen puede vivir en
+    /// otro tablero o estar archivada; las archivadas se incluyen (quien llama filtra por la vista).
+    /// </summary>
+    private static async Task<List<Guid>> FindFamilyOnBoardAsync(IApplicationDbContext db, Guid boardId, string number, CancellationToken cancellationToken)
+    {
+        var origin = await db.TaskItems.AsNoTracking()
+            .Where(t => t.Number == number)
+            .Select(t => new { t.Id, t.BoardId })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (origin is null) { return []; }
+        var ids = await FindDescendantsOnBoardAsync(db, boardId, origin.Id, includeArchived: true, firstLevelOnly: false, cancellationToken);
+        if (origin.BoardId == boardId) { ids.Add(origin.Id); }
+        return ids;
+    }
+
+    /// <summary>
+    /// Descendientes (SourceTaskId O ParentId) de una tarea que viven en el tablero, del mas cercano al mas lejano.
+    /// Recorrido a lo ancho acotado a 6 niveles. <paramref name="firstLevelOnly"/> corta en el primer nivel con hallazgos.
+    /// </summary>
+    private static async Task<List<Guid>> FindDescendantsOnBoardAsync(
+        IApplicationDbContext db, Guid boardId, Guid rootId, bool includeArchived, bool firstLevelOnly, CancellationToken cancellationToken)
+    {
+        var found = new List<Guid>();
+        var frontier = new List<Guid> { rootId };
+        var visited = new HashSet<Guid> { rootId };
         for (var depth = 0; depth < 6 && frontier.Count > 0; depth++)
         {
             var children = await db.TaskItems.AsNoTracking()
-                .Where(t => !t.IsArchived
+                .Where(t => (includeArchived || !t.IsArchived)
                     && ((t.SourceTaskId != null && frontier.Contains(t.SourceTaskId.Value))
                         || (t.ParentId != null && frontier.Contains(t.ParentId.Value))))
+                .OrderBy(t => t.Number)
                 .Select(t => new { t.Id, t.BoardId })
                 .ToListAsync(cancellationToken);
+            var fresh = children.Where(c => visited.Add(c.Id)).ToList();
 
-            var onBoard = children.FirstOrDefault(c => c.BoardId == boardId);
-            if (onBoard is not null) { return onBoard.Id; }
+            found.AddRange(fresh.Where(c => c.BoardId == boardId).Select(c => c.Id));
+            if (firstLevelOnly && found.Count > 0) { break; }
 
-            frontier = children.Select(c => c.Id).Where(id => visited.Add(id)).ToList();
+            frontier = fresh.Select(c => c.Id).ToList();
         }
-        return null;
+        return found;
+    }
+
+    public async Task<ActivityCardContextDto?> GetCardContextAsync(Guid taskId, CancellationToken cancellationToken = default)
+    {
+        await using var db = _dbFactory.Create();
+        var origins = new List<ActivityOriginDto>();
+        string? client = null, document = null, phone = null, concept = null;
+        var tz = TimeZoneInfo.Utc;
+        var visited = new HashSet<Guid>();
+        Guid? current = taskId;
+        // Sube por la cadena de origen (la propia tarea + 4 saltos). El cliente sale del primer eslabon que lo tenga:
+        // las tareas generadas por regla nacen sin contacto y lo tiene la tarea de origen.
+        for (var depth = 0; depth < 5 && current is Guid id && visited.Add(id); depth++)
+        {
+            var row = await db.TaskItems.AsNoTracking()
+                .Where(t => t.Id == id)
+                .Select(t => new
+                {
+                    t.Number,
+                    t.Title,
+                    t.SourceTaskId,
+                    t.ParentId,
+                    t.RequesterName,
+                    t.RequesterDocument,
+                    t.RequesterPhone,
+                    Tercero = t.Tercero == null ? null : t.Tercero.Nombre,
+                    TerceroDoc = t.Tercero == null ? null : t.Tercero.IdValor,
+                    TerceroTel = t.Tercero == null ? null : t.Tercero.Telefono,
+                    Board = t.Board == null ? null : t.Board.Name,
+                    Concept = t.Subcategoria == null ? null : t.Subcategoria.Nombre,
+                    t.TenantId,
+                    t.CreatedAt,
+                    CreatedByName = db.PlatformUsers.Where(p => p.Id == t.CreatedBy)
+                        .Select(p => p.DisplayName ?? p.Email).FirstOrDefault()
+                })
+                .FirstOrDefaultAsync(cancellationToken);
+            if (row is null)
+            {
+                if (depth == 0) { return null; }
+                break;
+            }
+            if (depth == 0)
+            {
+                concept = row.Concept;
+                // Fechas en la zona horaria del tenant (el servidor corre en UTC).
+                var tzId = await db.Tenants.AsNoTracking().Where(t => t.Id == row.TenantId)
+                    .Select(t => t.TimeZoneId).FirstOrDefaultAsync(cancellationToken);
+                tz = Scheduling.ScheduledJobRecurrence.ResolveTimeZone(tzId);
+            }
+            else
+            {
+                origins.Add(new ActivityOriginDto(id, row.Number, row.Title, row.Board,
+                    Blank(row.CreatedByName), TimeZoneInfo.ConvertTime(row.CreatedAt, tz)));
+            }
+            if (client is null && (Blank(row.Tercero) ?? Blank(row.RequesterName)) is string name)
+            {
+                client = name;
+                document = Blank(row.TerceroDoc) ?? Blank(row.RequesterDocument);
+                phone = Blank(row.RequesterPhone) ?? Blank(row.TerceroTel);
+            }
+            current = row.SourceTaskId ?? row.ParentId;
+        }
+        return new ActivityCardContextDto(client, document, phone, concept, origins);
+
+        static string? Blank(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
     }
 
     /// <summary>Deserializa los motivos de cierre del tablero (arreglo JSON de textos); vacio si null/invalido.</summary>

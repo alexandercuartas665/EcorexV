@@ -37,7 +37,11 @@ public sealed record MarketingPublicationDto(
     DateTimeOffset ScheduledAtUtc, MarketingPublicationStatus Status, int Intentos, DateTimeOffset? PublicadaAtUtc,
     string? Error, int PartesPublicadas, string? TextoCanal, Guid? CampaignId, string? CampaignColor, int Vistas = 0,
     Guid? MetaConnectionId = null, MarketingPublicationFormat? Formato = null, string? Permalink = null,
-    Guid? TikTokConnectionId = null);
+    Guid? TikTokConnectionId = null, MarketingCifrasDto? Cifras = null);
+
+/// <summary>Cifras de una publicacion en Facebook/Instagram. Null = Meta aun no la entrega.</summary>
+public sealed record MarketingCifrasDto(long? Vistas, long? Alcance, long? MeGusta, long? Comentarios, long? Compartidos,
+    long? Guardados, DateTimeOffset? ActualizadoAtUtc, string? Error);
 
 /// <summary>Una persona que vio una publicacion (estado de WhatsApp). Nombre resuelto desde las conversaciones
 /// de la empresa cuando se conoce; Telefono null si WhatsApp entrego un id privado (@lid).</summary>

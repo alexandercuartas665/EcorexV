@@ -1,0 +1,18 @@
+@* Aviso flotante: hay un calculo andando mientras se hace otra cosa. *@
+@using Ecorex.Application.Pronosticos
+
+<div class="pastilla">
+    <a href="@Href" @onclick="OnAbrir" @onclick:preventDefault="OnAbrir.HasDelegate">
+        <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" class="bgc" /><circle cx="18" cy="18" r="14" class="fgc" transform="rotate(-90 18 18)" stroke-dasharray="88" style="stroke-dashoffset:@ModeloFmt.D(88 * (1 - Va / 100d))" /></svg>
+        <span><b>@Modelo.Nombre</b><small>@(Modelo.Ultima is { IniciadaAt: null } ? "Espera su turno" : $"Calculando, {Va}%")</small></span>
+    </a>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PronosticoModeloDto Modelo { get; set; } = default!;
+    /// <summary>Para abrirlo sin cambiar de pagina.</summary>
+    [Parameter] public EventCallback OnAbrir { get; set; }
+
+    private string Href => $"/pronosticos/modelo/{Modelo.Id}?ver=calculo";
+    private int Va => Modelo.Ultima is { Total: > 0 } c ? (int)Math.Min(99, Math.Floor(c.Hechos * 100d / c.Total)) : 0;
+}

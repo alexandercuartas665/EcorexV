@@ -27,7 +27,9 @@ public sealed record ModelTableDto(
     string? DerivedFromName = null,
     /// <summary>Nombre del CONTENEDOR del origen SOLO cuando es distinto al de esta tabla (origen en otro
     /// contenedor): el lienzo lo muestra como "derivada de Contenedor / Tabla" y no dibuja arista.</summary>
-    string? DerivedFromModelName = null)
+    string? DerivedFromModelName = null,
+    /// <summary>Historico de gran volumen (ADR-0232): no se ve ni se edita por celdas.</summary>
+    bool IsHistorico = false)
 {
     public bool IsDerived => DerivedFromContainerId is not null;
     public bool IsDerivedFromOtherModel => DerivedFromModelName is not null;

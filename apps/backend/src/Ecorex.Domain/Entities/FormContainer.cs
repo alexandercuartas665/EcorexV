@@ -66,4 +66,17 @@ public class FormContainer : TenantEntity
     /// oculta el Visor y "Fila" tiene esto activo, "Fila" pasa a ocupar 12.
     /// </summary>
     public bool FillFreeWidth { get; set; }
+
+    /// <summary>
+    /// Diseno del contenedor (espaciado, caja y titulo) como JSON saneado. Null = estilo del tema.
+    /// Esquema y saneo en <c>Ecorex.Application.Forms.FormContainerStyle</c>.
+    /// </summary>
+    public string? StyleJson { get; set; }
+
+    /// <summary>
+    /// Editable en el tablero movil: sus campos se pueden cambiar desde el celular aunque el formulario ya este
+    /// Enviado o venga de la tarea origen (el resto del formulario sigue en consulta). Aplica a la seccion y a
+    /// todo lo que tenga dentro; respeta el acceso por Dependencia/Cargo de la seccion.
+    /// </summary>
+    public bool EditableOnMobile { get; set; }
 }

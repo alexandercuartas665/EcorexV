@@ -9,7 +9,7 @@ namespace Ecorex.Application.Forms;
 /// <summary>
 /// Diseno POR CONTROL de un campo de formulario (FormQuestion.StyleJson). Cuatro grupos:
 /// etiqueta (tamano, negrita, cursiva, color, ocultar), caja del control (fondo, borde, alto, radio,
-/// alineacion), bloque (margen arriba/abajo, fondo resaltado) y letra del valor (tamano, negrita, color).
+/// alineacion), bloque (margenes, fondo resaltado) y letra del valor (tamano, negrita, color).
 /// Helper PURO: Parse/Normalize saneados (colores solo #hex, numeros acotados) para que el JSON nunca
 /// pueda inyectar CSS; el renderer solo emite variables CSS y clases bandera a partir de este record.
 /// </summary>
@@ -31,7 +31,12 @@ public sealed record FormFieldStyle
 
     [JsonPropertyName("marginTop")] public int? MarginTop { get; init; }
     [JsonPropertyName("marginBottom")] public int? MarginBottom { get; init; }
+    [JsonPropertyName("marginLeft")] public int? MarginLeft { get; init; }
+    [JsonPropertyName("marginRight")] public int? MarginRight { get; init; }
     [JsonPropertyName("blockBg")] public string? BlockBg { get; init; }
+
+    /// <summary>Solo botones: ocupa todo el ancho de su columna.</summary>
+    [JsonPropertyName("fullWidth")] public bool FullWidth { get; init; }
 
     [JsonPropertyName("valueSize")] public int? ValueSize { get; init; }
     [JsonPropertyName("valueBold")] public bool ValueBold { get; init; }
@@ -83,18 +88,26 @@ public sealed record FormFieldStyle
         BorderWidth = Clamp(s.BorderWidth, 0, 8),
         Radius = Clamp(s.Radius, 0, 40),
         Height = Clamp(s.Height, 20, 400),
-        Align = s.Align?.Trim().ToLowerInvariant() is "left" or "center" or "right" ? s.Align.Trim().ToLowerInvariant() : null,
+        Align = AlignOf(s.Align),
         MarginTop = Clamp(s.MarginTop, 0, 120),
         MarginBottom = Clamp(s.MarginBottom, 0, 120),
+        MarginLeft = Clamp(s.MarginLeft, 0, 120),
+        MarginRight = Clamp(s.MarginRight, 0, 120),
         BlockBg = Color(s.BlockBg),
+        FullWidth = s.FullWidth,
         ValueSize = Clamp(s.ValueSize, 8, 64),
         ValueBold = s.ValueBold,
         ValueColor = Color(s.ValueColor),
     };
 
-    private static int? Clamp(int? v, int min, int max) => v is int n ? Math.Clamp(n, min, max) : null;
+    internal static int? Clamp(int? v, int min, int max) => v is int n ? Math.Clamp(n, min, max) : null;
 
-    private static string? Color(string? c)
+    internal static string? AlignOf(string? a)
+        => a?.Trim().ToLowerInvariant() is "left" or "center" or "right" ? a.Trim().ToLowerInvariant() : null;
+
+    internal static string? Px(int? v) => v is int n ? n.ToString(CultureInfo.InvariantCulture) + "px" : null;
+
+    internal static string? Color(string? c)
     {
         var t = c?.Trim();
         return !string.IsNullOrEmpty(t) && HexColor.IsMatch(t) ? t.ToLowerInvariant() : null;
@@ -119,6 +132,8 @@ public sealed record FormFieldStyle
         if (Height is not null) { c.Add("fs-h"); }
         if (Align is not null) { c.Add("fs-align"); }
         if (BlockBg is not null) { c.Add("fs-block"); }
+        if (MarginLeft is > 0 || MarginRight is > 0) { c.Add("fs-mx"); }
+        if (FullWidth) { c.Add("fs-full"); }
         if (ValueSize is not null) { c.Add("fs-vsize"); }
         if (ValueBold) { c.Add("fs-vbold"); }
         if (ValueColor is not null) { c.Add("fs-vcolor"); }
@@ -134,7 +149,6 @@ public sealed record FormFieldStyle
         {
             if (value is not null) { sb.Append("--").Append(name).Append(':').Append(value).Append(';'); }
         }
-        static string? Px(int? v) => v is int n ? n.ToString(CultureInfo.InvariantCulture) + "px" : null;
         Var("fs-l-size", Px(LabelSize));
         Var("fs-l-color", LabelColor);
         Var("fs-bg", BoxBg);
@@ -146,6 +160,9 @@ public sealed record FormFieldStyle
         Var("fs-block-bg", BlockBg);
         Var("fs-v-size", Px(ValueSize));
         Var("fs-v-color", ValueColor);
+        // Laterales por variable: el CSS los pinta como borde transparente para no romper el ancho de la columna.
+        Var("fs-ml", Px(MarginLeft));
+        Var("fs-mr", Px(MarginRight));
         if (MarginTop is int mt) { sb.Append("margin-top:").Append(mt.ToString(CultureInfo.InvariantCulture)).Append("px;"); }
         if (MarginBottom is int mb) { sb.Append("margin-bottom:").Append(mb.ToString(CultureInfo.InvariantCulture)).Append("px;"); }
         return sb.ToString();

@@ -161,6 +161,8 @@ public sealed class ContenedorDatosToolset : IContenedorDatosToolset
             return Err($"No existe un contenedor de datos llamado '{name}'. Contenedores disponibles: {string.Join(", ", nombres)}.");
         }
 
+        if (container.Tipo == DataContainerTipo.Historico) { return Err(Historicos.HistoricoGuarda.Mensaje); }
+
         // Columnas escalares del contenedor (se excluyen Submodel y RelationMany: no tienen celda simple).
         var columns = await _db.DataContainerColumns.AsNoTracking()
             .Where(c => c.ContainerId == container.Id

@@ -67,6 +67,7 @@ public sealed partial class TableroMcpToolset
 
         var (table, tError) = await ResolveRowTableAsync(args, ct);
         if (table is null) { return Err(tError!); }
+        if (table.IsHistorico) { return Err(Historicos.HistoricoGuarda.Mensaje); }
         if (table.DerivedFromContainerId is not null)
         {
             return Err($"La tabla '{table.Name}' es DERIVADA (se calcula desde '{table.DerivedFromName}'): no admite filas a mano.");

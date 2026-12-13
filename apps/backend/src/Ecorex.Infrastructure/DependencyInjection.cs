@@ -61,6 +61,7 @@ public static class DependencyInjection
             // EcorexDbContext se resuelve hacia el contexto SQL Server: mismos filtros
             // multi-tenant, mismas entidades, solo cambian proveedor y migraciones.
             services.AddScoped<EcorexDbContext>(sp => sp.GetRequiredService<SqlServerEcorexDbContext>());
+            services.AddScoped<Application.Historicos.IHistoricoStore, Historicos.SqlServerHistoricoStore>();
             // Fabrica de contextos EFIMEROS de solo lectura (ver IApplicationDbContextFactory):
             // instancias propias para consultas que no deben compartir el DbContext scoped del
             // circuito. Mismo ITenantContext del scope => mismo filtro multi-tenant.
@@ -71,6 +72,7 @@ public static class DependencyInjection
         }
         else if (string.Equals(provider, "Postgres", StringComparison.OrdinalIgnoreCase))
         {
+            services.AddScoped<Application.Historicos.IHistoricoStore, Historicos.PostgresHistoricoStore>();
             services.AddDbContext<EcorexDbContext>((sp, options) =>
             {
                 options.UseNpgsql(connectionString)

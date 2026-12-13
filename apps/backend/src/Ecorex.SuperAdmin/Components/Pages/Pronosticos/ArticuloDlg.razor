@@ -1,0 +1,493 @@
+@* La ficha de un articulo (ADR-0236, casos CU-24 y CU-26): lo que viene, por que conviene comprar, su historia y cuando seria la
+   proxima venta. "Que pasa si" no guarda nada. *@
+@using System.Globalization
+@using Ecorex.Application.Pronosticos
+@using Ecorex.Domain.Enums
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+
+<div class="mt-modal-bg" @onclick="OnCerrar">
+    <div class="mt-dlg ficha" @onclick:stopPropagation="true">
+        <div class="ficha-wrap">
+            <div class="stage">
+                <div class="stage-hero" style="height:210px;--acc-bg:var(--t-@(Tipo.Tono)-bg)">@ModeloFmt.Arte(Tipo.Arte, Tipo.Tono)</div>
+                <div class="stage-meters">
+                    @if (!Inv)
+                    {
+                    <div class="meter"><div class="l">&Uacute;ltimos 12 meses</div><div class="v">@ModeloFmt.Cant(Fila.Ultimos12)</div></div>
+                    <div class="meter"><div class="l">Pr&oacute;ximos 12 meses</div><div class="v">@(Fila.Proximos12 is { } p12 ? ModeloFmt.Cant(p12) : "Sin dato")</div></div>
+                    @if (Modelo.Tipo == PronosticoTipo.Presupuesto)
+                    {
+                        <div class="meter"><div class="l">Presupuesto aprobado</div><div class="v">@(Fila.Meta is { } ap ? ModeloFmt.Cant(ap) : "Sin dato")</div></div>
+                        <div class="meter"><div class="l">Diferencia</div><div class="v">@(Fila.Diferencia is { } df ? ModeloFmt.Pct(df) : "Sin dato")</div></div>
+                    }
+                    else if (Modelo.Tipo == PronosticoTipo.Redes)
+                    {
+                        <div class="meter"><div class="l">Cambio</div><div class="v">@(Fila.Cambio is { } cb ? ModeloFmt.Pct(cb) : "Sin dato")</div></div>
+                        <div class="meter"><div class="l">Pr&oacute;ximo mes</div><div class="v">@ModeloFmt.Cant(Fila.ProximoMes)</div></div>
+                    }
+                    else
+                    {
+                        <div class="meter"><div class="l">Capacidad al mes</div><div class="v">@(Fila.Meta is { } cp ? ModeloFmt.Cant(cp) : "Sin dato")</div></div>
+                        <div class="meter"><div class="l">Uso previsto</div><div class="v">@(Fila.Uso is { } us ? ModeloFmt.Pct(us).TrimStart('+') : "Sin dato")</div></div>
+                    }
+                    }
+                    else
+                    {
+                    <div class="meter"><div class="l">Pr&oacute;xima venta</div><div class="v">@(_prox is null ? "Sin dato" : _prox.CasiDiario ? "Hoy o ma\u00f1ana" : $"En {Dias(_prox.Cada)}")</div></div>
+                    <div class="meter"><div class="l">Alcanza para</div><div class="v">@(_alcanza is null ? "Sin dato" : ModeloFmt.Alcanza(_alcanza))</div></div>
+                    <div class="meter"><div class="l">Punto de pedido</div><div class="v">@(_v is null ? "Sin dato" : ModeloFmt.Cant(_v.PuntoPedido))@if (_v is not null) { <small>und</small> }</div></div>
+                    <div class="meter"><div class="l">Compra sugerida</div><div class="v">@(_v?.Sugerida is { } su ? ModeloFmt.Cant(su) : "Sin dato")@if (_v?.Sugerida is not null) { <small>und</small> }</div></div>
+                    }
+                    <div class="meter wide">
+                        <svg class="ring" viewBox="0 0 54 54"><circle class="bgc" cx="27" cy="27" r="22" fill="none" stroke-width="6" /><circle class="fgc" cx="27" cy="27" r="22" fill="none" stroke-width="6" stroke-linecap="round" transform="rotate(-90 27 27)" stroke-dasharray="138.2" stroke-dashoffset="@D(138.2 * (1 - (Acierto ?? 0) / 100))" style="stroke:@ModeloFmt.Color(Fila.Metodo)" /></svg>
+                        <div><div class="l">Acierto a ciegas</div><div class="v">@(Acierto is { } ac ? $"{ac:0}%" : "Sin dato")</div><div class="muted" style="font-size:11.5px;">@PronosticoMetodos.De(Fila.Metodo)?.Nombre</div></div>
+                    </div>
+                </div>
+                @if (Fila.Compra is not null && Inv)
+                {
+                    <div class="quepasa">
+                        <div class="qp-t">@MttoSvg.I("sparkles", 14)Qu&eacute; pasa si</div>
+                        <label>El proveedor tarda <b>@DiasX @(DiasX == 1 ? "d\u00eda" : "d\u00edas")</b><input type="range" min="1" max="@Math.Max(90, Fila.Entrega)" value="@DiasX" @oninput="e => Mover(() => _dias = int.Parse(e.Value!.ToString()!))" /></label>
+                        <label>Las ventas cambian <b>@(_cambio > 0 ? "+" : "")@_cambio%</b><input type="range" min="-50" max="100" step="5" value="@_cambio" @oninput="e => Mover(() => _cambio = int.Parse(e.Value!.ToString()!))" /></label>
+                        @if (Jugando) { <button type="button" class="cd-link" @onclick="() => Mover(() => (_dias, _cambio) = (null, 0))">Volver a lo real</button> }
+                    </div>
+                }
+            </div>
+            <div class="f-main">
+                <div class="f-head">
+                    <div class="f-top"><span class="muted">@Cap(ModeloFmt.Fila(Modelo.Tipo).Uno)</span><span class="cd-spacer"></span><button class="mt-dlg-x" title="Cerrar" @onclick="OnCerrar">&times;</button></div>
+                    <div class="f-title">@Fila.Articulo <span class="mt-pill t-@_estado.Tono">@_estado.Texto</span>@if (Jugando) { <span class="mt-pill t-slate">De prueba</span> }</div>
+                    <div class="f-meta">
+                        @if (Fila.Proveedor is { } prov) { <span class="mt-chip">@MttoSvg.I("truck")@prov</span> }
+                        @if (Inv)
+                        {
+                        <span class="mt-chip">@MttoSvg.I("clock")Entrega en @Dias(Fila.Entrega)@(Fila.EntregaGeneral ? " (general)" : "")</span>
+                        <span class="mt-chip">@MttoSvg.I("tag")@(Modelo.Tipo == PronosticoTipo.Medicamentos ? ModeloFmt.Importancia(Modelo.Tipo, Fila.Importancia) : "Importancia " + Fila.Importancia)</span>
+                        }
+                        @if (Fila.Empaque is { } em) { <span class="mt-chip">@MttoSvg.I("box")Se compra por empaque de @ModeloFmt.Cant(em)</span> }
+                        @if (Fila.Referencia is { } rf && rf != Fila.Articulo) { <span class="mt-chip">@MttoSvg.I("tag")Referencia @rf</span> }
+                        @if (Fila.Costo is { } costo) { <span class="mt-chip">@MttoSvg.I("dollar")@ModeloFmt.Plata(costo) cada uno</span> }
+                    </div>
+                    <div class="f-tabs">
+                        @foreach (var (id, icono, nombre) in Pestanas) { <button @key="id" class="f-tab @(_tab == id ? "on" : "")" @onclick="() => _tab = id">@MttoSvg.I(icono)@nombre</button> }
+                    </div>
+                </div>
+                <div class="f-body" @key="_tab">
+                    @if (_mal is not null) { <div class="note mal">@MttoSvg.I("alert")<span>@_mal</span></div> }
+                    @if (Fila.Aviso is { } av) { <div class="note avis">@MttoSvg.I("alert")<span>@av</span></div> }
+                    @if (_tab is "pron" or "calc" && Fila.Envio is { } env)
+                    {
+                        <div class="note blue" style="margin-bottom:12px;align-items:center;">@MttoSvg.I("truck")<span>Ya se envi&oacute; a Compras: @ModeloFmt.Cant(env.Cantidad) unidades, @ModeloFmt.Cuando(env.EnviadoAt, PronosticoFmt.Zona) Va en "@ModeloFmt.EnCompras(env.Estado)".</span>@if (PuedeEditar) { <span class="cd-spacer"></span><button type="button" class="cd-link" disabled="@_ocupado" @onclick="LiberarAsync">Ya lleg&oacute;</button> }</div>
+                    }
+                    @if (_tab == "pron")
+                    {
+                        <div>
+                        <div class="ar-k">
+                            <div><span>&Uacute;ltimos 12 meses</span><b>@ModeloFmt.Cant(Fila.Ultimos12)</b></div>
+                            @if (Fila.Proximos12 is { } p) { <div><span>Pr&oacute;ximos 12 meses</span><b>@ModeloFmt.Cant(p)</b></div> }
+                            @if (Fila.Existencias is { } x) { <div><span>Existencias@(Fila.EnCamino is > 0 ? " + en camino" : "")</span><b>@ModeloFmt.Cant(x)@(Fila.EnCamino is > 0 ? " + " + ModeloFmt.Cant(Fila.EnCamino) : "")</b></div> }
+                            @if (Fila.Alcanza is { } a) { <div><span>Alcanza para</span><b>@ModeloFmt.Alcanza(a)</b></div> }
+                        </div>
+                        @if (Fila.Serie.Length > 0)
+                        {
+                            @Grafico
+                            <div class="pm-leg" style="margin:4px 0 18px;"><span><i class="hist"></i>Vendido cada mes</span>@if (Fila.Pronostico.Length > 0) { <span><i style="background:@ModeloFmt.Color(Fila.Metodo)"></i>Pron&oacute;stico con @ModeloFmt.Corto(Fila.Metodo)</span> }</div>
+                        }
+                        @if (_notas is null) { <div class="muted">Cargando...</div> }
+                        else if (_notas.Count > 0)
+                        {
+                            <div class="cs-h"><h4>C&oacute;mo le fue a cada m&eacute;todo</h4><span class="muted">Error al adivinar meses que ya pasaron</span><span class="cd-spacer"></span><button type="button" class="mt-btn mt-btn-sm" @onclick="() => OnCiegas.InvokeAsync(Fila.Articulo)">@MttoSvg.I("eye")Ver a ciegas</button></div>
+                            @if (Fila.Mezcla.Count > 0) { <div class="note blue">@MttoSvg.I("layers")<span>@(Fila.Mezcla.Count == 1 ? $"El pron\u00f3stico usa solo {Lista(Fila.Mezcla)}: al probarlo en varias \u00e9pocas, y viendo c\u00f3mo le va en los dem\u00e1s art\u00edculos, fue claramente el que menos se equivoc\u00f3." : $"El pron\u00f3stico es el promedio de {Lista(Fila.Mezcla)}.")@(PuedeEditar && Fila.Mezcla.Count > 1 ? " Si prefieres, deja uno solo." : "")</span></div> }
+                            else if (Fila.Fijo) { <div class="note blue">@MttoSvg.I("check")<span>Alguien dej&oacute; solo @ModeloFmt.Corto(Fila.Metodo) en este art&iacute;culo.</span>@if (PuedeEditar) { <span class="cd-spacer"></span><button type="button" class="cd-link" disabled="@_ocupado" @onclick="() => ElegirAsync(null)">Volver a la mezcla</button> }</div> }
+                            @if (_mal is not null) { <div class="note mal">@MttoSvg.I("alert")<span>@_mal</span></div> }
+                            <div class="me-l">
+                                @foreach (var n in _notas.OrderBy(n => n.Id == Fila.Metodo ? 0 : n.Error is null ? 2 : 1).ThenBy(n => n.Error))
+                                {
+                                    var usa = n.Id == Fila.Metodo;
+                                    <div class="me con @(usa ? "gana" : "") @(n.Error is null && !usa ? "no" : "")" @key="n.Id">
+                                        <i style="background:@ModeloFmt.Fondo(n.Id)"></i>
+                                        <div><b>@PronosticoMetodos.De(n.Id)?.Nombre@if (usa) { <span class="mt-pill t-green" style="margin-left:8px;">En uso</span> } else if (n.Id == _mejor) { <span class="mt-pill t-blue" style="margin-left:8px;">El de menor error</span> }</b><span>@(n.De is { Count: > 0 } de ? (de.Count == 1 ? "Solo " : "") + Lista(de) : n.Nota)</span></div>
+                                        <span class="ba">@if (n.Error is { } e) { <i style="width:@PronosticoFmt.Pct((long)Math.Min(e, 100), 100)%;background:@ModeloFmt.Color(n.Id)"></i> }</span>
+                                        <em>@(n.Error is null ? "-" : ModeloFmt.Error(n.Error))</em>
+                                        @if (PuedeEditar) { <span class="us">@if (!usa && n.Sirve) { <button type="button" class="cd-link" disabled="@_ocupado" @onclick="() => ElegirAsync(n.Id)">@(n.Id == PronosticoMezcla.Id ? "Usar la mezcla" : "Usar solo este")</button> }</span> }
+                                    </div>
+                                }
+                            </div>
+                        }
+                        </div>
+                    }
+                    else if (_tab == "calc") { @Calculo }
+                    else if (_tab == "meta") { @MetaForm }
+                    else if (_tab == "lotes") { @LotesTab }
+                    else if (_tab == "tallas") { @TallasTab }
+                    else if (_tab == "hist") { @Historia }
+                    else { @Proxima }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PronosticoRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public PronosticoModeloDto Modelo { get; set; } = default!;
+    [Parameter, EditorRequired] public PronosticoTabla Tabla { get; set; } = default!;
+    [Parameter, EditorRequired] public PronosticoFila Fila { get; set; } = default!;
+    [Parameter] public bool PuedeEditar { get; set; }
+    [Parameter] public EventCallback OnCerrar { get; set; }
+    /// <summary>Algo del articulo cambio.</summary>
+    [Parameter] public EventCallback OnCambio { get; set; }
+    /// <summary>Verlo en la simulacion a ciegas.</summary>
+    [Parameter] public EventCallback<string?> OnCiegas { get; set; }
+
+    private IReadOnlyList<PronosticoMetodoNota>? _notas;
+    private string? _mejor, _mal;
+    private string _tab = "pron";
+    private bool _ocupado;
+
+    // "Que pasa si"
+    private int? _dias;
+    private int _cambio;
+    private Reposicion? _v;
+    private double? _alcanza;
+    private PronosticoSemaforo.Estado _estado = PronosticoSemaforo.SinPronostico;
+    private ProximaVenta? _prox;
+
+    // Lo que se corrige a mano
+    private string _entrega = "", _costo = "", _proveedor = "", _importancia = "", _meta = "", _empaque = "";
+
+    private ModeloFmt.TipoInfo Tipo => ModeloFmt.Tipo(Modelo.Tipo);
+    /// <summary>Compara con existencias y sugiere compras.</summary>
+    private bool Inv => PronosticoTipos.Inventario(Modelo.Tipo);
+    private static string Cap(string t) => t.Length == 0 ? t : char.ToUpperInvariant(t[0]) + t[1..];
+
+    private Guid ModeloId => Modelo.Id;
+    private bool Jugando => _cambio != 0 || DiasX != Fila.Entrega;
+    private int DiasX => _dias ?? Fila.Entrega;
+    private double? Acierto => Fila.Error is { } e ? Math.Max(0, 100 - e) : null;
+
+    private IEnumerable<(string Id, string Icono, string Nombre)> Pestanas
+    {
+        get
+        {
+            yield return ("pron", "activity", "Pron\u00f3stico");
+            if (Fila.Compra is not null && Inv) { yield return ("calc", "calc", "C\u00f3mo se calcul\u00f3"); }
+            if (PronosticoTipos.ConMeta(Modelo.Tipo)) { yield return ("meta", "edit", Modelo.Tipo == PronosticoTipo.Presupuesto ? "Presupuesto" : "Capacidad"); }
+            if (Modelo.Tipo == PronosticoTipo.Medicamentos && Modelo.ExistenciaId is not null) { yield return ("lotes", "calendar", "Lotes"); }
+            if (Modelo.Tipo == PronosticoTipo.Ropa && Fila.Referencia is not null) { yield return ("tallas", "columns", "Tallas"); }
+            yield return ("hist", "history", "Historia");
+            if (Inv) { yield return ("prox", "clock", "Pr\u00f3xima venta"); }
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Copiar();
+        _notas = await Runner.En<IPronosticoService, IReadOnlyList<PronosticoMetodoNota>>(s => s.MetodosAsync(ModeloId, Fila.Articulo));
+        _mejor = _notas.Where(n => n.Error is not null).MinBy(n => n.Error)?.Id;
+    }
+
+    protected override void OnParametersSet()
+    {
+        _prox = Fila.CadaDias is { } c && Fila.UltimaVenta is { } u ? PronosticoInventario.Proxima(c, u, Tabla.Hoy) : null;
+        Rehacer();
+    }
+
+    private void Copiar()
+    {
+        (_entrega, _costo) = (Fila.Corregido.Entrega?.ToString(CultureInfo.InvariantCulture) ?? "", Fila.Corregido.Costo?.ToString("0.##", CultureInfo.InvariantCulture) ?? "");
+        (_proveedor, _importancia) = (Fila.Corregido.Proveedor ?? "", Fila.ImportanciaAMano ? Fila.Importancia : "");
+        (_meta, _empaque) = (Fila.Corregido.Meta?.ToString("0.##", CultureInfo.InvariantCulture) ?? "", Fila.Corregido.Empaque?.ToString("0.##", CultureInfo.InvariantCulture) ?? "");
+    }
+
+    private void Mover(Action cambio)
+    {
+        cambio();
+        Rehacer();
+    }
+
+    private void Rehacer()
+    {
+        (_v, _alcanza, _estado) = (Fila.Compra, Fila.Alcanza, Fila.Estado);
+        if (!Jugando || Fila.Compra is not { } real) { return; }
+        var p = Fila.Pronostico.Select(x => x * (1 + _cambio / 100d)).ToArray();
+        _v = PronosticoInventario.Reponer(p, Fila.PrimerMes, Tabla.Hoy, DiasX, Fila.Nivel, PronosticoInventario.ErrorMensual(Fila.Error, Fila.Serie, Modelo.Oculto), real.Disponible);
+        _alcanza = PronosticoSemaforo.Alcanza(real.Disponible, p, Fila.PrimerMes, Tabla.Hoy);
+        _estado = PronosticoSemaforo.De(Modelo.ExistenciaId is not null, _v, _alcanza, Modelo.ComprarYa, Modelo.PedirPronto, Modelo.SobraDias);
+    }
+
+    private static string Dias(double d) => (int)Math.Max(1, Math.Round(d, MidpointRounding.AwayFromZero)) is var n && n == 1 ? "1 d\u00eda" : $"{PronosticoFmt.N(n)} d\u00edas";
+
+    private Task ElegirAsync(string? metodo) => HacerAsync(s => s.ElegirAsync(ModeloId, Fila.Articulo, metodo, Runner.UserId));
+
+    private Task LiberarAsync() => HacerAsync(s => s.LiberarAsync(ModeloId, Fila.Articulo));
+
+    private async Task CorregirAsync()
+    {
+        int? entrega = null;
+        decimal? costo = null;
+        if (_entrega.Trim().Length > 0) { if (!int.TryParse(_entrega, out var e)) { _mal = "Los d\u00edas de entrega van en n\u00fameros."; return; } entrega = e; }
+        if (_costo.Trim().Length > 0) { if (!decimal.TryParse(_costo, NumberStyles.Number, CultureInfo.InvariantCulture, out var c)) { _mal = "El costo va en n\u00fameros."; return; } costo = c; }
+        var importancia = _importancia.Length == 0 ? null : _importancia;
+        if (Numero(_meta, "El valor va en n\u00fameros.") is not { Ok: true } meta || Numero(_empaque, "Las unidades del empaque van en n\u00fameros.") is not { Ok: true } empaque) { return; }
+        await HacerAsync(async s =>
+        {
+            var r = await s.CorregirAsync(ModeloId, Fila.Articulo, new(entrega, costo, _proveedor, meta.Valor, empaque.Valor));
+            return !r.Ok || importancia == (Fila.ImportanciaAMano ? Fila.Importancia : null) ? r
+                : await s.ImportanciaAsync(ModeloId, Tabla.NivelA, Tabla.NivelB, Tabla.NivelC, new Dictionary<string, string?> { [Fila.Articulo] = importancia });
+        });
+    }
+
+    /// <summary>Un numero escrito a mano: vacio es null.</summary>
+    private (bool Ok, decimal? Valor)? Numero(string t, string mal)
+    {
+        if (t.Trim().Length == 0) { return (true, null); }
+        if (decimal.TryParse(t, NumberStyles.Number, CultureInfo.InvariantCulture, out var v)) { return (true, v); }
+        _mal = mal;
+        return null;
+    }
+
+    private async Task HacerAsync(Func<IPronosticoService, Task<PronosticoRespuesta>> que)
+    {
+        if (_ocupado) { return; }
+        _ocupado = true;
+        var r = await Runner.En(que);
+        _mal = r.Ok ? null : r.Mensaje;
+        if (r.Ok)
+        {
+            await OnCambio.InvokeAsync();
+            Copiar();
+            Rehacer();
+        }
+        _ocupado = false;
+    }
+
+    // ---- Como se calculo ----
+
+    private RenderFragment Calculo => __builder =>
+    {
+        <div>
+            <div class="pasos">
+                @{ var n = 0; }
+                @foreach (var (titulo, nota, valor) in Pasos())
+                {
+                    n++;
+                    <div class="paso @(n == 6 ? "fin" : "")" style="animation-delay:@(n * 70)ms"><span class="pn">@n</span><div><div class="pl">@titulo</div><div class="ps">@nota</div></div><b>@valor</b></div>
+                }
+            </div>
+            <div class="pie-g"><span class="mt-pill ej">Regla de ejemplo</span> Cu&#xe1;nta reserva guardar se cambia en "Importancia".</div>
+            @if (PuedeEditar)
+            {
+                <div class="cs-h" style="margin-top:22px;"><h4>Corregir estos datos</h4><span class="muted">Vac&#xed;o: lo que digan los datos</span></div>
+                <div class="fgrid" style="max-width:640px;">
+                    <div class="fld w3"><label>D&#xed;as de entrega</label><input class="mt-in" type="number" min="1" max="365" placeholder="@Pista(Fila.Corregido.Entrega is null, Fila.Entrega.ToString(CultureInfo.InvariantCulture))" @bind="_entrega" /></div>
+                    <div class="fld w3"><label>Costo por unidad</label><input class="mt-in" type="number" min="0" step="any" placeholder="@Pista(Fila.Corregido.Costo is null, ModeloFmt.Plata(Fila.Costo))" @bind="_costo" /></div>
+                    @if (Modelo.Tipo == PronosticoTipo.Ferreteria)
+                    {
+                        <div class="fld w3"><label>Unidades por empaque</label><input class="mt-in" type="number" min="1" step="any" placeholder="Sin empaque" @bind="_empaque" /></div>
+                    }
+                    <div class="fld w3"><label>Proveedor</label><input class="mt-in" maxlength="160" placeholder="@Pista(Fila.Corregido.Proveedor is null, Fila.Proveedor)" @bind="_proveedor" /></div>
+                    <div class="fld w3"><label>Importancia</label>
+                        <select class="mt-in" @bind="_importancia">
+                            <option value="">@(Fila.ImportanciaAMano ? "La que le toque" : $"La que le toca: {Fila.Importancia}")</option>
+                            @foreach (var k in new[] { "A", "B", "C" }) { <option value="@k">@ModeloFmt.Importancia(Modelo.Tipo, k)</option> }
+                        </select>
+                    </div>
+                </div>
+                <button type="button" class="mt-btn" style="margin-top:12px;" disabled="@_ocupado" @onclick="CorregirAsync">@MttoSvg.I("check")Guardar</button>
+            }
+        </div>
+    };
+
+    // ---- Ola 6 (ADR-0237): lo propio de cada tipo ----
+
+    private RenderFragment MetaForm => __builder =>
+    {
+        var pre = Modelo.Tipo == PronosticoTipo.Presupuesto;
+        <div>
+            <div class="ar-k">
+                <div><span>Pr&#243;ximos 12 meses</span><b>@ModeloFmt.Cant(Fila.Proximos12)</b></div>
+                <div><span>Pr&#243;ximo mes</span><b>@ModeloFmt.Cant(Fila.ProximoMes)</b></div>
+                <div><span>@(pre ? "Presupuesto aprobado" : "Capacidad al mes")</span><b>@(Fila.Meta is { } m ? ModeloFmt.Cant(m) : "Sin dato")</b></div>
+                <div><span>@(pre ? "Diferencia" : "Uso previsto")</span><b>@((pre ? ModeloFmt.Pct(Fila.Diferencia) : ModeloFmt.Pct(Fila.Uso).TrimStart('+')) is { Length: > 0 } v ? v : "Sin dato")</b></div>
+            </div>
+            <div class="pie-g">@(pre ? "Se compara lo previsto para los pr\u00f3ximos 12 meses con lo aprobado para el a\u00f1o." : "Se compara lo que se necesita el pr\u00f3ximo mes con lo que se puede fabricar en un mes.") <span class="mt-pill ej">Regla de ejemplo</span></div>
+            @if (PuedeEditar)
+            {
+                <div class="fgrid" style="max-width:420px;margin-top:16px;">
+                    <div class="fld w6"><label>@(pre ? "Presupuesto aprobado del a\u00f1o" : "Capacidad al mes")</label><input class="mt-in" type="number" min="0" step="any" placeholder="Sin dato" @bind="_meta" /></div>
+                </div>
+                <button type="button" class="mt-btn" style="margin-top:12px;" disabled="@_ocupado" @onclick="CorregirAsync">@MttoSvg.I("check")Guardar</button>
+            }
+        </div>
+    };
+
+    private RenderFragment LotesTab => __builder =>
+    {
+        if (Fila.Lotes.Count == 0)
+        {
+            <div class="vacio-g">@MttoSvg.I("calendar")<h3>Sin lotes</h3><p>Las existencias de este medicamento no traen lote ni fecha de vencimiento.</p></div>
+            return;
+        }
+        <div>
+            <div class="tbl-x"><table class="cd-grid hi-c">
+                <thead><tr><th>Lote</th><th>Vence</th><th class="num">Cantidad</th></tr></thead>
+                <tbody>
+                    @foreach (var l in Fila.Lotes)
+                    {
+                        <tr><td>@(l.Numero ?? "Sin n\u00famero")</td><td>@(l.Vence is { } v ? v.ToString("d 'de' MMMM 'de' yyyy", PronosticoFmt.Co) : "")@if (l.Vence < Tabla.Hoy) { <span class="mt-pill t-rose" style="margin-left:6px;">Vencido</span> }</td><td class="num">@ModeloFmt.Cant(l.Cantidad)</td></tr>
+                    }
+                </tbody>
+            </table></div>
+            <div class="pie-g">Sale primero lo que vence primero. @(Fila.Vencera > 0 ? $"Al ritmo previsto, {ModeloFmt.Cant(Fila.Vencera)} se vencer\u00edan antes de venderse{(Fila.Costo is { } c ? ": " + ModeloFmt.Plata(Fila.Vencera * c) : "")}. No cuentan como disponibles." : "Al ritmo previsto, todo se vende antes de vencer.")</div>
+        </div>
+    };
+
+    private RenderFragment TallasTab => __builder =>
+    {
+        var tallas = Tabla.Filas.Where(f => f.Referencia == Fila.Referencia).OrderBy(f => f.Articulo, StringComparer.OrdinalIgnoreCase).ToList();
+        var mx = tallas.Select(f => Math.Max((double)(f.Existencias + f.EnCamino ?? 0), f.Compra?.MientrasLlega ?? 0)).DefaultIfEmpty(1).Max();
+        <div>
+            <div class="tbl-x"><table class="cd-grid hi-c">
+                <thead><tr><th>Talla</th><th class="num">Hay</th><th class="num">Se necesita mientras llega</th><th class="num">Compra sugerida</th><th>Estado</th></tr></thead>
+                <tbody>
+                    @foreach (var t in tallas)
+                    {
+                        <tr class="@(t.Articulo == Fila.Articulo ? "on" : "")"><td><b>@t.Articulo</b></td><td class="num">@ModeloFmt.Cant(t.Existencias + t.EnCamino)</td><td class="num">@ModeloFmt.Cant((decimal?)Math.Ceiling(t.Compra?.MientrasLlega ?? 0))</td><td class="num">@ModeloFmt.Cant(t.Compra?.Sugerida)</td><td><span class="mt-pill t-@t.Estado.Tono">@t.Estado.Texto</span></td></tr>
+                    }
+                </tbody>
+            </table></div>
+            <div class="pie-g">Cada talla es un c&#243;digo: la talla va despu&#233;s de "@Tabla.Opciones.Separador". Si la referencia completa alcanza pero una talla no, falta repartir tallas.</div>
+        </div>
+    };
+
+    private static string Pista(bool deLosDatos, string? valor) => deLosDatos && !string.IsNullOrEmpty(valor) ? valor : "Sin dato";
+
+    private IEnumerable<(string Titulo, string Nota, string Valor)> Pasos()
+    {
+        if (_v is not { } v) { yield break; }
+        static string Und(double x) => $"{ModeloFmt.Cant((decimal)Math.Round(x, 1))} und";
+        yield return ("Se vende al mes", ModeloFmt.Corto(Fila.Metodo), Und(v.AlMes));
+        yield return ("Se vender\u00eda mientras llega el pedido", $"{Dias(DiasX)} de entrega" + (Fila.EntregaGeneral && _dias is null ? ", el general del modelo" : ""), Und(v.MientrasLlega));
+        yield return ("Reserva por si se vende m\u00e1s", $"Importancia {Fila.Importancia}: {Fila.Nivel}% de las veces sin agotarse", Und(v.Reserva));
+        yield return ("Punto de pedido", "Lo anterior, sumado y redondeado", $"{ModeloFmt.Cant(v.PuntoPedido)} und");
+        yield return ("Hay disponible", v.Disponible is null ? "Falta saber cu\u00e1nto hay" : Fila.EnCamino is > 0 ? $"{ModeloFmt.Cant(Fila.Existencias)} en bodega y {ModeloFmt.Cant(Fila.EnCamino)} en camino" : "Todo en bodega", v.Disponible is { } d ? $"{ModeloFmt.Cant(d)} und" : "Sin dato");
+        yield return ("Compra sugerida", v.Sugerida switch { null => "Se calcula al saber cu\u00e1nto hay", 0 => "Lo disponible supera el punto de pedido", _ => "Para llegar al punto de pedido y cubrir un mes m\u00e1s" }, v.Sugerida is { } s ? $"{ModeloFmt.Cant(s)} und" : "Sin dato");
+    }
+
+    // ---- Historia ----
+
+    private RenderFragment Historia => __builder =>
+    {
+        var mx = Fila.Serie.DefaultIfEmpty(0).Max();
+        <div>
+            <div class="tbl-x">
+                <table class="calor">
+                    <thead><tr><th></th>@for (var k = 1; k <= 12; k++) { <th>@CultureInfo.GetCultureInfo("es-CO").DateTimeFormat.GetAbbreviatedMonthName(k).TrimEnd('.')</th> }</tr></thead>
+                    <tbody>
+                        @for (var a = Fila.Desde.Year; a <= Fila.PrimerMes.AddMonths(-1).Year; a++)
+                        {
+                            <tr><th>@a</th>
+                                @for (var k = 1; k <= 12; k++)
+                                {
+                                    var i = (a - Fila.Desde.Year) * 12 + k - Fila.Desde.Month;
+                                    if (i < 0 || i >= Fila.Serie.Length) { <td style="background:transparent"></td> }
+                                    else { <td class="@(Fila.Serie[i] <= 0 ? "cero" : "")" style="--k:@((int)(mx <= 0 ? 0 : Math.Max(0, Fila.Serie[i]) / mx * 70))%">@(Fila.Serie[i] >= 10000 ? Eje(Fila.Serie[i]).Replace(" mil", "k") : ModeloFmt.Cant((decimal)Math.Round(Fila.Serie[i], 1)))</td> }
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="pie-g">Unidades vendidas por mes. Entre m&#xe1;s oscuro, m&#xe1;s alto.</div>
+        </div>
+    };
+
+    // ---- Proxima venta ----
+
+    private RenderFragment Proxima => __builder =>
+    {
+        if (_prox is not { } x)
+        {
+            <div class="vacio-g">@MttoSvg.I("clock")<h3>Todav&#xed;a no se puede saber</h3><p>Este art&#xed;culo se ha vendido muy pocas veces, o falta volver a calcular el modelo.</p></div>
+        }
+        else
+        {
+            <div class="pv">
+                <div class="pv-t"><span class="aw-i t-blue">@MttoSvg.I("clock", 20)</span><div><b>@(x.CasiDiario ? "Se vende casi todos los d\u00edas" : $"Entre el {Fecha(x.Desde)} y el {Fecha(x.Hasta)}")</b><span>@(x.CasiDiario ? "La pr\u00f3xima venta ser\u00eda hoy o ma\u00f1ana." : $"En promedio se vende cada {Dias(x.Cada)}. En 8 de cada 10 casos cae dentro de ese rango.")</span></div></div>
+                @if (x.Tarda) { <div class="note avis" style="margin-top:14px;">@MttoSvg.I("alert")<span>Lleva @Dias(x.Lleva) sin venderse, y lo normal es cada @Dias(x.Cada): puede que ya no se est&#xe9; vendiendo.</span></div> }
+                <h5>Probabilidad de que ya se haya vendido</h5>
+                <PronosticoBarras Tope="100" Barras="@x.Barras.Select(b => new PronosticoBarras.Barra("En " + Dias(b.Dias), b.Pct, b.Pct + "%", "var(--m-mez)")).ToList()" />
+                <div class="pie-g">Se calcula para el art&#xed;culo, no para un cliente: seg&#xfa;n cada cu&#xe1;nto se ha vendido.</div>
+            </div>
+        }
+    };
+
+    private string Fecha(int dias) => Tabla.Hoy.AddDays(dias).ToString("d 'de' MMMM", PronosticoFmt.Co);
+
+    private static string Lista(IEnumerable<string> ids) => ids.Select(ModeloFmt.Corto).ToList() is { Count: > 1 } l ? $"{string.Join(", ", l[..^1])} y {l[^1]}" : string.Join("", ids.Select(ModeloFmt.Corto));
+
+    private const int Ancho = 820, Alto = 270, Izq = 46, Der = 12, Arr = 34, Aba = 26;
+
+    /// <summary>Los ultimos tres anios y lo que viene. Al pasar por un mes se ve su numero.</summary>
+    private RenderFragment Grafico => __builder =>
+    {
+        var h = Fila.Serie.TakeLast(36).ToArray();
+        var primero = Fila.Desde.AddMonths(Fila.Serie.Length - h.Length);
+        var todo = h.Concat(Fila.Pronostico).ToArray();
+        var (tope, marcas) = Escala(todo.Max());
+        var anchoMes = (Ancho - Izq - Der) / (double)Math.Max(1, todo.Length - 1);
+        double X(int i) => Izq + i * anchoMes;
+        double Y(double v) => Alto - Aba - Math.Max(0, v) / tope * (Alto - Arr - Aba);
+        string Linea(IEnumerable<double> v, int desde) => string.Join(' ', v.Select((z, i) => (i == 0 ? "M" : "L") + D(X(i + desde)) + " " + D(Y(z))));
+        var color = ModeloFmt.Color(Fila.Metodo);
+        var lim = h.Length - 1;
+        <svg class="gr-l" viewBox="0 0 @Ancho @Alto" role="img" aria-label="@("Ventas por mes y pron\u00f3stico")">
+            @if (Fila.Pronostico.Length > 0) { <rect class="fondo" x="@D(X(lim))" y="@Arr" width="@D(Ancho - Der - X(lim))" height="@(Alto - Arr - Aba)" /> }
+            @for (var j = 0; j <= marcas; j++)
+            {
+                var v = tope * j / marcas;
+                <line class="gl @(j == 0 ? "base" : "")" x1="@Izq" x2="@(Ancho - Der)" y1="@D(Y(v))" y2="@D(Y(v))" />
+                @Rotulo("ax", Izq - 7, Y(v) + 4, "end", Eje(v))
+            }
+            @for (var i = 0; i < todo.Length; i++)
+            {
+                var mes = primero.AddMonths(i);
+                @if (mes.Month is 1 or 7) { @Rotulo(mes.Month == 7 ? "ax fino" : "ax", X(i), Alto - 8, "middle", mes.Month == 1 ? mes.Year.ToString(CultureInfo.InvariantCulture) : "jul") }
+            }
+            <path class="hist" d="@Linea(h, 0)" />
+            @if (Fila.Pronostico.Length > 0) { <path class="fut" style="stroke:@color" d="@Linea(Fila.Pronostico.Prepend(h[lim]), lim)" /> }
+            @for (var i = 0; i < todo.Length; i++)
+            {
+                var cx = Math.Clamp(X(i), Izq + 66, Ancho - Der - 66);
+                <g class="hv">
+                    <rect class="hit" x="@D(X(i) - anchoMes / 2)" y="0" width="@D(anchoMes)" height="@(Alto - Aba)" />
+                    <line class="hair" x1="@D(X(i))" x2="@D(X(i))" y1="@Arr" y2="@(Alto - Aba)" />
+                    <circle class="pt" cx="@D(X(i))" cy="@D(Y(todo[i]))" r="4.5" style="fill:@(i > lim ? color : "var(--ink-2)")" />
+                    <rect class="caja-t" x="@D(cx - 66)" y="0" width="132" height="27" rx="8" />
+                    @Rotulo("tx n", cx, 18, "middle", $"{PronosticoFmt.Mes(primero.AddMonths(i))}: {ModeloFmt.Cant((decimal)Math.Round(todo[i], 1))}")
+                </g>
+            }
+        </svg>
+    };
+
+    /// <summary>Un texto del grafico (la etiqueta text de SVG choca con la de Razor).</summary>
+    private static MarkupString Rotulo(string clase, double x, double y, string ancla, string texto)
+        => new($"<text class=\"{clase}\" x=\"{D(x)}\" y=\"{D(y)}\" text-anchor=\"{ancla}\">{System.Net.WebUtility.HtmlEncode(texto)}</text>");
+
+    private static string D(double v) => ModeloFmt.D(v);
+
+    private static string Eje(double v) => v >= 1_000_000 ? (v / 1_000_000).ToString("0.#", PronosticoFmt.Co) + " M" : v >= 10_000 ? (v / 1000).ToString("0.#", PronosticoFmt.Co) + " mil" : v.ToString("#,##0.##", PronosticoFmt.Co);
+
+    /// <summary>Un tope redondo y cuantas marcas lleva: de 1, 2 o 5 por potencias de diez.</summary>
+    private static (double Tope, int Marcas) Escala(double max)
+    {
+        if (max <= 0) { return (1, 1); }
+        var bruto = max / 4;
+        var pot = Math.Pow(10, Math.Floor(Math.Log10(bruto)));
+        var paso = pot * (bruto / pot <= 1 ? 1 : bruto / pot <= 2 ? 2 : bruto / pot <= 5 ? 5 : 10);
+        var n = Math.Max(1, (int)Math.Ceiling(max / paso));
+        return (n * paso, n);
+    }
+}

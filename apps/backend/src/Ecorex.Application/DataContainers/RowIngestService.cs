@@ -40,12 +40,24 @@ public sealed class RowIngestService : IRowIngestService
 {
     private readonly IApplicationDbContext _db;
 
-    public RowIngestService(IApplicationDbContext db) => _db = db;
+    private readonly Historicos.IHistoricoStore? _historico;
+
+    /// <param name="db">Contexto del tenant.</param>
+    /// <param name="historico">Null solo en pruebas: sin el, una tabla de tipo Historico no se puede alimentar.</param>
+    public RowIngestService(IApplicationDbContext db, Historicos.IHistoricoStore? historico = null)
+    {
+        _db = db;
+        _historico = historico;
+    }
 
     public IRowIngestSession CreateSession(
         Guid containerId, Guid tenantId, IReadOnlyDictionary<Guid, string> mapping,
         ApiImportMode mode, Guid? keyColumnId)
-        => new Session(_db, containerId, tenantId, mapping, mode, keyColumnId);
+    {
+        var normal = new Session(_db, containerId, tenantId, mapping, mode, keyColumnId);
+        // ADR-0232: si la tabla resulta ser un Historico, sus registros se escriben en bloque.
+        return _historico is null ? normal : new Historicos.HistoricoIngestSession(_db, _historico, normal, containerId, tenantId, mapping);
+    }
 
     private sealed class Session : IRowIngestSession
     {

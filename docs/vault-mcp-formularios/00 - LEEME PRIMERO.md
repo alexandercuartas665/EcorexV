@@ -8,7 +8,8 @@ audiencia: sesion de IA conectada al MCP de tableros de ECOREX
 
 Este cerebro ensena a una IA a dejar un formulario FUNCIONANDO en ECOREX por el MCP de tableros: no solo su
 estructura (secciones y campos), tambien su COMPORTAMIENTO: reglas que corren al enviar, al cambiar un campo o al
-pulsar un boton; campos condicionales; registros numerados que se cierran solos; protecciones por rol; versiones.
+pulsar un boton; campos condicionales; registros numerados que se cierran solos; protecciones por rol; versiones;
+y su ASPECTO: tema, secciones, campos, textos, divisores y botones.
 
 Lo lees con `guia_ecorex` y el tema `formularios`. Cada `[[Titulo]]` es otra nota de este cerebro:
 
@@ -40,6 +41,9 @@ la guia GENERAL: receta "R04 - Crear un formulario completo" y referencia "T09 -
 | Registros numerados que se cierran al firmar | [[FO07 - Receta registro transaccional con cierre por firma]] |
 | Que ciertos roles no vean o no editen un campo | [[FO08 - Receta proteger campos por rol]] |
 | Cambiar el aspecto de un campo (color, tamano, borde) o dejarlo no editable | [[FO12 - Receta diseno visual de un campo]] |
+| Cambiar el aspecto de una seccion, fila o columna (fondo, borde, espaciado, titulo), ocultarla o hacer pestanas | [[FO13 - Receta diseno de secciones y filas]] |
+| Disenar titulos, textos fijos, divisores o botones (boton a todo el ancho) | [[FO14 - Receta diseno de textos, divisores y botones]] |
+| Que el equipo de campo complete una parte desde el celular despues de enviado | [[FO15 - Receta secciones editables en el celular]] |
 | Cambiar un formulario en uso sin romperlo, o renombrar un campo | [[FO09 - Cambios seguros y versiones]] |
 | Ver todas las herramientas y parametros | [[FO11 - Referencia de herramientas de reglas y opciones]] |
 

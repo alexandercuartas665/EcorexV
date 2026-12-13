@@ -1,3 +1,4 @@
+using Ecorex.Application.Catalogos;
 using Ecorex.Application.Common.Auth;
 using Ecorex.Application.Tenancy;
 using Ecorex.Application.Workflows;
@@ -288,10 +289,11 @@ public sealed class DatabaseSeeder : IMenuProvisioningService
     public async Task EnsureCiudadesAsync(CancellationToken cancellationToken = default)
     {
         var existentes = await _db.Ciudades
-            .Select(c => new { c.Departamento, c.Nombre })
+            .Select(c => new { c.Pais, c.Departamento, c.Nombre })
             .ToListAsync(cancellationToken);
+        // Colombia: clave (Departamento, Municipio) como siempre. Resto de paises: clave (Pais, Nombre).
         var existentesSet = new HashSet<string>(
-            existentes.Select(e => $"{e.Departamento}|{e.Nombre}"),
+            existentes.Select(e => e.Pais == GeoPaises.Colombia ? $"{e.Departamento}|{e.Nombre}" : $"@{e.Pais}|{e.Nombre}"),
             StringComparer.OrdinalIgnoreCase);
 
         var nuevas = new List<Ciudad>();
@@ -299,14 +301,25 @@ public sealed class DatabaseSeeder : IMenuProvisioningService
         {
             if (existentesSet.Add($"{departamento}|{municipio}"))
             {
-                nuevas.Add(new Ciudad { Nombre = municipio, Departamento = departamento });
+                nuevas.Add(new Ciudad { Nombre = municipio, Departamento = departamento, Pais = GeoPaises.Colombia });
+            }
+        }
+
+        // Ciudades principales del resto de paises (ADR-0243): CSV embebido generado desde GeoNames (CC BY 4.0).
+        var mundo = 0;
+        foreach (var (pais, nombre) in CiudadesMundoSeedData.Leer())
+        {
+            if (existentesSet.Add($"@{pais}|{nombre}"))
+            {
+                nuevas.Add(new Ciudad { Nombre = nombre, Pais = pais });
+                mundo++;
             }
         }
 
         if (nuevas.Count == 0) { return; }
         _db.Ciudades.AddRange(nuevas);
         await _db.SaveChangesAsync(cancellationToken);
-        _logger.LogInformation("Catalogo de ciudades sembrado ({Count} municipios nuevos).", nuevas.Count);
+        _logger.LogInformation("Catalogo de ciudades sembrado ({Count} nuevas, {Mundo} de otros paises).", nuevas.Count, mundo);
     }
 
     /// <summary>
@@ -3325,14 +3338,24 @@ public sealed class DatabaseSeeder : IMenuProvisioningService
     /// TODOS los tenants (incluidas las copias personalizadas) si aun no existen. No duplica: si el usuario movio un
     /// item a otra seccion, se respeta. Los menus NUEVOS ya lo traen por el arbol canonico.
     /// </summary>
-    public async Task EnsureMantenimientosMenuAsync(CancellationToken cancellationToken = default)
-    {
-        var views = await _db.MenuViews.IgnoreQueryFilters().OrderBy(v => v.TenantId).ThenBy(v => v.SortOrder).ToListAsync(cancellationToken);
-        var items = new (string Name, string Route)[]
-        {
+    public Task EnsureMantenimientosMenuAsync(CancellationToken cancellationToken = default)
+        => EnsureMenuSectionAsync("mantenimientos-sec", "Mantenimientos", "wrench",
+        [
             ("Equipos", "mantenimientos"),
             ("Configuracion de mantenimientos", "mantenimientos-config"),
-        };
+        ], cancellationToken);
+
+    /// <summary>Backfill IDEMPOTENTE del modulo de Pronosticos (ADR-0232), con las mismas reglas que el de Mantenimientos.</summary>
+    public Task EnsurePronosticosMenuAsync(CancellationToken cancellationToken = default)
+        => EnsureMenuSectionAsync("pronosticos-sec", "Pronosticos", "chart",
+        [
+            ("Modelos", "pronosticos/modelos"),
+            ("Historicos", "pronosticos/historicos"),
+        ], cancellationToken);
+
+    private async Task EnsureMenuSectionAsync(string sectionSlug, string sectionName, string iconKey, (string Name, string Route)[] items, CancellationToken cancellationToken)
+    {
+        var views = await _db.MenuViews.IgnoreQueryFilters().OrderBy(v => v.TenantId).ThenBy(v => v.SortOrder).ToListAsync(cancellationToken);
         foreach (var view in views)
         {
             var faltan = new List<(string Name, string Route)>();
@@ -3345,7 +3368,7 @@ public sealed class DatabaseSeeder : IMenuProvisioningService
             if (faltan.Count == 0) { continue; }
 
             var section = await _db.MenuNodes.IgnoreQueryFilters()
-                .FirstOrDefaultAsync(n => n.MenuViewId == view.Id && n.Kind == MenuNodeKind.Section && n.Route == "mantenimientos-sec", cancellationToken);
+                .FirstOrDefaultAsync(n => n.MenuViewId == view.Id && n.Kind == MenuNodeKind.Section && n.Route == sectionSlug, cancellationToken);
             if (section is null)
             {
                 var maxSort = await _db.MenuNodes.IgnoreQueryFilters()
@@ -3357,9 +3380,9 @@ public sealed class DatabaseSeeder : IMenuProvisioningService
                     MenuViewId = view.Id,
                     ParentId = null,
                     Kind = MenuNodeKind.Section,
-                    Name = "Mantenimientos",
-                    IconKey = "wrench",
-                    Route = "mantenimientos-sec",
+                    Name = sectionName,
+                    IconKey = iconKey,
+                    Route = sectionSlug,
                     State = MenuNodeState.Ready,
                     IsVisible = true,
                     SortOrder = maxSort + 1

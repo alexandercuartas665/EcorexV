@@ -1,0 +1,43 @@
+@* Programar cuando se calcula solo un modelo (caso CU-15). *@
+@using Ecorex.Application.Pronosticos
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+
+<div class="mt-modal-bg">
+    <div class="mt-dlg sm">
+        <div class="mt-dlg-head">
+            <div><h3>Programar el c&aacute;lculo</h3><p>@Modelo.Nombre se calcula solo. Tambi&eacute;n puedes hacerlo a mano cuando quieras.</p></div>
+            <button class="mt-dlg-x" title="Cerrar" @onclick="() => OnCerrar.InvokeAsync(false)">&times;</button>
+        </div>
+        <div class="mt-dlg-body">
+            @if (_error is not null) { <div class="note mal">@MttoSvg.I("alert")<span>@_error</span></div> }
+            <ModeloHorario @ref="_h" Horario="Modelo.Horario" EsperarCarga="Modelo.EsperarCarga" AvisarA="Modelo.AvisarA" Personas="Personas" />
+        </div>
+        <div class="mt-dlg-foot">
+            <span class="sp"></span>
+            <button class="mt-btn" @onclick="() => OnCerrar.InvokeAsync(false)">Cancelar</button>
+            <button class="mt-btn mt-btn-primary" disabled="@_ocupado" @onclick="GuardarAsync">@MttoSvg.I("check")Guardar</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PronosticoRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public PronosticoModeloDto Modelo { get; set; } = default!;
+    [Parameter, EditorRequired] public IReadOnlyList<PronosticoOpcion> Personas { get; set; } = [];
+    /// <summary>true si se guardo.</summary>
+    [Parameter] public EventCallback<bool> OnCerrar { get; set; }
+
+    private ModeloHorario? _h;
+    private string? _error;
+    private bool _ocupado;
+
+    private async Task GuardarAsync()
+    {
+        if (_ocupado || _h is null) { return; }
+        _ocupado = true;
+        var r = await Runner.En<IPronosticoService, PronosticoRespuesta>(s => s.ProgramarAsync(Modelo.Id, _h.Leer(), _h.EsperaCarga, _h.Avisa));
+        _ocupado = false;
+        if (!r.Ok) { _error = r.Mensaje; return; }
+        await OnCerrar.InvokeAsync(true);
+    }
+}

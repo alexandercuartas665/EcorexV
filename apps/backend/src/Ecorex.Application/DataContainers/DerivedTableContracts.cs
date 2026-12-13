@@ -121,7 +121,9 @@ public sealed record DerivationPreviewDto(
     IReadOnlyList<IReadOnlyDictionary<string, string?>> Rows,
     int TotalGroups,
     int SourceRowsRead,
-    int SourceRowsAfterFilter);
+    int SourceRowsAfterFilter,
+    /// <summary>Aviso si el origen no se leyo completo (tope de filas).</summary>
+    string? Aviso = null);
 
 /// <summary>Alta de una tabla derivada: nombre de la hija, spec y programacion del refresco.</summary>
 public sealed record CreateDerivedTableRequest(
@@ -186,7 +188,7 @@ public sealed record UpdateDerivedTableRequest(
 
 /// <summary>Desenlace de un refresco server-direct. <see cref="Deleted"/> incluye la PODA (grupos que
 /// desaparecieron del origen) ademas del vaciado de Replace.</summary>
-public sealed record DerivedRefreshOutcome(bool Success, int Inserted, int Updated, int Deleted, string? Error)
+public sealed record DerivedRefreshOutcome(bool Success, int Inserted, int Updated, int Deleted, string? Error, string? Aviso = null)
 {
     public static DerivedRefreshOutcome Fail(string error) => new(false, 0, 0, 0, error);
 }

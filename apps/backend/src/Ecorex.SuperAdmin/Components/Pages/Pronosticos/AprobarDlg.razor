@@ -1,0 +1,120 @@
+@* Una persona revisa la compra sugerida y la aprueba: pasa a Requerimientos y Compras (ADR-0236, caso CU-27). *@
+@using System.Globalization
+@using Ecorex.Application.Pronosticos
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+
+<div class="mt-modal-bg" @onclick="CerrarAsync">
+    <div class="mt-dlg md" @onclick:stopPropagation="true">
+        @if (_listo)
+        {
+            <div class="mt-dlg-head">
+                <div><h3>Compra enviada</h3><p>Las necesidades ya est&aacute;n en Requerimientos y Compras.</p></div>
+                <button class="mt-dlg-x" title="Cerrar" @onclick="CerrarAsync">&times;</button>
+            </div>
+            <div class="mt-dlg-body">
+                <div class="cuadre" style="margin-top:0;">@MttoSvg.I("checkc", 20)<div><b>@(Van.Count == 1 ? "Se cre\u00f3 1 necesidad" : $"Se crearon {PronosticoFmt.N(Van.Count)} necesidades")</b><span>Desde aqu&iacute; sigue el proceso de siempre: planificar, cotizar y hacer la orden de compra.</span></div></div>
+                <div class="tbl-x" style="margin-top:14px;">
+                    <table class="cd-grid hi-c">
+                        <thead><tr><th>Art&iacute;culo</th><th class="num">Cantidad</th><th>Origen</th><th>Estado</th></tr></thead>
+                        <tbody>@foreach (var r in Van) { <tr @key="r.F.Articulo"><td><b>@r.F.Articulo</b></td><td class="num">@ModeloFmt.Cant(r.Cantidad)</td><td>@PronosticoService.Origen</td><td><span class="mt-pill t-blue">Recibido</span></td></tr> }</tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="mt-dlg-foot"><a class="mt-btn" href="/requerimientos-compra">@MttoSvg.I("truck")Ver en Compras</a><span class="sp"></span><button class="mt-btn mt-btn-primary" @onclick="CerrarAsync">Cerrar</button></div>
+        }
+        else
+        {
+            <div class="mt-dlg-head">
+                <div><h3>Aprobar la compra</h3><p>Revisa y ajusta las cantidades. Nada se compra hasta que apruebes.</p></div>
+                <button class="mt-dlg-x" title="Cerrar" @onclick="CerrarAsync">&times;</button>
+            </div>
+            <div class="mt-dlg-body">
+                @if (_error is not null) { <div class="note mal">@MttoSvg.I("alert")<span>@_error</span></div> }
+                <div class="tbl-x">
+                    <table class="cd-grid hi-c">
+                        <thead><tr><th></th><th>Art&iacute;culo</th>@if (_conProveedor) { <th>Proveedor</th> }<th class="num">Sugerido</th><th class="num">Comprar</th>@if (_conCosto) { <th class="num">Costo</th> }</tr></thead>
+                        <tbody>
+                            @foreach (var r in _l)
+                            {
+                                <tr @key="r.F.Articulo">
+                                    <td><input type="checkbox" checked="@r.Si" aria-label="Incluir @r.F.Articulo" @onchange="e => r.Si = e.Value is true" /></td>
+                                    <td><b>@r.F.Articulo</b></td>
+                                    @if (_conProveedor) { <td>@r.F.Proveedor</td> }
+                                    <td class="num">@ModeloFmt.Cant(r.F.Compra?.Sugerida)</td>
+                                    <td class="num"><input class="mt-in ap-q" type="number" min="0" step="any" aria-label="Cantidad de @r.F.Articulo" value="@r.Cantidad.ToString(CultureInfo.InvariantCulture)" @oninput="e => r.Cantidad = Leer(e.Value)" /></td>
+                                    @if (_conCosto) { <td class="num">@(r.F.Costo is { } c ? ModeloFmt.Plata(c * r.Cantidad) : "Sin dato")</td> }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="fgrid" style="margin-top:16px;">
+                    <div class="fld w3"><label>Origen</label><input class="mt-in" value="@PronosticoService.Origen" disabled /></div>
+                    <div class="fld w3"><label>Se necesita para</label><input class="mt-in" type="date" min="@Iso(Hoy)" value="@(_para is { } p ? Iso(p) : "")" @onchange="@(e => _para = DateOnly.TryParseExact(e.Value?.ToString(), "yyyy-MM-dd", out var d) ? d : null)" /></div>
+                </div>
+            </div>
+            <div class="mt-dlg-foot">
+                <span class="ap-t">@PronosticoFmt.N(Van.Count) @(Van.Count == 1 ? "art\u00edculo" : "art\u00edculos"), <b>@Total</b></span>
+                <span class="sp"></span>
+                <button class="mt-btn" @onclick="CerrarAsync">Cancelar</button>
+                <button class="mt-btn mt-btn-primary" disabled="@(_ocupado || Van.Count == 0)" @onclick="AprobarAsync">@MttoSvg.I("check")Aprobar y enviar</button>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PronosticoRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public PronosticoModeloDto Modelo { get; set; } = default!;
+    [Parameter, EditorRequired] public IReadOnlyList<PronosticoFila> Filas { get; set; } = [];
+    [Parameter, EditorRequired] public DateOnly Hoy { get; set; }
+    /// <summary>Si se envio algo.</summary>
+    [Parameter] public EventCallback<bool> OnCerrar { get; set; }
+
+    private sealed class Renglon(PronosticoFila f)
+    {
+        public PronosticoFila F => f;
+        public bool Si { get; set; } = true;
+        public decimal Cantidad { get; set; } = f.Compra?.Sugerida ?? 0;
+    }
+
+    private List<Renglon> _l = [];
+    private DateOnly? _para;
+    private bool _conCosto, _conProveedor, _ocupado, _listo;
+    private string? _error;
+
+    private List<Renglon> Van => _l.FindAll(r => r.Si && r.Cantidad > 0);
+
+    private string Total
+    {
+        get
+        {
+            var sin = Van.Count(r => r.F.Costo is null);
+            if (!_conCosto || sin == Van.Count) { return $"{ModeloFmt.Cant(Van.Sum(r => r.Cantidad))} unidades"; }
+            return ModeloFmt.Plata(Van.Sum(r => r.F.Costo * r.Cantidad)) + (sin == 0 ? "" : $" (falta el costo de {sin})");
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        _l = Filas.Select(f => new Renglon(f)).ToList();
+        _conCosto = Filas.Any(f => f.Costo is not null);
+        _conProveedor = Filas.Any(f => f.Proveedor is not null);
+        _para = Hoy.AddDays(Filas.Select(f => f.Entrega).DefaultIfEmpty(Modelo.DiasEntrega).Max());
+    }
+
+    private static decimal Leer(object? v) => decimal.TryParse(v?.ToString(), NumberStyles.Number, CultureInfo.InvariantCulture, out var n) && n > 0 ? n : 0;
+
+    private static string Iso(DateOnly d) => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    private Task CerrarAsync() => OnCerrar.InvokeAsync(_listo);
+
+    private async Task AprobarAsync()
+    {
+        if (_ocupado) { return; }
+        _ocupado = true;
+        var van = Van.ConvertAll(r => new PronosticoCompra(r.F.Articulo, r.Cantidad));
+        var r = await Runner.En<IPronosticoService, PronosticoRespuesta>(s => s.AprobarAsync(Modelo.Id, van, _para, Runner.UserId));
+        (_error, _ocupado, _listo) = (r.Ok ? null : r.Mensaje, false, r.Ok);
+    }
+}

@@ -1,0 +1,338 @@
+@* Simulacion a ciegas (ADR-0235): se esconde el ultimo tramo, cada metodo lo adivina y despues se revela lo que paso. *@
+@using Ecorex.Application.Pronosticos
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@implements IAsyncDisposable
+@inject IJSRuntime Js
+
+@if (_lista.Count == 0)
+{
+    <div class="vacio-g">@MttoSvg.I("eye")<h3>Todav&iacute;a no hay con qu&eacute; simular</h3><p>Calcula el modelo, o carga m&aacute;s meses de ventas: hacen falta por lo menos @(PronosticoCiegas.MinimoVisto + PronosticoCiegas.MinimoOculto).</p></div>
+}
+else
+{
+    <div class="ci">
+        <div class="cd-toolbar ci-bar">
+            <label class="ci-f">Ver
+                <select class="mt-in" value="@_item" @onchange="e => CambiarAsync(e.Value?.ToString(), _anios, _oculto)">
+                    <option value="">Todos los art&iacute;culos</option>
+                    @foreach (var f in _lista) { <option value="@f.Articulo">@f.Articulo</option> }
+                </select>
+            </label>
+            <span class="ci-f">Aprende con <span class="seg">@foreach (var a in Anios) { <button type="button" class="@(_anios == a ? "on" : "")" @onclick="() => CambiarAsync(_item, a, _oculto)">@(a == 1 ? "1 a\u00f1o" : $"{a} a\u00f1os")</button> }</span></span>
+            <span class="ci-f">Esconde <span class="seg">@foreach (var o in Ocultos) { <button type="button" class="@(_oculto == o ? "on" : "")" disabled="@(o > _tope)" @onclick="() => CambiarAsync(_item, _anios, o)">@(o == 12 ? "1 a\u00f1o" : $"{o} meses")</button> }</span></span>
+            <span class="cd-spacer"></span>
+            <button type="button" class="mt-btn mt-btn-sm" disabled="@(_rev == 0)" @onclick="EsconderOtraVezAsync">@MttoSvg.I("repeat")Esconder otra vez</button>
+            <button type="button" class="mt-btn mt-btn-primary mt-btn-sm" disabled="@(Fin || _s is null)" @onclick="RevelarAsync">@MttoSvg.I(_play ? "pause" : Fin ? "check" : "eye")@(_play ? "Pausar" : Fin ? "Revelado" : _rev > 0 ? "Seguir revelando" : "Revelar lo que pas\u00f3")</button>
+        </div>
+        <div class="ci-g">
+            <section class="caja-s">
+                <div class="ci-leg">
+                    <span><i style="background:var(--ink)"></i>Real</span>
+                    @foreach (var id in Vistos(Colores))
+                    {
+                        <button type="button" class="@(_foco == id ? "on" : "")" @onclick="() => Foco(id)"><i style="background:@ModeloFmt.Fondo(id)"></i>@ModeloFmt.Corto(id)</button>
+                    }
+                    @if (Grises > 0) { <button type="button" @onclick="VerTodos"><i style="background:var(--ink-3);opacity:.45"></i>@Grises m&aacute;s, en gris</button> }
+                </div>
+                <div class="ci-host" @ref="_host"></div>
+                @if (_error is not null) { <div class="note mal">@MttoSvg.I("alert")<span>@_error</span></div> }
+            </section>
+            <section class="caja-s">
+                <div class="cs-h"><h4>Qui&eacute;n acert&oacute; m&aacute;s</h4></div>
+                <p class="muted ci-nota">@(_rev == 0 ? "Pulsa \"Revelar lo que pas\u00f3\" para comparar." : !Fin ? $"Con {_rev} {(_rev == 1 ? "mes revelado" : "meses revelados")} de {_oculto}" : "De cada 100 reales, en cu\u00e1ntas se equivoc\u00f3")</p>
+                @{ var mx = Math.Max(1, _puestos.Max(p => p.Error) ?? 1); }
+                <div class="podio" style="height:@((_verM ? _puestos.Count : Math.Min(Podio, _puestos.Count)) * 46)px">
+                    @foreach (var p in _puestos.OrderBy(p => p.Id, StringComparer.Ordinal))
+                    {
+                        var i = _puestos.IndexOf(p);
+                        <button type="button" @key="p.Id" class="pod @(i == 0 && p.Error is not null ? "lider" : "") @(p.No ? "na" : "") @(_foco == p.Id ? "on" : "")" style="--c:@ModeloFmt.Color(p.Id);--b:@ModeloFmt.Fondo(p.Id);transform:translateY(@(i * 46)px)" title="@(p.No ? p.Nota : PronosticoMetodos.De(p.Id)?.Explica)" tabindex="@(!_verM && i >= Podio ? "-1" : "0")" @onclick="() => Foco(p.Id)">
+                            <span class="pos">@(p.Error is null ? "" : i + 1)</span><i></i><b>@ModeloFmt.Corto(p.Id)</b><span class="pb"><em style="width:@PronosticoFmt.Pct((long)((p.Error ?? 0) * 100), (long)(mx * 100))%"></em></span><span class="pe">@(p.No ? "No aplica" : p.Error is null ? "?" : Pct1(p.Error))</span>
+                        </button>
+                    }
+                </div>
+                @if (_puestos.Count > Podio) { @Mas }
+            </section>
+        </div>
+        @if (Fin && Veredicto() is { } ve)
+        {
+            <div class="vere" style="--c:@ModeloFmt.Color(ve.Id)">
+                <span class="copa">@MttoSvg.I("check", 20)</span>
+                <div><b>@(_item.Length == 0 ? "En el total, gan\u00f3 " : "Gan\u00f3 ")@PronosticoMetodos.De(ve.Id)?.Nombre</b><p>@ve.Texto</p></div>
+                <span class="cd-spacer"></span>
+                <button type="button" class="mt-btn mt-btn-sm" @onclick="() => OnVer.InvokeAsync(_item)">@MttoSvg.I("chart")@(_item.Length == 0 ? "Ver resultados" : "Ver el art\u00edculo")</button>
+            </div>
+        }
+        <div class="sub-h">
+            <h4>M&eacute;todo por m&eacute;todo</h4><span class="cd-spacer"></span>
+            @if (_puestos.Count > Pequenos) { @Mas }
+            <button type="button" class="cd-tbtn @(_tabla ? "on" : "")" @onclick="() => _tabla = !_tabla">@MttoSvg.I("table")Ver mes a mes</button>
+        </div>
+        @if (_tabla && _s is not null) { @Tabla }
+        <div class="peq">
+            @foreach (var id in _verM ? _orden.Concat(_puestos.Select(p => p.Id).Where(x => !_orden.Contains(x))) : _orden.Take(Pequenos))
+            {
+                var p = _puestos.First(x => x.Id == id);
+                <button type="button" @key="id" class="pq @(_foco == id ? "on" : "")" disabled="@p.No" @onclick="() => Foco(id)">
+                    <span class="pq-h"><i style="background:@ModeloFmt.Fondo(id)"></i><b>@ModeloFmt.Corto(id)</b>@if (Fin && _puestos[0].Id == id) { <span class="mt-pill t-green">Mejor</span> }<span class="cd-spacer"></span><span class="pe">@(p.Error is null ? "" : Pct1(p.Error))</span></span>
+                    @if (p.No) { <span class="pq-na">No aplica. @p.Nota.</span> }
+                    else { @Pequeno(id) <span class="pq-f">@p.Nota</span> }
+                </button>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public PronosticoModeloDto Modelo { get; set; } = default!;
+    [Parameter, EditorRequired] public IReadOnlyList<ModeloFila> Filas { get; set; } = [];
+    /// <summary>Con que articulo abrir. Vacio: todos.</summary>
+    [Parameter] public string? Articulo { get; set; }
+    /// <summary>Ver los resultados (vacio) o un articulo.</summary>
+    [Parameter] public EventCallback<string> OnVer { get; set; }
+
+    private const int Colores = 6, Podio = 10, Pequenos = 8, TopeLista = 300;
+    private static readonly int[] Anios = [2, 3, 4, 5], Ocultos = [6, 12, 18];
+
+    private sealed record Puesto(string Id, bool No, string Nota, double? Error, double? Sesgo);
+
+    private IReadOnlyList<PronosticoFila> _lista = [];
+    private IReadOnlyList<PronosticoMetodo> _metodos = [];
+    private readonly Dictionary<(int Anios, int Oculto), Task<double?[]>> _vecinos = [];
+    private string _item = "";
+    private int _anios, _oculto, _rev, _tope;
+    private bool _play, _tabla, _verM;
+    private string? _foco, _error;
+    private double[] _y = [];
+    private DateOnly _desde;
+    private string _llave = "";
+    private SimulacionCiega? _s;
+    private List<Puesto> _puestos = [];
+    private List<string> _orden = [];
+    private int _vuelta;
+
+    private ElementReference _host;
+    private DotNetObjectReference<ModeloCiegas>? _ref;
+    private readonly CancellationTokenSource _fin = new();
+    private bool _pintar;
+
+    private bool Fin => _s is not null && _rev >= _s.Real.Length;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _metodos = Modelo.Metodos.Select(PronosticoMetodos.De).OfType<PronosticoMetodo>().ToList();
+        (_anios, _oculto) = (Math.Clamp(Modelo.Anios, 2, 5), Modelo.Oculto);
+        var sirven = Filas.Select(f => f.F).Where(f => f.Pronostico.Length > 0 && PronosticoCiegas.Tope(f.Serie.Length) > 0).OrderByDescending(f => f.Ultimos12).ToList();
+        var pedido = sirven.FirstOrDefault(f => f.Articulo == Articulo);
+        _lista = [.. sirven.Take(TopeLista).Where(f => f != pedido), .. pedido is null ? Array.Empty<PronosticoFila>() : [pedido]];
+        _lista = _lista.OrderBy(f => f.Articulo, StringComparer.CurrentCultureIgnoreCase).ToList();
+        if (_lista.Count > 0) { await CambiarAsync(pedido?.Articulo, _anios, _oculto); }
+    }
+
+    // ---- Simular ----
+
+    private async Task CambiarAsync(string? item, int anios, int oculto, bool final = true)
+    {
+        (_item, _anios) = (item ?? "", anios);
+        var (y, desde) = Historia();
+        _tope = PronosticoCiegas.Tope(y.Length);
+        _oculto = Math.Clamp(oculto, PronosticoCiegas.MinimoOculto, Math.Max(_tope, PronosticoCiegas.MinimoOculto));
+        (_rev, _play) = (0, false);
+        var vuelta = ++_vuelta;
+        var (o, m, a) = (_oculto, _metodos, _anios);
+        double?[]? vecinos = null;
+        if (_item.Length > 0)
+        {
+            // La nota de los demas tambien se mide escondiendo los mismos meses. Mientras se arrastra no se espera.
+            if (!_vecinos.TryGetValue((a, o), out var t) && final)
+            {
+                var todos = Filas.Select(f => (f.F.Articulo, f.F.Serie)).ToList();
+                _vecinos[(a, o)] = t = Task.Run(() => PronosticoCiegas.Vecinos(todos, m, a, o, _fin.Token), _fin.Token);
+            }
+            if (t is not null && (final || t.IsCompletedSuccessfully))
+            {
+                try { vecinos = await t; }
+                catch (OperationCanceledException) { return; }
+            }
+        }
+        var s = await Task.Run(() => PronosticoCiegas.Simular(y, m, a, o, vecinos));
+        if (vuelta != _vuelta) { return; } // ya pidieron otra
+        // Todo cambia junto: mientras se calculaba se seguia viendo lo anterior.
+        (_s, _y, _desde, _llave, _rev, _play) = (s, y, desde, $"{_item}|{a}|{o}", 0, false);
+        Ordenar();
+        _orden = _puestos.Where(p => !p.No).Select(p => p.Id).ToList();
+        if (_foco is not null && !_orden.Contains(_foco)) { _foco = null; }
+        _pintar = true;
+    }
+
+    /// <summary>La historia de un articulo, o la suma de todos: todas terminan en el mismo mes.</summary>
+    private (double[] Y, DateOnly Desde) Historia()
+    {
+        if (_item.Length > 0 && _lista.FirstOrDefault(f => f.Articulo == _item) is { } uno) { return (uno.Serie, uno.Desde); }
+        _item = "";
+        var suman = Filas.Select(f => f.F).Where(f => f.Pronostico.Length > 0).ToList();
+        var y = new double[suman.Max(f => f.Serie.Length)];
+        foreach (var f in suman) { for (var i = 0; i < f.Serie.Length; i++) { y[y.Length - f.Serie.Length + i] += f.Serie[i]; } }
+        return (y, suman.MaxBy(f => f.Serie.Length)!.Desde);
+    }
+
+    private void Ordenar()
+    {
+        var ganan = Modelo.Vigente?.Resumen?.Ganan;
+        _puestos = _s!.Metodos.Select(m =>
+            {
+                var (real, p) = (_s.Real[.._rev], m.P?[.._rev]);
+                return new Puesto(m.Id, m.P is null, m.Nota, p is null || _rev == 0 ? null : PronosticoCalculo.Error(real, p, _s.Visto), p is null || _rev == 0 ? null : PronosticoCiegas.Sesgo(real, p));
+            })
+            .OrderBy(p => p.No).ThenBy(p => p.Error ?? double.MaxValue).ThenBy(p => p.Id == PronosticoMezcla.Id ? 0 : 1).ThenByDescending(p => ganan?.GetValueOrDefault(p.Id) ?? 0).ToList();
+    }
+
+    private List<string> Vistos(int n) => _verM ? _orden : _orden.Take(n).ToList();
+    private int Grises => _verM ? 0 : Math.Max(0, _orden.Count - Colores);
+
+    // ---- Revelar ----
+
+    private async Task RevelarAsync()
+    {
+        _play = !_play;
+        _foco = null;
+        await JsAsync(_play ? "prn.revela" : "prn.para", _host);
+    }
+
+    private async Task EsconderOtraVezAsync()
+    {
+        (_play, _rev) = (false, 0);
+        Ordenar();
+        _orden = _puestos.Where(p => !p.No).Select(p => p.Id).ToList();
+        _pintar = true;
+        await JsAsync("prn.esconde", _host);
+    }
+
+    /// <summary>El grafico acaba de mostrar otro mes.</summary>
+    [JSInvokable]
+    public void Revelado(int meses)
+    {
+        if (_s is null) { return; }
+        _rev = Math.Min(meses, _s.Real.Length);
+        Ordenar();
+        if (Fin) { _play = false; _orden = _puestos.Where(p => !p.No).Select(p => p.Id).ToList(); }
+        _pintar = true;
+        StateHasChanged();
+    }
+
+    /// <summary>Arrastraron la cortina.</summary>
+    [JSInvokable]
+    public async Task Esconder(int meses, bool final)
+    {
+        if (_rev > 0) { return; }
+        await CambiarAsync(_item, _anios, meses, final);
+        StateHasChanged();
+    }
+
+    private void Foco(string id)
+    {
+        if (_puestos.Any(p => p.Id == id && p.No)) { return; }
+        _foco = _foco == id ? null : id;
+        _pintar = true;
+    }
+
+    private void VerTodos()
+    {
+        _verM = !_verM;
+        _pintar = true;
+    }
+
+    // ---- Dibujar ----
+
+    protected override async Task OnAfterRenderAsync(bool primera)
+    {
+        if (!_pintar || _s is null) { return; }
+        _pintar = false;
+        _ref ??= DotNetObjectReference.Create(this);
+        var foco = _foco ?? (_rev > 0 ? _puestos[0].Id : null);
+        var vistos = Vistos(Colores);
+        var metodos = _s.Metodos.Where(m => m.P is not null).ToDictionary(m => m.Id, m => m.P!);
+        var lineas = _orden.Where(i => !vistos.Contains(i) && i != foco).Select(i => new { nombre = "", color = "var(--ink-3)", raya = (string?)null, w = 1.2, op = 0.3, tip = false, p = metodos[i] })
+            .Concat(vistos.Where(i => i != foco).Concat(foco is not null && metodos.ContainsKey(foco) ? [foco] : [])
+                .Select(i => new { nombre = ModeloFmt.Corto(i), color = ModeloFmt.Color(i), raya = ModeloFmt.Raya(i), w = i == foco ? 3.5 : 2, op = foco is not null && i != foco ? 0.32 : 0.9, tip = true, p = metodos[i] }));
+        await JsAsync("prn.ciegas", _host, _ref, new
+        {
+            llave = _llave, y = _y, corte = _s.Visto.Length, ini = _s.Aprende, anio = _desde.Year, mes = _desde.Month, min = PronosticoCiegas.MinimoOculto, max = _tope,
+            titulo = "Ventas por mes y lo que dijo cada m\u00e9todo", series = lineas.ToArray()
+        });
+    }
+
+    private async Task JsAsync(string funcion, params object?[] args)
+    {
+        try { await Js.InvokeVoidAsync(funcion, args); }
+        catch (Exception e) when (e is JSDisconnectedException or OperationCanceledException or ObjectDisposedException) { }
+        catch (JSException) { _error = "No se pudo dibujar el gr\u00e1fico. Recarga la p\u00e1gina."; StateHasChanged(); }
+    }
+
+    private RenderFragment Mas => __builder => { <button type="button" class="cd-link" style="margin-top:10px;" @onclick="VerTodos">@(_verM ? "Ver solo los mejores" : $"Ver los {_puestos.Count} m\u00e9todos")</button> };
+
+    private MarkupString Pequeno(string id)
+    {
+        const int W = 260, H = 92;
+        int corte = _s!.Visto.Length, i0 = Math.Max(0, corte - 24), fin = _y.Length - 1;
+        var p = _s.Metodos.First(m => m.Id == id).P!;
+        var mira = _y[i0..];
+        double mx = Math.Max(1e-9, mira.Max() * 1.25), mn = mira.Min() > mx * 0.35 ? mira.Min() * 0.85 : 0;
+        string X(int i) => D(2 + (double)(i - i0) / Math.Max(1, fin - i0) * (W - 4));
+        string Y(double v) => D(H - 4 - Math.Max(0, Math.Min(v, mx) - mn) / (mx - mn) * (H - 8));
+        string L(IEnumerable<(int I, double V)> l) => string.Join(' ', l.Select((q, k) => (k == 0 ? "M" : "L") + X(q.I) + " " + Y(q.V)));
+        var area = _rev > 1 ? $"<path d=\"{L(Enumerable.Range(0, _rev).Select(j => (corte + j, _s.Real[j])))} {L(Enumerable.Range(0, _rev).Reverse().Select(j => (corte + j, p[j]))).Replace('M', 'L')}Z\" style=\"fill:{ModeloFmt.Color(id)}\" opacity=\".2\"/>" : "";
+        var raya = ModeloFmt.Raya(id) is { } r ? $" stroke-dasharray=\"{r}\"" : "";
+        return new($"<svg class=\"pq-c\" viewBox=\"0 0 {W} {H}\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><rect x=\"{X(corte - 1)}\" y=\"0\" width=\"{D(W - 2 - (double)(corte - 1 - i0) / Math.Max(1, fin - i0) * (W - 4))}\" height=\"{H}\" class=\"fondo\"/>{area}"
+            + $"<path vector-effect=\"non-scaling-stroke\" d=\"{L(Enumerable.Range(i0, corte + _rev - i0).Select(i => (i, _y[i])))}\" fill=\"none\" stroke=\"var(--ink)\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/>"
+            + $"<path vector-effect=\"non-scaling-stroke\" d=\"{L(p.Select((v, j) => (corte + j, v)).Prepend((corte - 1, _y[corte - 1])))}\" fill=\"none\" style=\"stroke:{ModeloFmt.Color(id)}\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"{raya}/></svg>");
+    }
+
+    private RenderFragment Tabla => __builder =>
+    {
+        var cols = Vistos(Pequenos);
+        var p = _s!.Metodos.Where(m => m.P is not null).ToDictionary(m => m.Id, m => m.P!);
+        <div class="grid-wrap ci-t">
+            <table class="cd-grid">
+                <thead><tr><th>Mes</th><th class="num">Real</th>@foreach (var c in cols) { <th class="num">@ModeloFmt.Corto(c)</th> }</tr></thead>
+                <tbody>
+                    @for (var i = 0; i < _s.Real.Length; i++)
+                    {
+                        var k = i;
+                        var real = _s.Real[k];
+                        var cerca = k < _rev && cols.Count > 0 ? cols.MinBy(c => Math.Abs(p[c][k] - real)) : null;
+                        <tr>
+                            <td>@PronosticoFmt.Mes(_desde.AddMonths(_s.Visto.Length + k))</td>
+                            <td class="num">@if (k < _rev) { <b>@ModeloFmt.Cant((decimal)real)</b> } else { <span class="muted">Oculto</span> }</td>
+                            @foreach (var c in cols) { <td class="num @(cerca == c ? "cerca" : "")">@ModeloFmt.Cant((decimal)Math.Round(p[c][k], 1))</td> }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (_rev > 0) { <div class="pie-g" style="margin:6px 0 14px;">En verde, el que m&aacute;s se acerc&oacute; cada mes.</div> }
+    };
+
+    private (string Id, string Texto)? Veredicto()
+    {
+        var l = _puestos.Where(p => p.Error is not null).ToList();
+        if (l.Count == 0) { return null; }
+        Puesto g = l[0], peor = l[^1];
+        var anio = l.FirstOrDefault(p => p.Id == "sn");
+        var lado = g.Sesgo is not { } s || Math.Abs(s) < 2 ? "no se inclin\u00f3 hacia ning\u00fan lado" : s > 0 ? $"tiende a pasarse un {Pct1(s)}" : $"tiende a quedarse corto un {Pct1(-s)}";
+        return (g.Id, (l.Count > 1 && l[1].Error - g.Error < 0.2 ? $"Por muy poco: casi empata con {ModeloFmt.Corto(l[1].Id).TrimEnd('.')}. " : "")
+            + $"Se equivoc\u00f3 en {Num1(g.Error)} de cada 100 y {lado}."
+            + (l.Count > 1 ? $" El peor fue {ModeloFmt.Corto(peor.Id)}, con {Num1(peor.Error)}." : "")
+            + (g.Id == "sn" ? " Ning\u00fan m\u00e9todo le gan\u00f3 a copiar el a\u00f1o pasado." : anio is null ? "" : $" Copiar el a\u00f1o pasado habr\u00eda fallado en {Num1(anio.Error)}."));
+    }
+
+    private static string Num1(double? v) => v is { } x ? x.ToString("#,##0.#", PronosticoFmt.Co) : "";
+    private static string Pct1(double? v) => v is > 999 ? "+999%" : Num1(v) + "%";
+    private static string D(double v) => ModeloFmt.D(v);
+
+    public async ValueTask DisposeAsync()
+    {
+        _fin.Cancel();
+        if (_lista.Count > 0) { await JsAsync("prn.fuera", _host); }
+        _ref?.Dispose();
+    }
+}

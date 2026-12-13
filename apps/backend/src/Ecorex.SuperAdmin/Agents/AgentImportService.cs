@@ -73,6 +73,9 @@ public sealed class AgentImportService : IAgentImportService
     /// de pulsar el boton; pasado ese rato, la verdad duradera esta en la bitacora.</summary>
     private static readonly TimeSpan OutcomeTtl = TimeSpan.FromMinutes(30);
 
+    /// <summary>Filas que el agente trae como maximo en una consulta. Si se llega ahi, la corrida lo DICE.</summary>
+    private const int TopeFilas = 100_000;
+
     private readonly IHubContext<AgenteHub> _hub;
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly IAgentActivityLog _activity;
@@ -116,7 +119,7 @@ public sealed class AgentImportService : IAgentImportService
             // local: asi un agente configurado a mano sigue funcionando.
             Connector: connector ?? new ConnectorSpec("Database", DbEngine: "SqlServer"),
             Query: new QuerySpec(query),
-            Paging: new PagingSpec("Offset", 500, 100000),
+            Paging: new PagingSpec("Offset", 500, TopeFilas),
             // RestApi: la orden real viaja en Rest (endpoints/auth/fan-out/mapeo). Para Database es null.
             Rest: rest);
 
@@ -172,7 +175,8 @@ public sealed class AgentImportService : IAgentImportService
 
                 var runLog = scope.ServiceProvider.GetRequiredService<IImportRunLog>();
                 await runLog.CloseAsync(chunk.CorrelationId, true, outcome.Inserted, outcome.Updated,
-                    outcome.Deleted, $"{outcome.Inserted} insertadas, {outcome.Deleted} reemplazadas");
+                    outcome.Deleted, $"{outcome.Inserted} insertadas, {outcome.Deleted} reemplazadas"
+                        + (p.Rows.Count >= TopeFilas ? $". OJO: la consulta llego al tope de {TopeFilas:N0} filas; puede haber mas sin traer. Filtra la consulta (por ejemplo, por fecha)." : ""));
                 await RecordActivityAsync(p, chunk.CorrelationId, true,
                     $"ins {outcome.Inserted}, upd {outcome.Updated}, del {outcome.Deleted}");
 

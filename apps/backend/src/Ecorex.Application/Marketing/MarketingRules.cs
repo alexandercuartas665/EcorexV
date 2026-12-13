@@ -41,6 +41,13 @@ public static class MarketingRules
     public static readonly MarketingPostStatus[] Manuales =
         [MarketingPostStatus.Idea, MarketingPostStatus.EnDesarrollo, MarketingPostStatus.Listo];
 
+    /// <summary>
+    /// Estados en que la pieza se puede programar. Una ya publicada tambien: la misma pieza sale por otra red
+    /// (p. ej. primero Facebook y despues Instagram) sin tener que copiarla.
+    /// </summary>
+    public static bool Programable(MarketingPostStatus s)
+        => s is MarketingPostStatus.Listo or MarketingPostStatus.Programado or MarketingPostStatus.Publicado;
+
     public static string Etiqueta(MarketingPostStatus s) => s switch
     {
         MarketingPostStatus.Idea => "Idea",
@@ -125,8 +132,11 @@ public static class MarketingRules
     /// Estado de la pieza segun su cola: con algo pendiente (programada, publicando o fallida) queda Programado;
     /// si todo salio (o se cancelo y algo salio) queda Publicado; si todo se cancelo vuelve a Listo. Las piezas que
     /// no estaban en la cola (Idea/En desarrollo/Archivado) no cambian si no tienen publicaciones activas.
+    /// <paramref name="yaPublicada"/>: la pieza ya habia salido (incluso marcada a mano); si se cancela lo demas,
+    /// vuelve a Publicado y no a Listo.
     /// </summary>
-    public static MarketingPostStatus EstadoSegunPublicaciones(MarketingPostStatus actual, IEnumerable<MarketingPublicationStatus> publicaciones)
+    public static MarketingPostStatus EstadoSegunPublicaciones(MarketingPostStatus actual,
+        IEnumerable<MarketingPublicationStatus> publicaciones, bool yaPublicada = false)
     {
         var lista = publicaciones.ToList();
         if (lista.Any(s => s is MarketingPublicationStatus.Programada or MarketingPublicationStatus.Publicando or MarketingPublicationStatus.Fallida
@@ -134,7 +144,7 @@ public static class MarketingRules
         {
             return MarketingPostStatus.Programado;
         }
-        if (lista.Any(s => s == MarketingPublicationStatus.Publicada))
+        if (yaPublicada || lista.Any(s => s == MarketingPublicationStatus.Publicada))
         {
             return actual == MarketingPostStatus.Archivado ? actual : MarketingPostStatus.Publicado;
         }

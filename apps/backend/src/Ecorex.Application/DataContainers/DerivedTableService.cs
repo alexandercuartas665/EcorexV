@@ -37,17 +37,17 @@ public sealed class DerivedTableService : IDerivedTableService
         var planned = DerivedRowsBuilder.Plan(spec, source.Columns);
         if (!planned.Ok) { throw new InvalidOperationException(planned.Error); }
 
-        var rows = await ReadSourceRowsAsync(spec.SourceTableId, ct);
+        var (rows, cortado) = await ReadSourceRowsAsync(spec.SourceTableId, ct);
         var result = DerivedRowsBuilder.Build(spec, source.Columns, rows);
         var page = result.Rows.Take(Math.Max(1, take)).ToList();
-        return new DerivationPreviewDto(result.Columns, page, result.Rows.Count, result.SourceRowsRead, result.SourceRowsAfterFilter);
+        return new DerivationPreviewDto(result.Columns, page, result.Rows.Count, result.SourceRowsRead, result.SourceRowsAfterFilter, cortado ? AvisoTope : null);
     }
 
     public async Task<IReadOnlyList<DerivationSourceDto>> ListSourceTablesAsync(CancellationToken ct = default)
     {
         // Tablas normales (no derivadas) de nivel raiz del tenant (filtro global), con su contenedor.
         var tables = await _db.DataContainers.AsNoTracking()
-            .Where(c => c.ParentContainerId == null && c.DerivedFromContainerId == null && c.ModelId != null)
+            .Where(c => c.ParentContainerId == null && c.DerivedFromContainerId == null && c.ModelId != null && c.Tipo == DataContainerTipo.Normal)
             .Select(c => new { c.Id, c.Name, ModelId = c.ModelId!.Value })
             .ToListAsync(ct);
         if (tables.Count == 0) { return Array.Empty<DerivationSourceDto>(); }
@@ -439,7 +439,7 @@ public sealed class DerivedTableService : IDerivedTableService
         }
 
         // Calculo en memoria (motor puro) sobre el origen leido por lotes.
-        var rows = await ReadSourceRowsAsync(spec.SourceTableId, ct);
+        var (rows, cortado) = await ReadSourceRowsAsync(spec.SourceTableId, ct);
         DerivedResult result;
         try { result = DerivedRowsBuilder.Build(spec, source.Columns, rows); }
         catch (InvalidOperationException ex) { return DerivedRefreshOutcome.Fail(ex.Message); }
@@ -464,7 +464,7 @@ public sealed class DerivedTableService : IDerivedTableService
             }
 
             if (tx is not null) { await tx.CommitAsync(ct); }
-            return new DerivedRefreshOutcome(true, session.Inserted, session.Updated, session.Deleted + pruned, null);
+            return new DerivedRefreshOutcome(true, session.Inserted, session.Updated, session.Deleted + pruned, null, cortado ? AvisoTope : null);
         }
         catch (Exception ex)
         {
@@ -526,6 +526,10 @@ public sealed class DerivedTableService : IDerivedTableService
     {
         var table = await _db.DataContainers.AsNoTracking().FirstOrDefaultAsync(c => c.Id == sourceTableId, ct);
         if (table is null) { throw new InvalidOperationException("La tabla origen no existe."); }
+        if (table.Tipo == DataContainerTipo.Historico)
+        {
+            throw new InvalidOperationException($"'{table.Name}' es un Hist\u00f3rico: sus res\u00famenes se calculan en Pron\u00f3sticos, no con una tabla derivada.");
+        }
         if (table.DerivedFromContainerId is not null)
         {
             throw new InvalidOperationException($"'{table.Name}' ya es una tabla derivada: no se puede derivar de una derivada (un solo nivel).");
@@ -538,8 +542,12 @@ public sealed class DerivedTableService : IDerivedTableService
         return new SourceSnapshot(table, cols);
     }
 
-    /// <summary>Filas RAIZ del origen (sin las de submodelos) como celdas por ColumnId, por lotes y con tope.</summary>
-    private async Task<List<IReadOnlyDictionary<Guid, string?>>> ReadSourceRowsAsync(Guid sourceTableId, CancellationToken ct)
+    /// <summary>Lo que se dice cuando el origen tiene mas filas que el tope: nada se corta en silencio.</summary>
+    private static readonly string AvisoTope = $"OJO: la tabla origen tiene mas de {MaxSourceRows:N0} filas y solo se usaron las primeras {MaxSourceRows:N0}; los totales estan incompletos.";
+
+    /// <summary>Filas RAIZ del origen (sin las de submodelos) como celdas por ColumnId, por lotes y con tope. Cortado = quedaron
+    /// filas por fuera.</summary>
+    private async Task<(List<IReadOnlyDictionary<Guid, string?>> Filas, bool Cortado)> ReadSourceRowsAsync(Guid sourceTableId, CancellationToken ct)
     {
         var all = new List<IReadOnlyDictionary<Guid, string?>>();
         var skip = 0;
@@ -568,6 +576,8 @@ public sealed class DerivedTableService : IDerivedTableService
             }
             if (rowIds.Count < SourceBatch) { break; }
         }
-        return all;
+        var cortado = all.Count >= MaxSourceRows && await _db.DataContainerRows.AsNoTracking()
+            .Where(r => r.ContainerId == sourceTableId && r.ParentRowId == null).CountAsync(ct) > all.Count;
+        return (all, cortado);
     }
 }

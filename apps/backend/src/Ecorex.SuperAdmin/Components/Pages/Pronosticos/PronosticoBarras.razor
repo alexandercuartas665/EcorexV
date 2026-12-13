@@ -1,0 +1,19 @@
+@* Barras acostadas, una por renglon. *@
+<div class="hb">
+    @foreach (var b in Barras)
+    {
+        <div class="hb-r" @key="b.Nombre"><span class="hb-l" title="@b.Nombre">@b.Nombre</span><div class="hb-t"><i style="width:@ModeloFmt.D(_max <= 0 ? 0 : b.Valor / _max * 100)%;background:@(b.Color ?? "var(--m-mm)")"></i></div><b>@b.Texto</b></div>
+    }
+</div>
+
+@code {
+    public sealed record Barra(string Nombre, double Valor, string Texto, string? Color = null);
+
+    [Parameter, EditorRequired] public IReadOnlyList<Barra> Barras { get; set; } = [];
+    /// <summary>Lo que llena el ancho. Vacio: la barra mas larga.</summary>
+    [Parameter] public double? Tope { get; set; }
+
+    private double _max;
+
+    protected override void OnParametersSet() => _max = Tope ?? Barras.Select(b => b.Valor).DefaultIfEmpty(0).Max();
+}

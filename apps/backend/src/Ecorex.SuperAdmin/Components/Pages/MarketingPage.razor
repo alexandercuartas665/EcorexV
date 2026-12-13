@@ -847,8 +847,8 @@ else
                     <option value="@c.Id">@c.Nombre</option>
                 }
             </select>
-            <button class="btn btn-sm btn-outline-secondary" @onclick="CargarPublicacionesAsync"><i class="fa-solid fa-rotate"></i> Actualizar</button>
-            <span class="mk-muted">La cola revisa cada minuto lo que toca publicar. Horas en la zona de la empresa.</span>
+            <button class="btn btn-sm btn-outline-secondary" disabled="@_actualizando" @onclick="ActualizarPublicacionesAsync"><i class="fa-solid fa-rotate @(_actualizando ? "fa-spin" : null)"></i> @(_actualizando ? "Actualizando..." : "Actualizar")</button>
+            <span class="mk-muted">La cola revisa cada minuto lo que toca publicar. Horas en la zona de la empresa. Las vistas de Facebook e Instagram las entrega Meta y pueden tardar hasta 48 horas.</span>
         </div>
         @if (lista.Count == 0)
         {
@@ -903,9 +903,66 @@ else
         <span class="mk-tag @cls">@MarketingRules.Etiqueta(p.Status)@(p.PublicadaAtUtc is DateTimeOffset at ? " " + Local(at).ToString("dd/MM HH:mm") : null)</span>
     };
 
+    private bool _actualizando;
+
+    /// <summary>Trae las cifras de Facebook/Instagram de Meta y recarga la lista.</summary>
+    private async Task ActualizarPublicacionesAsync()
+    {
+        _actualizando = true;
+        try
+        {
+            using var ambient = Ecorex.SuperAdmin.Auth.AmbientTenantContext.Begin(_tenantId, _userId);
+            await using var scope = ScopeFactory.CreateAsyncScope();
+            await scope.ServiceProvider.GetRequiredService<IMarketingInsightsService>().RefreshNowAsync();
+        }
+        catch (Exception)
+        {
+            Mostrar("No se pudieron traer las cifras de Meta. Intenta de nuevo.", true);
+        }
+        finally
+        {
+            await CargarPublicacionesAsync();
+            _actualizando = false;
+        }
+    }
+
+    private static string Cifra(long? n) => n?.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("es-CO")) ?? "-";
+
+    /// <summary>Cifras de Facebook/Instagram: totales que entrega Meta (no dice quien vio).</summary>
+    private RenderFragment CifrasPub(MarketingPublicationDto p) => __builder =>
+    {
+        var c = p.Cifras;
+        if (c is null)
+        {
+            <span class="mk-muted">-</span>
+            return;
+        }
+        var ayuda = $"Vistas {Cifra(c.Vistas)}. Personas alcanzadas {Cifra(c.Alcance)}. Me gusta {Cifra(c.MeGusta)}. Comentarios {Cifra(c.Comentarios)}. Compartidos {Cifra(c.Compartidos)}."
+            + (p.Channel == MarketingChannel.Instagram ? $" Guardados {Cifra(c.Guardados)}." : null)
+            + (c.ActualizadoAtUtc is DateTimeOffset at ? $" Actualizado {Local(at):dd/MM HH:mm}." : null);
+        <div style="white-space:nowrap;" title="@ayuda">
+            <span><i class="fa-regular fa-eye"></i> @Cifra(c.Vistas)</span>
+            <span style="margin-left:8px;"><i class="fa-regular fa-heart"></i> @Cifra(c.MeGusta)</span>
+            <span style="margin-left:8px;"><i class="fa-regular fa-comment"></i> @Cifra(c.Comentarios)</span>
+        </div>
+        if (c.Alcance is not null)
+        {
+            <div class="mk-muted">@Cifra(c.Alcance) @(c.Alcance == 1 ? "persona" : "personas")</div>
+        }
+        if (c.Error is not null)
+        {
+            <div class="mk-muted" style="max-width:220px;white-space:normal;font-size:11.5px;">@c.Error</div>
+        }
+    };
+
     // Vistas de un estado de WhatsApp (ADR-0219): llegan por el webhook de evo2 parcheado.
     private RenderFragment VistasPub(MarketingPublicationDto p) => __builder =>
     {
+        if (MarketingRules.EsMeta(p.Channel) && p.Status == MarketingPublicationStatus.Publicada)
+        {
+            <text>@CifrasPub(p)</text>
+            return;
+        }
         if (p.Channel != MarketingChannel.WhatsAppEstado || p.Status != MarketingPublicationStatus.Publicada)
         {
             <span class="mk-muted">-</span>
@@ -1058,10 +1115,45 @@ else
 
     private bool PuedeEditarPieza => _editor is not null && (_editor.Id is null ? _canCreate : _canEdit);
 
+    /// <summary>
+    /// La cola cambia el estado de la pieza mientras el editor esta abierto (sale por una red y queda en Publicado). Si el
+    /// contenido en BD sigue igual al que se cargo, se toma la version nueva y no se pierde lo que el usuario lleva; si de
+    /// verdad otra persona edito el contenido, la version vieja se queda y el guardado avisa del choque.
+    /// </summary>
+    private async Task PonerVersionAlDiaAsync(PiezaForm f)
+    {
+        if (f.Id is not Guid id || _detalle is not { } antes) { return; }
+        var hoy = await Run(s => s.DetalleAsync(id));
+        if (hoy is null || hoy.Version == f.Version) { return; }
+        var igual = hoy.Titulo == antes.Titulo && hoy.Texto == antes.Texto && hoy.Hashtags == antes.Hashtags
+            && hoy.Enlace == antes.Enlace && hoy.CampaignId == antes.CampaignId && hoy.ResponsableUserId == antes.ResponsableUserId
+            && hoy.FechaObjetivo == antes.FechaObjetivo && hoy.ColorFondo == antes.ColorFondo
+            && hoy.Medios.Select(m => m.Id).SequenceEqual(antes.Medios.Select(m => m.Id));
+        if (igual) { f.Version = hoy.Version; }
+    }
+
+    /// <summary>Aviso cuando la pieza ya salio (o va a salir) por la misma red y cuenta elegidas: publicar otra vez la repite.</summary>
+    private string? AvisoRepetida()
+    {
+        if (_detalle is null) { return null; }
+        var r = ProgramarRequest(_detalle.Id, true);
+        var previa = _detalle.Publicaciones.FirstOrDefault(p => p.Channel == r.Channel
+            && p.Status is MarketingPublicationStatus.Publicada or MarketingPublicationStatus.Publicando
+                or MarketingPublicationStatus.Programada or MarketingPublicationStatus.RequiereRevision
+            && p.WhatsAppLineId == r.WhatsAppLineId && p.MetaConnectionId == r.MetaConnectionId
+            && p.TikTokConnectionId == r.TikTokConnectionId && (r.Formato is null || p.Formato == r.Formato));
+        if (previa is null) { return null; }
+        var donde = MarketingRules.Etiqueta(r.Channel) + (previa.LineaNombre is null ? null : $" ({previa.LineaNombre})");
+        return previa.Status == MarketingPublicationStatus.Publicada
+            ? $"Esta pieza ya salio en {donde}. Si la publicas otra vez, sale repetida."
+            : $"Esta pieza ya esta en la cola de {donde}. Si la programas otra vez, sale repetida.";
+    }
+
     private async Task<Guid?> GuardarPiezaCoreAsync(string? ok)
     {
         if (_editor is null) { return null; }
         var f = _editor;
+        await PonerVersionAlDiaAsync(f);
         var req = new GuardarPiezaRequest(f.Id, f.Version, f.Titulo, f.Texto, f.Hashtags, f.Enlace,
             Guid.TryParse(f.Campana, out var c) ? c : null, Guid.TryParse(f.Responsable, out var u) ? u : null,
             f.FechaObjetivo, f.ColorFondo, f.Medios.Select(m => m.Id).ToList(), f.Id is null ? f.Status : null);
@@ -1389,7 +1481,7 @@ else
     {
         var f = _editor!;
         var editable = PuedeEditarPieza;
-        var programable = f.Id is not null && f.Status is MarketingPostStatus.Listo or MarketingPostStatus.Programado;
+        var programable = f.Id is not null && MarketingRules.Programable(f.Status);
         <div class="modal-overlay">
             <div class="modal-dialog mk-dialog">
                 <div class="modal-head">
@@ -1698,6 +1790,10 @@ else
                                                 <button class="btn btn-sm btn-outline-secondary" disabled="@(_busy || bloqueoTt is not null)" title="Revisa la pieza y muestra las llamadas que se harian, sin publicar nada." @onclick="SimularAsync"><i class="fa-solid fa-vial"></i> Simular</button>
                                             }
                                         </div>
+                                        @if (AvisoRepetida() is string repetida)
+                                        {
+                                            <div class="mk-muted" style="margin-top:4px;color:#b45309;">@repetida</div>
+                                        }
                                         @if (bloqueoTt is not null && !_ttInfoCargando && _ttInfo?.Error is null)
                                         {
                                             <div class="mk-muted" style="margin-top:4px;color:#b45309;">@bloqueoTt</div>

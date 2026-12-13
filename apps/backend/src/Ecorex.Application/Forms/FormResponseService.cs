@@ -141,12 +141,61 @@ public sealed class FormResponseService : IFormResponseService
         return FormResult<FormResponseDto>.Ok(ToDto(response));
     }
 
-    public async Task<FormResult<FormResponseDto>> SaveAsync(
+    public Task<FormResult<FormResponseDto>> SaveAsync(
         Guid responseId, IReadOnlyDictionary<string, FormFieldValue> data, bool submit,
         Guid? submittedByTenantUserId = null, string? approvalResult = null,
         IReadOnlyCollection<string>? hiddenFieldCodes = null,
         Guid? executedByAiAgentId = null,
         CancellationToken cancellationToken = default)
+        => SaveCoreAsync(responseId, data, submit, submittedByTenantUserId, approvalResult, hiddenFieldCodes,
+            executedByAiAgentId, mobileSectionsEdit: false, cancellationToken);
+
+    public async Task<FormResult<FormResponseDto>> SaveMobileSectionsAsync(
+        Guid responseId, IReadOnlyDictionary<string, FormFieldValue> data, Guid? actorTenantUserId,
+        CancellationToken cancellationToken = default)
+    {
+        var current = await _db.FormResponses.AsNoTracking()
+            .Where(r => r.Id == responseId)
+            .Select(r => new { r.DefinitionId, r.Data })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (current is null)
+        {
+            return FormResult<FormResponseDto>.NotFound("Respuesta no encontrada.");
+        }
+        var containers = await _db.FormContainers.AsNoTracking()
+            .Where(c => c.DefinitionId == current.DefinitionId)
+            .Select(c => new { c.Id, c.ParentId, c.EditableOnMobile })
+            .ToListAsync(cancellationToken);
+        var questions = await _db.FormQuestions.AsNoTracking()
+            .Where(q => q.DefinitionId == current.DefinitionId)
+            .Select(q => new { q.ContainerId, q.FieldCode })
+            .ToListAsync(cancellationToken);
+        var editable = FormMobileSections.EditableFieldCodes(
+            containers.Select(c => (c.Id, c.ParentId, c.EditableOnMobile)),
+            questions.Select(q => (q.ContainerId, q.FieldCode)));
+        if (editable.Count == 0)
+        {
+            return FormResult<FormResponseDto>.Invalid("Este formulario no tiene secciones editables en la vista movil.");
+        }
+        // Lo guardado + SOLO los campos de las secciones editables: lo demas no se toca aunque el celular lo mande.
+        var merged = new Dictionary<string, FormFieldValue>(ParseDocument(current.Data), StringComparer.Ordinal);
+        foreach (var code in editable)
+        {
+            if (data.TryGetValue(code, out var value)) { merged[code] = value; }
+        }
+        return await SaveCoreAsync(responseId, merged, submit: false, actorTenantUserId, approvalResult: null,
+            hiddenFieldCodes: null, executedByAiAgentId: null, mobileSectionsEdit: true, cancellationToken);
+    }
+
+    // mobileSectionsEdit: guardado del tablero movil sobre las secciones editables (SaveMobileSectionsAsync). No
+    // reabre ni envia: una respuesta Enviada SIGUE Enviada, no corre la regla de cierre y queda en la auditoria.
+    private async Task<FormResult<FormResponseDto>> SaveCoreAsync(
+        Guid responseId, IReadOnlyDictionary<string, FormFieldValue> data, bool submit,
+        Guid? submittedByTenantUserId, string? approvalResult,
+        IReadOnlyCollection<string>? hiddenFieldCodes,
+        Guid? executedByAiAgentId,
+        bool mobileSectionsEdit,
+        CancellationToken cancellationToken)
     {
         var response = await _db.FormResponses.FirstOrDefaultAsync(r => r.Id == responseId, cancellationToken);
         if (response is null)
@@ -173,7 +222,7 @@ public sealed class FormResponseService : IFormResponseService
                 .AnyAsync(l => l.ChildResponseId == response.Id && l.ParentRowId != null, cancellationToken);
         }
 
-        if (response.Status == FormResponseStatus.Submitted)
+        if (response.Status == FormResponseStatus.Submitted && !mobileSectionsEdit)
         {
             if (!keepEditable)
             {
@@ -267,12 +316,12 @@ public sealed class FormResponseService : IFormResponseService
         // mandara como borrador. Reusa la misma semantica de la visibilidad condicional.
         // Registro editable (keepEditable): NUNCA se auto-cierra por regla ni se envia -> siempre borrador. Asi el
         // formulario queda editable/autoguardable de por vida y no vuelve a caer en el candado de inmutabilidad.
-        if (!submit && !keepEditable
+        if (!submit && !keepEditable && !mobileSectionsEdit
             && FormCloseRule.IsMet(defInfo?.CloseRuleJson, code => document.TryGetValue(code, out var fv) ? fv.Value : null))
         {
             submit = true;
         }
-        if (keepEditable)
+        if (keepEditable || mobileSectionsEdit)
         {
             submit = false;
         }
@@ -451,6 +500,11 @@ public sealed class FormResponseService : IFormResponseService
         }
 
         response.Data = JsonSerializer.Serialize(document, JsonOptions);
+        if (mobileSectionsEdit)
+        {
+            AddAudit(response, FormResponseAuditAction.Update, submittedByTenantUserId, response.Data,
+                note: "edicion desde el tablero movil (secciones editables)");
+        }
         if (submit)
         {
             response.Status = FormResponseStatus.Submitted;

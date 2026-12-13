@@ -191,6 +191,10 @@
                         <div class="text-muted dtw-help">
                             @_preview.TotalGroups grupo(s) en total &#183; @_preview.SourceRowsRead fila(s) leidas del origen@(_preview.SourceRowsAfterFilter != _preview.SourceRowsRead ? $" &#183; {_preview.SourceRowsAfterFilter} tras el filtro" : "")
                         </div>
+                        @if (_preview.Aviso is not null)
+                        {
+                            <div class="alert alert-warning" style="margin:6px 0;">@_preview.Aviso</div>
+                        }
                         <div class="dtw-preview-wrap">
                             <table class="dtw-preview">
                                 <thead>

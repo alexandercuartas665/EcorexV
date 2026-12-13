@@ -1,0 +1,187 @@
+@* Escenarios "que pasa si" (ola 7, ADR-0240): se mueven las ventas y la entrega y se ve que cambiaria, sin tocar el pronostico. *@
+@using Ecorex.Application.Pronosticos
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+
+@if (_aviso is not null) { <div class="note mal">@MttoSvg.I("alert")<span>@_aviso</span></div> }
+
+@if (Modelo.Vigente is null)
+{
+    <div class="note avis">@MttoSvg.I("alert")<span>Primero calcula el modelo: los escenarios parten del pron&oacute;stico.</span></div>
+}
+else
+{
+    <div class="sala-g es-g">
+        <section class="caja-s">
+            <div class="cs-h"><h4>Qu&eacute; pasa si</h4></div>
+            <label class="es-l">Las ventas cambian <b>@Pct(_q.Ventas)</b>
+                <input type="range" min="-50" max="100" step="5" value="@_q.Ventas" style="width:100%" @oninput="@(e => MoverAsync(_q with { Ventas = Entero(e) }))" />
+            </label>
+            <label class="es-l">El proveedor tarda <b>@_q.Dias d&iacute;as m&aacute;s</b>
+                <input type="range" min="0" max="45" step="5" value="@_q.Dias" style="width:100%" @oninput="@(e => MoverAsync(_q with { Dias = Entero(e) }))" />
+            </label>
+            <div class="es-l">La demanda resulta
+                <span class="seg">
+                    @foreach (var (v, t) in Niveles)
+                    {
+                        <button type="button" class="@(_q.Demanda == v ? "on" : "")" @onclick="() => MoverAsync(_q with { Demanda = v })">@t</button>
+                    }
+                </span>
+            </div>
+            <div class="es-s">
+                <input class="mt-in in" maxlength="80" placeholder="Nombre del escenario" @bind="_nombre" aria-label="Nombre del escenario" />
+                <button type="button" class="mt-btn mt-btn-primary mt-btn-sm" disabled="@(!PuedeEditar || _ocupado || _guardados.Count >= PronosticoQueSi.Tope)" @onclick="GuardarAsync">@MttoSvg.I("check")Guardar</button>
+            </div>
+            <p class="muted" style="margin-top:10px;font-size:12.5px;">La demanda baja o alta mueve cada art&iacute;culo tanto como suele equivocarse su pron&oacute;stico, hasta @PronosticoQueSi.TopeError.ToString("0")%.</p>
+        </section>
+        <section class="caja-s">
+            <div class="cs-h"><h4>Qu&eacute; cambiar&iacute;a</h4></div>
+            @if (_base is { } b && _vivo is { } r)
+            {
+                <div class="es-ks">
+                    @Comparar("Costo de la compra sugerida", b.Costo, r.Costo, Plata)
+                    @Comparar(Varios + " por comprar ya", b.Ya, r.Ya, v => PronosticoFmt.N((long)v))
+                    @Comparar("Unidades que se vender\u00edan en 12 meses", b.Unidades, r.Unidades, v => PronosticoFmt.Corto((long)v))
+                </div>
+            }
+            else { <p class="muted">Calculando...</p> }
+        </section>
+    </div>
+
+    <section class="caja-s">
+        <div class="cs-h"><h4>Escenarios guardados</h4><span class="muted">Ninguno cambia el pron&oacute;stico ni lo que se compra</span></div>
+        @if (_cifras is { } c && c.Count == _guardados.Count + 1)
+        {
+            var mx = Math.Max(1, c.Max(x => x.Costo));
+            <div class="es-t">
+                <table class="cd-grid hi-c">
+                    <thead><tr><th>Escenario</th><th>Qu&eacute; cambia</th><th class="num">Por comprar ya</th><th>Costo de la compra sugerida</th><th class="num">Contra hoy</th><th></th></tr></thead>
+                    <tbody>
+                        @for (var i = 0; i < c.Count; i++)
+                        {
+                            var j = i - 1;
+                            var e = j < 0 ? PronosticoQueSi.Hoy : _guardados[j];
+                            <tr @key="@($"{i}-{e.Nombre}")" class="@(j >= 0 && j == _nuevo ? "es-n" : "")">
+                                <td><b>@e.Nombre</b></td>
+                                <td>@if (j < 0) { <span class="muted">Es el punto de partida</span> } else { @e.Texto() }</td>
+                                <td class="num">@PronosticoFmt.N(c[i].Ya)</td>
+                                <td><span class="es-b"><span><i style="width:@ModeloFmt.D((double)(c[i].Costo / mx * 100))%;background:@(j < 0 ? "var(--ink-3)" : "var(--m-mez)")"></i></span><b>@Plata(c[i].Costo)</b></span></td>
+                                <td class="num">@(j < 0 || c[0].Costo == 0 ? "" : Pct((double)(c[i].Costo / c[0].Costo - 1) * 100))</td>
+                                <td>
+                                    @if (j >= 0 && PuedeEditar)
+                                    {
+                                        var k = j;
+                                        <button type="button" class="mt-btn mt-btn-sm" title="Eliminar" aria-label="Eliminar el escenario" disabled="@_ocupado" @onclick="() => BorrarAsync(k)">@MttoSvg.I("trash")</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (_guardados.Count == 0) { <p class="muted" style="margin-top:10px;">Todav&iacute;a no hay escenarios guardados. Mueve las ventas o la entrega y guarda el que quieras comparar.</p> }
+        }
+        else { <p class="muted">Calculando...</p> }
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired] public PronosticoRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public PronosticoModeloDto Modelo { get; set; } = default!;
+    [Parameter] public bool PuedeEditar { get; set; }
+    /// <summary>Se guardo o se borro un escenario: la pagina vuelve a leer el modelo.</summary>
+    [Parameter] public EventCallback OnCambio { get; set; }
+
+    private static readonly (PronosticoDemanda V, string T)[] Niveles = [(PronosticoDemanda.Baja, "Baja"), (PronosticoDemanda.Esperada, "Esperada"), (PronosticoDemanda.Alta, "Alta")];
+
+    private PronosticoQueSi _q = PronosticoQueSi.Hoy with { Nombre = "Escenario" };
+    private PronosticoQueSiCifras? _base, _vivo;
+    private IReadOnlyList<PronosticoQueSiCifras>? _cifras;
+    private IReadOnlyList<PronosticoQueSi> _guardados = [];
+    private Guid? _leida;
+    private string? _aviso, _nombre;
+    private bool _ocupado, _calculando, _otra;
+    private int _nuevo = -1;
+
+    private string Varios
+    {
+        get
+        {
+            var v = ModeloFmt.Fila(Modelo.Tipo).Varios;
+            return v.Length == 0 ? v : char.ToUpperInvariant(v[0]) + v[1..];
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var clave = Modelo.Vigente?.Id;
+        if (clave is null || (clave == _leida && _guardados.SequenceEqual(Modelo.Opciones.Escenarios))) { return; }
+        _leida = clave;
+        _guardados = Modelo.Opciones.Escenarios;
+        _cifras = await Runner.En<IPronosticoService, IReadOnlyList<PronosticoQueSiCifras>?>(s => s.QueSiAsync(Modelo.Id, [PronosticoQueSi.Hoy, .. _guardados]));
+        _base = _cifras?.FirstOrDefault();
+        if (_vivo is null) { _vivo = _base; }
+        if (_cifras is null) { _aviso = "No se pudieron calcular los escenarios."; }
+    }
+
+    /// <summary>Recalcula lo que cambiaria. Si llega otro cambio mientras calcula, se calcula al terminar con el ultimo.</summary>
+    private async Task MoverAsync(PronosticoQueSi q)
+    {
+        _q = q;
+        if (_calculando) { _otra = true; return; }
+        _calculando = true;
+        try
+        {
+            do
+            {
+                _otra = false;
+                var actual = _q;
+                var r = await Runner.En<IPronosticoService, IReadOnlyList<PronosticoQueSiCifras>?>(s => s.QueSiAsync(Modelo.Id, [actual]));
+                _vivo = r?.FirstOrDefault() ?? _vivo;
+                StateHasChanged();
+            } while (_otra);
+        }
+        finally { _calculando = false; }
+    }
+
+    private async Task GuardarAsync()
+    {
+        _ocupado = true;
+        _aviso = null;
+        try
+        {
+            var q = _q with { Nombre = (_nombre ?? "").Trim() };
+            var r = await Runner.En<IPronosticoService, PronosticoRespuesta>(s => s.GuardarQueSiAsync(Modelo.Id, q));
+            if (!r.Ok) { _aviso = r.Mensaje; return; }
+            _nombre = null;
+            _nuevo = _guardados.Count;
+            await OnCambio.InvokeAsync();
+        }
+        finally { _ocupado = false; }
+    }
+
+    private async Task BorrarAsync(int i)
+    {
+        _ocupado = true;
+        _aviso = null;
+        try
+        {
+            var r = await Runner.En<IPronosticoService, PronosticoRespuesta>(s => s.BorrarQueSiAsync(Modelo.Id, i));
+            if (!r.Ok) { _aviso = r.Mensaje; return; }
+            _nuevo = -1;
+            await OnCambio.InvokeAsync();
+        }
+        finally { _ocupado = false; }
+    }
+
+    private static int Entero(ChangeEventArgs e) => int.TryParse(e.Value?.ToString(), out var v) ? v : 0;
+
+    private static string Pct(double v) => (Math.Round(v) > 0 ? "+" : "") + Math.Round(v).ToString("0", PronosticoFmt.Co) + "%";
+
+    private static string Plata(decimal v) => v >= 1_000_000 ? "$ " + (v / 1_000_000m).ToString("0.0", PronosticoFmt.Co) + " M" : "$ " + PronosticoFmt.N((long)v);
+
+    private static RenderFragment Comparar(string titulo, decimal hoy, decimal con, Func<decimal, string> f) => __builder =>
+    {
+        var d = hoy == 0 ? 0 : (double)(con / hoy - 1) * 100;
+        <div class="es-k"><span>@titulo</span><b>@f(con)</b><small>Hoy: @f(hoy)@(Math.Round(d) != 0 ? ", cambia " + Pct(d) : "")</small></div>
+    };
+}

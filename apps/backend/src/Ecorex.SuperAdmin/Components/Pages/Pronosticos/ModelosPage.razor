@@ -1,0 +1,215 @@
+@page "/pronosticos"
+@page "/pronosticos/modelos"
+@attribute [Authorize(Policy = "Perm:pronosticos/modelos:View")]
+@* PRONOSTICOS - Modelos (ADR-0234, ola 3): una tarjeta por modelo, las corridas y el catalogo de metodos. *@
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@using Ecorex.Application.Historicos
+@using Ecorex.Application.Pronosticos
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@implements IDisposable
+@inject IServiceScopeFactory ScopeFactory
+@inject IAuthorizationService AuthZ
+@inject NavigationManager Nav
+
+<PageTitle>Modelos - Pron&oacute;sticos</PageTitle>
+
+<div class="mt pr">
+    <div class="module-head">
+        <div>
+            <div class="module-eyebrow"><div class="module-icon">@MttoSvg.I("activity")</div><span>Pron&oacute;sticos</span></div>
+            <h1 class="page-title">@Titulo.Item1</h1>
+            <p class="page-sub" style="margin-bottom:0;">@Titulo.Item2</p>
+        </div>
+        <div class="head-actions">
+            @if (_crear)
+            {
+                <button class="mt-btn" @onclick="() => _ia = true">@MttoSvg.I("sparkles")Armar con la IA</button>
+                <button class="mt-btn mt-btn-primary" @onclick="() => _nuevo = true">@MttoSvg.I("plus")Nuevo modelo</button>
+            }
+        </div>
+    </div>
+
+    <div class="mod-tabs">
+        <button class="mod-tab @On("modelos")" @onclick="@(() => IrAsync("modelos"))">@MttoSvg.I("group")Modelos <span class="badge-n">@(_lista?.Count ?? 0)</span></button>
+        <button class="mod-tab @On("corridas")" @onclick="@(() => IrAsync("corridas"))">@MttoSvg.I("history")Corridas</button>
+        <a class="mod-tab" href="/pronosticos/historicos">@MttoSvg.I("db")Hist&oacute;ricos</a>
+        <button class="mod-tab @On("metodos")" @onclick="@(() => IrAsync("metodos"))">@MttoSvg.I("calc")M&eacute;todos <span class="badge-n">@PronosticoMetodos.Todos.Count</span></button>
+    </div>
+
+    @if (_lista is null) { <div class="muted" style="padding:30px 4px;">Cargando...</div> }
+    else if (_tab == "modelos")
+    {
+        <div class="pms">
+            @foreach (var m in _lista) { @Tarjeta(m) }
+            <a class="pm" href="/pronosticos/cartera">
+                <div class="pm-st" style="--acc-bg:var(--t-slate-bg)">@ModeloFmt.Arte("pre", "slate")</div>
+                <div class="pm-b">
+                    <div class="pm-t">Cartera</div>
+                    <h3>Cu&aacute;ndo pagar&iacute;a cada cliente</h3>
+                    <p>La fecha probable de pago de cada factura, sin tocar la contabilidad.</p>
+                </div>
+            </a>
+            @if (_crear)
+            {
+                <article class="pm pm-n" tabindex="0" role="button" @onclick="() => _nuevo = true" @onkeydown="@(e => { if (e.Key == "Enter") { _nuevo = true; } })">
+                    @ModeloFmt.Arte("nuevo", "slate")
+                    <h3>Nuevo modelo</h3>
+                    <p>Elige las ventas, los m&eacute;todos y cu&aacute;ndo avisar.</p>
+                </article>
+            }
+            else if (_lista.Count == 0)
+            {
+                <div class="vacio-g" style="grid-column:1 / -1;">@MttoSvg.I("activity")<h3>Todav&iacute;a no hay modelos</h3><p>Quien administra el m&oacute;dulo puede crear el primero.</p></div>
+            }
+        </div>
+    }
+    else if (_tab == "corridas")
+    {
+        @if (_corridas.Count == 0)
+        {
+            <div class="vacio-g">@MttoSvg.I("history")<h3>Todav&iacute;a no hay corridas</h3><p>Cada vez que un modelo se calcula queda aqu&iacute;.</p></div>
+        }
+        else
+        {
+            <ModeloCorridas Corridas="_corridas" ConModelo="true" OnVer="c => _corrida = c.Id" />
+        }
+    }
+    else
+    {
+        @foreach (var f in PronosticoMetodos.Familias)
+        {
+            <h5 class="wz-fam">@f.Nombre <span class="muted">@f.Para</span></h5>
+            <div class="wz-met">
+                @foreach (var q in PronosticoMetodos.Todos.Where(q => q.Familia == f.Nombre))
+                {
+                    <div class="wm on" style="cursor:default;align-items:flex-start;border-color:var(--line-2);">
+                        <i style="background:@ModeloFmt.Fondo(q.Id);margin-top:3px;"></i>
+                        <div><b>@q.Nombre</b><span>@q.Explica</span><span style="display:block;margin-top:5px;"><strong>Sirve para:</strong> @q.Sirve.<br /><strong>Pide:</strong> @q.Pide.</span></div>
+                    </div>
+                }
+            </div>
+        }
+    }
+
+    @if (_tab != "modelos" && _lista?.FirstOrDefault(m => m.Calculando) is { } va) { <PronosticoPastilla Modelo="va" /> }
+
+    @if (_nuevo && _r is not null) { <ModeloAsistente Runner="_r" Propuesta="_propuesta" OnCerrar="() => (_nuevo, _propuesta) = (false, null)" OnGuardado="Creado" /> }
+    @if (_ia && _r is not null) { <ModeloIaDlg Runner="_r" OnCerrar="() => _ia = false" OnUsar="Usar" /> }
+    @if (_corrida is { } cid && _r is not null) { <CorridaDlg @key="cid" Runner="_r" CorridaId="cid" PuedeRepetir="_editar" OnCerrar="CerrarCorridaAsync" /> }
+</div>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "ver")] public string? Ver { get; set; }
+
+    private PronosticoRunner? _r;
+    private IReadOnlyList<PronosticoModeloDto>? _lista;
+    private IReadOnlyList<PronosticoCorridaDto> _corridas = [];
+    private string _tab = "modelos";
+    private bool _nuevo, _crear, _editar, _ia;
+    /// <summary>Lo que propuso la IA, para abrir el asistente lleno (ADR-0241).</summary>
+    private PronosticoModeloEdit? _propuesta;
+
+    private void Usar(PronosticoModeloEdit m) => (_ia, _propuesta, _nuevo) = (false, m, true);
+    private Guid? _corrida;
+    private readonly CancellationTokenSource _fin = new();
+
+    private (string, string) Titulo => _tab switch
+    {
+        "corridas" => ("Corridas", "Cada vez que un modelo se calcula queda aqu\u00ed, con lo que tard\u00f3 y lo que fall\u00f3."),
+        "metodos" => ("M\u00e9todos", $"{PronosticoMetodos.Todos.Count} formas de calcular un pron\u00f3stico. Cada art\u00edculo mezcla las 3 que menos se equivocan."),
+        _ => ("Modelos de pron\u00f3stico", "Cada tarjeta es un modelo: qu\u00e9 se predice, con qu\u00e9 datos y con cu\u00e1les m\u00e9todos.")
+    };
+
+    private string On(string t) => _tab == t ? "on" : "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthState is null) { return; }
+        var user = (await AuthState).User;
+        _r = PronosticoRunner.De(user, ScopeFactory);
+        _crear = (await AuthZ.AuthorizeAsync(user, "Perm:pronosticos/modelos:Create")).Succeeded;
+        _editar = (await AuthZ.AuthorizeAsync(user, "Perm:pronosticos/modelos:Edit")).Succeeded;
+        if (Ver is "corridas" or "metodos") { _tab = Ver; }
+        await LeerAsync();
+        _ = SeguirAsync();
+    }
+
+    private async Task LeerAsync()
+    {
+        _lista = await _r!.En<IPronosticoService, IReadOnlyList<PronosticoModeloDto>>(s => s.ListarAsync());
+        if (_tab == "corridas") { _corridas = await _r.En<IPronosticoService, IReadOnlyList<PronosticoCorridaDto>>(s => s.CorridasAsync(null)); }
+    }
+
+    /// <summary>Mientras algo se este calculando, la pantalla se actualiza sola.</summary>
+    private async Task SeguirAsync()
+    {
+        using var t = new PeriodicTimer(TimeSpan.FromSeconds(3));
+        try
+        {
+            while (await t.WaitForNextTickAsync(_fin.Token))
+            {
+                if (_lista?.Any(m => m.Calculando) == true) { await InvokeAsync(async () => { await LeerAsync(); StateHasChanged(); }); }
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (ObjectDisposedException) { }
+    }
+
+    public void Dispose() => _fin.Cancel();
+
+    private async Task IrAsync(string t)
+    {
+        _tab = t;
+        await LeerAsync();
+    }
+
+    private void Creado(Guid id) => Nav.NavigateTo($"/pronosticos/modelo/{id}?ver=calculo");
+
+    private async Task CerrarCorridaAsync(bool cambio)
+    {
+        _corrida = null;
+        if (cambio) { await LeerAsync(); }
+    }
+
+    private RenderFragment Tarjeta(PronosticoModeloDto m) => __builder =>
+    {
+        var t = ModeloFmt.Tipo(m.Tipo);
+        var v = m.Vigente;
+        var r = v?.Resumen;
+        <a class="pm" href="/pronosticos/modelo/@m.Id" @key="m.Id">
+            <div class="pm-st" style="--acc-bg:var(--t-@t.Tono-bg)">
+                @ModeloFmt.Arte(t.Arte, t.Tono)
+                <span class="pm-e">
+                    @if (m.Calculando) { <span class="live warn"><i></i>Calculando</span> }
+                    else if (m.Fallo) { <span class="live off"><i></i>Fall&oacute;</span> }
+                    else if (v is null) { <span class="live off"><i></i>Sin calcular</span> }
+                    else { <span class="live"><i></i>Listo</span> }
+                </span>
+            </div>
+            <div class="pm-b">
+                <div class="pm-t">@t.Nombre</div>
+                <h3>@m.Nombre</h3>
+                <p>@(m.Historico is null ? "La tabla de ventas ya no existe" : m.Tipo is Ecorex.Domain.Entities.PronosticoTipo.Presupuesto or Ecorex.Domain.Entities.PronosticoTipo.Redes or Ecorex.Domain.Entities.PronosticoTipo.Produccion ? $"Pronostica con los datos de {m.Historico}" : $"Predice las ventas de {m.Historico}")</p>
+                @if (r is not null && v is not null)
+                {
+                    <div class="pm-sp">@ModeloFmt.Mini(r.Serie, r.Futuro, r.Lider, 320, 66, true)</div>
+                    <div class="pm-leg"><span><i class="hist"></i>Vendido</span><span><i style="background:@ModeloFmt.Color(r.Lider)"></i>Pr&oacute;ximos 12 meses</span></div>
+                    <div class="pm-k">
+                        <div><b>@PronosticoFmt.N(v.Listos)</b><span>@(v.Listos == 1 ? "art\u00edculo" : "art\u00edculos")</span></div>
+                        <div title="@("De cada 100 unidades reales, en cu\u00e1ntas se equivoc\u00f3 el pron\u00f3stico al adivinar meses que ya pasaron")"><b>@(r.Error is null ? "-" : ModeloFmt.Error(r.Error))</b><span>error</span></div>
+                        <div><b class="@(r.Atencion > 0 ? "al" : "")">@PronosticoFmt.N(r.Atencion ?? 0)</b><span>piden atenci&oacute;n</span></div>
+                    </div>
+                }
+                else
+                {
+                    <p class="muted" style="margin:18px 0;">@(m.Calculando ? "Los resultados aparecen al terminar." : "Todav\u00eda no se ha calculado.")</p>
+                }
+                <div class="pm-f">
+                    @if (r?.Lider is { } l && v is not null) { <ModeloMetodo Id="@l" /><span class="muted">ayuda en @PronosticoFmt.N(r.Ganan[l]) de @PronosticoFmt.N(v.Listos)</span> }
+                    <span class="cd-spacer"></span><span class="pm-go">Abrir @MttoSvg.I("chevr", 14)</span>
+                </div>
+            </div>
+        </a>
+    };
+}

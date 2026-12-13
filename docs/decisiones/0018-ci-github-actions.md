@@ -2,6 +2,9 @@
 
 - Estado: aceptada
 - Fecha: 2026-07-03
+- **Cambio 2026-12-10 (usuario)**: el CI ya no prueba en SQL Server. La integracion corre solo en PostgreSQL
+  (`--filter "FullyQualifiedName!~_SqlServer"`); lo que abajo dice "matriz dual" queda como historia. Las
+  migraciones se siguen generando para los dos motores, ahora sin prueba automatica en SQL Server.
 - Relacionada con: ADR-0001 (DAL dual / matriz dual de tests), regla 6 de
   CLAUDE.md (repo publico, cero secretos versionados)
 

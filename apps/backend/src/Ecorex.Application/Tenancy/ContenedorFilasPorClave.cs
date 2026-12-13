@@ -38,6 +38,8 @@ public static class ContenedorFilasPorClave
             throw new InvalidOperationException($"La tabla no tiene la columna clave '{keyColumnName}'.");
         }
 
+        await Historicos.HistoricoGuarda.ExigirNormalAsync(db, tableId, ct);
+
         // 1) Clave de cada fila recibida.
         var porClave = new List<(string Key, IReadOnlyDictionary<string, string?> Fila)>();
         var sinClave = 0;

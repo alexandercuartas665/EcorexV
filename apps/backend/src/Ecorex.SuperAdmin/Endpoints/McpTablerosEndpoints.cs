@@ -71,6 +71,8 @@ public static class McpTablerosEndpoints
         "encender_acciones_filtro solo con confirmar=true tras la aprobacion del usuario. Plantillas: crear_plantilla_correo " +
         "(debe llevar {enlace_baja}) y crear_plantilla_whatsapp (borrador); someter_plantilla_whatsapp y las pruebas tambien " +
         "exigen confirmar=true. " +
+        "Estudio de contenido: estudio_guardar_pieza, estudio_simular y estudio_programar (confirmar=true solo con la aprobacion " +
+        "del usuario) publican en Facebook, Instagram, TikTok y estados de WhatsApp; estudio_resultados lee vistas y reacciones. " +
         "Imagenes y videos (plantillas y Estudio): por MCP NO se envian archivos y tu no tienes los bytes de una foto que " +
         "te peguen; usa solicitar_subida (enlace para que el usuario suba, o PUT a api_url si ejecutas codigo) y luego " +
         "estado_subida; si el archivo ya esta en ECOREX (adjunto de tarea, foto de WhatsApp, Estudio) o en una URL https " +

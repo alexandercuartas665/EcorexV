@@ -2,19 +2,362 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
-## 2026-12-10 - Directorio: valor por defecto al crear, por campo (ADR-0231, rama feat/directorio-modular)
+## 2026-12-12 - ECOREX.desarrollo: Geografia sugiere ciudades de otros paises (ADR-0243, pedido de formularios_sol) v0.16.485
 
-- **Agentes**: sesion Directorio. MIGRACION dual `AddTerceroFieldDefaultOnCreate` (una columna nula).
+- **Hecho**: Ciudad gana Pais (migracion dual CiudadPaisMundo, default Colombia, indice (Pais, Nombre)). CSV embebido
+  ciudades-mundo.csv desde GeoNames cities15000 (CC BY 4.0): hasta 300 ciudades por pais de GeoPaises.Todos (las mas
+  pobladas, siempre la capital), 4502 filas, nombres asciiname. EnsureCiudadesAsync lo siembra idempotente por (Pais,
+  Nombre). ICiudadCatalogService.ListCiudadesPorPaisAsync (contexto efimero) alimenta el datalist del campo Geografia
+  fuera de Colombia (sigue el texto libre; "Otro" sin sugerencias). Los metodos del Directorio quedan solo Colombia.
+- **Pruebas**: build OK; has-pending-model-changes PG y SQL sin cambios; integracion PG CiudadCatalog 3/3 (nueva
+  CiudadCatalogPaisTests: por pais, termino, Directorio aislado, CSV valido); vista previa 5234 con campo de prueba
+  temporal (revertido): Mexico 300 sugerencias con borrador rehidratado, EE.UU. 300, Uruguay 31, Otro 0, Colombia/Valle 13 con Cali.
+- **Siguiente**: deploy con OK del usuario (lleva migracion: backup previo); formularios_sol valida en FRM-LEAD-WEB.
+
+## 2026-12-12 - ECOREX.desarrollo: integra feat/conciliador-menu-opciones (316e06ed) como v0.16.484
+
+- **Hecho**: Conciliador DIAN: "Aplicar reglas" primero completa los datos del proveedor integrador desde el XML guardado
+  (BackfillNewtonDesdeBlobAsync, idempotente; si falla avisa y sigue) y luego simula las reglas; se quita "Rellenar NEWTON".
+  Textos visibles NEWTON -> "proveedor integrador" (no cambian enums, tablas, ids de fuente ni NEWTON_XML/PDF). La regla
+  estandar se siembra como "Proveedor integrador: plataforma (estandar)" sin duplicar la anterior "Newton: ...". Sin migracion.
+- **Pruebas**: en la rama build OK, Application 2711, SuperAdmin 418, probado en local; tras el merge build + integracion PG
+  de conciliacion.
+- **Siguiente**: deploy (482+483+484) solo con OK del usuario.
+
+## 2026-12-12 - ECOREX.desarrollo: integra feat/conciliador-menu-opciones (95df4f46) como v0.16.483
+
+- **Hecho**: barra del documento CCD del Conciliador DIAN con "Configuracion" + boton "Opciones" (menu: Traer datos,
+  Conciliar, Eventos RADIAN) y ayuda propia por accion (tooltip CSS cd-tip/data-tip). Cada opcion llama el mismo metodo
+  de antes. Solo UI (ConciliacionDian.razor + .css), sin migracion.
+- **Pruebas**: build OK (Release y Debug en la rama; build SuperAdmin tras el merge); probado en local por la sesion de
+  origen con datos ficticios.
+- **Siguiente**: deploy junto con v0.16.482 (Geografia) con OK del usuario.
+
+## 2026-12-12 - ECOREX.desarrollo: control Geografia con pais seleccionable (pedido de formularios_sol / SOLDARCO) v0.16.482
+
+- **Hecho**: GeografiaField.razor: Pais desde GeoPaises.Todos (Colombia por defecto). Colombia: Departamento DANE +
+  Ciudad con autocompletado (input + datalist de municipios) que deja escribir a mano; otro pais: sin Departamento
+  y Ciudad en texto libre, sin consultar el catalogo DANE. Mismo payload {pais, departamento, ciudad}; valores viejos
+  se leen como Colombia. Se conserva el guard de re-entrancia de v0.16.454. Efecto: todo campo Geografia hereda el
+  pais seleccionable. Sin migracion ni config.
+- **Pruebas**: build OK; vista previa 5234 con un campo de prueba temporal (revertido): cascada Colombia, 23
+  sugerencias de Antioquia, 'bello' se normaliza a 'Bello', texto libre fuera de lista, cambio a Mexico oculta
+  departamento (2 columnas), borrador Mexico/Guadalajara se rehidrata; 0 errores en logs.
+- **Siguiente**: deploy con OK del usuario; formularios_sol valida en FRM-LEAD-WEB.
+
+## 2026-12-12 - ECOREX.desarrollo: integra feat/planificar-subtab-matriz (ECOREX.compras) como v0.16.481
+
+- **Hecho**: merge de 0d909448 (3 commits, solo UI en Ecorex.SuperAdmin). Modal Planificar > Cotizacion con
+  sub-pestanas "Comparador" y "Matriz y candidatos" (el proceso RFQ por producto pasa dentro de la matriz),
+  editar/nueva oferta del comparador en modal y "Sembrar" con modal que explica y lista lo sembrado. Sin migracion.
+- **Pruebas**: build OK, format OK (cambio solo de UI, puerta por riesgo). Revision visual hecha por ECOREX.compras en 5265.
+- **Siguiente**: deploy solo con OK del usuario.
+
+## 2026-12-12 - ECOREX.mcp: todo el diseno de formularios por el MCP (rama feat/mcp-terminar-tarea, SIN desplegar)
+
+- **Hecho**: herramienta nueva `diseno_seccion` (diseno de secciones, filas y columnas que mezcla en vez de
+  reemplazar, y "ocupar el ancho libre"); `add/update_container` declaran `fill_free_width`, `is_hidden`,
+  `is_locked` y `tabs_json`; `add/update_question`, `is_hidden` e `is_locked`. ADR-0212 ampliacion 2026-12-12.
+  Sin migracion. Cerebro de formularios: notas FO13, FO14 y FO15; FO10, FO11 (regenerada), FO12 y el indice.
+- **Pruebas**: build OK; Application (formularios y chat) 223; ayuda MCP 18; integracion PG McpTableros 33; format OK.
+- **Siguiente**: integrar y desplegar con OK del usuario; despues publicar el cerebro de formularios (v3).
+
+## 2026-12-12 - ECOREX.desarrollo: merge feat/pronosticos (9cc064e3) al tronco como v0.16.479
+
+- **Hecho**: integrado el modulo Pronosticos completo (olas 1 a 7: historicos de gran volumen, resumenes y
+  existencias, 16 metodos, simulacion a ciegas y mezcla, compra sugerida, modelo propio, escenarios, Armar con
+  la IA, cartera; ADR-0232 a 0237 y 0239 a 0242). Unico conflicto PROGRESO.md (se conservan las entradas de las
+  dos ramas). 14 migraciones aditivas (7 PG + 7 SQL Server) intercaladas con las 3 del tronco.
+- **Siguiente**: OK del usuario para desplegar (lleva migraciones: backup previo). En prod, Armar con la IA
+  necesita un agente de IA activo en la empresa; los datos de prueba de la BD local no se migran.
+
+## 2026-12-11 (noche) - ECOREX.desarrollo: secciones editables en el movil + quien cargo el origen (v0.16.478)
+
+- **Hecho**: opcion por seccion "Editable en la vista movil" (FormContainer.EditableOnMobile, migracion dual
+  FormContainerEditableOnMobile, ADR-0238; 0232-0237 los tomo la rama de pronosticos). En el tablero movil, un formulario enviado, heredado de la tarea
+  origen o de un paso cerrado habilita SOLO esas secciones y se guarda con "Guardar cambios"
+  (SaveMobileSectionsAsync): sigue Enviado, el servidor ignora campos fuera de las secciones marcadas y deja
+  auditoria. Respeta el cargo de la seccion; no aplica a tareas cerradas. La ficha del lector muestra quien
+  cargo cada tarea de origen y cuando (zona horaria del tenant). Toggle tambien en las herramientas MCP
+  (editable_on_mobile).
+- **Pruebas**: Application 2453, SuperAdmin 418, Integration PG formularios/MCP 127 (incluye
+  MobileSections_EditSubmittedForm_OnlyFlaggedSection_StaysSubmitted), FormMobileSectionsTests; format OK.
+- **Siguiente**: OK del usuario para desplegar (lleva migracion: backup previo).
+
+## 2026-12-11 (tarde) - ECOREX.desarrollo: buscador y formularios en el tablero movil (v0.16.477)
+
+- **Hecho**: el tablero movil tiene buscador (busca solo medio segundo despues de la ultima letra) por numero,
+  tarea de origen, titulo, descripcion y cliente. La busqueda de tableros (tambien escritorio) encuentra el cliente
+  aunque la tarea no lo tenga: el del directorio y el de la tarea de origen (origen, padre y origen del padre).
+  Al tocar una tarjeta, boton **Formularios de la tarea**: lista el formulario del paso actual (abre el modal del
+  paso; al enviar avanza el flujo) y los de la tarea por genero; borradores editables, enviados, heredados de la
+  tarea origen o tarea cerrada solo en consulta (misma regla que escritorio). El lector quita la busqueda antes
+  de localizar la tarjeta. Va junto con la v0.16.476 (lista para escoger la orden) en un solo despliegue.
+- **Pruebas**: ActivityBoardTests en PG (nueva asercion: busca por el cliente heredado de la cotizacion).
+- **Siguiente**: OK del usuario para desplegar 476+477. Sin migracion.
+
+## 2026-12-11 - v0.16.476 (rama feat/movil-elegir-ot) - Tablero movil: elegir entre varias ordenes del mismo origen
+
+- **Agentes**: ECOREX.desarrollo. Sin migracion.
+- **Pedido (usuario)**: si de una cotizacion salieron varias ordenes, al leer su codigo el tablero movil abria la primera.
+- **Hecho**: si el codigo leido tiene varias tarjetas en el tablero se muestra la lista (numero, titulo y estado) y el operario
+  elige; con una sola sigue directo. `ResolveScannedTasksOnBoardAsync` devuelve todas las del nivel mas cercano.
+
+## 2026-12-11 - v0.16.475 (rama feat/buscar-tarea-origen, EN PRODUCCION 2026-12-11) - Buscar por la tarea de origen y ficha en el tablero movil
+
+- **Agentes**: ECOREX.desarrollo. Sin migracion.
+- **Pedido (usuario)**: en el tablero de ordenes de trabajo a veces solo se tiene el codigo de la tarea de origen; y en el tablero
+  movil, al leer el codigo, ver cliente, tarea origen y resumen ademas del proceso.
+- **Hecho**: el buscador del tablero encuentra las tarjetas que nacieron de la tarea buscada (hasta 6 saltos, aunque el origen este
+  archivado o en otro tablero) y entiende el numero con o sin T, ceros o sufijo de cotizacion (`TaskNumberText`): "001258" no
+  encontraba ni la propia T01258. El lector movil usa la misma regla. Ficha `MovilTaskInfo` al leer o tocar una tarjeta: cliente
+  (heredado del origen si la tarea no lo tiene), cadena de origen, resumen y mas datos.
+- **Pruebas**: TaskNumberText 14/14, ActivityBoard PG 12/12.
+## 2026-12-11 - v0.16.474 (rama feat/mcp-terminar-tarea, c261aa73) - MCP del Estudio: publicar en todas las redes y leer resultados
+
+- **Agentes**: sesion ECOREX.mcp. Sin migracion. ADR-0217 addendum 2.
+- **Pedido (usuario)**: que el MCP sirva para publicar en todas las redes del Estudio, leer la actividad de lo publicado, y que
+  el cerebro tenga ejemplos claros.
+- **Hecho**: estudio_programar publica en Facebook, Instagram y TikTok ademas de estados de WhatsApp (antes solo WhatsApp, y la
+  ayuda decia que las demas no existian). Cinco herramientas nuevas: estudio_conexiones, estudio_simular, estudio_resultados,
+  estudio_vistas y estudio_aprobar_revision. La ayuda de Conectar IA las muestra en su propia area.
+- **Cambio a tener en cuenta**: estudio_programar exige 'canal' (antes, si faltaba, publicaba en WhatsApp).
+- **Cerebro**: notas MK13 a MK17 del tema marketing, publicadas el 2026-12-11 (marketing v3, general v10) tras desplegar la
+  v0.16.475. Comprobado en produccion solo lectura: conexiones, opciones, publicaciones, resultados, vistas y simular.
+- **Pruebas**: build Release OK; integracion PG de MCP y Marketing 61/61; Application 2436; ayuda MCP 18. Sin publicar de verdad en
+  ninguna red ni ver en pantalla el area nueva de Conectar IA.
+
+## 2026-12-11 - v0.16.473 - Graficas: error al desmontar en el prerender
+
+- **Agentes**: ECOREX.desarrollo. Rama fix/echart-prerender. Sin migracion.
+- **Hecho**: EChart llamaba al navegador al desmontarse durante el prerender y dejaba una excepcion en el registro.
+- **Ojo al desplegar (marketing)**: produccion pide los permisos a Meta por URL (sin config_id). Hasta agregar los tres
+  permisos de cifras en la app de Meta, conectar o reconectar una pagina puede fallar; las ya conectadas siguen publicando.
+
+## 2026-12-10 - v0.16.473 (rama feat/marketing-cifras-redes, a18121a7) - Vistas y reacciones de Facebook e Instagram
+
+- **Agentes**: sesion de marketing. Incluye fix/marketing-otra-red. Migracion dual aditiva AddMarketingPublicationStats.
+- **Pedido (usuario)**: en Publicaciones no se veian las vistas de Facebook e Instagram (la columna solo contaba estados de WhatsApp).
+- **Hecho**: vistas, personas alcanzadas, me gusta, comentarios, compartidos y guardados por publicacion (ADR-0227, ampliacion).
+  Las trae el worker de marketing y el boton "Actualizar"; tambien salen en el MCP. Si falta un permiso la pantalla dice cual.
+- **Falta (usuario)**: agregar en la app de Meta read_insights, pages_read_user_content e instagram_manage_insights y reconectar
+  la pagina. Sin eso solo salen me gusta y comentarios. Facebook solo da vistas a paginas con 100 o mas me gusta.
+- **Pruebas**: build Release y formato OK, Application 2426, SuperAdmin 418, integracion PG Marketing y aislamiento 31. Sin
+  probar contra Meta real ni en pantalla.
+
+## 2026-12-10 - v0.16.473 (rama fix/marketing-otra-red) - Una pieza ya publicada se puede programar en otra red
+
+- **Agentes**: sesion de marketing. Sin migracion.
+- **Pedido (usuario)**: tras salir en Facebook, la pieza quedaba en Publicado y no dejaba programarla en Instagram; tocaba copiarla.
+- **Hecho**: una pieza en Publicado se programa igual que una en Listo (MarketingRules.Programable). Si se cancela la segunda
+  red vuelve a Publicado, no a Listo (tambien si se habia marcado a mano). Aviso en el editor cuando la pieza ya salio o esta en
+  cola por la misma red, cuenta y formato.
+- **De paso**: si la cola cambiaba el estado con el editor abierto, guardar fallaba con "Otra persona cambio esta pieza"; ahora
+  el editor toma la version nueva cuando el contenido sigue igual, y solo avisa si de verdad alguien lo edito.
+- **Pruebas**: build Release y formato OK, Application 2416, SuperAdmin 418, Integration PG Marketing 23. La pantalla no se probo.
+- **Validado en prod (v0.16.471)**: primera publicacion real de BITCODE en Facebook y en Instagram.
+
+## 2026-12-10 - v0.16.472 - Directorio: valor por defecto al crear, por campo (ADR-0231)
+
+- **Agentes**: sesion Directorio; integra ECOREX.desarrollo (rama feat/directorio-modular, 5c22bcf7). MIGRACION dual `AddTerceroFieldDefaultOnCreate` (una columna nula).
 - **Pedido (usuario)**: todo registro nuevo, organizacion o contacto, debe nacer en el primer estado del ciclo de vida, y
   debe ser configurable en el campo ("seleccionar por defecto el primer elemento de la lista").
 - **Hecho**: en el editor de un campo Lista o Lista del Contenedor (motores Clasico y Modular), "Al crear un registro":
   Nace vacio / Primer elemento / un valor fijo. El modal lo precarga y el servidor lo estampa en toda alta (modal,
   contacto, importacion, agentes, prospectos). No pisa lo digitado ni cambia registros existentes.
 - **De paso**: al editar, el modal ya no borra esos campos cuando su ficha no se ve con el perfil del tercero.
-- **Pruebas**: build Release y formato OK, Application 2413, SuperAdmin 418, integracion PG 56 (6 nuevas); SQL Server en CI.
+- **Pruebas**: build Release y formato OK, Application 2413, SuperAdmin 418, integracion PG 56 (6 nuevas). Puerta del
+  tronco: Application 2420, SuperAdmin 418, integracion PG 107, sin migraciones pendientes en los dos motores.
   Probado en la app local con copia de SOLDARCO (Directorio General); el editor del Modular no se probo en navegador.
-- **Siguiente**: integrar al tronco, deploy con OK del usuario y configurar el campo en la empresa. En AGROMETALICAS
+- **Siguiente**: deploy con OK del usuario y configurar el campo en la empresa. En AGROMETALICAS
   "Estado ciclo vida" es hoy de tipo Texto: hay que pasarlo a Lista.
+## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 7 (parte 4): cuando pagaria cada cliente (cartera)
+
+- Agentes: Claude Code (Opus 5.5).
+- Hecho:
+  - Entidad `CarteraContenedor` + tabla `cartera_contenedores` (migracion `PronosticosCartera`, aditiva, PG y SQL Server).
+    Las facturas viven en un Contenedor de datos normal; la tabla solo guarda que columna es cada cosa.
+  - `CarteraService`: crear, cargar CSV/Excel (actualiza por factura, nunca borra, todo o nada), listar y vista.
+    `CarteraCalculo` (puro): fecha probable por la mediana de atrasos de las ultimas 8 pagadas del cliente, rango
+    p25-p75, probabilidad de atraso suavizada con la de todos, vencidas nunca antes de hoy. Umbrales 70/40 %
+    [REGLA DE EJEMPLO].
+  - Pantalla `/pronosticos/cartera`: 4 indicadores, barras por semana (vence vs pagaria), tabla y detalle con los
+    atrasos del cliente; dialogo `CarteraCargar`; tarjeta "Cartera" en Modelos. Aviso: nunca toca la contabilidad.
+  - ADR-0242. Pruebas: 4 unitarias (`CarteraCalculoTests`) + 1 de integracion PG (`CarteraTests`).
+  - Vista previa (5294): cartera de ejemplo con 104 facturas ficticias de 8 clientes; 24 por cobrar, prediccion y
+    detalle correctos.
+- Siguiente: validacion del usuario de toda la ola 7.
+- Bloqueos: ninguno.
+- Decisiones: ADR-0242.
+
+## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 7 (parte 3): armar un modelo con la IA
+
+- Agentes: Claude Code (Opus 5.5).
+- Hecho:
+  - `PronosticoIaService` (Application): manda a la IA el pedido y la lista de historicos/existencias (sin ventas),
+    lee el JSON con desconfianza y arma un `PronosticoModeloEdit` + renglones "Me falta". Consumo en `AiUsageLog`
+    (fuente `pronosticos-armar`), cupos via el cliente del AI Gateway.
+  - Boton "Armar con la IA" en Modelos y dialogo tipo conversacion (`ModeloIaDlg`); "Revisar en el asistente" abre
+    el asistente lleno con un aviso. No se crea nada hasta guardar.
+  - ADR-0241. Pruebas: 3 unitarias (`PronosticoIaTests`).
+  - Vista previa (5294): la empresa demo no tiene agente de IA activo; el dialogo lo dice y ofrece el asistente.
+    El camino con IA real no se probo en pantalla.
+- Siguiente: ola 7 parte 4 (cartera: cuando pagaria cada cliente).
+- Bloqueos: para probar la IA real hace falta un agente activo en la empresa demo (decision del usuario).
+- Decisiones: ADR-0241.
+
+## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 7 (parte 2): escenarios "que pasa si"
+
+- Agentes: Claude Code (Opus 5.5).
+- Hecho:
+  - `PronosticoQueSi` (ventas -50..100%, entrega 0..45 dias mas, demanda baja/esperada/alta segun el error de cada
+    articulo, tope 40%) y `PronosticoQueSiCifras` (costo de la compra, por comprar ya, unidades a 12 meses).
+  - `FilasAsync` acepta un escenario opcional: otra lectura de la tabla, sin guardar nada.
+  - Servicio: `QueSiAsync`, `GuardarQueSiAsync` (sin nombre se nombra con lo que cambia), `BorrarQueSiAsync`;
+    hasta 12 por modelo en `opciones_json`. Guardar el modelo en el asistente conserva escenarios y modo del propio.
+  - Pestana "Escenarios" (solo modelos de inventario), segun la maqueta `futuro.js`.
+  - ADR-0240. Pruebas: 1 unitaria + 1 de integracion PG.
+  - Verificado en la vista previa (5294), "Repuestos y consumibles": ventas +20% y entrega 15 dias mas: compra de
+    $ 1,4 M a $ 2,5 M (+83%), por comprar ya de 1 a 4, unidades +20%. Guardar, borrar y guardar sin nombre OK.
+- Siguiente: ola 7 parte 3 (armar modelo con la IA) y parte 4 (cartera).
+- Bloqueos: ninguno. Sin push ni deploy.
+- Decisiones: ADR-0240.
+
+## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 7 (parte 1): modelo propio
+
+- Agentes: Claude Code (Opus 5.5).
+- Hecho:
+  - `PronosticoPropio` (Application): gradient boosting propio en C# sobre el promedio de 7 metodos, 12 senales,
+    80 rondas con parada temprana en un examen interno, determinista. Sin librerias externas.
+  - Calculador: guarda las historias de los articulos listos y entrena dos veces (sin los meses escondidos y con todo)
+    antes de mezclar; anota "prop" en cada articulo, en la carrera y en la bitacora; si compite, se usa solo donde
+    acierta mas que lo que habia y nunca sobre una eleccion manual.
+  - Modo por modelo en `opciones_json` (Compite / Solo observa / Apagado; por defecto observa). `PropioAsync` en el servicio.
+  - Pestana "Modelo propio" en el modelo (`ModeloPropio.razor`): curva de aprendizaje, bosque, en que se fija,
+    si le gana a los demas y donde acierta mas. CSS de la maqueta con prefijo `.pr`.
+  - ADR-0239 (el 0238 ya estaba tomado en otra rama).
+  - Pruebas: 4 unitarias (`PronosticoPropioTests`) + 1 de integracion PG (compite, apagado, modo invalido).
+  - Verificado en la vista previa (5294) con el modelo demo "Repuestos y consumibles": 197 articulos, paro en la ronda 54,
+    en uso en 4 articulos; en el conjunto todavia no le gana a "Ano pasado" (datos de demo muy estacionales).
+- Siguiente: ola 7 parte 2 (escenarios "que pasa si"), parte 3 (armar modelo con la IA), parte 4 (cartera).
+- Bloqueos: ninguno. Sin push ni deploy.
+- Decisiones: ADR-0239.
+
+## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 6: cada negocio con sus avisos
+
+- **Agentes**: ECOREX.pronosticos. ADR-0237. Migracion dual aditiva PronosticosOtros. Sin desplegar.
+- **Pedido (usuario)**: seguir con la ola 6 hasta el final (casos CU-30 a CU-35) y luego repetir el manual simulado
+  contra la aplicacion.
+- **Hecho**: el asistente ofrece los 7 tipos de la maqueta (inventario, presupuesto, redes, produccion, ropa, ferreteria,
+  medicamentos), cada uno con sus avisos en "Cuando avisar". Presupuesto: lo previsto contra lo aprobado (Se pasa, Vigilar,
+  En linea). Redes: el proximo anio contra el ultimo (Cayendo, Creciendo, Estable). Produccion: el proximo mes contra la
+  capacidad (No alcanza, Al limite, Alcanza, Capacidad libre). Ropa: la talla sale del codigo; Faltan tallas, Reponer ya y
+  Rebajar. Ferreteria: compra redondeada al empaque, Sin movimiento y dinero en bodega. Medicamentos: existencias por lote
+  con vencimiento; lo que se venceria antes de venderse no cuenta; Por vencer; Vital/Esencial/No esencial. Presupuesto
+  aprobado, capacidad y empaque se escriben en la ficha. Columnas propias de cada tipo en la tabla y en las formulas.
+- **Pruebas**: Application 2654, Domain 35, SuperAdmin 418; integracion PG 589 (3 nuevas de esta ola); sin cambios de modelo
+  pendientes en los dos motores. Presupuesto probado en pantalla (puerto 5294). Formato OK.
+- **Limites**: todos los porcentajes y dias son reglas de ejemplo (E17). Coleccion nueva de ropa sin historia prestada
+  (E18). Tallas, empaques y lotes se leen del codigo, la ficha y las existencias (E21). El presupuesto se compara con los
+  proximos 12 meses, como la maqueta.
+- **Siguiente**: validacion del usuario de las olas 1 a 6 con el manual simulado; ola 7.
+
+## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 5: inventarios y compra sugerida
+
+- **Agentes**: ECOREX.pronosticos. ADR-0236. Migracion dual aditiva PronosticosInventario. Sin desplegar.
+- **Pedido (usuario)**: seguir con la ola 5 (casos CU-23 a CU-29). Decidio la regla de la mezcla: hasta 3 metodos, y no
+  entra el que falle mas de 1,5 veces lo que falla el mejor (commit 092d3f32).
+- **Hecho**: por articulo, punto de pedido, reserva y compra sugerida explicados paso a paso, con "que pasa si"; colores
+  segun lo que tarda en llegar el pedido; importancia A, B y C por dinero, que se puede cambiar; proxima venta como un rango;
+  una persona marca, ajusta y aprueba, y queda la necesidad en Requerimientos y Compras con origen Reabastecimiento, sin
+  pedir dos veces lo mismo; libro de resultados (resumen, lo predicho contra lo real, metodos y prueba con el anio pasado).
+- **Verificacion**: las cuentas coinciden con un calculo aparte (`docs/pronosticos/verificacion/inventario.py`).
+- **Pruebas**: Application 2617, Domain 35, SuperAdmin 418; integracion PG 586; sin cambios de modelo
+  pendientes en los dos motores. Pantallas probadas en la empresa de demostracion (puerto 5294): computador, celular y
+  oscuro. Formato OK.
+- **Limites**: reglas de ejemplo marcadas en pantalla (porcentajes de reserva, "como antes"). Suma todas las bodegas; sin
+  multiplos de empaque ni minimos de compra. Los calculos anteriores hay que repetirlos para llenar el libro.
+- **Siguiente**: validacion del usuario de las olas 1 a 5 (la 5 se da por lista tras un mes de piloto), y ola 6.
+
+## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 4: simulacion a ciegas, sala de calculo y mezcla
+
+- **Agentes**: ECOREX.pronosticos. ADR-0235. Migracion dual aditiva PronosticosMezcla. Sin desplegar.
+- **Pedido (usuario)**: seguir con la ola 4 (casos CU-18 a CU-22).
+- **Hecho**: simulacion a ciegas (esconde los ultimos meses, cada metodo los adivina y al revelar se ve quien acerto),
+  con cortina que se arrastra, grafica por metodo y tabla mes a mes; sala de calculo con carrera de metodos, animacion
+  de como piensa cada uno y aviso flotante en las pantallas de Pronosticos; cada articulo mezcla sus 3 mejores metodos y
+  se puede dejar uno solo.
+- **Verificacion**: los errores coinciden con un calculo aparte (`docs/pronosticos/verificacion/mezcla.py`) y hay pruebas
+  de que ningun metodo recibe el tramo escondido.
+- **Hallazgo por decidir**: en los datos de demostracion (inventados) la mezcla de 3 se equivoca 23,1% y solo "Ano pasado"
+  15,2%: el tercer metodo suele ser malo y dana el promedio. Con "hasta 3, si se equivocan parecido al mejor" baja a 16,1%.
+- **Pruebas**: Application 2599, Domain 35, SuperAdmin 418, integracion PG 584; formato OK. Pantallas probadas en la
+  empresa de demostracion (puerto 5294): computador, celular y oscuro.
+- **Limites**: los calculos anteriores siguen con un solo metodo hasta volver a calcular.
+- **Siguiente**: decidir la regla de la mezcla, validacion del usuario de las olas 1 a 4, y ola 5 (inventarios).
+
+## 2026-12-11 - rama feat/pronosticos - Pronosticos, ola 3: modelos, metodos, calculo y tabla
+
+- **Agentes**: ECOREX.pronosticos. ADR-0234. Migracion dual aditiva PronosticosModelos. Sin desplegar.
+- **Pedido (usuario)**: seguir con la ola 3 (casos CU-10 a CU-17).
+- **Hecho**: pantalla de modelos con una tarjeta por modelo y asistente de cinco pasos; 16 metodos, y cada articulo se
+  queda con el que menos se equivoca; calculo en segundo plano, a mano o programado, con avance y bitacora (si falla,
+  siguen los resultados anteriores y se repite con un boton); tabla con la dinamica de Mantenimientos y Conciliacion
+  DIAN (EcxGrid), detalle por articulo, columnas propias y formulas con condiciones escritas o armadas con listas.
+- **Defecto hallado y corregido**: un mes ya pasado con datos a medias se contaba como caida de ventas. Ya no cuenta y se
+  avisa en la bitacora; en la prueba el error general bajo de 22% a 15%.
+- **Pruebas**: Application 2580, Domain 35, SuperAdmin 418, integracion PG 582; formato OK. 200 articulos con los 16
+  metodos: 2 s. Pantallas probadas en la empresa de demostracion (puerto 5294): computador, celular y oscuro.
+- **Limites**: reglas de ejemplo marcadas en pantalla (colores del semaforo); en el ADR estan las demas. En la tabla
+  falta: renombrar columna, tipo de total por columna, CSV, color y nota por fila, y campos de varias opciones, enlace y
+  lista de Contenedor. La tarjeta del inicio no tiene indicadores propios por modelo.
+- **Siguiente**: validacion del usuario de las olas 1 a 3, y ola 4 (simulacion a ciegas, sala de calculo y mezcla de los
+  tres mejores).
+
+## 2026-12-10 - rama feat/pronosticos - Pronosticos, ola 2: resumenes y calidad de los datos
+
+- **Agentes**: ECOREX.pronosticos. ADR-0233. Migracion dual aditiva AddHistoricoResumenes. Sin desplegar.
+- **Pedido (usuario)**: seguir con la ola 2 (casos CU-06 a CU-09).
+- **Hecho**: resumenes por dia, semana y mes que se rehacen solos despues de cada carga, de todo o de un articulo;
+  aviso de meses en cero que no parecen normales, para que una persona diga si no hubo ventas o estaba agotado;
+  Contenedor de existencias y compras en camino con carga desde archivo, que actualiza por articulo y bodega; aviso de
+  datos viejos (que dato, de cuando es y a cuantos articulos afecta).
+- **Pruebas**: Application 2448, Domain 35, SuperAdmin 418, integracion PG 575; Historico en los dos motores; formato OK.
+  5.000.000 de ventas por motor: armar los resumenes tarda 48 s en PostgreSQL y 7 s en SQL Server; traer cualquiera, 118 ms
+  o menos. Pantallas probadas en la empresa de demostracion (puerto 5294): computador, celular y oscuro.
+- **Limites**: son reglas de ejemplo, marcadas en pantalla, cuando se pregunta por un mes en cero y los 3 dias del dato
+  viejo. Falta probar "Actualizar ahora" de existencias con una conexion real.
+- **Siguiente**: validacion del usuario de las olas 1 y 2, y ola 3 (modelos, metodos, calculo y tabla).
+
+## 2026-12-10 - rama feat/pronosticos - Pronosticos, ola 1: Historicos de gran volumen
+
+- **Agentes**: ECOREX.pronosticos. ADR-0232. Migracion dual aditiva AddHistoricoGranVolumen. Sin desplegar.
+- **Pedido (usuario)**: tablas de varios millones de registros para los pronosticos y que nada se corte sin avisar.
+- **Hecho**: tipo de Contenedor "Historico" (una fila tipada por venta en vez de una por celda); carga por partes de
+  50.000 que se revisa antes de guardar y repite solo la parte que falla; recarga sin duplicar (identidad por factura y
+  linea); corregir un periodo avisando cuantos registros se borrarian; carga diaria con los conectores que ya existen.
+  Los topes de 100.000 (agente) y 200.000 (tabla derivada) ya se avisan. Menu Pronosticos > Historicos.
+- **Defecto hallado y corregido**: el indice unico empezaba por container_id y, sin estadisticas, PostgreSQL leia todo el
+  contenedor por cada fila (10 min 56 s para 120.000 lineas). Ahora empieza por la clave.
+- **Pruebas**: Application 2437, Domain 35, SuperAdmin 418, integracion PG 572, Historico en SQL Server 8; build y formato OK. 5.000.000 de ventas en cada motor, dos veces:
+  PostgreSQL 13 min 8 s y 20 min 15 s; SQL Server 13 min 30 s y 6 min 13 s; la segunda vez, 0 nuevos. Pantalla
+  probada en la empresa de demostracion (puerto 5294, base compartida): carga, recarga, correccion, celular y oscuro.
+- **Limites**: el tope de 12 millones es una regla de ejemplo; falta ver la carga diaria con una conexion real; los
+  resumenes por dia, semana y mes son la ola 2.
+- **Siguiente**: validacion del usuario y ola 2.
+
+## 2026-12-10 - v0.16.471 - Diseno en textos, botones, filas y secciones de los formularios
+
+- **Agentes**: ECOREX.desarrollo. Rama feat/form-estilos-textos-filas (118c6312). Migracion dual aditiva AddFormContainerStyle.
+- **Pedido (usuario)**: los campos tenian opciones de estilo pero los textos y las filas no, y faltaban margenes.
+- **Diagnostico**: Texto y Divisor no tenian panel; las filas y secciones solo tenian un CSS interno sin pantalla; en
+  los botones el panel mostraba opciones que no hacian nada (el estilo solo apuntaba a las cajas de captura).
+- **Hecho**: diseno en Texto, Texto fijo, Divisor, Boton y Boton (imprimir); margenes a los cuatro lados; en filas,
+  columnas, secciones y pestanas: margenes, relleno, separacion, fondo, borde, redondeo, sombra y titulo. MCP incluido.
+- **De paso**: update_container desde el agente apagaba "ocupar el ancho libre"; ya lo conserva.
+- **Pruebas**: Application 2410, SuperAdmin 418, integracion PG 134; build Release y formato OK. Probado en la app local.
+- **CI**: main quedo en verde en v0.16.470 con la matriz dual, la primera vez desde noviembre.
+- **Limites**: no se aplica a la impresion del registro; en celular los margenes laterales se anulan.
 
 ## 2026-12-10 - v0.16.470 - Orden de la cola de publicaciones en empate y CI reparado
 

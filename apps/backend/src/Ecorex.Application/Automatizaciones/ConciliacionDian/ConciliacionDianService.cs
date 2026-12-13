@@ -496,7 +496,7 @@ public sealed class ConciliacionDianService : IConciliacionDianService
 
         if (!simular && _sender is null)
         {
-            return new(0, 0, 0, 0, 0, false, "Envio real no disponible (INewtonEventSender no configurado).");
+            return new(0, 0, 0, 0, 0, false, "Envio real no disponible (proveedor integrador sin configurar).");
         }
 
         foreach (var r in rows)
@@ -615,6 +615,7 @@ public sealed class ConciliacionDianService : IConciliacionDianService
         // Reglas del "cruce estandar" (motor configurable): mismo cruce que hace Cruzar, pero editable y con
         // simulacion. Idempotente por nombre. Sembrarlas deja al tenant demo listo para "Aplicar reglas".
         var nombresRegla = new HashSet<string>(await _db.ConciliacionRules.Select(r => r.Name).ToListAsync(ct), StringComparer.OrdinalIgnoreCase);
+        if (nombresRegla.Contains(ConciliacionRuleSeed.NombreNewtonAnterior)) { nombresRegla.Add(ConciliacionRuleSeed.NombreNewton); }
         var ordenRegla = 0;
         foreach (var (name, kind, json) in ConciliacionRuleSeed.CruceEstandar())
         {

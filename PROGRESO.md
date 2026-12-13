@@ -2,6 +2,16 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-12 - ECOREX.desarrollo: integra feat/conciliador-menu-opciones (316e06ed) como v0.16.484
+
+- **Hecho**: Conciliador DIAN: "Aplicar reglas" primero completa los datos del proveedor integrador desde el XML guardado
+  (BackfillNewtonDesdeBlobAsync, idempotente; si falla avisa y sigue) y luego simula las reglas; se quita "Rellenar NEWTON".
+  Textos visibles NEWTON -> "proveedor integrador" (no cambian enums, tablas, ids de fuente ni NEWTON_XML/PDF). La regla
+  estandar se siembra como "Proveedor integrador: plataforma (estandar)" sin duplicar la anterior "Newton: ...". Sin migracion.
+- **Pruebas**: en la rama build OK, Application 2711, SuperAdmin 418, probado en local; tras el merge build + integracion PG
+  de conciliacion.
+- **Siguiente**: deploy (482+483+484) solo con OK del usuario.
+
 ## 2026-12-12 - ECOREX.desarrollo: integra feat/conciliador-menu-opciones (95df4f46) como v0.16.483
 
 - **Hecho**: barra del documento CCD del Conciliador DIAN con "Configuracion" + boton "Opciones" (menu: Traer datos,

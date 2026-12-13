@@ -56,8 +56,8 @@ public static class ConciliacionFilter
         new("retefuente", "Retefuente", FilterFieldType.Number),
         new("retica", "ReteICA", FilterFieldType.Number),
         new("estado_radian", "Estado RADIAN", FilterFieldType.Estado),
-        new("presencia", "Presencia DIAN/Newton", FilterFieldType.Presencia),
-        new("plataforma", "En Newton (plataforma)", FilterFieldType.Bool),
+        new("presencia", "Presencia DIAN / proveedor integrador", FilterFieldType.Presencia),
+        new("plataforma", "En el proveedor integrador (plataforma)", FilterFieldType.Bool),
         new("archivos", "Tiene archivos", FilterFieldType.Bool),
         new("aprobada", "Factura aprobada", FilterFieldType.Bool),
         new("rechazado", "Documento rechazado", FilterFieldType.Bool),
@@ -106,9 +106,9 @@ public static class ConciliacionFilter
         },
         FilterFieldType.Presencia => new (string, string)[]
         {
-            ("solo_dian", "solo en DIAN (no en Newton)"),
-            ("ambos", "en DIAN y en Newton"),
-            ("solo_newton", "solo en Newton (no en DIAN)"),
+            ("solo_dian", "solo en DIAN (no en el proveedor integrador)"),
+            ("ambos", "en DIAN y en el proveedor integrador"),
+            ("solo_newton", "solo en el proveedor integrador (no en DIAN)"),
         },
         _ => Array.Empty<(string, string)>(),
     };

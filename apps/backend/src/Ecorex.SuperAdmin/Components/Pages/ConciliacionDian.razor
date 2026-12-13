@@ -407,7 +407,7 @@ else
                                     }
                                     @if (_cufesConArchivos.Contains(r.Cufe))
                                     {
-                                        <button class="cd-files-btn" title="Ver documentos de la factura (DIAN / NEWTON)" @onclick="() => OpenFilesAsync(r)" @onclick:stopPropagation="true">
+                                        <button class="cd-files-btn" title="Ver documentos de la factura (DIAN / proveedor integrador)" @onclick="() => OpenFilesAsync(r)" @onclick:stopPropagation="true">
                                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a5 5 0 0 1-7.07-7.07l9.19-9.19a3 3 0 0 1 4.24 4.24l-9.2 9.19a1 1 0 0 1-1.41-1.41l8.49-8.49"/></svg>
                                         </button>
                                     }
@@ -424,7 +424,7 @@ else
                                                 <text>@r.NombreProveedor</text>
                                                 if (r.Presencia == PresenciaConciliacionDian.SoloNewton)
                                                 {
-                                                    <span class="cd-newton-chip" title="Solo en NEWTON: este documento esta en el proveedor tecnologico pero NO se descargo de la DIAN en el periodo">NEWTON</span>
+                                                    <span class="cd-newton-chip" title="Solo en el proveedor integrador: este documento esta en el proveedor integrador pero NO se descargo de la DIAN en el periodo">INTEGRADOR</span>
                                                 }
                                                 break;
                                             case "nit": <text>@r.NitProveedor</text> break;
@@ -487,7 +487,7 @@ else
                                             case "usuario":
                                                 if (r.Origen == OrigenRenglonConciliacionDian.Newton)
                                                 {
-                                                    <span class="cd-newton-only" title="Documento solo en NEWTON (no esta en la DIAN): no genera tarea hasta que aparezca en la DIAN">Solo NEWTON</span>
+                                                    <span class="cd-newton-only" title="Documento solo en el proveedor integrador (no esta en la DIAN): no genera tarea hasta que aparezca en la DIAN">Solo integrador</span>
                                                     break;
                                                 }
                                                 var tieneTarea = _tareaDeRenglon.TryGetValue(r.Id, out var tnum);
@@ -726,11 +726,11 @@ else
     {
         <div class="cd-confirm-backdrop" @onclick="CancelarEnvio"></div>
         <div class="cd-confirm" @onclick:stopPropagation="true">
-            <div class="cd-confirm-head">Radicar eventos en NEWTON</div>
+            <div class="cd-confirm-head">Radicar eventos en el proveedor integrador</div>
             <div class="cd-confirm-body">
                 <p class="cd-confirm-warn">⚠️ Esto radica eventos RADIAN ante la DIAN. <strong>Es irreversible.</strong></p>
                 <p>Se enviaran <strong>@prev.EventosEnviados evento(s)</strong> en <strong>@prev.FacturasElegibles factura(s)</strong> aprobada(s) con plataforma (secuencia ACUSE &rarr; RECIBO &rarr; ACEPTACION, solo los que falten).</p>
-                @if (prev.SinEventId > 0) { <p class="cd-muted">@prev.SinEventId sin EventId de NEWTON se omiten (corre la ingesta).</p> }
+                @if (prev.SinEventId > 0) { <p class="cd-muted">@prev.SinEventId sin EventId del proveedor integrador se omiten (corre la ingesta).</p> }
             </div>
             <div class="cd-confirm-acts">
                 <button class="btn btn-outline-secondary btn-sm" @onclick="CancelarEnvio" disabled="@_busy">Cancelar</button>
@@ -964,6 +964,10 @@ else
         <div class="cd-confirm" style="max-width:760px;" @onclick:stopPropagation="true">
             <div class="cd-confirm-head">@(rr.Simulado ? "Aplicar reglas · simulacion" : "Reglas aplicadas")</div>
             <div class="cd-confirm-body">
+                @if (!string.IsNullOrWhiteSpace(_integradorPrep))
+                {
+                    <p class="cd-muted" style="margin:0 0 8px;">@_integradorPrep</p>
+                }
                 @if (rr.Error is { } err)
                 {
                     <div class="cd-confirm-warn">@err</div>
@@ -1165,7 +1169,7 @@ else
                 <div class="cd-rules-tb">
                     <button class="cd-fb-add" @onclick="AddLookupAsync">+ Busqueda (VLOOKUP)</button>
                     <button class="cd-fb-add" @onclick="AddConditionAsync">+ Condicion (SI)</button>
-                    <button class="cd-fb-add" @onclick="AgregarCruceEstandarAsync" title="Inserta el cruce estandar (ERP -> N° factura SISTEMA, Newton -> plataforma, auto-aprobar). Reemplaza al antiguo boton Cruzar; editable y con simulacion.">+ Cruce estandar (ERP + Newton)</button>
+                    <button class="cd-fb-add" @onclick="AgregarCruceEstandarAsync" title="Inserta el cruce estandar (ERP -> N° factura SISTEMA, proveedor integrador -> plataforma, auto-aprobar). Reemplaza al antiguo boton Cruzar; editable y con simulacion.">+ Cruce estandar (ERP + proveedor integrador)</button>
                 </div>
                 @if (_ruleList.Count == 0)
                 {
@@ -2625,7 +2629,7 @@ else
     {
         if (_creandoTarea) { return; }
         var r = _renglones.FirstOrDefault(x => x.Id == rowArg.Id) ?? rowArg;
-        if (r.Origen == OrigenRenglonConciliacionDian.Newton) { _msg = "Documento solo en NEWTON (no esta en la DIAN): no genera tarea."; return; }
+        if (r.Origen == OrigenRenglonConciliacionDian.Newton) { _msg = "Documento solo en el proveedor integrador (no esta en la DIAN): no genera tarea."; return; }
         if (_salidasRun.Count == 0) { _msg = "Configura primero una salida (concepto) en «Configuracion»."; return; }
         if (r.AssignedTenantUserId is null) { _msg = "Asigna primero un usuario a la factura antes de crear la tarea."; return; }
         if (_tareaDeRenglon.ContainsKey(r.Id)) { return; }   // ya tiene tarea
@@ -4217,21 +4221,39 @@ else
         finally { _busy = false; _extRunBusy = false; }
     }
 
-    // Backfill del historico NEWTON: rellena fecha/NIT/totales re-parseando el XML ya guardado en el blob
-    // (sin re-descargar), para que esas filas participen de la comparacion DIAN/NEWTON por periodo.
-    private async Task RellenarNewtonAsync()
+    // "Aplicar reglas" (une el antiguo "Rellenar NEWTON"): 1) completa fecha/NIT/totales de los documentos del
+    // proveedor integrador ya guardados (re-parsea el XML del gestor, sin re-descargar; idempotente, solo filas sin
+    // NIT) para que entren al cruce con datos al dia; 2) corre las reglas en SIMULACION (nada cambia hasta confirmar).
+    private string? _integradorPrep;
+
+    private async Task AplicarReglasConIntegradorAsync()
     {
-        if (Tenant.TenantId is not Guid tid) { _msg = "No se pudo resolver el tenant."; return; }
-        _busy = true; _msg = null;
+        if (_selectedDocId == Guid.Empty) { return; }
+        _busy = true; _msg = null; _integradorPrep = null;
         try
         {
-            var (enr, sin, tot) = await BrowserRun.BackfillNewtonDesdeBlobAsync(tid);
-            _msg = tot == 0
-                ? "NEWTON: no hay filas pendientes de rellenar."
-                : $"NEWTON rellenadas: {enr} de {tot} pendientes (con XML en el gestor); {sin} sin archivo.";
-            await ReloadAsync();
+            if (Tenant.TenantId is Guid tid)
+            {
+                try
+                {
+                    var (enr, sin, tot) = await BrowserRun.BackfillNewtonDesdeBlobAsync(tid);
+                    if (tot > 0)
+                    {
+                        _integradorPrep = $"Proveedor integrador: se completaron los datos de {enr} de {tot} documento(s) pendiente(s)"
+                            + (sin > 0 ? $"; {sin} sin archivo guardado." : ".");
+                    }
+                    if (enr > 0) { await ReloadAsync(); }
+                }
+                catch (Exception ex)
+                {
+                    // No bloquea las reglas: se cruza con lo que ya hay y se avisa.
+                    _integradorPrep = "No se pudieron completar los datos del proveedor integrador: " + ex.Message;
+                }
+            }
+            _reglasResult = await Reglas.AplicarReglasAsync(_selectedDocId, null, simular: true);
+            _reglasOpen = true;
         }
-        catch (Exception ex) { _msg = "Error al rellenar NEWTON: " + ex.Message; }
+        catch (Exception ex) { _msg = "Error al simular reglas: " + ex.Message; }
         finally { _busy = false; }
     }
 
@@ -4257,14 +4279,6 @@ else
     private bool _reglasOpen;
     private ConciliacionReglasResult? _reglasResult;
 
-    private async Task AplicarReglasDryRunAsync()
-    {
-        if (_selectedDocId == Guid.Empty) { return; }
-        _busy = true; _msg = null;
-        try { _reglasResult = await Reglas.AplicarReglasAsync(_selectedDocId, null, simular: true); _reglasOpen = true; }
-        catch (Exception ex) { _msg = "Error al simular reglas: " + ex.Message; }
-        finally { _busy = false; }
-    }
 
     private async Task AplicarReglasConfirmarAsync()
     {
@@ -4425,7 +4439,7 @@ else
     private static string RadicacionMsg(ConciliacionRadicacionResult r, string prefijo) =>
         $"{prefijo}: {r.EventosEnviados} evento(s) en {r.FacturasElegibles} factura(s) aprobada(s) con plataforma"
         + (r.SinPlataforma > 0 ? $"; {r.SinPlataforma} sin plataforma (omitidas)" : "")
-        + (r.SinEventId > 0 ? $"; {r.SinEventId} sin EventId de NEWTON (corre la ingesta)" : "")
+        + (r.SinEventId > 0 ? $"; {r.SinEventId} sin EventId del proveedor integrador (corre la ingesta)" : "")
         + (r.Fallidos > 0 ? $"; {r.Fallidos} con error" : "") + ".";
 
     private async Task SimularEventosAsync()
@@ -4558,7 +4572,7 @@ else
         try
         {
             var r = await Svc.RadicarEventosAsync(_selectedDocId, Array.Empty<Guid>(), simular: false);
-            _msg = r.Error is not null ? $"No se pudo radicar: {r.Error}" : RadicacionMsg(r, "Radicado en NEWTON");
+            _msg = r.Error is not null ? $"No se pudo radicar: {r.Error}" : RadicacionMsg(r, "Radicado en el proveedor integrador");
             await ReloadAsync();
         }
         finally { _busy = false; _envioPreview = null; }
@@ -4599,7 +4613,7 @@ else
     private static string TagArchivo(string? ref2) => ref2 switch
     {
         "DIAN_PDF" => "DIAN PDF", "DIAN_XML" => "DIAN XML",
-        "NEWTON_PDF" => "NEWTON PDF", "NEWTON_XML" => "NEWTON XML",
+        "NEWTON_PDF" => "INTEGRADOR PDF", "NEWTON_XML" => "INTEGRADOR XML",
         _ => ref2 ?? "archivo",
     };
     private static string TagClass(string? ref2) => (ref2 ?? "").StartsWith("NEWTON") ? "nw" : "dn";
@@ -4672,14 +4686,11 @@ else
         new("Traer datos", "Importar del bot",
             "Corre los flujos de extraccion configurados (si hay) y trae del bot DIAN las facturas del periodo que falten.",
             ImportarAsync),
-        new("Traer datos", "Rellenar NEWTON",
-            "Completa fecha y datos de las filas NEWTON historicas leyendo de nuevo el XML ya guardado, sin descargar. "
-            + "Sirve para que el historico entre en la comparacion DIAN / NEWTON del periodo.",
-            RellenarNewtonAsync),
         new("Conciliar", "Aplicar reglas",
-            "Corre las reglas configuradas (busquedas y condiciones, incluido el cruce ERP / Newton) sobre este documento. "
-            + "Primero muestra una simulacion; nada cambia hasta que confirmas.",
-            AplicarReglasDryRunAsync),
+            "Primero completa los datos (fecha, NIT y totales) de los documentos del proveedor integrador ya guardados, "
+            + "sin descargar nada. Luego corre las reglas configuradas sobre este documento: cruce con el ERP, cruce con el "
+            + "proveedor integrador y auto-aprobar. Muestra una simulacion; nada cambia hasta que confirmas.",
+            AplicarReglasConIntegradorAsync),
         new("Conciliar", "\U0001F916 Analizar con IA",
             "El asistente de IA revisa las facturas pendientes con las reglas por proveedor y PROPONE a que salida y usuario "
             + "va cada una. Tu confirmas antes de crear las tareas.",
@@ -4689,10 +4700,10 @@ else
             + "tienen el dato 'documento' y archivos. Primero pide confirmacion.",
             EjecutarIntegracionDryRunAsync),
         new("Eventos RADIAN", "Simular eventos",
-            "Simulacion: calcula que eventos RADIAN se enviarian a NEWTON, sin radicar nada.",
+            "Simulacion: calcula que eventos RADIAN se enviarian al proveedor integrador, sin radicar nada.",
             SimularEventosAsync),
-        new("Eventos RADIAN", "Enviar a Newton",
-            "Radica los eventos RADIAN en NEWTON. Es IRREVERSIBLE: primero muestra cuantos se enviarian y pide confirmacion.",
+        new("Eventos RADIAN", "Enviar al proveedor integrador",
+            "Radica los eventos RADIAN en el proveedor integrador. Es IRREVERSIBLE: primero muestra cuantos se enviarian y pide confirmacion.",
             PrepararEnvioAsync, Peligro: true),
     };
 

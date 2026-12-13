@@ -205,7 +205,7 @@
 .cd-grid th.cd-th { cursor: grab; user-select: none; }
 .cd-grid th.cd-th:active { cursor: grabbing; }
 .cd-grid th.cd-th.cd-th-over { box-shadow: inset 2px 0 0 var(--brand, #4f46e5); }
-.cd-th-lbl { cursor: pointer; }
+.cd-th-lbl { cursor: pointer; display: inline-block; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
 .cd-th-caret { opacity: .5; margin-left: 4px; font-size: 11px; line-height: 1; border: 0; background: transparent; color: var(--ink-3, #9ca3af); cursor: pointer; padding: 0 2px; }
 .cd-grid th.cd-th:hover .cd-th-caret { opacity: 1; }
 .cd-th-caret:hover { color: var(--brand, #4f46e5); }
@@ -636,3 +636,8 @@
 @media (max-width: 720px) {
     .cd-tip-side::after { right: auto; left: 0; top: calc(100% + 6px); transform: none; width: 230px; }
 }
+
+/* Editores dentro de la grilla: siguen el ancho de la columna (antes 120/110 px fijos impedian angostarla). */
+.cd-grid .cd-oc { width: 100%; min-width: 0; }
+.cd-grid .cd-dyn-lkbtn { width: 100%; min-width: 0; max-width: 100%; }
+.cd-grid .cd-dyn { width: 100%; min-width: 0; max-width: 100%; }

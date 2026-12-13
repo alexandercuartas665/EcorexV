@@ -458,6 +458,12 @@
                                     <label class="xd-check"><input type="checkbox" @bind="_nwReflejarEventos" /> Reflejar eventos RADIAN (Ev.30/32/33/31/34) del listado de NEWTON sobre el renglon por CUFE (solo marca Si)</label>
                                     <label class="xd-check"><input type="checkbox" @bind="_nwSubirBlob" /> Subir los xml/pdf al blob por CUFE (para verlos desde el modulo de conciliacion)</label>
                                 }
+                                else if (_sKind == ScrapeStepKind.AplicarReglasConciliacion)
+                                {
+                                    <div class="xd-help">Aplica las <b>reglas del Conciliador DIAN</b> (cruce con el ERP, cruce con el proveedor integrador, auto-aprobar y las demas configuradas) sobre las facturas pendientes de <b>todos los documentos CCD abiertos</b>, para que lleguen al usuario ya cruzadas. Es lo mismo que el boton "Aplicar reglas" del conciliador, pero <b>escribe de verdad</b> (no hay quien confirme). Ponlo al final del flujo, despues de la ingesta del integrador y de "Procesar archivos". No toca las facturas aprobadas a mano ni las que ya salieron de "Por conciliar".</div>
+                                    <label class="xd-check"><input type="checkbox" @bind="_arCompletarIntegrador" /> Completar primero los datos del proveedor integrador ya guardados (fecha, NIT, totales; sin descargar)</label>
+                                    <label class="xd-check"><input type="checkbox" @bind="_arSoloSimular" /> Solo simular: anota en la bitacora lo que cambiaria, sin escribir nada</label>
+                                }
                                 else if (_sKind == ScrapeStepKind.CerrarNavegador)
                                 {
                                     <div class="xd-help">Cierra el navegador: el agente cierra la ventana viva (WebView2) que el flujo mantiene abierta para conservar el login y la saca de su cache. No navega ni inyecta y no lleva configuracion. Util como ULTIMO paso del flujo para no dejar la ventana abierta.</div>
@@ -619,7 +625,7 @@
                                     }
                                 }
 
-                                @if (_sKind != ScrapeStepKind.LeerCorreoOtp && _sKind != ScrapeStepKind.IngestaNewton && _sKind != ScrapeStepKind.CerrarNavegador && _sKind != ScrapeStepKind.CrearActividad && _sKind != ScrapeStepKind.Notificar)
+                                @if (_sKind != ScrapeStepKind.LeerCorreoOtp && _sKind != ScrapeStepKind.IngestaNewton && _sKind != ScrapeStepKind.CerrarNavegador && _sKind != ScrapeStepKind.CrearActividad && _sKind != ScrapeStepKind.Notificar && _sKind != ScrapeStepKind.AplicarReglasConciliacion)
                                 {
                                     <div class="xd-prop">
                                         <label>Guardar salida como (motor: variable del flujo)</label>
@@ -705,7 +711,7 @@
                                         <div class="xd-help">Normalmente automatico: si el servidor NO ve la carpeta (prod Linux + agente Windows) lee los ZIP a traves del agente. Marca esto para PROBAR en dev con una sola maquina (app y agente en la misma PC). Requiere capacidad <code>Archivos</code> habilitada en la colmena y la carpeta en la allow-list (con prefijo <code>rw:</code> para poder limpiar).</div></div>
                                 }
 
-                                @if (_sKind != ScrapeStepKind.Ai && _sKind != ScrapeStepKind.LeerCorreoOtp && _sKind != ScrapeStepKind.IngestaNewton && _sKind != ScrapeStepKind.CerrarNavegador && _sKind != ScrapeStepKind.CrearActividad && _sKind != ScrapeStepKind.Notificar)
+                                @if (_sKind != ScrapeStepKind.Ai && _sKind != ScrapeStepKind.LeerCorreoOtp && _sKind != ScrapeStepKind.IngestaNewton && _sKind != ScrapeStepKind.CerrarNavegador && _sKind != ScrapeStepKind.CrearActividad && _sKind != ScrapeStepKind.Notificar && _sKind != ScrapeStepKind.AplicarReglasConciliacion)
                                 {
                                     <div class="xd-prop">
                                         <label>Tope de segundos (opcional)</label>
@@ -1376,6 +1382,10 @@
     private bool _nwMarcarPlataforma = true;
     private bool _nwReflejarEventos = true;
     private bool _nwSubirBlob = true;
+    // Paso "Aplicar reglas de conciliacion" (mismo shape que AplicarReglasStepConfig del runtime).
+    private bool _arCompletarIntegrador = true;
+    private bool _arSoloSimular;
+    private sealed record AplicarReglasStepUi(bool CompletarIntegrador = true, bool SoloSimular = false);
 
     // Paso "Procesar archivos descargados" (ProcesarArchivos): su config va serializada en MappingJson.
     // _paCfg guarda la config COMPLETA cargada (para no perder las claves que la UI no muestra, p.ej. patron
@@ -2348,6 +2358,19 @@
             catch { /* json viejo/otra cosa: se deja el default */ }
         }
 
+        // Paso "Aplicar reglas de conciliacion": config opcional en MappingJson.
+        _arCompletarIntegrador = true; _arSoloSimular = false;
+        if (s?.Kind == ScrapeStepKind.AplicarReglasConciliacion && !string.IsNullOrWhiteSpace(s.MappingJson))
+        {
+            try
+            {
+                var ar = System.Text.Json.JsonSerializer.Deserialize<AplicarReglasStepUi>(s.MappingJson!,
+                    new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                if (ar is not null) { _arCompletarIntegrador = ar.CompletarIntegrador; _arSoloSimular = ar.SoloSimular; }
+            }
+            catch { /* defaults */ }
+        }
+
         // Paso "Ingesta NEWTON": su config vive en MappingJson.
         _nwUrlVar = "NEWTON_URL"; _nwTokenVar = "NEWTON_TOKEN"; _nwCarpetaVar = "RutaDescargaNewton";
         _nwDiasAtras = 45; _nwBajarXml = true; _nwBajarPdf = true; _nwMax = 0; _nwSoloNuevos = true; _nwMarcarPlataforma = true; _nwReflejarEventos = true; _nwSubirBlob = true;
@@ -2427,7 +2450,10 @@
         _busy = true;
         try
         {
-            var order = _editingStepId is null ? _selected.Steps.Count : _selected.Steps.First(x => x.Id == _editingStepId).Order;
+            // Paso nuevo: al FINAL (max + 1). Con Count quedaba primero en flujos con orden heredado (1000, 1011, ...).
+            var order = _editingStepId is null
+                ? (_selected.Steps.Count == 0 ? 0 : _selected.Steps.Max(x => x.Order) + 1)
+                : _selected.Steps.First(x => x.Id == _editingStepId).Order;
             var toolJson = string.IsNullOrWhiteSpace(_sToolAllow) ? null
                 : System.Text.Json.JsonSerializer.Serialize(_sToolAllow.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
             // Los pasos "Leer token de correo" y "Ingesta NEWTON" guardan su config en MappingJson.
@@ -2453,6 +2479,8 @@
                 ? BuildCaMappingJson()
                 : _sKind == ScrapeStepKind.Notificar
                 ? BuildNtMappingJson()
+                : _sKind == ScrapeStepKind.AplicarReglasConciliacion
+                ? System.Text.Json.JsonSerializer.Serialize(new AplicarReglasStepUi(_arCompletarIntegrador, _arSoloSimular))
                 : NullIfBlank(_sMappingJson);
             if ((_sKind is ScrapeStepKind.CrearActividad or ScrapeStepKind.Notificar) && mappingJson is null) { return; } // _stepError ya explica
             var req = new SaveScrapeStepRequest(
@@ -2658,6 +2686,7 @@
         ScrapeStepKind.CerrarNavegador => "Cerrar navegador",
         ScrapeStepKind.CrearActividad => "Crear actividad (tarea + formulario)",
         ScrapeStepKind.Notificar => "Notificar (aviso de la tarea por canal)",
+        ScrapeStepKind.AplicarReglasConciliacion => "Aplicar reglas de conciliacion",
         _ => k.ToString()
     };
 
@@ -2681,6 +2710,7 @@
         ScrapeStepKind.CerrarNavegador => "wait",
         ScrapeStepKind.CrearActividad => "extract",
         ScrapeStepKind.Notificar => "wait",
+        ScrapeStepKind.AplicarReglasConciliacion => "extract",
         ScrapeStepKind.Ai => "ai",
         _ when IsExtractKind(k) => "extract",
         _ => "script"
@@ -2700,6 +2730,9 @@
         ScrapeStepKind.CerrarNavegador => "Cierra la ventana viva del navegador (WebView2) y la saca de la cache del agente.",
         ScrapeStepKind.CrearActividad => "Crea UNA tarea por registro con su formulario diligenciado (cabecera + items), sin duplicar.",
         ScrapeStepKind.Notificar => "Avisa por el canal elegido (campana, correo, WhatsApp, grupo, Telegram) que la tarea del registro esta creada.",
+        ScrapeStepKind.AplicarReglasConciliacion => (s.MappingJson ?? "").Replace(" ", "").Contains("\"SoloSimular\":true", StringComparison.OrdinalIgnoreCase)
+            ? "SOLO SIMULA las reglas del Conciliador DIAN sobre los pendientes de los CCD abiertos (anota en la bitacora, no escribe)."
+            : "Aplica las reglas del Conciliador DIAN a las facturas pendientes de los CCD abiertos (de verdad, sin simulacion).",
         _ when IsExtractKind(s.Kind) => "Inyecta JS que devuelve filas y las ingiere en la tabla destino.",
         _ => "Inyecta/ejecuta JavaScript (firmado por el servidor)."
     };

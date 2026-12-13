@@ -347,7 +347,7 @@ else
                             @ondragstart="() => _dragCol = c.Key"
                             @ondragover:preventDefault="true"
                             @ondrop="() => OnDropCol(c.Key)">
-                            <span class="cd-th-lbl" title="@ColTooltip(c)" @onclick="() => QuickSort(c.Key)">@LabelOf(c)@arrow</span>
+                            <span class="cd-th-lbl" title="@ColTooltip(c)" style="@(_widths.TryGetValue(c.Key, out var lw) ? $"max-width:{Math.Max(16, lw - 44)}px" : "")" @onclick="() => QuickSort(c.Key)">@LabelOf(c)@arrow</span>
                             <button class="cd-th-caret" @onclick="e => OpenColMenu(c, e)" @onclick:stopPropagation="true" title="Opciones de la columna">▾</button>
                             <span class="cd-rz" title="Arrastra para ajustar el ancho (doble clic: auto)"></span>
                         </th>

@@ -2,6 +2,18 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-12 - ECOREX.desarrollo: Geografia sugiere ciudades de otros paises (ADR-0243, pedido de formularios_sol) v0.16.485
+
+- **Hecho**: Ciudad gana Pais (migracion dual CiudadPaisMundo, default Colombia, indice (Pais, Nombre)). CSV embebido
+  ciudades-mundo.csv desde GeoNames cities15000 (CC BY 4.0): hasta 300 ciudades por pais de GeoPaises.Todos (las mas
+  pobladas, siempre la capital), 4502 filas, nombres asciiname. EnsureCiudadesAsync lo siembra idempotente por (Pais,
+  Nombre). ICiudadCatalogService.ListCiudadesPorPaisAsync (contexto efimero) alimenta el datalist del campo Geografia
+  fuera de Colombia (sigue el texto libre; "Otro" sin sugerencias). Los metodos del Directorio quedan solo Colombia.
+- **Pruebas**: build OK; has-pending-model-changes PG y SQL sin cambios; integracion PG CiudadCatalog 3/3 (nueva
+  CiudadCatalogPaisTests: por pais, termino, Directorio aislado, CSV valido); vista previa 5234 con campo de prueba
+  temporal (revertido): Mexico 300 sugerencias con borrador rehidratado, EE.UU. 300, Uruguay 31, Otro 0, Colombia/Valle 13 con Cali.
+- **Siguiente**: deploy con OK del usuario (lleva migracion: backup previo); formularios_sol valida en FRM-LEAD-WEB.
+
 ## 2026-12-12 - ECOREX.desarrollo: integra feat/conciliador-menu-opciones (316e06ed) como v0.16.484
 
 - **Hecho**: Conciliador DIAN: "Aplicar reglas" primero completa los datos del proveedor integrador desde el XML guardado

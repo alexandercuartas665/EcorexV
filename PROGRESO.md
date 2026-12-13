@@ -2,6 +2,18 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-12 - ECOREX.desarrollo: control Geografia con pais seleccionable (pedido de formularios_sol / SOLDARCO) v0.16.482
+
+- **Hecho**: GeografiaField.razor: Pais desde GeoPaises.Todos (Colombia por defecto). Colombia: Departamento DANE +
+  Ciudad con autocompletado (input + datalist de municipios) que deja escribir a mano; otro pais: sin Departamento
+  y Ciudad en texto libre, sin consultar el catalogo DANE. Mismo payload {pais, departamento, ciudad}; valores viejos
+  se leen como Colombia. Se conserva el guard de re-entrancia de v0.16.454. Efecto: todo campo Geografia hereda el
+  pais seleccionable. Sin migracion ni config.
+- **Pruebas**: build OK; vista previa 5234 con un campo de prueba temporal (revertido): cascada Colombia, 23
+  sugerencias de Antioquia, 'bello' se normaliza a 'Bello', texto libre fuera de lista, cambio a Mexico oculta
+  departamento (2 columnas), borrador Mexico/Guadalajara se rehidrata; 0 errores en logs.
+- **Siguiente**: deploy con OK del usuario; formularios_sol valida en FRM-LEAD-WEB.
+
 ## 2026-12-12 - ECOREX.desarrollo: integra feat/planificar-subtab-matriz (ECOREX.compras) como v0.16.481
 
 - **Hecho**: merge de 0d909448 (3 commits, solo UI en Ecorex.SuperAdmin). Modal Planificar > Cotizacion con

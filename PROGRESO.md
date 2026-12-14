@@ -2,6 +2,16 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-14 - ECOREX.desarrollo: integra feat/conciliador-menu-opciones (cc19852b) como v0.16.488
+
+- **Hecho**: Extraccion de datos > flujo > Historial de corridas con filtro por fecha. Nuevo
+  IScrapeFlowService.ListRunsBetweenAsync(flowId, desdeUtc, hastaUtc, take=500): con fecha trae todas las corridas de
+  ese dia (hora local del servidor, la de la columna "Cuando"); "Quitar fecha" vuelve a las ultimas 10. KPI sin
+  cambio. Sin migracion.
+- **Pruebas**: en la rama build + format; BD copia: 13/11 muestra sus 77 corridas, dia vacio lo indica, quitar fecha
+  vuelve a 10. Tras el merge: build de la solucion y SuperAdmin.Tests.
+- **Siguiente**: deploy con OK del usuario (no domingo 01-13h).
+
 ## 2026-12-14 - directorio: el Cargo de una organizacion se veia vacio (Directorio Modular)
 
 - **Reporte**: "cuando se registra un contacto el cargo no se esta guardando" (SOLDARCO, Modular).

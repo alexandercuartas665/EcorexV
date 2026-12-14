@@ -2,6 +2,16 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-14 - ECOREX.desarrollo: integra feat/conciliador-menu-opciones (b68e6af7) como v0.16.493
+
+- **Hecho**: Autorizacion facturas compras DIAN (/autorizacion-compras-dian): boton "Ordenar" con orden en cascada
+  de las fichas (Proveedor, Fecha, NIT, Factura, Total; asc/desc por nivel); "Solo mis documentos" arranca sin marcar
+  y se recuerda por usuario. Orden y casilla en UserTablePreference (clave "autorizacion-compras-dian"); un JSON viejo
+  sigue leyendo. Sin migracion.
+- **Pruebas**: en la rama SuperAdmin 425 (4 nuevas, AutorizacionFichasOrdenTests) y prueba en BD copia (persiste al
+  recargar). Tras el merge: build de la solucion + SuperAdmin.
+- **Siguiente**: deploy con OK del usuario (no domingo 01-13h).
+
 ## 2026-12-14 - ECOREX.desarrollo: integra feat/conciliador-menu-opciones (84b43e6f) como v0.16.492
 
 - **Hecho**: Conciliador DIAN, lista del Contenedor que depende de la fila. En "Campos de la tabla" (columna fija OC /

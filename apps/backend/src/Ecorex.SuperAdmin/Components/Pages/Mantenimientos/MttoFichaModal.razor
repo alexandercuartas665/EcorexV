@@ -431,6 +431,10 @@
                                     <button class="mt-btn mt-btn-primary mt-btn-sm" @onclick="() => AbrirProgramar(null)">@MttoSvg.I("plus")Programar mantenimiento</button>
                                 }
                             </div>
+                            @if (e.Estado == MttoEquipoEstado.FueraDeServicio && _progs.Any(x => x.Activa))
+                            {
+                                <div class="note" style="margin-bottom:12px;background:var(--t-amber-bg);color:var(--t-amber);border-color:transparent;">@MttoSvg.I("alert")<span>El equipo est&aacute; <b>Fuera de servicio</b>: sus programaciones no crean actividades ni salen en el planeador hasta que vuelva a operar. &laquo;Lanzar ahora&raquo; s&iacute; funciona si la necesita.</span></div>
+                            }
                             @if (_progs.Count == 0)
                             {
                                 <div class="note">@MttoSvg.I("calendar")<span>Este equipo no tiene programaciones. Programa un preventivo para que la actividad caiga sola en el tablero de mantenimientos.</span></div>
@@ -473,11 +477,18 @@
                                                 <label class="mt-switch" title="@(pp.Activa ? "Activa (clic para pausar)" : "Pausada (clic para activar)")"><input type="checkbox" checked="@pp.Activa" @onchange="() => ActivarProgAsync(pp)" disabled="@_busy" /><span></span></label>
                                                 <button class="mini-btn" title="@("Lanzar ahora: crear ya la actividad en el tablero")" @onclick="() => LanzarProgAsync(pp)" disabled="@_busy">@MttoSvg.I("play")</button>
                                                 <button class="mini-btn" title="Editar" @onclick="() => AbrirProgramar(pp)" disabled="@_busy">@MttoSvg.I("edit")</button>
-                                                <button class="mini-btn" title="@("Eliminar la programaci\u00f3n")" @onclick="() => EliminarProgAsync(pp)" disabled="@_busy">@MttoSvg.I("trash")</button>
+                                                <button class="mini-btn" title="@("Eliminar la programaci\u00f3n")" @onclick="() => _confirmProg = pp.Id" disabled="@_busy">@MttoSvg.I("trash")</button>
                                             </div>
                                         }
                                     </div>
                                 </div>
+                                @if (_confirmProg == pp.Id)
+                                {
+                                    <div class="note" style="margin:-4px 0 10px;align-items:center;">@MttoSvg.I("trash")<span style="flex:1;">&iquest;Eliminar &laquo;@pp.Nombre&raquo;? Las actividades ya creadas siguen en el tablero. Si solo debe detenerse un tiempo, mejor p&aacute;usela.</span>
+                                        <button class="mt-btn mt-btn-sm mt-btn-danger" @onclick="() => EliminarProgAsync(pp)" disabled="@_busy">S&iacute;, eliminar</button>
+                                        <button class="mt-btn mt-btn-sm" @onclick="() => _confirmProg = null">No</button>
+                                    </div>
+                                }
                             }
 
                             <div style="display:flex;align-items:center;gap:8px;margin:18px 0 10px;">
@@ -739,6 +750,7 @@
     private string _illSel = "motor";
     private string _tonoSel = "blue";
     private bool _confirmDel;
+    private Guid? _confirmProg;
     private int _drawKey;
     private string? _error;
     private DatosEdit? _de;
@@ -795,6 +807,7 @@
         _edit = false;
         _iv = null;
         _confirmDel = false;
+        _confirmProg = null;
         await CargarAsync();
     }
 
@@ -1208,9 +1221,10 @@
         _busy = true;
         try
         {
+            _confirmProg = null;
             var r = await Runner.Prog(s => s.EliminarAsync(p.Id));
-            if (!r.Ok) { _error = r.Error; }
             await CargarProgAsync();
+            if (!r.Ok) { _error = r.Error; return; }
             await OnChanged.InvokeAsync();
             await OnToast.InvokeAsync("Programaci\u00f3n " + p.Nombre + " eliminada.");
         }

@@ -532,7 +532,7 @@
   <div class="card" style="margin-top:14px"><h3>6. Los estados de una programaci&oacute;n</h3>
     <ul>
       <li><b>Activa</b> (interruptor encendido): crear&aacute; la actividad en su fecha.</li>
-      <li><b>Pausada</b> (interruptor apagado): no crea nada hasta que la encienda; conserva su pr&oacute;xima fecha y no sale en el planeador.</li>
+      <li><b>Pausada</b> (interruptor apagado): no crea nada hasta que la encienda; conserva su pr&oacute;xima fecha y no sale en el planeador. Editarla no la reactiva.</li>
       <li><b>Ya generada</b>: una programaci&oacute;n &laquo;Una vez&raquo; que ya cre&oacute; su actividad.</li>
       <li><b>Vencida</b>: la fecha pas&oacute; y la actividad no se pudo crear (casi siempre porque falta el concepto). Sale en rojo en el planeador; se atiende con el <a href="#cu-28">CU-28</a>.</li>
     </ul>
@@ -671,18 +671,21 @@
         <figure class="cap" data-cap="p21-editar-programacion">
           <ul class="leg"><li data-n="1">Editar programaci&oacute;n.</li><li data-n="2">Responsable.</li><li data-n="3">T&eacute;cnico (cuando el responsable es un t&eacute;cnico fijo).</li><li data-n="4">Pr&oacute;ximas fechas recalculadas.</li><li data-n="5">Guardar.</li></ul>
         </figure>
-        <div class="note">Al guardar una edici&oacute;n la programaci&oacute;n queda <b>activa</b>, aunque estuviera pausada. Si la quiere pausada, apague el interruptor despu&eacute;s de guardar. Las actividades que ya exist&iacute;an no cambian: si cambi&oacute; el t&eacute;cnico, reas&iacute;gnelas en el tablero.</div></li>
+        <div class="note">Editar no cambia si la programaci&oacute;n est&aacute; activa o pausada: una pausada sigue pausada. &Uacute;nica excepci&oacute;n: a una &laquo;Una vez&raquo; que ya gener&oacute; su actividad, ponerle otra fecha la vuelve a programar. Las actividades que ya exist&iacute;an no cambian: si cambi&oacute; el t&eacute;cnico, reas&iacute;gnelas en el tablero.</div></li>
       <li><p><b>Pausar</b>: apague el interruptor. La programaci&oacute;n queda &laquo;Pausada&raquo;, sale del planeador y no crea actividades. La actividad que ya hab&iacute;a nacido sigue su curso.</p>
         <figure class="cap" data-cap="p23-prog-pausada">
           <ul class="leg"><li data-n="1">Pausada.</li><li data-n="2">Interruptor apagado.</li><li data-n="3">La actividad ya creada sigue activa en el tablero.</li><li data-n="4">El contador de la pesta&ntilde;a cuenta solo las activas.</li></ul>
         </figure>
         <p><b>Reactivar</b>: encienda el interruptor. Conserva su pr&oacute;xima fecha; si esa fecha ya pas&oacute;, la actividad nace en la siguiente revisi&oacute;n (m&aacute;ximo 5 minutos).</p>
         <figure class="cap" data-cap="p26-prog-reactivada"><ul class="leg"><li data-n="1">Interruptor encendido: activa otra vez.</li><li data-n="2">Su pr&oacute;xima fecha se conserv&oacute;.</li></ul></figure></li>
-      <li><p><b>Eliminar</b> (la papelera): la programaci&oacute;n desaparece de inmediato, <b>sin pedir confirmaci&oacute;n</b>. Lo ya creado no se borra: si la actividad del periodo ya exist&iacute;a, ci&eacute;rrela o canc&eacute;lela en el tablero.</p>
+      <li><p><b>Eliminar</b> (la papelera): el sistema pregunta &laquo;&iquest;Eliminar esta programaci&oacute;n?&raquo; y, con <b>S&iacute;, eliminar</b>, desaparece. Lo ya creado no se borra: si la actividad del periodo ya exist&iacute;a, ci&eacute;rrela o canc&eacute;lela en el tablero.</p>
+        <figure class="cap" data-cap="p25a-prog-confirmar"><ul class="leg"><li data-n="1">La papelera.</li><li data-n="2">La pregunta, con el recordatorio de que pausar es la alternativa.</li><li data-n="3">S&iacute;, eliminar (o No para dejarla).</li></ul></figure>
         <figure class="cap" data-cap="p25-prog-eliminada">
           <ul class="leg"><li data-n="1">El equipo ya no tiene programaciones.</li><li data-n="2">La actividad que ya exist&iacute;a sigue en el tablero.</li></ul>
         </figure>
         <div class="note">Si no est&aacute; seguro, <b>pause</b> en vez de eliminar: una programaci&oacute;n eliminada no se puede recuperar desde la pantalla.</div></li>
+      <li><p><b>Equipo Fuera de servicio</b>: si el equipo queda Fuera de servicio (en la ficha o por el acta de baja), sus programaciones se detienen solas, sin tocar el interruptor: no crean actividades ni salen en el planeador. La hoja de vida lo avisa. Al volver a Operativo, siguen con su pr&oacute;xima fecha.</p>
+        <figure class="cap" data-cap="p27-ficha-fuera-servicio"><ul class="leg"><li data-n="1">Estado del equipo: detenido (Fuera de servicio).</li><li data-n="2">Aviso: las programaciones no generan mientras siga as&iacute;.</li></ul></figure></li>
     </ol>
   </article>
 
@@ -722,11 +725,11 @@
     <details class="faq"><summary>Lleg&oacute; la fecha y nadie atendi&oacute; la actividad. &iquest;El sistema espera?</summary><p>No. La actividad naci&oacute; en su fecha y queda en el tablero, en la columna inicial, hasta que alguien la mueva; la programaci&oacute;n ya avanz&oacute; a su pr&oacute;xima fecha. Lo atrasado se ve en el tablero y en el planeador en naranja (en curso). La programaci&oacute;n no crea otra por la misma fecha.</p></details>
     <details class="faq"><summary>Puls&eacute; &laquo;Lanzar ahora&raquo; dos veces.</summary><p>La segunda vez se cre&oacute; la actividad del periodo siguiente y la pr&oacute;xima fecha avanz&oacute; dos periodos. Cancele en el tablero la actividad que sobra y edite la programaci&oacute;n para devolver la pr&oacute;xima fecha; el sistema no vuelve a crear la que ya existe para esa fecha.</p></details>
     <details class="faq"><summary>El t&eacute;cnico fijo sale a vacaciones o se retira.</summary><p>Edite la programaci&oacute;n: elija otro t&eacute;cnico o p&aacute;sela a &laquo;El coordinador asigna en el tablero&raquo; (<a href="#cu-27">CU-27</a>). Las actividades que ya nacieron no cambian de due&ntilde;o: reas&iacute;gnelas en el tablero.</p></details>
-    <details class="faq"><summary>El equipo entr&oacute; al taller o qued&oacute; fuera de servicio.</summary><p>Pause su programaci&oacute;n (<a href="#cu-27">CU-27</a>) y react&iacute;vela cuando vuelva a operar. Ojo: el sistema <b>no</b> la pausa solo cuando el equipo queda Fuera de servicio o se da de baja por acta; si no la pausa o la elimina, seguir&aacute; creando preventivos. Eliminar el equipo (<a href="#cu-22">CU-22</a>) s&iacute; detiene sus programaciones.</p></details>
+    <details class="faq"><summary>El equipo entr&oacute; al taller o qued&oacute; fuera de servicio.</summary><p>Si el equipo queda <b>Fuera de servicio</b> (a mano en la ficha o por el acta de baja), sus programaciones se detienen solas: no crean actividades ni salen en el planeador, y la hoja de vida lo avisa. Al volver a Operativo siguen solas. Si el equipo sigue operando pero est&aacute; en el taller por un tiempo, pause la programaci&oacute;n (<a href="#cu-27">CU-27</a>) y react&iacute;vela al volver. Eliminar el equipo (<a href="#cu-22">CU-22</a>) tambi&eacute;n detiene sus programaciones.</p></details>
     <details class="faq"><summary>El cliente cancel&oacute; el contrato.</summary><p>Cada equipo del contrato tiene su propia programaci&oacute;n: elim&iacute;nela en cada uno (o p&aacute;usela si el contrato puede volver). Despu&eacute;s cancele en el tablero las actividades que ya hubieran nacido.</p></details>
     <details class="faq"><summary>Me equivoqu&eacute; de fecha o de frecuencia.</summary><p>Ed&iacute;tela: las pr&oacute;ximas fechas se recalculan desde la nueva fecha. Lo ya creado no cambia.</p></details>
     <details class="faq"><summary>Program&eacute; con una fecha que ya pas&oacute;.</summary><p>Si el concepto est&aacute; configurado, la actividad nace en la siguiente revisi&oacute;n (m&aacute;ximo 5 minutos) con esa fecha. Si no nace, mire el motivo en rojo en la programaci&oacute;n (<a href="#cu-28">CU-28</a>).</p></details>
-    <details class="faq"><summary>No veo una programaci&oacute;n en el planeador.</summary><p>Est&aacute; pausada, es &laquo;Una vez&raquo; y ya se gener&oacute;, o su fecha cae en otro mes. Revise tambi&eacute;n que el color de su estado no est&eacute; oculto en la leyenda.</p></details>
+    <details class="faq"><summary>No veo una programaci&oacute;n en el planeador.</summary><p>Est&aacute; pausada, el equipo est&aacute; Fuera de servicio, es &laquo;Una vez&raquo; y ya se gener&oacute;, o su fecha cae en otro mes. Revise tambi&eacute;n que el color de su estado no est&eacute; oculto en la leyenda.</p></details>
     <details class="faq"><summary>&iquest;Qui&eacute;n puede programar?</summary><p>Quien tenga permiso de editar en Mantenimientos. Configurar el concepto y el kit es del administrador.</p></details>
   </div>
 </section>

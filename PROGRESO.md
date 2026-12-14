@@ -2,7 +2,7 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
-## 2026-12-14 - Mantenimientos: manual de programaciones para un usuario novato + simulaciones con novedades (rama claude/ecorex-mantenimientos-2f5579)
+## 2026-12-14 - Mantenimientos: manual de programaciones para un usuario novato + simulaciones con novedades + E11-E13 (rama claude/ecorex-mantenimientos-2f5579)
 
 - Agentes: ECOREX.mantenimientos (documentacion).
 - Hecho: la seccion E del manual (docs/mantenimientos/manual) se reescribio para quien nunca programo un
@@ -13,11 +13,13 @@
   Historias nuevas del simulador: H9, H10 (vencido por falta de concepto) y H11 (vacaciones del tecnico, equipo
   en taller, contrato cancelado). 20 capturas nuevas p01-p26, anonimizadas. El boton se llama "Lanzar ahora"
   (el manual decia "Generar ahora"). Corrida 5 en RESULTADOS-CASOS.md: 5/5 PASA.
-- Hallazgos de comportamiento (documentados, sin cambio de codigo): E11 eliminar programacion sin confirmacion;
-  E12 equipo Fuera de servicio sigue generando preventivos; E13 editar una programacion pausada la reactiva;
-  E14 texto "Faltan 1 codigo".
-- Puerta: solo documentacion (ASCII verificado, anclas/marcas/capturas validadas, sin fugas de nombres).
-- Siguiente: decision del usuario sobre E11-E13; integrar al tronco con lo demas de la rama.
+- Hallazgos corregidos con OK del usuario (segundo commit): E11 eliminar una programacion pide confirmacion;
+  E12 un equipo Fuera de servicio no genera preventivos ni sale en el planeador (la ficha lo avisa; "Lanzar
+  ahora" sigue disponible); E13 editar conserva activa/pausada (una "una vez" ya generada con fecha nueva se
+  reprograma). Pendiente menor: E14 texto "Faltan 1 codigo". Capturas nuevas p25a y p27.
+- Puerta: build verde, dotnet format OK en lo tocado, SuperAdmin.Tests 408/408, Integration PG Mantenimientos
+  24/24 (prueba nueva Programacion_EditarRespetaLaPausaYFueraDeServicioNoGenera). SQL Server en CI. SIN migraciones.
+- Siguiente: integrar al tronco con lo demas de la rama y deploy con OK del usuario.
 - Bloqueos: ninguno.
 
 ## 2026-12-08 - Mantenimientos: mejoras de la revision de documentacion (rama claude/ecorex-mantenimientos-2f5579)

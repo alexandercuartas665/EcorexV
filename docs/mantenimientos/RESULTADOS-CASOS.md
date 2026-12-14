@@ -247,10 +247,13 @@ H9, H10 y H11 del simulador. El nombre real del boton es "Lanzar ahora" (antes e
 | 27 | Pausar, reactivar, editar, eliminar | PASA | Cambio de tecnico; pausa y reactivacion conservan la fecha; eliminar deja la actividad ya creada |
 | 28 | Preventivo vencido o con error | PASA | Sin concepto: vencido en rojo y motivo escrito en la programacion; con concepto: Lanzar ahora la crea con la fecha original |
 
-Hallazgos (comportamiento actual, documentado en el manual; sin cambio de codigo en esta corrida):
+Hallazgos (E11-E13 corregidos el mismo dia con OK del usuario; el manual ya describe el comportamiento nuevo):
 
-- **E11 - Eliminar una programacion no pide confirmacion** (un clic en la papelera y desaparece, sin motivo).
-- **E12 - Un equipo Fuera de servicio sigue generando preventivos**: solo se excluyen los equipos borrados
-  (soft-delete). El manual indica pausar la programacion a mano.
-- **E13 - Editar una programacion pausada la reactiva** (`Aplicar` pone `Activa = true`). El manual lo advierte.
+- **E11 - Eliminar una programacion no pedia confirmacion** (CORREGIDO): la papelera ahora pregunta "Eliminar esta
+  programacion?" y recuerda que pausar es la alternativa; si falla, ya no muestra el aviso de "eliminada".
+- **E12 - Un equipo Fuera de servicio seguia generando preventivos** (CORREGIDO): el barrido y el planeador ignoran
+  sus programaciones mientras este Fuera de servicio y la hoja de vida lo avisa; al volver a operar siguen solas.
+  "Lanzar ahora" sigue disponible a proposito.
+- **E13 - Editar una programacion pausada la reactivaba** (CORREGIDO): editar conserva activa/pausada. Excepcion: una
+  "una vez" ya generada que recibe otra fecha se vuelve a programar.
 - **E14 - Texto "Faltan 1 codigo"** en el aviso de codigos (deberia ser singular).

@@ -275,7 +275,8 @@ public sealed class MantenimientoProgramacionService : IMttoProgramacionService
         var hoy = await HoyAsync(tenantId, ct);
 
         var progs = await _db.MttoProgramaciones.AsNoTracking()
-            .Where(p => p.Activa && p.ProximaFecha <= hasta && _db.MttoEquipos.Any(e => e.Id == p.EquipoId))
+            .Where(p => p.Activa && p.ProximaFecha <= hasta
+                && _db.MttoEquipos.Any(e => e.Id == p.EquipoId && e.Estado != MttoEquipoEstado.FueraDeServicio))
             .ToListAsync(ct);
         var acts = await _db.MttoActividades.AsNoTracking()
             .Where(a => a.Fecha >= desde && a.Fecha <= hasta && a.TaskItemId != null && _db.MttoEquipos.Any(e => e.Id == a.EquipoId))
@@ -389,7 +390,13 @@ public sealed class MantenimientoProgramacionService : IMttoProgramacionService
         {
             var p = await _db.MttoProgramaciones.FirstOrDefaultAsync(x => x.Id == id, ct);
             if (p is null) { return MttoResult.Mal("Programaci\u00f3n no encontrada."); }
+            // Editar NO reactiva una programacion pausada. Excepcion: una "una vez" que ya genero su actividad y
+            // recibe otra fecha se vuelve a programar (es la forma natural de repetirla).
+            var activa = p.Activa;
+            var reprograma = !p.Activa && req.Cada is null && req.ProximaFecha != p.ProximaFecha
+                && await _db.MttoActividades.AnyAsync(a => a.ProgramacionId == p.Id && a.TaskItemId != null, ct);
             Aplicar(p, req, nombre);
+            p.Activa = activa || reprograma;
             p.EquipoId = equipoIds[0];
             p.UltimoError = null;
             await _db.SaveChangesAsync(ct);
@@ -478,7 +485,8 @@ public sealed class MantenimientoProgramacionService : IMttoProgramacionService
         if (_tenant.TenantId is not Guid tenantId) { return 0; }
         var hoy = await HoyAsync(tenantId, ct);
         var vencidas = await _db.MttoProgramaciones
-            .Where(p => p.Activa && p.DisparoFecha <= hoy && _db.MttoEquipos.Any(e => e.Id == p.EquipoId))
+            .Where(p => p.Activa && p.DisparoFecha <= hoy
+                && _db.MttoEquipos.Any(e => e.Id == p.EquipoId && e.Estado != MttoEquipoEstado.FueraDeServicio))
             .OrderBy(p => p.DisparoFecha)
             .Take(MaxPorPasada)
             .ToListAsync(ct);

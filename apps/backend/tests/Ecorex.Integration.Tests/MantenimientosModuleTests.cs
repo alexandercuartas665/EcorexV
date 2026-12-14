@@ -699,6 +699,52 @@ public abstract class MantenimientosModuleTestsBase
     }
 
     [Fact]
+    public async Task Programacion_EditarRespetaLaPausaYFueraDeServicioNoGenera()
+    {
+        var t = await SeedTenantAsync("Mtto Pausa");
+        await using var ctx = _fixture.CreateContext(t);
+        var prog = Prog(ctx, t);
+        var tipo = (await Cfg(ctx, t).GuardarTipoAsync(new GuardarTipoRequest(null, "Bombas", "bomba", "green", 30, null))).Id!.Value;
+        var equipo = (await Svc(ctx, t).CrearEquipoAsync(Equipo("Bomba 1", tipo, new()))).Id!.Value;
+        var (_, _, sub) = await SeedConceptoAsync(t);
+        Assert.True((await prog.GuardarAjustesAsync(sub)).Ok);
+
+        // Editar una programacion pausada la deja pausada.
+        Assert.True((await prog.GuardarAsync(Req([equipo], "Mensual", 1, new DateOnly(2026, 12, 20)))).Ok);
+        var p = Assert.Single(await prog.ListAsync(equipo));
+        Assert.True((await prog.CambiarActivaAsync(p.Id, false)).Ok);
+        Assert.True((await prog.GuardarAsync(Req([equipo], "Mensual con otro nombre", 2, new DateOnly(2026, 12, 22)) with { Id = p.Id })).Ok);
+        var editada = Assert.Single(await prog.ListAsync(equipo));
+        Assert.False(editada.Activa);
+        Assert.Equal("Mensual con otro nombre", editada.Nombre);
+        Assert.True((await prog.CambiarActivaAsync(p.Id, true)).Ok);
+
+        // Una "una vez" ya generada que recibe otra fecha se vuelve a programar.
+        Assert.True((await prog.GuardarAsync(Req([equipo], "Auditoria", null, new DateOnly(2026, 12, 5)))).Ok);
+        var unaVez = (await prog.ListAsync(equipo)).Single(x => x.Nombre == "Auditoria");
+        Assert.True((await prog.GenerarAhoraAsync(unaVez.Id)).Ok);
+        Assert.False((await prog.ListAsync(equipo)).Single(x => x.Nombre == "Auditoria").Activa);
+        Assert.True((await prog.GuardarAsync(Req([equipo], "Auditoria", null, new DateOnly(2027, 6, 5)) with { Id = unaVez.Id })).Ok);
+        Assert.True((await prog.ListAsync(equipo)).Single(x => x.Nombre == "Auditoria").Activa);
+
+        // Fuera de servicio: el barrido no crea nada y el planeador no proyecta; al volver a operar, si.
+        var eq = await ctx.MttoEquipos.SingleAsync(x => x.Id == equipo);
+        eq.Estado = MttoEquipoEstado.FueraDeServicio;
+        await ctx.SaveChangesAsync();
+        var pm = await ctx.MttoProgramaciones.SingleAsync(x => x.Id == p.Id);
+        pm.ProximaFecha = new DateOnly(2026, 12, 1);
+        pm.DisparoFecha = new DateOnly(2026, 12, 1);
+        await ctx.SaveChangesAsync();
+        var hoy = new DateOnly(2026, 12, 5);
+        Assert.Equal(0, await prog.GenerarVencidasAsync());
+        var plan = await prog.PlaneadorAsync(hoy.AddDays(-15), hoy.AddMonths(3));
+        Assert.DoesNotContain(plan, i => i.ProgramacionId == p.Id);
+        eq.Estado = MttoEquipoEstado.Operativo;
+        await ctx.SaveChangesAsync();
+        Assert.Equal(1, await prog.GenerarVencidasAsync());
+    }
+
+    [Fact]
     public async Task Planeador_ProyectaRecurrenciasVencidasYActividades()
     {
         var t = await SeedTenantAsync("Mtto Planeador");

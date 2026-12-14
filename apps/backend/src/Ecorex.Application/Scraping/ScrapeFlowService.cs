@@ -102,6 +102,18 @@ public sealed class ScrapeFlowService : IScrapeFlowService
             .ToListAsync(ct);
     }
 
+    public async Task<IReadOnlyList<ScrapeFlowRunDto>> ListRunsBetweenAsync(Guid flowId, DateTimeOffset desdeUtc,
+        DateTimeOffset hastaUtc, int take = 500, CancellationToken ct = default)
+    {
+        return await _db.ScrapeFlowRuns.AsNoTracking()
+            .Where(r => r.FlowId == flowId && r.FiredAt >= desdeUtc && r.FiredAt < hastaUtc)
+            .OrderByDescending(r => r.FiredAt)
+            .Take(take)
+            .Select(r => new ScrapeFlowRunDto(
+                r.Id, r.FiredAt, r.FinishedAt, r.Trigger, r.Result, r.StepCount, r.Inserted, r.Detail, r.Updated, r.Deleted))
+            .ToListAsync(ct);
+    }
+
     public async Task<IReadOnlyList<ScrapeScheduleDto>> ListSchedulesAsync(Guid flowId, CancellationToken ct = default)
     {
         // ADR-0171: un flujo puede tener VARIAS programaciones (p.ej. diaria corta + barrido semanal).

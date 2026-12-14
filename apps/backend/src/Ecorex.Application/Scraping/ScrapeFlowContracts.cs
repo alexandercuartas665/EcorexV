@@ -263,6 +263,10 @@ public interface IScrapeFlowService
     Task<ScrapeFlowDto?> GetAsync(Guid flowId, CancellationToken ct = default);
     /// <summary>Bitacora de corridas del flujo, mas recientes primero (runtime, Ola 3).</summary>
     Task<IReadOnlyList<ScrapeFlowRunDto>> ListRunsAsync(Guid flowId, int take = 10, CancellationToken ct = default);
+    /// <summary>Bitacora de corridas del flujo en un rango [desdeUtc, hastaUtc), mas recientes primero (filtro por
+    /// fecha del historial). Tope <paramref name="take"/> para no traer de mas.</summary>
+    Task<IReadOnlyList<ScrapeFlowRunDto>> ListRunsBetweenAsync(Guid flowId, DateTimeOffset desdeUtc, DateTimeOffset hastaUtc,
+        int take = 500, CancellationToken ct = default);
     /// <summary>Programaciones del flujo (Ola 5 / ADR-0171), en orden de creacion. Vacia si no tiene.</summary>
     Task<IReadOnlyList<ScrapeScheduleDto>> ListSchedulesAsync(Guid flowId, CancellationToken ct = default);
     /// <summary>Crea (Id null) o actualiza una programacion del flujo (reusa ImportProcess). Rechaza cron

@@ -1203,11 +1203,20 @@
                 @* ===== Historial de corridas (bitacora, Ola 3) ===== *@
                 <div class="xd-card">
                     <div class="xd-card-head">
-                        <div class="xd-card-title">Historial de corridas <span class="xd-num-badge">@_runs.Count</span></div>
+                        <div class="xd-card-title">Historial de corridas <span class="xd-num-badge">@HistRuns.Count</span></div>
+                        <div class="xd-hist-filtro">
+                            <label title="Muestra todas las corridas de ese dia (hora local). Sin fecha: las ultimas 10.">Fecha
+                                <input type="date" class="xd-input" value="@(_histFecha?.ToString("yyyy-MM-dd"))" @onchange="OnHistFechaAsync" />
+                            </label>
+                            @if (_histFecha is not null)
+                            {
+                                <button class="xd-btn-link" @onclick="LimpiarHistFecha" title="Volver a las ultimas 10 corridas">Quitar fecha</button>
+                            }
+                        </div>
                     </div>
-                    @if (_runs.Count == 0)
+                    @if (HistRuns.Count == 0)
                     {
-                        <div class="xd-card-empty">Aun no se ha ejecutado. Pulsa "Ejecutar ahora" para lanzar el flujo.</div>
+                        <div class="xd-card-empty">@(_histFecha is DateTime hf ? $"No hubo corridas el {hf:dd/MM/yyyy}." : "Aun no se ha ejecutado. Pulsa \"Ejecutar ahora\" para lanzar el flujo.")</div>
                     }
                     else
                     {
@@ -1217,7 +1226,7 @@
                                     <tr><th>Disparo</th><th>Estado</th><th>Cuando</th><th>Duracion</th><th class="num">Filas</th><th>Detalle</th></tr>
                                 </thead>
                                 <tbody>
-                                    @foreach (var r in _runs)
+                                    @foreach (var r in HistRuns)
                                     {
                                         <tr>
                                             <td>@(r.Trigger == ImportRunTrigger.Manual ? "Manual" : "Horario")</td>
@@ -1252,6 +1261,34 @@
     private IReadOnlyList<ScrapeTargetDto> _containers = Array.Empty<ScrapeTargetDto>();
     private IReadOnlyList<AiProviderOptionDto> _aiProviders = Array.Empty<AiProviderOptionDto>();
     private IReadOnlyList<ScrapeFlowRunDto> _runs = Array.Empty<ScrapeFlowRunDto>();
+    // Filtro por fecha del historial: con fecha, la tabla muestra TODAS las corridas de ese dia (consulta a la base,
+    // no sobre las 10 cargadas). Los KPI del encabezado siguen sobre las ultimas corridas (_runs).
+    private DateTime? _histFecha;
+    private IReadOnlyList<ScrapeFlowRunDto> _histRuns = Array.Empty<ScrapeFlowRunDto>();
+    private IReadOnlyList<ScrapeFlowRunDto> HistRuns => _histFecha is null ? _runs : _histRuns;
+
+    private async Task OnHistFechaAsync(ChangeEventArgs e)
+    {
+        if (!DateTime.TryParse(e.Value?.ToString(), System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None, out var d))
+        {
+            LimpiarHistFecha();
+            return;
+        }
+        _histFecha = d.Date;
+        await CargarHistFechaAsync();
+    }
+
+    private async Task CargarHistFechaAsync()
+    {
+        if (_selected is null || _histFecha is not DateTime d) { _histRuns = Array.Empty<ScrapeFlowRunDto>(); return; }
+        // Dia en hora local del servidor (la misma con la que la tabla muestra "Cuando").
+        var ini = new DateTimeOffset(d, TimeZoneInfo.Local.GetUtcOffset(d));
+        var fin = new DateTimeOffset(d.AddDays(1), TimeZoneInfo.Local.GetUtcOffset(d.AddDays(1)));
+        _histRuns = await FlowSvc.ListRunsBetweenAsync(_selected.Id, ini.ToUniversalTime(), fin.ToUniversalTime());
+    }
+
+    private void LimpiarHistFecha() { _histFecha = null; _histRuns = Array.Empty<ScrapeFlowRunDto>(); }
     // Programaciones del flujo (varias, ADR-0171) + editor de una (alta: Id null) + secuencia de tramos.
     private IReadOnlyList<ScrapeScheduleDto> _schedules = Array.Empty<ScrapeScheduleDto>();
     // ADR-0226: programacion cuyo "Al terminar" esta abierto.
@@ -1465,6 +1502,7 @@
             _hClient = _selected.ClientId?.ToString() ?? "";
             _hContainer = _selected.ContainerId?.ToString() ?? "";
             _runs = await FlowSvc.ListRunsAsync(id);
+            await CargarHistFechaAsync();   // conserva la fecha elegida al cambiar de flujo o refrescar
             _schedules = await FlowSvc.ListSchedulesAsync(id);
             _wz = false;
             _schError = null;

@@ -721,7 +721,10 @@
     {
         var req = f.RequeridoEn ?? "";
         var esEmp = req.Contains("empresa", StringComparison.OrdinalIgnoreCase) || f.FieldKey.EndsWith("_empresa", StringComparison.Ordinal);
-        var esPer = req.Contains("contacto", StringComparison.OrdinalIgnoreCase) || f.FieldKey.EndsWith("_contacto", StringComparison.Ordinal);
+        // "cargo" no lleva sufijo ni marca, pero es de la persona: sin esto la ficha de una organizacion
+        // mostraba un Cargo vacio (el dato vive en su contacto) y parecia que no se habia guardado.
+        var esPer = req.Contains("contacto", StringComparison.OrdinalIgnoreCase) || f.FieldKey.EndsWith("_contacto", StringComparison.Ordinal)
+            || Array.IndexOf(DirectorioModularDefaults.CamposSoloPersona, f.FieldKey) >= 0;
         if (esEmp && !esPer) { return "org"; }
         if (esPer && !esEmp) { return "per"; }
         return "";

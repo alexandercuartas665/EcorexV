@@ -62,6 +62,7 @@ public static class DirectorioModularDefaults
         new("publica", "contacto",          "Contacto",           T, 2, RequeridoEn: "contacto"),
         new("publica", "telefono_contacto", "Telefono contacto",  TerceroFieldType.Phone, 1),
         new("publica", "cargo",             "Cargo",              T, 1),
+        new("publica", "correo_contacto",   "Correo del contacto", TerceroFieldType.Email, 2, Descripcion: "Correo de la persona; el de la empresa va en Correo electronico"),
         new("publica", "correo",            "Correo electronico", TerceroFieldType.Email, 2, ShowInFilter: true),
         new("publica", "ciudad",            "Ciudad",             TerceroFieldType.Ciudad, 1, ShowInFilter: true),
         new("publica", "pais",              "Pais",               TerceroFieldType.Pais, 1),
@@ -154,6 +155,10 @@ public static class DirectorioModularDefaults
         new("empleado", "fecha_ingreso",  "Fecha de ingreso", TerceroFieldType.Date, 1),
         new("empleado", "tipo_contrato",  "Tipo de contrato", TerceroFieldType.Select, 1, O("Indefinido","Termino fijo","Obra o labor","Prestacion de servicios")),
     ];
+
+    /// <summary>Campos EXCLUSIVOS de la persona de contacto en la seccion publica: al crear empresa + contacto
+    /// van solo a la persona, y al consultar una organizacion no se muestran (su valor vive en el contacto).</summary>
+    public static readonly string[] CamposSoloPersona = { "contacto", "telefono_contacto", "cargo", "correo_contacto" };
 
     /// <summary>Clave de seccion con prefijo Modular (la que se guarda en TerceroFichaDefinition.FichaKey).</summary>
     public static string SeccionKey(string key) => SeccionPrefix + key;

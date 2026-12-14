@@ -42,6 +42,11 @@ public interface IDirectorioModularConfigService
     /// <summary>Mueve un campo dentro de su seccion (delta -1 arriba / +1 abajo).</summary>
     Task<bool> MoverCampoAsync(Guid id, int delta, CancellationToken cancellationToken = default);
 
+    /// <summary>Pasa un campo (no de sistema) a otra seccion del Modular, al final, con sus datos: el valor de cada
+    /// tercero se traslada en su ficha de la seccion origen a la destino, todo en un solo guardado. Devuelve cuantos
+    /// registros tenian dato, o el error.</summary>
+    Task<(int Registros, string? Error)> MoverCampoASeccionAsync(Guid id, string destinoFichaKey, CancellationToken cancellationToken = default);
+
     /// <summary>Cambia el ancho de un campo (pequena/media/completa).</summary>
     Task<bool> CambiarAnchoAsync(Guid id, string ancho, CancellationToken cancellationToken = default);
 }

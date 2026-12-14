@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json.Nodes;
 using Ecorex.Application.Common;
 using Ecorex.Domain.Entities;
 using Ecorex.Domain.Enums;
@@ -188,6 +189,83 @@ public sealed class DirectorioModularConfigService : IDirectorioModularConfigSer
         (campos[i].SortOrder, campos[j].SortOrder) = (campos[j].SortOrder, campos[i].SortOrder);
         await _app.SaveChangesAsync(cancellationToken);
         return true;
+    }
+
+    public async Task<(int Registros, string? Error)> MoverCampoASeccionAsync(Guid id, string destinoFichaKey,
+        CancellationToken cancellationToken = default)
+    {
+        var prefix = DirectorioModularDefaults.SeccionPrefix;
+        var f = await _app.TerceroFieldDefinitions.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+        if (f is null) { return (0, "El campo no existe."); }
+        if (!f.FichaKey.StartsWith(prefix)) { return (0, "Ese campo no es del motor Modular."); }
+        if (f.IsSystem) { return (0, "Un campo de sistema no se puede mover de seccion."); }
+        var destino = (destinoFichaKey ?? string.Empty).Trim();
+        if (destino == f.FichaKey) { return (0, null); }
+        if (!destino.StartsWith(prefix)
+            || !await _app.TerceroFichaDefinitions.AnyAsync(s => s.FichaKey == destino, cancellationToken))
+        {
+            return (0, "La seccion destino no existe.");
+        }
+        var origen = f.FichaKey;
+        var enDestino = await _app.TerceroFieldDefinitions
+            .Where(x => x.FichaKey == destino).Select(x => new { x.FieldKey, x.SortOrder }).ToListAsync(cancellationToken);
+        if (enDestino.Any(x => x.FieldKey == f.FieldKey))
+        {
+            return (0, $"La seccion destino ya tiene un campo con la clave {f.FieldKey}.");
+        }
+        if (!string.IsNullOrWhiteSpace(f.RepeatWithFieldKey)
+            || await _app.TerceroFieldDefinitions.AnyAsync(x => x.FichaKey == origen && x.RepeatWithFieldKey == f.FieldKey, cancellationToken))
+        {
+            return (0, "Ese campo se repite junto con otros de su seccion: no se puede mover solo.");
+        }
+
+        // Datos: el valor de cada tercero pasa de la seccion origen a la destino (sin pisar uno que ya exista alla).
+        // Se lee SIN seguimiento: el contexto del circuito puede tener fichas viejas en memoria (otro usuario las
+        // edito). Se filtra en memoria porque en PostgreSQL la ficha es jsonb y no admite busqueda de texto. Cada
+        // ficha se escribe directo y todo (fichas + definicion) va en una sola transaccion.
+        var clave = "\"" + f.FieldKey + "\"";
+        var fichas = await _app.Terceros.AsNoTracking()
+            .Where(t => t.DirectoryEngine == DirectoryEngine.Modular && t.FichasJson != null)
+            .Select(t => new { t.Id, t.FichasJson })
+            .ToListAsync(cancellationToken);
+        var cambios = fichas
+            .Where(t => t.FichasJson!.Contains(clave, StringComparison.Ordinal))
+            .Select(t => (t.Id, Json: MoverValor(t.FichasJson!, origen, destino, f.FieldKey)))
+            .Where(x => x.Json is not null)
+            .ToList();
+
+        await using var tx = _app.HasActiveTransaction ? null : await _app.BeginTransactionAsync(cancellationToken);
+        foreach (var (terceroId, json) in cambios)
+        {
+            await _app.Terceros.Where(t => t.Id == terceroId)
+                .ExecuteUpdateAsync(s => s.SetProperty(t => t.FichasJson, json), cancellationToken);
+        }
+        f.FichaKey = destino;
+        f.SortOrder = enDestino.Count == 0 ? 0 : enDestino.Max(x => x.SortOrder) + 1;
+        await _app.SaveChangesAsync(cancellationToken);
+        if (tx is not null) { await tx.CommitAsync(cancellationToken); }
+        return (cambios.Count, null);
+    }
+
+    /// <summary>Traslada <paramref name="fieldKey"/> de la seccion origen a la destino dentro de una ficha. Null si no
+    /// habia nada que mover (o la ficha no se puede leer: entonces no se toca).</summary>
+    internal static string? MoverValor(string fichasJson, string origen, string destino, string fieldKey)
+    {
+        JsonObject? root;
+        try { root = JsonNode.Parse(fichasJson) as JsonObject; }
+        catch (System.Text.Json.JsonException) { return null; }
+        if (root?[origen] is not JsonObject src || !src.ContainsKey(fieldKey)) { return null; }
+
+        var valor = src[fieldKey];
+        src.Remove(fieldKey);
+        if (root[destino] is not JsonObject dst)
+        {
+            dst = new JsonObject();
+            root[destino] = dst;
+        }
+        var ocupado = dst[fieldKey] is JsonNode actual && !string.IsNullOrWhiteSpace(actual.ToJsonString().Trim('"'));
+        if (!ocupado) { dst[fieldKey] = valor?.DeepClone(); }
+        return root.ToJsonString();
     }
 
     public async Task<bool> CambiarAnchoAsync(Guid id, string ancho, CancellationToken cancellationToken = default)

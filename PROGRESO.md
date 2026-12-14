@@ -2,6 +2,18 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-14 - ECOREX.desarrollo: integra feat/directorio-modular (25a7a099) como v0.16.490
+
+- **Hecho**: Directorio Modular: (1) campo nuevo "Correo del contacto" (mod_publica, despues de Cargo); el correo del
+  contacto ya no se copia a la empresa. (2) mover un campo a otra seccion con sus datos (los de sistema no). (3) la
+  ficha de una organizacion ya no muestra "Cargo" vacio. Migraciones SOLO de datos, idempotentes, Down vacio: PG
+  20261213120000 / SQL Server 20261213120100 AddModularCorreoContacto (inserta correo_contacto en los tenants con
+  mod_publica y corre el orden de los campos tras cargo; no toca terceros). Se numera 490 porque 489 ya era del
+  conciliador.
+- **Pruebas**: build Release, format de los archivos tocados, Application, SuperAdmin, Integration PG
+  (ModularCorreoContacto, ModularMoverCampo, TerceroDefaultOnCreate), has-pending-model-changes.
+- **Siguiente**: deploy (OK del usuario para esta version) con backup previo; revision en SOLDARCO.
+
 ## 2026-12-14 - ECOREX.desarrollo: integra feat/conciliador-menu-opciones (7f7f3eb8) como v0.16.489
 
 - **Hecho**: Conciliador DIAN, visor de archivos de la fila (clip): primero el proveedor integrador (NEWTON_*), luego
@@ -19,6 +31,20 @@
 - **Pruebas**: en la rama build + format; BD copia: 13/11 muestra sus 77 corridas, dia vacio lo indica, quitar fecha
   vuelve a 10. Tras el merge: build de la solucion y SuperAdmin.Tests.
 - **Siguiente**: deploy con OK del usuario (no domingo 01-13h).
+
+## 2026-12-14 - directorio: el Cargo de una organizacion se veia vacio (Directorio Modular)
+
+- **Reporte**: "cuando se registra un contacto el cargo no se esta guardando" (SOLDARCO, Modular).
+- **Diagnostico**: el cargo SI se guarda en la persona (reproducido por Chrome en local y en prod con un
+  registro de prueba ya borrado: crear empresa+contacto, contacto solo, editar). Lo que se ve vacio es la
+  ficha de la ORGANIZACION al consultarla: mostraba el campo "Cargo" (que es del contacto) vacio, porque la
+  visibilidad por naturaleza solo ocultaba los campos con sufijo `_contacto`. El cargo real aparece abajo en
+  "Contactos de la organizacion".
+- **Hecho**: lista unica `DirectorioModularDefaults.CamposSoloPersona` (contacto, telefono_contacto, cargo,
+  correo_contacto) usada por el reparto org+persona y por el modal; en edicion de una organizacion ya no se
+  muestra "Cargo". Sin migracion.
+- **Dato de prod**: 6 de 13 personas recientes de SOLDARCO no tienen cargo y no queda rastro en ficha ni
+  vinculo: se crearon sin cargo (no se perdio).
 
 ## 2026-12-12 - ECOREX.desarrollo: integra feat/conciliador-menu-opciones (71227318 + 24a34620) como v0.16.487
 
@@ -43,6 +69,31 @@
   numero desc, persiste al recargar, cascada Prioridad desc + Numero asc aplicada a las 5 columnas, quitar orden en una
   columna la devuelve al manual; 0 errores en logs; preferencia de prueba borrada.
 - **Siguiente**: deploy con OK del usuario.
+
+## 2026-12-12 - directorio: mover un campo a otra seccion (Directorio Modular)
+
+- **Pedido**: el cliente reordena muchos campos; hoy cambiar un campo de seccion era borrarlo y crearlo de nuevo.
+- **Hecho**: en Configurar directorio > Secciones y campos, al editar un campo hay un selector "Seccion"; al guardar
+  el campo pasa al final de la otra seccion CON sus datos (la ficha de cada tercero se traslada; no pisa un valor que
+  ya exista alla). Una sola transaccion; las fichas se leen sin seguimiento (el contexto del circuito puede tenerlas
+  viejas) y se escriben directo. No se mueven: campos de sistema (decision del usuario), clave repetida en el
+  destino ni campos repetidos con otros. Sin migracion.
+- **Pruebas**: Application 2711, SuperAdmin 418, integracion PG 5 (ModularMoverCampo + ModularCorreoContacto).
+  Probado en la app local (copia SOLDARCO con la variante Modular activada en la copia): "Zona prueba" paso de
+  publica a comercial con el dato "Norte" de 1 registro.
+- **Ojo**: un reporte guardado que use ese campo lo referencia por seccion.campo; tras moverlo hay que reelegirlo.
+
+## 2026-12-12 - directorio: correo del contacto separado del de la empresa (Directorio Modular)
+
+- **Problema**: en el Modular habia un solo "Correo electronico"; en el alta Organizacion + Persona se copiaba a los
+  dos (v0.16.100), asi la empresa quedaba con el correo de su contacto (caso BANCO DE LA REPUBLICA).
+- **Hecho**: campo nuevo `correo_contacto` ("Correo del contacto") despues de Cargo, como el telefono: la persona usa
+  el suyo (respaldo en `correo` para fichas viejas) y la organizacion `correo`. Importacion y edicion siguen la misma
+  regla. Migracion SOLO de datos `AddModularCorreoContacto` (PG + SQL Server): agrega el campo a las empresas con el
+  Modular sembrado; idempotente. Los registros existentes NO se tocan (decision del usuario).
+- **Pruebas**: Application 2711; integracion PG 12 (3 nuevas, ModularCorreoContactoTests). Migracion probada 2 veces
+  en copia local (`ecorex_dirdef`).
+- **Antes**: la rama se puso al dia con main (v0.16.485).
 
 ## 2026-12-12 - ECOREX.desarrollo: Geografia sugiere ciudades de otros paises (ADR-0243, pedido de formularios_sol) v0.16.485
 

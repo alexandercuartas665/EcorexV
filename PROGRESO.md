@@ -20,6 +20,18 @@
 - Puerta: build verde, dotnet format OK en lo tocado, SuperAdmin.Tests 408/408, Integration PG Mantenimientos
   24/24 (prueba nueva Programacion_EditarRespetaLaPausaYFueraDeServicioNoGenera). SQL Server en CI. SIN migraciones.
 - Siguiente: integrar al tronco con lo demas de la rama y deploy con OK del usuario.
+- Completitud de simulaciones (pedido del usuario: H9 "escueta", pasos que solo senalaban): H9 rehecha como "Empresa
+  nueva: del primer equipo al primer preventivo" (21 pasos, 14 con clic/escritura) sobre un tenant sin nada: kit,
+  alta del compresor EQ-0001 con su ficha, programacion cada 3 meses al responsable del equipo, Lanzar ahora,
+  tarjeta en el tablero, el coordinador confirma al tecnico sugerido y cierra su paso, el trabajo llega al tecnico,
+  planeador de diciembre y marzo, y la novedad del codigo cambiado. 17 capturas nuevas n01-n17 anonimizadas. H7 y
+  H11 reforzadas (clics en vez de solo mirar). CU-19 con pasos 4 y 5, nota del primer paso y pregunta frecuente
+  nueva.
+- E15 (CORREGIDO, opcion del usuario "coordinador con sugerido"): con el flujo del kit, una programacion con tecnico
+  fijo o responsable del equipo NO creaba la actividad (el primer paso es del cargo coordinador y el tecnico no lo
+  ocupa). Ahora nace para el coordinador, la descripcion dice "Tecnico sugerido: ..." y el formulario del paso trae
+  al tecnico elegido (PrefillDraftAsync). Aplica tambien a fallas y recepciones con tecnico. Puerta: build verde,
+  format OK, Integration PG Mantenimientos 24/24 (prueba del kit ampliada).
 - Bloqueos: ninguno.
 
 ## 2026-12-08 - Mantenimientos: mejoras de la revision de documentacion (rama claude/ecorex-mantenimientos-2f5579)

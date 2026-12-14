@@ -241,6 +241,7 @@ H9, H10 y H11 del simulador. El nombre real del boton es "Lanzar ahora" (antes e
 
 | CU | Caso | Resultado | Evidencia |
 |----|------|-----------|-----------|
+| 19 | Preventivo recurrente al responsable del equipo (empresa nueva) | PASA (tras E15) | Tenant sin nada: kit, equipo EQ-0001, cada 3 meses; T00090 nace para el coordinador con el tecnico sugerido y, al cerrar Asignar tecnico, Diagnosticar queda a nombre del tecnico |
 | 21 | Lanzar ahora | PASA | T00067 creada al lanzar una programacion vencida |
 | 25 | Primera configuracion: kit, concepto, codigos | PASA | Kit instalado en un clic; aviso de codigos amarillo al quitar `mt_horas` y verde al devolverlo |
 | 26 | Planeador del mes y agenda | PASA | Programado / vencido / en curso / cerrado; la pausa saca la fecha del planeador |
@@ -257,3 +258,9 @@ Hallazgos (E11-E13 corregidos el mismo dia con OK del usuario; el manual ya desc
 - **E13 - Editar una programacion pausada la reactivaba** (CORREGIDO): editar conserva activa/pausada. Excepcion: una
   "una vez" ya generada que recibe otra fecha se vuelve a programar.
 - **E14 - Texto "Faltan 1 codigo"** en el aviso de codigos (deberia ser singular).
+- **E15 - Tecnico fijo o responsable sin el cargo del primer paso: la actividad no se creaba** (CORREGIDO, opcion
+  elegida por el usuario: "coordinador con sugerido"). Con el flujo del kit, "Asignar tecnico" es del cargo
+  COORDINADOR DE MANTENIMIENTO y el tecnico no lo ocupa: "Lanzar ahora" respondia "El encargado debe ocupar el cargo
+  que el flujo asigna al primer paso" y el barrido tampoco la creaba. Ahora la actividad nace para el coordinador,
+  la descripcion dice "Tecnico sugerido: ..." y el formulario del paso trae al tecnico ya elegido (borrador
+  prellenado). Se detecto al armar la simulacion H9 en una empresa nueva.

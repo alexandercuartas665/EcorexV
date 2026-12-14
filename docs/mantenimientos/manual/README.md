@@ -40,7 +40,7 @@ Inicio. Cada paso enlaza a su caso de uso y cada caso del manual tiene su boton 
 | H6 | Contrato de mantenimiento para varios equipos de un cliente |
 | H7 | Desde el celular (375 px): el tecnico reporta una falla al pie del equipo |
 | H8 | El administrador crea un tipo de equipo nuevo y registra el primero |
-| H9 | Primera configuracion de las programaciones (kit de taller y aviso de codigos) |
+| H9 | Empresa nueva: kit de taller, primer equipo, primer preventivo hasta el tecnico y aviso de codigos (21 pasos) |
 | H10 | El preventivo que no se creo: vencido por falta de concepto, motivo y lanzar ahora |
 | H11 | Cambios en el camino: vacaciones del tecnico, equipo en el taller (pausa) y contrato cancelado |
 

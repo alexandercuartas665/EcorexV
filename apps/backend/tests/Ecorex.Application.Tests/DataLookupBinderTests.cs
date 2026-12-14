@@ -184,6 +184,25 @@ public class DataLookupBinderTests
         Assert.False(DataLookupBinder.StillMatches(fila, new Dictionary<Guid, string> { [Guid.CreateVersion7()] = "x" }));
     }
 
+    [Fact]
+    public void Filtro_Exacto_Se_Marca_Y_El_Normal_No()
+    {
+        // Conciliador DIAN: la lista de OC depende del NIT de la fila y debe ser IGUAL, no "contiene".
+        var cfg = Config(
+            new DataLookupFilterConfig(ColGrupo, FromFieldKey: "nit_proveedor", RequireSource: true, Exact: true),
+            new DataLookupFilterConfig(ColMarca, Value: "OMP"));
+
+        var r = DataLookupBinder.ResolveFilters(cfg, new Dictionary<string, string?> { ["nit_proveedor"] = "800153993" });
+
+        Assert.Equal("800153993", r.Filters[ColGrupo]);
+        Assert.Contains(ColGrupo, r.ExactColumns!);
+        Assert.DoesNotContain(ColMarca, r.ExactColumns!);
+
+        // Sin NIT en la fila y RequireSource: la lista queda bloqueada (vacia), no completa.
+        var vacio = DataLookupBinder.ResolveFilters(cfg, new Dictionary<string, string?> { ["nit_proveedor"] = "" });
+        Assert.True(vacio.Blocked);
+    }
+
     private static DataLookupConfig Config(params DataLookupFilterConfig[] filtros)
         => new(Tabla, Filters: filtros.Length == 0 ? null : filtros);
 }

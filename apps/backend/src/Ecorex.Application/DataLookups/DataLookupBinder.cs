@@ -9,10 +9,12 @@ namespace Ecorex.Application.DataLookups;
 /// resultados" y "primero elige el otro campo", que si se confunden el usuario no sabe que hacer.
 /// </param>
 /// <param name="MissingSources">Claves de los campos origen que faltan por llenar.</param>
+/// <param name="ExactColumns">Columnas de <paramref name="Filters"/> que exigen igualdad (no "contiene").</param>
 public sealed record DataLookupFilterResolution(
     IReadOnlyDictionary<Guid, string> Filters,
     bool Blocked,
-    IReadOnlyList<string> MissingSources);
+    IReadOnlyList<string> MissingSources,
+    IReadOnlyCollection<Guid>? ExactColumns = null);
 
 /// <summary>
 /// Logica de CASCADA y AUTOLLENADO, sin dependencias de base de datos ni de un modulo concreto.
@@ -49,6 +51,7 @@ public static class DataLookupBinder
         IReadOnlyDictionary<string, string?>? formValues)
     {
         var filtros = new Dictionary<Guid, string>();
+        var exactas = new HashSet<Guid>();
         var faltantes = new List<string>();
         var bloqueado = false;
 
@@ -88,10 +91,10 @@ public static class DataLookupBinder
             // Dos filtros sobre la MISMA columna no se pueden cumplir a la vez (el ultimo
             // ganaria en silencio), asi que se conserva el primero, que es el que el
             // configurador ve arriba en la lista.
-            filtros.TryAdd(f.ColumnId, valor!);
+            if (filtros.TryAdd(f.ColumnId, valor!) && f.Exact) { exactas.Add(f.ColumnId); }
         }
 
-        return new DataLookupFilterResolution(filtros, bloqueado, faltantes);
+        return new DataLookupFilterResolution(filtros, bloqueado, faltantes, exactas);
     }
 
     /// <summary>

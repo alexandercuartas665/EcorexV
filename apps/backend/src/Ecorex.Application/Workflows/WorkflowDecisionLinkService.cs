@@ -239,6 +239,22 @@ public sealed class WorkflowDecisionLinkService : IWorkflowDecisionLinkService
             .ToListAsync(cancellationToken);
         foreach (var s in siblings) { s.RevokedAt = now; }
 
+        // 4) El cliente YA decidio: la rama paralela de SEGUIMIENTO del agente (si la hay) se cierra en silencio y
+        // suelta la linea, para que no le siga escribiendo ni retenga lo que el cliente conteste (lo atiende SARA).
+        var closedFollowUps = await WorkflowInstanceLifecycle.CloseFollowUpStepsOfInstanceAsync(
+            _db, t.InstanceId, t.GatewayNodeId, t.TaskItemId, now, cancellationToken);
+        if (closedFollowUps > 0 && t.TaskItemId is Guid ftid)
+        {
+            _db.TaskItemActivities.Add(new TaskItemActivity
+            {
+                TenantId = t.TenantId,
+                TaskItemId = ftid,
+                Type = TaskActivityType.Action,
+                ActorName = "Sistema (flujo)",
+                Text = "cerro el seguimiento del agente: el cliente ya decidio por el enlace (no se le vuelve a escribir)"
+            });
+        }
+
         await _db.SaveChangesAsync(cancellationToken);
         return new DecisionApplyResult(true);
     }

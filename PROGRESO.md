@@ -2,6 +2,65 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-14 - ECOREX.desarrollo: integra feat/conciliador-menu-opciones (b68e6af7) como v0.16.493
+
+- **Hecho**: Autorizacion facturas compras DIAN (/autorizacion-compras-dian): boton "Ordenar" con orden en cascada
+  de las fichas (Proveedor, Fecha, NIT, Factura, Total; asc/desc por nivel); "Solo mis documentos" arranca sin marcar
+  y se recuerda por usuario. Orden y casilla en UserTablePreference (clave "autorizacion-compras-dian"); un JSON viejo
+  sigue leyendo. Sin migracion.
+- **Pruebas**: en la rama SuperAdmin 425 (4 nuevas, AutorizacionFichasOrdenTests) y prueba en BD copia (persiste al
+  recargar). Tras el merge: build de la solucion + SuperAdmin.
+- **Siguiente**: deploy con OK del usuario (no domingo 01-13h).
+
+## 2026-12-14 - ECOREX.desarrollo: integra feat/conciliador-menu-opciones (84b43e6f) como v0.16.492
+
+- **Hecho**: Conciliador DIAN, lista del Contenedor que depende de la fila. En "Campos de la tabla" (columna fija OC /
+  N factura SISTEMA y campos a medida tipo Lista del Contenedor) bloque "Depende de la fila": dato de la fila
+  (nit_proveedor / nombre_proveedor / num_factura_proveedor), columna del contenedor, coincidencia exacta y fila sin
+  dato = lista vacia; se guarda en DataLookupConfig.Filters (FromFieldKey); la grilla pasa FormValues de la fila.
+  Motor de listas: DataLookupFilterConfig.Exact + ExactFilterColumns (igualdad con trim, sin mayusculas); por defecto
+  sigue "contiene" (sin cambio para formularios, tercero ni item). Sin migracion.
+- **Pruebas**: en la rama build, Application 2718, SuperAdmin 421, integracion DataContainerPaging + DataLookup 26; BD
+  copia: una fila muestra solo las OC de su proveedor. Tras el merge: build, Application, SuperAdmin, integracion PG.
+- **Siguiente**: deploy con OK del usuario (no domingo 01-13h).
+
+## 2026-12-14 - ECOREX.desarrollo: el agente de seguimiento ya no le escribe a casos decididos v0.16.491
+
+- **Sintoma** (prod AGRO): un cliente aprobo por el enlace y la tarea estaba en Cierre, pero el nodo "Agente
+  seguimiento inteligente" le seguia escribiendo (2 tareas reportadas). El fork abre 3 ramas (Notificacion por enlace,
+  agente con cadencia, compuerta humana); un EndEvent solo apaga su rama y el paso del agente quedaba Pending + vigente
+  reteniendo la linea. Medicion: 284 de 354 seguimientos vivos ya estaban en casos con fin.
+- **Hecho**: (A) WorkflowEngine: al llegar a un EndEvent cierra en silencio los pasos vigentes de nodos con agente y
+  cadencia (Skipped, sin reintento ni espera) y suelta la linea con marca de cierre-por-flujo (SARA atiende sin
+  duplicar). (C) WorkflowDecisionLinkService: al decidir el cliente por el enlace, cierra igual la rama del agente (la
+  rama del enlace ya enruto; el agente NO enruta para no crear un segundo "Cliente decide comprar"). (B) red de
+  seguridad en WorkflowAgentStepRunner antes de invocar al modelo: si hay fin Completed en el ciclo o un enlace usado
+  en otra compuerta despues de que arranco el paso, se cierra sin escribir ni gastar tokens. Helper comun
+  WorkflowInstanceLifecycle.CloseDecidedFollowUpStepsAsync. Sin migracion.
+- **Pruebas**: Integration PG WorkflowFollowUpClosureTests 5/5 (compra, no compra, enlace, red de seguridad, sin
+  decision sigue igual) + 72 de flujos/agentes/enlaces; Application 2717; SuperAdmin 421; format OK.
+- **Siguiente**: deploy con OK del usuario. Ojo: una de las tareas reportadas seguia en prod con el paso del agente Pending + vigente.
+
+## 2026-12-14 - ECOREX.desarrollo: integra feat/directorio-modular (25a7a099) como v0.16.490
+
+- **Hecho**: Directorio Modular: (1) campo nuevo "Correo del contacto" (mod_publica, despues de Cargo); el correo del
+  contacto ya no se copia a la empresa. (2) mover un campo a otra seccion con sus datos (los de sistema no). (3) la
+  ficha de una organizacion ya no muestra "Cargo" vacio. Migraciones SOLO de datos, idempotentes, Down vacio: PG
+  20261213120000 / SQL Server 20261213120100 AddModularCorreoContacto (inserta correo_contacto en los tenants con
+  mod_publica y corre el orden de los campos tras cargo; no toca terceros). Se numera 490 porque 489 ya era del
+  conciliador.
+- **Pruebas**: build Release, format de los archivos tocados, Application, SuperAdmin, Integration PG
+  (ModularCorreoContacto, ModularMoverCampo, TerceroDefaultOnCreate), has-pending-model-changes.
+- **Siguiente**: deploy (OK del usuario para esta version) con backup previo; revision en SOLDARCO.
+
+## 2026-12-14 - ECOREX.desarrollo: integra feat/conciliador-menu-opciones (7f7f3eb8) como v0.16.489
+
+- **Hecho**: Conciliador DIAN, visor de archivos de la fila (clip): primero el proveedor integrador (NEWTON_*), luego
+  otros y al final la DIAN (DIAN_*); en cada grupo el PDF antes que el XML; por defecto abre el PDF del integrador.
+  ConciliacionDian.OrdenarArchivos + ConciliacionArchivosOrdenTests. Sin migracion.
+- **Pruebas**: build de la solucion y SuperAdmin.Tests tras el merge.
+- **Siguiente**: deploy con OK del usuario (no domingo 01-13h).
+
 ## 2026-12-14 - ECOREX.desarrollo: integra feat/conciliador-menu-opciones (cc19852b) como v0.16.488
 
 - **Hecho**: Extraccion de datos > flujo > Historial de corridas con filtro por fecha. Nuevo

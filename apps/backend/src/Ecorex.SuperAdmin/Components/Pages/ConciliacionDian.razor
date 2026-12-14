@@ -435,7 +435,7 @@ else
                                                     @if (IsEditingSys(r.Id, "numsol"))
                                                     {
                                                         <div class="cd-dyn-lk" @onclick:stopPropagation="true">
-                                                            <DataLookupField Config="nsCfg" Value="" ValueChanged="@(v => SetSysLookup(r, "numsol", v))" ActorUserId="_actorId" Placeholder="Buscar en el contenedor..." />
+                                                            <DataLookupField Config="nsCfg" Value="" ValueChanged="@(v => SetSysLookup(r, "numsol", v))" FormValues="RowValues(r)" ActorUserId="_actorId" Placeholder="Buscar en el contenedor..." />
                                                             @if (!string.IsNullOrEmpty(r.NumFacturaSoldarco))
                                                             {
                                                                 <button type="button" class="cd-lk-clear" title="Vaciar" @onclick="@(() => SetSysLookup(r, "numsol", null))">
@@ -462,7 +462,7 @@ else
                                                     @if (IsEditingSys(r.Id, "oc"))
                                                     {
                                                         <div class="cd-dyn-lk" @onclick:stopPropagation="true">
-                                                            <DataLookupField Config="ocCfg" Value="" ValueChanged="@(v => SetSysLookup(r, "oc", v))" ActorUserId="_actorId" Placeholder="Buscar en el contenedor..." />
+                                                            <DataLookupField Config="ocCfg" Value="" ValueChanged="@(v => SetSysLookup(r, "oc", v))" FormValues="RowValues(r)" ActorUserId="_actorId" Placeholder="Buscar en el contenedor..." />
                                                             @if (!string.IsNullOrEmpty(r.OrdenCompraSoldarco))
                                                             {
                                                                 <button type="button" class="cd-lk-clear" title="Vaciar" @onclick="@(() => SetSysLookup(r, "oc", null))">
@@ -555,7 +555,7 @@ else
                                                         {
                                                             <div class="cd-dyn-lk" @onclick:stopPropagation="true">
                                                                 <DataLookupField Config="lkcfg" Value="@val"
-                                                                    ValueChanged="@(v => SetDynLookup(r, dd, v))"
+                                                                    ValueChanged="@(v => SetDynLookup(r, dd, v))" FormValues="RowValues(r)"
                                                                     ActorUserId="_actorId" Placeholder="Buscar en el contenedor..." />
                                                                 <button type="button" class="cd-lk-x" title="Cancelar" @onclick="CloseEdit">&times;</button>
                                                             </div>
@@ -1700,6 +1700,7 @@ else
                                     }
                                 </select>
                             </div>
+                            @FiltroFilaUi(se.Filtro, se.Columns, se.TableId is not null, () => se.Dirty = true)
                         }
                         <label class="cd-cfg-check">
                             <input type="checkbox" checked="@se.NoReuse" @onchange="e => SysNoReuseChanged(se, e)" />
@@ -1777,6 +1778,7 @@ else
                                     }
                                 </select>
                             </div>
+                            @FiltroFilaUi(sf.Filtro, sf.Columns, sf.TableId is not null, () => sf.Dirty = true)
                             <div class="cd-cfg-hint">Busqueda con sugerencias sobre la tabla del Contenedor. Guarda la fila elegida (referencia viva).</div>
                         }
 
@@ -3309,6 +3311,7 @@ else
         public Guid? DisplayColId;
         public List<LookupTableDto> Tables = new();
         public List<LookupColumnDto> Columns = new();
+        public RowFilterEdit Filtro = new();   // "depende de la fila" (p. ej. NIT del proveedor)
     }
 
     private bool _fieldsConfigOpen;
@@ -3333,6 +3336,7 @@ else
         public Guid? DisplayColId;
         public List<LookupTableDto> Tables = new();
         public List<LookupColumnDto> Columns = new();
+        public RowFilterEdit Filtro = new();   // "depende de la fila" (p. ej. NIT del proveedor)
         public bool NoReuse;                 // "no reusar el mismo valor en otra factura"
         public bool Dirty;
     }
@@ -3341,7 +3345,11 @@ else
     private string SysSubtitle(string col)
     {
         var parts = new List<string>();
-        if (_sysSource.ContainsKey(col)) { parts.Add("Fuente: Contenedor"); }
+        if (_sysSource.TryGetValue(col, out var sc))
+        {
+            parts.Add("Fuente: Contenedor");
+            if (FiltroDesde(sc).FromKey.Length > 0) { parts.Add("Depende de la fila"); }
+        }
         if (_sysUnique.Contains(col)) { parts.Add("No reusar"); }
         return parts.Count == 0 ? "Sin configuración" : string.Join(" · ", parts);
     }
@@ -3375,6 +3383,7 @@ else
                 var cfg = DataLookupConfig.TryParse(d.OptionsJson);
                 if (cfg is null) { continue; }
                 fe.ModelId = cfg.ModelId; fe.TableId = cfg.TableId; fe.DisplayColId = cfg.DisplayColumnId;
+                fe.Filtro = FiltroDesde(cfg);
                 try { fe.Tables = (await Lookups.ListTablesAsync(cfg.ModelId)).ToList(); } catch { }
                 try { fe.Columns = (await Lookups.ListColumnsAsync(cfg.TableId)).ToList(); } catch { }
             }
@@ -3386,6 +3395,7 @@ else
                 if (_sysSource.TryGetValue(key, out var cfg))
                 {
                     se.SourceType = "Lookup"; se.ModelId = cfg.ModelId; se.TableId = cfg.TableId; se.DisplayColId = cfg.DisplayColumnId;
+                    se.Filtro = FiltroDesde(cfg);
                     try { se.Tables = (await Lookups.ListTablesAsync(cfg.ModelId)).ToList(); } catch { }
                     try { se.Columns = (await Lookups.ListColumnsAsync(cfg.TableId)).ToList(); } catch { }
                 }
@@ -3417,14 +3427,14 @@ else
     private async Task LkModelChanged(FieldEdit fe, ChangeEventArgs e)
     {
         fe.ModelId = Guid.TryParse(e.Value?.ToString(), out var g) ? g : null;
-        fe.TableId = null; fe.DisplayColId = null; fe.Columns = new();
+        fe.TableId = null; fe.DisplayColId = null; fe.Columns = new(); fe.Filtro.ColumnId = null;
         try { fe.Tables = (await Lookups.ListTablesAsync(fe.ModelId)).ToList(); } catch { fe.Tables = new(); }
         fe.Dirty = true;
     }
     private async Task LkTableChanged(FieldEdit fe, ChangeEventArgs e)
     {
         fe.TableId = Guid.TryParse(e.Value?.ToString(), out var g) ? g : null;
-        fe.DisplayColId = null;
+        fe.DisplayColId = null; fe.Filtro.ColumnId = null;
         try { fe.Columns = fe.TableId is Guid t ? (await Lookups.ListColumnsAsync(t)).ToList() : new(); } catch { fe.Columns = new(); }
         fe.Dirty = true;
     }
@@ -3446,14 +3456,14 @@ else
     private async Task SysLkModelChanged(SysEdit se, ChangeEventArgs e)
     {
         se.ModelId = Guid.TryParse(e.Value?.ToString(), out var g) ? g : null;
-        se.TableId = null; se.DisplayColId = null; se.Columns = new();
+        se.TableId = null; se.DisplayColId = null; se.Columns = new(); se.Filtro.ColumnId = null;
         try { se.Tables = (await Lookups.ListTablesAsync(se.ModelId)).ToList(); } catch { se.Tables = new(); }
         se.Dirty = true;
     }
     private async Task SysLkTableChanged(SysEdit se, ChangeEventArgs e)
     {
         se.TableId = Guid.TryParse(e.Value?.ToString(), out var g) ? g : null;
-        se.DisplayColId = null;
+        se.DisplayColId = null; se.Filtro.ColumnId = null;
         try { se.Columns = se.TableId is Guid t ? (await Lookups.ListColumnsAsync(t)).ToList() : new(); } catch { se.Columns = new(); }
         se.Dirty = true;
     }
@@ -3470,12 +3480,96 @@ else
         {
             var tName = se.Tables.FirstOrDefault(t => t.Id == tid)?.Name;
             var cName = se.DisplayColId is Guid dc ? se.Columns.FirstOrDefault(c => c.Id == dc)?.Name : null;
-            json = new DataLookupConfig(tid, se.ModelId, se.DisplayColId, TableName: tName, DisplayColumnName: cName).ToJson();
+            json = new DataLookupConfig(tid, se.ModelId, se.DisplayColId, Filters: FiltrosDe(se.Filtro),
+                TableName: tName, DisplayColumnName: cName).ToJson();
         }
         await Fields.SaveSystemSourceAsync(se.ColumnKey, json, se.NoReuse);
         se.Dirty = false;
         await RefreshDynAsync();
     }
+
+    // ---- "Depende de la fila": la lista del contenedor se filtra con un dato de la factura ----
+    // Claves que se le pasan a la lista (FormValues). Se guardan en la config: no renombrar.
+    private static readonly (string Key, string Label)[] _rowKeys =
+    {
+        ("nit_proveedor", "NIT del proveedor"),
+        ("nombre_proveedor", "Nombre del proveedor"),
+        ("num_factura_proveedor", "No. factura del proveedor"),
+    };
+    private static Dictionary<string, string?> RowValues(ConciliacionDianRenglonDto r) => new(StringComparer.Ordinal)
+    {
+        ["nit_proveedor"] = r.NitProveedor,
+        ["nombre_proveedor"] = r.NombreProveedor,
+        ["num_factura_proveedor"] = r.NumFacturaProveedor,
+    };
+
+    private sealed class RowFilterEdit
+    {
+        public string FromKey = "";   // "" = no depende de la fila
+        public Guid? ColumnId;        // columna del contenedor que debe coincidir
+        public bool Exact = true;     // igualdad (recomendado para NIT) vs "contiene"
+        public bool Required = true;  // fila sin el dato -> lista vacia
+    }
+    internal static bool EsClaveFila(string? key) => key is not null && _rowKeys.Any(k => k.Key == key);
+    private static RowFilterEdit FiltroDesde(DataLookupConfig cfg)
+    {
+        var f = cfg.Filters?.FirstOrDefault(x => EsClaveFila(x.FromFieldKey));
+        return f is null ? new() : new() { FromKey = f.FromFieldKey!, ColumnId = f.ColumnId, Exact = f.Exact, Required = f.RequireSource };
+    }
+    private static List<DataLookupFilterConfig>? FiltrosDe(RowFilterEdit fx) =>
+        fx.FromKey.Length > 0 && fx.ColumnId is Guid c ? new() { new(c, null, fx.FromKey, fx.Required, fx.Exact) } : null;
+    private static void SetFiltroFuente(RowFilterEdit fx, List<LookupColumnDto> cols, ChangeEventArgs e)
+    {
+        fx.FromKey = e.Value?.ToString() ?? "";
+        if (fx.FromKey.Length == 0 || fx.ColumnId is not null) { return; }
+        // Sugerir la columna: para NIT, la que se llame NIT o PROVEEDOR; para nombre, PROVEEDOR/NOMBRE.
+        string[] pistas = fx.FromKey == "nit_proveedor" ? new[] { "nit", "proveedor" }
+            : fx.FromKey == "nombre_proveedor" ? new[] { "nombre", "proveedor", "razon" } : new[] { "factura" };
+        fx.ColumnId = pistas.Select(p => cols.FirstOrDefault(c => c.Name.Contains(p, StringComparison.OrdinalIgnoreCase)))
+            .FirstOrDefault(c => c is not null)?.Id;
+        fx.Exact = fx.FromKey != "nombre_proveedor";
+    }
+
+    private RenderFragment FiltroFilaUi(RowFilterEdit fx, List<LookupColumnDto> cols, bool tablaElegida, Action dirty) =>
+        @<div class="cd-cfg-sub">
+            <div class="cd-cfg-subtitle">Depende de la fila</div>
+            <div class="cd-cfg-hint">Muestra solo las filas del contenedor que coinciden con un dato de la factura. Ej.: las ordenes de compra del NIT del proveedor de esa fila.</div>
+            <div class="cd-cfg-row">
+                <label class="cd-cfg-lbl">Dato de la fila</label>
+                <select class="cd-in" disabled="@(!tablaElegida)" @onchange="@(e => { SetFiltroFuente(fx, cols, e); dirty(); })">
+                    <option value="" selected="@(fx.FromKey.Length == 0)">No depende de la fila (lista completa)</option>
+                    @foreach (var k in _rowKeys)
+                    {
+                        <option value="@k.Key" selected="@(fx.FromKey == k.Key)">@k.Label</option>
+                    }
+                </select>
+            </div>
+            @if (fx.FromKey.Length > 0)
+            {
+                <div class="cd-cfg-row">
+                    <label class="cd-cfg-lbl">Columna del contenedor que debe coincidir</label>
+                    <select class="cd-in" @onchange="@(e => { fx.ColumnId = Guid.TryParse(e.Value?.ToString(), out var g) ? g : null; dirty(); })">
+                        <option value="" selected="@(fx.ColumnId is null)">-- Elige la columna --</option>
+                        @foreach (var c in cols)
+                        {
+                            <option value="@c.Id" selected="@(fx.ColumnId == c.Id)">@c.Name</option>
+                        }
+                    </select>
+                </div>
+                @if (fx.ColumnId is null)
+                {
+                    <div class="cd-cfg-warn">Falta elegir la columna: sin ella la lista no se filtra.</div>
+                }
+                <label class="cd-cfg-check">
+                    <input type="checkbox" checked="@fx.Exact" @onchange="@(e => { fx.Exact = e.Value is bool b && b; dirty(); })" />
+                    Coincidencia exacta (recomendado para NIT; si no, basta con que contenga el dato)
+                </label>
+                <label class="cd-cfg-check">
+                    <input type="checkbox" checked="@fx.Required" @onchange="@(e => { fx.Required = e.Value is bool b && b; dirty(); })" />
+                    Si la fila no tiene ese dato, no mostrar nada
+                </label>
+            }
+        </div>;
 
     private static List<string> ParseOptions(string text) =>
         (text ?? "").Split(',').Select(o => o.Trim()).Where(o => o.Length > 0).ToList();
@@ -3487,7 +3581,8 @@ else
         {
             var tName = fe.Tables.FirstOrDefault(t => t.Id == tid)?.Name;
             var cName = fe.DisplayColId is Guid dc ? fe.Columns.FirstOrDefault(c => c.Id == dc)?.Name : null;
-            optionsJson = new DataLookupConfig(tid, fe.ModelId, fe.DisplayColId, TableName: tName, DisplayColumnName: cName).ToJson();
+            optionsJson = new DataLookupConfig(tid, fe.ModelId, fe.DisplayColId, Filters: FiltrosDe(fe.Filtro),
+                TableName: tName, DisplayColumnName: cName).ToJson();
         }
         else if (fe.Type == "Calculated")
         {
@@ -4589,7 +4684,7 @@ else
     private async Task OpenFilesAsync(ConciliacionDianRenglonDto r)
     {
         _filesRenglon = r; _filesOpen = true; _filesLoading = true; _filesList = new(); _filesSelected = null;
-        try { _filesList = (await Files.ListAsync("ConciliacionDian", r.Cufe)).ToList(); }
+        try { _filesList = OrdenarArchivos(await Files.ListAsync("ConciliacionDian", r.Cufe)); }
         catch { _filesList = new(); }
         finally { _filesLoading = false; }
         // Por defecto abre el primer PDF (mejor para ver); si no hay, el primero de la lista.
@@ -4597,6 +4692,22 @@ else
                          ?? _filesList.FirstOrDefault();
     }
     private void SelectFile(StoredFileDto f) => _filesSelected = f;
+
+    // Orden de los documentos de la factura: primero los del proveedor integrador, luego otros y al final los de
+    // la DIAN; dentro de cada grupo el PDF antes que el XML. Asi el que se abre por defecto es el PDF del integrador.
+    internal static List<StoredFileDto> OrdenarArchivos(IEnumerable<StoredFileDto> files) => files
+        .OrderBy(f => GrupoArchivo(f))
+        .ThenBy(f => (f.ContentType ?? "").Contains("pdf", StringComparison.OrdinalIgnoreCase)
+                     || (f.FileName ?? "").EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) ? 0 : 1)
+        .ThenBy(f => f.FileName, StringComparer.OrdinalIgnoreCase)
+        .ToList();
+    private static int GrupoArchivo(StoredFileDto f)
+    {
+        var r2 = f.Ref2 ?? "";
+        if (r2.StartsWith("NEWTON", StringComparison.OrdinalIgnoreCase)
+            || (f.FileName ?? "").Contains("newton", StringComparison.OrdinalIgnoreCase)) { return 0; }
+        return r2.StartsWith("DIAN", StringComparison.OrdinalIgnoreCase) ? 2 : 1;
+    }
     private void CloseFiles() { _filesOpen = false; _filesRenglon = null; _filesList = new(); _filesSelected = null; }
 
     // ---- Historial de asignaciones (popup del conteo) ----

@@ -2,6 +2,16 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-14 - ECOREX.desarrollo: titulo del modulo = nombre en el menu (Autorizacion compras DIAN) v0.16.494
+
+- **Hecho**: pedido del usuario: al entrar a /autorizacion-compras-dian el titulo (h1 y pestana) es el nombre que el
+  tenant le dio al elemento en el Administrador de Menu (p. ej. "Buzon factura compra electronica"); sin menu queda el
+  nombre fijo. Helper puro MenuConfig/MenuItemTitle.Find (ruta sin / ni mayusculas ni query; solo Items) + servicio
+  SuperAdmin MenuTitleService (vista asignada del usuario o la IsDefault, scope aislado). Reusable en otros modulos.
+  Sin migracion.
+- **Pruebas**: build 0 errores; MenuItemTitleTests 6; SuperAdmin 425; format OK.
+- **Siguiente**: deploy con OK del usuario.
+
 ## 2026-12-14 - ECOREX.desarrollo: integra feat/conciliador-menu-opciones (b68e6af7) como v0.16.493
 
 - **Hecho**: Autorizacion facturas compras DIAN (/autorizacion-compras-dian): boton "Ordenar" con orden en cascada

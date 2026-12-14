@@ -363,6 +363,8 @@ builder.Services.AddSingleton<Ecorex.Application.Tenancy.IDevTunnel, Ecorex.Supe
 // Gate por circuito que serializa el acceso al DbContext desde todos los DynamicFormRenderer del
 // mismo circuito (evita "second operation on this context" cuando dos formularios cargan a la vez).
 builder.Services.AddScoped<Ecorex.SuperAdmin.Services.CircuitFormGate>();
+// Titulo de pantalla = nombre del elemento en el menu del tenant (Administrador de Menu).
+builder.Services.AddScoped<Ecorex.SuperAdmin.Services.MenuTitleService>();
 // Almacen de los binarios del Gestor Documental. Se registra AQUI y no en Application porque es
 // la unica capa que conoce WebRootPath; el servicio documental solo ve la interfaz.
 builder.Services.AddScoped<Ecorex.Application.Documentos.IDocumentoFileStore,

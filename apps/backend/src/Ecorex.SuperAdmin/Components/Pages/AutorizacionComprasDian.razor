@@ -21,15 +21,16 @@
 @implements IAsyncDisposable
 @inject AuthenticationStateProvider AuthState
 @inject IJSRuntime JS
+@inject Ecorex.SuperAdmin.Services.MenuTitleService MenuTitle
 
-<PageTitle>Autorizacion facturas compras DIAN - ECOREX.tareas</PageTitle>
+<PageTitle>@_titulo - ECOREX.tareas</PageTitle>
 
 <div class="ac-wrap">
     <div class="ac-head">
         <div class="ac-head-row">
             <div>
                 <div class="ac-kicker">COMPRAS</div>
-                <h1 class="ac-title">Autorizacion facturas compras DIAN</h1>
+                <h1 class="ac-title">@_titulo</h1>
             </div>
         </div>
         <p class="ac-sub">Facturas de compra reportadas a la DIAN que aun no tienen una orden de compra y estan pendientes de autorizar. Selecciona una para ver su documento.</p>
@@ -680,8 +681,13 @@
         return st.User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value ?? "Usuario";
     }
 
+    // Titulo = nombre del elemento en el menu del tenant (Administrador de Menu); sin menu, el nombre fijo.
+    private const string TituloPorDefecto = "Autorizacion facturas compras DIAN";
+    private string _titulo = TituloPorDefecto;
+
     protected override async Task OnInitializedAsync()
     {
+        _titulo = await MenuTitle.ForRouteAsync("autorizacion-compras-dian") ?? TituloPorDefecto;
         await EnTurnoAsync(async () =>
         {
             _cfg = await Cfg.GetAsync();

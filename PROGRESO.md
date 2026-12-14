@@ -2,6 +2,23 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-14 - ECOREX.desarrollo: el agente de seguimiento ya no le escribe a casos decididos v0.16.491
+
+- **Sintoma** (prod AGRO): un cliente aprobo por el enlace y la tarea estaba en Cierre, pero el nodo "Agente
+  seguimiento inteligente" le seguia escribiendo (2 tareas reportadas). El fork abre 3 ramas (Notificacion por enlace,
+  agente con cadencia, compuerta humana); un EndEvent solo apaga su rama y el paso del agente quedaba Pending + vigente
+  reteniendo la linea. Medicion: 284 de 354 seguimientos vivos ya estaban en casos con fin.
+- **Hecho**: (A) WorkflowEngine: al llegar a un EndEvent cierra en silencio los pasos vigentes de nodos con agente y
+  cadencia (Skipped, sin reintento ni espera) y suelta la linea con marca de cierre-por-flujo (SARA atiende sin
+  duplicar). (C) WorkflowDecisionLinkService: al decidir el cliente por el enlace, cierra igual la rama del agente (la
+  rama del enlace ya enruto; el agente NO enruta para no crear un segundo "Cliente decide comprar"). (B) red de
+  seguridad en WorkflowAgentStepRunner antes de invocar al modelo: si hay fin Completed en el ciclo o un enlace usado
+  en otra compuerta despues de que arranco el paso, se cierra sin escribir ni gastar tokens. Helper comun
+  WorkflowInstanceLifecycle.CloseDecidedFollowUpStepsAsync. Sin migracion.
+- **Pruebas**: Integration PG WorkflowFollowUpClosureTests 5/5 (compra, no compra, enlace, red de seguridad, sin
+  decision sigue igual) + 72 de flujos/agentes/enlaces; Application 2717; SuperAdmin 421; format OK.
+- **Siguiente**: deploy con OK del usuario. Ojo: una de las tareas reportadas seguia en prod con el paso del agente Pending + vigente.
+
 ## 2026-12-14 - ECOREX.desarrollo: integra feat/directorio-modular (25a7a099) como v0.16.490
 
 - **Hecho**: Directorio Modular: (1) campo nuevo "Correo del contacto" (mod_publica, despues de Cargo); el correo del

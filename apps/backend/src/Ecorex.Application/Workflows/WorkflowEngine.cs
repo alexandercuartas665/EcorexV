@@ -1312,6 +1312,37 @@ public sealed class WorkflowEngine : IWorkflowEngine
             }
         }
         steps.Add(AddStep(instance, endNode, cycleIndex, isCycleStart: false, WorkflowStepStatus.Completed, isCurrent: false));
+        await CloseFollowUpBranchesAsync(steps, endNode, task, cancellationToken);
+    }
+
+    /// <summary>
+    /// Al llegar a un EVENTO DE FIN, el caso ya se decidio: las ramas paralelas de SEGUIMIENTO de un agente (nodo
+    /// con agente y cadencia, AgentFollowUpJson) que sigan vigentes se cierran en silencio. Un fin normal solo
+    /// apaga SU rama (D11), y la rama del agente quedaba Pending + vigente: el barrido la seguia tomando y le
+    /// seguia escribiendo al cliente de un caso ya cerrado, reteniendo ademas la linea. Las demas ramas (pasos
+    /// humanos) no se tocan.
+    /// </summary>
+    private async Task CloseFollowUpBranchesAsync(
+        List<WorkflowStepHistory> steps, WorkflowNode endNode, TaskItem? task, CancellationToken cancellationToken)
+    {
+        var live = steps.Where(s => s.IsCurrent && s.Status == WorkflowStepStatus.Pending).ToList();
+        if (live.Count == 0) { return; }
+        var liveNodeIds = live.Select(s => s.NodeId).Distinct().ToList();
+        var followUpNodeIds = await _db.WorkflowNodes.AsNoTracking()
+            // AgentFollowUpJson es jsonb: solo se compara con null (comparar con "" no es json valido en Postgres).
+            .Where(n => liveNodeIds.Contains(n.Id) && n.AgentFollowUpJson != null
+                && _db.WorkflowNodeAgents.Any(a => a.NodeId == n.Id))
+            .Select(n => n.Id)
+            .ToListAsync(cancellationToken);
+        if (followUpNodeIds.Count == 0) { return; }
+        var toClose = live.Where(s => followUpNodeIds.Contains(s.NodeId)).ToList();
+        var closed = await WorkflowInstanceLifecycle.CloseDecidedFollowUpStepsAsync(
+            _db, toClose, task?.Id, DateTimeOffset.UtcNow, cancellationToken);
+        if (closed > 0 && task is not null)
+        {
+            AddTaskActivity(task, null, "Sistema",
+                $"cerro el seguimiento del agente: el caso llego al fin '{endNode.Name ?? endNode.BpmnElementId}' (no se le vuelve a escribir al cliente)");
+        }
     }
 
     /// <summary>Mueve la tarjeta de la tarea al tablero/columna destino del nodo (si lo tiene). Columna

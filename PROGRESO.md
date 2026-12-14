@@ -12,6 +12,20 @@
   vuelve a 10. Tras el merge: build de la solucion y SuperAdmin.Tests.
 - **Siguiente**: deploy con OK del usuario (no domingo 01-13h).
 
+## 2026-12-14 - directorio: ir a la ficha de un contacto y volver (Directorio Modular)
+
+- **Pedido**: en el prototipo del Modular (ficha-modal.js) se puede abrir la ficha de un contacto desde las relaciones
+  de la organizacion, pero no hay forma de regresar. Llevarlo a la app CON regreso.
+- **Hecho**: `DmRelacionesPanel` agrega en cada vinculo el boton "Abrir su ficha". `DirectorioModularFichaModal`
+  maneja una pila de navegacion propia (sirve en Directorio, Gestor de contactos y asistente de tareas): la ficha
+  vinculada se abre encima con barra "Volver a <anterior>" y miga de pan; el boton del pie pasa a "Volver"; Guardar
+  en una ficha abierta asi guarda y regresa a la anterior (recargada); la X cierra todo y, si se guardo algo en el
+  camino, el padre recarga su listado. Con cambios sin guardar pregunta antes de salir. La conversion persona ->
+  organizacion tambien abre la nueva organizacion con "Volver". Sin migracion.
+- **Pruebas**: BD copia (SOLDARCO Modular): empresa -> contacto -> empresa -> volver -> volver; guardar cargo en el
+  contacto vuelve a la empresa con el cargo del vinculo actualizado; X recarga el listado; aviso de cambios sin
+  guardar. Build Release de la solucion + SuperAdmin.Tests 419/419.
+
 ## 2026-12-14 - directorio: el Cargo de una organizacion se veia vacio (Directorio Modular)
 
 - **Reporte**: "cuando se registra un contacto el cargo no se esta guardando" (SOLDARCO, Modular).

@@ -808,7 +808,7 @@ public sealed class DirectorioModularFichaService : IDirectorioModularFichaServi
     // ---- Creacion simultanea Organizacion + Persona (O1-3): reparto de los valores de la ficha ----
 
     /// <summary>Campos EXCLUSIVOS de la persona en la seccion publica (se quitan de la organizacion).</summary>
-    private static readonly string[] CamposPersona = { "contacto", "telefono_contacto", "cargo", "correo_contacto" };
+    private static readonly string[] CamposPersona = DirectorioModularDefaults.CamposSoloPersona;
 
     /// <summary>Campos publicos COMPARTIDOS que la persona de contacto tambien hereda de la ficha (ciudad,
     /// pais). NO se quitan de la organizacion: quedan en ambos registros. El correo ya NO se comparte: la

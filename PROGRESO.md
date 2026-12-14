@@ -2,6 +2,20 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-14 - directorio: el Cargo de una organizacion se veia vacio (Directorio Modular)
+
+- **Reporte**: "cuando se registra un contacto el cargo no se esta guardando" (SOLDARCO, Modular).
+- **Diagnostico**: el cargo SI se guarda en la persona (reproducido por Chrome en local y en prod con un
+  registro de prueba ya borrado: crear empresa+contacto, contacto solo, editar). Lo que se ve vacio es la
+  ficha de la ORGANIZACION al consultarla: mostraba el campo "Cargo" (que es del contacto) vacio, porque la
+  visibilidad por naturaleza solo ocultaba los campos con sufijo `_contacto`. El cargo real aparece abajo en
+  "Contactos de la organizacion".
+- **Hecho**: lista unica `DirectorioModularDefaults.CamposSoloPersona` (contacto, telefono_contacto, cargo,
+  correo_contacto) usada por el reparto org+persona y por el modal; en edicion de una organizacion ya no se
+  muestra "Cargo". Sin migracion.
+- **Dato de prod**: 6 de 13 personas recientes de SOLDARCO no tienen cargo y no queda rastro en ficha ni
+  vinculo: se crearon sin cargo (no se perdio).
+
 ## 2026-12-12 - ECOREX.desarrollo: integra feat/conciliador-menu-opciones (71227318 + 24a34620) como v0.16.487
 
 - **Hecho**: (1) grilla del Conciliador DIAN: las columnas se pueden angostar aunque tengan cajas de edicion

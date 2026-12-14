@@ -156,6 +156,10 @@ public static class DirectorioModularDefaults
         new("empleado", "tipo_contrato",  "Tipo de contrato", TerceroFieldType.Select, 1, O("Indefinido","Termino fijo","Obra o labor","Prestacion de servicios")),
     ];
 
+    /// <summary>Campos EXCLUSIVOS de la persona de contacto en la seccion publica: al crear empresa + contacto
+    /// van solo a la persona, y al consultar una organizacion no se muestran (su valor vive en el contacto).</summary>
+    public static readonly string[] CamposSoloPersona = { "contacto", "telefono_contacto", "cargo", "correo_contacto" };
+
     /// <summary>Clave de seccion con prefijo Modular (la que se guarda en TerceroFichaDefinition.FichaKey).</summary>
     public static string SeccionKey(string key) => SeccionPrefix + key;
 }

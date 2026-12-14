@@ -2,6 +2,18 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-14 - ECOREX.desarrollo: integra feat/conciliador-menu-opciones (84b43e6f) como v0.16.492
+
+- **Hecho**: Conciliador DIAN, lista del Contenedor que depende de la fila. En "Campos de la tabla" (columna fija OC /
+  N factura SISTEMA y campos a medida tipo Lista del Contenedor) bloque "Depende de la fila": dato de la fila
+  (nit_proveedor / nombre_proveedor / num_factura_proveedor), columna del contenedor, coincidencia exacta y fila sin
+  dato = lista vacia; se guarda en DataLookupConfig.Filters (FromFieldKey); la grilla pasa FormValues de la fila.
+  Motor de listas: DataLookupFilterConfig.Exact + ExactFilterColumns (igualdad con trim, sin mayusculas); por defecto
+  sigue "contiene" (sin cambio para formularios, tercero ni item). Sin migracion.
+- **Pruebas**: en la rama build, Application 2718, SuperAdmin 421, integracion DataContainerPaging + DataLookup 26; BD
+  copia: una fila muestra solo las OC de su proveedor. Tras el merge: build, Application, SuperAdmin, integracion PG.
+- **Siguiente**: deploy con OK del usuario (no domingo 01-13h).
+
 ## 2026-12-14 - ECOREX.desarrollo: el agente de seguimiento ya no le escribe a casos decididos v0.16.491
 
 - **Sintoma** (prod AGRO): un cliente aprobo por el enlace y la tarea estaba en Cierre, pero el nodo "Agente

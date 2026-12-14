@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-14 - ECOREX.desarrollo: integra feat/conciliador-menu-opciones (7f7f3eb8) como v0.16.489
+
+- **Hecho**: Conciliador DIAN, visor de archivos de la fila (clip): primero el proveedor integrador (NEWTON_*), luego
+  otros y al final la DIAN (DIAN_*); en cada grupo el PDF antes que el XML; por defecto abre el PDF del integrador.
+  ConciliacionDian.OrdenarArchivos + ConciliacionArchivosOrdenTests. Sin migracion.
+- **Pruebas**: build de la solucion y SuperAdmin.Tests tras el merge.
+- **Siguiente**: deploy con OK del usuario (no domingo 01-13h).
+
 ## 2026-12-14 - ECOREX.desarrollo: integra feat/conciliador-menu-opciones (cc19852b) como v0.16.488
 
 - **Hecho**: Extraccion de datos > flujo > Historial de corridas con filtro por fecha. Nuevo

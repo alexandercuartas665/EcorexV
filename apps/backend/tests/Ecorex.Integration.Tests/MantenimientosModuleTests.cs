@@ -989,6 +989,16 @@ public abstract class MantenimientosModuleTestsBase
         Assert.Equal(board.Id, tarea.BoardId);
         Assert.NotNull(tarea.WorkflowInstanceId);
 
+        // Tecnico sin el cargo del primer paso ("Asignar tecnico" es del coordinador): la actividad no falla,
+        // nace para el coordinador y el tecnico queda sugerido en la descripcion.
+        var tecnico = await SeedUserAsync(t, "tecnico sugerido");
+        var conSugerido = await Prog(ctx, t, coord.PlatformUserId, conPrimerPaso: true).CrearActividadAsync(new CrearActividadMttoRequest(equipo,
+            MttoIntervencionTipo.Preventivo, MttoActividadOrigen.Manual, "Con tecnico sugerido", null, new DateOnly(2026, 12, 6), tecnico.TenantUserId));
+        Assert.True(conSugerido.Ok, conSugerido.Error);
+        var tareaSug = await ctx.TaskItems.AsNoTracking().SingleAsync(x => x.Number == conSugerido.Codigo);
+        Assert.NotEqual(tecnico.TenantUserId, tareaSug.AssigneeTenantUserId);
+        Assert.Contains("sugerido", tareaSug.Description);
+
         // Idempotente: reinstalar no duplica nada.
         var otra = await Kit(ctx, t, coord.PlatformUserId).InstalarTallerAsync();
         Assert.True(otra.Ok, otra.Error);
@@ -1099,12 +1109,13 @@ public abstract class MantenimientosModuleTestsBase
         return (board.Id, col.Id, sub.Id);
     }
 
-    private static MantenimientoProgramacionService Prog(EcorexDbContext ctx, Guid tenantId, Guid? userId = null)
+    private static MantenimientoProgramacionService Prog(EcorexDbContext ctx, Guid tenantId, Guid? userId = null, bool conPrimerPaso = false)
     {
         var tc = new TestTenantContext(tenantId, userId);
         var engine = new WorkflowEngine(ctx, tc, new NoOpWorkflowRuleHook(), new NoOpTaskBroadcaster());
         var tasks = new TaskItemService(ctx, tc, new SequenceService(ctx, tc), engine, new NoOpEmailSender(), new NodeAssigneeResolver(ctx));
-        return new MantenimientoProgramacionService(ctx, tc, tasks, new FixedClock(Ahora), NullLogger<MantenimientoProgramacionService>.Instance);
+        return new MantenimientoProgramacionService(ctx, tc, tasks, new FixedClock(Ahora), NullLogger<MantenimientoProgramacionService>.Instance,
+            conPrimerPaso ? new WorkflowStartService(ctx, new NodeAssigneeResolver(ctx)) : null);
     }
 
 

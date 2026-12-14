@@ -4,6 +4,7 @@ using Ecorex.Application.Common;
 using Ecorex.Application.Forms;
 using Ecorex.Application.Scheduling;
 using Ecorex.Application.Tenancy;
+using Ecorex.Application.Workflows;
 using Ecorex.Domain.Entities;
 using Ecorex.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -98,16 +99,21 @@ public sealed class MantenimientoProgramacionService : IMttoProgramacionService
     private readonly ITaskItemService _tasks;
     private readonly TimeProvider _clock;
     private readonly ILogger<MantenimientoProgramacionService> _logger;
+    private readonly IWorkflowStartService? _start;
+    private readonly IFormResponseService? _forms;
 
     public MantenimientoProgramacionService(
         IApplicationDbContext db, ITenantContext tenant, ITaskItemService tasks, TimeProvider clock,
-        ILogger<MantenimientoProgramacionService> logger)
+        ILogger<MantenimientoProgramacionService> logger,
+        IWorkflowStartService? start = null, IFormResponseService? forms = null)
     {
         _db = db;
         _tenant = tenant;
         _tasks = tasks;
         _clock = clock;
         _logger = logger;
+        _start = start;
+        _forms = forms;
     }
 
     public static DateOnly Avanzar(DateOnly fecha, int cada, MttoRecurrenciaUnidad unidad) => unidad switch
@@ -637,6 +643,30 @@ public sealed class MantenimientoProgramacionService : IMttoProgramacionService
         var cliente = tercero?.Nombre;
         var tipoEquipo = await _db.MttoTiposEquipo.AsNoTracking().IgnoreQueryFilters()
             .Where(t => t.Id == equipo.TipoEquipoId).Select(t => t.Nombre).FirstOrDefaultAsync(ct);
+        // Tecnico SUGERIDO: si el primer paso del flujo exige un cargo que el tecnico no ocupa (p.ej. "Asignar
+        // tecnico" del coordinador), la actividad nace para ese cargo y el tecnico queda sugerido (descripcion +
+        // campo del formulario del paso prellenado). Asi la programacion no falla y el coordinador solo confirma.
+        Guid? sugerido = null;
+        FirstStepDto? paso = null;
+        if (tecnico is Guid tec && _start is not null)
+        {
+            paso = await _start.ResolveFirstStepAsync(subcategoriaId, ct);
+            if (paso.Cargos.Count > 0 && !paso.CandidateUserIds.Contains(tec))
+            {
+                sugerido = tec;
+                tecnico = null;
+            }
+        }
+        if (sugerido is Guid sid)
+        {
+            var nombreSug = await _db.TenantUsers.AsNoTracking().Where(u => u.Id == sid)
+                .Select(u => u.PlatformUser != null && u.PlatformUser.DisplayName != null && u.PlatformUser.DisplayName != ""
+                    ? u.PlatformUser.DisplayName : u.Email)
+                .FirstOrDefaultAsync(ct);
+            var nota = "T\u00e9cnico sugerido: " + (nombreSug ?? "\u2014") + " (el coordinador lo confirma en el paso "
+                + (paso?.NodeName ?? "de asignaci\u00f3n") + ").";
+            detalle = string.IsNullOrWhiteSpace(detalle) ? nota : detalle.Trim() + "\n" + nota;
+        }
         var titulo = Recortar((esRecogida ? "Recoger equipo" : TipoTexto(act.Tipo)) + " \u00b7 " + equipo.Codigo + " " + equipo.Nombre + " \u00b7 " + act.Titulo, 200);
         var request = new CreateTaskItemRequest(
             Title: titulo,
@@ -679,7 +709,41 @@ public sealed class MantenimientoProgramacionService : IMttoProgramacionService
         act.TaskItemId = result.Value.Item.Id;
         act.TaskNumber = result.Value.Item.Number;
         await _db.SaveChangesAsync(ct);
+        if (sugerido is Guid s && paso?.NodeId is Guid nodo && !string.IsNullOrEmpty(act.TaskNumber))
+        {
+            await PrellenarSugeridoAsync(nodo, paso.WorkflowDefinitionId, act.TaskNumber, s, ct);
+        }
         return (true, null, act.TaskNumber);
+    }
+
+    /// <summary>Deja el tecnico sugerido en el formulario del primer paso (el campo de usuario que el flujo usa
+    /// para asignar: AssigneeFormFieldCode de algun nodo, o mt_tecnico del kit). Best-effort: si falla, la
+    /// actividad ya existe y la descripcion conserva la sugerencia.</summary>
+    private async Task PrellenarSugeridoAsync(Guid nodo, Guid? definicion, string numero, Guid tecnico, CancellationToken ct)
+    {
+        if (_forms is null) { return; }
+        try
+        {
+            var codigos = await _db.WorkflowNodeForms.AsNoTracking().Where(f => f.NodeId == nodo)
+                .OrderBy(f => f.SortOrder).Select(f => f.Definition!.Code).ToListAsync(ct);
+            if (codigos.Count == 0) { return; }
+            var campos = definicion is Guid def
+                ? await _db.WorkflowNodes.AsNoTracking()
+                    .Where(n => n.DefinitionId == def && n.AssigneeFormFieldCode != null && n.AssigneeFormFieldCode != "")
+                    .Select(n => n.AssigneeFormFieldCode!).Distinct().ToListAsync(ct)
+                : new List<string>();
+            if (!campos.Contains("mt_tecnico")) { campos.Add("mt_tecnico"); }
+            var valores = campos.ToDictionary(c => c, _ => (string?)tecnico.ToString());
+            foreach (var codigo in codigos)
+            {
+                await _forms.PrefillDraftAsync(codigo, numero, valores, null, null, ct);
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogWarning(ex, "Mantenimientos: no se pudo prellenar el tecnico sugerido en la actividad {Numero}.", numero);
+            _db.DescartarPendientes();
+        }
     }
 
     private static string? Vacio(string? v) => string.IsNullOrWhiteSpace(v) ? null : v.Trim();

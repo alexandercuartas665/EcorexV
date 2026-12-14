@@ -26,7 +26,18 @@
                 <button class="fm-x" @onclick="Close">&times;</button>
             </div>
 
-            <div class="fm-body">
+            @* Ficha abierta desde una relacion: miga de pan y regreso a la ficha anterior. *@
+            @if (_navPila.Count > 0)
+            {
+                <div class="fm-nav">
+                    <button type="button" class="fm-nav-back" @onclick="VolverAsync" disabled="@_saving">
+                        <i class="fa fa-arrow-left"></i> Volver a @_navPila.Peek().Nombre
+                    </button>
+                    <span class="fm-nav-trail">@string.Join(" / ", _navPila.Reverse().Select(p => p.Nombre)) / <strong>@(_ficha is null ? "..." : NombreActual)</strong></span>
+                </div>
+            }
+
+            <div class="fm-body" @key="_navGen">
                 @if (_notModular)
                 {
                     <div class="fm-notmod">
@@ -241,7 +252,7 @@
                     @if (_isEdit && _editId is Guid _relId && _natFijo is TerceroTipo _relTipo)
                     {
                         <DmRelacionesPanel TerceroId="_relId" EsEmpresa="_relTipo == TerceroTipo.Empresa"
-                                           OnAbrirTercero="OnAbrirTercero" />
+                                           OnAbrirTercero="AbrirRelacionadoAsync" />
                     }
                 }
             </div>
@@ -249,7 +260,7 @@
             <div class="fm-foot">
                 @if (_error is not null) { <span class="fm-err">@_error</span> }
                 <div class="fm-foot-btns">
-                    <button class="fm-btn" @onclick="Close" disabled="@_saving">@(_notModular ? "Cerrar" : "Cancelar")</button>
+                    <button class="fm-btn" @onclick="CancelarAsync" disabled="@_saving">@(_navPila.Count > 0 ? "Volver" : (_notModular ? "Cerrar" : "Cancelar"))</button>
                     @if (!_notModular)
                     {
                         <button class="fm-btn fm-btn-primary" @onclick="SaveAsync" disabled="@_saving">@(_saving ? "Guardando..." : (_isEdit ? "Guardar cambios" : "Guardar"))</button>
@@ -270,6 +281,12 @@
     .fm-title { font-size: 18px; font-weight: 800; color: #111827; margin-top: 1px; }
     .fm-x { background: none; border: none; font-size: 24px; color: #9ca3af; cursor: pointer; line-height: 1; }
     .fm-body { padding: 12px 22px 4px; overflow: auto; }
+    .fm-nav { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 9px 22px; background: #f8fafc; border-bottom: 1px solid #eef0f3; }
+    .fm-nav-back { background: #111827; color: #fff; border: none; border-radius: 8px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .fm-nav-back:disabled { opacity: .6; cursor: default; }
+    .fm-nav-back i { margin-right: 4px; }
+    .fm-nav-trail { font-size: 12px; color: #6b7280; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fm-nav-trail strong { color: #111827; }
     .fm-muted { color: #9ca3af; font-size: 13px; padding: 20px 0; }
     .fm-notmod { display: flex; align-items: flex-start; gap: 10px; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 10px; padding: 14px 16px; font-size: 13px; margin: 12px 0; }
 
@@ -400,13 +417,24 @@
         if (loadKey == _loadedFor) { return; }
 
         _loadedFor = loadKey;
-        _error = null;
-        _saving = false;
+        // Apertura nueva desde el padre: se olvida la navegacion entre relaciones de la apertura anterior.
+        _navPila.Clear();
+        _navGuardo = false;
         if (_actorId == Guid.Empty && AuthState is not null)
         {
             var st = await AuthState;
             _actorId = Guid.TryParse(st.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var uid) ? uid : Guid.Empty;
         }
+        await CargarAsync(TerceroId);
+    }
+
+    // Carga la ficha del tercero dado (o una nueva de la categoria si es null). La usa la apertura desde el
+    // padre y la navegacion entre relaciones (abrir un vinculado / volver a la ficha anterior).
+    private async Task CargarAsync(Guid? terceroId)
+    {
+        _navGen++;
+        _error = null;
+        _saving = false;
         _ficha = null;
         _valores.Clear();
         _estado = "Activo";
@@ -417,10 +445,10 @@
 
         var catKey = CategoriaKey;
         Dictionary<string, Dictionary<string, string>>? cargados = null;
-        _isEdit = TerceroId is not null;
-        _editId = TerceroId;
+        _isEdit = terceroId is not null;
+        _editId = terceroId;
 
-        if (TerceroId is Guid id)
+        if (terceroId is Guid id)
         {
             var ed = await Fichas.GetTerceroParaEditarAsync(id);
             if (ed is null) { _notModular = true; return; }
@@ -456,12 +484,71 @@
                 _asesores = (await AsesorSvc.ListOptionsAsync()).ToList();
             }
         }
+        _snap = Snapshot();
     }
 
     // Catalogo de asesores/comerciales del tenant (000074), para los campos tipo Asesor.
     private List<Ecorex.Application.Asesores.AsesorOptionDto> _asesores = new();
 
-    private async Task Close() => await OnClosed.InvokeAsync();
+    // --- Navegacion entre relaciones: desde la ficha de una organizacion se abre la de su contacto (o al
+    // reves) ENCIMA, y "Volver" regresa a la anterior. La pila guarda las fichas de las que se salio.
+    private readonly Stack<(Guid Id, string Nombre)> _navPila = new();
+    // Se guardo alguna ficha abierta desde una relacion: al cerrar, el padre debe recargar su listado.
+    private bool _navGuardo;
+    // Cambia en cada carga: recrea el cuerpo del modal para que la ficha nueva empiece arriba.
+    private int _navGen;
+    // Valores al cargar, para avisar antes de salir de una ficha con cambios sin guardar.
+    private string _snap = "";
+
+    private string Snapshot() => _estado + "|" + JsonSerializer.Serialize(_valores);
+
+    private bool HayCambios => _ficha is not null && !_notModular && Snapshot() != _snap;
+
+    private string NombreActual
+    {
+        get
+        {
+            var pub = GetVal(DirectorioModularDefaults.SeccionKey("publica"), _natFijo == TerceroTipo.Persona ? "contacto" : "nombre_empresa");
+            if (string.IsNullOrWhiteSpace(pub)) { pub = GetVal(DirectorioModularDefaults.SeccionKey("publica"), "nombre_empresa"); }
+            if (string.IsNullOrWhiteSpace(pub)) { pub = GetVal(DirectorioModularDefaults.SeccionKey("publica"), "contacto"); }
+            return string.IsNullOrWhiteSpace(pub) ? "la ficha anterior" : pub.Trim();
+        }
+    }
+
+    private async Task<bool> ConfirmarSalidaAsync()
+        => !HayCambios || await JS.InvokeAsync<bool>("confirm", $"Hay cambios sin guardar en {NombreActual}. Si sales se pierden. Continuar?");
+
+    // Abre la ficha de un tercero vinculado encima de la actual (desde el panel de relaciones).
+    private async Task AbrirRelacionadoAsync(Guid id)
+    {
+        if (_editId is not Guid actual || actual == id) { return; }
+        if (!await ConfirmarSalidaAsync()) { return; }
+        _navPila.Push((actual, NombreActual));
+        await CargarAsync(id);
+    }
+
+    // Regresa a la ficha de la que se vino (recargada: refleja lo guardado en la ficha hija).
+    private async Task VolverAsync()
+    {
+        if (_navPila.Count == 0) { return; }
+        if (!await ConfirmarSalidaAsync()) { return; }
+        await CargarAsync(_navPila.Pop().Id);
+    }
+
+    // Boton del pie: en una ficha abierta desde una relacion es "Volver"; si no, cierra el modal.
+    private async Task CancelarAsync()
+    {
+        if (_navPila.Count > 0) { await VolverAsync(); return; }
+        await Close();
+    }
+
+    // Cierra el modal entero (X, fondo, Cancelar en la ficha raiz). Si se guardo alguna ficha vinculada,
+    // avisa como guardado para que el padre recargue su listado.
+    private async Task Close()
+    {
+        if (_navGuardo) { _navGuardo = false; await OnSaved.InvokeAsync(TerceroId); return; }
+        await OnClosed.InvokeAsync();
+    }
 
     private string GetVal(string ficha, string campo)
         => _valores.TryGetValue(ficha, out var d) && d.TryGetValue(campo, out var v) ? v : "";
@@ -1039,6 +1126,13 @@
                 var (createdId, err) = await Fichas.CreateTerceroAsync(req);
                 if (err is not null) { _error = err; return; }
                 savedId = createdId;
+            }
+            // Ficha abierta desde una relacion: guarda y vuelve a la anterior (el modal sigue abierto).
+            if (_navPila.Count > 0)
+            {
+                _navGuardo = true;
+                await CargarAsync(_navPila.Pop().Id);
+                return;
             }
             await OnSaved.InvokeAsync(savedId);
         }

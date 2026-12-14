@@ -38,6 +38,10 @@
                     </div>
                     <input class="dm-rel-cargo" placeholder="Cargo" value="@vv.Cargo"
                            @onchange="e => GuardarCargoAsync(vv, e.Value?.ToString())" />
+                    @if (OnAbrirTercero.HasDelegate)
+                    {
+                        <button type="button" class="dm-rel-open" title="Abrir su ficha" @onclick="() => OnAbrirTercero.InvokeAsync(vv.OtroId)"><i class="fa fa-arrow-up-right-from-square"></i></button>
+                    }
                     <button type="button" class="dm-rel-del" title="Quitar vinculo" @onclick="() => QuitarAsync(vv)"><i class="fa fa-link-slash"></i></button>
                 </div>
             }
@@ -99,6 +103,8 @@
     .dm-rel-badge.per { background: #f0fdf4; color: #15803d; }
     .dm-rel-tag { font-size: 10px; font-weight: 700; color: #92400e; background: #fef3c7; border-radius: 999px; padding: 1px 8px; }
     .dm-rel-cargo { border: 1px solid #d1d5db; border-radius: 7px; padding: 5px 8px; font-size: 12px; width: 150px; }
+    .dm-rel-open { border: 1px solid #d1d5db; background: #fff; color: #374151; border-radius: 7px; cursor: pointer; font-size: 12px; padding: 5px 8px; }
+    .dm-rel-open:hover { background: #f3f4f6; color: #111827; }
     .dm-rel-del { border: none; background: none; color: #dc2626; cursor: pointer; font-size: 13px; padding: 4px; }
     .dm-rel-add { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-top: 1px dashed #e5e7eb; padding-top: 10px; }
     .dm-rel-search { flex: 1; min-width: 220px; }
@@ -121,7 +127,8 @@
     [Parameter] public bool EsEmpresa { get; set; }
     // Notifica al padre que las relaciones cambiaron (para refrescar el listado/contadores).
     [Parameter] public EventCallback OnCambio { get; set; }
-    // Abre otra ficha (una organizacion recien creada por la conversion).
+    // Abre otra ficha: la de un tercero vinculado (boton de cada fila) o la organizacion recien creada
+    // por la conversion. El modal la abre encima y ofrece "Volver" a la ficha anterior.
     [Parameter] public EventCallback<Guid> OnAbrirTercero { get; set; }
 
     private IReadOnlyList<TerceroVinculoDto> _vinculos = Array.Empty<TerceroVinculoDto>();

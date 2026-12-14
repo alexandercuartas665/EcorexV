@@ -65,7 +65,8 @@ public sealed record DataRowQuery(
     Guid? SortColumnId = null,
     bool SortDescending = true,
     int Page = 1,
-    int PageSize = 50);
+    int PageSize = 50,
+    IReadOnlyCollection<Guid>? ExactFilterColumns = null);
 
 /// <summary>Una pagina de registros. <paramref name="Total"/> es el total que casa con el filtro
 /// (no el de la pagina), para poder pintar el paginador.</summary>

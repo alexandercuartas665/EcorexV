@@ -77,6 +77,28 @@ public abstract class DataContainerPagingTestsBase
     }
 
     [Fact]
+    public async Task ExactFilter_MatchesWholeValue_NotSubstring()
+    {
+        // Conciliador DIAN: OC por NIT del proveedor. "800153993" no debe traer "1800153993".
+        var seed = await SeedTableAsync("DC Filtro exacto", new[]
+        {
+            ("OC-1", "800153993"),
+            ("OC-2", "1800153993"),
+            ("OC-3", " 800153993 ")
+        });
+
+        var contiene = await RunAsync(seed, s => s.ListRowsPagedAsync(new DataRowQuery(seed.ContainerId,
+            Filters: new Dictionary<Guid, string> { [seed.CiudadColumnId] = "800153993" })));
+        Assert.Equal(3, contiene.Total);
+
+        var exacto = await RunAsync(seed, s => s.ListRowsPagedAsync(new DataRowQuery(seed.ContainerId,
+            Filters: new Dictionary<Guid, string> { [seed.CiudadColumnId] = "800153993" },
+            ExactFilterColumns: new[] { seed.CiudadColumnId })));
+        Assert.Equal(2, exacto.Total); // OC-1 y OC-3 (espacios de los extremos no cuentan)
+        Assert.DoesNotContain(exacto.Rows, r => r.ValuesByColumnId[seed.NombreColumnId] == "OC-2");
+    }
+
+    [Fact]
     public async Task Search_IsCaseInsensitive_AndTreatsWildcardsAsLiterals()
     {
         var seed = await SeedTableAsync("DC Comodines", new[]

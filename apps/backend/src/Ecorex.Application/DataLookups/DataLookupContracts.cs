@@ -35,11 +35,17 @@ public sealed record LookupColumnDto(Guid Id, string Name, DataContainerColumnTy
 /// true = mientras el campo origen este vacio, la lista no devuelve NADA (obliga a elegir
 /// primero el campo padre). false (por defecto) = el filtro se omite y se ve la lista completa.
 /// </param>
+/// <param name="Exact">
+/// true = la celda debe ser IGUAL al valor (sin distinguir mayusculas ni espacios de los extremos).
+/// false (por defecto) = basta con que lo CONTENGA. Exacto sirve para llaves como un NIT, donde
+/// "800153993" no debe traer tambien "1800153993".
+/// </param>
 public sealed record DataLookupFilterConfig(
     Guid ColumnId,
     string? Value = null,
     string? FromFieldKey = null,
-    bool RequireSource = false);
+    bool RequireSource = false,
+    bool Exact = false);
 
 /// <summary>Al elegir una fila, el valor de <paramref name="ColumnId"/> se copia al campo destino.</summary>
 public sealed record DataLookupAutofillConfig(Guid ColumnId, string TargetFieldKey);
@@ -116,7 +122,8 @@ public sealed record DataLookupQuery(
     IReadOnlyDictionary<Guid, string>? Filters = null,
     IReadOnlyList<Guid>? ExtraColumnIds = null,
     int Page = 1,
-    int PageSize = 20);
+    int PageSize = 20,
+    IReadOnlyCollection<Guid>? ExactFilterColumns = null);
 
 public sealed record DataLookupRowDto(Guid RowId, string Label, IReadOnlyDictionary<Guid, string?> Values);
 

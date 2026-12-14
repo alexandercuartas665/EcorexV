@@ -4589,7 +4589,7 @@ else
     private async Task OpenFilesAsync(ConciliacionDianRenglonDto r)
     {
         _filesRenglon = r; _filesOpen = true; _filesLoading = true; _filesList = new(); _filesSelected = null;
-        try { _filesList = (await Files.ListAsync("ConciliacionDian", r.Cufe)).ToList(); }
+        try { _filesList = OrdenarArchivos(await Files.ListAsync("ConciliacionDian", r.Cufe)); }
         catch { _filesList = new(); }
         finally { _filesLoading = false; }
         // Por defecto abre el primer PDF (mejor para ver); si no hay, el primero de la lista.
@@ -4597,6 +4597,22 @@ else
                          ?? _filesList.FirstOrDefault();
     }
     private void SelectFile(StoredFileDto f) => _filesSelected = f;
+
+    // Orden de los documentos de la factura: primero los del proveedor integrador, luego otros y al final los de
+    // la DIAN; dentro de cada grupo el PDF antes que el XML. Asi el que se abre por defecto es el PDF del integrador.
+    internal static List<StoredFileDto> OrdenarArchivos(IEnumerable<StoredFileDto> files) => files
+        .OrderBy(f => GrupoArchivo(f))
+        .ThenBy(f => (f.ContentType ?? "").Contains("pdf", StringComparison.OrdinalIgnoreCase)
+                     || (f.FileName ?? "").EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) ? 0 : 1)
+        .ThenBy(f => f.FileName, StringComparer.OrdinalIgnoreCase)
+        .ToList();
+    private static int GrupoArchivo(StoredFileDto f)
+    {
+        var r2 = f.Ref2 ?? "";
+        if (r2.StartsWith("NEWTON", StringComparison.OrdinalIgnoreCase)
+            || (f.FileName ?? "").Contains("newton", StringComparison.OrdinalIgnoreCase)) { return 0; }
+        return r2.StartsWith("DIAN", StringComparison.OrdinalIgnoreCase) ? 2 : 1;
+    }
     private void CloseFiles() { _filesOpen = false; _filesRenglon = null; _filesList = new(); _filesSelected = null; }
 
     // ---- Historial de asignaciones (popup del conteo) ----

@@ -57,7 +57,11 @@ ya existen (editor de flujos / disenador de formularios / MCP). No se programa m
 |----|------|-------|--------|--------------------|
 | 19 | Preventivo recurrente de un equipo propio (cada N meses) al responsable del equipo | Admin | Propio | La programacion genera la actividad en su fecha con el flujo y el formulario |
 | 20 | Preventivo de varios equipos de un cliente (contrato) repartido por el coordinador | Coordinador | Cliente | Una actividad por equipo, sin asignar, en el paso del coordinador |
-| 21 | "Generar ahora" una programacion y ver la actividad en el tablero y en la hoja de vida | Coordinador | Ambos | La pestana Programaciones muestra la tarea, su columna, estado y encargado |
+| 21 | "Lanzar ahora" una programacion y ver la actividad en el tablero y en la hoja de vida | Coordinador | Ambos | La pestana Programaciones muestra la tarea, su columna, estado y encargado |
+| 25 | Dejar lista la programacion la primera vez: kit de taller, concepto y aviso de codigos | Admin | Ambos | Concepto elegido y codigos en verde; las programaciones ya crean actividades |
+| 26 | Ver el plan del mes en el planeador (programado, vencido, en curso, cerrado) y la agenda | Coordinador | Ambos | Una vista con todas las fechas; clic abre la hoja de vida |
+| 27 | Pausar, reactivar, editar (cambio de tecnico) y eliminar una programacion | Coordinador | Ambos | La programacion cambia; lo ya creado sigue en el tablero |
+| 28 | Atender un preventivo vencido o con error (falta el concepto) | Coordinador / Admin | Ambos | Se ve el motivo, se corrige y "Lanzar ahora" crea la actividad con su fecha |
 
 ## F. Ciclo de vida y consulta
 

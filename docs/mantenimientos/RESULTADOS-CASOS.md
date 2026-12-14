@@ -33,7 +33,7 @@ flujo) y los formularios (export_form) o se re-cablea con el mismo guion.
 |-----------|--------|-----------|
 | R1 falla de cliente, ruta Reparar | EQ-0007 Torno CNC 1 (Metalmecanica Andina) | T00049: los 5 pasos y los 4 formularios llegaron en orden y el flujo termino. Fallos: el tecnico no quedo asignado en Diagnosticar (E1), la tarjeta no se movio de columna (aun no estaba cableado) y nada volvio a la hoja de vida (G2) |
 | R2 falla propia, ruta No reparable | EQ-0004 Ascensor | T00050: la asignacion por campo funciono (se espero el autoguardado), la tarjeta paso Por programar -> En ejecucion -> **Terminado**; No reparable salto Reparar. El equipo siguio "En observacion" pese al acta "Dado de baja" (G2) |
-| R3 programacion "Generar ahora" | EQ-0001 Motor bomba | T00051 creada con flujo v2 en "Asignar tecnico" del coordinador; la proxima fecha avanzo al 13 feb 2027 |
+| R3 programacion "Lanzar ahora" | EQ-0001 Motor bomba | T00051 creada con flujo v2 en "Asignar tecnico" del coordinador; la proxima fecha avanzo al 13 feb 2027 |
 
 ## 3. Matriz
 
@@ -59,7 +59,7 @@ flujo) y los formularios (export_form) o se re-cablea con el mismo guion.
 | 18 | No reparable / baja | **PARCIAL** | La ruta salta Reparar; el estado no pasa a Fuera de servicio (G2) |
 | 19 | Preventivo recurrente propio | PASA | Ola 2 |
 | 20 | Preventivo de varios equipos de un cliente | PASA | El modal programa varios equipos a la vez |
-| 21 | Generar ahora | PASA | T00051 en el flujo v2 |
+| 21 | Lanzar ahora | PASA | T00051 en el flujo v2 |
 | 22 | Baja (soft-delete) | PASA | Ola 1 |
 | 23 | Hoja de vida desde la tarea / QR | **PARCIAL** | QR ok; en la tarea el enlace es texto plano y la lista de actividades de la hoja de vida dice "Sin asignar" aunque el paso lo tiene alguien (G4) |
 | 24 | Celular | PASA | Arreglo responsive (988f7b03) |
@@ -232,3 +232,25 @@ Hallazgos:
   la ventana visible antes de abrir una correccion.
 - **Configuracion de tipos**: cada cambio se guarda solo y, si se hacen dos cambios muy seguidos, el
   segundo se descarta mientras el primero guarda (candado "ocupado"); con ritmo humano no se nota.
+
+## 9. Corrida 5 (2026-12-14): programaciones para un usuario novato y sus novedades
+
+Se corrieron en la app (preview 5293, BD copia `ecorex_mtto`; tenant BITCODE y un tenant sin configurar para el
+caso "desde cero") los casos nuevos de programacion y de ahi salen las capturas p01-p26 del manual y las historias
+H9, H10 y H11 del simulador. El nombre real del boton es "Lanzar ahora" (antes el manual decia "Generar ahora").
+
+| CU | Caso | Resultado | Evidencia |
+|----|------|-----------|-----------|
+| 21 | Lanzar ahora | PASA | T00067 creada al lanzar una programacion vencida |
+| 25 | Primera configuracion: kit, concepto, codigos | PASA | Kit instalado en un clic; aviso de codigos amarillo al quitar `mt_horas` y verde al devolverlo |
+| 26 | Planeador del mes y agenda | PASA | Programado / vencido / en curso / cerrado; la pausa saca la fecha del planeador |
+| 27 | Pausar, reactivar, editar, eliminar | PASA | Cambio de tecnico; pausa y reactivacion conservan la fecha; eliminar deja la actividad ya creada |
+| 28 | Preventivo vencido o con error | PASA | Sin concepto: vencido en rojo y motivo escrito en la programacion; con concepto: Lanzar ahora la crea con la fecha original |
+
+Hallazgos (comportamiento actual, documentado en el manual; sin cambio de codigo en esta corrida):
+
+- **E11 - Eliminar una programacion no pide confirmacion** (un clic en la papelera y desaparece, sin motivo).
+- **E12 - Un equipo Fuera de servicio sigue generando preventivos**: solo se excluyen los equipos borrados
+  (soft-delete). El manual indica pausar la programacion a mano.
+- **E13 - Editar una programacion pausada la reactiva** (`Aplicar` pone `Activa = true`). El manual lo advierte.
+- **E14 - Texto "Faltan 1 codigo"** en el aviso de codigos (deberia ser singular).

@@ -2,6 +2,24 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-14 - Mantenimientos: manual de programaciones para un usuario novato + simulaciones con novedades (rama claude/ecorex-mantenimientos-2f5579)
+
+- Agentes: ECOREX.mantenimientos (documentacion).
+- Hecho: la seccion E del manual (docs/mantenimientos/manual) se reescribio para quien nunca programo un
+  mantenimiento: "Programaciones desde cero" (que es, tipo, una vez/recurrente, primera y proxima fecha, la
+  anticipacion con ejemplo, los 3 modos de responsable, estados, ejemplo de calendario, como decide el sistema y
+  lista de chequeo) y "Preguntas y novedades". Casos nuevos CU-25 (primera configuracion: kit, concepto,
+  codigos), CU-26 (planeador), CU-27 (pausar/reactivar/editar/eliminar) y CU-28 (vencido o con error).
+  Historias nuevas del simulador: H9, H10 (vencido por falta de concepto) y H11 (vacaciones del tecnico, equipo
+  en taller, contrato cancelado). 20 capturas nuevas p01-p26, anonimizadas. El boton se llama "Lanzar ahora"
+  (el manual decia "Generar ahora"). Corrida 5 en RESULTADOS-CASOS.md: 5/5 PASA.
+- Hallazgos de comportamiento (documentados, sin cambio de codigo): E11 eliminar programacion sin confirmacion;
+  E12 equipo Fuera de servicio sigue generando preventivos; E13 editar una programacion pausada la reactiva;
+  E14 texto "Faltan 1 codigo".
+- Puerta: solo documentacion (ASCII verificado, anclas/marcas/capturas validadas, sin fugas de nombres).
+- Siguiente: decision del usuario sobre E11-E13; integrar al tronco con lo demas de la rama.
+- Bloqueos: ninguno.
+
 ## 2026-12-08 - Mantenimientos: mejoras de la revision de documentacion (rama claude/ecorex-mantenimientos-2f5579)
 
 - Agentes: ECOREX.mantenimientos (desarrollo), hallazgos de la sesion de documentacion.

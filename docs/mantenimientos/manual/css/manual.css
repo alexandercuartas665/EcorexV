@@ -144,3 +144,8 @@ table.mx td a { font-weight: 700; }
 .cu-sim a { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--brand); color: var(--brand); text-decoration: none; font-weight: 600; }
 .cu-sim a:hover { background: var(--brand); color: #fff; }
 @media print { .cu-sim, .nav-sim { display: none; } }
+/* preguntas y novedades */
+details.faq { border-top: 1px solid var(--line); padding: 9px 0; }
+details.faq summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+details.faq p { margin: 8px 0 2px 16px; color: var(--ink-2); font-size: 14px; }
+#prog-cero h3, #prog-faq h3 { font-size: 17px; }

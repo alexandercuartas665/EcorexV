@@ -1092,7 +1092,7 @@ public sealed class WorkflowEngine : IWorkflowEngine
     /// publico /d/{token} por salida): entonces decide el CLIENTE por el link y la compuerta debe ESPERAR
     /// (Pending) aunque no tenga asignacion humana. Puro; tolera notify_json vacio o invalido.</summary>
     private static bool GatewayHasDecisionLinks(WorkflowNode node)
-        => NodeNotifyConfig.Parse(node.NotifyJson).Reglas?.Any(r => r.EnlacesDecision is { Count: > 0 }) == true;
+        => WorkflowInboxProjection.HasDecisionLinks(node.NotifyJson);
 
     /// <summary>
     /// Crea el paso Pending del nodo y lo activa: los startEvent se completan solos; los

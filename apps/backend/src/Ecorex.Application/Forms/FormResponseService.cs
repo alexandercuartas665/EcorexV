@@ -1239,8 +1239,11 @@ public sealed class FormResponseService : IFormResponseService
             .ToList();
         var gatewayNodeIds = (await _db.WorkflowNodes.AsNoTracking()
             .Where(n => n.DefinitionId == definitionId && n.NodeType == WorkflowNodeType.ExclusiveGateway)
+            .Select(n => new { n.Id, n.NodeType, n.AllowsAssignment, n.NotifyJson })
+            .ToListAsync(cancellationToken))
+            .Where(n => WorkflowInboxProjection.IsAutomaticGateway(n.NodeType, n.AllowsAssignment, n.NotifyJson))
             .Select(n => n.Id)
-            .ToListAsync(cancellationToken)).ToHashSet();
+            .ToHashSet();
 
         var result = new List<TaskStepFormDto>();
         foreach (var step in pendingSteps)
@@ -1381,8 +1384,11 @@ public sealed class FormResponseService : IFormResponseService
             .ToList();
         var gatewayNodeIds = (await _db.WorkflowNodes.AsNoTracking()
             .Where(n => n.DefinitionId == definitionId && n.NodeType == WorkflowNodeType.ExclusiveGateway)
+            .Select(n => new { n.Id, n.NodeType, n.AllowsAssignment, n.NotifyJson })
+            .ToListAsync(cancellationToken))
+            .Where(n => WorkflowInboxProjection.IsAutomaticGateway(n.NodeType, n.AllowsAssignment, n.NotifyJson))
             .Select(n => n.Id)
-            .ToListAsync(cancellationToken)).ToHashSet();
+            .ToHashSet();
         var (isGatewayAhead, approvalOptions) =
             WorkflowInboxProjection.ResolveGatewayAhead(step.NodeId, edges, gatewayNodeIds);
 

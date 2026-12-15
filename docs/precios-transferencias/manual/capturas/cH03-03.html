@@ -67,7 +67,7 @@
       <div class="crumb"><span id="crumb-ten">COMERCIAL EJEMPLO S.A.S.</span><span class="sep">/</span><span>Precios de Transferencia</span><span class="sep">/</span><span class="cur" id="crumb-cur">Mis pendientes de precios de transferencia</span></div>
       <span class="top-spacer"></span>
       <div class="mode-sw" id="modesw"><button class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Cara cliente</button></div>
-      <span class="hoy-chip" title="Fecha simulada de la maqueta (se puede adelantar en el Simulador)"><span data-ico="clock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>Hoy: <b id="hoy">15/07/2026</b></span>
+      <span class="hoy-chip" data-act="reloj" style="cursor:pointer" title="Fecha simulada de la maqueta: clic para adelantar el reloj (corre el worker)"><span data-ico="clock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>Hoy: <b id="hoy">15/07/2026</b></span>
       <span class="mock-flag" title="Maqueta HTML: datos de demostracion, nada se guarda en el servidor">Simulaci&#243;n</span>
       <button class="top-chip" data-act="pickUser"><span data-ico="user"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg></span><span id="top-user">Elena Comercial (C-ADM)</span></button>
     </header>
@@ -110,11 +110,11 @@
       
       
       
-      <section id="tab-portal" style=""><div class="sec" style="max-width:520px;margin:30px auto" id="pi-box"><div class="sec-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg><h5>Primer ingreso &#183; paso 1 de 2: verificaci&#243;n en dos pasos</h5></div><p style="font-size:13px;margin:0 0 8px">Bienvenida, Elena Comercial. Invitaci&#243;n del 14/07/2026, v&#225;lida 72 h. Escriba el c&#243;digo enviado a e***@comercialejemplo.test.</p><div class="fld"><label>C&#243;digo de 6 d&#237;gitos</label><input class="in" id="pi-mfa" maxlength="6" placeholder="000000" value="111111"><span class="help">Simulado: el c&#243;digo es 482913</span><span class="msg" id="pi-err" style="display: block; color: var(--t-rose);">C&#243;digo incorrecto</span></div><div style="text-align:right;margin-top:10px"><button class="btn btn-primary" data-act="piVer" id="pi-ver">Verificar</button></div></div></section>
+      <section id="tab-portal" style=""><div class="sec" style="max-width:520px;margin:30px auto" id="pi-box"><div class="sec-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg><h5>Primer ingreso &#183; paso 2 de 2: autorizaci&#243;n de datos</h5></div><label style="display:flex;gap:8px;font-size:13px" id="pi-dlbl"><input type="checkbox" id="pi-datos" style="margin-top:3px"><span>Autorizo a la firma a tratar mis datos personales para prestar el servicio de precios de transferencia, seg&#250;n la Ley 1581 de 2012 y su pol&#237;tica de tratamiento.</span></label><div style="text-align:right;margin-top:10px"><button class="btn btn-primary" data-act="piEntrar" id="pi-entrar">Entrar al portal</button></div></div></section>
     </main>
   </div>
 </div>
-<div class="toasts" id="toasts" style="top: 84px; bottom: auto;"></div>
+<div class="toasts" id="toasts"></div>
 
 
 

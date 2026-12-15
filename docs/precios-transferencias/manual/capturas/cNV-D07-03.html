@@ -67,7 +67,7 @@
       <div class="crumb"><span id="crumb-ten">EMPRESA DEMO S.A.S.</span><span class="sep">/</span><span>Precios de Transferencia</span><span class="sep">/</span><span class="cur" id="crumb-cur">Mis pendientes de precios de transferencia</span></div>
       <span class="top-spacer"></span>
       <div class="mode-sw" id="modesw"><button class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Cara cliente</button></div>
-      <span class="hoy-chip" title="Fecha simulada de la maqueta (se puede adelantar en el Simulador)"><span data-ico="clock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>Hoy: <b id="hoy">15/07/2026</b></span>
+      <span class="hoy-chip" data-act="reloj" style="cursor:pointer" title="Fecha simulada de la maqueta: clic para adelantar el reloj (corre el worker)"><span data-ico="clock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>Hoy: <b id="hoy">15/07/2026</b></span>
       <span class="mock-flag" title="Maqueta HTML: datos de demostracion, nada se guarda en el servidor">Simulaci&#243;n</span>
       <button class="top-chip" data-act="pickUser"><span data-ico="user"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg></span><span id="top-user">Mario Cliente (C-ADM)</span></button>
     </header>
@@ -114,7 +114,7 @@
     </main>
   </div>
 </div>
-<div class="toasts" id="toasts" style="top: 84px; bottom: auto;"></div>
+<div class="toasts" id="toasts"><div class="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="m8 12 3 3 5-6"></path></svg><span>La sesi&#243;n venci&#243; por inactividad (simulado); lo escrito qued&#243; guardado</span></div></div>
 
 
 
@@ -136,5 +136,5 @@
 
 
 
-</body>
+<div class="modal-bg"><div class="modal md"><div class="modal-head"><div><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4M12 17h.01"></path></svg>Prueba t&#233;cnica: petici&#243;n directa</h3><p>Llega al sistema sin pasar por un bot&#243;n de la pantalla.</p></div><button class="modal-x" data-act="closeModal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div><div class="modal-body" id="pet-res"><div class="src-box"><b>Petici&#243;n:</b> Pasan 40 minutos sin actividad (vence la sesi&#243;n)</div><div class="note" style="margin-top:10px"><b>Respuesta del sistema:</b> La sesi&#243;n venci&#243; por inactividad (simulado); lo escrito qued&#243; guardado</div></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cerrar</button></div></div></div></body>
 </html>

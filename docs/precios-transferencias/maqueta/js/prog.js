@@ -43,6 +43,24 @@
     return disp;
   };
   ACT.workerRun = function () { M.F.simDisp = M.avanzarDias(10); };
+  /* Reloj de la maqueta (chip "Hoy" de la cabecera): adelanta dias y corre el worker a la vista */
+  ACT.reloj = function () {
+    M.modal('<div class="modal-head"><div><h3>' + I('clock') + 'Reloj de la maqueta</h3><p>Hoy es ' + M.fd(M.TODAY) + '. Adelantar el reloj corre el worker diario, como pasar\u00eda en el sistema real.</p></div><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div>' +
+      '<div class="modal-body" id="reloj-body"><div class="fld"><label>D\u00edas a adelantar (0 = correr el worker hoy)</label><input class="in" type="number" min="0" id="reloj-dias" value="1"></div></div>' +
+      '<div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="relojOk" id="reloj-ok">' + I('zap') + 'Adelantar y correr el worker</button></div>', 'sm');
+  };
+  ACT.relojOk = function (el) {
+    var v = (M.$('#reloj-dias') || {}).value, n = (v === '' || v == null) ? 1 : Math.max(0, Math.round(+v) || 0), desde = M.TODAY, disp = M.avanzarDias(n);
+    M.F.relojDisp = disp;
+    var bg = el.closest('.modal-bg'), body = bg && bg.querySelector('#reloj-body');
+    if (body) {
+      body.id = 'reloj-res';
+      body.innerHTML = '<div class="src-box">Del <b>' + M.fd(desde) + '</b> al <b>' + M.fd(M.TODAY) + '</b> (' + n + ' d\u00eda' + (n === 1 ? '' : 's') + ').</div>' +
+        '<h5 style="margin:12px 0 6px">El worker dispar\u00f3 ' + disp.length + ' flujo(s)</h5>' +
+        (disp.length ? disp.map(function (p) { return '<div class="obl-row"><span class="pill t-blue">' + h(p.flujo) + '</span><span>' + h(M.enc(p.encId).codigo + ' \u00b7 ' + M.cliente(M.enc(p.encId).clienteId).nombre) + '</span></div>'; }).join('') : '<p class="muted">Nada que disparar en esas fechas.</p>');
+      var ok = bg.querySelector('#reloj-ok'); if (ok) { ok.remove(); }
+    }
+  };
   ACT.openProg = function (el) {
     var p = M.PROGS.filter(function (x) { return x.id === el.getAttribute('data-id'); })[0], e = M.enc(p.encId), fl = M.FLUJOS[p.flujo];
     var body = '<div class="kv"><div><div class="k">Encargo</div><div class="v">' + e.codigo + ' \u00b7 ' + h(M.cliente(e.clienteId).nombre) + '</div></div><div><div class="k">Obligaci\u00f3n</div><div class="v">' + M.OBL_TXT[p.obl] + '</div></div><div><div class="k">Vence</div><div class="v">' + M.fd(M.parseIso(p.vence)) + '</div></div><div><div class="k">Dispara</div><div class="v">' + M.fd(M.disparoDe(p)) + '</div></div></div>';

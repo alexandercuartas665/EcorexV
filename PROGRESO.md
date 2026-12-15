@@ -2,6 +2,20 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-14 (12) - Precios de Transferencia: simulaciones estrictas (un paso = una accion visible)
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Motivo:** el usuario detecto simulaciones que "saltan pasos" y dan por simulado un evento que no se ve. Auditoria en `AUDITORIA-SIMULACIONES.md`: 18 casos ROJOS (evento por detras), 37 AMARILLOS (saltos), falla general del cursor en 93 de 108 casos.
+- **Hecho (maqueta):**
+  - Simulador: paso 0 "Asi arranca" con el punto de partida; el cursor va al control que se toca y luego queda sobre el resultado o el aviso.
+  - Controles visibles nuevos: reloj de la maqueta (chip de la fecha; N dias o 0 = correr el worker hoy), arrastre real de tarjetas, clic derecho, "Cargar archivo" con selector en "Archivos recibidos del cliente" (reemplaza el laboratorio KDM), consola "Prueba tecnica" para peticiones sin boton (doble envio, URL forzada, otra sesion, reintento, sesion vencida).
+  - Los 108 casos reescritos: 733 pasos, una accion o una persona por paso; 30 declaran su punto de partida.
+  - Auditor estricto dentro de la maqueta (`M.auditarCaso`, `M.auditarTodo`): acciones por paso, cambio de persona aparte, nada por detras, cursor sobre algo visible, resultado visible, partida declarada y veredicto.
+  - Arreglo: la version Reemplazada (NV-B04) y el "emitida a nombre de" (NV-E05) ahora salen dentro de Entregables.
+- **Hecho (manual):** recaptura completa (1227 capturas). Cada paso de un caso tiene "donde se actua" y "que paso" (con el texto del aviso del sistema), mas el paso 0 y el veredicto. `CASOS-SIMULADOR-MAQUETA.md` y `RESULTADOS-CASOS.md` regenerados.
+- **Verificado:** auditor estricto 108 de 108 casos, 733 pasos, 0 fallas (antes 94 casos con 325 fallas); 108 de 108 CUMPLEN; capturas y referencias del manual completas (0 faltantes, 0 huerfanas).
+- **Pendiente:** las historias y la temporada del manual usan su propio guion de capturas y no pasan por el auditor (no tienen saltos de evento, pero algunas pantallas se arman con atajos internos).
+
 ## 2026-12-12 (11) - Precios de Transferencia: las 48 novedades en el manual con sus capturas
 
 - **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.

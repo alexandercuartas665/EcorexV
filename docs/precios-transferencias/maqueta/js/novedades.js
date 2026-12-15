@@ -242,8 +242,10 @@
     var s = entOrig(e), hs = (e.doc && e.doc.hist) || [];
     if (!hs.length) { return s; }
     var x = '<div id="nv-hist" style="margin-top:8px">' + hs.map(function (v) { return '<div class="obl-row"><span>' + I('file') + ' Versi\u00f3n ' + v.v + ' del ' + M.fd(M.parseIso(v.f)) + '</span><span class="sp"></span><span class="pill t-amber">Reemplazada el ' + M.fd(M.parseIso(v.reemplazada)) + '</span><span class="muted" style="font-size:11px">sigue descargable</span></div>'; }).join('') + '</div>';
-    return s.replace(/<\/div>$/, x + '</div>');
+    return enEntregables(s, x);
   };
+  /* Inserta dentro de la seccion Entregables (antes de la de acuses que le sigue) */
+  function enEntregables(s, x) { var i = s.indexOf('<div class="sec" id="acuses"'); if (i > 6 && s.slice(i - 6, i) === '</div>') { return s.slice(0, i - 6) + x + s.slice(i - 6); } return s.replace(/<\/div>$/, x + '</div>'); }
   /* NV-B01: reabrir un formulario aceptado (RN-PT-104) */
   M.novReabrirHtml = function (e) {
     if (M.ME.cara !== 'firma' || e.presentado || e.lateral) { return ''; }
@@ -338,12 +340,19 @@
     'KDM-11': { n: 'matriz-fechas-signos.xlsx', t: 'Operaci\u00f3n de 2026 y monto negativo' },
     'KDM-14': { n: 'plantilla-F2-v1.xlsx', t: 'Plantilla F2 de la versi\u00f3n anterior' }
   };
+  /* Archivos que llegan del cliente: se cargan con "Cargar archivo" y se eligen en el
+     selector (los archivos del kit KDM de HISTORIAS-NOVEDADES, con contenido de prueba). */
   M.novKdmHtml = function (e) {
     if (M.ME.cara !== 'firma' || e.presentado || e.lateral) { return ''; }
-    return '<div class="sec" id="nv-kdm"><div class="sec-h">' + I('alert') + '<h5>Laboratorio de datos malos (kit KDM de HISTORIAS-NOVEDADES)</h5></div><div style="display:flex;gap:6px;flex-wrap:wrap">' +
-      Object.keys(M.KDM).map(function (k) { return '<button class="btn btn-sm" data-act="novKdm" data-k="' + k + '" id="nv-' + k.toLowerCase() + '" title="' + h(M.KDM[k].t) + '">' + k + '</button>'; }).join('') + '</div>' +
-      ((e.ingestas || []).length ? '<div id="nv-ing" style="margin-top:8px">' + e.ingestas.slice(-6).map(function (x) { return '<div class="obl-row"><span class="pill ' + (x.ok ? 't-green' : 't-rose') + '">' + h(x.res) + '</span><span>' + h(x.n) + '</span><span class="sp"></span><span class="muted" style="font-size:11px">' + h(x.det) + '</span></div>'; }).join('') + '</div>' : '') + '</div>';
+    return '<div class="sec" id="nv-kdm"><div class="sec-h">' + I('upload') + '<h5>Archivos recibidos del cliente</h5><span class="sp"></span><button class="btn btn-sm" data-act="novSubir" id="nv-subir">' + I('upload') + 'Cargar archivo</button></div>' +
+      ((e.ingestas || []).length ? '<div id="nv-ing">' + e.ingestas.slice(-6).map(function (x) { return '<div class="obl-row"><span class="pill ' + (x.ok ? 't-green' : 't-rose') + '">' + h(x.res) + '</span><span>' + h(x.n) + '</span><span class="sp"></span><span class="muted" style="font-size:11px">' + h(x.det) + '</span></div>'; }).join('') + '</div>' : '<div class="muted" id="nv-ing" style="font-size:12px">A\u00fan no se ha cargado ning\u00fan archivo por aqu\u00ed.</div>') + '</div>';
   };
+  ACT.novSubir = function () {
+    M.modal('<div class="modal-head"><h3>Elegir el archivo a cargar</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body" id="nv-picker"><p class="muted" style="margin-top:0">Carpeta del cliente (archivos de prueba del kit de novedades):</p>' +
+      Object.keys(M.KDM).map(function (k) { return '<div class="obl-row" style="cursor:pointer" data-act="novKdmPick" data-k="' + k + '" id="nv-' + k.toLowerCase() + '"><span style="display:inline-flex;width:16px;height:16px;flex:none;margin-right:8px">' + I('file') + '</span><b>' + h(M.KDM[k].n) + '</b><span class="sp"></span><span class="muted" style="font-size:11px">' + h(M.KDM[k].t) + '</span></div>'; }).join('') +
+      '</div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button></div>', 'md');
+  };
+  ACT.novKdmPick = function (el) { M.closeModal(el.closest('.modal-bg')); ACT.novKdm(el); };
   function ingesta(e, k, ok, res, det) {
     e.ingestas = (e.ingestas || []).concat([{ kdm: k, n: M.KDM[k].n, ok: ok, res: res, det: det, f: M.iso(M.TODAY) }]);
     M.log(e, 'Carga ' + M.KDM[k].n + ' (' + k + '): ' + res + '. ' + det);
@@ -750,7 +759,7 @@
   M.entregablesHtml = function (e) {
     var s = ent2(e), p = e.doc && e.doc.pub;
     if (!p) { return s; }
-    return s.replace(/<\/div>$/, '<div class="muted" style="font-size:11.5px" id="nv-pub-cli">Versi\u00f3n ' + p.v + ' emitida a nombre de ' + h(p.cliente || M.cliente(e.clienteId).nombre) + '</div></div>');
+    return enEntregables(s, '<div class="muted" style="font-size:11.5px" id="nv-pub-cli">Versi\u00f3n ' + p.v + ' emitida a nombre de ' + h(p.cliente || M.cliente(e.clienteId).nombre) + '</div>');
   };
   /* ================= Grupos F (DIAN y terceros) y G (fallas del sistema) ================= */
   M.novLabFgHtml = function (e) {

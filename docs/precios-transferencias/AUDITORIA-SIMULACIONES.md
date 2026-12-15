@@ -1,0 +1,140 @@
+# Auditoria de las simulaciones (maqueta Precios de Transferencia)
+
+Fecha: 2026-12-14. Alcance: los 108 casos del "Simulador de casos" (`maqueta/js/sim.js`,
+60 casos + 48 novedades, 426 pasos). Los mismos pasos alimentan las capturas del manual,
+asi que cada falla tambien esta en `manual/simulador.html`.
+
+## Premisa (criterio del usuario)
+
+Una simulacion es valida solo si:
+
+1. **Un paso = una accion visible de una persona** (clic, escribir, elegir o mirar).
+2. **El cursor senala donde ocurre** la accion, en la pantalla que se esta viendo.
+3. **El evento del titulo ocurre en pantalla** y su resultado se ve en un paso "Ver ...".
+4. **Nada por detras**: ni funciones internas ni reloj adelantado sin un control visible.
+5. **El punto de partida se declara y se muestra** (si viene de otro caso, se dice).
+6. **Cada cambio de persona es su propio paso.**
+
+## Como se midio
+
+- Lectura automatica del codigo de cada paso (llamadas internas, cantidad de acciones,
+  cambios de persona, lo que hace el `pre`).
+- Corrida real paso a paso: antes de cada paso se comprobo si el elemento que senala el
+  cursor existe y es visible.
+- Comprobacion a ojo de NV-A01 en la maqueta.
+
+## Resultado
+
+| Nivel | Casos | Que significa |
+|---|---|---|
+| ROJO | 18 | El evento del caso (o parte de el) se hace por detras: no se ve en pantalla |
+| AMARILLO | 37 | El evento se ve, pero hay saltos: pasos con 4+ acciones, dos personas en un paso, punto de partida oculto o atajo de "laboratorio" |
+| VERDE | 53 | Pasos justos; solo les afecta la falla general |
+
+**Falla general (afecta 93 de 108 casos, 170 de 426 pasos):** en el momento de ejecutar
+el paso el cursor senala un elemento que todavia no esta en pantalla (por ejemplo, el
+resultado que aparecera despues). Quien mira ve cambiar la pantalla sin ver donde se hizo
+clic, y el resultado de ese paso nunca queda resaltado. Ademas, el `pre` (punto de partida)
+no se muestra en ningun lado.
+
+### ROJO: evento hecho por detras (18)
+
+| Caso | Paso | Que pasa en realidad |
+|---|---|---|
+| NV-A01 Suspender | 5, 6 | "Intentar avanzar una tarea del tablero": nunca abre el tablero; mueve la tarea por funcion interna y solo sale un aviso. "Correr el worker 20 dias": reloj adelantado por codigo, sin control visible |
+| NV-A04 Deshacer cancelacion | 4 | "Pasan 31 dias": cambia la fecha por codigo. Ademas arranca corriendo NV-A03 en silencio |
+| NV-A06 Cerrar y entregar | 4 | "Pasan 31 dias": fecha cambiada por codigo |
+| NV-B08 Devolver tarjeta | 2, 5 | "Arrastrar la tarjeta": no hay arrastre; funcion interna. El intento del cliente tambien |
+| NV-D01 Doble clic | 1, 2 | El doble clic no se ve: se llama la funcion dos veces |
+| NV-D05 Saltarse el orden | 2, 3 | Las peticiones se inyectan por codigo (valido como prueba de seguridad, pero debe decirse "peticion forzada" y mostrarse) |
+| NV-E05 Razon social | 3 | "La socia aprueba y el gerente publica": dos personas y dos eventos en un paso. Arranca corriendo G09 en silencio |
+| NV-F02 Firma electronica vencida | 1, 2 | Worker y paso de un dia por codigo; el cursor senala una cabecera que no esta en pantalla |
+| NV-G01 Worker caido 10 dias | 1, 3 | Worker por codigo |
+| NV-G02 Flujo disparado dos veces | 1, 2 | Caso banal: 2 pasos, todo por codigo, nada visible (el reintento se fabrica borrando el id de la tarea) |
+| F01 Worker dispara flujos | 3 | Reloj adelantado por codigo |
+| F02 Programacion | 1, 3 | "Disparar desde el menu contextual": el menu nunca se abre |
+| F03 Tablero bloquea avanzar | 2 | "Arrastrar la tarjeta": funcion interna |
+| F04 Flujo crea la tarea | 1 | Disparo por codigo |
+| F06 Disenador de flujos | 3 | "Tocar la compuerta": funcion interna |
+| H01 Cliente solo ve lo suyo | 4 | "Intentar crear un encargo": se llama la accion sin boton visible |
+| H09 Cartera | 2 | "Adelantar el reloj 40 dias": por codigo |
+| A08 Biblioteca v4 | 5 | "El gerente crea un encargo nuevo": corre los 12 pasos de A01 dentro de uno solo |
+
+### AMARILLO: saltos (37)
+
+- **Punto de partida oculto o inyectado** (sin mostrarse): C03, C04, C06, C07, C08, C10,
+  D03, G03, G04, G06, G07, H04, H07, H08, A06, A07, NV-A02 (corre NV-A01 y adelanta
+  **130** dias aunque el texto dice 40), NV-B03, NV-B04, NV-D04, NV-D06, NV-D08, NV-F01.
+- **Pasos con 4 o mas acciones o en bucle:** A02 p4, C10 p4, G05 p3, G07 p1, H08 p3,
+  NV-A02 p5, NV-D08 p1, NV-E03 p1 y p3, NV-E04 p1 y p2 (5 acciones cada uno).
+- **Atajo de "laboratorio"** (NV-C01 a NV-C10): el archivo malo se "importa" con un boton
+  de prueba (KDM-01...) en vez de subirlo en el formulario real del cliente. El resultado
+  se ve, pero la novedad no ocurre en el flujo real.
+
+## Correccion aplicada (2026-12-14)
+
+Se aplico la correccion completa. Resultado: **108 de 108 casos cumplen la premisa y su
+resultado esperado; 733 pasos, 0 fallas** en el auditor estricto (antes: 94 casos con 325
+fallas). El auditor queda dentro de la maqueta (`M.auditarCaso`, `M.auditarTodo` en
+`maqueta/js/sim.js`) para que nadie vuelva a meter pasos falsos.
+
+### Que revisa el auditor en cada paso
+
+| Regla | Como se comprueba |
+|---|---|
+| Una accion por paso | Cuenta los verbos (clic, clic derecho, escribir, elegir, ir a, abrir, cambiar de persona, arrastrar, reloj, cerrar). Solo se permite "escribir/elegir y confirmar" en un mismo paso |
+| Cambio de persona aparte | "Entrar como..." no puede ir con otra accion |
+| Nada por detras | Rechaza llamadas a funciones internas, acciones sin boton, valores puestos en campos sin teclear y fechas cambiadas por codigo |
+| El cursor senala algo real | Antes de ejecutar, el control que se toca debe estar visible en la pantalla |
+| El resultado se ve | Despues de ejecutar, el resultado del paso (o el aviso del sistema) debe estar visible |
+| Punto de partida declarado | Si el caso arranca de un estado distinto al base, debe decirlo en su paso 0 "Asi arranca" |
+| Veredicto | El caso debe terminar en CUMPLE contra su resultado esperado |
+
+### Cambios en el simulador
+
+1. **Paso 0 "Asi arranca"**: cada caso muestra su punto de partida (30 casos lo declaran;
+   los demas arrancan del estado base y lo dicen).
+2. **Dos tiempos por paso**: el cursor va al control que se toca, se ve el clic, y despues
+   queda sobre el resultado o el aviso del sistema hasta el paso siguiente.
+3. **Controles visibles nuevos**:
+   - **Reloj de la maqueta** (chip de la fecha en la cabecera): adelanta N dias (o 0 para
+     correr el worker hoy) y muestra lo que disparo el worker.
+   - **Arrastrar tarjetas** en el tablero con eventos reales de arrastre (F03, NV-A01, NV-B08).
+   - **Menu contextual** real con clic derecho (A05).
+   - **"Cargar archivo"** en "Archivos recibidos del cliente" (reemplaza el laboratorio de
+     botones KDM): se elige el archivo por su nombre en un selector.
+4. **Prueba tecnica visible**: lo que en la vida real llega sin pasar por un boton (doble
+   envio por red lenta, peticion forzada por URL, otra sesion que guarda al mismo tiempo,
+   reintento de un disparo, sesion vencida) se muestra en una consola "Prueba tecnica:
+   peticion directa" con la peticion y la respuesta del sistema. Se usa en NV-B08, NV-D01,
+   NV-D02, NV-D05, NV-D07, NV-F04, NV-G02 y H01.
+
+### Como quedaron los ROJOS
+
+| Caso | Ahora |
+|---|---|
+| NV-A01 | Se cierra la ficha, se va al tablero y se arrastra la tarjeta (el tablero la rechaza); el reloj avanza 20 dias a la vista; el cliente entra en su propio paso |
+| NV-A04, NV-A06 | "Pasan 31 dias" con el reloj; el arranque desde NV-A03 se declara |
+| NV-B08 | Arrastre real de la tarjeta; el intento del cliente es una prueba tecnica visible |
+| NV-D01, NV-D05 | Doble envio y peticion forzada en la consola tecnica |
+| NV-E05 | 12 pasos, una persona y un evento por paso; arranque desde G09 declarado |
+| NV-F02, NV-G01 | Reloj visible (1 dia, 0 dias = correr el worker hoy) |
+| NV-G02 | Se cambia a "Mi empresa", se abre la programacion y se dispara; el reintento es una prueba tecnica; se mira el tablero (una sola tarjeta) |
+| F01, F02, F03, F04, F06, H01, H09, A08 | F01 y H09 con el reloj; F02 y F04 abren la programacion en el Programador y pulsan "Disparar ahora"; F03 arrastra la tarjeta; F06 hace clic en la compuerta del disenador; H01 entra por el portal del cliente y el intento de crear un encargo es una prueba tecnica; A08 repite a la vista los pasos de A01 |
+
+NV-A02 ahora dice 130 dias, igual a lo que hace. Con ese reloj solo una programacion
+(CbC) vence durante la suspension; el caso muestra esa lista y la decision, sin el paso
+falso de "omitir las demas".
+
+### Manual
+
+El simulador del manual (`manual/simulador.html`) se recapturo completo: cada paso de un
+caso tiene su captura "donde se actua" (marca en el control) y "que paso" (marca en el
+resultado, con el texto del aviso del sistema cuando lo hay), mas el paso 0 y el veredicto.
+
+### Pendiente menor
+
+Las historias de usuario y la temporada completa del manual (no los casos) se arman con su
+propio guion de capturas. Cada captura recrea su pantalla y algunas usan atajos internos
+para llegar a ella (por ejemplo, abrir una programacion). No muestran saltos de evento,
+pero no pasan por este auditor.

@@ -62,3 +62,15 @@ Requisitos (maqueta v2 aprobada):
 - El comparador etiqueta las ofertas Fuente Rfq como "proveedor".
 - Pendiente: plantilla WhatsApp para proveedores; adjuntar PDF formal del proveedor (la maqueta lo tenia, se
   dejo fuera de esta ola); cierre automatico del paso de Compras al responder (hoy Compras decide).
+
+## Adenda 2026-12-15: al responder, la tarjeta cambia de columna
+
+- `RfqFormMapDto.ColumnaRespondidaId` (config `requerimientos.rfq`, sin migracion): columna a la que pasa la tarjeta
+  cuando el proveedor envia su cotizacion por el portal. Se elige en Requerimientos > Configuracion > Formulario de
+  cotizacion (RFQ). Vacia = no se mueve, como hasta ahora.
+- El paso del flujo sigue abierto: Compras revisa la respuesta y lo cierra.
+- Solo AVANZA dentro del mismo tablero. No toca tareas terminadas, en columna de cierre, archivadas, en otro tablero o
+  en una columna posterior. Si el proveedor corrige su cotizacion, no se repite el movimiento.
+- Va en la misma transaccion de la respuesta, condicionado a la columna leida: un movimiento simultaneo de un usuario
+  gana y la respuesta del proveedor se guarda igual.
+- La respuesta registrada a mano por Compras (REGISTRAR_RESPUESTA_RFQ) no usa esta columna.

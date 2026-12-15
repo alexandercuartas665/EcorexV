@@ -90,12 +90,14 @@ public sealed record ProveedorVigenciaDto(Guid ProveedorId, int? VigenciaDias);
 /// grilla no se inyecta nada (la RFQ se crea igual). Config por tenant en TenantConfiguration (sin migracion).
 /// Las columnas de RESPUESTA (<see cref="ColPrecio"/>/<see cref="ColVigencia"/>/<see cref="ColLeadTime"/>/
 /// <see cref="ColMarca"/>/<see cref="ColNota"/>) las llena el proveedor y la Ola C las empata por clave para
-/// escribir la linea del RFQ y volcar la oferta al comparador (<see cref="ColPrecio"/> es la unica imprescindible).</summary>
+/// escribir la linea del RFQ y volcar la oferta al comparador (<see cref="ColPrecio"/> es la unica imprescindible).
+/// <see cref="ColumnaRespondidaId"/>: columna del tablero a la que pasa la tarjeta cuando el proveedor responde por el
+/// portal (null = la tarjeta no se mueve sola).</summary>
 public sealed record RfqFormMapDto(
     Guid? FormDefinitionId, string? GridFieldCode,
     string? ColClave, string? ColDescripcion, string? ColCantidad, string? ColUnidad, string? ColFecha,
     string? ColPrecio = null, string? ColVigencia = null, string? ColLeadTime = null,
-    string? ColMarca = null, string? ColNota = null);
+    string? ColMarca = null, string? ColNota = null, Guid? ColumnaRespondidaId = null);
 
 /// <summary>Mapeo de los formularios de la ORDEN DE COMPRA (OC) y de la RECEPCION de mercancia. Al emitir la OC
 /// (Gestionar compra) el sistema SIEMBRA, anclados a la tarea de cada proveedor (Reference = numero de tarea):
@@ -269,6 +271,10 @@ public interface IRequerimientoConfigService
     Task<RfqFormMapDto> GetRfqFormMapAsync(CancellationToken ct = default);
     /// <summary>Guarda el mapeo del formulario de cotizacion (RFQ) del tenant.</summary>
     Task SetRfqFormMapAsync(RfqFormMapDto map, CancellationToken ct = default);
+
+    /// <summary>Columnas que NO son de cierre de los tableros de actividades vivos ("Tablero / Columna"), para elegir
+    /// a donde pasa la tarjeta de la cotizacion cuando el proveedor responde.</summary>
+    Task<IReadOnlyList<RequerimientoOpcionDto>> ListColumnasTableroAsync(CancellationToken ct = default);
     /// <summary>Campos GRILLA (GridDetail) de un formulario con sus columnas, para configurar el mapeo RFQ.
     /// Vacio si el formulario no existe o no tiene grillas.</summary>
     Task<IReadOnlyList<RfqGridFieldDto>> ListGridFieldsAsync(Guid definitionId, CancellationToken ct = default);

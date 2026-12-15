@@ -832,12 +832,23 @@ public sealed class RequerimientoConfigService : IRequerimientoConfigService
         var clean = new RfqFormMapDto(
             map.FormDefinitionId, Norm(map.GridFieldCode),
             Norm(map.ColClave), Norm(map.ColDescripcion), Norm(map.ColCantidad), Norm(map.ColUnidad), Norm(map.ColFecha),
-            Norm(map.ColPrecio), Norm(map.ColVigencia), Norm(map.ColLeadTime), Norm(map.ColMarca), Norm(map.ColNota));
+            Norm(map.ColPrecio), Norm(map.ColVigencia), Norm(map.ColLeadTime), Norm(map.ColMarca), Norm(map.ColNota),
+            map.ColumnaRespondidaId);
         var json = System.Text.Json.JsonSerializer.Serialize(clean);
         var row = await _db.TenantConfigurations.FirstOrDefaultAsync(c => c.ConfigKey == RfqFormKey, ct);
         if (row is null) { _db.TenantConfigurations.Add(new TenantConfiguration { TenantId = tid, ConfigKey = RfqFormKey, ConfigValue = json }); }
         else { row.ConfigValue = json; }
         await _db.SaveChangesAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<RequerimientoOpcionDto>> ListColumnasTableroAsync(CancellationToken ct = default)
+    {
+        var filas = await (from c in _db.TaskBoardColumns.AsNoTracking()
+                           join b in _db.TaskBoards.AsNoTracking() on c.BoardId equals b.Id
+                           where !c.IsDone && !b.IsArchived && b.Kind == TaskBoardKind.Activities
+                           orderby b.Name, c.SortOrder
+                           select new { c.Id, Tablero = b.Name, Columna = c.Name }).ToListAsync(ct);
+        return filas.Select(f => new RequerimientoOpcionDto(f.Id, $"{f.Tablero} / {f.Columna}")).ToList();
     }
 
     // ---- Orden de compra + recepcion ----

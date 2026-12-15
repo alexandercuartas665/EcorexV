@@ -2,6 +2,23 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-15 - ECOREX.desarrollo: el lector movil dice de que estado viene la actividad y a cual pasa (ADR-0244, v0.16.497)
+
+- **Hecho** (rama feat/movil-recorrido-estado): al leer un codigo en /movil/tablero se ve VIENE DE / ESTA EN / PASA A
+  (una fila por ruta si hay decision) y el boton dice el destino. Con flujo manda el paso vigente; si la tarjeta se va a
+  devolver se advierte en rojo antes de confirmar. Avanza cualquiera que vea el tablero y queda en la bitacora; los
+  pasos con formulario o decision siguen siendo del responsable (si el paso no tiene ninguno configurado, de quien vea
+  el tablero). Antes el formulario del paso lo podia abrir cualquiera.
+- **Piezas**: FlowRoutePreview (regla de rutas unica, la usa tambien WorkflowEngine), ITaskStageService,
+  TaskStageTimeline, MovilRecorrido.razor. Se retiran GetTaskCurrentStepAsync y CloseTaskStepAsync.
+- **Migracion dual** AddTaskPreviousColumn: task_items.previous_column_id nula, sin FK ni relleno; la sella el
+  interceptor de guardado. Las tareas anteriores se reconstruyen desde la bitacora y los pasos del flujo.
+- **Pruebas**: build Release 0 errores; Application 2736/2736; SuperAdmin 426/426; Integration PG: recorrido 6/6,
+  aislamiento 3/3, motor de flujos 13/13, tableros 12/12, bandeja 6/6, seguimiento 5/5. Sin correr en local (quedan al CI):
+  WorkflowStartService, WorkflowAgentStep y SQL Server. Probado en pantalla con una OT local: avance normal y devolucion.
+- **Ojo**: donde las tarjetas se movieron a mano el flujo va atras, y el lector mostrara el aviso rojo en casi todas.
+- **Siguiente**: push y deploy solo con OK del usuario (migracion: backup antes).
+
 ## 2026-12-14 - ECOREX.desarrollo: integra claude/ecorex-mantenimientos-2f5579 (1b312839) como v0.16.496
 
 - **Hecho**: Mantenimientos (ADR-0225), 7 commits sin migraciones: kit de taller, aviso de codigos de cierre,

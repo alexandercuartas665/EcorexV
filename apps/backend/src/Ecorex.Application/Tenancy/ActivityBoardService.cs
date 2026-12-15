@@ -214,7 +214,7 @@ public sealed class ActivityBoardService : IActivityBoardService
     // ---- Restriccion de visibilidad por usuario ----
 
     /// <summary>Parsea el arreglo JSON de TenantUserId autorizados. Null/blanco/invalido =&gt; lista vacia.</summary>
-    private static IReadOnlyList<Guid> ParseUserIds(string? json)
+    internal static IReadOnlyList<Guid> ParseUserIds(string? json)
     {
         if (string.IsNullOrWhiteSpace(json)) { return Array.Empty<Guid>(); }
         try
@@ -226,7 +226,7 @@ public sealed class ActivityBoardService : IActivityBoardService
     }
 
     /// <summary>Un tablero es visible si NO tiene restriccion (lista vacia) o si el usuario esta en la lista.</summary>
-    private static bool IsBoardVisibleTo(string? allowedUserIdsJson, Guid? currentTenantUserId)
+    internal static bool IsBoardVisibleTo(string? allowedUserIdsJson, Guid? currentTenantUserId)
     {
         var allowed = ParseUserIds(allowedUserIdsJson);
         if (allowed.Count == 0) { return true; }

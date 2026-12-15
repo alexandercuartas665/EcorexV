@@ -436,28 +436,7 @@
 .mv-confirm-title { font-weight: 800; font-size: 1.1rem; line-height: 1.3; margin-top: 4px; color: var(--ink); }
 .mv-confirm-assignee { font-size: .82rem; color: var(--ink-3); margin-top: 5px; }
 
-.mv-transition {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    margin: 18px 0 20px;
-    flex-wrap: wrap;
-}
-
-.mv-chip {
-    font-size: .88rem;
-    font-weight: 700;
-    padding: 6px 13px;
-    border-radius: 999px;
-    background: color-mix(in oklab, var(--chip, var(--ink-3)) 14%, transparent);
-    color: var(--chip, var(--ink-3));
-}
-
-.mv-chip.to { font-weight: 800; }
-
-.mv-arrow { color: var(--ink-3); display: inline-flex; }
-.mv-arrow svg { width: 22px; height: 22px; }
+.mv-block { margin: 0 0 14px; padding: 11px 13px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line-2); font-size: .88rem; line-height: 1.4; color: var(--ink-2); }
 
 .mv-confirm-actions { display: flex; gap: 10px; }
 
@@ -477,6 +456,7 @@
 .mv-btn-ghost:hover { background: var(--surface-2); }
 .mv-btn-primary { flex: 2; border: 0; background: var(--ink); color: var(--surface); font-weight: 800; }
 .mv-btn-primary:hover { opacity: .9; }
+.mv-btn-primary.danger { background: #b91c1c; color: #fff; }
 
 /* ---- Modal del paso del flujo ---- */
 .mv-step {

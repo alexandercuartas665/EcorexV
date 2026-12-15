@@ -1,5 +1,6 @@
 using Ecorex.Application.Common;
 using Ecorex.Domain.Common;
+using Ecorex.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -73,6 +74,15 @@ public sealed class AuditableTenantInterceptor : SaveChangesInterceptor
                     if (entry.Entity is IVersioned versioned)
                     {
                         versioned.Version++;
+                    }
+
+                    // "Viene de" del lector movil: se sella aqui y no en cada sitio que mueve la tarjeta
+                    // (tablero, flujo, reapertura, cambio de tablero) para que ninguno se lo salte.
+                    if (entry.Entity is TaskItem task
+                        && entry.Property(nameof(TaskItem.ColumnId)).OriginalValue is Guid before
+                        && before != task.ColumnId)
+                    {
+                        task.PreviousColumnId = before;
                     }
 
                     break;

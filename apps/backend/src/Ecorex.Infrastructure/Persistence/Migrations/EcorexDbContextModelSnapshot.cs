@@ -21833,6 +21833,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("parent_id");
 
+                    b.Property<Guid?>("PreviousColumnId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("previous_column_id");
+
                     b.Property<string>("Priority")
                         .IsRequired()
                         .HasMaxLength(40)

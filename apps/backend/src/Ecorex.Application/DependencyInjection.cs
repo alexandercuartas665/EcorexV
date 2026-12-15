@@ -130,6 +130,7 @@ public static class DependencyInjection
         services.AddScoped<Notifications.INotificationService, Notifications.NotificationService>();
         // Tableros de actividades unificados (ADR-0020): tarjetas = TaskItem.
         services.AddScoped<Tenancy.IActivityBoardService, Tenancy.ActivityBoardService>();
+        services.AddScoped<Tenancy.ITaskStageService, Tenancy.TaskStageService>();
         // Indicadores personales y del equipo del dashboard /inicio.
         services.AddScoped<Tenancy.IInicioStatsService, Tenancy.InicioStatsService>();
         // Auto-archivado de tareas cerradas por tablero (ADR-0123): lo dispara TaskAutoArchiveWorker.

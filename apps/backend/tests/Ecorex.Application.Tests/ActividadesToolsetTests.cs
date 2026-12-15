@@ -158,8 +158,6 @@ public class ActividadesToolsetTests
         public Task<FormResponseDto?> GetAsync(Guid responseId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<FormResult<FormResponseDto>> SetReferenceAsync(Guid responseId, string reference, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<IReadOnlyList<TaskStepFormDto>> GetTaskStepFormsAsync(Guid taskItemId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<TaskFlowStepDto?> GetTaskCurrentStepAsync(Guid taskItemId, Guid? actorTenantUserId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<FormResult<bool>> CloseTaskStepAsync(Guid taskItemId, Guid stepId, Guid? actorTenantUserId, string? approvalResult, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<TaskConceptFormsDto?> GetTaskConceptFormsAsync(Guid taskItemId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<IReadOnlyList<TaskConceptFormsDto>> GetTaskFormGenerosAsync(Guid taskItemId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<IReadOnlyList<CreationFlowFormDto>> GetSubcategoriaCreationFlowFormsAsync(Guid subcategoriaId, CancellationToken cancellationToken = default) => throw new NotSupportedException();

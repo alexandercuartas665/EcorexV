@@ -10,6 +10,7 @@
 @inject IActivityBoardService BoardsSvc
 @inject ITenantUserService TenantUsersSvc
 @inject IFormResponseService FormsSvc
+@inject ITaskStageService StagesSvc
 @inject AuthenticationStateProvider AuthProvider
 @inject IJSRuntime JS
 @implements IAsyncDisposable
@@ -165,36 +166,50 @@
     </div>
 </div>
 
-@* ---- Tarjeta de confirmacion de avance (tras escanear) ---- *@
-@if (_pendingCard is { } pc)
+@* ---- Tarjeta de avance (tras escanear): de donde viene, donde esta y a donde pasa la actividad ----
+   Con flujo manda el paso vigente (al avanzar, el flujo mueve la tarjeta); sin flujo, la columna siguiente. *@
+@if (_pendingCard is { } pc && _journey is { } pj)
 {
-    var fromC = string.IsNullOrWhiteSpace(_pendingFrom?.Color) ? "#64748b" : _pendingFrom!.Color!;
-    var toC = string.IsNullOrWhiteSpace(_pendingTo?.Color) ? "#64748b" : _pendingTo!.Color!;
+    var routes = pj.Targets.Where(t => t.Route is not null).ToList();
+    var single = routes.Count == 0 ? pj.Targets.FirstOrDefault() : null;
     <div class="mv-overlay center" @onclick="ClearPending">
-        <div class="mv-confirm" style="--to:@toC" @onclick:stopPropagation="true">
-            <div class="mv-confirm-kicker">CONFIRMAR AVANCE</div>
+        <div class="mv-confirm" @onclick:stopPropagation="true">
+            <div class="mv-confirm-kicker">@(pj.BlockReason is null ? "CONFIRMAR AVANCE" : "RECORRIDO")</div>
             <div class="mv-confirm-top">
                 <span class="mv-num">@pc.Number</span>
                 <span class="mv-prio" style="--prio-fg:@PriorityColor(pc.Priority);--prio-bg:@PriorityBg(pc.Priority)">@PriorityLabel(pc.Priority)</span>
             </div>
             <div class="mv-confirm-title">@pc.Title</div>
-            <div class="mv-confirm-assignee">@(pc.Assignee?.DisplayName ?? "Sin asignar")</div>
+            <div class="mv-confirm-assignee">@(pj.StepName is null ? pc.Assignee?.DisplayName ?? "Sin asignar" : $"Paso actual: {pj.StepName}")</div>
+
+            <MovilRecorrido Journey="pj" />
+
+            @if (pj.BlockReason is { } reason)
+            {
+                <div class="mv-block">@reason</div>
+            }
+            else if (routes.Count > 0)
+            {
+                <div class="mv-step-note" style="margin:0 0 12px;">Elige la ruta del proceso para avanzar.</div>
+            }
+
+            <div class="mv-confirm-actions" style="flex-wrap:wrap;">
+                <button class="mv-btn mv-btn-ghost" @onclick="ClearPending" disabled="@_busy">@(pj.BlockReason is null ? "Cancelar" : "Cerrar")</button>
+                @if (pj.BlockReason is null)
+                {
+                    @foreach (var option in routes)
+                    {
+                        var route = option.Route;
+                        <button class="mv-btn mv-btn-primary @(option.GoesBack ? "danger" : "")" @onclick="@(() => ConfirmAdvanceAsync(route))" disabled="@_busy">@route</button>
+                    }
+                    @if (single is not null)
+                    {
+                        <button class="mv-btn mv-btn-primary @(single.GoesBack ? "danger" : "")" @onclick="@(() => ConfirmAdvanceAsync(null))" disabled="@_busy">@AdvanceLabel(single)</button>
+                    }
+                }
+            </div>
+
             <MovilTaskInfo @key="pc.Id" Card="pc" Info="_info" />
-
-            <div class="mv-transition">
-                <span class="mv-chip" style="--chip:@fromC">@_pendingFrom?.Name</span>
-                <span class="mv-arrow">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                </span>
-                <span class="mv-chip to" style="--chip:@toC">@_pendingTo?.Name</span>
-            </div>
-
-            @* Aqui, en la siguiente iteracion, se pintaran/ejecutaran las reglas del avance. *@
-
-            <div class="mv-confirm-actions">
-                <button class="mv-btn mv-btn-ghost" @onclick="ClearPending" disabled="@_busy">Cancelar</button>
-                <button class="mv-btn mv-btn-primary" @onclick="ConfirmAdvanceAsync" disabled="@_busy">Avanzar</button>
-            </div>
         </div>
     </div>
 }
@@ -225,6 +240,7 @@
             </div>
             <div class="mv-step-body">
                 <div class="mv-confirm-title">@sc.Title</div>
+                @if (_journey is { } sj) { <MovilRecorrido Journey="sj" /> }
                 <MovilTaskInfo @key="sc.Id" Card="sc" Info="_info" />
                 <DynamicFormRenderer DefinitionId="@sf.DefinitionId"
                                      ResponseId="@sf.ResponseId"
@@ -271,50 +287,6 @@
                                      EmbeddedInTask="true"
                                      MobileSurface="@(of.Card.Status != TaskItemStatus.Closed)"
                                      OnSubmitted="@OnFormSubmittedAsync" />
-            </div>
-        </div>
-    </div>
-}
-
-@* ---- Hoja de CIERRE/AVANCE del paso actual (cuando el paso no tiene formulario por diligenciar) ----
-   Muestra el nodo actual y un boton para AVANZAR (cierra el paso -> el flujo mueve la tarjeta al siguiente
-   nodo). Si adelante hay una compuerta, ofrece un boton por cada RUTA (que se pasa como approvalResult). *@
-@if (_closeCard is { } ccard && _closeStep is { } cstep)
-{
-    <div class="mv-overlay center" @onclick="ClearCloseStep">
-        <div class="mv-confirm" @onclick:stopPropagation="true">
-            <div class="mv-confirm-kicker">PASO DEL PROCESO</div>
-            <div class="mv-confirm-top">
-                <span class="mv-num">@ccard.Number</span>
-            </div>
-            <div class="mv-confirm-title">@(cstep.NodeName ?? ccard.Title)</div>
-            @if (cstep.NodeName is not null) { <div class="mv-confirm-assignee">@ccard.Title</div> }
-            <MovilTaskInfo @key="ccard.Id" Card="ccard" Info="_info" />
-            <div class="mv-step-note" style="margin:6px 0 14px;">
-                @if (cstep.IsGatewayAhead && cstep.ApprovalOptions.Count > 0)
-                {
-                    <text>Elige la ruta del proceso para avanzar.</text>
-                }
-                else
-                {
-                    <text>Este paso ya no tiene formulario por diligenciar. Avanza para cerrarlo.</text>
-                }
-            </div>
-
-            <div class="mv-confirm-actions" style="flex-wrap:wrap;">
-                <button class="mv-btn mv-btn-ghost" @onclick="ClearCloseStep" disabled="@_busy">Cancelar</button>
-                @if (cstep.IsGatewayAhead && cstep.ApprovalOptions.Count > 0)
-                {
-                    @foreach (var opt in cstep.ApprovalOptions)
-                    {
-                        var route = opt;
-                        <button class="mv-btn mv-btn-primary" @onclick="@(() => CloseFlowStepAsync(route))" disabled="@_busy">@route</button>
-                    }
-                }
-                else
-                {
-                    <button class="mv-btn mv-btn-primary" @onclick="@(() => CloseFlowStepAsync(null))" disabled="@_busy">Avanzar</button>
-                }
             </div>
         </div>
     </div>
@@ -470,10 +442,9 @@
     // Cliente y tarea de origen de la actividad leida o tocada (lo que la tarjeta no trae).
     private ActivityCardContextDto? _info;
 
-    // Avance pendiente de confirmar (tras escanear): la actividad y la transicion propuesta.
+    // Avance pendiente de confirmar (tras escanear) y el recorrido de la actividad leida.
     private ActivityCardDto? _pendingCard;
-    private ActivityBoardColumnDto? _pendingFrom;
-    private ActivityBoardColumnDto? _pendingTo;
+    private TaskStageJourneyDto? _journey;
 
     private bool _scanOpen, _scanSupported;
     private string? _scanManual;
@@ -493,10 +464,6 @@
     // para concretar la accion (formulario del paso + eventual compuerta exclusiva).
     private ActivityCardDto? _stepCard;
     private TaskStepFormDto? _stepForm;
-
-    // Cierre/avance del paso actual cuando NO hay formulario por diligenciar (hoja de confirmacion).
-    private ActivityCardDto? _closeCard;
-    private TaskFlowStepDto? _closeStep;
 
     protected override async Task OnInitializedAsync()
     {
@@ -641,9 +608,7 @@
         if (form.PendingStep is { } step)
         {
             _moveCard = null; _forms = null;
-            await LoadInfoAsync(card.Id);
-            _stepCard = card;
-            _stepForm = step;
+            await OpenStepFormAsync(card, step);
             return;
         }
         _openForm = new OpenFormState(card, form, form.Editable ? FormRenderMode.Fill : FormRenderMode.ReadOnly);
@@ -800,7 +765,7 @@
         var cols = _detail.Columns.OrderBy(c => c.SortOrder).ToList();
 
         // 1) Match DIRECTO por numero en el tablero cargado.
-        var (found, colIdx) = FindCard(cols, c => string.Equals(c.Number, raw, StringComparison.OrdinalIgnoreCase));
+        var found = FindCard(cols, c => string.Equals(c.Number, raw, StringComparison.OrdinalIgnoreCase));
 
         // 2) Si no esta directo, la tarea pudo haber SALTADO a otro tablero generando un nuevo codigo: se busca
         //    un DESCENDIENTE (hijo/nieto generado por regla/flujo, via SourceTaskId) que viva en ESTE tablero.
@@ -816,7 +781,7 @@
                 _choicesCode = raw;
                 return;
             }
-            if (hits.Count == 1) { (found, colIdx) = FindCard(cols, c => c.Id == hits[0].Card.Id); }
+            if (hits.Count == 1) { found = hits[0].Card; }
         }
 
         if (found is null)
@@ -825,7 +790,7 @@
             await RejectAsync($"No se encontro '{raw}' (ni un hijo/nieto de esa tarea) en este tablero.");
             return;
         }
-        await OpenFoundAsync(found, cols, colIdx);
+        await OpenFoundAsync(found);
     }
 
     private void ClearChoices() { _choices = null; _choicesCode = null; }
@@ -834,9 +799,7 @@
     {
         ClearChoices();
         if (_detail is null) { return; }
-        var cols = _detail.Columns.OrderBy(c => c.SortOrder).ToList();
-        var (found, colIdx) = FindCard(cols, c => c.Id == card.Id);
-        if (found is not null) { await OpenFoundAsync(found, cols, colIdx); }
+        if (FindCard(_detail.Columns, c => c.Id == card.Id) is { } found) { await OpenFoundAsync(found); }
     }
 
     // Por que no se puede trabajar la actividad: dentro del lector si sigue abierto, o como aviso si ya se cerro.
@@ -848,14 +811,13 @@
         await RestartCameraAsync();
     }
 
-    // Abre lo que le toca a la actividad leida: el paso de su flujo o la confirmacion de avance.
-    private async Task OpenFoundAsync(ActivityCardDto found, List<ActivityBoardColumnDto> cols, int colIdx)
+    // Abre lo que le toca a la actividad leida: el formulario de su paso o la confirmacion de avance, siempre con el
+    // recorrido (viene de / esta en / pasa a) a la vista.
+    private async Task OpenFoundAsync(ActivityCardDto found)
     {
         await LoadInfoAsync(found.Id);
 
-        // 3) Si la tarea tiene FLUJO: SIEMPRE se va al paso ACTUAL del flujo (nunca avance por columna). El
-        //    operario concreta la accion ahi (formulario del paso + eventual compuerta); al enviar, el flujo
-        //    avanza y mueve la tarjeta.
+        // Con FLUJO manda su paso ACTUAL, nunca la columna. Si el paso tiene formulario por diligenciar se abre ese.
         if (found.HasFlow)
         {
             TaskStepFormDto? pending = null;
@@ -864,110 +826,107 @@
                 var steps = await FormsSvc.GetTaskStepFormsAsync(found.Id);
                 pending = steps.FirstOrDefault(s => s.LinkStatus == FormFlowLinkStatus.Pending);
             }
-            catch { /* si falla la lectura del paso, se avisa abajo */ }
-
+            catch
+            {
+                await RejectAsync($"{found.Number}: no se pudo leer el paso del proceso. Intenta de nuevo.");
+                return;
+            }
             if (pending is not null)
             {
                 await CloseScanAsync();   // el lector cede paso al formulario del paso del flujo
-                _stepCard = found;
-                _stepForm = pending;
+                await OpenStepFormAsync(found, pending);
                 return;
             }
-
-            // No hay formulario por diligenciar en el paso actual (p.ej. una OT cuyo formulario ya se lleno y
-            // se reusa en cada nodo): el paso solo hay que CERRARLO para avanzar. Se resuelve el paso current.
-            TaskFlowStepDto? step = null;
-            try { step = await FormsSvc.GetTaskCurrentStepAsync(found.Id, _actorTenantUserId); }
-            catch { /* se avisa abajo */ }
-
-            if (step is null)
-            {
-                await RejectAsync($"{found.Number}: su flujo no tiene un paso pendiente para atender desde aqui.");
-                return;
-            }
-            if (!step.AssignedToActor)
-            {
-                // Decision: solo el responsable del paso puede avanzarlo desde el lector.
-                await RejectAsync($"{found.Number}: el paso '{step.NodeName}' esta asignado a otra persona; solo su responsable puede avanzarlo.");
-                return;
-            }
-            await CloseScanAsync();   // exito: se cierra el lector y aparece la hoja de cierre/avance del paso
-            _closeCard = found;
-            _closeStep = step;
-            return;
         }
 
-        // 4) Sin flujo: avance lineal por columna con confirmacion (como hasta ahora).
-        if (colIdx >= cols.Count - 1)
+        var res = await StagesSvc.GetJourneyAsync(found.Id, _actorTenantUserId);
+        if (!res.IsOk || res.Value is null)
         {
-            await RejectAsync($"{found.Number} ya esta en el ultimo estado ({cols[colIdx].Name}).");
+            await RejectAsync($"{found.Number}: {res.Error ?? "no se pudo leer su recorrido."}");
             return;
         }
-        await CloseScanAsync();   // exito: se cierra el lector y aparece la tarjeta de confirmacion de avance
+        await CloseScanAsync();
+        _journey = res.Value;
         _pendingCard = found;
-        _pendingFrom = cols[colIdx];
-        _pendingTo = cols[colIdx + 1];
     }
 
-    // Primera tarjeta que cumple el predicado (recorriendo columnas en orden) + el indice de su columna.
-    private static (ActivityCardDto? Card, int ColIdx) FindCard(List<ActivityBoardColumnDto> cols, Func<ActivityCardDto, bool> match)
+    // Formulario del paso vigente, con el recorrido encima. Solo lo diligencia el responsable del paso; a los demas se
+    // les muestra el recorrido y quien lo debe atender.
+    private async Task OpenStepFormAsync(ActivityCardDto card, TaskStepFormDto step)
     {
-        for (var i = 0; i < cols.Count; i++)
+        await LoadInfoAsync(card.Id);
+        var res = await StagesSvc.GetJourneyAsync(card.Id, _actorTenantUserId, step.WorkflowNodeId);
+        if (!res.IsOk || res.Value is null)
         {
-            var m = cols[i].Cards.FirstOrDefault(match);
-            if (m is not null) { return (m, i); }
+            ShowToast($"{card.Number}: {res.Error ?? "no se pudo leer su recorrido."}", false);
+            return;
         }
-        return (null, -1);
+        _journey = res.Value;
+        if (_journey is { IsResponsible: false } journey)
+        {
+            _journey = journey with { BlockReason = journey.BlockReason ?? "Este paso tiene un formulario por diligenciar y solo lo atiende su responsable." };
+            _pendingCard = card;
+            return;
+        }
+        _stepCard = card;
+        _stepForm = step;
     }
+
+    // Primera tarjeta que cumple el predicado.
+    private static ActivityCardDto? FindCard(IEnumerable<ActivityBoardColumnDto> cols, Func<ActivityCardDto, bool> match)
+        => cols.SelectMany(c => c.Cards).FirstOrDefault(match);
 
     // El formulario del paso se envio: el flujo ya avanzo (movio la tarjeta a la columna del siguiente
     // nodo). Cerramos el modal, refrescamos el tablero y avisamos.
     private async Task OnStepSubmittedAsync(FormResponseDto _)
     {
-        var num = _stepCard?.Number ?? "";
-        _stepCard = null; _stepForm = null;
+        var card = _stepCard;
+        var from = _journey?.Current.Name;
+        CloseStepAsync();
         await ReloadAsync();
-        ShowToast($"{num}: paso completado.", true);
+        if (card is null) { return; }
+        // Estado real en que quedo la tarjeta (pudo saltar a otro tablero: entonces no se conoce desde aqui).
+        var to = _detail?.Columns.FirstOrDefault(c => c.Cards.Any(x => x.Id == card.Id))?.Name;
+        ShowToast(from is null || to is null || from == to ? $"{card.Number}: paso completado." : $"{card.Number}: {from} -> {to}", true);
     }
 
-    private void CloseStepAsync() { _stepCard = null; _stepForm = null; }
+    private void CloseStepAsync() { _stepCard = null; _stepForm = null; _journey = null; }
 
-    // Cierra/avanza el paso actual del flujo (sin formulario). route = la ruta elegida si adelante hay una
-    // compuerta; null en un paso lineal. Al avanzar, el flujo mueve la tarjeta al siguiente nodo.
-    private async Task CloseFlowStepAsync(string? route)
+    private static string AdvanceLabel(TaskStageTargetDto t)
+        => t.Stage is null ? (t.EndsFlow ? "Terminar" : "Avanzar") : $"{(t.GoesBack ? "Devolver a" : "Pasar a")} {t.Stage.Name}";
+
+    // Confirmar el avance. Con flujo, se cierra el paso vigente (route = la decision, si la pide) y el flujo mueve la
+    // tarjeta; sin flujo, pasa a la columna siguiente.
+    private async Task ConfirmAdvanceAsync(string? route)
     {
-        if (_closeCard is not { } card || _closeStep is not { } step) { return; }
+        if (_pendingCard is not { } card || _journey is not { } journey || _busy) { return; }
+        if (!journey.HasFlow)
+        {
+            var next = _detail?.Columns.OrderBy(c => c.SortOrder).ThenBy(c => c.Name)
+                .SkipWhile(c => c.Id != card.ColumnId).Skip(1).FirstOrDefault();
+            ClearPending();
+            // Si avanza a una columna de cierre con conceptos, se pide el concepto (obligatorio); si no, mueve.
+            if (next is not null) { await MoveWithConceptCheckAsync(card, next, journey.Current.Name); }
+            return;
+        }
+        if (journey.StepId is not Guid stepId) { return; }
         _busy = true;
         try
         {
-            var res = await FormsSvc.CloseTaskStepAsync(card.Id, step.StepId, _actorTenantUserId, route);
-            if (res.IsOk)
-            {
-                ShowToast($"{card.Number}: paso '{step.NodeName}' avanzado.", true);
-                await ReloadAsync();
-                ClearCloseStep();
-            }
-            else
+            var res = await StagesSvc.AdvanceFlowAsync(card.Id, stepId, _actorTenantUserId, route);
+            if (!res.IsOk || res.Value is null)
             {
                 ShowToast(res.Error ?? "No se pudo avanzar el paso.", false);
+                return;
             }
+            var done = res.Value;
+            ShowToast($"{card.Number}: {(done.FromStage == done.ToStage ? $"paso '{journey.StepName}' avanzado, sigue en {done.ToStage}" : $"{done.FromStage} -> {done.ToStage}")}{(done.FlowEnded ? ". Proceso terminado." : "")}", true);
+            await ReloadAsync();
         }
-        finally { _busy = false; }
+        finally { _busy = false; ClearPending(); }
     }
 
-    private void ClearCloseStep() { _closeCard = null; _closeStep = null; }
-
-    // Confirmar el avance desde la tarjeta de escaneo. Aqui, mas adelante, se ejecutan las reglas.
-    private async Task ConfirmAdvanceAsync()
-    {
-        if (_pendingCard is not { } card || _pendingTo is not { } to) { return; }
-        var fromName = _pendingFrom?.Name;
-        ClearPending();
-        // Si avanza a una columna de cierre con conceptos, se pide el concepto (obligatorio); si no, mueve.
-        await MoveWithConceptCheckAsync(card, to, fromName);
-    }
-
-    private void ClearPending() { _pendingCard = null; _pendingFrom = null; _pendingTo = null; }
+    private void ClearPending() { _pendingCard = null; _journey = null; }
 
     private void ShowToast(string msg, bool ok) { _toast = msg; _toastOk = ok; }
 

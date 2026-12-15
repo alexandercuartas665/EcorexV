@@ -1012,20 +1012,7 @@ public sealed class WorkflowEngine : IWorkflowEngine
     /// Otros nodos: TODAS las salientes (ramas paralelas).
     /// </summary>
     private static IReadOnlyList<WorkflowEdge> ResolveOutgoing(WorkflowNode node, WorkflowStepHistory step, WorkflowGraph graph)
-    {
-        var outgoing = graph.EdgesBySource.TryGetValue(node.Id, out var list) ? list : [];
-        if (node.NodeType != WorkflowNodeType.ExclusiveGateway)
-        {
-            return outgoing;
-        }
-        // Condicion -> rama sin condicion que se llama como el resultado -> primera sin condicion.
-        var chosen = WorkflowConditionEvaluator.SelectGatewayEdge(
-            outgoing, e => e.ConditionExpression,
-            e => !string.IsNullOrWhiteSpace(e.Name) ? e.Name
-                : graph.NodesById.TryGetValue(e.TargetNodeId, out var target) ? target.Name : null,
-            step.ApprovalResult);
-        return chosen is null ? [] : [chosen];
-    }
+        => FlowRoutePreview.Outgoing(node, step.ApprovalResult, graph.NodesById, graph.EdgesBySource);
 
     /// <summary>
     /// Nodos fuente reactivables por un rechazo del paso <paramref name="targetNodeId"/>: los
@@ -1088,12 +1075,6 @@ public sealed class WorkflowEngine : IWorkflowEngine
         return seen;
     }
 
-    /// <summary>True si la compuerta tiene ENLACES DE DECISION (una regla de notificacion que emite un link
-    /// publico /d/{token} por salida): entonces decide el CLIENTE por el link y la compuerta debe ESPERAR
-    /// (Pending) aunque no tenga asignacion humana. Puro; tolera notify_json vacio o invalido.</summary>
-    private static bool GatewayHasDecisionLinks(WorkflowNode node)
-        => NodeNotifyConfig.Parse(node.NotifyJson).Reglas?.Any(r => r.EnlacesDecision is { Count: > 0 }) == true;
-
     /// <summary>
     /// Crea el paso Pending del nodo y lo activa: los startEvent se completan solos; los
     /// exclusiveGateway se completan AUTOMATICAMENTE heredando el ApprovalResult del paso que
@@ -1115,7 +1096,7 @@ public sealed class WorkflowEngine : IWorkflowEngine
             step.Status = WorkflowStepStatus.Completed;
             step.CompletedAt = DateTimeOffset.UtcNow;
         }
-        else if (node.NodeType == WorkflowNodeType.ExclusiveGateway && !node.WaitsForHuman && !GatewayHasDecisionLinks(node))
+        else if (FlowRoutePreview.IsAutomaticGateway(node))
         {
             // Compuerta AUTOMATICA (sin asignacion NI enlaces de decision, ADR-0037): hereda la decision del paso
             // de origen y se completa en el acto. El bucle lo tomara como IsReady y ResolveOutgoing evaluara sus

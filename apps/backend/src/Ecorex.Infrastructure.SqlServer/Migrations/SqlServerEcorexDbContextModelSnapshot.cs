@@ -21838,6 +21838,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("parent_id");
 
+                    b.Property<Guid?>("PreviousColumnId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("previous_column_id");
+
                     b.Property<string>("Priority")
                         .IsRequired()
                         .HasMaxLength(40)

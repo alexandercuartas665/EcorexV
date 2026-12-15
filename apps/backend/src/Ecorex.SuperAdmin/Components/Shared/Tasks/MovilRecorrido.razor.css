@@ -1,0 +1,23 @@
+/* Recorrido de la actividad (lector movil): tres paradas unidas por una linea. */
+.mvr { margin: 14px 0 12px; text-align: left; }
+.mvr-stop { position: relative; display: flex; gap: 12px; padding: 0 0 14px; }
+.mvr-stop:last-child { padding-bottom: 0; }
+.mvr-stop:not(:last-child)::before { content: ""; position: absolute; left: 8px; top: 20px; bottom: -2px; width: 2px; background: var(--line-2); }
+.mvr-dot { flex: 0 0 18px; width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; border: 3px solid var(--c); background: var(--surface); box-sizing: border-box; z-index: 1; }
+.mvr-stop.now .mvr-dot, .mvr-stop.next .mvr-dot { background: var(--c); }
+.mvr-body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.mvr-lbl { display: block; font-size: .74rem; font-weight: 700; color: var(--ink-3); }
+.mvr-body strong { display: block; font-size: .98rem; line-height: 1.3; color: var(--ink); }
+.mvr-body small { display: block; font-size: .78rem; color: var(--ink-3); }
+.mvr-none { font-size: .88rem; color: var(--ink-3); }
+.mvr-stop.past strong { font-weight: 600; color: var(--ink-2); }
+
+/* A donde pasa: lo que el operario necesita leer de un vistazo. */
+.mvr-stop.next .mvr-body { margin-top: -4px; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); }
+.mvr-stop.next strong { font-size: 1.2rem; font-weight: 800; }
+.mvr-stop.next.back .mvr-body { background: #fef2f2; border-color: #fca5a5; }
+.mvr-stop.next.back .mvr-lbl, .mvr-stop.next.back strong, .mvr-stop.next.back small { color: #991b1b; }
+
+.mvr-warn { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 14px; padding: 11px 13px; border-radius: 14px; background: #b91c1c; color: #fff; font-size: .88rem; line-height: 1.4; text-align: left; }
+.mvr-warn svg { flex: 0 0 20px; width: 20px; height: 20px; margin-top: 1px; }
+.mvr-warn strong { display: block; }

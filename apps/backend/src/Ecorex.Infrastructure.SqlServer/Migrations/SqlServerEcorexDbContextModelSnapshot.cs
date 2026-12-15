@@ -25344,6 +25344,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("nvarchar(25)")
                         .HasColumnName("process_code");
 
+                    b.Property<bool>("ReopenFormsOnRestart")
+                        .HasColumnType("bit")
+                        .HasColumnName("reopen_forms_on_restart");
+
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("tenant_id");

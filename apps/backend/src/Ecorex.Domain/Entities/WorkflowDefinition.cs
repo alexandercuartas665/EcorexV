@@ -51,4 +51,12 @@ public class WorkflowDefinition : TenantEntity
     /// Se fija igual en todas las versiones del ProcessCode para que aplique a las instancias viejas.
     /// </summary>
     public bool AllowTaskReassignment { get; set; }
+
+    /// <summary>
+    /// "Reabrir el formulario al reiniciar" (ADR-0244): cuando el flujo se devuelve a un paso (reinicio, p. ej. un
+    /// rechazo), los formularios que ese paso ya habia enviado vuelven a Borrador con sus datos, para corregirlos y
+    /// reenviarlos como la primera vez. Apagada por defecto: quedan enviados y hay que reabrirlos a mano.
+    /// Se fija igual en todas las versiones del ProcessCode.
+    /// </summary>
+    public bool ReopenFormsOnRestart { get; set; }
 }

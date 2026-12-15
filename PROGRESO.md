@@ -2,6 +2,15 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-15 - Flujos: reabrir el formulario al reiniciar (ADR-0244, rama feat/flujo-reabrir-formulario-al-volver)
+
+- Agentes: ECOREX.compras. Rama montada sobre fix/flujo-menu-compuerta-atendida (la incluye).
+- Hecho: opcion por flujo "Reabrir el formulario al reiniciar" en Propiedades del flujo, apagada por defecto. Al
+  rechazar, el formulario del paso vuelve a quedar editable con sus datos y al enviarlo o cerrar la actividad el
+  flujo avanza. Queda en la auditoria de la respuesta.
+- Migracion aditiva dual AddWorkflowReopenFormsOnRestart (columna bool).
+- Siguiente: integrar y desplegar solo con OK del usuario; despues activar la opcion en FLW-REQMAT de AGRO.
+
 ## 2026-12-15 - Flujos: el paso anterior no ofrece las rutas de una compuerta atendida (rama fix/flujo-menu-compuerta-atendida)
 
 - Agentes: ECOREX.compras.

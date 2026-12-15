@@ -177,6 +177,10 @@ public interface IWorkflowDesignService
     /// (incluida la publicada y los borradores) para que alcance a las instancias en marcha de versiones viejas.</summary>
     Task<WorkflowResult<bool>> SetAllowTaskReassignmentAsync(Guid definitionId, bool allow, CancellationToken cancellationToken = default);
 
+    /// <summary>Opcion "Reabrir el formulario al reiniciar" (ADR-0244). Se fija en TODAS las versiones del
+    /// ProcessCode, igual que la de reasignar.</summary>
+    Task<WorkflowResult<bool>> SetReopenFormsOnRestartAsync(Guid definitionId, bool reopen, CancellationToken cancellationToken = default);
+
     // ---- Importar BPMN (XML del modeler / archivo .bpmn) ----
 
     /// <summary>

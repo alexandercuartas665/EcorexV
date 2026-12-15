@@ -91,7 +91,8 @@ public sealed record FlowCanvasDto(
     string? Description, bool IsPublished, bool IsPaused, bool IsArchived,
     string Estado, bool IsEditable,
     IReadOnlyList<FlowCanvasNodeDto> Nodes, IReadOnlyList<FlowCanvasEdgeDto> Edges,
-    bool AllowTaskReassignment = false);
+    bool AllowTaskReassignment = false,
+    bool ReopenFormsOnRestart = false);
 
 /// <summary>Regla del catalogo del tenant para el acordeon Reglas del editor.</summary>
 public sealed record FlowRuleCatalogItemDto(

@@ -32,6 +32,20 @@ public sealed class MttoRunner(IServiceScopeFactory scopes, Guid tenantId, Guid 
         await using var scope = scopes.CreateAsyncScope();
         return await action(scope.ServiceProvider.GetRequiredService<IMttoProgramacionService>());
     }
+
+    public async Task<T> Docs<T>(Func<IMttoDocumentosService, Task<T>> action)
+    {
+        using var ambient = AmbientTenantContext.Begin(tenantId, userId);
+        await using var scope = scopes.CreateAsyncScope();
+        return await action(scope.ServiceProvider.GetRequiredService<IMttoDocumentosService>());
+    }
+
+    public async Task<T> Kit<T>(Func<IMttoKitService, Task<T>> action)
+    {
+        using var ambient = AmbientTenantContext.Begin(tenantId, userId);
+        await using var scope = scopes.CreateAsyncScope();
+        return await action(scope.ServiceProvider.GetRequiredService<IMttoKitService>());
+    }
 }
 
 /// <summary>Textos y formatos de pantalla del modulo (es-CO). Solo ASCII: tildes con escapes.</summary>
@@ -93,6 +107,14 @@ public static class MttoFmt
     };
 
     /// <summary>Fecha y hora local (Bogota) de un movimiento.</summary>
+    /// <summary>Tamano de archivo legible (KB / MB).</summary>
+    public static string Tamano(long bytes) => bytes switch
+    {
+        < 1024 => bytes + " B",
+        < 1024 * 1024 => (bytes / 1024d).ToString("0", Co) + " KB",
+        _ => (bytes / (1024d * 1024d)).ToString("0.0", Co) + " MB"
+    };
+
     public static string FechaHora(DateTimeOffset d)
     {
         DateTimeOffset local;

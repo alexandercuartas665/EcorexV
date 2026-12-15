@@ -385,7 +385,7 @@ public sealed class FormAuthoringToolset : IFormAuthoringToolset
                 id = "clave estable de la columna",
                 label = "titulo visible",
                 type = "text|number|date|select|lookup|resolve|calc",
-                width = "ancho relativo",
+                width = "ancho de la columna en pixeles (ej. 120)",
                 format = "formato de salida (ej. moneda)",
                 @default = "valor por defecto",
                 options = "opciones (columna select)",

@@ -1,0 +1,276 @@
+@page "/mantenimientos/hoja-de-vida/{EquipoId:guid}"
+@attribute [Authorize(Policy = "Perm:mantenimientos:View")]
+@layout EmptyLayout
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@using Ecorex.Application.Mantenimientos
+@using Ecorex.Domain.Entities
+@using Microsoft.JSInterop
+@inject IServiceScopeFactory ScopeFactory
+@inject IJSRuntime JS
+
+@* HOJA DE VIDA PARA IMPRIMIR / PDF (ADR-0225, hallazgo 5): documento limpio de solo lectura con la ficha, las
+   tablas, el historial, la custodia, las programaciones y los documentos del equipo. Lanza el dialogo NATIVO del
+   navegador (Imprimir / Guardar como PDF), igual que la impresion de formularios: sin PDF de servidor. Solo ASCII. *@
+
+<PageTitle>Hoja de vida - ECOREX</PageTitle>
+
+<style>
+    .hv { max-width: 900px; margin: 0 auto; padding: 24px 28px 60px; color: #1B1B1E;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 13px; }
+    .hv-toolbar { display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 16px; }
+    .hv-btn { border: 1px solid #d5d5da; background: #fff; border-radius: 8px; padding: 7px 14px;
+        font-size: 13px; font-weight: 600; cursor: pointer; color: #1B1B1E; }
+    .hv-btn.primary { background: #1B1B1E; color: #fff; border-color: #1B1B1E; }
+    .hv-head { border-bottom: 2px solid #1B1B1E; padding-bottom: 12px; margin-bottom: 16px; display: flex; gap: 16px; align-items: flex-end; }
+    .hv-eyebrow { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #5C5C66; font-weight: 700; }
+    .hv-title { font-size: 22px; font-weight: 700; margin: 2px 0 6px; }
+    .hv-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .hv-chip { font-size: 11px; font-weight: 600; border: 1px solid #d5d5da; border-radius: 999px; padding: 2px 10px; color: #3a3a42; }
+    .hv-sec { font-size: 14px; font-weight: 700; margin: 20px 0 8px; border-bottom: 1px solid #ececef; padding-bottom: 4px; break-after: avoid; }
+    .hv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 18px; }
+    .hv-k { font-size: 11px; font-weight: 600; color: #5C5C66; }
+    .hv-v { font-size: 13px; word-break: break-word; }
+    .hv-v.empty { color: #A2A2AC; }
+    .hv-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 6px; }
+    .hv-kpi { border: 1px solid #e3e3e6; border-radius: 8px; padding: 8px 10px; }
+    .hv-kpi b { display: block; font-size: 16px; }
+    .hv-t { border-collapse: collapse; width: 100%; font-size: 12px; }
+    .hv-t th, .hv-t td { border: 1px solid #e3e3e6; padding: 4px 8px; text-align: left; vertical-align: top; }
+    .hv-t th { background: #f7f7f8; font-weight: 600; }
+    .hv-t tr { break-inside: avoid; }
+    .hv-muted { color: #A2A2AC; }
+    .hv-foot { margin-top: 26px; font-size: 11px; color: #A2A2AC; display: flex; justify-content: space-between; }
+    @@media print {
+        .hv-toolbar { display: none; }
+        .hv { max-width: none; padding: 0; }
+        .hv-t { font-size: 10px; }
+    }
+</style>
+
+<div class="hv">
+    @if (_loading)
+    {
+        <div class="hv-muted">Preparando la hoja de vida...</div>
+    }
+    else if (_d is null)
+    {
+        <div class="hv-muted">No se encontr&oacute; el equipo (o no tienes acceso).</div>
+    }
+    else
+    {
+        var e = _d.Equipo;
+        <div class="hv-toolbar">
+            <button class="hv-btn" onclick="window.close()">Cerrar</button>
+            <button class="hv-btn primary" @onclick="ImprimirAsync">Imprimir / Guardar PDF</button>
+        </div>
+        <div class="hv-head">
+            <div style="flex:1;">
+                <div class="hv-eyebrow">@_empresa &middot; Hoja de vida del equipo</div>
+                <div class="hv-title">@e.Codigo &middot; @e.Nombre</div>
+                <div class="hv-chips">
+                    <span class="hv-chip">@e.Tipo</span>
+                    <span class="hv-chip">@MttoFmt.Estado(e.Estado)</span>
+                    <span class="hv-chip">Criticidad @MttoFmt.Criticidad(e.Criticidad)</span>
+                    <span class="hv-chip">@MttoFmt.Custodia(e.Custodia)</span>
+                    <span class="hv-chip">@(e.Propio ? "Equipo propio" : "Cliente: " + e.Cliente)</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="hv-kpis">
+            <div class="hv-kpi"><span class="hv-k">Intervenciones</span><b>@e.Intervenciones</b></div>
+            <div class="hv-kpi"><span class="hv-k">Costo acumulado</span><b>@MttoFmt.Dinero(e.CostoTotal)</b></div>
+            <div class="hv-kpi"><span class="hv-k">&Uacute;ltima intervenci&oacute;n</span><b>@MttoFmt.Fecha(e.UltimaIntervencion)</b></div>
+            <div class="hv-kpi"><span class="hv-k">Pr&oacute;ximo mantenimiento</span><b>@MttoFmt.Fecha(e.ProximoMantenimiento)</b></div>
+        </div>
+
+        <div class="hv-sec">Datos generales</div>
+        <div class="hv-grid">
+            @Kv("Cliente", e.Propio ? _empresa + " (propio)" : e.Cliente)
+            @Kv("Sede", e.Sede)
+            @Kv("Ubicaci\u00f3n", e.Ubicacion)
+            @Kv("Marca", e.Marca)
+            @Kv("Modelo", e.Modelo)
+            @Kv("Serial", e.Serial)
+            @Kv("Responsable", e.Responsable)
+            @Kv("Fecha de instalaci\u00f3n", e.FechaInstalacion is DateOnly fi ? MttoFmt.Fecha(fi) : null)
+            @Kv("Desde (custodia)", _cust?.Desde is DateTimeOffset cd ? MttoFmt.FechaHora(cd) : null)
+        </div>
+        @if (!string.IsNullOrWhiteSpace(_d.Notas))
+        {
+            <div style="margin-top:8px;"><span class="hv-k">Notas</span><div class="hv-v" style="white-space:pre-wrap;">@_d.Notas</div></div>
+        }
+
+        @foreach (var s in _d.Secciones.Where(x => x.Kind == MttoBloqueKind.Campos && x.Campos.Count > 0))
+        {
+            <div class="hv-sec">@s.Nombre</div>
+            <div class="hv-grid">
+                @foreach (var c in s.Campos)
+                {
+                    @Kv(c.Label, MttoFmt.Valor(c, s.Valores.GetValueOrDefault(c.Id), _usuarios))
+                }
+            </div>
+        }
+
+        @foreach (var s in _d.Secciones.Where(x => x.Kind == MttoBloqueKind.Tabla && x.Filas.Count > 0))
+        {
+            <div class="hv-sec">@s.Nombre</div>
+            <table class="hv-t">
+                <thead><tr>@foreach (var c in s.Campos) { <th>@c.Label</th> }</tr></thead>
+                <tbody>
+                    @foreach (var f in s.Filas.OrderBy(x => x.Orden))
+                    {
+                        <tr>@foreach (var c in s.Campos) { <td>@MttoFmt.Valor(c, f.Celdas.GetValueOrDefault(c.FieldKey), _usuarios)</td> }</tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <div class="hv-sec">Historial de intervenciones (@_d.Intervenciones.Count)</div>
+        @if (_d.Intervenciones.Count == 0)
+        {
+            <div class="hv-muted">Sin intervenciones registradas.</div>
+        }
+        else
+        {
+            <table class="hv-t">
+                <thead><tr><th>Fecha</th><th>Tipo</th><th>Trabajo</th><th>T&eacute;cnico</th><th>Horas</th><th>Costo</th><th>Actividad</th></tr></thead>
+                <tbody>
+                    @foreach (var i in _d.Intervenciones.OrderByDescending(x => x.Fecha))
+                    {
+                        <tr>
+                            <td style="white-space:nowrap;">@MttoFmt.Fecha(i.Fecha)</td>
+                            <td>@MttoFmt.Intervencion(i.Tipo)</td>
+                            <td><b>@i.Titulo</b>@if (!string.IsNullOrWhiteSpace(i.Descripcion)) { <div style="white-space:pre-wrap;">@i.Descripcion</div> }</td>
+                            <td>@(i.Tecnico ?? "\u2014")</td>
+                            <td>@(i.Horas is decimal h ? h.ToString("0.##", MttoFmt.Co) : "\u2014")</td>
+                            <td style="white-space:nowrap;">@(i.Costo is decimal co ? MttoFmt.Dinero(co) : "\u2014")</td>
+                            <td>@(i.TaskNumber ?? "\u2014")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <div class="hv-sec">Custodia (@(_cust?.TotalMovimientos ?? 0) movimientos)</div>
+        @if (_cust is null || _cust.Movimientos.Count == 0)
+        {
+            <div class="hv-muted">Sin movimientos de custodia.</div>
+        }
+        else
+        {
+            <table class="hv-t">
+                <thead><tr><th>Fecha</th><th>Movimiento</th><th>Persona</th><th>Observaci&oacute;n</th><th>Actividad</th><th>Registr&oacute;</th></tr></thead>
+                <tbody>
+                    @foreach (var m in _cust.Movimientos)
+                    {
+                        <tr>
+                            <td style="white-space:nowrap;">@MttoFmt.FechaHora(m.Fecha)</td>
+                            <td>@MttoFmt.Movimiento(m.Tipo)<div class="hv-muted">@MttoFmt.Custodia(m.Desde) &rarr; @MttoFmt.Custodia(m.Hacia)</div></td>
+                            <td>@(m.Persona ?? "\u2014")</td>
+                            <td>@(m.Observacion ?? "\u2014")</td>
+                            <td>@(m.TaskNumber ?? "\u2014")</td>
+                            <td>@(m.RegistradoPor ?? "\u2014")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        @if (_progs.Count > 0)
+        {
+            <div class="hv-sec">Programaciones</div>
+            <table class="hv-t">
+                <thead><tr><th>Mantenimiento</th><th>Tipo</th><th>Frecuencia</th><th>Pr&oacute;xima fecha</th><th>Estado</th></tr></thead>
+                <tbody>
+                    @foreach (var p in _progs)
+                    {
+                        <tr>
+                            <td>@p.Nombre</td>
+                            <td>@MttoFmt.Intervencion(p.Tipo)</td>
+                            <td>@(p.Cada is int n ? "Cada " + n + " " + p.Unidad.ToString().ToLowerInvariant() : "Una vez")</td>
+                            <td style="white-space:nowrap;">@MttoFmt.Fecha(p.ProximaFecha)</td>
+                            <td>@(p.Activa ? "Activa" : "Pausada")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        @if (_docs.Count > 0)
+        {
+            <div class="hv-sec">Documentos del equipo</div>
+            <table class="hv-t">
+                <thead><tr><th>Documento</th><th>Archivo</th><th>Subido</th></tr></thead>
+                <tbody>
+                    @foreach (var d in _docs)
+                    {
+                        <tr><td>@d.Titulo</td><td>@d.NombreArchivo</td><td style="white-space:nowrap;">@MttoFmt.FechaHora(d.Subido)</td></tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <div class="hv-foot"><span>ECOREX &middot; M&oacute;dulo de Mantenimientos</span><span>Generado: @MttoFmt.FechaHora(DateTimeOffset.UtcNow)</span></div>
+    }
+</div>
+
+@code {
+    [Parameter] public Guid EquipoId { get; set; }
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private bool _loading = true;
+    private bool _printed;
+    private MttoEquipoDetalleDto? _d;
+    private MttoCustodiaDto? _cust;
+    private IReadOnlyList<MttoProgramacionDto> _progs = Array.Empty<MttoProgramacionDto>();
+    private IReadOnlyList<MttoDocumentoDto> _docs = Array.Empty<MttoDocumentoDto>();
+    private IReadOnlyDictionary<Guid, string> _usuarios = new Dictionary<Guid, string>();
+    private string _empresa = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var tenantId = Guid.Empty;
+        var userId = Guid.Empty;
+        if (AuthState is not null)
+        {
+            var user = (await AuthState).User;
+            Guid.TryParse(user.FindFirst("tenant_id")?.Value, out tenantId);
+            Guid.TryParse(user.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out userId);
+        }
+        if (tenantId != Guid.Empty)
+        {
+            var runner = new MttoRunner(ScopeFactory, tenantId, userId);
+            _d = await runner.Run(s => s.GetEquipoAsync(EquipoId));
+            if (_d is not null)
+            {
+                _empresa = await runner.Run(s => s.NombreEmpresaAsync());
+                _usuarios = (await runner.Run(s => s.ListUsuariosAsync())).ToDictionary(u => u.Id, u => u.Nombre);
+                _cust = await runner.Prog(s => s.CustodiaAsync(EquipoId, todos: true));
+                _progs = await runner.Prog(s => s.ListAsync(EquipoId));
+                _docs = await runner.Docs(s => s.ListAsync(EquipoId));
+            }
+        }
+        _loading = false;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_printed && !_loading && _d is not null)
+        {
+            _printed = true;
+            await Task.Delay(300);
+            try { await JS.InvokeVoidAsync("window.print"); } catch (JSException) { /* el usuario puede usar el boton */ }
+        }
+    }
+
+    private async Task ImprimirAsync()
+    {
+        try { await JS.InvokeVoidAsync("window.print"); } catch (JSException) { }
+    }
+
+    private static RenderFragment Kv(string label, string? value) => __builder =>
+    {
+        <div><div class="hv-k">@label</div><div class="hv-v @(string.IsNullOrWhiteSpace(value) ? "empty" : null)">@(string.IsNullOrWhiteSpace(value) ? "\u2014" : value)</div></div>
+    };
+}

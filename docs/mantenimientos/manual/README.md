@@ -1,6 +1,6 @@
 # Manual HTML del modulo Mantenimientos (ADR-0225)
 
-Manual de usuario con los 24 casos de uso de `../CASOS-DE-USO.md` sobre **pantallas reales** del modulo.
+Manual de usuario con los 28 casos de uso de `../CASOS-DE-USO.md` sobre **pantallas reales** del modulo.
 
 ## Abrirlo
 
@@ -24,7 +24,7 @@ y abrir http://127.0.0.1:8794/ (tambien funciona abriendo `index.html` directo; 
 
 ## Simulador de historias de usuario
 
-`simulador.html` (+ `css/simulador.css`, `js/simulador.js`, `js/historias.js`) reproduce 8 historias de punta a
+`simulador.html` (+ `css/simulador.css`, `js/simulador.js`, `js/historias.js`) reproduce 11 historias de punta a
 punta sobre las mismas capturas: a la izquierda la historia y sus pasos, a la derecha la pantalla real con un cursor
 que escribe, elige, marca, firma y pulsa. Se avanza paso a paso o con **Reproducir** como una pelicula, con la
 velocidad graduable de 1 a 10 s por paso (3 s por defecto; se recuerda en el navegador). Teclado: flechas, espacio,
@@ -40,6 +40,9 @@ Inicio. Cada paso enlaza a su caso de uso y cada caso del manual tiene su boton 
 | H6 | Contrato de mantenimiento para varios equipos de un cliente |
 | H7 | Desde el celular (375 px): el tecnico reporta una falla al pie del equipo |
 | H8 | El administrador crea un tipo de equipo nuevo y registra el primero |
+| H9 | Empresa nueva: kit de taller, primer equipo, primer preventivo hasta el tecnico y aviso de codigos (21 pasos) |
+| H10 | El preventivo que no se creo: vencido por falta de concepto, motivo y lanzar ahora |
+| H11 | Cambios en el camino: vacaciones del tecnico, equipo en el taller (pausa) y contrato cancelado |
 
 `js/historias.js` es `window.HISTORIAS`: por paso, la captura, el actor, el texto y las acciones sobre las marcas
 numeradas (`fill`, `pick`, `check`, `sign`, `click`, `look`). Abierto como archivo (`file://`) el simulador solo

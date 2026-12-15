@@ -2015,7 +2015,48 @@ public abstract partial class McpTablerosTestsBase
         }
     }
 
+    [Fact]
+    public async Task Mcp_CambiosDeTareaAvisanEnVivo()
+    {
+        var seed = await SeedTenantAsync("Mcp Aviso en vivo");
+        await using var ctx = _fixture.CreateContext(seed.TenantId);
+        var tenantCtx = new TestTenantContext(seed.TenantId, seed.OwnerPlatformId);
+        var avisos = new RecordingTaskBroadcaster();
+        var (boards, _, toolset) = Build(ctx, tenantCtx, broadcaster: avisos);
+        var tablero = (await boards.CreateBoardAsync(new CreateActivityBoardRequest("Soporte"), seed.OwnerPlatformId, "Owner")).Value!;
+        var col = await FirstColumnAsync(ctx, tablero.Id);
+        var numero = (await boards.QuickCreateTaskAsync(new QuickCreateTaskRequest(tablero.Id, col, "Revisar equipo"),
+            seed.OwnerPlatformId, "Owner")).Value!.Item.Number;
+        var tareaId = await ctx.TaskItems.Where(t => t.Number == numero).Select(t => t.Id).SingleAsync();
+        var owner = Actor(seed, owner: true);
+
+        // Leer no avisa; comentar y mover si (la ventana de la tarea y los tableros abiertos se refrescan).
+        Assert.False((await toolset.ExecuteAsync("ver_tarea", Args(new { numero }), owner)).IsError);
+        Assert.Empty(avisos.Avisos);
+        Assert.False((await toolset.ExecuteAsync("comentar", Args(new { numero, texto = "Revisado" }), owner)).IsError);
+        var movida = await toolset.ExecuteAsync("mover_tarea", Args(new { numero, columna = "En progreso" }), owner);
+        Assert.False(movida.IsError, movida.Json);
+        Assert.Equal(2, avisos.Avisos.Count);
+        Assert.All(avisos.Avisos, a => { Assert.Equal(seed.TenantId, a.TenantId); Assert.Equal(tareaId, a.TaskId); });
+
+        // Una herramienta que falla no avisa.
+        Assert.True((await toolset.ExecuteAsync("mover_tarea", Args(new { numero, columna = "No existe" }), owner)).IsError);
+        Assert.Equal(2, avisos.Avisos.Count);
+    }
+
     // ---- Helpers ----
+
+    /// <summary>Registra los avisos en vivo TaskChanged (hallazgo E6 de Mantenimientos).</summary>
+    private sealed class RecordingTaskBroadcaster : ITaskBroadcaster
+    {
+        public List<(Guid TenantId, Guid TaskId, TaskItemStatus Status)> Avisos { get; } = new();
+
+        public Task TaskChangedAsync(Guid tenantId, Guid taskId, TaskItemStatus status, CancellationToken cancellationToken = default)
+        {
+            Avisos.Add((tenantId, taskId, status));
+            return Task.CompletedTask;
+        }
+    }
 
     private (ActivityBoardService Boards, WorkflowEngine Engine, TableroMcpToolset Toolset) Build(
         EcorexDbContext ctx, ITenantContext tenantCtx, IFormAuthoringToolset? forms = null, IScrapeFlowService? scrape = null,
@@ -2023,7 +2064,8 @@ public abstract partial class McpTablerosTestsBase
         bool withReports = false, Ecorex.Application.DataContainers.IImportClassificationService? importClassify = null,
         bool withFormConfig = false, bool withMarketing = false,
         Ecorex.Application.DataContainers.IImportProcessNotifyService? importNotify = null,
-        Ecorex.Application.Analisis.IAnalisisCompartirService? analisisShare = null, INotifyLinkBuilder? links = null)
+        Ecorex.Application.Analisis.IAnalisisCompartirService? analisisShare = null, INotifyLinkBuilder? links = null,
+        ITaskBroadcaster? broadcaster = null)
     {
         var engine = new WorkflowEngine(ctx, tenantCtx, new NoOpWorkflowRuleHook(), new NoOpTaskBroadcaster());
         var tasks = new TaskItemService(ctx, tenantCtx, new SequenceService(ctx, tenantCtx), engine, new NoOpEmailSender(), new NodeAssigneeResolver(ctx));
@@ -2060,7 +2102,7 @@ public abstract partial class McpTablerosTestsBase
             rulesEngine: fc.Engine, ruleDocs: fc.Docs, formDefs: fc.Forms, formSnapshots: fc.Snapshots, formTokens: fc.Tokens,
             gestor: mk.Gestor, contactFlows: mk.Flows, mailTemplates: mk.Mails, waTemplates: mk.Was, templateAgents: mk.Agents,
             audit: withMarketing || importNotify is not null ? new AuditWriter(ctx) : null,
-            importNotify: importNotify, analisisShare: analisisShare, links: links);
+            importNotify: importNotify, analisisShare: analisisShare, links: links, broadcaster: broadcaster);
         return (boards, engine, toolset);
     }
 

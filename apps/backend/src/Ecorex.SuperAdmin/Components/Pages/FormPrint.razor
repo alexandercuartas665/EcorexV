@@ -375,6 +375,9 @@
             case FormControlType.Date:
                 <text>@FormatDate(value)</text>
                 break;
+            case FormControlType.DateTime:
+                <text>@FormatDateTime(value)</text>
+                break;
             default:
                 // Lookup (F1): muestra la etiqueta resuelta, no el id. Numero/texto: aplica formato/mascara.
                 if (q.SourceKind != FormSourceKind.Options && _lookupDisplay.TryGetValue(q.FieldCode, out var disp))
@@ -467,6 +470,11 @@
     private static string FormatDate(string value)
         => DateTimeOffset.TryParse(value, System.Globalization.CultureInfo.InvariantCulture,
             System.Globalization.DateTimeStyles.None, out var d) ? d.ToString("dd/MM/yyyy") : value;
+
+    // Fecha y hora (input datetime-local, hora local sin zona): dd/MM/yyyy HH:mm en vez del ISO crudo (hallazgo E7).
+    private static string FormatDateTime(string value)
+        => DateTime.TryParse(value, System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.None, out var d) ? d.ToString("dd/MM/yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture) : value;
 
     private static string? MimeOf(string v)
     {

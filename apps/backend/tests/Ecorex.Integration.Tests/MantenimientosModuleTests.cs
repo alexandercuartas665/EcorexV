@@ -225,7 +225,9 @@ public abstract class MantenimientosModuleTestsBase
             Assert.True((await cfg.CrearPlantillaInicialAsync()).Ok);
             Assert.False((await cfg.CrearPlantillaInicialAsync()).Ok); // idempotente
             var tipos = await cfg.ListTiposAsync();
-            Assert.Equal(4, tipos.Count);
+            Assert.Equal(13, tipos.Count);
+            Assert.Single(await cfg.ListBibliotecaAsync(), x => x.Nombre == "Placa el\u00e9ctrica");
+            Assert.Equal(4, (await cfg.ListBibliotecaAsync()).Count);
             Assert.Contains(tipos, x => x.Secciones.Any(s => s.Bloque.Ambito == MttoBloqueAmbito.Biblioteca));
             var aire = tipos.Single(x => x.Ilustracion == "aire");
             var capacidad = aire.Secciones.SelectMany(s => s.Bloque.Campos).Single(c => c.FieldKey == "capacidad");
@@ -639,6 +641,412 @@ public abstract class MantenimientosModuleTestsBase
         Assert.Null((await progB.AjustesAsync()).Recogida);
     }
 
+    [Fact]
+    public async Task Documentos_DelEquipoVanAlGestorYSeAislan()
+    {
+        var t = await SeedTenantAsync("Mtto Documentos");
+        var coord = await SeedUserAsync(t, "coordinador");
+        await using var ctx = _fixture.CreateContext(t);
+        Assert.True((await Cfg(ctx, t).CrearPlantillaInicialAsync()).Ok);
+        var tipo = (await Cfg(ctx, t).ListTiposAsync()).First();
+        var equipo = (await Svc(ctx, t).CrearEquipoAsync(Equipo("Caldera 1", tipo.Id, new()))).Id!.Value;
+        var otro = (await Svc(ctx, t).CrearEquipoAsync(Equipo("Caldera 2", tipo.Id, new()))).Id!.Value;
+        var tc = new TestTenantContext(t, coord.PlatformUserId);
+        var store = new MemoriaDocumentos();
+        var docs = new MttoDocumentosService(ctx, tc, new Ecorex.Application.Documentos.DocumentoService(ctx, tc, store));
+
+        var r = await docs.SubirAsync(equipo, "Manual del fabricante", "manual.pdf", "application/pdf", [1, 2, 3]);
+        Assert.True(r.Ok, r.Error);
+        Assert.True((await docs.SubirAsync(equipo, "", "garantia.pdf", "application/pdf", [4, 5])).Ok);
+        Assert.False((await docs.SubirAsync(equipo, "Vacio", "x.pdf", null, [])).Ok);
+
+        var lista = await docs.ListAsync(equipo);
+        Assert.Equal(2, lista.Count);
+        Assert.Contains(lista, d => d.Titulo == "garantia"); // sin titulo usa el nombre del archivo
+        Assert.Empty(await docs.ListAsync(otro));
+        var doc = await ctx.Documentos.AsNoTracking().SingleAsync(d => d.Id == r.Id);
+        Assert.Equal(OrigenDocumento.Equipo, doc.Origen);
+        Assert.Equal(equipo, doc.OrigenEntidadId);
+        Assert.Equal(MttoDocumentosService.CategoriaNombre, (await ctx.DocumentoCategorias.AsNoTracking().SingleAsync(c => c.Id == doc.CategoriaId)).Nombre);
+        Assert.Equal(new byte[] { 1, 2, 3 }, (await docs.DescargarAsync(r.Id!.Value))!.Value.Contenido);
+
+        Assert.True((await docs.EliminarAsync(r.Id!.Value)).Ok);
+        Assert.Single(await docs.ListAsync(equipo));
+        Assert.False((await ctx.Documentos.AsNoTracking().SingleAsync(d => d.Id == r.Id)).Activo); // soft-delete
+
+        // Otro tenant no ve ni descarga los documentos del equipo.
+        var b = await SeedTenantAsync("Mtto Documentos B");
+        await using var ctxB = _fixture.CreateContext(b);
+        var tcB = new TestTenantContext(b, null);
+        var docsB = new MttoDocumentosService(ctxB, tcB, new Ecorex.Application.Documentos.DocumentoService(ctxB, tcB, store));
+        Assert.Empty(await docsB.ListAsync(equipo));
+        Assert.Null(await docsB.DescargarAsync(lista.Single(d => d.Titulo == "garantia").Id));
+    }
+
+    private sealed class MemoriaDocumentos : Ecorex.Application.Documentos.IDocumentoFileStore
+    {
+        private readonly Dictionary<string, byte[]> _archivos = new();
+
+        public Task<string> SaveAsync(Guid tenantId, byte[] contenido, string extension, CancellationToken ct = default)
+        {
+            var url = "/uploads/documentos/" + tenantId + "/" + Guid.NewGuid() + extension;
+            _archivos[url] = contenido;
+            return Task.FromResult(url);
+        }
+
+        public Task<byte[]?> ReadAsync(string urlPublica, CancellationToken ct = default)
+            => Task.FromResult(_archivos.TryGetValue(urlPublica, out var b) ? b : null);
+    }
+
+    [Fact]
+    public async Task Programacion_EditarRespetaLaPausaYFueraDeServicioNoGenera()
+    {
+        var t = await SeedTenantAsync("Mtto Pausa");
+        await using var ctx = _fixture.CreateContext(t);
+        var prog = Prog(ctx, t);
+        var tipo = (await Cfg(ctx, t).GuardarTipoAsync(new GuardarTipoRequest(null, "Bombas", "bomba", "green", 30, null))).Id!.Value;
+        var equipo = (await Svc(ctx, t).CrearEquipoAsync(Equipo("Bomba 1", tipo, new()))).Id!.Value;
+        var (_, _, sub) = await SeedConceptoAsync(t);
+        Assert.True((await prog.GuardarAjustesAsync(sub)).Ok);
+
+        // Editar una programacion pausada la deja pausada.
+        Assert.True((await prog.GuardarAsync(Req([equipo], "Mensual", 1, new DateOnly(2026, 12, 20)))).Ok);
+        var p = Assert.Single(await prog.ListAsync(equipo));
+        Assert.True((await prog.CambiarActivaAsync(p.Id, false)).Ok);
+        Assert.True((await prog.GuardarAsync(Req([equipo], "Mensual con otro nombre", 2, new DateOnly(2026, 12, 22)) with { Id = p.Id })).Ok);
+        var editada = Assert.Single(await prog.ListAsync(equipo));
+        Assert.False(editada.Activa);
+        Assert.Equal("Mensual con otro nombre", editada.Nombre);
+        Assert.True((await prog.CambiarActivaAsync(p.Id, true)).Ok);
+
+        // Una "una vez" ya generada que recibe otra fecha se vuelve a programar.
+        Assert.True((await prog.GuardarAsync(Req([equipo], "Auditoria", null, new DateOnly(2026, 12, 5)))).Ok);
+        var unaVez = (await prog.ListAsync(equipo)).Single(x => x.Nombre == "Auditoria");
+        Assert.True((await prog.GenerarAhoraAsync(unaVez.Id)).Ok);
+        Assert.False((await prog.ListAsync(equipo)).Single(x => x.Nombre == "Auditoria").Activa);
+        Assert.True((await prog.GuardarAsync(Req([equipo], "Auditoria", null, new DateOnly(2027, 6, 5)) with { Id = unaVez.Id })).Ok);
+        Assert.True((await prog.ListAsync(equipo)).Single(x => x.Nombre == "Auditoria").Activa);
+
+        // Fuera de servicio: el barrido no crea nada y el planeador no proyecta; al volver a operar, si.
+        var eq = await ctx.MttoEquipos.SingleAsync(x => x.Id == equipo);
+        eq.Estado = MttoEquipoEstado.FueraDeServicio;
+        await ctx.SaveChangesAsync();
+        var pm = await ctx.MttoProgramaciones.SingleAsync(x => x.Id == p.Id);
+        pm.ProximaFecha = new DateOnly(2026, 12, 1);
+        pm.DisparoFecha = new DateOnly(2026, 12, 1);
+        await ctx.SaveChangesAsync();
+        var hoy = new DateOnly(2026, 12, 5);
+        Assert.Equal(0, await prog.GenerarVencidasAsync());
+        var plan = await prog.PlaneadorAsync(hoy.AddDays(-15), hoy.AddMonths(3));
+        Assert.DoesNotContain(plan, i => i.ProgramacionId == p.Id);
+        eq.Estado = MttoEquipoEstado.Operativo;
+        await ctx.SaveChangesAsync();
+        Assert.Equal(1, await prog.GenerarVencidasAsync());
+    }
+
+    [Fact]
+    public async Task Planeador_ProyectaRecurrenciasVencidasYActividades()
+    {
+        var t = await SeedTenantAsync("Mtto Planeador");
+        await using var ctx = _fixture.CreateContext(t);
+        Assert.True((await Cfg(ctx, t).CrearPlantillaInicialAsync()).Ok);
+        var tipo = (await Cfg(ctx, t).ListTiposAsync()).First();
+        var equipo = (await Svc(ctx, t).CrearEquipoAsync(Equipo("Bomba 1", tipo.Id, new()))).Id!.Value;
+        var hoy = DateOnly.FromDateTime(Ahora.UtcDateTime.AddHours(-5));
+        ctx.MttoProgramaciones.Add(new MttoProgramacion
+        {
+            TenantId = t,
+            EquipoId = equipo,
+            Nombre = "Preventivo mensual",
+            Cada = 1,
+            Unidad = MttoRecurrenciaUnidad.Meses,
+            ProximaFecha = hoy.AddDays(-3),
+            DisparoFecha = hoy.AddDays(-6),
+            Activa = true
+        });
+        ctx.MttoProgramaciones.Add(new MttoProgramacion
+        {
+            TenantId = t,
+            EquipoId = equipo,
+            Nombre = "Pausada",
+            Cada = 7,
+            Unidad = MttoRecurrenciaUnidad.Dias,
+            ProximaFecha = hoy,
+            DisparoFecha = hoy,
+            Activa = false
+        });
+        ctx.MttoActividades.Add(new MttoActividad
+        {
+            TenantId = t,
+            EquipoId = equipo,
+            Fecha = hoy.AddDays(-10),
+            Titulo = "Correctivo",
+            Tipo = MttoIntervencionTipo.Correctivo,
+            Origen = MttoActividadOrigen.Falla,
+            TaskItemId = Guid.CreateVersion7(),
+            TaskNumber = "T00001"
+        });
+        await ctx.SaveChangesAsync();
+
+        var plan = await Prog(ctx, t).PlaneadorAsync(hoy.AddDays(-15), hoy.AddMonths(3));
+        var mensual = plan.Where(p => p.Titulo == "Preventivo mensual").ToList();
+        Assert.Equal(4, mensual.Count); // la vencida + 3 meses proyectados
+        Assert.Equal(MttoPlanEstado.Vencido, mensual[0].Estado);
+        Assert.All(mensual.Skip(1), p => Assert.Equal(MttoPlanEstado.Programado, p.Estado));
+        Assert.Equal(hoy.AddDays(-3).AddMonths(1), mensual[1].Fecha);
+        Assert.DoesNotContain(plan, p => p.Titulo == "Pausada");
+        var act = Assert.Single(plan, p => p.Titulo == "Correctivo");
+        Assert.Equal(MttoPlanEstado.EnCurso, act.Estado);
+        Assert.Equal("T00001", act.TaskNumber);
+        Assert.Equal(plan.OrderBy(p => p.Fecha).Select(p => p.Fecha), plan.Select(p => p.Fecha));
+
+        // Otro tenant no ve nada.
+        var b = await SeedTenantAsync("Mtto Planeador B");
+        await using var ctxB = _fixture.CreateContext(b);
+        Assert.Empty(await Prog(ctxB, b).PlaneadorAsync(hoy.AddDays(-15), hoy.AddMonths(3)));
+    }
+
+    [Fact]
+    public async Task Custodia_MuestraLosUltimos100YTodosAPedido()
+    {
+        var t = await SeedTenantAsync("Mtto Custodia larga");
+        await using var ctx = _fixture.CreateContext(t);
+        Assert.True((await Cfg(ctx, t).CrearPlantillaInicialAsync()).Ok);
+        var tipo = (await Cfg(ctx, t).ListTiposAsync()).First();
+        var equipo = (await Svc(ctx, t).CrearEquipoAsync(Equipo("Montacargas de uso intenso", tipo.Id, new()))).Id!.Value;
+        for (var i = 0; i < 105; i++)
+        {
+            ctx.MttoMovimientos.Add(new MttoMovimiento
+            {
+                TenantId = t,
+                EquipoId = equipo,
+                Fecha = new DateTimeOffset(2026, 1, 1, 8, 0, 0, TimeSpan.Zero).AddHours(i),
+                Tipo = i % 2 == 0 ? MttoMovimientoTipo.Recepcion : MttoMovimientoTipo.Entrega,
+                Desde = MttoCustodia.EnSitio,
+                Hacia = MttoCustodia.EnTaller
+            });
+        }
+        await ctx.SaveChangesAsync();
+        var prog = Prog(ctx, t);
+
+        var vista = (await prog.CustodiaAsync(equipo))!;
+        Assert.Equal(105, vista.TotalMovimientos);
+        Assert.Equal(100, vista.Movimientos.Count);
+        Assert.Equal(new DateTimeOffset(2026, 1, 1, 8, 0, 0, TimeSpan.Zero).AddHours(104), vista.Movimientos[0].Fecha); // el mas reciente primero
+        var todos = (await prog.CustodiaAsync(equipo, todos: true))!;
+        Assert.Equal(105, todos.Movimientos.Count);
+    }
+
+    [Fact]
+    public async Task Importar_ValidaPorFilaYCreaSoloLasValidas()
+    {
+        var t = await SeedTenantAsync("Mtto Importar");
+        var coord = await SeedUserAsync(t, "coordinador");
+        var cliente = await SeedTerceroAsync(t, "Cliente Importado SAS", "900123456");
+        await using var ctx = _fixture.CreateContext(t);
+        Assert.True((await Cfg(ctx, t).CrearPlantillaInicialAsync()).Ok);
+        var tipo = (await Cfg(ctx, t).ListTiposAsync()).Single(x => x.Nombre == "Compresores");
+        var svc = new MantenimientoService(ctx, new TestTenantContext(t, coord.PlatformUserId), new FixedClock(Ahora));
+
+        // La plantilla trae datos generales + campos de la ficha del tipo (con unidad) y las listas.
+        using (var plantilla = new ClosedXML.Excel.XLWorkbook(new MemoryStream(await svc.PlantillaImportacionAsync(tipo.Id))))
+        {
+            var enc = plantilla.Worksheet("Equipos").Row(1).CellsUsed().Select(c => c.GetString()).ToList();
+            Assert.Equal("Nombre *", enc[0]);
+            Assert.Contains("Cliente (NIT o nombre)", enc);
+            Assert.Contains("Caudal (m3/min)", enc);
+            Assert.Contains("Frecuencia", enc);
+            Assert.Contains("Contrato", enc); // campo de la grilla comun
+            Assert.DoesNotContain(enc, h => h.StartsWith("Lecturas", StringComparison.Ordinal)); // las tablas no se importan
+        }
+
+        using var wb = new ClosedXML.Excel.XLWorkbook();
+        var ws = wb.AddWorksheet("Equipos");
+        string[] enc2 = ["Nombre *", "Cliente (NIT o nombre)", "Serial", "Estado", "Fecha de instalaci\u00f3n", "Caudal (m3/min)", "presion_maxima", "Frecuencia", "Columna rara"];
+        for (var i = 0; i < enc2.Length; i++) { ws.Cell(1, i + 1).Value = enc2[i]; }
+        object?[][] filas =
+        [
+            ["Compresor A", "900.123.456-7", "S-001", "En observaci\u00f3n", new DateTime(2025, 3, 1), 4.5, "8,5", "60 Hz", null],
+            [null, "900123456", "S-002", null, null, null, null, null, "x"],
+            ["Compresor duplicado", null, "s-001", null, null, null, null, null, null],
+            ["Compresor C", "Cliente que no existe", "S-003", null, null, null, null, null, null],
+            ["Compresor D", "Cliente Importado SAS", "S-004", null, null, "mucho", null, null, null],
+            ["Compresor E", null, "S-005", "Raro", null, null, null, "70 Hz", null],
+            [null, null, null, null, null, null, null, null, null],
+            ["Compresor propio", "Propio", null, null, null, null, null, "50 Hz", null],
+        ];
+        for (var r = 0; r < filas.Length; r++)
+        {
+            for (var c = 0; c < filas[r].Length; c++)
+            {
+                var cell = ws.Cell(r + 2, c + 1);
+                switch (filas[r][c])
+                {
+                    case null: break;
+                    case DateTime d: cell.Value = d; break;
+                    case double n: cell.Value = n; break;
+                    case string x: cell.Value = x; break;
+                }
+            }
+        }
+        var ms = new MemoryStream();
+        wb.SaveAs(ms);
+        var bytes = ms.ToArray();
+
+        var vista = await svc.ImportarEquiposAsync(tipo.Id, new MemoryStream(bytes), aplicar: false);
+        Assert.Null(vista.Fatal);
+        Assert.Equal(7, vista.Total); // la fila vacia no cuenta
+        Assert.Equal(2, vista.Validas);
+        Assert.Equal(0, vista.Creados);
+        Assert.Equal(new[] { 3, 4, 5, 6, 7 }, vista.Errores.Select(e => e.Fila));
+        Assert.Contains("nombre", vista.Errores[0].Mensaje);
+        Assert.Contains("S-001", vista.Errores[1].Mensaje, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("Directorio", vista.Errores[2].Mensaje);
+        Assert.Contains("n\u00famero", vista.Errores[3].Mensaje);
+        Assert.Contains("Estado", vista.Errores[4].Mensaje);
+        Assert.Equal(new[] { "Columna rara" }, vista.ColumnasIgnoradas);
+        Assert.Empty(await ctx.MttoEquipos.ToListAsync());
+
+        var hecho = await svc.ImportarEquiposAsync(tipo.Id, new MemoryStream(bytes), aplicar: true);
+        Assert.Equal(2, hecho.Creados);
+        var eqs = await ctx.MttoEquipos.AsNoTracking().OrderBy(e => e.Codigo).ToListAsync();
+        Assert.Equal(new[] { "EQ-0001", "EQ-0002" }, eqs.Select(e => e.Codigo));
+        var a = eqs[0];
+        Assert.Equal("Compresor A", a.Nombre);
+        Assert.Equal(cliente, a.ClienteId); // NIT con puntos y digito de verificacion
+        Assert.Equal(MttoEquipoEstado.EnObservacion, a.Estado);
+        Assert.Equal(MttoCriticidad.Media, a.Criticidad);
+        Assert.Equal(new DateOnly(2025, 3, 1), a.FechaInstalacion);
+        Assert.Null(eqs[1].ClienteId);
+        var valores = await ctx.MttoEquipoValores.AsNoTracking().Where(v => v.EquipoId == a.Id)
+            .Join(ctx.MttoCampos, v => v.CampoId, c => c.Id, (v, c) => new { c.FieldKey, v.Value }).ToListAsync();
+        Assert.Contains(valores, v => v.FieldKey == "caudal" && v.Value == "4.5");
+        Assert.Contains(valores, v => v.FieldKey == "presion_maxima" && v.Value == "8.5");
+        Assert.Contains(valores, v => v.FieldKey == "frecuencia" && v.Value == "60 Hz");
+        Assert.Single(await ctx.MttoIntervenciones.Where(i => i.EquipoId == a.Id && i.Tipo == MttoIntervencionTipo.Instalacion).ToListAsync());
+
+        // Reimportar el mismo archivo: los seriales ya existen y no se duplican.
+        var otra = await svc.ImportarEquiposAsync(tipo.Id, new MemoryStream(bytes), aplicar: false);
+        Assert.Contains(otra.Errores, e => e.Fila == 2 && e.Mensaje.Contains("S-001", StringComparison.Ordinal));
+
+        // Un archivo sin la columna Nombre se rechaza entero.
+        using var malo = new ClosedXML.Excel.XLWorkbook();
+        malo.AddWorksheet("Equipos").Cell(1, 1).Value = "Serial";
+        var ms2 = new MemoryStream();
+        malo.SaveAs(ms2);
+        ms2.Position = 0;
+        Assert.NotNull((await svc.ImportarEquiposAsync(tipo.Id, ms2, aplicar: true)).Fatal);
+    }
+
+    [Fact]
+    public async Task Kit_InstalaElTallerCompletoYEsIdempotente()
+    {
+        var t = await SeedTenantAsync("Mtto Kit");
+        var coord = await SeedUserAsync(t, "coordinador");
+        await using var ctx = _fixture.CreateContext(t);
+        var kit = Kit(ctx, t, coord.PlatformUserId);
+
+        var antes = await kit.EstadoAsync();
+        Assert.False(antes.Instalado);
+        Assert.Empty(antes.Existentes);
+        var r = await kit.InstalarTallerAsync();
+        Assert.True(r.Ok, r.Error);
+        Assert.StartsWith("Instalado", r.Codigo);
+
+        // Formularios, flujos publicados, tablero, conceptos y ajustes.
+        Assert.Equal(5, await ctx.FormDefinitions.CountAsync(f => f.Code.StartsWith("MTTO-")));
+        Assert.Equal(35, await ctx.FormQuestions.CountAsync());
+        var flujos = await ctx.WorkflowDefinitions.AsNoTracking().ToListAsync();
+        Assert.Equal(new[] { "FLW-MTTO", "FLW-RECOG" }, flujos.Select(f => f.ProcessCode).OrderBy(x => x));
+        Assert.All(flujos, f => Assert.True(f.IsPublished));
+        Assert.Equal(10, await ctx.WorkflowNodes.CountAsync());
+        Assert.Equal(9, await ctx.WorkflowEdges.CountAsync());
+        Assert.False((await ctx.WorkflowNodes.SingleAsync(n => n.NodeType == WorkflowNodeType.ExclusiveGateway)).AllowsAssignment);
+        var board = await ctx.TaskBoards.AsNoTracking().SingleAsync();
+        Assert.Equal("PRY-MTTO", board.Code);
+        Assert.Equal(3, await ctx.TaskBoardColumns.CountAsync(c => c.BoardId == board.Id));
+        Assert.All(await ctx.WorkflowNodes.AsNoTracking().Where(n => n.TargetBoardId != null).ToListAsync(), n => Assert.Equal(board.Id, n.TargetBoardId));
+        var cargo = await ctx.OrgUnits.AsNoTracking().SingleAsync(o => o.Name == MttoKitService.NombreCargo);
+        Assert.Equal(coord.TenantUserId, cargo.ResponsibleTenantUserId);
+        Assert.Equal(3, await ctx.WorkflowNodePolicies.CountAsync(p => p.OrgUnitId == cargo.Id));
+        var prog = Prog(ctx, t, coord.PlatformUserId);
+        var aj = await prog.AjustesAsync();
+        Assert.Equal("Mantenimiento de equipos", aj.Concepto?.Nombre);
+        Assert.Equal("Recoger equipo", aj.Recogida?.Nombre);
+        Assert.NotNull(aj.Concepto?.Flujo);
+        Assert.Equal("MANTENIMIENTOS", aj.Concepto?.Tablero);
+        Assert.Empty(await prog.RevisarCodigosAsync()); // los codigos de cierre y actas vienen en el kit
+        Assert.Equal(13, (await Cfg(ctx, t).ListTiposAsync()).Count);
+        Assert.True((await kit.EstadoAsync()).Instalado);
+
+        // Una falla arranca FLW-MTTO y cae en el tablero del kit.
+        var tipo = (await Cfg(ctx, t).ListTiposAsync()).First();
+        var equipo = (await Svc(ctx, t).CrearEquipoAsync(Equipo("Equipo kit", tipo.Id, new()))).Id!.Value;
+        var falla = await prog.CrearActividadAsync(new CrearActividadMttoRequest(equipo, MttoIntervencionTipo.Correctivo, MttoActividadOrigen.Falla,
+            "Prueba del kit", null, new DateOnly(2026, 12, 5), null));
+        Assert.True(falla.Ok, falla.Error);
+        var tarea = await ctx.TaskItems.AsNoTracking().SingleAsync(x => x.Number == falla.Codigo);
+        Assert.Equal(board.Id, tarea.BoardId);
+        Assert.NotNull(tarea.WorkflowInstanceId);
+
+        // Tecnico sin el cargo del primer paso ("Asignar tecnico" es del coordinador): la actividad no falla,
+        // nace para el coordinador y el tecnico queda sugerido en la descripcion.
+        var tecnico = await SeedUserAsync(t, "tecnico sugerido");
+        var conSugerido = await Prog(ctx, t, coord.PlatformUserId, conPrimerPaso: true).CrearActividadAsync(new CrearActividadMttoRequest(equipo,
+            MttoIntervencionTipo.Preventivo, MttoActividadOrigen.Manual, "Con tecnico sugerido", null, new DateOnly(2026, 12, 6), tecnico.TenantUserId));
+        Assert.True(conSugerido.Ok, conSugerido.Error);
+        var tareaSug = await ctx.TaskItems.AsNoTracking().SingleAsync(x => x.Number == conSugerido.Codigo);
+        Assert.NotEqual(tecnico.TenantUserId, tareaSug.AssigneeTenantUserId);
+        Assert.Contains("sugerido", tareaSug.Description);
+
+        // Idempotente: reinstalar no duplica nada.
+        var otra = await Kit(ctx, t, coord.PlatformUserId).InstalarTallerAsync();
+        Assert.True(otra.Ok, otra.Error);
+        Assert.Equal(5, await ctx.FormDefinitions.CountAsync(f => f.Code.StartsWith("MTTO-")));
+        Assert.Equal(2, await ctx.WorkflowDefinitions.CountAsync());
+        Assert.Equal(1, await ctx.OrgUnits.CountAsync(o => o.Name == MttoKitService.NombreCargo));
+
+        // Piezas sueltas con los mismos codigos: no instala nada y dice cuales.
+        var b = await SeedTenantAsync("Mtto Kit Parcial");
+        var coordB = await SeedUserAsync(b, "coordinador");
+        await using var ctxB = _fixture.CreateContext(b);
+        ctxB.FormDefinitions.Add(new FormDefinition { TenantId = b, Code = "MTTO-ASIG", Title = "Propio" });
+        await ctxB.SaveChangesAsync();
+        var kitB = Kit(ctxB, b, coordB.PlatformUserId);
+        Assert.Contains("MTTO-ASIG", (await kitB.EstadoAsync()).Existentes);
+        var parcial = await kitB.InstalarTallerAsync();
+        Assert.False(parcial.Ok);
+        Assert.Contains("MTTO-ASIG", parcial.Error);
+        Assert.Empty(await ctxB.WorkflowDefinitions.ToListAsync());
+        Assert.Empty(await ctxB.TaskBoards.ToListAsync());
+    }
+
+    [Fact]
+    public async Task Programacion_AvisaLosCodigosDeCierreQueFaltan()
+    {
+        var t = await SeedTenantAsync("Mtto Codigos");
+        var coord = await SeedUserAsync(t, "coordinador");
+        await using var ctx = _fixture.CreateContext(t);
+        Assert.True((await Kit(ctx, t, coord.PlatformUserId).InstalarTallerAsync()).Ok);
+        var prog = Prog(ctx, t, coord.PlatformUserId);
+        Assert.Empty(await prog.RevisarCodigosAsync());
+
+        // Renombrar un codigo del informe y otro del acta de entrega: la configuracion los avisa.
+        var horas = await ctx.FormQuestions.SingleAsync(q => q.FieldCode == MttoCampos.Cierre.Horas);
+        horas.FieldCode = "horas_trabajo";
+        var recibe = await ctx.FormQuestions.SingleAsync(q => q.FieldCode == MttoCampos.Actas.QuienRecibe);
+        recibe.FieldCode = "recibe";
+        await ctx.SaveChangesAsync();
+        var faltan = await prog.RevisarCodigosAsync();
+        Assert.Equal(new[] { MttoCampos.Actas.QuienRecibe, MttoCampos.Cierre.Horas }, faltan.Select(f => f.Codigo).OrderBy(x => x));
+        Assert.Contains(faltan, f => f.Codigo == MttoCampos.Actas.QuienRecibe && f.Donde.Contains(MttoCampos.Actas.FormEntrega));
+
+        // Sin concepto elegido no hay nada que revisar.
+        var otro = await SeedTenantAsync("Mtto Codigos Otro");
+        await using var ctxB = _fixture.CreateContext(otro);
+        Assert.Empty(await Prog(ctxB, otro).RevisarCodigosAsync());
+    }
+
     [Theory]
     [InlineData("operativo", null, MttoEquipoEstado.Operativo)]
     [InlineData("En observaci\u00f3n", null, MttoEquipoEstado.EnObservacion)]
@@ -701,12 +1109,13 @@ public abstract class MantenimientosModuleTestsBase
         return (board.Id, col.Id, sub.Id);
     }
 
-    private static MantenimientoProgramacionService Prog(EcorexDbContext ctx, Guid tenantId, Guid? userId = null)
+    private static MantenimientoProgramacionService Prog(EcorexDbContext ctx, Guid tenantId, Guid? userId = null, bool conPrimerPaso = false)
     {
         var tc = new TestTenantContext(tenantId, userId);
         var engine = new WorkflowEngine(ctx, tc, new NoOpWorkflowRuleHook(), new NoOpTaskBroadcaster());
         var tasks = new TaskItemService(ctx, tc, new SequenceService(ctx, tc), engine, new NoOpEmailSender(), new NodeAssigneeResolver(ctx));
-        return new MantenimientoProgramacionService(ctx, tc, tasks, new FixedClock(Ahora), NullLogger<MantenimientoProgramacionService>.Instance);
+        return new MantenimientoProgramacionService(ctx, tc, tasks, new FixedClock(Ahora), NullLogger<MantenimientoProgramacionService>.Instance,
+            conPrimerPaso ? new WorkflowStartService(ctx, new NodeAssigneeResolver(ctx)) : null);
     }
 
 
@@ -720,6 +1129,12 @@ public abstract class MantenimientosModuleTestsBase
 
     private static CrearEquipoRequest Equipo(string nombre, Guid tipo, Dictionary<Guid, string?> valores, Guid? cliente = null)
         => new(Datos(nombre, tipo, cliente), valores, null);
+
+    private static MttoKitService Kit(EcorexDbContext ctx, Guid tenantId, Guid? userId)
+    {
+        var tc = new TestTenantContext(tenantId, userId);
+        return new MttoKitService(ctx, tc, new FixedClock(Ahora), new MantenimientoConfigService(ctx, tc, new FixedClock(Ahora)));
+    }
 
     private static MantenimientoConfigService Cfg(EcorexDbContext ctx, Guid tenantId)
         => new(ctx, new TestTenantContext(tenantId), new FixedClock(Ahora));

@@ -179,6 +179,18 @@ public sealed record ActualizarEquipoRequest(
     MttoEquipoDatos Datos,
     IReadOnlyDictionary<Guid, string?>? Valores);
 
+/// <summary>Error de una fila del Excel de importacion (numero de fila de la hoja).</summary>
+public sealed record MttoImportErrorDto(int Fila, string Mensaje);
+
+/// <summary>Resultado de importar equipos: filas leidas, validas, creadas, errores por fila y encabezados no reconocidos.</summary>
+public sealed record MttoImportResultDto(
+    int Total,
+    int Validas,
+    int Creados,
+    IReadOnlyList<MttoImportErrorDto> Errores,
+    IReadOnlyList<string> ColumnasIgnoradas,
+    string? Fatal = null);
+
 public sealed record RegistrarIntervencionRequest(
     Guid EquipoId,
     DateOnly Fecha,
@@ -198,6 +210,10 @@ public sealed record MttoConceptoDto(Guid Id, string Nombre, string Categoria, s
 
 /// <summary>Ajustes del modulo: el concepto que crea las actividades (null = sin configurar).</summary>
 public sealed record MttoAjustesDto(MttoConceptoDto? Concepto, MttoConceptoDto? Recogida = null);
+
+/// <summary>Codigo de la convencion de cierre/actas que falta: el codigo, el dato de la hoja de vida que deja de
+/// llenarse y donde se espera.</summary>
+public sealed record MttoCodigoFaltanteDto(string Codigo, string Dato, string Donde);
 
 /// <summary>Programacion de un equipo para la ficha y la lista.</summary>
 public sealed record MttoProgramacionDto(
@@ -220,6 +236,33 @@ public sealed record MttoProgramacionDto(
     string? UltimoError,
     int Generadas,
     long Version);
+
+/// <summary>Estado de una fecha del planeador de mantenimientos.</summary>
+public enum MttoPlanEstado
+{
+    /// <summary>Fecha futura de una programacion activa (aun sin actividad).</summary>
+    Programado = 1,
+    /// <summary>Fecha ya pasada de una programacion activa que no genero actividad.</summary>
+    Vencido = 2,
+    /// <summary>Actividad creada y abierta.</summary>
+    EnCurso = 3,
+    /// <summary>Actividad cerrada (ya paso a la hoja de vida).</summary>
+    Cerrado = 4
+}
+
+/// <summary>Una fecha del planeador: ocurrencia proyectada de una programacion o actividad ya creada.</summary>
+public sealed record MttoPlanItemDto(
+    DateOnly Fecha,
+    Guid EquipoId,
+    string EquipoCodigo,
+    string EquipoNombre,
+    string Cliente,
+    string Titulo,
+    MttoIntervencionTipo Tipo,
+    MttoPlanEstado Estado,
+    Guid? ProgramacionId,
+    string? TaskNumber,
+    Guid? TaskItemId);
 
 /// <summary>Actividad (tarea) creada para un equipo, con el estado vivo de la tarea.</summary>
 /// <param name="Paso">Paso vigente del flujo de la tarea (null si no hay flujo o ya termino).</param>
@@ -284,7 +327,8 @@ public sealed record MttoCustodiaDto(
     Guid? FormEntregaId,
     string? RecogidaTaskNumber,
     Guid? RecogidaTaskItemId,
-    bool RecogidaConfigurada);
+    bool RecogidaConfigurada,
+    int TotalMovimientos = 0);
 
 /// <summary>Recibir el equipo en el taller: crea la actividad de reparacion (al coordinador) y lo deja En taller.</summary>
 public sealed record RecibirEquipoRequest(Guid EquipoId, MttoIntervencionTipo Tipo, string Motivo, string? Detalle);

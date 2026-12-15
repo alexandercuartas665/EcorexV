@@ -405,6 +405,8 @@ public static class DependencyInjection
         services.AddScoped<Mantenimientos.IMantenimientoConfigService, Mantenimientos.MantenimientoConfigService>();
         services.AddScoped<Mantenimientos.IMantenimientoService, Mantenimientos.MantenimientoService>();
         services.AddScoped<Mantenimientos.IMttoProgramacionService, Mantenimientos.MantenimientoProgramacionService>();
+        services.AddScoped<Mantenimientos.IMttoKitService, Mantenimientos.MttoKitService>();
+        services.AddScoped<Mantenimientos.IMttoDocumentosService, Mantenimientos.MttoDocumentosService>();
         services.AddScoped<Mantenimientos.IMttoProgramacionDispatcher, Mantenimientos.MttoProgramacionDispatcher>();
         // ADR-0202 ola 2: evaluacion final, certificado y reporte de avance (misma clase parcial).
         services.AddScoped<Formacion.IFormacionEvaluacionService, Formacion.FormacionService>();

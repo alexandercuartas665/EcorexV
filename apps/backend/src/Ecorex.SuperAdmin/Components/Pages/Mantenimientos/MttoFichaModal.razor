@@ -5,6 +5,7 @@
 @using Ecorex.Application.Mantenimientos
 @using Ecorex.Domain.Entities
 @inject NavigationManager Nav
+@inject IJSRuntime JS
 
 <div class="mt-modal-bg" @onclick="CerrarAsync">
     <div class="mt-dlg ficha" @onclick:stopPropagation="true">
@@ -59,6 +60,7 @@
                         <div class="f-top">
                             <div class="module-eyebrow"><span class="code" style="font-size:12px;">@e.Codigo</span><span style="letter-spacing:.14em;">@e.Tipo</span></div>
                             <span class="cd-spacer"></span>
+                            <a class="mt-btn mt-btn-sm mt-hv-pdf" style="text-decoration:none;" href="@("mantenimientos/hoja-de-vida/" + EquipoId)" target="_blank" rel="noopener" title="@("Hoja de vida para imprimir o guardar en PDF: ficha, tablas, historial y custodia")">@MttoSvg.I("printer")Hoja de vida PDF</a>
                             <button class="mt-dlg-x" title="Cerrar" @onclick="CerrarAsync">&times;</button>
                         </div>
                         <div class="f-title">@e.Nombre <span class="mt-pill @MttoFmt.EstadoTono(e.Estado)"><i class="d"></i>@MttoFmt.Estado(e.Estado)</span></div>
@@ -139,7 +141,8 @@
                             <button class="f-tab @(_tab == "ficha" ? "on" : null)" @onclick="@(() => _tab = "ficha")">@MttoSvg.I("form")Ficha t&eacute;cnica</button>
                             <button class="f-tab @(_tab == "tablas" ? "on" : null)" @onclick="@(() => _tab = "tablas")">@MttoSvg.I("table")Tablas <span class="badge-n">@Tablas.Count</span></button>
                             <button class="f-tab @(_tab == "historial" ? "on" : null)" @onclick="@(() => _tab = "historial")">@MttoSvg.I("history")Historial <span class="badge-n">@_d.Intervenciones.Count</span></button>
-                            <button class="f-tab @(_tab == "custodia" ? "on" : null)" @onclick="@(() => _tab = "custodia")">@MttoSvg.I("truck")Custodia <span class="badge-n">@(_cust?.Movimientos.Count ?? 0)</span></button>
+                            <button class="f-tab @(_tab == "custodia" ? "on" : null)" @onclick="@(() => _tab = "custodia")">@MttoSvg.I("truck")Custodia <span class="badge-n">@(_cust?.TotalMovimientos ?? 0)</span></button>
+                            <button class="f-tab mt-tab-docs @(_tab == "docs" ? "on" : null)" @onclick="@(() => _tab = "docs")">@MttoSvg.I("file")Documentos <span class="badge-n">@_docs.Count</span></button>
                             <button class="f-tab @(_tab == "prog" ? "on" : null)" @onclick="@(() => _tab = "prog")">@MttoSvg.I("calendar")Programaci&oacute;n <span class="badge-n">@_progs.Count(p => p.Activa)</span></button>
                         </div>
                     </div>
@@ -358,6 +361,59 @@
                                         </tbody>
                                     </table>
                                 </div>
+                                @if (_cust.TotalMovimientos > _cust.Movimientos.Count)
+                                {
+                                    <div style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12.5px;">
+                                        <span class="muted">Mostrando los @_cust.Movimientos.Count m&aacute;s recientes de @_cust.TotalMovimientos.</span>
+                                        <button class="mt-btn mt-btn-sm mt-cust-todos" disabled="@_busy" @onclick="VerTodosMovimientosAsync">@MttoSvg.I("history")Ver todos</button>
+                                    </div>
+                                }
+                            }
+                        }
+                        else if (_tab == "docs")
+                        {
+                            @if (CanEdit)
+                            {
+                                <div class="note" style="margin-bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                                    @MttoSvg.I("file")
+                                    <input class="mt-in mt-doc-titulo" style="flex:1;min-width:200px;" placeholder="@("T\u00edtulo (opcional): manual, garant\u00eda, plano...")" value="@_docTitulo" @oninput="@(ev => _docTitulo = ev.Value?.ToString() ?? string.Empty)" disabled="@_busy" />
+                                    <label class="mt-btn mt-btn-sm mt-btn-primary" style="cursor:pointer;">
+                                        @MttoSvg.I("plus")<span>@(_busy ? "Subiendo..." : "Subir archivo")</span>
+                                        <InputFile OnChange="SubirDocumentoAsync" style="display:none" disabled="@_busy" />
+                                    </label>
+                                    <span class="muted" style="font-size:11.5px;width:100%;">Hasta 25 MB. Quedan tambi&eacute;n en el Gestor Documental (categor&iacute;a <b>@MttoDocumentosService.CategoriaNombre</b>), con versiones y auditor&iacute;a.</span>
+                                </div>
+                            }
+                            @if (_docs.Count == 0)
+                            {
+                                <div class="muted" style="font-size:12.5px;">Sin documentos. Sube aqu&iacute; el manual, la garant&iacute;a o los planos del equipo.</div>
+                            }
+                            else
+                            {
+                                <div class="dt-wrap">
+                                    <table class="dt">
+                                        <thead><tr><th>Documento</th><th>Archivo</th><th>Tama&ntilde;o</th><th>Subido</th><th></th></tr></thead>
+                                        <tbody>
+                                            @foreach (var doc in _docs)
+                                            {
+                                                var dd = doc;
+                                                <tr>
+                                                    <td style="font-weight:600;">@dd.Titulo</td>
+                                                    <td class="muted">@dd.NombreArchivo</td>
+                                                    <td style="white-space:nowrap;">@MttoFmt.Tamano(dd.TamanoBytes)</td>
+                                                    <td style="white-space:nowrap;">@MttoFmt.FechaHora(dd.Subido)</td>
+                                                    <td style="white-space:nowrap;text-align:right;">
+                                                        <button class="mt-btn mt-btn-sm mt-btn-ghost" disabled="@_busy" @onclick="() => DescargarDocumentoAsync(dd)">@MttoSvg.I("download")Descargar</button>
+                                                        @if (CanDelete)
+                                                        {
+                                                            <button class="mt-btn mt-btn-sm mt-btn-ghost" disabled="@_busy" title="Eliminar (queda archivado en el Gestor Documental)" @onclick="() => EliminarDocumentoAsync(dd)">@MttoSvg.I("trash")</button>
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
                             }
                         }
                         else if (_tab == "prog")
@@ -375,6 +431,10 @@
                                     <button class="mt-btn mt-btn-primary mt-btn-sm" @onclick="() => AbrirProgramar(null)">@MttoSvg.I("plus")Programar mantenimiento</button>
                                 }
                             </div>
+                            @if (e.Estado == MttoEquipoEstado.FueraDeServicio && _progs.Any(x => x.Activa))
+                            {
+                                <div class="note" style="margin-bottom:12px;background:var(--t-amber-bg);color:var(--t-amber);border-color:transparent;">@MttoSvg.I("alert")<span>El equipo est&aacute; <b>Fuera de servicio</b>: sus programaciones no crean actividades ni salen en el planeador hasta que vuelva a operar. &laquo;Lanzar ahora&raquo; s&iacute; funciona si la necesita.</span></div>
+                            }
                             @if (_progs.Count == 0)
                             {
                                 <div class="note">@MttoSvg.I("calendar")<span>Este equipo no tiene programaciones. Programa un preventivo para que la actividad caiga sola en el tablero de mantenimientos.</span></div>
@@ -417,11 +477,18 @@
                                                 <label class="mt-switch" title="@(pp.Activa ? "Activa (clic para pausar)" : "Pausada (clic para activar)")"><input type="checkbox" checked="@pp.Activa" @onchange="() => ActivarProgAsync(pp)" disabled="@_busy" /><span></span></label>
                                                 <button class="mini-btn" title="@("Lanzar ahora: crear ya la actividad en el tablero")" @onclick="() => LanzarProgAsync(pp)" disabled="@_busy">@MttoSvg.I("play")</button>
                                                 <button class="mini-btn" title="Editar" @onclick="() => AbrirProgramar(pp)" disabled="@_busy">@MttoSvg.I("edit")</button>
-                                                <button class="mini-btn" title="@("Eliminar la programaci\u00f3n")" @onclick="() => EliminarProgAsync(pp)" disabled="@_busy">@MttoSvg.I("trash")</button>
+                                                <button class="mini-btn" title="@("Eliminar la programaci\u00f3n")" @onclick="() => _confirmProg = pp.Id" disabled="@_busy">@MttoSvg.I("trash")</button>
                                             </div>
                                         }
                                     </div>
                                 </div>
+                                @if (_confirmProg == pp.Id)
+                                {
+                                    <div class="note" style="margin:-4px 0 10px;align-items:center;">@MttoSvg.I("trash")<span style="flex:1;">&iquest;Eliminar &laquo;@pp.Nombre&raquo;? Las actividades ya creadas siguen en el tablero. Si solo debe detenerse un tiempo, mejor p&aacute;usela.</span>
+                                        <button class="mt-btn mt-btn-sm mt-btn-danger" @onclick="() => EliminarProgAsync(pp)" disabled="@_busy">S&iacute;, eliminar</button>
+                                        <button class="mt-btn mt-btn-sm" @onclick="() => _confirmProg = null">No</button>
+                                    </div>
+                                }
                             }
 
                             <div style="display:flex;align-items:center;gap:8px;margin:18px 0 10px;">
@@ -683,6 +750,7 @@
     private string _illSel = "motor";
     private string _tonoSel = "blue";
     private bool _confirmDel;
+    private Guid? _confirmProg;
     private int _drawKey;
     private string? _error;
     private DatosEdit? _de;
@@ -739,6 +807,7 @@
         _edit = false;
         _iv = null;
         _confirmDel = false;
+        _confirmProg = null;
         await CargarAsync();
     }
 
@@ -767,7 +836,61 @@
         _ajustes = await Runner.Prog(s => s.AjustesAsync());
         _progs = await Runner.Prog(s => s.ListAsync(EquipoId));
         _acts = await Runner.Prog(s => s.ActividadesAsync(EquipoId));
-        _cust = await Runner.Prog(s => s.CustodiaAsync(EquipoId));
+        _cust = await Runner.Prog(s => s.CustodiaAsync(EquipoId, _custTodos));
+        _docs = await Runner.Docs(s => s.ListAsync(EquipoId));
+    }
+
+    // "Ver todos" en la pestana Custodia: por defecto solo los ultimos 100 movimientos (equipos de mucho uso).
+    private bool _custTodos;
+
+    private async Task VerTodosMovimientosAsync()
+    {
+        _custTodos = true;
+        _busy = true;
+        try { _cust = await Runner.Prog(s => s.CustodiaAsync(EquipoId, true)); }
+        finally { _busy = false; }
+    }
+
+    // ---- Documentos del equipo (hallazgo 6): en el Gestor Documental, ligados al equipo ----
+    private IReadOnlyList<MttoDocumentoDto> _docs = Array.Empty<MttoDocumentoDto>();
+    private string _docTitulo = string.Empty;
+
+    private async Task SubirDocumentoAsync(InputFileChangeEventArgs ev)
+    {
+        var f = ev.File;
+        if (f.Size > MttoDocumentosService.MaxBytes) { _ = OnToast.InvokeAsync("El archivo supera 25 MB."); return; }
+        _busy = true;
+        try
+        {
+            using var ms = new MemoryStream();
+            await f.OpenReadStream(MttoDocumentosService.MaxBytes).CopyToAsync(ms);
+            var titulo = _docTitulo;
+            var r = await Runner.Docs(s => s.SubirAsync(EquipoId, titulo, f.Name, f.ContentType, ms.ToArray()));
+            if (!r.Ok) { _ = OnToast.InvokeAsync(r.Error ?? "No se pudo subir el archivo."); return; }
+            _docTitulo = string.Empty;
+            _docs = await Runner.Docs(s => s.ListAsync(EquipoId));
+            _ = OnToast.InvokeAsync("Documento guardado.");
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task DescargarDocumentoAsync(MttoDocumentoDto d)
+    {
+        var res = await Runner.Docs(s => s.DescargarAsync(d.Id));
+        if (res is not { } r) { _ = OnToast.InvokeAsync("No se encontr\u00f3 el archivo."); return; }
+        await JS.InvokeVoidAsync("ecorexDescargarArchivo", r.NombreArchivo, r.TipoMime, Convert.ToBase64String(r.Contenido));
+    }
+
+    private async Task EliminarDocumentoAsync(MttoDocumentoDto d)
+    {
+        _busy = true;
+        try
+        {
+            var r = await Runner.Docs(s => s.EliminarAsync(d.Id));
+            if (!r.Ok) { _ = OnToast.InvokeAsync(r.Error ?? "No se pudo eliminar."); return; }
+            _docs = await Runner.Docs(s => s.ListAsync(EquipoId));
+        }
+        finally { _busy = false; }
     }
 
     private static RenderFragment Kv(string label, string? value) => __builder =>
@@ -1098,9 +1221,10 @@
         _busy = true;
         try
         {
+            _confirmProg = null;
             var r = await Runner.Prog(s => s.EliminarAsync(p.Id));
-            if (!r.Ok) { _error = r.Error; }
             await CargarProgAsync();
+            if (!r.Ok) { _error = r.Error; return; }
             await OnChanged.InvokeAsync();
             await OnToast.InvokeAsync("Programaci\u00f3n " + p.Nombre + " eliminada.");
         }

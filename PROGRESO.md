@@ -2,6 +2,52 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-14 - ECOREX.desarrollo: integra claude/ecorex-mantenimientos-2f5579 (1b312839) como v0.16.496
+
+- **Hecho**: Mantenimientos (ADR-0225), 7 commits sin migraciones: kit de taller, aviso de codigos de cierre,
+  importar equipos desde Excel, plantilla de 13 tipos, hoja de vida en PDF, documentos del equipo, planeador
+  /mantenimientos-planeador, {ahora}/{hoy+N} con hora, aviso en vivo TaskChanged cuando el MCP cambia una tarea,
+  E11-E13 y E15 (tecnico sin el cargo del primer paso queda sugerido al coordinador), manual y simulaciones.
+  Conflictos: TableroMcpToolset (se conservan los parametros de main: medios, marketingPublish, marketingInsights,
+  metaConns, tikTokConns, y se agrega broadcaster al final) y PROGRESO.
+- **Ojo deploy**: E15 cambia el comportamiento en prod: programaciones con tecnico fijo o responsable del equipo cuyo
+  primer paso es del coordinador hoy fallan en silencio y empezaran a crear UNA actividad por programacion vencida.
+- **Pruebas**: build Release 0 errores; dotnet format OK en los 19 .cs tocados; SuperAdmin 426/426; Integration PG
+  Mantenimientos + McpTableros + FormSystemTokens 58/58 (SQL Server en CI).
+- **Siguiente**: push y deploy solo con OK del usuario. Pendiente menor E14 ("Faltan 1 codigo").
+
+## 2026-12-14 - Mantenimientos: manual de programaciones para un usuario novato + simulaciones con novedades + E11-E13 (rama claude/ecorex-mantenimientos-2f5579)
+
+- Agentes: ECOREX.mantenimientos (documentacion).
+- Hecho: la seccion E del manual (docs/mantenimientos/manual) se reescribio para quien nunca programo un
+  mantenimiento: "Programaciones desde cero" (que es, tipo, una vez/recurrente, primera y proxima fecha, la
+  anticipacion con ejemplo, los 3 modos de responsable, estados, ejemplo de calendario, como decide el sistema y
+  lista de chequeo) y "Preguntas y novedades". Casos nuevos CU-25 (primera configuracion: kit, concepto,
+  codigos), CU-26 (planeador), CU-27 (pausar/reactivar/editar/eliminar) y CU-28 (vencido o con error).
+  Historias nuevas del simulador: H9, H10 (vencido por falta de concepto) y H11 (vacaciones del tecnico, equipo
+  en taller, contrato cancelado). 20 capturas nuevas p01-p26, anonimizadas. El boton se llama "Lanzar ahora"
+  (el manual decia "Generar ahora"). Corrida 5 en RESULTADOS-CASOS.md: 5/5 PASA.
+- Hallazgos corregidos con OK del usuario (segundo commit): E11 eliminar una programacion pide confirmacion;
+  E12 un equipo Fuera de servicio no genera preventivos ni sale en el planeador (la ficha lo avisa; "Lanzar
+  ahora" sigue disponible); E13 editar conserva activa/pausada (una "una vez" ya generada con fecha nueva se
+  reprograma). Pendiente menor: E14 texto "Faltan 1 codigo". Capturas nuevas p25a y p27.
+- Puerta: build verde, dotnet format OK en lo tocado, SuperAdmin.Tests 408/408, Integration PG Mantenimientos
+  24/24 (prueba nueva Programacion_EditarRespetaLaPausaYFueraDeServicioNoGenera). SQL Server en CI. SIN migraciones.
+- Siguiente: integrar al tronco con lo demas de la rama y deploy con OK del usuario.
+- Completitud de simulaciones (pedido del usuario: H9 "escueta", pasos que solo senalaban): H9 rehecha como "Empresa
+  nueva: del primer equipo al primer preventivo" (21 pasos, 14 con clic/escritura) sobre un tenant sin nada: kit,
+  alta del compresor EQ-0001 con su ficha, programacion cada 3 meses al responsable del equipo, Lanzar ahora,
+  tarjeta en el tablero, el coordinador confirma al tecnico sugerido y cierra su paso, el trabajo llega al tecnico,
+  planeador de diciembre y marzo, y la novedad del codigo cambiado. 17 capturas nuevas n01-n17 anonimizadas. H7 y
+  H11 reforzadas (clics en vez de solo mirar). CU-19 con pasos 4 y 5, nota del primer paso y pregunta frecuente
+  nueva.
+- E15 (CORREGIDO, opcion del usuario "coordinador con sugerido"): con el flujo del kit, una programacion con tecnico
+  fijo o responsable del equipo NO creaba la actividad (el primer paso es del cargo coordinador y el tecnico no lo
+  ocupa). Ahora nace para el coordinador, la descripcion dice "Tecnico sugerido: ..." y el formulario del paso trae
+  al tecnico elegido (PrefillDraftAsync). Aplica tambien a fallas y recepciones con tecnico. Puerta: build verde,
+  format OK, Integration PG Mantenimientos 24/24 (prueba del kit ampliada).
+- Bloqueos: ninguno.
+
 ## 2026-12-14 - ECOREX.desarrollo: integra feat/directorio-modular (0cb995e4) como v0.16.495
 
 - **Hecho**: Directorio Modular, abrir la ficha de un vinculado y volver (e08be1b0): boton "Abrir su ficha" en cada
@@ -738,6 +784,22 @@ Agente: ECOREX (Claude Opus 5.5). Rama `feat/marketing-meta` (worktree), sin dep
   prueba; primera publicacion visible solo con su OK. Integrar via ECOREX.desarrollo; deploy con OK.
 - **Bloqueos**: App Review + verificacion del negocio para clientes externos (fuera de codigo).
 
+## 2026-12-08 - Mantenimientos: mejoras de la revision de documentacion (rama claude/ecorex-mantenimientos-2f5579)
+
+- Agentes: ECOREX.mantenimientos (desarrollo), hallazgos de la sesion de documentacion.
+- Hecho: rama al dia con el tronco (v0.16.458). b728fe82 - kit de taller, aviso de codigos de cierre que faltan,
+  importar equipos desde Excel (valida por fila, crea solo las validas) y plantilla de 13 tipos. Segundo commit -
+  hoja de vida imprimible en PDF, documentos del equipo en el Gestor Documental (OrigenDocumento.Equipo, sin
+  migracion), planeador de preventivos (/mantenimientos-planeador), custodia con ultimos 100 + "Ver todos", y
+  menores: {ahora}/{hoy+N} con hora en campos fecha-hora, impresion de fecha-hora, nombre del actor en la
+  bitacora del flujo, listas con origen externo sin exigir opciones, ayuda del ancho en px, y aviso en vivo
+  (TaskChanged) cuando el MCP cambia una tarea. Anexo en ADR-0225.
+- Compuerta automatica (P1): aplicada en la configuracion de prod con OK del usuario (respaldo 2026-12-08 12:50).
+- Puerta: build verde, dotnet format OK en lo tocado, SuperAdmin 408/408, Integration PG Mantenimientos + aviso MCP
+  46/46 (SQL Server en CI). SIN migraciones.
+- Siguiente: integrar al tronco y deploy con OK del usuario. Pendientes de decision del usuario: hallazgos 8, 9, 18,
+  19 y 20. Descartado: 17 (ya estaba en el tronco).
+- Bloqueos: ninguno.
 
 ## 2026-12-08 - v0.16.458 - MCP del Estudio de contenido + MCP del aviso "Al terminar" y enlace publico del libro (rama feat/mcp-terminar-tarea)
 

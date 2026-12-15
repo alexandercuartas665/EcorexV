@@ -1,0 +1,208 @@
+@page "/mantenimientos-planeador"
+@attribute [Authorize(Policy = "Perm:mantenimientos:View")]
+@* PLANEADOR DE MANTENIMIENTOS (ADR-0225, hallazgo 7): calendario mensual con las fechas de TODOS los equipos:
+   las proyectadas de las programaciones activas (con su recurrencia), las vencidas sin actividad y las actividades
+   ya creadas (en curso / cerradas). Clic en una fecha abre la hoja de vida del equipo. Solo ASCII. *@
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@using Ecorex.Application.Mantenimientos
+@using Ecorex.Domain.Entities
+@inject IServiceScopeFactory ScopeFactory
+@inject NavigationManager Nav
+
+<PageTitle>Planeador - Mantenimientos</PageTitle>
+
+<style>
+    .pl-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0 12px; }
+    .pl-mes { font-size: 16px; font-weight: 700; min-width: 170px; text-align: center; text-transform: capitalize; }
+    .pl-cal { display: grid; grid-template-columns: repeat(7, 1fr); border: 1px solid var(--line-2); border-radius: 12px; overflow: hidden; background: var(--surface, #fff); }
+    .pl-dow { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3, #5C5C66); padding: 8px; border-bottom: 1px solid var(--line-2); background: var(--surface-2, #f7f7f8); }
+    .pl-dia { min-height: 108px; border-right: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); padding: 6px; display: flex; flex-direction: column; gap: 4px; }
+    .pl-dia:nth-child(7n) { border-right: none; }
+    .pl-dia.fuera { background: var(--surface-2, #fafafb); opacity: .55; }
+    .pl-dia.hoy .pl-num { background: var(--ink, #1B1B1E); color: #fff; border-radius: 999px; padding: 0 7px; }
+    .pl-num { font-size: 12px; font-weight: 700; align-self: flex-start; }
+    .pl-ev { display: block; width: 100%; text-align: left; border: none; border-left: 3px solid; border-radius: 6px; padding: 3px 6px; font-size: 11.5px; line-height: 1.25; cursor: pointer; background: var(--surface-2, #f4f4f6); color: inherit; }
+    .pl-ev .c { font-weight: 700; margin-right: 4px; }
+    .pl-ev.e1 { border-color: #2F6FEB; } .pl-ev.e2 { border-color: #E11D48; background: #FFF1F3; }
+    .pl-ev.e3 { border-color: #D97706; } .pl-ev.e4 { border-color: #16A34A; opacity: .8; }
+    .pl-mas { font-size: 11px; color: var(--ink-3, #5C5C66); border: none; background: none; cursor: pointer; text-align: left; padding: 0 2px; }
+    .pl-leg { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; cursor: pointer; border: 1px solid var(--line-2); border-radius: 999px; padding: 3px 10px; background: none; color: inherit; }
+    .pl-leg.off { opacity: .4; }
+    .pl-leg i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+</style>
+
+<div class="mt">
+    <div class="module-head">
+        <div>
+            <div class="module-eyebrow"><div class="module-icon">@MttoSvg.I("calendar")</div><span>Mantenimientos</span></div>
+            <h1 class="page-title">Planeador de mantenimientos</h1>
+            <p class="page-sub" style="margin-bottom:0;">Pr&oacute;ximas fechas de todos los equipos seg&uacute;n sus programaciones, las vencidas y las actividades ya creadas. Clic en una fecha abre la hoja de vida.</p>
+        </div>
+        <div class="head-actions">
+            <a class="mt-btn" href="mantenimientos">@MttoSvg.I("wrench")Equipos</a>
+        </div>
+    </div>
+
+    <div class="pl-bar">
+        <button class="mt-btn mt-btn-sm" title="Mes anterior" @onclick="() => MoverAsync(-1)">@MttoSvg.I("chevl")</button>
+        <div class="pl-mes">@_mes.ToDateTime(TimeOnly.MinValue).ToString("MMMM yyyy", MttoFmt.Co)</div>
+        <button class="mt-btn mt-btn-sm" title="Mes siguiente" @onclick="() => MoverAsync(1)">@MttoSvg.I("chevr")</button>
+        <button class="mt-btn mt-btn-sm" @onclick="HoyAsync">Hoy</button>
+        <span class="cd-spacer"></span>
+        @foreach (var (estado, nombre, color) in Estados)
+        {
+            var est = estado;
+            <button class="pl-leg @(_ocultos.Contains(est) ? "off" : null)" @onclick="() => Alternar(est)"><i style="background:@color;"></i>@nombre <b>@_items.Count(x => x.Estado == est)</b></button>
+        }
+    </div>
+
+    @if (_loading)
+    {
+        <div class="muted" style="padding:30px 4px;">Cargando el planeador...</div>
+    }
+    else
+    {
+        <div class="pl-cal">
+            @foreach (var d in new[] { "Lun", "Mar", "Mi\u00e9", "Jue", "Vie", "S\u00e1b", "Dom" })
+            {
+                <div class="pl-dow">@d</div>
+            }
+            @for (var dia = _inicioGrilla; dia <= _finGrilla; dia = dia.AddDays(1))
+            {
+                var fecha = dia;
+                var evs = Visibles.Where(x => x.Fecha == fecha).ToList();
+                var abierto = _diaAbierto == fecha;
+                <div class="pl-dia @(fecha.Month != _mes.Month ? "fuera" : null) @(fecha == _hoy ? "hoy" : null)">
+                    <span class="pl-num">@fecha.Day</span>
+                    @foreach (var ev in abierto ? evs : evs.Take(3))
+                    {
+                        var e = ev;
+                        <button class="pl-ev e@((int)e.Estado)" title="@(e.EquipoCodigo + " " + e.EquipoNombre + " - " + e.Titulo + " (" + e.Cliente + ")")" @onclick="() => Abrir(e)">
+                            <span class="c">@e.EquipoCodigo</span>@e.Titulo
+                        </button>
+                    }
+                    @if (!abierto && evs.Count > 3)
+                    {
+                        <button class="pl-mas" @onclick="() => _diaAbierto = fecha">+@(evs.Count - 3) m&aacute;s</button>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="sec" style="margin-top:14px;">
+            <div class="sec-h"><span class="muted">@MttoSvg.I("list", 15)</span><h5>Agenda del mes</h5><span class="badge-n">@VisiblesMes.Count</span></div>
+            @if (VisiblesMes.Count == 0)
+            {
+                <div class="muted" style="font-size:12.5px;padding:6px 0;">Sin mantenimientos este mes. Programa preventivos desde la hoja de vida de cada equipo o con "Programar mantenimiento".</div>
+            }
+            else
+            {
+                <div class="dt-wrap">
+                    <table class="dt">
+                        <thead><tr><th>Fecha</th><th>Equipo</th><th>Cliente</th><th>Mantenimiento</th><th>Tipo</th><th>Estado</th><th>Actividad</th></tr></thead>
+                        <tbody>
+                            @foreach (var ev in VisiblesMes)
+                            {
+                                var e = ev;
+                                <tr style="cursor:pointer;" @onclick="() => Abrir(e)">
+                                    <td style="white-space:nowrap;">@MttoFmt.Fecha(e.Fecha)</td>
+                                    <td><span class="code">@e.EquipoCodigo</span> @e.EquipoNombre</td>
+                                    <td>@e.Cliente</td>
+                                    <td>@e.Titulo</td>
+                                    <td>@MttoFmt.Intervencion(e.Tipo)</td>
+                                    <td><span class="mt-pill @Tono(e.Estado)">@Nombre(e.Estado)</span></td>
+                                    <td>@if (e.TaskItemId is Guid tid) { <a class="task-badge" style="text-decoration:none;" href="@("actividades?task=" + tid)" target="_blank" @onclick:stopPropagation="true">@e.TaskNumber</a> } else { <span class="muted">&mdash;</span> }</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private static readonly (MttoPlanEstado Estado, string Nombre, string Color)[] Estados =
+    [
+        (MttoPlanEstado.Programado, "Programado", "#2F6FEB"),
+        (MttoPlanEstado.Vencido, "Vencido", "#E11D48"),
+        (MttoPlanEstado.EnCurso, "En curso", "#D97706"),
+        (MttoPlanEstado.Cerrado, "Cerrado", "#16A34A"),
+    ];
+
+    private MttoRunner? _runner;
+    private bool _loading = true;
+    private DateOnly _hoy;
+    private DateOnly _mes;
+    private DateOnly _inicioGrilla;
+    private DateOnly _finGrilla;
+    private DateOnly? _diaAbierto;
+    private IReadOnlyList<MttoPlanItemDto> _items = Array.Empty<MttoPlanItemDto>();
+    private readonly HashSet<MttoPlanEstado> _ocultos = new();
+
+    private IEnumerable<MttoPlanItemDto> Visibles => _items.Where(x => !_ocultos.Contains(x.Estado));
+    private List<MttoPlanItemDto> VisiblesMes => Visibles.Where(x => x.Fecha.Month == _mes.Month && x.Fecha.Year == _mes.Year).ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var tenantId = Guid.Empty;
+        var userId = Guid.Empty;
+        if (AuthState is not null)
+        {
+            var user = (await AuthState).User;
+            Guid.TryParse(user.FindFirst("tenant_id")?.Value, out tenantId);
+            Guid.TryParse(user.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out userId);
+        }
+        _runner = new MttoRunner(ScopeFactory, tenantId, userId);
+        _hoy = MttoFmt.Hoy();
+        _mes = new DateOnly(_hoy.Year, _hoy.Month, 1);
+        await CargarAsync();
+    }
+
+    private async Task CargarAsync()
+    {
+        _loading = true;
+        _diaAbierto = null;
+        // Grilla de semanas completas (lunes a domingo) que cubre el mes.
+        var desfase = ((int)_mes.DayOfWeek + 6) % 7;
+        _inicioGrilla = _mes.AddDays(-desfase);
+        var ultimo = _mes.AddMonths(1).AddDays(-1);
+        _finGrilla = ultimo.AddDays(6 - ((int)ultimo.DayOfWeek + 6) % 7);
+        var desde = _inicioGrilla;
+        var hasta = _finGrilla;
+        _items = _runner is null ? Array.Empty<MttoPlanItemDto>() : await _runner.Prog(s => s.PlaneadorAsync(desde, hasta));
+        _loading = false;
+    }
+
+    private async Task MoverAsync(int meses)
+    {
+        _mes = _mes.AddMonths(meses);
+        await CargarAsync();
+    }
+
+    private async Task HoyAsync()
+    {
+        _mes = new DateOnly(_hoy.Year, _hoy.Month, 1);
+        await CargarAsync();
+    }
+
+    private void Alternar(MttoPlanEstado e)
+    {
+        if (!_ocultos.Remove(e)) { _ocultos.Add(e); }
+    }
+
+    private void Abrir(MttoPlanItemDto e) => Nav.NavigateTo("mantenimientos?equipo=" + e.EquipoId);
+
+    private static string Nombre(MttoPlanEstado e) => Estados.First(x => x.Estado == e).Nombre;
+
+    private static string Tono(MttoPlanEstado e) => e switch
+    {
+        MttoPlanEstado.Programado => "t-blue",
+        MttoPlanEstado.Vencido => "t-rose",
+        MttoPlanEstado.EnCurso => "t-amber",
+        _ => "t-green"
+    };
+}

@@ -25,6 +25,10 @@
             {
                 <a class="mt-btn" href="mantenimientos-config">@MttoSvg.I("settings")Configuraci&oacute;n</a>
             }
+            @if (_rows.Count > 0)
+            {
+                <a class="mt-btn mt-planeador" href="mantenimientos-planeador" title="Calendario con las fechas de mantenimiento de todos los equipos">@MttoSvg.I("calendar")Planeador</a>
+            }
             @if (_canEdit && _rows.Count > 0)
             {
                 <button class="mt-btn" @onclick="() => _programar = true">@MttoSvg.I("calendar")Programar mantenimiento</button>
@@ -32,6 +36,10 @@
             @if (_canEdit && (_rows.Count > 0 || _canCreate))
             {
                 <button class="mt-btn" @onclick="AbrirRecibir" title="@("Un equipo llega al taller: acta de recepcion y actividad al coordinador")">@MttoSvg.I("inbox")Recibir equipo</button>
+            }
+            @if (_canCreate && _tipos.Count > 0)
+            {
+                <button class="mt-btn mt-imp-abrir" @onclick="() => _importar = true" title="@("Alta masiva de equipos con la plantilla de Excel de cada tipo")">@MttoSvg.I("table")Importar</button>
             }
             @if (_canCreate)
             {
@@ -226,6 +234,10 @@
         <MttoCustodiaModal Runner="_runner" Equipo="_recibirEquipo" Modo="MttoCustodiaModo.Recibir" Custodia="_recibirCust" Usuarios="_usuarios"
                            OnClose="() => _recibirEquipo = null" OnDone="RecibidoAsync" />
     }
+    @if (_importar && _runner is not null)
+    {
+        <MttoImportarModal Runner="_runner" Tipos="_tipos" OnClose="() => _importar = false" OnImported="ImportadoAsync" />
+    }
     @if (_programar && _runner is not null)
     {
         <MttoProgramarModal Runner="_runner" Equipos="_rows" Usuarios="_usuarios"
@@ -285,6 +297,7 @@
     private Guid? _fichaId;
     private bool _wizard;
     private bool _programar;
+    private bool _importar;
     private bool _recibir;
     private bool _recibirTrasCrear;
     private string _qRecibir = string.Empty;
@@ -561,6 +574,12 @@
     private void Toast(string msg) => _ = ToastAsync(msg, false);
 
     private void ToastOk(string msg) => _ = ToastAsync(msg, false);
+
+    private async Task ImportadoAsync(string msg)
+    {
+        _ = ToastAsync(msg, false);
+        await RecargarAsync();
+    }
 
     private void Toast(string msg, bool error) => _ = ToastAsync(msg, error);
 

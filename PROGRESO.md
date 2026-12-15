@@ -2,6 +2,17 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-15 - Compras: modo prueba de la cotizacion automatica (rama feat/cotizar-matriz-modo-prueba)
+
+- Agentes: ECOREX.compras.
+- Hecho: COTIZAR_SEGUN_MATRIZ tiene el parametro opcional "proveedorPrueba" (lista de proveedores del Directorio). Con
+  valor, la RFQ se crea solo para ese proveedor. Un valor invalido hace fallar la regla sin cotizar a nadie. Vacio =
+  comportamiento de siempre. Ver ADR-0221.
+- Corregido de paso: sin formulario RFQ configurado, la cotizacion por lote fallaba despues de crear la tarea y la
+  dejaba huerfana; ahora crea la RFQ sin sembrar lineas.
+- Sin migracion. Siguiente: desplegar ANTES de configurar la regla (una version anterior ignora el parametro y
+  cotizaria a los proveedores reales); activar en AGRO solo con OK del usuario.
+
 ## 2026-12-14 - ECOREX.desarrollo: integra claude/ecorex-mantenimientos-2f5579 (1b312839) como v0.16.496
 
 - **Hecho**: Mantenimientos (ADR-0225), 7 commits sin migraciones: kit de taller, aviso de codigos de cierre,

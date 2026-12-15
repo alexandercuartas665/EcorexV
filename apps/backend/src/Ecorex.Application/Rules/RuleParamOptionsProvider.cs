@@ -27,6 +27,9 @@ public sealed class RuleParamOptionsProvider : IRuleParamOptionsProvider
     /// <summary>Usuarios del tenant (TenantUser). value = Guid del TenantUser, label = nombre (o correo).</summary>
     public const string TenantUsuarios = "tenant-usuarios";
 
+    /// <summary>Proveedores del Directorio. value = Guid del tercero, label = nombre.</summary>
+    public const string Proveedores = "proveedores";
+
     private readonly IRequerimientoService _req;
     private readonly IRequerimientoFieldService _fields;
     private readonly IActividadCatalogoService? _catalogo;
@@ -48,6 +51,11 @@ public sealed class RuleParamOptionsProvider : IRuleParamOptionsProvider
                 {
                     var origenes = await _req.ListOrigenesActivosAsync(ct);
                     return origenes.Select(o => new RuleParamOption(o.Id.ToString(), o.Nombre)).ToList();
+                }
+            case Proveedores:
+                {
+                    var provs = await _req.ListProveedoresAsync(ct);
+                    return provs.Select(p => new RuleParamOption(p.Id.ToString(), p.Nombre)).ToList();
                 }
             // Campos propios de la NECESIDAD (ambito Padre) como destinos de mapeo. value = "dyn:{fieldKey}".
             case "requerimiento-campos-padre":

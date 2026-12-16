@@ -29,3 +29,15 @@
 .ipm-dot.ok { background: #10b981; }
 .ipm-dot.err { background: #ef4444; }
 .ipm-dot.run, .ipm-dot.wait { background: #f59e0b; }
+
+/* Celular: cada corrida es un bloque; en tabla el detalle quedaria fuera de la pantalla y las filas vacias. */
+@media (max-width: 640px) {
+    .ipm-facts { grid-template-columns: 96px minmax(0, 1fr); }
+    .ipm-table thead { display: none; }
+    .ipm-table, .ipm-table tbody { display: block; }
+    .ipm-table tr { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 10px; border-top: 1px solid var(--line, var(--border)); }
+    .ipm-table tr:first-child { border-top: 0; }
+    .ipm-table td { padding: 0; border: 0; }
+    .ipm-table td[data-label]::before { content: attr(data-label) ": "; color: var(--ink-3, var(--muted-foreground)); }
+    .ipm-detail { flex-basis: 100%; min-width: 0; }
+}

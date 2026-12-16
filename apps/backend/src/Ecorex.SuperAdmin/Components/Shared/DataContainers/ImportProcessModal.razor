@@ -117,9 +117,9 @@
                                         <td class="nw">@r.FiredAt.ToString("dd/MM/yyyy HH:mm")</td>
                                         <td>@(r.Trigger == ImportRunTrigger.Scheduled ? "Horario" : "Manual")</td>
                                         <td class="nw"><span class="ipm-dot @DotClass(r.Result)"></span>@ResultLabel(r.Result)</td>
-                                        <td class="n">@r.Inserted</td>
-                                        <td class="n">@r.Updated</td>
-                                        <td class="n">@r.Deleted</td>
+                                        <td class="n" data-label="Nuevas">@r.Inserted</td>
+                                        <td class="n" data-label="Actualizadas">@r.Updated</td>
+                                        <td class="n" data-label="Borradas">@r.Deleted</td>
                                         <td class="ipm-detail">@r.Detail</td>
                                     </tr>
                                 }

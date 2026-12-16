@@ -678,7 +678,7 @@ else
                             }
                             @if (_processes.FirstOrDefault(p => p.Id == _procViewId) is { } pv)
                             {
-                                <ImportProcessModal @key="pv.Id" Process="pv" LastRun="LastRunOf(pv.Id)"
+                                <ImportProcessModal Process="pv" LastRun="LastRunOf(pv.Id)"
                                                     RunMessage="@(_runResult.TryGetValue(pv.Id, out var rr) ? rr : null)"
                                                     CanRun="@(_canEdit && (pv.ClientName is not null || IsServerDirect(pv)))" CanEdit="_canEdit" CanDelete="_canDelete" Busy="_busy"
                                                     RunTitle="@(IsServerDirect(pv) ? "Recalcula la tabla derivada a partir de su origen (en el servidor)." : "Pide al agente que ejecute la consulta del conector y refresque la tabla destino.")"

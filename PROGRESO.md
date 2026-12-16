@@ -2,6 +2,23 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-16 - ECOREX.desarrollo: modal de proceso con historial y eliminar agentes revocados (v0.16.499, sin desplegar)
+
+- **Contenedores de datos**: "Procesos (horarios)" pasa a lista compacta (estado, horario, ultima corrida y avisos). Al
+  tocar un proceso se abre ImportProcessModal: pestana Proceso con los datos y los botones, pestana Historial con
+  filtro por fechas (30 dias por defecto, paginas de 50). Eliminar un proceso ahora pide confirmacion.
+- **ListRunHistoryAsync**: filtra por dia del calendario del tenant y usa contexto propio, para poder consultar mientras
+  "Actualizar datos" espera al agente.
+- **Agentes Colmena**: los revocados se pueden eliminar. Se bloquea, diciendo quien, si lo usan procesos de importacion,
+  flujos de extraccion, busquedas de contactos o acciones de filtro: un proceso de API sin agente pasaria a correr desde
+  el servidor sin que nadie lo decidiera. Los pasos de flujo con busqueda web se desvinculan. La actividad se conserva.
+- **Sin migracion.**
+- **Pruebas**: build Release 0 errores; Application 2741/2741; SuperAdmin 426/426; Domain 35/35; Integration PG 75/75;
+  dotnet format OK. Probado en pantalla con 82 corridas, en escritorio y celular.
+- **En prod (2026-12-16 07:36)**: v0.16.498 desplegada con OK del usuario y backup previo. Las tres opciones nuevas de
+  compras siguen sin activar.
+- **Siguiente**: desplegar v0.16.499 solo con OK.
+
 ## 2026-12-16 - ECOREX.desarrollo: integra 3 ramas de ECOREX.compras como v0.16.498 (sin desplegar)
 
 - **Hecho**: feat/flujo-reabrir-formulario-al-volver (cd05e651), feat/cotizar-matriz-modo-prueba (ce88b628) y

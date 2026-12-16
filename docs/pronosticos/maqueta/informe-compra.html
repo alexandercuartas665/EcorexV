@@ -30,14 +30,16 @@ h1 { font-size: 34px; line-height: 1.12; letter-spacing: -.025em; margin: 24px 0
 h2 { font-size: 20px; letter-spacing: -.015em; margin: 0 0 4px; } section { margin-top: 38px; } .sub { color: var(--ink-2); margin: 0 0 14px; max-width: 72ch; }
 /* Estados: cuantos hay de cada uno, y filtran */
 .est { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; }
-.est button { display: flex; flex-direction: column; align-items: flex-start; flex: 1 1 118px; text-align: left; border: 1px solid var(--line-2); border-radius: 14px; background: var(--surface); padding: 11px 14px; }
-.est button:hover { border-color: var(--ink); } .est button[aria-pressed=true] { box-shadow: 0 0 0 2px var(--ink) inset; }
+.est > div { position: relative; flex: 1 1 118px; display: flex; } .est .q { position: absolute; top: 14px; right: 12px; }
+.est .ce { display: flex; flex-direction: column; align-items: flex-start; flex: 1; min-width: 0; text-align: left; border: 1px solid var(--line-2); border-radius: 14px; background: var(--surface); padding: 11px 14px; }
+.est .ce:hover { border-color: var(--ink); } .est .ce[aria-pressed=true] { box-shadow: 0 0 0 2px var(--ink) inset; }
 .est b { display: block; font-size: 24px; line-height: 1.25; font-weight: 800; } .est small { display: block; font-size: 12px; color: var(--ink-2); margin-top: 4px; }
 /* Que pasa si */
 .qps { border: 1px solid var(--line-2); border-radius: 16px; padding: 18px 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 30px; }
-.qps label, .qps .l { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 8px; } .qps input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; margin: 0; }
+.qps label, .qps .l { display: flex; align-items: center; font-weight: 600; margin-bottom: 8px; } .qps input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; margin: 0; }
 .seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: 11px; padding: 3px; background: var(--surface); } .seg button { border: 0; background: none; border-radius: 8px; min-height: 32px; padding: 0 12px; font-size: 13px; font-weight: 600; }
 .seg button[aria-pressed=true] { background: var(--ink); color: #fff; }
+.qps label span { margin-left: auto; }
 .efecto { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 12px; display: flex; justify-content: space-between; gap: 6px 20px; flex-wrap: wrap; color: var(--ink-2); } .efecto b { color: var(--ink); }
 .herr { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
 .in { height: 40px; border-radius: 11px; border: 1px solid var(--line-2); background: var(--surface); padding: 0 12px; max-width: 100%; } input.in[type=search] { flex: 1 1 200px; } select.in { font-weight: 600; font-size: 13px; }
@@ -74,19 +76,26 @@ dialog { border: 0; padding: 0; color: var(--ink); } dialog::backdrop { backgrou
 .datos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
 .met tr[data-m] { cursor: pointer; } .met tr[data-m]:hover td, .met tr.v td { background: var(--surface-2); } details summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
 #info { border-radius: 20px; padding: 26px; width: min(520px, calc(100vw - 32px)); } #info h3 { margin: 0 0 6px; font-size: 18px; } #info ul { padding-left: 18px; } #info li + li { margin-top: 7px; }
+/* Ayuda */
+.q { position: relative; display: inline-grid; place-items: center; width: 17px; height: 17px; margin-left: 5px; padding: 0; border: 1px solid var(--line-2); border-radius: 50%; background: var(--surface); color: var(--ink-2); font-size: 11px; font-weight: 700; line-height: 1; vertical-align: 1px; cursor: help; flex: none; }
+.q::after { content: ""; position: absolute; inset: -9px; } .q:hover, .q[aria-describedby] { background: var(--ink); color: #fff; border-color: var(--ink); }
+#nota, #guia { position: fixed; inset: auto; margin: 0; border: 0; border-radius: 14px; font-size: 13.5px; line-height: 1.45; font-weight: 400; text-align: left; }
+#nota { background: var(--ink); color: #fff; padding: 12px 14px; pointer-events: none; } #nota b { display: block; margin-bottom: 2px; }
+#guia { background: var(--surface); color: var(--ink); padding: 18px; box-shadow: 0 0 0 1px var(--line-2), 0 20px 50px -12px rgba(20,20,25,.35); } #guia small { color: var(--ink-2); } #guia b { display: block; font-size: 17px; } #guia p { margin: 4px 0 14px; } #guia div { display: flex; align-items: center; gap: 8px; } #guia span { flex: 1; }
+.marcado { outline: 3px solid var(--blue) !important; outline-offset: 5px; border-radius: 10px; }
 .movil { display: none; }
 @media screen and (max-width: 760px) {
-  .barra > div { padding: 10px 16px; } .barra .tot { flex-basis: 100%; } .barra .btn { flex: 1; padding: 0 6px; }
+  .barra > div { padding: 10px 16px; } .barra .tot { flex: 1 1 55%; min-width: 0; } .barra .btn { flex: 1; padding: 0 6px; font-size: 13px; } #como { flex: 0 0 auto; padding: 0 14px; } .met .q { display: none; } .met th { white-space: normal; } .met td, .met th { padding-left: 8px; padding-right: 8px; }
   .hoja { margin: 0; border-radius: 0; padding: 22px 16px 40px; } h1 { font-size: 27px; } .lead { font-size: 15px; } section { margin-top: 32px; }
-  .est button { flex: 1 1 calc(50% - 8px); } .qps { grid-template-columns: minmax(0, 1fr); } .herr select, .herr .seg { flex: 1 1 45%; min-width: 0; } .herr .seg { flex-basis: 100%; } .seg button { flex: 1; } #cada { display: flex; }
+  .est > div { flex: 1 1 calc(50% - 8px); } #nota { font-size: 15px; } .q { width: 20px; height: 20px; font-size: 12px; } .qps { grid-template-columns: minmax(0, 1fr); } .herr select, .herr .seg { flex: 1 1 45%; min-width: 0; } .herr .seg { flex-basis: 100%; } .seg button { flex: 1; } #cada { display: flex; }
   #grid:not(.todo) .ancho { display: none; } #grid:not(.todo) .movil { display: block; margin-top: 4px; } #grid th:first-child, #grid td:first-child { min-width: 150px; } #grid.todo td:first-child { max-width: 160px; }
   .tx { max-height: none; } .simple .ancho { display: none; } .fh, .fb { padding-left: 16px; padding-right: 16px; } .datos { grid-template-columns: 1fr; } .met td:first-child small, .met td:first-child br { display: none; }
 }
 @media print {
   @page { size: letter landscape; margin: 11mm; }
-  body { background: #fff; font-size: 10px; } .barra, .herr, .solo, dialog { display: none !important; } .hoja { margin: 0; padding: 0; max-width: none; }
+  body { background: #fff; font-size: 10px; } .barra, .herr, .solo, dialog, .q, #nota, #guia { display: none !important; } .hoja { margin: 0; padding: 0; max-width: none; }
   h1 { font-size: 22px; margin-top: 12px; } .lead { font-size: 12px; } section { margin-top: 20px; } .tx { max-height: none; overflow: visible; border: 0; } th, td { padding: 4px 5px !important; font-size: 9.5px; position: static !important; min-width: 0 !important; }
-  small, .pill, .p small { font-size: 9px !important; } .est { flex-wrap: nowrap; margin-top: 12px; } .est b { font-size: 16px; } .est button { flex: 1 1 0; padding: 6px 9px; box-shadow: none !important; } .cant { border: 0; height: auto; width: 50px; padding: 0; font-size: 11px; background: none !important; } tr.fuera, .ck { display: none; } tr { break-inside: avoid; } h2, .grp { break-after: avoid; }
+  small, .pill, .p small { font-size: 9px !important; } .est { flex-wrap: nowrap; margin-top: 12px; } .est b { font-size: 16px; } .est > div { flex: 1 1 0; } .est .ce { padding: 6px 9px; box-shadow: none !important; } .cant { border: 0; height: auto; width: 50px; padding: 0; font-size: 11px; background: none !important; } tr.fuera, .ck { display: none; } tr { break-inside: avoid; } h2, .grp { break-after: avoid; }
   #grid.todo { width: 100%; } #grid.todo th, #grid.todo td { font-size: 7px; padding: 3px 2px !important; white-space: normal; } #grid.todo .cant { width: 30px; font-size: 8px; } #grid.todo small, #grid.todo .pill { font-size: 6.5px !important; padding: 0; }
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
@@ -95,7 +104,7 @@ dialog { border: 0; padding: 0; color: var(--ink); } dialog::backdrop { backgrou
 <body>
 <div class="barra"><div>
   <span class="tot" id="tot" aria-live="polite"></span>
-  <button class="btn" data-d="excel">Excel</button><button class="btn" id="pdf">PDF</button><button class="btn" data-d="enviar">Enviar</button><button class="btn p" data-d="aprobar">Aprobar</button>
+  <button class="btn" id="como">C&#243;mo se usa</button><button class="btn" data-d="excel">Excel</button><button class="btn" id="pdf">PDF</button><button class="btn" data-d="enviar">Enviar</button><button class="btn p" data-d="aprobar">Aprobar</button>
 </div></div>
 <main class="hoja">
   <div class="cab"><span><b>Droguer&#237;a El Roble (demo)</b><br>Informe de compra: Medicamentos</span><span>Existencias del 16 de diciembre de 2026, ventas hasta noviembre<br>Pr&#243;xima compra: <b id="prox"></b></span></div>
@@ -107,23 +116,23 @@ dialog { border: 0; padding: 0; color: var(--ink); } dialog::backdrop { backgrou
     <h2>&#191;Qu&#233; pasa si...?</h2>
     <p class="sub">Mueve y mira c&#243;mo cambia toda la compra. No cambia el modelo.</p>
     <div class="qps">
-      <div><div class="l">Compro cada</div><div class="seg" id="cada"><button data-n="7">7 d&#237;as</button><button data-n="15">15 d&#237;as</button><button data-n="30">30 d&#237;as</button></div></div>
-      <div><label for="dem">El proveedor se demora <span id="demt"></span></label><input type="range" id="dem" min="0" max="20" value="0"></div>
-      <div><label for="ven">Las ventas cambian <span id="vent"></span></label><input type="range" id="ven" min="-40" max="60" step="5" value="0"></div>
+      <div><div class="l">Compro cada<i data-ay="Compro cada"></i></div><div class="seg" id="cada"><button data-n="7">7 d&#237;as</button><button data-n="15">15 d&#237;as</button><button data-n="30">30 d&#237;as</button></div></div>
+      <div><label for="dem">El proveedor se demora<i data-ay="El proveedor se demora"></i> <span id="demt"></span></label><input type="range" id="dem" min="0" max="20" value="0"></div>
+      <div><label for="ven">Las ventas cambian<i data-ay="Las ventas cambian"></i> <span id="vent"></span></label><input type="range" id="ven" min="-40" max="60" step="5" value="0"></div>
       <div class="efecto"><span id="efecto"></span><button class="lk" id="hoy">Volver a lo de hoy</button></div>
     </div>
   </section>
 
   <section>
     <h2>Productos</h2>
-    <p class="sub solo">Cambia una cantidad, quita lo que no quieras pedir o toca un producto para abrir su ficha.</p>
+    <p class="sub solo">Cambia una cantidad, quita lo que no quieras pedir o toca un producto para abrir su ficha. Toca <b>?</b> para saber qu&#233; es cada dato.</p>
     <div class="herr">
       <input class="in" type="search" id="q" placeholder="Buscar producto o c&#243;digo" aria-label="Buscar">
       <select class="in" id="fprov" aria-label="Proveedor"></select>
       <select class="in" id="fabc" aria-label="Importancia"><option value="">Toda importancia</option><option value="A">Importancia A</option><option value="B">Importancia B</option><option value="C">Importancia C</option></select>
       <select class="in" id="fpat" aria-label="C&#243;mo se vende"></select>
-      <select class="in" id="agr" aria-label="Agrupar"><option value="prov">Por proveedor</option><option value="est">Por estado</option><option value="abc">Por importancia</option><option value="">Sin agrupar</option></select>
-      <div class="seg" id="vista"><button data-n="">Resumida</button><button data-n="1">Todos los datos</button></div>
+      <select class="in" id="agr" aria-label="Agrupar"><option value="prov">Por proveedor</option><option value="est">Por estado</option><option value="abc">Por importancia</option><option value="">Sin agrupar</option></select><i data-ay="Filtros"></i>
+      <div class="seg" id="vista"><button data-n="">Resumida</button><button data-n="1">Todos los datos</button></div><i data-ay="Vista"></i>
     </div>
     <div class="tx" tabindex="0" role="region" aria-label="Productos"><table id="grid"><thead></thead><tbody></tbody></table></div>
   </section>
@@ -131,7 +140,7 @@ dialog { border: 0; padding: 0; color: var(--ink); } dialog::backdrop { backgrou
   <section>
     <h2>Se van a vencer</h2>
     <p class="sub">Al ritmo de venta esperado, estas unidades no alcanzan a salir. No se cuentan como existencias.</p>
-    <div class="simple"><table><thead><tr><th>Producto</th><th class="ancho">Lote</th><th>Vence</th><th class="n">Se vencer&#237;an</th><th class="n ancho">Costo</th></tr></thead><tbody id="vence"></tbody></table></div>
+    <div class="simple"><table><thead><tr><th>Producto</th><th class="ancho">Lote<i data-ay="Lote"></i></th><th>Vence<i data-ay="Vence"></i></th><th class="n">Se vencer&#237;an<i data-ay="Se vencer&#237;an"></i></th><th class="n ancho">Costo</th></tr></thead><tbody id="vence"></tbody></table></div>
   </section>
 
   <section>
@@ -141,6 +150,7 @@ dialog { border: 0; padding: 0; color: var(--ink); } dialog::backdrop { backgrou
 </main>
 
 <dialog id="ficha" aria-labelledby="fnom"><div class="fh"><div class="r1"><span id="fpos"></span><button class="ic" data-mv="-1" aria-label="Producto anterior">&larr;</button><button class="ic" data-mv="1" aria-label="Producto siguiente">&rarr;</button><button class="ic" data-x aria-label="Cerrar">&times;</button></div><h3 id="fnom"></h3><div id="fpill"></div><div class="tabs" role="tablist" id="tabs"></div></div><div class="fb" id="fb"></div></dialog>
+<div id="nota" role="tooltip" popover="manual"></div><div id="guia" role="dialog" aria-label="C&#243;mo se usa el informe" popover="manual"></div>
 <dialog id="info"><div></div><button class="btn p" data-x>Entendido</button></dialog>
 <script>
 'use strict';
@@ -237,6 +247,110 @@ const COL = [
   ['cu', 'Costo por unidad', r => r.p.costo, r => plata(r.p.costo), 1]
 ];
 
+
+// ---- Ayuda: una nota por campo, con el mismo nombre que se ve en pantalla ----
+const AYUDA = {
+  'Agotado': 'No queda ninguna unidad que sirva. Es lo primero que hay que pedir.',
+  'No alcanza': 'Queda algo, pero se acaba antes de que llegue el pedido. Vas a tener d\u00edas sin el producto.',
+  'Pedir': 'En las tarjetas: alcanza por ahora, pero no hasta la otra compra. En la tabla: cu\u00e1ntas unidades pedir. Puedes escribir otra cantidad; se pone azul. B\u00f3rrala y vuelve la sugerida. Quita el chulo si no lo quieres pedir.',
+  'Bien': 'Hay lo necesario hasta la otra compra, con la reserva incluida. No se pide.',
+  'Sobra': 'Hay m\u00e1s de un mes de ventas por encima de lo necesario. Conviene no comprar y mover lo que hay.',
+  'Contra pedido': 'No se guarda en bodega: se compra cuando un cliente lo encarga. Por eso no se sugiere cantidad.',
+  'Sin venta': 'No se vende hace un a\u00f1o. Si quedan unidades, es dinero quieto.',
+  'Compro cada': 'Cada cu\u00e1nto haces la compra. Entre m\u00e1s tiempo pase, m\u00e1s tiene que alcanzar cada pedido.',
+  'El proveedor se demora': 'D\u00edas de m\u00e1s sobre la entrega normal de cada proveedor. \u00dasalo si avis\u00f3 un retraso o viene un festivo.',
+  'Las ventas cambian': 'Sube o baja las ventas esperadas de todos los productos. Por ejemplo, +20% si viene una promoci\u00f3n.',
+  'Filtros': 'Deja solo lo que quieres ver: un proveedor, una importancia o una forma de venta. Se pueden combinar con las tarjetas de arriba. El total de la tabla es el de lo que est\u00e1s viendo.',
+  'Vista': 'Resumida trae lo necesario para comprar. Todos los datos agrega la reserva, el m\u00e9todo, el error y lo dem\u00e1s; mueve la tabla hacia un lado para verlos.',
+  'Producto': 'Toca el nombre para abrir su ficha. La importancia es A, B o C, seg\u00fan cu\u00e1nto dinero mueve.',
+  'Estado': 'Qu\u00e9 tan urgente es el producto. Cada estado est\u00e1 explicado en las tarjetas de arriba.',
+  'Hay': 'Unidades en bodega hoy, incluidas las que est\u00e1n por vencer.',
+  'Viene': 'Unidades ya pedidas que todav\u00eda no llegan. Se descuentan de la compra para no pedir dos veces.',
+  'Alcanza para': 'Cu\u00e1ntos d\u00edas dura lo disponible al ritmo de venta esperado.',
+  'Pron\u00f3stico al mes': 'Cu\u00e1nto se espera vender el pr\u00f3ximo mes.',
+  'Por qu\u00e9': 'La raz\u00f3n del estado, con fechas: cu\u00e1ndo se acaba y cu\u00e1ndo llega el pedido.',
+  'Costo': 'La cantidad a pedir por el costo de cada unidad.',
+  'Se acaba el': 'El d\u00eda en que se terminar\u00eda lo disponible si no pides nada.',
+  'Se vencer\u00edan': 'Unidades que se vencen antes de alcanzar a venderse. No cuentan como disponibles.',
+  'Disponible': 'Lo que hay, m\u00e1s lo que viene, menos lo que se vencer\u00eda.',
+  'Hay que tener': 'Lo que se espera vender hasta que llegue la otra compra, m\u00e1s la reserva. Si tienes menos que esto, se pide la diferencia.',
+  'Reserva': 'Unidades de m\u00e1s por si se vende m\u00e1s de lo esperado. Crece con la importancia del producto y con lo que se equivoca el pron\u00f3stico.',
+  'Que no se agote': 'Qu\u00e9 tan seguro quieres estar de no quedarte sin el producto. 98% quiere decir que se agotar\u00eda en 2 de cada 100 compras.',
+  'Entrega': 'D\u00edas desde que pides hasta que el proveedor entrega.',
+  'Empaque': 'De a cu\u00e1ntas unidades vende el proveedor. La cantidad sube hasta completar el empaque.',
+  'Promedio 3 meses': 'Lo vendido por mes en los \u00faltimos 3 meses. Sirve para comparar con el pron\u00f3stico.',
+  'Vendido en 12 meses': 'Todas las unidades vendidas en el \u00faltimo a\u00f1o.',
+  'Contra el a\u00f1o anterior': 'Cu\u00e1nto subieron o bajaron las ventas del \u00faltimo a\u00f1o frente al a\u00f1o de antes.',
+  'C\u00f3mo se vende': 'Pareja: todos los meses parecido. Cambiante: todos los meses, en cantidades muy distintas. De vez en cuando: hay meses sin venta. Irregular: meses sin venta y cantidades muy distintas.',
+  'M\u00e9todo': 'La forma de calcular el pron\u00f3stico. Se elige sola: la que menos se equivoc\u00f3 en los \u00faltimos 6 meses.',
+  'Error': 'Cu\u00e1nto se equivoc\u00f3 el pron\u00f3stico, en promedio, en los \u00faltimos 6 meses. Con 20%, si esperaba 100 unidades, fall\u00f3 por unas 20. Entre m\u00e1s bajo, mejor.',
+  'C\u00f3mo se compra': 'Se tiene siempre: se guarda en bodega y se repone. Contra pedido: se compra solo si lo encargan.',
+  'Costo por unidad': 'Lo que pagas por cada unidad.',
+  'Proveedor': 'A qui\u00e9n se le compra este producto.',
+  'Importancia': 'A: los que mueven el primer 80% del dinero. B: los que siguen hasta el 95%. C: los dem\u00e1s.',
+  'Meses con venta': 'En cu\u00e1ntos de los \u00faltimos 18 meses se vendi\u00f3 al menos una unidad.',
+  'Lote que vence primero': 'El lote que conviene vender antes, y su fecha de vencimiento.',
+  'Se esperan vender': 'El pron\u00f3stico, repartido en los d\u00edas que tiene que alcanzar este pedido.',
+  'Viene en camino': 'Ya est\u00e1 pedido, as\u00ed que se resta.',
+  'Para completar el empaque': 'Lo que se suma porque el proveedor no vende unidades sueltas.',
+  'Sobran': 'Lo que tienes por encima de lo necesario.',
+  'Sugerido': 'El resultado de la cuenta: lo que falta para llegar a lo que hay que tener.',
+  'Se espera vender al mes': 'Cu\u00e1nto se espera vender el pr\u00f3ximo mes.',
+  'Cantidad que vas a pedir': 'La decisi\u00f3n es tuya. Lo que escribas aqu\u00ed cambia el total de la compra.',
+  'Cu\u00e1ndo se acaba': 'Azul: si haces el pedido. Naranja: si no pides nada. La l\u00ednea punteada es el d\u00eda en que llega. Pasa el mouse o el dedo por la gr\u00e1fica para ver cada d\u00eda.',
+  'Qu\u00e9 m\u00e9todo acierta m\u00e1s': 'Cada m\u00e9todo calcula distinto. Aqu\u00ed se ve cu\u00e1nto habr\u00eda fallado cada uno. El recomendado es el de menor error; puedes tocar Usar para cambiarlo y la compra se recalcula.',
+  'Ventas': 'Las barras grises son lo vendido. La l\u00ednea azul es lo que el m\u00e9todo esperaba cada mes, y el punto final es el pr\u00f3ximo mes. Entre m\u00e1s cerca va la l\u00ednea de las barras, mejor acierta.',
+  'Pr\u00f3ximo mes': 'Lo que cada m\u00e9todo espera que se venda el mes que viene.',
+  'Se equivoca': 'Unidades en que fall\u00f3 por mes, en promedio. Debajo, lo mismo en porcentaje.',
+  'Vence': 'La fecha de vencimiento del lote.',
+  'Lote': 'El n\u00famero que identifica el lote en la caja.'
+};
+const h = (k, t) => AYUDA[k] ? `<button type="button" class="q" data-h="${k}" aria-label="Ayuda: ${t || k}">?</button>` : '';
+const nota = $('#nota');
+let dueno = null;
+function acomoda(caja, b, ancho) {
+  caja.style.width = Math.min(ancho, innerWidth - 24) + 'px';
+  if (!caja.matches(':popover-open')) caja.showPopover();
+  const r = b.getBoundingClientRect(), a = caja.offsetHeight, w = caja.offsetWidth, abajo = r.bottom + 10 + a < innerHeight;
+  caja.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + Math.min(r.width, 60) / 2 - w / 2)) + 'px';
+  caja.style.top = Math.max(12, abajo ? r.bottom + 10 : r.top - a - 10 > 12 ? r.top - a - 10 : innerHeight - a - 12) + 'px';
+}
+function explica(b) { if (dueno === b) return; calla(); dueno = b; nota.innerHTML = `<b>${b.dataset.h}</b>${AYUDA[b.dataset.h]}`; b.setAttribute('aria-describedby', 'nota'); acomoda(nota, b, 290); }
+function calla() { if (!dueno) return; dueno.removeAttribute('aria-describedby'); dueno = null; if (nota.matches(':popover-open')) nota.hidePopover(); }
+document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const b = e.target.closest('.q'); if (b) explica(b); else calla(); });
+document.addEventListener('focusin', e => { if (e.target.matches('.q:focus-visible')) explica(e.target); else if (!e.target.matches('.q')) calla(); });
+document.addEventListener('scroll', () => calla(), true);
+// Primero la ayuda: tocar un signo no ordena la tabla ni abre la ficha.
+document.addEventListener('click', e => { const b = e.target.closest('.q'); if (!b) return calla(); e.preventDefault(); e.stopImmediatePropagation(); explica(b); }, true);
+document.addEventListener('keydown', e => { if (e.target.matches('.q') && e.key === 'Enter') e.stopPropagation(); if (e.key === 'Escape' && dueno) { e.preventDefault(); calla(); } }, true);
+
+// ---- Recorrido ----
+const PASOS = [
+  ['#titulo', 'Empieza por aqu\u00ed', 'Cu\u00e1nto pedir, cu\u00e1nto cuesta y qu\u00e9 es lo m\u00e1s urgente. Cambia solo cuando cambias algo abajo.'],
+  ['#est', 'Mira qu\u00e9 es urgente', 'Cada tarjeta cuenta los productos de un estado. Toca una para ver solo esos; t\u00f3cala otra vez para verlos todos.'],
+  ['.qps', 'Prueba antes de decidir', 'Cambia cada cu\u00e1nto compras, la demora del proveedor o las ventas, y mira cu\u00e1nto cambia la compra. Es una prueba: no cambia el modelo.'],
+  ['.herr', 'Encuentra lo que buscas', 'Busca por nombre o c\u00f3digo, filtra o agrupa. Con Todos los datos ves cada detalle del c\u00e1lculo.'],
+  ['#grid tr.p .cant', 'Ajusta las cantidades', 'Escribe otra cantidad si no est\u00e1s de acuerdo, o quita el chulo para no pedirlo. El total se actualiza.'],
+  ['#grid tr.p', 'Abre la ficha', 'Toca un producto para ver de d\u00f3nde sale la cantidad, cu\u00e1ndo se acaba y qu\u00e9 m\u00e9todo acierta m\u00e1s.'],
+  ['.barra .p', 'Termina la compra', 'Aprobar manda los productos a Compras. Tambi\u00e9n puedes sacar el informe en Excel o PDF, o enviarlo.']
+];
+const guia = $('#guia'); let paso = -1, marcado = null;
+function va(i) {
+  marcado?.classList.remove('marcado'); marcado = null; calla();
+  if (i < 0 || i >= PASOS.length) { paso = -1; if (guia.matches(':popover-open')) guia.hidePopover(); $('#como').focus({ preventScroll: true }); return; }
+  if (paso < 0) { estF = ''; pinta(); }
+  paso = i; const [s, t, x] = PASOS[i], el = $(s) || $('#grid');
+  if (!el.closest('.barra')) scrollTo({ top: el.getBoundingClientRect().top + scrollY - $('.barra').offsetHeight - 24 });
+  marcado = el; el.classList.add('marcado');
+  guia.innerHTML = `<small>Paso ${i + 1} de ${PASOS.length}</small><b>${t}</b><p>${x}</p><div><button class="lk" data-g="-9">Cerrar</button><span></span>${i ? '<button class="btn" data-g="-1">Atr\u00e1s</button>' : ''}<button class="btn p" data-g="1">${i === PASOS.length - 1 ? 'Listo' : 'Siguiente'}</button></div>`;
+  acomoda(guia, el, 340); guia.querySelector('.btn.p').focus({ preventScroll: true });
+}
+$('#como').onclick = () => va(0);
+guia.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) va(b.dataset.g === '-9' ? -1 : paso + +b.dataset.g); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && paso >= 0) va(-1); });
+addEventListener('resize', () => { calla(); if (paso >= 0) va(paso); });
+document.querySelectorAll('[data-ay]').forEach(i => { i.outerHTML = h(i.dataset.ay); });
+
 function cuentas() { filas = P.map(p => calc(p, S)); pinta(); }
 function pinta() {
   const u = suma(filas, cant), c = suma(filas, r => cant(r) * r.p.costo), n = filas.filter(r => cant(r) > 0).length, por = k => filas.filter(r => r.est === k), ago = por('agotado').length, cor = por('corto').length;
@@ -244,7 +358,7 @@ function pinta() {
   $('#titulo').textContent = `Pide ${uni(u)} de ${pl(n, 'producto', 'productos')}`;
   $('#lead').innerHTML = `La compra cuesta <b>${plata(c)}</b>. Lo m\u00e1s urgente: <b>${pl(ago, 'producto agotado', 'productos agotados')}</b> y <b>${cor} que ${cor === 1 ? 'se acaba' : 'se acaban'} antes de que llegue el pedido</b>.`;
   $('#prox').textContent = fecha(S.cada);
-  $('#est').innerHTML = ORD.map(k => `<button data-e="${k}" aria-pressed="${estF === k}"><b>${por(k).length}</b>${pill(k)}<small>${EST[k][2]}</small></button>`).join('');
+  $('#est').innerHTML = ORD.map(k => `<div><button class="ce" data-e="${k}" aria-pressed="${estF === k}"><b>${por(k).length}</b>${pill(k)}<small>${EST[k][2]}</small></button>${h(EST[k][0])}</div>`).join('');
   document.querySelectorAll('#cada button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === S.cada));
   $('#demt').textContent = S.demora ? `${pl(S.demora, 'd\u00eda', 'd\u00edas')} m\u00e1s` : 'lo normal'; $('#vent').textContent = S.ventas ? (S.ventas > 0 ? '+' : '') + S.ventas + '%' : 'nada';
   const igual = S.cada === 15 && !S.demora && !S.ventas, hoy = P.map(p => calc(p, CERO)), ch = suma(hoy, r => r.pedir * r.p.costo), cs = suma(filas, r => r.pedir * r.p.costo), urg = l => l.filter(r => r.est === 'agotado' || r.est === 'corto').length;
@@ -265,7 +379,7 @@ function tabla() {
   visibles = grupos.flatMap(x => x[1]);
   g.className = todo ? 'todo' : '';
   const cl = c => `${c[4] ? 'n ' : ''}${c[0] === 'nom' || c[0] === 'pedir' ? '' : 'ancho'}`, movil = innerWidth < 760 && !todo;
-  g.tHead.innerHTML = '<tr>' + cols.map(c => `<th class="${cl(c)}"${orden?.[0] === c[0] ? ` aria-sort="${orden[1] > 0 ? 'ascending' : 'descending'}"` : ''}><button data-o="${c[0]}">${c[1]}${orden?.[0] === c[0] ? (orden[1] > 0 ? ' \u2191' : ' \u2193') : ''}</button></th>`).join('') + '</tr>';
+  g.tHead.innerHTML = '<tr>' + cols.map(c => `<th class="${cl(c)}"${orden?.[0] === c[0] ? ` aria-sort="${orden[1] > 0 ? 'ascending' : 'descending'}"` : ''}><button data-o="${c[0]}">${c[1]}${orden?.[0] === c[0] ? (orden[1] > 0 ? ' \u2191' : ' \u2193') : ''}</button>${h(c[1])}</th>`).join('') + '</tr>';
   g.tBodies[0].innerHTML = grupos.map(([k, x]) => (ag ? `<tr class="grp"><td${movil ? '' : ' colspan="2"'}>${titulo(k)}</td><td colspan="${movil ? 1 : cols.length - 2}"><small>${pl(x.length, 'producto', 'productos')}. Pides ${uni(suma(x, cant))}, ${plata(suma(x, r => cant(r) * r.p.costo))}${ag === 'prov' ? `. Entrega en ${PROV[k][1] + S.demora} d\u00edas` : ''}</small></td></tr>` : '') +
     x.map(r => `<tr class="p${fuera.has(r.p.cod) ? ' fuera' : ''}" tabindex="0" data-c="${r.p.cod}">${cols.map(c => `<td class="${cl(c)}">${c[3](r)}</td>`).join('')}</tr>`).join('')).join('')
     + (l.length ? `<tr class="tota">${cols.map(c => `<td class="${cl(c)}">${c[0] === 'nom' ? `Total de ${pl(l.length, 'producto', 'productos')}` : c[0] === 'pedir' ? num(suma(l, cant)) : c[0] === 'costo' ? plata(suma(l, r => cant(r) * r.p.costo)) : ['hay', 'viene', 'vencera', 'sirve', 'anio'].includes(c[0]) ? num(suma(l, c[2])) : ''}</td>`).join('')}</tr>` : `<tr><td colspan="${cols.length}">Ning\u00fan producto cumple con ese filtro. <button class="lk" id="limpia">Quitar filtros</button></td></tr>`);
@@ -273,26 +387,26 @@ function tabla() {
 
 // ---- Ficha ----
 const TABS = [['cuenta', 'La cuenta'], ['stock', 'Existencias'], ['ventas', 'Ventas y m\u00e9todos'], ['datos', 'Todos los datos']];
-const li = (t, v, x, c) => `<div class="${c || ''}"><dt>${t}${x ? `<small>${x}</small>` : ''}</dt><dd>${v}</dd></div>`;
+const li = (t, v, x, c) => `<div class="${c || ''}"><dt>${t}${h(t)}${x ? `<small>${x}</small>` : ''}</dt><dd>${v}</dd></div>`;
 function ficha() {
   const r = filas.find(x => x.p.cod === abierto), p = r.p, i = visibles.indexOf(r);
-  $('#fpos').textContent = i < 0 ? p.cod : `${p.cod}, ${i + 1} de ${visibles.length}`; $('#fnom').textContent = p.nom; $('#fpill').innerHTML = `${pill(r.est)} <span style="color:var(--ink-2)">${porque(r)}</span>`;
+  $('#fpos').textContent = i < 0 ? p.cod : `${p.cod}, ${i + 1} de ${visibles.length}`; $('#fnom').textContent = p.nom; $('#fpill').innerHTML = `${pill(r.est)}${h(EST[r.est][0])} <span style="color:var(--ink-2)">${porque(r)}</span>`;
   $('#tabs').innerHTML = TABS.map(([k, t]) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}">${t}</button>`).join('');
   const c = cant(r), b = $('#fb');
   if (tab === 'cuenta') {
     b.innerHTML = '<dl class="cuenta">' + (r.est === 'quieto' ? li('Hay', num(p.hay)) + li('Vendido en 12 meses', '0') + li('Pedir', '0', 'No se vende', 'r') : r.contra ? li('Se espera vender al mes', dec(r.f)) + li('Hay', num(p.hay)) + li('Pedir', num(c), 'Solo si un cliente lo encarga', 'r')
       : li('Se esperan vender', num(r.demanda), `En ${r.plazo} d\u00edas: ${r.entrega} de entrega y ${S.cada} hasta la otra compra`) + li('Reserva', '+ ' + num(r.reserva), `Para que no se agote el ${NIV[p.abc]}% de las veces`) + li('Hay que tener', num(r.tener)) + li('Hay', '\u2212 ' + num(p.hay)) + (p.viene ? li('Viene en camino', '\u2212 ' + num(p.viene)) : '') + (r.vencera ? li('Se vencer\u00edan', '+ ' + num(r.vencera), 'No cuentan como existencias') : '')
         + (r.pedir !== r.falta ? li('Para completar el empaque', '+ ' + num(r.pedir - r.falta), `Viene de a ${p.emp}`) : '') + (r.tener < r.sirve ? li('Sobran', num(r.sirve - r.tener)) : '') + li('Sugerido', num(r.pedir), '', 'r')) + '</dl>'
-      + (r.est === 'quieto' ? '' : `<h4>T\u00fa decides</h4><dl class="cuenta"><div><dt>Cantidad que vas a pedir<small>${plata(c * p.costo)}</small></dt><dd><input class="cant${p.cod in mano ? ' mano' : ''}" type="number" min="0" value="${mano[p.cod] ?? r.pedir}" data-q="${p.cod}" aria-label="Cantidad"></dd></div><div><dt>C\u00f3mo se compra</dt><dd><span class="seg"><button data-pol="0" aria-pressed="${!r.contra}">Se tiene siempre</button><button data-pol="1" aria-pressed="${r.contra}">Contra pedido</button></span></dd></div></dl>`);
+      + (r.est === 'quieto' ? '' : `<h4>T\u00fa decides</h4><dl class="cuenta"><div><dt>Cantidad que vas a pedir${h('Cantidad que vas a pedir')}<small>${plata(c * p.costo)}</small></dt><dd><input class="cant${p.cod in mano ? ' mano' : ''}" type="number" min="0" value="${mano[p.cod] ?? r.pedir}" data-q="${p.cod}" aria-label="Cantidad"></dd></div><div><dt>C\u00f3mo se compra${h('C\u00f3mo se compra')}</dt><dd><span class="seg"><button data-pol="0" aria-pressed="${!r.contra}">Se tiene siempre</button><button data-pol="1" aria-pressed="${r.contra}">Contra pedido</button></span></dd></div></dl>`);
   } else if (tab === 'stock') {
     if (!r.f) { b.innerHTML = '<p>No se vende hace un a\u00f1o: las existencias no cambian.</p>'; return; }
     const T = Math.max(30, r.plazo + 12), llega = Math.min(3, r.entrega), sim = con => { let s = p.hay; const o = []; for (let t = 0; t <= T; t++) { if (t === llega) s += p.viene; if (con && t === r.entrega) s += c; if (p.lote && t === p.lote.d) s = Math.max(0, s - r.vencera); o.push(s); s = Math.max(0, s - r.d); } return o; };
-    b.innerHTML = `<p>${c ? `Si pides ${num(c)} hoy, llegan el ${fecha(r.entrega)}` : 'Sin pedir nada ahora.'} ${r.contra ? '' : `La otra compra llegar\u00eda el ${fecha(r.plazo)}`}</p><div class="ley">${c ? '<span><i style="background:var(--blue)"></i>Si pides</span>' : ''}<span><i style="background:var(--orange)"></i>Si no pides</span></div><div class="graf" id="g"></div><h4>Cu\u00e1ndo se acaba</h4><dl class="cuenta">${li('Si no pides', r.sirve <= 0 ? 'Ya se acab\u00f3' : fecha(r.dias))}${c ? li('Si pides', fecha(Math.floor(((r.est === 'agotado' || r.est === 'corto' ? 0 : r.sirve - r.d * r.entrega) + c) / r.d) + r.entrega)) : ''}</dl>`;
+    b.innerHTML = `<p>${c ? `Si pides ${num(c)} hoy, llegan el ${fecha(r.entrega)}` : 'Sin pedir nada ahora.'} ${r.contra ? '' : `La otra compra llegar\u00eda el ${fecha(r.plazo)}`}</p><div class="ley">${c ? '<span><i style="background:var(--blue)"></i>Si pides</span>' : ''}<span><i style="background:var(--orange)"></i>Si no pides</span></div><div class="graf" id="g"></div><h4>Cu\u00e1ndo se acaba${h('Cu\u00e1ndo se acaba')}</h4><dl class="cuenta">${li('Si no pides', r.sirve <= 0 ? 'Ya se acab\u00f3' : fecha(r.dias))}${c ? li('Si pides', fecha(Math.floor(((r.est === 'agotado' || r.est === 'corto' ? 0 : r.sirve - r.d * r.entrega) + c) / r.d) + r.entrega)) : ''}</dl>`;
     lineas(T + 1, t => t === 0 ? 'hoy' : fecha(t).replace('.', ''), [...(c ? [[sim(1), '#2563EB', 'Si pides']] : []), [sim(0), '#C2410C', 'Si no pides']], null, c ? [[r.entrega, 'Llega el pedido']] : [], Math.ceil(T / 5), t => t === 0 ? 'Hoy' : fecha(t));
   } else if (tab === 'ventas') {
     const ver = mira || r.id, D = N - 18, nm = id => METODOS.find(m => m[0] === id)[1];
-    b.innerHTML = `<p>${PAT[p.pat][1]}.${p.tend === null || !p.anio ? '' : ` En el \u00faltimo a\u00f1o ${p.tend >= 0 ? 'subi\u00f3' : 'baj\u00f3'} ${Math.abs(Math.round(p.tend * 100))}%.`}</p><div class="ley"><span><i class="c" style="background:#B4BBC7"></i>Vendido</span>${r.f ? `<span><i style="background:var(--blue)"></i>${nm(r.id)}, el que se usa</span>${ver !== r.id ? `<span><i style="background:var(--orange)"></i>${nm(ver)}</span>` : ''}` : ''}</div><div class="graf" id="g"></div>`
-      + (r.f ? `<h4>Qu\u00e9 m\u00e9todo acierta m\u00e1s</h4><p>Lo que se equivoc\u00f3 cada uno por mes en los \u00faltimos 6 meses. Toca uno para verlo en la gr\u00e1fica.</p><div class="simple"><table class="met"><thead><tr><th>M\u00e9todo</th><th class="n">Pr\u00f3ximo mes</th><th class="n">Se equivoca</th><th></th></tr></thead><tbody>${METODOS.map(([id, n, x]) => { const m = p.met[id]; return `<tr data-m="${id}" tabindex="0" class="${id === ver ? 'v' : ''}"><td><b style="font-weight:600">${n}</b><br><small style="color:var(--ink-2)">${x}</small></td><td class="n">${dec(m.p[N])}</td><td class="n">${dec(m.mae)}<br><small style="color:var(--ink-2)">${errT(p.prom6 ? m.mae / p.prom6 : null)}</small></td><td class="n">${id === r.id ? '<span class="pill green">Se usa</span>' : `<button class="lk" data-usa="${id}">Usar</button>`}</td></tr>`; }).join('')}</tbody></table></div>${p.elige && p.elige !== p.mejor ? `<p style="margin-top:10px">Elegiste este m\u00e9todo a mano. <button class="lk" data-usa="${p.mejor}">Volver al recomendado</button></p>` : ''}
+    b.innerHTML = `<p>${PAT[p.pat][1]}.${p.tend === null || !p.anio ? '' : ` En el \u00faltimo a\u00f1o ${p.tend >= 0 ? 'subi\u00f3' : 'baj\u00f3'} ${Math.abs(Math.round(p.tend * 100))}%.`}</p><div class="ley"><span><i class="c" style="background:#B4BBC7"></i>Vendido${h('Ventas')}</span>${r.f ? `<span><i style="background:var(--blue)"></i>${nm(r.id)}, el que se usa</span>${ver !== r.id ? `<span><i style="background:var(--orange)"></i>${nm(ver)}</span>` : ''}` : ''}</div><div class="graf" id="g"></div>`
+      + (r.f ? `<h4>Qu\u00e9 m\u00e9todo acierta m\u00e1s${h('Qu\u00e9 m\u00e9todo acierta m\u00e1s')}</h4><p>Lo que se equivoc\u00f3 cada uno por mes en los \u00faltimos 6 meses. Toca uno para verlo en la gr\u00e1fica.</p><div class="simple"><table class="met"><thead><tr><th>M\u00e9todo</th><th class="n">Pr\u00f3ximo mes${h('Pr\u00f3ximo mes')}</th><th class="n">Se equivoca${h('Se equivoca')}</th><th></th></tr></thead><tbody>${METODOS.map(([id, n, x]) => { const m = p.met[id]; return `<tr data-m="${id}" tabindex="0" class="${id === ver ? 'v' : ''}"><td><b style="font-weight:600">${n}</b><br><small style="color:var(--ink-2)">${x}</small></td><td class="n">${dec(m.p[N])}</td><td class="n">${dec(m.mae)}<br><small style="color:var(--ink-2)">${errT(p.prom6 ? m.mae / p.prom6 : null)}</small></td><td class="n">${id === r.id ? '<span class="pill green">Se usa</span>' : `<button class="lk" data-usa="${id}">Usar</button>`}</td></tr>`; }).join('')}</tbody></table></div>${p.elige && p.elige !== p.mejor ? `<p style="margin-top:10px">Elegiste este m\u00e9todo a mano. <button class="lk" data-usa="${p.mejor}">Volver al recomendado</button></p>` : ''}
       <details style="margin-top:14px"><summary>Ver mes a mes, con todos los m\u00e9todos</summary><div class="simple"><table><thead><tr><th>Mes</th><th class="n">Vendido</th>${METODOS.map(m => `<th class="n">${m[1].replace(/ \(.*/, '').replace(' de 3 meses', '')}</th>`).join('')}</tr></thead><tbody>${Array.from({ length: 19 }, (_, k) => { const i = D + k; return `<tr><td style="white-space:nowrap">${i === N ? '<b>Pr\u00f3ximo mes</b>' : mesDe(i)}</td><td class="n">${i === N ? '' : num(p.serie[i])}</td>${METODOS.map(m => `<td class="n">${p.met[m[0]].p[i] === null ? '' : dec(p.met[m[0]].p[i])}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div></details>` : '');
     const s = id => p.met[id].p.slice(D, N + 1), L = r.f ? [[s(r.id), '#2563EB', nm(r.id)]] : []; if (r.f && ver !== r.id) L.push([s(ver), '#C2410C', nm(ver)]);
     lineas(19, i => { const [m, a] = mesDe(D + i).split(' '); return i === 0 || m === 'ene' ? `${m} ${a.slice(2)}` : m; }, L, p.serie.slice(D), [], 3, i => i === 18 ? mesDe(N) + ', pron\u00f3stico' : mesDe(D + i));

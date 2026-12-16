@@ -309,7 +309,7 @@
         }
         l.AddRange(DelTipo(hay));
         var inv = PronosticoTipos.Inventario(_m.Tipo);
-        if (inv) { l.Add(new() { Key = "punto_pedido", Label = "Punto de pedido", Type = GridColType.Number, Groupable = false, Value = f => f.F.Compra?.PuntoPedido, Text = f => ModeloFmt.Cant(f.F.Compra?.PuntoPedido) }); }
+        if (inv) { l.Add(new() { Key = "punto_pedido", Label = _m.Opciones.CadaDias > 0 ? "Hay que tener" : "Punto de pedido", Type = GridColType.Number, Groupable = false, Value = f => f.F.Compra?.PuntoPedido, Text = f => ModeloFmt.Cant(f.F.Compra?.PuntoPedido) }); }
         if (inv) { l.Add(new() { Key = "importancia", Label = "Importancia", Value = f => ModeloFmt.Importancia(_m.Tipo, f.F.Importancia), Cell = f => @<span class="abc" title="@(f.F.ImportanciaAMano ? "La puso una persona" : "Por el dinero que mueve")">@ModeloFmt.Importancia(_m.Tipo, f.F.Importancia)</span> }); }
         if (inv) { l.Add(new() { Key = "reserva", Label = "Reserva", Type = GridColType.Number, Summable = true, Groupable = false, DefaultHidden = true, Value = f => (decimal?)f.F.Compra?.Reserva, Text = f => ModeloFmt.Cant((decimal?)f.F.Compra?.Reserva) }); }
         if (inv) { l.Add(new() { Key = "dias_entrega", Label = "D\u00edas de entrega", Type = GridColType.Number, DefaultHidden = true, Value = f => (decimal)f.F.Entrega, Text = f => f.F.Entrega.ToString(PronosticoFmt.Co) + (f.F.EntregaGeneral ? " (general)" : "") }); }

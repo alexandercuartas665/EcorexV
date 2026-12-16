@@ -4,10 +4,19 @@ namespace Ecorex.Application.Pronosticos;
 /// <param name="AlMes">Lo que se vende al mes, segun el pronostico de los proximos 90 dias.</param>
 /// <param name="MientrasLlega">Lo que se venderia mientras llega el pedido.</param>
 /// <param name="Reserva">Lo que se guarda por si se vende mas de lo esperado.</param>
-/// <param name="PuntoPedido">Con esto o menos, ya hay que pedir.</param>
+/// <param name="PuntoPedido">Con menos que esto, ya hay que pedir. Si se compra cada tantos dias, es hasta donde hay que llegar.</param>
 /// <param name="Disponible">Lo que hay mas lo que viene en camino. Null si no se sabe.</param>
 /// <param name="Sugerida">Cuanto comprar. Null si no se sabe cuanto hay.</param>
-public sealed record Reposicion(double AlMes, double MientrasLlega, double Reserva, decimal PuntoPedido, decimal? Disponible, decimal? Sugerida);
+public sealed record Reposicion(double AlMes, double MientrasLlega, double Reserva, decimal PuntoPedido, decimal? Disponible, decimal? Sugerida)
+{
+    /// <summary>Lo que se venderia desde que llega este pedido hasta que llegue el siguiente. Cero si se compra cuando haga falta.</summary>
+    public double EntrePedidos { get; init; }
+    /// <summary>No se guarda: se compra cuando un cliente lo pide (ADR-0245).</summary>
+    public bool ContraPedido { get; init; }
+
+    /// <summary>Lo mismo, pero sin guardar: ni reserva, ni punto de pedido, ni compra sugerida.</summary>
+    public Reposicion AContraPedido() => this with { Reserva = 0, EntrePedidos = 0, PuntoPedido = 0, Sugerida = Disponible is null ? null : 0, ContraPedido = true };
+}
 
 /// <summary>De donde sale el dinero que mueve un articulo.</summary>
 public enum InventarioBase
@@ -83,12 +92,16 @@ public static class PronosticoInventario
     /// <param name="dias">Cuanto tarda en llegar un pedido.</param>
     /// <param name="nivel">De cada 100 veces, cuantas no se debe agotar. Ver <see cref="Niveles"/>.</param>
     /// <param name="errorMensual">Ver <see cref="ErrorMensual"/>.</param>
-    public static Reposicion Reponer(double[] p, DateOnly primerMes, DateOnly hoy, int dias, int nivel, double? errorMensual, decimal? disponible)
+    /// <param name="cada">Cada cuantos dias se compra (ADR-0245). Cero: cuando haga falta.</param>
+    public static Reposicion Reponer(double[] p, DateOnly primerMes, DateOnly hoy, int dias, int nivel, double? errorMensual, decimal? disponible, int cada = 0)
     {
         var alMes = Demanda(p, primerMes, hoy, 90) / 3;
         var mientras = Demanda(p, primerMes, hoy, dias);
-        var reserva = Niveles.GetValueOrDefault(nivel, Niveles[95]) * (errorMensual ?? alMes * ErrorSupuesto) * DeErrorADesviacion * Math.Sqrt(Math.Max(MinimoPlazo, dias / 30d));
-        var punto = Arriba(mientras + reserva);
+        // Si solo se compra cada tantos dias, lo de hoy tiene que durar hasta que llegue el pedido siguiente.
+        var entre = cada > 0 ? Demanda(p, primerMes, hoy, dias + cada) - mientras : 0;
+        var reserva = Niveles.GetValueOrDefault(nivel, Niveles[95]) * (errorMensual ?? alMes * ErrorSupuesto) * DeErrorADesviacion * Math.Sqrt(Math.Max(MinimoPlazo, (dias + cada) / 30d));
+        var punto = Arriba(mientras + entre + reserva);
+        if (cada > 0) { return new(alMes, mientras, reserva, punto, disponible, disponible is { } x ? Math.Max(0, Arriba(mientras + entre + reserva - (double)x)) : null) { EntrePedidos = entre }; }
         var sugerida = disponible is not { } d ? (decimal?)null : d >= punto ? 0 : Math.Max(0, Arriba(mientras + reserva + alMes - (double)d));
         return new(alMes, mientras, reserva, punto, disponible, sugerida);
     }
@@ -153,7 +166,8 @@ public static class PronosticoInventario
     /// <param name="antes">La historia hasta el dia de empezar.</param>
     /// <param name="real">Lo que de verdad se vendio despues.</param>
     /// <param name="p">Lo que el pronostico habia dicho de esos meses, sin verlos.</param>
-    public static PruebaMes[] Probar(double[] antes, double[] real, double[] p, DateOnly primerMes, int dias, int nivel)
+    /// <param name="cada">Cada cuantos dias se compra, en los dos modos. Cero: se mira cada semana.</param>
+    public static PruebaMes[] Probar(double[] antes, double[] real, double[] p, DateOnly primerMes, int dias, int nivel, int cada = 0)
     {
         var meses = Enumerable.Repeat(PruebaMes.Cero, real.Length).ToArray();
         var inicio = antes.TakeLast(6).DefaultIfEmpty(0).Average() * 1.2; // los dos empiezan con lo mismo
@@ -171,11 +185,11 @@ public static class PronosticoInventario
                 for (var d = 0; d < delMes; d++, dia++)
                 {
                     while (vienen.TryPeek(out var v) && v.Dia <= dia) { hay += vienen.Dequeue().Cuanto; }
-                    if (dia % 7 == 0)
+                    if (dia % (cada > 0 ? cada : 7) == 0)
                     {
                         var tiene = hay + vienen.Sum(v => v.Cuanto);
                         var anterior = i > 0 ? real[i - 1] : antes.LastOrDefault();
-                        var pide = conPron ? (double)Reponer(p, primerMes, mes.AddDays(d), dias, nivel, error, (decimal)Math.Min(tiene, 1e15)).Sugerida!.Value : tiene < anterior / 30 * dias ? anterior : 0;
+                        var pide = conPron ? (double)Reponer(p, primerMes, mes.AddDays(d), dias, nivel, error, (decimal)Math.Min(tiene, 1e15), cada).Sugerida!.Value : tiene < anterior / 30 * (dias + cada) ? anterior : 0;
                         if (pide > 0) { vienen.Enqueue((dia + dias, pide)); }
                     }
                     var quieren = real[i] / delMes;

@@ -346,6 +346,8 @@ html.dark .pr { --m-mm: #338ced; --m-ses: #e76624; --m-holt: #00a888; --m-hw: #d
 .pr .gtile.no:hover { transform: none; box-shadow: none; }
 .pr .wz { flex: 1; min-height: 0; overflow: hidden; grid-template-rows: minmax(0, 1fr); }
 .pr .wz-main { max-height: none; }
+/* Mantenimientos lo pasa a una columna desde 1100px; aqui la version angosta empieza en 900px. */
+@media (min-width: 901px) { .pr .wz { grid-template-columns: 250px minmax(0, 1fr); } }
 .pr input[type=range] { width: 100%; accent-color: var(--ink); }
 .pr .reg .mt-in { width: 74px; display: inline-block; margin: 0 4px; }
 .pr .switch { position: relative; display: inline-block; width: 38px; height: 22px; cursor: pointer; flex: none; }

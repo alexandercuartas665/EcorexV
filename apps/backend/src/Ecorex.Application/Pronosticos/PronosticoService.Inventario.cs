@@ -14,11 +14,17 @@ public sealed partial class PronosticoService
     private const int TopeEnvios = 100;
     private const int TopeCalor = 10;
 
-    public async Task<PronosticoRespuesta> ImportanciaAsync(Guid modeloId, int nivelA, int nivelB, int nivelC, IReadOnlyDictionary<string, string?> importancias, CancellationToken ct = default)
+    public async Task<PronosticoRespuesta> ImportanciaAsync(Guid modeloId, int nivelA, int nivelB, int nivelC, IReadOnlyDictionary<string, string?> importancias, string? contraPedido = null, CancellationToken ct = default)
     {
         if (new[] { nivelA, nivelB, nivelC }.Any(n => !PronosticoInventario.Niveles.ContainsKey(n))) { return PronosticoRespuesta.Mal($"Elige uno de estos porcentajes: {string.Join(", ", PronosticoInventario.Niveles.Keys)}."); }
         if (importancias.Values.Any(v => v is not (null or "A" or "B" or "C"))) { return PronosticoRespuesta.Mal("La importancia es A, B o C."); }
         if (await db.PronosticoModelos.FirstOrDefaultAsync(x => x.Id == modeloId, ct) is not { } m) { return PronosticoRespuesta.Mal("Ese modelo ya no existe."); }
+        if (contraPedido is not null)
+        {
+            var o = PronosticoOpciones.De(m.Tipo, m.OpcionesJson) with { ContraPedido = contraPedido };
+            if (o.Validar(m.Tipo) is { } malo) { return PronosticoRespuesta.Mal(malo); }
+            m.OpcionesJson = o.Json();
+        }
         (m.NivelA, m.NivelB, m.NivelC) = (nivelA, nivelB, nivelC);
         var articulos = importancias.Keys.ToList();
         var hay = await db.PronosticoArticulos.Where(x => x.ModeloId == modeloId && articulos.Contains(x.Articulo)).ToDictionaryAsync(x => x.Articulo, ct);
@@ -41,7 +47,7 @@ public sealed partial class PronosticoService
         if (e.Meta is < 0 or > 1_000_000_000_000m) { return PronosticoRespuesta.Mal("Ese valor no es v\u00e1lido."); }
         if (e.Empaque is <= 0 or > 1_000_000m) { return PronosticoRespuesta.Mal("Las unidades del empaque van de 1 en adelante."); }
         if (!await db.PronosticoModelos.AnyAsync(m => m.Id == modeloId && db.PronosticoResultados.Any(r => r.CorridaId == m.CorridaVigenteId && r.Articulo == articulo), ct)) { return PronosticoRespuesta.Mal("Ese art\u00edculo todav\u00eda no se ha calculado."); }
-        Poner(await db.PronosticoArticulos.FirstOrDefaultAsync(x => x.ModeloId == modeloId && x.Articulo == articulo, ct), modeloId, articulo, x => (x.DiasEntrega, x.Costo, x.Proveedor, x.Meta, x.Empaque) = (e.Entrega, e.Costo, proveedor, e.Meta, e.Empaque));
+        Poner(await db.PronosticoArticulos.FirstOrDefaultAsync(x => x.ModeloId == modeloId && x.Articulo == articulo, ct), modeloId, articulo, x => (x.DiasEntrega, x.Costo, x.Proveedor, x.Meta, x.Empaque, x.ContraPedido) = (e.Entrega, e.Costo, proveedor, e.Meta, e.Empaque, e.ContraPedido));
         await db.SaveChangesAsync(ct);
         await RecontarAsync(modeloId, ct);
         return PronosticoRespuesta.Bien(modeloId);
@@ -65,7 +71,7 @@ public sealed partial class PronosticoService
         var nuevo = x is null;
         x ??= new PronosticoArticulo { TenantId = Tenant(), ModeloId = modeloId, Articulo = articulo };
         cambio(x);
-        var vacio = x is { Importancia: null, DiasEntrega: null, Costo: null, Proveedor: null, Meta: null, Empaque: null };
+        var vacio = x is { Importancia: null, DiasEntrega: null, Costo: null, Proveedor: null, Meta: null, Empaque: null, ContraPedido: null };
         if (nuevo && !vacio) { db.PronosticoArticulos.Add(x); }
         else if (!nuevo && vacio) { db.PronosticoArticulos.Remove(x); }
     }
@@ -220,14 +226,15 @@ public sealed partial class PronosticoService
         var (filas, dinero) = await FilasAsync(db, existencias, m, vigente, Hoy(reloj, await ZonaAsync(db, m.TenantId, ct)), ct);
         var porArticulo = filas.ToDictionary(f => f.Articulo);
         var primero = r.Hasta.AddMonths(1 - m.Oculto);
+        var cada = PronosticoOpciones.De(m.Tipo, m.OpcionesJson).CadaDias;
         PruebaMes[]? total = null;
         var cuantos = 0;
         foreach (var x in ciegas)
         {
-            if (Escondidos(x.SerieJson, x.CiegasJson) is not { } e || porArticulo.GetValueOrDefault(x.Articulo) is not { } f) { continue; }
+            if (Escondidos(x.SerieJson, x.CiegasJson) is not { } e || porArticulo.GetValueOrDefault(x.Articulo) is not { } f || f.Compra is { ContraPedido: true }) { continue; } // lo que no se guarda no se puede agotar
             if (total is not null && total.Length != Math.Min(12, e.Real.Length)) { continue; } // el modelo cambio y aun no se ha recalculado
             primero = r.Hasta.AddMonths(1 - e.Real.Length);
-            var uno = PronosticoInventario.Probar(e.Antes, e.Real[..Math.Min(12, e.Real.Length)], e.Dijo, primero, f.Entrega, f.Nivel);
+            var uno = PronosticoInventario.Probar(e.Antes, e.Real[..Math.Min(12, e.Real.Length)], e.Dijo, primero, f.Entrega, f.Nivel, cada);
             var vale = dinero == InventarioBase.Costo ? (double)(f.Costo ?? 0) : 1;
             for (var i = 0; i < uno.Length; i++) { uno[i] = uno[i] with { BodegaAntes = uno[i].BodegaAntes * vale, BodegaPron = uno[i].BodegaPron * vale }; }
             total = total is null ? uno : [.. total.Zip(uno, (a, b) => a + b)];

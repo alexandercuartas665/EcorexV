@@ -60,10 +60,10 @@ public sealed partial class PronosticoService(IApplicationDbContext db, ITenantC
             m = new PronosticoModelo { TenantId = Tenant() };
             db.PronosticoModelos.Add(m);
         }
-        // El modo del propio y los escenarios se cambian en sus pestanas: el asistente no los toca.
+        // El modo del propio, los escenarios y lo que va contra pedido se cambian en sus pantallas: el asistente no los toca.
         var antes = e.Id is null ? null : PronosticoOpciones.De(m.Tipo, m.OpcionesJson);
         m.Tipo = e.Tipo;
-        m.OpcionesJson = (antes is null ? e.Opciones : e.Opciones with { Propio = antes.Propio, Escenarios = antes.Escenarios }).Json();
+        m.OpcionesJson = (antes is null ? e.Opciones : e.Opciones with { Propio = antes.Propio, Escenarios = antes.Escenarios, ContraPedido = antes.ContraPedido }).Json();
         m.Nombre = nombre;
         m.HistoricoId = h;
         // Presupuesto, redes y produccion no se comparan con existencias.
@@ -264,7 +264,8 @@ public sealed partial class PronosticoService(IApplicationDbContext db, ITenantC
             var clase = mano?.Importancia ?? clases[r.Articulo];
             var nivel = clase switch { "A" => m.NivelA, "B" => m.NivelB, _ => m.NivelC };
             var entrega = mano?.DiasEntrega ?? r.DiasEntrega;
-            var compra = p.Length == 0 ? null : PronosticoInventario.Reponer(p, primerMes, hoy, (entrega ?? m.DiasEntrega) + (q?.Dias ?? 0), nivel, PronosticoInventario.ErrorMensual(r.Error, serie, m.Oculto), disponible);
+            var compra = p.Length == 0 ? null : PronosticoInventario.Reponer(p, primerMes, hoy, (entrega ?? m.DiasEntrega) + (q?.Dias ?? 0), nivel, PronosticoInventario.ErrorMensual(r.Error, serie, m.Oculto), disponible, o.CadaDias);
+            if (compra is not null && (mano?.ContraPedido ?? o.ContraPedido.Contains(clase, StringComparison.Ordinal))) { compra = compra.AContraPedido(); }
             var quieto = m.Tipo == PronosticoTipo.Ferreteria && PronosticoOtros.Quieto(e?.Hay, r.UltimaVenta, hoy, o);
             if (compra is not null && m.Tipo == PronosticoTipo.Ferreteria) { compra = compra with { Sugerida = quieto ? 0 : PronosticoOtros.Redondear(compra.Sugerida, mano?.Empaque) }; }
             var estado = PronosticoSemaforo.De(hay is not null, compra, alcanza, m.ComprarYaDias is not null, m.PedirProntoDias is not null, m.SobraDias);
@@ -273,7 +274,7 @@ public sealed partial class PronosticoService(IApplicationDbContext db, ITenantC
         // Ropa: si la referencia completa alcanza, lo que falla es el reparto de tallas.
         var referencias = m.Tipo != PronosticoTipo.Ropa ? null
             : pasos.GroupBy(x => PronosticoOtros.Referencia(x.r.Articulo, o.Separador), StringComparer.OrdinalIgnoreCase)
-                .ToDictionary(g => g.Key, g => g.Sum(x => x.disponible ?? 0) >= (decimal)g.Sum(x => x.compra?.MientrasLlega ?? 0), StringComparer.OrdinalIgnoreCase);
+                .ToDictionary(g => g.Key, g => g.Where(x => x.compra is not { ContraPedido: true }).Sum(x => x.disponible ?? 0) >= (decimal)g.Where(x => x.compra is not { ContraPedido: true }).Sum(x => x.compra?.MientrasLlega ?? 0), StringComparer.OrdinalIgnoreCase);
 
         var filas = pasos.Select(x =>
         {
@@ -325,7 +326,7 @@ public sealed partial class PronosticoService(IApplicationDbContext db, ITenantC
                 EntregaGeneral = entrega is null,
                 Proveedor = mano?.Proveedor ?? r.Proveedor,
                 Costo = Costo(r.Articulo, r.Costo),
-                Corregido = new(mano?.DiasEntrega, mano?.Costo, mano?.Proveedor, mano?.Meta, mano?.Empaque),
+                Corregido = new(mano?.DiasEntrega, mano?.Costo, mano?.Proveedor, mano?.Meta, mano?.Empaque) { ContraPedido = mano?.ContraPedido },
                 Meta = meta,
                 Empaque = mano?.Empaque,
                 Diferencia = diferencia,

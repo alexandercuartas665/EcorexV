@@ -160,7 +160,7 @@
                         {
                             @Regla("Faltan tallas", "amber", @<text>El total alcanza, pero se agota al menos una talla. La talla va despu&eacute;s de <input class="mt-in" style="width:52px;" maxlength="3" value="@_o.Separador" aria-label="Separador de la talla" @onchange="@(e => _m.Opciones = _o with { Separador = e.Value?.ToString() ?? "" })" /> en el c&oacute;digo</text>, true, null)
                         }
-                        @Regla("Pedir pronto", "amber", @<text>@(_m.Tipo == PronosticoTipo.Medicamentos ? "Lo que sirve" : "Lo disponible") est&aacute; por debajo del punto de pedido</text>, _m.PedirPronto, v => _m.PedirPronto = v)
+                        @Regla("Pedir pronto", "amber", @<text>@(_m.Tipo == PronosticoTipo.Medicamentos ? "Lo que sirve" : "Lo disponible") @(_o.CadaDias > 0 ? "no alcanza hasta que llegue el pedido siguiente" : "est\u00e1 por debajo del punto de pedido")</text>, _m.PedirPronto, v => _m.PedirPronto = v)
                         @if (_m.Tipo == PronosticoTipo.Ropa)
                         {
                             @Regla("Rebajar", "violet", @<text>Hay para m&aacute;s de @Dias(_o.RebajarDias, v => _m.Opciones = _o with { RebajarDias = v }) d&iacute;as y puede pasar la temporada</text>, true, null)
@@ -180,6 +180,15 @@
                     }
                     @if (PronosticoTipos.Inventario(_m.Tipo))
                     {
+                    <div class="reg">
+                        <b>Compras</b>
+                        <span>Se compra
+                            <select class="mt-in" style="width:auto;" aria-label="@("Cada cu\u00e1nto se compra")" value="@_o.CadaDias" @onchange="@(e => _m.Opciones = _o with { CadaDias = int.Parse(e.Value!.ToString()!) })">
+                                <option value="0">cuando haga falta</option>
+                                @foreach (var d in new[] { 7, 15, 30, _o.CadaDias }.Where(d => d > 0).Distinct().Order()) { <option value="@d">@ModeloFmt.CadaCuanto(d)</option> }
+                            </select>
+                            @(_o.CadaDias > 0 ? "y cada pedido alcanza hasta que llegue el siguiente" : "y cada pedido cubre un mes m\u00e1s")</span>
+                    </div>
                     <div class="reg">
                         <b>Entrega</b>
                         <span>Un pedido tarda en llegar @Dias(_m.DiasEntrega, v => _m.DiasEntrega = v) d&iacute;as, si no se sabe el de cada @ModeloFmt.Fila(_m.Tipo).Uno</span>

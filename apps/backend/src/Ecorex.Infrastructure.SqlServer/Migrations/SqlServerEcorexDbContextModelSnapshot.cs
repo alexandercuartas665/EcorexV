@@ -16991,6 +16991,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("nvarchar(120)")
                         .HasColumnName("articulo");
 
+                    b.Property<bool?>("ContraPedido")
+                        .HasColumnType("bit")
+                        .HasColumnName("contra_pedido");
+
                     b.Property<decimal?>("Costo")
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)")

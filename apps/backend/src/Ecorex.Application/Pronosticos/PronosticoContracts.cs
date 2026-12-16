@@ -208,7 +208,11 @@ public sealed record PronosticoTabla(IReadOnlyList<PronosticoFila> Filas, IReadO
 }
 
 /// <summary>Lo que una persona corrige de un articulo. Null: lo que digan los datos.</summary>
-public sealed record PronosticoArticuloEdit(int? Entrega = null, decimal? Costo = null, string? Proveedor = null, decimal? Meta = null, decimal? Empaque = null);
+public sealed record PronosticoArticuloEdit(int? Entrega = null, decimal? Costo = null, string? Proveedor = null, decimal? Meta = null, decimal? Empaque = null)
+{
+    /// <summary>Comprarlo solo contra pedido (true) o tenerlo siempre (false), sin importar lo que diga su importancia.</summary>
+    public bool? ContraPedido { get; init; }
+}
 
 /// <summary>Lo que una persona aprueba comprar.</summary>
 public sealed record PronosticoCompra(string Articulo, decimal Cantidad);
@@ -257,6 +261,8 @@ public static class PronosticoSemaforo
     public static readonly Estado PedirPronto = new("Pedir pronto", "amber", 1, true);
     public static readonly Estado Bien = new("Bien", "green", 2, false);
     public static readonly Estado Sobra = new("Sobra", "blue", 3, false);
+    /// <summary>No se guarda: se compra cuando un cliente lo pide (ADR-0245).</summary>
+    public static readonly Estado ContraPedido = new("Contra pedido", "slate", 4, false);
     public static readonly Estado SinExistencias = new("Sin existencias", "slate", 4, false);
     public static readonly Estado SinPronostico = new("Sin pron\u00f3stico", "slate", 5, true);
     /// <summary>El modelo no compara con existencias: solo dice que ya hay pronostico.</summary>
@@ -288,6 +294,7 @@ public static class PronosticoSemaforo
     public static Estado De(bool conExistencias, Reposicion? r, double? alcanza, bool comprarYa, bool pedirPronto, int? sobra)
         => r is null ? SinPronostico
             : !conExistencias ? Listo
+            : r.ContraPedido ? ContraPedido
             : r.Disponible is not { } hay ? SinExistencias
             : comprarYa && (double)hay < r.MientrasLlega ? ComprarYa
             : pedirPronto && hay < r.PuntoPedido ? PedirPronto
@@ -442,7 +449,8 @@ public interface IPronosticoService
 
     /// <summary>Cuanta reserva guardar segun la importancia, y que tan importantes son algunos articulos.</summary>
     /// <param name="importancias">Articulo y su importancia (A, B, C). Null: la que le toque por el dinero que mueve.</param>
-    Task<PronosticoRespuesta> ImportanciaAsync(Guid modeloId, int nivelA, int nivelB, int nivelC, IReadOnlyDictionary<string, string?> importancias, CancellationToken ct = default);
+    /// <param name="contraPedido">Las importancias que se compran contra pedido, por ejemplo "C". Null: como estaba.</param>
+    Task<PronosticoRespuesta> ImportanciaAsync(Guid modeloId, int nivelA, int nivelB, int nivelC, IReadOnlyDictionary<string, string?> importancias, string? contraPedido = null, CancellationToken ct = default);
     /// <summary>Corrige los dias de entrega, el costo y el proveedor de un articulo.</summary>
     Task<PronosticoRespuesta> CorregirAsync(Guid modeloId, string articulo, PronosticoArticuloEdit datos, CancellationToken ct = default);
     /// <summary>Crea las necesidades en Requerimientos y Compras. Todas o ninguna.</summary>

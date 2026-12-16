@@ -36,7 +36,7 @@
                     {
                     <div class="meter"><div class="l">Pr&oacute;xima venta</div><div class="v">@(_prox is null ? "Sin dato" : _prox.CasiDiario ? "Hoy o ma\u00f1ana" : $"En {Dias(_prox.Cada)}")</div></div>
                     <div class="meter"><div class="l">Alcanza para</div><div class="v">@(_alcanza is null ? "Sin dato" : ModeloFmt.Alcanza(_alcanza))</div></div>
-                    <div class="meter"><div class="l">Punto de pedido</div><div class="v">@(_v is null ? "Sin dato" : ModeloFmt.Cant(_v.PuntoPedido))@if (_v is not null) { <small>und</small> }</div></div>
+                    <div class="meter"><div class="l">@(Cada > 0 ? "Hay que tener" : "Punto de pedido")</div><div class="v">@(_v is null ? "Sin dato" : _v.ContraPedido ? "No se guarda" : ModeloFmt.Cant(_v.PuntoPedido))@if (_v is { ContraPedido: false }) { <small>und</small> }</div></div>
                     <div class="meter"><div class="l">Compra sugerida</div><div class="v">@(_v?.Sugerida is { } su ? ModeloFmt.Cant(su) : "Sin dato")@if (_v?.Sugerida is not null) { <small>und</small> }</div></div>
                     }
                     <div class="meter wide">
@@ -155,7 +155,7 @@
     private ProximaVenta? _prox;
 
     // Lo que se corrige a mano
-    private string _entrega = "", _costo = "", _proveedor = "", _importancia = "", _meta = "", _empaque = "";
+    private string _entrega = "", _costo = "", _proveedor = "", _importancia = "", _meta = "", _empaque = "", _contra = "";
 
     private ModeloFmt.TipoInfo Tipo => ModeloFmt.Tipo(Modelo.Tipo);
     /// <summary>Compara con existencias y sugiere compras.</summary>
@@ -163,6 +163,8 @@
     private static string Cap(string t) => t.Length == 0 ? t : char.ToUpperInvariant(t[0]) + t[1..];
 
     private Guid ModeloId => Modelo.Id;
+    /// <summary>Cada cuantos dias se compra. Cero: cuando haga falta.</summary>
+    private int Cada => Tabla.Opciones.CadaDias;
     private bool Jugando => _cambio != 0 || DiasX != Fila.Entrega;
     private int DiasX => _dias ?? Fila.Entrega;
     private double? Acierto => Fila.Error is { } e ? Math.Max(0, 100 - e) : null;
@@ -198,6 +200,7 @@
     {
         (_entrega, _costo) = (Fila.Corregido.Entrega?.ToString(CultureInfo.InvariantCulture) ?? "", Fila.Corregido.Costo?.ToString("0.##", CultureInfo.InvariantCulture) ?? "");
         (_proveedor, _importancia) = (Fila.Corregido.Proveedor ?? "", Fila.ImportanciaAMano ? Fila.Importancia : "");
+        _contra = Fila.Corregido.ContraPedido switch { true => "1", false => "0", _ => "" };
         (_meta, _empaque) = (Fila.Corregido.Meta?.ToString("0.##", CultureInfo.InvariantCulture) ?? "", Fila.Corregido.Empaque?.ToString("0.##", CultureInfo.InvariantCulture) ?? "");
     }
 
@@ -212,7 +215,8 @@
         (_v, _alcanza, _estado) = (Fila.Compra, Fila.Alcanza, Fila.Estado);
         if (!Jugando || Fila.Compra is not { } real) { return; }
         var p = Fila.Pronostico.Select(x => x * (1 + _cambio / 100d)).ToArray();
-        _v = PronosticoInventario.Reponer(p, Fila.PrimerMes, Tabla.Hoy, DiasX, Fila.Nivel, PronosticoInventario.ErrorMensual(Fila.Error, Fila.Serie, Modelo.Oculto), real.Disponible);
+        _v = PronosticoInventario.Reponer(p, Fila.PrimerMes, Tabla.Hoy, DiasX, Fila.Nivel, PronosticoInventario.ErrorMensual(Fila.Error, Fila.Serie, Modelo.Oculto), real.Disponible, Cada);
+        if (real.ContraPedido) { _v = _v.AContraPedido(); }
         _alcanza = PronosticoSemaforo.Alcanza(real.Disponible, p, Fila.PrimerMes, Tabla.Hoy);
         _estado = PronosticoSemaforo.De(Modelo.ExistenciaId is not null, _v, _alcanza, Modelo.ComprarYa, Modelo.PedirPronto, Modelo.SobraDias);
     }
@@ -233,7 +237,7 @@
         if (Numero(_meta, "El valor va en n\u00fameros.") is not { Ok: true } meta || Numero(_empaque, "Las unidades del empaque van en n\u00fameros.") is not { Ok: true } empaque) { return; }
         await HacerAsync(async s =>
         {
-            var r = await s.CorregirAsync(ModeloId, Fila.Articulo, new(entrega, costo, _proveedor, meta.Valor, empaque.Valor));
+            var r = await s.CorregirAsync(ModeloId, Fila.Articulo, new(entrega, costo, _proveedor, meta.Valor, empaque.Valor) { ContraPedido = _contra.Length == 0 ? null : _contra == "1" });
             return !r.Ok || importancia == (Fila.ImportanciaAMano ? Fila.Importancia : null) ? r
                 : await s.ImportanciaAsync(ModeloId, Tabla.NivelA, Tabla.NivelB, Tabla.NivelC, new Dictionary<string, string?> { [Fila.Articulo] = importancia });
         });
@@ -269,11 +273,11 @@
     {
         <div>
             <div class="pasos">
-                @{ var n = 0; }
-                @foreach (var (titulo, nota, valor) in Pasos())
+                @{ var (n, pasos) = (0, Pasos().ToList()); }
+                @foreach (var (titulo, nota, valor) in pasos)
                 {
                     n++;
-                    <div class="paso @(n == 6 ? "fin" : "")" style="animation-delay:@(n * 70)ms"><span class="pn">@n</span><div><div class="pl">@titulo</div><div class="ps">@nota</div></div><b>@valor</b></div>
+                    <div class="paso @(n == pasos.Count ? "fin" : "")" style="animation-delay:@(n * 70)ms"><span class="pn">@n</span><div><div class="pl">@titulo</div><div class="ps">@nota</div></div><b>@valor</b></div>
                 }
             </div>
             <div class="pie-g"><span class="mt-pill ej">Regla de ejemplo</span> Cu&#xe1;nta reserva guardar se cambia en "Importancia".</div>
@@ -292,6 +296,13 @@
                         <select class="mt-in" @bind="_importancia">
                             <option value="">@(Fila.ImportanciaAMano ? "La que le toque" : $"La que le toca: {Fila.Importancia}")</option>
                             @foreach (var k in new[] { "A", "B", "C" }) { <option value="@k">@ModeloFmt.Importancia(Modelo.Tipo, k)</option> }
+                        </select>
+                    </div>
+                    <div class="fld w3"><label>C&#xf3;mo se compra</label>
+                        <select class="mt-in" @bind="_contra">
+                            <option value="">@(Tabla.Opciones.ContraPedido.Contains(Fila.Importancia, StringComparison.Ordinal) ? "Como su importancia: contra pedido" : "Como su importancia: se tiene siempre")</option>
+                            <option value="0">Se tiene siempre</option>
+                            <option value="1">Contra pedido: no se guarda</option>
                         </select>
                     </div>
                 </div>
@@ -369,11 +380,19 @@
         if (_v is not { } v) { yield break; }
         static string Und(double x) => $"{ModeloFmt.Cant((decimal)Math.Round(x, 1))} und";
         yield return ("Se vende al mes", ModeloFmt.Corto(Fila.Metodo), Und(v.AlMes));
+        if (v.ContraPedido)
+        {
+            yield return ("C\u00f3mo se compra", Fila.Corregido.ContraPedido is true ? "Alguien lo dej\u00f3 as\u00ed en este art\u00edculo" : $"As\u00ed se compran los de importancia {Fila.Importancia}", "Contra pedido");
+            yield return ("Hay disponible", v.Disponible is null ? "Falta saber cu\u00e1nto hay" : "Lo que qued\u00f3 guardado", v.Disponible is { } q ? $"{ModeloFmt.Cant(q)} und" : "Sin dato");
+            yield return ("Compra sugerida", "Se compra cuando un cliente lo pida", "0 und");
+            yield break;
+        }
         yield return ("Se vender\u00eda mientras llega el pedido", $"{Dias(DiasX)} de entrega" + (Fila.EntregaGeneral && _dias is null ? ", el general del modelo" : ""), Und(v.MientrasLlega));
+        if (Cada > 0) { yield return ("Se vender\u00eda hasta que llegue el pedido siguiente", $"Se compra {ModeloFmt.CadaCuanto(Cada)}", Und(v.EntrePedidos)); }
         yield return ("Reserva por si se vende m\u00e1s", $"Importancia {Fila.Importancia}: {Fila.Nivel}% de las veces sin agotarse", Und(v.Reserva));
-        yield return ("Punto de pedido", "Lo anterior, sumado y redondeado", $"{ModeloFmt.Cant(v.PuntoPedido)} und");
+        yield return (Cada > 0 ? "Hay que tener" : "Punto de pedido", "Lo anterior, sumado y redondeado", $"{ModeloFmt.Cant(v.PuntoPedido)} und");
         yield return ("Hay disponible", v.Disponible is null ? "Falta saber cu\u00e1nto hay" : Fila.EnCamino is > 0 ? $"{ModeloFmt.Cant(Fila.Existencias)} en bodega y {ModeloFmt.Cant(Fila.EnCamino)} en camino" : "Todo en bodega", v.Disponible is { } d ? $"{ModeloFmt.Cant(d)} und" : "Sin dato");
-        yield return ("Compra sugerida", v.Sugerida switch { null => "Se calcula al saber cu\u00e1nto hay", 0 => "Lo disponible supera el punto de pedido", _ => "Para llegar al punto de pedido y cubrir un mes m\u00e1s" }, v.Sugerida is { } s ? $"{ModeloFmt.Cant(s)} und" : "Sin dato");
+        yield return ("Compra sugerida", v.Sugerida switch { null => "Se calcula al saber cu\u00e1nto hay", 0 => Cada > 0 ? "Lo disponible alcanza hasta el pedido siguiente" : "Lo disponible supera el punto de pedido", _ when Cada > 0 => "Lo que falta para llegar a lo que hay que tener", _ => "Para llegar al punto de pedido y cubrir un mes m\u00e1s" }, v.Sugerida is { } s ? $"{ModeloFmt.Cant(s)} und" : "Sin dato");
     }
 
     // ---- Historia ----

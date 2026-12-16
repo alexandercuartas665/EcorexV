@@ -71,6 +71,9 @@ public static class ModeloFmt
         { } x => x.ToString()
     };
 
+    /// <summary>Cada cuanto se compra, en palabras.</summary>
+    public static string CadaCuanto(int dias) => dias switch { 0 => "cuando haga falta", 1 => "todos los d\u00edas", 7 => "cada semana", 30 => "cada mes", _ => $"cada {dias} d\u00edas" };
+
     public static string Error(double? e) => e is { } v ? v.ToString(v > 999 ? "'m\u00e1s de 999'" : "0", PronosticoFmt.Co) + "%" : "";
 
     public static string Alcanza(double? d) => d switch

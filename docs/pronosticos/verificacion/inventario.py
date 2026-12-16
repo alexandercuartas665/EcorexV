@@ -24,16 +24,20 @@ def demanda(p, primer, hoy, dias):
     return sum(dia(p, primer, hoy + timedelta(k)) for k in range(dias))
 
 
-def reponer(p, primer, hoy, dias, nivel, error, disp):
+def reponer(p, primer, hoy, dias, nivel, error, disp, cada=0):
     mes = demanda(p, primer, hoy, 90) / 3
     mientras = demanda(p, primer, hoy, dias)
-    reserva = Z[nivel] * (0.2 * mes if error is None else error) * 1.25 * math.sqrt(max(0.3, dias / 30))
+    reserva = Z[nivel] * (0.2 * mes if error is None else error) * 1.25 * math.sqrt(max(0.3, (dias + cada) / 30))
+    if cada > 0:  # ADR-0245: lo de hoy dura hasta que llegue el pedido siguiente
+        todo = demanda(p, primer, hoy, dias + cada)
+        punto = math.ceil(todo + reserva - 1e-6)
+        return mes, mientras, reserva, punto, None if disp is None else max(0, math.ceil(todo + reserva - disp - 1e-6))
     punto = math.ceil(mientras + reserva - 1e-6)
     sug = None if disp is None else 0 if disp >= punto else max(0, math.ceil(mientras + reserva + mes - disp - 1e-6))
     return mes, mientras, reserva, punto, sug
 
 
-def probar(antes, real, p, primer, dias, nivel):
+def probar(antes, real, p, primer, dias, nivel, cada=0):
     """Los dos modos de comprar, dia por dia. Devuelve por mes: vendido, dias sin, perdido y bodega promedio de cada modo."""
     y = antes[-12 - 3:]
     errores = [abs(antes[t] - sum(antes[t - 3:t]) / 3) for t in range(max(3, len(antes) - 12), len(antes))]
@@ -51,13 +55,13 @@ def probar(antes, real, p, primer, dias, nivel):
                 break
             largo = calendar.monthrange(d.year, d.month)[1]
             hay += llegan.pop(n, 0)
-            if n % 7 == 0:
+            if n % (cada or 7) == 0:
                 tiene = hay + sum(llegan.values())
                 if modo == "antes":
                     anterior = antes[-1] if i == 0 else real[i - 1]
-                    pide = anterior if tiene < anterior / 30 * dias else 0
+                    pide = anterior if tiene < anterior / 30 * (dias + cada) else 0
                 else:
-                    pide = reponer(p, primer, d, dias, nivel, error, tiene)[4]
+                    pide = reponer(p, primer, d, dias, nivel, error, tiene, cada)[4]
                 if pide > 0:
                     llegan[n + dias] = pide
             quieren = real[i] / largo
@@ -76,9 +80,13 @@ if __name__ == "__main__":
     for caso in [(15, 95, 40, 200), (45, 98, None, 500), (15, 90, 10, 400), (400, 80, 25, None), (3, 99, 60, -20)]:
         dias, nivel, error, disp = caso
         print(caso, ["%.4f" % x if isinstance(x, float) else x for x in reponer(P, PRIMER, HOY, dias, nivel, error, disp)])
+    for caso in [(7, 98, 40, 60, 15), (7, 90, None, 500, 15), (15, 95, 40, 200, 30), (15, 95, 40, None, 7)]:
+        dias, nivel, error, disp, cada = caso
+        print("cada", cada, caso[:4], ["%.4f" % x if isinstance(x, float) else x for x in reponer(P, PRIMER, HOY, dias, nivel, error, disp, cada)])
     antes = [100 + 10 * ((i * 7) % 5) + 30 * (i % 12 in (10, 11)) for i in range(36)]
     real = [140, 90, 160, 80, 200, 120, 60, 150, 170, 110, 260, 280]
     p = [135, 100, 150, 100, 170, 120, 90, 140, 150, 120, 220, 240]
-    r = probar(antes, real, p, date(2025, 12, 1), 20, 95)
-    for modo, meses in r.items():
-        print(modo, "dias", sum(m[0] for m in meses), "perdido %.4f" % sum(m[1] for m in meses), "bodega %.4f" % (sum(m[2] for m in meses) / 12), [m[0] for m in meses])
+    for cada in (0, 15):
+      r = probar(antes, real, p, date(2025, 12, 1), 20, 95, cada)
+      for modo, meses in r.items():
+        print(cada, modo, "dias", sum(m[0] for m in meses), "perdido %.4f" % sum(m[1] for m in meses), "bodega %.4f" % (sum(m[2] for m in meses) / 12), [m[0] for m in meses])

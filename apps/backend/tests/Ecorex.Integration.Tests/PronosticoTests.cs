@@ -277,6 +277,28 @@ public sealed class PronosticoTests_Postgres(PostgresTenantIsolationFixture fixt
         Assert.True((await EnAsync(tenant, s => s.ImportanciaAsync(id, 99, 90, 80, new Dictionary<string, string?> { ["C"] = null }))).Ok);
         Assert.Equal(("C", 80), (await FilaAsync("C")) is var f2 ? (f2.Importancia, f2.Nivel) : default);
 
+        // ADR-0245: comprar cada 15 dias, y contra pedido por importancia o en un solo articulo.
+        var m45 = (await EnAsync(tenant, s => s.ObtenerAsync(id)))!.Editar();
+        m45.Opciones = m45.Opciones with { CadaDias = 15 };
+        Assert.True((await EnAsync(tenant, s => s.GuardarAsync(m45))).Ok);
+        a = await FilaAsync("A");
+        // 25 de entrega y 15 hasta el siguiente: 21 de diciembre y 19 de enero, sin reserva.
+        Assert.Equal((388m, 238m), (a.Compra!.PuntoPedido, a.Compra.Sugerida));
+        Assert.False((await EnAsync(tenant, s => s.ImportanciaAsync(id, 99, 90, 80, new Dictionary<string, string?>(), "X"))).Ok);
+        Assert.True((await EnAsync(tenant, s => s.ImportanciaAsync(id, 99, 90, 80, new Dictionary<string, string?>(), "AC"))).Ok);
+        Assert.True((await EnAsync(tenant, s => s.GuardarAsync(m45))).Ok); // el asistente no lo toca
+        a = await FilaAsync("A");
+        Assert.Equal((true, 0m, "Contra pedido"), (a.Compra!.ContraPedido, a.Compra.Sugerida, a.Estado.Texto));
+        Assert.False((await FilaAsync("B")).Compra!.ContraPedido);
+        Assert.True((await EnAsync(tenant, s => s.CorregirAsync(id, "A", new() { ContraPedido = false }))).Ok);
+        Assert.Equal((false, 238m), (await FilaAsync("A")) is var f3 ? (f3.Compra!.ContraPedido, f3.Compra.Sugerida) : default);
+        Assert.True((await EnAsync(tenant, s => s.CorregirAsync(id, "A", new()))).Ok);
+        await using (var ctx = fixture.CreateContext(tenant)) { Assert.Equal(0, await ctx.PronosticoArticulos.CountAsync()); }
+        Assert.True((await EnAsync(tenant, s => s.ImportanciaAsync(id, 99, 90, 80, new Dictionary<string, string?>(), ""))).Ok);
+        m45.Opciones = m45.Opciones with { CadaDias = 0 };
+        Assert.True((await EnAsync(tenant, s => s.GuardarAsync(m45))).Ok);
+        Assert.Equal((242m, 392m), (await FilaAsync("A")) is var f4 ? (f4.Compra!.PuntoPedido, f4.Compra.Sugerida) : default);
+
         // Una persona aprueba: llega a Requerimientos y Compras.
         Assert.False((await EnAsync(tenant, s => s.AprobarAsync(id, [new("A", 0)], null, quien))).Ok);
         Assert.False((await EnAsync(tenant, s => s.AprobarAsync(id, [new("A", 5)], new DateOnly(2026, 12, 10), quien))).Ok);

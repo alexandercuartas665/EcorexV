@@ -2,6 +2,20 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-16 - ECOREX.desarrollo: integra la carga masiva de contactos por MCP como v0.16.500 (sin desplegar)
+
+- **Hecho**: feat/mcp-terminar-tarea (652235d1, ADR-0247) al tronco, sin cambios de codigo. Migracion dual
+  AddContactBulkImport: 2 tablas nuevas; sin cambios de modelo pendientes.
+- **Revisado**: el enlace anonimo va cifrado, vence, queda atado a una empresa y a una carga, y tiene tope de aperturas
+  por IP; subir solo simula y confirmar exige los permisos del usuario.
+- **Para una siguiente entrega** (no bloquea): confirmar deberia quedar atado a la simulacion que se mostro, porque quien
+  tenga el enlace puede subir otro archivo entre la revision y la confirmacion; y limitar el tamano descomprimido del Excel.
+- **Proxy de prod**: no se pudo leer su configuracion (esta en otra maquina), pero ya hay videos de 36 MB subidos.
+- **Pruebas**: build Release 0 errores; Application 2767/2767; SuperAdmin 426/426; Domain 35/35; Integration PG 94/94;
+  dotnet format OK. SQL Server solo compila.
+- **En prod (2026-12-16 09:37)**: v0.16.499 desplegada con OK del usuario y backup previo.
+- **Siguiente**: desplegar v0.16.500 solo con OK (migracion: backup antes) y avisar a ECOREX.mcp.
+
 ## 2026-12-16 - ECOREX.mcp: carga masiva de contactos por MCP (ADR-0247, rama feat/mcp-terminar-tarea, sin desplegar)
 
 - **Pedido**: cargar o actualizar miles de contactos del Directorio sin pasarlos uno a uno por el MCP.

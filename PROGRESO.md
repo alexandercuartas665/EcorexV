@@ -2,6 +2,27 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-16 - ECOREX.desarrollo: integra 3 ramas de ECOREX.compras como v0.16.498 (sin desplegar)
+
+- **Hecho**: feat/flujo-reabrir-formulario-al-volver (cd05e651), feat/cotizar-matriz-modo-prueba (ce88b628) y
+  feat/rfq-respuesta-mueve-tarjeta (515e6214). En FormResponseService y WorkflowEngine queda la version del tronco
+  (GetTaskCurrentStepAsync y CloseTaskStepAsync siguen retirados) mas lo propio de la rama.
+- **Regla unica** de compuerta automatica: vive en WorkflowInboxProjection y FlowRoutePreview delega.
+- **ADR**: el de reabrir formulario pasa a ADR-0246. El 0244 es del lector movil y el 0245 lo tiene tomado la rama de
+  pronosticos (aun sin subir).
+- **Migracion dual** AddWorkflowReopenFormsOnRestart regenerada encima de AddTaskPreviousColumn; solo agrega
+  workflow_definitions.reopen_forms_on_restart (bool, false). Una BD local que ya aplico la version vieja de la rama
+  tiene la columna creada y fallara al migrar.
+- **Ajuste de integracion**: al responder el proveedor, la tarjeta se mueve con ExecuteUpdate, que no pasa por el
+  interceptor; ahora sella tambien previous_column_id para que el "viene de" del lector movil sea correcto.
+- **Pruebas**: build Release 0 errores; dotnet format OK; Application 2741/2741; SuperAdmin 426/426; Domain 35/35;
+  Integration PG 92/92 (flujos, bandeja, reglas, recorrido, modo prueba, portal RFQ, aislamiento). SQL Server solo
+  compila: pr-check excluye las clases *_SqlServer, asi que tampoco se prueba en el CI.
+- **En prod (2026-12-16)**: v0.16.497 desplegada. Puesta al dia de 384 ordenes de AGRO con flujo atrasado, con OK del
+  usuario y backup previo.
+- **Siguiente**: desplegar solo con OK (migracion: backup antes). Despues, tambien con OK, configurar en AGRO la opcion
+  del flujo, la regla de cotizacion y la columna de respuesta: nada de eso queda activado.
+
 ## 2026-12-15 - ECOREX.desarrollo: el lector movil dice de que estado viene la actividad y a cual pasa (ADR-0244, v0.16.497)
 
 - **Hecho** (rama feat/movil-recorrido-estado): al leer un codigo en /movil/tablero se ve VIENE DE / ESTA EN / PASA A

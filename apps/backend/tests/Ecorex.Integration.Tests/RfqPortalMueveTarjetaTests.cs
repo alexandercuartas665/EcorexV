@@ -39,7 +39,9 @@ public abstract class RfqPortalMueveTarjetaTestsBase
         Assert.True((await EnviarAsync(seed)).Ok);
 
         await using var ctx = _fixture.CreateContext(seed.TenantId);
-        Assert.Equal(seed.Columnas[esperada], (await ctx.TaskItems.AsNoTracking().SingleAsync(t => t.Id == seed.TaskId)).ColumnId);
+        var tarjeta = await ctx.TaskItems.AsNoTracking().SingleAsync(t => t.Id == seed.TaskId);
+        Assert.Equal(seed.Columnas[esperada], tarjeta.ColumnId);
+        Assert.Equal(inicial == esperada ? null : seed.Columnas[inicial], tarjeta.PreviousColumnId);   // "viene de" del lector movil
         Assert.Equal(RfqEstado.Respondida, (await ctx.RequerimientoRfqs.AsNoTracking().SingleAsync()).Estado);
         Assert.Equal(1, await ctx.RequerimientoCotizaciones.CountAsync());
         Assert.Equal(inicial == esperada ? 0 : 1, await MovimientosAsync(ctx, seed.TaskId));

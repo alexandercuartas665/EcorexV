@@ -257,6 +257,8 @@ public sealed class RfqPortalService : IRfqPortalService
             .Where(t => t.Id == taskId && t.ColumnId == origenId && t.Status == tarea.Status)
             .ExecuteUpdateAsync(s => s
                 .SetProperty(t => t.ColumnId, (Guid?)destinoId)
+                // ExecuteUpdate no pasa por el interceptor que la sella (ADR-0244).
+                .SetProperty(t => t.PreviousColumnId, (Guid?)origenId)
                 .SetProperty(t => t.ColumnEnteredAt, (DateTimeOffset?)now)
                 .SetProperty(t => t.BoardSortOrder, orden)
                 .SetProperty(t => t.Version, t => t.Version + 1), ct);

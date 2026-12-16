@@ -254,6 +254,16 @@ else
             </label>
         </div>
     }
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2,#4b5563);">Cuando el proveedor responde, pasar la tarjeta a
+        <select style="height:34px;padding:0 8px;border:1px solid var(--line-2,#e5e7eb);border-radius:8px;font-size:13px;" @bind="_rfqColumnaResp">
+            <option value="">(no mover la tarjeta)</option>
+            @foreach (var c in _columnasTablero)
+            {
+                <option value="@c.Id">@c.Nombre</option>
+            }
+        </select>
+        <span style="font-size:11.5px;">Elige una columna del mismo tablero de las cotizaciones. El paso del flujo sigue abierto hasta que Compras lo cierre.</span>
+    </label>
     @if (_rfqError is not null) { <div style="color:#b91c1c;font-size:12.5px;">@_rfqError</div> }
     <div style="display:flex;justify-content:flex-end;">
         <button class="btn btn-primary btn-sm" @onclick="SaveRfqFormMap" disabled="@_busy">Guardar mapeo RFQ</button>
@@ -536,6 +546,8 @@ else
     private string _rfqColLead = "";
     private string _rfqColMarca = "";
     private string _rfqColNota = "";
+    private string _rfqColumnaResp = "";
+    private IReadOnlyList<RequerimientoOpcionDto> _columnasTablero = new List<RequerimientoOpcionDto>();
     private List<RfqGridFieldDto> _rfqGridFields = new();
     private IReadOnlyList<RfqGridColDto> _rfqCols = new List<RfqGridColDto>();
     private string? _rfqError;
@@ -684,6 +696,8 @@ else
         _rfqColLead = map.ColLeadTime ?? "";
         _rfqColMarca = map.ColMarca ?? "";
         _rfqColNota = map.ColNota ?? "";
+        _columnasTablero = await Svc.ListColumnasTableroAsync();
+        _rfqColumnaResp = map.ColumnaRespondidaId?.ToString() ?? "";
         _rfqGridFields = Guid.TryParse(_rfqFormId, out var fid)
             ? (await Svc.ListGridFieldsAsync(fid)).ToList()
             : new List<RfqGridFieldDto>();
@@ -731,7 +745,8 @@ else
             string? S(string s) => string.IsNullOrWhiteSpace(s) ? null : s;
             await Svc.SetRfqFormMapAsync(new RfqFormMapDto(
                 defId, S(_rfqGrid), S(_rfqColClave), S(_rfqColDesc), S(_rfqColCant), S(_rfqColUni), S(_rfqColFecha),
-                S(_rfqColPrecio), S(_rfqColVig), S(_rfqColLead), S(_rfqColMarca), S(_rfqColNota)));
+                S(_rfqColPrecio), S(_rfqColVig), S(_rfqColLead), S(_rfqColMarca), S(_rfqColNota),
+                Guid.TryParse(_rfqColumnaResp, out var colResp) ? colResp : null));
             // Auto-cablea la regla ON-SUBMIT que empata la respuesta y la lleva al comparador (Ola C). Idempotente:
             // no duplica. Un fallo aqui no debe tumbar el guardado del mapeo (se avisa pero el mapeo ya quedo).
             if (defId is Guid wiredDef)

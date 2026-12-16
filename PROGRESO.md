@@ -51,6 +51,16 @@
 - Sin migracion. Siguiente: desplegar ANTES de configurar la regla (una version anterior ignora el parametro y
   cotizaria a los proveedores reales); activar en AGRO solo con OK del usuario.
 
+## 2026-12-15 - Cotizaciones: la tarjeta pasa sola a "Respuesta recibida" (rama feat/rfq-respuesta-mueve-tarjeta)
+
+- **Hecho**: cuando el proveedor responde por el portal, la tarjeta de la cotizacion pasa a la columna elegida en
+  Requerimientos > Configuracion (adenda ADR-0218). Solo avanza dentro de su tablero; sin configurar no cambia nada.
+  Sin migracion.
+- **Pruebas**: RfqPortalMueveTarjetaTests (PG).
+- **Config en prod (AGRO)**: tablero propio COTIZACIONES DE COMPRAS (PRY-0013) con OK del usuario; las cotizaciones ya
+  no caen en REQUERIMIENTO DE COMPRAS.
+- **Siguiente**: sin integrar; espera OK del usuario. Tras desplegar, elegir la columna en la configuracion de AGRO.
+
 ## 2026-12-14 - ECOREX.desarrollo: integra claude/ecorex-mantenimientos-2f5579 (1b312839) como v0.16.496
 
 - **Hecho**: Mantenimientos (ADR-0225), 7 commits sin migraciones: kit de taller, aviso de codigos de cierre,

@@ -2,6 +2,16 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-16 - ECOREX.desarrollo: integra huella de confirmacion y tope del Excel abierto como v0.16.501 (sin desplegar)
+
+- **Hecho**: feat/mcp-terminar-tarea (da125832, ADR-0247) al tronco, sin cambios de codigo y sin migracion. Confirmar una
+  carga de contactos exige la huella de la simulacion mostrada; el Excel tiene tope de 40 MB ya descomprimido.
+- **Pruebas**: build Release 0 errores; Application 2768/2768; SuperAdmin 426/426; Domain 35/35; Integration PG 78/78;
+  dotnet format OK. SQL Server solo compila.
+- **En prod (2026-12-16 12:17)**: v0.16.500 desplegada con OK del usuario y backup previo; migracion AddContactBulkImport
+  aplicada. Aun sin una carga real.
+- **Siguiente**: desplegar v0.16.501 solo con OK y avisar a ECOREX.mcp (publica la guia v13 despues).
+
 ## 2026-12-16 - ECOREX.mcp: confirmar atado a la simulacion y tope de memoria del Excel (ADR-0247, sin desplegar)
 
 - **Hecho**: (1) estado_carga_contactos devuelve `huella` y confirmar_carga_contactos la exige: si con el mismo enlace suben

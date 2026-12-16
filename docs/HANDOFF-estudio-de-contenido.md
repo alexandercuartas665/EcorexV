@@ -1,8 +1,9 @@
 # HAND-OFF - Modulo de gestion de contenido ("Estudio de contenido")
 
 > Para otro equipo o sistema que quiera construir el mismo modulo. Todo lo que se nombra aqui existe en este repo
-> (tronco `main`, v0.16.485, 2026-12-12). Las rutas son desde la raiz del repo. Los fragmentos de codigo son
-> copias recortadas del codigo real: sirven de guia, no se copian a ciegas.
+> (tronco `main`, revisado contra v0.16.500, 2026-12-16). Las rutas son desde la raiz del repo. Los fragmentos de codigo son
+> copias recortadas del codigo real (salvo el esqueleto de LinkedIn de la seccion 6, que es un ejemplo): sirven de
+> guia, no se copian a ciegas.
 >
 > Decisiones de origen: `docs/decisiones/ADR-0217-marketing-estudio-de-contenido.md` (modulo base),
 > `ADR-0219-vistas-de-estados-whatsapp.md`, `ADR-0227-marketing-facebook-instagram.md` (Meta + cifras),
@@ -173,8 +174,8 @@ modelBuilder.Entity<MarketingPublication>(b =>
 | `AddMarketingTikTok` | `tik_tok_app_configs`, `marketing_tik_tok_connections`, columnas de TikTok |
 | `AddMarketingPublicationStats` | `marketing_publication_stats` (cifras) |
 
-PostgreSQL: `apps/backend/src/Ecorex.Infrastructure/Persistence/Migrations/2026120*_AddMarketing*.cs`
-SQL Server: `apps/backend/src/Ecorex.Infrastructure.SqlServer/Migrations/2026120*_AddMarketing*.cs`
+PostgreSQL: `apps/backend/src/Ecorex.Infrastructure/Persistence/Migrations/202612*_AddMarketing*.cs`
+SQL Server: `apps/backend/src/Ecorex.Infrastructure.SqlServer/Migrations/202612*_AddMarketing*.cs`
 
 ---
 
@@ -302,7 +303,8 @@ Reglas que todo publicador debe cumplir:
 3. **Simulacro**: con `Simular = true` arma las llamadas (sin token) y las devuelve en `Detalle` sin enviar.
 4. **Medios por URL publica**: los canales descargan el archivo desde nuestro dominio (seccion 9).
 
-Esqueleto para un canal nuevo (por ejemplo LinkedIn, que ya tiene valor en el enum):
+Esqueleto para un canal nuevo. Es un EJEMPLO: LinkedIn solo tiene el valor en el enum; sus clases no existen y hay que
+agregar `LinkedInConnectionId` a `MarketingPublication` y a `MarketingPublishRequest` (como se hizo con TikTok):
 
 ```csharp
 public sealed class LinkedInPublisher : IMarketingChannelPublisher
@@ -315,7 +317,7 @@ public sealed class LinkedInPublisher : IMarketingChannelPublisher
 
     public async Task<MarketingPublishResult> PublishAsync(MarketingPublishRequest req, CancellationToken ct = default)
     {
-        var (canal, error) = await _conns.ResolverAsync(req.ConnectionId!.Value, ct);   // token descifrado
+        var (canal, error) = await _conns.ResolverAsync(req.LinkedInConnectionId!.Value, ct);   // token descifrado
         if (canal is null) { return Falla(req, error, PublishErrorKind.Bloqueante); }
 
         var ids = new List<string>();
@@ -681,9 +683,9 @@ Pasos operativos: `docs/marketing-meta.md` y `docs/marketing-tiktok.md`.
 - Instagram: solo JPEG. Un PNG se rechaza (falta conversion automatica).
 - Nunca reintentar automatico una publicacion que quedo "Publicando" tras un reinicio: puede duplicar el post.
 - Un error de cifras (permiso faltante, pagina chica) jamas debe pausar la publicacion.
-- Los permisos nuevos de Meta se agregan en DOS sitios: el caso de uso de la app Y la configuracion de inicio de
-  sesion (config_id). Despues hay que reconectar la pagina; al reconectar usar "Editar configuracion", no
-  "Continuar", o Meta reutiliza la autorizacion vieja.
+- Un permiso nuevo de Meta se agrega en el caso de uso de la app y, ademas, donde se pide: si hay `config_id` cargado, en
+  esa configuracion de inicio de sesion; si no hay, en la constante `Scopes` de `MetaConnectionService`. Despues cada
+  empresa debe reconectar su pagina. Para sumar paginas nuevas, en la ventana de Facebook usar "Editar configuracion".
 - Meta en modo Desarrollo: lo publicado puede no ser visible para quien no tenga rol en la app.
 - No publicar dos veces a la misma pagina en menos de 45 min (ritmo): Meta castiga patrones de bot.
 - El aviso a la MISMA linea que publica (self-send) en WhatsApp no llega.

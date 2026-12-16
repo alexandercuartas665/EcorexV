@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-16 - Hand-off del Estudio de contenido (rama docs/handoff-estudio-contenido)
+
+- **Agentes**: sesion de marketing. Solo documentacion: sin codigo, sin migracion, sin despliegue.
+- **Hecho**: `docs/HANDOFF-estudio-de-contenido.md` para replicar el modulo en otro sistema: mapa de clases desde la raiz,
+  modelo de datos, patron de canal, cola, WhatsApp/Meta/TikTok, UI, MCP, pruebas, configuracion externa y trampas.
+- **Verificado**: rama al dia con main v0.16.500 (el modulo no cambio desde v0.16.485) y cada archivo, clase y metodo citado
+  existe en el repo.
+
 ## 2026-12-16 - ECOREX.desarrollo: integra la carga masiva de contactos por MCP como v0.16.500 (sin desplegar)
 
 - **Hecho**: feat/mcp-terminar-tarea (652235d1, ADR-0247) al tronco, sin cambios de codigo. Migracion dual

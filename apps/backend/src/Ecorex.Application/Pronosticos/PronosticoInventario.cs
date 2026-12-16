@@ -54,8 +54,10 @@ public static class PronosticoInventario
 {
     // REGLAS DE EJEMPLO (E4, E12, E19; falta que el usuario las fije).
     public const int EjemploA = 98, EjemploB = 95, EjemploC = 90, EjemploEntrega = 15;
-    /// <summary>Hasta que porcentaje del dinero se es A, y hasta cual B, si el modelo no dice otra cosa.</summary>
+    /// <summary>Hasta que porcentaje del dinero se es A, y hasta cual B, en los modelos que no lo dicen: los de antes del ADR-0245. No cambiar: les moveria la compra.</summary>
     public const int EjemploCorteA = 70, EjemploCorteB = 90;
+    /// <summary>Con que cortes nace un modelo nuevo. Se cambian en "Importancia".</summary>
+    public const int NuevoCorteA = 80, NuevoCorteB = 95;
     /// <summary>Sin error medido, se supone que se equivoca en esta parte de lo que vende.</summary>
     private const double ErrorSupuesto = .20;
     /// <summary>Del error promedio a la desviacion (en una curva normal, 1,25).</summary>

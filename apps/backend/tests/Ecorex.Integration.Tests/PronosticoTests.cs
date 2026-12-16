@@ -299,6 +299,8 @@ public sealed class PronosticoTests_Postgres(PostgresTenantIsolationFixture fixt
         Assert.True((await EnAsync(tenant, s => s.GuardarAsync(m45))).Ok);
         Assert.Equal((242m, 392m), (await FilaAsync("A")) is var f4 ? (f4.Compra!.PuntoPedido, f4.Compra.Sugerida) : default);
 
+        // Nace con 80 y 95, aunque el asistente siga mandando los de siempre.
+        Assert.Equal((80, 95), (await EnAsync(tenant, s => s.ObtenerAsync(id)))!.Opciones is var nace ? (nace.CorteA, nace.CorteB) : default);
         // Los cortes de importancia: se guardan, el asistente no los toca y cambiar un solo articulo tampoco.
         Assert.False((await EnAsync(tenant, s => s.ImportanciaAsync(id, 99, 90, 80, new Dictionary<string, string?>(), "", (90, 80)))).Ok);
         Assert.True((await EnAsync(tenant, s => s.ImportanciaAsync(id, 99, 90, 80, new Dictionary<string, string?>(), "", (98, 99)))).Ok);

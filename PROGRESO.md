@@ -11,6 +11,7 @@
 - **Pruebas**: Application 2757/2757; Integration PG Pronosticos 17/17 (la del informe se repitio tras corregirla); las cuentas en
   JavaScript y en C# dan igual en 2.000 casos al azar; dotnet format OK en lo tocado. Probado en local con datos reales de un cliente.
   Sin correr: SQL Server (queda al CI) y aprobar de punta a punta desde el informe.
+- **Cortes de importancia**: los modelos nuevos nacen en 80/95 (decision del usuario); los que ya existen siguen como estaban.
 - **Siguiente**: envio automatico por correo o WhatsApp. Push y deploy solo con OK del usuario.
 
 ## 2026-12-16 - ECOREX.pronosticos: comprar cada tantos dias, contra pedido y "Anio pasado" con 2 anios (ADR-0245, rama feat/pronosticos)

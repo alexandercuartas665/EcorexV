@@ -39,4 +39,4 @@ con la forma en que compra:
 
 ## Por decidir
 
-Con que cortes empieza un modelo nuevo (E4): hoy 70% y 90%. El cliente de la prueba usa 80% y 95%.
+(Resuelto el 2026-12-16) Un modelo nuevo empieza con cortes de 80% y 95%. Los que ya existian siguen en 70% y 90%.

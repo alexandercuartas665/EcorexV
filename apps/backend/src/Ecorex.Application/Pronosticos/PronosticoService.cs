@@ -63,7 +63,7 @@ public sealed partial class PronosticoService(IApplicationDbContext db, ITenantC
         // El modo del propio, los escenarios y la importancia (cortes y contra pedido) se cambian en sus pantallas: el asistente no los toca.
         var antes = e.Id is null ? null : PronosticoOpciones.De(m.Tipo, m.OpcionesJson);
         m.Tipo = e.Tipo;
-        m.OpcionesJson = (antes is null ? e.Opciones : e.Opciones with { Propio = antes.Propio, Escenarios = antes.Escenarios, ContraPedido = antes.ContraPedido, CorteA = antes.CorteA, CorteB = antes.CorteB }).Json();
+        m.OpcionesJson = (antes is null ? e.Opciones with { CorteA = PronosticoInventario.NuevoCorteA, CorteB = PronosticoInventario.NuevoCorteB } : e.Opciones with { Propio = antes.Propio, Escenarios = antes.Escenarios, ContraPedido = antes.ContraPedido, CorteA = antes.CorteA, CorteB = antes.CorteB }).Json();
         m.Nombre = nombre;
         m.HistoricoId = h;
         // Presupuesto, redes y produccion no se comparan con existencias.

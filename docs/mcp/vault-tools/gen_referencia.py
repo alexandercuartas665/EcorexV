@@ -217,7 +217,7 @@ Recetas: [[R07 - Crear reportes e indicadores]]"""),
      "codigo_automatico_formulario registro_editable cierre_automatico_formulario guardar_version_formulario "
      "listar_versiones_formulario restaurar_version_formulario listar_enlaces_formulario revocar_enlace_formulario "
      "campo_bloqueado campo_oculto valor_por_defecto_dinamico permisos_campo_por_rol subformulario_de_campo "
-     "diseno_campo renombrar_campo",
+     "diseno_campo diseno_seccion renombrar_campo",
      """Autoria de formularios (DynamicFormRenderer). Estos nombres van en INGLES (es otra familia de herramientas).
 
 Orden de trabajo recomendado:

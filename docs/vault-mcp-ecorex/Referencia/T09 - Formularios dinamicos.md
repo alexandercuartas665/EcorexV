@@ -2,7 +2,7 @@
 tipo: referencia
 servidor: ecorex-tableros
 modulo: formularios
-herramientas: 73
+herramientas: 74
 fuente: catalogo vivo tools/list (generado)
 ---
 
@@ -24,10 +24,10 @@ Orden de trabajo recomendado:
 
 Recetas: [[R04 - Crear un formulario completo]]
 
-## Herramientas (73)
+## Herramientas (74)
 
 - **Lectura:** `describe_components`, `list_forms`, `get_form`, `verify_form`, `list_templates`, `list_data_containers`, `describe_data_container`, `list_tercero_fields`, `list_org_units`, `list_activity_types`, `export_form`, `get_render_urls`, `listar_verbos_regla`, `listar_reglas`, `ver_regla`, `historial_regla`, `reglas_de_formulario`, `listar_versiones_formulario`, `listar_enlaces_formulario`
-- **Escritura:** `apply_form_spec`, `create_form`, `import_form`, `update_form_header`, `add_container`, `update_container`, `move_container`, `add_question`, `update_question`, `move_question`, `set_transactional`, `set_sequence_next`, `set_custom_css`, `set_theme`, `set_status_ladder`, `wire_submit_task_rule`, `activate`, `deactivate`, `create_template`, `update_template`, `set_default_template`, `wire_print_button`, `wire_convert_button`, `create_share_link`, `create_record`, `crear_regla`, `parametros_regla`, `estado_regla`, `renombrar_regla`, `regla_al_enviar`, `regla_en_campo`, `parametros_regla_en_campo`, `condicion_entre_campos`, `ocultar_barra_envio`, `formulario_reportable`, `codigo_automatico_formulario`, `registro_editable`, `cierre_automatico_formulario`, `guardar_version_formulario`, `campo_bloqueado`, `campo_oculto`, `valor_por_defecto_dinamico`, `permisos_campo_por_rol`, `subformulario_de_campo`, `diseno_campo`
+- **Escritura:** `apply_form_spec`, `create_form`, `import_form`, `update_form_header`, `add_container`, `update_container`, `move_container`, `add_question`, `update_question`, `move_question`, `set_transactional`, `set_sequence_next`, `set_custom_css`, `set_theme`, `set_status_ladder`, `wire_submit_task_rule`, `activate`, `deactivate`, `create_template`, `update_template`, `set_default_template`, `wire_print_button`, `wire_convert_button`, `create_share_link`, `create_record`, `crear_regla`, `parametros_regla`, `estado_regla`, `renombrar_regla`, `regla_al_enviar`, `regla_en_campo`, `parametros_regla_en_campo`, `condicion_entre_campos`, `ocultar_barra_envio`, `formulario_reportable`, `codigo_automatico_formulario`, `registro_editable`, `cierre_automatico_formulario`, `guardar_version_formulario`, `campo_bloqueado`, `campo_oculto`, `valor_por_defecto_dinamico`, `permisos_campo_por_rol`, `subformulario_de_campo`, `diseno_campo`, `diseno_seccion`
 - **Destructivas:** `delete_container`, `delete_question`, `archive`, `eliminar_regla`, `quitar_regla_al_enviar`, `quitar_regla_de_campo`, `restaurar_version_formulario`, `revocar_enlace_formulario`, `renombrar_campo`
 
 ### `describe_components`
@@ -1858,6 +1858,49 @@ Llamada minima (solo obligatorios):
   "arguments": {
     "formulario": "<formulario>",
     "campo": "<campo>"
+  }
+}
+```
+
+### `diseno_seccion`
+
+**Tipo:** Escritura
+
+> Diseno visual de UNA seccion, fila, columna, pestanas o modal: espaciado (margenes, relleno, separacion entre elementos), caja (fondo, borde, grosor, redondeo, sin sombra) y titulo (tamano, color, alineacion, sin mayusculas, ocultar). En filas y columnas el titulo y la sombra no aplican. Solo cambia las claves que envias en 'estilo'; 'quitar' devuelve claves al tema y limpiar=true vuelve al estilo del tema. 'ancho_libre' activa o apaga 'ocupar el ancho libre' (crece si un hermano de la fila se oculta). Colores #hex, medidas en px.
+
+| Parametro | Tipo | Oblig. | Detalle |
+|---|---|---|---|
+| `formulario` | string | SI | Id, codigo o titulo (ver list_forms) |
+| `seccion` | string | SI | Id o nombre del contenedor (ver get_form) |
+| `estilo` | object |  |  |
+| `estilo.marginTop` | integer |  | 0-120 px |
+| `estilo.marginBottom` | integer |  | 0-120 px |
+| `estilo.marginLeft` | integer |  | 0-120 px |
+| `estilo.marginRight` | integer |  | 0-120 px |
+| `estilo.padding` | integer |  | Relleno: 0-80 px entre el borde y el contenido |
+| `estilo.gap` | integer |  | Separacion: 0-60 px entre los elementos de adentro |
+| `estilo.bg` | string |  | #hex |
+| `estilo.borderColor` | string |  | #hex |
+| `estilo.borderWidth` | integer |  | 0-8 px |
+| `estilo.radius` | integer |  | 0-40 px |
+| `estilo.noShadow` | boolean |  | Sin sombra (no aplica a filas ni columnas) |
+| `estilo.titleSize` | integer |  | 8-48 px |
+| `estilo.titleColor` | string |  | #hex |
+| `estilo.titleAlign` | string (left / center / right) |  |  |
+| `estilo.titlePlain` | boolean |  | Titulo tal cual se escribio (sin pasarlo a mayusculas) |
+| `estilo.hideTitle` | boolean |  |  |
+| `quitar` | array de string |  | Claves que vuelven al tema |
+| `limpiar` | boolean |  |  |
+| `ancho_libre` | boolean |  |  |
+
+Llamada minima (solo obligatorios):
+
+```json
+{
+  "name": "diseno_seccion",
+  "arguments": {
+    "formulario": "<formulario>",
+    "seccion": "<seccion>"
   }
 }
 ```

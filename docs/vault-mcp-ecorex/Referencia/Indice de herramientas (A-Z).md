@@ -54,6 +54,7 @@ Todas las herramientas de los 3 servidores MCP, con su modulo. Volver a [[00 - L
 | `condicion_ruta` | [[T03 - Flujos de proceso (BPMN)]] | Escritura |
 | `conectar_nodos` | [[T03 - Flujos de proceso (BPMN)]] | Escritura |
 | `configurar_paso_clasificacion` | [[T07 - Clasificacion y datos masivos con IA]] | Escritura |
+| `confirmar_carga_contactos` | [[T02 - Directorio de contactos]] | Escritura |
 | `contacto_interno` | [[T02 - Directorio de contactos]] | Escritura |
 | `copiar_a_galeria` | [[T10 - Imagenes y videos]] | Escritura |
 | `correo_agente_nodo` | [[T03 - Flujos de proceso (BPMN)]] | Escritura |
@@ -81,8 +82,10 @@ Todas las herramientas de los 3 servidores MCP, con su modulo. Volver a [[00 - L
 | `describe_components` | [[T09 - Formularios dinamicos]] | Lectura |
 | `describe_data_container` | [[T09 - Formularios dinamicos]] | Lectura |
 | `desenganchar_flujo_de_concepto` | [[T03 - Flujos de proceso (BPMN)]] | DESTRUCTIVA |
+| `deshacer_carga_contactos` | [[T02 - Directorio de contactos]] | DESTRUCTIVA |
 | `despublicar_contenedor` | [[T05 - Contenedores de datos]] | DESTRUCTIVA |
 | `diseno_campo` | [[T09 - Formularios dinamicos]] | Escritura |
+| `diseno_seccion` | [[T09 - Formularios dinamicos]] | Escritura |
 | `duplicar_agente` | [[T06 - Agentes de IA]] | Escritura |
 | `editar_agente` | [[T06 - Agentes de IA]] | Escritura |
 | `editar_columna` | [[T05 - Contenedores de datos]] | Escritura |
@@ -127,6 +130,7 @@ Todas las herramientas de los 3 servidores MCP, con su modulo. Volver a [[00 - L
 | `enviar_texto` | [[W01 - MCP WhatsApp por linea]] | Escritura |
 | `enviar_ubicacion` | [[W01 - MCP WhatsApp por linea]] | Escritura |
 | `escribiendo` | [[W01 - MCP WhatsApp por linea]] | Escritura |
+| `estado_carga_contactos` | [[T02 - Directorio de contactos]] | Lectura |
 | `estado_linea` | [[W01 - MCP WhatsApp por linea]] | Lectura |
 | `estado_regla` | [[T09 - Formularios dinamicos]] | Escritura |
 | `estado_subida` | [[T10 - Imagenes y videos]] | Lectura |
@@ -218,6 +222,7 @@ Todas las herramientas de los 3 servidores MCP, con su modulo. Volver a [[00 - L
 | `permisos_campo_por_rol` | [[T09 - Formularios dinamicos]] | Escritura |
 | `plazo_nodo` | [[T03 - Flujos de proceso (BPMN)]] | Escritura |
 | `poner_formulario_a_nodo` | [[T03 - Flujos de proceso (BPMN)]] | Escritura |
+| `preparar_carga_contactos` | [[T02 - Directorio de contactos]] | Escritura |
 | `privacidad_linea` | [[W01 - MCP WhatsApp por linea]] | Escritura |
 | `probar_aviso_importacion` | [[T05 - Contenedores de datos]] | Escritura |
 | `publicar_contenedor` | [[T05 - Contenedores de datos]] | Escritura |

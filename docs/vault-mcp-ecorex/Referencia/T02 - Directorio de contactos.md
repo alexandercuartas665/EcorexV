@@ -2,7 +2,7 @@
 tipo: referencia
 servidor: ecorex-tableros
 modulo: directorio
-herramientas: 12
+herramientas: 16
 fuente: catalogo vivo tools/list (generado)
 ---
 
@@ -20,14 +20,15 @@ Reglas:
 - `editar_contacto` cambia SOLO lo que envies. Para campos personalizados consulta `listar_campos_contacto`
   antes de usar `campos`.
 - Confirma con el usuario antes de `inactivar_contacto`.
+- Mas de unos 10 contactos: no repitas `crear_contacto`; usa `preparar_carga_contactos` (enlace para Excel, CSV o JSON).
 
 Recetas: [[R02 - Directorio de contactos]]
 
-## Herramientas (12)
+## Herramientas (16)
 
-- **Lectura:** `buscar_contacto`, `ver_contacto`, `tareas_del_contacto`, `listar_campos_contacto`
-- **Escritura:** `crear_contacto`, `editar_contacto`, `nota_contacto`, `vincular_persona_empresa`, `contacto_interno`, `reactivar_contacto`, `vincular_contacto`
-- **Destructivas:** `inactivar_contacto`
+- **Lectura:** `buscar_contacto`, `ver_contacto`, `tareas_del_contacto`, `listar_campos_contacto`, `estado_carga_contactos`
+- **Escritura:** `crear_contacto`, `editar_contacto`, `nota_contacto`, `vincular_persona_empresa`, `contacto_interno`, `reactivar_contacto`, `vincular_contacto`, `preparar_carga_contactos`, `confirmar_carga_contactos`
+- **Destructivas:** `inactivar_contacto`, `deshacer_carga_contactos`
 
 ### `buscar_contacto`
 
@@ -329,6 +330,98 @@ Llamada minima (solo obligatorios):
   "arguments": {
     "numero": "<numero>",
     "contacto": "<contacto>"
+  }
+}
+```
+
+### `preparar_carga_contactos`
+
+**Tipo:** Escritura
+
+> CARGA MASIVA de contactos del Directorio: crear o actualizar muchos a la vez (hasta 20.000 filas por archivo). Usala SIEMPRE que sean mas de unos 10, en vez de repetir crear_contacto o editar_contacto. Devuelve 'enlace' (la persona lo abre y sube su Excel o CSV) y 'api_url' (si TU ejecutas codigo con internet, sube tu mismo: curl -X PUT --data-binary @contactos.csv "<api_url>"; tambien recibe JSON: [{"nombre":"...","telefono":"..."}]), y la lista de 'campos' validos, incluidos los propios de la ficha. Al subir se SIMULA y no se guarda nada; luego confirmar_carga_contactos. 'modo': llenar_vacios (defecto: en los que ya existen solo completa lo que esta en blanco) o reemplazar (los datos del archivo mandan; confirmalo antes con la persona). Una celda vacia nunca borra.
+
+| Parametro | Tipo | Oblig. | Detalle |
+|---|---|---|---|
+| `modo` | string (llenar_vacios / reemplazar) |  |  |
+| `crear` | boolean |  | crear los que no existen (defecto true) |
+| `actualizar` | boolean |  | actualizar los que ya existen (defecto true) |
+| `columnas` | object |  | solo si un encabezado no se reconoce: {"Encabezado del archivo":"campo"}; "ignorar" para saltar la columna |
+| `valores_fijos` | object |  | datos iguales para las filas que no los traen, ej. {"tipo":"persona","perfiles":"cliente","ciudad":"Bogota"} |
+| `minutos` | integer >=5 <=120 |  | vigencia del enlace (defecto 60) |
+
+Llamada minima (solo obligatorios):
+
+```json
+{
+  "name": "preparar_carga_contactos",
+  "arguments": {}
+}
+```
+
+### `estado_carga_contactos`
+
+**Tipo:** Lectura
+
+> En que va una carga masiva: simulacion (cuantos se crean, se actualizan, quedan igual, estan repetidos, hay que revisar o tienen error), avance al guardar y resultado. Sin 'carga_id' lista las ultimas. Con 'ver' trae filas: problemas (error, revisar, repetida, omitida), avisos, crear o actualizar (con el antes y el despues); pagina con 'desde'. 'reporte_url' descarga en CSV las filas que no entran, listas para corregir.
+
+| Parametro | Tipo | Oblig. | Detalle |
+|---|---|---|---|
+| `carga_id` | string |  |  |
+| `ver` | string (problemas / avisos / crear / actualizar) |  |  |
+| `desde` | integer >=0 |  |  |
+| `cuantas` | integer >=1 <=100 |  |  |
+
+Llamada minima (solo obligatorios):
+
+```json
+{
+  "name": "estado_carga_contactos",
+  "arguments": {}
+}
+```
+
+### `confirmar_carga_contactos`
+
+**Tipo:** Escritura
+
+> GUARDA en el Directorio una carga ya simulada, en segundo plano. Muestra antes la simulacion (estado_carga_contactos) y exige confirmar=true con la aprobacion de la persona. Solo entran las filas por crear o actualizar; las de error, revisar y repetidas no. Despues consulta estado_carga_contactos hasta 'terminada'.
+
+| Parametro | Tipo | Oblig. | Detalle |
+|---|---|---|---|
+| `carga_id` | string | SI |  |
+| `confirmar` | boolean | SI |  |
+
+Llamada minima (solo obligatorios):
+
+```json
+{
+  "name": "confirmar_carga_contactos",
+  "arguments": {
+    "carga_id": "<carga_id>",
+    "confirmar": true
+  }
+}
+```
+
+### `deshacer_carga_contactos`
+
+**Tipo:** DESTRUCTIVA (confirma con el usuario)
+
+> Deshace una carga ya guardada (hasta 30 dias despues): da de baja los contactos que creo y devuelve los datos que cambio. Lo que alguien modifico despues, o ya tiene tareas, se conserva. Exige confirmar=true con la aprobacion de la persona.
+
+| Parametro | Tipo | Oblig. | Detalle |
+|---|---|---|---|
+| `carga_id` | string | SI |  |
+| `confirmar` | boolean | SI |  |
+
+Llamada minima (solo obligatorios):
+
+```json
+{
+  "name": "deshacer_carga_contactos",
+  "arguments": {
+    "carga_id": "<carga_id>",
+    "confirmar": true
   }
 }
 ```

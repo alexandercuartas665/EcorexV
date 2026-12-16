@@ -2663,6 +2663,7 @@ public abstract partial class McpTablerosTestsBase
             => Task.FromResult<AgentClientSecretDto?>(null);
         public Task<bool> RevokeAsync(Guid clientId, Guid actorUserId, CancellationToken ct = default) => Task.FromResult(false);
         public Task<bool> DeleteAsync(Guid clientId, Guid actorUserId, CancellationToken ct = default) => Task.FromResult(false);
+        public Task<AgentClientUsageDto> GetUsageAsync(Guid clientId, CancellationToken ct = default) => Task.FromResult(new AgentClientUsageDto([], 0));
     }
 
     private async Task<SeedData> SeedTenantAsync(string name)

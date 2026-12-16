@@ -1,6 +1,8 @@
 using System.Security.Cryptography;
 using Ecorex.Application.Common;
+using Ecorex.Application.Tenancy;
 using Ecorex.Domain.Entities;
+using Ecorex.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace Ecorex.Application.Agents;
@@ -98,9 +100,51 @@ public sealed class AgentClientService : IAgentClientService
     {
         var entity = await _db.DataClients.FirstOrDefaultAsync(c => c.Id == clientId, ct);
         if (entity is null) { return false; }
+        if (entity.IsActive)
+        {
+            throw new InvalidOperationException("Revoca el agente antes de eliminarlo.");
+        }
+        // Se bloquea en vez de dejar la referencia en null: una programacion de API sin agente pasaria a correr
+        // desde el servidor sin que nadie lo decidiera.
+        var usage = await LoadUsageAsync(entity, ct);
+        if (usage.EnUso.Count > 0)
+        {
+            throw new InvalidOperationException("No se puede eliminar: lo usan " + string.Join("; ", usage.EnUso) + ". Asignales otro agente primero.");
+        }
+        foreach (var node in await _db.WorkflowNodeAgents.Where(a => a.ColmenaClientId == clientId).ToListAsync(ct))
+        {
+            node.ColmenaClientId = null;
+            node.ColmenaSessionKey = null;
+        }
         _db.DataClients.Remove(entity);
         await _db.SaveChangesAsync(ct);
         return true;
+    }
+
+    public async Task<AgentClientUsageDto> GetUsageAsync(Guid clientId, CancellationToken ct = default)
+    {
+        var entity = await _db.DataClients.AsNoTracking().FirstOrDefaultAsync(c => c.Id == clientId, ct);
+        return entity is null ? new AgentClientUsageDto([], 0) : await LoadUsageAsync(entity, ct);
+    }
+
+    private async Task<AgentClientUsageDto> LoadUsageAsync(DataClient client, CancellationToken ct)
+    {
+        var enUso = new List<string>();
+        enUso.AddRange((await _db.ImportProcesses.AsNoTracking().Where(p => p.ClientId == client.Id)
+            .OrderBy(p => p.Name).Select(p => new { p.Name, Contenedor = p.Model == null ? null : p.Model.Name }).ToListAsync(ct))
+            .Select(p => $"proceso '{p.Name}'" + (p.Contenedor is null ? "" : $" del contenedor '{p.Contenedor}'")));
+        enUso.AddRange((await _db.ScrapeFlows.AsNoTracking().Where(f => f.ClientId == client.Id)
+            .OrderBy(f => f.Name).Select(f => f.Name).ToListAsync(ct)).Select(n => $"flujo de extraccion '{n}'"));
+        enUso.AddRange((await _db.ContactSearchDefinitions.AsNoTracking().Where(s => s.ClientId == client.ClientId)
+            .OrderBy(s => s.Name).Select(s => s.Name).ToListAsync(ct)).Select(n => $"busqueda de contactos '{n}'"));
+        // El ClientId vive dentro del JSON del paso: se lee en memoria (portable entre motores).
+        enUso.AddRange((await _db.ContactWorkflowSteps.AsNoTracking()
+            .Where(s => s.StepType == ContactWorkflowStepType.CompletarDatos && s.ParamsJson != null)
+            .Select(s => new { s.ParamsJson, s.ContactWorkflow!.Nombre }).ToListAsync(ct))
+            .Where(s => ContactWorkflowService.DeserializeEnrich(s.ParamsJson)?.ClientId == client.ClientId)
+            .Select(s => $"acciones '{s.Nombre}'").Distinct());
+        var pasos = await _db.WorkflowNodeAgents.CountAsync(a => a.ColmenaClientId == client.Id, ct);
+        return new AgentClientUsageDto(enUso, pasos);
     }
 
     private static AgentClientDto Map(DataClient c) =>

@@ -48,3 +48,8 @@
 .agc-reveal .agc-btn { margin-top: 10px; }
 
 .agc-error { color: #b91c1c; font-size: 12px; margin-top: 6px; }
+
+.agc-del { font-size: 13.5px; }
+.agc-del p { margin: 0 0 10px; }
+.agc-del ul { margin: 0 0 10px; padding-left: 18px; max-height: 240px; overflow-y: auto; }
+.agc-del li { overflow-wrap: anywhere; }

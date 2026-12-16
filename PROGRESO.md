@@ -22,6 +22,24 @@
   EnsureActivityBoardsDemoAsync: numero de tarea repetido). Se evita con ECOREX_SKIP_DEMO_SEED=true.
 - **Siguiente**: integra y despliega ECOREX.desarrollo, solo con OK del usuario (migracion: backup antes). Despues del
   deploy, ECOREX.mcp regenera la referencia del catalogo y publica el cerebro.
+
+## 2026-12-16 - ECOREX.desarrollo: modal de proceso con historial y eliminar agentes revocados (v0.16.499, sin desplegar)
+
+- **Contenedores de datos**: "Procesos (horarios)" pasa a lista compacta (estado, horario, ultima corrida y avisos). Al
+  tocar un proceso se abre ImportProcessModal: pestana Proceso con los datos y los botones, pestana Historial con
+  filtro por fechas (30 dias por defecto, paginas de 50). Eliminar un proceso ahora pide confirmacion.
+- **ListRunHistoryAsync**: filtra por dia del calendario del tenant y usa contexto propio, para poder consultar mientras
+  "Actualizar datos" espera al agente.
+- **Agentes Colmena**: los revocados se pueden eliminar. Se bloquea, diciendo quien, si lo usan procesos de importacion,
+  flujos de extraccion, busquedas de contactos o acciones de filtro: un proceso de API sin agente pasaria a correr desde
+  el servidor sin que nadie lo decidiera. Los pasos de flujo con busqueda web se desvinculan. La actividad se conserva.
+- **Sin migracion.**
+- **Pruebas**: build Release 0 errores; Application 2741/2741; SuperAdmin 426/426; Domain 35/35; Integration PG 75/75;
+  dotnet format OK. Probado en pantalla con 82 corridas, en escritorio y celular.
+- **En prod (2026-12-16 07:36)**: v0.16.498 desplegada con OK del usuario y backup previo. Las tres opciones nuevas de
+  compras siguen sin activar.
+- **Siguiente**: desplegar v0.16.499 solo con OK.
+
 ## 2026-12-16 - ECOREX.desarrollo: integra 3 ramas de ECOREX.compras como v0.16.498 (sin desplegar)
 
 - **Hecho**: feat/flujo-reabrir-formulario-al-volver (cd05e651), feat/cotizar-matriz-modo-prueba (ce88b628) y
@@ -5928,7 +5946,6 @@ AiCompose pendiente de validar con agente real en CANVAS-EMP (requiere agente + 
 - Build de solucion verde. ADR-0125. Pendiente: validacion E2E (cliente envia comprobante en seguimiento ->
   adjunto en la tarea del WorkflowInstance, sin duplicar). NO desplegar sin OK.
 
-
 ## 2026-10-19 - v0.16.210: calendario (dia/semana/mes) + voz "Agent ID" + prueba de llamada + limpieza YCloud
 
 - CALENDARIO (ActivityBoardDetail): vistas Dia/Semana/Mes + boton Hoy + flechas que navegan segun la vista;
@@ -5943,7 +5960,6 @@ AiCompose pendiente de validar con agente real en CANVAS-EMP (requiere agente + 
   PlaceCallAsync (linea por defecto) con confirmacion "llamada real, tiene costo"; muestra call_id o error.
 - LIMPIEZA: removido el log crudo temporal [YCLOUD-RAW-TMP] de /webhooks/ycloud (ya confirmado que el estado de
   entrega fluye y correlaciona por id de YCloud o wamid; el log volcaba datos personales).
-
 
 ## 2026-10-19 - v0.16.208: UX detalle de tarea (Reabrir en forms de paso + navegar entre tareas de la columna) (DESPLEGADO)
 
@@ -6761,7 +6777,6 @@ AiCompose pendiente de validar con agente real en CANVAS-EMP (requiere agente + 
   (b) la migracion quedo DUAL (PG + SQL Server), solo la columna perfil, sin drift. Build verde.
 - Siguiente: deploy (lo corre el usuario).
 
-
 ## 2026-09-29 - Plantillas: token {sistema.fechalarga} + TinyMCE conserva <style> del membrete - rama feat/plantilla-fechalarga-style
 
 - Hand-off de la sesion de plantillas (config). Dos cambios de codigo, sin migracion.
@@ -6790,7 +6805,6 @@ AiCompose pendiente de validar con agente real en CANVAS-EMP (requiere agente + 
   (application/pdf) y ClaudeVision un bloque type=document. Otros proveedores devuelven vacio.
 - Build SuperAdmin verde. Aplica tanto a PDFs reales (Evolution, ya en tronco 52569fe6) como al emulador.
 - Siguiente: validar por emulador (ai_agent_cache_values con factura_costoservicioenergia=650000) y desplegar.
-
 
 ## 2026-09-29 - Evolution: ingerir DOCUMENTOS (PDF) entrantes (MERGEADO a trunk)
 
@@ -6827,8 +6841,6 @@ AiCompose pendiente de validar con agente real en CANVAS-EMP (requiere agente + 
   Ambas migraciones aplicadas al arrancar.
 - Con el membrete ya en prod, queda habilitado crear plantillas de documento CON header (sesion de plantillas).
 - Pendiente aparte (rama, sin merge): feat/evolution-document (ingerir PDF por Evolution).
-
-
 
 ## 2026-09-28 - Plantillas de documento: membrete de empresa por grupo + PDF por documento - rama feat/plantillas-pdf-membrete
 

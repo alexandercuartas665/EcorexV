@@ -116,7 +116,7 @@ Leyenda: R = solo lectura, W = escribe, D = destructiva (la IA debe confirmar). 
 | vincular_contacto | W | regla de la tarea | Liga contacto a una tarea como cliente |
 | preparar_carga_contactos | W | Create y/o Edit | Enlace para cargar o actualizar miles de contactos (ADR-0247); solo simula |
 | estado_carga_contactos | R | View | Simulacion, avance, resultado y filas con problema |
-| confirmar_carga_contactos | W | Create y/o Edit segun la simulacion | Guarda la carga en segundo plano (confirmar=true) |
+| confirmar_carga_contactos | W | Create y/o Edit segun la simulacion | Guarda la carga en segundo plano (huella de la simulacion + confirmar=true) |
 | deshacer_carga_contactos | D | Edit + Delete | Revierte una carga hasta 30 dias despues (confirmar=true) |
 
 ### 2.3 Autoria de FLUJOS (16 + 23 de configuracion) - `TableroMcpToolset.Flujos.cs` / `.FlujosConfig.cs` - permiso `flujos`

@@ -25,6 +25,7 @@ public static class ContactBulkSalida
     {
         carga_id = v.Id,
         estado = Clave(v.Estado),
+        huella = v.Huella,
         archivo = v.Archivo,
         modo = v.Reemplazar ? "reemplazar" : "llenar_vacios",
         filas = v.Total,
@@ -56,7 +57,7 @@ public static class ContactBulkSalida
     {
         ContactBulkEstado.EsperandoArchivo => "Falta subir el archivo con el enlace.",
         ContactBulkEstado.Revisando => "Se esta revisando el archivo: consulta de nuevo en unos segundos.",
-        ContactBulkEstado.Revisada => "Nada se ha guardado. Muestra la simulacion a la persona y, con su aprobacion, confirma la carga (confirmar_carga_contactos). " +
+        ContactBulkEstado.Revisada => "Nada se ha guardado. Muestra la simulacion a la persona y, con su aprobacion, confirma la carga (confirmar_carga_contactos con su 'huella'). " +
             "Para corregir, sube el archivo otra vez con el mismo enlace.",
         ContactBulkEstado.Guardando => "Se esta guardando en segundo plano: consulta de nuevo en un rato.",
         ContactBulkEstado.Terminada => "Lista. Las filas con error, por revisar o repetidas no se guardaron: descarga el reporte, corrigelas y sube solo esas en otra carga.",

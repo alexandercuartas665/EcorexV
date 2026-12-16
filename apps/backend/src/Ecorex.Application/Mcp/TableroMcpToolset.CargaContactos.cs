@@ -43,9 +43,10 @@ public sealed partial class TableroMcpToolset
             Obj(""" "carga_id":{"type":"string"},"ver":{"type":"string","enum":["problemas","avisos","crear","actualizar"]},"desde":{"type":"integer","minimum":0},"cuantas":{"type":"integer","minimum":1,"maximum":100} """)),
         new("confirmar_carga_contactos",
             "GUARDA en el Directorio una carga ya simulada, en segundo plano. Muestra antes la simulacion (estado_carga_contactos) y exige " +
-            "confirmar=true con la aprobacion de la persona. Solo entran las filas por crear o actualizar; las de error, revisar y " +
+            "la 'huella' de ESA simulacion (viene ahi; cambia si suben otro archivo, y entonces hay que mostrarla de nuevo) y confirmar=true " +
+            "con la aprobacion de la persona. Solo entran las filas por crear o actualizar; las de error, revisar y " +
             "repetidas no. Despues consulta estado_carga_contactos hasta 'terminada'.",
-            Obj(""" "carga_id":{"type":"string"},"confirmar":{"type":"boolean"} """, "carga_id", "confirmar")),
+            Obj(""" "carga_id":{"type":"string"},"huella":{"type":"string","description":"la de estado_carga_contactos que se le mostro a la persona"},"confirmar":{"type":"boolean"} """, "carga_id", "huella", "confirmar")),
         new("deshacer_carga_contactos",
             "Deshace una carga ya guardada (hasta 30 dias despues): da de baja los contactos que creo y devuelve los datos que cambio. Lo " +
             "que alguien modifico despues, o ya tiene tareas, se conserva. Exige confirmar=true con la aprobacion de la persona.",
@@ -165,10 +166,11 @@ public sealed partial class TableroMcpToolset
         {
             return Err($"Falta confirmar=true. Esta carga crea {nuevos} contacto(s) y actualiza {cambian}: muestrale la simulacion a la persona y espera su aprobacion.");
         }
+        if (Str(args, "huella") is not { } huella) { return Err("Falta 'huella': la trae estado_carga_contactos junto a la simulacion que se le mostro a la persona."); }
         if (v.Resumen.NuevasEmpresas > 0 && !perms.Can(DirectorioSubPermisos.CrearEmpresa, PermissionAction.Create)) { return Err("Tu usuario no tiene permiso para crear empresas en el Directorio."); }
         if (v.Resumen.NuevasPersonas > 0 && !CanCreatePerson(perms)) { return Err("Tu usuario no tiene permiso para crear personas en el Directorio."); }
         if (cambian > 0 && Need(perms, PermissionAction.Edit, "editar contactos del Directorio") is { } no) { return Err(no); }
-        if (await _carga.ConfirmarAsync(id, ct) is { } error) { return Err(error); }
+        if (await _carga.ConfirmarAsync(id, huella, ct) is { } error) { return Err(error); }
         return Ok(new
         {
             ok = true,
@@ -179,7 +181,7 @@ public sealed partial class TableroMcpToolset
             siguiente = "Se guarda en segundo plano (unos segundos por cada mil filas). Consulta estado_carga_contactos hasta que diga 'terminada'."
         }) with
         {
-            AuditAfter = new { carga_id = id, archivo = v.Archivo, por_crear = nuevos, por_actualizar = cambian }
+            AuditAfter = new { carga_id = id, huella, archivo = v.Archivo, por_crear = nuevos, por_actualizar = cambian }
         };
     }
 

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
 using ClosedXML.Excel;
@@ -19,6 +20,10 @@ public static class ContactBulkArchivo
     public const int TopeBytes = 20 * 1024 * 1024;
     /// <summary>Un libro de Excel se abre entero en memoria y pesa mucho mas que el archivo: tope menor.</summary>
     public const int TopeBytesExcel = 8 * 1024 * 1024;
+    /// <summary>Un .xlsx es un ZIP: pocos MB pueden volverse cientos al abrirlo. Este tope es sobre lo ya descomprimido.
+    /// Medido: con celdas muy cortas ClosedXML usa unos 24 MB de memoria por MB abierto (40 MB = cerca de 1 GB en el peor caso);
+    /// un libro normal de 20.000 filas por 20 columnas abre en 18 MB.</summary>
+    public const int TopeBytesExcelAbierto = 40 * 1024 * 1024;
     public const int TopeFilas = 20_000;
     public const int TopeColumnas = 150;
 
@@ -43,7 +48,14 @@ public static class ContactBulkArchivo
                     return (null, $"El Excel supera {TopeBytesExcel / (1024 * 1024)} MB: guardalo como CSV o parte la carga.");
                 }
                 await Excel.WaitAsync(ct);
-                try { tabla = DeExcel(contenido); }
+                try
+                {
+                    if (!CabeAbierto(contenido, TopeBytesExcelAbierto, ct))
+                    {
+                        return (null, $"El Excel ocupa mas de {TopeBytesExcelAbierto / (1024 * 1024)} MB al abrirlo: guardalo como CSV o deja solo la hoja de los contactos.");
+                    }
+                    tabla = DeExcel(contenido);
+                }
                 finally { Excel.Release(); }
             }
             else if (contenido.Length > 4 && contenido[0] == 0xD0 && contenido[1] == 0xCF)
@@ -86,6 +98,26 @@ public static class ContactBulkArchivo
             .Where(f => f.Error is not null || f.Celdas.Any(c => c is not null))
             .OrderBy(f => f.Fila).ToList();
         return new ContactBulkTabla(r.Table.Headers, filas);
+    }
+
+    /// <summary>Descomprime sin guardar y se detiene al pasar el tope. No se fia del tamano que declara el ZIP: puede mentir.</summary>
+    internal static bool CabeAbierto(byte[] contenido, long tope, CancellationToken ct = default)
+    {
+        using var zip = new ZipArchive(new MemoryStream(contenido, writable: false), ZipArchiveMode.Read);
+        var bloque = new byte[81920];
+        long total = 0;
+        foreach (var parte in zip.Entries)
+        {
+            if (total + parte.Length > tope) { return false; }
+            using var s = parte.Open();
+            int n;
+            while ((n = s.Read(bloque, 0, bloque.Length)) > 0)
+            {
+                ct.ThrowIfCancellationRequested();
+                if ((total += n) > tope) { return false; }
+            }
+        }
+        return true;
     }
 
     private static ContactBulkTabla DeExcel(byte[] contenido)

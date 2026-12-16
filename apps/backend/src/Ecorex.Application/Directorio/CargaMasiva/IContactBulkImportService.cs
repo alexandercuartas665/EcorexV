@@ -41,8 +41,10 @@ public sealed class ContactBulkResumen
     public Dictionary<string, int>? Deshecho { get; set; }
 }
 
+/// <param name="Huella">Identifica la simulacion vigente; cambia con cada archivo. Solo mientras espera confirmacion.</param>
 public sealed record ContactBulkVista(Guid Id, ContactBulkEstado Estado, bool Reemplazar, bool Crear, bool Actualizar, string? Archivo,
-    int Total, int Procesadas, ContactBulkResumen Resumen, string? Detalle, DateTimeOffset CreadaAt, DateTimeOffset? TerminadaAt, bool SePuedeDeshacer);
+    int Total, int Procesadas, ContactBulkResumen Resumen, string? Detalle, DateTimeOffset CreadaAt, DateTimeOffset? TerminadaAt, bool SePuedeDeshacer,
+    string? Huella);
 
 public sealed record ContactBulkFilaVista(int Fila, ContactBulkAccion Accion, string? Nombre, Guid? ContactoId, string? Mensaje, string? Aviso,
     IReadOnlyDictionary<string, string?> Antes, IReadOnlyDictionary<string, string?> Despues);
@@ -75,7 +77,8 @@ public interface IContactBulkImportService
     /// <summary>Enlace de descarga del reporte (un dia). Null si no hay direccion publica.</summary>
     string? EnlaceReporte(Guid id, Guid platformUserId);
 
-    Task<string?> ConfirmarAsync(Guid id, CancellationToken ct = default);
+    /// <summary>Guarda SOLO la simulacion de esa huella: si mientras tanto subieron otro archivo, no se confirma.</summary>
+    Task<string?> ConfirmarAsync(Guid id, string huella, CancellationToken ct = default);
     Task<string?> DeshacerAsync(Guid id, CancellationToken ct = default);
 
     /// <summary>Cargas por guardar o deshacer, de todas las empresas (para el trabajo en segundo plano).</summary>

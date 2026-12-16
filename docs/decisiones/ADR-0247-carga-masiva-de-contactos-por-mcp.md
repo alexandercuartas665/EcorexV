@@ -38,6 +38,16 @@ lista solo corre el limite: los datos seguirian pasando por el modelo.
 - El worker `ContactBulkImportWorker` respeta ECOREX_DISABLE_WORKERS y se puede encender solo con
   ECOREX_ENABLE_CARGA_CONTACTOS_WORKER=true.
 
+## Ajuste tras v0.16.500 (2026-12-16)
+
+1. **Se confirma una simulacion, no una carga.** El enlace acepta otro archivo mientras la carga espera confirmacion, asi que
+   alguien podia cambiarlo entre la revision y el guardado. `estado_carga_contactos` devuelve `huella` (sale de `SubidaAt`, que
+   ahora siempre avanza) y `confirmar_carga_contactos` la exige; la misma hora va en el `WHERE` que encola, de modo que un archivo
+   que entra justo en medio tampoco se cuela. El error no da la huella nueva. Sin migracion.
+2. **Tope del Excel ya descomprimido: 40 MB**, contado al descomprimir (no se usa solo el tamano que declara el ZIP), ademas de los
+   8 MB del archivo. Medido con ClosedXML: un libro de 41 MB de celdas minimas subio el proceso 1 GB; uno normal de 20.000 x 20
+   abre en 18 MB y usa unos 200 MB. Se lee uno a la vez.
+
 ## Descartado
 
 - Una herramienta que reciba la lista de contactos: los datos seguirian pasando por el modelo.

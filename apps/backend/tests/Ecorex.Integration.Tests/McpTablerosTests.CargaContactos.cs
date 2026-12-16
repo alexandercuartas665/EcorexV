@@ -74,10 +74,12 @@ public sealed class McpTablerosCargaContactosTests_Postgres : IClassFixture<Post
         Assert.Equal(5, reporte.Split("\r\n", StringSplitOptions.RemoveEmptyEntries).Length);
         Assert.Contains("Bronce", reporte);
 
-        Assert.True((await Call(e, "confirmar_carga_contactos", new { carga_id = id })).IsError);
-        var ok = await Call(e, "confirmar_carga_contactos", new { carga_id = id, confirmar = true });
-        Assert.False(ok.IsError, ok.Json);
+        var huella = estado.GetProperty("carga").GetProperty("huella").GetString();
+        Assert.True((await Call(e, "confirmar_carga_contactos", new { carga_id = id, huella })).IsError);
         Assert.True((await Call(e, "confirmar_carga_contactos", new { carga_id = id, confirmar = true })).IsError);
+        var ok = await Call(e, "confirmar_carga_contactos", new { carga_id = id, huella, confirmar = true });
+        Assert.False(ok.IsError, ok.Json);
+        Assert.True((await Call(e, "confirmar_carga_contactos", new { carga_id = id, huella, confirmar = true })).IsError);
         Assert.Contains((e.Tenant, id, e.Usuario), await e.Servicio.PendientesAsync());
         await e.Servicio.ProcesarAsync(id);
 
@@ -124,7 +126,7 @@ public sealed class McpTablerosCargaContactosTests_Postgres : IClassFixture<Post
         var (id2, token2) = await PrepararAsync(e, new { });
         vista = await SubirAsync(e, token2, csv);
         Assert.False(vista.Resumen.Filas.ContainsKey("Crear"));
-        Assert.Null(await e.Servicio.ConfirmarAsync(id2));
+        Assert.Null(await e.Servicio.ConfirmarAsync(id2, vista.Huella!));
         await e.Servicio.ProcesarAsync(id2);
         await using (var ctx = _fixture.CreateContext(e.Tenant))
         {
@@ -142,7 +144,7 @@ public sealed class McpTablerosCargaContactosTests_Postgres : IClassFixture<Post
         var (id, token) = await PrepararAsync(e, new { modo = "reemplazar", crear = false });
         var vista = await SubirAsync(e, token, """[{"nit":"900.123.456-7","telefono":"6022222222","ciudad":""},{"nombre":"Otra","tipo":"empresa"}]""");
         Assert.Equal((1, 1), (vista.Resumen.Filas["Actualizar"], vista.Resumen.Filas["Omitida"]));
-        Assert.Null(await e.Servicio.ConfirmarAsync(id));
+        Assert.Null(await e.Servicio.ConfirmarAsync(id, vista.Huella!));
         await e.Servicio.ProcesarAsync(id);
         await using var ctx = _fixture.CreateContext(e.Tenant);
         var t = await ctx.Terceros.AsNoTracking().SingleAsync();
@@ -154,8 +156,8 @@ public sealed class McpTablerosCargaContactosTests_Postgres : IClassFixture<Post
     {
         var e = await EntornoAsync("Carga C", modular: true);
         var (id, token) = await PrepararAsync(e, new { valores_fijos = new { tipo = "empresa", ciudad = "Cali" } });
-        await SubirAsync(e, token, "nombre,nit,correo\nUno SAS,900111222,uno@x.test\nDos SAS,900111333,dos@x.test\n");
-        Assert.Null(await e.Servicio.ConfirmarAsync(id));
+        var vista = await SubirAsync(e, token, "nombre,nit,correo\nUno SAS,900111222,uno@x.test\nDos SAS,900111333,dos@x.test\n");
+        Assert.Null(await e.Servicio.ConfirmarAsync(id, vista.Huella!));
         await e.Servicio.ProcesarAsync(id);
         await using var ctx = _fixture.CreateContext(e.Tenant);
         var t = await ctx.Terceros.AsNoTracking().Include(x => x.Categorias).OrderBy(x => x.IdValor).ToListAsync();
@@ -180,7 +182,7 @@ public sealed class McpTablerosCargaContactosTests_Postgres : IClassFixture<Post
         for (var i = 0; i < 1250; i++) { sb.Append("Persona Numero").Append(i).Append(';').Append(3100000000 + i).Append('\n'); }
         var vista = await SubirAsync(e, token, sb.ToString());
         Assert.Equal(1250, vista.Resumen.Filas["Crear"]);
-        Assert.Null(await e.Servicio.ConfirmarAsync(id));
+        Assert.Null(await e.Servicio.ConfirmarAsync(id, vista.Huella!));
 
         // Se "apaga" el servidor a mitad: lo que falta queda pendiente y otra vuelta lo termina.
         using (var corte = new CancellationTokenSource())
@@ -236,6 +238,30 @@ public sealed class McpTablerosCargaContactosTests_Postgres : IClassFixture<Post
         a.Reloj.Now = DateTimeOffset.UtcNow.AddDays(8);
         await a.Servicio.LimpiarAsync();
         Assert.Equal(ContactBulkEstado.Vencida, (await a.Servicio.VerAsync(id))!.Estado);
+    }
+
+    [Fact]
+    public async Task Confirmar_SoloGuardaElArchivoQueSeReviso()
+    {
+        var e = await EntornoAsync("Carga F");
+        var (id, token) = await PrepararAsync(e, new { });
+        var revisada = await SubirAsync(e, token, "nombre;tipo\nAna Perez;persona\n");
+
+        // Con el mismo enlace entra otro archivo (aqui, en el mismo instante) despues de que la persona vio la simulacion.
+        var cambiada = await SubirAsync(e, token, "nombre;tipo\nOtra Persona;persona\n");
+        Assert.NotEqual(revisada.Huella, cambiada.Huella);
+        var r = await Call(e, "confirmar_carga_contactos", new { carga_id = id, huella = revisada.Huella, confirmar = true });
+        Assert.True(r.IsError);
+        Assert.Contains("otro archivo", r.Json);
+        Assert.DoesNotContain(cambiada.Huella!, r.Json); // no se regala la nueva: hay que volver a mirar la simulacion
+        Assert.Equal(ContactBulkEstado.Revisada, (await e.Servicio.VerAsync(id))!.Estado);
+        Assert.DoesNotContain((await e.Servicio.PendientesAsync()), p => p.CargaId == id);
+
+        Assert.False((await Call(e, "confirmar_carga_contactos", new { carga_id = id, huella = cambiada.Huella, confirmar = true })).IsError);
+        Assert.Null((await e.Servicio.VerAsync(id))!.Huella);
+        await e.Servicio.ProcesarAsync(id);
+        await using var ctx = _fixture.CreateContext(e.Tenant);
+        Assert.Equal("Otra Persona", (await ctx.Terceros.AsNoTracking().SingleAsync()).Nombre);
     }
 
     // ---- Armado ----

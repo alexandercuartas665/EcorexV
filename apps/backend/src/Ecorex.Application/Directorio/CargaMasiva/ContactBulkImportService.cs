@@ -211,7 +211,9 @@ public sealed class ContactBulkImportService(IApplicationDbContext db, IDirector
         carga.Total = filas.Count;
         carga.Procesadas = 0;
         carga.Detalle = null;
-        carga.SubidaAt = reloj.GetUtcNow();
+        // Siempre avanza: de esta hora sale la huella, y dos simulaciones de la misma carga no pueden compartirla.
+        var subida = reloj.GetUtcNow();
+        carga.SubidaAt = carga.SubidaAt is { } previa && subida <= previa ? previa.AddMilliseconds(1) : subida;
         carga.ResumenJson = JsonSerializer.Serialize(resumen, ContactBulkJson.Opciones);
         await db.SaveChangesAsync(ct);
         db.SoltarRastreo();
@@ -247,7 +249,11 @@ public sealed class ContactBulkImportService(IApplicationDbContext db, IDirector
 
     private static ContactBulkVista Vista(ContactBulkImport c)
         => new(c.Id, c.Estado, c.Reemplazar, c.PermiteCrear, c.PermiteActualizar, c.Archivo, c.Total, Math.Min(c.Procesadas, c.Total), Resumen(c), c.Detalle,
-            c.CreatedAt, c.TerminadaAt, SePuedeDeshacer(c));
+            c.CreatedAt, c.TerminadaAt, SePuedeDeshacer(c), Huella(c));
+
+    /// <summary>Sale de la hora de subida leida de la base (en microsegundos, la precision de PostgreSQL).</summary>
+    private static string? Huella(ContactBulkImport c)
+        => c.Estado == ContactBulkEstado.Revisada && c.SubidaAt is { } s ? (s.UtcTicks / 10).ToString("x", CultureInfo.InvariantCulture) : null;
 
     private static bool SePuedeDeshacer(ContactBulkImport c)
         => !c.SinDetalle && (c.Estado == ContactBulkEstado.Terminada || c.Estado == ContactBulkEstado.Fallida);
@@ -314,7 +320,7 @@ public sealed class ContactBulkImportService(IApplicationDbContext db, IDirector
 
     // ============================== Confirmar y deshacer ==============================
 
-    public async Task<string?> ConfirmarAsync(Guid id, CancellationToken ct = default)
+    public async Task<string?> ConfirmarAsync(Guid id, string huella, CancellationToken ct = default)
     {
         if (await db.ContactBulkImports.AsNoTracking().FirstOrDefaultAsync(c => c.Id == id, ct) is not { } c) { return "No existe esa carga."; }
         if (c.Estado != ContactBulkEstado.Revisada)
@@ -327,11 +333,15 @@ public sealed class ContactBulkImportService(IApplicationDbContext db, IDirector
                 _ => "La carga ya no se puede confirmar."
             };
         }
+        if (!string.Equals(Huella(c), huella?.Trim(), StringComparison.OrdinalIgnoreCase))
+        {
+            return "Esa huella no es la de la simulacion actual: subieron otro archivo despues. Consulta otra vez la carga, muestra la nueva simulacion y pide de nuevo la aprobacion.";
+        }
         if (!await db.ContactBulkImportRows.AnyAsync(r => r.CargaId == id && SeGuardan.Contains(r.Accion), ct))
         {
             return "No hay nada que guardar: ninguna fila crea ni cambia contactos.";
         }
-        return await EncolarAsync(id, [ContactBulkEstado.Revisada], ContactBulkEstado.Guardando, ct);
+        return await EncolarAsync(id, [ContactBulkEstado.Revisada], ContactBulkEstado.Guardando, ct, c.SubidaAt);
     }
 
     public async Task<string?> DeshacerAsync(Guid id, CancellationToken ct = default)
@@ -347,14 +357,15 @@ public sealed class ContactBulkImportService(IApplicationDbContext db, IDirector
     }
 
     /// <summary>De una en una por empresa: dos a la vez podrian crear el mismo contacto dos veces.</summary>
-    private async Task<string?> EncolarAsync(Guid id, ContactBulkEstado[] desde, ContactBulkEstado a, CancellationToken ct)
+    /// <param name="subida">Si viene, solo encola ese archivo: otro que entre justo en medio no se cuela.</param>
+    private async Task<string?> EncolarAsync(Guid id, ContactBulkEstado[] desde, ContactBulkEstado a, CancellationToken ct, DateTimeOffset? subida = null)
     {
         if (await db.ContactBulkImports.AnyAsync(c => c.Id != id && (c.Estado == ContactBulkEstado.Guardando || c.Estado == ContactBulkEstado.Deshaciendo), ct))
         {
             return "Hay otra carga trabajando en esta empresa: espera a que termine.";
         }
         var ahora = reloj.GetUtcNow();
-        var n = await db.ContactBulkImports.Where(c => c.Id == id && desde.Contains(c.Estado)).ExecuteUpdateAsync(u => u
+        var n = await db.ContactBulkImports.Where(c => c.Id == id && desde.Contains(c.Estado) && (subida == null || c.SubidaAt == subida)).ExecuteUpdateAsync(u => u
             .SetProperty(c => c.Estado, a).SetProperty(c => c.ConfirmadaAt, ahora)
             .SetProperty(c => c.Procesadas, 0).SetProperty(c => c.Intentos, 0)
             .SetProperty(c => c.Detalle, (string?)null).SetProperty(c => c.ApartadaHasta, (DateTimeOffset?)null), ct);

@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Text;
 using ClosedXML.Excel;
 using Ecorex.Application.Directorio;
@@ -36,6 +37,38 @@ public sealed class ContactBulkTests
         => new(Guid.NewGuid(), nombre, tipo, TerceroEstado.Activo, doc, tel, correo);
 
     // ---- Lectura ----
+
+    [Fact]
+    public async Task Excel_MuyComprimido_SeRechazaSinAbrirlo()
+    {
+        // Pesa pocos KB y descomprimido pasa el tope: no puede llegar a ClosedXML.
+        using var ms = new MemoryStream();
+        using (var zip = new ZipArchive(ms, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            using var s = zip.CreateEntry("xl/worksheets/sheet1.xml", CompressionLevel.SmallestSize).Open();
+            var mega = new byte[1024 * 1024];
+            for (var i = 0; i <= ContactBulkArchivo.TopeBytesExcelAbierto / mega.Length; i++) { s.Write(mega); }
+        }
+        var zipBytes = ms.ToArray();
+        Assert.True(zipBytes.Length < ContactBulkArchivo.TopeBytesExcel);
+        var (tabla, error) = await ContactBulkArchivo.LeerAsync(zipBytes);
+        Assert.Null(tabla);
+        Assert.Contains("al abrirlo", error);
+
+        // El tope suma todas las partes, no mira cada una por separado.
+        Assert.True(ContactBulkArchivo.CabeAbierto(DosPartes(), 2000));
+        Assert.False(ContactBulkArchivo.CabeAbierto(DosPartes(), 1999));
+
+        static byte[] DosPartes()
+        {
+            using var m = new MemoryStream();
+            using (var z = new ZipArchive(m, ZipArchiveMode.Create, leaveOpen: true))
+            {
+                foreach (var n in new[] { "a", "b" }) { using var p = z.CreateEntry(n).Open(); p.Write(new byte[1000]); }
+            }
+            return m.ToArray();
+        }
+    }
 
     [Fact]
     public async Task Excel_ConservaCelularesFechasYNumeroDeFila()

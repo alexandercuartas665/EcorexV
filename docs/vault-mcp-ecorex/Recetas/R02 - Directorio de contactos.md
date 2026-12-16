@@ -82,8 +82,10 @@ Con mas de unos 10, **no repitas `crear_contacto` ni `editar_contacto`**: los da
    codigo: `curl -X PUT --data-binary @contactos.csv "<api_url>"`; tambien recibe JSON `[{"nombre":"Ana","telefono":"300..."}]`.
 2. `estado_carga_contactos` con el `carga_id`: la **simulacion**. Nada se ha guardado. Muestrale a la persona cuantos se crean,
    se actualizan, estan repetidos, hay que revisar o tienen error, y las `columnas_ignoradas`. Con `ver` traes las filas.
-3. Con su aprobacion: `{"name":"confirmar_carga_contactos","arguments":{"carga_id":"...","confirmar":true}}`. Guarda en
-   segundo plano; consulta el estado hasta `terminada`.
+   Guarda la `huella`: identifica ESA simulacion.
+3. Con su aprobacion: `{"name":"confirmar_carga_contactos","arguments":{"carga_id":"...","huella":"...","confirmar":true}}`.
+   Guarda en segundo plano; consulta el estado hasta `terminada`. Si dice que la huella no es la actual, subieron otro
+   archivo: muestra la simulacion nueva y pide la aprobacion otra vez. No reintentes solo con la huella nueva.
 4. Si algo salio mal: `deshacer_carga_contactos` (hasta 30 dias). Lo que alguien cambio despues se conserva.
 
 Reglas que conviene saber:
@@ -93,6 +95,7 @@ Reglas que conviene saber:
 - Una fila en `revisar` es una duda de identidad (dos posibles, o el telefono es de otro nombre). Agrega el `id` y subela de nuevo.
 - Encabezado que no se reconoce: `"columnas":{"Cel 2":"telefono","Observacion":"ignorar"}`.
 - Empresa y persona en el mismo archivo: una fila por cada una; la persona lleva la columna `empresa`.
+- Un Excel que ocupa mas de 40 MB al abrirlo se rechaza aunque pese poco: guardalo como CSV.
 - `reporte_url` descarga las filas que no entraron, con el motivo. Corrigelas y sube solo esas en otra carga.
 - Si la simulacion trae `alerta_envios`, hay filtros con envio automatico encendido: avisa antes de confirmar.
 

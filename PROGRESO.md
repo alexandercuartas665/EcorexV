@@ -2,6 +2,18 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-16 - ECOREX.mcp: confirmar atado a la simulacion y tope de memoria del Excel (ADR-0247, sin desplegar)
+
+- **Hecho**: (1) estado_carga_contactos devuelve `huella` y confirmar_carga_contactos la exige: si con el mismo enlace suben
+  otro archivo despues de la revision, no se confirma y hay que mostrar la simulacion nueva. (2) Un Excel que pasa de 40 MB ya
+  descomprimido se rechaza sin abrirlo; medido, el peor caso permitido usa cerca de 1 GB (con 100 MB habrian sido mas de 2).
+- **Sin migracion.** Cambia el contrato de confirmar_carga_contactos: parametro obligatorio nuevo.
+- **Guia del MCP**: general v12 publicada con OK del usuario (12 empresas, 0 errores); describe v0.16.500.
+- **Pruebas**: build Release 0 errores; dotnet format OK; Application 2768/2768; SuperAdmin 426/426; Domain 35/35;
+  Integration PG 58/58 (MCP de tableros, carga de contactos, Directorio y aislamiento). SQL Server solo compila.
+- **Siguiente**: integra y despliega ECOREX.desarrollo, solo con OK del usuario. Despues, ECOREX.mcp regenera la referencia
+  y publica la guia v13 (la receta R02 de la rama ya explica la huella; no publicarla antes).
+
 ## 2026-12-16 - ECOREX.desarrollo: integra la carga masiva de contactos por MCP como v0.16.500 (sin desplegar)
 
 - **Hecho**: feat/mcp-terminar-tarea (652235d1, ADR-0247) al tronco, sin cambios de codigo. Migracion dual

@@ -358,6 +358,12 @@ if (!disableWorkers || string.Equals(
     builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.HistoricoCargaWorker>();
     builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.PronosticoWorker>(); // ADR-0234
 }
+// ADR-0247: cargas masivas de contactos ya confirmadas.
+if (!disableWorkers || string.Equals(
+    Environment.GetEnvironmentVariable("ECOREX_ENABLE_CARGA_CONTACTOS_WORKER"), "true", StringComparison.OrdinalIgnoreCase))
+{
+    builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.ContactBulkImportWorker>();
+}
 // Tunel de desarrollo real (cloudflared); reemplaza el no-op de Application.
 builder.Services.AddSingleton<Ecorex.Application.Tenancy.IDevTunnel, Ecorex.SuperAdmin.RealTime.CloudflaredTunnel>();
 // Gate por circuito que serializa el acceso al DbContext desde todos los DynamicFormRenderer del
@@ -388,7 +394,7 @@ builder.Services.AddScoped<Ecorex.SuperAdmin.Seeders.MarketplaceStarterSeeder>()
 builder.Services.AddScoped<Ecorex.SuperAdmin.Seeders.LegacyOnboardingSeeder>();
 
 // Tope de aperturas del enlace publico /a/{token} (ADR-0158 D7): 30 por minuto por IP, para que el token
-// no se pueda tantear a fuerza bruta. Igual para el enlace de subida de la IA /subir y /api/subir (ADR-0228),
+// no se pueda tantear a fuerza bruta. Igual para los enlaces de subida de la IA: archivos (ADR-0228) y contactos (ADR-0247),
 // en su propia particion. Fuera de esas rutas no hay limite.
 builder.Services.AddRateLimiter(o =>
 {
@@ -397,6 +403,7 @@ builder.Services.AddRateLimiter(o =>
     {
         var prefix = ctx.Request.Path.StartsWithSegments("/a") ? "a:"
             : ctx.Request.Path.StartsWithSegments("/subir") || ctx.Request.Path.StartsWithSegments("/api/subir") ? "s:"
+            : ctx.Request.Path.StartsWithSegments("/subir-contactos") || ctx.Request.Path.StartsWithSegments("/api/contactos/carga") ? "c:"
             : null;
         return prefix is not null
             ? System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
@@ -2498,6 +2505,8 @@ Ecorex.SuperAdmin.Endpoints.ConfigApiEndpoints.MapConfigApiEndpoints(app);
 Ecorex.SuperAdmin.Endpoints.McpTablerosEndpoints.MapMcpTablerosEndpoints(app);
 // Enlace de subida de imagenes/videos para agentes con codigo (ADR-0228): PUT/POST /api/subir/{token}.
 Ecorex.SuperAdmin.Endpoints.MediaUploadEndpoints.MapMediaUploadEndpoints(app);
+// Carga masiva de contactos por enlace (ADR-0247): /api/contactos/carga/{token}.
+Ecorex.SuperAdmin.Endpoints.ContactBulkEndpoints.MapContactBulkEndpoints(app);
 Ecorex.SuperAdmin.Endpoints.McpWhatsAppEndpoints.MapMcpWhatsAppEndpoints(app);
 // ADR-0182: MCP de MAQUETAS para el PC local (mismo token personal integ:maqueta que la subida de versiones).
 Ecorex.SuperAdmin.Endpoints.McpMaquetasEndpoints.MapMcpMaquetasEndpoints(app);

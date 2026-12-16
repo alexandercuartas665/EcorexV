@@ -51,7 +51,8 @@ Conceptos clave:
 Recetas: [[R01 - Operar tareas y tableros]]"""),
     ("02", "Directorio de contactos", "directorio",
      "buscar_contacto ver_contacto crear_contacto editar_contacto nota_contacto vincular_persona_empresa "
-     "contacto_interno tareas_del_contacto listar_campos_contacto inactivar_contacto reactivar_contacto vincular_contacto",
+     "contacto_interno tareas_del_contacto listar_campos_contacto inactivar_contacto reactivar_contacto vincular_contacto "
+     "preparar_carga_contactos estado_carga_contactos confirmar_carga_contactos deshacer_carga_contactos",
      """El Directorio General (terceros): empresas y personas (clientes, proveedores, prospectos).
 
 Reglas:
@@ -60,6 +61,7 @@ Reglas:
 - `editar_contacto` cambia SOLO lo que envies. Para campos personalizados consulta `listar_campos_contacto`
   antes de usar `campos`.
 - Confirma con el usuario antes de `inactivar_contacto`.
+- Mas de unos 10 contactos: no repitas `crear_contacto`; usa `preparar_carga_contactos` (enlace para Excel, CSV o JSON).
 
 Recetas: [[R02 - Directorio de contactos]]"""),
     ("03", "Flujos de proceso (BPMN)", "flujos",

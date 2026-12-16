@@ -2,6 +2,26 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-16 - ECOREX.mcp: carga masiva de contactos por MCP (ADR-0247, rama feat/mcp-terminar-tarea, sin desplegar)
+
+- **Pedido**: cargar o actualizar miles de contactos del Directorio sin pasarlos uno a uno por el MCP.
+- **Hecho**: 4 herramientas (preparar_, estado_, confirmar_ y deshacer_carga_contactos). La primera da un enlace temporal
+  (1 hora) al que se sube Excel, CSV o JSON de hasta 20.000 filas, por API (PUT /api/contactos/carga/{token}) o desde la
+  pagina /subir-contactos/{token}, que sirve en el celular. Subir solo simula; se guarda al confirmar por el MCP, en
+  segundo plano y por tandas. Por defecto solo llena vacios. Incluye campos propios de la ficha, vinculo con la empresa,
+  reporte de filas con error y deshacer durante 30 dias.
+- **Migracion dual** AddContactBulkImport: 2 tablas nuevas (contact_bulk_imports y contact_bulk_import_rows); no toca nada
+  existente.
+- **Pruebas**: build Release 0 errores; dotnet format OK; Application 2767/2767; SuperAdmin 426/426; Domain 35/35; Integration PG
+  99/99 (todo el MCP, Directorio y aislamiento). SQL Server solo compila. En pantalla, con una base local desechable: 3.002 filas revisadas en 3 s y 3.000 contactos
+  guardados en 12 s (con el equipo saturado la revision llego a 35 s); actualizar sin pisar lo existente, reporte de
+  errores y deshacer, bien.
+- **Arreglado al probar en pantalla**: deshacer daba de baja una empresa aunque le quedaran contactos activos; y la
+  revision del archivo se cortaba si quien subia cerraba la pagina.
+- **Visto de paso, sin tocar**: en una BD vacia la siembra demo falla la primera vez (DatabaseSeeder,
+  EnsureActivityBoardsDemoAsync: numero de tarea repetido). Se evita con ECOREX_SKIP_DEMO_SEED=true.
+- **Siguiente**: integra y despliega ECOREX.desarrollo, solo con OK del usuario (migracion: backup antes). Despues del
+  deploy, ECOREX.mcp regenera la referencia del catalogo y publica el cerebro.
 ## 2026-12-16 - ECOREX.desarrollo: integra 3 ramas de ECOREX.compras como v0.16.498 (sin desplegar)
 
 - **Hecho**: feat/flujo-reabrir-formulario-al-volver (cd05e651), feat/cotizar-matriz-modo-prueba (ce88b628) y

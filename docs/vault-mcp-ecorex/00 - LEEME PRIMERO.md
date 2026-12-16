@@ -64,6 +64,7 @@ Como conectarlos: [[01 - Conectar los MCP]].
 |---|---|---|
 | Ver mis pendientes, crear/mover/cerrar tareas, avanzar pasos de flujo | [[R01 - Operar tareas y tableros]] | `mis_pasos_pendientes`, `crear_tarea`, `completar_paso` |
 | Buscar, crear o editar clientes/proveedores | [[R02 - Directorio de contactos]] | `buscar_contacto`, `crear_contacto` |
+| Cargar o actualizar MUCHOS contactos de una vez (Excel, CSV, JSON) | [[R02 - Directorio de contactos]], parte G | `preparar_carga_contactos`, `estado_carga_contactos`, `confirmar_carga_contactos` |
 | Segmentar contactos y mandarles correos o WhatsApp (campanas) | cerebro `tema: marketing` | `crear_filtro_contactos`, `agregar_paso_correo`, `encender_acciones_filtro` |
 | Publicar en Facebook, Instagram, TikTok o estados de WhatsApp y ver sus vistas y reacciones (Estudio de contenido) | cerebro `tema: marketing`, notas MK13 a MK17 | `estudio_guardar_pieza`, `estudio_programar`, `estudio_resultados` |
 | Disenar un proceso (aprobaciones, pasos, decisiones) | [[R03 - Disenar y publicar un flujo]] y el cerebro `tema: flujos` | `crear_flujo`, `agregar_nodo`, `publicar_flujo` |

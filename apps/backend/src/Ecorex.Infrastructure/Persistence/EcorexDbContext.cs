@@ -413,6 +413,9 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<MttoProgramacion> MttoProgramaciones => Set<MttoProgramacion>();
     public DbSet<MttoActividad> MttoActividades => Set<MttoActividad>();
     public DbSet<MttoMovimiento> MttoMovimientos => Set<MttoMovimiento>();
+    // ADR-0247: carga masiva de contactos.
+    public DbSet<ContactBulkImport> ContactBulkImports => Set<ContactBulkImport>();
+    public DbSet<ContactBulkImportRow> ContactBulkImportRows => Set<ContactBulkImportRow>();
     // ADR-0232: Historico de gran volumen.
     public DbSet<HistoricoContenedor> HistoricoContenedores => Set<HistoricoContenedor>();
     public DbSet<HistoricoRegistro> HistoricoRegistros => Set<HistoricoRegistro>();
@@ -4524,6 +4527,31 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.HasIndex(x => new { x.ContainerId, x.Articulo, x.Fecha });
             b.HasIndex(x => new { x.ContainerId, x.Fecha });
             b.HasOne<DataContainer>().WithMany().HasForeignKey(x => x.ContainerId).OnDelete(DeleteBehavior.Cascade);
+        });
+        // Carga masiva de contactos (ADR-0247): las filas viven y mueren con su carga.
+        modelBuilder.Entity<ContactBulkImport>(b =>
+        {
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Archivo).HasMaxLength(260);
+            b.Property(x => x.ColumnasJson).HasColumnType(jsonColumnType);
+            b.Property(x => x.FijosJson).HasColumnType(jsonColumnType);
+            b.Property(x => x.ResumenJson).HasColumnType(jsonColumnType);
+            b.Property(x => x.Detalle).HasMaxLength(1000);
+            b.HasIndex(x => new { x.TenantId, x.CreatedAt });
+            b.HasIndex(x => x.Estado);
+        });
+        modelBuilder.Entity<ContactBulkImportRow>(b =>
+        {
+            b.Property(x => x.Accion).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Nombre).HasMaxLength(200);
+            b.Property(x => x.Mensaje).HasMaxLength(1000);
+            b.Property(x => x.Aviso).HasMaxLength(1000);
+            b.Property(x => x.DatosJson).HasColumnType(jsonColumnType).IsRequired();
+            b.Property(x => x.AntesJson).HasColumnType(jsonColumnType);
+            b.Property(x => x.DespuesJson).HasColumnType(jsonColumnType);
+            b.HasIndex(x => new { x.CargaId, x.Fila }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.TerceroId });
+            b.HasOne(x => x.Carga).WithMany().HasForeignKey(x => x.CargaId).OnDelete(DeleteBehavior.Cascade);
         });
         modelBuilder.Entity<HistoricoCarga>(b =>
         {

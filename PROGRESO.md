@@ -2,6 +2,16 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-16 (13) - Precios de Transferencia: maqueta, manuales y cerebro cargados en ECOREX
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Hecho (produccion, con OK del usuario, API de plataforma ADR-0213, empresa PROYECTOS):**
+  - Maqueta `precios-transferencia` v1: portada, maqueta, simulador, manual e informe (1259 archivos, 10,3 MB).
+  - Cerebro plantilla `precios-de-transferencia` v1, destino solo PROYECTOS, EDITABLE: 151 notas (25 del proyecto y 126 del marco legal).
+- **En el repo:** `docs/precios-transferencias/index.html` (portada) y `empaquetar-ecorex.py` (arma los dos ZIP; en las notas cambia el nombre del cliente por "la firma" y quita rutas locales; no sube nada y no modifica el vault).
+- **Verificado:** paquete probado en local (0 enlaces rotos entre paginas); la API confirmo 1259 archivos y 151 notas nuevas, sin error. Falta abrirlo dentro de PROYECTOS con sesion.
+- **Ojo:** por ser editable, volver a publicar la plantilla NO actualiza el cerebro de PROYECTOS (resultado "skipped"); se edita alli o se importa el ZIP en ese cerebro. La maqueta si se actualiza subiendo otra version.
+
 ## 2026-12-14 (12) - Precios de Transferencia: simulaciones estrictas (un paso = una accion visible)
 
 - **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.

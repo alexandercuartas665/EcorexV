@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Informe de compra - ECOREX (maqueta)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap">
+<style>
+/* Tokens del producto (css/base.css de la maqueta). */
+:root {
+  --bg: #F2F2F3; --surface: #fff; --surface-2: #FAFAFA; --ink: #1B1B1E; --ink-2: #5C5C66; --ink-3: #74747E;
+  --line: rgba(20,20,25,.08); --line-2: rgba(20,20,25,.16); --brand: #1B1B1E; --on-brand: #fff;
+  --blue: #2563EB; --blue-bg: #E6EFFE; --rose: #C81E45; --rose-bg: #FEE7EC; --green: #12803A; --green-bg: #DDF6E6;
+  --amber: #955A00; --amber-bg: #FBEFD4; --violet: #7C3AED; --violet-bg: #EEE8FD; --slate: #52607A; --slate-bg: #EEF1F5;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 'Hanken Grotesk', system-ui, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; }
+button, select { font: inherit; color: inherit; }
+button:focus-visible, select:focus-visible, tr:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.barra { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line-2); }
+.barra > div { max-width: 1080px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.barra .aviso { flex: 1; min-width: 200px; font-size: 13px; color: var(--ink-2); }
+.btn { height: 40px; padding: 0 16px; border-radius: 13px; border: 1px solid var(--line-2); background: var(--surface); font-weight: 600; cursor: pointer; }
+.btn:hover { border-color: var(--ink); } .btn.p { background: var(--brand); color: var(--on-brand); }
+.hoja { max-width: 1080px; margin: 24px auto; background: var(--surface); border-radius: 20px; padding: 40px 44px; }
+.cab { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; color: var(--ink-2); font-size: 13px; }
+.cab b { color: var(--ink); }
+h1 { font-size: 34px; line-height: 1.12; letter-spacing: -.025em; margin: 26px 0 10px; max-width: 20em; text-wrap: balance; }
+.lead { font-size: 16px; color: var(--ink-2); max-width: 62ch; margin: 0; } .lead b { color: var(--ink); }
+h2 { font-size: 20px; letter-spacing: -.015em; margin: 0 0 4px; } section { margin-top: 44px; scroll-margin-top: 74px; }
+.sub { color: var(--ink-2); margin: 0 0 14px; max-width: 70ch; }
+.cifras { display: grid; grid-template-columns: repeat(4, 1fr); margin: 28px 0 0; border: 1px solid var(--line-2); border-radius: 14px; }
+.cifras div { padding: 14px 18px; } .cifras div + div { border-left: 1px solid var(--line-2); }
+.cifras b { display: block; font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; } .cifras span { font-size: 13px; color: var(--ink-2); }
+.filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.f { border: 1px solid var(--line-2); background: var(--surface); border-radius: 11px; min-height: 36px; padding: 0 13px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.f[aria-pressed=true] { background: var(--ink); color: var(--on-brand); }
+.tx { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-size: 12px; font-weight: 600; color: var(--ink-2); padding: 8px 10px; border-bottom: 1px solid var(--line-2); vertical-align: bottom; }
+td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.n { text-align: right; white-space: nowrap; } th:first-child, td:first-child { padding-left: 0; } th:last-child, td:last-child { padding-right: 0; }
+.prov td { background: var(--surface-2); font-weight: 700; padding: 9px 10px; border-bottom: 1px solid var(--line-2); }
+.prov td small { font-weight: 500; color: var(--ink-2); font-size: 12.5px; margin-left: 8px; }
+tbody tr.p { cursor: pointer; } tbody tr.p:hover td { background: var(--surface-2); }
+.p td:first-child b { display: block; font-weight: 600; } .p small { color: var(--ink-2); font-size: 12.5px; }
+.pedir { font-size: 17px; font-weight: 800; }
+.pill { display: inline-block; white-space: nowrap; padding: 2px 9px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+.rose { color: var(--rose); background: var(--rose-bg); } .amber { color: var(--amber); background: var(--amber-bg); } .green { color: var(--green); background: var(--green-bg); }
+.violet { color: var(--violet); background: var(--violet-bg); } .slate { color: var(--slate); background: var(--slate-bg); }
+.total td { font-weight: 800; border-bottom: 0; border-top: 2px solid var(--ink); font-size: 15px; }
+.dos { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.eleg { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; } select { height: 40px; border-radius: 11px; border: 1px solid var(--line-2); background: var(--surface); padding: 0 12px; font-weight: 600; max-width: 100%; }
+.ley { display: flex; gap: 16px; font-size: 12.5px; color: var(--ink-2); margin-bottom: 4px; flex-wrap: wrap; } .ley i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.graf { position: relative; } .graf svg { display: block; width: 100%; height: auto; overflow: visible; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: #fff; font-size: 12.5px; border-radius: 8px; padding: 6px 10px; white-space: nowrap; transform: translate(-50%, -100%); opacity: 0; }
+.cuenta { margin: 0; } .cuenta div { display: flex; justify-content: space-between; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.cuenta dt { color: var(--ink-2); } .cuenta dt small { display: block; font-size: 12.5px; } .cuenta dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cuenta .r { border-top: 2px solid var(--ink); border-bottom: 0; font-size: 16px; } .cuenta .r dt { color: var(--ink); font-weight: 700; }
+.reglas { margin: 0; padding-left: 18px; color: var(--ink-2); max-width: 75ch; } .reglas li + li { margin-top: 5px; }
+dialog { border: 0; border-radius: 20px; padding: 26px; width: min(520px, calc(100vw - 32px)); color: var(--ink); } dialog::backdrop { background: rgba(20,20,25,.45); }
+dialog h3 { margin: 0 0 6px; font-size: 18px; } dialog ul { padding-left: 18px; margin: 12px 0; } dialog li + li { margin-top: 7px; } dialog .btn { margin-top: 10px; }
+.movil, .impreso { display: none; }
+@media screen and (max-width: 760px) {
+  .barra > div { padding: 10px 16px; } .barra .aviso { flex-basis: 100%; } .barra .btn { flex: 1; padding: 0 8px; }
+  .hoja { margin: 0; border-radius: 0; padding: 24px 16px 40px; } h1 { font-size: 27px; margin-top: 20px; } .lead { font-size: 15px; }
+  .cifras { grid-template-columns: 1fr 1fr; } .cifras div:nth-child(3) { border-left: 0; } .cifras div:nth-child(n+3) { border-top: 1px solid var(--line-2); }
+  .dos { grid-template-columns: minmax(0, 1fr); gap: 22px; } .ancho { display: none; } .movil { display: block; }
+  section { scroll-margin-top: 112px; }
+  td, th { padding-left: 6px; padding-right: 6px; }
+}
+@media print {
+  @page { size: letter; margin: 14mm; }
+  body { background: #fff; font-size: 11px; } .barra, .filtros, .eleg select, .solo { display: none !important; } .hoja { margin: 0; padding: 0; max-width: none; border-radius: 0; }
+  h1 { font-size: 24px; margin-top: 14px; } .lead { font-size: 13px; } section { margin-top: 24px; } td { padding-top: 5px; padding-bottom: 5px; } tr, .cifras, .dos { break-inside: avoid; } h2, .sub, .eleg, .prov { break-after: avoid; } .impreso { display: inline; font-size: 14px; margin-right: 8px; }
+  small, .p small, .cuenta dt small, .prov td small, th, .pill, .cab, .ley, .cifras span { font-size: 10px; } .pedir { font-size: 13px; } .p td:first-child b { white-space: nowrap; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<div class="barra"><div>
+  <span class="aviso"><b>Maqueta.</b> Datos inventados; nada se guarda ni se env&#237;a.</span>
+  <button class="btn" data-d="excel">Excel</button><button class="btn" id="pdf">PDF</button><button class="btn" data-d="enviar">Enviar</button><button class="btn p" data-d="aprobar">Aprobar</button>
+</div></div>
+<main class="hoja">
+  <div class="cab"><span><b>Droguer&#237;a El Roble (demo)</b><br>Informe de compra: Medicamentos</span><span>Mi&#233;rcoles 16 de diciembre de 2026<br>Pr&#243;xima compra: jueves 31 de diciembre</span></div>
+  <h1 id="titulo"></h1>
+  <p class="lead" id="lead"></p>
+  <div class="cifras" id="cifras"></div>
+
+  <section>
+    <h2>Qu&#233; pedir</h2>
+    <p class="sub">Por proveedor, primero lo m&#225;s urgente. <span class="solo">Toca un producto para ver de d&#243;nde sale la cantidad.</span></p>
+    <div class="filtros" id="filtros"></div>
+    <div class="tx"><table><thead><tr><th>Producto</th><th class="ancho">Estado</th><th class="n ancho">Hay</th><th class="n ancho">Viene</th><th class="ancho">Por qu&#233;</th><th class="n">Pedir</th><th class="n ancho">Costo</th></tr></thead><tbody id="plan"></tbody></table></div>
+  </section>
+
+  <section id="detalle">
+    <h2>De d&#243;nde sale la cantidad</h2>
+    <p class="sub">Lo vendido, lo que se espera vender y la cuenta de la compra.</p>
+    <div class="eleg"><label class="solo" for="sel">Producto</label><select id="sel"></select><span id="chips"></span></div>
+    <div class="dos"><div><div class="ley"><span><i style="background:#9AA3B2"></i>Vendido</span><span><i style="background:#2563EB"></i>Pron&#243;stico</span></div><div class="graf" id="graf"></div></div><dl class="cuenta" id="cuenta"></dl></div>
+  </section>
+
+  <section>
+    <h2>Se van a vencer</h2>
+    <p class="sub">Al ritmo de venta esperado, estas unidades no alcanzan a salir. No se cuentan como existencias.</p>
+    <div class="tx"><table><thead><tr><th>Producto</th><th class="ancho">Lote</th><th>Vence</th><th class="n">Se vencer&#237;an</th><th class="n ancho">Costo</th></tr></thead><tbody id="vence"></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>No se piden ahora</h2>
+    <div class="tx"><table><thead><tr><th>Producto</th><th>Estado</th><th class="n ancho">Hay</th><th class="ancho">Por qu&#233;</th></tr></thead><tbody id="resto"></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>C&#243;mo se calcul&#243;</h2>
+    <ul class="reglas">
+      <li>Se compra cada 15 d&#237;as. El pedido alcanza hasta que llegue el siguiente, m&#225;s una reserva.</li>
+      <li>La reserva es mayor en los productos m&#225;s importantes y en los que m&#225;s cambian de un mes a otro.</li>
+      <li>A son los que mueven el primer 80% del dinero; B, los que siguen hasta el 95%. Lo dem&#225;s es C y se compra contra pedido.</li>
+      <li>Ventas hasta el 30 de noviembre. Existencias del 16 de diciembre.</li>
+    </ul>
+  </section>
+</main>
+<dialog id="dlg"><div></div><button class="btn p" id="cerrar">Entendido</button></dialog>
+<script>
+'use strict';
+// Datos inventados. Cada numero del informe sale de estas filas con la cuenta del ADR-0245.
+const CADA = 15, HOY = new Date(2026, 11, 16), Z = { A: 2.054, B: 1.645 };
+const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const PROV = { andino: ['Laboratorio Andino', 7], costa: ['Distribuidora de la Costa', 5], sierra: ['Farma Sierra', 10] };
+// codigo, nombre, proveedor, importancia, costo, hay, viene, pronostico, error, estacion (0-1), se vence [lote, fecha, cantidad]
+const P = [
+  ['MED-014','Acetaminof\u00e9n 500 mg x 100','andino','A',9800,0,0,168,.16,.18],
+  ['MED-022','Losart\u00e1n 50 mg x 30','andino','A',7400,21,0,142,.12,.04],
+  ['MED-031','Omeprazol 20 mg x 30','andino','A',8900,58,0,118,.15,.06],
+  ['MED-045','Metformina 850 mg x 30','andino','B',6100,30,20,74,.14,.04],
+  ['MED-052','Amlodipino 5 mg x 30','andino','B',5200,64,0,61,.13,.05],
+  ['MED-060','Ibuprofeno 400 mg x 50','costa','A',11200,9,0,131,.21,.16],
+  ['MED-063','Loratadina 10 mg x 10','costa','B',3900,0,0,57,.27,.3],
+  ['MED-071','Suero oral 500 ml','costa','A',4600,72,0,126,.24,.22],
+  ['MED-078','Vitamina C 500 mg x 100','costa','B',16500,74,0,48,.22,.28,['L-2281','10 ene. 2027',34]],
+  ['MED-083','Salbutamol inhalador','sierra','A',14300,12,0,66,.19,.24],
+  ['MED-090','Atorvastatina 20 mg x 30','sierra','A',18700,47,0,83,.14,.04],
+  ['MED-096','Cetirizina 10 mg x 10','sierra','B',4300,140,0,45,.25,.26,['L-1907','15 feb. 2027',49]],
+  ['MED-101','Naproxeno 250 mg x 20','andino','B',7900,71,0,52,.18,.08],
+  ['MED-118','Col\u00e1geno en polvo 300 g','costa','C',42000,3,0,4,.6,.1],
+  ['MED-125','Tensi\u00f3metro digital','sierra','C',98000,0,0,2,.7,.1],
+  ['MED-131','Rodillera talla M','costa','C',31000,1,0,1.5,.7,.1]
+].map(([cod,nom,prov,abc,costo,hay,viene,pron,err,est,v], k) => {
+  const entrega = PROV[prov][1], dia = pron / 30, plazo = entrega + CADA, demanda = dia * plazo;
+  const contra = abc === 'C', reserva = contra ? 0 : Math.ceil(Z[abc] * 1.25 * err * pron * Math.sqrt(plazo / 30));
+  const tener = contra ? 0 : Math.ceil(demanda) + reserva, sirve = hay + viene - (v ? v[2] : 0), pedir = contra ? 0 : Math.max(0, tener - sirve);
+  const dias = Math.floor(sirve / dia);
+  const estado = contra ? ['Contra pedido','slate',4] : sirve <= 0 ? ['Agotado','rose',0] : dias < entrega ? ['No alcanza','rose',1] : pedir ? ['Pedir','amber',2] : ['Bien','green',3];
+  const azar = i => Math.sin((k + 1) * 12.9898 + i * 78.233) * .5 + Math.sin((k + 2) * 3.7 + i * 5.1) * .5;
+  const serie = Array.from({ length: 18 }, (_, i) => Math.max(0, Math.round(pron * (.86 + i * .008) * (1 + est * Math.cos((i + 5 - 11) / 6 * Math.PI)) * (1 + err * azar(i)))));
+  const futuro = [0, 1, 2].map(i => Math.round(pron * (1 + est * .5 * (Math.cos(i / 6 * Math.PI) - 1))));
+  return { cod, nom, prov, abc, costo, hay, viene, pron, err, v, entrega, plazo, demanda: Math.ceil(demanda), reserva, tener, sirve, pedir, dias, estado, serie, futuro, contra };
+});
+const $ = s => document.querySelector(s), num = n => Math.round(n).toLocaleString('es-CO'), plata = n => '$ ' + num(n), suma = (l, f) => l.reduce((a, x) => a + f(x), 0);
+const fecha = d => { const f = new Date(HOY); f.setDate(f.getDate() + d); return f.getDate() + ' ' + MESES[f.getMonth()] + '.'; };
+const pill = e => `<span class="pill ${e[1]}">${e[0]}</span>`;
+const porque = p => p.estado[0] === 'Agotado' ? `Sin existencias. Llega el ${fecha(p.entrega)}`
+  : p.estado[0] === 'No alcanza' ? `Se acaba el ${fecha(p.dias)} y el pedido llega el ${fecha(p.entrega)}`
+  : p.dias >= p.plazo ? `Alcanza hasta el ${fecha(p.dias)}, pero sin la reserva completa`
+  : `Alcanza hasta el ${fecha(p.dias)}; el pedido siguiente llega el ${fecha(p.plazo)}`;
+const pide = P.filter(p => p.pedir > 0), cero = pide.filter(p => p.estado[2] === 0), corto = pide.filter(p => p.estado[2] === 1), vence = P.filter(p => p.v);
+const costo = suma(pide, p => p.pedir * p.costo);
+
+$('#titulo').textContent = `Pide ${num(suma(pide, p => p.pedir))} unidades de ${pide.length} productos`;
+$('#lead').innerHTML = `La compra cuesta <b>${plata(costo)}</b>. Lo m\u00e1s urgente: <b>${cero.length} productos agotados</b> y <b>${corto.length} que se acaban antes de que llegue el pedido</b>.`;
+$('#cifras').innerHTML = [[cero.length, 'Agotados'], [corto.length, 'No alcanzan'], [pide.length - cero.length - corto.length, 'Pedir en esta compra'], [plata(suma(vence, p => p.v[2] * p.costo)), 'Se vencer\u00edan sin venderse']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
+
+let filtro = '';
+function plan() {
+  const op = [['', 'Todo', pide.length], ['Agotado', 'Agotado', cero.length], ['No alcanza', 'No alcanza', corto.length], ['Pedir', 'Pedir', pide.length - cero.length - corto.length]];
+  $('#filtros').innerHTML = op.map(([k, t, n]) => `<button class="f" data-f="${k}" aria-pressed="${k === filtro}">${t} ${n}</button>`).join('');
+  const l = pide.filter(p => !filtro || p.estado[0] === filtro);
+  $('#plan').innerHTML = Object.entries(PROV).map(([k, [nom, dias]]) => {
+    const g = l.filter(p => p.prov === k).sort((a, b) => a.estado[2] - b.estado[2] || a.dias - b.dias);
+    return !g.length ? '' : `<tr class="prov"><td colspan="7">${nom}<small>Entrega en ${dias} d\u00edas. ${num(suma(g, p => p.pedir))} unidades, ${plata(suma(g, p => p.pedir * p.costo))}</small></td></tr>` + g.map(p =>
+      `<tr class="p" tabindex="0" data-c="${p.cod}"><td><b>${p.nom}</b><small>${p.cod}, importancia ${p.abc}</small><span class="movil" style="margin-top:4px">${pill(p.estado)}<br><small>${porque(p)}</small></span></td><td class="ancho">${pill(p.estado)}</td><td class="n ancho">${num(p.hay)}</td><td class="n ancho">${num(p.viene)}</td><td class="ancho">${porque(p)}</td><td class="n pedir">${num(p.pedir)}</td><td class="n ancho">${plata(p.pedir * p.costo)}</td></tr>`).join('');
+  }).join('') + `<tr class="total"><td>Total</td><td class="ancho" colspan="4"></td><td class="n">${num(suma(l, p => p.pedir))}</td><td class="n ancho">${plata(suma(l, p => p.pedir * p.costo))}</td></tr>`;
+}
+function detalle(cod) {
+  const p = P.find(x => x.cod === cod); $('#sel').value = cod;
+  $('#chips').innerHTML = `<b class="impreso">${p.nom}</b>` + pill(p.estado);
+  const t = [...p.serie, ...p.futuro], W = innerWidth < 760 ? 380 : 620, H = 250, b = 26, iz = 34, max = Math.max(...t), paso = [5, 10, 20, 25, 50, 100].find(s => max / s <= 5) || 100, top = Math.ceil(max / paso) * paso;
+  const a = (W - iz) / t.length, y = v => H - b - v / top * (H - b - 8);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Unidades por mes de ${p.nom}">`;
+  for (let v = 0; v <= top; v += paso) s += `<line x1="${iz}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(20,20,25,.09)"/><text x="${iz - 7}" y="${y(v) + 4}" text-anchor="end" font-size="11.5" fill="#5C5C66">${v}</text>`;
+  t.forEach((v, i) => {
+    const m = (i + 5) % 12, x = iz + i * a + 2, w = a - 4, hh = H - b - y(v), r = Math.min(4, hh);
+    if (hh > 0) s += `<path d="M${x} ${H - b}v${-(hh - r)}q0 ${-r} ${r} ${-r}h${w - 2 * r}q${r} 0 ${r} ${r}v${hh - r}z" fill="${i < 18 ? '#9AA3B2' : '#2563EB'}"/>`;
+    if (i % 3 === 0) s += `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle" font-size="11.5" fill="#5C5C66">${MESES[m]}${i === 0 || m === 0 ? ' ' + (i < 7 ? '25' : i < 19 ? '26' : '27') : ''}</text>`;
+    s += `<rect x="${iz + i * a}" y="0" width="${a}" height="${H - b}" fill="transparent" data-x="${(x + w / 2) / W * 100}" data-y="${y(v) / H * 100}" data-t="${MESES[m]} ${i < 7 ? 2025 : i < 19 ? 2026 : 2027}: ${num(v)} ${i < 18 ? 'vendidas' : 'esperadas'}"/>`;
+  });
+  $('#graf').innerHTML = s + '</svg><div class="tip"></div>';
+  const f = (t, n, x, c) => `<div class="${c || ''}"><dt>${t}${x ? `<small>${x}</small>` : ''}</dt><dd>${n}</dd></div>`;
+  $('#cuenta').innerHTML = p.contra ? f('Se espera vender al mes', num(p.pron)) + f('Hay', num(p.hay)) + f('Pedir', '0', 'Se compra cuando un cliente lo pide', 'r')
+    : f('Se esperan vender', num(p.demanda), `En ${p.plazo} d\u00edas: ${p.entrega} de entrega y ${CADA} hasta la compra siguiente`) + f('Reserva', '+ ' + num(p.reserva), `El pron\u00f3stico se equivoca ${Math.round(p.err * 100)}% en promedio`) + f('Hay que tener', num(p.tener)) + f('Hay', '\u2212 ' + num(p.hay)) + (p.viene ? f('Viene en camino', '\u2212 ' + num(p.viene)) : '') + (p.v ? f('Se vencer\u00edan', '+ ' + num(p.v[2]), 'No cuentan como existencias') : '') + f('Pedir', num(p.pedir), '', 'r');
+}
+$('#vence').innerHTML = vence.map(p => `<tr><td><b style="font-weight:600">${p.nom}</b></td><td class="ancho">${p.v[0]}</td><td>${p.v[1]}</td><td class="n">${p.v[2]} de ${p.hay}</td><td class="n ancho">${plata(p.v[2] * p.costo)}</td></tr>`).join('');
+$('#resto').innerHTML = P.filter(p => !p.pedir).map(p => `<tr><td><b style="font-weight:600">${p.nom}</b></td><td>${pill(p.estado)}</td><td class="n ancho">${num(p.hay)}</td><td class="ancho">${p.contra ? 'Se vende poco: se compra cuando un cliente lo pide' : `Alcanza hasta el ${fecha(p.dias)}`}</td></tr>`).join('');
+$('#sel').innerHTML = P.map(p => `<option value="${p.cod}">${p.nom}</option>`).join('');
+plan(); detalle('MED-060');
+
+const D = {
+  excel: '<h3>As\u00ed sale el Excel</h3><ul><li><b>Plan de compra:</b> la tabla de este informe, con filtros y el total.</li><li><b>Detalle:</b> un producto a la vez; se elige en una lista, con su gr\u00e1fica y su cuenta.</li><li><b>Por vencer:</b> lotes, fechas y unidades.</li><li><b>Todos los productos:</b> tambi\u00e9n los que no se piden.</li></ul>',
+  enviar: '<h3>Enviar el informe</h3><p>Se elige qui\u00e9n lo recibe, por correo o por WhatsApp. Puede salir solo cada vez que se calcule, por ejemplo cada 15 d\u00edas.</p><p>Llega el resumen con el PDF y el Excel.</p>',
+  aprobar: '<h3>Aprobar la compra</h3><p>Se pueden cambiar las cantidades antes de aprobar. Despu\u00e9s, los productos pasan a Requerimientos y Compras, como hoy.</p>'
+};
+const dlg = $('#dlg');
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-d]'), f = e.target.closest('[data-f]'), r = e.target.closest('tr.p');
+  if (b) { dlg.firstElementChild.innerHTML = D[b.dataset.d]; dlg.showModal(); }
+  if (f) { filtro = f.dataset.f; plan(); }
+  if (r) ver(r.dataset.c);
+});
+function ver(c) { detalle(c); $('#detalle').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('tr.p')) ver(e.target.dataset.c); });
+$('#cerrar').onclick = () => dlg.close(); $('#pdf').onclick = () => print(); $('#sel').onchange = e => detalle(e.target.value);
+$('#graf').addEventListener('pointermove', e => { const r = e.target.closest('rect'), t = $('.tip'); if (!r) { t.style.opacity = 0; return; } t.textContent = r.dataset.t; t.style.left = Math.min(86, Math.max(14, r.dataset.x)) + '%'; t.style.top = `calc(${r.dataset.y}% - 6px)`; t.style.opacity = 1; });
+$('#graf').addEventListener('pointerleave', () => { $('.tip').style.opacity = 0; });
+</script>
+</body>
+</html>

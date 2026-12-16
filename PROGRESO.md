@@ -2,6 +2,45 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-16 - ECOREX.desarrollo: integra feat/pronosticos como v0.16.503 (sin desplegar)
+
+- **Hecho**: une feat/pronosticos (3fb17dfe, 7 commits): informe de compra en pantalla, HTML y Excel (ADR-0248) y comprar cada
+  tantos dias, contra pedido y pedido minimo (ADR-0245). Solo choco PROGRESO.md: quedan las entradas de los dos lados.
+- **Migraciones**: PronosticosContraPedido y PronosticosPedidoMinimo, solo agregan columnas opcionales. La primera tiene fecha
+  anterior a AddWorkflowReopenFormsOnRestart y AddContactBulkImport, ya en prod: EF la aplica igual. Sin cambios de modelo
+  pendientes en PostgreSQL ni SQL Server.
+- **Ajuste propio**: el aviso "Preparando el Excel" salia con un reloj gigante y el texto cortado; faltaba el tamano del icono.
+- **OJO al desplegar**: en modelos existentes pueden cambiar las cantidades sugeridas. Ya no se sugiere lo que lleva 12 meses
+  sin venta y el empaque se respeta en todos los tipos de inventario.
+- **Pruebas**: build Release 0 errores; Application 2790/2790; SuperAdmin 426/426; Domain 35/35; Integration PG 42/42
+  (pronosticos, historicos y aislamiento); dotnet format OK. SQL Server solo compila. En pantalla: informe, Excel y HTML.
+- **v0.16.502 no salio sola**: el CI fallo porque Docker Hub limito las descargas (429), no por el codigo. Sale con esta version.
+- **Siguiente**: desplegar v0.16.503 al pasar el CI (OK del usuario dado).
+
+## 2026-12-16 - ECOREX.pronosticos: informe de compra en pantalla, HTML y Excel (ADR-0248, rama feat/pronosticos)
+
+- **Hecho**: pestana "Informe de compra" en los modelos de inventario, interactiva y con ayudas; se descarga en HTML (se abre
+  sin conexion), Excel (con totales, ficha por producto y grafica) y PDF. Aprobar usa la ventana de siempre. Nuevos datos: pedido
+  minimo por articulo, y documento y fecha de lo que viene en camino. Lo que no se vende hace 12 meses no se sugiere.
+- **Migracion dual** PronosticosPedidoMinimo: pronostico_articulos.minimo nula.
+- **Pruebas**: Application 2757/2757; Integration PG Pronosticos 17/17 (la del informe se repitio tras corregirla); las cuentas en
+  JavaScript y en C# dan igual en 2.000 casos al azar; dotnet format OK en lo tocado. Probado en local con datos reales de un cliente.
+  Sin correr: SQL Server (queda al CI) y aprobar de punta a punta desde el informe.
+- **Cortes de importancia**: los modelos nuevos nacen en 80/95 (decision del usuario); los que ya existen siguen como estaban.
+- **Siguiente**: envio automatico por correo o WhatsApp. Push y deploy solo con OK del usuario.
+
+## 2026-12-16 - ECOREX.pronosticos: comprar cada tantos dias, contra pedido y "Anio pasado" con 2 anios (ADR-0245, rama feat/pronosticos)
+
+- **Hecho**: opcion "Se compra" en el paso "Cuando avisar" (cuando haga falta, cada semana, 15 dias o mes); "No se guarda:
+  contra pedido" por importancia y por articulo; "Anio pasado" pide 24 meses. Se corrige el asistente, que se encimaba entre
+  901 y 1100 px de ancho.
+- **Migracion dual** PronosticosContraPedido: pronostico_articulos.contra_pedido nula. Los modelos existentes compran igual.
+- **Pruebas**: Application (Pronosticos y Cartera) 227/227; Integration PG Pronosticos 17/17; SuperAdmin 426/426; dotnet format
+  OK. Probado en pantalla en local con datos reales de un cliente (no estan en el repo ni en prod).
+- **Cortes de importancia configurables** en "Importancia" (siguen en 70/90 si nadie los cambia); sin migracion.
+- **Siguiente**: informe de compra del sistema (maqueta por aprobar).
+  Push y deploy solo con OK del usuario.
+
 ## 2026-12-16 - ECOREX.desarrollo: las campanas de WhatsApp respetan la lista negra y la BAJA (v0.16.502, sin desplegar)
 
 - **Origen**: hallazgo de la sesion de documentacion. El motor de acciones no consultaba la lista negra (pendiente de v0.16.466).

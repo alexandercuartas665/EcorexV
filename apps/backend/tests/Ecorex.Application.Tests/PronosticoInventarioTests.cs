@@ -1,4 +1,5 @@
 using Ecorex.Application.Pronosticos;
+using Ecorex.Domain.Entities;
 using Xunit;
 
 namespace Ecorex.Application.Tests;
@@ -31,6 +32,51 @@ public sealed class PronosticoInventarioTests
     {
         Assert.Equal(0, PronosticoInventario.Reponer(P, Primer, Hoy, 15, 95, 40, 208).Sugerida);
         Assert.Equal(228, PronosticoInventario.Reponer(P, Primer, Hoy, 15, 95, 40, 207).Sugerida);
+    }
+
+    // ---- Comprar cada tantos dias y contra pedido (ADR-0245) ----
+
+    [Theory]
+    [InlineData(7, 98, 40d, 60, 15, 87.7758, 307, 247)]
+    [InlineData(7, 90, null, 500, 15, 62.0225, 282, 0)]     // hay de sobra
+    [InlineData(15, 95, 40d, 200, 30, 100.4291, 527, 327)]
+    [InlineData(15, 95, 40d, null, 7, 70.2206, 290, null)]
+    public void Si_se_compra_cada_tantos_dias_el_pedido_dura_hasta_que_llegue_el_siguiente(int dias, int nivel, double? error, int? hay, int cada, double reserva, int tener, int? sugerida)
+    {
+        var r = PronosticoInventario.Reponer(P, Primer, Hoy, dias, nivel, error, hay, cada);
+        Assert.Equal(reserva, r.Reserva, 4);
+        Assert.Equal((tener, (decimal?)hay, (decimal?)sugerida), (r.PuntoPedido, r.Disponible, r.Sugerida));
+        Assert.Equal(PronosticoInventario.Demanda(P, Primer, Hoy, dias + cada), r.MientrasLlega + r.EntrePedidos, 6);
+        Assert.Equal(PronosticoInventario.Reponer(P, Primer, Hoy, dias, nivel, error, hay).MientrasLlega, r.MientrasLlega); // "Comprar ya" no cambia
+    }
+
+    [Fact]
+    public void Comprando_cada_tantos_dias_se_pide_desde_que_falta_una_unidad()
+    {
+        Assert.Equal(0, PronosticoInventario.Reponer(P, Primer, Hoy, 7, 98, 40, 307, 15).Sugerida);
+        Assert.Equal(1, PronosticoInventario.Reponer(P, Primer, Hoy, 7, 98, 40, 306, 15).Sugerida);
+    }
+
+    [Fact]
+    public void Lo_que_va_contra_pedido_no_se_guarda_ni_avisa()
+    {
+        var r = PronosticoInventario.Reponer(P, Primer, Hoy, 7, 98, 40, 0, 15).AContraPedido();
+        Assert.Equal((0d, 0d, 0m, (decimal?)0m, true), (r.Reserva, r.EntrePedidos, r.PuntoPedido, r.Sugerida, r.ContraPedido));
+        Assert.Null(PronosticoInventario.Reponer(P, Primer, Hoy, 7, 98, 40, null).AContraPedido().Sugerida);
+        Assert.Equal(("Contra pedido", false), PronosticoSemaforo.De(true, r, 0, true, true, 180) is var e ? (e.Texto, e.Atencion) : default);
+        Assert.Equal("Listo", PronosticoSemaforo.De(false, r, null, true, true, 180).Texto);
+        Assert.Equal("Por vencer", PronosticoOtros.Medicamento(e, 5).Texto); // lo que quedo guardado si se puede vencer
+    }
+
+    [Fact]
+    public void Las_opciones_de_compra_se_revisan()
+    {
+        Assert.Null(new PronosticoOpciones { CadaDias = 15, ContraPedido = "C" }.Validar(Ecorex.Domain.Entities.PronosticoTipo.Medicamentos));
+        Assert.NotNull(new PronosticoOpciones { CadaDias = 91 }.Validar(Ecorex.Domain.Entities.PronosticoTipo.Medicamentos));
+        Assert.NotNull(new PronosticoOpciones { ContraPedido = "Z" }.Validar(Ecorex.Domain.Entities.PronosticoTipo.Medicamentos));
+        // Un modelo de antes: se compra cuando haga falta y todo se guarda.
+        var o = PronosticoOpciones.De(Ecorex.Domain.Entities.PronosticoTipo.Inventario, "{\"QuietoDias\":90}");
+        Assert.Equal((0, "", 90), (o.CadaDias, o.ContraPedido, o.QuietoDias));
     }
 
     [Fact]
@@ -99,6 +145,18 @@ public sealed class PronosticoInventarioTests
     }
 
     [Fact]
+    public void Los_cortes_se_pueden_cambiar()
+    {
+        var c = PronosticoInventario.Clasificar([("mucho", 600), ("bastante", 150), ("medio", 100), ("poco", 90), ("casi nada", 60), ("nada", 0)], 80, 95);
+        Assert.Equal(["A", "A", "A", "B", "B", "C"], new[] { "mucho", "bastante", "medio", "poco", "casi nada", "nada" }.Select(x => c[x]));
+        // Un modelo guardado antes de poder cambiarlos sigue en 70 y 90.
+        var antes = PronosticoOpciones.De(PronosticoTipo.Inventario, "{\"CadaDias\":15}");
+        Assert.Equal((15, 70, 90), (antes.CadaDias, antes.CorteA, antes.CorteB));
+        Assert.Null(antes.Validar(PronosticoTipo.Inventario));
+        foreach (var (a, b) in new[] { (90, 90), (95, 80), (0, 90), (70, 100) }) { Assert.NotNull((antes with { CorteA = a, CorteB = b }).Validar(PronosticoTipo.Inventario)); }
+    }
+
+    [Fact]
     public void Uno_solo_que_mueve_todo_es_A() => Assert.Equal(["A", "C"], PronosticoInventario.Clasificar([("uno", 99), ("otro", 1)]).OrderBy(x => x.Value).Select(x => x.Value));
 
     [Fact]
@@ -149,6 +207,17 @@ public sealed class PronosticoInventarioTests
         Assert.Equal(46.3333, r.Sum(m => m.PerdidoPron), 3);
         Assert.Equal(75.7002, r.Average(m => m.BodegaAntes), 3);
         Assert.Equal(90.4636, r.Average(m => m.BodegaPron), 3);
+    }
+
+    [Fact]
+    public void Repetir_el_anio_pasado_comprando_cada_15_dias()
+    {
+        var antes = Enumerable.Range(0, 36).Select(i => 100d + 10 * (i * 7 % 5) + (i % 12 is 10 or 11 ? 30 : 0)).ToArray();
+        double[] real = [140, 90, 160, 80, 200, 120, 60, 150, 170, 110, 260, 280], p = [135, 100, 150, 100, 170, 120, 90, 140, 150, 120, 220, 240];
+        var r = PronosticoInventario.Probar(antes, real, p, new(2025, 12, 1), 20, 95, 15);
+        Assert.Equal((45d, 2d), (r.Sum(m => m.SinAntes), r.Sum(m => m.SinPron)));
+        Assert.Equal((258d, 7d), (Math.Round(r.Sum(m => m.PerdidoAntes), 3), Math.Round(r.Sum(m => m.PerdidoPron), 3)));
+        Assert.Equal((117.1528, 70.3112), (Math.Round(r.Average(m => m.BodegaAntes), 4), Math.Round(r.Average(m => m.BodegaPron), 4)));
     }
 
     [Fact]

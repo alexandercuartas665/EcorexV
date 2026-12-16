@@ -346,6 +346,8 @@ html.dark .pr { --m-mm: #338ced; --m-ses: #e76624; --m-holt: #00a888; --m-hw: #d
 .pr .gtile.no:hover { transform: none; box-shadow: none; }
 .pr .wz { flex: 1; min-height: 0; overflow: hidden; grid-template-rows: minmax(0, 1fr); }
 .pr .wz-main { max-height: none; }
+/* Mantenimientos lo pasa a una columna desde 1100px; aqui la version angosta empieza en 900px. */
+@media (min-width: 901px) { .pr .wz { grid-template-columns: 250px minmax(0, 1fr); } }
 .pr input[type=range] { width: 100%; accent-color: var(--ink); }
 .pr .reg .mt-in { width: 74px; display: inline-block; margin: 0 4px; }
 .pr .switch { position: relative; display: inline-block; width: 38px; height: 22px; cursor: pointer; flex: none; }
@@ -588,3 +590,9 @@ html.dark .pr { --m-mm: #338ced; --m-ses: #e76624; --m-holt: #00a888; --m-hw: #d
 @media (max-width: 760px) { .pr .en-p { grid-template-columns: 1fr; } }
 .pr .es-b { display: flex; align-items: center; gap: 10px; min-width: 240px; } .pr .es-b > span { flex: 1; height: 8px; border-radius: 4px; background: var(--surface-3); overflow: hidden; } .pr .es-b i { display: block; height: 100%; border-radius: 4px; } .pr .es-b b { min-width: 72px; text-align: right; } .pr .es-t { overflow-x: auto; }
 .pr .ia-dlg { display: flex; flex-direction: column; width: min(640px, calc(100vw - 32px)); height: min(680px, calc(100vh - 48px)); padding: 0; } .pr .ia-dlg .mt-dlg-head { padding: 16px 18px; } .pr .ia-dlg .ia-c { flex: 1; overflow-y: auto; padding: 16px 18px; } .pr .ia-f { display: flex; gap: 8px; align-items: flex-end; padding: 12px 18px; border-top: 1px solid var(--line); } .pr .ia-f textarea { flex: 1; resize: none; } .pr .ia-m .pie-g { margin-top: 8px; font-size: 12.5px; color: var(--ink-3); }
+
+/* Informe de compra (ADR-0248) */
+.pr .pr-informe { display: block; width: 100%; height: calc(100dvh - 130px); min-height: 520px; border: 1px solid var(--line, #E4E4E7); border-radius: 14px; background: #fff; } .pr .pr-informe[hidden] { display: none; }
+/* Flota: si empujara el informe, el siguiente clic caeria en otro boton. */
+.pr .pr-bajando { position: fixed; right: 24px; bottom: 24px; z-index: 60; display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 12px; background: #1B1B1E; color: #fff; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.pr .pr-bajando svg { width: 18px; height: 18px; flex: none; }

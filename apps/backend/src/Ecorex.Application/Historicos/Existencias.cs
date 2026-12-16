@@ -23,11 +23,13 @@ public static class ExistenciaPapeles
         new("bodega", "Bodega", DataContainerColumnType.Text, false, "Evita duplicados", ["bodega", "almacen", "sede", "sucursal"]),
         new("existencias", "Existencias", DataContainerColumnType.Decimal, true, "", ["existencias", "existencia", "stock", "saldo", "disponible", "cantidad", "inventario"]),
         new("camino", "En camino", DataContainerColumnType.Decimal, false, "", ["encamino", "pedido", "transito", "entransito", "porllegar", "ordenado"]),
-        new("llega", "Llega el", DataContainerColumnType.Date, false, "", ["llegael", "llegada", "fechallegada", "fechaentrega", "fechadellegada"]),
+        new("llega", "Llega el", DataContainerColumnType.Date, false, "", ["llega", "llegael", "llegada", "fechallegada", "fechaentrega", "fechadellegada"]),
         new("fecha", "Fecha del dato", DataContainerColumnType.Date, false, "Avisa si est\u00e1 viejo", ["fechadeldato", "fechadato", "fecha", "fechacorte", "corte", "actualizado"]),
         // Ola 6 (ADR-0237): un articulo puede venir en varias lineas, una por lote.
         new("lote", "Lote", DataContainerColumnType.Text, false, "Una l\u00ednea por lote", ["lote", "numerolote", "nolote", "batch"]),
-        new("vence", "Vence el", DataContainerColumnType.Date, false, "Avisa lo que se vencer\u00eda", ["vence", "venceel", "vencimiento", "fechavence", "fechavencimiento", "fechadevencimiento", "caducidad"])
+        new("vence", "Vence el", DataContainerColumnType.Date, false, "Avisa lo que se vencer\u00eda", ["vence", "venceel", "vencimiento", "fechavence", "fechavencimiento", "fechadevencimiento", "caducidad"]),
+        // ADR-0248: con que documento se pidio lo que viene.
+        new("documento", "Documento", DataContainerColumnType.Text, false, "El pedido que viene en camino", ["documento", "ordendecompra", "ordencompra", "oc", "numeropedido", "factura"])
     ];
 
     /// <summary>Propone que columna del archivo va en cada papel.</summary>
@@ -61,7 +63,7 @@ public sealed class ExistenciaMapeo
 }
 
 /// <param name="Dato">De cuando es el dato: la columna "Fecha del dato" o, si esta vacia, el dia en que cambio el registro.</param>
-public sealed record ExistenciaFila(string Articulo, string? Bodega, decimal? Existencias, decimal? EnCamino, DateOnly? Llega, DateOnly Dato, int Dias, bool Viejo, string? Lote = null, DateOnly? Vence = null);
+public sealed record ExistenciaFila(string Articulo, string? Bodega, decimal? Existencias, decimal? EnCamino, DateOnly? Llega, DateOnly Dato, int Dias, bool Viejo, string? Lote = null, DateOnly? Vence = null, string? Documento = null);
 
 /// <summary>Una bodega y su dato mas viejo.</summary>
 public sealed record ExistenciaBodega(string? Nombre, DateOnly Dato, int Dias, bool Viejo);
@@ -164,7 +166,7 @@ public sealed class ExistenciaService(IApplicationDbContext db, ITenantContext t
             var dato = Fecha(v.GetValueOrDefault("fecha")) ?? Dia(toque, zona);
             var dias = Math.Max(0, hoy.DayNumber - dato.DayNumber);
             r.Add(new ExistenciaFila(v["articulo"], v.GetValueOrDefault("bodega"), Numero(v.GetValueOrDefault("existencias")), Numero(v.GetValueOrDefault("camino")),
-                Fecha(v.GetValueOrDefault("llega")), dato, dias, dias > diasAviso, v.GetValueOrDefault("lote"), Fecha(v.GetValueOrDefault("vence"))));
+                Fecha(v.GetValueOrDefault("llega")), dato, dias, dias > diasAviso, v.GetValueOrDefault("lote"), Fecha(v.GetValueOrDefault("vence")), v.GetValueOrDefault("documento")));
         }
         // Una conexion puede haber traido dos veces lo mismo: vale el dato mas reciente.
         var unicas = r.GroupBy(f => Llave(f.Articulo, f.Bodega, f.Lote)).Select(g => g.MaxBy(f => f.Dato)!).OrderByDescending(f => f.Dias > diasAviso ? f.Dias : 0).ThenBy(f => f.Articulo, StringComparer.OrdinalIgnoreCase).ToList();

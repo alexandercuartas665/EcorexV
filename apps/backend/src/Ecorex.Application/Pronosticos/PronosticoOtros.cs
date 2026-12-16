@@ -24,6 +24,15 @@ public sealed record PronosticoOpciones
     /// <summary>Los escenarios "que pasa si" guardados (ADR-0240). No cambian el pronostico ni lo que se compra.</summary>
     public IReadOnlyList<PronosticoQueSi> Escenarios { get; init; } = [];
 
+    /// <summary>Cada cuantos dias se compra (ADR-0245). Cero: cuando haga falta.</summary>
+    public int CadaDias { get; init; }
+    /// <summary>Las importancias que no se guardan y se compran contra pedido, por ejemplo "C" o "BC" (ADR-0245).</summary>
+    public string ContraPedido { get; init; } = "";
+    /// <summary>Los articulos que mueven el dinero hasta este porcentaje son A (ADR-0245).</summary>
+    public int CorteA { get; init; } = PronosticoInventario.EjemploCorteA;
+    /// <summary>Los que siguen hasta este porcentaje son B; los demas, C (ADR-0245).</summary>
+    public int CorteB { get; init; } = PronosticoInventario.EjemploCorteB;
+
     public static PronosticoOpciones Ejemplo(PronosticoTipo t) => t switch
     {
         PronosticoTipo.Presupuesto => new() { Aviso1 = 3, Aviso2 = 8 },
@@ -54,6 +63,10 @@ public sealed record PronosticoOpciones
         if (t == PronosticoTipo.Ropa && RebajarDias is < 7 or > 730) { return "Los d\u00edas para rebajar van de 7 a 730."; }
         if (t == PronosticoTipo.Ropa && (Separador ?? "").Trim().Length is < 1 or > 3) { return "Escribe lo que separa la referencia de la talla, por ejemplo /."; }
         if (t == PronosticoTipo.Ferreteria && QuietoDias is < 7 or > 730) { return "Los d\u00edas sin movimiento van de 7 a 730."; }
+        if (CadaDias is < 0 or > 90) { return "Se puede comprar cada 1 a 90 d\u00edas, o cuando haga falta."; }
+        if ((ContraPedido ?? "").Any(c => c is not ('A' or 'B' or 'C'))) { return "Lo que se compra contra pedido se elige por importancia: A, B o C."; }
+        if (CorteA is < 1 or > 99 || CorteB is < 1 or > 99) { return "Los cortes de importancia van de 1% a 99%."; }
+        if (CorteB <= CorteA) { return "El corte de los importantes (B) tiene que ser mayor que el de los muy importantes (A)."; }
         if (!Enum.IsDefined(Propio)) { return "Elige si el modelo propio compite, solo observa o est\u00e1 apagado."; }
         return null;
     }
@@ -152,6 +165,9 @@ public static class PronosticoEstados
 
     public static readonly Estado SinMovimiento = new("Sin movimiento", "slate", 3, true);
 
+    /// <summary>No se ha vendido en los ultimos 12 meses (ADR-0248).</summary>
+    public static readonly Estado SinVenta = new("Sin venta", "blue", 3, false);
+
     public static readonly Estado PorVencer = new("Por vencer", "violet", 2, true);
 }
 
@@ -183,9 +199,9 @@ public static class PronosticoOtros
     public static Estado EstadoProduccion(double? uso, PronosticoOpciones o)
         => uso is not { } x ? PronosticoEstados.SinCapacidad : x > 100 ? PronosticoEstados.NoAlcanza : x > o.Capacidad ? PronosticoEstados.AlLimite : x < Libre ? PronosticoEstados.Libre : PronosticoEstados.Alcanza;
 
-    /// <summary>La compra sube al empaque completo: 23 unidades en cajas de 10 son 30.</summary>
-    public static decimal? Redondear(decimal? sugerida, decimal? empaque)
-        => sugerida is { } s && s > 0 && empaque is { } e && e > 0 ? Math.Ceiling(s / e) * e : sugerida;
+    /// <summary>La compra sube al minimo del proveedor y al empaque completo: 23 unidades en cajas de 10 son 30.</summary>
+    public static decimal? Redondear(decimal? sugerida, decimal? empaque, decimal? minimo = null)
+        => sugerida is not { } s || s <= 0 ? sugerida : Math.Max(s, minimo ?? 0) is var x && empaque is { } e && e > 0 ? Math.Ceiling(x / e) * e : x;
 
     /// <summary>Lo que hay de un lote.</summary>
     public sealed record Lote(decimal Cantidad, DateOnly? Vence, string? Numero = null);
@@ -242,5 +258,5 @@ public static class PronosticoOtros
 
     /// <summary>Lo que sirve alcanza, pero parte de un lote se venceria antes de venderse.</summary>
     public static Estado Medicamento(Estado e, decimal vencera)
-        => vencera > 0 && (e == PronosticoSemaforo.Bien || e == PronosticoSemaforo.Sobra) ? PronosticoEstados.PorVencer : e;
+        => vencera > 0 && (e == PronosticoSemaforo.Bien || e == PronosticoSemaforo.Sobra || e == PronosticoSemaforo.ContraPedido) ? PronosticoEstados.PorVencer : e;
 }

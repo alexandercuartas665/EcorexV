@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Informe de compra - ECOREX (maqueta)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap">
+<style>
+/* Tokens del producto (css/base.css de la maqueta). */
+:root {
+  --bg: #F2F2F3; --surface: #fff; --surface-2: #FAFAFA; --ink: #1B1B1E; --ink-2: #5C5C66; --line: rgba(20,20,25,.08); --line-2: rgba(20,20,25,.16);
+  --blue: #2563EB; --blue-bg: #E6EFFE; --rose: #C81E45; --rose-bg: #FEE7EC; --green: #12803A; --green-bg: #DDF6E6; --orange: #C2410C;
+  --amber: #955A00; --amber-bg: #FBEFD4; --violet: #7C3AED; --violet-bg: #EEE8FD; --slate: #52607A; --slate-bg: #EEF1F5;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 'Hanken Grotesk', system-ui, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+button, select, input { font: inherit; color: inherit; } button { cursor: pointer; } [hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.barra { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line-2); }
+.barra > div { max-width: 1240px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.barra .tot { flex: 1; min-width: 200px; font-size: 15px; } .barra .tot b { font-weight: 800; } .barra .tot small { display: block; color: var(--ink-2); font-size: 12.5px; }
+.btn { min-height: 40px; padding: 0 16px; border-radius: 13px; border: 1px solid var(--line-2); background: var(--surface); font-weight: 600; }
+.btn:hover { border-color: var(--ink); } .btn.p { background: var(--ink); color: #fff; }
+.lk { border: 0; background: none; padding: 4px 0; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.hoja { max-width: 1240px; margin: 24px auto; background: var(--surface); border-radius: 20px; padding: 36px 40px; }
+.cab { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; color: var(--ink-2); font-size: 13px; } .cab b { color: var(--ink); }
+h1 { font-size: 34px; line-height: 1.12; letter-spacing: -.025em; margin: 24px 0 10px; text-wrap: balance; }
+.lead { font-size: 16px; color: var(--ink-2); max-width: 68ch; margin: 0; } .lead b { color: var(--ink); }
+h2 { font-size: 20px; letter-spacing: -.015em; margin: 0 0 4px; } section { margin-top: 38px; } .sub { color: var(--ink-2); margin: 0 0 14px; max-width: 72ch; }
+/* Estados: cuantos hay de cada uno, y filtran */
+.est { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; }
+.est > div { position: relative; flex: 1 1 118px; display: flex; } .est .q { position: absolute; top: 14px; right: 12px; }
+.est .ce { display: flex; flex-direction: column; align-items: flex-start; flex: 1; min-width: 0; text-align: left; border: 1px solid var(--line-2); border-radius: 14px; background: var(--surface); padding: 11px 14px; }
+.est .ce:hover { border-color: var(--ink); } .est .ce[aria-pressed=true] { box-shadow: 0 0 0 2px var(--ink) inset; }
+.est b { display: block; font-size: 24px; line-height: 1.25; font-weight: 800; } .est small { display: block; font-size: 12px; color: var(--ink-2); margin-top: 4px; }
+/* Que pasa si */
+.qps { border: 1px solid var(--line-2); border-radius: 16px; padding: 18px 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 30px; }
+.qps label, .qps .l { display: flex; align-items: center; font-weight: 600; margin-bottom: 8px; } .qps input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; margin: 0; }
+.seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: 11px; padding: 3px; background: var(--surface); } .seg button { border: 0; background: none; border-radius: 8px; min-height: 32px; padding: 0 12px; font-size: 13px; font-weight: 600; }
+.seg button[aria-pressed=true] { background: var(--ink); color: #fff; }
+.qps label span { margin-left: auto; }
+.efecto { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 12px; display: flex; justify-content: space-between; gap: 6px 20px; flex-wrap: wrap; color: var(--ink-2); } .efecto b { color: var(--ink); }
+.herr { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.in { height: 40px; border-radius: 11px; border: 1px solid var(--line-2); background: var(--surface); padding: 0 12px; max-width: 100%; } input.in[type=search] { flex: 1 1 200px; } select.in { font-weight: 600; font-size: 13px; }
+.tx { overflow: auto; max-height: 78vh; border: 1px solid var(--line-2); border-radius: 14px; }
+table { border-collapse: separate; border-spacing: 0; width: 100%; }
+th { text-align: left; font-size: 12px; font-weight: 600; color: var(--ink-2); padding: 9px 10px; border-bottom: 1px solid var(--line-2); vertical-align: bottom; background: var(--surface); }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; background: var(--surface); } .n { text-align: right; white-space: nowrap; }
+#grid th { position: sticky; top: 0; z-index: 2; } #grid th button { border: 0; background: none; padding: 0; font-weight: 600; text-align: inherit; } #grid th button:hover { color: var(--ink); }
+#grid th[aria-sort] { color: var(--ink); } #grid th:first-child, #grid td:first-child { position: sticky; left: 0; z-index: 1; min-width: 210px; } #grid th:first-child { z-index: 3; }
+#grid.todo td:first-child, #grid.todo th:first-child { box-shadow: 1px 0 0 var(--line-2); } #grid.todo { width: max-content; min-width: 100%; }
+.grp td { background: var(--surface-2) !important; font-weight: 700; } .grp small { font-weight: 500; color: var(--ink-2); font-size: 12.5px; }
+tr.p { cursor: pointer; } tr.p:hover td { background: var(--surface-2); } .p td:first-child b { display: block; font-weight: 600; } .p small { color: var(--ink-2); font-size: 12.5px; }
+tr.fuera td { color: var(--ink-2); } tr.fuera .cant { text-decoration: line-through; }
+.cant { width: 76px; height: 36px; text-align: right; font-weight: 800; font-size: 15px; border: 1px solid var(--line-2); border-radius: 10px; padding: 0 8px; background: var(--surface); } .cant.mano { border-color: var(--blue); background: var(--blue-bg); }
+.ck { width: 19px; height: 19px; accent-color: var(--ink); vertical-align: middle; margin: 0 0 0 8px; }
+.tota td { position: sticky; bottom: 0; font-weight: 800; border-top: 2px solid var(--ink); border-bottom: 0; z-index: 2; } .tota td:first-child { z-index: 3 !important; }
+.pill { display: inline-block; white-space: nowrap; padding: 2px 9px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+.rose { color: var(--rose); background: var(--rose-bg); } .amber { color: var(--amber); background: var(--amber-bg); } .green { color: var(--green); background: var(--green-bg); }
+.violet { color: var(--violet); background: var(--violet-bg); } .slate { color: var(--slate); background: var(--slate-bg); } .blue { color: var(--blue); background: var(--blue-bg); }
+.reglas { margin: 0; padding-left: 18px; color: var(--ink-2); max-width: 75ch; } .reglas li + li { margin-top: 5px; }
+.simple { border: 1px solid var(--line-2); border-radius: 14px; overflow-x: auto; } .simple tr:last-child td { border-bottom: 0; }
+/* Ficha del producto */
+dialog { border: 0; padding: 0; color: var(--ink); } dialog::backdrop { background: rgba(20,20,25,.45); }
+#ficha { margin: 0 0 0 auto; width: min(680px, 100vw); height: 100dvh; max-height: none; max-width: none; } #ficha[open] { display: flex; flex-direction: column; }
+.fh { padding: 18px 24px 0; border-bottom: 1px solid var(--line-2); } .fh .r1 { display: flex; gap: 8px; align-items: center; } .fh .r1 span { flex: 1; color: var(--ink-2); font-size: 13px; } .fh h3 { font-size: 22px; letter-spacing: -.02em; margin: 8px 0 6px; }
+.tabs { display: flex; gap: 18px; margin-top: 12px; overflow-x: auto; scrollbar-width: none; } .tabs button { border: 0; background: none; padding: 10px 0; font-weight: 600; color: var(--ink-2); border-bottom: 2px solid transparent; white-space: nowrap; } .tabs button[aria-selected=true] { color: var(--ink); border-color: var(--ink); }
+.fb { padding: 20px 24px 28px; overflow-y: auto; flex: 1; } .fb p { margin: 0 0 14px; } .fb h4 { margin: 24px 0 8px; font-size: 15px; }
+.ic { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--surface); font-size: 17px; } .ic:hover { border-color: var(--ink); }
+.ley { display: flex; gap: 6px 16px; font-size: 12.5px; color: var(--ink-2); margin-bottom: 8px; flex-wrap: wrap; } .ley i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: 3px; } .ley i.c { height: 12px; width: 12px; border-radius: 3px; vertical-align: -1px; }
+.graf { position: relative; } .graf svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+.tip { position: absolute; top: 0; pointer-events: none; background: var(--ink); color: #fff; font-size: 12.5px; border-radius: 8px; padding: 6px 10px; white-space: pre; transform: translateX(-50%); opacity: 0; }
+.cuenta { margin: 0; } .cuenta div { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--line); } .cuenta dt { color: var(--ink-2); } .cuenta dt small { display: block; font-size: 12.5px; } .cuenta dd { margin: 0; font-weight: 700; text-align: right; }
+.cuenta .r { border-top: 2px solid var(--ink); border-bottom: 0; font-size: 17px; } .cuenta .r dt { color: var(--ink); font-weight: 700; }
+.datos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+.met tr[data-m] { cursor: pointer; } .met tr[data-m]:hover td, .met tr.v td { background: var(--surface-2); } details summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+#info { border-radius: 20px; padding: 26px; width: min(520px, calc(100vw - 32px)); } #info h3 { margin: 0 0 6px; font-size: 18px; } #info ul { padding-left: 18px; } #info li + li { margin-top: 7px; }
+/* Ayuda */
+.q { position: relative; display: inline-grid; place-items: center; width: 17px; height: 17px; margin-left: 5px; padding: 0; border: 1px solid var(--line-2); border-radius: 50%; background: var(--surface); color: var(--ink-2); font-size: 11px; font-weight: 700; line-height: 1; vertical-align: 1px; cursor: help; flex: none; }
+.q::after { content: ""; position: absolute; inset: -9px; } .q:hover, .q[aria-describedby] { background: var(--ink); color: #fff; border-color: var(--ink); }
+#nota, #guia { position: fixed; inset: auto; margin: 0; border: 0; border-radius: 14px; font-size: 13.5px; line-height: 1.45; font-weight: 400; text-align: left; }
+#nota { background: var(--ink); color: #fff; padding: 12px 14px; pointer-events: none; } #nota b { display: block; margin-bottom: 2px; }
+#guia { background: var(--surface); color: var(--ink); padding: 18px; box-shadow: 0 0 0 1px var(--line-2), 0 20px 50px -12px rgba(20,20,25,.35); } #guia small { color: var(--ink-2); } #guia b { display: block; font-size: 17px; } #guia p { margin: 4px 0 14px; } #guia div { display: flex; align-items: center; gap: 8px; } #guia span { flex: 1; }
+.marcado { outline: 3px solid var(--blue) !important; outline-offset: 5px; border-radius: 10px; }
+.movil { display: none; }
+@media screen and (max-width: 760px) {
+  .barra > div { padding: 10px 16px; } .barra .tot { flex: 1 1 55%; min-width: 0; } .barra .btn { flex: 1; padding: 0 6px; font-size: 13px; } #como { flex: 0 0 auto; padding: 0 14px; } .met .q { display: none; } .met th { white-space: normal; } .met td, .met th { padding-left: 8px; padding-right: 8px; }
+  .hoja { margin: 0; border-radius: 0; padding: 22px 16px 40px; } h1 { font-size: 27px; } .lead { font-size: 15px; } section { margin-top: 32px; }
+  .est > div { flex: 1 1 calc(50% - 8px); } #nota { font-size: 15px; } .q { width: 20px; height: 20px; font-size: 12px; } .qps { grid-template-columns: minmax(0, 1fr); } .herr select, .herr .seg { flex: 1 1 45%; min-width: 0; } .herr .seg { flex-basis: 100%; } .seg button { flex: 1; } #cada { display: flex; }
+  #grid:not(.todo) .ancho { display: none; } #grid:not(.todo) .movil { display: block; margin-top: 4px; } #grid th:first-child, #grid td:first-child { min-width: 150px; } #grid.todo td:first-child { max-width: 160px; }
+  .tx { max-height: none; } .simple .ancho { display: none; } .fh, .fb { padding-left: 16px; padding-right: 16px; } .datos { grid-template-columns: 1fr; } .met td:first-child small, .met td:first-child br { display: none; }
+}
+@media print {
+  @page { size: letter landscape; margin: 11mm; }
+  body { background: #fff; font-size: 10px; } .barra, .herr, .solo, dialog, .q, #nota, #guia { display: none !important; } .hoja { margin: 0; padding: 0; max-width: none; }
+  h1 { font-size: 22px; margin-top: 12px; } .lead { font-size: 12px; } section { margin-top: 20px; } .tx { max-height: none; overflow: visible; border: 0; } th, td { padding: 4px 5px !important; font-size: 9.5px; position: static !important; min-width: 0 !important; }
+  small, .pill, .p small { font-size: 9px !important; } .est { flex-wrap: nowrap; margin-top: 12px; } .est b { font-size: 16px; } .est > div { flex: 1 1 0; } .est .ce { padding: 6px 9px; box-shadow: none !important; } .cant { border: 0; height: auto; width: 50px; padding: 0; font-size: 11px; background: none !important; } tr.fuera, .ck { display: none; } tr { break-inside: avoid; } h2, .grp { break-after: avoid; }
+  #grid.todo { width: 100%; } #grid.todo th, #grid.todo td { font-size: 7px; padding: 3px 2px !important; white-space: normal; } #grid.todo .cant { width: 30px; font-size: 8px; } #grid.todo small, #grid.todo .pill { font-size: 6.5px !important; padding: 0; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<div class="barra"><div>
+  <span class="tot" id="tot" aria-live="polite"></span>
+  <button class="btn" id="como">C&#243;mo se usa</button><button class="btn" data-d="excel">Excel</button><button class="btn" id="pdf">PDF</button><button class="btn" data-d="enviar">Enviar</button><button class="btn p" data-d="aprobar">Aprobar</button>
+</div></div>
+<main class="hoja">
+  <div class="cab"><span><b>Droguer&#237;a El Roble (demo)</b><br>Informe de compra: Medicamentos</span><span>Existencias del 16 de diciembre de 2026, ventas hasta noviembre<br>Pr&#243;xima compra: <b id="prox"></b></span></div>
+  <h1 id="titulo"></h1>
+  <p class="lead" id="lead"></p>
+  <div class="est" id="est"></div>
+
+  <section class="solo">
+    <h2>&#191;Qu&#233; pasa si...?</h2>
+    <p class="sub">Mueve y mira c&#243;mo cambia toda la compra. No cambia el modelo.</p>
+    <div class="qps">
+      <div><div class="l">Compro cada<i data-ay="Compro cada"></i></div><div class="seg" id="cada"><button data-n="7">7 d&#237;as</button><button data-n="15">15 d&#237;as</button><button data-n="30">30 d&#237;as</button></div></div>
+      <div><label for="dem">El proveedor se demora<i data-ay="El proveedor se demora"></i> <span id="demt"></span></label><input type="range" id="dem" min="0" max="20" value="0"></div>
+      <div><label for="ven">Las ventas cambian<i data-ay="Las ventas cambian"></i> <span id="vent"></span></label><input type="range" id="ven" min="-40" max="60" step="5" value="0"></div>
+      <div class="efecto"><span id="efecto"></span><button class="lk" id="hoy">Volver a lo de hoy</button></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Productos</h2>
+    <p class="sub solo">Cambia una cantidad, quita lo que no quieras pedir o toca un producto para abrir su ficha. Toca <b>?</b> para saber qu&#233; es cada dato.</p>
+    <div class="herr">
+      <input class="in" type="search" id="q" placeholder="Buscar producto o c&#243;digo" aria-label="Buscar">
+      <select class="in" id="fprov" aria-label="Proveedor"></select>
+      <select class="in" id="fabc" aria-label="Importancia"><option value="">Toda importancia</option><option value="A">Importancia A</option><option value="B">Importancia B</option><option value="C">Importancia C</option></select>
+      <select class="in" id="fpat" aria-label="C&#243;mo se vende"></select>
+      <select class="in" id="agr" aria-label="Agrupar"><option value="prov">Por proveedor</option><option value="est">Por estado</option><option value="abc">Por importancia</option><option value="">Sin agrupar</option></select><i data-ay="Filtros"></i>
+      <div class="seg" id="vista"><button data-n="">Resumida</button><button data-n="1">Todos los datos</button></div><i data-ay="Vista"></i>
+    </div>
+    <div class="tx" tabindex="0" role="region" aria-label="Productos"><table id="grid"><thead></thead><tbody></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>Se van a vencer</h2>
+    <p class="sub">Al ritmo de venta esperado, estas unidades no alcanzan a salir. No se cuentan como existencias.</p>
+    <div class="simple"><table><thead><tr><th>Producto</th><th class="ancho">Lote<i data-ay="Lote"></i></th><th>Vence<i data-ay="Vence"></i></th><th class="n">Se vencer&#237;an<i data-ay="Se vencer&#237;an"></i></th><th class="n ancho">Costo</th></tr></thead><tbody id="vence"></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>Reglas de este informe</h2>
+    <ul class="reglas" id="reglas"></ul>
+  </section>
+</main>
+
+<dialog id="ficha" aria-labelledby="fnom"><div class="fh"><div class="r1"><span id="fpos"></span><button class="ic" data-mv="-1" aria-label="Producto anterior">&larr;</button><button class="ic" data-mv="1" aria-label="Producto siguiente">&rarr;</button><button class="ic" data-x aria-label="Cerrar">&times;</button></div><h3 id="fnom"></h3><div id="fpill"></div><div class="tabs" role="tablist" id="tabs"></div></div><div class="fb" id="fb"></div></dialog>
+<div id="nota" role="tooltip" popover="manual"></div><div id="guia" role="dialog" aria-label="C&#243;mo se usa el informe" popover="manual"></div>
+<dialog id="info"><div></div><button class="btn p" data-x>Entendido</button></dialog>
+<script>
+'use strict';
+// Datos inventados. Todo lo que muestra el informe se calcula aqui con las cuentas del ADR-0245.
+const $ = s => document.querySelector(s), HOY = new Date(2026, 11, 16), Z = { A: 2.054, B: 1.645, C: 1.282 }, NIV = { A: 98, B: 95, C: 90 };
+const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const PROV = { andino: ['Laboratorio Andino', 7], costa: ['Distribuidora de la Costa', 5], sierra: ['Farma Sierra', 10] };
+const num = n => Math.round(n).toLocaleString('es-CO'), plata = n => '$ ' + num(n), dec = n => n.toLocaleString('es-CO', { maximumFractionDigits: 1 }), suma = (l, f) => l.reduce((a, x) => a + f(x), 0);
+const pl = (n, a, b) => `${num(n)} ${n === 1 ? a : b}`, uni = n => pl(n, 'unidad', 'unidades');
+const fecha = d => { const f = new Date(HOY); f.setDate(f.getDate() + d); return `${f.getDate()} ${MES[f.getMonth()]}.`; };
+const N = 30, mesDe = i => { const f = new Date(2024, 5 + i, 1); return MES[f.getMonth()] + ' ' + f.getFullYear(); };
+
+// nombre, proveedor, costo, venta al mes, como se vende, sube al anio, temporada, para cuantos dias hay, viene, empaque, [lote, dias para vencer]
+const BASE = [
+  ['Acetaminof\u00e9n 500 mg x 100','andino',9800,168,'s',.1,.16,0,0,12],['Losart\u00e1n 50 mg x 30','andino',7400,142,'s',.08,.03,4,0,1],['Omeprazol 20 mg x 30','andino',8900,118,'s',.05,.05,15,0,1],['Metformina 850 mg x 30','andino',6100,74,'s',.12,.04,12,20,1],
+  ['Amlodipino 5 mg x 30','andino',5200,61,'s',0,.04,38,0,1],['Ibuprofeno 400 mg x 50','costa',11200,131,'s',.04,.16,2,0,12],['Loratadina 10 mg x 10','costa',3900,57,'e',0,.3,0,0,6],['Suero oral 500 ml','costa',4600,126,'e',.1,.22,16,0,24],
+  ['Vitamina C 500 mg x 100','costa',16500,48,'s',0,.2,45,0,6,['L-2281',25]],['Salbutamol inhalador','sierra',14300,66,'s',.06,.2,5,0,1],['Atorvastatina 20 mg x 30','sierra',18700,83,'s',.14,.03,17,0,1],['Cetirizina 10 mg x 10','sierra',4300,45,'s',0,.22,92,0,1,['L-1907',61]],
+  ['Naproxeno 250 mg x 20','andino',7900,52,'s',-.08,.06,24,0,1],['Enalapril 20 mg x 30','andino',4800,69,'s',-.05,.03,8,30,1],['Levotiroxina 50 mcg x 50','sierra',15600,58,'s',.09,.02,0,0,1],['Diclofenaco gel 60 g','costa',8700,39,'e',.05,.1,6,0,6],
+  ['Insulina glargina cartucho','sierra',48500,22,'s',.15,.03,9,0,5],['\u00c1cido f\u00f3lico 1 mg x 100','andino',5400,31,'s',0,.03,64,0,1],['Alcohol antis\u00e9ptico 700 ml','costa',6200,92,'s',-.1,.05,11,0,12],['Protector solar FPS 50','costa',52000,19,'e',.1,.35,3,0,1],
+  ['Amoxicilina 500 mg x 50','andino',13900,44,'s',0,.14,20,0,1],['Crema hidratante 400 ml','costa',29800,14,'e',0,.1,130,0,1],['Nistatina suspensi\u00f3n','sierra',9100,9,'i',0,0,0,0,1],['Warfarina 5 mg x 30','sierra',11800,8,'i',0,0,30,0,1],
+  ['Col\u00e1geno en polvo 300 g','costa',42000,4,'i',0,0,20,0,1],['Tensi\u00f3metro digital','sierra',98000,2,'i',0,0,0,0,1],['Rodillera talla M','costa',31000,2,'i',0,0,15,0,1],['Gluc\u00f3metro con tiras','sierra',76000,3,'r',0,0,0,0,1],
+  ['Melatonina 3 mg x 60','costa',24500,5,'r',0,0,12,0,1],['Jeringa 5 ml x 100','andino',19800,3,'i',0,0,0,0,1],['Term\u00f3metro de mercurio','sierra',8200,0,'0',0,0,7,0,1],['Jarabe de totumo 240 ml','costa',12500,0,'0',0,0,4,0,1],['Faja lumbar talla XL','costa',45000,0,'0',0,0,0,0,1]
+];
+const PAT = { s: ['Pareja', 'Se vende todos los meses, en cantidades parecidas'], e: ['Cambiante', 'Se vende todos los meses, pero la cantidad cambia mucho'], i: ['De vez en cuando', 'Hay meses sin venta; cuando se vende, la cantidad es parecida'], r: ['Irregular', 'Hay meses sin venta y la cantidad cambia mucho'], 0: ['Sin venta', 'No se vendi\u00f3 en los \u00faltimos 12 meses'] };
+let sem = 41; const azar = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
+const prom = l => l.length ? suma(l, x => x) / l.length : 0;
+
+// Cada metodo da lo previsto para cada mes, un paso adelante, y lo que sigue (posicion N).
+const METODOS = [
+  ['mm', 'Promedio de 3 meses', 'El promedio de los \u00faltimos 3 meses', y => y.concat(0).map((_, i) => i < 3 ? null : prom(y.slice(i - 3, i)))],
+  ['ses', 'Suavizado', 'Promedia toda la historia, pero lo reciente pesa m\u00e1s', y => { let n = prom(y.slice(0, 3)); const r = [null]; y.forEach(v => { n = .25 * v + .75 * n; r.push(n); }); return r; }],
+  ['holt', 'Holt (tendencia)', 'Sigue hacia d\u00f3nde van las ventas', y => { let n = prom(y.slice(0, 3)), t = 0; const r = [null]; y.forEach(v => { const a = n; n = .3 * v + .7 * (n + t); t = .1 * (n - a) + .9 * t; r.push(Math.max(0, n + t)); }); return r; }],
+  ['sn', 'A\u00f1o pasado', 'El mismo mes del a\u00f1o pasado, con el cambio del a\u00f1o', y => y.concat(0).map((_, i) => { if (i < 18) return null; const a = suma(y.slice(i - 6, i), x => x), b = suma(y.slice(i - 18, i - 12), x => x); return y[i - 12] * (b ? Math.min(2, Math.max(.5, a / b)) : 1); })],
+  ['sba', 'SBA (ventas espaciadas)', 'Estima cada cu\u00e1nto se vende y cu\u00e1nto se lleva el cliente', y => { let z = null, p = 1, q = 1; const r = [null]; y.forEach(v => { if (v > 0) { if (z === null) { z = v; p = q; } else { z += .15 * (v - z); p += .15 * (q - p); } q = 1; } else q++; r.push(z === null ? 0 : .925 * z / p); }); return r; }]
+];
+const P = BASE.map(([nom, prov, costo, media, pat, sube, est, cub, viene, emp, lote], k) => {
+  const serie = Array.from({ length: N }, (_, i) => {
+    if (!media) return i < 12 ? Math.round(azar() * 3) : 0;
+    const r = pat === 's' ? .16 : pat === 'e' ? .55 : .3, b = media * (1 + sube * (i - 24) / 12) * (1 + est * Math.cos((i + 5 - 11) / 6 * Math.PI)) * (1 + r * (azar() * 2 - 1));
+    if (pat === 'i' || pat === 'r') return azar() < .55 ? Math.max(1, Math.round(b * (pat === 'r' ? .6 + azar() * 4 : 1.7))) : 0;
+    return Math.round(b);
+  });
+  const met = Object.fromEntries(METODOS.map(([id, , , f]) => { const p = f(serie), e = serie.slice(-6).map((v, i) => Math.abs(v - p[N - 6 + i])); return [id, { p, mae: prom(e) }]; }));
+  const mejor = pat === 'i' || pat === 'r' ? 'sba' : METODOS.map(m => m[0]).filter(id => id !== 'sba').sort((a, b) => met[a].mae - met[b].mae)[0];
+  const f0 = media ? met[mejor].p[N] : 0, hay = media ? Math.round(f0 / 30 * cub) : cub, a = suma(serie.slice(-12), x => x), b = suma(serie.slice(-24, -12), x => x);
+  return { cod: 'MED-' + String(101 + k * 7), nom, prov, costo, pat, serie, met, mejor, hay, viene, emp, lote: lote && { n: lote[0], d: lote[1] }, anio: a, dinero: a * costo, tend: b ? a / b - 1 : null, conVenta: serie.slice(-18).filter(x => x > 0).length, prom3: prom(serie.slice(-3)), prom6: prom(serie.slice(-6)) };
+});
+{ const t = suma(P, p => p.dinero); let va = 0; [...P].sort((a, b) => b.dinero - a.dinero).forEach(p => { p.abc = !p.dinero ? 'C' : va < t * .8 ? 'A' : va < t * .95 ? 'B' : 'C'; va += p.dinero; }); }
+
+const EST = { agotado: ['Agotado', 'rose', 'No queda nada'], corto: ['No alcanza', 'rose', 'Se acaba antes de que llegue'], pedir: ['Pedir', 'amber', 'Para llegar a la otra compra'], bien: ['Bien', 'green', 'No hace falta pedir'], sobra: ['Sobra', 'violet', 'M\u00e1s de un mes de sobra'], contra: ['Contra pedido', 'slate', 'Se compra si lo encargan'], quieto: ['Sin venta', 'blue', 'Sin venderse hace un a\u00f1o'] };
+const ORD = Object.keys(EST);
+function calc(p, e) {
+  const id = p.elige || p.mejor, f = p.pat === '0' ? 0 : Math.max(0, p.met[id].p[N]) * (1 + e.ventas / 100), d = f / 30, entrega = PROV[p.prov][1] + e.demora, plazo = entrega + e.cada, mae = p.met[id].mae;
+  const contra = p.contra ?? p.abc === 'C', vencera = p.lote ? Math.max(0, Math.round(p.hay - d * p.lote.d)) : 0, sirve = p.hay - vencera + p.viene, demanda = Math.ceil(d * plazo), guarda = !contra && f > 0;
+  const reserva = guarda ? Math.ceil(Z[p.abc] * 1.25 * mae * Math.sqrt(plazo / 30)) : 0, tener = guarda ? demanda + reserva : 0, falta = Math.max(0, tener - sirve), pedir = Math.ceil(falta / p.emp) * p.emp, dias = f ? Math.floor(sirve / d) : null;
+  const est = !f ? 'quieto' : contra ? 'contra' : sirve <= 0 ? 'agotado' : dias < entrega ? 'corto' : pedir ? 'pedir' : sirve > tener + f ? 'sobra' : 'bien';
+  return { p, id, f, d, entrega, plazo, mae, err: f && p.prom6 ? mae / p.prom6 : null, contra, vencera, sirve, demanda, reserva, tener, falta, pedir, dias, est };
+}
+const porque = r => r.est === 'agotado' ? `Sin existencias. El pedido llega el ${fecha(r.entrega)}` : r.est === 'corto' ? `Se acaba el ${fecha(r.dias)} y el pedido llega el ${fecha(r.entrega)}`
+  : r.est === 'pedir' ? (r.dias >= r.plazo ? `Alcanza hasta el ${fecha(r.dias)}, pero sin la reserva completa` : `Alcanza hasta el ${fecha(r.dias)}; la otra compra llega el ${fecha(r.plazo)}`)
+  : r.est === 'contra' ? 'Mueve poco dinero: se compra cuando lo encargan' : r.est === 'quieto' ? (r.p.hay ? `${pl(r.p.hay, 'unidad quieta', 'unidades quietas')} hace un a\u00f1o` : 'Sin ventas ni existencias') : `Alcanza hasta el ${fecha(r.dias)}`;
+const pill = e => `<span class="pill ${EST[e][1]}">${EST[e][0]}</span>`, errT = e => e === null ? '' : Math.round(e * 100) + '%';
+
+const CERO = { cada: 15, demora: 0, ventas: 0 }, S = { ...CERO }, mano = {}, fuera = new Set();
+let filas = [], visibles = [], estF = '', todo = false, orden = null, abierto = null, tab = 'cuenta', mira = null;
+const cant = r => fuera.has(r.p.cod) ? 0 : mano[r.p.cod] ?? r.pedir;
+
+// Cada columna: clave, titulo, valor para ordenar, como se ve, si es numero, si sale en la vista resumida
+const COL = [
+  ['nom', 'Producto', r => r.p.nom, r => `<b>${r.p.nom}</b><small>${r.p.cod}, importancia ${r.p.abc}</small><span class="movil">${pill(r.est)}<br><small>${porque(r)}</small></span>`, 0, 1],
+  ['est', 'Estado', r => ORD.indexOf(r.est), r => pill(r.est), 0, 1],
+  ['hay', 'Hay', r => r.p.hay, r => num(r.p.hay), 1, 1],
+  ['viene', 'Viene', r => r.p.viene, r => num(r.p.viene), 1, 1],
+  ['dias', 'Alcanza para', r => r.dias ?? 9999, r => r.dias === null ? '' : pl(r.dias, 'd\u00eda', 'd\u00edas'), 1, 1],
+  ['f', 'Pron\u00f3stico al mes', r => r.f, r => dec(r.f), 1, 1],
+  ['porque', 'Por qu\u00e9', r => porque(r), porque, 0, 1],
+  ['pedir', 'Pedir', cant, r => r.est === 'quieto' ? '0' : `<input class="cant${r.p.cod in mano ? ' mano' : ''}" type="number" min="0" inputmode="numeric" value="${mano[r.p.cod] ?? r.pedir}" aria-label="Cantidad de ${r.p.nom}" data-q="${r.p.cod}"><input class="ck" type="checkbox"${(mano[r.p.cod] ?? r.pedir) ? '' : ' style="visibility:hidden"'} ${fuera.has(r.p.cod) ? '' : 'checked'} aria-label="Incluir ${r.p.nom}" data-i="${r.p.cod}">`, 1, 1],
+  ['costo', 'Costo', r => cant(r) * r.p.costo, r => plata(cant(r) * r.p.costo), 1, 1],
+  ['agota', 'Se acaba el', r => r.dias ?? 9999, r => r.dias === null ? '' : fecha(r.dias), 0],
+  ['vencera', 'Se vencer\u00edan', r => r.vencera, r => num(r.vencera), 1],
+  ['sirve', 'Disponible', r => r.sirve, r => num(r.sirve), 1],
+  ['tener', 'Hay que tener', r => r.tener, r => num(r.tener), 1],
+  ['reserva', 'Reserva', r => r.reserva, r => num(r.reserva), 1],
+  ['nivel', 'Que no se agote', r => NIV[r.p.abc], r => NIV[r.p.abc] + '%', 1],
+  ['entrega', 'Entrega', r => r.entrega, r => r.entrega + ' d\u00edas', 1],
+  ['emp', 'Empaque', r => r.p.emp, r => r.p.emp, 1],
+  ['prom3', 'Promedio 3 meses', r => r.p.prom3, r => dec(r.p.prom3), 1],
+  ['anio', 'Vendido en 12 meses', r => r.p.anio, r => num(r.p.anio), 1],
+  ['tend', 'Contra el a\u00f1o anterior', r => r.p.tend ?? -9, r => r.p.tend === null ? '' : (r.p.tend > 0 ? '+' : '') + Math.round(r.p.tend * 100) + '%', 1],
+  ['pat', 'C\u00f3mo se vende', r => PAT[r.p.pat][0], r => PAT[r.p.pat][0], 0],
+  ['met', 'M\u00e9todo', r => r.id, r => r.f ? METODOS.find(m => m[0] === r.id)[1] : '', 0],
+  ['err', 'Error', r => r.err ?? 9, r => errT(r.err), 1],
+  ['pol', 'C\u00f3mo se compra', r => +r.contra, r => r.contra ? 'Contra pedido' : 'Se tiene siempre', 0],
+  ['cu', 'Costo por unidad', r => r.p.costo, r => plata(r.p.costo), 1]
+];
+
+
+// ---- Ayuda: una nota por campo, con el mismo nombre que se ve en pantalla ----
+const AYUDA = {
+  'Agotado': 'No queda ninguna unidad que sirva. Es lo primero que hay que pedir.',
+  'No alcanza': 'Queda algo, pero se acaba antes de que llegue el pedido. Vas a tener d\u00edas sin el producto.',
+  'Pedir': 'En las tarjetas: alcanza por ahora, pero no hasta la otra compra. En la tabla: cu\u00e1ntas unidades pedir. Puedes escribir otra cantidad; se pone azul. B\u00f3rrala y vuelve la sugerida. Quita el chulo si no lo quieres pedir.',
+  'Bien': 'Hay lo necesario hasta la otra compra, con la reserva incluida. No se pide.',
+  'Sobra': 'Hay m\u00e1s de un mes de ventas por encima de lo necesario. Conviene no comprar y mover lo que hay.',
+  'Contra pedido': 'No se guarda en bodega: se compra cuando un cliente lo encarga. Por eso no se sugiere cantidad.',
+  'Sin venta': 'No se vende hace un a\u00f1o. Si quedan unidades, es dinero quieto.',
+  'Compro cada': 'Cada cu\u00e1nto haces la compra. Entre m\u00e1s tiempo pase, m\u00e1s tiene que alcanzar cada pedido.',
+  'El proveedor se demora': 'D\u00edas de m\u00e1s sobre la entrega normal de cada proveedor. \u00dasalo si avis\u00f3 un retraso o viene un festivo.',
+  'Las ventas cambian': 'Sube o baja las ventas esperadas de todos los productos. Por ejemplo, +20% si viene una promoci\u00f3n.',
+  'Filtros': 'Deja solo lo que quieres ver: un proveedor, una importancia o una forma de venta. Se pueden combinar con las tarjetas de arriba. El total de la tabla es el de lo que est\u00e1s viendo.',
+  'Vista': 'Resumida trae lo necesario para comprar. Todos los datos agrega la reserva, el m\u00e9todo, el error y lo dem\u00e1s; mueve la tabla hacia un lado para verlos.',
+  'Producto': 'Toca el nombre para abrir su ficha. La importancia es A, B o C, seg\u00fan cu\u00e1nto dinero mueve.',
+  'Estado': 'Qu\u00e9 tan urgente es el producto. Cada estado est\u00e1 explicado en las tarjetas de arriba.',
+  'Hay': 'Unidades en bodega hoy, incluidas las que est\u00e1n por vencer.',
+  'Viene': 'Unidades ya pedidas que todav\u00eda no llegan. Se descuentan de la compra para no pedir dos veces.',
+  'Alcanza para': 'Cu\u00e1ntos d\u00edas dura lo disponible al ritmo de venta esperado.',
+  'Pron\u00f3stico al mes': 'Cu\u00e1nto se espera vender el pr\u00f3ximo mes.',
+  'Por qu\u00e9': 'La raz\u00f3n del estado, con fechas: cu\u00e1ndo se acaba y cu\u00e1ndo llega el pedido.',
+  'Costo': 'La cantidad a pedir por el costo de cada unidad.',
+  'Se acaba el': 'El d\u00eda en que se terminar\u00eda lo disponible si no pides nada.',
+  'Se vencer\u00edan': 'Unidades que se vencen antes de alcanzar a venderse. No cuentan como disponibles.',
+  'Disponible': 'Lo que hay, m\u00e1s lo que viene, menos lo que se vencer\u00eda.',
+  'Hay que tener': 'Lo que se espera vender hasta que llegue la otra compra, m\u00e1s la reserva. Si tienes menos que esto, se pide la diferencia.',
+  'Reserva': 'Unidades de m\u00e1s por si se vende m\u00e1s de lo esperado. Crece con la importancia del producto y con lo que se equivoca el pron\u00f3stico.',
+  'Que no se agote': 'Qu\u00e9 tan seguro quieres estar de no quedarte sin el producto. 98% quiere decir que se agotar\u00eda en 2 de cada 100 compras.',
+  'Entrega': 'D\u00edas desde que pides hasta que el proveedor entrega.',
+  'Empaque': 'De a cu\u00e1ntas unidades vende el proveedor. La cantidad sube hasta completar el empaque.',
+  'Promedio 3 meses': 'Lo vendido por mes en los \u00faltimos 3 meses. Sirve para comparar con el pron\u00f3stico.',
+  'Vendido en 12 meses': 'Todas las unidades vendidas en el \u00faltimo a\u00f1o.',
+  'Contra el a\u00f1o anterior': 'Cu\u00e1nto subieron o bajaron las ventas del \u00faltimo a\u00f1o frente al a\u00f1o de antes.',
+  'C\u00f3mo se vende': 'Pareja: todos los meses parecido. Cambiante: todos los meses, en cantidades muy distintas. De vez en cuando: hay meses sin venta. Irregular: meses sin venta y cantidades muy distintas.',
+  'M\u00e9todo': 'La forma de calcular el pron\u00f3stico. Se elige sola: la que menos se equivoc\u00f3 en los \u00faltimos 6 meses.',
+  'Error': 'Cu\u00e1nto se equivoc\u00f3 el pron\u00f3stico, en promedio, en los \u00faltimos 6 meses. Con 20%, si esperaba 100 unidades, fall\u00f3 por unas 20. Entre m\u00e1s bajo, mejor.',
+  'C\u00f3mo se compra': 'Se tiene siempre: se guarda en bodega y se repone. Contra pedido: se compra solo si lo encargan.',
+  'Costo por unidad': 'Lo que pagas por cada unidad.',
+  'Proveedor': 'A qui\u00e9n se le compra este producto.',
+  'Importancia': 'A: los que mueven el primer 80% del dinero. B: los que siguen hasta el 95%. C: los dem\u00e1s.',
+  'Meses con venta': 'En cu\u00e1ntos de los \u00faltimos 18 meses se vendi\u00f3 al menos una unidad.',
+  'Lote que vence primero': 'El lote que conviene vender antes, y su fecha de vencimiento.',
+  'Se esperan vender': 'El pron\u00f3stico, repartido en los d\u00edas que tiene que alcanzar este pedido.',
+  'Viene en camino': 'Ya est\u00e1 pedido, as\u00ed que se resta.',
+  'Para completar el empaque': 'Lo que se suma porque el proveedor no vende unidades sueltas.',
+  'Sobran': 'Lo que tienes por encima de lo necesario.',
+  'Sugerido': 'El resultado de la cuenta: lo que falta para llegar a lo que hay que tener.',
+  'Se espera vender al mes': 'Cu\u00e1nto se espera vender el pr\u00f3ximo mes.',
+  'Cantidad que vas a pedir': 'La decisi\u00f3n es tuya. Lo que escribas aqu\u00ed cambia el total de la compra.',
+  'Cu\u00e1ndo se acaba': 'Azul: si haces el pedido. Naranja: si no pides nada. La l\u00ednea punteada es el d\u00eda en que llega. Pasa el mouse o el dedo por la gr\u00e1fica para ver cada d\u00eda.',
+  'Qu\u00e9 m\u00e9todo acierta m\u00e1s': 'Cada m\u00e9todo calcula distinto. Aqu\u00ed se ve cu\u00e1nto habr\u00eda fallado cada uno. El recomendado es el de menor error; puedes tocar Usar para cambiarlo y la compra se recalcula.',
+  'Ventas': 'Las barras grises son lo vendido. La l\u00ednea azul es lo que el m\u00e9todo esperaba cada mes, y el punto final es el pr\u00f3ximo mes. Entre m\u00e1s cerca va la l\u00ednea de las barras, mejor acierta.',
+  'Pr\u00f3ximo mes': 'Lo que cada m\u00e9todo espera que se venda el mes que viene.',
+  'Se equivoca': 'Unidades en que fall\u00f3 por mes, en promedio. Debajo, lo mismo en porcentaje.',
+  'Vence': 'La fecha de vencimiento del lote.',
+  'Lote': 'El n\u00famero que identifica el lote en la caja.'
+};
+const h = (k, t) => AYUDA[k] ? `<button type="button" class="q" data-h="${k}" aria-label="Ayuda: ${t || k}">?</button>` : '';
+const nota = $('#nota');
+let dueno = null;
+function acomoda(caja, b, ancho) {
+  caja.style.width = Math.min(ancho, innerWidth - 24) + 'px';
+  if (!caja.matches(':popover-open')) caja.showPopover();
+  const r = b.getBoundingClientRect(), a = caja.offsetHeight, w = caja.offsetWidth, abajo = r.bottom + 10 + a < innerHeight;
+  caja.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + Math.min(r.width, 60) / 2 - w / 2)) + 'px';
+  caja.style.top = Math.max(12, abajo ? r.bottom + 10 : r.top - a - 10 > 12 ? r.top - a - 10 : innerHeight - a - 12) + 'px';
+}
+function explica(b) { if (dueno === b) return; calla(); dueno = b; nota.innerHTML = `<b>${b.dataset.h}</b>${AYUDA[b.dataset.h]}`; b.setAttribute('aria-describedby', 'nota'); acomoda(nota, b, 290); }
+function calla() { if (!dueno) return; dueno.removeAttribute('aria-describedby'); dueno = null; if (nota.matches(':popover-open')) nota.hidePopover(); }
+document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const b = e.target.closest('.q'); if (b) explica(b); else calla(); });
+document.addEventListener('focusin', e => { if (e.target.matches('.q:focus-visible')) explica(e.target); else if (!e.target.matches('.q')) calla(); });
+document.addEventListener('scroll', () => calla(), true);
+// Primero la ayuda: tocar un signo no ordena la tabla ni abre la ficha.
+document.addEventListener('click', e => { const b = e.target.closest('.q'); if (!b) return calla(); e.preventDefault(); e.stopImmediatePropagation(); explica(b); }, true);
+document.addEventListener('keydown', e => { if (e.target.matches('.q') && e.key === 'Enter') e.stopPropagation(); if (e.key === 'Escape' && dueno) { e.preventDefault(); calla(); } }, true);
+
+// ---- Recorrido ----
+const PASOS = [
+  ['#titulo', 'Empieza por aqu\u00ed', 'Cu\u00e1nto pedir, cu\u00e1nto cuesta y qu\u00e9 es lo m\u00e1s urgente. Cambia solo cuando cambias algo abajo.'],
+  ['#est', 'Mira qu\u00e9 es urgente', 'Cada tarjeta cuenta los productos de un estado. Toca una para ver solo esos; t\u00f3cala otra vez para verlos todos.'],
+  ['.qps', 'Prueba antes de decidir', 'Cambia cada cu\u00e1nto compras, la demora del proveedor o las ventas, y mira cu\u00e1nto cambia la compra. Es una prueba: no cambia el modelo.'],
+  ['.herr', 'Encuentra lo que buscas', 'Busca por nombre o c\u00f3digo, filtra o agrupa. Con Todos los datos ves cada detalle del c\u00e1lculo.'],
+  ['#grid tr.p .cant', 'Ajusta las cantidades', 'Escribe otra cantidad si no est\u00e1s de acuerdo, o quita el chulo para no pedirlo. El total se actualiza.'],
+  ['#grid tr.p', 'Abre la ficha', 'Toca un producto para ver de d\u00f3nde sale la cantidad, cu\u00e1ndo se acaba y qu\u00e9 m\u00e9todo acierta m\u00e1s.'],
+  ['.barra .p', 'Termina la compra', 'Aprobar manda los productos a Compras. Tambi\u00e9n puedes sacar el informe en Excel o PDF, o enviarlo.']
+];
+const guia = $('#guia'); let paso = -1, marcado = null;
+function va(i) {
+  marcado?.classList.remove('marcado'); marcado = null; calla();
+  if (i < 0 || i >= PASOS.length) { paso = -1; if (guia.matches(':popover-open')) guia.hidePopover(); $('#como').focus({ preventScroll: true }); return; }
+  if (paso < 0) { estF = ''; pinta(); }
+  paso = i; const [s, t, x] = PASOS[i], el = $(s) || $('#grid');
+  if (!el.closest('.barra')) scrollTo({ top: el.getBoundingClientRect().top + scrollY - $('.barra').offsetHeight - 24 });
+  marcado = el; el.classList.add('marcado');
+  guia.innerHTML = `<small>Paso ${i + 1} de ${PASOS.length}</small><b>${t}</b><p>${x}</p><div><button class="lk" data-g="-9">Cerrar</button><span></span>${i ? '<button class="btn" data-g="-1">Atr\u00e1s</button>' : ''}<button class="btn p" data-g="1">${i === PASOS.length - 1 ? 'Listo' : 'Siguiente'}</button></div>`;
+  acomoda(guia, el, 340); guia.querySelector('.btn.p').focus({ preventScroll: true });
+}
+$('#como').onclick = () => va(0);
+guia.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) va(b.dataset.g === '-9' ? -1 : paso + +b.dataset.g); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && paso >= 0) va(-1); });
+addEventListener('resize', () => { calla(); if (paso >= 0) va(paso); });
+document.querySelectorAll('[data-ay]').forEach(i => { i.outerHTML = h(i.dataset.ay); });
+
+function cuentas() { filas = P.map(p => calc(p, S)); pinta(); }
+function pinta() {
+  const u = suma(filas, cant), c = suma(filas, r => cant(r) * r.p.costo), n = filas.filter(r => cant(r) > 0).length, por = k => filas.filter(r => r.est === k), ago = por('agotado').length, cor = por('corto').length;
+  $('#tot').innerHTML = `<b>${uni(u)}, ${plata(c)}</b><small>Maqueta con datos inventados. Nada se guarda ni se env\u00eda</small>`;
+  $('#titulo').textContent = `Pide ${uni(u)} de ${pl(n, 'producto', 'productos')}`;
+  $('#lead').innerHTML = `La compra cuesta <b>${plata(c)}</b>. Lo m\u00e1s urgente: <b>${pl(ago, 'producto agotado', 'productos agotados')}</b> y <b>${cor} que ${cor === 1 ? 'se acaba' : 'se acaban'} antes de que llegue el pedido</b>.`;
+  $('#prox').textContent = fecha(S.cada);
+  $('#est').innerHTML = ORD.map(k => `<div><button class="ce" data-e="${k}" aria-pressed="${estF === k}"><b>${por(k).length}</b>${pill(k)}<small>${EST[k][2]}</small></button>${h(EST[k][0])}</div>`).join('');
+  document.querySelectorAll('#cada button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === S.cada));
+  $('#demt').textContent = S.demora ? `${pl(S.demora, 'd\u00eda', 'd\u00edas')} m\u00e1s` : 'lo normal'; $('#vent').textContent = S.ventas ? (S.ventas > 0 ? '+' : '') + S.ventas + '%' : 'nada';
+  const igual = S.cada === 15 && !S.demora && !S.ventas, hoy = P.map(p => calc(p, CERO)), ch = suma(hoy, r => r.pedir * r.p.costo), cs = suma(filas, r => r.pedir * r.p.costo), urg = l => l.filter(r => r.est === 'agotado' || r.est === 'corto').length;
+  $('#efecto').innerHTML = igual ? 'As\u00ed est\u00e1 hoy el modelo.' : `La compra sugerida pasa de ${plata(ch)} a <b>${plata(cs)}</b> (${cs >= ch ? '+' : ''}${Math.round((cs / ch - 1) * 100)}%). Urgentes: de ${urg(hoy)} a <b>${urg(filas)}</b>.`;
+  $('#hoy').hidden = igual;
+  $('#vence').innerHTML = filas.filter(r => r.vencera > 0).map(r => `<tr><td><b style="font-weight:600">${r.p.nom}</b></td><td class="ancho">${r.p.lote.n}</td><td>${fecha(r.p.lote.d)}</td><td class="n">${num(r.vencera)} de ${num(r.p.hay)}</td><td class="n ancho">${plata(r.vencera * r.p.costo)}</td></tr>`).join('') || '<tr><td colspan="5">Nada se vencer\u00eda con estas ventas.</td></tr>';
+  $('#reglas').innerHTML = [`Se compra cada ${S.cada} d\u00edas. El pedido alcanza hasta que llegue el siguiente, m\u00e1s una reserva.`, 'La reserva crece con la importancia y con lo que se equivoca el pron\u00f3stico. Lo de importancia A no se agota el 98% de las veces; lo de B, el 95%.', 'A son los que mueven el primer 80% del dinero; B, los que siguen hasta el 95%. Lo dem\u00e1s es C y se compra contra pedido.', 'Cada producto usa el m\u00e9todo que menos se equivoc\u00f3 en los \u00faltimos 6 meses. Si se vende de vez en cuando, usa SBA.', 'Lo que se vence antes de venderse no cuenta como existencias.', 'La cantidad sube al empaque completo.'].map(x => `<li>${x}</li>`).join('');
+  tabla(); if (abierto) ficha();
+}
+const llano = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function tabla() {
+  const q = llano($('#q').value.trim()), pv = $('#fprov').value, ab = $('#fabc').value, pt = $('#fpat').value, ag = $('#agr').value, g = $('#grid'), cols = COL.filter(c => todo || c[5]);
+  const l = filas.filter(r => (!estF || r.est === estF) && (!q || llano(r.p.nom + ' ' + r.p.cod).includes(q)) && (!pv || r.p.prov === pv) && (!ab || r.p.abc === ab) && (!pt || r.p.pat === pt));
+  const o = orden && COL.find(c => c[0] === orden[0]);
+  l.sort((a, b) => { if (o) { const x = o[2](a), y = o[2](b), k = typeof x === 'string' ? x.localeCompare(y, 'es') : x - y; if (k) return k * orden[1]; } return ORD.indexOf(a.est) - ORD.indexOf(b.est) || (a.dias ?? 0) - (b.dias ?? 0); });
+  const clave = r => ag === 'prov' ? r.p.prov : ag === 'est' ? r.est : r.p.abc, titulo = k => ag === 'prov' ? PROV[k][0] : ag === 'est' ? EST[k][0] : 'Importancia ' + k;
+  const grupos = ag ? (ag === 'prov' ? Object.keys(PROV) : ag === 'est' ? ORD : ['A', 'B', 'C']).map(k => [k, l.filter(r => clave(r) === k)]).filter(x => x[1].length) : [['', l]];
+  visibles = grupos.flatMap(x => x[1]);
+  g.className = todo ? 'todo' : '';
+  const cl = c => `${c[4] ? 'n ' : ''}${c[0] === 'nom' || c[0] === 'pedir' ? '' : 'ancho'}`, movil = innerWidth < 760 && !todo;
+  g.tHead.innerHTML = '<tr>' + cols.map(c => `<th class="${cl(c)}"${orden?.[0] === c[0] ? ` aria-sort="${orden[1] > 0 ? 'ascending' : 'descending'}"` : ''}><button data-o="${c[0]}">${c[1]}${orden?.[0] === c[0] ? (orden[1] > 0 ? ' \u2191' : ' \u2193') : ''}</button>${h(c[1])}</th>`).join('') + '</tr>';
+  g.tBodies[0].innerHTML = grupos.map(([k, x]) => (ag ? `<tr class="grp"><td${movil ? '' : ' colspan="2"'}>${titulo(k)}</td><td colspan="${movil ? 1 : cols.length - 2}"><small>${pl(x.length, 'producto', 'productos')}. Pides ${uni(suma(x, cant))}, ${plata(suma(x, r => cant(r) * r.p.costo))}${ag === 'prov' ? `. Entrega en ${PROV[k][1] + S.demora} d\u00edas` : ''}</small></td></tr>` : '') +
+    x.map(r => `<tr class="p${fuera.has(r.p.cod) ? ' fuera' : ''}" tabindex="0" data-c="${r.p.cod}">${cols.map(c => `<td class="${cl(c)}">${c[3](r)}</td>`).join('')}</tr>`).join('')).join('')
+    + (l.length ? `<tr class="tota">${cols.map(c => `<td class="${cl(c)}">${c[0] === 'nom' ? `Total de ${pl(l.length, 'producto', 'productos')}` : c[0] === 'pedir' ? num(suma(l, cant)) : c[0] === 'costo' ? plata(suma(l, r => cant(r) * r.p.costo)) : ['hay', 'viene', 'vencera', 'sirve', 'anio'].includes(c[0]) ? num(suma(l, c[2])) : ''}</td>`).join('')}</tr>` : `<tr><td colspan="${cols.length}">Ning\u00fan producto cumple con ese filtro. <button class="lk" id="limpia">Quitar filtros</button></td></tr>`);
+}
+
+// ---- Ficha ----
+const TABS = [['cuenta', 'La cuenta'], ['stock', 'Existencias'], ['ventas', 'Ventas y m\u00e9todos'], ['datos', 'Todos los datos']];
+const li = (t, v, x, c) => `<div class="${c || ''}"><dt>${t}${h(t)}${x ? `<small>${x}</small>` : ''}</dt><dd>${v}</dd></div>`;
+function ficha() {
+  const r = filas.find(x => x.p.cod === abierto), p = r.p, i = visibles.indexOf(r);
+  $('#fpos').textContent = i < 0 ? p.cod : `${p.cod}, ${i + 1} de ${visibles.length}`; $('#fnom').textContent = p.nom; $('#fpill').innerHTML = `${pill(r.est)}${h(EST[r.est][0])} <span style="color:var(--ink-2)">${porque(r)}</span>`;
+  $('#tabs').innerHTML = TABS.map(([k, t]) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}">${t}</button>`).join('');
+  const c = cant(r), b = $('#fb');
+  if (tab === 'cuenta') {
+    b.innerHTML = '<dl class="cuenta">' + (r.est === 'quieto' ? li('Hay', num(p.hay)) + li('Vendido en 12 meses', '0') + li('Pedir', '0', 'No se vende', 'r') : r.contra ? li('Se espera vender al mes', dec(r.f)) + li('Hay', num(p.hay)) + li('Pedir', num(c), 'Solo si un cliente lo encarga', 'r')
+      : li('Se esperan vender', num(r.demanda), `En ${r.plazo} d\u00edas: ${r.entrega} de entrega y ${S.cada} hasta la otra compra`) + li('Reserva', '+ ' + num(r.reserva), `Para que no se agote el ${NIV[p.abc]}% de las veces`) + li('Hay que tener', num(r.tener)) + li('Hay', '\u2212 ' + num(p.hay)) + (p.viene ? li('Viene en camino', '\u2212 ' + num(p.viene)) : '') + (r.vencera ? li('Se vencer\u00edan', '+ ' + num(r.vencera), 'No cuentan como existencias') : '')
+        + (r.pedir !== r.falta ? li('Para completar el empaque', '+ ' + num(r.pedir - r.falta), `Viene de a ${p.emp}`) : '') + (r.tener < r.sirve ? li('Sobran', num(r.sirve - r.tener)) : '') + li('Sugerido', num(r.pedir), '', 'r')) + '</dl>'
+      + (r.est === 'quieto' ? '' : `<h4>T\u00fa decides</h4><dl class="cuenta"><div><dt>Cantidad que vas a pedir${h('Cantidad que vas a pedir')}<small>${plata(c * p.costo)}</small></dt><dd><input class="cant${p.cod in mano ? ' mano' : ''}" type="number" min="0" value="${mano[p.cod] ?? r.pedir}" data-q="${p.cod}" aria-label="Cantidad"></dd></div><div><dt>C\u00f3mo se compra${h('C\u00f3mo se compra')}</dt><dd><span class="seg"><button data-pol="0" aria-pressed="${!r.contra}">Se tiene siempre</button><button data-pol="1" aria-pressed="${r.contra}">Contra pedido</button></span></dd></div></dl>`);
+  } else if (tab === 'stock') {
+    if (!r.f) { b.innerHTML = '<p>No se vende hace un a\u00f1o: las existencias no cambian.</p>'; return; }
+    const T = Math.max(30, r.plazo + 12), llega = Math.min(3, r.entrega), sim = con => { let s = p.hay; const o = []; for (let t = 0; t <= T; t++) { if (t === llega) s += p.viene; if (con && t === r.entrega) s += c; if (p.lote && t === p.lote.d) s = Math.max(0, s - r.vencera); o.push(s); s = Math.max(0, s - r.d); } return o; };
+    b.innerHTML = `<p>${c ? `Si pides ${num(c)} hoy, llegan el ${fecha(r.entrega)}` : 'Sin pedir nada ahora.'} ${r.contra ? '' : `La otra compra llegar\u00eda el ${fecha(r.plazo)}`}</p><div class="ley">${c ? '<span><i style="background:var(--blue)"></i>Si pides</span>' : ''}<span><i style="background:var(--orange)"></i>Si no pides</span></div><div class="graf" id="g"></div><h4>Cu\u00e1ndo se acaba${h('Cu\u00e1ndo se acaba')}</h4><dl class="cuenta">${li('Si no pides', r.sirve <= 0 ? 'Ya se acab\u00f3' : fecha(r.dias))}${c ? li('Si pides', fecha(Math.floor(((r.est === 'agotado' || r.est === 'corto' ? 0 : r.sirve - r.d * r.entrega) + c) / r.d) + r.entrega)) : ''}</dl>`;
+    lineas(T + 1, t => t === 0 ? 'hoy' : fecha(t).replace('.', ''), [...(c ? [[sim(1), '#2563EB', 'Si pides']] : []), [sim(0), '#C2410C', 'Si no pides']], null, c ? [[r.entrega, 'Llega el pedido']] : [], Math.ceil(T / 5), t => t === 0 ? 'Hoy' : fecha(t));
+  } else if (tab === 'ventas') {
+    const ver = mira || r.id, D = N - 18, nm = id => METODOS.find(m => m[0] === id)[1];
+    b.innerHTML = `<p>${PAT[p.pat][1]}.${p.tend === null || !p.anio ? '' : ` En el \u00faltimo a\u00f1o ${p.tend >= 0 ? 'subi\u00f3' : 'baj\u00f3'} ${Math.abs(Math.round(p.tend * 100))}%.`}</p><div class="ley"><span><i class="c" style="background:#B4BBC7"></i>Vendido${h('Ventas')}</span>${r.f ? `<span><i style="background:var(--blue)"></i>${nm(r.id)}, el que se usa</span>${ver !== r.id ? `<span><i style="background:var(--orange)"></i>${nm(ver)}</span>` : ''}` : ''}</div><div class="graf" id="g"></div>`
+      + (r.f ? `<h4>Qu\u00e9 m\u00e9todo acierta m\u00e1s${h('Qu\u00e9 m\u00e9todo acierta m\u00e1s')}</h4><p>Lo que se equivoc\u00f3 cada uno por mes en los \u00faltimos 6 meses. Toca uno para verlo en la gr\u00e1fica.</p><div class="simple"><table class="met"><thead><tr><th>M\u00e9todo</th><th class="n">Pr\u00f3ximo mes${h('Pr\u00f3ximo mes')}</th><th class="n">Se equivoca${h('Se equivoca')}</th><th></th></tr></thead><tbody>${METODOS.map(([id, n, x]) => { const m = p.met[id]; return `<tr data-m="${id}" tabindex="0" class="${id === ver ? 'v' : ''}"><td><b style="font-weight:600">${n}</b><br><small style="color:var(--ink-2)">${x}</small></td><td class="n">${dec(m.p[N])}</td><td class="n">${dec(m.mae)}<br><small style="color:var(--ink-2)">${errT(p.prom6 ? m.mae / p.prom6 : null)}</small></td><td class="n">${id === r.id ? '<span class="pill green">Se usa</span>' : `<button class="lk" data-usa="${id}">Usar</button>`}</td></tr>`; }).join('')}</tbody></table></div>${p.elige && p.elige !== p.mejor ? `<p style="margin-top:10px">Elegiste este m\u00e9todo a mano. <button class="lk" data-usa="${p.mejor}">Volver al recomendado</button></p>` : ''}
+      <details style="margin-top:14px"><summary>Ver mes a mes, con todos los m\u00e9todos</summary><div class="simple"><table><thead><tr><th>Mes</th><th class="n">Vendido</th>${METODOS.map(m => `<th class="n">${m[1].replace(/ \(.*/, '').replace(' de 3 meses', '')}</th>`).join('')}</tr></thead><tbody>${Array.from({ length: 19 }, (_, k) => { const i = D + k; return `<tr><td style="white-space:nowrap">${i === N ? '<b>Pr\u00f3ximo mes</b>' : mesDe(i)}</td><td class="n">${i === N ? '' : num(p.serie[i])}</td>${METODOS.map(m => `<td class="n">${p.met[m[0]].p[i] === null ? '' : dec(p.met[m[0]].p[i])}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div></details>` : '');
+    const s = id => p.met[id].p.slice(D, N + 1), L = r.f ? [[s(r.id), '#2563EB', nm(r.id)]] : []; if (r.f && ver !== r.id) L.push([s(ver), '#C2410C', nm(ver)]);
+    lineas(19, i => { const [m, a] = mesDe(D + i).split(' '); return i === 0 || m === 'ene' ? `${m} ${a.slice(2)}` : m; }, L, p.serie.slice(D), [], 3, i => i === 18 ? mesDe(N) + ', pron\u00f3stico' : mesDe(D + i));
+  } else {
+    b.innerHTML = `<dl class="cuenta datos">${li('Proveedor', PROV[p.prov][0])}${li('Importancia', p.abc)}${COL.filter(x => !['nom', 'est', 'pedir', 'porque'].includes(x[0])).map(x => li(x[1], x[3](r) === '' ? 'No aplica' : x[3](r))).join('')}${li('Meses con venta', `${p.conVenta} de 18`)}${p.lote ? li('Lote que vence primero', `${p.lote.n}, ${fecha(p.lote.d)}`) : ''}</dl>`;
+  }
+}
+// Una sola grafica para todo: barras opcionales, lineas y marcas verticales. Con el dedo o el mouse se leen los valores.
+function lineas(n, eje, L, barras, marcas, cada, largo) {
+  const W = innerWidth < 760 ? 380 : 620, H = 260, b = 26, iz = 38, t = 18, max = Math.max(1, ...L.flatMap(l => l[0].filter(v => v !== null)), ...(barras || [])), m = 10 ** Math.floor(Math.log10(max / 4)), paso = Math.max(1, [1, 2, 2.5, 5, 10].map(k => k * m).find(k => max / k <= 5)), top = Math.ceil(max / paso) * paso, a = (W - iz) / n, x = i => iz + a * (i + .5), y = v => H - b - v / top * (H - b - t);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gr\u00e1fica">`;
+  for (let v = 0; v <= top + 1e-9; v += paso) s += `<line x1="${iz}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(20,20,25,.09)"/><text x="${iz - 7}" y="${y(v) + 4}" text-anchor="end" font-size="11.5" fill="#5C5C66">${dec(v)}</text>`;
+  (barras || []).forEach((v, i) => { const h = H - b - y(v), k = Math.min(4, h), w = a - 4; if (h > 0) s += `<path d="M${x(i) - w / 2} ${H - b}v${-(h - k)}q0 ${-k} ${k} ${-k}h${w - 2 * k}q${k} 0 ${k} ${k}v${h - k}z" fill="#B4BBC7"/>`; });
+  marcas.forEach(([i, txt]) => { const der = x(i) > W - 110; s += `<line x1="${x(i)}" x2="${x(i)}" y1="${t - 14}" y2="${H - b}" stroke="#5C5C66" stroke-dasharray="3 4"/><text x="${x(i) + (der ? -6 : 6)}" y="${t - 7}" font-size="12" fill="#1B1B1E" text-anchor="${der ? 'end' : 'start'}">${txt}</text>`; });
+  for (let i = 0; i < n; i += cada) s += `<text x="${x(i)}" y="${H - 7}" text-anchor="middle" font-size="11.5" fill="#5C5C66">${eje(i)}</text>`;
+  L.slice().reverse().forEach(([v, c]) => { let d = '', u = 0; v.forEach((k, i) => { if (k === null) return; d += (d ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(k).toFixed(1); u = i; }); s += `<path d="${d}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/>` + (barras ? `<circle cx="${x(u)}" cy="${y(v[u])}" r="4.5" fill="${c}" stroke="#fff" stroke-width="2"/>` : ''); });
+  const g = $('#g'); g.innerHTML = s + `<line class="mira" y1="${t}" y2="${H - b}" stroke="#1B1B1E" opacity="0"/></svg><div class="tip"></div>`;
+  const tip = g.querySelector('.tip'), mi = g.querySelector('.mira'), sale = () => { tip.style.opacity = 0; mi.setAttribute('opacity', 0); };
+  g.onpointermove = g.onpointerdown = e => { const q = g.getBoundingClientRect(), i = Math.floor(((e.clientX - q.left) / q.width * W - iz) / a); if (i < 0 || i >= n) return sale(); mi.setAttribute('x1', x(i)); mi.setAttribute('x2', x(i)); mi.setAttribute('opacity', .35); tip.textContent = largo(i) + (barras && barras[i] !== undefined ? `\nVendido: ${num(barras[i])}` : '') + L.map(l => l[0][i] === null ? '' : `\n${l[2]}: ${dec(l[0][i])}`).join(''); tip.style.left = Math.min(80, Math.max(22, x(i) / W * 100)) + '%'; tip.style.opacity = 1; };
+  g.onpointerleave = sale;
+}
+function abre(c) { abierto = c; mira = null; if (!$('#ficha').open) $('#ficha').showModal(); ficha(); $('#fb').scrollTop = 0; }
+
+const D = {
+  excel: '<h3>As\u00ed sale el Excel</h3><ul><li><b>Plan de compra:</b> todos los productos y todas las columnas, con filtros y total.</li><li><b>Detalle:</b> eliges un producto en una lista y ves su gr\u00e1fica, sus m\u00e9todos y su cuenta.</li><li><b>M\u00e9todos:</b> lo que se equivoc\u00f3 cada uno, producto por producto.</li><li><b>Por vencer:</b> lotes, fechas y unidades.</li><li><b>Reglas:</b> con qu\u00e9 se calcul\u00f3.</li></ul>',
+  enviar: '<h3>Enviar el informe</h3><p>Eliges qui\u00e9n lo recibe, por correo o por WhatsApp. Puede salir solo cada vez que se calcule.</p><p>Llega el resumen con el PDF y el Excel.</p>',
+  aprobar: '<h3>Aprobar la compra</h3><p>Pasan a Requerimientos y Compras los productos marcados, con las cantidades que dejaste.</p>'
+};
+document.addEventListener('click', e => {
+  const t = e.target, c = s => t.closest(s); let b;
+  if ((b = c('[data-d]'))) { $('#info').firstElementChild.innerHTML = D[b.dataset.d]; return $('#info').showModal(); }
+  if (c('[data-x]') || t.matches('#ficha, #info')) return c('dialog').close();
+  if ((b = c('[data-e]'))) { estF = estF === b.dataset.e ? '' : b.dataset.e; return pinta(); }
+  if ((b = c('#cada button'))) { S.cada = +b.dataset.n; return cuentas(); }
+  if ((b = c('#vista button'))) { todo = !!b.dataset.n; vista(); return tabla(); }
+  if ((b = c('[data-o]'))) { const k = b.dataset.o; orden = orden?.[0] === k ? (orden[1] > 0 ? [k, -1] : null) : [k, 1]; return tabla(); }
+  if (c('#hoy')) { Object.assign(S, CERO); $('#dem').value = $('#ven').value = 0; return cuentas(); }
+  if (c('#limpia')) { estF = ''; ['#q', '#fprov', '#fabc', '#fpat'].forEach(s => { $(s).value = ''; }); return pinta(); }
+  if ((b = c('[data-t]'))) { tab = b.dataset.t; ficha(); $('#fb').scrollTop = 0; return; }
+  if ((b = c('[data-mv]'))) { const i = visibles.findIndex(r => r.p.cod === abierto), n = visibles.length; if (n) abre(visibles[(i + +b.dataset.mv + n) % n].p.cod); return; }
+  if ((b = c('[data-usa]'))) { const p = P.find(x => x.cod === abierto); p.elige = b.dataset.usa; delete mano[abierto]; mira = null; return cuentas(); }
+  if ((b = c('[data-m]'))) { mira = b.dataset.m; return ficha(); }
+  if ((b = c('[data-pol]'))) { P.find(p => p.cod === abierto).contra = b.dataset.pol === '1'; delete mano[abierto]; return cuentas(); }
+  if ((b = c('tr.p')) && !t.matches('input')) abre(b.dataset.c);
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.q) { const k = t.dataset.q, r = filas.find(x => x.p.cod === k), v = Math.max(0, Math.round(+t.value || 0)); if (t.value === '' || v === r.pedir) delete mano[k]; else mano[k] = v; fuera.delete(k); pinta(); }
+  else if (t.dataset.i) { if (t.checked) fuera.delete(t.dataset.i); else fuera.add(t.dataset.i); pinta(); }
+  else if (t.matches('.herr select')) tabla();
+});
+document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const t = e.target; if (t.matches('tr.p')) abre(t.dataset.c); else if (t.matches('tr[data-m]')) { mira = t.dataset.m; ficha(); } else if (t.dataset.q) t.blur(); });
+const vista = () => document.querySelectorAll('#vista button').forEach(b => b.setAttribute('aria-pressed', !!b.dataset.n === todo));
+$('#q').oninput = tabla; $('#dem').oninput = e => { S.demora = +e.target.value; cuentas(); }; $('#ven').oninput = e => { S.ventas = +e.target.value; cuentas(); };
+$('#pdf').onclick = () => print(); $('#ficha').addEventListener('close', () => { abierto = null; });
+$('#fprov').innerHTML = '<option value="">Todos los proveedores</option>' + Object.entries(PROV).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('');
+$('#fpat').innerHTML = '<option value="">Toda forma de venta</option>' + ['s', 'e', 'i', 'r', '0'].map(k => `<option value="${k}">${PAT[k][0]}</option>`).join('');
+vista(); cuentas();
+</script>
+</body>
+</html>

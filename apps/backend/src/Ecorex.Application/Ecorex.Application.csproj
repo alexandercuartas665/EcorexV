@@ -30,6 +30,8 @@
   <ItemGroup>
     <!-- ADR-0225: kit "Instalar flujo de taller" de Mantenimientos (definicion de flujos, formularios y tablero). -->
     <EmbeddedResource Include="Mantenimientos\Kit\mtto-taller.json" LogicalName="Ecorex.Application.Mantenimientos.Kit.mtto-taller.json" />
+    <!-- ADR-0248: el informe de compra, para la pantalla y para el archivo que se descarga. -->
+    <EmbeddedResource Include="Pronosticos\informe-compra.html" LogicalName="Ecorex.Application.Pronosticos.informe-compra.html" />
   </ItemGroup>
 
 </Project>

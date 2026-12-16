@@ -59,9 +59,9 @@ public sealed class PronosticoMetodosTests
     [InlineData("corta", "reg", -1, -1, -1)]
     [InlineData("corta", "des", -1, -1, -1)]
     [InlineData("corta", "sari", -1, -1, -1)]
-    [InlineData("corta", "sn", 31.000000, 38.000000, 33.000000)]
+    [InlineData("corta", "sn", -1, -1, -1)]         // ADR-0245: con menos de 2 anios no se copia el anio pasado
     [InlineData("corta", "cro", -1, -1, -1)]
-    [InlineData("corta", "comb", 32.821954, 34.624299, 33.417921)]
+    [InlineData("corta", "comb", 33.429272, 33.499066, 33.557228)]
     public void Cada_metodo_da_lo_mismo_que_la_maqueta(string historia, string id, double p1, double p7, double p12)
     {
         var r = PronosticoMetodos.De(id)!.Calcular(Historias[historia], 12);

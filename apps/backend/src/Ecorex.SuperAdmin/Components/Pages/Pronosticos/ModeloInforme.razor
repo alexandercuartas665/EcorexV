@@ -1,0 +1,122 @@
+@* El informe de compra dentro de ECOREX (ADR-0248): el mismo archivo que se descarga, en un marco aislado, con los botones que guardan. *@
+@using System.Text.Json
+@using Ecorex.Application.Pronosticos
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@implements IAsyncDisposable
+@inject IJSRuntime Js
+
+@if (_mal is not null) { <div class="note mal">@MttoSvg.I("alert")<span>@_mal</span></div> }
+@if (_bajando is not null) { <div class="pr-bajando" role="status">@MttoSvg.I("clock")Preparando el @_bajando...</div> }
+@if (_leyendo) { <div class="muted" style="padding:30px 4px;">Armando el informe...</div> }
+else if (_datos is null && !_hay)
+{
+    <div class="vacio-g">
+        @MttoSvg.I("truck")
+        <h3>@(Modelo.ExistenciaId is null ? "Falta saber cu\u00e1nto hay" : "Todav\u00eda no hay informe")</h3>
+        <p>@(Modelo.ExistenciaId is null ? "Para decir qu\u00e9 comprar, el modelo necesita la tabla de existencias. Se elige en Configurar." : "Aparece cuando el modelo termina de calcular.")</p>
+    </div>
+}
+<iframe @ref="_marco" class="pr-informe" title="Informe de compra" sandbox="allow-scripts allow-modals allow-downloads" hidden="@(!_hay)"></iframe>
+
+@code {
+    [Parameter, EditorRequired] public PronosticoRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public PronosticoModeloDto Modelo { get; set; } = default!;
+    [Parameter] public bool PuedeEditar { get; set; }
+    [Parameter] public EventCallback<IReadOnlyList<PronosticoCompra>> OnAprobar { get; set; }
+    /// <summary>Cambiaron el metodo o la forma de comprar de un articulo.</summary>
+    [Parameter] public EventCallback OnCambio { get; set; }
+
+    /// <summary>Lo que manda el informe.</summary>
+    /// <param name="T">Que paso: aprobar, metodo, contra, excel o html.</param>
+    /// <param name="A">El articulo.</param>
+    private sealed record Aviso(string? T, string? A, string? V, InformeEstado? E, List<PronosticoCompra>? L);
+
+    private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
+
+    private ElementReference _marco;
+    private DotNetObjectReference<ModeloInforme>? _ref;
+    private InformeDatos? _datos;
+    private bool _leyendo = true, _hay;
+    private string? _mal, _bajando;
+
+    protected override async Task OnAfterRenderAsync(bool primera)
+    {
+        if (!primera) { return; }
+        _ref = DotNetObjectReference.Create(this);
+        _datos = await LeerAsync();
+        _leyendo = false;
+        _hay = _datos is not null;
+        if (_hay) { await PintarAsync(null); }
+        StateHasChanged();
+    }
+
+    private Task<InformeDatos?> LeerAsync() => Runner.En<IPronosticoService, InformeDatos?>(s => s.InformeAsync(Modelo.Id));
+
+    private async Task PintarAsync(InformeEstado? estado)
+    {
+        using var html = Flujo(System.Text.Encoding.UTF8.GetBytes(InformeCompra.Html(_datos!, estado, enPantalla: true, PuedeEditar)));
+        await JsAsync("prn.informe", _marco, html, _ref);
+    }
+
+    private static DotNetStreamReference Flujo(byte[] b) => new(new MemoryStream(b));
+
+    private async Task JsAsync(string f, params object?[] a)
+    {
+        try { await Js.InvokeVoidAsync(f, a); }
+        catch (JSDisconnectedException) { }
+        catch (OperationCanceledException) { }
+    }
+
+    /// <summary>El informe avisa que alguien toco un boton. Los permisos se revisan aqui: lo que diga la pagina no basta.</summary>
+    [JSInvokable]
+    public async Task Avisa(string json)
+    {
+        Aviso? a;
+        try { a = JsonSerializer.Deserialize<Aviso>(json, Web); } catch (JsonException) { return; }
+        _mal = null;
+        switch (a?.T)
+        {
+            case "excel" or "html": await BajarAsync(a.T, a.E); break;
+            case "aprobar" when PuedeEditar && a.L is { } l:
+                if (l.Count == 0) { _mal = "No hay nada que pedir: escribe la cantidad de por lo menos un producto."; } else { await OnAprobar.InvokeAsync(l); }
+                break;
+            case "metodo" when PuedeEditar && a.A is { } p: await GuardarAsync(s => s.ElegirAsync(Modelo.Id, p, string.IsNullOrEmpty(a.V) ? null : a.V, Runner.UserId)); break;
+            case "contra" when PuedeEditar && a.A is { } p: await GuardarAsync(s => s.ComoSeCompraAsync(Modelo.Id, p, a.V == "1")); break;
+        }
+        StateHasChanged();
+    }
+
+    private async Task GuardarAsync(Func<IPronosticoService, Task<PronosticoRespuesta>> que)
+    {
+        var r = await Runner.En(que);
+        _datos = null; // lo que se descargue despues ya trae el cambio
+        if (r.Ok) { await OnCambio.InvokeAsync(); return; }
+        _mal = r.Mensaje;
+        _datos = await LeerAsync();
+        if (_datos is not null) { await PintarAsync(null); }
+    }
+
+    private async Task BajarAsync(string que, InformeEstado? e)
+    {
+        if (_bajando is not null) { return; }
+        _bajando = que == "excel" ? "Excel" : "archivo HTML";
+        StateHasChanged();
+        try
+        {
+            _datos ??= await LeerAsync();
+            if (_datos is not { } d) { _mal = "El modelo ya no tiene resultados."; return; }
+            if (e?.Escenario is { } x) { e = e with { Escenario = new(Math.Clamp(x.Cada, 0, 365), Math.Clamp(x.Demora, 0, 365), Math.Clamp(x.Ventas, -100, 1000)) }; }
+            var b = await Task.Run(() => que == "excel" ? InformeExcel.Generar(d, e) : System.Text.Encoding.UTF8.GetBytes(InformeCompra.Html(d, e)));
+            using var f = Flujo(b);
+            await JsAsync("prn.baja", InformeCompra.Archivo(d) + (que == "excel" ? ".xlsx" : ".html"), que == "excel" ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "text/html", f);
+        }
+        finally { _bajando = null; }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_ref is null) { return; }
+        await JsAsync("prn.informe", _marco, null, null);
+        _ref.Dispose();
+    }
+}

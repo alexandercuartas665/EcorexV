@@ -48,7 +48,7 @@ public static class PronosticoMetodos
         new("reg", "Tendencia con temporada", "Tendencia", "Con temporadas", "Traza la recta que mejor sigue las ventas y le suma el comportamiento t\u00edpico de cada mes.", "Crecimiento estable con meses muy marcados", "2 a\u00f1os", "Ninguna", "reg", TendenciaConTemporada),
         new("des", "Descomposici\u00f3n por temporadas", "Descomposici\u00f3n", "Con temporadas", "Le quita a las ventas lo t\u00edpico de cada mes, predice lo que queda y vuelve a poner la temporada.", "Temporadas firmes, aunque haya alg\u00fan mes raro", "2 a\u00f1os", "Las de Holt amortiguado", "sn", Descomposicion),
         new("sari", "SARIMA (ARIMA con temporada)", "SARIMA", "Con temporadas", "Compara cada mes con el mismo del a\u00f1o pasado y le suma lo que vienen haciendo los meses recientes.", "Temporadas claras y 3 a\u00f1os o m\u00e1s de historia", "3 a\u00f1os", "Cu\u00e1ntos meses hacia atr\u00e1s mira", "reg", Sarima),
-        new("sn", "Mismo mes del a\u00f1o pasado", "A\u00f1o pasado", "Con temporadas", "Copia el a\u00f1o anterior, mes por mes. Es la vara m\u00ednima: si un m\u00e9todo no le gana, no vale la pena.", "Comparar: es el punto de referencia", "1 a\u00f1o", "Ninguna", "sn", AnioPasado),
+        new("sn", "Mismo mes del a\u00f1o pasado", "A\u00f1o pasado", "Con temporadas", "Copia el a\u00f1o anterior, mes por mes. Es la vara m\u00ednima: si un m\u00e9todo no le gana, no vale la pena.", "Comparar: es el punto de referencia", "2 a\u00f1os", "Ninguna", "sn", AnioPasado),
         new("cro", "Croston (ventas espaciadas)", "Croston", "De vez en cuando", "Ignora los meses en cero. Estima cada cu\u00e1nto se vende y cu\u00e1nto se lleva el cliente cuando compra.", "Repuestos que se venden de vez en cuando", "Meses en cero: 15 de cada 100 o m\u00e1s", "Cu\u00e1nto pesa lo reciente", "cro", Croston),
         new("sba", "SBA (Croston corregido)", "SBA", "De vez en cuando", "Croston suele pasarse un poco. Este le quita ese exceso.", "Repuestos de vez en cuando, sin comprar de m\u00e1s", "Meses en cero: 15 de cada 100 o m\u00e1s", "Cu\u00e1nto pesa lo reciente", "cro", Sba),
         new("tsb", "TSB (espaciadas que se apagan)", "TSB", "De vez en cuando", "Cada mes calcula qu\u00e9 tan probable es vender. Si algo deja de moverse, lo nota y baja el pron\u00f3stico.", "Art\u00edculos que se est\u00e1n dejando de vender", "Meses en cero: 15 de cada 100 o m\u00e1s", "Cu\u00e1nto pesa lo reciente", "cro", Tsb),
@@ -332,7 +332,8 @@ public static class PronosticoMetodos
 
     private static MetodoResultado AnioPasado(double[] y, int h)
     {
-        if (y.Length < 12) { return MetodoResultado.No("Necesita 1 a\u00f1o de historia"); }
+        // Con un solo anio, un mes que salio en cero por casualidad se copiaria como si fuera la temporada (ADR-0245).
+        if (y.Length < 24) { return MetodoResultado.No("Necesita 2 a\u00f1os de historia"); }
         return new(Enumerable.Range(0, h).Select(i => y[y.Length - 12 + i % 12]).ToArray(), "Copia los \u00faltimos 12 meses");
     }
 

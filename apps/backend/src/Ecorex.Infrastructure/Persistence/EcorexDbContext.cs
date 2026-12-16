@@ -4688,6 +4688,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Proveedor).HasMaxLength(160);
             b.Property(x => x.Meta).HasPrecision(18, 4);
             b.Property(x => x.Empaque).HasPrecision(18, 4);
+            b.Property(x => x.Minimo).HasPrecision(18, 4);
             b.HasOne<PronosticoModelo>().WithMany().HasForeignKey(x => x.ModeloId).OnDelete(DeleteBehavior.Cascade);
         });
         modelBuilder.Entity<PronosticoEnvio>(b =>

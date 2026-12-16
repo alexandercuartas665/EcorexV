@@ -17197,6 +17197,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(120)")
                         .HasColumnName("articulo");
 
+                    b.Property<bool?>("ContraPedido")
+                        .HasColumnType("boolean")
+                        .HasColumnName("contra_pedido");
+
                     b.Property<decimal?>("Costo")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)")
@@ -17220,6 +17224,11 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)")
                         .HasColumnName("meta");
+
+                    b.Property<decimal?>("Minimo")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("minimo");
 
                     b.Property<string>("Proveedor")
                         .HasMaxLength(160)

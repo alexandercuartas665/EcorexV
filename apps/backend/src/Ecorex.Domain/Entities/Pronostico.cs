@@ -195,6 +195,10 @@ public sealed class PronosticoArticulo : ITenantScoped
     public decimal? Meta { get; set; }
     /// <summary>Cuantas unidades trae el empaque en que se compra.</summary>
     public decimal? Empaque { get; set; }
+    /// <summary>Lo minimo que el proveedor despacha de este articulo (ADR-0248).</summary>
+    public decimal? Minimo { get; set; }
+    /// <summary>Se compra solo contra pedido (true) o se tiene siempre (false). Null: lo que diga su importancia (ADR-0245).</summary>
+    public bool? ContraPedido { get; set; }
 }
 
 /// <summary>Una compra sugerida que alguien aprobo y paso a Requerimientos y Compras.</summary>

@@ -51,6 +51,7 @@
             <button class="mod-tab @(_tab == "calculo" ? "on" : "")" @onclick="IrCalculoAsync">@MttoSvg.I("calc")C&aacute;lculo</button>
             <button class="mod-tab @(_tab == "ciegas" ? "on" : "")" @onclick="() => IrCiegas(null)">@MttoSvg.I("eye")Simulaci&oacute;n a ciegas</button>
             <button class="mod-tab @(_tab == "resultados" ? "on" : "")" @onclick="@(() => _tab = "resultados")">@MttoSvg.I("chart")Resultados</button>
+            @if (PronosticoTipos.Inventario(_m.Tipo)) { <button class="mod-tab @(_tab == "informe" ? "on" : "")" @onclick="@(() => _tab = "informe")">@MttoSvg.I("truck")Informe de compra</button> }
             @if (PronosticoTipos.Inventario(_m.Tipo)) { <button class="mod-tab @(_tab == "escenarios" ? "on" : "")" @onclick="@(() => _tab = "escenarios")">@MttoSvg.I("copy")Escenarios</button> }
             <button class="mod-tab @(_tab == "propio" ? "on" : "")" @onclick="@(() => _tab = "propio")">@MttoSvg.I("sparkles")Modelo propio</button>
         </div>
@@ -61,6 +62,7 @@
 
         @if (_tab == "datos") { @Datos }
         else if (_tab == "resultados") { <ModeloLibro @key="@((_vista, _envios))" Runner="_r!" Modelo="_m" Filas="_filas" OnEstado="VerEstado" /> }
+        else if (_tab == "informe" && PronosticoTipos.Inventario(_m.Tipo)) { <ModeloInforme @key="@((_vista, _envios))" Runner="_r!" Modelo="_m" PuedeEditar="_editar" OnAprobar="AprobarInforme" OnCambio="LeerTablaAsync" /> }
         else if (_tab == "escenarios" && PronosticoTipos.Inventario(_m.Tipo)) { <ModeloEscenarios Runner="_r!" Modelo="_m" PuedeEditar="_editar" OnCambio="LeerAsync" /> }
         else if (_tab == "propio") { <ModeloPropio Runner="_r!" Modelo="_m" PuedeEditar="_editar" OnCalcular="CalcularAsync" OnArticulo="VerArticulo" OnCambio="LeerAsync" /> }
         else if (_tab == "ciegas") { <ModeloCiegas @key="@((_vista, _ciegas))" Modelo="_m" Filas="_filas" Articulo="@_ciegas" OnVer="VerArticulo" /> }
@@ -76,7 +78,7 @@
         @if (_campos && _tabla is not null) { <CamposDlg Runner="_r" ModeloId="Id" Filas="_filas" Campos="_tabla.Campos" Hoy="_tabla.Hoy" OnCerrar="CamposAsync" /> }
         @if (_articulo is not null) { <ArticuloDlg @key="_articulo.F.Articulo" Runner="_r" Modelo="_m" Tabla="_tabla!" Fila="_articulo.F" PuedeEditar="_editar" OnCerrar="() => _articulo = null" OnCambio="ElegidoAsync" OnCiegas="IrCiegas" /> }
         @if (_importancia && _tabla is not null) { <ImportanciaDlg Runner="_r" ModeloId="Id" Tabla="_tabla" OnCerrar="ImportanciaAsync" /> }
-        @if (_aprobar is not null && _tabla is not null) { <AprobarDlg Runner="_r" Modelo="_m" Filas="_aprobar" Hoy="_tabla.Hoy" OnCerrar="AprobadoAsync" /> }
+        @if (_aprobar is not null && _tabla is not null) { <AprobarDlg Runner="_r" Modelo="_m" Filas="_aprobar" Cantidades="_cantidades" Hoy="_tabla.Hoy" OnCerrar="AprobadoAsync" /> }
         @if (_corrida is { } cid) { <CorridaDlg @key="cid" Runner="_r" CorridaId="cid" PuedeRepetir="_editar" OnCerrar="CorridaCerradaAsync" /> }
     }
 </div>
@@ -102,6 +104,7 @@
     /// <summary>Los articulos marcados para comprar.</summary>
     private readonly HashSet<string> _sel = [];
     private IReadOnlyList<PronosticoFila>? _aprobar;
+    private Dictionary<string, decimal>? _cantidades;
     private int _envios;
     private Guid? _corrida, _vista;
     private bool _leyendo = true, _editar, _eliminar, _ocupado, _configurar, _programar, _campos, _importancia;
@@ -119,7 +122,7 @@
         _editar = (await AuthZ.AuthorizeAsync(user, "Perm:pronosticos/modelos:Edit")).Succeeded;
         _eliminar = (await AuthZ.AuthorizeAsync(user, "Perm:pronosticos/modelos:Delete")).Succeeded;
         if (_editar) { _personas = await _r.En<IPronosticoService, IReadOnlyList<PronosticoOpcion>>(s => s.PersonasAsync()); }
-        if (Ver is "calculo" or "ciegas" or "resultados" or "propio" or "escenarios") { _tab = Ver; } else if (Ver is "simulacion") { _tab = "ciegas"; }
+        if (Ver is "calculo" or "ciegas" or "resultados" or "propio" or "escenarios" or "informe") { _tab = Ver; } else if (Ver is "simulacion") { _tab = "ciegas"; }
         await LeerAsync();
         _leyendo = false;
         _ = SeguirAsync();
@@ -246,6 +249,7 @@
         if (!guardo) { return; }
         var antes = Reserva();
         await LeerTablaAsync();
+        _envios++; // el informe y los resultados se vuelven a armar
         var d = Reserva() - antes;
         _bien = "Importancia guardada. La reserva total " + (Math.Abs(d) < 1 ? "queda igual." : $"{(d > 0 ? "sube" : "baja")} {ModeloFmt.Cant((decimal)Math.Round(Math.Abs(d)))} unidades.");
     }
@@ -261,7 +265,14 @@
 
     private void MarcarVisibles() => _sel.UnionWith(Visibles.Where(SePuede).Select(f => f.F.Articulo));
 
-    private void Aprobar() => _aprobar = _filas.Where(f => _sel.Contains(f.F.Articulo) && SePuede(f)).Select(f => f.F).ToList();
+    private void Aprobar() => (_cantidades, _aprobar) = (null, _filas.Where(f => _sel.Contains(f.F.Articulo) && SePuede(f)).Select(f => f.F).ToList());
+
+    /// <summary>Desde el informe: con las cantidades que la persona dejo alli, aunque el modelo no las sugiera.</summary>
+    private void AprobarInforme(IReadOnlyList<PronosticoCompra> l)
+    {
+        _cantidades = l.DistinctBy(c => c.Articulo).ToDictionary(c => c.Articulo, c => c.Cantidad);
+        _aprobar = _filas.Where(f => f.F.Envio is null && _cantidades.ContainsKey(f.F.Articulo)).Select(f => f.F).ToList();
+    }
 
     private async Task AprobadoAsync(bool envio)
     {
@@ -309,7 +320,7 @@
         }
         l.AddRange(DelTipo(hay));
         var inv = PronosticoTipos.Inventario(_m.Tipo);
-        if (inv) { l.Add(new() { Key = "punto_pedido", Label = "Punto de pedido", Type = GridColType.Number, Groupable = false, Value = f => f.F.Compra?.PuntoPedido, Text = f => ModeloFmt.Cant(f.F.Compra?.PuntoPedido) }); }
+        if (inv) { l.Add(new() { Key = "punto_pedido", Label = _m.Opciones.CadaDias > 0 ? "Hay que tener" : "Punto de pedido", Type = GridColType.Number, Groupable = false, Value = f => f.F.Compra?.PuntoPedido, Text = f => ModeloFmt.Cant(f.F.Compra?.PuntoPedido) }); }
         if (inv) { l.Add(new() { Key = "importancia", Label = "Importancia", Value = f => ModeloFmt.Importancia(_m.Tipo, f.F.Importancia), Cell = f => @<span class="abc" title="@(f.F.ImportanciaAMano ? "La puso una persona" : "Por el dinero que mueve")">@ModeloFmt.Importancia(_m.Tipo, f.F.Importancia)</span> }); }
         if (inv) { l.Add(new() { Key = "reserva", Label = "Reserva", Type = GridColType.Number, Summable = true, Groupable = false, DefaultHidden = true, Value = f => (decimal?)f.F.Compra?.Reserva, Text = f => ModeloFmt.Cant((decimal?)f.F.Compra?.Reserva) }); }
         if (inv) { l.Add(new() { Key = "dias_entrega", Label = "D\u00edas de entrega", Type = GridColType.Number, DefaultHidden = true, Value = f => (decimal)f.F.Entrega, Text = f => f.F.Entrega.ToString(PronosticoFmt.Co) + (f.F.EntregaGeneral ? " (general)" : "") }); }

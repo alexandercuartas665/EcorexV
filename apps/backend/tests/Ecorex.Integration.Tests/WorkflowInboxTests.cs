@@ -1,4 +1,5 @@
 using Ecorex.Application.Common;
+using Ecorex.Application.Forms;
 using Ecorex.Application.Organization;
 using Ecorex.Application.Tenancy;
 using Ecorex.Application.Workflows;
@@ -6,6 +7,7 @@ using Ecorex.Domain.Entities;
 using Ecorex.Domain.Enums;
 using Ecorex.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Ecorex.Integration.Tests;
 
@@ -190,6 +192,174 @@ public abstract class WorkflowInboxTestsBase
             Assert.Equal(1, current.CycleIndex);
             Assert.True(current.IsCycleStart);
         }
+    }
+
+    // Forma de la requisicion de materiales: Solicitud (con formulario) -> compuerta ATENDIDA por quien diga el
+    // campo "autorizan"; Aprobada -> Envio; la otra salida -> nodo de reinicio a Solicitud.
+    private const string RequisicionXml = """
+        <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                          id="req" targetNamespace="http://ecorex.local/bpmn">
+          <bpmn:process id="P_Req">
+            <bpmn:startEvent id="Start_1" name="Inicio" />
+            <bpmn:task id="Task_Sol" name="Solicitud" />
+            <bpmn:exclusiveGateway id="Gw_Ap" name="Aprobacion" />
+            <bpmn:task id="Task_Env" name="Envio" />
+            <bpmn:task id="Task_Re" name="Reinicia a Solicitud" />
+            <bpmn:endEvent id="End_1" name="Fin" />
+            <bpmn:sequenceFlow id="F1" sourceRef="Start_1" targetRef="Task_Sol" />
+            <bpmn:sequenceFlow id="F2" sourceRef="Task_Sol" targetRef="Gw_Ap" />
+            <bpmn:sequenceFlow id="F3" name="Aprobada" sourceRef="Gw_Ap" targetRef="Task_Env" />
+            <bpmn:sequenceFlow id="F4" sourceRef="Gw_Ap" targetRef="Task_Re" />
+            <bpmn:sequenceFlow id="F5" sourceRef="Task_Env" targetRef="End_1" />
+          </bpmn:process>
+        </bpmn:definitions>
+        """;
+
+    /// <summary>
+    /// El paso ANTERIOR a una compuerta atendida no ofrece las salidas de esa compuerta (ni en el menu del
+    /// diagrama ni junto al formulario); las ofrece la propia compuerta. Al rechazar, el flujo reinicia en la
+    /// Solicitud: el formulario sigue enviado (solo lectura) hasta que se reabre, y lo corregido -incluido
+    /// quien aprueba- es lo que usa la segunda vuelta.
+    /// </summary>
+    [Theory]
+    [InlineData(false, true)]  // sin la opcion: se reabre a mano y el paso se cierra aparte
+    [InlineData(true, true)]   // "Reabrir el formulario al reiniciar" (ADR-0246): enviar el corregido avanza solo
+    [InlineData(true, false)]  // formulario sin boton Enviar: se guarda y "Cerrar actividad" lo envia y avanza
+    public async Task AttendedGateway_PreviousStepHidesItsRoutes_AndRejectionLetsTheFormBeCorrected(bool reopenOnRestart, bool submitFixed)
+    {
+        var seed = await SeedTenantAsync("Inbox Requisicion");
+        await using var ctx = _fixture.CreateContext(seed.TenantId);
+        var tenantCtx = new TestTenantContext(seed.TenantId, seed.PlatformUserId);
+        var engine = BuildEngine(ctx, seed);
+        var design = new WorkflowDesignService(ctx, engine);
+        var aprobador1 = await AddTenantUserAsync(ctx, seed.TenantId, "aprobador1");
+        var aprobador2 = await AddTenantUserAsync(ctx, seed.TenantId, "aprobador2");
+
+        var definitions = new FormDefinitionService(ctx, tenantCtx,
+            new Ecorex.Application.MenuConfig.MenuConfigService(ctx, tenantCtx), new SequenceService(ctx, tenantCtx));
+        var form = (await definitions.CreateAsync(new CreateFormDefinitionRequest("REQ-T", "Requisicion"))).Value!;
+        Assert.True((await definitions.AddQuestionAsync(form.Id, new SaveFormQuestionRequest(null, "material", "Material", FormControlType.Text))).IsOk);
+        Assert.True((await definitions.AddQuestionAsync(form.Id, new SaveFormQuestionRequest(null, "autorizan", "Autoriza", FormControlType.Text))).IsOk);
+        Assert.True((await definitions.ActivateAsync(form.Id)).IsOk);
+
+        var flow = (await engine.ImportBpmnAsync(new ImportBpmnRequest("REQ-01", "Requisicion", RequisicionXml))).Value!;
+        Guid NodeId(string bpmnId) => flow.Nodes.Single(n => n.BpmnElementId == bpmnId).Id;
+        var (sol, gw, env, re) = (NodeId("Task_Sol"), NodeId("Gw_Ap"), NodeId("Task_Env"), NodeId("Task_Re"));
+        Assert.True((await engine.SetRestartTargetAsync(re, sol)).IsOk);
+        Assert.True((await design.SetNodeAssigneeAsync(sol, WorkflowAssigneeSource.InheritStart, null)).IsOk);
+        Assert.True((await design.SetNodeAssigneeAsync(gw, WorkflowAssigneeSource.FormField, "autorizan")).IsOk);
+        (await ctx.WorkflowNodes.SingleAsync(n => n.Id == gw)).AllowsAssignment = true;
+        ctx.WorkflowNodeForms.Add(new WorkflowNodeForm { TenantId = seed.TenantId, NodeId = sol, DefinitionId = form.Id });
+        (await ctx.ActivityTypes.SingleAsync(t => t.Id == seed.ActivityTypeId)).WorkflowDefinitionId = flow.Id;
+        await ctx.SaveChangesAsync();
+        Assert.True((await engine.PublishAsync(flow.Id)).IsOk);
+        Assert.True((await design.SetReopenFormsOnRestartAsync(flow.Id, reopenOnRestart)).IsOk);
+        Assert.Equal(reopenOnRestart, (await design.GetCanvasAsync(flow.Id))!.ReopenFormsOnRestart);
+
+        var inbox = new WorkflowInboxService(ctx, tenantCtx, new NodeAssigneeResolver(ctx), engine, design, new NoOpAgentStepRunner());
+        var forms = new FormResponseService(ctx, engine, new SequenceService(ctx, tenantCtx), tenantCtx,
+            new NoOpFormRecordBroadcaster(),
+            new Ecorex.Application.Forms.Lookups.FormLookupService(Array.Empty<Ecorex.Application.Forms.Lookups.IFormLookupSource>()),
+            new Ecorex.Application.Rules.RulesEngine(ctx, tenantCtx, new ServiceCollection().BuildServiceProvider()));
+        var created = await BuildTaskService(ctx, seed, engine).CreateAsync(
+            new CreateTaskItemRequest("Requisicion", seed.ActivityTypeId), seed.PlatformUserId, "Tester");
+        Assert.True(created.IsOk, created.Error);
+        var taskId = created.Value!.Item.Id;
+        var instanceId = (await ctx.TaskItems.AsNoTracking().SingleAsync(t => t.Id == taskId)).WorkflowInstanceId!.Value;
+
+        async Task<TaskFlowNodeDto> NodoAsync(Guid nodeId, Guid user)
+            => (await inbox.GetTaskFlowDiagramAsync(taskId, user))!.Nodes.Single(n => n.NodeId == nodeId);
+        static Dictionary<string, FormFieldValue> Datos(string material, Guid autoriza) => new()
+        {
+            ["material"] = new FormFieldValue(material, "Text"),
+            ["autorizan"] = new FormFieldValue(autoriza.ToString(), "Text"),
+        };
+
+        // --- Solicitud: sin rutas ajenas en ninguna de las tres superficies ---
+        var solNode = await NodoAsync(sol, seed.TenantUserId);
+        Assert.True(solNode.Routes is null or { Count: 0 });
+        Assert.Empty(solNode.ApprovalOptions);
+        var stepForm = Assert.Single(await forms.GetTaskStepFormsAsync(taskId));
+        Assert.False(stepForm.IsGatewayAhead);
+        // Lector movil: un solo destino y sin ruta que elegir (necesita la tarjeta en un tablero).
+        var board = new TaskBoard { TenantId = seed.TenantId, Name = "Requisiciones", Kind = TaskBoardKind.Activities, MobileScanEnabled = true };
+        var column = new TaskBoardColumn { TenantId = seed.TenantId, BoardId = board.Id, Name = "Solicitud", SortOrder = 0 };
+        ctx.AddRange(board, column);
+        var card = await ctx.TaskItems.SingleAsync(t => t.Id == taskId);
+        (card.BoardId, card.ColumnId) = (board.Id, column.Id);
+        await ctx.SaveChangesAsync();
+        var stages = new TaskStageService(ctx, _fixture.CreateFactory(seed.TenantId), engine, new NodeAssigneeResolver(ctx));
+        var journey = await stages.GetJourneyAsync(taskId, seed.TenantUserId);
+        Assert.True(journey.IsOk, journey.Error);
+        Assert.Null(Assert.Single(journey.Value!.Targets).Route);
+
+        var sent = await forms.SaveAsync(stepForm.ResponseId, Datos("Tubo 1/2", aprobador1), submit: true, seed.TenantUserId);
+        Assert.True(sent.IsOk, sent.Error);
+        ctx.ChangeTracker.Clear();
+        var gwStep = await CurrentPendingStepAsync(ctx, instanceId);
+        Assert.Equal(gw, gwStep.NodeId);
+        Assert.Equal(aprobador1, gwStep.AssignedToTenantUserId);
+
+        // --- La compuerta si ofrece SUS salidas, con el destino de cada una ---
+        var gwNode = await NodoAsync(gw, aprobador1);
+        Assert.Equal(new Guid?[] { env, re }.Order(), gwNode.Routes!.Select(r => r.TargetNodeId).Order());
+
+        // --- Rechazo: reinicia en Solicitud, en un ciclo nuevo y a cargo de quien la pidio ---
+        var rejected = await inbox.CompleteGatewayChoiceAsync(gwStep.Id, re, aprobador1, "corregir la medida");
+        Assert.True(rejected.IsOk, rejected.Error);
+        ctx.ChangeTracker.Clear();
+        var again = await CurrentPendingStepAsync(ctx, instanceId);
+        Assert.Equal((sol, 1, true), (again.NodeId, again.CycleIndex, again.IsCycleStart));
+        Assert.Equal(seed.TenantUserId, again.AssignedToTenantUserId);
+
+        // El formulario es el MISMO, con sus datos. Con la opcion ya llega editable; sin ella hay que reabrirlo.
+        var afterReject = Assert.Single(await forms.GetTaskStepFormsAsync(taskId));
+        Assert.Equal(stepForm.ResponseId, afterReject.ResponseId);
+        Assert.Equal(reopenOnRestart ? FormResponseStatus.Draft : FormResponseStatus.Submitted, afterReject.ResponseStatus);
+        Assert.Equal(reopenOnRestart ? FormFlowLinkStatus.Pending : FormFlowLinkStatus.Completed, afterReject.LinkStatus);
+        Assert.Contains("Tubo 1/2", (await ctx.FormResponses.AsNoTracking().SingleAsync(r => r.Id == stepForm.ResponseId)).Data, StringComparison.Ordinal);
+        if (!reopenOnRestart)
+        {
+            Assert.True((await forms.ReopenResponseAsync(stepForm.ResponseId, seed.TenantUserId)).IsOk);
+        }
+        Assert.Equal(1, await ctx.FormResponseAudits.CountAsync(a => a.FormResponseId == stepForm.ResponseId && a.Action == FormResponseAuditAction.Reopen));
+        var fixedForm = await forms.SaveAsync(stepForm.ResponseId, Datos("Tubo 1/4", aprobador2), submit: submitFixed, seed.TenantUserId);
+        Assert.True(fixedForm.IsOk, fixedForm.Error);
+        ctx.ChangeTracker.Clear();
+
+        if (!reopenOnRestart || !submitFixed)
+        {
+            // Reabierto a mano (o solo guardado), el formulario corregido NO avanza el flujo: el paso se cierra aparte.
+            Assert.Equal(again.Id, (await CurrentPendingStepAsync(ctx, instanceId)).Id);
+            var closed = await inbox.CompletePendingStepAsync(again.Id, seed.TenantUserId, null, null);
+            Assert.True(closed.IsOk, closed.Error);
+            ctx.ChangeTracker.Clear();
+        }
+        var second = await CurrentPendingStepAsync(ctx, instanceId);
+        Assert.Equal(gw, second.NodeId);
+        Assert.Equal(aprobador2, second.AssignedToTenantUserId);
+        Assert.Contains("Tubo 1/4", (await ctx.FormResponses.AsNoTracking().SingleAsync(r => r.Id == stepForm.ResponseId)).Data, StringComparison.Ordinal);
+    }
+
+    /// <summary>Control: con la compuerta AUTOMATICA (sin asignacion) el paso anterior SI elige la ruta.</summary>
+    [Fact]
+    public async Task AutomaticGateway_PreviousStepStillOffersTheRoutes()
+    {
+        var seed = await SeedTenantAsync("Inbox Automatica");
+        await using var ctx = _fixture.CreateContext(seed.TenantId);
+        var tenantCtx = new TestTenantContext(seed.TenantId, seed.PlatformUserId);
+        var engine = BuildEngine(ctx, seed);
+        var flow = await PublishFlowAsync(engine, ctx, seed);
+        var gwNode = await ctx.WorkflowNodes.SingleAsync(n => n.DefinitionId == flow.Id && n.BpmnElementId == "Gw_Ap");
+        Assert.False(gwNode.AllowsAssignment);
+        var created = await BuildTaskService(ctx, seed, engine).CreateAsync(
+            new CreateTaskItemRequest("Automatica", seed.ActivityTypeId), seed.PlatformUserId, "Tester");
+        Assert.True(created.IsOk, created.Error);
+
+        var inbox = new WorkflowInboxService(ctx, tenantCtx, new NodeAssigneeResolver(ctx), engine, new WorkflowDesignService(ctx, engine), new NoOpAgentStepRunner());
+        var cotId = flow.Nodes.Single(n => n.BpmnElementId == "Task_Cot").Id;
+        var cot = (await inbox.GetTaskFlowDiagramAsync(created.Value!.Item.Id, seed.TenantUserId))!.Nodes.Single(n => n.NodeId == cotId);
+        Assert.Equal(new[] { "Aprobada", "Rechazada" }, cot.Routes!.Select(r => r.Option).Order());
     }
 
     [Fact]

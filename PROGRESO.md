@@ -19,6 +19,27 @@
 - **Ojo**: donde las tarjetas se movieron a mano el flujo va atras, y el lector mostrara el aviso rojo en casi todas.
 - **Siguiente**: push y deploy solo con OK del usuario (migracion: backup antes).
 
+## 2026-12-15 - Flujos: reabrir el formulario al reiniciar (ADR-0246, rama feat/flujo-reabrir-formulario-al-volver)
+
+- Agentes: ECOREX.compras. Rama montada sobre fix/flujo-menu-compuerta-atendida (la incluye).
+- Hecho: opcion por flujo "Reabrir el formulario al reiniciar" en Propiedades del flujo, apagada por defecto. Al
+  rechazar, el formulario del paso vuelve a quedar editable con sus datos y al enviarlo o cerrar la actividad el
+  flujo avanza. Queda en la auditoria de la respuesta.
+- Migracion aditiva dual AddWorkflowReopenFormsOnRestart (columna bool).
+- Siguiente: integrar y desplegar solo con OK del usuario; despues activar la opcion en FLW-REQMAT de AGRO.
+
+## 2026-12-15 - Flujos: el paso anterior no ofrece las rutas de una compuerta atendida (rama fix/flujo-menu-compuerta-atendida)
+
+- Agentes: ECOREX.compras.
+- Hecho: si la compuerta la decide una persona (AllowsAssignment) o un enlace de decision, sus salidas ya no
+  aparecen en el paso anterior (menu del diagrama, formulario del paso, tablero movil y MCP); se eligen en la propia
+  compuerta. La regla quedo en un solo lugar: WorkflowInboxProjection.IsAutomaticGateway, igual a la del motor. Con
+  compuerta automatica nada cambia.
+- Verificado con prueba de integracion (forma de FLW-REQMAT de AGRO): al rechazar, el flujo vuelve a Solicitud en un
+  ciclo nuevo a cargo de quien pidio. El formulario sigue enviado; se corrige con "Reabrir" y la segunda vuelta usa
+  los datos nuevos, incluido el aprobador. Reenviarlo no avanza el flujo: el paso se cierra con "Cerrar actividad".
+- Sin migracion. Siguiente: integrar y desplegar con OK del usuario.
+
 ## 2026-12-14 - ECOREX.desarrollo: integra claude/ecorex-mantenimientos-2f5579 (1b312839) como v0.16.496
 
 - **Hecho**: Mantenimientos (ADR-0225), 7 commits sin migraciones: kit de taller, aviso de codigos de cierre,

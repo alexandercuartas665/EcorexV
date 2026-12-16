@@ -25343,6 +25343,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(25)")
                         .HasColumnName("process_code");
 
+                    b.Property<bool>("ReopenFormsOnRestart")
+                        .HasColumnType("boolean")
+                        .HasColumnName("reopen_forms_on_restart");
+
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid")
                         .HasColumnName("tenant_id");

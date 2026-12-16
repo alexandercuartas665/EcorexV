@@ -13,6 +13,21 @@ public static class WorkflowInboxProjection
     /// <summary>Arista minima del grafo para el proyector (source, target, name).</summary>
     public readonly record struct EdgeRow(Guid SourceNodeId, Guid TargetNodeId, string? Name);
 
+    /// <summary>True si la compuerta tiene ENLACES DE DECISION (regla de notificacion que emite un link
+    /// /d/{token} por salida): decide quien recibe el link y la compuerta ESPERA aunque no tenga
+    /// asignacion. Tolera notify_json vacio o invalido.</summary>
+    public static bool HasDecisionLinks(string? notifyJson)
+        => NodeNotifyConfig.Parse(notifyJson).Reglas?.Any(r => r.EnlacesDecision is { Count: > 0 }) == true;
+
+    /// <summary>
+    /// True si el nodo es una compuerta AUTOMATICA: se resuelve sola heredando el resultado del paso
+    /// anterior (ADR-0037). Solo entonces el paso ANTERIOR debe pedir la ruta. Una compuerta ATENDIDA
+    /// (con asignacion, ADR-0068) o con enlaces de decision espera su propia decision e ignora la del
+    /// paso anterior, asi que sus salidas no se ofrecen antes. Mismo criterio que el motor.
+    /// </summary>
+    public static bool IsAutomaticGateway(WorkflowNodeType nodeType, bool allowsAssignment, string? notifyJson)
+        => nodeType == WorkflowNodeType.ExclusiveGateway && !allowsAssignment && !HasDecisionLinks(notifyJson);
+
     /// <summary>
     /// Deteccion de gateway adelante y opciones de aprobacion. Si alguna arista SALIENTE del
     /// nodo apunta a un ExclusiveGateway (gatewayNodeIds), las OPCIONES son los Name de las

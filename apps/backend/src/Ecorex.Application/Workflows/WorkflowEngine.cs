@@ -1125,6 +1125,11 @@ public sealed class WorkflowEngine : IWorkflowEngine
             }
         }
 
+        if (isCycleStart && step.Status == WorkflowStepStatus.Pending)
+        {
+            await ReopenNodeFormsOnRestartAsync(instance, node, cancellationToken);
+        }
+
         // Origen del asignado (ADR-0056): si el paso Task queda PENDIENTE (espera a un humano) y el nodo
         // define un modo distinto de Policy, el motor resuelve aqui el encargado concreto. Policy = historico
         // (queda null y la bandeja expande los candidatos del cargo/dependencia).
@@ -1486,6 +1491,50 @@ public sealed class WorkflowEngine : IWorkflowEngine
             .Where(u => u.Email != null && u.Email.ToLower() == lower)
             .Select(u => (Guid?)u.Id)
             .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    /// <summary>Opcion de flujo "Reabrir el formulario al reiniciar" (ADR-0246): los formularios que el paso ya habia
+    /// enviado en esta instancia vuelven a Borrador (con sus datos) y su vinculo a Pending, asi el paso se atiende
+    /// como la primera vez: se corrige, se envia y avanza. Solo los que el nodo sigue teniendo configurados. Guarda
+    /// el llamador, en la misma transaccion del reinicio; queda en la auditoria de la respuesta.</summary>
+    private async Task ReopenNodeFormsOnRestartAsync(WorkflowInstance instance, WorkflowNode node, CancellationToken cancellationToken)
+    {
+        var enabled = await _db.WorkflowDefinitions.AsNoTracking()
+            .AnyAsync(d => d.Id == instance.DefinitionId && d.ReopenFormsOnRestart, cancellationToken);
+        if (!enabled) { return; }
+
+        var links = await _db.FormFlowLinks
+            .Where(l => l.WorkflowInstanceId == instance.Id && l.WorkflowNodeId == node.Id
+                && l.Status == FormFlowLinkStatus.Completed)
+            .ToListAsync(cancellationToken);
+        if (links.Count == 0) { return; }
+
+        var nodeFormIds = await _db.WorkflowNodeForms.AsNoTracking()
+            .Where(f => f.NodeId == node.Id).Select(f => f.DefinitionId).ToListAsync(cancellationToken);
+        var responseIds = links.Select(l => l.FormResponseId).Distinct().ToList();
+        var responses = await _db.FormResponses
+            .Where(r => responseIds.Contains(r.Id) && nodeFormIds.Contains(r.DefinitionId))
+            .ToDictionaryAsync(r => r.Id, cancellationToken);
+
+        foreach (var link in links)
+        {
+            if (!responses.TryGetValue(link.FormResponseId, out var response)) { continue; }
+            link.Status = FormFlowLinkStatus.Pending;
+            if (response.Status != FormResponseStatus.Submitted) { continue; }
+            response.Status = FormResponseStatus.Draft;
+            response.SubmittedAt = null;
+            _db.FormResponseAudits.Add(new FormResponseAudit
+            {
+                TenantId = response.TenantId,
+                FormResponseId = response.Id,
+                DefinitionId = response.DefinitionId,
+                Reference = response.Reference,
+                Action = FormResponseAuditAction.Reopen,
+                DataSnapshot = response.Data,
+                Note = "reinicio del flujo",
+                CreatedAt = DateTimeOffset.UtcNow
+            });
+        }
     }
 
     private void CompleteInstance(WorkflowInstance instance, TaskItem? task)

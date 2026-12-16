@@ -43,15 +43,13 @@ public static class FlowRoutePreview
         return chosen is null ? [] : [chosen];
     }
 
-    /// <summary>True si la compuerta tiene ENLACES DE DECISION (una regla de notificacion que emite un link
-    /// publico /d/{token} por salida): decide el CLIENTE por el link y la compuerta ESPERA aunque no tenga
-    /// asignacion humana. Tolera notify_json vacio o invalido.</summary>
+    /// <summary>Atajo sobre el nodo cargado de <see cref="WorkflowInboxProjection.HasDecisionLinks"/>.</summary>
     public static bool HasDecisionLinks(WorkflowNode node)
-        => NodeNotifyConfig.Parse(node.NotifyJson).Reglas?.Any(r => r.EnlacesDecision is { Count: > 0 }) == true;
+        => WorkflowInboxProjection.HasDecisionLinks(node.NotifyJson);
 
-    /// <summary>Compuerta que se resuelve sola con el resultado que trae el paso anterior.</summary>
+    /// <summary>Atajo sobre el nodo cargado de <see cref="WorkflowInboxProjection.IsAutomaticGateway"/> (la regla vive alla).</summary>
     public static bool IsAutomaticGateway(WorkflowNode node)
-        => node.NodeType == WorkflowNodeType.ExclusiveGateway && !node.WaitsForHuman && !HasDecisionLinks(node);
+        => WorkflowInboxProjection.IsAutomaticGateway(node.NodeType, node.AllowsAssignment, node.NotifyJson);
 
     /// <summary>
     /// Simula completar <paramref name="from"/> con <paramref name="approvalResult"/>. Con

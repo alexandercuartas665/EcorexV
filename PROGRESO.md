@@ -2,7 +2,7 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
-## 2026-12-16 - ECOREX.desarrollo: las campanas de WhatsApp respetan la lista negra y la BAJA (feat/lista-negra-campanas, sin integrar)
+## 2026-12-16 - ECOREX.desarrollo: las campanas de WhatsApp respetan la lista negra y la BAJA (v0.16.502, sin desplegar)
 
 - **Origen**: hallazgo de la sesion de documentacion. El motor de acciones no consultaba la lista negra (pendiente de v0.16.466).
 - **Hecho**: (1) el paso WhatsApp omite a los numeros de la lista negra, con el motivo en la bitacora; si se quitan de la lista,
@@ -16,7 +16,7 @@
 - **Pruebas**: build Release 0 errores; Application 2769/2769; SuperAdmin 426/426; Domain 35/35; Integration PG 75/75;
   dotnet format OK. SQL Server solo compila.
 - **En prod (2026-12-16 14:13)**: v0.16.501 desplegada con OK del usuario y backup previo; sin errores ni reinicios.
-- **Siguiente**: integrar como v0.16.502 y desplegar solo con OK del usuario.
+- **Siguiente**: desplegar v0.16.502 al pasar el CI (OK del usuario dado).
 
 ## 2026-12-16 - ECOREX.desarrollo: integra huella de confirmacion y tope del Excel abierto como v0.16.501 (sin desplegar)
 

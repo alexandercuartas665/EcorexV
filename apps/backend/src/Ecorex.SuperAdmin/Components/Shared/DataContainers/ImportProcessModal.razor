@@ -1,0 +1,250 @@
+@* Detalle de una programacion de importacion. Pestana "Proceso": que hace, cuando corre y sus acciones. Pestana
+   "Historial": sus corridas, filtradas por fechas. El historial vive aparte para que no empuje los botones. *@
+@using Ecorex.Application.DataContainers
+@inject IDataImportConfigService ConfigSvc
+
+<div class="modal-overlay" style="z-index:1062;" @onclick="CloseAsync">
+    <div class="modal-dialog ipm-dialog" role="dialog" aria-label="@Process.Name" @onclick:stopPropagation="true">
+        <div class="modal-head">
+            <h5 style="margin:0;">@Process.Name</h5>
+            <button class="modal-close" title="Cerrar" @onclick="CloseAsync">&times;</button>
+        </div>
+        <div class="ipm-tabs">
+            <button class="ipm-tab @(_historial ? "" : "on")" @onclick="() => _historial = false">Proceso</button>
+            <button class="ipm-tab @(_historial ? "on" : "")" @onclick="OpenHistoryAsync">Historial</button>
+        </div>
+
+        @if (!_historial)
+        {
+            <div class="modal-body">
+                <div class="ipm-facts">
+                    <span>Estado</span><b>@(Process.IsActive ? "Activo" : "Inactivo")</b>
+                    <span>Conector</span><b>@(Process.ConnectorName ?? "Sin conector")</b>
+                    <span>Agente</span><b>@(Process.ClientName ?? "Sin agente")</b>
+                    <span>Horario</span><b>@FriendlySchedule.Describe(Process.ScheduleKind, Process.IntervalMinutes, Process.CronExpression)</b>
+                    <span>Proxima corrida</span><b>@(Process.NextRunAt is DateTimeOffset nr ? nr.ToLocalTime().ToString("dd/MM/yyyy HH:mm") : "Sin programar")</b>
+                    <span>Ultima corrida</span>
+                    <b>
+                        @if (LastRun is null)
+                        {
+                            @:Aun no ha corrido
+                        }
+                        else
+                        {
+                            <span class="ipm-dot @DotClass(LastRun.Result)"></span>
+                            @($"{LastRun.FiredAt.ToLocalTime():dd/MM/yyyy HH:mm} - {Summary(LastRun)}")
+                        }
+                    </b>
+                </div>
+                @* Una programacion que se apago sola tiene que DECIR por que. *@
+                @if (!string.IsNullOrWhiteSpace(Process.DisabledReason))
+                {
+                    <div class="ipm-note warn">Desactivada: @Process.DisabledReason</div>
+                }
+                @if (Process.PendingSince is DateTimeOffset ps)
+                {
+                    <div class="ipm-note warn">Esperando al agente desde @ps.ToLocalTime().ToString("dd/MM HH:mm"); se reintentara al reconectar.</div>
+                }
+                @if (RunMessage is { } rm)
+                {
+                    <div class="ipm-note @(rm.Ok ? "ok" : "warn")">@rm.Message</div>
+                }
+                @if (_confirmDelete)
+                {
+                    <div class="ipm-note warn">
+                        Se elimina el proceso con todo su historial. Los datos ya cargados en la tabla no se tocan. No se puede deshacer.
+                        <div class="ipm-actions" style="margin-top:8px;">
+                            <button class="btn btn-sm btn-outline-secondary" @onclick="() => _confirmDelete = false" disabled="@Busy">Cancelar</button>
+                            <button class="btn btn-sm btn-outline-danger" @onclick="OnDelete" disabled="@Busy">Si, eliminar</button>
+                        </div>
+                    </div>
+                }
+            </div>
+            @if (CanRun || CanEdit || CanDelete)
+            {
+                <div class="modal-foot ipm-foot">
+                    @if (CanDelete)
+                    {
+                        <button class="btn btn-outline-danger ipm-delete" @onclick="() => _confirmDelete = true" disabled="@(Busy || _confirmDelete)">Eliminar</button>
+                    }
+                    @if (CanEdit)
+                    {
+                        <button class="btn btn-outline-secondary" title="Aviso al terminar cada corrida (WhatsApp, correo, Telegram)" @onclick="OnNotify" disabled="@Busy">Al terminar</button>
+                        <button class="btn btn-outline-secondary" @onclick="OnEdit" disabled="@Busy">Editar</button>
+                    }
+                    @if (CanRun)
+                    {
+                        <button class="btn btn-primary" title="@RunTitle" @onclick="OnRun" disabled="@Busy">Actualizar datos</button>
+                    }
+                </div>
+            }
+        }
+        else
+        {
+            <div class="modal-body">
+                <div class="ipm-filter">
+                    <label>Desde <input class="form-control" type="date" @bind="_desde" @bind:after="ReloadAsync" /></label>
+                    <label>Hasta <input class="form-control" type="date" @bind="_hasta" @bind:after="ReloadAsync" /></label>
+                    <div class="ipm-quick">
+                        <button class="btn btn-sm btn-outline-secondary" @onclick="() => RangeAsync(1)">Hoy</button>
+                        <button class="btn btn-sm btn-outline-secondary" @onclick="() => RangeAsync(7)">7 dias</button>
+                        <button class="btn btn-sm btn-outline-secondary" @onclick="() => RangeAsync(30)">30 dias</button>
+                        <button class="btn btn-sm btn-outline-secondary" @onclick="() => RangeAsync(null)">Todo</button>
+                    </div>
+                </div>
+                @if (_error is not null)
+                {
+                    <div class="ipm-note warn">@_error</div>
+                }
+                else if (_page is null)
+                {
+                    <div class="ipm-empty">Cargando...</div>
+                }
+                else if (_page.Runs.Count == 0)
+                {
+                    <div class="ipm-empty">No hay corridas en estas fechas.</div>
+                }
+                else
+                {
+                    <div class="ipm-count">@(_page.Runs.Count < _page.Total ? $"Mostrando {_page.Runs.Count} de {_page.Total} corridas" : $"{_page.Total} corrida(s)")</div>
+                    <div class="ipm-scroll">
+                        <table class="ipm-table">
+                            <thead><tr><th>Fecha</th><th>Origen</th><th>Resultado</th><th class="n">Nuevas</th><th class="n">Actualizadas</th><th class="n">Borradas</th><th>Detalle</th></tr></thead>
+                            <tbody>
+                                @foreach (var r in _page.Runs)
+                                {
+                                    <tr @key="r.Id">
+                                        <td class="nw">@r.FiredAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                        <td>@(r.Trigger == ImportRunTrigger.Scheduled ? "Horario" : "Manual")</td>
+                                        <td class="nw"><span class="ipm-dot @DotClass(r.Result)"></span>@ResultLabel(r.Result)</td>
+                                        <td class="n">@r.Inserted</td>
+                                        <td class="n">@r.Updated</td>
+                                        <td class="n">@r.Deleted</td>
+                                        <td class="ipm-detail">@r.Detail</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    @if (_page.Runs.Count < _page.Total && _take < MaxTake)
+                    {
+                        <button class="btn btn-sm btn-outline-secondary" style="margin-top:10px;" @onclick="MoreAsync" disabled="@_loading">Ver mas</button>
+                    }
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private const int PageSize = 50;
+    private const int MaxTake = 1000;
+
+    [Parameter, EditorRequired] public ImportProcessDto Process { get; set; } = null!;
+    /// <summary>Ultima corrida conocida. Cuando cambia, el historial abierto se vuelve a leer.</summary>
+    [Parameter] public ImportRunDto? LastRun { get; set; }
+    [Parameter] public (bool Ok, string Message)? RunMessage { get; set; }
+    [Parameter] public bool CanRun { get; set; }
+    [Parameter] public bool CanEdit { get; set; }
+    [Parameter] public bool CanDelete { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public string? RunTitle { get; set; }
+    [Parameter] public EventCallback OnRun { get; set; }
+    [Parameter] public EventCallback OnEdit { get; set; }
+    [Parameter] public EventCallback OnNotify { get; set; }
+    [Parameter] public EventCallback OnDelete { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private bool _historial, _confirmDelete, _loading;
+    private DateOnly? _desde = DateOnly.FromDateTime(DateTime.Today).AddDays(-29);
+    private DateOnly? _hasta = DateOnly.FromDateTime(DateTime.Today);
+    private int _take = PageSize;
+    private int _request;
+    private string? _error;
+    private ImportRunHistoryDto? _page;
+    private ImportRunDto? _seenRun;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Equals(_seenRun, LastRun)) { return; }
+        _seenRun = LastRun;
+        if (_historial) { await LoadAsync(); }
+    }
+
+    private Task CloseAsync() => OnClose.InvokeAsync();
+
+    private async Task OpenHistoryAsync()
+    {
+        _historial = true;
+        _confirmDelete = false;
+        await LoadAsync();
+    }
+
+    private Task RangeAsync(int? days)
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        _desde = days is int d ? today.AddDays(1 - d) : null;
+        _hasta = days is null ? null : today;
+        return ReloadAsync();
+    }
+
+    private Task ReloadAsync()
+    {
+        _take = PageSize;
+        return LoadAsync();
+    }
+
+    private Task MoreAsync()
+    {
+        _take = Math.Min(_take + PageSize, MaxTake);
+        return LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        if (_desde > _hasta) { _error = "La fecha inicial es posterior a la final."; return; }
+        // Si se cambian las fechas antes de que llegue la respuesta, solo cuenta la ultima consulta.
+        var request = ++_request;
+        _loading = true;
+        try
+        {
+            var page = await ConfigSvc.ListRunHistoryAsync(Process.Id, _desde, _hasta, _take);
+            if (request == _request) { (_page, _error) = (page, null); }
+        }
+        catch (Exception ex)
+        {
+            if (request == _request) { _error = "No se pudo cargar el historial: " + ex.Message; }
+        }
+        finally
+        {
+            if (request == _request) { _loading = false; }
+        }
+    }
+
+    internal static string DotClass(ImportRunResult r) => r switch
+    {
+        ImportRunResult.Ok => "ok",
+        ImportRunResult.Error => "err",
+        ImportRunResult.Running => "run",
+        ImportRunResult.PendingOffline => "wait",
+        _ => "skip"
+    };
+
+    private static string ResultLabel(ImportRunResult r) => r switch
+    {
+        ImportRunResult.Ok => "Bien",
+        ImportRunResult.Error => "Fallo",
+        ImportRunResult.Running => "En curso",
+        ImportRunResult.PendingOffline => "Agente sin conexion",
+        _ => "Omitida"
+    };
+
+    internal static string Summary(ImportRunDto r) => r.Result switch
+    {
+        // Upsert (REST o derivada): "0 filas" con 11 actualizadas enganaba; se dicen las tres cifras cuando aplican.
+        ImportRunResult.Ok => $"{r.Inserted} nueva(s)" + (r.Updated > 0 ? $", {r.Updated} actualizada(s)" : "") + (r.Deleted > 0 ? $", {r.Deleted} borrada(s)" : ""),
+        ImportRunResult.Running => "ejecutando...",
+        ImportRunResult.PendingOffline => "agente offline; se reintentara",
+        _ => r.Detail ?? r.Result.ToString()
+    };
+}

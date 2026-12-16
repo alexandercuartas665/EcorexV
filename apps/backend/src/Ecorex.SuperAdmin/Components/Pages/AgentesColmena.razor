@@ -74,6 +74,10 @@
                                 {
                                     <button class="agc-btn agc-sm agc-danger" @onclick="() => RevokeAsync(c)">Revocar</button>
                                 }
+                                else
+                                {
+                                    <button class="agc-btn agc-sm agc-danger" @onclick="() => AskDeleteAsync(c)">Eliminar</button>
+                                }
                             </td>
                         </tr>
                     }
@@ -117,6 +121,42 @@
     </div>
 </div>
 
+@if (_deleting is { } del && _usage is { } use)
+{
+    <div class="modal-overlay" @onclick="CancelDelete">
+        <div class="modal-dialog" role="dialog" aria-label="Eliminar agente" @onclick:stopPropagation="true">
+            <div class="modal-head">
+                <h3>Eliminar "@del.Name"</h3>
+                <button class="modal-close" title="Cerrar" @onclick="CancelDelete">&times;</button>
+            </div>
+            <div class="modal-body agc-del">
+                @if (use.EnUso.Count > 0)
+                {
+                    <p>Todavia lo usan:</p>
+                    <ul>@foreach (var u in use.EnUso) { <li>@u</li> }</ul>
+                    <p>Asignales otro agente y vuelve a intentarlo.</p>
+                }
+                else
+                {
+                    <p>Se borra la conexion <code>@del.ClientId</code>. Su actividad se conserva. No se puede deshacer.</p>
+                    @if (use.PasosDeFlujo > 0)
+                    {
+                        <p>@use.PasosDeFlujo paso(s) de flujo lo tienen para buscar en la web y quedaran sin esa herramienta.</p>
+                    }
+                }
+                @if (_delError is not null) { <div class="agc-error">@_delError</div> }
+            </div>
+            <div class="modal-foot">
+                <button class="agc-btn" @onclick="CancelDelete" disabled="@_busy">@(use.EnUso.Count > 0 ? "Cerrar" : "Cancelar")</button>
+                @if (use.EnUso.Count == 0)
+                {
+                    <button class="agc-btn agc-danger" @onclick="DeleteAsync" disabled="@_busy">Eliminar</button>
+                }
+            </div>
+        </div>
+    </div>
+}
+
 @code {
     private Guid _actor;
     private bool _busy;
@@ -128,6 +168,10 @@
     private string _regName = "";
     private string? _regError;
     private AgentClientSecretDto? _revealed;
+
+    private AgentClientDto? _deleting;
+    private AgentClientUsageDto? _usage;
+    private string? _delError;
 
     protected override async Task OnInitializedAsync()
     {
@@ -179,6 +223,30 @@
     {
         await ClientsSvc.RevokeAsync(c.Id, _actor);
         await ReloadAsync();
+    }
+
+    private async Task AskDeleteAsync(AgentClientDto c)
+    {
+        _delError = null;
+        _usage = await ClientsSvc.GetUsageAsync(c.Id);
+        _deleting = c;
+    }
+
+    private void CancelDelete() => _deleting = null;
+
+    private async Task DeleteAsync()
+    {
+        if (_deleting is not { } c || _busy) { return; }
+        _busy = true;
+        try
+        {
+            await ClientsSvc.DeleteAsync(c.Id, _actor);
+            _deleting = null;
+            if (_filterClient == c.ClientId) { _filterClient = ""; }
+            await ReloadAsync();
+        }
+        catch (Exception ex) { _delError = ex.Message; }
+        finally { _busy = false; }
     }
 
     private (bool Online, string Text) Presence(string clientId)

@@ -650,85 +650,44 @@ else
                             <DcAccordion Title="Procesos (horarios)" Open="@(_accOpen == Acc.Procesos)"
                                          OpenChanged="@(v => SetAcc(Acc.Procesos, v))"
                                          Badge="@(_processes.Count > 0 ? $"{_processes.Count}" : null)">
-                            @if (_processes.Count > 0)
+                            @foreach (var p in _processes)
                             {
-                                <ul class="dc-mini-list">
-                                    @foreach (var p in _processes)
-                                    {
-                                        <li>
-                                            <div>
-                                                <strong>@p.Name</strong> <span class="dc-badge">@ScheduleLabel(p.ScheduleKind)</span>
-                                                <div class="text-muted" style="font-size:11px;">
-                                                    @(p.ConnectorName ?? "sin conector")@(p.ClientName is not null ? " · " + p.ClientName : "")
-                                                    · @FriendlySchedule.Describe(p.ScheduleKind, p.IntervalMinutes, p.CronExpression)
-                                                    @(p.IsActive ? "" : " · inactivo")
-                                                    @* La proxima ventana es lo que responde "esto de verdad va a correr?". *@
-                                                    @(p.NextRunAt is DateTimeOffset nr ? $" · proxima: {nr.ToLocalTime():dd MMM HH:mm}" : "")
-                                                </div>
-                                                @* Una programacion que se apago sola tiene que DECIR por que. *@
-                                                @if (!string.IsNullOrWhiteSpace(p.DisabledReason))
-                                                {
-                                                    <div class="dc-probe off">Desactivada: @p.DisabledReason</div>
-                                                }
-                                                @* Parqueada esperando a que su agente vuelva: se reintenta sola al reconectar. *@
-                                                @if (p.PendingSince is DateTimeOffset ps)
-                                                {
-                                                    <div class="dc-probe off">Esperando al agente desde @ps.ToLocalTime().ToString("dd MMM HH:mm"); se reintentara al reconectar.</div>
-                                                }
-                                                @if (_runResult.TryGetValue(p.Id, out var rr))
-                                                {
-                                                    <div class="dc-probe @(rr.Ok ? "on" : "off")">@rr.Message</div>
-                                                }
-                                                @* Bitacora: sin esto, una corrida automatica que falla de
-                                                   madrugada es indistinguible de "no habia datos nuevos". *@
-                                                @if (_runs.TryGetValue(p.Id, out var runs) && runs.Count > 0)
-                                                {
-                                                    <div class="dc-section-sub" style="margin-top:8px;">Ultimas ejecuciones</div>
-                                                    <ul class="dc-runs">
-                                                        @foreach (var r in runs)
-                                                        {
-                                                            <li>
-                                                                <span class="dc-run-dot @RunDotClass(r.Result)"></span>
-                                                                <span class="dc-run-when">@r.FiredAt.ToLocalTime().ToString("dd MMM HH:mm")</span>
-                                                                <span class="dc-badge">@(r.Trigger == ImportRunTrigger.Scheduled ? "horario" : "manual")</span>
-                                                                <span class="dc-run-detail">@RunSummary(r)</span>
-                                                            </li>
-                                                        }
-                                                    </ul>
-                                                }
-                                            </div>
-                                            <div style="display:flex;gap:4px;">
-                                                @* "Actualizar datos": ejecuta ESTA programacion ahora.
-                                                   Solo tiene sentido si la ejecuta un agente (tiene
-                                                   cliente); sin cliente, no hay a quien pedirselo. *@
-                                                @if (_canEdit && (p.ClientName is not null || IsServerDirect(p)))
-                                                {
-                                                    <button class="btn btn-sm btn-primary" @onclick="() => RunProcessAsync(p.Id)" disabled="@_busy"
-                                                            title="@(IsServerDirect(p) ? "Recalcula la tabla derivada a partir de su origen (en el servidor)." : "Pide al agente que ejecute la consulta del conector y refresque la tabla destino.")">
-                                                        Actualizar datos
-                                                    </button>
-                                                }
-                                                @if (_canEdit)
-                                                {
-                                                    <button class="btn btn-sm btn-outline-secondary" @onclick="() => EditProcess(p)" disabled="@_busy">Editar</button>
-                                                    <button class="btn btn-sm btn-outline-secondary" title="Aviso al terminar cada corrida (WhatsApp, correo, Telegram)" @onclick="() => _notifyFor = (p.Id, p.Name)" disabled="@_busy">Al terminar</button>
-                                                }
-                                                @if (_canDelete)
-                                                {
-                                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteProcessAsync(p.Id)" disabled="@_busy">&times;</button>
-                                                }
-                                            </div>
-                                        </li>
-                                    }
-                                </ul>
+                                var last = LastRunOf(p.Id);
+                                <button type="button" class="dc-proc" @key="p.Id" title="Ver proceso e historial" @onclick="() => _procViewId = p.Id">
+                                    <span class="dc-run-dot @(last is null ? "skip" : ImportProcessModal.DotClass(last.Result))"></span>
+                                    <span class="dc-proc-main">
+                                        <span class="dc-proc-name">@p.Name @if (!p.IsActive) { <span class="dc-badge">Inactivo</span> }</span>
+                                        <span class="dc-proc-sub">@FriendlySchedule.Describe(p.ScheduleKind, p.IntervalMinutes, p.CronExpression)@(p.NextRunAt is DateTimeOffset nr ? $" - proxima: {nr.ToLocalTime():dd/MM HH:mm}" : "")</span>
+                                        <span class="dc-proc-sub">@(last is null ? "Aun no ha corrido" : $"Ultima: {last.FiredAt.ToLocalTime():dd/MM HH:mm} - {ImportProcessModal.Summary(last)}")</span>
+                                        @* Lo que exige atencion se lee sin abrir el proceso. *@
+                                        @if (!string.IsNullOrWhiteSpace(p.DisabledReason))
+                                        {
+                                            <span class="dc-probe off">Desactivada: @p.DisabledReason</span>
+                                        }
+                                        @if (p.PendingSince is DateTimeOffset ps)
+                                        {
+                                            <span class="dc-probe off">Esperando al agente desde @ps.ToLocalTime().ToString("dd/MM HH:mm")</span>
+                                        }
+                                    </span>
+                                    <span class="dc-proc-go">&rsaquo;</span>
+                                </button>
                             }
                             @if (_canEdit)
                             {
                                 <button class="btn btn-sm btn-primary" style="margin-top:8px;" @onclick="OpenNewProcess" disabled="@_busy">+ Nuevo proceso</button>
                             }
+                            @if (_processes.FirstOrDefault(p => p.Id == _procViewId) is { } pv)
+                            {
+                                <ImportProcessModal @key="pv.Id" Process="pv" LastRun="LastRunOf(pv.Id)"
+                                                    RunMessage="@(_runResult.TryGetValue(pv.Id, out var rr) ? rr : null)"
+                                                    CanRun="@(_canEdit && (pv.ClientName is not null || IsServerDirect(pv)))" CanEdit="_canEdit" CanDelete="_canDelete" Busy="_busy"
+                                                    RunTitle="@(IsServerDirect(pv) ? "Recalcula la tabla derivada a partir de su origen (en el servidor)." : "Pide al agente que ejecute la consulta del conector y refresque la tabla destino.")"
+                                                    OnRun="() => RunProcessAsync(pv.Id)" OnEdit="() => EditProcess(pv)" OnNotify="() => _notifyFor = (pv.Id, pv.Name)"
+                                                    OnDelete="() => DeleteProcessAsync(pv.Id)" OnClose="() => _procViewId = null" />
+                            }
                             @if (_notifyFor is { } nf)
                             {
-                                <Ecorex.SuperAdmin.Components.Shared.DataContainers.ImportNotifyModal ProcessId="nf.Id" ProcessName="@nf.Name" OnClose="() => _notifyFor = null" />
+                                <ImportNotifyModal ProcessId="nf.Id" ProcessName="@nf.Name" OnClose="() => _notifyFor = null" />
                             }
                             @* Modal de proceso (overlay fijo; escapa del acordeon). Incluye el programador de horario amigable. *@
                             @if (_procModalOpen)
@@ -1272,16 +1231,18 @@ else
 
     /* Bitacora de corridas. El punto de color permite ver "todo bien / algo fallo" de un vistazo,
        sin leer: es lo primero que busca quien entra a revisar si el horario esta corriendo. */
-    .dc-runs { list-style: none; padding: 0; margin: 2px 0 0; }
-    .dc-runs li { display: flex; align-items: center; gap: 6px; padding: 2px 0; font-size: 11px; color: var(--ink-2, var(--muted-foreground)); }
     .dc-run-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
     .dc-run-dot.ok { background: #10b981; }
     .dc-run-dot.err { background: #ef4444; }
     .dc-run-dot.run { background: #f59e0b; }
     .dc-run-dot.wait { background: #f59e0b; }
     .dc-run-dot.skip { background: var(--line, var(--border)); }
-    .dc-run-when { font-variant-numeric: tabular-nums; }
-    .dc-run-detail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dc-proc { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 8px; background: none; border: 0; border-bottom: 1px solid var(--line, var(--border)); text-align: left; font: inherit; color: inherit; cursor: pointer; }
+    .dc-proc:hover { background: var(--hover, rgba(0,0,0,.03)); }
+    .dc-proc-main { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+    .dc-proc-name { font-weight: 700; font-size: 13px; overflow-wrap: anywhere; }
+    .dc-proc-sub { max-width: 100%; font-size: 11.5px; color: var(--ink-3, var(--muted-foreground)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dc-proc-go { font-size: 18px; color: var(--ink-3, var(--muted-foreground)); }
 
     /* Acordeon de la columna Alimentacion (ver DcAccordion.razor). */
     .dc-acc { border: 1px solid var(--line, var(--border)); border-radius: 8px; margin-bottom: 8px; background: var(--surface, var(--card)); }
@@ -1491,26 +1452,10 @@ else
 
     private readonly Dictionary<Guid, (bool Ok, string Message)> _runResult = new();
 
-    /// <summary>Ultimas corridas por programacion (la bitacora).</summary>
+    /// <summary>Ultima corrida de cada programacion (el historial completo se consulta en ImportProcessModal).</summary>
     private readonly Dictionary<Guid, IReadOnlyList<ImportRunDto>> _runs = new();
 
-    private static string RunDotClass(ImportRunResult r) => r switch
-    {
-        ImportRunResult.Ok => "ok",
-        ImportRunResult.Error => "err",
-        ImportRunResult.Running => "run",
-        ImportRunResult.PendingOffline => "wait",
-        _ => "skip"
-    };
-
-    private static string RunSummary(ImportRunDto r) => r.Result switch
-    {
-        // Upsert (REST o derivada): "0 filas" con 11 actualizadas enganaba; se dicen las tres cifras cuando aplican.
-        ImportRunResult.Ok => $"{r.Inserted} nueva(s)" + (r.Updated > 0 ? $", {r.Updated} actualizada(s)" : "") + (r.Deleted > 0 ? $", {r.Deleted} borrada(s)" : ""),
-        ImportRunResult.Running => "ejecutando...",
-        ImportRunResult.PendingOffline => "agente offline; se reintentara",
-        _ => r.Detail ?? r.Result.ToString()
-    };
+    private ImportRunDto? LastRunOf(Guid processId) => _runs.TryGetValue(processId, out var r) ? r.FirstOrDefault() : null;
 
     /// <summary>
     /// Pide al agente que traiga los datos. El despacho es INMEDIATO pero la ingesta NO: el agente
@@ -1528,6 +1473,7 @@ else
             if (!r.Ok || r.CorrelationId is null)
             {
                 _runResult[processId] = (false, r.Message);
+                await LoadRunsAsync();
                 return;
             }
 
@@ -1690,6 +1636,7 @@ else
     private IReadOnlyList<ImportProcessDto> _processes = Array.Empty<ImportProcessDto>();
     // ADR-0226: programacion cuyo "Al terminar" esta abierto.
     private (Guid Id, string Name)? _notifyFor;
+    private Guid? _procViewId;
     private Guid? _procEditId;
     private string _procName = "";
     private string _procConnector = "";
@@ -2239,14 +2186,13 @@ else
         await LoadRunsAsync();
     }
 
-    /// <summary>Bitacora de cada programacion. Son pocas por contenedor y 5 corridas cada una: cabe
-    /// en la misma carga y evita que el operador tenga que abrir otra pantalla para ver si corrio.</summary>
+    /// <summary>Ultima corrida de cada programacion, para ver en la lista si corrio y como quedo.</summary>
     private async Task LoadRunsAsync()
     {
         _runs.Clear();
         foreach (var p in _processes)
         {
-            _runs[p.Id] = await ConfigSvc.ListRunsAsync(p.Id, take: 5);
+            _runs[p.Id] = await ConfigSvc.ListRunsAsync(p.Id, take: 1);
         }
     }
 
@@ -2821,8 +2767,9 @@ else
             await ConfigSvc.DeleteProcessAsync(id, _actor);
             _processes = await ConfigSvc.ListProcessesAsync(modelId);
             if (_procEditId == id) { ResetProcessForm(); }
+            _procViewId = null;
         }
-        catch (Exception ex) { _procError = ex.Message; }
+        catch (Exception ex) { _runResult[id] = (false, "No se pudo eliminar: " + ex.Message); }
         finally { _busy = false; }
     });
 
@@ -3203,11 +3150,4 @@ else
         _ => ""
     };
 
-    private static string ScheduleLabel(ImportScheduleKind k) => k switch
-    {
-        ImportScheduleKind.Manual => "Manual",
-        ImportScheduleKind.Interval => "Intervalo",
-        ImportScheduleKind.Cron => "Cron",
-        _ => k.ToString()
-    };
 }

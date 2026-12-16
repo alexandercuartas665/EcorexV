@@ -19,14 +19,16 @@ public sealed class DataImportConfigService : IDataImportConfigService
     private readonly ITenantContext _tenantContext;
     private readonly ISecretProtector _protector;
     private readonly Agents.IAgentClientService _agentClients;
+    private readonly IApplicationDbContextFactory? _dbFactory;
 
     public DataImportConfigService(IApplicationDbContext db, ITenantContext tenantContext, ISecretProtector protector,
-        Agents.IAgentClientService agentClients)
+        Agents.IAgentClientService agentClients, IApplicationDbContextFactory? dbFactory = null)
     {
         _db = db;
         _tenantContext = tenantContext;
         _protector = protector;
         _agentClients = agentClients;
+        _dbFactory = dbFactory;
     }
 
     // ---- Conectores (por contenedor/modelo) ----
@@ -380,6 +382,39 @@ public sealed class DataImportConfigService : IDataImportConfigService
             .Select(r => new ImportRunDto(r.Id, r.FiredAt, r.Trigger, r.Result,
                 r.Inserted, r.Updated, r.Deleted, r.Detail, r.FinishedAt))
             .ToListAsync(ct);
+
+    public async Task<ImportRunHistoryDto> ListRunHistoryAsync(Guid processId, DateOnly? desde, DateOnly? hasta, int take = 50, CancellationToken ct = default)
+    {
+        if (_dbFactory is null) { return await ReadRunHistoryAsync(_db, processId, desde, hasta, take, ct); }
+        await using var own = _dbFactory.Create();
+        return await ReadRunHistoryAsync(own, processId, desde, hasta, take, ct);
+    }
+
+    private async Task<ImportRunHistoryDto> ReadRunHistoryAsync(IApplicationDbContext db, Guid processId, DateOnly? desde, DateOnly? hasta, int take, CancellationToken ct)
+    {
+        var tz = ScheduledJobRecurrence.ResolveTimeZone(await db.Tenants.AsNoTracking()
+            .Where(t => t.Id == _tenantContext.TenantId).Select(t => t.TimeZoneId).FirstOrDefaultAsync(ct));
+        DateTimeOffset StartOf(DateOnly day)
+        {
+            var local = day.ToDateTime(TimeOnly.MinValue);
+            return new DateTimeOffset(local, tz.GetUtcOffset(local)).ToUniversalTime();
+        }
+
+        var q = db.ImportRuns.AsNoTracking().Where(r => r.ProcessId == processId);
+        if (desde is DateOnly d) { var from = StartOf(d); q = q.Where(r => r.FiredAt >= from); }
+        if (hasta is DateOnly h && h < DateOnly.MaxValue) { var to = StartOf(h.AddDays(1)); q = q.Where(r => r.FiredAt < to); }
+
+        var total = await q.CountAsync(ct);
+        var rows = await q.OrderByDescending(r => r.FiredAt).Take(Math.Clamp(take, 1, 1000))
+            .Select(r => new ImportRunDto(r.Id, r.FiredAt, r.Trigger, r.Result,
+                r.Inserted, r.Updated, r.Deleted, r.Detail, r.FinishedAt))
+            .ToListAsync(ct);
+        return new ImportRunHistoryDto(rows.Select(r => r with
+        {
+            FiredAt = TimeZoneInfo.ConvertTime(r.FiredAt, tz),
+            FinishedAt = r.FinishedAt is DateTimeOffset f ? TimeZoneInfo.ConvertTime(f, tz) : null
+        }).ToList(), total);
+    }
 
     // ---- Helpers ----
 

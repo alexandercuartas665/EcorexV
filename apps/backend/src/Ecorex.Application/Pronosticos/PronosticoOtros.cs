@@ -165,6 +165,9 @@ public static class PronosticoEstados
 
     public static readonly Estado SinMovimiento = new("Sin movimiento", "slate", 3, true);
 
+    /// <summary>No se ha vendido en los ultimos 12 meses (ADR-0248).</summary>
+    public static readonly Estado SinVenta = new("Sin venta", "blue", 3, false);
+
     public static readonly Estado PorVencer = new("Por vencer", "violet", 2, true);
 }
 
@@ -196,9 +199,9 @@ public static class PronosticoOtros
     public static Estado EstadoProduccion(double? uso, PronosticoOpciones o)
         => uso is not { } x ? PronosticoEstados.SinCapacidad : x > 100 ? PronosticoEstados.NoAlcanza : x > o.Capacidad ? PronosticoEstados.AlLimite : x < Libre ? PronosticoEstados.Libre : PronosticoEstados.Alcanza;
 
-    /// <summary>La compra sube al empaque completo: 23 unidades en cajas de 10 son 30.</summary>
-    public static decimal? Redondear(decimal? sugerida, decimal? empaque)
-        => sugerida is { } s && s > 0 && empaque is { } e && e > 0 ? Math.Ceiling(s / e) * e : sugerida;
+    /// <summary>La compra sube al minimo del proveedor y al empaque completo: 23 unidades en cajas de 10 son 30.</summary>
+    public static decimal? Redondear(decimal? sugerida, decimal? empaque, decimal? minimo = null)
+        => sugerida is not { } s || s <= 0 ? sugerida : Math.Max(s, minimo ?? 0) is var x && empaque is { } e && e > 0 ? Math.Ceiling(x / e) * e : x;
 
     /// <summary>Lo que hay de un lote.</summary>
     public sealed record Lote(decimal Cantidad, DateOnly? Vence, string? Numero = null);

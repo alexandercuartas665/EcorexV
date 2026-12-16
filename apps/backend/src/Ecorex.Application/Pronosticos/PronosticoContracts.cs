@@ -174,6 +174,8 @@ public sealed class PronosticoFila
     /// <summary>Presupuesto aprobado del anio o capacidad del mes, escrita por una persona.</summary>
     public decimal? Meta { get; init; }
     public decimal? Empaque { get; init; }
+    /// <summary>Lo minimo que despacha el proveedor.</summary>
+    public decimal? Minimo { get; init; }
     /// <summary>Presupuesto: lo previsto para 12 meses contra lo aprobado, en porcentaje.</summary>
     public double? Diferencia { get; init; }
     /// <summary>Redes: los proximos 12 meses contra los ultimos 12, en porcentaje.</summary>
@@ -184,6 +186,8 @@ public sealed class PronosticoFila
     public decimal Vencera { get; init; }
     public DateOnly? Vence { get; init; }
     public IReadOnlyList<PronosticoOtros.Lote> Lotes { get; init; } = [];
+    /// <summary>Lo que ya se pidio y viene, pedido por pedido.</summary>
+    public IReadOnlyList<PronosticoCamino> Camino { get; init; } = [];
     /// <summary>Ropa: el articulo sin la talla.</summary>
     public string? Referencia { get; init; }
     /// <summary>Ferreteria: hay existencias y no se vende hace mucho.</summary>
@@ -212,7 +216,13 @@ public sealed record PronosticoArticuloEdit(int? Entrega = null, decimal? Costo 
 {
     /// <summary>Comprarlo solo contra pedido (true) o tenerlo siempre (false), sin importar lo que diga su importancia.</summary>
     public bool? ContraPedido { get; init; }
+    /// <summary>Lo minimo que despacha el proveedor.</summary>
+    public decimal? Minimo { get; init; }
 }
+
+/// <summary>Unidades que vienen en camino.</summary>
+/// <param name="Documento">La orden o factura con que se pidieron.</param>
+public sealed record PronosticoCamino(decimal Cantidad, DateOnly? Llega, string? Documento);
 
 /// <summary>Lo que una persona aprueba comprar.</summary>
 public sealed record PronosticoCompra(string Articulo, decimal Cantidad);
@@ -368,6 +378,7 @@ public static class PronosticoColumnas
         new("uso_pct", "Uso previsto (%)", FormulaTipo.Numero),
         new("referencia", "Referencia", FormulaTipo.Texto),
         new("empaque", "Unidades por empaque", FormulaTipo.Numero),
+        new("pedido_minimo", "Pedido m\u00ednimo", FormulaTipo.Numero),
         new("dinero_bodega", "Dinero en bodega", FormulaTipo.Numero),
         new("se_vencerian", "Se vencer\u00edan", FormulaTipo.Numero)
     ];
@@ -396,6 +407,7 @@ public static class PronosticoColumnas
         "uso_pct" => f.Uso,
         "referencia" => f.Referencia,
         "empaque" => (double?)f.Empaque,
+        "pedido_minimo" => (double?)f.Minimo,
         "dinero_bodega" => (double?)f.EnBodega,
         "se_vencerian" => f.Lotes.Count > 0 ? (double)f.Vencera : null,
         "proveedor_usual" => f.Proveedor,
@@ -453,6 +465,8 @@ public interface IPronosticoService
     Task<PronosticoRespuesta> ImportanciaAsync(Guid modeloId, int nivelA, int nivelB, int nivelC, IReadOnlyDictionary<string, string?> importancias, string? contraPedido = null, (int A, int B)? cortes = null, CancellationToken ct = default);
     /// <summary>Corrige los dias de entrega, el costo y el proveedor de un articulo.</summary>
     Task<PronosticoRespuesta> CorregirAsync(Guid modeloId, string articulo, PronosticoArticuloEdit datos, CancellationToken ct = default);
+    /// <summary>Cambia solo si un articulo se compra contra pedido. Lo demas que le hayan corregido queda igual.</summary>
+    Task<PronosticoRespuesta> ComoSeCompraAsync(Guid modeloId, string articulo, bool contraPedido, CancellationToken ct = default);
     /// <summary>Crea las necesidades en Requerimientos y Compras. Todas o ninguna.</summary>
     /// <param name="para">Para cuando se necesita.</param>
     Task<PronosticoRespuesta> AprobarAsync(Guid modeloId, IReadOnlyList<PronosticoCompra> compras, DateOnly? para, Guid? quien, CancellationToken ct = default);
@@ -461,6 +475,8 @@ public interface IPronosticoService
     Task<PronosticoLibro?> LibroAsync(Guid modeloId, CancellationToken ct = default);
     /// <summary>Repite los meses escondidos comprando con el pronostico. Null si todavia no se puede.</summary>
     Task<PronosticoPrueba?> ProbarAsync(Guid modeloId, CancellationToken ct = default);
+    /// <summary>Todo lo que muestra el informe de compra (ADR-0248). Null si el modelo no es de inventario, no tiene existencias o no se ha calculado.</summary>
+    Task<InformeDatos?> InformeAsync(Guid modeloId, CancellationToken ct = default);
 }
 
 /// <summary>El trabajo en segundo plano (lo llama PronosticoWorker, en el contexto de cada empresa).</summary>

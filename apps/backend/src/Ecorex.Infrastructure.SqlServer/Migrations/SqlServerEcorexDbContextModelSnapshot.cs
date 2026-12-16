@@ -17019,6 +17019,11 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("decimal(18,4)")
                         .HasColumnName("meta");
 
+                    b.Property<decimal?>("Minimo")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("minimo");
+
                     b.Property<string>("Proveedor")
                         .HasMaxLength(160)
                         .HasColumnType("nvarchar(160)")

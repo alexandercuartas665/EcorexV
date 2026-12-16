@@ -17016,6 +17016,11 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("numeric(18,4)")
                         .HasColumnName("meta");
 
+                    b.Property<decimal?>("Minimo")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("minimo");
+
                     b.Property<string>("Proveedor")
                         .HasMaxLength(160)
                         .HasColumnType("character varying(160)")

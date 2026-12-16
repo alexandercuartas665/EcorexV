@@ -267,7 +267,7 @@ public sealed partial class PronosticoService(IApplicationDbContext db, ITenantC
             var compra = p.Length == 0 ? null : PronosticoInventario.Reponer(p, primerMes, hoy, (entrega ?? m.DiasEntrega) + (q?.Dias ?? 0), nivel, PronosticoInventario.ErrorMensual(r.Error, serie, m.Oculto), disponible, o.CadaDias);
             if (compra is not null && (mano?.ContraPedido ?? o.ContraPedido.Contains(clase, StringComparison.Ordinal))) { compra = compra.AContraPedido(); }
             var quieto = m.Tipo == PronosticoTipo.Ferreteria && PronosticoOtros.Quieto(e?.Hay, r.UltimaVenta, hoy, o);
-            if (compra is not null && m.Tipo == PronosticoTipo.Ferreteria) { compra = compra with { Sugerida = quieto ? 0 : PronosticoOtros.Redondear(compra.Sugerida, mano?.Empaque) }; }
+            if (compra is { Sugerida: > 0 }) { compra = compra with { Sugerida = quieto || r.Ultimos12 <= 0 ? 0 : PronosticoOtros.Redondear(compra.Sugerida, mano?.Empaque, mano?.Minimo) }; }
             var estado = PronosticoSemaforo.De(hay is not null, compra, alcanza, m.ComprarYaDias is not null, m.PedirProntoDias is not null, m.SobraDias);
             return (r, serie, p, e, mano, vencera, vence, disponible, alcanza, clase, nivel, entrega, compra, quieto, estado);
         }).ToList();
@@ -296,6 +296,8 @@ public sealed partial class PronosticoService(IApplicationDbContext db, ITenantC
                     PronosticoTipo.Medicamentos => PronosticoOtros.Medicamento(estado, vencera),
                     _ => estado
                 };
+                // Sin ventas en el anio no hay nada que pedir (ADR-0248). Lo que se vence, se remata o esta quieto ya lo dice mejor.
+                if (hay is not null && PronosticoTipos.Inventario(m.Tipo) && r.Ultimos12 <= 0 && estado != PronosticoEstados.PorVencer && estado != PronosticoEstados.Rebajar && estado != PronosticoEstados.SinMovimiento && estado != PronosticoSemaforo.SinExistencias) { estado = PronosticoEstados.SinVenta; }
             }
             return new PronosticoFila
             {
@@ -326,15 +328,17 @@ public sealed partial class PronosticoService(IApplicationDbContext db, ITenantC
                 EntregaGeneral = entrega is null,
                 Proveedor = mano?.Proveedor ?? r.Proveedor,
                 Costo = Costo(r.Articulo, r.Costo),
-                Corregido = new(mano?.DiasEntrega, mano?.Costo, mano?.Proveedor, mano?.Meta, mano?.Empaque) { ContraPedido = mano?.ContraPedido },
+                Corregido = new(mano?.DiasEntrega, mano?.Costo, mano?.Proveedor, mano?.Meta, mano?.Empaque) { ContraPedido = mano?.ContraPedido, Minimo = mano?.Minimo },
                 Meta = meta,
                 Empaque = mano?.Empaque,
+                Minimo = mano?.Minimo,
                 Diferencia = diferencia,
                 Cambio = cambio,
                 Uso = uso,
                 Vencera = vencera,
                 Vence = vence,
                 Lotes = e?.Lotes ?? [],
+                Camino = e?.Camino ?? [],
                 Referencia = referencia,
                 Quieto = quieto,
                 UltimaVenta = r.UltimaVenta,
@@ -345,13 +349,14 @@ public sealed partial class PronosticoService(IApplicationDbContext db, ITenantC
         return (filas, dinero);
     }
 
-    internal sealed record Hay1(decimal Hay, decimal Viene, bool Viejo, IReadOnlyList<PronosticoOtros.Lote> Lotes);
+    internal sealed record Hay1(decimal Hay, decimal Viene, bool Viejo, IReadOnlyList<PronosticoOtros.Lote> Lotes, IReadOnlyList<PronosticoCamino> Camino);
 
     /// <summary>Lo que hay y lo que viene de cada articulo, sumando las bodegas (E7, falta que el usuario lo fije).</summary>
     internal static Dictionary<string, Hay1> PorArticulo(ExistenciaDto e)
         => e.Filas.GroupBy(f => f.Articulo.Trim(), StringComparer.OrdinalIgnoreCase).Where(g => g.Any(f => f.Existencias is not null))
             .ToDictionary(g => g.Key, g => new Hay1(g.Sum(f => f.Existencias ?? 0), g.Sum(f => f.EnCamino ?? 0), g.Any(f => f.Viejo),
-                g.Where(f => f.Vence is not null && f.Existencias > 0).Select(f => new PronosticoOtros.Lote(f.Existencias!.Value, f.Vence, f.Lote)).OrderBy(l => l.Vence).ToList()), StringComparer.OrdinalIgnoreCase);
+                g.Where(f => f.Vence is not null && f.Existencias > 0).Select(f => new PronosticoOtros.Lote(f.Existencias!.Value, f.Vence, f.Lote)).OrderBy(l => l.Vence).ToList(),
+                g.Where(f => f.EnCamino > 0).Select(f => new PronosticoCamino(f.EnCamino!.Value, f.Llega, f.Documento)).OrderBy(c => c.Llega ?? DateOnly.MaxValue).ToList()), StringComparer.OrdinalIgnoreCase);
 
     public async Task<IReadOnlyList<PronosticoMetodoNota>> MetodosAsync(Guid modeloId, string articulo, CancellationToken ct = default)
     {

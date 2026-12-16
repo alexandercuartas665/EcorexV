@@ -71,11 +71,14 @@
     /// <summary>Si se envio algo.</summary>
     [Parameter] public EventCallback<bool> OnCerrar { get; set; }
 
-    private sealed class Renglon(PronosticoFila f)
+    /// <summary>Las cantidades que ya decidieron en el informe. Null: las sugeridas.</summary>
+    [Parameter] public IReadOnlyDictionary<string, decimal>? Cantidades { get; set; }
+
+    private sealed class Renglon(PronosticoFila f, decimal? cantidad)
     {
         public PronosticoFila F => f;
         public bool Si { get; set; } = true;
-        public decimal Cantidad { get; set; } = f.Compra?.Sugerida ?? 0;
+        public decimal Cantidad { get; set; } = cantidad ?? f.Compra?.Sugerida ?? 0;
     }
 
     private List<Renglon> _l = [];
@@ -97,7 +100,7 @@
 
     protected override void OnInitialized()
     {
-        _l = Filas.Select(f => new Renglon(f)).ToList();
+        _l = Filas.Select(f => new Renglon(f, Cantidades is not null && Cantidades.TryGetValue(f.Articulo, out var c) ? c : null)).ToList();
         _conCosto = Filas.Any(f => f.Costo is not null);
         _conProveedor = Filas.Any(f => f.Proveedor is not null);
         _para = Hoy.AddDays(Filas.Select(f => f.Entrega).DefaultIfEmpty(Modelo.DiasEntrega).Max());

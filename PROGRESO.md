@@ -2,6 +2,17 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-16 - ECOREX.pronosticos: informe de compra en pantalla, HTML y Excel (ADR-0248, rama feat/pronosticos)
+
+- **Hecho**: pestana "Informe de compra" en los modelos de inventario, interactiva y con ayudas; se descarga en HTML (se abre
+  sin conexion), Excel (con totales, ficha por producto y grafica) y PDF. Aprobar usa la ventana de siempre. Nuevos datos: pedido
+  minimo por articulo, y documento y fecha de lo que viene en camino. Lo que no se vende hace 12 meses no se sugiere.
+- **Migracion dual** PronosticosPedidoMinimo: pronostico_articulos.minimo nula.
+- **Pruebas**: Application 2757/2757; Integration PG Pronosticos 17/17 (la del informe se repitio tras corregirla); las cuentas en
+  JavaScript y en C# dan igual en 2.000 casos al azar; dotnet format OK en lo tocado. Probado en local con datos reales de un cliente.
+  Sin correr: SQL Server (queda al CI) y aprobar de punta a punta desde el informe.
+- **Siguiente**: envio automatico por correo o WhatsApp. Push y deploy solo con OK del usuario.
+
 ## 2026-12-16 - ECOREX.pronosticos: comprar cada tantos dias, contra pedido y "Anio pasado" con 2 anios (ADR-0245, rama feat/pronosticos)
 
 - **Hecho**: opcion "Se compra" en el paso "Cuando avisar" (cuando haga falta, cada semana, 15 dias o mes); "No se guarda:

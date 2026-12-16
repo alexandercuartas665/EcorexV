@@ -349,5 +349,22 @@ window.prn = (function () {
     sala.appendChild(c); setTimeout(function () { c.remove(); }, 2700);
   }
 
-  return { ciegas: ciegas, revela: revela, para: para, esconde: esconde, fuera: fuera, muestra: muestra, linea: linea, piensa: piensa, ver: ver, confeti: confeti };
+  /* ---------------- Informe de compra (ADR-0248) ----------------
+     El marco esta aislado (sin el origen de ECOREX): solo puede mandar mensajes, y solo se oyen los de ese marco. */
+  function informe(marco, flujo, red) {
+    if (!marco) { return; }
+    if (marco._oye) { removeEventListener('message', marco._oye); marco._oye = null; }
+    if (!flujo) { return; }
+    marco._oye = function (e) { if (e.source === marco.contentWindow && e.data && e.data.informe === 1) { red.invokeMethodAsync('Avisa', JSON.stringify(e.data)); } };
+    addEventListener('message', marco._oye);
+    return flujo.arrayBuffer().then(function (b) { marco.srcdoc = new TextDecoder().decode(b); });
+  }
+  function baja(nombre, tipo, flujo) {
+    return flujo.arrayBuffer().then(function (b) {
+      var u = URL.createObjectURL(new Blob([b], { type: tipo })), a = document.createElement('a');
+      a.href = u; a.download = nombre; a.click(); setTimeout(function () { URL.revokeObjectURL(u); }, 10000);
+    });
+  }
+
+  return { informe: informe, baja: baja, ciegas: ciegas, revela: revela, para: para, esconde: esconde, fuera: fuera, muestra: muestra, linea: linea, piensa: piensa, ver: ver, confeti: confeti };
 })();

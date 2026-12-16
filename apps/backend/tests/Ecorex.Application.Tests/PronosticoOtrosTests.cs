@@ -79,6 +79,10 @@ public sealed class PronosticoOtrosTests
     [Fact]
     public void Sin_empaque_la_compra_queda_igual() => Assert.Equal(23m, PronosticoOtros.Redondear(23, null));
 
+    [Fact]
+    public void El_pedido_minimo_sube_la_compra_pero_no_la_inventa()
+        => Assert.Equal((50m, 60m, 70m, 0m), (PronosticoOtros.Redondear(23, null, 50), PronosticoOtros.Redondear(23, 12, 50), PronosticoOtros.Redondear(70, null, 50), PronosticoOtros.Redondear(0, 12, 50)));
+
     [Theory]
     [InlineData(10, 181, true)]
     [InlineData(10, 180, false)]

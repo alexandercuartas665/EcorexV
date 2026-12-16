@@ -469,6 +469,8 @@ public sealed class PronosticoTests_Postgres(PostgresTenantIsolationFixture fixt
         Assert.False((await EnAsync(ajeno, s => s.CorregirAsync(id, "A", new(3, 5, "Otro")))).Ok);
         Assert.False((await EnAsync(ajeno, s => s.AprobarAsync(id, [new("A", 5)], null, null))).Ok);
         Assert.Null(await EnAsync(ajeno, s => s.LibroAsync(id)));
+        Assert.Null(await EnAsync(ajeno, s => s.InformeAsync(id)));
+        Assert.False((await EnAsync(ajeno, s => s.ComoSeCompraAsync(id, "A", true))).Ok);
         Assert.Null(await EnAsync(ajeno, s => s.ProbarAsync(id)));
         Assert.True((await EnAsync(tenant, s => s.AprobarAsync(id, [new("A", 5)], null, null))).Ok);
         Assert.False((await EnAsync(ajeno, s => s.LiberarAsync(id, "A"))).Ok);
@@ -547,6 +549,55 @@ public sealed class PronosticoTests_Postgres(PostgresTenantIsolationFixture fixt
         Assert.Equal((150m, 2, new DateOnly(2027, 1, 1), "Por vencer"), (f.Existencias, f.Lotes.Count, f.Vence, f.Estado.Texto));
         Assert.Equal(29.68m, f.Vencera);
         Assert.Equal(120.32m, f.Compra!.Disponible);
+    }
+
+    [Fact]
+    public async Task El_informe_de_compra_junta_todo_y_respeta_lo_que_decide_una_persona()
+    {
+        var (tenant, hist) = await HistoricoAsync([.. Meses("TUBO", 36, i => 20 + i % 5), .. Meses("BROCA", 36, i => i < 20 ? 5 : 0), .. Meses("SIN LISTA", 36, _ => 10)]);
+        Guid exist;
+        await using (var ctx = fixture.CreateContext(tenant))
+        {
+            exist = (await Exist(ctx, tenant).CrearAsync("Bodega")).Id!.Value;
+            var ruta = HistoricoArchivos.NuevaRuta();
+            string[] cols = ["Articulo", "Bodega", "Stock", "En camino", "Llega", "Orden de compra"];
+            await File.WriteAllLinesAsync(ruta, [string.Join(';', cols), "TUBO;Norte;1;4;2026-12-20;OC-77", "TUBO;Sur;1;6;;", "BROCA;Norte;40;0;;"]);
+            var mapeo = new ExistenciaMapeo { Columnas = ExistenciaPapeles.Sugerir(cols) };
+            Assert.Equal("Orden de compra", mapeo.Columnas["documento"]);
+            Assert.True((await Exist(ctx, tenant).CargarAsync(exist, ruta, mapeo)).Ok);
+        }
+        var id = await ModeloAsync(tenant, hist, e => e.ExistenciaId = exist);
+        Assert.Null(await EnAsync(tenant, s => s.InformeAsync(id))); // todavia no se calcula
+        await CalcularAsync(tenant, id);
+        Assert.True((await EnAsync(tenant, s => s.CorregirAsync(id, "TUBO", new(Entrega: 12, Costo: 1000, Empaque: 12) { Minimo = 500 }))).Ok);
+        Assert.Contains("pedido m\u00ednimo", (await EnAsync(tenant, s => s.CorregirAsync(id, "TUBO", new() { Minimo = 0 }))).Mensaje);
+
+        var d = (await EnAsync(tenant, s => s.InformeAsync(id)))!;
+        Assert.Equal((3, new DateOnly(2026, 12, 1)), (d.Articulos.Count, d.Primero));
+        var tubo = d.Articulos.Single(a => a.Codigo == "TUBO");
+        Assert.Equal([new(4, new DateOnly(2026, 12, 20), "OC-77"), new PronosticoCamino(6, null, null)], tubo.Camino);
+        Assert.Equal((2m, 10m, 504m), (tubo.Hay, tubo.Viene, tubo.Sugerida)); // el minimo de 500, en empaques de 12
+        Assert.InRange(tubo.Metodos.Count, 2, InformeCompra.TopeMetodos);
+        Assert.Equal("mez", tubo.Metodos[0].Id); // el que se usa va primero
+        Assert.All(tubo.Metodos.Skip(1), m => Assert.Equal((12, d.Oculto), (m.P.Length, m.Ciegas!.Length)));
+        Assert.All(tubo.Metodos, m => Assert.Contains(d.Metodos, x => x.Id == m.Id));
+
+        // El informe dice lo mismo que la tabla del modelo.
+        var l = InformeCompra.Calcular(d);
+        var filas = (await EnAsync(tenant, s => s.TablaAsync(id)))!.Filas;
+        Assert.All(l, x => Assert.Equal(filas.Single(f => f.Articulo == x.A.Codigo).Compra?.Sugerida, x.Sugerida));
+        Assert.Equal(("quieto", "Sin venta", 0m), (l.Single(x => x.A.Codigo == "BROCA").Estado, filas.Single(f => f.Articulo == "BROCA").Estado.Texto, l.Single(x => x.A.Codigo == "BROCA").Sugerida!.Value));
+        Assert.Equal(("sinhay", null), (l.Single(x => x.A.Codigo == "SIN LISTA").Estado, l.Single(x => x.A.Codigo == "SIN LISTA").Sugerida));
+
+        // Cambiar como se compra no toca lo demas que se corrigio.
+        Assert.True((await EnAsync(tenant, s => s.ComoSeCompraAsync(id, "TUBO", true))).Ok);
+        var f = (await EnAsync(tenant, s => s.TablaAsync(id)))!.Filas.Single(x => x.Articulo == "TUBO");
+        Assert.Equal((12, 1000m, 12m, 500m, 0m), (f.Entrega, f.Costo, f.Empaque, f.Minimo, f.Compra!.Sugerida));
+        Assert.Equal("contra", InformeCompra.Calcular((await EnAsync(tenant, s => s.InformeAsync(id)))!).Single(x => x.A.Codigo == "TUBO").Estado);
+        // Lo que ya se pidio no se vuelve a pedir.
+        Assert.True((await EnAsync(tenant, s => s.AprobarAsync(id, [new("TUBO", 24)], null, null))).Ok);
+        var ya = InformeCompra.Calcular((await EnAsync(tenant, s => s.InformeAsync(id)))!).Single(x => x.A.Codigo == "TUBO");
+        Assert.Equal((24m, new DateOnly(2026, 12, 11), 0m), (ya.A.Pedido, ya.A.PedidoEl, ya.Cantidad));
     }
 
     [Fact]

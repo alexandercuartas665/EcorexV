@@ -1,4 +1,5 @@
 using Ecorex.Application.Pronosticos;
+using Ecorex.Domain.Entities;
 using Xunit;
 
 namespace Ecorex.Application.Tests;
@@ -141,6 +142,18 @@ public sealed class PronosticoInventarioTests
         var c = PronosticoInventario.Clasificar([("mucho", 600), ("bastante", 150), ("medio", 100), ("poco", 90), ("casi nada", 60), ("nada", 0)]);
         // Lo que se lleva antes de cada uno: 0%, 60%, 75%, 85%, 94%.
         Assert.Equal(["A", "A", "B", "B", "C", "C"], new[] { "mucho", "bastante", "medio", "poco", "casi nada", "nada" }.Select(x => c[x]));
+    }
+
+    [Fact]
+    public void Los_cortes_se_pueden_cambiar()
+    {
+        var c = PronosticoInventario.Clasificar([("mucho", 600), ("bastante", 150), ("medio", 100), ("poco", 90), ("casi nada", 60), ("nada", 0)], 80, 95);
+        Assert.Equal(["A", "A", "A", "B", "B", "C"], new[] { "mucho", "bastante", "medio", "poco", "casi nada", "nada" }.Select(x => c[x]));
+        // Un modelo guardado antes de poder cambiarlos sigue en 70 y 90.
+        var antes = PronosticoOpciones.De(PronosticoTipo.Inventario, "{\"CadaDias\":15}");
+        Assert.Equal((15, 70, 90), (antes.CadaDias, antes.CorteA, antes.CorteB));
+        Assert.Null(antes.Validar(PronosticoTipo.Inventario));
+        foreach (var (a, b) in new[] { (90, 90), (95, 80), (0, 90), (70, 100) }) { Assert.NotNull((antes with { CorteA = a, CorteB = b }).Validar(PronosticoTipo.Inventario)); }
     }
 
     [Fact]

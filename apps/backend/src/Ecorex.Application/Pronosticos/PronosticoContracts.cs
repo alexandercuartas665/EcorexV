@@ -450,7 +450,7 @@ public interface IPronosticoService
     /// <summary>Cuanta reserva guardar segun la importancia, y que tan importantes son algunos articulos.</summary>
     /// <param name="importancias">Articulo y su importancia (A, B, C). Null: la que le toque por el dinero que mueve.</param>
     /// <param name="contraPedido">Las importancias que se compran contra pedido, por ejemplo "C". Null: como estaba.</param>
-    Task<PronosticoRespuesta> ImportanciaAsync(Guid modeloId, int nivelA, int nivelB, int nivelC, IReadOnlyDictionary<string, string?> importancias, string? contraPedido = null, CancellationToken ct = default);
+    Task<PronosticoRespuesta> ImportanciaAsync(Guid modeloId, int nivelA, int nivelB, int nivelC, IReadOnlyDictionary<string, string?> importancias, string? contraPedido = null, (int A, int B)? cortes = null, CancellationToken ct = default);
     /// <summary>Corrige los dias de entrega, el costo y el proveedor de un articulo.</summary>
     Task<PronosticoRespuesta> CorregirAsync(Guid modeloId, string articulo, PronosticoArticuloEdit datos, CancellationToken ct = default);
     /// <summary>Crea las necesidades en Requerimientos y Compras. Todas o ninguna.</summary>

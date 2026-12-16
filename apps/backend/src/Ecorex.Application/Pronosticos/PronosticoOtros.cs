@@ -28,6 +28,10 @@ public sealed record PronosticoOpciones
     public int CadaDias { get; init; }
     /// <summary>Las importancias que no se guardan y se compran contra pedido, por ejemplo "C" o "BC" (ADR-0245).</summary>
     public string ContraPedido { get; init; } = "";
+    /// <summary>Los articulos que mueven el dinero hasta este porcentaje son A (ADR-0245).</summary>
+    public int CorteA { get; init; } = PronosticoInventario.EjemploCorteA;
+    /// <summary>Los que siguen hasta este porcentaje son B; los demas, C (ADR-0245).</summary>
+    public int CorteB { get; init; } = PronosticoInventario.EjemploCorteB;
 
     public static PronosticoOpciones Ejemplo(PronosticoTipo t) => t switch
     {
@@ -61,6 +65,8 @@ public sealed record PronosticoOpciones
         if (t == PronosticoTipo.Ferreteria && QuietoDias is < 7 or > 730) { return "Los d\u00edas sin movimiento van de 7 a 730."; }
         if (CadaDias is < 0 or > 90) { return "Se puede comprar cada 1 a 90 d\u00edas, o cuando haga falta."; }
         if ((ContraPedido ?? "").Any(c => c is not ('A' or 'B' or 'C'))) { return "Lo que se compra contra pedido se elige por importancia: A, B o C."; }
+        if (CorteA is < 1 or > 99 || CorteB is < 1 or > 99) { return "Los cortes de importancia van de 1% a 99%."; }
+        if (CorteB <= CorteA) { return "El corte de los importantes (B) tiene que ser mayor que el de los muy importantes (A)."; }
         if (!Enum.IsDefined(Propio)) { return "Elige si el modelo propio compite, solo observa o est\u00e1 apagado."; }
         return null;
     }

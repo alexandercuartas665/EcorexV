@@ -8,9 +8,10 @@
   contra pedido" por importancia y por articulo; "Anio pasado" pide 24 meses. Se corrige el asistente, que se encimaba entre
   901 y 1100 px de ancho.
 - **Migracion dual** PronosticosContraPedido: pronostico_articulos.contra_pedido nula. Los modelos existentes compran igual.
-- **Pruebas**: Application (Pronosticos y Cartera) 226/226; Integration PG Pronosticos 17/17; SuperAdmin 426/426; dotnet format
+- **Pruebas**: Application (Pronosticos y Cartera) 227/227; Integration PG Pronosticos 17/17; SuperAdmin 426/426; dotnet format
   OK. Probado en pantalla en local con datos reales de un cliente (no estan en el repo ni en prod).
-- **Siguiente**: informe de compra del sistema; decidir si los cortes de importancia (70/90) se vuelven configurables.
+- **Cortes de importancia configurables** en "Importancia" (siguen en 70/90 si nadie los cambia); sin migracion.
+- **Siguiente**: informe de compra del sistema (maqueta por aprobar).
   Push y deploy solo con OK del usuario.
 
 ## 2026-12-15 - ECOREX.desarrollo: el lector movil dice de que estado viene la actividad y a cual pasa (ADR-0244, v0.16.497)

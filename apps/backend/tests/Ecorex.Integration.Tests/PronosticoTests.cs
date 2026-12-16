@@ -299,6 +299,15 @@ public sealed class PronosticoTests_Postgres(PostgresTenantIsolationFixture fixt
         Assert.True((await EnAsync(tenant, s => s.GuardarAsync(m45))).Ok);
         Assert.Equal((242m, 392m), (await FilaAsync("A")) is var f4 ? (f4.Compra!.PuntoPedido, f4.Compra.Sugerida) : default);
 
+        // Los cortes de importancia: se guardan, el asistente no los toca y cambiar un solo articulo tampoco.
+        Assert.False((await EnAsync(tenant, s => s.ImportanciaAsync(id, 99, 90, 80, new Dictionary<string, string?>(), "", (90, 80)))).Ok);
+        Assert.True((await EnAsync(tenant, s => s.ImportanciaAsync(id, 99, 90, 80, new Dictionary<string, string?>(), "", (98, 99)))).Ok);
+        Assert.True((await EnAsync(tenant, s => s.GuardarAsync(m45))).Ok);
+        Assert.True((await EnAsync(tenant, s => s.ImportanciaAsync(id, 99, 90, 80, new Dictionary<string, string?>()))).Ok);
+        Assert.Equal((98, 99), (await EnAsync(tenant, s => s.ObtenerAsync(id)))!.Opciones is var o45 ? (o45.CorteA, o45.CorteB) : default);
+        Assert.Equal("A", (await FilaAsync("B")).Importancia);
+        Assert.True((await EnAsync(tenant, s => s.ImportanciaAsync(id, 99, 90, 80, new Dictionary<string, string?>(), "", (70, 90)))).Ok);
+
         // Una persona aprueba: llega a Requerimientos y Compras.
         Assert.False((await EnAsync(tenant, s => s.AprobarAsync(id, [new("A", 0)], null, quien))).Ok);
         Assert.False((await EnAsync(tenant, s => s.AprobarAsync(id, [new("A", 5)], new DateOnly(2026, 12, 10), quien))).Ok);

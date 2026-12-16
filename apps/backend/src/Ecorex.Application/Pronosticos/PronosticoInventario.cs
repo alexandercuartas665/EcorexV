@@ -54,8 +54,8 @@ public static class PronosticoInventario
 {
     // REGLAS DE EJEMPLO (E4, E12, E19; falta que el usuario las fije).
     public const int EjemploA = 98, EjemploB = 95, EjemploC = 90, EjemploEntrega = 15;
-    /// <summary>Con que parte del dinero se es A, y con cual B.</summary>
-    private const double TopeA = .70, TopeB = .90;
+    /// <summary>Hasta que porcentaje del dinero se es A, y hasta cual B, si el modelo no dice otra cosa.</summary>
+    public const int EjemploCorteA = 70, EjemploCorteB = 90;
     /// <summary>Sin error medido, se supone que se equivoca en esta parte de lo que vende.</summary>
     private const double ErrorSupuesto = .20;
     /// <summary>Del error promedio a la desviacion (en una curva normal, 1,25).</summary>
@@ -120,8 +120,8 @@ public static class PronosticoInventario
     public static decimal Dinero(InventarioBase b, decimal unidades, decimal? costo, decimal vendido)
         => b switch { InventarioBase.Costo => unidades * (costo ?? 0), InventarioBase.Ventas => vendido, _ => unidades };
 
-    /// <summary>A, B o C: los que mueven el primer 70% del dinero, los del siguiente 20% y los demas.</summary>
-    public static Dictionary<string, string> Clasificar(IEnumerable<(string Articulo, decimal Dinero)> articulos)
+    /// <summary>A, B o C: los que mueven el dinero hasta el primer corte, los que siguen hasta el segundo y los demas.</summary>
+    public static Dictionary<string, string> Clasificar(IEnumerable<(string Articulo, decimal Dinero)> articulos, int corteA = EjemploCorteA, int corteB = EjemploCorteB)
     {
         var l = articulos.OrderByDescending(a => a.Dinero).ThenBy(a => a.Articulo, StringComparer.Ordinal).ToList();
         var total = (double)l.Sum(a => Math.Max(0, a.Dinero));
@@ -129,7 +129,7 @@ public static class PronosticoInventario
         var r = new Dictionary<string, string>(l.Count);
         foreach (var (articulo, dinero) in l)
         {
-            r[articulo] = dinero <= 0 ? "C" : va < total * TopeA ? "A" : va < total * TopeB ? "B" : "C";
+            r[articulo] = dinero <= 0 ? "C" : va < total * corteA / 100 ? "A" : va < total * corteB / 100 ? "B" : "C";
             va += (double)Math.Max(0, dinero);
         }
         return r;

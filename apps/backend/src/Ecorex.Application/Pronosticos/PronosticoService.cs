@@ -60,10 +60,10 @@ public sealed partial class PronosticoService(IApplicationDbContext db, ITenantC
             m = new PronosticoModelo { TenantId = Tenant() };
             db.PronosticoModelos.Add(m);
         }
-        // El modo del propio, los escenarios y lo que va contra pedido se cambian en sus pantallas: el asistente no los toca.
+        // El modo del propio, los escenarios y la importancia (cortes y contra pedido) se cambian en sus pantallas: el asistente no los toca.
         var antes = e.Id is null ? null : PronosticoOpciones.De(m.Tipo, m.OpcionesJson);
         m.Tipo = e.Tipo;
-        m.OpcionesJson = (antes is null ? e.Opciones : e.Opciones with { Propio = antes.Propio, Escenarios = antes.Escenarios, ContraPedido = antes.ContraPedido }).Json();
+        m.OpcionesJson = (antes is null ? e.Opciones : e.Opciones with { Propio = antes.Propio, Escenarios = antes.Escenarios, ContraPedido = antes.ContraPedido, CorteA = antes.CorteA, CorteB = antes.CorteB }).Json();
         m.Nombre = nombre;
         m.HistoricoId = h;
         // Presupuesto, redes y produccion no se comparan con existencias.
@@ -245,9 +245,9 @@ public sealed partial class PronosticoService(IApplicationDbContext db, ITenantC
         decimal? Costo(string articulo, decimal? deLosDatos) => corregidos.GetValueOrDefault(articulo)?.Costo ?? deLosDatos;
         var dinero = PronosticoInventario.Base(datos.ConvertAll(r => (r.Ultimos12, Costo(r.Articulo, r.Costo), r.Valor12)));
         var mueve = datos.ToDictionary(r => r.Articulo, r => PronosticoInventario.Dinero(dinero, r.Ultimos12, Costo(r.Articulo, r.Costo), r.Valor12));
-        var clases = PronosticoInventario.Clasificar(mueve.Select(x => (x.Key, x.Value)));
-
         var o = PronosticoOpciones.De(m.Tipo, m.OpcionesJson);
+        var clases = PronosticoInventario.Clasificar(mueve.Select(x => (x.Key, x.Value)), o.CorteA, o.CorteB);
+
         var errorTipico = datos.Where(r => r.Error is not null).Select(r => r.Error!.Value).DefaultIfEmpty(20).Average();
         var pasos = datos.Select(r =>
         {

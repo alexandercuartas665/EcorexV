@@ -14,14 +14,15 @@ public sealed partial class PronosticoService
     private const int TopeEnvios = 100;
     private const int TopeCalor = 10;
 
-    public async Task<PronosticoRespuesta> ImportanciaAsync(Guid modeloId, int nivelA, int nivelB, int nivelC, IReadOnlyDictionary<string, string?> importancias, string? contraPedido = null, CancellationToken ct = default)
+    public async Task<PronosticoRespuesta> ImportanciaAsync(Guid modeloId, int nivelA, int nivelB, int nivelC, IReadOnlyDictionary<string, string?> importancias, string? contraPedido = null, (int A, int B)? cortes = null, CancellationToken ct = default)
     {
         if (new[] { nivelA, nivelB, nivelC }.Any(n => !PronosticoInventario.Niveles.ContainsKey(n))) { return PronosticoRespuesta.Mal($"Elige uno de estos porcentajes: {string.Join(", ", PronosticoInventario.Niveles.Keys)}."); }
         if (importancias.Values.Any(v => v is not (null or "A" or "B" or "C"))) { return PronosticoRespuesta.Mal("La importancia es A, B o C."); }
         if (await db.PronosticoModelos.FirstOrDefaultAsync(x => x.Id == modeloId, ct) is not { } m) { return PronosticoRespuesta.Mal("Ese modelo ya no existe."); }
-        if (contraPedido is not null)
+        if (contraPedido is not null || cortes is not null)
         {
-            var o = PronosticoOpciones.De(m.Tipo, m.OpcionesJson) with { ContraPedido = contraPedido };
+            var o = PronosticoOpciones.De(m.Tipo, m.OpcionesJson);
+            o = o with { ContraPedido = contraPedido ?? o.ContraPedido, CorteA = cortes?.A ?? o.CorteA, CorteB = cortes?.B ?? o.CorteB };
             if (o.Validar(m.Tipo) is { } malo) { return PronosticoRespuesta.Mal(malo); }
             m.OpcionesJson = o.Json();
         }

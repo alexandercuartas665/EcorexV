@@ -26,6 +26,9 @@ con la forma en que compra:
    (`pronostico_articulos.contra_pedido`, nula = lo que diga su importancia). Si queda algo guardado que se vence, se avisa.
 3. **"Anio pasado" pide 2 anios de historia**, como los demas metodos con temporada. Tampoco entra en "Combinado" con menos.
 
+4. **Los cortes de importancia se cambian** en "Importancia" (`CorteA` y `CorteB` en las opciones, de 1 a 99, B mayor que A).
+   Sin cambiarlos siguen en 70% y 90%. La pantalla cuenta cuantos quedan en cada grupo antes de guardar.
+
 ## Consecuencias
 
 - Migracion dual aditiva `PronosticosContraPedido`: una columna nula. Los modelos que ya existen compran igual que antes.
@@ -36,4 +39,4 @@ con la forma en que compra:
 
 ## Por decidir
 
-Los cortes de importancia siguen fijos en 70% y 90% (E4). El cliente usa 80% y 95%: tiene siempre 78 articulos y aqui quedan 54.
+Con que cortes empieza un modelo nuevo (E4): hoy 70% y 90%. El cliente de la prueba usa 80% y 95%.

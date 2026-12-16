@@ -1309,11 +1309,26 @@ public sealed class RequerimientoService : IRequerimientoService
     }
 
     public async Task<CotizarCandidatosResultado> CotizarSegunMatrizLoteAsync(
-        IReadOnlyList<Guid> requerimientoIds, Guid actorUserId, string actorName, CancellationToken ct = default)
+        IReadOnlyList<Guid> requerimientoIds, Guid actorUserId, string actorName, Guid? proveedorPruebaId = null,
+        CancellationToken ct = default)
     {
         if (_tenant.TenantId is not Guid tid)
         {
             return new CotizarCandidatosResultado(false, "Sin tenant en contexto.", 0, 0, Array.Empty<string>(), Array.Empty<RfqDto>());
+        }
+        // Modo prueba: el proveedor se valida ANTES de resolver la matriz. Ante la duda no se cotiza a nadie.
+        string? nombrePrueba = null;
+        if (proveedorPruebaId is Guid pruebaId)
+        {
+            nombrePrueba = await _db.Terceros.AsNoTracking()
+                .Where(t => t.Id == pruebaId && (t.Perfiles & TerceroPerfil.Proveedor) == TerceroPerfil.Proveedor)
+                .Select(t => t.Nombre).FirstOrDefaultAsync(ct);
+            if (nombrePrueba is null)
+            {
+                return new CotizarCandidatosResultado(false,
+                    "Modo prueba: el proveedor indicado no existe o no tiene el perfil Proveedor; no se cotizo a nadie.",
+                    0, 0, Array.Empty<string>(), Array.Empty<RfqDto>());
+            }
         }
         var ids = (requerimientoIds ?? Array.Empty<Guid>()).Where(i => i != Guid.Empty).Distinct().ToList();
         var padres = await _db.RequerimientosCompra.AsNoTracking()
@@ -1333,6 +1348,12 @@ public sealed class RequerimientoService : IRequerimientoService
             {
                 avisos.Add($"{padre.Descripcion}: ninguna regla de la matriz aplica; queda para cotizar a mano.");
                 continue;
+            }
+            if (proveedorPruebaId is Guid soloPrueba)
+            {
+                // Se conserva el proceso de cotizacion de la regla para probar el mismo flujo que tendria el real.
+                avisos.Add($"{padre.Descripcion}: MODO PRUEBA, se cotiza solo a {nombrePrueba} (la matriz tiene {provs.Count} proveedor(es)).");
+                provs = [provs[0] with { ProveedorId = soloPrueba, ProveedorNombre = nombrePrueba! }];
             }
             var clave = ClaveProducto(padre.ItemId, padre.Descripcion);
             var planificado = await _db.RequerimientoCompraHijos.Where(h => h.RequerimientoId == padre.Id)
@@ -1471,6 +1492,8 @@ public sealed class RequerimientoService : IRequerimientoService
                     UnidadMedida = l.Padre.UnidadMedida,
                     FechaRequerida = l.Padre.FechaNecesidad,
                 });
+                // Sin formulario RFQ configurado no hay columna clave: la solicitud se crea igual, sin sembrar lineas.
+                if (rfqFormDefId is null) { continue; }
                 rows.Add(BuildRfqRow(rfqMap, l.Padre.ItemId, l.Padre.Descripcion, l.Cantidad, l.Padre.UnidadMedida, l.Padre.FechaNecesidad, inv));
             }
             await _db.SaveChangesAsync(ct);

@@ -228,6 +228,7 @@ public sealed class WorkflowDesignService : IWorkflowDesignService
         var draft = await _db.WorkflowDefinitions.FirstAsync(d => d.Id == imported.Value.Id, cancellationToken);
         draft.Category = definition.Category;
         draft.AllowTaskReassignment = definition.AllowTaskReassignment;
+        draft.ReopenFormsOnRestart = definition.ReopenFormsOnRestart;
 
         var draftNodes = await _db.WorkflowNodes
             .Where(n => n.DefinitionId == draft.Id).ToListAsync(cancellationToken);
@@ -1369,7 +1370,13 @@ public sealed class WorkflowDesignService : IWorkflowDesignService
         return WorkflowResult<bool>.Ok(true);
     }
 
-    public async Task<WorkflowResult<bool>> SetAllowTaskReassignmentAsync(Guid definitionId, bool allow, CancellationToken cancellationToken = default)
+    public Task<WorkflowResult<bool>> SetAllowTaskReassignmentAsync(Guid definitionId, bool allow, CancellationToken cancellationToken = default)
+        => SetOnAllVersionsAsync(definitionId, v => v.AllowTaskReassignment = allow, cancellationToken);
+
+    public Task<WorkflowResult<bool>> SetReopenFormsOnRestartAsync(Guid definitionId, bool reopen, CancellationToken cancellationToken = default)
+        => SetOnAllVersionsAsync(definitionId, v => v.ReopenFormsOnRestart = reopen, cancellationToken);
+
+    private async Task<WorkflowResult<bool>> SetOnAllVersionsAsync(Guid definitionId, Action<WorkflowDefinition> apply, CancellationToken cancellationToken)
     {
         var definition = await _db.WorkflowDefinitions.AsNoTracking()
             .FirstOrDefaultAsync(d => d.Id == definitionId, cancellationToken);
@@ -1381,7 +1388,7 @@ public sealed class WorkflowDesignService : IWorkflowDesignService
         var versions = await _db.WorkflowDefinitions
             .Where(d => d.ProcessCode == definition.ProcessCode)
             .ToListAsync(cancellationToken);
-        foreach (var v in versions) { v.AllowTaskReassignment = allow; }
+        foreach (var v in versions) { apply(v); }
         await _db.SaveChangesAsync(cancellationToken);
         return WorkflowResult<bool>.Ok(true);
     }
@@ -2327,7 +2334,8 @@ public sealed class WorkflowDesignService : IWorkflowDesignService
             definition.IsPaused, definition.IsArchived, EstadoOf(definition),
             IsEditable: !definition.IsPublished && !definition.IsArchived,
             nodeDtos, edgeDtos,
-            AllowTaskReassignment: definition.AllowTaskReassignment);
+            AllowTaskReassignment: definition.AllowTaskReassignment,
+            ReopenFormsOnRestart: definition.ReopenFormsOnRestart);
     }
 
     /// <summary>Se une a la transaccion del llamador si ya hay una abierta (null = unida).</summary>

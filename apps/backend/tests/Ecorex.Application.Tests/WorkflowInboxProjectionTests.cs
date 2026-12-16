@@ -1,4 +1,5 @@
 using Ecorex.Application.Workflows;
+using Ecorex.Domain.Enums;
 
 namespace Ecorex.Application.Tests;
 
@@ -36,6 +37,21 @@ public class WorkflowInboxProjectionTests
         Assert.True(WorkflowInboxProjection.CanAttend(owner, assignedToTenantUserId: owner, nodeCandidates));
         Assert.False(WorkflowInboxProjection.CanAttend(otherCandidate, assignedToTenantUserId: owner, nodeCandidates));
     }
+
+    // ---- IsAutomaticGateway (solo la compuerta automatica pide la ruta en el paso anterior) ----
+
+    private const string NotifyConEnlaces =
+        """{"reglas":[{"canal":"correo","enlacesDecision":[{"variable":"aprobar","targetNodeId":"0197aaaa-0000-7000-8000-000000000001"}]}]}""";
+
+    [Theory]
+    [InlineData(WorkflowNodeType.ExclusiveGateway, false, null, true)]
+    [InlineData(WorkflowNodeType.ExclusiveGateway, false, "{}", true)]
+    [InlineData(WorkflowNodeType.ExclusiveGateway, true, null, false)]             // atendida: decide su encargado
+    [InlineData(WorkflowNodeType.ExclusiveGateway, false, NotifyConEnlaces, false)] // decide quien recibe el link
+    [InlineData(WorkflowNodeType.Task, false, null, false)]
+    public void IsAutomaticGateway_OnlyWhenItResolvesItself(
+        WorkflowNodeType type, bool allowsAssignment, string? notifyJson, bool expected)
+        => Assert.Equal(expected, WorkflowInboxProjection.IsAutomaticGateway(type, allowsAssignment, notifyJson));
 
     // ---- ResolveGatewayAhead (compuerta adelante + opciones) ----
 

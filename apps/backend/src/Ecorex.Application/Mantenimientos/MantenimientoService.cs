@@ -37,9 +37,14 @@ public interface IMantenimientoService
     Task<IReadOnlyList<MttoOpcionDto>> ListUsuariosAsync(CancellationToken ct = default);
     /// <summary>Nombre del tenant (duenio de los equipos propios).</summary>
     Task<string> NombreEmpresaAsync(CancellationToken ct = default);
+
+    /// <summary>Plantilla .xlsx para importar equipos de un tipo (datos generales + campos de su ficha).</summary>
+    Task<byte[]> PlantillaImportacionAsync(Guid tipoId, CancellationToken ct = default);
+    /// <summary>Valida el Excel fila por fila; con <paramref name="aplicar"/> crea las filas validas en una transaccion.</summary>
+    Task<MttoImportResultDto> ImportarEquiposAsync(Guid tipoId, Stream archivo, bool aplicar, CancellationToken ct = default);
 }
 
-public sealed class MantenimientoService : IMantenimientoService
+public sealed partial class MantenimientoService : IMantenimientoService
 {
     private const int MaxFilas = 500;
 

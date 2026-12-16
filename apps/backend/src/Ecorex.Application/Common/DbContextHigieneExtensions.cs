@@ -31,6 +31,13 @@ public static class DbContextHigieneExtensions
         return descritas;
     }
 
+    /// <summary>Suelta TODO lo rastreado. Para trabajos por partes en un contexto propio (segundo plano): sin esto cada parte
+    /// arrastra las anteriores y la carga se va poniendo lenta.</summary>
+    public static void SoltarRastreo(this IApplicationDbContext db)
+    {
+        if (db is DbContext ctx) { ctx.ChangeTracker.Clear(); }
+    }
+
     /// <summary>Descripcion de las entradas que hicieron fallar un SaveChanges (tipo, PK y estado).</summary>
     public static IReadOnlyList<string> DescribirFallidas(DbUpdateException ex)
         => ex.Entries.Select(Describir).ToList();

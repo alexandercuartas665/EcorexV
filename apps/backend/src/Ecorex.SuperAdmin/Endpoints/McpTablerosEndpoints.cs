@@ -71,6 +71,9 @@ public static class McpTablerosEndpoints
         "encender_acciones_filtro solo con confirmar=true tras la aprobacion del usuario. Plantillas: crear_plantilla_correo " +
         "(debe llevar {enlace_baja}) y crear_plantilla_whatsapp (borrador); someter_plantilla_whatsapp y las pruebas tambien " +
         "exigen confirmar=true. " +
+        "Muchos contactos a la vez (mas de unos 10): NO repitas crear_contacto ni editar_contacto; usa preparar_carga_contactos (enlace o " +
+        "api_url para un Excel, CSV o JSON), revisa con estado_carga_contactos y guarda con confirmar_carga_contactos (confirmar=true solo " +
+        "con la aprobacion del usuario); deshacer_carga_contactos la revierte. " +
         "Estudio de contenido: estudio_guardar_pieza, estudio_simular y estudio_programar (confirmar=true solo con la aprobacion " +
         "del usuario) publican en Facebook, Instagram, TikTok y estados de WhatsApp; estudio_resultados lee vistas y reacciones. " +
         "Imagenes y videos (plantillas y Estudio): por MCP NO se envian archivos y tu no tienes los bytes de una foto que " +

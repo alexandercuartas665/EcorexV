@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Ecorex.Application.Common;
+using Ecorex.Application.Tenancy;
 using Ecorex.Application.Workflows;
 using Ecorex.Domain.Entities;
 using Ecorex.Domain.Enums;
@@ -17,9 +18,14 @@ public sealed class RfqPortalService : IRfqPortalService
     private readonly IApplicationDbContext _db;
     private readonly INotifyLinkBuilder _link;
     private readonly IRequerimientoService _req;
+    private readonly IRequerimientoConfigService _config;
+    private readonly ITaskBroadcaster _broadcaster;
 
-    public RfqPortalService(IApplicationDbContext db, INotifyLinkBuilder link, IRequerimientoService req)
+    public RfqPortalService(IApplicationDbContext db, INotifyLinkBuilder link, IRequerimientoService req,
+        IRequerimientoConfigService config, ITaskBroadcaster broadcaster)
     {
+        _config = config;
+        _broadcaster = broadcaster;
         _db = db;
         _link = link;
         _req = req;
@@ -215,8 +221,58 @@ public sealed class RfqPortalService : IRfqPortalService
                 FleteMonto: flete, FleteEsPorUnidad: false,
                 IvaPct: l.IvaPct), cant, ct);
         }
+        var estadoTarea = await MoverTarjetaRespondidaAsync(rfq, now, ct);
         if (tx is not null) { await tx.CommitAsync(ct); }
+        // Refresco en vivo del tablero, ya confirmado.
+        if (estadoTarea is TaskItemStatus estado && rfq.TaskItemId is Guid tareaId)
+        {
+            await _broadcaster.TaskChangedAsync(rfq.TenantId, tareaId, estado, ct);
+        }
         return new RfqPortalResultado(true, null, Math.Round(total, 0));
+    }
+
+    /// <summary>El proveedor respondio: la tarjeta pasa a la columna configurada
+    /// (<see cref="RfqFormMapDto.ColumnaRespondidaId"/>). El paso del flujo sigue abierto: Compras revisa y lo cierra.
+    /// Solo AVANZA dentro del MISMO tablero: si la tarea ya termino, esta en una columna de cierre, en otro tablero o
+    /// mas adelante, no se toca (p.ej. el proveedor corrige su cotizacion despues). La actualizacion va condicionada a
+    /// la columna leida: si alguien la mueve a la vez gana esa persona y la respuesta del proveedor no se pierde.
+    /// Devuelve el estado de la tarea si la movio.</summary>
+    private async Task<TaskItemStatus?> MoverTarjetaRespondidaAsync(RequerimientoRfq rfq, DateTimeOffset now, CancellationToken ct)
+    {
+        if (rfq.TaskItemId is not Guid taskId) { return null; }
+        if ((await _config.GetRfqFormMapAsync(ct)).ColumnaRespondidaId is not Guid destinoId) { return null; }
+        var destino = await _db.TaskBoardColumns.AsNoTracking().FirstOrDefaultAsync(c => c.Id == destinoId, ct);
+        if (destino is null || destino.IsDone) { return null; }
+        var tarea = await _db.TaskItems.AsNoTracking().Where(t => t.Id == taskId)
+            .Select(t => new { t.BoardId, t.ColumnId, t.Status, t.IsArchived }).FirstOrDefaultAsync(ct);
+        if (tarea is null || tarea.IsArchived || tarea.BoardId != destino.BoardId || tarea.ColumnId is not Guid origenId
+            || tarea.Status is TaskItemStatus.Done or TaskItemStatus.Closed)
+        { return null; }
+        var origen = await _db.TaskBoardColumns.AsNoTracking().FirstOrDefaultAsync(c => c.Id == origenId, ct);
+        if (origen is null || origen.IsDone || origen.SortOrder >= destino.SortOrder) { return null; }
+
+        var orden = (await _db.TaskItems.Where(t => t.ColumnId == destinoId && !t.IsArchived)
+            .MaxAsync(t => (int?)t.BoardSortOrder, ct) ?? -1) + 1;
+        var movidas = await _db.TaskItems
+            .Where(t => t.Id == taskId && t.ColumnId == origenId && t.Status == tarea.Status)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(t => t.ColumnId, (Guid?)destinoId)
+                // ExecuteUpdate no pasa por el interceptor que la sella (ADR-0244).
+                .SetProperty(t => t.PreviousColumnId, (Guid?)origenId)
+                .SetProperty(t => t.ColumnEnteredAt, (DateTimeOffset?)now)
+                .SetProperty(t => t.BoardSortOrder, orden)
+                .SetProperty(t => t.Version, t => t.Version + 1), ct);
+        if (movidas == 0) { return null; }
+        _db.TaskItemActivities.Add(new TaskItemActivity
+        {
+            TenantId = rfq.TenantId,
+            TaskItemId = taskId,
+            Type = TaskActivityType.Action,
+            ActorName = "Sistema",
+            Text = $"movio la tarea a la columna '{destino.Name}': el proveedor respondio la cotizacion {rfq.Numero}"
+        });
+        await _db.SaveChangesAsync(ct);
+        return tarea.Status;
     }
 
     private static RfqCondiciones LeerCondiciones(string? json)

@@ -21,15 +21,16 @@
 @implements IAsyncDisposable
 @inject AuthenticationStateProvider AuthState
 @inject IJSRuntime JS
+@inject Ecorex.SuperAdmin.Services.MenuTitleService MenuTitle
 
-<PageTitle>Autorizacion facturas compras DIAN - ECOREX.tareas</PageTitle>
+<PageTitle>@_titulo - ECOREX.tareas</PageTitle>
 
 <div class="ac-wrap">
     <div class="ac-head">
         <div class="ac-head-row">
             <div>
                 <div class="ac-kicker">COMPRAS</div>
-                <h1 class="ac-title">Autorizacion facturas compras DIAN</h1>
+                <h1 class="ac-title">@_titulo</h1>
             </div>
         </div>
         <p class="ac-sub">Facturas de compra reportadas a la DIAN que aun no tienen una orden de compra y estan pendientes de autorizar. Selecciona una para ver su documento.</p>
@@ -65,7 +66,48 @@
             <div class="ac-list-head">
                 <strong>Facturas por autorizar</strong>
                 <span class="ac-badge">@ItemsMostrados.Count</span>
+                <button type="button" class="ac-sort-btn @(_orden.Count > 0 ? "on" : "")" @onclick="() => _ordenAbierto = !_ordenAbierto"
+                        title="Ordenar las fichas por uno o varios campos (se recuerda por usuario)">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 16l4 4 4-4"/><path d="M17 20V4M13 8l4-4 4 4"/></svg>
+                    Ordenar@(_orden.Count > 0 ? $" ({_orden.Count})" : "")
+                </button>
             </div>
+            @if (_ordenAbierto)
+            {
+                <div class="ac-sort">
+                    @if (_orden.Count == 0)
+                    {
+                        <div class="ac-muted ac-sort-empty">Sin orden: las fichas salen como llegan. Agrega un campo; los siguientes desempatan en cascada.</div>
+                    }
+                    @for (var i = 0; i < _orden.Count; i++)
+                    {
+                        var idx = i;
+                        var n = _orden[idx];
+                        <div class="ac-sort-row" @key="idx">
+                            <span class="ac-sort-n">@(idx == 0 ? "Por" : "luego")</span>
+                            <select class="ac-in ac-sort-sel" value="@n.Campo" @onchange="e => CambiarCampoOrdenAsync(idx, e.Value?.ToString())">
+                                @foreach (var c in CamposOrden)
+                                {
+                                    <option value="@c.Key" disabled="@(c.Key != n.Campo && _orden.Any(o => o.Campo == c.Key))">@c.Label</option>
+                                }
+                            </select>
+                            <button type="button" class="ac-sort-dir" @onclick="() => InvertirOrdenAsync(idx)"
+                                    title="@(n.Desc ? "Descendente: clic para ascendente" : "Ascendente: clic para descendente")">@DirLabel(n)</button>
+                            <button type="button" class="ac-sort-x" @onclick="() => QuitarOrdenAsync(idx)" title="Quitar este nivel">&times;</button>
+                        </div>
+                    }
+                    <div class="ac-sort-foot">
+                        @if (_orden.Count < CamposOrden.Length)
+                        {
+                            <button type="button" class="ac-sort-link" @onclick="AgregarOrdenAsync">+ Agregar campo</button>
+                        }
+                        @if (_orden.Count > 0)
+                        {
+                            <button type="button" class="ac-sort-link" @onclick="LimpiarOrdenAsync">Quitar orden</button>
+                        }
+                    </div>
+                </div>
+            }
             @if (_aviso is { Length: > 0 })
             {
                 <div class="ac-ok" style="margin:0 0 8px;">@_aviso</div>
@@ -342,14 +384,97 @@
     private bool _refitPdf;                      // re-ajustar el PDF al ancho tras cambiar la distribucion
     private DotNetObjectReference<AutorizacionComprasDian>? _selfRef;
     private bool ColumnaActiva => _vista == VistaColumna && !_angosta;
-    private sealed record VistaPrefs(string? Vista, int? PanelW);
+    // Preferencias POR USUARIO del modulo (una sola clave): vista del formulario, ancho de la columna,
+    // "solo mis documentos" y el orden en cascada de las fichas. Campos nuevos opcionales: un JSON viejo sigue leyendo.
+    private sealed record VistaPrefs(string? Vista, int? PanelW, bool? SoloMios = null, List<OrdenNivel>? Orden = null);
 
     // "Solo mis documentos": filtra las facturas a las asignadas al usuario actual (desde el conciliador). Por
-    // defecto ON al abrir el modulo. _miTenantUserId = TenantUser del usuario logueado (mapeo por PlatformUserId).
-    private bool _soloMios = true;
+    // defecto SIN marcar; cada usuario lo deja como quiera y se recuerda. _miTenantUserId = TenantUser del usuario
+    // logueado (mapeo por PlatformUserId).
+    private bool _soloMios;
     private Guid? _miTenantUserId;
     private IReadOnlyList<ConciliacionDianRenglonDto> ItemsMostrados
-        => (_soloMios && _miTenantUserId is Guid me) ? _items.Where(r => r.AssignedTenantUserId == me).ToList() : _items;
+        => OrdenarFichas((_soloMios && _miTenantUserId is Guid me) ? _items.Where(r => r.AssignedTenantUserId == me) : _items, _orden);
+
+    // ---- Orden de las fichas: varios campos en cascada (el 2o desempata al 1o, etc.), por usuario. ----
+    internal sealed record OrdenNivel(string Campo, bool Desc);
+    internal static readonly (string Key, string Label)[] CamposOrden =
+    {
+        ("proveedor", "Proveedor"),
+        ("fecha", "Fecha"),
+        ("nit", "NIT"),
+        ("factura", "Factura"),
+        ("total", "Total"),
+    };
+    private List<OrdenNivel> _orden = new();
+    private bool _ordenAbierto;
+
+    private static readonly StringComparer TextoCmp = StringComparer.Create(CultureInfo.GetCultureInfo("es-CO"), CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace);
+
+    private static string DirLabel(OrdenNivel n) => n.Campo switch
+    {
+        "fecha" => n.Desc ? "Reciente" : "Antigua",
+        "total" or "nit" => n.Desc ? "Mayor" : "Menor",
+        _ => n.Desc ? "Z-A" : "A-Z",
+    };
+
+    // Ordena en cascada; un campo desconocido (p. ej. de una version futura) se ignora. Sin niveles: orden de llegada.
+    internal static List<ConciliacionDianRenglonDto> OrdenarFichas(IEnumerable<ConciliacionDianRenglonDto> items, IReadOnlyList<OrdenNivel>? niveles)
+    {
+        var src = items.ToList();
+        IOrderedEnumerable<ConciliacionDianRenglonDto>? q = null;
+        foreach (var n in niveles ?? Array.Empty<OrdenNivel>())
+        {
+            q = n.Campo switch
+            {
+                "proveedor" => Por(q, src, r => (r.NombreProveedor ?? string.Empty).Trim(), n.Desc, TextoCmp),
+                "fecha" => Por(q, src, r => r.FechaEmision, n.Desc, null),
+                "nit" => Por(q, src, r => (r.NitProveedor ?? string.Empty).Trim().PadLeft(20, '0'), n.Desc, StringComparer.Ordinal),
+                "factura" => Por(q, src, r => (r.NumFacturaProveedor ?? string.Empty).Trim(), n.Desc, TextoCmp),
+                "total" => Por(q, src, r => r.TotalFactura, n.Desc, null),
+                _ => q,
+            };
+        }
+        return q?.ToList() ?? src;
+    }
+
+    private static IOrderedEnumerable<ConciliacionDianRenglonDto> Por<TK>(IOrderedEnumerable<ConciliacionDianRenglonDto>? q,
+        IEnumerable<ConciliacionDianRenglonDto> src, Func<ConciliacionDianRenglonDto, TK> key, bool desc, IComparer<TK>? cmp)
+        => q is null
+            ? (desc ? src.OrderByDescending(key, cmp) : src.OrderBy(key, cmp))
+            : (desc ? q.ThenByDescending(key, cmp) : q.ThenBy(key, cmp));
+
+    private async Task AgregarOrdenAsync()
+    {
+        var libre = CamposOrden.FirstOrDefault(c => _orden.All(o => o.Campo != c.Key)).Key;
+        if (libre is null) { return; }
+        _orden.Add(new OrdenNivel(libre, libre == "fecha"));
+        await GuardarVistaAsync();
+    }
+
+    private async Task CambiarCampoOrdenAsync(int idx, string? campo)
+    {
+        if (idx < 0 || idx >= _orden.Count || string.IsNullOrWhiteSpace(campo) || CamposOrden.All(c => c.Key != campo)) { return; }
+        if (_orden.Where((o, i) => i != idx).Any(o => o.Campo == campo)) { return; }
+        _orden[idx] = new OrdenNivel(campo, campo == "fecha");
+        await GuardarVistaAsync();
+    }
+
+    private async Task InvertirOrdenAsync(int idx)
+    {
+        if (idx < 0 || idx >= _orden.Count) { return; }
+        _orden[idx] = _orden[idx] with { Desc = !_orden[idx].Desc };
+        await GuardarVistaAsync();
+    }
+
+    private async Task QuitarOrdenAsync(int idx)
+    {
+        if (idx < 0 || idx >= _orden.Count) { return; }
+        _orden.RemoveAt(idx);
+        await GuardarVistaAsync();
+    }
+
+    private async Task LimpiarOrdenAsync() { _orden.Clear(); await GuardarVistaAsync(); }
 
     private bool _viewLoading;
     private List<StoredFileDto> _viewFiles = new();
@@ -556,8 +681,13 @@
         return st.User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value ?? "Usuario";
     }
 
+    // Titulo = nombre del elemento en el menu del tenant (Administrador de Menu); sin menu, el nombre fijo.
+    private const string TituloPorDefecto = "Autorizacion facturas compras DIAN";
+    private string _titulo = TituloPorDefecto;
+
     protected override async Task OnInitializedAsync()
     {
+        _titulo = await MenuTitle.ForRouteAsync("autorizacion-compras-dian") ?? TituloPorDefecto;
         await EnTurnoAsync(async () =>
         {
             _cfg = await Cfg.GetAsync();
@@ -570,8 +700,7 @@
         // Resolver el TenantUser del usuario actual (por PlatformUserId) para el filtro "solo mis documentos".
         var actor = await ActorAsync();
         _miTenantUserId = _usuarios.FirstOrDefault(u => u.PlatformUserId == actor)?.Id;
-        _soloMios = _miTenantUserId is not null;   // por defecto filtra a mis documentos si se pudo resolver
-        await CargarVistaAsync();                  // antes de montar el formulario (mismo DbContext, en serie)
+        await CargarVistaAsync();                 // antes de montar el formulario (mismo DbContext, en serie)
         await CargarAsync();
     }
 
@@ -584,13 +713,18 @@
             var p = System.Text.Json.JsonSerializer.Deserialize<VistaPrefs>(raw);
             _vista = p?.Vista == VistaColumna ? VistaColumna : VistaModal;
             if (p?.PanelW is int w) { _panelW = Math.Clamp(w, PanelWMin, PanelWMax); }
+            _soloMios = p?.SoloMios == true && _miTenantUserId is not null;
+            _orden = (p?.Orden ?? new())
+                .Where(o => o is not null && CamposOrden.Any(c => c.Key == o.Campo))
+                .DistinctBy(o => o.Campo)
+                .ToList();
         }
         catch { /* preferencia ilegible: se queda la vista por defecto */ }
     }
 
     private async Task GuardarVistaAsync()
     {
-        try { await EnTurnoAsync(() => Prefs.SaveAsync(PrefsKey, System.Text.Json.JsonSerializer.Serialize(new VistaPrefs(_vista, _panelW)))); }
+        try { await EnTurnoAsync(() => Prefs.SaveAsync(PrefsKey, System.Text.Json.JsonSerializer.Serialize(new VistaPrefs(_vista, _panelW, _soloMios, _orden.ToList())))); }
         catch { /* no guardar la preferencia nunca debe romper la pantalla */ }
     }
 
@@ -686,6 +820,7 @@
     private async Task OnSoloMiosChanged(ChangeEventArgs e)
     {
         _soloMios = e.Value is bool b && b;
+        await GuardarVistaAsync();   // se recuerda por usuario
         // Al cambiar el filtro, si la seleccion ya no esta en la lista mostrada se abre la primera de la nueva lista.
         var vis = ItemsMostrados;
         if (_sel is not null && vis.All(x => x.Id != _sel.Id)) { _sel = null; _viewUrl = null; _viewFiles = new(); _viewFile = null; }

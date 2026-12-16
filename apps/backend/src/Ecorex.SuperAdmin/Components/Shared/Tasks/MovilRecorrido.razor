@@ -1,0 +1,86 @@
+@using Ecorex.Application.Tenancy
+
+@* Recorrido de la actividad en el lector movil: VIENE DE -> ESTA EN -> PASA A. Con una decision de por medio, una
+   fila por ruta. Si la tarjeta se va a devolver (el flujo va atras de la tarjeta) se advierte en rojo. *@
+
+<div class="mvr">
+    <div class="mvr-stop past">
+        <span class="mvr-dot" style="--c:@Color(Journey.Previous?.Color)"></span>
+        <div class="mvr-body">
+            <span class="mvr-lbl">Viene de</span>
+            @if (Journey.Previous is { } prev)
+            {
+                <strong>@StageName(prev)</strong>
+                @if (LeftText is { } left) { <small>@left</small> }
+            }
+            else
+            {
+                <span class="mvr-none">Sin movimientos registrados</span>
+            }
+        </div>
+    </div>
+    <div class="mvr-stop now">
+        <span class="mvr-dot" style="--c:@Color(Journey.Current.Color)"></span>
+        <div class="mvr-body">
+            <span class="mvr-lbl">Esta en</span>
+            <strong>@Journey.Current.Name</strong>
+            <small>@Since(Journey.CurrentSince)</small>
+        </div>
+    </div>
+    @foreach (var target in Journey.Targets)
+    {
+        <div class="mvr-stop next @(target.GoesBack ? "back" : "")">
+            <span class="mvr-dot" style="--c:@Color((target.Stage ?? Journey.Current).Color)"></span>
+            <div class="mvr-body">
+                <span class="mvr-lbl">@(target.Route is null ? Verb(target) : $"Si eliges \"{target.Route}\", {Verb(target).ToLowerInvariant()}")</span>
+                <strong>@(target.Stage is { } stage ? StageName(stage) : Journey.Current.Name)</strong>
+                @if (Detail(target) is { } detail) { <small>@detail</small> }
+            </div>
+        </div>
+    }
+</div>
+@if (Journey.Targets.Any(t => t.GoesBack))
+{
+    <div class="mvr-warn" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+        <span>
+            <strong>La tarjeta se va a devolver.</strong>
+            Esta en @Journey.Current.Name, pero el proceso sigue en el paso "@Journey.StepName".
+        </span>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public TaskStageJourneyDto Journey { get; set; } = null!;
+
+    private static string Verb(TaskStageTargetDto t)
+        => t.GoesBack ? "Se devuelve a" : t.Stage is null ? "Se queda en" : "Pasa a";
+
+    private static string? Detail(TaskStageTargetDto t)
+    {
+        if (t.EndsFlow) { return "Termina el proceso"; }
+        if (t.StepName is null) { return null; }
+        return $"Paso siguiente: {t.StepName}{(t.MayAutoAdvance ? " (una regla puede avanzarlo mas)" : "")}";
+    }
+
+    private string? LeftText
+    {
+        get
+        {
+            var when = Journey.PreviousLeftAt is { } at ? $"Salio el {at:dd/MM/yyyy}" : null;
+            return Journey.PreviousMovedBy is { } by ? (when is null ? $"Lo movio {by}" : $"{when}, lo movio {by}") : when;
+        }
+    }
+
+    private static string StageName(TaskStageDto s) => s.BoardName is null ? s.Name : $"{s.Name} ({s.BoardName})";
+
+    private static string Color(string? c) => string.IsNullOrWhiteSpace(c) ? "#64748b" : c;
+
+    private static string Since(DateTimeOffset from)
+    {
+        var t = DateTimeOffset.UtcNow - from;
+        if (t.TotalDays >= 1) { return (int)t.TotalDays == 1 ? "Hace 1 dia" : $"Hace {(int)t.TotalDays} dias"; }
+        if (t.TotalHours >= 1) { return (int)t.TotalHours == 1 ? "Hace 1 hora" : $"Hace {(int)t.TotalHours} horas"; }
+        return "Hace menos de 1 hora";
+    }
+}

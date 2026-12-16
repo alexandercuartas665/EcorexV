@@ -27,4 +27,9 @@
     <InternalsVisibleTo Include="Ecorex.Integration.Tests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- ADR-0225: kit "Instalar flujo de taller" de Mantenimientos (definicion de flujos, formularios y tablero). -->
+    <EmbeddedResource Include="Mantenimientos\Kit\mtto-taller.json" LogicalName="Ecorex.Application.Mantenimientos.Kit.mtto-taller.json" />
+  </ItemGroup>
+
 </Project>

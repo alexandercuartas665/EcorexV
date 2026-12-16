@@ -88,6 +88,13 @@ public class TaskItem : TenantEntity, IVersioned
     /// </summary>
     public DateTimeOffset? ColumnEnteredAt { get; set; }
 
+    /// <summary>
+    /// Columna de la que VENIA la tarjeta (el "viene de" del lector movil). La sella el interceptor de guardado en
+    /// todo cambio de <see cref="ColumnId"/>, sea a mano o por el flujo. Referencia suelta SIN FK: la columna puede
+    /// borrarse despues. Null = nunca se ha movido, o se movio antes de existir este dato.
+    /// </summary>
+    public Guid? PreviousColumnId { get; set; }
+
     // Solicitante externo (quien pidio la tarea, no necesariamente un usuario del sistema).
     public string? RequesterName { get; set; }
     public string? RequesterEmail { get; set; }

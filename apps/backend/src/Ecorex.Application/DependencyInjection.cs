@@ -130,6 +130,7 @@ public static class DependencyInjection
         services.AddScoped<Notifications.INotificationService, Notifications.NotificationService>();
         // Tableros de actividades unificados (ADR-0020): tarjetas = TaskItem.
         services.AddScoped<Tenancy.IActivityBoardService, Tenancy.ActivityBoardService>();
+        services.AddScoped<Tenancy.ITaskStageService, Tenancy.TaskStageService>();
         // Indicadores personales y del equipo del dashboard /inicio.
         services.AddScoped<Tenancy.IInicioStatsService, Tenancy.InicioStatsService>();
         // Auto-archivado de tareas cerradas por tablero (ADR-0123): lo dispara TaskAutoArchiveWorker.
@@ -293,6 +294,8 @@ public static class DependencyInjection
         // Campos configurables por ficha (000232): vuelven las fichas del tercero datos por tenant.
         services.AddScoped<Directorio.ITerceroFieldService, Directorio.TerceroFieldService>();
         services.AddScoped<Directorio.ITerceroDefaultsService, Directorio.TerceroDefaultsService>();
+        services.AddScoped<Directorio.CargaMasiva.ContactBulkEvaluador>();
+        services.AddScoped<Directorio.CargaMasiva.IContactBulkImportService, Directorio.CargaMasiva.ContactBulkImportService>(); // ADR-0247
         services.AddScoped<Directorio.ITerceroFichaService, Directorio.TerceroFichaService>();
         services.AddScoped<Directorio.IDirectorioLayoutConfigService, Directorio.DirectorioLayoutConfigService>();
         services.AddScoped<Directorio.ITerceroFormService, Directorio.TerceroFormService>();
@@ -405,6 +408,8 @@ public static class DependencyInjection
         services.AddScoped<Mantenimientos.IMantenimientoConfigService, Mantenimientos.MantenimientoConfigService>();
         services.AddScoped<Mantenimientos.IMantenimientoService, Mantenimientos.MantenimientoService>();
         services.AddScoped<Mantenimientos.IMttoProgramacionService, Mantenimientos.MantenimientoProgramacionService>();
+        services.AddScoped<Mantenimientos.IMttoKitService, Mantenimientos.MttoKitService>();
+        services.AddScoped<Mantenimientos.IMttoDocumentosService, Mantenimientos.MttoDocumentosService>();
         services.AddScoped<Mantenimientos.IMttoProgramacionDispatcher, Mantenimientos.MttoProgramacionDispatcher>();
         // ADR-0202 ola 2: evaluacion final, certificado y reporte de avance (misma clase parcial).
         services.AddScoped<Formacion.IFormacionEvaluacionService, Formacion.FormacionService>();

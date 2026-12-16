@@ -21,7 +21,10 @@ public enum OrigenDocumento
     /// <summary>Llego por un canal de conversacion (WhatsApp, chat).</summary>
     Comunicacion,
     /// <summary>Lo genero el motor (plantilla, reporte, exportacion).</summary>
-    Sistema
+    Sistema,
+    /// <summary>Documento de un equipo de Mantenimientos (manual, garantia, plano). OrigenEntidadId = MttoEquipo.Id.
+    /// Va AL FINAL: la columna guarda el entero del enum.</summary>
+    Equipo
 }
 
 /// <summary>

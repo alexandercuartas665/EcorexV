@@ -102,6 +102,54 @@ public static class WorkflowInstanceLifecycle
         return steps.Count;
     }
 
+    /// <summary>
+    /// Cierra en silencio pasos de SEGUIMIENTO de un agente cuyo caso YA SE DECIDIO por otra via (otra rama llego
+    /// a un evento de fin, o el cliente decidio por el enlace). Los deja Skipped + no vigentes (sin reintento ni
+    /// espera de WhatsApp) y, en las conversaciones que retenian, suelta la linea y deja la marca de
+    /// cierre-por-flujo (FlowHandledCloseAt/TaskId) para que SARA atienda al cliente sin crear un caso duplicado.
+    /// Solo toca los pasos de la lista que sigan vigentes (idempotente). NO llama SaveChanges. Devuelve cuantos
+    /// cerro.
+    /// </summary>
+    public static async Task<int> CloseDecidedFollowUpStepsAsync(
+        IApplicationDbContext db, IReadOnlyCollection<WorkflowStepHistory> steps, Guid? taskItemId, DateTimeOffset now,
+        CancellationToken cancellationToken = default)
+    {
+        var live = steps.Where(s => s.IsCurrent && s.Status == WorkflowStepStatus.Pending).ToList();
+        if (live.Count == 0) { return 0; }
+        var ids = live.Select(s => s.Id).ToList();
+        // La marca de cierre va ANTES de soltar el hold (ResolveStepsAsync lo suelta): mismas entidades rastreadas.
+        var held = await db.Conversations
+            .Where(c => c.FlowHoldStepId != null && ids.Contains(c.FlowHoldStepId!.Value))
+            .ToListAsync(cancellationToken);
+        foreach (var c in held)
+        {
+            c.FlowHandledCloseAt = now;
+            if (taskItemId is Guid t) { c.FlowHandledTaskId = t; }
+        }
+        await ResolveStepsAsync(db, live, now, cancellationToken);
+        return live.Count;
+    }
+
+    /// <summary>
+    /// Igual que <see cref="CloseDecidedFollowUpStepsAsync"/> pero buscando en la BD los pasos de seguimiento
+    /// vigentes de UNA instancia (nodo con agente y cadencia AgentFollowUpJson), salvo el nodo indicado. Lo usa la
+    /// decision del cliente por ENLACE: la rama del enlace ya enruto el caso, la del agente no debe seguir
+    /// escribiendo ni reteniendo la linea. NO llama SaveChanges. Devuelve cuantos cerro.
+    /// </summary>
+    public static async Task<int> CloseFollowUpStepsOfInstanceAsync(
+        IApplicationDbContext db, Guid instanceId, Guid? exceptNodeId, Guid? taskItemId, DateTimeOffset now,
+        CancellationToken cancellationToken = default)
+    {
+        var steps = await db.WorkflowStepHistories
+            .Where(s => s.InstanceId == instanceId && s.IsCurrent && s.Status == WorkflowStepStatus.Pending
+                && (exceptNodeId == null || s.NodeId != exceptNodeId)
+                // AgentFollowUpJson es jsonb: solo se compara con null (comparar con "" no es json valido en Postgres).
+                && db.WorkflowNodes.Any(n => n.Id == s.NodeId && n.AgentFollowUpJson != null)
+                && db.WorkflowNodeAgents.Any(a => a.NodeId == s.NodeId))
+            .ToListAsync(cancellationToken);
+        return await CloseDecidedFollowUpStepsAsync(db, steps, taskItemId, now, cancellationToken);
+    }
+
     // Resolucion comun de una lista de pasos ya cargados (rastreados): los saca de vigentes + Skipped,
     // limpia las esperas del agente y suelta el hold de WhatsApp que apuntara a ellos.
     private static async Task ResolveStepsAsync(

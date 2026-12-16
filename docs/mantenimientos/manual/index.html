@@ -19,6 +19,7 @@
     <button type="button" data-tipo="cliente">Equipo de cliente</button>
   </div>
   <a class="nav-sim" href="simulador.html">&#9654; Simulador de historias de usuario</a>
+  <a class="nav-maq" href="../../../deploy/maquetas/mantenimientos/index.html" title="Maqueta navegable con la que se aprob&oacute; el dise&ntilde;o del m&oacute;dulo (datos de ejemplo)">&#9638; Maqueta del m&oacute;dulo</a>
   <h4>Empezar</h4>
   <a href="#inicio"><span class="n">&middot;</span>Qu&eacute; es el m&oacute;dulo</a>
   <a href="#conceptos"><span class="n">&middot;</span>Conceptos clave</a>
@@ -46,10 +47,16 @@
   <h4>D. Entrega</h4>
   <a href="#cu-17"><span class="n">17</span>Entregar al cliente</a>
   <a href="#cu-18"><span class="n">18</span>Equipo no reparable</a>
-  <h4>E. Programaci&oacute;n</h4>
+  <h4>E. Programaci&oacute;n de preventivos</h4>
+  <a href="#prog-cero"><span class="n">&middot;</span>Programaciones desde cero</a>
+  <a href="#cu-25"><span class="n">25</span>Dejar lista la programaci&oacute;n</a>
   <a href="#cu-19"><span class="n">19</span>Preventivo recurrente</a>
   <a href="#cu-20"><span class="n">20</span>Contrato de un cliente</a>
-  <a href="#cu-21"><span class="n">21</span>Generar ahora</a>
+  <a href="#cu-21"><span class="n">21</span>Lanzar ahora</a>
+  <a href="#cu-26"><span class="n">26</span>Ver el plan del mes</a>
+  <a href="#cu-27"><span class="n">27</span>Pausar, editar o eliminar</a>
+  <a href="#cu-28"><span class="n">28</span>Preventivo vencido o con error</a>
+  <a href="#prog-faq"><span class="n">&middot;</span>Preguntas y novedades</a>
   <h4>F. Ciclo de vida y consulta</h4>
   <a href="#cu-22"><span class="n">22</span>Dar de baja un equipo</a>
   <a href="#cu-23"><span class="n">23</span>Hoja de vida desde la tarea o el QR</a>
@@ -67,8 +74,8 @@
     <p>El m&oacute;dulo lleva la <b>hoja de vida</b> de cada equipo, propio o de un cliente: su ficha t&eacute;cnica configurable, su historial de intervenciones, d&oacute;nde est&aacute; f&iacute;sicamente (custodia) y sus mantenimientos programados. Toda falla, recepci&oacute;n, recogida o preventivo se convierte en una <b>actividad</b> que cae al tablero de mantenimientos y avanza por un <b>flujo de proceso</b> con sus formularios; al cerrarse, el resultado vuelve solo a la hoja de vida.</p>
     <p>Cada pantalla de este manual es una <b>captura real</b> del m&oacute;dulo (el HTML de la aplicaci&oacute;n congelado, con sus estilos), no un dibujo. Los n&uacute;meros rojos <span class="m">1</span> se&ntilde;alan los controles que se usan en cada paso; pase el cursor por la leyenda para resaltarlos y haga clic en una pantalla para verla en grande. Los datos son de demostraci&oacute;n y los nombres de personas son ficticios.</p>
     <div class="stats">
-      <div class="stat"><b>24</b><span>casos de uso corridos en la aplicaci&oacute;n</span></div>
-      <div class="stat ok"><b>23</b><span>PASAN (corrida 3, 07 dic 2026)</span></div>
+      <div class="stat"><b>28</b><span>casos de uso corridos en la aplicaci&oacute;n</span></div>
+      <div class="stat ok"><b>27</b><span>PASAN (corridas 3 y 5, dic 2026)</span></div>
       <div class="stat warn"><b>1</b><span>PARCIAL: CU-14, doble decisi&oacute;n en compuertas (n&uacute;cleo)</span></div>
       <div class="stat bad"><b>0</b><span>FALLAN</span></div>
     </div>
@@ -133,6 +140,7 @@
       <li data-n="3"><b>Concepto de recogida</b>: la tarea aparte &laquo;Recoger equipo&raquo; con su acta obligatoria.</li>
     </ul>
   </figure>
+  <div class="note blue">&iquest;Es la primera vez? El <a href="#cu-25">CU-25</a> deja la programaci&oacute;n lista con un clic (<span class="k">Instalar flujo de taller</span>) y explica el aviso de c&oacute;digos que faltan.</div>
   <div class="note blue">Los conceptos, sus flujos y formularios se crean con las herramientas que ya existen (Conceptos, dise&ntilde;ador de flujos, dise&ntilde;ador de formularios). El m&oacute;dulo solo los elige aqu&iacute;; no se programa nada.</div>
   <figure class="cap" data-cap="s33-config-grilla">
     <ul class="leg">
@@ -186,7 +194,7 @@
     <div class="cu-head"><span class="cu-id">CU-02</span><div><h3>Registrar un equipo propio con el asistente</h3>
       <div class="cu-meta"><span class="pill gray">Administrador</span><span class="pill blue">Equipo propio</span><span class="pill ok">PASA</span></div></div></div>
     <div class="cu-goal"><b>Resultado:</b> queda con c&oacute;digo EQ-NNNN, estado Operativo y sale en la grilla como &laquo;Propio&raquo;.</div>
-    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h8/6">H8 &middot; paso 6</a></div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h8/6">H8 &middot; paso 6</a> <a href="simulador.html#h9/3">H9 &middot; paso 3</a></div>
     <ol class="steps">
       <li><p>Pulse <span class="k">Nuevo equipo</span>. En el primer paso elija <span class="m">1</span> <b>Equipo de la propia empresa</b> y <span class="m">4</span> <span class="k">Continuar</span>.</p>
         <figure class="cap" data-cap="s04-asistente-cliente" data-marks="1,4">
@@ -495,26 +503,121 @@
 </section>
 
 <section class="block" id="seccion-e">
-  <h2>E. Programaci&oacute;n</h2>
-  <p class="lead">Los preventivos se generan solos en su fecha, con el mismo flujo y tablero.</p>
+  <h2>E. Programaci&oacute;n de preventivos</h2>
+  <p class="lead">Una <b>programaci&oacute;n</b> es un recordatorio que trabaja solo: usted dice <i>qu&eacute; equipo</i>, <i>cada cu&aacute;nto</i> y <i>qui&eacute;n lo atiende</i>, y el sistema crea la actividad en el tablero cuando llega la fecha. Si nunca ha programado un mantenimiento, empiece por <a href="#prog-cero">Programaciones desde cero</a>; si algo cambi&oacute; en el camino (vacaciones, equipo en el taller, contrato cancelado), vaya a <a href="#prog-faq">Preguntas y novedades</a>.</p>
+
+  <div class="card" id="prog-cero">
+    <h3>Programaciones desde cero</h3>
+    <p>Piense en el cambio de aceite de un carro: el taller pega un adhesivo que dice &laquo;pr&oacute;ximo cambio: 10 de marzo&raquo;. Una programaci&oacute;n es ese adhesivo, pero el sistema lo lee por usted. Cuando se acerca la fecha crea la actividad en el tablero <b>MANTENIMIENTOS</b>, con su flujo y su responsable, sin que nadie tenga que acordarse.</p>
+    <div class="flowline"><span>Usted programa una sola vez</span><i>&rarr;</i><span>Llega la fecha (menos la anticipaci&oacute;n)</span><i>&rarr;</i><span>Nace la actividad en el tablero</span><i>&rarr;</i><span>El t&eacute;cnico la atiende con su flujo</span><i>&rarr;</i><span>Al cerrar, queda en la hoja de vida</span></div>
+    <p style="margin-top:10px">&iquest;Lo quiere ver completo? La simulaci&oacute;n <a href="simulador.html#h9/1">H9</a> arranca en una empresa sin nada: instala el flujo de taller, registra un compresor, le programa un preventivo cada 3 meses, lanza la primera actividad y la sigue hasta que le llega al t&eacute;cnico y aparece en el planeador.</p>
+  </div>
+
+  <div class="grid2" style="margin-top:14px">
+    <div class="card"><h3>1. Tipo: preventivo, inspecci&oacute;n, calibraci&oacute;n o correctivo</h3><p>Dice qu&eacute; clase de trabajo es. <b>Preventivo</b>: se hace antes de que el equipo falle (limpiar, lubricar, cambiar filtros, revisar). <b>Inspecci&oacute;n</b>: mirar y medir sin intervenir. <b>Calibraci&oacute;n</b>: ajustar un instrumento a su medida. <b>Correctivo</b>: arreglar algo que ya fall&oacute;; casi nunca se programa, porque nace de <a href="#cu-11">Reportar falla</a> o de <a href="#cu-08">Recibir equipo</a>. El tipo queda en el historial y en los indicadores.</p></div>
+    <div class="card"><h3>2. Repetici&oacute;n: una vez o recurrente</h3><p><b>Una vez</b>: una sola fecha, por ejemplo una revisi&oacute;n antes de una auditor&iacute;a. Cuando crea su actividad se apaga sola y queda como &laquo;Ya generada&raquo;. <b>Recurrente</b>: se repite cada cierto n&uacute;mero de d&iacute;as, semanas o meses, sin fin, hasta que usted la pause o la elimine.</p></div>
+    <div class="card"><h3>3. Primera fecha y pr&oacute;xima fecha</h3><p>La <b>primera fecha</b> es el d&iacute;a del primer mantenimiento. Despu&eacute;s el sistema calcula la <b>pr&oacute;xima</b> sumando la frecuencia a la fecha anterior (no al d&iacute;a en que el t&eacute;cnico cerr&oacute; la tarea), as&iacute; el calendario no se corre. Consejo: si la frecuencia es en meses, use un d&iacute;a entre el 1 y el 28. Un 31 cae en el &uacute;ltimo d&iacute;a de los meses cortos y desde ah&iacute; sigue ese d&iacute;a (31 ene &rarr; 28 feb &rarr; 28 mar).</p></div>
+    <div class="card"><h3>4. Crear la actividad N d&iacute;as antes</h3><p>Es la <b>anticipaci&oacute;n</b>: la actividad nace unos d&iacute;as antes del mantenimiento para que el coordinador alcance a asignarla y el t&eacute;cnico a preparar repuestos, permisos o transporte. Con <b>0</b> nace el mismo d&iacute;a. Para trabajos sencillos bastan 0 a 2 d&iacute;as; si hay que pedir repuestos o coordinar con el cliente, 3 a 7. El m&aacute;ximo es 365.</p></div>
+  </div>
+
+  <div class="card" style="margin-top:14px"><h3>5. Responsable: &iquest;a nombre de qui&eacute;n nace la actividad?</h3>
+    <table class="mx" style="margin-top:8px">
+      <thead><tr><th>Opci&oacute;n</th><th>Qu&eacute; hace</th><th>Cu&aacute;ndo usarla</th></tr></thead>
+      <tbody>
+        <tr><td><b>El coordinador asigna en el tablero</b></td><td>La actividad nace sin t&eacute;cnico, en el paso &laquo;Asignar t&eacute;cnico&raquo;.</td><td>Cuando qui&eacute;n va depende de la carga de la semana; por ejemplo, contratos con varios equipos.</td></tr>
+        <tr><td><b>T&eacute;cnico fijo</b></td><td>Nace a nombre de la persona elegida.</td><td>Cuando siempre la atiende el mismo especialista. Si sale a vacaciones, edite la programaci&oacute;n (<a href="#cu-27">CU-27</a>).</td></tr>
+        <tr><td><b>Responsable de cada equipo</b></td><td>Nace a nombre del responsable que tiene cada equipo en su ficha.</td><td>Al programar varios equipos que tienen responsables distintos.</td></tr>
+      </tbody>
+    </table>
+    <div class="note" style="margin-top:10px"><b>Ojo con el primer paso del flujo.</b> Si el primer paso exige un cargo (en el flujo de taller, &laquo;Asignar t&eacute;cnico&raquo; es del <b>coordinador</b>) y el t&eacute;cnico elegido no lo ocupa, la actividad no se pierde: nace para el coordinador con el t&eacute;cnico <b>sugerido</b>, escrito en la descripci&oacute;n y ya elegido en el formulario de asignaci&oacute;n. El coordinador solo confirma y cierra su paso, y el trabajo le llega al t&eacute;cnico (<a href="#cu-19">CU-19</a>, pasos 4 y 5).</div>
+  </div>
+
+  <div class="card" style="margin-top:14px"><h3>6. Los estados de una programaci&oacute;n</h3>
+    <ul>
+      <li><b>Activa</b> (interruptor encendido): crear&aacute; la actividad en su fecha.</li>
+      <li><b>Pausada</b> (interruptor apagado): no crea nada hasta que la encienda; conserva su pr&oacute;xima fecha y no sale en el planeador. Editarla no la reactiva.</li>
+      <li><b>Ya generada</b>: una programaci&oacute;n &laquo;Una vez&raquo; que ya cre&oacute; su actividad.</li>
+      <li><b>Vencida</b>: la fecha pas&oacute; y la actividad no se pudo crear (casi siempre porque falta el concepto). Sale en rojo en el planeador; se atiende con el <a href="#cu-28">CU-28</a>.</li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-top:14px"><h3>Ejemplo: limpieza de paneles cada 3 meses, 3 d&iacute;as antes</h3>
+    <p>Primera fecha 10 dic 2026, recurrente cada 3 meses, crear la actividad 3 d&iacute;as antes, t&eacute;cnico fijo.</p>
+    <table class="mx" style="margin-top:8px">
+      <thead><tr><th>Mantenimiento</th><th>La actividad nace</th><th>Qu&eacute; hace el sistema ese d&iacute;a</th></tr></thead>
+      <tbody>
+        <tr><td>10 dic 2026</td><td>07 dic 2026</td><td>Crea la actividad en el tablero para el t&eacute;cnico (o para el coordinador con el t&eacute;cnico sugerido, si el primer paso es suyo) y mueve la pr&oacute;xima fecha al 10 mar 2027.</td></tr>
+        <tr><td>10 mar 2027</td><td>07 mar 2027</td><td>Igual; la pr&oacute;xima pasa al 10 jun 2027.</td></tr>
+        <tr><td>10 jun 2027</td><td>07 jun 2027</td><td>Igual; la pr&oacute;xima pasa al 10 sep 2027.</td></tr>
+        <tr><td>10 sep 2027</td><td>07 sep 2027</td><td>Y as&iacute; cada trimestre, hasta que la pause o la elimine.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note blue"><b>C&oacute;mo trabaja el sistema por dentro.</b> Revisa las programaciones cada 5 minutos, todo el d&iacute;a; no hay que dejar nada abierto. Nunca crea dos actividades para la misma fecha de una misma programaci&oacute;n. Si estuvo detenido y se pasaron varias fechas, crea <b>una sola</b> actividad (la de la fecha m&aacute;s reciente), no una avalancha de atrasadas. Si programa varios equipos juntos, cada equipo queda con su propia programaci&oacute;n, que se pausa o edita por separado.</div>
+
+  <div class="card" style="margin-top:14px"><h3>Antes de programar: lista de chequeo</h3>
+    <ul>
+      <li>El <b>concepto de mantenimientos</b> est&aacute; elegido en Configuraci&oacute;n &gt; Programaci&oacute;n (<a href="#cu-25">CU-25</a>). Sin &eacute;l la programaci&oacute;n se guarda, pero no crea nada.</li>
+      <li>El aviso de <b>c&oacute;digos</b> est&aacute; en verde (<a href="#cu-25">CU-25</a>, paso 3).</li>
+      <li>El equipo est&aacute; registrado (<a href="#cu-02">CU-02</a>, <a href="#cu-03">CU-03</a>) y, si va a usar &laquo;Responsable de cada equipo&raquo;, tiene responsable en su ficha.</li>
+      <li>Los t&eacute;cnicos tienen usuario en el sistema.</li>
+    </ul>
+  </div>
+
+  <p style="margin-top:18px">La ventana <span class="k">Programar mantenimiento</span> con <b>Una vez</b> elegida: una sola fecha, sin frecuencia.</p>
+  <figure class="cap" data-cap="p11-programar-una-vez">
+    <ul class="leg"><li data-n="1"><b>Una vez</b>: una sola fecha (con <b>Recurrente</b> aparece &laquo;Cada&raquo; con n&uacute;mero y unidad).</li><li data-n="4">Tipo de trabajo.</li><li data-n="2">Fecha del mantenimiento.</li><li data-n="3">Cu&aacute;ntos d&iacute;as antes nace la actividad (0 = el mismo d&iacute;a).</li><li data-n="5">Aviso: falta el concepto. Se puede guardar, pero no se crear&aacute; nada hasta configurarlo (<a href="#cu-28">CU-28</a>).</li><li data-n="6">Responsable (las tres opciones de la tabla).</li><li data-n="7">Guardar programaci&oacute;n.</li></ul>
+  </figure>
+
+  <article class="cu" id="cu-25" data-equipo="propio cliente">
+    <div class="cu-head"><span class="cu-id">CU-25</span><div><h3>Dejar lista la programaci&oacute;n (primera vez)</h3>
+      <div class="cu-meta"><span class="pill gray">Administrador</span><span class="pill blue">Propio</span><span class="pill violet">Cliente</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> el concepto de mantenimientos queda elegido y el aviso de c&oacute;digos en verde; ya se puede programar.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h9/1">H9 &middot; paso 1</a></div>
+    <ol class="steps">
+      <li><p>Abra <span class="k">Configuraci&oacute;n</span> &gt; <b>Programaci&oacute;n</b>. En una empresa que empieza, el concepto dice &laquo;sin elegir&raquo; y aparece la tarjeta <b>Flujo de taller listo para usar</b>.</p>
+        <figure class="cap" data-cap="p01-cfg-vacia">
+          <ul class="leg"><li data-n="1">Secci&oacute;n Programaci&oacute;n de la configuraci&oacute;n.</li><li data-n="2">Tarjeta del flujo de taller: qu&eacute; instala.</li><li data-n="3">Instalar flujo de taller.</li><li data-n="4">Concepto sin elegir: las programaciones no crear&iacute;an actividades.</li><li data-n="5">El recorrido lo confirma: Sin configurar, Sin tablero.</li></ul>
+        </figure></li>
+      <li><p>Pulse <span class="k">Instalar flujo de taller</span>. En un paso crea el tablero <b>MANTENIMIENTOS</b>, los flujos <code>FLW-MTTO</code> (reparaci&oacute;n) y <code>FLW-RECOG</code> (recogida), los cinco formularios, el cargo <b>COORDINADOR DE MANTENIMIENTO</b> y, si no hay tipos de equipo, la plantilla de 13 tipos. Adem&aacute;s deja elegidos los dos conceptos.</p>
+        <figure class="cap" data-cap="p02-cfg-instalado">
+          <ul class="leg"><li data-n="1">Concepto de mantenimientos elegido.</li><li data-n="2">El recorrido completo: llega la fecha &rarr; flujo &rarr; tablero &rarr; coordinador.</li><li data-n="3">C&oacute;digos completos (en verde).</li><li data-n="4">Los 13 tipos de equipo de la plantilla.</li></ul>
+        </figure>
+        <div class="note blue">Si su empresa ya tiene un flujo de mantenimiento propio, no instale el kit: elija su concepto en la lista (1) y revise el aviso de c&oacute;digos. Si ya existen piezas con los mismos c&oacute;digos, el instalador no toca nada y dice cu&aacute;les.</div></li>
+      <li><p>Revise el <b>aviso de c&oacute;digos</b>. Al cerrar una actividad, el m&oacute;dulo copia a la hoja de vida lo escrito en ciertos campos de los formularios (trabajo, horas, costo, t&eacute;cnico, estado) y los reconoce por su <b>c&oacute;digo</b>. Si alguien renombra o borra uno de esos campos, el aviso se pone amarillo y dice cu&aacute;l falta y en qu&eacute; formulario.</p>
+        <figure class="cap" data-cap="p03-cfg-codigos-faltan">
+          <ul class="leg"><li data-n="1">Cu&aacute;ntos c&oacute;digos faltan y qu&eacute; se perder&iacute;a.</li><li data-n="2">El c&oacute;digo (<code>mt_horas</code>), el dato y d&oacute;nde debe estar.</li></ul>
+        </figure>
+        <p>Para corregirlo, abra el formulario en el dise&ntilde;ador de formularios y devu&eacute;lvale el c&oacute;digo al campo (o agregue un campo con ese c&oacute;digo). El aviso vuelve a verde.</p></li>
+    </ol>
+  </article>
 
   <article class="cu" id="cu-19" data-equipo="propio">
     <div class="cu-head"><span class="cu-id">CU-19</span><div><h3>Preventivo recurrente de un equipo propio al responsable del equipo</h3>
       <div class="cu-meta"><span class="pill gray">Administrador</span><span class="pill blue">Equipo propio</span><span class="pill ok">PASA</span></div></div></div>
     <div class="cu-goal"><b>Resultado:</b> la programaci&oacute;n genera la actividad en su fecha con el flujo y el formulario.</div>
-    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h5/1">H5 &middot; paso 1</a></div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h5/1">H5 &middot; paso 1</a> <a href="simulador.html#h9/8">H9 &middot; paso 8</a></div>
     <ol class="steps">
       <li><p>En la pesta&ntilde;a <b>Programaci&oacute;n</b> de la hoja de vida pulse <span class="k">Programar mantenimiento</span>.</p>
         <figure class="cap" data-cap="s11-ficha-programacion">
-          <ul class="leg"><li data-n="1">Qu&eacute; pasa cuando llega la fecha: concepto &rarr; flujo &rarr; tablero &rarr; encargado.</li><li data-n="2">Programar mantenimiento.</li><li data-n="3">Programaci&oacute;n activa con su pr&oacute;xima fecha.</li><li data-n="4">Acciones de la programaci&oacute;n.</li><li data-n="5">Actividades en el tablero.</li></ul>
+          <ul class="leg"><li data-n="1">Qu&eacute; pasa cuando llega la fecha: concepto &rarr; flujo &rarr; tablero &rarr; encargado.</li><li data-n="2">Programar mantenimiento.</li><li data-n="3">Programaci&oacute;n activa con su pr&oacute;xima fecha.</li><li data-n="4">Acciones de la programaci&oacute;n (<a href="#cu-27">CU-27</a>).</li><li data-n="5">Actividades en el tablero.</li></ul>
         </figure></li>
-      <li><p>Elija <b>Recurrente</b>, cada cu&aacute;nto (n&uacute;mero y unidad), la primera fecha y el responsable (el del equipo, alguien fijo o el coordinador). <span class="k">Guardar programaci&oacute;n</span>.</p>
+      <li><p>Elija <b>Recurrente</b>, cada cu&aacute;nto (n&uacute;mero y unidad), la primera fecha, cu&aacute;ntos d&iacute;as antes debe nacer la actividad y el responsable (el del equipo, alguien fijo o el coordinador). <span class="k">Guardar programaci&oacute;n</span>.</p>
         <figure class="cap" data-cap="s20-programar">
           <ul class="leg"><li data-n="1">Equipos programados.</li><li data-n="2">Una vez o Recurrente.</li><li data-n="3">Cada cu&aacute;nto.</li><li data-n="6">Unidad: d&iacute;as, semanas o meses.</li><li data-n="4">Primera fecha.</li><li data-n="5">Qu&eacute; se lanza y d&oacute;nde cae; debajo, el responsable.</li><li data-n="7">Guardar programaci&oacute;n.</li></ul>
         </figure></li>
       <li><p>Antes de guardar, revise las pr&oacute;ximas fechas que se generar&aacute;n.</p>
         <figure class="cap" data-cap="s20b-programar-fechas">
           <ul class="leg"><li data-n="1">Pr&oacute;ximas fechas que se generar&aacute;n.</li><li data-n="2">Unidad de la recurrencia.</li><li data-n="3">Guardar programaci&oacute;n.</li></ul>
+        </figure></li>
+      <li><p><b>Si el responsable no tiene el cargo del primer paso</b> (con el flujo de taller, el responsable del equipo casi nunca es coordinador): la actividad nace en &laquo;Asignar t&eacute;cnico&raquo; para el coordinador. En <b>Formularios</b> abre la asignaci&oacute;n: el t&eacute;cnico ya viene elegido. Ajusta la prioridad, escribe las instrucciones y pulsa <span class="k">Enviar</span>.</p>
+        <figure class="cap" data-cap="n12-asignacion-sugerida">
+          <ul class="leg"><li data-n="1">T&eacute;cnico sugerido por la programaci&oacute;n, ya elegido.</li><li data-n="2">Prioridad.</li><li data-n="3">Instrucciones para el t&eacute;cnico.</li><li data-n="4">Enviar.</li></ul>
+        </figure></li>
+      <li><p>En el men&uacute; del paso <b>Asignar t&eacute;cnico</b> pulse <span class="k">Cerrar actividad</span>. El siguiente paso (Diagnosticar) queda a nombre del t&eacute;cnico y la tarjeta pasa a &laquo;En ejecuci&oacute;n&raquo;.</p>
+        <figure class="cap" data-cap="n17-paso-tecnico">
+          <ul class="leg"><li data-n="1">Asignar t&eacute;cnico, cerrado.</li><li data-n="2">Diagnosticar, a nombre del t&eacute;cnico.</li><li data-n="3">La tarjeta pas&oacute; a En ejecuci&oacute;n.</li></ul>
         </figure></li>
     </ol>
   </article>
@@ -529,23 +632,118 @@
         <figure class="cap" data-cap="s20a-programar-buscar">
           <ul class="leg"><li data-n="1">Agregar equipo (c&oacute;digo, nombre, cliente).</li><li data-n="2">Resultado a agregar.</li></ul>
         </figure></li>
-      <li><p>Deje el responsable en &laquo;El coordinador asigna en el tablero&raquo; y guarde. En cada fecha nace una actividad por equipo en Asignar t&eacute;cnico.</p>
+      <li><p>Deje el responsable en &laquo;El coordinador asigna en el tablero&raquo; y guarde. En cada fecha nace una actividad por equipo en Asignar t&eacute;cnico. Cada equipo queda con su propia programaci&oacute;n: si despu&eacute;s uno sale del contrato, se pausa o elimina solo ese (<a href="#cu-27">CU-27</a>).</p>
         <figure class="cap" data-cap="s20-programar" data-marks="1,5,7"><ul class="leg"><li data-n="1">Varios equipos en una sola programaci&oacute;n.</li><li data-n="5">Recorrido y responsable.</li><li data-n="7">Guardar.</li></ul></figure></li>
     </ol>
   </article>
 
   <article class="cu" id="cu-21" data-equipo="propio cliente">
-    <div class="cu-head"><span class="cu-id">CU-21</span><div><h3>&laquo;Generar ahora&raquo; una programaci&oacute;n</h3>
+    <div class="cu-head"><span class="cu-id">CU-21</span><div><h3>&laquo;Lanzar ahora&raquo; una programaci&oacute;n</h3>
       <div class="cu-meta"><span class="pill gray">Coordinador</span><span class="pill blue">Propio</span><span class="pill violet">Cliente</span><span class="pill ok">PASA</span></div></div></div>
     <div class="cu-goal"><b>Resultado:</b> la pesta&ntilde;a Programaci&oacute;n muestra la tarea, su columna, estado y encargado.</div>
     <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h5/4">H5 &middot; paso 4</a> <a href="simulador.html#h6/5">H6 &middot; paso 5</a></div>
     <ol class="steps">
-      <li><p>En la programaci&oacute;n use <span class="m">4</span> para generar la actividad de inmediato (la pr&oacute;xima fecha avanza).</p>
-        <figure class="cap" data-cap="s11-ficha-programacion" data-marks="3,4,5"><ul class="leg"><li data-n="3">Programaci&oacute;n.</li><li data-n="4">Generar ahora.</li><li data-n="5">La actividad aparece aqu&iacute;.</li></ul></figure></li>
+      <li><p>En la programaci&oacute;n use <span class="m">4</span> (<b>Lanzar ahora</b>, el bot&oacute;n &#9654;) para crear la actividad de inmediato; la pr&oacute;xima fecha avanza un periodo. Sirve para adelantar un mantenimiento o para comprobar que la programaci&oacute;n qued&oacute; bien. P&uacute;lselo una sola vez: la segunda vez crea la actividad del periodo siguiente (ver <a href="#prog-faq">Preguntas y novedades</a>).</p>
+        <figure class="cap" data-cap="s11-ficha-programacion" data-marks="3,4,5"><ul class="leg"><li data-n="3">Programaci&oacute;n.</li><li data-n="4">Lanzar ahora.</li><li data-n="5">La actividad aparece aqu&iacute;.</li></ul></figure></li>
       <li><p>La actividad queda en el tablero y en la hoja de vida con su paso actual; el enlace abre la tarea con su flujo (<a href="#cu-12">CU-12</a>).</p>
         <figure class="cap" data-cap="s11b-ficha-actividades" data-marks="1,2"><ul class="leg"><li data-n="1">Abrir la tarea.</li><li data-n="2">Paso actual.</li></ul></figure></li>
     </ol>
   </article>
+
+  <article class="cu" id="cu-26" data-equipo="propio cliente">
+    <div class="cu-head"><span class="cu-id">CU-26</span><div><h3>Ver el plan del mes en el planeador</h3>
+      <div class="cu-meta"><span class="pill gray">Coordinador</span><span class="pill blue">Propio</span><span class="pill violet">Cliente</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> en una sola vista, qu&eacute; mantenimientos vienen, cu&aacute;les est&aacute;n en curso o cerrados y cu&aacute;les se vencieron.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h10/2">H10 &middot; paso 2</a> <a href="simulador.html#h11/6">H11 &middot; paso 6</a></div>
+    <ol class="steps">
+      <li><p>En la grilla de equipos pulse <span class="k">Planeador</span>. Es un mes calendario de lunes a domingo con las fechas de todos los equipos.</p>
+        <figure class="cap" data-cap="p18-planeador-mes">
+          <ul class="leg"><li data-n="1">Mes anterior, mes siguiente y volver a hoy.</li><li data-n="2">Colores por estado, con cu&aacute;ntos hay; clic en uno para mostrarlo u ocultarlo.</li><li data-n="3">Fecha programada (azul): la actividad a&uacute;n no existe; nacer&aacute; en su fecha.</li><li data-n="4">En curso (naranja): la actividad ya est&aacute; en el tablero.</li></ul>
+        </figure>
+        <div class="note blue"><b>Azul</b> Programado: fecha futura de una programaci&oacute;n activa. <b>Rojo</b> Vencido: fecha pasada sin actividad (<a href="#cu-28">CU-28</a>). <b>Naranja</b> En curso. <b>Verde</b> Cerrado. Las programaciones pausadas no aparecen.</div></li>
+      <li><p>Debajo del calendario est&aacute; la agenda del mes en tabla. Un clic en cualquier fecha (o fila) abre la hoja de vida del equipo.</p>
+        <figure class="cap" data-cap="p19-planeador-agenda">
+          <ul class="leg"><li data-n="1">Fecha, equipo, cliente, mantenimiento, tipo, estado y actividad.</li><li data-n="2">Una fila programada: a&uacute;n sin n&uacute;mero de actividad.</li></ul>
+        </figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-27" data-equipo="propio cliente">
+    <div class="cu-head"><span class="cu-id">CU-27</span><div><h3>Pausar, reactivar, editar o eliminar una programaci&oacute;n</h3>
+      <div class="cu-meta"><span class="pill gray">Coordinador</span><span class="pill blue">Propio</span><span class="pill violet">Cliente</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> la programaci&oacute;n cambia sin perder lo ya hecho: las actividades creadas siguen en el tablero y en la hoja de vida.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h11/1">H11 &middot; paso 1</a></div>
+    <ol class="steps">
+      <li><p>En la hoja de vida, pesta&ntilde;a <b>Programaci&oacute;n</b>, cada programaci&oacute;n dice a qui&eacute;n le llega, cu&aacute;ndo nace la actividad y su pr&oacute;xima fecha, con cuatro acciones a la derecha.</p>
+        <figure class="cap" data-cap="p20-ficha-prog-acciones">
+          <ul class="leg"><li data-n="1">Responsable (aqu&iacute;, un t&eacute;cnico fijo).</li><li data-n="2">Cu&aacute;ndo nace la pr&oacute;xima actividad.</li><li data-n="3">Pr&oacute;xima fecha y cu&aacute;nto falta.</li><li data-n="4">Interruptor: activa o pausada.</li><li data-n="5">Lanzar ahora (<a href="#cu-21">CU-21</a>).</li><li data-n="6">Editar.</li><li data-n="7">Eliminar.</li></ul>
+        </figure></li>
+      <li><p><b>Editar</b> abre la misma ventana con los datos actuales. Cambie lo que necesite (responsable, frecuencia, fechas), revise las pr&oacute;ximas fechas y guarde.</p>
+        <figure class="cap" data-cap="p21-editar-programacion">
+          <ul class="leg"><li data-n="1">Editar programaci&oacute;n.</li><li data-n="2">Responsable.</li><li data-n="3">T&eacute;cnico (cuando el responsable es un t&eacute;cnico fijo).</li><li data-n="4">Pr&oacute;ximas fechas recalculadas.</li><li data-n="5">Guardar.</li></ul>
+        </figure>
+        <div class="note">Editar no cambia si la programaci&oacute;n est&aacute; activa o pausada: una pausada sigue pausada. &Uacute;nica excepci&oacute;n: a una &laquo;Una vez&raquo; que ya gener&oacute; su actividad, ponerle otra fecha la vuelve a programar. Las actividades que ya exist&iacute;an no cambian: si cambi&oacute; el t&eacute;cnico, reas&iacute;gnelas en el tablero.</div></li>
+      <li><p><b>Pausar</b>: apague el interruptor. La programaci&oacute;n queda &laquo;Pausada&raquo;, sale del planeador y no crea actividades. La actividad que ya hab&iacute;a nacido sigue su curso.</p>
+        <figure class="cap" data-cap="p23-prog-pausada">
+          <ul class="leg"><li data-n="1">Pausada.</li><li data-n="2">Interruptor apagado.</li><li data-n="3">La actividad ya creada sigue activa en el tablero.</li><li data-n="4">El contador de la pesta&ntilde;a cuenta solo las activas.</li></ul>
+        </figure>
+        <p><b>Reactivar</b>: encienda el interruptor. Conserva su pr&oacute;xima fecha; si esa fecha ya pas&oacute;, la actividad nace en la siguiente revisi&oacute;n (m&aacute;ximo 5 minutos).</p>
+        <figure class="cap" data-cap="p26-prog-reactivada"><ul class="leg"><li data-n="1">Interruptor encendido: activa otra vez.</li><li data-n="2">Su pr&oacute;xima fecha se conserv&oacute;.</li></ul></figure></li>
+      <li><p><b>Eliminar</b> (la papelera): el sistema pregunta &laquo;&iquest;Eliminar esta programaci&oacute;n?&raquo; y, con <b>S&iacute;, eliminar</b>, desaparece. Lo ya creado no se borra: si la actividad del periodo ya exist&iacute;a, ci&eacute;rrela o canc&eacute;lela en el tablero.</p>
+        <figure class="cap" data-cap="p25a-prog-confirmar"><ul class="leg"><li data-n="1">La papelera.</li><li data-n="2">La pregunta, con el recordatorio de que pausar es la alternativa.</li><li data-n="3">S&iacute;, eliminar (o No para dejarla).</li></ul></figure>
+        <figure class="cap" data-cap="p25-prog-eliminada">
+          <ul class="leg"><li data-n="1">El equipo ya no tiene programaciones.</li><li data-n="2">La actividad que ya exist&iacute;a sigue en el tablero.</li></ul>
+        </figure>
+        <div class="note">Si no est&aacute; seguro, <b>pause</b> en vez de eliminar: una programaci&oacute;n eliminada no se puede recuperar desde la pantalla.</div></li>
+      <li><p><b>Equipo Fuera de servicio</b>: si el equipo queda Fuera de servicio (en la ficha o por el acta de baja), sus programaciones se detienen solas, sin tocar el interruptor: no crean actividades ni salen en el planeador. La hoja de vida lo avisa. Al volver a Operativo, siguen con su pr&oacute;xima fecha.</p>
+        <figure class="cap" data-cap="p27-ficha-fuera-servicio"><ul class="leg"><li data-n="1">Estado del equipo: detenido (Fuera de servicio).</li><li data-n="2">Aviso: las programaciones no generan mientras siga as&iacute;.</li></ul></figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-28" data-equipo="propio cliente">
+    <div class="cu-head"><span class="cu-id">CU-28</span><div><h3>Atender un preventivo vencido o con error</h3>
+      <div class="cu-meta"><span class="pill gray">Coordinador</span><span class="pill gray">Administrador</span><span class="pill blue">Propio</span><span class="pill violet">Cliente</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> la actividad atrasada se crea y la programaci&oacute;n sigue su calendario.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h10/1">H10 &middot; paso 1</a></div>
+    <ol class="steps">
+      <li><p>El problema se puede ver desde antes: si falta el concepto, la hoja de vida y la ventana de programar lo avisan en amarillo. Se puede guardar igual, pero no nacer&aacute; nada.</p>
+        <figure class="cap" data-cap="p10-ficha-sin-concepto">
+          <ul class="leg"><li data-n="1">Aviso: falta elegir el concepto de mantenimientos.</li><li data-n="2">El recorrido dice Sin configurar y Sin tablero.</li><li data-n="3">Programar mantenimiento.</li></ul>
+        </figure></li>
+      <li><p>Si la fecha pasa sin que nazca la actividad, el planeador la pinta en <b>rojo</b>.</p>
+        <figure class="cap" data-cap="p12-planeador-vencido">
+          <ul class="leg"><li data-n="1">Contador de vencidos.</li><li data-n="2">La fecha vencida.</li><li data-n="3">Navegaci&oacute;n del mes.</li></ul>
+        </figure></li>
+      <li><p>Clic en la fecha para abrir la hoja de vida. La programaci&oacute;n dice &laquo;vencida hace N d&raquo;. Pulse <b>Lanzar ahora</b>: si algo falta, el motivo queda escrito en rojo debajo de la programaci&oacute;n.</p>
+        <figure class="cap" data-cap="p13-ficha-prog-error">
+          <ul class="leg"><li data-n="1">El motivo: falta configurar el concepto.</li><li data-n="2">Vencida hace 3 d&iacute;as.</li><li data-n="3">Lanzar ahora.</li><li data-n="4">El mismo mensaje arriba, en la ficha.</li></ul>
+        </figure></li>
+      <li><p>Corrija la causa. Aqu&iacute; el administrador vuelve a elegir el concepto en <span class="k">Configuraci&oacute;n</span> &gt; <b>Programaci&oacute;n</b>.</p>
+        <div class="grid2">
+          <figure class="cap" data-cap="p14-cfg-sin-concepto"><figcaption>Antes: concepto sin elegir.</figcaption></figure>
+          <figure class="cap" data-cap="p15-cfg-concepto-ok"><figcaption>Despu&eacute;s: concepto elegido y c&oacute;digos completos.</figcaption></figure>
+        </div></li>
+      <li><p>Vuelva a la hoja de vida y pulse <b>Lanzar ahora</b>. La actividad nace con la fecha que se hab&iacute;a vencido. Una programaci&oacute;n &laquo;Una vez&raquo; queda &laquo;Ya generada&raquo; y se apaga sola; una recurrente avanza a su pr&oacute;xima fecha.</p>
+        <figure class="cap" data-cap="p16-ficha-prog-generada">
+          <ul class="leg"><li data-n="1">Ya generada.</li><li data-n="2">Se apag&oacute; sola (era &laquo;Una vez&raquo;).</li><li data-n="3">La actividad creada, en su paso Asignar t&eacute;cnico.</li><li data-n="4">El recorrido ya est&aacute; completo.</li></ul>
+        </figure>
+        <figure class="cap" data-cap="p17-planeador-encurso"><ul class="leg"><li data-n="1">En el planeador la fecha pasa de rojo a naranja (en curso).</li><li data-n="2">Ya no hay vencidos.</li></ul></figure></li>
+    </ol>
+  </article>
+
+  <div class="card" id="prog-faq" style="margin-top:18px"><h3>Preguntas y novedades de las programaciones</h3>
+    <p>Lo que pasa en la vida real, con lo que hay que hacer. Las novedades m&aacute;s comunes est&aacute;n simuladas paso a paso en <a href="simulador.html#h11/1">H11</a>.</p>
+    <details class="faq"><summary>Lleg&oacute; la fecha y nadie atendi&oacute; la actividad. &iquest;El sistema espera?</summary><p>No. La actividad naci&oacute; en su fecha y queda en el tablero, en la columna inicial, hasta que alguien la mueva; la programaci&oacute;n ya avanz&oacute; a su pr&oacute;xima fecha. Lo atrasado se ve en el tablero y en el planeador en naranja (en curso). La programaci&oacute;n no crea otra por la misma fecha.</p></details>
+    <details class="faq"><summary>Puls&eacute; &laquo;Lanzar ahora&raquo; dos veces.</summary><p>La segunda vez se cre&oacute; la actividad del periodo siguiente y la pr&oacute;xima fecha avanz&oacute; dos periodos. Cancele en el tablero la actividad que sobra y edite la programaci&oacute;n para devolver la pr&oacute;xima fecha; el sistema no vuelve a crear la que ya existe para esa fecha.</p></details>
+    <details class="faq"><summary>Program&eacute; con t&eacute;cnico fijo y la actividad le lleg&oacute; al coordinador.</summary><p>Es lo esperado cuando el primer paso del flujo es de un cargo que ese t&eacute;cnico no ocupa (en el flujo de taller, &laquo;Asignar t&eacute;cnico&raquo; es del coordinador). La actividad trae al t&eacute;cnico sugerido en la descripci&oacute;n y ya elegido en el formulario de asignaci&oacute;n: el coordinador confirma y cierra su paso (<a href="#cu-19">CU-19</a>). Si quiere que le llegue directo al t&eacute;cnico, dele a ese paso un cargo que el t&eacute;cnico ocupe, o qu&iacute;tele el cargo, en el dise&ntilde;ador del flujo.</p></details>
+    <details class="faq"><summary>El t&eacute;cnico fijo sale a vacaciones o se retira.</summary><p>Edite la programaci&oacute;n: elija otro t&eacute;cnico o p&aacute;sela a &laquo;El coordinador asigna en el tablero&raquo; (<a href="#cu-27">CU-27</a>). Las actividades que ya nacieron no cambian de due&ntilde;o: reas&iacute;gnelas en el tablero.</p></details>
+    <details class="faq"><summary>El equipo entr&oacute; al taller o qued&oacute; fuera de servicio.</summary><p>Si el equipo queda <b>Fuera de servicio</b> (a mano en la ficha o por el acta de baja), sus programaciones se detienen solas: no crean actividades ni salen en el planeador, y la hoja de vida lo avisa. Al volver a Operativo siguen solas. Si el equipo sigue operando pero est&aacute; en el taller por un tiempo, pause la programaci&oacute;n (<a href="#cu-27">CU-27</a>) y react&iacute;vela al volver. Eliminar el equipo (<a href="#cu-22">CU-22</a>) tambi&eacute;n detiene sus programaciones.</p></details>
+    <details class="faq"><summary>El cliente cancel&oacute; el contrato.</summary><p>Cada equipo del contrato tiene su propia programaci&oacute;n: elim&iacute;nela en cada uno (o p&aacute;usela si el contrato puede volver). Despu&eacute;s cancele en el tablero las actividades que ya hubieran nacido.</p></details>
+    <details class="faq"><summary>Me equivoqu&eacute; de fecha o de frecuencia.</summary><p>Ed&iacute;tela: las pr&oacute;ximas fechas se recalculan desde la nueva fecha. Lo ya creado no cambia.</p></details>
+    <details class="faq"><summary>Program&eacute; con una fecha que ya pas&oacute;.</summary><p>Si el concepto est&aacute; configurado, la actividad nace en la siguiente revisi&oacute;n (m&aacute;ximo 5 minutos) con esa fecha. Si no nace, mire el motivo en rojo en la programaci&oacute;n (<a href="#cu-28">CU-28</a>).</p></details>
+    <details class="faq"><summary>No veo una programaci&oacute;n en el planeador.</summary><p>Est&aacute; pausada, el equipo est&aacute; Fuera de servicio, es &laquo;Una vez&raquo; y ya se gener&oacute;, o su fecha cae en otro mes. Revise tambi&eacute;n que el color de su estado no est&eacute; oculto en la leyenda.</p></details>
+    <details class="faq"><summary>&iquest;Qui&eacute;n puede programar?</summary><p>Quien tenga permiso de editar en Mantenimientos. Configurar el concepto y el kit es del administrador.</p></details>
+  </div>
 </section>
 
 <section class="block" id="seccion-f">
@@ -593,40 +791,44 @@
 
 <section class="block" id="matriz">
   <h2>Matriz de resultados</h2>
-  <p class="lead">Los 24 casos se corrieron en la aplicaci&oacute;n con la base de datos de pruebas. Corrida 1 antes de los cierres; corrida 2 tras G1, G2, G4 y E1; corrida 3 tras G3 (custodia, recepci&oacute;n, recogida y entrega). Detalle en <code>docs/mantenimientos/RESULTADOS-CASOS.md</code>.</p>
+  <p class="lead">Los 28 casos se corrieron en la aplicaci&oacute;n con la base de datos de pruebas. Corrida 1 antes de los cierres; corrida 2 tras G1, G2, G4 y E1; corrida 3 tras G3 (custodia, recepci&oacute;n, recogida y entrega); corrida 5 (14 dic 2026; la 4 fue la del simulador) sobre la programaci&oacute;n: primera configuraci&oacute;n, planeador y novedades (CU-21 y CU-25 a CU-28). Un punto (&middot;) = no se volvi&oacute; a correr en esa ronda. Detalle en <code>docs/mantenimientos/RESULTADOS-CASOS.md</code>.</p>
   <table class="mx">
-    <thead><tr><th>CU</th><th>Caso</th><th>Equipo</th><th>Corrida 1</th><th>Corrida 2</th><th>Corrida 3</th></tr></thead>
+    <thead><tr><th>CU</th><th>Caso</th><th>Equipo</th><th>Corrida 1</th><th>Corrida 2</th><th>Corrida 3</th><th>Corrida 5</th></tr></thead>
     <tbody>
-      <tr><td><a href="#cu-01">01</a></td><td>Tipo de equipo con secciones y tabla</td><td>-</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
-      <tr><td><a href="#cu-02">02</a></td><td>Equipo propio con el asistente</td><td>Propio</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
-      <tr><td><a href="#cu-03">03</a></td><td>Equipo de cliente</td><td>Cliente</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
-      <tr><td><a href="#cu-04">04</a></td><td>Ficha t&eacute;cnica y tablas din&aacute;micas</td><td>Ambos</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
-      <tr><td><a href="#cu-05">05</a></td><td>Duplicar</td><td>Propio</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
-      <tr><td><a href="#cu-06">06</a></td><td>Animaci&oacute;n por equipo</td><td>Ambos</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
-      <tr><td><a href="#cu-07">07</a></td><td>Filtros, agrupar, exportar</td><td>Ambos</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
-      <tr><td><a href="#cu-08">08</a></td><td>Recibir equipo registrado</td><td>Cliente</td><td><span class="pill bad">FALLA</span></td><td><span class="pill bad">FALLA</span></td><td><span class="pill ok">PASA</span></td></tr>
-      <tr><td><a href="#cu-09">09</a></td><td>Recibir equipo nuevo</td><td>Cliente</td><td><span class="pill bad">FALLA</span></td><td><span class="pill bad">FALLA</span></td><td><span class="pill ok">PASA</span></td></tr>
-      <tr><td><a href="#cu-10">10</a></td><td>Programar recogida</td><td>Cliente</td><td><span class="pill bad">FALLA</span></td><td><span class="pill bad">FALLA</span></td><td><span class="pill ok">PASA</span></td></tr>
-      <tr><td><a href="#cu-11">11</a></td><td>Reportar falla propia</td><td>Propio</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
-      <tr><td><a href="#cu-12">12</a></td><td>Coordinador asigna t&eacute;cnico</td><td>Ambos</td><td><span class="pill warn">PARCIAL</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
-      <tr><td><a href="#cu-13">13</a></td><td>Diagn&oacute;stico con formulario</td><td>Ambos</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
-      <tr><td><a href="#cu-14">14</a></td><td>Compuerta / aprobaci&oacute;n</td><td>Cliente</td><td><span class="pill warn">PARCIAL</span></td><td><span class="pill warn">PARCIAL</span></td><td><span class="pill warn">PARCIAL</span></td></tr>
-      <tr><td><a href="#cu-15">15</a></td><td>Informe t&eacute;cnico</td><td>Ambos</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
-      <tr><td><a href="#cu-16">16</a></td><td>La reparaci&oacute;n vuelve a la hoja de vida</td><td>Ambos</td><td><span class="pill bad">FALLA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
-      <tr><td><a href="#cu-17">17</a></td><td>Entrega al cliente</td><td>Cliente</td><td><span class="pill warn">PARCIAL</span></td><td><span class="pill warn">PARCIAL</span></td><td><span class="pill ok">PASA</span></td></tr>
-      <tr><td><a href="#cu-18">18</a></td><td>No reparable / baja</td><td>Cliente</td><td><span class="pill warn">PARCIAL</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
-      <tr><td><a href="#cu-19">19</a></td><td>Preventivo recurrente propio</td><td>Propio</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
-      <tr><td><a href="#cu-20">20</a></td><td>Preventivo de varios equipos de un cliente</td><td>Cliente</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
-      <tr><td><a href="#cu-21">21</a></td><td>Generar ahora</td><td>Ambos</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
-      <tr><td><a href="#cu-22">22</a></td><td>Baja (borrado l&oacute;gico)</td><td>Ambos</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
-      <tr><td><a href="#cu-23">23</a></td><td>Hoja de vida desde la tarea / QR</td><td>Ambos</td><td><span class="pill warn">PARCIAL</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
-      <tr><td><a href="#cu-24">24</a></td><td>Celular</td><td>Ambos</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
-    </tbody>
+      <tr><td><a href="#cu-01">01</a></td><td>Tipo de equipo con secciones y tabla</td><td>-</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td>&middot;</td></tr>
+      <tr><td><a href="#cu-02">02</a></td><td>Equipo propio con el asistente</td><td>Propio</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td>&middot;</td></tr>
+      <tr><td><a href="#cu-03">03</a></td><td>Equipo de cliente</td><td>Cliente</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td>&middot;</td></tr>
+      <tr><td><a href="#cu-04">04</a></td><td>Ficha t&eacute;cnica y tablas din&aacute;micas</td><td>Ambos</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td>&middot;</td></tr>
+      <tr><td><a href="#cu-05">05</a></td><td>Duplicar</td><td>Propio</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td>&middot;</td></tr>
+      <tr><td><a href="#cu-06">06</a></td><td>Animaci&oacute;n por equipo</td><td>Ambos</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td>&middot;</td></tr>
+      <tr><td><a href="#cu-07">07</a></td><td>Filtros, agrupar, exportar</td><td>Ambos</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td>&middot;</td></tr>
+      <tr><td><a href="#cu-08">08</a></td><td>Recibir equipo registrado</td><td>Cliente</td><td><span class="pill bad">FALLA</span></td><td><span class="pill bad">FALLA</span></td><td><span class="pill ok">PASA</span></td><td>&middot;</td></tr>
+      <tr><td><a href="#cu-09">09</a></td><td>Recibir equipo nuevo</td><td>Cliente</td><td><span class="pill bad">FALLA</span></td><td><span class="pill bad">FALLA</span></td><td><span class="pill ok">PASA</span></td><td>&middot;</td></tr>
+      <tr><td><a href="#cu-10">10</a></td><td>Programar recogida</td><td>Cliente</td><td><span class="pill bad">FALLA</span></td><td><span class="pill bad">FALLA</span></td><td><span class="pill ok">PASA</span></td><td>&middot;</td></tr>
+      <tr><td><a href="#cu-11">11</a></td><td>Reportar falla propia</td><td>Propio</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td>&middot;</td></tr>
+      <tr><td><a href="#cu-12">12</a></td><td>Coordinador asigna t&eacute;cnico</td><td>Ambos</td><td><span class="pill warn">PARCIAL</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td>&middot;</td></tr>
+      <tr><td><a href="#cu-13">13</a></td><td>Diagn&oacute;stico con formulario</td><td>Ambos</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td>&middot;</td></tr>
+      <tr><td><a href="#cu-14">14</a></td><td>Compuerta / aprobaci&oacute;n</td><td>Cliente</td><td><span class="pill warn">PARCIAL</span></td><td><span class="pill warn">PARCIAL</span></td><td><span class="pill warn">PARCIAL</span></td><td>&middot;</td></tr>
+      <tr><td><a href="#cu-15">15</a></td><td>Informe t&eacute;cnico</td><td>Ambos</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td>&middot;</td></tr>
+      <tr><td><a href="#cu-16">16</a></td><td>La reparaci&oacute;n vuelve a la hoja de vida</td><td>Ambos</td><td><span class="pill bad">FALLA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td>&middot;</td></tr>
+      <tr><td><a href="#cu-17">17</a></td><td>Entrega al cliente</td><td>Cliente</td><td><span class="pill warn">PARCIAL</span></td><td><span class="pill warn">PARCIAL</span></td><td><span class="pill ok">PASA</span></td><td>&middot;</td></tr>
+      <tr><td><a href="#cu-18">18</a></td><td>No reparable / baja</td><td>Cliente</td><td><span class="pill warn">PARCIAL</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td>&middot;</td></tr>
+      <tr><td><a href="#cu-19">19</a></td><td>Preventivo recurrente propio</td><td>Propio</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-20">20</a></td><td>Preventivo de varios equipos de un cliente</td><td>Cliente</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td>&middot;</td></tr>
+      <tr><td><a href="#cu-21">21</a></td><td>Lanzar ahora</td><td>Ambos</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-22">22</a></td><td>Baja (borrado l&oacute;gico)</td><td>Ambos</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td>&middot;</td></tr>
+      <tr><td><a href="#cu-23">23</a></td><td>Hoja de vida desde la tarea / QR</td><td>Ambos</td><td><span class="pill warn">PARCIAL</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td>&middot;</td></tr>
+      <tr><td><a href="#cu-24">24</a></td><td>Celular</td><td>Ambos</td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td><span class="pill ok">PASA</span></td><td>&middot;</td></tr>
+          <tr><td><a href="#cu-25">25</a></td><td>Primera configuraci&oacute;n: kit, concepto y c&oacute;digos</td><td>Ambos</td><td>&middot;</td><td>&middot;</td><td>&middot;</td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-26">26</a></td><td>Planeador del mes</td><td>Ambos</td><td>&middot;</td><td>&middot;</td><td>&middot;</td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-27">27</a></td><td>Pausar, reactivar, editar, eliminar</td><td>Ambos</td><td>&middot;</td><td>&middot;</td><td>&middot;</td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-28">28</a></td><td>Preventivo vencido o con error</td><td>Ambos</td><td>&middot;</td><td>&middot;</td><td>&middot;</td><td><span class="pill ok">PASA</span></td></tr>
+</tbody>
   </table>
-  <p class="foot" style="border:0;margin-top:10px;padding:0">Totales: corrida 1 = 15 PASA / 5 PARCIAL / 4 FALLA &middot; corrida 2 = 19 / 2 / 3 &middot; <b>corrida 3 = 23 / 1 / 0</b>. Menores de n&uacute;cleo vistos (no bloquean): la impresi&oacute;n del acta muestra la fecha en formato ISO (E7).</p>
+  <p class="foot" style="border:0;margin-top:10px;padding:0">Totales: corrida 1 = 15 PASA / 5 PARCIAL / 4 FALLA &middot; corrida 2 = 19 / 2 / 3 &middot; <b>corrida 3 = 23 / 1 / 0</b> &middot; <b>corrida 5 = 6 / 0 / 0</b> (programaci&oacute;n). Menores de n&uacute;cleo vistos (no bloquean): la impresi&oacute;n del acta muestra la fecha en formato ISO (E7).</p>
 </section>
 
-<div class="foot">ECOREX &middot; Sistema de Tareas &middot; M&oacute;dulo Mantenimientos (ADR-0225). Manual generado el 07 dic 2026 a partir de pantallas reales de la aplicaci&oacute;n con datos de demostraci&oacute;n; nombres de personas y empresa anonimizados.</div>
+<div class="foot">ECOREX &middot; Sistema de Tareas &middot; M&oacute;dulo Mantenimientos (ADR-0225). Manual generado el 07 dic 2026 y ampliado el 14 dic 2026 a partir de pantallas reales de la aplicaci&oacute;n con datos de demostraci&oacute;n; nombres de personas y empresa anonimizados.</div>
 </main>
 </div>
 <script src="capturas.js"></script>

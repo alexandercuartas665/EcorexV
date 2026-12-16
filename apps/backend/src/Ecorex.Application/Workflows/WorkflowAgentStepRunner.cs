@@ -203,6 +203,17 @@ public sealed class WorkflowAgentStepRunner : IWorkflowAgentStepRunner
             return WorkflowAgentStepOutcome.NoAgent;
         }
 
+        // ---- RED DE SEGURIDAD: SEGUIMIENTO DE UN CASO YA DECIDIDO (va antes de todo: sin escribir ni gastar tokens).
+        // Un paso de seguimiento (nodo con cadencia) solo existe para obtener la decision del cliente. Si el caso ya
+        // llego a un evento de fin, o el cliente ya decidio por el enlace en una rama hermana, el paso se cierra en
+        // silencio y suelta la linea. El cierre normal lo hacen el motor (al llegar al fin) y la pagina del enlace;
+        // esto cubre lo que se les escape (pasos viejos, carreras, flujos que avanzan por otra via).
+        var decidedReason = await FollowUpAlreadyDecidedAsync(step, cancellationToken);
+        if (decidedReason is not null)
+        {
+            return await CloseDecidedFollowUpAsync(step, decidedReason, cancellationToken);
+        }
+
         // ---- FRENOS ANTI-LOOP (van ANTES de armar contexto e invocar al modelo: si el paso debe detenerse, no se
         // gasta ni una llamada al proveedor). Ambos cortan DURO (FinalizeAsFailureAsync, allowRoute:false): fijan
         // AgentAttemptedAt y limpian la espera, sin importar la politica OnFailure del nodo, para que el barrido NO
@@ -1605,6 +1616,59 @@ public sealed class WorkflowAgentStepRunner : IWorkflowAgentStepRunner
         _logger.LogInformation(
             "Paso {StepId}: el agente intento decidir sin respuesta del cliente; se mantiene en espera (seguimiento).", step.Id);
         return WorkflowAgentStepOutcome.WaitingForReply;
+    }
+
+    /// <summary>
+    /// Si el paso es de SEGUIMIENTO (nodo con cadencia) y su caso ya se decidio por otra via, devuelve el motivo
+    /// legible; si no, null. Cuenta como decidido: (1) un evento de fin Completed en la instancia en este ciclo o
+    /// despues; (2) un enlace de decision USADO en OTRA compuerta de la instancia, del mismo ciclo y despues de que
+    /// este paso arranco (una decision vieja de otro tramo del flujo no cuenta).
+    /// </summary>
+    private async Task<string?> FollowUpAlreadyDecidedAsync(WorkflowStepHistory step, CancellationToken cancellationToken)
+    {
+        var followUpJson = await _db.WorkflowNodes.AsNoTracking()
+            .Where(n => n.Id == step.NodeId).Select(n => n.AgentFollowUpJson)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (string.IsNullOrWhiteSpace(followUpJson)) { return null; }
+
+        var endName = await _db.WorkflowStepHistories.AsNoTracking()
+            .Where(s => s.InstanceId == step.InstanceId && s.Status == WorkflowStepStatus.Completed
+                && s.CycleIndex >= step.CycleIndex)
+            .Join(_db.WorkflowNodes.AsNoTracking().Where(n => n.NodeType == WorkflowNodeType.EndEvent),
+                s => s.NodeId, n => n.Id, (s, n) => n.Name ?? n.BpmnElementId)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (endName is not null) { return $"el caso ya llego al fin '{endName}'"; }
+
+        var stepStart = step.CreatedAt;
+        var linkTarget = await _db.WorkflowDecisionTokens.AsNoTracking()
+            .Where(t => t.InstanceId == step.InstanceId && t.UsedAt != null && t.UsedAt >= stepStart
+                && t.GatewayNodeId != step.NodeId
+                && _db.WorkflowStepHistories.Any(s => s.Id == t.StepId && s.CycleIndex == step.CycleIndex))
+            .OrderByDescending(t => t.UsedAt)
+            .Join(_db.WorkflowNodes.AsNoTracking(), t => t.TargetNodeId, n => n.Id, (t, n) => n.Name ?? n.BpmnElementId)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (linkTarget is not null) { return $"el cliente ya decidio por el enlace ('{linkTarget}')"; }
+        return null;
+    }
+
+    /// <summary>Cierra en silencio un paso de seguimiento cuyo caso ya se decidio (ver FollowUpAlreadyDecidedAsync):
+    /// Skipped + no vigente, sin escribirle al cliente, suelta la linea (SARA vuelve a atender sin duplicar el caso)
+    /// y deja la nota en la tarea. No enruta: la decision ya la tomo otra rama.</summary>
+    private async Task<WorkflowAgentStepOutcome> CloseDecidedFollowUpAsync(
+        WorkflowStepHistory step, string reason, CancellationToken cancellationToken)
+    {
+        var now = _clock.GetUtcNow();
+        var taskId = await _db.WorkflowInstances.AsNoTracking()
+            .Where(i => i.Id == step.InstanceId).Select(i => i.TaskItemId).FirstOrDefaultAsync(cancellationToken);
+        await using var transaction = _db.HasActiveTransaction ? null : await _db.BeginTransactionAsync(cancellationToken);
+        await WorkflowInstanceLifecycle.CloseDecidedFollowUpStepsAsync(_db, new[] { step }, taskId, now, cancellationToken);
+        step.AgentAttemptedAt = now;
+        await AddTaskNoteAsync(step, $"seguimiento cerrado sin escribir al cliente: {reason}", cancellationToken);
+        await _db.SaveChangesAsync(cancellationToken);
+        if (transaction is not null) { await transaction.CommitAsync(cancellationToken); }
+        await BroadcastRefreshAsync(step, cancellationToken);
+        _logger.LogInformation("Paso {StepId}: seguimiento cerrado en silencio ({Reason}).", step.Id, reason);
+        return WorkflowAgentStepOutcome.NotApplicable;
     }
 
     /// <summary>TRASPASO POR SALIDA (compuerta con agente): al enrutar la compuerta, si el nodo tiene una nota

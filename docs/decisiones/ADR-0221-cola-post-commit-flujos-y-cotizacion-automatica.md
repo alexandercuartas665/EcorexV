@@ -70,3 +70,13 @@ Hay dos obstaculos tecnicos:
   salvo el diferido.
 - Pendiente fuera de esta decision: el portal `/cotizar/{token}` debe avisar al proveedor si se pierde la
   conexion (en la prueba local una respuesta se perdio por un corte del tunel).
+
+## Adenda 2026-12-15: modo prueba
+
+`COTIZAR_SEGUN_MATRIZ` acepta `proveedorPrueba` (Guid de un proveedor del Directorio, lista en el editor).
+
+- Con valor, cada necesidad que la matriz resuelve se cotiza SOLO a ese proveedor, con el proceso de la regla.
+- Si el valor no es valido (texto, inexistente o sin perfil Proveedor), la regla falla y no se cotiza a nadie.
+  Nunca cae al envio real. Si es autonoma, el paso queda pendiente cuando el valor no es un Guid.
+- Dentro del avance del flujo el envio corre tras el commit: un proveedor inexistente se detecta ahi y no crea RFQ.
+- Orden obligatorio: primero desplegar, despues configurar. Una version anterior ignora el parametro.

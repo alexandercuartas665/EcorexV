@@ -4971,6 +4971,215 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                     b.ToTable("confidentiality_policy_acceptances", (string)null);
                 });
 
+            modelBuilder.Entity("Ecorex.Domain.Entities.ContactBulkImport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("ApartadaHasta")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("apartada_hasta");
+
+                    b.Property<string>("Archivo")
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)")
+                        .HasColumnName("archivo");
+
+                    b.Property<string>("ColumnasJson")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("columnas_json");
+
+                    b.Property<DateTimeOffset?>("ConfirmadaAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("confirmada_at");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Detalle")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("detalle");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("estado");
+
+                    b.Property<string>("FijosJson")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("fijos_json");
+
+                    b.Property<int>("Intentos")
+                        .HasColumnType("int")
+                        .HasColumnName("intentos");
+
+                    b.Property<bool>("PermiteActualizar")
+                        .HasColumnType("bit")
+                        .HasColumnName("permite_actualizar");
+
+                    b.Property<bool>("PermiteCrear")
+                        .HasColumnType("bit")
+                        .HasColumnName("permite_crear");
+
+                    b.Property<Guid>("PlatformUserId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("platform_user_id");
+
+                    b.Property<int>("Procesadas")
+                        .HasColumnType("int")
+                        .HasColumnName("procesadas");
+
+                    b.Property<bool>("Reemplazar")
+                        .HasColumnType("bit")
+                        .HasColumnName("reemplazar");
+
+                    b.Property<string>("ResumenJson")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("resumen_json");
+
+                    b.Property<bool>("SinDetalle")
+                        .HasColumnType("bit")
+                        .HasColumnName("sin_detalle");
+
+                    b.Property<DateTimeOffset?>("SubidaAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("subida_at");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("TerminadaAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("terminada_at");
+
+                    b.Property<int>("Total")
+                        .HasColumnType("int")
+                        .HasColumnName("total");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_contact_bulk_imports");
+
+                    b.HasIndex("Estado")
+                        .HasDatabaseName("ix_contact_bulk_imports_estado");
+
+                    b.HasIndex("TenantId", "CreatedAt")
+                        .HasDatabaseName("ix_contact_bulk_imports_tenant_id_created_at");
+
+                    b.ToTable("contact_bulk_imports", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.ContactBulkImportRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Accion")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("accion");
+
+                    b.Property<string>("AntesJson")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("antes_json");
+
+                    b.Property<bool>("Aplicada")
+                        .HasColumnType("bit")
+                        .HasColumnName("aplicada");
+
+                    b.Property<string>("Aviso")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("aviso");
+
+                    b.Property<Guid>("CargaId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("carga_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("DatosJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("datos_json");
+
+                    b.Property<bool>("Deshecha")
+                        .HasColumnType("bit")
+                        .HasColumnName("deshecha");
+
+                    b.Property<string>("DespuesJson")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("despues_json");
+
+                    b.Property<int>("Fila")
+                        .HasColumnType("int")
+                        .HasColumnName("fila");
+
+                    b.Property<string>("Mensaje")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("mensaje");
+
+                    b.Property<string>("Nombre")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("nombre");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid?>("TerceroId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tercero_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_contact_bulk_import_rows");
+
+                    b.HasIndex("CargaId", "Fila")
+                        .IsUnique()
+                        .HasDatabaseName("ix_contact_bulk_import_rows_carga_id_fila");
+
+                    b.HasIndex("TenantId", "TerceroId")
+                        .HasDatabaseName("ix_contact_bulk_import_rows_tenant_id_tercero_id");
+
+                    b.ToTable("contact_bulk_import_rows", (string)null);
+                });
+
             modelBuilder.Entity("Ecorex.Domain.Entities.ContactImportBatch", b =>
                 {
                     b.Property<Guid>("Id")
@@ -21838,6 +22047,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("parent_id");
 
+                    b.Property<Guid?>("PreviousColumnId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("previous_column_id");
+
                     b.Property<string>("Priority")
                         .IsRequired()
                         .HasMaxLength(40)
@@ -25344,6 +25557,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("nvarchar(25)")
                         .HasColumnName("process_code");
 
+                    b.Property<bool>("ReopenFormsOnRestart")
+                        .HasColumnType("bit")
+                        .HasColumnName("reopen_forms_on_restart");
+
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("tenant_id");
@@ -26878,6 +27095,18 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasConstraintName("fk_confidentiality_policy_acceptances_confidentiality_policies_policy_id");
 
                     b.Navigation("Policy");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.ContactBulkImportRow", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.ContactBulkImport", "Carga")
+                        .WithMany()
+                        .HasForeignKey("CargaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_contact_bulk_import_rows_contact_bulk_imports_carga_id");
+
+                    b.Navigation("Carga");
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.ContactWorkflow", b =>

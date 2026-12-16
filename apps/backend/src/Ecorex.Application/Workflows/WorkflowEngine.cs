@@ -571,7 +571,7 @@ public sealed class WorkflowEngine : IWorkflowEngine
 
         if (task is not null)
         {
-            var actor = executedByAiAgentId is not null ? "Agente de IA" : "Usuario";
+            var actor = executedByAiAgentId is not null ? "Agente de IA" : await NombreActorAsync(tenantUserId, cancellationToken);
             AddTaskActivity(task, tenantUserId, actor,
                 $"eligio la ruta hacia {target.Name ?? target.BpmnElementId} en {node.Name ?? node.BpmnElementId}");
         }
@@ -759,7 +759,7 @@ public sealed class WorkflowEngine : IWorkflowEngine
 
         if (task is not null)
         {
-            AddTaskActivity(task, tenantUserId, "Usuario",
+            AddTaskActivity(task, tenantUserId, await NombreActorAsync(tenantUserId, cancellationToken),
                 $"reabrio el paso {node.Name ?? node.BpmnElementId} del flujo");
         }
 
@@ -857,7 +857,7 @@ public sealed class WorkflowEngine : IWorkflowEngine
         {
             if (assignTo is Guid u) { task.AssigneeTenantUserId = u; }
             var who = target.Name ?? target.BpmnElementId;
-            AddTaskActivity(task, executedByTenantUserId, "Usuario",
+            AddTaskActivity(task, executedByTenantUserId, await NombreActorAsync(executedByTenantUserId, cancellationToken),
                 string.IsNullOrWhiteSpace(note)
                     ? $"reinicio el flujo en {who} y reasigno la actividad"
                     : $"reinicio el flujo en {who} y reasigno la actividad: {note.Trim()}");
@@ -1012,20 +1012,7 @@ public sealed class WorkflowEngine : IWorkflowEngine
     /// Otros nodos: TODAS las salientes (ramas paralelas).
     /// </summary>
     private static IReadOnlyList<WorkflowEdge> ResolveOutgoing(WorkflowNode node, WorkflowStepHistory step, WorkflowGraph graph)
-    {
-        var outgoing = graph.EdgesBySource.TryGetValue(node.Id, out var list) ? list : [];
-        if (node.NodeType != WorkflowNodeType.ExclusiveGateway)
-        {
-            return outgoing;
-        }
-        // Condicion -> rama sin condicion que se llama como el resultado -> primera sin condicion.
-        var chosen = WorkflowConditionEvaluator.SelectGatewayEdge(
-            outgoing, e => e.ConditionExpression,
-            e => !string.IsNullOrWhiteSpace(e.Name) ? e.Name
-                : graph.NodesById.TryGetValue(e.TargetNodeId, out var target) ? target.Name : null,
-            step.ApprovalResult);
-        return chosen is null ? [] : [chosen];
-    }
+        => FlowRoutePreview.Outgoing(node, step.ApprovalResult, graph.NodesById, graph.EdgesBySource);
 
     /// <summary>
     /// Nodos fuente reactivables por un rechazo del paso <paramref name="targetNodeId"/>: los
@@ -1088,12 +1075,6 @@ public sealed class WorkflowEngine : IWorkflowEngine
         return seen;
     }
 
-    /// <summary>True si la compuerta tiene ENLACES DE DECISION (una regla de notificacion que emite un link
-    /// publico /d/{token} por salida): entonces decide el CLIENTE por el link y la compuerta debe ESPERAR
-    /// (Pending) aunque no tenga asignacion humana. Puro; tolera notify_json vacio o invalido.</summary>
-    private static bool GatewayHasDecisionLinks(WorkflowNode node)
-        => NodeNotifyConfig.Parse(node.NotifyJson).Reglas?.Any(r => r.EnlacesDecision is { Count: > 0 }) == true;
-
     /// <summary>
     /// Crea el paso Pending del nodo y lo activa: los startEvent se completan solos; los
     /// exclusiveGateway se completan AUTOMATICAMENTE heredando el ApprovalResult del paso que
@@ -1115,7 +1096,7 @@ public sealed class WorkflowEngine : IWorkflowEngine
             step.Status = WorkflowStepStatus.Completed;
             step.CompletedAt = DateTimeOffset.UtcNow;
         }
-        else if (node.NodeType == WorkflowNodeType.ExclusiveGateway && !node.WaitsForHuman && !GatewayHasDecisionLinks(node))
+        else if (FlowRoutePreview.IsAutomaticGateway(node))
         {
             // Compuerta AUTOMATICA (sin asignacion NI enlaces de decision, ADR-0037): hereda la decision del paso
             // de origen y se completa en el acto. El bucle lo tomara como IsReady y ResolveOutgoing evaluara sus
@@ -1142,6 +1123,11 @@ public sealed class WorkflowEngine : IWorkflowEngine
                 step.ApprovalResult = Normalize(result.ApprovalResult);
                 step.ApprovalComment = Normalize(result.Comment);
             }
+        }
+
+        if (isCycleStart && step.Status == WorkflowStepStatus.Pending)
+        {
+            await ReopenNodeFormsOnRestartAsync(instance, node, cancellationToken);
         }
 
         // Origen del asignado (ADR-0056): si el paso Task queda PENDIENTE (espera a un humano) y el nodo
@@ -1312,6 +1298,37 @@ public sealed class WorkflowEngine : IWorkflowEngine
             }
         }
         steps.Add(AddStep(instance, endNode, cycleIndex, isCycleStart: false, WorkflowStepStatus.Completed, isCurrent: false));
+        await CloseFollowUpBranchesAsync(steps, endNode, task, cancellationToken);
+    }
+
+    /// <summary>
+    /// Al llegar a un EVENTO DE FIN, el caso ya se decidio: las ramas paralelas de SEGUIMIENTO de un agente (nodo
+    /// con agente y cadencia, AgentFollowUpJson) que sigan vigentes se cierran en silencio. Un fin normal solo
+    /// apaga SU rama (D11), y la rama del agente quedaba Pending + vigente: el barrido la seguia tomando y le
+    /// seguia escribiendo al cliente de un caso ya cerrado, reteniendo ademas la linea. Las demas ramas (pasos
+    /// humanos) no se tocan.
+    /// </summary>
+    private async Task CloseFollowUpBranchesAsync(
+        List<WorkflowStepHistory> steps, WorkflowNode endNode, TaskItem? task, CancellationToken cancellationToken)
+    {
+        var live = steps.Where(s => s.IsCurrent && s.Status == WorkflowStepStatus.Pending).ToList();
+        if (live.Count == 0) { return; }
+        var liveNodeIds = live.Select(s => s.NodeId).Distinct().ToList();
+        var followUpNodeIds = await _db.WorkflowNodes.AsNoTracking()
+            // AgentFollowUpJson es jsonb: solo se compara con null (comparar con "" no es json valido en Postgres).
+            .Where(n => liveNodeIds.Contains(n.Id) && n.AgentFollowUpJson != null
+                && _db.WorkflowNodeAgents.Any(a => a.NodeId == n.Id))
+            .Select(n => n.Id)
+            .ToListAsync(cancellationToken);
+        if (followUpNodeIds.Count == 0) { return; }
+        var toClose = live.Where(s => followUpNodeIds.Contains(s.NodeId)).ToList();
+        var closed = await WorkflowInstanceLifecycle.CloseDecidedFollowUpStepsAsync(
+            _db, toClose, task?.Id, DateTimeOffset.UtcNow, cancellationToken);
+        if (closed > 0 && task is not null)
+        {
+            AddTaskActivity(task, null, "Sistema",
+                $"cerro el seguimiento del agente: el caso llego al fin '{endNode.Name ?? endNode.BpmnElementId}' (no se le vuelve a escribir al cliente)");
+        }
     }
 
     /// <summary>Mueve la tarjeta de la tarea al tablero/columna destino del nodo (si lo tiene). Columna
@@ -1476,6 +1493,50 @@ public sealed class WorkflowEngine : IWorkflowEngine
             .FirstOrDefaultAsync(cancellationToken);
     }
 
+    /// <summary>Opcion de flujo "Reabrir el formulario al reiniciar" (ADR-0246): los formularios que el paso ya habia
+    /// enviado en esta instancia vuelven a Borrador (con sus datos) y su vinculo a Pending, asi el paso se atiende
+    /// como la primera vez: se corrige, se envia y avanza. Solo los que el nodo sigue teniendo configurados. Guarda
+    /// el llamador, en la misma transaccion del reinicio; queda en la auditoria de la respuesta.</summary>
+    private async Task ReopenNodeFormsOnRestartAsync(WorkflowInstance instance, WorkflowNode node, CancellationToken cancellationToken)
+    {
+        var enabled = await _db.WorkflowDefinitions.AsNoTracking()
+            .AnyAsync(d => d.Id == instance.DefinitionId && d.ReopenFormsOnRestart, cancellationToken);
+        if (!enabled) { return; }
+
+        var links = await _db.FormFlowLinks
+            .Where(l => l.WorkflowInstanceId == instance.Id && l.WorkflowNodeId == node.Id
+                && l.Status == FormFlowLinkStatus.Completed)
+            .ToListAsync(cancellationToken);
+        if (links.Count == 0) { return; }
+
+        var nodeFormIds = await _db.WorkflowNodeForms.AsNoTracking()
+            .Where(f => f.NodeId == node.Id).Select(f => f.DefinitionId).ToListAsync(cancellationToken);
+        var responseIds = links.Select(l => l.FormResponseId).Distinct().ToList();
+        var responses = await _db.FormResponses
+            .Where(r => responseIds.Contains(r.Id) && nodeFormIds.Contains(r.DefinitionId))
+            .ToDictionaryAsync(r => r.Id, cancellationToken);
+
+        foreach (var link in links)
+        {
+            if (!responses.TryGetValue(link.FormResponseId, out var response)) { continue; }
+            link.Status = FormFlowLinkStatus.Pending;
+            if (response.Status != FormResponseStatus.Submitted) { continue; }
+            response.Status = FormResponseStatus.Draft;
+            response.SubmittedAt = null;
+            _db.FormResponseAudits.Add(new FormResponseAudit
+            {
+                TenantId = response.TenantId,
+                FormResponseId = response.Id,
+                DefinitionId = response.DefinitionId,
+                Reference = response.Reference,
+                Action = FormResponseAuditAction.Reopen,
+                DataSnapshot = response.Data,
+                Note = "reinicio del flujo",
+                CreatedAt = DateTimeOffset.UtcNow
+            });
+        }
+    }
+
     private void CompleteInstance(WorkflowInstance instance, TaskItem? task)
     {
         if (instance.Status != WorkflowInstanceStatus.Running)
@@ -1567,6 +1628,16 @@ public sealed class WorkflowEngine : IWorkflowEngine
             task = await _db.TaskItems.FirstOrDefaultAsync(t => t.Id == taskId, cancellationToken);
         }
         return new LoadedInstance((instance, steps, graph, task), null);
+    }
+
+    /// <summary>Nombre visible del usuario de la empresa que actua (bitacora de la tarea); "Usuario" si no se conoce.</summary>
+    private async Task<string> NombreActorAsync(Guid? tenantUserId, CancellationToken cancellationToken)
+    {
+        if (tenantUserId is not Guid id) { return "Usuario"; }
+        var u = await _db.TenantUsers.AsNoTracking().Where(x => x.Id == id)
+            .Select(x => new { x.Email, Nombre = x.PlatformUser != null ? x.PlatformUser.DisplayName : null })
+            .FirstOrDefaultAsync(cancellationToken);
+        return u is null ? "Usuario" : !string.IsNullOrWhiteSpace(u.Nombre) ? u.Nombre! : u.Email ?? "Usuario";
     }
 
     private void AddTaskActivity(TaskItem task, Guid? actorUserId, string actorName, string text)

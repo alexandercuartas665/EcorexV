@@ -647,3 +647,8 @@
     .xd-wz-sum { grid-template-columns: 1fr; }
     .xd-wz-sum dt { margin-top: 6px; }
 }
+/* Filtro por fecha del historial de corridas */
+.xd-hist-filtro { display: flex; align-items: center; gap: 10px; }
+.xd-hist-filtro label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2, #4b5563); margin: 0; }
+.xd-hist-filtro .xd-input { width: 150px; height: 32px; padding: 0 8px; }
+.xd-btn-link { border: 0; background: transparent; color: var(--brand, #4f46e5); font-size: 12px; cursor: pointer; padding: 0; text-decoration: underline; }

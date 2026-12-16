@@ -164,16 +164,20 @@ public sealed class WorkflowInboxService : IWorkflowInboxService
             .GroupBy(p => stepIdToNodeId[p.StepId])
             .ToDictionary(g => g.Key, g => g.First());
 
-        // Rutas de compuerta: si un nodo entra a un ExclusiveGateway, sus salidas son las RUTAS
-        // (aprobado/rechazado + paso destino) que se muestran en el menu, coloreadas verde/rojo.
+        // Rutas de compuerta: si un nodo entra a un ExclusiveGateway AUTOMATICO, sus salidas son las RUTAS
+        // (aprobado/rechazado + paso destino) que se muestran en el menu, coloreadas verde/rojo. Si la
+        // compuerta es atendida, la ruta se elige EN ella y el paso anterior solo se cierra.
         var nameById = canvas.Nodes.ToDictionary(x => x.Id, x => x.Name);
         var gatewayIds = canvas.Nodes
             .Where(x => x.NodeType == WorkflowNodeType.ExclusiveGateway)
             .Select(x => x.Id).ToHashSet();
+        var automaticGatewayIds = canvas.Nodes
+            .Where(x => WorkflowInboxProjection.IsAutomaticGateway(x.NodeType, x.AllowsAssignment, x.NotifyJson))
+            .Select(x => x.Id).ToHashSet();
         var routesByNode = new Dictionary<Guid, IReadOnlyList<TaskFlowRouteDto>>();
         foreach (var cn in canvas.Nodes)
         {
-            var gwEdge = canvas.Edges.FirstOrDefault(x => x.SourceNodeId == cn.Id && gatewayIds.Contains(x.TargetNodeId));
+            var gwEdge = canvas.Edges.FirstOrDefault(x => x.SourceNodeId == cn.Id && automaticGatewayIds.Contains(x.TargetNodeId));
             if (gwEdge is null) { continue; }
             var routes = canvas.Edges
                 .Where(x => x.SourceNodeId == gwEdge.TargetNodeId && !string.IsNullOrWhiteSpace(x.Name))
@@ -459,8 +463,11 @@ public sealed class WorkflowInboxService : IWorkflowInboxService
         var gatewayNodeIds = (await _db.WorkflowNodes.AsNoTracking()
             .Where(n => definitionIds.Contains(n.DefinitionId)
                 && n.NodeType == WorkflowNodeType.ExclusiveGateway && !n.AllowsAssignment)
+            .Select(n => new { n.Id, n.NodeType, n.AllowsAssignment, n.NotifyJson })
+            .ToListAsync(cancellationToken))
+            .Where(n => WorkflowInboxProjection.IsAutomaticGateway(n.NodeType, n.AllowsAssignment, n.NotifyJson))
             .Select(n => n.Id)
-            .ToListAsync(cancellationToken)).ToHashSet();
+            .ToHashSet();
 
         // Candidatos por nodo EN LOTE (mata el N+1): antes se llamaba al resolver por cada paso sin
         // reclamar dentro del loop, y cada llamada recargaba TODO el organigrama. Ahora se resuelven de

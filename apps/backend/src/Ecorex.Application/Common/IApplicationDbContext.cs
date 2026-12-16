@@ -72,6 +72,10 @@ public interface IApplicationDbContext
     DbSet<MttoActividad> MttoActividades => throw new NotSupportedException();
     DbSet<MttoMovimiento> MttoMovimientos => throw new NotSupportedException();
 
+    // ADR-0247: carga masiva de contactos.
+    DbSet<ContactBulkImport> ContactBulkImports => throw new NotSupportedException();
+    DbSet<ContactBulkImportRow> ContactBulkImportRows => throw new NotSupportedException();
+
     // ADR-0232: Historico de gran volumen del Contenedor (Pronosticos).
     DbSet<HistoricoContenedor> HistoricoContenedores => throw new NotSupportedException();
     DbSet<HistoricoRegistro> HistoricoRegistros => throw new NotSupportedException();

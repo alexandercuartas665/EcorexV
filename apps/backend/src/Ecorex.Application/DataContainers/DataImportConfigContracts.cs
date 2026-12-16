@@ -164,6 +164,9 @@ public sealed record ImportRunDto(
     string? Detail,
     DateTimeOffset? FinishedAt);
 
+/// <summary>Pagina del historial: las corridas pedidas y cuantas hay en total en ese rango.</summary>
+public sealed record ImportRunHistoryDto(IReadOnlyList<ImportRunDto> Runs, int Total);
+
 public sealed record SaveImportProcessRequest(
     Guid? Id,
     Guid ModelId,
@@ -207,6 +210,11 @@ public interface IDataImportConfigService
     Task<IReadOnlyList<ImportProcessDto>> ListProcessesAsync(Guid modelId, CancellationToken ct = default);
     Task<ImportProcessDto?> SaveProcessAsync(SaveImportProcessRequest req, Guid actorUserId, CancellationToken ct = default);
     Task<bool> DeleteProcessAsync(Guid processId, Guid actorUserId, CancellationToken ct = default);
+
+    /// <summary>Historial de una programacion entre dos fechas INCLUSIVE del calendario del tenant, la mas reciente
+    /// primero. Las horas salen en la zona del tenant. Usa su propio contexto: se puede consultar mientras la pantalla
+    /// espera una corrida en curso.</summary>
+    Task<ImportRunHistoryDto> ListRunHistoryAsync(Guid processId, DateOnly? desde, DateOnly? hasta, int take = 50, CancellationToken ct = default);
 
     /// <summary>Ultimas corridas de una programacion, de la mas reciente a la mas vieja.</summary>
     Task<IReadOnlyList<ImportRunDto>> ListRunsAsync(Guid processId, int take = 10, CancellationToken ct = default);

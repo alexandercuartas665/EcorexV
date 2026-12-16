@@ -234,6 +234,22 @@
                     <div class="note" style="margin-top:8px;">@MttoSvg.I("settings")<span>El flujo, el tablero, la columna inicial, el formulario y los avisos se configuran en el concepto (<a href="conceptos">Conceptos de actividad</a>).</span></div>
                 </div>
                 <div class="cfg-ed">
+                    @if (_kit is { Instalado: false })
+                    {
+                        <div class="cfg-sec mt-kit">
+                            <div class="cfg-sec-h"><span class="ic">@MttoSvg.I("wrench")</span><b style="font-size:13px;flex:1;">Flujo de taller listo para usar</b>
+                                <span class="mt-pill t-amber">Sin instalar</span>
+                            </div>
+                            <div class="note">@MttoSvg.I("box")<span>Instala en un paso el taller est&aacute;ndar: tablero <b>MANTENIMIENTOS</b>, flujos <b>FLW-MTTO</b> (asignar t&eacute;cnico &rarr; diagnosticar &rarr; &iquest;se repara? &rarr; reparar &rarr; entregar) y <b>FLW-RECOG</b> (recoger equipo), los formularios <b>MTTO-ASIG, MTTO-DIAG, MTTO-INF, MTTO-REC y MTTO-ENT</b>, el cargo <b>COORDINADOR DE MANTENIMIENTO</b> (quedas t&uacute; como responsable; c&aacute;mbialo en Dependencias) y, si no hay tipos de equipo, la plantilla de 13 tipos. Todo queda editable despu&eacute;s.</span></div>
+                            @if (_kit.Existentes.Count > 0)
+                            {
+                                <div class="note" style="margin-top:8px;background:var(--t-amber-bg);color:var(--t-amber);border-color:transparent;">@MttoSvg.I("alert")<span>Ya existen piezas con los mismos c&oacute;digos: @string.Join(", ", _kit.Existentes). El instalador no las toca; ren&oacute;mbralas o elim&iacute;nalas para instalar el kit completo.</span></div>
+                            }
+                            <div style="margin-top:10px;display:flex;gap:8px;align-items:center;">
+                                <button class="mt-btn mt-btn-primary mt-kit-instalar" @onclick="InstalarTallerAsync" disabled="@(!_canEdit || _busy || _kit.Existentes.Count > 0)">@MttoSvg.I("download")<span>Instalar flujo de taller</span></button>
+                            </div>
+                        </div>
+                    }
                     <div class="cfg-sec">
                         <div class="cfg-sec-h"><span class="ic">@MttoSvg.I("flow")</span><b style="font-size:13px;flex:1;">Concepto de mantenimientos</b>
                             @if (_ajustes?.Concepto is null) { <span class="mt-pill t-amber">Sin elegir</span> } else { <span class="mt-pill t-green">Activo</span> }
@@ -253,6 +269,25 @@
                         @if (_ajustes?.Concepto is { } cc && (cc.Flujo is null || cc.Tablero is null))
                         {
                             <div class="note" style="background:var(--t-amber-bg);color:var(--t-amber);border-color:transparent;">@MttoSvg.I("alert")<span>Este concepto @(cc.Flujo is null ? "no tiene flujo de proceso" : "")@(cc.Flujo is null && cc.Tablero is null ? " ni " : "")@(cc.Tablero is null ? "no tiene tablero" : ""). Completa el concepto para que las actividades sigan el flujo y caigan en el tablero.</span></div>
+                        }
+                        @if (_ajustes?.Concepto is not null)
+                        {
+                            @if (_faltantes.Count == 0)
+                            {
+                                <div class="note mt-codigos-ok" style="margin-top:10px;">@MttoSvg.I("check")<span>Los formularios del flujo y de las actas tienen todos los c&oacute;digos que llenan la hoja de vida al cerrar.</span></div>
+                            }
+                            else
+                            {
+                                <div class="note mt-codigos-faltan" style="margin-top:10px;background:var(--t-amber-bg);color:var(--t-amber);border-color:transparent;">@MttoSvg.I("alert")<span>
+                                    <b>Faltan @_faltantes.Count c&oacute;digo@(_faltantes.Count == 1 ? "" : "s")</b>: al cerrar una actividad estos datos no llegar&aacute;n a la hoja de vida. Agrega un campo con ese c&oacute;digo en el formulario indicado (o devu&eacute;lvele el c&oacute;digo si se renombr&oacute;).
+                                    <ul style="margin:6px 0 0 16px;padding:0;">
+                                        @foreach (var f in _faltantes)
+                                        {
+                                            <li><code>@f.Codigo</code> &middot; @f.Dato <small>(@f.Donde)</small></li>
+                                        }
+                                    </ul>
+                                </span></div>
+                            }
                         }
                     </div>
                     <div class="cfg-sec">
@@ -344,6 +379,8 @@
     private MttoBloqueDto? _grilla;
     private MttoAjustesDto? _ajustes;
     private IReadOnlyList<MttoConceptoDto> _conceptos = Array.Empty<MttoConceptoDto>();
+    private IReadOnlyList<MttoCodigoFaltanteDto> _faltantes = Array.Empty<MttoCodigoFaltanteDto>();
+    private MttoKitEstadoDto? _kit;
     private Guid? _tipoId;
     private Guid? _bloqueId;
     private TipoEdit? _te;
@@ -377,6 +414,8 @@
         _grilla = await _runner.Cfg(s => s.GetBloqueGrillaAsync());
         _ajustes = await _runner.Prog(s => s.AjustesAsync());
         _conceptos = await _runner.Prog(s => s.ConceptosAsync());
+        _faltantes = await _runner.Prog(s => s.RevisarCodigosAsync());
+        _kit = await _runner.Kit(s => s.EstadoAsync());
         if (_tipoId is null || Tipo is null) { _tipoId = _tipos.FirstOrDefault()?.Id; CargarTipoEdit(); }
         else if (_te is null) { CargarTipoEdit(); }
         if (_bloqueId is null || Bloque is null) { _bloqueId = _biblioteca.FirstOrDefault()?.Id; }
@@ -392,9 +431,24 @@
             var r = await _runner.Prog(s => s.GuardarAjustesAsync(id));
             if (!r.Ok) { _error = r.Error; return; }
             _ajustes = await _runner.Prog(s => s.AjustesAsync());
+            _faltantes = await _runner.Prog(s => s.RevisarCodigosAsync());
             _ = ToastAsync(id is null ? "Concepto de mantenimientos quitado." : "Los mantenimientos caer\u00e1n en " + (_ajustes.Concepto?.Tablero ?? "el tablero del concepto") + ".");
         }
         finally { _busy = false; }
+    }
+
+    private async Task InstalarTallerAsync()
+    {
+        if (_runner is null || _busy || !_canEdit) { return; }
+        _busy = true;
+        try
+        {
+            var r = await _runner.Kit(s => s.InstalarTallerAsync());
+            if (!r.Ok) { _error = r.Error; return; }
+            _ = ToastAsync(r.Codigo ?? "Flujo de taller instalado.");
+        }
+        finally { _busy = false; }
+        await RecargarAsync();
     }
 
     private async Task GuardarRecogidaAsync(ChangeEventArgs ev)

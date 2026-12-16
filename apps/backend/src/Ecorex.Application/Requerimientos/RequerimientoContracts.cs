@@ -517,8 +517,10 @@ public interface IRequerimientoService
     /// <summary>Cotizacion AUTOMATICA de un lote de necesidades (p.ej. las de una requisicion recien aprobada,
     /// verbo COTIZAR_SEGUN_MATRIZ): resuelve la matriz de cada necesidad, omite proveedores con RFQ abierta o con
     /// oferta VIGENTE (ventana de tiempo) y crea UNA RFQ por proveedor con TODAS sus lineas (un solo enlace /
-    /// tarea / aviso por proveedor). Idempotente.</summary>
-    Task<CotizarCandidatosResultado> CotizarSegunMatrizLoteAsync(IReadOnlyList<Guid> requerimientoIds, Guid actorUserId, string actorName, CancellationToken ct = default);
+    /// tarea / aviso por proveedor). Idempotente. MODO PRUEBA: con <paramref name="proveedorPruebaId"/>, las
+    /// necesidades que la matriz resuelve se cotizan SOLO a ese proveedor y a ninguno de la matriz; si no es un
+    /// proveedor del Directorio, falla sin cotizar a nadie.</summary>
+    Task<CotizarCandidatosResultado> CotizarSegunMatrizLoteAsync(IReadOnlyList<Guid> requerimientoIds, Guid actorUserId, string actorName, Guid? proveedorPruebaId = null, CancellationToken ct = default);
 
     /// <summary>Lista las Solicitudes de Cotizacion (RFQ) recientes del tenant (numero, proveedor, estado,
     /// tarea portadora y lineas). Para ver lo cotizado desde el modulo.</summary>

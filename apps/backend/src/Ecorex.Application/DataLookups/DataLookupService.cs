@@ -58,6 +58,7 @@ public sealed class DataLookupService : IDataLookupService
             ContainerId: query.TableId,
             Search: query.Search,
             Filters: query.Filters,
+            ExactFilterColumns: query.ExactFilterColumns,
             SortColumnId: displayId,
             SortDescending: false,
             Page: query.Page < 1 ? 1 : query.Page,
@@ -130,7 +131,8 @@ public sealed class DataLookupService : IDataLookupService
             Filters: resolucion.Filters.Count == 0 ? null : resolucion.Filters,
             ExtraColumnIds: DataLookupBinder.ColumnsNeeded(config),
             Page: page,
-            PageSize: pageSize), cancellationToken);
+            PageSize: pageSize,
+            ExactFilterColumns: resolucion.ExactColumns is { Count: > 0 } ex ? ex : null), cancellationToken);
     }
 
     /// <summary>

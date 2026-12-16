@@ -29,6 +29,14 @@ public class FormSystemTokensTests
         => Assert.Equal("14:05", FormSystemTokens.Resolve("{ahora}", null, Now));
 
     [Fact]
+    public void En_campo_fecha_y_hora_ahora_y_hoy_devuelven_fecha_con_hora()
+    {
+        // Hallazgo E3: un campo Fecha y hora (datetime-local) necesita yyyy-MM-ddTHH:mm, no solo la hora.
+        Assert.Equal("2026-09-18T14:05", FormSystemTokens.Resolve("{ahora}", null, Now, fechaHora: true));
+        Assert.Equal("2026-09-21T14:05", FormSystemTokens.Resolve("{hoy+3}", null, Now, fechaHora: true));
+    }
+
+    [Fact]
     public void Numero_devuelve_el_record_number_o_vacio()
     {
         Assert.Equal("OT-000016", FormSystemTokens.Resolve("{numero}", "OT-000016", Now));

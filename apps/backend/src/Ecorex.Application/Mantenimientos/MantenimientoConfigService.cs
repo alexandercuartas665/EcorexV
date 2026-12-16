@@ -448,6 +448,8 @@ public sealed class MantenimientoConfigService : IMantenimientoConfigService
             return b;
         }
 
+        // Plantilla de 13 tipos (la misma que se instalo en EPRING y EMPRESA DEMO el 2026-12-07): 4 bloques de biblioteca
+        // compartidos, 5 bloques propios y el bloque de la grilla.
         var placa = Bloque("Placa el\u00e9ctrica", MttoBloqueKind.Campos, MttoBloqueAmbito.Biblioteca,
             ("Potencia", "Number", "kW", null, true), ("Voltaje", "Number", "V", null, false), ("Corriente nominal", "Number", "A", null, false),
             ("Frecuencia", "Select", null, ["60 Hz", "50 Hz"], false), ("Fases", "Select", null, ["Monof\u00e1sico", "Trif\u00e1sico"], false));
@@ -460,8 +462,28 @@ public sealed class MantenimientoConfigService : IMantenimientoConfigService
         var lecturas = Bloque("Lecturas de inspecci\u00f3n", MttoBloqueKind.Tabla, MttoBloqueAmbito.Biblioteca,
             ("Fecha", "Date", null, null, false), ("Variable", "Text", null, null, false), ("Valor", "Number", null, null, false),
             ("Resultado", "Select", null, ["Normal", "Alerta", "Cr\u00edtico"], false));
-        Bloque("Campos de la grilla", MttoBloqueKind.Campos, MttoBloqueAmbito.Grilla,
-            ("Contrato", "Select", null, ["Sin contrato", "Mantenimiento integral", "Solo preventivo"], true));
+        // El bloque de la grilla puede existir ya (se crea vacio al abrir la configuracion): se reusa.
+        var grilla = await _db.MttoBloques.FirstOrDefaultAsync(b => b.Ambito == MttoBloqueAmbito.Grilla, ct);
+        if (grilla is null)
+        {
+            Bloque("Campos de la grilla", MttoBloqueKind.Campos, MttoBloqueAmbito.Grilla,
+                ("Contrato", "Select", null, ["Sin contrato", "Mantenimiento integral", "Solo preventivo"], true));
+        }
+        else if (!await _db.MttoCampos.AnyAsync(c => c.BloqueId == grilla.Id && c.FieldKey == MttoCampos.Slug("Contrato"), ct))
+        {
+            var max = await _db.MttoCampos.Where(c => c.BloqueId == grilla.Id).Select(c => (int?)c.Orden).MaxAsync(ct) ?? 0;
+            _db.MttoCampos.Add(new MttoCampo
+            {
+                TenantId = tenantId,
+                BloqueId = grilla.Id,
+                FieldKey = MttoCampos.Slug("Contrato"),
+                Label = "Contrato",
+                Type = "Select",
+                OptionsJson = MttoCampos.OptionsToJson("Select", ["Sin contrato", "Mantenimiento integral", "Solo preventivo"], null),
+                ShowInGrid = true,
+                Orden = max + 1
+            });
+        }
 
         var orden = 0;
         void Tipo(string nombre, string ilus, string tono, int frecuencia, (string Marca, string[] Modelos)[] marcas, MttoBloque propio, params MttoBloque[] compartidos)
@@ -487,7 +509,7 @@ public sealed class MantenimientoConfigService : IMantenimientoConfigService
 
         Tipo("Motores el\u00e9ctricos", "motor", "blue", 90, [("WEG", ["W22", "W21"]), ("Siemens", ["1LE1", "Simotics"]), ("ABB", ["M3BP"])],
             Bloque("Datos del motor", MttoBloqueKind.Campos, MttoBloqueAmbito.Propio,
-                ("Velocidad", "Number", "rpm", null, false), ("Carcasa", "Text", null, null, false), ("Rodamiento lado acople", "Text", null, null, false)),
+                ("Velocidad", "Number", "rpm", null, true), ("Carcasa", "Text", null, null, false), ("Rodamiento lado acople", "Text", null, null, false)),
             placa, compra, componentes);
         Tipo("Compresores", "compresor", "amber", 60, [("Atlas Copco", ["GA 30", "GA 37"]), ("Kaeser", ["SK 22"])],
             Bloque("Datos del compresor", MttoBloqueKind.Campos, MttoBloqueAmbito.Propio,
@@ -501,6 +523,20 @@ public sealed class MantenimientoConfigService : IMantenimientoConfigService
             Bloque("Datos de la planta", MttoBloqueKind.Campos, MttoBloqueAmbito.Propio,
                 ("Capacidad", "Number", "kVA", null, true), ("Combustible", "Select", null, ["Di\u00e9sel", "Gas"], false), ("Hor\u00f3metro", "Number", "h", null, true)),
             compra, lecturas);
+        Tipo("Paneles solares", "solar", "amber", 90, [("Jinko", ["Tiger Neo 580W"]), ("Canadian Solar", ["HiKu7"])], placa, compra, lecturas);
+        Tipo("Servidores y centros de datos", "supercomputadora", "violet", 180, [("Dell", ["PowerEdge XE9680"]), ("HPE", ["Cray EX"])],
+            placa, compra, componentes);
+        Tipo("Ascensores", "ascensor", "slate", 30, [("Otis", ["Gen2"]), ("Schindler", ["3300"])], placa, compra, lecturas);
+        Tipo("Tractores", "tractor", "green", 60, [("John Deere", ["6125J"]), ("Massey Ferguson", ["MF 4292"])], compra, componentes, lecturas);
+        Tipo("Maquinaria CNC", "torno", "blue", 90, [("Haas", ["ST-20"]), ("Trumpf", ["TruLaser 3030"])], placa, compra, componentes);
+        Tipo("M\u00e1quinas de soldar", "soldadora", "rose", 120, [("Lincoln Electric", ["Power MIG 360"]), ("Miller", ["Millermatic 255"])],
+            placa, compra);
+        Tipo("Calderas", "caldera", "rose", 60, [("Continental", ["CB 100"]), ("Cleaver-Brooks", ["CBEX"])], compra, lecturas);
+        Tipo("Equipos de bodega", "banda", "amber", 90, [("Interroll", ["RollerDrive"]), ("Fanuc", ["M-410iC"])], placa, compra, componentes);
+        Tipo("Bombas centr\u00edfugas", "bomba", "violet", 90, [("Grundfos", ["CR 32", "NB 50"]), ("Barnes", ["QS 4", "4SE"]), ("IHM", ["40-200", "50-250"])],
+            Bloque("Datos hidr\u00e1ulicos", MttoBloqueKind.Campos, MttoBloqueAmbito.Propio,
+                ("Caudal nominal", "Number", "m\u00b3/h", null, true), ("Altura din\u00e1mica total", "Number", "m", null, false)),
+            componentes);
 
         await _db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);

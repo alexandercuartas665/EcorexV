@@ -73,7 +73,9 @@ window.ecorexCdCols = (function () {
                     th.setAttribute('draggable', 'false');
                     var startX = e.clientX, startW = th.getBoundingClientRect().width;
                     // La grilla usa table-layout:auto (desbordada); 'width' se ignora, 'min-width' SI manda.
-                    function setW(w) { th.style.width = w + 'px'; th.style.minWidth = w + 'px'; }
+                    // El titulo se corta con '...' para que no imponga su ancho a la columna.
+                    var lbl = th.querySelector('.cd-th-lbl');
+                    function setW(w) { th.style.width = w + 'px'; th.style.minWidth = w + 'px'; if (lbl) lbl.style.maxWidth = Math.max(16, w - 44) + 'px'; }
                     function mv(ev) { setW(Math.max(60, Math.round(startW + (ev.clientX - startX)))); }
                     function up(ev) {
                         document.removeEventListener('mousemove', mv);

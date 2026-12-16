@@ -17,6 +17,10 @@ public sealed record AgentClientDto(
 /// vuelve a mostrar; el resto del tiempo solo se guarda cifrado).</summary>
 public sealed record AgentClientSecretDto(Guid Id, string ClientId, string ClientSecret);
 
+/// <summary>Donde se usa un agente. <paramref name="EnUso"/> impide eliminarlo (hay que asignar otro antes);
+/// <paramref name="PasosDeFlujo"/> solo pierden su busqueda web, que con el agente revocado ya no funcionaba.</summary>
+public sealed record AgentClientUsageDto(IReadOnlyList<string> EnUso, int PasosDeFlujo);
+
 public sealed record SaveAgentClientRequest(
     Guid? Id,
     string Name,
@@ -43,6 +47,11 @@ public interface IAgentClientService
     /// fila para que su historia/bitacora sigan siendo validas. Devuelve false si no existe.</summary>
     Task<bool> RevokeAsync(Guid clientId, Guid actorUserId, CancellationToken ct = default);
 
-    /// <summary>Borra el cliente por completo. Devuelve false si no existe.</summary>
+    /// <summary>Quien usa este agente: programaciones de importacion, flujos de extraccion, busquedas de contactos y
+    /// acciones de filtro (bloquean la eliminacion), y pasos de flujo con busqueda web (se desvinculan).</summary>
+    Task<AgentClientUsageDto> GetUsageAsync(Guid clientId, CancellationToken ct = default);
+
+    /// <summary>Elimina un cliente YA REVOCADO y sin usos. Su actividad se conserva (la bitacora guarda el ClientId como
+    /// texto). Devuelve false si no existe; lanza InvalidOperationException si sigue activo o algo lo usa.</summary>
     Task<bool> DeleteAsync(Guid clientId, Guid actorUserId, CancellationToken ct = default);
 }

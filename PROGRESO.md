@@ -2,6 +2,349 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-16 - ECOREX.desarrollo: integra la carga masiva de contactos por MCP como v0.16.500 (sin desplegar)
+
+- **Hecho**: feat/mcp-terminar-tarea (652235d1, ADR-0247) al tronco, sin cambios de codigo. Migracion dual
+  AddContactBulkImport: 2 tablas nuevas; sin cambios de modelo pendientes.
+- **Revisado**: el enlace anonimo va cifrado, vence, queda atado a una empresa y a una carga, y tiene tope de aperturas
+  por IP; subir solo simula y confirmar exige los permisos del usuario.
+- **Para una siguiente entrega** (no bloquea): confirmar deberia quedar atado a la simulacion que se mostro, porque quien
+  tenga el enlace puede subir otro archivo entre la revision y la confirmacion; y limitar el tamano descomprimido del Excel.
+- **Proxy de prod**: no se pudo leer su configuracion (esta en otra maquina), pero ya hay videos de 36 MB subidos.
+- **Pruebas**: build Release 0 errores; Application 2767/2767; SuperAdmin 426/426; Domain 35/35; Integration PG 94/94;
+  dotnet format OK. SQL Server solo compila.
+- **En prod (2026-12-16 09:37)**: v0.16.499 desplegada con OK del usuario y backup previo.
+- **Siguiente**: desplegar v0.16.500 solo con OK (migracion: backup antes) y avisar a ECOREX.mcp.
+
+## 2026-12-16 - ECOREX.mcp: carga masiva de contactos por MCP (ADR-0247, rama feat/mcp-terminar-tarea, sin desplegar)
+
+- **Pedido**: cargar o actualizar miles de contactos del Directorio sin pasarlos uno a uno por el MCP.
+- **Hecho**: 4 herramientas (preparar_, estado_, confirmar_ y deshacer_carga_contactos). La primera da un enlace temporal
+  (1 hora) al que se sube Excel, CSV o JSON de hasta 20.000 filas, por API (PUT /api/contactos/carga/{token}) o desde la
+  pagina /subir-contactos/{token}, que sirve en el celular. Subir solo simula; se guarda al confirmar por el MCP, en
+  segundo plano y por tandas. Por defecto solo llena vacios. Incluye campos propios de la ficha, vinculo con la empresa,
+  reporte de filas con error y deshacer durante 30 dias.
+- **Migracion dual** AddContactBulkImport: 2 tablas nuevas (contact_bulk_imports y contact_bulk_import_rows); no toca nada
+  existente.
+- **Pruebas**: build Release 0 errores; dotnet format OK; Application 2767/2767; SuperAdmin 426/426; Domain 35/35; Integration PG
+  99/99 (todo el MCP, Directorio y aislamiento). SQL Server solo compila. En pantalla, con una base local desechable: 3.002 filas revisadas en 3 s y 3.000 contactos
+  guardados en 12 s (con el equipo saturado la revision llego a 35 s); actualizar sin pisar lo existente, reporte de
+  errores y deshacer, bien.
+- **Arreglado al probar en pantalla**: deshacer daba de baja una empresa aunque le quedaran contactos activos; y la
+  revision del archivo se cortaba si quien subia cerraba la pagina.
+- **Visto de paso, sin tocar**: en una BD vacia la siembra demo falla la primera vez (DatabaseSeeder,
+  EnsureActivityBoardsDemoAsync: numero de tarea repetido). Se evita con ECOREX_SKIP_DEMO_SEED=true.
+- **Siguiente**: integra y despliega ECOREX.desarrollo, solo con OK del usuario (migracion: backup antes). Despues del
+  deploy, ECOREX.mcp regenera la referencia del catalogo y publica el cerebro.
+
+## 2026-12-16 - ECOREX.desarrollo: modal de proceso con historial y eliminar agentes revocados (v0.16.499, sin desplegar)
+
+- **Contenedores de datos**: "Procesos (horarios)" pasa a lista compacta (estado, horario, ultima corrida y avisos). Al
+  tocar un proceso se abre ImportProcessModal: pestana Proceso con los datos y los botones, pestana Historial con
+  filtro por fechas (30 dias por defecto, paginas de 50). Eliminar un proceso ahora pide confirmacion.
+- **ListRunHistoryAsync**: filtra por dia del calendario del tenant y usa contexto propio, para poder consultar mientras
+  "Actualizar datos" espera al agente.
+- **Agentes Colmena**: los revocados se pueden eliminar. Se bloquea, diciendo quien, si lo usan procesos de importacion,
+  flujos de extraccion, busquedas de contactos o acciones de filtro: un proceso de API sin agente pasaria a correr desde
+  el servidor sin que nadie lo decidiera. Los pasos de flujo con busqueda web se desvinculan. La actividad se conserva.
+- **Sin migracion.**
+- **Pruebas**: build Release 0 errores; Application 2741/2741; SuperAdmin 426/426; Domain 35/35; Integration PG 75/75;
+  dotnet format OK. Probado en pantalla con 82 corridas, en escritorio y celular.
+- **En prod (2026-12-16 07:36)**: v0.16.498 desplegada con OK del usuario y backup previo. Las tres opciones nuevas de
+  compras siguen sin activar.
+- **Siguiente**: desplegar v0.16.499 solo con OK.
+
+## 2026-12-16 - ECOREX.desarrollo: integra 3 ramas de ECOREX.compras como v0.16.498 (sin desplegar)
+
+- **Hecho**: feat/flujo-reabrir-formulario-al-volver (cd05e651), feat/cotizar-matriz-modo-prueba (ce88b628) y
+  feat/rfq-respuesta-mueve-tarjeta (515e6214). En FormResponseService y WorkflowEngine queda la version del tronco
+  (GetTaskCurrentStepAsync y CloseTaskStepAsync siguen retirados) mas lo propio de la rama.
+- **Regla unica** de compuerta automatica: vive en WorkflowInboxProjection y FlowRoutePreview delega.
+- **ADR**: el de reabrir formulario pasa a ADR-0246. El 0244 es del lector movil y el 0245 lo tiene tomado la rama de
+  pronosticos (aun sin subir).
+- **Migracion dual** AddWorkflowReopenFormsOnRestart regenerada encima de AddTaskPreviousColumn; solo agrega
+  workflow_definitions.reopen_forms_on_restart (bool, false). Una BD local que ya aplico la version vieja de la rama
+  tiene la columna creada y fallara al migrar.
+- **Ajuste de integracion**: al responder el proveedor, la tarjeta se mueve con ExecuteUpdate, que no pasa por el
+  interceptor; ahora sella tambien previous_column_id para que el "viene de" del lector movil sea correcto.
+- **Pruebas**: build Release 0 errores; dotnet format OK; Application 2741/2741; SuperAdmin 426/426; Domain 35/35;
+  Integration PG 92/92 (flujos, bandeja, reglas, recorrido, modo prueba, portal RFQ, aislamiento). SQL Server solo
+  compila: pr-check excluye las clases *_SqlServer, asi que tampoco se prueba en el CI.
+- **En prod (2026-12-16)**: v0.16.497 desplegada. Puesta al dia de 384 ordenes de AGRO con flujo atrasado, con OK del
+  usuario y backup previo.
+- **Siguiente**: desplegar solo con OK (migracion: backup antes). Despues, tambien con OK, configurar en AGRO la opcion
+  del flujo, la regla de cotizacion y la columna de respuesta: nada de eso queda activado.
+
+## 2026-12-15 - ECOREX.desarrollo: el lector movil dice de que estado viene la actividad y a cual pasa (ADR-0244, v0.16.497)
+
+- **Hecho** (rama feat/movil-recorrido-estado): al leer un codigo en /movil/tablero se ve VIENE DE / ESTA EN / PASA A
+  (una fila por ruta si hay decision) y el boton dice el destino. Con flujo manda el paso vigente; si la tarjeta se va a
+  devolver se advierte en rojo antes de confirmar. Avanza cualquiera que vea el tablero y queda en la bitacora; los
+  pasos con formulario o decision siguen siendo del responsable (si el paso no tiene ninguno configurado, de quien vea
+  el tablero). Antes el formulario del paso lo podia abrir cualquiera.
+- **Piezas**: FlowRoutePreview (regla de rutas unica, la usa tambien WorkflowEngine), ITaskStageService,
+  TaskStageTimeline, MovilRecorrido.razor. Se retiran GetTaskCurrentStepAsync y CloseTaskStepAsync.
+- **Migracion dual** AddTaskPreviousColumn: task_items.previous_column_id nula, sin FK ni relleno; la sella el
+  interceptor de guardado. Las tareas anteriores se reconstruyen desde la bitacora y los pasos del flujo.
+- **Pruebas**: build Release 0 errores; Application 2736/2736; SuperAdmin 426/426; Integration PG: recorrido 6/6,
+  aislamiento 3/3, motor de flujos 13/13, tableros 12/12, bandeja 6/6, seguimiento 5/5. Sin correr en local (quedan al CI):
+  WorkflowStartService, WorkflowAgentStep y SQL Server. Probado en pantalla con una OT local: avance normal y devolucion.
+- **Ojo**: donde las tarjetas se movieron a mano el flujo va atras, y el lector mostrara el aviso rojo en casi todas.
+- **Siguiente**: push y deploy solo con OK del usuario (migracion: backup antes).
+
+## 2026-12-15 - Flujos: reabrir el formulario al reiniciar (ADR-0246, rama feat/flujo-reabrir-formulario-al-volver)
+
+- Agentes: ECOREX.compras. Rama montada sobre fix/flujo-menu-compuerta-atendida (la incluye).
+- Hecho: opcion por flujo "Reabrir el formulario al reiniciar" en Propiedades del flujo, apagada por defecto. Al
+  rechazar, el formulario del paso vuelve a quedar editable con sus datos y al enviarlo o cerrar la actividad el
+  flujo avanza. Queda en la auditoria de la respuesta.
+- Migracion aditiva dual AddWorkflowReopenFormsOnRestart (columna bool).
+- Siguiente: integrar y desplegar solo con OK del usuario; despues activar la opcion en FLW-REQMAT de AGRO.
+
+## 2026-12-15 - Flujos: el paso anterior no ofrece las rutas de una compuerta atendida (rama fix/flujo-menu-compuerta-atendida)
+
+- Agentes: ECOREX.compras.
+- Hecho: si la compuerta la decide una persona (AllowsAssignment) o un enlace de decision, sus salidas ya no
+  aparecen en el paso anterior (menu del diagrama, formulario del paso, tablero movil y MCP); se eligen en la propia
+  compuerta. La regla quedo en un solo lugar: WorkflowInboxProjection.IsAutomaticGateway, igual a la del motor. Con
+  compuerta automatica nada cambia.
+- Verificado con prueba de integracion (forma de FLW-REQMAT de AGRO): al rechazar, el flujo vuelve a Solicitud en un
+  ciclo nuevo a cargo de quien pidio. El formulario sigue enviado; se corrige con "Reabrir" y la segunda vuelta usa
+  los datos nuevos, incluido el aprobador. Reenviarlo no avanza el flujo: el paso se cierra con "Cerrar actividad".
+- Sin migracion. Siguiente: integrar y desplegar con OK del usuario.
+
+## 2026-12-15 - Compras: modo prueba de la cotizacion automatica (rama feat/cotizar-matriz-modo-prueba)
+
+- Agentes: ECOREX.compras.
+- Hecho: COTIZAR_SEGUN_MATRIZ tiene el parametro opcional "proveedorPrueba" (lista de proveedores del Directorio). Con
+  valor, la RFQ se crea solo para ese proveedor. Un valor invalido hace fallar la regla sin cotizar a nadie. Vacio =
+  comportamiento de siempre. Ver ADR-0221.
+- Corregido de paso: sin formulario RFQ configurado, la cotizacion por lote fallaba despues de crear la tarea y la
+  dejaba huerfana; ahora crea la RFQ sin sembrar lineas.
+- Sin migracion. Siguiente: desplegar ANTES de configurar la regla (una version anterior ignora el parametro y
+  cotizaria a los proveedores reales); activar en AGRO solo con OK del usuario.
+
+## 2026-12-15 - Cotizaciones: la tarjeta pasa sola a "Respuesta recibida" (rama feat/rfq-respuesta-mueve-tarjeta)
+
+- **Hecho**: cuando el proveedor responde por el portal, la tarjeta de la cotizacion pasa a la columna elegida en
+  Requerimientos > Configuracion (adenda ADR-0218). Solo avanza dentro de su tablero; sin configurar no cambia nada.
+  Sin migracion.
+- **Pruebas**: RfqPortalMueveTarjetaTests (PG).
+- **Config en prod (AGRO)**: tablero propio COTIZACIONES DE COMPRAS (PRY-0013) con OK del usuario; las cotizaciones ya
+  no caen en REQUERIMIENTO DE COMPRAS.
+- **Siguiente**: sin integrar; espera OK del usuario. Tras desplegar, elegir la columna en la configuracion de AGRO.
+
+## 2026-12-14 - ECOREX.desarrollo: integra claude/ecorex-mantenimientos-2f5579 (1b312839) como v0.16.496
+
+- **Hecho**: Mantenimientos (ADR-0225), 7 commits sin migraciones: kit de taller, aviso de codigos de cierre,
+  importar equipos desde Excel, plantilla de 13 tipos, hoja de vida en PDF, documentos del equipo, planeador
+  /mantenimientos-planeador, {ahora}/{hoy+N} con hora, aviso en vivo TaskChanged cuando el MCP cambia una tarea,
+  E11-E13 y E15 (tecnico sin el cargo del primer paso queda sugerido al coordinador), manual y simulaciones.
+  Conflictos: TableroMcpToolset (se conservan los parametros de main: medios, marketingPublish, marketingInsights,
+  metaConns, tikTokConns, y se agrega broadcaster al final) y PROGRESO.
+- **Ojo deploy**: E15 cambia el comportamiento en prod: programaciones con tecnico fijo o responsable del equipo cuyo
+  primer paso es del coordinador hoy fallan en silencio y empezaran a crear UNA actividad por programacion vencida.
+- **Pruebas**: build Release 0 errores; dotnet format OK en los 19 .cs tocados; SuperAdmin 426/426; Integration PG
+  Mantenimientos + McpTableros + FormSystemTokens 58/58 (SQL Server en CI).
+- **Siguiente**: push y deploy solo con OK del usuario. Pendiente menor E14 ("Faltan 1 codigo").
+
+## 2026-12-14 - Mantenimientos: manual de programaciones para un usuario novato + simulaciones con novedades + E11-E13 (rama claude/ecorex-mantenimientos-2f5579)
+
+- Agentes: ECOREX.mantenimientos (documentacion).
+- Hecho: la seccion E del manual (docs/mantenimientos/manual) se reescribio para quien nunca programo un
+  mantenimiento: "Programaciones desde cero" (que es, tipo, una vez/recurrente, primera y proxima fecha, la
+  anticipacion con ejemplo, los 3 modos de responsable, estados, ejemplo de calendario, como decide el sistema y
+  lista de chequeo) y "Preguntas y novedades". Casos nuevos CU-25 (primera configuracion: kit, concepto,
+  codigos), CU-26 (planeador), CU-27 (pausar/reactivar/editar/eliminar) y CU-28 (vencido o con error).
+  Historias nuevas del simulador: H9, H10 (vencido por falta de concepto) y H11 (vacaciones del tecnico, equipo
+  en taller, contrato cancelado). 20 capturas nuevas p01-p26, anonimizadas. El boton se llama "Lanzar ahora"
+  (el manual decia "Generar ahora"). Corrida 5 en RESULTADOS-CASOS.md: 5/5 PASA.
+- Hallazgos corregidos con OK del usuario (segundo commit): E11 eliminar una programacion pide confirmacion;
+  E12 un equipo Fuera de servicio no genera preventivos ni sale en el planeador (la ficha lo avisa; "Lanzar
+  ahora" sigue disponible); E13 editar conserva activa/pausada (una "una vez" ya generada con fecha nueva se
+  reprograma). Pendiente menor: E14 texto "Faltan 1 codigo". Capturas nuevas p25a y p27.
+- Puerta: build verde, dotnet format OK en lo tocado, SuperAdmin.Tests 408/408, Integration PG Mantenimientos
+  24/24 (prueba nueva Programacion_EditarRespetaLaPausaYFueraDeServicioNoGenera). SQL Server en CI. SIN migraciones.
+- Siguiente: integrar al tronco con lo demas de la rama y deploy con OK del usuario.
+- Completitud de simulaciones (pedido del usuario: H9 "escueta", pasos que solo senalaban): H9 rehecha como "Empresa
+  nueva: del primer equipo al primer preventivo" (21 pasos, 14 con clic/escritura) sobre un tenant sin nada: kit,
+  alta del compresor EQ-0001 con su ficha, programacion cada 3 meses al responsable del equipo, Lanzar ahora,
+  tarjeta en el tablero, el coordinador confirma al tecnico sugerido y cierra su paso, el trabajo llega al tecnico,
+  planeador de diciembre y marzo, y la novedad del codigo cambiado. 17 capturas nuevas n01-n17 anonimizadas. H7 y
+  H11 reforzadas (clics en vez de solo mirar). CU-19 con pasos 4 y 5, nota del primer paso y pregunta frecuente
+  nueva.
+- E15 (CORREGIDO, opcion del usuario "coordinador con sugerido"): con el flujo del kit, una programacion con tecnico
+  fijo o responsable del equipo NO creaba la actividad (el primer paso es del cargo coordinador y el tecnico no lo
+  ocupa). Ahora nace para el coordinador, la descripcion dice "Tecnico sugerido: ..." y el formulario del paso trae
+  al tecnico elegido (PrefillDraftAsync). Aplica tambien a fallas y recepciones con tecnico. Puerta: build verde,
+  format OK, Integration PG Mantenimientos 24/24 (prueba del kit ampliada).
+- Bloqueos: ninguno.
+
+## 2026-12-14 - ECOREX.desarrollo: integra feat/directorio-modular (0cb995e4) como v0.16.495
+
+- **Hecho**: Directorio Modular, abrir la ficha de un vinculado y volver (e08be1b0): boton "Abrir su ficha" en cada
+  vinculo del panel de relaciones; la ficha vinculada abre encima con "Volver a <anterior>"; Guardar regresa a la
+  anterior; la X cierra y recarga el listado; pregunta si hay cambios sin guardar. Sin migracion. Merge limpio sobre
+  v0.16.494 (se conserva el titulo por nombre de menu).
+- **Pruebas**: build Release, dotnet format de los archivos tocados, tests Application y SuperAdmin.
+- **Siguiente**: deploy con OK del usuario (dado en el pedido) y revision en prod (Directorio Modular).
+
+## 2026-12-14 - ECOREX.desarrollo: titulo del modulo = nombre en el menu (Autorizacion compras DIAN) v0.16.494
+
+- **Hecho**: pedido del usuario: al entrar a /autorizacion-compras-dian el titulo (h1 y pestana) es el nombre que el
+  tenant le dio al elemento en el Administrador de Menu (p. ej. "Buzon factura compra electronica"); sin menu queda el
+  nombre fijo. Helper puro MenuConfig/MenuItemTitle.Find (ruta sin / ni mayusculas ni query; solo Items) + servicio
+  SuperAdmin MenuTitleService (vista asignada del usuario o la IsDefault, scope aislado). Reusable en otros modulos.
+  Sin migracion.
+- **Pruebas**: build 0 errores; MenuItemTitleTests 6; SuperAdmin 425; format OK.
+- **Siguiente**: deploy con OK del usuario.
+
+## 2026-12-14 - ECOREX.desarrollo: integra feat/conciliador-menu-opciones (b68e6af7) como v0.16.493
+
+- **Hecho**: Autorizacion facturas compras DIAN (/autorizacion-compras-dian): boton "Ordenar" con orden en cascada
+  de las fichas (Proveedor, Fecha, NIT, Factura, Total; asc/desc por nivel); "Solo mis documentos" arranca sin marcar
+  y se recuerda por usuario. Orden y casilla en UserTablePreference (clave "autorizacion-compras-dian"); un JSON viejo
+  sigue leyendo. Sin migracion.
+- **Pruebas**: en la rama SuperAdmin 425 (4 nuevas, AutorizacionFichasOrdenTests) y prueba en BD copia (persiste al
+  recargar). Tras el merge: build de la solucion + SuperAdmin.
+- **Siguiente**: deploy con OK del usuario (no domingo 01-13h).
+
+## 2026-12-14 - ECOREX.desarrollo: integra feat/conciliador-menu-opciones (84b43e6f) como v0.16.492
+
+- **Hecho**: Conciliador DIAN, lista del Contenedor que depende de la fila. En "Campos de la tabla" (columna fija OC /
+  N factura SISTEMA y campos a medida tipo Lista del Contenedor) bloque "Depende de la fila": dato de la fila
+  (nit_proveedor / nombre_proveedor / num_factura_proveedor), columna del contenedor, coincidencia exacta y fila sin
+  dato = lista vacia; se guarda en DataLookupConfig.Filters (FromFieldKey); la grilla pasa FormValues de la fila.
+  Motor de listas: DataLookupFilterConfig.Exact + ExactFilterColumns (igualdad con trim, sin mayusculas); por defecto
+  sigue "contiene" (sin cambio para formularios, tercero ni item). Sin migracion.
+- **Pruebas**: en la rama build, Application 2718, SuperAdmin 421, integracion DataContainerPaging + DataLookup 26; BD
+  copia: una fila muestra solo las OC de su proveedor. Tras el merge: build, Application, SuperAdmin, integracion PG.
+- **Siguiente**: deploy con OK del usuario (no domingo 01-13h).
+
+## 2026-12-14 - ECOREX.desarrollo: el agente de seguimiento ya no le escribe a casos decididos v0.16.491
+
+- **Sintoma** (prod AGRO): un cliente aprobo por el enlace y la tarea estaba en Cierre, pero el nodo "Agente
+  seguimiento inteligente" le seguia escribiendo (2 tareas reportadas). El fork abre 3 ramas (Notificacion por enlace,
+  agente con cadencia, compuerta humana); un EndEvent solo apaga su rama y el paso del agente quedaba Pending + vigente
+  reteniendo la linea. Medicion: 284 de 354 seguimientos vivos ya estaban en casos con fin.
+- **Hecho**: (A) WorkflowEngine: al llegar a un EndEvent cierra en silencio los pasos vigentes de nodos con agente y
+  cadencia (Skipped, sin reintento ni espera) y suelta la linea con marca de cierre-por-flujo (SARA atiende sin
+  duplicar). (C) WorkflowDecisionLinkService: al decidir el cliente por el enlace, cierra igual la rama del agente (la
+  rama del enlace ya enruto; el agente NO enruta para no crear un segundo "Cliente decide comprar"). (B) red de
+  seguridad en WorkflowAgentStepRunner antes de invocar al modelo: si hay fin Completed en el ciclo o un enlace usado
+  en otra compuerta despues de que arranco el paso, se cierra sin escribir ni gastar tokens. Helper comun
+  WorkflowInstanceLifecycle.CloseDecidedFollowUpStepsAsync. Sin migracion.
+- **Pruebas**: Integration PG WorkflowFollowUpClosureTests 5/5 (compra, no compra, enlace, red de seguridad, sin
+  decision sigue igual) + 72 de flujos/agentes/enlaces; Application 2717; SuperAdmin 421; format OK.
+- **Siguiente**: deploy con OK del usuario. Ojo: una de las tareas reportadas seguia en prod con el paso del agente Pending + vigente.
+
+## 2026-12-14 - ECOREX.desarrollo: integra feat/directorio-modular (25a7a099) como v0.16.490
+
+- **Hecho**: Directorio Modular: (1) campo nuevo "Correo del contacto" (mod_publica, despues de Cargo); el correo del
+  contacto ya no se copia a la empresa. (2) mover un campo a otra seccion con sus datos (los de sistema no). (3) la
+  ficha de una organizacion ya no muestra "Cargo" vacio. Migraciones SOLO de datos, idempotentes, Down vacio: PG
+  20261213120000 / SQL Server 20261213120100 AddModularCorreoContacto (inserta correo_contacto en los tenants con
+  mod_publica y corre el orden de los campos tras cargo; no toca terceros). Se numera 490 porque 489 ya era del
+  conciliador.
+- **Pruebas**: build Release, format de los archivos tocados, Application, SuperAdmin, Integration PG
+  (ModularCorreoContacto, ModularMoverCampo, TerceroDefaultOnCreate), has-pending-model-changes.
+- **Siguiente**: deploy (OK del usuario para esta version) con backup previo; revision en SOLDARCO.
+
+## 2026-12-14 - ECOREX.desarrollo: integra feat/conciliador-menu-opciones (7f7f3eb8) como v0.16.489
+
+- **Hecho**: Conciliador DIAN, visor de archivos de la fila (clip): primero el proveedor integrador (NEWTON_*), luego
+  otros y al final la DIAN (DIAN_*); en cada grupo el PDF antes que el XML; por defecto abre el PDF del integrador.
+  ConciliacionDian.OrdenarArchivos + ConciliacionArchivosOrdenTests. Sin migracion.
+- **Pruebas**: build de la solucion y SuperAdmin.Tests tras el merge.
+- **Siguiente**: deploy con OK del usuario (no domingo 01-13h).
+
+## 2026-12-14 - ECOREX.desarrollo: integra feat/conciliador-menu-opciones (cc19852b) como v0.16.488
+
+- **Hecho**: Extraccion de datos > flujo > Historial de corridas con filtro por fecha. Nuevo
+  IScrapeFlowService.ListRunsBetweenAsync(flowId, desdeUtc, hastaUtc, take=500): con fecha trae todas las corridas de
+  ese dia (hora local del servidor, la de la columna "Cuando"); "Quitar fecha" vuelve a las ultimas 10. KPI sin
+  cambio. Sin migracion.
+- **Pruebas**: en la rama build + format; BD copia: 13/11 muestra sus 77 corridas, dia vacio lo indica, quitar fecha
+  vuelve a 10. Tras el merge: build de la solucion y SuperAdmin.Tests.
+- **Siguiente**: deploy con OK del usuario (no domingo 01-13h).
+
+## 2026-12-14 - directorio: ir a la ficha de un contacto y volver (Directorio Modular)
+
+- **Pedido**: en el prototipo del Modular (ficha-modal.js) se puede abrir la ficha de un contacto desde las relaciones
+  de la organizacion, pero no hay forma de regresar. Llevarlo a la app CON regreso.
+- **Hecho**: `DmRelacionesPanel` agrega en cada vinculo el boton "Abrir su ficha". `DirectorioModularFichaModal`
+  maneja una pila de navegacion propia (sirve en Directorio, Gestor de contactos y asistente de tareas): la ficha
+  vinculada se abre encima con barra "Volver a <anterior>" y miga de pan; el boton del pie pasa a "Volver"; Guardar
+  en una ficha abierta asi guarda y regresa a la anterior (recargada); la X cierra todo y, si se guardo algo en el
+  camino, el padre recarga su listado. Con cambios sin guardar pregunta antes de salir. La conversion persona ->
+  organizacion tambien abre la nueva organizacion con "Volver". Sin migracion.
+- **Pruebas**: BD copia (SOLDARCO Modular): empresa -> contacto -> empresa -> volver -> volver; guardar cargo en el
+  contacto vuelve a la empresa con el cargo del vinculo actualizado; X recarga el listado; aviso de cambios sin
+  guardar. Build Release de la solucion + SuperAdmin.Tests 419/419.
+
+## 2026-12-14 - directorio: el Cargo de una organizacion se veia vacio (Directorio Modular)
+
+- **Reporte**: "cuando se registra un contacto el cargo no se esta guardando" (SOLDARCO, Modular).
+- **Diagnostico**: el cargo SI se guarda en la persona (reproducido por Chrome en local y en prod con un
+  registro de prueba ya borrado: crear empresa+contacto, contacto solo, editar). Lo que se ve vacio es la
+  ficha de la ORGANIZACION al consultarla: mostraba el campo "Cargo" (que es del contacto) vacio, porque la
+  visibilidad por naturaleza solo ocultaba los campos con sufijo `_contacto`. El cargo real aparece abajo en
+  "Contactos de la organizacion".
+- **Hecho**: lista unica `DirectorioModularDefaults.CamposSoloPersona` (contacto, telefono_contacto, cargo,
+  correo_contacto) usada por el reparto org+persona y por el modal; en edicion de una organizacion ya no se
+  muestra "Cargo". Sin migracion.
+- **Dato de prod**: 6 de 13 personas recientes de SOLDARCO no tienen cargo y no queda rastro en ficha ni
+  vinculo: se crearon sin cargo (no se perdio).
+
+## 2026-12-12 - ECOREX.desarrollo: integra feat/conciliador-menu-opciones (71227318 + 24a34620) como v0.16.487
+
+- **Hecho**: (1) grilla del Conciliador DIAN: las columnas se pueden angostar aunque tengan cajas de edicion
+  (conciliacion-dian.js ?v=4). (2) Extraccion de datos: paso nuevo ScrapeStepKind.AplicarReglasConciliacion = 24, solo
+  servidor (antes de exigir la colmena): completa el proveedor integrador desde el XML guardado y aplica DE VERDAD las reglas
+  del conciliador a los pendientes de todos los CCD abiertos, un scope por documento; config MappingJson
+  {CompletarIntegrador, SoloSimular}; si falla la corrida queda en error. Editor ExtraccionDatos + MCP
+  aplicar_reglas_conciliacion. Fix: el paso nuevo queda al final (max+1). Sin migracion.
+- **Pruebas**: en la rama build Release, format, Application 2711, SuperAdmin 419; BD copia: simulacion sin escribir, real
+  7 CCD / 1054 pendientes / 784 cambios, segunda corrida 0. Tras el merge: build, SuperAdmin, has-pending-model-changes.
+- **Siguiente**: deploy con OK del usuario (no domingo 01-13h). NO agregar el paso al flujo de SOLDARCO en prod sin OK.
+
+## 2026-12-12 - ECOREX.desarrollo: orden en cascada de las tarjetas por columna, por usuario v0.16.486
+
+- **Hecho**: menu "..." de la columna del tablero: "Ordenar tarjetas" (hasta 3 criterios encadenados: fecha limite,
+  prioridad, llegada a la columna, creacion, inicio, numero, titulo/cliente, encargado, progreso; asc/desc), "Aplicar a
+  todas" y "Quitar orden (volver al manual)". Icono en la cabecera de la columna ordenada con el detalle. Solo vista:
+  se guarda por usuario en UserTablePreference (clave tablero-orden:{board}), sin migracion; no toca el orden manual de
+  los demas. Vacios al final; empates conservan el orden manual. Logica pura en BoardColumnSort (Application).
+- **Pruebas**: build OK; Application BoardColumnSortTests 6/6; vista previa 5234 tablero SOPORTE Y DESARROLLO (BITCODE):
+  numero desc, persiste al recargar, cascada Prioridad desc + Numero asc aplicada a las 5 columnas, quitar orden en una
+  columna la devuelve al manual; 0 errores en logs; preferencia de prueba borrada.
+- **Siguiente**: deploy con OK del usuario.
+
+## 2026-12-12 - directorio: mover un campo a otra seccion (Directorio Modular)
+
+- **Pedido**: el cliente reordena muchos campos; hoy cambiar un campo de seccion era borrarlo y crearlo de nuevo.
+- **Hecho**: en Configurar directorio > Secciones y campos, al editar un campo hay un selector "Seccion"; al guardar
+  el campo pasa al final de la otra seccion CON sus datos (la ficha de cada tercero se traslada; no pisa un valor que
+  ya exista alla). Una sola transaccion; las fichas se leen sin seguimiento (el contexto del circuito puede tenerlas
+  viejas) y se escriben directo. No se mueven: campos de sistema (decision del usuario), clave repetida en el
+  destino ni campos repetidos con otros. Sin migracion.
+- **Pruebas**: Application 2711, SuperAdmin 418, integracion PG 5 (ModularMoverCampo + ModularCorreoContacto).
+  Probado en la app local (copia SOLDARCO con la variante Modular activada en la copia): "Zona prueba" paso de
+  publica a comercial con el dato "Norte" de 1 registro.
+- **Ojo**: un reporte guardado que use ese campo lo referencia por seccion.campo; tras moverlo hay que reelegirlo.
+
+## 2026-12-12 - directorio: correo del contacto separado del de la empresa (Directorio Modular)
+
+- **Problema**: en el Modular habia un solo "Correo electronico"; en el alta Organizacion + Persona se copiaba a los
+  dos (v0.16.100), asi la empresa quedaba con el correo de su contacto (caso BANCO DE LA REPUBLICA).
+- **Hecho**: campo nuevo `correo_contacto` ("Correo del contacto") despues de Cargo, como el telefono: la persona usa
+  el suyo (respaldo en `correo` para fichas viejas) y la organizacion `correo`. Importacion y edicion siguen la misma
+  regla. Migracion SOLO de datos `AddModularCorreoContacto` (PG + SQL Server): agrega el campo a las empresas con el
+  Modular sembrado; idempotente. Los registros existentes NO se tocan (decision del usuario).
+- **Pruebas**: Application 2711; integracion PG 12 (3 nuevas, ModularCorreoContactoTests). Migracion probada 2 veces
+  en copia local (`ecorex_dirdef`).
+- **Antes**: la rama se puso al dia con main (v0.16.485).
+
 ## 2026-12-12 - ECOREX.desarrollo: Geografia sugiere ciudades de otros paises (ADR-0243, pedido de formularios_sol) v0.16.485
 
 - **Hecho**: Ciudad gana Pais (migracion dual CiudadPaisMundo, default Colombia, indice (Pais, Nombre)). CSV embebido
@@ -573,6 +916,22 @@ Agente: ECOREX (Claude Opus 5.5). Rama `feat/marketing-meta` (worktree), sin dep
   prueba; primera publicacion visible solo con su OK. Integrar via ECOREX.desarrollo; deploy con OK.
 - **Bloqueos**: App Review + verificacion del negocio para clientes externos (fuera de codigo).
 
+## 2026-12-08 - Mantenimientos: mejoras de la revision de documentacion (rama claude/ecorex-mantenimientos-2f5579)
+
+- Agentes: ECOREX.mantenimientos (desarrollo), hallazgos de la sesion de documentacion.
+- Hecho: rama al dia con el tronco (v0.16.458). b728fe82 - kit de taller, aviso de codigos de cierre que faltan,
+  importar equipos desde Excel (valida por fila, crea solo las validas) y plantilla de 13 tipos. Segundo commit -
+  hoja de vida imprimible en PDF, documentos del equipo en el Gestor Documental (OrigenDocumento.Equipo, sin
+  migracion), planeador de preventivos (/mantenimientos-planeador), custodia con ultimos 100 + "Ver todos", y
+  menores: {ahora}/{hoy+N} con hora en campos fecha-hora, impresion de fecha-hora, nombre del actor en la
+  bitacora del flujo, listas con origen externo sin exigir opciones, ayuda del ancho en px, y aviso en vivo
+  (TaskChanged) cuando el MCP cambia una tarea. Anexo en ADR-0225.
+- Compuerta automatica (P1): aplicada en la configuracion de prod con OK del usuario (respaldo 2026-12-08 12:50).
+- Puerta: build verde, dotnet format OK en lo tocado, SuperAdmin 408/408, Integration PG Mantenimientos + aviso MCP
+  46/46 (SQL Server en CI). SIN migraciones.
+- Siguiente: integrar al tronco y deploy con OK del usuario. Pendientes de decision del usuario: hallazgos 8, 9, 18,
+  19 y 20. Descartado: 17 (ya estaba en el tronco).
+- Bloqueos: ninguno.
 
 ## 2026-12-08 - v0.16.458 - MCP del Estudio de contenido + MCP del aviso "Al terminar" y enlace publico del libro (rama feat/mcp-terminar-tarea)
 
@@ -5601,7 +5960,6 @@ AiCompose pendiente de validar con agente real en CANVAS-EMP (requiere agente + 
 - Build de solucion verde. ADR-0125. Pendiente: validacion E2E (cliente envia comprobante en seguimiento ->
   adjunto en la tarea del WorkflowInstance, sin duplicar). NO desplegar sin OK.
 
-
 ## 2026-10-19 - v0.16.210: calendario (dia/semana/mes) + voz "Agent ID" + prueba de llamada + limpieza YCloud
 
 - CALENDARIO (ActivityBoardDetail): vistas Dia/Semana/Mes + boton Hoy + flechas que navegan segun la vista;
@@ -5616,7 +5974,6 @@ AiCompose pendiente de validar con agente real en CANVAS-EMP (requiere agente + 
   PlaceCallAsync (linea por defecto) con confirmacion "llamada real, tiene costo"; muestra call_id o error.
 - LIMPIEZA: removido el log crudo temporal [YCLOUD-RAW-TMP] de /webhooks/ycloud (ya confirmado que el estado de
   entrega fluye y correlaciona por id de YCloud o wamid; el log volcaba datos personales).
-
 
 ## 2026-10-19 - v0.16.208: UX detalle de tarea (Reabrir en forms de paso + navegar entre tareas de la columna) (DESPLEGADO)
 
@@ -6434,7 +6791,6 @@ AiCompose pendiente de validar con agente real en CANVAS-EMP (requiere agente + 
   (b) la migracion quedo DUAL (PG + SQL Server), solo la columna perfil, sin drift. Build verde.
 - Siguiente: deploy (lo corre el usuario).
 
-
 ## 2026-09-29 - Plantillas: token {sistema.fechalarga} + TinyMCE conserva <style> del membrete - rama feat/plantilla-fechalarga-style
 
 - Hand-off de la sesion de plantillas (config). Dos cambios de codigo, sin migracion.
@@ -6463,7 +6819,6 @@ AiCompose pendiente de validar con agente real en CANVAS-EMP (requiere agente + 
   (application/pdf) y ClaudeVision un bloque type=document. Otros proveedores devuelven vacio.
 - Build SuperAdmin verde. Aplica tanto a PDFs reales (Evolution, ya en tronco 52569fe6) como al emulador.
 - Siguiente: validar por emulador (ai_agent_cache_values con factura_costoservicioenergia=650000) y desplegar.
-
 
 ## 2026-09-29 - Evolution: ingerir DOCUMENTOS (PDF) entrantes (MERGEADO a trunk)
 
@@ -6500,8 +6855,6 @@ AiCompose pendiente de validar con agente real en CANVAS-EMP (requiere agente + 
   Ambas migraciones aplicadas al arrancar.
 - Con el membrete ya en prod, queda habilitado crear plantillas de documento CON header (sesion de plantillas).
 - Pendiente aparte (rama, sin merge): feat/evolution-document (ingerir PDF por Evolution).
-
-
 
 ## 2026-09-28 - Plantillas de documento: membrete de empresa por grupo + PDF por documento - rama feat/plantillas-pdf-membrete
 

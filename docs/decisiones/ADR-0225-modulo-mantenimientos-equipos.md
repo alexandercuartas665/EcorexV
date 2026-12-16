@@ -150,3 +150,22 @@ Decisiones tomadas con el usuario (preguntas de diseno de G3):
 - El toggle "hay que recoger el equipo" de `MTTO-ASIG` NO dispara la recogida: se programa con el boton (decision
   de no leer un campo de otro formulario para crear tareas).
 - Grilla: columna, KPI ("En taller", "Por recoger") y filtro rapido de custodia; chip en tarjetas y en la ficha.
+
+## Anexo 2026-12-08 - mejoras de la revision de documentacion
+
+- **Kit de taller** (`IMttoKitService`, recurso embebido `Kit/mtto-taller.json`): instala de una vez los
+  formularios, conceptos y flujos del taller; idempotente (lo que ya existe por codigo no se duplica).
+- **Aviso de codigos**: Configuracion > Programacion avisa los codigos de campo de cierre que faltan en los
+  formularios (`RevisarCodigosAsync`), para que el cierre automatico no falle en silencio.
+- **Importar equipos desde Excel**: plantilla por tipo (columnas fijas + campos editables del tipo, hoja Listas con
+  validacion e Instrucciones). Primero valida fila por fila (cliente por NIT o nombre exacto, responsable por correo
+  o nombre, serial repetido); al aplicar crea SOLO las filas validas en una transaccion. Tope 2000 filas.
+- **Plantilla de 13 tipos** de equipo para el asistente de configuracion.
+- **Hoja de vida en PDF**: `/mantenimientos/hoja-de-vida/{id}`, pagina imprimible (EmptyLayout + window.print), con
+  datos, secciones, historial, custodia completa, programaciones y documentos. Sin motor de plantillas.
+- **Documentos del equipo**: se guardan en el Gestor Documental (`OrigenDocumento.Equipo`, categoria
+  "Equipos (Mantenimientos)"), con versiones y borrado logico. Sin migracion (el enum se guarda como entero).
+- **Planeador de preventivos**: `/mantenimientos-planeador`, mes calendario con las fechas proyectadas de las
+  programaciones activas (vencido / programado) y las actividades ya creadas (en curso / cerrado). Rango maximo
+  400 dias, 500 ocurrencias por programacion.
+- **Custodia**: la ficha muestra los ultimos 100 movimientos y el total, con "Ver todos" a pedido.

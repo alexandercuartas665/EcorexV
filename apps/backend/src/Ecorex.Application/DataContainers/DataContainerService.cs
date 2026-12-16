@@ -345,6 +345,14 @@ public sealed class DataContainerService : IDataContainerService
             {
                 if (string.IsNullOrWhiteSpace(raw)) { continue; }
                 var colId = columnId;
+                if (query.ExactFilterColumns?.Contains(colId) == true)
+                {
+                    // Igualdad (sin mayusculas ni espacios de los extremos): llaves tipo NIT.
+                    var eq = raw.Trim().ToLowerInvariant();
+                    rowsQ = rowsQ.Where(r => _db.DataContainerCells
+                        .Any(c => c.RowId == r.Id && c.ColumnId == colId && c.Value != null && c.Value.Trim().ToLower() == eq));
+                    continue;
+                }
                 var f = $"%{EscapeLike(raw.Trim().ToLowerInvariant())}%";
                 rowsQ = rowsQ.Where(r => _db.DataContainerCells
                     .Any(c => c.RowId == r.Id && c.ColumnId == colId && c.Value != null && EF.Functions.Like(c.Value.ToLower(), f, LikeEscape)));

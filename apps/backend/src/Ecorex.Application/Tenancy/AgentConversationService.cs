@@ -58,20 +58,24 @@ public sealed class AgentConversationService : IAgentConversationService
         // Hay un agente conectado a esta linea?
         var binding = await _db.AiAgentLineBindings.AsNoTracking()
             .FirstOrDefaultAsync(b => b.WhatsAppLineId == lineId && b.IsConnected, cancellationToken);
-        if (binding is null) { return; }
-
-        var agent = await _db.AiAgents.AsNoTracking().FirstOrDefaultAsync(a => a.Id == binding.AgentId && a.IsActive, cancellationToken);
-        if (agent is null) { return; }
+        var agent = binding is null
+            ? null
+            : await _db.AiAgents.AsNoTracking().FirstOrDefaultAsync(a => a.Id == binding.AgentId && a.IsActive, cancellationToken);
+        if (binding is null || agent is null)
+        {
+            // Sin agente nadie responde, salvo la confirmacion de una BAJA: tambien la piden quienes recibieron una
+            // campana por una linea sin agente.
+            await ConfirmOptOutAsync(conv, lineId, agentId: null, cancellationToken);
+            return;
+        }
 
         // LISTA NEGRA: si el numero del contacto esta bloqueado por el tenant, ningun agente lo atiende. Si el bloqueo
         // es por BAJA se confirma una sola vez. Va antes de la pausa por cupo: la confirmacion no usa el modelo.
         var blocked = await _db.TenantBlockedNumbers.AsNoTracking()
-            .Select(b => new { b.Phone, b.Note }).ToListAsync(cancellationToken);
-        if (AgentControlCommands.IsBlocked(conv.ContactPhone, blocked.Select(b => b.Phone)))
+            .Select(b => b.Phone).ToListAsync(cancellationToken);
+        if (AgentControlCommands.IsBlocked(conv.ContactPhone, blocked))
         {
-            var optedOut = blocked.Any(b => b.Note == AgentOptOut.BlockNote
-                && AgentControlCommands.IsBlocked(conv.ContactPhone, new[] { b.Phone }));
-            if (optedOut) { await ConfirmOptOutAsync(conv, lineId, agent.Id, cancellationToken); }
+            await ConfirmOptOutAsync(conv, lineId, agent.Id, cancellationToken);
             return;
         }
 
@@ -309,9 +313,10 @@ public sealed class AgentConversationService : IAgentConversationService
         }
     }
 
-    // Confirma la BAJA si el ultimo entrante la pide y aun no se ha respondido. El cursor avanza ANTES de enviar: un
-    // fallo del proveedor deja la confirmacion sin salir (con rastro en la bitacora), pero nunca la repite.
-    private async Task ConfirmOptOutAsync(Conversation conv, Guid lineId, Guid agentId, CancellationToken cancellationToken)
+    // Confirma la BAJA si el ultimo entrante la pide, aun no se ha respondido y el numero quedo en la lista negra por esa
+    // razon. El cursor avanza ANTES de enviar: un fallo del proveedor deja la confirmacion sin salir (con rastro en la
+    // bitacora del agente, si lo hay), pero nunca la repite.
+    private async Task ConfirmOptOutAsync(Conversation conv, Guid lineId, Guid? agentId, CancellationToken cancellationToken)
     {
         var last = await _db.Messages.AsNoTracking()
             .Where(m => m.ConversationId == conv.Id && m.Direction == MessageDirection.Inbound)
@@ -321,11 +326,18 @@ public sealed class AgentConversationService : IAgentConversationService
         if (last is null || last.SentAt <= (conv.LastAnsweredInboundAt ?? DateTimeOffset.MinValue)
             || !AgentOptOut.IsOptOut(last.Body)) { return; }
 
+        var optedOut = await _db.TenantBlockedNumbers.AsNoTracking()
+            .Where(b => b.Note == AgentOptOut.BlockNote)
+            .Select(b => b.Phone)
+            .ToListAsync(cancellationToken);
+        if (!AgentControlCommands.IsBlocked(conv.ContactPhone, optedOut)) { return; }
+
         await _db.Conversations.Where(c => c.Id == conv.Id)
             .ExecuteUpdateAsync(s => s.SetProperty(c => c.LastAnsweredInboundAt, last.SentAt), cancellationToken);
 
         var sent = await _chat.SendViaLineAsync(conv.Id, lineId, AgentOptOut.ConfirmationText, Guid.Empty, cancellationToken);
-        await LogAsync(conv.TenantId, conv.Id, agentId,
+        if (agentId is not Guid loggedAgent) { return; }
+        await LogAsync(conv.TenantId, conv.Id, loggedAgent,
             sent.Ok ? AiAgentRunLogKind.Reply : AiAgentRunLogKind.Error,
             sent.Ok ? "Baja confirmada al cliente" : "No se pudo confirmar la baja al cliente",
             sent.Ok ? AgentOptOut.ConfirmationText : sent.Error, null, cancellationToken);

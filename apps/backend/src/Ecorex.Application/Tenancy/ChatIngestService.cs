@@ -295,6 +295,8 @@ public sealed class ChatIngestService : IChatIngestService
     /// <summary>
     /// Agrega el numero a la lista negra del tenant si a este contacto se le ofrecio la baja: el agente conectado a la
     /// linea tiene reactivacion encendida (sus mensajes y plantillas la ofrecen) o algun saliente del hilo menciono BAJA.
+    /// Tambien si recibio una campana del motor de acciones, haya o no agente en la linea: esos envios no quedan en el
+    /// chat, asi que se buscan en la bitacora del motor.
     /// Solo agrega al contexto: lo persiste el SaveChanges de la ingesta. IgnoreQueryFilters + TenantId explicito
     /// porque el webhook corre sin tenant ambiente.
     /// </summary>
@@ -308,9 +310,9 @@ public sealed class ChatIngestService : IChatIngestService
                                && b.WhatsAppLineId == lineId && b.IsConnected && a.IsActive
                            select new { a.Id, a.ReactivacionJson })
             .FirstOrDefaultAsync(cancellationToken);
-        if (agent is null) { return; }   // sin agente no hay mensajes automaticos que detener
 
-        if (AgentReactivacionConfig.Parse(agent.ReactivacionJson).IsNoop)
+        var offered = agent is not null && !AgentReactivacionConfig.Parse(agent.ReactivacionJson).IsNoop;
+        if (!offered && agent is not null)
         {
             var outbound = await _db.Messages.IgnoreQueryFilters()
                 .Where(m => m.TenantId == tenantId && m.ConversationId == conversation.Id && m.Direction == MessageDirection.Outbound)
@@ -318,8 +320,10 @@ public sealed class ChatIngestService : IChatIngestService
                 .Select(m => m.Body)
                 .Take(50)
                 .ToListAsync(cancellationToken);
-            if (!outbound.Any(AgentOptOut.OffersOptOut)) { return; }
+            offered = outbound.Any(AgentOptOut.OffersOptOut);
         }
+        // Sin agente ni campana no hay mensajes automaticos que detener.
+        if (!offered && !await ReceivedCampaignAsync(tenantId, conversation.ContactPhone, now, cancellationToken)) { return; }
 
         var digits = new string(conversation.ContactPhone.Where(char.IsDigit).ToArray());
         if (digits.Length < 7) { return; }   // la lista negra ignora entradas mas cortas
@@ -331,6 +335,7 @@ public sealed class ChatIngestService : IChatIngestService
         if (AgentControlCommands.IsBlocked(digits, blocked)) { return; }
 
         _db.TenantBlockedNumbers.Add(new TenantBlockedNumber { TenantId = tenantId, Phone = digits, Note = AgentOptOut.BlockNote });
+        if (agent is null) { return; }   // la bitacora es por agente; sin agente el rastro es la nota de la lista negra
         _db.AiAgentRunLogs.Add(new AiAgentRunLog
         {
             TenantId = tenantId,
@@ -339,8 +344,29 @@ public sealed class ChatIngestService : IChatIngestService
             OccurredAt = now,
             Kind = AiAgentRunLogKind.Info,
             Title = "El cliente pidio BAJA",
-            Content = "El numero quedo en la lista negra: el agente no le responde ni lo reactiva. Para deshacerlo, quitalo de la lista negra."
+            Content = "El numero quedo en la lista negra: el agente no le responde ni lo reactiva, y las campanas de WhatsApp lo omiten. Para deshacerlo, quitalo de la lista negra."
         });
+    }
+
+    /// <summary>
+    /// True si el motor de acciones le envio a este numero un WhatsApp de campana en los ultimos
+    /// <see cref="AgentOptOut.CampaignDays"/> dias. Los telefonos del directorio traen formato libre, por eso se
+    /// comparan normalizados en memoria; solo se consulta cuando el mensaje entero ya es una peticion de baja.
+    /// </summary>
+    private async Task<bool> ReceivedCampaignAsync(Guid tenantId, string contactPhone, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        if (Common.PhoneNumber.ToE164(contactPhone) is not { } phone) { return false; }
+        var since = now.AddDays(-AgentOptOut.CampaignDays);
+        var phones = await (from r in _db.ContactWorkflowRuns.IgnoreQueryFilters()
+                            join t in _db.Terceros.IgnoreQueryFilters() on r.TerceroId equals t.Id
+                            where r.TenantId == tenantId && t.TenantId == tenantId
+                                && r.Channel == Gestor.ContactWorkflowDispatcher.WhatsAppChannel
+                                && r.Status == ContactWorkflowRunStatus.Sent
+                                && r.DispatchedAtUtc >= since && t.Telefono != null
+                            select t.Telefono!)
+            .Distinct()
+            .ToListAsync(cancellationToken);
+        return phones.Any(p => Common.PhoneNumber.ToE164(p) == phone);
     }
 
     private bool TokenMatches(string encrypted, string provided)

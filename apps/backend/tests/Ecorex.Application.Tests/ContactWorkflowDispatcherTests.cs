@@ -39,6 +39,7 @@ public class ContactWorkflowDispatcherTests
         public DbSet<WhatsAppLine> WhatsAppLines => Set<WhatsAppLine>();
         public DbSet<Conversation> Conversations => Set<Conversation>();
         public DbSet<EmailTemplate> EmailTemplates => Set<EmailTemplate>();
+        public DbSet<TenantBlockedNumber> TenantBlockedNumbers => Set<TenantBlockedNumber>();
 
         protected override void OnModelCreating(ModelBuilder b)
         {
@@ -290,7 +291,7 @@ public class ContactWorkflowDispatcherTests
         public DbSet<ContactImportBatch> ContactImportBatches => NotUsed<ContactImportBatch>();
         public DbSet<FollowUpTask> FollowUpTasks => NotUsed<FollowUpTask>();
         public DbSet<Message> Messages => NotUsed<Message>();
-        public DbSet<TenantBlockedNumber> TenantBlockedNumbers => NotUsed<TenantBlockedNumber>();
+        public DbSet<TenantBlockedNumber> TenantBlockedNumbers => inner.TenantBlockedNumbers;
         public DbSet<MessageTemplate> MessageTemplates => NotUsed<MessageTemplate>();
         public DbSet<QuoteTemplate> QuoteTemplates => NotUsed<QuoteTemplate>();
         public DbSet<TemplateAsset> TemplateAssets => NotUsed<TemplateAsset>();
@@ -601,6 +602,30 @@ public class ContactWorkflowDispatcherTests
         Assert.Equal(0, written2);
         Assert.Equal(2, whatsapp.Sends);
         Assert.Equal(2, await inner.ContactWorkflowRuns.CountAsync());
+    }
+
+    [Fact]
+    public async Task Lista_negra_se_omite_y_al_quitarla_se_envia_el_mismo_dia()
+    {
+        var now = new DateTimeOffset(2026, 8, 3, 12, 0, 0, TimeSpan.Zero);
+        var (dispatcher, whatsapp, _, inner) = Build(now, AllDays, new TimeOnly(0, 0), new TimeOnly(23, 59));
+        // Guardado en 10 digitos (bloqueo manual); el contacto lo tiene con el 57.
+        var blocked = new TenantBlockedNumber { TenantId = TenantId, Phone = "3001112233" };
+        inner.TenantBlockedNumbers.Add(blocked);
+        await inner.SaveChangesAsync();
+
+        await dispatcher.RunDueForTenantAsync(now);
+        Assert.Equal(1, whatsapp.Sends);
+        Assert.EndsWith("3004445566", whatsapp.LastPhone);
+        var skipped = await inner.ContactWorkflowRuns.AsNoTracking().SingleAsync(r => r.Status == ContactWorkflowRunStatus.Skipped);
+        Assert.Equal(ContactWorkflowDispatcher.BlockedReason, skipped.Error);
+
+        // La lista se vuelve a leer en cada corrida: al quitarlo, el reintento le escribe.
+        inner.TenantBlockedNumbers.Remove(blocked);
+        await inner.SaveChangesAsync();
+        await dispatcher.RunDueForTenantAsync(now.AddMinutes(16));
+        Assert.Equal(2, whatsapp.Sends);
+        Assert.EndsWith("3001112233", whatsapp.LastPhone);
     }
 
     [Fact]

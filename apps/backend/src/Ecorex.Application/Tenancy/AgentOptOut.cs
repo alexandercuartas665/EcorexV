@@ -6,13 +6,16 @@ namespace Ecorex.Application.Tenancy;
 
 /// <summary>
 /// Retiro voluntario (opt-out) por WhatsApp: el cliente responde BAJA y su numero entra a la lista negra del tenant
-/// (ningun agente le responde ni lo reactiva). Reglas puras; el bloqueo lo hace <see cref="ChatIngestService"/> al
-/// recibir el mensaje y la confirmacion la envia <see cref="AgentConversationService"/>.
+/// (ningun agente le responde ni lo reactiva, y las campanas de WhatsApp lo omiten). Reglas puras;
+/// el bloqueo lo hace <see cref="ChatIngestService"/> al recibir el mensaje y la confirmacion la envia <see cref="AgentConversationService"/>.
 /// </summary>
 public static partial class AgentOptOut
 {
     /// <summary>Nota con la que queda el numero en la lista negra (distingue el retiro de un bloqueo manual).</summary>
     public const string BlockNote = "El cliente pidio BAJA por WhatsApp";
+
+    /// <summary>Dias durante los que responder BAJA a una campana de WhatsApp cuenta como retiro.</summary>
+    public const int CampaignDays = 90;
 
     /// <summary>Unico mensaje que recibe el cliente despues de pedir la baja.</summary>
     public const string ConfirmationText =

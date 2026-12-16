@@ -56,6 +56,51 @@ public abstract class AgentOptOutTestsBase
         await using (var b = _fixture.CreateContext(prioridad.TenantId)) { Assert.Equal(0, await b.TenantBlockedNumbers.CountAsync()); }
     }
 
+    /// <summary>
+    /// Responder BAJA a una campana cuenta aunque la linea no tenga agente: bloquea, confirma una vez y no deja
+    /// bitacora de agente. El telefono del directorio viene con formato.
+    /// </summary>
+    [Fact]
+    public async Task Baja_a_una_campana_en_una_linea_sin_agente_bloquea_y_confirma()
+    {
+        var s = await SeedAsync(reactivacion: false, outbound: null, conAgente: false);
+        await SeedCampaignAsync(s.TenantId, "+57 300 123 4567", ContactWorkflowRunStatus.Sent, diasAtras: 2);
+        await IngestAsync(s, "BAJA");
+
+        var chat = NewChat(out var sent);
+        await RunAgentAsync(s, chat);
+        await RunAgentAsync(s, chat);
+        Assert.Equal(new[] { AgentOptOut.ConfirmationText }, sent);
+
+        await IngestAsync(s, "hola");
+        await RunAgentAsync(s, chat);
+        Assert.Single(sent);
+
+        await using var ctx = _fixture.CreateContext(s.TenantId);
+        Assert.Equal(AgentOptOut.BlockNote, (await ctx.TenantBlockedNumbers.SingleAsync()).Note);
+        Assert.Equal(0, await ctx.AiAgentRunLogs.CountAsync());
+    }
+
+    /// <summary>No cuenta si la campana no salio, es vieja, fue a otro numero o es de otro tenant.</summary>
+    [Fact]
+    public async Task Baja_sin_campana_recibida_no_bloquea()
+    {
+        var s = await SeedAsync(reactivacion: false, outbound: null, conAgente: false);
+        await SeedCampaignAsync(s.TenantId, "3001234567", ContactWorkflowRunStatus.Skipped, diasAtras: 1);
+        await SeedCampaignAsync(s.TenantId, "3001234567", ContactWorkflowRunStatus.Sent, AgentOptOut.CampaignDays + 1);
+        await SeedCampaignAsync(s.TenantId, "3007654321", ContactWorkflowRunStatus.Sent, diasAtras: 1);
+        var otro = await SeedAsync(reactivacion: false, outbound: null, conAgente: false);
+        await SeedCampaignAsync(otro.TenantId, "3001234567", ContactWorkflowRunStatus.Sent, diasAtras: 1);
+
+        await IngestAsync(s, "BAJA");
+        var chat = NewChat(out var sent);
+        await RunAgentAsync(s, chat);
+
+        Assert.Empty(sent);
+        await using var ctx = _fixture.CreateContext(s.TenantId);
+        Assert.Equal(0, await ctx.TenantBlockedNumbers.CountAsync());
+    }
+
     [Fact]
     public async Task Un_mensaje_normal_no_bloquea()
     {
@@ -96,7 +141,33 @@ public abstract class AgentOptOutTestsBase
 
     private sealed record Seed(Guid TenantId, Guid LineId);
 
-    private async Task<Seed> SeedAsync(bool reactivacion, string? outbound)
+    private async Task SeedCampaignAsync(Guid tenantId, string telefono, ContactWorkflowRunStatus status, int diasAtras)
+    {
+        await using var c = _fixture.CreateContext(tenantId);
+        var filtro = new TerceroFiltro { TenantId = tenantId, Nombre = "F" + Guid.NewGuid().ToString("N"), CriteriosJson = "[]" };
+        var tercero = new Tercero { TenantId = tenantId, Nombre = "Cliente", Tipo = TerceroTipo.Persona, Estado = TerceroEstado.Activo, Telefono = telefono };
+        var wf = new ContactWorkflow { TenantId = tenantId, TerceroFiltroId = filtro.Id, Nombre = "Campana" };
+        var step = new ContactWorkflowStep { TenantId = tenantId, ContactWorkflowId = wf.Id, StepType = ContactWorkflowStepType.WhatsApp, Label = "WhatsApp" };
+        var at = DateTimeOffset.UtcNow.AddDays(-diasAtras);
+        c.TerceroFiltros.Add(filtro);
+        c.Terceros.Add(tercero);
+        c.ContactWorkflows.Add(wf);
+        c.ContactWorkflowSteps.Add(step);
+        c.ContactWorkflowRuns.Add(new ContactWorkflowRun
+        {
+            TenantId = tenantId,
+            ContactWorkflowStepId = step.Id,
+            ContactWorkflowScheduleId = Guid.CreateVersion7(),
+            TerceroId = tercero.Id,
+            WindowDate = DateOnly.FromDateTime(at.UtcDateTime),
+            DispatchedAtUtc = at,
+            Status = status,
+            Channel = "whatsapp"
+        });
+        await c.SaveChangesAsync();
+    }
+
+    private async Task<Seed> SeedAsync(bool reactivacion, string? outbound, bool conAgente = true)
     {
         var tenantId = Guid.CreateVersion7();
         await using (var ctx = _fixture.CreateContext(tenantId: null))
@@ -116,8 +187,11 @@ public abstract class AgentOptOutTestsBase
                 : null
         };
         c.WhatsAppLines.Add(line);
-        c.AiAgents.Add(agent);
-        c.AiAgentLineBindings.Add(new AiAgentLineBinding { TenantId = tenantId, AgentId = agent.Id, WhatsAppLineId = line.Id, IsConnected = true });
+        if (conAgente)
+        {
+            c.AiAgents.Add(agent);
+            c.AiAgentLineBindings.Add(new AiAgentLineBinding { TenantId = tenantId, AgentId = agent.Id, WhatsAppLineId = line.Id, IsConnected = true });
+        }
         if (outbound is not null)
         {
             var conv = new Conversation { TenantId = tenantId, ContactPhone = Phone, WhatsAppLineId = line.Id, LastMessageAt = DateTimeOffset.UtcNow };

@@ -63,6 +63,14 @@ public sealed class ContactWorkflowDispatcher : IContactWorkflowDispatcher
     // Bajas de correo + {enlace_baja} (ADR-0175). Opcional para no romper los dobles de prueba existentes.
     private readonly IEmailUnsubscribeService? _unsubscribes;
     private Dictionary<string, string>? _unsubscribedCache;
+    // Lista negra de WhatsApp del tenant (BAJA o bloqueo manual), leida una vez por corrida.
+    private List<string>? _blockedPhonesCache;
+
+    /// <summary>Canal de los runs de WhatsApp. La ingesta lo usa para reconocer a quien recibio una campana.</summary>
+    public const string WhatsAppChannel = "whatsapp";
+
+    /// <summary>Motivo del Skipped de un numero en la lista negra.</summary>
+    public const string BlockedReason = "El numero esta en la lista negra (pidio BAJA o lo bloquearon): no se le escribe.";
 
     public ContactWorkflowDispatcher(
         IApplicationDbContext db, ITenantContext tenant, IWhatsAppConnectorService whatsapp,
@@ -99,6 +107,7 @@ public sealed class ContactWorkflowDispatcher : IContactWorkflowDispatcher
         }
         _emailTemplateCache.Clear();
         _unsubscribedCache = null;
+        _blockedPhonesCache = null;
 
         var tz = ScheduledJobRecurrence.ResolveTimeZone(await _db.Tenants
             .Where(t => t.Id == tenantId)
@@ -382,13 +391,21 @@ public sealed class ContactWorkflowDispatcher : IContactWorkflowDispatcher
     private async Task<(ContactWorkflowRunStatus, string, string?, string?)> ExecuteWhatsAppAsync(
         string? paramsJson, ScheduleRow schedule, SegmentContact contact, Guid actor, CancellationToken cancellationToken)
     {
-        const string channel = "whatsapp";
+        const string channel = WhatsAppChannel;
         // Los terceros suelen guardarse en 10 digitos sin indicativo: E.164 con el pais por defecto (57).
         var phone = PhoneNumber.ToE164(contact.Telefono);
         if (phone is null)
         {
             return (ContactWorkflowRunStatus.Skipped, channel, null,
                 string.IsNullOrWhiteSpace(contact.Telefono) ? "Contacto sin telefono." : "Telefono del contacto no valido.");
+        }
+
+        // Lista negra del tenant: quien pidio BAJA o fue bloqueado no recibe campanas. Va antes de resolver la linea
+        // para que el motivo del Skipped sea el real.
+        _blockedPhonesCache ??= await _db.TenantBlockedNumbers.AsNoTracking().Select(b => b.Phone).ToListAsync(cancellationToken);
+        if (AgentControlCommands.IsBlocked(phone, _blockedPhonesCache))
+        {
+            return (ContactWorkflowRunStatus.Skipped, channel, null, BlockedReason);
         }
 
         // Config del paso (ParamsJson); compatibilidad: ventanas viejas con texto en TemplateId y linea en AccountId.
@@ -441,7 +458,7 @@ public sealed class ContactWorkflowDispatcher : IContactWorkflowDispatcher
         ContactWorkflowWhatsAppParams? wa, Guid lineId, string phone, SegmentContact contact, Guid actor,
         CancellationToken cancellationToken)
     {
-        const string channel = "whatsapp";
+        const string channel = WhatsAppChannel;
         if (wa?.PlantillaId is not Guid tplId)
         {
             return (ContactWorkflowRunStatus.Skipped, channel, null,

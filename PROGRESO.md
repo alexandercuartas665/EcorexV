@@ -2,6 +2,25 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-16 - ECOREX.desarrollo: integra cinco ramas pendientes como v0.16.504 (sin desplegar)
+
+- **Pedido del usuario**: preguntar a las sesiones que tenian por unir y unir todos los pendientes antes de desplegar.
+- **Codigo**: fix/devolver-conciliador-editable (cca50c4e, ECOREX.soldarco). DEVOLVER_CONCILIADOR sin emptyFieldCode devuelve
+  siempre, con confirmacion; y en el asistente de reglas un parametro borrado queda borrado (antes volvia el del catalogo).
+  Aplica a todas las reglas. soldarco reviso los 52 vinculos de prod: ninguno cambia al desplegar.
+- **Solo documentos**: feat/mcp-terminar-tarea (cb96d084), docs/handoff-estudio-contenido (dbfa1bdd),
+  claude/precios-transferencias-docs-49923c (bc6028ce) y docs/manual-conciliacion-dian (cf91d067). Este ultimo entra como
+  commit nuevo porque una captura traia un token de ejemplo que podia disparar gitleaks: se cambio por un texto.
+- **Datos**: NIT, empresas y correos de los dos manuales son ficticios; se contrastaron con la base local.
+- **Pruebas**: build Release 0 errores; Application 2802/2802; SuperAdmin 426/426; Domain 35/35; Integration PG 40/40 (reglas,
+  conciliacion, pronosticos, aislamiento); dotnet format OK. SQL Server solo compila. En pantalla: asistente de reglas (borrar,
+  guardar, reabrir y restablecer) y aprobar una compra desde el informe de pronosticos.
+- **Pendiente del manual de Conciliacion**: la corrida real del dron.
+- **v0.16.503**: CI en verde y backup hecho, pero no se desplego: la red de la oficina perdia paquetes hacia el servidor.
+- **Hallazgos sin tocar**: la reactivacion de EPRING reintenta unas 520 plantillas cada 5 minutos sin saldo en YCloud (si
+  recargan, pueden salir de golpe); guardar un tablero tumbo una pantalla a las 17:15 (dos operaciones sobre el mismo DbContext).
+- **Siguiente**: CI y despliegue de v0.16.504 con OK del usuario.
+
 ## 2026-12-16 (13) - Precios de Transferencia: maqueta, manuales y cerebro cargados en ECOREX
 
 - **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.

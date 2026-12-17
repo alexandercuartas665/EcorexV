@@ -24677,6 +24677,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<bool>("ApiNegocios")
+                        .HasColumnType("boolean")
+                        .HasColumnName("api_negocios");
+
                     b.Property<bool>("Auditada")
                         .HasColumnType("boolean")
                         .HasColumnName("auditada");
@@ -24701,6 +24705,25 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                     b.Property<bool>("IsEnabled")
                         .HasColumnType("boolean")
                         .HasColumnName("is_enabled");
+
+                    b.Property<string>("PropiedadArchivo")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("propiedad_archivo");
+
+                    b.Property<string>("PropiedadFirma")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("propiedad_firma");
+
+                    b.Property<string>("PropiedadUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("propiedad_url");
+
+                    b.Property<bool>("PropiedadVerificada")
+                        .HasColumnType("boolean")
+                        .HasColumnName("propiedad_verificada");
 
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")

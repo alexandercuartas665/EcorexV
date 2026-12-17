@@ -65,6 +65,61 @@ public static class TikTokApi
     /// <summary>Permisos que pide el boton: perfil basico, publicacion directa y envio a borradores.</summary>
     public const string Scopes = "user.info.basic,video.publish,video.upload";
 
+    // ------------------------------------------------------------------ ADR-0249: TikTok API for Business
+
+    /// <summary>API para negocios (cuentas de empresa). El token va en el encabezado "Access-Token".</summary>
+    public const string BizHost = "https://business-api.tiktok.com/open_api/v1.3";
+    public const string BizTokenUrl = BizHost + "/tt_user/oauth2/token/";
+    public const string BizRefreshUrl = BizHost + "/tt_user/oauth2/refresh_token/";
+    public const string BizRevokeUrl = BizHost + "/tt_user/oauth2/revoke/";
+    public const string BizVideoPublishUrl = BizHost + "/business/video/publish/";
+    public const string BizPhotoPublishUrl = BizHost + "/business/photo/publish/";
+    public const string BizPropertyAddUrl = BizHost + "/business/property/add/";
+    public const string BizPropertyVerifyUrl = BizHost + "/business/property/verify/";
+
+    /// <summary>Permisos de cuenta que pide el boton con una app de negocios (deben estar activos en la app).</summary>
+    public const string ScopesNegocios = "user.info.basic,user.info.username,video.publish,video.upload";
+
+    /// <summary>Perfil de la cuenta (nombre, foto y usuario). business_id = open_id del canje.</summary>
+    public static string BizProfileUrl(string businessId)
+        => BizHost + "/business/get/?business_id=" + Uri.EscapeDataString(businessId)
+            + "&fields=" + Uri.EscapeDataString("[\"display_name\",\"profile_image\",\"username\"]");
+
+    /// <summary>Lo que la cuenta permite publicar (equivale a creator_info).</summary>
+    public static string BizSettingsUrl(string businessId) => BizHost + "/business/video/settings/?business_id=" + Uri.EscapeDataString(businessId);
+
+    public static string BizStatusUrl(string businessId, string publishId)
+        => BizHost + "/business/publish/status/?business_id=" + Uri.EscapeDataString(businessId) + "&publish_id=" + Uri.EscapeDataString(publishId);
+
+    /// <summary>Encabezado de autenticacion de la API para negocios.</summary>
+    public static IReadOnlyDictionary<string, string> BizAuth(string accessToken) => new Dictionary<string, string> { ["Access-Token"] = accessToken };
+
+    /// <summary>Alta o verificacion del prefijo de URL de los medios (property_type 2 = prefijo). Va con App ID y Secret.</summary>
+    public static TikTokRequest PropiedadRequest(string url, Ecorex.Application.Admin.TikTokAppCredentials app, string prefijo)
+        => new("POST", url, JsonBody: Json(new { app_id = app.ClientKey, secret = app.ClientSecret, url_property_meta = new { property_type = 2, url = prefijo } }));
+
+    /// <summary>Lee data.url_property_info.{property} (alta y verificacion de propiedades de URL).</summary>
+    public static string? Propiedad(string? json, string property)
+    {
+        if (string.IsNullOrWhiteSpace(json)) { return null; }
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            return doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("data", out var d)
+                && d.ValueKind == JsonValueKind.Object && d.TryGetProperty("url_property_info", out var i) && i.ValueKind == JsonValueKind.Object
+                && i.TryGetProperty(property, out var p) ? MetaGraph.AsText(p) : null;
+        }
+        catch (JsonException) { return null; }
+    }
+
+    /// <summary>
+    /// El archivo de firma se sirve en una ruta publica: solo se acepta un nombre simple .txt (letras, numeros, punto,
+    /// guion y guion bajo), para que no pueda pisar otra ruta ni salir de /mk/.
+    /// </summary>
+    public static bool NombreArchivoFirmaValido(string? nombre)
+        => !string.IsNullOrWhiteSpace(nombre) && nombre.Length <= 120 && nombre.EndsWith(".txt", StringComparison.OrdinalIgnoreCase)
+            && !nombre.StartsWith('.') && nombre.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_');
+
     /// <summary>Hasta este tamano el video sube en un solo trozo (TikTok: trozos de 5 a 64 MB; menos de 5 MB = uno).</summary>
     public const long MaxUnTrozo = 64L * 1024 * 1024;
 
@@ -169,7 +224,8 @@ public static class TikTokApi
 
     /// <summary>
     /// Lee el error de TikTok. API: {"error":{"code":"...","message":"..."}} (code "ok" = sin error). OAuth:
-    /// {"error":"invalid_grant","error_description":"..."}. (null, null) si no hay error.
+    /// {"error":"invalid_grant","error_description":"..."}. API para negocios (ADR-0249): {"code":40105,"message":"..."}
+    /// (code 0 = sin error; responde HTTP 200 aun con error). (null, null) si no hay error.
     /// </summary>
     public static (string? Code, string? Message) ParseError(string? json)
     {
@@ -177,6 +233,12 @@ public static class TikTokApi
         try
         {
             using var doc = JsonDocument.Parse(json);
+            if (doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("code", out var num)
+                && num.ValueKind == JsonValueKind.Number)
+            {
+                var msg = doc.RootElement.TryGetProperty("message", out var m) && m.ValueKind == JsonValueKind.String ? m.GetString() : null;
+                return num.TryGetInt64(out var n) && n == 0 ? (null, null) : (num.GetRawText(), msg);
+            }
             if (doc.RootElement.ValueKind != JsonValueKind.Object || !doc.RootElement.TryGetProperty("error", out var err))
             {
                 return (null, null);

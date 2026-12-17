@@ -2,6 +2,23 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-17 - TikTok con la API para negocios (rama feat/marketing-tiktok-business, ADR-0249, sin desplegar)
+
+- **Agentes**: sesion de marketing.
+- **Hecho**: el usuario ya tenia una app APROBADA en TikTok API for Business (LEAD_MANAGER) con permisos de publicar.
+  ECOREX ahora la acepta: en Super Admin > App de TikTok se marca "Es una app de TikTok API for Business" y el mismo
+  boton "Conectar con TikTok" canjea, renueva, lee el perfil, consulta la cuenta y publica contra
+  business-api.tiktok.com (token en el encabezado Access-Token, business_id = open_id). Video y fotos salen por la
+  URL publica /mk/; los videos van siempre en publico (o como borrador) y las fotos con la privacidad elegida.
+  Boton "Verificar el prefijo /mk/": ECOREX registra el prefijo con la API, sirve el archivo de firma en
+  /mk/{archivo} y pide la verificacion (sin DNS). Errores numericos de negocios en TikTokErrorPolicy. La app de
+  developers.tiktok.com sigue funcionando igual si no se marca el interruptor.
+- **Migracion**: AddTikTokBusinessApi (solo agrega 5 columnas a tik_tok_app_configs).
+- **Siguiente**: integrar y desplegar con OK del usuario. Despues, en produccion: agregar el retorno
+  https://app2.bitcode.com.co/marketing/tiktok/callback a la app LEAD_MANAGER (sin borrar los que tiene), cargar App ID
+  y Secret (los pega el usuario), verificar el prefijo, conectar la cuenta de empresa y probar con un borrador.
+- **Bloqueos**: ninguno. Sin probar en vivo: formato exacto del archivo de firma y si business/get devuelve username.
+
 ## 2026-12-17 - ECOREX.desarrollo: v0.16.506, impresion de formularios (rama feat/impresion-formularios, sin desplegar)
 
 - **Pedido**: HANDOFF-IMPRESION-MAGISTRALES (sesion de configuracion de PEDIDO-MAG). Aplica a la impresion basica de todos

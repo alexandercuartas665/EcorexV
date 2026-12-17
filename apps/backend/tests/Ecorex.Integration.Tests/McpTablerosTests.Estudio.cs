@@ -362,6 +362,8 @@ public abstract class McpTablerosEstudioTestsBase
         public Task<string?> SaveAsync(SaveTikTokAppConfigRequest request, Guid actorUserId, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<TikTokAppCredentials?> GetCredentialsAsync(CancellationToken ct = default)
             => Task.FromResult<TikTokAppCredentials?>(new("ck", "cs", false, true));
+        public Task<string?> VerificarPrefijoAsync(string prefijo, Guid actorUserId, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<TikTokArchivoFirma?> ArchivoFirmaAsync(CancellationToken ct = default) => throw new NotSupportedException();
     }
 
     private sealed class PlainProtector : ISecretProtector

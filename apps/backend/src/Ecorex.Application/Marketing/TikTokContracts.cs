@@ -36,8 +36,11 @@ public sealed record TikTokCreatorInfoDto(
 /// <summary>Resultado del canje del boton OAuth de TikTok.</summary>
 public sealed record TikTokOAuthResultado(bool Ok, string? Error, Guid? ConnectionId);
 
-/// <summary>Cuenta lista para llamar a TikTok (uso interno de la cola y el publicador). Nunca sale de Application.</summary>
-public sealed record TikTokCanal(MarketingTikTokConnection Conexion, string AccessToken);
+/// <summary>
+/// Cuenta lista para llamar a TikTok (uso interno de la cola y el publicador). Nunca sale de Application.
+/// <see cref="Negocios"/> = la app de la plataforma es de TikTok API for Business (ADR-0249).
+/// </summary>
+public sealed record TikTokCanal(MarketingTikTokConnection Conexion, string AccessToken, bool Negocios = false);
 
 /// <summary>
 /// Opciones de una publicacion en TikTok, elegidas por el usuario como exige TikTok para la publicacion directa:
@@ -108,6 +111,9 @@ public interface ITikTokConnectionService
     /// <summary>Si la app de TikTok de la plataforma ya paso la auditoria (si no, solo publica en privado).</summary>
     Task<bool> AppAuditadaAsync(CancellationToken ct = default);
 
+    /// <summary>ADR-0249: la app de la plataforma es de TikTok API for Business (los videos salen siempre en publico).</summary>
+    Task<bool> ApiNegociosAsync(CancellationToken ct = default);
+
     /// <summary>URL del dialogo de TikTok para el boton. Null si la app de la plataforma no esta habilitada.</summary>
     Task<string?> UrlAutorizacionAsync(string redirectUri, string state, CancellationToken ct = default);
 
@@ -147,12 +153,17 @@ public static class TikTokErrorPolicy
     {
         "access_token_invalid", "scope_not_authorized", "scope_permission_missed", "invalid_grant", "auth_removed",
         "spam_risk_too_many_posts", "spam_risk_user_banned_from_posting", "spam_risk_too_many_pending_share",
-        "spam_risk", "reached_active_user_cap"
+        "spam_risk", "reached_active_user_cap",
+        // ADR-0249, API para negocios: sin permiso, acceso vencido/vacio/invalido, usuario invalido, refresh vencido
+        // o invalido, app bloqueada o fuera de la lista, desarrollador sin permiso.
+        "40001", "40102", "40103", "40104", "40105", "40106", "40107", "40113", "40118", "40125"
     };
 
     private static readonly HashSet<string> Transitorios = new(StringComparer.OrdinalIgnoreCase)
     {
-        "rate_limit_exceeded", "internal_error", "internal", "temporarily_unavailable", "server_error"
+        "rate_limit_exceeded", "internal_error", "internal", "temporarily_unavailable", "server_error",
+        // ADR-0249, API para negocios: demasiadas llamadas.
+        "40016", "40100", "40132", "40133"
     };
 
     public static PublishErrorKind Clasificar(string? code, int httpStatus)
@@ -162,7 +173,9 @@ public static class TikTokErrorPolicy
             return httpStatus == 0 || httpStatus >= 500 || httpStatus == 429 ? PublishErrorKind.Transitorio : PublishErrorKind.Contenido;
         }
         if (Bloqueantes.Contains(code)) { return PublishErrorKind.Bloqueante; }
-        if (Transitorios.Contains(code) || httpStatus == 429 || httpStatus >= 500) { return PublishErrorKind.Transitorio; }
+        // API para negocios: 5xxxx = error del sistema de TikTok.
+        var sistema = code.Length == 5 && code[0] == '5' && code.All(char.IsAsciiDigit);
+        if (Transitorios.Contains(code) || sistema || httpStatus == 429 || httpStatus >= 500) { return PublishErrorKind.Transitorio; }
         return PublishErrorKind.Contenido;
     }
 
@@ -187,7 +200,13 @@ public static class TikTokErrorPolicy
         "video_pull_failed" or "photo_pull_failed" => "TikTok no pudo descargar el medio desde ECOREX.",
         "publish_cancelled" => "La publicacion se cancelo en TikTok.",
         "app_version_check_failed" => "El creador necesita una version mas reciente de la app de TikTok para recibir borradores.",
-        "rate_limit_exceeded" => "TikTok pidio bajar el ritmo de llamadas.",
+        "rate_limit_exceeded" or "40016" or "40100" or "40132" or "40133" => "TikTok pidio bajar el ritmo de llamadas.",
+        "40001" => "La app de TikTok no tiene permiso para esta operacion: revisa los permisos de la app y reconecta la cuenta.",
+        "40102" or "40104" or "40105" or "40106" => "El acceso a TikTok vencio o fue revocado: reconecta la cuenta.",
+        "40103" or "40107" => "La autorizacion de TikTok vencio: reconecta la cuenta.",
+        "40110" => "TikTok rechazo el codigo de autorizacion (vencio o ya se uso): conecta de nuevo.",
+        "40113" => "TikTok bloqueo la app de la plataforma o no la encuentra.",
+        "40118" or "40125" => "La app de TikTok de la plataforma no tiene acceso a esta funcion.",
         _ => null
     };
 

@@ -83,6 +83,86 @@ public abstract class MarketingTikTokTestsBase
     }
 
     [Fact]
+    public async Task Negocios_OAuth_CanjeaYRenuevaEnLaApiParaNegocios()
+    {
+        var t = await SeedTenantAsync("TikTok Negocios");
+        var ana = await SeedUserAsync(t, "ana", TenantRole.Admin);
+        var api = new FakeApi();
+        Guid connId;
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var svc = Svc(ctx, t, ana, api, negocios: true);
+            var url = await svc.UrlAutorizacionAsync("https://app.test/marketing/tiktok/callback", "st");
+            Assert.Contains("user.info.username", Uri.UnescapeDataString(url!));
+            Assert.True(await svc.AppAuditadaAsync());
+            Assert.True(await svc.ApiNegociosAsync());
+
+            var r = await svc.CompletarOAuthAsync("code-biz", "https://app.test/marketing/tiktok/callback");
+            Assert.True(r.Ok, r.Error);
+            connId = r.ConnectionId!.Value;
+            var canje = Assert.Single(api.Calls, c => c.Url == TikTokApi.BizTokenUrl);
+            Assert.Null(canje.Form);
+            Assert.Contains("\"auth_code\":\"code-biz\"", canje.JsonBody);
+            Assert.Contains("\"client_id\":\"ck123\"", canje.JsonBody);
+            var perfil = Assert.Single(api.Calls, c => c.Url.StartsWith(TikTokApi.BizHost + "/business/get/", StringComparison.Ordinal));
+            Assert.Equal("biz-act-1", perfil.Headers!["Access-Token"]);
+            Assert.Null(perfil.AccessToken);
+            Assert.DoesNotContain(api.Calls, c => c.Url.StartsWith(TikTokApi.ApiHost, StringComparison.Ordinal));
+        }
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var c = await ctx.MarketingTikTokConnections.SingleAsync();
+            Assert.Equal("open-888", c.OpenId);
+            Assert.Equal("Empresa Demo", c.DisplayName);
+            Assert.Equal("empresademo", c.Username);
+            Assert.Equal(Ahora.AddSeconds(86400), c.AccessExpiresAtUtc);
+            Assert.StartsWith("enc:", c.AccessTokenEncrypted);
+            // Se fuerza el vencimiento para probar la renovacion en la API para negocios.
+            c.AccessExpiresAtUtc = Ahora.AddMinutes(1);
+            await ctx.SaveChangesAsync();
+        }
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var (canal, error) = await Svc(ctx, t, ana, api, negocios: true).ResolverAsync(connId);
+            Assert.Null(error);
+            Assert.True(canal!.Negocios);
+            Assert.Equal("biz-act-2", canal.AccessToken);
+            var renov = Assert.Single(api.Calls, c => c.Url == TikTokApi.BizRefreshUrl);
+            Assert.Contains("\"refresh_token\":\"biz-ref-1\"", renov.JsonBody);
+        }
+    }
+
+    [Fact]
+    public async Task Negocios_VerificarPrefijo_GuardaLaFirma_Y_QuedaVerificado()
+    {
+        var api = new FakeApi();
+        await using (var ctx = _fixture.CreateContext(null))
+        {
+            var app = new TikTokAppConfigService(ctx, new ReversibleProtector(), new NoAudit(), api);
+            Assert.Null(await app.SaveAsync(new SaveTikTokAppConfigRequest("7620000000000000001", "biz-secreto", false, true, ApiNegocios: true), Guid.Empty));
+            Assert.Contains("https", await app.VerificarPrefijoAsync("http://app.test/mk/", Guid.Empty));
+            Assert.Null(await app.VerificarPrefijoAsync("https://app.test/mk/", Guid.Empty));
+
+            var alta = Assert.Single(api.Calls, c => c.Url == TikTokApi.BizPropertyAddUrl);
+            Assert.Contains("\"property_type\":2", alta.JsonBody);
+            Assert.Contains("\"url\":\"https://app.test/mk/\"", alta.JsonBody);
+            Assert.Contains("\"secret\":\"biz-secreto\"", alta.JsonBody);
+            Assert.Single(api.Calls, c => c.Url == TikTokApi.BizPropertyVerifyUrl);
+
+            var firma = await app.ArchivoFirmaAsync();
+            Assert.Equal(new TikTokArchivoFirma("tiktokFirma123.txt", "tiktok-developers-site-verification=abc"), firma);
+            var dto = await app.GetAsync();
+            Assert.True(dto!.PropiedadVerificada);
+            Assert.Equal("https://app.test/mk/", dto.PropiedadUrl);
+
+            // Volver a la app de developers borra la verificacion (era de la otra app).
+            Assert.Null(await app.SaveAsync(new SaveTikTokAppConfigRequest("7620000000000000001", null, false, true, ApiNegocios: false), Guid.Empty));
+            Assert.Null(await app.ArchivoFirmaAsync());
+            Assert.False((await app.GetAsync())!.PropiedadVerificada);
+        }
+    }
+
+    [Fact]
     public async Task OAuth_SinPermisoDePublicar_NoConecta()
     {
         var t = await SeedTenantAsync("TikTok Scopes");
@@ -254,8 +334,8 @@ public abstract class MarketingTikTokTestsBase
 
     private sealed record Usuario(Guid PlatformUserId, Guid TenantUserId);
 
-    private static TikTokConnectionService Svc(EcorexDbContext ctx, Guid tenantId, Usuario user, FakeApi api)
-        => new(ctx, new TestTenantContext(tenantId, user.PlatformUserId), new ReversibleProtector(), api, new FakeApp(), new NoAudit(),
+    private static TikTokConnectionService Svc(EcorexDbContext ctx, Guid tenantId, Usuario user, FakeApi api, bool negocios = false)
+        => new(ctx, new TestTenantContext(tenantId, user.PlatformUserId), new ReversibleProtector(), api, new FakeApp(negocios), new NoAudit(),
             new FixedClock(Ahora));
 
     private static MarketingService Svc(EcorexDbContext ctx, Guid tenantId, Usuario user, DateTimeOffset now)
@@ -338,6 +418,27 @@ public abstract class MarketingTikTokTestsBase
                 return Task.FromResult(new TikTokResult(true, 200,
                     $"{{\"access_token\":\"act-{_n}\",\"expires_in\":7200,\"refresh_token\":\"ref-{_n}\",\"refresh_expires_in\":15552000,\"open_id\":\"open-777\",\"scope\":\"{Scope}\",\"token_type\":\"Bearer\"}}"));
             }
+            if (request.Url == TikTokApi.BizTokenUrl || request.Url == TikTokApi.BizRefreshUrl)
+            {
+                _n++;
+                return Task.FromResult(new TikTokResult(true, 200,
+                    $"{{\"code\":0,\"message\":\"OK\",\"data\":{{\"access_token\":\"biz-act-{_n}\",\"expires_in\":86400,\"refresh_token\":\"biz-ref-{_n}\",\"refresh_token_expires_in\":31536000,\"open_id\":\"open-888\",\"scope\":\"user.info.basic,user.info.username,video.publish,video.upload\"}}}}"));
+            }
+            if (request.Url.StartsWith(TikTokApi.BizHost + "/business/get/", StringComparison.Ordinal))
+            {
+                return Task.FromResult(new TikTokResult(true, 200,
+                    "{\"code\":0,\"message\":\"OK\",\"data\":{\"display_name\":\"Empresa Demo\",\"username\":\"empresademo\",\"profile_image\":\"https://p16.tiktokcdn.com/e.jpg\"}}"));
+            }
+            if (request.Url == TikTokApi.BizPropertyAddUrl)
+            {
+                return Task.FromResult(new TikTokResult(true, 200,
+                    "{\"code\":0,\"message\":\"OK\",\"data\":{\"url_property_info\":{\"file_name\":\"tiktokFirma123.txt\",\"signature\":\"tiktok-developers-site-verification=abc\",\"property_status\":2,\"property_type\":2,\"url\":\"https://app.test/mk/\"}}}"));
+            }
+            if (request.Url == TikTokApi.BizPropertyVerifyUrl)
+            {
+                return Task.FromResult(new TikTokResult(true, 200,
+                    "{\"code\":0,\"message\":\"OK\",\"data\":{\"url_property_info\":{\"file_name\":\"tiktokFirma123.txt\",\"signature\":\"tiktok-developers-site-verification=abc\",\"property_status\":1,\"property_type\":2,\"url\":\"https://app.test/mk/\"}}}"));
+            }
             if (request.Url == TikTokApi.UserInfoUrl)
             {
                 return Task.FromResult(new TikTokResult(true, 200,
@@ -347,12 +448,15 @@ public abstract class MarketingTikTokTestsBase
         }
     }
 
-    private sealed class FakeApp : ITikTokAppConfigService
+    private sealed class FakeApp(bool negocios = false) : ITikTokAppConfigService
     {
-        public Task<TikTokAppConfigDto?> GetAsync(CancellationToken ct = default) => Task.FromResult<TikTokAppConfigDto?>(new("ck123", true, false, true));
+        public Task<TikTokAppConfigDto?> GetAsync(CancellationToken ct = default)
+            => Task.FromResult<TikTokAppConfigDto?>(new("ck123", true, false, true, negocios, negocios ? "https://app.test/mk/" : null, negocios));
         public Task<string?> SaveAsync(SaveTikTokAppConfigRequest request, Guid actorUserId, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<TikTokAppCredentials?> GetCredentialsAsync(CancellationToken ct = default)
-            => Task.FromResult<TikTokAppCredentials?>(new("ck123", "cs-secreto", false, true));
+            => Task.FromResult<TikTokAppCredentials?>(new("ck123", "cs-secreto", false, true, negocios));
+        public Task<string?> VerificarPrefijoAsync(string prefijo, Guid actorUserId, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<TikTokArchivoFirma?> ArchivoFirmaAsync(CancellationToken ct = default) => throw new NotSupportedException();
     }
 
     private sealed class FakeTikTokPublisher : IMarketingChannelPublisher

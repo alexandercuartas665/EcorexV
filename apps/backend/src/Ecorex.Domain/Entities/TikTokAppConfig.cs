@@ -23,4 +23,26 @@ public class TikTokAppConfig : BaseEntity
 
     /// <summary>Si el boton "Conectar con TikTok" esta habilitado para las empresas.</summary>
     public bool IsEnabled { get; set; }
+
+    /// <summary>
+    /// ADR-0249: la app es de TikTok API for Business (business-api.tiktok.com, cuentas de empresa) y no de TikTok for
+    /// Developers. Cambia el canje del acceso, el perfil, la publicacion y el estado. ClientKey = App ID y
+    /// ClientSecret = Secret de esa app. Al cambiarlo, las cuentas conectadas deben reconectarse.
+    /// </summary>
+    public bool ApiNegocios { get; set; }
+
+    /// <summary>
+    /// ADR-0249: prefijo de URL de los medios (https://dominio/mk/) registrado en TikTok API for Business para que
+    /// TikTok acepte descargar videos y fotos de ECOREX. Null = aun no se registra.
+    /// </summary>
+    public string? PropiedadUrl { get; set; }
+
+    /// <summary>Nombre del archivo de firma que TikTok pide servir bajo el prefijo (no es secreto: es publico).</summary>
+    public string? PropiedadArchivo { get; set; }
+
+    /// <summary>Contenido del archivo de firma (no es secreto: TikTok lo lee publicamente).</summary>
+    public string? PropiedadFirma { get; set; }
+
+    /// <summary>TikTok confirmo la propiedad del prefijo (property_status = 1).</summary>
+    public bool PropiedadVerificada { get; set; }
 }

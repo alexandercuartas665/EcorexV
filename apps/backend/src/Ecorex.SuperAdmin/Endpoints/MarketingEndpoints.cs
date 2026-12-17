@@ -1,3 +1,4 @@
+using Ecorex.Application.Admin;
 using Ecorex.Application.Common;
 using Ecorex.Application.Marketing;
 using Ecorex.Application.Storage;
@@ -35,10 +36,22 @@ public static class MarketingEndpoints
             return Results.File(file.Content, file.ContentType, fileDownloadName: dl ? file.FileName : null, enableRangeProcessing: true);
         }).RequireAuthorization(ViewPolicy);
 
-        app.MapMethods("/mk/{name}", new[] { HttpMethods.Get, HttpMethods.Head }, async (string name, HttpContext http, IFileStorageService files, CancellationToken ct) =>
+        app.MapMethods("/mk/{name}", new[] { HttpMethods.Get, HttpMethods.Head }, async (string name, HttpContext http, IFileStorageService files,
+            ITikTokAppConfigService tiktokApp, CancellationToken ct) =>
         {
             var stem = Path.GetFileNameWithoutExtension(name ?? string.Empty);
-            if (stem.Length != 32 || !Guid.TryParseExact(stem, "N", out var fileId)) { return Results.NotFound(); }
+            if (stem.Length != 32 || !Guid.TryParseExact(stem, "N", out var fileId))
+            {
+                // ADR-0249: archivo de firma con el que TikTok API for Business verifica el prefijo /mk/ (es publico).
+                if (TikTokApi.NombreArchivoFirmaValido(name) && await tiktokApp.ArchivoFirmaAsync(ct) is { } firma
+                    && string.Equals(firma.Archivo, name, StringComparison.Ordinal))
+                {
+                    http.Response.Headers.CacheControl = "no-store";
+                    http.Response.Headers["X-Content-Type-Options"] = "nosniff";
+                    return Results.Text(firma.Firma, "text/plain");
+                }
+                return Results.NotFound();
+            }
             var file = await files.OpenReadPublicAsync(fileId, MarketingRules.FileModule, ct);
             if (file is null) { return Results.NotFound(); }
             http.Response.Headers.CacheControl = "public, max-age=31536000, immutable";

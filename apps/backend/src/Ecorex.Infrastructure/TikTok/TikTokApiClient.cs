@@ -8,7 +8,7 @@ namespace Ecorex.Infrastructure.TikTok;
 /// <summary>
 /// Cliente HTTP de la API de TikTok (ADR-0229): Login Kit (token/refresh/revoke) y Content Posting API v2. Un solo
 /// metodo generico; la logica vive en Application. Nunca lanza: los errores de red o de TikTok vuelven en
-/// <see cref="TikTokResult"/>. Solo habla con hosts https de *.tiktokapis.com (el token nunca sale a otro host).
+/// <see cref="TikTokResult"/>. Solo habla con hosts https de *.tiktokapis.com y business-api.tiktok.com (el token nunca sale a otro host).
 /// Traza opcional con ECOREX_TIKTOK_TRACE=1: metodo, ruta y respuesta, con tokens y secretos redactados.
 /// </summary>
 public sealed class TikTokApiClient : ITikTokApiClient
@@ -94,9 +94,10 @@ public sealed class TikTokApiClient : ITikTokApiClient
 
     internal static bool EsHostDeTikTok(string host)
         => host.Equals("tiktokapis.com", StringComparison.OrdinalIgnoreCase)
-            || host.EndsWith(".tiktokapis.com", StringComparison.OrdinalIgnoreCase);
+            || host.EndsWith(".tiktokapis.com", StringComparison.OrdinalIgnoreCase)
+            || host.Equals("business-api.tiktok.com", StringComparison.OrdinalIgnoreCase); // ADR-0249: API para negocios
 
     private static string Redact(string s)
         => System.Text.RegularExpressions.Regex.Replace(s,
-            @"""(access_token|refresh_token|client_secret|upload_url)""\s*:\s*""[^""]*""", "\"$1\":\"***REDACTED***\"");
+            @"""(access_token|refresh_token|client_secret|secret|upload_url)""\s*:\s*""[^""]*""", "\"$1\":\"***REDACTED***\"");
 }

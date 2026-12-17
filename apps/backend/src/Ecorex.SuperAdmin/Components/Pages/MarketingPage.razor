@@ -1246,6 +1246,7 @@ else
             var tt = scope.ServiceProvider.GetRequiredService<ITikTokConnectionService>();
             _cuentasTt = (await tt.ListarAsync()).ToList();
             _ttAuditada = await tt.AppAuditadaAsync();
+            _ttNegocios = await tt.ApiNegociosAsync();
             _cuentasPausadas = _cuentas.Where(c => c.Pausada).Select(c => c.Id)
                 .Concat(_cuentasTt.Where(c => c.Pausada).Select(c => c.Id)).ToHashSet();
         }
@@ -1274,6 +1275,7 @@ else
 
     private List<TikTokConnectionDto> _cuentasTt = new();
     private bool _ttAuditada;
+    private bool _ttNegocios;
     private string _ttCuenta = string.Empty;
     private TikTokCreatorInfoDto? _ttInfo;
     private bool _ttInfoCargando;
@@ -1299,6 +1301,10 @@ else
             if (CuentaTtElegida is null) { return "Elige la cuenta de TikTok."; }
             if (_ttInfoCargando) { return "Consultando la cuenta en TikTok..."; }
             if (_ttInfo?.Error is string e) { return e; }
+            if (_ttNegocios && !TtEsFoto && !_ttBorrador && _ttPrivacidad != "PUBLIC_TO_EVERYONE")
+            {
+                return "Con la app de TikTok para empresas los videos salen en publico: elige \"Todos\" o envialo a borradores.";
+            }
             return OpcionesTt().Validar(_ttInfo);
         }
     }
@@ -1728,7 +1734,11 @@ else
                                                                     <option value="@p" disabled="@(p == "SELF_ONLY" && _ttDivulgar && _ttMarca)">@Ecorex.Application.Marketing.TikTokApi.EtiquetaPrivacidad(p)@(p == "SELF_ONLY" && _ttDivulgar && _ttMarca ? " (no disponible para contenido de marca)" : null)</option>
                                                                 }
                                                             </select>
-                                                            @if (!_ttAuditada)
+                                                            @if (_ttNegocios && !TtEsFoto)
+                                                            {
+                                                                <div class="mk-muted" style="margin-top:4px;">Con la app de TikTok para empresas los videos salen en publico: elige "Todos" (o envialo a borradores).</div>
+                                                            }
+                                                            else if (!_ttAuditada)
                                                             {
                                                                 <div class="mk-muted" style="margin-top:4px;">La app de TikTok aun no esta auditada: elige "Solo yo (privado)" y deja la cuenta en modo privado.</div>
                                                             }

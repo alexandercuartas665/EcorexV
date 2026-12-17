@@ -4816,6 +4816,10 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
         modelBuilder.Entity<TikTokAppConfig>(b =>
         {
             b.Property(x => x.ClientKey).HasMaxLength(100);
+            // ADR-0249: prefijo /mk/ verificado en TikTok API for Business y su archivo de firma (publicos).
+            b.Property(x => x.PropiedadUrl).HasMaxLength(500);
+            b.Property(x => x.PropiedadArchivo).HasMaxLength(120);
+            b.Property(x => x.PropiedadFirma).HasMaxLength(1000);
         });
 
         modelBuilder.Entity<ImportProcess>(b =>

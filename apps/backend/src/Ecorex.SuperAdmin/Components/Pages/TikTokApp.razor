@@ -31,26 +31,44 @@
 else
 {
     <div class="card-soft" style="max-width:720px;padding:22px;">
+        <div class="form-check form-switch" style="margin-bottom:14px;">
+            <input class="form-check-input" type="checkbox" id="ttbiz" @bind="_negocios" />
+            <label class="form-check-label" for="ttbiz">Es una app de <strong>TikTok API for Business</strong> (business-api.tiktok.com, cuentas de empresa)</label>
+        </div>
+
         <div class="auth-alert" style="background:var(--muted);border:1px solid var(--border);color:var(--foreground);">
-            <strong>Redirect URI</strong> que debes registrar en la app de TikTok (Login Kit &rarr; Web &rarr; Redirect URI):
+            @if (_negocios)
+            {
+                <span><strong>Redirect URI</strong> que debes registrar en la app (Basic Information &rarr; TikTok account holder redirect URLs):</span>
+            }
+            else
+            {
+                <span><strong>Redirect URI</strong> que debes registrar en la app de TikTok (Login Kit &rarr; Web &rarr; Redirect URI):</span>
+            }
             <div style="margin-top:6px;font-family:var(--bs-font-monospace);font-size:12.5px;">@RedirectUri()</div>
-            <div style="margin-top:10px;"><strong>Prefijo de URL a verificar</strong> (Content Posting API &rarr; URL properties; lo usan las publicaciones de fotos):</div>
-            <div style="margin-top:6px;font-family:var(--bs-font-monospace);font-size:12.5px;">@MediaPrefix()</div>
+            @if (!_negocios)
+            {
+                <div style="margin-top:10px;"><strong>Prefijo de URL a verificar</strong> (Content Posting API &rarr; URL properties; lo usan las publicaciones de fotos):</div>
+                <div style="margin-top:6px;font-family:var(--bs-font-monospace);font-size:12.5px;">@MediaPrefix()</div>
+            }
         </div>
 
         <div class="auth-field" style="margin-top:16px;">
-            <label>Client Key</label>
-            <input class="form-control" @bind="_clientKey" placeholder="aw1b2c3d4e5f6g7h" autocomplete="off" />
+            <label>@(_negocios ? "App ID" : "Client Key")</label>
+            <input class="form-control" @bind="_clientKey" placeholder="@(_negocios ? "7620000000000000000" : "aw1b2c3d4e5f6g7h")" autocomplete="off" />
         </div>
         <div class="auth-field" style="margin-top:14px;">
-            <label>Client Secret @(_hasSecret ? "(guardado; deja vacio para conservarlo)" : "")</label>
-            <input class="form-control" type="password" @bind="_clientSecret" placeholder="@(_hasSecret ? "********" : "App details > Client secret")" autocomplete="new-password" />
+            <label>@(_negocios ? "Secret" : "Client Secret") @(_hasSecret ? "(guardado; deja vacio para conservarlo)" : "")</label>
+            <input class="form-control" type="password" @bind="_clientSecret" placeholder="@(_hasSecret ? "********" : _negocios ? "Basic Information > Secret" : "App details > Client secret")" autocomplete="new-password" />
         </div>
 
-        <div class="form-check form-switch" style="margin-top:16px;">
-            <input class="form-check-input" type="checkbox" id="ttaudit" @bind="_auditada" />
-            <label class="form-check-label" for="ttaudit">La app ya paso la auditoria de TikTok (puede publicar en publico)</label>
-        </div>
+        @if (!_negocios)
+        {
+            <div class="form-check form-switch" style="margin-top:16px;">
+                <input class="form-check-input" type="checkbox" id="ttaudit" @bind="_auditada" />
+                <label class="form-check-label" for="ttaudit">La app ya paso la auditoria de TikTok (puede publicar en publico)</label>
+            </div>
+        }
         <div class="form-check form-switch" style="margin-top:8px;">
             <input class="form-check-input" type="checkbox" id="ttenabled" @bind="_enabled" />
             <label class="form-check-label" for="ttenabled">Mostrar el boton "Conectar con TikTok" a las empresas</label>
@@ -62,6 +80,37 @@ else
             @if (!string.IsNullOrWhiteSpace(_error)) { <span class="text-danger" style="font-size:.9rem;">@_error</span> }
         </div>
 
+        @if (_negocios)
+        {
+            <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+                <strong>Dominio de los medios</strong>
+                <div class="text-muted" style="font-size:.84rem;margin-top:4px;line-height:1.5;">
+                    TikTok descarga los videos y las fotos desde <span style="font-family:var(--bs-font-monospace);">@MediaPrefix()</span> y exige
+                    que ese prefijo este verificado en la app. ECOREX lo registra, publica el archivo de firma y pide la verificacion.
+                    Guarda primero el App ID y el Secret, y hazlo desde el dominio de produccion.
+                </div>
+                <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                    @if (_propVerificada && _propUrl == MediaPrefix())
+                    {
+                        <span class="text-success" style="font-size:.9rem;">Verificado: @_propUrl</span>
+                    }
+                    else
+                    {
+                        <button class="btn btn-outline-primary btn-sm" @onclick="VerificarAsync" disabled="@(_verificando || !_hasSecret)">@(_verificando ? "Verificando..." : "Verificar el prefijo /mk/")</button>
+                        @if (_propVerificada) { <span class="text-muted" style="font-size:.85rem;">Verificado otro dominio: @_propUrl</span> }
+                    }
+                    @if (!string.IsNullOrWhiteSpace(_propError)) { <span class="text-danger" style="font-size:.85rem;">@_propError</span> }
+                </div>
+            </div>
+            <div class="text-muted" style="margin-top:16px;font-size:.84rem;line-height:1.5;">
+                <strong>Permisos de la app</strong> (TikTok accounts): user.info.basic, user.info.username, video.publish y video.upload.
+                La cuenta que se conecte debe ser una <strong>cuenta de empresa</strong> de TikTok. Los videos salen siempre en publico
+                (o como borrador); las fotos respetan la privacidad elegida. TikTok permite hasta 15 videos por dia por cuenta.
+                Si cambias de app, cada empresa debe reconectar su cuenta.
+            </div>
+        }
+        else
+        {
         <div class="text-muted" style="margin-top:16px;font-size:.84rem;line-height:1.5;">
             <strong>Productos y permisos:</strong> Login Kit (Web) y Content Posting API con "Direct Post" activado;
             permisos user.info.basic, video.publish y video.upload.<br />
@@ -69,6 +118,7 @@ else
             cuenta en modo privado y hasta 5 cuentas por dia. El envio a borradores si funciona. La auditoria se pide en
             el portal de TikTok for Developers.
         </div>
+        }
     </div>
 }
 
@@ -79,8 +129,8 @@ else
 
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
 
-    private bool _loading = true, _saving, _savedOk, _enabled, _hasSecret, _auditada;
-    private string? _error, _clientKey, _clientSecret;
+    private bool _loading = true, _saving, _savedOk, _enabled, _hasSecret, _auditada, _negocios, _propVerificada, _verificando;
+    private string? _error, _clientKey, _clientSecret, _propUrl, _propError;
 
     protected override async Task OnInitializedAsync()
     {
@@ -91,8 +141,25 @@ else
             _auditada = c.Auditada;
             _enabled = c.IsEnabled;
             _hasSecret = c.HasSecret;
+            _negocios = c.ApiNegocios;
+            _propUrl = c.PropiedadUrl;
+            _propVerificada = c.PropiedadVerificada;
         }
         _loading = false;
+    }
+
+    private async Task VerificarAsync()
+    {
+        _verificando = true; _propError = null;
+        try
+        {
+            _propError = await TikTokSvc.VerificarPrefijoAsync(MediaPrefix(), await ActorAsync());
+            var c = await TikTokSvc.GetAsync();
+            _propUrl = c?.PropiedadUrl;
+            _propVerificada = c?.PropiedadVerificada == true;
+        }
+        catch { _propError = "No se pudo verificar."; }
+        finally { _verificando = false; }
     }
 
     private async Task SaveAsync()
@@ -100,11 +167,14 @@ else
         _saving = true; _savedOk = false; _error = null;
         try
         {
-            var err = await TikTokSvc.SaveAsync(new SaveTikTokAppConfigRequest(_clientKey, _clientSecret, _auditada, _enabled), await ActorAsync());
+            var err = await TikTokSvc.SaveAsync(new SaveTikTokAppConfigRequest(_clientKey, _clientSecret, _auditada, _enabled, _negocios), await ActorAsync());
             if (err is not null) { _error = err; return; }
             _hasSecret = _hasSecret || !string.IsNullOrWhiteSpace(_clientSecret);
             _clientSecret = null;
             _savedOk = true;
+            var c = await TikTokSvc.GetAsync();
+            _propUrl = c?.PropiedadUrl;
+            _propVerificada = c?.PropiedadVerificada == true;
         }
         catch { _error = "No se pudo guardar."; }
         finally { _saving = false; }

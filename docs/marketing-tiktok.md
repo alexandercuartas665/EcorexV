@@ -1,6 +1,25 @@
 # TikTok en el Estudio de contenido - guia de operacion (ADR-0229)
 
-## 1. Crear la app de TikTok (una vez, BITCODE)
+> Hay dos tipos de app. **A) TikTok API for Business** (business-api.tiktok.com, cuentas de empresa, ADR-0249) y
+> **B) TikTok for Developers** (developers.tiktok.com, secciones 1 y 2). Se usa una u otra.
+
+## 0. Opcion A: app de TikTok API for Business (ADR-0249)
+
+1. En https://business-api.tiktok.com/portal/apps abre la app (aprobada) -> **Basic Information**:
+   - **TikTok account holder redirect URLs**: agrega `https://app2.bitcode.com.co/marketing/tiktok/callback`
+     (no borres las que ya tenga: otros sistemas las usan).
+   - Permisos de cuenta (TikTok accounts): `user.info.basic`, `user.info.username`, `video.publish`, `video.upload`.
+2. Super Admin -> **App de TikTok**: marca "Es una app de TikTok API for Business", pega **App ID** y **Secret** (el
+   secreto lo pega la persona, queda cifrado), marca "Mostrar el boton" y guarda.
+3. En la misma pantalla, desde el dominio de produccion: **Verificar el prefijo /mk/**. ECOREX registra el prefijo,
+   publica el archivo de firma en `/mk/` y pide la verificacion (sin DNS). Sin esto TikTok no descarga videos ni fotos.
+4. Cada empresa: Conexiones -> **Conectar con TikTok** con una **cuenta de empresa** de TikTok (no tiene que ser la
+   duena de la app) -> Diagnostico.
+5. Diferencias con la opcion B: los **videos salen siempre en publico** (o como borrador); las fotos respetan la
+   privacidad; no hay auditoria; tope de 15 videos por dia por cuenta; el acceso se renueva solo cada 24 h y la
+   autorizacion dura 1 ano.
+
+## 1. Opcion B: crear la app de TikTok for Developers (una vez, BITCODE)
 
 1. Entra a https://developers.tiktok.com con la cuenta de la empresa -> **Manage apps** -> **Connect an app**.
 2. Datos basicos: nombre (ej. "ECOREX Publicaciones"), icono, categoria, descripcion, URL de terminos y de
@@ -51,6 +70,8 @@ renueva solo cada 2 h; la autorizacion vence a los 180 dias de la ultima renovac
 | unaudited_client_can_only_post_to_private_accounts | Falla: usar "Solo yo" o modo borrador hasta la auditoria |
 | url_ownership_unverified | Falla: verificar el prefijo /mk/ en la app de TikTok |
 | privacy_level_option_mismatch, duration_check_failed, formato | Falla esa publicacion; corregir y reprogramar |
+| Negocios: 40001, 40102-40107, 40113, 40118, 40125 | Cuenta PAUSADA + aviso: revisar permisos de la app y reconectar |
+| Negocios: 40100, 40016, 40132, 40133, 5xxxx | Reintento automatico |
 
 Si TikTok sigue procesando a los ~4 minutos, la publicacion queda como enviada con una nota (no se reintenta para
 no duplicar): revisala en la app.

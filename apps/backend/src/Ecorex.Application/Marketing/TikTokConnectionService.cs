@@ -10,6 +10,8 @@ namespace Ecorex.Application.Marketing;
 /// OAuth (Login Kit con la app de TikTok de la plataforma): el token de acceso dura 2 h y se renueva con el refresh
 /// token, que tambien rota, asi que un token pegado a mano no serviria. Ambos se guardan cifrados (ISecretProtector)
 /// y nunca salen de esta capa. La renovacion la hace <see cref="ResolverAsync"/> justo antes de usar el token.
+/// ADR-0249: si la app de la plataforma es de TikTok API for Business, el canje, la renovacion, el perfil, la
+/// consulta de la cuenta y la revocacion van a business-api.tiktok.com (el token dura 24 h y la renovacion 1 ano).
 /// </summary>
 public sealed class TikTokConnectionService : ITikTokConnectionService
 {
@@ -48,7 +50,10 @@ public sealed class TikTokConnectionService : ITikTokConnectionService
         => (await _app.GetCredentialsAsync(ct)) is { IsEnabled: true };
 
     public async Task<bool> AppAuditadaAsync(CancellationToken ct = default)
-        => (await _app.GetCredentialsAsync(ct))?.Auditada == true;
+        => (await _app.GetCredentialsAsync(ct)) is { } a && (a.Auditada || a.ApiNegocios);
+
+    public async Task<bool> ApiNegociosAsync(CancellationToken ct = default)
+        => (await _app.GetCredentialsAsync(ct))?.ApiNegocios == true;
 
     // ------------------------------------------------------------------ boton OAuth
 
@@ -59,7 +64,7 @@ public sealed class TikTokConnectionService : ITikTokConnectionService
         var q = new[]
         {
             "client_key=" + Uri.EscapeDataString(app.ClientKey),
-            "scope=" + Uri.EscapeDataString(TikTokApi.Scopes),
+            "scope=" + Uri.EscapeDataString(app.ApiNegocios ? TikTokApi.ScopesNegocios : TikTokApi.Scopes),
             "response_type=code",
             "redirect_uri=" + Uri.EscapeDataString(redirectUri),
             "state=" + Uri.EscapeDataString(state)
@@ -73,14 +78,23 @@ public sealed class TikTokConnectionService : ITikTokConnectionService
         var app = await _app.GetCredentialsAsync(ct);
         if (app is not { IsEnabled: true }) { return new(false, "La conexion con TikTok no esta habilitada en la plataforma.", null); }
 
-        var canje = await _api.SendAsync(new TikTokRequest("POST", TikTokApi.TokenUrl, Form: new Dictionary<string, string>
-        {
-            ["client_key"] = app.ClientKey,
-            ["client_secret"] = app.ClientSecret,
-            ["code"] = code,
-            ["grant_type"] = "authorization_code",
-            ["redirect_uri"] = redirectUri
-        }), ct);
+        var canje = await _api.SendAsync(app.ApiNegocios
+            ? new TikTokRequest("POST", TikTokApi.BizTokenUrl, JsonBody: TikTokApi.Json(new
+            {
+                client_id = app.ClientKey,
+                client_secret = app.ClientSecret,
+                grant_type = "authorization_code",
+                auth_code = code,
+                redirect_uri = redirectUri
+            }))
+            : new TikTokRequest("POST", TikTokApi.TokenUrl, Form: new Dictionary<string, string>
+            {
+                ["client_key"] = app.ClientKey,
+                ["client_secret"] = app.ClientSecret,
+                ["code"] = code,
+                ["grant_type"] = "authorization_code",
+                ["redirect_uri"] = redirectUri
+            }), ct);
         var tokens = canje.Ok ? LeerTokens(canje) : null;
         if (tokens is null) { return new(false, "TikTok no entrego el acceso: " + canje.Describe(), null); }
         var faltan = new[] { "video.publish", "user.info.basic" }.Where(s => !tokens.Scopes.Contains(s)).ToList();
@@ -90,10 +104,21 @@ public sealed class TikTokConnectionService : ITikTokConnectionService
                 + "). Conecta de nuevo y deja marcados todos.", null);
         }
 
-        var perfil = await _api.SendAsync(new TikTokRequest("GET", TikTokApi.UserInfoUrl, tokens.Access), ct);
-        var nombre = perfil.Ok ? TikTokApi.User(perfil.Body, "display_name") : null;
-        var usuario = perfil.Ok ? TikTokApi.User(perfil.Body, "username") : null;
-        var avatar = perfil.Ok ? TikTokApi.User(perfil.Body, "avatar_url") : null;
+        string? nombre, usuario, avatar;
+        if (app.ApiNegocios)
+        {
+            var perfil = await _api.SendAsync(new TikTokRequest("GET", TikTokApi.BizProfileUrl(tokens.OpenId), Headers: TikTokApi.BizAuth(tokens.Access)), ct);
+            nombre = perfil.Ok ? perfil.Data("display_name") : null;
+            usuario = perfil.Ok ? perfil.Data("username") : null;
+            avatar = perfil.Ok ? perfil.Data("profile_image") : null;
+        }
+        else
+        {
+            var perfil = await _api.SendAsync(new TikTokRequest("GET", TikTokApi.UserInfoUrl, tokens.Access), ct);
+            nombre = perfil.Ok ? TikTokApi.User(perfil.Body, "display_name") : null;
+            usuario = perfil.Ok ? TikTokApi.User(perfil.Body, "username") : null;
+            avatar = perfil.Ok ? TikTokApi.User(perfil.Body, "avatar_url") : null;
+        }
 
         var conn = await _db.MarketingTikTokConnections.FirstOrDefaultAsync(x => x.OpenId == tokens.OpenId, ct);
         if (conn is null)
@@ -125,9 +150,17 @@ public sealed class TikTokConnectionService : ITikTokConnectionService
     /// <summary>creator_info/query de una cuenta ya resuelta (lo usa tambien el publicador antes de cada publicacion).</summary>
     internal static async Task<TikTokCreatorInfoDto> CreatorInfoAsync(ITikTokApiClient api, TikTokCanal canal, CancellationToken ct)
     {
-        var r = await api.SendAsync(new TikTokRequest("POST", TikTokApi.CreatorInfoUrl, canal.AccessToken, "{}"), ct);
+        var r = await api.SendAsync(CreatorInfoRequest(canal), ct);
         return LeerCreatorInfo(r);
     }
+
+    /// <summary>
+    /// Consulta de lo que la cuenta permite publicar: creator_info (Developers) o /business/video/settings/ (API para
+    /// negocios, ADR-0249), que devuelve los mismos campos salvo nombre y foto.
+    /// </summary>
+    internal static TikTokRequest CreatorInfoRequest(TikTokCanal canal) => canal.Negocios
+        ? new TikTokRequest("GET", TikTokApi.BizSettingsUrl(canal.Conexion.OpenId), Headers: TikTokApi.BizAuth(canal.AccessToken))
+        : new TikTokRequest("POST", TikTokApi.CreatorInfoUrl, canal.AccessToken, "{}");
 
     internal static TikTokCreatorInfoDto LeerCreatorInfo(TikTokResult r)
     {
@@ -149,7 +182,7 @@ public sealed class TikTokConnectionService : ITikTokConnectionService
         var c = canal.Conexion;
 
         var vence = c.RefreshExpiresAtUtc is DateTimeOffset rv ? $"; la autorizacion vence el {rv:yyyy-MM-dd}" : string.Empty;
-        checks.Add(new("Acceso", true, $"vigente (se renueva solo cada 2 h{vence})"));
+        checks.Add(new("Acceso", true, $"vigente (se renueva solo{vence})"));
 
         var faltan = new[] { "user.info.basic", "video.publish", "video.upload" }
             .Where(s => !(c.Scopes ?? string.Empty).Split(',').Contains(s)).ToList();
@@ -181,7 +214,17 @@ public sealed class TikTokConnectionService : ITikTokConnectionService
             c.AvatarUrl = MarketingService.Clip(info.AvatarUrl, 1000) ?? c.AvatarUrl;
         }
 
-        if (!await AppAuditadaAsync(ct))
+        var app = await _app.GetCredentialsAsync(ct);
+        if (app?.ApiNegocios == true)
+        {
+            var cfg = await _app.GetAsync(ct);
+            checks.Add(new("Dominio de los medios", cfg?.PropiedadVerificada == true,
+                cfg?.PropiedadVerificada == true
+                    ? "TikTok tiene verificado " + cfg.PropiedadUrl + " (de ahi descarga videos y fotos)."
+                    : "Falta verificar el prefijo /mk/ en Super Admin > App de TikTok: sin eso TikTok no descarga videos ni fotos."));
+            checks.Add(new("App de TikTok", true, "App de TikTok API for Business: los videos salen en publico; las fotos respetan la privacidad elegida."));
+        }
+        else if (!await AppAuditadaAsync(ct))
         {
             checks.Add(new("App de TikTok", true,
                 "La app de la plataforma aun no esta auditada por TikTok: solo publica en privado (\"Solo yo\") y la cuenta debe ser privada. Los borradores si funcionan.",
@@ -247,12 +290,19 @@ public sealed class TikTokConnectionService : ITikTokConnectionService
             try
             {
                 var token = _secrets.Unprotect(c.AccessTokenEncrypted);
-                await _api.SendAsync(new TikTokRequest("POST", TikTokApi.RevokeUrl, Form: new Dictionary<string, string>
-                {
-                    ["client_key"] = app.ClientKey,
-                    ["client_secret"] = app.ClientSecret,
-                    ["token"] = token
-                }), ct);
+                await _api.SendAsync(app.ApiNegocios
+                    ? new TikTokRequest("POST", TikTokApi.BizRevokeUrl, JsonBody: TikTokApi.Json(new
+                    {
+                        client_id = app.ClientKey,
+                        client_secret = app.ClientSecret,
+                        access_token = token
+                    }))
+                    : new TikTokRequest("POST", TikTokApi.RevokeUrl, Form: new Dictionary<string, string>
+                    {
+                        ["client_key"] = app.ClientKey,
+                        ["client_secret"] = app.ClientSecret,
+                        ["token"] = token
+                    }), ct);
             }
             catch (Exception ex) when (ex is not OperationCanceledException) { /* token ilegible: se borra igual */ }
         }
@@ -274,7 +324,8 @@ public sealed class TikTokConnectionService : ITikTokConnectionService
         if (c.AccessExpiresAtUtc is DateTimeOffset exp && exp - ahora > MargenRenovacion)
         {
             var vigente = Descifrar(c.AccessTokenEncrypted);
-            return vigente is null ? (null, "No se pudo leer el acceso guardado: reconecta la cuenta de TikTok.") : (new TikTokCanal(c, vigente), null);
+            var negocios = (await _app.GetCredentialsAsync(ct))?.ApiNegocios == true;
+            return vigente is null ? (null, "No se pudo leer el acceso guardado: reconecta la cuenta de TikTok.") : (new TikTokCanal(c, vigente, negocios), null);
         }
         return await RenovarAsync(c, ct);
     }
@@ -290,13 +341,21 @@ public sealed class TikTokConnectionService : ITikTokConnectionService
         var refresh = Descifrar(c.RefreshTokenEncrypted);
         if (refresh is null) { return (null, "La cuenta de TikTok no tiene como renovar el acceso: reconectala."); }
 
-        var r = await _api.SendAsync(new TikTokRequest("POST", TikTokApi.TokenUrl, Form: new Dictionary<string, string>
-        {
-            ["client_key"] = app.ClientKey,
-            ["client_secret"] = app.ClientSecret,
-            ["grant_type"] = "refresh_token",
-            ["refresh_token"] = refresh
-        }), ct);
+        var r = await _api.SendAsync(app.ApiNegocios
+            ? new TikTokRequest("POST", TikTokApi.BizRefreshUrl, JsonBody: TikTokApi.Json(new
+            {
+                client_id = app.ClientKey,
+                client_secret = app.ClientSecret,
+                grant_type = "refresh_token",
+                refresh_token = refresh
+            }))
+            : new TikTokRequest("POST", TikTokApi.TokenUrl, Form: new Dictionary<string, string>
+            {
+                ["client_key"] = app.ClientKey,
+                ["client_secret"] = app.ClientSecret,
+                ["grant_type"] = "refresh_token",
+                ["refresh_token"] = refresh
+            }), ct);
         var tokens = r.Ok ? LeerTokens(r) : null;
         if (tokens is null)
         {
@@ -316,9 +375,9 @@ public sealed class TikTokConnectionService : ITikTokConnectionService
             {
                 return (null, "Hubo un cruce al renovar el acceso a TikTok. Intenta de nuevo en un momento.");
             }
-            return (new TikTokCanal(c, otro), null);
+            return (new TikTokCanal(c, otro, app.ApiNegocios), null);
         }
-        return (new TikTokCanal(c, tokens.Access), null);
+        return (new TikTokCanal(c, tokens.Access, app.ApiNegocios), null);
     }
 
     // ------------------------------------------------------------------ privados

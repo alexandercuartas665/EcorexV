@@ -147,11 +147,11 @@ public sealed class MarketingTikTokTests
     private static string Ok(string data) => "{\"data\":" + data + ",\"error\":{\"code\":\"ok\"}}";
 
     private static (TikTokPublisher Pub, FakeApi Api) Publisher(Func<TikTokRequest, TikTokResult> responder, bool conexion = true,
-        MemFiles? files = null)
+        MemFiles? files = null, bool negocios = false)
     {
         var api = new FakeApi(responder);
         var conn = new MarketingTikTokConnection { OpenId = "open-1", DisplayName = "Marca", Username = "marca" };
-        var pub = new TikTokPublisher(new FakeConexiones(conexion ? new TikTokCanal(conn, "tok-secreto") : null), api,
+        var pub = new TikTokPublisher(new FakeConexiones(conexion ? new TikTokCanal(conn, "tok-secreto", negocios) : null), api,
             new Links("https://app.test"), files ?? new MemFiles())
         {
             Esperar = (_, _) => Task.CompletedTask
@@ -339,6 +339,158 @@ public sealed class MarketingTikTokTests
         Assert.Empty(api.Calls);
     }
 
+    // ------------------------------------------------------------------ ADR-0249: API para negocios
+
+    [Theory]
+    [InlineData("40105", PublishErrorKind.Bloqueante)]
+    [InlineData("40001", PublishErrorKind.Bloqueante)]
+    [InlineData("40107", PublishErrorKind.Bloqueante)]
+    [InlineData("40100", PublishErrorKind.Transitorio)]
+    [InlineData("50002", PublishErrorKind.Transitorio)]
+    [InlineData("40002", PublishErrorKind.Contenido)]
+    public void Clasificar_codigos_de_negocios(string code, PublishErrorKind esperado)
+        => Assert.Equal(esperado, TikTokErrorPolicy.Clasificar(code, 200));
+
+    [Fact]
+    public void ParseError_de_negocios_con_codigo_numerico()
+    {
+        Assert.Equal(("40105", "Access token is incorrect or has been revoked."),
+            TikTokApi.ParseError("{\"code\":40105,\"message\":\"Access token is incorrect or has been revoked.\",\"request_id\":\"r\",\"data\":{}}"));
+        Assert.Equal((null, null), TikTokApi.ParseError("{\"code\":0,\"message\":\"OK\",\"data\":{\"share_id\":\"v_pub_url~1\"}}"));
+        Assert.Contains("reconecta", TikTokErrorPolicy.Traducir("40105"));
+    }
+
+    [Theory]
+    [InlineData("tiktokAbC123.txt", true)]
+    [InlineData("tiktok_ab-1.txt", true)]
+    [InlineData("../secreto.txt", false)]
+    [InlineData("firma.html", false)]
+    [InlineData(".txt", false)]
+    [InlineData(null, false)]
+    public void Nombre_de_archivo_de_firma(string? nombre, bool valido)
+        => Assert.Equal(valido, TikTokApi.NombreArchivoFirmaValido(nombre));
+
+    [Fact]
+    public void Propiedad_lee_url_property_info()
+    {
+        const string body = "{\"code\":0,\"data\":{\"url_property_info\":{\"file_name\":\"tiktokX.txt\",\"signature\":\"firma-1\",\"property_status\":1}}}";
+        Assert.Equal("tiktokX.txt", TikTokApi.Propiedad(body, "file_name"));
+        Assert.Equal("firma-1", TikTokApi.Propiedad(body, "signature"));
+        Assert.Equal("1", TikTokApi.Propiedad(body, "property_status"));
+        Assert.Null(TikTokApi.Propiedad("{\"code\":0}", "file_name"));
+    }
+
+    private const string SettingsOk = "{\"code\":0,\"message\":\"OK\",\"data\":{\"privacy_level_options\":[\"PUBLIC_TO_EVERYONE\",\"SELF_ONLY\"],\"comment_disabled\":false,\"duet_disabled\":true,\"stitch_disabled\":false,\"max_video_post_duration_sec\":600}}";
+    private const string ShareOk = "{\"code\":0,\"message\":\"OK\",\"data\":{\"share_id\":\"v_pub_url~v1.1\"}}";
+
+    private static TikTokResult PorNegocios(TikTokRequest r, string? status = null)
+    {
+        if (r.Url.Contains("/business/video/settings/", StringComparison.Ordinal)) { return new(true, 200, SettingsOk); }
+        if (r.Url.Contains("/publish/status/", StringComparison.Ordinal))
+        {
+            return new(true, 200, status ?? "{\"code\":0,\"data\":{\"status\":\"PUBLISH_COMPLETE\",\"post_ids\":[\"7300000000000000009\"]}}");
+        }
+        if (r.Url.Contains("/publish/", StringComparison.Ordinal)) { return new(true, 200, ShareOk); }
+        return new(false, 404, null, "not_found", "no esperado");
+    }
+
+    [Fact]
+    public async Task Negocios_video_publico_por_url_con_access_token()
+    {
+        var (pub, api) = Publisher(r => PorNegocios(r), negocios: true);
+        var r = await pub.PublishAsync(Req(new[] { Vid() }, new TikTokOpciones("PUBLIC_TO_EVERYONE", PermitirComentarios: true, PermitirDuo: true)));
+
+        Assert.True(r.Ok, r.Error);
+        Assert.Equal("https://www.tiktok.com/@marca/video/7300000000000000009", r.Permalink);
+        Assert.Contains("v_pub_url~v1.1", r.ExternalIds);
+        Assert.Equal(3, api.Calls.Count);
+        Assert.All(api.Calls, c =>
+        {
+            Assert.StartsWith(TikTokApi.BizHost, c.Url, StringComparison.Ordinal);
+            Assert.Null(c.AccessToken);
+            Assert.Equal("tok-secreto", c.Headers!["Access-Token"]);
+        });
+        Assert.Equal("GET", api.Calls[0].Method);
+        Assert.Contains("business_id=open-1", api.Calls[0].Url);
+        var publicar = api.Calls[1];
+        Assert.Equal(TikTokApi.BizVideoPublishUrl, publicar.Url);
+        Assert.Contains("\"business_id\":\"open-1\"", publicar.JsonBody);
+        Assert.Contains("\"video_url\":\"https://app.test/mk/", publicar.JsonBody);
+        Assert.Contains("\"caption\":\"Nuevo producto", publicar.JsonBody);
+        // La cuenta tiene el duo apagado: se manda apagado aunque el usuario lo permita.
+        Assert.Contains("\"disable_duet\":true", publicar.JsonBody);
+        Assert.Contains("\"disable_comment\":false", publicar.JsonBody);
+        Assert.Contains("\"upload_to_draft\":false", publicar.JsonBody);
+        Assert.DoesNotContain("privacy_level", publicar.JsonBody);
+        Assert.Contains("publish_id=v_pub_url~v1.1", Uri.UnescapeDataString(api.Calls[2].Url));
+        Assert.DoesNotContain(api.Calls, c => c.Method == "PUT");
+    }
+
+    [Fact]
+    public async Task Negocios_video_privado_no_se_publica()
+    {
+        var (pub, api) = Publisher(r => PorNegocios(r), negocios: true);
+        var r = await pub.PublishAsync(Req(new[] { Vid() }, new TikTokOpciones("SELF_ONLY")));
+        Assert.False(r.Ok);
+        Assert.Equal(PublishErrorKind.Contenido, r.ErrorKind);
+        Assert.Contains("publico", r.Error);
+        Assert.DoesNotContain(api.Calls, c => c.Url.Contains("/video/publish/", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Negocios_video_borrador_si_sale()
+    {
+        var (pub, api) = Publisher(r => PorNegocios(r, "{\"code\":0,\"data\":{\"status\":\"SEND_TO_USER_INBOX\"}}"), negocios: true);
+        var r = await pub.PublishAsync(Req(new[] { Vid() }, new TikTokOpciones(null, Borrador: true)));
+        Assert.True(r.Ok, r.Error);
+        Assert.Contains("borradores", r.Detalle);
+        Assert.Contains("\"upload_to_draft\":true", api.Calls.Single(c => c.Url == TikTokApi.BizVideoPublishUrl).JsonBody);
+    }
+
+    [Fact]
+    public async Task Negocios_fotos_con_privacidad_elegida()
+    {
+        var (pub, api) = Publisher(r => PorNegocios(r), negocios: true);
+        var r = await pub.PublishAsync(Req(new[] { Img("a.jpg"), Img("b.webp") }, new TikTokOpciones("SELF_ONLY")));
+        Assert.True(r.Ok, r.Error);
+        Assert.Equal("https://www.tiktok.com/@marca/photo/7300000000000000009", r.Permalink);
+        var publicar = api.Calls.Single(c => c.Url == TikTokApi.BizPhotoPublishUrl);
+        Assert.Contains("\"photo_images\":[\"https://app.test/mk/", publicar.JsonBody);
+        Assert.Contains("\"privacy_level\":\"SELF_ONLY\"", publicar.JsonBody);
+        Assert.Contains("\"title\":\"Nuevo producto\"", publicar.JsonBody);
+        Assert.Contains("\"is_draft\":false", publicar.JsonBody);
+        Assert.Contains("\"is_brand_organic\":false", publicar.JsonBody);
+    }
+
+    [Fact]
+    public async Task Negocios_falla_con_motivo_y_token_invalido_es_bloqueante()
+    {
+        var (pub, _) = Publisher(r => PorNegocios(r, "{\"code\":0,\"data\":{\"status\":\"FAILED\",\"reason\":\"spam_risk_too_many_posts\"}}"), negocios: true);
+        var r = await pub.PublishAsync(Req(new[] { Img() }, new TikTokOpciones("PUBLIC_TO_EVERYONE")));
+        Assert.False(r.Ok);
+        Assert.Equal(PublishErrorKind.Bloqueante, r.ErrorKind);
+        Assert.Contains("tope diario", r.Error);
+
+        var (pub2, api2) = Publisher(r2 => r2.Url.Contains("/settings/", StringComparison.Ordinal)
+            ? new TikTokResult(false, 200, "{\"code\":40105,\"message\":\"bad\"}", "40105", "bad") : PorNegocios(r2), negocios: true);
+        var r3 = await pub2.PublishAsync(Req(new[] { Img() }, new TikTokOpciones("PUBLIC_TO_EVERYONE")));
+        Assert.False(r3.Ok);
+        Assert.Equal(PublishErrorKind.Bloqueante, r3.ErrorKind);
+        Assert.Single(api2.Calls);
+    }
+
+    [Fact]
+    public async Task Negocios_simulacro_no_llama_a_tiktok()
+    {
+        var (pub, api) = Publisher(r => PorNegocios(r), negocios: true);
+        var r = await pub.PublishAsync(Req(new[] { Vid() }, new TikTokOpciones("PUBLIC_TO_EVERYONE"), simular: true));
+        Assert.True(r.Ok, r.Error);
+        Assert.Empty(api.Calls);
+        Assert.Contains("GET /business/video/settings/", r.Detalle);
+        Assert.Contains("POST /business/video/publish/", r.Detalle);
+        Assert.DoesNotContain("tok-secreto", r.Detalle);
+    }
+
     // ------------------------------------------------------------------ dobles
 
     private sealed class FakeApi(Func<TikTokRequest, TikTokResult> responder) : ITikTokApiClient
@@ -365,6 +517,7 @@ public sealed class MarketingTikTokTests
         public Task<IReadOnlyList<TikTokConnectionDto>> ListarAsync(CancellationToken ct = default) => throw new NotSupportedException();
         public Task<bool> OAuthDisponibleAsync(CancellationToken ct = default) => throw new NotSupportedException();
         public Task<bool> AppAuditadaAsync(CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<bool> ApiNegociosAsync(CancellationToken ct = default) => throw new NotSupportedException();
         public Task<string?> UrlAutorizacionAsync(string redirectUri, string state, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<TikTokOAuthResultado> CompletarOAuthAsync(string code, string redirectUri, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<TikTokCreatorInfoDto> CreatorInfoAsync(Guid id, CancellationToken ct = default) => throw new NotSupportedException();

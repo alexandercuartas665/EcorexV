@@ -9,6 +9,8 @@
   (las 5 graficas de siempre) y Datos (tabla), con el filtro de tareas. Se quito la seccion repetida del final.
 - Solo UI (CotizacionesComparador.razor + .css). Sin migracion. La preferencia de vista acepta "resumen" (nuevo default).
 - Verificado en pantalla en AGRO local (5265, v0.16.506): las 3 pestanas, el filtro y que abajo ya no aparece.
+- "Necesito para" y "Tasa de oportunidad" pasan a UNA barra (no filtran: ajustan semaforo y precio efectivo);
+  sus textos de ayuda quedan tras un boton (i). Verificado en pantalla.
 
 ## 2026-12-17 - ECOREX.desarrollo: v0.16.506, impresion de formularios (rama feat/impresion-formularios, sin desplegar)
 

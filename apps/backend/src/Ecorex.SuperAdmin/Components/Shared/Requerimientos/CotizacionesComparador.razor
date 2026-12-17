@@ -235,6 +235,8 @@
 
     @if (_ofertas.Count > 0)
     {
+        @* Plazo y tasa en UNA barra: no filtran ofertas, ajustan el semaforo de entrega y el precio efectivo de
+           cada tarjeta. La ayuda va detras del boton (i) para no ocupar el ancho. *@
         <div class="rqc-deadline">
             <span class="rqc-deadline-lbl" title="El semaforo de cada oferta compara su tiempo de entrega estimado contra este plazo">Necesito para</span>
             <input type="date" class="form-control form-control-sm rqc-deadline-date"
@@ -243,29 +245,22 @@
             <input type="number" min="0" step="1" class="form-control form-control-sm rqc-deadline-days"
                    value="@_targetDaysShown" @onchange="OnTargetDaysChanged" placeholder="dias" />
             <span class="rqc-deadline-or">dias</span>
-            @if (_targetDate is { } td)
-            {
-                <span class="rqc-deadline-hint">entrega estimada vs @td.ToString("dd/MM/yy")@(_targetFromNeed ? " (fecha de necesidad)" : "")</span>
-            }
-            else
-            {
-                <span class="rqc-deadline-hint">sin plazo: las ofertas solo se rankean por rapidez</span>
-            }
-        </div>
-        <div class="rqc-deadline rqc-finance">
+            <span class="rqc-deadline-sep" aria-hidden="true"></span>
             <span class="rqc-deadline-lbl" title="Descuenta del precio el valor de pagar a credito, a tu tasa de oportunidad (costo del dinero)">Tasa de oportunidad</span>
             <input type="number" min="0" step="0.1" class="form-control form-control-sm rqc-finance-rate"
                    value="@_oppRate.ToString("0.##", Inv)" @onchange="OnRateChanged" />
             <span class="rqc-deadline-or">% mensual</span>
-            @if (_oppRate > 0m)
-            {
-                <span class="rqc-deadline-hint">precio efectivo = precio ajustado por el credito (mas dias de credito = mas barato en caja)</span>
-            }
-            else
-            {
-                <span class="rqc-deadline-hint">0 = solo marca el mejor credito; pon una tasa para ver el precio efectivo</span>
-            }
+            <button type="button" class="rqc-info-btn @(_showDeadlineHelp ? "on" : "")" title="@(DeadlineHint() + " / " + RateHint())"
+                    aria-label="Que significan el plazo y la tasa" aria-expanded="@(_showDeadlineHelp ? "true" : "false")"
+                    @onclick="() => _showDeadlineHelp = !_showDeadlineHelp">i</button>
         </div>
+        @if (_showDeadlineHelp)
+        {
+            <div class="rqc-deadline-help">
+                <div><strong>Plazo:</strong> @DeadlineHint()</div>
+                <div><strong>Tasa:</strong> @RateHint()</div>
+            </div>
+        }
     }
 
     @if (_ofertas.Count == 0)
@@ -1101,6 +1096,15 @@
         RecalcEfectivo();
         _ = SavePrefsAsync();
     }
+
+    // Ayuda de la barra de plazo/tasa (antes eran textos fijos a la derecha de cada caja).
+    private bool _showDeadlineHelp;
+    private string DeadlineHint() => _targetDate is { } td
+        ? $"el semaforo compara la entrega estimada contra el {td:dd/MM/yy}{(_targetFromNeed ? " (fecha de necesidad)" : "")}."
+        : "sin plazo: las ofertas solo se rankean por rapidez.";
+    private string RateHint() => _oppRate > 0m
+        ? "precio efectivo = precio ajustado por el credito (mas dias de credito = mas barato en caja)."
+        : "0 = solo marca el mejor credito; pon una tasa para ver el precio efectivo.";
 
     private int? _targetDaysShown => _targetDate is { } d ? (int)Math.Round((d.Date - DateTime.Today).TotalDays) : (int?)null;
 

@@ -213,7 +213,17 @@
 .rqc-deadline-or { color: var(--ink-3, #9ca3af); }
 .rqc-deadline-date { width: 148px; }
 .rqc-deadline-days { width: 68px; }
-.rqc-deadline-hint { color: var(--ink-3, #9ca3af); font-size: 10.5px; margin-left: auto; }
+.rqc-deadline-sep { width: 1px; align-self: stretch; background: var(--line-2, #e5e7eb); margin: 0 6px; }
+.rqc-info-btn {
+    margin-left: auto; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line-2, #d1d5db);
+    background: var(--surface, #fff); color: var(--ink-3, #6b7280); font: italic 700 11px/1 Georgia, serif;
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+}
+.rqc-info-btn:hover, .rqc-info-btn.on { color: var(--brand, #4f46e5); border-color: var(--brand, #4f46e5); }
+.rqc-deadline-help {
+    margin: -6px 0 10px; padding: 6px 10px; font-size: 11px; color: var(--ink-2, #4b5563);
+    border: 1px dashed var(--line-2, #e5e7eb); border-radius: 8px; display: flex; flex-direction: column; gap: 2px;
+}
 
 .rqc-entrega { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .rqc-eta {
@@ -230,7 +240,6 @@
 .rqc-eta-na::before { opacity: .5; }
 
 /* Punto #2: credito / precio efectivo */
-.rqc-finance { margin-top: -4px; }
 .rqc-finance-rate { width: 72px; }
 .rqc-eta-credit { color: #0369a1; background: rgba(3, 105, 161, .12); }
 .rqc-eta-credit::before { display: none; }

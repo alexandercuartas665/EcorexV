@@ -3885,6 +3885,13 @@ else
                                             <option value="percent" selected="@(col.Format == "percent")">Porcentaje (%)</option>
                                         </select>
                                     </div>
+                                    <div class="fb-gcp-field">
+                                        <label>Impresion</label>
+                                        <label class="fb-gridcol-req">
+                                            <input type="checkbox" checked="@col.PrintHidden"
+                                                   @onchange="@(e => PatchGridColumnJsonAsync(node.Q!, idx, obj => { if ((bool)e.Value!) { obj["printHidden"] = true; } else { obj.Remove("printHidden"); } }))" /> No imprimir esta columna
+                                        </label>
+                                    </div>
                                     <div class="fb-gcp-row">
                                         <div class="fb-gcp-field">
                                             <label>Tipo de columna</label>

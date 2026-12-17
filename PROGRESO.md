@@ -2,6 +2,20 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-17 - ECOREX.desarrollo: v0.16.506, impresion de formularios (rama feat/impresion-formularios, sin desplegar)
+
+- **Pedido**: HANDOFF-IMPRESION-MAGISTRALES (sesion de configuracion de PEDIDO-MAG). Aplica a la impresion basica de todos
+  los formularios (/formularios/imprimir/{id}).
+- **Columna "printHidden"**: visible al llenar, ausente del impreso. Casilla "No imprimir esta columna" en el disenador (Datos).
+- **Tabla**: aplica el formato de cada columna (moneda, entero...); reparte la hoja segun el ancho declarado y asegura la
+  palabra mas larga (FormGridPrintLayout). Desde 6 columnas usa todo el ancho, con el titulo encima.
+- **Marca**: titulo, linea del encabezado y secciones toman el color del tema; sin tema quedan los tonos de antes. Area de
+  membrete reservada (.fpr-membrete), vacia no ocupa espacio.
+- **Verificado** con PDF A4 de PEDIDO-MAG, CHARLA-5M y ATS-SST120 en la base local.
+- **Sin tocar**: las columnas "hidden" se siguen imprimiendo, como antes (solo se ocultan al llenar).
+- **Prod**: v0.16.505 desplegada 04:12. Bitacora de agentes: 268.126 filas fallidas de reactivacion borradas con OK del
+  usuario; copia en /root/backups/bitacora-reactivacion-borrada-2026-12-17.csv.gz.
+
 ## 2026-12-16 - ECOREX.desarrollo: v0.16.505, la reactivacion deja de insistir sin saldo (sin desplegar)
 
 - **v0.16.504 desplegada** a las 22:07 con OK del usuario: 0 reinicios, 0 errores, migraciones de pronosticos aplicadas.

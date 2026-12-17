@@ -6,6 +6,7 @@
 @using Ecorex.Application.Forms.Lookups
 @using Ecorex.Domain.Enums
 @using Ecorex.SuperAdmin.Auth
+@using Ecorex.SuperAdmin.Components.Shared.Forms
 @using Microsoft.JSInterop
 @inject IFormDefinitionService DefinitionsSvc
 @inject IFormResponseService ResponsesSvc
@@ -27,18 +28,23 @@
     .fpr-btn { border: 1px solid #d5d5da; background: #fff; border-radius: 8px; padding: 7px 14px;
         font-size: 13px; font-weight: 600; cursor: pointer; color: #1B1B1E; }
     .fpr-btn.primary { background: #1B1B1E; color: #fff; border-color: #1B1B1E; }
-    .fpr-head { border-bottom: 2px solid #1B1B1E; padding-bottom: 12px; margin-bottom: 18px; }
-    .fpr-title { font-size: 22px; font-weight: 700; margin: 0 0 4px; }
+    /* --fpr-brand = color del tema del formulario (lo pone .fpr-wrap). Sin tema quedan los tonos neutros. */
+    .fpr-membrete { margin-bottom: 12px; }
+    .fpr-membrete:empty { display: none; }
+    .fpr-head { border-bottom: 2px solid var(--fpr-brand, #1B1B1E); padding-bottom: 12px; margin-bottom: 18px; }
+    .fpr-title { font-size: 22px; font-weight: 700; margin: 0 0 4px; color: var(--fpr-brand, #1B1B1E); }
     .fpr-sub { font-size: 13px; color: #5C5C66; margin: 0 0 8px; }
     .fpr-meta { display: flex; flex-wrap: wrap; gap: 6px; }
     .fpr-chip { font-size: 11px; font-weight: 600; border: 1px solid #d5d5da; border-radius: 999px;
         padding: 2px 10px; color: #3a3a42; }
     .fpr-chip.void { border-color: #E11D48; color: #E11D48; }
     .fpr-chip.ok { border-color: #16A34A; color: #16A34A; }
-    .fpr-section { font-size: 14px; font-weight: 700; margin: 20px 0 8px; color: #1B1B1E;
-        border-bottom: 1px solid #ececef; padding-bottom: 4px; }
+    .fpr-section { font-size: 14px; font-weight: 700; margin: 20px 0 8px; color: var(--fpr-brand, #1B1B1E);
+        border-bottom: 1px solid var(--fpr-brand, #ececef); padding-bottom: 4px; }
     .fpr-row { display: grid; grid-template-columns: 240px 1fr; gap: 12px; padding: 7px 0;
         border-bottom: 1px solid #f2f2f3; break-inside: avoid; }
+    /* Tabla con muchas columnas: el titulo va encima y la tabla usa todo el ancho. Puede seguir en otra hoja. */
+    .fpr-row.wide { grid-template-columns: minmax(0, 1fr); gap: 6px; break-inside: auto; }
     .fpr-k { font-size: 12.5px; font-weight: 600; color: #5C5C66; }
     .fpr-v { font-size: 13.5px; color: #1B1B1E; white-space: pre-wrap; word-break: break-word; }
     .fpr-v.empty { color: #A2A2AC; }
@@ -51,7 +57,9 @@
     @@media print {
         .fpr-toolbar { display: none; }
         .fpr-wrap { max-width: none; padding: 0; }
-        .fpr-row { break-inside: avoid; }
+        .fpr-row:not(.wide) { break-inside: avoid; }
+        .fpr-gtable tr { break-inside: avoid; }
+        .fpr-section { break-after: avoid; }
         /* GridDetail ancho en A4: no hay scroll en papel, asi que la tabla se ENCOGE para caber.
            Decision (documentada en PROGRESO): imprime a lo ancho de la pagina con fuente reducida
            y el texto de cada celda se parte; no fuerza horizontal (eso queda a criterio del que
@@ -61,10 +69,12 @@
         .fpr-gtable th, .fpr-gtable td {
             padding: 2px 3px; word-break: break-word; overflow-wrap: anywhere;
         }
+        .fpr-gtable th { overflow-wrap: break-word; }
+        .fpr-gtable td.num { word-break: normal; overflow-wrap: normal; }
     }
 </style>
 
-<div class="fpr-wrap">
+<div class="fpr-wrap" style="@BrandStyle">
     @if (_loading)
     {
         <p><em>Cargando registro...</em></p>
@@ -83,6 +93,9 @@
             }
             <button class="fpr-btn" @onclick="Close">Cerrar</button>
         </div>
+
+        @* Reservado para la imagen de encabezado de la empresa. Vacio no ocupa espacio. *@
+        <div class="fpr-membrete"></div>
 
         <div class="fpr-head">
             <h1 class="fpr-title">@_definition.Title</h1>
@@ -133,7 +146,7 @@
                 }
                 else if (!FormFieldValidator.IsNonInput(q.ControlType))
                 {
-                    <div class="fpr-row">
+                    <div class="fpr-row @(IsWideGrid(q) ? "wide" : "")">
                         <div class="fpr-k">@Prefixed(q)</div>
                         <div class="fpr-v @(IsEmpty(q) ? "empty" : "")">@RenderValue(q)</div>
                     </div>
@@ -232,6 +245,14 @@
         try { await JS.InvokeVoidAsync("window.close"); }
         catch (JSException) { }
     }
+
+    // Color de marca del formulario (FormThemeJson solo acepta hexadecimal, asi que es seguro en el style).
+    private string? BrandStyle
+        => FormThemeJson.Read(_definition?.ThemeJson).Color is { } color ? $"--fpr-brand:{color}" : null;
+
+    private static bool IsWideGrid(FormQuestionDto q)
+        => q.ControlType == FormControlType.GridDetail
+            && FormGridPrintLayout.Columns(q.OptionsJson).Count >= FormGridPrintLayout.FullWidthFrom;
 
     private sealed record PrintNode(string? SectionTitle, FormQuestionDto? Question, int? SectionNumber = null);
 
@@ -394,19 +415,26 @@
 
     private RenderFragment RenderGrid(FormQuestionDto q, string value) => __builder =>
     {
-        var cols = FormGridCalculator.ParseColumns(q.OptionsJson);
         var rows = FormFieldValidator.ParseGridRows(value);
+        var cols = FormGridPrintLayout.Columns(q.OptionsJson,
+            c => rows.Select(r => DisplayFormatted(c.Format, r.GetValueOrDefault(c.Id) ?? "")));
         if (cols.Count == 0 || rows.Count == 0)
         {
             <text>&mdash;</text>
             return;
         }
         <table class="fpr-gtable">
+            <colgroup>
+                @foreach (var c in cols)
+                {
+                    <col style="width:@c.CssWidth" />
+                }
+            </colgroup>
             <thead>
                 <tr>
                     @foreach (var c in cols)
                     {
-                        <th>@c.Label</th>
+                        <th>@c.Column.Label</th>
                     }
                 </tr>
             </thead>
@@ -416,7 +444,7 @@
                     <tr>
                         @foreach (var c in cols)
                         {
-                            <td>@(row.TryGetValue(c.Id, out var cv) ? cv : "")</td>
+                            <td class="@(c.IsNumeric ? "num" : null)">@DisplayFormatted(c.Column.Format, row.GetValueOrDefault(c.Column.Id) ?? "")</td>
                         }
                     </tr>
                 }

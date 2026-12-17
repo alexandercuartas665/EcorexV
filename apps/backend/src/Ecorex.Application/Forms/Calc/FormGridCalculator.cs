@@ -56,7 +56,10 @@ public sealed record FormGridColumn(
     // Columna de ACTIVIDADES por linea (Kind="activities", ADR-0216): campo del formulario (o del formulario PADRE
     // cuando la grilla vive en un modal de gestion) cuyo valor precarga la "Asignacion" de una actividad nueva
     // (ej. "asesor"). Null = se precarga con el nombre del usuario en sesion.
-    string? AssigneeFrom = null)
+    string? AssigneeFrom = null,
+    // Columna que NO se imprime (DATO en options_json: "printHidden": true): al llenar se ve y se usa normalmente;
+    // solo desaparece del documento impreso. Es lo contrario de Hidden. Ej.: la clave tecnica de un buscador.
+    bool PrintHidden = false)
 {
     /// <summary>La columna captura de una lista fija (Select).</summary>
     public bool IsSelect => string.Equals(Kind, "select", StringComparison.OrdinalIgnoreCase);
@@ -172,6 +175,8 @@ public static class FormGridCalculator
                 var groupRender = el.TryGetProperty("groupRender", out var pgr) && pgr.ValueKind == JsonValueKind.True;
                 // Columna oculta: se conserva el valor por fila pero no se pinta ni se exporta (clave tecnica).
                 var hidden = el.TryGetProperty("hidden", out var phid) && phid.ValueKind == JsonValueKind.True;
+                // Columna visible al llenar pero ausente del documento impreso.
+                var printHidden = el.TryGetProperty("printHidden", out var pph) && pph.ValueKind == JsonValueKind.True;
                 // ADR-0216: campo que precarga la "Asignacion" de las actividades de la linea.
                 var assigneeFrom = el.TryGetProperty("assigneeFrom", out var paf) && paf.ValueKind == JsonValueKind.String ? paf.GetString() : null;
                 List<FormOption>? options = null;
@@ -225,7 +230,8 @@ public static class FormGridCalculator
                     min,
                     string.IsNullOrWhiteSpace(seq) ? null : seq.Trim().ToLowerInvariant(),
                     hidden,
-                    string.IsNullOrWhiteSpace(assigneeFrom) ? null : assigneeFrom.Trim()));
+                    string.IsNullOrWhiteSpace(assigneeFrom) ? null : assigneeFrom.Trim(),
+                    printHidden));
             }
         }
         catch (JsonException) { /* columnas invalidas: tabla vacia */ }

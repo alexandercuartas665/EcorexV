@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-17 - Compras: graficas de la canasta arriba, en pestanas (sesion ECOREX.compras)
+
+- Pedido del usuario: limpiar el espacio de trabajo del comparador de cotizaciones (Planificar > Cotizacion).
+- La caja "Canasta: comparacion total por proveedor" de arriba ahora tiene pestanas Resumen (3 barras), Graficas
+  (las 5 graficas de siempre) y Datos (tabla), con el filtro de tareas. Se quito la seccion repetida del final.
+- Solo UI (CotizacionesComparador.razor + .css). Sin migracion. La preferencia de vista acepta "resumen" (nuevo default).
+- Verificado en pantalla en AGRO local (5265, v0.16.506): las 3 pestanas, el filtro y que abajo ya no aparece.
+
 ## 2026-12-17 - ECOREX.desarrollo: v0.16.506, impresion de formularios (rama feat/impresion-formularios, sin desplegar)
 
 - **Pedido**: HANDOFF-IMPRESION-MAGISTRALES (sesion de configuracion de PEDIDO-MAG). Aplica a la impresion basica de todos

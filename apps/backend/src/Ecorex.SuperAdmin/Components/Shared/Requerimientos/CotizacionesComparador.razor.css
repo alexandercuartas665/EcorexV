@@ -91,11 +91,6 @@
 .rqc-del { color: #b91c1c; }
 
 /* Ola 14: comparacion TOTAL por proveedor (canasta del proyecto). */
-.rqc-basket {
-    margin-top: 14px; border-top: 1px solid var(--line-2, #e5e7eb); padding-top: 12px;
-}
-.rqc-basket-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.rqc-basket-title { font-size: 13px; }
 .rqc-basket-tools { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .rqc-basket-seg { display: inline-flex; border: 1px solid var(--line-2, #e5e7eb); border-radius: 8px; overflow: hidden; background: var(--surface, #fff); }
 .rqc-basket-segbtn {
@@ -124,12 +119,7 @@
     border-radius: 999px; padding: 1px 7px;
 }
 .rqc-basket-sep { height: 1px; background: var(--line-2, #e5e7eb); margin: 4px 2px; }
-.rqc-basket-sub { font-size: 11.5px; color: var(--ink-3, #6b7280); margin: 4px 0 10px; }
 .rqc-basket-empty { font-size: 12.5px; color: var(--ink-3, #6b7280); padding: 8px 2px; }
-.rqc-basket-meta {
-    display: flex; gap: 18px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2, #4b5563); margin-bottom: 8px;
-}
-.rqc-basket-meta strong { color: var(--ink-1, #1f2937); font-variant-numeric: tabular-nums; }
 .rqc-basket-tbl-wrap { overflow: auto; border: 1px solid var(--line-2, #e5e7eb); border-radius: 8px; }
 .rqc-basket-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 .rqc-basket-tbl thead th {
@@ -316,7 +306,6 @@
 .rqc-basket-top-head > strong { font-size: 12.5px; }
 .rqc-basket-top-meta { font-size: 11.5px; color: var(--ink-2, #4b5563); }
 .rqc-basket-top-meta strong { font-variant-numeric: tabular-nums; }
-.rqc-basket-top-btn { margin-left: auto; }
 .rqc-basket-top-bars { display: flex; flex-direction: column; gap: 5px; }
 .rqc-basket-top-row { display: flex; align-items: center; gap: 8px; }
 .rqc-basket-top-lbl {

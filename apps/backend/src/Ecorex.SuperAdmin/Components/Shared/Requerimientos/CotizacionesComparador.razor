@@ -68,17 +68,63 @@
         </div>
     }
 
-    @* Punto #1 (UX): resumen de la canasta a primer plano (antes quedaba enterrado bajo el comparador). *@
-    @if (ShowBasket && _basket is { ArticulosEnCanasta: > 0 })
+    @* La canasta (comparacion global de todos los articulos) vive arriba, en pestanas: Resumen (3 barras),
+       Graficas y Datos. Antes la tabla y las graficas iban en una seccion aparte al final del comparador. *@
+    @if (ShowBasket)
     {
         <div class="rqc-basket-top">
             <div class="rqc-basket-top-head">
-                <strong>Canasta: comparacion total por proveedor</strong>
-                <span class="rqc-basket-top-meta">@_basket.ArticulosEnCanasta articulo(s) &middot; mejor canasta posible <strong>@Money(_basket.MejorCanastaTotal)</strong></span>
-                <button class="btn btn-outline-secondary btn-sm rqc-basket-top-btn" @onclick='() => SetViewAsync("graficos")'
-                        title="Abre la vista de graficas de la canasta (mas abajo)">Ver graficas &#8595;</button>
+                <strong title="Suma, por proveedor, el precio x cantidad de los articulos de la canasta. Un proveedor puede ganar por articulo y perder en el total.">Canasta: comparacion total por proveedor</strong>
+                @if (_basket is { ArticulosEnCanasta: > 0 } && !_basketBusy)
+                {
+                    <span class="rqc-basket-top-meta">@_basket.ArticulosEnCanasta articulo(s) &middot; <span title="Sumando el articulo mas barato de cada producto, mezclando proveedores (piso teorico)">mejor canasta posible <strong>@Money(_basket.MejorCanastaTotal)</strong></span></span>
+                }
+                <div class="rqc-basket-tools">
+                <div class="rqc-basket-seg" role="group" aria-label="Vista de la canasta">
+                    <button type="button" class="rqc-basket-segbtn @(_view == "resumen" ? "on" : "")" @onclick='() => SetViewAsync("resumen")' disabled="@_basketBusy">Resumen</button>
+                    <button type="button" class="rqc-basket-segbtn @(_view == "graficos" ? "on" : "")" @onclick='() => SetViewAsync("graficos")' disabled="@_basketBusy">Graficas</button>
+                    <button type="button" class="rqc-basket-segbtn @(_view == "datos" ? "on" : "")" @onclick='() => SetViewAsync("datos")' disabled="@_basketBusy">Datos</button>
+                </div>
+                <div class="rqc-basket-filtro">
+                    <button class="btn btn-outline-secondary btn-sm" @onclick="() => _basketFiltroOpen = !_basketFiltroOpen" disabled="@_basketBusy">
+                        @FiltroLabel() <span class="rqc-basket-caret">&#9662;</span>
+                    </button>
+                    @if (_basketFiltroOpen)
+                    {
+                        <div class="rqc-basket-menu">
+                            <label class="rqc-basket-opt">
+                                <input type="checkbox" checked="@(_basketSel.Count == 0)" @onchange="SelTodasAsync" />
+                                <span>Todas las tareas</span>
+                            </label>
+                            <div class="rqc-basket-sep"></div>
+                            @foreach (var o in _basket?.Origenes ?? (IReadOnlyList<BasketOrigenOpcionDto>)Array.Empty<BasketOrigenOpcionDto>())
+                            {
+                                var oo = o;
+                                <label class="rqc-basket-opt">
+                                    <input type="checkbox" checked="@_basketSel.Contains(oo.OrigenId)" @onchange="() => ToggleOrigenAsync(oo.OrigenId)" />
+                                    <span>@oo.Nombre</span>
+                                    <span class="rqc-basket-cnt" title="Articulos en la tarea">@oo.Articulos</span>
+                                </label>
+                            }
+                        </div>
+                    }
+                </div>
+                </div>
             </div>
-            <div class="rqc-basket-top-bars">
+
+            @if (_basketBusy)
+            {
+                <div class="rqc-basket-empty">Calculando total por proveedor...</div>
+            }
+            else if (_basket is null || _basket.ArticulosEnCanasta == 0)
+            {
+                <div class="rqc-basket-empty">Sin articulos en la canasta seleccionada.</div>
+            }
+            else
+            {
+                @if (_view == "resumen")
+                {
+                <div class="rqc-basket-top-bars">
                 @foreach (var row in ChartRows().Take(3))
                 {
                     <div class="rqc-basket-top-row">
@@ -92,7 +138,98 @@
                         </div>
                     </div>
                 }
-            </div>
+                </div>
+                }
+                else if (_view == "datos")
+                {
+                <div class="rqc-basket-tbl-wrap">
+                    <table class="rqc-basket-tbl">
+                        <thead>
+                            <tr>
+                                <th>Proveedor</th>
+                                <th class="num" title="En cuantos articulos de la canasta tiene oferta">Cobertura</th>
+                                <th class="num" title="En cuantos articulos tiene el precio mas bajo">Gana en</th>
+                                <th class="num">Total canasta</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in _basket.Proveedores)
+                            {
+                                var esMejor = p.CubreTodo && MejorTotalCubreTodo is { } mt && p.Total == mt;
+                                <tr class="@(esMejor ? "rqc-basket-win" : "")">
+                                    <td>
+                                        <span class="rqc-basket-prov">@p.ProveedorNombre</span>
+                                        @if (esMejor) { <span class="rqc-badge rqc-badge-low">Mejor total</span> }
+                                    </td>
+                                    <td class="num @(p.CubreTodo ? "" : "rqc-basket-partial")">@p.CubreCount/@_basket.ArticulosEnCanasta</td>
+                                    <td class="num">@p.GanaCount</td>
+                                    <td class="num"><strong>@Money(p.Total)</strong>@if (!p.CubreTodo) { <small class="rqc-basket-partialnote"> parcial</small> }</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                }
+                else
+                {
+                <div class="rqc-chart">
+                    <div class="rqc-chart-head">
+                        <div class="rqc-chart-title">@ChartTitle() <span class="rqc-chart-hint">@ChartHint()</span></div>
+                        <select class="form-select form-select-sm rqc-chart-pick" value="@_chartKind" @onchange="e => SetChartAsync(e.Value?.ToString())">
+                            <option value="total">Total por proveedor</option>
+                            <option value="cobertura">Cobertura</option>
+                            <option value="precio">Competitividad de precio</option>
+                            <option value="gana">Gana en</option>
+                            <option value="mapa">Mapa cobertura vs. precio</option>
+                        </select>
+                    </div>
+
+                    @if (_chartKind == "mapa")
+                    {
+                        <div class="rqc-map">
+                            <div class="rqc-map-yaxis"><span>Mas barato</span><span>Mas caro</span></div>
+                            <div class="rqc-map-plot">
+                                <div class="rqc-map-grid rqc-map-gy1"></div>
+                                <div class="rqc-map-grid rqc-map-gy2"></div>
+                                <div class="rqc-map-grid rqc-map-gy3"></div>
+                                <div class="rqc-map-gx rqc-map-gx1"></div>
+                                <div class="rqc-map-gx rqc-map-gx2"></div>
+                                <div class="rqc-map-gx rqc-map-gx3"></div>
+                                <div class="rqc-map-ideal">proveedor ideal &#8599;</div>
+                                @foreach (var pt in ScatterPts())
+                                {
+                                    <div class="rqc-map-pt @(pt.Ideal ? "ideal" : pt.Partial ? "partial" : "full")"
+                                         style="left:@FmtPct(pt.XPct)%; top:@FmtPct(pt.YPct)%;" title="@pt.Name">
+                                        <span class="rqc-map-dot"></span>
+                                        <span class="rqc-map-lbl">@pt.Name</span>
+                                    </div>
+                                }
+                            </div>
+                            <div class="rqc-map-xaxis"><span>Menos cobertura</span><span>Cubre todo</span></div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="rqc-chart-bars">
+                            @foreach (var row in ChartRows())
+                            {
+                                <div class="rqc-chart-row">
+                                    <div class="rqc-chart-lbl" title="@row.Name">
+                                        <span class="rqc-chart-name">@row.Name</span>
+                                        @if (row.Cov is { } cov) { <span class="rqc-chart-cov @(row.CovPartial ? "partial" : "")">@cov</span> }
+                                    </div>
+                                    <div class="rqc-chart-track">
+                                        <div class="rqc-chart-bar @row.Cls" style="width:@FmtPct(row.Pct)%;"></div>
+                                        <div class="rqc-chart-val">@row.Val</div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+                <div class="rqc-basket-note">Para hallar el proveedor ideal combina las vistas: <strong>Cobertura</strong> (cuanto puede surtir), <strong>Competitividad</strong> (que tan cerca del mejor precio, menor es mejor) y el <strong>Mapa</strong> (arriba-derecha). El total de cada proveedor suma solo lo que cotiza; "Gana en" es en cuantos articulos tiene el precio mas bajo.</div>
+                }
+            }
         </div>
     }
 
@@ -277,151 +414,6 @@
         </div>
     }
 
-    @if (ShowBasket)
-    {
-        <div class="rqc-basket">
-            <div class="rqc-basket-head">
-                <strong class="rqc-basket-title">Comparacion total por proveedor</strong>
-                <div class="rqc-basket-tools">
-                <div class="rqc-basket-seg" role="group" aria-label="Vista">
-                    <button type="button" class="rqc-basket-segbtn @(_view == "datos" ? "on" : "")" @onclick='() => SetViewAsync("datos")' disabled="@_basketBusy">Datos</button>
-                    <button type="button" class="rqc-basket-segbtn @(_view == "graficos" ? "on" : "")" @onclick='() => SetViewAsync("graficos")' disabled="@_basketBusy">Graficos</button>
-                </div>
-                <div class="rqc-basket-filtro">
-                    <button class="btn btn-outline-secondary btn-sm" @onclick="() => _basketFiltroOpen = !_basketFiltroOpen" disabled="@_basketBusy">
-                        @FiltroLabel() <span class="rqc-basket-caret">&#9662;</span>
-                    </button>
-                    @if (_basketFiltroOpen)
-                    {
-                        <div class="rqc-basket-menu">
-                            <label class="rqc-basket-opt">
-                                <input type="checkbox" checked="@(_basketSel.Count == 0)" @onchange="SelTodasAsync" />
-                                <span>Todas las tareas</span>
-                            </label>
-                            <div class="rqc-basket-sep"></div>
-                            @foreach (var o in _basket?.Origenes ?? (IReadOnlyList<BasketOrigenOpcionDto>)Array.Empty<BasketOrigenOpcionDto>())
-                            {
-                                var oo = o;
-                                <label class="rqc-basket-opt">
-                                    <input type="checkbox" checked="@_basketSel.Contains(oo.OrigenId)" @onchange="() => ToggleOrigenAsync(oo.OrigenId)" />
-                                    <span>@oo.Nombre</span>
-                                    <span class="rqc-basket-cnt" title="Articulos en la tarea">@oo.Articulos</span>
-                                </label>
-                            }
-                        </div>
-                    }
-                </div>
-                </div>
-            </div>
-            <div class="rqc-basket-sub">Suma, por proveedor, el precio x cantidad de los articulos de la canasta. Un proveedor puede ganar por articulo y perder en el total.</div>
-
-            @if (_basketBusy)
-            {
-                <div class="rqc-basket-empty">Calculando total por proveedor...</div>
-            }
-            else if (_basket is null || _basket.ArticulosEnCanasta == 0)
-            {
-                <div class="rqc-basket-empty">Sin articulos en la canasta seleccionada.</div>
-            }
-            else
-            {
-                <div class="rqc-basket-meta">
-                    <span>Articulos en la canasta: <strong>@_basket.ArticulosEnCanasta</strong></span>
-                    <span title="Sumando el articulo mas barato de cada producto, mezclando proveedores (piso teorico)">Mejor canasta posible: <strong>@Money(_basket.MejorCanastaTotal)</strong></span>
-                </div>
-                @if (_view == "datos")
-                {
-                <div class="rqc-basket-tbl-wrap">
-                    <table class="rqc-basket-tbl">
-                        <thead>
-                            <tr>
-                                <th>Proveedor</th>
-                                <th class="num" title="En cuantos articulos de la canasta tiene oferta">Cobertura</th>
-                                <th class="num" title="En cuantos articulos tiene el precio mas bajo">Gana en</th>
-                                <th class="num">Total canasta</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var p in _basket.Proveedores)
-                            {
-                                var esMejor = p.CubreTodo && MejorTotalCubreTodo is { } mt && p.Total == mt;
-                                <tr class="@(esMejor ? "rqc-basket-win" : "")">
-                                    <td>
-                                        <span class="rqc-basket-prov">@p.ProveedorNombre</span>
-                                        @if (esMejor) { <span class="rqc-badge rqc-badge-low">Mejor total</span> }
-                                    </td>
-                                    <td class="num @(p.CubreTodo ? "" : "rqc-basket-partial")">@p.CubreCount/@_basket.ArticulosEnCanasta</td>
-                                    <td class="num">@p.GanaCount</td>
-                                    <td class="num"><strong>@Money(p.Total)</strong>@if (!p.CubreTodo) { <small class="rqc-basket-partialnote"> parcial</small> }</td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-                }
-                else
-                {
-                <div class="rqc-chart">
-                    <div class="rqc-chart-head">
-                        <div class="rqc-chart-title">@ChartTitle() <span class="rqc-chart-hint">@ChartHint()</span></div>
-                        <select class="form-select form-select-sm rqc-chart-pick" value="@_chartKind" @onchange="e => SetChartAsync(e.Value?.ToString())">
-                            <option value="total">Total por proveedor</option>
-                            <option value="cobertura">Cobertura</option>
-                            <option value="precio">Competitividad de precio</option>
-                            <option value="gana">Gana en</option>
-                            <option value="mapa">Mapa cobertura vs. precio</option>
-                        </select>
-                    </div>
-
-                    @if (_chartKind == "mapa")
-                    {
-                        <div class="rqc-map">
-                            <div class="rqc-map-yaxis"><span>Mas barato</span><span>Mas caro</span></div>
-                            <div class="rqc-map-plot">
-                                <div class="rqc-map-grid rqc-map-gy1"></div>
-                                <div class="rqc-map-grid rqc-map-gy2"></div>
-                                <div class="rqc-map-grid rqc-map-gy3"></div>
-                                <div class="rqc-map-gx rqc-map-gx1"></div>
-                                <div class="rqc-map-gx rqc-map-gx2"></div>
-                                <div class="rqc-map-gx rqc-map-gx3"></div>
-                                <div class="rqc-map-ideal">proveedor ideal &#8599;</div>
-                                @foreach (var pt in ScatterPts())
-                                {
-                                    <div class="rqc-map-pt @(pt.Ideal ? "ideal" : pt.Partial ? "partial" : "full")"
-                                         style="left:@FmtPct(pt.XPct)%; top:@FmtPct(pt.YPct)%;" title="@pt.Name">
-                                        <span class="rqc-map-dot"></span>
-                                        <span class="rqc-map-lbl">@pt.Name</span>
-                                    </div>
-                                }
-                            </div>
-                            <div class="rqc-map-xaxis"><span>Menos cobertura</span><span>Cubre todo</span></div>
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="rqc-chart-bars">
-                            @foreach (var row in ChartRows())
-                            {
-                                <div class="rqc-chart-row">
-                                    <div class="rqc-chart-lbl" title="@row.Name">
-                                        <span class="rqc-chart-name">@row.Name</span>
-                                        @if (row.Cov is { } cov) { <span class="rqc-chart-cov @(row.CovPartial ? "partial" : "")">@cov</span> }
-                                    </div>
-                                    <div class="rqc-chart-track">
-                                        <div class="rqc-chart-bar @row.Cls" style="width:@FmtPct(row.Pct)%;"></div>
-                                        <div class="rqc-chart-val">@row.Val</div>
-                                    </div>
-                                </div>
-                            }
-                        </div>
-                    }
-                </div>
-                }
-                <div class="rqc-basket-note">Para hallar el proveedor ideal combina las vistas: <strong>Cobertura</strong> (cuanto puede surtir), <strong>Competitividad</strong> (que tan cerca del mejor precio, menor es mejor) y el <strong>Mapa</strong> (arriba-derecha). El total de cada proveedor suma solo lo que cotiza; "Gana en" es en cuantos articulos tiene el precio mas bajo.</div>
-            }
-        </div>
-    }
-
     @if (_showForm && CanEdit)
     {
         <div class="rqc-modal-back">
@@ -560,7 +552,7 @@
     [Parameter] public decimal Cantidad { get; set; }
     [Parameter] public bool CanEdit { get; set; }
     [Parameter] public EventCallback<CotizacionDto> OnUsar { get; set; }
-    // Ola 14: muestra la "Comparacion total por proveedor" debajo del comparador por articulo. La canasta por
+    // Ola 14: muestra la "Comparacion total por proveedor" arriba del comparador, en pestanas. La canasta por
     // defecto son los origenes/proyectos de las necesidades abiertas (DefaultOrigenIds); el filtro deja cambiarla.
     [Parameter] public bool ShowBasket { get; set; }
     [Parameter] public IReadOnlyList<Guid>? DefaultOrigenIds { get; set; }
@@ -639,7 +631,7 @@
     private bool _basketInit;
 
     // Preferencias de la tarjeta (persistidas por usuario en jsonb): vista + tipo de grafico + filtro recordado.
-    private string _view = "datos";            // "datos" | "graficos"
+    private string _view = "resumen";          // "resumen" | "graficos" | "datos"
     private string _chartKind = "total";       // total | cobertura | precio | gana | mapa
     private List<Guid>? _prefSel;              // filtro recordado (null = nunca se toco -> usa DefaultOrigenIds)
     private const string PrefKey = "req.cotiz.basket.view";
@@ -835,7 +827,7 @@
             {
                 using var doc = System.Text.Json.JsonDocument.Parse(json);
                 var r = doc.RootElement;
-                if (r.TryGetProperty("view", out var v) && v.GetString() is { } sv && (sv == "datos" || sv == "graficos")) { _view = sv; }
+                if (r.TryGetProperty("view", out var v) && v.GetString() is { } sv && IsView(sv)) { _view = sv; }
                 if (r.TryGetProperty("chart", out var c) && c.GetString() is { } sc && IsChart(sc)) { _chartKind = sc; }
                 if (r.TryGetProperty("sel", out var s) && s.ValueKind == System.Text.Json.JsonValueKind.Array)
                 {
@@ -871,9 +863,11 @@
         catch { /* persistir es best-effort; la UI ya refleja el cambio */ }
     }
 
+    private static bool IsView(string v) => v is "resumen" or "graficos" or "datos";
+
     private async Task SetViewAsync(string view)
     {
-        if ((view != "datos" && view != "graficos") || _view == view) { return; }
+        if (!IsView(view) || _view == view) { return; }
         _view = view;
         await SavePrefsAsync();
     }

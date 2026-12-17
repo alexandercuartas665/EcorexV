@@ -9,23 +9,22 @@ using Microsoft.EntityFrameworkCore;
 namespace Ecorex.Application.Rules.Verbs;
 
 /// <summary>
-/// Verbo DEVOLVER_CONCILIADOR: el paso "hermano" de REINICIAR_FLUJO_TAREA en el boton "Rechazar" del formulario
-/// de autorizacion de compras DIAN. Cuando el usuario asignado NO sabe a quien redirigir y deja VACIO el campo de
-/// redireccionamiento, en vez de bloquear, DEVUELVE el documento al conciliador: con confirmacion del usuario,
-/// cancela la tarea y su flujo, desasigna el renglon del conciliador (vuelve al pool) y lo marca RECHAZADO,
-/// dejando el evento en el historial de asignaciones.
+/// Verbo DEVOLVER_CONCILIADOR: DEVUELVE el documento al conciliador desde un boton del formulario de autorizacion
+/// de compras DIAN: con confirmacion del usuario, cancela la tarea y su flujo, desasigna el renglon del
+/// conciliador (vuelve al pool) y lo marca RECHAZADO, dejando el evento en el historial de asignaciones.
 ///
+/// Boton con UNA funcion ("Rechazar"): solo este verbo, sin emptyFieldCode -> devuelve SIEMPRE.
 /// Patron de dos verbos en el mismo boton (en SortOrder):
 ///   [0] REINICIAR_FLUJO_TAREA { assigneeFieldCode, onEmptyField:"skip" }  -> si el campo TIENE usuario, reinicia.
 ///   [1] DEVOLVER_CONCILIADOR  { emptyFieldCode, confirmMessage }          -> si el campo esta VACIO, devuelve.
 ///
 /// Parametros:
-///   emptyFieldCode : (obligatorio) codigo del campo de redireccionamiento que debe estar VACIO para devolver
-///                    (el MISMO que assigneeFieldCode de REINICIAR, p. ej. "fecha_compra").
+///   emptyFieldCode : (opcional) codigo del campo que debe estar VACIO para devolver (el MISMO que
+///                    assigneeFieldCode de REINICIAR, p. ej. "fecha_compra"). Sin valor = devuelve siempre.
 ///   confirmMessage : (opcional) texto del modal de confirmacion antes de devolver.
 ///   logMessage     : (opcional) nota adicional para el historial/bitacora.
 ///
-/// Mecanismo de confirmacion: si el campo esta vacio y el usuario aun NO confirmo
+/// Mecanismo de confirmacion: si procede devolver y el usuario aun NO confirmo
 /// (<see cref="RuleContext.Confirmed"/> = false), el verbo devuelve <see cref="RuleAction.Confirm"/> SIN efectos;
 /// el HOST (DynamicFormRenderer) muestra el modal y, si acepta, RE-EJECUTA las reglas del boton con Confirmed=true.
 /// </summary>
@@ -52,15 +51,15 @@ public sealed class DevolverConciliadorVerb : IRuleVerb
     public RuleVerbDescriptor Descriptor { get; } = new(
         VerbName,
         "Devolver al conciliador (rechazar)",
-        "Cuando el campo de redireccionamiento esta VACIO, pide confirmacion y DEVUELVE el documento al "
-        + "conciliador: cancela la tarea y su flujo, desasigna el renglon (vuelve al pool) y lo marca rechazado. "
-        + "Se usa junto a REINICIAR_FLUJO_TAREA (onEmptyField=skip) en el boton 'Rechazar'.",
+        "Pide confirmacion y DEVUELVE el documento al conciliador: cancela la tarea y su flujo, desasigna el "
+        + "renglon (vuelve al pool) y lo marca rechazado. Si comparte boton con REINICIAR_FLUJO_TAREA "
+        + "(onEmptyField=skip), elige el campo de redireccion para que solo devuelva cuando este vacio.",
         new[]
         {
-            new RuleVerbParamDescriptor("emptyFieldCode", "Campo de redireccion (debe estar vacio)",
-                RuleParamType.FieldCode, Required: true,
-                "Campo de redireccionamiento del formulario; solo devuelve si esta vacio (el mismo de REINICIAR, "
-                + "p. ej. 'Redireccionamiento')."),
+            new RuleVerbParamDescriptor("emptyFieldCode", "Devolver solo si este campo esta vacio (opcional)",
+                RuleParamType.FieldCode, Required: false,
+                "Sin valor = devuelve SIEMPRE. Si eliges un campo (p. ej. 'Redireccionamiento'), solo devuelve "
+                + "cuando ese campo esta vacio."),
             new RuleVerbParamDescriptor("confirmMessage", "Mensaje de confirmacion (opcional)",
                 RuleParamType.Text, Required: false,
                 "Texto del modal de confirmacion antes de devolver el documento al conciliador."),
@@ -76,20 +75,17 @@ public sealed class DevolverConciliadorVerb : IRuleVerb
             return RuleVerbResult.Fail("Este boton corre desde el formulario de una tarea.");
         }
 
+        // Con campo de redireccion configurado solo actua si esta VACIO (con valor, lo maneja
+        // REINICIAR_FLUJO_TAREA). Sin campo configurado devuelve siempre.
         var fieldCode = context.GetStringParam("emptyFieldCode");
-        if (string.IsNullOrWhiteSpace(fieldCode))
-        {
-            return RuleVerbResult.Fail("Falta configurar el codigo del campo de redireccion (emptyFieldCode).");
-        }
-
-        // Solo actua si el campo de redireccion esta VACIO; con valor, lo maneja REINICIAR_FLUJO_TAREA.
-        context.FormData.TryGetValue(fieldCode.Trim(), out var redir);
-        if (!string.IsNullOrWhiteSpace(redir))
+        if (!string.IsNullOrWhiteSpace(fieldCode)
+            && context.FormData.TryGetValue(fieldCode.Trim(), out var redir)
+            && !string.IsNullOrWhiteSpace(redir))
         {
             return RuleVerbResult.Ok("Hay usuario de redireccion: no se devuelve.", recordsAffected: 0);
         }
 
-        // Campo vacio: pedir confirmacion antes de la accion destructiva (una sola vez).
+        // Procede devolver: pedir confirmacion antes de la accion destructiva (una sola vez).
         if (!context.Confirmed)
         {
             var msg = context.GetStringParam("confirmMessage");

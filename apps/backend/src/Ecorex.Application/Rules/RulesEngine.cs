@@ -81,7 +81,7 @@ public sealed class RulesEngine : IRulesEngine
         }
 
         // Mezcla el override POR FORMULARIO (del vinculo) sobre los parametros de la regla (override gana por clave).
-        var effectiveParamsJson = MergeParams(rule.ParamsJson, invocation.ParamsOverrideJson);
+        var effectiveParamsJson = RuleParamsOverride.Merge(rule.ParamsJson, invocation.ParamsOverrideJson);
         var (parameters, paramsError) = ParseParams(effectiveParamsJson);
         if (paramsError is not null)
         {
@@ -329,30 +329,6 @@ public sealed class RulesEngine : IRulesEngine
         catch (JsonException ex)
         {
             return (empty, $"ParamsJson invalido: {ex.Message}");
-        }
-    }
-
-    /// <summary>Mezcla el override (del vinculo del formulario) sobre los parametros de la regla: las claves
-    /// de primer nivel del override PISAN a las de la regla. Override vacio -> deja la regla tal cual.</summary>
-    private static string? MergeParams(string? ruleJson, string? overrideJson)
-    {
-        if (string.IsNullOrWhiteSpace(overrideJson)) { return ruleJson; }
-        try
-        {
-            var merged = (System.Text.Json.Nodes.JsonNode.Parse(string.IsNullOrWhiteSpace(ruleJson) ? "{}" : ruleJson!)
-                as System.Text.Json.Nodes.JsonObject) ?? new System.Text.Json.Nodes.JsonObject();
-            if (System.Text.Json.Nodes.JsonNode.Parse(overrideJson!) is System.Text.Json.Nodes.JsonObject ov)
-            {
-                foreach (var kv in ov)
-                {
-                    merged[kv.Key] = kv.Value?.DeepClone();
-                }
-            }
-            return merged.ToJsonString();
-        }
-        catch
-        {
-            return ruleJson; // override corrupto: se ignora y se usan los parametros de la regla
         }
     }
 

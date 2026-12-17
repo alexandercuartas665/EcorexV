@@ -342,6 +342,8 @@
     private bool _loading = true;
     private bool _busy;
     private string? _error;
+    /// <summary>Params del CATALOGO: al guardar se marcan los que el usuario borro (si no, volverian al mezclar).</summary>
+    private string? _catalogJson;
     private readonly Dictionary<string, string> _values = new(StringComparer.Ordinal);
     private readonly Dictionary<string, List<MapRow>> _mapRows = new(StringComparer.Ordinal);
     private readonly Dictionary<string, List<string>> _fieldLists = new(StringComparer.Ordinal);
@@ -369,8 +371,8 @@
         // Al guardar se persiste el set completo -> el vinculo queda autonomo del catalogo.
         try
         {
-            var baseJson = (await RulesSvc.GetRuleAsync(RuleId))?.ParamsJson;
-            LoadInto(baseJson);
+            _catalogJson = (await RulesSvc.GetRuleAsync(RuleId))?.ParamsJson;
+            LoadInto(_catalogJson);
             var overrideJson = await RulesSvc.GetFieldRuleOverrideAsync(FormFieldRuleId);
             LoadInto(overrideJson);
         }
@@ -555,6 +557,8 @@
             if (doc.RootElement.ValueKind != JsonValueKind.Object) { return; }
             foreach (var pr in doc.RootElement.EnumerateObject())
             {
+                // null en el override = el usuario borro a proposito el valor del catalogo.
+                if (pr.Value.ValueKind == JsonValueKind.Null) { _values.Remove(pr.Name); continue; }
                 _values[pr.Name] = pr.Value.ValueKind == JsonValueKind.String
                     ? pr.Value.GetString() ?? ""
                     : pr.Value.GetRawText();
@@ -698,7 +702,7 @@
     private string? BuildJson(out string? error)
     {
         error = null;
-        if (_descriptor is null || _values.Count == 0) { return _values.Count == 0 ? null : "{}"; }
+        if (_descriptor is null) { return _values.Count == 0 ? null : "{}"; }
         var result = new JsonObject();
         foreach (var (name, raw) in _values)
         {
@@ -727,7 +731,8 @@
                     break;
             }
         }
-        return result.ToJsonString();
+        RuleParamsOverride.MarkCleared(result, _catalogJson);
+        return result.Count == 0 ? null : result.ToJsonString();
     }
 
     private async Task SaveAsync()

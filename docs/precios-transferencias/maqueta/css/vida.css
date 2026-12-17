@@ -1,0 +1,97 @@
+/* =====================================================================
+   MAQUETA Precios de Transferencia - VIDA VISUAL (lenguaje de
+   Mantenimientos): anillos, reloj, sparklines, rango y portal animados.
+   ===================================================================== */
+@property --p { syntax: '<number>'; inherits: false; initial-value: 0; }
+@keyframes vv-ring { from { stroke-dashoffset: var(--c); } }
+@keyframes vv-p { from { --p: 0; } }
+@keyframes vv-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes vv-ping { 0% { box-shadow: 0 0 0 0 currentColor; } 70%, 100% { box-shadow: 0 0 0 7px transparent; } }
+@keyframes vv-blink { 50% { opacity: .35; } }
+@keyframes vv-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes vv-drop { from { opacity: 0; transform: translate(-5px, -18px); } to { opacity: 1; transform: translateX(-5px); } }
+@keyframes vv-slide { from { left: 0; opacity: 0; } }
+@keyframes vv-needle { from { transform: rotate(-90deg); } to { transform: rotate(var(--deg)); } }
+@keyframes vv-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(124,58,237,0); } 50% { box-shadow: 0 0 0 4px rgba(124,58,237,.18); } }
+
+/* ---- Pulso del encargo ---- */
+.vv-pulso .sec-h { flex-wrap: wrap; }
+.vv-live { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 800; color: var(--t-green); background: var(--t-green-bg); padding: 2px 8px; border-radius: 999px; letter-spacing: .04em; }
+.vv-live i { width: 7px; height: 7px; border-radius: 50%; background: var(--t-green); color: var(--t-green); animation: vv-ping 1.6s ease-out infinite; }
+.vv-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.vv-tile { display: flex; gap: 12px; align-items: center; border: 1px solid var(--line-2); border-radius: 14px; padding: 12px; background: var(--surface); opacity: 0; transform: translateY(8px); animation: rise .5s ease-out forwards; }
+.vv-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.vv-tx small { font-size: 10px; font-weight: 800; letter-spacing: .06em; color: var(--ink-3); }
+.vv-tx > b { font-size: 15px; }
+.vv-tx .muted { font-size: 11px; }
+.vv-ringw { position: relative; width: 64px; height: 64px; flex: none; }
+.vv-ring { width: 64px; height: 64px; transform: rotate(-90deg); }
+.vv-ring circle { fill: none; stroke-width: 7; }
+.vv-ring .bg { stroke: var(--surface-3); }
+.vv-ring .fg { stroke-linecap: round; animation: vv-ring 1.4s cubic-bezier(.3,.8,.3,1) both; }
+.vv-rin { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.vv-rin b { font-size: 15px; font-weight: 900; }
+.vv-rin small { font-size: 9px; color: var(--ink-3); margin-top: 2px; }
+.vv-sem { display: inline-flex; gap: 5px; align-items: center; font-size: 11px; font-weight: 700; }
+.vv-sem i { width: 8px; height: 8px; border-radius: 50%; animation: vv-ping 1.8s ease-out infinite; }
+.vv-sem.verde { color: var(--t-green); } .vv-sem.verde i { background: var(--t-green); }
+.vv-sem.amarillo { color: var(--t-amber); } .vv-sem.amarillo i { background: var(--t-amber); }
+.vv-sem.rojo { color: var(--t-rose); } .vv-sem.rojo i { background: var(--t-rose); animation-duration: 1s; }
+.vv-clock { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.vv-clock i { font-style: normal; font-size: 13px; color: var(--ink-3); margin-left: 1px; }
+.vv-tot { font-size: 18px; font-variant-numeric: tabular-nums; }
+.vv-spark { width: 100%; height: 40px; display: block; overflow: visible; }
+.vv-spark.draw .ln { stroke-dasharray: 100; animation: vv-draw 1.4s ease-out both; }
+.vv-spark .tip { animation: vv-blink 1.2s ease-in-out infinite; }
+.vv-steps { display: flex; gap: 4px; margin-top: 12px; }
+.vv-st { flex: 1; display: flex; flex-direction: column; gap: 5px; font-size: 10.5px; color: var(--ink-3); font-weight: 700; opacity: 0; animation: rise .4s ease-out forwards; transform: translateY(6px); }
+.vv-st i { height: 6px; border-radius: 6px; background: var(--surface-3); transform-origin: left; }
+.vv-st.done i { background: var(--t-green); animation: vv-grow .6s ease-out both; }
+.vv-st.done { color: var(--t-green); }
+.vv-st.cur i { background: linear-gradient(90deg, #7C3AED 0 50%, var(--t-violet-bg) 50% 100%); background-size: 200% 100%; animation: flow 1.2s linear infinite; }
+.vv-st.cur { color: #7C3AED; }
+@media (max-width: 1100px) { .vv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---- Semaforo de la ficha y compuertas ---- */
+.f-side .pill i.d, .kb-card .pill i.d { color: inherit; animation: vv-ping 2s ease-out infinite; }
+.gate-it { opacity: 0; transform: translateY(6px); animation: rise .4s ease-out forwards; }
+.gate-it:nth-child(2) { animation-delay: .07s; } .gate-it:nth-child(3) { animation-delay: .14s; } .gate-it:nth-child(4) { animation-delay: .21s; }
+.gate-it.no .ic { animation: vv-blink 1.6s ease-in-out infinite; }
+
+/* ---- Analisis economico: rango animado ---- */
+.rng .iqr { transform-origin: center; animation: vv-grow .9s cubic-bezier(.3,.8,.3,1) both; }
+.rng .dot { opacity: 0; animation: vv-drop .45s ease-out forwards; }
+.rng .dot:nth-of-type(3) { animation-delay: .1s; } .rng .dot:nth-of-type(4) { animation-delay: .16s; } .rng .dot:nth-of-type(5) { animation-delay: .22s; }
+.rng .dot:nth-of-type(6) { animation-delay: .28s; } .rng .dot:nth-of-type(7) { animation-delay: .34s; } .rng .dot:nth-of-type(8) { animation-delay: .4s; }
+.rng .dot:nth-of-type(9) { animation-delay: .46s; } .rng .dot:nth-of-type(10) { animation-delay: .52s; } .rng .dot:nth-of-type(n+11) { animation-delay: .58s; }
+.rng .med { animation: vv-blink 2.2s ease-in-out infinite; }
+.rng .me { animation: vv-slide 1.3s cubic-bezier(.3,1.3,.5,1) both .5s; }
+.rng .me::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--t-rose); opacity: .5; animation: breathe 1.6s ease-in-out infinite; }
+.rng .lt { animation: vv-slide 1.3s cubic-bezier(.3,1.3,.5,1) both .5s; }
+.vv-gauge { display: flex; gap: 14px; align-items: center; border: 1px solid var(--line-2); border-radius: 14px; padding: 10px 14px; margin-top: 12px; background: var(--surface); }
+.vv-gauge svg { width: 130px; height: 76px; flex: none; }
+.vv-gauge .g-bg, .vv-gauge .g-iqr { fill: none; stroke-width: 10; stroke-linecap: round; }
+.vv-gauge .g-bg { stroke: var(--surface-3); }
+.vv-gauge .g-iqr { stroke: var(--t-green); stroke-dasharray: 200; animation: vv-draw 1.2s ease-out both; }
+.vv-gauge .needle { transform-origin: 60px 60px; transform: rotate(var(--deg)); animation: vv-needle 1.5s cubic-bezier(.3,1.4,.5,1) both .3s; }
+.vv-gauge .needle line { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.vv-gauge .needle circle { fill: var(--ink); }
+.vv-gtx { display: flex; flex-direction: column; gap: 3px; }
+.vv-gtx small { font-size: 10px; font-weight: 800; letter-spacing: .06em; color: var(--ink-3); }
+.vv-gtx b { font-size: 15px; } .vv-gtx b.ok { color: var(--t-green); } .vv-gtx b.ko { color: var(--t-rose); }
+.vv-gtx .muted { font-size: 11.5px; }
+#ajuste .calc-row.good, #ajuste .calc-row.bad { animation: vv-glow 2.4s ease-in-out infinite; }
+
+/* ---- Portal del cliente: anillos que se llenan y "que me falta" ---- */
+.prog-ring { animation: vv-p 1.3s cubic-bezier(.3,.8,.3,1) both; }
+.portal-hero { position: relative; overflow: hidden; }
+.portal-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(124,58,237,.06) 50%, transparent 70%); background-size: 250% 100%; animation: flow 3.5s linear infinite; pointer-events: none; }
+.portal-hero .big { animation: rise .5s ease-out both; opacity: 0; transform: translateY(6px); }
+#tab-portal .fitem, #f-body .flist .fitem { opacity: 0; transform: translateY(8px); animation: rise .45s ease-out forwards; }
+#tab-portal .fitem:nth-child(2), #f-body .flist .fitem:nth-child(2) { animation-delay: .07s; }
+#tab-portal .fitem:nth-child(3), #f-body .flist .fitem:nth-child(3) { animation-delay: .14s; }
+#tab-portal .fitem:nth-child(4), #f-body .flist .fitem:nth-child(4) { animation-delay: .21s; }
+#tab-portal .fitem .pill.t-slate i.d, #tab-portal .fitem .pill.t-amber i.d, #tab-portal .fitem .pill.t-rose i.d { color: inherit; animation: vv-ping 1.8s ease-out infinite; }
+
+@media (prefers-reduced-motion: reduce) { .vv-pulso *, .rng *, .vv-gauge *, .prog-ring, .portal-hero::after, .sys-edge, .sys-n { animation: none !important; opacity: 1 !important; transform: none !important; } }
+#url-bar svg { width: 14px; height: 14px; vertical-align: -2px; flex: none; }

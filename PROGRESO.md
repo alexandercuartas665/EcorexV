@@ -2,6 +2,16 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-16 (13) - Precios de Transferencia: maqueta, manuales y cerebro cargados en ECOREX
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Hecho (produccion, con OK del usuario, API de plataforma ADR-0213, empresa PROYECTOS):**
+  - Maqueta `precios-transferencia` v1: portada, maqueta, simulador, manual e informe (1259 archivos, 10,3 MB).
+  - Cerebro plantilla `precios-de-transferencia` v1, destino solo PROYECTOS, EDITABLE: 151 notas (25 del proyecto y 126 del marco legal).
+- **En el repo:** `docs/precios-transferencias/index.html` (portada) y `empaquetar-ecorex.py` (arma los dos ZIP; en las notas cambia el nombre del cliente por "la firma" y quita rutas locales; no sube nada y no modifica el vault).
+- **Verificado:** paquete probado en local (0 enlaces rotos entre paginas); la API confirmo 1259 archivos y 151 notas nuevas, sin error. Falta abrirlo dentro de PROYECTOS con sesion.
+- **Ojo:** por ser editable, volver a publicar la plantilla NO actualiza el cerebro de PROYECTOS (resultado "skipped"); se edita alli o se importa el ZIP en ese cerebro. La maqueta si se actualiza subiendo otra version.
+
 ## 2026-12-16 - Hand-off del Estudio de contenido (rama docs/handoff-estudio-contenido)
 
 - **Agentes**: sesion de marketing. Solo documentacion: sin codigo, sin migracion, sin despliegue.
@@ -219,6 +229,20 @@
   no caen en REQUERIMIENTO DE COMPRAS.
 - **Siguiente**: sin integrar; espera OK del usuario. Tras desplegar, elegir la columna en la configuracion de AGRO.
 
+## 2026-12-14 (12) - Precios de Transferencia: simulaciones estrictas (un paso = una accion visible)
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Motivo:** el usuario detecto simulaciones que "saltan pasos" y dan por simulado un evento que no se ve. Auditoria en `AUDITORIA-SIMULACIONES.md`: 18 casos ROJOS (evento por detras), 37 AMARILLOS (saltos), falla general del cursor en 93 de 108 casos.
+- **Hecho (maqueta):**
+  - Simulador: paso 0 "Asi arranca" con el punto de partida; el cursor va al control que se toca y luego queda sobre el resultado o el aviso.
+  - Controles visibles nuevos: reloj de la maqueta (chip de la fecha; N dias o 0 = correr el worker hoy), arrastre real de tarjetas, clic derecho, "Cargar archivo" con selector en "Archivos recibidos del cliente" (reemplaza el laboratorio KDM), consola "Prueba tecnica" para peticiones sin boton (doble envio, URL forzada, otra sesion, reintento, sesion vencida).
+  - Los 108 casos reescritos: 733 pasos, una accion o una persona por paso; 30 declaran su punto de partida.
+  - Auditor estricto dentro de la maqueta (`M.auditarCaso`, `M.auditarTodo`): acciones por paso, cambio de persona aparte, nada por detras, cursor sobre algo visible, resultado visible, partida declarada y veredicto.
+  - Arreglo: la version Reemplazada (NV-B04) y el "emitida a nombre de" (NV-E05) ahora salen dentro de Entregables.
+- **Hecho (manual):** recaptura completa (1227 capturas). Cada paso de un caso tiene "donde se actua" y "que paso" (con el texto del aviso del sistema), mas el paso 0 y el veredicto. `CASOS-SIMULADOR-MAQUETA.md` y `RESULTADOS-CASOS.md` regenerados.
+- **Verificado:** auditor estricto 108 de 108 casos, 733 pasos, 0 fallas (antes 94 casos con 325 fallas); 108 de 108 CUMPLEN; capturas y referencias del manual completas (0 faltantes, 0 huerfanas).
+- **Pendiente:** las historias y la temporada del manual usan su propio guion de capturas y no pasan por el auditor (no tienen saltos de evento, pero algunas pantallas se arman con atajos internos).
+
 ## 2026-12-14 - ECOREX.desarrollo: integra claude/ecorex-mantenimientos-2f5579 (1b312839) como v0.16.496
 
 - **Hecho**: Mantenimientos (ADR-0225), 7 commits sin migraciones: kit de taller, aviso de codigos de cierre,
@@ -381,6 +405,191 @@
 - **Dato de prod**: 6 de 13 personas recientes de SOLDARCO no tienen cargo y no queda rastro en ficha ni
   vinculo: se crearon sin cargo (no se perdio).
 
+## 2026-12-12 (11) - Precios de Transferencia: las 48 novedades en el manual con sus capturas
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Hecho:** seccion "Novedades: cuando algo sale mal" en `manual/index.html` (7 grupos, 48 historias con que pasa, que hace el sistema, pasos, pantalla clave y enlace al simulador); 216 capturas nuevas (cNV-*); simulador del manual con 121 simulaciones y 799 pasos; `CASOS-SIMULADOR-MAQUETA.md` regenerado con los 108 casos (sin los escapes \xNN que traia).
+- **Arreglo:** `simulador.js` no reconocia ids con guion en el enlace (#cNV-A01/1); ahora si.
+- **Verificado:** 108 de 108 casos cumplen; las 48 figuras de novedades cargan su captura (0 faltantes); NV-G05 abre en su paso desde el enlace.
+- **Pendiente:** llevar las reglas [PROPUESTA] RN-PT-100 a 111 al desarrollo real.
+- **Commit:** 7e4fabff.
+
+## 2026-12-12 (10) - Precios de Transferencia: las 48 novedades simuladas en la maqueta
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Hecho (maqueta, `js/novedades.js` + ganchos en `ficha.js`, `forms.js`, `doc.js`, `prog.js`, `sistema.js`):**
+  - B01, B03, B05 y B06: reabrir un formulario aceptado, emision que se cae con un hallazgo nuevo, correccion de lo presentado con su sancion.
+  - Grupo C (11): laboratorio de datos malos con el kit KDM (columnas, formatos, cuarentena, duplicados, moneda, descuadre que bloquea C-AM, vinculado duplicado, plantilla vieja, mover entre entidades del grupo).
+  - Grupo D (8): doble envio, edicion simultanea sin pisar, retiro de personas con reasignacion, transferencia del C-ADM, orden de los pasos, segregacion, sesion vencida y respuesta sin corregir.
+  - Grupo E (6): reapertura de un ano aprobado con lista de impacto (RN-PT-111), decreto, festivo, cliente que deja de estar obligado, vinculado tardio y razon social.
+  - Grupos F y G (9): XML rechazado, IFE vencida, acuse ajeno, requerimiento DIAN, worker caido, idempotencia de disparos, tarea archivada, falla de la IA y subida reanudable.
+- **Verificado:** simulador de la maqueta 108 de 108 casos cumplen (60 previos + 48 novedades).
+- **Pendiente:** capturas de las novedades en el manual; llevar las reglas [PROPUESTA] RN-PT-100 a 111 al desarrollo real.
+- **Vault:** maqueta y nota 22 sincronizadas; commit local (sin push, vault divergido).
+
+## 2026-12-12 (9) - Precios de Transferencia: 10 de las 48 novedades simuladas
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Hecho (maqueta, `js/novedades.js` + ganchos en `ficha.js`, `prog.js`, `doc.js`):**
+  - NV-A05: una obligacion pasa a No aplica con soporte y aprobacion de la socia, sin tocar las demas; se revierte.
+  - NV-A06: cerrar y entregar el expediente (entregables, acuses, bitacora; sin papeles internos) con fin de acceso.
+  - NV-B02: la socia revierte C-ARR; la aprobacion queda en el historial y las tareas salen por Devuelto.
+  - NV-B04: lo publicado no se edita; nace la version 2, que vuelve a pasar por C-EMI; la 1 queda Reemplazada.
+  - NV-B07: restaurar un comparable pide motivo y guarda el historial; el rango vuelve al original.
+  - NV-B08: devolver una tarjeta a una columna anterior pide motivo y avisa al responsable.
+- **Verificado:** simulador de la maqueta 70 de 70 casos cumplen (60 previos + 10 novedades).
+- **Pendiente:** B01, B03, B05, B06 y los grupos C a G (38 historias); capturas de las novedades en el manual.
+- **Vault:** maqueta y nota 22 sincronizadas; commit local (sin push, vault divergido).
+
+## 2026-12-12 (8) - Precios de Transferencia: la maqueta ya sabe devolverse (NV-A01 a NV-A04)
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Pedido:** con lo que quedaba de la semana, avanzar lo mas posible en simular las novedades.
+- **Hecho:** `maqueta/js/novedades.js` (nuevo) y ganchos en `ficha.js`, `prog.js`, `sistema.js`, `index.html`, `sim.js`.
+  La ficha del encargo trae Suspender, Reanudar, Cancelar encargo y Deshacer cancelacion (solo la socia, motivo
+  obligatorio, impacto antes de confirmar). Suspender pausa programaciones y congela tareas; el worker no dispara y el
+  tablero no deja mover; el cliente ve "Encargo suspendido". Reanudar vuelve a la misma etapa y lo vencido se decide uno
+  por uno. Cancelar cierra tareas como Cancelada sin borrarlas, detiene programaciones, revoca invitaciones y muestra el
+  avance para facturar. Deshacer vale 30 dias; despues se bloquea.
+- **Verificado:** 4 casos nuevos NV-A01 a NV-A04 en el simulador de la maqueta; 64 de 64 cumplen.
+- **Pendiente:** NV-A05, NV-A06 y los grupos B a G (44 historias); el manual aun no muestra estos 4 casos con capturas.
+- **Vault:** maqueta y nota 22 sincronizadas; commit local (sin push, vault divergido).
+
+## 2026-12-12 (7) - Precios de Transferencia: paquete de historias de novedades (preparado, no simulado)
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Pedido:** el usuario vivio en otro proyecto un sistema construido sobre simulaciones de camino feliz que revento con las
+  novedades (cliente que no paga, orden cancelada). Pidio preparar historias de novedades y sus ambientes, sin correrlas.
+- **Hecho:** `docs/precios-transferencias/HISTORIAS-NOVEDADES.md` (vault: nota 22). 48 historias en 7 grupos: cancelaciones y
+  suspensiones, marcha atras y reapertura, datos y archivos malos, mal uso, cambios de contexto, DIAN y fallas del sistema.
+  Trae 10 principios (todo estado tiene salida, nada se borra, motivo obligatorio, cascada visible, lo presentado no se toca,
+  compensar, idempotencia, lo legal sigue corriendo, quien revierte, reanudar sin rafaga), 12 transiciones [PROPUESTA]
+  RN-PT-100 a 111, 7 ambientes de arranque (AMB-0 a AMB-6) y un kit de 14 datos malos (KDM). Hoy la maqueta no cubre
+  ninguna completa (13 parciales).
+- **Siguiente:** construir en la maqueta los modos AMB y las transiciones propuestas, simular A y B primero.
+- **Vault:** commit local (sin push, vault divergido).
+
+## 2026-12-12 (6) - Precios de Transferencia: el manual se entiende sin saber del tema (sin codigo de la app)
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Pedido:** revision honesta del manual pensando en un lector que no sabe de precios de transferencia. El usuario eligio
+  base para novatos, linea de tiempo con ruta por rol y preguntas frecuentes (el vocabulario interno se queda).
+- **Hecho (`docs/precios-transferencias/manual/index.html`, generado):**
+  - "Que son los precios de transferencia": la idea, por que existe, que se entrega (DI, IL, IM, CbC), como se prueba
+    (comparables, rango, mediana) y los 5 metodos (ET 260-2 y 260-3, con [Verificar con asesor]).
+  - Glosario de 43 terminos; "El ano y que leer segun su rol" (calendario del AG 2025 enlazado a los CU y CU por actor).
+  - "Por que no puedo avanzar?": 17 bloqueos con que significan, que hacer y el CU donde se ve.
+  - "Reglas del modulo": 21 reglas RN-PT en lenguaje llano con los CU donde aparecen.
+  - Nuevo grupo "Ayuda" en el indice y un aviso al inicio para el lector nuevo.
+- **Verificado:** navegador (secciones y enlaces), auditoria de leyendas/capturas/ASCII/correos OK; ZIP regenerado.
+- **Vault:** copia del manual sincronizada; commit local en el vault (sin push, vault divergido).
+- **Siguiente:** nada pendiente en el manual; la corrida real sigue esperando el desarrollo del modulo.
+
+## 2026-12-12 (5) - Precios de Transferencia: usa las piezas del sistema y sus pantallas tienen vida (sin codigo de la app)
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Glosas del usuario:** (1) las pantallas no tenian la vida de Mantenimientos; (2) los formularios y flujos estaban
+  hechos a mano, no con el constructor de formularios ni el disenador de flujos; (3) el "Tablero PT" era un kanban propio,
+  no el tablero del sistema. El usuario pidio corregir las tres.
+- **Maqueta (`docs/precios-transferencias/maqueta/`), modulo nuevo `js/sistema.js` + `css/sistema.css`, replica del prototipo:**
+  - Tareas: el tablero de tareas DEL SISTEMA (PRY-0071), con filtros por chips, alcances equipo/mias/no asignadas y vistas
+    tablero/lista/calendario/Gantt. La tarjeta abre el modal de tarea (Desc. General, Avanzado, Aplicaciones, Archivos) con
+    el diagrama BPMN del flujo, la etapa actual y sus compuertas; el Avance respeta C-ARR, C-AM, C-EXT y C-EMI.
+  - Flujos: FLW-PT-DI/IL/IM/CBC en el disenador de flujos (modulo 000291), con panel de detalle por nodo; las compuertas
+    salen por Aprobado o Devuelto.
+  - Formularios: F1-F4 y F-C3 en el constructor de formularios (modulo 000131, codigos FORX-201 a 205), con estructura,
+    vista navegador/tableta/movil y reglas por campo.
+  - El rail y el menu abren Tareas, Flujos y Formularios (antes eran botones sin accion).
+- **Vida visual (`js/vida.js` + `css/vida.css`, lenguaje de Mantenimientos):** pulso del encargo en el Resumen (anillos de
+  vencimiento y avance, reloj en vivo, horas del equipo que se actualizan solas, etapas animadas); rango intercuartil animado
+  y medidor de la parte analizada; anillos del portal del cliente que se llenan.
+- **Simulador:** casos nuevos F04-F07 (tarea creada por el flujo, avance bloqueado por la compuerta, compuerta del disenador,
+  regla del constructor). 60/60 cumplen. Quedan 73 simulaciones, 583 pasos y 596 capturas. La temporada T1 (116 pasos) y
+  H2/H5 muestran la tarea con su flujo. El manual suma una seccion de piezas del sistema y vida visual; cobertura 153/153.
+- **Vault:** sincronizado y commit local d3af9e5. Sigue sin push: esta divergido (55 locales / 9 remotos) y lo reconcilia
+  el usuario.
+- **Siguiente:** que el usuario revise la maqueta y el manual.
+- **Bloqueos:** ninguno.
+
+## 2026-12-12 (4) - Precios de Transferencia: E1 decidido y simulado (sin codigo de la app)
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Decision del usuario (E1):** los festivos, la lista JNC y las tarifas de sancion son parametros del ano con su fuente; los
+  aprueba la socia. Un ano aprobado ya no se edita. Con esto quedan resueltas las decisiones E1-E18.
+- **Maqueta:** Parametros del ano tiene festivos (los del ano en que vencen las obligaciones: AG 2026 -> 2027), lista JNC y
+  tabla de tarifas y topes del ET 260-11, editables en Borrador. Se rechazan un festivo de otro ano, uno en fin de semana y una
+  JNC repetida. Cada cambio queda anotado con quien y cuando. El motor usa los del ano: dias habiles y vencimientos,
+  `isJnc(pais, ag)` y calculadora de sanciones. Caso nuevo A09: el festivo corre el vencimiento del digito 1 del 09/09/2027 al
+  10/09/2027. 56/56 casos cumplen.
+- **Simulador del manual:** H1 suma 2 pasos (festivos y JNC; tarifas). Quedan 69 simulaciones, 561 pasos y 568 capturas. El
+  CU-01 del manual tiene 2 pasos nuevos; la cobertura cubre 148/148 pasos y 48/48 CU.
+- **Repo:** la rama `claude/precios-transferencias-docs-49923c` se subio a GitHub con permiso del usuario.
+- **Vault:** queda local. Esta divergido de GitHub (53 commits locales y 9 remotos) y el usuario lo reconciliara.
+- **Siguiente:** que el usuario revise en el celular.
+- **Bloqueos:** ninguno. Sin deploy, sin BD, sin tocar la app.
+
+## 2026-12-12 (3) - Precios de Transferencia: el simulador prueba el manual de punta a punta (sin codigo de la app)
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Pedido:** el usuario vio el simulador corto frente al manual y pidio que las simulaciones probaran el manual "de cabo a rabo".
+  Eligio las dos vias (temporada continua + cada caso a fondo) y verificacion paso a paso con tabla de cobertura.
+- **Maqueta (para llevar un encargo NUEVO hasta Presentado):** el asistente registra al administrador del portal del cliente nuevo
+  y la activacion le envia la invitacion (72 h, doble factor); el analisis importa 10 comparables de la base con fuente y fecha
+  (simulado); el F3 enviado fija ventas, costos y el indicador de la parte analizada (MCG). 55/55 casos siguen cumpliendo.
+- **Simulador del manual:** 68 simulaciones, 548 pasos, 555 capturas:
+  - T1 temporada completa (114 pasos): EXPORTADORA DEMO S.A.S. de los parametros aprobados a Presentado, sin reinicios y con
+    todos los roles. Incluye los errores que el sistema ataja: DV invalido, JNC, invitacion vencida y reenvio, MFA errado, 403,
+    veracidad, brecha, tasa x1.000 (F2 y matriz), tablero bloqueado, C-ARR del gerente, paquete sin PLI, F-C3 sin justificar,
+    marcas sin validar, residuo, hallazgo sin RI, emision bloqueada, comparable rechazado con secciones desactualizadas, enlace
+    vencido y acuse invalido. Tiene 41 verificaciones de resultado en la corrida.
+  - H1-H12: las mismas 144 pasos de antes.
+  - Los 55 casos de la maqueta paso a paso (290 pasos). Cada uno termina en su veredicto (55 CUMPLE).
+  - El simulador agrupa por Temporada, Historias y Casos por grupo, tiene buscador y muestra esperado contra obtenido.
+- **Manual:** cada paso escrito lleva el enlace a su paso en el simulador (146/146). La nueva seccion "Cobertura del simulador"
+  da, por CU, los pasos del manual, la temporada, las historias, los casos y su veredicto: 48/48 cubiertos.
+  `RESULTADOS-CASOS.md` y `CASOS-DE-USO.md` traen la misma cobertura.
+- **Capturas:** se quitan las pestanas ocultas de la maqueta (no se ven); bajan de 88 MB a 28 MB. El ZIP pesa 9,2 MB.
+- **Vault:** maqueta, manual y notas 00, 20 y 21 copiadas (commit sin push). El ZIP y la copia descomprimida estan en la carpeta comercial.
+- **Siguiente:** que el usuario revise la temporada en el celular y decida el E1.
+- **Bloqueos:** ninguno. Sin deploy, sin BD, sin tocar la app.
+
+## 2026-12-12 (2) - Precios de Transferencia: todo el manual simulado, sin casos SOLO TEXTO (sin codigo de la app)
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Pedido:** el usuario vio secciones como "Biblioteca metodologica y documento" marcadas en azul como "no se simula" y pidio que
+  todo quedara simulado y detallado, sin huecos.
+- **Maqueta:** nuevo `js/doc.js`. Agrega la biblioteca metodologica con versiones, la pestana Documento (arbol, panel, IA simulada,
+  marcas, residuos, cotejo AL-DI y Candidato), el expediente con RI-nn y huella, el encargo en Borrador con activacion por la socia,
+  el portal con MFA y equipo del cliente, el 403 por URL, la publicacion inmutable con enlaces de 15 min, los acuses del cliente,
+  la cartera, el XML 1125 de ejemplo y la mejora continua.
+  En `forms.js`/`ficha.js` agrega observaciones por campo, brecha, plantilla F2, veracidad, F-C3 con descarte, casilla 86, cascada
+  de desactualizados y dias habiles en sanciones. Solo T-QA cierra hallazgos, con evidencia.
+  Dato enc-4: dias restantes 70 -> 20 (con 76 % de avance el semaforo no volvia a verde al cerrar el hallazgo).
+- **Simulador interno:** 55 casos, 55 cumplen (`CASOS-SIMULADOR-MAQUETA.md` regenerado).
+- **Manual:** 48 casos = 33 MAQUETA + 15 AMPLIADA + 0 SOLO TEXTO. Hay 12 historias (H1-H12, 144 pasos) y 151 capturas;
+  cada leyenda coincide con sus marcas. Los vacios E# quedan como decisiones: E14 y E18 los decidio el usuario y el resto siguen la
+  ficha 17. **E1 sigue abierto** (festivos, JNC y tarifas editables por ano).
+- **Vault:** maqueta, manual y notas 00, 19, 20 y 21 copiadas (commit sin push). El ZIP esta en la carpeta comercial.
+- **Siguiente:** que el usuario revise el manual en el celular y decida el E1.
+- **Bloqueos:** ninguno. Sin deploy, sin BD, sin tocar la app.
+
+## 2026-12-12 - Manual simulado de Precios de Transferencia (kit de manuales, variante sin aplicacion; sin codigo de la app)
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Hecho:** `docs/precios-transferencias/manual/`: `index.html` con 48 casos de uso (olas 0-7 de la ficha 17 + casos de la maqueta),
+  67 capturas congeladas de la maqueta con marcas numeradas, `simulador.html` con 8 historias (H1-H8, 60 pasos), matriz y vacios E1-E17;
+  `empaquetar.ps1` arma `Manual-PreciosTransferencia-ECOREX.zip` (no versionado). Banco `CASOS-DE-USO.md` y `RESULTADOS-CASOS.md`:
+  33 MAQUETA / 1 AMPLIADA / 14 SOLO TEXTO. Los 28 casos automaticos de la maqueta pasan a `CASOS-SIMULADOR-MAQUETA.md`.
+  Maqueta: boton **Correr worker +10 dias (simulado)** en el Programador (CU-48).
+- **Vault:** `Capa 12/manual-simulado-precios-transferencia/` + notas 20 y 21, enlaces en 00 y 19 (commit 8653afb, sin push).
+  Paquete copiado a la carpeta comercial `PRODUCTO - ECOREX Precios de Transferencia/Manual Simulado/`.
+- **Siguiente:** que el usuario revise el manual y responda los vacios E1-E18 (RESULTADOS-CASOS.md).
+- **Auditoria del manual (misma fecha):** cruce automatico marca por marca de las 67 capturas. Corregido: H8 decia que el worker deja
+  las tarjetas en Por iniciar (pasan a Insumos del cliente); H4 y H7 saltaban tramos sin decirlo (ahora dicen "no se muestra");
+  H8 copiaba comparables de otro cliente para preparar la sancion (quitado); 2 marcas tapadas por avisos. Nuevo vacio E18 (quien
+  cierra un hallazgo). Calculadora de sanciones y plazos verificados contra ET 260-11 y D. 2229/2023 transcritos en el vault.
+- **Bloqueos:** ninguno. Sin deploy, sin BD, sin tocar la app.
+
 ## 2026-12-12 - ECOREX.desarrollo: integra feat/conciliador-menu-opciones (71227318 + 24a34620) como v0.16.487
 
 - **Hecho**: (1) grilla del Conciliador DIAN: las columnas se pueden angostar aunque tengan cajas de edicion
@@ -498,6 +707,44 @@
   dos ramas). 14 migraciones aditivas (7 PG + 7 SQL Server) intercaladas con las 3 del tronco.
 - **Siguiente**: OK del usuario para desplegar (lleva migraciones: backup previo). En prod, Armar con la IA
   necesita un agente de IA activo en la empresa; los datos de prueba de la BD local no se migran.
+
+## 2026-12-11 (noche, 3) - Maqueta navegable de Precios de Transferencia + 28 casos de uso (sin codigo de la app)
+
+- **Hecho:** `docs/precios-transferencias/maqueta/` (HTML+JS, datos ficticios, todo SIMULADO): grilla de encargos
+  con todo el motor de tabla, ficha del encargo (obligaciones con fuente, vinculados, matriz con validaciones
+  V1/V2/R1125/RN-PT-51, formularios F1-F4 con validacion en vivo, rango intercuartil del DUR y ajuste,
+  sanciones ET 260-11, bitacora), asistente de alta en 6 pasos, programador de flujos (dias antes por
+  obligacion, worker simulado), tablero kanban con compuertas, calendario por digito del NIT, parametros del
+  ano con segregacion, portal del cliente y modo Firma / Mi empresa.
+- **Simulador:** 28 casos paso a paso con cursor (`CASOS-DE-USO.md`); corrida automatica 28 de 28 cumplen.
+- **Vault:** copia en `Capa 12/maqueta-precios-transferencia/` + nota 19 de casos (commit 7b47ea8, sin push).
+- **Siguiente:** que el usuario recorra la maqueta y valide; luego decidir olas de construccion real.
+- **Bloqueos:** ninguno. Cifras marcadas [Verificar] siguen pendientes de confirmar con norma vigente.
+
+## 2026-12-11 (noche, 2) - Documentacion: Marco Legal de la Capa 12 transcrito (vault, sin codigo)
+
+- **Hecho:** 126 notas en `Capa 12 Precios y Transferencias/Marco Legal/` del vault (commit 8fd6dbe, sin push):
+  una por articulo del ET (28), DUR 1625 (52), Res. 227 (11), D. 2229 (3), mas leyes 1607/1819/2277,
+  doctrina DIAN, sentencias, CDI (art. 9 y MAP), Decision 578, anexo T6.3, instructivo F120 y manual DIAN.
+  Cada nota: para que le sirve al sistema, reglas RN-PT que la controlan, relaciones y texto literal.
+  Hub: `00 - Mapa del Marco Legal PT`. Notas 00-18 con enlaces de vuelta autogenerados.
+- **Vacios:** CDI Chile, Francia y Portugal sin texto usable (escaneado/OCR); Corea e India solo decreto
+  promulgatorio; OCDE y NIIF solo resumen; faltan Res. UVT anual, Res. 5744/2024 y Ley 2010/2019.
+- **Siguiente:** el usuario revisa las notas; luego, con su OK, lanzar la sesion de maqueta (nota 17).
+
+## 2026-12-11 (noche) - Documentacion: Capa 12 Precios y Transferencias (vault, sin codigo)
+
+- **Hecho**: cerebro de precios de transferencia en el vault de tareas, carpeta
+  `01. Requerimiento/Capa 12 Precios y Transferencias/` (19 notas, commit a589b4d LOCAL en el vault, sin
+  push porque el vault sigue divergido). Marco juridico (ET 260-1 a 260-11, DUR 1625, D. 2229/2023,
+  Res. 227/2025, formato 1125 v13, sanciones, doctrina y sentencias), resumen del ERS-PT-01 de TP&T y de
+  la especificacion hermana de revisoria fiscal, proceso del encargo en clave BPMN, mapeo a ECOREX,
+  modelo de datos, reglas RN-PT, plan por 8 olas y hand-off (ficha del kit + prompt) para la sesion que
+  construira la maqueta y el manual simulado en `docs/precios-transferencias/`.
+- **Pruebas**: no aplica (solo documentacion). Calculos de plazos y del rango intercuartil verificados a mano.
+- **Siguiente**: el usuario decide D-PT-01..08 (tenant, piloto, XML 1125, nube, Word, nucleo comun con
+  revisoria fiscal) y arranca la sesion de la maqueta con el prompt de la nota 17.
+- **Decisiones**: ninguna de arquitectura (sin ADR). Datos de la maqueta siempre ficticios.
 
 ## 2026-12-11 (noche) - ECOREX.desarrollo: secciones editables en el movil + quien cargo el origen (v0.16.478)
 

@@ -88,11 +88,14 @@ public class AgentReactivacionServiceTests
     {
         public List<(Guid LineId, string Phone, string Template)> TemplateSends { get; } = new();
         public bool NextOk = true;
+        public string Error = "test-fail";
+        public HashSet<Guid> LineasQueFallan { get; } = new();
 
         public Task<WhatsAppSendOutcome> SendWhatsAppTemplateAsync(Guid lineId, string phone, string templateName, string? language, IReadOnlyDictionary<string, string> tokens, Guid actorUserId, string? attachmentBase64 = null, string? attachmentMime = null, string? attachmentFileName = null, string? headerMediaTypeOverride = null, string? headerMediaUrlOverride = null, string? headerMediaFileNameOverride = null, IReadOnlyDictionary<string, string>? decisionLinksByButtonLabel = null, CancellationToken cancellationToken = default)
         {
             TemplateSends.Add((lineId, phone, templateName));
-            return Task.FromResult(new WhatsAppSendOutcome(NextOk, NextOk ? null : "test-fail"));
+            var ok = NextOk && !LineasQueFallan.Contains(lineId);
+            return Task.FromResult(new WhatsAppSendOutcome(ok, ok ? null : Error));
         }
 
         public Task<bool> SendEmailAsync(string toEmail, string subject, string htmlBody, CancellationToken cancellationToken = default) => throw new NotSupportedException();
@@ -747,4 +750,136 @@ public class AgentReactivacionServiceTests
         Assert.Equal(0, sent);                               // no toca conversaciones de otras lineas
         Assert.Empty(conn.TextSends);
     }
+
+    // ---- Rechazos del proveedor, saldo y vencimiento ----
+
+    private const string SinSaldo = "The account balance is insufficient.";
+
+    // Otra corrida sobre la misma base, a otra hora.
+    private static Task<int> Corrida(InnerDb inner, FakeSender sender, DateTimeOffset at)
+        => new AgentReactivacionService(new FakeAppDb(inner), new FakeConnector(), sender, new FakeAudit(), new FixedClock(at)).RunTenantAsync();
+
+    private static Conversation SeedDormida(InnerDb inner, Guid lineId, DateTimeOffset lastInbound, string phone = "573001112233")
+    {
+        var conv = SeedConversation(inner, lineId, phone);
+        conv.LastMessageAt = lastInbound;
+        SeedInbound(inner, conv.Id, lastInbound);
+        return conv;
+    }
+
+    [Fact]
+    public async Task Sin_saldo_pausa_la_linea_una_hora_y_luego_prueba_uno()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var (_, inner, _, sender) = NewService(now);
+        var lineId = SeedLine(inner, SeedAgent(inner, Cfg(new AgentReactivacionPaso(48, null, "p48", "es"))));
+        for (var i = 0; i < 3; i++) { SeedDormida(inner, lineId, now.AddHours(-50), "57300111220" + i); }
+        inner.SaveChanges();
+        sender.NextOk = false;
+        sender.Error = SinSaldo;
+
+        await Corrida(inner, sender, now);
+        Assert.Single(sender.TemplateSends);                       // el primer rechazo detiene la linea
+        await Corrida(inner, sender, now.AddMinutes(55));
+        Assert.Single(sender.TemplateSends);                       // en pausa: nada
+        await Corrida(inner, sender, now.AddMinutes(65));
+        Assert.Equal(2, sender.TemplateSends.Count);               // una sola prueba por hora
+
+        Assert.Equal(2, inner.AiAgentRunLogs.Count(l => l.Title == AgentReactivacionService.TituloSinSaldo));
+        Assert.All(inner.Conversations, c => Assert.Equal(0, c.ReactivacionUltimoPaso));
+
+        sender.NextOk = true;                                      // recargaron
+        Assert.Equal(3, await Corrida(inner, sender, now.AddMinutes(130)));
+    }
+
+    [Fact]
+    public async Task Sin_saldo_en_una_linea_no_frena_las_otras()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var (_, inner, _, sender) = NewService(now);
+        var agentId = SeedAgent(inner, Cfg(new AgentReactivacionPaso(48, null, "p48", "es")));
+        var sinSaldo = SeedLine(inner, agentId);
+        var conSaldo = SeedLine(inner, agentId);
+        SeedDormida(inner, sinSaldo, now.AddHours(-51), "573001112201");
+        SeedDormida(inner, conSaldo, now.AddHours(-50), "573001112202");
+        inner.SaveChanges();
+        sender.LineasQueFallan.Add(sinSaldo);
+        sender.Error = SinSaldo;
+
+        Assert.Equal(1, await Corrida(inner, sender, now));
+    }
+
+    [Fact]
+    public async Task Rechazo_del_contacto_espera_1h_y_luego_6h_y_guarda_el_motivo()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var (_, inner, _, sender) = NewService(now);
+        var lineId = SeedLine(inner, SeedAgent(inner, Cfg(new AgentReactivacionPaso(48, null, "p48", "es"))));
+        SeedDormida(inner, lineId, now.AddHours(-50));
+        inner.SaveChanges();
+        sender.NextOk = false;
+        sender.Error = "Destino no soportado.";
+
+        await Corrida(inner, sender, now);
+        await Corrida(inner, sender, now.AddMinutes(30));
+        Assert.Single(sender.TemplateSends);
+        await Corrida(inner, sender, now.AddMinutes(61));          // 1h despues del primero
+        Assert.Equal(2, sender.TemplateSends.Count);
+        await Corrida(inner, sender, now.AddHours(6));             // aun no van 6h desde el segundo
+        Assert.Equal(2, sender.TemplateSends.Count);
+        await Corrida(inner, sender, now.AddHours(7.5));
+        Assert.Equal(3, sender.TemplateSends.Count);
+
+        Assert.All(inner.AiAgentRunLogs, l => Assert.Contains("Destino no soportado.", l.Content));
+    }
+
+    [Fact]
+    public async Task Paso_vencido_no_se_envia_y_el_siguiente_vigente_si()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var (svc, inner, conn, sender) = NewService(now);
+        var lineId = SeedLine(inner, SeedAgent(inner, Cfg(
+            new AgentReactivacionPaso(4, "texto", "p4", "es"), new AgentReactivacionPaso(48, null, "p48", "es"))));
+        var vigente = SeedDormida(inner, lineId, now.AddHours(-100), "573001112201");   // vencio el de 4h, no el de 48h
+        var vencida = SeedDormida(inner, lineId, now.AddHours(-121), "573001112202");
+        vencida.LastMessageAt = now.AddHours(-1);                                     // un asesor le escribio hace poco
+        inner.SaveChanges();
+
+        Assert.Equal(1, await svc.RunTenantAsync());
+        Assert.Equal(("573001112201", "p48"), (sender.TemplateSends.Single().Phone, sender.TemplateSends.Single().Template));
+        Assert.Empty(conn.TextSends);
+        Assert.Equal(2, vigente.ReactivacionUltimoPaso);
+        Assert.Equal(2, vencida.ReactivacionUltimoPaso);
+
+        // Si el cliente vuelve a escribir, la secuencia arranca de nuevo.
+        SeedInbound(inner, vencida.Id, now.AddHours(1));
+        vencida.LastMessageAt = now.AddHours(1);
+        inner.SaveChanges();
+        var otro = new FakeConnector();
+        await new AgentReactivacionService(new FakeAppDb(inner), otro, sender, new FakeAudit(), new FixedClock(now.AddHours(6))).RunTenantAsync();
+        Assert.Equal("573001112202", otro.TextSends.Single().Phone);
+    }
+
+    [Fact]
+    public async Task Las_conversaciones_viejas_no_tapan_a_las_recientes()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var (svc, inner, _, sender) = NewService(now);
+        var lineId = SeedLine(inner, SeedAgent(inner, Cfg(new AgentReactivacionPaso(48, null, "p48", "es"))));
+        for (var i = 0; i < 510; i++) { SeedDormida(inner, lineId, now.AddDays(-20), "5730011" + i.ToString("00000")); }
+        SeedDormida(inner, lineId, now.AddHours(-50), "573109998877");
+        inner.SaveChanges();
+
+        Assert.Equal(1, await svc.RunTenantAsync());
+        Assert.Equal("573109998877", sender.TemplateSends.Single().Phone);
+    }
+
+    [Theory]
+    [InlineData("The account balance is insufficient.", true)]
+    [InlineData("Insufficient funds", true)]
+    [InlineData("Insufficient permissions", false)]
+    [InlineData("Sending WhatsApp messages to Mainland China (+86) recipients is not supported.", false)]
+    [InlineData(null, false)]
+    public void Reconoce_la_falta_de_saldo(string? error, bool esperado)
+        => Assert.Equal(esperado, AgentReactivacionService.EsSinSaldo(error));
 }

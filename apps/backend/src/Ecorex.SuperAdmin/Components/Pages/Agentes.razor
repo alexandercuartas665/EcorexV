@@ -649,6 +649,7 @@ else
                                 <div class="card" style="padding:8px 10px;margin-bottom:12px;background:var(--surface-2);">
                                     <div class="text-muted" style="font-size:11.5px;">
                                         <strong>Regla de Meta (24h):</strong> dentro de 24h del ultimo mensaje del cliente se envia el <strong>texto libre</strong>; pasadas las 24h se usa la <strong>plantilla aprobada</strong>. Si el paso NO tiene plantilla y ya pasaron 24h, ese paso se OMITE (nunca se envia texto libre fuera de 24h).
+                                        <br /><strong>Vencimiento:</strong> un paso que no salio en las 72 horas siguientes a su momento ya no se envia. Si la linea se queda sin saldo, la secuencia se pausa y prueba de nuevo cada hora.
                                     </div>
                                 </div>
 

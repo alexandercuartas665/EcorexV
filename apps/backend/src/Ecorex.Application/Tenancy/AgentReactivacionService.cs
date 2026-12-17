@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Ecorex.Application.Common;
 using Ecorex.Application.Notifications;
 using Ecorex.Application.Scheduling;
@@ -25,6 +26,25 @@ public sealed class AgentReactivacionService : IAgentReactivacionService
 
     /// <summary>Tope de conversaciones a evaluar por agente y corrida (acota el costo del barrido).</summary>
     private const int MaxConversationsPerAgent = 500;
+
+    /// <summary>Vigencia de un paso: si no salio en estas horas despues de su offset (linea sin saldo, caida, o la
+    /// reactivacion se acaba de activar), VENCE y ya no se envia. Evita escribirle de golpe a contactos de hace semanas.</summary>
+    internal const int VigenciaHoras = 72;
+
+    /// <summary>Cuanto descansa una linea cuando el proveedor responde que no tiene saldo.</summary>
+    internal static readonly TimeSpan PausaSinSaldo = TimeSpan.FromHours(1);
+
+    /// <summary>Espera antes de reintentar un envio rechazado: 1h tras el primer rechazo, 6h desde el segundo.</summary>
+    internal static TimeSpan EsperaReintento(int rechazos) => TimeSpan.FromHours(rechazos <= 1 ? 1 : 6);
+
+    internal const string TituloSinSaldo = "Reactivacion en pausa: la linea no tiene saldo";
+
+    // El titulo es tambien la CLAVE con que se cuentan los rechazos previos del paso (ver EsperandoReintentoAsync).
+    internal static string TituloFallo(int pasoIndex) => $"Reactivacion paso {pasoIndex + 1} fallo";
+
+    // Lineas sin saldo -> hasta cuando no se usan. En memoria a proposito: si la app reinicia, lo unico que pasa es
+    // un intento de mas por linea.
+    private static readonly ConcurrentDictionary<Guid, DateTimeOffset> LineasSinSaldo = new();
 
     public AgentReactivacionService(IApplicationDbContext db, IWhatsAppConnectorService connector,
         INotificationChannelSender sender, IAuditWriter audit, TimeProvider clock,
@@ -133,8 +153,15 @@ public sealed class AgentReactivacionService : IAgentReactivacionService
             if (lineIds.Count == 0) { continue; }
 
             // Conversaciones activas de esas lineas (TRACKED: actualizamos su estado de reactivacion).
+            // Solo las que aun pueden recibir algo: con movimiento dentro de la vigencia del ultimo paso, y con pasos
+            // pendientes o actividad posterior al ultimo seguimiento. Sin este filtro las conversaciones viejas
+            // llenaban el tope y las recientes no se evaluaban nunca.
+            var corte = now.AddHours(-(pasos[^1].OffsetHoras + VigenciaHoras));
+            var totalPasos = pasos.Count;
             var convs = await _db.Conversations
                 .Where(c => c.ArchivedAt == null && lineIds.Contains(c.WhatsAppLineId))
+                .Where(c => c.LastMessageAt == null || c.LastMessageAt >= corte)
+                .Where(c => c.ReactivacionUltimoPaso < totalPasos || c.LastMessageAt > c.ReactivacionUltimoEnvioAt)
                 .OrderBy(c => c.LastMessageAt)
                 .Take(MaxConversationsPerAgent)
                 .ToListAsync(cancellationToken);
@@ -143,6 +170,7 @@ public sealed class AgentReactivacionService : IAgentReactivacionService
             {
                 if (cancellationToken.IsCancellationRequested) { break; }
                 if (conv.WhatsAppLineId is not Guid lineId) { continue; }
+                if (LineasSinSaldo.TryGetValue(lineId, out var hasta) && now < hasta) { continue; }
                 if (AgentControlCommands.IsBlocked(conv.ContactPhone, blocked)) { continue; }
 
                 // Un paso de flujo espera la respuesta de esta conversacion: no interferir.
@@ -169,12 +197,25 @@ public sealed class AgentReactivacionService : IAgentReactivacionService
                 }
                 if (paso >= pasos.Count) { continue; }   // ya se enviaron todos los pasos; esperando respuesta
 
-                var step = pasos[paso];
+                // Pasos vencidos: se dan por cerrados sin enviar.
                 var horas = (now - lastInboundAt.Value).TotalHours;
+                var vigente = paso;
+                while (vigente < pasos.Count && horas > pasos[vigente].OffsetHoras + VigenciaHoras) { vigente++; }
+                if (vigente > paso)
+                {
+                    paso = vigente;
+                    conv.ReactivacionUltimoPaso = paso;
+                    conv.ReactivacionUltimoEnvioAt = now;
+                    if (paso >= pasos.Count) { continue; }
+                }
+
+                var step = pasos[paso];
                 if (horas < step.OffsetHoras) { continue; }   // aun no se cumple el offset
 
                 var phone = Digits(conv.ContactPhone);
                 if (phone.Length == 0) { continue; }
+
+                if (await EsperandoReintentoAsync(conv.Id, paso, lastInboundAt.Value, now, cancellationToken)) { continue; }
 
                 // SOLO RESCATE: la reactivacion recupera al que quedo a medias. Si el contacto ya llego a tarea o lead
                 // su solicitud esta en manos de un asesor. Va al final porque hace consultas.
@@ -194,8 +235,8 @@ public sealed class AgentReactivacionService : IAgentReactivacionService
                         actorUserId: Guid.Empty, remoteJid: conv.RemoteJid, cancellationToken: cancellationToken);
                     if (!res.Ok)
                     {
-                        LogOnly(conv, agent.Id, AiAgentRunLogKind.Error, $"Reactivacion paso {paso + 1} fallo", res.Error);
-                        continue;   // no avanza: se reintenta la proxima corrida
+                        RegistrarRechazo(conv, agent.Id, lineId, paso, now, res.Error, res.Error);
+                        continue;   // no avanza: se reintenta mas tarde
                     }
                     PersistSent(conv, agent.Id, agent.Name, paso, now, "text", step.MensajeTexto!.Trim(), res.MessageId);
                     sentCount++;
@@ -215,9 +256,9 @@ public sealed class AgentReactivacionService : IAgentReactivacionService
                         step.Idioma, tokenMap, actorUserId: Guid.Empty, cancellationToken: cancellationToken);
                     if (!ok)
                     {
-                        LogOnly(conv, agent.Id, AiAgentRunLogKind.Error, $"Reactivacion paso {paso + 1} fallo",
-                            $"No se pudo enviar la plantilla '{step.Plantilla!.Trim()}'.");
-                        continue;   // no avanza: se reintenta
+                        RegistrarRechazo(conv, agent.Id, lineId, paso, now, ok.Error,
+                            $"No se pudo enviar la plantilla '{step.Plantilla!.Trim()}': {ok.Error ?? "sin detalle del proveedor"}");
+                        continue;   // no avanza: se reintenta mas tarde
                     }
                     PersistSent(conv, agent.Id, agent.Name, paso, now, "template", $"[plantilla: {step.Plantilla!.Trim()}]", null);
                     sentCount++;
@@ -253,6 +294,44 @@ public sealed class AgentReactivacionService : IAgentReactivacionService
             .Where(l => l.ContactPhone != null && EF.Functions.Like(l.ContactPhone, like))
             .Select(l => l.ContactPhone).Distinct().ToListAsync(ct);
         return leads.Any(p => Last10(Digits(p)) == sufijo);
+    }
+
+    // True si el paso ya fue rechazado y aun no toca reintentarlo. Los rechazos se cuentan en la bitacora, desde el
+    // ultimo mensaje del cliente (si respondio, la secuencia es otra).
+    private async Task<bool> EsperandoReintentoAsync(Guid conversationId, int pasoIndex, DateTimeOffset desde, DateTimeOffset now, CancellationToken ct)
+    {
+        var titulo = TituloFallo(pasoIndex);
+        var rechazos = await _db.AiAgentRunLogs.AsNoTracking()
+            .Where(l => l.ConversationId == conversationId && l.OccurredAt > desde && l.Title == titulo)
+            .OrderByDescending(l => l.OccurredAt)
+            .Select(l => l.OccurredAt)
+            .Take(2)
+            .ToListAsync(ct);
+        return rechazos.Count > 0 && now - rechazos[0] < EsperaReintento(rechazos.Count);
+    }
+
+    // Sin saldo el problema es de la LINEA: se pausa completa y no le cuenta como rechazo a la conversacion. Cualquier
+    // otro motivo es del contacto o del mensaje y solo espera ese contacto.
+    private void RegistrarRechazo(Conversation conv, Guid agentId, Guid lineId, int pasoIndex, DateTimeOffset now, string? error, string? detalle)
+    {
+        if (!EsSinSaldo(error))
+        {
+            LogOnly(conv, agentId, AiAgentRunLogKind.Error, TituloFallo(pasoIndex), detalle);
+            return;
+        }
+        LineasSinSaldo[lineId] = now + PausaSinSaldo;
+        LogOnly(conv, agentId, AiAgentRunLogKind.Error, TituloSinSaldo,
+            $"El proveedor respondio: {error} Recarga el saldo de la linea. Se vuelve a intentar en 1 hora.");
+        _log.LogWarning("Reactivacion del agente {AgentId} en pausa hasta {Hasta:u}: la linea {LineId} no tiene saldo.",
+            agentId, LineasSinSaldo[lineId], lineId);
+    }
+
+    /// <summary>True si el motivo del proveedor es falta de saldo (YCloud: "The account balance is insufficient.").</summary>
+    internal static bool EsSinSaldo(string? error)
+    {
+        if (string.IsNullOrWhiteSpace(error)) { return false; }
+        bool Tiene(string s) => error.Contains(s, StringComparison.OrdinalIgnoreCase);
+        return Tiene("insufficient") && (Tiene("balance") || Tiene("funds") || Tiene("credit"));
     }
 
     // Registra el saliente + avanza el estado de reactivacion + deja la bitacora del paso enviado.

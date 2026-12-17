@@ -2,6 +2,20 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-16 - ECOREX.desarrollo: v0.16.505, la reactivacion deja de insistir sin saldo (sin desplegar)
+
+- **v0.16.504 desplegada** a las 22:07 con OK del usuario: 0 reinicios, 0 errores, migraciones de pronosticos aplicadas.
+  Copia previa: ecorex-2026-12-16-2159.sql.gz.
+- **Problema** (EPRING, linea YCloud sin saldo): 270.022 rechazos en la bitacora desde el 2026-12-10, unos 264 envios cada
+  5 minutos en horario. Cuatro causas en AgentReactivacionService: reintento sin espera; sin vencimiento (contactos de hasta
+  un mes); tope de 500 conversaciones tomando las mas antiguas, asi que las recientes no se evaluaban; y el motivo del
+  proveedor no se guardaba.
+- **Arreglo** (sin migracion): sin saldo pausa la linea 1 hora y luego prueba un solo envio; otro rechazo espera 1 h y despues
+  6 h por contacto; un paso vence 72 h despues de su momento; el barrido solo trae conversaciones que aun pueden recibir algo;
+  la bitacora guarda el motivo. La pausa vive en memoria: un reinicio cuesta un intento por linea.
+- **Pruebas**: Application 2812/2812; SuperAdmin 426/426; Integration PG 10/10 (baja y aislamiento); format OK.
+- **Siguiente**: CI y despliegue con OK del usuario. La bitacora acumulada (270 mil filas) no se toco.
+
 ## 2026-12-16 - ECOREX.desarrollo: integra cinco ramas pendientes como v0.16.504 (sin desplegar)
 
 - **Pedido del usuario**: preguntar a las sesiones que tenian por unir y unir todos los pendientes antes de desplegar.

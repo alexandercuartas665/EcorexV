@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual - Conciliaci&oacute;n DIAN | ECOREX</title>
+<link rel="stylesheet" href="css/manual.css">
+</head>
+<body>
+<!-- Generado a partir de pantallas REALES del producto (servidor local con BD copia anonimizada, datos ficticios).
+     Cada captura es el DOM de la app congelado (capturas/*.html) con el CSS de la consola (css/ecorex-app.css). -->
+<div class="layout">
+<nav class="nav" aria-label="Indice del manual">
+  <div class="nav-brand"><span class="logo">C</span><span>Conciliaci&oacute;n DIAN<small>Manual de usuario &middot; ECOREX</small></span></div>
+  <input id="q" class="nav-search" type="search" placeholder="Buscar en los casos..." aria-label="Buscar en los casos">
+  <div class="nav-filters" role="group" aria-label="Filtrar por perfil">
+    <button type="button" class="on" data-tipo="todos">Todos</button>
+    <button type="button" data-tipo="configuracion">Configuraci&oacute;n</button>
+    <button type="button" data-tipo="operacion">Operaci&oacute;n</button>
+  </div>
+  <a class="nav-sim" href="simulador.html">&#9654; Simulador de historias de usuario</a>
+  <h4>Empezar</h4>
+  <a href="#inicio"><span class="n">&middot;</span>Qu&eacute; es el producto</a>
+  <a href="#conceptos"><span class="n">&middot;</span>Conceptos clave</a>
+  <a href="#pantalla"><span class="n">&middot;</span>Recorrido de la pantalla</a>
+  <h4>A. Configuraci&oacute;n</h4>
+  <a href="#cu-01"><span class="n">01</span>Robot de descarga</a>
+  <a href="#cu-02"><span class="n">02</span>Buz&oacute;n del enlace DIAN</a>
+  <a href="#cu-03"><span class="n">03</span>Programaciones</a>
+  <a href="#cu-04"><span class="n">04</span>Conectar NEWTON</a>
+  <a href="#cu-05"><span class="n">05</span>Tablas del ERP</a>
+  <a href="#cu-06"><span class="n">06</span>Reglas de cruce</a>
+  <a href="#cu-07"><span class="n">07</span>Salidas de tarea</a>
+  <a href="#cu-08"><span class="n">08</span>Reglas de IA</a>
+  <a href="#cu-09"><span class="n">09</span>Integraci&oacute;n contable</a>
+  <h4>B. Descarga y lectura</h4>
+  <a href="#cu-10"><span class="n">10</span>Importar del bot e historial</a>
+  <a href="#cu-11"><span class="n">11</span>Procesar descargas</a>
+  <a href="#cu-12"><span class="n">12</span>Ingesta NEWTON</a>
+  <h4>C. Parrilla del periodo</h4>
+  <a href="#cu-13"><span class="n">13</span>Abrir el periodo</a>
+  <a href="#cu-14"><span class="n">14</span>Filtrar y guardar</a>
+  <a href="#cu-15"><span class="n">15</span>Vistas y exportar</a>
+  <a href="#cu-16"><span class="n">16</span>Marcar una fila</a>
+  <a href="#cu-17"><span class="n">17</span>Ver el PDF</a>
+  <h4>D. Cruce contra el ERP</h4>
+  <a href="#cu-18"><span class="n">18</span>Simular reglas</a>
+  <a href="#cu-19"><span class="n">19</span>Aplicar reglas</a>
+  <a href="#cu-20"><span class="n">20</span>Varias coincidencias</a>
+  <a href="#cu-21"><span class="n">21</span>Correcci&oacute;n manual</a>
+  <h4>E. Tareas y autorizaci&oacute;n</h4>
+  <a href="#cu-22"><span class="n">22</span>Asignar y crear tarea</a>
+  <a href="#cu-23"><span class="n">23</span>Una tarea por factura</a>
+  <a href="#cu-24"><span class="n">24</span>La IA propone</a>
+  <a href="#cu-25"><span class="n">25</span>Autorizar sin OC</a>
+  <a href="#cu-26"><span class="n">26</span>Direccionar compra</a>
+  <h4>F. Cierre del periodo</h4>
+  <a href="#cu-27"><span class="n">27</span>Simular RADIAN</a>
+  <a href="#cu-28"><span class="n">28</span>Simular integraci&oacute;n</a>
+  <h4>G. Agregados</h4>
+  <a href="#cu-29"><span class="n">29</span>Columnas a medida</a>
+  <a href="#cu-30"><span class="n">30</span>Devolver una asignaci&oacute;n</a>
+  <h4>Cierre</h4>
+  <a href="#indicadores"><span class="n">&middot;</span>Indicadores (requiere desarrollo)</a>
+  <a href="#matriz"><span class="n">&middot;</span>Matriz de resultados</a>
+</nav>
+
+<main class="main">
+
+<section class="block" id="inicio" style="margin-top:0">
+  <div class="hero">
+    <div class="eyebrow">ECOREX &middot; Sistema de Tareas &middot; Conciliaci&oacute;n DIAN</div>
+    <h1>Manual de usuario: de la factura electr&oacute;nica de la DIAN a la contabilidad</h1>
+    <p>Conciliaci&oacute;n DIAN trae cada mes las facturas electr&oacute;nicas de compra que los proveedores reportaron a la DIAN (y las que tiene el proveedor tecnol&oacute;gico NEWTON), las cruza contra las &oacute;rdenes de compra del ERP y deja <b>conciliado</b> lo que cuadra. Lo que no cuadra se convierte en una <b>tarea</b> con su flujo y su formulario: Compras la autoriza, el dato vuelve a la fila y al cierre del mes se simulan los eventos RADIAN y la integraci&oacute;n contable.</p>
+    <p>Cada pantalla de este manual es una <b>captura real</b> de la aplicaci&oacute;n (el HTML congelado con sus estilos), no un dibujo. Los n&uacute;meros rojos <span class="m">1</span> se&ntilde;alan los controles de cada paso; pase el cursor por la leyenda para resaltarlos y haga clic en una pantalla para verla en grande. Los datos son ficticios: empresa, proveedores, NIT, facturas, &oacute;rdenes y personas.</p>
+    <div class="stats">
+      <div class="stat"><b>30</b><span>casos de uso corridos en la aplicaci&oacute;n</span></div>
+      <div class="stat ok"><b>26</b><span>PASAN (corrida 1, 08 dic 2026, v0.16.459)</span></div>
+      <div class="stat warn"><b>4</b><span>PARCIALES: CU-04, 21, 27, 28</span></div>
+      <div class="stat bad"><b>0</b><span>FALLAN</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="conceptos">
+  <h2>Conceptos clave</h2>
+  <p class="lead">Seis ideas bastan para entender el producto.</p>
+  <div class="grid2">
+    <div class="card"><h3>El documento del mes (CCD)</h3><p>Cada periodo tiene su documento de conciliaci&oacute;n: una parrilla con una fila por factura, sus datos de la DIAN, del ERP y de NEWTON, y su estado.</p></div>
+    <div class="card"><h3>El robot (dron) y la colmena</h3><p>Un flujo de extracci&oacute;n entra al portal de la DIAN con el enlace que llega al correo, descarga las facturas y las procesa. Corre en el agente <b>colmena</b> instalado en un equipo de la empresa, a mano o programado.</p></div>
+    <div class="card"><h3>Tres fuentes</h3><div class="flowline"><span>DIAN</span><i>+</i><span>NEWTON</span><i>+</i><span>ERP</span></div><p>La DIAN es la fuente oficial; NEWTON adelanta las facturas que la DIAN a&uacute;n no entrega (filas fantasma) y sus eventos; el ERP est&aacute; en el Contenedor de datos.</p></div>
+    <div class="card"><h3>Reglas de cruce</h3><p>B&uacute;squedas y condiciones que corren en orden: buscan la factura en el ERP, escriben el n&uacute;mero del sistema y la orden de compra, y aprueban lo que cuadra. Siempre se simulan antes de aplicar.</p></div>
+    <div class="card"><h3>Estados</h3><div class="flowline"><span>Por conciliar</span><i>&rarr;</i><span>Conciliado</span></div><p>Una factura queda Conciliado cuando tiene n&uacute;mero del sistema v&aacute;lido (no &laquo;Inconsistencia!&raquo;) y est&aacute; aprobada, por regla o a mano.</p></div>
+    <div class="card"><h3>Salidas de tarea</h3><div class="flowline"><span>Asignar</span><i>&rarr;</i><span>Tarea</span><i>&rarr;</i><span>Autorizar</span><i>&rarr;</i><span>Direccionar</span></div><p>Lo que no cuadra se asigna a una persona por una salida: nace una tarea con flujo y formulario; al aprobarla, los datos vuelven a la fila.</p></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Actores</h3>
+    <ul>
+      <li><b>Administrador</b>: configura el robot, el buz&oacute;n, NEWTON, las tablas del ERP, las reglas, las salidas, la IA y la integraci&oacute;n contable.</li>
+      <li><b>Robot</b> (sistema): descarga de la DIAN seg&uacute;n la programaci&oacute;n y procesa las descargas.</li>
+      <li><b>Cuentas por pagar</b>: trabaja la parrilla del mes: reglas, asignaci&oacute;n, tareas, eventos RADIAN e integraci&oacute;n.</li>
+      <li><b>Compras</b>: autoriza las facturas sin orden de compra y direcciona la compra desde la tarea.</li>
+      <li><b>Gerencia</b>: consulta con filtros, agrupaciones y exportaci&oacute;n.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="block" id="pantalla">
+  <h2>Recorrido de la pantalla</h2>
+  <p class="lead">Men&uacute; <b>Automatizaciones &rarr; Conciliaci&oacute;n DIAN</b>. Arriba el documento del mes y las acciones (<span class="k">Importar del bot</span>, <span class="k">Refrescar NEWTON</span>, <span class="k">Aplicar reglas</span>, <span class="k">Ejecutar integraci&oacute;n</span>, <span class="k">Analizar con IA</span>, <span class="k">Configuraci&oacute;n</span>, <span class="k">Simular eventos</span>, <span class="k">Enviar a Newton</span>); debajo los filtros y la parrilla con sus pesta&ntilde;as por estado.</p>
+  <figure class="cap" data-cap="h1-05">
+    <ul class="leg">
+      <li data-n="1">Mensaje de la &uacute;ltima acci&oacute;n.</li>
+      <li data-n="2">Pesta&ntilde;a <b>Por conciliar</b> con su contador.</li>
+      <li data-n="3">Pesta&ntilde;a <b>Conciliados</b>.</li>
+    </ul>
+  </figure>
+</section>
+
+<section class="block" id="seccion-a">
+  <h2>A. Configuraci&oacute;n (una vez por empresa)</h2>
+  <p class="lead">El administrador deja listos el robot, el buz&oacute;n, NEWTON, las tablas del ERP, las reglas, las salidas de tarea, la IA y la integraci&oacute;n contable.</p>
+
+  <article class="cu" id="cu-01" data-equipo="configuracion">
+    <div class="cu-head"><span class="cu-id">CU-01</span><div><h3>Configurar el robot de descarga (variables del dron)</h3>
+      <div class="cu-meta"><span class="pill gray">Administrador</span><span class="pill violet">Configuraci&oacute;n</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> el flujo del robot queda listo para correr con el NIT de la empresa, el del representante legal, la carpeta de descarga del agente y la ventana de d&iacute;as.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h7/1">H7 &middot; paso 1</a></div>
+    <ol class="steps">
+      <li><p>Men&uacute; <b>Compras &rarr; Extracci&oacute;n de datos</b>. A la izquierda est&aacute;n los flujos de la empresa; elija <b>DRON GESTION DE COMPRAS DIAN</b>.</p>
+        <figure class="cap" data-cap="s01-flujo-robot">
+          <ul class="leg">
+            <li data-n="1">El flujo del robot de compras DIAN.</li>
+            <li data-n="2"><b>Configuraci&oacute;n</b>: pasos, agente y variables.</li>
+            <li data-n="3"><b>Programaci&oacute;n</b>: corridas autom&aacute;ticas (CU-03).</li>
+            <li data-n="4"><b>Historial</b> de corridas (CU-10).</li>
+            <li data-n="5"><b>Ejecutar ahora</b>: corre el flujo en el agente asignado.</li>
+            <li data-n="6"><b>Pasos de ejecuci&oacute;n</b>: ir al portal, leer el enlace del correo, entrar, descargar, procesar e ingesta NEWTON.</li>
+          </ul>
+        </figure></li>
+      <li><p>En <b>Cliente y variables</b> elija el agente (la colmena instalada en el PC o servidor que abrir&aacute; el navegador) y revise las variables del dron.</p>
+        <figure class="cap" data-cap="s01-variables">
+          <ul class="leg">
+            <li data-n="1">Agente que corre el robot.</li>
+            <li data-n="2"><b>Test de conexi&oacute;n</b>: confirma que el agente est&aacute; en l&iacute;nea.</li>
+            <li data-n="3"><code>NIT_EMPRESA</code>: NIT con el que se entra al portal.</li>
+            <li data-n="4"><code>NIT_REPRESENTANTE</code>: documento del representante legal (es una variable, no un campo fijo).</li>
+            <li data-n="5"><code>NEWTON_TOKEN</code>: secreto; se guarda cifrado y no se vuelve a mostrar.</li>
+            <li data-n="6"><code>RutaDescargaBot</code>: carpeta de descargas en el equipo del agente.</li>
+          </ul>
+        </figure></li>
+      <li><p>Con el l&aacute;piz se edita cada variable. Las marcadas como secreto quedan cifradas; las de &laquo;preguntar al ejecutar&raquo; (d&iacute;as atr&aacute;s y desde qu&eacute; d&iacute;a) se piden al pulsar Ejecutar ahora.</p>
+        <figure class="cap" data-cap="s01-editar-variable">
+          <ul class="leg">
+            <li data-n="1">Nombre de la variable.</li>
+            <li data-n="2">Valor.</li>
+            <li data-n="3"><b>Secreto</b>: se guarda cifrado y no se vuelve a mostrar.</li>
+            <li data-n="4"><b>Preguntar al ejecutar</b>: el valor se pide al pulsar Ejecutar ahora.</li>
+            <li data-n="5"><b>Guardar</b>.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-02" data-equipo="configuracion">
+    <div class="cu-head"><span class="cu-id">CU-02</span><div><h3>Configurar el buz&oacute;n donde llega el enlace de acceso de la DIAN</h3>
+      <div class="cu-meta"><span class="pill gray">Administrador</span><span class="pill violet">Configuraci&oacute;n</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> el paso &laquo;Leer token DIAN&raquo; tiene un buz&oacute;n v&aacute;lido y se puede probar la lectura.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h7/3">H7 &middot; paso 3</a></div>
+    <ol class="steps">
+      <li><p>La DIAN no usa contrase&ntilde;a: env&iacute;a un enlace de acceso al correo registrado. Men&uacute; <b>Extracci&oacute;n de datos &rarr; Buzones OTP</b>.</p>
+        <figure class="cap" data-cap="s02-buzones">
+          <ul class="leg">
+            <li data-n="1"><b>+ Nuevo buz&oacute;n</b>.</li>
+            <li data-n="2">Buz&oacute;n <b>TOKEN_DIAN</b> de la empresa.</li>
+            <li data-n="3">Usuario del buz&oacute;n.</li>
+            <li data-n="4"><b>Probar</b>: lee el &uacute;ltimo correo.</li>
+            <li data-n="5"><b>Editar</b>.</li>
+          </ul>
+        </figure></li>
+      <li><p>Al editar se elige el proveedor de correo y la autenticaci&oacute;n. Con Microsoft 365 se recomienda Graph API; los identificadores de la aplicaci&oacute;n se ven y el secreto nunca.</p>
+        <figure class="cap" data-cap="s02-editar-buzon">
+          <ul class="leg">
+            <li data-n="1">Proveedor (Microsoft / Office365).</li>
+            <li data-n="2">Autenticaci&oacute;n: Graph API (recomendado).</li>
+            <li data-n="3">Correo del buz&oacute;n.</li>
+            <li data-n="4">Identificadores de la aplicaci&oacute;n (inquilino y cliente).</li>
+            <li data-n="5">Activo.</li>
+            <li data-n="6"><b>Guardar</b>.</li>
+          </ul>
+        </figure></li>
+      <li><p>En el flujo, el paso <b>Leer token DIAN</b> usa ese buz&oacute;n, busca el correo de la DIAN y guarda el enlace en una variable que usa el paso siguiente.</p>
+        <figure class="cap" data-cap="s02-paso-leer-token">
+          <ul class="leg">
+            <li data-n="1">Tipo de paso: leer token del correo.</li>
+            <li data-n="2">Buz&oacute;n a leer (TOKEN_DIAN).</li>
+            <li data-n="3">Patr&oacute;n del enlace de la DIAN.</li>
+            <li data-n="4">Variable donde queda el enlace.</li>
+            <li data-n="5">Espera m&aacute;xima en segundos.</li>
+            <li data-n="6">Opci&oacute;n de lectura.</li>
+            <li data-n="7"><b>Probar lectura</b>.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-03" data-equipo="configuracion">
+    <div class="cu-head"><span class="cu-id">CU-03</span><div><h3>Programar la corrida diaria y el barrido semanal</h3>
+      <div class="cu-meta"><span class="pill gray">Administrador</span><span class="pill violet">Configuraci&oacute;n</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> las programaciones quedan visibles con su pr&oacute;xima ejecuci&oacute;n.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h7/5">H7 &middot; paso 5</a></div>
+    <ol class="steps">
+      <li><p>Pesta&ntilde;a <b>Programaci&oacute;n</b> del flujo. Las plantillas crean en un clic la corrida <b>Diaria</b> (d&iacute;as recientes) y el <b>Barrido semanal</b> (repasa el mes completo).</p>
+        <figure class="cap" data-cap="s03-programacion">
+          <ul class="leg">
+            <li data-n="1">Pesta&ntilde;a <b>Programaci&oacute;n</b>.</li>
+            <li data-n="2">Plantillas Diaria y Barrido semanal.</li>
+            <li data-n="3">La diaria corre todos los d&iacute;as.</li>
+            <li data-n="4">Pr&oacute;xima ejecuci&oacute;n.</li>
+            <li data-n="5">El barrido corre cada semana.</li>
+            <li data-n="6"><b>Al terminar</b>: aviso por correo o WhatsApp con el resultado.</li>
+          </ul>
+        </figure></li>
+      <li><p><b>+ Crear tarea</b> abre el asistente: general, desencadenador (diario, semanal, mensual, una vez), acci&oacute;n (correr el flujo con sus variables), configuraci&oacute;n (reintentos, tiempo m&aacute;ximo) y resumen.</p>
+        <figure class="cap" data-cap="s03-wizard-1">
+          <ul class="leg">
+            <li data-n="1">Asistente <b>Crear tarea programada</b>.</li>
+            <li data-n="2">Pasos del asistente.</li>
+            <li data-n="3"><b>Siguiente</b>.</li>
+          </ul>
+        </figure></li>
+      <li><p>Desencadenador: frecuencia, hora de inicio y repetici&oacute;n.</p>
+        <figure class="cap" data-cap="s03-wizard-2">
+          <ul class="leg">
+            <li data-n="1"><b>Siguiente</b>.</li>
+          </ul>
+        </figure></li>
+      <li><p>Acci&oacute;n: ejecutar el flujo y fijar sus variables (por ejemplo los d&iacute;as hacia atr&aacute;s).</p>
+        <figure class="cap" data-cap="s03-wizard-3">
+          <ul class="leg">
+            <li data-n="1"><b>Siguiente</b>.</li>
+          </ul>
+        </figure></li>
+      <li><p>Configuraci&oacute;n: reintentos y tiempo m&aacute;ximo de la corrida.</p>
+        <figure class="cap" data-cap="s03-wizard-4">
+          <ul class="leg">
+            <li data-n="1"><b>Siguiente</b>.</li>
+          </ul>
+        </figure></li>
+      <li><p>Resumen con las pr&oacute;ximas ejecuciones; <b>Finalizar</b>.</p>
+        <figure class="cap" data-cap="s03-wizard-5">
+          <ul class="leg">
+            <li data-n="1"><b>Finalizar</b>.</li>
+          </ul>
+        </figure></li>
+    </ol>
+    <div class="note blue">En este manual las programaciones est&aacute;n deshabilitadas (entorno de pruebas con los motores apagados). En producci&oacute;n el motor de programaciones las dispara a su hora.</div>
+  </article>
+
+  <article class="cu" id="cu-04" data-equipo="configuracion">
+    <div class="cu-head"><span class="cu-id">CU-04</span><div><h3>Conectar el proveedor tecnol&oacute;gico (NEWTON)</h3>
+      <div class="cu-meta"><span class="pill gray">Administrador</span><span class="pill violet">Configuraci&oacute;n</span><span class="pill warn">PARCIAL</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> URL y token de NEWTON guardados como variables del dron (el token no se muestra) y el paso &laquo;Ingesta NEWTON&raquo; configurado.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h7/7">H7 &middot; paso 7</a></div>
+    <ol class="steps">
+      <li><p>La conexi&oacute;n con NEWTON vive en las variables del dron: <code>NEWTON_URL</code> y <code>NEWTON_TOKEN</code> (secreto). Ver el paso 2 del <a href="#cu-01">CU-01</a>.</p></li>
+      <li><p>En los pasos del flujo, <b>Ingesta NEWTON</b> lee el listado del proveedor tecnol&oacute;gico y lo cruza por CUFE con el documento del mes.</p>
+        <figure class="cap" data-cap="s04-paso-newton">
+          <ul class="leg">
+            <li data-n="1">Tipo de paso: Ingesta NEWTON.</li>
+            <li data-n="2">Direcci&oacute;n del servicio (variable).</li>
+            <li data-n="3">Token (variable secreta).</li>
+            <li data-n="4"><b>Marcar Plataforma</b>: la columna Plataforma se enciende en las facturas que tambi&eacute;n est&aacute;n en NEWTON.</li>
+            <li data-n="5"><b>Reflejar eventos RADIAN</b> que NEWTON ya tiene (solo marca S&iacute;).</li>
+            <li data-n="6"><b>Subir los XML/PDF</b> al almacenamiento por CUFE para verlos desde la parrilla.</li>
+          </ul>
+        </figure></li>
+    </ol>
+    <div class="note">Parcial (E1): NEWTON no tiene un bot&oacute;n propio para probar la conexi&oacute;n; se comprueba corriendo el paso. Pasa al equipo de desarrollo.</div>
+  </article>
+
+  <article class="cu" id="cu-05" data-equipo="configuracion">
+    <div class="cu-head"><span class="cu-id">CU-05</span><div><h3>Cargar las tablas del ERP al Contenedor de datos</h3>
+      <div class="cu-meta"><span class="pill gray">Administrador</span><span class="pill violet">Configuraci&oacute;n</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> la tabla del ERP (&oacute;rdenes de compra y referencias) queda disponible para las reglas de b&uacute;squeda.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h7/8">H7 &middot; paso 8</a></div>
+    <ol class="steps">
+      <li><p>Men&uacute; <b>Sistema &rarr; Contenedor de datos</b>. El contenedor <b>DIAN_CONCILIADOR</b> agrupa las tablas que usa la conciliaci&oacute;n.</p>
+        <figure class="cap" data-cap="s05-contenedores">
+          <ul class="leg">
+            <li data-n="1">Contenedor DIAN_CONCILIADOR.</li>
+            <li data-n="3"><b>+ Nuevo contenedor</b>.</li>
+          </ul>
+        </figure></li>
+      <li><p>Dentro, el modelo de tablas: columnas, tipos y relaciones. <b>+ Tabla</b> agrega una tabla nueva.</p>
+        <figure class="cap" data-cap="s05-modelo-er">
+          <ul class="leg">
+            <li data-n="1"><b>+ Tabla</b>.</li>
+            <li data-n="2">Tabla de referencias de compra del ERP.</li>
+            <li data-n="3">Columnas de la tabla.</li>
+          </ul>
+        </figure></li>
+      <li><p><b>Datos</b> de la tabla: se cargan desde Excel o por importaci&oacute;n programada desde el ERP.</p>
+        <figure class="cap" data-cap="s05-datos-tabla">
+          <ul class="leg">
+            <li data-n="1">Datos de COMPRA_REFERENCIAS.</li>
+            <li data-n="3">Total de registros cargados.</li>
+            <li data-n="4">Una factura con su orden de compra.</li>
+            <li data-n="5">La misma factura con otra orden: es la que provoca una &laquo;Inconsistencia!&raquo; (CU-20).</li>
+          </ul>
+        </figure></li>
+    </ol>
+    <div class="note">L&iacute;mite conocido (E2): la regla est&aacute;ndar &laquo;Cruce ERP&raquo; lee una tabla interna de ejemplo, no el Contenedor. Con un ERP real se usa una regla de <b>B&uacute;squeda</b> contra la tabla (CU-06), que es lo que muestra este manual. Pasa al equipo de desarrollo.</div>
+  </article>
+
+  <article class="cu" id="cu-06" data-equipo="configuracion">
+    <div class="cu-head"><span class="cu-id">CU-06</span><div><h3>Definir y ordenar las reglas de cruce</h3>
+      <div class="cu-meta"><span class="pill gray">Administrador</span><span class="pill violet">Configuraci&oacute;n</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> las reglas est&aacute;ndar y las propias quedan activas y en el orden en que deben correr.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h7/9">H7 &middot; paso 9</a></div>
+    <ol class="steps">
+      <li><p>En la parrilla, <span class="k">Configuraci&oacute;n</span> &rarr; pesta&ntilde;a <b>Reglas</b>. Las reglas corren de arriba hacia abajo; las flechas cambian el orden.</p>
+        <figure class="cap" data-cap="s12-reglas-lista">
+          <ul class="leg">
+            <li data-n="1"><b>+ B&uacute;squeda (VLOOKUP)</b>: busca la factura en una tabla del Contenedor.</li>
+            <li data-n="2"><b>+ Condici&oacute;n (SI)</b>: si se cumple, escribe valores.</li>
+            <li data-n="3"><b>+ Cruce est&aacute;ndar</b> (ERP + NEWTON).</li>
+          </ul>
+        </figure></li>
+      <li><p>Una regla de b&uacute;squeda: en qu&eacute; tabla buscar, con qu&eacute; columnas cruzar y qu&eacute; columna traer al campo de la factura. Si hay varias coincidencias escribe &laquo;Inconsistencia!&raquo;.</p>
+        <figure class="cap" data-cap="s13-regla-busqueda">
+          <ul class="leg">
+            <li data-n="1">Nombre de la regla.</li>
+            <li data-n="2">Contenedor y tabla.</li>
+            <li data-n="3">Buscar donde: columna de la tabla contra campo de la factura.</li>
+            <li data-n="4">Columna que devuelve.</li>
+            <li data-n="5">Campo de la factura donde escribe.</li>
+            <li data-n="6">Qu&eacute; renglones toca.</li>
+            <li data-n="7">Si no encuentra: conservar lo que haya.</li>
+            <li data-n="8">Si hay varias: marcar Inconsistencia!</li>
+            <li data-n="9">Interruptor de la regla.</li>
+            <li data-n="10">Acciones de la regla.</li>
+          </ul>
+        </figure></li>
+      <li><p>Una regla de condici&oacute;n: si se cumplen las condiciones (Y / O), asigna valores. As&iacute; funciona &laquo;Auto-aprobar&raquo;: si el valor cuadra con el ERP, marca la factura como aprobada.</p>
+        <figure class="cap" data-cap="s14-regla-condicion">
+          <ul class="leg">
+            <li data-n="1">Nombre de la regla.</li>
+            <li data-n="2">Y (todas) / O (alguna).</li>
+            <li data-n="3">Condiciones.</li>
+            <li data-n="4">Entonces: valores que escribe.</li>
+            <li data-n="5"><b>+ Asignaci&oacute;n</b>.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-07" data-equipo="configuracion">
+    <div class="cu-head"><span class="cu-id">CU-07</span><div><h3>Definir las salidas de tarea</h3>
+      <div class="cu-meta"><span class="pill gray">Administrador</span><span class="pill violet">Configuraci&oacute;n</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> cada salida (por ejemplo &laquo;Autorizaci&oacute;n de compra&raquo;) crea su tipo de tarea con flujo, formulario y acciones.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h7/12">H7 &middot; paso 12</a></div>
+    <ol class="steps">
+      <li><p><span class="k">Configuraci&oacute;n</span> &rarr; <b>Salidas de tarea</b>. Una salida es el camino que toma una factura que no cuadra: el concepto (tipo de tarea) trae el flujo y el formulario.</p>
+        <figure class="cap" data-cap="s07-salidas">
+          <ul class="leg">
+            <li data-n="1">Nombre de la salida.</li>
+            <li data-n="2">Concepto: tipo de tarea (COMPRAS &rarr; APROBAR COMPRAS).</li>
+            <li data-n="3">Flujo y formulario del concepto.</li>
+            <li data-n="4"><b>Ocultar secciones</b> del formulario para esta salida.</li>
+            <li data-n="5"><b>Direccionar compra</b>: datos del formulario que vuelven a la fila al aprobar.</li>
+            <li data-n="6">Campo del formulario (por ejemplo Orden de Compra).</li>
+            <li data-n="7">Columna de la parrilla donde se escribe.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-08" data-equipo="configuracion">
+    <div class="cu-head"><span class="cu-id">CU-08</span><div><h3>Definir reglas de IA por proveedor</h3>
+      <div class="cu-meta"><span class="pill gray">Administrador</span><span class="pill violet">Configuraci&oacute;n</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> las reglas quedan listas para &laquo;Analizar con IA&raquo;: a qui&eacute;n va cada factura y por qu&eacute; salida.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h5/1">H5 &middot; paso 1</a></div>
+    <ol class="steps">
+      <li><p><span class="k">Configuraci&oacute;n</span> &rarr; <b>Asistente de IA</b>. Se elige el agente y, por proveedor, una instrucci&oacute;n, el usuario y la salida. El asterisco aplica a cualquier proveedor que cumpla la instrucci&oacute;n.</p>
+        <figure class="cap" data-cap="s24-asistente-ia">
+          <ul class="leg">
+            <li data-n="1">Agente de IA que analiza.</li>
+            <li data-n="2">Proveedor de la regla.</li>
+            <li data-n="3">Instrucci&oacute;n en lenguaje natural.</li>
+            <li data-n="4">Usuario a quien se asigna.</li>
+            <li data-n="5">Salida de tarea.</li>
+            <li data-n="6"><b>Extraer un campo</b> del PDF.</li>
+            <li data-n="7"><b>+ Agregar regla de proveedor</b>.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-09" data-equipo="configuracion">
+    <div class="cu-head"><span class="cu-id">CU-09</span><div><h3>Configurar la integraci&oacute;n contable (opcional)</h3>
+      <div class="cu-meta"><span class="pill gray">Administrador</span><span class="pill violet">Configuraci&oacute;n</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> la integraci&oacute;n queda lista para simular el env&iacute;o de las facturas al sistema contable.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h7/14">H7 &middot; paso 14</a></div>
+    <ol class="steps">
+      <li><p><span class="k">Configuraci&oacute;n</span> &rarr; <b>Integraciones</b>. Se define el servicio del sistema contable, los par&aacute;metros que se mandan por factura y los documentos que se adjuntan.</p>
+        <figure class="cap" data-cap="s28-integracion">
+          <ul class="leg">
+            <li data-n="1">Nombre de la integraci&oacute;n.</li>
+            <li data-n="2">Activa.</li>
+            <li data-n="3">Direcci&oacute;n del servicio.</li>
+            <li data-n="4">Datos de conexi&oacute;n.</li>
+            <li data-n="5">Datos de conexi&oacute;n.</li>
+            <li data-n="6"><b>Par&aacute;metros de la API</b>: columna de la parrilla que va en cada par&aacute;metro.</li>
+            <li data-n="7"><b>Documentos a enviar</b> (PDF / XML).</li>
+            <li data-n="8"><b>Probar conexi&oacute;n</b>.</li>
+          </ul>
+        </figure></li>
+    </ol>
+    <div class="note blue">M&oacute;dulo opcional (MOD-009). En este manual la integraci&oacute;n solo se simula: no se env&iacute;a nada a ning&uacute;n sistema contable.</div>
+  </article>
+
+</section>
+
+<section class="block" id="seccion-b">
+  <h2>B. Descarga y lectura</h2>
+  <p class="lead">El robot trae las facturas de la DIAN y de NEWTON y las deja en el documento del mes.</p>
+
+  <article class="cu" id="cu-10" data-equipo="operacion">
+    <div class="cu-head"><span class="cu-id">CU-10</span><div><h3>Importar del bot y ver el historial de corridas del robot</h3>
+      <div class="cu-meta"><span class="pill gray">Cuentas por pagar</span><span class="pill blue">Operaci&oacute;n</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> el resumen de lo importado y la bit&aacute;cora por paso, con estado ok / aviso / error.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h1/2">H1 &middot; paso 2</a> <a href="simulador.html#h7/6">H7 &middot; paso 6</a></div>
+    <ol class="steps">
+      <li><p>En la parrilla, <span class="k">Importar del bot</span> trae al documento del mes lo que el robot dej&oacute; listo. El progreso se ve en vivo.</p>
+        <figure class="cap" data-cap="h1-02">
+          <ul class="leg">
+            <li data-n="1"><b>Importar del bot</b>.</li>
+            <li data-n="2">Por conciliar, todav&iacute;a vac&iacute;o.</li>
+          </ul>
+        </figure></li>
+      <li><p>Al terminar, el resumen dice cu&aacute;ntas facturas entraron.</p>
+        <figure class="cap" data-cap="h1-03">
+          <ul class="leg">
+            <li data-n="1">Resumen de la importaci&oacute;n.</li>
+            <li data-n="2">Por conciliar con las facturas nuevas.</li>
+            <li data-n="3">Primera factura importada.</li>
+          </ul>
+        </figure></li>
+      <li><p>Qu&eacute; flujos alimentan &laquo;Importar del bot&raquo; se define en <span class="k">Configuraci&oacute;n</span> &rarr; <b>Extracci&oacute;n de datos</b>.</p>
+        <figure class="cap" data-cap="s30-config-extraccion">
+          <ul class="leg">
+            <li data-n="1">Pesta&ntilde;a Extracci&oacute;n de datos.</li>
+            <li data-n="2">Flujo del robot de compras.</li>
+            <li data-n="3">Elegir otro flujo.</li>
+            <li data-n="4"><b>+ Agregar flujo</b>.</li>
+            <li data-n="5"><b>Guardar</b>.</li>
+          </ul>
+        </figure></li>
+      <li><p>En <b>Extracci&oacute;n de datos &rarr; Historial</b> queda cada corrida del robot con el detalle de cada paso.</p>
+        <figure class="cap" data-cap="s10-historial">
+          <ul class="leg">
+            <li data-n="1">Pesta&ntilde;a <b>Historial</b>.</li>
+            <li data-n="2">Corridas: fecha, disparo (manual o programado), resultado.</li>
+            <li data-n="3">Paso Ingesta NEWTON.</li>
+            <li data-n="4">Paso Procesar descargas DIAN.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-11" data-equipo="operacion">
+    <div class="cu-head"><span class="cu-id">CU-11</span><div><h3>Procesar las descargas: leer XML, archivar por CUFE e importar</h3>
+      <div class="cu-meta"><span class="pill gray">Robot</span><span class="pill blue">Operaci&oacute;n</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> las facturas nuevas quedan en el documento del mes, sin duplicar.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h1/3">H1 &middot; paso 3</a></div>
+    <ol class="steps">
+      <li><p>El paso <b>Procesar descargas DIAN</b> lee cada XML descargado, guarda el PDF y el XML por CUFE y, con la opci&oacute;n de autoimportar, crea los renglones en el documento del periodo. Una factura que ya existe (mismo CUFE) no se vuelve a crear.</p>
+        <figure class="cap" data-cap="s11-paso-procesar">
+          <ul class="leg">
+            <li data-n="1">Opci&oacute;n de autoimportar al periodo.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-12" data-equipo="operacion">
+    <div class="cu-head"><span class="cu-id">CU-12</span><div><h3>Ingesta NEWTON y filas &laquo;Solo NEWTON&raquo;</h3>
+      <div class="cu-meta"><span class="pill gray">Robot</span><span class="pill blue">Operaci&oacute;n</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> las facturas que NEWTON tiene y la DIAN a&uacute;n no entreg&oacute; aparecen como fila fantasma con el chip NEWTON; al llegar de la DIAN, la fila se promueve.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h4/2">H4 &middot; paso 2</a></div>
+    <ol class="steps">
+      <li><p>Con el filtro de presencia &laquo;Solo NEWTON&raquo; (CU-14) se ven las filas fantasma: tienen el chip NEWTON y no se pueden asignar.</p>
+        <figure class="cap" data-cap="h4-01">
+          <ul class="leg">
+            <li data-n="1">Chip <b>NEWTON</b>.</li>
+            <li data-n="2">Sin selector de usuario: una fila fantasma no genera tarea.</li>
+            <li data-n="3">Total del filtro.</li>
+          </ul>
+        </figure></li>
+      <li><p>Cuando la DIAN entrega la factura, <span class="k">Importar del bot</span> la promueve: deja de ser fantasma.</p>
+        <figure class="cap" data-cap="h4-03">
+          <ul class="leg">
+            <li data-n="1">Mensaje de la importaci&oacute;n.</li>
+            <li data-n="2"><b>Importar del bot</b>.</li>
+            <li data-n="3">El filtro Solo NEWTON ya no la muestra.</li>
+          </ul>
+        </figure></li>
+      <li><p>La misma factura, ahora normal, ya tiene selector de usuario.</p>
+        <figure class="cap" data-cap="h4-04">
+          <ul class="leg">
+            <li data-n="1">Proveedor.</li>
+            <li data-n="2">Selector de usuario disponible.</li>
+          </ul>
+        </figure></li>
+    </ol>
+    <div class="note blue">E6: el mensaje dice &laquo;Sin facturas nuevas del bot&raquo; aunque haya promovido una fila; falta avisar la promoci&oacute;n. Pasa al equipo de desarrollo.</div>
+  </article>
+
+</section>
+
+<section class="block" id="seccion-c">
+  <h2>C. Parrilla del periodo</h2>
+  <p class="lead">La pantalla de trabajo de cuentas por pagar: conteos, filtros, vistas, marcas y documentos.</p>
+
+  <article class="cu" id="cu-13" data-equipo="operacion">
+    <div class="cu-head"><span class="cu-id">CU-13</span><div><h3>Abrir el periodo y leer el conteo por estado</h3>
+      <div class="cu-meta"><span class="pill gray">Cuentas por pagar</span><span class="pill blue">Operaci&oacute;n</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> los contadores Por conciliar y Conciliados cuadran con la lista.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h1/1">H1 &middot; paso 1</a></div>
+    <ol class="steps">
+      <li><p>Cada mes tiene su documento (CCD). <span class="k">+ Nuevo documento</span> lo crea con mes y a&ntilde;o.</p>
+        <figure class="cap" data-cap="h1-01">
+          <ul class="leg">
+            <li data-n="1">Mes.</li>
+            <li data-n="2">A&ntilde;o.</li>
+            <li data-n="3"><b>Crear</b>.</li>
+          </ul>
+        </figure></li>
+      <li><p>Las pesta&ntilde;as cuentan las facturas por estado. Una factura queda <b>Conciliado</b> cuando tiene n&uacute;mero del sistema v&aacute;lido y est&aacute; aprobada.</p>
+        <figure class="cap" data-cap="h1-05">
+          <ul class="leg">
+            <li data-n="1">Mensaje de la &uacute;ltima acci&oacute;n.</li>
+            <li data-n="2">Por conciliar.</li>
+            <li data-n="3">Conciliados.</li>
+          </ul>
+        </figure></li>
+      <li><p>En Conciliados se ve el n&uacute;mero del sistema y la orden de compra de cada factura.</p>
+        <figure class="cap" data-cap="h1-06">
+          <ul class="leg">
+            <li data-n="1">Pesta&ntilde;a Conciliados.</li>
+            <li data-n="2">N. factura SISTEMA.</li>
+            <li data-n="3">Orden de compra.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-14" data-equipo="operacion">
+    <div class="cu-head"><span class="cu-id">CU-14</span><div><h3>Filtrar y guardar el filtro para la empresa</h3>
+      <div class="cu-meta"><span class="pill gray">Cuentas por pagar</span><span class="pill blue">Operaci&oacute;n</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> el filtro guardado queda disponible para todo el equipo.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h4/1">H4 &middot; paso 1</a></div>
+    <ol class="steps">
+      <li><p>Filtro r&aacute;pido por columna: se marca el valor y <b>Listo</b>.</p>
+        <figure class="cap" data-cap="s14-filtro-rapido">
+          <ul class="leg">
+            <li data-n="1">Filtro Nombre proveedor.</li>
+            <li data-n="2">Buscar valor.</li>
+            <li data-n="3">Valor marcado.</li>
+            <li data-n="4"><b>Listo</b>.</li>
+          </ul>
+        </figure></li>
+      <li><p><span class="k">Filtros</span> abre el constructor con condiciones Y / O y grupos. Se puede guardar con nombre.</p>
+        <figure class="cap" data-cap="s13-constructor-filtros">
+          <ul class="leg">
+            <li data-n="1">Y (todas) / O (alguna).</li>
+            <li data-n="2">Campo.</li>
+            <li data-n="3">Valor.</li>
+            <li data-n="4"><b>+ Condici&oacute;n</b>.</li>
+            <li data-n="5"><b>+ Grupo</b>.</li>
+            <li data-n="6">Nombre para guardarlo.</li>
+            <li data-n="7"><b>Aplicar y cerrar</b>.</li>
+          </ul>
+        </figure></li>
+      <li><p>En <span class="k">Guardados</span> aparecen los filtros del equipo.</p>
+        <figure class="cap" data-cap="s14-guardados">
+          <ul class="leg">
+            <li data-n="1"><b>Guardados</b>.</li>
+            <li data-n="2">Filtros del equipo.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-15" data-equipo="operacion">
+    <div class="cu-head"><span class="cu-id">CU-15</span><div><h3>Ordenar, agrupar, subtotales, columnas y exportar</h3>
+      <div class="cu-meta"><span class="pill gray">Gerencia</span><span class="pill blue">Operaci&oacute;n</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> la vista personal se recuerda y la exportaci&oacute;n sale con esa vista.</div>
+    <ol class="steps">
+      <li><p><span class="k">Agrupar</span> por una columna (por ejemplo el tipo de documento).</p>
+        <figure class="cap" data-cap="s15-agrupar">
+          <ul class="leg">
+            <li data-n="1"><b>Agrupar</b>.</li>
+            <li data-n="2">Columna de agrupaci&oacute;n.</li>
+          </ul>
+        </figure></li>
+      <li><p>Cada grupo muestra su cantidad y subtotales.</p>
+        <figure class="cap" data-cap="s15-agrupado">
+          <ul class="leg">
+            <li data-n="1">Encabezado del grupo.</li>
+            <li data-n="2">Agrupaci&oacute;n activa.</li>
+          </ul>
+        </figure></li>
+      <li><p><span class="k">Columnas</span> para mover u ocultar; <span class="k">Ordenar</span>; <span class="k">Exportar Excel</span> con la vista actual.</p>
+        <figure class="cap" data-cap="s15-columnas">
+          <ul class="leg">
+            <li data-n="1"><b>Columnas</b>.</li>
+            <li data-n="2">Lista: arrastrar para mover, ojo para ocultar.</li>
+            <li data-n="3"><b>Exportar Excel</b>.</li>
+            <li data-n="4"><b>Ordenar</b>.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-16" data-equipo="operacion">
+    <div class="cu-head"><span class="cu-id">CU-16</span><div><h3>Marcar una fila con color y observaci&oacute;n</h3>
+      <div class="cu-meta"><span class="pill gray">Cuentas por pagar</span><span class="pill blue">Operaci&oacute;n</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> el color se aplica a toda la fila y la observaci&oacute;n sale en el tooltip.</div>
+    <ol class="steps">
+      <li><p>Clic derecho sobre la fila &rarr; <b>Marcar fila</b>: color y observaci&oacute;n.</p>
+        <figure class="cap" data-cap="s16-marcar-fila">
+          <ul class="leg">
+            <li data-n="1">Colores.</li>
+            <li data-n="2">Quitar color.</li>
+            <li data-n="3">Observaci&oacute;n.</li>
+            <li data-n="4"><b>Guardar</b>.</li>
+          </ul>
+        </figure></li>
+      <li><p>La fila queda resaltada y la observaci&oacute;n aparece al pasar el cursor.</p>
+        <figure class="cap" data-cap="s16-fila-marcada">
+          <ul class="leg">
+            <li data-n="1">Fila marcada.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-17" data-equipo="operacion">
+    <div class="cu-head"><span class="cu-id">CU-17</span><div><h3>Ver el PDF de la factura</h3>
+      <div class="cu-meta"><span class="pill gray">Cuentas por pagar</span><span class="pill blue">Operaci&oacute;n</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> el visor muestra el documento de la factura.</div>
+    <ol class="steps">
+      <li><p>El clip de la fila abre los documentos de la factura (DIAN o NEWTON).</p>
+        <figure class="cap" data-cap="s17-clip">
+          <ul class="leg">
+            <li data-n="1">Clip de documentos.</li>
+            <li data-n="2">La factura.</li>
+          </ul>
+        </figure></li>
+      <li><p>Visor con miniaturas, abrir en otra pesta&ntilde;a y descargar.</p>
+        <figure class="cap" data-cap="s17-documentos">
+          <ul class="leg">
+            <li data-n="1">Documentos de la factura.</li>
+            <li data-n="2">Miniatura del documento.</li>
+            <li data-n="3"><b>Abrir</b>.</li>
+            <li data-n="4"><b>Descargar</b>.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+</section>
+
+<section class="block" id="seccion-d">
+  <h2>D. Cruce contra el ERP</h2>
+  <p class="lead">Las reglas buscan cada factura en las tablas del ERP y escriben el n&uacute;mero del sistema.</p>
+
+  <article class="cu" id="cu-18" data-equipo="operacion">
+    <div class="cu-head"><span class="cu-id">CU-18</span><div><h3>Simular las reglas</h3>
+      <div class="cu-meta"><span class="pill gray">Cuentas por pagar</span><span class="pill blue">Operaci&oacute;n</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> se ve cu&aacute;ntas facturas encuentra, aprueba y cambia, con el antes y el despu&eacute;s; nada se escribe hasta aplicar.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h1/4">H1 &middot; paso 4</a></div>
+    <ol class="steps">
+      <li><p><span class="k">Aplicar reglas</span> primero muestra la simulaci&oacute;n.</p>
+        <figure class="cap" data-cap="h1-04">
+          <ul class="leg">
+            <li data-n="1">Renglones con cambios.</li>
+            <li data-n="2">Aprobados.</li>
+            <li data-n="3">Antes / despu&eacute;s por factura.</li>
+            <li data-n="4"><b>Aplicar de verdad</b> (o Cerrar sin escribir nada).</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-19" data-equipo="operacion">
+    <div class="cu-head"><span class="cu-id">CU-19</span><div><h3>Aplicar las reglas</h3>
+      <div class="cu-meta"><span class="pill gray">Cuentas por pagar</span><span class="pill blue">Operaci&oacute;n</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> el n&uacute;mero del sistema queda escrito y las facturas que cuadran pasan a Conciliado.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h1/5">H1 &middot; paso 5</a></div>
+    <ol class="steps">
+      <li><p>Tras <b>Aplicar de verdad</b>, el mensaje resume los cambios y los contadores se mueven.</p>
+        <figure class="cap" data-cap="h1-05">
+          <ul class="leg">
+            <li data-n="1">Reglas aplicadas: renglones con cambios y aprobados.</li>
+            <li data-n="2">Por conciliar.</li>
+            <li data-n="3">Conciliados.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-20" data-equipo="operacion">
+    <div class="cu-head"><span class="cu-id">CU-20</span><div><h3>Varias coincidencias en el ERP</h3>
+      <div class="cu-meta"><span class="pill gray">Cuentas por pagar</span><span class="pill blue">Operaci&oacute;n</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> el n&uacute;mero del sistema queda como &laquo;Inconsistencia!&raquo; para revisi&oacute;n manual.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h3/1">H3 &middot; paso 1</a></div>
+    <ol class="steps">
+      <li><p>Si la factura aparece dos veces en el ERP (CU-05, paso 3), la regla no adivina: marca la inconsistencia.</p>
+        <figure class="cap" data-cap="h3-01">
+          <ul class="leg">
+            <li data-n="1">Proveedor.</li>
+            <li data-n="2">N. factura SISTEMA = Inconsistencia!</li>
+            <li data-n="3">Sigue en Por conciliar.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-21" data-equipo="operacion">
+    <div class="cu-head"><span class="cu-id">CU-21</span><div><h3>Correcci&oacute;n y aprobaci&oacute;n manual</h3>
+      <div class="cu-meta"><span class="pill gray">Cuentas por pagar</span><span class="pill blue">Operaci&oacute;n</span><span class="pill warn">PARCIAL</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> la persona elige la orden correcta y aprueba; la fila queda Conciliado.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h3/2">H3 &middot; paso 2</a></div>
+    <ol class="steps">
+      <li><p>En la celda del n&uacute;mero del sistema se escribe y se elige de la lista del Contenedor (CU-29).</p>
+        <figure class="cap" data-cap="h3-02">
+          <ul class="leg">
+            <li data-n="1">Celda editable con b&uacute;squeda.</li>
+            <li data-n="2">Orden correcta.</li>
+          </ul>
+        </figure></li>
+      <li><p>Queda el n&uacute;mero del sistema y la orden de compra.</p>
+        <figure class="cap" data-cap="h3-03">
+          <ul class="leg">
+            <li data-n="1">N. factura SISTEMA.</li>
+            <li data-n="2">Orden de compra.</li>
+          </ul>
+        </figure></li>
+      <li><p>Se marca <b>Aprobada</b>.</p>
+        <figure class="cap" data-cap="h3-04">
+          <ul class="leg">
+            <li data-n="1">Interruptor Aprobada.</li>
+            <li data-n="2">Columna Aprobada.</li>
+          </ul>
+        </figure></li>
+      <li><p>La factura pasa a Conciliados.</p>
+        <figure class="cap" data-cap="h3-05">
+          <ul class="leg">
+            <li data-n="1">Por conciliar baja.</li>
+            <li data-n="2">Conciliados sube.</li>
+          </ul>
+        </figure></li>
+      <li><p>Ojo: si se vuelven a aplicar las reglas, la simulaci&oacute;n muestra que la regla de b&uacute;squeda pisar&iacute;a el n&uacute;mero escrito a mano.</p>
+        <figure class="cap" data-cap="h3-06">
+          <ul class="leg">
+            <li data-n="1">Un rengl&oacute;n con cambios.</li>
+            <li data-n="2">La factura corregida volver&iacute;a a Inconsistencia!</li>
+          </ul>
+        </figure></li>
+    </ol>
+    <div class="note">Parcial (E3): la aprobaci&oacute;n manual no muestra candado y &laquo;Aplicar reglas&raquo; pisa el n&uacute;mero escrito a mano (solo la regla Auto-aprobar respeta la aprobaci&oacute;n manual). Mientras se corrige: revisar la simulaci&oacute;n antes de aplicar. Pasa al equipo de desarrollo.</div>
+  </article>
+
+</section>
+
+<section class="block" id="seccion-e">
+  <h2>E. Tareas y autorizaci&oacute;n</h2>
+  <p class="lead">Lo que no cuadra se convierte en una tarea con flujo y formulario; Compras la resuelve y el dato vuelve a la fila.</p>
+
+  <article class="cu" id="cu-22" data-equipo="operacion">
+    <div class="cu-head"><span class="cu-id">CU-22</span><div><h3>Asignar usuario y crear la tarea por salida</h3>
+      <div class="cu-meta"><span class="pill gray">Cuentas por pagar</span><span class="pill blue">Operaci&oacute;n</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> nace la tarea con su flujo, el formulario prellenado y el PDF; la fila muestra el n&uacute;mero de la tarea.</div>
+    <ol class="steps">
+      <li><p>En la columna Usuario se elige a qui&eacute;n va la factura y se crea la tarea.</p>
+        <figure class="cap" data-cap="s22-asignar-usuario">
+          <ul class="leg">
+            <li data-n="1">Usuario.</li>
+            <li data-n="2">Crear la tarea.</li>
+          </ul>
+        </figure></li>
+      <li><p>La tarea queda creada; la fila muestra su n&uacute;mero y el selector se bloquea.</p>
+        <figure class="cap" data-cap="s22-tarea-creada">
+          <ul class="leg">
+            <li data-n="1">Mensaje: tarea creada y asignada.</li>
+            <li data-n="2">N&uacute;mero de la tarea en la fila.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-23" data-equipo="operacion">
+    <div class="cu-head"><span class="cu-id">CU-23</span><div><h3>Una sola tarea por factura y fila fantasma sin tarea</h3>
+      <div class="cu-meta"><span class="pill gray">Cuentas por pagar</span><span class="pill blue">Operaci&oacute;n</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> no se duplica la tarea y una fila Solo NEWTON no genera tarea.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h4/4">H4 &middot; paso 4</a></div>
+    <ol class="steps">
+      <li><p>Con la tarea creada, el selector de usuario queda bloqueado: no hay segunda tarea para la misma factura (ver <a href="#cu-22">CU-22</a>, paso 2). Las filas fantasma no tienen selector (ver <a href="#cu-12">CU-12</a>, paso 1).</p></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-24" data-equipo="operacion">
+    <div class="cu-head"><span class="cu-id">CU-24</span><div><h3>La IA propone salida y usuario; la persona confirma</h3>
+      <div class="cu-meta"><span class="pill gray">Cuentas por pagar</span><span class="pill blue">Operaci&oacute;n</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> solo se crean las tareas que la persona marc&oacute;.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h5/2">H5 &middot; paso 2</a></div>
+    <ol class="steps">
+      <li><p><span class="k">Analizar con IA</span> aplica las reglas del CU-08 y propone, por factura, la salida y el usuario.</p>
+        <figure class="cap" data-cap="h5-01">
+          <ul class="leg">
+            <li data-n="1">Propuestas del asistente de IA.</li>
+            <li data-n="4">Resumen: cu&aacute;ntas tienen regla.</li>
+            <li data-n="5"><b>Aplicar selecci&oacute;n</b>: solo las marcadas.</li>
+          </ul>
+        </figure></li>
+      <li><p>Se crean las tareas confirmadas.</p>
+        <figure class="cap" data-cap="h5-02">
+          <ul class="leg">
+            <li data-n="1">Tareas creadas.</li>
+            <li data-n="2">Tarea creada en la propuesta.</li>
+          </ul>
+        </figure></li>
+      <li><p>La fila queda con el usuario y el n&uacute;mero de la tarea.</p>
+        <figure class="cap" data-cap="h5-03">
+          <ul class="leg">
+            <li data-n="1">Usuario y tarea.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-25" data-equipo="operacion">
+    <div class="cu-head"><span class="cu-id">CU-25</span><div><h3>Autorizar facturas sin orden de compra v&aacute;lida</h3>
+      <div class="cu-meta"><span class="pill gray">Compras</span><span class="pill blue">Operaci&oacute;n</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> la factura pasa a una tarea de autorizaci&oacute;n.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h2/1">H2 &middot; paso 1</a></div>
+    <ol class="steps">
+      <li><p>Men&uacute; <b>Compras &rarr; Autorizaci&oacute;n facturas compras DIAN</b>. Lista las facturas del periodo sin orden de compra v&aacute;lida. Por defecto muestra solo las propias; se filtra por fechas.</p>
+        <figure class="cap" data-cap="h2-01">
+          <ul class="leg">
+            <li data-n="1">Desde / hasta.</li>
+            <li data-n="2"><b>Aplicar filtro</b>.</li>
+            <li data-n="3">Facturas por autorizar.</li>
+            <li data-n="4"><b>Crear tarea</b>.</li>
+          </ul>
+        </figure></li>
+      <li><p>Al elegir una factura se ve su PDF al lado.</p>
+        <figure class="cap" data-cap="h2-02">
+          <ul class="leg">
+            <li data-n="1">Factura elegida.</li>
+            <li data-n="2">Visor del PDF.</li>
+            <li data-n="4"><b>Crear tarea</b>.</li>
+          </ul>
+        </figure></li>
+      <li><p>Crear tarea: salida, concepto y usuario.</p>
+        <figure class="cap" data-cap="h2-03">
+          <ul class="leg">
+            <li data-n="1">Asignar y crear tarea.</li>
+            <li data-n="2">Concepto APROBAR COMPRAS.</li>
+            <li data-n="3">Usuario.</li>
+            <li data-n="4"><b>Crear tarea</b>.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-26" data-equipo="operacion">
+    <div class="cu-head"><span class="cu-id">CU-26</span><div><h3>Resolver la tarea y direccionar la compra</h3>
+      <div class="cu-meta"><span class="pill gray">Compras</span><span class="pill blue">Operaci&oacute;n</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> la orden de compra, el n&uacute;mero del sistema y la aprobaci&oacute;n vuelven a la fila.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h2/4">H2 &middot; paso 4</a></div>
+    <ol class="steps">
+      <li><p>El formulario de la tarea viene prellenado con los datos de la factura. Compras escribe la orden de compra y la finalidad.</p>
+        <figure class="cap" data-cap="h2-05">
+          <ul class="leg">
+            <li data-n="1">Orden de compra.</li>
+            <li data-n="2">Finalidad del gasto.</li>
+            <li data-n="3">Observaciones.</li>
+          </ul>
+        </figure></li>
+      <li><p>Los botones del formulario operan el flujo.</p>
+        <figure class="cap" data-cap="h2-06">
+          <ul class="leg">
+            <li data-n="1">Aprobador del gasto.</li>
+            <li data-n="2"><b>Aprobar Compra</b>.</li>
+            <li data-n="3"><b>Redireccionar</b> a otra persona.</li>
+            <li data-n="4"><b>Rechazar</b> (CU-30).</li>
+          </ul>
+        </figure></li>
+      <li><p>El detalle de la tarea muestra el flujo PROCESO COMPRAS: Validaci&oacute;n factura &rarr; Autorizar compra.</p>
+        <figure class="cap" data-cap="h2-08">
+          <ul class="leg">
+            <li data-n="1">Tarea de la factura.</li>
+            <li data-n="2">Paso Validaci&oacute;n factura.</li>
+            <li data-n="3">Compuerta Autorizar compra.</li>
+            <li data-n="4">Bit&aacute;cora.</li>
+          </ul>
+        </figure></li>
+      <li><p>Si el flujo sigue en Validaci&oacute;n factura, se cierra ese paso desde el men&uacute; del nodo.</p>
+        <figure class="cap" data-cap="h2-09">
+          <ul class="leg">
+            <li data-n="1"><b>Cerrar actividad</b>.</li>
+            <li data-n="2">Otras acciones del paso.</li>
+          </ul>
+        </figure></li>
+      <li><p>Ya en la compuerta, <b>Aprobar Compra</b>.</p>
+        <figure class="cap" data-cap="h2-10">
+          <ul class="leg">
+            <li data-n="1"><b>Aprobar Compra</b>.</li>
+            <li data-n="3">Orden de compra del formulario.</li>
+          </ul>
+        </figure></li>
+      <li><p>El sistema direcciona los datos al conciliador y el flujo avanza.</p>
+        <figure class="cap" data-cap="h2-11">
+          <ul class="leg">
+            <li data-n="1">Datos direccionados y paso cerrado.</li>
+          </ul>
+        </figure></li>
+      <li><p>En la parrilla, la fila ya tiene la orden de compra.</p>
+        <figure class="cap" data-cap="h2-12">
+          <ul class="leg">
+            <li data-n="1">Filtro por proveedor.</li>
+            <li data-n="2">La factura.</li>
+            <li data-n="3">Orden de compra.</li>
+          </ul>
+        </figure></li>
+      <li><p>Y la aprobaci&oacute;n: tarea, qui&eacute;n y cu&aacute;ndo.</p>
+        <figure class="cap" data-cap="h2-13">
+          <ul class="leg">
+            <li data-n="1">Aprobado en tarea.</li>
+            <li data-n="2">Aprobado por.</li>
+            <li data-n="3">Fecha de aprobaci&oacute;n.</li>
+          </ul>
+        </figure></li>
+      <li><p>La tarea queda terminada.</p>
+        <figure class="cap" data-cap="h2-14">
+          <ul class="leg">
+            <li data-n="1">Estado de la tarea.</li>
+            <li data-n="2">Compuerta resuelta.</li>
+            <li data-n="3">Bit&aacute;cora: la ruta elegida.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+</section>
+
+<section class="block" id="seccion-f">
+  <h2>F. Cierre del periodo</h2>
+  <p class="lead">Eventos RADIAN e integraci&oacute;n contable, siempre simulados en este manual.</p>
+
+  <article class="cu" id="cu-27" data-equipo="operacion">
+    <div class="cu-head"><span class="cu-id">CU-27</span><div><h3>Simular eventos RADIAN</h3>
+      <div class="cu-meta"><span class="pill gray">Cuentas por pagar</span><span class="pill blue">Operaci&oacute;n</span><span class="pill warn">PARCIAL</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> los totales de eventos y facturas que se radicar&iacute;an, sin enviar nada.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h6/1">H6 &middot; paso 1</a></div>
+    <ol class="steps">
+      <li><p>En Conciliados, marque las facturas y pulse <span class="k">Simular eventos</span>.</p>
+        <figure class="cap" data-cap="h6-01">
+          <ul class="leg">
+            <li data-n="1">Facturas marcadas.</li>
+            <li data-n="2"><b>Simular eventos</b>.</li>
+            <li data-n="3">Conciliados.</li>
+          </ul>
+        </figure></li>
+      <li><p>La simulaci&oacute;n dice cu&aacute;ntos eventos faltan y en cu&aacute;ntas facturas. No se radic&oacute; nada.</p>
+        <figure class="cap" data-cap="h6-02">
+          <ul class="leg">
+            <li data-n="1">Resultado de la simulaci&oacute;n.</li>
+            <li data-n="2">Simular eventos.</li>
+            <li data-n="3"><b>Enviar a Newton</b>: NO pulsar en pruebas.</li>
+          </ul>
+        </figure></li>
+      <li><p><b>Enviar a Newton</b> pide una segunda confirmaci&oacute;n porque es un acto legal ante la DIAN.</p>
+        <figure class="cap" data-cap="h6-04">
+          <ul class="leg">
+            <li data-n="1">Radicar eventos en NEWTON.</li>
+            <li data-n="2">Enviar de verdad (irreversible).</li>
+            <li data-n="3"><b>Cancelar</b>.</li>
+          </ul>
+        </figure></li>
+    </ol>
+    <div class="note">Radicar eventos es irreversible. En este manual solo se simula.</div>
+    <div class="note">Parcial (E4): la simulaci&oacute;n da solo totales (sin detalle por factura y evento) y exige marcar filas. Pasa al equipo de desarrollo.</div>
+  </article>
+
+  <article class="cu" id="cu-28" data-equipo="operacion">
+    <div class="cu-head"><span class="cu-id">CU-28</span><div><h3>Simular la integraci&oacute;n contable</h3>
+      <div class="cu-meta"><span class="pill gray">Cuentas por pagar</span><span class="pill blue">Operaci&oacute;n</span><span class="pill warn">PARCIAL</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> el conteo de lo que se enviar&iacute;a al sistema contable, sin enviar.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h6/4">H6 &middot; paso 4</a></div>
+    <ol class="steps">
+      <li><p><span class="k">Ejecutar integraci&oacute;n</span> muestra cu&aacute;ntas facturas se enviar&iacute;an y pide confirmar.</p>
+        <figure class="cap" data-cap="h6-03">
+          <ul class="leg">
+            <li data-n="1">Facturas a enviar.</li>
+            <li data-n="2">Pendientes con datos completos.</li>
+            <li data-n="3">Enviar: NO pulsar en pruebas.</li>
+            <li data-n="4"><b>Cancelar</b>.</li>
+          </ul>
+        </figure></li>
+    </ol>
+    <div class="note">Parcial (E5): la simulaci&oacute;n da solo conteos, sin el resultado por rengl&oacute;n. Pasa al equipo de desarrollo.</div>
+  </article>
+
+</section>
+
+<section class="block" id="seccion-g">
+  <h2>G. Agregados al validar contra la versi&oacute;n actual</h2>
+  <p class="lead">Dos capacidades que no estaban en la ficha comercial.</p>
+
+  <article class="cu" id="cu-29" data-equipo="configuracion">
+    <div class="cu-head"><span class="cu-id">CU-29</span><div><h3>Columnas a medida (Campos)</h3>
+      <div class="cu-meta"><span class="pill gray">Administrador</span><span class="pill violet">Configuraci&oacute;n</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> columnas nuevas en la parrilla y el n&uacute;mero del sistema editable con una lista del Contenedor.</div>
+    <div class="cu-sim"><span>&#9654; Ver simulaci&oacute;n</span><a href="simulador.html#h7/13">H7 &middot; paso 13</a></div>
+    <ol class="steps">
+      <li><p><span class="k">Campos</span>: los campos del sistema (n&uacute;mero del sistema, orden de compra) y los propios de la empresa.</p>
+        <figure class="cap" data-cap="s29-campos">
+          <ul class="leg">
+            <li data-n="1">Campos del sistema.</li>
+            <li data-n="2">N. factura SISTEMA.</li>
+            <li data-n="3"><b>+ Campo</b>.</li>
+            <li data-n="4">Campo calculado.</li>
+            <li data-n="5">Campo de lista.</li>
+          </ul>
+        </figure></li>
+      <li><p>A un campo del sistema se le da una fuente de datos: as&iacute; la celda se edita buscando en la tabla del ERP.</p>
+        <figure class="cap" data-cap="s29-campo-sistema">
+          <ul class="leg">
+            <li data-n="1">Fuente: lista del Contenedor.</li>
+            <li data-n="2">Contenedor.</li>
+            <li data-n="3">Tabla.</li>
+            <li data-n="4">Columna que se escribe.</li>
+            <li data-n="5">No permitir reusar un valor ya usado.</li>
+            <li data-n="6"><b>Guardar</b>.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+  <article class="cu" id="cu-30" data-equipo="operacion">
+    <div class="cu-head"><span class="cu-id">CU-30</span><div><h3>Devolver una asignaci&oacute;n e historial</h3>
+      <div class="cu-meta"><span class="pill gray">Compras</span><span class="pill blue">Operaci&oacute;n</span><span class="pill ok">PASA</span></div></div></div>
+    <div class="cu-goal"><b>Resultado:</b> la factura vuelve a la parrilla sin asignar y el historial muestra Asignado y Devuelto.</div>
+    <ol class="steps">
+      <li><p>Si la factura no es de su &aacute;rea, en el formulario se deja vac&iacute;o el redireccionamiento y se pulsa <b>Rechazar</b>.</p>
+        <figure class="cap" data-cap="s30-rechazar">
+          <ul class="leg">
+            <li data-n="1">Redireccionamiento vac&iacute;o.</li>
+            <li data-n="2"><b>Rechazar</b>.</li>
+          </ul>
+        </figure></li>
+      <li><p>El sistema pregunta si se devuelve al conciliador.</p>
+        <figure class="cap" data-cap="s30-confirmar-devolucion">
+          <ul class="leg">
+            <li data-n="1">Pregunta de confirmaci&oacute;n.</li>
+            <li data-n="2"><b>Confirmar</b>.</li>
+          </ul>
+        </figure></li>
+      <li><p>Documento devuelto.</p>
+        <figure class="cap" data-cap="s30-devuelto">
+          <ul class="leg">
+            <li data-n="1">Mensaje de devoluci&oacute;n.</li>
+          </ul>
+        </figure></li>
+      <li><p>En la parrilla, el contador de la columna Asignaciones abre el historial.</p>
+        <figure class="cap" data-cap="s30-historial">
+          <ul class="leg">
+            <li data-n="1">Asignado.</li>
+            <li data-n="2">Devuelto.</li>
+          </ul>
+        </figure></li>
+    </ol>
+  </article>
+
+</section>
+
+<section class="block" id="indicadores">
+  <h2>Indicadores de conciliaci&oacute;n (requiere desarrollo)</h2>
+  <div class="note">La versi&oacute;n actual no tiene indicadores ni tablero propio de conciliaci&oacute;n (MOD-010). Mientras tanto, los totales salen de la parrilla con agrupaci&oacute;n, subtotales y exportaci&oacute;n (CU-15). Pasa al equipo de desarrollo (E7).</div>
+</section>
+
+<section class="block" id="matriz">
+  <h2>Matriz de resultados</h2>
+  <p class="lead">Los 30 casos se corrieron en la aplicaci&oacute;n (servidor local con la base de datos copia anonimizada, motores apagados). Detalle y brechas en <code>docs/conciliacion-dian/RESULTADOS-CASOS.md</code>.</p>
+  <table class="mx">
+    <thead><tr><th>CU</th><th>Caso</th><th>Perfil</th><th>Corrida 1</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#cu-01">01</a></td><td>Robot de descarga</td><td>Configuraci&oacute;n</td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-02">02</a></td><td>Buz&oacute;n del enlace DIAN</td><td>Configuraci&oacute;n</td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-03">03</a></td><td>Programaciones</td><td>Configuraci&oacute;n</td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-04">04</a></td><td>Conectar NEWTON</td><td>Configuraci&oacute;n</td><td><span class="pill warn">PARCIAL</span></td></tr>
+      <tr><td><a href="#cu-05">05</a></td><td>Tablas del ERP</td><td>Configuraci&oacute;n</td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-06">06</a></td><td>Reglas de cruce</td><td>Configuraci&oacute;n</td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-07">07</a></td><td>Salidas de tarea</td><td>Configuraci&oacute;n</td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-08">08</a></td><td>Reglas de IA</td><td>Configuraci&oacute;n</td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-09">09</a></td><td>Integraci&oacute;n contable</td><td>Configuraci&oacute;n</td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-10">10</a></td><td>Importar del bot e historial</td><td>Operaci&oacute;n</td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-11">11</a></td><td>Procesar descargas</td><td>Operaci&oacute;n</td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-12">12</a></td><td>Ingesta NEWTON</td><td>Operaci&oacute;n</td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-13">13</a></td><td>Abrir el periodo</td><td>Operaci&oacute;n</td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-14">14</a></td><td>Filtrar y guardar</td><td>Operaci&oacute;n</td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-15">15</a></td><td>Vistas y exportar</td><td>Operaci&oacute;n</td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-16">16</a></td><td>Marcar una fila</td><td>Operaci&oacute;n</td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-17">17</a></td><td>Ver el PDF</td><td>Operaci&oacute;n</td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-18">18</a></td><td>Simular reglas</td><td>Operaci&oacute;n</td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-19">19</a></td><td>Aplicar reglas</td><td>Operaci&oacute;n</td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-20">20</a></td><td>Varias coincidencias</td><td>Operaci&oacute;n</td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-21">21</a></td><td>Correcci&oacute;n manual</td><td>Operaci&oacute;n</td><td><span class="pill warn">PARCIAL</span></td></tr>
+      <tr><td><a href="#cu-22">22</a></td><td>Asignar y crear tarea</td><td>Operaci&oacute;n</td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-23">23</a></td><td>Una tarea por factura</td><td>Operaci&oacute;n</td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-24">24</a></td><td>La IA propone</td><td>Operaci&oacute;n</td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-25">25</a></td><td>Autorizar sin OC</td><td>Operaci&oacute;n</td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-26">26</a></td><td>Direccionar compra</td><td>Operaci&oacute;n</td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-27">27</a></td><td>Simular RADIAN</td><td>Operaci&oacute;n</td><td><span class="pill warn">PARCIAL</span></td></tr>
+      <tr><td><a href="#cu-28">28</a></td><td>Simular integraci&oacute;n</td><td>Operaci&oacute;n</td><td><span class="pill warn">PARCIAL</span></td></tr>
+      <tr><td><a href="#cu-29">29</a></td><td>Columnas a medida</td><td>Configuraci&oacute;n</td><td><span class="pill ok">PASA</span></td></tr>
+      <tr><td><a href="#cu-30">30</a></td><td>Devolver una asignaci&oacute;n</td><td>Operaci&oacute;n</td><td><span class="pill ok">PASA</span></td></tr>
+    </tbody>
+  </table>
+  <p class="foot" style="border:0;margin-top:10px;padding:0">Total: <b>26 PASA / 4 PARCIAL / 0 FALLA</b>. Brechas E1 a E7 en el equipo de desarrollo.</p>
+</section>
+
+<div class="foot">ECOREX &middot; Sistema de Tareas &middot; Conciliaci&oacute;n DIAN (PROC-CONCDIAN-001). Manual generado el 08 dic 2026 a partir de pantallas reales de la aplicaci&oacute;n con datos ficticios; nombres de personas, empresa y proveedores anonimizados.</div>
+</main>
+</div>
+<script src="capturas.js"></script>
+<script src="js/manual.js"></script>
+</body>
+</html>

@@ -1137,6 +1137,20 @@
   abierto; celular 375px sin montarse; enlace publico cerrado por defecto y abre bien. Build 0 errores.
 - Siguiente: desplegar v0.16.463 (OK del usuario dado al pedir la integracion).
 
+## 2026-12-08 - v0.16.459 - Manual de usuario y simulador de Conciliacion DIAN (rama docs/manual-conciliacion-dian)
+
+- Agentes: ECOREX (Claude Opus 5.5), por encargo del documentador de producto. Solo documentacion, sin codigo ni deploy.
+- Hecho: `docs/conciliacion-dian/` con CASOS-DE-USO.md (30 casos: los 28 de la ficha validados contra main,
+  6 reescritos, + CU-29 Campos y CU-30 devolver asignacion), RESULTADOS-CASOS.md y `manual/` (index.html con
+  77 capturas reales congeladas, simulador.html con 7 historias H1-H7, PDF ficticios, empaquetar.ps1).
+  Corrida en servidor local propio (5297) con BD copia anonimizada `ecorex_concdian`, motores apagados,
+  canales de salida neutralizados; RADIAN e integracion contable solo simulados.
+- Resultado: 26 PASA / 4 PARCIAL (CU-04, 21, 27, 28) / 0 FALLA.
+- Brechas E1-E7 (NEWTON sin prueba, Cruce ERP no lee el Contenedor, candado manual que las reglas pisan,
+  detalle de RADIAN, detalle de integracion, aviso de promocion NEWTON, indicadores MOD-010): el usuario las
+  pasa TODAS al dev principal.
+- Siguiente: corrida real del dron desde la copia local (aprobada; la colmena se apunta a local y se devuelve).
+
 ## 2026-12-08 - v0.16.462 - Estudio de contenido: publicar en TikTok - ADR-0229 (integrado al tronco, SIN desplegar)
 
 - Agentes: sesion marketing (pedido directo del usuario, mientras resuelve con Facebook la clave para el App

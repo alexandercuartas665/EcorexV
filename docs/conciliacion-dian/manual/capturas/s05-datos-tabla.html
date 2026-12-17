@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Captura s05-datos-tabla</title>
+<link rel="stylesheet" href="../css/ecorex-app.css">
+<style>html,body{overflow:hidden!important}a,button,input,select,textarea{cursor:default!important}</style>
+</head>
+<body><div class="ecorex-shell ws-tenant" b-tj0mtrh4ur=""><input type="checkbox" id="ecorex-nav-toggle" class="ecorex-nav-toggle" autocomplete="off" b-tj0mtrh4ur=""><nav class="ecorex-rail" aria-label="Navegacion rapida" b-tj0mtrh4ur=""><div class="ecorex-rail-top" b-tj0mtrh4ur=""></div>
+            <a href="#" title="Inicio" class="ecorex-rail-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" b-tj0mtrh4ur=""><path d="M3 10.5 12 3l9 7.5" b-tj0mtrh4ur=""></path><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" b-tj0mtrh4ur=""></path></svg></a>
+            <a href="#" title="Tareas" class="ecorex-rail-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" b-tj0mtrh4ur=""><path d="M9 6h12M9 12h12M9 18h12" b-tj0mtrh4ur=""></path><path d="m3 6 1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2" b-tj0mtrh4ur=""></path></svg></a>
+            <a href="#" title="Flujos" class="ecorex-rail-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" b-tj0mtrh4ur=""><rect x="2" y="3" width="6" height="6" rx="1.4" b-tj0mtrh4ur=""></rect><rect x="16" y="15" width="6" height="6" rx="1.4" b-tj0mtrh4ur=""></rect><path d="M5 9v3a4 4 0 0 0 4 4h7" b-tj0mtrh4ur=""></path></svg></a>
+            <a href="#" title="Formularios" class="ecorex-rail-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" b-tj0mtrh4ur=""><rect x="5" y="3" width="14" height="18" rx="2.5" b-tj0mtrh4ur=""></rect><path d="M9 8h6M9 12h6M9 16h3" b-tj0mtrh4ur=""></path></svg></a>
+            <div class="ecorex-rail-spacer" b-tj0mtrh4ur=""></div>
+            <a href="#" title="Calendario" class="ecorex-rail-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" b-tj0mtrh4ur=""><rect x="3" y="4" width="18" height="18" rx="2" b-tj0mtrh4ur=""></rect><path d="M16 2v4M8 2v4M3 10h18" b-tj0mtrh4ur=""></path></svg></a>
+            <a href="#" title="Notificaciones" class="ecorex-rail-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" b-tj0mtrh4ur=""><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" b-tj0mtrh4ur=""></path></svg></a>
+            <a href="#" title="Indicadores del sistema" class="ecorex-rail-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" b-tj0mtrh4ur=""><path d="M4 4v16h16" b-tj0mtrh4ur=""></path><rect x="7.5" y="11" width="3" height="6" rx="1" b-tj0mtrh4ur=""></rect><rect x="13.5" y="7" width="3" height="10" rx="1" b-tj0mtrh4ur=""></rect></svg></a>
+            <a href="#" title="Alertas del sistema" class="ecorex-rail-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" b-tj0mtrh4ur=""><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" b-tj0mtrh4ur=""></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" b-tj0mtrh4ur=""></path></svg></a>
+            <div class="ecorex-rail-avatar" title="JULIAN BERNAL" style="background:#C77FD0" b-tj0mtrh4ur="">JB</div></nav><aside class="ecorex-sidebar" b-tj0mtrh4ur=""><div class="ecorex-ws-head" b-vuepb280qr=""><div class="ecorex-ws-row" title="EMPRESA DEMO" b-vuepb280qr=""><div class="ecorex-tenant-tile" b-vuepb280qr="">E</div>
+            <div style="flex:1;min-width:0;" b-vuepb280qr=""><div class="ecorex-tenant-name" b-vuepb280qr="">EMPRESA DEMO</div>
+                <div class="ecorex-tenant-sub" b-vuepb280qr="">ECOREX Sistema de Tareas</div></div>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" b-vuepb280qr=""><path d="m7 15 5 5 5-5" b-vuepb280qr=""></path><path d="m7 9 5-5 5 5" b-vuepb280qr=""></path></svg></div></div><div class="ecorex-search" title="Busqueda global (proximamente)" b-vuepb280qr=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" b-vuepb280qr=""><circle cx="11" cy="11" r="8" b-vuepb280qr=""></circle><path d="m21 21-4.3-4.3" b-vuepb280qr=""></path></svg>
+    <input type="search" placeholder="Buscar" disabled="" b-vuepb280qr="" value="">
+    <span class="kbd" b-vuepb280qr="">Ctrl K</span></div><nav class="ecorex-nav" b-vuepb280qr=""><div class="ecorex-nav-label" b-vuepb280qr="">Modulos</div><details class="ecorex-acc ts" data-acc="019fcf40-3cfc-7d91-a1d8-ffeb2d3a429e" b-vuepb280qr=""><summary b-vuepb280qr=""><span class="ecorex-acc-ico" b-vuepb280qr=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2Z"></path></svg></span>
+                    <span class="ecorex-acc-name" b-vuepb280qr="">Mi Oficina</span><span title="Este grupo despliega los procesos (actividades tipo proceso)" style="margin-left:6px;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:1px 6px;border-radius:999px;background:rgba(124,92,255,.16);color:#7c5cff;" b-vuepb280qr="">procesos</span><span class="ecorex-acc-count" b-vuepb280qr="">0</span>
+                    <svg class="ecorex-acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" b-vuepb280qr=""><path d="m6 9 6 6 6-6" b-vuepb280qr=""></path></svg></summary>
+                <div class="ecorex-acc-body" b-vuepb280qr=""><details class="ecorex-acc-sub" data-acc="grp-procesos" b-vuepb280qr=""><summary b-vuepb280qr=""><span class="ecorex-acc-name" b-vuepb280qr="">Procesos</span>
+                                <span class="ecorex-acc-count" b-vuepb280qr="">1</span>
+                                <svg class="ecorex-acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" b-vuepb280qr=""><path d="m6 9 6 6 6-6" b-vuepb280qr=""></path></svg></summary>
+                            <div class="ecorex-acc-sub-body" b-vuepb280qr=""><details class="ecorex-acc-sub" data-acc="proc-01a1550d" b-vuepb280qr=""><summary b-vuepb280qr=""><span class="ecorex-acc-name" b-vuepb280qr="">COMPRAS</span>
+                                            <span class="ecorex-acc-count" b-vuepb280qr="">1</span>
+                                            <svg class="ecorex-acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" b-vuepb280qr=""><path d="m6 9 6 6 6-6" b-vuepb280qr=""></path></svg></summary>
+                                        <div class="ecorex-acc-sub-body" b-vuepb280qr=""><a href="#" class="ecorex-acc-item"><span class="lbl" b-vuepb280qr="">APROBAR COMPRAS</span><span class="code" title="Actividad tipo proceso" b-vuepb280qr="">proc</span></a></div></details></div></details></div></details><details class="ecorex-acc ts" data-acc="reportes-grp" b-vuepb280qr=""><summary b-vuepb280qr=""><span class="ecorex-acc-ico" b-vuepb280qr=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><rect x="7" y="12" width="3" height="6" rx="1"></rect><rect x="12" y="8" width="3" height="10" rx="1"></rect><rect x="17" y="5" width="3" height="13" rx="1"></rect></svg></span>
+                    <span class="ecorex-acc-name" b-vuepb280qr="">Reportes</span><span class="ecorex-acc-count" b-vuepb280qr="">5</span>
+                    <svg class="ecorex-acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" b-vuepb280qr=""><path d="m6 9 6 6 6-6" b-vuepb280qr=""></path></svg></summary>
+                <div class="ecorex-acc-body" b-vuepb280qr=""><a href="#" class="ecorex-acc-item"><span class="lbl" b-vuepb280qr="">Galeria de reportes</span></a><a href="#" class="ecorex-acc-item"><span class="lbl" b-vuepb280qr="">Reportes con IA</span></a><a href="#" class="ecorex-acc-item"><span class="lbl" b-vuepb280qr="">Editor de reportes</span></a><a href="#" class="ecorex-acc-item"><span class="lbl" b-vuepb280qr="">Administrador de reportes</span></a><a href="#" class="ecorex-acc-item"><span class="lbl" b-vuepb280qr="">Libros de indicadores</span></a></div></details><details class="ecorex-acc ts" data-acc="compras" b-vuepb280qr=""><summary b-vuepb280qr=""><span class="ecorex-acc-ico" b-vuepb280qr=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Z"></path><path d="m3 7 9 5 9-5M12 12v10"></path></svg></span>
+                    <span class="ecorex-acc-name" b-vuepb280qr="">Compras</span><span class="ecorex-acc-count" b-vuepb280qr="">4</span>
+                    <svg class="ecorex-acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" b-vuepb280qr=""><path d="m6 9 6 6 6-6" b-vuepb280qr=""></path></svg></summary>
+                <div class="ecorex-acc-body" b-vuepb280qr=""><a href="#" class="ecorex-acc-item"><span class="lbl" b-vuepb280qr="">Requerimientos de Compra</span></a><a href="#" class="ecorex-acc-item"><span class="lbl" b-vuepb280qr="">Configuracion de Requerimientos</span></a><a href="#" class="ecorex-acc-item"><span class="lbl" b-vuepb280qr="">Autorizacion facturas compras DIAN</span></a><a href="#" class="ecorex-acc-item"><span class="lbl" b-vuepb280qr="">Extraccion de datos</span></a></div></details><details class="ecorex-acc ts" data-acc="analizador-grp" b-vuepb280qr=""><summary b-vuepb280qr=""><span class="ecorex-acc-ico" b-vuepb280qr=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"></rect></svg>
+</span>
+                    <span class="ecorex-acc-name" b-vuepb280qr="">Analizador</span><span class="ecorex-acc-count" b-vuepb280qr="">1</span>
+                    <svg class="ecorex-acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" b-vuepb280qr=""><path d="m6 9 6 6 6-6" b-vuepb280qr=""></path></svg></summary>
+                <div class="ecorex-acc-body" b-vuepb280qr=""><a href="#" class="ecorex-acc-item"><span class="lbl" b-vuepb280qr="">Analizador de documentos</span></a></div></details><details class="ecorex-acc ts" data-acc="mantenimientos-sec" b-vuepb280qr=""><summary b-vuepb280qr=""><span class="ecorex-acc-ico" b-vuepb280qr=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg></span>
+                    <span class="ecorex-acc-name" b-vuepb280qr="">Mantenimientos</span><span class="ecorex-acc-count" b-vuepb280qr="">2</span>
+                    <svg class="ecorex-acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" b-vuepb280qr=""><path d="m6 9 6 6 6-6" b-vuepb280qr=""></path></svg></summary>
+                <div class="ecorex-acc-body" b-vuepb280qr=""><a href="#" class="ecorex-acc-item"><span class="lbl" b-vuepb280qr="">Equipos</span></a><a href="#" class="ecorex-acc-item"><span class="lbl" b-vuepb280qr="">Configuracion de mantenimientos</span></a></div></details></nav>
+
+<div class="ecorex-user" b-vuepb280qr=""><div class="ecorex-avatar" style="background:#C77FD0" b-vuepb280qr="">JB</div>
+    <div style="min-width:0;" b-vuepb280qr=""><div class="nm" b-vuepb280qr="">JULIAN BERNAL</div>
+        <div class="rl" b-vuepb280qr="">Owner</div></div>
+    <button type="button" class="ecorex-theme-btn" title="Cambiar modo claro/oscuro" b-vuepb280qr=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" b-vuepb280qr=""><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" b-vuepb280qr=""></path></svg></button></div></aside>
+
+    
+    <label for="ecorex-nav-toggle" class="ecorex-nav-overlay" aria-hidden="true" b-tj0mtrh4ur=""></label>
+
+    <div class="ecorex-main" b-tj0mtrh4ur=""><div class="ecorex-topbar" b-tj0mtrh4ur=""><label for="ecorex-nav-toggle" class="ecorex-hamburger" aria-label="Abrir menu" b-tj0mtrh4ur=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" b-tj0mtrh4ur=""><path d="M3 6h18" b-tj0mtrh4ur=""></path><path d="M3 12h18" b-tj0mtrh4ur=""></path><path d="M3 18h18" b-tj0mtrh4ur=""></path></svg></label>
+            <span class="ecorex-topbar-brand" b-tj0mtrh4ur="">ECOREX<span b-tj0mtrh4ur="">.tareas</span></span>
+            <span style="font-size:11px;opacity:.5;align-self:center;margin-left:6px;letter-spacing:.2px;" title="Version del sistema" b-tj0mtrh4ur="">v0.16.459</span>
+
+            <button type="button" class="ecorex-collapse" title="Mostrar u ocultar el menu" b-tj0mtrh4ur=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" b-tj0mtrh4ur=""><rect x="3" y="4" width="18" height="16" rx="2" b-tj0mtrh4ur=""></rect><path d="M9 4v16" b-tj0mtrh4ur=""></path></svg></button><nav class="ecorex-topbar-crumb" aria-label="Ubicacion" b-tj0mtrh4ur=""><span b-tj0mtrh4ur="">Equipos</span>
+                            <span class="sep" b-tj0mtrh4ur="">/</span>
+                            <span b-tj0mtrh4ur="">EMPRESA DEMO</span>
+                            <span class="sep" b-tj0mtrh4ur="">/</span>
+                            <span class="cur" b-tj0mtrh4ur="">Contenedor-datos</span></nav>
+                        <span style="flex:1;" b-tj0mtrh4ur=""></span><button type="button" class="ecorex-share" title="Proximamente" disabled="" b-tj0mtrh4ur=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" b-tj0mtrh4ur=""><circle cx="18" cy="5" r="3" b-tj0mtrh4ur=""></circle><circle cx="6" cy="12" r="3" b-tj0mtrh4ur=""></circle><circle cx="18" cy="19" r="3" b-tj0mtrh4ur=""></circle><path d="m8.6 13.5 6.8 4M15.4 6.5 8.6 10.5" b-tj0mtrh4ur=""></path></svg>
+                            Compartir
+                        </button>
+                        <a href="#" title="Notificaciones" class="ecorex-bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" b-tj0mtrh4ur=""><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" b-tj0mtrh4ur=""></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" b-tj0mtrh4ur=""></path></svg><span class="count" aria-label="10 notificaciones sin leer" b-tj0mtrh4ur="">10</span></a><a href="#" class="btn btn-sm btn-outline-secondary" title="Conectar Claude, Gemini u otra IA a tus tableros (MCP)" b-tj0mtrh4ur="">Conectar IA</a><form method="post" class="m-0" b-tj0mtrh4ur=""><button type="submit" class="btn btn-sm btn-outline-secondary" b-tj0mtrh4ur="">Salir</button></form></div>
+
+        <div class="ecorex-content" b-tj0mtrh4ur="">
+
+<nav class="ecorex-breadcrumb" aria-label="Ruta de navegacion"><a href="#">Workspace</a>
+    <span class="sep">/</span>
+    <span>Sistema</span>
+    <span class="sep">/</span>
+    <span class="cur">Contenedor de datos</span></nav>
+
+<div class="module-head"><div><div class="module-eyebrow"><div class="module-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14a9 3 0 0 0 18 0V5"></path><path d="M3 12a9 3 0 0 0 18 0"></path></svg></div>
+            <span>Sistema &#xb7; Datos personalizados</span></div>
+        <h1 class="page-title" style="margin-top:12px;">Contenedor de datos</h1>
+        <p class="page-sub" style="margin-bottom:0;">Un contenedor agrupa varias tablas relacionadas (modelo ER) y define como se alimentan: Excel, API REST o base de datos.</p></div>
+    <div style="display:flex;gap:8px;align-items:center;"><label class="btn btn-outline-secondary" style="margin:0;cursor:pointer;" title="Importar la definicion de un contenedor desde un archivo JSON (estructura, conectores y programacion; sin datos ni credenciales)">
+                Importar contenedor
+                <input accept=".json" style="display:none;" type="file" _bl_dc6e92b9-d5c5-40f8-b207-95dd3cc006f8=""></label>
+            <button class="btn btn-primary">+ Nuevo contenedor</button></div></div><div class="dc-grid"><div class="dc-card"><div class="dc-card-head"><div class="dc-card-name">DIAN_CONCILIADOR</div>
+                    <span class="dc-badge">6 tablas</span></div>
+                <div class="dc-card-desc">Contenedor de datos para el proceso de conciliaci&#xf3;n de as compras</div>
+                <div class="dc-card-meta">6 tablas &#xb7; 0 relaciones &#xb7; act. 2026-10-27</div>
+                <div class="dc-card-actions"><button class="btn btn-sm btn-primary">Abrir</button>
+                    <button class="btn btn-sm btn-outline-secondary" title="Exportar la definicion a JSON (estructura, conectores y programacion; sin datos ni credenciales)">Exportar</button><button class="btn btn-sm btn-outline-danger">Eliminar</button></div></div><div class="dc-card"><div class="dc-card-head"><div class="dc-card-name">Drones Portal</div>
+                    <span class="dc-badge">2 tablas</span></div>
+                <div class="dc-card-desc">Cotizaciones consumidas por el dron de portal de clientes</div>
+                <div class="dc-card-meta">2 tablas &#xb7; 0 relaciones &#xb7; act. 2026-10-06</div>
+                <div class="dc-card-actions"><button class="btn btn-sm btn-primary">Abrir</button>
+                    <button class="btn btn-sm btn-outline-secondary" title="Exportar la definicion a JSON (estructura, conectores y programacion; sin datos ni credenciales)">Exportar</button><button class="btn btn-sm btn-outline-danger">Eliminar</button></div></div><div class="dc-card"><div class="dc-card-head"><div class="dc-card-name">GESTION COMERCIAL</div>
+                    <span class="dc-badge">10 tablas</span></div>
+                <div class="dc-card-desc">Tablas maestras de gestion comercial (ciclo de vida, origen, calificacion, canales, sector, etc.). Cargado de MAESTRO ECOREX V2.xlsx.</div>
+                <div class="dc-card-meta">10 tablas &#xb7; 1 relaciones &#xb7; act. 2026-07-23</div>
+                <div class="dc-card-actions"><button class="btn btn-sm btn-primary">Abrir</button>
+                    <button class="btn btn-sm btn-outline-secondary" title="Exportar la definicion a JSON (estructura, conectores y programacion; sin datos ni credenciales)">Exportar</button><button class="btn btn-sm btn-outline-danger">Eliminar</button></div></div><div class="dc-card"><div class="dc-card-head"><div class="dc-card-name">Maestro Fiscal DIAN</div>
+                    <span class="dc-badge">3 tablas</span></div>
+                <div class="dc-card-desc">Tablas fiscales DIAN (tipo contribuyente, tipo documento, responsabilidades)</div>
+                <div class="dc-card-meta">3 tablas &#xb7; 0 relaciones &#xb7; act. 2026-08-11</div>
+                <div class="dc-card-actions"><button class="btn btn-sm btn-primary">Abrir</button>
+                    <button class="btn btn-sm btn-outline-secondary" title="Exportar la definicion a JSON (estructura, conectores y programacion; sin datos ni credenciales)">Exportar</button><button class="btn btn-sm btn-outline-danger">Eliminar</button></div></div><div class="dc-card"><div class="dc-card-head"><div class="dc-card-name">PROVEEDORES_KPI</div>
+                    <span class="dc-badge">0 tablas</span></div>
+                <div class="dc-card-desc">Para CONCILIAR para indicadores y otros</div>
+                <div class="dc-card-meta">0 tablas &#xb7; 0 relaciones &#xb7; act. 2026-10-21</div>
+                <div class="dc-card-actions"><button class="btn btn-sm btn-primary">Abrir</button>
+                    <button class="btn btn-sm btn-outline-secondary" title="Exportar la definicion a JSON (estructura, conectores y programacion; sin datos ni credenciales)">Exportar</button><button class="btn btn-sm btn-outline-danger">Eliminar</button></div></div></div><div class="modal-overlay"><div class="modal-dialog dc-model-dialog"><div class="modal-head"><h3>DIAN_CONCILIADOR</h3>
+                <button class="modal-close">&#xd7;</button></div>
+            <div class="modal-body dc-model-body"><div class="dc-model-headform"><div class="field" style="flex:1;min-width:220px;"><label class="form-label">Nombre del contenedor</label>
+                        <input class="form-control" maxlength="120" placeholder="Ej. Facturacion" value="DIAN_CONCILIADOR"></div>
+                    <div class="field" style="flex:2;min-width:260px;"><label class="form-label">Descripcion (opcional)</label>
+                        <input class="form-control" maxlength="400" placeholder="Para que sirve este contenedor..." value="Contenedor de datos para el proceso de conciliaci&#xf3;n de as compras"></div>
+                    <div style="display:flex;align-items:flex-end;"><button class="btn btn-primary">Guardar</button></div></div><div class="dc-model-grid"><div class="dc-model-left"><div class="dc-left-head"><div class="dc-cfg-title" style="margin:0;border:0;padding:0;">Modelo ER (6 tablas)</div>
+                                <div style="display:flex;gap:6px;align-items:center;"><div class="dc-zoombar"><button class="dc-zoom-btn" title="Alejar">&#x2212;</button>
+                                        <button class="dc-zoom-lvl" title="Restablecer a 100%">100%</button>
+                                        <button class="dc-zoom-btn" title="Acercar">+</button>
+                                        <button class="dc-zoom-btn" title="Ajustar todas las tablas a la vista">&#x25a1;</button></div><button class="btn btn-sm btn-primary">+ Tabla</button>
+                                        <button class="btn btn-sm btn-outline-primary" title="Crear una tabla derivada (agrupada) a partir de una tabla de este u otro contenedor">+ Derivada</button></div></div>
+                            <div class="dc-canvas"><div class="dc-canvas-content" style="transform:scale(1);transform-origin:0 0;"><svg class="dc-canvas-svg" width="3000" height="2000" xmlns="http://www.w3.org/2000/svg"></svg><div class="dc-table-node " data-table-id="01a17de4-5c89-7eb4-8fa7-a8b9a99c3cf8" style="left:39px; top:226px;"><div class="dc-node-head"><span class="dc-node-title" title="CENTROS">CENTROS</span>
+                                                <span class="dc-node-tools"><button class="dc-node-btn" title="Ver datos / importar Excel">&#x25a4;</button><button class="dc-node-btn dc-node-btn-derive" title="Derivar tabla: crear una tabla agrupada a partir de esta">&#x2211;</button><button class="dc-node-btn " title="Publicar esta tabla en el menu">&#x2691;</button>
+                                                        <button class="dc-node-btn" title="Editar tabla">&#x270e;</button><button class="dc-node-btn dc-node-btn-del" title="Eliminar tabla">&#xd7;</button></span></div><div class="dc-node-fields"><div class="dc-node-field"><span class="dc-field-name">CODIGO</span>
+                                                            <span class="dc-field-type">texto</span></div><div class="dc-node-field"><span class="dc-field-name">NOMBRE</span>
+                                                            <span class="dc-field-type">texto</span></div></div></div><div class="dc-table-node " data-table-id="01a17de4-5c8a-784e-b124-4d208ac5e39b" style="left:35.4px; top:336.4px;"><div class="dc-node-head"><span class="dc-node-title" title="CLASE">CLASE</span>
+                                                <span class="dc-node-tools"><button class="dc-node-btn" title="Ver datos / importar Excel">&#x25a4;</button><button class="dc-node-btn dc-node-btn-derive" title="Derivar tabla: crear una tabla agrupada a partir de esta">&#x2211;</button><button class="dc-node-btn " title="Publicar esta tabla en el menu">&#x2691;</button>
+                                                        <button class="dc-node-btn" title="Editar tabla">&#x270e;</button><button class="dc-node-btn dc-node-btn-del" title="Eliminar tabla">&#xd7;</button></span></div><div class="dc-node-fields"><div class="dc-node-field"><span class="dc-field-name">CODIGO</span>
+                                                            <span class="dc-field-type">texto</span></div><div class="dc-node-field"><span class="dc-field-name">NOMBRE</span>
+                                                            <span class="dc-field-type">texto</span></div></div></div><div class="dc-table-node " data-table-id="01a17de4-5c11-7e47-bd30-850c9ee6c0d0" style="left:40px; top:40px;"><div class="dc-node-head"><span class="dc-node-title" title="COMPRA_REFERENCIAS">COMPRA_REFERENCIAS</span>
+                                                <span class="dc-node-tools"><button class="dc-node-btn" title="Ver datos / importar Excel">&#x25a4;</button><button class="dc-node-btn dc-node-btn-derive" title="Derivar tabla: crear una tabla agrupada a partir de esta">&#x2211;</button><button class="dc-node-btn " title="Publicar esta tabla en el menu">&#x2691;</button>
+                                                        <button class="dc-node-btn" title="Editar tabla">&#x270e;</button><button class="dc-node-btn dc-node-btn-del" title="Eliminar tabla">&#xd7;</button></span></div><div class="dc-node-fields"><div class="dc-node-field"><span class="dc-field-name">ORIGEN</span>
+                                                            <span class="dc-field-type">texto</span></div><div class="dc-node-field"><span class="dc-field-name">DOC_PEDIDO</span>
+                                                            <span class="dc-field-type">texto</span></div><div class="dc-node-field"><span class="dc-field-name">REF1</span>
+                                                            <span class="dc-field-type">texto</span></div><div class="dc-node-field"><span class="dc-field-name">TIPO</span>
+                                                            <span class="dc-field-type">texto</span></div></div></div><div class="dc-table-node " data-table-id="01a1a212-1bb0-7511-b5ff-46fd36a032c4" style="left:518px; top:33px;"><div class="dc-node-head"><span class="dc-node-title" title="ORDENES_COMPRA">ORDENES_COMPRA</span>
+                                                <span class="dc-node-tools"><button class="dc-node-btn" title="Ver datos / importar Excel">&#x25a4;</button><button class="dc-node-btn dc-node-btn-derive" title="Derivar tabla: crear una tabla agrupada a partir de esta">&#x2211;</button><button class="dc-node-btn " title="Publicar esta tabla en el menu">&#x2691;</button>
+                                                        <button class="dc-node-btn" title="Editar tabla">&#x270e;</button><button class="dc-node-btn dc-node-btn-del" title="Eliminar tabla">&#xd7;</button></span></div><div class="dc-node-fields"><div class="dc-node-field"><span class="dc-field-name">PROVEEDOR</span>
+                                                            <span class="dc-field-type">texto</span></div><div class="dc-node-field"><span class="dc-field-name">DOCUMENTO</span>
+                                                            <span class="dc-field-type">texto</span></div><div class="dc-node-field"><span class="dc-field-name">TIPO</span>
+                                                            <span class="dc-field-type">texto</span></div></div></div><div class="dc-table-node " data-table-id="01a17de4-5c88-7063-b7a8-ef82d565f9c8" style="left:300px; top:40px;"><div class="dc-node-head"><span class="dc-node-title" title="PROVEEDORES">PROVEEDORES</span>
+                                                <span class="dc-node-tools"><button class="dc-node-btn" title="Ver datos / importar Excel">&#x25a4;</button><button class="dc-node-btn dc-node-btn-derive" title="Derivar tabla: crear una tabla agrupada a partir de esta">&#x2211;</button><button class="dc-node-btn " title="Publicar esta tabla en el menu">&#x2691;</button>
+                                                        <button class="dc-node-btn" title="Editar tabla">&#x270e;</button><button class="dc-node-btn dc-node-btn-del" title="Eliminar tabla">&#xd7;</button></span></div><div class="dc-node-fields"><div class="dc-node-field"><span class="dc-field-name">IDENTIFICACION</span>
+                                                            <span class="dc-field-type">texto</span></div><div class="dc-node-field"><span class="dc-field-name">NOMBRE_PROVEEDOR</span>
+                                                            <span class="dc-field-type">texto</span></div><div class="dc-node-field"><span class="dc-field-name">RUT</span>
+                                                            <span class="dc-field-type">texto</span></div><div class="dc-node-field"><span class="dc-field-name">CAMARA_COMERCIO</span>
+                                                            <span class="dc-field-type">texto</span></div><div class="dc-node-field"><span class="dc-field-name">CERTIFICACION_BANCARIA</span>
+                                                            <span class="dc-field-type">texto</span></div></div></div><div class="dc-table-node " data-table-id="01a17de4-5c89-7e29-ae22-636886038432" style="left:310.2px; top:229.6px;"><div class="dc-node-head"><span class="dc-node-title" title="SUBCENTROS">SUBCENTROS</span>
+                                                <span class="dc-node-tools"><button class="dc-node-btn" title="Ver datos / importar Excel">&#x25a4;</button><button class="dc-node-btn dc-node-btn-derive" title="Derivar tabla: crear una tabla agrupada a partir de esta">&#x2211;</button><button class="dc-node-btn " title="Publicar esta tabla en el menu">&#x2691;</button>
+                                                        <button class="dc-node-btn" title="Editar tabla">&#x270e;</button><button class="dc-node-btn dc-node-btn-del" title="Eliminar tabla">&#xd7;</button></span></div><div class="dc-node-fields"><div class="dc-node-field"><span class="dc-field-name">CODIGO</span>
+                                                            <span class="dc-field-type">texto</span></div><div class="dc-node-field"><span class="dc-field-name">NOMBRE</span>
+                                                            <span class="dc-field-type">texto</span></div><div class="dc-node-field"><span class="dc-field-name">CENTRO</span>
+                                                            <span class="dc-field-type">texto</span></div></div></div></div></div>
+                            <div class="dc-legend"><span><i class="dc-lg dc-lg-ref"></i> Referencia (N:1)</span>
+                                <span><i class="dc-lg dc-lg-many"></i> Relacion (N:N)</span>
+                                <span><i class="dc-lg dc-lg-derived"></i> Derivada (agrupada)</span>
+                                <span class="text-muted">Arrastra el encabezado de una caja para moverla.</span></div>
+
+                            <div class="dc-section-title" style="margin-top:14px;">Relaciones</div><div class="text-muted" style="font-size:12px;margin-bottom:8px;">Sin relaciones. Crea una uniendo dos tablas abajo.</div><div class="dc-rel-add"><select class="form-control"><option value="" selected="">Tabla origen</option></select>
+                                    <span class="text-muted">&#x2192;</span>
+                                    <select class="form-control"><option value="" selected="">Tabla destino</option></select>
+                                    <select class="form-control" style="max-width:120px;"><option value="ManyToOne" selected="">N:1</option>
+                                        </select>
+                                    <input class="form-control" placeholder="Etiqueta (opcional)" style="max-width:150px;" value="">
+                                    <button class="btn btn-sm btn-primary">+ Relacion</button></div></div>
+
+                        <div class="dc-model-right"><div class="dc-cfg-title">Alimentacion</div>
+
+                            <div class="dc-acc open"><button type="button" class="dc-acc-head"><span class="dc-acc-caret">&#x25be;</span>
+        <span class="dc-acc-title">Clientes remotos</span><span class="dc-acc-badge">2</span></button><div class="dc-acc-body">
+        <div class="text-muted" style="font-size:12px;margin-bottom:8px;">
+            Los agentes colmena se registran y gestionan en su modulo.
+            <a href="#" target="_blank">Gestionar agentes -&gt;</a></div><ul class="dc-mini-list"><li><div><strong>AGENTE.empresademo_server6</strong> 
+                            <div class="text-muted" style="font-size:11px;">cli_bf450c7fc275</div></div>
+                        <button class="btn btn-sm btn-outline-secondary" title="Consulta si este cliente tiene un agente conectado en este momento.">
+                            Probar conexion
+                        </button></li><li><div><strong>DEV_LOCAL</strong> 
+                            <div class="text-muted" style="font-size:11px;">cli_0b498dc69e9b</div></div>
+                        <button class="btn btn-sm btn-outline-secondary" title="Consulta si este cliente tiene un agente conectado en este momento.">
+                            Probar conexion
+                        </button></li></ul></div></div>
+
+                            <div class="dc-acc "><button type="button" class="dc-acc-head"><span class="dc-acc-caret">&#x25b8;</span>
+        <span class="dc-acc-title">Conectores</span><span class="dc-acc-badge">5</span></button></div>
+
+                            <div class="dc-acc "><button type="button" class="dc-acc-head"><span class="dc-acc-caret">&#x25b8;</span>
+        <span class="dc-acc-title">Destino</span><span class="dc-acc-badge">Sistema</span></button></div>
+
+
+                            <div class="dc-acc "><button type="button" class="dc-acc-head"><span class="dc-acc-caret">&#x25b8;</span>
+        <span class="dc-acc-title">Procesos (horarios)</span><span class="dc-acc-badge">5</span></button></div></div></div></div>
+            <div class="modal-foot"><button class="btn btn-outline-secondary">Cerrar</button></div></div></div><div class="modal-overlay" style="z-index:1070;"><div class="modal-dialog dc-data-dialog"><div class="modal-head"><h3>Datos &#xb7; COMPRA_REFERENCIAS</h3>
+                <button class="modal-close">&#xd7;</button></div>
+            <div class="modal-body"><div class="dg-wrap-records" b-ehepi8bybz=""><div class="dr-toolbar" b-ehepi8bybz=""><label class="btn btn-sm btn-outline-secondary dr-file-btn" b-ehepi8bybz=""><input accept=".xlsx" type="file"-c638-4d64-8b2a-566e71519ebe="">
+                Importar Excel
+            </label><button class="btn btn-sm btn-outline-secondary" b-ehepi8bybz="">Exportar Excel</button><button class="btn btn-sm btn-primary" b-ehepi8bybz="">+ Fila</button><button class="btn btn-sm btn-outline-danger" title="Borrar TODAS las filas de la tabla" b-ehepi8bybz="">Limpiar tabla</button><input class="form-control form-control-sm dr-search" placeholder="Buscar..." b-ehepi8bybz="" value="">
+        <span class="dr-count" b-ehepi8bybz="">12575 registros</span></div><div class="dr-scroll" b-ehepi8bybz=""><table class="dr-table" b-ehepi8bybz=""><thead b-ehepi8bybz=""><tr b-ehepi8bybz=""><th class="dr-th-sort" title="Ordenar por ORIGEN" b-ehepi8bybz="">ORIGEN <span class="dr-th-type" b-ehepi8bybz="">texto</span></th><th class="dr-th-sort" title="Ordenar por DOC_PEDIDO" b-ehepi8bybz="">DOC_PEDIDO <span class="dr-th-type" b-ehepi8bybz="">texto</span></th><th class="dr-th-sort" title="Ordenar por REF1" b-ehepi8bybz="">REF1 <span class="dr-th-type" b-ehepi8bybz="">texto</span></th><th class="dr-th-sort" title="Ordenar por TIPO" b-ehepi8bybz="">TIPO <span class="dr-th-type" b-ehepi8bybz="">texto</span></th><th style="width:78px;" b-ehepi8bybz=""></th></tr></thead>
+            <tbody b-ehepi8bybz=""><tr b-ehepi8bybz=""><td b-ehepi8bybz="">ORDENES_COMPRA</td><td b-ehepi8bybz="">FELE70222</td><td b-ehepi8bybz="">OMP004106</td><td b-ehepi8bybz="">OMP</td><td class="dr-actions" b-ehepi8bybz=""><button class="dr-ibtn" title="Editar" b-ehepi8bybz="">&#x270e;</button><button class="dr-ibtn dr-ibtn-del" title="Eliminar" b-ehepi8bybz="">&#xd7;</button></td></tr><tr b-ehepi8bybz=""><td b-ehepi8bybz="">ORDENES_COMPRA</td><td b-ehepi8bybz="">FEJM70296</td><td b-ehepi8bybz="">OC004108</td><td b-ehepi8bybz="">OCO</td><td class="dr-actions" b-ehepi8bybz=""><button class="dr-ibtn" title="Editar" b-ehepi8bybz="">&#x270e;</button><button class="dr-ibtn dr-ibtn-del" title="Eliminar" b-ehepi8bybz="">&#xd7;</button></td></tr><tr b-ehepi8bybz=""><td b-ehepi8bybz="">ORDENES_COMPRA</td><td b-ehepi8bybz="">FV70666</td><td b-ehepi8bybz="">OMP004118</td><td b-ehepi8bybz="">OMP</td><td class="dr-actions" b-ehepi8bybz=""><button class="dr-ibtn" title="Editar" b-ehepi8bybz="">&#x270e;</button><button class="dr-ibtn dr-ibtn-del" title="Eliminar" b-ehepi8bybz="">&#xd7;</button></td></tr><tr b-ehepi8bybz=""><td b-ehepi8bybz="">ORDENES_COMPRA</td><td b-ehepi8bybz="">CAL70259</td><td b-ehepi8bybz="">OC004907</td><td b-ehepi8bybz="">OCO</td><td class="dr-actions" b-ehepi8bybz=""><button class="dr-ibtn" title="Editar" b-ehepi8bybz="">&#x270e;</button><button class="dr-ibtn dr-ibtn-del" title="Eliminar" b-ehepi8bybz="">&#xd7;</button></td></tr><tr b-ehepi8bybz=""><td b-ehepi8bybz="">ORDENES_COMPRA</td><td b-ehepi8bybz="">K70740</td><td b-ehepi8bybz="">OC004120</td><td b-ehepi8bybz="">OCO</td><td class="dr-actions" b-ehepi8bybz=""><button class="dr-ibtn" title="Editar" b-ehepi8bybz="">&#x270e;</button><button class="dr-ibtn dr-ibtn-del" title="Eliminar" b-ehepi8bybz="">&#xd7;</button></td></tr><tr b-ehepi8bybz=""><td b-ehepi8bybz="">ORDENES_COMPRA</td><td b-ehepi8bybz="">FE70407</td><td b-ehepi8bybz="">OC004111</td><td b-ehepi8bybz="">OCO</td><td class="dr-actions" b-ehepi8bybz=""><button class="dr-ibtn" title="Editar" b-ehepi8bybz="">&#x270e;</button><button class="dr-ibtn dr-ibtn-del" title="Eliminar" b-ehepi8bybz="">&#xd7;</button></td></tr><tr b-ehepi8bybz=""><td b-ehepi8bybz="">ORDENES_COMPRA</td><td b-ehepi8bybz="">SFC70333</td><td b-ehepi8bybz="">OMP004109</td><td b-ehepi8bybz="">OMP</td><td class="dr-actions" b-ehepi8bybz=""><button class="dr-ibtn" title="Editar" b-ehepi8bybz="">&#x270e;</button><button class="dr-ibtn dr-ibtn-del" title="Eliminar" b-ehepi8bybz="">&#xd7;</button></td></tr><tr b-ehepi8bybz=""><td b-ehepi8bybz="">ORDENES_COMPRA</td><td b-ehepi8bybz="">CAL70259</td><td b-ehepi8bybz="">OC004107</td><td b-ehepi8bybz="">OCO</td><td class="dr-actions" b-ehepi8bybz=""><button class="dr-ibtn" title="Editar" b-ehepi8bybz="">&#x270e;</button><button class="dr-ibtn dr-ibtn-del" title="Eliminar" b-ehepi8bybz="">&#xd7;</button></td></tr><tr b-ehepi8bybz=""><td b-ehepi8bybz="">ORDENES_COMPRA</td><td b-ehepi8bybz="">C70370</td><td b-ehepi8bybz="">OC004110</td><td b-ehepi8bybz="">OCO</td><td class="dr-actions" b-ehepi8bybz=""><button class="dr-ibtn" title="Editar" b-ehepi8bybz="">&#x270e;</button><button class="dr-ibtn dr-ibtn-del" title="Eliminar" b-ehepi8bybz="">&#xd7;</button></td></tr><tr b-ehepi8bybz=""><td b-ehepi8bybz="">ORDENES_COMPRA</td><td b-ehepi8bybz="">FECA70444</td><td b-ehepi8bybz="">OMP004112</td><td b-ehepi8bybz="">OMP</td><td class="dr-actions" b-ehepi8bybz=""><button class="dr-ibtn" title="Editar" b-ehepi8bybz="">&#x270e;</button><button class="dr-ibtn dr-ibtn-del" title="Eliminar" b-ehepi8bybz="">&#xd7;</button></td></tr><tr b-ehepi8bybz=""><td b-ehepi8bybz="">ORDENES_COMPRA</td><td b-ehepi8bybz="">FE70481</td><td b-ehepi8bybz="">OC004113</td><td b-ehepi8bybz="">OCO</td><td class="dr-actions" b-ehepi8bybz=""><button class="dr-ibtn" title="Editar" b-ehepi8bybz="">&#x270e;</button><button class="dr-ibtn dr-ibtn-del" title="Eliminar" b-ehepi8bybz="">&#xd7;</button></td></tr><tr b-ehepi8bybz=""><td b-ehepi8bybz="">ORDENES_COMPRA</td><td b-ehepi8bybz="">FC70518</td><td b-ehepi8bybz="">OC004114</td><td b-ehepi8bybz="">OCO</td><td class="dr-actions" b-ehepi8bybz=""><button class="dr-ibtn" title="Editar" b-ehepi8bybz="">&#x270e;</button><button class="dr-ibtn dr-ibtn-del" title="Eliminar" b-ehepi8bybz="">&#xd7;</button></td></tr><tr b-ehepi8bybz=""><td b-ehepi8bybz="">ORDENES_COMPRA</td><td b-ehepi8bybz="">FE70999</td><td b-ehepi8bybz="">OMP004127</td><td b-ehepi8bybz="">OMP</td><td class="dr-actions" b-ehepi8bybz=""><button class="dr-ibtn" title="Editar" b-ehepi8bybz="">&#x270e;</button><button class="dr-ibtn dr-ibtn-del" title="Eliminar" b-ehepi8bybz="">&#xd7;</button></td></tr><tr b-ehepi8bybz=""><td b-ehepi8bybz="">ORDENES_COMPRA</td><td b-ehepi8bybz="">FEA70925</td><td b-ehepi8bybz="">OC004125</td><td b-ehepi8bybz="">OCO</td><td class="dr-actions" b-ehepi8bybz=""><button class="dr-ibtn" title="Editar" b-ehepi8bybz="">&#x270e;</button><button class="dr-ibtn dr-ibtn-del" title="Eliminar" b-ehepi8bybz="">&#xd7;</button></td></tr><tr b-ehepi8bybz=""><td b-ehepi8bybz="">ORDENES_COMPRA</td><td b-ehepi8bybz="">FE70777</td><td b-ehepi8bybz="">OMP004121</td><td b-ehepi8bybz="">OMP</td><td class="dr-actions" b-ehepi8bybz=""><button class="dr-ibtn" title="Editar" b-ehepi8bybz="">&#x270e;</button><button class="dr-ibtn dr-ibtn-del" title="Eliminar" b-ehepi8bybz="">&#xd7;</button></td></tr><tr b-ehepi8bybz=""><td b-ehepi8bybz="">ORDENES_COMPRA</td><td b-ehepi8bybz="">ECA70592</td><td b-ehepi8bybz="">OC004116</td><td b-ehepi8bybz="">OCO</td><td class="dr-actions" b-ehepi8bybz=""><button class="dr-ibtn" title="Editar" b-ehepi8bybz="">&#x270e;</button><button class="dr-ibtn dr-ibtn-del" title="Eliminar" b-ehepi8bybz="">&#xd7;</button></td></tr><tr b-ehepi8bybz=""><td b-ehepi8bybz="">ORDENES_COMPRA</td><td b-ehepi8bybz="">R70037</td><td b-ehepi8bybz="">OC004101</td><td b-ehepi8bybz="">OCO</td><td class="dr-actions" b-ehepi8bybz=""><button class="dr-ibtn" title="Editar" b-ehepi8bybz="">&#x270e;</button><button class="dr-ibtn dr-ibtn-del" title="Eliminar" b-ehepi8bybz="">&#xd7;</button></td></tr><tr b-ehepi8bybz=""><td b-ehepi8bybz="">ORDENES_COMPRA</td><td b-ehepi8bybz="">PTC71036</td><td b-ehepi8bybz="">OC004128</td><td b-ehepi8bybz="">OCO</td><td class="dr-actions" b-ehepi8bybz=""><button class="dr-ibtn" title="Editar" b-ehepi8bybz="">&#x270e;</button><button class="dr-ibtn dr-ibtn-del" title="Eliminar" b-ehepi8bybz="">&#xd7;</button></td></tr><tr b-ehepi8bybz=""><td b-ehepi8bybz="">ORDENES_COMPRA</td><td b-ehepi8bybz="">SPCH70814</td><td b-ehepi8bybz="">OC004122</td><td b-ehepi8bybz="">OCO</td><td class="dr-actions" b-ehepi8bybz=""><button class="dr-ibtn" title="Editar" b-ehepi8bybz="">&#x270e;</button><button class="dr-ibtn dr-ibtn-del" title="Eliminar" b-ehepi8bybz="">&#xd7;</button></td></tr><tr b-ehepi8bybz=""><td b-ehepi8bybz="">ORDENES_COMPRA</td><td b-ehepi8bybz="">FEVP70962</td><td b-ehepi8bybz="">OC004126</td><td b-ehepi8bybz="">OCO</td><td class="dr-actions" b-ehepi8bybz=""><button class="dr-ibtn" title="Editar" b-ehepi8bybz="">&#x270e;</button><button class="dr-ibtn dr-ibtn-del" title="Eliminar" b-ehepi8bybz="">&#xd7;</button></td></tr><tr b-ehepi8bybz=""><td b-ehepi8bybz="">ORDENES_COMPRA</td><td b-ehepi8bybz="">CFFV71073</td><td b-ehepi8bybz="">OC004129</td><td b-ehepi8bybz="">OCO</td><td class="dr-actions" b-ehepi8bybz=""><button class="dr-ibtn" title="Editar" b-ehepi8bybz="">&#x270e;</button><button class="dr-ibtn dr-ibtn-del" title="Eliminar" b-ehepi8bybz="">&#xd7;</button></td></tr><tr b-ehepi8bybz=""><td b-ehepi8bybz="">ORDENES_COMPRA</td><td b-ehepi8bybz="">FE70629</td><td b-ehepi8bybz="">OC004117</td><td b-ehepi8bybz="">OCO</td><td class="dr-actions" b-ehepi8bybz=""><button class="dr-ibtn" title="Editar" b-ehepi8bybz="">&#x270e;</button><button class="dr-ibtn dr-ibtn-del" title="Eliminar" b-ehepi8bybz="">&#xd7;</button></td></tr><tr b-ehepi8bybz=""><td b-ehepi8bybz="">ORDENES_COMPRA</td><td b-ehepi8bybz="">18FT70555</td><td b-ehepi8bybz="">OMP004115</td><td b-ehepi8bybz="">OMP</td><td class="dr-actions" b-ehepi8bybz=""><button class="dr-ibtn" title="Editar" b-ehepi8bybz="">&#x270e;</button><button class="dr-ibtn dr-ibtn-del" title="Eliminar" b-ehepi8bybz="">&#xd7;</button></td></tr><tr b-ehepi8bybz=""><td b-ehepi8bybz="">ORDENES_COMPRA</td><td b-ehepi8bybz="">EPTE70888</td><td b-ehepi8bybz="">OMP004124</td><td b-ehepi8bybz="">OMP</td><td class="dr-actions" b-ehepi8bybz=""><button class="dr-ibtn" title="Editar" b-ehepi8bybz="">&#x270e;</button><button class="dr-ibtn dr-ibtn-del" title="Eliminar" b-ehepi8bybz="">&#xd7;</button></td></tr><tr b-ehepi8bybz=""><td b-ehepi8bybz="">ORDENES_COMPRA</td><td b-ehepi8bybz="">FE70185</td><td b-ehepi8bybz="">OC004105</td><td b-ehepi8bybz="">OCO</td><td class="dr-actions" b-ehepi8bybz=""><button class="dr-ibtn" title="Editar" b-ehepi8bybz="">&#x270e;</button><button class="dr-ibtn dr-ibtn-del" title="Eliminar" b-ehepi8bybz="">&#xd7;</button></td></tr></tbody></table></div><div class="dr-pager" b-ehepi8bybz=""><button class="btn btn-sm btn-outline-secondary" disabled="" b-ehepi8bybz="">Anterior</button>
+            <span class="dr-pager-txt" b-ehepi8bybz="">Pagina 1 de 503</span>
+            <button class="btn btn-sm btn-outline-secondary" b-ehepi8bybz="">Siguiente</button></div></div></div>
+            <div class="modal-foot"><button type="button" class="btn btn-outline-secondary" title="Crear un indicador con estos datos en un libro de indicadores" b-qxxb9s99en="">Crear indicador</button>
+                <button class="btn btn-outline-secondary">Cerrar</button></div></div></div><style>
+    .dc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .dc-card { padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; min-height: 150px; border: 1px solid var(--line, var(--border)); border-radius: 12px; background: var(--surface, var(--card)); }
+    .dc-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .dc-card-name { font-weight: 700; font-size: 1.0rem; line-height: 1.25; }
+    .dc-card-desc { color: var(--ink-3, var(--muted-foreground)); font-size: 0.85rem; line-height: 1.45; flex: 1; }
+    .dc-card-meta { font-size: 0.78rem; color: var(--ink-3, var(--muted-foreground)); }
+    .dc-card-actions { display: flex; gap: 6px; margin-top: auto; }
+    .dc-badge { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--surface-2, var(--accent)); color: var(--ink-2, var(--muted-foreground)); }
+
+    /* Modal grande casi pantalla completa */
+    .dc-model-dialog { max-width: 1400px; width: 96vw; height: 92vh; display: flex; flex-direction: column; }
+    .dc-model-body { flex: 1; overflow: auto; }
+    .dc-model-headform { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+    .dc-model-grid { display: grid; grid-template-columns: 1.7fr 1fr; gap: 16px; margin-top: 14px; }
+    .dc-model-left { min-width: 0; display: flex; flex-direction: column; }
+    .dc-model-right { min-width: 0; border-left: 1px solid var(--line, var(--border)); padding-left: 16px; }
+    .dc-left-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+
+    /* Lienzo ER */
+    .dc-canvas { position: relative; overflow: auto; min-height: 520px; height: 60vh; border: 1px solid var(--line, var(--border)); border-radius: 12px; background:
+        repeating-linear-gradient(0deg, transparent, transparent 23px, var(--line, var(--border)) 23px, var(--line, var(--border)) 24px),
+        repeating-linear-gradient(90deg, transparent, transparent 23px, var(--line, var(--border)) 23px, var(--line, var(--border)) 24px),
+        var(--surface, var(--card)); }
+    /* Capa escalable: el zoom aplica transform:scale aqui; el .dc-canvas es el area con scroll. */
+    .dc-canvas-content { position: absolute; top: 0; left: 0; width: 3000px; height: 2000px; }
+    .dc-canvas-svg { position: absolute; top: 0; left: 0; pointer-events: none; z-index: 1; }
+    /* Barra de zoom del lienzo. */
+    .dc-zoombar { display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--line, var(--border)); border-radius: 8px; padding: 2px; background: var(--surface, var(--card)); }
+    .dc-zoom-btn, .dc-zoom-lvl { height: 26px; border: none; background: transparent; color: var(--ink-2, var(--foreground)); font: inherit; font-weight: 700; cursor: pointer; border-radius: 6px; }
+    .dc-zoom-btn { width: 26px; font-size: 15px; line-height: 1; }
+    .dc-zoom-lvl { min-width: 46px; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .dc-zoom-btn:hover, .dc-zoom-lvl:hover { background: var(--surface-2, var(--accent)); }
+    .dc-canvas-hint { position: absolute; top: 20px; left: 20px; color: var(--ink-3, var(--muted-foreground)); font-size: 13px; z-index: 2; }
+    .dc-table-node { position: absolute; width: 220px; background: var(--surface, var(--card)); border: 1px solid var(--line, var(--border)); border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.10); z-index: 3; user-select: none; }
+    .dc-table-node.dragging { box-shadow: 0 8px 22px rgba(0,0,0,.20); opacity: .95; }
+    .dc-node-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 7px 10px; background: var(--t-violet, var(--primary)); color: #fff; border-radius: 9px 9px 0 0; cursor: grab; }
+    .dc-node-head:active { cursor: grabbing; }
+    .dc-node-title { font-weight: 700; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dc-node-tools { display: flex; gap: 2px; flex-shrink: 0; }
+    .dc-node-btn { border: 0; background: rgba(255,255,255,.18); color: #fff; width: 20px; height: 20px; border-radius: 5px; font-size: 12px; line-height: 1; cursor: pointer; }
+    .dc-node-btn-del { background: rgba(0,0,0,.18); }
+    /* Tabla ya publicada en el menu: el banderin queda encendido. */
+    .dc-node-btn-pub { background: rgba(90,200,120,.30); }
+    .dc-pub-cols { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 4px; }
+    .dc-node-fields { padding: 4px 0; max-height: 220px; overflow: auto; }
+    .dc-node-field { display: flex; justify-content: space-between; gap: 8px; padding: 3px 10px; font-size: 12px; }
+    .dc-node-field.is-rel { color: var(--t-violet, var(--primary)); font-weight: 600; }
+    .dc-field-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dc-field-type { color: var(--ink-3, var(--muted-foreground)); font-size: 10.5px; flex-shrink: 0; }
+    .dc-node-empty { padding: 4px 10px; font-size: 11px; color: var(--ink-3, var(--muted-foreground)); }
+    .dc-node-field.is-rel .dc-field-type { color: var(--t-violet, var(--primary)); }
+    .dc-legend { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 11.5px; color: var(--ink-2, var(--muted-foreground)); margin-top: 8px; }
+    .dc-lg { display: inline-block; width: 16px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 4px; }
+    .dc-lg-ref { border-color: #7c5cff; }
+    .dc-lg-many { border-top-style: dashed; border-color: #e08b2f; }
+    .dc-lg-derived { border-top-style: dotted; border-color: #1c7a44; }
+    /* Tabla derivada (ADR-0127): borde y distintivo verdes; el boton de derivar lleva el sigma. */
+    .dc-node-derived { border-color: #1c7a44; }
+    .dc-node-derived .dc-node-head { background: #1c7a44; }
+    .dc-node-derived-badge { font-size: 10.5px; font-weight: 700; color: #1c7a44; background: #e9f8ef; padding: 3px 10px; border-bottom: 1px dashed #bfe6cd; }
+    .dc-node-btn-derive { background: rgba(255,255,255,.28); font-weight: 700; }
+
+    /* Editor de columnas */
+    .dc-cols { display: flex; flex-direction: column; gap: 10px; }
+    .dc-col-item { display: flex; flex-direction: column; gap: 4px; }
+    .dc-col-row { display: grid; grid-template-columns: 1.4fr 1fr auto auto; gap: 6px; align-items: center; }
+    /* Detalle del campo: input secundario, mas discreto que el nombre. */
+    .dc-col-detalle { font-size: 12px; padding: 4px 8px; color: var(--ink-2, var(--muted-foreground)); }
+    .dc-req { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ink-3, var(--muted-foreground)); white-space: nowrap; }
+    .dc-rel-config { display: flex; align-items: center; gap: 8px; padding: 4px 0 4px 8px; border-left: 2px dashed var(--line, var(--border)); margin: 2px 0 4px; }
+    .dc-rel-config select { max-width: 260px; }
+    .dc-rel-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    .dc-rel-item { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
+    .dc-rel-text { flex: 1; color: var(--ink, var(--foreground)); }
+    .dc-rel-badge { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; color: #fff; }
+    .dc-rel-badge.n1 { background: #7c5cff; }
+    .dc-rel-badge.nn { background: #e08b2f; }
+    .dc-rel-add { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+    .dc-rel-add select, .dc-rel-add input { max-width: 160px; }
+
+    /* Alimentacion (columna derecha) */
+    .dc-cfg-title { font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-2, var(--muted-foreground)); margin-bottom: 10px; border-bottom: 1px solid var(--line, var(--border)); padding-bottom: 6px; }
+    .dc-section-title { font-weight: 700; font-size: 12.5px; color: var(--ink-2, var(--muted-foreground)); margin: 8px 0 6px; }
+
+    /* A que tabla alimenta el conector. "sin tabla" en ambar: no es un error (se elige al importar),
+       pero si algo que conviene resolver para poder refrescar solo. */
+    .dc-badge-target { background: rgba(16,185,129,.14); color: #047857; }
+    .dc-badge-warn { background: rgba(245,158,11,.16); color: #92400e; }
+
+    /* Resultado de "Probar conexion". */
+    .dc-probe { font-size: 11px; margin-top: 3px; padding: 3px 7px; border-radius: 6px; display: inline-block; }
+    .dc-probe.on { background: rgba(16,185,129,.14); color: #047857; }
+    .dc-probe.off { background: rgba(245,158,11,.16); color: #92400e; }
+
+    /* Bitacora de corridas. El punto de color permite ver "todo bien / algo fallo" de un vistazo,
+       sin leer: es lo primero que busca quien entra a revisar si el horario esta corriendo. */
+    .dc-runs { list-style: none; padding: 0; margin: 2px 0 0; }
+    .dc-runs li { display: flex; align-items: center; gap: 6px; padding: 2px 0; font-size: 11px; color: var(--ink-2, var(--muted-foreground)); }
+    .dc-run-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+    .dc-run-dot.ok { background: #10b981; }
+    .dc-run-dot.err { background: #ef4444; }
+    .dc-run-dot.run { background: #f59e0b; }
+    .dc-run-dot.wait { background: #f59e0b; }
+    .dc-run-dot.skip { background: var(--line, var(--border)); }
+    .dc-run-when { font-variant-numeric: tabular-nums; }
+    .dc-run-detail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Acordeon de la columna Alimentacion (ver DcAccordion.razor). */
+    .dc-acc { border: 1px solid var(--line, var(--border)); border-radius: 8px; margin-bottom: 8px; background: var(--surface, var(--card)); }
+    .dc-acc-head { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px; background: none; border: 0; cursor: pointer; text-align: left; }
+    .dc-acc-head:hover { background: var(--hover, rgba(0,0,0,.03)); border-radius: 8px; }
+    .dc-acc.open .dc-acc-head { border-bottom: 1px solid var(--line, var(--border)); border-radius: 8px 8px 0 0; }
+    .dc-acc-caret { font-size: 10px; color: var(--ink-2, var(--muted-foreground)); width: 10px; }
+    .dc-acc-title { font-weight: 700; font-size: 12.5px; flex: 1; }
+    /* El resumen (ej. "2") se lee SIN desplegar: es la razon de ser del acordeon. */
+    .dc-acc-badge { font-size: 11px; color: var(--ink-2, var(--muted-foreground)); background: var(--hover, rgba(0,0,0,.05)); border-radius: 10px; padding: 1px 7px; }
+    .dc-acc-body { padding: 8px 10px 10px; }
+    .dc-section-sub { font-weight: 700; font-size: 12px; color: var(--ink-3, var(--muted-foreground)); margin-bottom: 4px; }
+    .dc-mini-list { list-style: none; padding: 0; margin: 0 0 8px; }
+    .dc-mini-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--line, var(--border)); }
+    .dc-mini-form { display: flex; flex-direction: column; gap: 6px; border: 1px dashed var(--line, var(--border)); border-radius: 10px; padding: 10px 12px; margin-top: 6px; }
+    .dc-secret { border: 1px solid var(--line, var(--border)); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; background: var(--surface-2, var(--accent)); }
+    .dc-secret-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; word-break: break-all; }
+
+    @media (max-width: 980px) { .dc-model-grid { grid-template-columns: 1fr; } .dc-model-right { border-left: 0; padding-left: 0; border-top: 1px solid var(--line, var(--border)); padding-top: 12px; } }
+
+    /* Panel de DATOS de una tabla */
+    .dc-data-dialog { max-width: 1100px; width: 92vw; max-height: 90vh; display: flex; flex-direction: column; }
+    .dc-data-dialog .modal-body { flex: 1; overflow: auto; }
+    .dc-data-toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+    .dc-file-btn { position: relative; overflow: hidden; cursor: pointer; }
+    .dc-file-btn ::deep input[type=file], .dc-file-btn input[type=file] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+    .dc-flash-ok { background: #e9f8ef; color: #1c7a44; border: 1px solid #bfe6cd; border-radius: 8px; padding: 6px 10px; font-size: 12.5px; margin-bottom: 8px; }
+    .dc-data-scroll { overflow: auto; border: 1px solid var(--line, var(--border)); border-radius: 10px; }
+    .dc-data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .dc-data-table th, .dc-data-table td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line, var(--border)); white-space: nowrap; }
+    .dc-data-table thead th { background: var(--surface-2, var(--accent)); font-size: 11.5px; text-transform: uppercase; letter-spacing: .03em; color: var(--ink-2, var(--muted-foreground)); position: sticky; top: 0; }
+    .dc-th-type { font-size: 10px; color: var(--ink-3, var(--muted-foreground)); text-transform: none; letter-spacing: 0; font-weight: 400; }
+    .dc-data-empty { text-align: center; color: var(--ink-3, var(--muted-foreground)); padding: 22px; font-style: italic; }
+    .dc-data-actions { display: flex; gap: 4px; }
+    .dc-data-ibtn { background: var(--surface-2, var(--accent)); color: var(--ink-2, var(--foreground)); }
+    .dc-data-ibtn.dc-node-btn-del { background: rgba(224,60,60,.14); color: #c23b3b; }
+    .dc-cell-empty { color: var(--ink-3, var(--muted-foreground)); }
+    .dc-chip { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--surface-2, var(--accent)); font-size: 11.5px; margin: 1px 2px; }
+    .dc-chip-ref { background: rgba(124,92,255,.14); color: #6b4bd8; font-weight: 600; }
+    .dc-nn-box { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 0; }
+    .dc-nn-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; border: 1px solid var(--line, var(--border)); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+    .dc-map-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; margin-bottom: 6px; }
+    .dc-map-col { font-size: 13px; }
+    .dc-api-sample { max-height: 340px; overflow: auto; background: var(--surface-2, var(--accent)); border: 1px solid var(--line, var(--border)); border-radius: 8px; padding: 10px; font-size: 11px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+
+    /* ----- Programador de horario amigable (modal de proceso) ----- */
+    .dc-day-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0; }
+    .dc-day-chip { width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--line, var(--border)); background: var(--card); color: var(--ink-2, var(--muted-foreground)); font-weight: 700; font-size: 13px; cursor: pointer; transition: all .12s ease; }
+    .dc-day-chip:hover { border-color: var(--accent); }
+    .dc-day-chip.on { background: var(--accent, #6b4bd8); border-color: var(--accent, #6b4bd8); color: #fff; }
+    .dc-inline-field { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-3, var(--muted-foreground)); }
+    .dc-sched-summary { font-size: 12.5px; font-weight: 600; color: var(--accent, #6b4bd8); background: rgba(124,92,255,.10); border-radius: 8px; padding: 7px 10px; margin: 2px 0; }
+    .dc-advanced { border-top: 1px dashed var(--line, var(--border)); padding-top: 6px; margin-top: 2px; }
+    .dc-advanced > summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--ink-3, var(--muted-foreground)); }
+    .dc-advanced[open] > summary { margin-bottom: 6px; }
+</style></div></div></div>
+
+
+
+
+        <blazor-focus-on-navigate selector="h1"></blazor-focus-on-navigate>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    </body>
+<script>document.querySelectorAll('[data-scroll]').forEach(function(e){var p=e.getAttribute('data-scroll').split(',');e.scrollTop=+p[0];e.scrollLeft=+p[1];});</script>
+</html>

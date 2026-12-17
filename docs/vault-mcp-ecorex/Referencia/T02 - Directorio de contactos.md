@@ -384,11 +384,12 @@ Llamada minima (solo obligatorios):
 
 **Tipo:** Escritura
 
-> GUARDA en el Directorio una carga ya simulada, en segundo plano. Muestra antes la simulacion (estado_carga_contactos) y exige confirmar=true con la aprobacion de la persona. Solo entran las filas por crear o actualizar; las de error, revisar y repetidas no. Despues consulta estado_carga_contactos hasta 'terminada'.
+> GUARDA en el Directorio una carga ya simulada, en segundo plano. Muestra antes la simulacion (estado_carga_contactos) y exige la 'huella' de ESA simulacion (viene ahi; cambia si suben otro archivo, y entonces hay que mostrarla de nuevo) y confirmar=true con la aprobacion de la persona. Solo entran las filas por crear o actualizar; las de error, revisar y repetidas no. Despues consulta estado_carga_contactos hasta 'terminada'.
 
 | Parametro | Tipo | Oblig. | Detalle |
 |---|---|---|---|
 | `carga_id` | string | SI |  |
+| `huella` | string | SI | la de estado_carga_contactos que se le mostro a la persona |
 | `confirmar` | boolean | SI |  |
 
 Llamada minima (solo obligatorios):
@@ -398,6 +399,7 @@ Llamada minima (solo obligatorios):
   "name": "confirmar_carga_contactos",
   "arguments": {
     "carga_id": "<carga_id>",
+    "huella": "<huella>",
     "confirmar": true
   }
 }

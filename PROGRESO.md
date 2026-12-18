@@ -2,6 +2,16 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-18 - ECOREX.desarrollo: el chequeo de formato del CI revisa solo lo que cambia (ADR-0250)
+
+- **Problema**: el job "formato" (dotnet format sobre toda la solucion) tardaba 12-30 min y desde la v0.16.505 fallaba
+  sin errores reales: timeout de 30 min o el runner de GitHub se apagaba a mitad. Cada version pedia 2-3 reintentos.
+- **Cambio**: sigue siendo bloqueante, pero revisa solo los .cs/.razor cambiados frente a la base (merge-base del PR o
+  del push). Revision completa si cambian reglas/proyectos (.editorconfig, Directory.Build.*, global.json, csproj, sln)
+  o no hay base. fetch-depth 0 y timeout 45 min.
+- **Probado** en local: 5 casos con dotnet simulado y dotnet format real (limpio pasa; error WHITESPACE -> exit 2).
+- Ojo aprendido: relanzar (rerun) una corrida vieja de la MISMA rama cancela la corrida nueva (concurrency
+  cancel-in-progress); asi se cancelo la primera vuelta del CI de la v0.16.509.
 ## 2026-12-18 - ECOREX.desarrollo: v0.16.509, denominador propio por KPI (DenWhen, ADR-0249)
 
 - **Pedido** (sesion de reportes, AGRO "Pipeline comercial - monto por estado"): "% ganadas" en cantidad y en pesos

@@ -36,13 +36,16 @@ jobs:
   # probar nada, hasta el 2026-12-09) y tarda ~10 min que aqui corren en paralelo.
   formato:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: apps/backend
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Historia completa: hace falta la base del PR / del push para saber que archivos cambiaron.
+          fetch-depth: 0
 
       - name: Setup .NET 10
         uses: actions/setup-dotnet@v4
@@ -52,11 +55,48 @@ jobs:
       - name: Restore
         run: dotnet restore Ecorex.sln
 
-      # Gate BLOQUEANTE: el arbol se saneo con `dotnet format` el 2026-07-03
-      # (33 errores WHITESPACE heredados corregidos en el mismo commit que
-      # estrena este workflow), asi que verify-no-changes debe pasar siempre.
+      # Gate BLOQUEANTE: el arbol se saneo con `dotnet format` el 2026-07-03 y desde entonces cada cambio pasa por
+      # aqui, asi que basta con revisar los archivos .cs/.razor que cambian (ADR-0250). Revisar la solucion entera
+      # tardaba 12-30 min y en diciembre de 2026 se pasaba del tiempo o el runner se apagaba a mitad, sin errores
+      # reales. Se revisa TODO si cambian las reglas (.editorconfig, props/targets, csproj, global.json) o si no se
+      # puede calcular la base (primer push de una rama, base fuera de la historia).
       - name: Formato (dotnet format)
-        run: dotnet format Ecorex.sln --verify-no-changes --no-restore
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ]; then base="$PR_BASE"; else base="$PUSH_BEFORE"; fi
+          full=""
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ] \
+             || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            full="no se pudo calcular la base ('$base')"
+          else
+            base=$(git merge-base "$base" HEAD) || full="sin ancestro comun con la base"
+          fi
+          if [ -z "$full" ]; then
+            # Todo el repo (no solo apps/backend): un .editorconfig de la raiz tambien cambia las reglas.
+            changed=$(git diff --name-only "$base" HEAD)
+            if grep -qE '(^|/)(\.editorconfig|Directory\.Build\.(props|targets)|global\.json)$|\.(csproj|sln)$' <<< "$changed"; then
+              full="cambiaron las reglas o los proyectos"
+            fi
+          fi
+          if [ -n "$full" ]; then
+            echo "Revision completa: $full"
+            dotnet format Ecorex.sln --verify-no-changes --no-restore
+            exit 0
+          fi
+          # Rutas relativas a apps/backend (working-directory), como las espera --include.
+          files=$(git diff --name-only --relative --diff-filter=d "$base" HEAD -- . | grep -E '\.(cs|razor)$' || true)
+          if [ -z "$files" ]; then
+            echo "Sin archivos .cs/.razor cambiados desde ${base:0:8}: nada que revisar."
+            exit 0
+          fi
+          echo "Revisando $(echo "$files" | wc -l) archivo(s) cambiado(s) desde ${base:0:8}:"
+          echo "$files"
+          # shellcheck disable=SC2086
+          dotnet format Ecorex.sln --verify-no-changes --no-restore --include $files
 
   build-test:
     runs-on: ubuntu-latest

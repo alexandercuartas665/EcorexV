@@ -138,3 +138,11 @@ Las historias de usuario y la temporada completa del manual (no los casos) se ar
 propio guion de capturas. Cada captura recrea su pantalla y algunas usan atajos internos
 para llegar a ella (por ejemplo, abrir una programacion). No muestran saltos de evento,
 pero no pasan por este auditor.
+
+## Actualizacion 2026-12-18: menu del sistema y portal del cliente
+
+Tras mover Tablero, Programacion, Flujos y Formularios a su lugar del menu de ECOREX y
+convertir el portal del cliente en una pagina propia de 3 pasos, los casos del cliente
+entran por los botones de los pasos (ya no abren la ficha por atajo). Auditor estricto:
+**108 de 108 casos, 734 pasos, 0 fallas**; ningun caso del cliente abre la ficha por
+detras. Manual recapturado: 1228 capturas, 0 faltantes, 0 huerfanas.

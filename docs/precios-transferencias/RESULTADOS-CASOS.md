@@ -55,7 +55,7 @@
 | CU-45 | Calcular la exposicion por presentar tarde | MAQUETA | h11-13 |  |
 | CU-46 | Cartera: semaforos y vencimientos | MAQUETA | h11-14, h11-15, h11-16 |  |
 | CU-47 | Bitacora de mejora continua | AMPLIADA | h12-01, h12-02, h12-03, h12-04, h12-05 | Se agrego a la maqueta la seccion Mejora continua de la Biblioteca (AMPLIADA). |
-| CU-48 | Programar los flujos y dejarlos correr | AMPLIADA | s05-programacion, h11-11, h11-12, s10-disenador, s11-constructor | Para este caso se agrego a la maqueta el boton Correr worker en el Programador (AMPLIADA). |
+| CU-48 | Programar los flujos y dejarlos correr | AMPLIADA | s05-programacion, h11-11, h11-12, s10-disenador, s11-constructor | Para este caso se agrego a la maqueta el boton Correr worker en Programar actividad (AMPLIADA). |
 
 ## Cobertura del simulador por caso de uso
 
@@ -146,7 +146,7 @@ Temporada completa: 116 pasos. Historias: 12 con 149 pasos. Casos automaticos: 1
 | G02 | Calidad y emision | Documentador rechazado; socia bloqueada por el hallazgo; Diego corrige la DI y verifica (Candidato); Calidad cierra con evidencia; con el F-C3 guardado la socia aprueba. | Aprobado por: Sofia Socia - etapa Aprobacion (C-EMI) | 22 | CUMPLE |
 | G03 | Calidad y emision | DI, IL e IM Presentadas y CbC Notificada con acuse simulado; tareas en Presentado. | DI Presentada - Acuse DIAN 91175478 (simulado) | 4 | CUMPLE |
 | G04 | Calidad y emision | La bitacora marca EXTEMPORANEA y la calculadora B1 muestra la exposicion con su tope y fuente. | Exposicion $ 1.505.000 (sin tope) | 6 | CUMPLE |
-| H01 | Roles y portal | 1 encargo visible, 3 pestanas, sin compuertas; no puede crear encargos (RN-PT-95). | 1 encargo - 3 pestanas - 0 compuertas visibles | 4 | CUMPLE |
+| H01 | Roles y portal | 1 encargo visible en 3 pasos, sin menu del sistema ni compuertas; no puede crear encargos (RN-PT-95). | 1 encargo - 3 pasos - 0 compuertas visibles - menu del sistema visible: no | 4 | CUMPLE |
 | H02 | Roles y portal | Solo queda SERVICIOS PRUEBA (hallazgo A abierto). | ENC-25-004 SERVICIOS PRUEBA LTDA | 3 | CUMPLE |
 | A06 | Alta y configuracion | Encargo en Borrador, sin flujos disparados, con el arbol de la biblioteca vigente (provisional) y la lista de insumos que pide. | ENC-25-011 en Borrador - 11 secciones Pendientes - 0 tareas | 3 | CUMPLE |
 | A07 | Alta y configuracion | Biblioteca anclada (RN-PT-04), aviso al cliente sin cifras ni vinculados (RN-PT-96) y los flujos vencidos en el tablero. | Biblioteca v3 - 3 tarjeta(s) - aviso sin cifras: true | 4 | CUMPLE |
@@ -172,7 +172,7 @@ Casilla 86 | 2 | CUMPLE |
 | H03 | Roles y portal | Codigo errado rechazado; con el correcto y la autorizacion (Ley 1581 de 2012) ve "Que me falta". | Antes: Invitado - ahora Activo | 5 | CUMPLE |
 | H04 | Roles y portal | El portal muestra Invitacion vencida; la firma ve el estado y puede reenviarla. | Invitacion del 2026-07-20 | 4 | CUMPLE |
 | H05 | Roles y portal | Sin fecha de vencimiento se rechaza (RN-PT-98); con fecha queda invitado con la seccion F2. | Tomas Tesoreria - Invitado externo - F2 - hasta 2026-09-30 | 5 | CUMPLE |
-| H06 | Roles y portal | F1 y F4 aparecen como asignados a otro usuario; la URL ajena da 403 y queda en la bitacora de ese encargo. | Acceso denegado (403) a RI-02 para Paula Colaboradora (el archivo pertenece a otro cliente) desde IP 192.0.2.15 (simulada) | 3 | CUMPLE |
+| H06 | Roles y portal | F1 y F4 aparecen como asignados a otro usuario; la URL ajena da 403 y queda en la bitacora de ese encargo. | Acceso denegado (403) a RI-02 para Paula Colaboradora (el archivo pertenece a otro cliente) desde IP 192.0.2.15 (simulada) | 4 | CUMPLE |
 | H07 | Roles y portal | Cada descarga queda en la bitacora; a los 16 minutos el enlace vencio y hay que generar otro (RN-PT-97). | 2 descargas y 1 intento con enlace vencido en la bitacora | 7 | CUMPLE |
 | H08 | Roles y portal | Un numero corto se rechaza; con todos los acuses el encargo pasa a Presentado. | Primer intento: Pendiente - etapa Presentado - DI Acuse DIAN 91000001234 (cargado por Tatiana Cliente) | 6 | CUMPLE |
 | H09 | Roles y portal | Barras por etapa, vencimientos de 6 semanas por semana y encargos en rojo por holgura negativa. | Rojos antes: 1 - con holgura negativa: ENC-25-001, ENC-25-007, ENC-25-010 | 4 | CUMPLE |
@@ -242,7 +242,7 @@ Casilla 86 | 2 | CUMPLE |
 - CU-38: Detector de residuos en el texto
 - CU-43: Se agregaron a la maqueta la publicacion inmutable y los enlaces de 15 minutos (AMPLIADA). Los archivos son simulados.
 - CU-47: Se agrego a la maqueta la seccion Mejora continua de la Biblioteca (AMPLIADA).
-- CU-48: Para este caso se agrego a la maqueta el boton Correr worker en el Programador (AMPLIADA).
+- CU-48: Para este caso se agrego a la maqueta el boton Correr worker en Programar actividad (AMPLIADA).
 
 ## Decisiones y pendientes (E#)
 

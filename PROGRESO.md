@@ -2,6 +2,20 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-18 (14) - Precios de Transferencia: menu del sistema y portal del cliente en 3 pasos
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Motivo:** revision del usuario: el modulo tenia dentro Tablero, Flujos y Formularios (opciones propias del menu de ECOREX) y el portal del cliente se veia dentro del modulo, con codigos internos; daba la idea de algo hipercomplejo.
+- **Hecho (maqueta, decisiones aprobadas por el usuario):**
+  - Menu: el modulo queda con Encargos, Clientes, Calendario de vencimientos, Cartera, Parametros del ano y Biblioteca. Tablero y programacion van a Mis Procesos (Administrar actividades, Programar actividad); flujos y formularios a Automatizacion. Se quito la fila de pestanas repetida.
+  - Programador dentro de cada encargo: pestana "Programacion y tareas" con sus disparos y el boton "Ver sus tareas en el tablero" (tablero filtrado por el encargo, con chip para quitar el filtro).
+  - Barra de simulacion: reloj, "Entrar como", "Pegar un enlace" y el simulador de casos salen del producto y quedan en la barra de la maqueta.
+  - Portal del cliente aparte, sin el menu del sistema: cabecera propia, "Mis encargos" y cada encargo en 3 pasos (1 entregar informacion, 2 recibir entregables, 3 confirmar la presentacion); la ficha del cliente solo tiene esos 3 pasos, sin panel interno ni codigos de reglas (RN-PT, KDM, FORX); "Mi equipo" solo para el administrador del cliente.
+  - Casos del simulador del cliente: entran por los botones de los pasos (ya no por atajos a la ficha); H01 verifica que el menu del sistema no se vea; H06 usa "Pegar un enlace".
+- **Hecho (manual):** guiones y textos ajustados al nuevo menu y al portal; recaptura completa (1228 capturas, 0 faltantes, 0 huerfanas) y CSS de las capturas regenerado; `CASOS-SIMULADOR-MAQUETA.md`, `RESULTADOS-CASOS.md` y `AUDITORIA-SIMULACIONES.md` actualizados.
+- **Verificado:** auditor estricto 108 de 108 casos, 734 pasos, 0 fallas; ningun caso del cliente abre la ficha por detras.
+- **Pendiente:** subir la maqueta v2 a PROYECTOS (espera OK del usuario). La nota 11 del vault (mapeo al sistema) puede requerir el mismo ajuste de menu.
+
 ## 2026-12-16 (13) - Precios de Transferencia: maqueta, manuales y cerebro cargados en ECOREX
 
 - **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.

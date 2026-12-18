@@ -160,7 +160,7 @@
     <div class="card"><h3>Programador y flujos</h3><p>Por cada obligaci&oacute;n se programa cu&aacute;ntos d&iacute;as antes del vencimiento se dispara su flujo. Un worker diario lo dispara y crea la tarea en el <b>tablero de tareas del sistema</b>; el flujo vive en el <b>dise&ntilde;ador de flujos</b> y sus formularios en el <b>constructor de formularios</b>:</p>
       <div class="flowline"><span>Por iniciar</span><i>&rarr;</i><span>Insumos del cliente</span><i>&rarr;</i><span>&#9670; C-ARR</span><i>&rarr;</i><span>An&aacute;lisis</span><i>&rarr;</i><span>Documento y QA</span><i>&rarr;</i><span>&#9670; C-EMI</span><i>&rarr;</i><span>Presentado</span></div></div>
     <div class="card"><h3>Compuertas</h3><p><b>C-ARR</b> insumos completos, <b>C-AM</b> matriz sin errores A, <b>C-EXT</b> m&eacute;todo justificado y comparables con fuente, <b>C-EMI</b> aprobaci&oacute;n del socio sin hallazgos A abiertos. El tablero no deja pasar una tarjeta si su compuerta no est&aacute; en verde.</p></div>
-    <div class="card"><h3>Dos caras y dos modos</h3><p>La <b>firma</b> ve todo; el <b>cliente</b> solo su portal (qu&eacute; le falta, sus formularios y flujos), nunca borradores ni compuertas. En modo <b>Mi empresa</b> la propia compa&ntilde;&iacute;a gestiona sus entidades sin una firma.</p></div>
+    <div class="card"><h3>Dos caras y dos modos</h3><p>La <b>firma</b> ve todo; el <b>cliente</b> entra a un portal propio, sin el men&uacute; del sistema, con cada encargo en 3 pasos (entregar informaci&oacute;n, recibir entregables, confirmar la presentaci&oacute;n); nunca ve borradores ni compuertas. En modo <b>Mi empresa</b> la propia compa&ntilde;&iacute;a gestiona sus entidades sin una firma.</p></div>
     <div class="card"><h3>Hallazgos y sem&aacute;foro</h3><p>Calidad registra hallazgos con evidencia <code>RI-nn</code> y severidad A, B o C. El sem&aacute;foro del encargo combina holgura y hallazgos: un A abierto lo pone en rojo y bloquea la emisi&oacute;n.</p></div>
   </div>
   <div class="card" style="margin-top:14px"><h3>Actores</h3>
@@ -219,7 +219,7 @@
     <tr><td><b>Sem&aacute;foro</b></td><td>Color del encargo: verde va bien, amarillo poco margen o hallazgo B, rojo vencido, sin margen o hallazgo A abierto.</td></tr>
     <tr><td><b>SHA-256 (huella)</b></td><td>Una &laquo;huella digital&raquo; del archivo: si alguien lo cambia, la huella cambia. Prueba que el archivo es el mismo.</td></tr>
     <tr><td><b>Sujeci&oacute;n</b></td><td>Estar obligado. El sistema calcula si el cliente est&aacute; sujeto a DI, IL, IM y CbC.</td></tr>
-    <tr><td><b>Tablero de tareas</b></td><td>El tablero del sistema ECOREX donde caen las tareas de cada flujo. Sus columnas son las etapas del encargo.</td></tr>
+    <tr><td><b>Tablero de tareas</b></td><td>Mis Procesos > Administrar actividades: el tablero del sistema ECOREX donde caen las tareas de cada flujo. Sus columnas son las etapas del encargo.</td></tr>
     <tr><td><b>UVT</b></td><td>Unidad de valor tributario: un valor en pesos que la DIAN fija cada a&ntilde;o. Los topes se expresan en UVT para no cambiar la ley cada a&ntilde;o.</td></tr>
     <tr><td><b>Veracidad (declaraci&oacute;n de)</b></td><td>Lo que marca el cliente al enviar: que lo entregado es cierto y completo.</td></tr>
     <tr><td><b>Vinculado</b></td><td>Empresa del mismo grupo (matriz, filial, hermana) o relacionada por control. Las operaciones con ellas son las que se revisan.</td></tr>
@@ -229,7 +229,7 @@
 
 <section class="block" id="tiempo">
   <h2>El a&ntilde;o de un encargo y qu&eacute; leer seg&uacute;n su rol</h2>
-  <p class="lead">Ejemplo con el a&ntilde;o gravable 2025, que se presenta en 2026. Las fechas son las de la maqueta (los d&iacute;as de disparo se cambian en el Programador).</p>
+  <p class="lead">Ejemplo con el a&ntilde;o gravable 2025, que se presenta en 2026. Las fechas son las de la maqueta (los d&iacute;as de disparo se cambian en Mis Procesos &gt; Programar actividad).</p>
   <table class="mx"><thead><tr><th style="width:170px">Cu&aacute;ndo</th><th>Qu&eacute; pasa</th><th style="width:150px">Qui&eacute;n</th><th style="width:150px">Casos</th></tr></thead><tbody>
     <tr><td>Enero a marzo de 2026</td><td>Metodolog&iacute;a carga UVT, topes, festivos, lista JNC y tarifas del a&ntilde;o; el socio los aprueba. Sin eso nada calcula.</td><td>Metodolog&iacute;a, socio</td><td><a href="#cu-01">CU-01</a>, <a href="#cu-02">CU-02</a></td></tr>
     <tr><td>Marzo a abril</td><td>Se crea el encargo de cada cliente: el sistema calcula sus obligaciones y su vencimiento; el socio lo activa y el cliente recibe su invitaci&oacute;n.</td><td>Gerente, socio</td><td><a href="#cu-08">CU-08</a>, <a href="#cu-09">CU-09</a></td></tr>
@@ -257,7 +257,7 @@
   <figure class="cap" data-cap="s01-encargos">
     <ul class="leg">
       <li data-n="1"><b>Firma</b> (varios clientes) o <b>Mi empresa</b> (autogesti&oacute;n).</li>
-      <li data-n="2">Pesta&ntilde;as: Encargos, Clientes, Programador, Tareas, Flujos, Formularios, Calendario, Par&aacute;metros y Simulador.</li>
+      <li data-n="2">Men&uacute; del m&oacute;dulo: Encargos, Clientes, Calendario de vencimientos, Cartera, Par&aacute;metros del a&ntilde;o y Biblioteca. El tablero y la programaci&oacute;n est&aacute;n en <b>Mis Procesos</b>; los flujos y formularios en <b>Automatizaci&oacute;n</b>. El simulador de casos es de la maqueta y est&aacute; en la barra de simulaci&oacute;n.</li>
       <li data-n="3">Indicadores; cada uno filtra la grilla al pulsarlo.</li>
       <li data-n="4">Filtros Y/O, filtros guardados y filtros r&aacute;pidos anclados.</li>
       <li data-n="5">Ordenar, agrupar con subtotales, columnas, columnas fijas, CSV y Excel.</li>
@@ -270,13 +270,13 @@
     <ul class="leg">
       <li data-n="1">Panel lateral: sem&aacute;foro, obligaciones con vencimiento y estado, compuertas y equipo.</li>
       <li data-n="2">Acciones: recalcular, aprobar emisi&oacute;n, presentar (simulado), paquete 1125.</li>
-      <li data-n="3">Pesta&ntilde;as: resumen, vinculados, matriz, formularios, an&aacute;lisis, flujos, sanciones, bit&aacute;cora.</li>
+      <li data-n="3">Pesta&ntilde;as: resumen, vinculados, matriz, formularios, an&aacute;lisis, documento, programaci&oacute;n y tareas, sanciones, bit&aacute;cora.</li>
       <li data-n="4">Por qu&eacute; tiene cada obligaci&oacute;n, con su fuente.</li>
       <li data-n="5">Compuerta con su estado y el motivo si est&aacute; cerrada.</li>
     </ul>
   </figure>
   <div class="grid2" style="margin-top:12px">
-    <figure class="cap" data-cap="s06-flujos" data-marks="1"><figcaption>Pesta&ntilde;a Flujos y tareas: cada flujo disparado con su paso actual.</figcaption></figure>
+    <figure class="cap" data-cap="s06-flujos" data-marks="1"><figcaption>Pesta&ntilde;a Programaci&oacute;n y tareas: las programaciones del encargo, el bot&oacute;n para ver sus tareas en el tablero y cada flujo con su paso actual.</figcaption></figure>
     <figure class="cap" data-cap="s07-simulador" data-marks="0"><figcaption>La maqueta trae su propio simulador con 108 casos autom&aacute;ticos (ver <code>CASOS-SIMULADOR-MAQUETA.md</code>).</figcaption></figure>
   </div>
   <h3 style="margin-top:22px">Usa las piezas del sistema ECOREX</h3>
@@ -594,7 +594,7 @@
             <li data-n="2">Confirmaci&#243;n con las tarjetas creadas.</li>
           </ul>
         </figure><a class="st-sim" href="simulador.html#h2/17">&#9654; Este paso en el simulador: H2 &middot; paso 17</a></li>
-      <li><p>Los flujos cuya fecha de disparo ya pas&#243; crean sus tareas en el <span class="k">tablero de tareas</span> del sistema (PRY-0071), el mismo de Comercial o Mantenimientos.</p>
+      <li><p>Los flujos cuya fecha de disparo ya pas&#243; crean sus tareas en el tablero del sistema, <span class="k">Mis Procesos &gt; Administrar actividades</span> (PRY-0071), el mismo de Comercial o Mantenimientos.</p>
         <figure class="cap" data-cap="h2-18">
           <ul class="leg">
             <li data-n="1">Tarjeta nueva en el tablero.</li>
@@ -664,7 +664,7 @@
     <div class="cu-goal"><b>Resultado esperado:</b> el administrador del cliente invita por secciones; sin fecha de vencimiento un externo no se invita (RN-PT-98); la firma ve los accesos.</div>
     <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#t1/33">Temporada &middot; paso 33 <small>(2 pasos)</small></a> <a href="simulador.html#h4/5">H4 &middot; paso 5 <small>(5 pasos)</small></a> <a href="simulador.html#h5/17">H5 &middot; paso 17 <small>(2 pasos)</small></a><span class="cu-cas">Casos autom&aacute;ticos: <a class="vk ok" href="simulador.html#cC05/1" title="C05 &#183; Invitado externo sin vencimiento no se crea (RN-PT-98)">C05 &#10003;</a> <a class="vk ok" href="simulador.html#cH05/1" title="H05 &#183; La administradora invita a su equipo por secciones; un externo sin fecha se rechaza">H05 &#10003;</a></span></div>
     <ol class="steps">
-      <li><p>En su portal, en <b>Equipo de su empresa</b>, el administrador pulsa <span class="k">Invitar</span>, escribe el nombre, elige el tipo (Colaborador o Externo) y las secciones que tendr&#225;. Guarda sin fecha.</p>
+      <li><p>En su portal, en <b>Mi equipo</b>, el administrador pulsa <span class="k">Invitar</span>, escribe el nombre, elige el tipo (Colaborador o Externo) y las secciones que tendr&#225;. Guarda sin fecha.</p>
         <figure class="cap" data-cap="h4-05">
           <ul class="leg">
             <li data-n="1">Nombre del invitado.</li>
@@ -724,12 +724,11 @@
     <div class="cu-goal"><b>Resultado esperado:</b> un encargo visible, tres pesta&#241;as, solo sus secciones; una URL de otro cliente devuelve 403 y queda registrada.</div>
     <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#t1/31">Temporada &middot; paso 31 <small>(2 pasos)</small></a> <a href="simulador.html#h3/6">H3 &middot; paso 6</a> <a href="simulador.html#h4/10">H4 &middot; paso 10 <small>(4 pasos)</small></a><span class="cu-cas">Casos autom&aacute;ticos: <a class="vk ok" href="simulador.html#cH01/1" title="H01 &#183; El cliente solo ve lo suyo y no ve borradores ni compuertas">H01 &#10003;</a> <a class="vk ok" href="simulador.html#cH06/1" title="H06 &#183; La colaboradora solo ve sus secciones y no abre archivos de otro cliente">H06 &#10003;</a></span></div>
     <ol class="steps">
-      <li><p>La ficha del cliente solo tiene Resumen, Formularios y Flujos, con sus obligaciones y entregables. Compuertas, hallazgos y borradores de la firma no se muestran (RN-PT-95).</p>
+      <li><p>El cliente ve su encargo en 3 pasos: entregar informaci&#243;n, recibir entregables y confirmar la presentaci&#243;n. Compuertas, hallazgos y borradores de la firma no se muestran (RN-PT-95).</p>
         <figure class="cap" data-cap="h3-06">
           <ul class="leg">
-            <li data-n="1">Solo tres pesta&#241;as.</li>
-            <li data-n="2">Sus obligaciones y vencimientos.</li>
-            <li data-n="3">Entregables (vac&#237;o hasta que la firma publique).</li>
+            <li data-n="1">Los 3 pasos del encargo.</li>
+            <li data-n="2">Entregables (vac&#237;o hasta que la firma publique).</li>
           </ul>
         </figure><a class="st-sim" href="simulador.html#h3/6">&#9654; Este paso en el simulador: H3 &middot; paso 6</a></li>
       <li><p>Un colaborador solo abre las secciones que le asignaron; las dem&#225;s aparecen atenuadas.</p>
@@ -739,7 +738,7 @@
             <li data-n="2">F2: su secci&#243;n.</li>
           </ul>
         </figure><a class="st-sim" href="simulador.html#h4/10">&#9654; Este paso en el simulador: H4 &middot; paso 10</a></li>
-      <li><p>Si pega en el navegador la direcci&#243;n de un archivo de otro cliente y pulsa <span class="k">Abrir</span>...</p>
+      <li><p>Si pega en el navegador (en la maqueta: <span class="k">Pegar un enlace</span> de la barra de simulaci&#243;n) la direcci&#243;n de un archivo de otro cliente y pulsa <span class="k">Abrir</span>...</p>
         <figure class="cap" data-cap="h4-11">
           <ul class="leg">
             <li data-n="1">URL de un archivo ajeno.</li>
@@ -1040,7 +1039,7 @@
     <div class="cu-goal"><b>Resultado esperado:</b> movimiento rechazado con el motivo (RN-PT-40) y registrado en la bit&#225;cora.</div>
     <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#t1/51">Temporada &middot; paso 51 <small>(2 pasos)</small></a> <a href="simulador.html#h5/9">H5 &middot; paso 9 <small>(2 pasos)</small></a><span class="cu-cas">Casos autom&aacute;ticos: <a class="vk ok" href="simulador.html#cF03/1" title="F03 &#183; El tablero bloquea avanzar sin compuerta">F03 &#10003;</a> <a class="vk ok" href="simulador.html#cF05/1" title="F05 &#183; El avance de la tarea respeta la compuerta del flujo">F05 &#10003;</a></span></div>
     <ol class="steps">
-      <li><p>En el <span class="k">tablero de tareas</span> arrastre una tarjeta a una columna posterior. Si el cliente no ha enviado todo, el tablero la devuelve y dice por qu&#233;.</p>
+      <li><p>En <span class="k">Mis Procesos &gt; Administrar actividades</span> arrastre una tarjeta a una columna posterior. Si el cliente no ha enviado todo, el tablero la devuelve y dice por qu&#233;.</p>
         <figure class="cap" data-cap="h5-09">
           <ul class="leg">
             <li data-n="1">Tarjeta IL de EMPRESA DEMO.</li>
@@ -1723,7 +1722,7 @@
             <li data-n="2">Confirmaci&#243;n.</li>
           </ul>
         </figure><a class="st-sim" href="simulador.html#h11/3">&#9654; Este paso en el simulador: H11 &middot; paso 3</a></li>
-      <li><p>El cliente ve los entregables en su encargo y pulsa <span class="k">Generar enlace</span>.</p>
+      <li><p>En el paso 2 de su encargo, <span class="k">Ver entregables</span>, el cliente ve los archivos publicados y pulsa <span class="k">Generar enlace</span>.</p>
         <figure class="cap" data-cap="h11-04">
           <ul class="leg">
             <li data-n="1">Entregables publicados.</li>
@@ -1767,7 +1766,7 @@
     <div class="cu-goal"><b>Resultado esperado:</b> el cliente carga el n&#250;mero de acuse de cada obligaci&#243;n (9 a 14 d&#237;gitos); con todos, el encargo queda Presentado y el pa&#237;s por pa&#237;s Notificado.</div>
     <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#t1/108">Temporada &middot; paso 108 <small>(5 pasos)</small></a> <a href="simulador.html#h11/8">H11 &middot; paso 8 <small>(3 pasos)</small></a><span class="cu-cas">Casos autom&aacute;ticos: <a class="vk ok" href="simulador.html#cH08/1" title="H08 &#183; El cliente ve el estado por obligaci&#243;n y carga los acuses">H08 &#10003;</a></span></div>
     <ol class="steps">
-      <li><p>El cliente present&#243; ante la DIAN por su cuenta. En su encargo ve cada obligaci&#243;n con su estado y escribe el n&#250;mero del acuse.</p>
+      <li><p>El cliente present&#243; ante la DIAN por su cuenta. En el paso 3 de su encargo, <span class="k">Cargar acuses</span>, ve cada obligaci&#243;n con su estado y escribe el n&#250;mero del acuse.</p>
         <figure class="cap" data-cap="h11-08">
           <ul class="leg">
             <li data-n="1">Obligaciones con su estado.</li>
@@ -1785,7 +1784,7 @@
         <figure class="cap" data-cap="h11-10">
           <ul class="leg">
             <li data-n="1">Acuses cargados.</li>
-            <li data-n="2">Panel del encargo.</li>
+            <li data-n="2">Los 3 pasos del encargo.</li>
             <li data-n="3">Confirmaci&#243;n.</li>
           </ul>
         </figure><a class="st-sim" href="simulador.html#h11/10">&#9654; Este paso en el simulador: H11 &middot; paso 10</a></li>
@@ -1894,7 +1893,7 @@
     <div class="cu-goal"><b>Resultado esperado:</b> cada obligaci&#243;n dispara su flujo N d&#237;as antes del vencimiento y crea la tarjeta en el tablero.</div>
     <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#t1/12">Temporada &middot; paso 12 <small>(3 pasos)</small></a> <a href="simulador.html#h2/12">H2 &middot; paso 12</a> <a href="simulador.html#h11/11">H11 &middot; paso 11 <small>(2 pasos)</small></a><span class="cu-cas">Casos autom&aacute;ticos: <a class="vk ok" href="simulador.html#cF01/1" title="F01 &#183; El worker dispara los flujos al llegar la fecha">F01 &#10003;</a> <a class="vk ok" href="simulador.html#cF02/1" title="F02 &#183; Cambiar los d&#237;as antes, pausar y disparar ahora">F02 &#10003;</a> <a class="vk ok" href="simulador.html#cF06/1" title="F06 &#183; Dise&#241;ador de flujos: la compuerta C-ARR sale por Aprobado o Devuelto">F06 &#10003;</a> <a class="vk ok" href="simulador.html#cF07/1" title="F07 &#183; Constructor de formularios: el F2 trae la regla de la tasa">F07 &#10003;</a></span></div>
     <ol class="steps">
-      <li><p>En el <span class="k">Programador</span> abra una programaci&#243;n: cambie los d&#237;as antes y el responsable y vea los pasos del flujo con sus compuertas.</p>
+      <li><p>En <span class="k">Mis Procesos &gt; Programar actividad</span> abra una programaci&#243;n (cada encargo muestra las suyas en la pesta&#241;a Programaci&#243;n y tareas): cambie los d&#237;as antes y el responsable y vea los pasos del flujo con sus compuertas.</p>
         <figure class="cap" data-cap="s05-programacion">
           <ul class="leg">
             <li data-n="1">D&#237;as antes del vencimiento.</li>
@@ -1903,7 +1902,7 @@
             <li data-n="4">Guardar.</li>
           </ul>
         </figure><a class="st-sim" href="simulador.html#cF02/5">&#9654; Este paso en el simulador: Caso F02 &middot; paso 5</a></li>
-      <li><p>La grilla del programador muestra cada flujo con su fecha de disparo. Pulse <span class="k">Correr worker</span> para simular el paso de diez d&#237;as.</p>
+      <li><p>La grilla de Programar actividad muestra cada flujo con su fecha de disparo. Pulse <span class="k">Correr worker</span> para simular el paso de diez d&#237;as.</p>
         <figure class="cap" data-cap="h11-11">
           <ul class="leg">
             <li data-n="1">Programaciones con su fecha de disparo.</li>
@@ -1938,7 +1937,7 @@
           </ul>
         </figure><a class="st-sim" href="simulador.html#cF07/9">&#9654; Este paso en el simulador: Caso F07 &middot; paso 9</a></li>
     </ol>
-    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> Para este caso se agreg&#243; a la maqueta el bot&#243;n <b>Correr worker</b> en el Programador (AMPLIADA).</div>
+    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> Para este caso se agreg&#243; a la maqueta el bot&#243;n <b>Correr worker</b> en Programar actividad (AMPLIADA).</div>
   </article>
 
 </section>
@@ -1955,7 +1954,7 @@
 
     <div class="stat ok"><b>48/48</b><span>simuladas en la maqueta y cumplen</span></div>
 
-    <div class="stat"><b>774</b><span>pasos con su pantalla en el simulador</span></div>
+    <div class="stat"><b>772</b><span>pasos con su pantalla en el simulador</span></div>
 
   </div>
 
@@ -1974,13 +1973,13 @@
     <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Sin motivo no se suspende; con motivo el encargo queda Suspendido, las programaciones pausadas, el worker no dispara nada, el tablero no deja avanzar y el cliente ve "Encargo suspendido". Nada se borra.</div>
     <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-A01/1">Caso NV-A01 &middot; 11 pasos</a> <a class="vk ok" href="simulador.html#cNV-A01/1" title="NV-A01 &#183; El cliente no paga: la socia suspende el encargo">Veredicto &#10003;</a></div>
     <ol class="steps">
-      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-A01/2">Abrir el encargo de EMPRESA DEMO</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A01/4">Pulsar Suspender: ver el impacto</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A01/6">Confirmar sin motivo: bloqueado</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A01/8">Escribir el motivo y confirmar</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A01/10">Cerrar la ficha</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A01/12">Ir al tablero</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A01/14">Arrastrar una tarjeta del encargo a Terminado: el tablero no deja moverla</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A01/16">Adelantar el reloj 20 d&#237;as: el worker no dispara nada del encargo</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A01/18">Cerrar el reloj</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A01/20">Entrar como Mario (cliente)</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A01/22">Abrir el encargo: lo ve suspendido</a> <small>(Mario (C-ADM))</small></li></ol></li>
-      <li><p>La pantalla clave: Resultado: lo ve suspendido.</p>
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-A01/2">Abrir el encargo de EMPRESA DEMO</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A01/4">Pulsar Suspender: ver el impacto</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A01/6">Confirmar sin motivo: bloqueado</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A01/8">Escribir el motivo y confirmar</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A01/10">Cerrar la ficha</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A01/12">Ir al tablero</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A01/14">Arrastrar una tarjeta del encargo a Terminado: el tablero no deja moverla</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A01/16">Adelantar el reloj 20 d&#237;as: el worker no dispara nada del encargo</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A01/18">Cerrar el reloj</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A01/20">Entrar como Mario (cliente)</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A01/22">Su encargo aparece suspendido en el portal</a> <small>(Mario (C-ADM))</small></li></ol></li>
+      <li><p>La pantalla clave: Su encargo aparece suspendido en el portal.</p>
         <figure class="cap" data-cap="cNV-A01-11">
           <ul class="leg">
-            <li data-n="1">Resultado: lo ve suspendido</li>
+            <li data-n="1">Su encargo aparece suspendido en el portal</li>
           </ul>
-        </figure><a class="st-sim" href="simulador.html#cNV-A01/23">&#9654; Este paso en el simulador: caso NV-A01 &middot; paso 23</a></li>
+        </figure><a class="st-sim" href="simulador.html#cNV-A01/22">&#9654; Este paso en el simulador: caso NV-A01 &middot; paso 22</a></li>
     </ol>
     <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Estado: Suspendido &#183; sin motivo bloqueado: 1 &#183; mover tarea: false &#183; disparos del worker: 0 &#183; programaciones activas: 0 &#183; tareas 3 de 3 &#183; cliente ve: "Encargo suspendido: comun&#237;quese con la firma"</div>
   </article>
@@ -2010,13 +2009,13 @@
     <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Antes de confirmar se ve el impacto y el avance para facturar; despu&#233;s el encargo queda Cancelado, las tareas se cierran como Cancelada sin borrarse, las programaciones se detienen y las invitaciones se revocan.</div>
     <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-A03/1">Caso NV-A03 &middot; 7 pasos</a> <a class="vk ok" href="simulador.html#cNV-A03/1" title="NV-A03 &#183; El cliente cancela la orden a mitad del trabajo">Veredicto &#10003;</a></div>
     <ol class="steps">
-      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-A03/2">Abrir el encargo</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A03/4">Pulsar Cancelar encargo: ver lo que se afectar&#225;</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A03/6">Escribir el motivo y confirmar</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A03/8">Cerrar la ficha</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A03/10">Ver el tablero: tarjetas en Cancelada</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A03/12">Entrar como Mario (cliente)</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A03/14">Abrir el encargo: lo ve cancelado</a> <small>(Mario (C-ADM))</small></li></ol></li>
-      <li><p>La pantalla clave: Resultado: lo ve cancelado.</p>
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-A03/2">Abrir el encargo</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A03/4">Pulsar Cancelar encargo: ver lo que se afectar&#225;</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A03/6">Escribir el motivo y confirmar</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A03/8">Cerrar la ficha</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A03/10">Ver el tablero: tarjetas en Cancelada</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A03/12">Entrar como Mario (cliente)</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-A03/14">Su encargo aparece cancelado en el portal</a> <small>(Mario (C-ADM))</small></li></ol></li>
+      <li><p>La pantalla clave: Su encargo aparece cancelado en el portal.</p>
         <figure class="cap" data-cap="cNV-A03-07">
           <ul class="leg">
-            <li data-n="1">Resultado: lo ve cancelado</li>
+            <li data-n="1">Su encargo aparece cancelado en el portal</li>
           </ul>
-        </figure><a class="st-sim" href="simulador.html#cNV-A03/15">&#9654; Este paso en el simulador: caso NV-A03 &middot; paso 15</a></li>
+        </figure><a class="st-sim" href="simulador.html#cNV-A03/14">&#9654; Este paso en el simulador: caso NV-A03 &middot; paso 14</a></li>
     </ol>
     <div class="note" style="margin-top:10px"><b>Resultado obtenido:</b> Estado: Cancelado &#183; tareas 3 de 3 (abiertas sin cancelar: 0) &#183; programaciones vivas: 0 &#183; invitaciones vigentes: 0 &#183; impacto mostrado: s&#237;</div>
   </article>
@@ -2142,11 +2141,11 @@
     <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> La versi&#243;n 1 no se edita ni se sobrescribe; se abre la 2 con motivo; vuelve a necesitar C-EMI; el cliente ve la 2 vigente y la 1 Reemplazada y descargable.</div>
     <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-B04/1">Caso NV-B04 &middot; 13 pasos</a> <a class="vk ok" href="simulador.html#cNV-B04/1" title="NV-B04 &#183; La versi&#243;n publicada tiene un error: nace la versi&#243;n 2">Veredicto &#10003;</a></div>
     <ol class="steps">
-      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-B04/2">Abrir el documento publicado</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B04/4">Pulsar Nueva versi&#243;n</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B04/6">Confirmar sin motivo: bloqueado</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B04/8">Escribir el motivo y abrir la versi&#243;n 2</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B04/10">Publicar sin C-EMI: bloqueado</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B04/12">Entrar como la socia</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B04/14">Abrir TECNOLOG&#205;A SIMULADA</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-B04/16">Aprobar de nuevo la emisi&#243;n</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-B04/18">Entrar como el gerente</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-B04/20">Abrir el documento</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B04/22">Publicar la versi&#243;n 2</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B04/24">Entrar como Tatiana (cliente)</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B04/26">Abrir el encargo: la v2 vigente y la v1 Reemplazada</a> <small>(Tatiana (C-ADM))</small></li></ol></li>
-      <li><p>La pantalla clave: Resultado: la v2 vigente y la v1 Reemplazada.</p>
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-B04/2">Abrir el documento publicado</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B04/4">Pulsar Nueva versi&#243;n</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B04/6">Confirmar sin motivo: bloqueado</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B04/8">Escribir el motivo y abrir la versi&#243;n 2</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B04/10">Publicar sin C-EMI: bloqueado</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B04/12">Entrar como la socia</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B04/14">Abrir TECNOLOG&#205;A SIMULADA</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-B04/16">Aprobar de nuevo la emisi&#243;n</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-B04/18">Entrar como el gerente</a> <small>(Sof&#237;a (T-SOC))</small></li><li><a href="simulador.html#cNV-B04/20">Abrir el documento</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B04/22">Publicar la versi&#243;n 2</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B04/24">Entrar como Tatiana (cliente)</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-B04/26">Paso 2: Ver entregables: la v2 vigente y la v1 Reemplazada</a> <small>(Tatiana (C-ADM))</small></li></ol></li>
+      <li><p>La pantalla clave: Resultado: Ver entregables: la v2 vigente y la v1 Reemplazada.</p>
         <figure class="cap" data-cap="cNV-B04-13">
           <ul class="leg">
-            <li data-n="1">Resultado: la v2 vigente y la v1 Reemplazada</li>
+            <li data-n="1">Resultado: Ver entregables: la v2 vigente y la v1 Reemplazada</li>
           </ul>
         </figure><a class="st-sim" href="simulador.html#cNV-B04/27">&#9654; Este paso en el simulador: caso NV-B04 &middot; paso 27</a></li>
     </ol>
@@ -2514,7 +2513,7 @@
     <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Ambas acciones se bloquean con un mensaje que dice qu&#233; falta y qui&#233;n lo tiene.</div>
     <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-D05/1">Caso NV-D05 &middot; 6 pasos</a> <a class="vk ok" href="simulador.html#cNV-D05/1" title="NV-D05 &#183; Saltarse el orden de los pasos">Veredicto &#10003;</a></div>
     <ol class="steps">
-      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-D05/2">El portal de Mario no ofrece cargar acuses antes de la emisi&#243;n</a> <small>(Mario (C-ADM))</small></li><li><a href="simulador.html#cNV-D05/4">Aunque la petici&#243;n de cargar el acuse llegue igual, se bloquea</a> <small>(Mario (C-ADM))</small></li><li><a href="simulador.html#cNV-D05/6">Cerrar la consola t&#233;cnica</a> <small>(Mario (C-ADM))</small></li><li><a href="simulador.html#cNV-D05/8">Entrar como el gerente</a> <small>(Mario (C-ADM))</small></li><li><a href="simulador.html#cNV-D05/10">Abrir EMPRESA DEMO</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-D05/12">Pulsar Presentar sin C-EMI: bloqueado</a> <small>(Andr&#233;s (T-GER))</small></li></ol></li>
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-D05/2">Paso 3 del encargo: no ofrece cargar acuses antes de la emisi&#243;n</a> <small>(Mario (C-ADM))</small></li><li><a href="simulador.html#cNV-D05/4">Aunque la petici&#243;n de cargar el acuse llegue igual, se bloquea</a> <small>(Mario (C-ADM))</small></li><li><a href="simulador.html#cNV-D05/6">Cerrar la consola t&#233;cnica</a> <small>(Mario (C-ADM))</small></li><li><a href="simulador.html#cNV-D05/8">Entrar como el gerente</a> <small>(Mario (C-ADM))</small></li><li><a href="simulador.html#cNV-D05/10">Abrir EMPRESA DEMO</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-D05/12">Pulsar Presentar sin C-EMI: bloqueado</a> <small>(Andr&#233;s (T-GER))</small></li></ol></li>
       <li><p>La pantalla clave: Resultado: bloqueado.</p>
         <figure class="cap" data-cap="cNV-D05-06">
           <ul class="leg">
@@ -2742,7 +2741,7 @@
     <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Se comparan NIT, a&#241;o y formulario con la obligaci&#243;n; se rechaza con el motivo y la DI no cambia de estado.</div>
     <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-F03/1">Caso NV-F03 &middot; 2 pasos</a> <a class="vk ok" href="simulador.html#cNV-F03/1" title="NV-F03 &#183; Acuse que no corresponde">Veredicto &#10003;</a></div>
     <ol class="steps">
-      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-F03/2">Abrir el encargo</a> <small>(Mario (C-ADM))</small></li><li><a href="simulador.html#cNV-F03/4">Cargar el archivo de acuse</a> <small>(Mario (C-ADM))</small></li></ol></li>
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-F03/2">Paso 3 del encargo: Cargar acuses</a> <small>(Mario (C-ADM))</small></li><li><a href="simulador.html#cNV-F03/4">Cargar el archivo de acuse</a> <small>(Mario (C-ADM))</small></li></ol></li>
       <li><p>La pantalla clave: Resultado de: cargar el archivo de acuse.</p>
         <figure class="cap" data-cap="cNV-F03-02">
           <ul class="leg">
@@ -3021,7 +3020,7 @@
       <tr><td><a href="simulador.html#cG02/1">G02</a></td><td>Calidad y emisi&#243;n</td><td>C-EMI: solo el socio aprueba y nunca con hallazgo A abierto</td><td>Documentador rechazado; socia bloqueada por el hallazgo; Diego corrige la DI y verifica (Candidato); Calidad cierra con evidencia; con el F-C3 guardado la socia aprueba.</td><td>Aprobado por: Sof&#237;a Socia &#183; etapa Aprobaci&#243;n (C-EMI)</td><td>22</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="simulador.html#cG03/1">G03</a></td><td>Calidad y emisi&#243;n</td><td>Presentar ante la DIAN (simulado) y cargar acuses</td><td>DI, IL e IM Presentadas y CbC Notificada con acuse simulado; tareas en Presentado.</td><td>DI Presentada &#183; Acuse DIAN 91175478 (simulado)</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="simulador.html#cG04/1">G04</a></td><td>Calidad y emisi&#243;n</td><td>Presentaci&#243;n extempor&#225;nea y exposici&#243;n a sanci&#243;n</td><td>La bit&#225;cora marca EXTEMPOR&#193;NEA y la calculadora B1 muestra la exposici&#243;n con su tope y fuente.</td><td>Exposici&#243;n $ 1.505.000 (sin tope)</td><td>6</td><td><span class="pill ok">CUMPLE</span></td></tr>
-      <tr><td><a href="simulador.html#cH01/1">H01</a></td><td>Roles y portal</td><td>El cliente solo ve lo suyo y no ve borradores ni compuertas</td><td>1 encargo visible, 3 pesta&#241;as, sin compuertas; no puede crear encargos (RN-PT-95).</td><td>1 encargo &#183; 3 pesta&#241;as &#183; 0 compuertas visibles</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cH01/1">H01</a></td><td>Roles y portal</td><td>El cliente solo ve lo suyo y no ve borradores ni compuertas</td><td>1 encargo visible en 3 pasos, sin men&#250; del sistema ni compuertas; no puede crear encargos (RN-PT-95).</td><td>1 encargo &#183; 3 pasos &#183; 0 compuertas visibles &#183; men&#250; del sistema visible: no</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="simulador.html#cH02/1">H02</a></td><td>Roles y portal</td><td>KPIs y sem&#225;foro de la cartera</td><td>Solo queda SERVICIOS PRUEBA (hallazgo A abierto).</td><td>ENC-25-004 SERVICIOS PRUEBA LTDA</td><td>3</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="simulador.html#cA06/1">A06</a></td><td>Alta y configuraci&#243;n</td><td>El encargo nuevo nace en Borrador con su &#225;rbol de secciones e insumos</td><td>Encargo en Borrador, sin flujos disparados, con el &#225;rbol de la biblioteca vigente (provisional) y la lista de insumos que pide.</td><td>ENC-25-011 en Borrador &#183; 11 secciones Pendientes &#183; 0 tareas</td><td>3</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="simulador.html#cA07/1">A07</a></td><td>Alta y configuraci&#243;n</td><td>La socia activa el encargo: aviso sin cifras y tarjetas en el tablero</td><td>Biblioteca anclada (RN-PT-04), aviso al cliente sin cifras ni vinculados (RN-PT-96) y los flujos vencidos en el tablero.</td><td>Biblioteca v3 &#183; 3 tarjeta(s) &#183; aviso sin cifras: true</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
@@ -3047,7 +3046,7 @@ Casilla 86</td><td>2</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="simulador.html#cH03/1">H03</a></td><td>Roles y portal</td><td>Primer ingreso: invitaci&#243;n de 72 h, MFA y autorizaci&#243;n de datos</td><td>C&#243;digo errado rechazado; con el correcto y la autorizaci&#243;n (Ley 1581 de 2012) ve "Qu&#233; me falta".</td><td>Antes: Invitado &#183; ahora Activo</td><td>5</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="simulador.html#cH04/1">H04</a></td><td>Roles y portal</td><td>La invitaci&#243;n vence a las 72 horas</td><td>El portal muestra Invitaci&#243;n vencida; la firma ve el estado y puede reenviarla.</td><td>Invitaci&#243;n del 2026-07-20</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="simulador.html#cH05/1">H05</a></td><td>Roles y portal</td><td>La administradora invita a su equipo por secciones; un externo sin fecha se rechaza</td><td>Sin fecha de vencimiento se rechaza (RN-PT-98); con fecha queda invitado con la secci&#243;n F2.</td><td>Tom&#225;s Tesorer&#237;a &#183; Invitado externo &#183; F2 &#183; hasta 2026-09-30</td><td>5</td><td><span class="pill ok">CUMPLE</span></td></tr>
-      <tr><td><a href="simulador.html#cH06/1">H06</a></td><td>Roles y portal</td><td>La colaboradora solo ve sus secciones y no abre archivos de otro cliente</td><td>F1 y F4 aparecen como asignados a otro usuario; la URL ajena da 403 y queda en la bit&#225;cora de ese encargo.</td><td>Acceso denegado (403) a RI-02 para Paula Colaboradora (el archivo pertenece a otro cliente) desde IP 192.0.2.15 (simulada)</td><td>3</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cH06/1">H06</a></td><td>Roles y portal</td><td>La colaboradora solo ve sus secciones y no abre archivos de otro cliente</td><td>F1 y F4 aparecen como asignados a otro usuario; la URL ajena da 403 y queda en la bit&#225;cora de ese encargo.</td><td>Acceso denegado (403) a RI-02 para Paula Colaboradora (el archivo pertenece a otro cliente) desde IP 192.0.2.15 (simulada)</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="simulador.html#cH07/1">H07</a></td><td>Roles y portal</td><td>Entregables: enlace de 15 minutos y descarga en la bit&#225;cora</td><td>Cada descarga queda en la bit&#225;cora; a los 16 minutos el enlace venci&#243; y hay que generar otro (RN-PT-97).</td><td>2 descargas y 1 intento con enlace vencido en la bit&#225;cora</td><td>7</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="simulador.html#cH08/1">H08</a></td><td>Roles y portal</td><td>El cliente ve el estado por obligaci&#243;n y carga los acuses</td><td>Un n&#250;mero corto se rechaza; con todos los acuses el encargo pasa a Presentado.</td><td>Primer intento: Pendiente &#183; etapa Presentado &#183; DI Acuse DIAN 91000001234 (cargado por Tatiana Cliente)</td><td>6</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="simulador.html#cH09/1">H09</a></td><td>Roles y portal</td><td>Cartera de la socia: etapas, vencimientos y rojo por holgura negativa</td><td>Barras por etapa, vencimientos de 6 semanas por semana y encargos en rojo por holgura negativa.</td><td>Rojos antes: 1 &#183; con holgura negativa: ENC-25-001, ENC-25-007, ENC-25-010</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>

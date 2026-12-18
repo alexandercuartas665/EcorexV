@@ -858,7 +858,7 @@
     var x = eqOrig(e), ar = M.TAREAS.filter(function (t) { return t.encId === e.id && t.archivada; });
     if (ar.length && M.ME.cara === 'firma') { x += '<div class="note amber" id="nv-arch-alert" style="margin-top:6px">Tarea del flujo archivada: ' + ar.map(function (t) { return t.codigo + ' <button class="btn btn-sm" data-act="novArchRest" data-tid="' + t.id + '" id="nv-arch-rest-' + t.id + '">Restaurar</button>'; }).join(' ') + '</div>'; }
     if (e.ifeTarea && !e.ifeTarea.hecho) { x += '<div class="note ' + (e.ifeTarea.escalada ? 'red' : 'amber') + '" id="nv-ife" style="margin-top:6px">' + h(e.ifeTarea.titulo) + (e.ifeTarea.escalada ? ' \u00b7 escalada a la socia' : '') + (M.ME.cara === 'cliente' ? ' <button class="btn btn-sm" data-act="novIfeOk" id="nv-ife-ok">Marcar verificado</button>' : '') + '</div>'; }
-    if (!e.presentado && e.alcance && e.alcance.DI) { x += '<button class="btn btn-sm" data-act="novAcuseArch" id="nv-kdm-13" style="margin-top:6px">Cargar archivo de acuse (KDM-13)</button>'; }
+    if (!e.presentado && e.alcance && e.alcance.DI) { x += '<button class="btn btn-sm" data-act="novAcuseArch" id="nv-kdm-13" style="margin-top:6px">' + (M.ME.cara === 'cliente' ? 'Cargar el archivo del acuse' : 'Cargar archivo de acuse (KDM-13)') + '</button>'; }
     return x;
   };
 

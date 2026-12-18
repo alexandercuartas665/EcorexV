@@ -54,6 +54,7 @@
 
   /* ---------------- Toasts ---------------- */
   M.toast = function (msg, actLabel, actFn) {
+    if (M.ME && M.ME.cara === 'cliente' && M.sinCodigos) { msg = M.sinCodigos(msg); }
     var box = M.$('#toasts');
     var el = document.createElement('div');
     el.className = 'toast';

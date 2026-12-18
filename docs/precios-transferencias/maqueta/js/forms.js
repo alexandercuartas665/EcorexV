@@ -227,17 +227,30 @@
     M.log(M.F.e, 'Invitado externo ' + M.$('#inv-mail').value + ' hasta ' + v); M.closeModal(); M.toast('Invitaci\u00f3n enviada (simulado); acceso hasta ' + v); return true;
   };
 
-  /* ---------------- Portal del cliente: que me falta ---------------- */
+  /* ---------------- Portal del cliente: sus encargos en 3 pasos ---------------- */
+  function pasosDe(e) {
+    var env = ['F1', 'F2', 'F3', 'F4'].filter(function (k) { return ['Enviado', 'Aceptado'].indexOf(e.forms[k].estado) >= 0; }).length;
+    var pub = e.doc && e.doc.pub, emi = M.gate(e, 'C-EMI').ok;
+    var obl = ['DI', 'IL', 'IM', 'CBC'].filter(function (k) { return e.alcance[k]; }), ac = obl.filter(function (k) { return ['Presentada', 'Notificada'].indexOf((e.oblEstado[k] || {}).estado) >= 0; }).length;
+    var st = [env === 4 ? 'done' : 'cur', !pub ? 'lock' : e.presentado ? 'done' : 'cur', !emi ? 'lock' : ac === obl.length ? 'done' : 'cur'];
+    return { env: env, pub: pub, emi: emi, obl: obl.length, ac: ac, st: st };
+  }
   M.renderPortal = function () {
     if (M.ME.cara !== 'cliente' || M.portalGate()) { return; }
-    var encs = M.encVisibles(), c = M.cliente(M.ME.clienteId), html = '';
+    var encs = M.encVisibles(), html = '';
     var pend = 0; encs.forEach(function (e) { pend += M.formsPend(e).filter(function (k) { return e.forms[k].estado !== 'Enviado' && M.puedeSeccion(k); }).length; });
-    html += '<div class="portal-hero"><span class="prog-ring" style="--p:' + (encs.length ? Math.round(encs.reduce(function (a, e) { return a + (4 - M.formsPend(e).length); }, 0) / (encs.length * 4) * 100) : 0) + ';width:64px;height:64px"><b style="width:50px;height:50px">' + pend + '</b></span><div><div class="big">' + (pend ? 'Le faltan ' + pend + ' formulario(s)' : 'No tiene pendientes') + '</div><div class="muted">' + h(c.nombre) + ' \u00b7 la firma solo ve lo que usted env\u00eda; los borradores de la firma no se muestran aqu\u00ed (RN-PT-95).</div></div></div>';
+    var pct = encs.length ? Math.round(encs.reduce(function (a, e) { return a + (4 - M.formsPend(e).length); }, 0) / (encs.length * 4) * 100) : 0;
+    html += '<div class="portal-hero"><span class="prog-ring" style="--p:' + pct + ';width:64px;height:64px"><b style="width:50px;height:50px">' + pend + '</b></span><div><div class="big">' + (pend ? 'Le faltan ' + pend + ' formulario(s) por entregar' : 'No tiene formularios pendientes') + '</div><div class="muted">Hola, ' + h(M.ME.nombre.split(' ')[0]) + '. Cada encargo se cumple en 3 pasos. La firma solo ve lo que usted env\u00eda.</div></div></div>';
     encs.forEach(function (e) {
-      html += '<div class="sec" style="margin-bottom:12px"><div class="sec-h">' + I('briefcase') + '<h5>' + e.codigo + ' \u00b7 A\u00f1o gravable ' + e.ag + '</h5><span class="sp"></span><button class="btn btn-sm" data-act="openEnc" data-id="' + e.id + '" data-tab="resumen" id="pe-' + e.id + '">' + I('download') + 'Entregables y acuses</button>' + M.dueHtml(e.vence) + '</div>';
-      html += '<div class="flist">' + ['F1', 'F2', 'F3', 'F4'].map(function (k) { var f = e.forms[k], p = f.estado === 'Aceptado' ? 100 : avance(e, k), ok = M.puedeSeccion(k); return '<div class="fitem" ' + (ok ? 'data-act="portalForm"' : 'style="opacity:.55;cursor:default"') + ' data-id="' + e.id + '" data-k="' + k + '" data-form="' + k + '"><span class="prog-ring" style="--p:' + p + '"><b>' + p + '%</b></span><div><div class="t">' + h(M.FORMS[k].titulo) + ' <span class="sys-code" title="Formulario del constructor del sistema">' + M.FORX[k] + '</span></div><div class="s">' + (!ok ? 'Asignado a otro usuario de su empresa' : f.estado === 'Devuelto' ? '<span style="color:var(--t-rose)">Devuelto: ' + h(f.obs[f.obs.length - 1]) + '</span>' : h(M.FORMS[k].desc)) + '</div></div><span class="sp"></span>' + M.formPill(f.estado) + '</div>'; }).join('') + '</div></div>';
+      var P = pasosDe(e);
+      html += '<div class="pcard" data-penc="' + e.id + '"><div class="pcard-h"><h3>Precios de transferencia \u00b7 a\u00f1o gravable ' + e.ag + '</h3>' + (M.novPill ? M.novPill(e) : '') + '<span class="sp"></span><span class="vence">' + I('calendar') + ' Presentaci\u00f3n ante la DIAN: <b>' + M.fd(e.vence) + '</b></span></div>';
+      html += '<div class="p-step ' + P.st[0] + '"><span class="p-num">' + (P.st[0] === 'done' ? '\u2713' : '1') + '</span><div><div class="p-t">Entregue su informaci\u00f3n</div><div class="p-s">' + P.env + ' de 4 formularios enviados. Se guardan solos mientras los llena.</div>';
+      html += '<div class="flist">' + ['F1', 'F2', 'F3', 'F4'].map(function (k) { var f = e.forms[k], p = f.estado === 'Aceptado' ? 100 : avance(e, k), ok = M.puedeSeccion(k); return '<div class="fitem" ' + (ok ? 'data-act="portalForm"' : 'style="opacity:.55;cursor:default"') + ' data-id="' + e.id + '" data-k="' + k + '" data-form="' + k + '"><span class="prog-ring" style="--p:' + p + '"><b>' + p + '%</b></span><div><div class="t">' + h(M.FORMS[k].titulo) + '</div><div class="s">' + (!ok ? 'Asignado a otro usuario de su empresa' : f.estado === 'Devuelto' ? '<span style="color:var(--t-rose)">Devuelto: ' + h(f.obs[f.obs.length - 1]) + '</span>' : h(M.FORMS[k].desc)) + '</div></div><span class="sp"></span>' + M.formPill(f.estado) + '</div>'; }).join('') + '</div></div><span></span></div>';
+      html += '<div class="p-step ' + P.st[1] + '"><span class="p-num">' + (P.st[1] === 'done' ? '\u2713' : '2') + '</span><div><div class="p-t">Reciba los entregables</div><div class="p-s">' + (P.pub ? 'Versi\u00f3n ' + P.pub.v + ' lista para descargar.' : 'La firma los publica aqu\u00ed cuando termine el an\u00e1lisis.') + '</div></div><button class="btn btn-sm' + (P.st[1] === 'cur' ? ' btn-primary' : '') + '" data-act="openEnc" data-id="' + e.id + '" data-tab="entregables" id="ps-' + e.id + '-2">' + I('download') + 'Ver entregables</button></div>';
+      html += '<div class="p-step ' + P.st[2] + '"><span class="p-num">' + (P.st[2] === 'done' ? '\u2713' : '3') + '</span><div><div class="p-t">Confirme la presentaci\u00f3n</div><div class="p-s">' + (P.emi ? P.ac + ' de ' + P.obl + ' acuses de la DIAN cargados.' : 'Se habilita cuando la firma apruebe el informe.') + '</div></div><button class="btn btn-sm' + (P.st[2] === 'cur' ? ' btn-primary' : '') + '" data-act="openEnc" data-id="' + e.id + '" data-tab="presentacion" id="ps-' + e.id + '-3">' + I('upload') + 'Cargar acuses</button></div>';
+      html += '</div>';
     });
-    html = M.urlBarHtml() + html + M.equipoHtml();
+    html += M.equipoHtml();
     M.$('#tab-portal').innerHTML = html || '<div class="muted">Sin encargos.</div>';
   };
   ACT.portalForm = function (el) { M.openEnc(el.getAttribute('data-id'), 'formularios'); CUR.k = el.getAttribute('data-k'); CUR.showErr = false; rerender(); };

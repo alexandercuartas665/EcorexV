@@ -677,18 +677,18 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 ### H01 - El cliente solo ve lo suyo y no ve borradores ni compuertas
 
 - **Actor:** Mario Cliente (C-ADM)
-- **Contexto:** Mario (cliente de EMPRESA DEMO) entra: portal con su encargo; la ficha muestra solo Resumen, Formularios y Flujos.
+- **Contexto:** Mario (cliente de EMPRESA DEMO) entra: un portal propio, sin el menu del sistema, con su encargo en 3 pasos.
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** 1 encargo visible, 3 pestanas, sin compuertas; no puede crear encargos (RN-PT-95).
+- **Esperado:** 1 encargo visible en 3 pasos, sin menu del sistema ni compuertas; no puede crear encargos (RN-PT-95).
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Portal del cliente (mirar)
-2. Abrir el encargo
-3. Ver las pestanas disponibles: solo Resumen, Formularios y Flujos (mirar)
+1. Portal del cliente: sin el menu del sistema (mirar)
+2. Su encargo en 3 pasos: entregar, recibir, presentar (mirar)
+3. Abrir el paso 2: el encargo muestra solo los 3 pasos, sin compuertas
 4. [Prueba tecnica] Forzar la peticion de crear un encargo: rechazada
 
-**Resultado obtenido:** CUMPLE - 1 encargo - 3 pestanas - 0 compuertas visibles
+**Resultado obtenido:** CUMPLE - 1 encargo - 3 pasos - 0 compuertas visibles - menu del sistema visible: no
 
 ### H02 - KPIs y semaforo de la cartera
 
@@ -1192,8 +1192,9 @@ Casilla 86
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
 1. Portal: F1 y F4 asignados a otro usuario (mirar)
-2. Pegar la URL de un archivo de otro cliente
-3. Abrir: acceso denegado
+2. Barra de la maqueta: Pegar un enlace
+3. Pegar la URL de un archivo de otro cliente
+4. Abrir: acceso denegado
 
 **Resultado obtenido:** CUMPLE - Acceso denegado (403) a RI-02 para Paula Colaboradora (el archivo pertenece a otro cliente) desde IP 192.0.2.15 (simulada)
 
@@ -1206,7 +1207,7 @@ Casilla 86
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir el encargo: Entregables
+1. Paso 2 del encargo: Ver entregables
 2. Generar el enlace de descarga (15 minutos)
 3. Descargar: queda en la bitacora
 4. Esperar 16 minutos (reloj de la maqueta)
@@ -1225,7 +1226,7 @@ Casilla 86
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir el encargo: estado por obligacion
+1. Paso 3 del encargo: Cargar acuses
 2. Cargar un acuse de 5 digitos en la DI: rechazado
 3. Cargar el acuse de DI
 4. Cargar el acuse de IL
@@ -1286,7 +1287,7 @@ Casilla 86
 8. Adelantar el reloj 20 dias: el worker no dispara nada del encargo
 9. Cerrar el reloj
 10. Entrar como Mario (cliente)
-11. Abrir el encargo: lo ve suspendido
+11. Su encargo aparece suspendido en el portal (mirar)
 
 **Resultado obtenido:** CUMPLE - Estado: Suspendido - sin motivo bloqueado: 1 - mover tarea: false - disparos del worker: 0 - programaciones activas: 0 - tareas 3 de 3 - cliente ve: "Encargo suspendido: comuniquese con la firma"
 
@@ -1321,7 +1322,7 @@ Casilla 86
 4. Cerrar la ficha
 5. Ver el tablero: tarjetas en Cancelada
 6. Entrar como Mario (cliente)
-7. Abrir el encargo: lo ve cancelado
+7. Su encargo aparece cancelado en el portal (mirar)
 
 **Resultado obtenido:** CUMPLE - Estado: Cancelado - tareas 3 de 3 (abiertas sin cancelar: 0) - programaciones vivas: 0 - invitaciones vigentes: 0 - impacto mostrado: si
 
@@ -1457,7 +1458,7 @@ Casilla 86
 10. Abrir el documento
 11. Publicar la version 2
 12. Entrar como Tatiana (cliente)
-13. Abrir el encargo: la v2 vigente y la v1 Reemplazada
+13. Paso 2: Ver entregables: la v2 vigente y la v1 Reemplazada
 
 **Resultado obtenido:** CUMPLE - Vigente: v2 - v1 Reemplazada con su huella intacta: si - publicar sin C-EMI bloqueado: true - sin motivo bloqueado: 1 - entregables muestran la v1 Reemplazada: si
 
@@ -1803,7 +1804,7 @@ Casilla 86
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. El portal de Mario no ofrece cargar acuses antes de la emision
+1. Paso 3 del encargo: no ofrece cargar acuses antes de la emision
 2. Aunque la peticion de cargar el acuse llegue igual, se bloquea
 3. Cerrar la consola tecnica
 4. Entrar como el gerente
@@ -2064,7 +2065,7 @@ Casilla 86
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir el encargo
+1. Paso 3 del encargo: Cargar acuses
 2. Cargar el archivo de acuse
 
 **Resultado obtenido:** CUMPLE - Motivo: NIT 999000077 (la obligacion es del 999000001); ano 2024 (la obligacion es del 2025); formulario 110 (se espera el 120) - DI: Pendiente

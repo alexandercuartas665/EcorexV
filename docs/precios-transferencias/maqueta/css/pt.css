@@ -157,3 +157,56 @@
 .mtx td > select.in[data-f="pais"] { min-width: 150px; }
 .mtx td > input.in[data-f="monto"], .mtx td > input.in[data-f="principal"] { min-width: 130px; }
 .top-chip { white-space: nowrap; }
+
+/* ---- Barra de la maqueta: controles que NO son del producto (reloj, entrar como, simulador) ---- */
+.sim-banner { height: 30px; box-sizing: border-box; padding: 0 10px 0 16px; white-space: nowrap; }
+.sim-banner .sb-txt { font-weight: 500; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.sim-banner .sb-sp { flex: 1; }
+.sim-banner .sb-lbl { font-weight: 600; opacity: .75; }
+.sim-banner .sb-btn { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px; border: 1px solid rgba(180,83,9,.35); border-radius: 7px; background: rgba(255,255,255,.55); color: inherit; font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+.sim-banner .sb-btn:hover { background: #fff; }
+.sim-banner .sb-btn b { font-weight: 800; letter-spacing: 0; }
+.sim-banner .hoy-chip { border-style: dashed; }
+#sb-url { display: none; }
+.cara-cliente #sb-url { display: inline-flex; }
+.top-me { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.top-me .avatar { width: 28px; height: 28px; font-size: 11px; }
+.nav-grp.active { color: var(--ink); }
+
+/* ---- Portal del cliente: pagina propia, sin el menu del sistema ---- */
+.ptop { display: none; }
+.cara-cliente .rail, .cara-cliente .sidebar, .cara-cliente .topbar, .cara-cliente .module-head { display: none !important; }
+.cara-cliente .ptop { display: flex; align-items: center; gap: 12px; padding: 12px 28px; background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 30px; z-index: 6; }
+.ptop-logo { width: 34px; height: 34px; border-radius: 10px; background: var(--ink); color: var(--surface); display: grid; place-items: center; font-weight: 900; }
+.ptop-id { display: flex; flex-direction: column; line-height: 1.2; }
+.ptop-id b { font-size: 14px; }
+.ptop-id span { font-size: 12px; color: var(--ink-3); }
+.ptop .sp { flex: 1; }
+.ptop-emp { font-size: 12.5px; font-weight: 700; color: var(--ink-2); padding: 4px 10px; border: 1px solid var(--line-2); border-radius: 999px; }
+.ptop .avatar { width: 30px; height: 30px; font-size: 11px; }
+.ptop-nm { font-size: 13px; font-weight: 600; }
+.cara-cliente .content { max-width: 980px; margin: 0 auto; width: 100%; }
+.p-hola { margin: 6px 0 14px; }
+.p-hola h1 { font-size: 24px; margin: 0 0 4px; }
+.p-hola p { margin: 0; color: var(--ink-3); font-size: 13.5px; }
+.pcard { border: 1px solid var(--line-2); border-radius: 18px; background: var(--surface); padding: 18px 20px; margin-bottom: 16px; }
+.pcard-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.pcard-h h3 { margin: 0; font-size: 16px; }
+.pcard-h .sp { flex: 1; }
+.pcard-h .vence { font-size: 12.5px; color: var(--ink-2); }
+.p-step { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: start; padding: 12px 0; border-top: 1px solid var(--line); }
+.p-step:first-of-type { border-top: 0; }
+.p-num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 13px; background: var(--surface-3); color: var(--ink-2); }
+.p-step.cur .p-num { background: var(--ink); color: var(--surface); }
+.p-step.done .p-num { background: var(--t-green-bg); color: var(--t-green); }
+.p-step .p-t { font-weight: 800; font-size: 14px; }
+.p-step .p-s { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+.p-step .flist { margin-top: 10px; }
+.p-step.lock { opacity: .6; }
+.cara-cliente .sys-code, .ficha-cli .sys-code { display: none !important; }
+.ficha-cli .fx-wrap { grid-template-columns: 1fr !important; }
+.ficha-cli .f-side { display: none !important; }
+.ficha-cli .f-tab b.n { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--surface-3); font-size: 11px; margin-right: 2px; }
+.ficha-cli .f-tab.on b.n { background: var(--ink); color: var(--surface); }
+.pcard-h svg { width: 14px; height: 14px; vertical-align: -2px; flex: none; }
+.pcard-h .vence { display: inline-flex; align-items: center; gap: 5px; }

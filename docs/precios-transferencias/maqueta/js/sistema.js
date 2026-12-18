@@ -97,6 +97,7 @@
       if (B.alc === 'mias' && (t.responsableId !== M.ME.id || t.hecho)) { return false; }
       if (B.alc === 'sin' && t.responsableId) { return false; }
       if (B.user && t.responsableId !== B.user) { return false; }
+      if (B.enc && t.encId !== B.enc) { return false; }
       if (B.obl && t.obl !== B.obl) { return false; }
       if (B.estado != null && M.colDe(t) !== B.estado) { return false; }
       return true;
@@ -112,6 +113,7 @@
     var html = '<div class="sys-head"><button class="sys-back-l" data-act="sysTableros">' + I('chevl') + 'Todos los tableros</button>';
     html += '<div class="sys-title"><h2>' + h(M.TABLERO.nombre) + '</h2><span class="pill t-amber"><i class="d"></i>En progreso</span><span class="sys-date">' + I('calendar') + 'Vence ' + M.fd(L.vencimiento('999000011', 2025).fecha) + '</span><span class="sys-code">' + M.TABLERO.codigo + '</span></div>';
     html += '<div class="sys-sub">' + h(M.TABLERO.desc) + ' Toca cualquier valor para filtrar.</div>';
+    if (B.enc && M.enc(B.enc)) { var fe = M.enc(B.enc); html += '<div class="sys-frow" id="kb-fenc"><span class="sys-fl">' + I('briefcase') + 'Encargo</span><button class="sys-chip on" data-act="bdEncX" title="Quitar el filtro">' + h(fe.codigo + ' \u00b7 ' + M.cliente(fe.clienteId).nombre) + ' \u00d7</button></div>'; }
     html += '<div class="sys-frow"><span class="sys-fl">' + I('flag') + 'Estado</span>' + M.COLUMNAS.map(function (c, i) { return '<button class="sys-chip ' + (B.estado === i ? 'on' : '') + '" data-act="bdF" data-k="estado" data-v="' + i + '"><i class="d" style="background:' + (i === 6 ? 'var(--t-green)' : i === 0 ? 'var(--ink-3)' : 'var(--t-amber)') + '"></i>' + h(c) + '</button>'; }).join('') + '</div>';
     html += '<div class="sys-frow"><span class="sys-fl">' + I('users') + 'Asignados</span>' + users.map(function (id) { var u = M.user(id); return '<button class="sys-chip ' + (B.user === id ? 'on' : '') + '" data-act="bdF" data-k="user" data-v="' + id + '">' + av(u) + h(corto(u)) + '</button>'; }).join('') + '</div>';
     html += '<div class="sys-frow"><span class="sys-fl">' + I('tag') + 'Etiquetas</span>' + ['DI', 'IL', 'IM', 'CBC'].map(function (k) { return '<button class="sys-chip tag ' + OBLC[k] + (B.obl === k ? ' on' : '') + '" data-act="bdF" data-k="obl" data-v="' + k + '">' + M.OBL_CORTO[k] + ' \u00b7 ' + h(M.OBL_TXT[k]) + '</button>'; }).join('') + '</div>';
@@ -165,6 +167,7 @@
     });
     return html + '</div>';
   }
+  ACT.bdEncX = function () { B.enc = null; M.renderTablero(); };
   ACT.bdF = function (el) { var k = el.getAttribute('data-k'), v = el.getAttribute('data-v'); if (k === 'estado') { v = +v; } B[k] = B[k] === v ? null : v; M.renderTablero(); };
   ACT.bdAlc = function (el) { B.alc = el.getAttribute('data-v'); M.renderTablero(); };
   ACT.bdVista = function (el) { var v = el.getAttribute('data-v'); if (v === 'calendario') { M.showTab('plan'); M.toast('Vista Calendario del tablero: vencimientos y disparos de los flujos'); return; } B.vista = v; M.renderTablero(); };
@@ -286,7 +289,7 @@
   /* ---------------- Formularios (constructor, modulo 000131) ---------------- */
   var FB = { sel: null, campo: null, tab: 'dis', dev: 'nav' };
   M.FB = FB;
-  M.sysReset = function () { B.estado = null; B.user = null; B.obl = null; B.alc = 'equipo'; B.vista = 'tablero'; FX.sel = null; FX.i = 0; FB.sel = null; FB.tab = 'dis'; FB.dev = 'nav'; T.tid = null; };
+  M.sysReset = function () { B.enc = null; B.estado = null; B.user = null; B.obl = null; B.alc = 'equipo'; B.vista = 'tablero'; FX.sel = null; FX.i = 0; FB.sel = null; FB.tab = 'dis'; FB.dev = 'nav'; T.tid = null; };
   function respuestas(k) { return M.ENCARGOS.filter(function (e) { return k === 'FC3' ? !!e.fc3 : e.forms && e.forms[k] && ['Enviado', 'Aceptado', 'Devuelto'].indexOf(e.forms[k].estado) >= 0; }).length; }
   function reglas(k) { return M.formDef(k).campos.filter(function (c) { return c.showIf || VAL[c.t]; }).length; }
   M.renderFormularios = function () {

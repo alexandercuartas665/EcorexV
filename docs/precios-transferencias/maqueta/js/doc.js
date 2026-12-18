@@ -301,7 +301,7 @@
   function esCli(p) { var u = M.user(p); return p === 'cliente' || (u && u.cara === 'cliente'); }
   M.expedienteHtml = function (e) {
     var cl = M.ME.cara === 'cliente', x = (e.expediente || []).filter(function (r) { return !cl || esCli(r.por); });
-    var html = '<div class="sec" id="exp-sec" style="margin-top:12px"><div class="sec-h">' + I('db') + '<h5>Expediente del encargo (RN-PT-42: huella y versi\u00f3n, nunca se sobrescribe)</h5><span class="sp"></span><span class="pill t-slate">' + x.length + ' archivo(s)</span></div>';
+    var html = '<div class="sec" id="exp-sec" style="margin-top:12px"><div class="sec-h">' + I('db') + '<h5>' + (cl ? 'Archivos que usted ha enviado' : 'Expediente del encargo (RN-PT-42: huella y versi\u00f3n, nunca se sobrescribe)') + '</h5><span class="sp"></span><span class="pill t-slate">' + x.length + ' archivo(s)</span></div>';
     html += x.length ? x.map(function (r) { return '<div class="obl-row" data-ri="' + r.ri + '"><span class="pill t-blue">' + r.ri + '</span><span>' + h(r.nombre) + ' <span class="src">v' + r.v + ' \u00b7 ' + r.tam + ' \u00b7 SHA-256 ' + r.sha.slice(0, 8) + '\u2026 \u00b7 ' + (r.por === 'cliente' ? 'cliente' : h(M.user(r.por).nombre)) + ' \u00b7 ' + M.fd(M.parseIso(r.f)) + '</span>' + (r.alertas.length ? '<br><span style="color:var(--t-rose);font-size:11.5px">' + r.alertas.map(h).join(' \u00b7 ') + '</span>' : '') + '</span></div>'; }).join('') : '<div class="muted" style="font-size:12.5px">Sin archivos.</div>';
     return html + '</div>';
   };
@@ -345,8 +345,9 @@
     encsDe(M.ME.clienteId).forEach(function (e) { M.log(e, 'Primer ingreso de ' + M.ME.nombre + ': MFA verificado y autorizaci\u00f3n de datos (Ley 1581 de 2012)'); });
     M.persist(); M.renderPortal(); M.toast('Bienvenida: este es su resumen de lo que falta'); return true;
   };
-  M.urlBarHtml = function () {
-    return '<div class="sec" id="url-bar" style="margin-bottom:12px;padding:8px 12px"><div style="display:flex;gap:8px;align-items:center"><span class="muted" style="font-size:12px;white-space:nowrap">' + I('link') + ' Abrir un enlace de archivo</span><input class="in" id="url-in" style="flex:1" value="/pt/archivo/ENC-25-002/RI-02"><button class="btn btn-sm" data-act="urlGo" id="url-go">Abrir</button></div><div class="muted" style="font-size:11px;margin-top:4px">Simula pegar una URL en el navegador: el servidor revisa que el archivo sea de su empresa (RN-PT-95 y RN-PT-97).</div></div>';
+  /* Herramienta de la maqueta (barra de simulacion): pegar una URL como en el navegador */
+  ACT.urlPrueba = function () {
+    M.modal('<div class="modal-head"><div><h3>' + I('link') + 'Pegar un enlace (prueba de la maqueta)</h3><p>Simula pegar una URL en el navegador: el servidor revisa que el archivo sea de su empresa.</p></div><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><div style="display:flex;gap:8px"><input class="in" id="url-in" style="flex:1" value="/pt/archivo/ENC-25-002/RI-02"><button class="btn btn-primary" data-act="urlGo" id="url-go">Abrir</button></div></div>', 'sm');
   };
   ACT.urlGo = function () {
     var v = M.$('#url-in').value.trim(), m = v.match(/ENC-\d{2}-\d{3}/), r = v.match(/RI-\d+/), e = m && M.ENCARGOS.filter(function (x) { return x.codigo === m[0]; })[0];
@@ -365,7 +366,7 @@
   M.equipoHtml = function () {
     if (M.ME.rol !== 'C-ADM') { return ''; }
     var us = M.USERS.filter(function (u) { return u.clienteId === M.ME.clienteId; }), inv = M.INVIT.filter(function (x) { return x.clienteId === M.ME.clienteId; });
-    var html = '<div class="sec" id="equipo" style="margin-top:12px"><div class="sec-h">' + I('users') + '<h5>Equipo de su empresa</h5><span class="sp"></span><button class="btn btn-sm" data-act="equipoInv" id="eq-inv">' + I('plus') + 'Invitar</button></div>';
+    var html = '<div class="sec" id="equipo" style="margin-top:12px"><div class="sec-h">' + I('users') + '<h5>Mi equipo</h5><span class="sp"></span><button class="btn btn-sm" data-act="equipoInv" id="eq-inv">' + I('plus') + 'Invitar</button></div>';
     html += us.map(function (u) { var a = M.ACC[u.id] || { secs: ALL, estado: 'Activo' }; return '<div class="obl-row"><span>' + h(u.nombre) + ' <span class="src">' + h(u.rolTxt) + ' \u00b7 ' + a.secs.join(', ') + '</span></span><span class="sp"></span><span class="pill ' + (a.estado === 'Activo' ? 't-green' : 't-amber') + '">' + a.estado + '</span></div>'; }).join('');
     html += inv.map(function (x) { return '<div class="obl-row" data-inv="' + x.id + '"><span>' + h(x.nombre) + ' <span class="src">' + h(x.tipo) + ' \u00b7 ' + x.secs.join(', ') + (x.vence ? ' \u00b7 hasta ' + M.fd(M.parseIso(x.vence)) : '') + '</span></span><span class="sp"></span><span class="pill t-amber">Invitado</span></div>'; }).join('');
     return html + '</div>';

@@ -417,7 +417,7 @@ window.HISTORIAS = [
     "cap": "t1-022",
     "actor": "Gerente",
     "titulo": "Programaci\xf3n del encargo",
-    "texto": "En el Programador, Andr\xe9s ve las programaciones del encargo nuevo: obligaci\xf3n, flujo, d\xedas antes del vencimiento, fecha de disparo y responsable. Pulsa el worker diario (simulado), que adelanta el reloj 10 d\xedas.",
+    "texto": "En Mis Procesos > Programar actividad, Andr\xe9s ve las programaciones del encargo nuevo: obligaci\xf3n, flujo, d\xedas antes del vencimiento, fecha de disparo y responsable. Pulsa el worker diario (simulado), que adelanta el reloj 10 d\xedas.",
     "a": [
      [
       "look",
@@ -570,7 +570,7 @@ window.HISTORIAS = [
     "cap": "t1-031",
     "actor": "Cliente",
     "titulo": "Intenta abrir un archivo ajeno",
-    "texto": "Nicol\xe1s pega en la barra la direcci\xf3n de un archivo de otro encargo de la firma.",
+    "texto": "Nicol\xe1s pega, con \xabPegar un enlace\xbb de la barra de la maqueta, la direcci\xf3n de un archivo de otro encargo de la firma.",
     "a": [
      [
       "fill",
@@ -2009,7 +2009,7 @@ window.HISTORIAS = [
     "cap": "t1-106",
     "actor": "Cliente",
     "titulo": "El cliente descarga",
-    "texto": "Nicol\xe1s ve los entregables en su portal y genera el enlace de descarga: vence a los 15 minutos (RN-PT-97).",
+    "texto": "Nicol\xe1s abre el paso 2 de su encargo, \xabVer entregables\xbb, y genera el enlace de descarga: vence a los 15 minutos (RN-PT-97).",
     "a": [
      [
       "look",
@@ -2047,7 +2047,7 @@ window.HISTORIAS = [
     "cap": "t1-108",
     "actor": "Cliente",
     "titulo": "Acuse de la declaraci\xf3n",
-    "texto": "Tras presentar en el portal de la DIAN, registra el n\xfamero de acuse de la declaraci\xf3n informativa. Digita uno de 8 d\xedgitos.",
+    "texto": "Tras presentar en el portal de la DIAN, pasa al paso 3 del encargo y registra el n\xfamero de acuse de la declaraci\xf3n informativa. Digita uno de 8 d\xedgitos.",
     "a": [
      [
       "look",
@@ -2888,7 +2888,7 @@ window.HISTORIAS = [
     "cap": "h3-06",
     "actor": "Cliente",
     "titulo": "Su encargo, sin borradores",
-    "texto": "Mario abre su encargo: solo ve Resumen, Formularios y Flujos, sus obligaciones y la zona de entregables (vac\xeda hasta que la firma publique). Las compuertas, los hallazgos y los borradores de la firma no se muestran (RN-PT-95).",
+    "texto": "Mario pulsa \xabVer entregables\xbb (paso 2) en su portal: el encargo se ve en 3 pasos (entregar informaci\xf3n, recibir entregables, confirmar la presentaci\xf3n) y los entregables est\xe1n vac\xedos hasta que la firma publique. Las compuertas, los hallazgos y los borradores de la firma no se muestran (RN-PT-95).",
     "a": [
      [
       "look",
@@ -2897,10 +2897,6 @@ window.HISTORIAS = [
      [
       "look",
       2
-     ],
-     [
-      "look",
-      3
      ]
     ],
     "cu": "cu-12"
@@ -3097,7 +3093,7 @@ window.HISTORIAS = [
     "cap": "h4-11",
     "actor": "Colaboradora",
     "titulo": "Una URL ajena",
-    "texto": "Pega en el navegador la direcci\xf3n de un archivo de otro cliente (COMERCIAL EJEMPLO) y pulsa \xabAbrir\xbb.",
+    "texto": "Con \xabPegar un enlace\xbb de la barra de la maqueta (simula el navegador) pega la direcci\xf3n de un archivo de otro cliente (COMERCIAL EJEMPLO) y pulsa \xabAbrir\xbb.",
     "a": [
      [
       "fill",
@@ -4693,7 +4689,7 @@ window.HISTORIAS = [
     "cap": "h11-04",
     "actor": "Cliente",
     "titulo": "Entregables",
-    "texto": "Tatiana (administradora de TECNOLOG\xcdA SIMULADA) abre su encargo: ve los archivos publicados. Pulsa \xabGenerar enlace\xbb en el informe.",
+    "texto": "Tatiana (administradora de TECNOLOG\xcdA SIMULADA) pulsa \xabVer entregables\xbb (paso 2 de su encargo): ve los archivos publicados. Pulsa \xabGenerar enlace\xbb en el informe.",
     "a": [
      [
       "look",
@@ -4765,7 +4761,7 @@ window.HISTORIAS = [
     "cap": "h11-08",
     "actor": "Cliente",
     "titulo": "Estado por obligaci\xf3n",
-    "texto": "Tatiana present\xf3 ante la DIAN por su cuenta. En su encargo ve cada obligaci\xf3n con su estado y escribe el n\xfamero del acuse de la DI; por error, solo 5 d\xedgitos.",
+    "texto": "Tatiana present\xf3 ante la DIAN por su cuenta. En el paso 3 de su encargo, \xabCargar acuses\xbb, ve cada obligaci\xf3n con su estado y escribe el n\xfamero del acuse de la DI; por error, solo 5 d\xedgitos.",
     "a": [
      [
       "look",
@@ -4820,7 +4816,7 @@ window.HISTORIAS = [
     "cap": "h11-11",
     "actor": "Gerente",
     "titulo": "El programador",
-    "texto": "En el Programador, Andr\xe9s ve cada flujo con sus d\xedas antes y su fecha de disparo. Pulsa \xabCorrer worker\xbb para simular diez d\xedas.",
+    "texto": "En Mis Procesos > Programar actividad, Andr\xe9s ve cada flujo con sus d\xedas antes y su fecha de disparo. Pulsa \xabCorrer worker\xbb para simular diez d\xedas.",
     "a": [
      [
       "look",
@@ -10467,12 +10463,12 @@ window.HISTORIAS = [
   "grupo": "Roles y portal",
   "titulo": "H01 \xb7 El cliente solo ve lo suyo y no ve borradores ni compuertas",
   "perfil": "cliente",
-  "resumen": "Mario (cliente de EMPRESA DEMO) entra: portal con su encargo; la ficha muestra solo Resumen, Formularios y Flujos.",
+  "resumen": "Mario (cliente de EMPRESA DEMO) entra: un portal propio, sin el men\xfa del sistema, con su encargo en 3 pasos.",
   "ficha": "Caso automatizado H01 \xb7 Roles y portal \xb7 empieza Mario (C-ADM)",
-  "esperado": "1 encargo visible, 3 pesta\xf1as, sin compuertas; no puede crear encargos (RN-PT-95).",
+  "esperado": "1 encargo visible en 3 pasos, sin men\xfa del sistema ni compuertas; no puede crear encargos (RN-PT-95).",
   "verif": {
    "ok": true,
-   "txt": "1 encargo \xb7 3 pesta\xf1as \xb7 0 compuertas visibles",
+   "txt": "1 encargo \xb7 3 pasos \xb7 0 compuertas visibles \xb7 men\xfa del sistema visible: no",
    "errs": []
   },
   "pasos": [
@@ -10486,8 +10482,8 @@ window.HISTORIAS = [
    {
     "cap": "cH01-01",
     "actor": "Mario (C-ADM)",
-    "titulo": "Portal del cliente",
-    "texto": "Se mira lo marcado: portal del cliente.",
+    "titulo": "Portal del cliente: sin el men\xfa del sistema",
+    "texto": "Se mira lo marcado: portal del cliente: sin el men\xfa del sistema.",
     "a": [
      [
       "look",
@@ -10496,10 +10492,22 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cH01-01",
+    "cap": "cH01-02",
     "actor": "Mario (C-ADM)",
-    "titulo": "Abrir el encargo",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el encargo.",
+    "titulo": "Su encargo en 3 pasos: entregar, recibir, presentar",
+    "texto": "Se mira lo marcado: su encargo en 3 pasos: entregar, recibir, presentar.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cH01-02",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Abrir el paso 2: el encargo muestra solo los 3 pasos, sin compuertas",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el paso 2: el encargo muestra solo los 3 pasos, sin compuertas.",
     "a": [
      [
       "click",
@@ -10508,22 +10516,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cH01-02",
-    "actor": "Mario (C-ADM)",
-    "titulo": "Resultado de: abrir el encargo",
-    "texto": "Despu\xe9s de abrir el encargo: la pantalla queda como se ve.",
-    "a": [
-     [
-      "look",
-      1
-     ]
-    ]
-   },
-   {
     "cap": "cH01-03",
     "actor": "Mario (C-ADM)",
-    "titulo": "Ver las pesta\xf1as disponibles: solo Resumen, Formularios y Flujos",
-    "texto": "Se mira lo marcado: ver las pesta\xf1as disponibles: solo Resumen, Formularios y Flujos.",
+    "titulo": "Resultado: el encargo muestra solo los 3 pasos, sin compuertas",
+    "texto": "Despu\xe9s de abrir el paso 2: el encargo muestra solo los 3 pasos, sin compuertas.",
     "a": [
      [
       "look",
@@ -10558,7 +10554,7 @@ window.HISTORIAS = [
     "cap": "cH01-05",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: 1 encargo visible, 3 pesta\xf1as, sin compuertas; no puede crear encargos (RN-PT-95). Resultado obtenido: 1 encargo \xb7 3 pesta\xf1as \xb7 0 compuertas visibles.",
+    "texto": "Resultado esperado: 1 encargo visible en 3 pasos, sin men\xfa del sistema ni compuertas; no puede crear encargos (RN-PT-95). Resultado obtenido: 1 encargo \xb7 3 pasos \xb7 0 compuertas visibles \xb7 men\xfa del sistema visible: no.",
     "a": [
      [
       "look",
@@ -16193,7 +16189,7 @@ window.HISTORIAS = [
     "cap": "cH05-04",
     "actor": "Mario (C-ADM)",
     "titulo": "Resultado: rechazado",
-    "texto": "Despu\xe9s de guardar sin fecha de vencimiento: rechazado. El sistema responde: \xabUn invitado externo necesita fecha de vencimiento del acceso (RN-PT-98)\xbb.",
+    "texto": "Despu\xe9s de guardar sin fecha de vencimiento: rechazado. El sistema responde: \xabUn invitado externo necesita fecha de vencimiento del acceso\xbb.",
     "a": [
      [
       "look",
@@ -16221,7 +16217,7 @@ window.HISTORIAS = [
     "cap": "cH05-05",
     "actor": "Mario (C-ADM)",
     "titulo": "Resultado de: poner vencimiento 30/09/2026 y enviar",
-    "texto": "Despu\xe9s de poner vencimiento 30/09/2026 y enviar: la pantalla queda como se ve. El sistema responde: \xabInvitaci\xf3n enviada (simulado): v\xe1lida 72 h; el correo no lleva cifras ni adjuntos (RN-PT-96)\xbb.",
+    "texto": "Despu\xe9s de poner vencimiento 30/09/2026 y enviar: la pantalla queda como se ve. El sistema responde: \xabInvitaci\xf3n enviada (simulado): v\xe1lida 72 h; el correo no lleva cifras ni adjuntos\xbb.",
     "a": [
      [
       "look",
@@ -16285,6 +16281,30 @@ window.HISTORIAS = [
    {
     "cap": "cH06-01",
     "actor": "Paula (C-COL)",
+    "titulo": "Barra de la maqueta: Pegar un enlace",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Barra de la maqueta: Pegar un enlace.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cH06-02",
+    "actor": "Paula (C-COL)",
+    "titulo": "Resultado: Pegar un enlace",
+    "texto": "Despu\xe9s de barra de la maqueta: Pegar un enlace.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cH06-02",
+    "actor": "Paula (C-COL)",
     "titulo": "Pegar la URL de un archivo de otro cliente",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Pegar la URL de un archivo de otro cliente.",
     "a": [
@@ -16295,7 +16315,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cH06-02",
+    "cap": "cH06-03",
     "actor": "Paula (C-COL)",
     "titulo": "Resultado de: pegar la URL de un archivo de otro cliente",
     "texto": "Despu\xe9s de pegar la URL de un archivo de otro cliente: la pantalla queda como se ve.",
@@ -16307,7 +16327,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cH06-02",
+    "cap": "cH06-03",
     "actor": "Paula (C-COL)",
     "titulo": "Abrir: acceso denegado",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir: acceso denegado.",
@@ -16319,7 +16339,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cH06-03",
+    "cap": "cH06-04",
     "actor": "Paula (C-COL)",
     "titulo": "Resultado: acceso denegado",
     "texto": "Despu\xe9s de abrir: acceso denegado.",
@@ -16331,7 +16351,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cH06-04",
+    "cap": "cH06-05",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
     "texto": "Resultado esperado: F1 y F4 aparecen como asignados a otro usuario; la URL ajena da 403 y queda en la bit\xe1cora de ese encargo. Resultado obtenido: Acceso denegado (403) a RI-02 para Paula Colaboradora (el archivo pertenece a otro cliente) desde IP 192.0.2.15 (simulada).",
@@ -16370,8 +16390,8 @@ window.HISTORIAS = [
    {
     "cap": "cH07-00",
     "actor": "Tatiana (C-ADM)",
-    "titulo": "Abrir el encargo: Entregables",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el encargo: Entregables.",
+    "titulo": "Paso 2 del encargo: Ver entregables",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Paso 2 del encargo: Ver entregables.",
     "a": [
      [
       "click",
@@ -16382,8 +16402,8 @@ window.HISTORIAS = [
    {
     "cap": "cH07-01",
     "actor": "Tatiana (C-ADM)",
-    "titulo": "Resultado: Entregables",
-    "texto": "Despu\xe9s de abrir el encargo: Entregables.",
+    "titulo": "Resultado: Ver entregables",
+    "texto": "Despu\xe9s de paso 2 del encargo: Ver entregables.",
     "a": [
      [
       "look",
@@ -16491,7 +16511,7 @@ window.HISTORIAS = [
     "cap": "cH07-05",
     "actor": "Tatiana (C-ADM)",
     "titulo": "Resultado: el enlace venci\xf3",
-    "texto": "Despu\xe9s de volver a descargar: el enlace venci\xf3. El sistema responde: \xabEl enlace venci\xf3 (15 min): genere uno nuevo (RN-PT-97)\xbb.",
+    "texto": "Despu\xe9s de volver a descargar: el enlace venci\xf3. El sistema responde: \xabEl enlace venci\xf3 (15 min): genere uno nuevo\xbb.",
     "a": [
      [
       "look",
@@ -16599,8 +16619,8 @@ window.HISTORIAS = [
    {
     "cap": "cH08-00",
     "actor": "Tatiana (C-ADM)",
-    "titulo": "Abrir el encargo: estado por obligaci\xf3n",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el encargo: estado por obligaci\xf3n.",
+    "titulo": "Paso 3 del encargo: Cargar acuses",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Paso 3 del encargo: Cargar acuses.",
     "a": [
      [
       "click",
@@ -16611,8 +16631,8 @@ window.HISTORIAS = [
    {
     "cap": "cH08-01",
     "actor": "Tatiana (C-ADM)",
-    "titulo": "Resultado: estado por obligaci\xf3n",
-    "texto": "Despu\xe9s de abrir el encargo: estado por obligaci\xf3n.",
+    "titulo": "Resultado: Cargar acuses",
+    "texto": "Despu\xe9s de paso 3 del encargo: Cargar acuses.",
     "a": [
      [
       "look",
@@ -17292,22 +17312,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-A01-10",
-    "actor": "Mario (C-ADM)",
-    "titulo": "Abrir el encargo: lo ve suspendido",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el encargo: lo ve suspendido.",
-    "a": [
-     [
-      "click",
-      3
-     ]
-    ]
-   },
-   {
     "cap": "cNV-A01-11",
     "actor": "Mario (C-ADM)",
-    "titulo": "Resultado: lo ve suspendido",
-    "texto": "Despu\xe9s de abrir el encargo: lo ve suspendido.",
+    "titulo": "Su encargo aparece suspendido en el portal",
+    "texto": "Se mira lo marcado: su encargo aparece suspendido en el portal.",
     "a": [
      [
       "look",
@@ -17546,10 +17554,6 @@ window.HISTORIAS = [
      [
       "look",
       1
-     ],
-     [
-      "look",
-      2
      ]
     ]
    },
@@ -17561,7 +17565,7 @@ window.HISTORIAS = [
     "a": [
      [
       "click",
-      3
+      2
      ]
     ]
    },
@@ -17630,22 +17634,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-A03-06",
-    "actor": "Mario (C-ADM)",
-    "titulo": "Abrir el encargo: lo ve cancelado",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el encargo: lo ve cancelado.",
-    "a": [
-     [
-      "click",
-      3
-     ]
-    ]
-   },
-   {
     "cap": "cNV-A03-07",
     "actor": "Mario (C-ADM)",
-    "titulo": "Resultado: lo ve cancelado",
-    "texto": "Despu\xe9s de abrir el encargo: lo ve cancelado.",
+    "titulo": "Su encargo aparece cancelado en el portal",
+    "texto": "Se mira lo marcado: su encargo aparece cancelado en el portal.",
     "a": [
      [
       "look",
@@ -17787,10 +17779,6 @@ window.HISTORIAS = [
      [
       "look",
       1
-     ],
-     [
-      "look",
-      2
      ]
     ]
    },
@@ -17802,7 +17790,7 @@ window.HISTORIAS = [
     "a": [
      [
       "click",
-      3
+      2
      ]
     ]
    },
@@ -17867,10 +17855,6 @@ window.HISTORIAS = [
      [
       "look",
       1
-     ],
-     [
-      "look",
-      2
      ]
     ]
    },
@@ -18229,10 +18213,6 @@ window.HISTORIAS = [
      [
       "look",
       1
-     ],
-     [
-      "look",
-      2
      ]
     ]
    },
@@ -18244,7 +18224,7 @@ window.HISTORIAS = [
     "a": [
      [
       "click",
-      3
+      2
      ]
     ]
    },
@@ -18281,12 +18261,7 @@ window.HISTORIAS = [
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Resultado: el acceso del cliente venci\xf3",
     "texto": "Despu\xe9s de cerrar el reloj: el acceso del cliente venci\xf3.",
-    "a": [
-     [
-      "look",
-      1
-     ]
-    ]
+    "a": []
    },
    {
     "cap": "cNV-A06-06",
@@ -19218,8 +19193,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-B04-12",
     "actor": "Tatiana (C-ADM)",
-    "titulo": "Abrir el encargo: la v2 vigente y la v1 Reemplazada",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el encargo: la v2 vigente y la v1 Reemplazada.",
+    "titulo": "Paso 2: Ver entregables: la v2 vigente y la v1 Reemplazada",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Paso 2: Ver entregables: la v2 vigente y la v1 Reemplazada.",
     "a": [
      [
       "click",
@@ -19230,8 +19205,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-B04-13",
     "actor": "Tatiana (C-ADM)",
-    "titulo": "Resultado: la v2 vigente y la v1 Reemplazada",
-    "texto": "Despu\xe9s de abrir el encargo: la v2 vigente y la v1 Reemplazada.",
+    "titulo": "Resultado: Ver entregables: la v2 vigente y la v1 Reemplazada",
+    "texto": "Despu\xe9s de paso 2: Ver entregables: la v2 vigente y la v1 Reemplazada.",
     "a": [
      [
       "look",
@@ -22565,8 +22540,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-D05-00",
     "actor": "Mario (C-ADM)",
-    "titulo": "El portal de Mario no ofrece cargar acuses antes de la emisi\xf3n",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. El portal de Mario no ofrece cargar acuses antes de la emisi\xf3n.",
+    "titulo": "Paso 3 del encargo: no ofrece cargar acuses antes de la emisi\xf3n",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Paso 3 del encargo: no ofrece cargar acuses antes de la emisi\xf3n.",
     "a": [
      [
       "click",
@@ -22577,8 +22552,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-D05-01",
     "actor": "Mario (C-ADM)",
-    "titulo": "Resultado de: el portal de Mario no ofrece cargar acuses antes de la emisi\xf3n",
-    "texto": "Despu\xe9s de el portal de Mario no ofrece cargar acuses antes de la emisi\xf3n: la pantalla queda como se ve.",
+    "titulo": "Resultado: no ofrece cargar acuses antes de la emisi\xf3n",
+    "texto": "Despu\xe9s de paso 3 del encargo: no ofrece cargar acuses antes de la emisi\xf3n.",
     "a": [
      [
       "look",
@@ -25982,8 +25957,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-F03-00",
     "actor": "Mario (C-ADM)",
-    "titulo": "Abrir el encargo",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el encargo.",
+    "titulo": "Paso 3 del encargo: Cargar acuses",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Paso 3 del encargo: Cargar acuses.",
     "a": [
      [
       "click",
@@ -25994,8 +25969,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-F03-01",
     "actor": "Mario (C-ADM)",
-    "titulo": "Resultado de: abrir el encargo",
-    "texto": "Despu\xe9s de abrir el encargo: la pantalla queda como se ve.",
+    "titulo": "Resultado: Cargar acuses",
+    "texto": "Despu\xe9s de paso 3 del encargo: Cargar acuses.",
     "a": [
      [
       "look",

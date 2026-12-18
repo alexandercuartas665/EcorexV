@@ -42,15 +42,24 @@
     var nvE = M.enc(id); if (M.ME.cara === 'cliente' && nvE && M.novAccesoCliente && !M.novAccesoCliente(nvE)) { M.toast('El acceso a este encargo venci' + String.fromCharCode(243)); return; }
     var e = M.enc(id); if (!e) { return; }
     if (F.bg) { M.closeModal(F.bg); }
-    F.e = e; F.tab = tab || (M.ME.cara === 'cliente' ? 'formularios' : 'resumen');
+    var cli = M.ME.cara === 'cliente';
+    if (cli && CLI_TABS.map(function (t) { return t[0]; }).indexOf(tab) < 0) { tab = 'formularios'; }
+    F.e = e; F.tab = tab || 'resumen';
     F.bg = M.modal('<div class="fx-wrap"><div class="f-side" id="f-side"></div><div class="f-main"><div class="f-head" id="f-head"></div><div class="f-body" id="f-body"></div></div></div>', 'ficha', function () { F.bg = null; F.e = null; M.refreshAll(); });
+    F.bg.classList.toggle('ficha-cli', cli);
     M.refreshFicha();
   };
   M.refreshFicha = function () { if (!F.e) { return; } M.recalc(F.e); renderSide(); renderHead(); renderBody(); M.persist(); };
   ACT.openEnc = function (el) { M.openEnc(el.getAttribute('data-id'), el.getAttribute('data-tab')); };
   ACT.fTab = function (el) { F.tab = el.getAttribute('data-t'); renderHead(); renderBody(); };
 
+  /* El cliente ve su encargo en 3 pasos, sin el panel interno de la firma */
+  var CLI_TABS = [['formularios', 'Entregar informaci\u00f3n', 1], ['entregables', 'Recibir entregables', 2], ['presentacion', 'Confirmar la presentaci\u00f3n', 3]];
+  M.CLI_TABS = CLI_TABS;
+  /* Quita los codigos internos (reglas, compuertas) de lo que lee el cliente */
+  M.sinCodigos = function (s) { return String(s).replace(/\s*\((?:RN-PT-\d+(?:\s*y\s*RN-PT-\d+)?|KDM-\d+)\)/g, '').replace(/RN-PT-\d+:\s*/g, '').replace(/:\s*RN-PT-\d+/g, '').replace(/\s*\u00b7\s*RN-PT-\d+/g, ''); };
   function renderSide() {
+    if (M.ME.cara === 'cliente') { M.$('#f-side').innerHTML = ''; return; }
     var e = F.e, c = M.cliente(e.clienteId), html = '';
     html += '<div class="who-c"><span class="tile" style="background:' + c.color + '">' + h(c.nombre.charAt(0)) + '</span><div><div class="nm">' + h(c.nombre) + '</div><div class="sb">NIT ' + L.nitFmt(c.nit) + ' \u00b7 ' + h(c.ciudad) + '</div></div></div>';
     html += '<div style="display:flex;gap:6px;flex-wrap:wrap">' + L.semHtml(e.sem) + M.etapaPill(e.etapa) + '<span class="pill t-violet">AG ' + e.ag + '</span></div>';
@@ -68,8 +77,16 @@
     if (M.novEquipoHtml) { html += M.novEquipoHtml(e); }
     M.$('#f-side').innerHTML = html;
   }
-  var TABS = [['resumen', 'Resumen', 'eye'], ['vinculados', 'Vinculados', 'users'], ['matriz', 'Matriz de operaciones', 'sheet'], ['formularios', 'Formularios', 'form'], ['analisis', 'An\u00e1lisis econ\u00f3mico', 'chart'], ['documento', 'Documento', 'file'], ['flujos', 'Flujos y tareas', 'flow'], ['sanciones', 'Sanciones', 'scale'], ['bitacora', 'Bit\u00e1cora', 'history']];
+  var TABS = [['resumen', 'Resumen', 'eye'], ['vinculados', 'Vinculados', 'users'], ['matriz', 'Matriz de operaciones', 'sheet'], ['formularios', 'Formularios', 'form'], ['analisis', 'An\u00e1lisis econ\u00f3mico', 'chart'], ['documento', 'Documento', 'file'], ['flujos', 'Programaci\u00f3n y tareas', 'repeat'], ['sanciones', 'Sanciones', 'scale'], ['bitacora', 'Bit\u00e1cora', 'history']];
+  function renderHeadCli() {
+    var e = F.e, c = M.cliente(e.clienteId);
+    var html = '<div class="f-top"><div style="flex:1"><div class="f-title">Precios de transferencia \u00b7 a\u00f1o gravable ' + e.ag + '</div><div class="f-meta"><span class="chip">' + I('building') + h(c.nombre) + '</span><span class="chip">' + I('calendar') + 'Presentaci\u00f3n ante la DIAN: ' + M.fd(e.vence) + '</span>' + (M.novPill ? M.novPill(e) : '') + '</div></div>';
+    html += '<button class="btn btn-sm" data-act="closeTop">' + I('chevl') + 'Mis encargos</button><button class="modal-x" data-act="closeTop">' + I('x') + '</button></div>';
+    html += '<div class="f-tabs">' + CLI_TABS.map(function (t) { return '<button class="f-tab ' + (F.tab === t[0] ? 'on' : '') + '" data-act="fTab" data-t="' + t[0] + '"><b class="n">' + t[2] + '</b>' + t[1] + '</button>'; }).join('') + '</div>';
+    M.$('#f-head').innerHTML = html;
+  }
   function renderHead() {
+    if (M.ME.cara === 'cliente') { return renderHeadCli(); }
     var e = F.e, cl = M.ME.cara === 'cliente';
     var tabs = cl ? TABS.filter(function (t) { return ['resumen', 'formularios', 'flujos'].indexOf(t[0]) >= 0; }) : TABS;
     var html = '<div class="f-top"><div style="flex:1"><span class="code">' + e.codigo + '</span><div class="f-title">' + h(M.cliente(e.clienteId).nombre) + ' \u00b7 AG ' + e.ag + '</div>';
@@ -83,10 +100,21 @@
   }
   ACT.closeTop = function () { if (F.bg) { M.closeModal(F.bg); } };
   function renderBody() {
-    var fn = { resumen: tResumen, vinculados: tVinc, matriz: tMatriz, formularios: M.tForms, analisis: tAnalisis, documento: M.tDoc, flujos: tFlujos, sanciones: tSanc, bitacora: tBit }[F.tab];
-    M.$('#f-body').innerHTML = fn(F.e);
+    var fn = { resumen: tResumen, vinculados: tVinc, matriz: tMatriz, formularios: M.tForms, analisis: tAnalisis, documento: M.tDoc, flujos: tFlujos, sanciones: tSanc, bitacora: tBit, entregables: tEntCli, presentacion: tPresCli }[F.tab];
+    var html = fn(F.e);
+    M.$('#f-body').innerHTML = M.ME.cara === 'cliente' ? M.sinCodigos(html) : html;
   }
   M.renderFichaBody = renderBody;
+
+  /* ---------------- Cara cliente: paso 2 (entregables) y paso 3 (presentacion) ---------------- */
+  function partesEnt(e) { var s = M.entregablesHtml(e), i = s.indexOf('<div class="sec" id="acuses"'); return i < 0 ? [s, ''] : [s.slice(0, i), s.slice(i)]; }
+  function tEntCli(e) {
+    return '<div class="note blue" style="margin-bottom:12px">' + I('download') + '<div>Cuando la firma termine el an\u00e1lisis publica aqu\u00ed el informe y los archivos para presentar. Desc\u00e1rguelos con un enlace temporal.</div></div>' + partesEnt(e)[0];
+  }
+  function tPresCli(e) {
+    var emi = M.gate(e, 'C-EMI').ok;
+    return '<div class="note blue" style="margin-bottom:12px">' + I('check') + '<div>' + (emi ? 'Presente las declaraciones ante la DIAN y cargue aqu\u00ed el n\u00famero de cada acuse. Con todos los acuses el encargo queda Presentado.' : 'Este paso se habilita cuando la firma apruebe el informe; antes no se cargan acuses.') + '</div></div>' + partesEnt(e)[1] + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' + (M.novEquipoHtml ? M.novEquipoHtml(e) : '') + '</div>';
+  }
 
   /* ---------------- Resumen ---------------- */
   function tResumen(e) {
@@ -311,7 +339,10 @@
 
   /* ---------------- Flujos y tareas ---------------- */
   function tFlujos(e) {
-    var html = '';
+    var ps = M.PROGS.filter(function (x) { return x.encId === e.id; });
+    var html = '<div class="sec" id="f-prog" style="margin-bottom:12px"><div class="sec-h">' + I('repeat') + '<h5>Programaci\u00f3n de este encargo</h5><span class="sp"></span><button class="btn btn-sm btn-primary" data-act="verTablero" id="f-vertab">' + I('board') + 'Ver sus tareas en el tablero</button><button class="btn btn-sm" data-act="verProgs" id="f-verprog">' + I('list') + 'Todas las programaciones</button></div>';
+    html += ps.length ? ps.map(function (p) { return '<div class="obl-row" data-prog="' + p.id + '"><span class="pill t-violet">' + M.OBL_CORTO[p.obl] + '</span><span>' + h(M.FLUJOS[p.flujo] ? M.FLUJOS[p.flujo].nombre : p.flujo) + ' \u00b7 se dispara ' + p.diasAntes + ' d\u00edas antes del ' + M.fd(M.parseIso(p.vence)) + '</span><span class="sp"></span><span class="pill ' + (p.estado === 'Programada' ? 't-amber' : p.estado === 'Omitida' ? 't-slate' : 't-green') + '">' + h(p.estado) + '</span></div>'; }).join('') : '<div class="muted" style="font-size:12.5px">Sin programaciones: se crean al activar el encargo.</div>';
+    html += '<div class="muted" style="font-size:11.5px;margin-top:6px">Las tareas viven en Mis Procesos &gt; Administrar actividades y los flujos en Automatizaci\u00f3n &gt; Flujos del proceso.</div></div>';
     ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) {
       if (!e.alcance[k]) { return; }
       var p = M.PROGS.filter(function (x) { return x.encId === e.id && x.obl === k; })[0], fl = M.FLUJOS[M.FLUJO_POR_OBL[k]], t = p && p.tareaId && M.tarea(p.tareaId);
@@ -321,6 +352,9 @@
     });
     return html || '<div class="muted">Sin obligaciones.</div>';
   }
+
+  ACT.verTablero = function () { var id = F.e.id; M.BOARD.enc = id; if (F.bg) { M.closeModal(F.bg); } M.showTab('tablero'); M.toast('Tablero filtrado por el encargo ' + M.enc(id).codigo); };
+  ACT.verProgs = function () { if (F.bg) { M.closeModal(F.bg); } M.showTab('prog'); };
 
   /* ---------------- Sanciones (calculadora de exposicion) ---------------- */
   function tSanc(e) {

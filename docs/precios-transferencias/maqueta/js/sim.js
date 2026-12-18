@@ -23,7 +23,7 @@
     /* Cada primitiva pasa por un control visible de la pantalla (regla: nada por detras) */
     go: function (t) { var el = X.tabEl(t); if (el) { el.click(); } else { M.showTab(t); } },
     tabEl: function (t) { var a = M.$$('.mod-tab[data-t="' + t + '"], .nav-link[data-act="tab"][data-t="' + t + '"]').filter(vis); return a[0] || null; },
-    user: function (id) { X.click('.top-chip[data-act="pickUser"]'); X.click('.who [data-act="setUser"][data-id="' + id + '"]'); },
+    user: function (id) { X.click('#sb-user'); X.click('.who [data-act="setUser"][data-id="' + id + '"]'); },
     cerrar: function () { var all = M.$$('.modal-bg'), bg = all[all.length - 1], x = bg && (bg.querySelector('.modal-x') || bg.querySelector('[data-act="closeModal"]')); if (!x) { throw new Error('No hay ventana para cerrar'); } x.click(); },
     /* Arrastrar una tarjeta del tablero a una columna (eventos de arrastre reales) */
     drag: function (card, col) {
@@ -110,8 +110,8 @@
     pasos: [
       ['Modo firma: la grilla muestra todos los clientes', '#e-gridbox', null],
       ['Cambiar a Mi empresa \u00b7 autogesti\u00f3n', '#mode-propia', function () { X.click('#mode-propia'); }],
-      ['Ver las entidades del grupo', '.mod-tab[data-t="clientes"]', function () { X.go('clientes'); }],
-      ['Volver a encargos', '.mod-tab[data-t="encargos"]', function () { X.go('encargos'); }]
+      ['Ver las entidades del grupo', '#nav-clientes', function () { X.go('clientes'); }],
+      ['Volver a encargos', '.nav-link[data-t="encargos"]', function () { X.go('encargos'); }]
     ],
     check: function () { var n = M.GRIDS.enc.rows().length; return [M.MODO === 'propia' && n === 3, 'Modo ' + M.MODO + ' \u00b7 ' + n + ' encargos visibles']; } });
 
@@ -396,14 +396,14 @@
     ],
     check: function () { var r = M.F.lastSancion; return [!!r && r.valor > 0 && /EXTEMPOR/.test(M.enc('enc-2').bitacora[0].t), 'Exposici\u00f3n ' + M.money(r && r.valor) + ' (' + (r && r.tope) + ')']; } });
 
-  caso({ id: 'H01', g: 'Roles y portal', t: 'El cliente solo ve lo suyo y no ve borradores ni compuertas', actor: 'c-adm', d: 'Mario (cliente de EMPRESA DEMO) entra: portal con su encargo; la ficha muestra solo Resumen, Formularios y Flujos.', esperado: '1 encargo visible, 3 pesta\u00f1as, sin compuertas; no puede crear encargos (RN-PT-95).',
+  caso({ id: 'H01', g: 'Roles y portal', t: 'El cliente solo ve lo suyo y no ve borradores ni compuertas', actor: 'c-adm', d: 'Mario (cliente de EMPRESA DEMO) entra: un portal propio, sin el men\u00fa del sistema, con su encargo en 3 pasos.', esperado: '1 encargo visible en 3 pasos, sin men\u00fa del sistema ni compuertas; no puede crear encargos (RN-PT-95).',
     pasos: [
-      ['Portal del cliente', '#tab-portal', null],
-      ['Abrir el encargo', '.f-tabs', function () { X.open('enc-1', 'resumen'); }],
-      ['Ver las pesta\u00f1as disponibles: solo Resumen, Formularios y Flujos', '.f-tabs', null],
+      ['Portal del cliente: sin el men\u00fa del sistema', '#ptop', null],
+      ['Su encargo en 3 pasos: entregar, recibir, presentar', '#tab-portal .pcard', null],
+      ['Abrir el paso 2: el encargo muestra solo los 3 pasos, sin compuertas', '.f-tabs', function () { X.click('#ps-enc-1-2'); }],
       ['[Prueba t\u00e9cnica] Forzar la petici\u00f3n de crear un encargo: rechazada', '#pet-res', function () { X.forzar('Crear un encargo nuevo con la sesi\u00f3n de Mario (cliente)', function () { M.ACT.newEncargo(null); }); }]
     ],
-    check: function () { var n = M.encVisibles().length, tabs = M.$$('.f-tab').length, gates = M.$$('[data-gate]').length; return [n === 1 && tabs === 3 && gates === 0 && !M.W, n + ' encargo \u00b7 ' + tabs + ' pesta\u00f1as \u00b7 ' + gates + ' compuertas visibles']; } });
+    check: function () { var n = M.encVisibles().length, tabs = M.$$('.f-tab').length, gates = M.$$('[data-gate]').length, menu = vis(M.$('.sidebar')); return [n === 1 && tabs === 3 && gates === 0 && !menu && !M.W, n + ' encargo \u00b7 ' + tabs + ' pasos \u00b7 ' + gates + ' compuertas visibles \u00b7 men\u00fa del sistema visible: ' + (menu ? 's\u00ed' : 'no')]; } });
 
   caso({ id: 'H02', g: 'Roles y portal', t: 'KPIs y sem\u00e1foro de la cartera', actor: 'u-soc', d: 'La socia revisa la cartera: clic en el KPI "Sem\u00e1foro rojo".', esperado: 'Solo queda SERVICIOS PRUEBA (hallazgo A abierto).',
     pasos: [
@@ -732,6 +732,7 @@
   caso({ id: 'H06', g: 'Roles y portal', t: 'La colaboradora solo ve sus secciones y no abre archivos de otro cliente', actor: 'c-col', d: 'Paula tiene asignados F2 y F3. Pega la URL de un archivo de COMERCIAL EJEMPLO.', esperado: 'F1 y F4 aparecen como asignados a otro usuario; la URL ajena da 403 y queda en la bit\u00e1cora de ese encargo.',
     pasos: [
       ['Portal: F1 y F4 asignados a otro usuario', '#tab-portal [data-form="F1"]', null],
+      ['Barra de la maqueta: Pegar un enlace', '#url-in', function () { X.click('#sb-url'); }],
       ['Pegar la URL de un archivo de otro cliente', '#url-in', function () { X.type('#url-in', '/pt/archivo/ENC-25-002/RI-02'); }],
       ['Abrir: acceso denegado', '#deny-box', function () { X.click('#url-go'); }]
     ],
@@ -741,7 +742,7 @@
     ini: 'TECNOLOG\u00cdA SIMULADA tiene la emisi\u00f3n aprobada por la socia y la versi\u00f3n 1 publicada por el gerente (caso G09); entra Tatiana (cliente).',
     pre: function () { X.user('u-soc'); X.open('enc-6', 'resumen'); X.click('[data-act="fAprobar"]'); X.user('u-ger'); X.open('enc-6', 'resumen'); X.click('#f-pub'); X.user('c-adm3'); },
     pasos: [
-      ['Abrir el encargo: Entregables', '#entregables', function () { X.open('enc-6', 'resumen'); }],
+      ['Paso 2 del encargo: Ver entregables', '#entregables', function () { X.click('#ps-enc-6-2'); }],
       ['Generar el enlace de descarga (15 minutos)', '#dl-0', function () { X.click('#gl-0'); }],
       ['Descargar: queda en la bit\u00e1cora', '#entregables', function () { X.click('#dl-0'); }],
       ['Esperar 16 minutos (reloj de la maqueta)', '#dl-0', function () { X.click('#lk-wait'); }],
@@ -755,7 +756,7 @@
     ini: 'La socia ya aprob\u00f3 la emisi\u00f3n de TECNOLOG\u00cdA SIMULADA; entra Tatiana (cliente) con los acuses que le dio la DIAN.',
     pre: function () { X.user('u-soc'); X.open('enc-6', 'resumen'); X.click('[data-act="fAprobar"]'); X.user('c-adm3'); },
     pasos: [
-      ['Abrir el encargo: estado por obligaci\u00f3n', '#acuses', function () { X.open('enc-6', 'resumen'); }],
+      ['Paso 3 del encargo: Cargar acuses', '#acuses', function () { X.click('#ps-enc-6-3'); }],
       ['Cargar un acuse de 5 d\u00edgitos en la DI: rechazado', '#ac-DI', function () { X.type('#ac-in-DI', '12345'); X.click('#ac-DI'); M.F.simB = M.enc('enc-6').oblEstado.DI.estado; }],
       ['Cargar el acuse de DI', '#acuses', function () { X.type('#ac-in-DI', '91000001234'); X.click('#ac-DI'); }],
       ['Cargar el acuse de IL', '#acuses', function () { X.type('#ac-in-IL', '91000001235'); X.click('#ac-IL'); }],
@@ -801,7 +802,7 @@
       ['Adelantar el reloj 20 d\u00edas: el worker no dispara nada del encargo', '#reloj-res', function () { M.F.simD = X.reloj(20).filter(function (p) { return p.encId === 'enc-1'; }).length; }],
       ['Cerrar el reloj', '#kb', function () { X.cerrar(); }],
       ['Entrar como Mario (cliente)', '#tab-portal', function () { X.user('c-adm'); }],
-      ['Abrir el encargo: lo ve suspendido', '#nv-pill', function () { X.open('enc-1', 'resumen'); }]
+      ['Su encargo aparece suspendido en el portal', '#nv-pill', null]
     ],
     check: function () {
       var e = nvE(), act = M.PROGS.filter(function (p) { return p.encId === 'enc-1' && p.activa && p.estado === 'Programada'; }).length, n = M.TAREAS.filter(function (t) { return t.encId === 'enc-1'; }).length, pill = (M.$('#nv-pill') || {}).innerText || '';
@@ -834,7 +835,7 @@
       ['Cerrar la ficha', '#e-gridbox', function () { X.cerrar(); }],
       ['Ver el tablero: tarjetas en Cancelada', '#kb', function () { X.go('tablero'); }],
       ['Entrar como Mario (cliente)', '#tab-portal', function () { X.user('c-adm'); }],
-      ['Abrir el encargo: lo ve cancelado', '#nv-pill', function () { X.open('enc-1', 'resumen'); }]
+      ['Su encargo aparece cancelado en el portal', '#nv-pill', null]
     ],
     check: function () {
       var e = nvE(), ts = M.TAREAS.filter(function (t) { return t.encId === 'enc-1'; }), ab = ts.filter(function (t) { return !t.hecho && !t.cancelada; }).length, pr = M.PROGS.filter(function (p) { return p.encId === 'enc-1' && p.estado === 'Programada'; }).length, inv = M.INVIT.filter(function (x) { return x.clienteId === 'cl-1' && x.estado !== 'Revocada'; }).length;
@@ -959,7 +960,7 @@
       ['Abrir el documento', '#f-pub', function () { X.open('enc-6', 'documento'); }],
       ['Publicar la versi\u00f3n 2', '#doc-pub', function () { X.click('#f-pub'); }],
       ['Entrar como Tatiana (cliente)', '#tab-portal', function () { X.user('c-adm3'); }],
-      ['Abrir el encargo: la v2 vigente y la v1 Reemplazada', '#entregables', function () { X.open('enc-6', 'resumen'); M.F.simE = M.$('#entregables').innerText; }]
+      ['Paso 2: Ver entregables: la v2 vigente y la v1 Reemplazada', '#entregables', function () { X.click('#ps-enc-6-2'); M.F.simE = M.$('#entregables').innerText; }]
     ],
     check: function () {
       var e = M.enc('enc-6'), p = e.doc.pub, h1 = (e.doc.hist || [])[0] || {}, t = M.F.simE || '';
@@ -1211,7 +1212,7 @@
 
   caso({ id: 'NV-D05', g: 'Novedades', t: 'Saltarse el orden de los pasos', actor: 'c-adm', d: 'Mario carga el acuse de la DI antes de que la firma emita; el gerente intenta presentar sin C-EMI.', esperado: 'Ambas acciones se bloquean con un mensaje que dice qu\u00e9 falta y qui\u00e9n lo tiene.',
     pasos: [
-      ['El portal de Mario no ofrece cargar acuses antes de la emisi\u00f3n', '#f-head', function () { X.open('enc-1', 'resumen'); M.F.simD = !M.$('#ac-in-DI'); }],
+      ['Paso 3 del encargo: no ofrece cargar acuses antes de la emisi\u00f3n', '#acuses', function () { X.click('#ps-enc-1-3'); M.F.simD = !M.$('#ac-in-DI'); }],
       ['Aunque la petici\u00f3n de cargar el acuse llegue igual, se bloquea', '#pet-res', function () { X.forzar('Mario env\u00eda el acuse 912345678 de la DI sin pasar por la pantalla', function () { var i = document.createElement('input'); i.id = 'ac-in-DI'; i.value = '912345678'; i.style.display = 'none'; document.body.appendChild(i); try { M.ACT.cargarAcuse({ getAttribute: function () { return 'DI'; } }); } finally { i.remove(); } return M.F.nvMsg; }); }],
       ['Cerrar la consola t\u00e9cnica', '#f-head', function () { X.cerrar(); }],
       ['Entrar como el gerente', '#top-user', function () { X.user('u-ger'); }],
@@ -1391,7 +1392,7 @@
     check: function () { var t = nvE().ifeTarea || {}, ex = M.$('#nv-expo'); return [M.F.simB === M.iso(M.novIfeFecha(nvE())) && t.escalada === 'u-soc' && !!ex && /EMPRESA DEMO/.test(ex.innerText), 'Tarea creada el ' + M.F.simB + ' (3 d\u00edas h\u00e1biles antes del ' + M.iso(nvE().vence) + ') \u00b7 escalada a: ' + (t.escalada ? M.user(t.escalada).nombre : '-') + ' \u00b7 exposici\u00f3n en la cartera: ' + (ex ? 's\u00ed' : 'no')]; } });
 
   caso({ id: 'NV-F03', g: 'Novedades', t: 'Acuse que no corresponde', actor: 'c-adm', d: 'Mario carga como acuse del F120 un archivo de otro NIT, otro a\u00f1o y otro formulario (KDM-13).', esperado: 'Se comparan NIT, a\u00f1o y formulario con la obligaci\u00f3n; se rechaza con el motivo y la DI no cambia de estado.',
-    pasos: [['Abrir el encargo', '#nv-kdm-13', function () { X.open('enc-1', 'resumen'); }], ['Cargar el archivo de acuse', '#nv-kdm-13', function () { X.click('#nv-kdm-13'); }]],
+    pasos: [['Paso 3 del encargo: Cargar acuses', '#nv-kdm-13', function () { X.click('#ps-enc-1-3'); }], ['Cargar el archivo de acuse', '#nv-kdm-13', function () { X.click('#nv-kdm-13'); }]],
     check: function () { var e = nvE(), r = (e.acusesRech || [])[0] || {}; return [/NIT/.test(r.motivo || '') && /a\u00f1o/.test(r.motivo || '') && /formulario/.test(r.motivo || '') && e.oblEstado.DI.estado === 'Pendiente', 'Motivo: ' + (r.motivo || '-') + ' \u00b7 DI: ' + e.oblEstado.DI.estado]; } });
 
   caso({ id: 'NV-F04', g: 'Novedades', t: 'Llega un requerimiento de la DIAN despu\u00e9s de presentado', actor: 'u-soc', d: 'La DIAN notifica a FARMA DEMOSTRATIVA un requerimiento ordinario sobre el IL ya presentado.', esperado: 'Nace un encargo de atenci\u00f3n con plazo y tarea; el expediente original queda congelado; la correcci\u00f3n usa la tarifa posterior al requerimiento.',
@@ -1494,7 +1495,7 @@
       else if (k === 'tab') { el = M.$('.f-tab[data-t="' + a + '"]'); }
       else if (k === 'go') { el = X.tabEl(a); }
       else if (k === 'open') { el = X.row(a); if (!vis(el)) { el = M.$('#pe-' + a); } if (!vis(el)) { el = X.tabEl('encargos'); } }
-      else if (k === 'user') { el = M.$('.top-chip[data-act="pickUser"]'); }
+      else if (k === 'user') { el = M.$('#sb-user'); }
       else if (k === 'reloj') { el = M.$('.hoy-chip'); }
       else if (k === 'cerrar') { var all = M.$$('.modal-bg'), bg = all[all.length - 1]; el = bg && (bg.querySelector('.modal-x') || bg.querySelector('[data-act="closeModal"]')); }
       else if (k === 'prompt') { el = M.$('#pm-in'); }

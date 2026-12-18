@@ -14,7 +14,8 @@
   - Casos del simulador del cliente: entran por los botones de los pasos (ya no por atajos a la ficha); H01 verifica que el menu del sistema no se vea; H06 usa "Pegar un enlace".
 - **Hecho (manual):** guiones y textos ajustados al nuevo menu y al portal; recaptura completa (1228 capturas, 0 faltantes, 0 huerfanas) y CSS de las capturas regenerado; `CASOS-SIMULADOR-MAQUETA.md`, `RESULTADOS-CASOS.md` y `AUDITORIA-SIMULACIONES.md` actualizados.
 - **Verificado:** auditor estricto 108 de 108 casos, 734 pasos, 0 fallas; ningun caso del cliente abre la ficha por detras.
-- **Pendiente:** subir la maqueta v2 a PROYECTOS (espera OK del usuario). La nota 11 del vault (mapeo al sistema) puede requerir el mismo ajuste de menu.
+- **Produccion (con OK del usuario):** maqueta `precios-transferencia` v2 subida a PROYECTOS por la API de plataforma (1260 archivos, 10,1 MB; revisada sin nombre del cliente, rutas, claves ni correos reales). El cerebro no se toco (es editable y no se sincroniza).
+- **Pendiente:** la nota 11 del vault (mapeo al sistema) puede requerir el mismo ajuste de menu.
 
 ## 2026-12-16 (13) - Precios de Transferencia: maqueta, manuales y cerebro cargados en ECOREX
 

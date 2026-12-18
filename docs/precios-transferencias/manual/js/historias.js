@@ -570,7 +570,7 @@ window.HISTORIAS = [
     "cap": "t1-031",
     "actor": "Cliente",
     "titulo": "Intenta abrir un archivo ajeno",
-    "texto": "Nicol\xe1s pega, con \xabPegar un enlace\xbb de la barra de la maqueta, la direcci\xf3n de un archivo de otro encargo de la firma.",
+    "texto": "Nicol\xe1s pega, con \xabPegar un enlace\xbb del inicio de la simulaci\xf3n, la direcci\xf3n de un archivo de otro encargo de la firma.",
     "a": [
      [
       "fill",
@@ -3093,7 +3093,7 @@ window.HISTORIAS = [
     "cap": "h4-11",
     "actor": "Colaboradora",
     "titulo": "Una URL ajena",
-    "texto": "Con \xabPegar un enlace\xbb de la barra de la maqueta (simula el navegador) pega la direcci\xf3n de un archivo de otro cliente (COMERCIAL EJEMPLO) y pulsa \xabAbrir\xbb.",
+    "texto": "Con \xabPegar un enlace\xbb del inicio de la simulaci\xf3n (simula el navegador) pega la direcci\xf3n de un archivo de otro cliente (COMERCIAL EJEMPLO) y pulsa \xabAbrir\xbb.",
     "a": [
      [
       "fill",
@@ -5919,8 +5919,8 @@ window.HISTORIAS = [
    {
     "cap": "cA04-01",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Cambiar a Mi empresa \xb7 autogesti\xf3n",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Cambiar a Mi empresa \xb7 autogesti\xf3n.",
+    "titulo": "Inicio de la simulaci\xf3n: tipo de empresa Mi empresa \xb7 autogesti\xf3n",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Inicio de la simulaci\xf3n: tipo de empresa Mi empresa \xb7 autogesti\xf3n.",
     "a": [
      [
       "click",
@@ -5931,8 +5931,8 @@ window.HISTORIAS = [
    {
     "cap": "cA04-02",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado de: cambiar a Mi empresa \xb7 autogesti\xf3n",
-    "texto": "Despu\xe9s de cambiar a Mi empresa \xb7 autogesti\xf3n: la pantalla queda como se ve. El sistema responde: \xabModo autogesti\xf3n: EMPRESA DEMO S.A.S. gestiona sus propias entidades\xbb.",
+    "titulo": "Resultado: tipo de empresa Mi empresa \xb7 autogesti\xf3n",
+    "texto": "Despu\xe9s de inicio de la simulaci\xf3n: tipo de empresa Mi empresa \xb7 autogesti\xf3n. El sistema responde: \xabTipo de empresa: EMPRESA DEMO S.A.S. gestiona sus propias entidades\xbb.",
     "a": [
      [
       "look",
@@ -16281,8 +16281,8 @@ window.HISTORIAS = [
    {
     "cap": "cH06-01",
     "actor": "Paula (C-COL)",
-    "titulo": "Barra de la maqueta: Pegar un enlace",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Barra de la maqueta: Pegar un enlace.",
+    "titulo": "Inicio de la simulaci\xf3n: Pegar un enlace",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Inicio de la simulaci\xf3n: Pegar un enlace.",
     "a": [
      [
       "click",
@@ -16294,7 +16294,7 @@ window.HISTORIAS = [
     "cap": "cH06-02",
     "actor": "Paula (C-COL)",
     "titulo": "Resultado: Pegar un enlace",
-    "texto": "Despu\xe9s de barra de la maqueta: Pegar un enlace.",
+    "texto": "Despu\xe9s de inicio de la simulaci\xf3n: Pegar un enlace.",
     "a": [
      [
       "look",
@@ -26439,8 +26439,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-G02-00",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Cambiar a Mi empresa: DEMO ZONA FRANCA lleva su propio estudio",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Cambiar a Mi empresa: DEMO ZONA FRANCA lleva su propio estudio.",
+    "titulo": "Inicio de la simulaci\xf3n: tipo de empresa Mi empresa (DEMO ZONA FRANCA lleva su propio estudio)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Inicio de la simulaci\xf3n: tipo de empresa Mi empresa (DEMO ZONA FRANCA lleva su propio estudio).",
     "a": [
      [
       "click",
@@ -26451,8 +26451,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-G02-01",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado: DEMO ZONA FRANCA lleva su propio estudio",
-    "texto": "Despu\xe9s de cambiar a Mi empresa: DEMO ZONA FRANCA lleva su propio estudio. El sistema responde: \xabModo autogesti\xf3n: EMPRESA DEMO S.A.S. gestiona sus propias entidades\xbb.",
+    "titulo": "Resultado: tipo de empresa Mi empresa (DEMO ZONA FRANCA lleva su propio estudio)",
+    "texto": "Despu\xe9s de inicio de la simulaci\xf3n: tipo de empresa Mi empresa (DEMO ZONA FRANCA lleva su propio estudio). El sistema responde: \xabTipo de empresa: EMPRESA DEMO S.A.S. gestiona sus propias entidades\xbb.",
     "a": [
      [
       "look",

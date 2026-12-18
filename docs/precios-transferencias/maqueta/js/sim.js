@@ -16,14 +16,17 @@
     reset: function (user, modo) {
       M.$$('.modal-bg').forEach(function (b) { if (b.id !== 'simdock') { b._onClose = null; b.remove(); } });
       M.F.bg = null; M.F.e = null; M.W = null; M.formReset(); M.F.sanc = { conducta: 'B1', dias: 12, reduccion: false }; M.F.simB = null; M.F.simC = null; M.F.docSel = null;
-      M.resetMem(); M.MODO = modo || 'firma'; M.ME = M.user(user || 'u-ger');
+      if (M.homeHide) { M.homeHide(); } M.resetMem(); M.MODO = modo || 'firma'; M.ME = M.user(user || 'u-ger');
       Object.keys(M.GRIDS).forEach(function (k) { var S = M.GRIDS[k].S; S.quick = {}; S.tree = null; S.kpi = null; S.search = ''; S.activeSaved = null; S.menu = null; S.groups = (M.GRIDS[k].cfg.groups || []).slice(); S.collapsed = {}; S.marks = {}; M.GRIDS[k].persist(); });
       if (M.sysReset) { M.sysReset(); } M.persist(); M.calGo(2026, 8); M.setModo(M.MODO); M.setUser(M.ME.id);
     },
     /* Cada primitiva pasa por un control visible de la pantalla (regla: nada por detras) */
     go: function (t) { var el = X.tabEl(t); if (el) { el.click(); } else { M.showTab(t); } },
     tabEl: function (t) { var a = M.$$('.mod-tab[data-t="' + t + '"], .nav-link[data-act="tab"][data-t="' + t + '"]').filter(vis); return a[0] || null; },
-    user: function (id) { X.click('#sb-user'); X.click('.who [data-act="setUser"][data-id="' + id + '"]'); },
+    /* Cambiar de persona o de tipo de empresa: por la pantalla de inicio de la simulacion */
+    user: function (id) { X.click('#sb-home'); X.click('#sim-home [data-act="shUser"][data-id="' + id + '"]'); },
+    modo: function (m) { X.click('#sb-home'); X.click('#sim-home [data-act="shModo"][data-m="' + m + '"]'); },
+    enlace: function () { X.click('#sb-home'); X.click('#sh-url'); },
     cerrar: function () { var all = M.$$('.modal-bg'), bg = all[all.length - 1], x = bg && (bg.querySelector('.modal-x') || bg.querySelector('[data-act="closeModal"]')); if (!x) { throw new Error('No hay ventana para cerrar'); } x.click(); },
     /* Arrastrar una tarjeta del tablero a una columna (eventos de arrastre reales) */
     drag: function (card, col) {
@@ -109,7 +112,7 @@
   caso({ id: 'A04', g: 'Alta y configuraci\u00f3n', t: 'Autogesti\u00f3n: la empresa se gestiona a s\u00ed misma', actor: 'u-ger', d: 'Se cambia del modo firma (varios clientes) al modo empresa: solo se ven las entidades propias.', esperado: 'En autogesti\u00f3n la grilla muestra 3 encargos (EMPRESA DEMO y dos entidades del grupo).',
     pasos: [
       ['Modo firma: la grilla muestra todos los clientes', '#e-gridbox', null],
-      ['Cambiar a Mi empresa \u00b7 autogesti\u00f3n', '#mode-propia', function () { X.click('#mode-propia'); }],
+      ['Inicio de la simulaci\u00f3n: tipo de empresa Mi empresa \u00b7 autogesti\u00f3n', '#nav-clientes', function () { X.modo('propia'); }],
       ['Ver las entidades del grupo', '#nav-clientes', function () { X.go('clientes'); }],
       ['Volver a encargos', '.nav-link[data-t="encargos"]', function () { X.go('encargos'); }]
     ],
@@ -732,7 +735,7 @@
   caso({ id: 'H06', g: 'Roles y portal', t: 'La colaboradora solo ve sus secciones y no abre archivos de otro cliente', actor: 'c-col', d: 'Paula tiene asignados F2 y F3. Pega la URL de un archivo de COMERCIAL EJEMPLO.', esperado: 'F1 y F4 aparecen como asignados a otro usuario; la URL ajena da 403 y queda en la bit\u00e1cora de ese encargo.',
     pasos: [
       ['Portal: F1 y F4 asignados a otro usuario', '#tab-portal [data-form="F1"]', null],
-      ['Barra de la maqueta: Pegar un enlace', '#url-in', function () { X.click('#sb-url'); }],
+      ['Inicio de la simulaci\u00f3n: Pegar un enlace', '#url-in', function () { X.enlace(); }],
       ['Pegar la URL de un archivo de otro cliente', '#url-in', function () { X.type('#url-in', '/pt/archivo/ENC-25-002/RI-02'); }],
       ['Abrir: acceso denegado', '#deny-box', function () { X.click('#url-go'); }]
     ],
@@ -1424,7 +1427,7 @@
   caso({ id: 'NV-G02', g: 'Novedades', t: 'Un flujo se dispara dos veces', actor: 'u-ger', d: 'Tras un error de red, el disparo del flujo de DEMO ZONA FRANCA se reintenta sin saber que el primero s\u00ed lleg\u00f3.', esperado: 'Sale una sola tarea; la llave es encargo + obligaci\u00f3n + programaci\u00f3n.',
     pre: function () { M.F.nvIdem = 0; },
     pasos: [
-      ['Cambiar a Mi empresa: DEMO ZONA FRANCA lleva su propio estudio', '[data-act="setModo"][data-m="propia"]', function () { X.click('[data-act="setModo"][data-m="propia"]'); }],
+      ['Inicio de la simulaci\u00f3n: tipo de empresa Mi empresa (DEMO ZONA FRANCA lleva su propio estudio)', '#e-gridbox', function () { X.modo('propia'); }],
       ['Ir al Programador', '#p-gridbox tr[data-id="pg-enc-9-DI"]', function () { X.go('prog'); }],
       ['Abrir la programaci\u00f3n DI de DEMO ZONA FRANCA', '.modal [data-act="dispararProg"]', function () { X.click('#p-gridbox tr[data-id="pg-enc-9-DI"]'); }],
       ['Pulsar Disparar ahora: crea la tarea', '#p-gridbox', function () { X.click('.modal [data-act="dispararProg"]'); M.F.simB = M.PROGS.filter(function (p) { return p.id === 'pg-enc-9-DI'; })[0].tareaId; }],
@@ -1484,7 +1487,7 @@
     cur.classList.remove('click'); void cur.offsetWidth; cur.classList.add('click');
   }
   /* Donde ocurre la accion del paso (antes de ejecutarlo): el primer control que toca */
-  var RX_ACC = /X\.(click|ctx|set|type|tab|go|open|user|drag|reloj|cerrar|prompt|veraz|forzar)\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")?/;
+  var RX_ACC = /X\.(click|ctx|set|type|tab|go|open|user|modo|enlace|drag|reloj|cerrar|prompt|veraz|forzar)\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")?/;
   X.punto = function (p) {
     if (p[3]) { var o = $(p[3]); return vis(o) ? o : null; }
     if (!p[2]) { var t = $(p[1]); return vis(t) ? t : null; }
@@ -1495,7 +1498,7 @@
       else if (k === 'tab') { el = M.$('.f-tab[data-t="' + a + '"]'); }
       else if (k === 'go') { el = X.tabEl(a); }
       else if (k === 'open') { el = X.row(a); if (!vis(el)) { el = M.$('#pe-' + a); } if (!vis(el)) { el = X.tabEl('encargos'); } }
-      else if (k === 'user') { el = M.$('#sb-user'); }
+      else if (k === 'user' || k === 'modo' || k === 'enlace') { el = M.$('#sb-home'); }
       else if (k === 'reloj') { el = M.$('.hoy-chip'); }
       else if (k === 'cerrar') { var all = M.$$('.modal-bg'), bg = all[all.length - 1]; el = bg && (bg.querySelector('.modal-x') || bg.querySelector('[data-act="closeModal"]')); }
       else if (k === 'prompt') { el = M.$('#pm-in'); }
@@ -1579,7 +1582,7 @@
      Regla: un paso = una accion visible de una persona; el cursor senala donde ocurre;
      el resultado se ve; nada por detras; el punto de partida se declara; cada cambio de
      persona es su propio paso. Corre cada caso de verdad y revisa paso por paso. */
-  var VERBOS = /X\.(click|ctx|set|type|tab|go|open|user|drag|reloj|cerrar|prompt|veraz|forzar)\(/g;
+  var VERBOS = /X\.(click|ctx|set|type|tab|go|open|user|modo|enlace|drag|reloj|cerrar|prompt|veraz|forzar)\(/g;
   var LECTURA = /^(\$|\$\$|enc|tarea|user|cliente|iso|fd|parseIso|addDays|money|num|sha|novIfeFecha|novLlave|novAccesoCliente|gate|colDe|disparoDe|initials|docAvance|docNodos)$/;
   function reglasPaso(p) {
     var f = [], s = p[2] ? p[2].toString() : '';

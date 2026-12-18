@@ -35,6 +35,7 @@
     M.$$('.nav-grp').forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-g') === gr[2]); });
     M.$('#mod-name').textContent = gr[0]; M.$('#mod-ico').innerHTML = I(gr[1]); M.$('#crumb-mod').textContent = gr[0];
     M.$('#ag-chip').style.display = t === 'sim' ? 'none' : '';
+    document.documentElement.classList.toggle('vista-sim', t === 'sim');
     M.$('#head-actions').style.display = M.ME.cara === 'cliente' || GRUPO[t] ? 'none' : '';
     var tt = TITLES[t]; if (t === 'clientes' && M.MODO === 'propia') { tt = ['Entidades del grupo', 'En autogesti\u00f3n la empresa administra sus propias entidades y sus encargos por a\u00f1o.']; }
     M.$('#page-title').textContent = tt[0]; M.$('#page-sub').textContent = tt[1];
@@ -62,7 +63,6 @@
     M.$('#nav-n-enc').textContent = encs.length;
     M.$('#nav-n-prog').textContent = M.PROGS.filter(function (p) { return ids.indexOf(p.encId) >= 0; }).length;
     M.$('#nav-n-tab').textContent = M.TAREAS.filter(function (t) { return ids.indexOf(t.encId) >= 0 && !t.hecho; }).length;
-    M.$('#n-sim').textContent = (M.CASOS || []).length;
     M.$('#hoy').textContent = M.fd(M.TODAY);
   }
   function shell() {
@@ -71,30 +71,63 @@
     M.$('#ten-name').textContent = ten.nombre; M.$('#ten-sub').textContent = ten.sub; M.$('#ten-tile').textContent = ten.tile; M.$('#crumb-ten').textContent = ten.nombre;
     var ini = M.initials(M.ME.nombre);
     M.$('#u-av').textContent = ini; M.$('#u-av').style.background = M.ME.color; M.$('#rail-av').textContent = ini; M.$('#rail-av').style.background = M.ME.color; M.$('#rail-av').title = M.ME.nombre;
-    M.$('#u-nm').textContent = M.ME.nombre; M.$('#u-rl').textContent = M.ME.rol + ' \u00b7 ' + M.ME.rolTxt; M.$('#top-user').textContent = M.ME.nombre + ' (' + M.ME.rol + ')';
+    M.$('#u-nm').textContent = M.ME.nombre; M.$('#u-rl').textContent = M.ME.rol + ' \u00b7 ' + M.ME.rolTxt; M.$('#top-user').textContent = M.ME.nombre + ' (' + (cli ? 'cliente' : M.ME.rol) + ')';
     M.$('#top-av').textContent = ini; M.$('#top-av').style.background = M.ME.color; M.$('#top-nm').textContent = M.ME.nombre;
     document.documentElement.classList.toggle('cara-cliente', cli);
     if (cli) { M.$('#ptop-firma').textContent = M.TENANTS.firma.nombre; M.$('#ptop-logo').textContent = M.TENANTS.firma.tile; M.$('#ptop-emp').textContent = M.cliente(M.ME.clienteId).nombre; M.$('#ptop-av').textContent = ini; M.$('#ptop-av').style.background = M.ME.color; M.$('#ptop-nm').textContent = M.ME.nombre; }
-    M.$('#modesw').innerHTML = cli ? '<button class="on">' + I('user') + 'Cara cliente</button>' : '<button class="' + (M.MODO === 'firma' ? 'on' : '') + '" data-act="setModo" data-m="firma" id="mode-firma">' + I('briefcase') + 'Firma</button><button class="' + (M.MODO === 'propia' ? 'on' : '') + '" data-act="setModo" data-m="propia" id="mode-propia">' + I('building') + 'Mi empresa</button>';
     var lbl = M.MODO === 'propia' ? 'Entidades del grupo' : 'Clientes';
     M.$('#nav-clientes').textContent = lbl;
     shellIcons();
   }
-  M.setModo = function (m) { M.MODO = m; M.save('modo', m); M.formReset(); shell(); showTab(TAB === 'portal' ? 'encargos' : TAB); };
-  M.setUser = function (id) { M.ME = M.user(id); M.save('me', id); M.formReset(); if (M.F.bg) { M.closeModal(M.F.bg); } shell(); showTab(M.ME.cara === 'cliente' ? 'portal' : (TAB === 'portal' ? 'encargos' : TAB)); };
+  M.setModo = function (m) { M.MODO = m; M.save('modo', m); M.formReset(); shell(); showTab(M.ME.cara === 'cliente' ? 'portal' : (TAB === 'portal' || TAB === 'sim' ? 'encargos' : TAB)); };
+  M.setUser = function (id) { M.ME = M.user(id); M.save('me', id); M.formReset(); if (M.F.bg) { M.closeModal(M.F.bg); } shell(); showTab(M.ME.cara === 'cliente' ? 'portal' : (TAB === 'portal' || TAB === 'sim' ? 'encargos' : TAB)); };
   ACT.setModo = function (el) { M.setModo(el.getAttribute('data-m')); M.toast(M.MODO === 'firma' ? 'Modo firma: gestiona varios clientes' : 'Modo autogesti\u00f3n: EMPRESA DEMO S.A.S. gestiona sus propias entidades'); };
   ACT.pickMode = function () { M.setModo(M.MODO === 'firma' ? 'propia' : 'firma'); };
+  /* El bloque de usuario del menu lleva al inicio de la simulacion (cambiar de vista) */
   ACT.pickUser = function (el, ev) {
     if (ev && ev.target.closest('[data-act="theme"]')) { return; }
-    var body = '<div class="who">' + M.USERS.map(function (u) { return '<div class="blk ' + (u.id === M.ME.id ? 'on' : '') + '" data-act="setUser" data-id="' + u.id + '"><span class="ic" style="background:' + u.color + ';color:#fff;font-weight:800;font-size:12px">' + M.initials(u.nombre) + '</span><div><div class="t">' + h(u.nombre) + ' \u00b7 ' + u.rol + '</div><div class="s">' + h(u.rolTxt) + (u.cara === 'cliente' ? ' \u00b7 ' + h(M.cliente(u.clienteId).nombre) : ' \u00b7 FIRMA DEMO PT') + '</div></div></div>'; }).join('') + '</div>';
-    M.modal('<div class="modal-head"><div><h3>Entrar como...</h3><p>Cada rol ve y puede hacer cosas distintas (cara firma / cara cliente).</p></div><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' + body + '</div>', 'sm');
+    M.homeShow();
   };
+  /* ---------------- Inicio de la simulacion (fuera de ECOREX) ----------------
+     Pantalla propia de la maqueta: elegir como entrar (firma o cliente) y las
+     herramientas que no son del producto. Cada vista muestra solo lo suyo. */
+  function homeUser(u) {
+    var sub = u.cara === 'cliente' ? M.cliente(u.clienteId).nombre : u.rol;
+    return '<button class="sh-u' + (u.id === M.ME.id ? ' on' : '') + '" data-act="shUser" data-id="' + u.id + '"><span class="avatar" style="background:' + u.color + '">' + M.initials(u.nombre) + '</span><span class="sh-ut"><b>' + h(u.nombre) + '</b><span>' + h(u.rolTxt) + ' \u00b7 ' + h(sub) + '</span></span>' + (u.id === M.ME.id ? '<em>vista actual</em>' : '') + '</button>';
+  }
+  M.renderHome = function () {
+    var cli = M.ME.cara === 'cliente', n = (M.CASOS || []).length;
+    var firma = M.USERS.filter(function (u) { return u.cara === 'firma'; }), clientes = M.USERS.filter(function (u) { return u.cara === 'cliente'; });
+    M.$('#sim-home').innerHTML = '<div class="sh-wrap">' +
+      '<div class="sh-hero"><span class="sh-badge">' + I('alert') + 'Simulaci\u00f3n</span><h1>Precios de Transferencia</h1><p>Elija c\u00f3mo quiere ver la maqueta. Cada vista muestra solo lo que esa persona ve en ECOREX. Esta pantalla no es parte del producto: para cambiar de vista vuelva aqu\u00ed con <b>Inicio de la simulaci\u00f3n</b>, en la barra de arriba.</p></div>' +
+      '<div class="sh-cols">' +
+      '<section class="sh-card" id="sh-firma"><div class="sh-h">' + I('briefcase') + '<div><b>La firma</b><span>Dentro de ECOREX: men\u00fa del sistema y m\u00f3dulo Precios de Transferencia</span></div></div><div class="sh-list">' + firma.map(homeUser).join('') + '</div></section>' +
+      '<section class="sh-card" id="sh-cliente"><div class="sh-h">' + I('user') + '<div><b>El cliente</b><span>Portal propio, sin el men\u00fa del sistema: sus encargos en 3 pasos</span></div></div><div class="sh-list">' + clientes.map(homeUser).join('') + '</div></section>' +
+      '</div>' +
+      '<section class="sh-card sh-tools" id="sh-tools"><div class="sh-h">' + I('settings') + '<div><b>Herramientas de la maqueta</b><span>No son parte del producto</span></div></div><div class="sh-tgrid">' +
+      '<div class="sh-t"><b>Tipo de empresa</b><span>En ECOREX cada empresa es de un tipo; aqu\u00ed se prueban los dos.</span><div class="sh-seg"><button class="' + (M.MODO === 'firma' ? 'on' : '') + '" data-act="shModo" data-m="firma" id="mode-firma">' + I('briefcase') + 'Firma \u00b7 varios clientes</button><button class="' + (M.MODO === 'propia' ? 'on' : '') + '" data-act="shModo" data-m="propia" id="mode-propia">' + I('building') + 'Mi empresa \u00b7 autogesti\u00f3n</button></div></div>' +
+      '<div class="sh-t"><b>Reloj de la maqueta</b><span>Hoy es ' + M.fd(M.TODAY) + '. Adelantarlo corre el worker diario.</span><button class="btn btn-sm" data-act="shReloj" id="sh-reloj">' + I('clock') + 'Adelantar el reloj</button></div>' +
+      '<div class="sh-t"><b>Abrir un enlace recibido</b><span>' + (cli ? 'Simula pegar en el navegador la direcci\u00f3n de un archivo: el servidor revisa que sea de su empresa.' : 'Prueba del portal: entre antes como un usuario del cliente.') + '</span><button class="btn btn-sm" data-act="shUrl" id="sh-url"' + (cli ? '' : ' disabled') + '>' + I('link') + 'Pegar un enlace</button></div>' +
+      '<div class="sh-t"><b>Simulador de casos</b><span>' + n + ' casos paso a paso que mueven la interfaz y verifican el resultado.</span><button class="btn btn-sm" data-act="shSim" id="sh-sim">' + I('play') + 'Abrir el simulador</button></div>' +
+      '</div></section>' +
+      '<div class="sh-foot"><button class="btn" data-act="shBack" id="sh-back">' + I('chevl') + 'Seguir como ' + h(M.ME.nombre) + '</button></div>' +
+      '</div>';
+  };
+  M.homeShow = function () { M.$$('.modal-bg').forEach(function (b) { if (b.id !== 'simdock') { b._onClose = null; b.parentNode.removeChild(b); } }); M.F.bg = null; M.renderHome(); M.$('#sim-home').style.display = ''; M.$('#sim-home').scrollTop = 0; document.documentElement.classList.add('en-home'); };
+  M.homeHide = function () { M.$('#sim-home').style.display = 'none'; document.documentElement.classList.remove('en-home'); };
+  ACT.simHome = function () { M.homeShow(); };
+  ACT.shBack = function () { M.homeHide(); };
+  ACT.shUser = function (el) { M.homeHide(); M.setUser(el.getAttribute('data-id')); M.toast('Ahora es ' + M.ME.nombre + ' (' + M.ME.rolTxt + ')'); };
+  ACT.shModo = function (el) { M.homeHide(); M.setModo(el.getAttribute('data-m')); M.toast(M.MODO === 'firma' ? 'Tipo de empresa: firma que gestiona varios clientes' : 'Tipo de empresa: EMPRESA DEMO S.A.S. gestiona sus propias entidades'); };
+  ACT.shReloj = function () { M.homeHide(); ACT.reloj(); };
+  ACT.shUrl = function () { M.homeHide(); ACT.urlPrueba(); };
+  ACT.shSim = function () { M.homeHide(); showTab('sim'); };
   ACT.setUser = function (el) { M.closeModal(el.closest('.modal-bg')); M.setUser(el.getAttribute('data-id')); M.toast('Ahora es ' + M.ME.nombre + ' (' + M.ME.rolTxt + ')'); };
   ACT.tab = function (el) { showTab(el.getAttribute('data-t')); };
   ACT.theme = function () { var d = document.documentElement.classList.toggle('dark'); M.save('dark', d); };
   ACT.sidebar = function () { document.documentElement.classList.toggle('sb-collapsed'); };
   ACT.navGroup = function (el) { var n = el.nextElementSibling; if (n) { n.style.display = n.style.display === 'none' ? '' : 'none'; } };
-  ACT.pSalir = function () { M.toast('Cerrar sesi\u00f3n (simulado). Para volver a la firma use "Entrar como" en la barra de la maqueta'); };
+  ACT.pSalir = function () { M.toast('Cerrar sesi\u00f3n (simulado). Para ver otra vista use "Inicio de la simulaci\u00f3n" en la barra de la maqueta'); };
   ACT.fake = function () { M.toast('Navegaci\u00f3n del shell: en la maqueta solo vive el m\u00f3dulo de Precios de Transferencia'); };
   ACT.noop = function () {};
 
@@ -102,8 +135,8 @@
     if (M.load('dark', false)) { document.documentElement.classList.add('dark'); }
     var td = M.load('today', null); if (td) { M.TODAY = M.parseIso(td); M.ENCARGOS.forEach(function (e) { e.sem = M.L.semaforo(e); }); }
     shell();
-    var m = location.hash.match(/caso=([A-Z]\d+)/);
+    var m = location.hash.match(/caso=([A-Z]+-?[A-Z]?\d+)/);
     showTab(M.ME.cara === 'cliente' ? 'portal' : 'encargos');
-    if (m && M.runCaso) { showTab('sim'); M.runCaso(m[1]); }
+    if (m && M.runCaso) { showTab('sim'); M.runCaso(m[1]); } else { M.homeShow(); }
   });
 })();

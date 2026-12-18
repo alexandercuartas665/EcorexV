@@ -253,11 +253,20 @@
 
 <section class="block" id="pantalla">
   <h2>Recorrido de la pantalla</h2>
-  <p class="lead">Men&uacute; <b>M&oacute;dulos &middot; Precios de Transferencia</b>. La pantalla principal es la grilla de encargos con sus indicadores.</p>
+  <p class="lead">La maqueta abre en el <b>Inicio de la simulaci&oacute;n</b>, una pantalla propia que no es parte de ECOREX: all&iacute; se elige c&oacute;mo entrar y cada vista muestra solo lo que esa persona ve.</p>
+  <figure class="cap" data-cap="s00-inicio">
+    <ul class="leg">
+      <li data-n="1"><b>La firma</b>: entra a ECOREX, con el men&uacute; del sistema y el m&oacute;dulo Precios de Transferencia; cada rol ve lo suyo.</li>
+      <li data-n="2"><b>El cliente</b>: entra a su portal propio, sin el men&uacute; del sistema, con sus encargos en 3 pasos.</li>
+      <li data-n="3"><b>Herramientas de la maqueta</b>: tipo de empresa (Firma o Mi empresa), reloj, pegar un enlace y simulador de casos.</li>
+      <li data-n="4">Volver a la vista en la que estaba. Desde cualquier vista se regresa aqu&iacute; con <b>Inicio de la simulaci&oacute;n</b>, en la barra amarilla.</li>
+    </ul>
+  </figure>
+  <p style="margin-top:14px">Como la firma, el men&uacute; es <b>M&oacute;dulos &middot; Precios de Transferencia</b> y la pantalla principal es la grilla de encargos con sus indicadores.</p>
   <figure class="cap" data-cap="s01-encargos">
     <ul class="leg">
-      <li data-n="1"><b>Firma</b> (varios clientes) o <b>Mi empresa</b> (autogesti&oacute;n).</li>
-      <li data-n="2">Men&uacute; del m&oacute;dulo: Encargos, Clientes, Calendario de vencimientos, Cartera, Par&aacute;metros del a&ntilde;o y Biblioteca. El tablero y la programaci&oacute;n est&aacute;n en <b>Mis Procesos</b>; los flujos y formularios en <b>Automatizaci&oacute;n</b>. El simulador de casos es de la maqueta y est&aacute; en la barra de simulaci&oacute;n.</li>
+      <li data-n="1">Barra de la simulaci&oacute;n (no es ECOREX): fecha simulada, qui&eacute;n est&aacute; viendo y <b>Inicio de la simulaci&oacute;n</b> para cambiar de vista.</li>
+      <li data-n="2">Men&uacute; del m&oacute;dulo: Encargos, Clientes, Calendario de vencimientos, Cartera, Par&aacute;metros del a&ntilde;o y Biblioteca. El tablero y la programaci&oacute;n est&aacute;n en <b>Mis Procesos</b>; los flujos y formularios en <b>Automatizaci&oacute;n</b>. El simulador de casos es de la maqueta y se abre desde el inicio de la simulaci&oacute;n.</li>
       <li data-n="3">Indicadores; cada uno filtra la grilla al pulsarlo.</li>
       <li data-n="4">Filtros Y/O, filtros guardados y filtros r&aacute;pidos anclados.</li>
       <li data-n="5">Ordenar, agrupar con subtotales, columnas, columnas fijas, CSV y Excel.</li>
@@ -738,7 +747,7 @@
             <li data-n="2">F2: su secci&#243;n.</li>
           </ul>
         </figure><a class="st-sim" href="simulador.html#h4/10">&#9654; Este paso en el simulador: H4 &middot; paso 10</a></li>
-      <li><p>Si pega en el navegador (en la maqueta: <span class="k">Pegar un enlace</span> de la barra de simulaci&#243;n) la direcci&#243;n de un archivo de otro cliente y pulsa <span class="k">Abrir</span>...</p>
+      <li><p>Si pega en el navegador (en la maqueta: <span class="k">Pegar un enlace</span> del inicio de la simulaci&#243;n) la direcci&#243;n de un archivo de otro cliente y pulsa <span class="k">Abrir</span>...</p>
         <figure class="cap" data-cap="h4-11">
           <ul class="leg">
             <li data-n="1">URL de un archivo ajeno.</li>
@@ -766,10 +775,10 @@
     <div class="cu-goal"><b>Resultado esperado:</b> en modo Mi empresa solo se ven las entidades del propio grupo.</div>
     <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><span class="cu-cas">Casos autom&aacute;ticos: <a class="vk ok" href="simulador.html#cA04/1" title="A04 &#183; Autogesti&#243;n: la empresa se gestiona a s&#237; misma">A04 &#10003;</a></span></div>
     <ol class="steps">
-      <li><p>Arriba, cambie de <span class="k">Firma</span> a <span class="k">Mi empresa</span>. La grilla deja solo las entidades del grupo y Clientes pasa a llamarse Entidades del grupo.</p>
+      <li><p>En el <span class="k">Inicio de la simulaci&#243;n</span> elija el tipo de empresa <span class="k">Mi empresa</span> (en ECOREX cada empresa es de un tipo; la maqueta permite probar los dos). La grilla deja solo las entidades del grupo y Clientes pasa a llamarse Entidades del grupo.</p>
         <figure class="cap" data-cap="s04-mi-empresa">
           <ul class="leg">
-            <li data-n="1">Modo Mi empresa.</li>
+            <li data-n="1">Clientes pasa a llamarse Entidades del grupo.</li>
             <li data-n="2">Solo las entidades propias.</li>
           </ul>
         </figure><a class="st-sim" href="simulador.html#cA04/4">&#9654; Este paso en el simulador: Caso A04 &middot; paso 4</a></li>
@@ -2801,7 +2810,7 @@
     <div class="cu-goal"><b>Qu&eacute; debe hacer el sistema:</b> Sale una sola tarea; la llave es encargo + obligaci&#243;n + programaci&#243;n.</div>
     <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#cNV-G02/1">Caso NV-G02 &middot; 7 pasos</a> <a class="vk ok" href="simulador.html#cNV-G02/1" title="NV-G02 &#183; Un flujo se dispara dos veces">Veredicto &#10003;</a></div>
     <ol class="steps">
-      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-G02/2">Cambiar a Mi empresa: DEMO ZONA FRANCA lleva su propio estudio</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-G02/4">Ir al Programador</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-G02/6">Abrir la programaci&#243;n DI de DEMO ZONA FRANCA</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-G02/8">Pulsar Disparar ahora: crea la tarea</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-G02/10">La respuesta se perdi&#243; en la red y el disparo se reintenta</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-G02/12">Cerrar la consola t&#233;cnica</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-G02/14">Ir al tablero: una sola tarjeta de la DI</a> <small>(Andr&#233;s (T-GER))</small></li></ol></li>
+      <li><p>Pasos que recorre el simulador:</p><ol class="nv-pasos"><li><a href="simulador.html#cNV-G02/2">Inicio de la simulaci&#243;n: tipo de empresa Mi empresa (DEMO ZONA FRANCA lleva su propio estudio)</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-G02/4">Ir al Programador</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-G02/6">Abrir la programaci&#243;n DI de DEMO ZONA FRANCA</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-G02/8">Pulsar Disparar ahora: crea la tarea</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-G02/10">La respuesta se perdi&#243; en la red y el disparo se reintenta</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-G02/12">Cerrar la consola t&#233;cnica</a> <small>(Andr&#233;s (T-GER))</small></li><li><a href="simulador.html#cNV-G02/14">Ir al tablero: una sola tarjeta de la DI</a> <small>(Andr&#233;s (T-GER))</small></li></ol></li>
       <li><p>La pantalla clave: Resultado: una sola tarjeta de la DI.</p>
         <figure class="cap" data-cap="cNV-G02-07">
           <ul class="leg">

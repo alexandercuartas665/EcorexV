@@ -2,6 +2,15 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-18 (15) - Precios de Transferencia: inicio de la simulacion aparte
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Motivo (usuario):** los controles de la simulacion se veian como parte del producto; pidio una vista inicial aparte para que cada vista (firma o cliente) muestre solo lo suyo.
+- **Hecho (maqueta):** pantalla "Inicio de la simulacion" fuera de ECOREX con La firma (5 roles), El cliente (4 usuarios) y Herramientas de la maqueta (tipo de empresa Firma / Mi empresa, reloj, pegar un enlace, simulador de casos). La barra amarilla queda con la fecha, "Viendo como" y el boton "Inicio de la simulacion". Se quita el cambio Firma / Mi empresa de la barra de ECOREX. El simulador de casos se abre sin el menu del sistema.
+- **Hecho (casos y manual):** verbos `X.user`, `X.modo`, `X.enlace` pasan por el inicio; auditor 108/108, 734 pasos, 0 fallas. Manual recapturado (1229 capturas, nueva `s00-inicio` en "Recorrido de la pantalla").
+- **Vault (con OK del usuario, sin commit):** nota 11 "Mapeo a ECOREX PT" con la ubicacion en el menu (seccion 6), el portal del cliente (seccion 7) y la conclusion corregida.
+- **Pendiente:** subir la maqueta v3 a PROYECTOS si el usuario lo aprueba.
+
 ## 2026-12-18 (14) - Precios de Transferencia: menu del sistema y portal del cliente en 3 pasos
 
 - **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.

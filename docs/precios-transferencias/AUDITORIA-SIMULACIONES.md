@@ -146,3 +146,13 @@ convertir el portal del cliente en una pagina propia de 3 pasos, los casos del c
 entran por los botones de los pasos (ya no abren la ficha por atajo). Auditor estricto:
 **108 de 108 casos, 734 pasos, 0 fallas**; ningun caso del cliente abre la ficha por
 detras. Manual recapturado: 1228 capturas, 0 faltantes, 0 huerfanas.
+
+## Actualizacion 2026-12-18 (2): inicio de la simulacion
+
+La maqueta abre en una pantalla propia, el **Inicio de la simulacion**, que no es parte de
+ECOREX. Alli se elige como entrar (la firma por rol o el cliente) y estan las herramientas de
+la maqueta (tipo de empresa Firma o Mi empresa, reloj, pegar un enlace y simulador de casos).
+En los casos, cambiar de persona, de tipo de empresa o pegar un enlace pasa por el boton
+**Inicio de la simulacion** de la barra amarilla y la opcion elegida (verbos `X.user`,
+`X.modo` y `X.enlace`, un paso cada uno). Auditor estricto: **108 de 108, 734 pasos, 0 fallas**.
+Manual recapturado: 1229 capturas (nueva `s00-inicio`), 0 faltantes, 0 huerfanas.

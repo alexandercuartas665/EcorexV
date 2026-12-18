@@ -11,7 +11,8 @@
 <link rel="stylesheet" href="css/vida.css">
 </head>
 <body>
-<div class="sim-banner" id="simbanner"><span data-ico="alert"></span><b>SIMULACI&Oacute;N</b><span class="sb-txt">&middot; maqueta del m&oacute;dulo, datos ficticios; DIAN, correos e IA simulados</span><span class="sb-sp"></span><span class="sb-lbl">Controles de la maqueta:</span><span class="hoy-chip sb-btn" data-act="reloj" title="Fecha simulada de la maqueta: clic para adelantar el reloj (corre el worker)"><span data-ico="clock"></span>Hoy: <b id="hoy"></b></span><button class="sb-btn" data-act="pickUser" id="sb-user" title="Cambiar de usuario (rol) para ver la maqueta como otra persona"><span data-ico="user"></span>Entrar como: <b id="top-user">Usuario</b></button><button class="sb-btn" data-act="urlPrueba" id="sb-url" title="Simula pegar una URL en el navegador"><span data-ico="link"></span>Pegar un enlace</button><button class="sb-btn" data-act="tab" data-t="sim" id="sb-sim"><span data-ico="play"></span>Simulador de casos <b id="n-sim"></b></button></div>
+<div class="sim-banner" id="simbanner"><span data-ico="alert"></span><b>SIMULACI&Oacute;N</b><span class="sb-txt">&middot; maqueta del m&oacute;dulo, datos ficticios; DIAN, correos e IA simulados</span><span class="sb-sp"></span><span class="hoy-chip sb-btn" data-act="reloj" title="Fecha simulada de la maqueta: clic para adelantar el reloj (corre el worker)"><span data-ico="clock"></span>Hoy: <b id="hoy"></b></span><span class="sb-as" id="sb-as"><span data-ico="user"></span>Viendo como: <b id="top-user">Usuario</b></span><button class="sb-btn sb-home" data-act="simHome" id="sb-home" title="Volver a la pantalla de inicio de la simulaci&oacute;n: elegir otra vista o una herramienta"><span data-ico="home"></span>Inicio de la simulaci&oacute;n</button></div>
+<div class="sim-home" id="sim-home" style="display:none"></div>
 <div class="shell">
 
   <nav class="rail" aria-label="Navegacion rapida">
@@ -59,7 +60,7 @@
       <a class="nav-link" data-act="fake"><span data-ico="file"></span>Gestor Documental<span class="n">1</span><span class="chev" data-ico="chevd"></span></a>
       <a class="nav-link" data-act="fake"><span data-ico="chart"></span>Reportes<span class="n">5</span><span class="chev" data-ico="chevd"></span></a>
     </nav>
-    <div class="user" data-act="pickUser" title="Cambiar de usuario (rol)">
+    <div class="user" data-act="pickUser" title="Cambiar de vista: inicio de la simulaci&oacute;n">
       <span class="avatar" id="u-av">AG</span>
       <div><div class="nm" id="u-nm"></div><div class="rl" id="u-rl"></div></div>
       <button class="theme-btn" title="Tema claro / oscuro" data-act="theme"><span data-ico="moon"></span></button>
@@ -73,7 +74,6 @@
       <button class="icon-btn" title="Colapsar menu" data-act="sidebar"><span data-ico="panel"></span></button>
       <div class="crumb"><span id="crumb-ten">FIRMA DEMO PT</span><span class="sep">/</span><span id="crumb-mod">Precios de Transferencia</span><span class="sep">/</span><span class="cur" id="crumb-cur">Encargos</span></div>
       <span class="top-spacer"></span>
-      <div class="mode-sw" id="modesw"></div>
       <span class="top-me"><span class="avatar" id="top-av">AG</span><span id="top-nm"></span></span>
     </header>
 

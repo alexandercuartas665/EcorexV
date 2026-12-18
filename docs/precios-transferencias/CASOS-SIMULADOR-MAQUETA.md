@@ -197,7 +197,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
 1. Modo firma: la grilla muestra todos los clientes (mirar)
-2. Cambiar a Mi empresa - autogestion
+2. Inicio de la simulacion: tipo de empresa Mi empresa - autogestion
 3. Ver las entidades del grupo
 4. Volver a encargos
 
@@ -1192,7 +1192,7 @@ Casilla 86
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
 1. Portal: F1 y F4 asignados a otro usuario (mirar)
-2. Barra de la maqueta: Pegar un enlace
+2. Inicio de la simulacion: Pegar un enlace
 3. Pegar la URL de un archivo de otro cliente
 4. Abrir: acceso denegado
 
@@ -2116,7 +2116,7 @@ Casilla 86
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Cambiar a Mi empresa: DEMO ZONA FRANCA lleva su propio estudio
+1. Inicio de la simulacion: tipo de empresa Mi empresa (DEMO ZONA FRANCA lleva su propio estudio)
 2. Ir al Programador
 3. Abrir la programacion DI de DEMO ZONA FRANCA
 4. Pulsar Disparar ahora: crea la tarea

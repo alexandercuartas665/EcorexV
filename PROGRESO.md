@@ -2,6 +2,16 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-18 - ECOREX.desarrollo: v0.16.511, CREAR_TAREA con descripcion legible (ADR-0252)
+
+- **Pedido** (sesion de formularios SOLDARCO): las tareas de FRM-LEAD / FRM-LEAD-WEB salian con la ubicacion
+  en JSON, el id de la opcion ("partes_repuestos") y frases vacias ("Necesidad: .").
+- **Verbo**: valores legibles en titulo y descripcion (FormValueText): Geografia "Ciudad, Departamento, Pais",
+  opcion con su etiqueta, "otro" usa {campo}_otro. La plantilla omite la frase de un token vacio. Nuevo parametro
+  opcional descriptionFields [{field,label}] = lineas "Etiqueta: valor" sin vacios. El motor pasa
+  RuleContext.FormDefinitionId (envio, campo/boton, nodo) para resolver tipos y opciones.
+- Sin migracion. Tras el deploy la sesion de formularios reconfigura la regla en prod SOLDARCO y valida con un
+  lead de prueba.
 ## 2026-12-18 - ECOREX.desarrollo: v0.16.510, tarjeta que ignora el filtro de fecha (IgnoreDateRange, ADR-0251)
 
 - **Pedido** (sesion de reportes, AGRO Pipeline): "Monto en seguimiento" bajaba al poner un rango de fecha de

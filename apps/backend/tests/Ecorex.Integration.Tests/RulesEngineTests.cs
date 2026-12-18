@@ -638,6 +638,66 @@ public abstract class RulesEngineTestsBase
         }
     }
 
+    [Fact]
+    public async Task CrearTarea_DescripcionLegible_LeeTiposYOpcionesDelFormularioOrigen()
+    {
+        // ADR-0252 (SOLDARCO): con la definicion del formulario origen, la opcion sale con su etiqueta y la
+        // ubicacion como "Ciudad, Departamento, Pais"; el campo vacio no aparece.
+        var seed = await SeedTenantAsync("Reglas CrearTarea Legible");
+        Guid subcategoriaId;
+        await using (var ctx = _fixture.CreateContext(seed.TenantId))
+        {
+            var board = new TaskBoard { TenantId = seed.TenantId, Name = "Leads", Kind = TaskBoardKind.Activities };
+            ctx.TaskBoards.Add(board);
+            ctx.TaskBoardColumns.Add(new TaskBoardColumn { TenantId = seed.TenantId, BoardId = board.Id, Name = "Nuevo", SortOrder = 0 });
+            var categoria = new ActividadCategoria { TenantId = seed.TenantId, Codigo = "CAT-03", Nombre = "Comercial" };
+            ctx.ActividadCategorias.Add(categoria);
+            var sub = new ActividadSubcategoria { TenantId = seed.TenantId, CategoriaId = categoria.Id, Codigo = "CAT-03-01", Nombre = "Leads", TaskBoardId = board.Id };
+            ctx.ActividadSubcategorias.Add(sub);
+            await ctx.SaveChangesAsync();
+            subcategoriaId = sub.Id;
+        }
+
+        await using (var ctx = _fixture.CreateContext(seed.TenantId))
+        {
+            var tenantContext = new TestTenantContext(seed.TenantId, seed.PlatformUserId);
+            var engine = BuildEngine(ctx, seed);
+            var definitions = new FormDefinitionService(ctx, tenantContext, new Ecorex.Application.MenuConfig.MenuConfigService(ctx, tenantContext), new SequenceService(ctx, tenantContext));
+            var web = (await definitions.CreateAsync(new CreateFormDefinitionRequest("FRM-LEAD-WEB", "Lead web"))).Value!;
+            Assert.True((await definitions.AddQuestionAsync(web.Id, new SaveFormQuestionRequest(null, "necesidad", "Necesidad", FormControlType.TextArea))).IsOk);
+            Assert.True((await definitions.AddQuestionAsync(web.Id, new SaveFormQuestionRequest(null, "area", "Area de interes", FormControlType.Radio,
+                OptionsJson: """[{"id":"soldadura","label":"Soldadura"},{"id":"partes_repuestos","label":"Partes y repuestos"}]"""))).IsOk);
+            Assert.True((await definitions.AddQuestionAsync(web.Id, new SaveFormQuestionRequest(null, "ubicacion", "Ubicacion", FormControlType.Geografia))).IsOk);
+            Assert.True((await definitions.AddQuestionAsync(web.Id, new SaveFormQuestionRequest(null, "telefono", "Telefono", FormControlType.Text))).IsOk);
+
+            var verb = new CrearTareaVerb(new TaskItemService(ctx, tenantContext, new SequenceService(ctx, tenantContext),
+                new WorkflowEngine(ctx, tenantContext, new WorkflowRuleHook(engine), new NoOpTaskBroadcaster()),
+                new NoOpEmailSender(), new NodeAssigneeResolver(ctx)), db: ctx);
+            var context = new RuleContext
+            {
+                TenantId = seed.TenantId,
+                RuleId = Guid.CreateVersion7(),
+                TriggerKind = RuleTriggerKind.FormSubmit,
+                FormDefinitionId = web.Id,
+                Params = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(
+                    $$"""{"subcategoriaId":"{{subcategoriaId}}","titleTemplate":"Lead legible","assigneeUserId":"{{seed.TenantUserId}}","descriptionFields":[{"field":"necesidad"},{"field":"area","label":"Area"},{"field":"ubicacion"},{"field":"telefono"}]}""")!,
+                FormData = new Dictionary<string, string?>
+                {
+                    ["necesidad"] = "",
+                    ["area"] = "partes_repuestos",
+                    ["ubicacion"] = """{"Pais":"Colombia","Departamento":"Cordoba","Ciudad":"Lorica"}""",
+                    ["telefono"] = "3001112233"
+                }
+            };
+
+            var result = await verb.ExecuteAsync(context, CancellationToken.None);
+            Assert.True(result.Success, result.Message);
+
+            var task = await ctx.TaskItems.AsNoTracking().SingleAsync(t => t.Title == "Lead legible");
+            Assert.Equal("Area: Partes y repuestos\nUbicacion: Lorica, Cordoba, Colombia\nTelefono: 3001112233", task.Description);
+        }
+    }
+
     /// <summary>
     /// Motor de reglas con el REGISTRO TIPADO real de los 5 verbos, cableado a mano contra
     /// el contexto EF del fixture (espeja DependencyInjection). Los verbos que dependen de

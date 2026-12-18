@@ -156,6 +156,10 @@ public sealed class RuleContext
     public Guid? NodeId { get; init; }
     public Guid? FormResponseId { get; init; }
 
+    /// <summary>Definicion del formulario de donde vienen los <see cref="FormData"/> (null si no hay o no se sabe).
+    /// Permite a un verbo mostrar los valores legibles (etiqueta de la opcion, ubicacion) en lugar de ids o JSON.</summary>
+    public Guid? FormDefinitionId { get; init; }
+
     /// <summary>El usuario YA confirmo la accion en el modal de confirmacion del HOST (RuleAction.Confirm). Los
     /// verbos que piden confirmacion ejecutan el efecto solo cuando esto es true; si es false y hace falta
     /// confirmar, devuelven RuleAction.Confirm sin efectos. Default false.</summary>
@@ -249,7 +253,8 @@ public sealed record RuleInvocation(
     Guid? ActorUserId = null,
     string ActorName = "Sistema",
     string? ParamsOverrideJson = null,
-    bool Confirmed = false)
+    bool Confirmed = false,
+    Guid? FormDefinitionId = null)
 {
     public static RuleInvocation Manual(Guid? executedByTenantUserId = null, Guid? actorUserId = null, string actorName = "Sistema")
         => new(RuleTriggerKind.Manual, ExecutedByTenantUserId: executedByTenantUserId,

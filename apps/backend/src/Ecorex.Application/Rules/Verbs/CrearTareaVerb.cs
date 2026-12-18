@@ -1,7 +1,8 @@
-using System.Text.RegularExpressions;
+using System.Text.Json;
 using Ecorex.Application.Common;
 using Ecorex.Application.Forms;
 using Ecorex.Application.Tenancy;
+using Microsoft.EntityFrameworkCore;
 
 namespace Ecorex.Application.Rules.Verbs;
 
@@ -13,18 +14,22 @@ namespace Ecorex.Application.Rules.Verbs;
 /// FormData, el asignado sale de params (en un form anonimo no hay actor) y 'marcaCreadaField' evita duplicados.
 /// Con 'prefillFormCode' deja ademas el BORRADOR de ese formulario anclado a la tarea nueva con los datos del
 /// formulario origen (p. ej. FRM-LEAD-WEB -> FRM-LEAD), asi el asesor lo abre lleno y lo puede editar y enviar.
+/// ADR-0252: los tokens salen LEGIBLES (etiqueta de la opcion, ubicacion "Ciudad, Departamento, Pais", nunca JSON ni
+/// ids) y la descripcion puede armarse por lineas 'descriptionFields' saltando los campos vacios.
 /// </summary>
-public sealed partial class CrearTareaVerb : IRuleVerb
+public sealed class CrearTareaVerb : IRuleVerb
 {
     public const string VerbName = "CREAR_TAREA";
 
     private readonly ITaskItemService _tasks;
     private readonly IFormResponseService? _forms;
+    private readonly IApplicationDbContext? _db;
 
-    public CrearTareaVerb(ITaskItemService tasks, IFormResponseService? forms = null)
+    public CrearTareaVerb(ITaskItemService tasks, IFormResponseService? forms = null, IApplicationDbContext? db = null)
     {
         _tasks = tasks;
         _forms = forms;
+        _db = db;
     }
 
     public string Name => VerbName;
@@ -46,7 +51,12 @@ public sealed partial class CrearTareaVerb : IRuleVerb
             new RuleVerbParamDescriptor("titleField", "Campo del titulo", RuleParamType.FieldCode, Required: false,
                 "Campo cuyo valor es el titulo (si no hay plantilla)."),
             new RuleVerbParamDescriptor("descriptionTemplate", "Plantilla de la descripcion", RuleParamType.Text, Required: false,
-                "Texto con tokens {campo} del formulario."),
+                "Texto con tokens {campo} del formulario. Los valores salen legibles y una frase cuyo token quedo vacio "
+                + "se omite (no deja 'Area: .')."),
+            new RuleVerbParamDescriptor("descriptionFields", "Campos de la descripcion", RuleParamType.Json, Required: false,
+                "Opcional, reemplaza la plantilla: lista ordenada [{\"field\":\"necesidad\",\"label\":\"Necesidad\"}, ...]. "
+                + "Una linea 'Etiqueta: valor' por campo con valor, legible (opciones con su etiqueta, ubicacion "
+                + "'Ciudad, Departamento, Pais'); los vacios se omiten. Sin label usa la del campo."),
             new RuleVerbParamDescriptor("assigneeUserId", "Asignar a", RuleParamType.Select, Required: false,
                 "Usuario asignado. Necesario en formularios anonimos, donde no hay usuario actor.",
                 OptionsSource: RuleParamOptionsProvider.TenantUsuarios),
@@ -84,10 +94,11 @@ public sealed partial class CrearTareaVerb : IRuleVerb
             return RuleVerbResult.Fail("Configura 'subcategoriaId' (o 'activityTypeId') con un Guid valido.");
         }
 
-        var title = Blank(Render(context.GetStringParam("titleTemplate"), context.FormData));
+        var meta = await LoadFieldMetaAsync(context, cancellationToken);
+        var title = Blank(FormValueText.Render(context.GetStringParam("titleTemplate"), context.FormData, meta, dropEmptyClauses: false));
         if (title is null && Blank(context.GetStringParam("titleField")) is string titleField)
         {
-            title = Blank(context.FormData.GetValueOrDefault(titleField));
+            title = Blank(FormValueText.Display(titleField, context.FormData, meta));
         }
         if (title is null)
         {
@@ -95,7 +106,10 @@ public sealed partial class CrearTareaVerb : IRuleVerb
         }
         title = SurrogateText.SafeTruncate(title, 200)!;
 
-        var description = Blank(Render(context.GetStringParam("descriptionTemplate"), context.FormData));
+        var descriptionFields = FormValueText.ParseFields(JsonParam(context, "descriptionFields"));
+        var description = descriptionFields.Count > 0
+            ? FormValueText.Lines(descriptionFields, context.FormData, meta)
+            : Blank(FormValueText.Render(context.GetStringParam("descriptionTemplate"), context.FormData, meta, dropEmptyClauses: true));
         Guid? assignee = Guid.TryParse(context.GetStringParam("assigneeUserId"), out var asg) ? asg : null;
 
         var result = await _tasks.CreateAsync(
@@ -166,24 +180,74 @@ public sealed partial class CrearTareaVerb : IRuleVerb
 
     /// <summary>Sustituye cada {campo} por su valor del FormData (vacio si no existe). Null si no hay plantilla.</summary>
     internal static string? Render(string? template, IReadOnlyDictionary<string, string?> data)
+        => FormValueText.Render(template, data, meta: null, dropEmptyClauses: false);
+
+    /// <summary>Tipo, etiqueta y opciones de los campos del formulario origen. Sin definicion o sin BD = null (los
+    /// valores siguen saliendo legibles en lo que no depende del tipo, p.ej. la ubicacion). Nunca tumba el verbo.</summary>
+    private async Task<IReadOnlyDictionary<string, FormFieldMeta>?> LoadFieldMetaAsync(RuleContext context, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(template))
+        if (_db is null)
         {
             return null;
         }
-        var text = TokenRegex().Replace(template, m => data.GetValueOrDefault(m.Groups[1].Value.Trim())?.Trim() ?? string.Empty);
-        // Plantillas tipo "Lead - {nombre} - {empresa}" con un token vacio no deben dejar separadores colgando.
-        return SpacesRegex().Replace(text, " ").Trim().Trim('-', ' ').Trim();
+
+        try
+        {
+            var definitionId = context.FormDefinitionId;
+            if (definitionId is null && context.FormResponseId is Guid responseId)
+            {
+                definitionId = await _db.FormResponses.AsNoTracking()
+                    .Where(r => r.Id == responseId).Select(r => (Guid?)r.DefinitionId).FirstOrDefaultAsync(ct);
+            }
+
+            if (definitionId is not Guid defId)
+            {
+                return null;
+            }
+
+            var rows = await _db.FormQuestions.AsNoTracking()
+                .Where(q => q.DefinitionId == defId)
+                .Select(q => new FormFieldMeta(q.FieldCode, q.Label, q.ControlType, q.OptionsJson))
+                .ToListAsync(ct);
+            var map = new Dictionary<string, FormFieldMeta>(StringComparer.Ordinal);
+            foreach (var r in rows)
+            {
+                map.TryAdd(r.FieldCode, r);
+            }
+
+            return map;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Parametro JSON: acepta el arreglo directo o un texto que lo contiene.</summary>
+    private static JsonElement? JsonParam(RuleContext context, string name)
+    {
+        if (!context.Params.TryGetValue(name, out var el))
+        {
+            return null;
+        }
+
+        if (el.ValueKind != JsonValueKind.String)
+        {
+            return el;
+        }
+
+        try
+        {
+            return string.IsNullOrWhiteSpace(el.GetString()) ? null : JsonDocument.Parse(el.GetString()!).RootElement.Clone();
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
     }
 
     private static string? FieldValue(RuleContext context, string param)
         => Blank(context.GetStringParam(param)) is string field ? Blank(context.FormData.GetValueOrDefault(field)) : null;
 
     private static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
-
-    [GeneratedRegex(@"\{([^}]+)\}")]
-    private static partial Regex TokenRegex();
-
-    [GeneratedRegex(@"\s{2,}")]
-    private static partial Regex SpacesRegex();
 }

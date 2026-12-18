@@ -18339,6 +18339,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("created_by");
 
+                    b.Property<int?>("CreditoDias")
+                        .HasColumnType("integer")
+                        .HasColumnName("credito_dias");
+
                     b.Property<decimal?>("DescuentoPct")
                         .HasPrecision(5, 2)
                         .HasColumnType("numeric(5,2)")

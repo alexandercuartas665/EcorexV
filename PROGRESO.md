@@ -14,6 +14,12 @@
 - La casilla de dias acepta negativos (plazo ya pasado, como ya hacia la fecha). Verificado: -5 -> fecha 12/12 y semaforo recalculado.
 - BD LOCAL (no codigo): Inicio fallaba ('Cancelled' no existe en TaskItemStatus) por 2 OC de prueba archivadas de AGRO
   (T00145/T00146) puestas a mano en 'Cancelled'; pasadas a 'Closed'. Prod no tiene ese estado.
+- 2026-12-18 Planificacion (pedido del usuario): sin controles de cotizar (casilla 'Cotizar', 'Cotizar seleccionadas',
+  'Cotizar por proveedor (RFQ)': la cotizacion vive en su pestana; quedan las etiquetas Cotizada/Gestionada). Nueva
+  columna 'Credito' (dias) por linea: RequerimientoCompraHijo.CreditoDias (migracion dual RequerimientoHijoCreditoDias),
+  se llena al usar una oferta (ComprasPago.DiasCredito, fuente unica con el comparador). Grafica 'Dinero a pagar a
+  proveedores' (CompromisosPagoChart): por semana de pago = compra + credito, partida por proveedor, todas las compras
+  vivas (ListCompromisosPagoAsync) y el producto abierto rayado con lo que se edita en vivo; vista tabla y acumulado.
 
 ## 2026-12-17 - ECOREX.desarrollo: v0.16.506, impresion de formularios (rama feat/impresion-formularios, sin desplegar)
 

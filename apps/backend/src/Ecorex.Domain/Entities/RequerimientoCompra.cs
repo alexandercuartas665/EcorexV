@@ -112,6 +112,11 @@ public sealed class RequerimientoCompraHijo : TenantEntity
     /// sobre el porcentaje. La base gravable = subtotal - descuento (nunca negativa).</summary>
     public decimal? DescuentoValor { get; set; }
 
+    /// <summary>Dias de credito del proveedor para esta compra (0 = contado; null = sin dato, se asume contado).
+    /// Fecha de pago = FechaProgramadaCompra + CreditoDias: alimenta la grafica de dinero comprometido con
+    /// proveedores (pestana Planificacion). Se llena al usar una oferta del comparador y se puede editar.</summary>
+    public int? CreditoDias { get; set; }
+
     public RequerimientoEstado Estado { get; set; } = RequerimientoEstado.Planificado;
     /// <summary>Actividad (TaskItem) generada al ejecutar la compra de este hijo.</summary>
     public Guid? TaskItemId { get; set; }

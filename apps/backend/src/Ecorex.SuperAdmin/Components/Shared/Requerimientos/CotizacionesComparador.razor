@@ -1028,17 +1028,8 @@
     // ---- Ola 15 (punto #2): condiciones de pago -> dias de credito; precio efectivo por tasa de oportunidad. ----
 
     // "Contado"/"Anticipado" -> 0; "Credito 30 dias"/"30 dias"/"a 45" -> N; null si no es interpretable.
-    private static int? ParseCreditDays(string? s)
-    {
-        if (string.IsNullOrWhiteSpace(s)) { return null; }
-        var t = s.Trim().ToLowerInvariant();
-        if (t.Contains("contado") || t.Contains("anticip") || t.Contains("inmediat") || t.Contains("de contado")) { return 0; }
-        var m = System.Text.RegularExpressions.Regex.Match(t, @"\d+");
-        if (!m.Success || !int.TryParse(m.Value, out var n)) { return null; }
-        if (t.Contains("mes")) { n *= 30; }
-        else if (t.Contains("seman")) { n *= 7; }
-        return n;
-    }
+    // Fuente unica compartida con la planificacion (fecha de pago): ComprasPago.DiasCredito.
+    private static int? ParseCreditDays(string? s) => ComprasPago.DiasCredito(s);
 
     private bool EsMejorCredito(int? cd)
         => _hasVariedCredit && cd is { } d && _bestCreditDays is { } b && d == b && d > 0;

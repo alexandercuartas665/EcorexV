@@ -18342,6 +18342,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("created_by");
 
+                    b.Property<int?>("CreditoDias")
+                        .HasColumnType("int")
+                        .HasColumnName("credito_dias");
+
                     b.Property<decimal?>("DescuentoPct")
                         .HasPrecision(5, 2)
                         .HasColumnType("decimal(5,2)")

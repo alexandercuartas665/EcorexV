@@ -242,7 +242,7 @@
             <input type="date" class="form-control form-control-sm rqc-deadline-date"
                    value="@(_targetDate?.ToString("yyyy-MM-dd"))" @onchange="OnTargetDateChanged" />
             <span class="rqc-deadline-or">o en</span>
-            <input type="number" min="0" step="1" class="form-control form-control-sm rqc-deadline-days"
+            <input type="number" step="1" class="form-control form-control-sm rqc-deadline-days"
                    value="@_targetDaysShown" @onchange="OnTargetDaysChanged" placeholder="dias" />
             <span class="rqc-deadline-or">dias</span>
             <span class="rqc-deadline-sep" aria-hidden="true"></span>
@@ -1119,7 +1119,8 @@
     {
         var txt = e.Value?.ToString();
         _targetTouched = true; _targetFromNeed = false;
-        _targetDate = int.TryParse(txt, out var n) && n >= 0 ? DateTime.Today.AddDays(n) : null;
+        // Negativo = el plazo ya paso (coherente con la fecha, que acepta fechas pasadas y muestra -N).
+        _targetDate = int.TryParse(txt, out var n) && Math.Abs(n) <= 3650 ? DateTime.Today.AddDays(n) : null;
     }
 
     // Sembrar en modal: primero explica que hace; al ejecutar muestra las ofertas nuevas que agrego.

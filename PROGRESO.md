@@ -11,6 +11,9 @@
 - Verificado en pantalla en AGRO local (5265, v0.16.506): las 3 pestanas, el filtro y que abajo ya no aparece.
 - "Necesito para" y "Tasa de oportunidad" pasan a UNA barra (no filtran: ajustan semaforo y precio efectivo);
   sus textos de ayuda quedan tras un boton (i). Verificado en pantalla.
+- La casilla de dias acepta negativos (plazo ya pasado, como ya hacia la fecha). Verificado: -5 -> fecha 12/12 y semaforo recalculado.
+- BD LOCAL (no codigo): Inicio fallaba ('Cancelled' no existe en TaskItemStatus) por 2 OC de prueba archivadas de AGRO
+  (T00145/T00146) puestas a mano en 'Cancelled'; pasadas a 'Closed'. Prod no tiene ese estado.
 
 ## 2026-12-17 - ECOREX.desarrollo: v0.16.506, impresion de formularios (rama feat/impresion-formularios, sin desplegar)
 

@@ -19,8 +19,10 @@ public static class FormThemeJson
     /// <see cref="KeepEditable"/> NO es apariencia sino COMPORTAMIENTO (registro editable / autoguardado), pero
     /// viaja en el mismo theme_json para no exigir una columna/migracion nueva: asi el flag acompana a la
     /// definicion y el renderer lo honra en TODAS las superficies (detalle de tarea, modulo, modal del tercero
-    /// y el enlace publico /f/).</summary>
-    public sealed record ThemeSpec(string Tema, string? Color, bool Hero, string? Eyebrow, bool HideChips, bool Cards, bool KeepEditable)
+    /// y el enlace publico /f/). <see cref="HideDoneButton"/> (ADR-0253) tambien es comportamiento: oculta el boton
+    /// "Listo" del modal que abre el formulario dentro de una tarea (detalle y asistente de crear).</summary>
+    public sealed record ThemeSpec(string Tema, string? Color, bool Hero, string? Eyebrow, bool HideChips, bool Cards, bool KeepEditable,
+        bool HideDoneButton = false)
     {
         public bool IsPrototipo => string.Equals(Tema, "prototipo", StringComparison.OrdinalIgnoreCase);
         public static ThemeSpec Default => new("clasico", null, false, null, false, false, false);
@@ -46,7 +48,8 @@ public static class FormThemeJson
                 string.IsNullOrWhiteSpace(Str(root, "eyebrow")) ? null : Str(root, "eyebrow")!.Trim(),
                 Bool(root, "hideChips"),
                 Bool(root, "cards"),
-                Bool(root, "keepEditable"));
+                Bool(root, "keepEditable"),
+                Bool(root, "hideDoneButton"));
         }
         catch (JsonException) { return ThemeSpec.Default; }
     }
@@ -77,7 +80,11 @@ public static class FormThemeJson
     /// tema (ThemeEditor) ignora este flag, asi que el checkbox del panel Propiedades es la fuente autoritativa y
     /// aqui se (re)aplica sobre lo que el editor haya emitido. Devuelve null si el objeto queda vacio (todo
     /// por defecto y sin keepEditable) para no guardar un JSON inutil.</summary>
-    public static string? WithKeepEditable(string? json, bool keepEditable)
+    public static string? WithKeepEditable(string? json, bool keepEditable) => WithFlag(json, "keepEditable", keepEditable);
+
+    /// <summary>Igual que <see cref="WithKeepEditable"/> para cualquier flag de comportamiento booleano del
+    /// theme_json (p.ej. "hideDoneButton"): true lo escribe, false lo quita; el resto de la apariencia no cambia.</summary>
+    public static string? WithFlag(string? json, string key, bool on)
     {
         JsonObject root;
         if (string.IsNullOrWhiteSpace(json))
@@ -89,8 +96,8 @@ public static class FormThemeJson
             try { root = JsonNode.Parse(json) as JsonObject ?? new JsonObject(); }
             catch (JsonException) { root = new JsonObject(); }
         }
-        if (keepEditable) { root["keepEditable"] = true; }
-        else { root.Remove("keepEditable"); }
+        if (on) { root[key] = true; }
+        else { root.Remove(key); }
         return root.Count == 0 ? null : root.ToJsonString();
     }
 

@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-18 - ECOREX.desarrollo: v0.16.512, ocultar el boton "Listo" del formulario (ADR-0253)
+
+- **Pedido** del usuario: en Propiedades del formulario, opcion para ocultar el boton "Listo" de la ventana
+  del formulario dentro de una tarea (asistente de crear y detalle).
+- theme_json hideDoneButton (sin migracion, como keepEditable); el renderer avisa al host (OnHideDoneButton) y
+  TaskDetailModal / TaskWizard ocultan el pie. La X sigue cerrando y guardando el borrador.
+- v0.16.511 (incluye 510) desplegada 2026-12-18 15:48 tras un primer intento cortado por la VPN; avisadas las
+  sesiones de reportes (IgnoreDateRange) y formularios SOLDARCO (CREAR_TAREA legible).
 ## 2026-12-18 - ECOREX.desarrollo: v0.16.511, CREAR_TAREA con descripcion legible (ADR-0252)
 
 - **Pedido** (sesion de formularios SOLDARCO): las tareas de FRM-LEAD / FRM-LEAD-WEB salian con la ubicacion

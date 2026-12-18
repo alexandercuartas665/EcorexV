@@ -520,6 +520,15 @@ else
                         del Directorio. Util para fichas/registros que el cliente completa por partes.
                     </p>
                 </div>
+                <div class="field">
+                    <label class="pl-toggle"><input type="checkbox" @bind="_hideDoneButton" /> Ocultar el boton "Listo" al llenar dentro de una tarea</label>
+                    <p style="font-size:12px;color:var(--ink-3);margin:4px 0 0;">
+                        Quita el boton "Listo" del pie de la ventana del formulario, tanto al CREAR la tarea
+                        (asistente) como en el DETALLE de una tarea. La ventana se sigue cerrando con la X, que
+                        tambien guarda el borrador. Util cuando el formulario se cierra con su propio boton
+                        (Enviar o un boton de accion).
+                    </p>
+                </div>
                 }
                 @if (_propsTab == "registro")
                 {
@@ -834,6 +843,9 @@ else
     // Registro editable / autoguardado a nivel de definicion (viaja en theme_json keepEditable; aplica en todas
     // las superficies, incluido el enlace publico /f/). Fuente autoritativa; se fusiona en el theme al guardar.
     private bool _keepEditable;
+
+    // ADR-0253: ocultar el boton "Listo" del modal de la tarea (viaja en theme_json hideDoneButton, sin migracion).
+    private bool _hideDoneButton;
     private string _customCss = "";
     // Escalon de estados calculados (Ola 3): status_ladder_json de la definicion.
     private string? _statusLadderJson;
@@ -2074,6 +2086,7 @@ else
         _statusLadderJson = _def.StatusLadderJson;
         _themeJson = _def.ThemeJson;
         _keepEditable = Components.Shared.Forms.FormThemeJson.Read(_def.ThemeJson).KeepEditable;
+        _hideDoneButton = Components.Shared.Forms.FormThemeJson.Read(_def.ThemeJson).HideDoneButton;
         _closeRuleJson = _def.CloseRuleJson;
         _isModule = _def.IsModule;
         _moduleIcon = _def.ModuleIcon;
@@ -2176,6 +2189,7 @@ else
             // "registro editable" (autoguardado) del panel Propiedades: viaja en el mismo theme_json pero el
             // ThemeEditor lo ignora, asi que el checkbox es la fuente autoritativa y se (re)aplica aqui.
             var mergedTheme = Components.Shared.Forms.FormThemeJson.WithKeepEditable(_themeJson, _keepEditable);
+            mergedTheme = Components.Shared.Forms.FormThemeJson.WithFlag(mergedTheme, "hideDoneButton", _hideDoneButton);
             var theme = await FormsSvc.SetThemeAsync(_def!.Id, mergedTheme);
             if (!theme.IsOk) { _modalError = theme.Error; return; }
             _def = theme.Value;

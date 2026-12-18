@@ -1673,13 +1673,18 @@
                                      ApprovalOptions="@(_openForm.Step is { IsGatewayAhead: true } gs ? gs.ApprovalOptions : null)"
                                      OnOpenFormRequested="@OnConvertToFormAsync"
                                      OnStepCompleted="@OnFormClosedStepAsync"
+                                     OnHideDoneButton="@(h => _openFormHideDone = h)"
                                      OnSubmitted="@(_openForm.IsStep ? OnStepFormSubmittedAsync : OnConceptFormSubmittedAsync)" />
             </div>
             @* "Listo": guarda el borrador y cierra (igual que el wizard de crear tarea). No envia; el
-               commit definitivo sigue en el boton "Enviar" del propio formulario. *@
-            <div style="display:flex;justify-content:flex-end;gap:10px;padding:12px 20px;border-top:1px solid var(--line)">
-                <button class="btn btn-primary" disabled="@_busy" @onclick="CloseOpenFormWithSaveAsync">Listo</button>
-            </div>
+               commit definitivo sigue en el boton "Enviar" del propio formulario. El formulario puede
+               ocultarlo (theme_json hideDoneButton, ADR-0253): la X sigue cerrando y autoguardando. *@
+            @if (!_openFormHideDone)
+            {
+                <div style="display:flex;justify-content:flex-end;gap:10px;padding:12px 20px;border-top:1px solid var(--line)">
+                    <button class="btn btn-primary" disabled="@_busy" @onclick="CloseOpenFormWithSaveAsync">Listo</button>
+                </div>
+            }
         </div>
     </div>
 }
@@ -2093,6 +2098,9 @@
     /// <summary>Ancho del modal del formulario segun su CardLayout (Normal/Ancho/Completo), para que el
     /// formulario no salga en un modal chico. Sin ApplyCardWidth, la tarjeta LLENA el modal, asi que el
     /// tamano del modal es el ancho efectivo del formulario.</summary>
+    // ADR-0253: el formulario abierto pide ocultar el boton "Listo" (lo avisa el renderer al cargar).
+    private bool _openFormHideDone;
+
     private string FormModalWidthStyle() => _openForm?.Layout switch
     {
         Ecorex.Domain.Enums.FormCardLayout.Completo => "width:min(1600px,96vw);max-width:96vw;",
@@ -3344,6 +3352,7 @@
         // Los heredados de la tarea padre (salto de flujo) se abren SIEMPRE en consulta: pertenecen al padre.
         var mode = (!taskClosed && !finalized && !g.Inherited) ? FormRenderMode.Fill : FormRenderMode.ReadOnly;
         var title = g.FormTitle + (string.IsNullOrWhiteSpace(it.Titulo) ? "" : $" - {it.Titulo}");
+        _openFormHideDone = false;
         _openForm = new OpenFormState(g.DefinitionId, it.ResponseId, it.Reference, title, mode, IsStep: false, Step: null, Layout: g.CardLayout);
     }
 
@@ -3510,6 +3519,7 @@
     private void OpenStepFormModal(TaskStepFormDto sf)
     {
         var mode = sf.LinkStatus == FormFlowLinkStatus.Pending ? FormRenderMode.Fill : FormRenderMode.ReadOnly;
+        _openFormHideDone = false;
         _openForm = new OpenFormState(sf.DefinitionId, sf.ResponseId, sf.Reference, sf.FormTitle, mode, IsStep: true, Step: sf, Layout: sf.CardLayout);
     }
 

@@ -4,6 +4,7 @@
 @inject IReportCatalog Catalog
 @inject IReportDataSource ReportDs
 @inject IReportDefinitionService Defs
+@inject ReportingDbGate Gate
 @inject Ecorex.Application.Analisis.IAnalisisZonaHoraria Zona
 @implements IDisposable
 
@@ -236,10 +237,10 @@
             var json = SpecJson;
             if (string.IsNullOrWhiteSpace(json) && ReportId != Guid.Empty)
             {
-                json = await Defs.GetSpecJsonAsync(ReportId);
+                json = await Gate.RunAsync(() => Defs.GetSpecJsonAsync(ReportId));
             }
 
-            _zone ??= await Zona.ObtenerAsync();
+            _zone ??= await Gate.RunAsync(() => Zona.ObtenerAsync());
             _spec = PanelSpec.FromJson(json);
             if (_spec is null)
             {
@@ -247,7 +248,7 @@
                 return;
             }
 
-            _sources = await Catalog.GetSourcesAsync();
+            _sources = await Gate.RunAsync(() => Catalog.GetSourcesAsync());
             var mainRefName = !string.IsNullOrWhiteSpace(_spec.Sources.Main.Source)
                 ? _spec.Sources.Main.Source
                 : _spec.Sources.Main.Container;
@@ -293,12 +294,12 @@
 
         // 1) Fuente principal: UNA consulta tabular con todos sus campos escalares (+ parametros si externa).
         var inputs = MainIsExternal ? BuildMainInputs() : null;
-        var mainDs = await ReportDs.QueryAsync(new ReportQuerySpec
+        var mainDs = await Gate.RunAsync(() => ReportDs.QueryAsync(new ReportQuerySpec
         {
             SourceKey = _main.Key,
             Fields = _main.Fields.Select(f => f.Key).ToArray(),
             Inputs = inputs
-        }, new ReportContext(Guid.Empty));
+        }, new ReportContext(Guid.Empty)));
         var mainCols = mainDs.Columns;
 
         _rows.Clear();
@@ -458,11 +459,11 @@
             }
         }
 
-        var ds = await ReportDs.QueryAsync(new ReportQuerySpec
+        var ds = await Gate.RunAsync(() => ReportDs.QueryAsync(new ReportQuerySpec
         {
             SourceKey = lookupSrc.Key,
             Fields = fieldKeys.Distinct(StringComparer.OrdinalIgnoreCase).ToArray()
-        }, new ReportContext(Guid.Empty));
+        }, new ReportContext(Guid.Empty)));
 
         var idx = ds.Columns.Select((c, i) => (c.Key, i))
             .ToDictionary(x => x.Key, x => x.i, StringComparer.OrdinalIgnoreCase);
@@ -584,11 +585,11 @@
 
         var labelKey = string.IsNullOrWhiteSpace(opt.Label) ? null : KeyOf(opt.Label!);
         var fields = labelKey is null ? new[] { valueKey } : new[] { valueKey, labelKey };
-        var ds = await ReportDs.QueryAsync(new ReportQuerySpec
+        var ds = await Gate.RunAsync(() => ReportDs.QueryAsync(new ReportQuerySpec
         {
             SourceKey = src.Key,
             Fields = fields.Distinct(StringComparer.OrdinalIgnoreCase).ToArray()
-        }, new ReportContext(Guid.Empty));
+        }, new ReportContext(Guid.Empty)));
 
         var vi = ds.Columns.Select((c, i) => (c.Key, i))
             .Where(x => string.Equals(x.Key, valueKey, StringComparison.OrdinalIgnoreCase))

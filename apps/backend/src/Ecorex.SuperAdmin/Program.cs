@@ -189,6 +189,8 @@ builder.Services.AddAuthorizationBuilder()
 // y DELEGA el resto en el default provider, asi que las policies existentes no cambian. El handler
 // consulta ICurrentPermissions (regla opt-in: Owner/Admin y sin-rol = Unrestricted; fail-open).
 builder.Services.AddScoped<Ecorex.SuperAdmin.Auth.ICurrentPermissions, Ecorex.SuperAdmin.Auth.CurrentPermissions>();
+// Turno unico para las consultas de la galeria de reportes y sus paneles (comparten el DbContext del circuito).
+builder.Services.AddScoped<Ecorex.SuperAdmin.Components.Shared.Reporting.ReportingDbGate>();
 builder.Services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationPolicyProvider, Ecorex.SuperAdmin.Auth.PermissionPolicyProvider>();
 builder.Services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, Ecorex.SuperAdmin.Auth.PermissionAuthorizationHandler>();
 

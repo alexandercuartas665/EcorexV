@@ -2,6 +2,16 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-18 - ECOREX.desarrollo: v0.16.508, la galeria de reportes no choca con el panel abierto
+
+- **Error en prod** (AGROMETALICAS, "Pipeline comercial - monto por estado", 08:31): "A second operation was started
+  on this context instance". La galeria y el panel (SpecPanelRenderer) comparten el DbContext del circuito; abrir un
+  reporte mientras la galeria aun carga, abrir otro antes de que termine el anterior o cambiar un filtro en la carga
+  inicial cruzaba dos consultas.
+- **Arreglo**: turno unico por circuito (ReportingDbGate, scoped) que envuelve cada llamada a servicio de la galeria
+  (18) y del panel (6). Sin migracion. Misma familia que ADR-0138 (contexto efimero); aqui basta con poner en fila.
+- Version v0.16.507 (comparador de compras) desplegada 2026-12-18 07:44; web ECOREX montada por la sesion
+  ECOREX.pagina en 10.0.0.3:5880 (contenedor ecorex-web), falta Caddy + DNS del usuario.
 ## 2026-12-17 - Compras: graficas de la canasta arriba, en pestanas (sesion ECOREX.compras, v0.16.507)
 
 - Pedido del usuario: limpiar el espacio de trabajo del comparador de cotizaciones (Planificar > Cotizacion).

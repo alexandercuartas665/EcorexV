@@ -2,7 +2,7 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
-## 2026-12-17 - Compras: graficas de la canasta arriba, en pestanas (sesion ECOREX.compras)
+## 2026-12-17 - Compras: graficas de la canasta arriba, en pestanas (sesion ECOREX.compras, v0.16.507)
 
 - Pedido del usuario: limpiar el espacio de trabajo del comparador de cotizaciones (Planificar > Cotizacion).
 - La caja "Canasta: comparacion total por proveedor" de arriba ahora tiene pestanas Resumen (3 barras), Graficas
@@ -15,7 +15,7 @@
 - BD LOCAL (no codigo): Inicio fallaba ('Cancelled' no existe en TaskItemStatus) por 2 OC de prueba archivadas de AGRO
   (T00145/T00146) puestas a mano en 'Cancelled'; pasadas a 'Closed'. Prod no tiene ese estado.
 
-## 2026-12-17 - ECOREX.desarrollo: v0.16.506, impresion de formularios (rama feat/impresion-formularios, sin desplegar)
+## 2026-12-17 - ECOREX.desarrollo: v0.16.506, impresion de formularios (PR 14, desplegada 07:21)
 
 - **Pedido**: HANDOFF-IMPRESION-MAGISTRALES (sesion de configuracion de PEDIDO-MAG). Aplica a la impresion basica de todos
   los formularios (/formularios/imprimir/{id}).
@@ -28,6 +28,9 @@
 - **Sin tocar**: las columnas "hidden" se siguen imprimiendo, como antes (solo se ocultan al llenar).
 - **Prod**: v0.16.505 desplegada 04:12. Bitacora de agentes: 268.126 filas fallidas de reactivacion borradas con OK del
   usuario; copia en /root/backups/bitacora-reactivacion-borrada-2026-12-17.csv.gz.
+- **Disco del servidor** (con OK del usuario): 30 copias viejas de ECOREX y 29 imagenes viejas borradas; queda la
+  ultima copia de cada dia (9-17 dic), la copia externa diaria y las imagenes de 504/505. 87% -> 58%.
+  Registro en /root/limpieza-ecorex-2026-12-17/borrado.log.
 
 ## 2026-12-16 - ECOREX.desarrollo: v0.16.505, la reactivacion deja de insistir sin saldo (sin desplegar)
 

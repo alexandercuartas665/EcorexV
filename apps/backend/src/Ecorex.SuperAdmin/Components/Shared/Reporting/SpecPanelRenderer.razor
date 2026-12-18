@@ -89,7 +89,26 @@
                 @foreach (var k in _kpis)
                 {
                     var accent = KpiAccent(ki++);
-                    <div class="rpt-kpi @accent"><span class="k-val">@k.Value</span><span class="k-lbl">@k.Label</span></div>
+                    <div class="rpt-kpi @accent">
+                        <span class="k-val">@k.Value</span>
+                        <span class="k-lbl">
+                            @k.Label
+                            @if (k.Help.Count > 0)
+                            {
+                                @* Ficha tecnica automatica (ADR-0254): hover o foco de teclado muestra el globo. *@
+                                <span class="k-info" tabindex="0" role="button" aria-label="@("Ficha tecnica. " + string.Join(". ", k.Help))">
+                                    i
+                                    <span class="rpt-tip" role="tooltip">
+                                        <b>De donde sale el dato</b>
+                                        @foreach (var line in k.Help)
+                                        {
+                                            <span class="rpt-tip-line">@line</span>
+                                        }
+                                    </span>
+                                </span>
+                            }
+                        </span>
+                    </div>
                 }
             </div>
         }
@@ -797,7 +816,7 @@
             // percentOfTotal (ADR-0089): numerador When / denominador DenWhen (ADR-0249; vacio = todo el
             // conjunto base). Ambos parten del MISMO conjunto base del KPI, que respeta su DateField.
             var value = PanelDataEngine.KpiValue(BaseFor(k.IgnoreDateRange, k.DateField), k, _zone);
-            _kpis.Add(new KpiValue(k.Label, PanelDataEngine.Format(value, k.Format)));
+            _kpis.Add(new KpiValue(k.Label, PanelDataEngine.Format(value, k.Format), PanelHelpText.ForKpi(k, _spec, FieldLabel)));
         }
     }
 
@@ -1085,7 +1104,16 @@
         try { _reloadCts?.Cancel(); _reloadCts?.Dispose(); } catch { }
     }
 
-    private sealed record KpiValue(string Label, string Value);
+    private sealed record KpiValue(string Label, string Value, IReadOnlyList<string> Help);
+
+    /// <summary>Nombre legible de un campo para la ficha tecnica: el DisplayName del catalogo de la fuente
+    /// principal (por clave o por nombre); si no esta (derivado, lookup) el nombre tal cual.</summary>
+    private string FieldLabel(string name)
+        => _main?.Fields.FirstOrDefault(f =>
+                string.Equals(f.Key, name, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(f.DisplayName, name, StringComparison.OrdinalIgnoreCase))?.DisplayName is { Length: > 0 } dn
+            ? dn
+            : name;
 
     private sealed class RenderWidget
     {

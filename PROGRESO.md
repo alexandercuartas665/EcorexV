@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-18 - ECOREX.desarrollo: v0.16.513, ficha tecnica automatica del KPI (ADR-0254)
+
+- **Pedido** (sesion de reportes): al pasar el cursor por un KPI, ver de donde sale el dato.
+- PanelHelpText.ForKpi (puro): Mide / Filtro / Base (100%) / Fecha (IgnoreDateRange > DateField > daterange del
+  panel) / Ambito, con etiquetas del catalogo. SpecPanelRenderer: icono (i) + globo .rpt-tip (hover y foco).
+- Verificado en la preview local con un panel temporal (4 KPI, ya borrado). Sin migracion. Incluye v0.16.512
+  (ocultar boton Listo), aun sin desplegar.
 ## 2026-12-18 - ECOREX.desarrollo: v0.16.512, ocultar el boton "Listo" del formulario (ADR-0253)
 
 - **Pedido** del usuario: en Propiedades del formulario, opcion para ocultar el boton "Listo" de la ventana

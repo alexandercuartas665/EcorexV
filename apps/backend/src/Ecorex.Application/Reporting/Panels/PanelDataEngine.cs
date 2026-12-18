@@ -306,6 +306,23 @@ public static class PanelDataEngine
         return den == 0m ? 0m : num / den * 100m;
     }
 
+    /// <summary>Valor de un KPI sobre su conjunto base (el filtrado del panel, o el de su DateField, ADR-0210).
+    /// Numerador = filas que cumplen <see cref="PanelKpi.When"/>. Si el KPI es percentOfTotal, el denominador
+    /// son las filas del MISMO conjunto base que cumplen <see cref="PanelKpi.DenWhen"/> (vacio = todo el
+    /// conjunto base, comportamiento previo). DenWhen no se usa en otras agregaciones.</summary>
+    public static decimal KpiValue(IReadOnlyList<PanelRow> kbase, PanelKpi k, TimeZoneInfo? zone = null,
+        DateTimeOffset? now = null)
+    {
+        var numerator = k.When.Count == 0 ? kbase : Subset(kbase, k.When, zone, now);
+        if (!string.Equals(k.Agg, "percentOfTotal", StringComparison.OrdinalIgnoreCase))
+        {
+            return Aggregate(numerator, k.Agg, k.Field);
+        }
+
+        var denominator = k.DenWhen.Count == 0 ? kbase : Subset(kbase, k.DenWhen, zone, now);
+        return PercentOfTotal(numerator, denominator, k.Field);
+    }
+
     /// <summary>Agrupa por una dimension y agrega la medida; aplica escala (divisor), orden y top N.</summary>
     public static List<PanelSlice> GroupAggregate(
         IEnumerable<PanelRow> rows, string dim, string? agg, string? field,

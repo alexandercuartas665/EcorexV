@@ -414,6 +414,39 @@ public class PanelSpecValidatorTests
     }
 
     [Fact]
+    public void Kpi_PercentOfTotal_WithDenWhen_IsValid_AndBadDenWhenIsReported()
+    {
+        var spec = PipelineSpec();
+        spec.Kpis.Add(new PanelKpi
+        {
+            Label = "% ganadas",
+            Agg = "percentOfTotal",
+            Format = "percent",
+            When = { new PanelWhere { Field = "Etapa", Op = "eq", Value = "Cierre" } },
+            DenWhen = { new PanelWhere { Field = "Etapa", Op = "eq", Value = "Cierre" } }
+        });
+        Assert.Empty(PanelSpecValidator.Validate(spec, PipelineCatalog()));
+
+        spec.Kpis.Add(new PanelKpi
+        {
+            Label = "% malo",
+            Agg = "percentOfTotal",
+            Format = "percent",
+            DenWhen = { new PanelWhere { Field = "NoExisteDen", Op = "raro", Value = "x" } }
+        });
+        spec.Kpis.Add(new PanelKpi
+        {
+            Label = "Conteo",
+            Agg = "count",
+            DenWhen = { new PanelWhere { Field = "Etapa", Op = "eq", Value = "Cierre" } }
+        });
+        var errors = PanelSpecValidator.Validate(spec, PipelineCatalog());
+        Assert.Contains(errors, e => e.Contains("NoExisteDen"));
+        Assert.Contains(errors, e => e.Contains("denWhen con operador desconocido"));
+        Assert.Contains(errors, e => e.Contains("'Conteo'") && e.Contains("solo aplica"));
+    }
+
+    [Fact]
     public void InvalidJson_ReturnsNullSpec()
     {
         Assert.Null(PanelSpec.FromJson("{ esto no es json "));

@@ -2,6 +2,15 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-18 - ECOREX.desarrollo: v0.16.509, denominador propio por KPI (DenWhen, ADR-0249)
+
+- **Pedido** (sesion de reportes, AGRO "Pipeline comercial - monto por estado"): "% ganadas" en cantidad y en pesos
+  sobre los CIERRES, no sobre todo el panel.
+- **Motor**: PanelKpi.DenWhen (solo percentOfTotal). Numerador When y denominador DenWhen salen del mismo conjunto
+  base del KPI (respeta DateField, ADR-0210). Vacio = como antes. Calculo en PanelDataEngine.KpiValue; el
+  validador revisa campos/operadores de DenWhen y lo rechaza fuera de percentOfTotal.
+- Sin migracion. Se despliega junto con v0.16.508 (galeria de reportes sin choque de consultas).
+- Pendiente de la sesion de reportes (como dato, tras el deploy): las 2 tarjetas en el Pipeline de AGRO.
 ## 2026-12-18 - ECOREX.desarrollo: v0.16.508, la galeria de reportes no choca con el panel abierto
 
 - **Error en prod** (AGROMETALICAS, "Pipeline comercial - monto por estado", 08:31): "A second operation was started

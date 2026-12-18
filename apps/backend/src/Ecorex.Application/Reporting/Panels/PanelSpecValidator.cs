@@ -317,6 +317,27 @@ public static class PanelSpecValidator
 
                 RequireLastDaysValue(errors, $"El KPI '{k.Label}'", w);
             }
+
+            // ADR-0249: el denominador propio solo tiene sentido en percentOfTotal; sus campos deben existir.
+            if (k.DenWhen.Count > 0 && !isPercentOfTotal)
+            {
+                errors.Add($"El KPI '{k.Label}' tiene denWhen, que solo aplica a la agregacion percentOfTotal.");
+            }
+
+            foreach (var w in k.DenWhen)
+            {
+                if (!available.Contains(w.Field))
+                {
+                    errors.Add($"El KPI '{k.Label}' tiene un denWhen sobre '{w.Field}', que no es un campo disponible.");
+                }
+
+                if (!KnownWhereOps.Contains(w.Op ?? ""))
+                {
+                    errors.Add($"El KPI '{k.Label}' tiene un denWhen con operador desconocido: '{w.Op}'.");
+                }
+
+                RequireLastDaysValue(errors, $"El KPI '{k.Label}' (denWhen)", w);
+            }
         }
 
         // 8) Widgets.

@@ -796,16 +796,9 @@
         foreach (var k in _spec!.Kpis)
         {
             // KPI condicional (ADR-0068): agrega solo el subconjunto que cumple When (AND). Vacio = todo.
-            var kbase = BaseFor(k.DateField);
-            var subset = k.When.Count == 0
-                ? (IReadOnlyList<PanelRow>)kbase
-                : kbase.Where(row => Cumple(row, k.When)).ToList();
-
-            // percentOfTotal (ADR-0089): razon numerador/denominador*100. El subconjunto When es el numerador
-            // y el conjunto filtrado COMPLETO del panel es el denominador (ej. Cierre / total = % conversion).
-            var value = string.Equals(k.Agg, "percentOfTotal", StringComparison.OrdinalIgnoreCase)
-                ? PanelDataEngine.PercentOfTotal(subset, kbase, k.Field)
-                : PanelDataEngine.Aggregate(subset, k.Agg, k.Field);
+            // percentOfTotal (ADR-0089): numerador When / denominador DenWhen (ADR-0249; vacio = todo el
+            // conjunto base). Ambos parten del MISMO conjunto base del KPI, que respeta su DateField.
+            var value = PanelDataEngine.KpiValue(BaseFor(k.DateField), k, _zone);
             _kpis.Add(new KpiValue(k.Label, PanelDataEngine.Format(value, k.Format)));
         }
     }

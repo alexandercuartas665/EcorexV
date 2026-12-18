@@ -2,6 +2,15 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-18 - ECOREX.desarrollo: v0.16.510, tarjeta que ignora el filtro de fecha (IgnoreDateRange, ADR-0251)
+
+- **Pedido** (sesion de reportes, AGRO Pipeline): "Monto en seguimiento" bajaba al poner un rango de fecha de
+  creacion; seguimiento es un estado vigente y debe mostrar siempre lo presente.
+- **Motor**: IgnoreDateRange en PanelKpi y PanelWidget. Precedencia en PanelDataEngine.BaseSet: IgnoreDateRange
+  (sin daterange, demas filtros si) > DateField > filtrado del panel. El validador rechaza IgnoreDateRange+DateField.
+- Sin migracion. Tras el deploy la sesion de reportes pone la bandera en "Monto en seguimiento" y agrega
+  "Tareas en seguimiento".
+- v0.16.509 desplegada 10:22 (galeria sin choque de consultas + DenWhen). CI de formato acelerado (ADR-0250) en main.
 ## 2026-12-18 - ECOREX.desarrollo: el chequeo de formato del CI revisa solo lo que cambia (ADR-0250)
 
 - **Problema**: el job "formato" (dotnet format sobre toda la solucion) tardaba 12-30 min y desde la v0.16.505 fallaba

@@ -192,6 +192,23 @@ public static class PanelDataEngine
         return q.ToList();
     }
 
+    /// <summary>Conjunto base de un tile/KPI. Precedencia: <paramref name="ignoreDateRange"/> (ADR-0251) = el
+    /// conjunto SIN daterange (los demas filtros siguen); si no, con <paramref name="dateField"/> y rangos activos
+    /// (ADR-0210) = el conjunto sin daterange con los rangos reevaluados contra ese campo; si no, el filtrado del
+    /// panel. Puro (sin EF).</summary>
+    public static List<PanelRow> BaseSet(List<PanelRow> filtered, List<PanelRow> filteredNoDate,
+        IReadOnlyCollection<PanelDateRange> ranges, bool ignoreDateRange, string? dateField)
+    {
+        if (ignoreDateRange)
+        {
+            return filteredNoDate;
+        }
+
+        return string.IsNullOrWhiteSpace(dateField) || ranges.Count == 0
+            ? filtered
+            : ApplyDateRanges(filteredNoDate, ranges, dateField);
+    }
+
     /// <summary>Subconjunto de filas que cumple TODAS las condiciones (AND): el When de un KPI o de un widget.
     /// Sin condiciones devuelve todas las filas.</summary>
     public static List<PanelRow> Subset(IEnumerable<PanelRow> rows, IReadOnlyCollection<PanelWhere> conds,

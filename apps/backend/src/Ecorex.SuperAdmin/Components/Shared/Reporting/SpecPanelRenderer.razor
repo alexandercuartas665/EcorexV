@@ -783,12 +783,10 @@
         return list;
     }
 
-    /// <summary>Conjunto base de un tile/KPI: sin DateField (o sin rangos activos) es el filtrado del panel; con
-    /// DateField, el conjunto SIN daterange con los rangos reevaluados contra ese campo (reemplaza la fecha).</summary>
-    private List<PanelRow> BaseFor(string? dateField)
-        => string.IsNullOrWhiteSpace(dateField) || _dateRanges.Count == 0
-            ? _filtered
-            : PanelDataEngine.ApplyDateRanges(_filteredNoDate, _dateRanges, dateField);
+    /// <summary>Conjunto base de un tile/KPI: IgnoreDateRange (ADR-0251) = sin ningun daterange; DateField
+    /// (ADR-0210) = rangos reevaluados contra ese campo; si no, el filtrado del panel.</summary>
+    private List<PanelRow> BaseFor(bool ignoreDateRange, string? dateField)
+        => PanelDataEngine.BaseSet(_filtered, _filteredNoDate, _dateRanges, ignoreDateRange, dateField);
 
     private void BuildKpis()
     {
@@ -798,7 +796,7 @@
             // KPI condicional (ADR-0068): agrega solo el subconjunto que cumple When (AND). Vacio = todo.
             // percentOfTotal (ADR-0089): numerador When / denominador DenWhen (ADR-0249; vacio = todo el
             // conjunto base). Ambos parten del MISMO conjunto base del KPI, que respeta su DateField.
-            var value = PanelDataEngine.KpiValue(BaseFor(k.DateField), k, _zone);
+            var value = PanelDataEngine.KpiValue(BaseFor(k.IgnoreDateRange, k.DateField), k, _zone);
             _kpis.Add(new KpiValue(k.Label, PanelDataEngine.Format(value, k.Format)));
         }
     }
@@ -828,7 +826,7 @@
     {
         // When por widget: el widget mira SOLO el subconjunto que cumple sus condiciones (vacio = todo el panel).
         // ADR-0210: con DateField el tile parte del conjunto sin daterange y los reevalua contra su campo.
-        var wbase = BaseFor(w.DateField);
+        var wbase = BaseFor(w.IgnoreDateRange, w.DateField);
         var data = w.When.Count == 0 ? wbase : PanelDataEngine.Subset(wbase, w.When, _zone);
         var full = string.Equals(w.Width, "full", StringComparison.OrdinalIgnoreCase);
         var rw = new RenderWidget { Title = w.Title, Full = full };

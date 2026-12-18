@@ -447,6 +447,18 @@ public class PanelSpecValidatorTests
     }
 
     [Fact]
+    public void IgnoreDateRange_ConDateField_SeRechaza_YSoloEsValido()
+    {
+        var spec = PipelineSpec();
+        spec.Kpis.Add(new PanelKpi { Label = "Presente", Agg = "count", IgnoreDateRange = true });
+        Assert.Empty(PanelSpecValidator.Validate(spec, PipelineCatalog()));
+
+        spec.Kpis.Add(new PanelKpi { Label = "Contradictorio", Agg = "count", IgnoreDateRange = true, DateField = "Etapa" });
+        var errors = PanelSpecValidator.Validate(spec, PipelineCatalog());
+        Assert.Contains(errors, e => e.Contains("'Contradictorio'") && e.Contains("ignoreDateRange y dateField"));
+    }
+
+    [Fact]
     public void InvalidJson_ReturnsNullSpec()
     {
         Assert.Null(PanelSpec.FromJson("{ esto no es json "));

@@ -261,6 +261,12 @@ public sealed class PanelKpi
     /// condicion). Ej. "ColumnEnteredAt" para contar cierres por fecha de entrada a la etapa aunque el panel
     /// filtre por "Creada". Null = usa el filtro tal cual (comportamiento previo).</summary>
     public string? DateField { get; set; }
+
+    /// <summary>Ignora el daterange del panel (ADR-0251): el KPI parte del conjunto con TODOS los demas filtros
+    /// (dropdowns + Where fijo) pero SIN ningun rango de fecha, para mostrar un valor PRESENTE (p.ej. lo que esta en
+    /// Seguimiento hoy, creado cuando sea). No se combina con <see cref="DateField"/> (el validador lo rechaza).
+    /// False = comportamiento previo.</summary>
+    public bool IgnoreDateRange { get; set; }
 }
 
 public sealed class PanelWidget
@@ -318,6 +324,12 @@ public sealed class PanelWidget
     /// condicion). Ej. "ColumnEnteredAt" para contar cierres por fecha de entrada a la etapa aunque el panel
     /// filtre por "Creada". Null = usa el filtro tal cual (comportamiento previo).</summary>
     public string? DateField { get; set; }
+
+    /// <summary>Ignora el daterange del panel (ADR-0251): el widget parte del conjunto con TODOS los demas filtros
+    /// (dropdowns + Where fijo) pero SIN ningun rango de fecha, para mostrar un valor PRESENTE (p.ej. lo que esta en
+    /// Seguimiento hoy, creado cuando sea). No se combina con <see cref="DateField"/> (el validador lo rechaza).
+    /// False = comportamiento previo.</summary>
+    public bool IgnoreDateRange { get; set; }
 
     /// <summary>table: campo por el que se agrupan las filas.</summary>
     public string? GroupBy { get; set; }

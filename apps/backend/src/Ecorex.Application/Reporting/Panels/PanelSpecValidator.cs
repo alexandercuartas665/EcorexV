@@ -303,6 +303,12 @@ public static class PanelSpecValidator
                 errors.Add($"El KPI '{k.Label}' usa dateField '{k.DateField}', que no es un campo disponible.");
             }
 
+            // ADR-0251: ignorar la fecha y rebindearla a otro campo se contradicen.
+            if (k.IgnoreDateRange && !string.IsNullOrWhiteSpace(k.DateField))
+            {
+                errors.Add($"El KPI '{k.Label}' tiene ignoreDateRange y dateField a la vez: usa solo uno.");
+            }
+
             foreach (var w in k.When)
             {
                 if (!available.Contains(w.Field))
@@ -354,6 +360,11 @@ public static class PanelSpecValidator
             if (!string.IsNullOrWhiteSpace(w.DateField) && !available.Contains(w.DateField))
             {
                 errors.Add($"El widget '{label}' usa dateField '{w.DateField}', que no es un campo disponible.");
+            }
+
+            if (w.IgnoreDateRange && !string.IsNullOrWhiteSpace(w.DateField))
+            {
+                errors.Add($"El widget '{label}' tiene ignoreDateRange y dateField a la vez: usa solo uno.");
             }
 
             // When propio del widget: mismas reglas que el When del KPI.

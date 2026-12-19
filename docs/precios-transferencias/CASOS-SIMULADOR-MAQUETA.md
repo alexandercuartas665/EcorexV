@@ -694,16 +694,20 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 ### H11 - El cliente consulta sus entregables y vencimientos desde su menu
 
 - **Actor:** Mario Cliente (C-ADM)
-- **Contexto:** Mario usa el menu de su portal: ve los entregables de cada encargo y las fechas ante la DIAN de su empresa.
+- **Contexto:** Mario usa el menu de su portal: ve los entregables de cada encargo y las fechas ante la DIAN de su empresa en el calendario (mes, semana, dia y lista).
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** Entregables por encargo y una fila por obligacion con su fecha y estado; nada de otros clientes.
+- **Esperado:** Entregables por encargo; el calendario muestra el vencimiento en mes, semana y dia, y la lista tiene una fila por obligacion; nada de otros clientes.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
 1. Menu del cliente: Mis encargos, Entregables y Calendario de vencimientos (mirar)
 2. Ir a Entregables: uno por encargo, con su version publicada o pendiente
-3. Ir a Calendario de vencimientos: fecha, obligacion y estado
-4. Volver a Mis encargos
+3. Ir a Calendario de vencimientos: vista Mes con sus fechas
+4. Clic en Verlo en el calendario: el mes del proximo vencimiento
+5. Vista Semana: la semana del vencimiento
+6. Vista Dia: el detalle del vencimiento y los dias habiles que faltan
+7. Vista Lista: una fila por obligacion con fecha y estado
+8. Volver a Mis encargos
 
 **Resultado obtenido:** CUMPLE - 1 encargo(s) - 4 vencimiento(s) - de otros clientes: no
 

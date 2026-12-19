@@ -32,26 +32,99 @@
     M.$('#tab-centreg').innerHTML = html;
   };
 
-  /* Calendario de vencimientos: fechas ante la DIAN de cada obligacion de su empresa */
-  M.renderCliCal = function () {
-    var encs = M.encVisibles(), filas = [];
+  /* Calendario de vencimientos: vistas Mes, Semana, Dia y Lista con las fechas de su empresa */
+  var C = { v: 'mes', d: null };
+  var r0 = M.resetMem; M.resetMem = function () { r0(); C.v = 'mes'; C.d = null; };
+  var DSEM = ['Lun', 'Mar', 'Mi\u00e9', 'Jue', 'Vie', 'S\u00e1b', 'Dom'];
+  var DSEM_L = ['Domingo', 'Lunes', 'Martes', 'Mi\u00e9rcoles', 'Jueves', 'Viernes', 'S\u00e1bado'];
+
+  function lunes(d) { return M.addDays(d, -((d.getDay() + 6) % 7)); }
+  function ref() { return C.d || M.TODAY; }
+
+  function eventos() {
+    var encs = M.encVisibles(), ev = [];
     encs.forEach(function (e) {
       ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) {
         if (!e.alcance[k]) { return; }
         var f = k === 'CBC' ? e.venceCbc : e.vence, o = (e.oblEstado || {})[k] || { estado: 'Pendiente' };
         if (!f) { return; }
-        filas.push({ e: e, k: k, f: f, est: o.estado });
+        var pend = o.estado === 'Pendiente', dh = pend && f >= M.TODAY ? L.habilesEntre(M.TODAY, f) : null;
+        ev.push({ tipo: 'venc', e: e, k: k, f: f, est: o.estado, dh: dh, t: 'Vence: ' + M.OBL_TXT[k],
+          c: !pend ? 't-green' : (dh !== null && dh <= 10 ? 't-rose' : 't-blue') });
       });
+      var ini = (M.PROGS || []).filter(function (p) { return p.encId === e.id && p.activa; }).map(M.disparoDe).sort(function (a, b) { return a - b; })[0];
+      if (ini) { ev.push({ tipo: 'sol', e: e, f: ini, t: 'La firma le pide su informaci\u00f3n', c: 't-amber' }); }
     });
-    filas.sort(function (a, b) { return a.f - b.f; });
-    var prox = filas.filter(function (x) { return x.est === 'Pendiente' && x.f >= M.TODAY; })[0];
-    var html = '<div class="note blue" style="margin-bottom:14px">' + I('calendar') + '<div>' + (prox ? 'Pr\u00f3ximo vencimiento: <b>' + h(M.OBL_TXT[prox.k]) + '</b> el <b>' + M.fd(prox.f) + '</b> (' + L.habilesEntre(M.TODAY, prox.f) + ' d\u00edas h\u00e1biles).' : 'No tiene vencimientos pendientes.') + ' La fecha la fija la DIAN seg\u00fan el \u00faltimo d\u00edgito del NIT de su empresa.</div></div>';
-    html += '<div class="sec"><div class="sec-h">' + I('calendar') + '<h5>Fechas ante la DIAN</h5></div><table class="dt" id="cc-tabla"><thead><tr><th>Fecha l\u00edmite</th><th>Obligaci\u00f3n</th><th>A\u00f1o gravable</th><th>Faltan</th><th>Estado</th></tr></thead><tbody>';
+    return ev.sort(function (a, b) { return a.f - b.f; });
+  }
+  function delDia(ev, d) { var k = M.iso(d); return ev.filter(function (x) { return M.iso(x.f) === k; }); }
+  function evHtml(x) { return '<span class="cal-ev ' + x.c + '" data-act="ccDia" data-f="' + M.iso(x.f) + '" data-k="' + x.tipo + '" data-cc="' + x.e.id + '-' + (x.k || 'ini') + '" title="' + h(x.t) + '">' + h(x.t) + '</span>'; }
+  function dn(d, txt) { return '<span class="dn cc-dn" data-act="ccDia" data-f="' + M.iso(d) + '">' + txt + '</span>'; }
+
+  function vistaMes(ev) {
+    var r = ref(), first = new Date(r.getFullYear(), r.getMonth(), 1), start = lunes(first), html = '<div class="cal-g">';
+    DSEM.forEach(function (d) { html += '<div class="cal-dw">' + d + '</div>'; });
+    for (var i = 0; i < 42; i++) {
+      var d = M.addDays(start, i), es = delDia(ev, d), fest = L.esFestivo(d);
+      html += '<div class="cal-d ' + (d.getMonth() !== first.getMonth() ? 'out ' : '') + (M.iso(d) === M.iso(M.TODAY) ? 'today' : '') + '"' + (fest ? ' style="background:var(--t-rose-bg)" title="Festivo"' : '') + '>' + dn(d, d.getDate()) + es.slice(0, 3).map(evHtml).join('') + (es.length > 3 ? '<span class="cal-more">+' + (es.length - 3) + ' m\u00e1s</span>' : '') + '</div>';
+    }
+    return html + '</div>';
+  }
+  function vistaSemana(ev) {
+    var start = lunes(ref()), html = '<div class="cal-g cc-sem">';
+    for (var i = 0; i < 7; i++) { var d = M.addDays(start, i); html += '<div class="cal-dw">' + DSEM[i] + '</div>'; }
+    for (i = 0; i < 7; i++) {
+      var d2 = M.addDays(start, i), es = delDia(ev, d2), fest = L.esFestivo(d2);
+      html += '<div class="cal-d ' + (M.iso(d2) === M.iso(M.TODAY) ? 'today' : '') + '"' + (fest ? ' style="background:var(--t-rose-bg)" title="Festivo"' : '') + '>' + dn(d2, M.fdShort(d2)) + (fest ? '<span class="muted" style="font-size:10.5px">Festivo</span>' : '') + es.map(evHtml).join('') + '</div>';
+    }
+    return html + '</div>';
+  }
+  function vistaDia(ev) {
+    var d = ref(), es = delDia(ev, d), html = '<div class="cc-dia" id="cc-dia">';
+    if (L.esFestivo(d)) { html += '<div class="note" style="margin-bottom:10px;background:var(--t-rose-bg);color:var(--t-rose);border-color:transparent">' + I('calendar') + '<div>D\u00eda festivo: no cuenta como d\u00eda h\u00e1bil.</div></div>'; }
+    if (!es.length) {
+      var sig = ev.filter(function (x) { return x.f > d; })[0];
+      html += '<div class="muted" style="font-size:12.5px;padding:18px 4px">Nada para este d\u00eda.' + (sig ? ' Lo siguiente: <b>' + h(sig.t) + '</b> el ' + M.fd(sig.f) + '.' : '') + '</div>';
+    }
+    es.forEach(function (x) {
+      html += '<div class="cc-ev ' + x.c + '" data-cc="' + x.e.id + '-' + (x.k || 'ini') + '"><div class="cc-ev-h"><b>' + h(x.t) + '</b><span class="sp"></span>' + (x.tipo === 'venc' ? estadoPill(x.est) : '<span class="pill t-amber">Inicio del proceso</span>') + '</div>' +
+        '<div class="cc-ev-b">Precios de transferencia \u00b7 a\u00f1o gravable ' + x.e.ag + ' \u00b7 ' +
+        (x.tipo === 'venc' ? (x.dh !== null ? 'faltan <b>' + x.dh + ' d\u00edas h\u00e1biles</b>' : 'fecha ante la DIAN') : 'ese d\u00eda la firma le solicita diligenciar sus formularios del paso 1') + '</div>' +
+        '<button class="btn btn-sm" data-act="openEnc" data-id="' + x.e.id + '">' + I('folder') + 'Abrir el encargo</button></div>';
+    });
+    return html + '</div>';
+  }
+  function vistaLista(ev) {
+    var filas = ev.filter(function (x) { return x.tipo === 'venc'; });
+    var html = '<table class="dt" id="cc-tabla"><thead><tr><th>Fecha l\u00edmite</th><th>Obligaci\u00f3n</th><th>A\u00f1o gravable</th><th>Faltan</th><th>Estado</th></tr></thead><tbody>';
     html += filas.map(function (x) {
-      var dh = x.f >= M.TODAY ? L.habilesEntre(M.TODAY, x.f) + ' d\u00edas h\u00e1biles' : '\u2014';
-      return '<tr data-cc="' + x.e.id + '-' + x.k + '"><td class="ro"><b>' + M.fd(x.f) + '</b></td><td class="ro">' + h(M.OBL_TXT[x.k]) + '</td><td class="ro">' + x.e.ag + '</td><td class="ro">' + (x.est === 'Pendiente' ? dh : '\u2014') + '</td><td class="ro">' + estadoPill(x.est) + '</td></tr>';
+      return '<tr data-cc="' + x.e.id + '-' + x.k + '"><td class="ro"><b>' + M.fd(x.f) + '</b></td><td class="ro">' + h(M.OBL_TXT[x.k]) + '</td><td class="ro">' + x.e.ag + '</td><td class="ro">' + (x.dh !== null ? x.dh + ' d\u00edas h\u00e1biles' : '\u2014') + '</td><td class="ro">' + estadoPill(x.est) + '</td></tr>';
     }).join('');
-    html += '</tbody></table></div>';
+    return html + '</tbody></table>';
+  }
+
+  M.renderCliCal = function () {
+    var ev = eventos(), r = ref();
+    var prox = ev.filter(function (x) { return x.tipo === 'venc' && x.est === 'Pendiente' && x.f >= M.TODAY; })[0];
+    var html = '<div class="note blue" style="margin-bottom:14px">' + I('calendar') + '<div>' + (prox ? 'Pr\u00f3ximo vencimiento: <b>' + h(M.OBL_TXT[prox.k]) + '</b> el <b>' + M.fd(prox.f) + '</b> (' + prox.dh + ' d\u00edas h\u00e1biles). <a href="#" class="cc-lnk" data-act="ccIr" data-f="' + M.iso(prox.f) + '" id="cc-prox">Verlo en el calendario</a>' : 'No tiene vencimientos pendientes.') + ' La fecha la fija la DIAN seg\u00fan el \u00faltimo d\u00edgito del NIT de su empresa.</div></div>';
+    var tit = C.v === 'mes' ? M.MESES_L[r.getMonth()] + ' ' + r.getFullYear()
+      : C.v === 'semana' ? 'Semana del ' + M.fdShort(lunes(r)) + ' al ' + M.fds(M.addDays(lunes(r), 6))
+      : C.v === 'dia' ? DSEM_L[r.getDay()] + ' ' + M.fds(r) : 'Todas las fechas ante la DIAN';
+    html += '<div class="cal" id="cc-cal" data-v="' + C.v + '"><div class="cal-h">' +
+      (C.v !== 'lista' ? '<button class="mini-btn" data-act="ccNav" data-d="-1" id="cc-prev" title="Anterior">' + I('chevl') + '</button><button class="mini-btn" data-act="ccNav" data-d="1" id="cc-next" title="Siguiente">' + I('chevr') + '</button><button class="btn btn-sm" data-act="ccHoy" id="cc-hoy">Hoy</button>' : '') +
+      '<b id="cc-tit">' + tit + '</b><span style="flex:1"></span><div class="seg">' +
+      [['mes', 'Mes'], ['semana', 'Semana'], ['dia', 'D\u00eda'], ['lista', 'Lista']].map(function (v) { return '<button class="' + (C.v === v[0] ? 'on' : '') + '" data-act="ccVista" data-v="' + v[0] + '" id="cc-v-' + v[0] + '">' + v[1] + '</button>'; }).join('') + '</div></div>';
+    html += C.v === 'mes' ? vistaMes(ev) : C.v === 'semana' ? vistaSemana(ev) : C.v === 'dia' ? vistaDia(ev) : vistaLista(ev);
+    html += '</div><div class="cc-ley"><span class="pill t-blue">Vencimiento</span><span class="pill t-rose">Vence en 10 d\u00edas h\u00e1biles o menos</span><span class="pill t-green">Presentada</span><span class="pill t-amber">La firma le pide su informaci\u00f3n</span><span class="pill" style="background:var(--t-rose-bg)">Festivo</span></div>';
     M.$('#tab-ccal').innerHTML = html;
   };
+  M.ACT.ccVista = function (el) { C.v = el.getAttribute('data-v'); M.renderCliCal(); };
+  M.ACT.ccNav = function (el) {
+    var n = +el.getAttribute('data-d'), r = ref();
+    C.d = C.v === 'mes' ? new Date(r.getFullYear(), r.getMonth() + n, 1) : M.addDays(r, C.v === 'semana' ? 7 * n : n);
+    M.renderCliCal();
+  };
+  M.ACT.ccHoy = function () { C.d = null; M.renderCliCal(); };
+  M.ACT.ccDia = function (el) { C.d = M.parseIso(el.getAttribute('data-f')); C.v = 'dia'; M.renderCliCal(); };
+  M.ACT.ccIr = function (el, ev) { if (ev && ev.preventDefault) { ev.preventDefault(); } C.d = M.parseIso(el.getAttribute('data-f')); if (C.v === 'lista') { C.v = 'mes'; } M.renderCliCal(); };
 })();

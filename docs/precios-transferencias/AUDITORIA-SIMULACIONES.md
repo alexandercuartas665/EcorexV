@@ -165,3 +165,12 @@ H01 ahora verifica que el menu de la firma no se vea y que el del cliente tenga 
 caso nuevo **H11** recorre Entregables y Calendario y verifica que no aparezca nada de otros
 clientes. Auditor estricto: **109 de 109, 738 pasos, 0 fallas**. Manual recapturado: 1236
 capturas (nueva `s14-cliente`), 0 faltantes, 0 huerfanas.
+
+## Actualizacion 2026-12-19 (2): calendario del cliente con vistas
+
+El Calendario de vencimientos del cliente pasa de tabla a calendario con vistas **Mes, Semana,
+Dia y Lista** (anterior, siguiente, Hoy; festivos marcados; clic en un dia o evento abre la vista
+Dia con el detalle y "Abrir el encargo"). Eventos: cada obligacion con su fecha ante la DIAN y el
+inicio del proceso ("La firma le pide su informacion"). H11 recorre las cuatro vistas, un paso por
+accion visible. Auditor estricto: **109 de 109, 742 pasos, 0 fallas**. Manual recapturado: 1240
+capturas, 0 faltantes, 0 huerfanas.

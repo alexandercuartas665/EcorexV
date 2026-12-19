@@ -10571,9 +10571,9 @@ window.HISTORIAS = [
   "grupo": "Roles y portal",
   "titulo": "H11 \xb7 El cliente consulta sus entregables y vencimientos desde su men\xfa",
   "perfil": "cliente",
-  "resumen": "Mario usa el men\xfa de su portal: ve los entregables de cada encargo y las fechas ante la DIAN de su empresa.",
+  "resumen": "Mario usa el men\xfa de su portal: ve los entregables de cada encargo y las fechas ante la DIAN de su empresa en el calendario (mes, semana, d\xeda y lista).",
   "ficha": "Caso automatizado H11 \xb7 Roles y portal \xb7 empieza Mario (C-ADM)",
-  "esperado": "Entregables por encargo y una fila por obligaci\xf3n con su fecha y estado; nada de otros clientes.",
+  "esperado": "Entregables por encargo; el calendario muestra el vencimiento en mes, semana y d\xeda, y la lista tiene una fila por obligaci\xf3n; nada de otros clientes.",
   "verif": {
    "ok": true,
    "txt": "1 encargo(s) \xb7 4 vencimiento(s) \xb7 de otros clientes: no",
@@ -10626,8 +10626,8 @@ window.HISTORIAS = [
    {
     "cap": "cH11-02",
     "actor": "Mario (C-ADM)",
-    "titulo": "Ir a Calendario de vencimientos: fecha, obligaci\xf3n y estado",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Ir a Calendario de vencimientos: fecha, obligaci\xf3n y estado.",
+    "titulo": "Ir a Calendario de vencimientos: vista Mes con sus fechas",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ir a Calendario de vencimientos: vista Mes con sus fechas.",
     "a": [
      [
       "click",
@@ -10638,8 +10638,8 @@ window.HISTORIAS = [
    {
     "cap": "cH11-03",
     "actor": "Mario (C-ADM)",
-    "titulo": "Resultado: fecha, obligaci\xf3n y estado",
-    "texto": "Despu\xe9s de ir a Calendario de vencimientos: fecha, obligaci\xf3n y estado.",
+    "titulo": "Resultado: vista Mes con sus fechas",
+    "texto": "Despu\xe9s de ir a Calendario de vencimientos: vista Mes con sus fechas.",
     "a": [
      [
       "look",
@@ -10649,6 +10649,102 @@ window.HISTORIAS = [
    },
    {
     "cap": "cH11-03",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Clic en Verlo en el calendario: el mes del pr\xf3ximo vencimiento",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Clic en Verlo en el calendario: el mes del pr\xf3ximo vencimiento.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cH11-04",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado: el mes del pr\xf3ximo vencimiento",
+    "texto": "Despu\xe9s de clic en Verlo en el calendario: el mes del pr\xf3ximo vencimiento.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cH11-04",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Vista Semana: la semana del vencimiento",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Vista Semana: la semana del vencimiento.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cH11-05",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado: la semana del vencimiento",
+    "texto": "Despu\xe9s de vista Semana: la semana del vencimiento.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cH11-05",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Vista D\xeda: el detalle del vencimiento y los d\xedas h\xe1biles que faltan",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Vista D\xeda: el detalle del vencimiento y los d\xedas h\xe1biles que faltan.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cH11-06",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado: el detalle del vencimiento y los d\xedas h\xe1biles que faltan",
+    "texto": "Despu\xe9s de vista D\xeda: el detalle del vencimiento y los d\xedas h\xe1biles que faltan.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cH11-06",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Vista Lista: una fila por obligaci\xf3n con fecha y estado",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Vista Lista: una fila por obligaci\xf3n con fecha y estado.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cH11-07",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado: una fila por obligaci\xf3n con fecha y estado",
+    "texto": "Despu\xe9s de vista Lista: una fila por obligaci\xf3n con fecha y estado.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cH11-07",
     "actor": "Mario (C-ADM)",
     "titulo": "Volver a Mis encargos",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Volver a Mis encargos.",
@@ -10660,7 +10756,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cH11-04",
+    "cap": "cH11-08",
     "actor": "Mario (C-ADM)",
     "titulo": "Resultado de: volver a Mis encargos",
     "texto": "Despu\xe9s de volver a Mis encargos: la pantalla queda como se ve.",
@@ -10672,10 +10768,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cH11-05",
+    "cap": "cH11-09",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Entregables por encargo y una fila por obligaci\xf3n con su fecha y estado; nada de otros clientes. Resultado obtenido: 1 encargo(s) \xb7 4 vencimiento(s) \xb7 de otros clientes: no.",
+    "texto": "Resultado esperado: Entregables por encargo; el calendario muestra el vencimiento en mes, semana y d\xeda, y la lista tiene una fila por obligaci\xf3n; nada de otros clientes. Resultado obtenido: 1 encargo(s) \xb7 4 vencimiento(s) \xb7 de otros clientes: no.",
     "a": [
      [
       "look",

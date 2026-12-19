@@ -408,11 +408,15 @@
     ],
     check: function () { var n = M.encVisibles().length, tabs = M.$$('.f-tab').length, gates = M.$$('[data-gate]').length, menu = vis(M.$('#nav-firma')), cli = M.$$('#nav-cli .nav-sub .nav-link').filter(vis).length; return [n === 1 && tabs === 3 && gates === 0 && !menu && cli === 3 && !M.W, n + ' encargo \u00b7 ' + tabs + ' pasos \u00b7 ' + gates + ' compuertas visibles \u00b7 men\u00fa del cliente: ' + cli + ' opciones \u00b7 men\u00fa de la firma visible: ' + (menu ? 's\u00ed' : 'no')]; } });
 
-  caso({ id: 'H11', g: 'Roles y portal', t: 'El cliente consulta sus entregables y vencimientos desde su men\u00fa', actor: 'c-adm', d: 'Mario usa el men\u00fa de su portal: ve los entregables de cada encargo y las fechas ante la DIAN de su empresa.', esperado: 'Entregables por encargo y una fila por obligaci\u00f3n con su fecha y estado; nada de otros clientes.',
+  caso({ id: 'H11', g: 'Roles y portal', t: 'El cliente consulta sus entregables y vencimientos desde su men\u00fa', actor: 'c-adm', d: 'Mario usa el men\u00fa de su portal: ve los entregables de cada encargo y las fechas ante la DIAN de su empresa en el calendario (mes, semana, d\u00eda y lista).', esperado: 'Entregables por encargo; el calendario muestra el vencimiento en mes, semana y d\u00eda, y la lista tiene una fila por obligaci\u00f3n; nada de otros clientes.',
     pasos: [
       ['Men\u00fa del cliente: Mis encargos, Entregables y Calendario de vencimientos', '#nav-cli', null],
       ['Ir a Entregables: uno por encargo, con su versi\u00f3n publicada o pendiente', '#tab-centreg .pcard', function () { X.go('centreg'); }],
-      ['Ir a Calendario de vencimientos: fecha, obligaci\u00f3n y estado', '#cc-tabla', function () { X.go('ccal'); }],
+      ['Ir a Calendario de vencimientos: vista Mes con sus fechas', '#cc-cal .cal-g', function () { X.go('ccal'); }],
+      ['Clic en Verlo en el calendario: el mes del pr\u00f3ximo vencimiento', '#cc-cal .cal-ev[data-k="venc"]', function () { X.click('#cc-prox'); }],
+      ['Vista Semana: la semana del vencimiento', '#cc-cal .cc-sem .cal-ev[data-k="venc"]', function () { X.click('#cc-v-semana'); }],
+      ['Vista D\u00eda: el detalle del vencimiento y los d\u00edas h\u00e1biles que faltan', '#cc-dia .cc-ev', function () { X.click('#cc-v-dia'); }],
+      ['Vista Lista: una fila por obligaci\u00f3n con fecha y estado', '#cc-tabla', function () { X.click('#cc-v-lista'); }],
       ['Volver a Mis encargos', '#tab-portal .pcard', function () { X.go('portal'); }]
     ],
     check: function () { var encs = M.encVisibles(), obl = 0; encs.forEach(function (e) { ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) { if (e.alcance[k]) { obl++; } }); }); var filas = M.$$('#cc-tabla tbody tr').length, otros = M.ENCARGOS.filter(function (e) { return e.clienteId !== M.ME.clienteId; }).some(function (e) { return !!M.$('[data-cent="' + e.id + '"]') || !!M.$('[data-cc^="' + e.id + '-"]'); }); return [M.curTab() === 'portal' && filas === obl && filas > 0 && !otros, encs.length + ' encargo(s) \u00b7 ' + filas + ' vencimiento(s) \u00b7 de otros clientes: ' + (otros ? 's\u00ed' : 'no')]; } });

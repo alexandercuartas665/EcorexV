@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-19 (17) - Precios de Transferencia: calendario del cliente con vistas Mes, Semana y Dia
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Motivo (usuario):** el calendario del cliente debe verse como un calendario, con vistas de dia, semana y mes.
+- **Hecho (maqueta):** `js/cliente.js` dibuja el Calendario de vencimientos con vistas Mes, Semana, Dia y Lista (navegacion anterior/siguiente/Hoy, festivos, vencimientos por obligacion e inicio del proceso). La vista Dia trae el detalle, los dias habiles que faltan y "Abrir el encargo".
+- **Hecho (casos y manual):** H11 recorre las cuatro vistas. Auditor 109/109, 742 pasos, 0 fallas. Manual recapturado (1240 capturas, 0 faltantes, 0 huerfanas).
+- **Pendiente:** subir la maqueta v4 a PROYECTOS si el usuario lo aprueba.
+
 ## 2026-12-19 (16) - Precios de Transferencia: el cliente dentro de ECOREX con menu reducido
 
 - **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.

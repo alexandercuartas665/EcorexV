@@ -213,3 +213,15 @@ El viewport fijo de 1280 px impedia el ajuste de celular y el navegador del tele
 archivos en cache de versiones distintas. Ahora cada css/js lleva version, el inicio y el
 cliente usan el ancho del telefono, los datos guardados viejos se borran una vez y un error
 se muestra con un boton para reiniciar. Auditor estricto: **110 de 110, 0 fallas**.
+
+## Actualizacion 2026-12-19 (7): simulaciones alineadas a la division de roles
+
+Regla nueva del auditor: cada accion se registra con el rol de quien la hace. Si la accion es de
+otro carril (metodologia, gestion del encargo, elaboracion, calidad, cliente; nota 10 del vault)
+y el sistema no la bloquea a la vista, el paso falla con "rol: ...". Las pruebas de bloqueo y las
+peticiones directas (X.forzar) siguen valiendo. Hallazgos corregidos: B01 (la metodologa editaba
+un vinculado: ahora es el documentador) y G02 (la socia llenaba el F-C3: ahora lo guarda el
+documentador antes de la verificacion). Cada cambio de persona se nombra igual en todos los casos:
+"Ahora entra <nombre> (<rol>)". Casos nuevos: H13, H14 y H15 (colaboradora del cliente) y G11 y
+G12 (calidad); la colaboradora queda con 4 casos y calidad con 5 propios. Auditor estricto:
+**115 de 115, 0 fallas de pasos y 0 de roles**.

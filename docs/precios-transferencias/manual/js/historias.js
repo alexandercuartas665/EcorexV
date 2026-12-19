@@ -5031,6 +5031,7 @@ window.HISTORIAS = [
   "id": "cA01",
   "tipo": "caso",
   "grupo": "Alta y configuraci\xf3n",
+  "roles": ["T-GER"],
   "titulo": "A01 \xb7 Crear un encargo para un cliente nuevo",
   "perfil": "firma",
   "resumen": "El gerente registra un cliente con NIT y DV, sus vinculados, cifras y operaciones; el sistema calcula las obligaciones y programa los flujos.",
@@ -5484,6 +5485,7 @@ window.HISTORIAS = [
   "id": "cA02",
   "tipo": "caso",
   "grupo": "Alta y configuraci\xf3n",
+  "roles": ["T-GER"],
   "titulo": "A02 \xb7 Bloqueo por par\xe1metros del a\xf1o sin aprobar (RN-PT-01)",
   "perfil": "firma",
   "resumen": "Se intenta crear un encargo del AG 2026 cuyos par\xe1metros est\xe1n en borrador.",
@@ -5717,6 +5719,7 @@ window.HISTORIAS = [
   "id": "cA03",
   "tipo": "caso",
   "grupo": "Alta y configuraci\xf3n",
+  "roles": ["T-MET", "T-SOC"],
   "titulo": "A03 \xb7 Aprobar par\xe1metros AG 2026 con segregaci\xf3n",
   "perfil": "firma",
   "resumen": "La responsable de metodolog\xeda ajusta la UVT 2026 e intenta aprobar; solo el socio puede hacerlo.",
@@ -5818,8 +5821,8 @@ window.HISTORIAS = [
    {
     "cap": "cA03-03",
     "actor": "Laura (T-MET)",
-    "titulo": "Entrar como la socia (T-SOC)",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como la socia (T-SOC).",
+    "titulo": "Ahora entra Sof\xeda (socia)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia).",
     "a": [
      [
       "click",
@@ -5830,8 +5833,8 @@ window.HISTORIAS = [
    {
     "cap": "cA03-04",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado de: entrar como la socia (T-SOC)",
-    "texto": "Despu\xe9s de entrar como la socia (T-SOC): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
+    "titulo": "Resultado de: ahora entra Sof\xeda (socia)",
+    "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
     "a": [
      [
       "look",
@@ -5886,6 +5889,7 @@ window.HISTORIAS = [
   "id": "cA04",
   "tipo": "caso",
   "grupo": "Alta y configuraci\xf3n",
+  "roles": ["T-GER"],
   "titulo": "A04 \xb7 Autogesti\xf3n: la empresa se gestiona a s\xed misma",
   "perfil": "firma",
   "resumen": "Se cambia del modo firma (varios clientes) al modo empresa: solo se ven las entidades propias.",
@@ -6011,6 +6015,7 @@ window.HISTORIAS = [
   "id": "cA05",
   "tipo": "caso",
   "grupo": "Grilla",
+  "roles": ["T-SOC"],
   "titulo": "A05 \xb7 Todo el poder de la grilla: filtro guardado, agrupar, ordenar y marcar",
   "perfil": "firma",
   "resumen": "La socia aplica el filtro guardado \"Rojos y amarillos\", agrupa por etapa y marca una fila.",
@@ -6232,10 +6237,11 @@ window.HISTORIAS = [
   "id": "cB01",
   "tipo": "caso",
   "grupo": "Sujeci\xf3n y obligaciones",
+  "roles": ["T-DOC"],
   "titulo": "B01 \xb7 Una empresa peque\xf1a con operaci\xf3n JNC queda obligada a declarar",
   "perfil": "firma",
-  "resumen": "AGRO FICTICIO no supera topes. Se cambia el pa\xeds del vinculado a Bahamas (lista JNC).",
-  "ficha": "Caso automatizado B01 \xb7 Sujeci\xf3n y obligaciones \xb7 empieza Laura (T-MET)",
+  "resumen": "AGRO FICTICIO no supera topes. Diego (documentador) corrige el pa\xeds del vinculado a Bahamas (lista JNC).",
+  "ficha": "Caso automatizado B01 \xb7 Sujeci\xf3n y obligaciones \xb7 empieza Diego (T-DOC)",
   "esperado": "Pasa a estar obligada a DI por ET 260-7, aunque no supere 100.000 / 61.000 UVT.",
   "verif": {
    "ok": true,
@@ -6245,14 +6251,14 @@ window.HISTORIAS = [
   "pasos": [
    {
     "cap": "cB01-00",
-    "actor": "Laura (T-MET)",
+    "actor": "Diego (T-DOC)",
     "titulo": "As\xed arranca",
-    "texto": "Estado base de la maqueta, como Laura Metodolog\xeda. El caso no hace nada antes de este punto.",
+    "texto": "Estado base de la maqueta, como Diego Documentador. El caso no hace nada antes de este punto.",
     "a": []
    },
    {
     "cap": "cB01-00",
-    "actor": "Laura (T-MET)",
+    "actor": "Diego (T-DOC)",
     "titulo": "Abrir el encargo de AGRO FICTICIO",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el encargo de AGRO FICTICIO.",
     "a": [
@@ -6264,7 +6270,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cB01-01",
-    "actor": "Laura (T-MET)",
+    "actor": "Diego (T-DOC)",
     "titulo": "Resultado de: abrir el encargo de AGRO FICTICIO",
     "texto": "Despu\xe9s de abrir el encargo de AGRO FICTICIO: la pantalla queda como se ve.",
     "a": [
@@ -6276,7 +6282,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cB01-02",
-    "actor": "Laura (T-MET)",
+    "actor": "Diego (T-DOC)",
     "titulo": "Ver que hoy no tiene obligaciones",
     "texto": "Se mira lo marcado: ver que hoy no tiene obligaciones.",
     "a": [
@@ -6288,7 +6294,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cB01-02",
-    "actor": "Laura (T-MET)",
+    "actor": "Diego (T-DOC)",
     "titulo": "Ir a Vinculados",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Ir a Vinculados.",
     "a": [
@@ -6300,7 +6306,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cB01-03",
-    "actor": "Laura (T-MET)",
+    "actor": "Diego (T-DOC)",
     "titulo": "Resultado de: ir a Vinculados",
     "texto": "Despu\xe9s de ir a Vinculados: la pantalla queda como se ve.",
     "a": [
@@ -6312,7 +6318,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cB01-03",
-    "actor": "Laura (T-MET)",
+    "actor": "Diego (T-DOC)",
     "titulo": "Cambiar el pa\xeds a Bahamas",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Cambiar el pa\xeds a Bahamas.",
     "a": [
@@ -6324,7 +6330,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cB01-04",
-    "actor": "Laura (T-MET)",
+    "actor": "Diego (T-DOC)",
     "titulo": "Resultado de: cambiar el pa\xeds a Bahamas",
     "texto": "Despu\xe9s de cambiar el pa\xeds a Bahamas: la pantalla queda como se ve. El sistema responde: \xabBahamas es jurisdicci\xf3n no cooperante: operaciones marcadas JNC\xbb.",
     "a": [
@@ -6340,7 +6346,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cB01-04",
-    "actor": "Laura (T-MET)",
+    "actor": "Diego (T-DOC)",
     "titulo": "Volver al resumen: DI obligatoria por JNC",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Volver al resumen: DI obligatoria por JNC.",
     "a": [
@@ -6352,7 +6358,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cB01-05",
-    "actor": "Laura (T-MET)",
+    "actor": "Diego (T-DOC)",
     "titulo": "Resultado: DI obligatoria por JNC",
     "texto": "Despu\xe9s de volver al resumen: DI obligatoria por JNC.",
     "a": [
@@ -6381,6 +6387,7 @@ window.HISTORIAS = [
   "id": "cB02",
   "tipo": "caso",
   "grupo": "Sujeci\xf3n y obligaciones",
+  "roles": ["T-DOC"],
   "titulo": "B02 \xb7 El pr\xe9stamo se mide por el principal, no por los intereses",
   "perfil": "firma",
   "resumen": "EMPRESA DEMO paga intereses por $ 95 millones sobre un principal de $ 1.800 millones (36.145 UVT). Se corrige el principal a $ 2.500 millones.",
@@ -6514,6 +6521,7 @@ window.HISTORIAS = [
   "id": "cB03",
   "tipo": "caso",
   "grupo": "Sujeci\xf3n y obligaciones",
+  "roles": ["T-GER"],
   "titulo": "B03 \xb7 Vencimiento por \xfaltimo d\xedgito del NIT",
   "perfil": "firma",
   "resumen": "El calendario calcula el d\xeda h\xe1bil de septiembre de 2026 seg\xfan el \xfaltimo d\xedgito (1 = 7.\xba h\xe1bil ... 0 = 16.\xba).",
@@ -6659,6 +6667,7 @@ window.HISTORIAS = [
   "id": "cB04",
   "tipo": "caso",
   "grupo": "Sujeci\xf3n y obligaciones",
+  "roles": ["T-MET"],
   "titulo": "B04 \xb7 Matriz colombiana grande: presenta el informe pa\xeds por pa\xeds",
   "perfil": "firma",
   "resumen": "FARMA DEMOSTRATIVA es matriz colombiana con ingresos consolidados de $ 4,4 billones (> 81.000.000 UVT).",
@@ -6732,6 +6741,7 @@ window.HISTORIAS = [
   "id": "cC01",
   "tipo": "caso",
   "grupo": "Formularios del cliente",
+  "roles": ["C-ADM"],
   "titulo": "C01 \xb7 El cliente diligencia F1 y lo env\xeda",
   "perfil": "cliente",
   "resumen": "Mario (cliente) entra a su portal, abre F1, digita un DV equivocado, lo corrige, adjunta el organigrama y env\xeda.",
@@ -6929,6 +6939,7 @@ window.HISTORIAS = [
   "id": "cC02",
   "tipo": "caso",
   "grupo": "Formularios del cliente",
+  "roles": ["T-GER", "C-ADM"],
   "titulo": "C02 \xb7 La firma devuelve F2 con observaci\xf3n",
   "perfil": "firma",
   "resumen": "El gerente revisa F2 enviado y lo devuelve; el cliente ve la observaci\xf3n en su portal.",
@@ -7050,8 +7061,8 @@ window.HISTORIAS = [
    {
     "cap": "cC02-04",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Entrar como el cliente: ve el F2 devuelto en su portal",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como el cliente: ve el F2 devuelto en su portal.",
+    "titulo": "Ahora entra Mario (administrador del cliente): ve el F2 devuelto en su portal",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Mario (administrador del cliente): ve el F2 devuelto en su portal.",
     "a": [
      [
       "click",
@@ -7063,7 +7074,7 @@ window.HISTORIAS = [
     "cap": "cC02-05",
     "actor": "Mario (C-ADM)",
     "titulo": "Resultado: ve el F2 devuelto en su portal",
-    "texto": "Despu\xe9s de entrar como el cliente: ve el F2 devuelto en su portal. El sistema responde: \xabAhora es Mario Cliente (Administrador del cliente)\xbb.",
+    "texto": "Despu\xe9s de ahora entra Mario (administrador del cliente): ve el F2 devuelto en su portal. El sistema responde: \xabAhora es Mario Cliente (Administrador del cliente)\xbb.",
     "a": [
      [
       "look",
@@ -7094,6 +7105,7 @@ window.HISTORIAS = [
   "id": "cC03",
   "tipo": "caso",
   "grupo": "Formularios del cliente",
+  "roles": ["C-ADM"],
   "titulo": "C03 \xb7 Tasa del pr\xe9stamo con error de escala x1.000 (RN-PT-51)",
   "perfil": "cliente",
   "resumen": "Con F2 devuelto, el cliente escribe la tasa 6800 (quiso decir 6,8 %).",
@@ -7267,6 +7279,7 @@ window.HISTORIAS = [
   "id": "cC04",
   "tipo": "caso",
   "grupo": "Formularios del cliente",
+  "roles": ["T-GER", "T-SOC"],
   "titulo": "C04 \xb7 La firma acepta los 4 formularios: pasa la compuerta C-ARR",
   "perfil": "firma",
   "resumen": "El cliente envi\xf3 todo; el gerente acepta F1 a F4.",
@@ -7520,8 +7533,8 @@ window.HISTORIAS = [
    {
     "cap": "cC04-09",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Entrar como la socia",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como la socia.",
+    "titulo": "Ahora entra Sof\xeda (socia)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia).",
     "a": [
      [
       "click",
@@ -7532,8 +7545,8 @@ window.HISTORIAS = [
    {
     "cap": "cC04-10",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado de: entrar como la socia",
-    "texto": "Despu\xe9s de entrar como la socia: la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
+    "titulo": "Resultado de: ahora entra Sof\xeda (socia)",
+    "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
     "a": [
      [
       "look",
@@ -7616,6 +7629,7 @@ window.HISTORIAS = [
   "id": "cC05",
   "tipo": "caso",
   "grupo": "Formularios del cliente",
+  "roles": ["T-GER"],
   "titulo": "C05 \xb7 Invitado externo sin vencimiento no se crea (RN-PT-98)",
   "perfil": "firma",
   "resumen": "Se invita a un auditor externo a ver los formularios.",
@@ -7757,6 +7771,7 @@ window.HISTORIAS = [
   "id": "cD01",
   "tipo": "caso",
   "grupo": "Matriz de operaciones",
+  "roles": ["T-DOC"],
   "titulo": "D01 \xb7 Importar Excel con tasa x1.000 y corregirla",
   "perfil": "firma",
   "resumen": "Se importa la matriz desde Excel; trae un pr\xe9stamo con tasa 720 %.",
@@ -7882,6 +7897,7 @@ window.HISTORIAS = [
   "id": "cD02",
   "tipo": "caso",
   "grupo": "Matriz de operaciones",
+  "roles": ["T-DOC"],
   "titulo": "D02 \xb7 Vinculado sin Tax ID bloquea el paquete 1125",
   "perfil": "firma",
   "resumen": "Demo Envases M\xe9xico no tiene Tax ID: es error A de la matriz.",
@@ -8047,6 +8063,7 @@ window.HISTORIAS = [
   "id": "cE01",
   "tipo": "caso",
   "grupo": "An\xe1lisis econ\xf3mico",
+  "roles": ["T-DOC"],
   "titulo": "E01 \xb7 Rango intercuartil literal y ajuste a la mediana",
   "perfil": "firma",
   "resumen": "10 comparables aceptados (uno rechazado). La parte analizada obtuvo 3,00 %.",
@@ -8132,6 +8149,7 @@ window.HISTORIAS = [
   "id": "cE02",
   "tipo": "caso",
   "grupo": "An\xe1lisis econ\xf3mico",
+  "roles": ["T-DOC"],
   "titulo": "E02 \xb7 Rechazar un comparable con motivo recalcula el rango",
   "perfil": "firma",
   "resumen": "Se rechaza \"Comparable Diez Inc.\" (14,00 %) por funciones distintas.",
@@ -8241,6 +8259,7 @@ window.HISTORIAS = [
   "id": "cE03",
   "tipo": "caso",
   "grupo": "An\xe1lisis econ\xf3mico",
+  "roles": ["T-DOC"],
   "titulo": "E03 \xb7 Compuerta C-EXT: justificaci\xf3n del m\xe9todo y fuente de comparables",
   "perfil": "firma",
   "resumen": "INDUSTRIAS MUESTRA tiene comparables pero falta justificar el m\xe9todo (RN-PT-61).",
@@ -8410,6 +8429,7 @@ window.HISTORIAS = [
   "id": "cF01",
   "tipo": "caso",
   "grupo": "Programador y tablero",
+  "roles": ["T-GER"],
   "titulo": "F01 \xb7 El worker dispara los flujos al llegar la fecha",
   "perfil": "firma",
   "resumen": "Se adelanta el reloj simulado 10 d\xedas: las programaciones de DI que vencen en septiembre se disparan 60 d\xedas antes.",
@@ -8571,6 +8591,7 @@ window.HISTORIAS = [
   "id": "cF02",
   "tipo": "caso",
   "grupo": "Programador y tablero",
+  "roles": ["T-GER"],
   "titulo": "F02 \xb7 Cambiar los d\xedas antes, pausar y disparar ahora",
   "perfil": "firma",
   "resumen": "La programaci\xf3n CbC de EMPRESA DEMO dispara 30 d\xedas antes; se cambia a 150 y se dispara manualmente.",
@@ -8736,6 +8757,7 @@ window.HISTORIAS = [
   "id": "cF03",
   "tipo": "caso",
   "grupo": "Programador y tablero",
+  "roles": ["T-GER"],
   "titulo": "F03 \xb7 El tablero bloquea avanzar sin compuerta",
   "perfil": "firma",
   "resumen": "Se intenta arrastrar la tarea IL de EMPRESA DEMO de \"Insumos del cliente\" a \"An\xe1lisis\" sin que el cliente haya enviado todo.",
@@ -8825,6 +8847,7 @@ window.HISTORIAS = [
   "id": "cF04",
   "tipo": "caso",
   "grupo": "Programador y tablero",
+  "roles": ["T-GER"],
   "titulo": "F04 \xb7 El flujo crea la tarea en el tablero del sistema y se abre con su flujo",
   "perfil": "firma",
   "resumen": "Se dispara la programaci\xf3n CbC de EMPRESA DEMO. La tarea cae en el tablero del sistema (Administrar actividades) y se abre en el modal de tarea con el diagrama BPMN y sus formularios vinculados.",
@@ -9010,6 +9033,7 @@ window.HISTORIAS = [
   "id": "cF05",
   "tipo": "caso",
   "grupo": "Programador y tablero",
+  "roles": ["T-GER"],
   "titulo": "F05 \xb7 El avance de la tarea respeta la compuerta del flujo",
   "perfil": "firma",
   "resumen": "Desde el modal de la tarea IL de EMPRESA DEMO se intenta poner el Avance en \"An\xe1lisis\" sin que el cliente haya enviado todo.",
@@ -9123,6 +9147,7 @@ window.HISTORIAS = [
   "id": "cF06",
   "tipo": "caso",
   "grupo": "Programador y tablero",
+  "roles": ["T-GER"],
   "titulo": "F06 \xb7 Dise\xf1ador de flujos: la compuerta C-ARR sale por Aprobado o Devuelto",
   "perfil": "firma",
   "resumen": "Se abre el flujo FLW-PT-IL en el dise\xf1ador BPMN del sistema (m\xf3dulo 000291) y se toca el nodo de la compuerta C-ARR.",
@@ -9232,6 +9257,7 @@ window.HISTORIAS = [
   "id": "cF07",
   "tipo": "caso",
   "grupo": "Programador y tablero",
+  "roles": ["T-GER"],
   "titulo": "F07 \xb7 Constructor de formularios: el F2 trae la regla de la tasa",
   "perfil": "firma",
   "resumen": "Se abre el F2 en el constructor de formularios del sistema (motor EAV, m\xf3dulo 000131) y se revisan las reglas del campo de la tasa del pr\xe9stamo.",
@@ -9365,6 +9391,7 @@ window.HISTORIAS = [
   "id": "cG01",
   "tipo": "caso",
   "grupo": "Calidad y emisi\xf3n",
+  "roles": ["T-QA"],
   "titulo": "G01 \xb7 Hallazgo sin RI-nn no se guarda; con RI pone el sem\xe1foro en rojo",
   "perfil": "firma",
   "resumen": "La revisora de calidad registra un hallazgo A sobre INDUSTRIAS MUESTRA.",
@@ -9530,11 +9557,12 @@ window.HISTORIAS = [
   "id": "cG02",
   "tipo": "caso",
   "grupo": "Calidad y emisi\xf3n",
+  "roles": ["T-DOC", "T-SOC", "T-QA"],
   "titulo": "G02 \xb7 C-EMI: solo el socio aprueba y nunca con hallazgo A abierto",
   "perfil": "firma",
   "resumen": "SERVICIOS PRUEBA tiene un hallazgo A abierto. El documentador intenta aprobar; luego la socia.",
   "ficha": "Caso automatizado G02 \xb7 Calidad y emisi\xf3n \xb7 empieza Diego (T-DOC)",
-  "esperado": "Documentador rechazado; socia bloqueada por el hallazgo; Diego corrige la DI y verifica (Candidato); Calidad cierra con evidencia; con el F-C3 guardado la socia aprueba.",
+  "esperado": "Documentador rechazado; socia bloqueada por el hallazgo; Diego corrige la DI, guarda el F-C3 y verifica (Candidato); Calidad cierra con evidencia; la socia aprueba.",
   "verif": {
    "ok": true,
    "txt": "Aprobado por: Sof\xeda Socia \xb7 etapa Aprobaci\xf3n (C-EMI)",
@@ -9603,8 +9631,8 @@ window.HISTORIAS = [
    {
     "cap": "cG02-02",
     "actor": "Diego (T-DOC)",
-    "titulo": "Entrar como la socia",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como la socia.",
+    "titulo": "Ahora entra Sof\xeda (socia)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia).",
     "a": [
      [
       "click",
@@ -9615,8 +9643,8 @@ window.HISTORIAS = [
    {
     "cap": "cG02-03",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado de: entrar como la socia",
-    "texto": "Despu\xe9s de entrar como la socia: la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
+    "titulo": "Resultado de: ahora entra Sof\xeda (socia)",
+    "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
     "a": [
      [
       "look",
@@ -9711,8 +9739,8 @@ window.HISTORIAS = [
    {
     "cap": "cG02-06",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Entrar como Diego (documentador)",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como Diego (documentador).",
+    "titulo": "Ahora entra Diego (documentador / analista)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Diego (documentador / analista).",
     "a": [
      [
       "click",
@@ -9723,8 +9751,8 @@ window.HISTORIAS = [
    {
     "cap": "cG02-07",
     "actor": "Diego (T-DOC)",
-    "titulo": "Resultado de: entrar como Diego (documentador)",
-    "texto": "Despu\xe9s de entrar como Diego (documentador): la pantalla queda como se ve. El sistema responde: \xabAhora es Diego Documentador (Documentador / analista)\xbb.",
+    "titulo": "Resultado de: ahora entra Diego (documentador / analista)",
+    "texto": "Despu\xe9s de ahora entra Diego (documentador / analista): la pantalla queda como se ve. El sistema responde: \xabAhora es Diego Documentador (Documentador / analista)\xbb.",
     "a": [
      [
       "look",
@@ -9787,8 +9815,8 @@ window.HISTORIAS = [
    {
     "cap": "cG02-09",
     "actor": "Diego (T-DOC)",
-    "titulo": "Ir a Documento",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Ir a Documento.",
+    "titulo": "Ir a An\xe1lisis",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ir a An\xe1lisis.",
     "a": [
      [
       "click",
@@ -9798,6 +9826,110 @@ window.HISTORIAS = [
    },
    {
     "cap": "cG02-10",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: ir a An\xe1lisis",
+    "texto": "Despu\xe9s de ir a An\xe1lisis: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cG02-10",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Escribir la justificaci\xf3n del m\xe9todo",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir la justificaci\xf3n del m\xe9todo.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cG02-11",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: escribir la justificaci\xf3n del m\xe9todo",
+    "texto": "Despu\xe9s de escribir la justificaci\xf3n del m\xe9todo: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cG02-11",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Pulsar Sugerir descartes",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Sugerir descartes.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cG02-12",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: pulsar Sugerir descartes",
+    "texto": "Despu\xe9s de pulsar Sugerir descartes: la pantalla queda como se ve. El sistema responde: \xabMotivos tipo de la biblioteca cargados: rev\xedselos antes de guardar\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cG02-12",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Guardar el F-C3",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Guardar el F-C3.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cG02-13",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: guardar el F-C3",
+    "texto": "Despu\xe9s de guardar el F-C3: la pantalla queda como se ve. El sistema responde: \xabF-C3 guardado: C-EXT en verde\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cG02-13",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Ir a Documento",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ir a Documento.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cG02-14",
     "actor": "Diego (T-DOC)",
     "titulo": "Resultado de: ir a Documento",
     "texto": "Despu\xe9s de ir a Documento: la pantalla queda como se ve.",
@@ -9809,7 +9941,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cG02-10",
+    "cap": "cG02-14",
     "actor": "Diego (T-DOC)",
     "titulo": "Correr la verificaci\xf3n cruzada: documento en Candidato",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Correr la verificaci\xf3n cruzada: documento en Candidato.",
@@ -9821,7 +9953,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cG02-11",
+    "cap": "cG02-15",
     "actor": "Diego (T-DOC)",
     "titulo": "Resultado: documento en Candidato",
     "texto": "Despu\xe9s de correr la verificaci\xf3n cruzada: documento en Candidato. El sistema responde: \xabDocumento en Candidato: puede ir a la firma del socio\xbb.",
@@ -9837,10 +9969,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cG02-11",
+    "cap": "cG02-15",
     "actor": "Diego (T-DOC)",
-    "titulo": "Entrar como Carla (Calidad)",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como Carla (Calidad).",
+    "titulo": "Ahora entra Carla (revisora de calidad)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Carla (revisora de calidad).",
     "a": [
      [
       "click",
@@ -9849,10 +9981,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cG02-12",
+    "cap": "cG02-16",
     "actor": "Carla (T-QA)",
-    "titulo": "Resultado de: entrar como Carla (Calidad)",
-    "texto": "Despu\xe9s de entrar como Carla (Calidad): la pantalla queda como se ve. El sistema responde: \xabAhora es Carla Calidad (Revisora de calidad)\xbb.",
+    "titulo": "Resultado de: ahora entra Carla (revisora de calidad)",
+    "texto": "Despu\xe9s de ahora entra Carla (revisora de calidad): la pantalla queda como se ve. El sistema responde: \xabAhora es Carla Calidad (Revisora de calidad)\xbb.",
     "a": [
      [
       "look",
@@ -9865,7 +9997,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cG02-12",
+    "cap": "cG02-16",
     "actor": "Carla (T-QA)",
     "titulo": "Abrir SERVICIOS PRUEBA",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir SERVICIOS PRUEBA.",
@@ -9877,7 +10009,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cG02-13",
+    "cap": "cG02-17",
     "actor": "Carla (T-QA)",
     "titulo": "Resultado de: abrir SERVICIOS PRUEBA",
     "texto": "Despu\xe9s de abrir SERVICIOS PRUEBA: la pantalla queda como se ve.",
@@ -9889,7 +10021,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cG02-13",
+    "cap": "cG02-17",
     "actor": "Carla (T-QA)",
     "titulo": "Pulsar Cerrar hallazgo",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Cerrar hallazgo.",
@@ -9901,7 +10033,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cG02-14",
+    "cap": "cG02-18",
     "actor": "Carla (T-QA)",
     "titulo": "Resultado de: pulsar Cerrar hallazgo",
     "texto": "Despu\xe9s de pulsar Cerrar hallazgo: la pantalla queda como se ve.",
@@ -9913,7 +10045,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cG02-14",
+    "cap": "cG02-18",
     "actor": "Carla (T-QA)",
     "titulo": "Escribir la evidencia del cierre",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir la evidencia del cierre.",
@@ -9925,7 +10057,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cG02-15",
+    "cap": "cG02-19",
     "actor": "Carla (T-QA)",
     "titulo": "Resultado de: escribir la evidencia del cierre",
     "texto": "Despu\xe9s de escribir la evidencia del cierre: la pantalla queda como se ve.",
@@ -9937,7 +10069,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cG02-15",
+    "cap": "cG02-19",
     "actor": "Carla (T-QA)",
     "titulo": "Elegir la evidencia RI-02 y cerrar",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Elegir la evidencia RI-02 y cerrar.",
@@ -9949,7 +10081,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cG02-16",
+    "cap": "cG02-20",
     "actor": "Carla (T-QA)",
     "titulo": "Resultado de: elegir la evidencia RI-02 y cerrar",
     "texto": "Despu\xe9s de elegir la evidencia RI-02 y cerrar: la pantalla queda como se ve. El sistema responde: \xabHallazgo cerrado; sem\xe1foro: verde\xbb.",
@@ -9965,114 +10097,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cG02-16",
+    "cap": "cG02-20",
     "actor": "Carla (T-QA)",
-    "titulo": "Entrar como la socia",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como la socia.",
-    "a": [
-     [
-      "click",
-      3
-     ]
-    ]
-   },
-   {
-    "cap": "cG02-17",
-    "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado de: entrar como la socia",
-    "texto": "Despu\xe9s de entrar como la socia: la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
-    "a": [
-     [
-      "look",
-      1
-     ],
-     [
-      "look",
-      2
-     ]
-    ]
-   },
-   {
-    "cap": "cG02-17",
-    "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Abrir el an\xe1lisis de SERVICIOS PRUEBA",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el an\xe1lisis de SERVICIOS PRUEBA.",
-    "a": [
-     [
-      "click",
-      3
-     ]
-    ]
-   },
-   {
-    "cap": "cG02-18",
-    "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado de: abrir el an\xe1lisis de SERVICIOS PRUEBA",
-    "texto": "Despu\xe9s de abrir el an\xe1lisis de SERVICIOS PRUEBA: la pantalla queda como se ve.",
-    "a": [
-     [
-      "look",
-      1
-     ]
-    ]
-   },
-   {
-    "cap": "cG02-18",
-    "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Escribir la justificaci\xf3n del m\xe9todo",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir la justificaci\xf3n del m\xe9todo.",
-    "a": [
-     [
-      "click",
-      2
-     ]
-    ]
-   },
-   {
-    "cap": "cG02-19",
-    "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado de: escribir la justificaci\xf3n del m\xe9todo",
-    "texto": "Despu\xe9s de escribir la justificaci\xf3n del m\xe9todo: la pantalla queda como se ve.",
-    "a": [
-     [
-      "look",
-      1
-     ]
-    ]
-   },
-   {
-    "cap": "cG02-19",
-    "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Pulsar Sugerir descartes",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Sugerir descartes.",
-    "a": [
-     [
-      "click",
-      2
-     ]
-    ]
-   },
-   {
-    "cap": "cG02-20",
-    "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado de: pulsar Sugerir descartes",
-    "texto": "Despu\xe9s de pulsar Sugerir descartes: la pantalla queda como se ve. El sistema responde: \xabMotivos tipo de la biblioteca cargados: rev\xedselos antes de guardar\xbb.",
-    "a": [
-     [
-      "look",
-      1
-     ],
-     [
-      "look",
-      2
-     ]
-    ]
-   },
-   {
-    "cap": "cG02-20",
-    "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Guardar el F-C3",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Guardar el F-C3.",
+    "titulo": "Ahora entra Sof\xeda (socia)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia).",
     "a": [
      [
       "click",
@@ -10083,8 +10111,8 @@ window.HISTORIAS = [
    {
     "cap": "cG02-21",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado de: guardar el F-C3",
-    "texto": "Despu\xe9s de guardar el F-C3: la pantalla queda como se ve. El sistema responde: \xabF-C3 guardado: C-EXT en verde\xbb.",
+    "titulo": "Resultado de: ahora entra Sof\xeda (socia)",
+    "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
     "a": [
      [
       "look",
@@ -10099,8 +10127,8 @@ window.HISTORIAS = [
    {
     "cap": "cG02-21",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Aprobar la emisi\xf3n",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Aprobar la emisi\xf3n.",
+    "titulo": "Abrir SERVICIOS PRUEBA",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir SERVICIOS PRUEBA.",
     "a": [
      [
       "click",
@@ -10110,6 +10138,30 @@ window.HISTORIAS = [
    },
    {
     "cap": "cG02-22",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado de: abrir SERVICIOS PRUEBA",
+    "texto": "Despu\xe9s de abrir SERVICIOS PRUEBA: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cG02-22",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Aprobar la emisi\xf3n",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Aprobar la emisi\xf3n.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cG02-23",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Resultado de: aprobar la emisi\xf3n",
     "texto": "Despu\xe9s de aprobar la emisi\xf3n: la pantalla queda como se ve. El sistema responde: \xabCompuerta C-EMI aprobada\xbb.",
@@ -10125,10 +10177,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cG02-23",
+    "cap": "cG02-24",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Documentador rechazado; socia bloqueada por el hallazgo; Diego corrige la DI y verifica (Candidato); Calidad cierra con evidencia; con el F-C3 guardado la socia aprueba. Resultado obtenido: Aprobado por: Sof\xeda Socia \xb7 etapa Aprobaci\xf3n (C-EMI).",
+    "texto": "Resultado esperado: Documentador rechazado; socia bloqueada por el hallazgo; Diego corrige la DI, guarda el F-C3 y verifica (Candidato); Calidad cierra con evidencia; la socia aprueba. Resultado obtenido: Aprobado por: Sof\xeda Socia \xb7 etapa Aprobaci\xf3n (C-EMI).",
     "a": [
      [
       "look",
@@ -10143,6 +10195,7 @@ window.HISTORIAS = [
   "id": "cG03",
   "tipo": "caso",
   "grupo": "Calidad y emisi\xf3n",
+  "roles": ["T-SOC"],
   "titulo": "G03 \xb7 Presentar ante la DIAN (simulado) y cargar acuses",
   "perfil": "firma",
   "resumen": "TECNOLOG\xcdA SIMULADA est\xe1 lista: la socia aprueba y presenta.",
@@ -10272,6 +10325,7 @@ window.HISTORIAS = [
   "id": "cG04",
   "tipo": "caso",
   "grupo": "Calidad y emisi\xf3n",
+  "roles": ["T-SOC"],
   "titulo": "G04 \xb7 Presentaci\xf3n extempor\xe1nea y exposici\xf3n a sanci\xf3n",
   "perfil": "firma",
   "resumen": "El reloj llega al 25/09/2026 y COMERCIAL EJEMPLO (vence 10/09) se presenta tarde.",
@@ -10461,6 +10515,7 @@ window.HISTORIAS = [
   "id": "cH01",
   "tipo": "caso",
   "grupo": "Roles y portal",
+  "roles": ["C-ADM"],
   "titulo": "H01 \xb7 El cliente solo ve lo suyo y no ve borradores ni compuertas",
   "perfil": "cliente",
   "resumen": "Mario (cliente de EMPRESA DEMO) entra a ECOREX con un men\xfa reducido a lo suyo y su encargo en 3 pasos.",
@@ -10569,6 +10624,7 @@ window.HISTORIAS = [
   "id": "cH11",
   "tipo": "caso",
   "grupo": "Roles y portal",
+  "roles": ["C-ADM"],
   "titulo": "H11 \xb7 El cliente consulta sus entregables y vencimientos desde su men\xfa",
   "perfil": "cliente",
   "resumen": "Mario usa el men\xfa de su portal: ve los entregables de cada encargo y las fechas ante la DIAN de su empresa en el calendario (mes, semana, d\xeda y lista).",
@@ -10786,6 +10842,7 @@ window.HISTORIAS = [
   "id": "cH12",
   "tipo": "caso",
   "grupo": "Roles y portal",
+  "roles": ["C-ADM"],
   "titulo": "H12 \xb7 El cliente con varios encargos llega a cada uno desde su inicio",
   "perfil": "cliente",
   "resumen": "EMPRESA DEMO tiene el a\xf1o 2025 en curso, el 2024 presentado, una correcci\xf3n del 2024 y una empresa del grupo (DEMO ENVASES ANDINA). Mario ve sus pr\xf3ximos vencimientos arriba y sus encargos por estado abajo.",
@@ -10907,6 +10964,7 @@ window.HISTORIAS = [
   "id": "cH02",
   "tipo": "caso",
   "grupo": "Roles y portal",
+  "roles": ["T-SOC"],
   "titulo": "H02 \xb7 KPIs y sem\xe1foro de la cartera",
   "perfil": "firma",
   "resumen": "La socia revisa la cartera: clic en el KPI \"Sem\xe1foro rojo\".",
@@ -11004,6 +11062,7 @@ window.HISTORIAS = [
   "id": "cA06",
   "tipo": "caso",
   "grupo": "Alta y configuraci\xf3n",
+  "roles": ["T-GER"],
   "titulo": "A06 \xb7 El encargo nuevo nace en Borrador con su \xe1rbol de secciones e insumos",
   "perfil": "firma",
   "resumen": "El gerente crea un encargo con el asistente (como en A01) y abre la pesta\xf1a Documento.",
@@ -11101,6 +11160,7 @@ window.HISTORIAS = [
   "id": "cA07",
   "tipo": "caso",
   "grupo": "Alta y configuraci\xf3n",
+  "roles": ["T-SOC"],
   "titulo": "A07 \xb7 La socia activa el encargo: aviso sin cifras y tarjetas en el tablero",
   "perfil": "firma",
   "resumen": "El gerente cre\xf3 el encargo en Borrador; la socia lo revisa y lo activa.",
@@ -11238,6 +11298,7 @@ window.HISTORIAS = [
   "id": "cA08",
   "tipo": "caso",
   "grupo": "Alta y configuraci\xf3n",
+  "roles": ["T-MET", "T-GER"],
   "titulo": "A08 \xb7 Biblioteca v4: el subt\xedtulo nuevo solo llega a los encargos nuevos",
   "perfil": "firma",
   "resumen": "Laura (metodolog\xeda) agrega el subt\xedtulo 2.9 Reestructuraciones. Despu\xe9s el gerente crea un encargo.",
@@ -11335,8 +11396,8 @@ window.HISTORIAS = [
    {
     "cap": "cA08-03",
     "actor": "Laura (T-MET)",
-    "titulo": "Entrar como el gerente",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como el gerente.",
+    "titulo": "Ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Andr\xe9s (gerente del encargo).",
     "a": [
      [
       "click",
@@ -11347,8 +11408,8 @@ window.HISTORIAS = [
    {
     "cap": "cA08-04",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado de: entrar como el gerente",
-    "texto": "Despu\xe9s de entrar como el gerente: la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
+    "titulo": "Resultado de: ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "Despu\xe9s de ahora entra Andr\xe9s (gerente del encargo): la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
     "a": [
      [
       "look",
@@ -11858,6 +11919,7 @@ window.HISTORIAS = [
   "id": "cA09",
   "tipo": "caso",
   "grupo": "Alta y configuraci\xf3n",
+  "roles": ["T-MET", "T-SOC"],
   "titulo": "A09 \xb7 Festivos, JNC y tarifas de sanci\xf3n por a\xf1o (E1)",
   "perfil": "firma",
   "resumen": "Laura (metodolog\xeda) prepara el AG 2026 en Borrador: agrega un festivo de septiembre de 2027 (simulado), una jurisdicci\xf3n a la lista JNC y ajusta una tarifa de sanci\xf3n. El sistema rechaza lo que no cuadra y solo la socia aprueba.",
@@ -12099,8 +12161,8 @@ window.HISTORIAS = [
    {
     "cap": "cA09-08",
     "actor": "Laura (T-MET)",
-    "titulo": "Entrar como la socia: ve los cambios del borrador",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como la socia: ve los cambios del borrador.",
+    "titulo": "Ahora entra Sof\xeda (socia): ve los cambios del borrador",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia): ve los cambios del borrador.",
     "a": [
      [
       "click",
@@ -12112,7 +12174,7 @@ window.HISTORIAS = [
     "cap": "cA09-09",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Resultado: ve los cambios del borrador",
-    "texto": "Despu\xe9s de entrar como la socia: ve los cambios del borrador. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
+    "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): ve los cambios del borrador. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
     "a": [
      [
       "look",
@@ -12167,6 +12229,7 @@ window.HISTORIAS = [
   "id": "cC06",
   "tipo": "caso",
   "grupo": "Formularios del cliente",
+  "roles": ["C-ADM"],
   "titulo": "C06 \xb7 Brecha declarada: el documento no existe y se dice por qu\xe9",
   "perfil": "cliente",
   "resumen": "El F2 fue devuelto y no hay contratos escritos con el vinculado. Mario declara la brecha con su motivo.",
@@ -12332,6 +12395,7 @@ window.HISTORIAS = [
   "id": "cC07",
   "tipo": "caso",
   "grupo": "Formularios del cliente",
+  "roles": ["T-GER", "C-ADM"],
   "titulo": "C07 \xb7 Observaci\xf3n por campo: abierta, respondida y cerrada",
   "perfil": "firma",
   "resumen": "El gerente observa el campo Contratos del F2; Mario responde y reenv\xeda; el gerente cierra y acepta.",
@@ -12477,8 +12541,8 @@ window.HISTORIAS = [
    {
     "cap": "cC07-05",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Entrar como Mario (cliente)",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como Mario (cliente).",
+    "titulo": "Ahora entra Mario (administrador del cliente)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Mario (administrador del cliente).",
     "a": [
      [
       "click",
@@ -12489,8 +12553,8 @@ window.HISTORIAS = [
    {
     "cap": "cC07-06",
     "actor": "Mario (C-ADM)",
-    "titulo": "Resultado de: entrar como Mario (cliente)",
-    "texto": "Despu\xe9s de entrar como Mario (cliente): la pantalla queda como se ve. El sistema responde: \xabAhora es Mario Cliente (Administrador del cliente)\xbb.",
+    "titulo": "Resultado de: ahora entra Mario (administrador del cliente)",
+    "texto": "Despu\xe9s de ahora entra Mario (administrador del cliente): la pantalla queda como se ve. El sistema responde: \xabAhora es Mario Cliente (Administrador del cliente)\xbb.",
     "a": [
      [
       "look",
@@ -12633,8 +12697,8 @@ window.HISTORIAS = [
    {
     "cap": "cC07-11",
     "actor": "Mario (C-ADM)",
-    "titulo": "Entrar como el gerente",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como el gerente.",
+    "titulo": "Ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Andr\xe9s (gerente del encargo).",
     "a": [
      [
       "click",
@@ -12645,8 +12709,8 @@ window.HISTORIAS = [
    {
     "cap": "cC07-12",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado de: entrar como el gerente",
-    "texto": "Despu\xe9s de entrar como el gerente: la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
+    "titulo": "Resultado de: ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "Despu\xe9s de ahora entra Andr\xe9s (gerente del encargo): la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
     "a": [
      [
       "look",
@@ -12809,6 +12873,7 @@ window.HISTORIAS = [
   "id": "cC08",
   "tipo": "caso",
   "grupo": "Formularios del cliente",
+  "roles": ["C-ADM"],
   "titulo": "C08 \xb7 F2 por plantilla Excel: resumen de lo le\xeddo antes de confirmar",
   "perfil": "cliente",
   "resumen": "Mario descarga la plantilla del F2, la diligencia fuera de l\xednea y la carga.",
@@ -12946,6 +13011,7 @@ window.HISTORIAS = [
   "id": "cC09",
   "tipo": "caso",
   "grupo": "Formularios del cliente",
+  "roles": ["C-ADM"],
   "titulo": "C09 \xb7 EEFF de 60 MB y anexos con hoja de otro cliente: RI-nn, SHA-256 y alerta",
   "perfil": "cliente",
   "resumen": "Mario carga los estados financieros (60 MB) y un Excel de anexos que trae una hoja de otra empresa y v\xednculos externos.",
@@ -13075,6 +13141,7 @@ window.HISTORIAS = [
   "id": "cC10",
   "tipo": "caso",
   "grupo": "Formularios del cliente",
+  "roles": ["T-SOC", "T-GER", "C-ADM"],
   "titulo": "C10 \xb7 C-ARR: la socia no aprueba con un F4 vac\xedo; con todo aceptado s\xed",
   "perfil": "firma",
   "resumen": "EMPRESA DEMO tiene F1 a F3 aceptados y un F4 que lleg\xf3 vac\xedo.",
@@ -13148,8 +13215,8 @@ window.HISTORIAS = [
    {
     "cap": "cC10-02",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Entrar como el gerente",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como el gerente.",
+    "titulo": "Ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Andr\xe9s (gerente del encargo).",
     "a": [
      [
       "click",
@@ -13160,8 +13227,8 @@ window.HISTORIAS = [
    {
     "cap": "cC10-03",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado de: entrar como el gerente",
-    "texto": "Despu\xe9s de entrar como el gerente: la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
+    "titulo": "Resultado de: ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "Despu\xe9s de ahora entra Andr\xe9s (gerente del encargo): la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
     "a": [
      [
       "look",
@@ -13304,8 +13371,8 @@ window.HISTORIAS = [
    {
     "cap": "cC10-08",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Entrar como Mario (cliente)",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como Mario (cliente).",
+    "titulo": "Ahora entra Mario (administrador del cliente)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Mario (administrador del cliente).",
     "a": [
      [
       "click",
@@ -13316,8 +13383,8 @@ window.HISTORIAS = [
    {
     "cap": "cC10-09",
     "actor": "Mario (C-ADM)",
-    "titulo": "Resultado de: entrar como Mario (cliente)",
-    "texto": "Despu\xe9s de entrar como Mario (cliente): la pantalla queda como se ve. El sistema responde: \xabAhora es Mario Cliente (Administrador del cliente)\xbb.",
+    "titulo": "Resultado de: ahora entra Mario (administrador del cliente)",
+    "texto": "Despu\xe9s de ahora entra Mario (administrador del cliente): la pantalla queda como se ve. El sistema responde: \xabAhora es Mario Cliente (Administrador del cliente)\xbb.",
     "a": [
      [
       "look",
@@ -13436,8 +13503,8 @@ window.HISTORIAS = [
    {
     "cap": "cC10-13",
     "actor": "Mario (C-ADM)",
-    "titulo": "Entrar como el gerente",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como el gerente.",
+    "titulo": "Ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Andr\xe9s (gerente del encargo).",
     "a": [
      [
       "click",
@@ -13448,8 +13515,8 @@ window.HISTORIAS = [
    {
     "cap": "cC10-14",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado de: entrar como el gerente",
-    "texto": "Despu\xe9s de entrar como el gerente: la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
+    "titulo": "Resultado de: ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "Despu\xe9s de ahora entra Andr\xe9s (gerente del encargo): la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
     "a": [
      [
       "look",
@@ -13540,8 +13607,8 @@ window.HISTORIAS = [
    {
     "cap": "cC10-17",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Entrar como la socia",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como la socia.",
+    "titulo": "Ahora entra Sof\xeda (socia)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia).",
     "a": [
      [
       "click",
@@ -13552,8 +13619,8 @@ window.HISTORIAS = [
    {
     "cap": "cC10-18",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado de: entrar como la socia",
-    "texto": "Despu\xe9s de entrar como la socia: la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
+    "titulo": "Resultado de: ahora entra Sof\xeda (socia)",
+    "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
     "a": [
      [
       "look",
@@ -13636,6 +13703,7 @@ window.HISTORIAS = [
   "id": "cD03",
   "tipo": "caso",
   "grupo": "Matriz de operaciones",
+  "roles": ["T-DOC"],
   "titulo": "D03 \xb7 Validaciones V1 a V3 con la celda exacta",
   "perfil": "firma",
   "resumen": "La matriz de EMPRESA DEMO trae un monto en cero y el F2 declara 3 vinculados cuando la matriz tiene 4.",
@@ -13721,6 +13789,7 @@ window.HISTORIAS = [
   "id": "cD04",
   "tipo": "caso",
   "grupo": "Matriz de operaciones",
+  "roles": ["T-DOC"],
   "titulo": "D04 \xb7 Paquete 1125: totales de las casillas 27 a 33 y XML de ejemplo",
   "perfil": "firma",
   "resumen": "Se genera el paquete de INDUSTRIAS MUESTRA y se abre el XML ilustrativo.",
@@ -13862,6 +13931,7 @@ window.HISTORIAS = [
   "id": "cE04",
   "tipo": "caso",
   "grupo": "An\xe1lisis econ\xf3mico",
+  "roles": ["T-DOC"],
   "titulo": "E04 \xb7 F-C3 sin justificaci\xf3n o sin descarte no se guarda",
   "perfil": "firma",
   "resumen": "Diego intenta guardar el F-C3 de INDUSTRIAS MUESTRA vac\xedo y luego sin descartar los otros m\xe9todos.",
@@ -14035,6 +14105,7 @@ window.HISTORIAS = [
   "id": "cE05",
   "tipo": "caso",
   "grupo": "An\xe1lisis econ\xf3mico",
+  "roles": ["T-DOC"],
   "titulo": "E05 \xb7 El ajuste va a la casilla 86 del formato 1125",
   "perfil": "firma",
   "resumen": "EMPRESA DEMO queda fuera del rango (3,00 %).",
@@ -14108,6 +14179,7 @@ window.HISTORIAS = [
   "id": "cE06",
   "tipo": "caso",
   "grupo": "An\xe1lisis econ\xf3mico",
+  "roles": ["T-DOC"],
   "titulo": "E06 \xb7 Cambia el rango: el 3.10, el 4, el resumen y el paquete DI quedan Desactualizados",
   "perfil": "firma",
   "resumen": "SERVICIOS PRUEBA tiene el documento aprobado y el paquete generado. Diego rechaza un comparable.",
@@ -14297,6 +14369,7 @@ window.HISTORIAS = [
   "id": "cG05",
   "tipo": "caso",
   "grupo": "Documento",
+  "roles": ["T-DOC"],
   "titulo": "G05 \xb7 Panel de la secci\xf3n y borrador IA con una cifra sin fuente marcada",
   "perfil": "firma",
   "resumen": "Diego trabaja INDUSTRIAS MUESTRA: el resumen ejecutivo no se redacta sin F-C3; el 2.2 sale con una marca [[validaci\xf3n]].",
@@ -14702,6 +14775,7 @@ window.HISTORIAS = [
   "id": "cG06",
   "tipo": "caso",
   "grupo": "Documento",
+  "roles": ["T-DOC"],
   "titulo": "G06 \xb7 Verificaci\xf3n cruzada: el cotejo AL-DI encuentra otro m\xe9todo en la DI",
   "perfil": "firma",
   "resumen": "INDUSTRIAS MUESTRA tiene el documento aprobado con TU. En la matriz de la DI alguien dej\xf3 CA en la fila 2.",
@@ -14863,6 +14937,7 @@ window.HISTORIAS = [
   "id": "cG07",
   "tipo": "caso",
   "grupo": "Documento",
+  "roles": ["T-DOC", "T-SOC"],
   "titulo": "G07 \xb7 Un residuo \"F3.1\" bloquea C-EMI hasta quitarlo",
   "perfil": "firma",
   "resumen": "Todo est\xe1 aprobado menos el 2.5. Su borrador trae \"(respuesta F3.1 del cuestionario)\".",
@@ -15044,8 +15119,8 @@ window.HISTORIAS = [
    {
     "cap": "cG07-06",
     "actor": "Diego (T-DOC)",
-    "titulo": "Entrar como la socia",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como la socia.",
+    "titulo": "Ahora entra Sof\xeda (socia)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia).",
     "a": [
      [
       "click",
@@ -15056,8 +15131,8 @@ window.HISTORIAS = [
    {
     "cap": "cG07-07",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado de: entrar como la socia",
-    "texto": "Despu\xe9s de entrar como la socia: la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
+    "titulo": "Resultado de: ahora entra Sof\xeda (socia)",
+    "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
     "a": [
      [
       "look",
@@ -15124,8 +15199,8 @@ window.HISTORIAS = [
    {
     "cap": "cG07-09",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Entrar como Diego",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como Diego.",
+    "titulo": "Ahora entra Diego (documentador / analista)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Diego (documentador / analista).",
     "a": [
      [
       "click",
@@ -15136,8 +15211,8 @@ window.HISTORIAS = [
    {
     "cap": "cG07-10",
     "actor": "Diego (T-DOC)",
-    "titulo": "Resultado de: entrar como Diego",
-    "texto": "Despu\xe9s de entrar como Diego: la pantalla queda como se ve. El sistema responde: \xabAhora es Diego Documentador (Documentador / analista)\xbb.",
+    "titulo": "Resultado de: ahora entra Diego (documentador / analista)",
+    "texto": "Despu\xe9s de ahora entra Diego (documentador / analista): la pantalla queda como se ve. El sistema responde: \xabAhora es Diego Documentador (Documentador / analista)\xbb.",
     "a": [
      [
       "look",
@@ -15272,6 +15347,7 @@ window.HISTORIAS = [
   "id": "cG08",
   "tipo": "caso",
   "grupo": "Calidad y emisi\xf3n",
+  "roles": ["T-GER", "T-QA"],
   "titulo": "G08 \xb7 Solo Calidad cierra un hallazgo y con evidencia; sem\xe1foro A rojo, B amarillo, C verde",
   "perfil": "firma",
   "resumen": "INDUSTRIAS MUESTRA tiene un hallazgo B abierto (amarillo). El gerente intenta cerrarlo; luego Carla (Calidad).",
@@ -15345,8 +15421,8 @@ window.HISTORIAS = [
    {
     "cap": "cG08-02",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Entrar como Carla (Calidad)",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como Carla (Calidad).",
+    "titulo": "Ahora entra Carla (revisora de calidad)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Carla (revisora de calidad).",
     "a": [
      [
       "click",
@@ -15357,8 +15433,8 @@ window.HISTORIAS = [
    {
     "cap": "cG08-03",
     "actor": "Carla (T-QA)",
-    "titulo": "Resultado de: entrar como Carla (Calidad)",
-    "texto": "Despu\xe9s de entrar como Carla (Calidad): la pantalla queda como se ve. El sistema responde: \xabAhora es Carla Calidad (Revisora de calidad)\xbb.",
+    "titulo": "Resultado de: ahora entra Carla (revisora de calidad)",
+    "texto": "Despu\xe9s de ahora entra Carla (revisora de calidad): la pantalla queda como se ve. El sistema responde: \xabAhora es Carla Calidad (Revisora de calidad)\xbb.",
     "a": [
      [
       "look",
@@ -15641,6 +15717,7 @@ window.HISTORIAS = [
   "id": "cG09",
   "tipo": "caso",
   "grupo": "Calidad y emisi\xf3n",
+  "roles": ["T-SOC", "T-GER"],
   "titulo": "G09 \xb7 La socia aprueba C-EMI y el gerente publica una versi\xf3n inmutable",
   "perfil": "firma",
   "resumen": "TECNOLOG\xcdA SIMULADA tiene el documento en Candidato.",
@@ -15742,8 +15819,8 @@ window.HISTORIAS = [
    {
     "cap": "cG09-03",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Entrar como el gerente",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como el gerente.",
+    "titulo": "Ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Andr\xe9s (gerente del encargo).",
     "a": [
      [
       "click",
@@ -15754,8 +15831,8 @@ window.HISTORIAS = [
    {
     "cap": "cG09-04",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado de: entrar como el gerente",
-    "texto": "Despu\xe9s de entrar como el gerente: la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
+    "titulo": "Resultado de: ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "Despu\xe9s de ahora entra Andr\xe9s (gerente del encargo): la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
     "a": [
      [
       "look",
@@ -15866,6 +15943,7 @@ window.HISTORIAS = [
   "id": "cG10",
   "tipo": "caso",
   "grupo": "Calidad y emisi\xf3n",
+  "roles": ["T-QA", "T-MET"],
   "titulo": "G10 \xb7 El mismo hallazgo en 3 encargos propone cambiar la plantilla",
   "perfil": "firma",
   "resumen": "Ya hay hallazgos AL-DI en SERVICIOS PRUEBA y FARMA DEMOSTRATIVA. Carla registra uno en INDUSTRIAS MUESTRA.",
@@ -16063,8 +16141,8 @@ window.HISTORIAS = [
    {
     "cap": "cG10-07",
     "actor": "Carla (T-QA)",
-    "titulo": "Entrar como Laura (metodolog\xeda)",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como Laura (metodolog\xeda).",
+    "titulo": "Ahora entra Laura (responsable de metodolog\xeda)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Laura (responsable de metodolog\xeda).",
     "a": [
      [
       "click",
@@ -16075,8 +16153,8 @@ window.HISTORIAS = [
    {
     "cap": "cG10-08",
     "actor": "Laura (T-MET)",
-    "titulo": "Resultado de: entrar como Laura (metodolog\xeda)",
-    "texto": "Despu\xe9s de entrar como Laura (metodolog\xeda): la pantalla queda como se ve. El sistema responde: \xabAhora es Laura Metodolog\xeda (Responsable de metodolog\xeda)\xbb.",
+    "titulo": "Resultado de: ahora entra Laura (responsable de metodolog\xeda)",
+    "texto": "Despu\xe9s de ahora entra Laura (responsable de metodolog\xeda): la pantalla queda como se ve. El sistema responde: \xabAhora es Laura Metodolog\xeda (Responsable de metodolog\xeda)\xbb.",
     "a": [
      [
       "look",
@@ -16132,9 +16210,318 @@ window.HISTORIAS = [
   ]
  },
  {
+  "id": "cG11",
+  "tipo": "caso",
+  "grupo": "Calidad y emisi\xf3n",
+  "roles": ["T-QA"],
+  "titulo": "G11 \xb7 Calidad revisa, pero no aprueba la emisi\xf3n ni publica",
+  "perfil": "firma",
+  "resumen": "Carla (Calidad) abre TECNOLOG\xcdA SIMULADA, lista para la aprobaci\xf3n de la socia.",
+  "ficha": "Caso automatizado G11 \xb7 Calidad y emisi\xf3n \xb7 empieza Carla (T-QA)",
+  "esperado": "Aprobar la emisi\xf3n es de la socia y publicar es del gerente: los dos intentos de Carla se bloquean y el encargo no cambia.",
+  "verif": {
+   "ok": true,
+   "txt": "Emisi\xf3n: pendiente \xb7 publicado: no",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cG11-00",
+    "actor": "Carla (T-QA)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Carla Calidad. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cG11-00",
+    "actor": "Carla (T-QA)",
+    "titulo": "Abrir TECNOLOG\xcdA SIMULADA",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir TECNOLOG\xcdA SIMULADA.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cG11-01",
+    "actor": "Carla (T-QA)",
+    "titulo": "Resultado de: abrir TECNOLOG\xcdA SIMULADA",
+    "texto": "Despu\xe9s de abrir TECNOLOG\xcdA SIMULADA: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cG11-01",
+    "actor": "Carla (T-QA)",
+    "titulo": "Intentar aprobar la emisi\xf3n: solo la socia",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Intentar aprobar la emisi\xf3n: solo la socia.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cG11-02",
+    "actor": "Carla (T-QA)",
+    "titulo": "Resultado: solo la socia",
+    "texto": "Despu\xe9s de intentar aprobar la emisi\xf3n: solo la socia. El sistema responde: \xabSolo el socio (T-SOC) aprueba la emisi\xf3n. Usuario actual: Revisora de calidad\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cG11-02",
+    "actor": "Carla (T-QA)",
+    "titulo": "Ir a Documento",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ir a Documento.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cG11-03",
+    "actor": "Carla (T-QA)",
+    "titulo": "Resultado de: ir a Documento",
+    "texto": "Despu\xe9s de ir a Documento: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cG11-03",
+    "actor": "Carla (T-QA)",
+    "titulo": "Intentar publicar: solo el gerente",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Intentar publicar: solo el gerente.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cG11-04",
+    "actor": "Carla (T-QA)",
+    "titulo": "Resultado: solo el gerente",
+    "texto": "Despu\xe9s de intentar publicar: solo el gerente. El sistema responde: \xabSolo el gerente (T-GER) publica la versi\xf3n. Usuario actual: Revisora de calidad\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cG11-05",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Aprobar la emisi\xf3n es de la socia y publicar es del gerente: los dos intentos de Carla se bloquean y el encargo no cambia. Resultado obtenido: Emisi\xf3n: pendiente \xb7 publicado: no.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cG12",
+  "tipo": "caso",
+  "grupo": "Calidad y emisi\xf3n",
+  "roles": ["T-QA"],
+  "titulo": "G12 \xb7 Calidad cierra un hallazgo solo con evidencia de la correcci\xf3n",
+  "perfil": "firma",
+  "resumen": "SERVICIOS PRUEBA tiene un hallazgo A abierto. Carla intenta cerrarlo sin evidencia y luego con ella.",
+  "ficha": "Caso automatizado G12 \xb7 Calidad y emisi\xf3n \xb7 empieza Carla (T-QA)",
+  "esperado": "Sin evidencia no se cierra; con la evidencia y su RI-nn queda Cerrado a nombre de Carla y deja de bloquear la emisi\xf3n.",
+  "verif": {
+   "ok": true,
+   "txt": "Sin evidencia: Abierto \xb7 despu\xe9s: Cerrado por Carla Calidad",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cG12-00",
+    "actor": "Carla (T-QA)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Carla Calidad. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cG12-00",
+    "actor": "Carla (T-QA)",
+    "titulo": "Abrir SERVICIOS PRUEBA",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir SERVICIOS PRUEBA.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cG12-01",
+    "actor": "Carla (T-QA)",
+    "titulo": "Resultado de: abrir SERVICIOS PRUEBA",
+    "texto": "Despu\xe9s de abrir SERVICIOS PRUEBA: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cG12-01",
+    "actor": "Carla (T-QA)",
+    "titulo": "Pulsar Cerrar hallazgo",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Cerrar hallazgo.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cG12-02",
+    "actor": "Carla (T-QA)",
+    "titulo": "Resultado de: pulsar Cerrar hallazgo",
+    "texto": "Despu\xe9s de pulsar Cerrar hallazgo: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cG12-02",
+    "actor": "Carla (T-QA)",
+    "titulo": "Cerrar sin evidencia: bloqueado",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Cerrar sin evidencia: bloqueado.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cG12-03",
+    "actor": "Carla (T-QA)",
+    "titulo": "Resultado: bloqueado",
+    "texto": "Despu\xe9s de cerrar sin evidencia: bloqueado. El sistema responde: \xabSin evidencia de la correcci\xf3n el hallazgo no se cierra\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cG12-03",
+    "actor": "Carla (T-QA)",
+    "titulo": "Escribir la evidencia de la correcci\xf3n",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir la evidencia de la correcci\xf3n.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cG12-04",
+    "actor": "Carla (T-QA)",
+    "titulo": "Resultado de: escribir la evidencia de la correcci\xf3n",
+    "texto": "Despu\xe9s de escribir la evidencia de la correcci\xf3n: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cG12-04",
+    "actor": "Carla (T-QA)",
+    "titulo": "Elegir la evidencia RI-02 y cerrar",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Elegir la evidencia RI-02 y cerrar.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cG12-05",
+    "actor": "Carla (T-QA)",
+    "titulo": "Resultado de: elegir la evidencia RI-02 y cerrar",
+    "texto": "Despu\xe9s de elegir la evidencia RI-02 y cerrar: la pantalla queda como se ve. El sistema responde: \xabHallazgo cerrado; sem\xe1foro: verde\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cG12-06",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Sin evidencia no se cierra; con la evidencia y su RI-nn queda Cerrado a nombre de Carla y deja de bloquear la emisi\xf3n. Resultado obtenido: Sin evidencia: Abierto \xb7 despu\xe9s: Cerrado por Carla Calidad.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
   "id": "cH03",
   "tipo": "caso",
   "grupo": "Roles y portal",
+  "roles": ["C-ADM"],
   "titulo": "H03 \xb7 Primer ingreso: invitaci\xf3n de 72 h, MFA y autorizaci\xf3n de datos",
   "perfil": "cliente",
   "resumen": "Elena (COMERCIAL EJEMPLO) fue invitada el 14/07 y entra por primera vez.",
@@ -16292,6 +16679,7 @@ window.HISTORIAS = [
   "id": "cH04",
   "tipo": "caso",
   "grupo": "Roles y portal",
+  "roles": ["C-ADM", "T-GER"],
   "titulo": "H04 \xb7 La invitaci\xf3n vence a las 72 horas",
   "perfil": "cliente",
   "resumen": "Elena no entr\xf3 a tiempo: el reloj va en el 20/07.",
@@ -16325,8 +16713,8 @@ window.HISTORIAS = [
    {
     "cap": "cH04-01",
     "actor": "Elena (C-ADM)",
-    "titulo": "Entrar como el gerente (firma)",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como el gerente (firma).",
+    "titulo": "Ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Andr\xe9s (gerente del encargo).",
     "a": [
      [
       "click",
@@ -16337,8 +16725,8 @@ window.HISTORIAS = [
    {
     "cap": "cH04-02",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado de: entrar como el gerente (firma)",
-    "texto": "Despu\xe9s de entrar como el gerente (firma): la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
+    "titulo": "Resultado de: ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "Despu\xe9s de ahora entra Andr\xe9s (gerente del encargo): la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
     "a": [
      [
       "look",
@@ -16421,6 +16809,7 @@ window.HISTORIAS = [
   "id": "cH05",
   "tipo": "caso",
   "grupo": "Roles y portal",
+  "roles": ["C-ADM"],
   "titulo": "H05 \xb7 La administradora invita a su equipo por secciones; un externo sin fecha se rechaza",
   "perfil": "cliente",
   "resumen": "Mario invita a un asesor externo para el F2.",
@@ -16586,6 +16975,7 @@ window.HISTORIAS = [
   "id": "cH06",
   "tipo": "caso",
   "grupo": "Roles y portal",
+  "roles": ["C-COL"],
   "titulo": "H06 \xb7 La colaboradora solo ve sus secciones y no abre archivos de otro cliente",
   "perfil": "cliente",
   "resumen": "Paula tiene asignados F2 y F3. Pega la URL de un archivo de COMERCIAL EJEMPLO.",
@@ -16704,9 +17094,475 @@ window.HISTORIAS = [
   ]
  },
  {
+  "id": "cH13",
+  "tipo": "caso",
+  "grupo": "Roles y portal",
+  "roles": ["C-COL"],
+  "titulo": "H13 \xb7 La colaboradora llena y env\xeda el formulario que le asignaron",
+  "perfil": "cliente",
+  "resumen": "Paula tiene asignados F2 y F3 de EMPRESA DEMO. Llena el F3 (estados financieros) y lo env\xeda.",
+  "ficha": "Caso automatizado H13 \xb7 Roles y portal \xb7 empieza Paula (C-COL)",
+  "esperado": "El F3 queda Enviado con la declaraci\xf3n de veracidad a nombre de Paula; F1 y F4 siguen siendo de Mario.",
+  "verif": {
+   "ok": true,
+   "txt": "F3: Enviado \xb7 firmado por Paula Colaboradora",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cH13-00",
+    "actor": "Paula (C-COL)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Paula Colaboradora. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cH13-01",
+    "actor": "Paula (C-COL)",
+    "titulo": "Portal de Paula: F2 y F3 son suyos; F1 y F4 los llena otra persona",
+    "texto": "Se mira lo marcado: portal de Paula: F2 y F3 son suyos; F1 y F4 los llena otra persona.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cH13-01",
+    "actor": "Paula (C-COL)",
+    "titulo": "Abrir el F3",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el F3.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cH13-02",
+    "actor": "Paula (C-COL)",
+    "titulo": "Resultado de: abrir el F3",
+    "texto": "Despu\xe9s de abrir el F3: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cH13-02",
+    "actor": "Paula (C-COL)",
+    "titulo": "Escribir los costos y gastos operacionales",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir los costos y gastos operacionales.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cH13-03",
+    "actor": "Paula (C-COL)",
+    "titulo": "Resultado de: escribir los costos y gastos operacionales",
+    "texto": "Despu\xe9s de escribir los costos y gastos operacionales: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cH13-03",
+    "actor": "Paula (C-COL)",
+    "titulo": "Escribir los egresos con vinculados",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir los egresos con vinculados.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cH13-04",
+    "actor": "Paula (C-COL)",
+    "titulo": "Resultado de: escribir los egresos con vinculados",
+    "texto": "Despu\xe9s de escribir los egresos con vinculados: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cH13-04",
+    "actor": "Paula (C-COL)",
+    "titulo": "Adjuntar los estados financieros firmados (simulado)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Adjuntar los estados financieros firmados (simulado).",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cH13-05",
+    "actor": "Paula (C-COL)",
+    "titulo": "Resultado de: adjuntar los estados financieros firmados (simulado)",
+    "texto": "Despu\xe9s de adjuntar los estados financieros firmados (simulado): la pantalla queda como se ve. El sistema responde: \xabArchivo cargado (simulado): eeff-2025-firmados.pdf \xb7 RI-03 v1 \xb7 SHA-256 95db07cb\u2026 \xb7 60 MB subidos por partes \xb7 antimalware OK\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cH13-05",
+    "actor": "Paula (C-COL)",
+    "titulo": "Pulsar Enviar a la firma",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Enviar a la firma.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cH13-06",
+    "actor": "Paula (C-COL)",
+    "titulo": "Resultado de: pulsar Enviar a la firma",
+    "texto": "Despu\xe9s de pulsar Enviar a la firma: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cH13-06",
+    "actor": "Paula (C-COL)",
+    "titulo": "Marcar la declaraci\xf3n de veracidad y confirmar",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Marcar la declaraci\xf3n de veracidad y confirmar.",
+    "a": [
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cH13-07",
+    "actor": "Paula (C-COL)",
+    "titulo": "Resultado de: marcar la declaraci\xf3n de veracidad y confirmar",
+    "texto": "Despu\xe9s de marcar la declaraci\xf3n de veracidad y confirmar: la pantalla queda como se ve. El sistema responde: \xabF3 enviado. La firma fue notificada (simulado)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cH13-08",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: El F3 queda Enviado con la declaraci\xf3n de veracidad a nombre de Paula; F1 y F4 siguen siendo de Mario. Resultado obtenido: F3: Enviado \xb7 firmado por Paula Colaboradora.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cH14",
+  "tipo": "caso",
+  "grupo": "Roles y portal",
+  "roles": ["C-COL"],
+  "titulo": "H14 \xb7 La colaboradora responde la observaci\xf3n de su formulario",
+  "perfil": "cliente",
+  "resumen": "La firma devolvi\xf3 el F2 con una observaci\xf3n en Contratos. El F2 es de Paula: ella responde y lo reenv\xeda.",
+  "ficha": "Caso automatizado H14 \xb7 Roles y portal \xb7 empieza Paula (C-COL)",
+  "esperado": "La observaci\xf3n pasa a Respondida con la respuesta de Paula y el F2 vuelve a Enviado; Mario no tuvo que intervenir.",
+  "verif": {
+   "ok": true,
+   "txt": "F2: Enviado \xb7 observaci\xf3n Respondida \xb7 respondi\xf3 Paula Colaboradora",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cH14-00",
+    "actor": "Paula (C-COL)",
+    "titulo": "As\xed arranca",
+    "texto": "La firma devolvi\xf3 el F2 de EMPRESA DEMO con la observaci\xf3n \"Adjunte la versi\xf3n firmada por las dos partes\" en el campo Contratos. Entra Paula (colaboradora), que tiene asignado el F2. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cH14-00",
+    "actor": "Paula (C-COL)",
+    "titulo": "Abrir el F2 devuelto",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el F2 devuelto.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cH14-01",
+    "actor": "Paula (C-COL)",
+    "titulo": "Resultado de: abrir el F2 devuelto",
+    "texto": "Despu\xe9s de abrir el F2 devuelto: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cH14-01",
+    "actor": "Paula (C-COL)",
+    "titulo": "Pulsar Responder en la observaci\xf3n",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Responder en la observaci\xf3n.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cH14-02",
+    "actor": "Paula (C-COL)",
+    "titulo": "Resultado de: pulsar Responder en la observaci\xf3n",
+    "texto": "Despu\xe9s de pulsar Responder en la observaci\xf3n: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cH14-02",
+    "actor": "Paula (C-COL)",
+    "titulo": "Escribir la respuesta y guardar",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir la respuesta y guardar.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cH14-03",
+    "actor": "Paula (C-COL)",
+    "titulo": "Resultado de: escribir la respuesta y guardar",
+    "texto": "Despu\xe9s de escribir la respuesta y guardar: la pantalla queda como se ve. El sistema responde: \xabRespuesta guardada: env\xede de nuevo el formulario\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cH14-03",
+    "actor": "Paula (C-COL)",
+    "titulo": "Pulsar Enviar a la firma",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Enviar a la firma.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cH14-04",
+    "actor": "Paula (C-COL)",
+    "titulo": "Resultado de: pulsar Enviar a la firma",
+    "texto": "Despu\xe9s de pulsar Enviar a la firma: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cH14-04",
+    "actor": "Paula (C-COL)",
+    "titulo": "Marcar la declaraci\xf3n de veracidad y confirmar",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Marcar la declaraci\xf3n de veracidad y confirmar.",
+    "a": [
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cH14-05",
+    "actor": "Paula (C-COL)",
+    "titulo": "Resultado de: marcar la declaraci\xf3n de veracidad y confirmar",
+    "texto": "Despu\xe9s de marcar la declaraci\xf3n de veracidad y confirmar: la pantalla queda como se ve. El sistema responde: \xabF2 enviado. La firma fue notificada (simulado)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cH14-06",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: La observaci\xf3n pasa a Respondida con la respuesta de Paula y el F2 vuelve a Enviado; Mario no tuvo que intervenir. Resultado obtenido: F2: Enviado \xb7 observaci\xf3n Respondida \xb7 respondi\xf3 Paula Colaboradora.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cH15",
+  "tipo": "caso",
+  "grupo": "Roles y portal",
+  "roles": ["C-COL"],
+  "titulo": "H15 \xb7 La colaboradora no env\xeda lo que no le toca ni administra el equipo",
+  "perfil": "cliente",
+  "resumen": "Paula abre su F2 y alguien fuerza desde su sesi\xf3n el env\xedo del F1, que es de Mario.",
+  "ficha": "Caso automatizado H15 \xb7 Roles y portal \xb7 empieza Paula (C-COL)",
+  "esperado": "La petici\xf3n se rechaza y queda en la bit\xe1cora; el F1 no cambia; Paula no ve Mi equipo (solo el administrador invita).",
+  "verif": {
+   "ok": true,
+   "txt": "F1: En diligenciamiento \xb7 Intento bloqueado: Paula Colaboradora quiso enviar el F1, asignado a otro usuario de su empresa",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cH15-00",
+    "actor": "Paula (C-COL)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Paula Colaboradora. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cH15-01",
+    "actor": "Paula (C-COL)",
+    "titulo": "Portal: el F1 est\xe1 bloqueado, lo llena Mario",
+    "texto": "Se mira lo marcado: portal: el F1 est\xe1 bloqueado, lo llena Mario.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cH15-01",
+    "actor": "Paula (C-COL)",
+    "titulo": "Abrir su F2",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir su F2.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cH15-02",
+    "actor": "Paula (C-COL)",
+    "titulo": "Resultado de: abrir su F2",
+    "texto": "Despu\xe9s de abrir su F2: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cH15-02",
+    "actor": "Paula (C-COL)",
+    "titulo": "[Prueba t\xe9cnica] Forzar el env\xedo del F1 con la sesi\xf3n de Paula: rechazado",
+    "texto": "Petici\xf3n directa al sistema (prueba t\xe9cnica), sin un bot\xf3n de la pantalla. [Prueba t\xe9cnica] Forzar el env\xedo del F1 con la sesi\xf3n de Paula: rechazado.",
+    "a": []
+   },
+   {
+    "cap": "cH15-03",
+    "actor": "Paula (C-COL)",
+    "titulo": "Resultado: rechazado",
+    "texto": "Despu\xe9s de [Prueba t\xe9cnica] Forzar el env\xedo del F1 con la sesi\xf3n de Paula: rechazado. El sistema responde: \xabEl F1 est\xe1 asignado a otro usuario de su empresa: solo esa persona lo env\xeda\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cH15-04",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: La petici\xf3n se rechaza y queda en la bit\xe1cora; el F1 no cambia; Paula no ve Mi equipo (solo el administrador invita). Resultado obtenido: F1: En diligenciamiento \xb7 Intento bloqueado: Paula Colaboradora quiso enviar el F1, asignado a otro usuario de su empresa.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
   "id": "cH07",
   "tipo": "caso",
   "grupo": "Roles y portal",
+  "roles": ["C-ADM"],
   "titulo": "H07 \xb7 Entregables: enlace de 15 minutos y descarga en la bit\xe1cora",
   "perfil": "cliente",
   "resumen": "TECNOLOG\xcdA SIMULADA ya tiene la versi\xf3n 1 publicada. Tatiana descarga el informe.",
@@ -16936,6 +17792,7 @@ window.HISTORIAS = [
   "id": "cH08",
   "tipo": "caso",
   "grupo": "Roles y portal",
+  "roles": ["C-ADM"],
   "titulo": "H08 \xb7 El cliente ve el estado por obligaci\xf3n y carga los acuses",
   "perfil": "cliente",
   "resumen": "Con la emisi\xf3n aprobada, Tatiana carga los n\xfameros de acuse que le dio la DIAN.",
@@ -17137,6 +17994,7 @@ window.HISTORIAS = [
   "id": "cH09",
   "tipo": "caso",
   "grupo": "Roles y portal",
+  "roles": ["T-SOC"],
   "titulo": "H09 \xb7 Cartera de la socia: etapas, vencimientos y rojo por holgura negativa",
   "perfil": "firma",
   "resumen": "La socia mira la cartera y adelanta el reloj 40 d\xedas.",
@@ -17262,6 +18120,7 @@ window.HISTORIAS = [
   "id": "cH10",
   "tipo": "caso",
   "grupo": "Roles y portal",
+  "roles": ["T-GER"],
   "titulo": "H10 \xb7 Exposici\xf3n por presentar la DI 12 d\xedas h\xe1biles tarde",
   "perfil": "firma",
   "resumen": "El gerente calcula la sanci\xf3n B1 de COMERCIAL EJEMPLO contando d\xedas h\xe1biles.",
@@ -17371,6 +18230,7 @@ window.HISTORIAS = [
   "id": "cNV-A01",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-SOC", "C-ADM"],
   "titulo": "NV-A01 \xb7 El cliente no paga: la socia suspende el encargo",
   "perfil": "firma",
   "resumen": "EMPRESA DEMO tiene la factura vencida a 60 d\xedas. La socia suspende el encargo sin perder lo hecho.",
@@ -17624,8 +18484,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-A01-09",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Entrar como Mario (cliente)",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como Mario (cliente).",
+    "titulo": "Ahora entra Mario (administrador del cliente)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Mario (administrador del cliente).",
     "a": [
      [
       "click",
@@ -17636,8 +18496,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-A01-10",
     "actor": "Mario (C-ADM)",
-    "titulo": "Resultado de: entrar como Mario (cliente)",
-    "texto": "Despu\xe9s de entrar como Mario (cliente): la pantalla queda como se ve. El sistema responde: \xabAhora es Mario Cliente (Administrador del cliente)\xbb.",
+    "titulo": "Resultado de: ahora entra Mario (administrador del cliente)",
+    "texto": "Despu\xe9s de ahora entra Mario (administrador del cliente): la pantalla queda como se ve. El sistema responde: \xabAhora es Mario Cliente (Administrador del cliente)\xbb.",
     "a": [
      [
       "look",
@@ -17680,6 +18540,7 @@ window.HISTORIAS = [
   "id": "cNV-A02",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-SOC"],
   "titulo": "NV-A02 \xb7 El cliente paga y el encargo se reanuda sin r\xe1faga",
   "perfil": "firma",
   "resumen": "Tras NV-A01 pasan 130 d\xedas con el encargo suspendido. El cliente paga y la socia reanuda.",
@@ -17805,6 +18666,7 @@ window.HISTORIAS = [
   "id": "cNV-A03",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-SOC", "C-ADM"],
   "titulo": "NV-A03 \xb7 El cliente cancela la orden a mitad del trabajo",
   "perfil": "firma",
   "resumen": "EMPRESA DEMO cancela el encargo con el trabajo en curso.",
@@ -17946,8 +18808,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-A03-05",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Entrar como Mario (cliente)",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como Mario (cliente).",
+    "titulo": "Ahora entra Mario (administrador del cliente)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Mario (administrador del cliente).",
     "a": [
      [
       "click",
@@ -17958,8 +18820,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-A03-06",
     "actor": "Mario (C-ADM)",
-    "titulo": "Resultado de: entrar como Mario (cliente)",
-    "texto": "Despu\xe9s de entrar como Mario (cliente): la pantalla queda como se ve. El sistema responde: \xabAhora es Mario Cliente (Administrador del cliente)\xbb.",
+    "titulo": "Resultado de: ahora entra Mario (administrador del cliente)",
+    "texto": "Despu\xe9s de ahora entra Mario (administrador del cliente): la pantalla queda como se ve. El sistema responde: \xabAhora es Mario Cliente (Administrador del cliente)\xbb.",
     "a": [
      [
       "look",
@@ -18002,6 +18864,7 @@ window.HISTORIAS = [
   "id": "cNV-A04",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-SOC"],
   "titulo": "NV-A04 \xb7 Se cancel\xf3 el encargo equivocado: deshacer dentro de 30 d\xedas",
   "perfil": "firma",
   "resumen": "Tras NV-A03 la socia nota que cancel\xf3 el encargo equivocado y lo deshace. Luego se prueba el l\xedmite de 30 d\xedas.",
@@ -18215,6 +19078,7 @@ window.HISTORIAS = [
   "id": "cNV-A05",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-GER", "T-SOC"],
   "titulo": "NV-A05 \xb7 Se cancela una sola obligaci\xf3n: el IM lo presenta la matriz",
   "perfil": "firma",
   "resumen": "El cliente informa que el informe maestro lo presenta la casa matriz. El gerente lo marca No aplica con soporte, la socia aprueba y luego se revierte.",
@@ -18340,8 +19204,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-A05-04",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Entrar como la socia",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como la socia.",
+    "titulo": "Ahora entra Sof\xeda (socia)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia).",
     "a": [
      [
       "click",
@@ -18352,8 +19216,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-A05-05",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado de: entrar como la socia",
-    "texto": "Despu\xe9s de entrar como la socia: la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
+    "titulo": "Resultado de: ahora entra Sof\xeda (socia)",
+    "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
     "a": [
      [
       "look",
@@ -18464,6 +19328,7 @@ window.HISTORIAS = [
   "id": "cNV-A06",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-SOC"],
   "titulo": "NV-A06 \xb7 El cliente se va a otra firma: cerrar y entregar el expediente",
   "perfil": "firma",
   "resumen": "Un cliente con todo presentado cambia de firma. La socia cierra el encargo, genera el paquete y fija el fin del acceso al portal.",
@@ -18620,6 +19485,7 @@ window.HISTORIAS = [
   "id": "cNV-B02",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-SOC"],
   "titulo": "NV-B02 \xb7 La socia aprob\xf3 C-ARR por error y la revierte",
   "perfil": "firma",
   "resumen": "COMERCIAL AN\xc1LISIS tiene C-ARR aprobada y est\xe1 en An\xe1lisis. La socia nota que aprob\xf3 el encargo equivocado y revierte la compuerta.",
@@ -18769,6 +19635,7 @@ window.HISTORIAS = [
   "id": "cNV-B08",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-GER", "C-ADM"],
   "titulo": "NV-B08 \xb7 Devolver una tarjeta a la etapa anterior exige motivo",
   "perfil": "firma",
   "resumen": "El borrador de una tarea de COMERCIAL AN\xc1LISIS se hizo con el rango viejo. El gerente la devuelve una columna.",
@@ -18894,8 +19761,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-B08-04",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Entrar como Mario (cliente)",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como Mario (cliente).",
+    "titulo": "Ahora entra Mario (administrador del cliente)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Mario (administrador del cliente).",
     "a": [
      [
       "click",
@@ -18906,8 +19773,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-B08-05",
     "actor": "Mario (C-ADM)",
-    "titulo": "Resultado de: entrar como Mario (cliente)",
-    "texto": "Despu\xe9s de entrar como Mario (cliente): la pantalla queda como se ve. El sistema responde: \xabAhora es Mario Cliente (Administrador del cliente)\xbb.",
+    "titulo": "Resultado de: ahora entra Mario (administrador del cliente)",
+    "texto": "Despu\xe9s de ahora entra Mario (administrador del cliente): la pantalla queda como se ve. El sistema responde: \xabAhora es Mario Cliente (Administrador del cliente)\xbb.",
     "a": [
      [
       "look",
@@ -18961,6 +19828,7 @@ window.HISTORIAS = [
   "id": "cNV-B07",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-DOC"],
   "titulo": "NV-B07 \xb7 Se rechaza un comparable por error y se restaura con motivo",
   "perfil": "firma",
   "resumen": "Diego rechaza \"Comparable Diez Inc.\" y luego ve que el motivo era equivocado.",
@@ -19190,6 +20058,7 @@ window.HISTORIAS = [
   "id": "cNV-B04",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-GER", "T-SOC", "C-ADM"],
   "titulo": "NV-B04 \xb7 La versi\xf3n publicada tiene un error: nace la versi\xf3n 2",
   "perfil": "firma",
   "resumen": "Tras publicar la versi\xf3n 1 de TECNOLOG\xcdA SIMULADA, el cliente detecta un error de digitaci\xf3n.",
@@ -19343,8 +20212,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-B04-05",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Entrar como la socia",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como la socia.",
+    "titulo": "Ahora entra Sof\xeda (socia)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia).",
     "a": [
      [
       "click",
@@ -19355,8 +20224,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-B04-06",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado de: entrar como la socia",
-    "texto": "Despu\xe9s de entrar como la socia: la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
+    "titulo": "Resultado de: ahora entra Sof\xeda (socia)",
+    "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
     "a": [
      [
       "look",
@@ -19423,8 +20292,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-B04-08",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Entrar como el gerente",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como el gerente.",
+    "titulo": "Ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Andr\xe9s (gerente del encargo).",
     "a": [
      [
       "click",
@@ -19435,8 +20304,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-B04-09",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado de: entrar como el gerente",
-    "texto": "Despu\xe9s de entrar como el gerente: la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
+    "titulo": "Resultado de: ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "Despu\xe9s de ahora entra Andr\xe9s (gerente del encargo): la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
     "a": [
      [
       "look",
@@ -19503,8 +20372,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-B04-11",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Entrar como Tatiana (cliente)",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como Tatiana (cliente).",
+    "titulo": "Ahora entra Tatiana (administradora del cliente)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Tatiana (administradora del cliente).",
     "a": [
      [
       "click",
@@ -19515,8 +20384,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-B04-12",
     "actor": "Tatiana (C-ADM)",
-    "titulo": "Resultado de: entrar como Tatiana (cliente)",
-    "texto": "Despu\xe9s de entrar como Tatiana (cliente): la pantalla queda como se ve. El sistema responde: \xabAhora es Tatiana Cliente (Administradora del cliente)\xbb.",
+    "titulo": "Resultado de: ahora entra Tatiana (administradora del cliente)",
+    "texto": "Despu\xe9s de ahora entra Tatiana (administradora del cliente): la pantalla queda como se ve. El sistema responde: \xabAhora es Tatiana Cliente (Administradora del cliente)\xbb.",
     "a": [
      [
       "look",
@@ -19571,6 +20440,7 @@ window.HISTORIAS = [
   "id": "cNV-B01",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-GER"],
   "titulo": "NV-B01 \xb7 El cliente necesita corregir un formulario ya aceptado",
   "perfil": "firma",
   "resumen": "En INDUSTRIAS MUESTRA el contrato del pr\xe9stamo cambi\xf3 despu\xe9s de aceptado el F2. El gerente lo reabre a pedido del cliente.",
@@ -19708,6 +20578,7 @@ window.HISTORIAS = [
   "id": "cNV-B03",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-QA", "T-GER"],
   "titulo": "NV-B03 \xb7 Aparece un hallazgo A despu\xe9s de aprobada la emisi\xf3n",
   "perfil": "firma",
   "resumen": "La socia aprob\xf3 C-EMI de TECNOLOG\xcdA SIMULADA; antes de publicar, Calidad encuentra un error de c\xe1lculo.",
@@ -19877,8 +20748,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-B03-06",
     "actor": "Carla (T-QA)",
-    "titulo": "Entrar como el gerente",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como el gerente.",
+    "titulo": "Ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Andr\xe9s (gerente del encargo).",
     "a": [
      [
       "click",
@@ -19889,8 +20760,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-B03-07",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado de: entrar como el gerente",
-    "texto": "Despu\xe9s de entrar como el gerente: la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
+    "titulo": "Resultado de: ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "Despu\xe9s de ahora entra Andr\xe9s (gerente del encargo): la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
     "a": [
      [
       "look",
@@ -19973,6 +20844,7 @@ window.HISTORIAS = [
   "id": "cNV-B05",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-SOC"],
   "titulo": "NV-B05 \xb7 Ya presentada, se descubre un error en la declaraci\xf3n informativa",
   "perfil": "firma",
   "resumen": "En un encargo presentado se omiti\xf3 una operaci\xf3n. La socia corrige la DI.",
@@ -20130,6 +21002,7 @@ window.HISTORIAS = [
   "id": "cNV-B06",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-SOC"],
   "titulo": "NV-B06 \xb7 Corregir el informe local presentado: cu\xe1nto cuesta y cu\xe1ndo ya no se puede",
   "perfil": "firma",
   "resumen": "Hay que cambiar el m\xe9todo de una operaci\xf3n del IL presentado.",
@@ -20267,6 +21140,7 @@ window.HISTORIAS = [
   "id": "cNV-C01",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-DOC"],
   "titulo": "NV-C01 \xb7 Matriz con las columnas en otro orden y sin Tax ID",
   "perfil": "firma",
   "resumen": "El cliente cambi\xf3 el orden de las columnas y borr\xf3 la de Tax ID (KDM-01).",
@@ -20376,6 +21250,7 @@ window.HISTORIAS = [
   "id": "cNV-C02",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-DOC"],
   "titulo": "NV-C02 \xb7 N\xfameros con formato de otro pa\xeds",
   "perfil": "firma",
   "resumen": "La matriz viene con separadores de EE. UU. (KDM-02).",
@@ -20585,6 +21460,7 @@ window.HISTORIAS = [
   "id": "cNV-C03",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-GER"],
   "titulo": "NV-C03 \xb7 Archivo vac\xedo, protegido o con virus",
   "perfil": "firma",
   "resumen": "Se cargan KDM-03 (protegido), KDM-04 (EICAR) y KDM-05 (0 bytes).",
@@ -20862,6 +21738,7 @@ window.HISTORIAS = [
   "id": "cNV-C04",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-GER"],
   "titulo": "NV-C04 \xb7 El mismo archivo dos veces y una versi\xf3n nueva",
   "perfil": "firma",
   "resumen": "El gerente sube los EEFF que mand\xf3 el cliente, los vuelve a subir por error (KDM-06) y luego llega una versi\xf3n corregida (KDM-06b).",
@@ -21139,6 +22016,7 @@ window.HISTORIAS = [
   "id": "cNV-C05",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-GER"],
   "titulo": "NV-C05 \xb7 EEFF de otro a\xf1o",
   "perfil": "firma",
   "resumen": "Llegan los EEFF de 2024 para el AG 2025 (KDM-07).",
@@ -21300,6 +22178,7 @@ window.HISTORIAS = [
   "id": "cNV-C06",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-DOC"],
   "titulo": "NV-C06 \xb7 Montos en otra moneda",
   "perfil": "firma",
   "resumen": "La matriz viene en USD marcada como COP (KDM-08).",
@@ -21433,6 +22312,7 @@ window.HISTORIAS = [
   "id": "cNV-C07",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-DOC"],
   "titulo": "NV-C07 \xb7 La matriz no cuadra con los EEFF",
   "perfil": "firma",
   "resumen": "Las operaciones con vinculados superan en 12 % los ingresos de los EEFF (KDM-10).",
@@ -21594,6 +22474,7 @@ window.HISTORIAS = [
   "id": "cNV-C08",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-GER"],
   "titulo": "NV-C08 \xb7 Vinculado duplicado y DV errado",
   "perfil": "firma",
   "resumen": "Llegan dos vinculados con el mismo Tax ID y un NIT con DV errado (KDM-09).",
@@ -21727,6 +22608,7 @@ window.HISTORIAS = [
   "id": "cNV-C09",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-DOC"],
   "titulo": "NV-C09 \xb7 Operaci\xf3n fuera del a\xf1o y monto negativo",
   "perfil": "firma",
   "resumen": "La matriz trae una operaci\xf3n de 2026 y un monto negativo (KDM-11).",
@@ -21884,6 +22766,7 @@ window.HISTORIAS = [
   "id": "cNV-C10",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-GER"],
   "titulo": "NV-C10 \xb7 Plantilla vieja",
   "perfil": "firma",
   "resumen": "El cliente mand\xf3 la matriz en la plantilla F2 de la versi\xf3n anterior (KDM-14) y el gerente la carga.",
@@ -21993,6 +22876,7 @@ window.HISTORIAS = [
   "id": "cNV-C11",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-GER"],
   "titulo": "NV-C11 \xb7 Un insumo cargado en la entidad equivocada del grupo",
   "perfil": "firma",
   "resumen": "Un archivo de EMPRESA DEMO era de otra entidad del grupo.",
@@ -22158,6 +23042,7 @@ window.HISTORIAS = [
   "id": "cNV-D01",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-SOC", "C-ADM"],
   "titulo": "NV-D01 \xb7 Doble clic en Enviar y en Aprobar",
   "perfil": "firma",
   "resumen": "Con la red lenta llega dos veces el clic de Enviar del F3 y dos veces el de Aprobar C-ARR.",
@@ -22179,8 +23064,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-D01-00",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Entrar como Mario (cliente)",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como Mario (cliente).",
+    "titulo": "Ahora entra Mario (administrador del cliente)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Mario (administrador del cliente).",
     "a": [
      [
       "click",
@@ -22191,8 +23076,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-D01-01",
     "actor": "Mario (C-ADM)",
-    "titulo": "Resultado de: entrar como Mario (cliente)",
-    "texto": "Despu\xe9s de entrar como Mario (cliente): la pantalla queda como se ve. El sistema responde: \xabAhora es Mario Cliente (Administrador del cliente)\xbb.",
+    "titulo": "Resultado de: ahora entra Mario (administrador del cliente)",
+    "texto": "Despu\xe9s de ahora entra Mario (administrador del cliente): la pantalla queda como se ve. El sistema responde: \xabAhora es Mario Cliente (Administrador del cliente)\xbb.",
     "a": [
      [
       "look",
@@ -22307,8 +23192,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-D01-05",
     "actor": "Mario (C-ADM)",
-    "titulo": "Entrar como la socia",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como la socia.",
+    "titulo": "Ahora entra Sof\xeda (socia)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia).",
     "a": [
      [
       "click",
@@ -22319,8 +23204,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-D01-06",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado de: entrar como la socia",
-    "texto": "Despu\xe9s de entrar como la socia: la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
+    "titulo": "Resultado de: ahora entra Sof\xeda (socia)",
+    "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
     "a": [
      [
       "look",
@@ -22427,6 +23312,7 @@ window.HISTORIAS = [
   "id": "cNV-D02",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-DOC"],
   "titulo": "NV-D02 \xb7 Dos personas editan la misma secci\xf3n a la vez",
   "perfil": "firma",
   "resumen": "Diego abre una secci\xf3n del documento; mientras la edita, Andr\xe9s guarda la suya.",
@@ -22603,6 +23489,7 @@ window.HISTORIAS = [
   "id": "cNV-D03",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-SOC"],
   "titulo": "NV-D03 \xb7 El documentador se va con tareas abiertas",
   "perfil": "firma",
   "resumen": "Diego se retira de la firma con tareas y encargos a su cargo.",
@@ -22744,6 +23631,7 @@ window.HISTORIAS = [
   "id": "cNV-D04",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-GER"],
   "titulo": "NV-D04 \xb7 Cambia la administradora del cliente",
   "perfil": "firma",
   "resumen": "Mario (C-ADM de EMPRESA DEMO) renuncia; Paula toma el rol.",
@@ -22857,6 +23745,7 @@ window.HISTORIAS = [
   "id": "cNV-D05",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["C-ADM", "T-GER"],
   "titulo": "NV-D05 \xb7 Saltarse el orden de los pasos",
   "perfil": "cliente",
   "resumen": "Mario carga el acuse de la DI antes de que la firma emita; el gerente intenta presentar sin C-EMI.",
@@ -22949,8 +23838,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-D05-03",
     "actor": "Mario (C-ADM)",
-    "titulo": "Entrar como el gerente",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como el gerente.",
+    "titulo": "Ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Andr\xe9s (gerente del encargo).",
     "a": [
      [
       "click",
@@ -22961,8 +23850,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-D05-04",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado de: entrar como el gerente",
-    "texto": "Despu\xe9s de entrar como el gerente: la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
+    "titulo": "Resultado de: ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "Despu\xe9s de ahora entra Andr\xe9s (gerente del encargo): la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
     "a": [
      [
       "look",
@@ -23045,6 +23934,7 @@ window.HISTORIAS = [
   "id": "cNV-D06",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-DOC"],
   "titulo": "NV-D06 \xb7 Aprobar el propio trabajo",
   "perfil": "firma",
   "resumen": "Diego tambi\xe9n tiene rol de Calidad e intenta cerrar un hallazgo sobre su propio encargo.",
@@ -23134,6 +24024,7 @@ window.HISTORIAS = [
   "id": "cNV-D07",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["C-ADM"],
   "titulo": "NV-D07 \xb7 La sesi\xf3n vence mientras se diligencia",
   "perfil": "cliente",
   "resumen": "Mario escribe parte del F3 y se va 40 minutos; la sesi\xf3n vence.",
@@ -23250,8 +24141,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-D07-04",
     "actor": "Mario (C-ADM)",
-    "titulo": "Volver a entrar como Mario",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Volver a entrar como Mario.",
+    "titulo": "Ahora entra Mario (administrador del cliente)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Mario (administrador del cliente).",
     "a": [
      [
       "click",
@@ -23262,8 +24153,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-D07-05",
     "actor": "Mario (C-ADM)",
-    "titulo": "Resultado de: volver a entrar como Mario",
-    "texto": "Despu\xe9s de volver a entrar como Mario: la pantalla queda como se ve. El sistema responde: \xabAhora es Mario Cliente (Administrador del cliente)\xbb.",
+    "titulo": "Resultado de: ahora entra Mario (administrador del cliente)",
+    "texto": "Despu\xe9s de ahora entra Mario (administrador del cliente): la pantalla queda como se ve. El sistema responde: \xabAhora es Mario Cliente (Administrador del cliente)\xbb.",
     "a": [
      [
       "look",
@@ -23322,6 +24213,7 @@ window.HISTORIAS = [
   "id": "cNV-D08",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-GER", "C-ADM"],
   "titulo": "NV-D08 \xb7 Responder la observaci\xf3n sin corregir el dato",
   "perfil": "firma",
   "resumen": "El gerente observa el campo Contratos del F2; Mario responde \"ya est\xe1\" sin cambiar nada.",
@@ -23471,8 +24363,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-D08-05",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Entrar como Mario (cliente)",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como Mario (cliente).",
+    "titulo": "Ahora entra Mario (administrador del cliente)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Mario (administrador del cliente).",
     "a": [
      [
       "click",
@@ -23483,8 +24375,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-D08-06",
     "actor": "Mario (C-ADM)",
-    "titulo": "Resultado de: entrar como Mario (cliente)",
-    "texto": "Despu\xe9s de entrar como Mario (cliente): la pantalla queda como se ve. El sistema responde: \xabAhora es Mario Cliente (Administrador del cliente)\xbb.",
+    "titulo": "Resultado de: ahora entra Mario (administrador del cliente)",
+    "texto": "Despu\xe9s de ahora entra Mario (administrador del cliente): la pantalla queda como se ve. El sistema responde: \xabAhora es Mario Cliente (Administrador del cliente)\xbb.",
     "a": [
      [
       "look",
@@ -23571,8 +24463,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-D08-09",
     "actor": "Mario (C-ADM)",
-    "titulo": "Entrar como el gerente",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como el gerente.",
+    "titulo": "Ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Andr\xe9s (gerente del encargo).",
     "a": [
      [
       "click",
@@ -23583,8 +24475,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-D08-10",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado de: entrar como el gerente",
-    "texto": "Despu\xe9s de entrar como el gerente: la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
+    "titulo": "Resultado de: ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "Despu\xe9s de ahora entra Andr\xe9s (gerente del encargo): la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
     "a": [
      [
       "look",
@@ -23682,6 +24574,7 @@ window.HISTORIAS = [
   "id": "cNV-E01",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-MET", "T-SOC"],
   "titulo": "NV-E01 \xb7 Los par\xe1metros del a\xf1o estaban mal y hay que reabrirlos",
   "perfil": "firma",
   "resumen": "La UVT 2025 se aprob\xf3 mal digitada; Laura pide la reapertura y la corrige.",
@@ -23779,8 +24672,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-E01-03",
     "actor": "Laura (T-MET)",
-    "titulo": "Entrar como la socia",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como la socia.",
+    "titulo": "Ahora entra Sof\xeda (socia)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia).",
     "a": [
      [
       "click",
@@ -23791,8 +24684,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-E01-04",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado de: entrar como la socia",
-    "texto": "Despu\xe9s de entrar como la socia: la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
+    "titulo": "Resultado de: ahora entra Sof\xeda (socia)",
+    "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
     "a": [
      [
       "look",
@@ -23859,8 +24752,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-E01-06",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Entrar como Laura (metodolog\xeda)",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como Laura (metodolog\xeda).",
+    "titulo": "Ahora entra Laura (responsable de metodolog\xeda)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Laura (responsable de metodolog\xeda).",
     "a": [
      [
       "click",
@@ -23871,8 +24764,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-E01-07",
     "actor": "Laura (T-MET)",
-    "titulo": "Resultado de: entrar como Laura (metodolog\xeda)",
-    "texto": "Despu\xe9s de entrar como Laura (metodolog\xeda): la pantalla queda como se ve. El sistema responde: \xabAhora es Laura Metodolog\xeda (Responsable de metodolog\xeda)\xbb.",
+    "titulo": "Resultado de: ahora entra Laura (responsable de metodolog\xeda)",
+    "texto": "Despu\xe9s de ahora entra Laura (responsable de metodolog\xeda): la pantalla queda como se ve. El sistema responde: \xabAhora es Laura Metodolog\xeda (Responsable de metodolog\xeda)\xbb.",
     "a": [
      [
       "look",
@@ -23939,8 +24832,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-E01-09",
     "actor": "Laura (T-MET)",
-    "titulo": "Entrar como la socia",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como la socia.",
+    "titulo": "Ahora entra Sof\xeda (socia)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia).",
     "a": [
      [
       "click",
@@ -23951,8 +24844,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-E01-10",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado de: entrar como la socia",
-    "texto": "Despu\xe9s de entrar como la socia: la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
+    "titulo": "Resultado de: ahora entra Sof\xeda (socia)",
+    "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
     "a": [
      [
       "look",
@@ -24135,6 +25028,7 @@ window.HISTORIAS = [
   "id": "cNV-E02",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-MET", "T-SOC"],
   "titulo": "NV-E02 \xb7 Un decreto corre el vencimiento de la DI",
   "perfil": "firma",
   "resumen": "Un decreto [ficticio para la prueba] corre una semana el vencimiento de la DI.",
@@ -24232,8 +25126,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-E02-03",
     "actor": "Laura (T-MET)",
-    "titulo": "Entrar como la socia",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como la socia.",
+    "titulo": "Ahora entra Sof\xeda (socia)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia).",
     "a": [
      [
       "click",
@@ -24244,8 +25138,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-E02-04",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado de: entrar como la socia",
-    "texto": "Despu\xe9s de entrar como la socia: la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
+    "titulo": "Resultado de: ahora entra Sof\xeda (socia)",
+    "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
     "a": [
      [
       "look",
@@ -24312,8 +25206,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-E02-06",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Entrar como Laura (metodolog\xeda)",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como Laura (metodolog\xeda).",
+    "titulo": "Ahora entra Laura (responsable de metodolog\xeda)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Laura (responsable de metodolog\xeda).",
     "a": [
      [
       "click",
@@ -24324,8 +25218,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-E02-07",
     "actor": "Laura (T-MET)",
-    "titulo": "Resultado de: entrar como Laura (metodolog\xeda)",
-    "texto": "Despu\xe9s de entrar como Laura (metodolog\xeda): la pantalla queda como se ve. El sistema responde: \xabAhora es Laura Metodolog\xeda (Responsable de metodolog\xeda)\xbb.",
+    "titulo": "Resultado de: ahora entra Laura (responsable de metodolog\xeda)",
+    "texto": "Despu\xe9s de ahora entra Laura (responsable de metodolog\xeda): la pantalla queda como se ve. El sistema responde: \xabAhora es Laura Metodolog\xeda (Responsable de metodolog\xeda)\xbb.",
     "a": [
      [
       "look",
@@ -24464,8 +25358,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-E02-12",
     "actor": "Laura (T-MET)",
-    "titulo": "Entrar como la socia",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como la socia.",
+    "titulo": "Ahora entra Sof\xeda (socia)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia).",
     "a": [
      [
       "click",
@@ -24476,8 +25370,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-E02-13",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado de: entrar como la socia",
-    "texto": "Despu\xe9s de entrar como la socia: la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
+    "titulo": "Resultado de: ahora entra Sof\xeda (socia)",
+    "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
     "a": [
      [
       "look",
@@ -24560,6 +25454,7 @@ window.HISTORIAS = [
   "id": "cNV-E03",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-GER", "T-SOC"],
   "titulo": "NV-E03 \xb7 El cliente deja de estar obligado",
   "perfil": "firma",
   "resumen": "Con los EEFF corregidos, COMERCIAL EJEMPLO queda por debajo del tope; EMPRESA DEMO tambi\xe9n, pero opera con una JNC.",
@@ -24677,8 +25572,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-E03-04",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Entrar como la socia",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como la socia.",
+    "titulo": "Ahora entra Sof\xeda (socia)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia).",
     "a": [
      [
       "click",
@@ -24689,8 +25584,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-E03-05",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado de: entrar como la socia",
-    "texto": "Despu\xe9s de entrar como la socia: la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
+    "titulo": "Resultado de: ahora entra Sof\xeda (socia)",
+    "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
     "a": [
      [
       "look",
@@ -24757,8 +25652,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-E03-07",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Entrar como el gerente",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como el gerente.",
+    "titulo": "Ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Andr\xe9s (gerente del encargo).",
     "a": [
      [
       "click",
@@ -24769,8 +25664,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-E03-08",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado de: entrar como el gerente",
-    "texto": "Despu\xe9s de entrar como el gerente: la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
+    "titulo": "Resultado de: ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "Despu\xe9s de ahora entra Andr\xe9s (gerente del encargo): la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
     "a": [
      [
       "look",
@@ -24897,6 +25792,7 @@ window.HISTORIAS = [
   "id": "cNV-E04",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-GER"],
   "titulo": "NV-E04 \xb7 Aparece tarde un vinculado no informado",
   "perfil": "firma",
   "resumen": "Se descubre un pr\xe9stamo con una vinculada en Qatar (JNC) despu\xe9s del arranque.",
@@ -25174,6 +26070,7 @@ window.HISTORIAS = [
   "id": "cNV-E05",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-GER", "T-SOC"],
   "titulo": "NV-E05 \xb7 El cliente cambia de raz\xf3n social",
   "perfil": "firma",
   "resumen": "TECNOLOG\xcdA SIMULADA S.A.S. pasa a llamarse TECNOLOG\xcdA SIMULADA HOLDING S.A.S. con el mismo NIT, despu\xe9s de publicar la versi\xf3n 1.",
@@ -25347,8 +26244,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-E05-06",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Entrar como la socia",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como la socia.",
+    "titulo": "Ahora entra Sof\xeda (socia)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia).",
     "a": [
      [
       "click",
@@ -25359,8 +26256,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-E05-07",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado de: entrar como la socia",
-    "texto": "Despu\xe9s de entrar como la socia: la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
+    "titulo": "Resultado de: ahora entra Sof\xeda (socia)",
+    "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
     "a": [
      [
       "look",
@@ -25427,8 +26324,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-E05-09",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Entrar como el gerente",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como el gerente.",
+    "titulo": "Ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Andr\xe9s (gerente del encargo).",
     "a": [
      [
       "click",
@@ -25439,8 +26336,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-E05-10",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado de: entrar como el gerente",
-    "texto": "Despu\xe9s de entrar como el gerente: la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
+    "titulo": "Resultado de: ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "Despu\xe9s de ahora entra Andr\xe9s (gerente del encargo): la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
     "a": [
      [
       "look",
@@ -25523,6 +26420,7 @@ window.HISTORIAS = [
   "id": "cNV-E06",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-MET", "T-SOC"],
   "titulo": "NV-E06 \xb7 Un festivo nuevo mueve un vencimiento",
   "perfil": "firma",
   "resumen": "Se declara d\xeda c\xedvico el 15 de septiembre de 2026 [ficticio para la prueba].",
@@ -25620,8 +26518,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-E06-03",
     "actor": "Laura (T-MET)",
-    "titulo": "Entrar como la socia",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como la socia.",
+    "titulo": "Ahora entra Sof\xeda (socia)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia).",
     "a": [
      [
       "click",
@@ -25632,8 +26530,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-E06-04",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado de: entrar como la socia",
-    "texto": "Despu\xe9s de entrar como la socia: la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
+    "titulo": "Resultado de: ahora entra Sof\xeda (socia)",
+    "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
     "a": [
      [
       "look",
@@ -25700,8 +26598,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-E06-06",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Entrar como Laura (metodolog\xeda)",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como Laura (metodolog\xeda).",
+    "titulo": "Ahora entra Laura (responsable de metodolog\xeda)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Laura (responsable de metodolog\xeda).",
     "a": [
      [
       "click",
@@ -25712,8 +26610,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-E06-07",
     "actor": "Laura (T-MET)",
-    "titulo": "Resultado de: entrar como Laura (metodolog\xeda)",
-    "texto": "Despu\xe9s de entrar como Laura (metodolog\xeda): la pantalla queda como se ve. El sistema responde: \xabAhora es Laura Metodolog\xeda (Responsable de metodolog\xeda)\xbb.",
+    "titulo": "Resultado de: ahora entra Laura (responsable de metodolog\xeda)",
+    "texto": "Despu\xe9s de ahora entra Laura (responsable de metodolog\xeda): la pantalla queda como se ve. El sistema responde: \xabAhora es Laura Metodolog\xeda (Responsable de metodolog\xeda)\xbb.",
     "a": [
      [
       "look",
@@ -25852,8 +26750,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-E06-12",
     "actor": "Laura (T-MET)",
-    "titulo": "Entrar como la socia",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Entrar como la socia.",
+    "titulo": "Ahora entra Sof\xeda (socia)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia).",
     "a": [
      [
       "click",
@@ -25864,8 +26762,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-E06-13",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado de: entrar como la socia",
-    "texto": "Despu\xe9s de entrar como la socia: la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
+    "titulo": "Resultado de: ahora entra Sof\xeda (socia)",
+    "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
     "a": [
      [
       "look",
@@ -25948,6 +26846,7 @@ window.HISTORIAS = [
   "id": "cNV-F01",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-DOC"],
   "titulo": "NV-F01 \xb7 La DIAN rechaza el XML 1125",
   "perfil": "firma",
   "resumen": "A cuatro d\xedas h\xe1biles del vencimiento, la DIAN rechaza el XML de TECNOLOG\xcdA SIMULADA (KDM-12).",
@@ -26109,6 +27008,7 @@ window.HISTORIAS = [
   "id": "cNV-F02",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-GER"],
   "titulo": "NV-F02 \xb7 La firma electr\xf3nica del cliente est\xe1 vencida",
   "perfil": "firma",
   "resumen": "El worker corre tres d\xedas h\xe1biles antes del vencimiento de EMPRESA DEMO; Mario no marca la tarea.",
@@ -26274,6 +27174,7 @@ window.HISTORIAS = [
   "id": "cNV-F03",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["C-ADM"],
   "titulo": "NV-F03 \xb7 Acuse que no corresponde",
   "perfil": "cliente",
   "resumen": "Mario carga como acuse del F120 un archivo de otro NIT, otro a\xf1o y otro formulario (KDM-13).",
@@ -26363,6 +27264,7 @@ window.HISTORIAS = [
   "id": "cNV-F04",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-SOC"],
   "titulo": "NV-F04 \xb7 Llega un requerimiento de la DIAN despu\xe9s de presentado",
   "perfil": "firma",
   "resumen": "La DIAN notifica a FARMA DEMOSTRATIVA un requerimiento ordinario sobre el IL ya presentado.",
@@ -26567,6 +27469,7 @@ window.HISTORIAS = [
   "id": "cNV-G01",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-GER"],
   "titulo": "NV-G01 \xb7 El worker estuvo ca\xeddo diez d\xedas",
   "perfil": "firma",
   "resumen": "El worker no corri\xf3 del 15 al 25 de julio; al volver, varias programaciones est\xe1n vencidas.",
@@ -26756,6 +27659,7 @@ window.HISTORIAS = [
   "id": "cNV-G02",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-GER"],
   "titulo": "NV-G02 \xb7 Un flujo se dispara dos veces",
   "perfil": "firma",
   "resumen": "Tras un error de red, el disparo del flujo de DEMO ZONA FRANCA se reintenta sin saber que el primero s\xed lleg\xf3.",
@@ -26964,6 +27868,7 @@ window.HISTORIAS = [
   "id": "cNV-G03",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-GER"],
   "titulo": "NV-G03 \xb7 Alguien archiva la tarea que cre\xf3 el flujo",
   "perfil": "firma",
   "resumen": "Un usuario archiva en el tablero la tarjeta de EMPRESA DEMO.",
@@ -27169,6 +28074,7 @@ window.HISTORIAS = [
   "id": "cNV-G04",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-DOC"],
   "titulo": "NV-G04 \xb7 La IA no responde o inventa una cifra",
   "perfil": "firma",
   "resumen": "El proveedor de IA agota el tiempo; en el segundo intento el borrador del 2.2 trae una cifra sin fuente.",
@@ -27522,6 +28428,7 @@ window.HISTORIAS = [
   "id": "cNV-G05",
   "tipo": "caso",
   "grupo": "Novedades",
+  "roles": ["T-GER"],
   "titulo": "NV-G05 \xb7 Una subida grande falla a la mitad",
   "perfil": "firma",
   "resumen": "La conexi\xf3n se cae al 50 % de los EEFF de 60 MB.",

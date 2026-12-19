@@ -188,12 +188,14 @@
   ACT.fillEjemplo = function (el) { M.fillForm(M.F.e, el.getAttribute('data-k')); rerender(); M.toast('Formulario llenado con datos de ejemplo'); };
   ACT.formSubmit = function (el) {
     var e = M.F.e, k = el.getAttribute('data-k'), err = validar(e, k);
+    if (M.ME.cara === 'cliente' && !M.puedeSeccion(k)) { M.log(e, 'Intento bloqueado: ' + M.ME.nombre + ' quiso enviar el ' + k + ', asignado a otro usuario de su empresa'); M.persist(); M.toast('El ' + k + ' est\u00e1 asignado a otro usuario de su empresa: solo esa persona lo env\u00eda'); return false; }
     if (Object.keys(err).length) { CUR.showErr = true; rerender(); M.toast('No se puede enviar: ' + Object.keys(err).length + ' campo(s) con error'); return false; }
     M.modal('<div class="modal-head"><h3>Enviar ' + k + ' a la firma</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><p style="margin:0 0 10px">Revise antes de enviar: despu\u00e9s solo la firma puede devolv\u00e9rselo.</p><label style="display:flex;gap:8px;align-items:flex-start;font-size:13px" id="ver-lbl"><input type="checkbox" id="ver-chk" style="margin-top:3px"><span><b>Declaraci\u00f3n de veracidad.</b> Declaro que la informaci\u00f3n y los soportes de este formulario son veraces, completos y corresponden a la compa\u00f1\u00eda.</span></label></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="formEnviarOk" data-k="' + k + '" id="ver-ok">' + I('send') + 'Confirmar env\u00edo</button></div>', 'sm');
     return true;
   };
   ACT.formEnviarOk = function (el) {
     var e = M.F.e, k = el.getAttribute('data-k');
+    if (M.ME.cara === 'cliente' && !M.puedeSeccion(k)) { M.log(e, 'Intento bloqueado: ' + M.ME.nombre + ' quiso enviar el ' + k + ', asignado a otro usuario de su empresa'); M.persist(); M.toast('El ' + k + ' est\u00e1 asignado a otro usuario de su empresa: solo esa persona lo env\u00eda'); return false; }
     if (!M.$('#ver-chk').checked) { M.$('#ver-lbl').style.color = 'var(--t-rose)'; M.toast('Marque la declaraci\u00f3n de veracidad para enviar'); return false; }
     M.closeModal(el.closest('.modal-bg'));
     e.forms[k].veraz = { por: M.ME.id, f: M.iso(M.TODAY) };

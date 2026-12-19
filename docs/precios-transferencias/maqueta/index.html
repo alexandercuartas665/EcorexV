@@ -5,10 +5,10 @@
 <meta name="viewport" id="vp" content="width=device-width, initial-scale=1">
 <title>Precios de Transferencia - ECOREX.tareas (maqueta)</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&amp;display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/ecorex.css?v=20261219d">
-<link rel="stylesheet" href="css/pt.css?v=20261219d">
-<link rel="stylesheet" href="css/sistema.css?v=20261219d">
-<link rel="stylesheet" href="css/vida.css?v=20261219d">
+<link rel="stylesheet" href="css/ecorex.css?v=20261219e">
+<link rel="stylesheet" href="css/pt.css?v=20261219e">
+<link rel="stylesheet" href="css/sistema.css?v=20261219e">
+<link rel="stylesheet" href="css/vida.css?v=20261219e">
 </head>
 <body>
 <div class="sim-banner" id="simbanner"><span data-ico="alert"></span><b>SIMULACI&Oacute;N</b><span class="sb-txt">&middot; maqueta del m&oacute;dulo, datos ficticios; DIAN, correos e IA simulados</span><span class="sb-sp"></span><span class="hoy-chip sb-btn" data-act="reloj" title="Fecha simulada de la maqueta: clic para adelantar el reloj (corre el worker)"><span data-ico="clock"></span>Hoy: <b id="hoy"></b></span><span class="sb-as" id="sb-as"><span data-ico="user"></span>Viendo como: <b id="top-user">Usuario</b></span><button class="sb-btn sb-home" data-act="simHome" id="sb-home" title="Volver a la pantalla de inicio de la simulaci&oacute;n: elegir otra vista o una herramienta"><span data-ico="home"></span>Inicio de la simulaci&oacute;n</button></div>
@@ -145,22 +145,22 @@
 <div class="sim-dock" id="simdock" style="display:none"></div>
 
 <script>window.addEventListener("error",function(ev){try{var b=document.getElementById("pt-err");if(!b){b=document.createElement("div");b.id="pt-err";b.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#FFF1F2;color:#9F1239;border:1px solid #FDA4AF;border-radius:12px;padding:10px 12px;font:13px/1.4 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.15)";document.body.appendChild(b);}b.innerHTML="<b>La maqueta encontr\u00f3 un error.</b> "+String(ev.message||"").replace(/</g,"&lt;")+" <button id=\"pt-err-reset\" style=\"margin-left:6px;padding:4px 10px;border-radius:8px;border:1px solid #9F1239;background:#fff;color:#9F1239;font:inherit;cursor:pointer\">Reiniciar la maqueta</button>";document.getElementById("pt-err-reset").onclick=function(){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf("pt.")===0){localStorage.removeItem(k);}});}catch(x){}location.reload();};}catch(x){}});</script>
-<script src="js/icons.js?v=20261219d"></script>
-<script src="js/core.js?v=20261219d"></script>
-<script src="js/legal.js?v=20261219d"></script>
-<script src="js/data.js?v=20261219d"></script>
-<script src="js/grid.js?v=20261219d"></script>
-<script src="js/grids.js?v=20261219d"></script>
-<script src="js/ficha.js?v=20261219d"></script>
-<script src="js/forms.js?v=20261219d"></script>
-<script src="js/wizard.js?v=20261219d"></script>
-<script src="js/prog.js?v=20261219d"></script>
-<script src="js/sistema.js?v=20261219d"></script>
-<script src="js/vida.js?v=20261219d"></script>
-<script src="js/doc.js?v=20261219d"></script>
-<script src="js/novedades.js?v=20261219d"></script>
-<script src="js/sim.js?v=20261219d"></script>
-<script src="js/cliente.js?v=20261219d"></script>
-<script src="js/app.js?v=20261219d"></script>
+<script src="js/icons.js?v=20261219e"></script>
+<script src="js/core.js?v=20261219e"></script>
+<script src="js/legal.js?v=20261219e"></script>
+<script src="js/data.js?v=20261219e"></script>
+<script src="js/grid.js?v=20261219e"></script>
+<script src="js/grids.js?v=20261219e"></script>
+<script src="js/ficha.js?v=20261219e"></script>
+<script src="js/forms.js?v=20261219e"></script>
+<script src="js/wizard.js?v=20261219e"></script>
+<script src="js/prog.js?v=20261219e"></script>
+<script src="js/sistema.js?v=20261219e"></script>
+<script src="js/vida.js?v=20261219e"></script>
+<script src="js/doc.js?v=20261219e"></script>
+<script src="js/novedades.js?v=20261219e"></script>
+<script src="js/sim.js?v=20261219e"></script>
+<script src="js/cliente.js?v=20261219e"></script>
+<script src="js/app.js?v=20261219e"></script>
 </body>
 </html>

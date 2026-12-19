@@ -4,128 +4,133 @@
 
 Maqueta: `maqueta/index.html` (abrir en el navegador; pestana **Simulador de casos**). Cada caso restaura el estado base, mueve la interfaz real con un cursor simulado y verifica el resultado esperado. Enlace directo a un caso: `index.html#caso=A01`.
 
-Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **110 de 110 cumplen**.
+Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **115 de 115 cumplen**.
 
 ## Indice
 
-| Caso | Grupo | Titulo | Actor | Resultado |
-|---|---|---|---|---|
-| A01 | Alta y configuracion | Crear un encargo para un cliente nuevo | T-GER | CUMPLE |
-| A02 | Alta y configuracion | Bloqueo por parametros del ano sin aprobar (RN-PT-01) | T-GER | CUMPLE |
-| A03 | Alta y configuracion | Aprobar parametros AG 2026 con segregacion | T-MET | CUMPLE |
-| A04 | Alta y configuracion | Autogestion: la empresa se gestiona a si misma | T-GER | CUMPLE |
-| A05 | Grilla | Todo el poder de la grilla: filtro guardado, agrupar, ordenar y marcar | T-SOC | CUMPLE |
-| B01 | Sujecion y obligaciones | Una empresa pequena con operacion JNC queda obligada a declarar | T-MET | CUMPLE |
-| B02 | Sujecion y obligaciones | El prestamo se mide por el principal, no por los intereses | T-DOC | CUMPLE |
-| B03 | Sujecion y obligaciones | Vencimiento por ultimo digito del NIT | T-GER | CUMPLE |
-| B04 | Sujecion y obligaciones | Matriz colombiana grande: presenta el informe pais por pais | T-MET | CUMPLE |
-| C01 | Formularios del cliente | El cliente diligencia F1 y lo envia | C-ADM | CUMPLE |
-| C02 | Formularios del cliente | La firma devuelve F2 con observacion | T-GER | CUMPLE |
-| C03 | Formularios del cliente | Tasa del prestamo con error de escala x1.000 (RN-PT-51) | C-ADM | CUMPLE |
-| C04 | Formularios del cliente | La firma acepta los 4 formularios: pasa la compuerta C-ARR | T-GER | CUMPLE |
-| C05 | Formularios del cliente | Invitado externo sin vencimiento no se crea (RN-PT-98) | T-GER | CUMPLE |
-| D01 | Matriz de operaciones | Importar Excel con tasa x1.000 y corregirla | T-DOC | CUMPLE |
-| D02 | Matriz de operaciones | Vinculado sin Tax ID bloquea el paquete 1125 | T-DOC | CUMPLE |
-| E01 | Analisis economico | Rango intercuartil literal y ajuste a la mediana | T-DOC | CUMPLE |
-| E02 | Analisis economico | Rechazar un comparable con motivo recalcula el rango | T-DOC | CUMPLE |
-| E03 | Analisis economico | Compuerta C-EXT: justificacion del metodo y fuente de comparables | T-DOC | CUMPLE |
-| F01 | Programador y tablero | El worker dispara los flujos al llegar la fecha | T-GER | CUMPLE |
-| F02 | Programador y tablero | Cambiar los dias antes, pausar y disparar ahora | T-GER | CUMPLE |
-| F03 | Programador y tablero | El tablero bloquea avanzar sin compuerta | T-GER | CUMPLE |
-| F04 | Programador y tablero | El flujo crea la tarea en el tablero del sistema y se abre con su flujo | T-GER | CUMPLE |
-| F05 | Programador y tablero | El avance de la tarea respeta la compuerta del flujo | T-GER | CUMPLE |
-| F06 | Programador y tablero | Disenador de flujos: la compuerta C-ARR sale por Aprobado o Devuelto | T-GER | CUMPLE |
-| F07 | Programador y tablero | Constructor de formularios: el F2 trae la regla de la tasa | T-GER | CUMPLE |
-| G01 | Calidad y emision | Hallazgo sin RI-nn no se guarda; con RI pone el semaforo en rojo | T-QA | CUMPLE |
-| G02 | Calidad y emision | C-EMI: solo el socio aprueba y nunca con hallazgo A abierto | T-DOC | CUMPLE |
-| G03 | Calidad y emision | Presentar ante la DIAN (simulado) y cargar acuses | T-SOC | CUMPLE |
-| G04 | Calidad y emision | Presentacion extemporanea y exposicion a sancion | T-SOC | CUMPLE |
-| H01 | Roles y portal | El cliente solo ve lo suyo y no ve borradores ni compuertas | C-ADM | CUMPLE |
-| H11 | Roles y portal | El cliente consulta sus entregables y vencimientos desde su menu | C-ADM | CUMPLE |
-| H12 | Roles y portal | El cliente con varios encargos llega a cada uno desde su inicio | C-ADM | CUMPLE |
-| H02 | Roles y portal | KPIs y semaforo de la cartera | T-SOC | CUMPLE |
-| A06 | Alta y configuracion | El encargo nuevo nace en Borrador con su arbol de secciones e insumos | T-GER | CUMPLE |
-| A07 | Alta y configuracion | La socia activa el encargo: aviso sin cifras y tarjetas en el tablero | T-SOC | CUMPLE |
-| A08 | Alta y configuracion | Biblioteca v4: el subtitulo nuevo solo llega a los encargos nuevos | T-MET | CUMPLE |
-| A09 | Alta y configuracion | Festivos, JNC y tarifas de sancion por ano (E1) | T-MET | CUMPLE |
-| C06 | Formularios del cliente | Brecha declarada: el documento no existe y se dice por que | C-ADM | CUMPLE |
-| C07 | Formularios del cliente | Observacion por campo: abierta, respondida y cerrada | T-GER | CUMPLE |
-| C08 | Formularios del cliente | F2 por plantilla Excel: resumen de lo leido antes de confirmar | C-ADM | CUMPLE |
-| C09 | Formularios del cliente | EEFF de 60 MB y anexos con hoja de otro cliente: RI-nn, SHA-256 y alerta | C-ADM | CUMPLE |
-| C10 | Formularios del cliente | C-ARR: la socia no aprueba con un F4 vacio; con todo aceptado si | T-SOC | CUMPLE |
-| D03 | Matriz de operaciones | Validaciones V1 a V3 con la celda exacta | T-DOC | CUMPLE |
-| D04 | Matriz de operaciones | Paquete 1125: totales de las casillas 27 a 33 y XML de ejemplo | T-DOC | CUMPLE |
-| E04 | Analisis economico | F-C3 sin justificacion o sin descarte no se guarda | T-DOC | CUMPLE |
-| E05 | Analisis economico | El ajuste va a la casilla 86 del formato 1125 | T-DOC | CUMPLE |
-| E06 | Analisis economico | Cambia el rango: el 3.10, el 4, el resumen y el paquete DI quedan Desactualizados | T-DOC | CUMPLE |
-| G05 | Documento | Panel de la seccion y borrador IA con una cifra sin fuente marcada | T-DOC | CUMPLE |
-| G06 | Documento | Verificacion cruzada: el cotejo AL-DI encuentra otro metodo en la DI | T-DOC | CUMPLE |
-| G07 | Documento | Un residuo "F3.1" bloquea C-EMI hasta quitarlo | T-DOC | CUMPLE |
-| G08 | Calidad y emision | Solo Calidad cierra un hallazgo y con evidencia; semaforo A rojo, B amarillo, C verde | T-GER | CUMPLE |
-| G09 | Calidad y emision | La socia aprueba C-EMI y el gerente publica una version inmutable | T-SOC | CUMPLE |
-| G10 | Calidad y emision | El mismo hallazgo en 3 encargos propone cambiar la plantilla | T-QA | CUMPLE |
-| H03 | Roles y portal | Primer ingreso: invitacion de 72 h, MFA y autorizacion de datos | C-ADM | CUMPLE |
-| H04 | Roles y portal | La invitacion vence a las 72 horas | C-ADM | CUMPLE |
-| H05 | Roles y portal | La administradora invita a su equipo por secciones; un externo sin fecha se rechaza | C-ADM | CUMPLE |
-| H06 | Roles y portal | La colaboradora solo ve sus secciones y no abre archivos de otro cliente | C-COL | CUMPLE |
-| H07 | Roles y portal | Entregables: enlace de 15 minutos y descarga en la bitacora | C-ADM | CUMPLE |
-| H08 | Roles y portal | El cliente ve el estado por obligacion y carga los acuses | C-ADM | CUMPLE |
-| H09 | Roles y portal | Cartera de la socia: etapas, vencimientos y rojo por holgura negativa | T-SOC | CUMPLE |
-| H10 | Roles y portal | Exposicion por presentar la DI 12 dias habiles tarde | T-GER | CUMPLE |
-| NV-A01 | Novedades | El cliente no paga: la socia suspende el encargo | T-SOC | CUMPLE |
-| NV-A02 | Novedades | El cliente paga y el encargo se reanuda sin rafaga | T-SOC | CUMPLE |
-| NV-A03 | Novedades | El cliente cancela la orden a mitad del trabajo | T-SOC | CUMPLE |
-| NV-A04 | Novedades | Se cancelo el encargo equivocado: deshacer dentro de 30 dias | T-SOC | CUMPLE |
-| NV-A05 | Novedades | Se cancela una sola obligacion: el IM lo presenta la matriz | T-GER | CUMPLE |
-| NV-A06 | Novedades | El cliente se va a otra firma: cerrar y entregar el expediente | T-SOC | CUMPLE |
-| NV-B02 | Novedades | La socia aprobo C-ARR por error y la revierte | T-SOC | CUMPLE |
-| NV-B08 | Novedades | Devolver una tarjeta a la etapa anterior exige motivo | T-GER | CUMPLE |
-| NV-B07 | Novedades | Se rechaza un comparable por error y se restaura con motivo | T-DOC | CUMPLE |
-| NV-B04 | Novedades | La version publicada tiene un error: nace la version 2 | T-GER | CUMPLE |
-| NV-B01 | Novedades | El cliente necesita corregir un formulario ya aceptado | T-GER | CUMPLE |
-| NV-B03 | Novedades | Aparece un hallazgo A despues de aprobada la emision | T-QA | CUMPLE |
-| NV-B05 | Novedades | Ya presentada, se descubre un error en la declaracion informativa | T-SOC | CUMPLE |
-| NV-B06 | Novedades | Corregir el informe local presentado: cuanto cuesta y cuando ya no se puede | T-SOC | CUMPLE |
-| NV-C01 | Novedades | Matriz con las columnas en otro orden y sin Tax ID | T-DOC | CUMPLE |
-| NV-C02 | Novedades | Numeros con formato de otro pais | T-DOC | CUMPLE |
-| NV-C03 | Novedades | Archivo vacio, protegido o con virus | T-GER | CUMPLE |
-| NV-C04 | Novedades | El mismo archivo dos veces y una version nueva | T-GER | CUMPLE |
-| NV-C05 | Novedades | EEFF de otro ano | T-GER | CUMPLE |
-| NV-C06 | Novedades | Montos en otra moneda | T-DOC | CUMPLE |
-| NV-C07 | Novedades | La matriz no cuadra con los EEFF | T-DOC | CUMPLE |
-| NV-C08 | Novedades | Vinculado duplicado y DV errado | T-GER | CUMPLE |
-| NV-C09 | Novedades | Operacion fuera del ano y monto negativo | T-DOC | CUMPLE |
-| NV-C10 | Novedades | Plantilla vieja | T-GER | CUMPLE |
-| NV-C11 | Novedades | Un insumo cargado en la entidad equivocada del grupo | T-GER | CUMPLE |
-| NV-D01 | Novedades | Doble clic en Enviar y en Aprobar | T-SOC | CUMPLE |
-| NV-D02 | Novedades | Dos personas editan la misma seccion a la vez | T-DOC | CUMPLE |
-| NV-D03 | Novedades | El documentador se va con tareas abiertas | T-SOC | CUMPLE |
-| NV-D04 | Novedades | Cambia la administradora del cliente | T-GER | CUMPLE |
-| NV-D05 | Novedades | Saltarse el orden de los pasos | C-ADM | CUMPLE |
-| NV-D06 | Novedades | Aprobar el propio trabajo | T-DOC | CUMPLE |
-| NV-D07 | Novedades | La sesion vence mientras se diligencia | C-ADM | CUMPLE |
-| NV-D08 | Novedades | Responder la observacion sin corregir el dato | T-GER | CUMPLE |
-| NV-E01 | Novedades | Los parametros del ano estaban mal y hay que reabrirlos | T-MET | CUMPLE |
-| NV-E02 | Novedades | Un decreto corre el vencimiento de la DI | T-MET | CUMPLE |
-| NV-E03 | Novedades | El cliente deja de estar obligado | T-GER | CUMPLE |
-| NV-E04 | Novedades | Aparece tarde un vinculado no informado | T-GER | CUMPLE |
-| NV-E05 | Novedades | El cliente cambia de razon social | T-GER | CUMPLE |
-| NV-E06 | Novedades | Un festivo nuevo mueve un vencimiento | T-MET | CUMPLE |
-| NV-F01 | Novedades | La DIAN rechaza el XML 1125 | T-DOC | CUMPLE |
-| NV-F02 | Novedades | La firma electronica del cliente esta vencida | T-GER | CUMPLE |
-| NV-F03 | Novedades | Acuse que no corresponde | C-ADM | CUMPLE |
-| NV-F04 | Novedades | Llega un requerimiento de la DIAN despues de presentado | T-SOC | CUMPLE |
-| NV-G01 | Novedades | El worker estuvo caido diez dias | T-GER | CUMPLE |
-| NV-G02 | Novedades | Un flujo se dispara dos veces | T-GER | CUMPLE |
-| NV-G03 | Novedades | Alguien archiva la tarea que creo el flujo | T-GER | CUMPLE |
-| NV-G04 | Novedades | La IA no responde o inventa una cifra | T-DOC | CUMPLE |
-| NV-G05 | Novedades | Una subida grande falla a la mitad | T-GER | CUMPLE |
+| Caso | Grupo | Titulo | Lo hace | Relevo | Resultado |
+|---|---|---|---|---|---|
+| A01 | Alta y configuracion | Crear un encargo para un cliente nuevo | T-GER | - | CUMPLE |
+| A02 | Alta y configuracion | Bloqueo por parametros del ano sin aprobar (RN-PT-01) | T-GER | - | CUMPLE |
+| A03 | Alta y configuracion | Aprobar parametros AG 2026 con segregacion | T-MET | Sofia (T-SOC) | CUMPLE |
+| A04 | Alta y configuracion | Autogestion: la empresa se gestiona a si misma | T-GER | - | CUMPLE |
+| A05 | Grilla | Todo el poder de la grilla: filtro guardado, agrupar, ordenar y marcar | T-SOC | - | CUMPLE |
+| B01 | Sujecion y obligaciones | Una empresa pequena con operacion JNC queda obligada a declarar | T-DOC | - | CUMPLE |
+| B02 | Sujecion y obligaciones | El prestamo se mide por el principal, no por los intereses | T-DOC | - | CUMPLE |
+| B03 | Sujecion y obligaciones | Vencimiento por ultimo digito del NIT | T-GER | - | CUMPLE |
+| B04 | Sujecion y obligaciones | Matriz colombiana grande: presenta el informe pais por pais | T-MET | - | CUMPLE |
+| C01 | Formularios del cliente | El cliente diligencia F1 y lo envia | C-ADM | - | CUMPLE |
+| C02 | Formularios del cliente | La firma devuelve F2 con observacion | T-GER | Mario (C-ADM) | CUMPLE |
+| C03 | Formularios del cliente | Tasa del prestamo con error de escala x1.000 (RN-PT-51) | C-ADM | - | CUMPLE |
+| C04 | Formularios del cliente | La firma acepta los 4 formularios: pasa la compuerta C-ARR | T-GER | Sofia (T-SOC) | CUMPLE |
+| C05 | Formularios del cliente | Invitado externo sin vencimiento no se crea (RN-PT-98) | T-GER | - | CUMPLE |
+| D01 | Matriz de operaciones | Importar Excel con tasa x1.000 y corregirla | T-DOC | - | CUMPLE |
+| D02 | Matriz de operaciones | Vinculado sin Tax ID bloquea el paquete 1125 | T-DOC | - | CUMPLE |
+| E01 | Analisis economico | Rango intercuartil literal y ajuste a la mediana | T-DOC | - | CUMPLE |
+| E02 | Analisis economico | Rechazar un comparable con motivo recalcula el rango | T-DOC | - | CUMPLE |
+| E03 | Analisis economico | Compuerta C-EXT: justificacion del metodo y fuente de comparables | T-DOC | - | CUMPLE |
+| F01 | Programador y tablero | El worker dispara los flujos al llegar la fecha | T-GER | - | CUMPLE |
+| F02 | Programador y tablero | Cambiar los dias antes, pausar y disparar ahora | T-GER | - | CUMPLE |
+| F03 | Programador y tablero | El tablero bloquea avanzar sin compuerta | T-GER | - | CUMPLE |
+| F04 | Programador y tablero | El flujo crea la tarea en el tablero del sistema y se abre con su flujo | T-GER | - | CUMPLE |
+| F05 | Programador y tablero | El avance de la tarea respeta la compuerta del flujo | T-GER | - | CUMPLE |
+| F06 | Programador y tablero | Disenador de flujos: la compuerta C-ARR sale por Aprobado o Devuelto | T-GER | - | CUMPLE |
+| F07 | Programador y tablero | Constructor de formularios: el F2 trae la regla de la tasa | T-GER | - | CUMPLE |
+| G01 | Calidad y emision | Hallazgo sin RI-nn no se guarda; con RI pone el semaforo en rojo | T-QA | - | CUMPLE |
+| G02 | Calidad y emision | C-EMI: solo el socio aprueba y nunca con hallazgo A abierto | T-DOC | Sofia (T-SOC), Carla (T-QA) | CUMPLE |
+| G03 | Calidad y emision | Presentar ante la DIAN (simulado) y cargar acuses | T-SOC | - | CUMPLE |
+| G04 | Calidad y emision | Presentacion extemporanea y exposicion a sancion | T-SOC | - | CUMPLE |
+| H01 | Roles y portal | El cliente solo ve lo suyo y no ve borradores ni compuertas | C-ADM | - | CUMPLE |
+| H11 | Roles y portal | El cliente consulta sus entregables y vencimientos desde su menu | C-ADM | - | CUMPLE |
+| H12 | Roles y portal | El cliente con varios encargos llega a cada uno desde su inicio | C-ADM | - | CUMPLE |
+| H02 | Roles y portal | KPIs y semaforo de la cartera | T-SOC | - | CUMPLE |
+| A06 | Alta y configuracion | El encargo nuevo nace en Borrador con su arbol de secciones e insumos | T-GER | - | CUMPLE |
+| A07 | Alta y configuracion | La socia activa el encargo: aviso sin cifras y tarjetas en el tablero | T-SOC | - | CUMPLE |
+| A08 | Alta y configuracion | Biblioteca v4: el subtitulo nuevo solo llega a los encargos nuevos | T-MET | Andres (T-GER) | CUMPLE |
+| A09 | Alta y configuracion | Festivos, JNC y tarifas de sancion por ano (E1) | T-MET | Sofia (T-SOC) | CUMPLE |
+| C06 | Formularios del cliente | Brecha declarada: el documento no existe y se dice por que | C-ADM | - | CUMPLE |
+| C07 | Formularios del cliente | Observacion por campo: abierta, respondida y cerrada | T-GER | Mario (C-ADM) | CUMPLE |
+| C08 | Formularios del cliente | F2 por plantilla Excel: resumen de lo leido antes de confirmar | C-ADM | - | CUMPLE |
+| C09 | Formularios del cliente | EEFF de 60 MB y anexos con hoja de otro cliente: RI-nn, SHA-256 y alerta | C-ADM | - | CUMPLE |
+| C10 | Formularios del cliente | C-ARR: la socia no aprueba con un F4 vacio; con todo aceptado si | T-SOC | Andres (T-GER), Mario (C-ADM) | CUMPLE |
+| D03 | Matriz de operaciones | Validaciones V1 a V3 con la celda exacta | T-DOC | - | CUMPLE |
+| D04 | Matriz de operaciones | Paquete 1125: totales de las casillas 27 a 33 y XML de ejemplo | T-DOC | - | CUMPLE |
+| E04 | Analisis economico | F-C3 sin justificacion o sin descarte no se guarda | T-DOC | - | CUMPLE |
+| E05 | Analisis economico | El ajuste va a la casilla 86 del formato 1125 | T-DOC | - | CUMPLE |
+| E06 | Analisis economico | Cambia el rango: el 3.10, el 4, el resumen y el paquete DI quedan Desactualizados | T-DOC | - | CUMPLE |
+| G05 | Documento | Panel de la seccion y borrador IA con una cifra sin fuente marcada | T-DOC | - | CUMPLE |
+| G06 | Documento | Verificacion cruzada: el cotejo AL-DI encuentra otro metodo en la DI | T-DOC | - | CUMPLE |
+| G07 | Documento | Un residuo "F3.1" bloquea C-EMI hasta quitarlo | T-DOC | Sofia (T-SOC) | CUMPLE |
+| G08 | Calidad y emision | Solo Calidad cierra un hallazgo y con evidencia; semaforo A rojo, B amarillo, C verde | T-GER | Carla (T-QA) | CUMPLE |
+| G09 | Calidad y emision | La socia aprueba C-EMI y el gerente publica una version inmutable | T-SOC | Andres (T-GER) | CUMPLE |
+| G10 | Calidad y emision | El mismo hallazgo en 3 encargos propone cambiar la plantilla | T-QA | Laura (T-MET) | CUMPLE |
+| G11 | Calidad y emision | Calidad revisa, pero no aprueba la emision ni publica | T-QA | - | CUMPLE |
+| G12 | Calidad y emision | Calidad cierra un hallazgo solo con evidencia de la correccion | T-QA | - | CUMPLE |
+| H03 | Roles y portal | Primer ingreso: invitacion de 72 h, MFA y autorizacion de datos | C-ADM | - | CUMPLE |
+| H04 | Roles y portal | La invitacion vence a las 72 horas | C-ADM | Andres (T-GER) | CUMPLE |
+| H05 | Roles y portal | La administradora invita a su equipo por secciones; un externo sin fecha se rechaza | C-ADM | - | CUMPLE |
+| H06 | Roles y portal | La colaboradora solo ve sus secciones y no abre archivos de otro cliente | C-COL | - | CUMPLE |
+| H13 | Roles y portal | La colaboradora llena y envia el formulario que le asignaron | C-COL | - | CUMPLE |
+| H14 | Roles y portal | La colaboradora responde la observacion de su formulario | C-COL | - | CUMPLE |
+| H15 | Roles y portal | La colaboradora no envia lo que no le toca ni administra el equipo | C-COL | - | CUMPLE |
+| H07 | Roles y portal | Entregables: enlace de 15 minutos y descarga en la bitacora | C-ADM | - | CUMPLE |
+| H08 | Roles y portal | El cliente ve el estado por obligacion y carga los acuses | C-ADM | - | CUMPLE |
+| H09 | Roles y portal | Cartera de la socia: etapas, vencimientos y rojo por holgura negativa | T-SOC | - | CUMPLE |
+| H10 | Roles y portal | Exposicion por presentar la DI 12 dias habiles tarde | T-GER | - | CUMPLE |
+| NV-A01 | Novedades | El cliente no paga: la socia suspende el encargo | T-SOC | Mario (C-ADM) | CUMPLE |
+| NV-A02 | Novedades | El cliente paga y el encargo se reanuda sin rafaga | T-SOC | - | CUMPLE |
+| NV-A03 | Novedades | El cliente cancela la orden a mitad del trabajo | T-SOC | Mario (C-ADM) | CUMPLE |
+| NV-A04 | Novedades | Se cancelo el encargo equivocado: deshacer dentro de 30 dias | T-SOC | - | CUMPLE |
+| NV-A05 | Novedades | Se cancela una sola obligacion: el IM lo presenta la matriz | T-GER | Sofia (T-SOC) | CUMPLE |
+| NV-A06 | Novedades | El cliente se va a otra firma: cerrar y entregar el expediente | T-SOC | - | CUMPLE |
+| NV-B02 | Novedades | La socia aprobo C-ARR por error y la revierte | T-SOC | - | CUMPLE |
+| NV-B08 | Novedades | Devolver una tarjeta a la etapa anterior exige motivo | T-GER | Mario (C-ADM) | CUMPLE |
+| NV-B07 | Novedades | Se rechaza un comparable por error y se restaura con motivo | T-DOC | - | CUMPLE |
+| NV-B04 | Novedades | La version publicada tiene un error: nace la version 2 | T-GER | Sofia (T-SOC), Tatiana (C-ADM) | CUMPLE |
+| NV-B01 | Novedades | El cliente necesita corregir un formulario ya aceptado | T-GER | - | CUMPLE |
+| NV-B03 | Novedades | Aparece un hallazgo A despues de aprobada la emision | T-QA | Andres (T-GER) | CUMPLE |
+| NV-B05 | Novedades | Ya presentada, se descubre un error en la declaracion informativa | T-SOC | - | CUMPLE |
+| NV-B06 | Novedades | Corregir el informe local presentado: cuanto cuesta y cuando ya no se puede | T-SOC | - | CUMPLE |
+| NV-C01 | Novedades | Matriz con las columnas en otro orden y sin Tax ID | T-DOC | - | CUMPLE |
+| NV-C02 | Novedades | Numeros con formato de otro pais | T-DOC | - | CUMPLE |
+| NV-C03 | Novedades | Archivo vacio, protegido o con virus | T-GER | - | CUMPLE |
+| NV-C04 | Novedades | El mismo archivo dos veces y una version nueva | T-GER | - | CUMPLE |
+| NV-C05 | Novedades | EEFF de otro ano | T-GER | - | CUMPLE |
+| NV-C06 | Novedades | Montos en otra moneda | T-DOC | - | CUMPLE |
+| NV-C07 | Novedades | La matriz no cuadra con los EEFF | T-DOC | - | CUMPLE |
+| NV-C08 | Novedades | Vinculado duplicado y DV errado | T-GER | - | CUMPLE |
+| NV-C09 | Novedades | Operacion fuera del ano y monto negativo | T-DOC | - | CUMPLE |
+| NV-C10 | Novedades | Plantilla vieja | T-GER | - | CUMPLE |
+| NV-C11 | Novedades | Un insumo cargado en la entidad equivocada del grupo | T-GER | - | CUMPLE |
+| NV-D01 | Novedades | Doble clic en Enviar y en Aprobar | T-SOC | Mario (C-ADM) | CUMPLE |
+| NV-D02 | Novedades | Dos personas editan la misma seccion a la vez | T-DOC | - | CUMPLE |
+| NV-D03 | Novedades | El documentador se va con tareas abiertas | T-SOC | - | CUMPLE |
+| NV-D04 | Novedades | Cambia la administradora del cliente | T-GER | - | CUMPLE |
+| NV-D05 | Novedades | Saltarse el orden de los pasos | C-ADM | Andres (T-GER) | CUMPLE |
+| NV-D06 | Novedades | Aprobar el propio trabajo | T-DOC | - | CUMPLE |
+| NV-D07 | Novedades | La sesion vence mientras se diligencia | C-ADM | - | CUMPLE |
+| NV-D08 | Novedades | Responder la observacion sin corregir el dato | T-GER | Mario (C-ADM) | CUMPLE |
+| NV-E01 | Novedades | Los parametros del ano estaban mal y hay que reabrirlos | T-MET | Sofia (T-SOC) | CUMPLE |
+| NV-E02 | Novedades | Un decreto corre el vencimiento de la DI | T-MET | Sofia (T-SOC) | CUMPLE |
+| NV-E03 | Novedades | El cliente deja de estar obligado | T-GER | Sofia (T-SOC) | CUMPLE |
+| NV-E04 | Novedades | Aparece tarde un vinculado no informado | T-GER | - | CUMPLE |
+| NV-E05 | Novedades | El cliente cambia de razon social | T-GER | Sofia (T-SOC) | CUMPLE |
+| NV-E06 | Novedades | Un festivo nuevo mueve un vencimiento | T-MET | Sofia (T-SOC) | CUMPLE |
+| NV-F01 | Novedades | La DIAN rechaza el XML 1125 | T-DOC | - | CUMPLE |
+| NV-F02 | Novedades | La firma electronica del cliente esta vencida | T-GER | - | CUMPLE |
+| NV-F03 | Novedades | Acuse que no corresponde | C-ADM | - | CUMPLE |
+| NV-F04 | Novedades | Llega un requerimiento de la DIAN despues de presentado | T-SOC | - | CUMPLE |
+| NV-G01 | Novedades | El worker estuvo caido diez dias | T-GER | - | CUMPLE |
+| NV-G02 | Novedades | Un flujo se dispara dos veces | T-GER | - | CUMPLE |
+| NV-G03 | Novedades | Alguien archiva la tarea que creo el flujo | T-GER | - | CUMPLE |
+| NV-G04 | Novedades | La IA no responde o inventa una cifra | T-DOC | - | CUMPLE |
+| NV-G05 | Novedades | Una subida grande falla a la mitad | T-GER | - | CUMPLE |
 
 ## Alta y configuracion
 
 ### A01 - Crear un encargo para un cliente nuevo
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** El gerente registra un cliente con NIT y DV, sus vinculados, cifras y operaciones; el sistema calcula las obligaciones y programa los flujos.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Encargo creado con DI, IL, IM y CbC (notifica) y 4 programaciones; DV erroneo bloqueado.
@@ -154,7 +159,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### A02 - Bloqueo por parametros del ano sin aprobar (RN-PT-01)
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** Se intenta crear un encargo del AG 2026 cuyos parametros estan en borrador.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** El asistente se detiene en el paso 3 con el aviso RN-PT-01.
@@ -174,7 +179,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### A03 - Aprobar parametros AG 2026 con segregacion
 
-- **Actor:** Laura Metodologia (T-MET)
+- **Lo hace:** Laura Metodologia (T-MET) - **Relevo:** Sofia (T-SOC)
 - **Contexto:** La responsable de metodologia ajusta la UVT 2026 e intenta aprobar; solo el socio puede hacerlo.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Metodologia no aprueba; la socia aprueba y el ano queda Aprobado.
@@ -184,14 +189,14 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 1. Ir a Parametros del ano
 2. Editar la UVT 2026
 3. Intentar aprobar como metodologia: bloqueado
-4. Entrar como la socia (T-SOC)
+4. Ahora entra Sofia (socia)
 5. Aprobar los parametros
 
 **Resultado obtenido:** CUMPLE - AG 2026: Aprobado por Sofia Socia
 
 ### A04 - Autogestion: la empresa se gestiona a si misma
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** Se cambia del modo firma (varios clientes) al modo empresa: solo se ven las entidades propias.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** En autogestion la grilla muestra 5 encargos (EMPRESA DEMO con su ano anterior y su correccion, y dos entidades del grupo).
@@ -209,7 +214,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### A05 - Todo el poder de la grilla: filtro guardado, agrupar, ordenar y marcar
 
-- **Actor:** Sofia Socia (T-SOC)
+- **Lo hace:** Sofia Socia (T-SOC)
 - **Contexto:** La socia aplica el filtro guardado "Rojos y amarillos", agrupa por etapa y marca una fila.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Quedan solo los encargos en rojo o amarillo agrupados por etapa; la fila marcada conserva su color.
@@ -231,8 +236,8 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### B01 - Una empresa pequena con operacion JNC queda obligada a declarar
 
-- **Actor:** Laura Metodologia (T-MET)
-- **Contexto:** AGRO FICTICIO no supera topes. Se cambia el pais del vinculado a Bahamas (lista JNC).
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** AGRO FICTICIO no supera topes. Diego (documentador) corrige el pais del vinculado a Bahamas (lista JNC).
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Pasa a estar obligada a DI por ET 260-7, aunque no supere 100.000 / 61.000 UVT.
 
@@ -248,7 +253,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### B02 - El prestamo se mide por el principal, no por los intereses
 
-- **Actor:** Diego Documentador (T-DOC)
+- **Lo hace:** Diego Documentador (T-DOC)
 - **Contexto:** EMPRESA DEMO paga intereses por $ 95 millones sobre un principal de $ 1.800 millones (36.145 UVT). Se corrige el principal a $ 2.500 millones.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** El tipo 42 pasa de "Solo se declara" a "Documenta en IL" (50.202 UVT > 45.000).
@@ -264,7 +269,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### B03 - Vencimiento por ultimo digito del NIT
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** El calendario calcula el dia habil de septiembre de 2026 segun el ultimo digito (1 = 7. habil ... 0 = 16.).
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** NIT terminado en 4 vence el 14/09/2026; en 1 el 09/09/2026; en 0 el 22/09/2026; CbC el 15/12/2026.
@@ -281,7 +286,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### B04 - Matriz colombiana grande: presenta el informe pais por pais
 
-- **Actor:** Laura Metodologia (T-MET)
+- **Lo hace:** Laura Metodologia (T-MET)
 - **Contexto:** FARMA DEMOSTRATIVA es matriz colombiana con ingresos consolidados de $ 4,4 billones (> 81.000.000 UVT).
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** CbC en modo Presenta (no solo notifica) e IM obligatorio.
@@ -297,7 +302,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### C01 - El cliente diligencia F1 y lo envia
 
-- **Actor:** Mario Cliente (C-ADM)
+- **Lo hace:** Mario Cliente (C-ADM)
 - **Contexto:** Mario (cliente) entra a su portal, abre F1, digita un DV equivocado, lo corrige, adjunta el organigrama y envia.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** F1 queda Enviado con la declaracion de veracidad; el organigrama recibe RI-nn y huella; el DV erroneo se senalo en vivo.
@@ -316,7 +321,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### C02 - La firma devuelve F2 con observacion
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER) - **Relevo:** Mario (C-ADM)
 - **Contexto:** El gerente revisa F2 enviado y lo devuelve; el cliente ve la observacion en su portal.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** F2 Devuelto con la observacion visible para el cliente.
@@ -327,13 +332,13 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 2. Abrir F2 (Enviado)
 3. Pulsar Devolver con observacion
 4. Escribir la observacion y guardar
-5. Entrar como el cliente: ve el F2 devuelto en su portal
+5. Ahora entra Mario (administrador del cliente): ve el F2 devuelto en su portal
 
 **Resultado obtenido:** CUMPLE - F2: Devuelto - Falta el contrato del prestamo con Grupo Demo Holdings
 
 ### C03 - Tasa del prestamo con error de escala x1.000 (RN-PT-51)
 
-- **Actor:** Mario Cliente (C-ADM)
+- **Lo hace:** Mario Cliente (C-ADM)
 - **Contexto:** Con F2 devuelto, el cliente escribe la tasa 6800 (quiso decir 6,8 %).
 - **Asi arranca:** El F2 de EMPRESA DEMO fue devuelto por la firma con la observacion "Revise la tasa del prestamo"; entra Mario (cliente).
 - **Esperado:** El campo se marca en rojo y no deja enviar; con 6,8 se envia.
@@ -351,7 +356,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### C04 - La firma acepta los 4 formularios: pasa la compuerta C-ARR
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER) - **Relevo:** Sofia (T-SOC)
 - **Contexto:** El cliente envio todo; el gerente acepta F1 a F4.
 - **Asi arranca:** El cliente ya envio F1, F2, F3 y F4 de EMPRESA DEMO (con datos de ejemplo); entra el gerente.
 - **Esperado:** Con los 4 aceptados el encargo pasa a Validacion (C-ARR); la socia aprueba la compuerta y pasa a Analisis.
@@ -367,7 +372,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 7. Aceptar F3
 8. Abrir F4
 9. Aceptar F4: el encargo llega a la compuerta C-ARR
-10. Entrar como la socia
+10. Ahora entra Sofia (socia)
 11. Abrir EMPRESA DEMO
 12. Aprobar la compuerta C-ARR
 
@@ -375,7 +380,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### C05 - Invitado externo sin vencimiento no se crea (RN-PT-98)
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** Se invita a un auditor externo a ver los formularios.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Sin fecha de vencimiento se bloquea; con fecha se envia la invitacion (simulada).
@@ -393,7 +398,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### D01 - Importar Excel con tasa x1.000 y corregirla
 
-- **Actor:** Diego Documentador (T-DOC)
+- **Lo hace:** Diego Documentador (T-DOC)
 - **Contexto:** Se importa la matriz desde Excel; trae un prestamo con tasa 720 %.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Aparece la alerta RN-PT-51 en la celda de tasa; corregida a 7,2 desaparece.
@@ -409,7 +414,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### D02 - Vinculado sin Tax ID bloquea el paquete 1125
 
-- **Actor:** Diego Documentador (T-DOC)
+- **Lo hace:** Diego Documentador (T-DOC)
 - **Contexto:** Demo Envases Mexico no tiene Tax ID: es error A de la matriz.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** El paquete 1125 no se genera; con el Tax ID se genera (simulado).
@@ -428,7 +433,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### E01 - Rango intercuartil literal y ajuste a la mediana
 
-- **Actor:** Diego Documentador (T-DOC)
+- **Lo hace:** Diego Documentador (T-DOC)
 - **Contexto:** 10 comparables aceptados (uno rechazado). La parte analizada obtuvo 3,00 %.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Q1 4,30 - mediana 7,15 - Q3 9,45; fuera del rango: ajuste a la mediana (casilla 86).
@@ -443,7 +448,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### E02 - Rechazar un comparable con motivo recalcula el rango
 
-- **Actor:** Diego Documentador (T-DOC)
+- **Lo hace:** Diego Documentador (T-DOC)
 - **Contexto:** Se rechaza "Comparable Diez Inc." (14,00 %) por funciones distintas.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Con 9 valores la mediana pasa a 6,80 y el motivo queda en la bitacora.
@@ -458,7 +463,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### E03 - Compuerta C-EXT: justificacion del metodo y fuente de comparables
 
-- **Actor:** Diego Documentador (T-DOC)
+- **Lo hace:** Diego Documentador (T-DOC)
 - **Contexto:** INDUSTRIAS MUESTRA tiene comparables pero falta justificar el metodo (RN-PT-61).
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Con la justificacion C-EXT pasa; un comparable sin fuente la vuelve a bloquear (RN-PT-65).
@@ -477,7 +482,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### F01 - El worker dispara los flujos al llegar la fecha
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** Se adelanta el reloj simulado 10 dias: las programaciones de DI que vencen en septiembre se disparan 60 dias antes.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Se crean tareas nuevas en el tablero y las programaciones pasan a Disparada.
@@ -494,7 +499,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### F02 - Cambiar los dias antes, pausar y disparar ahora
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** La programacion CbC de EMPRESA DEMO dispara 30 dias antes; se cambia a 150 y se dispara manualmente.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Nueva fecha de disparo; al disparar se crea la tarea CbC.
@@ -511,7 +516,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### F03 - El tablero bloquea avanzar sin compuerta
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** Se intenta arrastrar la tarea IL de EMPRESA DEMO de "Insumos del cliente" a "Analisis" sin que el cliente haya enviado todo.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Movimiento rechazado con el motivo (RN-PT-40 / C-ARR) y registrado en la bitacora.
@@ -525,7 +530,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### F04 - El flujo crea la tarea en el tablero del sistema y se abre con su flujo
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** Se dispara la programacion CbC de EMPRESA DEMO. La tarea cae en el tablero del sistema (Administrar actividades) y se abre en el modal de tarea con el diagrama BPMN y sus formularios vinculados.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Tarjeta nueva en el tablero PRY-0071; la tarea muestra el flujo FLW-PT-CBC con la etapa actual y el formulario F1 (FORX-201) del constructor.
@@ -543,7 +548,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### F05 - El avance de la tarea respeta la compuerta del flujo
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** Desde el modal de la tarea IL de EMPRESA DEMO se intenta poner el Avance en "Analisis" sin que el cliente haya enviado todo.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** El sistema rechaza el cambio con el motivo de la compuerta (RN-PT-40 / C-ARR), la tarjeta no se mueve y queda en la bitacora.
@@ -558,7 +563,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### F06 - Disenador de flujos: la compuerta C-ARR sale por Aprobado o Devuelto
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** Se abre el flujo FLW-PT-IL en el disenador BPMN del sistema (modulo 000291) y se toca el nodo de la compuerta C-ARR.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** El panel Detalle de actividad muestra tipo Aprobacion (gateway), cargo T-SOC y las dos reglas de salida: Aprobado hacia el analisis y Devuelto hacia Solicitar insumos.
@@ -573,7 +578,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### F07 - Constructor de formularios: el F2 trae la regla de la tasa
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** Se abre el F2 en el constructor de formularios del sistema (motor EAV, modulo 000131) y se revisan las reglas del campo de la tasa del prestamo.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** El campo es condicional (visible si hay prestamos) y valida el rango de la tasa (RN-PT-51).
@@ -591,7 +596,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### G01 - Hallazgo sin RI-nn no se guarda; con RI pone el semaforo en rojo
 
-- **Actor:** Carla Calidad (T-QA)
+- **Lo hace:** Carla Calidad (T-QA)
 - **Contexto:** La revisora de calidad registra un hallazgo A sobre INDUSTRIAS MUESTRA.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Sin RI-nn se rechaza (RN-PT-91); con RI-07 se guarda y el semaforo pasa a rojo (RN-PT-92).
@@ -608,41 +613,42 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### G02 - C-EMI: solo el socio aprueba y nunca con hallazgo A abierto
 
-- **Actor:** Diego Documentador (T-DOC)
+- **Lo hace:** Diego Documentador (T-DOC) - **Relevo:** Sofia (T-SOC), Carla (T-QA)
 - **Contexto:** SERVICIOS PRUEBA tiene un hallazgo A abierto. El documentador intenta aprobar; luego la socia.
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** Documentador rechazado; socia bloqueada por el hallazgo; Diego corrige la DI y verifica (Candidato); Calidad cierra con evidencia; con el F-C3 guardado la socia aprueba.
+- **Esperado:** Documentador rechazado; socia bloqueada por el hallazgo; Diego corrige la DI, guarda el F-C3 y verifica (Candidato); Calidad cierra con evidencia; la socia aprueba.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
 1. Abrir SERVICIOS PRUEBA como documentador
 2. Intentar aprobar la emision: solo el socio
-3. Entrar como la socia
+3. Ahora entra Sofia (socia)
 4. Abrir SERVICIOS PRUEBA
 5. Intentar aprobar: bloqueado por el hallazgo A
 6. Intentar cerrar el hallazgo: solo Calidad
-7. Entrar como Diego (documentador)
+7. Ahora entra Diego (documentador / analista)
 8. Abrir la matriz de SERVICIOS PRUEBA
 9. Corregir el metodo de la fila 2 a CA
-10. Ir a Documento
-11. Correr la verificacion cruzada: documento en Candidato
-12. Entrar como Carla (Calidad)
-13. Abrir SERVICIOS PRUEBA
-14. Pulsar Cerrar hallazgo
-15. Escribir la evidencia del cierre
-16. Elegir la evidencia RI-02 y cerrar
-17. Entrar como la socia
-18. Abrir el analisis de SERVICIOS PRUEBA
-19. Escribir la justificacion del metodo
-20. Pulsar Sugerir descartes
-21. Guardar el F-C3
-22. Aprobar la emision
+10. Ir a Analisis
+11. Escribir la justificacion del metodo
+12. Pulsar Sugerir descartes
+13. Guardar el F-C3
+14. Ir a Documento
+15. Correr la verificacion cruzada: documento en Candidato
+16. Ahora entra Carla (revisora de calidad)
+17. Abrir SERVICIOS PRUEBA
+18. Pulsar Cerrar hallazgo
+19. Escribir la evidencia del cierre
+20. Elegir la evidencia RI-02 y cerrar
+21. Ahora entra Sofia (socia)
+22. Abrir SERVICIOS PRUEBA
+23. Aprobar la emision
 
 **Resultado obtenido:** CUMPLE - Aprobado por: Sofia Socia - etapa Aprobacion (C-EMI)
 
 ### G03 - Presentar ante la DIAN (simulado) y cargar acuses
 
-- **Actor:** Sofia Socia (T-SOC)
+- **Lo hace:** Sofia Socia (T-SOC)
 - **Contexto:** TECNOLOGIA SIMULADA esta lista: la socia aprueba y presenta.
 - **Asi arranca:** TECNOLOGIA SIMULADA tiene todo listo para emitir (la justificacion del metodo ya esta registrada); entra la socia.
 - **Esperado:** DI, IL e IM Presentadas y CbC Notificada con acuse simulado; tareas en Presentado.
@@ -658,7 +664,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### G04 - Presentacion extemporanea y exposicion a sancion
 
-- **Actor:** Sofia Socia (T-SOC)
+- **Lo hace:** Sofia Socia (T-SOC)
 - **Contexto:** El reloj llega al 25/09/2026 y COMERCIAL EJEMPLO (vence 10/09) se presenta tarde.
 - **Asi arranca:** COMERCIAL EJEMPLO tiene todo listo para emitir pero su DI vencio el 10/09; el reloj de la maqueta esta en el 25/09/2026. Entra la socia.
 - **Esperado:** La bitacora marca EXTEMPORANEA y la calculadora B1 muestra la exposicion con su tope y fuente.
@@ -678,7 +684,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### H01 - El cliente solo ve lo suyo y no ve borradores ni compuertas
 
-- **Actor:** Mario Cliente (C-ADM)
+- **Lo hace:** Mario Cliente (C-ADM)
 - **Contexto:** Mario (cliente de EMPRESA DEMO) entra a ECOREX con un menu reducido a lo suyo y su encargo en 3 pasos.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Ve solo los encargos de su empresa y de su grupo (4), cada uno en 3 pasos; menu solo del cliente y sin compuertas; no puede crear encargos (RN-PT-95).
@@ -694,7 +700,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### H11 - El cliente consulta sus entregables y vencimientos desde su menu
 
-- **Actor:** Mario Cliente (C-ADM)
+- **Lo hace:** Mario Cliente (C-ADM)
 - **Contexto:** Mario usa el menu de su portal: ve los entregables de cada encargo y las fechas ante la DIAN de su empresa en el calendario (mes, semana, dia y lista).
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Entregables por encargo; el calendario muestra el vencimiento en mes, semana y dia, y la lista tiene una fila por obligacion; nada de otros clientes.
@@ -714,7 +720,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### H12 - El cliente con varios encargos llega a cada uno desde su inicio
 
-- **Actor:** Mario Cliente (C-ADM)
+- **Lo hace:** Mario Cliente (C-ADM)
 - **Contexto:** EMPRESA DEMO tiene el ano 2025 en curso, el 2024 presentado, una correccion del 2024 y una empresa del grupo (DEMO ENVASES ANDINA). Mario ve sus proximos vencimientos arriba y sus encargos por estado abajo.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** La franja muestra las fechas en orden y cada una abre su encargo; En curso tiene 3 encargos y Anos anteriores el 2024 presentado con sus entregables.
@@ -730,7 +736,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### H02 - KPIs y semaforo de la cartera
 
-- **Actor:** Sofia Socia (T-SOC)
+- **Lo hace:** Sofia Socia (T-SOC)
 - **Contexto:** La socia revisa la cartera: clic en el KPI "Semaforo rojo".
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Solo queda SERVICIOS PRUEBA (hallazgo A abierto).
@@ -747,7 +753,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### A06 - El encargo nuevo nace en Borrador con su arbol de secciones e insumos
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** El gerente crea un encargo con el asistente (como en A01) y abre la pestana Documento.
 - **Asi arranca:** El gerente ya creo con el asistente el encargo de NUEVA DEMO EXPORT S.A.S. (es el caso A01 completo, paso a paso).
 - **Esperado:** Encargo en Borrador, sin flujos disparados, con el arbol de la biblioteca vigente (provisional) y la lista de insumos que pide.
@@ -762,7 +768,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### A07 - La socia activa el encargo: aviso sin cifras y tarjetas en el tablero
 
-- **Actor:** Sofia Socia (T-SOC)
+- **Lo hace:** Sofia Socia (T-SOC)
 - **Contexto:** El gerente creo el encargo en Borrador; la socia lo revisa y lo activa.
 - **Asi arranca:** El gerente ya creo en Borrador el encargo de NUEVA DEMO EXPORT S.A.S. (caso A01 completo); entra la socia.
 - **Esperado:** Biblioteca anclada (RN-PT-04), aviso al cliente sin cifras ni vinculados (RN-PT-96) y los flujos vencidos en el tablero.
@@ -778,7 +784,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### A08 - Biblioteca v4: el subtitulo nuevo solo llega a los encargos nuevos
 
-- **Actor:** Laura Metodologia (T-MET)
+- **Lo hace:** Laura Metodologia (T-MET) - **Relevo:** Andres (T-GER)
 - **Contexto:** Laura (metodologia) agrega el subtitulo 2.9 Reestructuraciones. Despues el gerente crea un encargo.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Los encargos activos siguen con la v3 (sin 2.9); el encargo nuevo trae el 2.9 (RN-PT-04).
@@ -788,7 +794,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 1. Ir a la Biblioteca
 2. Pulsar Nuevo subtitulo 2.9
 3. Publicar la v4
-4. Entrar como el gerente
+4. Ahora entra Andres (gerente del encargo)
 5. Abrir el Documento de INDUSTRIAS MUESTRA (anclado a v3): no cambia
 6. Cerrar la ficha
 7. Abrir el asistente Nuevo encargo
@@ -814,7 +820,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### A09 - Festivos, JNC y tarifas de sancion por ano (E1)
 
-- **Actor:** Laura Metodologia (T-MET)
+- **Lo hace:** Laura Metodologia (T-MET) - **Relevo:** Sofia (T-SOC)
 - **Contexto:** Laura (metodologia) prepara el AG 2026 en Borrador: agrega un festivo de septiembre de 2027 (simulado), una jurisdiccion a la lista JNC y ajusta una tarifa de sancion. El sistema rechaza lo que no cuadra y solo la socia aprueba.
 - **Asi arranca:** Parametros del AG 2026 en Borrador (estado base). Se anota el vencimiento actual del digito 1 para compararlo al final.
 - **Esperado:** Festivo de otro ano, festivo en fin de semana y JNC repetida se rechazan; metodologia no aprueba; la socia aprueba y el AG 2026 usa el festivo (el vencimiento se corre un dia habil), la JNC nueva y la tarifa nueva; el AG 2025 aprobado no cambia.
@@ -829,7 +835,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 6. Agregarla otra vez: rechazado (ya esta)
 7. Ajustar la tarifa B1 por mes de 0,1 % a 0,12 % (simulado)
 8. Intentar aprobar como metodologia: bloqueado (segregacion)
-9. Entrar como la socia: ve los cambios del borrador
+9. Ahora entra Sofia (socia): ve los cambios del borrador
 10. Aprobar los parametros del AG 2026
 
 **Resultado obtenido:** CUMPLE - AG 2026 Aprobado por Sofia Socia - 3 cambios - vencimiento digito 1: 09/09/2027 -> 10/09/2027 - JNC nueva solo en 2026: true - tarifa B1/mes 0,12 %
@@ -838,7 +844,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### C06 - Brecha declarada: el documento no existe y se dice por que
 
-- **Actor:** Mario Cliente (C-ADM)
+- **Lo hace:** Mario Cliente (C-ADM)
 - **Contexto:** El F2 fue devuelto y no hay contratos escritos con el vinculado. Mario declara la brecha con su motivo.
 - **Asi arranca:** El F2 de EMPRESA DEMO fue devuelto ("Falta el contrato del prestamo") y el campo Contratos esta vacio; entra Mario (cliente).
 - **Esperado:** El campo queda como Brecha declarada, cuenta para enviar y la socia la ve al aprobar C-ARR.
@@ -855,7 +861,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### C07 - Observacion por campo: abierta, respondida y cerrada
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER) - **Relevo:** Mario (C-ADM)
 - **Contexto:** El gerente observa el campo Contratos del F2; Mario responde y reenvia; el gerente cierra y acepta.
 - **Asi arranca:** El cliente ya envio el F2 de EMPRESA DEMO con datos de ejemplo; entra el gerente.
 - **Esperado:** La observacion pasa Abierta, Respondida y Cerrada; el F2 queda Aceptado solo despues de cerrarla.
@@ -867,13 +873,13 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 3. Pulsar Observar en el campo Contratos
 4. Escribir la observacion y guardar
 5. Devolver: viaja la observacion del campo
-6. Entrar como Mario (cliente)
+6. Ahora entra Mario (administrador del cliente)
 7. Abrir el F2 devuelto
 8. Pulsar Responder en la observacion
 9. Escribir la respuesta y guardar
 10. Pulsar Enviar a la firma
 11. Marcar la declaracion de veracidad y confirmar
-12. Entrar como el gerente
+12. Ahora entra Andres (gerente del encargo)
 13. Abrir EMPRESA DEMO - Formularios
 14. Abrir el F2 reenviado
 15. Intentar aceptar con la observacion sin cerrar: bloqueado
@@ -884,7 +890,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### C08 - F2 por plantilla Excel: resumen de lo leido antes de confirmar
 
-- **Actor:** Mario Cliente (C-ADM)
+- **Lo hace:** Mario Cliente (C-ADM)
 - **Contexto:** Mario descarga la plantilla del F2, la diligencia fuera de linea y la carga.
 - **Asi arranca:** El F2 de EMPRESA DEMO fue devuelto con la observacion "Use la plantilla" y sin matriz cargada; entra Mario (cliente).
 - **Esperado:** Antes de guardar ve vinculados, operaciones, totales y alertas; al confirmar queda en el expediente con RI-nn.
@@ -900,7 +906,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### C09 - EEFF de 60 MB y anexos con hoja de otro cliente: RI-nn, SHA-256 y alerta
 
-- **Actor:** Mario Cliente (C-ADM)
+- **Lo hace:** Mario Cliente (C-ADM)
 - **Contexto:** Mario carga los estados financieros (60 MB) y un Excel de anexos que trae una hoja de otra empresa y vinculos externos.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Cada archivo recibe RI-nn y huella; el Excel muestra las alertas RN-PT-44.
@@ -916,7 +922,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### C10 - C-ARR: la socia no aprueba con un F4 vacio; con todo aceptado si
 
-- **Actor:** Sofia Socia (T-SOC)
+- **Lo hace:** Sofia Socia (T-SOC) - **Relevo:** Andres (T-GER), Mario (C-ADM)
 - **Contexto:** EMPRESA DEMO tiene F1 a F3 aceptados y un F4 que llego vacio.
 - **Asi arranca:** EMPRESA DEMO tiene F1, F2 y F3 aceptados y un F4 que llego vacio; entra la socia.
 - **Esperado:** Bloqueada (RN-PT-40); el gerente no puede aceptar un F4 vacio; tras completarlo, la socia aprueba y el encargo pasa a Analisis.
@@ -925,22 +931,22 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 1. Abrir EMPRESA DEMO
 2. Intentar aprobar C-ARR: bloqueada por el F4 vacio
-3. Entrar como el gerente
+3. Ahora entra Andres (gerente del encargo)
 4. Abrir EMPRESA DEMO - Formularios
 5. Abrir el F4
 6. Intentar aceptar el F4 vacio: bloqueado
 7. Pulsar Devolver
 8. Escribir el motivo y confirmar
-9. Entrar como Mario (cliente)
+9. Ahora entra Mario (administrador del cliente)
 10. Abrir el F4 devuelto
 11. Diligenciar el cuestionario (relleno de ejemplo)
 12. Pulsar Enviar a la firma
 13. Marcar la declaracion de veracidad y confirmar
-14. Entrar como el gerente
+14. Ahora entra Andres (gerente del encargo)
 15. Abrir EMPRESA DEMO - Formularios
 16. Abrir el F4 completo
 17. Aceptar el F4
-18. Entrar como la socia
+18. Ahora entra Sofia (socia)
 19. Abrir EMPRESA DEMO
 20. Aprobar C-ARR: pasa a Analisis
 
@@ -950,7 +956,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### D03 - Validaciones V1 a V3 con la celda exacta
 
-- **Actor:** Diego Documentador (T-DOC)
+- **Lo hace:** Diego Documentador (T-DOC)
 - **Contexto:** La matriz de EMPRESA DEMO trae un monto en cero y el F2 declara 3 vinculados cuando la matriz tiene 4.
 - **Asi arranca:** La matriz de EMPRESA DEMO trae un monto en cero (fila 2) y el F2 declara 3 vinculados cuando la matriz tiene 4.
 - **Esperado:** V1 senala la Hoja Operaciones, celda D3, con boton Ir; V3 compara el F2 con la matriz.
@@ -964,7 +970,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### D04 - Paquete 1125: totales de las casillas 27 a 33 y XML de ejemplo
 
-- **Actor:** Diego Documentador (T-DOC)
+- **Lo hace:** Diego Documentador (T-DOC)
 - **Contexto:** Se genera el paquete de INDUSTRIAS MUESTRA y se abre el XML ilustrativo.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Totales 27 a 33 cuadrados (R1125-14); XML con el nombre Dmuisca, marcado SIMULACION y "no se presenta".
@@ -982,7 +988,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### E04 - F-C3 sin justificacion o sin descarte no se guarda
 
-- **Actor:** Diego Documentador (T-DOC)
+- **Lo hace:** Diego Documentador (T-DOC)
 - **Contexto:** Diego intenta guardar el F-C3 de INDUSTRIAS MUESTRA vacio y luego sin descartar los otros metodos.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Dos bloqueos (RN-PT-61); con los motivos tipo revisados se guarda y C-EXT pasa a verde.
@@ -999,7 +1005,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### E05 - El ajuste va a la casilla 86 del formato 1125
 
-- **Actor:** Diego Documentador (T-DOC)
+- **Lo hace:** Diego Documentador (T-DOC)
 - **Contexto:** EMPRESA DEMO queda fuera del rango (3,00 %).
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** El calculo del ajuste dice que el valor va a la casilla 86 (R1125-10).
@@ -1014,7 +1020,7 @@ Casilla 86
 
 ### E06 - Cambia el rango: el 3.10, el 4, el resumen y el paquete DI quedan Desactualizados
 
-- **Actor:** Diego Documentador (T-DOC)
+- **Lo hace:** Diego Documentador (T-DOC)
 - **Contexto:** SERVICIOS PRUEBA tiene el documento aprobado y el paquete generado. Diego rechaza un comparable.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** RN-PT-81: las secciones que usan el rango y el paquete DI pasan a Desactualizado.
@@ -1034,7 +1040,7 @@ Casilla 86
 
 ### G05 - Panel de la seccion y borrador IA con una cifra sin fuente marcada
 
-- **Actor:** Diego Documentador (T-DOC)
+- **Lo hace:** Diego Documentador (T-DOC)
 - **Contexto:** Diego trabaja INDUSTRIAS MUESTRA: el resumen ejecutivo no se redacta sin F-C3; el 2.2 sale con una marca [[validacion]].
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** RN-PT-85 bloquea sin insumo; RN-PT-82 bloquea aprobar con marca; con la fuente se aprueba y el avance sube por peso.
@@ -1060,7 +1066,7 @@ Casilla 86
 
 ### G06 - Verificacion cruzada: el cotejo AL-DI encuentra otro metodo en la DI
 
-- **Actor:** Diego Documentador (T-DOC)
+- **Lo hace:** Diego Documentador (T-DOC)
 - **Contexto:** INDUSTRIAS MUESTRA tiene el documento aprobado con TU. En la matriz de la DI alguien dejo CA en la fila 2.
 - **Asi arranca:** INDUSTRIAS MUESTRA tiene el F-C3 guardado, C-ARR aprobada y el documento aprobado con TU; entra Diego.
 - **Esperado:** RN-PT-87: reporte de cotejo en el expediente, hallazgo A automatico, semaforo rojo y el documento no pasa a Candidato.
@@ -1077,7 +1083,7 @@ Casilla 86
 
 ### G07 - Un residuo "F3.1" bloquea C-EMI hasta quitarlo
 
-- **Actor:** Diego Documentador (T-DOC)
+- **Lo hace:** Diego Documentador (T-DOC) - **Relevo:** Sofia (T-SOC)
 - **Contexto:** Todo esta aprobado menos el 2.5. Su borrador trae "(respuesta F3.1 del cuestionario)".
 - **Asi arranca:** INDUSTRIAS MUESTRA tiene todo aprobado menos la seccion 2.5, sin hallazgos abiertos; entra Diego.
 - **Esperado:** Aprobar el 2.5 sube el avance a 100 %; la verificacion y C-EMI se bloquean por el residuo (RN-PT-88); quitado, el documento pasa a Candidato.
@@ -1090,10 +1096,10 @@ Casilla 86
 4. Aceptar el borrador
 5. Aprobar el 2.5: el avance sube a 100 %
 6. Correr la verificacion cruzada: aparece el residuo "F3.1"
-7. Entrar como la socia
+7. Ahora entra Sofia (socia)
 8. Abrir INDUSTRIAS MUESTRA
 9. Intentar aprobar la emision: bloqueada por el residuo
-10. Entrar como Diego
+10. Ahora entra Diego (documentador / analista)
 11. Abrir el Documento
 12. Elegir la seccion 2.5
 13. Quitar el residuo
@@ -1105,7 +1111,7 @@ Casilla 86
 
 ### G08 - Solo Calidad cierra un hallazgo y con evidencia; semaforo A rojo, B amarillo, C verde
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER) - **Relevo:** Carla (T-QA)
 - **Contexto:** INDUSTRIAS MUESTRA tiene un hallazgo B abierto (amarillo). El gerente intenta cerrarlo; luego Carla (Calidad).
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Gerente rechazado; sin evidencia no cierra; con evidencia queda Cerrado y el semaforo pasa a verde; un hallazgo C no lo cambia.
@@ -1114,7 +1120,7 @@ Casilla 86
 
 1. Abrir INDUSTRIAS MUESTRA: semaforo amarillo
 2. El gerente intenta cerrar el hallazgo: rechazado
-3. Entrar como Carla (Calidad)
+3. Ahora entra Carla (revisora de calidad)
 4. Abrir INDUSTRIAS MUESTRA
 5. Pulsar Cerrar hallazgo
 6. Guardar sin evidencia: bloqueado
@@ -1130,7 +1136,7 @@ Casilla 86
 
 ### G09 - La socia aprueba C-EMI y el gerente publica una version inmutable
 
-- **Actor:** Sofia Socia (T-SOC)
+- **Lo hace:** Sofia Socia (T-SOC) - **Relevo:** Andres (T-GER)
 - **Contexto:** TECNOLOGIA SIMULADA tiene el documento en Candidato.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Version 1 publicada con SHA-256 por archivo; un segundo intento no la sobrescribe.
@@ -1140,7 +1146,7 @@ Casilla 86
 1. Abrir TECNOLOGIA SIMULADA
 2. Aprobar la emision
 3. La socia intenta publicar: solo el gerente
-4. Entrar como el gerente
+4. Ahora entra Andres (gerente del encargo)
 5. Abrir el Documento de TECNOLOGIA SIMULADA
 6. Publicar: version 1 con SHA-256
 7. Publicar otra vez: no se sobrescribe
@@ -1149,7 +1155,7 @@ Casilla 86
 
 ### G10 - El mismo hallazgo en 3 encargos propone cambiar la plantilla
 
-- **Actor:** Carla Calidad (T-QA)
+- **Lo hace:** Carla Calidad (T-QA) - **Relevo:** Laura (T-MET)
 - **Contexto:** Ya hay hallazgos AL-DI en SERVICIOS PRUEBA y FARMA DEMOSTRATIVA. Carla registra uno en INDUSTRIAS MUESTRA.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** La Biblioteca alerta 3 encargos y propone el cambio; metodologia lo acepta y sube la version.
@@ -1163,16 +1169,49 @@ Casilla 86
 5. Escribir la descripcion y guardar
 6. Ir a Biblioteca - Mejora continua: alerta en 3 encargos
 7. Proponer el cambio en el 3.2
-8. Entrar como Laura (metodologia)
+8. Ahora entra Laura (responsable de metodologia)
 9. Aceptar la propuesta: sube la version
 
 **Resultado obtenido:** CUMPLE - Biblioteca v4 - 3 encargos
+
+### G11 - Calidad revisa, pero no aprueba la emision ni publica
+
+- **Lo hace:** Carla Calidad (T-QA)
+- **Contexto:** Carla (Calidad) abre TECNOLOGIA SIMULADA, lista para la aprobacion de la socia.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Aprobar la emision es de la socia y publicar es del gerente: los dos intentos de Carla se bloquean y el encargo no cambia.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir TECNOLOGIA SIMULADA
+2. Intentar aprobar la emision: solo la socia
+3. Ir a Documento
+4. Intentar publicar: solo el gerente
+
+**Resultado obtenido:** CUMPLE - Emision: pendiente - publicado: no
+
+### G12 - Calidad cierra un hallazgo solo con evidencia de la correccion
+
+- **Lo hace:** Carla Calidad (T-QA)
+- **Contexto:** SERVICIOS PRUEBA tiene un hallazgo A abierto. Carla intenta cerrarlo sin evidencia y luego con ella.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Sin evidencia no se cierra; con la evidencia y su RI-nn queda Cerrado a nombre de Carla y deja de bloquear la emision.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir SERVICIOS PRUEBA
+2. Pulsar Cerrar hallazgo
+3. Cerrar sin evidencia: bloqueado
+4. Escribir la evidencia de la correccion
+5. Elegir la evidencia RI-02 y cerrar
+
+**Resultado obtenido:** CUMPLE - Sin evidencia: Abierto - despues: Cerrado por Carla Calidad
 
 ## Roles y portal
 
 ### H03 - Primer ingreso: invitacion de 72 h, MFA y autorizacion de datos
 
-- **Actor:** Elena Comercial (C-ADM)
+- **Lo hace:** Elena Comercial (C-ADM)
 - **Contexto:** Elena (COMERCIAL EJEMPLO) fue invitada el 14/07 y entra por primera vez.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Codigo errado rechazado; con el correcto y la autorizacion (Ley 1581 de 2012) ve "Que me falta".
@@ -1189,7 +1228,7 @@ Casilla 86
 
 ### H04 - La invitacion vence a las 72 horas
 
-- **Actor:** Elena Comercial (C-ADM)
+- **Lo hace:** Elena Comercial (C-ADM) - **Relevo:** Andres (T-GER)
 - **Contexto:** Elena no entro a tiempo: el reloj va en el 20/07.
 - **Asi arranca:** Elena (COMERCIAL EJEMPLO) fue invitada el 14/07 y no entro a tiempo; el reloj de la maqueta esta en el 20/07/2026.
 - **Esperado:** El portal muestra Invitacion vencida; la firma ve el estado y puede reenviarla.
@@ -1197,7 +1236,7 @@ Casilla 86
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
 1. Pantalla de invitacion vencida (mirar)
-2. Entrar como el gerente (firma)
+2. Ahora entra Andres (gerente del encargo)
 3. Abrir COMERCIAL EJEMPLO - Formularios: acceso vencido
 4. Reenviar la invitacion
 
@@ -1205,7 +1244,7 @@ Casilla 86
 
 ### H05 - La administradora invita a su equipo por secciones; un externo sin fecha se rechaza
 
-- **Actor:** Mario Cliente (C-ADM)
+- **Lo hace:** Mario Cliente (C-ADM)
 - **Contexto:** Mario invita a un asesor externo para el F2.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Sin fecha de vencimiento se rechaza (RN-PT-98); con fecha queda invitado con la seccion F2.
@@ -1222,7 +1261,7 @@ Casilla 86
 
 ### H06 - La colaboradora solo ve sus secciones y no abre archivos de otro cliente
 
-- **Actor:** Paula Colaboradora (C-COL)
+- **Lo hace:** Paula Colaboradora (C-COL)
 - **Contexto:** Paula tiene asignados F2 y F3. Pega la URL de un archivo de COMERCIAL EJEMPLO.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** F1 y F4 aparecen como asignados a otro usuario; la URL ajena da 403 y queda en la bitacora de ese encargo.
@@ -1236,9 +1275,60 @@ Casilla 86
 
 **Resultado obtenido:** CUMPLE - Acceso denegado (403) a RI-02 para Paula Colaboradora (el archivo pertenece a otro cliente) desde IP 192.0.2.15 (simulada)
 
+### H13 - La colaboradora llena y envia el formulario que le asignaron
+
+- **Lo hace:** Paula Colaboradora (C-COL)
+- **Contexto:** Paula tiene asignados F2 y F3 de EMPRESA DEMO. Llena el F3 (estados financieros) y lo envia.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** El F3 queda Enviado con la declaracion de veracidad a nombre de Paula; F1 y F4 siguen siendo de Mario.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Portal de Paula: F2 y F3 son suyos; F1 y F4 los llena otra persona (mirar)
+2. Abrir el F3
+3. Escribir los costos y gastos operacionales
+4. Escribir los egresos con vinculados
+5. Adjuntar los estados financieros firmados (simulado)
+6. Pulsar Enviar a la firma
+7. Marcar la declaracion de veracidad y confirmar
+
+**Resultado obtenido:** CUMPLE - F3: Enviado - firmado por Paula Colaboradora
+
+### H14 - La colaboradora responde la observacion de su formulario
+
+- **Lo hace:** Paula Colaboradora (C-COL)
+- **Contexto:** La firma devolvio el F2 con una observacion en Contratos. El F2 es de Paula: ella responde y lo reenvia.
+- **Asi arranca:** La firma devolvio el F2 de EMPRESA DEMO con la observacion "Adjunte la version firmada por las dos partes" en el campo Contratos. Entra Paula (colaboradora), que tiene asignado el F2.
+- **Esperado:** La observacion pasa a Respondida con la respuesta de Paula y el F2 vuelve a Enviado; Mario no tuvo que intervenir.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir el F2 devuelto
+2. Pulsar Responder en la observacion
+3. Escribir la respuesta y guardar
+4. Pulsar Enviar a la firma
+5. Marcar la declaracion de veracidad y confirmar
+
+**Resultado obtenido:** CUMPLE - F2: Enviado - observacion Respondida - respondio Paula Colaboradora
+
+### H15 - La colaboradora no envia lo que no le toca ni administra el equipo
+
+- **Lo hace:** Paula Colaboradora (C-COL)
+- **Contexto:** Paula abre su F2 y alguien fuerza desde su sesion el envio del F1, que es de Mario.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** La peticion se rechaza y queda en la bitacora; el F1 no cambia; Paula no ve Mi equipo (solo el administrador invita).
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Portal: el F1 esta bloqueado, lo llena Mario (mirar)
+2. Abrir su F2
+3. [Prueba tecnica] Forzar el envio del F1 con la sesion de Paula: rechazado
+
+**Resultado obtenido:** CUMPLE - F1: En diligenciamiento - Intento bloqueado: Paula Colaboradora quiso enviar el F1, asignado a otro usuario de su empresa
+
 ### H07 - Entregables: enlace de 15 minutos y descarga en la bitacora
 
-- **Actor:** Tatiana Cliente (C-ADM)
+- **Lo hace:** Tatiana Cliente (C-ADM)
 - **Contexto:** TECNOLOGIA SIMULADA ya tiene la version 1 publicada. Tatiana descarga el informe.
 - **Asi arranca:** TECNOLOGIA SIMULADA tiene la emision aprobada por la socia y la version 1 publicada por el gerente (caso G09); entra Tatiana (cliente).
 - **Esperado:** Cada descarga queda en la bitacora; a los 16 minutos el enlace vencio y hay que generar otro (RN-PT-97).
@@ -1257,7 +1347,7 @@ Casilla 86
 
 ### H08 - El cliente ve el estado por obligacion y carga los acuses
 
-- **Actor:** Tatiana Cliente (C-ADM)
+- **Lo hace:** Tatiana Cliente (C-ADM)
 - **Contexto:** Con la emision aprobada, Tatiana carga los numeros de acuse que le dio la DIAN.
 - **Asi arranca:** La socia ya aprobo la emision de TECNOLOGIA SIMULADA; entra Tatiana (cliente) con los acuses que le dio la DIAN.
 - **Esperado:** Un numero corto se rechaza; con todos los acuses el encargo pasa a Presentado.
@@ -1275,7 +1365,7 @@ Casilla 86
 
 ### H09 - Cartera de la socia: etapas, vencimientos y rojo por holgura negativa
 
-- **Actor:** Sofia Socia (T-SOC)
+- **Lo hace:** Sofia Socia (T-SOC)
 - **Contexto:** La socia mira la cartera y adelanta el reloj 40 dias.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Barras por etapa, vencimientos de 6 semanas por semana y encargos en rojo por holgura negativa.
@@ -1291,7 +1381,7 @@ Casilla 86
 
 ### H10 - Exposicion por presentar la DI 12 dias habiles tarde
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** El gerente calcula la sancion B1 de COMERCIAL EJEMPLO contando dias habiles.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** La fecha de presentacion se cuenta en dias habiles y la exposicion sale con su fuente.
@@ -1308,7 +1398,7 @@ Casilla 86
 
 ### NV-A01 - El cliente no paga: la socia suspende el encargo
 
-- **Actor:** Sofia Socia (T-SOC)
+- **Lo hace:** Sofia Socia (T-SOC) - **Relevo:** Mario (C-ADM)
 - **Contexto:** EMPRESA DEMO tiene la factura vencida a 60 dias. La socia suspende el encargo sin perder lo hecho.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Sin motivo no se suspende; con motivo el encargo queda Suspendido, las programaciones pausadas, el worker no dispara nada, el tablero no deja avanzar y el cliente ve "Encargo suspendido". Nada se borra.
@@ -1324,14 +1414,14 @@ Casilla 86
 7. Arrastrar una tarjeta del encargo a Terminado: el tablero no deja moverla
 8. Adelantar el reloj 20 dias: el worker no dispara nada del encargo
 9. Cerrar el reloj
-10. Entrar como Mario (cliente)
+10. Ahora entra Mario (administrador del cliente)
 11. Su encargo aparece suspendido en el portal (mirar)
 
 **Resultado obtenido:** CUMPLE - Estado: Suspendido - sin motivo bloqueado: 1 - mover tarea: false - disparos del worker: 0 - programaciones activas: 0 - tareas 3 de 3 - cliente ve: "Encargo suspendido: comuniquese con la firma"
 
 ### NV-A02 - El cliente paga y el encargo se reanuda sin rafaga
 
-- **Actor:** Sofia Socia (T-SOC)
+- **Lo hace:** Sofia Socia (T-SOC)
 - **Contexto:** Tras NV-A01 pasan 130 dias con el encargo suspendido. El cliente paga y la socia reanuda.
 - **Asi arranca:** La socia ya suspendio el encargo de EMPRESA DEMO (caso NV-A01) y el reloj avanzo 130 dias con la suspension: varias programaciones vencieron en ese tiempo.
 - **Esperado:** Vuelve a la misma etapa; lo vencido durante la suspension no se dispara solo: se decide una por una (disparar u omitir) y no se duplican tareas.
@@ -1347,7 +1437,7 @@ Casilla 86
 
 ### NV-A03 - El cliente cancela la orden a mitad del trabajo
 
-- **Actor:** Sofia Socia (T-SOC)
+- **Lo hace:** Sofia Socia (T-SOC) - **Relevo:** Mario (C-ADM)
 - **Contexto:** EMPRESA DEMO cancela el encargo con el trabajo en curso.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Antes de confirmar se ve el impacto y el avance para facturar; despues el encargo queda Cancelado, las tareas se cierran como Cancelada sin borrarse, las programaciones se detienen y las invitaciones se revocan.
@@ -1359,14 +1449,14 @@ Casilla 86
 3. Escribir el motivo y confirmar
 4. Cerrar la ficha
 5. Ver el tablero: tarjetas en Cancelada
-6. Entrar como Mario (cliente)
+6. Ahora entra Mario (administrador del cliente)
 7. Su encargo aparece cancelado en el portal (mirar)
 
 **Resultado obtenido:** CUMPLE - Estado: Cancelado - tareas 3 de 3 (abiertas sin cancelar: 0) - programaciones vivas: 0 - invitaciones vigentes: 0 - impacto mostrado: si
 
 ### NV-A04 - Se cancelo el encargo equivocado: deshacer dentro de 30 dias
 
-- **Actor:** Sofia Socia (T-SOC)
+- **Lo hace:** Sofia Socia (T-SOC)
 - **Contexto:** Tras NV-A03 la socia nota que cancelo el encargo equivocado y lo deshace. Luego se prueba el limite de 30 dias.
 - **Asi arranca:** La socia ya cancelo el encargo de EMPRESA DEMO con su motivo (caso NV-A03).
 - **Esperado:** Vuelve a la etapa previa, las tareas se reabren y las programaciones quedan pausadas para revisar; pasados 30 dias ya no se puede deshacer.
@@ -1385,7 +1475,7 @@ Casilla 86
 
 ### NV-A05 - Se cancela una sola obligacion: el IM lo presenta la matriz
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER) - **Relevo:** Sofia (T-SOC)
 - **Contexto:** El cliente informa que el informe maestro lo presenta la casa matriz. El gerente lo marca No aplica con soporte, la socia aprueba y luego se revierte.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Sin soporte no se pide; con soporte y aprobacion de la socia el IM queda No aplica y su programacion y tareas se cancelan; DI e IL no cambian; al revertir vuelve a Pendiente con la programacion pausada para revisar.
@@ -1396,7 +1486,7 @@ Casilla 86
 2. Pulsar No aplica en el IM
 3. Escribir el motivo y pedir sin soporte: bloqueado
 4. Adjuntar la carta del grupo y pedir aprobacion
-5. Entrar como la socia
+5. Ahora entra Sofia (socia)
 6. Abrir el encargo
 7. Aprobar el No aplica del IM
 8. Revertir a Pendiente
@@ -1405,7 +1495,7 @@ Casilla 86
 
 ### NV-A06 - El cliente se va a otra firma: cerrar y entregar el expediente
 
-- **Actor:** Sofia Socia (T-SOC)
+- **Lo hace:** Sofia Socia (T-SOC)
 - **Contexto:** Un cliente con todo presentado cambia de firma. La socia cierra el encargo, genera el paquete y fija el fin del acceso al portal.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** El paquete lleva entregables, acuses y bitacora de descargas, no los papeles internos; el encargo queda Cerrado sin botones de reapertura y el acceso del cliente vence en la fecha fijada.
@@ -1422,7 +1512,7 @@ Casilla 86
 
 ### NV-B02 - La socia aprobo C-ARR por error y la revierte
 
-- **Actor:** Sofia Socia (T-SOC)
+- **Lo hace:** Sofia Socia (T-SOC)
 - **Contexto:** COMERCIAL ANALISIS tiene C-ARR aprobada y esta en Analisis. La socia nota que aprobo el encargo equivocado y revierte la compuerta.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Sin motivo no revierte; con motivo C-ARR vuelve a Pendiente, la aprobacion original queda en el historial, las tareas salen por Devuelto a "Validacion (C-ARR)" y quedan marcadas.
@@ -1439,7 +1529,7 @@ Casilla 86
 
 ### NV-B08 - Devolver una tarjeta a la etapa anterior exige motivo
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER) - **Relevo:** Mario (C-ADM)
 - **Contexto:** El borrador de una tarea de COMERCIAL ANALISIS se hizo con el rango viejo. El gerente la devuelve una columna.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Al retroceder se pide motivo; sin motivo no se mueve; con motivo la tarea vuelve, el flujo sale por Devuelto y se avisa al responsable. El cliente no puede retroceder tarjetas.
@@ -1450,14 +1540,14 @@ Casilla 86
 2. Arrastrar la tarjeta de COMERCIAL ANALISIS a la columna anterior: pide motivo
 3. Devolver sin motivo: bloqueado
 4. Escribir el motivo y devolver
-5. Entrar como Mario (cliente)
+5. Ahora entra Mario (administrador del cliente)
 6. El cliente no tiene tablero; se fuerza la peticion de retroceder: rechazada
 
 **Resultado obtenido:** CUMPLE - T-PT-0007: pidio motivo si - sin motivo quedo en Analisis - con motivo paso de Analisis a Validacion (C-ARR) - cliente pudo retroceder: false
 
 ### NV-B07 - Se rechaza un comparable por error y se restaura con motivo
 
-- **Actor:** Diego Documentador (T-DOC)
+- **Lo hace:** Diego Documentador (T-DOC)
 - **Contexto:** Diego rechaza "Comparable Diez Inc." y luego ve que el motivo era equivocado.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Restaurar pide motivo; el rango vuelve al valor original; el comparable guarda los dos movimientos en su historial.
@@ -1477,7 +1567,7 @@ Casilla 86
 
 ### NV-B04 - La version publicada tiene un error: nace la version 2
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER) - **Relevo:** Sofia (T-SOC), Tatiana (C-ADM)
 - **Contexto:** Tras publicar la version 1 de TECNOLOGIA SIMULADA, el cliente detecta un error de digitacion.
 - **Asi arranca:** La socia ya aprobo la emision de TECNOLOGIA SIMULADA y el gerente publico la version 1 (caso G09).
 - **Esperado:** La version 1 no se edita ni se sobrescribe; se abre la 2 con motivo; vuelve a necesitar C-EMI; el cliente ve la 2 vigente y la 1 Reemplazada y descargable.
@@ -1489,20 +1579,20 @@ Casilla 86
 3. Confirmar sin motivo: bloqueado
 4. Escribir el motivo y abrir la version 2
 5. Publicar sin C-EMI: bloqueado
-6. Entrar como la socia
+6. Ahora entra Sofia (socia)
 7. Abrir TECNOLOGIA SIMULADA
 8. Aprobar de nuevo la emision
-9. Entrar como el gerente
+9. Ahora entra Andres (gerente del encargo)
 10. Abrir el documento
 11. Publicar la version 2
-12. Entrar como Tatiana (cliente)
+12. Ahora entra Tatiana (administradora del cliente)
 13. Paso 2: Ver entregables: la v2 vigente y la v1 Reemplazada
 
 **Resultado obtenido:** CUMPLE - Vigente: v2 - v1 Reemplazada con su huella intacta: si - publicar sin C-EMI bloqueado: true - sin motivo bloqueado: 1 - entregables muestran la v1 Reemplazada: si
 
 ### NV-B01 - El cliente necesita corregir un formulario ya aceptado
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** En INDUSTRIAS MUESTRA el contrato del prestamo cambio despues de aceptado el F2. El gerente lo reabre a pedido del cliente.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Sin motivo no se reabre; con motivo el F2 vuelve a Devuelto, la version aceptada queda en el historial, lo que depende de el queda Desactualizado y C-ARR requiere re-aprobacion.
@@ -1518,7 +1608,7 @@ Casilla 86
 
 ### NV-B03 - Aparece un hallazgo A despues de aprobada la emision
 
-- **Actor:** Carla Calidad (T-QA)
+- **Lo hace:** Carla Calidad (T-QA) - **Relevo:** Andres (T-GER)
 - **Contexto:** La socia aprobo C-EMI de TECNOLOGIA SIMULADA; antes de publicar, Calidad encuentra un error de calculo.
 - **Asi arranca:** La socia ya aprobo la emision (C-EMI) de TECNOLOGIA SIMULADA; aun no se publica. Entra Carla (Calidad).
 - **Esperado:** Al registrar el hallazgo A, C-EMI vuelve sola a Pendiente con su motivo y queda en el historial; publicar queda bloqueado.
@@ -1531,7 +1621,7 @@ Casilla 86
 4. Elegir el tipo AL-DI
 5. Elegir la evidencia RI-07
 6. Escribir la descripcion y guardar: C-EMI vuelve sola a Pendiente
-7. Entrar como el gerente
+7. Ahora entra Andres (gerente del encargo)
 8. Abrir el documento
 9. Intentar publicar: bloqueado
 
@@ -1539,7 +1629,7 @@ Casilla 86
 
 ### NV-B05 - Ya presentada, se descubre un error en la declaracion informativa
 
-- **Actor:** Sofia Socia (T-SOC)
+- **Lo hace:** Sofia Socia (T-SOC)
 - **Contexto:** En un encargo presentado se omitio una operacion. La socia corrige la DI.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Se crea un encargo de correccion enlazado con la sancion reducida al 50 %; lo presentado queda intacto; al cargar el acuse, la DI original queda Corregida.
@@ -1556,7 +1646,7 @@ Casilla 86
 
 ### NV-B06 - Corregir el informe local presentado: cuanto cuesta y cuando ya no se puede
 
-- **Actor:** Sofia Socia (T-SOC)
+- **Lo hace:** Sofia Socia (T-SOC)
 - **Contexto:** Hay que cambiar el metodo de una operacion del IL presentado.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Voluntaria: 1 % con tope 5.000 UVT; tras requerimiento: 4 % con tope 20.000 UVT; tras liquidacion oficial: bloqueado.
@@ -1572,7 +1662,7 @@ Casilla 86
 
 ### NV-C01 - Matriz con las columnas en otro orden y sin Tax ID
 
-- **Actor:** Diego Documentador (T-DOC)
+- **Lo hace:** Diego Documentador (T-DOC)
 - **Contexto:** El cliente cambio el orden de las columnas y borro la de Tax ID (KDM-01).
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Se propone el mapeo por encabezado; por faltar una columna obligatoria se rechaza el archivo completo; ninguna fila queda a medio cargar.
@@ -1587,7 +1677,7 @@ Casilla 86
 
 ### NV-C02 - Numeros con formato de otro pais
 
-- **Actor:** Diego Documentador (T-DOC)
+- **Lo hace:** Diego Documentador (T-DOC)
 - **Contexto:** La matriz viene con separadores de EE. UU. (KDM-02).
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Se muestra como se leyo cada valor y nada se carga hasta confirmar; al confirmar, 1,234,567.89 entra como 1.234.567,89.
@@ -1606,7 +1696,7 @@ Casilla 86
 
 ### NV-C03 - Archivo vacio, protegido o con virus
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** Se cargan KDM-03 (protegido), KDM-04 (EICAR) y KDM-05 (0 bytes).
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Los tres quedan rechazados o en cuarentena con su motivo; ninguno entra al expediente; se avisa al cliente y al gerente.
@@ -1628,7 +1718,7 @@ Casilla 86
 
 ### NV-C04 - El mismo archivo dos veces y una version nueva
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** El gerente sube los EEFF que mando el cliente, los vuelve a subir por error (KDM-06) y luego llega una version corregida (KDM-06b).
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** El duplicado se detecta por la huella y no se agrega; la version nueva deja la anterior en Reemplazado y lo que depende de los EEFF queda Desactualizado.
@@ -1650,7 +1740,7 @@ Casilla 86
 
 ### NV-C05 - EEFF de otro ano
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** Llegan los EEFF de 2024 para el AG 2025 (KDM-07).
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Alerta de periodo; no se aceptan sin observacion firmada; con ella quedan aceptados y trazados.
@@ -1667,7 +1757,7 @@ Casilla 86
 
 ### NV-C06 - Montos en otra moneda
 
-- **Actor:** Diego Documentador (T-DOC)
+- **Lo hace:** Diego Documentador (T-DOC)
 - **Contexto:** La matriz viene en USD marcada como COP (KDM-08).
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Alerta por orden de magnitud frente a los EEFF; se convierte con la TRM de los parametros y la conversion queda trazada en cada fila.
@@ -1683,7 +1773,7 @@ Casilla 86
 
 ### NV-C07 - La matriz no cuadra con los EEFF
 
-- **Actor:** Diego Documentador (T-DOC)
+- **Lo hace:** Diego Documentador (T-DOC)
 - **Contexto:** Las operaciones con vinculados superan en 12 % los ingresos de los EEFF (KDM-10).
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** La carga se permite con una observacion; C-AM queda bloqueada hasta cerrarla con explicacion.
@@ -1700,7 +1790,7 @@ Casilla 86
 
 ### NV-C08 - Vinculado duplicado y DV errado
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** Llegan dos vinculados con el mismo Tax ID y un NIT con DV errado (KDM-09).
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Se propone unir por Tax ID, no por nombre; al unir, las operaciones pasan al que queda y el registro original se conserva; el DV errado no se acepta.
@@ -1716,7 +1806,7 @@ Casilla 86
 
 ### NV-C09 - Operacion fuera del ano y monto negativo
 
-- **Actor:** Diego Documentador (T-DOC)
+- **Lo hace:** Diego Documentador (T-DOC)
 - **Contexto:** La matriz trae una operacion de 2026 y un monto negativo (KDM-11).
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Ambas aparecen como error A en la celda exacta.
@@ -1733,7 +1823,7 @@ Casilla 86
 
 ### NV-C10 - Plantilla vieja
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** El cliente mando la matriz en la plantilla F2 de la version anterior (KDM-14) y el gerente la carga.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Se detecta la version, se rechaza con el enlace a la vigente y no se lee ninguna fila.
@@ -1748,7 +1838,7 @@ Casilla 86
 
 ### NV-C11 - Un insumo cargado en la entidad equivocada del grupo
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** Un archivo de EMPRESA DEMO era de otra entidad del grupo.
 - **Asi arranca:** En EMPRESA DEMO ya se cargo la version corregida de los EEFF (eeff-2025-firmados.pdf), que en realidad es de otra entidad del grupo (DEMO LOGISTICA).
 - **Esperado:** Se mueve con su RI-nn y su huella; en el origen queda como Movido, no borrado; no se puede mover a otro cliente.
@@ -1765,19 +1855,19 @@ Casilla 86
 
 ### NV-D01 - Doble clic en Enviar y en Aprobar
 
-- **Actor:** Sofia Socia (T-SOC)
+- **Lo hace:** Sofia Socia (T-SOC) - **Relevo:** Mario (C-ADM)
 - **Contexto:** Con la red lenta llega dos veces el clic de Enviar del F3 y dos veces el de Aprobar C-ARR.
 - **Asi arranca:** COMERCIAL EJEMPLO tiene F1-F4 aceptados y C-ARR sin aprobar; el F3 de EMPRESA DEMO esta diligenciado y listo para enviar. La red esta lenta.
 - **Esperado:** Una sola accion, una sola entrada en la bitacora; el segundo envio se ignora sin error.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Entrar como Mario (cliente)
+1. Ahora entra Mario (administrador del cliente)
 2. Abrir el F3
 3. Pulsar Enviar a la firma: pide la declaracion de veracidad
 4. Marcar la declaracion y confirmar con doble clic: el segundo llega igual
 5. Cerrar la consola tecnica: el F3 quedo Enviado una sola vez
-6. Entrar como la socia
+6. Ahora entra Sofia (socia)
 7. Abrir COMERCIAL EJEMPLO
 8. Aprobar C-ARR con doble clic: el segundo llega igual
 9. Cerrar la consola tecnica: una sola entrada en la bitacora
@@ -1786,7 +1876,7 @@ Casilla 86
 
 ### NV-D02 - Dos personas editan la misma seccion a la vez
 
-- **Actor:** Diego Documentador (T-DOC)
+- **Lo hace:** Diego Documentador (T-DOC)
 - **Contexto:** Diego abre una seccion del documento; mientras la edita, Andres guarda la suya.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Al guardar, Diego ve el conflicto con las dos versiones para comparar; lo de Andres no se pisa.
@@ -1804,7 +1894,7 @@ Casilla 86
 
 ### NV-D03 - El documentador se va con tareas abiertas
 
-- **Actor:** Sofia Socia (T-SOC)
+- **Lo hace:** Sofia Socia (T-SOC)
 - **Contexto:** Diego se retira de la firma con tareas y encargos a su cargo.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** No se desactiva sin reasignar; al reasignar, tareas y encargos pasan completos y Diego pierde el acceso.
@@ -1820,7 +1910,7 @@ Casilla 86
 
 ### NV-D04 - Cambia la administradora del cliente
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** Mario (C-ADM de EMPRESA DEMO) renuncia; Paula toma el rol.
 - **Asi arranca:** Mario (C-ADM de EMPRESA DEMO) invito hace unos dias a una colaboradora (Invitada Prueba) que aun no entra; Paula (C-COL) va a tomar el rol.
 - **Esperado:** No se revoca a Mario sin transferir antes; al transferir, Paula es C-ADM, Mario pierde el acceso, sus invitaciones siguen vigentes y nunca falta administrador.
@@ -1835,7 +1925,7 @@ Casilla 86
 
 ### NV-D05 - Saltarse el orden de los pasos
 
-- **Actor:** Mario Cliente (C-ADM)
+- **Lo hace:** Mario Cliente (C-ADM) - **Relevo:** Andres (T-GER)
 - **Contexto:** Mario carga el acuse de la DI antes de que la firma emita; el gerente intenta presentar sin C-EMI.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Ambas acciones se bloquean con un mensaje que dice que falta y quien lo tiene.
@@ -1845,7 +1935,7 @@ Casilla 86
 1. Paso 3 del encargo: no ofrece cargar acuses antes de la emision
 2. Aunque la peticion de cargar el acuse llegue igual, se bloquea
 3. Cerrar la consola tecnica
-4. Entrar como el gerente
+4. Ahora entra Andres (gerente del encargo)
 5. Abrir EMPRESA DEMO
 6. Pulsar Presentar sin C-EMI: bloqueado
 
@@ -1853,7 +1943,7 @@ Casilla 86
 
 ### NV-D06 - Aprobar el propio trabajo
 
-- **Actor:** Diego Documentador (T-DOC)
+- **Lo hace:** Diego Documentador (T-DOC)
 - **Contexto:** Diego tambien tiene rol de Calidad e intenta cerrar un hallazgo sobre su propio encargo.
 - **Asi arranca:** Diego (documentador) tiene ademas el rol de Calidad (T-QA). SERVICIOS PRUEBA, encargo suyo, tiene un hallazgo abierto.
 - **Esperado:** Se bloquea por segregacion; el hallazgo sigue Abierto y el intento queda registrado.
@@ -1867,7 +1957,7 @@ Casilla 86
 
 ### NV-D07 - La sesion vence mientras se diligencia
 
-- **Actor:** Mario Cliente (C-ADM)
+- **Lo hace:** Mario Cliente (C-ADM)
 - **Contexto:** Mario escribe parte del F3 y se va 40 minutos; la sesion vence.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Lo escrito queda guardado y se recupera al volver; el formulario no se envia incompleto.
@@ -1878,14 +1968,14 @@ Casilla 86
 2. Escribir un dato a medio llenar
 3. Pasan 40 minutos sin actividad: la sesion vence
 4. Cerrar el aviso
-5. Volver a entrar como Mario
+5. Ahora entra Mario (administrador del cliente)
 6. Abrir el F3: lo escrito se recupera
 
 **Resultado obtenido:** CUMPLE - Recuperado: si - dato guardado: si - F3: En diligenciamiento
 
 ### NV-D08 - Responder la observacion sin corregir el dato
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER) - **Relevo:** Mario (C-ADM)
 - **Contexto:** El gerente observa el campo Contratos del F2; Mario responde "ya esta" sin cambiar nada.
 - **Asi arranca:** El F2 de EMPRESA DEMO llego diligenciado y esta en revision de la firma.
 - **Esperado:** La observacion queda Respondida (no Cerrada), el sistema marca que el dato no cambio y el gerente la reabre.
@@ -1897,11 +1987,11 @@ Casilla 86
 3. Pulsar Observar en el campo Contratos
 4. Escribir la observacion y guardar
 5. Devolver el F2
-6. Entrar como Mario (cliente)
+6. Ahora entra Mario (administrador del cliente)
 7. Abrir el F2 devuelto
 8. Pulsar Responder en la observacion
 9. Responder "Ya esta" sin cambiar el dato
-10. Entrar como el gerente
+10. Ahora entra Andres (gerente del encargo)
 11. Abrir EMPRESA DEMO - Formularios
 12. Abrir el F2: la observacion dice que el dato no cambio
 13. Reabrir la observacion
@@ -1910,7 +2000,7 @@ Casilla 86
 
 ### NV-E01 - Los parametros del ano estaban mal y hay que reabrirlos
 
-- **Actor:** Laura Metodologia (T-MET)
+- **Lo hace:** Laura Metodologia (T-MET) - **Relevo:** Sofia (T-SOC)
 - **Contexto:** La UVT 2025 se aprobo mal digitada; Laura pide la reapertura y la corrige.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** La lista de impacto aparece antes de aprobar; se marcan los encargos que ganan o pierden una obligacion; los presentados no se tocan y solo reciben una alerta; todo queda trazado.
@@ -1920,13 +2010,13 @@ Casilla 86
 1. Ir a Parametros
 2. Pulsar Pedir reapertura del AG 2025
 3. Escribir el motivo y pedir la reapertura
-4. Entrar como la socia
+4. Ahora entra Sofia (socia)
 5. Ir a Parametros
 6. Aprobar la reapertura
-7. Entrar como Laura (metodologia)
+7. Ahora entra Laura (responsable de metodologia)
 8. Ir a Parametros: el AG 2025 esta abierto
 9. Corregir la UVT a 55.000
-10. Entrar como la socia
+10. Ahora entra Sofia (socia)
 11. Ir a Parametros
 12. Escribir la fuente y aprobar sin ver el impacto: bloqueado
 13. Escribir la fuente normativa
@@ -1938,7 +2028,7 @@ Casilla 86
 
 ### NV-E02 - Un decreto corre el vencimiento de la DI
 
-- **Actor:** Laura Metodologia (T-MET)
+- **Lo hace:** Laura Metodologia (T-MET) - **Relevo:** Sofia (T-SOC)
 - **Contexto:** Un decreto [ficticio para la prueba] corre una semana el vencimiento de la DI.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Los vencimientos se mueven; programaciones y tareas cambian de fecha sin duplicarse; se avisa a los gerentes.
@@ -1948,16 +2038,16 @@ Casilla 86
 1. Ir a Parametros
 2. Pulsar Pedir reapertura del AG 2025
 3. Escribir el motivo y pedir la reapertura
-4. Entrar como la socia
+4. Ahora entra Sofia (socia)
 5. Ir a Parametros
 6. Aprobar la reapertura
-7. Entrar como Laura (metodologia)
+7. Ahora entra Laura (responsable de metodologia)
 8. Ir a Parametros: el AG 2025 esta abierto
 9. Cargar el nuevo calendario: primer dia habil 12
 10. Escribir la fuente normativa
 11. Ver el impacto antes de aprobar
 12. Cerrar la lista de impacto
-13. Entrar como la socia
+13. Ahora entra Sofia (socia)
 14. Ir a Parametros
 15. Aprobar los parametros del AG 2025
 
@@ -1965,7 +2055,7 @@ Casilla 86
 
 ### NV-E03 - El cliente deja de estar obligado
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER) - **Relevo:** Sofia (T-SOC)
 - **Contexto:** Con los EEFF corregidos, COMERCIAL EJEMPLO queda por debajo del tope; EMPRESA DEMO tambien, pero opera con una JNC.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Las obligaciones afectadas pasan a No aplica con soporte; el trabajo hecho se conserva; la socia decide; la operacion JNC sigue obligando a la DI.
@@ -1976,10 +2066,10 @@ Casilla 86
 2. Pulsar Cargar EEFF corregidos
 3. Escribir el patrimonio corregido
 4. Escribir los ingresos corregidos y guardar: deja de estar obligado
-5. Entrar como la socia
+5. Ahora entra Sofia (socia)
 6. Abrir COMERCIAL EJEMPLO - Formularios
 7. Reducir el alcance: No aplica con soporte, el trabajo hecho se conserva
-8. Entrar como el gerente
+8. Ahora entra Andres (gerente del encargo)
 9. Abrir EMPRESA DEMO - Formularios
 10. Pulsar Cargar EEFF corregidos
 11. Escribir el patrimonio corregido
@@ -1989,7 +2079,7 @@ Casilla 86
 
 ### NV-E04 - Aparece tarde un vinculado no informado
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** Se descubre un prestamo con una vinculada en Qatar (JNC) despues del arranque.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Matriz, rango, nodos y paquete DI quedan Desactualizado y C-ARR requiere re-aprobacion; si nace una obligacion nueva, aparece con su programacion.
@@ -2011,7 +2101,7 @@ Casilla 86
 
 ### NV-E05 - El cliente cambia de razon social
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER) - **Relevo:** Sofia (T-SOC)
 - **Contexto:** TECNOLOGIA SIMULADA S.A.S. pasa a llamarse TECNOLOGIA SIMULADA HOLDING S.A.S. con el mismo NIT, despues de publicar la version 1.
 - **Asi arranca:** La socia aprobo la emision de TECNOLOGIA SIMULADA y el gerente publico la version 1 (caso G09).
 - **Esperado:** Lo publicado conserva el nombre de su fecha; lo nuevo usa el nombre nuevo; el historial muestra el cambio.
@@ -2024,10 +2114,10 @@ Casilla 86
 4. Ir a Documento
 5. Pulsar Nueva version
 6. Escribir el motivo y abrir la version 2
-7. Entrar como la socia
+7. Ahora entra Sofia (socia)
 8. Abrir TECNOLOGIA SIMULADA
 9. Aprobar la emision
-10. Entrar como el gerente
+10. Ahora entra Andres (gerente del encargo)
 11. Abrir el documento
 12. Publicar la version 2: sale con el nombre nuevo
 
@@ -2035,7 +2125,7 @@ Casilla 86
 
 ### NV-E06 - Un festivo nuevo mueve un vencimiento
 
-- **Actor:** Laura Metodologia (T-MET)
+- **Lo hace:** Laura Metodologia (T-MET) - **Relevo:** Sofia (T-SOC)
 - **Contexto:** Se declara dia civico el 15 de septiembre de 2026 [ficticio para la prueba].
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Los vencimientos que contaban ese dia se corren un dia habil y la holgura se recalcula; los anteriores no cambian.
@@ -2045,16 +2135,16 @@ Casilla 86
 1. Ir a Parametros
 2. Pulsar Pedir reapertura del AG 2025
 3. Escribir el motivo y pedir la reapertura
-4. Entrar como la socia
+4. Ahora entra Sofia (socia)
 5. Ir a Parametros
 6. Aprobar la reapertura
-7. Entrar como Laura (metodologia)
+7. Ahora entra Laura (responsable de metodologia)
 8. Ir a Parametros: el AG 2025 esta abierto
 9. Escribir el festivo 15/09/2026 y agregarlo
 10. Escribir la fuente normativa
 11. Ver el impacto antes de aprobar
 12. Cerrar la lista de impacto
-13. Entrar como la socia
+13. Ahora entra Sofia (socia)
 14. Ir a Parametros
 15. Aprobar los parametros del AG 2025
 
@@ -2062,7 +2152,7 @@ Casilla 86
 
 ### NV-F01 - La DIAN rechaza el XML 1125
 
-- **Actor:** Diego Documentador (T-DOC)
+- **Lo hace:** Diego Documentador (T-DOC)
 - **Contexto:** A cuatro dias habiles del vencimiento, la DIAN rechaza el XML de TECNOLOGIA SIMULADA (KDM-12).
 - **Asi arranca:** El reloj de la maqueta esta en el 10/09/2026: faltan cuatro dias habiles para el vencimiento de la DI de TECNOLOGIA SIMULADA. Entra Diego.
 - **Esperado:** La DI no pasa a Presentada; los errores salen por casilla con enlace a la celda; se cuentan los intentos y cada XML queda con su respuesta; el semaforo pasa a rojo.
@@ -2079,7 +2169,7 @@ Casilla 86
 
 ### NV-F02 - La firma electronica del cliente esta vencida
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** El worker corre tres dias habiles antes del vencimiento de EMPRESA DEMO; Mario no marca la tarea.
 - **Asi arranca:** El reloj de la maqueta esta un dia antes de la fecha en que toca crear la tarea "Verificar RUT e IFE" de EMPRESA DEMO (3 dias habiles antes de su vencimiento).
 - **Esperado:** La tarea "Verificar RUT e IFE" se crea 3 dias habiles antes; si no se marca, escala a la socia y la exposicion se ve en la cartera.
@@ -2096,7 +2186,7 @@ Casilla 86
 
 ### NV-F03 - Acuse que no corresponde
 
-- **Actor:** Mario Cliente (C-ADM)
+- **Lo hace:** Mario Cliente (C-ADM)
 - **Contexto:** Mario carga como acuse del F120 un archivo de otro NIT, otro ano y otro formulario (KDM-13).
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Se comparan NIT, ano y formulario con la obligacion; se rechaza con el motivo y la DI no cambia de estado.
@@ -2110,7 +2200,7 @@ Casilla 86
 
 ### NV-F04 - Llega un requerimiento de la DIAN despues de presentado
 
-- **Actor:** Sofia Socia (T-SOC)
+- **Lo hace:** Sofia Socia (T-SOC)
 - **Contexto:** La DIAN notifica a FARMA DEMOSTRATIVA un requerimiento ordinario sobre el IL ya presentado.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Nace un encargo de atencion con plazo y tarea; el expediente original queda congelado; la correccion usa la tarifa posterior al requerimiento.
@@ -2129,7 +2219,7 @@ Casilla 86
 
 ### NV-G01 - El worker estuvo caido diez dias
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** El worker no corrio del 15 al 25 de julio; al volver, varias programaciones estan vencidas.
 - **Asi arranca:** El worker estuvo caido del 15 al 25 de julio: hoy es 25/07/2026 y no ha corrido desde el 15.
 - **Esperado:** Cada disparo vencido sale una sola vez, marcado tardio con su fecha; lo que ya no tiene sentido (la etapa paso) se ofrece para omitir; correrlo otra vez no duplica.
@@ -2147,7 +2237,7 @@ Casilla 86
 
 ### NV-G02 - Un flujo se dispara dos veces
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** Tras un error de red, el disparo del flujo de DEMO ZONA FRANCA se reintenta sin saber que el primero si llego.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Sale una sola tarea; la llave es encargo + obligacion + programacion.
@@ -2166,7 +2256,7 @@ Casilla 86
 
 ### NV-G03 - Alguien archiva la tarea que creo el flujo
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** Un usuario archiva en el tablero la tarjeta de EMPRESA DEMO.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** El encargo muestra la alerta de tarea archivada; restaurar la devuelve con su historial; nunca se borra.
@@ -2185,7 +2275,7 @@ Casilla 86
 
 ### NV-G04 - La IA no responde o inventa una cifra
 
-- **Actor:** Diego Documentador (T-DOC)
+- **Lo hace:** Diego Documentador (T-DOC)
 - **Contexto:** El proveedor de IA agota el tiempo; en el segundo intento el borrador del 2.2 trae una cifra sin fuente.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** El error no deja el nodo a medias; la cifra queda marcada y bloquea aprobar; cada intento queda en AiUsageLog.
@@ -2209,7 +2299,7 @@ Casilla 86
 
 ### NV-G05 - Una subida grande falla a la mitad
 
-- **Actor:** Andres Gerente (T-GER)
+- **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** La conexion se cae al 50 % de los EEFF de 60 MB.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** No queda un archivo incompleto cargado; la subida se reanuda y la huella se verifica al final.

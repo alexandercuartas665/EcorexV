@@ -4,7 +4,7 @@
 > completo en la maqueta; **AMPLIADA** = se agrego un control a la maqueta para cubrirlo; **SOLO TEXTO** = se describe
 > pero no se simula. Corrida del 12 dic 2026 sobre `maqueta/` (datos ficticios).
 
-**Totales: 33 MAQUETA / 15 AMPLIADA / 0 SOLO TEXTO** (de 48 casos). Simulador automatico de la maqueta: 110 de 110 cumplen. Ningun caso queda SOLO TEXTO.
+**Totales: 33 MAQUETA / 15 AMPLIADA / 0 SOLO TEXTO** (de 48 casos). Simulador automatico de la maqueta: 115 de 115 cumplen. Ningun caso queda SOLO TEXTO.
 
 | CU | Caso | Estado | Capturas | Nota |
 |---|---|---|---|---|
@@ -59,7 +59,7 @@
 
 ## Cobertura del simulador por caso de uso
 
-Temporada completa: 116 pasos. Historias: 12 con 149 pasos. Casos automaticos: 110 de 110 cumplen (1685 pasos con veredicto).
+Temporada completa: 116 pasos. Historias: 12 con 149 pasos. Casos automaticos: 115 de 115 cumplen (1743 pasos con veredicto).
 
 | CU | Pasos del manual en el simulador | Temporada (pasos) | Historias | Casos automaticos |
 |---|---|---|---|---|
@@ -143,7 +143,7 @@ Temporada completa: 116 pasos. Historias: 12 con 149 pasos. Casos automaticos: 1
 | F06 | Programador y tablero | El panel Detalle de actividad muestra tipo Aprobacion (gateway), cargo T-SOC y las dos reglas de salida: Aprobado hacia el analisis y Devuelto hacia Solicitar insumos. | Nodo: Validar insumos (compuerta C-ARR) - salidas Aprobado / Devuelto | 3 | CUMPLE |
 | F07 | Programador y tablero | El campo es condicional (visible si hay prestamos) y valida el rango de la tasa (RN-PT-51). | Tasa pactada: visible si hay prestamos con vinculados - validacion RN-PT-51 (alerta si es mayor que 100 o menor que 0,001) | 4 | CUMPLE |
 | G01 | Calidad y emision | Sin RI-nn se rechaza (RN-PT-91); con RI-07 se guarda y el semaforo pasa a rojo (RN-PT-92). | Semaforo rojo - 2 hallazgos | 5 | CUMPLE |
-| G02 | Calidad y emision | Documentador rechazado; socia bloqueada por el hallazgo; Diego corrige la DI y verifica (Candidato); Calidad cierra con evidencia; con el F-C3 guardado la socia aprueba. | Aprobado por: Sofia Socia - etapa Aprobacion (C-EMI) | 22 | CUMPLE |
+| G02 | Calidad y emision | Documentador rechazado; socia bloqueada por el hallazgo; Diego corrige la DI, guarda el F-C3 y verifica (Candidato); Calidad cierra con evidencia; la socia aprueba. | Aprobado por: Sofia Socia - etapa Aprobacion (C-EMI) | 23 | CUMPLE |
 | G03 | Calidad y emision | DI, IL e IM Presentadas y CbC Notificada con acuse simulado; tareas en Presentado. | DI Presentada - Acuse DIAN 91175478 (simulado) | 4 | CUMPLE |
 | G04 | Calidad y emision | La bitacora marca EXTEMPORANEA y la calculadora B1 muestra la exposicion con su tope y fuente. | Exposicion $ 1.505.000 (sin tope) | 6 | CUMPLE |
 | H01 | Roles y portal | Ve solo los encargos de su empresa y de su grupo (4), cada uno en 3 pasos; menu solo del cliente y sin compuertas; no puede crear encargos (RN-PT-95). | 4 encargos - 3 pasos - 0 compuertas visibles - menu del cliente: 3 opciones - menu de la firma visible: no | 4 | CUMPLE |
@@ -171,10 +171,15 @@ Casilla 86 | 2 | CUMPLE |
 | G08 | Calidad y emision | Gerente rechazado; sin evidencia no cierra; con evidencia queda Cerrado y el semaforo pasa a verde; un hallazgo C no lo cambia. | Antes amarillo - cerrado por Carla Calidad - ahora verde | 13 | CUMPLE |
 | G09 | Calidad y emision | Version 1 publicada con SHA-256 por archivo; un segundo intento no la sobrescribe. | v1 - 4 archivos - SHA-256 735d5162b044 | 7 | CUMPLE |
 | G10 | Calidad y emision | La Biblioteca alerta 3 encargos y propone el cambio; metodologia lo acepta y sube la version. | Biblioteca v4 - 3 encargos | 9 | CUMPLE |
+| G11 | Calidad y emision | Aprobar la emision es de la socia y publicar es del gerente: los dos intentos de Carla se bloquean y el encargo no cambia. | Emision: pendiente - publicado: no | 4 | CUMPLE |
+| G12 | Calidad y emision | Sin evidencia no se cierra; con la evidencia y su RI-nn queda Cerrado a nombre de Carla y deja de bloquear la emision. | Sin evidencia: Abierto - despues: Cerrado por Carla Calidad | 5 | CUMPLE |
 | H03 | Roles y portal | Codigo errado rechazado; con el correcto y la autorizacion (Ley 1581 de 2012) ve "Que me falta". | Antes: Invitado - ahora Activo | 5 | CUMPLE |
 | H04 | Roles y portal | El portal muestra Invitacion vencida; la firma ve el estado y puede reenviarla. | Invitacion del 2026-07-20 | 4 | CUMPLE |
 | H05 | Roles y portal | Sin fecha de vencimiento se rechaza (RN-PT-98); con fecha queda invitado con la seccion F2. | Tomas Tesoreria - Invitado externo - F2 - hasta 2026-09-30 | 5 | CUMPLE |
 | H06 | Roles y portal | F1 y F4 aparecen como asignados a otro usuario; la URL ajena da 403 y queda en la bitacora de ese encargo. | Acceso denegado (403) a RI-02 para Paula Colaboradora (el archivo pertenece a otro cliente) desde IP 192.0.2.15 (simulada) | 4 | CUMPLE |
+| H13 | Roles y portal | El F3 queda Enviado con la declaracion de veracidad a nombre de Paula; F1 y F4 siguen siendo de Mario. | F3: Enviado - firmado por Paula Colaboradora | 7 | CUMPLE |
+| H14 | Roles y portal | La observacion pasa a Respondida con la respuesta de Paula y el F2 vuelve a Enviado; Mario no tuvo que intervenir. | F2: Enviado - observacion Respondida - respondio Paula Colaboradora | 5 | CUMPLE |
+| H15 | Roles y portal | La peticion se rechaza y queda en la bitacora; el F1 no cambia; Paula no ve Mi equipo (solo el administrador invita). | F1: En diligenciamiento - Intento bloqueado: Paula Colaboradora quiso enviar el F1, asignado a otro usuario de su empresa | 3 | CUMPLE |
 | H07 | Roles y portal | Cada descarga queda en la bitacora; a los 16 minutos el enlace vencio y hay que generar otro (RN-PT-97). | 2 descargas y 1 intento con enlace vencido en la bitacora | 7 | CUMPLE |
 | H08 | Roles y portal | Un numero corto se rechaza; con todos los acuses el encargo pasa a Presentado. | Primer intento: Pendiente - etapa Presentado - DI Acuse DIAN 91000001234 (cargado por Tatiana Cliente) | 6 | CUMPLE |
 | H09 | Roles y portal | Barras por etapa, vencimientos de 6 semanas por semana y encargos en rojo por holgura negativa. | Rojos antes: 1 - con holgura negativa: ENC-25-001, ENC-25-007, ENC-25-010, ENC-24-012, ENC-25-013 | 4 | CUMPLE |

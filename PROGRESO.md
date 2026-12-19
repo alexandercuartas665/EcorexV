@@ -2,6 +2,12 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-19 (22) - Precios de Transferencia: simulaciones alineadas a la division de roles
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de Precios de Transferencia.
+- **Hecho:** el simulador se ve por rol (La firma: metodologia, gerente, socia, documentador, calidad; El cliente: administrador y colaboradora), con filtro por rol y la vista por tema como alternativa; un caso aparece bajo cada rol que participa y marca "Entra por relevo". Cada cambio de persona es un paso propio "Ahora entra <nombre> (<rol>)". El auditor ahora tambien revisa roles: si un paso hace algo que no es de su rol (tabla por carril de la nota 10 del vault) y el sistema no lo bloquea, el caso falla. Encontro 2 casos: B01 (metodologia editaba un vinculado; ahora lo hace el documentador) y G02 (la socia llenaba el F-C3; ahora lo guarda el documentador). Nueva guarda: un usuario del cliente no puede enviar un formulario asignado a otra persona de su empresa. Casos nuevos: H13, H14, H15 (Paula, colaboradora) y G11, G12 (Carla, calidad). 115/115 casos, 0 fallas; manual recapturado con tabla de casos por rol.
+- **Pendiente:** subir la maqueta v4 a PROYECTOS si el usuario lo aprueba; notas 19 a 22 del vault siguen con conteos viejos.
+
 ## 2026-12-19 (21) - Precios de Transferencia: perfiles de cliente en blanco en el celular
 
 - **Agentes:** Claude Code (Opus 5.5), sesion de Precios de Transferencia.

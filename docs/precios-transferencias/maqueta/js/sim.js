@@ -60,7 +60,21 @@
 
   /* ---------------- Casos (basados en el kit A01-H04 de la nota 17) ---------------- */
   var C = M.CASOS = [];
-  function caso(o) { C.push(o); }
+  /* Roles: cada caso conoce quienes participan (su actor y cada relevo) y el
+     cambio de persona se nombra igual en todos: "Ahora entra <nombre> (<rol>)". */
+  function quien(id) { var u = M.user(id); return u.nombre.split(' ')[0] + ' (' + u.rolTxt.toLowerCase() + ')'; }
+  function caso(o) {
+    var roles = [o.actor];
+    o.pasos.forEach(function (p) {
+      var m = p[2] ? /X\.user\('([^']+)'\)/.exec(p[2].toString()) : null;
+      if (!m) { return; }
+      var i = p[0].indexOf(':'), resto = i >= 0 ? p[0].slice(i) : '';
+      p[0] = 'Ahora entra ' + quien(m[1]) + resto;
+      if (roles.indexOf(m[1]) < 0) { roles.push(m[1]); }
+    });
+    o.roles = roles;
+    C.push(o);
+  }
   /* Pasos de otro caso, repetidos a la vista (nunca corridos por detras) */
   function pasosDe(id) { return C.filter(function (x) { return x.id === id; })[0].pasos.map(function (p) { return p.slice(); }); }
 
@@ -131,7 +145,7 @@
     ],
     check: function () { var r = M.GRIDS.enc.rows(); var ok = r.length > 0 && r.every(function (e) { return e.sem.c !== 'verde'; }); return [ok && M.GRIDS.enc.S.groups[0] === 'etapa', r.length + ' encargos (' + r.map(function (e) { return e.codigo + ' ' + e.sem.c; }).join(', ') + ')']; } });
 
-  caso({ id: 'B01', g: 'Sujeci\u00f3n y obligaciones', t: 'Una empresa peque\u00f1a con operaci\u00f3n JNC queda obligada a declarar', actor: 'u-met', d: 'AGRO FICTICIO no supera topes. Se cambia el pa\u00eds del vinculado a Bahamas (lista JNC).', esperado: 'Pasa a estar obligada a DI por ET 260-7, aunque no supere 100.000 / 61.000 UVT.',
+  caso({ id: 'B01', g: 'Sujeci\u00f3n y obligaciones', t: 'Una empresa peque\u00f1a con operaci\u00f3n JNC queda obligada a declarar', actor: 'u-doc', d: 'AGRO FICTICIO no supera topes. Diego (documentador) corrige el pa\u00eds del vinculado a Bahamas (lista JNC).', esperado: 'Pasa a estar obligada a DI por ET 260-7, aunque no supere 100.000 / 61.000 UVT.',
     pasos: [
       ['Abrir el encargo de AGRO FICTICIO', function () { return X.row('enc-5'); }, function () { X.open('enc-5', 'resumen'); }],
       ['Ver que hoy no tiene obligaciones', '#obl-grid', null],
@@ -348,7 +362,7 @@
     ],
     check: function () { var e = M.enc('enc-3'); return [e.sem.c === 'rojo' && e.hallazgos.some(function (x) { return x.ri === 'RI-07'; }), 'Sem\u00e1foro ' + e.sem.c + ' \u00b7 ' + e.hallazgos.length + ' hallazgos']; } });
 
-  caso({ id: 'G02', g: 'Calidad y emisi\u00f3n', t: 'C-EMI: solo el socio aprueba y nunca con hallazgo A abierto', actor: 'u-doc', d: 'SERVICIOS PRUEBA tiene un hallazgo A abierto. El documentador intenta aprobar; luego la socia.', esperado: 'Documentador rechazado; socia bloqueada por el hallazgo; Diego corrige la DI y verifica (Candidato); Calidad cierra con evidencia; con el F-C3 guardado la socia aprueba.',
+  caso({ id: 'G02', g: 'Calidad y emisi\u00f3n', t: 'C-EMI: solo el socio aprueba y nunca con hallazgo A abierto', actor: 'u-doc', d: 'SERVICIOS PRUEBA tiene un hallazgo A abierto. El documentador intenta aprobar; luego la socia.', esperado: 'Documentador rechazado; socia bloqueada por el hallazgo; Diego corrige la DI, guarda el F-C3 y verifica (Candidato); Calidad cierra con evidencia; la socia aprueba.',
     pasos: [
       ['Abrir SERVICIOS PRUEBA como documentador', '[data-act="fAprobar"]', function () { X.open('enc-4', 'resumen'); }],
       ['Intentar aprobar la emisi\u00f3n: solo el socio', '[data-act="fAprobar"]', function () { X.click('[data-act="fAprobar"]'); }],
@@ -359,6 +373,10 @@
       ['Entrar como Diego (documentador)', '#top-user', function () { X.user('u-doc'); }],
       ['Abrir la matriz de SERVICIOS PRUEBA', '#f-body table.mtx', function () { X.open('enc-4', 'matriz'); }],
       ['Corregir el m\u00e9todo de la fila 2 a CA', '#f-body table.mtx', function () { X.set(function () { return M.$$('#f-body table.mtx tbody tr')[0].querySelector('[data-f="metodo"]'); }, 'CA'); }, function () { return M.$$('#f-body table.mtx tbody tr')[0].querySelector('[data-f="metodo"]'); }],
+      ['Ir a An\u00e1lisis', '#just', function () { X.tab('analisis'); }],
+      ['Escribir la justificaci\u00f3n del m\u00e9todo', '#just', function () { X.set('#just', 'CA con MCG: proveedor de servicios de bajo riesgo; 4 criterios cumplidos.'); }],
+      ['Pulsar Sugerir descartes', '#fc3-save', function () { X.click('#fc3-sug'); }],
+      ['Guardar el F-C3', '#fc3-save', function () { X.click('#fc3-save'); }],
       ['Ir a Documento', '#doc-verif', function () { X.tab('documento'); }],
       ['Correr la verificaci\u00f3n cruzada: documento en Candidato', '#doc-verif', function () { X.click('#doc-verif'); }],
       ['Entrar como Carla (Calidad)', '#top-user', function () { X.user('u-qa'); }],
@@ -367,10 +385,7 @@
       ['Escribir la evidencia del cierre', '#hc-ev', function () { X.type('#hc-ev', 'Fila 2 de la matriz de la DI corregida a CA; cotejo AL-DI sin diferencias'); }],
       ['Elegir la evidencia RI-02 y cerrar', '#f-head', function () { X.set('#hc-ri', 'RI-02'); X.click('#hc-ok'); }],
       ['Entrar como la socia', '#top-user', function () { X.user('u-soc'); }],
-      ['Abrir el an\u00e1lisis de SERVICIOS PRUEBA', '#just', function () { X.open('enc-4', 'analisis'); }],
-      ['Escribir la justificaci\u00f3n del m\u00e9todo', '#just', function () { X.set('#just', 'CA con MCG: proveedor de servicios de bajo riesgo; 4 criterios cumplidos.'); }],
-      ['Pulsar Sugerir descartes', '#fc3-save', function () { X.click('#fc3-sug'); }],
-      ['Guardar el F-C3', '[data-act="fAprobar"]', function () { X.click('#fc3-save'); }],
+      ['Abrir SERVICIOS PRUEBA', '[data-act="fAprobar"]', function () { X.open('enc-4', 'resumen'); }],
       ['Aprobar la emisi\u00f3n', '#f-head', function () { X.click('[data-act="fAprobar"]'); }]
     ],
     check: function () { var e = M.enc('enc-4'), x = e.hallazgos[0]; return [e.aprobadoPor === 'u-soc' && x.cerradoPor === 'u-qa' && !!x.evidencia && M.docEstado(e) === 'Candidato', 'Aprobado por: ' + (e.aprobadoPor ? M.user(e.aprobadoPor).nombre : 'nadie') + ' \u00b7 etapa ' + e.etapa]; } });
@@ -723,6 +738,23 @@
     ],
     check: function () { var n = M.BIB.nodos.filter(function (x) { return x.c === '3.2'; })[0]; return [M.BIB.version === 4 && n.cambios.length === 1 && M.BIB.propuestas[0].estado === 'Aceptada' && M.BIB.propuestas[0].n === 3, 'Biblioteca v' + M.BIB.version + ' \u00b7 ' + (M.BIB.propuestas[0] ? M.BIB.propuestas[0].n + ' encargos' : '-')]; } });
 
+  caso({ id: 'G11', g: 'Calidad y emisi\u00f3n', t: 'Calidad revisa, pero no aprueba la emisi\u00f3n ni publica', actor: 'u-qa', d: 'Carla (Calidad) abre TECNOLOG\u00cdA SIMULADA, lista para la aprobaci\u00f3n de la socia.', esperado: 'Aprobar la emisi\u00f3n es de la socia y publicar es del gerente: los dos intentos de Carla se bloquean y el encargo no cambia.',
+    pasos: [
+      ['Abrir TECNOLOG\u00cdA SIMULADA', '[data-act="fAprobar"]', function () { X.open('enc-6', 'resumen'); }],
+      ['Intentar aprobar la emisi\u00f3n: solo la socia', '[data-act="fAprobar"]', function () { X.click('[data-act="fAprobar"]'); }],
+      ['Ir a Documento', '#f-pub', function () { X.tab('documento'); }],
+      ['Intentar publicar: solo el gerente', '#f-pub', function () { X.click('#f-pub'); }]
+    ],
+    check: function () { var e = M.enc('enc-6'); return [!e.aprobadoPor && !(e.doc && e.doc.pub), 'Emisi\u00f3n: ' + (e.aprobadoPor ? 'aprobada' : 'pendiente') + ' \u00b7 publicado: ' + (e.doc && e.doc.pub ? 's\u00ed' : 'no')]; } });
+  caso({ id: 'G12', g: 'Calidad y emisi\u00f3n', t: 'Calidad cierra un hallazgo solo con evidencia de la correcci\u00f3n', actor: 'u-qa', d: 'SERVICIOS PRUEBA tiene un hallazgo A abierto. Carla intenta cerrarlo sin evidencia y luego con ella.', esperado: 'Sin evidencia no se cierra; con la evidencia y su RI-nn queda Cerrado a nombre de Carla y deja de bloquear la emisi\u00f3n.',
+    pasos: [
+      ['Abrir SERVICIOS PRUEBA', '[data-act="closeHallazgo"]', function () { X.open('enc-4', 'resumen'); }],
+      ['Pulsar Cerrar hallazgo', '#hc-ev', function () { X.click('[data-act="closeHallazgo"]'); }],
+      ['Cerrar sin evidencia: bloqueado', '#hc-ev', function () { X.click('#hc-ok'); M.F.simB = M.enc('enc-4').hallazgos[0].estado; }],
+      ['Escribir la evidencia de la correcci\u00f3n', '#hc-ev', function () { X.type('#hc-ev', 'Matriz de la DI corregida a CA; cotejo AL-DI sin diferencias'); }],
+      ['Elegir la evidencia RI-02 y cerrar', '#f-head', function () { X.set('#hc-ri', 'RI-02'); X.click('#hc-ok'); }]
+    ],
+    check: function () { var x = M.enc('enc-4').hallazgos[0]; return [M.F.simB === 'Abierto' && x.estado === 'Cerrado' && x.cerradoPor === 'u-qa' && !!x.evidencia, 'Sin evidencia: ' + M.F.simB + ' \u00b7 despu\u00e9s: ' + x.estado + ' por ' + (x.cerradoPor ? M.user(x.cerradoPor).nombre : '-')]; } });
   caso({ id: 'H03', g: 'Roles y portal', t: 'Primer ingreso: invitaci\u00f3n de 72 h, MFA y autorizaci\u00f3n de datos', actor: 'c-adm2', d: 'Elena (COMERCIAL EJEMPLO) fue invitada el 14/07 y entra por primera vez.', esperado: 'C\u00f3digo errado rechazado; con el correcto y la autorizaci\u00f3n (Ley 1581 de 2012) ve "Qu\u00e9 me falta".',
     pasos: [
       ['Pantalla de primer ingreso', '#pi-mfa', null],
@@ -763,6 +795,35 @@
     ],
     check: function () { var b = M.enc('enc-2').bitacora[0].t; return [!M.puedeSeccion('F1') && M.puedeSeccion('F2') && /403/.test(b) && !!M.$('#deny-box'), b]; } });
 
+  caso({ id: 'H13', g: 'Roles y portal', t: 'La colaboradora llena y env\u00eda el formulario que le asignaron', actor: 'c-col', d: 'Paula tiene asignados F2 y F3 de EMPRESA DEMO. Llena el F3 (estados financieros) y lo env\u00eda.', esperado: 'El F3 queda Enviado con la declaraci\u00f3n de veracidad a nombre de Paula; F1 y F4 siguen siendo de Mario.',
+    pasos: [
+      ['Portal de Paula: F2 y F3 son suyos; F1 y F4 los llena otra persona', '#tab-portal [data-penc="enc-1"] [data-form="F3"]', null],
+      ['Abrir el F3', '[data-fk="costos"]', function () { X.click('#tab-portal [data-penc="enc-1"] [data-form="F3"]'); }],
+      ['Escribir los costos y gastos operacionales', '[data-fk="costos"]', function () { X.type('[data-k="costos"]', '4563000000'); }],
+      ['Escribir los egresos con vinculados', '[data-fk="egresosVinc"]', function () { X.type('[data-k="egresosVinc"]', '3100000000'); }],
+      ['Adjuntar los estados financieros firmados (simulado)', '[data-fk="eeff"]', function () { X.click('[data-act="fileUp"][data-k="eeff"]'); }],
+      ['Pulsar Enviar a la firma', '#ver-lbl', function () { X.click('[data-act="formSubmit"]'); }],
+      ['Marcar la declaraci\u00f3n de veracidad y confirmar', '#tab-portal [data-penc="enc-1"] [data-form="F3"]', function () { X.veraz(); }]
+    ],
+    check: function () { var f = M.enc('enc-1').forms.F3; return [f.estado === 'Enviado' && !!f.veraz && f.veraz.por === 'c-col', 'F3: ' + f.estado + (f.veraz ? ' \u00b7 firmado por ' + M.user(f.veraz.por).nombre : '')]; } });
+  caso({ id: 'H14', g: 'Roles y portal', t: 'La colaboradora responde la observaci\u00f3n de su formulario', actor: 'c-col', d: 'La firma devolvi\u00f3 el F2 con una observaci\u00f3n en Contratos. El F2 es de Paula: ella responde y lo reenv\u00eda.', esperado: 'La observaci\u00f3n pasa a Respondida con la respuesta de Paula y el F2 vuelve a Enviado; Mario no tuvo que intervenir.',
+    ini: 'La firma devolvi\u00f3 el F2 de EMPRESA DEMO con la observaci\u00f3n "Adjunte la versi\u00f3n firmada por las dos partes" en el campo Contratos. Entra Paula (colaboradora), que tiene asignado el F2.',
+    pre: function () { var e = M.enc('enc-1'); M.fillForm(e, 'F2'); var f = e.forms.F2; f.estado = 'Devuelto'; f.obs = ['Revise el campo Contratos']; f.obsCampo = { contratos: { txt: 'Adjunte la versi\u00f3n firmada por las dos partes', estado: 'Abierta', f: M.iso(M.TODAY), por: 'u-ger', val0: JSON.stringify(f.datos.contratos || '') } }; M.persist(); },
+    pasos: [
+      ['Abrir el F2 devuelto', '#obs-resp-contratos', function () { X.click('#tab-portal [data-penc="enc-1"] [data-form="F2"]'); }],
+      ['Pulsar Responder en la observaci\u00f3n', '#pm-in', function () { X.click('#obs-resp-contratos'); }],
+      ['Escribir la respuesta y guardar', '[data-act="formSubmit"]', function () { X.prompt('Se adjunt\u00f3 la versi\u00f3n firmada por las dos partes'); }],
+      ['Pulsar Enviar a la firma', '#ver-lbl', function () { X.click('[data-act="formSubmit"]'); }],
+      ['Marcar la declaraci\u00f3n de veracidad y confirmar', '#tab-portal [data-penc="enc-1"] [data-form="F2"]', function () { X.veraz(); }]
+    ],
+    check: function () { var f = M.enc('enc-1').forms.F2, oc = f.obsCampo.contratos; return [f.estado === 'Enviado' && oc.estado === 'Respondida' && !!oc.resp && f.veraz.por === 'c-col', 'F2: ' + f.estado + ' \u00b7 observaci\u00f3n ' + oc.estado + ' \u00b7 respondi\u00f3 ' + M.user(f.veraz.por).nombre]; } });
+  caso({ id: 'H15', g: 'Roles y portal', t: 'La colaboradora no env\u00eda lo que no le toca ni administra el equipo', actor: 'c-col', d: 'Paula abre su F2 y alguien fuerza desde su sesi\u00f3n el env\u00edo del F1, que es de Mario.', esperado: 'La petici\u00f3n se rechaza y queda en la bit\u00e1cora; el F1 no cambia; Paula no ve Mi equipo (solo el administrador invita).',
+    pasos: [
+      ['Portal: el F1 est\u00e1 bloqueado, lo llena Mario', '#tab-portal [data-penc="enc-1"] [data-form="F1"]', null],
+      ['Abrir su F2', '#fx-F2', function () { X.click('#tab-portal [data-penc="enc-1"] [data-form="F2"]'); }],
+      ['[Prueba t\u00e9cnica] Forzar el env\u00edo del F1 con la sesi\u00f3n de Paula: rechazado', '#pet-res', function () { X.forzar('Enviar el F1 de EMPRESA DEMO con la sesi\u00f3n de Paula (colaboradora)', function () { var b = document.createElement('button'); b.setAttribute('data-k', 'F1'); return M.ACT.formSubmit(b); }); }]
+    ],
+    check: function () { var e = M.enc('enc-1'), b = e.bitacora[0].t; return [e.forms.F1.estado === 'En diligenciamiento' && /Intento bloqueado/.test(b) && M.equipoHtml() === '', 'F1: ' + e.forms.F1.estado + ' \u00b7 ' + b]; } });
   caso({ id: 'H07', g: 'Roles y portal', t: 'Entregables: enlace de 15 minutos y descarga en la bit\u00e1cora', actor: 'c-adm3', d: 'TECNOLOG\u00cdA SIMULADA ya tiene la versi\u00f3n 1 publicada. Tatiana descarga el informe.', esperado: 'Cada descarga queda en la bit\u00e1cora; a los 16 minutos el enlace venci\u00f3 y hay que generar otro (RN-PT-97).',
     ini: 'TECNOLOG\u00cdA SIMULADA tiene la emisi\u00f3n aprobada por la socia y la versi\u00f3n 1 publicada por el gerente (caso G09); entra Tatiana (cliente).',
     pre: function () { X.user('u-soc'); X.open('enc-6', 'resumen'); X.click('[data-act="fAprobar"]'); X.user('u-ger'); X.open('enc-6', 'resumen'); X.click('#f-pub'); X.user('c-adm3'); },
@@ -1624,6 +1685,43 @@
   }
   function sentencias(src) { var out = [], d = 0, cur = ''; for (var i = 0; i < src.length; i++) { var ch = src[i]; if ('({['.indexOf(ch) >= 0) { d++; } if (')}]'.indexOf(ch) >= 0) { d--; } if (ch === ';' && d === 0) { out.push(cur.trim()); cur = ''; } else { cur += ch; } } if (cur.trim()) { out.push(cur.trim()); } return out; }
   function preCambia(c) { if (!c.pre) { return false; } var b = c.pre.toString().replace(/^function\s*\(\)\s*\{/, '').replace(/\}\s*$/, ''); return sentencias(b).some(function (x) { return x && !/^(var\s+\w+\s*=|M\.F\.\w+\s*=)/.test(x); }); }
+  /* ---------------- Auditoria de roles ----------------
+     Que hace cada rol (nota 10 del vault, vista por carriles). Una accion fuera de su
+     rol solo vale si el sistema la bloquea a la vista (prueba de bloqueo) o si es una
+     prueba tecnica (X.forzar). Lo que no esta en la tabla es navegacion o consulta. */
+  var R_GES = ['T-GER', 'T-SOC'], R_SOC = ['T-SOC'], R_MET = ['T-MET'], R_VAL = ['T-DOC', 'T-GER', 'T-SOC'], R_DOC = ['T-DOC', 'T-GER'], R_QA = ['T-QA'], R_CLI = ['C-ADM', 'C-COL'], R_CADM = ['C-ADM'];
+  var ROL_ACC = M.ROL_ACC = {};
+  function permite(roles, nombres) { nombres.split(' ').forEach(function (n) { ROL_ACC[n] = roles; }); }
+  permite(R_MET, 'bibNew bibSave parAdd parTar param novParReab novParReabOk aceptarProp');
+  permite(['T-MET', 'T-SOC'], 'novParFuente');
+  permite(R_SOC, 'aprobarParams novParReabApr fArr fAprobar novNaApr novNaRev novArrRev novArrRevOk');
+  permite(R_GES, 'newEncargo wz wzNit wzNext wzAddVinc wzV wzAddOp wzO wzCreate wzCli fActivar actOk fPublicar fPresentar saveProg dispararProg invitarExterno saveInvitado reenviarInv ' +
+    'novSusp novSuspOk novReanudar novDisp novCanc novCancOk novDeshacer novCerrar novCerrarOk novRetiro novRetiroOk novCorr novCorrOk novAcuseCorr novReq novReqOk novReducir novSit ' +
+    'novNa novNaOk novVer novVerOk novReab novReabOk novRetOk novMover novUnir novRevAdm novTransf novObsReabrir novEeffc novEeffcOk novVt novVtOk novRz novRzOk novTardOmit novArch novArchRest novUpCorte novUpRean novEeffAcep');
+  permite(R_VAL, 'formAceptar formDevolver obsCampo obsCerrar novSubir novKdm novKdmPick novKdmUS novUsd novCuadreOk');
+  permite(R_DOC, 'importMatriz op vinc fPaquete toggleComp addComp fc3 fc3Sug fc3Save ndGen ndAcc ndApr ndFuente ndQuitar docVerif novEditNodo novEditSave novDianResp novDianCelda novIaFallo');
+  permite(R_QA, 'newHallazgo saveHallazgo saveCierre closeHallazgo propCambio');
+  permite(R_CLI, 'portalForm fval formSubmit formEnviarOk brecha obsResp f2Plantilla f2Recargar f2Conf fillEjemplo piVer piEntrar genLink dlLink lkWait cargarAcuse novAcuseArch');
+  permite(R_CADM, 'equipoInv eqSave');
+  M.ROL_TXT = { 'T-MET': 'metodolog\u00eda', 'T-GER': 'gerente', 'T-SOC': 'socia', 'T-DOC': 'documentador', 'T-QA': 'calidad', 'C-ADM': 'administrador del cliente', 'C-COL': 'colaboradora del cliente' };
+  /* Corre fn registrando cada accion con el rol de quien la hace y si el sistema la bloqueo */
+  function conRoles(fn) {
+    var log = [], forz = 0, oA = {}, oO = {};
+    Object.keys(ACT).forEach(function (k) { var f = oA[k] = ACT[k]; ACT[k] = function () { var r = f.apply(this, arguments); log.push({ k: k, rol: M.ME.rol, forz: forz > 0, bloq: r === false }); return r; }; });
+    Object.keys(M.ON).forEach(function (k) { var f = oO[k] = M.ON[k]; M.ON[k] = function () { var r = f.apply(this, arguments); log.push({ k: k, rol: M.ME.rol, forz: forz > 0, bloq: r === false }); return r; }; });
+    var fz = X.forzar; X.forzar = function () { forz++; try { return fz.apply(X, arguments); } finally { forz--; } };
+    try { fn(); } finally { Object.keys(oA).forEach(function (k) { ACT[k] = oA[k]; }); Object.keys(oO).forEach(function (k) { M.ON[k] = oO[k]; }); X.forzar = fz; }
+    return log;
+  }
+  function fallasRol(log) {
+    var out = [];
+    log.forEach(function (a) {
+      var ok = ROL_ACC[a.k]; if (!ok || a.forz || a.bloq || ok.indexOf(a.rol) >= 0) { return; }
+      var t = (M.ROL_TXT[a.rol] || a.rol) + ' hace "' + a.k + '", que es de ' + ok.map(function (r) { return M.ROL_TXT[r] || r; }).join(' o ') + ', y el sistema no lo bloque\u00f3';
+      if (out.indexOf(t) < 0) { out.push(t); }
+    });
+    return out;
+  }
   M.auditarCaso = function (c) {
     var out = [];
     if (preCambia(c) && !c.ini) { out.push('0: el punto de partida cambia datos y no se declara'); }
@@ -1634,7 +1732,8 @@
     c.pasos.forEach(function (p, i) {
       if (p[2] && !X.punto(p) && !/X\.forzar\(/.test(p[2].toString())) { out.push((i + 1) + ': el cursor no tiene d\u00f3nde se\u00f1alar la acci\u00f3n'); }
       if (!p[2] && !X.punto(p)) { out.push((i + 1) + ': lo que hay que mirar no est\u00e1 en pantalla'); }
-      try { if (p[2]) { p[2](); } } catch (x) { out.push((i + 1) + ': error ' + x.message); }
+      var lg = conRoles(function () { try { if (p[2]) { p[2](); } } catch (x) { out.push((i + 1) + ': error ' + x.message); } });
+      fallasRol(lg).forEach(function (t) { out.push((i + 1) + ': rol: ' + t); });
       if (!X.resultado(p)) { out.push((i + 1) + ': el resultado no se ve'); }
     });
     var r; try { r = c.check(); } catch (x) { r = [false, x.message]; }
@@ -1647,15 +1746,43 @@
     var ok = C.filter(function (c) { return RUN.res[c.id] && RUN.res[c.id].ok; }).length, run = C.filter(function (c) { return RUN.res[c.id]; }).length;
     var html = '<div class="portal-hero"><span class="prog-ring" style="--p:' + Math.round(ok / C.length * 100) + ';width:64px;height:64px"><b style="width:50px;height:50px">' + ok + '/' + C.length + '</b></span><div style="flex:1"><div style="font-weight:900;font-size:18px">' + C.length + ' casos de uso simulados</div><div class="muted">' + run + ' ejecutados \u00b7 ' + ok + ' cumplen. Cada caso restaura el estado base, mueve la interfaz con un cursor simulado y verifica el resultado esperado.</div></div><div style="display:flex;gap:6px;flex-direction:column"><button class="btn btn-primary" data-act="simAll" id="sim-all">' + I('play') + 'Correr todos</button><button class="btn btn-sm" data-act="simReset">' + I('repeat') + 'Restaurar datos</button></div></div>';
     html += '<div style="display:flex;gap:6px;align-items:center;margin-bottom:12px;font-size:12px"><span class="muted">Velocidad del modo Auto:</span>' + [[1500, 'Lenta'], [900, 'Normal'], [400, 'R\u00e1pida']].map(function (s) { return '<button class="btn btn-sm ' + (RUN.speed === s[0] ? 'btn-primary' : '') + '" data-act="simSpeed" data-s="' + s[0] + '">' + s[1] + '</button>'; }).join('') + '<span style="flex:1"></span><span class="muted">Enlace directo: <span class="code">index.html#caso=A01</span></span></div>';
+    /* Vista por rol (por defecto) o por tema. Un caso aparece bajo cada rol que participa:
+       donde lo hace (su actor) y donde entra por relevo. */
+    var rolDe = function (id) { return M.user(id).rol; }, vista = RUN.vista || 'rol', sel = RUN.rolSel || '';
+    var cuenta = function (r) { return C.filter(function (c) { return c.roles.some(function (u) { return rolDe(u) === r; }); }).length; };
+    html += '<div class="sim-vista"><span class="muted">Ver por:</span>' + [['rol', 'Rol'], ['tema', 'Tema']].map(function (v) { return '<button class="btn btn-sm ' + (vista === v[0] ? 'btn-primary' : '') + '" data-act="simVista" data-v="' + v[0] + '" id="sv-' + v[0] + '">' + v[1] + '</button>'; }).join('') + '</div>';
+    if (vista === 'rol') {
+      html += '<div class="sim-roles"><button class="sr-chip' + (sel ? '' : ' on') + '" data-act="simRol" data-r="">Todos</button>' + SIM_ROLES.map(function (b) { return '<span class="sr-sep">' + b[0] + '</span>' + b[1].map(function (r) { return '<button class="sr-chip' + (sel === r ? ' on' : '') + '" data-act="simRol" data-r="' + r + '" id="sr-' + r + '">' + h(SIM_ROL_TXT[r]) + ' <b>' + cuenta(r) + '</b></button>'; }).join(''); }).join('') + '</div>';
+      SIM_ROLES.forEach(function (b) {
+        var rs = b[1].filter(function (r) { return !sel || sel === r; }); if (!rs.length) { return; }
+        html += '<h4 class="sim-cara">' + b[0] + '</h4>';
+        rs.forEach(function (r) {
+          var hace = C.filter(function (c) { return rolDe(c.actor) === r; }), rel = C.filter(function (c) { return rolDe(c.actor) !== r && c.roles.some(function (u) { return rolDe(u) === r; }); });
+          var gente = M.USERS.filter(function (u) { return u.rol === r && !u.extra; }).map(function (u) { return u.nombre.split(' ')[0]; }).join(', ');
+          html += '<h5 class="sim-rol" id="sim-rol-' + r + '">' + h(SIM_ROL_TXT[r]) + ' <span class="muted">' + r + ' \u00b7 ' + h(gente) + ' \u00b7 lo hace en ' + hace.length + (rel.length ? ', entra por relevo en ' + rel.length : '') + '</span></h5><div class="sim-grid">';
+          hace.concat(rel).forEach(function (c) { html += simCard(c, rolDe(c.actor) !== r); });
+          html += '</div>';
+        });
+      });
+      M.$('#tab-sim').innerHTML = html;
+      return;
+    }
     var grupos = []; C.forEach(function (c) { if (grupos.indexOf(c.g) < 0) { grupos.push(c.g); } });
     grupos.forEach(function (g) {
       html += '<h5 style="margin:16px 0 8px;font-size:13px">' + h(g) + '</h5><div class="sim-grid">';
-      C.filter(function (c) { return c.g === g; }).forEach(function (c) {
-        var r = RUN.res[c.id];
-        html += '<div class="sim-card ' + (r ? (r.ok ? 'ok' : 'bad') : '') + '" data-caso="' + c.id + '"><div class="h"><span class="id">' + c.id + '</span><span class="tt">' + h(c.t) + '</span></div><div class="d">' + h(c.d) + '</div><div class="d"><b>Actor:</b> ' + h(M.user(c.actor).nombre) + ' (' + M.user(c.actor).rol + ') \u00b7 <b>' + c.pasos.length + ' pasos</b></div><div class="d"><b>Esperado:</b> ' + h(c.esperado) + '</div>' + (r ? '<div class="d" style="color:' + (r.ok ? 'var(--t-green)' : 'var(--t-rose)') + ';font-weight:700">' + (r.ok ? 'CUMPLE' : 'NO CUMPLE') + ' \u00b7 ' + h(r.txt) + '</div>' : '') + '<div class="f"><button class="btn btn-sm" data-act="simRun" data-id="' + c.id + '">' + I('mouse') + 'Paso a paso</button><span class="sp"></span><button class="btn btn-sm btn-primary" data-act="simPlay" data-id="' + c.id + '">' + I('play') + 'Reproducir</button></div></div>';
-      });
+      C.filter(function (c) { return c.g === g; }).forEach(function (c) { html += simCard(c, false); });
       html += '</div>';
     });
     M.$('#tab-sim').innerHTML = html;
   };
+  var SIM_ROLES = [['La firma', ['T-MET', 'T-GER', 'T-SOC', 'T-DOC', 'T-QA']], ['El cliente', ['C-ADM', 'C-COL']]];
+  var SIM_ROL_TXT = { 'T-MET': 'Metodolog\u00eda', 'T-GER': 'Gerente', 'T-SOC': 'Socia', 'T-DOC': 'Documentador', 'T-QA': 'Calidad', 'C-ADM': 'Administrador del cliente', 'C-COL': 'Colaboradora del cliente' };
+  ACT.simVista = function (el) { RUN.vista = el.getAttribute('data-v'); M.renderSim(); };
+  ACT.simRol = function (el) { RUN.rolSel = el.getAttribute('data-r'); M.renderSim(); };
+  function simCard(c, relevo) {
+        var r = RUN.res[c.id], html = '';
+        var otros = c.roles.slice(1).map(function (u) { return h(M.user(u).nombre.split(' ')[0]) + ' (' + M.user(u).rol + ')'; });
+        html += '<div class="sim-card ' + (r ? (r.ok ? 'ok' : 'bad') : '') + '" data-caso="' + c.id + '"><div class="h"><span class="id">' + c.id + '</span><span class="tt">' + h(c.t) + '</span>' + (relevo ? '<span class="sr-rel">Entra por relevo</span>' : '') + '</div><div class="d">' + h(c.d) + '</div><div class="d"><b>Lo hace:</b> ' + h(M.user(c.actor).nombre) + ' (' + M.user(c.actor).rol + ')' + (otros.length ? ' \u00b7 <b>Relevo:</b> ' + otros.join(', ') : '') + ' \u00b7 <b>' + c.pasos.length + ' pasos</b> \u00b7 ' + h(c.g) + '</div><div class="d"><b>Esperado:</b> ' + h(c.esperado) + '</div>' + (r ? '<div class="d" style="color:' + (r.ok ? 'var(--t-green)' : 'var(--t-rose)') + ';font-weight:700">' + (r.ok ? 'CUMPLE' : 'NO CUMPLE') + ' \u00b7 ' + h(r.txt) + '</div>' : '') + '<div class="f"><button class="btn btn-sm" data-act="simRun" data-id="' + c.id + '">' + I('mouse') + 'Paso a paso</button><span class="sp"></span><button class="btn btn-sm btn-primary" data-act="simPlay" data-id="' + c.id + '">' + I('play') + 'Reproducir</button></div></div>';
+        return html;
+  }
 })();

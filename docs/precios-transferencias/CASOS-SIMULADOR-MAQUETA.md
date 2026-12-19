@@ -4,7 +4,7 @@
 
 Maqueta: `maqueta/index.html` (abrir en el navegador; pestana **Simulador de casos**). Cada caso restaura el estado base, mueve la interfaz real con un cursor simulado y verifica el resultado esperado. Enlace directo a un caso: `index.html#caso=A01`.
 
-Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **108 de 108 cumplen**.
+Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **109 de 109 cumplen**.
 
 ## Indice
 
@@ -41,6 +41,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 | G03 | Calidad y emision | Presentar ante la DIAN (simulado) y cargar acuses | T-SOC | CUMPLE |
 | G04 | Calidad y emision | Presentacion extemporanea y exposicion a sancion | T-SOC | CUMPLE |
 | H01 | Roles y portal | El cliente solo ve lo suyo y no ve borradores ni compuertas | C-ADM | CUMPLE |
+| H11 | Roles y portal | El cliente consulta sus entregables y vencimientos desde su menu | C-ADM | CUMPLE |
 | H02 | Roles y portal | KPIs y semaforo de la cartera | T-SOC | CUMPLE |
 | A06 | Alta y configuracion | El encargo nuevo nace en Borrador con su arbol de secciones e insumos | T-GER | CUMPLE |
 | A07 | Alta y configuracion | La socia activa el encargo: aviso sin cifras y tarjetas en el tablero | T-SOC | CUMPLE |
@@ -677,18 +678,34 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 ### H01 - El cliente solo ve lo suyo y no ve borradores ni compuertas
 
 - **Actor:** Mario Cliente (C-ADM)
-- **Contexto:** Mario (cliente de EMPRESA DEMO) entra: un portal propio, sin el menu del sistema, con su encargo en 3 pasos.
+- **Contexto:** Mario (cliente de EMPRESA DEMO) entra a ECOREX con un menu reducido a lo suyo y su encargo en 3 pasos.
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** 1 encargo visible en 3 pasos, sin menu del sistema ni compuertas; no puede crear encargos (RN-PT-95).
+- **Esperado:** 1 encargo visible en 3 pasos, menu solo del cliente y sin compuertas; no puede crear encargos (RN-PT-95).
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Portal del cliente: sin el menu del sistema (mirar)
+1. Su menu: solo Mis encargos, Entregables y Calendario de vencimientos (mirar)
 2. Su encargo en 3 pasos: entregar, recibir, presentar (mirar)
 3. Abrir el paso 2: el encargo muestra solo los 3 pasos, sin compuertas
 4. [Prueba tecnica] Forzar la peticion de crear un encargo: rechazada
 
-**Resultado obtenido:** CUMPLE - 1 encargo - 3 pasos - 0 compuertas visibles - menu del sistema visible: no
+**Resultado obtenido:** CUMPLE - 1 encargo - 3 pasos - 0 compuertas visibles - menu del cliente: 3 opciones - menu de la firma visible: no
+
+### H11 - El cliente consulta sus entregables y vencimientos desde su menu
+
+- **Actor:** Mario Cliente (C-ADM)
+- **Contexto:** Mario usa el menu de su portal: ve los entregables de cada encargo y las fechas ante la DIAN de su empresa.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Entregables por encargo y una fila por obligacion con su fecha y estado; nada de otros clientes.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Menu del cliente: Mis encargos, Entregables y Calendario de vencimientos (mirar)
+2. Ir a Entregables: uno por encargo, con su version publicada o pendiente
+3. Ir a Calendario de vencimientos: fecha, obligacion y estado
+4. Volver a Mis encargos
+
+**Resultado obtenido:** CUMPLE - 1 encargo(s) - 4 vencimiento(s) - de otros clientes: no
 
 ### H02 - KPIs y semaforo de la cartera
 

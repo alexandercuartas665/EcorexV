@@ -118,7 +118,7 @@
       <div class="stat"><b>48</b><span>casos de uso de la ficha (olas 0 a 7) y de la maqueta</span></div>
       <div class="stat ok"><b>33</b><span>MAQUETA: se recorren completos en la maqueta</span></div>
       <div class="stat"><b>15</b><span>AMPLIADA: se agreg&oacute; un control a la maqueta</span></div>
-      <div class="stat warn"><b>121</b><span>simulaciones (1 temporada, 12 historias y 108 casos) con 1924 pasos capturados</span></div>
+      <div class="stat warn"><b>122</b><span>simulaciones (1 temporada, 12 historias y 109 casos) con 1933 pasos capturados</span></div>
     </div>
   </div>
 </section>
@@ -160,7 +160,7 @@
     <div class="card"><h3>Programador y flujos</h3><p>Por cada obligaci&oacute;n se programa cu&aacute;ntos d&iacute;as antes del vencimiento se dispara su flujo. Un worker diario lo dispara y crea la tarea en el <b>tablero de tareas del sistema</b>; el flujo vive en el <b>dise&ntilde;ador de flujos</b> y sus formularios en el <b>constructor de formularios</b>:</p>
       <div class="flowline"><span>Por iniciar</span><i>&rarr;</i><span>Insumos del cliente</span><i>&rarr;</i><span>&#9670; C-ARR</span><i>&rarr;</i><span>An&aacute;lisis</span><i>&rarr;</i><span>Documento y QA</span><i>&rarr;</i><span>&#9670; C-EMI</span><i>&rarr;</i><span>Presentado</span></div></div>
     <div class="card"><h3>Compuertas</h3><p><b>C-ARR</b> insumos completos, <b>C-AM</b> matriz sin errores A, <b>C-EXT</b> m&eacute;todo justificado y comparables con fuente, <b>C-EMI</b> aprobaci&oacute;n del socio sin hallazgos A abiertos. El tablero no deja pasar una tarjeta si su compuerta no est&aacute; en verde.</p></div>
-    <div class="card"><h3>Dos caras y dos modos</h3><p>La <b>firma</b> ve todo; el <b>cliente</b> entra a un portal propio, sin el men&uacute; del sistema, con cada encargo en 3 pasos (entregar informaci&oacute;n, recibir entregables, confirmar la presentaci&oacute;n); nunca ve borradores ni compuertas. En modo <b>Mi empresa</b> la propia compa&ntilde;&iacute;a gestiona sus entidades sin una firma.</p></div>
+    <div class="card"><h3>Dos caras y dos modos</h3><p>La <b>firma</b> ve todo; el <b>cliente</b> entra al mismo entorno de ECOREX con un men&uacute; reducido a lo suyo (Mis encargos, Entregables y Calendario de vencimientos), con cada encargo en 3 pasos (entregar informaci&oacute;n, recibir entregables, confirmar la presentaci&oacute;n); nunca ve borradores ni compuertas. En modo <b>Mi empresa</b> la propia compa&ntilde;&iacute;a gestiona sus entidades sin una firma.</p></div>
     <div class="card"><h3>Hallazgos y sem&aacute;foro</h3><p>Calidad registra hallazgos con evidencia <code>RI-nn</code> y severidad A, B o C. El sem&aacute;foro del encargo combina holgura y hallazgos: un A abierto lo pone en rojo y bloquea la emisi&oacute;n.</p></div>
   </div>
   <div class="card" style="margin-top:14px"><h3>Actores</h3>
@@ -257,7 +257,7 @@
   <figure class="cap" data-cap="s00-inicio">
     <ul class="leg">
       <li data-n="1"><b>La firma</b>: entra a ECOREX, con el men&uacute; del sistema y el m&oacute;dulo Precios de Transferencia; cada rol ve lo suyo.</li>
-      <li data-n="2"><b>El cliente</b>: entra a su portal propio, sin el men&uacute; del sistema, con sus encargos en 3 pasos.</li>
+      <li data-n="2"><b>El cliente</b>: entra a ECOREX con un men&uacute; reducido a lo suyo y sus encargos en 3 pasos.</li>
       <li data-n="3"><b>Herramientas de la maqueta</b>: tipo de empresa (Firma o Mi empresa), reloj, pegar un enlace y simulador de casos.</li>
       <li data-n="4">Volver a la vista en la que estaba. Desde cualquier vista se regresa aqu&iacute; con <b>Inicio de la simulaci&oacute;n</b>, en la barra amarilla.</li>
     </ul>
@@ -274,6 +274,14 @@
       <li data-n="7"><b>Par&aacute;metros</b> y <b>Nuevo encargo</b>.</li>
     </ul>
   </figure>
+  <p style="margin-top:14px">El <b>cliente</b> entra al mismo entorno de ECOREX, pero su men&uacute; solo trae lo suyo:</p>
+  <figure class="cap" data-cap="s14-cliente">
+    <ul class="leg">
+      <li data-n="1">Men&uacute; del cliente: <b>Mis encargos</b>, <b>Entregables</b> (lo publicado por la firma en cada encargo) y <b>Calendario de vencimientos</b> (las fechas ante la DIAN de su empresa). Nada de Mis Procesos, Automatizaci&oacute;n ni Mantenimientos.</li>
+      <li data-n="2">Cu&aacute;ntos formularios le faltan por entregar.</li>
+      <li data-n="3">Cada encargo en 3 pasos: entregar la informaci&oacute;n, recibir los entregables y confirmar la presentaci&oacute;n.</li>
+    </ul>
+  </figure>
   <p style="margin-top:14px">La <b>ficha del encargo</b> re&uacute;ne todo el trabajo:</p>
   <figure class="cap" data-cap="s02-ficha">
     <ul class="leg">
@@ -286,7 +294,7 @@
   </figure>
   <div class="grid2" style="margin-top:12px">
     <figure class="cap" data-cap="s06-flujos" data-marks="1"><figcaption>Pesta&ntilde;a Programaci&oacute;n y tareas: las programaciones del encargo, el bot&oacute;n para ver sus tareas en el tablero y cada flujo con su paso actual.</figcaption></figure>
-    <figure class="cap" data-cap="s07-simulador" data-marks="0"><figcaption>La maqueta trae su propio simulador con 108 casos autom&aacute;ticos (ver <code>CASOS-SIMULADOR-MAQUETA.md</code>).</figcaption></figure>
+    <figure class="cap" data-cap="s07-simulador" data-marks="0"><figcaption>La maqueta trae su propio simulador con 109 casos autom&aacute;ticos (ver <code>CASOS-SIMULADOR-MAQUETA.md</code>).</figcaption></figure>
   </div>
   <h3 style="margin-top:22px">Usa las piezas del sistema ECOREX</h3>
   <p>El m&oacute;dulo no trae un tablero, flujos ni formularios propios: usa los del sistema. Cada flujo disparado es una <b>tarea</b> del tablero de tareas (Administrar actividades); su recorrido es un flujo del <b>dise&ntilde;ador BPMN</b> y sus formularios salen del <b>constructor de formularios</b>.</p>
@@ -2936,7 +2944,7 @@
   <div class="stats">
     <div class="stat"><b>116</b><span>pasos de la temporada completa (un encargo, todos los roles)</span></div>
     <div class="stat"><b>149</b><span>pasos en 12 historias de usuario</span></div>
-    <div class="stat ok"><b>108/108</b><span>casos autom&aacute;ticos que cumplen (1659 pasos con veredicto)</span></div>
+    <div class="stat ok"><b>109/109</b><span>casos autom&aacute;ticos que cumplen (1668 pasos con veredicto)</span></div>
     <div class="stat ok"><b>153/153</b><span>pasos del manual con su paso en el simulador</span></div>
   </div>
   <h3 style="margin-top:18px">Por caso de uso</h3>
@@ -2995,7 +3003,7 @@
     </tbody>
   </table>
   <h3 style="margin-top:18px">Casos autom&aacute;ticos: esperado contra obtenido</h3>
-  <p class="foot" style="border:0;padding:0;margin:0 0 8px">Cada caso corre sobre la maqueta desde su estado inicial; el &uacute;ltimo paso de su simulaci&oacute;n muestra el veredicto. Todos los casos est&aacute;n asociados a un caso de uso o a una <a href="#novedades">novedad</a>.</p>
+  <p class="foot" style="border:0;padding:0;margin:0 0 8px">Cada caso corre sobre la maqueta desde su estado inicial; el &uacute;ltimo paso de su simulaci&oacute;n muestra el veredicto. Casos que no est&aacute;n en ning&uacute;n CU: H11.</p>
   <table class="mx">
     <thead><tr><th>Caso</th><th>Grupo</th><th>Qu&eacute; prueba</th><th>Resultado esperado</th><th>Resultado obtenido</th><th>Pasos</th><th>Veredicto</th></tr></thead>
     <tbody>
@@ -3029,7 +3037,8 @@
       <tr><td><a href="simulador.html#cG02/1">G02</a></td><td>Calidad y emisi&#243;n</td><td>C-EMI: solo el socio aprueba y nunca con hallazgo A abierto</td><td>Documentador rechazado; socia bloqueada por el hallazgo; Diego corrige la DI y verifica (Candidato); Calidad cierra con evidencia; con el F-C3 guardado la socia aprueba.</td><td>Aprobado por: Sof&#237;a Socia &#183; etapa Aprobaci&#243;n (C-EMI)</td><td>22</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="simulador.html#cG03/1">G03</a></td><td>Calidad y emisi&#243;n</td><td>Presentar ante la DIAN (simulado) y cargar acuses</td><td>DI, IL e IM Presentadas y CbC Notificada con acuse simulado; tareas en Presentado.</td><td>DI Presentada &#183; Acuse DIAN 91175478 (simulado)</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="simulador.html#cG04/1">G04</a></td><td>Calidad y emisi&#243;n</td><td>Presentaci&#243;n extempor&#225;nea y exposici&#243;n a sanci&#243;n</td><td>La bit&#225;cora marca EXTEMPOR&#193;NEA y la calculadora B1 muestra la exposici&#243;n con su tope y fuente.</td><td>Exposici&#243;n $ 1.505.000 (sin tope)</td><td>6</td><td><span class="pill ok">CUMPLE</span></td></tr>
-      <tr><td><a href="simulador.html#cH01/1">H01</a></td><td>Roles y portal</td><td>El cliente solo ve lo suyo y no ve borradores ni compuertas</td><td>1 encargo visible en 3 pasos, sin men&#250; del sistema ni compuertas; no puede crear encargos (RN-PT-95).</td><td>1 encargo &#183; 3 pasos &#183; 0 compuertas visibles &#183; men&#250; del sistema visible: no</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cH01/1">H01</a></td><td>Roles y portal</td><td>El cliente solo ve lo suyo y no ve borradores ni compuertas</td><td>1 encargo visible en 3 pasos, men&#250; solo del cliente y sin compuertas; no puede crear encargos (RN-PT-95).</td><td>1 encargo &#183; 3 pasos &#183; 0 compuertas visibles &#183; men&#250; del cliente: 3 opciones &#183; men&#250; de la firma visible: no</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cH11/1">H11</a></td><td>Roles y portal</td><td>El cliente consulta sus entregables y vencimientos desde su men&#250;</td><td>Entregables por encargo y una fila por obligaci&#243;n con su fecha y estado; nada de otros clientes.</td><td>1 encargo(s) &#183; 4 vencimiento(s) &#183; de otros clientes: no</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="simulador.html#cH02/1">H02</a></td><td>Roles y portal</td><td>KPIs y sem&#225;foro de la cartera</td><td>Solo queda SERVICIOS PRUEBA (hallazgo A abierto).</td><td>ENC-25-004 SERVICIOS PRUEBA LTDA</td><td>3</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="simulador.html#cA06/1">A06</a></td><td>Alta y configuraci&#243;n</td><td>El encargo nuevo nace en Borrador con su &#225;rbol de secciones e insumos</td><td>Encargo en Borrador, sin flujos disparados, con el &#225;rbol de la biblioteca vigente (provisional) y la lista de insumos que pide.</td><td>ENC-25-011 en Borrador &#183; 11 secciones Pendientes &#183; 0 tareas</td><td>3</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="simulador.html#cA07/1">A07</a></td><td>Alta y configuraci&#243;n</td><td>La socia activa el encargo: aviso sin cifras y tarjetas en el tablero</td><td>Biblioteca anclada (RN-PT-04), aviso al cliente sin cifras ni vinculados (RN-PT-96) y los flujos vencidos en el tablero.</td><td>Biblioteca v3 &#183; 3 tarjeta(s) &#183; aviso sin cifras: true</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
@@ -3168,7 +3177,7 @@ Casilla 86</td><td>2</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="#cu-48">48</a></td><td>Programar los flujos y dejarlos correr</td><td>-</td><td>F01, F02, F06, F07</td><td><span class="pill blue">Firma</span></td><td><span class="pill violet">AMPLIADA</span></td></tr>
     </tbody>
   </table>
-  <p class="foot" style="border:0;margin-top:10px;padding:0">Totales: <b>33 MAQUETA / 15 AMPLIADA / 0 SOLO TEXTO</b>. Los 108 casos autom&aacute;ticos del simulador de la maqueta cumplen (108/108). Ning&uacute;n caso queda SOLO TEXTO.</p>
+  <p class="foot" style="border:0;margin-top:10px;padding:0">Totales: <b>33 MAQUETA / 15 AMPLIADA / 0 SOLO TEXTO</b>. Los 109 casos autom&aacute;ticos del simulador de la maqueta cumplen (109/109). Ning&uacute;n caso queda SOLO TEXTO.</p>
 </section>
 
 <section class="block" id="vacios">

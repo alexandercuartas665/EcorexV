@@ -4,7 +4,7 @@
 > completo en la maqueta; **AMPLIADA** = se agrego un control a la maqueta para cubrirlo; **SOLO TEXTO** = se describe
 > pero no se simula. Corrida del 12 dic 2026 sobre `maqueta/` (datos ficticios).
 
-**Totales: 33 MAQUETA / 15 AMPLIADA / 0 SOLO TEXTO** (de 48 casos). Simulador automatico de la maqueta: 108 de 108 cumplen. Ningun caso queda SOLO TEXTO.
+**Totales: 33 MAQUETA / 15 AMPLIADA / 0 SOLO TEXTO** (de 48 casos). Simulador automatico de la maqueta: 109 de 109 cumplen. Ningun caso queda SOLO TEXTO.
 
 | CU | Caso | Estado | Capturas | Nota |
 |---|---|---|---|---|
@@ -59,7 +59,7 @@
 
 ## Cobertura del simulador por caso de uso
 
-Temporada completa: 116 pasos. Historias: 12 con 149 pasos. Casos automaticos: 108 de 108 cumplen (1659 pasos con veredicto).
+Temporada completa: 116 pasos. Historias: 12 con 149 pasos. Casos automaticos: 109 de 109 cumplen (1668 pasos con veredicto).
 
 | CU | Pasos del manual en el simulador | Temporada (pasos) | Historias | Casos automaticos |
 |---|---|---|---|---|
@@ -146,7 +146,8 @@ Temporada completa: 116 pasos. Historias: 12 con 149 pasos. Casos automaticos: 1
 | G02 | Calidad y emision | Documentador rechazado; socia bloqueada por el hallazgo; Diego corrige la DI y verifica (Candidato); Calidad cierra con evidencia; con el F-C3 guardado la socia aprueba. | Aprobado por: Sofia Socia - etapa Aprobacion (C-EMI) | 22 | CUMPLE |
 | G03 | Calidad y emision | DI, IL e IM Presentadas y CbC Notificada con acuse simulado; tareas en Presentado. | DI Presentada - Acuse DIAN 91175478 (simulado) | 4 | CUMPLE |
 | G04 | Calidad y emision | La bitacora marca EXTEMPORANEA y la calculadora B1 muestra la exposicion con su tope y fuente. | Exposicion $ 1.505.000 (sin tope) | 6 | CUMPLE |
-| H01 | Roles y portal | 1 encargo visible en 3 pasos, sin menu del sistema ni compuertas; no puede crear encargos (RN-PT-95). | 1 encargo - 3 pasos - 0 compuertas visibles - menu del sistema visible: no | 4 | CUMPLE |
+| H01 | Roles y portal | 1 encargo visible en 3 pasos, menu solo del cliente y sin compuertas; no puede crear encargos (RN-PT-95). | 1 encargo - 3 pasos - 0 compuertas visibles - menu del cliente: 3 opciones - menu de la firma visible: no | 4 | CUMPLE |
+| H11 | Roles y portal | Entregables por encargo y una fila por obligacion con su fecha y estado; nada de otros clientes. | 1 encargo(s) - 4 vencimiento(s) - de otros clientes: no | 4 | CUMPLE |
 | H02 | Roles y portal | Solo queda SERVICIOS PRUEBA (hallazgo A abierto). | ENC-25-004 SERVICIOS PRUEBA LTDA | 3 | CUMPLE |
 | A06 | Alta y configuracion | Encargo en Borrador, sin flujos disparados, con el arbol de la biblioteca vigente (provisional) y la lista de insumos que pide. | ENC-25-011 en Borrador - 11 secciones Pendientes - 0 tareas | 3 | CUMPLE |
 | A07 | Alta y configuracion | Biblioteca anclada (RN-PT-04), aviso al cliente sin cifras ni vinculados (RN-PT-96) y los flujos vencidos en el tablero. | Biblioteca v3 - 3 tarjeta(s) - aviso sin cifras: true | 4 | CUMPLE |

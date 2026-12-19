@@ -19,7 +19,9 @@
     sim: ['Simulador de casos de uso', 'Herramienta de la maqueta (no es parte del producto): casos paso a paso que mueven la interfaz real y verifican el resultado esperado.'],
     bib: ['Biblioteca metodol\u00f3gica', 'Plantilla versionada del documento: cada nodo con protocolo, insumos, plantilla y normas. Solo Metodolog\u00eda la edita y el cliente nunca la ve.'],
     cartera: ['Cartera de encargos', 'Encargos por etapa, sem\u00e1foros y vencimientos de las pr\u00f3ximas 6 semanas.'],
-    portal: ['Mis encargos', 'Portal del cliente.']
+    portal: ['Mis encargos', 'Sus encargos de precios de transferencia: cada uno se cumple en 3 pasos.'],
+    centreg: ['Entregables', 'Los archivos que la firma le publica en cada encargo. Se descargan desde el encargo con un enlace temporal.'],
+    ccal: ['Calendario de vencimientos', 'Las fechas ante la DIAN de cada obligaci\u00f3n de su empresa.']
   };
   /* Donde vive cada pantalla en el menu del sistema: [grupo, icono] */
   var GRUPO = { tablero: ['Mis Procesos', 'list', 'procesos'], prog: ['Mis Procesos', 'list', 'procesos'], flujos: ['Automatizaci\u00f3n', 'flow', 'auto'], formularios: ['Automatizaci\u00f3n', 'flow', 'auto'], sim: ['Maqueta', 'play', ''] };
@@ -27,9 +29,11 @@
   function shellIcons() { M.$$('[data-ico]').forEach(function (el) { if (!el.innerHTML.trim()) { el.innerHTML = I(el.getAttribute('data-ico')); } }); }
   var GRIDTAB = { encargos: 'enc', clientes: 'cli', prog: 'prg' };
   function showTab(t) {
-    if (M.ME.cara === 'cliente' && ['portal', 'sim'].indexOf(t) < 0) { t = 'portal'; }
+    if (M.ME.cara === 'cliente' && t === 'plan') { t = 'ccal'; }
+    if (M.ME.cara === 'cliente' && ['portal', 'sim', 'centreg', 'ccal'].indexOf(t) < 0) { t = 'portal'; }
+    if (M.ME.cara !== 'cliente' && (t === 'centreg' || t === 'ccal')) { t = 'encargos'; }
     TAB = t;
-    ['encargos', 'clientes', 'prog', 'tablero', 'flujos', 'formularios', 'plan', 'cartera', 'params', 'bib', 'sim', 'portal'].forEach(function (k) { M.$('#tab-' + k).style.display = k === t ? '' : 'none'; });
+    ['encargos', 'clientes', 'prog', 'tablero', 'flujos', 'formularios', 'plan', 'cartera', 'params', 'bib', 'sim', 'portal', 'centreg', 'ccal'].forEach(function (k) { M.$('#tab-' + k).style.display = k === t ? '' : 'none'; });
     var gr = GRUPO[t] || ['Precios de Transferencia', 'globe', 'pt'];
     M.$$('.nav-sub .nav-link').forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-t') === t); });
     M.$$('.nav-grp').forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-g') === gr[2]); });
@@ -53,6 +57,8 @@
     if (TAB === 'params') { M.renderParams(); }
     if (TAB === 'sim') { M.renderSim(); }
     if (TAB === 'portal') { M.renderPortal(); }
+    if (TAB === 'centreg') { M.renderCliEnt(); }
+    if (TAB === 'ccal') { M.renderCliCal(); }
     if (TAB === 'bib') { M.renderBib(); }
     if (TAB === 'cartera') { M.renderCartera(); }
     counts();
@@ -60,7 +66,7 @@
   M.refreshAll = function () { M.ENCARGOS.forEach(function (e) { e.sem = M.L.semaforo(e); }); renderTab(); };
   function counts() {
     var encs = M.encVisibles(), ids = encs.map(function (e) { return e.id; });
-    M.$('#nav-n-enc').textContent = encs.length;
+    M.$('#nav-n-enc').textContent = encs.length; M.$('#nav-c-enc').textContent = encs.length;
     M.$('#nav-n-prog').textContent = M.PROGS.filter(function (p) { return ids.indexOf(p.encId) >= 0; }).length;
     M.$('#nav-n-tab').textContent = M.TAREAS.filter(function (t) { return ids.indexOf(t.encId) >= 0 && !t.hecho; }).length;
     M.$('#hoy').textContent = M.fd(M.TODAY);
@@ -102,7 +108,7 @@
       '<div class="sh-hero"><span class="sh-badge">' + I('alert') + 'Simulaci\u00f3n</span><h1>Precios de Transferencia</h1><p>Elija c\u00f3mo quiere ver la maqueta. Cada vista muestra solo lo que esa persona ve en ECOREX. Esta pantalla no es parte del producto: para cambiar de vista vuelva aqu\u00ed con <b>Inicio de la simulaci\u00f3n</b>, en la barra de arriba.</p></div>' +
       '<div class="sh-cols">' +
       '<section class="sh-card" id="sh-firma"><div class="sh-h">' + I('briefcase') + '<div><b>La firma</b><span>Dentro de ECOREX: men\u00fa del sistema y m\u00f3dulo Precios de Transferencia</span></div></div><div class="sh-list">' + firma.map(homeUser).join('') + '</div></section>' +
-      '<section class="sh-card" id="sh-cliente"><div class="sh-h">' + I('user') + '<div><b>El cliente</b><span>Portal propio, sin el men\u00fa del sistema: sus encargos en 3 pasos</span></div></div><div class="sh-list">' + clientes.map(homeUser).join('') + '</div></section>' +
+      '<section class="sh-card" id="sh-cliente"><div class="sh-h">' + I('user') + '<div><b>El cliente</b><span>Dentro de ECOREX con un men\u00fa reducido: sus encargos, entregables y vencimientos</span></div></div><div class="sh-list">' + clientes.map(homeUser).join('') + '</div></section>' +
       '</div>' +
       '<section class="sh-card sh-tools" id="sh-tools"><div class="sh-h">' + I('settings') + '<div><b>Herramientas de la maqueta</b><span>No son parte del producto</span></div></div><div class="sh-tgrid">' +
       '<div class="sh-t"><b>Tipo de empresa</b><span>En ECOREX cada empresa es de un tipo; aqu\u00ed se prueban los dos.</span><div class="sh-seg"><button class="' + (M.MODO === 'firma' ? 'on' : '') + '" data-act="shModo" data-m="firma" id="mode-firma">' + I('briefcase') + 'Firma \u00b7 varios clientes</button><button class="' + (M.MODO === 'propia' ? 'on' : '') + '" data-act="shModo" data-m="propia" id="mode-propia">' + I('building') + 'Mi empresa \u00b7 autogesti\u00f3n</button></div></div>' +

@@ -17,9 +17,9 @@
 
   <nav class="rail" aria-label="Navegacion rapida">
     <a class="rail-btn" title="Inicio" data-act="fake"><span data-ico="home"></span></a>
-    <a class="rail-btn" title="Administrar actividades" data-act="tab" data-t="tablero"><span data-ico="tasks"></span></a>
-    <a class="rail-btn" title="Flujos del proceso" data-act="tab" data-t="flujos"><span data-ico="flow"></span></a>
-    <a class="rail-btn" title="Formularios" data-act="tab" data-t="formularios"><span data-ico="form"></span></a>
+    <a class="rail-btn rf" title="Administrar actividades" data-act="tab" data-t="tablero"><span data-ico="tasks"></span></a>
+    <a class="rail-btn rf" title="Flujos del proceso" data-act="tab" data-t="flujos"><span data-ico="flow"></span></a>
+    <a class="rail-btn rf" title="Formularios" data-act="tab" data-t="formularios"><span data-ico="form"></span></a>
     <a class="rail-btn active" title="Precios de Transferencia" data-act="tab" data-t="encargos"><span data-ico="globe"></span></a>
     <span class="rail-spacer"></span>
     <a class="rail-btn" title="Calendario" data-act="tab" data-t="plan"><span data-ico="calendar"></span></a>
@@ -29,10 +29,11 @@
 
   <aside class="sidebar">
     <div class="ws-head">
-      <div class="ws-row" data-act="pickMode"><span class="tenant-tile" id="ten-tile">F</span><div><div class="tenant-name" id="ten-name">FIRMA DEMO PT</div><div class="tenant-sub" id="ten-sub">ECOREX Sistema de Tareas</div></div><span class="chev" data-ico="chevd" style="margin-left:auto"></span></div>
+      <div class="ws-row" data-act="fake"><span class="tenant-tile" id="ten-tile">F</span><div><div class="tenant-name" id="ten-name">FIRMA DEMO PT</div><div class="tenant-sub" id="ten-sub">ECOREX Sistema de Tareas</div></div><span class="chev" data-ico="chevd" style="margin-left:auto"></span></div>
     </div>
     <label class="search"><span data-ico="search"></span><input type="search" placeholder="Buscar"><span class="kbd">Ctrl K</span></label>
     <nav class="nav">
+      <div id="nav-firma">
       <a class="nav-link" data-act="fake"><span data-ico="home"></span>Inicio</a>
       <div class="nav-label">Modulos</div>
       <a class="nav-link nav-grp" data-act="navGroup" data-g="procesos"><span data-ico="list"></span>Mis Procesos<span class="chev" data-ico="chevd"></span></a>
@@ -59,6 +60,18 @@
       </div>
       <a class="nav-link" data-act="fake"><span data-ico="file"></span>Gestor Documental<span class="n">1</span><span class="chev" data-ico="chevd"></span></a>
       <a class="nav-link" data-act="fake"><span data-ico="chart"></span>Reportes<span class="n">5</span><span class="chev" data-ico="chevd"></span></a>
+      </div>
+      <!-- Menu del cliente: el mismo entorno de ECOREX, solo con lo suyo -->
+      <div id="nav-cli">
+      <a class="nav-link" data-act="fake"><span data-ico="home"></span>Inicio</a>
+      <div class="nav-label">M&oacute;dulos</div>
+      <a class="nav-link nav-grp active" data-act="navGroup" data-g="pt"><span data-ico="globe"></span>Precios de Transferencia<span class="chev" data-ico="chevd"></span></a>
+      <div class="nav-sub">
+        <a class="nav-link" data-act="tab" data-t="portal" id="nav-c-portal">Mis encargos<span class="n" id="nav-c-enc"></span></a>
+        <a class="nav-link" data-act="tab" data-t="centreg" id="nav-c-ent">Entregables</a>
+        <a class="nav-link" data-act="tab" data-t="ccal" id="nav-c-cal">Calendario de vencimientos</a>
+      </div>
+      </div>
     </nav>
     <div class="user" data-act="pickUser" title="Cambiar de vista: inicio de la simulaci&oacute;n">
       <span class="avatar" id="u-av">AG</span>
@@ -121,6 +134,8 @@
       <section id="tab-bib" style="display:none"></section>
       <section id="tab-sim" style="display:none"></section>
       <section id="tab-portal" style="display:none"></section>
+      <section id="tab-centreg" style="display:none"></section>
+      <section id="tab-ccal" style="display:none"></section>
     </main>
   </div>
 </div>
@@ -143,6 +158,7 @@
 <script src="js/doc.js"></script>
 <script src="js/novedades.js"></script>
 <script src="js/sim.js"></script>
+<script src="js/cliente.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

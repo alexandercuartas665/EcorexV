@@ -173,8 +173,11 @@
 
 /* ---- Portal del cliente: pagina propia, sin el menu del sistema ---- */
 .ptop { display: none; }
-.cara-cliente .rail, .cara-cliente .sidebar, .cara-cliente .topbar, .cara-cliente .module-head { display: none !important; }
-.cara-cliente .ptop { display: flex; align-items: center; gap: 12px; padding: 12px 28px; background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 30px; z-index: 6; }
+/* El cliente entra al mismo entorno de ECOREX con un menu reducido (solo lo suyo) */
+#nav-cli { display: none; }
+.cara-cliente #nav-firma { display: none; }
+.cara-cliente #nav-cli { display: block; }
+.cara-cliente .rail .rf { display: none; }
 .ptop-logo { width: 34px; height: 34px; border-radius: 10px; background: var(--ink); color: var(--surface); display: grid; place-items: center; font-weight: 900; }
 .ptop-id { display: flex; flex-direction: column; line-height: 1.2; }
 .ptop-id b { font-size: 14px; }
@@ -183,7 +186,6 @@
 .ptop-emp { font-size: 12.5px; font-weight: 700; color: var(--ink-2); padding: 4px 10px; border: 1px solid var(--line-2); border-radius: 999px; }
 .ptop .avatar { width: 30px; height: 30px; font-size: 11px; }
 .ptop-nm { font-size: 13px; font-weight: 600; }
-.cara-cliente .content { max-width: 980px; margin: 0 auto; width: 100%; }
 .p-hola { margin: 6px 0 14px; }
 .p-hola h1 { font-size: 24px; margin: 0 0 4px; }
 .p-hola p { margin: 0; color: var(--ink-3); font-size: 13.5px; }

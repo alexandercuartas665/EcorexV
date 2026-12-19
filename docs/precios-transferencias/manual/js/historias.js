@@ -10463,12 +10463,12 @@ window.HISTORIAS = [
   "grupo": "Roles y portal",
   "titulo": "H01 \xb7 El cliente solo ve lo suyo y no ve borradores ni compuertas",
   "perfil": "cliente",
-  "resumen": "Mario (cliente de EMPRESA DEMO) entra: un portal propio, sin el men\xfa del sistema, con su encargo en 3 pasos.",
+  "resumen": "Mario (cliente de EMPRESA DEMO) entra a ECOREX con un men\xfa reducido a lo suyo y su encargo en 3 pasos.",
   "ficha": "Caso automatizado H01 \xb7 Roles y portal \xb7 empieza Mario (C-ADM)",
-  "esperado": "1 encargo visible en 3 pasos, sin men\xfa del sistema ni compuertas; no puede crear encargos (RN-PT-95).",
+  "esperado": "1 encargo visible en 3 pasos, men\xfa solo del cliente y sin compuertas; no puede crear encargos (RN-PT-95).",
   "verif": {
    "ok": true,
-   "txt": "1 encargo \xb7 3 pasos \xb7 0 compuertas visibles \xb7 men\xfa del sistema visible: no",
+   "txt": "1 encargo \xb7 3 pasos \xb7 0 compuertas visibles \xb7 men\xfa del cliente: 3 opciones \xb7 men\xfa de la firma visible: no",
    "errs": []
   },
   "pasos": [
@@ -10482,8 +10482,8 @@ window.HISTORIAS = [
    {
     "cap": "cH01-01",
     "actor": "Mario (C-ADM)",
-    "titulo": "Portal del cliente: sin el men\xfa del sistema",
-    "texto": "Se mira lo marcado: portal del cliente: sin el men\xfa del sistema.",
+    "titulo": "Su men\xfa: solo Mis encargos, Entregables y Calendario de vencimientos",
+    "texto": "Se mira lo marcado: su men\xfa: solo Mis encargos, Entregables y Calendario de vencimientos.",
     "a": [
      [
       "look",
@@ -10554,7 +10554,128 @@ window.HISTORIAS = [
     "cap": "cH01-05",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: 1 encargo visible en 3 pasos, sin men\xfa del sistema ni compuertas; no puede crear encargos (RN-PT-95). Resultado obtenido: 1 encargo \xb7 3 pasos \xb7 0 compuertas visibles \xb7 men\xfa del sistema visible: no.",
+    "texto": "Resultado esperado: 1 encargo visible en 3 pasos, men\xfa solo del cliente y sin compuertas; no puede crear encargos (RN-PT-95). Resultado obtenido: 1 encargo \xb7 3 pasos \xb7 0 compuertas visibles \xb7 men\xfa del cliente: 3 opciones \xb7 men\xfa de la firma visible: no.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cH11",
+  "tipo": "caso",
+  "grupo": "Roles y portal",
+  "titulo": "H11 \xb7 El cliente consulta sus entregables y vencimientos desde su men\xfa",
+  "perfil": "cliente",
+  "resumen": "Mario usa el men\xfa de su portal: ve los entregables de cada encargo y las fechas ante la DIAN de su empresa.",
+  "ficha": "Caso automatizado H11 \xb7 Roles y portal \xb7 empieza Mario (C-ADM)",
+  "esperado": "Entregables por encargo y una fila por obligaci\xf3n con su fecha y estado; nada de otros clientes.",
+  "verif": {
+   "ok": true,
+   "txt": "1 encargo(s) \xb7 4 vencimiento(s) \xb7 de otros clientes: no",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cH11-00",
+    "actor": "Mario (C-ADM)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Mario Cliente. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cH11-01",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Men\xfa del cliente: Mis encargos, Entregables y Calendario de vencimientos",
+    "texto": "Se mira lo marcado: men\xfa del cliente: Mis encargos, Entregables y Calendario de vencimientos.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cH11-01",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Ir a Entregables: uno por encargo, con su versi\xf3n publicada o pendiente",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ir a Entregables: uno por encargo, con su versi\xf3n publicada o pendiente.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cH11-02",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado: uno por encargo, con su versi\xf3n publicada o pendiente",
+    "texto": "Despu\xe9s de ir a Entregables: uno por encargo, con su versi\xf3n publicada o pendiente.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cH11-02",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Ir a Calendario de vencimientos: fecha, obligaci\xf3n y estado",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ir a Calendario de vencimientos: fecha, obligaci\xf3n y estado.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cH11-03",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado: fecha, obligaci\xf3n y estado",
+    "texto": "Despu\xe9s de ir a Calendario de vencimientos: fecha, obligaci\xf3n y estado.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cH11-03",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Volver a Mis encargos",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Volver a Mis encargos.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cH11-04",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado de: volver a Mis encargos",
+    "texto": "Despu\xe9s de volver a Mis encargos: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cH11-05",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Entregables por encargo y una fila por obligaci\xf3n con su fecha y estado; nada de otros clientes. Resultado obtenido: 1 encargo(s) \xb7 4 vencimiento(s) \xb7 de otros clientes: no.",
     "a": [
      [
       "look",

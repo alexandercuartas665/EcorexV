@@ -156,3 +156,12 @@ En los casos, cambiar de persona, de tipo de empresa o pegar un enlace pasa por 
 **Inicio de la simulacion** de la barra amarilla y la opcion elegida (verbos `X.user`,
 `X.modo` y `X.enlace`, un paso cada uno). Auditor estricto: **108 de 108, 734 pasos, 0 fallas**.
 Manual recapturado: 1229 capturas (nueva `s00-inicio`), 0 faltantes, 0 huerfanas.
+
+## Actualizacion 2026-12-19: el cliente dentro de ECOREX con menu reducido
+
+El cliente ya no cae en una pagina suelta: entra al entorno de ECOREX (riel, menu lateral y barra
+superior) con un menu reducido a lo suyo: Mis encargos, Entregables y Calendario de vencimientos.
+H01 ahora verifica que el menu de la firma no se vea y que el del cliente tenga 3 opciones; el
+caso nuevo **H11** recorre Entregables y Calendario y verifica que no aparezca nada de otros
+clientes. Auditor estricto: **109 de 109, 738 pasos, 0 fallas**. Manual recapturado: 1236
+capturas (nueva `s14-cliente`), 0 faltantes, 0 huerfanas.

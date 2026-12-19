@@ -2,6 +2,15 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-19 (16) - Precios de Transferencia: el cliente dentro de ECOREX con menu reducido
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Motivo (usuario):** el portal del cliente no tenia menu, caia de golpe en el encargo y se perdia el entorno del sistema.
+- **Hecho (maqueta):** el cliente entra al entorno de ECOREX (riel, menu lateral, barra superior) con un menu reducido: Mis encargos, Entregables y Calendario de vencimientos (`js/cliente.js`). El riel oculta Administrar actividades, Flujos y Formularios. Se retira la cabecera propia del portal.
+- **Hecho (casos y manual):** H01 verifica el menu del cliente; caso nuevo H11 (Entregables y Calendario, sin datos de otros clientes). Auditor 109/109, 738 pasos, 0 fallas. Manual recapturado (1236 capturas, nueva `s14-cliente`).
+- **Vault (sin commit):** nota 11, seccion 7 ajustada al menu reducido del cliente.
+- **Pendiente:** subir la maqueta v4 a PROYECTOS si el usuario lo aprueba.
+
 ## 2026-12-18 (15) - Precios de Transferencia: inicio de la simulacion aparte
 
 - **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.

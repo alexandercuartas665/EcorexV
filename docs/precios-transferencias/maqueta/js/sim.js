@@ -399,14 +399,23 @@
     ],
     check: function () { var r = M.F.lastSancion; return [!!r && r.valor > 0 && /EXTEMPOR/.test(M.enc('enc-2').bitacora[0].t), 'Exposici\u00f3n ' + M.money(r && r.valor) + ' (' + (r && r.tope) + ')']; } });
 
-  caso({ id: 'H01', g: 'Roles y portal', t: 'El cliente solo ve lo suyo y no ve borradores ni compuertas', actor: 'c-adm', d: 'Mario (cliente de EMPRESA DEMO) entra: un portal propio, sin el men\u00fa del sistema, con su encargo en 3 pasos.', esperado: '1 encargo visible en 3 pasos, sin men\u00fa del sistema ni compuertas; no puede crear encargos (RN-PT-95).',
+  caso({ id: 'H01', g: 'Roles y portal', t: 'El cliente solo ve lo suyo y no ve borradores ni compuertas', actor: 'c-adm', d: 'Mario (cliente de EMPRESA DEMO) entra a ECOREX con un men\u00fa reducido a lo suyo y su encargo en 3 pasos.', esperado: '1 encargo visible en 3 pasos, men\u00fa solo del cliente y sin compuertas; no puede crear encargos (RN-PT-95).',
     pasos: [
-      ['Portal del cliente: sin el men\u00fa del sistema', '#ptop', null],
+      ['Su men\u00fa: solo Mis encargos, Entregables y Calendario de vencimientos', '#nav-cli', null],
       ['Su encargo en 3 pasos: entregar, recibir, presentar', '#tab-portal .pcard', null],
       ['Abrir el paso 2: el encargo muestra solo los 3 pasos, sin compuertas', '.f-tabs', function () { X.click('#ps-enc-1-2'); }],
       ['[Prueba t\u00e9cnica] Forzar la petici\u00f3n de crear un encargo: rechazada', '#pet-res', function () { X.forzar('Crear un encargo nuevo con la sesi\u00f3n de Mario (cliente)', function () { M.ACT.newEncargo(null); }); }]
     ],
-    check: function () { var n = M.encVisibles().length, tabs = M.$$('.f-tab').length, gates = M.$$('[data-gate]').length, menu = vis(M.$('.sidebar')); return [n === 1 && tabs === 3 && gates === 0 && !menu && !M.W, n + ' encargo \u00b7 ' + tabs + ' pasos \u00b7 ' + gates + ' compuertas visibles \u00b7 men\u00fa del sistema visible: ' + (menu ? 's\u00ed' : 'no')]; } });
+    check: function () { var n = M.encVisibles().length, tabs = M.$$('.f-tab').length, gates = M.$$('[data-gate]').length, menu = vis(M.$('#nav-firma')), cli = M.$$('#nav-cli .nav-sub .nav-link').filter(vis).length; return [n === 1 && tabs === 3 && gates === 0 && !menu && cli === 3 && !M.W, n + ' encargo \u00b7 ' + tabs + ' pasos \u00b7 ' + gates + ' compuertas visibles \u00b7 men\u00fa del cliente: ' + cli + ' opciones \u00b7 men\u00fa de la firma visible: ' + (menu ? 's\u00ed' : 'no')]; } });
+
+  caso({ id: 'H11', g: 'Roles y portal', t: 'El cliente consulta sus entregables y vencimientos desde su men\u00fa', actor: 'c-adm', d: 'Mario usa el men\u00fa de su portal: ve los entregables de cada encargo y las fechas ante la DIAN de su empresa.', esperado: 'Entregables por encargo y una fila por obligaci\u00f3n con su fecha y estado; nada de otros clientes.',
+    pasos: [
+      ['Men\u00fa del cliente: Mis encargos, Entregables y Calendario de vencimientos', '#nav-cli', null],
+      ['Ir a Entregables: uno por encargo, con su versi\u00f3n publicada o pendiente', '#tab-centreg .pcard', function () { X.go('centreg'); }],
+      ['Ir a Calendario de vencimientos: fecha, obligaci\u00f3n y estado', '#cc-tabla', function () { X.go('ccal'); }],
+      ['Volver a Mis encargos', '#tab-portal .pcard', function () { X.go('portal'); }]
+    ],
+    check: function () { var encs = M.encVisibles(), obl = 0; encs.forEach(function (e) { ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) { if (e.alcance[k]) { obl++; } }); }); var filas = M.$$('#cc-tabla tbody tr').length, otros = M.ENCARGOS.filter(function (e) { return e.clienteId !== M.ME.clienteId; }).some(function (e) { return !!M.$('[data-cent="' + e.id + '"]') || !!M.$('[data-cc^="' + e.id + '-"]'); }); return [M.curTab() === 'portal' && filas === obl && filas > 0 && !otros, encs.length + ' encargo(s) \u00b7 ' + filas + ' vencimiento(s) \u00b7 de otros clientes: ' + (otros ? 's\u00ed' : 'no')]; } });
 
   caso({ id: 'H02', g: 'Roles y portal', t: 'KPIs y sem\u00e1foro de la cartera', actor: 'u-soc', d: 'La socia revisa la cartera: clic en el KPI "Sem\u00e1foro rojo".', esperado: 'Solo queda SERVICIOS PRUEBA (hallazgo A abierto).',
     pasos: [

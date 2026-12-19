@@ -2,6 +2,12 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-19 (20) - Precios de Transferencia: la maqueta usable desde el celular
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de Precios de Transferencia.
+- **Hecho:** el usuario abrio el enlace en el celular y quedo atrapado como Elena sin ver encargos. Inicio de la simulacion en una columna, barra con "Inicio de la simulacion" siempre visible, menu del cliente en pestanas bajo 1100 px, rail oculto para el cliente en celular y contenido ajustado a 375 px. El primer ingreso de Elena muestra el encargo que la espera. 110/110 casos, 0 fallas; manual recapturado.
+- **Pendiente:** subir la maqueta v4 a PROYECTOS si el usuario lo aprueba.
+
 ## 2026-12-19 (19) - Precios de Transferencia: revision visual de cada rol de cliente
 
 - **Agentes:** Claude Code (Opus 5.5), sesion de Precios de Transferencia.

@@ -35,7 +35,7 @@
     TAB = t;
     ['encargos', 'clientes', 'prog', 'tablero', 'flujos', 'formularios', 'plan', 'cartera', 'params', 'bib', 'sim', 'portal', 'centreg', 'ccal'].forEach(function (k) { M.$('#tab-' + k).style.display = k === t ? '' : 'none'; });
     var gr = GRUPO[t] || ['Precios de Transferencia', 'globe', 'pt'];
-    M.$$('.nav-sub .nav-link').forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-t') === t); });
+    M.$$('.nav-sub .nav-link, #cli-mnav .cm-b').forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-t') === t); });
     M.$$('.nav-grp').forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-g') === gr[2]); });
     M.$('#mod-name').textContent = gr[0]; M.$('#mod-ico').innerHTML = I(gr[1]); M.$('#crumb-mod').textContent = gr[0];
     M.$('#ag-chip').style.display = t === 'sim' || M.ME.cara === 'cliente' ? 'none' : '';

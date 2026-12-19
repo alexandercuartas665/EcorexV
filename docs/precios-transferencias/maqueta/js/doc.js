@@ -336,6 +336,8 @@
     } else {
       box += '<div class="sec-h">' + I('shield') + '<h5>Primer ingreso \u00b7 paso 2 de 2: autorizaci\u00f3n de datos</h5></div><label style="display:flex;gap:8px;font-size:13px" id="pi-dlbl"><input type="checkbox" id="pi-datos" style="margin-top:3px"><span>Autorizo a la firma a tratar mis datos personales para prestar el servicio de precios de transferencia, seg\u00fan la Ley 1581 de 2012 y su pol\u00edtica de tratamiento.</span></label><div style="text-align:right;margin-top:10px"><button class="btn btn-primary" data-act="piEntrar" id="pi-entrar">Entrar al portal</button></div></div>';
     }
+    var esp = M.ENCARGOS.filter(function (e) { return e.clienteId === M.ME.clienteId; });
+    if (esp.length) { box = box.replace(/<\/div>$/, '<div class="note" id="pi-esp" style="margin-top:12px;font-size:12.5px">' + I('briefcase') + '<div>Le ' + (esp.length === 1 ? 'espera 1 encargo' : 'esperan ' + esp.length + ' encargos') + ': ' + esp.map(function (e) { return '<b>' + h(M.encTitulo(e)) + '</b>'; }).join(', ') + '. Lo ver\u00e1 al terminar este primer ingreso.</div></div></div>'); }
     M.$('#tab-portal').innerHTML = box; return true;
   };
   ACT.piVer = function () { var a = M.ACC[M.ME.id], v = M.$('#pi-mfa').value.trim(); if (v !== '482913') { M.$('#pi-err').style.display = 'block'; M.toast('C\u00f3digo incorrecto'); return false; } a.paso = 'datos'; M.persist(); M.renderPortal(); return true; };

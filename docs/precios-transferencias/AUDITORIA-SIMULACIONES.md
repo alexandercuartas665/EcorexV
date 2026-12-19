@@ -196,3 +196,13 @@ cliente; botones de los pasos 2 y 3 que parecian activos antes de tiempo (ahora 
 la fecha acordada de la correccion se describia como fecha de la DIAN; plurales "(s)"; codigos
 internos en los nombres de archivo; orden de Entregables igual al inicio. Auditor estricto:
 **110 de 110, 0 fallas**. Manual recapturado: 1246 capturas, 0 faltantes, 0 huerfanas.
+
+## Actualizacion 2026-12-19 (5): la maqueta en el celular
+
+En pantallas angostas la pantalla de inicio cortaba la columna de clientes, la barra de
+simulacion escondia el boton "Inicio de la simulacion" y el menu del cliente desaparecia
+(el sidebar se oculta bajo 1100 px). Ahora: inicio en una columna, barra compacta con el boton
+siempre visible, menu del cliente como pestanas (Mis encargos, Entregables, Calendario) y
+contenido ajustado al ancho. En el primer ingreso de Elena se ve el encargo que la espera.
+Los cuatro clientes medidos a 375 px: nada se sale de la pantalla. Auditor estricto:
+**110 de 110, 0 fallas**.

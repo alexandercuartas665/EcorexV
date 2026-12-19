@@ -293,3 +293,58 @@
 .ce-arch { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; margin-top: 4px; }
 .ce-a { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; background: var(--surface); }
 .ce-a svg { width: 16px; height: 16px; flex: none; color: var(--ink-3); }
+
+/* Pantallas angostas (celular): barra de simulacion, inicio y menu del cliente (2026-12-19) */
+.cli-mnav { display: none; }
+@media (max-width: 1100px) {
+  .cara-cliente .cli-mnav { display: flex; gap: 6px; margin: 10px 0 4px; overflow-x: auto; }
+  .cli-mnav .cm-b { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; padding: 7px 12px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface); font: inherit; font-size: 13px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+  .cli-mnav .cm-b svg { width: 15px; height: 15px; }
+  .cli-mnav .cm-b.active { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+}
+@media (max-width: 760px) {
+  .sim-banner { padding: 0 6px; gap: 6px; }
+  .sim-banner .sb-txt, .sim-banner > b { display: none; }
+  .sim-banner .hoy-chip, .sim-banner .sb-home { flex-shrink: 0; }
+  .sim-banner .sb-as { font-size: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .sim-banner .sb-as b { font-size: 11.5px; }
+  .sim-banner .sb-as svg { display: none; }
+  .sh-wrap { padding: 20px 14px 30px; }
+  .sh-hero h1 { font-size: 22px; }
+  .sh-cols { grid-template-columns: minmax(0, 1fr); }
+  .sh-tgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .sh-u .sh-ut span { white-space: normal; }
+}
+@media (max-width: 760px) {
+  .content { padding: 16px 12px; }
+  .topbar { padding: 0 12px; gap: 8px; }
+  .topbar .crumb { overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+  .topbar .crumb > *:not(.cur) { display: none; }
+  .module-head > div { min-width: 0; max-width: 100%; }
+  .module-eyebrow { flex-wrap: wrap; }
+  .page-title { font-size: 24px; }
+  .portal-hero { padding: 14px; gap: 12px; }
+  .portal-hero .big { font-size: 20px; }
+  .pcard { padding: 14px 12px; }
+  .pcard-h h3 { font-size: 15px; }
+  .pcard-h .vence { flex-basis: 100%; }
+  .p-step { grid-template-columns: 28px minmax(0, 1fr); gap: 10px; }
+  .p-step > .btn { grid-column: 2; justify-self: start; }
+  .fitem { flex-wrap: wrap; }
+  .fitem > div { min-width: 0; flex: 1 1 150px; }
+  .fitem .sp { display: none; }
+  #pv-strip .sec-h { flex-wrap: wrap; }
+  .pv-row { grid-template-columns: minmax(0, 1fr); }
+  .ce-arch { grid-template-columns: minmax(0, 1fr); }
+  #cc-cal .cal-g { font-size: 11px; }
+}
+@media (max-width: 760px) {
+  .cara-cliente .rail { display: none; }
+  .cli-mnav { gap: 4px; }
+  .cli-mnav .cm-b { flex: 1 1 auto; justify-content: center; padding: 7px 8px; font-size: 12.5px; }
+  #cc-cal .cal-h { flex-wrap: wrap; row-gap: 8px; }
+  #cc-cal .cal-h .seg { margin-left: 0; }
+}
+@media (max-width: 760px) {
+  .topbar #top-nm, .topbar .ver { display: none; }
+}

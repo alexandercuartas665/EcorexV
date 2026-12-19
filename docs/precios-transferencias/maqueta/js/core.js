@@ -51,6 +51,11 @@
   /* ---------------- localStorage seguro ---------------- */
   M.load = function (k, def) { try { var v = localStorage.getItem('pt.' + k); return v ? JSON.parse(v) : def; } catch (e) { return def; } };
   M.save = function (k, v) { try { localStorage.setItem('pt.' + k, JSON.stringify(v)); } catch (e) { /* sin storage */ } };
+  /* Version de la semilla: si cambia, se descartan los datos guardados de la maqueta */
+  if (M.load('dataV', 0) !== 3) {
+    try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('pt.') === 0) { localStorage.removeItem(k); } }); } catch (e) { /* sin storage */ }
+    M.save('dataV', 3);
+  }
 
   /* ---------------- Toasts ---------------- */
   M.toast = function (msg, actLabel, actFn) {

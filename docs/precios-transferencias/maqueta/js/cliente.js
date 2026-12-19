@@ -20,7 +20,7 @@
     html += '<div class="note blue" style="margin-bottom:14px">' + I('download') + '<div>' + (pubs ? pubs + ' encargo(s) con entregables publicados.' : 'La firma todav\u00eda no ha publicado entregables.') + ' Cada descarga usa un enlace temporal de 15 minutos y queda registrada.</div></div>';
     encs.forEach(function (e) {
       var p = e.doc && e.doc.pub;
-      html += '<div class="pcard" data-cent="' + e.id + '"><div class="pcard-h"><h3>Precios de transferencia \u00b7 a\u00f1o gravable ' + e.ag + '</h3><span class="sp"></span>' +
+      html += '<div class="pcard" data-cent="' + e.id + '"><div class="pcard-h"><h3>' + h(M.encTitulo(e)) + '</h3>' + (M.misEmpresas().length > 1 ? '<span class="chip">' + I('building') + h(M.encEmpresa(e)) + '</span>' : '') + '<span class="sp"></span>' +
         (p ? '<span class="pill t-green">Versi\u00f3n ' + p.v + ' del ' + M.fd(M.parseIso(p.f)) + '</span>' : '<span class="pill">A\u00fan no publicado</span>') + '</div>';
       if (p) {
         html += p.archivos.map(function (a) { return '<div class="obl-row"><span>' + I('file') + ' ' + h(a.n) + '</span></div>'; }).join('');
@@ -41,6 +41,13 @@
   function lunes(d) { return M.addDays(d, -((d.getDay() + 6) % 7)); }
   function ref() { return C.d || M.TODAY; }
 
+  /* Etiqueta corta del encargo: ano, correccion y empresa del grupo */
+  function etiqueta(e) {
+    var t = (e.correccion ? 'correcci\u00f3n ' : 'AG ') + e.ag;
+    if (e.clienteId !== M.ME.clienteId) { t += ' \u00b7 ' + M.encEmpresa(e); }
+    return t;
+  }
+  M.cliEtiqueta = etiqueta;
   function eventos() {
     var encs = M.encVisibles(), ev = [];
     encs.forEach(function (e) {
@@ -49,14 +56,32 @@
         var f = k === 'CBC' ? e.venceCbc : e.vence, o = (e.oblEstado || {})[k] || { estado: 'Pendiente' };
         if (!f) { return; }
         var pend = o.estado === 'Pendiente', dh = pend && f >= M.TODAY ? L.habilesEntre(M.TODAY, f) : null;
-        ev.push({ tipo: 'venc', e: e, k: k, f: f, est: o.estado, dh: dh, t: 'Vence: ' + M.OBL_TXT[k],
+        ev.push({ tipo: 'venc', e: e, k: k, f: f, est: o.estado, dh: dh, t: (e.correccion ? 'Correcci\u00f3n: ' : 'Vence: ') + M.OBL_TXT[k] + ' (' + etiqueta(e) + ')',
           c: !pend ? 't-green' : (dh !== null && dh <= 10 ? 't-rose' : 't-blue') });
       });
       var ini = (M.PROGS || []).filter(function (p) { return p.encId === e.id && p.activa; }).map(M.disparoDe).sort(function (a, b) { return a - b; })[0];
-      if (ini) { ev.push({ tipo: 'sol', e: e, f: ini, t: 'La firma le pide su informaci\u00f3n', c: 't-amber' }); }
+      if (ini) { ev.push({ tipo: 'sol', e: e, f: ini, t: 'La firma le pide su informaci\u00f3n (' + etiqueta(e) + ')', c: 't-amber' }); }
     });
     return ev.sort(function (a, b) { return a.f - b.f; });
   }
+  M.cliEventos = eventos;
+  /* Franja del inicio: proximos vencimientos agrupados por encargo y fecha; cada uno abre su encargo */
+  M.cliFranja = function () {
+    var g = [], idx = {};
+    eventos().filter(function (x) { return x.tipo === 'venc' && x.est === 'Pendiente' && x.f >= M.TODAY; }).forEach(function (x) {
+      var k = x.e.id + '|' + M.iso(x.f);
+      if (!idx[k]) { idx[k] = { e: x.e, f: x.f, dh: x.dh, c: x.c, ks: [] }; g.push(idx[k]); }
+      idx[k].ks.push(x.k);
+    });
+    g = g.slice(0, 4);
+    var html = '<div class="sec" id="pv-strip"><div class="sec-h">' + I('calendar') + '<h5>Pr\u00f3ximos vencimientos</h5><span class="sp"></span><button class="btn btn-sm" data-act="tab" data-t="ccal" id="pv-cal">' + I('calendar') + 'Ver el calendario</button></div>';
+    if (!g.length) { return html + '<div class="muted" style="font-size:12.5px">No tiene vencimientos pendientes.</div></div>'; }
+    html += '<div class="pv-row">' + g.map(function (x) {
+      var nom = x.ks.map(function (k) { return M.OBL_TXT[k]; }), txt = nom.length > 1 ? nom.map(function (n, i) { return i ? n.toLowerCase() : n; }).slice(0, -1).join(', ') + ' e ' + nom[nom.length - 1].toLowerCase() : nom[0];
+      return '<div class="pv-item ' + x.c + '" data-act="openEnc" data-id="' + x.e.id + '" data-pv="' + x.e.id + '" title="Abrir el encargo"><div class="pv-f"><b>' + x.f.getDate() + '</b><span>' + M.fdShort(x.f).split(' ')[1] + '</span></div><div><div class="pv-t">' + h(x.e.correccion ? 'Correcci\u00f3n: fecha acordada' : txt) + '</div><div class="pv-s">' + h(M.encTitulo(x.e)) + (x.e.clienteId !== M.ME.clienteId ? ' \u00b7 ' + h(M.encEmpresa(x.e)) : '') + '</div><div class="pv-s"><b>' + x.dh + ' d\u00edas h\u00e1biles</b></div></div></div>';
+    }).join('') + '</div></div>';
+    return html;
+  };
   function delDia(ev, d) { var k = M.iso(d); return ev.filter(function (x) { return M.iso(x.f) === k; }); }
   function evHtml(x) { return '<span class="cal-ev ' + x.c + '" data-act="ccDia" data-f="' + M.iso(x.f) + '" data-k="' + x.tipo + '" data-cc="' + x.e.id + '-' + (x.k || 'ini') + '" title="' + h(x.t) + '">' + h(x.t) + '</span>'; }
   function dn(d, txt) { return '<span class="dn cc-dn" data-act="ccDia" data-f="' + M.iso(d) + '">' + txt + '</span>'; }
@@ -88,17 +113,17 @@
     }
     es.forEach(function (x) {
       html += '<div class="cc-ev ' + x.c + '" data-cc="' + x.e.id + '-' + (x.k || 'ini') + '"><div class="cc-ev-h"><b>' + h(x.t) + '</b><span class="sp"></span>' + (x.tipo === 'venc' ? estadoPill(x.est) : '<span class="pill t-amber">Inicio del proceso</span>') + '</div>' +
-        '<div class="cc-ev-b">Precios de transferencia \u00b7 a\u00f1o gravable ' + x.e.ag + ' \u00b7 ' +
-        (x.tipo === 'venc' ? (x.dh !== null ? 'faltan <b>' + x.dh + ' d\u00edas h\u00e1biles</b>' : 'fecha ante la DIAN') : 'ese d\u00eda la firma le solicita diligenciar sus formularios del paso 1') + '</div>' +
+        '<div class="cc-ev-b">' + h(M.encTitulo(x.e)) + (x.e.clienteId !== M.ME.clienteId ? ' \u00b7 ' + h(M.encEmpresa(x.e)) : '') + ' \u00b7 ' +
+        (x.tipo === 'venc' ? (x.dh !== null ? 'faltan <b>' + x.dh + ' d\u00edas h\u00e1biles</b>' : x.e.correccion ? 'fecha acordada con la firma' : 'fecha ante la DIAN') : 'ese d\u00eda la firma le solicita diligenciar sus formularios del paso 1') + '</div>' +
         '<button class="btn btn-sm" data-act="openEnc" data-id="' + x.e.id + '">' + I('folder') + 'Abrir el encargo</button></div>';
     });
     return html + '</div>';
   }
   function vistaLista(ev) {
     var filas = ev.filter(function (x) { return x.tipo === 'venc'; });
-    var html = '<table class="dt" id="cc-tabla"><thead><tr><th>Fecha l\u00edmite</th><th>Obligaci\u00f3n</th><th>A\u00f1o gravable</th><th>Faltan</th><th>Estado</th></tr></thead><tbody>';
+    var html = '<table class="dt" id="cc-tabla"><thead><tr><th>Fecha l\u00edmite</th><th>Obligaci\u00f3n</th><th>Encargo</th><th>Faltan</th><th>Estado</th></tr></thead><tbody>';
     html += filas.map(function (x) {
-      return '<tr data-cc="' + x.e.id + '-' + x.k + '"><td class="ro"><b>' + M.fd(x.f) + '</b></td><td class="ro">' + h(M.OBL_TXT[x.k]) + '</td><td class="ro">' + x.e.ag + '</td><td class="ro">' + (x.dh !== null ? x.dh + ' d\u00edas h\u00e1biles' : '\u2014') + '</td><td class="ro">' + estadoPill(x.est) + '</td></tr>';
+      return '<tr data-cc="' + x.e.id + '-' + x.k + '"><td class="ro"><b>' + M.fd(x.f) + '</b></td><td class="ro">' + h(M.OBL_TXT[x.k]) + '</td><td class="ro">' + h(M.encTitulo(x.e)) + (x.e.clienteId !== M.ME.clienteId ? '<div class="muted" style="font-size:11px">' + h(M.encEmpresa(x.e)) + '</div>' : '') + '</td><td class="ro">' + (x.dh !== null ? x.dh + ' d\u00edas h\u00e1biles' : '\u2014') + '</td><td class="ro">' + estadoPill(x.est) + '</td></tr>';
     }).join('');
     return html + '</tbody></table>';
   }

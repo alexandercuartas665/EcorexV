@@ -15,6 +15,10 @@
     2027: ['2027-01-01','2027-01-11','2027-03-22','2027-03-25','2027-03-26','2027-05-01','2027-05-10','2027-05-31','2027-06-07','2027-07-05','2027-07-20','2027-08-07','2027-08-16','2027-10-18','2027-11-01','2027-11-15','2027-12-08','2027-12-25']
   };
   M.PARAMS_DEF = function () { return completar({
+    2024: { ag: 2024, estado: 'Aprobado', aprobadoPor: 'Socio Demo', aprobadoEl: '2025-02-04', uvt: 47065, uvtSancion: 49799,
+      topePatrimonio: 100000, topeIngresos: 61000, topeTipo: 45000, topeJnc: 10000, topeCbc: 81000000, topeOmision: 80000, sancionMin: 10,
+      version1125: 'v12 [Verificar]', diaInicio: 7, mesVence: 9, cbcDia: 10,
+      fuentes: { uvt: 'Res. DIAN de UVT 2024 [Verificar]', topes: 'ET 260-9; DUR 1.2.2.1.2', plazos: 'D. 2229 de 2023 art. 1.6.1.13.2.28-29', jnc: 'DUR 1.2.2.5.1', formato: 'Res. DIAN del formato 1125 vigente para el AG 2024 [Verificar]' } },
     2025: { ag: 2025, estado: 'Aprobado', aprobadoPor: 'Socio Demo', aprobadoEl: '2026-02-03', uvt: 49799, uvtSancion: 52374,
       topePatrimonio: 100000, topeIngresos: 61000, topeTipo: 45000, topeJnc: 10000, topeCbc: 81000000, topeOmision: 80000, sancionMin: 10,
       version1125: 'v13 (Anexo T6.3, Res. 227/2025)', diaInicio: 7, mesVence: 9, cbcDia: 10,

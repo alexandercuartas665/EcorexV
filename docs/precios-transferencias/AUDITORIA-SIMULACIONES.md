@@ -174,3 +174,14 @@ Dia con el detalle y "Abrir el encargo"). Eventos: cada obligacion con su fecha 
 inicio del proceso ("La firma le pide su informacion"). H11 recorre las cuatro vistas, un paso por
 accion visible. Auditor estricto: **109 de 109, 742 pasos, 0 fallas**. Manual recapturado: 1240
 capturas, 0 faltantes, 0 huerfanas.
+
+## Actualizacion 2026-12-19 (3): un cliente con varios encargos
+
+Un encargo es un cliente y un ano gravable; un cliente tiene varios con el tiempo. EMPRESA DEMO
+ahora tiene el ano 2025 en curso, el 2024 presentado, una correccion voluntaria del 2024 (fecha
+acordada con la firma) y una empresa de su grupo (DEMO ENVASES ANDINA S.A.S., NIT propio y fecha
+propia). Su inicio es mixto: arriba la franja **Proximos vencimientos** (cada fecha abre su
+encargo) y abajo **En curso** y **Anos anteriores**. Los casos del cliente apuntan a su encargo
+2025 por id; A04, H01, H11 y NV-E01 ajustan sus conteos; caso nuevo **H12** (franja, correccion y
+2024 presentado). Auditor estricto: **110 de 110, 746 pasos, 0 fallas**. Manual recapturado: 1246
+capturas, 0 faltantes, 0 huerfanas.

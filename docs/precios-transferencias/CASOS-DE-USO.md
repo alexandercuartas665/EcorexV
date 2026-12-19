@@ -2,7 +2,7 @@
 
 > SIMULACION: modulo en diseno, no construido. Banco de casos del manual simulado (`manual/index.html`), tomado de la
 > ficha `17 - Hand-off manual simulado Precios de Transferencia` del vault (olas 0 a 7) mas los casos propios de la maqueta.
-> Datos ficticios. Los 109 casos automaticos del simulador de la maqueta estan en `CASOS-SIMULADOR-MAQUETA.md`.
+> Datos ficticios. Los 110 casos automaticos del simulador de la maqueta estan en `CASOS-SIMULADOR-MAQUETA.md`.
 
 ## Actores
 
@@ -124,4 +124,4 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | H11 | historia | Publicar, descargar, cargar acuses y vigilar la cartera | Firma, Cliente | 16 |
 | H12 | historia | Mejora continua: el mismo hallazgo en tres encargos | Configuracion | 5 |
 
-Ademas, los 109 casos automaticos de la maqueta tienen su simulacion paso a paso con veredicto (ver `RESULTADOS-CASOS.md`).
+Ademas, los 110 casos automaticos de la maqueta tienen su simulacion paso a paso con veredicto (ver `RESULTADOS-CASOS.md`).

@@ -4,7 +4,7 @@
 > completo en la maqueta; **AMPLIADA** = se agrego un control a la maqueta para cubrirlo; **SOLO TEXTO** = se describe
 > pero no se simula. Corrida del 12 dic 2026 sobre `maqueta/` (datos ficticios).
 
-**Totales: 33 MAQUETA / 15 AMPLIADA / 0 SOLO TEXTO** (de 48 casos). Simulador automatico de la maqueta: 109 de 109 cumplen. Ningun caso queda SOLO TEXTO.
+**Totales: 33 MAQUETA / 15 AMPLIADA / 0 SOLO TEXTO** (de 48 casos). Simulador automatico de la maqueta: 110 de 110 cumplen. Ningun caso queda SOLO TEXTO.
 
 | CU | Caso | Estado | Capturas | Nota |
 |---|---|---|---|---|
@@ -59,7 +59,7 @@
 
 ## Cobertura del simulador por caso de uso
 
-Temporada completa: 116 pasos. Historias: 12 con 149 pasos. Casos automaticos: 109 de 109 cumplen (1676 pasos con veredicto).
+Temporada completa: 116 pasos. Historias: 12 con 149 pasos. Casos automaticos: 110 de 110 cumplen (1685 pasos con veredicto).
 
 | CU | Pasos del manual en el simulador | Temporada (pasos) | Historias | Casos automaticos |
 |---|---|---|---|---|
@@ -116,10 +116,10 @@ Temporada completa: 116 pasos. Historias: 12 con 149 pasos. Casos automaticos: 1
 
 | Caso | Grupo | Esperado | Obtenido | Pasos | Veredicto |
 |---|---|---|---|---|---|
-| A01 | Alta y configuracion | Encargo creado con DI, IL, IM y CbC (notifica) y 4 programaciones; DV erroneo bloqueado. | ENC-25-011: DI,IL,IM,CBC - 4 programaciones - vence 09/09/2026 | 17 | CUMPLE |
+| A01 | Alta y configuracion | Encargo creado con DI, IL, IM y CbC (notifica) y 4 programaciones; DV erroneo bloqueado. | ENC-25-014: DI,IL,IM,CBC - 4 programaciones - vence 09/09/2026 | 17 | CUMPLE |
 | A02 | Alta y configuracion | El asistente se detiene en el paso 3 con el aviso RN-PT-01. | Paso actual: 3 - bloqueo visible: true | 8 | CUMPLE |
 | A03 | Alta y configuracion | Metodologia no aprueba; la socia aprueba y el ano queda Aprobado. | AG 2026: Aprobado por Sofia Socia | 5 | CUMPLE |
-| A04 | Alta y configuracion | En autogestion la grilla muestra 3 encargos (EMPRESA DEMO y dos entidades del grupo). | Modo propia - 3 encargos visibles | 4 | CUMPLE |
+| A04 | Alta y configuracion | En autogestion la grilla muestra 5 encargos (EMPRESA DEMO con su ano anterior y su correccion, y dos entidades del grupo). | Modo propia - 5 encargos visibles | 4 | CUMPLE |
 | A05 | Grilla | Quedan solo los encargos en rojo o amarillo agrupados por etapa; la fila marcada conserva su color. | 2 encargos (ENC-25-003 amarillo, ENC-25-004 rojo) | 8 | CUMPLE |
 | B01 | Sujecion y obligaciones | Pasa a estar obligada a DI por ET 260-7, aunque no supere 100.000 / 61.000 UVT. | DI: true - Operaciones con jurisdiccion no cooperante | 5 | CUMPLE |
 | B02 | Sujecion y obligaciones | El tipo 42 pasa de "Solo se declara" a "Documenta en IL" (50.202 UVT > 45.000). | Tipo 42: 50.202 UVT - documenta | 4 | CUMPLE |
@@ -136,9 +136,9 @@ Temporada completa: 116 pasos. Historias: 12 con 149 pasos. Casos automaticos: 1
 | E02 | Analisis economico | Con 9 valores la mediana pasa a 6,80 y el motivo queda en la bitacora. | 9 comparables - mediana 6,80 | 3 | CUMPLE |
 | E03 | Analisis economico | Con la justificacion C-EXT pasa; un comparable sin fuente la vuelve a bloquear (RN-PT-65). | C-EXT: Comparables sin fuente o fecha (RN-PT-65) | 5 | CUMPLE |
 | F01 | Programador y tablero | Se crean tareas nuevas en el tablero y las programaciones pasan a Disparada. | 5 flujo(s) disparado(s): FLW-PT-DI ENC-25-004, FLW-PT-DI ENC-25-006, FLW-PT-DI ENC-25-007, FLW-PT-DI ENC-25-009, FLW-PT-DI ENC-25-010 | 5 | CUMPLE |
-| F02 | Programador y tablero | Nueva fecha de disparo; al disparar se crea la tarea CbC. | Dias antes 150 - Disparada - tarea T-PT-0021 | 5 | CUMPLE |
+| F02 | Programador y tablero | Nueva fecha de disparo; al disparar se crea la tarea CbC. | Dias antes 150 - Disparada - tarea T-PT-0028 | 5 | CUMPLE |
 | F03 | Programador y tablero | Movimiento rechazado con el motivo (RN-PT-40 / C-ARR) y registrado en la bitacora. | Columna Insumos del cliente - Intento bloqueado de mover T-PT-0002 a Analisis: El cliente no ha enviado F1, F3, F4 (RN-PT-40) | 2 | CUMPLE |
-| F04 | Programador y tablero | Tarjeta nueva en el tablero PRY-0071; la tarea muestra el flujo FLW-PT-CBC con la etapa actual y el formulario F1 (FORX-201) del constructor. | T-PT-0021 en PRY-0071 - formularios vinculados: FORX-201 - En diligenciamiento | 6 | CUMPLE |
+| F04 | Programador y tablero | Tarjeta nueva en el tablero PRY-0071; la tarea muestra el flujo FLW-PT-CBC con la etapa actual y el formulario F1 (FORX-201) del constructor. | T-PT-0028 en PRY-0071 - formularios vinculados: FORX-201 - En diligenciamiento | 6 | CUMPLE |
 | F05 | Programador y tablero | El sistema rechaza el cambio con el motivo de la compuerta (RN-PT-40 / C-ARR), la tarjeta no se mueve y queda en la bitacora. | Columna Insumos del cliente - Intento bloqueado de mover T-PT-0002 a Analisis: El cliente no ha enviado F1, F3, F4 (RN-PT-40) | 3 | CUMPLE |
 | F06 | Programador y tablero | El panel Detalle de actividad muestra tipo Aprobacion (gateway), cargo T-SOC y las dos reglas de salida: Aprobado hacia el analisis y Devuelto hacia Solicitar insumos. | Nodo: Validar insumos (compuerta C-ARR) - salidas Aprobado / Devuelto | 3 | CUMPLE |
 | F07 | Programador y tablero | El campo es condicional (visible si hay prestamos) y valida el rango de la tasa (RN-PT-51). | Tasa pactada: visible si hay prestamos con vinculados - validacion RN-PT-51 (alerta si es mayor que 100 o menor que 0,001) | 4 | CUMPLE |
@@ -146,10 +146,11 @@ Temporada completa: 116 pasos. Historias: 12 con 149 pasos. Casos automaticos: 1
 | G02 | Calidad y emision | Documentador rechazado; socia bloqueada por el hallazgo; Diego corrige la DI y verifica (Candidato); Calidad cierra con evidencia; con el F-C3 guardado la socia aprueba. | Aprobado por: Sofia Socia - etapa Aprobacion (C-EMI) | 22 | CUMPLE |
 | G03 | Calidad y emision | DI, IL e IM Presentadas y CbC Notificada con acuse simulado; tareas en Presentado. | DI Presentada - Acuse DIAN 91175478 (simulado) | 4 | CUMPLE |
 | G04 | Calidad y emision | La bitacora marca EXTEMPORANEA y la calculadora B1 muestra la exposicion con su tope y fuente. | Exposicion $ 1.505.000 (sin tope) | 6 | CUMPLE |
-| H01 | Roles y portal | 1 encargo visible en 3 pasos, menu solo del cliente y sin compuertas; no puede crear encargos (RN-PT-95). | 1 encargo - 3 pasos - 0 compuertas visibles - menu del cliente: 3 opciones - menu de la firma visible: no | 4 | CUMPLE |
-| H11 | Roles y portal | Entregables por encargo; el calendario muestra el vencimiento en mes, semana y dia, y la lista tiene una fila por obligacion; nada de otros clientes. | 1 encargo(s) - 4 vencimiento(s) - de otros clientes: no | 8 | CUMPLE |
+| H01 | Roles y portal | Ve solo los encargos de su empresa y de su grupo (4), cada uno en 3 pasos; menu solo del cliente y sin compuertas; no puede crear encargos (RN-PT-95). | 4 encargo - 3 pasos - 0 compuertas visibles - menu del cliente: 3 opciones - menu de la firma visible: no | 4 | CUMPLE |
+| H11 | Roles y portal | Entregables por encargo; el calendario muestra el vencimiento en mes, semana y dia, y la lista tiene una fila por obligacion; nada de otros clientes. | 4 encargo(s) - 12 vencimiento(s) - de otros clientes: no | 8 | CUMPLE |
+| H12 | Roles y portal | La franja muestra las fechas en orden y cada una abre su encargo; En curso tiene 3 encargos y Anos anteriores el 2024 presentado con sus entregables. | Fechas en la franja: 4 - en curso: 3 - anos anteriores: 1 - abierto: enc-11 en entregables | 4 | CUMPLE |
 | H02 | Roles y portal | Solo queda SERVICIOS PRUEBA (hallazgo A abierto). | ENC-25-004 SERVICIOS PRUEBA LTDA | 3 | CUMPLE |
-| A06 | Alta y configuracion | Encargo en Borrador, sin flujos disparados, con el arbol de la biblioteca vigente (provisional) y la lista de insumos que pide. | ENC-25-011 en Borrador - 11 secciones Pendientes - 0 tareas | 3 | CUMPLE |
+| A06 | Alta y configuracion | Encargo en Borrador, sin flujos disparados, con el arbol de la biblioteca vigente (provisional) y la lista de insumos que pide. | ENC-25-014 en Borrador - 11 secciones Pendientes - 0 tareas | 3 | CUMPLE |
 | A07 | Alta y configuracion | Biblioteca anclada (RN-PT-04), aviso al cliente sin cifras ni vinculados (RN-PT-96) y los flujos vencidos en el tablero. | Biblioteca v3 - 3 tarjeta(s) - aviso sin cifras: true | 4 | CUMPLE |
 | A08 | Alta y configuracion | Los encargos activos siguen con la v3 (sin 2.9); el encargo nuevo trae el 2.9 (RN-PT-04). | Biblioteca v4 - activo con 2.9: false - nuevo con 2.9: true | 24 | CUMPLE |
 | A09 | Alta y configuracion | Festivo de otro ano, festivo en fin de semana y JNC repetida se rechazan; metodologia no aprueba; la socia aprueba y el AG 2026 usa el festivo (el vencimiento se corre un dia habil), la JNC nueva y la tarifa nueva; el AG 2025 aprobado no cambia. | AG 2026 Aprobado por Sofia Socia - 3 cambios - vencimiento digito 1: 09/09/2027 -> 10/09/2027 - JNC nueva solo en 2026: true - tarifa B1/mes 0,12 % | 10 | CUMPLE |
@@ -176,7 +177,7 @@ Casilla 86 | 2 | CUMPLE |
 | H06 | Roles y portal | F1 y F4 aparecen como asignados a otro usuario; la URL ajena da 403 y queda en la bitacora de ese encargo. | Acceso denegado (403) a RI-02 para Paula Colaboradora (el archivo pertenece a otro cliente) desde IP 192.0.2.15 (simulada) | 4 | CUMPLE |
 | H07 | Roles y portal | Cada descarga queda en la bitacora; a los 16 minutos el enlace vencio y hay que generar otro (RN-PT-97). | 2 descargas y 1 intento con enlace vencido en la bitacora | 7 | CUMPLE |
 | H08 | Roles y portal | Un numero corto se rechaza; con todos los acuses el encargo pasa a Presentado. | Primer intento: Pendiente - etapa Presentado - DI Acuse DIAN 91000001234 (cargado por Tatiana Cliente) | 6 | CUMPLE |
-| H09 | Roles y portal | Barras por etapa, vencimientos de 6 semanas por semana y encargos en rojo por holgura negativa. | Rojos antes: 1 - con holgura negativa: ENC-25-001, ENC-25-007, ENC-25-010 | 4 | CUMPLE |
+| H09 | Roles y portal | Barras por etapa, vencimientos de 6 semanas por semana y encargos en rojo por holgura negativa. | Rojos antes: 1 - con holgura negativa: ENC-25-001, ENC-25-007, ENC-25-010, ENC-24-012, ENC-25-013 | 4 | CUMPLE |
 | H10 | Roles y portal | La fecha de presentacion se cuenta en dias habiles y la exposicion sale con su fuente. | Se presenta el 28/09/2026 - $ 3.010.000 | 3 | CUMPLE |
 | NV-A01 | Novedades | Sin motivo no se suspende; con motivo el encargo queda Suspendido, las programaciones pausadas, el worker no dispara nada, el tablero no deja avanzar y el cliente ve "Encargo suspendido". Nada se borra. | Estado: Suspendido - sin motivo bloqueado: 1 - mover tarea: false - disparos del worker: 0 - programaciones activas: 0 - tareas 3 de 3 - cliente ve: "Encargo suspendido: comuniquese con la firma" | 11 | CUMPLE |
 | NV-A02 | Novedades | Vuelve a la misma etapa; lo vencido durante la suspension no se dispara solo: se decide una por una (disparar u omitir) y no se duplican tareas. | Etapa: Insumos del cliente - tareas: 4 (antes de decidir 3, duplicadas 0) - omitidas: 0 - vencidas en la suspension: 1 - pendientes por decidir: 0 | 4 | CUMPLE |
@@ -205,14 +206,14 @@ Casilla 86 | 2 | CUMPLE |
 | NV-C11 | Novedades | Se mueve con su RI-nn y su huella; en el origen queda como Movido, no borrado; no se puede mover a otro cliente. | A otro cliente: bloqueado (1) - origen: Movido - destino con la misma huella: si | 5 | CUMPLE |
 | NV-D01 | Novedades | Una sola accion, una sola entrada en la bitacora; el segundo envio se ignora sin error. | F3: Enviado (segundo envio ignorado: 1) - entradas "C-ARR aprobada": 1 | 9 | CUMPLE |
 | NV-D02 | Novedades | Al guardar, Diego ve el conflicto con las dos versiones para comparar; lo de Andres no se pisa. | Conflicto mostrado: true - guardado: "Texto de Andres" - lo de Diego para comparar: "Texto de Diego" | 6 | CUMPLE |
-| NV-D03 | Novedades | No se desactiva sin reasignar; al reasignar, tareas y encargos pasan completos y Diego pierde el acceso. | Sin reasignar bloqueado: 1 - tareas de Diego: 13 > 0 - encargos a su nombre: 0 - puede entrar: false | 4 | CUMPLE |
+| NV-D03 | Novedades | No se desactiva sin reasignar; al reasignar, tareas y encargos pasan completos y Diego pierde el acceso. | Sin reasignar bloqueado: 1 - tareas de Diego: 15 > 0 - encargos a su nombre: 0 - puede entrar: false | 4 | CUMPLE |
 | NV-D04 | Novedades | No se revoca a Mario sin transferir antes; al transferir, Paula es C-ADM, Mario pierde el acceso, sus invitaciones siguen vigentes y nunca falta administrador. | Revocar primero: bloqueado (1) - Paula: C-ADM - Mario activo: false - invitacion de Mario: Invitado - administradores activos: 1 - entradas de Mario en la bitacora intactas: 0 | 3 | CUMPLE |
 | NV-D05 | Novedades | Ambas acciones se bloquean con un mensaje que dice que falta y quien lo tiene. | Portal sin opcion de acuse: true - peticion forzada: bloqueada ("Aun no hay emision aprobada (C-EMI): la tiene Sofia Socia (socia). El acuse se carga despues de presentar") - DI: Pendiente - presentar sin C-EMI: bloqueado | 6 | CUMPLE |
 | NV-D06 | Novedades | Se bloquea por segregacion; el hallazgo sigue Abierto y el intento queda registrado. | Hallazgo: Abierto - intento registrado: si | 2 | CUMPLE |
 | NV-D07 | Novedades | Lo escrito queda guardado y se recupera al volver; el formulario no se envia incompleto. | Recuperado: si - dato guardado: si - F3: En diligenciamiento | 6 | CUMPLE |
 | NV-D08 | Novedades | La observacion queda Respondida (no Cerrada), el sistema marca que el dato no cambio y el gerente la reabre. | Marca "el dato no cambio": si - estado tras reabrir: Abierta | 13 | CUMPLE |
-| NV-E01 | Novedades | La lista de impacto aparece antes de aprobar; se marcan los encargos que ganan o pierden una obligacion; los presentados no se tocan y solo reciben una alerta; todo queda trazado. | Sin ver impacto: bloqueado (1) - 10 encargo(s) del AG; 2 cambian. - DEMO LOGISTICA pierde: DI - presentado con alerta y sin cambios: true | 16 | CUMPLE |
-| NV-E02 | Novedades | Los vencimientos se mueven; programaciones y tareas cambian de fecha sin duplicarse; se avisa a los gerentes. | EMPRESA DEMO: 2026-09-09 > 2026-09-16 - tareas 20 > 20 (sin duplicar) - programacion DI: 2026-09-16 - avisos a gerentes: 9 - presentado sin mover: 2026-09-18 | 15 | CUMPLE |
+| NV-E01 | Novedades | La lista de impacto aparece antes de aprobar; se marcan los encargos que ganan o pierden una obligacion; los presentados no se tocan y solo reciben una alerta; todo queda trazado. | Sin ver impacto: bloqueado (1) - 11 encargo(s) del AG; 3 cambian. - DEMO LOGISTICA pierde: DI - presentado con alerta y sin cambios: true | 16 | CUMPLE |
+| NV-E02 | Novedades | Los vencimientos se mueven; programaciones y tareas cambian de fecha sin duplicarse; se avisa a los gerentes. | EMPRESA DEMO: 2026-09-09 > 2026-09-16 - tareas 27 > 27 (sin duplicar) - programacion DI: 2026-09-16 - avisos a gerentes: 10 - presentado sin mover: 2026-09-18 | 15 | CUMPLE |
 | NV-E03 | Novedades | Las obligaciones afectadas pasan a No aplica con soporte; el trabajo hecho se conserva; la socia decide; la operacion JNC sigue obligando a la DI. | COMERCIAL EJEMPLO a No aplica: DI, IL, IM (con soporte: true) - formularios intactos: true - EMPRESA DEMO sale de: nada (la DI sigue por la JNC) | 12 | CUMPLE |
 | NV-E04 | Novedades | Matriz, rango, nodos y paquete DI quedan Desactualizado y C-ARR requiere re-aprobacion; si nace una obligacion nueva, aparece con su programacion. | INDUSTRIAS MUESTRA: matriz Desactualizado, rango Desactualizado, C-ARR requiere re-aprobacion - DEMO LOGISTICA gana: IL, IM con programacion Programada | 10 | CUMPLE |
 | NV-E05 | Novedades | Lo publicado conserva el nombre de su fecha; lo nuevo usa el nombre nuevo; el historial muestra el cambio. | Version 1 a nombre de: TECNOLOGIA SIMULADA S.A.S. - version 2 a nombre de: TECNOLOGIA SIMULADA HOLDING S.A.S. - nombres anteriores: 1 | 12 | CUMPLE |
@@ -221,7 +222,7 @@ Casilla 86 | 2 | CUMPLE |
 | NV-F02 | Novedades | La tarea "Verificar RUT e IFE" se crea 3 dias habiles antes; si no se marca, escala a la socia y la exposicion se ve en la cartera. | Tarea creada el 2026-09-04 (3 dias habiles antes del 2026-09-09) - escalada a: Sofia Socia - exposicion en la cartera: si | 5 | CUMPLE |
 | NV-F03 | Novedades | Se comparan NIT, ano y formulario con la obligacion; se rechaza con el motivo y la DI no cambia de estado. | Motivo: NIT 999000077 (la obligacion es del 999000001); ano 2024 (la obligacion es del 2025); formulario 110 (se espera el 120) - DI: Pendiente | 2 | CUMPLE |
 | NV-F04 | Novedades | Nace un encargo de atencion con plazo y tarea; el expediente original queda congelado; la correccion usa la tarifa posterior al requerimiento. | Encargo de atencion: ENC-25-008-R1 con plazo 2026-10-15 y 1 tarea - expediente congelado (cambio bloqueado: 1) - correccion con tarifa: req (voluntaria deshabilitada: true) | 7 | CUMPLE |
-| NV-G01 | Novedades | Cada disparo vencido sale una sola vez, marcado tardio con su fecha; lo que ya no tiene sentido (la etapa paso) se ofrece para omitir; correrlo otra vez no duplica. | Disparos tardios: 3 de 3 (T-PT-0021 le tocaba 2026-07-19, T-PT-0022 le tocaba 2026-07-23, T-PT-0023 le tocaba 2026-07-24) - omitido: Omitida - ofrecido: Por revisar - segunda corrida: 0 tareas nuevas | 6 | CUMPLE |
+| NV-G01 | Novedades | Cada disparo vencido sale una sola vez, marcado tardio con su fecha; lo que ya no tiene sentido (la etapa paso) se ofrece para omitir; correrlo otra vez no duplica. | Disparos tardios: 3 de 3 (T-PT-0028 le tocaba 2026-07-19, T-PT-0029 le tocaba 2026-07-23, T-PT-0030 le tocaba 2026-07-24) - omitido: Omitida - ofrecido: Por revisar - segunda corrida: 0 tareas nuevas | 6 | CUMPLE |
 | NV-G02 | Novedades | Sale una sola tarea; la llave es encargo + obligacion + programacion. | Tareas de la DI: 1 - reintentos absorbidos: 1 - llave: enc-9|DI|pg-enc-9-DI | 7 | CUMPLE |
 | NV-G03 | Novedades | El encargo muestra la alerta de tarea archivada; restaurar la devuelve con su historial; nunca se borra. | En el tablero tras archivar: false - la tarea sigue existiendo: true - restaurada con historial: true - de vuelta en el tablero: true | 7 | CUMPLE |
 | NV-G04 | Novedades | El error no deja el nodo a medias; la cifra queda marcada y bloquea aprobar; cada intento queda en AiUsageLog. | Tras el error el nodo quedo igual: true - AiUsageLog: Tiempo agotado, Borrador con cifra sin fuente - 2.2 En revision (aprobar bloqueado por la marca) | 12 | CUMPLE |

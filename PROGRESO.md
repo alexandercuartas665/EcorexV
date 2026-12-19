@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-19 (18) - Precios de Transferencia: el cliente con varios encargos e inicio mixto
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.
+- **Motivo (usuario):** el cliente solo veia un encargo y no quedaba claro como llega a varios; se eligio un inicio mixto (franja de vencimientos + encargos por estado) y sembrar ano anterior, correccion y empresa del grupo.
+- **Hecho (maqueta):** EMPRESA DEMO tiene ENC-24-011 (2024 presentado), ENC-24-012 (correccion voluntaria, fecha acordada) y su grupo DEMO ENVASES ANDINA (ENC-25-013, cliente cl-11 con `grupoDe`). Parametros del AG 2024 (aprobado). `M.misEmpresas`, `M.encTitulo`; el portal muestra Proximos vencimientos, En curso y Anos anteriores; calendario, entregables y fichas nombran ano, correccion y empresa. Version de datos guardados (`dataV`) para descartar semillas viejas del navegador.
+- **Hecho (casos y manual):** caso nuevo H12; selectores del cliente apuntan a enc-1; A04, H01, H11 y NV-E01 con conteos nuevos. Auditor 110/110, 746 pasos, 0 fallas. Manual recapturado (1246 capturas, 123 simulaciones, 1950 pasos).
+- **Pendiente:** subir la maqueta v4 a PROYECTOS si el usuario lo aprueba.
+
 ## 2026-12-19 (17) - Precios de Transferencia: calendario del cliente con vistas Mes, Semana y Dia
 
 - **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.

@@ -4,7 +4,7 @@
 
 Maqueta: `maqueta/index.html` (abrir en el navegador; pestana **Simulador de casos**). Cada caso restaura el estado base, mueve la interfaz real con un cursor simulado y verifica el resultado esperado. Enlace directo a un caso: `index.html#caso=A01`.
 
-Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **109 de 109 cumplen**.
+Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **110 de 110 cumplen**.
 
 ## Indice
 
@@ -42,6 +42,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 | G04 | Calidad y emision | Presentacion extemporanea y exposicion a sancion | T-SOC | CUMPLE |
 | H01 | Roles y portal | El cliente solo ve lo suyo y no ve borradores ni compuertas | C-ADM | CUMPLE |
 | H11 | Roles y portal | El cliente consulta sus entregables y vencimientos desde su menu | C-ADM | CUMPLE |
+| H12 | Roles y portal | El cliente con varios encargos llega a cada uno desde su inicio | C-ADM | CUMPLE |
 | H02 | Roles y portal | KPIs y semaforo de la cartera | T-SOC | CUMPLE |
 | A06 | Alta y configuracion | El encargo nuevo nace en Borrador con su arbol de secciones e insumos | T-GER | CUMPLE |
 | A07 | Alta y configuracion | La socia activa el encargo: aviso sin cifras y tarjetas en el tablero | T-SOC | CUMPLE |
@@ -149,7 +150,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 16. Siguiente: la programacion de flujos (dias antes y responsables)
 17. Crear el encargo: aparece en la grilla en Borrador
 
-**Resultado obtenido:** CUMPLE - ENC-25-011: DI,IL,IM,CBC - 4 programaciones - vence 09/09/2026
+**Resultado obtenido:** CUMPLE - ENC-25-014: DI,IL,IM,CBC - 4 programaciones - vence 09/09/2026
 
 ### A02 - Bloqueo por parametros del ano sin aprobar (RN-PT-01)
 
@@ -193,7 +194,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 - **Actor:** Andres Gerente (T-GER)
 - **Contexto:** Se cambia del modo firma (varios clientes) al modo empresa: solo se ven las entidades propias.
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** En autogestion la grilla muestra 3 encargos (EMPRESA DEMO y dos entidades del grupo).
+- **Esperado:** En autogestion la grilla muestra 5 encargos (EMPRESA DEMO con su ano anterior y su correccion, y dos entidades del grupo).
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
@@ -202,7 +203,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 3. Ver las entidades del grupo
 4. Volver a encargos
 
-**Resultado obtenido:** CUMPLE - Modo propia - 3 encargos visibles
+**Resultado obtenido:** CUMPLE - Modo propia - 5 encargos visibles
 
 ## Grilla
 
@@ -506,7 +507,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 4. Abrir de nuevo la programacion
 5. Pulsar Disparar ahora
 
-**Resultado obtenido:** CUMPLE - Dias antes 150 - Disparada - tarea T-PT-0021
+**Resultado obtenido:** CUMPLE - Dias antes 150 - Disparada - tarea T-PT-0028
 
 ### F03 - El tablero bloquea avanzar sin compuerta
 
@@ -538,7 +539,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 5. Abrir la tarjeta: diagrama del flujo con la etapa actual
 6. Pestana Aplicaciones: formularios vinculados del constructor
 
-**Resultado obtenido:** CUMPLE - T-PT-0021 en PRY-0071 - formularios vinculados: FORX-201 - En diligenciamiento
+**Resultado obtenido:** CUMPLE - T-PT-0028 en PRY-0071 - formularios vinculados: FORX-201 - En diligenciamiento
 
 ### F05 - El avance de la tarea respeta la compuerta del flujo
 
@@ -680,7 +681,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 - **Actor:** Mario Cliente (C-ADM)
 - **Contexto:** Mario (cliente de EMPRESA DEMO) entra a ECOREX con un menu reducido a lo suyo y su encargo en 3 pasos.
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** 1 encargo visible en 3 pasos, menu solo del cliente y sin compuertas; no puede crear encargos (RN-PT-95).
+- **Esperado:** Ve solo los encargos de su empresa y de su grupo (4), cada uno en 3 pasos; menu solo del cliente y sin compuertas; no puede crear encargos (RN-PT-95).
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
@@ -689,7 +690,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 3. Abrir el paso 2: el encargo muestra solo los 3 pasos, sin compuertas
 4. [Prueba tecnica] Forzar la peticion de crear un encargo: rechazada
 
-**Resultado obtenido:** CUMPLE - 1 encargo - 3 pasos - 0 compuertas visibles - menu del cliente: 3 opciones - menu de la firma visible: no
+**Resultado obtenido:** CUMPLE - 4 encargo - 3 pasos - 0 compuertas visibles - menu del cliente: 3 opciones - menu de la firma visible: no
 
 ### H11 - El cliente consulta sus entregables y vencimientos desde su menu
 
@@ -709,7 +710,23 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 7. Vista Lista: una fila por obligacion con fecha y estado
 8. Volver a Mis encargos
 
-**Resultado obtenido:** CUMPLE - 1 encargo(s) - 4 vencimiento(s) - de otros clientes: no
+**Resultado obtenido:** CUMPLE - 4 encargo(s) - 12 vencimiento(s) - de otros clientes: no
+
+### H12 - El cliente con varios encargos llega a cada uno desde su inicio
+
+- **Actor:** Mario Cliente (C-ADM)
+- **Contexto:** EMPRESA DEMO tiene el ano 2025 en curso, el 2024 presentado, una correccion del 2024 y una empresa del grupo (DEMO ENVASES ANDINA). Mario ve sus proximos vencimientos arriba y sus encargos por estado abajo.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** La franja muestra las fechas en orden y cada una abre su encargo; En curso tiene 3 encargos y Anos anteriores el 2024 presentado con sus entregables.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Proximos vencimientos: cada fecha con su encargo, en orden (mirar)
+2. Clic en la fecha acordada de la correccion: abre ese encargo
+3. Cerrar el encargo y volver al inicio
+4. Clic en Ver entregables del ano 2024 presentado
+
+**Resultado obtenido:** CUMPLE - Fechas en la franja: 4 - en curso: 3 - anos anteriores: 1 - abierto: enc-11 en entregables
 
 ### H02 - KPIs y semaforo de la cartera
 
@@ -741,7 +758,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 2. Ir a Documento: arbol provisional y secciones Pendientes
 3. Ver los insumos que pide el arbol (mirar)
 
-**Resultado obtenido:** CUMPLE - ENC-25-011 en Borrador - 11 secciones Pendientes - 0 tareas
+**Resultado obtenido:** CUMPLE - ENC-25-014 en Borrador - 11 secciones Pendientes - 0 tareas
 
 ### A07 - La socia activa el encargo: aviso sin cifras y tarjetas en el tablero
 
@@ -1270,7 +1287,7 @@ Casilla 86
 3. Cerrar el reloj
 4. Ver los encargos en rojo (mirar)
 
-**Resultado obtenido:** CUMPLE - Rojos antes: 1 - con holgura negativa: ENC-25-001, ENC-25-007, ENC-25-010
+**Resultado obtenido:** CUMPLE - Rojos antes: 1 - con holgura negativa: ENC-25-001, ENC-25-007, ENC-25-010, ENC-24-012, ENC-25-013
 
 ### H10 - Exposicion por presentar la DI 12 dias habiles tarde
 
@@ -1799,7 +1816,7 @@ Casilla 86
 3. Desactivar sin reasignar: bloqueado
 4. Elegir al gerente para reasignar y desactivar
 
-**Resultado obtenido:** CUMPLE - Sin reasignar bloqueado: 1 - tareas de Diego: 13 > 0 - encargos a su nombre: 0 - puede entrar: false
+**Resultado obtenido:** CUMPLE - Sin reasignar bloqueado: 1 - tareas de Diego: 15 > 0 - encargos a su nombre: 0 - puede entrar: false
 
 ### NV-D04 - Cambia la administradora del cliente
 
@@ -1917,7 +1934,7 @@ Casilla 86
 15. Cerrar la lista de impacto
 16. Aprobar los parametros del AG 2025
 
-**Resultado obtenido:** CUMPLE - Sin ver impacto: bloqueado (1) - 10 encargo(s) del AG; 2 cambian. - DEMO LOGISTICA pierde: DI - presentado con alerta y sin cambios: true
+**Resultado obtenido:** CUMPLE - Sin ver impacto: bloqueado (1) - 11 encargo(s) del AG; 3 cambian. - DEMO LOGISTICA pierde: DI - presentado con alerta y sin cambios: true
 
 ### NV-E02 - Un decreto corre el vencimiento de la DI
 
@@ -1944,7 +1961,7 @@ Casilla 86
 14. Ir a Parametros
 15. Aprobar los parametros del AG 2025
 
-**Resultado obtenido:** CUMPLE - EMPRESA DEMO: 2026-09-09 > 2026-09-16 - tareas 20 > 20 (sin duplicar) - programacion DI: 2026-09-16 - avisos a gerentes: 9 - presentado sin mover: 2026-09-18
+**Resultado obtenido:** CUMPLE - EMPRESA DEMO: 2026-09-09 > 2026-09-16 - tareas 27 > 27 (sin duplicar) - programacion DI: 2026-09-16 - avisos a gerentes: 10 - presentado sin mover: 2026-09-18
 
 ### NV-E03 - El cliente deja de estar obligado
 
@@ -2126,7 +2143,7 @@ Casilla 86
 5. Correr el worker otra vez: no duplica
 6. Cerrar el reloj
 
-**Resultado obtenido:** CUMPLE - Disparos tardios: 3 de 3 (T-PT-0021 le tocaba 2026-07-19, T-PT-0022 le tocaba 2026-07-23, T-PT-0023 le tocaba 2026-07-24) - omitido: Omitida - ofrecido: Por revisar - segunda corrida: 0 tareas nuevas
+**Resultado obtenido:** CUMPLE - Disparos tardios: 3 de 3 (T-PT-0028 le tocaba 2026-07-19, T-PT-0029 le tocaba 2026-07-23, T-PT-0030 le tocaba 2026-07-24) - omitido: Omitida - ofrecido: Por revisar - segunda corrida: 0 tareas nuevas
 
 ### NV-G02 - Un flujo se dispara dos veces
 

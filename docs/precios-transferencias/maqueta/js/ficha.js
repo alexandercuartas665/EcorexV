@@ -62,7 +62,7 @@
     if (M.ME.cara === 'cliente') { M.$('#f-side').innerHTML = ''; return; }
     var e = F.e, c = M.cliente(e.clienteId), html = '';
     html += '<div class="who-c"><span class="tile" style="background:' + c.color + '">' + h(c.nombre.charAt(0)) + '</span><div><div class="nm">' + h(c.nombre) + '</div><div class="sb">NIT ' + L.nitFmt(c.nit) + ' \u00b7 ' + h(c.ciudad) + '</div></div></div>';
-    html += '<div style="display:flex;gap:6px;flex-wrap:wrap">' + L.semHtml(e.sem) + M.etapaPill(e.etapa) + '<span class="pill t-violet">AG ' + e.ag + '</span></div>';
+    html += '<div style="display:flex;gap:6px;flex-wrap:wrap">' + L.semHtml(e.sem) + M.etapaPill(e.etapa) + '<span class="pill t-violet">AG ' + e.ag + '</span>' + (e.correccion ? '<span class="pill t-amber">Correcci\u00f3n</span>' : '') + '</div>';
     html += '<div class="muted" style="font-size:11.5px">' + h(e.sem.txt) + ' \u00b7 regla de sem\u00e1foro RN-PT-92</div>';
     html += '<h6>Obligaciones y vencimientos</h6><div>';
     ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) {
@@ -80,7 +80,7 @@
   var TABS = [['resumen', 'Resumen', 'eye'], ['vinculados', 'Vinculados', 'users'], ['matriz', 'Matriz de operaciones', 'sheet'], ['formularios', 'Formularios', 'form'], ['analisis', 'An\u00e1lisis econ\u00f3mico', 'chart'], ['documento', 'Documento', 'file'], ['flujos', 'Programaci\u00f3n y tareas', 'repeat'], ['sanciones', 'Sanciones', 'scale'], ['bitacora', 'Bit\u00e1cora', 'history']];
   function renderHeadCli() {
     var e = F.e, c = M.cliente(e.clienteId);
-    var html = '<div class="f-top"><div style="flex:1"><div class="f-title">Precios de transferencia \u00b7 a\u00f1o gravable ' + e.ag + '</div><div class="f-meta"><span class="chip">' + I('building') + h(c.nombre) + '</span><span class="chip">' + I('calendar') + 'Presentaci\u00f3n ante la DIAN: ' + M.fd(e.vence) + '</span>' + (M.novPill ? M.novPill(e) : '') + '</div></div>';
+    var html = '<div class="f-top"><div style="flex:1"><div class="f-title">' + h(M.encTitulo(e)) + '</div><div class="f-meta"><span class="chip">' + I('building') + h(c.nombre) + '</span><span class="chip">' + I('calendar') + (e.correccion ? 'Fecha acordada: ' : 'Presentaci\u00f3n ante la DIAN: ') + M.fd(e.vence) + '</span>' + (M.novPill ? M.novPill(e) : '') + '</div></div>';
     html += '<button class="btn btn-sm" data-act="closeTop">' + I('chevl') + 'Mis encargos</button><button class="modal-x" data-act="closeTop">' + I('x') + '</button></div>';
     html += '<div class="f-tabs">' + CLI_TABS.map(function (t) { return '<button class="f-tab ' + (F.tab === t[0] ? 'on' : '') + '" data-act="fTab" data-t="' + t[0] + '"><b class="n">' + t[2] + '</b>' + t[1] + '</button>'; }).join('') + '</div>';
     M.$('#f-head').innerHTML = html;
@@ -89,7 +89,7 @@
     if (M.ME.cara === 'cliente') { return renderHeadCli(); }
     var e = F.e, cl = M.ME.cara === 'cliente';
     var tabs = cl ? TABS.filter(function (t) { return ['resumen', 'formularios', 'flujos'].indexOf(t[0]) >= 0; }) : TABS;
-    var html = '<div class="f-top"><div style="flex:1"><span class="code">' + e.codigo + '</span><div class="f-title">' + h(M.cliente(e.clienteId).nombre) + ' \u00b7 AG ' + e.ag + '</div>';
+    var html = '<div class="f-top"><div style="flex:1"><span class="code">' + e.codigo + '</span><div class="f-title">' + h(M.cliente(e.clienteId).nombre) + ' \u00b7 AG ' + e.ag + (e.correccion ? ' \u00b7 correcci\u00f3n' : '') + '</div>';
     html += '<div class="f-meta"><span class="chip">' + I('globe') + (e.grupoMultinacional ? 'Grupo multinacional' : 'Sin grupo multinacional') + '</span>' + (e.matriz ? '<span class="chip">' + I('building') + h(e.matriz) + '</span>' : '') + '<span class="chip">' + I('dollar') + M.money(M.opsTotal(e)) + ' en operaciones</span>' + (e.borrador ? '<span class="pill t-amber" id="f-borrador">Borrador \u00b7 por activar</span>' : '') + (M.novPill ? M.novPill(e) : '') + '</div></div>';
     html += '<button class="modal-x" data-act="closeTop">' + I('x') + '</button></div>';
     if (!cl) {

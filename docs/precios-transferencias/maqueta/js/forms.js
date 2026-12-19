@@ -241,15 +241,29 @@
     var pend = 0; encs.forEach(function (e) { pend += M.formsPend(e).filter(function (k) { return e.forms[k].estado !== 'Enviado' && M.puedeSeccion(k); }).length; });
     var pct = encs.length ? Math.round(encs.reduce(function (a, e) { return a + (4 - M.formsPend(e).length); }, 0) / (encs.length * 4) * 100) : 0;
     html += '<div class="portal-hero"><span class="prog-ring" style="--p:' + pct + ';width:64px;height:64px"><b style="width:50px;height:50px">' + pend + '</b></span><div><div class="big">' + (pend ? 'Le faltan ' + pend + ' formulario(s) por entregar' : 'No tiene formularios pendientes') + '</div><div class="muted">Hola, ' + h(M.ME.nombre.split(' ')[0]) + '. Cada encargo se cumple en 3 pasos. La firma solo ve lo que usted env\u00eda.</div></div></div>';
-    encs.forEach(function (e) {
+    var varias = M.misEmpresas().length > 1;
+    var curso = encs.filter(function (e) { return e.etapa !== 'Presentado'; }).sort(function (x, y) { return x.vence - y.vence; });
+    var antes = encs.filter(function (e) { return e.etapa === 'Presentado'; }).sort(function (x, y) { return y.ag - x.ag; });
+    html += M.cliFranja ? M.cliFranja() : '';
+    html += '<div class="pv-h" id="pv-curso">En curso <span class="muted">(' + curso.length + ')</span></div>';
+    curso.forEach(function (e) {
       var P = pasosDe(e);
-      html += '<div class="pcard" data-penc="' + e.id + '"><div class="pcard-h"><h3>Precios de transferencia \u00b7 a\u00f1o gravable ' + e.ag + '</h3>' + (M.novPill ? M.novPill(e) : '') + '<span class="sp"></span><span class="vence">' + I('calendar') + ' Presentaci\u00f3n ante la DIAN: <b>' + M.fd(e.vence) + '</b></span></div>';
+      html += '<div class="pcard" data-penc="' + e.id + '"><div class="pcard-h"><h3>' + h(M.encTitulo(e)) + '</h3>' + (varias ? '<span class="chip">' + I('building') + h(M.encEmpresa(e)) + '</span>' : '') + (M.novPill ? M.novPill(e) : '') + '<span class="sp"></span><span class="vence">' + I('calendar') + (e.correccion ? ' Fecha acordada con la firma: <b>' : ' Presentaci\u00f3n ante la DIAN: <b>') + M.fd(e.vence) + '</b></span></div>';
+      if (e.correccion) { html += '<div class="note" style="margin:0 0 10px;font-size:12.5px">' + I('edit') + '<div><b>' + h(e.correccion.tipo) + ':</b> ' + h(e.correccion.motivo) + '. Solo debe actualizar lo que cambia.</div></div>'; }
       html += '<div class="p-step ' + P.st[0] + '"><span class="p-num">' + (P.st[0] === 'done' ? '\u2713' : '1') + '</span><div><div class="p-t">Entregue su informaci\u00f3n</div><div class="p-s">' + P.env + ' de 4 formularios enviados. Se guardan solos mientras los llena.</div>';
       html += '<div class="flist">' + ['F1', 'F2', 'F3', 'F4'].map(function (k) { var f = e.forms[k], p = f.estado === 'Aceptado' ? 100 : avance(e, k), ok = M.puedeSeccion(k); return '<div class="fitem" ' + (ok ? 'data-act="portalForm"' : 'style="opacity:.55;cursor:default"') + ' data-id="' + e.id + '" data-k="' + k + '" data-form="' + k + '"><span class="prog-ring" style="--p:' + p + '"><b>' + p + '%</b></span><div><div class="t">' + h(M.FORMS[k].titulo) + '</div><div class="s">' + (!ok ? 'Asignado a otro usuario de su empresa' : f.estado === 'Devuelto' ? '<span style="color:var(--t-rose)">Devuelto: ' + h(f.obs[f.obs.length - 1]) + '</span>' : h(M.FORMS[k].desc)) + '</div></div><span class="sp"></span>' + M.formPill(f.estado) + '</div>'; }).join('') + '</div></div><span></span></div>';
       html += '<div class="p-step ' + P.st[1] + '"><span class="p-num">' + (P.st[1] === 'done' ? '\u2713' : '2') + '</span><div><div class="p-t">Reciba los entregables</div><div class="p-s">' + (P.pub ? 'Versi\u00f3n ' + P.pub.v + ' lista para descargar.' : 'La firma los publica aqu\u00ed cuando termine el an\u00e1lisis.') + '</div></div><button class="btn btn-sm' + (P.st[1] === 'cur' ? ' btn-primary' : '') + '" data-act="openEnc" data-id="' + e.id + '" data-tab="entregables" id="ps-' + e.id + '-2">' + I('download') + 'Ver entregables</button></div>';
       html += '<div class="p-step ' + P.st[2] + '"><span class="p-num">' + (P.st[2] === 'done' ? '\u2713' : '3') + '</span><div><div class="p-t">Confirme la presentaci\u00f3n</div><div class="p-s">' + (P.emi ? P.ac + ' de ' + P.obl + ' acuses de la DIAN cargados.' : 'Se habilita cuando la firma apruebe el informe.') + '</div></div><button class="btn btn-sm' + (P.st[2] === 'cur' ? ' btn-primary' : '') + '" data-act="openEnc" data-id="' + e.id + '" data-tab="presentacion" id="ps-' + e.id + '-3">' + I('upload') + 'Cargar acuses</button></div>';
       html += '</div>';
     });
+    if (antes.length) {
+      html += '<div class="pv-h" id="pv-antes">A\u00f1os anteriores <span class="muted">(' + antes.length + ')</span></div>';
+      antes.forEach(function (e) {
+        html += '<div class="pcard pcard-min" data-penc="' + e.id + '"><div class="pcard-h"><h3>' + h(M.encTitulo(e)) + '</h3>' + (varias ? '<span class="chip">' + I('building') + h(M.encEmpresa(e)) + '</span>' : '') + '<span class="pill t-green">Presentado</span><span class="sp"></span>' +
+          '<button class="btn btn-sm" data-act="openEnc" data-id="' + e.id + '" data-tab="entregables" id="ps-' + e.id + '-2">' + I('download') + 'Ver entregables</button>' +
+          '<button class="btn btn-sm" data-act="openEnc" data-id="' + e.id + '" data-tab="presentacion" id="ps-' + e.id + '-3">' + I('check') + 'Ver acuses</button></div></div>';
+      });
+    }
     html += M.equipoHtml();
     M.$('#tab-portal').innerHTML = html || '<div class="muted">Sin encargos.</div>';
   };

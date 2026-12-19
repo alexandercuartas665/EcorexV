@@ -5038,7 +5038,7 @@ window.HISTORIAS = [
   "esperado": "Encargo creado con DI, IL, IM y CbC (notifica) y 4 programaciones; DV err\xf3neo bloqueado.",
   "verif": {
    "ok": true,
-   "txt": "ENC-25-011: DI,IL,IM,CBC \xb7 4 programaciones \xb7 vence 09/09/2026",
+   "txt": "ENC-25-014: DI,IL,IM,CBC \xb7 4 programaciones \xb7 vence 09/09/2026",
    "errs": []
   },
   "pasos": [
@@ -5453,7 +5453,7 @@ window.HISTORIAS = [
     "cap": "cA01-17",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Resultado: aparece en la grilla en Borrador",
-    "texto": "Despu\xe9s de crear el encargo: aparece en la grilla en Borrador. El sistema responde: \xabEncargo ENC-25-011 creado en Borrador \xb7 4 programaci\xf3n(es) \xb7 el socio debe activarlo (3 flujo(s) se disparan al activar) Abrir\xbb.",
+    "texto": "Despu\xe9s de crear el encargo: aparece en la grilla en Borrador. El sistema responde: \xabEncargo ENC-25-014 creado en Borrador \xb7 4 programaci\xf3n(es) \xb7 el socio debe activarlo (3 flujo(s) se disparan al activar) Abrir\xbb.",
     "a": [
      [
       "look",
@@ -5469,7 +5469,7 @@ window.HISTORIAS = [
     "cap": "cA01-18",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Encargo creado con DI, IL, IM y CbC (notifica) y 4 programaciones; DV err\xf3neo bloqueado. Resultado obtenido: ENC-25-011: DI,IL,IM,CBC \xb7 4 programaciones \xb7 vence 09/09/2026.",
+    "texto": "Resultado esperado: Encargo creado con DI, IL, IM y CbC (notifica) y 4 programaciones; DV err\xf3neo bloqueado. Resultado obtenido: ENC-25-014: DI,IL,IM,CBC \xb7 4 programaciones \xb7 vence 09/09/2026.",
     "a": [
      [
       "look",
@@ -5890,10 +5890,10 @@ window.HISTORIAS = [
   "perfil": "firma",
   "resumen": "Se cambia del modo firma (varios clientes) al modo empresa: solo se ven las entidades propias.",
   "ficha": "Caso automatizado A04 \xb7 Alta y configuraci\xf3n \xb7 empieza Andr\xe9s (T-GER)",
-  "esperado": "En autogesti\xf3n la grilla muestra 3 encargos (EMPRESA DEMO y dos entidades del grupo).",
+  "esperado": "En autogesti\xf3n la grilla muestra 5 encargos (EMPRESA DEMO con su a\xf1o anterior y su correcci\xf3n, y dos entidades del grupo).",
   "verif": {
    "ok": true,
-   "txt": "Modo propia \xb7 3 encargos visibles",
+   "txt": "Modo propia \xb7 5 encargos visibles",
    "errs": []
   },
   "pasos": [
@@ -5996,7 +5996,7 @@ window.HISTORIAS = [
     "cap": "cA04-05",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: En autogesti\xf3n la grilla muestra 3 encargos (EMPRESA DEMO y dos entidades del grupo). Resultado obtenido: Modo propia \xb7 3 encargos visibles.",
+    "texto": "Resultado esperado: En autogesti\xf3n la grilla muestra 5 encargos (EMPRESA DEMO con su a\xf1o anterior y su correcci\xf3n, y dos entidades del grupo). Resultado obtenido: Modo propia \xb7 5 encargos visibles.",
     "a": [
      [
       "look",
@@ -8578,7 +8578,7 @@ window.HISTORIAS = [
   "esperado": "Nueva fecha de disparo; al disparar se crea la tarea CbC.",
   "verif": {
    "ok": true,
-   "txt": "D\xedas antes 150 \xb7 Disparada \xb7 tarea T-PT-0021",
+   "txt": "D\xedas antes 150 \xb7 Disparada \xb7 tarea T-PT-0028",
    "errs": []
   },
   "pasos": [
@@ -8705,7 +8705,7 @@ window.HISTORIAS = [
     "cap": "cF02-05",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Resultado de: pulsar Disparar ahora",
-    "texto": "Despu\xe9s de pulsar Disparar ahora: la pantalla queda como se ve. El sistema responde: \xabFlujo FLW-PT-CBC disparado: tarea T-PT-0021 creada en el tablero Ver tablero\xbb.",
+    "texto": "Despu\xe9s de pulsar Disparar ahora: la pantalla queda como se ve. El sistema responde: \xabFlujo FLW-PT-CBC disparado: tarea T-PT-0028 creada en el tablero Ver tablero\xbb.",
     "a": [
      [
       "look",
@@ -8721,7 +8721,7 @@ window.HISTORIAS = [
     "cap": "cF02-06",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Nueva fecha de disparo; al disparar se crea la tarea CbC. Resultado obtenido: D\xedas antes 150 \xb7 Disparada \xb7 tarea T-PT-0021.",
+    "texto": "Resultado esperado: Nueva fecha de disparo; al disparar se crea la tarea CbC. Resultado obtenido: D\xedas antes 150 \xb7 Disparada \xb7 tarea T-PT-0028.",
     "a": [
      [
       "look",
@@ -8832,7 +8832,7 @@ window.HISTORIAS = [
   "esperado": "Tarjeta nueva en el tablero PRY-0071; la tarea muestra el flujo FLW-PT-CBC con la etapa actual y el formulario F1 (FORX-201) del constructor.",
   "verif": {
    "ok": true,
-   "txt": "T-PT-0021 en PRY-0071 \xb7 formularios vinculados: FORX-201 \xb7 En diligenciamiento",
+   "txt": "T-PT-0028 en PRY-0071 \xb7 formularios vinculados: FORX-201 \xb7 En diligenciamiento",
    "errs": []
   },
   "pasos": [
@@ -8907,7 +8907,7 @@ window.HISTORIAS = [
     "cap": "cF04-03",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Resultado de: pulsar Disparar ahora",
-    "texto": "Despu\xe9s de pulsar Disparar ahora: la pantalla queda como se ve. El sistema responde: \xabFlujo FLW-PT-CBC disparado: tarea T-PT-0021 creada en el tablero Ver tablero\xbb.",
+    "texto": "Despu\xe9s de pulsar Disparar ahora: la pantalla queda como se ve. El sistema responde: \xabFlujo FLW-PT-CBC disparado: tarea T-PT-0028 creada en el tablero Ver tablero\xbb.",
     "a": [
      [
       "look",
@@ -8995,7 +8995,7 @@ window.HISTORIAS = [
     "cap": "cF04-07",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Tarjeta nueva en el tablero PRY-0071; la tarea muestra el flujo FLW-PT-CBC con la etapa actual y el formulario F1 (FORX-201) del constructor. Resultado obtenido: T-PT-0021 en PRY-0071 \xb7 formularios vinculados: FORX-201 \xb7 En diligenciamiento.",
+    "texto": "Resultado esperado: Tarjeta nueva en el tablero PRY-0071; la tarea muestra el flujo FLW-PT-CBC con la etapa actual y el formulario F1 (FORX-201) del constructor. Resultado obtenido: T-PT-0028 en PRY-0071 \xb7 formularios vinculados: FORX-201 \xb7 En diligenciamiento.",
     "a": [
      [
       "look",
@@ -10465,10 +10465,10 @@ window.HISTORIAS = [
   "perfil": "cliente",
   "resumen": "Mario (cliente de EMPRESA DEMO) entra a ECOREX con un men\xfa reducido a lo suyo y su encargo en 3 pasos.",
   "ficha": "Caso automatizado H01 \xb7 Roles y portal \xb7 empieza Mario (C-ADM)",
-  "esperado": "1 encargo visible en 3 pasos, men\xfa solo del cliente y sin compuertas; no puede crear encargos (RN-PT-95).",
+  "esperado": "Ve solo los encargos de su empresa y de su grupo (4), cada uno en 3 pasos; men\xfa solo del cliente y sin compuertas; no puede crear encargos (RN-PT-95).",
   "verif": {
    "ok": true,
-   "txt": "1 encargo \xb7 3 pasos \xb7 0 compuertas visibles \xb7 men\xfa del cliente: 3 opciones \xb7 men\xfa de la firma visible: no",
+   "txt": "4 encargo \xb7 3 pasos \xb7 0 compuertas visibles \xb7 men\xfa del cliente: 3 opciones \xb7 men\xfa de la firma visible: no",
    "errs": []
   },
   "pasos": [
@@ -10554,7 +10554,7 @@ window.HISTORIAS = [
     "cap": "cH01-05",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: 1 encargo visible en 3 pasos, men\xfa solo del cliente y sin compuertas; no puede crear encargos (RN-PT-95). Resultado obtenido: 1 encargo \xb7 3 pasos \xb7 0 compuertas visibles \xb7 men\xfa del cliente: 3 opciones \xb7 men\xfa de la firma visible: no.",
+    "texto": "Resultado esperado: Ve solo los encargos de su empresa y de su grupo (4), cada uno en 3 pasos; men\xfa solo del cliente y sin compuertas; no puede crear encargos (RN-PT-95). Resultado obtenido: 4 encargo \xb7 3 pasos \xb7 0 compuertas visibles \xb7 men\xfa del cliente: 3 opciones \xb7 men\xfa de la firma visible: no.",
     "a": [
      [
       "look",
@@ -10576,7 +10576,7 @@ window.HISTORIAS = [
   "esperado": "Entregables por encargo; el calendario muestra el vencimiento en mes, semana y d\xeda, y la lista tiene una fila por obligaci\xf3n; nada de otros clientes.",
   "verif": {
    "ok": true,
-   "txt": "1 encargo(s) \xb7 4 vencimiento(s) \xb7 de otros clientes: no",
+   "txt": "4 encargo(s) \xb7 12 vencimiento(s) \xb7 de otros clientes: no",
    "errs": []
   },
   "pasos": [
@@ -10771,7 +10771,128 @@ window.HISTORIAS = [
     "cap": "cH11-09",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Entregables por encargo; el calendario muestra el vencimiento en mes, semana y d\xeda, y la lista tiene una fila por obligaci\xf3n; nada de otros clientes. Resultado obtenido: 1 encargo(s) \xb7 4 vencimiento(s) \xb7 de otros clientes: no.",
+    "texto": "Resultado esperado: Entregables por encargo; el calendario muestra el vencimiento en mes, semana y d\xeda, y la lista tiene una fila por obligaci\xf3n; nada de otros clientes. Resultado obtenido: 4 encargo(s) \xb7 12 vencimiento(s) \xb7 de otros clientes: no.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cH12",
+  "tipo": "caso",
+  "grupo": "Roles y portal",
+  "titulo": "H12 \xb7 El cliente con varios encargos llega a cada uno desde su inicio",
+  "perfil": "cliente",
+  "resumen": "EMPRESA DEMO tiene el a\xf1o 2025 en curso, el 2024 presentado, una correcci\xf3n del 2024 y una empresa del grupo (DEMO ENVASES ANDINA). Mario ve sus pr\xf3ximos vencimientos arriba y sus encargos por estado abajo.",
+  "ficha": "Caso automatizado H12 \xb7 Roles y portal \xb7 empieza Mario (C-ADM)",
+  "esperado": "La franja muestra las fechas en orden y cada una abre su encargo; En curso tiene 3 encargos y A\xf1os anteriores el 2024 presentado con sus entregables.",
+  "verif": {
+   "ok": true,
+   "txt": "Fechas en la franja: 4 \xb7 en curso: 3 \xb7 a\xf1os anteriores: 1 \xb7 abierto: enc-11 en entregables",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cH12-00",
+    "actor": "Mario (C-ADM)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Mario Cliente. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cH12-01",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Pr\xf3ximos vencimientos: cada fecha con su encargo, en orden",
+    "texto": "Se mira lo marcado: pr\xf3ximos vencimientos: cada fecha con su encargo, en orden.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cH12-01",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Clic en la fecha acordada de la correcci\xf3n: abre ese encargo",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Clic en la fecha acordada de la correcci\xf3n: abre ese encargo.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cH12-02",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado: abre ese encargo",
+    "texto": "Despu\xe9s de clic en la fecha acordada de la correcci\xf3n: abre ese encargo.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cH12-02",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Cerrar el encargo y volver al inicio",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Cerrar el encargo y volver al inicio.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cH12-03",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado de: cerrar el encargo y volver al inicio",
+    "texto": "Despu\xe9s de cerrar el encargo y volver al inicio: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cH12-03",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Clic en Ver entregables del a\xf1o 2024 presentado",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Clic en Ver entregables del a\xf1o 2024 presentado.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cH12-04",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado de: clic en Ver entregables del a\xf1o 2024 presentado",
+    "texto": "Despu\xe9s de clic en Ver entregables del a\xf1o 2024 presentado: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cH12-05",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: La franja muestra las fechas en orden y cada una abre su encargo; En curso tiene 3 encargos y A\xf1os anteriores el 2024 presentado con sus entregables. Resultado obtenido: Fechas en la franja: 4 \xb7 en curso: 3 \xb7 a\xf1os anteriores: 1 \xb7 abierto: enc-11 en entregables.",
     "a": [
      [
       "look",
@@ -10890,7 +11011,7 @@ window.HISTORIAS = [
   "esperado": "Encargo en Borrador, sin flujos disparados, con el \xe1rbol de la biblioteca vigente (provisional) y la lista de insumos que pide.",
   "verif": {
    "ok": true,
-   "txt": "ENC-25-011 en Borrador \xb7 11 secciones Pendientes \xb7 0 tareas",
+   "txt": "ENC-25-014 en Borrador \xb7 11 secciones Pendientes \xb7 0 tareas",
    "errs": []
   },
   "pasos": [
@@ -10965,7 +11086,7 @@ window.HISTORIAS = [
     "cap": "cA06-04",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Encargo en Borrador, sin flujos disparados, con el \xe1rbol de la biblioteca vigente (provisional) y la lista de insumos que pide. Resultado obtenido: ENC-25-011 en Borrador \xb7 11 secciones Pendientes \xb7 0 tareas.",
+    "texto": "Resultado esperado: Encargo en Borrador, sin flujos disparados, con el \xe1rbol de la biblioteca vigente (provisional) y la lista de insumos que pide. Resultado obtenido: ENC-25-014 en Borrador \xb7 11 secciones Pendientes \xb7 0 tareas.",
     "a": [
      [
       "look",
@@ -11686,7 +11807,7 @@ window.HISTORIAS = [
     "cap": "cA08-23",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Resultado: aparece en la grilla en Borrador",
-    "texto": "Despu\xe9s de crear el encargo: aparece en la grilla en Borrador. El sistema responde: \xabEncargo ENC-25-011 creado en Borrador \xb7 4 programaci\xf3n(es) \xb7 el socio debe activarlo (3 flujo(s) se disparan al activar) Abrir\xbb.",
+    "texto": "Despu\xe9s de crear el encargo: aparece en la grilla en Borrador. El sistema responde: \xabEncargo ENC-25-014 creado en Borrador \xb7 4 programaci\xf3n(es) \xb7 el socio debe activarlo (3 flujo(s) se disparan al activar) Abrir\xbb.",
     "a": [
      [
       "look",
@@ -17023,7 +17144,7 @@ window.HISTORIAS = [
   "esperado": "Barras por etapa, vencimientos de 6 semanas por semana y encargos en rojo por holgura negativa.",
   "verif": {
    "ok": true,
-   "txt": "Rojos antes: 1 \xb7 con holgura negativa: ENC-25-001, ENC-25-007, ENC-25-010",
+   "txt": "Rojos antes: 1 \xb7 con holgura negativa: ENC-25-001, ENC-25-007, ENC-25-010, ENC-24-012, ENC-25-013",
    "errs": []
   },
   "pasos": [
@@ -17126,7 +17247,7 @@ window.HISTORIAS = [
     "cap": "cH09-05",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Barras por etapa, vencimientos de 6 semanas por semana y encargos en rojo por holgura negativa. Resultado obtenido: Rojos antes: 1 \xb7 con holgura negativa: ENC-25-001, ENC-25-007, ENC-25-010.",
+    "texto": "Resultado esperado: Barras por etapa, vencimientos de 6 semanas por semana y encargos en rojo por holgura negativa. Resultado obtenido: Rojos antes: 1 \xb7 con holgura negativa: ENC-25-001, ENC-25-007, ENC-25-010, ENC-24-012, ENC-25-013.",
     "a": [
      [
       "look",
@@ -22489,7 +22610,7 @@ window.HISTORIAS = [
   "esperado": "No se desactiva sin reasignar; al reasignar, tareas y encargos pasan completos y Diego pierde el acceso.",
   "verif": {
    "ok": true,
-   "txt": "Sin reasignar bloqueado: 1 \xb7 tareas de Diego: 13 > 0 \xb7 encargos a su nombre: 0 \xb7 puede entrar: false",
+   "txt": "Sin reasignar bloqueado: 1 \xb7 tareas de Diego: 15 > 0 \xb7 encargos a su nombre: 0 \xb7 puede entrar: false",
    "errs": []
   },
   "pasos": [
@@ -22592,7 +22713,7 @@ window.HISTORIAS = [
     "cap": "cNV-D03-04",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Resultado de: elegir al gerente para reasignar y desactivar",
-    "texto": "Despu\xe9s de elegir al gerente para reasignar y desactivar: la pantalla queda como se ve. El sistema responde: \xabDiego Documentador desactivado: 13 tarea(s) y 10 encargo(s) reasignados\xbb.",
+    "texto": "Despu\xe9s de elegir al gerente para reasignar y desactivar: la pantalla queda como se ve. El sistema responde: \xabDiego Documentador desactivado: 15 tarea(s) y 13 encargo(s) reasignados\xbb.",
     "a": [
      [
       "look",
@@ -22608,7 +22729,7 @@ window.HISTORIAS = [
     "cap": "cNV-D03-05",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: No se desactiva sin reasignar; al reasignar, tareas y encargos pasan completos y Diego pierde el acceso. Resultado obtenido: Sin reasignar bloqueado: 1 \xb7 tareas de Diego: 13 > 0 \xb7 encargos a su nombre: 0 \xb7 puede entrar: false.",
+    "texto": "Resultado esperado: No se desactiva sin reasignar; al reasignar, tareas y encargos pasan completos y Diego pierde el acceso. Resultado obtenido: Sin reasignar bloqueado: 1 \xb7 tareas de Diego: 15 > 0 \xb7 encargos a su nombre: 0 \xb7 puede entrar: false.",
     "a": [
      [
       "look",
@@ -23568,7 +23689,7 @@ window.HISTORIAS = [
   "esperado": "La lista de impacto aparece antes de aprobar; se marcan los encargos que ganan o pierden una obligaci\xf3n; los presentados no se tocan y solo reciben una alerta; todo queda trazado.",
   "verif": {
    "ok": true,
-   "txt": "Sin ver impacto: bloqueado (1) \xb7 10 encargo(s) del AG; 2 cambian. \xb7 DEMO LOG\xcdSTICA pierde: DI \xb7 presentado con alerta y sin cambios: true",
+   "txt": "Sin ver impacto: bloqueado (1) \xb7 11 encargo(s) del AG; 3 cambian. \xb7 DEMO LOG\xcdSTICA pierde: DI \xb7 presentado con alerta y sin cambios: true",
    "errs": []
   },
   "pasos": [
@@ -23999,7 +24120,7 @@ window.HISTORIAS = [
     "cap": "cNV-E01-17",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: La lista de impacto aparece antes de aprobar; se marcan los encargos que ganan o pierden una obligaci\xf3n; los presentados no se tocan y solo reciben una alerta; todo queda trazado. Resultado obtenido: Sin ver impacto: bloqueado (1) \xb7 10 encargo(s) del AG; 2 cambian. \xb7 DEMO LOG\xcdSTICA pierde: DI \xb7 presentado con alerta y sin cambios: true.",
+    "texto": "Resultado esperado: La lista de impacto aparece antes de aprobar; se marcan los encargos que ganan o pierden una obligaci\xf3n; los presentados no se tocan y solo reciben una alerta; todo queda trazado. Resultado obtenido: Sin ver impacto: bloqueado (1) \xb7 11 encargo(s) del AG; 3 cambian. \xb7 DEMO LOG\xcdSTICA pierde: DI \xb7 presentado con alerta y sin cambios: true.",
     "a": [
      [
       "look",
@@ -24021,7 +24142,7 @@ window.HISTORIAS = [
   "esperado": "Los vencimientos se mueven; programaciones y tareas cambian de fecha sin duplicarse; se avisa a los gerentes.",
   "verif": {
    "ok": true,
-   "txt": "EMPRESA DEMO: 2026-09-09 > 2026-09-16 \xb7 tareas 20 > 20 (sin duplicar) \xb7 programaci\xf3n DI: 2026-09-16 \xb7 avisos a gerentes: 9 \xb7 presentado sin mover: 2026-09-18",
+   "txt": "EMPRESA DEMO: 2026-09-09 > 2026-09-16 \xb7 tareas 27 > 27 (sin duplicar) \xb7 programaci\xf3n DI: 2026-09-16 \xb7 avisos a gerentes: 10 \xb7 presentado sin mover: 2026-09-18",
    "errs": []
   },
   "pasos": [
@@ -24424,7 +24545,7 @@ window.HISTORIAS = [
     "cap": "cNV-E02-16",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Los vencimientos se mueven; programaciones y tareas cambian de fecha sin duplicarse; se avisa a los gerentes. Resultado obtenido: EMPRESA DEMO: 2026-09-09 > 2026-09-16 \xb7 tareas 20 > 20 (sin duplicar) \xb7 programaci\xf3n DI: 2026-09-16 \xb7 avisos a gerentes: 9 \xb7 presentado sin mover: 2026-09-18.",
+    "texto": "Resultado esperado: Los vencimientos se mueven; programaciones y tareas cambian de fecha sin duplicarse; se avisa a los gerentes. Resultado obtenido: EMPRESA DEMO: 2026-09-09 > 2026-09-16 \xb7 tareas 27 > 27 (sin duplicar) \xb7 programaci\xf3n DI: 2026-09-16 \xb7 avisos a gerentes: 10 \xb7 presentado sin mover: 2026-09-18.",
     "a": [
      [
       "look",
@@ -26453,7 +26574,7 @@ window.HISTORIAS = [
   "esperado": "Cada disparo vencido sale una sola vez, marcado tard\xedo con su fecha; lo que ya no tiene sentido (la etapa pas\xf3) se ofrece para omitir; correrlo otra vez no duplica.",
   "verif": {
    "ok": true,
-   "txt": "Disparos tard\xedos: 3 de 3 (T-PT-0021 le tocaba 2026-07-19, T-PT-0022 le tocaba 2026-07-23, T-PT-0023 le tocaba 2026-07-24) \xb7 omitido: Omitida \xb7 ofrecido: Por revisar \xb7 segunda corrida: 0 tareas nuevas",
+   "txt": "Disparos tard\xedos: 3 de 3 (T-PT-0028 le tocaba 2026-07-19, T-PT-0029 le tocaba 2026-07-23, T-PT-0030 le tocaba 2026-07-24) \xb7 omitido: Omitida \xb7 ofrecido: Por revisar \xb7 segunda corrida: 0 tareas nuevas",
    "errs": []
   },
   "pasos": [
@@ -26620,7 +26741,7 @@ window.HISTORIAS = [
     "cap": "cNV-G01-07",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Cada disparo vencido sale una sola vez, marcado tard\xedo con su fecha; lo que ya no tiene sentido (la etapa pas\xf3) se ofrece para omitir; correrlo otra vez no duplica. Resultado obtenido: Disparos tard\xedos: 3 de 3 (T-PT-0021 le tocaba 2026-07-19, T-PT-0022 le tocaba 2026-07-23, T-PT-0023 le tocaba 2026-07-24) \xb7 omitido: Omitida \xb7 ofrecido: Por revisar \xb7 segunda corrida: 0 tareas nuevas.",
+    "texto": "Resultado esperado: Cada disparo vencido sale una sola vez, marcado tard\xedo con su fecha; lo que ya no tiene sentido (la etapa pas\xf3) se ofrece para omitir; correrlo otra vez no duplica. Resultado obtenido: Disparos tard\xedos: 3 de 3 (T-PT-0028 le tocaba 2026-07-19, T-PT-0029 le tocaba 2026-07-23, T-PT-0030 le tocaba 2026-07-24) \xb7 omitido: Omitida \xb7 ofrecido: Por revisar \xb7 segunda corrida: 0 tareas nuevas.",
     "a": [
      [
       "look",
@@ -26745,7 +26866,7 @@ window.HISTORIAS = [
     "cap": "cNV-G02-04",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Resultado: crea la tarea",
-    "texto": "Despu\xe9s de pulsar Disparar ahora: crea la tarea. El sistema responde: \xabFlujo FLW-PT-DI disparado: tarea T-PT-0021 creada en el tablero Ver tablero\xbb.",
+    "texto": "Despu\xe9s de pulsar Disparar ahora: crea la tarea. El sistema responde: \xabFlujo FLW-PT-DI disparado: tarea T-PT-0028 creada en el tablero Ver tablero\xbb.",
     "a": [
      [
       "look",

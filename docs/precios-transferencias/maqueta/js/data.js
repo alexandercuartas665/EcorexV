@@ -39,9 +39,11 @@
     ['cl-7', 'LOG\u00cdSTICA EJEMPLAR S.A.S.', '999000007', 'Transporte de carga', 'Cartagena', '#64748B', ['firma']],
     ['cl-8', 'FARMA DEMOSTRATIVA S.A.', '999000008', 'Farmac\u00e9utica', 'Bogot\u00e1', '#DB2777', ['firma']],
     ['cl-9', 'DEMO ZONA FRANCA S.A.S.', '999000009', 'Ensamble en zona franca', 'Bogot\u00e1', '#0EA5E9', ['propia']],
-    ['cl-10', 'DEMO LOG\u00cdSTICA S.A.S.', '999000010', 'Distribuci\u00f3n del grupo', 'Bogot\u00e1', '#84CC16', ['propia']]
+    ['cl-10', 'DEMO LOG\u00cdSTICA S.A.S.', '999000010', 'Distribuci\u00f3n del grupo', 'Bogot\u00e1', '#84CC16', ['propia']],
+    // empresa del mismo grupo de EMPRESA DEMO, cliente de la firma: su administrador la ve en su portal
+    ['cl-11', 'DEMO ENVASES ANDINA S.A.S.', '999000012', 'Envases para el grupo', 'Bogot\u00e1', '#F97316', ['firma'], 'cl-1']
   ];
-  function seedClientes() { return C.map(function (c) { return { id: c[0], nombre: c[1], nit: c[2], dv: L.dv(c[2]), actividad: c[3], ciudad: c[4], color: c[5], modos: c[6], contacto: 'contacto@' + c[0] + '.test' }; }); }
+  function seedClientes() { return C.map(function (c) { return { id: c[0], nombre: c[1], nit: c[2], dv: L.dv(c[2]), actividad: c[3], ciudad: c[4], color: c[5], modos: c[6], grupoDe: c[7] || null, contacto: 'contacto@' + c[0] + '.test' }; }); }
   M.CLIENTES = M.load('clientes', null) || seedClientes();
   M.cliente = function (id) { return M.CLIENTES.filter(function (c) { return c.id === id; })[0]; };
 
@@ -140,7 +142,28 @@
       vinculados: [V('v-17', 'Grupo Demo Holdings', 'Panam\u00e1', 1, 'PA-778812', 'Ciudad de Panam\u00e1')],
       operaciones: [O('33', 'v-17', 210 * MM, { metodo: 'TU', pli: 'MCG' })], eeff: {}, forms: formsBase(), comparables: [], gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 45, hallazgos: [], avance: 0 }
   ];
-  E.forEach(function (e, i) { e.codigo = 'ENC-25-' + ('00' + (i + 1)).slice(-3); e.bitacora = [{ f: '2026-06-02', u: 'u-ger', t: 'Encargo creado desde el asistente' }, { f: '2026-06-03', u: 'u-soc', t: 'Encargo activado: biblioteca v3 anclada (RN-PT-04)' }].reverse(); });
+  /* Varios encargos de un mismo cliente: EMPRESA DEMO tiene el ano anterior presentado, una
+     correccion de ese ano y una empresa del grupo (DEMO ENVASES ANDINA) con su propio encargo */
+  E.push(
+    { id: 'enc-11', clienteId: 'cl-1', ag: 2024, etapa: 'Presentado', patrimonio: 8400 * MM, ingresos: 4300 * MM, grupoMultinacional: true, matrizColombiana: false, ingresosConsolidados: 860000 * MM,
+      matriz: 'Grupo Demo Holdings (Panam\u00e1)', alcance: { DI: true, IL: true, IM: true, CBC: false },
+      vinculados: [V('v-31', 'Grupo Demo Holdings', 'Panam\u00e1', 1, 'PA-778812', 'Ciudad de Panam\u00e1'), V('v-32', 'Demo Trading Ltd.', 'Bahamas', 5, 'BS-55120', 'Nassau'), V('v-33', 'Demo Envases M\u00e9xico', 'M\u00e9xico', 5, '', 'Monterrey')],
+      operaciones: [O('30', 'v-32', 2400 * MM, { metodo: 'TU', pli: 'MCG' }), O('01', 'v-33', 2250 * MM, { metodo: 'TU', pli: 'MCG' }), O('55', 'v-31', 110 * MM, { metodo: 'TU', pli: 'MCG' })],
+      eeff: { egresosVinc: 2900 * MM, ingresosNetos: 4300 * MM }, forms: formsBase({ F1: 'Aceptado', F2: 'Aceptado', F3: 'Aceptado', F4: 'Aceptado' }), comparables: comps(false), pliParte: 6.2, ventasParte: 4300 * MM, costosParte: 4050 * MM,
+      gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 0, hallazgos: [], avance: 100, presentado: true },
+    { id: 'enc-12', clienteId: 'cl-1', ag: 2024, etapa: 'Insumos del cliente', patrimonio: 8400 * MM, ingresos: 4300 * MM, grupoMultinacional: true, matrizColombiana: false,
+      matriz: 'Grupo Demo Holdings (Panam\u00e1)', alcance: { DI: true, IL: false, IM: false, CBC: false },
+      correccion: { de: 'enc-11', tipo: 'Correcci\u00f3n voluntaria (art. 588 ET)', motivo: 'Ajustar el monto de la compra de inventario a Demo Trading Ltd. en la declaraci\u00f3n informativa', objetivo: '2026-08-14' },
+      vinculados: [V('v-36', 'Demo Trading Ltd.', 'Bahamas', 5, 'BS-55120', 'Nassau')],
+      operaciones: [O('30', 'v-36', 2550 * MM, { metodo: 'TU', pli: 'MCG' })],
+      eeff: {}, forms: formsBase({ F1: 'Aceptado', F3: 'Aceptado', F4: 'Aceptado' }), comparables: [], gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 15, hallazgos: [], avance: 30 },
+    { id: 'enc-13', clienteId: 'cl-11', ag: 2025, etapa: 'Insumos del cliente', patrimonio: 5400 * MM, ingresos: 3900 * MM, grupoMultinacional: true, matrizColombiana: false,
+      matriz: 'Grupo Demo Holdings (Panam\u00e1)',
+      vinculados: [V('v-34', 'Grupo Demo Holdings', 'Panam\u00e1', 1, 'PA-778812', 'Ciudad de Panam\u00e1'), V('v-35', 'Demo Envases M\u00e9xico', 'M\u00e9xico', 5, '', 'Monterrey')],
+      operaciones: [O('01', 'v-35', 2300 * MM, { metodo: 'TU', pli: 'MO' }), O('33', 'v-34', 180 * MM, { metodo: 'TU', pli: 'MCG' })],
+      eeff: {}, forms: formsBase(), comparables: [], gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 45, hallazgos: [], avance: 0 }
+  );
+  E.forEach(function (e, i) { e.codigo = 'ENC-' + String(e.ag).slice(2) + '-' + ('00' + (i + 1)).slice(-3); e.bitacora = [{ f: '2026-06-02', u: 'u-ger', t: 'Encargo creado desde el asistente' }, { f: '2026-06-03', u: 'u-soc', t: 'Encargo activado: biblioteca v3 anclada (RN-PT-04)' }].reverse(); });
   E.forEach(function (e) {
     if (['F1', 'F2', 'F3', 'F4'].every(function (k) { return e.forms[k].estado === 'Aceptado'; })) { e.arrPor = 'u-soc'; }
     e.bibVer = 3; e.expediente = expSeed(e);
@@ -160,6 +183,8 @@
     e.tenant = cl.modos.indexOf('propia') >= 0 && e.clienteId !== 'cl-1' ? 'propia' : (e.clienteId === 'cl-1' ? 'ambos' : 'firma');
     var v = L.vencimiento(cl.nit, e.ag); e.vence = v.fecha; e.venceOrd = v.ordinal;
     e.venceCbc = L.vencimientoCbc(e.ag).fecha;
+    // la correccion no tiene plazo DIAN propio: se trabaja con la fecha acordada con la firma
+    if (e.correccion) { e.vence = M.parseIso(e.correccion.objetivo); e.venceOrd = null; }
     e.suj = L.sujecion(e);
     if (!e.alcance) { e.alcance = { DI: e.suj.obligaciones.DI.aplica, IL: e.suj.obligaciones.IL.aplica, IM: e.suj.obligaciones.IM.aplica, CBC: e.suj.obligaciones.CBC.aplica }; }
     if (!e.oblEstado) {
@@ -171,9 +196,20 @@
   };
   M.ENCARGOS.forEach(M.derivar);
   M.enc = function (id) { return M.ENCARGOS.filter(function (e) { return e.id === id; })[0]; };
+  /* Empresas que ve el usuario del cliente: la suya y las de su grupo atendidas por la firma */
+  M.misEmpresas = function () {
+    if (M.ME.cara !== 'cliente') { return []; }
+    return [M.ME.clienteId].concat(M.CLIENTES.filter(function (c) { return c.grupoDe === M.ME.clienteId; }).map(function (c) { return c.id; }));
+  };
+  /* Nombre del encargo para el cliente: ano, correccion y empresa (si tiene varias) */
+  M.encTitulo = function (e) {
+    var t = (e.correccion ? 'Correcci\u00f3n \u00b7 ' : 'Precios de transferencia \u00b7 ') + 'a\u00f1o gravable ' + e.ag;
+    return t;
+  };
+  M.encEmpresa = function (e) { return M.cliente(e.clienteId).nombre; };
   M.encVisibles = function () {
     return M.ENCARGOS.filter(function (e) {
-      if (M.ME.cara === 'cliente') { return e.clienteId === M.ME.clienteId; }
+      if (M.ME.cara === 'cliente') { return M.misEmpresas().indexOf(e.clienteId) >= 0; }
       return M.MODO === 'firma' ? (e.tenant === 'firma' || e.tenant === 'ambos') : (e.tenant === 'propia' || e.tenant === 'ambos');
     });
   };

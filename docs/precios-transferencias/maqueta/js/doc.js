@@ -358,7 +358,7 @@
       M.modal('<div class="modal-head"><h3>Acceso denegado (403)</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><div id="deny-box" class="note" style="background:var(--t-rose-bg)">No tiene permiso para ver este archivo: ' + h(why) + '. El intento qued\u00f3 registrado en la bit\u00e1cora con su usuario, la hora y la IP.</div></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cerrar</button></div>', 'sm');
       return false;
     };
-    if (e.clienteId !== M.ME.clienteId) { return deny('el archivo pertenece a otro cliente'); }
+    if (M.misEmpresas().indexOf(e.clienteId) < 0) { return deny('el archivo pertenece a otro cliente'); }
     if (!x || !esCli(x.por)) { return deny('es un papel de trabajo interno de la firma'); }
     M.log(e, 'Archivo ' + x.ri + ' (' + x.nombre + ') visto por ' + M.ME.nombre + ' desde IP ' + IP + ' (simulada, RN-PT-97)'); M.persist();
     M.toast('Abriendo ' + x.nombre + ' (simulado)'); return true;

@@ -109,14 +109,14 @@
     ],
     check: function () { return [M.PARAMS[2026].estado === 'Aprobado', 'AG 2026: ' + M.PARAMS[2026].estado + ' por ' + M.PARAMS[2026].aprobadoPor]; } });
 
-  caso({ id: 'A04', g: 'Alta y configuraci\u00f3n', t: 'Autogesti\u00f3n: la empresa se gestiona a s\u00ed misma', actor: 'u-ger', d: 'Se cambia del modo firma (varios clientes) al modo empresa: solo se ven las entidades propias.', esperado: 'En autogesti\u00f3n la grilla muestra 3 encargos (EMPRESA DEMO y dos entidades del grupo).',
+  caso({ id: 'A04', g: 'Alta y configuraci\u00f3n', t: 'Autogesti\u00f3n: la empresa se gestiona a s\u00ed misma', actor: 'u-ger', d: 'Se cambia del modo firma (varios clientes) al modo empresa: solo se ven las entidades propias.', esperado: 'En autogesti\u00f3n la grilla muestra 5 encargos (EMPRESA DEMO con su a\u00f1o anterior y su correcci\u00f3n, y dos entidades del grupo).',
     pasos: [
       ['Modo firma: la grilla muestra todos los clientes', '#e-gridbox', null],
       ['Inicio de la simulaci\u00f3n: tipo de empresa Mi empresa \u00b7 autogesti\u00f3n', '#nav-clientes', function () { X.modo('propia'); }],
       ['Ver las entidades del grupo', '#nav-clientes', function () { X.go('clientes'); }],
       ['Volver a encargos', '.nav-link[data-t="encargos"]', function () { X.go('encargos'); }]
     ],
-    check: function () { var n = M.GRIDS.enc.rows().length; return [M.MODO === 'propia' && n === 3, 'Modo ' + M.MODO + ' \u00b7 ' + n + ' encargos visibles']; } });
+    check: function () { var n = M.GRIDS.enc.rows().length; return [M.MODO === 'propia' && n === 5, 'Modo ' + M.MODO + ' \u00b7 ' + n + ' encargos visibles']; } });
 
   caso({ id: 'A05', g: 'Grilla', t: 'Todo el poder de la grilla: filtro guardado, agrupar, ordenar y marcar', actor: 'u-soc', d: 'La socia aplica el filtro guardado "Rojos y amarillos", agrupa por etapa y marca una fila.', esperado: 'Quedan solo los encargos en rojo o amarillo agrupados por etapa; la fila marcada conserva su color.',
     pasos: [
@@ -170,7 +170,7 @@
   caso({ id: 'C01', g: 'Formularios del cliente', t: 'El cliente diligencia F1 y lo env\u00eda', actor: 'c-adm', d: 'Mario (cliente) entra a su portal, abre F1, digita un DV equivocado, lo corrige, adjunta el organigrama y env\u00eda.', esperado: 'F1 queda Enviado con la declaraci\u00f3n de veracidad; el organigrama recibe RI-nn y huella; el DV err\u00f3neo se se\u00f1al\u00f3 en vivo.',
     pasos: [
       ['El cliente ve su portal "Le faltan..."', '#tab-portal .portal-hero', null],
-      ['Abrir F1', '#tab-portal [data-form="F1"]', function () { X.click('#tab-portal [data-form="F1"]'); }],
+      ['Abrir F1', '#tab-portal [data-penc="enc-1"] [data-form="F1"]', function () { X.click('#tab-portal [data-penc="enc-1"] [data-form="F1"]'); }],
       ['Digitar DV 9 (incorrecto)', '[data-fk="dv"]', function () { X.type('[data-k="dv"]', '9'); }],
       ['Corregir el DV', '[data-fk="dv"]', function () { X.type('[data-k="dv"]', String(L.dv('999000001'))); }],
       ['Adjuntar el organigrama (simulado)', '[data-fk="organigrama"]', function () { X.click('[data-act="fileUp"][data-k="organigrama"]'); }],
@@ -185,7 +185,7 @@
       ['Abrir F2 (Enviado)', '[data-act="formDevolver"]', function () { X.click('#f-body [data-form="F2"]'); }],
       ['Pulsar Devolver con observaci\u00f3n', '#pm-in', function () { X.click('[data-act="formDevolver"]'); }],
       ['Escribir la observaci\u00f3n y guardar', '#f-body [data-form="F2"]', function () { X.prompt('Falta el contrato del pr\u00e9stamo con Grupo Demo Holdings'); }],
-      ['Entrar como el cliente: ve el F2 devuelto en su portal', '#tab-portal [data-form="F2"]', function () { X.user('c-adm'); }]
+      ['Entrar como el cliente: ve el F2 devuelto en su portal', '#tab-portal [data-penc="enc-1"] [data-form="F2"]', function () { X.user('c-adm'); }]
     ],
     check: function () { var f = M.enc('enc-1').forms.F2; return [f.estado === 'Devuelto' && f.obs.length === 1, 'F2: ' + f.estado + ' \u00b7 ' + f.obs.join(' ')]; } });
 
@@ -193,7 +193,7 @@
     ini: 'El F2 de EMPRESA DEMO fue devuelto por la firma con la observaci\u00f3n "Revise la tasa del pr\u00e9stamo"; entra Mario (cliente).',
     pre: function () { var f = M.enc('enc-1').forms.F2; f.estado = 'Devuelto'; f.obs = ['Revise la tasa del pr\u00e9stamo']; M.persist(); M.setUser('c-adm'); },
     pasos: [
-      ['Abrir F2 devuelto', '#tab-portal [data-form="F2"]', function () { X.click('#tab-portal [data-form="F2"]'); }],
+      ['Abrir F2 devuelto', '#tab-portal [data-penc="enc-1"] [data-form="F2"]', function () { X.click('#tab-portal [data-penc="enc-1"] [data-form="F2"]'); }],
       ['La matriz y los contratos ya est\u00e1n en el expediente (RI-nn y huella)', '[data-file="matrizXls"]', null],
       ['Escribir la tasa 6800', '[data-fk="tasaRef"]', function () { X.type('[data-k="tasaRef"]', '6800'); }],
       ['Intentar enviar: bloqueado', '[data-act="formSubmit"]', function () { X.click('[data-act="formSubmit"]'); }],
@@ -399,14 +399,14 @@
     ],
     check: function () { var r = M.F.lastSancion; return [!!r && r.valor > 0 && /EXTEMPOR/.test(M.enc('enc-2').bitacora[0].t), 'Exposici\u00f3n ' + M.money(r && r.valor) + ' (' + (r && r.tope) + ')']; } });
 
-  caso({ id: 'H01', g: 'Roles y portal', t: 'El cliente solo ve lo suyo y no ve borradores ni compuertas', actor: 'c-adm', d: 'Mario (cliente de EMPRESA DEMO) entra a ECOREX con un men\u00fa reducido a lo suyo y su encargo en 3 pasos.', esperado: '1 encargo visible en 3 pasos, men\u00fa solo del cliente y sin compuertas; no puede crear encargos (RN-PT-95).',
+  caso({ id: 'H01', g: 'Roles y portal', t: 'El cliente solo ve lo suyo y no ve borradores ni compuertas', actor: 'c-adm', d: 'Mario (cliente de EMPRESA DEMO) entra a ECOREX con un men\u00fa reducido a lo suyo y su encargo en 3 pasos.', esperado: 'Ve solo los encargos de su empresa y de su grupo (4), cada uno en 3 pasos; men\u00fa solo del cliente y sin compuertas; no puede crear encargos (RN-PT-95).',
     pasos: [
       ['Su men\u00fa: solo Mis encargos, Entregables y Calendario de vencimientos', '#nav-cli', null],
       ['Su encargo en 3 pasos: entregar, recibir, presentar', '#tab-portal .pcard', null],
       ['Abrir el paso 2: el encargo muestra solo los 3 pasos, sin compuertas', '.f-tabs', function () { X.click('#ps-enc-1-2'); }],
       ['[Prueba t\u00e9cnica] Forzar la petici\u00f3n de crear un encargo: rechazada', '#pet-res', function () { X.forzar('Crear un encargo nuevo con la sesi\u00f3n de Mario (cliente)', function () { M.ACT.newEncargo(null); }); }]
     ],
-    check: function () { var n = M.encVisibles().length, tabs = M.$$('.f-tab').length, gates = M.$$('[data-gate]').length, menu = vis(M.$('#nav-firma')), cli = M.$$('#nav-cli .nav-sub .nav-link').filter(vis).length; return [n === 1 && tabs === 3 && gates === 0 && !menu && cli === 3 && !M.W, n + ' encargo \u00b7 ' + tabs + ' pasos \u00b7 ' + gates + ' compuertas visibles \u00b7 men\u00fa del cliente: ' + cli + ' opciones \u00b7 men\u00fa de la firma visible: ' + (menu ? 's\u00ed' : 'no')]; } });
+    check: function () { var n = M.encVisibles().length, tabs = M.$$('.f-tab').length, gates = M.$$('[data-gate]').length, menu = vis(M.$('#nav-firma')), cli = M.$$('#nav-cli .nav-sub .nav-link').filter(vis).length; var mios = M.ENCARGOS.filter(function (e) { return M.misEmpresas().indexOf(e.clienteId) >= 0; }).length; return [n === 4 && n === mios && tabs === 3 && gates === 0 && !menu && cli === 3 && !M.W, n + ' encargo \u00b7 ' + tabs + ' pasos \u00b7 ' + gates + ' compuertas visibles \u00b7 men\u00fa del cliente: ' + cli + ' opciones \u00b7 men\u00fa de la firma visible: ' + (menu ? 's\u00ed' : 'no')]; } });
 
   caso({ id: 'H11', g: 'Roles y portal', t: 'El cliente consulta sus entregables y vencimientos desde su men\u00fa', actor: 'c-adm', d: 'Mario usa el men\u00fa de su portal: ve los entregables de cada encargo y las fechas ante la DIAN de su empresa en el calendario (mes, semana, d\u00eda y lista).', esperado: 'Entregables por encargo; el calendario muestra el vencimiento en mes, semana y d\u00eda, y la lista tiene una fila por obligaci\u00f3n; nada de otros clientes.',
     pasos: [
@@ -419,7 +419,16 @@
       ['Vista Lista: una fila por obligaci\u00f3n con fecha y estado', '#cc-tabla', function () { X.click('#cc-v-lista'); }],
       ['Volver a Mis encargos', '#tab-portal .pcard', function () { X.go('portal'); }]
     ],
-    check: function () { var encs = M.encVisibles(), obl = 0; encs.forEach(function (e) { ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) { if (e.alcance[k]) { obl++; } }); }); var filas = M.$$('#cc-tabla tbody tr').length, otros = M.ENCARGOS.filter(function (e) { return e.clienteId !== M.ME.clienteId; }).some(function (e) { return !!M.$('[data-cent="' + e.id + '"]') || !!M.$('[data-cc^="' + e.id + '-"]'); }); return [M.curTab() === 'portal' && filas === obl && filas > 0 && !otros, encs.length + ' encargo(s) \u00b7 ' + filas + ' vencimiento(s) \u00b7 de otros clientes: ' + (otros ? 's\u00ed' : 'no')]; } });
+    check: function () { var encs = M.encVisibles(), obl = 0; encs.forEach(function (e) { ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) { if (e.alcance[k]) { obl++; } }); }); var filas = M.$$('#cc-tabla tbody tr').length, otros = M.ENCARGOS.filter(function (e) { return M.misEmpresas().indexOf(e.clienteId) < 0; }).some(function (e) { return !!M.$('[data-cent="' + e.id + '"]') || !!M.$('[data-cc^="' + e.id + '-"]'); }); return [M.curTab() === 'portal' && filas === obl && filas > 0 && !otros, encs.length + ' encargo(s) \u00b7 ' + filas + ' vencimiento(s) \u00b7 de otros clientes: ' + (otros ? 's\u00ed' : 'no')]; } });
+
+  caso({ id: 'H12', g: 'Roles y portal', t: 'El cliente con varios encargos llega a cada uno desde su inicio', actor: 'c-adm', d: 'EMPRESA DEMO tiene el a\u00f1o 2025 en curso, el 2024 presentado, una correcci\u00f3n del 2024 y una empresa del grupo (DEMO ENVASES ANDINA). Mario ve sus pr\u00f3ximos vencimientos arriba y sus encargos por estado abajo.', esperado: 'La franja muestra las fechas en orden y cada una abre su encargo; En curso tiene 3 encargos y A\u00f1os anteriores el 2024 presentado con sus entregables.',
+    pasos: [
+      ['Pr\u00f3ximos vencimientos: cada fecha con su encargo, en orden', '#pv-strip .pv-item', null],
+      ['Clic en la fecha acordada de la correcci\u00f3n: abre ese encargo', '#f-head', function () { X.click('#pv-strip [data-pv="enc-12"]'); }],
+      ['Cerrar el encargo y volver al inicio', '#pv-curso', function () { X.cerrar(); }],
+      ['Clic en Ver entregables del a\u00f1o 2024 presentado', '#f-head', function () { X.click('#ps-enc-11-2'); }]
+    ],
+    check: function () { var fechas = M.$$('#pv-strip .pv-item').length, curso = M.$$('#tab-portal .pcard:not(.pcard-min)').length, antes = M.$$('#tab-portal .pcard-min').length, abierto = M.F.e && M.F.e.id; return [fechas >= 3 && curso === 3 && antes === 1 && abierto === 'enc-11' && M.F.tab === 'entregables', 'Fechas en la franja: ' + fechas + ' \u00b7 en curso: ' + curso + ' \u00b7 a\u00f1os anteriores: ' + antes + ' \u00b7 abierto: ' + (abierto || '-') + ' en ' + M.F.tab]; } });
 
   caso({ id: 'H02', g: 'Roles y portal', t: 'KPIs y sem\u00e1foro de la cartera', actor: 'u-soc', d: 'La socia revisa la cartera: clic en el KPI "Sem\u00e1foro rojo".', esperado: 'Solo queda SERVICIOS PRUEBA (hallazgo A abierto).',
     pasos: [
@@ -493,11 +502,11 @@
     ini: 'El F2 de EMPRESA DEMO fue devuelto ("Falta el contrato del pr\u00e9stamo") y el campo Contratos est\u00e1 vac\u00edo; entra Mario (cliente).',
     pre: function () { M.fillForm(M.enc('enc-1'), 'F2'); var f = M.enc('enc-1').forms.F2; f.estado = 'Devuelto'; f.obs = ['Falta el contrato del pr\u00e9stamo']; f.datos.contratos = ''; M.persist(); M.setUser('c-adm'); },
     pasos: [
-      ['Abrir el F2 devuelto', '[data-act="brecha"][data-k="contratos"]', function () { X.click('#tab-portal [data-form="F2"]'); }],
+      ['Abrir el F2 devuelto', '[data-act="brecha"][data-k="contratos"]', function () { X.click('#tab-portal [data-penc="enc-1"] [data-form="F2"]'); }],
       ['No existe: pulsar Declarar brecha en Contratos', '#pm-in', function () { X.click('[data-act="brecha"][data-k="contratos"]'); }],
       ['Escribir el motivo y confirmar', '[data-act="formSubmit"]', function () { X.prompt('La compa\u00f1\u00eda no tiene contratos escritos con este vinculado'); }],
       ['Pulsar Enviar a la firma', '#ver-lbl', function () { X.click('[data-act="formSubmit"]'); }],
-      ['Marcar la declaraci\u00f3n de veracidad y confirmar', '#tab-portal [data-form="F2"]', function () { X.veraz(); }]
+      ['Marcar la declaraci\u00f3n de veracidad y confirmar', '#tab-portal [data-penc="enc-1"] [data-form="F2"]', function () { X.veraz(); }]
     ],
     check: function () { var f = M.enc('enc-1').forms.F2; return [f.estado === 'Enviado' && !!(f.brechas && f.brechas.contratos) && M.nBrechas(M.enc('enc-1')) === 1, 'F2 ' + f.estado + ' \u00b7 brecha: ' + (f.brechas && f.brechas.contratos)]; } });
 
@@ -510,12 +519,12 @@
       ['Pulsar Observar en el campo Contratos', '#pm-in', function () { X.click('#obs-contratos'); }],
       ['Escribir la observaci\u00f3n y guardar', '#obs-contratos', function () { X.prompt('Adjunte la versi\u00f3n firmada por las dos partes'); }],
       ['Devolver: viaja la observaci\u00f3n del campo', '#f-body [data-form="F2"]', function () { X.click('[data-act="formDevolver"]'); }],
-      ['Entrar como Mario (cliente)', '#tab-portal [data-form="F2"]', function () { X.user('c-adm'); }],
-      ['Abrir el F2 devuelto', '#obs-resp-contratos', function () { X.click('#tab-portal [data-form="F2"]'); }],
+      ['Entrar como Mario (cliente)', '#tab-portal [data-penc="enc-1"] [data-form="F2"]', function () { X.user('c-adm'); }],
+      ['Abrir el F2 devuelto', '#obs-resp-contratos', function () { X.click('#tab-portal [data-penc="enc-1"] [data-form="F2"]'); }],
       ['Pulsar Responder en la observaci\u00f3n', '#pm-in', function () { X.click('#obs-resp-contratos'); }],
       ['Escribir la respuesta y guardar', '[data-act="formSubmit"]', function () { X.prompt('Se adjunt\u00f3 la versi\u00f3n firmada'); }],
       ['Pulsar Enviar a la firma', '#ver-lbl', function () { X.click('[data-act="formSubmit"]'); }],
-      ['Marcar la declaraci\u00f3n de veracidad y confirmar', '#tab-portal [data-form="F2"]', function () { X.veraz(); }],
+      ['Marcar la declaraci\u00f3n de veracidad y confirmar', '#tab-portal [data-penc="enc-1"] [data-form="F2"]', function () { X.veraz(); }],
       ['Entrar como el gerente', '#top-user', function () { X.user('u-ger'); }],
       ['Abrir EMPRESA DEMO \u00b7 Formularios', '#f-body [data-form="F2"]', function () { X.open('enc-1', 'formularios'); }],
       ['Abrir el F2 reenviado', '[data-act="formAceptar"]', function () { X.click('#f-body [data-form="F2"]'); }],
@@ -529,7 +538,7 @@
     ini: 'El F2 de EMPRESA DEMO fue devuelto con la observaci\u00f3n "Use la plantilla" y sin matriz cargada; entra Mario (cliente).',
     pre: function () { M.fillForm(M.enc('enc-1'), 'F2'); var f = M.enc('enc-1').forms.F2; f.estado = 'Devuelto'; f.obs = ['Use la plantilla']; f.datos.matrizXls = ''; M.persist(); M.setUser('c-adm'); },
     pasos: [
-      ['Abrir el F2', '#tab-portal [data-form="F2"]', function () { X.click('#tab-portal [data-form="F2"]'); }],
+      ['Abrir el F2', '#tab-portal [data-penc="enc-1"] [data-form="F2"]', function () { X.click('#tab-portal [data-penc="enc-1"] [data-form="F2"]'); }],
       ['Descargar la plantilla', '#f2-plant', function () { X.click('#f2-plant'); }],
       ['Cargar la plantilla diligenciada: resumen', '#f2-kv', function () { X.click('#f2-recargar'); }],
       ['Confirmar la carga', '#f2-conf', function () { X.click('#f2-conf'); }]
@@ -538,7 +547,7 @@
 
   caso({ id: 'C09', g: 'Formularios del cliente', t: 'EEFF de 60 MB y anexos con hoja de otro cliente: RI-nn, SHA-256 y alerta', actor: 'c-adm', d: 'Mario carga los estados financieros (60 MB) y un Excel de anexos que trae una hoja de otra empresa y v\u00ednculos externos.', esperado: 'Cada archivo recibe RI-nn y huella; el Excel muestra las alertas RN-PT-44.',
     pasos: [
-      ['Abrir el F3', '#tab-portal [data-form="F3"]', function () { X.click('#tab-portal [data-form="F3"]'); }],
+      ['Abrir el F3', '#tab-portal [data-penc="enc-1"] [data-form="F3"]', function () { X.click('#tab-portal [data-penc="enc-1"] [data-form="F3"]'); }],
       ['Adjuntar los estados financieros (60 MB)', '[data-fk="eeff"]', function () { X.click('[data-act="fileUp"][data-k="eeff"]'); }],
       ['Adjuntar los anexos en Excel', '[data-fk="anexos"]', function () { X.click('[data-act="fileUp"][data-k="anexos"]'); }],
       ['Ver las alertas del Excel (RN-PT-44) junto al archivo, con su RI-nn y huella', '[data-fk="anexos"]', null]
@@ -557,11 +566,11 @@
       ['Intentar aceptar el F4 vac\u00edo: bloqueado', '[data-act="formDevolver"]', function () { X.click('[data-act="formAceptar"]'); }],
       ['Pulsar Devolver', '#pm-in', function () { X.click('[data-act="formDevolver"]'); }],
       ['Escribir el motivo y confirmar', '#f-body [data-form="F4"]', function () { X.prompt('El cuestionario lleg\u00f3 vac\u00edo'); }],
-      ['Entrar como Mario (cliente)', '#tab-portal [data-form="F4"]', function () { X.user('c-adm'); }],
-      ['Abrir el F4 devuelto', '[data-act="fillEjemplo"]', function () { X.click('#tab-portal [data-form="F4"]'); }],
+      ['Entrar como Mario (cliente)', '#tab-portal [data-penc="enc-1"] [data-form="F4"]', function () { X.user('c-adm'); }],
+      ['Abrir el F4 devuelto', '[data-act="fillEjemplo"]', function () { X.click('#tab-portal [data-penc="enc-1"] [data-form="F4"]'); }],
       ['Diligenciar el cuestionario (relleno de ejemplo)', '[data-act="formSubmit"]', function () { X.click('[data-act="fillEjemplo"]'); }],
       ['Pulsar Enviar a la firma', '#ver-lbl', function () { X.click('[data-act="formSubmit"]'); }],
-      ['Marcar la declaraci\u00f3n de veracidad y confirmar', '#tab-portal [data-form="F4"]', function () { X.veraz(); }],
+      ['Marcar la declaraci\u00f3n de veracidad y confirmar', '#tab-portal [data-penc="enc-1"] [data-form="F4"]', function () { X.veraz(); }],
       ['Entrar como el gerente', '#top-user', function () { X.user('u-ger'); }],
       ['Abrir EMPRESA DEMO \u00b7 Formularios', '#f-body [data-form="F4"]', function () { X.open('enc-1', 'formularios'); }],
       ['Abrir el F4 completo', '[data-act="formAceptar"]', function () { X.click('#f-body [data-form="F4"]'); }],
@@ -747,7 +756,7 @@
 
   caso({ id: 'H06', g: 'Roles y portal', t: 'La colaboradora solo ve sus secciones y no abre archivos de otro cliente', actor: 'c-col', d: 'Paula tiene asignados F2 y F3. Pega la URL de un archivo de COMERCIAL EJEMPLO.', esperado: 'F1 y F4 aparecen como asignados a otro usuario; la URL ajena da 403 y queda en la bit\u00e1cora de ese encargo.',
     pasos: [
-      ['Portal: F1 y F4 asignados a otro usuario', '#tab-portal [data-form="F1"]', null],
+      ['Portal: F1 y F4 asignados a otro usuario', '#tab-portal [data-penc="enc-1"] [data-form="F1"]', null],
       ['Inicio de la simulaci\u00f3n: Pegar un enlace', '#url-in', function () { X.enlace(); }],
       ['Pegar la URL de un archivo de otro cliente', '#url-in', function () { X.type('#url-in', '/pt/archivo/ENC-25-002/RI-02'); }],
       ['Abrir: acceso denegado', '#deny-box', function () { X.click('#url-go'); }]
@@ -1182,10 +1191,10 @@
     pre: function () { var e = M.enc('enc-2'); ['F1', 'F2', 'F3', 'F4'].forEach(function (k) { e.forms[k].estado = 'Aceptado'; }); e.arrPor = null; M.fillForm(M.enc('enc-1'), 'F3'); M.F.nvIgn = 0; M.persist(); },
     pasos: [
       ['Entrar como Mario (cliente)', '#tab-portal', function () { X.user('c-adm'); }],
-      ['Abrir el F3', '[data-act="formSubmit"]', function () { X.click('#tab-portal [data-form="F3"]'); }],
+      ['Abrir el F3', '[data-act="formSubmit"]', function () { X.click('#tab-portal [data-penc="enc-1"] [data-form="F3"]'); }],
       ['Pulsar Enviar a la firma: pide la declaraci\u00f3n de veracidad', '#ver-lbl', function () { X.click('[data-act="formSubmit"]'); }],
       ['Marcar la declaraci\u00f3n y confirmar con doble clic: el segundo llega igual', '#pet-res', function () { X.forzar('El clic de Confirmar env\u00edo del F3 llega dos veces (doble clic con la red lenta)', function () { M.$('#ver-chk').checked = true; var b = M.$('#ver-ok'); M.ACT.formEnviarOk(b); M.ACT.formEnviarOk(b); }); }, '#ver-ok'],
-      ['Cerrar la consola t\u00e9cnica: el F3 qued\u00f3 Enviado una sola vez', '#tab-portal [data-form="F3"]', function () { X.cerrar(); }],
+      ['Cerrar la consola t\u00e9cnica: el F3 qued\u00f3 Enviado una sola vez', '#tab-portal [data-penc="enc-1"] [data-form="F3"]', function () { X.cerrar(); }],
       ['Entrar como la socia', '#top-user', function () { X.user('u-soc'); }],
       ['Abrir COMERCIAL EJEMPLO', '#f-arr', function () { X.open('enc-2', 'resumen'); }],
       ['Aprobar C-ARR con doble clic: el segundo llega igual', '#pet-res', function () { X.forzar('El clic de Aprobar insumos (C-ARR) llega dos veces', function () { M.ACT.fArr(); M.ACT.fArr(); }); }, '#f-arr'],
@@ -1246,12 +1255,12 @@
   function campoF3() { return M.$$('input.in[data-on]').filter(function (i) { return i.type === 'text' && !i.readOnly && !i.disabled; })[0]; }
   caso({ id: 'NV-D07', g: 'Novedades', t: 'La sesi\u00f3n vence mientras se diligencia', actor: 'c-adm', d: 'Mario escribe parte del F3 y se va 40 minutos; la sesi\u00f3n vence.', esperado: 'Lo escrito queda guardado y se recupera al volver; el formulario no se env\u00eda incompleto.',
     pasos: [
-      ['Abrir el F3', '#tab-portal [data-form="F3"]', function () { X.click('#tab-portal [data-form="F3"]'); }],
+      ['Abrir el F3', '#tab-portal [data-penc="enc-1"] [data-form="F3"]', function () { X.click('#tab-portal [data-penc="enc-1"] [data-form="F3"]'); }],
       ['Escribir un dato a medio llenar', '#f-body', function () { var inp = campoF3(); M.F.simC = inp.getAttribute('data-k') || inp.getAttribute('data-f'); X.set(campoF3, 'Dato a medio llenar', 'input'); }, campoF3],
       ['Pasan 40 minutos sin actividad: la sesi\u00f3n vence', '#pet-res', function () { X.forzar('Pasan 40 minutos sin actividad (vence la sesi\u00f3n)', function () { return M.novExpirar(); }); }],
       ['Cerrar el aviso', '#top-user', function () { X.cerrar(); }],
       ['Volver a entrar como Mario', '#tab-portal', function () { X.user('c-adm'); }],
-      ['Abrir el F3: lo escrito se recupera', '#f-body', function () { X.click('#tab-portal [data-form="F3"]'); }]
+      ['Abrir el F3: lo escrito se recupera', '#f-body', function () { X.click('#tab-portal [data-penc="enc-1"] [data-form="F3"]'); }]
     ],
     check: function () { var f = nvE().forms.F3, s = JSON.stringify(f.datos || {}); return [M.F.nvRecupOk === true && s.indexOf('Dato a medio llenar') >= 0 && f.estado !== 'Enviado', 'Recuperado: ' + (M.F.nvRecupOk ? 's\u00ed' : 'no') + ' \u00b7 dato guardado: ' + (s.indexOf('Dato a medio llenar') >= 0 ? 's\u00ed' : 'no') + ' \u00b7 F3: ' + f.estado]; } });
 
@@ -1264,8 +1273,8 @@
       ['Pulsar Observar en el campo Contratos', '#pm-in', function () { X.click('#obs-contratos'); }],
       ['Escribir la observaci\u00f3n y guardar', '[data-act="formDevolver"]', function () { X.prompt('Adjunte la versi\u00f3n firmada'); }],
       ['Devolver el F2', '#f-body [data-form="F2"]', function () { X.click('[data-act="formDevolver"]'); }],
-      ['Entrar como Mario (cliente)', '#tab-portal [data-form="F2"]', function () { X.user('c-adm'); }],
-      ['Abrir el F2 devuelto', '#obs-resp-contratos', function () { X.click('#tab-portal [data-form="F2"]'); }],
+      ['Entrar como Mario (cliente)', '#tab-portal [data-penc="enc-1"] [data-form="F2"]', function () { X.user('c-adm'); }],
+      ['Abrir el F2 devuelto', '#obs-resp-contratos', function () { X.click('#tab-portal [data-penc="enc-1"] [data-form="F2"]'); }],
       ['Pulsar Responder en la observaci\u00f3n', '#pm-in', function () { X.click('#obs-resp-contratos'); }],
       ['Responder "Ya est\u00e1" sin cambiar el dato', '#obs-resp-contratos', function () { X.prompt('Ya est\u00e1'); }],
       ['Entrar como el gerente', '#top-user', function () { X.user('u-ger'); }],
@@ -1314,7 +1323,7 @@
       ['Ir a Par\u00e1metros', '#nv-par-fuente-2025', function () { X.go('params'); }],
       ['Escribir la fuente y aprobar sin ver el impacto: bloqueado', '[data-act="aprobarParams"][data-ag="2025"]', function () { X.set('#nv-par-fuente-2025', 'Res. DIAN de UVT [ficticia para la prueba]'); X.click('[data-act="aprobarParams"][data-ag="2025"]'); M.F.simD = M.PARAMS[2025].estado; }]
     ], pasosAprobar('Res. DIAN de UVT [ficticia para la prueba]', true)),
-    check: function () { var e10 = M.enc('enc-10'), e8 = M.enc('enc-8'), oc = e10.oblCambio || { pierde: [] }; return [M.F.nvBloq >= 1 && M.F.simD === 'Borrador' && /10 encargo/.test(M.F.simB || '') && M.PARAMS[2025].estado === 'Aprobado' && oc.pierde.indexOf('DI') >= 0 && !!e8.alertaParams && JSON.stringify(e8.oblEstado) === M.F.simC && nvBitE(e10, 'Recalculo por par'), 'Sin ver impacto: bloqueado (' + M.F.nvBloq + ') \u00b7 ' + (M.F.simB || '-') + ' \u00b7 DEMO LOG\u00cdSTICA pierde: ' + oc.pierde.join(', ') + ' \u00b7 presentado con alerta y sin cambios: ' + (!!e8.alertaParams && JSON.stringify(e8.oblEstado) === M.F.simC)]; } });
+    check: function () { var e10 = M.enc('enc-10'), e8 = M.enc('enc-8'), oc = e10.oblCambio || { pierde: [] }; return [M.F.nvBloq >= 1 && M.F.simD === 'Borrador' && /11 encargo/.test(M.F.simB || '') && M.PARAMS[2025].estado === 'Aprobado' && oc.pierde.indexOf('DI') >= 0 && !!e8.alertaParams && JSON.stringify(e8.oblEstado) === M.F.simC && nvBitE(e10, 'Recalculo por par'), 'Sin ver impacto: bloqueado (' + M.F.nvBloq + ') \u00b7 ' + (M.F.simB || '-') + ' \u00b7 DEMO LOG\u00cdSTICA pierde: ' + oc.pierde.join(', ') + ' \u00b7 presentado con alerta y sin cambios: ' + (!!e8.alertaParams && JSON.stringify(e8.oblEstado) === M.F.simC)]; } });
 
   caso({ id: 'NV-E02', g: 'Novedades', t: 'Un decreto corre el vencimiento de la DI', actor: 'u-met', d: 'Un decreto [ficticio para la prueba] corre una semana el vencimiento de la DI.', esperado: 'Los vencimientos se mueven; programaciones y tareas cambian de fecha sin duplicarse; se avisa a los gerentes.',
     pre: function () { M.F.simC = M.TAREAS.length; M.F.simE = M.iso(M.enc('enc-1').vence); M.F.nvAvisos = []; },

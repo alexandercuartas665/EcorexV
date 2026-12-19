@@ -10468,7 +10468,7 @@ window.HISTORIAS = [
   "esperado": "Ve solo los encargos de su empresa y de su grupo (4), cada uno en 3 pasos; men\xfa solo del cliente y sin compuertas; no puede crear encargos (RN-PT-95).",
   "verif": {
    "ok": true,
-   "txt": "4 encargo \xb7 3 pasos \xb7 0 compuertas visibles \xb7 men\xfa del cliente: 3 opciones \xb7 men\xfa de la firma visible: no",
+   "txt": "4 encargos \xb7 3 pasos \xb7 0 compuertas visibles \xb7 men\xfa del cliente: 3 opciones \xb7 men\xfa de la firma visible: no",
    "errs": []
   },
   "pasos": [
@@ -10554,7 +10554,7 @@ window.HISTORIAS = [
     "cap": "cH01-05",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Ve solo los encargos de su empresa y de su grupo (4), cada uno en 3 pasos; men\xfa solo del cliente y sin compuertas; no puede crear encargos (RN-PT-95). Resultado obtenido: 4 encargo \xb7 3 pasos \xb7 0 compuertas visibles \xb7 men\xfa del cliente: 3 opciones \xb7 men\xfa de la firma visible: no.",
+    "texto": "Resultado esperado: Ve solo los encargos de su empresa y de su grupo (4), cada uno en 3 pasos; men\xfa solo del cliente y sin compuertas; no puede crear encargos (RN-PT-95). Resultado obtenido: 4 encargos \xb7 3 pasos \xb7 0 compuertas visibles \xb7 men\xfa del cliente: 3 opciones \xb7 men\xfa de la firma visible: no.",
     "a": [
      [
       "look",
@@ -26295,8 +26295,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-F03-00",
     "actor": "Mario (C-ADM)",
-    "titulo": "Paso 3 del encargo: Cargar acuses",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Paso 3 del encargo: Cargar acuses.",
+    "titulo": "Abrir el paso 3 del encargo: Confirme la presentaci\xf3n",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el paso 3 del encargo: Confirme la presentaci\xf3n.",
     "a": [
      [
       "click",
@@ -26307,8 +26307,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-F03-01",
     "actor": "Mario (C-ADM)",
-    "titulo": "Resultado: Cargar acuses",
-    "texto": "Despu\xe9s de paso 3 del encargo: Cargar acuses.",
+    "titulo": "Resultado: Confirme la presentaci\xf3n",
+    "texto": "Despu\xe9s de abrir el paso 3 del encargo: Confirme la presentaci\xf3n.",
     "a": [
      [
       "look",

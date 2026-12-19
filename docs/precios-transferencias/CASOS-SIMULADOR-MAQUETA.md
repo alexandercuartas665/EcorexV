@@ -690,7 +690,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 3. Abrir el paso 2: el encargo muestra solo los 3 pasos, sin compuertas
 4. [Prueba tecnica] Forzar la peticion de crear un encargo: rechazada
 
-**Resultado obtenido:** CUMPLE - 4 encargo - 3 pasos - 0 compuertas visibles - menu del cliente: 3 opciones - menu de la firma visible: no
+**Resultado obtenido:** CUMPLE - 4 encargos - 3 pasos - 0 compuertas visibles - menu del cliente: 3 opciones - menu de la firma visible: no
 
 ### H11 - El cliente consulta sus entregables y vencimientos desde su menu
 
@@ -2103,7 +2103,7 @@ Casilla 86
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Paso 3 del encargo: Cargar acuses
+1. Abrir el paso 3 del encargo: Confirme la presentacion
 2. Cargar el archivo de acuse
 
 **Resultado obtenido:** CUMPLE - Motivo: NIT 999000077 (la obligacion es del 999000001); ano 2024 (la obligacion es del 2025); formulario 110 (se espera el 120) - DI: Pendiente

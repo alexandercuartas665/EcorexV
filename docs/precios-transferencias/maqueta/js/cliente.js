@@ -15,19 +15,22 @@
 
   /* Entregables: lo que la firma publico en cada encargo; se descarga desde el encargo */
   M.renderCliEnt = function () {
-    var encs = M.encVisibles(), html = '';
+    var todos = M.encVisibles(), html = '';
+    /* mismo orden que el inicio: en curso por fecha y luego los anos presentados */
+    var encs = todos.filter(function (e) { return e.etapa !== 'Presentado'; }).sort(function (x, y) { return x.vence - y.vence; })
+      .concat(todos.filter(function (e) { return e.etapa === 'Presentado'; }).sort(function (x, y) { return y.ag - x.ag; }));
     var pubs = encs.filter(function (e) { return e.doc && e.doc.pub; }).length;
-    html += '<div class="note blue" style="margin-bottom:14px">' + I('download') + '<div>' + (pubs ? pubs + ' encargo(s) con entregables publicados.' : 'La firma todav\u00eda no ha publicado entregables.') + ' Cada descarga usa un enlace temporal de 15 minutos y queda registrada.</div></div>';
+    html += '<div class="note blue" style="margin-bottom:14px">' + I('download') + '<div>' + (pubs === 1 ? '1 encargo con entregables publicados.' : pubs ? pubs + ' encargos con entregables publicados.' : 'La firma todav\u00eda no ha publicado entregables.') + ' Cada descarga usa un enlace temporal de 15 minutos y queda registrada.</div></div>';
     encs.forEach(function (e) {
       var p = e.doc && e.doc.pub;
       html += '<div class="pcard" data-cent="' + e.id + '"><div class="pcard-h"><h3>' + h(M.encTitulo(e)) + '</h3>' + (M.misEmpresas().length > 1 ? '<span class="chip">' + I('building') + h(M.encEmpresa(e)) + '</span>' : '') + '<span class="sp"></span>' +
-        (p ? '<span class="pill t-green">Versi\u00f3n ' + p.v + ' del ' + M.fd(M.parseIso(p.f)) + '</span>' : '<span class="pill">A\u00fan no publicado</span>') + '</div>';
+        (p ? '<span class="pill t-green">Versi\u00f3n ' + p.v + ' del ' + M.fd(M.parseIso(p.f)) + '</span>' : '<span class="pill t-slate">A\u00fan no publicado</span>') + '</div>';
       if (p) {
-        html += p.archivos.map(function (a) { return '<div class="obl-row"><span>' + I('file') + ' ' + h(a.n) + '</span></div>'; }).join('');
+        html += '<div class="ce-arch">' + p.archivos.map(function (a) { return '<div class="ce-a">' + I('file') + '<span>' + h(a.n.replace(/ ENC-\d{2}-\d{3}/, '')) + '</span></div>'; }).join('') + '</div>';
       } else {
         html += '<div class="muted" style="font-size:12.5px">Aparecen aqu\u00ed cuando la firma termine el an\u00e1lisis y publique el informe y los archivos para presentar.</div>';
       }
-      html += '<div style="margin-top:10px"><button class="btn btn-sm' + (p ? ' btn-primary' : '') + '" data-act="openEnc" data-id="' + e.id + '" data-tab="entregables" id="ce-' + e.id + '">' + I('download') + (p ? 'Ver y descargar' : 'Abrir el encargo') + '</button></div></div>';
+      html += '<div style="margin-top:10px"><button class="btn btn-sm' + (p ? ' btn-primary' : '') + '" data-act="openEnc" data-id="' + e.id + '" data-tab="entregables" id="ce-' + e.id + '">' + I(p ? 'download' : 'eye') + (p ? 'Ver y descargar' : 'Abrir el encargo') + '</button></div></div>';
     });
     M.$('#tab-centreg').innerHTML = html;
   };
@@ -131,7 +134,7 @@
   M.renderCliCal = function () {
     var ev = eventos(), r = ref();
     var prox = ev.filter(function (x) { return x.tipo === 'venc' && x.est === 'Pendiente' && x.f >= M.TODAY; })[0];
-    var html = '<div class="note blue" style="margin-bottom:14px">' + I('calendar') + '<div>' + (prox ? 'Pr\u00f3ximo vencimiento: <b>' + h(M.OBL_TXT[prox.k]) + '</b> el <b>' + M.fd(prox.f) + '</b> (' + prox.dh + ' d\u00edas h\u00e1biles). <a href="#" class="cc-lnk" data-act="ccIr" data-f="' + M.iso(prox.f) + '" id="cc-prox">Verlo en el calendario</a>' : 'No tiene vencimientos pendientes.') + ' La fecha la fija la DIAN seg\u00fan el \u00faltimo d\u00edgito del NIT de su empresa.</div></div>';
+    var html = '<div class="note blue" style="margin-bottom:14px">' + I('calendar') + '<div>' + (prox ? 'Pr\u00f3xima fecha: <b>' + (prox.e.correccion ? 'correcci\u00f3n ' + prox.e.ag + ' de la ' + h(M.OBL_TXT[prox.k].toLowerCase()) : h(M.OBL_TXT[prox.k]) + ' del a\u00f1o gravable ' + prox.e.ag) + (prox.e.clienteId !== M.ME.clienteId ? ' de ' + h(M.encEmpresa(prox.e)) : '') + '</b> el <b>' + M.fd(prox.f) + '</b> (' + prox.dh + ' d\u00edas h\u00e1biles' + (prox.e.correccion ? ', fecha acordada con la firma' : '') + '). <a href="#" class="cc-lnk" data-act="ccIr" data-f="' + M.iso(prox.f) + '" id="cc-prox">Ir a esa fecha</a>' : 'No tiene vencimientos pendientes.') + '</div></div>';
     var tit = C.v === 'mes' ? M.MESES_L[r.getMonth()] + ' ' + r.getFullYear()
       : C.v === 'semana' ? 'Semana del ' + M.fdShort(lunes(r)) + ' al ' + M.fds(M.addDays(lunes(r), 6))
       : C.v === 'dia' ? DSEM_L[r.getDay()] + ' ' + M.fds(r) : 'Todas las fechas ante la DIAN';

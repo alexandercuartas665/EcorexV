@@ -2,6 +2,12 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-19 (19) - Precios de Transferencia: revision visual de cada rol de cliente
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de Precios de Transferencia.
+- **Hecho:** capturas reales de Mario, Paula, Elena y Tatiana en Mis encargos, Entregables y Calendario. Corregidos: iconos gigantes en Entregables, formularios de otra persona sin atenuar, chip "AG 2025" fijo para el cliente, botones de pasos aun no habilitados (ahora "Ver el paso"), nota del calendario que trataba la correccion como fecha DIAN, plurales, codigos internos en archivos y orden de Entregables. 110/110 casos, 0 fallas; manual con 1246 capturas.
+- **Pendiente:** subir la maqueta v4 a PROYECTOS si el usuario lo aprueba.
+
 ## 2026-12-19 (18) - Precios de Transferencia: el cliente con varios encargos e inicio mixto
 
 - **Agentes:** Claude Code (Opus 5.5), sesion de documentacion de la Capa 12.

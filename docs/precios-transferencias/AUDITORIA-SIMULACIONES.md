@@ -185,3 +185,14 @@ encargo) y abajo **En curso** y **Anos anteriores**. Los casos del cliente apunt
 2025 por id; A04, H01, H11 y NV-E01 ajustan sus conteos; caso nuevo **H12** (franja, correccion y
 2024 presentado). Auditor estricto: **110 de 110, 746 pasos, 0 fallas**. Manual recapturado: 1246
 capturas, 0 faltantes, 0 huerfanas.
+
+## Actualizacion 2026-12-19 (4): revision visual de cada rol de cliente
+
+Se reviso con capturas reales de navegador la vista de Mario (C-ADM), Paula (C-COL), Elena
+(C-ADM, primer ingreso) y Tatiana (C-ADM, todo aceptado) en Mis encargos, Entregables y
+Calendario. Corregido: iconos de archivo gigantes en Entregables; formularios de otra persona sin
+atenuar (la animacion de entrada pisaba la opacidad); chip fijo "AG 2025" en el encabezado del
+cliente; botones de los pasos 2 y 3 que parecian activos antes de tiempo (ahora "Ver el paso");
+la fecha acordada de la correccion se describia como fecha de la DIAN; plurales "(s)"; codigos
+internos en los nombres de archivo; orden de Entregables igual al inicio. Auditor estricto:
+**110 de 110, 0 fallas**. Manual recapturado: 1246 capturas, 0 faltantes, 0 huerfanas.

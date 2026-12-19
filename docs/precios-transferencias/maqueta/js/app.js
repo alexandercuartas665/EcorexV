@@ -21,7 +21,7 @@
     cartera: ['Cartera de encargos', 'Encargos por etapa, sem\u00e1foros y vencimientos de las pr\u00f3ximas 6 semanas.'],
     portal: ['Mis encargos', 'Sus encargos de precios de transferencia: cada uno se cumple en 3 pasos.'],
     centreg: ['Entregables', 'Los archivos que la firma le publica en cada encargo. Se descargan desde el encargo con un enlace temporal.'],
-    ccal: ['Calendario de vencimientos', 'Las fechas ante la DIAN de cada obligaci\u00f3n de su empresa.']
+    ccal: ['Calendario de vencimientos', 'Las fechas de cada obligaci\u00f3n de sus encargos, en mes, semana, d\u00eda o lista.']
   };
   /* Donde vive cada pantalla en el menu del sistema: [grupo, icono] */
   var GRUPO = { tablero: ['Mis Procesos', 'list', 'procesos'], prog: ['Mis Procesos', 'list', 'procesos'], flujos: ['Automatizaci\u00f3n', 'flow', 'auto'], formularios: ['Automatizaci\u00f3n', 'flow', 'auto'], sim: ['Maqueta', 'play', ''] };
@@ -38,7 +38,7 @@
     M.$$('.nav-sub .nav-link').forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-t') === t); });
     M.$$('.nav-grp').forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-g') === gr[2]); });
     M.$('#mod-name').textContent = gr[0]; M.$('#mod-ico').innerHTML = I(gr[1]); M.$('#crumb-mod').textContent = gr[0];
-    M.$('#ag-chip').style.display = t === 'sim' ? 'none' : '';
+    M.$('#ag-chip').style.display = t === 'sim' || M.ME.cara === 'cliente' ? 'none' : '';
     document.documentElement.classList.toggle('vista-sim', t === 'sim');
     M.$('#head-actions').style.display = M.ME.cara === 'cliente' || GRUPO[t] ? 'none' : '';
     var tt = TITLES[t]; if (t === 'clientes' && M.MODO === 'propia') { tt = ['Entidades del grupo', 'En autogesti\u00f3n la empresa administra sus propias entidades y sus encargos por a\u00f1o.']; }

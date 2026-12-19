@@ -206,3 +206,10 @@ siempre visible, menu del cliente como pestanas (Mis encargos, Entregables, Cale
 contenido ajustado al ancho. En el primer ingreso de Elena se ve el encargo que la espera.
 Los cuatro clientes medidos a 375 px: nada se sale de la pantalla. Auditor estricto:
 **110 de 110, 0 fallas**.
+
+## Actualizacion 2026-12-19 (6): perfiles de cliente en blanco en el celular
+
+El viewport fijo de 1280 px impedia el ajuste de celular y el navegador del telefono mezclaba
+archivos en cache de versiones distintas. Ahora cada css/js lleva version, el inicio y el
+cliente usan el ancho del telefono, los datos guardados viejos se borran una vez y un error
+se muestra con un boton para reiniciar. Auditor estricto: **110 de 110, 0 fallas**.

@@ -2,6 +2,12 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-19 (21) - Precios de Transferencia: perfiles de cliente en blanco en el celular
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de Precios de Transferencia.
+- **Hecho:** en el celular los perfiles de cliente salian en blanco. Causas: el viewport fijo `width=1280` (el ajuste de celular nunca se aplicaba) y el navegador mezclaba archivos JS viejos en cache con nuevos. Arreglo: viewport de celular para inicio y cliente (la firma sigue en 1280), version `?v=` en cada css/js, `dataV` 4 borra una vez los datos viejos guardados, aviso visible de error con "Reiniciar la maqueta" y servidor local sin cache. 110/110 casos, 0 fallas.
+- **Pendiente:** subir la maqueta v4 a PROYECTOS si el usuario lo aprueba.
+
 ## 2026-12-19 (20) - Precios de Transferencia: la maqueta usable desde el celular
 
 - **Agentes:** Claude Code (Opus 5.5), sesion de Precios de Transferencia.

@@ -81,6 +81,7 @@
     M.$('#top-av').textContent = ini; M.$('#top-av').style.background = M.ME.color; M.$('#top-nm').textContent = M.ME.nombre;
     document.documentElement.classList.toggle('cara-cliente', cli);
     if (cli) { M.$('#ptop-firma').textContent = M.TENANTS.firma.nombre; M.$('#ptop-logo').textContent = M.TENANTS.firma.tile; M.$('#ptop-emp').textContent = M.cliente(M.ME.clienteId).nombre; M.$('#ptop-av').textContent = ini; M.$('#ptop-av').style.background = M.ME.color; M.$('#ptop-nm').textContent = M.ME.nombre; }
+    M.vp();
     var lbl = M.MODO === 'propia' ? 'Entidades del grupo' : 'Clientes';
     M.$('#nav-clientes').textContent = lbl;
     shellIcons();
@@ -119,8 +120,10 @@
       '<div class="sh-foot"><button class="btn" data-act="shBack" id="sh-back">' + I('chevl') + 'Seguir como ' + h(M.ME.nombre) + '</button></div>' +
       '</div>';
   };
-  M.homeShow = function () { M.$$('.modal-bg').forEach(function (b) { if (b.id !== 'simdock') { b._onClose = null; b.parentNode.removeChild(b); } }); M.F.bg = null; M.renderHome(); M.$('#sim-home').style.display = ''; M.$('#sim-home').scrollTop = 0; document.documentElement.classList.add('en-home'); };
-  M.homeHide = function () { M.$('#sim-home').style.display = 'none'; document.documentElement.classList.remove('en-home'); };
+  /* Celular: el inicio y el cliente usan el ancho real; la firma (grillas) se ve como en computador */
+  M.vp = function () { var m = document.getElementById('vp'); if (!m) { return; } var movil = document.documentElement.classList.contains('en-home') || M.ME.cara === 'cliente'; var c = movil ? 'width=device-width, initial-scale=1' : 'width=1280'; if (m.getAttribute('content') !== c) { m.setAttribute('content', c); } };
+  M.homeShow = function () { M.$$('.modal-bg').forEach(function (b) { if (b.id !== 'simdock') { b._onClose = null; b.parentNode.removeChild(b); } }); M.F.bg = null; M.renderHome(); M.$('#sim-home').style.display = ''; M.$('#sim-home').scrollTop = 0; document.documentElement.classList.add('en-home'); M.vp(); };
+  M.homeHide = function () { M.$('#sim-home').style.display = 'none'; document.documentElement.classList.remove('en-home'); M.vp(); };
   ACT.simHome = function () { M.homeShow(); };
   ACT.shBack = function () { M.homeHide(); };
   ACT.shUser = function (el) { M.homeHide(); M.setUser(el.getAttribute('data-id')); M.toast('Ahora es ' + M.ME.nombre + ' (' + M.ME.rolTxt + ')'); };

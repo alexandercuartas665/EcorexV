@@ -242,3 +242,31 @@ describen lo que la pantalla muestra (el resultado del clic o de la eleccion); C
 nombres del menu. Resultado: 154 pasos, 102 terminos, 0 falsedades; 6 avisos de notacion
 (ruta "Mis procesos > X" escrita con ">" y en pantalla con "/"; "Le falta(n) N"; plural de
 Desactualizado). El paso 2 de CU-07 no tiene captura propia: remite al caso automatico B01.
+
+## Actualizacion 2026-12-19 (9): trazabilidad contra el requerimiento (que es real y que es simulado)
+
+Pregunta del usuario: si la maqueta cumple el objetivo o si se inventaron modulos, modales y reglas.
+Cruce contra las notas de la Capa 12 del vault:
+
+- Reglas: maqueta y manual citan 46 RN-PT; las 46 existen en el vault. 34 vienen de la nota 13
+  (requerimiento) y 12 (RN-PT-100 a 111) las propuso este proyecto en la nota 22 para las novedades
+  (transiciones de estado: suspender, cancelar, reabrir, corregir, No aplica, revertir compuerta).
+  Reglas inventadas sin respaldo: 0. Reglas de la nota 13 sin citar por codigo: 37; de ellas estan
+  implementadas sin cita V1/V2 de la matriz, JNC, dias habiles y festivos, tabla de rango de 5 filas,
+  fuente y fecha de los parametros y "mismo hallazgo en 3 encargos"; no se simulan antimalware real,
+  OCR con confianza, marca de agua BORRADOR, unidad de entidad, commodities ni servicios intragrupo.
+- Proceso: las 5 compuertas de la nota 10 (C-ADM, C-ARR, C-COL, C-EMI, C-EXT) y las 3 fases
+  (puesta en marcha, recoleccion, elaboracion-calidad-emision) estan en los 48 casos de uso; los
+  estados del Anexo B del ERS se usan en formularios, observaciones, nodos, entregables, hallazgos y
+  compuertas; el encargo usa 7 columnas de tablero mas Suspendido y Cancelado.
+- Piezas: las 10 "piezas claramente nuevas" de la nota 11 (sujecion, calendario por NIT, rango,
+  HDC y desactualizacion, biblioteca, V1-V3 y 1125, calidad PRO-RAL-01, cotejo AL-DI y residuos,
+  expediente RI-nn, calculadora de exposicion, portal del cliente) tienen pantalla y caso.
+- Modulos del sistema: 000131 (formularios), 000291 (flujos) y 000636 (administrar actividades)
+  existen en el inventario. PRY-0071, PRY-0042 y PRY-0060 son codigos de ejemplo del prototipo
+  (PRY-0071 alli es "Portal de proveedores"): identificadores de muestra, no modulos.
+- Modales: 36, todos de piezas de la nota 11 o herramientas de la maqueta rotuladas como tales
+  ("Prueba tecnica", "Reloj de la maqueta", "Pegar un enlace").
+- Que es simulado y lo dice la pantalla: DIAN, correos, IA, antivirus, archivos y SHA-256. La logica
+  (sujecion, vencimientos, rango, validaciones, compuertas, segregacion de roles) corre de verdad en
+  el navegador y los 115 casos la verifican por el estado de los datos, no por la imagen.

@@ -2,6 +2,12 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-19 (24) - Precios de Transferencia: trazabilidad maqueta y manual contra el requerimiento
+
+- **Agentes:** Claude Code (Fable 5.1), sesion de Precios de Transferencia.
+- **Hecho:** el usuario pregunto si la maqueta es funcional de verdad o si se inventaron modulos, modales o reglas. Cruce contra el vault (Capa 12): las 46 reglas RN-PT que usan maqueta y manual existen en el vault (34 en la nota 13; 12, RN-PT-100 a 111, fueron propuestas por este proyecto en la nota 22 para las novedades y estan marcadas asi); 0 reglas inventadas. Las 5 compuertas (C-ADM, C-ARR, C-COL, C-EMI, C-EXT) y las 10 piezas nuevas de la nota 11 estan en la maqueta. Modulos del sistema citados: 000131, 000291 y 000636 existen en el inventario; PRY-0071, PRY-0042 y PRY-0060 son codigos de ejemplo tomados del prototipo (en el prototipo PRY-0071 es otro proyecto), no modulos: se dejan como identificadores de muestra. 37 reglas de la nota 13 no se citan por codigo; varias si estan implementadas (V1/V2, JNC, dias habiles, rango de 5 filas, 3 encargos con el mismo hallazgo) y otras no se simulan (antimalware real, OCR, marca de agua, unidad de entidad, commodities, servicios intragrupo). Lo que es simulado esta rotulado en la propia pantalla (DIAN, correos, IA, archivos).
+- **Pendiente:** subir la maqueta v4 a PROYECTOS si el usuario lo aprueba.
+
 ## 2026-12-19 (23) - Precios de Transferencia: cruce del manual contra sus pantallas
 
 - **Agentes:** Claude Code (Fable 5.1), sesion de Precios de Transferencia.

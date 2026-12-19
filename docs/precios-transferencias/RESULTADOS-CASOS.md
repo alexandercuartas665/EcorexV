@@ -26,7 +26,7 @@
 | CU-16 | Descargar el F2 como plantilla, diligenciarlo fuera de linea y recargarlo | AMPLIADA | h6-01, h6-02, h6-03, h6-04, h6-05, h6-06 | Se agregaron a la maqueta la plantilla del F2 y el resumen previo a confirmar (AMPLIADA). El Excel es simulado. |
 | CU-17 | Cargar estados financieros grandes y un Excel con residuos | AMPLIADA | h6-07, h6-08, h6-11 | Se agrego a la maqueta el expediente con huella y version, y el detector de residuos en Excel (AMPLIADA). La carga, el antimalware y la huella son simulados. |
 | CU-18 | Declarar una brecha (un anexo que no existe) | AMPLIADA | h6-09, h6-10 | Se agrego a la maqueta el estado Brecha declarada y su efecto en C-ARR (AMPLIADA). |
-| CU-19 | Devolver un formulario con observacion por campo | MAQUETA | h5-01, h5-02, h5-03, h5-04, h5-05, h5-10 |  |
+| CU-19 | Devolver un formulario con observacion por campo | MAQUETA | h5-01, h5-02, h5-03, h5-04, h5-05, h5-06, h5-10 |  |
 | CU-20 | Tasa con error de escala en el F2 (RN-PT-51) | MAQUETA | h5-06, h5-07, h5-08 |  |
 | CU-21 | El tablero no deja avanzar sin insumos completos | MAQUETA | h5-09, h5-09b |  |
 | CU-22 | Aceptar los formularios y aprobar la compuerta C-ARR | MAQUETA | h5-11, h5-12, h5-13, h5-14, h5-15 | En la historia H5, el envio y la aceptacion del F1 y el F3 ocurren entre los pasos 10 y 11 y no se muestran. |
@@ -81,7 +81,7 @@ Temporada completa: 116 pasos. Historias: 12 con 149 pasos. Casos automaticos: 1
 | CU-16 | 6 de 6 | 3 | H6 | C08 CUMPLE |
 | CU-17 | 3 de 3 | 5 | H6 | C09 CUMPLE |
 | CU-18 | 2 de 2 | 2 | H6 | C06 CUMPLE |
-| CU-19 | 6 de 6 | 5 | H5 | C02 CUMPLE, C07 CUMPLE |
+| CU-19 | 7 de 7 | 5 | H5 | C02 CUMPLE, C07 CUMPLE |
 | CU-20 | 3 de 3 | 2 | H5 | C03 CUMPLE |
 | CU-21 | 2 de 2 | 2 | H5 | F03 CUMPLE, F05 CUMPLE |
 | CU-22 | 5 de 5 | 4 | H5 | C04 CUMPLE, C10 CUMPLE |

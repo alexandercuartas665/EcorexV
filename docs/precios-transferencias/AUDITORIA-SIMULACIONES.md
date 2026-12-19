@@ -225,3 +225,20 @@ documentador antes de la verificacion). Cada cambio de persona se nombra igual e
 "Ahora entra <nombre> (<rol>)". Casos nuevos: H13, H14 y H15 (colaboradora del cliente) y G11 y
 G12 (calidad); la colaboradora queda con 4 casos y calidad con 5 propios. Auditor estricto:
 **115 de 115, 0 fallas de pasos y 0 de roles**.
+
+## Actualizacion 2026-12-19 (8): cruce del manual contra sus pantallas
+
+Pregunta del usuario: si las simulaciones rellenan pasos con pantallas que no son la verdad de lo
+que relata el manual. Cruce por programa (solo lectura, scripts locales): (1) cada control o estado
+que el texto de un paso nombra debe estar en la pantalla capturada de ese paso; (2) cada leyenda
+debe corresponder, en orden, a la marca que el driver dibujo (su selector) y, si es una etiqueta,
+al texto real del elemento; (3) en las 2008 pantallas de las simulaciones, las marcas de cada
+captura deben ser las acciones de sus pasos. Hallazgos y correccion en el manual: 7 leyendas
+"Aceptar" donde el boton dice "Guardar" (h6-01, h6-09, h5-02, h5-05, h8-03, h9-15, h9-06); 2
+"Guardar" donde dice "Invitar" (h5-16, h5-17); "Agregar vinculado" por el boton real "+ Vinculado"
+(h2-08); CU-19 paso 5 afirmaba el estado Respondida con la pantalla previa a guardar: ahora pulsa
+Guardar y un paso nuevo (h5-06) muestra la observacion Respondida; CU-35 paso 1 y CU-13 paso 1
+describen lo que la pantalla muestra (el resultado del clic o de la eleccion); CU-48 usa los
+nombres del menu. Resultado: 154 pasos, 102 terminos, 0 falsedades; 6 avisos de notacion
+(ruta "Mis procesos > X" escrita con ">" y en pantalla con "/"; "Le falta(n) N"; plural de
+Desactualizado). El paso 2 de CU-07 no tiene captura propia: remite al caso automatico B01.

@@ -2,6 +2,12 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-19 (23) - Precios de Transferencia: cruce del manual contra sus pantallas
+
+- **Agentes:** Claude Code (Fable 5.1), sesion de Precios de Transferencia.
+- **Hecho:** el usuario pregunto si las pantallas de las simulaciones son la verdad de lo que relata el manual. Se cruzaron por programa los 154 pasos de los 48 casos de uso: cada control o estado que el texto nombra debe estar en la pantalla capturada y cada leyenda debe apuntar a lo que la marca senala de verdad (selector del driver). Hallazgos corregidos en el manual: 7 leyendas decian "Aceptar" donde el boton dice "Guardar" (dialogos de observacion, brecha, rechazo de comparable y validacion de cifra), 2 decian "Guardar" donde dice "Invitar", "Agregar vinculado" no existe (el boton es + Vinculado), el paso 5 de CU-19 afirmaba "queda Respondida" con la pantalla de antes de guardar (ahora son dos pasos y el segundo muestra el estado Respondida), CU-35 nombraba un boton que ya no esta en la pantalla posterior al clic, y CU-48 usaba nombres distintos a los del menu (Flujos del proceso, Formularios). Las 2008 pantallas de las simulaciones coinciden con sus pasos (marcas por captura). Quedan 6 avisos de notacion ("Mis procesos > X" frente a la ruta "mis procesos / x" en pantalla) que no son falsedades.
+- **Pendiente:** subir la maqueta v4 a PROYECTOS si el usuario lo aprueba.
+
 ## 2026-12-19 (22) - Precios de Transferencia: simulaciones alineadas a la division de roles
 
 - **Agentes:** Claude Code (Opus 5.5), sesion de Precios de Transferencia.

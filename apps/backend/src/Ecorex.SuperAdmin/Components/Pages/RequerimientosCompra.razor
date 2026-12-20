@@ -817,7 +817,6 @@ else
 
                 @if (_planTab == "plan")
                 {
-                <CompromisosPagoChart ReqIdsActuales="@_planRegs.Select(r => r.Id).ToList()" Actuales="@CompromisosActuales()" />
                 <div style="overflow:auto;border:1px solid var(--line-2,#e5e7eb);border-radius:8px;">
                     <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
                         <thead>
@@ -1016,6 +1015,9 @@ else
                     </table>
                 </div>
                 <button class="btn btn-outline-secondary btn-sm" style="margin-top:10px;" @onclick="AddHijoRow">+ Agregar compra programada</button>
+                <div style="margin-top:14px;">
+                    <CompromisosPagoChart ReqIdsActuales="@_planRegs.Select(r => r.Id).ToList()" Actuales="@CompromisosActuales()" />
+                </div>
                 }
 
                 @if (_planTab == "oc")

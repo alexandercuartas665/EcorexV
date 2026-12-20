@@ -2,6 +2,25 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-20 - ECOREX.desarrollo: v0.16.514, TikTok con la API para negocios (ADR-0255, rama feat/marketing-tiktok-business)
+
+- **Agentes**: sesion de marketing (desarrollo de la rama), ECOREX.desarrollo (integracion).
+- **Hecho**: el usuario ya tenia una app APROBADA en TikTok API for Business (LEAD_MANAGER) con permisos de publicar.
+  ECOREX ahora la acepta: en Super Admin > App de TikTok se marca "Es una app de TikTok API for Business" y el mismo
+  boton "Conectar con TikTok" canjea, renueva, lee el perfil, consulta la cuenta y publica contra
+  business-api.tiktok.com (token en el encabezado Access-Token, business_id = open_id). Video y fotos salen por la
+  URL publica /mk/; los videos van siempre en publico (o como borrador) y las fotos con la privacidad elegida.
+  Boton "Verificar el prefijo /mk/": ECOREX registra el prefijo con la API, sirve el archivo de firma en
+  /mk/{archivo} y pide la verificacion (sin DNS). Errores numericos de negocios en TikTokErrorPolicy. La app de
+  developers.tiktok.com sigue funcionando igual si no se marca el interruptor.
+- **Migracion**: AddTikTokBusinessApi (solo agrega 5 columnas a tik_tok_app_configs).
+- **Integracion**: el ADR paso de 0249 a 0255 (0249 ya era DenWhen). Se rehizo la resolucion del choque en
+  PROGRESO.md (dejaba un encabezado duplicado).
+- **Siguiente**: desplegar con OK del usuario (copia de la base antes de la migracion). Despues, en produccion:
+  agregar el retorno https://app2.bitcode.com.co/marketing/tiktok/callback a la app LEAD_MANAGER (sin borrar los que
+  tiene), cargar App ID y Secret (los pega el usuario), verificar el prefijo, conectar la cuenta de empresa y probar
+  con un borrador.
+- **Bloqueos**: ninguno. Sin probar en vivo: formato exacto del archivo de firma y si business/get devuelve username.
 ## 2026-12-18 - ECOREX.desarrollo: v0.16.513, ficha tecnica automatica del KPI (ADR-0254)
 
 - **Pedido** (sesion de reportes): al pasar el cursor por un KPI, ver de donde sale el dato.
@@ -79,24 +98,6 @@
   (T00145/T00146) puestas a mano en 'Cancelled'; pasadas a 'Closed'. Prod no tiene ese estado.
 
 ## 2026-12-17 - ECOREX.desarrollo: v0.16.506, impresion de formularios (PR 14, desplegada 07:21)
-## 2026-12-17 - TikTok con la API para negocios (rama feat/marketing-tiktok-business, ADR-0255, sin desplegar)
-
-- **Agentes**: sesion de marketing.
-- **Hecho**: el usuario ya tenia una app APROBADA en TikTok API for Business (LEAD_MANAGER) con permisos de publicar.
-  ECOREX ahora la acepta: en Super Admin > App de TikTok se marca "Es una app de TikTok API for Business" y el mismo
-  boton "Conectar con TikTok" canjea, renueva, lee el perfil, consulta la cuenta y publica contra
-  business-api.tiktok.com (token en el encabezado Access-Token, business_id = open_id). Video y fotos salen por la
-  URL publica /mk/; los videos van siempre en publico (o como borrador) y las fotos con la privacidad elegida.
-  Boton "Verificar el prefijo /mk/": ECOREX registra el prefijo con la API, sirve el archivo de firma en
-  /mk/{archivo} y pide la verificacion (sin DNS). Errores numericos de negocios en TikTokErrorPolicy. La app de
-  developers.tiktok.com sigue funcionando igual si no se marca el interruptor.
-- **Migracion**: AddTikTokBusinessApi (solo agrega 5 columnas a tik_tok_app_configs).
-- **Siguiente**: integrar y desplegar con OK del usuario. Despues, en produccion: agregar el retorno
-  https://app2.bitcode.com.co/marketing/tiktok/callback a la app LEAD_MANAGER (sin borrar los que tiene), cargar App ID
-  y Secret (los pega el usuario), verificar el prefijo, conectar la cuenta de empresa y probar con un borrador.
-- **Bloqueos**: ninguno. Sin probar en vivo: formato exacto del archivo de firma y si business/get devuelve username.
-
-## 2026-12-17 - ECOREX.desarrollo: v0.16.506, impresion de formularios (rama feat/impresion-formularios, sin desplegar)
 
 - **Pedido**: HANDOFF-IMPRESION-MAGISTRALES (sesion de configuracion de PEDIDO-MAG). Aplica a la impresion basica de todos
   los formularios (/formularios/imprimir/{id}).

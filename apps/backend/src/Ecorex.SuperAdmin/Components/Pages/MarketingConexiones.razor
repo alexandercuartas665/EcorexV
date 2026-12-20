@@ -7,25 +7,62 @@
 @inject IServiceScopeFactory ScopeFactory
 @inject NavigationManager Nav
 
+@* Un solo encabezado y un solo menu "Conectar red" para todas las redes; las tarjetas de Facebook/Instagram y las de
+   TikTok (MarketingConexionesTikTok) van juntas en la misma cuadricula. *@
 <div class="mk-filters" style="justify-content:space-between;">
     <div class="mk-muted" style="max-width:720px;">
-        Conecta la pagina de Facebook de la empresa (y su Instagram profesional, si esta vinculado a la pagina) para
-        publicar desde aqui. Los tokens se guardan cifrados. ECOREX respeta un ritmo humano: tope diario, separacion
-        entre publicaciones y franja horaria, y se pausa sola si Meta bloquea o el token deja de servir.
+        Conecta las redes de la empresa para publicar desde aqui: la pagina de Facebook (con su Instagram profesional, si
+        esta vinculado) y la cuenta de TikTok. Los accesos se guardan cifrados. ECOREX respeta un ritmo humano: tope
+        diario, separacion entre publicaciones y franja horaria, y pausa la cuenta sola si la red bloquea o el acceso
+        deja de servir.
     </div>
     @if (CanEdit)
     {
         <div class="mk-actions">
-            @if (_oauth)
-            {
-                <a class="btn btn-sm btn-primary" href="@Ecorex.SuperAdmin.Endpoints.MarketingEndpoints.MetaConnectPath" data-enhance-nav="false">
-                    <i class="fa-brands fa-facebook"></i> Conectar con Facebook
-                </a>
-            }
-            <button class="btn btn-sm btn-outline-secondary" @onclick="AbrirManual"><i class="fa-solid fa-key"></i> Agregar con token</button>
+            <div class="ab-menu-anchor">
+                <button class="btn btn-sm btn-primary" @onclick="() => _menu = !_menu" aria-expanded="@(_menu ? "true" : "false")">
+                    <i class="fa-solid fa-plug"></i> Conectar red <i class="fa-solid fa-chevron-down" style="font-size:10px;margin-left:2px;"></i>
+                </button>
+                @if (_menu)
+                {
+                    <div class="ab-dd-pop ab-menu-pop mk-net-menu">
+                        @if (_oauth)
+                        {
+                            <a class="ab-dd-opt" href="@Ecorex.SuperAdmin.Endpoints.MarketingEndpoints.MetaConnectPath" data-enhance-nav="false">
+                                <span><i class="fa-brands fa-facebook" style="color:#1877F2;"></i> Facebook e Instagram</span>
+                            </a>
+                        }
+                        <button class="ab-dd-opt" @onclick="() => { _menu = false; AbrirManual(); }">
+                            <span><i class="fa-solid fa-key"></i> Facebook con token</span>
+                        </button>
+                        @if (_ttOauth)
+                        {
+                            <a class="ab-dd-opt" href="@Ecorex.SuperAdmin.Endpoints.MarketingEndpoints.TikTokConnectPath" data-enhance-nav="false">
+                                <span><i class="fa-brands fa-tiktok"></i> TikTok</span>
+                            </a>
+                        }
+                        else
+                        {
+                            <button class="ab-dd-opt" disabled title="La conexion con TikTok aun no esta habilitada en la plataforma.">
+                                <span><i class="fa-brands fa-tiktok"></i> TikTok</span><span class="mk-tag">No habilitado</span>
+                            </button>
+                        }
+                        <button class="ab-dd-opt" disabled title="En desarrollo.">
+                            <span><i class="fa-brands fa-linkedin" style="color:#0A66C2;"></i> LinkedIn</span><span class="mk-tag">Pronto</span>
+                        </button>
+                        <button class="ab-dd-opt" disabled title="En desarrollo.">
+                            <span><i class="fa-brands fa-youtube" style="color:#FF0000;"></i> YouTube</span><span class="mk-tag">Pronto</span>
+                        </button>
+                    </div>
+                }
+            </div>
         </div>
     }
 </div>
+@if (_menu)
+{
+    <div class="mk-net-menu-backdrop" @onclick="() => _menu = false"></div>
+}
 
 @if (!string.IsNullOrWhiteSpace(MetaError) && !_errorVisto)
 {
@@ -35,23 +72,39 @@
     </div>
 }
 
+@if (TikTokConectada && !_ttOkVisto)
+{
+    <div class="alert alert-success py-2 mk-alert d-flex justify-content-between align-items-center">
+        <span>Cuenta de TikTok conectada. Usa Diagnostico para ver que puede publicar.</span>
+        <button class="btn btn-sm btn-link p-0" @onclick="() => _ttOkVisto = true">&times;</button>
+    </div>
+}
+
+@if (!_cargando && !_ttAuditada && (_ttCount > 0 || _ttOauth))
+{
+    <div class="alert alert-warning py-2 mk-alert">
+        La app de TikTok de la plataforma aun no esta auditada por TikTok: por ahora solo publica en privado ("Solo yo")
+        y la cuenta debe estar en modo privado. El envio a borradores si funciona.
+    </div>
+}
+
 @if (_cargando)
 {
     <div class="mk-muted">Cargando conexiones...</div>
 }
-else if (_conexiones.Count == 0)
-{
-    <div class="mk-empty">
-        Aun no hay paginas conectadas.
-        @if (CanEdit)
-        {
-            <span>@(_oauth ? "Usa \"Conectar con Facebook\" o pega un token con \"Agregar con token\"." : "Pega el token de la pagina con \"Agregar con token\".")</span>
-        }
-    </div>
-}
 else
 {
     <div class="mk-meta-grid">
+        @if (_conexiones.Count == 0 && _ttCount == 0 && _ttCargadas)
+        {
+            <div class="mk-empty" style="grid-column:1 / -1;">
+                Aun no hay redes conectadas.
+                @if (CanEdit)
+                {
+                    <span>Usa "Conectar red" y elige la red.</span>
+                }
+            </div>
+        }
         @foreach (var c in _conexiones)
         {
             <div class="mk-meta-card @(c.Pausada ? "paused" : null)">
@@ -138,6 +191,8 @@ else
                 }
             </div>
         }
+        <MarketingConexionesTikTok TenantId="TenantId" UserId="UserId" CanEdit="CanEdit" Tz="Tz"
+                                   OnMensaje="m => OnMensaje.InvokeAsync(m)" OnCargadas="TikTokCargadas" />
     </div>
 }
 
@@ -270,6 +325,21 @@ else
     [Parameter] public string? MetaError { get; set; }
     /// <summary>Mensaje para la barra de la pagina (texto, es error).</summary>
     [Parameter] public EventCallback<(string Msg, bool Error)> OnMensaje { get; set; }
+    /// <summary>El callback de TikTok volvio con ?tiktok=ok.</summary>
+    [Parameter] public bool TikTokConectada { get; set; }
+
+    private bool _menu;
+    private bool _ttOauth;
+    private bool _ttAuditada = true;
+    private bool _ttOkVisto;
+    private bool _ttCargadas;
+    private int _ttCount;
+
+    private void TikTokCargadas(int n)
+    {
+        _ttCount = n;
+        _ttCargadas = true;
+    }
 
     private sealed class ManualForm
     {
@@ -322,6 +392,18 @@ else
         catch (Exception)
         {
             await Avisar("No se pudieron cargar las conexiones de Meta.", true);
+        }
+        try
+        {
+            using var ambient = Ecorex.SuperAdmin.Auth.AmbientTenantContext.Begin(TenantId, UserId);
+            await using var scope = ScopeFactory.CreateAsyncScope();
+            var tt = scope.ServiceProvider.GetRequiredService<ITikTokConnectionService>();
+            _ttOauth = await tt.OAuthDisponibleAsync();
+            _ttAuditada = await tt.AppAuditadaAsync();
+        }
+        catch (Exception)
+        {
+            _ttOauth = false;
         }
         _cargando = false;
     }

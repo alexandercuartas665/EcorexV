@@ -3,32 +3,79 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Precios de Transferencia - maqueta, simulador y manuales</title>
+<title>Precios de Transferencia - escenarios de la maqueta, simulador y manual</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:"Hanken Grotesk",system-ui,"Segoe UI",sans-serif;background:#f6f7f9;color:#1b1f27;line-height:1.5}
 .sim{background:#fff4d1;color:#6b4e00;font-size:13px;text-align:center;padding:7px 16px}
-main{max-width:980px;margin:0 auto;padding:44px 22px 60px}
+main{max-width:1040px;margin:0 auto;padding:36px 20px 64px}
 h1{font-size:30px;line-height:1.2;margin:0 0 8px}
-.lead{color:#5a6272;margin:0 0 28px;max-width:68ch}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px}
-a.card{display:block;background:#fff;border:1px solid #e2e5eb;border-radius:12px;padding:20px 22px;text-decoration:none;color:inherit}
+h2{font-size:19px;margin:34px 0 4px}
+h3{font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:#5a6272;margin:18px 0 8px}
+.lead,.sub{color:#5a6272;margin:0 0 14px;max-width:72ch}
+.sub{font-size:14px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.grid.docs{grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
+a.card{display:block;background:#fff;border:1px solid #e2e5eb;border-radius:12px;padding:16px 18px;text-decoration:none;color:inherit}
 a.card:hover,a.card:focus-visible{border-color:#5b4bdb;box-shadow:0 4px 16px rgba(27,31,39,.08);outline:none}
-a.card b{display:block;font-size:17px;margin-bottom:4px;color:#4436c0}
-a.card span{font-size:14px;color:#5a6272}
+a.card b{display:block;font-size:16px;margin-bottom:3px;color:#4436c0}
+a.card span{font-size:13.5px;color:#5a6272}
+a.rol{display:flex;gap:12px;align-items:flex-start}
+a.rol .av{flex:none;width:40px;height:40px;border-radius:50%;color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+a.rol b{font-size:15px;color:#1b1f27}
+a.rol small{display:block;color:#4436c0;font-size:12px;font-weight:600;margin-bottom:3px}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#4436c0;background:#ecebfb;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.foot{margin-top:36px;font-size:13px;color:#5a6272;border-top:1px solid #e2e5eb;padding-top:14px}
+.foot a{color:#4436c0}
 </style>
 </head>
 <body>
-<div class="sim"><b>SIMULACI&Oacute;N</b> &middot; m&oacute;dulo en dise&ntilde;o, no construido &middot; datos ficticios</div>
+<div class="sim"><b>SIMULACI&Oacute;N</b> &middot; m&oacute;dulo en dise&ntilde;o, no construido &middot; datos ficticios; DIAN, correos e IA simulados</div>
 <main>
   <h1>Precios de Transferencia</h1>
-  <p class="lead">Maqueta navegable del m&oacute;dulo, con su simulador, el manual de casos de uso y el informe de avance.</p>
-  <div class="grid">
-    <a class="card" href="maqueta/index.html"><b>Maqueta</b><span>El m&oacute;dulo navegable: encargos, tablero, flujos, formularios y portal del cliente. Incluye el simulador en vivo con 108 casos.</span></a>
-    <a class="card" href="manual/simulador.html"><b>Simulador paso a paso</b><span>La temporada completa, 12 historias y los 108 casos con su veredicto. Cada paso muestra d&oacute;nde se act&uacute;a y qu&eacute; pas&oacute;.</span></a>
-    <a class="card" href="manual/index.html"><b>Manual de casos de uso</b><span>48 casos de uso con pantallas, 48 novedades (cuando algo sale mal), glosario y qu&eacute; leer seg&uacute;n el rol.</span></a>
+  <p class="lead">Maqueta navegable del m&oacute;dulo, su simulador y el manual de casos de uso. Elija por d&oacute;nde entrar: como una persona de la firma, como un cliente o directo a un escenario.</p>
+
+  <h2>Documentos</h2>
+  <div class="grid docs">
+    <a class="card" href="manual/index.html"><b>Manual de casos de uso</b><span>72 casos de uso con sus pantallas, novedades (cuando algo sale mal), glosario y qu&eacute; leer seg&uacute;n el rol.</span></a>
+    <a class="card" href="manual/simulador.html"><b>Simulador paso a paso</b><span>La temporada completa, 16 historias y los 174 casos reproducidos sobre las capturas, con su veredicto.</span></a>
     <a class="card" href="INFORME-PRECIOS-TRANSFERENCIA.html"><b>Informe de avance y estimaci&oacute;n</b><span>Estado del proyecto y plan de desarrollo por olas. Las cifras son una propuesta.</span></a>
   </div>
+
+  <h2>Entrar a la maqueta como...</h2>
+  <p class="sub">Cada enlace empieza de cero con los datos de ejemplo y entra directo a lo que ve esa persona. Dentro, el bloque del usuario (abajo a la izquierda) vuelve al inicio de la simulaci&oacute;n para cambiar de vista.</p>
+  <h3>La firma (men&uacute; completo de ECOREX)</h3>
+  <div class="grid">
+    <a class="card rol" href="maqueta/index.html?reset=1&amp;as=u-met&amp;t=params"><span class="av" style="background:#7C3AED">LM</span><div><small>T-MET &middot; Responsable de metodolog&iacute;a</small><b>Laura Metodolog&iacute;a</b><span>Par&aacute;metros del a&ntilde;o: UVT, tarifas, festivos, jurisdicciones no cooperantes y biblioteca.</span></div></a>
+    <a class="card rol" href="maqueta/index.html?reset=1&amp;as=u-ger"><span class="av" style="background:#2563EB">AG</span><div><small>T-GER &middot; Gerente del encargo</small><b>Andr&eacute;s Gerente</b><span>Encargos, tablero y programaci&oacute;n de flujos; pide la aprobaci&oacute;n de la emisi&oacute;n al celular del socio.</span></div></a>
+    <a class="card rol" href="maqueta/index.html?reset=1&amp;as=u-soc"><span class="av" style="background:#1B1B1E">SS</span><div><small>T-SOC &middot; Socia</small><b>Sof&iacute;a Socia</b><span>Aprueba la emisi&oacute;n (C-EMI) y delega su firma en Equipo y suplencias.</span></div></a>
+    <a class="card rol" href="maqueta/index.html?reset=1&amp;as=u-soc2"><span class="av" style="background:#475569">RS</span><div><small>T-SOC &middot; Socio</small><b>Ricardo Socio</b><span>Otro socio: solo aprueba un encargo de Sof&iacute;a si ella le dej&oacute; una suplencia vigente.</span></div></a>
+    <a class="card rol" href="maqueta/index.html?reset=1&amp;as=u-doc"><span class="av" style="background:#16A34A">DD</span><div><small>T-DOC &middot; Documentador / analista</small><b>Diego Documentador</b><span>Matriz de operaciones, an&aacute;lisis econ&oacute;mico, documento, informe maestro, CbC y XML 1125.</span></div></a>
+    <a class="card rol" href="maqueta/index.html?reset=1&amp;as=u-qa"><span class="av" style="background:#C77A06">CC</span><div><small>T-QA &middot; Revisora de calidad</small><b>Carla Calidad</b><span>Revisi&oacute;n de calidad del documento antes de la firma del socio.</span></div></a>
+  </div>
+  <h3>El cliente (men&uacute; reducido: sus encargos, entregables y vencimientos)</h3>
+  <div class="grid">
+    <a class="card rol" href="maqueta/index.html?reset=1&amp;as=c-adm"><span class="av" style="background:#E11D48">MC</span><div><small>C-ADM &middot; EMPRESA DEMO S.A.S.</small><b>Mario Cliente</b><span>Administrador: ve los encargos de su empresa y los del grupo que atiende la firma.</span></div></a>
+    <a class="card rol" href="maqueta/index.html?reset=1&amp;as=c-col"><span class="av" style="background:#0891B2">PC</span><div><small>C-COL &middot; EMPRESA DEMO S.A.S.</small><b>Paula Colaboradora</b><span>Colaboradora: llena formularios y sube soportes, sin aprobar ni ver cartera.</span></div></a>
+    <a class="card rol" href="maqueta/index.html?reset=1&amp;as=c-adm2"><span class="av" style="background:#9333EA">EC</span><div><small>C-ADM &middot; COMERCIAL EJEMPLO S.A.S.</small><b>Elena Comercial</b><span>Administradora de un cliente con un solo encargo en validaci&oacute;n.</span></div></a>
+    <a class="card rol" href="maqueta/index.html?reset=1&amp;as=c-adm3"><span class="av" style="background:#0D9488">TC</span><div><small>C-ADM &middot; TECNOLOG&Iacute;A SIMULADA S.A.S.</small><b>Tatiana Cliente</b><span>Administradora de un cliente cuyo documento espera la firma del socio.</span></div></a>
+  </div>
+
+  <h2>Escenarios directos</h2>
+  <p class="sub">Entran de cero y abren la pantalla del escenario.</p>
+  <div class="grid">
+    <a class="card" href="maqueta/index.html?reset=1"><b>Inicio de la simulaci&oacute;n</b><span>La pantalla propia de la maqueta: todas las vistas, el reloj, el tipo de empresa y el simulador.</span></a>
+    <a class="card" href="maqueta/index.html?reset=1&amp;as=u-ger&amp;modo=propia"><b>Mi empresa &middot; autogesti&oacute;n</b><span>EMPRESA DEMO gestiona sus propias entidades, sin firma de por medio.</span></a>
+    <a class="card" href="maqueta/index.html?reset=1&amp;as=u-ger&amp;t=formularios"><b>Formularios oficiales F1-F6 y MAT</b><span>El cat&aacute;logo de la firma y c&oacute;mo cada formulario llega al cliente.</span></a>
+    <a class="card" href="maqueta/index.html?reset=1&amp;as=u-doc&amp;enc=enc-3&amp;tab=matriz"><b>Matriz, reglas de la nota 13 y chequeo del XML 1125</b><span>INDUSTRIAS MUESTRA: las 37 reglas por operaci&oacute;n y los 15 chequeos del archivo.</span></a>
+    <a class="card" href="maqueta/index.html?reset=1&amp;as=u-doc&amp;enc=enc-8&amp;tab=maestro"><b>Informe maestro y pa&iacute;s por pa&iacute;s</b><span>FARMA DEMOSTRATIVA, matriz colombiana del grupo: IM-1 a IM-5, rol CbC y tabla por jurisdicci&oacute;n.</span></a>
+    <a class="card" href="maqueta/index.html?reset=1&amp;as=u-soc&amp;t=equipo"><b>Equipo y suplencias</b><span>Qui&eacute;n es socio, gerente y documentador de cada encargo, y qui&eacute;n aprueba cuando el socio no est&aacute;.</span></a>
+    <a class="card" href="maqueta/index.html?reset=1&amp;as=u-ger&amp;enc=enc-6"><b>Aprobaci&oacute;n desde el celular</b><span>TECNOLOG&Iacute;A SIMULADA espera la firma: pulse <i>Pedir aprobaci&oacute;n al celular</i>, luego entre como Sof&iacute;a y pegue el enlace.</span></a>
+    <a class="card" href="maqueta/index.html?reset=1&amp;as=u-ger&amp;sim=1"><b>Simulador de casos <span class="tag">174</span></b><span>Casos paso a paso que mueven la interfaz y verifican el resultado; se pueden correr todos.</span></a>
+    <a class="card" href="maqueta/index.html"><b>Seguir donde iba</b><span>Abre la maqueta sin reiniciar: conserva lo que hizo en este navegador.</span></a>
+  </div>
+
+  <p class="foot">Todos los nombres, empresas, NIT y cifras son ficticios. Si la maqueta muestra un aviso de error, el bot&oacute;n <b>Reiniciar la maqueta</b> descarta los datos guardados por una versi&oacute;n anterior; <b>Recargar</b> repite la carga cuando la red dej&oacute; un archivo sin bajar.</p>
 </main>
 </body>
 </html>

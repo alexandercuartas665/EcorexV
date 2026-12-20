@@ -51,10 +51,23 @@
   /* ---------------- localStorage seguro ---------------- */
   M.load = function (k, def) { try { var v = localStorage.getItem('pt.' + k); return v ? JSON.parse(v) : def; } catch (e) { return def; } };
   M.save = function (k, v) { try { localStorage.setItem('pt.' + k, JSON.stringify(v)); } catch (e) { /* sin storage */ } };
-  /* Version de la semilla: si cambia, se descartan los datos guardados de la maqueta */
-  if (M.load('dataV', 0) !== 5) {
+  /* ?reset=1 en la direccion: empezar de cero (lo usan los enlaces de la portada de escenarios) */
+  if (/[?&]reset=1/.test(location.search)) {
     try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('pt.') === 0) { localStorage.removeItem(k); } }); } catch (e) { /* sin storage */ }
-    M.save('dataV', 5);
+    try { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]reset=1/, '').replace(/^&/, '?') + location.hash); } catch (e) { /* sin history */ }
+  }
+  /* Si los datos guardados por otra version no cargan, se descartan UNA vez y se recarga */
+  M.sanar = function (x) {
+    var ya = false; try { ya = sessionStorage.getItem('pt.sanado') === '1'; } catch (e) { /* sin storage */ }
+    if (ya) { throw x; }
+    try { sessionStorage.setItem('pt.sanado', '1'); Object.keys(localStorage).forEach(function (k) { if (k.indexOf('pt.') === 0) { localStorage.removeItem(k); } }); } catch (e) { /* sin storage */ }
+    location.reload();
+    throw x;
+  };
+  /* Version de la semilla: si cambia, se descartan los datos guardados de la maqueta */
+  if (M.load('dataV', 0) !== 6) {
+    try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('pt.') === 0) { localStorage.removeItem(k); } }); } catch (e) { /* sin storage */ }
+    M.save('dataV', 6);
   }
 
   /* ---------------- Toasts ---------------- */

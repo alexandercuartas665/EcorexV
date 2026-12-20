@@ -185,9 +185,11 @@
   E[7].metodoIL = 'TU'; E[7].pliIL = 'MO'; E[7].justMetodo = 'TU con MO: distribuidor de rutina; los 4 criterios revisados.'; E[7].descarte = desc('TU'); E[7].aprobadoPor = 'u-soc';
   return E;
   }
-  M.ENCARGOS = M.load('encargos', null) || seedEncargos();
-  M.ENCARGOS.forEach(M.formAplica); if (M.seedForms) { M.seedForms(); }
-  M.ENCARGOS.forEach(function (e) { if (e.vence && typeof e.vence === 'string') { e.vence = M.parseIso(e.vence); } });
+  try {
+    M.ENCARGOS = M.load('encargos', null) || seedEncargos();
+    M.ENCARGOS.forEach(M.formAplica); if (M.seedForms) { M.seedForms(); }
+    M.ENCARGOS.forEach(function (e) { if (e.vence && typeof e.vence === 'string') { e.vence = M.parseIso(e.vence); } });
+  } catch (x) { M.sanar(x); }
 
   /* Derivados: vencimiento, sujecion, alcance por defecto, estado por obligacion */
   M.derivar = function (e) {
@@ -206,7 +208,7 @@
     e.sem = L.semaforo(e);
     return e;
   };
-  M.ENCARGOS.forEach(M.derivar);
+  try { M.ENCARGOS.forEach(M.derivar); } catch (x) { M.sanar(x); }
   M.enc = function (id) { return M.ENCARGOS.filter(function (e) { return e.id === id; })[0]; };
   /* Empresas que ve el usuario del cliente: la suya y las de su grupo atendidas por la firma */
   M.misEmpresas = function () {

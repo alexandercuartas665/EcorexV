@@ -142,12 +142,28 @@
   ACT.fake = function () { M.toast('Navegaci\u00f3n del shell: en la maqueta solo vive el m\u00f3dulo de Precios de Transferencia'); };
   ACT.noop = function () {};
 
+  /* Entrada directa desde la portada de escenarios (../index.html):
+     ?as=usuario &modo=firma|propia &t=pestana-del-modulo &enc=id&tab=pestana-de-la-ficha &sim=1
+     Sin "as" se muestra el inicio de la simulacion, como siempre. */
+  function entradaDirecta() {
+    var q = {}; location.search.replace(/[?&]([^=&]+)=([^&]*)/g, function (s, k, v) { q[k] = decodeURIComponent(v); return s; });
+    if (!q.as || !M.user(q.as)) { return null; }
+    M.ME = M.user(q.as); M.save('me', q.as);
+    if (q.modo === 'firma' || q.modo === 'propia') { M.MODO = q.modo; M.save('modo', q.modo); }
+    return q;
+  }
   document.addEventListener('DOMContentLoaded', function () {
     if (M.load('dark', false)) { document.documentElement.classList.add('dark'); }
     var td = M.load('today', null); if (td) { M.TODAY = M.parseIso(td); M.ENCARGOS.forEach(function (e) { e.sem = M.L.semaforo(e); }); }
+    var q = entradaDirecta();
     shell();
     var m = location.hash.match(/caso=([A-Z]+-?[A-Z]?\d+)/);
-    showTab(M.ME.cara === 'cliente' ? 'portal' : 'encargos');
-    if (m && M.runCaso) { showTab('sim'); M.runCaso(m[1]); } else { M.homeShow(); }
+    showTab(M.ME.cara === 'cliente' ? 'portal' : (q && q.t && TITLES[q.t] && q.t !== 'portal' ? q.t : 'encargos'));
+    if (m && M.runCaso) { showTab('sim'); M.runCaso(m[1]); }
+    else if (q) {
+      if (q.sim) { showTab('sim'); } else if (q.enc && M.enc(q.enc)) { M.openEnc(q.enc, q.tab || 'resumen'); }
+      M.toast('Ahora es ' + M.ME.nombre + ' (' + M.ME.rolTxt + ')');
+    } else { M.homeShow(); }
+    try { sessionStorage.removeItem('pt.sanado'); sessionStorage.removeItem('pt.recarga'); } catch (x) { /* sin storage */ }
   });
 })();

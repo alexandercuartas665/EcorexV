@@ -2,6 +2,20 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-20 (29) - Precios de Transferencia: portada de escenarios y carga blindada de la maqueta
+
+**Agentes:** Claude Fable 5.1 (sesion precios-transferencias-docs). Solo docs/precios-transferencias.
+
+**Hecho**
+- Reporte del usuario: al abrir la maqueta desde el manual aparecio "Uncaught TypeError: M.enc is not a function". Reproducido por el tunel: Cloudflare devolvia 502 en varios de los 20 scripts porque el servidor local (python http.server) tenia la cola de conexiones por defecto (5); sin data.js, maestro.js cae en M.enc. Servidor local con request_queue_size 256 y HTTP/1.1: 60 peticiones paralelas por el tunel, 0 fallos.
+- La maqueta ya no se queda a medias: si un script no baja (onerror) se recarga sola hasta 3 veces (sessionStorage pt.recarga) y solo despues avisa con el boton Recargar.
+- Carga blindada (maqueta/index.html, core.js, data.js): el aviso muestra el PRIMER error con archivo y linea (los demas solo se cuentan); cada script avisa si no cargo (onerror) y el boton pasa a "Recargar" sin borrar datos; si los encargos guardados no cargan se descartan UNA vez y se recarga (M.sanar, con freno en sessionStorage); dataV 5 -> 6 descarta lo guardado por versiones anteriores a las olas C/D.
+- Entrada directa (app.js): `?as=usuario&modo=firma|propia&t=pestana&enc=id&tab=pestana-ficha&sim=1`; `?reset=1` (core.js) empieza de cero y se quita de la direccion. Sin `as` se ve el inicio de la simulacion como siempre.
+- Portada de escenarios (docs/precios-transferencias/index.html, raiz del sitio): documentos (manual, simulador, informe), entrar como cada una de las 10 personas (6 de la firma, 4 del cliente) y 9 escenarios directos (inicio, autogestion, formularios, matriz+nota 13+XML, maestro y CbC, equipo y suplencias, celular, simulador, seguir donde iba). El boton del manual "Abrir la maqueta" lleva a esta portada.
+- Verificado en el navegador: los 9 enlaces entran donde dicen sin errores; datos corruptos en localStorage se sanan solos; el aviso muestra "TypeError ... (data.js:212) (+1 mas)"; portada legible a 375 px.
+
+**Siguiente:** nada pendiente de esta entrega. La maqueta en PROYECTOS (prod) sigue en v3: se sube solo con OK del usuario.
+
 ## 2026-12-20 (28) - Precios de Transferencia: ola D, entregables y operacion
 
 - **Agentes:** Claude Code (Opus 5.5), sesion de Precios de Transferencia.

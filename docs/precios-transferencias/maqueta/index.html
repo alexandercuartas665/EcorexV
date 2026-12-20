@@ -146,26 +146,54 @@
 <div class="sim-cursor" id="simcursor"></div>
 <div class="sim-dock" id="simdock" style="display:none"></div>
 
-<script>window.addEventListener("error",function(ev){try{var b=document.getElementById("pt-err");if(!b){b=document.createElement("div");b.id="pt-err";b.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#FFF1F2;color:#9F1239;border:1px solid #FDA4AF;border-radius:12px;padding:10px 12px;font:13px/1.4 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.15)";document.body.appendChild(b);}b.innerHTML="<b>La maqueta encontr\u00f3 un error.</b> "+String(ev.message||"").replace(/</g,"&lt;")+" <button id=\"pt-err-reset\" style=\"margin-left:6px;padding:4px 10px;border-radius:8px;border:1px solid #9F1239;background:#fff;color:#9F1239;font:inherit;cursor:pointer\">Reiniciar la maqueta</button>";document.getElementById("pt-err-reset").onclick=function(){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf("pt.")===0){localStorage.removeItem(k);}});}catch(x){}location.reload();};}catch(x){}});</script>
-<script src="js/icons.js?v=20261222a"></script>
-<script src="js/core.js?v=20261222a"></script>
-<script src="js/legal.js?v=20261222a"></script>
-<script src="js/data.js?v=20261222a"></script>
-<script src="js/grid.js?v=20261222a"></script>
-<script src="js/grids.js?v=20261222a"></script>
-<script src="js/ficha.js?v=20261222a"></script>
-<script src="js/forms.js?v=20261222a"></script>
-<script src="js/wizard.js?v=20261222a"></script>
-<script src="js/prog.js?v=20261222a"></script>
-<script src="js/sistema.js?v=20261222a"></script>
-<script src="js/vida.js?v=20261222a"></script>
-<script src="js/doc.js?v=20261222a"></script>
-<script src="js/novedades.js?v=20261222a"></script>
-<script src="js/reglas.js?v=20261222a"></script>
-<script src="js/maestro.js?v=20261222a"></script>
-  <script src="js/operacion.js?v=20261222a"></script>
-<script src="js/sim.js?v=20261222a"></script>
-<script src="js/cliente.js?v=20261222a"></script>
-<script src="js/app.js?v=20261222a"></script>
+<script>
+(function () {
+  var N = 0, first = null; window.__ptMiss = [];
+  /* Un script que no bajo (red, tunel) deja la maqueta a medias: se recarga sola hasta 3 veces y solo despues avisa */
+  window.__ptFalla = function (name) {
+    window.__ptMiss.push(name);
+    var n = 0; try { n = +sessionStorage.getItem("pt.recarga") || 0; } catch (e) { /* sin storage */ }
+    if (n < 3) { try { sessionStorage.setItem("pt.recarga", String(n + 1)); } catch (e) { /* sin storage */ } location.reload(); }
+  };
+  function esc(t) { return String(t).replace(/</g, "&lt;"); }
+  function banner(msg, btn, limpiar) {
+    try {
+      var b = document.getElementById("pt-err");
+      if (!b) { b = document.createElement("div"); b.id = "pt-err"; b.style.cssText = "position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#FFF1F2;color:#9F1239;border:1px solid #FDA4AF;border-radius:12px;padding:10px 12px;font:13px/1.4 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.15)"; (document.body || document.documentElement).appendChild(b); }
+      b.innerHTML = "<b>La maqueta encontr\u00f3 un error.</b> " + msg + " <button id=\"pt-err-reset\" style=\"margin-left:6px;padding:4px 10px;border-radius:8px;border:1px solid #9F1239;background:#fff;color:#9F1239;font:inherit;cursor:pointer\">" + btn + "</button>";
+      document.getElementById("pt-err-reset").onclick = function () { if (limpiar) { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf("pt.") === 0) { localStorage.removeItem(k); } }); } catch (e) { /* sin storage */ } } location.reload(); };
+    } catch (e) { /* sin DOM */ }
+  }
+  function faltan() { return window.__ptMiss.length ? " No se carg\u00f3 " + window.__ptMiss.join(", ") + " (suele ser la red): recargue la p\u00e1gina." : ""; }
+  /* El primer error es el que explica; los demas solo se cuentan */
+  window.addEventListener("error", function (ev) {
+    N++;
+    if (!first) { first = String(ev.message || "") + (ev.filename ? " (" + ev.filename.split("/").pop().split("?")[0] + ":" + ev.lineno + ")" : ""); }
+    banner(esc(first) + (N > 1 ? " (+" + (N - 1) + " m\u00e1s)" : "") + esc(faltan()), window.__ptMiss.length ? "Recargar" : "Reiniciar la maqueta", !window.__ptMiss.length);
+  });
+  /* Al arrancar solo avisa si falta algo esencial; un modulo menor que no cargo se explica cuando falle */
+  document.addEventListener("DOMContentLoaded", function () { if (window.__ptMiss.length && !N && !(window.M && M.showTab && M.enc && M.openEnc)) { banner(esc(faltan()), "Recargar", false); } });
+})();
+</script>
+<script src="js/icons.js?v=20261222b" onerror="window.__ptFalla('icons.js')"></script>
+<script src="js/core.js?v=20261222b" onerror="window.__ptFalla('core.js')"></script>
+<script src="js/legal.js?v=20261222b" onerror="window.__ptFalla('legal.js')"></script>
+<script src="js/data.js?v=20261222b" onerror="window.__ptFalla('data.js')"></script>
+<script src="js/grid.js?v=20261222b" onerror="window.__ptFalla('grid.js')"></script>
+<script src="js/grids.js?v=20261222b" onerror="window.__ptFalla('grids.js')"></script>
+<script src="js/ficha.js?v=20261222b" onerror="window.__ptFalla('ficha.js')"></script>
+<script src="js/forms.js?v=20261222b" onerror="window.__ptFalla('forms.js')"></script>
+<script src="js/wizard.js?v=20261222b" onerror="window.__ptFalla('wizard.js')"></script>
+<script src="js/prog.js?v=20261222b" onerror="window.__ptFalla('prog.js')"></script>
+<script src="js/sistema.js?v=20261222b" onerror="window.__ptFalla('sistema.js')"></script>
+<script src="js/vida.js?v=20261222b" onerror="window.__ptFalla('vida.js')"></script>
+<script src="js/doc.js?v=20261222b" onerror="window.__ptFalla('doc.js')"></script>
+<script src="js/novedades.js?v=20261222b" onerror="window.__ptFalla('novedades.js')"></script>
+<script src="js/reglas.js?v=20261222b" onerror="window.__ptFalla('reglas.js')"></script>
+<script src="js/maestro.js?v=20261222b" onerror="window.__ptFalla('maestro.js')"></script>
+<script src="js/operacion.js?v=20261222b" onerror="window.__ptFalla('operacion.js')"></script>
+<script src="js/sim.js?v=20261222b" onerror="window.__ptFalla('sim.js')"></script>
+<script src="js/cliente.js?v=20261222b" onerror="window.__ptFalla('cliente.js')"></script>
+<script src="js/app.js?v=20261222b" onerror="window.__ptFalla('app.js')"></script>
 </body>
 </html>

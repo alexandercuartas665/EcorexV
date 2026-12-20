@@ -847,7 +847,7 @@ else
                 }
             </select>
             <button class="btn btn-sm btn-outline-secondary" disabled="@_actualizando" @onclick="ActualizarPublicacionesAsync"><i class="fa-solid fa-rotate @(_actualizando ? "fa-spin" : null)"></i> @(_actualizando ? "Actualizando..." : "Actualizar")</button>
-            <span class="mk-muted">La cola revisa cada minuto lo que toca publicar. Horas en la zona de la empresa. Las vistas de Facebook e Instagram las entrega Meta y pueden tardar hasta 48 horas.</span>
+            <span class="mk-muted">La cola revisa cada minuto lo que toca publicar. Horas en la zona de la empresa. Las vistas de Facebook, Instagram y TikTok las entrega cada red y pueden tardar hasta 48 horas.</span>
         </div>
         @if (lista.Count == 0)
         {
@@ -916,7 +916,7 @@ else
         }
         catch (Exception)
         {
-            Mostrar("No se pudieron traer las cifras de Meta. Intenta de nuevo.", true);
+            Mostrar("No se pudieron traer las cifras de las redes. Intenta de nuevo.", true);
         }
         finally
         {
@@ -927,7 +927,7 @@ else
 
     private static string Cifra(long? n) => n?.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("es-CO")) ?? "-";
 
-    /// <summary>Cifras de Facebook/Instagram: totales que entrega Meta (no dice quien vio).</summary>
+    /// <summary>Cifras de Facebook/Instagram/TikTok: totales que entrega la red (no dice quien vio).</summary>
     private RenderFragment CifrasPub(MarketingPublicationDto p) => __builder =>
     {
         var c = p.Cifras;
@@ -938,6 +938,7 @@ else
         }
         var ayuda = $"Vistas {Cifra(c.Vistas)}. Personas alcanzadas {Cifra(c.Alcance)}. Me gusta {Cifra(c.MeGusta)}. Comentarios {Cifra(c.Comentarios)}. Compartidos {Cifra(c.Compartidos)}."
             + (p.Channel == MarketingChannel.Instagram ? $" Guardados {Cifra(c.Guardados)}." : null)
+            + (p.Channel == MarketingChannel.TikTok ? $" Favoritos {Cifra(c.Guardados)}." : null)
             + (c.ActualizadoAtUtc is DateTimeOffset at ? $" Actualizado {Local(at):dd/MM HH:mm}." : null);
         <div style="white-space:nowrap;" title="@ayuda">
             <span><i class="fa-regular fa-eye"></i> @Cifra(c.Vistas)</span>
@@ -957,7 +958,7 @@ else
     // Vistas de un estado de WhatsApp (ADR-0219): llegan por el webhook de evo2 parcheado.
     private RenderFragment VistasPub(MarketingPublicationDto p) => __builder =>
     {
-        if (MarketingRules.EsMeta(p.Channel) && p.Status == MarketingPublicationStatus.Publicada)
+        if ((MarketingRules.EsMeta(p.Channel) || MarketingRules.EsTikTok(p.Channel)) && p.Status == MarketingPublicationStatus.Publicada)
         {
             <text>@CifrasPub(p)</text>
             return;

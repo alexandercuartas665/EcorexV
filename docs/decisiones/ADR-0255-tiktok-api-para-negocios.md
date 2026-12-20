@@ -66,3 +66,21 @@ Hechos verificados en la documentacion de TikTok API for Business v1.3 (2026-12-
   ese aviso.
 - Pendiente verificar en vivo con la cuenta real: el formato exacto del archivo de firma y que `business/get`
   devuelva `username` (si no, el enlace a la publicacion no se arma y la publicacion igual sale).
+
+## Adenda 2026-12-20: cifras de lo publicado (vistas, me gusta, comentarios)
+
+Verificado en vivo: app configurada, prefijo `/mk/` verificado y cuenta conectada en BITCODE. Faltaban las cifras:
+la cola publicaba pero ECOREX no mostraba las vistas.
+
+- El boton pide tambien el permiso `video.list` (la app LEAD_MANAGER ya lo tiene activo en "TikTok accounts").
+  Las cuentas conectadas antes deben **reconectarse** para darlo; el Diagnostico avisa si falta.
+- `MarketingInsightsService` (el mismo worker y boton "Actualizar" de Meta) consulta tambien TikTok:
+  `GET /business/video/list/` con `fields` (item_id, create_time, video_views, likes, comments, shares, favorites,
+  reach) y `filters.video_ids`. Developers: `POST /v2/video/query/` (solo si la cuenta tiene `video.list`).
+- TikTok no siempre da el id de la publicacion al publicar (solo el id de envio). Se pide a `publish/status` y, en
+  negocios, si aun no esta, se busca entre las ultimas 20 publicaciones de la cuenta la que salio con menos de 30
+  minutos de diferencia (sin repetir ids de otras publicaciones). Lo hallado se guarda en `ExternalIds` y en el
+  enlace.
+- TikTok entrega estas cifras con **24 a 48 horas de retraso** (TikTok Studio las muestra antes) y solo de
+  publicaciones publicas; la tabla lo explica debajo de la cifra.
+- Sin migracion: se reusa `marketing_publication_stats` (Favoritos de TikTok van en la columna de guardados).

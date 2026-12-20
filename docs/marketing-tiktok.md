@@ -8,16 +8,21 @@
 1. En https://business-api.tiktok.com/portal/apps abre la app (aprobada) -> **Basic Information**:
    - **TikTok account holder redirect URLs**: agrega `https://app2.bitcode.com.co/marketing/tiktok/callback`
      (no borres las que ya tenga: otros sistemas las usan).
-   - Permisos de cuenta (TikTok accounts): `user.info.basic`, `user.info.username`, `video.publish`, `video.upload`.
+   - Permisos de cuenta (TikTok accounts): `user.info.basic`, `user.info.username`, `video.publish`, `video.upload` y
+     `video.list` (este ultimo para ver las vistas, me gusta y comentarios en la pestana Publicaciones).
 2. Super Admin -> **App de TikTok**: marca "Es una app de TikTok API for Business", pega **App ID** y **Secret** (el
    secreto lo pega la persona, queda cifrado), marca "Mostrar el boton" y guarda.
 3. En la misma pantalla, desde el dominio de produccion: **Verificar el prefijo /mk/**. ECOREX registra el prefijo,
    publica el archivo de firma en `/mk/` y pide la verificacion (sin DNS). Sin esto TikTok no descarga videos ni fotos.
-4. Cada empresa: Conexiones -> **Conectar con TikTok** con una **cuenta de empresa** de TikTok (no tiene que ser la
-   duena de la app) -> Diagnostico.
+4. Cada empresa: Conexiones -> **Conectar red -> TikTok** con una **cuenta de empresa** de TikTok (no tiene que ser
+   la duena de la app) -> Diagnostico. Si la cuenta se conecto antes del 2026-12-20, reconectala para dar el permiso
+   `video.list` (el Diagnostico lo avisa en "Cifras").
 5. Diferencias con la opcion B: los **videos salen siempre en publico** (o como borrador); las fotos respetan la
    privacidad; no hay auditoria; tope de 15 videos por dia por cuenta; el acceso se renueva solo cada 24 h y la
    autorizacion dura 1 ano.
+6. **Cifras**: las vistas, me gusta, comentarios, compartidos y favoritos los trae el worker de marketing (y el boton
+   "Actualizar" de Publicaciones). TikTok las entrega con **24 a 48 horas de retraso** y solo de publicaciones
+   publicas: TikTok Studio las muestra antes.
 
 ## 1. Opcion B: crear la app de TikTok for Developers (una vez, BITCODE)
 

@@ -330,6 +330,97 @@ public abstract class MarketingTikTokTestsBase
         }
     }
 
+    [Fact]
+    public async Task Cifras_Negocios_CompletaElIdDeLaPublicacion_Y_GuardaLasVistas()
+    {
+        var t = await SeedTenantAsync("TikTok Cifras");
+        var ana = await SeedUserAsync(t, "ana", TenantRole.Admin);
+        var connId = await SeedConexionAsync(t, scopes: "user.info.basic,video.publish,video.upload,video.list");
+        var api = new FakeApi();
+        Guid pubId;
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var postId = await PiezaAsync(Svc(ctx, t, ana, Ahora), "Video agente", "Mira como un agente ordena tu WhatsApp");
+            var pub = new MarketingPublication
+            {
+                TenantId = t,
+                PostId = postId,
+                Channel = MarketingChannel.TikTok,
+                TikTokConnectionId = connId,
+                ScheduledAtUtc = Ahora.AddHours(-3),
+                PublicadaAtUtc = Ahora.AddHours(-3),
+                Status = MarketingPublicationStatus.Publicada,
+                // TikTok solo dio el id de envio al publicar.
+                ExternalIds = "v_pub_url~v2-1.abc"
+            };
+            ctx.MarketingPublications.Add(pub);
+            await ctx.SaveChangesAsync();
+            pubId = pub.Id;
+        }
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var insights = new MarketingInsightsService(ctx, new TestTenantContext(t), null!, null!, new FixedClock(Ahora),
+                Svc(ctx, t, ana, api, negocios: true), api);
+            Assert.Equal(1, await insights.RefreshNowAsync());
+            var estado = Assert.Single(api.Calls, c => c.Url.StartsWith(TikTokApi.BizHost + "/business/publish/status/", StringComparison.Ordinal));
+            Assert.Contains("publish_id=v_pub_url", estado.Url);
+            var lista = Assert.Single(api.Calls, c => c.Url.StartsWith(TikTokApi.BizHost + "/business/video/list/", StringComparison.Ordinal));
+            Assert.Contains("7584120000000000001", Uri.UnescapeDataString(lista.Url));
+            Assert.Equal("act-viejo", lista.Headers!["Access-Token"]);
+        }
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var pub = await ctx.MarketingPublications.SingleAsync(x => x.Id == pubId);
+            Assert.Equal("v_pub_url~v2-1.abc,7584120000000000001", pub.ExternalIds);
+            Assert.Equal("https://www.tiktok.com/@possodigital/video/7584120000000000001", pub.Permalink);
+            var s = await ctx.MarketingPublicationStats.SingleAsync(x => x.PublicationId == pubId);
+            Assert.Equal(12, s.Vistas);
+            Assert.Equal(9, s.Alcance);
+            Assert.Equal(3, s.MeGusta);
+            Assert.Equal(1, s.Comentarios);
+            Assert.Equal(2, s.Guardados);
+            Assert.Null(s.Error);
+        }
+    }
+
+    [Fact]
+    public async Task Cifras_SinPermisoVideoList_ExplicaQueHayQueReconectar()
+    {
+        var t = await SeedTenantAsync("TikTok Sin Cifras");
+        var ana = await SeedUserAsync(t, "ana", TenantRole.Admin);
+        var connId = await SeedConexionAsync(t);
+        var api = new FakeApi();
+        Guid pubId;
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var postId = await PiezaAsync(Svc(ctx, t, ana, Ahora), "Video", "Texto");
+            var pub = new MarketingPublication
+            {
+                TenantId = t,
+                PostId = postId,
+                Channel = MarketingChannel.TikTok,
+                TikTokConnectionId = connId,
+                ScheduledAtUtc = Ahora.AddHours(-1),
+                PublicadaAtUtc = Ahora.AddHours(-1),
+                Status = MarketingPublicationStatus.Publicada,
+                ExternalIds = "v_pub_url~v2-1.abc,7584120000000000001"
+            };
+            ctx.MarketingPublications.Add(pub);
+            await ctx.SaveChangesAsync();
+            pubId = pub.Id;
+        }
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var insights = new MarketingInsightsService(ctx, new TestTenantContext(t), null!, null!, new FixedClock(Ahora),
+                Svc(ctx, t, ana, api, negocios: true), api);
+            Assert.Equal(1, await insights.RefreshNowAsync());
+            Assert.DoesNotContain(api.Calls, c => c.Url.Contains("/business/video/list/", StringComparison.Ordinal));
+            var s = await ctx.MarketingPublicationStats.SingleAsync(x => x.PublicationId == pubId);
+            Assert.Null(s.Vistas);
+            Assert.Contains("video.list", s.Error);
+        }
+    }
+
     // ---- Helpers ----
 
     private sealed record Usuario(Guid PlatformUserId, Guid TenantUserId);
@@ -374,7 +465,7 @@ public abstract class MarketingTikTokTestsBase
         return new Usuario(p.Id, tu.Id);
     }
 
-    private async Task<Guid> SeedConexionAsync(Guid tenantId, TimeSpan? venceEn = null)
+    private async Task<Guid> SeedConexionAsync(Guid tenantId, TimeSpan? venceEn = null, string? scopes = null)
     {
         await using var ctx = _fixture.CreateContext(tenantId);
         var p = new ReversibleProtector();
@@ -388,7 +479,7 @@ public abstract class MarketingTikTokTestsBase
             AccessExpiresAtUtc = Ahora + (venceEn ?? TimeSpan.FromHours(1)),
             RefreshTokenEncrypted = p.Protect("ref-viejo"),
             RefreshExpiresAtUtc = Ahora.AddDays(100),
-            Scopes = "user.info.basic,video.publish,video.upload"
+            Scopes = scopes ?? "user.info.basic,video.publish,video.upload"
         };
         ctx.MarketingTikTokConnections.Add(c);
         await ctx.SaveChangesAsync();
@@ -438,6 +529,16 @@ public abstract class MarketingTikTokTestsBase
             {
                 return Task.FromResult(new TikTokResult(true, 200,
                     "{\"code\":0,\"message\":\"OK\",\"data\":{\"url_property_info\":{\"file_name\":\"tiktokFirma123.txt\",\"signature\":\"tiktok-developers-site-verification=abc\",\"property_status\":1,\"property_type\":2,\"url\":\"https://app.test/mk/\"}}}"));
+            }
+            if (request.Url.StartsWith(TikTokApi.BizHost + "/business/publish/status/", StringComparison.Ordinal))
+            {
+                return Task.FromResult(new TikTokResult(true, 200,
+                    "{\"code\":0,\"message\":\"OK\",\"data\":{\"status\":\"PUBLISH_COMPLETE\",\"post_ids\":[\"7584120000000000001\"]}}"));
+            }
+            if (request.Url.StartsWith(TikTokApi.BizHost + "/business/video/list/", StringComparison.Ordinal))
+            {
+                return Task.FromResult(new TikTokResult(true, 200,
+                    "{\"code\":0,\"message\":\"OK\",\"data\":{\"videos\":[{\"item_id\":\"7584120000000000001\",\"create_time\":1765195200,\"video_views\":12,\"likes\":3,\"comments\":1,\"shares\":0,\"favorites\":2,\"reach\":9}],\"has_more\":false}}"));
             }
             if (request.Url == TikTokApi.UserInfoUrl)
             {

@@ -6,8 +6,9 @@ using Microsoft.EntityFrameworkCore;
 namespace Ecorex.Application.Marketing;
 
 /// <summary>
-/// Cifras de lo publicado en Facebook e Instagram (ADR-0227): vistas, alcance, me gusta, comentarios, compartidos y
-/// guardados. Meta solo da totales, nunca quien vio. Las refresca el worker de marketing y el boton "Actualizar".
+/// Cifras de lo publicado en Facebook e Instagram (ADR-0227) y en TikTok (ADR-0255): vistas, alcance, me gusta,
+/// comentarios, compartidos y guardados. Las redes solo dan totales, nunca quien vio. Las refresca el worker de
+/// marketing y el boton "Actualizar".
 /// </summary>
 public interface IMarketingInsightsService
 {
@@ -45,15 +46,19 @@ public sealed class MarketingInsightsService : IMarketingInsightsService
     private readonly IMetaConnectionService _conexiones;
     private readonly IMetaGraphClient _graph;
     private readonly TimeProvider _clock;
+    private readonly ITikTokConnectionService? _tiktok;
+    private readonly ITikTokApiClient? _tiktokApi;
 
     public MarketingInsightsService(IApplicationDbContext db, ITenantContext tenant, IMetaConnectionService conexiones,
-        IMetaGraphClient graph, TimeProvider clock)
+        IMetaGraphClient graph, TimeProvider clock, ITikTokConnectionService? tiktok = null, ITikTokApiClient? tiktokApi = null)
     {
         _db = db;
         _tenant = tenant;
         _conexiones = conexiones;
         _graph = graph;
         _clock = clock;
+        _tiktok = tiktok;
+        _tiktokApi = tiktokApi;
     }
 
     public async Task<IReadOnlyList<Guid>> FindTenantsWithDueAsync(DateTimeOffset nowUtc, CancellationToken ct = default)
@@ -80,18 +85,19 @@ public sealed class MarketingInsightsService : IMarketingInsightsService
     }
 
     /// <summary>
-    /// Publicadas en Facebook/Instagram dentro de la ventana. Las historias de Instagram solo dan cifras 24 horas y las
-    /// de Facebook no se consultan.
+    /// Publicadas en Facebook/Instagram/TikTok dentro de la ventana. Las historias de Instagram solo dan cifras 24 horas
+    /// y las de Facebook no se consultan.
     /// </summary>
     private static IQueryable<MarketingPublication> Consultables(IQueryable<MarketingPublication> q, DateTimeOffset ahora)
     {
         var desde = ahora - Ventana;
         var dia = ahora.AddHours(-24);
-        return q.Where(x => x.Status == MarketingPublicationStatus.Publicada && x.MetaConnectionId != null
-            && x.ExternalIds != null && x.PublicadaAtUtc >= desde
-            && (x.Channel == MarketingChannel.Facebook || x.Channel == MarketingChannel.Instagram)
-            && (x.Formato == null || x.Formato != MarketingPublicationFormat.Historia
-                || (x.Channel == MarketingChannel.Instagram && x.PublicadaAtUtc >= dia)));
+        return q.Where(x => x.Status == MarketingPublicationStatus.Publicada && x.ExternalIds != null && x.PublicadaAtUtc >= desde
+            && ((x.MetaConnectionId != null
+                    && (x.Channel == MarketingChannel.Facebook || x.Channel == MarketingChannel.Instagram)
+                    && (x.Formato == null || x.Formato != MarketingPublicationFormat.Historia
+                        || (x.Channel == MarketingChannel.Instagram && x.PublicadaAtUtc >= dia)))
+                || (x.Channel == MarketingChannel.TikTok && x.TikTokConnectionId != null)));
     }
 
     /// <summary>Cada cuanto se vuelve a consultar segun la edad: 2 dias cada 30 min, una semana cada 6 h, luego diario.</summary>
@@ -112,11 +118,25 @@ public sealed class MarketingInsightsService : IMarketingInsightsService
     private async Task<int> RefrescarAsync(IReadOnlyList<Guid> ids, CancellationToken ct)
     {
         var canales = new Dictionary<Guid, (MetaCanal? Canal, string? Error)>();
+        var cuentasTt = new Dictionary<Guid, (TikTokCanal? Canal, string? Error)>();
         var n = 0;
         foreach (var id in ids)
         {
             ct.ThrowIfCancellationRequested();
             var pub = await _db.MarketingPublications.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, ct);
+            if (pub?.Channel == MarketingChannel.TikTok)
+            {
+                if (_tiktok is null || _tiktokApi is null || pub.TikTokConnectionId is not Guid ttId || pub.ExternalIds is null) { continue; }
+                if (!cuentasTt.TryGetValue(ttId, out var cuenta))
+                {
+                    cuenta = await _tiktok.ResolverAsync(ttId, ct);
+                    cuentasTt[ttId] = cuenta;
+                }
+                var cifrasTt = cuenta.Canal is null ? new MetaCifras(Error: cuenta.Error) : await TikTokAsync(pub, cuenta.Canal, ct);
+                await GuardarAsync(pub, cifrasTt, ct);
+                n++;
+                continue;
+            }
             if (pub?.MetaConnectionId is not Guid connId || pub.ExternalIds is null) { continue; }
             if (!canales.TryGetValue(connId, out var canal))
             {
@@ -218,6 +238,103 @@ public sealed class MarketingInsightsService : IMarketingInsightsService
             // Facebook omite "shares" cuando nadie la ha compartido.
             Compartidos: basico.Ok ? MetaInsights.Numero(basico, "shares", "count") ?? 0 : null,
             Error: error);
+    }
+
+    // ------------------------------------------------------------------ lectura en TikTok (ADR-0255)
+
+    private async Task<MetaCifras> TikTokAsync(MarketingPublication pub, TikTokCanal canal, CancellationToken ct)
+    {
+        if (!TienePermiso(canal.Conexion.Scopes, TikTokInsights.Permiso))
+        {
+            return new MetaCifras(Error: "TikTok no entrega cifras sin el permiso video.list: vuelve a conectar la cuenta (Conectar red > TikTok) y acepta todos los permisos.");
+        }
+        var ids = TikTokInsights.IdsPublicacion(pub.ExternalIds);
+        string? motivo = null;
+        if (ids.Count == 0) { (ids, motivo) = await CompletarIdsTikTokAsync(pub, canal, ct); }
+        if (ids.Count == 0) { return new MetaCifras(Error: motivo ?? "TikTok aun no entrega el id de la publicacion; se vuelve a consultar solo."); }
+
+        var r = await _tiktokApi!.SendAsync(TikTokInsights.Consulta(canal, ids), ct);
+        if (!r.Ok) { return new MetaCifras(Error: TikTokInsights.Explicar(r)); }
+        var videos = TikTokInsights.Leer(r.Body).ToDictionary(v => v.Id, v => v.Cifras, StringComparer.Ordinal);
+        var total = new MetaCifras();
+        var hallados = 0;
+        foreach (var id in ids)
+        {
+            if (videos.TryGetValue(id, out var c)) { total = total.Mas(c); hallados++; }
+        }
+        if (hallados == 0)
+        {
+            return new MetaCifras(Error: "TikTok no devolvio la publicacion: solo da cifras de publicaciones publicas (las privadas o en borrador no aparecen).");
+        }
+        // TikTok actualiza vistas, me gusta y demas con 24 a 48 horas de retraso (las ve antes en TikTok Studio).
+        if ((total.Vistas ?? 0) == 0 && pub.PublicadaAtUtc is DateTimeOffset p && p > _clock.GetUtcNow().AddHours(-48))
+        {
+            total = total with { Error = "TikTok entrega las cifras con 24 a 48 horas de retraso." };
+        }
+        return total;
+    }
+
+    /// <summary>
+    /// TikTok no siempre da el id de la publicacion al publicar (solo el id de envio). Se pide al estado del envio y,
+    /// con la API para negocios, si aun no llega, se busca entre las ultimas publicaciones de la cuenta la que salio a
+    /// la misma hora. Lo hallado se guarda en la publicacion (ExternalIds y enlace) para no volver a buscarlo.
+    /// </summary>
+    private async Task<(IReadOnlyList<string> Ids, string? Motivo)> CompletarIdsTikTokAsync(MarketingPublication pub, TikTokCanal canal,
+        CancellationToken ct)
+    {
+        var envio = TikTokInsights.IdEnvio(pub.ExternalIds);
+        var ids = new List<string>();
+        string? motivo = null;
+        if (envio is not null)
+        {
+            var st = await _tiktokApi!.SendAsync(canal.Negocios
+                ? new TikTokRequest("GET", TikTokApi.BizStatusUrl(canal.Conexion.OpenId, envio), Headers: TikTokApi.BizAuth(canal.AccessToken))
+                : new TikTokRequest("POST", TikTokApi.StatusUrl, canal.AccessToken, TikTokApi.Json(new { publish_id = envio })), ct);
+            if (st.Ok)
+            {
+                ids.AddRange(TikTokApi.DataList(st.Body, canal.Negocios ? "post_ids" : "publicaly_available_post_id")
+                    .Where(TikTokInsights.EsIdPublicacion));
+                if (ids.Count == 0 && st.Data("status") == "SEND_TO_USER_INBOX")
+                {
+                    motivo = "Se envio a los borradores de TikTok: las cifras aparecen cuando se publique desde la app.";
+                }
+            }
+        }
+        if (ids.Count == 0 && canal.Negocios && pub.PublicadaAtUtc is DateTimeOffset publicada)
+        {
+            var rec = await _tiktokApi!.SendAsync(TikTokInsights.Recientes(canal), ct);
+            if (rec.Ok)
+            {
+                var recientes = TikTokInsights.Leer(rec.Body);
+                var candidatos = recientes.Select(v => v.Id).ToList();
+                var usados = await _db.MarketingPublications.AsNoTracking()
+                    .Where(x => x.Id != pub.Id && x.Channel == MarketingChannel.TikTok && x.ExternalIds != null
+                        && x.TikTokConnectionId == pub.TikTokConnectionId)
+                    .Select(x => x.ExternalIds!).ToListAsync(ct);
+                var yaUsados = usados.SelectMany(TikTokInsights.IdsPublicacion).Where(candidatos.Contains).ToHashSet(StringComparer.Ordinal);
+                if (TikTokInsights.Emparejar(recientes, publicada, yaUsados) is string hallado) { ids.Add(hallado); }
+            }
+        }
+        if (ids.Count == 0) { return (ids, motivo); }
+
+        var tracked = await _db.MarketingPublications.FirstOrDefaultAsync(x => x.Id == pub.Id, ct);
+        if (tracked is not null)
+        {
+            tracked.ExternalIds = MarketingService.Clip(string.Join(',', new[] { tracked.ExternalIds }.Concat(ids)
+                .Where(x => !string.IsNullOrWhiteSpace(x))), 1000);
+            var esFoto = (tracked.ExternalIds ?? string.Empty).StartsWith("p_", StringComparison.Ordinal);
+            tracked.Permalink ??= MarketingService.Clip(TikTokApi.Permalink(canal.Conexion.Username, ids[0], esFoto), 500);
+            try
+            {
+                await _db.SaveChangesAsync(ct);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                // La cola u otra consulta la cambio a la vez: se usan los ids igual y se guardan en la proxima pasada.
+                _db.MarketingPublications.Entry(tracked).State = EntityState.Detached;
+            }
+        }
+        return (ids, null);
     }
 
     private static bool TienePermiso(string? scopes, string permiso)

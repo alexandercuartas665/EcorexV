@@ -77,8 +77,11 @@ public static class TikTokApi
     public const string BizPropertyAddUrl = BizHost + "/business/property/add/";
     public const string BizPropertyVerifyUrl = BizHost + "/business/property/verify/";
 
-    /// <summary>Permisos de cuenta que pide el boton con una app de negocios (deben estar activos en la app).</summary>
-    public const string ScopesNegocios = "user.info.basic,user.info.username,video.publish,video.upload";
+    /// <summary>
+    /// Permisos de cuenta que pide el boton con una app de negocios (deben estar activos en la app). video.list es para
+    /// leer las cifras de lo publicado (vistas, me gusta, comentarios, compartidos).
+    /// </summary>
+    public const string ScopesNegocios = "user.info.basic,user.info.username,video.publish,video.upload,video.list";
 
     /// <summary>Perfil de la cuenta (nombre, foto y usuario). business_id = open_id del canje.</summary>
     public static string BizProfileUrl(string businessId)

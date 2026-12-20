@@ -190,6 +190,11 @@ public sealed class TikTokConnectionService : ITikTokConnectionService
             faltan.Count == 0 ? "user.info.basic, video.publish, video.upload"
                 : "Faltan: " + string.Join(", ", faltan) + (faltan.SequenceEqual(new[] { "video.upload" }) ? " (sin el no se pueden enviar borradores)" : string.Empty),
             Advertencia: faltan.SequenceEqual(new[] { "video.upload" })));
+        var conCifras = (c.Scopes ?? string.Empty).Split(',').Contains(TikTokInsights.Permiso);
+        checks.Add(new("Cifras", true,
+            conCifras ? "Puede leer vistas, me gusta, comentarios y compartidos (llegan con 24 a 48 horas de retraso)."
+                : "Sin el permiso video.list ECOREX no ve las vistas: vuelve a conectar la cuenta y acepta todos los permisos.",
+            Advertencia: !conCifras));
 
         var info = await CreatorInfoAsync(_api, canal, ct);
         if (info.Error is not null)

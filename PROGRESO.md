@@ -2,6 +2,19 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-20 - Marketing: cifras de TikTok y menu "Conectar red" (ADR-0255 adenda; rama feat/marketing-conexiones-menu)
+
+- **Hecho**: TikTok ya configurado en prod (app LEAD_MANAGER, prefijo /mk/ verificado, cuenta conectada en BITCODE).
+  1) Pestana Conexiones: un solo menu "Conectar red" (Facebook e Instagram, Facebook con token, TikTok; LinkedIn y
+  YouTube como "Pronto") y las tarjetas de todas las redes en la misma cuadricula. 2) Cifras de TikTok: el boton pide
+  tambien `video.list`; `MarketingInsightsService` lee `/business/video/list/` (Developers: `/v2/video/query/`),
+  completa el id de la publicacion con `publish/status` o emparejando por hora entre las ultimas 20, y guarda vistas,
+  alcance, me gusta, comentarios, compartidos y favoritos. Diagnostico con chequeo "Cifras". Sin migracion.
+- **Pruebas**: unitarias (TikTokInsightsTests + marketing) e integracion PG (MarketingTikTokTests, MarketingMetaColaTests).
+- **Siguiente**: integrar y desplegar con OK; reconectar la cuenta de TikTok para dar `video.list`; plan de LinkedIn y
+  YouTube (cada uno con su app y revision).
+- **Nota**: TikTok entrega las cifras con 24 a 48 h de retraso y solo de publicaciones publicas.
+
 ## 2026-12-20 - ECOREX.desarrollo: v0.16.514, TikTok con la API para negocios (ADR-0255, rama feat/marketing-tiktok-business)
 
 - **Agentes**: sesion de marketing (desarrollo de la rama), ECOREX.desarrollo (integracion).

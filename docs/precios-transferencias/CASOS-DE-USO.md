@@ -2,7 +2,7 @@
 
 > SIMULACION: modulo en diseno, no construido. Banco de casos del manual simulado (`manual/index.html`), tomado de la
 > ficha `17 - Hand-off manual simulado Precios de Transferencia` del vault (olas 0 a 7) mas los casos propios de la maqueta.
-> Datos ficticios. Los 115 casos automaticos del simulador de la maqueta estan en `CASOS-SIMULADOR-MAQUETA.md`.
+> Datos ficticios. Los 129 casos automaticos del simulador de la maqueta estan en `CASOS-SIMULADOR-MAQUETA.md`.
 
 ## Actores
 
@@ -47,13 +47,19 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | CU | Caso | Actor | Perfil | Resultado esperado | Ficha | Caso automatico |
 |---|---|---|---|---|---|---|
 | CU-15 | Diligenciar el F1 y enviarlo con declaracion de veracidad | Administrador del cliente (C-ADM) | Cliente | F1 Enviado con quien declaro y cuando; los errores se senalan al escribir y cada cambio se guarda solo. | C01 | C01 |
-| CU-16 | Descargar el F2 como plantilla, diligenciarlo fuera de linea y recargarlo | Colaborador del cliente (C-COL) | Firma, Cliente | resumen de lo leido (vinculados, operaciones, totales y alertas) antes de confirmar; al confirmar queda en el expediente. | C02 | C08 |
+| CU-16 | Descargar la MAT como plantilla de 10 hojas, diligenciarla fuera de linea y recargarla | Colaborador del cliente (C-COL) | Firma, Cliente | resumen de lo leido (vinculados, operaciones, totales y alertas) antes de confirmar; al confirmar queda en el expediente. | C02 | C08 |
 | CU-17 | Cargar estados financieros grandes y un Excel con residuos | Colaborador del cliente (C-COL) | Cliente | evidencia RI-nn con version y huella SHA-256; alerta por hojas de otra empresa y vinculos externos (RN-PT-44). | C03 | C09 |
 | CU-18 | Declarar una brecha (un anexo que no existe) | Administrador del cliente (C-ADM) | Cliente | estado Brecha declarada con motivo; cuenta como respondido y la socia la ve al aprobar C-ARR. | C04 | C06 |
 | CU-19 | Devolver un formulario con observacion por campo | Gerente (T-GER) | Firma, Cliente | la observacion queda en el campo; el cliente responde; la firma la cierra y solo entonces acepta. | C05 | C02, C07 |
-| CU-20 | Tasa con error de escala en el F2 (RN-PT-51) | Administrador del cliente (C-ADM) | Cliente | el campo se marca y no deja enviar; con 6,8 se envia. | - | C03 |
+| CU-20 | Tasa con error de escala en el F4 (RN-PT-51) | Administrador del cliente (C-ADM) | Cliente | el campo se marca y no deja enviar; con 6,8 se envia. | - | C03 |
 | CU-21 | El tablero no deja avanzar sin insumos completos | Gerente (T-GER) | Firma | movimiento rechazado con el motivo (RN-PT-40) y registrado en la bitacora. | C06 | F03, F05 |
-| CU-22 | Aceptar los formularios y aprobar la compuerta C-ARR | Gerente (T-GER) y Socio (T-SOC) | Firma, Cliente | el gerente acepta los cuatro formularios; el socio aprueba C-ARR y el encargo pasa a Analisis. Sin el F4 no hay arranque. | C07 | C04, C10 |
+| CU-22 | Aceptar los formularios y aprobar la compuerta C-ARR | Gerente (T-GER) y Socio (T-SOC) | Firma, Cliente | el gerente acepta todos los formularios que aplican; el socio aprueba C-ARR y el encargo pasa a Analisis. Sin el F2 no hay arranque. | C07 | C04, C10 |
+| CU-49 | Calificar la matriz de riesgos del F2 (40 riesgos en 7 familias) | Administrador del cliente (C-ADM) | Cliente | por cada riesgo que aplica: probabilidad e impacto (1 a 5), inherente = probabilidad x impacto, residual = inherente x factor del control; el resumen cuenta cuantos aplican y la familia con mayor residual. | - | R01, R02, R03 |
+| CU-50 | F3: competencia, mercado y segmentos que suman 100 % (RN-PT-46) | Administrador del cliente (C-ADM) | Cliente | tablas repetibles de competidores y segmentos; si los segmentos no suman 100 % el sistema avisa sin bloquear. | - | M01, M02 |
+| CU-51 | F4: financiamiento en 10 bloques y subcapitalizacion (art. 118-1) | Administrador del cliente (C-ADM) | Cliente | sin prestamos el F4 se envia corto; con prestamos pide prestamista, principal, tasa, plazo, tasas especiales con su indice, garantias, terminos y la relacion deuda / patrimonio; sobre 2 a 1 exige la certificacion del revisor fiscal. | - | N01, N02, N03 |
+| CU-52 | F5 (PROPUESTA) y F6: marcar y reactivar No aplica | Gerente (T-GER) | Firma | al crear el encargo el sistema marca No aplica el F5 (sin servicios ni intangibles) y el F6 (sin grupo multinacional); el gerente o el socio pueden reactivarlos o volver a marcarlos con motivo; C-ARR solo exige los que aplican. | - | P01, P02, Q01 |
+| CU-53 | F6: grupo multinacional y umbral del informe pais por pais | Administrador del cliente (C-ADM) | Cliente | con grupo multinacional pide matriz, pais, organigrama, entidad que presenta el pais por pais e ingresos consolidados; el sistema compara con el umbral de 81.000.000 UVT (RN-PT-15). | - | Q02 |
+| CU-54 | MAT: plantilla de 10 hojas y cuadre con los estados financieros | Administrador del cliente (C-ADM) | Cliente | la plantilla de la matriz tiene 10 hojas (la prioritaria es Reporte Operaciones); al confirmar quedan leidas y la hoja 10 alimenta la validacion V2 y el indicador de la parte analizada. | - | T01, C08 |
 
 ## D. Matriz de operaciones y declaracion informativa (Ola 3)
 
@@ -105,23 +111,25 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | CU-46 | Cartera: semaforos y vencimientos | Socio (T-SOC) | Firma | cartera con encargos por color, barras por etapa, vencimientos de 6 semanas y rojos con su motivo; el encargo en riesgo se encuentra con un clic. | H03 | H02, H09, B03 |
 | CU-47 | Bitacora de mejora continua | Calidad (T-QA) y Metodologia (T-MET) | Configuracion | el mismo tipo de hallazgo en tres encargos genera una alerta y una propuesta de cambio; metodologia la acepta y sube la version de la biblioteca. | H04 | G10 |
 | CU-48 | Programar los flujos y dejarlos correr | Gerente (T-GER) | Firma | cada obligacion dispara su flujo N dias antes del vencimiento y crea la tarjeta en el tablero. | - | F01, F02, F06, F07 |
+| CU-55 | Constructor: codigo estable y destino de cada campo del catalogo | Gerente (T-GER) | Firma | los ocho formularios (F1 a F6, MAT y F-C3) viven en el constructor con codigo FORX-201 a FORX-208; cada campo tiene clave estable formulario.seccion.campo y su destino en el documento. | - | U01, F07 |
 
 ## Simulaciones del manual (temporada completa e historias)
 
 | Id | Tipo | Titulo | Perfil | Pasos |
 |---|---|---|---|---|
-| T1 | temporada | Temporada completa: un encargo nuevo de punta a punta | Configuracion, Firma, Cliente | 116 |
+| T1 | temporada | Temporada completa: un encargo nuevo de punta a punta | Configuracion, Firma, Cliente | 120 |
 | H1 | historia | Nueva temporada: parametros del ano gravable | Configuracion | 9 |
 | H2 | historia | Encargo nuevo: de la biblioteca a la activacion por la socia | Firma | 20 |
 | H3 | historia | Primer dia del cliente en el portal | Cliente | 6 |
 | H4 | historia | Primer ingreso seguro, equipo del cliente y permisos | Cliente | 13 |
-| H5 | historia | Insumos con problemas hasta pasar la compuerta C-ARR | Firma, Cliente | 18 |
-| H6 | historia | Insumos dificiles: plantilla del F2, archivos grandes y brecha | Firma, Cliente | 11 |
+| H5 | historia | Insumos con problemas hasta pasar la compuerta C-ARR | Firma, Cliente | 20 |
+| H6 | historia | Insumos dificiles: plantilla de la MAT, archivos grandes y brecha | Firma, Cliente | 11 |
 | H7 | historia | Matriz de operaciones y paquete del formato 1125 | Firma | 11 |
 | H8 | historia | Analisis economico: rango, ajuste, F-C3 y compuerta C-EXT | Firma | 8 |
 | H9 | historia | Documento del informe local: de la plantilla a Candidato | Firma | 17 |
 | H10 | historia | De la revision de calidad a la emision | Firma | 15 |
 | H11 | historia | Publicar, descargar, cargar acuses y vigilar la cartera | Firma, Cliente | 16 |
 | H12 | historia | Mejora continua: el mismo hallazgo en tres encargos | Configuracion | 5 |
+| H13 | historia | El catalogo oficial de formularios: F2 riesgos, F3, F4, F5, F6 y la MAT | Firma, Cliente | 16 |
 
-Ademas, los 115 casos automaticos de la maqueta tienen su simulacion paso a paso con veredicto (ver `RESULTADOS-CASOS.md`).
+Ademas, los 129 casos automaticos de la maqueta tienen su simulacion paso a paso con veredicto (ver `RESULTADOS-CASOS.md`).

@@ -79,39 +79,49 @@
     if (rech) { r.push({ id: 'cp-x1', nombre: 'Comparable Once S.A.', valor: 31.2, fuente: 'Base comercial simulada', consulta: '2026-05-20', anios: '2025', estado: 'Rechazado', motivo: 'Funciones no comparables (fabricante integrado)' }); }
     return r;
   }
+  /* Catalogo oficial de formularios del cliente (nota 09): F1 funcional, F2 riesgos, F3 competencia,
+     F4 financiamiento, F5 PROPUESTA intangibles y servicios, F6 grupo / maestro, MAT matriz de operaciones */
+  M.FORM_KEYS = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'MAT'];
+  M.ES_SERVICIO = function (t) { return ['04', '05', '33', '34', '36'].indexOf(t) >= 0; };
+  M.ES_INTANGIBLE = function (t) { return ['25', '26', '54', '55'].indexOf(t) >= 0; };
+  M.formsCliente = function (e) { return M.FORM_KEYS.filter(function (k) { return e.forms && e.forms[k] && e.forms[k].estado !== 'No aplica'; }); };
   function formsBase(st) {
-    var s = st || {};
-    return {
-      F1: { estado: s.F1 || 'Pendiente', avance: s.F1 === 'Aceptado' ? 100 : 0, datos: {}, obs: [] },
-      F2: { estado: s.F2 || 'Pendiente', avance: s.F2 === 'Aceptado' ? 100 : 0, datos: {}, obs: [] },
-      F3: { estado: s.F3 || 'Pendiente', avance: s.F3 === 'Aceptado' ? 100 : 0, datos: {}, obs: [] },
-      F4: { estado: s.F4 || 'Pendiente', avance: s.F4 === 'Aceptado' ? 100 : 0, datos: {}, obs: [] }
-    };
+    var s = st === 'all' ? null : (st || {}), out = {};
+    M.FORM_KEYS.forEach(function (k) { var x = s ? (s[k] || 'Pendiente') : 'Aceptado'; out[k] = { estado: x, avance: x === 'Aceptado' ? 100 : 0, datos: {}, obs: [] }; });
+    return out;
   }
+  M.formsBase = formsBase;
+  /* No aplica (estado del Anexo B): F6 sin grupo multinacional; F5 sin operaciones de servicios ni intangibles */
+  M.formAplica = function (e) {
+    var ops = e.operaciones || [], f;
+    f = e.forms.F6; if (f && f.estado === 'Pendiente' && !f.manual && !e.grupoMultinacional) { f.estado = 'No aplica'; f.motivoNa = 'La entidad no pertenece a un grupo multinacional'; }
+    f = e.forms.F5; if (f && f.estado === 'Pendiente' && !f.manual && !ops.some(function (o) { return M.ES_SERVICIO(o.tipo) || M.ES_INTANGIBLE(o.tipo); })) { f.estado = 'No aplica'; f.motivoNa = 'No hay operaciones de servicios ni de intangibles con vinculados en el a\u00f1o'; }
+    return e;
+  };
   function seedEncargos() {
   var E = [
     { id: 'enc-1', clienteId: 'cl-1', ag: 2025, etapa: 'Insumos del cliente', patrimonio: 9000 * MM, ingresos: 4700 * MM, grupoMultinacional: true, matrizColombiana: false, ingresosConsolidados: 900000 * MM,
       matriz: 'Grupo Demo Holdings (Panam\u00e1)',
       vinculados: [V('v-1', 'Grupo Demo Holdings', 'Panam\u00e1', 1, 'PA-778812', 'Ciudad de Panam\u00e1'), V('v-2', 'Demo Trading Ltd.', 'Bahamas', 5, 'BS-55120', 'Nassau'), V('v-3', 'Demo Servicios Corporativos', 'Espa\u00f1a', 5, 'ES-B99887766', 'Madrid'), V('v-4', 'Demo Envases M\u00e9xico', 'M\u00e9xico', 5, '', 'Monterrey')],
       operaciones: [O('30', 'v-2', 2600 * MM, { metodo: 'TU', pli: 'MCG' }), O('33', 'v-3', 380 * MM, { metodo: 'TU', pli: 'MCG' }), O('01', 'v-4', 2450 * MM, { metodo: 'TU', pli: 'MCG' }), O('42', 'v-1', 95 * MM, { principal: 1800 * MM, tasa: 6.8, metodo: 'PC' }), O('55', 'v-1', 120 * MM, { metodo: 'TU', pli: 'MCG' })],
-      eeff: { egresosVinc: 3100 * MM, ingresosNetos: 4700 * MM }, forms: formsBase({ F1: 'En diligenciamiento', F2: 'Enviado' }), comparables: comps(true), pliParte: 3.0, ventasParte: 4700 * MM, costosParte: 4563 * MM,
+      eeff: { egresosVinc: 3100 * MM, ingresosNetos: 4700 * MM }, forms: formsBase({ F1: 'En diligenciamiento', MAT: 'Enviado' }), comparables: comps(true), pliParte: 3.0, ventasParte: 4700 * MM, costosParte: 4563 * MM,
       gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 35, hallazgos: [], avance: 22 },
     { id: 'enc-2', clienteId: 'cl-2', ag: 2025, etapa: 'Validaci\u00f3n (C-ARR)', patrimonio: 3200 * MM, ingresos: 3500 * MM, grupoMultinacional: true, matrizColombiana: false,
       matriz: 'Ejemplo Parts Inc. (Estados Unidos)',
       vinculados: [V('v-5', 'Ejemplo Parts Inc.', 'Estados Unidos', 1, 'US-45-0099', 'Miami'), V('v-6', 'Ejemplo Parts Chile SpA', 'Chile', 5, 'CL-76.111.222-3', 'Santiago')],
       operaciones: [O('31', 'v-5', 2700 * MM, { metodo: 'PR', pli: 'MB' }), O('02', 'v-6', 310 * MM, { metodo: 'TU', pli: 'MO' })],
-      eeff: { egresosVinc: 2700 * MM }, forms: formsBase({ F1: 'Aceptado', F2: 'Aceptado', F3: 'Enviado', F4: 'Pendiente' }), comparables: [], gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 30, hallazgos: [], avance: 40 },
+      eeff: { egresosVinc: 2700 * MM }, forms: formsBase({ F1: 'Pendiente', F2: 'Aceptado', F3: 'Aceptado', F4: 'Aceptado', F6: 'Aceptado', MAT: 'Enviado' }), comparables: [], gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 30, hallazgos: [], avance: 40 },
     { id: 'enc-3', clienteId: 'cl-3', ag: 2025, etapa: 'An\u00e1lisis', patrimonio: 12000 * MM, ingresos: 8800 * MM, grupoMultinacional: true, matrizColombiana: false,
       matriz: 'Muestra Chemicals AG (Suiza)',
       vinculados: [V('v-7', 'Muestra Chemicals AG', 'Suiza', 1, 'CHE-101.202.303', 'Basilea'), V('v-8', 'Muestra Brasil Ltda.', 'Brasil', 5, 'BR-11222333000144', 'S\u00e3o Paulo')],
       operaciones: [O('30', 'v-7', 5400 * MM, { metodo: 'TU', pli: 'MCG' }), O('34', 'v-7', 900 * MM, { metodo: 'TU', pli: 'MCG' }), O('01', 'v-8', 1700 * MM, { metodo: 'TU', pli: 'MO' })],
-      eeff: { egresosVinc: 6300 * MM }, forms: formsBase({ F1: 'Aceptado', F2: 'Aceptado', F3: 'Aceptado', F4: 'Aceptado' }), comparables: comps(false), pliParte: 6.1, ventasParte: 8800 * MM, costosParte: 8294 * MM,
+      eeff: { egresosVinc: 6300 * MM }, forms: formsBase('all'), comparables: comps(false), pliParte: 6.1, ventasParte: 8800 * MM, costosParte: 8294 * MM,
       gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 28, hallazgos: [{ id: 'h-1', sev: 'B', tipo: 'RANGO', txt: 'Tabla de rango sin r\u00f3tulo de Q3', ri: 'RI-06', estado: 'Abierto' }], avance: 58 },
     { id: 'enc-4', clienteId: 'cl-4', ag: 2025, etapa: 'Documento y QA', patrimonio: 6100 * MM, ingresos: 5200 * MM, grupoMultinacional: true, matrizColombiana: false,
       matriz: 'Prueba Software LLC (Estados Unidos)',
       vinculados: [V('v-9', 'Prueba Software LLC', 'Estados Unidos', 1, 'US-88-7766', 'Austin')],
       operaciones: [O('04', 'v-9', 2900 * MM, { metodo: 'TU', pli: 'MCG' }), O('54', 'v-9', 640 * MM, { metodo: 'TU', pli: 'MO' })],
-      eeff: { egresosVinc: 640 * MM }, forms: formsBase({ F1: 'Aceptado', F2: 'Aceptado', F3: 'Aceptado', F4: 'Aceptado' }), comparables: comps(false), pliParte: 8.4, ventasParte: 5200 * MM, costosParte: 4797 * MM,
+      eeff: { egresosVinc: 640 * MM }, forms: formsBase('all'), comparables: comps(false), pliParte: 8.4, ventasParte: 5200 * MM, costosParte: 4797 * MM,
       gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 20, hallazgos: [{ id: 'h-2', sev: 'A', tipo: 'AL-DI', txt: 'M\u00e9todo del IL distinto al de la DI (cotejo AL-DI)', ri: 'RI-07', estado: 'Abierto' }], avance: 76 },
     { id: 'enc-5', clienteId: 'cl-5', ag: 2025, etapa: 'Por iniciar', patrimonio: 1900 * MM, ingresos: 2100 * MM, grupoMultinacional: false, matrizColombiana: false,
       vinculados: [V('v-10', 'Flores Ficticias BV', 'Pa\u00edses Bajos', 5, 'NL-8899', '\u00c1msterdam')],
@@ -120,17 +130,17 @@
       matriz: 'Simulada Tech Corp (Estados Unidos)',
       vinculados: [V('v-11', 'Simulada Tech Corp', 'Estados Unidos', 1, 'US-12-3456', 'San Jos\u00e9'), V('v-12', 'Simulada Qatar LLC', 'Qatar', 5, 'QA-7781', 'Doha')],
       operaciones: [O('31', 'v-11', 3900 * MM, { metodo: 'PR', pli: 'MB' }), O('36', 'v-12', 560 * MM, { metodo: 'TU', pli: 'MCG' })],
-      eeff: { egresosVinc: 4460 * MM }, forms: formsBase({ F1: 'Aceptado', F2: 'Aceptado', F3: 'Aceptado', F4: 'Aceptado' }), comparables: comps(false), pliParte: 7.9, ventasParte: 6400 * MM, costosParte: 5931 * MM,
+      eeff: { egresosVinc: 4460 * MM }, forms: formsBase('all'), comparables: comps(false), pliParte: 7.9, ventasParte: 6400 * MM, costosParte: 5931 * MM,
       gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 8, hallazgos: [{ id: 'h-3', sev: 'C', tipo: 'FORMATO', txt: 'Formato de miles inconsistente en anexo', ri: 'RI-02', estado: 'Cerrado' }], avance: 92 },
     { id: 'enc-7', clienteId: 'cl-7', ag: 2025, etapa: 'Insumos del cliente', patrimonio: 5300 * MM, ingresos: 3300 * MM, grupoMultinacional: false, matrizColombiana: false,
       vinculados: [V('v-13', 'Ejemplar Shipping Inc.', 'Panam\u00e1', 5, 'PA-6610', 'Col\u00f3n')],
-      operaciones: [O('43', 'v-13', 2350 * MM, { metodo: 'PC' })], eeff: { egresosVinc: 2350 * MM }, forms: formsBase({ F1: 'Devuelto', F2: 'Aceptado' }), comparables: [],
+      operaciones: [O('43', 'v-13', 2350 * MM, { metodo: 'PC' })], eeff: { egresosVinc: 2350 * MM }, forms: formsBase({ F1: 'Devuelto', MAT: 'Aceptado' }), comparables: [],
       gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 50, hallazgos: [], avance: 15 },
     { id: 'enc-8', clienteId: 'cl-8', ag: 2025, etapa: 'Presentado', patrimonio: 22000 * MM, ingresos: 15000 * MM, grupoMultinacional: true, matrizColombiana: true, ingresosConsolidados: 4400000 * MM,
       matriz: 'FARMA DEMOSTRATIVA S.A. (Colombia)',
       vinculados: [V('v-14', 'Farma Demo Per\u00fa S.A.C.', 'Per\u00fa', 1, 'PE-20555', 'Lima'), V('v-15', 'Farma Demo Espa\u00f1a S.L.', 'Espa\u00f1a', 1, 'ES-B11223344', 'Barcelona')],
       operaciones: [O('01', 'v-14', 6200 * MM, { metodo: 'TU', pli: 'MO' }), O('25', 'v-15', 2600 * MM, { metodo: 'TU', pli: 'MO' })],
-      eeff: { egresosVinc: 0 }, forms: formsBase({ F1: 'Aceptado', F2: 'Aceptado', F3: 'Aceptado', F4: 'Aceptado' }), comparables: comps(false), pliParte: 7.0, ventasParte: 15000 * MM, costosParte: 14000 * MM,
+      eeff: { egresosVinc: 0 }, forms: formsBase('all'), comparables: comps(false), pliParte: 7.0, ventasParte: 15000 * MM, costosParte: 14000 * MM,
       gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 0, hallazgos: [{ id: 'h-4', sev: 'A', tipo: 'AL-DI', txt: 'M\u00e9todo del IL distinto al de la DI en la operaci\u00f3n 25 (cotejo AL-DI)', ri: 'RI-07', estado: 'Cerrado', evidencia: 'Matriz de la DI corregida antes de presentar (RI-02)' }], avance: 100, presentado: true },
     // modo "propia": EMPRESA DEMO S.A.S. gestiona su grupo
     { id: 'enc-9', clienteId: 'cl-9', ag: 2025, etapa: 'Insumos del cliente', patrimonio: 2600 * MM, ingresos: 3400 * MM, grupoMultinacional: true, matrizColombiana: false,
@@ -149,14 +159,14 @@
       matriz: 'Grupo Demo Holdings (Panam\u00e1)', alcance: { DI: true, IL: true, IM: true, CBC: false },
       vinculados: [V('v-31', 'Grupo Demo Holdings', 'Panam\u00e1', 1, 'PA-778812', 'Ciudad de Panam\u00e1'), V('v-32', 'Demo Trading Ltd.', 'Bahamas', 5, 'BS-55120', 'Nassau'), V('v-33', 'Demo Envases M\u00e9xico', 'M\u00e9xico', 5, '', 'Monterrey')],
       operaciones: [O('30', 'v-32', 2400 * MM, { metodo: 'TU', pli: 'MCG' }), O('01', 'v-33', 2250 * MM, { metodo: 'TU', pli: 'MCG' }), O('55', 'v-31', 110 * MM, { metodo: 'TU', pli: 'MCG' })],
-      eeff: { egresosVinc: 2900 * MM, ingresosNetos: 4300 * MM }, forms: formsBase({ F1: 'Aceptado', F2: 'Aceptado', F3: 'Aceptado', F4: 'Aceptado' }), comparables: comps(false), pliParte: 6.2, ventasParte: 4300 * MM, costosParte: 4050 * MM,
+      eeff: { egresosVinc: 2900 * MM, ingresosNetos: 4300 * MM }, forms: formsBase('all'), comparables: comps(false), pliParte: 6.2, ventasParte: 4300 * MM, costosParte: 4050 * MM,
       gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 0, hallazgos: [], avance: 100, presentado: true },
     { id: 'enc-12', clienteId: 'cl-1', ag: 2024, etapa: 'Insumos del cliente', patrimonio: 8400 * MM, ingresos: 4300 * MM, grupoMultinacional: true, matrizColombiana: false,
       matriz: 'Grupo Demo Holdings (Panam\u00e1)', alcance: { DI: true, IL: false, IM: false, CBC: false },
       correccion: { de: 'enc-11', tipo: 'Correcci\u00f3n voluntaria (art. 588 ET)', motivo: 'Ajustar el monto de la compra de inventario a Demo Trading Ltd. en la declaraci\u00f3n informativa', objetivo: '2026-08-14' },
       vinculados: [V('v-36', 'Demo Trading Ltd.', 'Bahamas', 5, 'BS-55120', 'Nassau')],
       operaciones: [O('30', 'v-36', 2550 * MM, { metodo: 'TU', pli: 'MCG' })],
-      eeff: {}, forms: formsBase({ F1: 'Aceptado', F3: 'Aceptado', F4: 'Aceptado' }), comparables: [], gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 15, hallazgos: [], avance: 30 },
+      eeff: {}, forms: formsBase({ F1: 'Aceptado', F2: 'Aceptado', F3: 'Aceptado', F4: 'Aceptado', F6: 'Aceptado', MAT: 'Pendiente' }), comparables: [], gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 15, hallazgos: [], avance: 30 },
     { id: 'enc-13', clienteId: 'cl-11', ag: 2025, etapa: 'Insumos del cliente', patrimonio: 5400 * MM, ingresos: 3900 * MM, grupoMultinacional: true, matrizColombiana: false,
       matriz: 'Grupo Demo Holdings (Panam\u00e1)',
       vinculados: [V('v-34', 'Grupo Demo Holdings', 'Panam\u00e1', 1, 'PA-778812', 'Ciudad de Panam\u00e1'), V('v-35', 'Demo Envases M\u00e9xico', 'M\u00e9xico', 5, '', 'Monterrey')],
@@ -175,6 +185,7 @@
   return E;
   }
   M.ENCARGOS = M.load('encargos', null) || seedEncargos();
+  M.ENCARGOS.forEach(M.formAplica); if (M.seedForms) { M.seedForms(); }
   M.ENCARGOS.forEach(function (e) { if (e.vence && typeof e.vence === 'string') { e.vence = M.parseIso(e.vence); } });
 
   /* Derivados: vencimiento, sujecion, alcance por defecto, estado por obligacion */
@@ -218,26 +229,26 @@
   M.COLUMNAS = ['Por iniciar', 'Insumos del cliente', 'Validaci\u00f3n (C-ARR)', 'An\u00e1lisis', 'Documento y QA', 'Aprobaci\u00f3n (C-EMI)', 'Presentado'];
   M.FLUJOS = {
     'FLW-PT-DI': { nombre: 'Declaraci\u00f3n informativa (F120 + 1125)', obl: 'DI', pasos: [
-      { n: 'Solicitar insumos al cliente', col: 1, forms: ['F1', 'F2', 'F3', 'F4'], rol: 'C-ADM' },
+      { n: 'Solicitar insumos al cliente', col: 1, forms: ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'MAT'], rol: 'C-ADM' },
       { n: 'Validar insumos (compuerta C-ARR)', col: 2, gate: 'C-ARR', rol: 'T-SOC' },
       { n: 'Matriz y sujeci\u00f3n (compuerta C-AM)', col: 3, gate: 'C-AM', rol: 'T-GER' },
       { n: 'Preparar formato 1125 y F120', col: 4, rol: 'T-DOC' },
       { n: 'Aprobar emisi\u00f3n (compuerta C-EMI)', col: 5, gate: 'C-EMI', rol: 'T-SOC' },
       { n: 'Presentar (simulado) y cargar acuse', col: 6, rol: 'T-GER' }] },
     'FLW-PT-IL': { nombre: 'Informe local (documentaci\u00f3n comprobatoria)', obl: 'IL', pasos: [
-      { n: 'Solicitar insumos al cliente', col: 1, forms: ['F1', 'F2', 'F3', 'F4'], rol: 'C-ADM' },
+      { n: 'Solicitar insumos al cliente', col: 1, forms: ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'MAT'], rol: 'C-ADM' },
       { n: 'Validar insumos (compuerta C-ARR)', col: 2, gate: 'C-ARR', rol: 'T-SOC' },
       { n: 'An\u00e1lisis funcional y econ\u00f3mico (F-C3, rango)', col: 3, forms: ['FC3'], rol: 'T-DOC' },
       { n: 'Redacci\u00f3n del documento y QA', col: 4, rol: 'T-DOC' },
       { n: 'Aprobar emisi\u00f3n (compuerta C-EMI)', col: 5, gate: 'C-EMI', rol: 'T-SOC' },
       { n: 'Presentar (simulado) y cargar acuse', col: 6, rol: 'T-GER' }] },
     'FLW-PT-IM': { nombre: 'Informe maestro', obl: 'IM', pasos: [
-      { n: 'Solicitar informaci\u00f3n del grupo', col: 1, forms: ['F1'], rol: 'C-ADM' },
+      { n: 'Solicitar informaci\u00f3n del grupo', col: 1, forms: ['F6'], rol: 'C-ADM' },
       { n: 'Redacci\u00f3n IM-1 a IM-5 y QA', col: 4, rol: 'T-DOC' },
       { n: 'Aprobar emisi\u00f3n (compuerta C-EMI)', col: 5, gate: 'C-EMI', rol: 'T-SOC' },
       { n: 'Presentar (simulado) y cargar acuse', col: 6, rol: 'T-GER' }] },
     'FLW-PT-CBC': { nombre: 'Informe pa\u00eds por pa\u00eds (notificaci\u00f3n)', obl: 'CBC', pasos: [
-      { n: 'Confirmar entidad que presenta en el grupo', col: 1, forms: ['F1'], rol: 'C-ADM' },
+      { n: 'Confirmar entidad que presenta en el grupo', col: 1, forms: ['F6'], rol: 'C-ADM' },
       { n: 'Notificar (casillas 37-44 del F120)', col: 4, rol: 'T-GER' },
       { n: 'Cargar acuse', col: 6, rol: 'T-GER' }] }
   };
@@ -274,7 +285,7 @@
   if (!M.PROGS) { seedProgs(); }
   M.resetMem = function () {
     M.TODAY = new Date(2026, 6, 15); M.save('today', null);
-    M.PARAMS = M.PARAMS_DEF(); M.CLIENTES = seedClientes(); M.ENCARGOS = seedEncargos(); M.ENCARGOS.forEach(M.derivar); seedProgs();
+    M.PARAMS = M.PARAMS_DEF(); M.CLIENTES = seedClientes(); M.ENCARGOS = seedEncargos(); M.ENCARGOS.forEach(M.formAplica); if (M.seedForms) { M.seedForms(); } M.ENCARGOS.forEach(M.derivar); seedProgs();
   };
   M.tarea = function (id) { return M.TAREAS.filter(function (t) { return t.id === id; })[0]; };
   M.persist = function () {

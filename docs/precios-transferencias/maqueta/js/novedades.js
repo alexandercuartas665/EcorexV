@@ -249,7 +249,7 @@
   /* NV-B01: reabrir un formulario aceptado (RN-PT-104) */
   M.novReabrirHtml = function (e) {
     if (M.ME.cara !== 'firma' || e.presentado || e.lateral) { return ''; }
-    var ks = ['F1', 'F2', 'F3', 'F4'].filter(function (k) { return e.forms[k].estado === 'Aceptado'; });
+    var ks = M.formsCliente(e).filter(function (k) { return e.forms[k].estado === 'Aceptado'; });
     if (!ks.length) { return ''; }
     return '<div class="sec" id="nv-reab"><div class="sec-h">' + I('history') + '<h5>Reabrir un formulario aceptado</h5></div><div style="display:flex;gap:6px;flex-wrap:wrap">' + ks.map(function (k) { return '<button class="btn btn-sm" data-act="novReab" data-k="' + k + '" id="nv-reab-' + k + '">Reabrir ' + k + '</button>'; }).join('') + '</div></div>';
   };
@@ -338,7 +338,7 @@
     'KDM-09': { n: 'vinculados-duplicados.xlsx', t: 'Vinculado repetido con otro nombre y NIT con DV errado' },
     'KDM-10': { n: 'matriz-descuadrada.xlsx', t: 'Matriz que supera en 12 % los ingresos de los EEFF' },
     'KDM-11': { n: 'matriz-fechas-signos.xlsx', t: 'Operaci\u00f3n de 2026 y monto negativo' },
-    'KDM-14': { n: 'plantilla-F2-v1.xlsx', t: 'Plantilla F2 de la versi\u00f3n anterior' }
+    'KDM-14': { n: 'plantilla-MAT-v1.xlsx', t: 'Plantilla de la matriz (MAT) de la versi\u00f3n anterior' }
   };
   /* Archivos que llegan del cliente: se cargan con "Cargar archivo" y se eligen en el
      selector (los archivos del kit KDM de HISTORIAS-NOVEDADES, con contenido de prueba). */
@@ -417,7 +417,7 @@
       ingesta(e, k, false, 'Errores A', 'Una operaci\u00f3n fechada fuera del AG y un monto negativo; ver la celda exacta en la matriz');
       resModal('Importar ' + f.n, '<div class="note" id="nv-kdm-mot">Se cargaron 2 filas con <b>errores A</b>: una fechada el 15/02/' + (e.ag + 1) + ' (fuera del AG ' + e.ag + ') y una con monto negativo. Vea la celda exacta en la matriz.</div>');
     } else if (k === 'KDM-14') {
-      ingesta(e, k, false, 'Rechazado', 'Plantilla F2 v1 (sin la columna de tasa); la vigente es la v2. No se ley\u00f3 nada');
+      ingesta(e, k, false, 'Rechazado', 'Plantilla MAT v1 (sin la columna de tasa); la vigente es la v2. No se ley\u00f3 nada');
       resModal('Cargar ' + f.n, '<div class="note" id="nv-kdm-mot">La plantilla es la <b>versi\u00f3n 1</b> (sin la columna de tasa). La vigente es la <b>versi\u00f3n 2</b>: <a href="#" data-act="f2Plantilla">descargar la vigente</a>. No se ley\u00f3 ninguna fila.</div>');
     }
     M.persist(); M.refreshFicha();
@@ -932,7 +932,7 @@
   };
   ACT.novUpRean = function () {
     var e = M.F.e, s = e.subida; s.reanudadaDesde = s.recibido; s.recibido = s.tam;
-    var r = subOrig(e, 'F3', 'eeff'), f = e.forms.F3; f.datos = f.datos || {}; f.datos.eeff = r.nombre;
+    var r = subOrig(e, 'MAT', 'eeff'), f = e.forms.MAT; f.datos = f.datos || {}; f.datos.eeff = r.nombre;
     var x = (e.expediente || []).filter(function (q) { return q.nombre === r.nombre; }).slice(-1)[0];
     s.estado = 'Completa'; s.shaOk = !!(x && x.sha && x.sha.length === 64);
     M.log(e, 'Subida reanudada desde ' + s.reanudadaDesde + ' MB y completada; huella verificada: ' + (s.shaOk ? 'coincide' : 'NO coincide')); M.persist(); M.refreshFicha();

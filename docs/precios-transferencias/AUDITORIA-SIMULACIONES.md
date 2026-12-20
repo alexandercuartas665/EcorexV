@@ -243,6 +243,30 @@ nombres del menu. Resultado: 154 pasos, 102 terminos, 0 falsedades; 6 avisos de 
 (ruta "Mis procesos > X" escrita con ">" y en pantalla con "/"; "Le falta(n) N"; plural de
 Desactualizado). El paso 2 de CU-07 no tiene captura propia: remite al caso automatico B01.
 
+## Actualizacion 2026-12-19 (10): ola A, los formularios del cliente son los del requerimiento
+
+Brecha que el usuario pidio cerrar (de la lista "que le faltaria a un auditor"): la maqueta traia
+4 formularios genericos (F1 datos y grupo, F2 vinculados y operaciones, F3 estados financieros,
+F4 funcional) que no eran el catalogo de la nota 09 (F1 analisis funcional 2.1-2.12, F2 riesgos
+2.13 con 40 riesgos en 7 familias, F3 competencia y mercado, F4 financiamiento en 10 bloques del
+art. 118-1, F5 sin definir, F6 grupo / maestro, MAT de 10 hojas, F-C3 interno).
+
+- Hecho: `forms.js` reescrito al catalogo; cada campo con clave estable formulario.seccion.campo
+  y destino en el documento; F5 marcado PROPUESTA en pantalla (decision D1 del requerimiento
+  sigue abierta); F5 y F6 No aplica automaticos con reactivacion por gerente o socio y motivo;
+  C-ARR exige solo los que aplican. Ver `CATALOGO-FORMULARIOS.md`.
+- Casos: 20 remapeados (C01-C04, C06-C10, D03, F04, F07, G04, H06, H13-H15, NV-D01, NV-D08,
+  NV-G05) y 14 nuevos (R01-R03, M01-M02, N01-N03, P01-P02, Q01-Q02, T01, U01). Total 129.
+  Auditor de pasos (1 paso = 1 accion visible, cursor con sitio, resultado visible) y de roles
+  (cada accion la hace quien puede): 0 fallas a 1440x900.
+- Hallazgo propio al remapear: la MAT de EMPRESA DEMO estaba "Enviada" con datos vacios (la
+  semilla vieja solo tenia estado). Corregido con `M.seedForms`: lo que la maqueta trae Enviado
+  o Aceptado viene diligenciado con los datos de ejemplo.
+- Manual: historias H3-H6 y temporada reescritas; H13 nueva (16 pasos) y CU-49 a CU-55; se
+  recapturo todo y se volvio a correr el cruce manual <-> pantallas.
+- Sigue siendo simulado y la pantalla lo dice: el Excel de la plantilla (10 hojas) y la lectura
+  de celdas; los factores de control del F2 (1 / 0,6 / 0,3) son propuesta de la maqueta.
+
 ## Actualizacion 2026-12-19 (9): trazabilidad contra el requerimiento (que es real y que es simulado)
 
 Pregunta del usuario: si la maqueta cumple el objetivo o si se inventaron modulos, modales y reglas.

@@ -4,7 +4,7 @@
 > completo en la maqueta; **AMPLIADA** = se agrego un control a la maqueta para cubrirlo; **SOLO TEXTO** = se describe
 > pero no se simula. Corrida del 12 dic 2026 sobre `maqueta/` (datos ficticios).
 
-**Totales: 33 MAQUETA / 15 AMPLIADA / 0 SOLO TEXTO** (de 48 casos). Simulador automatico de la maqueta: 115 de 115 cumplen. Ningun caso queda SOLO TEXTO.
+**Totales: 33 MAQUETA / 22 AMPLIADA / 0 SOLO TEXTO** (de 55 casos). Simulador automatico de la maqueta: 129 de 129 cumplen. Ningun caso queda SOLO TEXTO.
 
 | CU | Caso | Estado | Capturas | Nota |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@
 | CU-03 | Bloqueo por ano sin parametros aprobados (RN-PT-01) | MAQUETA | h1-03, h1-04 |  |
 | CU-04 | Calcular la sujecion de una entidad | MAQUETA | h2-09, h2-10, h2-11 |  |
 | CU-05 | Calcular el vencimiento por ultimo digito del NIT | MAQUETA | h1-07 |  |
-| CU-06 | Registrar el cliente con NIT y DV validado | MAQUETA | h2-05, h2-06, h2-07 | El grupo (matriz ultima y directa) lo diligencia el cliente en el F1; el asistente no lo pide. |
+| CU-06 | Registrar el cliente con NIT y DV validado | MAQUETA | h2-05, h2-06, h2-07 | El grupo (matriz ultima y directa) lo diligencia el cliente en el F6 (grupo / maestro); el asistente no lo pide. |
 | CU-07 | Registrar vinculados del exterior, uno en jurisdiccion no cooperante | MAQUETA | h2-08 |  |
 | CU-08 | Crear el encargo | MAQUETA | h2-04, h2-12, h2-13, h2-14 |  |
 | CU-09 | Activar el encargo y avisar al cliente | AMPLIADA | h2-15, h2-16, h2-17, h2-18, h2-18b, h2-18c | Se agregaron a la maqueta el estado Borrador del encargo y el boton Activar encargo con su aviso (AMPLIADA). |
@@ -23,13 +23,13 @@
 | CU-13 | Autogestion: la empresa se gestiona a si misma | MAQUETA | s04-mi-empresa |  |
 | CU-14 | La grilla de encargos con todo su poder | MAQUETA | s03-grilla, h11-16 |  |
 | CU-15 | Diligenciar el F1 y enviarlo con declaracion de veracidad | MAQUETA | h3-02, h3-03, h3-04, h3-05 |  |
-| CU-16 | Descargar el F2 como plantilla, diligenciarlo fuera de linea y recargarlo | AMPLIADA | h6-01, h6-02, h6-03, h6-04, h6-05, h6-06 | Se agregaron a la maqueta la plantilla del F2 y el resumen previo a confirmar (AMPLIADA). El Excel es simulado. |
+| CU-16 | Descargar la MAT como plantilla de 10 hojas, diligenciarla fuera de linea y recargarla | AMPLIADA | h6-01, h6-02, h6-03, h6-04, h6-05, h6-06 | Se agregaron a la maqueta la plantilla de la MAT (10 hojas) y el resumen previo a confirmar (AMPLIADA). El Excel es simulado. |
 | CU-17 | Cargar estados financieros grandes y un Excel con residuos | AMPLIADA | h6-07, h6-08, h6-11 | Se agrego a la maqueta el expediente con huella y version, y el detector de residuos en Excel (AMPLIADA). La carga, el antimalware y la huella son simulados. |
 | CU-18 | Declarar una brecha (un anexo que no existe) | AMPLIADA | h6-09, h6-10 | Se agrego a la maqueta el estado Brecha declarada y su efecto en C-ARR (AMPLIADA). |
 | CU-19 | Devolver un formulario con observacion por campo | MAQUETA | h5-01, h5-02, h5-03, h5-04, h5-05, h5-06, h5-10 |  |
-| CU-20 | Tasa con error de escala en el F2 (RN-PT-51) | MAQUETA | h5-06, h5-07, h5-08 |  |
+| CU-20 | Tasa con error de escala en el F4 (RN-PT-51) | MAQUETA | h5-07, h5-08, h5-08b |  |
 | CU-21 | El tablero no deja avanzar sin insumos completos | MAQUETA | h5-09, h5-09b |  |
-| CU-22 | Aceptar los formularios y aprobar la compuerta C-ARR | MAQUETA | h5-11, h5-12, h5-13, h5-14, h5-15 | En la historia H5, el envio y la aceptacion del F1 y el F3 ocurren entre los pasos 10 y 11 y no se muestran. |
+| CU-22 | Aceptar los formularios y aprobar la compuerta C-ARR | MAQUETA | h5-11, h5-12, h5-13, h5-14, h5-15 | En la historia H5, el envio y la aceptacion del F1, el F3, el F5 y el F6 (y la aceptacion del F4) ocurren entre los pasos 12 y 13 y no se muestran. |
 | CU-23 | Matriz de operaciones con validaciones | MAQUETA | h7-01, h7-02 |  |
 | CU-24 | Detectar una tasa con error de escala en la matriz | MAQUETA | h7-03, h7-04 |  |
 | CU-25 | Sujecion por tipo de operacion (prestamos por el principal) | MAQUETA | h7-05, h7-06 |  |
@@ -56,10 +56,17 @@
 | CU-46 | Cartera: semaforos y vencimientos | MAQUETA | h11-14, h11-15, h11-16 |  |
 | CU-47 | Bitacora de mejora continua | AMPLIADA | h12-01, h12-02, h12-03, h12-04, h12-05 | Se agrego a la maqueta la seccion Mejora continua de la Biblioteca (AMPLIADA). |
 | CU-48 | Programar los flujos y dejarlos correr | AMPLIADA | s05-programacion, h11-11, h11-12, s10-disenador, s11-constructor | Para este caso se agrego a la maqueta el boton Correr worker en Programar actividad (AMPLIADA). |
+| CU-49 | Calificar la matriz de riesgos del F2 (40 riesgos en 7 familias) | AMPLIADA | h13-01, h13-02 | Catalogo oficial (nota 09, 2.13). Las familias y los 40 riesgos son los del requerimiento; los factores de control (1 / 0,6 / 0,3) son una propuesta de la maqueta. |
+| CU-50 | F3: competencia, mercado y segmentos que suman 100 % (RN-PT-46) | AMPLIADA | h13-03 | Catalogo oficial (nota 09). El F3 alimenta el nodo 2.2 del informe local. |
+| CU-51 | F4: financiamiento en 10 bloques y subcapitalizacion (art. 118-1) | AMPLIADA | h13-04, h13-05, h13-06 | Catalogo oficial (nota 09, 10 bloques) con las mejoras 6.3.2: tasas especiales e indice, garantias, tabla de terminos / forma de pago / registro contable. Sin prestamos (caso N02) solo se envia el bloque 1. |
+| CU-52 | F5 (PROPUESTA) y F6: marcar y reactivar No aplica | AMPLIADA | h13-07, h13-08, h13-09, h13-10 | El contenido del F5 es una PROPUESTA de la maqueta: el requerimiento lo deja sin definir (decision D1). El marcado automatico sigue las reglas RN-PT-72 (servicios) y RN-PT-14 (grupo). |
+| CU-53 | F6: grupo multinacional y umbral del informe pais por pais | AMPLIADA | h13-11 | Catalogo oficial (nota 09). El F6 alimenta el nodo 2.1 del informe local y el informe maestro. |
+| CU-54 | MAT: plantilla de 10 hojas y cuadre con los estados financieros | AMPLIADA | h13-12, h13-13 | Catalogo oficial (nota 09, MAT de 10 hojas). El Excel es simulado. |
+| CU-55 | Constructor: codigo estable y destino de cada campo del catalogo | AMPLIADA | h13-14, h13-15, h13-16 | Trazabilidad del requerimiento (nota 09, 6.3 y RF-FRM). |
 
 ## Cobertura del simulador por caso de uso
 
-Temporada completa: 116 pasos. Historias: 12 con 149 pasos. Casos automaticos: 115 de 115 cumplen (1743 pasos con veredicto).
+Temporada completa: 120 pasos. Historias: 13 con 167 pasos. Casos automaticos: 129 de 129 cumplen (1886 pasos con veredicto).
 
 | CU | Pasos del manual en el simulador | Temporada (pasos) | Historias | Casos automaticos |
 |---|---|---|---|---|
@@ -77,8 +84,8 @@ Temporada completa: 116 pasos. Historias: 12 con 149 pasos. Casos automaticos: 1
 | CU-12 | 5 de 5 | 2 | H3, H4 | H01 CUMPLE, H06 CUMPLE |
 | CU-13 | 1 de 1 | - | - | A04 CUMPLE |
 | CU-14 | 2 de 2 | 1 | - | A05 CUMPLE, H02 CUMPLE |
-| CU-15 | 4 de 4 | 5 | H3 | C01 CUMPLE |
-| CU-16 | 6 de 6 | 3 | H6 | C08 CUMPLE |
+| CU-15 | 4 de 4 | 4 | H3 | C01 CUMPLE |
+| CU-16 | 6 de 6 | 2 | H6 | C08 CUMPLE |
 | CU-17 | 3 de 3 | 5 | H6 | C09 CUMPLE |
 | CU-18 | 2 de 2 | 2 | H6 | C06 CUMPLE |
 | CU-19 | 7 de 7 | 5 | H5 | C02 CUMPLE, C07 CUMPLE |
@@ -111,6 +118,13 @@ Temporada completa: 116 pasos. Historias: 12 con 149 pasos. Casos automaticos: 1
 | CU-46 | 3 de 3 | 1 | H11 | H02 CUMPLE, H09 CUMPLE, B03 CUMPLE |
 | CU-47 | 5 de 5 | 1 | H12 | G10 CUMPLE |
 | CU-48 | 5 de 5 | 3 | H2, H11 | F01 CUMPLE, F02 CUMPLE, F06 CUMPLE, F07 CUMPLE |
+| CU-49 | 2 de 2 | 2 | H13 | R01 CUMPLE, R02 CUMPLE, R03 CUMPLE |
+| CU-50 | 1 de 1 | 2 | H13 | M01 CUMPLE, M02 CUMPLE |
+| CU-51 | 3 de 3 | 1 | H13 | N01 CUMPLE, N02 CUMPLE, N03 CUMPLE |
+| CU-52 | 4 de 4 | - | H13 | P01 CUMPLE, P02 CUMPLE, Q01 CUMPLE |
+| CU-53 | 1 de 1 | 1 | H13 | Q02 CUMPLE |
+| CU-54 | 2 de 2 | - | H13 | T01 CUMPLE, C08 CUMPLE |
+| CU-55 | 3 de 3 | - | H13 | U01 CUMPLE, F07 CUMPLE |
 
 ## Casos automaticos: esperado contra obtenido
 
@@ -125,10 +139,10 @@ Temporada completa: 116 pasos. Historias: 12 con 149 pasos. Casos automaticos: 1
 | B02 | Sujecion y obligaciones | El tipo 42 pasa de "Solo se declara" a "Documenta en IL" (50.202 UVT > 45.000). | Tipo 42: 50.202 UVT - documenta | 4 | CUMPLE |
 | B03 | Sujecion y obligaciones | NIT terminado en 4 vence el 14/09/2026; en 1 el 09/09/2026; en 0 el 22/09/2026; CbC el 15/12/2026. | digito 4: 14/09/2026 - 1: 09/09/2026 - 0: 22/09/2026 - CbC: 15/12/2026 | 5 | CUMPLE |
 | B04 | Sujecion y obligaciones | CbC en modo Presenta (no solo notifica) e IM obligatorio. | CbC: Presenta - IM: true | 2 | CUMPLE |
-| C01 | Formularios del cliente | F1 queda Enviado con la declaracion de veracidad; el organigrama recibe RI-nn y huella; el DV erroneo se senalo en vivo. | F1: Enviado | 7 | CUMPLE |
-| C02 | Formularios del cliente | F2 Devuelto con la observacion visible para el cliente. | F2: Devuelto - Falta el contrato del prestamo con Grupo Demo Holdings | 5 | CUMPLE |
-| C03 | Formularios del cliente | El campo se marca en rojo y no deja enviar; con 6,8 se envia. | F2: Enviado - tasa 6,8 | 6 | CUMPLE |
-| C04 | Formularios del cliente | Con los 4 aceptados el encargo pasa a Validacion (C-ARR); la socia aprueba la compuerta y pasa a Analisis. | C-ARR OK - etapa Analisis | 12 | CUMPLE |
+| C01 | Formularios del cliente | F1 queda Enviado con la declaracion de veracidad; el certificado recibe RI-nn y huella; el DV erroneo se senalo en vivo. | F1: Enviado | 8 | CUMPLE |
+| C02 | Formularios del cliente | MAT Devuelta con la observacion visible para el cliente. | MAT: Devuelto - Falta el contrato del prestamo con Grupo Demo Holdings | 5 | CUMPLE |
+| C03 | Formularios del cliente | El campo se marca en rojo y no deja enviar; con 6,8 se envia. | F4: Enviado - tasa 6,8 | 6 | CUMPLE |
+| C04 | Formularios del cliente | Con todos los que aplican aceptados el encargo pasa a Validacion (C-ARR); la socia aprueba la compuerta y pasa a Analisis. | C-ARR OK - etapa Analisis | 8 | CUMPLE |
 | C05 | Formularios del cliente | Sin fecha de vencimiento se bloquea; con fecha se envia la invitacion (simulada). | Invitado externo auditor@externo.test hasta 2026-09-30 | 4 | CUMPLE |
 | D01 | Matriz de operaciones | Aparece la alerta RN-PT-51 en la celda de tasa; corregida a 7,2 desaparece. | Sin alertas de escala | 4 | CUMPLE |
 | D02 | Matriz de operaciones | El paquete 1125 no se genera; con el Tax ID se genera (simulado). | Paquete 1125 generado (simulado): 5 registros y totales 27-33 | 5 | CUMPLE |
@@ -137,14 +151,14 @@ Temporada completa: 116 pasos. Historias: 12 con 149 pasos. Casos automaticos: 1
 | E03 | Analisis economico | Con la justificacion C-EXT pasa; un comparable sin fuente la vuelve a bloquear (RN-PT-65). | C-EXT: Comparables sin fuente o fecha (RN-PT-65) | 5 | CUMPLE |
 | F01 | Programador y tablero | Se crean tareas nuevas en el tablero y las programaciones pasan a Disparada. | 5 flujo(s) disparado(s): FLW-PT-DI ENC-25-004, FLW-PT-DI ENC-25-006, FLW-PT-DI ENC-25-007, FLW-PT-DI ENC-25-009, FLW-PT-DI ENC-25-010 | 5 | CUMPLE |
 | F02 | Programador y tablero | Nueva fecha de disparo; al disparar se crea la tarea CbC. | Dias antes 150 - Disparada - tarea T-PT-0028 | 5 | CUMPLE |
-| F03 | Programador y tablero | Movimiento rechazado con el motivo (RN-PT-40 / C-ARR) y registrado en la bitacora. | Columna Insumos del cliente - Intento bloqueado de mover T-PT-0002 a Analisis: El cliente no ha enviado F1, F3, F4 (RN-PT-40) | 2 | CUMPLE |
-| F04 | Programador y tablero | Tarjeta nueva en el tablero PRY-0071; la tarea muestra el flujo FLW-PT-CBC con la etapa actual y el formulario F1 (FORX-201) del constructor. | T-PT-0028 en PRY-0071 - formularios vinculados: FORX-201 - En diligenciamiento | 6 | CUMPLE |
-| F05 | Programador y tablero | El sistema rechaza el cambio con el motivo de la compuerta (RN-PT-40 / C-ARR), la tarjeta no se mueve y queda en la bitacora. | Columna Insumos del cliente - Intento bloqueado de mover T-PT-0002 a Analisis: El cliente no ha enviado F1, F3, F4 (RN-PT-40) | 3 | CUMPLE |
+| F03 | Programador y tablero | Movimiento rechazado con el motivo (RN-PT-40 / C-ARR) y registrado en la bitacora. | Columna Insumos del cliente - Intento bloqueado de mover T-PT-0002 a Analisis: El cliente no ha enviado F1, F2, F3, F4, F5, F6 (RN-PT-40) | 2 | CUMPLE |
+| F04 | Programador y tablero | Tarjeta nueva en el tablero PRY-0071; la tarea muestra el flujo FLW-PT-CBC con la etapa actual y el formulario F6 grupo / maestro (FORX-206) del constructor. | T-PT-0028 en PRY-0071 - formularios vinculados: FORX-206 - Pendiente | 6 | CUMPLE |
+| F05 | Programador y tablero | El sistema rechaza el cambio con el motivo de la compuerta (RN-PT-40 / C-ARR), la tarjeta no se mueve y queda en la bitacora. | Columna Insumos del cliente - Intento bloqueado de mover T-PT-0002 a Analisis: El cliente no ha enviado F1, F2, F3, F4, F5, F6 (RN-PT-40) | 3 | CUMPLE |
 | F06 | Programador y tablero | El panel Detalle de actividad muestra tipo Aprobacion (gateway), cargo T-SOC y las dos reglas de salida: Aprobado hacia el analisis y Devuelto hacia Solicitar insumos. | Nodo: Validar insumos (compuerta C-ARR) - salidas Aprobado / Devuelto | 3 | CUMPLE |
 | F07 | Programador y tablero | El campo es condicional (visible si hay prestamos) y valida el rango de la tasa (RN-PT-51). | Tasa pactada: visible si hay prestamos con vinculados - validacion RN-PT-51 (alerta si es mayor que 100 o menor que 0,001) | 4 | CUMPLE |
 | G01 | Calidad y emision | Sin RI-nn se rechaza (RN-PT-91); con RI-07 se guarda y el semaforo pasa a rojo (RN-PT-92). | Semaforo rojo - 2 hallazgos | 5 | CUMPLE |
 | G02 | Calidad y emision | Documentador rechazado; socia bloqueada por el hallazgo; Diego corrige la DI, guarda el F-C3 y verifica (Candidato); Calidad cierra con evidencia; la socia aprueba. | Aprobado por: Sofia Socia - etapa Aprobacion (C-EMI) | 23 | CUMPLE |
-| G03 | Calidad y emision | DI, IL e IM Presentadas y CbC Notificada con acuse simulado; tareas en Presentado. | DI Presentada - Acuse DIAN 91175478 (simulado) | 4 | CUMPLE |
+| G03 | Calidad y emision | DI, IL e IM Presentadas y CbC Notificada con acuse simulado; tareas en Presentado. | DI Presentada - Acuse DIAN 91461950 (simulado) | 4 | CUMPLE |
 | G04 | Calidad y emision | La bitacora marca EXTEMPORANEA y la calculadora B1 muestra la exposicion con su tope y fuente. | Exposicion $ 1.505.000 (sin tope) | 6 | CUMPLE |
 | H01 | Roles y portal | Ve solo los encargos de su empresa y de su grupo (4), cada uno en 3 pasos; menu solo del cliente y sin compuertas; no puede crear encargos (RN-PT-95). | 4 encargos - 3 pasos - 0 compuertas visibles - menu del cliente: 3 opciones - menu de la firma visible: no | 4 | CUMPLE |
 | H11 | Roles y portal | Entregables por encargo; el calendario muestra el vencimiento en mes, semana y dia, y la lista tiene una fila por obligacion; nada de otros clientes. | 4 encargo(s) - 12 vencimiento(s) - de otros clientes: no | 8 | CUMPLE |
@@ -154,12 +168,26 @@ Temporada completa: 116 pasos. Historias: 12 con 149 pasos. Casos automaticos: 1
 | A07 | Alta y configuracion | Biblioteca anclada (RN-PT-04), aviso al cliente sin cifras ni vinculados (RN-PT-96) y los flujos vencidos en el tablero. | Biblioteca v3 - 3 tarjeta(s) - aviso sin cifras: true | 4 | CUMPLE |
 | A08 | Alta y configuracion | Los encargos activos siguen con la v3 (sin 2.9); el encargo nuevo trae el 2.9 (RN-PT-04). | Biblioteca v4 - activo con 2.9: false - nuevo con 2.9: true | 24 | CUMPLE |
 | A09 | Alta y configuracion | Festivo de otro ano, festivo en fin de semana y JNC repetida se rechazan; metodologia no aprueba; la socia aprueba y el AG 2026 usa el festivo (el vencimiento se corre un dia habil), la JNC nueva y la tarifa nueva; el AG 2025 aprobado no cambia. | AG 2026 Aprobado por Sofia Socia - 3 cambios - vencimiento digito 1: 09/09/2027 -> 10/09/2027 - JNC nueva solo en 2026: true - tarifa B1/mes 0,12 % | 10 | CUMPLE |
-| C06 | Formularios del cliente | El campo queda como Brecha declarada, cuenta para enviar y la socia la ve al aprobar C-ARR. | F2 Enviado - brecha: La compania no tiene contratos escritos con este vinculado | 5 | CUMPLE |
-| C07 | Formularios del cliente | La observacion pasa Abierta, Respondida y Cerrada; el F2 queda Aceptado solo despues de cerrarla. | Antes de cerrar: Enviado - ahora Aceptado - observacion Cerrada | 17 | CUMPLE |
-| C08 | Formularios del cliente | Antes de guardar ve vinculados, operaciones, totales y alertas; al confirmar queda en el expediente con RI-nn. | plantilla-F2-ENC-25-001-diligenciada.xlsx - RI-03 - 4 vinculados | 4 | CUMPLE |
-| C09 | Formularios del cliente | Cada archivo recibe RI-nn y huella; el Excel muestra las alertas RN-PT-44. | RI-03 60 MB - RI-04 con 2 alertas | 4 | CUMPLE |
-| C10 | Formularios del cliente | Bloqueada (RN-PT-40); el gerente no puede aceptar un F4 vacio; tras completarlo, la socia aprueba y el encargo pasa a Analisis. | Primer intento: nadie - C-ARR por Sofia Socia - etapa Analisis | 20 | CUMPLE |
-| D03 | Matriz de operaciones | V1 senala la Hoja Operaciones, celda D3, con boton Ir; V3 compara el F2 con la matriz. | V1 D3 - RN-PT-31 C4 - V2 Total egresos - V3 F2 numero de vinculados | 2 | CUMPLE |
+| C06 | Formularios del cliente | El campo queda como Brecha declarada, cuenta para enviar y la socia la ve al aprobar C-ARR. | MAT Enviado - brecha: La compania no tiene contratos escritos con este vinculado | 5 | CUMPLE |
+| C07 | Formularios del cliente | La observacion pasa Abierta, Respondida y Cerrada; la MAT queda Aceptada solo despues de cerrarla. | Antes de cerrar: Enviado - ahora Aceptado - observacion Cerrada | 17 | CUMPLE |
+| C08 | Formularios del cliente | Antes de guardar ve vinculados, operaciones, totales y alertas; al confirmar queda en el expediente con RI-nn y las 10 hojas quedan marcadas como leidas. | plantilla-MAT-ENC-25-001-diligenciada.xlsx - RI-01 - 10 hojas leidas | 4 | CUMPLE |
+| C09 | Formularios del cliente | Cada archivo recibe RI-nn y huella; el Excel muestra las alertas RN-PT-44. | RI-01 60 MB - RI-02 con 2 alertas | 4 | CUMPLE |
+| C10 | Formularios del cliente | Bloqueada (RN-PT-40); el gerente no puede aceptar un F2 vacio; tras calificarlo, la socia aprueba y el encargo pasa a Analisis. | Primer intento: nadie - C-ARR por Sofia Socia - etapa Analisis | 20 | CUMPLE |
+| R01 | Formularios del cliente | Inherente = 4  5 = 20; residual = 20  0,6 = 12; el resumen cuenta 1 riesgo que aplica. | Inherente 20 - residual 12,0 - riesgos que aplican: 1 | 5 | CUMPLE |
+| R02 | Formularios del cliente | El envio se bloquea y la fila queda senalada; al completar probabilidad e impacto el F2 se envia. | Primer intento: En diligenciamiento - ahora Enviado - incompletos 0 | 6 | CUMPLE |
+| R03 | Formularios del cliente | El resumen calculado muestra 27 riesgos que aplican y la familia con mayor residual. | 27 riesgo(s) aplican - inherente promedio 8,7 - residual promedio 5,9 - familia con mayor residual: Inventario y producto | 2 | CUMPLE |
+| M01 | Formularios del cliente | El aviso aparece sin bloquear; con 70 + 30 la suma es 100 % y el F3 se envia. | Aviso con 90 %: si - suma final 100 % - F3 Enviado | 4 | CUMPLE |
+| M02 | Formularios del cliente | Queda una sola fila con el competidor escrito. | 1 fila(s): Envases Andinos | 5 | CUMPLE |
+| N01 | Formularios del cliente | El bloque 7 calcula 2,5 a 1 y alerta; sin la certificacion del revisor fiscal (bloque 10) no se envia; con ella si. | Primer intento: En diligenciamiento - ahora Enviado - certificacion: soporte.pdf | 5 | CUMPLE |
+| N02 | Formularios del cliente | Los bloques 2 a 10 no se muestran y el F4 se envia solo con el bloque 1. | F4 Enviado - prestamos: No - bloques visibles: 1 | 4 | CUMPLE |
+| N03 | Formularios del cliente | Con "Si" aparece el campo Indice; el envio se bloquea hasta elegir SOFR. | Primer intento: En diligenciamiento - ahora Enviado - indice SOFR | 6 | CUMPLE |
+| P01 | Formularios del cliente | El F5 figura No aplica con su motivo; la compuerta C-ARR no lo exige. | F5: No aplica - C-ARR: Faltan aceptar: F1, MAT (RN-PT-40) | 2 | CUMPLE |
+| P02 | Formularios del cliente | El envio se bloquea en el campo Prueba de la prestacion; con el adjunto se envia. | Primer intento: En diligenciamiento - ahora Enviado - prueba: evidencia-servicios.zip | 5 | CUMPLE |
+| Q01 | Formularios del cliente | Reactivar lo deja Pendiente; marcarlo otra vez pide el motivo y lo deja No aplica. | Tras reactivar: Pendiente - ahora No aplica - F6 marcado No aplica por Andres Gerente: La entidad no pertenece a un grupo multinacional | 4 | CUMPLE |
+| Q02 | Formularios del cliente | El campo calculado dice que supera el umbral de 81.000.000 UVT; al enviar queda el aviso en la bitacora. | F6 Enviado - F6: ingresos consolidados sobre el umbral de 81.000.000 UVT; hay informe pais por pais (RN-PT-15) | 4 | CUMPLE |
+| T01 | Formularios del cliente | Al enviar, el dato de la hoja 10 pasa al encargo y V2 senala la diferencia con la celda. | EEFF egresos $ 2.000.000.000 - Egresos con vinculados de la matriz ($ 3.195.000.000) difieren de los EEFF ($ 2.000.000.000). | 5 | CUMPLE |
+| U01 | Programador y tablero | El catalogo trae F1 a F6, MAT y F-C3; el campo muestra la clave F1.2.4.funciones y el destino nodo 2.5 del informe local. | 8 formularios en el catalogo - destino nodo 2.5 | 5 | CUMPLE |
+| D03 | Matriz de operaciones | V1 senala la Hoja Operaciones, celda D3, con boton Ir; V3 compara el F1 con la matriz (RN-PT-49). | V1 D3 - RN-PT-31 C4 - V2 Total egresos - V3 F1 2.12 numero de vinculados | 2 | CUMPLE |
 | D04 | Matriz de operaciones | Totales 27 a 33 cuadrados (R1125-14); XML con el nombre Dmuisca, marcado SIMULACION y "no se presenta". | Dmuisca_010112513202600000001.xml - casilla 27 = 3 - casilla 29 = $ 6.300.000.000 | 4 | CUMPLE |
 | E04 | Analisis economico | Dos bloqueos (RN-PT-61); con los motivos tipo revisados se guarda y C-EXT pasa a verde. | Bloqueos previos: true - descartes PC,PR,CA,PU - C-EXT verde | 5 | CUMPLE |
 | E05 | Analisis economico | El calculo del ajuste dice que el valor va a la casilla 86 (R1125-10). | Este ajuste va a la casilla 86 del formato 1125 (atributo ajuste; regla R1125-10)
@@ -176,9 +204,9 @@ Casilla 86 | 2 | CUMPLE |
 | H03 | Roles y portal | Codigo errado rechazado; con el correcto y la autorizacion (Ley 1581 de 2012) ve "Que me falta". | Antes: Invitado - ahora Activo | 5 | CUMPLE |
 | H04 | Roles y portal | El portal muestra Invitacion vencida; la firma ve el estado y puede reenviarla. | Invitacion del 2026-07-20 | 4 | CUMPLE |
 | H05 | Roles y portal | Sin fecha de vencimiento se rechaza (RN-PT-98); con fecha queda invitado con la seccion F2. | Tomas Tesoreria - Invitado externo - F2 - hasta 2026-09-30 | 5 | CUMPLE |
-| H06 | Roles y portal | F1 y F4 aparecen como asignados a otro usuario; la URL ajena da 403 y queda en la bitacora de ese encargo. | Acceso denegado (403) a RI-02 para Paula Colaboradora (el archivo pertenece a otro cliente) desde IP 192.0.2.15 (simulada) | 4 | CUMPLE |
-| H13 | Roles y portal | El F3 queda Enviado con la declaracion de veracidad a nombre de Paula; F1 y F4 siguen siendo de Mario. | F3: Enviado - firmado por Paula Colaboradora | 7 | CUMPLE |
-| H14 | Roles y portal | La observacion pasa a Respondida con la respuesta de Paula y el F2 vuelve a Enviado; Mario no tuvo que intervenir. | F2: Enviado - observacion Respondida - respondio Paula Colaboradora | 5 | CUMPLE |
+| H06 | Roles y portal | F1, F2, F3, F5 y F6 aparecen como asignados a otro usuario; la URL ajena da 403 y queda en la bitacora de ese encargo. | Acceso denegado (403) a RI-02 para Paula Colaboradora (el archivo pertenece a otro cliente) desde IP 192.0.2.15 (simulada) | 4 | CUMPLE |
+| H13 | Roles y portal | El F4 queda Enviado con la declaracion de veracidad a nombre de Paula; la relacion deuda / patrimonio se calcula sola; F1, F2, F3, F5 y F6 siguen siendo de Mario. | F4: Enviado - firmado por Paula Colaboradora | 6 | CUMPLE |
+| H14 | Roles y portal | La observacion pasa a Respondida con la respuesta de Paula y la MAT vuelve a Enviada; Mario no tuvo que intervenir. | MAT: Enviado - observacion Respondida - respondio Paula Colaboradora | 5 | CUMPLE |
 | H15 | Roles y portal | La peticion se rechaza y queda en la bitacora; el F1 no cambia; Paula no ve Mi equipo (solo el administrador invita). | F1: En diligenciamiento - Intento bloqueado: Paula Colaboradora quiso enviar el F1, asignado a otro usuario de su empresa | 3 | CUMPLE |
 | H07 | Roles y portal | Cada descarga queda en la bitacora; a los 16 minutos el enlace vencio y hay que generar otro (RN-PT-97). | 2 descargas y 1 intento con enlace vencido en la bitacora | 7 | CUMPLE |
 | H08 | Roles y portal | Un numero corto se rechaza; con todos los acuses el encargo pasa a Presentado. | Primer intento: Pendiente - etapa Presentado - DI Acuse DIAN 91000001234 (cargado por Tatiana Cliente) | 6 | CUMPLE |
@@ -236,7 +264,7 @@ Casilla 86 | 2 | CUMPLE |
 ## Ampliaciones hechas a la maqueta
 
 - CU-09: Se agregaron a la maqueta el estado Borrador del encargo y el boton Activar encargo con su aviso (AMPLIADA).
-- CU-16: Se agregaron a la maqueta la plantilla del F2 y el resumen previo a confirmar (AMPLIADA). El Excel es simulado.
+- CU-16: Se agregaron a la maqueta la plantilla de la MAT (10 hojas) y el resumen previo a confirmar (AMPLIADA). El Excel es simulado.
 - CU-17: Se agrego a la maqueta el expediente con huella y version, y el detector de residuos en Excel (AMPLIADA). La carga, el antimalware y la huella son simulados.
 - CU-18: Se agrego a la maqueta el estado Brecha declarada y su efecto en C-ARR (AMPLIADA).
 - CU-27: Decision del usuario: XML ilustrativo, marcado &laquo;no se presenta&raquo; y con la estructura por verificar contra el Anexo T6.3 (AMPLIADA).
@@ -250,6 +278,13 @@ Casilla 86 | 2 | CUMPLE |
 - CU-43: Se agregaron a la maqueta la publicacion inmutable y los enlaces de 15 minutos (AMPLIADA). Los archivos son simulados.
 - CU-47: Se agrego a la maqueta la seccion Mejora continua de la Biblioteca (AMPLIADA).
 - CU-48: Para este caso se agrego a la maqueta el boton Correr worker en Programar actividad (AMPLIADA).
+- CU-49: Catalogo oficial (nota 09, 2.13). Las familias y los 40 riesgos son los del requerimiento; los factores de control (1 / 0,6 / 0,3) son una propuesta de la maqueta.
+- CU-50: Catalogo oficial (nota 09). El F3 alimenta el nodo 2.2 del informe local.
+- CU-51: Catalogo oficial (nota 09, 10 bloques) con las mejoras 6.3.2: tasas especiales e indice, garantias, tabla de terminos / forma de pago / registro contable. Sin prestamos (caso N02) solo se envia el bloque 1.
+- CU-52: El contenido del F5 es una PROPUESTA de la maqueta: el requerimiento lo deja sin definir (decision D1). El marcado automatico sigue las reglas RN-PT-72 (servicios) y RN-PT-14 (grupo).
+- CU-53: Catalogo oficial (nota 09). El F6 alimenta el nodo 2.1 del informe local y el informe maestro.
+- CU-54: Catalogo oficial (nota 09, MAT de 10 hojas). El Excel es simulado.
+- CU-55: Trazabilidad del requerimiento (nota 09, 6.3 y RF-FRM).
 
 ## Decisiones y pendientes (E#)
 
@@ -261,10 +296,10 @@ Casilla 86 | 2 | CUMPLE |
 | E4 | CU-11 | Resuelto en la maqueta (ficha B06) | El administrador del cliente invita a colaboradores y externos y les asigna secciones; un externo exige vencimiento (RN-PT-98). |
 | E5 | CU-12 | Resuelto en la maqueta (ficha B07) | Una URL de archivo de otro cliente devuelve 403 y registra usuario, hora e IP. En desarrollo se repite como prueba de seguridad real. |
 | E6 | CU-15 | Resuelto en la maqueta (ficha C01) | Autoguardado y declaracion de veracidad al enviar cada formulario. |
-| E7 | CU-16 | Resuelto en la maqueta (ficha C02) | Plantilla Excel del F2 y resumen de lo leido antes de confirmar. |
+| E7 | CU-16 | Resuelto en la maqueta (ficha C02) | Plantilla Excel de la MAT (10 hojas) y resumen de lo leido antes de confirmar. |
 | E8 | CU-18 | Resuelto en la maqueta (ficha C04) | Estado Brecha declarada con motivo; cuenta como respondido y la ve el socio al aprobar C-ARR. |
 | E9 | CU-19 | Resuelto en la maqueta (ficha C05) | Observaciones por campo, con respuesta del cliente y cierre por la firma antes de aceptar. |
-| E10 | CU-22 | Resuelto en la maqueta (ficha C07) | C-ARR la aprueba el socio con los cuatro formularios aceptados. |
+| E10 | CU-22 | Resuelto en la maqueta (ficha C07) | C-ARR la aprueba el socio con todos los formularios que aplican aceptados. |
 | E11 | CU-43 | Resuelto en la maqueta (ficha G05) | Version publicada inmutable con SHA-256 y descarga con enlace de 15 minutos. |
 | E12 | CU-44 | Resuelto en la maqueta (ficha H01) | Los acuses los carga el cliente. |
 | E13 | CU-08, CU-33 a CU-38 | Resuelto en la maqueta (ficha F01 a F06) | Biblioteca metodologica, arbol de secciones, borradores con IA (simulada), cotejo y detector de residuos. |

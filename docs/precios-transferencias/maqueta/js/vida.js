@@ -36,7 +36,7 @@
     if (!e.vence) { return ''; }
     var dias = M.diffDays(e.vence, M.TODAY), presentado = e.etapa === 'Presentado', col = M.COLUMNAS.indexOf(e.etapa);
     var fr = presentado ? 1 : Math.max(0, Math.min(1, dias / 180));
-    var docs = (e.expediente || []).length, forms = ['F1', 'F2', 'F3', 'F4'].filter(function (k) { return e.forms[k].estado === 'Aceptado'; }).length;
+    var docs = (e.expediente || []).length, forms = M.formsCliente(e).filter(function (k) { return e.forms[k].estado === 'Aceptado'; }).length;
     var ser = serie(e), tot = ser.reduce(function (a, b) { return a + b; }, 0);
     var html = '<div class="sec full vv-pulso" id="vv-pulso"><div class="sec-h">' + I('activity') + '<h5>Pulso del encargo</h5><span class="vv-live"><i></i>En vivo</span><span class="sp"></span><span class="muted" style="font-size:11.5px">Se actualiza solo, como el tablero de Mantenimientos</span></div><div class="vv-grid">';
     html += '<div class="vv-tile" style="animation-delay:0s">' + ring(presentado ? 1 : fr, semColor(e), presentado ? '\u2713' : Math.max(0, dias), presentado ? 'present.' : 'd\u00edas') + '<div class="vv-tx"><small>VENCIMIENTO</small><b>' + M.fd(e.vence) + '</b><span class="vv-sem ' + e.sem.c + '"><i></i>' + h(e.sem.txt) + '</span></div></div>';

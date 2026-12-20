@@ -4,7 +4,7 @@
 
 Maqueta: `maqueta/index.html` (abrir en el navegador; pestana **Simulador de casos**). Cada caso restaura el estado base, mueve la interfaz real con un cursor simulado y verifica el resultado esperado. Enlace directo a un caso: `index.html#caso=A01`.
 
-Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **115 de 115 cumplen**.
+Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **129 de 129 cumplen**.
 
 ## Indice
 
@@ -20,9 +20,9 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 | B03 | Sujecion y obligaciones | Vencimiento por ultimo digito del NIT | T-GER | - | CUMPLE |
 | B04 | Sujecion y obligaciones | Matriz colombiana grande: presenta el informe pais por pais | T-MET | - | CUMPLE |
 | C01 | Formularios del cliente | El cliente diligencia F1 y lo envia | C-ADM | - | CUMPLE |
-| C02 | Formularios del cliente | La firma devuelve F2 con observacion | T-GER | Mario (C-ADM) | CUMPLE |
+| C02 | Formularios del cliente | La firma devuelve la matriz (MAT) con observacion | T-GER | Mario (C-ADM) | CUMPLE |
 | C03 | Formularios del cliente | Tasa del prestamo con error de escala x1.000 (RN-PT-51) | C-ADM | - | CUMPLE |
-| C04 | Formularios del cliente | La firma acepta los 4 formularios: pasa la compuerta C-ARR | T-GER | Sofia (T-SOC) | CUMPLE |
+| C04 | Formularios del cliente | La firma acepta los formularios que aplican: pasa la compuerta C-ARR | T-GER | Sofia (T-SOC) | CUMPLE |
 | C05 | Formularios del cliente | Invitado externo sin vencimiento no se crea (RN-PT-98) | T-GER | - | CUMPLE |
 | D01 | Matriz de operaciones | Importar Excel con tasa x1.000 y corregirla | T-DOC | - | CUMPLE |
 | D02 | Matriz de operaciones | Vinculado sin Tax ID bloquea el paquete 1125 | T-DOC | - | CUMPLE |
@@ -35,7 +35,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 | F04 | Programador y tablero | El flujo crea la tarea en el tablero del sistema y se abre con su flujo | T-GER | - | CUMPLE |
 | F05 | Programador y tablero | El avance de la tarea respeta la compuerta del flujo | T-GER | - | CUMPLE |
 | F06 | Programador y tablero | Disenador de flujos: la compuerta C-ARR sale por Aprobado o Devuelto | T-GER | - | CUMPLE |
-| F07 | Programador y tablero | Constructor de formularios: el F2 trae la regla de la tasa | T-GER | - | CUMPLE |
+| F07 | Programador y tablero | Constructor de formularios: el F4 trae la regla de la tasa | T-GER | - | CUMPLE |
 | G01 | Calidad y emision | Hallazgo sin RI-nn no se guarda; con RI pone el semaforo en rojo | T-QA | - | CUMPLE |
 | G02 | Calidad y emision | C-EMI: solo el socio aprueba y nunca con hallazgo A abierto | T-DOC | Sofia (T-SOC), Carla (T-QA) | CUMPLE |
 | G03 | Calidad y emision | Presentar ante la DIAN (simulado) y cargar acuses | T-SOC | - | CUMPLE |
@@ -50,9 +50,23 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 | A09 | Alta y configuracion | Festivos, JNC y tarifas de sancion por ano (E1) | T-MET | Sofia (T-SOC) | CUMPLE |
 | C06 | Formularios del cliente | Brecha declarada: el documento no existe y se dice por que | C-ADM | - | CUMPLE |
 | C07 | Formularios del cliente | Observacion por campo: abierta, respondida y cerrada | T-GER | Mario (C-ADM) | CUMPLE |
-| C08 | Formularios del cliente | F2 por plantilla Excel: resumen de lo leido antes de confirmar | C-ADM | - | CUMPLE |
+| C08 | Formularios del cliente | MAT por plantilla Excel de 10 hojas: resumen de lo leido antes de confirmar | C-ADM | - | CUMPLE |
 | C09 | Formularios del cliente | EEFF de 60 MB y anexos con hoja de otro cliente: RI-nn, SHA-256 y alerta | C-ADM | - | CUMPLE |
-| C10 | Formularios del cliente | C-ARR: la socia no aprueba con un F4 vacio; con todo aceptado si | T-SOC | Andres (T-GER), Mario (C-ADM) | CUMPLE |
+| C10 | Formularios del cliente | C-ARR: la socia no aprueba con un F2 vacio; con todo aceptado si | T-SOC | Andres (T-GER), Mario (C-ADM) | CUMPLE |
+| R01 | Formularios del cliente | F2 riesgos: calificar un riesgo calcula el inherente y el residual | C-ADM | - | CUMPLE |
+| R02 | Formularios del cliente | F2 riesgos: un riesgo marcado Si sin probabilidad no deja enviar | C-ADM | - | CUMPLE |
+| R03 | Formularios del cliente | F2 riesgos: la firma ve el resumen con la familia de mayor residual | T-GER | - | CUMPLE |
+| M01 | Formularios del cliente | F3 competencia: los segmentos no suman 100 % (RN-PT-46, aviso) | C-ADM | - | CUMPLE |
+| M02 | Formularios del cliente | F3 competencia: tabla repetible de competidores (agregar y quitar filas) | C-ADM | - | CUMPLE |
+| N01 | Formularios del cliente | F4 financiamiento: relacion deuda / patrimonio mayor que 2 a 1 (art. 118-1) | C-ADM | - | CUMPLE |
+| N02 | Formularios del cliente | F4 financiamiento: sin prestamos, el formulario se envia corto | C-ADM | - | CUMPLE |
+| N03 | Formularios del cliente | F4 financiamiento: la pregunta de tasas especiales pide el indice | C-ADM | - | CUMPLE |
+| P01 | Formularios del cliente | F5 (PROPUESTA): sin servicios ni intangibles el F5 no aplica y no cuenta para C-ARR | T-GER | - | CUMPLE |
+| P02 | Formularios del cliente | F5 (PROPUESTA): servicios del grupo sin prueba de prestacion no se envian (RN-PT-72) | C-ADM | - | CUMPLE |
+| Q01 | Formularios del cliente | F6 grupo / maestro: sin grupo multinacional no aplica; la firma lo reactiva y lo vuelve a marcar | T-GER | - | CUMPLE |
+| Q02 | Formularios del cliente | F6 grupo / maestro: ingresos consolidados sobre el umbral del informe pais por pais | C-ADM | - | CUMPLE |
+| T01 | Formularios del cliente | MAT hoja 10: el cuadre con los EEFF alimenta la validacion V2 de la matriz | C-ADM | Diego (T-DOC) | CUMPLE |
+| U01 | Programador y tablero | Constructor de formularios: codigo estable y mapa de destino de cada campo | T-GER | - | CUMPLE |
 | D03 | Matriz de operaciones | Validaciones V1 a V3 con la celda exacta | T-DOC | - | CUMPLE |
 | D04 | Matriz de operaciones | Paquete 1125: totales de las casillas 27 a 33 y XML de ejemplo | T-DOC | - | CUMPLE |
 | E04 | Analisis economico | F-C3 sin justificacion o sin descarte no se guarda | T-DOC | - | CUMPLE |
@@ -303,9 +317,9 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 ### C01 - El cliente diligencia F1 y lo envia
 
 - **Lo hace:** Mario Cliente (C-ADM)
-- **Contexto:** Mario (cliente) entra a su portal, abre F1, digita un DV equivocado, lo corrige, adjunta el organigrama y envia.
+- **Contexto:** Mario (cliente) entra a su portal, abre el F1 (analisis funcional), digita un DV equivocado, lo corrige, adjunta el certificado de existencia, completa el resto y envia.
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** F1 queda Enviado con la declaracion de veracidad; el organigrama recibe RI-nn y huella; el DV erroneo se senalo en vivo.
+- **Esperado:** F1 queda Enviado con la declaracion de veracidad; el certificado recibe RI-nn y huella; el DV erroneo se senalo en vivo.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
@@ -313,68 +327,65 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 2. Abrir F1
 3. Digitar DV 9 (incorrecto)
 4. Corregir el DV
-5. Adjuntar el organigrama (simulado)
-6. Enviar a la firma
-7. Marcar la declaracion de veracidad y confirmar
+5. Adjuntar el certificado de existencia (simulado)
+6. Completar las secciones 2.2 a 2.12 con el relleno de ejemplo
+7. Enviar a la firma
+8. Marcar la declaracion de veracidad y confirmar
 
 **Resultado obtenido:** CUMPLE - F1: Enviado
 
-### C02 - La firma devuelve F2 con observacion
+### C02 - La firma devuelve la matriz (MAT) con observacion
 
 - **Lo hace:** Andres Gerente (T-GER) - **Relevo:** Mario (C-ADM)
-- **Contexto:** El gerente revisa F2 enviado y lo devuelve; el cliente ve la observacion en su portal.
+- **Contexto:** El gerente revisa la MAT enviada y la devuelve; el cliente ve la observacion en su portal.
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** F2 Devuelto con la observacion visible para el cliente.
+- **Esperado:** MAT Devuelta con la observacion visible para el cliente.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
 1. Abrir EMPRESA DEMO - Formularios
-2. Abrir F2 (Enviado)
+2. Abrir la MAT (Enviada)
 3. Pulsar Devolver con observacion
 4. Escribir la observacion y guardar
-5. Ahora entra Mario (administrador del cliente): ve el F2 devuelto en su portal
+5. Ahora entra Mario (administrador del cliente): ve la MAT devuelta en su portal
 
-**Resultado obtenido:** CUMPLE - F2: Devuelto - Falta el contrato del prestamo con Grupo Demo Holdings
+**Resultado obtenido:** CUMPLE - MAT: Devuelto - Falta el contrato del prestamo con Grupo Demo Holdings
 
 ### C03 - Tasa del prestamo con error de escala x1.000 (RN-PT-51)
 
 - **Lo hace:** Mario Cliente (C-ADM)
-- **Contexto:** Con F2 devuelto, el cliente escribe la tasa 6800 (quiso decir 6,8 %).
-- **Asi arranca:** El F2 de EMPRESA DEMO fue devuelto por la firma con la observacion "Revise la tasa del prestamo"; entra Mario (cliente).
+- **Contexto:** Con el F4 (financiamiento) devuelto, el cliente escribe la tasa 6800 (quiso decir 6,8 %).
+- **Asi arranca:** El F4 de EMPRESA DEMO estaba diligenciado y fue devuelto por la firma con la observacion "Revise la tasa del prestamo"; entra Mario (cliente).
 - **Esperado:** El campo se marca en rojo y no deja enviar; con 6,8 se envia.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir F2 devuelto
-2. La matriz y los contratos ya estan en el expediente (RI-nn y huella) (mirar)
+1. Abrir el F4 devuelto
+2. El bloque 1 dice que hay prestamos: se ven los bloques 2 a 10 (mirar)
 3. Escribir la tasa 6800
 4. Intentar enviar: bloqueado
 5. Corregir a 6,8 y enviar
 6. Confirmar con la declaracion de veracidad
 
-**Resultado obtenido:** CUMPLE - F2: Enviado - tasa 6,8
+**Resultado obtenido:** CUMPLE - F4: Enviado - tasa 6,8
 
-### C04 - La firma acepta los 4 formularios: pasa la compuerta C-ARR
+### C04 - La firma acepta los formularios que aplican: pasa la compuerta C-ARR
 
 - **Lo hace:** Andres Gerente (T-GER) - **Relevo:** Sofia (T-SOC)
-- **Contexto:** El cliente envio todo; el gerente acepta F1 a F4.
-- **Asi arranca:** El cliente ya envio F1, F2, F3 y F4 de EMPRESA DEMO (con datos de ejemplo); entra el gerente.
-- **Esperado:** Con los 4 aceptados el encargo pasa a Validacion (C-ARR); la socia aprueba la compuerta y pasa a Analisis.
+- **Contexto:** El cliente envio los 7 formularios que aplican; F2 a F6 ya estan aceptados y el gerente acepta los dos que faltan (F1 y MAT).
+- **Asi arranca:** El cliente ya envio los 7 formularios de EMPRESA DEMO (con datos de ejemplo); la firma ya acepto F2, F3, F4, F5 y F6; entra el gerente.
+- **Esperado:** Con todos los que aplican aceptados el encargo pasa a Validacion (C-ARR); la socia aprueba la compuerta y pasa a Analisis.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir EMPRESA DEMO - Formularios
+1. Abrir EMPRESA DEMO - Formularios: faltan F1 y MAT
 2. Abrir F1
 3. Aceptar F1
-4. Abrir F2
-5. Aceptar F2
-6. Abrir F3
-7. Aceptar F3
-8. Abrir F4
-9. Aceptar F4: el encargo llega a la compuerta C-ARR
-10. Ahora entra Sofia (socia)
-11. Abrir EMPRESA DEMO
-12. Aprobar la compuerta C-ARR
+4. Abrir la MAT
+5. Aceptar la MAT: el encargo llega a la compuerta C-ARR
+6. Ahora entra Sofia (socia)
+7. Abrir EMPRESA DEMO
+8. Aprobar la compuerta C-ARR
 
 **Resultado obtenido:** CUMPLE - C-ARR OK - etapa Analisis
 
@@ -526,14 +537,14 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 1. Ir al tablero de tareas
 2. Arrastrar la tarjeta IL de EMPRESA DEMO a Analisis: rechazado
 
-**Resultado obtenido:** CUMPLE - Columna Insumos del cliente - Intento bloqueado de mover T-PT-0002 a Analisis: El cliente no ha enviado F1, F3, F4 (RN-PT-40)
+**Resultado obtenido:** CUMPLE - Columna Insumos del cliente - Intento bloqueado de mover T-PT-0002 a Analisis: El cliente no ha enviado F1, F2, F3, F4, F5, F6 (RN-PT-40)
 
 ### F04 - El flujo crea la tarea en el tablero del sistema y se abre con su flujo
 
 - **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** Se dispara la programacion CbC de EMPRESA DEMO. La tarea cae en el tablero del sistema (Administrar actividades) y se abre en el modal de tarea con el diagrama BPMN y sus formularios vinculados.
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** Tarjeta nueva en el tablero PRY-0071; la tarea muestra el flujo FLW-PT-CBC con la etapa actual y el formulario F1 (FORX-201) del constructor.
+- **Esperado:** Tarjeta nueva en el tablero PRY-0071; la tarea muestra el flujo FLW-PT-CBC con la etapa actual y el formulario F6 grupo / maestro (FORX-206) del constructor.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
@@ -544,7 +555,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 5. Abrir la tarjeta: diagrama del flujo con la etapa actual
 6. Pestana Aplicaciones: formularios vinculados del constructor
 
-**Resultado obtenido:** CUMPLE - T-PT-0028 en PRY-0071 - formularios vinculados: FORX-201 - En diligenciamiento
+**Resultado obtenido:** CUMPLE - T-PT-0028 en PRY-0071 - formularios vinculados: FORX-206 - Pendiente
 
 ### F05 - El avance de la tarea respeta la compuerta del flujo
 
@@ -559,7 +570,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 2. Abrir la tarjeta IL de EMPRESA DEMO
 3. Cambiar el Avance a Analisis: rechazado
 
-**Resultado obtenido:** CUMPLE - Columna Insumos del cliente - Intento bloqueado de mover T-PT-0002 a Analisis: El cliente no ha enviado F1, F3, F4 (RN-PT-40)
+**Resultado obtenido:** CUMPLE - Columna Insumos del cliente - Intento bloqueado de mover T-PT-0002 a Analisis: El cliente no ha enviado F1, F2, F3, F4, F5, F6 (RN-PT-40)
 
 ### F06 - Disenador de flujos: la compuerta C-ARR sale por Aprobado o Devuelto
 
@@ -576,17 +587,17 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 **Resultado obtenido:** CUMPLE - Nodo: Validar insumos (compuerta C-ARR) - salidas Aprobado / Devuelto
 
-### F07 - Constructor de formularios: el F2 trae la regla de la tasa
+### F07 - Constructor de formularios: el F4 trae la regla de la tasa
 
 - **Lo hace:** Andres Gerente (T-GER)
-- **Contexto:** Se abre el F2 en el constructor de formularios del sistema (motor EAV, modulo 000131) y se revisan las reglas del campo de la tasa del prestamo.
+- **Contexto:** Se abre el F4 (financiamiento) en el constructor de formularios del sistema (motor EAV, modulo 000131) y se revisan las reglas del campo de la tasa del prestamo.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** El campo es condicional (visible si hay prestamos) y valida el rango de la tasa (RN-PT-51).
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
 1. Ir a Formularios
-2. Abrir F2 en el constructor
+2. Abrir F4 en el constructor
 3. Seleccionar el campo Tasa pactada
 4. Ver la pestana Reglas
 
@@ -660,7 +671,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 3. Presentar (simulado)
 4. Ver los acuses en el panel lateral (mirar)
 
-**Resultado obtenido:** CUMPLE - DI Presentada - Acuse DIAN 91175478 (simulado)
+**Resultado obtenido:** CUMPLE - DI Presentada - Acuse DIAN 91461950 (simulado)
 
 ### G04 - Presentacion extemporanea y exposicion a sancion
 
@@ -845,128 +856,360 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 ### C06 - Brecha declarada: el documento no existe y se dice por que
 
 - **Lo hace:** Mario Cliente (C-ADM)
-- **Contexto:** El F2 fue devuelto y no hay contratos escritos con el vinculado. Mario declara la brecha con su motivo.
-- **Asi arranca:** El F2 de EMPRESA DEMO fue devuelto ("Falta el contrato del prestamo") y el campo Contratos esta vacio; entra Mario (cliente).
+- **Contexto:** La MAT fue devuelta y no hay contratos escritos con el vinculado. Mario declara la brecha con su motivo.
+- **Asi arranca:** La MAT de EMPRESA DEMO fue devuelta ("Falta el contrato del prestamo") y el campo Contratos esta vacio; entra Mario (cliente).
 - **Esperado:** El campo queda como Brecha declarada, cuenta para enviar y la socia la ve al aprobar C-ARR.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir el F2 devuelto
+1. Abrir la MAT devuelta
 2. No existe: pulsar Declarar brecha en Contratos
 3. Escribir el motivo y confirmar
 4. Pulsar Enviar a la firma
 5. Marcar la declaracion de veracidad y confirmar
 
-**Resultado obtenido:** CUMPLE - F2 Enviado - brecha: La compania no tiene contratos escritos con este vinculado
+**Resultado obtenido:** CUMPLE - MAT Enviado - brecha: La compania no tiene contratos escritos con este vinculado
 
 ### C07 - Observacion por campo: abierta, respondida y cerrada
 
 - **Lo hace:** Andres Gerente (T-GER) - **Relevo:** Mario (C-ADM)
-- **Contexto:** El gerente observa el campo Contratos del F2; Mario responde y reenvia; el gerente cierra y acepta.
-- **Asi arranca:** El cliente ya envio el F2 de EMPRESA DEMO con datos de ejemplo; entra el gerente.
-- **Esperado:** La observacion pasa Abierta, Respondida y Cerrada; el F2 queda Aceptado solo despues de cerrarla.
+- **Contexto:** El gerente observa el campo Contratos de la MAT; Mario responde y reenvia; el gerente cierra y acepta.
+- **Asi arranca:** El cliente ya envio la MAT de EMPRESA DEMO con datos de ejemplo; entra el gerente.
+- **Esperado:** La observacion pasa Abierta, Respondida y Cerrada; la MAT queda Aceptada solo despues de cerrarla.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
 1. Abrir EMPRESA DEMO - Formularios
-2. Abrir el F2 enviado
+2. Abrir la MAT enviada
 3. Pulsar Observar en el campo Contratos
 4. Escribir la observacion y guardar
 5. Devolver: viaja la observacion del campo
 6. Ahora entra Mario (administrador del cliente)
-7. Abrir el F2 devuelto
+7. Abrir la MAT devuelta
 8. Pulsar Responder en la observacion
 9. Escribir la respuesta y guardar
 10. Pulsar Enviar a la firma
 11. Marcar la declaracion de veracidad y confirmar
 12. Ahora entra Andres (gerente del encargo)
 13. Abrir EMPRESA DEMO - Formularios
-14. Abrir el F2 reenviado
+14. Abrir la MAT reenviada
 15. Intentar aceptar con la observacion sin cerrar: bloqueado
 16. Cerrar la observacion
-17. Aceptar el F2
+17. Aceptar la MAT
 
 **Resultado obtenido:** CUMPLE - Antes de cerrar: Enviado - ahora Aceptado - observacion Cerrada
 
-### C08 - F2 por plantilla Excel: resumen de lo leido antes de confirmar
+### C08 - MAT por plantilla Excel de 10 hojas: resumen de lo leido antes de confirmar
 
 - **Lo hace:** Mario Cliente (C-ADM)
-- **Contexto:** Mario descarga la plantilla del F2, la diligencia fuera de linea y la carga.
-- **Asi arranca:** El F2 de EMPRESA DEMO fue devuelto con la observacion "Use la plantilla" y sin matriz cargada; entra Mario (cliente).
-- **Esperado:** Antes de guardar ve vinculados, operaciones, totales y alertas; al confirmar queda en el expediente con RI-nn.
+- **Contexto:** Mario descarga la plantilla de la matriz (10 hojas; la prioritaria es Reporte Operaciones), la diligencia fuera de linea y la carga.
+- **Asi arranca:** La MAT de EMPRESA DEMO fue devuelta con la observacion "Use la plantilla" y sin matriz cargada; entra Mario (cliente).
+- **Esperado:** Antes de guardar ve vinculados, operaciones, totales y alertas; al confirmar queda en el expediente con RI-nn y las 10 hojas quedan marcadas como leidas.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir el F2
+1. Abrir la MAT
 2. Descargar la plantilla
 3. Cargar la plantilla diligenciada: resumen
-4. Confirmar la carga
+4. Confirmar la carga: las 10 hojas quedan leidas
 
-**Resultado obtenido:** CUMPLE - plantilla-F2-ENC-25-001-diligenciada.xlsx - RI-03 - 4 vinculados
+**Resultado obtenido:** CUMPLE - plantilla-MAT-ENC-25-001-diligenciada.xlsx - RI-01 - 10 hojas leidas
 
 ### C09 - EEFF de 60 MB y anexos con hoja de otro cliente: RI-nn, SHA-256 y alerta
 
 - **Lo hace:** Mario Cliente (C-ADM)
 - **Contexto:** Mario carga los estados financieros (60 MB) y un Excel de anexos que trae una hoja de otra empresa y vinculos externos.
-- **Asi arranca:** estado base de la maqueta.
+- **Asi arranca:** La MAT de EMPRESA DEMO fue devuelta con la observacion "Faltan los soportes"; entra Mario (cliente).
 - **Esperado:** Cada archivo recibe RI-nn y huella; el Excel muestra las alertas RN-PT-44.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir el F3
+1. Abrir la MAT (soportes)
 2. Adjuntar los estados financieros (60 MB)
 3. Adjuntar los anexos en Excel
 4. Ver las alertas del Excel (RN-PT-44) junto al archivo, con su RI-nn y huella (mirar)
 
-**Resultado obtenido:** CUMPLE - RI-03 60 MB - RI-04 con 2 alertas
+**Resultado obtenido:** CUMPLE - RI-01 60 MB - RI-02 con 2 alertas
 
-### C10 - C-ARR: la socia no aprueba con un F4 vacio; con todo aceptado si
+### C10 - C-ARR: la socia no aprueba con un F2 vacio; con todo aceptado si
 
 - **Lo hace:** Sofia Socia (T-SOC) - **Relevo:** Andres (T-GER), Mario (C-ADM)
-- **Contexto:** EMPRESA DEMO tiene F1 a F3 aceptados y un F4 que llego vacio.
-- **Asi arranca:** EMPRESA DEMO tiene F1, F2 y F3 aceptados y un F4 que llego vacio; entra la socia.
-- **Esperado:** Bloqueada (RN-PT-40); el gerente no puede aceptar un F4 vacio; tras completarlo, la socia aprueba y el encargo pasa a Analisis.
+- **Contexto:** EMPRESA DEMO tiene todos los formularios aceptados menos el F2 (riesgos), que llego vacio.
+- **Asi arranca:** EMPRESA DEMO tiene F1, F3, F4, F5, F6 y MAT aceptados y un F2 que llego vacio; entra la socia.
+- **Esperado:** Bloqueada (RN-PT-40); el gerente no puede aceptar un F2 vacio; tras calificarlo, la socia aprueba y el encargo pasa a Analisis.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
 1. Abrir EMPRESA DEMO
-2. Intentar aprobar C-ARR: bloqueada por el F4 vacio
+2. Intentar aprobar C-ARR: bloqueada por el F2 vacio
 3. Ahora entra Andres (gerente del encargo)
 4. Abrir EMPRESA DEMO - Formularios
-5. Abrir el F4
-6. Intentar aceptar el F4 vacio: bloqueado
+5. Abrir el F2
+6. Intentar aceptar el F2 vacio: bloqueado
 7. Pulsar Devolver
 8. Escribir el motivo y confirmar
 9. Ahora entra Mario (administrador del cliente)
-10. Abrir el F4 devuelto
-11. Diligenciar el cuestionario (relleno de ejemplo)
+10. Abrir el F2 devuelto
+11. Calificar los 40 riesgos (relleno de ejemplo)
 12. Pulsar Enviar a la firma
 13. Marcar la declaracion de veracidad y confirmar
 14. Ahora entra Andres (gerente del encargo)
 15. Abrir EMPRESA DEMO - Formularios
-16. Abrir el F4 completo
-17. Aceptar el F4
+16. Abrir el F2 calificado
+17. Aceptar el F2
 18. Ahora entra Sofia (socia)
 19. Abrir EMPRESA DEMO
 20. Aprobar C-ARR: pasa a Analisis
 
 **Resultado obtenido:** CUMPLE - Primer intento: nadie - C-ARR por Sofia Socia - etapa Analisis
 
+### R01 - F2 riesgos: calificar un riesgo calcula el inherente y el residual
+
+- **Lo hace:** Mario Cliente (C-ADM)
+- **Contexto:** Mario abre el F2 (40 riesgos en 7 familias) y califica "Caida de la demanda": aplica, probabilidad 4, impacto 5, control parcial.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Inherente = 4 x 5 = 20; residual = 20 x 0,6 = 12; el resumen cuenta 1 riesgo que aplica.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir el F2 (riesgos)
+2. Marcar que "Caida de la demanda" aplica: aparecen probabilidad, impacto y control
+3. Probabilidad 4
+4. Impacto 5: el inherente queda en 20
+5. Control Parcial: el residual queda en 12 y el resumen cuenta 1 riesgo
+
+**Resultado obtenido:** CUMPLE - Inherente 20 - residual 12,0 - riesgos que aplican: 1
+
+### R02 - F2 riesgos: un riesgo marcado Si sin probabilidad no deja enviar
+
+- **Lo hace:** Mario Cliente (C-ADM)
+- **Contexto:** Mario califico los 40 riesgos pero dejo "Interrupcion de la produccion" marcado Si sin probabilidad ni impacto.
+- **Asi arranca:** Mario califico los 40 riesgos del F2 de EMPRESA DEMO, pero "Interrupcion de la produccion" quedo marcado Si sin probabilidad ni impacto; entra Mario (cliente).
+- **Esperado:** El envio se bloquea y la fila queda senalada; al completar probabilidad e impacto el F2 se envia.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir el F2
+2. Intentar enviar: bloqueado por el riesgo incompleto
+3. Completar la probabilidad (2)
+4. Completar el impacto (3)
+5. Enviar a la firma
+6. Marcar la declaracion de veracidad y confirmar
+
+**Resultado obtenido:** CUMPLE - Primer intento: En diligenciamiento - ahora Enviado - incompletos 0
+
+### R03 - F2 riesgos: la firma ve el resumen con la familia de mayor residual
+
+- **Lo hace:** Andres Gerente (T-GER)
+- **Contexto:** El gerente revisa el F2 enviado por EMPRESA DEMO: cuantos riesgos aplican, inherente y residual promedio y la familia con mayor residual.
+- **Asi arranca:** EMPRESA DEMO envio el F2 con los 40 riesgos calificados; entra el gerente.
+- **Esperado:** El resumen calculado muestra 27 riesgos que aplican y la familia con mayor residual.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir EMPRESA DEMO - Formularios
+2. Abrir el F2 enviado: matriz por familias y resumen calculado
+
+**Resultado obtenido:** CUMPLE - 27 riesgo(s) aplican - inherente promedio 8,7 - residual promedio 5,9 - familia con mayor residual: Inventario y producto
+
+### M01 - F3 competencia: los segmentos no suman 100 % (RN-PT-46, aviso)
+
+- **Lo hace:** Mario Cliente (C-ADM)
+- **Contexto:** Mario diligencio el F3 con ventas por segmento 70 % y 20 %. El sistema avisa que suman 90 %; corrige a 30 % y envia.
+- **Asi arranca:** Mario diligencio el F3 de EMPRESA DEMO con dos segmentos (Alimentos 70 %, Farmaceutico 20 %); entra Mario (cliente).
+- **Esperado:** El aviso aparece sin bloquear; con 70 + 30 la suma es 100 % y el F3 se envia.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir el F3: la tabla de segmentos suma 90 % y avisa
+2. Corregir Farmaceutico a 30 %: la suma llega a 100 %
+3. Enviar a la firma
+4. Marcar la declaracion de veracidad y confirmar
+
+**Resultado obtenido:** CUMPLE - Aviso con 90 %: si - suma final 100 % - F3 Enviado
+
+### M02 - F3 competencia: tabla repetible de competidores (agregar y quitar filas)
+
+- **Lo hace:** Mario Cliente (C-ADM)
+- **Contexto:** Mario agrega un competidor en la tabla repetible, luego agrega otra fila y la quita.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Queda una sola fila con el competidor escrito.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir el F3
+2. Agregar una fila a Principales competidores
+3. Escribir el competidor
+4. Agregar otra fila
+5. Quitar la fila sobrante
+
+**Resultado obtenido:** CUMPLE - 1 fila(s): Envases Andinos
+
+### N01 - F4 financiamiento: relacion deuda / patrimonio mayor que 2 a 1 (art. 118-1)
+
+- **Lo hace:** Mario Cliente (C-ADM)
+- **Contexto:** Mario diligencio el F4 con patrimonio liquido de 3.000 millones y deuda promedio con vinculados de 7.500 millones.
+- **Asi arranca:** Mario diligencio el F4 de EMPRESA DEMO: patrimonio liquido 3.000 millones, deuda promedio con vinculados 7.500 millones; entra Mario (cliente).
+- **Esperado:** El bloque 7 calcula 2,5 a 1 y alerta; sin la certificacion del revisor fiscal (bloque 10) no se envia; con ella si.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir el F4: el bloque 7 calcula 2,5 a 1 y alerta (RN-PT-73)
+2. Intentar enviar: falta la certificacion del revisor fiscal (bloque 10)
+3. Adjuntar la certificacion (simulado)
+4. Enviar a la firma
+5. Marcar la declaracion de veracidad y confirmar
+
+**Resultado obtenido:** CUMPLE - Primer intento: En diligenciamiento - ahora Enviado - certificacion: soporte.pdf
+
+### N02 - F4 financiamiento: sin prestamos, el formulario se envia corto
+
+- **Lo hace:** Mario Cliente (C-ADM)
+- **Contexto:** En la correccion del AG 2024 la firma reactivo el F4; ese ano la compania no tuvo prestamos con vinculados. Mario responde No en el bloque 1.
+- **Asi arranca:** En la correccion del AG 2024 de EMPRESA DEMO la firma reactivo el F4 (quedo Pendiente); entra Mario (cliente).
+- **Esperado:** Los bloques 2 a 10 no se muestran y el F4 se envia solo con el bloque 1.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir el F4 del AG 2024
+2. Responder No en el bloque 1: los bloques 2 a 10 desaparecen
+3. Enviar a la firma (F4 corto)
+4. Marcar la declaracion de veracidad y confirmar
+
+**Resultado obtenido:** CUMPLE - F4 Enviado - prestamos: No - bloques visibles: 1
+
+### N03 - F4 financiamiento: la pregunta de tasas especiales pide el indice
+
+- **Lo hace:** Mario Cliente (C-ADM)
+- **Contexto:** Mario indica que una tasa es variable (bloque 4): aparece el indice de referencia y sin el no se envia.
+- **Asi arranca:** Mario diligencio el F4 de EMPRESA DEMO con tasa fija; entra Mario (cliente).
+- **Esperado:** Con "Si" aparece el campo Indice; el envio se bloquea hasta elegir SOFR.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir el F4
+2. Responder Si en el bloque 4: aparece el indice de referencia
+3. Intentar enviar sin indice: bloqueado
+4. Elegir SOFR
+5. Enviar a la firma
+6. Marcar la declaracion de veracidad y confirmar
+
+**Resultado obtenido:** CUMPLE - Primer intento: En diligenciamiento - ahora Enviado - indice SOFR
+
+### P01 - F5 (PROPUESTA): sin servicios ni intangibles el F5 no aplica y no cuenta para C-ARR
+
+- **Lo hace:** Andres Gerente (T-GER)
+- **Contexto:** COMERCIAL EJEMPLO solo compra y vende inventarios con sus vinculados. El F5 quedo No aplica desde la creacion del encargo.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** El F5 figura No aplica con su motivo; la compuerta C-ARR no lo exige.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir COMERCIAL EJEMPLO - Formularios: el F5 figura No aplica con su motivo
+2. Ver la compuerta C-ARR en el resumen: no exige el F5
+
+**Resultado obtenido:** CUMPLE - F5: No aplica - C-ARR: Faltan aceptar: F1, MAT (RN-PT-40)
+
+### P02 - F5 (PROPUESTA): servicios del grupo sin prueba de prestacion no se envian (RN-PT-72)
+
+- **Lo hace:** Mario Cliente (C-ADM)
+- **Contexto:** EMPRESA DEMO recibe servicios administrativos del grupo. Mario diligencio el F5 sin adjuntar la prueba de la prestacion.
+- **Asi arranca:** Mario diligencio el F5 de EMPRESA DEMO sin la prueba de la prestacion de los servicios; entra Mario (cliente).
+- **Esperado:** El envio se bloquea en el campo Prueba de la prestacion; con el adjunto se envia.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir el F5 (PROPUESTA)
+2. Intentar enviar sin la prueba de prestacion: bloqueado
+3. Adjuntar la prueba de la prestacion (simulado)
+4. Enviar a la firma
+5. Marcar la declaracion de veracidad y confirmar
+
+**Resultado obtenido:** CUMPLE - Primer intento: En diligenciamiento - ahora Enviado - prueba: evidencia-servicios.zip
+
+### Q01 - F6 grupo / maestro: sin grupo multinacional no aplica; la firma lo reactiva y lo vuelve a marcar
+
+- **Lo hace:** Andres Gerente (T-GER)
+- **Contexto:** El encargo de una entidad sin grupo multinacional trae el F6 en No aplica. El gerente lo reactiva por error y lo vuelve a marcar con su motivo.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Reactivar lo deja Pendiente; marcarlo otra vez pide el motivo y lo deja No aplica.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir el encargo sin grupo - Formularios: el F6 figura No aplica
+2. Pulsar Reactivar: el F6 vuelve a exigirse
+3. Pulsar Marcar No aplica
+4. Escribir el motivo y confirmar
+
+**Resultado obtenido:** CUMPLE - Tras reactivar: Pendiente - ahora No aplica - F6 marcado No aplica por Andres Gerente: La entidad no pertenece a un grupo multinacional
+
+### Q02 - F6 grupo / maestro: ingresos consolidados sobre el umbral del informe pais por pais
+
+- **Lo hace:** Mario Cliente (C-ADM)
+- **Contexto:** Mario escribe ingresos consolidados del grupo de 5 billones: el sistema avisa que hay informe pais por pais (RN-PT-15).
+- **Asi arranca:** Mario diligencio el F6 de EMPRESA DEMO; entra Mario (cliente).
+- **Esperado:** El campo calculado dice que supera el umbral de 81.000.000 UVT; al enviar queda el aviso en la bitacora.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir el F6 (grupo / maestro): el umbral se evalua con el dato del encargo
+2. Escribir ingresos consolidados de 5 billones: supera el umbral y avisa
+3. Enviar a la firma
+4. Marcar la declaracion de veracidad y confirmar
+
+**Resultado obtenido:** CUMPLE - F6 Enviado - F6: ingresos consolidados sobre el umbral de 81.000.000 UVT; hay informe pais por pais (RN-PT-15)
+
+### T01 - MAT hoja 10: el cuadre con los EEFF alimenta la validacion V2 de la matriz
+
+- **Lo hace:** Mario Cliente (C-ADM) - **Relevo:** Diego (T-DOC)
+- **Contexto:** Mario reenvia la MAT con egresos con vinculados de 2.000 millones segun los EEFF; la matriz suma 3.100. Diego ve la alerta V2 en la matriz.
+- **Asi arranca:** La MAT de EMPRESA DEMO fue devuelta con la observacion "Revise el cuadre con los EEFF" y Mario escribio egresos con vinculados de 2.000 millones; entra Mario (cliente).
+- **Esperado:** Al enviar, el dato de la hoja 10 pasa al encargo y V2 senala la diferencia con la celda.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir la MAT devuelta: hoja 10, cuadre con los estados financieros
+2. Enviar a la firma
+3. Marcar la declaracion de veracidad y confirmar
+4. Ahora entra Diego (documentador / analista)
+5. Abrir EMPRESA DEMO - Matriz: V2 senala la diferencia con los EEFF
+
+**Resultado obtenido:** CUMPLE - EEFF egresos $ 2.000.000.000 - Egresos con vinculados de la matriz ($ 3.195.000.000) difieren de los EEFF ($ 2.000.000.000).
+
+## Programador y tablero
+
+### U01 - Constructor de formularios: codigo estable y mapa de destino de cada campo
+
+- **Lo hace:** Andres Gerente (T-GER)
+- **Contexto:** Se abre el F1 en el constructor del sistema y se revisa el campo Funciones principales: su clave estable y el nodo del documento que alimenta.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** El catalogo trae F1 a F6, MAT y F-C3; el campo muestra la clave F1.2.4.funciones y el destino nodo 2.5 del informe local.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Ir a Formularios: el catalogo del requerimiento (F1 a F6, MAT y F-C3)
+2. Abrir F1 en el constructor
+3. Seleccionar el campo Funciones principales
+4. Diseno: la clave estable del campo es F1.2.4.funciones (mirar)
+5. Pestana Datos: destino nodo 2.5 del informe local
+
+**Resultado obtenido:** CUMPLE - 8 formularios en el catalogo - destino nodo 2.5
+
 ## Matriz de operaciones
 
 ### D03 - Validaciones V1 a V3 con la celda exacta
 
 - **Lo hace:** Diego Documentador (T-DOC)
-- **Contexto:** La matriz de EMPRESA DEMO trae un monto en cero y el F2 declara 3 vinculados cuando la matriz tiene 4.
-- **Asi arranca:** La matriz de EMPRESA DEMO trae un monto en cero (fila 2) y el F2 declara 3 vinculados cuando la matriz tiene 4.
-- **Esperado:** V1 senala la Hoja Operaciones, celda D3, con boton Ir; V3 compara el F2 con la matriz.
+- **Contexto:** La matriz de EMPRESA DEMO trae un monto en cero y el F1 (seccion 2.12) declara 3 vinculados cuando la matriz tiene 4.
+- **Asi arranca:** La matriz de EMPRESA DEMO trae un monto en cero (fila 2) y el F1 (2.12) declara 3 vinculados cuando la matriz tiene 4.
+- **Esperado:** V1 senala la Hoja Operaciones, celda D3, con boton Ir; V3 compara el F1 con la matriz (RN-PT-49).
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
 1. Abrir EMPRESA DEMO - Matriz
 2. Ir a la celda D3
 
-**Resultado obtenido:** CUMPLE - V1 D3 - RN-PT-31 C4 - V2 Total egresos - V3 F2 numero de vinculados
+**Resultado obtenido:** CUMPLE - V1 D3 - RN-PT-31 C4 - V2 Total egresos - V3 F1 2.12 numero de vinculados
 
 ### D04 - Paquete 1125: totales de las casillas 27 a 33 y XML de ejemplo
 
@@ -1262,13 +1505,13 @@ Casilla 86
 ### H06 - La colaboradora solo ve sus secciones y no abre archivos de otro cliente
 
 - **Lo hace:** Paula Colaboradora (C-COL)
-- **Contexto:** Paula tiene asignados F2 y F3. Pega la URL de un archivo de COMERCIAL EJEMPLO.
+- **Contexto:** Paula tiene asignados la MAT y el F4. Pega la URL de un archivo de COMERCIAL EJEMPLO.
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** F1 y F4 aparecen como asignados a otro usuario; la URL ajena da 403 y queda en la bitacora de ese encargo.
+- **Esperado:** F1, F2, F3, F5 y F6 aparecen como asignados a otro usuario; la URL ajena da 403 y queda en la bitacora de ese encargo.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Portal: F1 y F4 asignados a otro usuario (mirar)
+1. Portal: F1, F2, F3, F5 y F6 asignados a otro usuario (mirar)
 2. Inicio de la simulacion: Pegar un enlace
 3. Pegar la URL de un archivo de otro cliente
 4. Abrir: acceso denegado
@@ -1278,50 +1521,49 @@ Casilla 86
 ### H13 - La colaboradora llena y envia el formulario que le asignaron
 
 - **Lo hace:** Paula Colaboradora (C-COL)
-- **Contexto:** Paula tiene asignados F2 y F3 de EMPRESA DEMO. Llena el F3 (estados financieros) y lo envia.
-- **Asi arranca:** estado base de la maqueta.
-- **Esperado:** El F3 queda Enviado con la declaracion de veracidad a nombre de Paula; F1 y F4 siguen siendo de Mario.
+- **Contexto:** Paula tiene asignados la MAT y el F4 de EMPRESA DEMO. Completa el bloque 7 del F4 (subcapitalizacion) y lo envia.
+- **Asi arranca:** Paula ya diligencio el F4 de EMPRESA DEMO salvo el bloque 7 (patrimonio liquido y deuda promedio); entra Paula (colaboradora).
+- **Esperado:** El F4 queda Enviado con la declaracion de veracidad a nombre de Paula; la relacion deuda / patrimonio se calcula sola; F1, F2, F3, F5 y F6 siguen siendo de Mario.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Portal de Paula: F2 y F3 son suyos; F1 y F4 los llena otra persona (mirar)
-2. Abrir el F3
-3. Escribir los costos y gastos operacionales
-4. Escribir los egresos con vinculados
-5. Adjuntar los estados financieros firmados (simulado)
-6. Pulsar Enviar a la firma
-7. Marcar la declaracion de veracidad y confirmar
+1. Portal de Paula: la MAT y el F4 son suyos; F1, F2, F3, F5 y F6 los llena otra persona (mirar)
+2. Abrir el F4
+3. Escribir el patrimonio liquido del ano anterior
+4. Escribir la deuda promedio con vinculados: la relacion se calcula sola (0,6 a 1)
+5. Pulsar Enviar a la firma
+6. Marcar la declaracion de veracidad y confirmar
 
-**Resultado obtenido:** CUMPLE - F3: Enviado - firmado por Paula Colaboradora
+**Resultado obtenido:** CUMPLE - F4: Enviado - firmado por Paula Colaboradora
 
 ### H14 - La colaboradora responde la observacion de su formulario
 
 - **Lo hace:** Paula Colaboradora (C-COL)
-- **Contexto:** La firma devolvio el F2 con una observacion en Contratos. El F2 es de Paula: ella responde y lo reenvia.
-- **Asi arranca:** La firma devolvio el F2 de EMPRESA DEMO con la observacion "Adjunte la version firmada por las dos partes" en el campo Contratos. Entra Paula (colaboradora), que tiene asignado el F2.
-- **Esperado:** La observacion pasa a Respondida con la respuesta de Paula y el F2 vuelve a Enviado; Mario no tuvo que intervenir.
+- **Contexto:** La firma devolvio la MAT con una observacion en Contratos. La MAT es de Paula: ella responde y la reenvia.
+- **Asi arranca:** La firma devolvio la MAT de EMPRESA DEMO con la observacion "Adjunte la version firmada por las dos partes" en el campo Contratos. Entra Paula (colaboradora), que tiene asignada la MAT.
+- **Esperado:** La observacion pasa a Respondida con la respuesta de Paula y la MAT vuelve a Enviada; Mario no tuvo que intervenir.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir el F2 devuelto
+1. Abrir la MAT devuelta
 2. Pulsar Responder en la observacion
 3. Escribir la respuesta y guardar
 4. Pulsar Enviar a la firma
 5. Marcar la declaracion de veracidad y confirmar
 
-**Resultado obtenido:** CUMPLE - F2: Enviado - observacion Respondida - respondio Paula Colaboradora
+**Resultado obtenido:** CUMPLE - MAT: Enviado - observacion Respondida - respondio Paula Colaboradora
 
 ### H15 - La colaboradora no envia lo que no le toca ni administra el equipo
 
 - **Lo hace:** Paula Colaboradora (C-COL)
-- **Contexto:** Paula abre su F2 y alguien fuerza desde su sesion el envio del F1, que es de Mario.
+- **Contexto:** Paula abre su F4 y alguien fuerza desde su sesion el envio del F1, que es de Mario.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** La peticion se rechaza y queda en la bitacora; el F1 no cambia; Paula no ve Mi equipo (solo el administrador invita).
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
 1. Portal: el F1 esta bloqueado, lo llena Mario (mirar)
-2. Abrir su F2
+2. Abrir su F4
 3. [Prueba tecnica] Forzar el envio del F1 con la sesion de Paula: rechazado
 
 **Resultado obtenido:** CUMPLE - F1: En diligenciamiento - Intento bloqueado: Paula Colaboradora quiso enviar el F1, asignado a otro usuario de su empresa
@@ -1832,7 +2074,7 @@ Casilla 86
 
 1. Abrir EMPRESA DEMO - Formularios: Archivos recibidos del cliente
 2. Pulsar Cargar archivo
-3. Elegir plantilla-F2-v1.xlsx: version 1 detectada; no se lee ninguna fila
+3. Elegir plantilla-MAT-v1.xlsx: version 1 detectada; no se lee ninguna fila
 
 **Resultado obtenido:** CUMPLE - Rechazo con enlace a la vigente: si - filas leidas: 0
 
@@ -1857,7 +2099,7 @@ Casilla 86
 
 - **Lo hace:** Sofia Socia (T-SOC) - **Relevo:** Mario (C-ADM)
 - **Contexto:** Con la red lenta llega dos veces el clic de Enviar del F3 y dos veces el de Aprobar C-ARR.
-- **Asi arranca:** COMERCIAL EJEMPLO tiene F1-F4 aceptados y C-ARR sin aprobar; el F3 de EMPRESA DEMO esta diligenciado y listo para enviar. La red esta lenta.
+- **Asi arranca:** COMERCIAL EJEMPLO tiene todos sus formularios aceptados y C-ARR sin aprobar; el F3 de EMPRESA DEMO esta diligenciado y listo para enviar. La red esta lenta.
 - **Esperado:** Una sola accion, una sola entrada en la bitacora; el segundo envio se ignora sin error.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
@@ -1976,24 +2218,24 @@ Casilla 86
 ### NV-D08 - Responder la observacion sin corregir el dato
 
 - **Lo hace:** Andres Gerente (T-GER) - **Relevo:** Mario (C-ADM)
-- **Contexto:** El gerente observa el campo Contratos del F2; Mario responde "ya esta" sin cambiar nada.
-- **Asi arranca:** El F2 de EMPRESA DEMO llego diligenciado y esta en revision de la firma.
+- **Contexto:** El gerente observa el campo Contratos de la MAT; Mario responde "ya esta" sin cambiar nada.
+- **Asi arranca:** La MAT de EMPRESA DEMO llego diligenciada y esta en revision de la firma.
 - **Esperado:** La observacion queda Respondida (no Cerrada), el sistema marca que el dato no cambio y el gerente la reabre.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
 1. Abrir EMPRESA DEMO - Formularios
-2. Abrir el F2
+2. Abrir la MAT
 3. Pulsar Observar en el campo Contratos
 4. Escribir la observacion y guardar
-5. Devolver el F2
+5. Devolver la MAT
 6. Ahora entra Mario (administrador del cliente)
-7. Abrir el F2 devuelto
+7. Abrir la MAT devuelta
 8. Pulsar Responder en la observacion
 9. Responder "Ya esta" sin cambiar el dato
 10. Ahora entra Andres (gerente del encargo)
 11. Abrir EMPRESA DEMO - Formularios
-12. Abrir el F2: la observacion dice que el dato no cambio
+12. Abrir la MAT: la observacion dice que el dato no cambio
 13. Reabrir la observacion
 
 **Resultado obtenido:** CUMPLE - Marca "el dato no cambio": si - estado tras reabrir: Abierta
@@ -2301,7 +2543,7 @@ Casilla 86
 
 - **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** La conexion se cae al 50 % de los EEFF de 60 MB.
-- **Asi arranca:** estado base de la maqueta.
+- **Asi arranca:** La MAT de EMPRESA DEMO esta sin los estados financieros firmados; entra el gerente.
 - **Esperado:** No queda un archivo incompleto cargado; la subida se reanuda y la huella se verifica al final.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):

@@ -157,8 +157,8 @@
     var n = M.ENCARGOS.length + 1;
     var e = { id: M.uid('enc'), codigo: 'ENC-' + String(W.ag).slice(2) + '-' + ('00' + n).slice(-3), clienteId: cli.id, ag: W.ag, etapa: 'Por iniciar', borrador: true, expediente: [], patrimonio: W.patrimonio, ingresos: W.ingresos, grupoMultinacional: W.grupo, matrizColombiana: W.matrizCol, ingresosConsolidados: W.consolidados, matriz: W.matriz,
       vinculados: W.vinculados, operaciones: W.operaciones, eeff: {}, forms: null, comparables: [], gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 40, hallazgos: [], avance: 0, alcance: a, manual: W.manual, bitacora: [] };
-    e.forms = { F1: { estado: 'Pendiente', avance: 0, datos: {}, obs: [] }, F2: { estado: 'Pendiente', avance: 0, datos: {}, obs: [] }, F3: { estado: 'Pendiente', avance: 0, datos: {}, obs: [] }, F4: { estado: 'Pendiente', avance: 0, datos: {}, obs: [] } };
-    M.ENCARGOS.push(e); M.derivar(e); e.alcance = a;
+    e.forms = M.formsBase();
+    M.ENCARGOS.push(e); M.formAplica(e); M.derivar(e); e.alcance = a;
     M.log(e, 'Encargo creado en Borrador desde el asistente: ' + ['DI', 'IL', 'IM', 'CBC'].filter(function (k) { return a[k]; }).map(function (k) { return M.OBL_CORTO[k]; }).join(', '));
     var nDisp = 0;
     ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) {

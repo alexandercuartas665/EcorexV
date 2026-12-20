@@ -360,3 +360,20 @@
 .sim-rol { margin: 14px 0 8px; font-size: 13px; }
 .sim-rol .muted { font-weight: 600; font-size: 12px; }
 .sim-card .sr-rel { margin-left: auto; font-size: 10.5px; font-weight: 800; color: var(--t-amber, #B45309); background: var(--t-amber-bg, #FEF3C7); padding: 2px 7px; border-radius: 7px; white-space: nowrap; }
+/* Catalogo oficial de formularios: secciones con codigo estable, tablas repetibles, matriz de riesgos */
+.fx .fsec { grid-column: span 6; display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 6px 0 4px; border-bottom: 1px solid var(--line-2); font-weight: 800; font-size: 12.5px; }
+.fx .fsec .cod, .fx .fsec .dst { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; font-weight: 600; color: var(--ink-3); background: var(--surface-2); border-radius: 6px; padding: 1px 6px; }
+.fx .fsec .dst { color: var(--t-blue); }
+.fx .fld.warn .in { border-color: var(--t-amber); }
+.fx .fld .msg.warn { color: var(--t-amber); }
+.fx .in.ro.calc { background: var(--surface-2); min-height: 34px; height: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 12.5px; }
+.ftbl table.dt, .fmat table.dt { width: 100%; margin: 0 0 6px; }
+.ftbl .in, .fmat .in { height: 28px; padding: 2px 6px; font-size: 12px; }
+.ftbl .in.num { text-align: right; }
+.ftbl td, .fmat td { padding: 3px 4px; }
+.ftbl .rm, .fitem .rm { border: 0; background: transparent; cursor: pointer; font-size: 16px; color: var(--ink-3); }
+.fmat tr.fam td { background: var(--surface-2); font-weight: 800; font-size: 12px; padding: 6px 8px; }
+.fmat tr.inc td { background: var(--t-rose-bg); }
+.fmat select.in { min-width: 64px; }
+.fitem.fitem-na { cursor: default; background: var(--surface-2); color: var(--ink-3); }
+.fitem.fitem-na .t, .fitem.fitem-na .s { color: var(--ink-3); }

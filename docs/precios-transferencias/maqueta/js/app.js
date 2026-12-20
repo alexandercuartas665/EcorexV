@@ -13,7 +13,7 @@
     prog: ['Programar actividad', 'Programaciones de todos los encargos: cada obligaci\u00f3n se dispara N d\u00edas antes de su vencimiento y el worker crea la tarea en el tablero. Cada encargo muestra las suyas en su pesta\u00f1a Programaci\u00f3n y tareas.'],
     tablero: ['Administrar actividades', 'El tablero del sistema: cada flujo disparado por un encargo es una tarea; las compuertas del flujo bloquean el avance si falta algo.'],
     flujos: ['Flujos del proceso', 'Los flujos de precios de transferencia en el dise\u00f1ador BPMN del sistema (m\u00f3dulo 000291): nodos, cargos, formularios y compuertas.'],
-    formularios: ['Formularios', 'Los formularios F1 a F4 y F-C3 en el constructor del sistema (motor EAV, m\u00f3dulo 000131).'],
+    formularios: ['Formularios', 'Los formularios F1 a F6, la matriz MAT y el F-C3 en el constructor del sistema (motor EAV, m\u00f3dulo 000131).'],
     plan: ['Calendario de vencimientos', 'Vencimientos por NIT, pa\u00eds por pa\u00eds y fechas de disparo de los flujos.'],
     params: ['Par\u00e1metros del a\u00f1o gravable', 'UVT, topes, plazos y versi\u00f3n del formato: todo con su fuente y aprobaci\u00f3n.'],
     sim: ['Simulador de casos de uso', 'Herramienta de la maqueta (no es parte del producto): casos paso a paso que mueven la interfaz real y verifican el resultado esperado.'],

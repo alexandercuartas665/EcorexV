@@ -225,9 +225,9 @@
       out.push({ sev: 'B', cod: 'V2', celda: 'Total egresos', txt: 'Egresos con vinculados de la matriz (' + M.money(compras) + ') difieren de los EEFF (' + M.money(enc.eeff.egresosVinc) + ').' });
     }
     // V3: matriz contra lo declarado en los formularios (RN-PT-49)
-    var f2 = enc.forms && enc.forms.F2 && enc.forms.F2.datos;
-    if (f2 && f2.nVinc && +f2.nVinc !== vincs.length) { out.push({ sev: 'B', cod: 'V3', celda: 'F2 n\u00famero de vinculados', txt: 'El F2 declara ' + f2.nVinc + ' vinculado(s) y la matriz tiene ' + vincs.length + '.' }); }
-    if (f2 && f2.nOps && +f2.nOps !== (enc.operaciones || []).length) { out.push({ sev: 'B', cod: 'V3', celda: 'F2 n\u00famero de operaciones', txt: 'El F2 declara ' + f2.nOps + ' operaci\u00f3n(es) y la matriz tiene ' + (enc.operaciones || []).length + '.' }); }
+    var f2 = enc.forms && enc.forms.F1 && enc.forms.F1.datos;
+    if (f2 && f2.nVinc && +f2.nVinc !== vincs.length) { out.push({ sev: 'B', cod: 'V3', celda: 'F1 2.12 n\u00famero de vinculados', txt: 'El F1 declara ' + f2.nVinc + ' vinculado(s) y la matriz tiene ' + vincs.length + '.' }); }
+    if (f2 && f2.nOps && +f2.nOps !== (enc.operaciones || []).length) { out.push({ sev: 'B', cod: 'V3', celda: 'F1 2.12 n\u00famero de operaciones', txt: 'El F1 declara ' + f2.nOps + ' operaci\u00f3n(es) y la matriz tiene ' + (enc.operaciones || []).length + '.' }); }
     return out;
   };
 

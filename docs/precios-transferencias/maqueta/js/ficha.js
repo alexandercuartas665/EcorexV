@@ -10,7 +10,7 @@
 
   /* ---------------- Compuertas (C-ARR, C-AM, C-EXT, C-EMI) ---------------- */
   M.gates = function (e) {
-    var forms = ['F1', 'F2', 'F3', 'F4'].filter(function (k) { return e.forms[k].estado !== 'Aceptado'; });
+    var forms = M.formsCliente(e).filter(function (k) { return e.forms[k].estado !== 'Aceptado'; });
     var mA = L.validarMatriz(e).filter(function (x) { return x.sev === 'A'; });
     var comps = (e.comparables || []).filter(function (c) { return c.estado === 'Aceptado'; });
     var sinFuente = comps.filter(function (c) { return !c.fuente || !c.consulta; });

@@ -13,27 +13,20 @@
 
   M.TABLERO = { codigo: 'PRY-0071', nombre: 'Precios de Transferencia \u00b7 AG 2025', desc: 'Tablero del sistema donde caen las tareas de los flujos FLW-PT. Sus columnas son las etapas del encargo; las compuertas del flujo deciden si una tarjeta puede avanzar.' };
   M.CONCEPTOS = { DI: 'CAT-PT-01', IL: 'CAT-PT-02', IM: 'CAT-PT-03', CBC: 'CAT-PT-04' };
-  M.FORX = { F1: 'FORX-201', F2: 'FORX-202', F3: 'FORX-203', F4: 'FORX-204', FC3: 'FORX-205' };
-  var FC3DEF = { titulo: 'F-C3 \u00b7 Selecci\u00f3n y justificaci\u00f3n del m\u00e9todo', desc: 'Lo diligencia la firma en el an\u00e1lisis econ\u00f3mico: m\u00e9todo elegido, descarte de los dem\u00e1s y conclusi\u00f3n.', campos: [
-    { k: 'metodo', l: 'M\u00e9todo seleccionado', t: 'select', ops: ['PC', 'PR', 'CA', 'PU', 'TU'], req: true, w: 3 },
-    { k: 'pli', l: 'Indicador de rentabilidad (PLI)', t: 'select', ops: ['MB', 'MO', 'MCG', 'ROA'], req: true, w: 3 },
-    { k: 'just', l: 'Justificaci\u00f3n del m\u00e9todo', t: 'textarea', req: true, w: 6 },
-    { k: 'dPC', l: 'Por qu\u00e9 se descarta PC', t: 'textarea', req: true, w: 3 },
-    { k: 'dPR', l: 'Por qu\u00e9 se descarta PR', t: 'textarea', req: true, w: 3 },
-    { k: 'dCA', l: 'Por qu\u00e9 se descarta CA', t: 'textarea', req: true, w: 3 },
-    { k: 'dPU', l: 'Por qu\u00e9 se descarta PU', t: 'textarea', req: true, w: 3 }
+  M.FORX = { F1: 'FORX-201', F2: 'FORX-202', F3: 'FORX-203', F4: 'FORX-204', F5: 'FORX-205', F6: 'FORX-206', MAT: 'FORX-207', FC3: 'FORX-208' };
+  var FC3DEF = { titulo: 'F-C3 \u00b7 Selecci\u00f3n y justificaci\u00f3n del m\u00e9todo', desc: 'Lo diligencia la firma en el an\u00e1lisis econ\u00f3mico: m\u00e9todo elegido, descarte de los dem\u00e1s y conclusi\u00f3n.', secs: { '1': 'M\u00e9todo', '2': 'Descarte de los dem\u00e1s m\u00e9todos' }, dest: { '1': '3.2', '2': '3.2' }, campos: [
+    { s: '1', k: 'metodo', l: 'M\u00e9todo seleccionado', t: 'select', ops: ['PC', 'PR', 'CA', 'PU', 'TU'], req: true, w: 3 },
+    { s: '1', k: 'pli', l: 'Indicador de rentabilidad (PLI)', t: 'select', ops: ['MB', 'MO', 'MCG', 'ROA'], req: true, w: 3 },
+    { s: '1', k: 'just', l: 'Justificaci\u00f3n del m\u00e9todo', t: 'textarea', req: true, w: 6 },
+    { s: '2', k: 'dPC', l: 'Por qu\u00e9 se descarta PC', t: 'textarea', req: true, w: 3 },
+    { s: '2', k: 'dPR', l: 'Por qu\u00e9 se descarta PR', t: 'textarea', req: true, w: 3 },
+    { s: '2', k: 'dCA', l: 'Por qu\u00e9 se descarta CA', t: 'textarea', req: true, w: 3 },
+    { s: '2', k: 'dPU', l: 'Por qu\u00e9 se descarta PU', t: 'textarea', req: true, w: 3 }
   ] };
   M.formDef = function (k) { return k === 'FC3' ? FC3DEF : M.FORMS[k]; };
-  var SECC = {
-    F1: [['Contribuyente', ['razon', 'nit', 'dv', 'actividad']], ['Grupo multinacional', ['grupo', 'matriz', 'cbc']], ['Contacto y soportes', ['contacto', 'organigrama']]],
-    F2: [['Matriz de operaciones', ['matrizXls', 'nVinc', 'nOps']], ['Contratos y pr\u00e9stamos', ['contratos', 'prestamos', 'tasaRef']]],
-    F3: [['Cifras del a\u00f1o gravable', ['ingresos', 'costos', 'patrimonio', 'egresosVinc']], ['Soportes', ['eeff', 'anexos']]],
-    F4: [['Funciones, activos y riesgos', ['funciones', 'activos', 'riesgos']], ['Reestructuraciones', ['reestr', 'reestrDesc']]],
-    FC3: [['M\u00e9todo', ['metodo', 'pli', 'just']], ['Descarte de los dem\u00e1s m\u00e9todos', ['dPC', 'dPR', 'dCA', 'dPU']]]
-  };
-  var VIS = { matriz: '\u00bfPertenece a un grupo multinacional? = S\u00ed', cbc: '\u00bfPertenece a un grupo multinacional? = S\u00ed', tasaRef: '\u00bfHay pr\u00e9stamos con vinculados? = S\u00ed', reestrDesc: '\u00bfHubo reestructuraciones en el a\u00f1o? = S\u00ed' };
+  function seccDe(k) { var d = M.formDef(k), out = [], map = {}; d.campos.forEach(function (c) { var x = c.s || '-'; if (!map[x]) { map[x] = [(d.secs && d.secs[x]) || x, []]; out.push(map[x]); } map[x][1].push(c.k); }); return out; }
   var VAL = { nit: 'Solo d\u00edgitos, 6 a 15', dv: 'M\u00f3dulo 11 de la DIAN (RN-PT-30)', rate: 'Alerta si es mayor que 100 o menor que 0,001 (RN-PT-51)', file: 'Antimalware, huella SHA-256 y n\u00famero RI-nn (simulados)', money: 'N\u00famero positivo en pesos', email: 'Correo v\u00e1lido', number: 'Entero positivo' };
-  var TIPO = { text: ['Texto', 'type'], nit: ['NIT', 'hash'], dv: ['N\u00famero', 'hash'], select: ['Lista', 'list'], email: ['Correo', 'mail'], file: ['Adjunto', 'clip'], number: ['N\u00famero', 'hash'], rate: ['Porcentaje', 'percent'], money: ['Moneda', 'dollar'], textarea: ['P\u00e1rrafo', 'align'], multi: ['Selecci\u00f3n m\u00faltiple', 'checks'] };
+  var TIPO = { pct: ['Porcentaje', 'percent'], tabla: ['Tabla repetible', 'table'], matriz: ['Matriz de calificaci\u00f3n', 'grid'], calc: ['Calculado', 'calc'], info: ['Bloque informativo', 'txt'], text: ['Texto', 'type'], nit: ['NIT', 'hash'], dv: ['N\u00famero', 'hash'], select: ['Lista', 'list'], email: ['Correo', 'mail'], file: ['Adjunto', 'clip'], number: ['N\u00famero', 'hash'], rate: ['Porcentaje', 'percent'], money: ['Moneda', 'dollar'], textarea: ['P\u00e1rrafo', 'align'], multi: ['Selecci\u00f3n m\u00faltiple', 'checks'] };
 
   function ini(n) { return String(n || '?').split(' ').map(function (x) { return x.charAt(0); }).join('').slice(0, 2).toUpperCase(); }
   function av(u) { return u ? '<span class="sys-av" style="background:' + u.color + '" title="' + h(u.nombre) + '">' + ini(u.nombre) + '</span>' : ''; }
@@ -234,7 +227,7 @@
   M.forxPreview = function (k, e, conDatos) {
     var d = M.formDef(k), datos = conDatos && e ? (k === 'FC3' ? (e.fc3 ? { metodo: e.fc3.metodo, pli: e.fc3.pli, just: e.fc3.just, dPC: (e.fc3.descarte || {}).PC, dPR: (e.fc3.descarte || {}).PR, dCA: (e.fc3.descarte || {}).CA, dPU: (e.fc3.descarte || {}).PU } : {}) : (e.forms[k] ? M.formDatos(e, k) : {})) : {};
     var html = '<div class="sys-fx-h">' + I('form') + '<b>' + h(d.titulo) + '</b><span class="sys-code">' + M.FORX[k] + '</span>' + (e ? '<span class="pill t-gray">' + h(estadoForm(e, k)) + '</span>' : '') + (M.ME.cara === 'firma' ? '<span class="sp"></span><button class="btn btn-sm" data-act="openForx" data-k="' + k + '">' + I('edit') + 'Abrir en el constructor</button>' : '') + '</div>';
-    (SECC[k] || [['Datos', d.campos.map(function (c) { return c.k; })]]).forEach(function (s) {
+    seccDe(k).forEach(function (s) {
       html += '<div class="sys-fx-sec"><span class="sys-sec-l">' + h(s[0]) + '</span><div class="sys-fx-g">' + s[1].map(function (key) {
         var c = d.campos.filter(function (x) { return x.k === key; })[0]; if (!c) { return ''; }
         var v = datos[key]; if (Array.isArray(v)) { v = v.join(', '); }
@@ -295,9 +288,9 @@
   M.renderFormularios = function () {
     var box = M.$('#tab-formularios'); if (!box) { return; }
     if (FB.sel) { box.innerHTML = constructor(FB.sel); return; }
-    var ks = ['F1', 'F2', 'F3', 'F4', 'FC3'], tot = ks.reduce(function (a, k) { return a + respuestas(k); }, 0);
+    var ks = M.FORM_KEYS.concat(['FC3']), tot = ks.reduce(function (a, k) { return a + respuestas(k); }, 0);
     var html = '<div class="kpis sys-kpis"><div class="kpi rise"><span class="l">Formularios de PT</span><span class="v">' + ks.length + '</span></div><div class="kpi rise" style="animation-delay:.06s"><span class="l">Publicados</span><span class="v">' + ks.length + '</span></div><div class="kpi rise" style="animation-delay:.12s"><span class="l">Respuestas</span><span class="v">' + tot + '</span></div><div class="kpi rise" style="animation-delay:.18s"><span class="l">Con reglas</span><span class="v">' + ks.filter(function (k) { return reglas(k); }).length + '</span></div></div>';
-    html += '<div class="note blue" style="margin:12px 0">' + I('form') + '<div>Los F1 a F4 y el F-C3 se dise\u00f1an en el <b>constructor de formularios del sistema</b> (motor EAV, m\u00f3dulo 000131). El flujo los conecta a sus nodos y el portal del cliente los muestra con el mismo renderer.</div></div><div class="sys-fl-grid" id="fx-list">';
+    html += '<div class="note blue" style="margin:12px 0">' + I('form') + '<div>Los F1 a F6, la matriz MAT y el F-C3 (cat\u00e1logo de la nota 09 del requerimiento) se dise\u00f1an en el <b>constructor de formularios del sistema</b> (motor EAV, m\u00f3dulo 000131). El flujo los conecta a sus nodos y el portal del cliente los muestra con el mismo renderer.</div></div><div class="sys-fl-grid" id="fx-list">';
     ks.forEach(function (k, j) {
       var d = M.formDef(k);
       html += '<div class="sys-flc rise" style="animation-delay:' + (j * 0.06).toFixed(2) + 's" data-act="openForx" data-k="' + k + '"><div class="c1"><span class="sys-ico">' + I('form') + '</span><span class="pill t-green">Publicado</span></div><h4>' + h(d.titulo) + '</h4><div class="c2"><span class="sys-code">' + M.FORX[k] + '</span><span class="pill t-gray">Precios de transferencia</span></div><div class="c3"><div><b>' + d.campos.length + '</b><small>campos</small></div><div><b>' + respuestas(k) + '</b><small>respuestas</small></div><div><b class="o">' + reglas(k) + '</b><small>reglas</small></div></div></div>';
@@ -311,7 +304,7 @@
   ACT.fbDev = function (el) { FB.dev = el.getAttribute('data-v'); M.renderFormularios(); };
   ACT.fbGuardar = function () { M.toast('Formulario ' + M.FORX[FB.sel] + ' guardado (simulado): versi\u00f3n nueva; los encargos en curso conservan la versi\u00f3n con la que se enviaron'); };
   function constructor(k) {
-    var d = M.formDef(k), secs = SECC[k], c = d.campos.filter(function (x) { return x.k === FB.campo; })[0] || d.campos[0];
+    var d = M.formDef(k), secs = seccDe(k), c = d.campos.filter(function (x) { return x.k === FB.campo; })[0] || d.campos[0];
     var html = '<div class="sys-des" id="fx-des"><div class="sys-des-top"><button class="mini-btn" data-act="fbBack" title="Volver a la lista">' + I('chevl') + '</button><span class="sys-code">' + M.FORX[k] + '</span><b class="nm">' + h(d.titulo) + '</b><span class="sp"></span><button class="btn btn-primary btn-sm" data-act="fbGuardar">Guardar</button></div><div class="sys-fb">';
     html += '<div class="sys-fb-l"><small>1 ELEMENTOS</small><p>Arrastra al lienzo para construir tu formulario</p>' + [['layers', 'Contenedor', 'Filas, columnas o secciones', 't-violet'], ['type', 'Input', 'Texto, fecha, lista, n\u00famero\u2026', 't-blue']].map(function (x) { return '<div class="sys-pal"><span class="ic ' + x[3] + '">' + I(x[0]) + '</span><span><b>' + x[1] + '</b><small>' + x[2] + '</small></span></div>'; }).join('') + '<small>2 DOCUMENTO</small>' + [['align', 'Texto', 'P\u00e1rrafos, encabezados, listas', 't-amber'], ['minus', 'Divisor', 'L\u00ednea horizontal separadora', 't-amber']].map(function (x) { return '<div class="sys-pal"><span class="ic ' + x[3] + '">' + I(x[0]) + '</span><span><b>' + x[1] + '</b><small>' + x[2] + '</small></span></div>'; }).join('');
     html += '<small>3 ESTRUCTURA</small><div class="sys-tree"><div class="r">' + I('file') + '<b>Formulario</b><span>' + d.campos.length + '</span></div>' + secs.map(function (s) { return '<div class="s">' + I('layers') + '<span>' + h(s[0]) + '</span><small>' + s[1].length + '</small></div>' + s[1].map(function (key) { var cc = d.campos.filter(function (x) { return x.k === key; })[0]; return cc ? '<div class="f ' + (cc.k === c.k ? 'on' : '') + '" data-act="fbCampo" data-k="' + cc.k + '">' + I(TIPO[cc.t][1]) + '<span>' + h(cc.l) + '</span><small>' + Math.min(12, cc.w * 2) + '/12</small></div>' : ''; }).join(''); }).join('') + '</div></div>';
@@ -324,9 +317,9 @@
     });
     html += '</div></div>';
     var props = '<div class="sys-side" id="fx-side"><small>PROPIEDADES</small><h4>' + h(c.l) + '</h4><div class="sys-ptabs">' + [['dis', 'Dise\u00f1o'], ['dat', 'Datos'], ['reg', 'Reglas']].map(function (x) { return '<button class="' + (FB.tab === x[0] ? 'on' : '') + '" data-act="fbTab" data-t="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
-    if (FB.tab === 'dis') { props += '<div class="fld"><label>Etiqueta</label><div class="in ro">' + h(c.l) + '</div></div><div class="fld"><label>Clave estable del campo</label><div class="in ro mono">' + k.toLowerCase() + '.' + c.k + '</div></div><div class="fld"><label>Tipo</label><div class="in ro">' + TIPO[c.t][0] + '</div></div><div class="fld"><label>Ancho</label><div class="in ro">' + Math.min(12, c.w * 2) + ' de 12 columnas</div></div><div class="sys-tg"><span class="' + (c.req ? 'on' : '') + '">Obligatorio</span><span class="on">Visible al cliente</span></div>' + (c.help ? '<div class="src-box">' + h(c.help) + '</div>' : ''); }
-    else if (FB.tab === 'dat') { props += '<div class="fld"><label>Prellenado</label><div class="in ro">' + (c.pre ? 'Desde el encargo y el directorio ({encargo.' + c.k + '})' : 'Sin prellenado') + '</div></div><div class="fld"><label>Opciones</label><div class="in ro">' + (c.ops ? h(c.ops.join(', ')) : '\u2014') + '</div></div><div class="fld"><label>Destino en el documento</label><div class="in ro">Hoja de datos del encargo \u00b7 ' + k + '.' + c.k + '</div></div>'; }
-    else { props += (VIS[c.k] ? '<div class="sys-rule ok">' + I('eye') + '<span><b>Visible si</b> ' + h(VIS[c.k]) + '</span></div>' : '') + (VAL[c.t] ? '<div class="sys-rule ok">' + I('check') + '<span><b>Validaci\u00f3n</b> ' + h(VAL[c.t]) + '</span></div>' : '') + (c.req ? '<div class="sys-rule ok">' + I('lock') + '<span><b>Obligatorio para enviar</b> (cuenta en el avance %)</span></div>' : '') + (!VIS[c.k] && !VAL[c.t] && !c.req ? '<div class="muted">Sin reglas.</div>' : ''); }
+    if (FB.tab === 'dis') { props += '<div class="fld"><label>Etiqueta</label><div class="in ro">' + h(c.l) + '</div></div><div class="fld"><label>Clave estable del campo</label><div class="in ro mono">' + M.formCod(k, c) + '</div></div><div class="fld"><label>Tipo</label><div class="in ro">' + TIPO[c.t][0] + '</div></div><div class="fld"><label>Ancho</label><div class="in ro">' + Math.min(12, c.w * 2) + ' de 12 columnas</div></div><div class="sys-tg"><span class="' + (c.req ? 'on' : '') + '">Obligatorio</span><span class="on">Visible al cliente</span></div>' + (c.help ? '<div class="src-box">' + h(c.help) + '</div>' : ''); }
+    else if (FB.tab === 'dat') { props += '<div class="fld"><label>Prellenado</label><div class="in ro">' + (c.pre ? 'Desde el encargo y el directorio ({encargo.' + c.k + '})' : 'Sin prellenado') + '</div></div><div class="fld"><label>Opciones</label><div class="in ro">' + (c.ops ? h(c.ops.join(', ')) : '\u2014') + '</div></div><div class="fld"><label>Destino en el documento</label><div class="in ro">' + (M.formDest(k, c) ? 'Nodo ' + M.formDest(k, c) + ' del informe local (mapa de destino, RF-FRM)' : 'Control interno: no alimenta el documento') + '</div></div>'; }
+    else { props += (c.vis ? '<div class="sys-rule ok">' + I('eye') + '<span><b>Visible si</b> ' + h(c.vis) + '</span></div>' : '') + (VAL[c.t] ? '<div class="sys-rule ok">' + I('check') + '<span><b>Validaci\u00f3n</b> ' + h(VAL[c.t]) + '</span></div>' : '') + (c.req ? '<div class="sys-rule ok">' + I('lock') + '<span><b>Obligatorio para enviar</b> (cuenta en el avance %)</span></div>' : '') + (!c.vis && !VAL[c.t] && !c.req ? '<div class="muted">Sin reglas.</div>' : ''); }
     return html + props + '</div></div></div>';
   }
 })();

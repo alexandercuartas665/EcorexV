@@ -81,7 +81,7 @@
   };
   /* Compuerta que exige entrar a cada columna */
   M.gateParaColumna = function (e, t, col) {
-    if (col >= 2) { var faltan = ['F1', 'F2', 'F3', 'F4'].filter(function (k) { return ['Enviado', 'Aceptado'].indexOf(e.forms[k].estado) < 0; }); if (faltan.length && t.obl !== 'CBC') { return 'El cliente no ha enviado ' + faltan.join(', ') + ' (RN-PT-40)'; } }
+    if (col >= 2) { var faltan = M.formsCliente(e).filter(function (k) { return ['Enviado', 'Aceptado'].indexOf(e.forms[k].estado) < 0; }); if (faltan.length && t.obl !== 'CBC') { return 'El cliente no ha enviado ' + faltan.join(', ') + ' (RN-PT-40)'; } }
     if (col >= 3) { var g = M.gate(e, 'C-ARR'); if (!g.ok && t.obl !== 'CBC') { return 'Compuerta C-ARR: ' + g.motivo; } }
     if (col >= 4) { var g2 = M.gate(e, 'C-AM'); if (!g2.ok && (t.obl === 'DI' || t.obl === 'IL')) { return 'Compuerta C-AM: ' + g2.motivo; } if (t.obl === 'IL') { var g3 = M.gate(e, 'C-EXT'); if (!g3.ok) { return 'Compuerta C-EXT: ' + g3.motivo; } } }
     if (col >= 6 && !e.aprobadoPor) { return 'Compuerta C-EMI: falta la aprobaci\u00f3n del socio'; }

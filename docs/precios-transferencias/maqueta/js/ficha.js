@@ -77,7 +77,7 @@
     if (M.novEquipoHtml) { html += M.novEquipoHtml(e); }
     M.$('#f-side').innerHTML = html;
   }
-  var TABS = [['resumen', 'Resumen', 'eye'], ['vinculados', 'Vinculados', 'users'], ['matriz', 'Matriz de operaciones', 'sheet'], ['formularios', 'Formularios', 'form'], ['analisis', 'An\u00e1lisis econ\u00f3mico', 'chart'], ['documento', 'Documento', 'file'], ['flujos', 'Programaci\u00f3n y tareas', 'repeat'], ['sanciones', 'Sanciones', 'scale'], ['bitacora', 'Bit\u00e1cora', 'history']];
+  var TABS = [['resumen', 'Resumen', 'eye'], ['vinculados', 'Vinculados', 'users'], ['matriz', 'Matriz de operaciones', 'sheet'], ['formularios', 'Formularios', 'form'], ['analisis', 'An\u00e1lisis econ\u00f3mico', 'chart'], ['documento', 'Documento', 'file'], ['maestro', 'Maestro y CbC', 'globe'], ['flujos', 'Programaci\u00f3n y tareas', 'repeat'], ['sanciones', 'Sanciones', 'scale'], ['bitacora', 'Bit\u00e1cora', 'history']];
   function renderHeadCli() {
     var e = F.e, c = M.cliente(e.clienteId);
     var html = '<div class="f-top"><div style="flex:1"><div class="f-title">' + h(M.encTitulo(e)) + '</div><div class="f-meta"><span class="chip">' + I('building') + h(c.nombre) + '</span><span class="chip">' + I('calendar') + (e.correccion ? 'Fecha acordada: ' : 'Presentaci\u00f3n ante la DIAN: ') + M.fd(e.vence) + '</span>' + (M.novPill ? M.novPill(e) : '') + '</div></div>';
@@ -88,7 +88,7 @@
   function renderHead() {
     if (M.ME.cara === 'cliente') { return renderHeadCli(); }
     var e = F.e, cl = M.ME.cara === 'cliente';
-    var tabs = cl ? TABS.filter(function (t) { return ['resumen', 'formularios', 'flujos'].indexOf(t[0]) >= 0; }) : TABS;
+    var tabs = cl ? TABS.filter(function (t) { return ['resumen', 'formularios', 'flujos'].indexOf(t[0]) >= 0; }) : TABS.filter(function (t) { return t[0] !== 'maestro' || (M.tieneMaestro && M.tieneMaestro(F.e)); });
     var html = '<div class="f-top"><div style="flex:1"><span class="code">' + e.codigo + '</span><div class="f-title">' + h(M.cliente(e.clienteId).nombre) + ' \u00b7 AG ' + e.ag + (e.correccion ? ' \u00b7 correcci\u00f3n' : '') + '</div>';
     html += '<div class="f-meta"><span class="chip">' + I('globe') + (e.grupoMultinacional ? 'Grupo multinacional' : 'Sin grupo multinacional') + '</span>' + (e.matriz ? '<span class="chip">' + I('building') + h(e.matriz) + '</span>' : '') + '<span class="chip">' + I('dollar') + M.money(M.opsTotal(e)) + ' en operaciones</span>' + (e.borrador ? '<span class="pill t-amber" id="f-borrador">Borrador \u00b7 por activar</span>' : '') + (M.novPill ? M.novPill(e) : '') + '</div></div>';
     html += '<button class="modal-x" data-act="closeTop">' + I('x') + '</button></div>';
@@ -100,7 +100,7 @@
   }
   ACT.closeTop = function () { if (F.bg) { M.closeModal(F.bg); } };
   function renderBody() {
-    var fn = { resumen: tResumen, vinculados: tVinc, matriz: tMatriz, formularios: M.tForms, analisis: tAnalisis, documento: M.tDoc, flujos: tFlujos, sanciones: tSanc, bitacora: tBit, entregables: tEntCli, presentacion: tPresCli }[F.tab];
+    var fn = { resumen: tResumen, vinculados: tVinc, matriz: tMatriz, formularios: M.tForms, analisis: tAnalisis, documento: M.tDoc, maestro: function (e) { return M.tMaestro(e); }, flujos: tFlujos, sanciones: tSanc, bitacora: tBit, entregables: tEntCli, presentacion: tPresCli }[F.tab];
     var html = fn(F.e);
     M.$('#f-body').innerHTML = M.ME.cara === 'cliente' ? M.sinCodigos(html) : html;
   }
@@ -374,7 +374,7 @@
 
   /* ---------------- Bitacora ---------------- */
   function tBit(e) {
-    return '<div class="tl">' + (e.bitacora || []).map(function (b) { var u = M.user(b.u) || M.ME; return '<div class="tl-it"><span class="tl-dot" style="background:' + u.color + '"></span><div class="tl-h"><b>' + h(b.t) + '</b></div><div class="tl-f"><span>' + M.fd(M.parseIso(b.f)) + '</span><span><b>' + h(u.nombre) + '</b> \u00b7 ' + u.rol + '</span></div></div>'; }).join('') + '</div>';
+    return (M.bitHead ? M.bitHead() : '') + '<div class="tl">' + (e.bitacora || []).map(function (b) { var u = M.user(b.u) || M.ME; return '<div class="tl-it"><span class="tl-dot" style="background:' + u.color + '"></span><div class="tl-h"><b>' + h(b.t) + '</b></div><div class="tl-f"><span>' + (M.bitFecha ? M.bitFecha(b) : M.fd(M.parseIso(b.f))) + '</span><span><b>' + h(u.nombre) + '</b> \u00b7 ' + u.rol + '</span></div></div>'; }).join('') + '</div>';
   }
 
   /* ---------------- Ficha del cliente ---------------- */

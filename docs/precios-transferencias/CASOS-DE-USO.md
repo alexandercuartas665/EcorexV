@@ -2,7 +2,7 @@
 
 > SIMULACION: modulo en diseno, no construido. Banco de casos del manual simulado (`manual/index.html`), tomado de la
 > ficha `17 - Hand-off manual simulado Precios de Transferencia` del vault (olas 0 a 7) mas los casos propios de la maqueta.
-> Datos ficticios. Los 154 casos automaticos del simulador de la maqueta estan en `CASOS-SIMULADOR-MAQUETA.md`.
+> Datos ficticios. Los 174 casos automaticos del simulador de la maqueta estan en `CASOS-SIMULADOR-MAQUETA.md`.
 
 ## Actores
 
@@ -76,6 +76,7 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | CU-26 | Generar el paquete de soporte de la declaracion (formato 1125) | Documentador (T-DOC) | Firma | con errores A en la matriz no se genera; sin errores queda Generado (simulado) con los totales de las casillas 27 a 33. | D04 | D02, D04 |
 | CU-27 | Generar el XML del formato 1125 (ejemplo) | Gerente (T-GER) | Firma | archivo XML de ejemplo con su nombre Dmuisca_..., marcado SIMULACION; nunca se presenta. | D05 | D04 |
 | CU-61 | Hoja de datos consolidada, OCR validado y lista de chequeo R1125 | Documentador (T-DOC) | Firma | la HDC es la unica fuente de cifras del encargo; una lectura OCR con confianza baja espera validacion humana; las 15 reglas del formato 1125 se chequean antes de generar el paquete. | - | S13, S14 |
+| CU-69 | Chequear el XML 1125 antes de presentarlo | Documentador (T-DOC) | Firma | la lista R1125 revisa la matriz; este chequeo revisa el archivo que se presenta: que este bien formado, las reglas R1125 que se ven en el XML y que corresponda a la matriz vigente. Sirve tambien para un XML armado en otro sistema. | - | OP01, OP02, OP03 |
 
 ## E. Analisis economico (Ola 4)
 
@@ -99,6 +100,8 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | CU-37 | Verificacion cruzada y cotejo informe local contra declaracion | Sistema | Firma | si el metodo o el PLI difieren, reporte al expediente, hallazgo A y el documento no pasa a Candidato (RN-PT-87); sin diferencias, Candidato. | F05 | G06, G02 |
 | CU-38 | Detector de residuos en el texto | Sistema | Firma | un codigo interno olvidado impide Candidato y bloquea C-EMI (RN-PT-88). | F06 | G07 |
 | CU-63 | Documento: marca de agua y cobertura legal de los 30 numerales | Documentador (T-DOC) | Firma | lo no aprobado lleva marca de agua BORRADOR y lo publicado es inmutable; cada numeral del informe local tiene un nodo o un No aplica con motivo. | - | S23, S24 |
+| CU-65 | Informe maestro: cinco bloques, cada uno con su insumo | Documentador (T-DOC) | Firma | el informe maestro se arma en la pestana Maestro y CbC con los bloques IM-1 a IM-5 del DUR 1.2.2.2.2; cada bloque se redacta solo con su insumo completo y se aprueba. | - | IM01, IM02, IM04 |
+| CU-66 | Informe maestro en ingles o del grupo | Gerente (T-GER) | Firma | el informe maestro puede ir en ingles: la DIAN puede pedir la traduccion oficial, que vence a 20 dias habiles. Si el grupo presenta un solo informe, se adjunta y cubre los cinco bloques. | - | IM03, IM05 |
 
 ## G. Calidad y emision (Ola 6)
 
@@ -109,6 +112,8 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | CU-41 | El documentador no puede aprobar la emision | Documentador (T-DOC) | Firma | bloqueado por segregacion: solo el socio aprueba C-EMI. | G03 | G02 |
 | CU-42 | El socio aprueba la emision (C-EMI) | Socio (T-SOC) | Firma | con un hallazgo A abierto, residuos o el documento fuera de Candidato no se aprueba; con todo en orden y el F-C3 guardado, si. | G04 | G02, G03 |
 | CU-43 | Publicar la version y que el cliente descargue | Gerente (T-GER) y Administrador del cliente (C-ADM) | Firma, Cliente | version inmutable con huella SHA-256; enlace de 15 minutos; cada descarga e intento vencido quedan en la bitacora (RN-PT-97). | G05 | G09, H07 |
+| CU-71 | Suplencia de la socia para aprobar la emision | Socia (T-SOC) | Firma | cuando la socia no esta, delega su aprobacion de la emision (C-EMI) en otro socio por fechas. La suplencia vence sola y queda en la bitacora de cada aprobacion. | - | OP06, OP07, OP08 |
+| CU-72 | Aprobar la emision desde el celular | Socio (T-SOC) | Firma | el gerente pide la aprobacion al celular del socio del encargo (o de su suplente vigente) con un enlace personal; el socio revisa y aprueba en el telefono. | - | OP09, OP10 |
 
 ## H. Presentacion, seguimiento y flujos programados (Ola 7)
 
@@ -121,6 +126,9 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | CU-48 | Programar los flujos y dejarlos correr | Gerente (T-GER) | Firma | cada obligacion dispara su flujo N dias antes del vencimiento y crea la tarjeta en el tablero. | - | F01, F02, F06, F07 |
 | CU-55 | Constructor: codigo estable y destino de cada campo del catalogo | Gerente (T-GER) | Firma | los ocho formularios (F1 a F6, MAT y F-C3) viven en el constructor con codigo FORX-201 a FORX-208; cada campo tiene clave estable formulario.seccion.campo y su destino en el documento. | - | U01, F07 |
 | CU-58 | Calendario: dia habil, hito RUT/IFE y avisos | Gerente (T-GER) | Firma | el calendario trabaja con el dia habil del parametro de festivos, muestra el hito RUT/IFE tres dias habiles antes de cada vencimiento y los avisos de 7, 3 y 1 dia. | - | S07 |
+| CU-67 | Pais por pais: rol de la entidad, umbral y tabla por jurisdiccion | Gerente (T-GER) y Documentador (T-DOC) | Firma | la entidad presenta el informe pais por pais si es matriz residente, sustituta designada o entidad por falla sistemica, y el grupo supera 81.000.000 UVT; la tabla por jurisdiccion se valida antes del XML. | - | CB01, CB02, CB03 |
+| CU-68 | Notificacion del pais por pais | Documentador (T-DOC) | Firma | toda entidad del grupo notifica quien presenta el pais por pais: en las casillas 37 a 44 del F120 si declara, o por correo a la DIAN si no. | - | CB03, CB04, CB05 |
+| CU-70 | Hora Colombia y UTC en la bitacora y en la presentacion | Gerente (T-GER) | Firma | cada evento guarda la hora; se muestra en hora Colombia (UTC-5) o en UTC. El vencimiento legal es una fecha del calendario colombiano, sin hora. | - | OP04, OP05 |
 
 ## Simulaciones del manual (temporada completa e historias)
 
@@ -141,5 +149,7 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | H12 | historia | Mejora continua: el mismo hallazgo en tres encargos | Configuracion | 5 |
 | H13 | historia | El catalogo oficial de formularios: F2 riesgos, F3, F4, F5, F6 y la MAT | Firma, Cliente | 16 |
 | H14 | historia | Las reglas de la nota 13 en pantalla | Configuracion, Firma, Cliente | 22 |
+| H15 | historia | Informe maestro y pais por pais | Firma | 14 |
+| H16 | historia | Entregables y operacion | Firma | 17 |
 
-Ademas, los 154 casos automaticos de la maqueta tienen su simulacion paso a paso con veredicto (ver `RESULTADOS-CASOS.md`).
+Ademas, los 174 casos automaticos de la maqueta tienen su simulacion paso a paso con veredicto (ver `RESULTADOS-CASOS.md`).

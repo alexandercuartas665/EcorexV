@@ -2003,6 +2003,233 @@
     ],
     check: function () { var e = M.lastCreated, s = M.enc('enc-1'); if (!e) { return [false, 'No se cre\u00f3']; } var ok = e.ag === 2026 && e.borrador && e.operaciones.length === s.operaciones.length && e.operaciones.every(function (o) { return !o.monto; }) && e.vinculados.length === s.vinculados.length && !(e.expediente || []).length && M.FORM_KEYS.every(function (k) { return ['Pendiente', 'No aplica'].indexOf(e.forms[k].estado) >= 0; }) && !(e.comparables || []).length && e.bitacora.some(function (b) { return b.t.indexOf('RN-PT-99') >= 0; }); return [ok, e.codigo + ': AG ' + e.ag + ' \u00b7 ' + e.operaciones.length + ' tipos sin montos \u00b7 ' + e.vinculados.length + ' vinculados \u00b7 expediente vac\u00edo']; } });
 
+  /* ---------------- Informe maestro y pais por pais (ola C): IM01 a IM05, CB01 a CB04 ---------------- */
+  var GC = 'Informe maestro y pa\u00eds por pa\u00eds';
+  function jurCol(f) { return '#cbc-tab tr[data-jur="Colombia"] [data-f="' + f + '"]'; }
+
+  caso({ id: 'IM01', g: GC, t: 'Informe maestro: el IM-1 se redacta con el organigrama del grupo y se aprueba', actor: 'u-doc', d: 'EMPRESA DEMO hace informe local y pertenece a un grupo: debe el informe maestro. Diego abre la pesta\u00f1a Maestro y CbC: el IM-1 tiene su insumo (matriz \u00faltima y organigrama, RN-PT-33), lo redacta con IA y lo aprueba.', esperado: 'IM-1 Aprobado; los dem\u00e1s bloques siguen pendientes.',
+    pasos: [
+      ['Abrir EMPRESA DEMO \u00b7 Maestro y CbC: cinco bloques IM-1 a IM-5 con su insumo', '#im-tbl', function () { X.open('enc-1', 'maestro'); }],
+      ['IM-1 tiene el insumo completo: matriz \u00faltima y organigrama del grupo', '#im-ins-IM-1', null],
+      ['Redactar el IM-1 con IA', '#im-est-IM-1', function () { X.click('#im-gen-IM-1'); }],
+      ['Aprobar el IM-1', '#im-est', function () { X.click('#im-apr-IM-1'); }]
+    ],
+    check: function () { var im = M.enc('enc-1').im; return [im.nodos['IM-1'].estado === 'Aprobado' && im.nodos['IM-2'].estado === 'Pendiente' && M.imEstado(M.enc('enc-1')) === '1 de 5 aprobados', 'IM-1 Aprobado \u00b7 ' + M.imEstado(M.enc('enc-1'))]; } });
+
+  caso({ id: 'IM02', g: GC, t: 'IM-2: sin los 5 principales productos y los que superan el 5 % no se redacta', actor: 'u-doc', d: 'Diego intenta redactar la descripci\u00f3n del negocio sin la lista de productos: el sistema lo detiene. Trae los productos de la MAT (ventas por producto) y el IM-2 se redacta con la lista.', esperado: 'Primer intento bloqueado; con 6 productos que suman 100 % el IM-2 queda en Borrador IA.',
+    pasos: [
+      ['Abrir EMPRESA DEMO \u00b7 Maestro y CbC', '#im-ins-IM-2', function () { X.open('enc-1', 'maestro'); }],
+      ['Intentar redactar el IM-2: falta la lista de productos', '#im-est-IM-2', function () { X.click('#im-gen-IM-2'); }],
+      ['Traer los productos de la MAT: 6 productos que suman 100 %', '#im-prod-sum', function () { X.click('#im-prod-mat'); }],
+      ['Redactar el IM-2: ahora s\u00ed', '#im-est-IM-2', function () { X.click('#im-gen-IM-2'); }]
+    ],
+    check: function () { var e = M.enc('enc-1'), n = e.im.nodos['IM-2']; return [n.estado === 'Borrador IA' && e.im.prod.length === 6 && n.texto.indexOf('Insumos industriales') >= 0 && e.bitacora.some(function (b) { return b.t.indexOf('no se redacta el IM-2') >= 0; }), 'IM-2 ' + n.estado + ' con ' + e.im.prod.length + ' productos']; } });
+
+  caso({ id: 'IM03', g: GC, t: 'Informe maestro en ingl\u00e9s: la traducci\u00f3n oficial vence en 20 d\u00edas h\u00e1biles', actor: 'u-ger', d: 'Andr\u00e9s decide presentar el informe maestro en ingl\u00e9s. Un tiempo despu\u00e9s la DIAN pide la traducci\u00f3n oficial: el sistema calcula el vencimiento con los d\u00edas h\u00e1biles del par\u00e1metro.', esperado: 'Requerimiento registrado con vencimiento a 20 d\u00edas h\u00e1biles de la fecha.',
+    pasos: [
+      ['Abrir EMPRESA DEMO \u00b7 Maestro y CbC', '#im-idioma', function () { X.open('enc-1', 'maestro'); }],
+      ['Elegir ingl\u00e9s como idioma del informe maestro: aviso de traducci\u00f3n oficial', '#im-trad-note', function () { X.set('#im-idioma', 'en'); }],
+      ['Pulsar Registrar requerimiento de traducci\u00f3n', '#pm-in', function () { X.click('#im-trad'); }],
+      ['Escribir la fecha del requerimiento (1 de octubre de 2026) y guardar', '#im-trad-vence', function () { X.prompt('2026-10-01'); }]
+    ],
+    check: function () { var t = M.enc('enc-1').im.trad, esp = M.iso(L.sumarHabiles(new Date(2026, 9, 1), 20)); return [!!t && t.vence === esp && M.enc('enc-1').im.idioma === 'en', 'Traducci\u00f3n pedida el 01/10/2026: vence el ' + (t ? M.fd(M.parseIso(t.vence)) : '?')]; } });
+
+  caso({ id: 'IM04', g: GC, t: 'IM-3, IM-4 e IM-5: cada bloque pide su insumo', actor: 'u-doc', d: 'Diego registra que el grupo no tiene intangibles importantes (con el motivo), adjunta los EEFF consolidados y anota que no hay APA. El IM-4 no se redacta porque el F4 del cliente no est\u00e1 aceptado.', esperado: 'IM-3 e IM-5 en Borrador IA; IM-4 bloqueado por el F4.',
+    pasos: [
+      ['Abrir EMPRESA DEMO \u00b7 Maestro y CbC', '#im-int-box', function () { X.open('enc-1', 'maestro'); }],
+      ['Marcar que el grupo no tiene intangibles importantes', '#im-sinint-mot', function () { X.set('#im-sinint', true); }],
+      ['Escribir el motivo', '#im-ins-IM-3', function () { X.set('#im-sinint-mot', 'Distribuidor de rutina: las marcas son de terceros no vinculados'); }],
+      ['Redactar el IM-3', '#im-est-IM-3', function () { X.click('#im-gen-IM-3'); }],
+      ['Intentar redactar el IM-4: falta el F4 aceptado y la entidad que financia', '#im-est-IM-4', function () { X.click('#im-gen-IM-4'); }],
+      ['Adjuntar los EEFF consolidados del grupo', '#im-eeff-est', function () { X.click('#im-eeff'); }],
+      ['Escribir que no hay APA ni resoluciones fiscales', '#im-ins-IM-5', function () { X.set('#im-apa', 'No hay'); }],
+      ['Redactar el IM-5', '#im-est-IM-5', function () { X.click('#im-gen-IM-5'); }]
+    ],
+    check: function () { var n = M.enc('enc-1').im.nodos; return [n['IM-3'].estado === 'Borrador IA' && n['IM-5'].estado === 'Borrador IA' && n['IM-4'].estado === 'Pendiente', 'IM-3 ' + n['IM-3'].estado + ' \u00b7 IM-4 ' + n['IM-4'].estado + ' \u00b7 IM-5 ' + n['IM-5'].estado]; } });
+
+  caso({ id: 'IM05', g: GC, t: 'Un solo informe maestro del grupo: lo prepara la matriz y se adjunta', actor: 'u-ger', roles: ['u-ger', 'u-doc'], d: 'En INDUSTRIAS MUESTRA el grupo presenta un solo informe maestro. Andr\u00e9s lo marca; Diego adjunta el informe del grupo y los cinco bloques quedan cubiertos.', esperado: 'IM-1 a IM-5 cubiertos por el informe del grupo, con su registro en el expediente.',
+    pasos: [
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 Maestro y CbC', '#im-grupo', function () { X.open('enc-3', 'maestro'); }],
+      ['Marcar: un solo informe maestro del grupo', '#im-est', function () { X.set('#im-grupo', true); }],
+      ['Entrar como Diego (documentador)', '#top-user', function () { X.user('u-doc'); }],
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 Maestro y CbC', '#im-grupo-doc', function () { X.open('enc-3', 'maestro'); }],
+      ['Adjuntar el informe maestro del grupo: los cinco bloques quedan cubiertos', '#im-est', function () { X.click('#im-grupo-doc'); }]
+    ],
+    check: function () { var e = M.enc('enc-3'); return [M.imEstado(e) === 'Cubierto por el informe del grupo' && (e.expediente || []).some(function (r) { return r.nombre.indexOf('informe-maestro-grupo') === 0; }), M.imEstado(e)]; } });
+
+  caso({ id: 'CB01', g: GC, t: 'Sustituta designada: presenta el pa\u00eds por pa\u00eds solo si el grupo supera el umbral', actor: 'u-ger', d: 'La matriz extranjera designa a EMPRESA DEMO como sustituta. Con los ingresos consolidados actuales el grupo no llega a 81.000.000 UVT: notifica. Andr\u00e9s corrige los ingresos con el dato del grupo y la entidad pasa a presentar.', esperado: 'CbC Presenta por el num. 2, con vencimiento el 10.\u00ba d\u00eda h\u00e1bil de diciembre y la sanci\u00f3n del art. 651 ET.',
+    pasos: [
+      ['Abrir EMPRESA DEMO \u00b7 Maestro y CbC: integrante que notifica', '#cbc-modo', function () { X.open('enc-1', 'maestro'); }],
+      ['Elegir el rol: designada como sustituta por la matriz extranjera', '#cbc-motivo', function () { X.set('#cbc-rol', 'sustituta'); }],
+      ['Corregir los ingresos consolidados del grupo: $ 5 billones', '#cbc-modo', function () { X.set('#cbc-ing', '5.000.000'); }],
+      ['Presenta: vence el 10.\u00ba d\u00eda h\u00e1bil de diciembre y la sanci\u00f3n es la del art. 651', '#cbc-651', null]
+    ],
+    check: function () { var o = M.enc('enc-1').suj.obligaciones.CBC; return [o.modo === 'Presenta' && o.motivo.indexOf('num. 2') >= 0 && !!M.$('#cbc-651'), 'CbC ' + o.modo + ': ' + o.motivo]; } });
+
+  caso({ id: 'CB02', g: GC, t: 'Tabla por jurisdicci\u00f3n: sin entidades ni Colombia no hay XML', actor: 'u-doc', d: 'EMPRESA DEMO presenta el pa\u00eds por pa\u00eds. Diego intenta generar el XML con la tabla vac\u00eda; agrega Colombia, registra la entidad con su actividad y los ingresos, y el XML sale.', esperado: 'XML bloqueado mientras haya errores A; generado al completar la jurisdicci\u00f3n.',
+    ini: 'EMPRESA DEMO fue designada sustituta y el grupo supera el umbral: presenta el pa\u00eds por pa\u00eds.',
+    pre: function () { var e = M.enc('enc-1'); M.cbcDe(e).rol = 'sustituta'; e.ingresosConsolidados = 4400000 * MM; M.recalc(e); M.persist(); },
+    pasos: [
+      ['Abrir EMPRESA DEMO \u00b7 Maestro y CbC: la tabla est\u00e1 vac\u00eda', '#cbc-val', function () { X.open('enc-1', 'maestro'); }],
+      ['Intentar generar el XML: bloqueado', '#cbc-val-est', function () { X.click('#cbc-xml'); }],
+      ['Pulsar Jurisdicci\u00f3n', '#pm-in', function () { X.click('#cbc-add'); }],
+      ['Escribir Colombia y guardar: falta la lista de entidades', '#cbc-val', function () { X.prompt('Colombia'); }],
+      ['Escribir la entidad y su actividad principal', '#cbc-val-est', function () { X.set(jurCol('entidades'), 'Empresa Demo S.A.S.: comercializaci\u00f3n de insumos'); }, jurCol('entidades')],
+      ['Escribir los ingresos no vinculados: cuadran con los consolidados', '#cbc-val-est', function () { X.set(jurCol('ingNV'), '4.400.000'); }, jurCol('ingNV')],
+      ['Generar el XML (ilustrativo)', '#cbc-xml-est', function () { X.click('#cbc-xml'); }]
+    ],
+    check: function () { var e = M.enc('enc-1'), c = e.cbc; return [!!c.xml && c.jur.length === 1 && !M.cbcVal(e).length, 'XML generado con ' + c.jur.length + ' jurisdicci\u00f3n, sin errores ni alertas']; } });
+
+  caso({ id: 'CB03', g: GC, t: 'Matriz colombiana: informe maestro aprobado y pa\u00eds por pa\u00eds presentado', actor: 'u-soc', d: 'Sof\u00eda revisa FARMA DEMOSTRATIVA, matriz colombiana de un grupo grande: el informe maestro tiene los cinco bloques aprobados y el pa\u00eds por pa\u00eds tiene tres jurisdicciones que cuadran con los consolidados y su XML.', esperado: 'IM Aprobado; CbC Presenta por el num. 1 con tabla sin errores.',
+    pasos: [
+      ['Abrir FARMA DEMOSTRATIVA \u00b7 Maestro y CbC', '#im-est', function () { X.open('enc-8', 'maestro'); }],
+      ['Informe maestro: cinco bloques aprobados', '#im-tbl', null],
+      ['Pa\u00eds por pa\u00eds: tres jurisdicciones, sin errores y con XML', '#cbc-tab', null],
+      ['Notificaci\u00f3n en las casillas 37 a 44 completa', '#cbc-n-est', null]
+    ],
+    check: function () { var e = M.enc('enc-8'); return [M.imEstado(e) === 'Aprobado' && e.suj.obligaciones.CBC.modo === 'Presenta' && !M.cbcVal(e).length && !M.cbcNotifFalta(e).length, 'IM ' + M.imEstado(e) + ' \u00b7 CbC ' + e.suj.obligaciones.CBC.modo + ' \u00b7 ' + e.cbc.jur.length + ' jurisdicciones']; } });
+
+  caso({ id: 'CB04', g: GC, t: 'Notificaci\u00f3n en las casillas 37 a 44 del F120 con los datos del F6', actor: 'u-doc', d: 'EMPRESA DEMO no presenta el pa\u00eds por pa\u00eds pero debe notificar qui\u00e9n lo presenta. Diego trae los datos del F6 y completa el TIN de la entidad que presenta.', esperado: 'Notificaci\u00f3n completa: entidad, pa\u00eds, TIN y cierre del per\u00edodo.',
+    pasos: [
+      ['Abrir EMPRESA DEMO \u00b7 Maestro y CbC: la notificaci\u00f3n est\u00e1 incompleta', '#cbc-n-est', function () { X.open('enc-1', 'maestro'); }],
+      ['Traer del F6 la entidad que presenta y su pa\u00eds', '#cbc-n-est', function () { X.click('#cbc-f6'); }],
+      ['Escribir el TIN de la entidad que presenta: notificaci\u00f3n completa', '#cbc-n-est', function () { X.set('#cbc-n-tin', 'PA-155-778-2019'); }]
+    ],
+    check: function () { var e = M.enc('enc-1'), n = e.cbc.notif; return [!M.cbcNotifFalta(e).length && !!n.ent && n.tin === 'PA-155-778-2019', 'Presenta: ' + n.ent + ' (' + n.pais + ', ' + n.tin + ')']; } });
+
+  caso({ id: 'CB05', g: GC, t: 'Sin declaraci\u00f3n informativa: la notificaci\u00f3n va por correo a la DIAN', actor: 'u-doc', d: 'AGRO pertenece a un grupo pero no est\u00e1 obligada a la declaraci\u00f3n informativa: notifica por correo a preciostransferencia@dian.gov.co. Diego no puede preparar el correo sin los datos; los trae del F6, completa el TIN y el borrador queda listo (simulado, no se env\u00eda).', esperado: 'Borrador del correo listo con entidad, pa\u00eds, TIN y cierre.',
+    ini: 'AGRO informa que pertenece a un grupo con matriz en Brasil; no est\u00e1 obligada a la declaraci\u00f3n informativa.',
+    pre: function () { var e = M.enc('enc-5'); e.grupoMultinacional = true; e.matriz = 'Agro Global Holdings (Brasil)'; M.recalc(e); M.persist(); },
+    pasos: [
+      ['Abrir AGRO \u00b7 Maestro y CbC: notifica por correo, no en el F120', '#cbc-notif', function () { X.open('enc-5', 'maestro'); }],
+      ['Intentar preparar el correo: faltan datos', '#cbc-n-est', function () { X.click('#cbc-correo'); }],
+      ['Traer del F6 la entidad que presenta y su pa\u00eds', '#cbc-n-est', function () { X.click('#cbc-f6'); }],
+      ['Escribir el TIN de la entidad que presenta', '#cbc-n-est', function () { X.set('#cbc-n-tin', 'BR-12.345.678/0001-90'); }],
+      ['Preparar el correo a la DIAN: borrador listo (simulado)', '#cbc-correo-txt', function () { X.click('#cbc-correo'); }]
+    ],
+    check: function () { var e = M.enc('enc-5'); return [!e.alcance.DI && !!e.cbc.correo && !M.cbcNotifFalta(e).length, 'Borrador del correo listo; DI ' + (e.alcance.DI ? 'obligada' : 'no obligada')]; } });
+
+  /* ---------------- Entregables y operacion (ola D): OP01 a OP10 ---------------- */
+  var GD = 'Entregables y operaci\u00f3n';
+  function suplPre(hasta) { M.SUPL.push({ id: 'sp-1', de: 'u-soc', a: 'u-soc2', desde: '2026-07-15', hasta: hasta, motivo: 'Vacaciones', por: 'u-soc', f: '2026-07-15', estado: 'Activa' }); }
+
+  caso({ id: 'OP01', g: GD, t: 'El XML descargado pasa los 15 chequeos antes de presentarlo', actor: 'u-doc', d: 'Diego descarga el XML 1125 de INDUSTRIAS MUESTRA y lo chequea: estructura, reglas R1125 que se ven en el archivo y cuadre con la matriz vigente.', esperado: '15 chequeos sin errores (los que no aplican dicen por qu\u00e9).',
+    pasos: [
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 Matriz de operaciones', '#xml-btn', function () { X.open('enc-3', 'matriz'); }],
+      ['Ver el XML 1125 de ejemplo', '#xml-dl', function () { X.click('#xml-btn'); }],
+      ['Descargarlo (simulado): aparece \u00abChequear este XML\u00bb', '#xml-chk', function () { X.click('#xml-dl'); }],
+      ['Chequear este XML: 15 de 15 sin errores', '#xc-est', function () { X.click('#xml-chk'); }],
+      ['Cada chequeo con su detalle: estructura, R1125 y cuadre con la matriz', '#xc-tbl', null]
+    ],
+    check: function () { var c = M.enc('enc-3').xmlChk; return [!!c && c.n === 0 && c.origen === 'descargado' && c.r.X15.estado === 'Cumple' && c.r['R1125-14'].estado === 'Cumple', c ? c.res : 'sin chequeo']; } });
+
+  caso({ id: 'OP02', g: GD, t: 'XML desactualizado: la matriz cambi\u00f3 despu\u00e9s de descargarlo', actor: 'u-doc', d: 'Diego descarga el XML y luego agrega una operaci\u00f3n a la matriz. Al chequear el archivo descargado, el sistema avisa que ya no corresponde a la matriz vigente; lo regenera desde la matriz.', esperado: 'Primer chequeo: X15 incumple (4 operaciones en la matriz y 3 en el XML). Tras regenerar: 15 de 15 sin errores.',
+    pasos: [
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 Matriz de operaciones', '#xml-btn', function () { X.open('enc-3', 'matriz'); }],
+      ['Ver el XML 1125', '#xml-dl', function () { X.click('#xml-btn'); }],
+      ['Descargarlo (simulado)', '#xml-chk', function () { X.click('#xml-dl'); }],
+      ['Cerrar el XML', '#xc-desc', function () { X.cerrar(); }],
+      ['Pulsar Operaci\u00f3n: fila nueva en la matriz', ultFila('monto'), function () { X.click('[data-act="addOp"]'); }],
+      ['Escribir el monto: $ 500 millones', ultFila('monto'), function () { X.set(ultFila('monto'), String(500 * MM)); }, ultFila('monto')],
+      ['Chequear el XML descargado: no coincide con la matriz vigente', '#xc-tbl tr[data-xc="X15"]', function () { X.click('#xc-desc'); }],
+      ['Regenerar y descargar desde la matriz: 15 de 15 sin errores', '#xc-est', function () { X.click('#xc-regen'); }]
+    ],
+    check: function () { var e = M.enc('enc-3'), c = e.xmlChk, b = e.bitacora.map(function (x) { return x.t; }); return [!!c && c.n === 0 && e.xmlDesc.n === 4 && b.some(function (t) { return /1 de 15 incumplen/.test(t); }) && b.some(function (t) { return /regenerado desde la matriz/.test(t); }), c ? c.res + ' \u00b7 XML con ' + e.xmlDesc.n + ' registros' : 'sin chequeo']; } });
+
+  caso({ id: 'OP03', g: GD, t: 'Un XML armado en otro sistema no pasa el chequeo', actor: 'u-ger', d: 'Andr\u00e9s trae el XML que arm\u00f3 el sistema anterior de la firma para INDUSTRIAS MUESTRA y lo chequea antes de presentarlo.', esperado: '3 de 15 incumplen: codificaci\u00f3n UTF-8, un extranjero con su ID tributario en vez de la serie 444444001 (R1125-11) y CantReg que no cuadra (R1125-14).',
+    pasos: [
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 Matriz de operaciones', '#xc-cargar', function () { X.open('enc-3', 'matriz'); }],
+      ['Cargar un XML para chequear', '#xc-file-0', function () { X.click('#xc-cargar'); }],
+      ['Elegir el archivo del sistema anterior', '#xc-est', function () { X.click('#xc-file-0'); }],
+      ['X02: declara UTF-8 y debe ser ISO-8859-1', '#xc-tbl tr[data-xc="X02"]', null],
+      ['R1125-11: un extranjero con su ID tributario, no con la serie 444444001', '#xc-tbl tr[data-xc="R1125-11"]', null],
+      ['R1125-14: CantReg dice 4 y hay 3 registros', '#xc-tbl tr[data-xc="R1125-14"]', null]
+    ],
+    check: function () { var c = M.enc('enc-3').xmlChk; return [!!c && c.origen === 'cargado' && c.n === 3 && c.r.X02.estado === 'Incumple' && c.r['R1125-11'].estado === 'Incumple' && c.r['R1125-14'].estado === 'Incumple' && c.r.X15.estado === 'Cumple', c ? c.res : 'sin chequeo']; } });
+
+  caso({ id: 'OP04', g: GD, t: 'La bit\u00e1cora guarda la hora y la muestra en hora Colombia o en UTC', actor: 'u-ger', d: 'Andr\u00e9s genera el paquete 1125 de INDUSTRIAS MUESTRA a las 08:00 y abre la bit\u00e1cora: el evento dice la hora Colombia; al cambiar a UTC dice las 13:00.', esperado: '08:00 hora Colombia = 13:00 UTC del mismo d\u00eda.',
+    pasos: [
+      ['Abrir INDUSTRIAS MUESTRA', '[data-act="fPaquete"]', function () { X.open('enc-3', 'resumen'); }],
+      ['Generar el paquete 1125 (simulado)', '[data-act="fPaquete"]', function () { X.click('[data-act="fPaquete"]'); }],
+      ['Ir a la Bit\u00e1cora: el evento tiene fecha y hora Colombia', '#f-body .tl-it .tl-f', function () { X.tab('bitacora'); }],
+      ['Ver las horas en UTC: 13:00', '#f-body .tl-it .tl-f', function () { X.set('#bit-zona', 'UTC'); }, '#bit-zona']
+    ],
+    check: function () { var b = M.enc('enc-3').bitacora[0], t = (M.$('#f-body .tl-it .tl-f') || {}).textContent || ''; return [b.h === '08:00' && /Paquete 1125 generado/.test(b.t) && t.indexOf('13:00 UTC') >= 0, b.h + ' hora Colombia \u00b7 en pantalla: ' + t]; } });
+
+  caso({ id: 'OP05', g: GD, t: 'Presentar a las 23:40 del d\u00eda del vencimiento: en plazo, aunque en UTC ya es el d\u00eda siguiente', actor: 'u-soc', d: 'Sof\u00eda aprueba la emisi\u00f3n de TECNOLOG\u00cdA SIMULADA. El reloj llega al 16/09/2026, d\u00eda de su vencimiento, a las 23:40. Andr\u00e9s presenta: el plazo se cuenta con la fecha colombiana.', esperado: 'Presentada en plazo el 16/09/2026 23:40 hora Colombia; la bit\u00e1cora en UTC dice 17/09/2026 04:40.',
+    pasos: [
+      ['Abrir TECNOLOG\u00cdA SIMULADA', '[data-act="fAprobar"]', function () { X.open('enc-6', 'resumen'); }],
+      ['Aprobar la emisi\u00f3n', '#f-pub', function () { X.click('[data-act="fAprobar"]'); }],
+      ['Abrir el reloj de la maqueta', '#reloj-hora', function () { X.click('.hoy-chip'); }],
+      ['Escribir 63 d\u00edas: llega al 16/09/2026, d\u00eda del vencimiento', '#reloj-dias', function () { X.set('#reloj-dias', '63'); }, '#reloj-dias'],
+      ['Escribir la hora: 23:40', '#reloj-hora', function () { X.set('#reloj-hora', '23:40'); }, '#reloj-hora'],
+      ['Adelantar: 23:40 hora Colombia son las 04:40 UTC del 17/09', '#reloj-hora-res', function () { X.click('#reloj-ok'); }],
+      ['Cerrar el reloj', '#top-user', function () { X.cerrar(); }],
+      ['Entrar como el gerente', '#top-user', function () { X.user('u-ger'); }],
+      ['Abrir TECNOLOG\u00cdA SIMULADA', '[data-act="fPresentar"]', function () { X.open('enc-6', 'resumen'); }],
+      ['Presentar (simulado): en plazo', '#f-head', function () { X.click('[data-act="fPresentar"]'); }],
+      ['Ir a la Bit\u00e1cora: 16/09/2026 23:40 hora Colombia', '#f-body .tl-it .tl-f', function () { X.tab('bitacora'); }],
+      ['Ver en UTC: 17/09/2026 04:40', '#f-body .tl-it .tl-f', function () { X.set('#bit-zona', 'UTC'); }, '#bit-zona']
+    ],
+    check: function () { var e = M.enc('enc-6'), b = e.bitacora.filter(function (x) { return /Presentaci\u00f3n simulada/.test(x.t); })[0]; var u = b && M.cuando(b.f, b.h, 'UTC'); return [!!b && e.presentado && b.h === '23:40' && b.f === '2026-09-16' && !/EXTEMPOR/.test(b.t) && u.f === '2026-09-17' && u.h === '04:40', b ? b.f + ' ' + b.h + ' hora Colombia = ' + u.f + ' ' + u.h + ' UTC \u00b7 ' + (/EXTEMPOR/.test(b.t) ? 'extempor\u00e1nea' : 'en plazo') : 'sin presentar']; } });
+
+  caso({ id: 'OP06', g: GD, t: 'La socia registra su suplencia para las vacaciones', actor: 'u-soc', d: 'Sof\u00eda sale de vacaciones del 15 al 31 de julio. En Equipo y suplencias delega su aprobaci\u00f3n de la emisi\u00f3n (C-EMI) en Ricardo, el otro socio.', esperado: 'Suplencia Vigente de Sof\u00eda a Ricardo del 15/07/2026 al 31/07/2026; la tabla del equipo muestra a Ricardo como suplente.',
+    pasos: [
+      ['Ir a Equipo y suplencias', '#sp-add', function () { X.click('#nav-equipo'); }],
+      ['Nueva suplencia', '#sp-save', function () { X.click('#sp-add'); }],
+      ['Suplente Ricardo Socio, del 15/07 al 31/07, motivo Vacaciones', '#sp-hasta', null],
+      ['Guardar la suplencia: Vigente', '#supl [data-sp="sp-1"]', function () { X.click('#sp-save'); }],
+      ['En el equipo, Ricardo figura como suplente vigente de Sof\u00eda', '#eq-firma tr[data-u="u-soc"]', null]
+    ],
+    check: function () { var s = M.SUPL[0]; return [!!s && s.de === 'u-soc' && s.a === 'u-soc2' && s.hasta === '2026-07-31' && !!M.suplVigente('u-soc'), s ? 'Suplencia de ' + M.user(s.de).nombre + ' a ' + M.user(s.a).nombre + ' hasta ' + s.hasta : 'sin suplencia']; } });
+
+  caso({ id: 'OP07', g: GD, t: 'El suplente aprueba la emisi\u00f3n y la bit\u00e1cora lo dice', actor: 'u-soc2', d: 'Con Sof\u00eda de vacaciones, Ricardo aprueba la emisi\u00f3n de TECNOLOG\u00cdA SIMULADA en su suplencia.', esperado: 'C-EMI aprobada; la bit\u00e1cora dice \u00abaprobada por Ricardo Socio en suplencia de Sof\u00eda Socia\u00bb con las fechas.',
+    ini: 'Sof\u00eda deleg\u00f3 su aprobaci\u00f3n en Ricardo del 15/07/2026 al 31/07/2026 por vacaciones.', pre: function () { suplPre('2026-07-31'); },
+    pasos: [
+      ['Abrir TECNOLOG\u00cdA SIMULADA', '[data-act="fAprobar"]', function () { X.open('enc-6', 'resumen'); }],
+      ['Aprobar la emisi\u00f3n en suplencia', '#f-pub', function () { X.click('[data-act="fAprobar"]'); }],
+      ['Ir a la Bit\u00e1cora: \u00aben suplencia de Sof\u00eda Socia\u00bb', '#f-body .tl-it', function () { X.tab('bitacora'); }]
+    ],
+    check: function () { var e = M.enc('enc-6'); return [e.aprobadoPor === 'u-soc2' && /en suplencia de Sof\u00eda Socia/.test(e.bitacora[0].t) && !!e.aprobSupl, e.bitacora[0].t]; } });
+
+  caso({ id: 'OP08', g: GD, t: 'Vencida la suplencia, el otro socio ya no aprueba', actor: 'u-soc2', d: 'La suplencia de Ricardo iba hasta el 17/07. El reloj pasa al 20/07: Ricardo intenta aprobar la emisi\u00f3n de TECNOLOG\u00cdA SIMULADA y el sistema lo detiene.', esperado: 'Aprobaci\u00f3n bloqueada con el motivo (la suplencia venci\u00f3 el 17/07/2026); en Equipo y suplencias figura Vencida.',
+    ini: 'Sof\u00eda deleg\u00f3 su aprobaci\u00f3n en Ricardo solo hasta el 17/07/2026.', pre: function () { suplPre('2026-07-17'); },
+    pasos: [
+      ['Abrir el reloj de la maqueta', '#reloj-dias', function () { X.click('.hoy-chip'); }],
+      ['Escribir 5 d\u00edas: llega al 20/07/2026', '#reloj-dias', function () { X.set('#reloj-dias', '5'); }, '#reloj-dias'],
+      ['Adelantar y correr el worker', '#reloj-res', function () { X.click('#reloj-ok'); }],
+      ['Cerrar el reloj', '#top-user', function () { X.cerrar(); }],
+      ['Abrir TECNOLOG\u00cdA SIMULADA', '[data-act="fAprobar"]', function () { X.open('enc-6', 'resumen'); }],
+      ['Intentar aprobar: la suplencia venci\u00f3', '[data-act="fAprobar"]', function () { X.click('[data-act="fAprobar"]'); }],
+      ['Ir a Equipo y suplencias: la suplencia figura Vencida', '#sp-est-sp-1', function () { X.click('#nav-equipo'); }]
+    ],
+    check: function () { var e = M.enc('enc-6'), t = (M.$('#sp-est-sp-1') || {}).textContent; return [!e.aprobadoPor && !M.suplVigente('u-soc') && t === 'Vencida', 'aprobada: ' + (e.aprobadoPor || 'no') + ' \u00b7 suplencia ' + t]; } });
+
+  caso({ id: 'OP09', g: GD, t: 'La socia aprueba la emisi\u00f3n desde el celular', actor: 'u-ger', d: 'Andr\u00e9s pide la aprobaci\u00f3n de TECNOLOG\u00cdA SIMULADA al celular de Sof\u00eda. Ella abre el enlace en el tel\u00e9fono, revisa compuertas y hallazgos, aprueba y confirma con la huella.', esperado: 'C-EMI aprobada desde el celular; el enlace ya no sirve; la ficha queda lista para publicar.',
+    pasos: [
+      ['Abrir TECNOLOG\u00cdA SIMULADA', '#f-cel', function () { X.open('enc-6', 'resumen'); }],
+      ['Pedir aprobaci\u00f3n al celular de la socia', '#f-cel', function () { X.click('#f-cel'); }],
+      ['Entrar como la socia', '#top-user', function () { X.user('u-soc'); }],
+      ['Inicio de la simulaci\u00f3n: Pegar un enlace', '#url-in', function () { X.enlace(); }],
+      ['Pegar el enlace recibido en el celular', '#url-go', function () { X.type('#url-in', '/pt/aprobar/ENC-25-006'); }, '#url-in'],
+      ['Abrir: p\u00e1gina para el tel\u00e9fono con compuertas y hallazgos', '#am-gates', function () { X.click('#url-go'); }],
+      ['Aprobar la emisi\u00f3n', '#am-ok', function () { X.click('#am-apr'); }],
+      ['Confirmar con la huella (simulado)', '#am-done', function () { X.click('#am-ok'); }],
+      ['Cerrar la p\u00e1gina del celular: la ficha ya permite publicar', '#f-pub', function () { X.click('#am-x'); }]
+    ],
+    check: function () { var e = M.enc('enc-6'); return [e.aprobadoPor === 'u-soc' && !e.amLink && !!e.aprobCel && /desde el celular/.test(e.bitacora[0].t), e.bitacora[0].t]; } });
+
+  caso({ id: 'OP10', g: GD, t: 'El enlace de aprobaci\u00f3n es personal: otro usuario no lo usa', actor: 'u-doc', d: 'El enlace de aprobaci\u00f3n del celular de Sof\u00eda llega a manos de Diego, que lo pega en su navegador.', esperado: 'Acceso denegado; el intento queda en la bit\u00e1cora del encargo y el enlace sigue sirviendo a Sof\u00eda.',
+    ini: 'Andr\u00e9s pidi\u00f3 la aprobaci\u00f3n de TECNOLOG\u00cdA SIMULADA al celular de Sof\u00eda.', pre: function () { M.enc('enc-6').amLink = { para: 'u-soc', f: '2026-07-15', h: '08:00', por: 'u-ger', vence: '2026-07-16' }; },
+    pasos: [
+      ['Inicio de la simulaci\u00f3n: Pegar un enlace', '#url-in', function () { X.enlace(); }],
+      ['Pegar el enlace de aprobaci\u00f3n de Sof\u00eda', '#url-go', function () { X.type('#url-in', '/pt/aprobar/ENC-25-006'); }, '#url-in'],
+      ['Abrir: el enlace es personal de Sof\u00eda Socia', '#am-deny', function () { X.click('#url-go'); }],
+      ['Cerrar', '#top-user', function () { X.click('#am-x'); }],
+      ['Abrir la Bit\u00e1cora de TECNOLOG\u00cdA SIMULADA: el intento qued\u00f3 registrado', '#f-body .tl-it', function () { X.open('enc-6', 'bitacora'); }]
+    ],
+    check: function () { var e = M.enc('enc-6'); return [!e.aprobadoPor && !!e.amLink && /Acceso denegado al enlace de aprobaci\u00f3n/.test(e.bitacora[0].t), e.bitacora[0].t]; } });
+
   /* ---------------- Ejecucion ---------------- */
   var RUN = { c: null, i: 0, auto: false, speed: 900, res: M.load('simres', {}), timer: null, queue: null };
   function cursorTo(el) {
@@ -2151,6 +2378,11 @@
   permite(R_GES, 'rgAlc rgCopiar rgCopiarOk');
   permite(R_DOC, 'rgDir rgGrupo rgGrupoDoc rgJnc rgJncAdj rgSeg rgSegDoc rgOcr rgOcrOk rgOcrNo rgHdc rgCom rgComPc rgPluri rgCond rgIaSug rgNa');
   permite(R_CLI, 'rgMalware');
+  permite(R_GES, 'imIdioma imTrad imGrupo cbcRol cbcIng');
+  permite(R_DOC, 'imGen imApr imGrupoDoc imProdMat imProd imSinInt imSinIntMot imIntAdd imFin imEeff imApa cbcAdd cbcJ cbcXml cbcF6 cbcN cbcCorreo');
+  permite(R_DOC, 'xmlChk xcDesc xcRegen xcCargar xcFile');
+  permite(R_GES, 'amPedir');
+  permite(R_SOC, 'spAdd spSave spRev amApr amOk amDev amDevOk');
   M.ROL_TXT = { 'T-MET': 'metodolog\u00eda', 'T-GER': 'gerente', 'T-SOC': 'socia', 'T-DOC': 'documentador', 'T-QA': 'calidad', 'C-ADM': 'administrador del cliente', 'C-COL': 'colaboradora del cliente' };
   /* Corre fn registrando cada accion con el rol de quien la hace y si el sistema la bloqueo */
   function conRoles(fn) {

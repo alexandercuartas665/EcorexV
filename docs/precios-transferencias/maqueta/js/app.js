@@ -18,6 +18,7 @@
     params: ['Par\u00e1metros del a\u00f1o gravable', 'UVT, topes, plazos y versi\u00f3n del formato: todo con su fuente y aprobaci\u00f3n.'],
     sim: ['Simulador de casos de uso', 'Herramienta de la maqueta (no es parte del producto): casos paso a paso que mueven la interfaz real y verifican el resultado esperado.'],
     bib: ['Biblioteca metodol\u00f3gica', 'Plantilla versionada del documento: cada nodo con protocolo, insumos, plantilla y normas. Solo Metodolog\u00eda la edita y el cliente nunca la ve.'],
+    equipo: ['Equipo y suplencias', 'Qui\u00e9n es socio, gerente y documentador de cada encargo, y qui\u00e9n aprueba la emisi\u00f3n cuando el socio no est\u00e1.'],
     cartera: ['Cartera de encargos', 'Encargos por etapa, sem\u00e1foros y vencimientos de las pr\u00f3ximas 6 semanas.'],
     portal: ['Mis encargos', 'Sus encargos de precios de transferencia: cada uno se cumple en 3 pasos.'],
     centreg: ['Entregables', 'Los archivos que la firma le publica en cada encargo. Se descargan desde el encargo con un enlace temporal.'],
@@ -33,7 +34,7 @@
     if (M.ME.cara === 'cliente' && ['portal', 'sim', 'centreg', 'ccal'].indexOf(t) < 0) { t = 'portal'; }
     if (M.ME.cara !== 'cliente' && (t === 'centreg' || t === 'ccal')) { t = 'encargos'; }
     TAB = t;
-    ['encargos', 'clientes', 'prog', 'tablero', 'flujos', 'formularios', 'plan', 'cartera', 'params', 'bib', 'sim', 'portal', 'centreg', 'ccal'].forEach(function (k) { M.$('#tab-' + k).style.display = k === t ? '' : 'none'; });
+    ['encargos', 'clientes', 'prog', 'tablero', 'flujos', 'formularios', 'plan', 'cartera', 'equipo', 'params', 'bib', 'sim', 'portal', 'centreg', 'ccal'].forEach(function (k) { M.$('#tab-' + k).style.display = k === t ? '' : 'none'; });
     var gr = GRUPO[t] || ['Precios de Transferencia', 'globe', 'pt'];
     M.$$('.nav-sub .nav-link, #cli-mnav .cm-b').forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-t') === t); });
     M.$$('.nav-grp').forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-g') === gr[2]); });
@@ -61,6 +62,7 @@
     if (TAB === 'ccal') { M.renderCliCal(); }
     if (TAB === 'bib') { M.renderBib(); }
     if (TAB === 'cartera') { M.renderCartera(); }
+    if (TAB === 'equipo' && M.renderEquipo) { M.renderEquipo(); }
     counts();
   }
   M.refreshAll = function () { M.ENCARGOS.forEach(function (e) { e.sem = M.L.semaforo(e); }); renderTab(); };
@@ -114,7 +116,7 @@
       '<section class="sh-card sh-tools" id="sh-tools"><div class="sh-h">' + I('settings') + '<div><b>Herramientas de la maqueta</b><span>No son parte del producto</span></div></div><div class="sh-tgrid">' +
       '<div class="sh-t"><b>Tipo de empresa</b><span>En ECOREX cada empresa es de un tipo; aqu\u00ed se prueban los dos.</span><div class="sh-seg"><button class="' + (M.MODO === 'firma' ? 'on' : '') + '" data-act="shModo" data-m="firma" id="mode-firma">' + I('briefcase') + 'Firma \u00b7 varios clientes</button><button class="' + (M.MODO === 'propia' ? 'on' : '') + '" data-act="shModo" data-m="propia" id="mode-propia">' + I('building') + 'Mi empresa \u00b7 autogesti\u00f3n</button></div></div>' +
       '<div class="sh-t"><b>Reloj de la maqueta</b><span>Hoy es ' + M.fd(M.TODAY) + '. Adelantarlo corre el worker diario.</span><button class="btn btn-sm" data-act="shReloj" id="sh-reloj">' + I('clock') + 'Adelantar el reloj</button></div>' +
-      '<div class="sh-t"><b>Abrir un enlace recibido</b><span>' + (cli ? 'Simula pegar en el navegador la direcci\u00f3n de un archivo: el servidor revisa que sea de su empresa.' : 'Prueba del portal: entre antes como un usuario del cliente.') + '</span><button class="btn btn-sm" data-act="shUrl" id="sh-url"' + (cli ? '' : ' disabled') + '>' + I('link') + 'Pegar un enlace</button></div>' +
+      '<div class="sh-t"><b>Abrir un enlace recibido</b><span>' + (cli ? 'Simula pegar en el navegador la direcci\u00f3n de un archivo: el servidor revisa que sea de su empresa.' : 'Simula abrir en el celular un enlace recibido, como el de aprobaci\u00f3n de la emisi\u00f3n.') + '</span><button class="btn btn-sm" data-act="shUrl" id="sh-url">' + I('link') + 'Pegar un enlace</button></div>' +
       '<div class="sh-t"><b>Simulador de casos</b><span>' + n + ' casos paso a paso que mueven la interfaz y verifican el resultado.</span><button class="btn btn-sm" data-act="shSim" id="sh-sim">' + I('play') + 'Abrir el simulador</button></div>' +
       '</div></section>' +
       '<div class="sh-foot"><button class="btn" data-act="shBack" id="sh-back">' + I('chevl') + 'Seguir como ' + h(M.ME.nombre) + '</button></div>' +

@@ -5992,6 +5992,565 @@ window.HISTORIAS = [
   ]
  },
  {
+  "id": "h15",
+  "tipo": "historia",
+  "titulo": "Informe maestro y pa\xeds por pa\xeds",
+  "perfil": "firma",
+  "resumen": "La pesta\xf1a Maestro y CbC lleva las obligaciones del grupo. El informe maestro tiene cinco bloques (IM-1 a IM-5), cada uno con el insumo que exige la norma; puede ir en ingl\xe9s, con la traducci\xf3n oficial a 20 d\xedas h\xe1biles, o cubrirse con un solo informe del grupo. El pa\xeds por pa\xeds depende del rol de la entidad y del umbral de 81.000.000 UVT; si presenta, la tabla por jurisdicci\xf3n se valida antes del XML; si no, notifica qui\xe9n presenta.",
+  "ficha": "EMPRESA DEMO S.A.S. \xb7 ENC-25-001 \xb7 FARMA DEMOSTRATIVA \xb7 pesta\xf1a Maestro y CbC",
+  "pasos": [
+   {
+    "cap": "h15-01",
+    "actor": "Documentador",
+    "titulo": "Los cinco bloques del informe maestro",
+    "texto": "Diego abre EMPRESA DEMO, pesta\xf1a Maestro y CbC: el informe maestro tiene los bloques IM-1 a IM-5 con su contenido m\xednimo, su fuente y el insumo que exige cada uno. El IM-1 ya tiene la matriz \xfaltima y el organigrama del grupo.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ],
+     [
+      "click",
+      3
+     ]
+    ],
+    "cu": "cu-65"
+   },
+   {
+    "cap": "h15-02",
+    "actor": "Documentador",
+    "titulo": "IM-1 redactado",
+    "texto": "Pulsa \xabRedactar\xbb: el IM-1 sale en Borrador IA con el texto armado desde los datos del grupo. Lo revisa y pulsa \xabAprobar\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "click",
+      2
+     ]
+    ],
+    "cu": "cu-65"
+   },
+   {
+    "cap": "h15-03",
+    "actor": "Documentador",
+    "titulo": "IM-1 aprobado",
+    "texto": "El IM-1 queda Aprobado y el estado del informe maestro dice cu\xe1ntos bloques van.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ],
+    "cu": "cu-65"
+   },
+   {
+    "cap": "h15-04",
+    "actor": "Documentador",
+    "titulo": "IM-2 sin la lista de productos",
+    "texto": "Intenta redactar el IM-2: no se puede sin la lista de los 5 principales productos y de los que superen el 5 % de la facturaci\xf3n del grupo.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ],
+    "cu": "cu-65"
+   },
+   {
+    "cap": "h15-05",
+    "actor": "Documentador",
+    "titulo": "Productos tra\xeddos de la MAT",
+    "texto": "Pulsa \xabTraer de la MAT\xbb: 6 productos que suman 100 % (simulado). El insumo del IM-2 queda completo y ya se puede redactar.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ],
+     [
+      "click",
+      3
+     ]
+    ],
+    "cu": "cu-65"
+   },
+   {
+    "cap": "h15-06",
+    "actor": "Gerente",
+    "titulo": "Informe maestro en ingl\xe9s",
+    "texto": "Andr\xe9s decide presentarlo en ingl\xe9s: aparece el aviso de la traducci\xf3n oficial. Meses despu\xe9s la DIAN la pide: registra el requerimiento con su fecha.",
+    "a": [
+     [
+      "pick",
+      1
+     ],
+     [
+      "fill",
+      2
+     ],
+     [
+      "click",
+      3
+     ]
+    ],
+    "cu": "cu-66"
+   },
+   {
+    "cap": "h15-07",
+    "actor": "Sistema",
+    "titulo": "Vencimiento de la traducci\xf3n",
+    "texto": "El sistema calcula el vencimiento a 20 d\xedas h\xe1biles con los festivos del par\xe1metro y lo deja en la bit\xe1cora.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "cu": "cu-66"
+   },
+   {
+    "cap": "h15-08",
+    "actor": "Gerente",
+    "titulo": "Sustituta designada",
+    "texto": "La matriz extranjera design\xf3 a EMPRESA DEMO como sustituta. Andr\xe9s elige ese rol: con los ingresos consolidados registrados el grupo no llega al umbral, as\xed que notifica.",
+    "a": [
+     [
+      "pick",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ],
+    "cu": "cu-67"
+   },
+   {
+    "cap": "h15-09",
+    "actor": "Gerente",
+    "titulo": "Sobre el umbral: presenta",
+    "texto": "Corrige los ingresos consolidados con el dato del grupo ($ 5 billones): superan 81.000.000 UVT y la entidad presenta. Vence el 10.\xba d\xeda h\xe1bil de diciembre y la sanci\xf3n es la del art. 651 ET.",
+    "a": [
+     [
+      "fill",
+      1
+     ],
+     [
+      "look",
+      2
+     ],
+     [
+      "look",
+      3
+     ]
+    ],
+    "cu": "cu-67"
+   },
+   {
+    "cap": "h15-10",
+    "actor": "Documentador",
+    "titulo": "XML bloqueado",
+    "texto": "Diego intenta generar el XML con la tabla por jurisdicci\xf3n vac\xeda: el sistema lo detiene y lista los errores.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ],
+    "cu": "cu-67"
+   },
+   {
+    "cap": "h15-11",
+    "actor": "Documentador",
+    "titulo": "Jurisdicci\xf3n con su entidad",
+    "texto": "Agrega Colombia, escribe la entidad con su actividad principal y los ingresos no vinculados, que cuadran con los consolidados del grupo.",
+    "a": [
+     [
+      "fill",
+      1
+     ],
+     [
+      "look",
+      2
+     ],
+     [
+      "click",
+      3
+     ]
+    ],
+    "cu": "cu-67"
+   },
+   {
+    "cap": "h15-12",
+    "actor": "Sistema",
+    "titulo": "XML generado",
+    "texto": "Sin errores, el XML (ilustrativo) se genera; su estructura est\xe1 por verificar contra la DIAN.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "cu": "cu-67"
+   },
+   {
+    "cap": "h15-13",
+    "actor": "Documentador",
+    "titulo": "Notificaci\xf3n con los datos del F6",
+    "texto": "En la notificaci\xf3n (casillas 37 a 44 del F120, porque la entidad declara) pulsa \xabTraer del F6\xbb y completa el NIT o TIN de quien presenta.",
+    "a": [
+     [
+      "click",
+      1
+     ],
+     [
+      "fill",
+      2
+     ],
+     [
+      "look",
+      3
+     ]
+    ],
+    "cu": "cu-68"
+   },
+   {
+    "cap": "h15-14",
+    "actor": "Socia",
+    "titulo": "Matriz colombiana presentada",
+    "texto": "Sof\xeda revisa FARMA DEMOSTRATIVA, matriz colombiana de un grupo grande: informe maestro aprobado y pa\xeds por pa\xeds con tres jurisdicciones que cuadran, XML y notificaci\xf3n completa.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ],
+     [
+      "look",
+      3
+     ]
+    ],
+    "cu": "cu-68"
+   }
+  ]
+ },
+ {
+  "id": "h16",
+  "tipo": "historia",
+  "titulo": "Entregables y operaci\xf3n",
+  "perfil": "firma",
+  "resumen": "Antes de presentar, el XML 1125 se chequea como archivo: estructura, reglas R1125 que se ven en el XML y cuadre con la matriz vigente; tambi\xe9n uno armado en otro sistema. La bit\xe1cora guarda la hora y la muestra en hora Colombia o en UTC. Cuando la socia sale de vacaciones registra su suplencia, y la aprobaci\xf3n de la emisi\xf3n se puede dar desde el celular con un enlace personal.",
+  "ficha": "INDUSTRIAS MUESTRA S.A. \xb7 ENC-25-003 \xb7 TECNOLOG\xcdA SIMULADA S.A.S. \xb7 ENC-25-006 \xb7 Equipo y suplencias",
+  "pasos": [
+   {
+    "cap": "h16-01",
+    "actor": "Documentador",
+    "titulo": "La secci\xf3n de chequeo del XML",
+    "texto": "Diego abre la matriz de INDUSTRIAS MUESTRA. Abajo est\xe1 \xabChequeo del XML 1125 antes de presentarlo\xbb: revisa el archivo, no la matriz. A\xfan no hay XML descargado. Pulsa \xabVer XML\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ],
+     [
+      "click",
+      3
+     ]
+    ],
+    "cu": "cu-69"
+   },
+   {
+    "cap": "h16-02",
+    "actor": "Documentador",
+    "titulo": "El XML de ejemplo",
+    "texto": "El XML ilustrativo (no se presenta) trae el encabezado y un registro por operaci\xf3n. Pulsa \xabDescargar (simulado)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "click",
+      2
+     ]
+    ],
+    "cu": "cu-69"
+   },
+   {
+    "cap": "h16-03",
+    "actor": "Documentador",
+    "titulo": "Chequear este XML",
+    "texto": "Descargado el archivo, aparece \xabChequear este XML\xbb. Lo pulsa.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "click",
+      2
+     ]
+    ],
+    "cu": "cu-69"
+   },
+   {
+    "cap": "h16-04",
+    "actor": "Documentador",
+    "titulo": "15 de 15 sin errores",
+    "texto": "El resultado: 15 chequeos, cada uno con su detalle. Los que no tienen registros a los que aplicar dicen \xabNo aplica\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ],
+    "cu": "cu-69"
+   },
+   {
+    "cap": "h16-05",
+    "actor": "Gerente",
+    "titulo": "Un XML del sistema anterior",
+    "texto": "Andr\xe9s trae el XML que arm\xf3 el sistema anterior de la firma. Pulsa \xabCargar un XML para chequear\xbb y elige el archivo (selector simulado).",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ],
+    "cu": "cu-69"
+   },
+   {
+    "cap": "h16-06",
+    "actor": "Gerente",
+    "titulo": "3 de 15 incumplen",
+    "texto": "El archivo no se presenta as\xed: declara UTF-8, un extranjero va con su ID tributario y no con la serie 444444001 (R1125-11) y CantReg no cuadra (R1125-14).",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ],
+     [
+      "look",
+      3
+     ],
+     [
+      "look",
+      4
+     ]
+    ],
+    "cu": "cu-69"
+   },
+   {
+    "cap": "h16-07",
+    "actor": "Gerente",
+    "titulo": "La bit\xe1cora con hora Colombia",
+    "texto": "En la Bit\xe1cora cada evento trae fecha y hora. Se ven en hora Colombia (UTC-5, sin horario de verano); los de la semilla, solo con fecha.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ],
+    "cu": "cu-70"
+   },
+   {
+    "cap": "h16-08",
+    "actor": "Gerente",
+    "titulo": "Las mismas horas en UTC",
+    "texto": "Con \xabVer las horas en: UTC\xbb el mismo evento dice cinco horas m\xe1s. El vencimiento legal es una fecha colombiana, sin hora.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "cu": "cu-70"
+   },
+   {
+    "cap": "h16-09",
+    "actor": "Socia",
+    "titulo": "Nueva suplencia",
+    "texto": "Sof\xeda sale de vacaciones. En Precios de Transferencia > Equipo y suplencias pulsa \xabNueva suplencia\xbb: suplente Ricardo Socio, del 15/07 al 31/07, motivo Vacaciones.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ],
+     [
+      "click",
+      3
+     ]
+    ],
+    "cu": "cu-71"
+   },
+   {
+    "cap": "h16-10",
+    "actor": "Socia",
+    "titulo": "Suplencia vigente",
+    "texto": "La suplencia queda Vigente y la tabla del equipo muestra a Ricardo como suplente hasta el 31/07. Vence sola; Sof\xeda la puede revocar.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ],
+    "cu": "cu-71"
+   },
+   {
+    "cap": "h16-11",
+    "actor": "Gerente",
+    "titulo": "Pedir la aprobaci\xf3n al celular",
+    "texto": "TECNOLOG\xcdA SIMULADA tiene el documento en Candidato. Andr\xe9s pulsa \xabPedir aprobaci\xf3n al celular\xbb.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ],
+    "cu": "cu-72"
+   },
+   {
+    "cap": "h16-12",
+    "actor": "Gerente",
+    "titulo": "El enlace va al suplente",
+    "texto": "Con Sof\xeda de vacaciones, el enlace personal va al celular de Ricardo, su suplente vigente; vence en 24 horas (simulado).",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "cu": "cu-72"
+   },
+   {
+    "cap": "h16-13",
+    "actor": "Socio",
+    "titulo": "Ricardo abre el enlace",
+    "texto": "Ricardo abre en el tel\xe9fono el enlace recibido (en la maqueta, \xabPegar un enlace\xbb del inicio de la simulaci\xf3n).",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "click",
+      2
+     ]
+    ],
+    "cu": "cu-72"
+   },
+   {
+    "cap": "h16-14",
+    "actor": "Socio",
+    "titulo": "La p\xe1gina del celular",
+    "texto": "Ve el encargo, el vencimiento, el estado del documento, las compuertas, los hallazgos A y los residuos. Pulsa \xabAprobar la emisi\xf3n\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ],
+     [
+      "click",
+      3
+     ]
+    ],
+    "cu": "cu-72"
+   },
+   {
+    "cap": "h16-15",
+    "actor": "Socio",
+    "titulo": "Confirmar con la huella",
+    "texto": "El sistema pide confirmar con la huella o el PIN del tel\xe9fono (simulado).",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ],
+    "cu": "cu-72"
+   },
+   {
+    "cap": "h16-16",
+    "actor": "Socio",
+    "titulo": "Aprobada desde el celular",
+    "texto": "La emisi\xf3n queda aprobada con la fecha y la hora Colombia; el enlace ya no sirve y el gerente puede publicar.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "cu": "cu-72"
+   },
+   {
+    "cap": "h16-17",
+    "actor": "Socio",
+    "titulo": "La bit\xe1cora lo dice todo",
+    "texto": "La bit\xe1cora del encargo dice qui\xe9n aprob\xf3, en suplencia de qui\xe9n, por qu\xe9 fechas y que fue desde el celular.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "cu": "cu-72"
+   }
+  ]
+ },
+ {
   "id": "cA01",
   "tipo": "caso",
   "grupo": "Alta y configuraci\xf3n",
@@ -11233,7 +11792,7 @@ window.HISTORIAS = [
     "cap": "cG03-03",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Resultado de: presentar (simulado)",
-    "texto": "Despu\xe9s de presentar (simulado): la pantalla queda como se ve. El sistema responde: \xabPresentaci\xf3n SIMULADA: 4 acuse(s) cargado(s)\xbb.",
+    "texto": "Despu\xe9s de presentar (simulado): la pantalla queda como se ve. El sistema responde: \xabEn plazo: presentada el 15/07/2026 a las 08:03 hora Colombia (15/07/2026 13:03 UTC). El plazo se cuenta con la fecha colombiana.\xbb.",
     "a": [
      [
       "look",
@@ -11365,7 +11924,7 @@ window.HISTORIAS = [
     "cap": "cG04-03",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Resultado: queda EXTEMPOR\xc1NEA",
-    "texto": "Despu\xe9s de presentar tarde (simulado): queda EXTEMPOR\xc1NEA. El sistema responde: \xabPresentaci\xf3n SIMULADA: 4 acuse(s) cargado(s). Fue extempor\xe1nea: revise la pesta\xf1a Sanciones\xbb.",
+    "texto": "Despu\xe9s de presentar tarde (simulado): queda EXTEMPOR\xc1NEA. El sistema responde: \xabExtempor\xe1nea: presentada el 25/09/2026 a las 08:03 hora Colombia (25/09/2026 13:03 UTC). El plazo se cuenta con la fecha colombiana.\xbb.",
     "a": [
      [
       "look",
@@ -36409,6 +36968,3508 @@ window.HISTORIAS = [
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
     "texto": "Resultado esperado: Encargo nuevo del AG 2026 en Borrador con montos en cero, formularios pendientes y expediente vac\xedo. Resultado obtenido: ENC-26-014: AG 2026 \xb7 5 tipos sin montos \xb7 4 vinculados \xb7 expediente vac\xedo.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cIM01",
+  "tipo": "caso",
+  "grupo": "Informe maestro y pa\xeds por pa\xeds",
+  "roles": [
+   "T-DOC"
+  ],
+  "titulo": "IM01 \xb7 Informe maestro: el IM-1 se redacta con el organigrama del grupo y se aprueba",
+  "perfil": "firma",
+  "resumen": "EMPRESA DEMO hace informe local y pertenece a un grupo: debe el informe maestro. Diego abre la pesta\xf1a Maestro y CbC: el IM-1 tiene su insumo (matriz \xfaltima y organigrama, RN-PT-33), lo redacta con IA y lo aprueba.",
+  "ficha": "Caso automatizado IM01 \xb7 Informe maestro y pa\xeds por pa\xeds \xb7 empieza Diego (T-DOC)",
+  "esperado": "IM-1 Aprobado; los dem\xe1s bloques siguen pendientes.",
+  "verif": {
+   "ok": true,
+   "txt": "IM-1 Aprobado \xb7 1 de 5 aprobados",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cIM01-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Diego Documentador. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cIM01-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir EMPRESA DEMO \xb7 Maestro y CbC: cinco bloques IM-1 a IM-5 con su insumo",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Maestro y CbC: cinco bloques IM-1 a IM-5 con su insumo.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIM01-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: cinco bloques IM-1 a IM-5 con su insumo",
+    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Maestro y CbC: cinco bloques IM-1 a IM-5 con su insumo.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIM01-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "IM-1 tiene el insumo completo: matriz \xfaltima y organigrama del grupo",
+    "texto": "Se mira lo marcado: iM-1 tiene el insumo completo: matriz \xfaltima y organigrama del grupo.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIM01-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Redactar el IM-1 con IA",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Redactar el IM-1 con IA.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIM01-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: redactar el IM-1 con IA",
+    "texto": "Despu\xe9s de redactar el IM-1 con IA: la pantalla queda como se ve. El sistema responde: \xabIM-1 en Borrador IA: rev\xedselo y apru\xe9belo\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIM01-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Aprobar el IM-1",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Aprobar el IM-1.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cIM01-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: aprobar el IM-1",
+    "texto": "Despu\xe9s de aprobar el IM-1: la pantalla queda como se ve. El sistema responde: \xabIM-1 aprobado \xb7 1 de 5 aprobados\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIM01-05",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: IM-1 Aprobado; los dem\xe1s bloques siguen pendientes. Resultado obtenido: IM-1 Aprobado \xb7 1 de 5 aprobados.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cIM02",
+  "tipo": "caso",
+  "grupo": "Informe maestro y pa\xeds por pa\xeds",
+  "roles": [
+   "T-DOC"
+  ],
+  "titulo": "IM02 \xb7 IM-2: sin los 5 principales productos y los que superan el 5 % no se redacta",
+  "perfil": "firma",
+  "resumen": "Diego intenta redactar la descripci\xf3n del negocio sin la lista de productos: el sistema lo detiene. Trae los productos de la MAT (ventas por producto) y el IM-2 se redacta con la lista.",
+  "ficha": "Caso automatizado IM02 \xb7 Informe maestro y pa\xeds por pa\xeds \xb7 empieza Diego (T-DOC)",
+  "esperado": "Primer intento bloqueado; con 6 productos que suman 100 % el IM-2 queda en Borrador IA.",
+  "verif": {
+   "ok": true,
+   "txt": "IM-2 Borrador IA con 6 productos",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cIM02-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Diego Documentador. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cIM02-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir EMPRESA DEMO \xb7 Maestro y CbC",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Maestro y CbC.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIM02-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: abrir EMPRESA DEMO \xb7 Maestro y CbC",
+    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Maestro y CbC: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIM02-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Intentar redactar el IM-2: falta la lista de productos",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Intentar redactar el IM-2: falta la lista de productos.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIM02-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: falta la lista de productos",
+    "texto": "Despu\xe9s de intentar redactar el IM-2: falta la lista de productos. El sistema responde: \xabNo se redacta el IM-2: falta la lista de los 5 principales productos y de los que superen el 5 % de la facturaci\xf3n\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIM02-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Traer los productos de la MAT: 6 productos que suman 100 %",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Traer los productos de la MAT: 6 productos que suman 100 %.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cIM02-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: 6 productos que suman 100 %",
+    "texto": "Despu\xe9s de traer los productos de la MAT: 6 productos que suman 100 %. El sistema responde: \xab6 productos tra\xeddos de la MAT\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIM02-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Redactar el IM-2: ahora s\xed",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Redactar el IM-2: ahora s\xed.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cIM02-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: ahora s\xed",
+    "texto": "Despu\xe9s de redactar el IM-2: ahora s\xed. El sistema responde: \xabIM-2 en Borrador IA: rev\xedselo y apru\xe9belo\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIM02-05",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Primer intento bloqueado; con 6 productos que suman 100 % el IM-2 queda en Borrador IA. Resultado obtenido: IM-2 Borrador IA con 6 productos.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cIM03",
+  "tipo": "caso",
+  "grupo": "Informe maestro y pa\xeds por pa\xeds",
+  "roles": [
+   "T-GER"
+  ],
+  "titulo": "IM03 \xb7 Informe maestro en ingl\xe9s: la traducci\xf3n oficial vence en 20 d\xedas h\xe1biles",
+  "perfil": "firma",
+  "resumen": "Andr\xe9s decide presentar el informe maestro en ingl\xe9s. Un tiempo despu\xe9s la DIAN pide la traducci\xf3n oficial: el sistema calcula el vencimiento con los d\xedas h\xe1biles del par\xe1metro.",
+  "ficha": "Caso automatizado IM03 \xb7 Informe maestro y pa\xeds por pa\xeds \xb7 empieza Andr\xe9s (T-GER)",
+  "esperado": "Requerimiento registrado con vencimiento a 20 d\xedas h\xe1biles de la fecha.",
+  "verif": {
+   "ok": true,
+   "txt": "Traducci\xf3n pedida el 01/10/2026: vence el 30/10/2026",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cIM03-00",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Andr\xe9s Gerente. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cIM03-00",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir EMPRESA DEMO \xb7 Maestro y CbC",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Maestro y CbC.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIM03-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: abrir EMPRESA DEMO \xb7 Maestro y CbC",
+    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Maestro y CbC: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIM03-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Elegir ingl\xe9s como idioma del informe maestro: aviso de traducci\xf3n oficial",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Elegir ingl\xe9s como idioma del informe maestro: aviso de traducci\xf3n oficial.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIM03-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: aviso de traducci\xf3n oficial",
+    "texto": "Despu\xe9s de elegir ingl\xe9s como idioma del informe maestro: aviso de traducci\xf3n oficial.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIM03-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Pulsar Registrar requerimiento de traducci\xf3n",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Registrar requerimiento de traducci\xf3n.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIM03-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: pulsar Registrar requerimiento de traducci\xf3n",
+    "texto": "Despu\xe9s de pulsar Registrar requerimiento de traducci\xf3n: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIM03-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Escribir la fecha del requerimiento (1 de octubre de 2026) y guardar",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir la fecha del requerimiento (1 de octubre de 2026) y guardar.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIM03-04",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: escribir la fecha del requerimiento (1 de octubre de 2026) y guardar",
+    "texto": "Despu\xe9s de escribir la fecha del requerimiento (1 de octubre de 2026) y guardar: la pantalla queda como se ve. El sistema responde: \xabTraducci\xf3n oficial: vence el 30/10/2026\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIM03-05",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Requerimiento registrado con vencimiento a 20 d\xedas h\xe1biles de la fecha. Resultado obtenido: Traducci\xf3n pedida el 01/10/2026: vence el 30/10/2026.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cIM04",
+  "tipo": "caso",
+  "grupo": "Informe maestro y pa\xeds por pa\xeds",
+  "roles": [
+   "T-DOC"
+  ],
+  "titulo": "IM04 \xb7 IM-3, IM-4 e IM-5: cada bloque pide su insumo",
+  "perfil": "firma",
+  "resumen": "Diego registra que el grupo no tiene intangibles importantes (con el motivo), adjunta los EEFF consolidados y anota que no hay APA. El IM-4 no se redacta porque el F4 del cliente no est\xe1 aceptado.",
+  "ficha": "Caso automatizado IM04 \xb7 Informe maestro y pa\xeds por pa\xeds \xb7 empieza Diego (T-DOC)",
+  "esperado": "IM-3 e IM-5 en Borrador IA; IM-4 bloqueado por el F4.",
+  "verif": {
+   "ok": true,
+   "txt": "IM-3 Borrador IA \xb7 IM-4 Pendiente \xb7 IM-5 Borrador IA",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cIM04-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Diego Documentador. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cIM04-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir EMPRESA DEMO \xb7 Maestro y CbC",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Maestro y CbC.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIM04-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: abrir EMPRESA DEMO \xb7 Maestro y CbC",
+    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Maestro y CbC: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIM04-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Marcar que el grupo no tiene intangibles importantes",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Marcar que el grupo no tiene intangibles importantes.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIM04-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: marcar que el grupo no tiene intangibles importantes",
+    "texto": "Despu\xe9s de marcar que el grupo no tiene intangibles importantes: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIM04-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Escribir el motivo",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir el motivo.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIM04-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: escribir el motivo",
+    "texto": "Despu\xe9s de escribir el motivo: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIM04-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Redactar el IM-3",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Redactar el IM-3.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIM04-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: redactar el IM-3",
+    "texto": "Despu\xe9s de redactar el IM-3: la pantalla queda como se ve. El sistema responde: \xabIM-3 en Borrador IA: rev\xedselo y apru\xe9belo\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIM04-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Intentar redactar el IM-4: falta el F4 aceptado y la entidad que financia",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Intentar redactar el IM-4: falta el F4 aceptado y la entidad que financia.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cIM04-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: falta el F4 aceptado y la entidad que financia",
+    "texto": "Despu\xe9s de intentar redactar el IM-4: falta el F4 aceptado y la entidad que financia. El sistema responde: \xabNo se redacta el IM-4: falta el F4 aceptado y la entidad con la funci\xf3n central de financiaci\xf3n\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIM04-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Adjuntar los EEFF consolidados del grupo",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Adjuntar los EEFF consolidados del grupo.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cIM04-06",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: adjuntar los EEFF consolidados del grupo",
+    "texto": "Despu\xe9s de adjuntar los EEFF consolidados del grupo: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIM04-06",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Escribir que no hay APA ni resoluciones fiscales",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir que no hay APA ni resoluciones fiscales.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIM04-07",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: escribir que no hay APA ni resoluciones fiscales",
+    "texto": "Despu\xe9s de escribir que no hay APA ni resoluciones fiscales: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIM04-07",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Redactar el IM-5",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Redactar el IM-5.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIM04-08",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: redactar el IM-5",
+    "texto": "Despu\xe9s de redactar el IM-5: la pantalla queda como se ve. El sistema responde: \xabIM-5 en Borrador IA: rev\xedselo y apru\xe9belo\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIM04-09",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: IM-3 e IM-5 en Borrador IA; IM-4 bloqueado por el F4. Resultado obtenido: IM-3 Borrador IA \xb7 IM-4 Pendiente \xb7 IM-5 Borrador IA.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cIM05",
+  "tipo": "caso",
+  "grupo": "Informe maestro y pa\xeds por pa\xeds",
+  "roles": [
+   "T-GER",
+   "T-DOC"
+  ],
+  "titulo": "IM05 \xb7 Un solo informe maestro del grupo: lo prepara la matriz y se adjunta",
+  "perfil": "firma",
+  "resumen": "En INDUSTRIAS MUESTRA el grupo presenta un solo informe maestro. Andr\xe9s lo marca; Diego adjunta el informe del grupo y los cinco bloques quedan cubiertos.",
+  "ficha": "Caso automatizado IM05 \xb7 Informe maestro y pa\xeds por pa\xeds \xb7 empieza Andr\xe9s (T-GER)",
+  "esperado": "IM-1 a IM-5 cubiertos por el informe del grupo, con su registro en el expediente.",
+  "verif": {
+   "ok": true,
+   "txt": "Cubierto por el informe del grupo",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cIM05-00",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Andr\xe9s Gerente. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cIM05-00",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir INDUSTRIAS MUESTRA \xb7 Maestro y CbC",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir INDUSTRIAS MUESTRA \xb7 Maestro y CbC.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIM05-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: abrir INDUSTRIAS MUESTRA \xb7 Maestro y CbC",
+    "texto": "Despu\xe9s de abrir INDUSTRIAS MUESTRA \xb7 Maestro y CbC: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIM05-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Marcar: un solo informe maestro del grupo",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Marcar: un solo informe maestro del grupo.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIM05-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: un solo informe maestro del grupo",
+    "texto": "Despu\xe9s de marcar: un solo informe maestro del grupo.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIM05-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Ahora entra Diego (documentador / analista)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Diego (documentador / analista).",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIM05-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: ahora entra Diego (documentador / analista)",
+    "texto": "Despu\xe9s de ahora entra Diego (documentador / analista): la pantalla queda como se ve. El sistema responde: \xabAhora es Diego Documentador (Documentador / analista)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIM05-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir INDUSTRIAS MUESTRA \xb7 Maestro y CbC",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir INDUSTRIAS MUESTRA \xb7 Maestro y CbC.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cIM05-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: abrir INDUSTRIAS MUESTRA \xb7 Maestro y CbC",
+    "texto": "Despu\xe9s de abrir INDUSTRIAS MUESTRA \xb7 Maestro y CbC: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIM05-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Adjuntar el informe maestro del grupo: los cinco bloques quedan cubiertos",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Adjuntar el informe maestro del grupo: los cinco bloques quedan cubiertos.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIM05-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: los cinco bloques quedan cubiertos",
+    "texto": "Despu\xe9s de adjuntar el informe maestro del grupo: los cinco bloques quedan cubiertos. El sistema responde: \xabInforme del grupo en el expediente (RI-08)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIM05-06",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: IM-1 a IM-5 cubiertos por el informe del grupo, con su registro en el expediente. Resultado obtenido: Cubierto por el informe del grupo.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cCB01",
+  "tipo": "caso",
+  "grupo": "Informe maestro y pa\xeds por pa\xeds",
+  "roles": [
+   "T-GER"
+  ],
+  "titulo": "CB01 \xb7 Sustituta designada: presenta el pa\xeds por pa\xeds solo si el grupo supera el umbral",
+  "perfil": "firma",
+  "resumen": "La matriz extranjera designa a EMPRESA DEMO como sustituta. Con los ingresos consolidados actuales el grupo no llega a 81.000.000 UVT: notifica. Andr\xe9s corrige los ingresos con el dato del grupo y la entidad pasa a presentar.",
+  "ficha": "Caso automatizado CB01 \xb7 Informe maestro y pa\xeds por pa\xeds \xb7 empieza Andr\xe9s (T-GER)",
+  "esperado": "CbC Presenta por el num. 2, con vencimiento el 10.\xba d\xeda h\xe1bil de diciembre y la sanci\xf3n del art. 651 ET.",
+  "verif": {
+   "ok": true,
+   "txt": "CbC Presenta: Entidad designada como sustituta por la matriz extranjera (num. 2) con ingresos consolidados de 100.403.623 UVT (umbral 81.000.000): presenta el informe",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cCB01-00",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Andr\xe9s Gerente. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cCB01-00",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir EMPRESA DEMO \xb7 Maestro y CbC: integrante que notifica",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Maestro y CbC: integrante que notifica.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cCB01-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: integrante que notifica",
+    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Maestro y CbC: integrante que notifica.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cCB01-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Elegir el rol: designada como sustituta por la matriz extranjera",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Elegir el rol: designada como sustituta por la matriz extranjera.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cCB01-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: designada como sustituta por la matriz extranjera",
+    "texto": "Despu\xe9s de elegir el rol: designada como sustituta por la matriz extranjera. El sistema responde: \xabCbC: Notifica\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cCB01-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Corregir los ingresos consolidados del grupo: $ 5 billones",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Corregir los ingresos consolidados del grupo: $ 5 billones.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cCB01-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: $ 5 billones",
+    "texto": "Despu\xe9s de corregir los ingresos consolidados del grupo: $ 5 billones. El sistema responde: \xabCbC: Presenta\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cCB01-04",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Presenta: vence el 10.\xba d\xeda h\xe1bil de diciembre y la sanci\xf3n es la del art. 651",
+    "texto": "Se mira lo marcado: presenta: vence el 10.\xba d\xeda h\xe1bil de diciembre y la sanci\xf3n es la del art. 651.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cCB01-05",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: CbC Presenta por el num. 2, con vencimiento el 10.\xba d\xeda h\xe1bil de diciembre y la sanci\xf3n del art. 651 ET. Resultado obtenido: CbC Presenta: Entidad designada como sustituta por la matriz extranjera (num. 2) con ingresos consolidados de 100.403.623 UVT (umbral 81.000.000): presenta el informe.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cCB02",
+  "tipo": "caso",
+  "grupo": "Informe maestro y pa\xeds por pa\xeds",
+  "roles": [
+   "T-DOC"
+  ],
+  "titulo": "CB02 \xb7 Tabla por jurisdicci\xf3n: sin entidades ni Colombia no hay XML",
+  "perfil": "firma",
+  "resumen": "EMPRESA DEMO presenta el pa\xeds por pa\xeds. Diego intenta generar el XML con la tabla vac\xeda; agrega Colombia, registra la entidad con su actividad y los ingresos, y el XML sale.",
+  "ficha": "Caso automatizado CB02 \xb7 Informe maestro y pa\xeds por pa\xeds \xb7 empieza Diego (T-DOC)",
+  "esperado": "XML bloqueado mientras haya errores A; generado al completar la jurisdicci\xf3n.",
+  "verif": {
+   "ok": true,
+   "txt": "XML generado con 1 jurisdicci\xf3n, sin errores ni alertas",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cCB02-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "As\xed arranca",
+    "texto": "EMPRESA DEMO fue designada sustituta y el grupo supera el umbral: presenta el pa\xeds por pa\xeds. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cCB02-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir EMPRESA DEMO \xb7 Maestro y CbC: la tabla est\xe1 vac\xeda",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Maestro y CbC: la tabla est\xe1 vac\xeda.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cCB02-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: la tabla est\xe1 vac\xeda",
+    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Maestro y CbC: la tabla est\xe1 vac\xeda.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cCB02-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Intentar generar el XML: bloqueado",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Intentar generar el XML: bloqueado.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cCB02-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: bloqueado",
+    "texto": "Despu\xe9s de intentar generar el XML: bloqueado. El sistema responde: \xabNo se genera el XML: La tabla no tiene jurisdicciones\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cCB02-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Pulsar Jurisdicci\xf3n",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Jurisdicci\xf3n.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cCB02-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: pulsar Jurisdicci\xf3n",
+    "texto": "Despu\xe9s de pulsar Jurisdicci\xf3n: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cCB02-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Escribir Colombia y guardar: falta la lista de entidades",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir Colombia y guardar: falta la lista de entidades.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cCB02-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: falta la lista de entidades",
+    "texto": "Despu\xe9s de escribir Colombia y guardar: falta la lista de entidades.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cCB02-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Escribir la entidad y su actividad principal",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir la entidad y su actividad principal.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cCB02-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: escribir la entidad y su actividad principal",
+    "texto": "Despu\xe9s de escribir la entidad y su actividad principal: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cCB02-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Escribir los ingresos no vinculados: cuadran con los consolidados",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir los ingresos no vinculados: cuadran con los consolidados.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cCB02-06",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: cuadran con los consolidados",
+    "texto": "Despu\xe9s de escribir los ingresos no vinculados: cuadran con los consolidados.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cCB02-06",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Generar el XML (ilustrativo)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Generar el XML (ilustrativo).",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cCB02-07",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: generar el XML (ilustrativo)",
+    "texto": "Despu\xe9s de generar el XML (ilustrativo): la pantalla queda como se ve. El sistema responde: \xabXML ilustrativo generado\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cCB02-08",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: XML bloqueado mientras haya errores A; generado al completar la jurisdicci\xf3n. Resultado obtenido: XML generado con 1 jurisdicci\xf3n, sin errores ni alertas.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cCB03",
+  "tipo": "caso",
+  "grupo": "Informe maestro y pa\xeds por pa\xeds",
+  "roles": [
+   "T-SOC"
+  ],
+  "titulo": "CB03 \xb7 Matriz colombiana: informe maestro aprobado y pa\xeds por pa\xeds presentado",
+  "perfil": "firma",
+  "resumen": "Sof\xeda revisa FARMA DEMOSTRATIVA, matriz colombiana de un grupo grande: el informe maestro tiene los cinco bloques aprobados y el pa\xeds por pa\xeds tiene tres jurisdicciones que cuadran con los consolidados y su XML.",
+  "ficha": "Caso automatizado CB03 \xb7 Informe maestro y pa\xeds por pa\xeds \xb7 empieza Sof\xeda (T-SOC)",
+  "esperado": "IM Aprobado; CbC Presenta por el num. 1 con tabla sin errores.",
+  "verif": {
+   "ok": true,
+   "txt": "IM Aprobado \xb7 CbC Presenta \xb7 3 jurisdicciones",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cCB03-00",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Sof\xeda Socia. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cCB03-00",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Abrir FARMA DEMOSTRATIVA \xb7 Maestro y CbC",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir FARMA DEMOSTRATIVA \xb7 Maestro y CbC.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cCB03-01",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado de: abrir FARMA DEMOSTRATIVA \xb7 Maestro y CbC",
+    "texto": "Despu\xe9s de abrir FARMA DEMOSTRATIVA \xb7 Maestro y CbC: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cCB03-02",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Informe maestro: cinco bloques aprobados",
+    "texto": "Se mira lo marcado: informe maestro: cinco bloques aprobados.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cCB03-03",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Pa\xeds por pa\xeds: tres jurisdicciones, sin errores y con XML",
+    "texto": "Se mira lo marcado: pa\xeds por pa\xeds: tres jurisdicciones, sin errores y con XML.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cCB03-04",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Notificaci\xf3n en las casillas 37 a 44 completa",
+    "texto": "Se mira lo marcado: notificaci\xf3n en las casillas 37 a 44 completa.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cCB03-05",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: IM Aprobado; CbC Presenta por el num. 1 con tabla sin errores. Resultado obtenido: IM Aprobado \xb7 CbC Presenta \xb7 3 jurisdicciones.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cCB04",
+  "tipo": "caso",
+  "grupo": "Informe maestro y pa\xeds por pa\xeds",
+  "roles": [
+   "T-DOC"
+  ],
+  "titulo": "CB04 \xb7 Notificaci\xf3n en las casillas 37 a 44 del F120 con los datos del F6",
+  "perfil": "firma",
+  "resumen": "EMPRESA DEMO no presenta el pa\xeds por pa\xeds pero debe notificar qui\xe9n lo presenta. Diego trae los datos del F6 y completa el TIN de la entidad que presenta.",
+  "ficha": "Caso automatizado CB04 \xb7 Informe maestro y pa\xeds por pa\xeds \xb7 empieza Diego (T-DOC)",
+  "esperado": "Notificaci\xf3n completa: entidad, pa\xeds, TIN y cierre del per\xedodo.",
+  "verif": {
+   "ok": true,
+   "txt": "Presenta: Grupo Demo Holdings (Panam\xe1, PA-155-778-2019)",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cCB04-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Diego Documentador. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cCB04-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir EMPRESA DEMO \xb7 Maestro y CbC: la notificaci\xf3n est\xe1 incompleta",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Maestro y CbC: la notificaci\xf3n est\xe1 incompleta.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cCB04-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: la notificaci\xf3n est\xe1 incompleta",
+    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Maestro y CbC: la notificaci\xf3n est\xe1 incompleta.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cCB04-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Traer del F6 la entidad que presenta y su pa\xeds",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Traer del F6 la entidad que presenta y su pa\xeds.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cCB04-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: traer del F6 la entidad que presenta y su pa\xeds",
+    "texto": "Despu\xe9s de traer del F6 la entidad que presenta y su pa\xeds: la pantalla queda como se ve. El sistema responde: \xabDatos del F6 en las casillas\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cCB04-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Escribir el TIN de la entidad que presenta: notificaci\xf3n completa",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir el TIN de la entidad que presenta: notificaci\xf3n completa.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cCB04-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: notificaci\xf3n completa",
+    "texto": "Despu\xe9s de escribir el TIN de la entidad que presenta: notificaci\xf3n completa.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cCB04-04",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Notificaci\xf3n completa: entidad, pa\xeds, TIN y cierre del per\xedodo. Resultado obtenido: Presenta: Grupo Demo Holdings (Panam\xe1, PA-155-778-2019).",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cCB05",
+  "tipo": "caso",
+  "grupo": "Informe maestro y pa\xeds por pa\xeds",
+  "roles": [
+   "T-DOC"
+  ],
+  "titulo": "CB05 \xb7 Sin declaraci\xf3n informativa: la notificaci\xf3n va por correo a la DIAN",
+  "perfil": "firma",
+  "resumen": "AGRO pertenece a un grupo pero no est\xe1 obligada a la declaraci\xf3n informativa: notifica por correo a preciostransferencia@dian.gov.co. Diego no puede preparar el correo sin los datos; los trae del F6, completa el TIN y el borrador queda listo (simulado, no se env\xeda).",
+  "ficha": "Caso automatizado CB05 \xb7 Informe maestro y pa\xeds por pa\xeds \xb7 empieza Diego (T-DOC)",
+  "esperado": "Borrador del correo listo con entidad, pa\xeds, TIN y cierre.",
+  "verif": {
+   "ok": true,
+   "txt": "Borrador del correo listo; DI no obligada",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cCB05-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "As\xed arranca",
+    "texto": "AGRO informa que pertenece a un grupo con matriz en Brasil; no est\xe1 obligada a la declaraci\xf3n informativa. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cCB05-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir AGRO \xb7 Maestro y CbC: notifica por correo, no en el F120",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir AGRO \xb7 Maestro y CbC: notifica por correo, no en el F120.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cCB05-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: notifica por correo, no en el F120",
+    "texto": "Despu\xe9s de abrir AGRO \xb7 Maestro y CbC: notifica por correo, no en el F120.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cCB05-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Intentar preparar el correo: faltan datos",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Intentar preparar el correo: faltan datos.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cCB05-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: faltan datos",
+    "texto": "Despu\xe9s de intentar preparar el correo: faltan datos. El sistema responde: \xabComplete antes: entidad que presenta, pa\xeds, NIT o TIN, fecha de cierre\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cCB05-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Traer del F6 la entidad que presenta y su pa\xeds",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Traer del F6 la entidad que presenta y su pa\xeds.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cCB05-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: traer del F6 la entidad que presenta y su pa\xeds",
+    "texto": "Despu\xe9s de traer del F6 la entidad que presenta y su pa\xeds: la pantalla queda como se ve. El sistema responde: \xabDatos del F6 en las casillas\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cCB05-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Escribir el TIN de la entidad que presenta",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir el TIN de la entidad que presenta.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cCB05-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: escribir el TIN de la entidad que presenta",
+    "texto": "Despu\xe9s de escribir el TIN de la entidad que presenta: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cCB05-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Preparar el correo a la DIAN: borrador listo (simulado)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Preparar el correo a la DIAN: borrador listo (simulado).",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cCB05-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: borrador listo (simulado)",
+    "texto": "Despu\xe9s de preparar el correo a la DIAN: borrador listo (simulado). El sistema responde: \xabBorrador del correo listo (simulado, no se env\xeda)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cCB05-06",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Borrador del correo listo con entidad, pa\xeds, TIN y cierre. Resultado obtenido: Borrador del correo listo; DI no obligada.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cOP01",
+  "tipo": "caso",
+  "grupo": "Entregables y operaci\xf3n",
+  "roles": [
+   "T-DOC"
+  ],
+  "titulo": "OP01 \xb7 El XML descargado pasa los 15 chequeos antes de presentarlo",
+  "perfil": "firma",
+  "resumen": "Diego descarga el XML 1125 de INDUSTRIAS MUESTRA y lo chequea: estructura, reglas R1125 que se ven en el archivo y cuadre con la matriz vigente.",
+  "ficha": "Caso automatizado OP01 \xb7 Entregables y operaci\xf3n \xb7 empieza Diego (T-DOC)",
+  "esperado": "15 chequeos sin errores (los que no aplican dicen por qu\xe9).",
+  "verif": {
+   "ok": true,
+   "txt": "15 de 15 sin errores",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cOP01-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Diego Documentador. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cOP01-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir INDUSTRIAS MUESTRA \xb7 Matriz de operaciones",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir INDUSTRIAS MUESTRA \xb7 Matriz de operaciones.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP01-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: abrir INDUSTRIAS MUESTRA \xb7 Matriz de operaciones",
+    "texto": "Despu\xe9s de abrir INDUSTRIAS MUESTRA \xb7 Matriz de operaciones: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP01-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Ver el XML 1125 de ejemplo",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ver el XML 1125 de ejemplo.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP01-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: ver el XML 1125 de ejemplo",
+    "texto": "Despu\xe9s de ver el XML 1125 de ejemplo: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP01-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Descargarlo (simulado): aparece \xabChequear este XML\xbb",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Descargarlo (simulado): aparece \xabChequear este XML\xbb.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP01-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: aparece \xabChequear este XML\xbb",
+    "texto": "Despu\xe9s de descargarlo (simulado): aparece \xabChequear este XML\xbb. El sistema responde: \xabDescargado (simulado): Dmuisca_010112513202600000001.xml\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP01-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Chequear este XML: 15 de 15 sin errores",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Chequear este XML: 15 de 15 sin errores.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cOP01-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: 15 de 15 sin errores",
+    "texto": "Despu\xe9s de chequear este XML: 15 de 15 sin errores. El sistema responde: \xabEl XML pasa los 15 chequeos\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP01-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Cada chequeo con su detalle: estructura, R1125 y cuadre con la matriz",
+    "texto": "Se mira lo marcado: cada chequeo con su detalle: estructura, R1125 y cuadre con la matriz.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP01-06",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: 15 chequeos sin errores (los que no aplican dicen por qu\xe9). Resultado obtenido: 15 de 15 sin errores.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cOP02",
+  "tipo": "caso",
+  "grupo": "Entregables y operaci\xf3n",
+  "roles": [
+   "T-DOC"
+  ],
+  "titulo": "OP02 \xb7 XML desactualizado: la matriz cambi\xf3 despu\xe9s de descargarlo",
+  "perfil": "firma",
+  "resumen": "Diego descarga el XML y luego agrega una operaci\xf3n a la matriz. Al chequear el archivo descargado, el sistema avisa que ya no corresponde a la matriz vigente; lo regenera desde la matriz.",
+  "ficha": "Caso automatizado OP02 \xb7 Entregables y operaci\xf3n \xb7 empieza Diego (T-DOC)",
+  "esperado": "Primer chequeo: X15 incumple (4 operaciones en la matriz y 3 en el XML). Tras regenerar: 15 de 15 sin errores.",
+  "verif": {
+   "ok": true,
+   "txt": "15 de 15 sin errores \xb7 XML con 4 registros",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cOP02-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Diego Documentador. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cOP02-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir INDUSTRIAS MUESTRA \xb7 Matriz de operaciones",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir INDUSTRIAS MUESTRA \xb7 Matriz de operaciones.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP02-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: abrir INDUSTRIAS MUESTRA \xb7 Matriz de operaciones",
+    "texto": "Despu\xe9s de abrir INDUSTRIAS MUESTRA \xb7 Matriz de operaciones: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP02-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Ver el XML 1125",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ver el XML 1125.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP02-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: ver el XML 1125",
+    "texto": "Despu\xe9s de ver el XML 1125: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP02-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Descargarlo (simulado)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Descargarlo (simulado).",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP02-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: descargarlo (simulado)",
+    "texto": "Despu\xe9s de descargarlo (simulado): la pantalla queda como se ve. El sistema responde: \xabDescargado (simulado): Dmuisca_010112513202600000001.xml\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP02-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Cerrar el XML",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Cerrar el XML.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cOP02-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: cerrar el XML",
+    "texto": "Despu\xe9s de cerrar el XML: la pantalla queda como se ve.",
+    "a": []
+   },
+   {
+    "cap": "cOP02-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Pulsar Operaci\xf3n: fila nueva en la matriz",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Operaci\xf3n: fila nueva en la matriz.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP02-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: fila nueva en la matriz",
+    "texto": "Despu\xe9s de pulsar Operaci\xf3n: fila nueva en la matriz.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP02-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Escribir el monto: $ 500 millones",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir el monto: $ 500 millones.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP02-06",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: $ 500 millones",
+    "texto": "Despu\xe9s de escribir el monto: $ 500 millones.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP02-06",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Chequear el XML descargado: no coincide con la matriz vigente",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Chequear el XML descargado: no coincide con la matriz vigente.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP02-07",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: no coincide con la matriz vigente",
+    "texto": "Despu\xe9s de chequear el XML descargado: no coincide con la matriz vigente. El sistema responde: \xabEl XML descargado tiene 1 chequeo(s) que incumplen\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP02-07",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Regenerar y descargar desde la matriz: 15 de 15 sin errores",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Regenerar y descargar desde la matriz: 15 de 15 sin errores.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cOP02-08",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: 15 de 15 sin errores",
+    "texto": "Despu\xe9s de regenerar y descargar desde la matriz: 15 de 15 sin errores. El sistema responde: \xabXML regenerado: pasa los 15 chequeos\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP02-09",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Primer chequeo: X15 incumple (4 operaciones en la matriz y 3 en el XML). Tras regenerar: 15 de 15 sin errores. Resultado obtenido: 15 de 15 sin errores \xb7 XML con 4 registros.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cOP03",
+  "tipo": "caso",
+  "grupo": "Entregables y operaci\xf3n",
+  "roles": [
+   "T-GER"
+  ],
+  "titulo": "OP03 \xb7 Un XML armado en otro sistema no pasa el chequeo",
+  "perfil": "firma",
+  "resumen": "Andr\xe9s trae el XML que arm\xf3 el sistema anterior de la firma para INDUSTRIAS MUESTRA y lo chequea antes de presentarlo.",
+  "ficha": "Caso automatizado OP03 \xb7 Entregables y operaci\xf3n \xb7 empieza Andr\xe9s (T-GER)",
+  "esperado": "3 de 15 incumplen: codificaci\xf3n UTF-8, un extranjero con su ID tributario en vez de la serie 444444001 (R1125-11) y CantReg que no cuadra (R1125-14).",
+  "verif": {
+   "ok": true,
+   "txt": "3 de 15 incumplen",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cOP03-00",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Andr\xe9s Gerente. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cOP03-00",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir INDUSTRIAS MUESTRA \xb7 Matriz de operaciones",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir INDUSTRIAS MUESTRA \xb7 Matriz de operaciones.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP03-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: abrir INDUSTRIAS MUESTRA \xb7 Matriz de operaciones",
+    "texto": "Despu\xe9s de abrir INDUSTRIAS MUESTRA \xb7 Matriz de operaciones: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP03-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Cargar un XML para chequear",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Cargar un XML para chequear.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP03-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: cargar un XML para chequear",
+    "texto": "Despu\xe9s de cargar un XML para chequear: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP03-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Elegir el archivo del sistema anterior",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Elegir el archivo del sistema anterior.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP03-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: elegir el archivo del sistema anterior",
+    "texto": "Despu\xe9s de elegir el archivo del sistema anterior: la pantalla queda como se ve. El sistema responde: \xabEl XML cargado tiene 3 chequeo(s) que incumplen: no se presenta as\xed\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP03-04",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "X02: declara UTF-8 y debe ser ISO-8859-1",
+    "texto": "Se mira lo marcado: x02: declara UTF-8 y debe ser ISO-8859-1.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP03-05",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "R1125-11: un extranjero con su ID tributario, no con la serie 444444001",
+    "texto": "Se mira lo marcado: r1125-11: un extranjero con su ID tributario, no con la serie 444444001.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP03-06",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "R1125-14: CantReg dice 4 y hay 3 registros",
+    "texto": "Se mira lo marcado: r1125-14: CantReg dice 4 y hay 3 registros.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP03-07",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: 3 de 15 incumplen: codificaci\xf3n UTF-8, un extranjero con su ID tributario en vez de la serie 444444001 (R1125-11) y CantReg que no cuadra (R1125-14). Resultado obtenido: 3 de 15 incumplen.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cOP04",
+  "tipo": "caso",
+  "grupo": "Entregables y operaci\xf3n",
+  "roles": [
+   "T-GER"
+  ],
+  "titulo": "OP04 \xb7 La bit\xe1cora guarda la hora y la muestra en hora Colombia o en UTC",
+  "perfil": "firma",
+  "resumen": "Andr\xe9s genera el paquete 1125 de INDUSTRIAS MUESTRA a las 08:00 y abre la bit\xe1cora: el evento dice la hora Colombia; al cambiar a UTC dice las 13:00.",
+  "ficha": "Caso automatizado OP04 \xb7 Entregables y operaci\xf3n \xb7 empieza Andr\xe9s (T-GER)",
+  "esperado": "08:00 hora Colombia = 13:00 UTC del mismo d\xeda.",
+  "verif": {
+   "ok": true,
+   "txt": "08:00 hora Colombia \xb7 en pantalla: 15/07/2026 \xb7 13:00 UTCAndr\xe9s Gerente \xb7 T-GER",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cOP04-00",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Andr\xe9s Gerente. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cOP04-00",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir INDUSTRIAS MUESTRA",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir INDUSTRIAS MUESTRA.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP04-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: abrir INDUSTRIAS MUESTRA",
+    "texto": "Despu\xe9s de abrir INDUSTRIAS MUESTRA: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP04-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Generar el paquete 1125 (simulado)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Generar el paquete 1125 (simulado).",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP04-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: generar el paquete 1125 (simulado)",
+    "texto": "Despu\xe9s de generar el paquete 1125 (simulado): la pantalla queda como se ve. El sistema responde: \xabPaquete 1125 generado (simulado): tabla 1125 con 3 registros y totales de las casillas 27 a 33\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP04-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Ir a la Bit\xe1cora: el evento tiene fecha y hora Colombia",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ir a la Bit\xe1cora: el evento tiene fecha y hora Colombia.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cOP04-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: el evento tiene fecha y hora Colombia",
+    "texto": "Despu\xe9s de ir a la Bit\xe1cora: el evento tiene fecha y hora Colombia.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP04-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Ver las horas en UTC: 13:00",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ver las horas en UTC: 13:00.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP04-04",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: 13:00",
+    "texto": "Despu\xe9s de ver las horas en UTC: 13:00.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP04-05",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: 08:00 hora Colombia = 13:00 UTC del mismo d\xeda. Resultado obtenido: 08:00 hora Colombia \xb7 en pantalla: 15/07/2026 \xb7 13:00 UTCAndr\xe9s Gerente \xb7 T-GER.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cOP05",
+  "tipo": "caso",
+  "grupo": "Entregables y operaci\xf3n",
+  "roles": [
+   "T-SOC",
+   "T-GER"
+  ],
+  "titulo": "OP05 \xb7 Presentar a las 23:40 del d\xeda del vencimiento: en plazo, aunque en UTC ya es el d\xeda siguiente",
+  "perfil": "firma",
+  "resumen": "Sof\xeda aprueba la emisi\xf3n de TECNOLOG\xcdA SIMULADA. El reloj llega al 16/09/2026, d\xeda de su vencimiento, a las 23:40. Andr\xe9s presenta: el plazo se cuenta con la fecha colombiana.",
+  "ficha": "Caso automatizado OP05 \xb7 Entregables y operaci\xf3n \xb7 empieza Sof\xeda (T-SOC)",
+  "esperado": "Presentada en plazo el 16/09/2026 23:40 hora Colombia; la bit\xe1cora en UTC dice 17/09/2026 04:40.",
+  "verif": {
+   "ok": true,
+   "txt": "2026-09-16 23:40 hora Colombia = 2026-09-17 04:40 UTC \xb7 en plazo",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cOP05-00",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Sof\xeda Socia. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cOP05-00",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Abrir TECNOLOG\xcdA SIMULADA",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir TECNOLOG\xcdA SIMULADA.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP05-01",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado de: abrir TECNOLOG\xcdA SIMULADA",
+    "texto": "Despu\xe9s de abrir TECNOLOG\xcdA SIMULADA: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP05-01",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Aprobar la emisi\xf3n",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Aprobar la emisi\xf3n.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP05-02",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado de: aprobar la emisi\xf3n",
+    "texto": "Despu\xe9s de aprobar la emisi\xf3n: la pantalla queda como se ve. El sistema responde: \xabCompuerta C-EMI aprobada\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP05-02",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Abrir el reloj de la maqueta",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el reloj de la maqueta.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cOP05-03",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado de: abrir el reloj de la maqueta",
+    "texto": "Despu\xe9s de abrir el reloj de la maqueta: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP05-03",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Escribir 63 d\xedas: llega al 16/09/2026, d\xeda del vencimiento",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir 63 d\xedas: llega al 16/09/2026, d\xeda del vencimiento.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP05-04",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado: llega al 16/09/2026, d\xeda del vencimiento",
+    "texto": "Despu\xe9s de escribir 63 d\xedas: llega al 16/09/2026, d\xeda del vencimiento.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP05-04",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Escribir la hora: 23:40",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir la hora: 23:40.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP05-05",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado: 23:40",
+    "texto": "Despu\xe9s de escribir la hora: 23:40.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP05-05",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Adelantar: 23:40 hora Colombia son las 04:40 UTC del 17/09",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Adelantar: 23:40 hora Colombia son las 04:40 UTC del 17/09.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP05-06",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado: 23:40 hora Colombia son las 04:40 UTC del 17/09",
+    "texto": "Despu\xe9s de adelantar: 23:40 hora Colombia son las 04:40 UTC del 17/09. El sistema responde: \xab26 recordatorio(s) de vencimiento enviados (RN-PT-24)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP05-06",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Cerrar el reloj",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Cerrar el reloj.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cOP05-07",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado de: cerrar el reloj",
+    "texto": "Despu\xe9s de cerrar el reloj: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP05-07",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Andr\xe9s (gerente del encargo).",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP05-08",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "Despu\xe9s de ahora entra Andr\xe9s (gerente del encargo): la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP05-08",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir TECNOLOG\xcdA SIMULADA",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir TECNOLOG\xcdA SIMULADA.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cOP05-09",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: abrir TECNOLOG\xcdA SIMULADA",
+    "texto": "Despu\xe9s de abrir TECNOLOG\xcdA SIMULADA: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP05-09",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Presentar (simulado): en plazo",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Presentar (simulado): en plazo.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP05-10",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: en plazo",
+    "texto": "Despu\xe9s de presentar (simulado): en plazo. El sistema responde: \xabEn plazo: presentada el 16/09/2026 a las 23:40 hora Colombia (17/09/2026 04:40 UTC). El plazo se cuenta con la fecha colombiana.\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP05-10",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Ir a la Bit\xe1cora: 16/09/2026 23:40 hora Colombia",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ir a la Bit\xe1cora: 16/09/2026 23:40 hora Colombia.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cOP05-11",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: 16/09/2026 23:40 hora Colombia",
+    "texto": "Despu\xe9s de ir a la Bit\xe1cora: 16/09/2026 23:40 hora Colombia.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP05-11",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Ver en UTC: 17/09/2026 04:40",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ver en UTC: 17/09/2026 04:40.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP05-12",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: 17/09/2026 04:40",
+    "texto": "Despu\xe9s de ver en UTC: 17/09/2026 04:40.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP05-13",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Presentada en plazo el 16/09/2026 23:40 hora Colombia; la bit\xe1cora en UTC dice 17/09/2026 04:40. Resultado obtenido: 2026-09-16 23:40 hora Colombia = 2026-09-17 04:40 UTC \xb7 en plazo.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cOP06",
+  "tipo": "caso",
+  "grupo": "Entregables y operaci\xf3n",
+  "roles": [
+   "T-SOC"
+  ],
+  "titulo": "OP06 \xb7 La socia registra su suplencia para las vacaciones",
+  "perfil": "firma",
+  "resumen": "Sof\xeda sale de vacaciones del 15 al 31 de julio. En Equipo y suplencias delega su aprobaci\xf3n de la emisi\xf3n (C-EMI) en Ricardo, el otro socio.",
+  "ficha": "Caso automatizado OP06 \xb7 Entregables y operaci\xf3n \xb7 empieza Sof\xeda (T-SOC)",
+  "esperado": "Suplencia Vigente de Sof\xeda a Ricardo del 15/07/2026 al 31/07/2026; la tabla del equipo muestra a Ricardo como suplente.",
+  "verif": {
+   "ok": true,
+   "txt": "Suplencia de Sof\xeda Socia a Ricardo Socio hasta 2026-07-31",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cOP06-00",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Sof\xeda Socia. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cOP06-00",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Ir a Equipo y suplencias",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ir a Equipo y suplencias.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP06-01",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado de: ir a Equipo y suplencias",
+    "texto": "Despu\xe9s de ir a Equipo y suplencias: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP06-01",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Nueva suplencia",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Nueva suplencia.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP06-02",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado de: nueva suplencia",
+    "texto": "Despu\xe9s de nueva suplencia: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP06-03",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Suplente Ricardo Socio, del 15/07 al 31/07, motivo Vacaciones",
+    "texto": "Se mira lo marcado: suplente Ricardo Socio, del 15/07 al 31/07, motivo Vacaciones.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP06-03",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Guardar la suplencia: Vigente",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Guardar la suplencia: Vigente.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP06-04",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado: Vigente",
+    "texto": "Despu\xe9s de guardar la suplencia: Vigente. El sistema responde: \xabSuplencia registrada: Ricardo Socio del 15/07/2026 al 31/07/2026\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP06-05",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "En el equipo, Ricardo figura como suplente vigente de Sof\xeda",
+    "texto": "Se mira lo marcado: en el equipo, Ricardo figura como suplente vigente de Sof\xeda.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP06-06",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Suplencia Vigente de Sof\xeda a Ricardo del 15/07/2026 al 31/07/2026; la tabla del equipo muestra a Ricardo como suplente. Resultado obtenido: Suplencia de Sof\xeda Socia a Ricardo Socio hasta 2026-07-31.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cOP07",
+  "tipo": "caso",
+  "grupo": "Entregables y operaci\xf3n",
+  "roles": [
+   "C-ADM"
+  ],
+  "titulo": "OP07 \xb7 El suplente aprueba la emisi\xf3n y la bit\xe1cora lo dice",
+  "perfil": "firma",
+  "resumen": "Con Sof\xeda de vacaciones, Ricardo aprueba la emisi\xf3n de TECNOLOG\xcdA SIMULADA en su suplencia.",
+  "ficha": "Caso automatizado OP07 \xb7 Entregables y operaci\xf3n \xb7 empieza Ricardo (T-SOC)",
+  "esperado": "C-EMI aprobada; la bit\xe1cora dice \xabaprobada por Ricardo Socio en suplencia de Sof\xeda Socia\xbb con las fechas.",
+  "verif": {
+   "ok": true,
+   "txt": "Emisi\xf3n aprobada por Ricardo Socio en suplencia de Sof\xeda Socia (del 15/07/2026 al 31/07/2026) (C-EMI)",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cOP07-00",
+    "actor": "Ricardo (T-SOC)",
+    "titulo": "As\xed arranca",
+    "texto": "Sof\xeda deleg\xf3 su aprobaci\xf3n en Ricardo del 15/07/2026 al 31/07/2026 por vacaciones. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cOP07-00",
+    "actor": "Ricardo (T-SOC)",
+    "titulo": "Abrir TECNOLOG\xcdA SIMULADA",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir TECNOLOG\xcdA SIMULADA.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP07-01",
+    "actor": "Ricardo (T-SOC)",
+    "titulo": "Resultado de: abrir TECNOLOG\xcdA SIMULADA",
+    "texto": "Despu\xe9s de abrir TECNOLOG\xcdA SIMULADA: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP07-01",
+    "actor": "Ricardo (T-SOC)",
+    "titulo": "Aprobar la emisi\xf3n en suplencia",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Aprobar la emisi\xf3n en suplencia.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP07-02",
+    "actor": "Ricardo (T-SOC)",
+    "titulo": "Resultado de: aprobar la emisi\xf3n en suplencia",
+    "texto": "Despu\xe9s de aprobar la emisi\xf3n en suplencia: la pantalla queda como se ve. El sistema responde: \xabCompuerta C-EMI aprobada\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP07-02",
+    "actor": "Ricardo (T-SOC)",
+    "titulo": "Ir a la Bit\xe1cora: \xaben suplencia de Sof\xeda Socia\xbb",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ir a la Bit\xe1cora: \xaben suplencia de Sof\xeda Socia\xbb.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cOP07-03",
+    "actor": "Ricardo (T-SOC)",
+    "titulo": "Resultado: \xaben suplencia de Sof\xeda Socia\xbb",
+    "texto": "Despu\xe9s de ir a la Bit\xe1cora: \xaben suplencia de Sof\xeda Socia\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP07-04",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: C-EMI aprobada; la bit\xe1cora dice \xabaprobada por Ricardo Socio en suplencia de Sof\xeda Socia\xbb con las fechas. Resultado obtenido: Emisi\xf3n aprobada por Ricardo Socio en suplencia de Sof\xeda Socia (del 15/07/2026 al 31/07/2026) (C-EMI).",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cOP08",
+  "tipo": "caso",
+  "grupo": "Entregables y operaci\xf3n",
+  "roles": [
+   "C-ADM"
+  ],
+  "titulo": "OP08 \xb7 Vencida la suplencia, el otro socio ya no aprueba",
+  "perfil": "firma",
+  "resumen": "La suplencia de Ricardo iba hasta el 17/07. El reloj pasa al 20/07: Ricardo intenta aprobar la emisi\xf3n de TECNOLOG\xcdA SIMULADA y el sistema lo detiene.",
+  "ficha": "Caso automatizado OP08 \xb7 Entregables y operaci\xf3n \xb7 empieza Ricardo (T-SOC)",
+  "esperado": "Aprobaci\xf3n bloqueada con el motivo (la suplencia venci\xf3 el 17/07/2026); en Equipo y suplencias figura Vencida.",
+  "verif": {
+   "ok": true,
+   "txt": "aprobada: no \xb7 suplencia Vencida",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cOP08-00",
+    "actor": "Ricardo (T-SOC)",
+    "titulo": "As\xed arranca",
+    "texto": "Sof\xeda deleg\xf3 su aprobaci\xf3n en Ricardo solo hasta el 17/07/2026. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cOP08-00",
+    "actor": "Ricardo (T-SOC)",
+    "titulo": "Abrir el reloj de la maqueta",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el reloj de la maqueta.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP08-01",
+    "actor": "Ricardo (T-SOC)",
+    "titulo": "Resultado de: abrir el reloj de la maqueta",
+    "texto": "Despu\xe9s de abrir el reloj de la maqueta: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP08-01",
+    "actor": "Ricardo (T-SOC)",
+    "titulo": "Escribir 5 d\xedas: llega al 20/07/2026",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir 5 d\xedas: llega al 20/07/2026.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP08-02",
+    "actor": "Ricardo (T-SOC)",
+    "titulo": "Resultado: llega al 20/07/2026",
+    "texto": "Despu\xe9s de escribir 5 d\xedas: llega al 20/07/2026.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP08-02",
+    "actor": "Ricardo (T-SOC)",
+    "titulo": "Adelantar y correr el worker",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Adelantar y correr el worker.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP08-03",
+    "actor": "Ricardo (T-SOC)",
+    "titulo": "Resultado de: adelantar y correr el worker",
+    "texto": "Despu\xe9s de adelantar y correr el worker: la pantalla queda como se ve. El sistema responde: \xabWorker: 20/07/2026 \xb7 3 flujo(s) disparado(s)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP08-03",
+    "actor": "Ricardo (T-SOC)",
+    "titulo": "Cerrar el reloj",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Cerrar el reloj.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cOP08-04",
+    "actor": "Ricardo (T-SOC)",
+    "titulo": "Resultado de: cerrar el reloj",
+    "texto": "Despu\xe9s de cerrar el reloj: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP08-04",
+    "actor": "Ricardo (T-SOC)",
+    "titulo": "Abrir TECNOLOG\xcdA SIMULADA",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir TECNOLOG\xcdA SIMULADA.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP08-05",
+    "actor": "Ricardo (T-SOC)",
+    "titulo": "Resultado de: abrir TECNOLOG\xcdA SIMULADA",
+    "texto": "Despu\xe9s de abrir TECNOLOG\xcdA SIMULADA: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP08-05",
+    "actor": "Ricardo (T-SOC)",
+    "titulo": "Intentar aprobar: la suplencia venci\xf3",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Intentar aprobar: la suplencia venci\xf3.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP08-06",
+    "actor": "Ricardo (T-SOC)",
+    "titulo": "Resultado: la suplencia venci\xf3",
+    "texto": "Despu\xe9s de intentar aprobar: la suplencia venci\xf3. El sistema responde: \xabSolo Sof\xeda Socia (socia del encargo) aprueba esta emisi\xf3n. Su suplencia venci\xf3 el 17/07/2026\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP08-06",
+    "actor": "Ricardo (T-SOC)",
+    "titulo": "Ir a Equipo y suplencias: la suplencia figura Vencida",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ir a Equipo y suplencias: la suplencia figura Vencida.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cOP08-07",
+    "actor": "Ricardo (T-SOC)",
+    "titulo": "Resultado: la suplencia figura Vencida",
+    "texto": "Despu\xe9s de ir a Equipo y suplencias: la suplencia figura Vencida.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP08-08",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Aprobaci\xf3n bloqueada con el motivo (la suplencia venci\xf3 el 17/07/2026); en Equipo y suplencias figura Vencida. Resultado obtenido: aprobada: no \xb7 suplencia Vencida.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cOP09",
+  "tipo": "caso",
+  "grupo": "Entregables y operaci\xf3n",
+  "roles": [
+   "T-GER",
+   "T-SOC"
+  ],
+  "titulo": "OP09 \xb7 La socia aprueba la emisi\xf3n desde el celular",
+  "perfil": "firma",
+  "resumen": "Andr\xe9s pide la aprobaci\xf3n de TECNOLOG\xcdA SIMULADA al celular de Sof\xeda. Ella abre el enlace en el tel\xe9fono, revisa compuertas y hallazgos, aprueba y confirma con la huella.",
+  "ficha": "Caso automatizado OP09 \xb7 Entregables y operaci\xf3n \xb7 empieza Andr\xe9s (T-GER)",
+  "esperado": "C-EMI aprobada desde el celular; el enlace ya no sirve; la ficha queda lista para publicar.",
+  "verif": {
+   "ok": true,
+   "txt": "Emisi\xf3n aprobada por Sof\xeda Socia desde el celular (C-EMI)",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cOP09-00",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Andr\xe9s Gerente. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cOP09-00",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir TECNOLOG\xcdA SIMULADA",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir TECNOLOG\xcdA SIMULADA.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP09-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: abrir TECNOLOG\xcdA SIMULADA",
+    "texto": "Despu\xe9s de abrir TECNOLOG\xcdA SIMULADA: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP09-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Pedir aprobaci\xf3n al celular de la socia",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pedir aprobaci\xf3n al celular de la socia.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP09-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: pedir aprobaci\xf3n al celular de la socia",
+    "texto": "Despu\xe9s de pedir aprobaci\xf3n al celular de la socia: la pantalla queda como se ve. El sistema responde: \xabEnlace enviado al celular de Sof\xeda Socia: /pt/aprobar/ENC-25-006\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP09-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Ahora entra Sof\xeda (socia)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia).",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cOP09-03",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado de: ahora entra Sof\xeda (socia)",
+    "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP09-03",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Inicio de la simulaci\xf3n: Pegar un enlace",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Inicio de la simulaci\xf3n: Pegar un enlace.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cOP09-04",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado: Pegar un enlace",
+    "texto": "Despu\xe9s de inicio de la simulaci\xf3n: Pegar un enlace.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP09-04",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Pegar el enlace recibido en el celular",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pegar el enlace recibido en el celular.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP09-05",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado de: pegar el enlace recibido en el celular",
+    "texto": "Despu\xe9s de pegar el enlace recibido en el celular: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP09-05",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Abrir: p\xe1gina para el tel\xe9fono con compuertas y hallazgos",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir: p\xe1gina para el tel\xe9fono con compuertas y hallazgos.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP09-06",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado: p\xe1gina para el tel\xe9fono con compuertas y hallazgos",
+    "texto": "Despu\xe9s de abrir: p\xe1gina para el tel\xe9fono con compuertas y hallazgos.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP09-06",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Aprobar la emisi\xf3n",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Aprobar la emisi\xf3n.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP09-07",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado de: aprobar la emisi\xf3n",
+    "texto": "Despu\xe9s de aprobar la emisi\xf3n: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP09-07",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Confirmar con la huella (simulado)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Confirmar con la huella (simulado).",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP09-08",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado de: confirmar con la huella (simulado)",
+    "texto": "Despu\xe9s de confirmar con la huella (simulado): la pantalla queda como se ve. El sistema responde: \xabCompuerta C-EMI aprobada\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP09-08",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Cerrar la p\xe1gina del celular: la ficha ya permite publicar",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Cerrar la p\xe1gina del celular: la ficha ya permite publicar.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cOP09-09",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado: la ficha ya permite publicar",
+    "texto": "Despu\xe9s de cerrar la p\xe1gina del celular: la ficha ya permite publicar.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP09-10",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: C-EMI aprobada desde el celular; el enlace ya no sirve; la ficha queda lista para publicar. Resultado obtenido: Emisi\xf3n aprobada por Sof\xeda Socia desde el celular (C-EMI).",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cOP10",
+  "tipo": "caso",
+  "grupo": "Entregables y operaci\xf3n",
+  "roles": [
+   "T-DOC"
+  ],
+  "titulo": "OP10 \xb7 El enlace de aprobaci\xf3n es personal: otro usuario no lo usa",
+  "perfil": "firma",
+  "resumen": "El enlace de aprobaci\xf3n del celular de Sof\xeda llega a manos de Diego, que lo pega en su navegador.",
+  "ficha": "Caso automatizado OP10 \xb7 Entregables y operaci\xf3n \xb7 empieza Diego (T-DOC)",
+  "esperado": "Acceso denegado; el intento queda en la bit\xe1cora del encargo y el enlace sigue sirviendo a Sof\xeda.",
+  "verif": {
+   "ok": true,
+   "txt": "Acceso denegado al enlace de aprobaci\xf3n del celular para Diego Documentador (es personal de Sof\xeda Socia)",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cOP10-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "As\xed arranca",
+    "texto": "Andr\xe9s pidi\xf3 la aprobaci\xf3n de TECNOLOG\xcdA SIMULADA al celular de Sof\xeda. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cOP10-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Inicio de la simulaci\xf3n: Pegar un enlace",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Inicio de la simulaci\xf3n: Pegar un enlace.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP10-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: Pegar un enlace",
+    "texto": "Despu\xe9s de inicio de la simulaci\xf3n: Pegar un enlace.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP10-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Pegar el enlace de aprobaci\xf3n de Sof\xeda",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pegar el enlace de aprobaci\xf3n de Sof\xeda.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP10-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: pegar el enlace de aprobaci\xf3n de Sof\xeda",
+    "texto": "Despu\xe9s de pegar el enlace de aprobaci\xf3n de Sof\xeda: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP10-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir: el enlace es personal de Sof\xeda Socia",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir: el enlace es personal de Sof\xeda Socia.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP10-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: el enlace es personal de Sof\xeda Socia",
+    "texto": "Despu\xe9s de abrir: el enlace es personal de Sof\xeda Socia.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP10-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Cerrar",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Cerrar.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP10-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: cerrar",
+    "texto": "Despu\xe9s de cerrar: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP10-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir la Bit\xe1cora de TECNOLOG\xcdA SIMULADA: el intento qued\xf3 registrado",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir la Bit\xe1cora de TECNOLOG\xcdA SIMULADA: el intento qued\xf3 registrado.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP10-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: el intento qued\xf3 registrado",
+    "texto": "Despu\xe9s de abrir la Bit\xe1cora de TECNOLOG\xcdA SIMULADA: el intento qued\xf3 registrado.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP10-06",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Acceso denegado; el intento queda en la bit\xe1cora del encargo y el enlace sigue sirviendo a Sof\xeda. Resultado obtenido: Acceso denegado al enlace de aprobaci\xf3n del celular para Diego Documentador (es personal de Sof\xeda Socia).",
     "a": [
      [
       "look",

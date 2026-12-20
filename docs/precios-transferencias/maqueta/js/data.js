@@ -18,6 +18,7 @@
     { id: 'u-met', nombre: 'Laura Metodolog\u00eda', rol: 'T-MET', rolTxt: 'Responsable de metodolog\u00eda', cara: 'firma', color: '#7C3AED', correo: 'laura@firmademo.test' },
     { id: 'u-ger', nombre: 'Andr\u00e9s Gerente', rol: 'T-GER', rolTxt: 'Gerente del encargo', cara: 'firma', color: '#2563EB', correo: 'andres@firmademo.test' },
     { id: 'u-soc', nombre: 'Sof\u00eda Socia', rol: 'T-SOC', rolTxt: 'Socia', cara: 'firma', color: '#1B1B1E', correo: 'sofia@firmademo.test' },
+    { id: 'u-soc2', nombre: 'Ricardo Socio', rol: 'T-SOC', rolTxt: 'Socio', cara: 'firma', color: '#475569', correo: 'ricardo@firmademo.test' },
     { id: 'u-doc', nombre: 'Diego Documentador', rol: 'T-DOC', rolTxt: 'Documentador / analista', cara: 'firma', color: '#16A34A', correo: 'diego@firmademo.test' },
     { id: 'u-qa', nombre: 'Carla Calidad', rol: 'T-QA', rolTxt: 'Revisora de calidad', cara: 'firma', color: '#C77A06', correo: 'carla@firmademo.test' },
     { id: 'c-adm', nombre: 'Mario Cliente', rol: 'C-ADM', rolTxt: 'Administrador del cliente', cara: 'cliente', clienteId: 'cl-1', color: '#E11D48', correo: 'mario@empresademo.test' },

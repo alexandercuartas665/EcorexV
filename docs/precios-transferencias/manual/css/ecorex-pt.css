@@ -1018,6 +1018,15 @@ tr.row:hover .mini.st-stop *, .eq-card:hover .mini.st-stop * { animation-play-st
 .note.amber svg { color: var(--t-amber); }
 .note.red { background: var(--t-rose-bg); border-color: transparent; color: var(--t-rose); }
 .note.red svg { color: var(--t-rose); }
+/* Ola D: aprobacion desde el celular (pagina para pantalla de telefono) */
+.am-wrap { position: fixed; left: 0; right: 0; top: 30px; bottom: 0; z-index: 6000; overflow: auto; background: #E9EBF0; }
+.am-phone { max-width: 420px; margin: 0 auto; min-height: 100%; background: var(--surface); box-shadow: 0 0 0 1px var(--line); display: flex; flex-direction: column; }
+.am-top { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--surface); z-index: 1; }
+.am-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.am-card { border: 1px solid var(--line-2); border-radius: 14px; padding: 12px; background: var(--surface); }
+.am-row { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; font-size: 13px; }
+.am-acts { display: flex; flex-direction: column; gap: 8px; }
+.am-big { width: 100%; justify-content: center; padding: 12px; font-size: 14px; }
 /* =====================================================================
    MAQUETA Precios de Transferencia - piezas del SISTEMA ECOREX:
    tablero de tareas, tarea con flujo, disenador de flujos y constructor

@@ -73,6 +73,7 @@
   <a href="#cu-26"><span class="n">26</span>Generar el paquete de soporte de la declaraci&#243;n (formato 1125)</a>
   <a href="#cu-27"><span class="n">27</span>Generar el XML del formato 1125 (ejemplo)</a>
   <a href="#cu-61"><span class="n">61</span>Hoja de datos consolidada, OCR validado y lista de chequeo R1125</a>
+  <a href="#cu-69"><span class="n">69</span>Chequear el XML 1125 antes de presentarlo</a>
   <h4>E. An&#225;lisis econ&#243;mico</h4>
   <a href="#cu-28"><span class="n">28</span>Justificar el m&#233;todo y descartar los dem&#225;s (F-C3)</a>
   <a href="#cu-29"><span class="n">29</span>Comparables con fuente y fecha; rechazar con motivo</a>
@@ -88,12 +89,16 @@
   <a href="#cu-37"><span class="n">37</span>Verificaci&#243;n cruzada y cotejo informe local contra declaraci&#243;n</a>
   <a href="#cu-38"><span class="n">38</span>Detector de residuos en el texto</a>
   <a href="#cu-63"><span class="n">63</span>Documento: marca de agua y cobertura legal de los 30 numerales</a>
+  <a href="#cu-65"><span class="n">65</span>Informe maestro: cinco bloques, cada uno con su insumo</a>
+  <a href="#cu-66"><span class="n">66</span>Informe maestro en ingl&#233;s o del grupo</a>
   <h4>G. Calidad y emisi&#243;n</h4>
   <a href="#cu-39"><span class="n">39</span>Registrar un hallazgo: sin evidencia RI-nn no se guarda</a>
   <a href="#cu-40"><span class="n">40</span>Hallazgos y sem&#225;foro; solo Calidad cierra, con evidencia</a>
   <a href="#cu-41"><span class="n">41</span>El documentador no puede aprobar la emisi&#243;n</a>
   <a href="#cu-42"><span class="n">42</span>El socio aprueba la emisi&#243;n (C-EMI)</a>
   <a href="#cu-43"><span class="n">43</span>Publicar la versi&#243;n y que el cliente descargue</a>
+  <a href="#cu-71"><span class="n">71</span>Suplencia de la socia para aprobar la emisi&#243;n</a>
+  <a href="#cu-72"><span class="n">72</span>Aprobar la emisi&#243;n desde el celular</a>
   <h4>H. Presentaci&#243;n, seguimiento y flujos programados</h4>
   <a href="#cu-44"><span class="n">44</span>Estado por obligaci&#243;n y acuses</a>
   <a href="#cu-45"><span class="n">45</span>Calcular la exposici&#243;n por presentar tarde</a>
@@ -102,6 +107,9 @@
   <a href="#cu-48"><span class="n">48</span>Programar los flujos y dejarlos correr</a>
   <a href="#cu-55"><span class="n">55</span>Constructor: c&#243;digo estable y destino de cada campo del cat&#225;logo</a>
   <a href="#cu-58"><span class="n">58</span>Calendario: d&#237;a h&#225;bil, hito RUT/IFE y avisos</a>
+  <a href="#cu-67"><span class="n">67</span>Pa&#237;s por pa&#237;s: rol de la entidad, umbral y tabla por jurisdicci&#243;n</a>
+  <a href="#cu-68"><span class="n">68</span>Notificaci&#243;n del pa&#237;s por pa&#237;s</a>
+  <a href="#cu-70"><span class="n">70</span>Hora Colombia y UTC en la bit&#225;cora y en la presentaci&#243;n</a>
   <h4>Novedades (cuando algo sale mal)</h4>
   <a href="#novedades"><span class="n">&middot;</span>Qu&eacute; son y c&oacute;mo leerlas</a>
   <a href="#novedades-a"><span class="n">A</span>Cancelaciones, suspensiones y cobro</a>
@@ -131,10 +139,10 @@
     <p><b>Importante:</b> el m&oacute;dulo est&aacute; en dise&ntilde;o. Cada pantalla de este manual es una <b>captura de la maqueta</b> (su HTML congelado, con sus estilos), no de un producto construido. La maqueta tambi&eacute;n se puede recorrer libremente: <a href="../maqueta/index.html" target="_blank" rel="noopener">abrir la maqueta navegable</a> (cambie de usuario abajo a la izquierda para ver cada rol). Los n&uacute;meros rojos <span class="m">1</span> se&ntilde;alan los controles de cada paso; pase el cursor por la leyenda para resaltarlos y haga clic en una pantalla para verla en grande. Los datos son ficticios.</p>
     <p><b>C&#243;mo leer el simulador:</b> la <b>temporada completa</b> sigue un solo encargo nuevo de punta a punta, sin reinicios. Cada <b>historia</b> arranca del estado inicial de la maqueta y no contin&#250;a la anterior (por eso en la H5 el F1 aparece sin enviar aunque en la H3 el cliente lo envi&#243;); cuando salta un tramo, el paso lo dice con &laquo;no se muestra&raquo;. Cada <b>caso autom&#225;tico</b> corre sus pasos y termina con su veredicto. Ver <a href="#cobertura">Cobertura del simulador</a>. Lo que el sistema hace cuando algo sale mal (cliente que no paga, reaperturas, archivos malos, rechazo de la DIAN, fallas) est&aacute; en <a href="#novedades">Novedades</a>, con sus 48 historias simuladas.</p>
     <div class="stats">
-      <div class="stat"><b>64</b><span>casos de uso de la ficha (olas 0 a 7) y de la maqueta</span></div>
+      <div class="stat"><b>72</b><span>casos de uso de la ficha (olas 0 a 7) y de la maqueta</span></div>
       <div class="stat ok"><b>33</b><span>MAQUETA: se recorren completos en la maqueta</span></div>
-      <div class="stat"><b>31</b><span>AMPLIADA: se agreg&oacute; un control a la maqueta</span></div>
-      <div class="stat warn"><b>169</b><span>simulaciones (1 temporada, 14 historias y 154 casos) con 2538 pasos capturados</span></div>
+      <div class="stat"><b>39</b><span>AMPLIADA: se agreg&oacute; un control a la maqueta</span></div>
+      <div class="stat warn"><b>191</b><span>simulaciones (1 temporada, 16 historias y 174 casos) con 2822 pasos capturados</span></div>
     </div>
   </div>
 </section>
@@ -259,9 +267,9 @@
   <p>Tambi&eacute;n puede usar los botones <b>Configuraci&oacute;n / Firma / Cliente</b> del men&uacute; para ver solo sus casos.</p>
   <table class="mx"><thead><tr><th style="width:210px">Si usted es&hellip;</th><th style="width:300px">Por d&oacute;nde empezar</th><th>Sus casos</th></tr></thead><tbody>
     <tr><td><b>Administrador o colaborador del cliente</b></td><td>Empiece por CU-10 (primer ingreso) y CU-15 (llenar el F1).</td><td><a href="#cu-10">CU-10</a>, <a href="#cu-11">CU-11</a>, <a href="#cu-12">CU-12</a>, <a href="#cu-15">CU-15</a>, <a href="#cu-16">CU-16</a>, <a href="#cu-17">CU-17</a>, <a href="#cu-18">CU-18</a>, <a href="#cu-20">CU-20</a>, <a href="#cu-43">CU-43</a>, <a href="#cu-44">CU-44</a>, <a href="#cu-49">CU-49</a>, <a href="#cu-50">CU-50</a>, <a href="#cu-51">CU-51</a>, <a href="#cu-53">CU-53</a>, <a href="#cu-54">CU-54</a>, <a href="#cu-60">CU-60</a></td></tr>
-    <tr><td><b>Gerente del encargo</b></td><td>Empiece por CU-08 (crear el encargo) y CU-48 (programar los flujos).</td><td><a href="#cu-03">CU-03</a>, <a href="#cu-06">CU-06</a>, <a href="#cu-07">CU-07</a>, <a href="#cu-08">CU-08</a>, <a href="#cu-11">CU-11</a>, <a href="#cu-13">CU-13</a>, <a href="#cu-19">CU-19</a>, <a href="#cu-21">CU-21</a>, <a href="#cu-22">CU-22</a>, <a href="#cu-27">CU-27</a>, <a href="#cu-43">CU-43</a>, <a href="#cu-48">CU-48</a>, <a href="#cu-52">CU-52</a>, <a href="#cu-55">CU-55</a>, <a href="#cu-57">CU-57</a>, <a href="#cu-58">CU-58</a>, <a href="#cu-60">CU-60</a>, <a href="#cu-64">CU-64</a></td></tr>
-    <tr><td><b>Socio</b></td><td>Empiece por CU-02 (aprobar el a&ntilde;o) y CU-42 (aprobar la emisi&oacute;n).</td><td><a href="#cu-02">CU-02</a>, <a href="#cu-09">CU-09</a>, <a href="#cu-14">CU-14</a>, <a href="#cu-22">CU-22</a>, <a href="#cu-42">CU-42</a>, <a href="#cu-45">CU-45</a>, <a href="#cu-46">CU-46</a>, <a href="#cu-56">CU-56</a></td></tr>
-    <tr><td><b>Documentador</b></td><td>Empiece por CU-23 (matriz de operaciones) y CU-30 (rango).</td><td><a href="#cu-23">CU-23</a>, <a href="#cu-26">CU-26</a>, <a href="#cu-28">CU-28</a>, <a href="#cu-29">CU-29</a>, <a href="#cu-32">CU-32</a>, <a href="#cu-34">CU-34</a>, <a href="#cu-36">CU-36</a>, <a href="#cu-41">CU-41</a>, <a href="#cu-59">CU-59</a>, <a href="#cu-61">CU-61</a>, <a href="#cu-62">CU-62</a>, <a href="#cu-63">CU-63</a></td></tr>
+    <tr><td><b>Gerente del encargo</b></td><td>Empiece por CU-08 (crear el encargo) y CU-48 (programar los flujos).</td><td><a href="#cu-03">CU-03</a>, <a href="#cu-06">CU-06</a>, <a href="#cu-07">CU-07</a>, <a href="#cu-08">CU-08</a>, <a href="#cu-11">CU-11</a>, <a href="#cu-13">CU-13</a>, <a href="#cu-19">CU-19</a>, <a href="#cu-21">CU-21</a>, <a href="#cu-22">CU-22</a>, <a href="#cu-27">CU-27</a>, <a href="#cu-43">CU-43</a>, <a href="#cu-48">CU-48</a>, <a href="#cu-52">CU-52</a>, <a href="#cu-55">CU-55</a>, <a href="#cu-57">CU-57</a>, <a href="#cu-58">CU-58</a>, <a href="#cu-60">CU-60</a>, <a href="#cu-64">CU-64</a>, <a href="#cu-66">CU-66</a>, <a href="#cu-67">CU-67</a>, <a href="#cu-70">CU-70</a></td></tr>
+    <tr><td><b>Socio</b></td><td>Empiece por CU-02 (aprobar el a&ntilde;o) y CU-42 (aprobar la emisi&oacute;n).</td><td><a href="#cu-02">CU-02</a>, <a href="#cu-09">CU-09</a>, <a href="#cu-14">CU-14</a>, <a href="#cu-22">CU-22</a>, <a href="#cu-42">CU-42</a>, <a href="#cu-45">CU-45</a>, <a href="#cu-46">CU-46</a>, <a href="#cu-56">CU-56</a>, <a href="#cu-71">CU-71</a>, <a href="#cu-72">CU-72</a></td></tr>
+    <tr><td><b>Documentador</b></td><td>Empiece por CU-23 (matriz de operaciones) y CU-30 (rango).</td><td><a href="#cu-23">CU-23</a>, <a href="#cu-26">CU-26</a>, <a href="#cu-28">CU-28</a>, <a href="#cu-29">CU-29</a>, <a href="#cu-32">CU-32</a>, <a href="#cu-34">CU-34</a>, <a href="#cu-36">CU-36</a>, <a href="#cu-41">CU-41</a>, <a href="#cu-59">CU-59</a>, <a href="#cu-61">CU-61</a>, <a href="#cu-62">CU-62</a>, <a href="#cu-63">CU-63</a>, <a href="#cu-65">CU-65</a>, <a href="#cu-67">CU-67</a>, <a href="#cu-68">CU-68</a>, <a href="#cu-69">CU-69</a></td></tr>
     <tr><td><b>Calidad</b></td><td>Empiece por CU-39 (registrar un hallazgo) y CU-40 (cerrarlo).</td><td><a href="#cu-39">CU-39</a>, <a href="#cu-40">CU-40</a>, <a href="#cu-47">CU-47</a></td></tr>
     <tr><td><b>Metodolog&iacute;a</b></td><td>Empiece por CU-01 (par&aacute;metros del a&ntilde;o) y CU-33 (biblioteca).</td><td><a href="#cu-01">CU-01</a>, <a href="#cu-33">CU-33</a>, <a href="#cu-47">CU-47</a>, <a href="#cu-56">CU-56</a></td></tr>
   </tbody></table>
@@ -311,7 +319,7 @@
   </figure>
   <div class="grid2" style="margin-top:12px">
     <figure class="cap" data-cap="s06-flujos" data-marks="1"><figcaption>Pesta&ntilde;a Programaci&oacute;n y tareas: las programaciones del encargo, el bot&oacute;n para ver sus tareas en el tablero y cada flujo con su paso actual.</figcaption></figure>
-    <figure class="cap" data-cap="s07-simulador" data-marks="0"><figcaption>La maqueta trae su propio simulador con 154 casos autom&aacute;ticos (ver <code>CASOS-SIMULADOR-MAQUETA.md</code>).</figcaption></figure>
+    <figure class="cap" data-cap="s07-simulador" data-marks="0"><figcaption>La maqueta trae su propio simulador con 174 casos autom&aacute;ticos (ver <code>CASOS-SIMULADOR-MAQUETA.md</code>).</figcaption></figure>
   </div>
   <h3 style="margin-top:22px">Usa las piezas del sistema ECOREX</h3>
   <p>El m&oacute;dulo no trae un tablero, flujos ni formularios propios: usa los del sistema. Cada flujo disparado es una <b>tarea</b> del tablero de tareas (Administrar actividades); su recorrido es un flujo del <b>dise&ntilde;ador BPMN</b> y sus formularios salen del <b>constructor de formularios</b>.</p>
@@ -1608,6 +1616,60 @@
     <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> Nota 13: RN-PT-45, RN-PT-50 y RN-PT-80. La R1125-15 (cotejo con el informe) se muestra como Revisar y no bloquea: la resuelve la verificaci&#243;n cruzada (RN-PT-81).</div>
   </article>
 
+<article class="cu" id="cu-69" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-69</span><div><h3>Chequear el XML 1125 antes de presentarlo</h3>
+      <div class="cu-meta"><span class="pill gray">Documentador (T-DOC)</span><span class="pill blue">Firma</span><span class="pill violet">AMPLIADA</span><span class="pill gray">Ficha -</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> la lista R1125 revisa la matriz; este chequeo revisa el archivo que se presenta: que est&#233; bien formado, las reglas R1125 que se ven en el XML y que corresponda a la matriz vigente. Sirve tambi&#233;n para un XML armado en otro sistema.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#h16/1">H16 &middot; paso 1 <small>(6 pasos)</small></a><span class="cu-cas">Casos autom&aacute;ticos: <a class="vk ok" href="simulador.html#cOP01/1" title="OP01 &#183; El XML descargado pasa los 15 chequeos antes de presentarlo">OP01 &#10003;</a> <a class="vk ok" href="simulador.html#cOP02/1" title="OP02 &#183; XML desactualizado: la matriz cambi&#243; despu&#233;s de descargarlo">OP02 &#10003;</a> <a class="vk ok" href="simulador.html#cOP03/1" title="OP03 &#183; Un XML armado en otro sistema no pasa el chequeo">OP03 &#10003;</a></span></div>
+    <ol class="steps">
+      <li><p>En la matriz, la secci&#243;n <b>Chequeo del XML 1125 antes de presentarlo</b> dice si ya hay un XML descargado. Pulse <span class="k">Ver XML</span>.</p>
+        <figure class="cap" data-cap="h16-01">
+          <ul class="leg">
+            <li data-n="1">Secci&#243;n de chequeo.</li>
+            <li data-n="2">XML descargado o no.</li>
+            <li data-n="3">Ver XML.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h16/1">&#9654; Este paso en el simulador: H16 &middot; paso 1</a></li>
+      <li><p>El XML ilustrativo trae el encabezado y un registro por operaci&#243;n. Pulse <span class="k">Descargar (simulado)</span>.</p>
+        <figure class="cap" data-cap="h16-02">
+          <ul class="leg">
+            <li data-n="1">Contenido del XML.</li>
+            <li data-n="2">Descargar.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h16/2">&#9654; Este paso en el simulador: H16 &middot; paso 2</a></li>
+      <li><p>Descargado el archivo, pulse <span class="k">Chequear este XML</span>.</p>
+        <figure class="cap" data-cap="h16-03">
+          <ul class="leg">
+            <li data-n="1">Aviso de descarga.</li>
+            <li data-n="2">Chequear este XML.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h16/3">&#9654; Este paso en el simulador: H16 &middot; paso 3</a></li>
+      <li><p>Quince chequeos con su detalle; el que no tiene registros a los que aplicar dice &#171;No aplica&#187;.</p>
+        <figure class="cap" data-cap="h16-04">
+          <ul class="leg">
+            <li data-n="1">Resumen.</li>
+            <li data-n="2">Tabla de chequeos.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h16/4">&#9654; Este paso en el simulador: H16 &middot; paso 4</a></li>
+      <li><p>Para un XML de otro sistema, pulse <span class="k">Cargar un XML para chequear</span> y elija el archivo.</p>
+        <figure class="cap" data-cap="h16-05">
+          <ul class="leg">
+            <li data-n="1">Elegir el archivo.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h16/5">&#9654; Este paso en el simulador: H16 &middot; paso 5</a></li>
+      <li><p>Cada chequeo que incumple dice qu&#233; est&#225; mal; ese archivo no se presenta as&#237;.</p>
+        <figure class="cap" data-cap="h16-06">
+          <ul class="leg">
+            <li data-n="1">Resumen.</li>
+            <li data-n="2">Codificaci&#243;n.</li>
+            <li data-n="3">Serie 444444001.</li>
+            <li data-n="4">CantReg.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h16/6">&#9654; Este paso en el simulador: H16 &middot; paso 6</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> Si la matriz cambia despu&#233;s de descargar el XML, el chequeo X15 lo detecta y aparece &#171;Regenerar y descargar desde la matriz&#187; (caso OP02). La estructura exacta del XML queda por verificar contra el Anexo T6.3.</div>
+  </article>
+
 </section>
 
 <section class="block" id="seccion-e">
@@ -2003,6 +2065,77 @@
     <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> Nota 13: RN-PT-89, RN-PT-90 y RN-PT-94 (mejora continua).</div>
   </article>
 
+<article class="cu" id="cu-65" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-65</span><div><h3>Informe maestro: cinco bloques, cada uno con su insumo</h3>
+      <div class="cu-meta"><span class="pill gray">Documentador (T-DOC)</span><span class="pill blue">Firma</span><span class="pill violet">AMPLIADA</span><span class="pill gray">Ficha -</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> el informe maestro se arma en la pesta&#241;a Maestro y CbC con los bloques IM-1 a IM-5 del DUR 1.2.2.2.2; cada bloque se redacta solo con su insumo completo y se aprueba.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#h15/1">H15 &middot; paso 1 <small>(5 pasos)</small></a><span class="cu-cas">Casos autom&aacute;ticos: <a class="vk ok" href="simulador.html#cIM01/1" title="IM01 &#183; Informe maestro: el IM-1 se redacta con el organigrama del grupo y se aprueba">IM01 &#10003;</a> <a class="vk ok" href="simulador.html#cIM02/1" title="IM02 &#183; IM-2: sin los 5 principales productos y los que superan el 5 % no se redacta">IM02 &#10003;</a> <a class="vk ok" href="simulador.html#cIM04/1" title="IM04 &#183; IM-3, IM-4 e IM-5: cada bloque pide su insumo">IM04 &#10003;</a></span></div>
+    <ol class="steps">
+      <li><p>Abra la pesta&#241;a <span class="k">Maestro y CbC</span>: cada bloque muestra su contenido m&#237;nimo, la fuente y si el insumo est&#225; completo.</p>
+        <figure class="cap" data-cap="h15-01">
+          <ul class="leg">
+            <li data-n="1">Los cinco bloques.</li>
+            <li data-n="2">Insumo del IM-1.</li>
+            <li data-n="3">Redactar.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h15/1">&#9654; Este paso en el simulador: H15 &middot; paso 1</a></li>
+      <li><p>Pulse <span class="k">Redactar</span>: el bloque sale en Borrador IA; rev&#237;selo y pulse <span class="k">Aprobar</span>.</p>
+        <figure class="cap" data-cap="h15-02">
+          <ul class="leg">
+            <li data-n="1">Texto del borrador.</li>
+            <li data-n="2">Aprobar.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h15/2">&#9654; Este paso en el simulador: H15 &middot; paso 2</a></li>
+      <li><p>El bloque queda Aprobado y el informe dice cu&#225;ntos van.</p>
+        <figure class="cap" data-cap="h15-03">
+          <ul class="leg">
+            <li data-n="1">IM-1 Aprobado.</li>
+            <li data-n="2">Estado del informe.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h15/3">&#9654; Este paso en el simulador: H15 &middot; paso 3</a></li>
+      <li><p>Sin su insumo un bloque no se redacta: el IM-2 pide los 5 principales productos y los que superen el 5 % de la facturaci&#243;n.</p>
+        <figure class="cap" data-cap="h15-04">
+          <ul class="leg">
+            <li data-n="1">Insumo que falta.</li>
+            <li data-n="2">Motivo.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h15/4">&#9654; Este paso en el simulador: H15 &middot; paso 4</a></li>
+      <li><p><span class="k">Traer de la MAT</span> carga los productos con su participaci&#243;n; el IM-2 ya se puede redactar.</p>
+        <figure class="cap" data-cap="h15-05">
+          <ul class="leg">
+            <li data-n="1">Productos.</li>
+            <li data-n="2">Suman 100 %.</li>
+            <li data-n="3">Redactar.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h15/5">&#9654; Este paso en el simulador: H15 &middot; paso 5</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> Nota 04, secci&#243;n 3. IM-3 pide los intangibles con su propietario (o que no hay, con motivo); IM-4, el F4 aceptado y la entidad que financia; IM-5, los EEFF consolidados y la lista de APA.</div>
+  </article>
+
+<article class="cu" id="cu-66" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-66</span><div><h3>Informe maestro en ingl&#233;s o del grupo</h3>
+      <div class="cu-meta"><span class="pill gray">Gerente (T-GER)</span><span class="pill blue">Firma</span><span class="pill violet">AMPLIADA</span><span class="pill gray">Ficha -</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> el informe maestro puede ir en ingl&#233;s: la DIAN puede pedir la traducci&#243;n oficial, que vence a 20 d&#237;as h&#225;biles. Si el grupo presenta un solo informe, se adjunta y cubre los cinco bloques.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#h15/6">H15 &middot; paso 6 <small>(2 pasos)</small></a><span class="cu-cas">Casos autom&aacute;ticos: <a class="vk ok" href="simulador.html#cIM03/1" title="IM03 &#183; Informe maestro en ingl&#233;s: la traducci&#243;n oficial vence en 20 d&#237;as h&#225;biles">IM03 &#10003;</a> <a class="vk ok" href="simulador.html#cIM05/1" title="IM05 &#183; Un solo informe maestro del grupo: lo prepara la matriz y se adjunta">IM05 &#10003;</a></span></div>
+    <ol class="steps">
+      <li><p>Elija <b>Ingl&#233;s</b> en el idioma del informe y, cuando la DIAN pida la traducci&#243;n, registre la fecha del requerimiento.</p>
+        <figure class="cap" data-cap="h15-06">
+          <ul class="leg">
+            <li data-n="1">Idioma.</li>
+            <li data-n="2">Fecha del requerimiento.</li>
+            <li data-n="3">Guardar.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h15/6">&#9654; Este paso en el simulador: H15 &middot; paso 6</a></li>
+      <li><p>El sistema calcula el vencimiento con los d&#237;as h&#225;biles del par&#225;metro.</p>
+        <figure class="cap" data-cap="h15-07">
+          <ul class="leg">
+            <li data-n="1">Vencimiento de la traducci&#243;n.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h15/7">&#9654; Este paso en el simulador: H15 &middot; paso 7</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> DUR 1.2.2.2.1.1. Con <span class="k">Un solo informe maestro del grupo</span> marcado, el documentador adjunta el informe de la matriz y los cinco bloques quedan cubiertos.</div>
+  </article>
+
 </section>
 
 <section class="block" id="seccion-g">
@@ -2187,6 +2320,86 @@
         </figure><a class="st-sim" href="simulador.html#h11/7">&#9654; Este paso en el simulador: H11 &middot; paso 7</a></li>
     </ol>
     <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> Se agregaron a la maqueta la publicaci&#243;n inmutable y los enlaces de 15 minutos (AMPLIADA). Los archivos son simulados.</div>
+  </article>
+
+<article class="cu" id="cu-71" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-71</span><div><h3>Suplencia de la socia para aprobar la emisi&#243;n</h3>
+      <div class="cu-meta"><span class="pill gray">Socia (T-SOC)</span><span class="pill blue">Firma</span><span class="pill violet">AMPLIADA</span><span class="pill gray">Ficha -</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> cuando la socia no est&#225;, delega su aprobaci&#243;n de la emisi&#243;n (C-EMI) en otro socio por fechas. La suplencia vence sola y queda en la bit&#225;cora de cada aprobaci&#243;n.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#h16/9">H16 &middot; paso 9 <small>(2 pasos)</small></a><span class="cu-cas">Casos autom&aacute;ticos: <a class="vk ok" href="simulador.html#cOP06/1" title="OP06 &#183; La socia registra su suplencia para las vacaciones">OP06 &#10003;</a> <a class="vk ok" href="simulador.html#cOP07/1" title="OP07 &#183; El suplente aprueba la emisi&#243;n y la bit&#225;cora lo dice">OP07 &#10003;</a> <a class="vk ok" href="simulador.html#cOP08/1" title="OP08 &#183; Vencida la suplencia, el otro socio ya no aprueba">OP08 &#10003;</a></span></div>
+    <ol class="steps">
+      <li><p>En <span class="k">Equipo y suplencias</span> pulse <span class="k">Nueva suplencia</span>: elija el suplente, las fechas y el motivo.</p>
+        <figure class="cap" data-cap="h16-09">
+          <ul class="leg">
+            <li data-n="1">Suplente.</li>
+            <li data-n="2">Hasta.</li>
+            <li data-n="3">Guardar suplencia.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h16/9">&#9654; Este paso en el simulador: H16 &middot; paso 9</a></li>
+      <li><p>La suplencia queda Vigente y la tabla del equipo muestra al suplente.</p>
+        <figure class="cap" data-cap="h16-10">
+          <ul class="leg">
+            <li data-n="1">Suplencia vigente.</li>
+            <li data-n="2">Suplente en el equipo.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h16/10">&#9654; Este paso en el simulador: H16 &middot; paso 10</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> Solo un socio delega y solo en otro socio [PROPUESTA]; m&#225;ximo 60 d&#237;as; quien deleg&#243; la revoca. La aprobaci&#243;n queda reservada al socio del encargo o a su suplente vigente, y nunca al documentador (RN-PT-93). Vencida la suplencia, el otro socio queda bloqueado (caso OP08).</div>
+  </article>
+
+<article class="cu" id="cu-72" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-72</span><div><h3>Aprobar la emisi&#243;n desde el celular</h3>
+      <div class="cu-meta"><span class="pill gray">Socio (T-SOC)</span><span class="pill blue">Firma</span><span class="pill violet">AMPLIADA</span><span class="pill gray">Ficha -</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> el gerente pide la aprobaci&#243;n al celular del socio del encargo (o de su suplente vigente) con un enlace personal; el socio revisa y aprueba en el tel&#233;fono.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#h16/11">H16 &middot; paso 11 <small>(7 pasos)</small></a><span class="cu-cas">Casos autom&aacute;ticos: <a class="vk ok" href="simulador.html#cOP09/1" title="OP09 &#183; La socia aprueba la emisi&#243;n desde el celular">OP09 &#10003;</a> <a class="vk ok" href="simulador.html#cOP10/1" title="OP10 &#183; El enlace de aprobaci&#243;n es personal: otro usuario no lo usa">OP10 &#10003;</a></span></div>
+    <ol class="steps">
+      <li><p>En la ficha pulse <span class="k">Pedir aprobaci&#243;n al celular</span>.</p>
+        <figure class="cap" data-cap="h16-11">
+          <ul class="leg">
+            <li data-n="1">Pedir aprobaci&#243;n al celular.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h16/11">&#9654; Este paso en el simulador: H16 &middot; paso 11</a></li>
+      <li><p>El enlace personal va al socio, o a su suplente si hay suplencia vigente.</p>
+        <figure class="cap" data-cap="h16-12">
+          <ul class="leg">
+            <li data-n="1">A qui&#233;n va el enlace.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h16/12">&#9654; Este paso en el simulador: H16 &middot; paso 12</a></li>
+      <li><p>El socio abre el enlace en el tel&#233;fono.</p>
+        <figure class="cap" data-cap="h16-13">
+          <ul class="leg">
+            <li data-n="1">Enlace recibido.</li>
+            <li data-n="2">Abrir.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h16/13">&#9654; Este paso en el simulador: H16 &middot; paso 13</a></li>
+      <li><p>La p&#225;gina muestra el encargo, las compuertas y los hallazgos. Pulse <span class="k">Aprobar la emisi&#243;n</span>.</p>
+        <figure class="cap" data-cap="h16-14">
+          <ul class="leg">
+            <li data-n="1">Encargo.</li>
+            <li data-n="2">Compuertas.</li>
+            <li data-n="3">Aprobar la emisi&#243;n.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h16/14">&#9654; Este paso en el simulador: H16 &middot; paso 14</a></li>
+      <li><p>Confirme con la huella o el PIN del tel&#233;fono.</p>
+        <figure class="cap" data-cap="h16-15">
+          <ul class="leg">
+            <li data-n="1">Confirmar con la huella.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h16/15">&#9654; Este paso en el simulador: H16 &middot; paso 15</a></li>
+      <li><p>La emisi&#243;n queda aprobada con fecha y hora; el enlace ya no sirve.</p>
+        <figure class="cap" data-cap="h16-16">
+          <ul class="leg">
+            <li data-n="1">Aprobada.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h16/16">&#9654; Este paso en el simulador: H16 &middot; paso 16</a></li>
+      <li><p>La bit&#225;cora dice qui&#233;n aprob&#243;, en suplencia de qui&#233;n y que fue desde el celular.</p>
+        <figure class="cap" data-cap="h16-17">
+          <ul class="leg">
+            <li data-n="1">Evento en la bit&#225;cora.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h16/17">&#9654; Este paso en el simulador: H16 &middot; paso 17</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> El enlace es personal: otro usuario recibe acceso denegado y el intento queda en la bit&#225;cora (caso OP10). &#171;Devolver con comentario&#187; anula el enlace.</div>
   </article>
 
 </section>
@@ -2419,6 +2632,101 @@
         </figure><a class="st-sim" href="simulador.html#h14/5">&#9654; Este paso en el simulador: H14 &middot; paso 5</a></li>
     </ol>
     <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> Nota 13: RN-PT-22, RN-PT-23 y RN-PT-24.</div>
+  </article>
+
+<article class="cu" id="cu-67" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-67</span><div><h3>Pa&#237;s por pa&#237;s: rol de la entidad, umbral y tabla por jurisdicci&#243;n</h3>
+      <div class="cu-meta"><span class="pill gray">Gerente (T-GER) y Documentador (T-DOC)</span><span class="pill blue">Firma</span><span class="pill violet">AMPLIADA</span><span class="pill gray">Ficha -</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> la entidad presenta el informe pa&#237;s por pa&#237;s si es matriz residente, sustituta designada o entidad por falla sist&#233;mica, y el grupo supera 81.000.000 UVT; la tabla por jurisdicci&#243;n se valida antes del XML.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#h15/8">H15 &middot; paso 8 <small>(5 pasos)</small></a><span class="cu-cas">Casos autom&aacute;ticos: <a class="vk ok" href="simulador.html#cCB01/1" title="CB01 &#183; Sustituta designada: presenta el pa&#237;s por pa&#237;s solo si el grupo supera el umbral">CB01 &#10003;</a> <a class="vk ok" href="simulador.html#cCB02/1" title="CB02 &#183; Tabla por jurisdicci&#243;n: sin entidades ni Colombia no hay XML">CB02 &#10003;</a> <a class="vk ok" href="simulador.html#cCB03/1" title="CB03 &#183; Matriz colombiana: informe maestro aprobado y pa&#237;s por pa&#237;s presentado">CB03 &#10003;</a></span></div>
+    <ol class="steps">
+      <li><p>Elija el rol de la entidad en el grupo: el sistema dice si presenta o notifica y por qu&#233;.</p>
+        <figure class="cap" data-cap="h15-08">
+          <ul class="leg">
+            <li data-n="1">Rol.</li>
+            <li data-n="2">Motivo.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h15/8">&#9654; Este paso en el simulador: H15 &middot; paso 8</a></li>
+      <li><p>Con los ingresos consolidados sobre el umbral, presenta: vencimiento y sanci&#243;n del art. 651 ET.</p>
+        <figure class="cap" data-cap="h15-09">
+          <ul class="leg">
+            <li data-n="1">Ingresos consolidados.</li>
+            <li data-n="2">Presenta.</li>
+            <li data-n="3">Vencimiento y sanci&#243;n.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h15/9">&#9654; Este paso en el simulador: H15 &middot; paso 9</a></li>
+      <li><p>Con errores en la tabla (vac&#237;a, sin Colombia, jurisdicci&#243;n sin entidades) el XML no se genera.</p>
+        <figure class="cap" data-cap="h15-10">
+          <ul class="leg">
+            <li data-n="1">Errores.</li>
+            <li data-n="2">Motivo.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h15/10">&#9654; Este paso en el simulador: H15 &middot; paso 10</a></li>
+      <li><p>Agregue cada jurisdicci&#243;n con sus cifras y sus entidades con la actividad principal.</p>
+        <figure class="cap" data-cap="h15-11">
+          <ul class="leg">
+            <li data-n="1">Entidades.</li>
+            <li data-n="2">Sin errores.</li>
+            <li data-n="3">Generar XML.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h15/11">&#9654; Este paso en el simulador: H15 &middot; paso 11</a></li>
+      <li><p>El XML (ilustrativo) se genera.</p>
+        <figure class="cap" data-cap="h15-12">
+          <ul class="leg">
+            <li data-n="1">XML generado.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h15/12">&#9654; Este paso en el simulador: H15 &middot; paso 12</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> 260-5 num. 2 y DUR 1.2.2.2.3.x; contenido de OCDE Acci&#243;n 13. La alerta B avisa si los ingresos de la tabla no cuadran con los consolidados.</div>
+  </article>
+
+<article class="cu" id="cu-68" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-68</span><div><h3>Notificaci&#243;n del pa&#237;s por pa&#237;s</h3>
+      <div class="cu-meta"><span class="pill gray">Documentador (T-DOC)</span><span class="pill blue">Firma</span><span class="pill violet">AMPLIADA</span><span class="pill gray">Ficha -</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> toda entidad del grupo notifica qui&#233;n presenta el pa&#237;s por pa&#237;s: en las casillas 37 a 44 del F120 si declara, o por correo a la DIAN si no.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#h15/13">H15 &middot; paso 13 <small>(2 pasos)</small></a><span class="cu-cas">Casos autom&aacute;ticos: <a class="vk ok" href="simulador.html#cCB03/1" title="CB03 &#183; Matriz colombiana: informe maestro aprobado y pa&#237;s por pa&#237;s presentado">CB03 &#10003;</a> <a class="vk ok" href="simulador.html#cCB04/1" title="CB04 &#183; Notificaci&#243;n en las casillas 37 a 44 del F120 con los datos del F6">CB04 &#10003;</a> <a class="vk ok" href="simulador.html#cCB05/1" title="CB05 &#183; Sin declaraci&#243;n informativa: la notificaci&#243;n va por correo a la DIAN">CB05 &#10003;</a></span></div>
+    <ol class="steps">
+      <li><p>Pulse <span class="k">Traer del F6</span> y complete el NIT o TIN de quien presenta.</p>
+        <figure class="cap" data-cap="h15-13">
+          <ul class="leg">
+            <li data-n="1">Traer del F6.</li>
+            <li data-n="2">NIT o TIN.</li>
+            <li data-n="3">Notificaci&#243;n completa.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h15/13">&#9654; Este paso en el simulador: H15 &middot; paso 13</a></li>
+      <li><p>As&#237; se ve una matriz colombiana con todo presentado.</p>
+        <figure class="cap" data-cap="h15-14">
+          <ul class="leg">
+            <li data-n="1">Informe maestro aprobado.</li>
+            <li data-n="2">Tabla por jurisdicci&#243;n.</li>
+            <li data-n="3">Notificaci&#243;n.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h15/14">&#9654; Este paso en el simulador: H15 &middot; paso 14</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> Res. 227 art. 1.6.4.5 y 1.6.4.6; sin DI, Res. 5744/2024. El contenido exacto de cada casilla est&#225; por verificar contra el F120 vigente. El correo es simulado: la maqueta no env&#237;a correos.</div>
+  </article>
+
+<article class="cu" id="cu-70" data-equipo="firma">
+    <div class="cu-head"><span class="cu-id">CU-70</span><div><h3>Hora Colombia y UTC en la bit&#225;cora y en la presentaci&#243;n</h3>
+      <div class="cu-meta"><span class="pill gray">Gerente (T-GER)</span><span class="pill blue">Firma</span><span class="pill violet">AMPLIADA</span><span class="pill gray">Ficha -</span></div></div></div>
+    <div class="cu-goal"><b>Resultado esperado:</b> cada evento guarda la hora; se muestra en hora Colombia (UTC-5) o en UTC. El vencimiento legal es una fecha del calendario colombiano, sin hora.</div>
+    <div class="cu-sim"><span>&#9654; Simulaci&oacute;n</span><a href="simulador.html#h16/7">H16 &middot; paso 7 <small>(2 pasos)</small></a><span class="cu-cas">Casos autom&aacute;ticos: <a class="vk ok" href="simulador.html#cOP04/1" title="OP04 &#183; La bit&#225;cora guarda la hora y la muestra en hora Colombia o en UTC">OP04 &#10003;</a> <a class="vk ok" href="simulador.html#cOP05/1" title="OP05 &#183; Presentar a las 23:40 del d&#237;a del vencimiento: en plazo, aunque en UTC ya es el d&#237;a siguiente">OP05 &#10003;</a></span></div>
+    <ol class="steps">
+      <li><p>En la <span class="k">Bit&#225;cora</span>, cada evento trae fecha y hora Colombia.</p>
+        <figure class="cap" data-cap="h16-07">
+          <ul class="leg">
+            <li data-n="1">Ver las horas en.</li>
+            <li data-n="2">Fecha y hora.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h16/7">&#9654; Este paso en el simulador: H16 &middot; paso 7</a></li>
+      <li><p>Cambie <span class="k">Ver las horas en</span> a <b>UTC</b>: el mismo evento dice cinco horas m&#225;s.</p>
+        <figure class="cap" data-cap="h16-08">
+          <ul class="leg">
+            <li data-n="1">Hora en UTC.</li>
+          </ul>
+        </figure><a class="st-sim" href="simulador.html#h16/8">&#9654; Este paso en el simulador: H16 &middot; paso 8</a></li>
+    </ol>
+    <div class="note" style="margin-top:10px"><b>Alcance de la maqueta:</b> Presentar a las 23:40 del d&#237;a del vencimiento es en plazo aunque en UTC ya sea el d&#237;a siguiente (caso OP05). El reloj de la maqueta tiene tambi&#233;n la hora del d&#237;a.</div>
   </article>
 
 </section>
@@ -3407,9 +3715,9 @@
   <p class="lead">El simulador prueba el manual de punta a punta de tres formas. La <b>temporada completa</b> lleva un solo encargo nuevo, sin reinicios, desde los par&aacute;metros aprobados hasta Presentado, pasando por todos los roles y por los errores que el sistema debe atajar. Las <b>historias de usuario</b> recorren cada tramo con los encargos de ejemplo. Los <b>casos autom&aacute;ticos</b> ejecutan cada caso de la maqueta paso a paso y terminan con su veredicto (CUMPLE o NO CUMPLE) contra el resultado esperado.</p>
   <div class="stats">
     <div class="stat"><b>124</b><span>pasos de la temporada completa (un encargo, todos los roles)</span></div>
-    <div class="stat"><b>189</b><span>pasos en 14 historias de usuario</span></div>
-    <div class="stat ok"><b>154/154</b><span>casos autom&aacute;ticos que cumplen (2225 pasos con veredicto)</span></div>
-    <div class="stat ok"><b>192/192</b><span>pasos del manual con su paso en el simulador</span></div>
+    <div class="stat"><b>220</b><span>pasos en 16 historias de usuario</span></div>
+    <div class="stat ok"><b>174/174</b><span>casos autom&aacute;ticos que cumplen (2478 pasos con veredicto)</span></div>
+    <div class="stat ok"><b>223/223</b><span>pasos del manual con su paso en el simulador</span></div>
   </div>
   <h3 style="margin-top:18px">Por caso de uso</h3>
   <p class="foot" style="border:0;padding:0;margin:0 0 8px">Cada paso escrito en el manual lleva el enlace a su paso en el simulador. &laquo;Cubierto&raquo; = todos los pasos del manual tienen su pantalla en el simulador, el caso de uso aparece en la temporada, en una historia o en un caso autom&aacute;tico, y sus casos autom&aacute;ticos cumplen.</p>
@@ -3480,6 +3788,14 @@
       <tr><td><a href="#cu-62">62</a></td><td>An&#225;lisis: commodities, pagos a JNC y EEFF segmentados</td><td>3 de 3</td><td><a href="simulador.html#t1/84">Temporada &middot; paso 84 <small>(2 pasos)</small></a></td><td><a href="simulador.html#h14/16">H14 &middot; paso 16 <small>(3 pasos)</small></a></td><td>S15 a S21</td><td><span class="pill ok">Cubierto</span></td></tr>
       <tr><td><a href="#cu-63">63</a></td><td>Documento: marca de agua y cobertura legal de los 30 numerales</td><td>2 de 2</td><td>&mdash;</td><td><a href="simulador.html#h14/19">H14 &middot; paso 19 <small>(2 pasos)</small></a></td><td><a class="vk ok" href="simulador.html#cS23/1" title="S23 &#183; Marca de agua BORRADOR en lo no aprobado; lo publicado es inmutable (RN-PT-89)">S23 &#10003;</a> <a class="vk ok" href="simulador.html#cS24/1" title="S24 &#183; Cobertura legal: cada numeral del informe tiene nodo o &quot;No aplica&quot; con motivo (RN-PT-90)">S24 &#10003;</a></td><td><span class="pill ok">Cubierto</span></td></tr>
       <tr><td><a href="#cu-64">64</a></td><td>Copiar la configuraci&#243;n de un encargo a otro a&#241;o</td><td>2 de 2</td><td>&mdash;</td><td><a href="simulador.html#h14/21">H14 &middot; paso 21 <small>(2 pasos)</small></a></td><td><a class="vk ok" href="simulador.html#cS25/1" title="S25 &#183; Copiar un encargo copia la configuraci&#243;n, nunca el contenido (RN-PT-99)">S25 &#10003;</a></td><td><span class="pill ok">Cubierto</span></td></tr>
+      <tr><td><a href="#cu-65">65</a></td><td>Informe maestro: cinco bloques, cada uno con su insumo</td><td>5 de 5</td><td>&mdash;</td><td><a href="simulador.html#h15/1">H15 &middot; paso 1 <small>(5 pasos)</small></a></td><td><a class="vk ok" href="simulador.html#cIM01/1" title="IM01 &#183; Informe maestro: el IM-1 se redacta con el organigrama del grupo y se aprueba">IM01 &#10003;</a> <a class="vk ok" href="simulador.html#cIM02/1" title="IM02 &#183; IM-2: sin los 5 principales productos y los que superan el 5 % no se redacta">IM02 &#10003;</a> <a class="vk ok" href="simulador.html#cIM04/1" title="IM04 &#183; IM-3, IM-4 e IM-5: cada bloque pide su insumo">IM04 &#10003;</a></td><td><span class="pill ok">Cubierto</span></td></tr>
+      <tr><td><a href="#cu-66">66</a></td><td>Informe maestro en ingl&#233;s o del grupo</td><td>2 de 2</td><td>&mdash;</td><td><a href="simulador.html#h15/6">H15 &middot; paso 6 <small>(2 pasos)</small></a></td><td><a class="vk ok" href="simulador.html#cIM03/1" title="IM03 &#183; Informe maestro en ingl&#233;s: la traducci&#243;n oficial vence en 20 d&#237;as h&#225;biles">IM03 &#10003;</a> <a class="vk ok" href="simulador.html#cIM05/1" title="IM05 &#183; Un solo informe maestro del grupo: lo prepara la matriz y se adjunta">IM05 &#10003;</a></td><td><span class="pill ok">Cubierto</span></td></tr>
+      <tr><td><a href="#cu-67">67</a></td><td>Pa&#237;s por pa&#237;s: rol de la entidad, umbral y tabla por jurisdicci&#243;n</td><td>5 de 5</td><td>&mdash;</td><td><a href="simulador.html#h15/8">H15 &middot; paso 8 <small>(5 pasos)</small></a></td><td><a class="vk ok" href="simulador.html#cCB01/1" title="CB01 &#183; Sustituta designada: presenta el pa&#237;s por pa&#237;s solo si el grupo supera el umbral">CB01 &#10003;</a> <a class="vk ok" href="simulador.html#cCB02/1" title="CB02 &#183; Tabla por jurisdicci&#243;n: sin entidades ni Colombia no hay XML">CB02 &#10003;</a> <a class="vk ok" href="simulador.html#cCB03/1" title="CB03 &#183; Matriz colombiana: informe maestro aprobado y pa&#237;s por pa&#237;s presentado">CB03 &#10003;</a></td><td><span class="pill ok">Cubierto</span></td></tr>
+      <tr><td><a href="#cu-68">68</a></td><td>Notificaci&#243;n del pa&#237;s por pa&#237;s</td><td>2 de 2</td><td>&mdash;</td><td><a href="simulador.html#h15/13">H15 &middot; paso 13 <small>(2 pasos)</small></a></td><td><a class="vk ok" href="simulador.html#cCB03/1" title="CB03 &#183; Matriz colombiana: informe maestro aprobado y pa&#237;s por pa&#237;s presentado">CB03 &#10003;</a> <a class="vk ok" href="simulador.html#cCB04/1" title="CB04 &#183; Notificaci&#243;n en las casillas 37 a 44 del F120 con los datos del F6">CB04 &#10003;</a> <a class="vk ok" href="simulador.html#cCB05/1" title="CB05 &#183; Sin declaraci&#243;n informativa: la notificaci&#243;n va por correo a la DIAN">CB05 &#10003;</a></td><td><span class="pill ok">Cubierto</span></td></tr>
+      <tr><td><a href="#cu-69">69</a></td><td>Chequear el XML 1125 antes de presentarlo</td><td>6 de 6</td><td>&mdash;</td><td><a href="simulador.html#h16/1">H16 &middot; paso 1 <small>(6 pasos)</small></a></td><td><a class="vk ok" href="simulador.html#cOP01/1" title="OP01 &#183; El XML descargado pasa los 15 chequeos antes de presentarlo">OP01 &#10003;</a> <a class="vk ok" href="simulador.html#cOP02/1" title="OP02 &#183; XML desactualizado: la matriz cambi&#243; despu&#233;s de descargarlo">OP02 &#10003;</a> <a class="vk ok" href="simulador.html#cOP03/1" title="OP03 &#183; Un XML armado en otro sistema no pasa el chequeo">OP03 &#10003;</a></td><td><span class="pill ok">Cubierto</span></td></tr>
+      <tr><td><a href="#cu-70">70</a></td><td>Hora Colombia y UTC en la bit&#225;cora y en la presentaci&#243;n</td><td>2 de 2</td><td>&mdash;</td><td><a href="simulador.html#h16/7">H16 &middot; paso 7 <small>(2 pasos)</small></a></td><td><a class="vk ok" href="simulador.html#cOP04/1" title="OP04 &#183; La bit&#225;cora guarda la hora y la muestra en hora Colombia o en UTC">OP04 &#10003;</a> <a class="vk ok" href="simulador.html#cOP05/1" title="OP05 &#183; Presentar a las 23:40 del d&#237;a del vencimiento: en plazo, aunque en UTC ya es el d&#237;a siguiente">OP05 &#10003;</a></td><td><span class="pill ok">Cubierto</span></td></tr>
+      <tr><td><a href="#cu-71">71</a></td><td>Suplencia de la socia para aprobar la emisi&#243;n</td><td>2 de 2</td><td>&mdash;</td><td><a href="simulador.html#h16/9">H16 &middot; paso 9 <small>(2 pasos)</small></a></td><td><a class="vk ok" href="simulador.html#cOP06/1" title="OP06 &#183; La socia registra su suplencia para las vacaciones">OP06 &#10003;</a> <a class="vk ok" href="simulador.html#cOP07/1" title="OP07 &#183; El suplente aprueba la emisi&#243;n y la bit&#225;cora lo dice">OP07 &#10003;</a> <a class="vk ok" href="simulador.html#cOP08/1" title="OP08 &#183; Vencida la suplencia, el otro socio ya no aprueba">OP08 &#10003;</a></td><td><span class="pill ok">Cubierto</span></td></tr>
+      <tr><td><a href="#cu-72">72</a></td><td>Aprobar la emisi&#243;n desde el celular</td><td>7 de 7</td><td>&mdash;</td><td><a href="simulador.html#h16/11">H16 &middot; paso 11 <small>(7 pasos)</small></a></td><td><a class="vk ok" href="simulador.html#cOP09/1" title="OP09 &#183; La socia aprueba la emisi&#243;n desde el celular">OP09 &#10003;</a> <a class="vk ok" href="simulador.html#cOP10/1" title="OP10 &#183; El enlace de aprobaci&#243;n es personal: otro usuario no lo usa">OP10 &#10003;</a></td><td><span class="pill ok">Cubierto</span></td></tr>
     </tbody>
   </table>
   <h3 style="margin-top:18px">Casos autom&aacute;ticos por rol</h3>
@@ -3488,11 +3804,11 @@
     <thead><tr><th>Rol</th><th>Lo hace</th><th>Entra por relevo</th></tr></thead>
     <tbody>
       <tr><td><b>Metodolog&iacute;a</b> <small>(T-MET)</small></td><td>8</td><td>1</td></tr>
-      <tr><td><b>Gerente</b> <small>(T-GER)</small></td><td>47</td><td>9</td></tr>
-      <tr><td><b>Socia</b> <small>(T-SOC)</small></td><td>20</td><td>13</td></tr>
-      <tr><td><b>Documentador</b> <small>(T-DOC)</small></td><td>41</td><td>1</td></tr>
+      <tr><td><b>Gerente</b> <small>(T-GER)</small></td><td>53</td><td>10</td></tr>
+      <tr><td><b>Socia</b> <small>(T-SOC)</small></td><td>23</td><td>14</td></tr>
+      <tr><td><b>Documentador</b> <small>(T-DOC)</small></td><td>50</td><td>2</td></tr>
       <tr><td><b>Calidad</b> <small>(T-QA)</small></td><td>5</td><td>2</td></tr>
-      <tr><td><b>Administrador del cliente</b> <small>(C-ADM)</small></td><td>29</td><td>9</td></tr>
+      <tr><td><b>Administrador del cliente</b> <small>(C-ADM)</small></td><td>31</td><td>9</td></tr>
       <tr><td><b>Colaboradora del cliente</b> <small>(C-COL)</small></td><td>4</td><td>0</td></tr>
     </tbody>
   </table>
@@ -3656,6 +3972,26 @@ Casilla 86</td><td>2</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="simulador.html#cS23/1">S23</a></td><td>Reglas de la nota 13</td><td>T-DOC</td><td>Marca de agua BORRADOR en lo no aprobado; lo publicado es inmutable (RN-PT-89)</td><td>Vista previa con marca de agua en el encargo en construcci&#243;n y sin marca en el publicado.</td><td>INDUSTRIAS MUESTRA: En construcci&#243;n con marca &#183; FARMA: Publicado sin marca</td><td>5</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="simulador.html#cS24/1">S24</a></td><td>Reglas de la nota 13</td><td>T-DOC</td><td>Cobertura legal: cada numeral del informe tiene nodo o "No aplica" con motivo (RN-PT-90)</td><td>Verificaci&#243;n detenida por RN-PT-90; con el No aplica, ning&#250;n numeral queda sin cubrir.</td><td>29 cubiertos &#183; 1 no aplica &#183; 0 sin cubrir</td><td>5</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="simulador.html#cS25/1">S25</a></td><td>Reglas de la nota 13</td><td>T-SOC &rarr; T-GER</td><td>Copiar un encargo copia la configuraci&#243;n, nunca el contenido (RN-PT-99)</td><td>Encargo nuevo del AG 2026 en Borrador con montos en cero, formularios pendientes y expediente vac&#237;o.</td><td>ENC-26-014: AG 2026 &#183; 5 tipos sin montos &#183; 4 vinculados &#183; expediente vac&#237;o</td><td>8</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cIM01/1">IM01</a></td><td>Informe maestro y pa&#237;s por pa&#237;s</td><td>T-DOC</td><td>Informe maestro: el IM-1 se redacta con el organigrama del grupo y se aprueba</td><td>IM-1 Aprobado; los dem&#225;s bloques siguen pendientes.</td><td>IM-1 Aprobado &#183; 1 de 5 aprobados</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cIM02/1">IM02</a></td><td>Informe maestro y pa&#237;s por pa&#237;s</td><td>T-DOC</td><td>IM-2: sin los 5 principales productos y los que superan el 5 % no se redacta</td><td>Primer intento bloqueado; con 6 productos que suman 100 % el IM-2 queda en Borrador IA.</td><td>IM-2 Borrador IA con 6 productos</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cIM03/1">IM03</a></td><td>Informe maestro y pa&#237;s por pa&#237;s</td><td>T-GER</td><td>Informe maestro en ingl&#233;s: la traducci&#243;n oficial vence en 20 d&#237;as h&#225;biles</td><td>Requerimiento registrado con vencimiento a 20 d&#237;as h&#225;biles de la fecha.</td><td>Traducci&#243;n pedida el 01/10/2026: vence el 30/10/2026</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cIM04/1">IM04</a></td><td>Informe maestro y pa&#237;s por pa&#237;s</td><td>T-DOC</td><td>IM-3, IM-4 e IM-5: cada bloque pide su insumo</td><td>IM-3 e IM-5 en Borrador IA; IM-4 bloqueado por el F4.</td><td>IM-3 Borrador IA &#183; IM-4 Pendiente &#183; IM-5 Borrador IA</td><td>8</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cIM05/1">IM05</a></td><td>Informe maestro y pa&#237;s por pa&#237;s</td><td>T-GER &rarr; T-DOC</td><td>Un solo informe maestro del grupo: lo prepara la matriz y se adjunta</td><td>IM-1 a IM-5 cubiertos por el informe del grupo, con su registro en el expediente.</td><td>Cubierto por el informe del grupo</td><td>5</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cCB01/1">CB01</a></td><td>Informe maestro y pa&#237;s por pa&#237;s</td><td>T-GER</td><td>Sustituta designada: presenta el pa&#237;s por pa&#237;s solo si el grupo supera el umbral</td><td>CbC Presenta por el num. 2, con vencimiento el 10.&#186; d&#237;a h&#225;bil de diciembre y la sanci&#243;n del art. 651 ET.</td><td>CbC Presenta: Entidad designada como sustituta por la matriz extranjera (num. 2) con ingresos consolidados de 100.403.623 UVT (umbral 81.000.000): presenta el informe</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cCB02/1">CB02</a></td><td>Informe maestro y pa&#237;s por pa&#237;s</td><td>T-DOC</td><td>Tabla por jurisdicci&#243;n: sin entidades ni Colombia no hay XML</td><td>XML bloqueado mientras haya errores A; generado al completar la jurisdicci&#243;n.</td><td>XML generado con 1 jurisdicci&#243;n, sin errores ni alertas</td><td>7</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cCB03/1">CB03</a></td><td>Informe maestro y pa&#237;s por pa&#237;s</td><td>T-SOC</td><td>Matriz colombiana: informe maestro aprobado y pa&#237;s por pa&#237;s presentado</td><td>IM Aprobado; CbC Presenta por el num. 1 con tabla sin errores.</td><td>IM Aprobado &#183; CbC Presenta &#183; 3 jurisdicciones</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cCB04/1">CB04</a></td><td>Informe maestro y pa&#237;s por pa&#237;s</td><td>T-DOC</td><td>Notificaci&#243;n en las casillas 37 a 44 del F120 con los datos del F6</td><td>Notificaci&#243;n completa: entidad, pa&#237;s, TIN y cierre del per&#237;odo.</td><td>Presenta: Grupo Demo Holdings (Panam&#225;, PA-155-778-2019)</td><td>3</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cCB05/1">CB05</a></td><td>Informe maestro y pa&#237;s por pa&#237;s</td><td>T-DOC</td><td>Sin declaraci&#243;n informativa: la notificaci&#243;n va por correo a la DIAN</td><td>Borrador del correo listo con entidad, pa&#237;s, TIN y cierre.</td><td>Borrador del correo listo; DI no obligada</td><td>5</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cOP01/1">OP01</a></td><td>Entregables y operaci&#243;n</td><td>T-DOC</td><td>El XML descargado pasa los 15 chequeos antes de presentarlo</td><td>15 chequeos sin errores (los que no aplican dicen por qu&#233;).</td><td>15 de 15 sin errores</td><td>5</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cOP02/1">OP02</a></td><td>Entregables y operaci&#243;n</td><td>T-DOC</td><td>XML desactualizado: la matriz cambi&#243; despu&#233;s de descargarlo</td><td>Primer chequeo: X15 incumple (4 operaciones en la matriz y 3 en el XML). Tras regenerar: 15 de 15 sin errores.</td><td>15 de 15 sin errores &#183; XML con 4 registros</td><td>8</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cOP03/1">OP03</a></td><td>Entregables y operaci&#243;n</td><td>T-GER</td><td>Un XML armado en otro sistema no pasa el chequeo</td><td>3 de 15 incumplen: codificaci&#243;n UTF-8, un extranjero con su ID tributario en vez de la serie 444444001 (R1125-11) y CantReg que no cuadra (R1125-14).</td><td>3 de 15 incumplen</td><td>6</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cOP04/1">OP04</a></td><td>Entregables y operaci&#243;n</td><td>T-GER</td><td>La bit&#225;cora guarda la hora y la muestra en hora Colombia o en UTC</td><td>08:00 hora Colombia = 13:00 UTC del mismo d&#237;a.</td><td>08:00 hora Colombia &#183; en pantalla: 15/07/2026 &#183; 13:00 UTCAndr&#233;s Gerente &#183; T-GER</td><td>4</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cOP05/1">OP05</a></td><td>Entregables y operaci&#243;n</td><td>T-SOC &rarr; T-GER</td><td>Presentar a las 23:40 del d&#237;a del vencimiento: en plazo, aunque en UTC ya es el d&#237;a siguiente</td><td>Presentada en plazo el 16/09/2026 23:40 hora Colombia; la bit&#225;cora en UTC dice 17/09/2026 04:40.</td><td>2026-09-16 23:40 hora Colombia = 2026-09-17 04:40 UTC &#183; en plazo</td><td>12</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cOP06/1">OP06</a></td><td>Entregables y operaci&#243;n</td><td>T-SOC</td><td>La socia registra su suplencia para las vacaciones</td><td>Suplencia Vigente de Sof&#237;a a Ricardo del 15/07/2026 al 31/07/2026; la tabla del equipo muestra a Ricardo como suplente.</td><td>Suplencia de Sof&#237;a Socia a Ricardo Socio hasta 2026-07-31</td><td>5</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cOP07/1">OP07</a></td><td>Entregables y operaci&#243;n</td><td>C-ADM</td><td>El suplente aprueba la emisi&#243;n y la bit&#225;cora lo dice</td><td>C-EMI aprobada; la bit&#225;cora dice &#171;aprobada por Ricardo Socio en suplencia de Sof&#237;a Socia&#187; con las fechas.</td><td>Emisi&#243;n aprobada por Ricardo Socio en suplencia de Sof&#237;a Socia (del 15/07/2026 al 31/07/2026) (C-EMI)</td><td>3</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cOP08/1">OP08</a></td><td>Entregables y operaci&#243;n</td><td>C-ADM</td><td>Vencida la suplencia, el otro socio ya no aprueba</td><td>Aprobaci&#243;n bloqueada con el motivo (la suplencia venci&#243; el 17/07/2026); en Equipo y suplencias figura Vencida.</td><td>aprobada: no &#183; suplencia Vencida</td><td>7</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cOP09/1">OP09</a></td><td>Entregables y operaci&#243;n</td><td>T-GER &rarr; T-SOC</td><td>La socia aprueba la emisi&#243;n desde el celular</td><td>C-EMI aprobada desde el celular; el enlace ya no sirve; la ficha queda lista para publicar.</td><td>Emisi&#243;n aprobada por Sof&#237;a Socia desde el celular (C-EMI)</td><td>9</td><td><span class="pill ok">CUMPLE</span></td></tr>
+      <tr><td><a href="simulador.html#cOP10/1">OP10</a></td><td>Entregables y operaci&#243;n</td><td>T-DOC</td><td>El enlace de aprobaci&#243;n es personal: otro usuario no lo usa</td><td>Acceso denegado; el intento queda en la bit&#225;cora del encargo y el enlace sigue sirviendo a Sof&#237;a.</td><td>Acceso denegado al enlace de aprobaci&#243;n del celular para Diego Documentador (es personal de Sof&#237;a Socia)</td><td>5</td><td><span class="pill ok">CUMPLE</span></td></tr>
     </tbody>
   </table>
 </section>
@@ -3730,9 +4066,17 @@ Casilla 86</td><td>2</td><td><span class="pill ok">CUMPLE</span></td></tr>
       <tr><td><a href="#cu-62">62</a></td><td>An&#225;lisis: commodities, pagos a JNC y EEFF segmentados</td><td>-</td><td>S15 a S21</td><td><span class="pill blue">Firma</span></td><td><span class="pill violet">AMPLIADA</span></td></tr>
       <tr><td><a href="#cu-63">63</a></td><td>Documento: marca de agua y cobertura legal de los 30 numerales</td><td>-</td><td>S23, S24</td><td><span class="pill blue">Firma</span></td><td><span class="pill violet">AMPLIADA</span></td></tr>
       <tr><td><a href="#cu-64">64</a></td><td>Copiar la configuraci&#243;n de un encargo a otro a&#241;o</td><td>-</td><td>S25</td><td><span class="pill blue">Firma</span></td><td><span class="pill violet">AMPLIADA</span></td></tr>
+      <tr><td><a href="#cu-65">65</a></td><td>Informe maestro: cinco bloques, cada uno con su insumo</td><td>-</td><td>IM01, IM02, IM04</td><td><span class="pill blue">Firma</span></td><td><span class="pill violet">AMPLIADA</span></td></tr>
+      <tr><td><a href="#cu-66">66</a></td><td>Informe maestro en ingl&#233;s o del grupo</td><td>-</td><td>IM03, IM05</td><td><span class="pill blue">Firma</span></td><td><span class="pill violet">AMPLIADA</span></td></tr>
+      <tr><td><a href="#cu-67">67</a></td><td>Pa&#237;s por pa&#237;s: rol de la entidad, umbral y tabla por jurisdicci&#243;n</td><td>-</td><td>CB01, CB02, CB03</td><td><span class="pill blue">Firma</span></td><td><span class="pill violet">AMPLIADA</span></td></tr>
+      <tr><td><a href="#cu-68">68</a></td><td>Notificaci&#243;n del pa&#237;s por pa&#237;s</td><td>-</td><td>CB03, CB04, CB05</td><td><span class="pill blue">Firma</span></td><td><span class="pill violet">AMPLIADA</span></td></tr>
+      <tr><td><a href="#cu-69">69</a></td><td>Chequear el XML 1125 antes de presentarlo</td><td>-</td><td>OP01, OP02, OP03</td><td><span class="pill blue">Firma</span></td><td><span class="pill violet">AMPLIADA</span></td></tr>
+      <tr><td><a href="#cu-70">70</a></td><td>Hora Colombia y UTC en la bit&#225;cora y en la presentaci&#243;n</td><td>-</td><td>OP04, OP05</td><td><span class="pill blue">Firma</span></td><td><span class="pill violet">AMPLIADA</span></td></tr>
+      <tr><td><a href="#cu-71">71</a></td><td>Suplencia de la socia para aprobar la emisi&#243;n</td><td>-</td><td>OP06, OP07, OP08</td><td><span class="pill blue">Firma</span></td><td><span class="pill violet">AMPLIADA</span></td></tr>
+      <tr><td><a href="#cu-72">72</a></td><td>Aprobar la emisi&#243;n desde el celular</td><td>-</td><td>OP09, OP10</td><td><span class="pill blue">Firma</span></td><td><span class="pill violet">AMPLIADA</span></td></tr>
     </tbody>
   </table>
-  <p class="foot" style="border:0;margin-top:10px;padding:0">Totales: <b>33 MAQUETA / 31 AMPLIADA / 0 SOLO TEXTO</b>. Los 154 casos autom&aacute;ticos del simulador de la maqueta cumplen (154/154). Ning&uacute;n caso queda SOLO TEXTO.</p>
+  <p class="foot" style="border:0;margin-top:10px;padding:0">Totales: <b>33 MAQUETA / 39 AMPLIADA / 0 SOLO TEXTO</b>. Los 174 casos autom&aacute;ticos del simulador de la maqueta cumplen (174/174). Ning&uacute;n caso queda SOLO TEXTO.</p>
 </section>
 
 <section class="block" id="vacios">

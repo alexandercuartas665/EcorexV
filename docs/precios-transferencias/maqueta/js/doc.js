@@ -443,9 +443,10 @@
     var ops = e.operaciones || [], r = rangoDe(e), aj = r && e.pliParte != null ? L.ajuste(r, e.pliParte, e.ventasParte, e.costosParte) : null, tot = ops.reduce(function (a, o) { return a + (o.monto || 0); }, 0), y = M.TODAY.getFullYear();
     var x = '<?xml version="1.0" encoding="ISO-8859-1"?>\n<mas xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\n';
     x += '  <Cab>\n    <Ano>' + y + '</Ano>\n    <CodCpt>1</CodCpt>\n    <Formato>1125</Formato>\n    <Version>13</Version>\n    <NumEnvio>1</NumEnvio>\n    <FecEnvio>' + M.iso(M.TODAY) + 'T09:00:00</FecEnvio>\n    <FecInicial>' + e.ag + '-01-01</FecInicial>\n    <FecFinal>' + e.ag + '-12-31</FecFinal>\n    <ValorTotal>' + tot + '</ValorTotal>\n    <CantReg>' + ops.length + '</CantReg>\n  </Cab>\n';
+    var ext = (e.vinculados || []).filter(function (z) { return z.tipoVinc !== 6; }).map(function (z) { return z.id; });
     ops.forEach(function (o) {
       var v = e.vinculados.filter(function (z) { return z.id === o.vinculadoId; })[0] || {}, pres = L.esPrestamo(o.tipo);
-      var at = { tdoc: '43', nid: v.taxId, raz: v.nombre, tipvinc: v.tipoVinc, top: o.tipo, pais: ISO[v.pais] || '000', ciudad: v.ciudad, monto: o.monto, cosdedren: L.TIPOS[o.tipo] && L.TIPOS[o.tipo][1] === 'E' ? o.monto : 0,
+      var at = { tdoc: v.tipoVinc === 6 ? '31' : '43', nid: v.tipoVinc === 6 ? v.taxId : String(444444001 + Math.max(0, ext.indexOf(v.id))), raz: v.nombre, tipvinc: v.tipoVinc, top: o.tipo, natdeope: +o.tipo >= 61 && +o.tipo <= 63 ? (o.natdeope || '1') : '', pais: ISO[v.pais] || '000', ciudad: v.ciudad, monto: o.monto, cosdedren: L.TIPOS[o.tipo] && L.TIPOS[o.tipo][1] === 'E' ? o.monto : 0,
         montoprin: pres ? o.principal || 0 : 0, saldoprin: pres ? o.principal || 0 : 0, met: o.metodo || '', indrent: o.pli || '', spos: 0, sneg: 0, apos: 0, aneg: 0, globseg: 'NO',
         tiprang: r && o.metodo !== 'PC' ? 'IC' : '', liminp: r && o.metodo !== 'PC' ? r.q1.toFixed(2) : '', med: r && o.metodo !== 'PC' ? r.med.toFixed(2) : '', limsup: r && o.metodo !== 'PC' ? r.q3.toFixed(2) : '', paranlz: e.pliParte == null ? '' : e.pliParte.toFixed(2), ajuste: aj && !aj.dentro ? Math.round(aj.ajuste) : 0, reest: 'NO', accost: 'NO' };
       x += '  <opvin ' + Object.keys(at).map(function (k) { return k + '="' + xa(at[k]) + '"'; }).join(' ') + '/>\n';

@@ -243,6 +243,43 @@ nombres del menu. Resultado: 154 pasos, 102 terminos, 0 falsedades; 6 avisos de 
 (ruta "Mis procesos > X" escrita con ">" y en pantalla con "/"; "Le falta(n) N"; plural de
 Desactualizado). El paso 2 de CU-07 no tiene captura propia: remite al caso automatico B01.
 
+## Actualizacion 2026-12-20 (13): ola D, entregables y operacion
+
+- XML 1125: la lista R1125 revisaba la matriz, no el archivo. Ahora el archivo descargado (o
+  traido de otro sistema) pasa 15 chequeos (`OPERACION.md`). Al construirlo aparecio un error
+  del propio generador de la maqueta: documento 43 e ID tributario para todos los vinculados,
+  incluida la zona franca colombiana. Corregido en `doc.js`; los 13 encargos de la semilla
+  pasan los 15 chequeos.
+- Hora: la bitacora solo guardaba la fecha. Ahora guarda la hora y se ve en hora Colombia o
+  UTC; el caso OP05 prueba que el plazo se cuenta con la fecha colombiana.
+- Suplencias: antes cualquier usuario con rol de socio aprobaba cualquier emision. Ahora solo
+  el socio del encargo o su suplente vigente; la semilla trae un segundo socio.
+- Celular: aprobacion con enlace personal, confirmacion simulada y bitacora.
+- Edicion simultanea: ya estaba (NV-D02); no se duplico.
+- Casos: 10 nuevos (OP01-OP10). Total 174. Auditor de pasos y roles: 0 fallas.
+
+## Actualizacion 2026-12-20 (12): ola C, informe maestro y pais por pais con contenido
+
+Brecha que el usuario pidio cerrar: el informe maestro y el pais por pais eran solo una tarjeta de
+obligacion y un flujo. Ahora tienen pestana propia en la ficha (`maqueta/js/maestro.js`).
+
+- Informe maestro: bloques IM-1 a IM-5 con el insumo que exige cada uno; sin insumo no se redacta.
+  Idioma ingles con traduccion oficial a 20 dias habiles; un solo informe del grupo.
+- Pais por pais: rol de la entidad (num. 1, 2 o 3 del DUR) frente al umbral; tabla por jurisdiccion
+  validada antes del XML; notificacion en el F120 o por correo. Diseno en `MAESTRO-CBC.md`.
+- Casos: 10 nuevos (IM01-IM05, CB01-CB05). Total 164. Auditor de pasos y roles: 0 fallas.
+- Hallazgo del cruce (ola B): en los casos, la captura despues de un paso tambien marcaba el control
+  del paso siguiente aunque ese paso fuera de solo mirar, y esa marca no tenia accion que la
+  explicara (51 avisos "acciones vs marcas", 41 de ellos en casos anteriores a la ola B). Corregido
+  en el driver de capturas: la marca del siguiente control solo se dibuja si ese paso actua. Quedan
+  11 avisos, todos en la captura inicial (-00) de casos cuyo primer paso es de solo mirar: la
+  captura senala lo que ese paso dice que hay que mirar. No es un error del manual.
+- Cliente multinacional complejo: se uso FARMA DEMOSTRATIVA (matriz colombiana, tres
+  jurisdicciones, informe maestro completo) en lugar de crear un encargo nuevo, para no mover los
+  conteos de la grilla que verifican otros casos.
+- Sigue simulado: lectura de la MAT para los productos, redaccion con IA, XML y correo. El contenido
+  exacto de las casillas 37 a 44 y la estructura del XML quedan [Verificar].
+
 ## Actualizacion 2026-12-20 (11): ola B, las reglas de la nota 13 se cumplen en pantalla
 
 Brecha que el usuario pidio cerrar: la nota 13 del requerimiento tiene reglas que la maqueta no

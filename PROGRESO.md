@@ -2,6 +2,26 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-20 (28) - Precios de Transferencia: ola D, entregables y operacion
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de Precios de Transferencia.
+- **Motivo (usuario):** cuarta y ultima ola de la lista "que le faltaria a un auditor".
+- **Hecho (maqueta, `maqueta/js/operacion.js`):** chequeo del XML 1125 como archivo (15 chequeos: estructura, R1125-01/02/03/05/06/07/10/11/12/14 y cuadre con la matriz vigente), para el XML descargado y para uno armado en otro sistema, con "Regenerar desde la matriz". Hora en la bitacora: hora Colombia (UTC-5) o UTC; el reloj de la maqueta tiene hora; presentar a las 23:40 del dia del vencimiento es en plazo. Pantalla "Equipo y suplencias": la socia delega la C-EMI en otro socio por fechas (usuario nuevo Ricardo Socio); la aprobacion queda reservada al socio del encargo o a su suplente vigente. Aprobacion desde el celular: enlace personal, pagina para telefono, confirmacion con huella simulada, devolver con comentario. "Pegar un enlace" del inicio ahora sirve tambien a la firma. Diseno en `OPERACION.md`.
+- **Hallazgo corregido:** el XML de ejemplo ponia documento 43 y el ID tributario a todos los vinculados, incluida la zona franca (R1125-11 y R1125-12). Ahora: 31 con NIT para la vinculacion 6 y serie 444444001 para los extranjeros.
+- **Hecho (simulador):** 10 casos OP01-OP10; auditor de pasos y roles: 174 casos, 0 fallas (1440x900).
+- **Hecho (manual):** historia H16 (17 pasos) y CU-69 a CU-72; recaptura completa.
+- **Decisiones [PROPUESTA]:** el suplente de la C-EMI es otro socio, nunca un gerente; maximo 60 dias.
+- **Siguiente:** subir la maqueta a PROYECTOS solo con OK del usuario; vault (notas 13, 19, 20, 22) solo con OK.
+
+## 2026-12-20 (27) - Precios de Transferencia: ola C, informe maestro y pais por pais
+
+- **Agentes:** Claude Code (Opus 5.5), sesion de Precios de Transferencia.
+- **Motivo (usuario):** tercera ola de la lista "que le faltaria a un auditor": la maqueta calculaba si habia informe maestro y CbC, pero no tenia su contenido.
+- **Hecho (maqueta):** pestana nueva "Maestro y CbC" en la ficha (`maqueta/js/maestro.js`, registrada en `ficha.js`). Informe maestro IM-1 a IM-5 (DUR 1.2.2.2.2.x) con el insumo que exige cada bloque, redaccion y aprobacion; idioma ingles con requerimiento de traduccion oficial a 20 dias habiles; un solo informe del grupo. Pais por pais: rol de la entidad (matriz num. 1, sustituta num. 2, falla sistemica num. 3 o solo notifica) contra el umbral de 81.000.000 UVT (antes solo se contemplaba la matriz colombiana), vencimiento y sancion del art. 651 ET, tabla por jurisdiccion con errores A y alerta B de cuadre, XML ilustrativo, notificacion en las casillas 37 a 44 del F120 o por correo a la DIAN sin DI (simulado). FARMA DEMOSTRATIVA trae el caso completo de matriz colombiana. Diseno en `MAESTRO-CBC.md`.
+- **Hecho (simulador):** 10 casos nuevos IM01-IM05 y CB01-CB05; auditor de pasos y roles: 164 casos, 0 fallas (1440x900). Driver de capturas: un paso de solo mirar ya no recibe la marca del paso anterior (quita los 51 avisos "acciones vs marcas" del cruce).
+- **Hecho (manual):** historia H15 (14 pasos) y CU-65 a CU-68; recaptura completa.
+- **Siguiente:** ola D (chequeo del XML 1125, concurrencia, zona horaria, delegacion por rol y aprobacion desde el celular).
+
 ## 2026-12-20 (26) - Precios de Transferencia: ola B, reglas de la nota 13 en la maqueta
 
 - **Agentes:** Claude Code (Fable 5.1 / Opus 5.5), sesion de Precios de Transferencia.

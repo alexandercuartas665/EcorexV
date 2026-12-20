@@ -4,7 +4,7 @@
 
 Maqueta: `maqueta/index.html` (abrir en el navegador; pestana **Simulador de casos**). Cada caso restaura el estado base, mueve la interfaz real con un cursor simulado y verifica el resultado esperado. Enlace directo a un caso: `index.html#caso=A01`.
 
-Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **154 de 154 cumplen**.
+Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **174 de 174 cumplen**.
 
 ## Indice
 
@@ -164,6 +164,26 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 | S23 | Reglas de la nota 13 | Marca de agua BORRADOR en lo no aprobado; lo publicado es inmutable (RN-PT-89) | T-DOC | - | CUMPLE |
 | S24 | Reglas de la nota 13 | Cobertura legal: cada numeral del informe tiene nodo o "No aplica" con motivo (RN-PT-90) | T-DOC | - | CUMPLE |
 | S25 | Reglas de la nota 13 | Copiar un encargo copia la configuracion, nunca el contenido (RN-PT-99) | T-SOC | Andres (T-GER) | CUMPLE |
+| IM01 | Informe maestro y pais por pais | Informe maestro: el IM-1 se redacta con el organigrama del grupo y se aprueba | T-DOC | - | CUMPLE |
+| IM02 | Informe maestro y pais por pais | IM-2: sin los 5 principales productos y los que superan el 5 % no se redacta | T-DOC | - | CUMPLE |
+| IM03 | Informe maestro y pais por pais | Informe maestro en ingles: la traduccion oficial vence en 20 dias habiles | T-GER | - | CUMPLE |
+| IM04 | Informe maestro y pais por pais | IM-3, IM-4 e IM-5: cada bloque pide su insumo | T-DOC | - | CUMPLE |
+| IM05 | Informe maestro y pais por pais | Un solo informe maestro del grupo: lo prepara la matriz y se adjunta | T-GER | Diego (T-DOC) | CUMPLE |
+| CB01 | Informe maestro y pais por pais | Sustituta designada: presenta el pais por pais solo si el grupo supera el umbral | T-GER | - | CUMPLE |
+| CB02 | Informe maestro y pais por pais | Tabla por jurisdiccion: sin entidades ni Colombia no hay XML | T-DOC | - | CUMPLE |
+| CB03 | Informe maestro y pais por pais | Matriz colombiana: informe maestro aprobado y pais por pais presentado | T-SOC | - | CUMPLE |
+| CB04 | Informe maestro y pais por pais | Notificacion en las casillas 37 a 44 del F120 con los datos del F6 | T-DOC | - | CUMPLE |
+| CB05 | Informe maestro y pais por pais | Sin declaracion informativa: la notificacion va por correo a la DIAN | T-DOC | - | CUMPLE |
+| OP01 | Entregables y operacion | El XML descargado pasa los 15 chequeos antes de presentarlo | T-DOC | - | CUMPLE |
+| OP02 | Entregables y operacion | XML desactualizado: la matriz cambio despues de descargarlo | T-DOC | - | CUMPLE |
+| OP03 | Entregables y operacion | Un XML armado en otro sistema no pasa el chequeo | T-GER | - | CUMPLE |
+| OP04 | Entregables y operacion | La bitacora guarda la hora y la muestra en hora Colombia o en UTC | T-GER | - | CUMPLE |
+| OP05 | Entregables y operacion | Presentar a las 23:40 del dia del vencimiento: en plazo, aunque en UTC ya es el dia siguiente | T-SOC | Andres (T-GER) | CUMPLE |
+| OP06 | Entregables y operacion | La socia registra su suplencia para las vacaciones | T-SOC | - | CUMPLE |
+| OP07 | Entregables y operacion | El suplente aprueba la emision y la bitacora lo dice | T-SOC | - | CUMPLE |
+| OP08 | Entregables y operacion | Vencida la suplencia, el otro socio ya no aprueba | T-SOC | - | CUMPLE |
+| OP09 | Entregables y operacion | La socia aprueba la emision desde el celular | T-GER | Sofia (T-SOC) | CUMPLE |
+| OP10 | Entregables y operacion | El enlace de aprobacion es personal: otro usuario no lo usa | T-DOC | - | CUMPLE |
 
 ## Alta y configuracion
 
@@ -3035,6 +3055,362 @@ Casilla 86
 8. Ir a Formularios: todos pendientes, sin archivos
 
 **Resultado obtenido:** CUMPLE - ENC-26-014: AG 2026 - 5 tipos sin montos - 4 vinculados - expediente vacio
+
+## Informe maestro y pais por pais
+
+### IM01 - Informe maestro: el IM-1 se redacta con el organigrama del grupo y se aprueba
+
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** EMPRESA DEMO hace informe local y pertenece a un grupo: debe el informe maestro. Diego abre la pestana Maestro y CbC: el IM-1 tiene su insumo (matriz ultima y organigrama, RN-PT-33), lo redacta con IA y lo aprueba.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** IM-1 Aprobado; los demas bloques siguen pendientes.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir EMPRESA DEMO - Maestro y CbC: cinco bloques IM-1 a IM-5 con su insumo
+2. IM-1 tiene el insumo completo: matriz ultima y organigrama del grupo (mirar)
+3. Redactar el IM-1 con IA
+4. Aprobar el IM-1
+
+**Resultado obtenido:** CUMPLE - IM-1 Aprobado - 1 de 5 aprobados
+
+### IM02 - IM-2: sin los 5 principales productos y los que superan el 5 % no se redacta
+
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** Diego intenta redactar la descripcion del negocio sin la lista de productos: el sistema lo detiene. Trae los productos de la MAT (ventas por producto) y el IM-2 se redacta con la lista.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Primer intento bloqueado; con 6 productos que suman 100 % el IM-2 queda en Borrador IA.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir EMPRESA DEMO - Maestro y CbC
+2. Intentar redactar el IM-2: falta la lista de productos
+3. Traer los productos de la MAT: 6 productos que suman 100 %
+4. Redactar el IM-2: ahora si
+
+**Resultado obtenido:** CUMPLE - IM-2 Borrador IA con 6 productos
+
+### IM03 - Informe maestro en ingles: la traduccion oficial vence en 20 dias habiles
+
+- **Lo hace:** Andres Gerente (T-GER)
+- **Contexto:** Andres decide presentar el informe maestro en ingles. Un tiempo despues la DIAN pide la traduccion oficial: el sistema calcula el vencimiento con los dias habiles del parametro.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Requerimiento registrado con vencimiento a 20 dias habiles de la fecha.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir EMPRESA DEMO - Maestro y CbC
+2. Elegir ingles como idioma del informe maestro: aviso de traduccion oficial
+3. Pulsar Registrar requerimiento de traduccion
+4. Escribir la fecha del requerimiento (1 de octubre de 2026) y guardar
+
+**Resultado obtenido:** CUMPLE - Traduccion pedida el 01/10/2026: vence el 30/10/2026
+
+### IM04 - IM-3, IM-4 e IM-5: cada bloque pide su insumo
+
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** Diego registra que el grupo no tiene intangibles importantes (con el motivo), adjunta los EEFF consolidados y anota que no hay APA. El IM-4 no se redacta porque el F4 del cliente no esta aceptado.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** IM-3 e IM-5 en Borrador IA; IM-4 bloqueado por el F4.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir EMPRESA DEMO - Maestro y CbC
+2. Marcar que el grupo no tiene intangibles importantes
+3. Escribir el motivo
+4. Redactar el IM-3
+5. Intentar redactar el IM-4: falta el F4 aceptado y la entidad que financia
+6. Adjuntar los EEFF consolidados del grupo
+7. Escribir que no hay APA ni resoluciones fiscales
+8. Redactar el IM-5
+
+**Resultado obtenido:** CUMPLE - IM-3 Borrador IA - IM-4 Pendiente - IM-5 Borrador IA
+
+### IM05 - Un solo informe maestro del grupo: lo prepara la matriz y se adjunta
+
+- **Lo hace:** Andres Gerente (T-GER) - **Relevo:** Diego (T-DOC)
+- **Contexto:** En INDUSTRIAS MUESTRA el grupo presenta un solo informe maestro. Andres lo marca; Diego adjunta el informe del grupo y los cinco bloques quedan cubiertos.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** IM-1 a IM-5 cubiertos por el informe del grupo, con su registro en el expediente.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir INDUSTRIAS MUESTRA - Maestro y CbC
+2. Marcar: un solo informe maestro del grupo
+3. Ahora entra Diego (documentador / analista)
+4. Abrir INDUSTRIAS MUESTRA - Maestro y CbC
+5. Adjuntar el informe maestro del grupo: los cinco bloques quedan cubiertos
+
+**Resultado obtenido:** CUMPLE - Cubierto por el informe del grupo
+
+### CB01 - Sustituta designada: presenta el pais por pais solo si el grupo supera el umbral
+
+- **Lo hace:** Andres Gerente (T-GER)
+- **Contexto:** La matriz extranjera designa a EMPRESA DEMO como sustituta. Con los ingresos consolidados actuales el grupo no llega a 81.000.000 UVT: notifica. Andres corrige los ingresos con el dato del grupo y la entidad pasa a presentar.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** CbC Presenta por el num. 2, con vencimiento el 10. dia habil de diciembre y la sancion del art. 651 ET.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir EMPRESA DEMO - Maestro y CbC: integrante que notifica
+2. Elegir el rol: designada como sustituta por la matriz extranjera
+3. Corregir los ingresos consolidados del grupo: $ 5 billones
+4. Presenta: vence el 10. dia habil de diciembre y la sancion es la del art. 651 (mirar)
+
+**Resultado obtenido:** CUMPLE - CbC Presenta: Entidad designada como sustituta por la matriz extranjera (num. 2) con ingresos consolidados de 100.403.623 UVT (umbral 81.000.000): presenta el informe
+
+### CB02 - Tabla por jurisdiccion: sin entidades ni Colombia no hay XML
+
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** EMPRESA DEMO presenta el pais por pais. Diego intenta generar el XML con la tabla vacia; agrega Colombia, registra la entidad con su actividad y los ingresos, y el XML sale.
+- **Asi arranca:** EMPRESA DEMO fue designada sustituta y el grupo supera el umbral: presenta el pais por pais.
+- **Esperado:** XML bloqueado mientras haya errores A; generado al completar la jurisdiccion.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir EMPRESA DEMO - Maestro y CbC: la tabla esta vacia
+2. Intentar generar el XML: bloqueado
+3. Pulsar Jurisdiccion
+4. Escribir Colombia y guardar: falta la lista de entidades
+5. Escribir la entidad y su actividad principal
+6. Escribir los ingresos no vinculados: cuadran con los consolidados
+7. Generar el XML (ilustrativo)
+
+**Resultado obtenido:** CUMPLE - XML generado con 1 jurisdiccion, sin errores ni alertas
+
+### CB03 - Matriz colombiana: informe maestro aprobado y pais por pais presentado
+
+- **Lo hace:** Sofia Socia (T-SOC)
+- **Contexto:** Sofia revisa FARMA DEMOSTRATIVA, matriz colombiana de un grupo grande: el informe maestro tiene los cinco bloques aprobados y el pais por pais tiene tres jurisdicciones que cuadran con los consolidados y su XML.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** IM Aprobado; CbC Presenta por el num. 1 con tabla sin errores.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir FARMA DEMOSTRATIVA - Maestro y CbC
+2. Informe maestro: cinco bloques aprobados (mirar)
+3. Pais por pais: tres jurisdicciones, sin errores y con XML (mirar)
+4. Notificacion en las casillas 37 a 44 completa (mirar)
+
+**Resultado obtenido:** CUMPLE - IM Aprobado - CbC Presenta - 3 jurisdicciones
+
+### CB04 - Notificacion en las casillas 37 a 44 del F120 con los datos del F6
+
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** EMPRESA DEMO no presenta el pais por pais pero debe notificar quien lo presenta. Diego trae los datos del F6 y completa el TIN de la entidad que presenta.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Notificacion completa: entidad, pais, TIN y cierre del periodo.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir EMPRESA DEMO - Maestro y CbC: la notificacion esta incompleta
+2. Traer del F6 la entidad que presenta y su pais
+3. Escribir el TIN de la entidad que presenta: notificacion completa
+
+**Resultado obtenido:** CUMPLE - Presenta: Grupo Demo Holdings (Panama, PA-155-778-2019)
+
+### CB05 - Sin declaracion informativa: la notificacion va por correo a la DIAN
+
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** AGRO pertenece a un grupo pero no esta obligada a la declaracion informativa: notifica por correo a preciostransferencia@dian.gov.co. Diego no puede preparar el correo sin los datos; los trae del F6, completa el TIN y el borrador queda listo (simulado, no se envia).
+- **Asi arranca:** AGRO informa que pertenece a un grupo con matriz en Brasil; no esta obligada a la declaracion informativa.
+- **Esperado:** Borrador del correo listo con entidad, pais, TIN y cierre.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir AGRO - Maestro y CbC: notifica por correo, no en el F120
+2. Intentar preparar el correo: faltan datos
+3. Traer del F6 la entidad que presenta y su pais
+4. Escribir el TIN de la entidad que presenta
+5. Preparar el correo a la DIAN: borrador listo (simulado)
+
+**Resultado obtenido:** CUMPLE - Borrador del correo listo; DI no obligada
+
+## Entregables y operacion
+
+### OP01 - El XML descargado pasa los 15 chequeos antes de presentarlo
+
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** Diego descarga el XML 1125 de INDUSTRIAS MUESTRA y lo chequea: estructura, reglas R1125 que se ven en el archivo y cuadre con la matriz vigente.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** 15 chequeos sin errores (los que no aplican dicen por que).
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir INDUSTRIAS MUESTRA - Matriz de operaciones
+2. Ver el XML 1125 de ejemplo
+3. Descargarlo (simulado): aparece "Chequear este XML"
+4. Chequear este XML: 15 de 15 sin errores
+5. Cada chequeo con su detalle: estructura, R1125 y cuadre con la matriz (mirar)
+
+**Resultado obtenido:** CUMPLE - 15 de 15 sin errores
+
+### OP02 - XML desactualizado: la matriz cambio despues de descargarlo
+
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** Diego descarga el XML y luego agrega una operacion a la matriz. Al chequear el archivo descargado, el sistema avisa que ya no corresponde a la matriz vigente; lo regenera desde la matriz.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Primer chequeo: X15 incumple (4 operaciones en la matriz y 3 en el XML). Tras regenerar: 15 de 15 sin errores.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir INDUSTRIAS MUESTRA - Matriz de operaciones
+2. Ver el XML 1125
+3. Descargarlo (simulado)
+4. Cerrar el XML
+5. Pulsar Operacion: fila nueva en la matriz
+6. Escribir el monto: $ 500 millones
+7. Chequear el XML descargado: no coincide con la matriz vigente
+8. Regenerar y descargar desde la matriz: 15 de 15 sin errores
+
+**Resultado obtenido:** CUMPLE - 15 de 15 sin errores - XML con 4 registros
+
+### OP03 - Un XML armado en otro sistema no pasa el chequeo
+
+- **Lo hace:** Andres Gerente (T-GER)
+- **Contexto:** Andres trae el XML que armo el sistema anterior de la firma para INDUSTRIAS MUESTRA y lo chequea antes de presentarlo.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** 3 de 15 incumplen: codificacion UTF-8, un extranjero con su ID tributario en vez de la serie 444444001 (R1125-11) y CantReg que no cuadra (R1125-14).
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir INDUSTRIAS MUESTRA - Matriz de operaciones
+2. Cargar un XML para chequear
+3. Elegir el archivo del sistema anterior
+4. X02: declara UTF-8 y debe ser ISO-8859-1 (mirar)
+5. R1125-11: un extranjero con su ID tributario, no con la serie 444444001 (mirar)
+6. R1125-14: CantReg dice 4 y hay 3 registros (mirar)
+
+**Resultado obtenido:** CUMPLE - 3 de 15 incumplen
+
+### OP04 - La bitacora guarda la hora y la muestra en hora Colombia o en UTC
+
+- **Lo hace:** Andres Gerente (T-GER)
+- **Contexto:** Andres genera el paquete 1125 de INDUSTRIAS MUESTRA a las 08:00 y abre la bitacora: el evento dice la hora Colombia; al cambiar a UTC dice las 13:00.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** 08:00 hora Colombia = 13:00 UTC del mismo dia.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir INDUSTRIAS MUESTRA
+2. Generar el paquete 1125 (simulado)
+3. Ir a la Bitacora: el evento tiene fecha y hora Colombia
+4. Ver las horas en UTC: 13:00
+
+**Resultado obtenido:** CUMPLE - 08:00 hora Colombia - en pantalla: 15/07/2026 - 13:00 UTCAndres Gerente - T-GER
+
+### OP05 - Presentar a las 23:40 del dia del vencimiento: en plazo, aunque en UTC ya es el dia siguiente
+
+- **Lo hace:** Sofia Socia (T-SOC) - **Relevo:** Andres (T-GER)
+- **Contexto:** Sofia aprueba la emision de TECNOLOGIA SIMULADA. El reloj llega al 16/09/2026, dia de su vencimiento, a las 23:40. Andres presenta: el plazo se cuenta con la fecha colombiana.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Presentada en plazo el 16/09/2026 23:40 hora Colombia; la bitacora en UTC dice 17/09/2026 04:40.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir TECNOLOGIA SIMULADA
+2. Aprobar la emision
+3. Abrir el reloj de la maqueta
+4. Escribir 63 dias: llega al 16/09/2026, dia del vencimiento
+5. Escribir la hora: 23:40
+6. Adelantar: 23:40 hora Colombia son las 04:40 UTC del 17/09
+7. Cerrar el reloj
+8. Ahora entra Andres (gerente del encargo)
+9. Abrir TECNOLOGIA SIMULADA
+10. Presentar (simulado): en plazo
+11. Ir a la Bitacora: 16/09/2026 23:40 hora Colombia
+12. Ver en UTC: 17/09/2026 04:40
+
+**Resultado obtenido:** CUMPLE - 2026-09-16 23:40 hora Colombia = 2026-09-17 04:40 UTC - en plazo
+
+### OP06 - La socia registra su suplencia para las vacaciones
+
+- **Lo hace:** Sofia Socia (T-SOC)
+- **Contexto:** Sofia sale de vacaciones del 15 al 31 de julio. En Equipo y suplencias delega su aprobacion de la emision (C-EMI) en Ricardo, el otro socio.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Suplencia Vigente de Sofia a Ricardo del 15/07/2026 al 31/07/2026; la tabla del equipo muestra a Ricardo como suplente.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Ir a Equipo y suplencias
+2. Nueva suplencia
+3. Suplente Ricardo Socio, del 15/07 al 31/07, motivo Vacaciones (mirar)
+4. Guardar la suplencia: Vigente
+5. En el equipo, Ricardo figura como suplente vigente de Sofia (mirar)
+
+**Resultado obtenido:** CUMPLE - Suplencia de Sofia Socia a Ricardo Socio hasta 2026-07-31
+
+### OP07 - El suplente aprueba la emision y la bitacora lo dice
+
+- **Lo hace:** Ricardo Socio (T-SOC)
+- **Contexto:** Con Sofia de vacaciones, Ricardo aprueba la emision de TECNOLOGIA SIMULADA en su suplencia.
+- **Asi arranca:** Sofia delego su aprobacion en Ricardo del 15/07/2026 al 31/07/2026 por vacaciones.
+- **Esperado:** C-EMI aprobada; la bitacora dice "aprobada por Ricardo Socio en suplencia de Sofia Socia" con las fechas.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir TECNOLOGIA SIMULADA
+2. Aprobar la emision en suplencia
+3. Ir a la Bitacora: "en suplencia de Sofia Socia"
+
+**Resultado obtenido:** CUMPLE - Emision aprobada por Ricardo Socio en suplencia de Sofia Socia (del 15/07/2026 al 31/07/2026) (C-EMI)
+
+### OP08 - Vencida la suplencia, el otro socio ya no aprueba
+
+- **Lo hace:** Ricardo Socio (T-SOC)
+- **Contexto:** La suplencia de Ricardo iba hasta el 17/07. El reloj pasa al 20/07: Ricardo intenta aprobar la emision de TECNOLOGIA SIMULADA y el sistema lo detiene.
+- **Asi arranca:** Sofia delego su aprobacion en Ricardo solo hasta el 17/07/2026.
+- **Esperado:** Aprobacion bloqueada con el motivo (la suplencia vencio el 17/07/2026); en Equipo y suplencias figura Vencida.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir el reloj de la maqueta
+2. Escribir 5 dias: llega al 20/07/2026
+3. Adelantar y correr el worker
+4. Cerrar el reloj
+5. Abrir TECNOLOGIA SIMULADA
+6. Intentar aprobar: la suplencia vencio
+7. Ir a Equipo y suplencias: la suplencia figura Vencida
+
+**Resultado obtenido:** CUMPLE - aprobada: no - suplencia Vencida
+
+### OP09 - La socia aprueba la emision desde el celular
+
+- **Lo hace:** Andres Gerente (T-GER) - **Relevo:** Sofia (T-SOC)
+- **Contexto:** Andres pide la aprobacion de TECNOLOGIA SIMULADA al celular de Sofia. Ella abre el enlace en el telefono, revisa compuertas y hallazgos, aprueba y confirma con la huella.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** C-EMI aprobada desde el celular; el enlace ya no sirve; la ficha queda lista para publicar.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir TECNOLOGIA SIMULADA
+2. Pedir aprobacion al celular de la socia
+3. Ahora entra Sofia (socia)
+4. Inicio de la simulacion: Pegar un enlace
+5. Pegar el enlace recibido en el celular
+6. Abrir: pagina para el telefono con compuertas y hallazgos
+7. Aprobar la emision
+8. Confirmar con la huella (simulado)
+9. Cerrar la pagina del celular: la ficha ya permite publicar
+
+**Resultado obtenido:** CUMPLE - Emision aprobada por Sofia Socia desde el celular (C-EMI)
+
+### OP10 - El enlace de aprobacion es personal: otro usuario no lo usa
+
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** El enlace de aprobacion del celular de Sofia llega a manos de Diego, que lo pega en su navegador.
+- **Asi arranca:** Andres pidio la aprobacion de TECNOLOGIA SIMULADA al celular de Sofia.
+- **Esperado:** Acceso denegado; el intento queda en la bitacora del encargo y el enlace sigue sirviendo a Sofia.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Inicio de la simulacion: Pegar un enlace
+2. Pegar el enlace de aprobacion de Sofia
+3. Abrir: el enlace es personal de Sofia Socia
+4. Cerrar
+5. Abrir la Bitacora de TECNOLOGIA SIMULADA: el intento quedo registrado
+
+**Resultado obtenido:** CUMPLE - Acceso denegado al enlace de aprobacion del celular para Diego Documentador (es personal de Sofia Socia)
 
 ## Actores
 

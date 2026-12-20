@@ -4,7 +4,7 @@
 > completo en la maqueta; **AMPLIADA** = se agrego un control a la maqueta para cubrirlo; **SOLO TEXTO** = se describe
 > pero no se simula. Corrida del 12 dic 2026 sobre `maqueta/` (datos ficticios).
 
-**Totales: 33 MAQUETA / 31 AMPLIADA / 0 SOLO TEXTO** (de 64 casos). Simulador automatico de la maqueta: 154 de 154 cumplen. Ningun caso queda SOLO TEXTO.
+**Totales: 33 MAQUETA / 39 AMPLIADA / 0 SOLO TEXTO** (de 72 casos). Simulador automatico de la maqueta: 174 de 174 cumplen. Ningun caso queda SOLO TEXTO.
 
 | CU | Caso | Estado | Capturas | Nota |
 |---|---|---|---|---|
@@ -72,10 +72,18 @@
 | CU-62 | Analisis: commodities, pagos a JNC y EEFF segmentados | AMPLIADA | h14-16, h14-17, h14-18 | Nota 13: RN-PT-52 (conducta frente a contrato), RN-PT-60 (la IA sugiere, la persona decide), RN-PT-62 a 64, RN-PT-66 (plurianuales con justificacion), RN-PT-69 a 71 y RN-PT-74. |
 | CU-63 | Documento: marca de agua y cobertura legal de los 30 numerales | AMPLIADA | h14-19, h14-20 | Nota 13: RN-PT-89, RN-PT-90 y RN-PT-94 (mejora continua). |
 | CU-64 | Copiar la configuracion de un encargo a otro ano | AMPLIADA | h14-21, h14-22 | Nota 13: RN-PT-99. |
+| CU-65 | Informe maestro: cinco bloques, cada uno con su insumo | AMPLIADA | h15-01, h15-02, h15-03, h15-04, h15-05 | Nota 04, seccion 3. IM-3 pide los intangibles con su propietario (o que no hay, con motivo); IM-4, el F4 aceptado y la entidad que financia; IM-5, los EEFF consolidados y la lista de APA. |
+| CU-66 | Informe maestro en ingles o del grupo | AMPLIADA | h15-06, h15-07 | DUR 1.2.2.2.1.1. Con Un solo informe maestro del grupo marcado, el documentador adjunta el informe de la matriz y los cinco bloques quedan cubiertos. |
+| CU-67 | Pais por pais: rol de la entidad, umbral y tabla por jurisdiccion | AMPLIADA | h15-08, h15-09, h15-10, h15-11, h15-12 | 260-5 num. 2 y DUR 1.2.2.2.3.x; contenido de OCDE Accion 13. La alerta B avisa si los ingresos de la tabla no cuadran con los consolidados. |
+| CU-68 | Notificacion del pais por pais | AMPLIADA | h15-13, h15-14 | Res. 227 art. 1.6.4.5 y 1.6.4.6; sin DI, Res. 5744/2024. El contenido exacto de cada casilla esta por verificar contra el F120 vigente. El correo es simulado: la maqueta no envia correos. |
+| CU-69 | Chequear el XML 1125 antes de presentarlo | AMPLIADA | h16-01, h16-02, h16-03, h16-04, h16-05, h16-06 | Si la matriz cambia despues de descargar el XML, el chequeo X15 lo detecta y aparece "Regenerar y descargar desde la matriz" (caso OP02). La estructura exacta del XML queda por verificar contra el Anexo T6.3. |
+| CU-70 | Hora Colombia y UTC en la bitacora y en la presentacion | AMPLIADA | h16-07, h16-08 | Presentar a las 23:40 del dia del vencimiento es en plazo aunque en UTC ya sea el dia siguiente (caso OP05). El reloj de la maqueta tiene tambien la hora del dia. |
+| CU-71 | Suplencia de la socia para aprobar la emision | AMPLIADA | h16-09, h16-10 | Solo un socio delega y solo en otro socio [PROPUESTA]; maximo 60 dias; quien delego la revoca. La aprobacion queda reservada al socio del encargo o a su suplente vigente, y nunca al documentador (RN-PT-93). Vencida la suplencia, el otro socio queda bloqueado (caso OP08). |
+| CU-72 | Aprobar la emision desde el celular | AMPLIADA | h16-11, h16-12, h16-13, h16-14, h16-15, h16-16, h16-17 | El enlace es personal: otro usuario recibe acceso denegado y el intento queda en la bitacora (caso OP10). "Devolver con comentario" anula el enlace. |
 
 ## Cobertura del simulador por caso de uso
 
-Temporada completa: 124 pasos. Historias: 14 con 189 pasos. Casos automaticos: 154 de 154 cumplen (2225 pasos con veredicto).
+Temporada completa: 124 pasos. Historias: 16 con 220 pasos. Casos automaticos: 174 de 174 cumplen (2478 pasos con veredicto).
 
 | CU | Pasos del manual en el simulador | Temporada (pasos) | Historias | Casos automaticos |
 |---|---|---|---|---|
@@ -143,6 +151,14 @@ Temporada completa: 124 pasos. Historias: 14 con 189 pasos. Casos automaticos: 1
 | CU-62 | 3 de 3 | 2 | H14 | - |
 | CU-63 | 2 de 2 | - | H14 | S23 CUMPLE, S24 CUMPLE |
 | CU-64 | 2 de 2 | - | H14 | S25 CUMPLE |
+| CU-65 | 5 de 5 | - | H15 | IM01 CUMPLE, IM02 CUMPLE, IM04 CUMPLE |
+| CU-66 | 2 de 2 | - | H15 | IM03 CUMPLE, IM05 CUMPLE |
+| CU-67 | 5 de 5 | - | H15 | CB01 CUMPLE, CB02 CUMPLE, CB03 CUMPLE |
+| CU-68 | 2 de 2 | - | H15 | CB03 CUMPLE, CB04 CUMPLE, CB05 CUMPLE |
+| CU-69 | 6 de 6 | - | H16 | OP01 CUMPLE, OP02 CUMPLE, OP03 CUMPLE |
+| CU-70 | 2 de 2 | - | H16 | OP04 CUMPLE, OP05 CUMPLE |
+| CU-71 | 2 de 2 | - | H16 | OP06 CUMPLE, OP07 CUMPLE, OP08 CUMPLE |
+| CU-72 | 7 de 7 | - | H16 | OP09 CUMPLE, OP10 CUMPLE |
 
 ## Casos automaticos: esperado contra obtenido
 
@@ -303,6 +319,26 @@ Casilla 86 | 2 | CUMPLE |
 | S23 | Reglas de la nota 13 | Vista previa con marca de agua en el encargo en construccion y sin marca en el publicado. | INDUSTRIAS MUESTRA: En construccion con marca - FARMA: Publicado sin marca | 5 | CUMPLE |
 | S24 | Reglas de la nota 13 | Verificacion detenida por RN-PT-90; con el No aplica, ningun numeral queda sin cubrir. | 29 cubiertos - 1 no aplica - 0 sin cubrir | 5 | CUMPLE |
 | S25 | Reglas de la nota 13 | Encargo nuevo del AG 2026 en Borrador con montos en cero, formularios pendientes y expediente vacio. | ENC-26-014: AG 2026 - 5 tipos sin montos - 4 vinculados - expediente vacio | 8 | CUMPLE |
+| IM01 | Informe maestro y pais por pais | IM-1 Aprobado; los demas bloques siguen pendientes. | IM-1 Aprobado - 1 de 5 aprobados | 4 | CUMPLE |
+| IM02 | Informe maestro y pais por pais | Primer intento bloqueado; con 6 productos que suman 100 % el IM-2 queda en Borrador IA. | IM-2 Borrador IA con 6 productos | 4 | CUMPLE |
+| IM03 | Informe maestro y pais por pais | Requerimiento registrado con vencimiento a 20 dias habiles de la fecha. | Traduccion pedida el 01/10/2026: vence el 30/10/2026 | 4 | CUMPLE |
+| IM04 | Informe maestro y pais por pais | IM-3 e IM-5 en Borrador IA; IM-4 bloqueado por el F4. | IM-3 Borrador IA - IM-4 Pendiente - IM-5 Borrador IA | 8 | CUMPLE |
+| IM05 | Informe maestro y pais por pais | IM-1 a IM-5 cubiertos por el informe del grupo, con su registro en el expediente. | Cubierto por el informe del grupo | 5 | CUMPLE |
+| CB01 | Informe maestro y pais por pais | CbC Presenta por el num. 2, con vencimiento el 10.o dia habil de diciembre y la sancion del art. 651 ET. | CbC Presenta: Entidad designada como sustituta por la matriz extranjera (num. 2) con ingresos consolidados de 100.403.623 UVT (umbral 81.000.000): presenta el informe | 4 | CUMPLE |
+| CB02 | Informe maestro y pais por pais | XML bloqueado mientras haya errores A; generado al completar la jurisdiccion. | XML generado con 1 jurisdiccion, sin errores ni alertas | 7 | CUMPLE |
+| CB03 | Informe maestro y pais por pais | IM Aprobado; CbC Presenta por el num. 1 con tabla sin errores. | IM Aprobado - CbC Presenta - 3 jurisdicciones | 4 | CUMPLE |
+| CB04 | Informe maestro y pais por pais | Notificacion completa: entidad, pais, TIN y cierre del periodo. | Presenta: Grupo Demo Holdings (Panama, PA-155-778-2019) | 3 | CUMPLE |
+| CB05 | Informe maestro y pais por pais | Borrador del correo listo con entidad, pais, TIN y cierre. | Borrador del correo listo; DI no obligada | 5 | CUMPLE |
+| OP01 | Entregables y operacion | 15 chequeos sin errores (los que no aplican dicen por que). | 15 de 15 sin errores | 5 | CUMPLE |
+| OP02 | Entregables y operacion | Primer chequeo: X15 incumple (4 operaciones en la matriz y 3 en el XML). Tras regenerar: 15 de 15 sin errores. | 15 de 15 sin errores - XML con 4 registros | 8 | CUMPLE |
+| OP03 | Entregables y operacion | 3 de 15 incumplen: codificacion UTF-8, un extranjero con su ID tributario en vez de la serie 444444001 (R1125-11) y CantReg que no cuadra (R1125-14). | 3 de 15 incumplen | 6 | CUMPLE |
+| OP04 | Entregables y operacion | 08:00 hora Colombia = 13:00 UTC del mismo dia. | 08:00 hora Colombia - en pantalla: 15/07/2026 - 13:00 UTCAndres Gerente - T-GER | 4 | CUMPLE |
+| OP05 | Entregables y operacion | Presentada en plazo el 16/09/2026 23:40 hora Colombia; la bitacora en UTC dice 17/09/2026 04:40. | 2026-09-16 23:40 hora Colombia = 2026-09-17 04:40 UTC - en plazo | 12 | CUMPLE |
+| OP06 | Entregables y operacion | Suplencia Vigente de Sofia a Ricardo del 15/07/2026 al 31/07/2026; la tabla del equipo muestra a Ricardo como suplente. | Suplencia de Sofia Socia a Ricardo Socio hasta 2026-07-31 | 5 | CUMPLE |
+| OP07 | Entregables y operacion | C-EMI aprobada; la bitacora dice "aprobada por Ricardo Socio en suplencia de Sofia Socia" con las fechas. | Emision aprobada por Ricardo Socio en suplencia de Sofia Socia (del 15/07/2026 al 31/07/2026) (C-EMI) | 3 | CUMPLE |
+| OP08 | Entregables y operacion | Aprobacion bloqueada con el motivo (la suplencia vencio el 17/07/2026); en Equipo y suplencias figura Vencida. | aprobada: no - suplencia Vencida | 7 | CUMPLE |
+| OP09 | Entregables y operacion | C-EMI aprobada desde el celular; el enlace ya no sirve; la ficha queda lista para publicar. | Emision aprobada por Sofia Socia desde el celular (C-EMI) | 9 | CUMPLE |
+| OP10 | Entregables y operacion | Acceso denegado; el intento queda en la bitacora del encargo y el enlace sigue sirviendo a Sofia. | Acceso denegado al enlace de aprobacion del celular para Diego Documentador (es personal de Sofia Socia) | 5 | CUMPLE |
 
 ## Ampliaciones hechas a la maqueta
 
@@ -337,6 +373,14 @@ Casilla 86 | 2 | CUMPLE |
 - CU-62: Nota 13: RN-PT-52 (conducta frente a contrato), RN-PT-60 (la IA sugiere, la persona decide), RN-PT-62 a 64, RN-PT-66 (plurianuales con justificacion), RN-PT-69 a 71 y RN-PT-74.
 - CU-63: Nota 13: RN-PT-89, RN-PT-90 y RN-PT-94 (mejora continua).
 - CU-64: Nota 13: RN-PT-99.
+- CU-65: Nota 04, seccion 3. IM-3 pide los intangibles con su propietario (o que no hay, con motivo); IM-4, el F4 aceptado y la entidad que financia; IM-5, los EEFF consolidados y la lista de APA.
+- CU-66: DUR 1.2.2.2.1.1. Con Un solo informe maestro del grupo marcado, el documentador adjunta el informe de la matriz y los cinco bloques quedan cubiertos.
+- CU-67: 260-5 num. 2 y DUR 1.2.2.2.3.x; contenido de OCDE Accion 13. La alerta B avisa si los ingresos de la tabla no cuadran con los consolidados.
+- CU-68: Res. 227 art. 1.6.4.5 y 1.6.4.6; sin DI, Res. 5744/2024. El contenido exacto de cada casilla esta por verificar contra el F120 vigente. El correo es simulado: la maqueta no envia correos.
+- CU-69: Si la matriz cambia despues de descargar el XML, el chequeo X15 lo detecta y aparece "Regenerar y descargar desde la matriz" (caso OP02). La estructura exacta del XML queda por verificar contra el Anexo T6.3.
+- CU-70: Presentar a las 23:40 del dia del vencimiento es en plazo aunque en UTC ya sea el dia siguiente (caso OP05). El reloj de la maqueta tiene tambien la hora del dia.
+- CU-71: Solo un socio delega y solo en otro socio [PROPUESTA]; maximo 60 dias; quien delego la revoca. La aprobacion queda reservada al socio del encargo o a su suplente vigente, y nunca al documentador (RN-PT-93). Vencida la suplencia, el otro socio queda bloqueado (caso OP08).
+- CU-72: El enlace es personal: otro usuario recibe acceso denegado y el intento queda en la bitacora (caso OP10). "Devolver con comentario" anula el enlace.
 
 ## Decisiones y pendientes (E#)
 

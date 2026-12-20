@@ -1,5 +1,6 @@
 @using System.Globalization
 @using Ecorex.Application.Requerimientos
+@using Ecorex.Domain.Enums
 @inject IRequerimientoService Svc
 
 @* Dinero comprometido con proveedores (pestana Planificacion): cuanto hay que pagar por SEMANA, partido por
@@ -10,11 +11,22 @@
     <div class="cpc-head">
         <div>
             <strong>Dinero a pagar a proveedores</strong>
-            <span class="cpc-sub">por semana de pago (fecha de compra + credito), todas las compras en curso</span>
+            <span class="cpc-sub">por @(_mensual ? "mes" : "semana") de pago (fecha de compra + credito), @AlcanceTexto</span>
         </div>
-        <div class="cpc-seg" role="group" aria-label="Vista">
-            <button type="button" class="cpc-segbtn @(_tabla ? "" : "on")" @onclick="() => _tabla = false">Grafica</button>
-            <button type="button" class="cpc-segbtn @(_tabla ? "on" : "")" @onclick="() => _tabla = true">Tabla</button>
+        <div class="cpc-ctrls">
+            <div class="cpc-seg" role="group" aria-label="Que compras incluir">
+                <button type="button" class="cpc-segbtn @(_alcance == Alcance.Planificadas ? "on" : "")" title="Compras guardadas en planificacion que aun no van a orden de compra" @onclick="() => _alcance = Alcance.Planificadas">Planificadas</button>
+                <button type="button" class="cpc-segbtn @(_alcance == Alcance.EnOrden ? "on" : "")" title="Compras ya enviadas a orden de compra (en tramite o emitida)" @onclick="() => _alcance = Alcance.EnOrden">En orden de compra</button>
+                <button type="button" class="cpc-segbtn @(_alcance == Alcance.Ambas ? "on" : "")" @onclick="() => _alcance = Alcance.Ambas">Ambas</button>
+            </div>
+            <div class="cpc-seg" role="group" aria-label="Periodo">
+                <button type="button" class="cpc-segbtn @(_mensual ? "" : "on")" @onclick="() => _mensual = false">Semanal</button>
+                <button type="button" class="cpc-segbtn @(_mensual ? "on" : "")" @onclick="() => _mensual = true">Mensual</button>
+            </div>
+            <div class="cpc-seg" role="group" aria-label="Vista">
+                <button type="button" class="cpc-segbtn @(_tabla ? "" : "on")" @onclick="() => _tabla = false">Grafica</button>
+                <button type="button" class="cpc-segbtn @(_tabla ? "on" : "")" @onclick="() => _tabla = true">Tabla</button>
+            </div>
         </div>
     </div>
 
@@ -31,7 +43,12 @@
         var lineas = Lineas();
         if (lineas.Count == 0)
         {
-            <div class="cpc-empty">Aun no hay compras con proveedor, fecha y precio: cuando las planifiques veras aqui cuanto vas a pagar y cuando.</div>
+            <div class="cpc-empty">@(_alcance switch
+            {
+                Alcance.Planificadas => "No hay compras planificadas con proveedor, fecha y precio que aun no esten en orden de compra.",
+                Alcance.EnOrden => "No hay compras en orden de compra pendientes de pago.",
+                _ => "Aun no hay compras con proveedor, fecha y precio: cuando las planifiques veras aqui cuanto vas a pagar y cuando."
+            })</div>
         }
         else
         {
@@ -65,11 +82,11 @@
                                     var w = max > 0 ? (double)(s.Valor / max) * 100d : 0d;
                                     <div class="cpc-bar @(s.Actual ? "actual" : "")"
                                          style="width:@w.ToString("0.###", CultureInfo.InvariantCulture)%;--c:@ColorDe(s.ProveedorKey);"
-                                         title="@($"{s.Nombre} - {b.Label}: {Fmt(s.Valor)}{(s.Actual ? " (este producto)" : "")}")"></div>
+                                         title="@($"{s.Nombre} - {b.Label}: {Fmt(s.Valor)}{(s.Actual ? " (este producto)" : "")}{Desglose(s)}")"></div>
                                 }
                             </div>
                             <div class="cpc-val">@Fmt(b.Total)</div>
-                            <div class="cpc-acum" title="Acumulado hasta esta semana">@Fmt(acumRow)</div>
+                            <div class="cpc-acum" title="@(_mensual ? "Acumulado hasta este mes" : "Acumulado hasta esta semana")">@Fmt(acumRow)</div>
                         </div>
                     }
                 </div>
@@ -86,7 +103,7 @@
             {
                 <div class="cpc-tbl-wrap">
                     <table class="cpc-tbl">
-                        <thead><tr><th>Semana de pago</th><th>Proveedor</th><th class="r">A pagar</th><th class="r">De este producto</th></tr></thead>
+                        <thead><tr><th>@(_mensual ? "Mes de pago" : "Semana de pago")</th><th>Proveedor</th><th class="r">Planificado</th><th class="r">En orden de compra</th><th class="r">A pagar</th><th class="r">De este producto</th></tr></thead>
                         <tbody>
                             @foreach (var b in buckets)
                             {
@@ -95,13 +112,15 @@
                                     <tr>
                                         <td>@b.Label</td>
                                         <td>@g.First().Nombre</td>
+                                        <td class="r">@FmtOGuion(g.Sum(s => s.Planificado))</td>
+                                        <td class="r">@FmtOGuion(g.Sum(s => s.Valor - s.Planificado))</td>
                                         <td class="r">@Fmt(g.Sum(s => s.Valor))</td>
                                         <td class="r">@(g.Any(s => s.Actual) ? Fmt(g.Where(s => s.Actual).Sum(s => s.Valor)) : "-")</td>
                                     </tr>
                                 }
                             }
                         </tbody>
-                        <tfoot><tr><td colspan="2">Total</td><td class="r">@Fmt(totalGeneral)</td><td class="r">@Fmt(totalActual)</td></tr></tfoot>
+                        <tfoot><tr><td colspan="2">Total</td><td class="r">@Fmt(lineas.Where(l => !EsEnOrden(l)).Sum(l => l.Total))</td><td class="r">@Fmt(lineas.Where(EsEnOrden).Sum(l => l.Total))</td><td class="r">@Fmt(totalGeneral)</td><td class="r">@Fmt(totalActual)</td></tr></tfoot>
                     </table>
                 </div>
             }
@@ -125,9 +144,26 @@
     private static readonly string[] Paleta = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2"];
     private const string ColorOtros = "#9ca3af";
 
+    private const int MesesVisibles = 12;
+
+    private enum Alcance { Planificadas, EnOrden, Ambas }
+
     private IReadOnlyList<CompromisoPagoDto>? _guardadas;
     private string? _error;
     private bool _tabla;
+    private bool _mensual;
+    private Alcance _alcance = Alcance.Ambas;
+
+    private string AlcanceTexto => _alcance switch
+    {
+        Alcance.Planificadas => "solo compras planificadas (sin orden de compra)",
+        Alcance.EnOrden => "solo compras en orden de compra",
+        _ => "planificadas y en orden de compra"
+    };
+
+    /// <summary>La linea ya va en orden de compra: enviada (en tramite) o con la OC emitida.</summary>
+    private static bool EsEnOrden(CompromisoPagoDto c)
+        => c.Estado is RequerimientoEstado.EnOrdenCompra or RequerimientoEstado.Ejecutado;
     // Color por proveedor: se asigna al cargar (mayor monto primero) y solo crece, para que editar no repinte.
     private readonly Dictionary<Guid, string> _colores = new();
 
@@ -161,23 +197,55 @@
     {
         foreach (var a in Actuales) { AsignarColor(a.ProveedorId); }
         var res = (_guardadas ?? Array.Empty<CompromisoPagoDto>()).Where(c => !EsActual(c)).ToList();
-        res.AddRange(Actuales);
-        return res;
+        // Las lineas en pantalla pueden traer divisiones ya cerradas (recibidas): esas ya no comprometen caja.
+        res.AddRange(Actuales.Where(a => a.Estado != RequerimientoEstado.Cerrado));
+        return _alcance switch
+        {
+            Alcance.Planificadas => res.Where(c => !EsEnOrden(c)).ToList(),
+            Alcance.EnOrden => res.Where(EsEnOrden).ToList(),
+            _ => res
+        };
     }
 
-    private sealed record Seg(string ProveedorKey, string Nombre, bool Actual, decimal Valor);
+    /// <summary>Segmento de una barra (proveedor + si es del producto abierto). Planificado = la parte que aun no va en OC.</summary>
+    private sealed record Seg(string ProveedorKey, string Nombre, bool Actual, decimal Valor, decimal Planificado);
     private sealed record Bucket(string Kind, string Label, string Tip, decimal Total, List<Seg> Segs);
 
     private static DateTime Lunes(DateTime d) => d.Date.AddDays(-(((int)d.DayOfWeek + 6) % 7));
 
-    // Atrasado (fecha de pago antes de hoy) + semanas desde esta hasta la ultima con datos (max 12) + "Despues".
+    private static readonly CultureInfo EsCo = new("es-CO");
+
+    // Atrasado (fecha de pago antes de hoy) + periodos (semanas o meses) desde el actual hasta el ultimo con
+    // datos (max 12) + "Despues". El periodo actual solo cuenta desde hoy: lo anterior ya esta en Atrasado.
     private List<Bucket> Buckets(List<CompromisoPagoDto> lineas)
     {
         var hoy = DateTime.Today;
-        var sem0 = Lunes(hoy);
-        var ultima = Lunes(lineas.Max(l => l.FechaPago.Date));
-        var nSem = Math.Clamp((int)((ultima - sem0).TotalDays / 7) + 1, 1, SemanasVisibles);
-        var finVisible = sem0.AddDays(7 * nSem);
+        var ultimaFecha = lineas.Max(l => l.FechaPago.Date);
+        var periodos = new List<(DateTime Ini, DateTime Fin, string Label, string Tip)>();
+        if (_mensual)
+        {
+            var mes0 = new DateTime(hoy.Year, hoy.Month, 1);
+            var nMes = Math.Clamp((ultimaFecha.Year - mes0.Year) * 12 + ultimaFecha.Month - mes0.Month + 1, 1, MesesVisibles);
+            for (var i = 0; i < nMes; i++)
+            {
+                var ini = mes0.AddMonths(i);
+                var nombre = ini.ToString("MMMM yyyy", EsCo);
+                var label = i == 0 ? "Este mes" : char.ToUpper(nombre[0], EsCo) + nombre[1..];
+                periodos.Add((ini, ini.AddMonths(1), label, $"Del {ini:dd/MM/yy} al {ini.AddMonths(1).AddDays(-1):dd/MM/yy}"));
+            }
+        }
+        else
+        {
+            var sem0 = Lunes(hoy);
+            var nSem = Math.Clamp((int)((Lunes(ultimaFecha) - sem0).TotalDays / 7) + 1, 1, SemanasVisibles);
+            for (var i = 0; i < nSem; i++)
+            {
+                var ini = sem0.AddDays(7 * i);
+                var label = i == 0 ? "Esta semana" : "Sem " + ini.ToString("dd MMM", EsCo).Replace(".", "");
+                periodos.Add((ini, ini.AddDays(7), label, $"Del {ini:dd/MM/yy} al {ini.AddDays(6):dd/MM/yy}"));
+            }
+        }
+        var finVisible = periodos[^1].Fin;
         var res = new List<Bucket>();
 
         var atrasadas = lineas.Where(l => l.FechaPago.Date < hoy).ToList();
@@ -185,12 +253,10 @@
         {
             res.Add(Armar("atrasado", "Atrasado", "Pagos con fecha anterior a hoy en compras que siguen sin cerrar", atrasadas));
         }
-        for (var i = 0; i < nSem; i++)
+        foreach (var p in periodos)
         {
-            var ini = sem0.AddDays(7 * i);
-            var de = lineas.Where(l => l.FechaPago.Date >= hoy && l.FechaPago.Date >= ini && l.FechaPago.Date < ini.AddDays(7)).ToList();
-            var label = i == 0 ? "Esta semana" : "Sem " + ini.ToString("dd MMM", new CultureInfo("es-CO")).Replace(".", "");
-            res.Add(Armar("semana", label, $"Del {ini:dd/MM/yy} al {ini.AddDays(6):dd/MM/yy}", de));
+            var de = lineas.Where(l => l.FechaPago.Date >= hoy && l.FechaPago.Date >= p.Ini && l.FechaPago.Date < p.Fin).ToList();
+            res.Add(Armar("periodo", p.Label, p.Tip, de));
         }
         var despues = lineas.Where(l => l.FechaPago.Date >= finVisible).ToList();
         if (despues.Count > 0)
@@ -205,7 +271,8 @@
         // Orden fijo de segmentos = orden de color (no por monto de la semana): el mismo proveedor cae en el mismo lugar.
         var orden = _colores.Keys.Select((k, i) => (k, i)).ToDictionary(x => x.k, x => x.i);
         var segs = de.GroupBy(c => (Key: KeyDe(c.ProveedorId), Actual: EsActual(c)))
-            .Select(g => new Seg(g.Key.Key, g.Key.Key == OtrosKey ? "Otros proveedores" : g.First().ProveedorNombre, g.Key.Actual, g.Sum(c => c.Total)))
+            .Select(g => new Seg(g.Key.Key, g.Key.Key == OtrosKey ? "Otros proveedores" : g.First().ProveedorNombre, g.Key.Actual,
+                g.Sum(c => c.Total), g.Where(c => !EsEnOrden(c)).Sum(c => c.Total)))
             .OrderBy(s => Guid.TryParse(s.ProveedorKey, out var id) && orden.TryGetValue(id, out var ix) ? ix : int.MaxValue)
             .ThenBy(s => s.Actual)
             .ToList();
@@ -223,4 +290,11 @@
     }
 
     private static string Fmt(decimal d) => d.ToString("#,##0", CultureInfo.InvariantCulture);
+    private static string FmtOGuion(decimal d) => d == 0m ? "-" : Fmt(d);
+
+    // En "Ambas" el tooltip dice cuanto del segmento es planificado y cuanto ya va en orden de compra.
+    private string Desglose(Seg s)
+        => _alcance == Alcance.Ambas && s.Planificado != s.Valor && s.Planificado != 0m
+            ? $" | planificado {Fmt(s.Planificado)}, en OC {Fmt(s.Valor - s.Planificado)}"
+            : _alcance == Alcance.Ambas && s.Planificado == 0m ? " | en orden de compra" : "";
 }

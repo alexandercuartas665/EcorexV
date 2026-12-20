@@ -6,6 +6,7 @@
 .cpc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
 .cpc-head strong { font-size: 12.5px; }
 .cpc-sub { font-size: 11.5px; color: var(--ink-3, #6b7280); margin-left: 6px; }
+.cpc-ctrls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .cpc-seg { display: inline-flex; border: 1px solid var(--line-2, #e5e7eb); border-radius: 8px; overflow: hidden; background: var(--surface, #fff); }
 .cpc-segbtn {
     appearance: none; border: 0; background: transparent; cursor: pointer;
@@ -23,7 +24,7 @@
 .cpc-kpis strong { font-size: 15px; font-variant-numeric: tabular-nums; color: var(--ink-1, #111827); }
 
 .cpc-rows { display: flex; flex-direction: column; gap: 5px; }
-.cpc-row { display: grid; grid-template-columns: 92px 1fr 96px 96px; align-items: center; gap: 8px; }
+.cpc-row { display: grid; grid-template-columns: 108px 1fr 96px 96px; align-items: center; gap: 8px; }
 .cpc-lbl { font-size: 11.5px; color: var(--ink-2, #4b5563); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cpc-row.late .cpc-lbl { color: #b91c1c; font-weight: 600; }
 /* Segmentos con 2px de separacion; extremo de dato redondeado (4px), anclado a la base. */

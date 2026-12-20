@@ -243,6 +243,28 @@ nombres del menu. Resultado: 154 pasos, 102 terminos, 0 falsedades; 6 avisos de 
 (ruta "Mis procesos > X" escrita con ">" y en pantalla con "/"; "Le falta(n) N"; plural de
 Desactualizado). El paso 2 de CU-07 no tiene captura propia: remite al caso automatico B01.
 
+## Actualizacion 2026-12-20 (11): ola B, las reglas de la nota 13 se cumplen en pantalla
+
+Brecha que el usuario pidio cerrar: la nota 13 del requerimiento tiene reglas que la maqueta no
+citaba ni hacia cumplir. Se implementaron 31 en un modulo aparte (`maqueta/js/reglas.js`) que
+extiende parametros, ficha, matriz, analisis, documento, portal y calendario.
+
+- Cada regla vive donde el usuario la encuentra y cita su codigo RN-PT-nn en la pantalla, el
+  aviso o la bitacora. Tabla regla -> pantalla -> caso en `REGLAS-NOTA13.md`.
+- Casos: 25 nuevos S01-S25. Total 154. Auditor de pasos y de roles: 0 fallas a 1440x900.
+- Hallazgos al probar: (1) marcar un alcance contratado de mas no quedaba, porque el recalculo
+  solo conserva lo manual si ya estaba en el alcance; corregido. (2) La R1125-15 bloqueaba el
+  paquete de SERVICIOS PRUEBA y rompia el caso E06 (cambio de rango); queda como Revisar, no
+  bloquea, y la resuelve la verificacion cruzada (RN-PT-81). (3) La copia a otro ano dejaba la
+  grilla sin la fila nueva a la vista; ahora abre la ficha del encargo copiado.
+  (4) La temporada completa ya no llegaba a publicar: su encargo es de un grupo sin matriz
+  documentada (RN-PT-33) y paga a un vinculado en Bahamas (JNC) sin documentar (RN-PT-74). Es
+  lo que la norma exige, asi que la temporada gano 4 pasos en que Diego documenta el grupo y la
+  contraparte; vuelve a llegar a Presentado.
+- Manual: historia H14 (22 pasos) y CU-56 a CU-64; recaptura completa.
+- Sigue siendo simulado y la pantalla lo dice: la lectura OCR (cifras y confianza), el
+  antimalware (archivo de prueba) y la sugerencia de la IA.
+
 ## Actualizacion 2026-12-19 (10): ola A, los formularios del cliente son los del requerimiento
 
 Brecha que el usuario pidio cerrar (de la lista "que le faltaria a un auditor"): la maqueta traia

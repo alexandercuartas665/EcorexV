@@ -2,7 +2,7 @@
 
 > SIMULACION: modulo en diseno, no construido. Banco de casos del manual simulado (`manual/index.html`), tomado de la
 > ficha `17 - Hand-off manual simulado Precios de Transferencia` del vault (olas 0 a 7) mas los casos propios de la maqueta.
-> Datos ficticios. Los 129 casos automaticos del simulador de la maqueta estan en `CASOS-SIMULADOR-MAQUETA.md`.
+> Datos ficticios. Los 154 casos automaticos del simulador de la maqueta estan en `CASOS-SIMULADOR-MAQUETA.md`.
 
 ## Actores
 
@@ -27,6 +27,8 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | CU-03 | Bloqueo por ano sin parametros aprobados (RN-PT-01) | Gerente (T-GER) | Firma | el asistente se detiene con el motivo; no se calcula nada con cifras en borrador. | A03 | A02 |
 | CU-04 | Calcular la sujecion de una entidad | Sistema | Firma | obligaciones DI, IL por tipo, IM y pais por pais, cada una con la regla, la cifra que la activo y su fuente. | A04 | A01, B01, B04 |
 | CU-05 | Calcular el vencimiento por ultimo digito del NIT | Sistema | Firma | NIT terminado en 4, AG 2025: 14/09/2026; pais por pais: 15/12/2026. | A05 | B03 |
+| CU-56 | Fecha de consulta de cada parametro y recordatorios del ano | Metodologia (T-MET) y Socia (T-SOC) | Configuracion | cada bloque de parametros guarda la fuente y la fecha en que se consulto; sin fecha el ano no se aprueba. Los dias de aviso antes del vencimiento (7, 3 y 1) tambien son parametro y el worker los envia. | - | S01, S02, S08 |
+| CU-57 | Sujecion trazable y alcance contratado | Gerente (T-GER) | Firma | cada obligacion muestra la regla y la cifra que la activo; el alcance contratado puede ir mas alla de la sujecion, con alerta, pero nunca por debajo de lo que la ley exige. | - | S03, S04, S05, S06 |
 
 ## B. Clientes, encargos y portal (Ola 1)
 
@@ -41,6 +43,8 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | CU-12 | El cliente solo ve lo suyo | Colaborador del cliente (C-COL) | Cliente | un encargo visible, tres pestanas, solo sus secciones; una URL de otro cliente devuelve 403 y queda registrada. | B07 | H01, H06 |
 | CU-13 | Autogestion: la empresa se gestiona a si misma | Gerente (T-GER) | Firma | en modo Mi empresa solo se ven las entidades del propio grupo. | - | A04 |
 | CU-14 | La grilla de encargos con todo su poder | Socio (T-SOC) | Firma | filtros guardados, agrupacion con subtotales, filas marcadas e indicadores que filtran. | - | A05, H02 |
+| CU-59 | Vinculados: direcciones por fuente y grupo documentado | Documentador (T-DOC) | Firma | un vinculado puede traer direcciones de varias fuentes; si no coinciden se muestran todas con su fuente. Un encargo de grupo exige matriz ultima, directa y soporte antes de abrir C-AM. | - | S09, S10 |
+| CU-64 | Copiar la configuracion de un encargo a otro ano | Gerente (T-GER) | Firma | copiar un encargo lleva la configuracion (cliente, vinculados, tipos de operacion, metodo, alcance, programaciones) a un ano con parametros aprobados, nunca el contenido. | - | S25 |
 
 ## C. Formularios del cliente (Ola 2)
 
@@ -60,6 +64,7 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | CU-52 | F5 (PROPUESTA) y F6: marcar y reactivar No aplica | Gerente (T-GER) | Firma | al crear el encargo el sistema marca No aplica el F5 (sin servicios ni intangibles) y el F6 (sin grupo multinacional); el gerente o el socio pueden reactivarlos o volver a marcarlos con motivo; C-ARR solo exige los que aplican. | - | P01, P02, Q01 |
 | CU-53 | F6: grupo multinacional y umbral del informe pais por pais | Administrador del cliente (C-ADM) | Cliente | con grupo multinacional pide matriz, pais, organigrama, entidad que presenta el pais por pais e ingresos consolidados; el sistema compara con el umbral de 81.000.000 UVT (RN-PT-15). | - | Q02 |
 | CU-54 | MAT: plantilla de 10 hojas y cuadre con los estados financieros | Administrador del cliente (C-ADM) | Cliente | la plantilla de la matriz tiene 10 hojas (la prioritaria es Reporte Operaciones); al confirmar quedan leidas y la hoja 10 alimenta la validacion V2 y el indicador de la parte analizada. | - | T01, C08 |
+| CU-60 | Portal: marcas de borrador, antimalware y texto con forma de instruccion | Administrador del cliente (C-ADM) y Gerente (T-GER) | Cliente, Firma | el envio se bloquea si quedan marcas de borrador; un archivo infectado va a cuarentena y nunca es soporte; un texto con forma de instruccion para la IA se marca y se trata como dato. | - | S11, S12, S22 |
 
 ## D. Matriz de operaciones y declaracion informativa (Ola 3)
 
@@ -70,6 +75,7 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | CU-25 | Sujecion por tipo de operacion (prestamos por el principal) | Sistema | Firma | los tipos a documentar en el informe local quedan marcados. | D03 | B02 |
 | CU-26 | Generar el paquete de soporte de la declaracion (formato 1125) | Documentador (T-DOC) | Firma | con errores A en la matriz no se genera; sin errores queda Generado (simulado) con los totales de las casillas 27 a 33. | D04 | D02, D04 |
 | CU-27 | Generar el XML del formato 1125 (ejemplo) | Gerente (T-GER) | Firma | archivo XML de ejemplo con su nombre Dmuisca_..., marcado SIMULACION; nunca se presenta. | D05 | D04 |
+| CU-61 | Hoja de datos consolidada, OCR validado y lista de chequeo R1125 | Documentador (T-DOC) | Firma | la HDC es la unica fuente de cifras del encargo; una lectura OCR con confianza baja espera validacion humana; las 15 reglas del formato 1125 se chequean antes de generar el paquete. | - | S13, S14 |
 
 ## E. Analisis economico (Ola 4)
 
@@ -80,6 +86,7 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | CU-30 | Calcular el rango intercuartil paso a paso | Sistema | Firma | Q1 4,30; mediana 7,15; Q3 9,45 (calculo literal del DUR, no el CUARTIL de Excel); el ajuste va a la casilla 86. | E03 | E01, E05 |
 | CU-31 | Parte analizada fuera del rango: ajuste a la mediana | Sistema | Firma | ajuste calculado hacia la mediana, para la casilla 86. | E04 | E01, E02 |
 | CU-32 | Cambio en el rango: entregables desactualizados | Documentador (T-DOC) | Firma | las secciones que usan el rango (resumen, 3.10 y 4) y el paquete DI quedan Desactualizados; el documento sale de Candidato (RN-PT-81). | E05 | E06 |
+| CU-62 | Analisis: commodities, pagos a JNC y EEFF segmentados | Documentador (T-DOC) | Firma | una operacion de commodity exige PC con politica, formula, fecha y fuente; los pagos a una JNC exigen documentar la contraparte antes del 3.1; los EEFF segmentados exigen tres soportes para C-EXT. | - | S15 a S21 |
 
 ## F. Biblioteca metodologica y documento (Ola 5)
 
@@ -91,6 +98,7 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | CU-36 | Aceptar el borrador y aprobar la seccion | Documentador (T-DOC) | Firma | nadie aprueba un borrador sin aceptarlo (RN-PT-84) ni con marcas (RN-PT-82); aprobada, el avance sube por peso. | F04 | G05 |
 | CU-37 | Verificacion cruzada y cotejo informe local contra declaracion | Sistema | Firma | si el metodo o el PLI difieren, reporte al expediente, hallazgo A y el documento no pasa a Candidato (RN-PT-87); sin diferencias, Candidato. | F05 | G06, G02 |
 | CU-38 | Detector de residuos en el texto | Sistema | Firma | un codigo interno olvidado impide Candidato y bloquea C-EMI (RN-PT-88). | F06 | G07 |
+| CU-63 | Documento: marca de agua y cobertura legal de los 30 numerales | Documentador (T-DOC) | Firma | lo no aprobado lleva marca de agua BORRADOR y lo publicado es inmutable; cada numeral del informe local tiene un nodo o un No aplica con motivo. | - | S23, S24 |
 
 ## G. Calidad y emision (Ola 6)
 
@@ -112,12 +120,13 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | CU-47 | Bitacora de mejora continua | Calidad (T-QA) y Metodologia (T-MET) | Configuracion | el mismo tipo de hallazgo en tres encargos genera una alerta y una propuesta de cambio; metodologia la acepta y sube la version de la biblioteca. | H04 | G10 |
 | CU-48 | Programar los flujos y dejarlos correr | Gerente (T-GER) | Firma | cada obligacion dispara su flujo N dias antes del vencimiento y crea la tarjeta en el tablero. | - | F01, F02, F06, F07 |
 | CU-55 | Constructor: codigo estable y destino de cada campo del catalogo | Gerente (T-GER) | Firma | los ocho formularios (F1 a F6, MAT y F-C3) viven en el constructor con codigo FORX-201 a FORX-208; cada campo tiene clave estable formulario.seccion.campo y su destino en el documento. | - | U01, F07 |
+| CU-58 | Calendario: dia habil, hito RUT/IFE y avisos | Gerente (T-GER) | Firma | el calendario trabaja con el dia habil del parametro de festivos, muestra el hito RUT/IFE tres dias habiles antes de cada vencimiento y los avisos de 7, 3 y 1 dia. | - | S07 |
 
 ## Simulaciones del manual (temporada completa e historias)
 
 | Id | Tipo | Titulo | Perfil | Pasos |
 |---|---|---|---|---|
-| T1 | temporada | Temporada completa: un encargo nuevo de punta a punta | Configuracion, Firma, Cliente | 120 |
+| T1 | temporada | Temporada completa: un encargo nuevo de punta a punta | Configuracion, Firma, Cliente | 124 |
 | H1 | historia | Nueva temporada: parametros del ano gravable | Configuracion | 9 |
 | H2 | historia | Encargo nuevo: de la biblioteca a la activacion por la socia | Firma | 20 |
 | H3 | historia | Primer dia del cliente en el portal | Cliente | 6 |
@@ -131,5 +140,6 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | H11 | historia | Publicar, descargar, cargar acuses y vigilar la cartera | Firma, Cliente | 16 |
 | H12 | historia | Mejora continua: el mismo hallazgo en tres encargos | Configuracion | 5 |
 | H13 | historia | El catalogo oficial de formularios: F2 riesgos, F3, F4, F5, F6 y la MAT | Firma, Cliente | 16 |
+| H14 | historia | Las reglas de la nota 13 en pantalla | Configuracion, Firma, Cliente | 22 |
 
-Ademas, los 129 casos automaticos de la maqueta tienen su simulacion paso a paso con veredicto (ver `RESULTADOS-CASOS.md`).
+Ademas, los 154 casos automaticos de la maqueta tienen su simulacion paso a paso con veredicto (ver `RESULTADOS-CASOS.md`).

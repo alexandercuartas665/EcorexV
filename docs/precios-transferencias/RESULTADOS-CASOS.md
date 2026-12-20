@@ -4,7 +4,7 @@
 > completo en la maqueta; **AMPLIADA** = se agrego un control a la maqueta para cubrirlo; **SOLO TEXTO** = se describe
 > pero no se simula. Corrida del 12 dic 2026 sobre `maqueta/` (datos ficticios).
 
-**Totales: 33 MAQUETA / 22 AMPLIADA / 0 SOLO TEXTO** (de 55 casos). Simulador automatico de la maqueta: 129 de 129 cumplen. Ningun caso queda SOLO TEXTO.
+**Totales: 33 MAQUETA / 31 AMPLIADA / 0 SOLO TEXTO** (de 64 casos). Simulador automatico de la maqueta: 154 de 154 cumplen. Ningun caso queda SOLO TEXTO.
 
 | CU | Caso | Estado | Capturas | Nota |
 |---|---|---|---|---|
@@ -63,10 +63,19 @@
 | CU-53 | F6: grupo multinacional y umbral del informe pais por pais | AMPLIADA | h13-11 | Catalogo oficial (nota 09). El F6 alimenta el nodo 2.1 del informe local y el informe maestro. |
 | CU-54 | MAT: plantilla de 10 hojas y cuadre con los estados financieros | AMPLIADA | h13-12, h13-13 | Catalogo oficial (nota 09, MAT de 10 hojas). El Excel es simulado. |
 | CU-55 | Constructor: codigo estable y destino de cada campo del catalogo | AMPLIADA | h13-14, h13-15, h13-16 | Trazabilidad del requerimiento (nota 09, 6.3 y RF-FRM). |
+| CU-56 | Fecha de consulta de cada parametro y recordatorios del ano | AMPLIADA | h14-01, h14-02 | Nota 13: RN-PT-02, RN-PT-03 (la UVT es la del ano gravable declarado) y RN-PT-24 (recordatorios). |
+| CU-57 | Sujecion trazable y alcance contratado | AMPLIADA | h14-03, h14-04 | Nota 13: RN-PT-13 (tipos 61 a 63 se declaran y no se documentan), RN-PT-16, RN-PT-17 y RN-PT-18 (lista JNC del ano). |
+| CU-58 | Calendario: dia habil, hito RUT/IFE y avisos | AMPLIADA | h14-05 | Nota 13: RN-PT-22, RN-PT-23 y RN-PT-24. |
+| CU-59 | Vinculados: direcciones por fuente y grupo documentado | AMPLIADA | h14-06, h14-07, h14-08, h14-09 | Nota 13: RN-PT-32 y RN-PT-33. |
+| CU-60 | Portal: marcas de borrador, antimalware y texto con forma de instruccion | AMPLIADA | h14-10, h14-11, h14-12, h14-13 | Nota 13: RN-PT-41, RN-PT-43 y RN-PT-83. |
+| CU-61 | Hoja de datos consolidada, OCR validado y lista de chequeo R1125 | AMPLIADA | h14-14, h14-15 | Nota 13: RN-PT-45, RN-PT-50 y RN-PT-80. La R1125-15 (cotejo con el informe) se muestra como Revisar y no bloquea: la resuelve la verificacion cruzada (RN-PT-81). |
+| CU-62 | Analisis: commodities, pagos a JNC y EEFF segmentados | AMPLIADA | h14-16, h14-17, h14-18 | Nota 13: RN-PT-52 (conducta frente a contrato), RN-PT-60 (la IA sugiere, la persona decide), RN-PT-62 a 64, RN-PT-66 (plurianuales con justificacion), RN-PT-69 a 71 y RN-PT-74. |
+| CU-63 | Documento: marca de agua y cobertura legal de los 30 numerales | AMPLIADA | h14-19, h14-20 | Nota 13: RN-PT-89, RN-PT-90 y RN-PT-94 (mejora continua). |
+| CU-64 | Copiar la configuracion de un encargo a otro ano | AMPLIADA | h14-21, h14-22 | Nota 13: RN-PT-99. |
 
 ## Cobertura del simulador por caso de uso
 
-Temporada completa: 120 pasos. Historias: 13 con 167 pasos. Casos automaticos: 129 de 129 cumplen (1886 pasos con veredicto).
+Temporada completa: 124 pasos. Historias: 14 con 189 pasos. Casos automaticos: 154 de 154 cumplen (2225 pasos con veredicto).
 
 | CU | Pasos del manual en el simulador | Temporada (pasos) | Historias | Casos automaticos |
 |---|---|---|---|---|
@@ -125,6 +134,15 @@ Temporada completa: 120 pasos. Historias: 13 con 167 pasos. Casos automaticos: 1
 | CU-53 | 1 de 1 | 1 | H13 | Q02 CUMPLE |
 | CU-54 | 2 de 2 | - | H13 | T01 CUMPLE, C08 CUMPLE |
 | CU-55 | 3 de 3 | - | H13 | U01 CUMPLE, F07 CUMPLE |
+| CU-56 | 2 de 2 | - | H14 | S01 CUMPLE, S02 CUMPLE, S08 CUMPLE |
+| CU-57 | 2 de 2 | - | H14 | S03 CUMPLE, S04 CUMPLE, S05 CUMPLE, S06 CUMPLE |
+| CU-58 | 1 de 1 | - | H14 | S07 CUMPLE |
+| CU-59 | 4 de 4 | 2 | H14 | S09 CUMPLE, S10 CUMPLE |
+| CU-60 | 4 de 4 | - | H14 | S11 CUMPLE, S12 CUMPLE, S22 CUMPLE |
+| CU-61 | 2 de 2 | - | H14 | S13 CUMPLE, S14 CUMPLE |
+| CU-62 | 3 de 3 | 2 | H14 | - |
+| CU-63 | 2 de 2 | - | H14 | S23 CUMPLE, S24 CUMPLE |
+| CU-64 | 2 de 2 | - | H14 | S25 CUMPLE |
 
 ## Casos automaticos: esperado contra obtenido
 
@@ -158,7 +176,7 @@ Temporada completa: 120 pasos. Historias: 13 con 167 pasos. Casos automaticos: 1
 | F07 | Programador y tablero | El campo es condicional (visible si hay prestamos) y valida el rango de la tasa (RN-PT-51). | Tasa pactada: visible si hay prestamos con vinculados - validacion RN-PT-51 (alerta si es mayor que 100 o menor que 0,001) | 4 | CUMPLE |
 | G01 | Calidad y emision | Sin RI-nn se rechaza (RN-PT-91); con RI-07 se guarda y el semaforo pasa a rojo (RN-PT-92). | Semaforo rojo - 2 hallazgos | 5 | CUMPLE |
 | G02 | Calidad y emision | Documentador rechazado; socia bloqueada por el hallazgo; Diego corrige la DI, guarda el F-C3 y verifica (Candidato); Calidad cierra con evidencia; la socia aprueba. | Aprobado por: Sofia Socia - etapa Aprobacion (C-EMI) | 23 | CUMPLE |
-| G03 | Calidad y emision | DI, IL e IM Presentadas y CbC Notificada con acuse simulado; tareas en Presentado. | DI Presentada - Acuse DIAN 91461950 (simulado) | 4 | CUMPLE |
+| G03 | Calidad y emision | DI, IL e IM Presentadas y CbC Notificada con acuse simulado; tareas en Presentado. | DI Presentada - Acuse DIAN 91175478 (simulado) | 4 | CUMPLE |
 | G04 | Calidad y emision | La bitacora marca EXTEMPORANEA y la calculadora B1 muestra la exposicion con su tope y fuente. | Exposicion $ 1.505.000 (sin tope) | 6 | CUMPLE |
 | H01 | Roles y portal | Ve solo los encargos de su empresa y de su grupo (4), cada uno en 3 pasos; menu solo del cliente y sin compuertas; no puede crear encargos (RN-PT-95). | 4 encargos - 3 pasos - 0 compuertas visibles - menu del cliente: 3 opciones - menu de la firma visible: no | 4 | CUMPLE |
 | H11 | Roles y portal | Entregables por encargo; el calendario muestra el vencimiento en mes, semana y dia, y la lista tiene una fila por obligacion; nada de otros clientes. | 4 encargo(s) - 12 vencimiento(s) - de otros clientes: no | 8 | CUMPLE |
@@ -260,6 +278,31 @@ Casilla 86 | 2 | CUMPLE |
 | NV-G03 | Novedades | El encargo muestra la alerta de tarea archivada; restaurar la devuelve con su historial; nunca se borra. | En el tablero tras archivar: false - la tarea sigue existiendo: true - restaurada con historial: true - de vuelta en el tablero: true | 7 | CUMPLE |
 | NV-G04 | Novedades | El error no deja el nodo a medias; la cifra queda marcada y bloquea aprobar; cada intento queda en AiUsageLog. | Tras el error el nodo quedo igual: true - AiUsageLog: Tiempo agotado, Borrador con cifra sin fuente - 2.2 En revision (aprobar bloqueado por la marca) | 12 | CUMPLE |
 | NV-G05 | Novedades | No queda un archivo incompleto cargado; la subida se reanuda y la huella se verifica al final. | Con el corte: archivos 0, campo vacio - reanudada desde 30 MB - huella verificada: true - archivos al final: 1 | 3 | CUMPLE |
+| S01 | Reglas de la nota 13 | Aprobacion bloqueada con RN-PT-02 mientras falte la fecha; con la fecha, el AG 2026 queda Aprobado. | AG 2026: Aprobado - UVT consultada el 2026-07-01 | 11 | CUMPLE |
+| S02 | Reglas de la nota 13 | AG 2024 usa UVT 47.065 y AG 2025 usa 49.799; la vigente hoy (52.374) se ve pero no se usa. | UVT 2024 = 47.065 - UVT 2025 = 49.799 - vigente hoy 52.374 | 4 | CUMPLE |
+| S03 | Reglas de la nota 13 | Fila del tipo 61 como "Se declara, no se documenta"; las obligaciones no cambian. | Tipo 61 por $ 500.000.000 fuera de la sujecion por tipo; IL sigue obligado | 5 | CUMPLE |
+| S04 | Reglas de la nota 13 | Las 4 tarjetas muestran regla y cifra. | DI RN-PT-10 - IL RN-PT-11 y RN-PT-12 - IM RN-PT-14 - CbC RN-PT-15 | 4 | CUMPLE |
+| S05 | Reglas de la nota 13 | IM queda en el alcance con la alerta RN-PT-17 y la anotacion en la bitacora; lo exigido por ley no se puede desmarcar. | IM contratado sin obligacion legal; alerta en pantalla y en la bitacora | 3 | CUMPLE |
+| S06 | Reglas de la nota 13 | Marca JNC en la fila y parte JNC del tipo 33 mayor que cero frente al tope de 10.000 UVT. | Tipo 33: parte JNC 7.631 UVT (tope 10.000) | 4 | CUMPLE |
+| S07 | Reglas de la nota 13 | Hito RUT/IFE de EMPRESA DEMO en la fecha de 3 dias habiles antes del vencimiento y aviso 7 dias antes; el 7 de agosto no es habil. | RUT/IFE el 04/09/2026 - aviso -7 el 02/09/2026 - 7 de agosto festivo | 4 | CUMPLE |
+| S08 | Reglas de la nota 13 | Recordatorio de 7 dias marcado como enviado con fecha; bitacora con RN-PT-24. | Recordatorio -7 enviado el 02/09/2026 | 4 | CUMPLE |
+| S09 | Reglas de la nota 13 | Vinculado con 2 direcciones (ficha y contrato) y la alerta RN-PT-32. | Ciudad de Panama, Panama (Ficha del vinculado) / Torre Global 12, piso 8, Ciudad de Panama (Contrato intercompania) | 4 | CUMPLE |
+| S10 | Reglas de la nota 13 | C-AM bloqueada con RN-PT-33 hasta completar los tres datos; luego en verde. | C-AM abierta - soporte organigrama-grupo.pdf - RI-01 | 5 | CUMPLE |
+| S11 | Reglas de la nota 13 | Envio bloqueado con el campo marcado; luego F1 Enviado. | F1: Enviado - un envio bloqueado por marca de borrador | 9 | CUMPLE |
+| S12 | Reglas de la nota 13 | Expediente con un registro en CUARENTENA; el F1 no tiene certificado cargado. | certificado-existencia.zip en cuarentena (RI-01); certificado del F1 vacio | 5 | CUMPLE |
+| S13 | Reglas de la nota 13 | Patrimonio validado por persona entra a la HDC y la sujecion lo usa; antes no. | Patrimonio en la HDC: $ 9.270.000.000 (OCR validado por Diego Documentador el 15/07/2026) | 5 | CUMPLE |
+| S14 | Reglas de la nota 13 | Paquete bloqueado con R1125-12; con pais Colombia (zona franca) queda Generado. | Paquete Generado - R1125 sin incumplimientos | 11 | CUMPLE |
+| S15 | Reglas de la nota 13 | Borrador IA del 3.1 con [[validacion ... RN-PT-52]]. | 3.1 Borrador IA con marca de conducta frente a contrato | 5 | CUMPLE |
+| S16 | Reglas de la nota 13 | Sugerencia registrada como consulta; F-C3 guardado por Diego con la nota RN-PT-60. | F-C3 TU decidido por Diego; sugerencia IA registrada como consulta | 6 | CUMPLE |
+| S17 | Reglas de la nota 13 | Operacion en PC sin PLI, sin errores A; alerta B mientras la fuente sea un avaluo, ninguna con cotizacion publica. | Fila 2: PC sin PLI - 0 observaciones de commodity | 8 | CUMPLE |
+| S18 | Reglas de la nota 13 | Alerta visible hasta escribir la justificacion; luego Justificado. | Justificado: Los margenes del sector quimico son ciclicos: tres anos suav | 3 | CUMPLE |
+| S19 | Reglas de la nota 13 | Ajuste comparado con los egresos del tipo 30 y tabla de 5 filas rotuladas. | 5 filas fijas - Egresos con vinculados del tipo 30 (30 Compra de inventarios para produccion): $ 2.600.000 | 4 | CUMPLE |
+| S20 | Reglas de la nota 13 | C-EXT bloqueada con RN-PT-71 y luego en verde con certificacion, firma del RL y hojas de trabajo. | C-EXT abierta con segmentacion soportada | 8 | CUMPLE |
+| S21 | Reglas de la nota 13 | Redaccion bloqueada con RN-PT-74; con los cuatro puntos y el adjunto, el 3.1 queda en Borrador IA. | 3.1 Borrador IA - Muestra Chemicals AG (JNC) documentada | 14 | CUMPLE |
+| S22 | Reglas de la nota 13 | F1 aceptado con la marca RN-PT-83 en el campo y la anotacion en la bitacora. | F1 Aceptado - campo funciones tratado como dato | 11 | CUMPLE |
+| S23 | Reglas de la nota 13 | Vista previa con marca de agua en el encargo en construccion y sin marca en el publicado. | INDUSTRIAS MUESTRA: En construccion con marca - FARMA: Publicado sin marca | 5 | CUMPLE |
+| S24 | Reglas de la nota 13 | Verificacion detenida por RN-PT-90; con el No aplica, ningun numeral queda sin cubrir. | 29 cubiertos - 1 no aplica - 0 sin cubrir | 5 | CUMPLE |
+| S25 | Reglas de la nota 13 | Encargo nuevo del AG 2026 en Borrador con montos en cero, formularios pendientes y expediente vacio. | ENC-26-014: AG 2026 - 5 tipos sin montos - 4 vinculados - expediente vacio | 8 | CUMPLE |
 
 ## Ampliaciones hechas a la maqueta
 
@@ -285,6 +328,15 @@ Casilla 86 | 2 | CUMPLE |
 - CU-53: Catalogo oficial (nota 09). El F6 alimenta el nodo 2.1 del informe local y el informe maestro.
 - CU-54: Catalogo oficial (nota 09, MAT de 10 hojas). El Excel es simulado.
 - CU-55: Trazabilidad del requerimiento (nota 09, 6.3 y RF-FRM).
+- CU-56: Nota 13: RN-PT-02, RN-PT-03 (la UVT es la del ano gravable declarado) y RN-PT-24 (recordatorios).
+- CU-57: Nota 13: RN-PT-13 (tipos 61 a 63 se declaran y no se documentan), RN-PT-16, RN-PT-17 y RN-PT-18 (lista JNC del ano).
+- CU-58: Nota 13: RN-PT-22, RN-PT-23 y RN-PT-24.
+- CU-59: Nota 13: RN-PT-32 y RN-PT-33.
+- CU-60: Nota 13: RN-PT-41, RN-PT-43 y RN-PT-83.
+- CU-61: Nota 13: RN-PT-45, RN-PT-50 y RN-PT-80. La R1125-15 (cotejo con el informe) se muestra como Revisar y no bloquea: la resuelve la verificacion cruzada (RN-PT-81).
+- CU-62: Nota 13: RN-PT-52 (conducta frente a contrato), RN-PT-60 (la IA sugiere, la persona decide), RN-PT-62 a 64, RN-PT-66 (plurianuales con justificacion), RN-PT-69 a 71 y RN-PT-74.
+- CU-63: Nota 13: RN-PT-89, RN-PT-90 y RN-PT-94 (mejora continua).
+- CU-64: Nota 13: RN-PT-99.
 
 ## Decisiones y pendientes (E#)
 

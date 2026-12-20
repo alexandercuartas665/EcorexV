@@ -2,6 +2,17 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-20 (26) - Precios de Transferencia: ola B, reglas de la nota 13 en la maqueta
+
+- **Agentes:** Claude Code (Fable 5.1 / Opus 5.5), sesion de Precios de Transferencia.
+- **Motivo (usuario):** segunda ola de la lista "que le faltaria a un auditor": las reglas de negocio de la nota 13 que la maqueta no citaba ni hacia cumplir.
+- **Hecho (maqueta):** modulo nuevo `maqueta/js/reglas.js` que extiende los modulos existentes (sin reescribirlos) con 31 reglas: fecha de consulta por bloque de parametros y aprobacion bloqueada sin ella (RN-PT-02), UVT del ano gravable frente a la vigente (03), tipos 61-63 fuera de la sujecion (13), regla y cifra de cada obligacion (16), alcance contratado con alerta (17), lista JNC del ano (18), dia habil, hito RUT/IFE y recordatorios 7/3/1 con el worker (22-24), direcciones por fuente (32), matriz ultima y directa con soporte para C-AM (33), marcas de borrador (41), antimalware con cuarentena (43), hoja de datos consolidada y OCR con validacion humana (45, 80), lista R1125-01 a 15 que bloquea el paquete DI (50), conducta frente a contrato (52), la IA sugiere y la persona decide (60), commodities (62-64), comparables plurianuales (66), tope del ajuste y tabla de 5 filas (69, 70), EEFF segmentados para C-EXT (71), pagos a JNC antes del 3.1 (74), texto del cliente como dato (83), marca de agua BORRADOR (89), cobertura de los 30 numerales del IL (90), mejora continua citada (94) y copia de configuracion a otro ano (99). Diseno y ubicacion de cada regla en `REGLAS-NOTA13.md`.
+- **Decision:** la R1125-15 (cotejo IL frente a DI) se muestra como Revisar y no bloquea el paquete: la resuelve la verificacion cruzada del documento (RN-PT-81); bloquearla rompia el flujo de recalculo ya probado (caso E06).
+- **Hecho (simulador):** 25 casos nuevos S01-S25 (grupo "Reglas de la nota 13"), cada uno con el actor que puede hacerlo; acciones nuevas registradas en el auditor de roles. Auditor de pasos y roles: 154 casos, 0 fallas (1440x900).
+- **Hecho (manual):** historia nueva H14 (22 pasos) y casos de uso CU-56 a CU-64; la temporada completa gano 4 pasos (Diego documenta la matriz del grupo y la contraparte JNC, que las reglas 33 y 74 ahora exigen); manual recapturado.
+- **Siguiente:** ola C (informe maestro y CbC completos) y ola D (entregables y operacion); luego vault con OK del usuario.
+- **Pendiente:** subir la maqueta a PROYECTOS solo si el usuario lo aprueba.
+
 ## 2026-12-19 (25) - Precios de Transferencia: ola A, catalogo oficial de formularios (F1-F6 + MAT)
 
 - **Agentes:** Claude Code (Fable 5.1), sesion de Precios de Transferencia.

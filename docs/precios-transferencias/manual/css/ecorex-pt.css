@@ -1005,6 +1005,19 @@ tr.row:hover .mini.st-stop *, .eq-card:hover .mini.st-stop * { animation-play-st
 .fmat select.in { min-width: 64px; }
 .fitem.fitem-na { cursor: default; background: var(--surface-2); color: var(--ink-3); }
 .fitem.fitem-na .t, .fitem.fitem-na .s { color: var(--ink-3); }
+
+/* ---------- Reglas de la nota 13 (ola B): marca de agua, notas, tablas compactas ---------- */
+.rg-borrador { position: relative; overflow: hidden; }
+.rg-borrador::after, .rg-wm::after { content: "BORRADOR"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-20deg); font-size: 44px; font-weight: 900; letter-spacing: .25em; color: var(--t-rose); opacity: .13; pointer-events: none; white-space: nowrap; }
+.rg-wm { position: relative; overflow: hidden; padding: 14px; border: 1px solid var(--line-2); border-radius: 10px; }
+.rg-wm::after { font-size: 72px; }
+.rg-pub { padding: 14px; border: 1px solid var(--line-2); border-radius: 10px; }
+.rg-tbl td, .rg-tbl th { font-size: 12px; }
+.rg-ev { opacity: .9; }
+.note.amber { background: var(--t-amber-bg); border-color: transparent; color: var(--t-amber); }
+.note.amber svg { color: var(--t-amber); }
+.note.red { background: var(--t-rose-bg); border-color: transparent; color: var(--t-rose); }
+.note.red svg { color: var(--t-rose); }
 /* =====================================================================
    MAQUETA Precios de Transferencia - piezas del SISTEMA ECOREX:
    tablero de tareas, tarea con flujo, disenador de flujos y constructor

@@ -38,7 +38,7 @@ public sealed record TikTokOAuthResultado(bool Ok, string? Error, Guid? Connecti
 
 /// <summary>
 /// Cuenta lista para llamar a TikTok (uso interno de la cola y el publicador). Nunca sale de Application.
-/// <see cref="Negocios"/> = la app de la plataforma es de TikTok API for Business (ADR-0249).
+/// <see cref="Negocios"/> = la app de la plataforma es de TikTok API for Business (ADR-0255).
 /// </summary>
 public sealed record TikTokCanal(MarketingTikTokConnection Conexion, string AccessToken, bool Negocios = false);
 
@@ -111,7 +111,7 @@ public interface ITikTokConnectionService
     /// <summary>Si la app de TikTok de la plataforma ya paso la auditoria (si no, solo publica en privado).</summary>
     Task<bool> AppAuditadaAsync(CancellationToken ct = default);
 
-    /// <summary>ADR-0249: la app de la plataforma es de TikTok API for Business (los videos salen siempre en publico).</summary>
+    /// <summary>ADR-0255: la app de la plataforma es de TikTok API for Business (los videos salen siempre en publico).</summary>
     Task<bool> ApiNegociosAsync(CancellationToken ct = default);
 
     /// <summary>URL del dialogo de TikTok para el boton. Null si la app de la plataforma no esta habilitada.</summary>
@@ -154,7 +154,7 @@ public static class TikTokErrorPolicy
         "access_token_invalid", "scope_not_authorized", "scope_permission_missed", "invalid_grant", "auth_removed",
         "spam_risk_too_many_posts", "spam_risk_user_banned_from_posting", "spam_risk_too_many_pending_share",
         "spam_risk", "reached_active_user_cap",
-        // ADR-0249, API para negocios: sin permiso, acceso vencido/vacio/invalido, usuario invalido, refresh vencido
+        // ADR-0255, API para negocios: sin permiso, acceso vencido/vacio/invalido, usuario invalido, refresh vencido
         // o invalido, app bloqueada o fuera de la lista, desarrollador sin permiso.
         "40001", "40102", "40103", "40104", "40105", "40106", "40107", "40113", "40118", "40125"
     };
@@ -162,7 +162,7 @@ public static class TikTokErrorPolicy
     private static readonly HashSet<string> Transitorios = new(StringComparer.OrdinalIgnoreCase)
     {
         "rate_limit_exceeded", "internal_error", "internal", "temporarily_unavailable", "server_error",
-        // ADR-0249, API para negocios: demasiadas llamadas.
+        // ADR-0255, API para negocios: demasiadas llamadas.
         "40016", "40100", "40132", "40133"
     };
 

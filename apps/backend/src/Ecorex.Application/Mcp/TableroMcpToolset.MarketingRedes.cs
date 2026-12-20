@@ -71,7 +71,7 @@ public sealed partial class TableroMcpToolset
             var esVideo = !(pieza.Medios.Count > 0 && pieza.Medios.All(m => m.Kind == MarketingAssetKind.Imagen));
             if (esVideo && !op.Borrador && op.Privacidad != "PUBLIC_TO_EVERYONE" && await _tikTokConns.ApiNegociosAsync(ct))
             {
-                // ADR-0249: la API para negocios no recibe privacidad en los videos (salen en publico).
+                // ADR-0255: la API para negocios no recibe privacidad en los videos (salen en publico).
                 return (null, "Con la app de TikTok para empresas los videos salen en publico: usa privacidad todos o borrador=true.");
             }
             req = req with { TikTokConnectionId = conn!.Id, TikTok = op };

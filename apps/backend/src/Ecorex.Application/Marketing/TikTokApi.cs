@@ -65,7 +65,7 @@ public static class TikTokApi
     /// <summary>Permisos que pide el boton: perfil basico, publicacion directa y envio a borradores.</summary>
     public const string Scopes = "user.info.basic,video.publish,video.upload";
 
-    // ------------------------------------------------------------------ ADR-0249: TikTok API for Business
+    // ------------------------------------------------------------------ ADR-0255: TikTok API for Business
 
     /// <summary>API para negocios (cuentas de empresa). El token va en el encabezado "Access-Token".</summary>
     public const string BizHost = "https://business-api.tiktok.com/open_api/v1.3";
@@ -224,7 +224,7 @@ public static class TikTokApi
 
     /// <summary>
     /// Lee el error de TikTok. API: {"error":{"code":"...","message":"..."}} (code "ok" = sin error). OAuth:
-    /// {"error":"invalid_grant","error_description":"..."}. API para negocios (ADR-0249): {"code":40105,"message":"..."}
+    /// {"error":"invalid_grant","error_description":"..."}. API para negocios (ADR-0255): {"code":40105,"message":"..."}
     /// (code 0 = sin error; responde HTTP 200 aun con error). (null, null) si no hay error.
     /// </summary>
     public static (string? Code, string? Message) ParseError(string? json)

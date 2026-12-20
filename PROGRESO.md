@@ -2,7 +2,7 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
-## 2026-12-17 - TikTok con la API para negocios (rama feat/marketing-tiktok-business, ADR-0249, sin desplegar)
+## 2026-12-17 - TikTok con la API para negocios (rama feat/marketing-tiktok-business, ADR-0255, sin desplegar)
 
 - **Agentes**: sesion de marketing.
 - **Hecho**: el usuario ya tenia una app APROBADA en TikTok API for Business (LEAD_MANAGER) con permisos de publicar.

@@ -14,7 +14,7 @@ public sealed record SaveTikTokAppConfigRequest(string? ClientKey, string? Clien
 /// <summary>Credenciales en claro de la app de TikTok (uso interno; nunca se devuelven al cliente ni se loggean).</summary>
 public sealed record TikTokAppCredentials(string ClientKey, string ClientSecret, bool Auditada, bool IsEnabled, bool ApiNegocios = false);
 
-/// <summary>Archivo de firma que TikTok lee bajo el prefijo /mk/ para verificar el dominio (ADR-0249). Es publico.</summary>
+/// <summary>Archivo de firma que TikTok lee bajo el prefijo /mk/ para verificar el dominio (ADR-0255). Es publico.</summary>
 public sealed record TikTokArchivoFirma(string Archivo, string Firma);
 
 public interface ITikTokAppConfigService
@@ -27,7 +27,7 @@ public interface ITikTokAppConfigService
     Task<TikTokAppCredentials?> GetCredentialsAsync(CancellationToken ct = default);
 
     /// <summary>
-    /// ADR-0249 (solo app de TikTok API for Business): registra en TikTok el prefijo de URL de los medios
+    /// ADR-0255 (solo app de TikTok API for Business): registra en TikTok el prefijo de URL de los medios
     /// (<paramref name="prefijo"/>, p. ej. https://app.dominio/mk/), deja servido el archivo de firma y pide a TikTok
     /// que lo verifique. Null si quedo verificado; si no, el motivo.
     /// </summary>

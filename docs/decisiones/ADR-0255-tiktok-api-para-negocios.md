@@ -1,4 +1,4 @@
-# ADR-0249 - TikTok con la API para negocios (cuentas de empresa)
+# ADR-0255 - TikTok con la API para negocios (cuentas de empresa)
 
 - Estado: Aceptado (2026-12-17). Implementado en `feat/marketing-tiktok-business`, sin deploy.
 - Contexto previo: ADR-0229 (TikTok con Login Kit + Content Posting API de developers.tiktok.com).

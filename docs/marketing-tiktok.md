@@ -1,9 +1,9 @@
 # TikTok en el Estudio de contenido - guia de operacion (ADR-0229)
 
-> Hay dos tipos de app. **A) TikTok API for Business** (business-api.tiktok.com, cuentas de empresa, ADR-0249) y
+> Hay dos tipos de app. **A) TikTok API for Business** (business-api.tiktok.com, cuentas de empresa, ADR-0255) y
 > **B) TikTok for Developers** (developers.tiktok.com, secciones 1 y 2). Se usa una u otra.
 
-## 0. Opcion A: app de TikTok API for Business (ADR-0249)
+## 0. Opcion A: app de TikTok API for Business (ADR-0255)
 
 1. En https://business-api.tiktok.com/portal/apps abre la app (aprobada) -> **Basic Information**:
    - **TikTok account holder redirect URLs**: agrega `https://app2.bitcode.com.co/marketing/tiktok/callback`

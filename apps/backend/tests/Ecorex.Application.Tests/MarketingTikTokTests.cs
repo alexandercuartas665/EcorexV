@@ -339,7 +339,7 @@ public sealed class MarketingTikTokTests
         Assert.Empty(api.Calls);
     }
 
-    // ------------------------------------------------------------------ ADR-0249: API para negocios
+    // ------------------------------------------------------------------ ADR-0255: API para negocios
 
     [Theory]
     [InlineData("40105", PublishErrorKind.Bloqueante)]

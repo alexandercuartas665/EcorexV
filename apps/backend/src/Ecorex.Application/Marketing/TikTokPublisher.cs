@@ -15,7 +15,7 @@ namespace Ecorex.Application.Marketing;
 /// - Despues sondea /status/fetch hasta PUBLISH_COMPLETE, SEND_TO_USER_INBOX o FAILED (max ~4 min, por debajo del
 ///   StaleAfter de la cola). Si TikTok sigue procesando, se da por enviada con nota (no se repite: no duplica).
 /// Simulacro: anota cada llamada (sin token) y no sube ni publica nada.
-/// ADR-0249: con una app de TikTok API for Business la cuenta es de empresa y todo va a business-api.tiktok.com:
+/// ADR-0255: con una app de TikTok API for Business la cuenta es de empresa y todo va a business-api.tiktok.com:
 /// /business/video/settings/ en vez de creator_info, video y fotos por URL publica /mk/ (prefijo verificado en la
 /// app), /business/video/publish/ (siempre en publico; upload_to_draft = borrador), /business/photo/publish/
 /// (privacidad elegida; is_draft = borrador) y sondeo de /business/publish/status/.
@@ -153,7 +153,7 @@ public sealed class TikTokPublisher : IMarketingChannelPublisher
     }
 
     /// <summary>
-    /// ADR-0249: publicacion con la API para negocios. TikTok descarga los medios de la ruta publica /mk/ (el prefijo
+    /// ADR-0255: publicacion con la API para negocios. TikTok descarga los medios de la ruta publica /mk/ (el prefijo
     /// debe estar verificado en la app); los videos no aceptan privacidad (salen en publico) salvo como borrador.
     /// </summary>
     private async Task<MarketingPublishResult> PublicarNegociosAsync(MarketingPublishRequest req, TikTokOpciones op, TikTokCanal canal,

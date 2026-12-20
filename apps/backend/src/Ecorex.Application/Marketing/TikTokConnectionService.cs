@@ -10,7 +10,7 @@ namespace Ecorex.Application.Marketing;
 /// OAuth (Login Kit con la app de TikTok de la plataforma): el token de acceso dura 2 h y se renueva con el refresh
 /// token, que tambien rota, asi que un token pegado a mano no serviria. Ambos se guardan cifrados (ISecretProtector)
 /// y nunca salen de esta capa. La renovacion la hace <see cref="ResolverAsync"/> justo antes de usar el token.
-/// ADR-0249: si la app de la plataforma es de TikTok API for Business, el canje, la renovacion, el perfil, la
+/// ADR-0255: si la app de la plataforma es de TikTok API for Business, el canje, la renovacion, el perfil, la
 /// consulta de la cuenta y la revocacion van a business-api.tiktok.com (el token dura 24 h y la renovacion 1 ano).
 /// </summary>
 public sealed class TikTokConnectionService : ITikTokConnectionService
@@ -156,7 +156,7 @@ public sealed class TikTokConnectionService : ITikTokConnectionService
 
     /// <summary>
     /// Consulta de lo que la cuenta permite publicar: creator_info (Developers) o /business/video/settings/ (API para
-    /// negocios, ADR-0249), que devuelve los mismos campos salvo nombre y foto.
+    /// negocios, ADR-0255), que devuelve los mismos campos salvo nombre y foto.
     /// </summary>
     internal static TikTokRequest CreatorInfoRequest(TikTokCanal canal) => canal.Negocios
         ? new TikTokRequest("GET", TikTokApi.BizSettingsUrl(canal.Conexion.OpenId), Headers: TikTokApi.BizAuth(canal.AccessToken))

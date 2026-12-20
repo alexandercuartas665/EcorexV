@@ -95,7 +95,7 @@ public sealed class TikTokApiClient : ITikTokApiClient
     internal static bool EsHostDeTikTok(string host)
         => host.Equals("tiktokapis.com", StringComparison.OrdinalIgnoreCase)
             || host.EndsWith(".tiktokapis.com", StringComparison.OrdinalIgnoreCase)
-            || host.Equals("business-api.tiktok.com", StringComparison.OrdinalIgnoreCase); // ADR-0249: API para negocios
+            || host.Equals("business-api.tiktok.com", StringComparison.OrdinalIgnoreCase); // ADR-0255: API para negocios
 
     private static string Redact(string s)
         => System.Text.RegularExpressions.Regex.Replace(s,

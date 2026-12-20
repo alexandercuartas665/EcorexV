@@ -42,7 +42,7 @@ public static class MarketingEndpoints
             var stem = Path.GetFileNameWithoutExtension(name ?? string.Empty);
             if (stem.Length != 32 || !Guid.TryParseExact(stem, "N", out var fileId))
             {
-                // ADR-0249: archivo de firma con el que TikTok API for Business verifica el prefijo /mk/ (es publico).
+                // ADR-0255: archivo de firma con el que TikTok API for Business verifica el prefijo /mk/ (es publico).
                 if (TikTokApi.NombreArchivoFirmaValido(name) && await tiktokApp.ArchivoFirmaAsync(ct) is { } firma
                     && string.Equals(firma.Archivo, name, StringComparison.Ordinal))
                 {

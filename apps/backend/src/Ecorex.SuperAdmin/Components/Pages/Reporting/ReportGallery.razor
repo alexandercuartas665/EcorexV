@@ -16,6 +16,7 @@
 @inject ICurrentPermissions Perms
 @inject IExternalReportBindingService ExternalReports
 @inject NavigationManager Nav
+@inject Ecorex.SuperAdmin.Components.Shared.Reporting.ReportingDbGate Gate
 
 @* Galeria de reportes (ADR-0051): TODOS los reportes que el usuario puede usar como tarjetas
    (gobernados por rol). Clic en una tarjeta -> modal gigante con DOBLE VISTA: Tablero (ECharts
@@ -663,7 +664,7 @@
         _cfgCategory = card.Category ?? "";
         _cfgDesc = card.Description ?? "";
         _cfgError = null;
-        try { _categories = await Defs.ListCategoriesAsync(); }
+        try { _categories = await Gate.RunAsync(() => Defs.ListCategoriesAsync()); }
         catch { _categories = Array.Empty<string>(); }
     }
 
@@ -677,7 +678,7 @@
         _cfgError = null;
         try
         {
-            var ok = await Defs.UpdateCardAsync(_cardCfg.Id, _cfgName, _cfgCategory, _cfgDesc);
+            var ok = await Gate.RunAsync(() => Defs.UpdateCardAsync(_cardCfg.Id, _cfgName, _cfgCategory, _cfgDesc));
             if (!ok) { _cfgError = "El reporte ya no existe."; return; }
             _cardCfg = null;
             await ReloadAsync();
@@ -700,7 +701,7 @@
         _cfgBusy = true;
         try
         {
-            await Defs.UnarchiveAsync(_cardCfg.Id);
+            await Gate.RunAsync(() => Defs.UnarchiveAsync(_cardCfg.Id));
             _cardCfg = null;
             await ReloadAsync();
         }
@@ -724,7 +725,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var eff = await Perms.GetAsync();
+        var eff = await Gate.RunAsync(() => Perms.GetAsync());
         _canCreate = eff.Unrestricted
             || eff.Can("reportes/ia", PermissionAction.Create)
             || eff.Can("reportes/admin", PermissionAction.View);
@@ -732,7 +733,7 @@
         // Auto-activacion por condicion (ADR-0062): al entrar a la galeria, activa en este tenant las
         // plantillas publicadas de fuente CONTENEDOR cuyo contenedor requerido ya existe (p.ej. el Panel
         // OCS aparece solo, y solo, donde hay contenedor OCS). Idempotente; nunca cruza tenants.
-        try { await Activation.ActivateCompatibleAsync(includeNative: false); }
+        try { await Gate.RunAsync(() => Activation.ActivateCompatibleAsync(includeNative: false)); }
         catch { /* la galeria no debe romperse si la auto-activacion falla */ }
 
         await ReloadAsync();
@@ -740,11 +741,11 @@
 
     private async Task ReloadAsync()
     {
-        var eff = await Perms.GetAsync();
+        var eff = await Gate.RunAsync(() => Perms.GetAsync());
         var seeAll = eff.Unrestricted || eff.Can("reportes/admin", PermissionAction.View);
-        _cards = await Defs.ListAsync(seeAll, eff.RolId);
+        _cards = await Gate.RunAsync(() => Defs.ListAsync(seeAll, eff.RolId));
         // Archivados siempre cargados: alimentan el contador de la pestana y su listado. Tenant-scoped.
-        _archived = await Defs.ListArchivedAsync();
+        _archived = await Gate.RunAsync(() => Defs.ListArchivedAsync());
     }
 
     // ---- Archivar / reactivar (soft-archive, recuperable) ----
@@ -798,7 +799,7 @@
         _busy = true;
         try
         {
-            await Defs.ArchiveAsync(_confirmArchive.Id);
+            await Gate.RunAsync(() => Defs.ArchiveAsync(_confirmArchive.Id));
             _confirmArchive = null;
             if (_open is not null) { Close(); }   // si se archivo desde el viewer, cierralo
             await ReloadAsync();
@@ -812,7 +813,7 @@
         _busy = true;
         try
         {
-            await Defs.CreateExampleReportsAsync();
+            await Gate.RunAsync(() => Defs.CreateExampleReportsAsync());
             await ReloadAsync();
         }
         finally { _busy = false; }
@@ -835,7 +836,7 @@
         _impError = null; _impName = ""; _impDesc = ""; _impRdl = null;
         _impDsNames = Array.Empty<string>();
         _impMap.Clear(); _impInputs.Clear();
-        _impGranted = await ExternalReports.ListGrantedDataSetsAsync();
+        _impGranted = await Gate.RunAsync(() => ExternalReports.ListGrantedDataSetsAsync());
         _importOpen = true;
     }
 
@@ -918,9 +919,9 @@
         _impBusy = true;
         try
         {
-            var id = await ExternalReports.ImportRdlAsync(
+            var id = await Gate.RunAsync(() => ExternalReports.ImportRdlAsync(
                 _impName.Trim(), _impRdl!, new ExternalReportBinding(maps),
-                string.IsNullOrWhiteSpace(_impDesc) ? null : _impDesc.Trim());
+                string.IsNullOrWhiteSpace(_impDesc) ? null : _impDesc.Trim()));
             _importOpen = false;
             await ReloadAsync();
             Nav.NavigateTo($"/reportes/imprimibles/{id}");
@@ -977,7 +978,7 @@
 
     private async Task<ReportRunResult?> SafeRunAsync(Guid id)
     {
-        try { return await Defs.RunAsync(id); }
+        try { return await Gate.RunAsync(() => Defs.RunAsync(id)); }
         catch (Exception ex) { _error = ex.Message; return null; }
     }
 
@@ -995,7 +996,7 @@
         _view = "imprimible";
         _rdlReady = false;
         if (_open is null) { return; }
-        try { _rdlReady = await Defs.EnsurePrintableRdlAsync(_open.Id); }
+        try { _rdlReady = await Gate.RunAsync(() => Defs.EnsurePrintableRdlAsync(_open.Id)); }
         catch (Exception ex) { _error = ex.Message; _rdlReady = false; }
     }
 
@@ -1049,7 +1050,7 @@
         if (_open is null) { return; }
         _panelEditId = _open.Id;
         _panelName = _open.Name;
-        _panelJson = await Defs.GetSpecJsonAsync(_open.Id) ?? PanelSpecTemplate;
+        _panelJson = await Gate.RunAsync(() => Defs.GetSpecJsonAsync(_open.Id)) ?? PanelSpecTemplate;
         _panelErrors = Array.Empty<string>();
         _panelValidated = false;
         _panelSaveError = null;
@@ -1062,7 +1063,7 @@
         if (_open is null) { return; }
         try
         {
-            await Defs.DuplicatePanelSpecAsync(_open.Id, _open.Name + " (copia)");
+            await Gate.RunAsync(() => Defs.DuplicatePanelSpecAsync(_open.Id, _open.Name + " (copia)"));
             Close();
             await ReloadAsync();
         }
@@ -1077,7 +1078,7 @@
         _panelBusy = true;
         try
         {
-            _panelErrors = await Defs.ValidatePanelSpecAsync(_panelJson);
+            _panelErrors = await Gate.RunAsync(() => Defs.ValidatePanelSpecAsync(_panelJson));
             _panelValidated = _panelErrors.Count == 0;
         }
         catch (Exception ex) { _panelSaveError = ex.Message; }
@@ -1092,7 +1093,7 @@
         _panelBusy = true;
         try
         {
-            _panelErrors = await Defs.ValidatePanelSpecAsync(_panelJson);
+            _panelErrors = await Gate.RunAsync(() => Defs.ValidatePanelSpecAsync(_panelJson));
             if (_panelErrors.Count > 0)
             {
                 _panelValidated = false;
@@ -1101,11 +1102,11 @@
 
             if (_panelEditId is Guid id)
             {
-                await Defs.UpdatePanelSpecAsync(id, _panelName.Trim(), _panelJson);
+                await Gate.RunAsync(() => Defs.UpdatePanelSpecAsync(id, _panelName.Trim(), _panelJson));
             }
             else
             {
-                await Defs.SavePanelSpecAsync(_panelName.Trim(), _panelJson);
+                await Gate.RunAsync(() => Defs.SavePanelSpecAsync(_panelName.Trim(), _panelJson));
             }
 
             _panelOpen = false;

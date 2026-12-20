@@ -236,8 +236,8 @@ public sealed class PanelKpi
 
     /// <summary>Agregacion: sum | count | countDistinct | avg | percentOfTotal. percentOfTotal (ADR-0089,
     /// SOLO KPI) devuelve numerador/denominador*100: numerador = subconjunto que cumple <see cref="When"/>,
-    /// denominador = conjunto filtrado completo del panel; sub-agg sum-si-hay-Field / count-si-no. Usa
-    /// Format "percent". Denominador 0 -> 0%.</summary>
+    /// denominador = subconjunto que cumple <see cref="DenWhen"/> (vacio = conjunto filtrado completo del
+    /// panel); sub-agg sum-si-hay-Field / count-si-no. Usa Format "percent". Denominador 0 -> 0%.</summary>
     public string Agg { get; set; } = "count";
 
     /// <summary>Campo objeto de la agregacion (no requerido para count ni para percentOfTotal-por-conteo).</summary>
@@ -250,11 +250,23 @@ public sealed class PanelKpi
     /// (todas, AND). Vacio = sobre todas las filas del panel.</summary>
     public List<PanelWhere> When { get; set; } = new();
 
+    /// <summary>SOLO percentOfTotal (ADR-0249): condiciones (AND) que definen el DENOMINADOR, evaluadas sobre el
+    /// mismo conjunto base del KPI (respeta DateField). Ej. When=[Etapa=Cierre, CloseReason=GANADO] +
+    /// DenWhen=[Etapa=Cierre] da "% ganadas sobre cierres". Vacio = conjunto filtrado completo del panel
+    /// (comportamiento previo). El numerador sigue siendo When. En otras agregaciones se ignora.</summary>
+    public List<PanelWhere> DenWhen { get; set; } = new();
+
     /// <summary>Campo de FECHA propio (ADR-0210, rebind): si se declara, los filtros daterange del panel se
     /// evaluan contra ESTE campo en lugar del campo del filtro (REEMPLAZA la fecha, no suma una segunda
     /// condicion). Ej. "ColumnEnteredAt" para contar cierres por fecha de entrada a la etapa aunque el panel
     /// filtre por "Creada". Null = usa el filtro tal cual (comportamiento previo).</summary>
     public string? DateField { get; set; }
+
+    /// <summary>Ignora el daterange del panel (ADR-0251): el KPI parte del conjunto con TODOS los demas filtros
+    /// (dropdowns + Where fijo) pero SIN ningun rango de fecha, para mostrar un valor PRESENTE (p.ej. lo que esta en
+    /// Seguimiento hoy, creado cuando sea). No se combina con <see cref="DateField"/> (el validador lo rechaza).
+    /// False = comportamiento previo.</summary>
+    public bool IgnoreDateRange { get; set; }
 }
 
 public sealed class PanelWidget
@@ -312,6 +324,12 @@ public sealed class PanelWidget
     /// condicion). Ej. "ColumnEnteredAt" para contar cierres por fecha de entrada a la etapa aunque el panel
     /// filtre por "Creada". Null = usa el filtro tal cual (comportamiento previo).</summary>
     public string? DateField { get; set; }
+
+    /// <summary>Ignora el daterange del panel (ADR-0251): el widget parte del conjunto con TODOS los demas filtros
+    /// (dropdowns + Where fijo) pero SIN ningun rango de fecha, para mostrar un valor PRESENTE (p.ej. lo que esta en
+    /// Seguimiento hoy, creado cuando sea). No se combina con <see cref="DateField"/> (el validador lo rechaza).
+    /// False = comportamiento previo.</summary>
+    public bool IgnoreDateRange { get; set; }
 
     /// <summary>table: campo por el que se agrupan las filas.</summary>
     public string? GroupBy { get; set; }

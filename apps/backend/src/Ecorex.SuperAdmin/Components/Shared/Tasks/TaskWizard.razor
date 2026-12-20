@@ -469,11 +469,16 @@
                                      TaskTokens="@BuildWizTokens()"
                                      EmbeddedInTask="true"
                                      OnDraftReady="OnWizFormDraftReadyAsync"
+                                     OnHideDoneButton="@(h => _wizFormHideDone = h)"
                                      OnSubmitted="OnWizFormSubmittedAsync" />
             </div>
-            <div style="display:flex;justify-content:flex-end;gap:10px;padding:12px 20px;border-top:1px solid var(--line)">
-                <button class="btn btn-primary" @onclick="CloseWizFormAsync">Listo</button>
-            </div>
+            @* El formulario puede ocultar "Listo" (theme_json hideDoneButton, ADR-0253): la X sigue cerrando. *@
+            @if (!_wizFormHideDone)
+            {
+                <div style="display:flex;justify-content:flex-end;gap:10px;padding:12px 20px;border-top:1px solid var(--line)">
+                    <button class="btn btn-primary" @onclick="CloseWizFormAsync">Listo</button>
+                </div>
+            }
         </div>
     </div>
 }
@@ -720,6 +725,9 @@
 
     /// <summary>Modal de llenado abierto y sobre que borrador (null = uno NUEVO, lo crea el renderer).</summary>
     private bool _wizFormModalOpen;
+
+    // ADR-0253: el formulario pide ocultar el boton "Listo" (lo avisa el renderer al cargar la definicion).
+    private bool _wizFormHideDone;
     private Guid? _wizFormOpenId;
     private DynamicFormRenderer? _wizFormRenderer;
 

@@ -4,6 +4,7 @@
 @inject IReportCatalog Catalog
 @inject IReportDataSource ReportDs
 @inject IReportDefinitionService Defs
+@inject ReportingDbGate Gate
 @inject Ecorex.Application.Analisis.IAnalisisZonaHoraria Zona
 @implements IDisposable
 
@@ -88,7 +89,26 @@
                 @foreach (var k in _kpis)
                 {
                     var accent = KpiAccent(ki++);
-                    <div class="rpt-kpi @accent"><span class="k-val">@k.Value</span><span class="k-lbl">@k.Label</span></div>
+                    <div class="rpt-kpi @accent">
+                        <span class="k-val">@k.Value</span>
+                        <span class="k-lbl">
+                            @k.Label
+                            @if (k.Help.Count > 0)
+                            {
+                                @* Ficha tecnica automatica (ADR-0254): hover o foco de teclado muestra el globo. *@
+                                <span class="k-info" tabindex="0" role="button" aria-label="@("Ficha tecnica. " + string.Join(". ", k.Help))">
+                                    i
+                                    <span class="rpt-tip" role="tooltip">
+                                        <b>De donde sale el dato</b>
+                                        @foreach (var line in k.Help)
+                                        {
+                                            <span class="rpt-tip-line">@line</span>
+                                        }
+                                    </span>
+                                </span>
+                            }
+                        </span>
+                    </div>
                 }
             </div>
         }
@@ -236,10 +256,10 @@
             var json = SpecJson;
             if (string.IsNullOrWhiteSpace(json) && ReportId != Guid.Empty)
             {
-                json = await Defs.GetSpecJsonAsync(ReportId);
+                json = await Gate.RunAsync(() => Defs.GetSpecJsonAsync(ReportId));
             }
 
-            _zone ??= await Zona.ObtenerAsync();
+            _zone ??= await Gate.RunAsync(() => Zona.ObtenerAsync());
             _spec = PanelSpec.FromJson(json);
             if (_spec is null)
             {
@@ -247,7 +267,7 @@
                 return;
             }
 
-            _sources = await Catalog.GetSourcesAsync();
+            _sources = await Gate.RunAsync(() => Catalog.GetSourcesAsync());
             var mainRefName = !string.IsNullOrWhiteSpace(_spec.Sources.Main.Source)
                 ? _spec.Sources.Main.Source
                 : _spec.Sources.Main.Container;
@@ -293,12 +313,12 @@
 
         // 1) Fuente principal: UNA consulta tabular con todos sus campos escalares (+ parametros si externa).
         var inputs = MainIsExternal ? BuildMainInputs() : null;
-        var mainDs = await ReportDs.QueryAsync(new ReportQuerySpec
+        var mainDs = await Gate.RunAsync(() => ReportDs.QueryAsync(new ReportQuerySpec
         {
             SourceKey = _main.Key,
             Fields = _main.Fields.Select(f => f.Key).ToArray(),
             Inputs = inputs
-        }, new ReportContext(Guid.Empty));
+        }, new ReportContext(Guid.Empty)));
         var mainCols = mainDs.Columns;
 
         _rows.Clear();
@@ -458,11 +478,11 @@
             }
         }
 
-        var ds = await ReportDs.QueryAsync(new ReportQuerySpec
+        var ds = await Gate.RunAsync(() => ReportDs.QueryAsync(new ReportQuerySpec
         {
             SourceKey = lookupSrc.Key,
             Fields = fieldKeys.Distinct(StringComparer.OrdinalIgnoreCase).ToArray()
-        }, new ReportContext(Guid.Empty));
+        }, new ReportContext(Guid.Empty)));
 
         var idx = ds.Columns.Select((c, i) => (c.Key, i))
             .ToDictionary(x => x.Key, x => x.i, StringComparer.OrdinalIgnoreCase);
@@ -584,11 +604,11 @@
 
         var labelKey = string.IsNullOrWhiteSpace(opt.Label) ? null : KeyOf(opt.Label!);
         var fields = labelKey is null ? new[] { valueKey } : new[] { valueKey, labelKey };
-        var ds = await ReportDs.QueryAsync(new ReportQuerySpec
+        var ds = await Gate.RunAsync(() => ReportDs.QueryAsync(new ReportQuerySpec
         {
             SourceKey = src.Key,
             Fields = fields.Distinct(StringComparer.OrdinalIgnoreCase).ToArray()
-        }, new ReportContext(Guid.Empty));
+        }, new ReportContext(Guid.Empty)));
 
         var vi = ds.Columns.Select((c, i) => (c.Key, i))
             .Where(x => string.Equals(x.Key, valueKey, StringComparison.OrdinalIgnoreCase))
@@ -782,12 +802,10 @@
         return list;
     }
 
-    /// <summary>Conjunto base de un tile/KPI: sin DateField (o sin rangos activos) es el filtrado del panel; con
-    /// DateField, el conjunto SIN daterange con los rangos reevaluados contra ese campo (reemplaza la fecha).</summary>
-    private List<PanelRow> BaseFor(string? dateField)
-        => string.IsNullOrWhiteSpace(dateField) || _dateRanges.Count == 0
-            ? _filtered
-            : PanelDataEngine.ApplyDateRanges(_filteredNoDate, _dateRanges, dateField);
+    /// <summary>Conjunto base de un tile/KPI: IgnoreDateRange (ADR-0251) = sin ningun daterange; DateField
+    /// (ADR-0210) = rangos reevaluados contra ese campo; si no, el filtrado del panel.</summary>
+    private List<PanelRow> BaseFor(bool ignoreDateRange, string? dateField)
+        => PanelDataEngine.BaseSet(_filtered, _filteredNoDate, _dateRanges, ignoreDateRange, dateField);
 
     private void BuildKpis()
     {
@@ -795,17 +813,10 @@
         foreach (var k in _spec!.Kpis)
         {
             // KPI condicional (ADR-0068): agrega solo el subconjunto que cumple When (AND). Vacio = todo.
-            var kbase = BaseFor(k.DateField);
-            var subset = k.When.Count == 0
-                ? (IReadOnlyList<PanelRow>)kbase
-                : kbase.Where(row => Cumple(row, k.When)).ToList();
-
-            // percentOfTotal (ADR-0089): razon numerador/denominador*100. El subconjunto When es el numerador
-            // y el conjunto filtrado COMPLETO del panel es el denominador (ej. Cierre / total = % conversion).
-            var value = string.Equals(k.Agg, "percentOfTotal", StringComparison.OrdinalIgnoreCase)
-                ? PanelDataEngine.PercentOfTotal(subset, kbase, k.Field)
-                : PanelDataEngine.Aggregate(subset, k.Agg, k.Field);
-            _kpis.Add(new KpiValue(k.Label, PanelDataEngine.Format(value, k.Format)));
+            // percentOfTotal (ADR-0089): numerador When / denominador DenWhen (ADR-0249; vacio = todo el
+            // conjunto base). Ambos parten del MISMO conjunto base del KPI, que respeta su DateField.
+            var value = PanelDataEngine.KpiValue(BaseFor(k.IgnoreDateRange, k.DateField), k, _zone);
+            _kpis.Add(new KpiValue(k.Label, PanelDataEngine.Format(value, k.Format), PanelHelpText.ForKpi(k, _spec, FieldLabel)));
         }
     }
 
@@ -834,7 +845,7 @@
     {
         // When por widget: el widget mira SOLO el subconjunto que cumple sus condiciones (vacio = todo el panel).
         // ADR-0210: con DateField el tile parte del conjunto sin daterange y los reevalua contra su campo.
-        var wbase = BaseFor(w.DateField);
+        var wbase = BaseFor(w.IgnoreDateRange, w.DateField);
         var data = w.When.Count == 0 ? wbase : PanelDataEngine.Subset(wbase, w.When, _zone);
         var full = string.Equals(w.Width, "full", StringComparison.OrdinalIgnoreCase);
         var rw = new RenderWidget { Title = w.Title, Full = full };
@@ -1093,7 +1104,16 @@
         try { _reloadCts?.Cancel(); _reloadCts?.Dispose(); } catch { }
     }
 
-    private sealed record KpiValue(string Label, string Value);
+    private sealed record KpiValue(string Label, string Value, IReadOnlyList<string> Help);
+
+    /// <summary>Nombre legible de un campo para la ficha tecnica: el DisplayName del catalogo de la fuente
+    /// principal (por clave o por nombre); si no esta (derivado, lookup) el nombre tal cual.</summary>
+    private string FieldLabel(string name)
+        => _main?.Fields.FirstOrDefault(f =>
+                string.Equals(f.Key, name, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(f.DisplayName, name, StringComparison.OrdinalIgnoreCase))?.DisplayName is { Length: > 0 } dn
+            ? dn
+            : name;
 
     private sealed class RenderWidget
     {

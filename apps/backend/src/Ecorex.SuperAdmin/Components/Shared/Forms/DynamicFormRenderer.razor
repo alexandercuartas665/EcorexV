@@ -503,6 +503,10 @@ else
     /// </summary>
     [Parameter] public EventCallback<FormResponseDto> OnDraftReady { get; set; }
 
+    /// <summary>ADR-0253: avisa al host (modal de la tarea) si la definicion pide ocultar su boton "Listo"
+    /// (theme_json hideDoneButton). Se invoca cada vez que se carga la definicion.</summary>
+    [Parameter] public EventCallback<bool> OnHideDoneButton { get; set; }
+
     /// <summary>
     /// Opt-in: mantiene el formulario EDITABLE aunque la respuesta ya este Submitted (no lo bloquea al
     /// enviar). Lo usa el formulario del CONCEPTO en el detalle de la tarea, que debe poder editarse
@@ -725,6 +729,10 @@ else
             _definition = await DefinitionsSvc.GetAsync(DefinitionId);
             _rollupTargets = null;   // recomputar destinos de rollup para la nueva definicion
             _theme = FormThemeJson.Read(_definition?.ThemeJson);   // apariencia / tema (Ola 5)
+            if (OnHideDoneButton.HasDelegate)
+            {
+                await OnHideDoneButton.InvokeAsync(_theme.HideDoneButton);
+            }
             _response = null;
             _values.Clear();
             _errors.Clear();

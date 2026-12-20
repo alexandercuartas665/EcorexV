@@ -2,6 +2,83 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-18 - ECOREX.desarrollo: v0.16.513, ficha tecnica automatica del KPI (ADR-0254)
+
+- **Pedido** (sesion de reportes): al pasar el cursor por un KPI, ver de donde sale el dato.
+- PanelHelpText.ForKpi (puro): Mide / Filtro / Base (100%) / Fecha (IgnoreDateRange > DateField > daterange del
+  panel) / Ambito, con etiquetas del catalogo. SpecPanelRenderer: icono (i) + globo .rpt-tip (hover y foco).
+- Verificado en la preview local con un panel temporal (4 KPI, ya borrado). Sin migracion. Incluye v0.16.512
+  (ocultar boton Listo), aun sin desplegar.
+## 2026-12-18 - ECOREX.desarrollo: v0.16.512, ocultar el boton "Listo" del formulario (ADR-0253)
+
+- **Pedido** del usuario: en Propiedades del formulario, opcion para ocultar el boton "Listo" de la ventana
+  del formulario dentro de una tarea (asistente de crear y detalle).
+- theme_json hideDoneButton (sin migracion, como keepEditable); el renderer avisa al host (OnHideDoneButton) y
+  TaskDetailModal / TaskWizard ocultan el pie. La X sigue cerrando y guardando el borrador.
+- v0.16.511 (incluye 510) desplegada 2026-12-18 15:48 tras un primer intento cortado por la VPN; avisadas las
+  sesiones de reportes (IgnoreDateRange) y formularios SOLDARCO (CREAR_TAREA legible).
+## 2026-12-18 - ECOREX.desarrollo: v0.16.511, CREAR_TAREA con descripcion legible (ADR-0252)
+
+- **Pedido** (sesion de formularios SOLDARCO): las tareas de FRM-LEAD / FRM-LEAD-WEB salian con la ubicacion
+  en JSON, el id de la opcion ("partes_repuestos") y frases vacias ("Necesidad: .").
+- **Verbo**: valores legibles en titulo y descripcion (FormValueText): Geografia "Ciudad, Departamento, Pais",
+  opcion con su etiqueta, "otro" usa {campo}_otro. La plantilla omite la frase de un token vacio. Nuevo parametro
+  opcional descriptionFields [{field,label}] = lineas "Etiqueta: valor" sin vacios. El motor pasa
+  RuleContext.FormDefinitionId (envio, campo/boton, nodo) para resolver tipos y opciones.
+- Sin migracion. Tras el deploy la sesion de formularios reconfigura la regla en prod SOLDARCO y valida con un
+  lead de prueba.
+## 2026-12-18 - ECOREX.desarrollo: v0.16.510, tarjeta que ignora el filtro de fecha (IgnoreDateRange, ADR-0251)
+
+- **Pedido** (sesion de reportes, AGRO Pipeline): "Monto en seguimiento" bajaba al poner un rango de fecha de
+  creacion; seguimiento es un estado vigente y debe mostrar siempre lo presente.
+- **Motor**: IgnoreDateRange en PanelKpi y PanelWidget. Precedencia en PanelDataEngine.BaseSet: IgnoreDateRange
+  (sin daterange, demas filtros si) > DateField > filtrado del panel. El validador rechaza IgnoreDateRange+DateField.
+- Sin migracion. Tras el deploy la sesion de reportes pone la bandera en "Monto en seguimiento" y agrega
+  "Tareas en seguimiento".
+- v0.16.509 desplegada 10:22 (galeria sin choque de consultas + DenWhen). CI de formato acelerado (ADR-0250) en main.
+## 2026-12-18 - ECOREX.desarrollo: el chequeo de formato del CI revisa solo lo que cambia (ADR-0250)
+
+- **Problema**: el job "formato" (dotnet format sobre toda la solucion) tardaba 12-30 min y desde la v0.16.505 fallaba
+  sin errores reales: timeout de 30 min o el runner de GitHub se apagaba a mitad. Cada version pedia 2-3 reintentos.
+- **Cambio**: sigue siendo bloqueante, pero revisa solo los .cs/.razor cambiados frente a la base (merge-base del PR o
+  del push). Revision completa si cambian reglas/proyectos (.editorconfig, Directory.Build.*, global.json, csproj, sln)
+  o no hay base. fetch-depth 0 y timeout 45 min.
+- **Probado** en local: 5 casos con dotnet simulado y dotnet format real (limpio pasa; error WHITESPACE -> exit 2).
+- Ojo aprendido: relanzar (rerun) una corrida vieja de la MISMA rama cancela la corrida nueva (concurrency
+  cancel-in-progress); asi se cancelo la primera vuelta del CI de la v0.16.509.
+## 2026-12-18 - ECOREX.desarrollo: v0.16.509, denominador propio por KPI (DenWhen, ADR-0249)
+
+- **Pedido** (sesion de reportes, AGRO "Pipeline comercial - monto por estado"): "% ganadas" en cantidad y en pesos
+  sobre los CIERRES, no sobre todo el panel.
+- **Motor**: PanelKpi.DenWhen (solo percentOfTotal). Numerador When y denominador DenWhen salen del mismo conjunto
+  base del KPI (respeta DateField, ADR-0210). Vacio = como antes. Calculo en PanelDataEngine.KpiValue; el
+  validador revisa campos/operadores de DenWhen y lo rechaza fuera de percentOfTotal.
+- Sin migracion. Se despliega junto con v0.16.508 (galeria de reportes sin choque de consultas).
+- Pendiente de la sesion de reportes (como dato, tras el deploy): las 2 tarjetas en el Pipeline de AGRO.
+## 2026-12-18 - ECOREX.desarrollo: v0.16.508, la galeria de reportes no choca con el panel abierto
+
+- **Error en prod** (AGROMETALICAS, "Pipeline comercial - monto por estado", 08:31): "A second operation was started
+  on this context instance". La galeria y el panel (SpecPanelRenderer) comparten el DbContext del circuito; abrir un
+  reporte mientras la galeria aun carga, abrir otro antes de que termine el anterior o cambiar un filtro en la carga
+  inicial cruzaba dos consultas.
+- **Arreglo**: turno unico por circuito (ReportingDbGate, scoped) que envuelve cada llamada a servicio de la galeria
+  (18) y del panel (6). Sin migracion. Misma familia que ADR-0138 (contexto efimero); aqui basta con poner en fila.
+- Version v0.16.507 (comparador de compras) desplegada 2026-12-18 07:44; web ECOREX montada por la sesion
+  ECOREX.pagina en 10.0.0.3:5880 (contenedor ecorex-web), falta Caddy + DNS del usuario.
+## 2026-12-17 - Compras: graficas de la canasta arriba, en pestanas (sesion ECOREX.compras, v0.16.507)
+
+- Pedido del usuario: limpiar el espacio de trabajo del comparador de cotizaciones (Planificar > Cotizacion).
+- La caja "Canasta: comparacion total por proveedor" de arriba ahora tiene pestanas Resumen (3 barras), Graficas
+  (las 5 graficas de siempre) y Datos (tabla), con el filtro de tareas. Se quito la seccion repetida del final.
+- Solo UI (CotizacionesComparador.razor + .css). Sin migracion. La preferencia de vista acepta "resumen" (nuevo default).
+- Verificado en pantalla en AGRO local (5265, v0.16.506): las 3 pestanas, el filtro y que abajo ya no aparece.
+- "Necesito para" y "Tasa de oportunidad" pasan a UNA barra (no filtran: ajustan semaforo y precio efectivo);
+  sus textos de ayuda quedan tras un boton (i). Verificado en pantalla.
+- La casilla de dias acepta negativos (plazo ya pasado, como ya hacia la fecha). Verificado: -5 -> fecha 12/12 y semaforo recalculado.
+- BD LOCAL (no codigo): Inicio fallaba ('Cancelled' no existe en TaskItemStatus) por 2 OC de prueba archivadas de AGRO
+  (T00145/T00146) puestas a mano en 'Cancelled'; pasadas a 'Closed'. Prod no tiene ese estado.
+
+## 2026-12-17 - ECOREX.desarrollo: v0.16.506, impresion de formularios (PR 14, desplegada 07:21)
 ## 2026-12-17 - TikTok con la API para negocios (rama feat/marketing-tiktok-business, ADR-0255, sin desplegar)
 
 - **Agentes**: sesion de marketing.
@@ -32,6 +109,9 @@
 - **Sin tocar**: las columnas "hidden" se siguen imprimiendo, como antes (solo se ocultan al llenar).
 - **Prod**: v0.16.505 desplegada 04:12. Bitacora de agentes: 268.126 filas fallidas de reactivacion borradas con OK del
   usuario; copia en /root/backups/bitacora-reactivacion-borrada-2026-12-17.csv.gz.
+- **Disco del servidor** (con OK del usuario): 30 copias viejas de ECOREX y 29 imagenes viejas borradas; queda la
+  ultima copia de cada dia (9-17 dic), la copia externa diaria y las imagenes de 504/505. 87% -> 58%.
+  Registro en /root/limpieza-ecorex-2026-12-17/borrado.log.
 
 ## 2026-12-16 - ECOREX.desarrollo: v0.16.505, la reactivacion deja de insistir sin saldo (sin desplegar)
 

@@ -303,6 +303,12 @@ public static class PanelSpecValidator
                 errors.Add($"El KPI '{k.Label}' usa dateField '{k.DateField}', que no es un campo disponible.");
             }
 
+            // ADR-0251: ignorar la fecha y rebindearla a otro campo se contradicen.
+            if (k.IgnoreDateRange && !string.IsNullOrWhiteSpace(k.DateField))
+            {
+                errors.Add($"El KPI '{k.Label}' tiene ignoreDateRange y dateField a la vez: usa solo uno.");
+            }
+
             foreach (var w in k.When)
             {
                 if (!available.Contains(w.Field))
@@ -316,6 +322,27 @@ public static class PanelSpecValidator
                 }
 
                 RequireLastDaysValue(errors, $"El KPI '{k.Label}'", w);
+            }
+
+            // ADR-0249: el denominador propio solo tiene sentido en percentOfTotal; sus campos deben existir.
+            if (k.DenWhen.Count > 0 && !isPercentOfTotal)
+            {
+                errors.Add($"El KPI '{k.Label}' tiene denWhen, que solo aplica a la agregacion percentOfTotal.");
+            }
+
+            foreach (var w in k.DenWhen)
+            {
+                if (!available.Contains(w.Field))
+                {
+                    errors.Add($"El KPI '{k.Label}' tiene un denWhen sobre '{w.Field}', que no es un campo disponible.");
+                }
+
+                if (!KnownWhereOps.Contains(w.Op ?? ""))
+                {
+                    errors.Add($"El KPI '{k.Label}' tiene un denWhen con operador desconocido: '{w.Op}'.");
+                }
+
+                RequireLastDaysValue(errors, $"El KPI '{k.Label}' (denWhen)", w);
             }
         }
 
@@ -333,6 +360,11 @@ public static class PanelSpecValidator
             if (!string.IsNullOrWhiteSpace(w.DateField) && !available.Contains(w.DateField))
             {
                 errors.Add($"El widget '{label}' usa dateField '{w.DateField}', que no es un campo disponible.");
+            }
+
+            if (w.IgnoreDateRange && !string.IsNullOrWhiteSpace(w.DateField))
+            {
+                errors.Add($"El widget '{label}' tiene ignoreDateRange y dateField a la vez: usa solo uno.");
             }
 
             // When propio del widget: mismas reglas que el When del KPI.

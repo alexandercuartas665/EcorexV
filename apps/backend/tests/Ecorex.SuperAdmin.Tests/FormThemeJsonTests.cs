@@ -75,4 +75,25 @@ public class FormThemeJsonTests
         var css = FormThemeJson.ToInnerCss(FormThemeJson.Read(FormThemeJson.Build("prototipo", null, hero: true, "x", hideChips: false, cards: true)));
         Assert.Null(css);
     }
+
+    [Fact]
+    public void HideDoneButton_se_escribe_y_lee_sin_tocar_la_apariencia()
+    {
+        // ADR-0253: el flag de comportamiento viaja en el theme_json y convive con keepEditable y el tema.
+        var tema = FormThemeJson.Build("prototipo", "#4f46e5", hero: true, eyebrow: null, hideChips: false, cards: false);
+        var json = FormThemeJson.WithFlag(FormThemeJson.WithKeepEditable(tema, true), "hideDoneButton", true);
+        var t = FormThemeJson.Read(json);
+        Assert.True(t.HideDoneButton);
+        Assert.True(t.KeepEditable);
+        Assert.True(t.IsPrototipo);
+        Assert.Equal("#4f46e5", t.Color);
+
+        var off = FormThemeJson.Read(FormThemeJson.WithFlag(json, "hideDoneButton", false));
+        Assert.False(off.HideDoneButton);
+        Assert.True(off.KeepEditable);
+
+        Assert.Null(FormThemeJson.WithFlag(null, "hideDoneButton", false));
+        Assert.False(FormThemeJson.Read(null).HideDoneButton);
+        Assert.True(FormThemeJson.Read(FormThemeJson.WithFlag(null, "hideDoneButton", true)).HideDoneButton);
+    }
 }

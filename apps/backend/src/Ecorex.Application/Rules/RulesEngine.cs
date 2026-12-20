@@ -100,6 +100,7 @@ public sealed class RulesEngine : IRulesEngine
             WorkflowInstanceId = invocation.WorkflowInstanceId,
             NodeId = invocation.NodeId,
             FormResponseId = invocation.FormResponseId,
+            FormDefinitionId = invocation.FormDefinitionId,
             FormData = invocation.FormData is null
                 ? new Dictionary<string, string?>(StringComparer.Ordinal)
                 : new Dictionary<string, string?>(invocation.FormData, StringComparer.Ordinal),
@@ -156,10 +157,13 @@ public sealed class RulesEngine : IRulesEngine
         var executions = new List<RuleExecutionOutcome>();
         var actions = new List<RuleAction>();
         var currentData = new Dictionary<string, string?>(formData, StringComparer.Ordinal);
+        Guid? fieldDefinitionId = ruleRows.Count == 0 ? null : await _db.FormQuestions.AsNoTracking()
+            .Where(q => q.Id == formQuestionId).Select(q => (Guid?)q.DefinitionId).FirstOrDefaultAsync(cancellationToken);
         foreach (var row in ruleRows)
         {
             var result = await ExecuteRuleAsync(row.Id, new RuleInvocation(
                 RuleTriggerKind.FormField, currentData,
+                FormDefinitionId: fieldDefinitionId,
                 FormResponseId: formResponseId,
                 ExecutedByTenantUserId: executedByTenantUserId,
                 ActorUserId: actorUserId, ActorName: actorName,
@@ -205,6 +209,7 @@ public sealed class RulesEngine : IRulesEngine
         {
             var result = await ExecuteRuleAsync(row.Id, new RuleInvocation(
                 RuleTriggerKind.FormSubmit, currentData,
+                FormDefinitionId: definitionId,
                 FormResponseId: formResponseId,
                 ExecutedByTenantUserId: executedByTenantUserId,
                 ActorUserId: actorUserId, ActorName: actorName,
@@ -247,6 +252,7 @@ public sealed class RulesEngine : IRulesEngine
         IReadOnlyDictionary<string, string?>? nodeFormData = null;
         Guid? nodeFormResponseId = null;
         Guid? nodeSubmittedBy = null;
+        Guid? nodeDefinitionId = null;
         if (ruleIds.Count > 0 && taskItemId is Guid taskId)
         {
             var number = await _db.TaskItems.AsNoTracking()
@@ -258,7 +264,7 @@ public sealed class RulesEngine : IRulesEngine
                     .Where(r => !r.IsDeleted && r.Reference != null && (r.Reference == number || r.Reference.StartsWith(prefix)))
                     .OrderByDescending(r => r.Status == FormResponseStatus.Submitted)
                     .ThenByDescending(r => r.UpdatedAt ?? r.CreatedAt)
-                    .Select(r => new { r.Id, r.Data, r.SubmittedByTenantUserId })
+                    .Select(r => new { r.Id, r.Data, r.SubmittedByTenantUserId, r.DefinitionId })
                     .FirstOrDefaultAsync(cancellationToken);
                 if (response is not null)
                 {
@@ -266,6 +272,7 @@ public sealed class RulesEngine : IRulesEngine
                         .ToDictionary(kv => kv.Key, kv => kv.Value.Value, StringComparer.Ordinal);
                     nodeFormResponseId = response.Id;
                     nodeSubmittedBy = response.SubmittedByTenantUserId;
+                    nodeDefinitionId = response.DefinitionId;
                 }
             }
         }
@@ -282,7 +289,8 @@ public sealed class RulesEngine : IRulesEngine
                 TaskItemId: taskItemId,
                 FormResponseId: nodeFormResponseId,
                 FormData: nodeFormData,
-                ExecutedByTenantUserId: nodeSubmittedBy), cancellationToken);
+                ExecutedByTenantUserId: nodeSubmittedBy,
+                FormDefinitionId: nodeDefinitionId), cancellationToken);
             if (result.Value is not RuleExecutionOutcome outcome)
             {
                 allSucceeded = false;

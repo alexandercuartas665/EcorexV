@@ -192,6 +192,23 @@ public static class PanelDataEngine
         return q.ToList();
     }
 
+    /// <summary>Conjunto base de un tile/KPI. Precedencia: <paramref name="ignoreDateRange"/> (ADR-0251) = el
+    /// conjunto SIN daterange (los demas filtros siguen); si no, con <paramref name="dateField"/> y rangos activos
+    /// (ADR-0210) = el conjunto sin daterange con los rangos reevaluados contra ese campo; si no, el filtrado del
+    /// panel. Puro (sin EF).</summary>
+    public static List<PanelRow> BaseSet(List<PanelRow> filtered, List<PanelRow> filteredNoDate,
+        IReadOnlyCollection<PanelDateRange> ranges, bool ignoreDateRange, string? dateField)
+    {
+        if (ignoreDateRange)
+        {
+            return filteredNoDate;
+        }
+
+        return string.IsNullOrWhiteSpace(dateField) || ranges.Count == 0
+            ? filtered
+            : ApplyDateRanges(filteredNoDate, ranges, dateField);
+    }
+
     /// <summary>Subconjunto de filas que cumple TODAS las condiciones (AND): el When de un KPI o de un widget.
     /// Sin condiciones devuelve todas las filas.</summary>
     public static List<PanelRow> Subset(IEnumerable<PanelRow> rows, IReadOnlyCollection<PanelWhere> conds,
@@ -304,6 +321,23 @@ public static class PanelDataEngine
         var num = Aggregate(numerator, subAgg, field);
         var den = Aggregate(denominator, subAgg, field);
         return den == 0m ? 0m : num / den * 100m;
+    }
+
+    /// <summary>Valor de un KPI sobre su conjunto base (el filtrado del panel, o el de su DateField, ADR-0210).
+    /// Numerador = filas que cumplen <see cref="PanelKpi.When"/>. Si el KPI es percentOfTotal, el denominador
+    /// son las filas del MISMO conjunto base que cumplen <see cref="PanelKpi.DenWhen"/> (vacio = todo el
+    /// conjunto base, comportamiento previo). DenWhen no se usa en otras agregaciones.</summary>
+    public static decimal KpiValue(IReadOnlyList<PanelRow> kbase, PanelKpi k, TimeZoneInfo? zone = null,
+        DateTimeOffset? now = null)
+    {
+        var numerator = k.When.Count == 0 ? kbase : Subset(kbase, k.When, zone, now);
+        if (!string.Equals(k.Agg, "percentOfTotal", StringComparison.OrdinalIgnoreCase))
+        {
+            return Aggregate(numerator, k.Agg, k.Field);
+        }
+
+        var denominator = k.DenWhen.Count == 0 ? kbase : Subset(kbase, k.DenWhen, zone, now);
+        return PercentOfTotal(numerator, denominator, k.Field);
     }
 
     /// <summary>Agrupa por una dimension y agrega la medida; aplica escala (divisor), orden y top N.</summary>

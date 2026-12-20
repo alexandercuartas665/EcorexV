@@ -21,6 +21,19 @@
   var CAPS = window.CAPTURAS || {};
   var HIST = window.HISTORIAS || [];
   var $ = function (s, r) { return (r || document).querySelector(s); };
+  /* El "por que" de cada simulacion y de sus pasos clave (js/porque.js, el mismo archivo que usa la maqueta) */
+  var PQ = window.PORQUE || {};
+  function pqId(h) { return h.tipo === 'caso' ? h.id.slice(1) : h.id; }
+  function fase(h, i) { var p = h.pasos[i]; if (h.tipo !== 'caso') return 'accion'; if (p.veredicto) return 'veredicto'; if (i === 0 && p.titulo.indexOf('As\u00ed arranca') === 0) return 'inicio'; if (p.titulo.indexOf('Resultado') === 0) return 'resultado'; var a = p.a || []; return a.length && a[0][0] === 'look' ? 'mirar' : 'accion'; }
+  /* La frase va con el numero de paso de la maqueta (accion o mirar); en los casos se muestra en el resultado del paso */
+  function pqFrase(h, s) {
+    var o = PQ[pqId(h)]; if (!o || !o.p) return '';
+    if (h.tipo !== 'caso') return o.p[String(s + 1)] || '';
+    var n = 0, f = null;
+    for (var i = 0; i <= s; i++) { f = fase(h, i); if (f === 'accion' || f === 'mirar') n++; }
+    if (f === 'accion' && s + 1 < h.pasos.length && fase(h, s + 1) === 'resultado') return '';
+    return (f === 'accion' || f === 'mirar' || f === 'resultado') ? (o.p[String(n)] || '') : '';
+  }
   var el = function (tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
   var st = { h: 0, s: 0, playing: false, speed: 3, tok: 0, stepDone: false };
@@ -87,6 +100,14 @@
     info.querySelector('h2').textContent = h.titulo;
     info.querySelector('p').textContent = h.resumen;
     info.querySelector('.ficha').textContent = h.ficha;
+    var o = PQ[pqId(h)];
+    if (o) {
+      var q = el('div', 'pq');
+      q.innerHTML = '<b>Por qu\u00e9 el sistema hace esto</b><p><span>Objetivo</span></p><p><span>Regla</span></p><p><span>El sistema</span></p>';
+      var ps = q.querySelectorAll('p');
+      ps[0].appendChild(document.createTextNode(' ' + o.q)); ps[1].appendChild(document.createTextNode(' ' + o.r)); ps[2].appendChild(document.createTextNode(' ' + o.s));
+      info.appendChild(q);
+    }
     if (h.tipo === 'caso') {
       var v = el('div', 'verif ' + (h.verif && h.verif.ok ? 'ok' : 'ko'));
       v.innerHTML = '<b></b><span class="esp"></span><span class="obt"></span>';
@@ -173,6 +194,9 @@
       a.textContent = 'Ver ' + p.cu.toUpperCase() + ' en el manual \u2197';
       textEl.appendChild(a);
     }
+    var pqOld = $('#step-pq'); if (pqOld) pqOld.remove();
+    var fr = pqFrase(h, st.s);
+    if (fr) { var dq = el('div', 'step-pq'); dq.id = 'step-pq'; dq.innerHTML = '<b>Por qu\u00e9:</b> '; dq.appendChild(document.createTextNode(fr)); textEl.parentNode.appendChild(dq); }
     badge.classList.remove('show');
     [].forEach.call(ov.querySelectorAll('.box, .ripple'), function (b) { b.remove(); });
     if (!c) { stage.innerHTML = ''; viewport.classList.add('nocap'); return; }

@@ -154,3 +154,11 @@ a.vk.ko { background: #FEE7EC; color: #E11D48; border-color: #E11D48; }
 .st-sim:hover { text-decoration: underline; }
 .mx td a { white-space: nowrap; }
 @media print { .cu-sim, .nav-sim, .nav-maq, .st-sim { display: none; } }
+
+/* ---- Por que el sistema hace esto (porque.js) ---- */
+.cu-pq { margin: 8px 0 4px; padding: 10px 12px; border-radius: 10px; background: #F5F3FF; border: 1px solid #DDD6FE; font-size: 13.5px; }
+.cu-pq > b { display: block; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: #5B21B6; margin-bottom: 4px; }
+.cu-pq p { margin: 2px 0; }
+.cu-pq .pq-l { display: inline-block; min-width: 76px; font-weight: 700; color: #4C1D95; }
+.steps .st-pq { margin: 4px 0 6px; padding: 6px 10px; border-left: 3px solid #7C3AED; background: #FAF8FF; border-radius: 0 8px 8px 0; font-size: 13px; color: #3F3F46; }
+.steps .st-pq b { color: #4C1D95; }

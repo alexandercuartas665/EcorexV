@@ -399,3 +399,11 @@
 .am-row { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; font-size: 13px; }
 .am-acts { display: flex; flex-direction: column; gap: 8px; }
 .am-big { width: 100%; justify-content: center; padding: 12px; font-size: 14px; }
+
+/* ---- Por que de las simulaciones (js/porque.js) ---- */
+.sim-dock .pq { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 12px; font-weight: 400; color: var(--ink-2); display: grid; gap: 3px; }
+.sim-dock .pq .pq-t { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; color: var(--t-violet); text-transform: uppercase; letter-spacing: .04em; }
+.sim-dock .pq .pq-t svg { width: 13px; height: 13px; }
+.sim-dock .pq b { color: var(--ink); }
+.st .pq-p { display: block; margin-top: 3px; padding: 4px 8px; border-left: 3px solid var(--t-violet); background: var(--t-violet-bg); border-radius: 0 8px 8px 0; font-size: 11.5px; font-weight: 500; color: var(--ink-2); }
+.sim-card .pq-mini { display: block; margin-top: 4px; font-size: 11.5px; color: var(--ink-3); }

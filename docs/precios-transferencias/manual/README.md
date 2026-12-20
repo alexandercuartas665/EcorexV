@@ -14,6 +14,7 @@ Hecho con el metodo del kit de manuales simulados, variante **"sin aplicacion"**
 | `simulador.html` | 121 simulaciones (799 pasos) reproducidas sobre las capturas: la temporada completa (T1, 116 pasos: un encargo nuevo de punta a punta, todos los roles, sin reinicios), 12 historias de usuario (H1-H12, 149 pasos) y los 108 casos automaticos de la maqueta paso a paso (534 pasos; 48 de ellos son las novedades NV) con su veredicto CUMPLE / NO CUMPLE. Cursor, campos que se llenan y narracion. |
 | `capturas/*.html` | 812 pantallas de la maqueta congeladas (DOM serializado, sin scripts ni pestanas ocultas) a 1440x900. |
 | `capturas.js` | Tamano y marcas (x, y, w, h) de cada captura. |
+| `js/porque.js` | El "por que" de cada simulacion (objetivo, regla y que hace el sistema) y de sus pasos clave, por numero de paso de la maqueta. Es el mismo archivo que `../maqueta/js/porque.js`; lo leen el simulador en vivo, el simulador paso a paso y el generador del manual. |
 | `js/historias.js` | Temporada, historias y casos: pasos, captura, acciones (fill, pick, check, click, look), caso de uso del manual y, en los casos, esperado, obtenido y veredicto. |
 | `css/ecorex-pt.css` | CSS de la maqueta (ecorex.css + pt.css) que usan las capturas. |
 | `empaquetar.ps1` | Arma `Manual-PreciosTransferencia-ECOREX.zip` (no se versiona) que abre con doble clic. |

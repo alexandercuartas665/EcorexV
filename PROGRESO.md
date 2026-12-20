@@ -2,6 +2,19 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-20 (30) - Precios de Transferencia: el "por que" de cada simulacion y maqueta v4 en PROYECTOS
+
+**Agentes:** Claude Fable 5.1 (sesion precios-transferencias-docs) + 6 subagentes redactores en paralelo. Solo docs/precios-transferencias.
+
+**Hecho**
+- Maqueta v4 SUBIDA a la empresa PROYECTOS (prod) con OK del usuario: olas A-D, portada de escenarios y carga blindada (1839 archivos, API de plataforma).
+- Pedido del usuario: las simulaciones daban los pasos pero nada explicaba POR QUE el sistema los da. Decision (preguntado): por caso + pasos clave, visible en los dos simuladores y en el manual.
+- `maqueta/js/porque.js` (copia identica en `manual/js/porque.js`): para las 191 simulaciones (temporada, 16 historias, 174 casos) objetivo `q`, regla o norma `r` y que hace el sistema `s`, mas 1.353 frases "El sistema hace X porque Y" en los pasos de resultado (`p`, por numero de paso de la maqueta). Reglas citadas con su numero real (RN-PT, R1125, art. 260-x ET, compuertas); donde no hay norma dice "practica de la firma" o "regla de la maqueta". Validador `validar_porque.py`: 0 errores en los 6 trozos.
+- Donde se ve: simulador en vivo (recuadro en el dock del caso y frase bajo cada paso ya dado; "Regla" en cada tarjeta), simulador paso a paso del manual (recuadro en la ficha de la historia y "Por que" bajo la narracion del paso; en los casos la frase sale en el paso de resultado), manual (recuadro "Por que el sistema hace esto" en los 72 CU y 48 novedades: 120 recuadros y 225 frases en pasos) y CASOS-SIMULADOR-MAQUETA.md (174 casos con Por que / Regla / El sistema).
+- Sin recaptura: el dock no entra en las capturas. Cruce texto<->pantalla sin cambios (6 + 11 avisos conocidos).
+
+**Siguiente:** subir la v5 a PROYECTOS cuando el usuario de el OK.
+
 ## 2026-12-20 (29) - Precios de Transferencia: portada de escenarios y carga blindada de la maqueta
 
 **Agentes:** Claude Fable 5.1 (sesion precios-transferencias-docs). Solo docs/precios-transferencias.

@@ -137,3 +137,11 @@ button { font: inherit; }
   .steps { max-height: 260px; }
   .viewport { min-height: 60vh; }
 }
+
+/* ---- Por que (js/porque.js) ---- */
+.story-info .pq { margin: 8px 0 4px; padding: 8px 10px; border-radius: 10px; background: var(--surface-2, #f6f5ff); border: 1px solid var(--line); font-size: 12.5px; color: var(--ink-2); }
+.story-info .pq b { display: block; font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; color: #5B21B6; margin-bottom: 4px; }
+.story-info .pq p { margin: 2px 0; }
+.story-info .pq p span { display: inline-block; min-width: 68px; font-weight: 700; color: #4C1D95; }
+.step-pq { margin-top: 8px; padding: 6px 10px; border-left: 3px solid #7C3AED; background: #FAF8FF; border-radius: 0 8px 8px 0; font-size: 13px; color: var(--ink-2); }
+.step-pq b { color: #4C1D95; }

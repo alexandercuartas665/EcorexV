@@ -13,7 +13,7 @@
 - Donde se ve: simulador en vivo (recuadro en el dock del caso y frase bajo cada paso ya dado; "Regla" en cada tarjeta), simulador paso a paso del manual (recuadro en la ficha de la historia y "Por que" bajo la narracion del paso; en los casos la frase sale en el paso de resultado), manual (recuadro "Por que el sistema hace esto" en los 72 CU y 48 novedades: 120 recuadros y 225 frases en pasos) y CASOS-SIMULADOR-MAQUETA.md (174 casos con Por que / Regla / El sistema).
 - Sin recaptura: el dock no entra en las capturas. Cruce texto<->pantalla sin cambios (6 + 11 avisos conocidos).
 
-**Siguiente:** subir la v5 a PROYECTOS cuando el usuario de el OK.
+**Siguiente:** nada pendiente; v5 subida a PROYECTOS el 2026-12-20 con OK del usuario (1841 archivos).
 
 ## 2026-12-20 (29) - Precios de Transferencia: portada de escenarios y carga blindada de la maqueta
 

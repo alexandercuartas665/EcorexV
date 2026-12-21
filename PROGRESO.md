@@ -2,6 +2,10 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-21 - ECOREX.desarrollo: v0.16.515, integra menu "Conectar red" y cifras de TikTok (rama feat/marketing-conexiones-menu)
+
+- Integra fd65f17e + 723827f4 sin cambios (detalle en la entrada de marketing de abajo). Sin migracion.
+- Despues del despliegue el usuario reconecta la cuenta de TikTok para dar el permiso video.list.
 ## 2026-12-20 - Marketing: cifras de TikTok y menu "Conectar red" (ADR-0255 adenda; rama feat/marketing-conexiones-menu)
 
 - **Hecho**: TikTok ya configurado en prod (app LEAD_MANAGER, prefijo /mk/ verificado, cuenta conectada en BITCODE).

@@ -2,6 +2,34 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-22 (35) - Precios de Transferencia: manual regenerado con lo corregido
+
+- **Pedido:** tras el bloque del portal, el usuario eligio "Regenerar el manual ya" (parar las correcciones y
+  recapturar manual, temporada e historias con lo corregido hasta hoy).
+- **Agentes:** Claude Fable 5.2 (sesion precios-transferencias-docs), sin subagentes.
+- **Hecho (commit fba33671, solo `docs/precios-transferencias/`):**
+  - Guion de la temporada: de 124 a 136 pasos (principal del prestamo, sujecion preliminar, primer ingreso con
+    contrasena y segundo factor, brecha propuesta-admitida-vista por la socia, C-EXT pedida y autorizada,
+    informe maestro del grupo, notificacion del pais por pais, C-AM decidida por la socia, acuses con archivo).
+  - Historias h2, h4, h5, h6, h8, h9, h10, h11, h14 y h15 ajustadas (224 pasos en las 16).
+  - Recaptura completa a 1440x900: temporada 136/136, historias 224/224, **198 de 198 casos cumplen**;
+    2.075 capturas (antes 1.803). Duro 19 minutos.
+  - "Por que" de la temporada y de 10 historias renumerado y reescrito; el recuadro de CU-10 y CU-11 ya no
+    sale de otro caso (S2-13).
+  - Manual: 18 casos de uso reescritos, glosario, calendario del ano, reglas, roles y nota de estado;
+    `CASOS-DE-USO.md`, `RESULTADOS-CASOS.md` y `manual/README.md` al dia; la portada ya no lleva el aviso de
+    "version anterior".
+- **Bloqueos silenciosos encontrados al correr los guiones en seco (corregidos en el guion):** h10 decia
+  "emision aprobada" y el sistema respondia "C-EMI bloqueada"; h9 atribuia el bloqueo solo al residuo; h6
+  pedia quitar un anexo que no existia.
+- **Comprobado:** 0 desajustes entre leyendas y marcas en los 72 casos de uso; manual y simulador abiertos en
+  el navegador; archivos en ASCII y sin datos sensibles.
+- **No hecho:** siguen abiertos en la auditoria la declaracion y el analisis (3.9), las novedades (3.11 y
+  3.12) y los atajos de la temporada (3.14); el manual los muestra como estan hoy. PROYECTOS sigue en v5
+  (no se subio nada). El vault no se toco.
+- **Siguiente:** novedades o declaracion y analisis (esta pide 2 decisiones de la firma); o subir la v6 a
+  PROYECTOS, solo con OK expreso.
+
 ## 2026-12-22 (34) - Precios de Transferencia: controles del portal del cliente corregidos en la maqueta
 
 - **Pedido:** tras el bloque de norma, el usuario eligio "Portal del cliente" (paso 4 de la auditoria, tema 3.8).

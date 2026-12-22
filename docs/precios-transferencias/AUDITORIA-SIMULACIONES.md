@@ -400,3 +400,20 @@ Cruce contra las notas de la Capa 12 del vault:
   equivocado); se detecto al cargar, se restauro del ultimo commit y se reaplico. No llego
   a ningun commit.
 - El manual no se recapturo en esta ronda.
+
+## (17) 2026-12-22 - Regeneracion del manual
+
+- Motivo: el usuario pidio parar las correcciones y regenerar el manual con lo corregido
+  en los pasos 2, 3 y 4 de `AUDITORIA-CABO-A-RABO.md`.
+- Guiones fuera del repo actualizados: temporada (124 a 136 pasos) e historias h2, h4, h5,
+  h6, h8, h9, h10, h11, h14 y h15. Antes de capturar se corrieron en seco hasta que las 17
+  simulaciones llegaron al final, y se leyeron los avisos del sistema paso a paso para
+  descartar bloqueos silenciosos.
+- Bloqueos silenciosos que aparecieron y se corrigieron en el guion: h10 decia "emision
+  aprobada" pero el sistema respondia "C-EMI bloqueada" (la socia no puede guardar el F-C3
+  y el paquete estaba desactualizado); h9 atribuia el bloqueo solo al residuo cuando la
+  compuerta lista seis pendientes; h6 pedia quitar un anexo que no existia.
+- Recaptura: temporada 136 de 136, historias 224 de 224, 198 de 198 casos cumplen; 2.075
+  capturas.
+- "Por que": 215 entradas; se renumeraron y reescribieron las de t1 y 10 historias.
+- Cruce leyendas contra marcas: 0 desajustes de cantidad en los 72 casos de uso.

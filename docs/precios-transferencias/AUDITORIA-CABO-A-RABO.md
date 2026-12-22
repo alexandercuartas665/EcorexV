@@ -22,7 +22,8 @@ incoherencia que confunde; **C** menor.
 arregla. No se modifico la maqueta, el manual ni el vault.
 
 > Actualizacion 2026-12-22: ya se corrigieron en la maqueta los pasos 2, 3 y 4 del orden
-> sugerido (temas 3.1 a 3.8, 3.10 y 3.13). El detalle esta en la seccion 10. El resto sigue
+> sugerido (temas 3.1 a 3.8, 3.10 y 3.13) y el manual se regenero con eso (temporada,
+> historias, casos, capturas y "por que"). El detalle esta en la seccion 10. El resto sigue
 > abierto.
 
 ## 1. Veredicto
@@ -787,3 +788,54 @@ Lo que NO cubre este bloque (sigue abierto):
 - S2-14 (al enviar la matriz el sistema calcula solo el indicador MCG): va con el bloque de
   declaracion y analisis (tema 3.9).
 - S2-13 y S2-15 son textos del manual: se corrigen al regenerarlo.
+
+### 2026-12-22 - Manual regenerado con los pasos 2, 3 y 4
+
+A pedido del usuario se pararon las correcciones y se regenero el manual con lo corregido
+hasta hoy. No se toco la logica de la maqueta (solo `porque.js` y el numero de version de
+los archivos).
+
+Que se rehizo:
+
+- **Temporada t1**: de 124 a 136 pasos. Nuevos o reescritos: principal del prestamo y
+  sujecion preliminar en el alta; primer ingreso con contrasena y segundo factor propio;
+  brecha propuesta por el cliente, admitida por la firma y vista por la socia antes de
+  C-ARR; devolucion acotada al campo observado; cifras de la hoja 10 escritas por el
+  cliente; consulta externa pedida por el documentador y autorizada por el gerente
+  (C-EXT); validacion de cifras sin nada precargado; informe maestro del grupo,
+  notificacion del pais por pais y decision de la socia en C-AM; acuses con archivo,
+  numero y fecha (uno equivocado se rechaza). Termina en Presentado.
+- **Historias**: h2, h4, h5, h6, h8, h9, h10, h11, h14 y h15 ajustadas (224 pasos en las
+  16). En h10 el F-C3 lo guarda el documentador y se regenera el paquete antes de emitir;
+  en h5 la firma ya no invita terceros; en h11 el acuse rechazado es el que no corresponde.
+- **Casos**: los 198, recapturados paso a paso; 198 de 198 cumplen.
+- **Capturas**: 2.075 pantallas a 1440x900 (antes 1.803). Hoja de estilos de las capturas
+  reconstruida desde la maqueta.
+- **"Por que"**: renumerado y reescrito para la temporada y las 10 historias que cambiaron.
+- **Textos del manual**: 18 casos de uso reescritos (CU-04, 10, 11, 12, 16 a 19, 28, 29,
+  35, 38, 42, 44, 45, 59, 62 y 65), glosario (brecha y compuertas), calendario del ano (la
+  notificacion del pais por pais va en septiembre, con la declaracion), problemas
+  frecuentes, tabla de reglas y roles. `CASOS-DE-USO.md` y `RESULTADOS-CASOS.md`
+  regenerados.
+
+Hallazgos de texto que quedan cerrados con esto: S2-13 (el recuadro "por que" de CU-10 y
+CU-11 ya sale de H03 y H05) y, de S2-15, "quien registra la presentacion" y el paso
+duplicado de la temporada.
+
+Comprobaciones: recaptura sin fallos (una captura de h13 se repitio por un corte del
+servidor local); cada paso de caso de uso tiene tantas leyendas como marcas (0
+desajustes) y, en los pasos que cambiaron, cada leyenda se cotejo contra su marca; manual
+y simulador abiertos en el navegador (CU-10, CU-11, CU-44, temporada paso 30, h11 paso 9);
+archivos en ASCII y sin datos sensibles.
+
+Lo que el manual regenerado NO arregla (sigue abierto):
+
+- Tema 3.9 (declaracion y analisis), 3.11 y 3.12 (novedades): el manual muestra la maqueta
+  como esta hoy en esos puntos.
+- Tema 3.14 (temporada): siguen los pasos que resumen varias acciones en una (aprobar los
+  demas subtitulos, aceptar varios formularios seguidos) y el salto del reloj entre etapas.
+- De S2-15: en la temporada la firma adjunta un "organigrama" como soporte del grupo
+  despues de admitir la brecha de que no existe; el invitado externo de h4 usa un correo
+  del dominio del cliente. Son del guion y de la pantalla, no solo del texto.
+- El recuadro "por que" de CU-23 sigue tomando el caso D02 (paquete 1125); va con 3.9.
+- La maqueta publicada en la empresa de pruebas sigue en la v5: no tiene nada de esto.

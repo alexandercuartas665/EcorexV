@@ -2,7 +2,7 @@
 
 > SIMULACION: modulo en diseno, no construido. Banco de casos del manual simulado (`manual/index.html`), tomado de la
 > ficha `17 - Hand-off manual simulado Precios de Transferencia` del vault (olas 0 a 7) mas los casos propios de la maqueta.
-> Datos ficticios. Los 218 casos automaticos del simulador de la maqueta estan en `CASOS-SIMULADOR-MAQUETA.md`.
+> Datos ficticios. Los 239 casos automaticos del simulador de la maqueta estan en `CASOS-SIMULADOR-MAQUETA.md`.
 
 ## Actores
 
@@ -45,6 +45,10 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | CU-14 | La grilla de encargos con todo su poder | Socio (T-SOC) | Firma | filtros guardados, agrupacion con subtotales, filas marcadas e indicadores que filtran. | - | A05, H02 |
 | CU-59 | Vinculados: direcciones por fuente y grupo documentado | Documentador (T-DOC) | Firma | un vinculado puede traer direcciones de varias fuentes; si no coinciden se muestran todas con su fuente. Un encargo de grupo exige matriz ultima, directa y soporte antes de que la socia pueda aprobar C-AM. | - | S09, S10, TP04 |
 | CU-64 | Copiar la configuracion de un encargo a otro ano | Gerente (T-GER) | Firma | copiar un encargo lleva la configuracion (cliente, vinculados, tipos de operacion, metodo, alcance, programaciones) a un ano con parametros aprobados, nunca el contenido. | - | S25 |
+| CU-76 | Estado del encargo y de cada obligacion | Gerente (T-GER) | Firma | el encargo muestra uno de los once estados del requerimiento, de Borrador a Archivado, y cada obligacion el suyo (Pendiente, Documentada, Entregada al cliente, Presentada). El estado no se escoge: se deduce de lo que paso. | - | ES-01, ES-04 |
+| CU-77 | Lector del cliente: consulta y descarga | Lector del cliente (C-LEC) | Cliente | el lector ve lo que su empresa entrego y descarga lo que la firma publico. No diligencia, no envia, no invita a nadie y no carga acuses ni archivos. | - | RL-01, RL-02, RL-03 |
+| CU-78 | Invitado externo: una seccion, un encargo y fecha de vencimiento | Invitado externo (C-INV) | Cliente | una persona de fuera de la empresa (por ejemplo, de la casa matriz) diligencia solo la seccion que le asignaron, de un solo encargo y hasta una fecha. Vencida, su portal deja de abrir y solo el administrador de la empresa lo renueva. | - | RL-04, RL-05, RL-06 |
+| CU-79 | Usuarios y accesos: administrador de plataforma y soporte | Administrador de plataforma (T-ADM) y Soporte (T-SOP) | Configuracion | el administrador de plataforma y soporte trabajan en una sola pantalla: quien entra, con que rol y como esta su acceso. Ninguno de los dos lee el contenido de los encargos. | - | RL-07, RL-08, RL-09, RL-10, RL-11, RL-12 |
 
 ## C. Formularios del cliente (Ola 2)
 
@@ -107,19 +111,21 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 
 | CU | Caso | Actor | Perfil | Resultado esperado | Ficha | Caso automatico |
 |---|---|---|---|---|---|---|
-| CU-39 | Registrar un hallazgo: sin evidencia RI-nn no se guarda | Calidad (T-QA) | Firma | sin RI-nn se rechaza (RN-PT-91); con severidad, tipo y evidencia se guarda. | G01 | G01 |
-| CU-40 | Hallazgos y semaforo; solo Calidad cierra, con evidencia | Calidad (T-QA) | Firma | un A abierto pone el semaforo en rojo, un B en amarillo, un C no lo cambia (RN-PT-92); solo Calidad cierra y con evidencia de la correccion. | G02 | G01, G08, H02 |
+| CU-39 | Registrar un hallazgo: sin evidencia RI-nn no se guarda | Calidad (T-QA) | Firma | sin RI-nn se rechaza (RN-PT-91); con severidad, capa, tipo y evidencia se guarda y recibe su codigo (C2-1). | G01 | G01 |
+| CU-40 | Hallazgos y semaforo; solo Calidad cierra, con evidencia | Calidad (T-QA) | Firma | un A abierto pone el semaforo en rojo, un B en amarillo, un C o un D no lo cambian (RN-PT-92); solo Calidad cierra y con evidencia de la correccion. | G02 | G01, G08, H02 |
 | CU-41 | El documentador no puede aprobar la emision | Documentador (T-DOC) | Firma | bloqueado por segregacion: solo el socio aprueba C-EMI. | G03 | G02 |
-| CU-42 | El socio aprueba la emision (C-EMI) | Socio (T-SOC) | Firma | con un hallazgo A abierto, residuos o el documento fuera de Candidato no se aprueba; con todo en orden (F-C3 guardado, paquete de la declaracion vigente y compuertas C-AM y C-EXT decididas), si. Si algo cambia despues, la aprobacion se cae. | G04 | G02, G03, TP03 |
+| CU-42 | El socio aprueba la emision (C-EMI) | Socio (T-SOC) | Firma | con un hallazgo A sin resolver, residuos, el documento fuera de Candidato o sin una revision de calidad vigente no se aprueba; con todo en orden (F-C3 guardado, paquete de la declaracion vigente, informe de revision emitido y compuertas C-AM y C-EXT decididas), si. Si algo cambia despues, la aprobacion se cae. | G04 | G02, G03, TP03 |
 | CU-43 | Publicar la version y que el cliente descargue | Gerente (T-GER) y Administrador del cliente (C-ADM) | Firma, Cliente | version inmutable con huella SHA-256; enlace de 15 minutos; cada descarga e intento vencido quedan en la bitacora (RN-PT-97). | G05 | G09, H07 |
 | CU-71 | Suplencia de la socia para aprobar la emision | Socia (T-SOC) | Firma | cuando la socia no esta, delega su aprobacion de la emision (C-EMI) en otro socio por fechas. La suplencia vence sola y queda en la bitacora de cada aprobacion. | - | OP06, OP07, OP08 |
 | CU-72 | Aprobar la emision desde el celular | Socio (T-SOC) | Firma | el gerente pide la aprobacion al celular del socio del encargo (o de su suplente vigente) con un enlace personal; el socio revisa y aprueba en el telefono. | - | OP09, OP10 |
+| CU-73 | Informe de revision y matriz de hallazgos | Calidad (T-QA) | Firma | cada ronda de revision deja en el expediente el informe de revision y la matriz de hallazgos, con el semaforo de calidad del momento; la siguiente ronda dice que paso con cada hallazgo de la anterior. Sin una revision vigente la socia no puede aprobar la emision. | - | CA-03, CA-04, CA-05 |
+| CU-74 | Hallazgo parcial o aceptado con motivacion | Calidad (T-QA) y Socia (T-SOC) | Firma | un hallazgo corregido a medias queda Parcial y sigue bloqueando; si no se va a corregir, la socia del encargo lo acepta con una motivacion escrita y deja de bloquear. Los cuatro estados del requerimiento: Abierto, Parcial, Cerrado y Aceptado con motivacion. | - | CA-01, CA-02 |
 
 ## H. Presentacion, seguimiento y flujos programados (Ola 7)
 
 | CU | Caso | Actor | Perfil | Resultado esperado | Ficha | Caso automatico |
 |---|---|---|---|---|---|---|
-| CU-44 | Estado por obligacion y acuses | Administrador del cliente (C-ADM) | Cliente | el cliente carga el archivo del acuse de cada obligacion, con su numero y su fecha; el sistema verifica que corresponda (formulario, NIT, ano y version publicada). Con todos, el encargo queda Presentado y el pais por pais Notificado con el acuse de la declaracion. | H01 | H08 |
+| CU-44 | Estado por obligacion y acuses | Administrador del cliente (C-ADM) | Cliente | el cliente carga el archivo del acuse de cada obligacion, con su numero y su fecha; el sistema verifica que corresponda (formulario, NIT, ano y version publicada). Con todos, cada obligacion queda Presentada y el pais por pais Notificado con el acuse de la declaracion; el encargo sigue Entregado hasta que la socia lo cierre (CU-75). | H01 | H08 |
 | CU-45 | Calcular la exposicion por presentar tarde | Socio (T-SOC) | Firma | sancion con fechas, base, tarifa, minimo, tope que limito, reduccion del art. 640 del ET y norma; los dias pueden contarse calendario o habiles. Es una estimacion de exposicion, no una liquidacion. | H02 | G04, H10 |
 | CU-46 | Cartera: semaforos y vencimientos | Socio (T-SOC) | Firma | cartera con encargos por color, barras por etapa, vencimientos de 6 semanas y rojos con su motivo; el encargo en riesgo se encuentra con un clic. | H03 | H02, H09, B03 |
 | CU-47 | Bitacora de mejora continua | Calidad (T-QA), Metodologia (T-MET) y Socio (T-SOC) | Configuracion | el mismo tipo de hallazgo en tres encargos genera una alerta y una propuesta de cambio; metodologia la acepta, la socia la aprueba y sube la version de la biblioteca. | H04 | G10 |
@@ -129,12 +135,13 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | CU-67 | Pais por pais: rol de la entidad, umbral y tabla por jurisdiccion | Gerente (T-GER) y Documentador (T-DOC) | Firma | la entidad presenta el informe pais por pais si es matriz residente, sustituta designada o entidad por falla sistemica, y el grupo supera 81.000.000 UVT; la tabla por jurisdiccion se valida antes del XML: debe traer a Colombia, al pais de la matriz y mas de un pais. | - | CB01, CB02, CB03 |
 | CU-68 | Notificacion del pais por pais | Documentador (T-DOC) | Firma | toda entidad del grupo notifica quien presenta el pais por pais: en las casillas 37 a 44 del F120 si declara, o por correo a la DIAN si no. Si la que presenta es la propia entidad, la notificacion lleva sus datos. | - | CB03, CB04, CB05, MC02, MC03, MC05 |
 | CU-70 | Hora Colombia y UTC en la bitacora y en la presentacion | Gerente (T-GER) | Firma | cada evento guarda la hora; se muestra en hora Colombia (UTC-5) o en UTC. El vencimiento legal es una fecha del calendario colombiano, sin hora. | - | OP04, OP05 |
+| CU-75 | Cerrar el encargo; el archivo llega solo | Socia (T-SOC) | Firma | con el acuse de todas las obligaciones y sin hallazgos por resolver, la socia del encargo lo cierra: queda en solo consulta, el sistema lo archiva a los 30 dias y lo conserva 10 anos desde el cierre. Los dos plazos son parametros. | - | ES-02, ES-03 |
 
 ## Simulaciones del manual (temporada completa e historias)
 
 | Id | Tipo | Titulo | Perfil | Pasos |
 |---|---|---|---|---|
-| T1 | temporada | Temporada completa: un encargo nuevo de punta a punta | Configuracion, Firma, Cliente | 166 |
+| T1 | temporada | Temporada completa: un encargo nuevo de punta a punta | Configuracion, Firma, Cliente | 171 |
 | H1 | historia | Nueva temporada: parametros del ano gravable | Configuracion | 9 |
 | H2 | historia | Encargo nuevo: de la biblioteca a la activacion por la socia | Firma | 22 |
 | H3 | historia | Primer dia del cliente en el portal | Cliente | 6 |
@@ -144,12 +151,12 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | H7 | historia | Matriz de operaciones y paquete del formato 1125 | Firma | 15 |
 | H8 | historia | Analisis economico: rango, ajuste a la mediana y F-C3 | Firma | 10 |
 | H9 | historia | Documento del informe local: de la plantilla a Candidato | Firma | 17 |
-| H10 | historia | De la revision de calidad a la emision | Firma | 16 |
-| H11 | historia | Publicar, descargar, cargar acuses y vigilar la cartera | Firma, Cliente | 16 |
+| H10 | historia | De la revision de calidad a la emision | Firma | 17 |
+| H11 | historia | Publicar, descargar, cargar acuses y vigilar la cartera | Firma, Cliente | 19 |
 | H12 | historia | Mejora continua: el mismo hallazgo en tres encargos | Configuracion | 7 |
 | H13 | historia | El catalogo oficial de formularios: F2 riesgos, F3, F4, F5, F6 y la MAT | Firma, Cliente | 16 |
 | H14 | historia | Las reglas de la nota 13 en pantalla | Configuracion, Firma, Cliente | 22 |
 | H15 | historia | Informe maestro y pais por pais | Firma | 30 |
 | H16 | historia | Entregables y operacion | Firma | 17 |
 
-Ademas, los 218 casos automaticos de la maqueta tienen su simulacion paso a paso con veredicto (ver `RESULTADOS-CASOS.md`).
+Ademas, los 239 casos automaticos de la maqueta tienen su simulacion paso a paso con veredicto (ver `RESULTADOS-CASOS.md`).

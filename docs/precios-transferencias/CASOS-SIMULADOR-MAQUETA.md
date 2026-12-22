@@ -4,7 +4,7 @@
 
 Maqueta: `maqueta/index.html` (abrir en el navegador; pestana **Simulador de casos**). Cada caso restaura el estado base, mueve la interfaz real con un cursor simulado y verifica el resultado esperado. Enlace directo a un caso: `index.html#caso=A01`.
 
-Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **218 de 218 cumplen**.
+Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **239 de 239 cumplen**.
 
 ## Indice
 
@@ -228,6 +228,27 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 | TP02 | Temporada: calendario y cierre | La verificacion no corre contra un paquete de la declaracion desactualizado | T-DOC | - | CUMPLE |
 | TP03 | Temporada: calendario y cierre | La socia ve el ajuste a la mediana antes de aprobar la emision | T-SOC | Diego (T-DOC) | CUMPLE |
 | TP04 | Temporada: calendario y cierre | Sin organigrama (brecha admitida), el soporte del grupo sale del expediente | T-DOC | - | CUMPLE |
+| CA-01 | Calidad y emision | El hallazgo lleva capa, severidad y codigo; C6 solo con consulta externa | T-QA | - | CUMPLE |
+| CA-02 | Calidad y emision | Un hallazgo Parcial sigue bloqueando; la socia lo acepta con motivacion | T-QA | Sofia (T-SOC) | CUMPLE |
+| CA-03 | Calidad y emision | Informe de revision, matriz de hallazgos y control de cierre entre rondas | T-QA | - | CUMPLE |
+| CA-04 | Calidad y emision | Sin revision de calidad emitida no se aprueba la emision | T-SOC | Carla (T-QA) | CUMPLE |
+| CA-05 | Calidad y emision | El hallazgo que abre el sistema nace sin capa: Calidad se la asigna | T-DOC | Carla (T-QA) | CUMPLE |
+| ES-01 | Estados y cierre | Al publicar, el encargo pasa a Entregado y cada obligacion a Entregada al cliente | T-GER | Tatiana (C-ADM) | CUMPLE |
+| ES-02 | Estados y cierre | La socia cierra el encargo con todos los acuses; queda en solo consulta y se archiva solo | T-SOC | - | CUMPLE |
+| ES-03 | Estados y cierre | No se cierra sin los acuses, con un hallazgo sin resolver, ni lo cierra quien no es la socia | T-GER | Sofia (T-SOC) | CUMPLE |
+| ES-04 | Estados y cierre | La grilla y la ficha muestran el estado del encargo, no la columna del tablero | T-GER | - | CUMPLE |
+| RL-01 | Roles y portal | El lector consulta un formulario, pero no lo diligencia ni lo envia | C-LEC | - | CUMPLE |
+| RL-02 | Roles y portal | El lector descarga un entregable publicado y la descarga queda registrada | C-LEC | - | CUMPLE |
+| RL-03 | Roles y portal | El lector no invita a nadie ni carga acuses o archivos | C-LEC | - | CUMPLE |
+| RL-04 | Roles y portal | La invitada externa diligencia solo la seccion que le asignaron | C-INV | - | CUMPLE |
+| RL-05 | Roles y portal | La invitada no abre archivos de otro encargo de la misma empresa | C-INV | - | CUMPLE |
+| RL-06 | Roles y portal | El acceso de la invitada vence solo y el administrador de la empresa lo renueva con fecha | C-INV | Mario (C-ADM) | CUMPLE |
+| RL-07 | Roles y portal | El administrador de plataforma ve usuarios y accesos, nunca el contenido | T-ADM | - | CUMPLE |
+| RL-08 | Roles y portal | El administrador de plataforma bloquea un acceso con motivo y luego lo reactiva | T-ADM | Paula (C-COL) | CUMPLE |
+| RL-09 | Roles y portal | El administrador de plataforma no abre un encargo ni otra pantalla, ni por peticion directa | T-ADM | - | CUMPLE |
+| RL-10 | Roles y portal | Soporte reenvia una invitacion vencida | T-SOP | - | CUMPLE |
+| RL-11 | Roles y portal | Soporte no bloquea ni reactiva accesos | T-SOP | - | CUMPLE |
+| RL-12 | Roles y portal | Soporte no lee el contenido de un encargo | T-SOP | - | CUMPLE |
 
 ## Alta y configuracion
 
@@ -614,7 +635,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 4. Abrir de nuevo la programacion
 5. Pulsar Disparar ahora
 
-**Resultado obtenido:** CUMPLE - Dias antes 50 - Disparada - tarea T-PT-0028
+**Resultado obtenido:** CUMPLE - Dias antes 50 - Disparada - tarea T-PT-0029
 
 ### F03 - El tablero bloquea avanzar sin compuerta
 
@@ -646,7 +667,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 5. Abrir la tarjeta: diagrama del flujo con la etapa actual
 6. Pestana Aplicaciones: formularios vinculados del constructor
 
-**Resultado obtenido:** CUMPLE - T-PT-0028 en PRY-0071 - formularios vinculados: FORX-206 - Pendiente
+**Resultado obtenido:** CUMPLE - T-PT-0029 en PRY-0071 - formularios vinculados: FORX-206 - Pendiente
 
 ### F05 - El avance de la tarea respeta la compuerta del flujo
 
@@ -701,7 +722,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 - **Lo hace:** Carla Calidad (T-QA)
 - **Contexto:** La revisora de calidad registra un hallazgo A sobre INDUSTRIAS MUESTRA.
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** Sin RI-nn se rechaza (RN-PT-91); con RI-07 se guarda y el semaforo pasa a rojo (RN-PT-92).
+- **Esperado:** Sin RI-nn se rechaza (RN-PT-91); con su capa y la RI-07 se guarda con el codigo C2-1 y el semaforo pasa a rojo (RN-PT-92).
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
@@ -709,16 +730,17 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 2. Pulsar Nuevo hallazgo
 3. Escribir la descripcion sin RI y guardar: rechazado
 4. Elegir el tipo AL-DI
-5. Elegir la evidencia RI-07 y guardar: semaforo en rojo
+5. Elegir la capa C2
+6. Elegir la evidencia RI-07 y guardar: semaforo en rojo
 
-**Resultado obtenido:** CUMPLE - Semaforo rojo - 2 hallazgos
+**Resultado obtenido:** CUMPLE - Semaforo rojo - 2 hallazgos - codigo C2-1
 
 ### G02 - C-EMI: solo el socio aprueba y nunca con hallazgo A abierto
 
 - **Lo hace:** Diego Documentador (T-DOC) - **Relevo:** Sofia (T-SOC), Carla (T-QA)
 - **Contexto:** SERVICIOS PRUEBA tiene un hallazgo A abierto. El documentador intenta aprobar; luego la socia.
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** Documentador rechazado; socia bloqueada por el hallazgo; Diego corrige la DI, guarda el F-C3 y verifica (Candidato); Calidad cierra con evidencia; la socia aprueba.
+- **Esperado:** Documentador rechazado; socia bloqueada por el hallazgo; Diego corrige la DI, guarda el F-C3 y verifica (Candidato); Calidad cierra con evidencia y emite el informe de revision; la socia aprueba.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
@@ -743,11 +765,12 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 19. Pulsar Cerrar hallazgo
 20. Escribir la evidencia del cierre
 21. Elegir la evidencia RI-02 y cerrar
-22. Ahora entra Sofia (socia)
-23. Abrir SERVICIOS PRUEBA
-24. Aprobar la emision
+22. Pulsar Emitir informe de revision: la revision de calidad queda emitida y vigente
+23. Ahora entra Sofia (socia)
+24. Abrir SERVICIOS PRUEBA
+25. Aprobar la emision
 
-**Resultado obtenido:** CUMPLE - Aprobado por: Sofia Socia - etapa Aprobacion (C-EMI)
+**Resultado obtenido:** CUMPLE - Aprobado por: Sofia Socia - estado Emision aprobada - revisiones de calidad: 1
 
 ### G03 - La socia aprueba, el gerente publica y el cliente presenta y carga el acuse
 
@@ -837,7 +860,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 7. Vista Lista: una fila por obligacion con fecha y estado
 8. Volver a Mis encargos
 
-**Resultado obtenido:** CUMPLE - 4 encargo(s) - 12 vencimiento(s) - de otros clientes: no
+**Resultado obtenido:** CUMPLE - 4 encargo(s) - 13 vencimiento(s) - de otros clientes: no
 
 ### H12 - El cliente con varios encargos llega a cada uno desde su inicio
 
@@ -1659,7 +1682,8 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 10. Elegir severidad C
 11. Elegir el tipo Formato
 12. Elegir la evidencia RI-01
-13. Escribir la descripcion y guardar: el semaforo no cambia
+13. Elegir la capa C5
+14. Escribir la descripcion y guardar: el semaforo no cambia
 
 **Resultado obtenido:** CUMPLE - Antes amarillo - cerrado por Carla Calidad - ahora verde
 
@@ -1695,14 +1719,15 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 2. Pulsar Nuevo hallazgo
 3. Elegir el tipo AL-DI
 4. Elegir la evidencia RI-07
-5. Escribir la descripcion y guardar
-6. Ir a Biblioteca - Mejora continua: alerta en 3 encargos
-7. Proponer el cambio en el 3.2
-8. Ahora entra Laura (responsable de metodologia)
-9. Aceptar la propuesta: queda como v4 en aprobacion
-10. Ahora entra Sofia (socia)
-11. Ir a la Biblioteca: la v4 espera su decision
-12. Aprobar y publicar la v4: sube la version
+5. Elegir la capa C2
+6. Escribir la descripcion y guardar
+7. Ir a Biblioteca - Mejora continua: alerta en 3 encargos
+8. Proponer el cambio en el 3.2
+9. Ahora entra Laura (responsable de metodologia)
+10. Aceptar la propuesta: queda como v4 en aprobacion
+11. Ahora entra Sofia (socia)
+12. Ir a la Biblioteca: la v4 espera su decision
+13. Aprobar y publicar la v4: sube la version
 
 **Resultado obtenido:** CUMPLE - Biblioteca v4 - 3 encargos
 
@@ -2207,10 +2232,11 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 3. Elegir severidad A
 4. Elegir el tipo AL-DI
 5. Elegir la evidencia RI-07
-6. Escribir la descripcion y guardar: C-EMI vuelve sola a Pendiente
-7. Ahora entra Andres (gerente del encargo)
-8. Abrir el documento
-9. Intentar publicar: bloqueado
+6. Elegir la capa C2
+7. Escribir la descripcion y guardar: C-EMI vuelve sola a Pendiente
+8. Ahora entra Andres (gerente del encargo)
+9. Abrir el documento
+10. Intentar publicar: bloqueado
 
 **Resultado obtenido:** CUMPLE - Antes: C-EMI aprobada - despues del hallazgo: pendiente - historial: 1 - publicado: no
 
@@ -2670,7 +2696,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 14. Ir a Parametros
 15. Aprobar los parametros del AG 2025
 
-**Resultado obtenido:** CUMPLE - EMPRESA DEMO: 2026-09-09 > 2026-09-16 - tareas 27 > 27 (sin duplicar) - programacion DI: 2026-09-16 - avisos a gerentes: 10 - presentado sin mover: 2026-09-18
+**Resultado obtenido:** CUMPLE - EMPRESA DEMO: 2026-09-09 > 2026-09-16 - tareas 28 > 28 (sin duplicar) - programacion DI: 2026-09-16 - avisos a gerentes: 10 - presentado sin mover: 2026-09-18
 
 ### NV-E03 - El cliente deja de estar obligado
 
@@ -2895,7 +2921,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 5. Correr el worker otra vez: no duplica
 6. Cerrar el reloj
 
-**Resultado obtenido:** CUMPLE - Disparos tardios: 3 de 3 (T-PT-0028 le tocaba 2026-07-19, T-PT-0029 le tocaba 2026-07-23, T-PT-0030 le tocaba 2026-07-24) - omitido: Omitida - ofrecido: Por revisar - segunda corrida: 0 tareas nuevas
+**Resultado obtenido:** CUMPLE - Disparos tardios: 3 de 3 (T-PT-0029 le tocaba 2026-07-19, T-PT-0030 le tocaba 2026-07-23, T-PT-0031 le tocaba 2026-07-24) - omitido: Omitida - ofrecido: Por revisar - segunda corrida: 0 tareas nuevas
 
 ### NV-G02 - Un flujo se dispara dos veces
 
@@ -4407,6 +4433,399 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 3. Pulsar Usar el certificado de existencia del expediente
 
 **Resultado obtenido:** CUMPLE - Soporte del grupo: certificado-existencia.pdf - RI-01
+
+## Calidad y emision
+
+### CA-01 - El hallazgo lleva capa, severidad y codigo; C6 solo con consulta externa
+
+- **Lo hace:** Carla Calidad (T-QA)
+- **Contexto:** Carla (calidad) registra una observacion de forma en INDUSTRIAS MUESTRA.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Sin capa no se guarda; la capa C6 se rechaza porque el encargo no tuvo consulta externa; con C1 nace el hallazgo C1-1 con severidad D, que no mueve el semaforo de calidad.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir INDUSTRIAS MUESTRA: un hallazgo B (C3-1) abierto
+2. Pulsar Hallazgo
+3. Elegir severidad D (observacion)
+4. Elegir el tipo Formato
+5. Elegir la evidencia RI-01
+6. Escribir lo que dice el documento
+7. Guardar sin capa: rechazado
+8. Elegir la capa C6 (consultas externas)
+9. Guardar: rechazado, el encargo no tuvo consulta externa
+10. Elegir la capa C1
+11. Guardar: nace el hallazgo C1-1 y el semaforo sigue en amarillo
+
+**Resultado obtenido:** CUMPLE - Sin capa: rechazado - C6 sin consulta externa: rechazado - hallazgo C1-1 severidad D - semaforo de calidad amarillo
+
+### CA-02 - Un hallazgo Parcial sigue bloqueando; la socia lo acepta con motivacion
+
+- **Lo hace:** Carla Calidad (T-QA) - **Relevo:** Sofia (T-SOC)
+- **Contexto:** SERVICIOS PRUEBA tiene el hallazgo A C2-1 abierto. Calidad lo deja en Parcial; la socia decide aceptarlo con motivacion.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Parcial cuenta como sin resolver y la emision sigue bloqueada; Calidad no puede aceptarlo; la socia lo acepta con una motivacion que explique la decision, y el hallazgo deja de bloquear.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir SERVICIOS PRUEBA: hallazgo A (C2-1) abierto, semaforo en rojo
+2. Pulsar Parcial en el hallazgo
+3. Escribir que se corrigio
+4. Escribir que falta
+5. Guardar: queda Parcial y sigue contando como sin resolver
+6. Carla pulsa Aceptar: esa decision es de la socia
+7. Ahora entra Sofia (socia)
+8. Abrir SERVICIOS PRUEBA
+9. Intentar aprobar la emision: bloqueada por el hallazgo A sin resolver
+10. Pulsar Aceptar en el hallazgo
+11. Escribir una motivacion de dos letras
+12. Aceptar: rechazado, la motivacion debe explicar la decision
+13. Escribir la motivacion
+14. Aceptar con motivacion: el hallazgo deja de bloquear
+
+**Resultado obtenido:** CUMPLE - Hallazgo C2-1: Aceptado con motivacion por Sofia Socia - en Parcial la emision estaba bloqueada: si - motivacion corta: rechazada - hallazgos que bloquean ahora: 0
+
+### CA-03 - Informe de revision, matriz de hallazgos y control de cierre entre rondas
+
+- **Lo hace:** Carla Calidad (T-QA)
+- **Contexto:** Carla cierra la primera ronda de revision de INDUSTRIAS MUESTRA con un hallazgo B abierto; despues lo cierra y emite la segunda.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Cada ronda deja el informe de revision y la matriz de hallazgos en el expediente; si nada cambio no se emite otra; al cerrar el hallazgo la ronda 1 queda sin efecto y la ronda 2 trae el control de cierre.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir INDUSTRIAS MUESTRA: un hallazgo B abierto y ninguna revision emitida
+2. Pulsar Emitir informe de revision: revision 1, semaforo amarillo
+3. Pulsar de nuevo: nada cambio, la revision 1 sigue vigente
+4. Pulsar Cerrar en el hallazgo C3-1
+5. Escribir la evidencia del cierre
+6. Elegir la evidencia RI-06
+7. Cerrar el hallazgo: la revision 1 queda sin efecto
+8. Emitir el informe de revision 2: semaforo verde y control de cierre
+
+**Resultado obtenido:** CUMPLE - 2 revisiones - ronda 1 amarillo, ronda 2 verde - control de cierre: de 1 hallazgo(s) sin resolver, 1 cerrado(s), 0 aceptado(s) con motivacion, 0 parcial(es) y 0 abierto(s); 0 nuevo(s) - informe y matriz en el expediente: si
+
+### CA-04 - Sin revision de calidad emitida no se aprueba la emision
+
+- **Lo hace:** Sofia Socia (T-SOC) - **Relevo:** Carla (T-QA)
+- **Contexto:** TECNOLOGIA SIMULADA tiene matriz, analisis y documento listos, pero Calidad no ha emitido su informe de revision.
+- **Asi arranca:** TECNOLOGIA SIMULADA esta lista para emitir, pero Calidad todavia no ha emitido el informe de revision.
+- **Esperado:** La socia no puede aprobar: C-EMI exige la revision de calidad cerrada. Calidad emite el informe y entonces la socia aprueba.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir TECNOLOGIA SIMULADA
+2. Intentar aprobar la emision: falta la revision de calidad
+3. Ahora entra Carla (revisora de calidad)
+4. Abrir TECNOLOGIA SIMULADA
+5. Pulsar Emitir informe de revision: revision 1, semaforo verde
+6. Ahora entra Sofia (socia)
+7. Abrir TECNOLOGIA SIMULADA
+8. Aprobar la emision
+
+**Resultado obtenido:** CUMPLE - Sin revision: bloqueada - revision 1 por Carla Calidad - aprobo Sofia Socia - estado Emision aprobada
+
+### CA-05 - El hallazgo que abre el sistema nace sin capa: Calidad se la asigna
+
+- **Lo hace:** Diego Documentador (T-DOC) - **Relevo:** Carla (T-QA)
+- **Contexto:** En SERVICIOS PRUEBA la declaracion informativa dice un metodo en la fila 2 y el informe local analiza otro. Diego corre la verificacion cruzada.
+- **Asi arranca:** SERVICIOS PRUEBA aun no tiene hallazgos. En la fila 2, la declaracion informativa dice un metodo y el informe local analiza otro.
+- **Esperado:** El cotejo abre solo un hallazgo A, sin capa; Calidad no puede emitir su informe hasta asignarla; al elegirla el hallazgo recibe su codigo.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir el documento de SERVICIOS PRUEBA
+2. Correr la verificacion cruzada: el cotejo encuentra la diferencia y abre un hallazgo A
+3. Ahora entra Carla (revisora de calidad)
+4. Abrir SERVICIOS PRUEBA: el hallazgo del sistema esta sin capa
+5. Pulsar Emitir informe de revision: rechazado, falta asignar la capa
+6. Elegir la capa C2 en el hallazgo: recibe el codigo C2-1
+7. Emitir el informe de revision: revision 1, semaforo rojo
+
+**Resultado obtenido:** CUMPLE - Hallazgo del sistema: C2-1 (A) - informe sin capa: rechazado - revision 1: rojo
+
+## Estados y cierre
+
+### ES-01 - Al publicar, el encargo pasa a Entregado y cada obligacion a Entregada al cliente
+
+- **Lo hace:** Andres Gerente (T-GER) - **Relevo:** Tatiana (C-ADM)
+- **Contexto:** La socia ya aprobo la emision de TECNOLOGIA SIMULADA. El gerente publica la version 1.
+- **Asi arranca:** La socia ya aprobo la emision (C-EMI) de TECNOLOGIA SIMULADA; falta publicar.
+- **Esperado:** El encargo pasa de Emision aprobada a Entregado; cada obligacion queda Entregada al cliente, y el cliente ve que falta presentarla.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir TECNOLOGIA SIMULADA: estado Emision aprobada
+2. Ir a Documento
+3. Publicar la version 1
+4. Volver a Resumen: el encargo esta Entregado y cada obligacion Entregada al cliente
+5. Ahora entra Tatiana (administradora del cliente)
+6. Paso 3 del encargo: cada obligacion esta entregada y falta presentarla
+
+**Resultado obtenido:** CUMPLE - Antes: Emision aprobada - ahora: Entregado - obligaciones Entregada al cliente: 4 de 4 - el cliente ve que falta presentar: si
+
+### ES-02 - La socia cierra el encargo con todos los acuses; queda en solo consulta y se archiva solo
+
+- **Lo hace:** Sofia Socia (T-SOC)
+- **Contexto:** FARMA DEMOSTRATIVA esta Entregado y el cliente ya cargo el acuse de sus cuatro obligaciones.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** La socia cierra el encargo; desde ahi no se modifica; a los 30 dias el sistema lo archiva solo y lo conserva 10 anos desde el cierre (los dos plazos son parametros).
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir FARMA DEMOSTRATIVA: Entregado, con sus cuatro acuses
+2. Pulsar Cerrar el encargo: obligaciones cumplidas, calidad y retencion
+3. Confirmar el cierre: queda Cerrado, en solo consulta
+4. Ir a la Matriz
+5. Pulsar Agregar operacion: un encargo cerrado no se modifica
+6. Adelantar el reloj 30 dias: llega la fecha de archivo
+7. Cerrar el reloj: el encargo quedo Archivado
+
+**Resultado obtenido:** CUMPLE - Cerro Sofia Socia - operaciones tras el intento: 2 (antes 2) - estado Archivado - archivado el 2026-08-14 - se conserva hasta 2036-07-15
+
+### ES-03 - No se cierra sin los acuses, con un hallazgo sin resolver, ni lo cierra quien no es la socia
+
+- **Lo hace:** Andres Gerente (T-GER) - **Relevo:** Sofia (T-SOC)
+- **Contexto:** El gerente y luego la socia intentan cerrar dos encargos que todavia no cumplen.
+- **Asi arranca:** TECNOLOGIA SIMULADA ya fue publicada y entregada al cliente, que aun no carga los acuses. En FARMA DEMOSTRATIVA, con todos los acuses, Calidad dejo un hallazgo C abierto despues de la entrega.
+- **Esperado:** El gerente no cierra (lo cierra la socia del encargo); sin los acuses del cliente el encargo sigue Entregado; con un hallazgo de calidad sin resolver tampoco se cierra.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir TECNOLOGIA SIMULADA: Entregado, sin acuses
+2. El gerente pulsa Cerrar el encargo: lo cierra la socia
+3. Ahora entra Sofia (socia)
+4. Abrir TECNOLOGIA SIMULADA
+5. Pulsar Cerrar el encargo: faltan los acuses del cliente
+6. Abrir FARMA DEMOSTRATIVA: con sus acuses y un hallazgo C abierto
+7. Pulsar Cerrar el encargo: queda un hallazgo sin resolver
+
+**Resultado obtenido:** CUMPLE - Gerente: rechazado - sin acuses: rechazado - con hallazgo sin resolver: rechazado - los dos siguen Entregado
+
+### ES-04 - La grilla y la ficha muestran el estado del encargo, no la columna del tablero
+
+- **Lo hace:** Andres Gerente (T-GER)
+- **Contexto:** El gerente revisa en que estado va cada encargo.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** La grilla tiene la columna Estado con los estados del requerimiento, y la ficha muestra la cadena completa, de Borrador a Archivado, con el estado actual marcado.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Encargos: la columna Estado (mirar)
+2. Abrir INDUSTRIAS MUESTRA: la cadena de once estados, en En elaboracion
+
+**Resultado obtenido:** CUMPLE - 11 estados y 2 salidas laterales - encargos con un estado fuera de la lista: 0 - INDUSTRIAS MUESTRA: En elaboracion
+
+## Roles y portal
+
+### RL-01 - El lector consulta un formulario, pero no lo diligencia ni lo envia
+
+- **Lo hace:** Luis Lector (C-LEC)
+- **Contexto:** Luis es lector de EMPRESA DEMO: consulta lo que su empresa entrega y descarga lo que la firma publica.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Su portal lo anuncia como solo lectura; el formulario se abre sin campos editables ni boton de envio, y la peticion directa de enviarlo se rechaza y queda en la bitacora.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Su portal: acceso de solo lectura, sin formularios pendientes (mirar)
+2. Abrir el F1 de EMPRESA DEMO: se abre en solo consulta
+3. [Prueba tecnica] Forzar el envio del F1: rechazado
+
+**Resultado obtenido:** CUMPLE - Campos editables y botones de envio: 0 - F1: En diligenciamiento - envio forzado: rechazado y registrado
+
+### RL-02 - El lector descarga un entregable publicado y la descarga queda registrada
+
+- **Lo hace:** Luis Lector (C-LEC)
+- **Contexto:** Luis descarga el informe local del ano 2024, ya publicado y presentado.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Genera el enlace de 15 minutos y descarga; la bitacora guarda quien descargo, que archivo y desde donde.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Sus encargos: el del ano 2024 ya esta presentado (mirar)
+2. Paso 2 del encargo de 2024: ver los entregables
+3. Generar el enlace del informe local
+4. Descargar
+
+**Resultado obtenido:** CUMPLE - Descarga de Informe local ENC-24-011 (Word) por Luis Lector desde IP 192.0.2.15 (simulada), SHA-256 d6676016... (RN-PT-97)
+
+### RL-03 - El lector no invita a nadie ni carga acuses o archivos
+
+- **Lo hace:** Luis Lector (C-LEC)
+- **Contexto:** Luis intenta lo que solo hacen el administrador y los colaboradores de su empresa.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Su portal no tiene la seccion Mi equipo ni la de archivos para la firma; ve los acuses sin boton para cargarlos; las tres peticiones directas se rechazan.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Su portal no tiene Mi equipo: invitar es del administrador de la empresa (mirar)
+2. [Prueba tecnica] Forzar la invitacion de un usuario: rechazada
+3. Cerrar la ventana
+4. Paso 3 del encargo de 2024: los acuses se ven, sin boton para cargarlos
+5. [Prueba tecnica] Forzar la carga de un acuse: rechazada
+6. Cerrar la ventana
+7. [Prueba tecnica] Forzar la carga de un archivo para la firma: rechazada
+
+**Resultado obtenido:** CUMPLE - Mi equipo en su portal: no - invitacion forzada: rechazada - botones de cargar acuse: 0 - carga forzada: rechazada y registrada - archivos para la firma: sin boton, peticion rechazada
+
+### RL-04 - La invitada externa diligencia solo la seccion que le asignaron
+
+- **Lo hace:** Helga Holding (C-INV)
+- **Contexto:** Helga, de la casa matriz, fue invitada por el administrador de EMPRESA DEMO para llenar el F6 (grupo e informe maestro).
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Ve un solo encargo; los demas formularios aparecen con candado; diligencia y envia el F6 con la declaracion de veracidad.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Su portal: invitada externa hasta el 14/08/2026, solo el F6 de un encargo (mirar)
+2. El F1 aparece con candado: lo llena otra persona de la empresa (mirar)
+3. Abrir el F6 (grupo e informe maestro)
+4. Completar con el relleno de ejemplo
+5. Enviar a la firma
+6. Marcar la declaracion de veracidad y confirmar
+
+**Resultado obtenido:** CUMPLE - F6: Enviado por Helga Holding - puede el F1: no - encargos que ve: 1
+
+### RL-05 - La invitada no abre archivos de otro encargo de la misma empresa
+
+- **Lo hace:** Helga Holding (C-INV)
+- **Contexto:** Helga pega la direccion de un archivo del encargo de 2024 de EMPRESA DEMO, al que no fue invitada.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Aunque el archivo es de la misma empresa, su acceso es por encargo: el servidor responde 403 y el intento queda en la bitacora de ese encargo.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Su portal: solo el encargo al que la invitaron, de los cuatro de la empresa (mirar)
+2. Inicio de la simulacion: Pegar un enlace
+3. Pegar la direccion de un archivo del encargo de 2024
+4. Abrir: acceso denegado
+
+**Resultado obtenido:** CUMPLE - Ve 1 de 4 encargos - Acceso denegado (403) a RI-02 para Helga Holding (su acceso no incluye este encargo) desde IP 192.0.2.15 (simulada)
+
+### RL-06 - El acceso de la invitada vence solo y el administrador de la empresa lo renueva con fecha
+
+- **Lo hace:** Helga Holding (C-INV) - **Relevo:** Mario (C-ADM)
+- **Contexto:** El acceso de Helga vence el 14/08/2026. Pasa la fecha y Mario, administrador de EMPRESA DEMO, lo renueva.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Al pasar la fecha el portal de la invitada deja de abrir; el administrador de la empresa lo renueva, siempre con fecha de vencimiento (RN-PT-98), y ella vuelve a entrar.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Su portal: acceso de invitada externa hasta el 14/08/2026 (mirar)
+2. Adelantar el reloj 31 dias: pasa el 14/08
+3. Cerrar el reloj: el acceso vencio y el portal ya no abre
+4. Ahora entra Mario (administrador del cliente)
+5. Mi equipo: Helga con el acceso vencido; pulsar Renovar
+6. Renovar sin fecha: rechazado
+7. Poner la fecha 30/10/2026
+8. Renovar
+9. Ahora entra Helga (invitada externa (casa matriz)): su portal vuelve a abrir
+
+**Resultado obtenido:** CUMPLE - Vencido el portal no abria: si - sin fecha: rechazado - acceso Activo hasta 2026-10-30
+
+### RL-07 - El administrador de plataforma ve usuarios y accesos, nunca el contenido
+
+- **Lo hace:** Pablo Plataforma (T-ADM)
+- **Contexto:** Pablo administra la plataforma: usuarios, roles y accesos. No es parte del equipo de ningun encargo.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Su unica pantalla es Usuarios y accesos: personas, rol, alcance y estado; de los encargos solo ve codigo, cliente, estado y responsables, sin cifras. Un archivo por enlace directo le responde 403 y queda en la bitacora.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Su pantalla: Usuarios y accesos (mirar)
+2. Usuarios de los clientes: rol, alcance y estado de cada acceso (mirar)
+3. Encargos sin contenido: codigo, cliente, estado y responsables (mirar)
+4. Inicio de la simulacion: Pegar un enlace
+5. Pegar la direccion de un archivo de un encargo
+6. Abrir: acceso denegado y registrado
+
+**Resultado obtenido:** CUMPLE - Pantalla: admin - encargos listados: 11, con cifras: no - Acceso denegado (403) a RI-02 para Pablo Plataforma (el rol administrador de plataforma no lee el contenido de los encargos) desde IP 192.0.2.15 (simulada)
+
+### RL-08 - El administrador de plataforma bloquea un acceso con motivo y luego lo reactiva
+
+- **Lo hace:** Pablo Plataforma (T-ADM) - **Relevo:** Paula (C-COL)
+- **Contexto:** EMPRESA DEMO avisa que el correo de Paula fue comprometido. Pablo bloquea su acceso y, resuelto el problema, lo reactiva.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Sin motivo no se bloquea; bloqueada, Paula no entra a su portal; al reactivar vuelve a entrar. El bloqueo y la reactivacion quedan en la bitacora de los encargos de la empresa.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Pulsar Bloquear en Paula Colaboradora
+2. Confirmar sin motivo: rechazado
+3. Escribir el motivo
+4. Bloquear el acceso
+5. Ahora entra Paula (colaboradora del cliente): acceso bloqueado
+6. Ahora entra Pablo (administrador de plataforma)
+7. Pulsar Reactivar en Paula Colaboradora
+8. Ahora entra Paula (colaboradora del cliente): su portal vuelve a abrir
+
+**Resultado obtenido:** CUMPLE - Sin motivo: rechazado - bloqueada no entraba: si - ahora Activo, ve 1 encargo
+
+### RL-09 - El administrador de plataforma no abre un encargo ni otra pantalla, ni por peticion directa
+
+- **Lo hace:** Pablo Plataforma (T-ADM)
+- **Contexto:** Se prueba que el limite de Pablo no depende de que el menu esconda las opciones.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** La peticion directa de abrir un encargo se rechaza y queda en la bitacora de ese encargo; la de abrir la Cartera lo devuelve a Usuarios y accesos.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Su menu: solo Usuarios y accesos (mirar)
+2. [Prueba tecnica] Forzar la apertura de un encargo: rechazada y registrada
+3. Cerrar la ventana
+4. [Prueba tecnica] Forzar la pantalla de Cartera: vuelve a Usuarios y accesos
+
+**Resultado obtenido:** CUMPLE - Encargo abierto: no - intento registrado: si - pantalla: admin - otras opciones del modulo en su menu: 0
+
+### RL-10 - Soporte reenvia una invitacion vencida
+
+- **Lo hace:** Sara Soporte (T-SOP)
+- **Contexto:** Elena, administradora de COMERCIAL EJEMPLO, fue invitada el 14/07 y dejo vencer las 72 horas. Llama a soporte.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Sara ve la invitacion vencida y la reenvia: vuelve a valer 72 horas y queda en la bitacora quien la reenvio.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Su pantalla: el estado de cada acceso (mirar)
+2. Elena Comercial fue invitada el 14/07 y aun no entra (mirar)
+3. Adelantar el reloj 4 dias: la invitacion de 72 horas vence
+4. Cerrar el reloj: invitacion vencida
+5. Pulsar Reenviar invitacion: vuelve a valer 72 horas
+
+**Resultado obtenido:** CUMPLE - Antes: Invitacion vencida - ahora: Invitado desde el 2026-07-19 - en la bitacora: si
+
+### RL-11 - Soporte no bloquea ni reactiva accesos
+
+- **Lo hace:** Sara Soporte (T-SOP)
+- **Contexto:** Bloquear un acceso es una decision del administrador de plataforma, no de soporte.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Sara no tiene botones de bloqueo; la peticion directa de bloquear se rechaza por rol y el acceso sigue activo.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Su pantalla: ve el estado de cada acceso, sin botones de bloqueo (mirar)
+2. [Prueba tecnica] Forzar el bloqueo del acceso de Paula: rechazado
+
+**Resultado obtenido:** CUMPLE - Botones de bloqueo en su pantalla: 0 - bloqueo forzado: rechazado por rol - acceso de Paula: Activo
+
+### RL-12 - Soporte no lee el contenido de un encargo
+
+- **Lo hace:** Sara Soporte (T-SOP)
+- **Contexto:** Para ayudar a un usuario a entrar, Sara no necesita ver sus datos.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Un archivo por enlace directo le responde 403; la peticion directa de abrir el encargo se rechaza. Los dos intentos quedan en la bitacora del encargo.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Encargos sin contenido: codigo, cliente, estado y responsables (mirar)
+2. Inicio de la simulacion: Pegar un enlace
+3. Pegar la direccion de un archivo de un encargo
+4. Abrir: acceso denegado
+5. Cerrar el aviso
+6. Cerrar la ventana del enlace
+7. [Prueba tecnica] Forzar la apertura del encargo: rechazada y registrada
+
+**Resultado obtenido:** CUMPLE - Archivo por enlace: 403 y registrado - abrir el encargo: rechazado y registrado - pantalla: admin
 
 ## Actores
 

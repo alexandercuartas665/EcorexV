@@ -193,3 +193,24 @@ CU-49 a CU-55 (historia H13 del simulador): F2 riesgos, F3 segmentos, F4 subcapi
 F5/F6 No aplica, F6 umbral CbC, MAT 10 hojas y constructor (clave estable y destino).
 CU-15 a CU-22 se reescribieron al catalogo (certificado de existencia en el F1, MAT en vez de F2
 para plantilla y contratos, tasa en el F4, C-ARR bloqueada por el F2).
+
+## Reglas del portal sobre los formularios (2026-12-22)
+
+Salen del bloque "portal del cliente" de `AUDITORIA-CABO-A-RABO.md` (seccion 10).
+
+- **Que trae el sistema y que escribe el cliente.** Del registro del cliente llegan la razon
+  social, el NIT, el DV, la actividad y el correo de contacto. Las preguntas de entrada del
+  F4, F5 y F6 llegan sugeridas segun la matriz de la firma. Todo lo demas lo escribe el
+  cliente; en particular llegan en blanco el numero de vinculados y de operaciones (F1), el
+  patrimonio y los ingresos (MAT, hoja 10) y los ingresos consolidados del grupo (F6). Al
+  revisar, la firma ve la diferencia con su estimado.
+- **Avance y RN-PT-40.** El avance cuenta solo lo que escribe el cliente. Un formulario al
+  que le falta algo obligatorio no se acepta, y C-ARR no se aprueba si un aceptado no tiene
+  completo lo obligatorio.
+- **Brecha.** Solo en: contratos intercompania (MAT), organigrama y politica de precios del
+  grupo (F6) y contrato de licencia (F5). La propone el cliente con su motivo y la firma la
+  admite o no. Admitida, se ve en la compuerta y en el resumen previo a aprobar C-ARR.
+- **Devolucion.** Si la firma devuelve con observaciones por campo, el cliente solo puede
+  cambiar esos campos. Al reenviar, la firma ve que cambio frente a la version devuelta.
+- **Residuos (RN-PT-44).** El aviso al cliente no nombra a nadie; el detalle queda en el
+  expediente de la firma.

@@ -2,6 +2,33 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-22 (34) - Precios de Transferencia: controles del portal del cliente corregidos en la maqueta
+
+- **Pedido:** tras el bloque de norma, el usuario eligio "Portal del cliente" (paso 4 de la auditoria, tema 3.8).
+- **Agentes:** Claude Fable 5.2 (sesion precios-transferencias-docs), sin subagentes.
+- **Hecho (commit 6962dba8, solo `docs/precios-transferencias/`):**
+  - RN-PT-40 de verdad: no se acepta un formulario sin lo obligatorio y C-ARR revisa el contenido (un F4 con
+    solo el encabezado ya no da arranque). El avance cuenta solo lo que escribe el cliente.
+  - Las cifras las escribe el cliente (vinculados, operaciones, patrimonio, ingresos); la firma ve la
+    diferencia con su estimado. La sujecion toma patrimonio e ingresos de la matriz (hoja 10).
+  - Brecha solo en los adjuntos que pueden no existir; la propone el cliente y la decide la firma; la socia
+    ve las admitidas antes de aprobar C-ARR. Devolucion acotada al campo observado y diferencia entre versiones.
+  - Reserva: el aviso de residuos al cliente no nombra a otro cliente. La firma ya no invita terceros; invita el
+    administrador del cliente, por encargo y seccion, y el vencimiento del externo se evalua.
+  - Primer ingreso con contrasena y segundo factor propio. Semilla sin formularios aceptados vacios.
+  - Simulador: 7 casos nuevos (PC01-PC07) y 7 ajustados. **198 de 198 cumplen**; auditor sin observaciones.
+    `CASOS-SIMULADOR-MAQUETA.md` regenerado; `CATALOGO-FORMULARIOS.md` con las reglas del portal.
+- **Correccion sobre la entrada (33):** el caso NR08 tomaba el patrimonio de un campo que el F1 no tiene;
+  ahora sale de la matriz, que si lo trae.
+- **Tropiezo:** un parche borro un tramo de `sim.js`; se detecto al cargar y se restauro del commit anterior
+  antes de commitear nada.
+- **No hecho:** el manual sigue sin regenerar (aviso de vigencia actualizado). PROYECTOS sigue en v5. No se
+  simula el segundo factor en cada ingreso ni que el invitado se vuelva usuario (dicho en la seccion 10).
+- **Decisiones propias (por confirmar con la firma):** lista de adjuntos que admiten brecha; quien admite una
+  brecha (el mismo cargo que acepta el formulario); las preguntas de entrada siguen sugeridas por la matriz.
+- **Siguiente:** novedades (tema 3.12) o declaracion y analisis (3.9, pide 2 decisiones de la firma); luego
+  temporada y regeneracion unica del manual.
+
 ## 2026-12-22 (33) - Precios de Transferencia: bloque de norma corregido en la maqueta
 
 - **Pedido:** tras los controles de la emision, el usuario eligio "Seguir con la norma" (paso 3 de la auditoria).

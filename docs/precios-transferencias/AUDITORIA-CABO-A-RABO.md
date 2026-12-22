@@ -21,8 +21,8 @@ incoherencia que confunde; **C** menor.
 **Esta auditoria no corrige nada.** Es el inventario de huecos para decidir que se
 arregla. No se modifico la maqueta, el manual ni el vault.
 
-> Actualizacion 2026-12-22: ya se corrigieron en la maqueta los pasos 2 y 3 del orden
-> sugerido (temas 3.1 a 3.7, 3.10 y 3.13). El detalle esta en la seccion 10. El resto sigue
+> Actualizacion 2026-12-22: ya se corrigieron en la maqueta los pasos 2, 3 y 4 del orden
+> sugerido (temas 3.1 a 3.8, 3.10 y 3.13). El detalle esta en la seccion 10. El resto sigue
 > abierto.
 
 ## 1. Veredicto
@@ -652,7 +652,7 @@ Lo que se comprobo y esta bien (el detalle, con cifras recalculadas, va en cada 
 
 ## 9. Orden sugerido de correccion
 
-Hecho hasta ahora: los pasos 2 y 3 (ver seccion 10). Lo demas sigue siendo la propuesta.
+Hecho hasta ahora: los pasos 2, 3 y 4 (ver seccion 10). Lo demas sigue siendo la propuesta.
 
 1. **Decidir** los 12 puntos de la seccion 7 (una conversacion con la firma).
 2. **Controles que protegen la emision** (temas 3.1 a 3.4 y 3.13): compuertas con su
@@ -738,3 +738,52 @@ Lo que NO cubre este bloque (sigue abierto):
   van con el bloque de declaracion y analisis (tema 3.9, punto 8 de la seccion 7).
 - Hallazgos menores del anexo 1 sin tocar: S1-09 (parametros que no se ven), S1-13, S1-15,
   S1-16 y S1-18.
+
+### 2026-12-22 - Paso 4: portal del cliente (commit 6962dba8)
+
+Solo la maqueta y sus casos; el manual sigue sin regenerar.
+
+| Hallazgo | Que se corrigio en la maqueta | Casos que lo prueban |
+|---|---|---|
+| S2-01 RN-PT-40 solo atrapaba F2 y F3 | "Vacio" es lo que no escribio el cliente: los datos que el sistema trae del registro o sugiere no cuentan, ni para el avance ni para aceptar. Un formulario al que le falta lo obligatorio no se acepta, y C-ARR revisa el contenido de los aceptados, no solo el estado. | PC01, PC02, C10 |
+| S2-02 Brecha sobre cualquier adjunto | Solo admiten brecha contratos, organigrama, politica del grupo y contrato de licencia. Nunca la matriz, los estados financieros, el certificado de existencia, la certificacion del 118-1 ni la prueba de la prestacion. La propone el cliente y la firma la admite o no; no admitida, vuelve como observacion de ese campo. | PC03, PC04, PC05, C06 |
+| S2-03 y tema 3.7 (origen del dato) | Numero de vinculados y de operaciones (F1), patrimonio e ingresos (MAT hoja 10) e ingresos consolidados (F6) ya no llegan con el dato de la firma: los escribe el cliente y la firma ve la diferencia con su estimado. | PC07, NR08 |
+| S2-04 Alerta que revelaba otro cliente | Al cliente se le avisa, sin nombres, que el libro trae contenido que no parece suyo. El detalle con el nombre queda en el expediente que ve la firma. | C09 |
+| S2-05 La firma invitaba terceros | Se quito el boton de la firma. Invita el administrador del cliente, por encargo y seccion; la firma ve la invitacion en los accesos del encargo, y el vencimiento del externo se evalua (figura "Acceso vencido"). | C05, H05 |
+| S2-06 Semilla con aceptados vacios | Todo formulario que viene Enviado o Aceptado trae contenido completo, y C-ARR solo viene aprobada si todos los que aplican estan aceptados (ENC-24-012 ya no la trae). | corrida completa |
+| S2-07 Doble factor al mismo correo | Primer ingreso en tres pasos: contrasena de 12 caracteres o mas, segundo factor propio (aplicacion de autenticacion o llave de acceso) y autorizacion de datos. | H03 |
+| S2-08 La socia aprobaba a ciegas | La brecha admitida se ve en la lista de formularios y en la compuerta; al aprobar C-ARR con brechas se abre antes un resumen (documento, motivo, quien la admitio) y la aprobacion lo deja escrito. El insumo del nodo del documento dice "con brecha admitida". | PC04 |
+| S2-09 La devolucion abria todo | Con observaciones por campo el cliente solo puede tocar esos campos. Al reenviar, la firma ve que campos cambiaron frente a la version devuelta. | PC05, H14 |
+| S2-10 Aceptar sin control de rol | Ya venia corregido en el paso 2 (tabla unica de roles). Admitir o no una brecha usa el mismo permiso. | PC04, PC05 |
+| S2-11 y S2-12 Secciones por usuario | La asignacion es por encargo y seccion: la colaboradora ve un encargo, no los cuatro del grupo; la invitacion pide el encargo. | PC06, H05, H06 |
+
+Resultado: 198 de 198 casos cumplen; auditor de pasos y roles sin observaciones.
+
+Correccion sobre el paso 3: el caso NR08 decia que al aceptar el F1 mandaban el patrimonio
+y los ingresos del cliente, pero el F1 no tiene esos campos (el caso los ponia a mano). Esos
+datos estan en la hoja 10 de la matriz; ahora la sujecion los toma al aceptar la matriz y el
+caso lo muestra con el formulario real.
+
+Decisiones que tome para poder avanzar (confirmar con la firma; ninguna toca el vault):
+
+- Las preguntas de entrada ("hay prestamos?", "recibe servicios?", "pertenece a un grupo?")
+  siguen llegando sugeridas segun la matriz de la firma, porque abren o cierran bloques; no
+  cuentan como contenido del cliente.
+- Lista de adjuntos que admiten brecha: contratos, organigrama, politica de precios del
+  grupo y contrato de licencia. Los demas no.
+- Quien admite una brecha: el mismo cargo que acepta el formulario (documentador, gerente
+  o socia). La nota 10 dice "analista"; conviene que la firma lo fije.
+- El resumen de brechas al aprobar C-ARR solo se abre cuando hay brechas; sin ellas la
+  aprobacion sigue siendo de un clic.
+
+Lo que NO cubre este bloque (sigue abierto):
+
+- El segundo factor se registra en el primer ingreso y la pantalla dice que se pedira en
+  cada ingreso, pero la maqueta no simula el ingreso diario (se cambia de usuario con un
+  selector). El vencimiento de sesion sigue como en el caso NV-D07.
+- Las personas invitadas por el administrador siguen siendo una lista: no se vuelven
+  usuarios que puedan entrar (en la temporada, a quien invitan no es quien diligencia). Va
+  con el bloque de temporada (tema 3.14).
+- S2-14 (al enviar la matriz el sistema calcula solo el indicador MCG): va con el bloque de
+  declaracion y analisis (tema 3.9).
+- S2-13 y S2-15 son textos del manual: se corrigen al regenerarlo.

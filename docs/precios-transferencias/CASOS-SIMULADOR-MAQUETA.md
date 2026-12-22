@@ -4,7 +4,7 @@
 
 Maqueta: `maqueta/index.html` (abrir en el navegador; pestana **Simulador de casos**). Cada caso restaura el estado base, mueve la interfaz real con un cursor simulado y verifica el resultado esperado. Enlace directo a un caso: `index.html#caso=A01`.
 
-Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **191 de 191 cumplen**.
+Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **198 de 198 cumplen**.
 
 ## Indice
 
@@ -23,7 +23,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 | C02 | Formularios del cliente | La firma devuelve la matriz (MAT) con observacion | T-GER | Mario (C-ADM) | CUMPLE |
 | C03 | Formularios del cliente | Tasa del prestamo con error de escala x1.000 (RN-PT-51) | C-ADM | - | CUMPLE |
 | C04 | Formularios del cliente | La firma acepta los formularios que aplican: pasa la compuerta C-ARR | T-GER | Sofia (T-SOC) | CUMPLE |
-| C05 | Formularios del cliente | Invitado externo sin vencimiento no se crea (RN-PT-98) | T-GER | - | CUMPLE |
+| C05 | Formularios del cliente | La firma no invita terceros a los datos del cliente; el acceso del externo vence solo (RN-PT-98) | T-GER | - | CUMPLE |
 | D01 | Matriz de operaciones | Importar Excel con tasa x1.000 y corregirla | T-DOC | - | CUMPLE |
 | D02 | Matriz de operaciones | Vinculado sin Tax ID bloquea el paquete 1125 | T-DOC | - | CUMPLE |
 | E01 | Analisis economico | Rango intercuartil literal y ajuste a la mediana | T-DOC | - | CUMPLE |
@@ -51,7 +51,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 | C06 | Formularios del cliente | Brecha declarada: el documento no existe y se dice por que | C-ADM | - | CUMPLE |
 | C07 | Formularios del cliente | Observacion por campo: abierta, respondida y cerrada | T-GER | Mario (C-ADM) | CUMPLE |
 | C08 | Formularios del cliente | MAT por plantilla Excel de 10 hojas: resumen de lo leido antes de confirmar | C-ADM | - | CUMPLE |
-| C09 | Formularios del cliente | EEFF de 60 MB y anexos con hoja de otro cliente: RI-nn, SHA-256 y alerta | C-ADM | - | CUMPLE |
+| C09 | Formularios del cliente | EEFF de 60 MB y anexos con hoja de otro cliente: RI-nn, SHA-256 y alerta | C-ADM | Andres (T-GER) | CUMPLE |
 | C10 | Formularios del cliente | C-ARR: la socia no aprueba con un F2 vacio; con todo aceptado si | T-SOC | Andres (T-GER), Mario (C-ADM) | CUMPLE |
 | R01 | Formularios del cliente | F2 riesgos: calificar un riesgo calcula el inherente y el residual | C-ADM | - | CUMPLE |
 | R02 | Formularios del cliente | F2 riesgos: un riesgo marcado Si sin probabilidad no deja enviar | C-ADM | - | CUMPLE |
@@ -80,7 +80,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 | G10 | Calidad y emision | El mismo hallazgo en 3 encargos propone cambiar la plantilla | T-QA | Laura (T-MET) | CUMPLE |
 | G11 | Calidad y emision | Calidad revisa, pero no aprueba la emision ni publica | T-QA | - | CUMPLE |
 | G12 | Calidad y emision | Calidad cierra un hallazgo solo con evidencia de la correccion | T-QA | - | CUMPLE |
-| H03 | Roles y portal | Primer ingreso: invitacion de 72 h, MFA y autorizacion de datos | C-ADM | - | CUMPLE |
+| H03 | Roles y portal | Primer ingreso: invitacion de 72 h, contrasena, segundo factor y autorizacion de datos | C-ADM | - | CUMPLE |
 | H04 | Roles y portal | La invitacion vence a las 72 horas | C-ADM | Andres (T-GER) | CUMPLE |
 | H05 | Roles y portal | La administradora invita a su equipo por secciones; un externo sin fecha se rechaza | C-ADM | - | CUMPLE |
 | H06 | Roles y portal | La colaboradora solo ve sus secciones y no abre archivos de otro cliente | C-COL | - | CUMPLE |
@@ -201,6 +201,13 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 | NR08 | Norma: plazos, sanciones y sujecion | La sujecion es preliminar hasta que el cliente entrega sus cifras | T-GER | - | CUMPLE |
 | NR09 | Norma: plazos, sanciones y sujecion | La plantilla del cliente trae un dato distinto: manda el archivo y cambia el alcance | C-ADM | - | CUMPLE |
 | NR10 | Norma: plazos, sanciones y sujecion | Ano gravable 2024: la lista de jurisdicciones no cooperantes es la de ese ano | T-DOC | - | CUMPLE |
+| PC01 | Portal del cliente: controles | Un F4 con solo el encabezado no se acepta (RN-PT-40) | T-GER | - | CUMPLE |
+| PC02 | Portal del cliente: controles | C-ARR no arranca con un formulario aceptado que no tiene contenido | T-SOC | - | CUMPLE |
+| PC03 | Portal del cliente: controles | La brecha solo cabe donde el documento puede no existir | C-ADM | - | CUMPLE |
+| PC04 | Portal del cliente: controles | La firma admite la brecha y la socia la ve antes de aprobar el arranque | T-GER | Sofia (T-SOC) | CUMPLE |
+| PC05 | Portal del cliente: controles | La firma no admite la brecha: el cliente corrige solo ese campo y la firma ve que cambio | T-GER | Mario (C-ADM) | CUMPLE |
+| PC06 | Portal del cliente: controles | La colaboradora solo ve el encargo que le asignaron | C-COL | - | CUMPLE |
+| PC07 | Portal del cliente: controles | Las cifras las escribe el cliente: el formulario no llega con el dato de la firma | C-ADM | - | CUMPLE |
 
 ## Alta y configuracion
 
@@ -451,21 +458,22 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 **Resultado obtenido:** CUMPLE - C-ARR OK - etapa Analisis
 
-### C05 - Invitado externo sin vencimiento no se crea (RN-PT-98)
+### C05 - La firma no invita terceros a los datos del cliente; el acceso del externo vence solo (RN-PT-98)
 
 - **Lo hace:** Andres Gerente (T-GER)
-- **Contexto:** Se invita a un auditor externo a ver los formularios.
-- **Asi arranca:** estado base de la maqueta.
-- **Esperado:** Sin fecha de vencimiento se bloquea; con fecha se envia la invitacion (simulada).
+- **Contexto:** Mario, administrador del cliente, invito a un asesor externo al F2 de EMPRESA DEMO hasta el 31/07/2026. Andres revisa los accesos.
+- **Asi arranca:** Mario ya invito al asesor externo desde su portal (caso H05), para este encargo y con acceso hasta el 31/07/2026.
+- **Esperado:** La firma ve la invitacion con su vencimiento y no tiene boton para invitar; pasada la fecha el acceso figura vencido.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir EMPRESA DEMO - Formularios
-2. Pulsar Invitar colaborador externo
-3. Guardar sin fecha: bloqueado
-4. Poner vencimiento 30/09/2026 y guardar
+1. Abrir EMPRESA DEMO - Formularios: la firma no tiene boton para invitar terceros
+2. Accesos del cliente: el asesor externo que invito Mario, hasta el 31/07/2026 (mirar)
+3. Adelantar el reloj 20 dias: pasa el 31/07
+4. Cerrar el reloj
+5. Volver a los accesos: el del asesor figura vencido
 
-**Resultado obtenido:** CUMPLE - Invitado externo auditor@externo.test hasta 2026-09-30
+**Resultado obtenido:** CUMPLE - Boton de invitar en la firma: no - acceso del externo: vencido el 2026-07-31
 
 ## Matriz de operaciones
 
@@ -939,7 +947,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 - **Lo hace:** Mario Cliente (C-ADM)
 - **Contexto:** La MAT fue devuelta y no hay contratos escritos con el vinculado. Mario declara la brecha con su motivo.
 - **Asi arranca:** La MAT de EMPRESA DEMO fue devuelta ("Falta el contrato del prestamo") y el campo Contratos esta vacio; entra Mario (cliente).
-- **Esperado:** El campo queda como Brecha declarada, cuenta para enviar y la socia la ve al aprobar C-ARR.
+- **Esperado:** El campo queda como brecha propuesta con su motivo y deja enviar; la firma decide despues si la admite.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
@@ -949,7 +957,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 4. Pulsar Enviar a la firma
 5. Marcar la declaracion de veracidad y confirmar
 
-**Resultado obtenido:** CUMPLE - MAT Enviado - brecha: La compania no tiene contratos escritos con este vinculado
+**Resultado obtenido:** CUMPLE - MAT Enviado - brecha propuesta: La compania no tiene contratos escritos con este vinculado
 
 ### C07 - Observacion por campo: abierta, respondida y cerrada
 
@@ -998,19 +1006,21 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### C09 - EEFF de 60 MB y anexos con hoja de otro cliente: RI-nn, SHA-256 y alerta
 
-- **Lo hace:** Mario Cliente (C-ADM)
+- **Lo hace:** Mario Cliente (C-ADM) - **Relevo:** Andres (T-GER)
 - **Contexto:** Mario carga los estados financieros (60 MB) y un Excel de anexos que trae una hoja de otra empresa y vinculos externos.
 - **Asi arranca:** La MAT de EMPRESA DEMO fue devuelta con la observacion "Faltan los soportes"; entra Mario (cliente).
-- **Esperado:** Cada archivo recibe RI-nn y huella; el Excel muestra las alertas RN-PT-44.
+- **Esperado:** Cada archivo recibe RI-nn y huella. Al cliente se le avisa, sin nombres, que el libro trae contenido que no parece suyo; el detalle con el nombre solo lo ve la firma (reserva profesional).
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
 1. Abrir la MAT (soportes)
 2. Adjuntar los estados financieros (60 MB)
 3. Adjuntar los anexos en Excel
-4. Ver las alertas del Excel (RN-PT-44) junto al archivo, con su RI-nn y huella (mirar)
+4. Ver el aviso junto al archivo: sin el nombre de nadie, con su RI-nn y huella (mirar)
+5. Ahora entra Andres (gerente del encargo)
+6. Abrir EMPRESA DEMO - Formularios: en el expediente la firma si ve el detalle
 
-**Resultado obtenido:** CUMPLE - RI-01 60 MB - RI-02 con 2 alertas
+**Resultado obtenido:** CUMPLE - RI-01 60 MB - RI-02 con 2 alertas - el cliente no ve el nombre de otro cliente
 
 ### C10 - C-ARR: la socia no aprueba con un F2 vacio; con todo aceptado si
 
@@ -1536,22 +1546,26 @@ Casilla 86
 
 ## Roles y portal
 
-### H03 - Primer ingreso: invitacion de 72 h, MFA y autorizacion de datos
+### H03 - Primer ingreso: invitacion de 72 h, contrasena, segundo factor y autorizacion de datos
 
 - **Lo hace:** Elena Comercial (C-ADM)
 - **Contexto:** Elena (COMERCIAL EJEMPLO) fue invitada el 14/07 y entra por primera vez.
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** Codigo errado rechazado; con el correcto y la autorizacion (Ley 1581 de 2012) ve "Que me falta".
+- **Esperado:** Crea su contrasena (minimo 12 caracteres), registra su aplicacion de autenticacion con el codigo que ella genera y autoriza el tratamiento de datos (Ley 1581 de 2012); entonces ve "Que me falta".
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Pantalla de primer ingreso (mirar)
-2. Escribir un codigo equivocado y verificar: rechazado
-3. Escribir el codigo correcto (simulado) y verificar
-4. Entrar sin autorizar: bloqueado
-5. Autorizar el tratamiento de datos y entrar
+1. Pantalla de primer ingreso: crear la contrasena (mirar)
+2. Escribir una contrasena corta
+3. Repetirla y continuar: rechazada, pide al menos 12 caracteres
+4. Escribir una contrasena de 12 caracteres o mas
+5. Repetirla y continuar: ahora pide registrar el segundo factor
+6. Escribir un codigo equivocado de la aplicacion y verificar: rechazado
+7. Escribir el codigo que muestra la aplicacion (simulado) y verificar
+8. Entrar sin autorizar: bloqueado
+9. Autorizar el tratamiento de datos y entrar
 
-**Resultado obtenido:** CUMPLE - Antes: Invitado - ahora Activo
+**Resultado obtenido:** CUMPLE - Antes: Invitado - ahora Activo - segundo factor: aplicacion de autenticacion
 
 ### H04 - La invitacion vence a las 72 horas
 
@@ -1574,7 +1588,7 @@ Casilla 86
 - **Lo hace:** Mario Cliente (C-ADM)
 - **Contexto:** Mario invita a un asesor externo para el F2.
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** Sin fecha de vencimiento se rechaza (RN-PT-98); con fecha queda invitado con la seccion F2.
+- **Esperado:** Sin fecha de vencimiento se rechaza (RN-PT-98); con fecha queda invitado a ese encargo, con la seccion F2.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
@@ -1584,7 +1598,7 @@ Casilla 86
 4. Guardar sin fecha de vencimiento: rechazado
 5. Poner vencimiento 30/09/2026 y enviar
 
-**Resultado obtenido:** CUMPLE - Tomas Tesoreria - Invitado externo - F2 - hasta 2026-09-30
+**Resultado obtenido:** CUMPLE - Tomas Tesoreria - Invitado externo - F2 - encargo enc-1 - hasta 2026-09-30
 
 ### H06 - La colaboradora solo ve sus secciones y no abre archivos de otro cliente
 
@@ -3751,19 +3765,19 @@ Casilla 86
 ### NR08 - La sujecion es preliminar hasta que el cliente entrega sus cifras
 
 - **Lo hace:** Andres Gerente (T-GER)
-- **Contexto:** La firma estimo el patrimonio de DEMO ENSAMBLES en $ 2.600 millones al crear el encargo. El cliente envio el F1 con sus estados financieros: $ 2.900 millones. Andres lo acepta.
-- **Asi arranca:** El cliente ya envio el F1 de DEMO ENSAMBLES con sus estados financieros: patrimonio bruto de $ 2.900 millones.
-- **Esperado:** Al aceptar el F1 mandan las cifras del cliente y queda el rastro de la diferencia; la sujecion sigue preliminar porque falta la matriz.
+- **Contexto:** La firma estimo el patrimonio de DEMO ENSAMBLES en $ 2.600 millones al crear el encargo. El cliente envio la matriz con el cuadre de sus estados financieros: $ 2.900 millones. Andres la acepta.
+- **Asi arranca:** El cliente ya envio la matriz de DEMO ENSAMBLES; en la hoja 10 reporta un patrimonio bruto de $ 2.900 millones. El F1 sigue sin aceptar.
+- **Esperado:** La firma ve la diferencia antes de aceptar; al aceptar la matriz mandan las cifras del cliente y queda el rastro; la sujecion sigue preliminar porque falta aceptar el F1.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
 1. Abrir DEMO ENSAMBLES - Resumen: sujecion preliminar
 2. Ir a Formularios
-3. Abrir el F1 que envio el cliente
-4. Aceptar el F1: mandan las cifras del cliente
-5. Volver al resumen: sigue preliminar, falta la matriz
+3. Abrir la matriz que envio el cliente: el patrimonio difiere del estimado
+4. Aceptar la matriz: mandan las cifras del cliente
+5. Volver al resumen: sigue preliminar, falta el F1
 
-**Resultado obtenido:** CUMPLE - Patrimonio $ 2.600.000.000 (firma) -> $ 2.900.000.000 (cliente) - falta: MAT (matriz de operaciones)
+**Resultado obtenido:** CUMPLE - Patrimonio $ 2.600.000.000 (firma) -> $ 2.900.000.000 (cliente) - falta: F1 (analisis funcional: vinculados y operaciones que reporta el cliente)
 
 ### NR09 - La plantilla del cliente trae un dato distinto: manda el archivo y cambia el alcance
 
@@ -3795,6 +3809,134 @@ Casilla 86
 4. Cambiar el pais de Demo Servicios Corporativos a Hong Kong: en 2025 ya no lo es
 
 **Resultado obtenido:** CUMPLE - Lista 2024: 37 jurisdicciones (Hong Kong si) - lista 2025: 25 (Hong Kong no)
+
+## Portal del cliente: controles
+
+### PC01 - Un F4 con solo el encabezado no se acepta (RN-PT-40)
+
+- **Lo hace:** Andres Gerente (T-GER)
+- **Contexto:** El F4 de EMPRESA DEMO figura Enviado, pero solo trae respondida la primera pregunta. Andres intenta aceptarlo.
+- **Asi arranca:** El F4 de EMPRESA DEMO llego por una carga de plantilla con solo la primera pregunta ("Hay prestamos con vinculados? Si"). Por el portal no se puede enviar asi. Entra Andres (gerente).
+- **Esperado:** No se acepta: llego sin nada diligenciado por el cliente. Queda el intento en la bitacora y lo que procede es devolverlo.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir EMPRESA DEMO - Formularios: el F4 figura Enviado con 0 %
+2. Abrir el F4: solo trae la primera pregunta
+3. Pulsar Aceptar: bloqueado, llego solo con el encabezado
+4. Pulsar Devolver con observacion
+5. Escribir la observacion y confirmar: vuelve al cliente
+
+**Resultado obtenido:** CUMPLE - Al intentar aceptar: siguio Enviado - ahora Devuelto
+
+### PC02 - C-ARR no arranca con un formulario aceptado que no tiene contenido
+
+- **Lo hace:** Sofia Socia (T-SOC)
+- **Contexto:** Los formularios de COMERCIAL EJEMPLO figuran todos Aceptados, pero el F4 solo tiene el encabezado. Sofia intenta aprobar el arranque.
+- **Asi arranca:** COMERCIAL EJEMPLO viene de una migracion: sus formularios figuran Aceptados, pero el F4 solo trae la primera pregunta. C-ARR esta sin aprobar. Entra Sofia (socia).
+- **Esperado:** La compuerta dice cual formulario no sirve y no se deja aprobar: revisa el contenido, no solo el estado (criterio de aceptacion 3).
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir COMERCIAL EJEMPLO: la compuerta C-ARR dice que formulario no sirve
+2. Pulsar Aprobar insumos (C-ARR): bloqueado
+3. Ir a Formularios: el F4 esta marcado "Sin lo obligatorio"
+
+**Resultado obtenido:** CUMPLE - C-ARR Pendiente - Figuran aceptados sin lo obligatorio: F4 (RN-PT-40)
+
+### PC03 - La brecha solo cabe donde el documento puede no existir
+
+- **Lo hace:** Mario Cliente (C-ADM)
+- **Contexto:** La MAT fue devuelta. Mario no tiene contratos escritos, y tampoco tiene a la mano los estados financieros firmados.
+- **Asi arranca:** La MAT de EMPRESA DEMO fue devuelta ("Faltan los soportes"); los campos Contratos y Estados financieros estan vacios. Entra Mario (cliente).
+- **Esperado:** Los contratos admiten brecha; los estados financieros no: son indispensables. Forzar la brecha desde la sesion se rechaza y queda en la bitacora.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir la MAT devuelta
+2. Estados financieros: solo se pueden adjuntar; no hay "declarar brecha" (mirar)
+3. Contratos: si admite declarar brecha (mirar)
+4. [Prueba tecnica] Forzar la brecha en los estados financieros con la sesion de Mario: rechazada
+
+**Resultado obtenido:** CUMPLE - Brecha en estados financieros: rechazada - en contratos: se ofrece
+
+### PC04 - La firma admite la brecha y la socia la ve antes de aprobar el arranque
+
+- **Lo hace:** Andres Gerente (T-GER) - **Relevo:** Sofia (T-SOC)
+- **Contexto:** El cliente envio la MAT con una brecha en Contratos. Andres la revisa; luego Sofia aprueba C-ARR.
+- **Asi arranca:** Todos los formularios de EMPRESA DEMO estan aceptados menos la MAT, que el cliente envio declarando que no tiene contratos escritos con su vinculado. Entra Andres (gerente).
+- **Esperado:** La MAT no se acepta sin decidir la brecha. Admitida, queda a la vista: la socia ve el resumen de las brechas antes de aprobar y la aprobacion lo deja escrito.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir EMPRESA DEMO - Formularios: la MAT trae 1 brecha
+2. Abrir la MAT: el cliente propone una brecha en Contratos
+3. Pulsar Aceptar sin decidir la brecha: bloqueado
+4. Admitir la brecha
+5. Aceptar la MAT
+6. Ahora entra Sofia (socia)
+7. Abrir EMPRESA DEMO: la compuerta avisa 1 brecha admitida
+8. Pulsar Aprobar insumos (C-ARR): antes muestra las brechas
+9. Aprobar con esa brecha a la vista
+
+**Resultado obtenido:** CUMPLE - Brecha admitida - C-ARR aprobada por Sofia Socia
+
+### PC05 - La firma no admite la brecha: el cliente corrige solo ese campo y la firma ve que cambio
+
+- **Lo hace:** Andres Gerente (T-GER) - **Relevo:** Mario (C-ADM)
+- **Contexto:** El cliente declaro que no tiene contratos escritos, pero las notas a los estados financieros los citan. Andres no admite la brecha y devuelve la MAT.
+- **Asi arranca:** El cliente envio la MAT de EMPRESA DEMO declarando que no tiene contratos escritos con su vinculado. Entra Andres (gerente).
+- **Esperado:** La MAT vuelve al cliente con un solo campo abierto; lo demas, ya revisado, no se puede tocar. Al reenviar, la firma ve que solo cambio Contratos.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir EMPRESA DEMO - Formularios
+2. Abrir la MAT: brecha propuesta en Contratos
+3. Pulsar No admitir
+4. Escribir el motivo y confirmar: queda una observacion en ese campo
+5. Devolver con observacion: solo se abre ese campo
+6. Ahora entra Mario (administrador del cliente): ve la MAT devuelta
+7. Abrir la MAT: solo puede cambiar Contratos
+8. Adjuntar los contratos
+9. Pulsar Responder en la observacion
+10. Escribir la respuesta y guardar
+11. Pulsar Enviar a la firma
+12. Marcar la declaracion de veracidad y confirmar
+13. Ahora entra Andres (gerente del encargo)
+14. Abrir EMPRESA DEMO - Formularios
+15. Abrir la MAT reenviada: el sistema dice que cambio
+
+**Resultado obtenido:** CUMPLE - MAT Enviado - cambio: contratos - los demas campos estaban cerrados
+
+### PC06 - La colaboradora solo ve el encargo que le asignaron
+
+- **Lo hace:** Paula Colaboradora (C-COL)
+- **Contexto:** Paula tiene asignados la MAT y el F4 del encargo 2025 de EMPRESA DEMO. El grupo tiene otros anos y otra sociedad con la misma firma.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** En su portal aparece solo ese encargo: el acceso es por encargo y por seccion, no por empresa.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Portal de Paula: solo aparece el encargo que le asignaron (mirar)
+2. Sus secciones son la MAT y el F4; las demas las llena otra persona (mirar)
+
+**Resultado obtenido:** CUMPLE - Ve 1 de los 4 encargos del grupo - secciones: MAT y F4
+
+### PC07 - Las cifras las escribe el cliente: el formulario no llega con el dato de la firma
+
+- **Lo hace:** Mario Cliente (C-ADM)
+- **Contexto:** Mario abre el F1 de DEMO ENVASES ANDINA, que nadie ha tocado.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** La identificacion viene del registro del cliente, pero el numero de vinculados y de operaciones llega en blanco y el avance en 0 %: lo que el cliente reporta es suyo, no un eco de lo que digito la firma.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir el F1 de DEMO ENVASES ANDINA: avance 0 %
+2. La razon social y el NIT vienen del registro del cliente (mirar)
+3. El numero de vinculados esta en blanco: lo reporta el cliente (mirar)
+4. Escribir 3 vinculados: ahora si hay contenido propio
+
+**Resultado obtenido:** CUMPLE - Al abrir: en blanco y 0 % - despues: 3 vinculados escritos por el cliente, avance 13 %
 
 ## Actores
 

@@ -382,3 +382,21 @@ Cruce contra las notas de la Capa 12 del vault:
   reduccion es la del art. 640), B03 y textos de S03, S16, N01 y NV-G02.
 - Auditor de pasos y roles: 191 casos, 0 observaciones. Corrida: 191 de 191 cumplen.
 - El manual no se recapturo en esta ronda.
+
+## (16) 2026-12-22 - Bloque del portal del cliente
+
+- Motivo: paso 4 de `AUDITORIA-CABO-A-RABO.md` (tema 3.8, hallazgos S2-01 a S2-12).
+- Casos nuevos (7): PC01 a PC07 (F4 con solo encabezado, C-ARR con un aceptado sin
+  contenido, brecha solo donde cabe, brecha admitida a la vista de la socia, brecha no
+  admitida con devolucion acotada, colaboradora por encargo, cifras que escribe el cliente).
+  Total 198.
+- Casos ajustados: C05 (la firma ya no invita terceros; el acceso del externo vence), C06 (la
+  brecha queda propuesta), C09 (el cliente no ve el nombre de otro cliente; la firma si),
+  H03 (contrasena y segundo factor propio), H05 (invitacion por encargo), NR08 (las cifras
+  salen de la matriz, no del F1) y NV-D01 (su estado inicial tenia aceptados sin contenido).
+- Semilla: ya no trae formularios Aceptados sin contenido; se comprobo encargo por encargo.
+- Auditor de pasos y roles: 198 casos, 0 observaciones. Corrida: 198 de 198 cumplen.
+- Tropiezo de la ronda: un parche borro por error un tramo de `sim.js` (marcador de fin
+  equivocado); se detecto al cargar, se restauro del ultimo commit y se reaplico. No llego
+  a ningun commit.
+- El manual no se recapturo en esta ronda.

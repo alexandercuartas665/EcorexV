@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-22 - ECOREX.desarrollo: v0.16.517, ritmo de las acciones por filtro (ADR-0256, rama feat/acciones-tope-diario-goteo)
+
+- Integra 853353a0 sin cambios de codigo (detalle en la entrada de abajo): tope por dia por accion y repeticion al
+  mismo contacto (cada dia / una sola vez / cada N dias).
+- **Migracion dual**: AddContactWorkflowPacing (solo agrega 3 columnas a contact_workflow_steps; defecto Daily).
+- La v0.16.516 quedo desplegada en prod el 2026-12-22 a las 05:50.
+- **Siguiente**: desplegar con OK del usuario (copia de la base antes de la migracion).
+
 ## 2026-12-22 - Motor de acciones: tope por dia y no repetir a los mismos contactos (ADR-0256; rama feat/acciones-tope-diario-goteo)
 
 - Pedido del usuario: limitar una accion programada a N envios por dia (ej. 500 correos sobre un filtro de 8.000) sin

@@ -2,6 +2,15 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-22 - ECOREX.desarrollo: pestana Aprobados en el buzon de compras DIAN, v0.16.522 (rama feat/buzon-tab-aprobados)
+
+- Trabajo de ECOREX.soldarco. /autorizacion-compras-dian tiene ahora dos pestanas: "En proceso" (la de siempre) y
+  "Aprobados", con las facturas cuya actividad ya termino, quien la solicito, quien la cerro y los usuarios del proceso.
+- Al abrir una fila: pasos del flujo, historial de la actividad y los PDF. Solo lectura, con contexto efimero. Sin migracion.
+- Una factura devuelta con "Rechazar" pierde el vinculo con su tarea y no aparece. Una tarea cerrada a mano por otro
+  motivo SI aparece, con ese motivo en la columna Resultado.
+- **Siguiente**: desplegar con el OK del usuario.
+
 ## 2026-12-22 - ECOREX.desarrollo: la actividad se crea solo al pulsar el boton, v0.16.521 (ADR-0258, rama feat/actividades-crear-al-pulsar)
 
 - Pedido del usuario por medio de ECOREX.formularios_sol: el formulario hijo no se parecia a la ventana anterior y faltaba

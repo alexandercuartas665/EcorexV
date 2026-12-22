@@ -45,19 +45,22 @@
   var logOrig = M.log;
   M.log = function (e, t) { logOrig(e, t); var b = e.bitacora && e.bitacora[0]; if (b && !b.h) { b.h = hhmm(M.HORA); M.HORA = Math.min(M.HORA + 3, 23 * 60 + 59); } };
   var avOrig = M.avanzarDias;
-  M.avanzarDias = function (n) { var r = avOrig(n); if (n > 0) { M.HORA = 8 * 60; } return r; };
+  M.avanzarDias = function (n) { if (n > 0) { M.HORA = 5 * 60; } var r = avOrig(n); if (n > 0) { M.HORA = 8 * 60; } return r; };
   if (ACT.lkWait) { var lkOrig = ACT.lkWait; ACT.lkWait = function (el) { M.HORA = Math.min(M.HORA + 16, 23 * 60 + 59); return lkOrig(el); }; }
   /* Reloj de la maqueta: ademas de los dias, la hora (hora Colombia) */
   var rlOrig = ACT.reloj;
   ACT.reloj = function (el) {
     var r = rlOrig(el), b = M.$('#reloj-body');
-    if (b) { b.insertAdjacentHTML('beforeend', '<div class="fld" style="margin-top:10px"><label>Hora del d\u00eda (hora Colombia)</label><input class="in" id="reloj-hora" value="' + hhmm(M.HORA) + '" placeholder="HH:MM"></div>'); }
+    if (b) { b.insertAdjacentHTML('beforeend', '<div class="fld" style="margin-top:10px"><label>Hora del d\u00eda (hora Colombia)</label><input class="in" id="reloj-hora" value="' + hhmm(M.HORA) + '" data-ini="' + hhmm(M.HORA) + '" placeholder="HH:MM"><span class="help">Si adelanta d\u00edas y no la cambia, el d\u00eda nuevo empieza a las 08:00; el proceso diario corre a las 05:00</span></div>'); }
     return r;
   };
   var rokOrig = ACT.relojOk;
   ACT.relojOk = function (el) {
-    var v = (M.$('#reloj-hora') || {}).value, hr = v == null || v === '' ? null : parseHora(v);
+    var inH = M.$('#reloj-hora'), v = (inH || {}).value, hr = v == null || v === '' ? null : parseHora(v);
     if (v && hr == null) { M.toast('Hora no v\u00e1lida: use HH:MM, de 00:00 a 23:59'); return false; }
+    var dR = (M.$('#reloj-dias') || {}).value, nR = (dR === '' || dR == null) ? 1 : Math.max(0, Math.round(+dR) || 0);
+    /* Al cambiar de dia la hora escrita solo manda si la persona la cambio; si no, el dia empieza a las 08:00 */
+    if (hr != null && nR > 0 && inH && v === inH.getAttribute('data-ini')) { hr = 8 * 60; }
     var r = rokOrig(el); if (hr != null) { M.HORA = hr; }
     var res = M.$('#reloj-res'); if (res && hr != null) { res.insertAdjacentHTML('beforeend', '<div class="src-box" id="reloj-hora-res" style="margin-top:8px">Hora: <b>' + hhmm(hr) + ' hora Colombia</b> (' + (function () { var c = M.cuando(hoy(), hhmm(hr), 'UTC'); return c.h + ' UTC del ' + M.fd(M.parseIso(c.f)); })() + ').</div>'); }
     return r;

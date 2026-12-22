@@ -2799,6 +2799,60 @@
     ],
     check: function () { var e = M.enc('enc-13'), d = M.formDatos(e, 'F1'); return [M.F.simB === true && d.nVinc === '3' && M.formPropio(e, 'F1') === 1, 'Al abrir: en blanco y 0 % \u00b7 despu\u00e9s: ' + d.nVinc + ' vinculados escritos por el cliente, avance ' + M.formAvance(e, 'F1') + ' %']; } });
 
+  /* ---------------- Temporada: calendario y cierre (auditoria 3.14) ---------------- */
+  var GT = 'Temporada: calendario y cierre';
+  caso({ id: 'TP01', g: GT, t: 'Cada flujo queda con la fecha del d\u00eda que le tocaba y no repite el pedido de formularios', actor: 'u-ger', d: 'Hoy es 15 de julio. A TECNOLOG\u00cdA SIMULADA le faltan dos flujos por disparar: el de la declaraci\u00f3n (18 de julio) y el de la notificaci\u00f3n del pa\u00eds por pa\u00eds (2 de agosto). Sus formularios ya se le pidieron al cliente con el flujo del informe local. Andr\u00e9s adelanta el reloj 20 d\u00edas de una vez.', esperado: 'El proceso diario corre cada d\u00eda del salto: la tarea de la declaraci\u00f3n nace el 18 de julio y la de la notificaci\u00f3n el 2 de agosto, cada una con su fecha en la bit\u00e1cora, y ninguna vuelve a pedirle al cliente formularios que ya ten\u00eda pedidos.',
+    pasos: [
+      ['Abrir Programar actividad: los flujos que faltan y su fecha de disparo', '#p-gridbox', function () { X.go('prog'); }],
+      ['Abrir el reloj de la maqueta', '#reloj-dias', function () { X.click('.hoy-chip'); }],
+      ['Escribir 20 d\u00edas: del 15 de julio al 4 de agosto', '#reloj-dias', function () { X.set('#reloj-dias', '20'); }, '#reloj-dias'],
+      ['Adelantar el reloj: el proceso diario corre cada d\u00eda del salto', '#reloj-res', function () { X.click('#reloj-ok'); }],
+      ['Cerrar el reloj', '#p-gridbox', function () { X.cerrar(); }],
+      ['Abrir TECNOLOG\u00cdA SIMULADA \u00b7 Bit\u00e1cora: cada disparo con la fecha del d\u00eda que le tocaba', '#f-body', function () { X.open('enc-6', 'bitacora'); }]
+    ],
+    check: function () {
+      var e = M.enc('enc-6'), tk = function (o) { return M.TAREAS.filter(function (t) { return t.encId === 'enc-6' && t.obl === o; })[0] || {}; };
+      var b = function (fl) { return (e.bitacora || []).filter(function (x) { return x.t.indexOf('Programador dispar\u00f3 ' + fl) === 0; })[0] || { f: '', t: '' }; };
+      var di = b('FLW-PT-DI'), cb = b('FLW-PT-CBC');
+      return [tk('DI').creada === '2026-07-18' && tk('CBC').creada === '2026-08-02' && di.f === '2026-07-18' && cb.f === '2026-08-02' && di.t.indexOf('ya se le hab') > 0 && di.t.indexOf('enviados al cliente') < 0 && M.iso(M.TODAY) === '2026-08-04',
+        'Hoy: ' + M.fd(M.TODAY) + ' \u00b7 declaraci\u00f3n disparada el ' + (di.f ? M.fd(M.parseIso(di.f)) : '-') + ' \u00b7 notificaci\u00f3n el ' + (cb.f ? M.fd(M.parseIso(cb.f)) : '-') + ' \u00b7 \u00bfvolvi\u00f3 a pedir formularios?: ' + (di.t.indexOf('enviados al cliente') >= 0 ? 's\u00ed' : 'no')];
+    } });
+  caso({ id: 'TP02', g: GT, t: 'La verificaci\u00f3n no corre contra un paquete de la declaraci\u00f3n desactualizado', actor: 'u-doc', d: 'En TECNOLOG\u00cdA SIMULADA cambi\u00f3 el rango despu\u00e9s de generar el paquete del 1125. Diego ya reh\u00edzo y aprob\u00f3 los cap\u00edtulos que depend\u00edan del rango, pero el paquete de la declaraci\u00f3n sigue Desactualizado (preparaci\u00f3n del caso).', esperado: 'Al pulsar Verificar el sistema se detiene: el informe se coteja contra el paquete vigente, no contra uno viejo (RN-PT-81). Con el paquete generado de nuevo, la verificaci\u00f3n corre y el documento queda Candidato.',
+    ini: 'En TECNOLOG\u00cdA SIMULADA cambi\u00f3 el rango despu\u00e9s de generar el paquete del 1125; Diego ya reh\u00edzo y aprob\u00f3 los cap\u00edtulos que depend\u00edan del rango y el paquete de la declaraci\u00f3n sigue Desactualizado; entra Diego (documentador).',
+    pre: function () { var e = M.enc('enc-6'); M.marcarDesact(e, 'rango', 'cambi\u00f3 el rango despu\u00e9s de generar el paquete'); M.docNodos(e).forEach(function (n) { var s = e.doc.nodos[n.c]; if (s && s.estado === 'Desactualizado') { s.estado = 'Aprobado'; } }); M.persist(); },
+    pasos: [
+      ['Abrir TECNOLOG\u00cdA SIMULADA \u00b7 Documento: cap\u00edtulos aprobados, falta verificar', '#doc-verif', function () { X.open('enc-6', 'documento'); }],
+      ['Pulsar Verificar: el sistema no corre el cotejo', '#doc-est', function () { X.click('#doc-verif'); M.F.simB = M.$('#doc-est').textContent.replace(/\s+/g, ' ').trim(); }],
+      ['Ir a la Matriz: el paquete figura Desactualizado', '#pq-estado', function () { X.tab('matriz'); }],
+      ['Generar de nuevo el paquete 1125', '#pq-estado', function () { X.click('[data-act="fPaquete"]'); }],
+      ['Volver al Documento', '#doc-verif', function () { X.tab('documento'); }],
+      ['Pulsar Verificar: ahora s\u00ed corre el cotejo', '#doc-est', function () { X.click('#doc-verif'); }]
+    ],
+    check: function () { var e = M.enc('enc-6'), det = (e.bitacora || []).some(function (x) { return x.t.indexOf('Verificaci\u00f3n cruzada detenida') === 0; });
+      return [(M.F.simB || '').indexOf('Candidato') < 0 && det && e.paquete.estado === 'Generado' && M.docEstado(e) === 'Candidato', 'Primer intento: ' + M.F.simB + (det ? ' (detenida, en la bit\u00e1cora)' : '') + ' \u00b7 paquete: ' + e.paquete.estado + ' \u00b7 documento: ' + M.docEstado(e)]; } });
+  caso({ id: 'TP03', g: GT, t: 'La socia ve el ajuste a la mediana antes de aprobar la emisi\u00f3n', actor: 'u-soc', d: 'En EMPRESA DEMO el indicador de la parte analizada qued\u00f3 por debajo del rango de los comparables. El sistema propone el ajuste a la mediana y nadie lo ha confirmado.', esperado: 'El resumen del encargo, junto a las compuertas, le dice a la socia que el resultado est\u00e1 fuera del rango: en rojo mientras el ajuste est\u00e9 sin confirmar y, una vez confirmado, con la cifra, qui\u00e9n la confirm\u00f3 y cu\u00e1ndo. (Vista propuesta por la maqueta: por validar con la firma.)',
+    pasos: [
+      ['Abrir EMPRESA DEMO \u00b7 Resumen: resultado fuera del rango y ajuste sin confirmar', '#emi-aj', function () { X.open('enc-1', 'resumen'); M.F.simB = M.$('#emi-aj').className; }],
+      ['Entrar como el documentador', '#top-user', function () { X.user('u-doc'); }],
+      ['Abrir EMPRESA DEMO \u00b7 An\u00e1lisis econ\u00f3mico, donde est\u00e1 la propuesta del ajuste', '#aj-prop', function () { X.open('enc-1', 'analisis'); }],
+      ['Pulsar Confirmar el ajuste', '#aj-res', function () { X.click('#aj-conf'); }],
+      ['Confirmar la propuesta del sistema', '#aj-est', function () { X.click('#aj-ok'); }],
+      ['Entrar como la socia', '#top-user', function () { X.user('u-soc'); }],
+      ['Abrir EMPRESA DEMO \u00b7 Resumen: la cifra confirmada, qui\u00e9n y cu\u00e1ndo', '#emi-aj', function () { X.open('enc-1', 'resumen'); }]
+    ],
+    check: function () { var e = M.enc('enc-1'), a = M.ajusteDe(e), el = M.$('#emi-aj'), tx = el ? el.textContent : '';
+      return [/red/.test(M.F.simB || '') && !!a.conf && !!el && /amber/.test(el.className) && tx.indexOf(M.money(a.conf.monto)) >= 0 && tx.indexOf('Diego') >= 0, 'Antes: aviso en rojo, sin confirmar \u00b7 despu\u00e9s: ' + (a.conf ? M.money(a.conf.monto) + ' confirmado por ' + M.user(a.conf.por).nombre : 'sin confirmar')]; } });
+  caso({ id: 'TP04', g: GT, t: 'Sin organigrama (brecha admitida), el soporte del grupo sale del expediente', actor: 'u-doc', d: 'En DEMO ENVASES ANDINA el cliente declar\u00f3 en el F6 que el grupo no tiene organigrama y la firma admiti\u00f3 la brecha. En el expediente est\u00e1 el certificado de existencia que el cliente carg\u00f3 por el portal (preparaci\u00f3n del caso). Falta el soporte de la matriz \u00faltima y la directa.', esperado: 'El sistema no pide un organigrama que no existe ni deja adjuntar uno que llegue por fuera: ofrece usar el certificado de existencia del expediente y el soporte queda citado con su RI (RN-PT-33).',
+    ini: 'En DEMO ENVASES ANDINA el cliente declar\u00f3 en el F6 que el grupo no tiene organigrama, la firma admiti\u00f3 la brecha y el certificado de existencia que carg\u00f3 el cliente est\u00e1 en el expediente; falta el soporte del grupo; entra Diego (documentador).',
+    pre: function () { var e = M.enc('enc-13'), f = e.forms.F6; f.brechas = { organigrama: 'El grupo no tiene un organigrama formal' }; f.brechaEst = { organigrama: { estado: 'Admitida', por: 'u-ger', f: M.iso(M.TODAY) } }; e.grupoDoc = e.grupoDoc || {}; e.grupoDoc.soporte = ''; var r = M.addExp(e, 'certificado-existencia.pdf', '0,5 MB'); r.por = 'c-adm'; M.persist(); },
+    pasos: [
+      ['Abrir DEMO ENVASES ANDINA \u00b7 Vinculados: el grupo no tiene soporte', '#rg-33', function () { X.open('enc-13', 'vinculados'); M.F.simB = !!M.$('#rg-33-br'); }],
+      ['El aviso: el organigrama es una brecha admitida; se usa un documento del expediente', '#rg-33-br', null],
+      ['Pulsar Usar el certificado de existencia del expediente', '#rg-33', function () { X.click('#rg-33-doc'); }]
+    ],
+    check: function () { var e = M.enc('enc-13'), s = (e.grupoDoc || {}).soporte || '';
+      return [M.F.simB === true && /^certificado-existencia\.pdf \u00b7 RI-\d+$/.test(s) && (e.bitacora || []).some(function (x) { return x.t.indexOf('brecha del F6') > 0; }), 'Soporte del grupo: ' + (s || 'sin soporte')]; } });
+
   /* ---------------- Ejecucion ---------------- */
   var RUN = { c: null, i: 0, auto: false, speed: 900, res: M.load('simres', {}), timer: null, queue: null };
   function cursorTo(el) {

@@ -80,7 +80,7 @@
     var html = '<div class="sec" id="pv-strip"><div class="sec-h">' + I('calendar') + '<h5>Pr\u00f3ximos vencimientos</h5><span class="sp"></span><button class="btn btn-sm" data-act="tab" data-t="ccal" id="pv-cal">' + I('calendar') + 'Ver el calendario</button></div>';
     if (!g.length) { return html + '<div class="muted" style="font-size:12.5px">No tiene vencimientos pendientes.</div></div>'; }
     html += '<div class="pv-row">' + g.map(function (x) {
-      var nom = x.ks.map(function (k) { return M.OBL_TXT[k]; }), txt = nom.length > 1 ? nom.map(function (n, i) { return i ? n.toLowerCase() : n; }).slice(0, -1).join(', ') + ' e ' + nom[nom.length - 1].toLowerCase() : nom[0];
+      var nom = x.ks.map(function (k) { return M.OBL_TXT[k]; }), txt = nom.length > 1 ? nom.map(function (n, i) { return i ? n.toLowerCase() : n; }).slice(0, -1).join(', ') + (/^h?i/i.test(nom[nom.length - 1]) ? ' e ' : ' y ') + nom[nom.length - 1].toLowerCase() : nom[0];
       return '<div class="pv-item ' + x.c + '" data-act="openEnc" data-id="' + x.e.id + '" data-pv="' + x.e.id + '" title="Abrir el encargo"><div class="pv-f"><b>' + x.f.getDate() + '</b><span>' + M.fdShort(x.f).split(' ')[1] + '</span></div><div><div class="pv-t">' + h(x.e.correccion ? 'Correcci\u00f3n: fecha acordada' : txt) + '</div><div class="pv-s">' + h(M.encTitulo(x.e)) + (x.e.clienteId !== M.ME.clienteId ? ' \u00b7 ' + h(M.encEmpresa(x.e)) : '') + '</div><div class="pv-s"><b>' + x.dh + ' d\u00edas h\u00e1biles</b></div></div></div>';
     }).join('') + '</div></div>';
     return html;

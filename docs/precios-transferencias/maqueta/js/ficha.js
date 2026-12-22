@@ -74,7 +74,7 @@
     var nBr = M.nBrechas ? M.nBrechas(e) : 0, sinC = M.formsSinContenido ? M.formsSinContenido(e) : [], falt = e.borrador ? [] : M.emiFaltas(e), cerr = e.presentado || (e.doc && e.doc.pub);
     var emiOk = !!e.aprobadoPor && (cerr || !falt.length);
     return [
-      { id: 'C-ARR', n: 'Insumos completos', ok: !forms.length && !sinC.length && !!e.arrPor, estado: !forms.length && !sinC.length && e.arrPor ? 'Aprobada' : 'Pendiente', motivo: forms.length ? 'Faltan aceptar: ' + forms.join(', ') + ' (RN-PT-40)' : sinC.length ? 'Figuran aceptados sin lo obligatorio: ' + sinC.join(', ') + ' (RN-PT-40)' : !e.arrPor ? 'Formularios aceptados: falta la aprobaci\u00f3n del socio' + (nBr ? ' \u00b7 ' + nBr + ' brecha(s) admitida(s) a la vista' : '') : 'Aprobada por ' + M.user(e.arrPor).nombre + (nBr ? ' \u00b7 con ' + nBr + ' brecha(s) admitida(s)' : '') },
+      { id: 'C-ARR', n: 'Insumos completos', ok: !forms.length && !sinC.length && !!e.arrPor, estado: !forms.length && !sinC.length && e.arrPor ? 'Aprobada' : 'Pendiente', motivo: forms.length ? 'Faltan aceptar: ' + forms.join(', ') : sinC.length ? 'Figuran aceptados sin lo obligatorio: ' + sinC.join(', ') + ' (RN-PT-40)' : !e.arrPor ? 'Formularios aceptados: falta la aprobaci\u00f3n del socio' + (nBr ? ' \u00b7 ' + nBr + ' brecha(s) admitida(s) a la vista' : '') : 'Aprobada por ' + M.user(e.arrPor).nombre + (nBr ? ' \u00b7 con ' + nBr + ' brecha(s) admitida(s)' : '') },
       M.gateAm(e), M.gateExt(e),
       { id: 'C-EMI', n: 'Emisi\u00f3n', ok: emiOk, estado: emiOk ? 'Aprobada' : 'Pendiente', motivo: emiOk ? 'Aprobado por ' + M.user(e.aprobadoPor).nombre : falt.length ? falt[0].charAt(0).toUpperCase() + falt[0].slice(1) : 'Pendiente firma del socio' }
     ];
@@ -124,9 +124,14 @@
       var on = e.alcance[k], st = e.oblEstado[k] || {}, v = M.venceObl(e, k), nt = on && k === 'CBC' && M.cbcModo(e) === 'Notifica' ? ' <span class="src" id="cbc-como" title="Quien solo notifica lo hace en la fecha de la declaraci\u00f3n informativa; diciembre es para quien presenta el informe">' + (e.alcance.DI ? 'va en el F120' : 'por correo') + '</span>' : '';
       html += '<div class="obl-row"><span class="k">' + M.OBL_CORTO[k] + '</span><span>' + (on ? M.fd(v) + nt : '<span class="muted">No aplica</span>') + '</span><span class="sp"></span>' + (on ? '<span class="pill ' + (st.estado === 'Presentada' || st.estado === 'Notificada' ? 't-green' : 't-amber') + '" title="' + h(st.acuse || '') + '">' + h(st.estado) + '</span>' : '') + (M.novOblBtn ? M.novOblBtn(e, k) : '') + '</div>';
     });
-    html += '</div><div class="src-box">Vence el <b>' + e.venceOrd + '.\u00ba d\u00eda h\u00e1bil</b> de septiembre de ' + (e.ag + 1) + ' por d\u00edgito ' + L.ultimoDigito(c.nit) + ' del NIT \u00b7 D. 2229/2023 art. 1.6.1.13.2.28.' + (e.alcance.CBC ? (M.cbcModo(e) === 'Presenta' ? ' Pa\u00eds por pa\u00eds: presenta el informe, 10.\u00ba h\u00e1bil de diciembre.' : ' Pa\u00eds por pa\u00eds: solo notifica, ' + (e.alcance.DI ? 'dentro de la declaraci\u00f3n informativa' : 'por correo') + ', en esa misma fecha.') : '') + '</div>';
+    html += '</div><div class="src-box">Vence el <b>' + (e.venceOrd ? e.venceOrd + '.\u00ba d\u00eda h\u00e1bil' : M.fd(e.vence)) + '</b>' + (e.venceOrd ? ' de septiembre de ' + (e.ag + 1) : '') + ' por d\u00edgito ' + L.ultimoDigito(c.nit) + ' del NIT \u00b7 D. 2229/2023 art. 1.6.1.13.2.28.' + (e.alcance.CBC ? (M.cbcModo(e) === 'Presenta' ? ' Pa\u00eds por pa\u00eds: presenta el informe, 10.\u00ba h\u00e1bil de diciembre.' : ' Pa\u00eds por pa\u00eds: solo notifica, ' + (e.alcance.DI ? 'dentro de la declaraci\u00f3n informativa' : 'por correo') + ', en esa misma fecha.') : '') + '</div>';
     if (M.ME.cara === 'firma') {
       html += '<h6>Compuertas (decide una persona)</h6><div class="gate-l">' + M.gates(e).map(function (g) { return '<div class="gate-it ' + (g.na ? 'na' : g.ok ? 'ok' : 'no') + '" data-gate="' + g.id + '" data-est="' + g.estado + '"><span class="ic">' + (g.na ? '\u2013' : g.ok ? '\u2713' : '!') + '</span><div><b>' + g.id + ' \u00b7 ' + g.n + ' \u00b7 ' + g.estado + '</b><span>' + h(g.motivo) + '</span></div></div>'; }).join('') + '</div>';
+      var ajR = M.ajusteDe && !e.borrador ? M.ajusteDe(e) : null;
+      if (ajR && !ajR.dentro && ajR.lado === 'bajo') {
+        html += '<div class="note ' + (ajR.conf ? 'amber' : 'red') + '" id="emi-aj" style="margin:8px 0">' + I('alert') + '<div><b>Resultado del estudio: fuera del rango.</b> El indicador de la parte analizada (' + M.num(ajR.ind, 2) + ' %) queda por debajo del rango (de ' + M.num(ajR.r.q1, 2) + ' % a ' + M.num(ajR.r.q3, 2) + ' %, mediana ' + M.num(ajR.r.med, 2) + ' %). ' +
+          (ajR.conf ? 'Ajuste a la mediana confirmado por ' + h(M.user(ajR.conf.por).nombre) + ' el ' + M.fd(M.parseIso(ajR.conf.f)) + ': <b>' + M.money(ajR.conf.monto) + '</b> (casilla 86 del 1125). Quien aprueba la emisi\u00f3n la aprueba con esta cifra a la vista, y el cliente la ver\u00e1 en su portal al publicar.' : 'El ajuste a la mediana est\u00e1 sin confirmar' + (ajR.propuesta ? ' (propuesta ' + M.money(ajR.propuesta) + ')' : '') + ': lo confirma quien documenta, en An\u00e1lisis.') + '</div></div>';
+      }
       html += '<h6>Chequeos autom\u00e1ticos (los calcula el sistema)</h6><div class="gate-l">' + M.chequeos(e).map(function (c) { return '<div class="gate-it ' + (c.ok ? 'ok' : 'no') + '" data-chk="' + c.id + '"><span class="ic">' + (c.ok ? '\u2713' : '!') + '</span><div><b>' + c.n + '</b><span>' + h(c.motivo) + '</span></div></div>'; }).join('') + '</div>';
     }
     html += '<h6>Equipo</h6><div class="who">' + [['Gerente', e.gerenteId], ['Socio', e.socioId], ['Documentador', e.docId], ['Calidad', e.qaId]].map(function (x) { return '<div style="display:flex;gap:8px;align-items:center;font-size:12px"><span class="muted" style="width:90px">' + x[0] + '</span>' + M.avatar(M.user(x[1])) + '</div>'; }).join('') + '</div>';
@@ -231,7 +236,7 @@
     if (M.esSocioDe && !M.esSocioDe(e)) { M.toast('Solo ' + M.user(M.aprobadorDe(e).socio).nombre + ' (socia del encargo) o su suplente vigente aprueba C-ARR'); return false; }
     if (e.arrPor) { M.toast('C-ARR ya fue aprobada por ' + M.user(e.arrPor).nombre); return false; }
     var pend = M.formsPend(e);
-    if (pend.length) { M.toast('C-ARR bloqueada: ' + pend.map(function (k) { return k + ' ' + e.forms[k].estado.toLowerCase(); }).join(', ') + '. Sin los formularios aceptados no hay arranque (RN-PT-40)'); return false; }
+    if (pend.length) { M.toast('C-ARR bloqueada: ' + pend.map(function (k) { return k + ' ' + e.forms[k].estado.toLowerCase(); }).join(', ') + '. Sin los formularios aceptados no hay arranque (compuerta C-ARR)'); return false; }
     var sinC = M.formsSinContenido(e);
     if (sinC.length) { M.log(e, 'Intento bloqueado: C-ARR con ' + sinC.join(', ') + ' aceptado(s) sin lo obligatorio diligenciado (RN-PT-40)'); M.persist(); M.toast('C-ARR bloqueada: ' + sinC.join(', ') + ' figura(n) aceptado(s) sin lo obligatorio diligenciado. Un formulario con solo el encabezado no da arranque (RN-PT-40).'); return false; }
     var brs = M.brechasDe(e);
@@ -262,7 +267,7 @@
     if (e.aprobadoPor) { M.toast('La emisi\u00f3n ya est\u00e1 aprobada por ' + M.user(e.aprobadoPor).nombre); return false; }
     var falt = M.emiFaltas(e);
     if (falt.length) { M.toast('C-EMI bloqueada: ' + falt[0] + (falt.length > 1 ? ' (y ' + (falt.length - 1) + ' pendiente(s) m\u00e1s)' : '')); M.log(e, 'Intento de aprobar la emisi\u00f3n bloqueado: ' + falt.join('; ')); M.persist(); return false; }
-    e.aprobadoPor = M.ME.id; e.emiF = M.iso(M.TODAY); e.emiHuella = M.emiHuella ? M.emiHuella(e) : null; e.etapa = 'Aprobaci\u00f3n (C-EMI)'; M.log(e, 'Emisi\u00f3n aprobada por ' + M.ME.nombre + ' (C-EMI)'); M.moveTasksTo(e, 5); M.refreshFicha(); M.toast('Compuerta C-EMI aprobada');
+    e.aprobadoPor = M.ME.id; e.emiF = M.iso(M.TODAY); e.emiHuella = M.emiHuella ? M.emiHuella(e) : null; e.etapa = 'Aprobaci\u00f3n (C-EMI)'; var ajE = M.ajusteDe ? M.ajusteDe(e) : null; M.log(e, 'Emisi\u00f3n aprobada por ' + M.ME.nombre + ' (C-EMI)' + (ajE && ajE.conf && ajE.conf.monto > 0 ? ', con el ajuste a la mediana de ' + M.money(ajE.conf.monto) + ' a la vista' : '')); M.moveTasksTo(e, 5); M.refreshFicha(); M.toast('Compuerta C-EMI aprobada');
     return true;
   };
   /* La firma no presenta ante la DIAN ni registra acuses: presenta el cliente y carga el soporte (doc.js, acuses) */
@@ -400,10 +405,12 @@
     if (gx.estado !== 'Aprobada') { M.log(e, 'Consulta a la base externa bloqueada para ' + M.ME.nombre + ': C-EXT ' + gx.estado.toLowerCase()); M.persist(); M.toast('Consulta externa sin autorizar (C-EXT ' + gx.estado.toLowerCase() + '): p\u00eddala en esta pesta\u00f1a; la deciden el socio o el gerente'); return false; }
     if ((e.comparables || []).some(function (c) { return c.base; })) { M.toast('Los comparables de la base ya est\u00e1n importados'); return false; }
     e.comparables = (e.comparables || []).concat(BASE.map(function (c, i) { return { id: M.uid('cp'), nombre: c[0], valor: c[1], fuente: 'Base comercial simulada', consulta: M.iso(M.TODAY), anios: '2023-2025', estado: 'Aceptado', motivo: '', base: true }; }));
-    M.marcarDesact(e, 'rango', 'se importaron comparables de la base');
     e.ext.usada = M.iso(M.TODAY);
-    M.log(e, BASE.length + ' comparables tra\u00eddos de la base externa (simulado) por ' + M.ME.nombre + ', con fuente y fecha de consulta ' + M.fd(M.TODAY) + ', bajo la autorizaci\u00f3n C-EXT de ' + M.user(e.ext.por).nombre);
-    M.refreshFicha(); M.toast(BASE.length + ' comparables importados con su fuente y fecha de consulta (simulado)'); return true;
+    /* El resultado de la consulta queda en el expediente: es el soporte de los comparables (y de un hallazgo sobre ellos) */
+    var rc = M.addExp ? M.addExp(e, 'consulta-base-comparables-' + M.iso(M.TODAY) + '.pdf', '0,2 MB') : null; if (rc) { e.ext.ri = rc.ri; }
+    M.log(e, BASE.length + ' comparables tra\u00eddos de la base externa (simulado) por ' + M.ME.nombre + ', con fuente y fecha de consulta ' + M.fd(M.TODAY) + ', bajo la autorizaci\u00f3n C-EXT de ' + M.user(e.ext.por).nombre + (rc ? '; el resultado de la consulta queda en el expediente como ' + rc.ri : ''));
+    M.marcarDesact(e, 'rango', 'se importaron comparables de la base');
+    M.refreshFicha(); M.toast(BASE.length + ' comparables importados con su fuente y fecha de consulta (simulado)' + (rc ? ' \u00b7 consulta guardada como ' + rc.ri : '')); return true;
   };
   ACT.addComp = function () { F.e.comparables.push({ id: M.uid('cp'), nombre: 'Comparable nuevo S.A.', valor: 6.5, fuente: '', consulta: '', anios: '2025', estado: 'Aceptado', motivo: '' }); M.marcarDesact(F.e, 'rango', 'se agreg\u00f3 un comparable'); M.refreshFicha(); M.toast('Comparable agregado sin fuente: el an\u00e1lisis queda incompleto (RN-PT-65)'); };
 

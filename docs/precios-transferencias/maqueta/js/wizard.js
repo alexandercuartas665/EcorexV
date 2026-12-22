@@ -104,11 +104,11 @@
   function s6() {
     var a = alcance(), vence = L.vencimiento(W.nit, W.ag).fecha, vc = L.vencimientoCbc(W.ag).fecha;
     if (!W.progs) { W.progs = {}; ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) { W.progs[k] = { dias: k === 'CBC' && suj().obligaciones.CBC.modo !== 'Presenta' ? 45 : M.DISPARO_DEF[k], resp: k === 'IL' || k === 'IM' ? 'u-doc' : 'u-ger', activa: true }; }); }
-    var html = '<h4>Programar flujos de trabajo</h4><p class="hint">El programador disparar\u00e1 cada flujo N d\u00edas antes del vencimiento: crea la tarea en el tablero <b>Encargos PT</b> y env\u00eda los formularios F1-F4 al cliente.</p>';
+    var html = '<h4>Programar flujos de trabajo</h4><p class="hint">El programador disparar\u00e1 cada flujo N d\u00edas antes del vencimiento: crea la tarea en el tablero <b>Encargos PT</b> y le pide al cliente los formularios que apliquen al encargo.</p>';
     html += '<table class="dt mtx" id="wz-progs"><thead><tr><th>Obligaci\u00f3n</th><th>Flujo</th><th>D\u00edas antes</th><th>Dispara</th><th>Responsable</th><th>Activa</th></tr></thead><tbody>';
     ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) {
       if (!a[k]) { return; }
-      var p = W.progs[k], d = M.addDays(k === 'CBC' ? vc : vence, -p.dias);
+      var p = W.progs[k], d = M.addDays(k === 'CBC' && suj().obligaciones.CBC.modo === 'Presenta' ? vc : vence, -p.dias); /* si solo notifica, viaja con la declaracion y en su fecha */
       html += '<tr><td class="ro"><b>' + M.OBL_CORTO[k] + '</b> ' + M.OBL_TXT[k] + '</td><td class="ro"><span class="code">' + M.FLUJO_POR_OBL[k] + '</span></td><td><input class="in" type="number" data-on="change:wzP" data-k="' + k + '" data-f="dias" value="' + p.dias + '" style="width:80px"></td><td class="ro">' + M.fd(d) + (d <= M.TODAY ? ' <span class="pill t-amber">se dispara al crear</span>' : '') + '</td><td><select class="in" data-on="change:wzP" data-k="' + k + '" data-f="resp">' + M.USERS.filter(function (u) { return u.cara === 'firma'; }).map(function (u) { return '<option value="' + u.id + '" ' + (u.id === p.resp ? 'selected' : '') + '>' + h(u.nombre) + '</option>'; }).join('') + '</select></td><td><label class="switch"><input type="checkbox" data-on="change:wzP" data-k="' + k + '" data-f="activa" ' + (p.activa ? 'checked' : '') + '><span></span></label></td></tr>';
     });
     html += '</tbody></table>';

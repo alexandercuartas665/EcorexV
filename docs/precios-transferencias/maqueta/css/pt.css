@@ -425,3 +425,7 @@
 .rg-tbl td, .rg-tbl th { white-space: normal; }
 .mtx td:has(> [data-act="vincSinId"]) { white-space: normal; }
 .mtx td > [data-act="vincSinId"] { margin-top: 3px; }
+
+/* Iconos en linea dentro de un texto: sin tamano propio ocupaban todo el ancho del renglon */
+.modal-head h3 > svg { width: 17px; height: 17px; vertical-align: -3px; margin-right: 7px; }
+.obl-row > span > svg, .fld > div > svg { width: 14px; height: 14px; vertical-align: -2px; }

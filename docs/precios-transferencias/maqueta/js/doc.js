@@ -234,10 +234,12 @@
     var r = { ri: ri, nombre: nombre, tam: tam, v: prev.length + 1, por: M.ME.id, f: M.iso(M.TODAY), sha: M.sha(e.id + nombre + (prev.length + 1) + M.iso(M.TODAY)), mal: 'OK', alertas: alertas || [] };
     x.push(r); return r;
   }
+  M.addExp = addExp;
   ACT.docVerif = function () {
     var e = F.e, d = e.doc, ns = M.docNodos(e), pend = ns.filter(function (n) { return d.nodos[n.c].estado !== 'Aprobado'; });
     if (pend.length) { M.toast('Verificaci\u00f3n: faltan ' + pend.length + ' secci\u00f3n(es) por aprobar (' + pend.map(function (n) { return n.c; }).join(', ') + ')'); return false; }
     var mk = M.docMarcas(e); if (mk) { M.toast('Verificaci\u00f3n: ' + mk + ' marca(s) sin resolver (RN-PT-82)'); return false; }
+    if (e.paquete && e.paquete.estado === 'Desactualizado') { M.log(e, 'Verificaci\u00f3n cruzada detenida: el paquete de soporte de la declaraci\u00f3n est\u00e1 Desactualizado (RN-PT-81); el cotejo AL-DI se hace contra el paquete vigente'); M.persist(); M.toast('Verificaci\u00f3n: el paquete de la declaraci\u00f3n est\u00e1 Desactualizado (RN-PT-81). Gen\u00e9relo de nuevo en la Matriz y vuelva a verificar'); return false; }
     var cj = M.cotejo(e);
     if (cj.length) {
       var txt = cj.map(function (x) { return 'fila ' + x.fila + ' ' + x.campo + ': la DI dice ' + x.di + ' y el informe ' + x.al; }).join('; ');
@@ -287,19 +289,26 @@
     var e = F.e, ps = progsPorDisparar(e);
     M.closeModal(el.closest('.modal-bg'));
     e.borrador = false; e.bibVer = M.BIB.version; e.activado = { por: M.ME.id, f: M.iso(M.TODAY) };
-    ps.forEach(function (p) { M.disparar(p, true); });
-    M.docSync(e);
+    M.log(e, 'Encargo activado por ' + M.ME.nombre + ': biblioteca v' + e.bibVer + ' anclada (RN-PT-04), ' + ps.length + ' flujo(s) disparado(s), aviso al cliente sin cifras (RN-PT-96, correo simulado)');
     var cli = M.cliente(e.clienteId), nu = null;
     if (!M.USERS.some(function (u) { return u.clienteId === e.clienteId; })) {
       nu = { id: M.uid('cu'), nombre: cli.admNom || ('Administrador ' + cli.nombre), rol: 'C-ADM', rolTxt: 'Administrador del cliente', cara: 'cliente', clienteId: cli.id, color: '#7C3AED', correo: cli.contacto, extra: true };
       M.USERS.push(nu); M.ACC[nu.id] = { estado: 'Invitado', inv: M.iso(M.TODAY), paso: 'clave', secs: ALL.slice() };
       M.log(e, 'Invitaci\u00f3n al portal enviada a ' + nu.nombre + ' (' + nu.correo + '): administrador del cliente, v\u00e1lida 72 h, con doble factor (correo simulado)');
     }
-    M.log(e, 'Encargo activado por ' + M.ME.nombre + ': biblioteca v' + e.bibVer + ' anclada (RN-PT-04), ' + ps.length + ' flujo(s) disparado(s), aviso al cliente sin cifras (RN-PT-96, correo simulado)');
+    ps.forEach(function (p) { M.disparar(p, true); });
+    M.docSync(e);
     M.refreshFicha(); M.toast('Encargo activo: biblioteca v' + e.bibVer + ' anclada \u00b7 ' + ps.length + ' tarjeta(s) en el tablero' + (nu ? ' \u00b7 invitaci\u00f3n enviada a ' + nu.nombre : '')); return true;
   };
 
   /* ---------------- Expediente (RN-PT-42 y RN-PT-44) ---------------- */
+  /* El cliente deja constancia de que vio el ajuste que concluye el estudio (se le muestra en el portal, nunca por correo) */
+  ACT.entAjOk = function () {
+    var e = F.e, aj = M.ajusteDe ? M.ajusteDe(e) : null; if (!e || M.ME.cara !== 'cliente' || !aj || !aj.conf || e.ajVisto) { return false; }
+    e.ajVisto = { por: M.ME.id, f: M.iso(M.TODAY), monto: aj.conf.monto };
+    M.log(e, M.ME.nombre + ' vio en el portal el resultado del estudio: ajuste a la mediana de ' + M.money(aj.conf.monto) + ' (casilla 86 del 1125)');
+    M.persist(); M.refreshFicha(); M.toast('Queda constancia de que vio el resultado del estudio'); return true;
+  };
   M.expDe = function (e, nombre) { var x = (e.expediente || []).filter(function (r) { return r.nombre === nombre; }); return x[x.length - 1] || null; };
   M.subir = function (e, fk, k) {
     var otro = M.CLIENTES.filter(function (c) { return c.id !== e.clienteId && c.modos.indexOf('firma') >= 0; })[0];
@@ -424,6 +433,12 @@
     else {
       html += '<div class="muted" style="font-size:11.5px;margin-bottom:6px">Versi\u00f3n ' + p.v + ' del ' + M.fd(M.parseIso(p.f)) + '. Cada descarga usa un enlace que vence a los 15 minutos y queda en la bit\u00e1cora (RN-PT-97). Reloj simulado: minuto ' + M.MIN + '.</div>';
       html += p.archivos.map(function (a, i) { var lk = p.links[i], vivo = lk && M.MIN <= lk.exp; return '<div class="obl-row"><span>' + I('file') + ' ' + h(a.n) + ' <span class="src">SHA-256 ' + a.sha.slice(0, 8) + '\u2026</span></span><span class="sp"></span>' + (lk ? '<span class="pill ' + (vivo ? 't-green' : 't-rose') + '">' + (vivo ? 'Enlace vence en ' + (lk.exp - M.MIN) + ' min' : 'Enlace vencido') + '</span>' : '') + '<button class="btn btn-sm" data-act="genLink" data-i="' + i + '" id="gl-' + i + '">Generar enlace</button><button class="btn btn-sm btn-primary" data-act="dlLink" data-i="' + i + '" id="dl-' + i + '"' + (lk ? '' : ' disabled') + '>Descargar</button></div>'; }).join('');
+    }
+    var aj = p && M.ajusteDe ? M.ajusteDe(e) : null;
+    if (aj && aj.conf && aj.conf.monto > 0) {
+      var cliV = M.ME.cara === 'cliente', vio = e.ajVisto;
+      html += '<div class="note amber" id="ent-aj" style="margin-top:10px">' + I('alert') + '<div><b>Resultado del estudio.</b> El margen de la compa\u00f1\u00eda (' + M.num(aj.ind, 2) + ' %) qued\u00f3 por debajo del rango de mercado (de ' + M.num(aj.r.q1, 2) + ' % a ' + M.num(aj.r.q3, 2) + ' %). El informe concluye un <b>ajuste a la mediana de ' + M.money(aj.conf.monto) + '</b>, que va en la casilla 86 del formato 1125 y se refleja en su declaraci\u00f3n de renta. Rev\u00edselo con la firma antes de presentar. ' +
+        (vio ? '<span class="src" id="ent-aj-visto">Visto por ' + h(M.user(vio.por).nombre) + ' el ' + M.fd(M.parseIso(vio.f)) + '</span>' : cliV ? '<button class="btn btn-sm" data-act="entAjOk" id="ent-aj-ok">' + I('check') + 'Enterado</button>' : '<span class="src" id="ent-aj-pend">El cliente a\u00fan no lo ha visto en su portal</span>') + '</div></div>';
     }
     html += '</div>';
     var pb = e.doc && e.doc.pub, puede = M.puedeAcuse();

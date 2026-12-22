@@ -36,7 +36,7 @@
   function formsDelFlujo(fid) { var out = []; M.FLUJOS[fid].pasos.forEach(function (p) { (p.forms || []).forEach(function (k) { if (out.indexOf(k) < 0) { out.push(k); } }); }); return out; }
   function estadoForm(e, k) { if (k === 'FC3') { return e.fc3 && e.fc3.guardado ? 'Guardado' : e.fc3 ? 'En curso' : 'Pendiente'; } return (e.forms && e.forms[k] && e.forms[k].estado) || 'Pendiente'; }
   var GATE_TXT = {
-    'C-ARR': 'Aprobado si los cuatro formularios del cliente est\u00e1n aceptados, sin observaciones abiertas, con la veracidad declarada (RN-PT-40). Si no, vuelve a \u00abSolicitar insumos\u00bb.',
+    'C-ARR': 'Aprobado si los formularios que aplican al encargo est\u00e1n aceptados y con contenido (RN-PT-40), sin observaciones abiertas y con la veracidad declarada. Si no, vuelve a \u00abSolicitar insumos\u00bb.',
     'C-AM': 'La aprueba el socio cuando los insumos del grupo alcanzan para el informe maestro: matriz \u00faltima y directa con soporte (RN-PT-33) y los insumos de IM-1 a IM-5. Si la rechaza, se piden m\u00e1s insumos al cliente.',
     'C-EXT': 'La autorizan el socio o el gerente cuando el an\u00e1lisis necesita que la IA consulte una fuente externa. Sin autorizaci\u00f3n, la IA solo usa el expediente.',
     'C-EMI': 'Aprobado por la socia si no hay hallazgos A abiertos, el documento est\u00e1 en Candidato y no hay residuos (RN-PT-88). Si no, vuelve a redacci\u00f3n.'
@@ -118,7 +118,7 @@
     if (B.vista === 'lista') { html += listaHtml(ts); }
     else if (B.vista === 'gantt') { html += ganttHtml(ts); }
     else {
-      var GATES = { 2: 'RN-PT-40', 3: 'C-ARR', 4: 'C-AM / C-EXT', 5: 'C-EMI', 6: 'Acuse del cliente' };
+      var GATES = { 2: 'Formularios enviados', 3: 'C-ARR', 4: 'C-AM / C-EXT', 5: 'C-EMI', 6: 'Acuse del cliente' };
       html += '<div class="kb sys-kb" id="kb">';
       M.COLUMNAS.forEach(function (c, i) {
         var cs = ts.filter(function (t) { return M.colDe(t) === i; });

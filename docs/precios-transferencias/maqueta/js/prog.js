@@ -15,7 +15,13 @@
     M.TAREAS.push(t); p.estado = 'Disparada'; p.tareaId = t.id;
     if (e.etapa === 'Por iniciar') { e.etapa = 'Insumos del cliente'; }
     var fl = M.FLUJOS[p.flujo];
-    M.log(e, 'Programador dispar\u00f3 ' + p.flujo + ': tarea ' + t.codigo + ' en el tablero' + (fl.pasos[0].forms ? '; formularios ' + fl.pasos[0].forms.join(', ') + ' enviados al cliente (correo simulado)' : ''));
+    /* Solo se piden los formularios que aplican al encargo y que ningun otro flujo pidio antes */
+    var fs = (fl.pasos[0].forms || []).filter(function (k) { return !e.forms || !e.forms[k] || e.forms[k].estado !== 'No aplica'; });
+    /* En los encargos de ejemplo, lo que pidieron los flujos que ya estaban disparados */
+    if (!e.formsPedidos) { e.formsPedidos = {}; M.TAREAS.forEach(function (x) { if (x.encId === e.id && x !== t) { ((M.FLUJOS[x.flujo] || { pasos: [{}] }).pasos[0].forms || []).forEach(function (k) { e.formsPedidos[k] = e.formsPedidos[k] || x.creada; }); } }); }
+    var nuevos = fs.filter(function (k) { return !e.formsPedidos[k]; });
+    nuevos.forEach(function (k) { e.formsPedidos[k] = M.iso(M.TODAY); });
+    M.log(e, 'Programador dispar\u00f3 ' + p.flujo + ': tarea ' + t.codigo + ' en el tablero' + (nuevos.length ? '; formularios ' + nuevos.join(', ') + ' enviados al cliente (correo simulado)' : fs.length ? '; sus formularios (' + fs.join(', ') + ') ya se le hab\u00edan pedido al cliente con otro flujo' : ''));
     if (!silent) { M.toast('Flujo ' + p.flujo + ' disparado: tarea ' + t.codigo + ' creada en el tablero', 'Ver tablero', function () { M.showTab('tablero'); }); }
     M.persist();
     return t;
@@ -33,16 +39,23 @@
     M.toast('Programaci\u00f3n ' + (p.activa ? 'reanudada' : 'pausada'));
   };
   /* Worker diario (simulado): avanza el reloj y dispara lo que corresponda */
+  /* Lo que el proceso diario hizo en un dia intermedio queda con la fecha de ese dia, no con la del dia al que salta el reloj */
+  M.enFecha = function (d, fn) { if (+d === +M.TODAY) { return fn(); } var t = M.TODAY, hr = M.HORA; M.TODAY = d; if (hr != null) { M.HORA = 5 * 60; } try { return fn(); } finally { M.TODAY = t; if (hr != null) { M.HORA = Math.max(hr, 5 * 60); } } };
   M.avanzarDias = function (n) {
+    var antes = M.TODAY;
     M.TODAY = M.addDays(M.TODAY, n); M.save('today', M.iso(M.TODAY));
     var disp = [];
-    M.PROGS.forEach(function (p) { if (p.activa && p.estado === 'Programada' && !M.enc(p.encId).borrador && M.disparoDe(p) <= M.TODAY) { M.disparar(p, true); disp.push(p); } });
+    M.PROGS.filter(function (p) { return p.activa && p.estado === 'Programada' && !M.enc(p.encId).borrador && M.disparoDe(p) <= M.TODAY; })
+      .sort(function (a, b) { return M.disparoDe(a) - M.disparoDe(b); })
+      .forEach(function (p) { var d = M.disparoDe(p); if (d > antes && d < M.TODAY) { M.enFecha(d, function () { M.disparar(p, true); }); } else { M.disparar(p, true); } disp.push(p); });
     M.ENCARGOS.forEach(function (e) { e.diasRestantes = Math.max(0, (e.diasRestantes || 0) - Math.round(n / 3)); e.sem = L.semaforo(e); });
     M.persist(); M.refreshAll();
     M.toast('Worker: ' + M.fd(M.TODAY) + ' \u00b7 ' + disp.length + ' flujo(s) disparado(s)');
     return disp;
   };
   ACT.workerRun = function () { M.F.simDisp = M.avanzarDias(10); };
+  /* Fecha de arranque de una simulaci\u00f3n (la temporada completa empieza en marzo): fija el reloj sin correr el worker */
+  M.fijarHoy = function (iso) { M.TODAY = M.parseIso(iso); M.save('today', iso); M.ENCARGOS.forEach(function (e) { e.sem = L.semaforo(e); }); M.persist(); M.refreshAll(); };
   /* Reloj de la maqueta (chip "Hoy" de la cabecera): adelanta dias y corre el worker a la vista */
   ACT.reloj = function () {
     M.modal('<div class="modal-head"><div><h3>' + I('clock') + 'Reloj de la maqueta</h3><p>Hoy es ' + M.fd(M.TODAY) + '. Adelantar el reloj corre el worker diario, como pasar\u00eda en el sistema real.</p></div><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div>' +
@@ -58,6 +71,10 @@
       body.innerHTML = '<div class="src-box">Del <b>' + M.fd(desde) + '</b> al <b>' + M.fd(M.TODAY) + '</b> (' + n + ' d\u00eda' + (n === 1 ? '' : 's') + ').</div>' +
         '<h5 style="margin:12px 0 6px">El worker dispar\u00f3 ' + disp.length + ' flujo(s)</h5>' +
         (disp.length ? disp.map(function (p) { return '<div class="obl-row"><span class="pill t-blue">' + h(p.flujo) + '</span><span>' + h(M.enc(p.encId).codigo + ' \u00b7 ' + M.cliente(M.enc(p.encId).clienteId).nombre) + '</span></div>'; }).join('') : '<p class="muted">Nada que disparar en esas fechas.</p>');
+      /* Lo demas que hizo el proceso diario en esas fechas: recordatorios de vencimiento y la tarea de RUT e IFE */
+      var hoyIso = M.iso(M.TODAY), ife = M.ENCARGOS.filter(function (e) { return e.ifeTarea && e.ifeTarea.creada === hoyIso; });
+      if (M.F.rgRec) { body.innerHTML += '<div class="src-box" id="reloj-rec" style="margin-top:8px">' + M.F.rgRec + ' recordatorio(s) de vencimiento enviados al equipo y al cliente (RN-PT-24).</div>'; }
+      if (n > 0 && ife.length) { body.innerHTML += '<div class="src-box" id="reloj-ife" style="margin-top:8px">Tarea del cliente creada: verificar RUT e IFE, tres d\u00edas h\u00e1biles antes del vencimiento (RN-PT-23): ' + ife.map(function (e) { return h(e.codigo); }).join(', ') + '.</div>'; }
       var ok = bg.querySelector('#reloj-ok'); if (ok) { ok.remove(); }
     }
   };
@@ -81,7 +98,7 @@
   };
   /* Compuerta que exige entrar a cada columna */
   M.gateParaColumna = function (e, t, col) {
-    if (col >= 2) { var faltan = M.formsCliente(e).filter(function (k) { return ['Enviado', 'Aceptado'].indexOf(e.forms[k].estado) < 0; }); if (faltan.length && t.obl !== 'CBC') { return 'El cliente no ha enviado ' + faltan.join(', ') + ' (RN-PT-40)'; } }
+    if (col >= 2) { var faltan = M.formsCliente(e).filter(function (k) { return ['Enviado', 'Aceptado'].indexOf(e.forms[k].estado) < 0; }); if (faltan.length && t.obl !== 'CBC') { return 'El cliente no ha enviado ' + faltan.join(', '); } }
     if (col >= 3) { var g = M.gate(e, 'C-ARR'); if (!g.ok && t.obl !== 'CBC') { return 'Compuerta C-ARR: ' + g.motivo; } }
     if (col >= 4) {
       var c1 = M.chequeo(e, 'V-MAT'); if (!c1.ok && (t.obl === 'DI' || t.obl === 'IL')) { return 'Matriz sin validar: ' + c1.motivo; }
@@ -115,7 +132,7 @@
   M.renderTablero = function () {
     var ids = M.encVisibles().map(function (e) { return e.id; }), ts = M.TAREAS.filter(function (t) { return ids.indexOf(t.encId) >= 0; });
     var html = '<div class="note blue" style="margin-bottom:12px">' + I('board') + '<div>Tablero <b>Encargos PT</b>: una tarjeta por flujo disparado. Arrastre la tarjeta para avanzar; el tablero aplica las compuertas (\u25c6) y bloquea si falta algo.</div></div><div class="kb" id="kb">';
-    var GATES = { 2: 'RN-PT-40', 3: 'C-ARR', 4: 'C-AM / C-EXT', 5: 'C-EMI', 6: 'Acuse del cliente' };
+    var GATES = { 2: 'Formularios enviados', 3: 'C-ARR', 4: 'C-AM / C-EXT', 5: 'C-EMI', 6: 'Acuse del cliente' };
     M.COLUMNAS.forEach(function (c, i) {
       var cs = ts.filter(function (t) { return colDe(t) === i; });
       html += '<div class="kb-col" data-col="' + i + '"><div class="kb-h">' + h(c) + (GATES[i] ? ' <span class="gate">\u25c6 ' + GATES[i] + '</span>' : '') + '<span class="n">' + cs.length + '</span></div>';

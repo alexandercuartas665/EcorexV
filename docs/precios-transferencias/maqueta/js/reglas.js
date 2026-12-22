@@ -122,7 +122,7 @@
       var p = L.param(e.ag); if (!p) { return; }
       (p.recordatorios || [7, 3, 1]).forEach(function (d) {
         var f = M.addDays(e.vence, -d);
-        if (f > antes && f <= M.TODAY) { e.recordatorios = e.recordatorios || {}; if (!e.recordatorios[d]) { e.recordatorios[d] = hoy(); env++; M.log(e, 'Recordatorio ' + d + ' d\u00eda(s) antes del vencimiento del ' + M.fd(e.vence) + ' enviado al equipo y al cliente (simulado; RN-PT-24)'); } }
+        if (f > antes && f <= M.TODAY) { e.recordatorios = e.recordatorios || {}; if (!e.recordatorios[d]) { env++; M.enFecha(f, function () { e.recordatorios[d] = M.iso(f); M.log(e, 'Recordatorio ' + d + ' d\u00eda(s) antes del vencimiento del ' + M.fd(e.vence) + ' enviado al equipo y al cliente (simulado; RN-PT-24)'); }); } }
       });
     });
     M.F.rgRec = env; if (env) { M.persist(); M.toast(env + ' recordatorio(s) de vencimiento enviados (RN-PT-24)'); }
@@ -176,12 +176,21 @@
   var rmOrig = M.resetMem; M.resetMem = function () { rmOrig(); rgSeed(); };
   function html33(e) {
     var g = e.grupoDoc || {}, falt = grupoFalta(e);
-    var x = '<div class="fx"><div class="fld"><label>Matriz \u00faltima del grupo</label><input class="in" id="rg-33-ultima" data-on="change:rgGrupo" data-f="ultima" value="' + esc(g.ultima) + '" placeholder="Obligatoria"></div><div class="fld"><label>Matriz directa (controlante inmediata)</label><input class="in" id="rg-33-directa" data-on="change:rgGrupo" data-f="directa" value="' + esc(g.directa) + '" placeholder="Obligatoria"></div><div class="fld"><label>Documento soporte</label>' + (g.soporte ? '<div style="font-size:12.5px;padding-top:6px">' + I('file') + ' ' + esc(g.soporte) + '</div>' : '<button class="btn btn-sm" data-act="rgGrupoDoc" id="rg-33-doc">' + I('upload') + 'Adjuntar organigrama o certificado</button>') + '</div></div>';
+    var x = '<div class="fx"><div class="fld"><label>Matriz \u00faltima del grupo</label><input class="in" id="rg-33-ultima" data-on="change:rgGrupo" data-f="ultima" value="' + esc(g.ultima) + '" placeholder="Obligatoria"></div><div class="fld"><label>Matriz directa (controlante inmediata)</label><input class="in" id="rg-33-directa" data-on="change:rgGrupo" data-f="directa" value="' + esc(g.directa) + '" placeholder="Obligatoria"></div><div class="fld"><label>Documento soporte</label>' + (g.soporte ? '<div style="font-size:12.5px;padding-top:6px">' + I('file') + ' ' + esc(g.soporte) + '</div>' : '<button class="btn btn-sm" data-act="rgGrupoDoc" id="rg-33-doc">' + I(orgBrecha(e) ? 'file' : 'upload') + (orgBrecha(e) ? 'Usar el certificado de existencia del expediente' : 'Adjuntar organigrama o certificado') + '</button>' + (orgBrecha(e) ? '<span class="help" id="rg-33-br">El cliente declar\u00f3 que el organigrama no existe (brecha del F6): sirve el certificado de existencia, donde consta la situaci\u00f3n de control</span>' : '')) + '</div></div>';
     return secHtml('rg-33', 'building', 'Grupo multinacional: matriz \u00faltima y directa con soporte (RN-PT-33)', x + '<div class="src-box">Sin estas tres cosas el socio no puede aprobar la compuerta C-AM del informe maestro (RF-CLI-05). El F6 del cliente es la fuente habitual.</div>', falt.length ? pill('t-rose', 'Falta: ' + falt.join(', ') + ' \u00b7 bloquea C-AM', 'rg-33-est') : pill('t-green', 'Identificadas con soporte', 'rg-33-est'));
   }
   ON.rgGrupo = function (el) { var e = F.e, f = el.getAttribute('data-f'); e.grupoDoc = e.grupoDoc || {}; e.grupoDoc[f] = el.value.trim(); M.log(e, 'Grupo: ' + (f === 'ultima' ? 'matriz \u00faltima' : 'matriz directa') + ' = ' + el.value.trim() + ' (RN-PT-33)'); M.refreshFicha(); return true; };
+  /* El cliente declar\u00f3 que el organigrama no existe (brecha del F6 sin rechazar): no se le inventa uno */
+  function orgBrecha(e) { var f = e.forms && e.forms.F6; return !!(f && f.brechas && f.brechas.organigrama && M.brEst(f, 'organigrama') !== 'Rechazada'); }
   ACT.rgGrupoDoc = function () {
-    var e = F.e, r = M.subir(e, 'F6', 'organigrama'); if (!r || !r.nombre) { if (r && r.toast) { M.toast(r.toast); } return false; }
+    var e = F.e;
+    if (orgBrecha(e)) {
+      var c = (e.expediente || []).filter(function (x) { return /certificado/i.test(x.nombre); }).pop();
+      if (!c) { M.toast('El organigrama no existe (brecha del F6) y el expediente no tiene el certificado de existencia: p\u00eddalo al cliente por el portal'); return false; }
+      e.grupoDoc = e.grupoDoc || {}; e.grupoDoc.soporte = c.nombre + ' \u00b7 ' + c.ri;
+      M.log(e, 'Soporte de la matriz \u00faltima y directa: ' + e.grupoDoc.soporte + ', donde consta la situaci\u00f3n de control; el organigrama no existe (brecha del F6) (RN-PT-33)'); M.refreshFicha(); M.toast('Soporte del grupo: ' + e.grupoDoc.soporte); return true;
+    }
+    var r = M.subir(e, 'F6', 'organigrama'); if (!r || !r.nombre) { if (r && r.toast) { M.toast(r.toast); } return false; }
     var x = M.expDe(e, r.nombre); e.grupoDoc = e.grupoDoc || {}; e.grupoDoc.soporte = r.nombre + (x ? ' \u00b7 ' + x.ri : '');
     M.log(e, 'Soporte de la matriz \u00faltima y directa: ' + e.grupoDoc.soporte + ' (RN-PT-33)'); M.refreshFicha(); M.toast(r.toast); return true;
   };

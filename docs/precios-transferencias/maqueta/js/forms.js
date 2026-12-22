@@ -402,11 +402,11 @@
   /* Observaciones por campo: Abierta -> Respondida (cliente) -> Cerrada (firma) */
   ACT.obsCampo = function (el) {
     var e = M.F.e, fk = CUR.k, q = el.getAttribute('data-k');
-    M.promptModal('Observaci\u00f3n en el campo', lbl(fk, q), 'Adjunte la versi\u00f3n firmada por el revisor fiscal', function (t) { var f = e.forms[fk]; f.obsCampo = f.obsCampo || {}; f.obsCampo[q] = { txt: t, estado: 'Abierta', f: M.iso(M.TODAY), por: M.ME.id, val0: JSON.stringify(datos(e, fk)[q] || '') }; M.log(e, fk + ' \u00b7 observaci\u00f3n abierta en "' + lbl(fk, q) + '": ' + t); rerender(); M.toast('Observaci\u00f3n abierta en el campo'); });
+    M.promptModal('Observaci\u00f3n en el campo', lbl(fk, q), 'Adjunte la versi\u00f3n firmada por el revisor fiscal', function (t) { var f = e.forms[fk]; f.obsCampo = f.obsCampo || {}; f.obsCampo[q] = { txt: t, estado: 'Abierta', f: M.iso(M.TODAY), por: M.ME.id, val0: valDe(e, fk, q) }; M.log(e, fk + ' \u00b7 observaci\u00f3n abierta en "' + lbl(fk, q) + '": ' + t); rerender(); M.toast('Observaci\u00f3n abierta en el campo'); });
   };
   ACT.obsResp = function (el) {
     var e = M.F.e, fk = CUR.k, q = el.getAttribute('data-k'), oc = e.forms[fk].obsCampo[q];
-    M.promptModal('Responder la observaci\u00f3n', oc.txt, 'Se adjunt\u00f3 la versi\u00f3n firmada', function (t) { oc.resp = t; oc.estado = 'Respondida'; oc.sinCambio = JSON.stringify(datos(e, fk)[q] || '') === oc.val0; if (oc.sinCambio) { M.log(e, fk + ' \u00b7 la respuesta no cambi\u00f3 el dato de "' + lbl(fk, q) + '"'); } touch(e, fk); M.log(e, fk + ' \u00b7 observaci\u00f3n de "' + lbl(fk, q) + '" respondida por ' + M.ME.nombre + ': ' + t); rerender(); M.toast('Respuesta guardada: env\u00ede de nuevo el formulario'); });
+    M.promptModal('Responder la observaci\u00f3n', oc.txt, 'Se adjunt\u00f3 la versi\u00f3n firmada', function (t) { oc.resp = t; oc.estado = 'Respondida'; oc.sinCambio = valDe(e, fk, q) === oc.val0; touch(e, fk); M.log(e, fk + ' \u00b7 observaci\u00f3n de "' + lbl(fk, q) + '" respondida por ' + M.ME.nombre + ': ' + t); rerender(); M.toast('Respuesta guardada: env\u00ede de nuevo el formulario'); });
   };
   ACT.obsCerrar = function (el) { var e = M.F.e, fk = CUR.k, q = el.getAttribute('data-k'), oc = e.forms[fk].obsCampo[q]; oc.estado = 'Cerrada'; oc.cerradaPor = M.ME.id; M.log(e, fk + ' \u00b7 observaci\u00f3n de "' + lbl(fk, q) + '" cerrada por ' + M.ME.nombre); rerender(); M.toast('Observaci\u00f3n cerrada'); };
   /* Semilla: un formulario que la maqueta trae Enviado o Aceptado debe venir diligenciado (datos de ejemplo). */
@@ -441,8 +441,10 @@
     e.forms[k].estado = 'Enviado'; e.forms[k].avance = 100; CUR.showErr = false; CUR.k = null;
     var fo = e.forms[k];
     if (fo.snap) {
-      var s0 = JSON.parse(fo.snap), dn = datos(e, k), b0 = s0.b || {}, b1 = fo.brechas || {};
-      fo.cambios = M.FORMS[k].campos.filter(function (c) { return c.t !== 'calc' && c.t !== 'info' && (JSON.stringify(s0.d[c.k] == null ? '' : s0.d[c.k]) !== JSON.stringify(dn[c.k] == null ? '' : dn[c.k]) || (b0[c.k] || '') !== (b1[c.k] || '')); }).map(function (c) { return c.k; });
+      var s0 = JSON.parse(fo.snap), dn = datos(e, k), b0 = s0.b || {}, b1 = fo.brechas || {}, v0 = s0.v || {};
+      fo.cambios = M.FORMS[k].campos.filter(function (c) { return c.t !== 'calc' && c.t !== 'info' && (JSON.stringify(s0.d[c.k] == null ? '' : s0.d[c.k]) !== JSON.stringify(dn[c.k] == null ? '' : dn[c.k]) || (b0[c.k] || '') !== (b1[c.k] || '') || (s0.v && (v0[c.k] || '') !== fver(e, k, c.k))); }).map(function (c) { return c.k; });
+      /* La marca "el dato no cambio" se recalcula al reenviar: el cliente pudo responder primero y adjuntar despues */
+      Object.keys(fo.obsCampo || {}).forEach(function (q) { var oc = fo.obsCampo[q]; if (oc.estado === 'Respondida' && oc.val0 != null) { oc.sinCambio = valDe(e, k, q) === oc.val0; if (oc.sinCambio) { M.log(e, k + ' \u00b7 se reenvi\u00f3 sin cambiar el dato observado en "' + lbl(k, q) + '"'); } } });
       delete fo.snap; delete fo.devCampos;
       M.log(e, k + ' reenviado: ' + (fo.cambios.length ? 'cambi\u00f3 ' + fo.cambios.map(function (q) { return '"' + lbl(k, q) + '"'; }).join(', ') : 'no cambi\u00f3 ning\u00fan dato') + ' frente a la versi\u00f3n devuelta');
     }
@@ -465,7 +467,10 @@
     f.estado = 'Aceptado'; f.avance = 100; delete f.devCampos; delete f.snap; CUR.k = null; M.log(e, M.FORMS[k].titulo + ' aceptado por ' + M.ME.nombre); afterForms(e); M.refreshFicha(); M.toast(k + ' aceptado'); return true; };
   /* Al devolver se guarda la version que se devuelve: al reenviar la firma ve que cambio.
      Si hay observaciones por campo, el cliente solo puede tocar esos campos. */
-  function snapDe(e, k) { return JSON.stringify({ d: datos(e, k), b: e.forms[k].brechas || {} }); }
+  /* Version del adjunto de un campo: un archivo recargado (v2) es un cambio aunque conserve el nombre */
+  function fver(e, fk, q) { var c = M.FORMS[fk].campos.filter(function (x) { return x.k === q; })[0], v = datos(e, fk)[q]; if (!c || c.t !== 'file' || !v || !M.expDe) { return ''; } var x = M.expDe(e, v); return x ? '#v' + x.v : ''; }
+  function valDe(e, fk, q) { return JSON.stringify(datos(e, fk)[q] || '') + fver(e, fk, q); }
+  function snapDe(e, k) { var v = {}; M.FORMS[k].campos.forEach(function (c) { if (c.t === 'file') { v[c.k] = fver(e, k, c.k); } }); return JSON.stringify({ d: datos(e, k), b: e.forms[k].brechas || {}, v: v }); }
   ACT.formDevolver = function (el) {
     var e = M.F.e, k = el.getAttribute('data-k'), oc = e.forms[k].obsCampo || {}, ab = Object.keys(oc).filter(function (q) { return oc[q].estado === 'Abierta'; });
     if (ab.length) { e.forms[k].snap = snapDe(e, k); e.forms[k].devCampos = ab.slice(); delete e.forms[k].cambios; e.forms[k].estado = 'Devuelto'; e.forms[k].obs.push('Observaci\u00f3n en ' + ab.length + ' campo(s): ' + ab.map(function (q) { return lbl(k, q); }).join(', ')); CUR.k = null; M.log(e, k + ' devuelto con observaci\u00f3n en ' + ab.length + ' campo(s): el cliente solo puede cambiar ' + (ab.length === 1 ? 'ese campo' : 'esos campos')); M.refreshFicha(); M.toast(k + ' devuelto al cliente con la observaci\u00f3n por campo (correo simulado)'); return true; }

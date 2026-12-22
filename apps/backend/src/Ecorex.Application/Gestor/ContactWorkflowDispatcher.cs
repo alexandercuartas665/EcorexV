@@ -132,6 +132,9 @@ public sealed class ContactWorkflowDispatcher : IContactWorkflowDispatcher
                     s.Id,
                     s.StepType,
                     s.ParamsJson,
+                    s.DailyCap,
+                    s.RepeatMode,
+                    s.RepeatAfterDays,
                     Schedules = s.Schedules.Select(h => new ScheduleRow(
                         h.Id, h.StartDate, h.EndDate, h.StartTime, h.EndTime, h.ActiveDays,
                         h.TemplateId, h.AccountId, h.RepeatEvery, h.PackageSize)).ToList()
@@ -140,6 +143,9 @@ public sealed class ContactWorkflowDispatcher : IContactWorkflowDispatcher
             .ToListAsync(cancellationToken);
 
         if (workflows.Count == 0) { return 0; }
+
+        // Limites del dia local en UTC: base del tope por dia de cada accion (ADR-0256).
+        var (dayStartUtc, dayEndUtc) = ContactWorkflowPacingRules.DayBoundsUtc(localDate, tz);
 
         var written = 0;
         foreach (var wf in workflows)
@@ -184,6 +190,26 @@ public sealed class ContactWorkflowDispatcher : IContactWorkflowDispatcher
                         {
                             continue;
                         }
+                    }
+
+                    // Ritmo (ADR-0256): el paquete de esta pasada se acota con lo que le queda al dia a la ACCION (todas
+                    // sus ventanas). Lleno el cupo del dia, la accion espera a manana.
+                    var usedToday = step.DailyCap is int
+                        ? await _db.ContactWorkflowRuns.CountAsync(r => r.ContactWorkflowStepId == step.Id
+                            && r.DispatchedAtUtc >= dayStartUtc && r.DispatchedAtUtc < dayEndUtc
+                            && r.Status != ContactWorkflowRunStatus.Skipped, cancellationToken)
+                        : 0;
+                    var room = ContactWorkflowPacingRules.Room(
+                        schedule.PackageSize is int ps && ps > 0 ? Math.Min(ps, HardBatchCap) : DefaultBatchCap,
+                        step.DailyCap, usedToday);
+                    if (room == 0) { continue; }
+
+                    // "Una sola vez" o "cada N dias": la memoria es la de la accion completa, no la del dia.
+                    if (step.RepeatMode != ContactRepeatMode.Daily)
+                    {
+                        written += await RunPacedAsync(tenantId, step.Id, step.StepType, step.ParamsJson, step.RepeatMode,
+                            step.RepeatAfterDays, schedule, segment, localDate, nowUtc, room, cancellationToken);
+                        continue;
                     }
 
                     // Dedupe: contactos que YA tienen una fila para (paso, ventana, dia). Un Sent nunca se repite;
@@ -235,7 +261,7 @@ public sealed class ContactWorkflowDispatcher : IContactWorkflowDispatcher
                     var pending = segment.Where(c => !alreadySet.Contains(c.Id)).ToList();
                     if (retries.Count == 0 && pending.Count == 0) { continue; }
 
-                    var cap = schedule.PackageSize is int ps && ps > 0 ? Math.Min(ps, HardBatchCap) : DefaultBatchCap;
+                    var cap = room;
                     var retryBatch = retries.Take(cap).ToList();
                     var batch = pending.Take(cap - retryBatch.Count).ToList();
 
@@ -250,58 +276,166 @@ public sealed class ContactWorkflowDispatcher : IContactWorkflowDispatcher
                         }
                     }
 
-                    var added = new List<ContactWorkflowRun>();
-                    foreach (var contact in batch)
-                    {
-                        if (cancellationToken.IsCancellationRequested) { break; }
-                        // Id asignado ANTES de ejecutar: viaja en el correo (ecx_run) para correlacionar los
-                        // eventos de entrega del proveedor con esta fila (ADR-0188).
-                        var runId = Guid.CreateVersion7();
-                        var (status, channel, externalRef, error) =
-                            await ExecuteStepAsync(step.StepType, step.ParamsJson, schedule, contact, runId, cancellationToken);
+                    written += await InsertRunsAsync(tenantId, step.Id, step.StepType, step.ParamsJson, schedule, batch,
+                        localDate, nowUtc, cancellationToken);
+                }
+            }
+        }
 
-                        var run = new ContactWorkflowRun
-                        {
-                            Id = runId,
-                            TenantId = tenantId,
-                            ContactWorkflowStepId = step.Id,
-                            ContactWorkflowScheduleId = schedule.Id,
-                            TerceroId = contact.Id,
-                            WindowDate = localDate,
-                            DispatchedAtUtc = nowUtc,
-                            Status = status,
-                            Channel = channel,
-                            ExternalRef = Truncate(externalRef, 200),
-                            Error = Truncate(error, 600),
-                            Attempts = 1
-                        };
-                        _db.ContactWorkflowRuns.Add(run);
-                        added.Add(run);
-                    }
+        return written;
+    }
 
-                    if (added.Count == 0) { continue; }
-                    try
+    /// <summary>
+    /// Ejecuta la accion sobre contactos que aun no tienen fila hoy en esta ventana y escribe sus filas en un solo
+    /// SaveChanges. Si otra instancia del worker ya escribio parte del lote (indice unico de dedupe), se descarta.
+    /// </summary>
+    private async Task<int> InsertRunsAsync(
+        Guid tenantId, Guid stepId, ContactWorkflowStepType stepType, string? paramsJson, ScheduleRow schedule,
+        IReadOnlyList<SegmentContact> batch, DateOnly localDate, DateTimeOffset nowUtc, CancellationToken cancellationToken)
+    {
+        var added = new List<ContactWorkflowRun>();
+        foreach (var contact in batch)
+        {
+            if (cancellationToken.IsCancellationRequested) { break; }
+            // Id asignado ANTES de ejecutar: viaja en el correo (ecx_run) para correlacionar los
+            // eventos de entrega del proveedor con esta fila (ADR-0188).
+            var runId = Guid.CreateVersion7();
+            var (status, channel, externalRef, error) =
+                await ExecuteStepAsync(stepType, paramsJson, schedule, contact, runId, cancellationToken);
+
+            var run = new ContactWorkflowRun
+            {
+                Id = runId,
+                TenantId = tenantId,
+                ContactWorkflowStepId = stepId,
+                ContactWorkflowScheduleId = schedule.Id,
+                TerceroId = contact.Id,
+                WindowDate = localDate,
+                DispatchedAtUtc = nowUtc,
+                Status = status,
+                Channel = channel,
+                ExternalRef = Truncate(externalRef, 200),
+                Error = Truncate(error, 600),
+                Attempts = 1
+            };
+            _db.ContactWorkflowRuns.Add(run);
+            added.Add(run);
+        }
+
+        if (added.Count == 0) { return 0; }
+        try
+        {
+            await _db.SaveChangesAsync(cancellationToken);
+            return added.Count;
+        }
+        catch (DbUpdateException)
+        {
+            // Choque contra el indice unico de dedupe: otra instancia del worker ya escribio
+            // parte de este lote. Idempotencia, no un error: se descarta y sigue. Se sueltan las
+            // filas del contexto para que no contaminen los SaveChanges siguientes de esta corrida.
+            foreach (var run in added)
+            {
+                _db.ContactWorkflowRuns.Entry(run).State = EntityState.Detached;
+            }
+            _logger.LogDebug(
+                "Lote de acciones del paso {StepId} (ventana {ScheduleId}) ya escrito por otra instancia.",
+                stepId, schedule.Id);
+            return 0;
+        }
+    }
+
+    /// <summary>
+    /// Pasada de una accion que NO repite cada dia (ADR-0256): "una sola vez" (goteo) o "cada N dias" (rotacion). La
+    /// memoria es el historial COMPLETO del paso (todas sus ventanas, todos los dias): cada pasada sigue con los que
+    /// faltan, en vez de volver a los mismos. Fallidos y saltados se reintentan sobre su misma fila; los contactos que
+    /// les toca reciben fila nueva. Todo bajo <paramref name="room"/> (paquete acotado por el tope del dia).
+    /// </summary>
+    private async Task<int> RunPacedAsync(
+        Guid tenantId, Guid stepId, ContactWorkflowStepType stepType, string? paramsJson, ContactRepeatMode mode,
+        int? repeatAfterDays, ScheduleRow schedule, List<SegmentContact> segment, DateOnly localDate,
+        DateTimeOffset nowUtc, int room, CancellationToken cancellationToken)
+    {
+        var history = await _db.ContactWorkflowRuns
+            .Where(r => r.ContactWorkflowStepId == stepId)
+            .Select(r => new
+            {
+                r.Id,
+                r.TerceroId,
+                r.Status,
+                r.Attempts,
+                r.DispatchedAtUtc,
+                r.Channel,
+                r.ExternalRef,
+                r.ContactWorkflowScheduleId,
+                r.WindowDate
+            })
+            .ToListAsync(cancellationToken);
+        var contacts = new Dictionary<Guid, SegmentContact>();
+        foreach (var c in segment) { contacts.TryAdd(c.Id, c); }
+
+        // Llamada IA (ADR-0190): volver a llamar a quien no contesto, sobre la MISMA fila (la ultima del contacto).
+        var voiceRetryRuns = new HashSet<Guid>();
+        if (stepType == ContactWorkflowStepType.Llamada
+            && DeserializeCall(paramsJson) is { Modo: "ia" } voiceCfg
+            && VoiceCallOutcomeRetries(voiceCfg) > 0)
+        {
+            var candidates = history
+                .GroupBy(r => r.TerceroId)
+                .Select(g => g.OrderByDescending(r => r.DispatchedAtUtc).First())
+                .Where(r => contacts.ContainsKey(r.TerceroId) && r.Status == ContactWorkflowRunStatus.Sent
+                    && r.Channel == VoiceChannel && !string.IsNullOrEmpty(r.ExternalRef))
+                .ToList();
+            if (candidates.Count > 0)
+            {
+                var refs = candidates.Select(r => r.ExternalRef!).ToList();
+                var outcomes = await _db.VoiceCalls.AsNoTracking()
+                    .Where(v => refs.Contains(v.CallId))
+                    .Select(v => new { v.CallId, v.Status, v.DisconnectionReason })
+                    .ToDictionaryAsync(v => v.CallId, v => Voice.VoiceCallOutcomes.Classify(v.Status, v.DisconnectionReason), cancellationToken);
+                foreach (var r in candidates)
+                {
+                    if (voiceRetryRuns.Count >= room) { break; }
+                    if (outcomes.TryGetValue(r.ExternalRef!, out var outcome)
+                        && Voice.VoiceCallOutcomes.ShouldRetry(outcome, r.Attempts, voiceCfg.Reintentos,
+                            voiceCfg.ReintentarCadaMin, r.DispatchedAtUtc, nowUtc))
                     {
-                        await _db.SaveChangesAsync(cancellationToken);
-                        written += added.Count;
-                    }
-                    catch (DbUpdateException)
-                    {
-                        // Choque contra el indice unico de dedupe: otra instancia del worker ya escribio
-                        // parte de este lote. Idempotencia, no un error: se descarta y sigue. Se sueltan las
-                        // filas del contexto para que no contaminen los SaveChanges siguientes de esta corrida.
-                        foreach (var run in added)
-                        {
-                            _db.ContactWorkflowRuns.Entry(run).State = EntityState.Detached;
-                        }
-                        _logger.LogDebug(
-                            "Lote de acciones del paso {StepId} (ventana {ScheduleId}) ya escrito por otra instancia.",
-                            step.Id, schedule.Id);
+                        voiceRetryRuns.Add(r.Id);
                     }
                 }
             }
         }
 
+        var plan = ContactWorkflowPacingRules.PlanNext(
+            segment.Select(c => c.Id).ToList(),
+            history.Select(r => new ContactWorkflowPacingRules.HistoryRun(r.Id, r.TerceroId, r.Status, r.Attempts, r.DispatchedAtUtc)),
+            mode, repeatAfterDays, room - voiceRetryRuns.Count, nowUtc);
+        if (plan.Count == 0 && voiceRetryRuns.Count == 0) { return 0; }
+
+        var written = 0;
+        var runContact = history.ToDictionary(r => r.Id, r => r.TerceroId);
+        foreach (var runId in voiceRetryRuns.Concat(plan.RetryRunIds))
+        {
+            if (cancellationToken.IsCancellationRequested) { break; }
+            if (!contacts.TryGetValue(runContact[runId], out var contact)) { continue; }
+            if (await RetryRunAsync(runId, stepType, paramsJson, schedule, contact, nowUtc,
+                    voiceRetryRuns.Contains(runId), cancellationToken))
+            {
+                written++;
+            }
+        }
+
+        // Una fila nueva por contacto; si ya tiene una de esta ventana HOY (por ejemplo de antes de cambiar el modo),
+        // no se inserta otra: el indice unico de dedupe la rechazaria.
+        var todayHere = history
+            .Where(r => r.ContactWorkflowScheduleId == schedule.Id && r.WindowDate == localDate)
+            .Select(r => r.TerceroId)
+            .ToHashSet();
+        var batch = plan.NewContactIds
+            .Where(id => !todayHere.Contains(id) && contacts.ContainsKey(id))
+            .Select(id => contacts[id])
+            .ToList();
+        written += await InsertRunsAsync(tenantId, stepId, stepType, paramsJson, schedule, batch, localDate, nowUtc,
+            cancellationToken);
         return written;
     }
 
@@ -789,6 +923,8 @@ public sealed class ContactWorkflowDispatcher : IContactWorkflowDispatcher
                     Naturaleza: ContactFilterEvaluator.NaturalezaDe(t.Tipo == TerceroTipo.Empresa),
                     Correo: t.Email, Telefono: t.Telefono, Empresa: t.EmpresaNombre),
                 criterios))
+            // Orden estable (ADR-0256): el goteo avanza siempre en el mismo orden y el paquete no salta al azar.
+            .OrderBy(t => t.Id)
             .Select(t => new SegmentContact(
                 t.Id, t.Nombre, t.Email, t.Telefono,
                 string.IsNullOrWhiteSpace(t.EmpresaNombre) ? t.Sector : t.EmpresaNombre,

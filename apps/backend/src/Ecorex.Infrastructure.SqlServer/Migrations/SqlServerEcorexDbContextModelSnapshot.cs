@@ -5722,6 +5722,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("created_by");
 
+                    b.Property<int?>("DailyCap")
+                        .HasColumnType("int")
+                        .HasColumnName("daily_cap");
+
                     b.Property<string>("Label")
                         .IsRequired()
                         .HasMaxLength(120)
@@ -5735,6 +5739,18 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                     b.Property<string>("ParamsJson")
                         .HasColumnType("nvarchar(max)")
                         .HasColumnName("params_json");
+
+                    b.Property<int?>("RepeatAfterDays")
+                        .HasColumnType("int")
+                        .HasColumnName("repeat_after_days");
+
+                    b.Property<string>("RepeatMode")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)")
+                        .HasDefaultValue("Daily")
+                        .HasColumnName("repeat_mode");
 
                     b.Property<string>("StepType")
                         .IsRequired()

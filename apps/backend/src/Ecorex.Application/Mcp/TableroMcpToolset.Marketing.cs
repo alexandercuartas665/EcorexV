@@ -125,8 +125,11 @@ public sealed partial class TableroMcpToolset
             Obj(MkFiltroProp + "," + """ "linea":{"type":"string","description":"id, nombre o telefono de la linea (defecto la primera conectada)"},"plantilla":{"type":"string","description":"id o nombre de la plantilla WhatsApp (obligatoria en YCloud/Cloud)"},"texto":{"type":"string","description":"solo Evolution: mensaje con {nombre} {empresa} {cargo} {ciudad} {correo}"},"etiqueta":{"type":"string"},""" + MkVariablesProp + "," + MkVentanaProp + "," + MkConfirmarCambio, "filtro")),
         new("editar_paso_accion",
             "Edita un paso de correo o WhatsApp: solo cambia lo que envies (la 'plantilla' de un paso de correo se " +
-            "aplica a todas sus ventanas). Conserva el historial y el no-repetir del dia.",
-            Obj(MkPasoProp + "," + """ "etiqueta":{"type":"string"},"plantilla":{"type":"string","description":"correo: plantilla de correo; whatsapp: plantilla WhatsApp"},"remitente_nombre":{"type":"string"},"remitente_correo":{"type":"string"},"responder_a":{"type":"string"},"linea":{"type":"string"},"texto":{"type":"string"},""" + MkVariablesProp + "," + MkConfirmarCambio, "paso")),
+            "aplica a todas sus ventanas). Conserva el historial y el no-repetir. En cualquier paso fija tambien su " +
+            "RITMO: 'tope_por_dia' (maximo de contactos por dia sumando sus ventanas; 0 = sin tope) y 'repeticion' " +
+            "(cada_dia = vuelve a todos cada dia; una_vez = goteo: cada dia sigue con los que faltan hasta cubrir el " +
+            "filtro; cada_n_dias = rotacion, con 'repetir_cada_dias').",
+            Obj(MkPasoProp + "," + """ "etiqueta":{"type":"string"},"plantilla":{"type":"string","description":"correo: plantilla de correo; whatsapp: plantilla WhatsApp"},"remitente_nombre":{"type":"string"},"remitente_correo":{"type":"string"},"responder_a":{"type":"string"},"linea":{"type":"string"},"texto":{"type":"string"},"tope_por_dia":{"type":"integer","minimum":0,"maximum":10000,"description":"maximo de contactos por dia de este paso (0 = sin tope)"},"repeticion":{"type":"string","enum":["cada_dia","una_vez","cada_n_dias"],"description":"cuando puede volver al mismo contacto"},"repetir_cada_dias":{"type":"integer","minimum":1,"maximum":365,"description":"solo con repeticion=cada_n_dias"},""" + MkVariablesProp + "," + MkConfirmarCambio, "paso")),
         new("ventanas_paso_accion",
             "REEMPLAZA las ventanas de horario de un paso. Pasa 'ventana_id' en las que quieras conservar (mantienen " +
             "su historial); las que no esten se borran.",
@@ -556,13 +559,19 @@ public sealed partial class TableroMcpToolset
                     break;
                 }
             default:
-                if (args.EnumerateObject().Any(p => p.Name is not ("paso" or "etiqueta" or "confirmar")))
+                if (args.EnumerateObject().Any(p => p.Name is not ("paso" or "etiqueta" or "confirmar")
+                        && !PacingArgs.Contains(p.Name)))
                 {
                     return Err($"El paso es de tipo {StepTypeEs(step.StepType)}: por el MCP solo se cambia su etiqueta; el resto se configura en la pantalla.");
                 }
                 updated = ToStepRequest(step) with { Label = label };
                 break;
         }
+
+        // Ritmo (ADR-0256): solo si se envio alguno de sus campos; si no, el paso conserva el suyo.
+        var (pacing, perr) = PacingFromArgs(args, step.Pacing);
+        if (perr is not null) { return Err(perr); }
+        if (pacing is not null) { updated = updated with { Pacing = pacing }; }
 
         var (saved, serr) = await SaveFlowAsync(f!, flow, steps => steps[steps.FindIndex(s => s.Id == step.Id)] = updated, ct);
         if (serr is not null) { return Err(serr); }
@@ -1038,7 +1047,46 @@ public sealed partial class TableroMcpToolset
     }
 
     private static SaveContactWorkflowStepRequest ToStepRequest(ContactWorkflowStepDto s)
-        => new(s.StepType, s.Label, s.Call, s.Schedules.Select(ToScheduleRequest).ToList(), s.WhatsApp, s.Id, s.Email);
+        => new(s.StepType, s.Label, s.Call, s.Schedules.Select(ToScheduleRequest).ToList(), s.WhatsApp, s.Id, s.Email,
+            s.Enrich);
+
+    private static readonly HashSet<string> PacingArgs = new(StringComparer.Ordinal)
+    {
+        "tope_por_dia", "repeticion", "repetir_cada_dias"
+    };
+
+    /// <summary>
+    /// Ritmo pedido por el MCP (ADR-0256) sobre el actual del paso. Null si no se envio ninguno de sus campos.
+    /// tope_por_dia 0 = sin tope.
+    /// </summary>
+    private static (ContactWorkflowPacing? Pacing, string? Error) PacingFromArgs(JsonElement args, ContactWorkflowPacing? current)
+    {
+        if (!args.EnumerateObject().Any(p => PacingArgs.Contains(p.Name))) { return (null, null); }
+        var cur = current ?? new ContactWorkflowPacing();
+        var tope = cur.TopePorDia;
+        if (Int(args, "tope_por_dia") is int t) { tope = t <= 0 ? null : t; }
+        var mode = cur.Repeticion;
+        if (Str(args, "repeticion") is { } r)
+        {
+            switch (r.Trim().ToLowerInvariant())
+            {
+                case "cada_dia": mode = ContactRepeatMode.Daily; break;
+                case "una_vez": mode = ContactRepeatMode.Once; break;
+                case "cada_n_dias": mode = ContactRepeatMode.AfterDays; break;
+                default: return (null, "'repeticion' debe ser cada_dia, una_vez o cada_n_dias.");
+            }
+        }
+        var dias = Int(args, "repetir_cada_dias") ?? cur.RepetirCadaDias;
+        var (value, error) = ContactWorkflowPacing.Normalize(new ContactWorkflowPacing(tope, mode, dias));
+        return (value, error);
+    }
+
+    private static string RepeticionEs(ContactRepeatMode mode) => mode switch
+    {
+        ContactRepeatMode.Once => "una_vez",
+        ContactRepeatMode.AfterDays => "cada_n_dias",
+        _ => "cada_dia"
+    };
 
     private static SaveContactWorkflowScheduleRequest ToScheduleRequest(ContactWorkflowScheduleDto h)
         => new(h.StartDate, h.EndDate, h.StartTime, h.EndTime, h.ActiveDays, h.TemplateId, h.AccountId, h.RepeatEvery, h.PackageSize, h.Id);
@@ -1060,6 +1108,12 @@ public sealed partial class TableroMcpToolset
             orden = s.Orden + 1,
             tipo = StepTypeEs(s.StepType),
             etiqueta = s.Label,
+            ritmo = new
+            {
+                tope_por_dia = s.Pacing?.TopePorDia,
+                repeticion = RepeticionEs(s.Pacing?.Repeticion ?? ContactRepeatMode.Daily),
+                repetir_cada_dias = s.Pacing?.RepetirCadaDias
+            },
             correo = s.StepType == ContactWorkflowStepType.Email
                 ? new
                 {

@@ -18,14 +18,17 @@ public sealed class ContactWorkflowService : IContactWorkflowService
     private readonly IApplicationDbContext _db;
     private readonly ITenantContext _tenant;
     private readonly IAuditWriter _audit;
+    private readonly TimeProvider _clock;
 
     private static readonly JsonSerializerOptions JsonOpts = new(JsonSerializerDefaults.Web);
 
-    public ContactWorkflowService(IApplicationDbContext db, ITenantContext tenant, IAuditWriter audit)
+    public ContactWorkflowService(IApplicationDbContext db, ITenantContext tenant, IAuditWriter audit,
+        TimeProvider? clock = null)
     {
         _db = db;
         _tenant = tenant;
         _audit = audit;
+        _clock = clock ?? TimeProvider.System;
     }
 
     public async Task<ContactWorkflowDto?> GetByFiltroAsync(Guid filtroId, CancellationToken cancellationToken = default)
@@ -45,6 +48,9 @@ public sealed class ContactWorkflowService : IContactWorkflowService
                     s.Label,
                     s.Orden,
                     s.ParamsJson,
+                    s.DailyCap,
+                    s.RepeatMode,
+                    s.RepeatAfterDays,
                     Schedules = s.Schedules.Select(h => new
                     {
                         h.Id,
@@ -72,7 +78,8 @@ public sealed class ContactWorkflowService : IContactWorkflowService
                 h.TemplateId, h.AccountId, h.RepeatEvery, h.PackageSize)).ToList(),
             s.StepType == ContactWorkflowStepType.WhatsApp ? DeserializeWhatsApp(s.ParamsJson) : null,
             s.StepType == ContactWorkflowStepType.Email ? DeserializeEmail(s.ParamsJson) : null,
-            s.StepType == ContactWorkflowStepType.CompletarDatos ? DeserializeEnrich(s.ParamsJson) : null)).ToList();
+            s.StepType == ContactWorkflowStepType.CompletarDatos ? DeserializeEnrich(s.ParamsJson) : null,
+            new ContactWorkflowPacing(s.DailyCap, s.RepeatMode, s.RepeatAfterDays))).ToList();
 
         return new ContactWorkflowDto(wf.Id, wf.TerceroFiltroId, wf.Nombre, wf.Activo, steps);
     }
@@ -99,6 +106,12 @@ public sealed class ContactWorkflowService : IContactWorkflowService
             if (!Enum.IsDefined(typeof(ContactWorkflowStepType), s.StepType))
             {
                 return ContactWorkflowResult<ContactWorkflowDto>.Invalid("Tipo de accion no valido.");
+            }
+            // Ritmo (ADR-0256): tope por dia y repeticion al mismo contacto.
+            var (_, pacingError) = ContactWorkflowPacing.Normalize(s.Pacing);
+            if (pacingError is not null)
+            {
+                return ContactWorkflowResult<ContactWorkflowDto>.Invalid(pacingError);
             }
             // Completar datos (ADR-0230): sin Colmena o sin agente IA el paso no puede correr; sin dato a buscar
             // no tiene sentido. Se valida aqui para que el error salga al guardar y no como un paso mudo.
@@ -183,6 +196,13 @@ public sealed class ContactWorkflowService : IContactWorkflowService
             step.Label = label;
             step.Orden = orden++;
             step.ParamsJson = paramsJson;
+            // Ritmo (ADR-0256): null = conservar el del paso (los llamadores que no lo conocen no lo borran).
+            if (ContactWorkflowPacing.Normalize(s.Pacing).Value is { } pacing)
+            {
+                step.DailyCap = pacing.TopePorDia;
+                step.RepeatMode = pacing.Repeticion;
+                step.RepeatAfterDays = pacing.RepetirCadaDias;
+            }
 
             var schedules = s.Schedules ?? Array.Empty<SaveContactWorkflowScheduleRequest>();
             var keptSchedIds = schedules.Where(h => h.Id is Guid).Select(h => h.Id!.Value).ToHashSet();
@@ -313,6 +333,44 @@ public sealed class ContactWorkflowService : IContactWorkflowService
             r.OpenedAtUtc is DateTimeOffset o ? TimeZoneInfo.ConvertTime(o, tz).DateTime : null,
             r.ClickedAtUtc is DateTimeOffset k ? TimeZoneInfo.ConvertTime(k, tz).DateTime : null,
             r.ExternalRef is not null && calls.TryGetValue(r.ExternalRef, out var vc) ? ToCallResult(vc, tz) : null)).ToList();
+    }
+
+    public async Task<IReadOnlyList<ContactWorkflowStepProgressDto>> GetProgressAsync(
+        Guid filtroId, CancellationToken cancellationToken = default)
+    {
+        if (_tenant.TenantId is not Guid tenantId) { return Array.Empty<ContactWorkflowStepProgressDto>(); }
+
+        var steps = await _db.ContactWorkflowSteps.AsNoTracking()
+            .Where(s => s.ContactWorkflow!.TerceroFiltroId == filtroId)
+            .Select(s => new { s.Id, s.DailyCap, s.RepeatMode, s.RepeatAfterDays })
+            .ToListAsync(cancellationToken);
+        if (steps.Count == 0) { return Array.Empty<ContactWorkflowStepProgressDto>(); }
+
+        var tz = Scheduling.ScheduledJobRecurrence.ResolveTimeZone(await _db.Tenants
+            .Where(t => t.Id == tenantId)
+            .Select(t => t.TimeZoneId)
+            .FirstOrDefaultAsync(cancellationToken));
+        var nowUtc = _clock.GetUtcNow();
+        var localDate = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(nowUtc, tz).DateTime);
+        var (dayStartUtc, dayEndUtc) = ContactWorkflowPacingRules.DayBoundsUtc(localDate, tz);
+
+        var stepIds = steps.Select(s => s.Id).ToList();
+        var history = await _db.ContactWorkflowRuns.AsNoTracking()
+            .Where(r => stepIds.Contains(r.ContactWorkflowStepId))
+            .Select(r => new { r.Id, r.ContactWorkflowStepId, r.TerceroId, r.Status, r.Attempts, r.DispatchedAtUtc })
+            .ToListAsync(cancellationToken);
+        var byStep = history.ToLookup(r => r.ContactWorkflowStepId);
+
+        return steps.Select(s =>
+        {
+            var runs = byStep[s.Id]
+                .Select(r => new ContactWorkflowPacingRules.HistoryRun(r.Id, r.TerceroId, r.Status, r.Attempts, r.DispatchedAtUtc))
+                .ToList();
+            var hoy = runs.Count(r => ContactWorkflowPacingRules.ConsumesQuota(r.Status)
+                && r.DispatchedAtUtc >= dayStartUtc && r.DispatchedAtUtc < dayEndUtc);
+            var alcanzados = ContactWorkflowPacingRules.Reached(runs, s.RepeatMode, s.RepeatAfterDays, nowUtc, dayStartUtc);
+            return new ContactWorkflowStepProgressDto(s.Id, hoy, s.DailyCap, alcanzados);
+        }).ToList();
     }
 
     private static ContactWorkflowCallResultDto ToCallResult(VoiceCall vc, TimeZoneInfo tz)

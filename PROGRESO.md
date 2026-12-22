@@ -2,6 +2,25 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-22 - Motor de acciones: tope por dia y no repetir a los mismos contactos (ADR-0256; rama feat/acciones-tope-diario-goteo)
+
+- Pedido del usuario: limitar una accion programada a N envios por dia (ej. 500 correos sobre un filtro de 8.000) sin
+  que al volver a caer la programacion le escriba a los mismos de la ejecucion anterior.
+- Hallazgo: "Tam. paquete" topa cada pasada, no el dia (sin "Repetir cada" agotaba el filtro el mismo dia); el
+  no-repetir duraba solo el dia y el segmento no tenia orden estable.
+- Hecho: cada accion tiene RITMO (columnas `daily_cap`, `repeat_mode`, `repeat_after_days` en contact_workflow_steps):
+  tope por dia (suma de sus ventanas; los saltados no gastan cupo) y "Al mismo contacto": cada dia (defecto, lo de
+  antes), una sola vez (goteo hasta cubrir el filtro) o de nuevo despues de N dias (rotacion). Regla pura
+  `ContactWorkflowPacingRules`; el dispatcher usa el historial completo del paso en goteo/rotacion; segmento en orden
+  estable. Disenador: bloque RITMO DE ENVIO con explicacion y avance (hoy / alcanzados). MCP `editar_paso_accion` con
+  tope_por_dia / repeticion / repetir_cada_dias y `ritmo` en la salida; la MCP ya no pierde la config de
+  "Completar datos" al guardar.
+- LLEVA MIGRACION dual `AddContactWorkflowPacing` (solo ADD, defecto "Daily": lo programado no cambia).
+- Pruebas: 2923 unitarias (17 nuevas de ritmo: goteo 2+2+1 sin repetir, contactos nuevos, rotacion, saltados no
+  gastan cupo, limites del dia en Bogota, validacion) y 34 de integracion MCP en PG.
+- Siguiente: integrar a main y desplegar con OK (backup antes por la migracion). Mejora futura: tope por cuenta de
+  envio compartido entre acciones.
+
 ## 2026-12-22 - ECOREX.desarrollo: el chequeo de formato del CI ya no se corta con las migraciones (ADR-0250, adenda)
 
 - El job `formato` de la v0.16.516 se corto a los 45 min y solo paso al repetirlo. Causa: incluir una migracion hace

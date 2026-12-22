@@ -1,0 +1,50 @@
+﻿using Microsoft.EntityFrameworkCore.Migrations;
+
+#nullable disable
+
+namespace Ecorex.Infrastructure.SqlServer.Migrations
+{
+    /// <inheritdoc />
+    public partial class AddContactWorkflowPacing : Migration
+    {
+        /// <inheritdoc />
+        protected override void Up(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.AddColumn<int>(
+                name: "daily_cap",
+                table: "contact_workflow_steps",
+                type: "int",
+                nullable: true);
+
+            migrationBuilder.AddColumn<int>(
+                name: "repeat_after_days",
+                table: "contact_workflow_steps",
+                type: "int",
+                nullable: true);
+
+            migrationBuilder.AddColumn<string>(
+                name: "repeat_mode",
+                table: "contact_workflow_steps",
+                type: "nvarchar(40)",
+                maxLength: 40,
+                nullable: false,
+                defaultValue: "Daily");
+        }
+
+        /// <inheritdoc />
+        protected override void Down(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.DropColumn(
+                name: "daily_cap",
+                table: "contact_workflow_steps");
+
+            migrationBuilder.DropColumn(
+                name: "repeat_after_days",
+                table: "contact_workflow_steps");
+
+            migrationBuilder.DropColumn(
+                name: "repeat_mode",
+                table: "contact_workflow_steps");
+        }
+    }
+}

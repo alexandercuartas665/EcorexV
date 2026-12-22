@@ -43,7 +43,7 @@
 
             <div class="cw-fase2-note">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></svg>
-                Motor <b>programado</b>: mientras el workflow este Activo, cada paso se dispara sobre los contactos del filtro dentro de su ventana de horario (una vez por contacto y dia, respetando tamano de paquete).
+                Motor <b>programado</b>: mientras el workflow este Activo, cada paso se dispara sobre los contactos del filtro dentro de su ventana de horario respetando el tamano de paquete y el ritmo de cada accion (tope por dia y si vuelve o no a los mismos contactos).
             </div>
 
             <div class="cw-body">
@@ -450,6 +450,51 @@
                                 </div>
                             }
 
+                            @* Ritmo de la accion (ADR-0256): tope por dia y si vuelve o no a los mismos contactos. Completar
+                               datos lleva su propio ritmo (busca una vez por empresa). *@
+                            @if (st.StepType != ContactWorkflowStepType.CompletarDatos)
+                            {
+                                <div class="cw-sched-wrap cw-pace">
+                                    <div class="cw-sched-lbl"><span>RITMO DE ENVIO</span></div>
+                                    <div class="cw-sched-grid">
+                                        <div class="cw-field">
+                                            <label>Tope por dia</label>
+                                            <input type="number" min="0" max="@ContactWorkflowPacing.MaxTopePorDia" value="@st.DailyCap"
+                                                   @onchange="e => st.DailyCap = ParseInt(e.Value)" placeholder="Sin tope" />
+                                        </div>
+                                        <div class="cw-field">
+                                            <label>Al mismo contacto</label>
+                                            <select value="@st.RepeatMode" @onchange="e => st.RepeatMode = ParseRepeat(e.Value)">
+                                                <option value="@ContactRepeatMode.Daily">Cada dia (vuelve a todos)</option>
+                                                <option value="@ContactRepeatMode.Once">Una sola vez (goteo)</option>
+                                                <option value="@ContactRepeatMode.AfterDays">De nuevo cada N dias</option>
+                                            </select>
+                                        </div>
+                                        @if (st.RepeatMode == ContactRepeatMode.AfterDays)
+                                        {
+                                            <div class="cw-field">
+                                                <label>Cada cuantos dias</label>
+                                                <input type="number" min="1" max="@ContactWorkflowPacing.MaxRepetirCadaDias" value="@st.RepeatAfterDays"
+                                                       @onchange="e => st.RepeatAfterDays = ParseInt(e.Value)" placeholder="30" />
+                                            </div>
+                                        }
+                                    </div>
+                                    <span class="@(st.RepeatMode == ContactRepeatMode.Daily && st.DailyCap is int ? "cw-email-hint" : "cw-pace-hint")">@PaceHint(st)</span>
+                                    @if (st.Id is Guid sid && _progress.TryGetValue(sid, out var pg))
+                                    {
+                                        <div class="cw-pace-prog">
+                                            Hoy: <b>@pg.Hoy.ToString("N0")</b>@(pg.TopePorDia is int tp ? $" de {tp:N0}" : "")
+                                            &#183; @(st.RepeatMode switch
+                                            {
+                                                ContactRepeatMode.Once => "Alcanzados en total",
+                                                ContactRepeatMode.AfterDays => "Alcanzados en la vuelta",
+                                                _ => "Alcanzados hoy"
+                                            }): <b>@pg.Alcanzados.ToString("N0")</b>
+                                        </div>
+                                    }
+                                </div>
+                            }
+
                             @* Ventanas de horario del paso *@
                             <div class="cw-sched-wrap">
                                 <div class="cw-sched-lbl">
@@ -650,6 +695,8 @@
     private bool _waSyncing;
     // Panel "Ultimas ejecuciones".
     private List<ContactWorkflowRunDto> _runs = new();
+    // Avance por accion (ADR-0256), por Id de paso.
+    private Dictionary<Guid, ContactWorkflowStepProgressDto> _progress = new();
     private bool _runsBusy;
     // Llamada IA (ADR-0190): lineas de voz del tenant y fila de llamada abierta (audio + transcripcion).
     private List<RetellVoiceLineDto> _voiceLines = new();
@@ -698,6 +745,9 @@
                     Id = s.Id,
                     StepType = s.StepType,
                     Label = s.Label,
+                    DailyCap = s.Pacing?.TopePorDia,
+                    RepeatMode = s.Pacing?.Repeticion ?? ContactRepeatMode.Daily,
+                    RepeatAfterDays = s.Pacing?.RepetirCadaDias,
                     Comercial = s.Call?.Comercial,
                     Prioridad = s.Call?.Prioridad,
                     Categoria = s.Call?.Categoria,
@@ -800,6 +850,23 @@
     private static int? ParseInt(object? value)
         => int.TryParse(value?.ToString(), out var n) && n > 0 ? n : null;
 
+    private static ContactRepeatMode ParseRepeat(object? value)
+        => Enum.TryParse<ContactRepeatMode>(value?.ToString(), out var m) && Enum.IsDefined(m) ? m : ContactRepeatMode.Daily;
+
+    // Que va a pasar con el ritmo elegido, en palabras del usuario (ADR-0256).
+    private static string PaceHint(StepVM s) => s.RepeatMode switch
+    {
+        ContactRepeatMode.Once =>
+            "Cada dia sigue con los contactos que aun no la recibieron, hasta cubrir el filtro; despues se detiene. " +
+            "Los contactos que entren al filtro despues se suman solos.",
+        ContactRepeatMode.AfterDays =>
+            $"Cubre el filtro y vuelve a empezar por quienes la recibieron hace mas de {(s.RepeatAfterDays is int d ? $"{d} dias" : "N dias")}, los mas antiguos primero.",
+        _ when s.DailyCap is int =>
+            "Ojo: con \"Cada dia\" y tope, cada dia vuelve a empezar por los mismos contactos. Para avanzar por el filtro " +
+            "elige \"Una sola vez\" o \"De nuevo cada N dias\".",
+        _ => "Cada dia la accion vuelve a todos los contactos del filtro (una vez por ventana)."
+    };
+
     private async Task SaveAsync()
     {
         _error = null;
@@ -865,7 +932,11 @@
                 s.StepType == ContactWorkflowStepType.CompletarDatos
                     ? new ContactWorkflowEnrichParams(s.EnrichClientId, s.AgenteId, s.EnrichTelefono, s.EnrichCorreo,
                         string.IsNullOrWhiteSpace(s.EnrichPais) ? null : s.EnrichPais.Trim())
-                    : null)).ToList();
+                    : null,
+                s.StepType == ContactWorkflowStepType.CompletarDatos
+                    ? null
+                    : new ContactWorkflowPacing(s.DailyCap, s.RepeatMode,
+                        s.RepeatMode == ContactRepeatMode.AfterDays ? s.RepeatAfterDays : null))).ToList();
 
             var req = new SaveContactWorkflowRequest(null, _activo, steps);
             var res = await WorkflowSvc.SaveAsync(_filtroId, req);
@@ -884,6 +955,8 @@
                 }
             }
             else { _error = res.Error ?? "No se pudo guardar el workflow."; }
+            // Avance de cada accion con sus Ids ya asignados (ADR-0256).
+            if (_saved) { await LoadRunsAsync(); }
         }
         finally { _busy = false; }
     }
@@ -1085,6 +1158,8 @@
         _runsBusy = true;
         try { _runs = (await WorkflowSvc.ListRecentRunsAsync(_filtroId, 30)).ToList(); }
         catch { _runs = new(); }
+        try { _progress = (await WorkflowSvc.GetProgressAsync(_filtroId)).ToDictionary(p => p.StepId); }
+        catch { _progress = new(); }
         finally { _runsBusy = false; }
     }
 
@@ -1168,6 +1243,10 @@
         public Guid? Id { get; set; }
         public ContactWorkflowStepType StepType { get; set; }
         public string Label { get; set; } = "";
+        // Ritmo (ADR-0256): tope por dia y repeticion al mismo contacto.
+        public int? DailyCap { get; set; }
+        public ContactRepeatMode RepeatMode { get; set; } = ContactRepeatMode.Daily;
+        public int? RepeatAfterDays { get; set; }
         public string? Comercial { get; set; }
         public string? Prioridad { get; set; }
         public string? Categoria { get; set; }

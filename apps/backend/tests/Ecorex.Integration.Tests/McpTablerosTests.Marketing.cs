@@ -136,6 +136,14 @@ public abstract partial class McpTablerosTestsBase
         Assert.Equal("1,2,3,4,5", ventana.GetProperty("dias").GetString());
         Assert.Equal("Propuesta MCP", ventana.GetProperty("plantilla_correo").GetString());
 
+        // Ritmo (ADR-0256): "cada N dias" exige los dias; tope por dia + "una sola vez" quedan en el paso.
+        Assert.Contains("cada cuantos dias", ErrorText(await toolset.ExecuteAsync("editar_paso_accion",
+            Args(new { paso = pasoId, repeticion = "cada_n_dias" }), owner)));
+        var ritmo = Payload(await toolset.ExecuteAsync("editar_paso_accion",
+            Args(new { paso = pasoId, tope_por_dia = 500, repeticion = "una_vez" }), owner)).GetProperty("paso").GetProperty("ritmo");
+        Assert.Equal(500, ritmo.GetProperty("tope_por_dia").GetInt32());
+        Assert.Equal("una_vez", ritmo.GetProperty("repeticion").GetString());
+
         // Ventana invalida se rechaza; reemplazo valido conserva la ventana por id.
         Assert.Contains("HH:mm", ErrorText(await toolset.ExecuteAsync("ventanas_paso_accion",
             Args(new { paso = pasoId, ventanas = new[] { new { hora_inicio = "8am" } } }), owner)));
@@ -146,6 +154,16 @@ public abstract partial class McpTablerosTestsBase
         Assert.Equal(ventanaId, v0.GetProperty("ventana_id").GetString());
         Assert.Equal("1,3,5", v0.GetProperty("dias").GetString());
         Assert.Equal("Propuesta MCP", v0.GetProperty("plantilla_correo").GetString());
+        // Cambiar las ventanas (un guardado que no menciona el ritmo) no lo borra.
+        Assert.Equal(500, vent.GetProperty("paso").GetProperty("ritmo").GetProperty("tope_por_dia").GetInt32());
+        var stepRow = await ctx.ContactWorkflowSteps.AsNoTracking().SingleAsync(s => s.Id == Guid.Parse(pasoId));
+        Assert.Equal(ContactRepeatMode.Once, stepRow.RepeatMode);
+        Assert.Equal(500, stepRow.DailyCap);
+        var filtroId = (await ctx.ContactWorkflows.AsNoTracking().SingleAsync(w => w.Id == stepRow.ContactWorkflowId)).TerceroFiltroId;
+        var progreso = await new ContactWorkflowService(ctx, tenantCtx, new AuditWriter(ctx)).GetProgressAsync(filtroId);
+        var pg = Assert.Single(progreso);
+        Assert.Equal(0, pg.Hoy);
+        Assert.Equal(500, pg.TopePorDia);
 
         var review = Payload(await toolset.ExecuteAsync("revisar_acciones_filtro", Args(new { filtro = "Bogota MCP" }), owner));
         Assert.True(review.GetProperty("listo_para_encender").GetBoolean(), review.ToString());

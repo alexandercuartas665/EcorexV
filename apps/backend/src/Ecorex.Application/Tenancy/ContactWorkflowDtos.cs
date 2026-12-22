@@ -26,7 +26,55 @@ public sealed record ContactWorkflowStepDto(
     // Paso E-mail: remitente de la campana (ADR-0185). Null = remitente del servidor configurado.
     ContactWorkflowEmailParams? Email = null,
     // Paso Completar datos (ADR-0230): Colmena + agente IA + que buscar. Null en otros tipos.
-    ContactWorkflowEnrichParams? Enrich = null);
+    ContactWorkflowEnrichParams? Enrich = null,
+    // Ritmo de la accion (ADR-0256): tope por dia y repeticion al mismo contacto. Null solo en dobles viejos.
+    ContactWorkflowPacing? Pacing = null);
+
+/// <summary>
+/// Ritmo de una accion del motor (ADR-0256). <see cref="TopePorDia"/>: maximo de contactos que la accion alcanza por
+/// dia sumando sus ventanas (null = sin tope). <see cref="Repeticion"/>: cuando puede volver al mismo contacto (cada
+/// dia, una sola vez o despues de <see cref="RepetirCadaDias"/> dias).
+/// </summary>
+public sealed record ContactWorkflowPacing(
+    int? TopePorDia = null,
+    ContactRepeatMode Repeticion = ContactRepeatMode.Daily,
+    int? RepetirCadaDias = null)
+{
+    /// <summary>Tope maximo admitido por dia (defensa del proveedor).</summary>
+    public const int MaxTopePorDia = 10000;
+
+    /// <summary>Espera maxima admitida para volver al mismo contacto.</summary>
+    public const int MaxRepetirCadaDias = 365;
+
+    /// <summary>Valida y normaliza. Devuelve el error en lenguaje del usuario, o null si esta bien.</summary>
+    public static (ContactWorkflowPacing? Value, string? Error) Normalize(ContactWorkflowPacing? p)
+    {
+        if (p is null) { return (null, null); }
+        if (!Enum.IsDefined(p.Repeticion)) { return (null, "Opcion de repeticion no valida."); }
+        if (p.TopePorDia is int t && (t < 1 || t > MaxTopePorDia))
+        {
+            return (null, $"El tope por dia debe estar entre 1 y {MaxTopePorDia}.");
+        }
+        if (p.Repeticion == ContactRepeatMode.AfterDays)
+        {
+            if (p.RepetirCadaDias is not int d || d < 1 || d > MaxRepetirCadaDias)
+            {
+                return (null, $"Indica cada cuantos dias se puede volver al mismo contacto (1 a {MaxRepetirCadaDias}).");
+            }
+            return (p, null);
+        }
+        return (p with { RepetirCadaDias = null }, null);
+    }
+}
+
+/// <summary>Avance de una accion para el disenador (ADR-0256): cuantos contactos alcanzo hoy y en total.</summary>
+public sealed record ContactWorkflowStepProgressDto(
+    Guid StepId,
+    int Hoy,
+    int? TopePorDia,
+    // Contactos distintos alcanzados (enviado o fallido): en "una sola vez", desde siempre; en "cada N dias", en la
+    // vuelta actual (ultimos N dias); en "cada dia", hoy.
+    int Alcanzados);
 
 /// <summary>
 /// Parametros del paso Completar datos (ParamsJson, ADR-0230). <see cref="ClientId"/> = agente Colmena que navega
@@ -209,7 +257,9 @@ public sealed record SaveContactWorkflowStepRequest(
     // Paso E-mail: remitente de la campana (ADR-0185).
     ContactWorkflowEmailParams? Email = null,
     // Paso Completar datos (ADR-0230).
-    ContactWorkflowEnrichParams? Enrich = null);
+    ContactWorkflowEnrichParams? Enrich = null,
+    // Ritmo (ADR-0256). Null = conservar el que ya tiene el paso (un paso nuevo queda en "cada dia", sin tope).
+    ContactWorkflowPacing? Pacing = null);
 
 public sealed record SaveContactWorkflowScheduleRequest(
     DateOnly? StartDate,

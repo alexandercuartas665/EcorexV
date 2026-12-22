@@ -5722,6 +5722,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("created_by");
 
+                    b.Property<int?>("DailyCap")
+                        .HasColumnType("integer")
+                        .HasColumnName("daily_cap");
+
                     b.Property<string>("Label")
                         .IsRequired()
                         .HasMaxLength(120)
@@ -5735,6 +5739,18 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                     b.Property<string>("ParamsJson")
                         .HasColumnType("jsonb")
                         .HasColumnName("params_json");
+
+                    b.Property<int?>("RepeatAfterDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("repeat_after_days");
+
+                    b.Property<string>("RepeatMode")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasDefaultValue("Daily")
+                        .HasColumnName("repeat_mode");
 
                     b.Property<string>("StepType")
                         .IsRequired()

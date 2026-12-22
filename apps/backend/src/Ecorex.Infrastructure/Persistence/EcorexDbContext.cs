@@ -508,6 +508,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
         configurationBuilder.Properties<OportunidadEstadoTipo>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<ContactWorkflowStepType>().HaveConversion<string>().HaveMaxLength(40);
         configurationBuilder.Properties<ContactWorkflowRunStatus>().HaveConversion<string>().HaveMaxLength(40);
+        configurationBuilder.Properties<ContactRepeatMode>().HaveConversion<string>().HaveMaxLength(40);
         configurationBuilder.Properties<EmailDeliveryStatus>().HaveConversion<string>().HaveMaxLength(40);
         configurationBuilder.Properties<CitaTipo>().HaveConversion<string>().HaveMaxLength(40);
         configurationBuilder.Properties<AgendaVinculo>().HaveConversion<string>().HaveMaxLength(40);
@@ -3522,6 +3523,8 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.HasOne(x => x.ContactWorkflow).WithMany(x => x.Steps)
                 .HasForeignKey(x => x.ContactWorkflowId).OnDelete(DeleteBehavior.Cascade);
             b.HasIndex(x => new { x.ContactWorkflowId, x.Orden });
+            // Ritmo de la accion (ADR-0256): las filas existentes quedan en "cada dia", el comportamiento historico.
+            b.Property(x => x.RepeatMode).HasDefaultValue(ContactRepeatMode.Daily);
         });
 
         modelBuilder.Entity<ContactWorkflowSchedule>(b =>

@@ -43,4 +43,8 @@ public interface IContactWorkflowService
     /// hora en la zona del tenant. Alimenta el panel "Ultimas ejecuciones" del disenador.</summary>
     Task<IReadOnlyList<ContactWorkflowRunDto>> ListRecentRunsAsync(
         Guid filtroId, int take = 50, CancellationToken cancellationToken = default);
+
+    /// <summary>Avance por accion (ADR-0256): alcanzados hoy contra el tope y alcanzados en la vuelta actual.</summary>
+    Task<IReadOnlyList<ContactWorkflowStepProgressDto>> GetProgressAsync(
+        Guid filtroId, CancellationToken cancellationToken = default);
 }

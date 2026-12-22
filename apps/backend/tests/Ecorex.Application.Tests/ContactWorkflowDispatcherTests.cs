@@ -1018,4 +1018,165 @@ public class ContactWorkflowDispatcherTests
         Assert.Equal(0, await dispatcher.RunDueForTenantAsync(now));
         Assert.Equal(0, await inner.ContactWorkflowRuns.CountAsync());
     }
+
+    // ---- Ritmo de la accion (ADR-0256): tope por dia + repeticion al mismo contacto ----
+
+    /// <summary>
+    /// Paso WhatsApp sobre <paramref name="contacts"/> contactos (los de indice en <paramref name="sinTelefono"/> no
+    /// tienen telefono, asi que quedan Saltados), con el ritmo dado y ventana abierta todo el dia.
+    /// </summary>
+    private static (ContactWorkflowDispatcher Dispatcher, FakeWhatsApp Whatsapp, InnerDb Inner) BuildPaced(
+        int contacts, int? dailyCap, ContactRepeatMode mode, int? repeatAfterDays, params int[] sinTelefono)
+    {
+        var inner = new InnerDb(new DbContextOptionsBuilder<InnerDb>()
+            .UseInMemoryDatabase("cwd-pace-" + Guid.NewGuid()).Options);
+        inner.Tenants.Add(new Tenant { Id = TenantId, Name = "Demo", TimeZoneId = "UTC" });
+        inner.WhatsAppLines.Add(new WhatsAppLine
+        {
+            TenantId = TenantId,
+            InstanceName = "Linea 1",
+            Status = WhatsAppLineStatus.Connected,
+            PhoneNumber = "570000"
+        });
+        var filtro = new TerceroFiltro { TenantId = TenantId, Nombre = "Todos", CriteriosJson = "[]" };
+        inner.TerceroFiltros.Add(filtro);
+        for (var i = 0; i < contacts; i++)
+        {
+            inner.Terceros.Add(new Tercero
+            {
+                TenantId = TenantId,
+                Nombre = "Contacto " + i,
+                Tipo = TerceroTipo.Persona,
+                Estado = TerceroEstado.Activo,
+                Telefono = sinTelefono.Contains(i) ? null : "57300000" + i.ToString("D4")
+            });
+        }
+        var wf = new ContactWorkflow { TenantId = TenantId, TerceroFiltroId = filtro.Id, Nombre = "Acciones", Activo = true };
+        inner.ContactWorkflows.Add(wf);
+        var step = new ContactWorkflowStep
+        {
+            TenantId = TenantId,
+            ContactWorkflowId = wf.Id,
+            StepType = ContactWorkflowStepType.WhatsApp,
+            Label = "WhatsApp",
+            Orden = 0,
+            DailyCap = dailyCap,
+            RepeatMode = mode,
+            RepeatAfterDays = repeatAfterDays
+        };
+        inner.ContactWorkflowSteps.Add(step);
+        inner.ContactWorkflowSchedules.Add(new ContactWorkflowSchedule
+        {
+            TenantId = TenantId,
+            ContactWorkflowStepId = step.Id,
+            StartTime = new TimeOnly(0, 0),
+            EndTime = new TimeOnly(23, 59),
+            ActiveDays = AllDays,
+            TemplateId = "Hola, te contactamos."
+        });
+        inner.SaveChanges();
+
+        var whatsapp = new FakeWhatsApp();
+        var dispatcher = new ContactWorkflowDispatcher(
+            new FakeAppDb(inner), new FakeTenantContext(TenantId), whatsapp, new FakeEmail(), new FakeTasks(), new FakeVoice(),
+            TimeProvider.System, NullLogger<ContactWorkflowDispatcher>.Instance);
+        return (dispatcher, whatsapp, inner);
+    }
+
+    private static async Task<List<Guid>> SentToAsync(InnerDb inner)
+        => await inner.ContactWorkflowRuns.AsNoTracking()
+            .Where(r => r.Status == ContactWorkflowRunStatus.Sent)
+            .Select(r => r.TerceroId)
+            .ToListAsync();
+
+    [Fact]
+    public async Task Goteo_una_vez_con_tope_avanza_por_el_filtro_sin_repetir()
+    {
+        // El caso del usuario: filtro de 5, tope 2 por dia, "una sola vez": 2 + 2 + 1 y para; nadie recibe dos veces.
+        var day1 = new DateTimeOffset(2026, 12, 21, 12, 0, 0, TimeSpan.Zero);
+        var (dispatcher, whatsapp, inner) = BuildPaced(5, dailyCap: 2, ContactRepeatMode.Once, null);
+
+        await dispatcher.RunDueForTenantAsync(day1);
+        Assert.Equal(2, whatsapp.Sends);
+        // Mas pasadas el mismo dia: el tope del dia ya se lleno.
+        await dispatcher.RunDueForTenantAsync(day1.AddMinutes(1));
+        await dispatcher.RunDueForTenantAsync(day1.AddHours(3));
+        Assert.Equal(2, whatsapp.Sends);
+
+        await dispatcher.RunDueForTenantAsync(day1.AddDays(1));
+        Assert.Equal(4, whatsapp.Sends);
+        await dispatcher.RunDueForTenantAsync(day1.AddDays(2));
+        Assert.Equal(5, whatsapp.Sends);
+        // Filtro cubierto: no vuelve a nadie.
+        await dispatcher.RunDueForTenantAsync(day1.AddDays(3));
+        Assert.Equal(5, whatsapp.Sends);
+
+        var sent = await SentToAsync(inner);
+        Assert.Equal(5, sent.Count);
+        Assert.Equal(5, sent.Distinct().Count());
+    }
+
+    [Fact]
+    public async Task Goteo_suma_los_contactos_que_entran_al_filtro_despues()
+    {
+        var day1 = new DateTimeOffset(2026, 12, 21, 12, 0, 0, TimeSpan.Zero);
+        var (dispatcher, whatsapp, inner) = BuildPaced(2, dailyCap: 10, ContactRepeatMode.Once, null);
+        await dispatcher.RunDueForTenantAsync(day1);
+        Assert.Equal(2, whatsapp.Sends);
+
+        inner.Terceros.Add(new Tercero { TenantId = TenantId, Nombre = "Nuevo", Tipo = TerceroTipo.Persona, Estado = TerceroEstado.Activo, Telefono = "573009998877" });
+        await inner.SaveChangesAsync();
+        await dispatcher.RunDueForTenantAsync(day1.AddDays(1));
+        Assert.Equal(3, whatsapp.Sends);
+        Assert.EndsWith("3009998877", whatsapp.LastPhone);
+    }
+
+    [Fact]
+    public async Task Cada_dia_con_tope_limita_el_dia_y_vuelve_a_empezar_al_otro()
+    {
+        // Comportamiento historico ("cada dia") con tope: el tope se respeta y al dia siguiente vuelve a empezar.
+        var day1 = new DateTimeOffset(2026, 12, 21, 12, 0, 0, TimeSpan.Zero);
+        var (dispatcher, whatsapp, inner) = BuildPaced(5, dailyCap: 2, ContactRepeatMode.Daily, null);
+
+        await dispatcher.RunDueForTenantAsync(day1);
+        await dispatcher.RunDueForTenantAsync(day1.AddMinutes(1));
+        Assert.Equal(2, whatsapp.Sends);
+        await dispatcher.RunDueForTenantAsync(day1.AddDays(1));
+        Assert.Equal(4, whatsapp.Sends);
+        Assert.Equal(2, await inner.ContactWorkflowRuns.CountAsync(r => r.WindowDate == DateOnly.FromDateTime(day1.AddDays(1).UtcDateTime)));
+    }
+
+    [Fact]
+    public async Task Rotacion_cada_N_dias_vuelve_a_los_mismos_cuando_cumplen_la_espera()
+    {
+        var day1 = new DateTimeOffset(2026, 12, 21, 12, 0, 0, TimeSpan.Zero);
+        var (dispatcher, whatsapp, inner) = BuildPaced(3, dailyCap: null, ContactRepeatMode.AfterDays, repeatAfterDays: 2);
+
+        await dispatcher.RunDueForTenantAsync(day1);
+        Assert.Equal(3, whatsapp.Sends);
+        // Al dia siguiente aun no cumplen los 2 dias.
+        await dispatcher.RunDueForTenantAsync(day1.AddDays(1));
+        Assert.Equal(3, whatsapp.Sends);
+        // Cumplidos los 2 dias: nueva vuelta, una fila nueva por contacto.
+        await dispatcher.RunDueForTenantAsync(day1.AddDays(2));
+        Assert.Equal(6, whatsapp.Sends);
+        var sent = await SentToAsync(inner);
+        Assert.Equal(3, sent.Distinct().Count());
+        Assert.All(sent.GroupBy(x => x), g => Assert.Equal(2, g.Count()));
+    }
+
+    [Fact]
+    public async Task Los_saltados_no_gastan_el_cupo_del_dia()
+    {
+        // 4 contactos, uno sin telefono (Saltado) y tope 2: el dia termina con 2 ENVIADOS, no con 1.
+        var day1 = new DateTimeOffset(2026, 12, 21, 12, 0, 0, TimeSpan.Zero);
+        var (dispatcher, whatsapp, inner) = BuildPaced(4, dailyCap: 2, ContactRepeatMode.Once, null, sinTelefono: 0);
+
+        for (var i = 0; i < 4; i++)
+        {
+            await dispatcher.RunDueForTenantAsync(day1.AddMinutes(i));
+        }
+        Assert.Equal(2, whatsapp.Sends);
+        Assert.Equal(2, await inner.ContactWorkflowRuns.CountAsync(r => r.Status == ContactWorkflowRunStatus.Sent));
+    }
 }

@@ -19,10 +19,10 @@ window.PORQUE = {
    "6": "Aparece la fila del vinculado porque la sujecion depende de con quien se opera: vinculados del exterior, zona franca o JNC activan la declaracion (RN-PT-10).",
    "7": "El nombre del vinculado se guarda porque la DI y el informe local lo identifican por operacion; sin el no hay matriz ni casillas 54 a 63 del formato 1125.",
    "8": "Se pide el Tax ID porque todo vinculado del exterior debe llevar identificacion fiscal, pais y ciudad (RN-PT-31); sin el, la matriz no se podria enviar mas adelante.",
-   "9": "El asistente pasa a cifras porque la via por tama\u00f1o necesita patrimonio bruto e ingresos brutos del a\u00f1o para compararlos con los topes del art. 260-2 (RN-PT-10)."
+   "9": "El asistente pasa a cifras porque la via por tama\u00f1o necesita patrimonio bruto e ingresos brutos del a\u00f1o para compararlos con los topes del art. 260-9 (RN-PT-10)."
   },
   "q": "Dejar registrado un cliente nuevo con su NIT validado, sus vinculados, cifras y operaciones, para que el sistema calcule las obligaciones y programe los flujos del encargo.",
-  "r": "RN-PT-30 (DV con modulo 11 de la DIAN), RN-PT-10, 11, 14 y 15 (sujecion DI, IL, IM y CbC segun topes en UVT del art. 260-2 y DUR 1.2.2.1.2) y RN-PT-03 (UVT del a\u00f1o gravable).",
+  "r": "RN-PT-30 (DV con modulo 11 de la DIAN), RN-PT-10, 11, 14 y 15 (sujecion DI, IL, IM y CbC segun topes en UVT del art. 260-9 y DUR 1.2.2.1.2) y RN-PT-03 (UVT del a\u00f1o gravable).",
   "s": "El asistente valida el DV, convierte las cifras a UVT del a\u00f1o gravable y las compara con los topes para concluir las obligaciones con su fuente; propone la programacion por obligacion y deja el encargo en Borrador hasta que el socio lo active."
  },
  "A02": {
@@ -107,7 +107,7 @@ window.PORQUE = {
    "12": "Se agrega el vinculado porque la sujecion depende de operar con vinculados del exterior, zona franca o JNC (RN-PT-10).",
    "13": "El nombre identifica al vinculado en la matriz y en las casillas 54 a 63 del formato 1125; sin el no hay registro.",
    "14": "El Tax ID es obligatorio para vinculados del exterior (RN-PT-31); sin el la matriz no se podra enviar mas adelante.",
-   "15": "Se piden cifras porque la via por tama\u00f1o compara patrimonio e ingresos con los topes del art. 260-2 (RN-PT-10).",
+   "15": "Se piden cifras porque la via por tama\u00f1o compara patrimonio e ingresos con los topes del art. 260-9 (RN-PT-10).",
    "16": "Los 6.000 millones superan las 100.000 UVT de patrimonio, primer tope de la via por tama\u00f1o (RN-PT-10); la DI queda activada.",
    "17": "Los ingresos se convierten con la UVT del a\u00f1o gravable declarado, no con la vigente hoy (RN-PT-03); el tope es 61.000 UVT.",
    "18": "El informe local se decide por tipo de operacion y monto acumulado (RN-PT-11), por eso el asistente pide las operaciones.",
@@ -175,12 +175,12 @@ window.PORQUE = {
    "1": "Se abre septiembre de 2026 porque los plazos de DI, IL e IM del AG 2025 caen en septiembre del a\u00f1o siguiente, seg\u00fan el Decreto 2229 de 2023.",
    "2": "La tabla por d\u00edgito muestra 1 en el 7.\u00ba h\u00e1bil y 0 en el 16.\u00ba porque RN-PT-20 aplica la f\u00f3rmula del decreto; NIT en 4 cae el 14 y en 1 el 9 de septiembre.",
    "3": "Octubre aparece sin vencimientos porque ninguna obligaci\u00f3n de precios de transferencia vence ese mes; el calendario sigue mostrando festivos y avisos.",
-   "4": "Noviembre tampoco trae vencimientos porque el siguiente hito legal es el informe pa\u00eds por pa\u00eds en diciembre.",
-   "5": "Diciembre muestra el CbC el 15 porque RN-PT-21 fija el d\u00e9cimo d\u00eda h\u00e1bil de diciembre, contado con los festivos del par\u00e1metro (RN-PT-22)."
+   "4": "Noviembre tampoco trae vencimientos porque el siguiente hito legal es el informe pa\u00eds por pa\u00eds de quien lo presenta, en diciembre.",
+   "5": "Diciembre muestra el 15 el pa\u00eds por pa\u00eds de FARMA DEMOSTRATIVA, que presenta el informe: RN-PT-21 fija el d\u00e9cimo d\u00eda h\u00e1bil de diciembre. Las entidades que solo notifican ya lo hicieron en septiembre, dentro de su declaraci\u00f3n."
   },
   "q": "Comprobar c\u00f3mo el calendario calcula el vencimiento de cada encargo seg\u00fan el \u00faltimo d\u00edgito del NIT y la fecha del informe pa\u00eds por pa\u00eds.",
-  "r": "RN-PT-20 (n-\u00e9simo d\u00eda h\u00e1bil de septiembre seg\u00fan el d\u00edgito, Decreto 2229 de 2023), RN-PT-21 (CbC d\u00e9cimo d\u00eda h\u00e1bil de diciembre) y RN-PT-22 (d\u00eda h\u00e1bil sin festivos) de la nota 13.",
-  "s": "El sistema toma el \u00faltimo d\u00edgito del NIT sin DV, calcula n = 7 + ((d\u00edgito + 9) mod 10) y cuenta ese n\u00famero de d\u00edas h\u00e1biles de septiembre descontando festivos del par\u00e1metro. Para el CbC cuenta el d\u00e9cimo d\u00eda h\u00e1bil de diciembre."
+  "r": "RN-PT-20 (n-\u00e9simo d\u00eda h\u00e1bil de septiembre seg\u00fan el d\u00edgito, Decreto 2229 de 2023), RN-PT-21 (quien presenta el informe pa\u00eds por pa\u00eds: d\u00e9cimo d\u00eda h\u00e1bil de diciembre; quien solo notifica lo hace con la declaraci\u00f3n, en septiembre) y RN-PT-22 (d\u00eda h\u00e1bil sin festivos) de la nota 13.",
+  "s": "El sistema toma el \u00faltimo d\u00edgito del NIT sin DV, calcula n = 7 + ((d\u00edgito + 9) mod 10) y cuenta ese n\u00famero de d\u00edas h\u00e1biles de septiembre descontando festivos del par\u00e1metro. Para quien presenta el informe pa\u00eds por pa\u00eds cuenta el d\u00e9cimo d\u00eda h\u00e1bil de diciembre; la notificaci\u00f3n de los dem\u00e1s vence con su declaraci\u00f3n."
  },
  "B04": {
   "p": {
@@ -522,11 +522,11 @@ window.PORQUE = {
  "E01": {
   "p": {
    "1": "El analisis se abre por encargo porque rango, comparables y ajuste son datos del expediente que alimentan el capitulo 3 y la declaracion informativa.",
-   "2": "El rango se muestra con sus pasos porque RN-PT-67 exige el calculo literal del DUR, que puede diferir del CUARTIL de Excel; verlo evita discusiones con la DIAN.",
+   "2": "El rango se muestra con sus pasos porque RN-PT-67 exige el calculo literal del DUR, que da lo mismo que CUARTIL.INC de Excel y difiere de CUARTIL.EXC; verlo evita discusiones con la DIAN.",
    "3": "El ajuste apunta a la mediana (7,15) y no a Q1 porque RN-PT-68 y el art. 260-3 fijan la mediana como valor de plena competencia cuando se esta fuera del rango."
   },
   "q": "Ver como el sistema calcula el rango intercuartil paso a paso con el metodo literal del DUR y deriva el ajuste a la mediana cuando la parte analizada queda fuera.",
-  "r": "RN-PT-67 (algoritmo literal del DUR 1.2.2.2.4.5, no el CUARTIL de Excel), RN-PT-68 (fuera del rango el valor es la mediana; art. 260-3) y RN-PT-70 (tabla de 5 filas).",
+  "r": "RN-PT-67 (algoritmo literal del DUR 1.2.2.2.4.5; coincide con CUARTIL.INC de Excel y no con CUARTIL.EXC), RN-PT-68 (fuera del rango el valor es la mediana; art. 260-3) y RN-PT-70 (tabla de 5 filas).",
   "s": "Ordena los 10 comparables aceptados, calcula las posiciones de Q1, mediana y Q3 con el procedimiento del DUR mostrando cada paso, compara el 3,00 % de la parte analizada y, al quedar bajo Q1, calcula el ajuste hasta la mediana para la casilla 86."
  },
  "E02": {
@@ -599,14 +599,14 @@ window.PORQUE = {
  },
  "F02": {
   "p": {
-   "1": "El programador muestra la programacion CbC de EMPRESA DEMO con 30 dias antes del vencimiento de diciembre, su valor inicial.",
+   "1": "El programador muestra la programaci\u00f3n del pa\u00eds por pa\u00eds de EMPRESA DEMO con 45 d\u00edas antes del 09/09/2026: como solo notifica, su fecha es la de la declaraci\u00f3n informativa, en la que viaja.",
    "2": "Se abre la programacion porque los dias antes y el estado (activa o pausada) se editan programacion por programacion.",
-   "3": "El sistema recalcula el 18/07/2026 porque resta 150 dias al vencimiento CbC del 15/12/2026 (RN-PT-21); la fecha no se escribe, se calcula.",
+   "3": "El sistema recalcula el 21/07/2026 porque resta 50 d\u00edas al vencimiento del 09/09/2026; la fecha no se escribe, se calcula.",
    "4": "Se reabre para usar la accion manual; la programacion sigue en espera porque la fecha nueva de disparo aun no llego.",
    "5": "Disparar ahora ejecuta el flujo sin esperar al worker: crea la tarea T-PT-0028 en el tablero y la programacion pasa a Disparada."
   },
   "q": "Ajustar la anticipacion de una programacion y, cuando haga falta, disparar el flujo de inmediato sin esperar al worker diario.",
-  "r": "RN-PT-21 (el informe pais por pais vence el decimo dia habil de diciembre) y RN-PT-24: los dias de anticipacion son parametro configurable por programacion; el disparo manual es regla de la maqueta.",
+  "r": "Res. 227 art. 1.6.4.5 (la notificaci\u00f3n del pa\u00eds por pa\u00eds va con la declaraci\u00f3n informativa) y RN-PT-24: los d\u00edas de anticipaci\u00f3n son par\u00e1metro configurable por programaci\u00f3n; el disparo manual es regla de la maqueta.",
   "s": "El sistema recalcula la fecha de disparo como vencimiento menos los dias indicados, la guarda y, con Disparar ahora, ejecuta el flujo FLW-PT-CBC creando la tarea en el tablero y marcando la programacion como Disparada."
  },
  "F03": {
@@ -680,7 +680,7 @@ window.PORQUE = {
    "10": "El paquete 1125 se regenera porque sale de la matriz: al cambiar una fila el anterior queda Desactualizado (RN-PT-81) y con un paquete viejo la emisi\u00f3n no se aprueba.",
    "11": "Se va a Analisis porque el cambio de metodo debe quedar justificado en el F-C3, el formulario interno donde una persona decide el metodo (RN-PT-60).",
    "12": "La justificacion es obligatoria porque RN-PT-61 exige explicar el metodo elegido con los cuatro criterios de comparabilidad del articulo 260-3 del ET.",
-   "13": "El sistema carga motivos tipo de la biblioteca porque RN-PT-61 tambien exige descartar cada metodo no elegido; la IA solo sugiere y la persona revisa.",
+   "13": "El sistema carga motivos tipo de la biblioteca porque RN-PT-61 tambien exige descartar cada metodo no elegido; la IA no decide: la persona revisa y elige.",
    "14": "El F-C3 se guarda y el an\u00e1lisis econ\u00f3mico queda completo porque ya hay metodo justificado, descartes y comparables con fuente, que es lo que mide ese chequeo.",
    "15": "Se va a Documento porque el cambio en la DI y en el F-C3 obliga a verificar de nuevo la coherencia del informe antes de la emision.",
    "16": "La verificacion cruzada pasa porque ya no hay diferencias AL-DI ni marcas pendientes (RN-PT-86 y 87); el documento vuelve al estado Candidato.",
@@ -724,14 +724,14 @@ window.PORQUE = {
    "1": "El encargo aparece vencido porque el reloj de la maqueta paso el 10/09 y el sistema calcula el vencimiento por el ultimo digito del NIT (RN-PT-20).",
    "12": "Queda EXTEMPOR\u00c1NEA porque la fecha del acuse (25/09) es posterior al vencimiento legal (10/09); la bit\u00e1cora lo deja escrito y la firma lo ve.",
    "14": "Se va a Sanciones porque la firma debe mostrar al socio la exposicion economica del retraso, aunque la sancion la liquide el contribuyente ante la DIAN.",
-   "15": "Con 15 dias de retraso, mas de 5 habiles, aplica B1b: 0,1 % de las operaciones por mes o fraccion, limitado por el tope mensual de 1.250 UVT del parametro.",
-   "16": "El sistema ofrece la reduccion del 50 % como escenario porque el regimen sancionatorio admite reducciones (articulo 640 del ET y literal B6) y nunca combina dos; el socio decide cual aplica.",
+   "15": "Con 15 d\u00edas de retraso, m\u00e1s de 5 h\u00e1biles, aplica B1b: 0,1 % por mes o fracci\u00f3n sobre las operaciones (los pr\u00e9stamos por su principal), limitado por el tope mensual de 1.250 UVT del par\u00e1metro.",
+   "16": "Solo se ofrece la reducci\u00f3n del art. 640 porque la del 260-11 (literal B num. 6) no cubre la extemporaneidad; depende de los antecedentes del contribuyente, no de aceptar ni de subsanar, y el m\u00ednimo de 10 UVT rige tambi\u00e9n para la sanci\u00f3n reducida.",
    "2": "C-EMI se aprueba igual porque el vencimiento no impide emitir: presentar tarde cuesta una sancion, pero no presentar cuesta mucho mas (260-11 B5).",
    "5": "El gerente publica aunque el plazo ya pas\u00f3 porque sin versi\u00f3n publicada el cliente no tiene qu\u00e9 presentar.",
    "7": "El cliente entra a su paso 3 porque presentar y cargar el acuse es tarea suya, tambi\u00e9n cuando va tarde."
   },
   "q": "Registrar una presentacion tardia y conocer cuanto costaria la sancion por extemporaneidad antes de que la DIAN la liquide.",
-  "r": "Articulo 260-11 del ET, literal B1: extemporaneidad de la declaracion informativa; hasta 5 dias habiles 0,02 % con tope 313 UVT, despues 0,1 % por mes o fraccion con topes; reducciones del regimen.",
+  "r": "Articulo 260-11 del ET, literal B1: extemporaneidad de la declaracion informativa; hasta 5 dias habiles 0,02 % con tope 313 UVT, despues 0,1 % por mes o fraccion con topes; reducci\u00f3n solo por el art. 640, seg\u00fan antecedentes; m\u00ednimo de 10 UVT (art. 639) tambi\u00e9n para la reducida.",
   "s": "El sistema toma la fecha de presentaci\u00f3n del acuse que carga el cliente, la compara con el vencimiento, marca EXTEMPOR\u00c1NEA en la bit\u00e1cora y, en Sanciones, calcula la exposici\u00f3n B1 con base, tarifa, tope y norma usando los par\u00e1metros del a\u00f1o, con la opci\u00f3n de simular una reducci\u00f3n."
  },
  "G05": {
@@ -748,7 +748,7 @@ window.PORQUE = {
    "2": "Se bloquea porque RN-PT-85 impide redactar un nodo sin su insumo: el resumen ejecutivo depende del F-C3, que trae metodo, rango y conclusion.",
    "3": "Se va a Analisis porque el insumo que falta, el F-C3, se diligencia alli: es el formulario interno del analisis economico que el cliente no ve.",
    "4": "La justificacion del metodo es obligatoria porque RN-PT-61 exige los cuatro criterios del articulo 260-3; sin ella el F-C3 no se guarda.",
-   "5": "El sistema propone motivos tipo de la biblioteca porque hay que descartar cada metodo no elegido (RN-PT-61); la IA sugiere y la persona decide (RN-PT-60).",
+   "5": "El sistema propone motivos tipo de la biblioteca porque hay que descartar cada metodo no elegido (RN-PT-61); la IA no decide: decide la persona (RN-PT-60).",
    "6": "El F-C3 se guarda y el an\u00e1lisis econ\u00f3mico queda completo porque ya hay metodo justificado, descartes y comparables con fuente; el resumen ejecutivo ya tiene su insumo.",
    "7": "Se vuelve a Documento porque la redaccion continua en el arbol de secciones, ahora con el F-C3 disponible como insumo para el resumen ejecutivo.",
    "8": "Se elige el 2.2 (negocio) porque su insumo, el F1 aceptado, ya esta listo; cada seccion se redacta cuando sus insumos estan completos.",
@@ -948,15 +948,15 @@ window.PORQUE = {
  "H08": {
   "p": {
    "1": "Cargar acuses est\u00e1 en el paso 3 porque, en el lenguaje del cliente, el paso 3 es \"presentar\": la presentaci\u00f3n ante la DIAN la hace el cliente, no la firma.",
-   "12": "El informe local tiene su propio acuse (formato 1729) porque es una obligaci\u00f3n distinta aunque venza el mismo d\u00eda que la DI.",
-   "17": "El informe maestro tambi\u00e9n es independiente (formato 5231), con su propio acuse.",
-   "22": "Con el \u00faltimo acuse el encargo pasa a Presentado porque ya no queda obligaci\u00f3n del alcance sin soporte de presentaci\u00f3n.",
+   "13": "El informe local tiene su propio acuse (formato 1729) porque es una obligaci\u00f3n distinta aunque venza el mismo d\u00eda que la DI.",
+   "18": "Con el \u00faltimo acuse el encargo pasa a Presentado porque ya no queda obligaci\u00f3n del alcance sin soporte de presentaci\u00f3n.",
    "4": "Sin el archivo no se registra porque el acuse es la prueba de la presentaci\u00f3n; el n\u00famero solo no demuestra nada.",
-   "7": "La DI queda Presentada con qui\u00e9n carg\u00f3 el acuse, cu\u00e1ndo present\u00f3 y sobre qu\u00e9 versi\u00f3n: es la evidencia que la firma guarda."
+   "7": "La DI queda Presentada con qui\u00e9n carg\u00f3 el acuse, cu\u00e1ndo present\u00f3 y sobre qu\u00e9 versi\u00f3n: es la evidencia que la firma guarda.",
+   "8": "El pa\u00eds por pa\u00eds queda Notificado sin cargar nada m\u00e1s porque la notificaci\u00f3n viaja en las casillas 37 a 44 del Formulario 120: su soporte es el mismo acuse de la declaraci\u00f3n."
   },
   "q": "Que la cliente registre, con su soporte, los acuses que la DIAN le dio por cada obligaci\u00f3n para que el encargo quede formalmente Presentado y la firma lo sepa.",
-  "r": "La presentaci\u00f3n la hace el contribuyente; el estado Presentada solo nace con un acuse que tenga archivo, n\u00famero y fecha, sobre una versi\u00f3n publicada; el encargo pasa a Presentado cuando todas las obligaciones del alcance tienen acuse.",
-  "s": "El sistema muestra una fila por obligaci\u00f3n (DI, IL, IM, CbC), pide el archivo del acuse, su n\u00famero y la fecha de presentaci\u00f3n, lee del archivo NIT, a\u00f1o y formulario, lo guarda en el expediente ligado a la versi\u00f3n publicada y, al completar la \u00faltima obligaci\u00f3n, cambia el encargo a Presentado."
+  "r": "La presentaci\u00f3n la hace el contribuyente; el estado Presentada solo nace con un acuse que tenga archivo, n\u00famero y fecha, sobre una versi\u00f3n publicada. Res. 227 art. 1.6.4.5 par. 1: quien declara notifica el pa\u00eds por pa\u00eds en las casillas 37 a 44 del Formulario 120.",
+  "s": "El sistema muestra una fila por obligaci\u00f3n, pide el archivo del acuse, su n\u00famero y la fecha de presentaci\u00f3n, lee del archivo NIT, a\u00f1o y formulario y lo guarda en el expediente ligado a la versi\u00f3n publicada. La notificaci\u00f3n del pa\u00eds por pa\u00eds queda cubierta con el acuse de la declaraci\u00f3n informativa, porque va dentro de ella; al completar DI, IL e IM el encargo pasa a Presentado."
  },
  "H09": {
   "p": {
@@ -977,7 +977,7 @@ window.PORQUE = {
   },
   "q": "Que el gerente estime cu\u00e1nto costar\u00eda presentar la declaraci\u00f3n informativa 12 d\u00edas h\u00e1biles tarde, con la tarifa y la fuente que aplican.",
   "r": "Art. 260-11 ET, sanci\u00f3n B1 de la nota 07: extemporaneidad de la DI; hasta 5 d\u00edas h\u00e1biles 0,02 % (tope 313 UVT), despu\u00e9s 0,1 % por mes o fracci\u00f3n con tope; RN-PT-22.",
-  "s": "La calculadora de sanciones toma el vencimiento del encargo, cuenta el retardo en d\u00edas h\u00e1biles o calendario seg\u00fan se elija, ubica la fecha de presentaci\u00f3n, aplica la tarifa B1 que corresponde a ese retardo sobre las operaciones sujetas y muestra tope, resultado y norma."
+  "s": "La calculadora de sanciones toma el vencimiento del encargo, cuenta el retardo en d\u00edas h\u00e1biles o calendario seg\u00fan se elija, ubica la fecha de presentaci\u00f3n, aplica la tarifa B1 que corresponde a ese retardo sobre las operaciones con vinculados (los pr\u00e9stamos por su principal) y muestra tope, resultado y norma."
  },
  "H11": {
   "p": {
@@ -987,7 +987,7 @@ window.PORQUE = {
    "4": "\"Verlo en el calendario\" salta al mes del pr\u00f3ximo vencimiento porque el enlace lleva la fecha del encargo; evita buscar mes por mes.",
    "5": "La vista Semana ubica el vencimiento entre d\u00edas h\u00e1biles porque los plazos se cuentan sin fines de semana ni festivos (RN-PT-22).",
    "6": "La vista D\u00eda muestra los d\u00edas h\u00e1biles que faltan porque esa es la cuenta que importa para la sanci\u00f3n por extemporaneidad, no los d\u00edas calendario.",
-   "7": "La vista Lista da una fila por obligaci\u00f3n (DI, IL, IM, CbC) porque cada una tiene su fecha y su estado propios; el pa\u00eds por pa\u00eds vence en diciembre, no en septiembre.",
+   "7": "La vista Lista da una fila por obligaci\u00f3n (DI, IL, IM, CbC) porque cada una tiene su fecha y su estado propios; la notificaci\u00f3n del pa\u00eds por pa\u00eds va dentro de la declaraci\u00f3n informativa y tiene su misma fecha.",
    "8": "Volver a Mis encargos cierra el recorrido porque el men\u00fa del cliente siempre regresa a su inicio; no hay m\u00e1s pantallas que esas tres."
   },
   "q": "Que Mario encuentre desde su men\u00fa qu\u00e9 le entregar\u00e1 la firma por cada encargo y cu\u00e1ndo vence cada obligaci\u00f3n ante la DIAN, sin ver nada de otros clientes.",
@@ -1010,13 +1010,13 @@ window.PORQUE = {
    "1": "El portal muestra la MAT y el F4 como suyos y el resto de Mario porque la asignaci\u00f3n por secciones define qui\u00e9n edita y qui\u00e9n env\u00eda cada formulario.",
    "2": "El F4 abre editable para Paula porque est\u00e1 asignado a ella; a Mario le aparecer\u00eda bloqueado.",
    "3": "Se pide el patrimonio l\u00edquido del a\u00f1o anterior porque el art. 118-1 compara la deuda con el patrimonio del a\u00f1o anterior, no con el del a\u00f1o corriente.",
-   "4": "La relaci\u00f3n se calcula sola (0,6 a 1) porque es un campo calculado; al no pasar de 2 no hay alerta ni se exige la certificaci\u00f3n del revisor fiscal.",
+   "4": "La relaci\u00f3n se calcula sola (0,6 a 1) porque es un campo calculado; al no pasar de 2 no hay alerta ni se exige la certificaci\u00f3n de la entidad acreedora.",
    "5": "Enviar abre la declaraci\u00f3n de veracidad porque quien env\u00eda responde por el contenido, sea administrador o colaborador.",
    "6": "El F4 queda Enviado a nombre de Paula y la firma recibe el aviso porque la declaraci\u00f3n registra a quien la marc\u00f3; Mario no tuvo que intervenir."
   },
   "q": "Que Paula, como colaboradora, complete el bloque de subcapitalizaci\u00f3n del F4 y lo env\u00ede bajo su propia declaraci\u00f3n de veracidad, sin depender del administrador.",
   "r": "Rol C-COL del requerimiento (diligencia y env\u00eda sus secciones); bloque 7 del F4 con el art. 118-1 ET: relaci\u00f3n deuda / patrimonio calculada, alerta si pasa de 2 (RN-PT-73); declaraci\u00f3n de veracidad (Ley 527).",
-  "s": "El sistema deja editar solo los formularios asignados a Paula, calcula la relaci\u00f3n al escribir patrimonio y deuda, avisar\u00eda si pasara de 2 y exigir\u00eda la certificaci\u00f3n del revisor fiscal; al enviar registra la declaraci\u00f3n a nombre de Paula."
+  "s": "El sistema deja editar solo los formularios asignados a Paula, calcula la relaci\u00f3n al escribir patrimonio y deuda, avisar\u00eda si pasara de 2 y exigir\u00eda la certificaci\u00f3n de la entidad acreedora; al enviar registra la declaraci\u00f3n a nombre de Paula."
  },
  "H14": {
   "p": {
@@ -1126,14 +1126,14 @@ window.PORQUE = {
  "N01": {
   "p": {
    "1": "El bloque 7 calcula 2,5 a 1 y alerta porque 7.500 millones de deuda sobre 3.000 de patrimonio supera el l\u00edmite del art. 118-1; RN-PT-73 pide revisar la deducibilidad.",
-   "2": "El env\u00edo se bloquea porque la certificaci\u00f3n del revisor fiscal del bloque 10 es obligatoria cuando hay deuda con vinculados: es la prueba que el art. 118-1 exige para los intereses.",
+   "2": "El env\u00edo se bloquea porque la certificaci\u00f3n de la entidad acreedora del bloque 10 es obligatoria cuando hay deuda con vinculados: es la prueba que el art. 118-1 exige para los intereses.",
    "3": "El archivo entra con RI, hash SHA-256 y antimalware OK porque RN-PT-42 y 43 versionan y verifican todo soporte antes de aceptarlo.",
    "4": "El bot\u00f3n de enviar ya abre la confirmaci\u00f3n porque el \u00fanico campo con error era la certificaci\u00f3n y qued\u00f3 cargada.",
    "5": "Se exige la declaraci\u00f3n de veracidad porque el cliente responde por las cifras de deuda y patrimonio; el F4 pasa a Enviado y la firma recibe aviso sin cifras (RN-PT-96)."
   },
   "q": "Diligenciar el F4 de financiamiento cuando la deuda con vinculados supera dos veces el patrimonio l\u00edquido y entender por qu\u00e9 se exige la certificaci\u00f3n.",
   "r": "Art. 118-1 del ET (subcapitalizaci\u00f3n, relaci\u00f3n deuda-patrimonio 2 a 1) y RN-PT-73 de la nota 13 (financiamiento con alerta); la certificaci\u00f3n es requisito del formulario F4 de la firma.",
-  "s": "El sistema divide la deuda promedio con vinculados entre el patrimonio l\u00edquido y, si el cociente supera 2, muestra la alerta de subcapitalizaci\u00f3n. Como el exceso puede volver no deducibles los intereses, el bloque 10 exige la certificaci\u00f3n del revisor fiscal antes de enviar."
+  "s": "El sistema divide la deuda promedio con vinculados entre el patrimonio l\u00edquido y, si el cociente supera 2, muestra la alerta de subcapitalizaci\u00f3n. Como el exceso puede volver no deducibles los intereses, el bloque 10 exige la certificaci\u00f3n de la entidad acreedora antes de enviar."
  },
  "N02": {
   "p": {
@@ -1158,6 +1158,101 @@ window.PORQUE = {
   "q": "Declarar una tasa variable en el F4 y comprobar que el sistema pide el \u00edndice de referencia antes de dejar enviar.",
   "r": "Regla de la maqueta para el F4 (cat\u00e1logo de formularios): la pregunta del bloque 4 abre el campo \u00edndice como obligatorio; el \u00edndice es dato de comparabilidad del financiamiento (art. 260-4 num. 1 lit. a).",
   "s": "Al responder S\u00ed en tasas especiales, el sistema muestra el campo de \u00edndice de referencia y lo marca obligatorio. Sin \u00edndice el env\u00edo se bloquea, porque una tasa variable sin referencia no se puede comparar ni reportar en el 1125; con SOFR el formulario pasa."
+ },
+ "NR01": {
+  "p": {
+   "1": "El resumen dice \"va en el F120\" junto a la fecha porque la notificaci\u00f3n no es un tr\u00e1mite aparte: son ocho casillas de la declaraci\u00f3n informativa.",
+   "2": "La pesta\u00f1a explica que vence el 09/09/2026 y sin acuse aparte: planear con diciembre dejar\u00eda la notificaci\u00f3n tres meses tarde."
+  },
+  "q": "Saber cu\u00e1ndo vence de verdad la notificaci\u00f3n del pa\u00eds por pa\u00eds de una entidad que no presenta el informe.",
+  "r": "Res. 227 art. 1.6.4.5 par. 1 y 2: quien est\u00e1 obligado a la declaraci\u00f3n informativa notifica en sus casillas 37 a 44; quien no declara, por correo en las mismas fechas de septiembre. El d\u00e9cimo d\u00eda h\u00e1bil de diciembre (Decreto 2229 de 2023, art. 1.6.1.13.2.29 num. 2) es solo para quien presenta el informe.",
+  "s": "El sistema mira si la entidad presenta o solo notifica. Si notifica, le pone al pa\u00eds por pa\u00eds la misma fecha de la declaraci\u00f3n informativa y programa su flujo 45 d\u00edas antes, para que est\u00e9 listo cuando se diligencie el Formulario 120."
+ },
+ "NR02": {
+  "p": {
+   "2": "Con el rol de sustituta sigue notificando porque el rol solo no basta: falta superar el umbral de ingresos consolidados.",
+   "3": "Al superar el umbral presenta el informe y la fecha se va a diciembre: es otra obligaci\u00f3n, con plazo propio.",
+   "4": "El resumen ya muestra el 15/12/2026 y la bit\u00e1cora guarda el cambio: quien planea ve la fecha correcta sin tener que recordarla."
+  },
+  "q": "Ver qu\u00e9 pasa con la fecha del pa\u00eds por pa\u00eds cuando la entidad deja de notificar y pasa a presentar el informe.",
+  "r": "DUR 1.2.2.2.3.3 (qui\u00e9n presenta, con el umbral de 81.000.000 UVT del a\u00f1o anterior) y Decreto 2229 de 2023, art. 1.6.1.13.2.29 num. 2: el informe vence el d\u00e9cimo d\u00eda h\u00e1bil de diciembre.",
+  "s": "El sistema recalcula el modo con el rol y los ingresos consolidados; al pasar a Presenta cambia el vencimiento al 15/12/2026, mueve la programaci\u00f3n (ahora 30 d\u00edas antes) y lo deja en la bit\u00e1cora con la fecha anterior y la nueva."
+ },
+ "NR03": {
+  "p": {
+   "1": "Notifica por correo porque sin Formulario 120 no hay casillas 37 a 44 donde hacerlo.",
+   "2": "La fecha es el 15/09/2026, la de su d\u00edgito del NIT: tampoco aqu\u00ed aplica diciembre."
+  },
+  "q": "Saber c\u00f3mo notifica el pa\u00eds por pa\u00eds una entidad de grupo que no presenta declaraci\u00f3n informativa.",
+  "r": "Res. 227 art. 1.6.4.5 par. 2: los no obligados a la declaraci\u00f3n informativa notifican por correo a la DIAN en las mismas fechas del informe local, por d\u00edgito del NIT.",
+  "s": "El sistema detecta que el encargo no tiene declaraci\u00f3n informativa, fija la notificaci\u00f3n por correo en la fecha de septiembre de ese NIT y, como soporte, pide la constancia del correo enviado en lugar de un acuse con n\u00famero de formulario."
+ },
+ "NR04": {
+  "p": {
+   "1": "La base muestra $ 7.350 millones y aclara que el pr\u00e9stamo cuenta por su principal: con los $ 95 millones de intereses la base ser\u00eda $ 5.645 millones.",
+   "2": "Con 12 d\u00edas aplica el 0,1 % por mes o fracci\u00f3n sobre esa base: la socia decide con la cifra que la norma define."
+  },
+  "q": "Calcular la exposici\u00f3n por presentar tarde sin subestimarla cuando hay pr\u00e9stamos con vinculados.",
+  "r": "ET 260-11 par\u00e1grafo 2: en los pr\u00e9stamos la base de la sanci\u00f3n es el monto del principal y no el de los intereses; literal B num. 1 para la extemporaneidad de la declaraci\u00f3n.",
+  "s": "El sistema suma las operaciones con vinculados tomando, en los tipos 13 y 42, el principal en lugar de los intereses, lo dice en el r\u00f3tulo de la base y aplica sobre esa cifra la tarifa de la conducta."
+ },
+ "NR05": {
+  "p": {
+   "2": "Con 3 d\u00edas la tarifa es 0,02 % de $ 210 millones: $ 42.000, muy por debajo de 10 UVT.",
+   "3": "Reducida dar\u00eda $ 21.000, pero el m\u00ednimo rige tambi\u00e9n para las sanciones reducidas: queda en 10 UVT. Aplicar la reducci\u00f3n despu\u00e9s del m\u00ednimo habr\u00eda dado 5 UVT, que la norma no permite."
+  },
+  "q": "Comprobar que una sanci\u00f3n peque\u00f1a, aun reducida, no queda por debajo del m\u00ednimo legal.",
+  "r": "ET 639: el valor m\u00ednimo de cualquier sanci\u00f3n, incluidas las reducidas, es 10 UVT. ET 640: reducci\u00f3n seg\u00fan antecedentes.",
+  "s": "El sistema calcula la tarifa, aplica la reducci\u00f3n elegida y solo al final compara con el m\u00ednimo de 10 UVT; si el resultado queda por debajo, lo sube al m\u00ednimo y lo explica."
+ },
+ "NR06": {
+  "p": {
+   "1": "En la extemporaneidad la lista solo trae las dos del art. 640: el 260-11 no reduce el presentar tarde.",
+   "3": "La base es lo que la persona escribe como omitido: un porcentaje supuesto de las operaciones no es un dato.",
+   "4": "Lo omitido con jurisdicci\u00f3n no cooperante lleva su propia tarifa (2,6 %); no se aplica a toda la base por el hecho de tener un vinculado en esa lista.",
+   "5": "En la omisi\u00f3n s\u00ed aparece la reducci\u00f3n del 260-11 por corregir antes del pliego, y la exposici\u00f3n baja a la mitad."
+  },
+  "q": "Saber qu\u00e9 reducci\u00f3n cabe en cada conducta y sobre qu\u00e9 base se calcula la omisi\u00f3n de operaciones.",
+  "r": "ET 260-11 literal B num. 3 y 4 (omisi\u00f3n: 1,3 % y, con jurisdicci\u00f3n no cooperante, 2,6 %, cada una con su tope) y num. 6 (reducci\u00f3n al 50 % por corregir antes del pliego, solo para los numerales 2, 3 y 4). ET 640 para las dem\u00e1s.",
+  "s": "El sistema ofrece en cada conducta solo las reducciones que la norma cubre y nunca dos a la vez. En la omisi\u00f3n pide el valor omitido, separa la parte con jurisdicci\u00f3n no cooperante y aplica a cada parte su tarifa y su tope."
+ },
+ "NR07": {
+  "p": {
+   "1": "Dice Incompleta y no \"solo se declara\" porque cero no es un dato: es un dato que falta, y concluir con \u00e9l ser\u00eda afirmar algo que nadie ha verificado.",
+   "3": "Con $ 4.400 millones de principal (88.355 UVT) el tipo 42 supera el tope de 45.000 UVT.",
+   "4": "El tipo 42 ahora se documenta y el cambio de alcance queda escrito con aviso al gerente: el plan de trabajo y lo que se le pide al cliente cambian."
+  },
+  "q": "Que un pr\u00e9stamo al que le falta el principal no se confunda con un pr\u00e9stamo peque\u00f1o que no hay que documentar.",
+  "r": "RN-PT-12 de la nota 13 (DUR 1.2.2.1.2): en los pr\u00e9stamos el tope se mide con el principal. Sin ese dato la regla no se puede evaluar.",
+  "s": "El sistema marca la sujeci\u00f3n como incompleta mientras un pr\u00e9stamo no tenga principal. Al escribirlo recalcula; si el tipo pasa a documentarse lo deja en la bit\u00e1cora y avisa al gerente, porque cambia el alcance del informe local."
+ },
+ "NR08": {
+  "p": {
+   "1": "El resumen dice \"Sujeci\u00f3n preliminar\" porque las cifras las digit\u00f3 la firma al crear el encargo, sin soporte del cliente.",
+   "4": "Al aceptar el F1 mandan los $ 2.900 millones del cliente, no los $ 2.600 millones estimados, y la diferencia queda en la bit\u00e1cora.",
+   "5": "Sigue preliminar porque falta la matriz de operaciones: con una sola de las dos fuentes no se puede dar por firme."
+  },
+  "q": "Distinguir la sujeci\u00f3n que la firma estima al crear el encargo de la que queda en firme con los datos del cliente.",
+  "r": "RN-PT-10 y RN-PT-16 de la nota 13: la sujeci\u00f3n se calcula con patrimonio, ingresos y operaciones, y cada conclusi\u00f3n muestra su cifra. Esas cifras son del contribuyente: llegan con el F1 (estados financieros) y la matriz.",
+  "s": "El sistema rotula la sujeci\u00f3n como preliminar mientras el F1 y la matriz no est\u00e9n aceptados. Al aceptar el F1 toma el patrimonio y los ingresos del cliente, deja escrita la diferencia con el estimado de la firma y recalcula."
+ },
+ "NR09": {
+  "p": {
+   "2": "El resumen muestra una diferencia: el principal del pr\u00e9stamo es $ 4.400 millones en el archivo y $ 1.800 millones en el encargo. El cliente la ve antes de confirmar.",
+   "3": "Manda el archivo: el principal pasa a $ 4.400 millones, el tipo 42 pasa a documentarse y el gerente recibe el aviso del cambio de alcance."
+  },
+  "q": "Que lo que el cliente diligenci\u00f3 en su Excel sea lo que queda en la matriz, y que se vea en qu\u00e9 difiere de lo que ten\u00eda la firma.",
+  "r": "Requerimiento de formularios: la plantilla xlsx se relee y se confirma con un resumen de lo le\u00eddo. RN-PT-12: el principal del pr\u00e9stamo decide si el tipo se documenta.",
+  "s": "El sistema lee las filas del archivo, las compara con las del encargo y muestra las diferencias antes de guardar. Al confirmar, las filas del archivo pasan a ser la matriz, se recalcula la sujeci\u00f3n y, si cambia el alcance del informe local, avisa al gerente."
+ },
+ "NR10": {
+  "p": {
+   "2": "En el encargo de 2024 Hong Kong queda marcado como jurisdicci\u00f3n no cooperante porque ese a\u00f1o todav\u00eda estaba en la lista.",
+   "4": "En el de 2025 no se marca: el Decreto 1496 de 2024 lo retir\u00f3 desde el 1 de enero de 2025."
+  },
+  "q": "Aplicar a cada a\u00f1o gravable la lista de jurisdicciones no cooperantes que reg\u00eda ese a\u00f1o.",
+  "r": "Decretos 1966 y 2095 de 2014 (lista vigente hasta 2024, 37 jurisdicciones) y Decreto 1496 de 2024 (25 jurisdicciones desde 2025). RN-PT-18: la lista es par\u00e1metro del a\u00f1o.",
+  "s": "El sistema guarda una lista por a\u00f1o gravable y, al registrar el pa\u00eds de un vinculado, lo busca en la del a\u00f1o del encargo."
  },
  "NV-A01": {
   "p": {
@@ -1780,7 +1875,7 @@ window.PORQUE = {
  },
  "NV-G02": {
   "p": {
-   "1": "La simulaci\u00f3n se configura como empresa que gestiona sus propias entidades porque DEMO ZONA FRANCA lleva su estudio y el flujo de la DI corre sobre su propio encargo.",
+   "1": "La simulaci\u00f3n se configura como empresa que gestiona sus propias entidades porque DEMO ENSAMBLES lleva su estudio y el flujo de la DI corre sobre su propio encargo.",
    "2": "El programador abre con las programaciones por obligaci\u00f3n porque desde all\u00ed se dispara manualmente un flujo y se ve su llave.",
    "3": "La programaci\u00f3n de la DI abre mostrando su estado y su pr\u00f3ximo disparo porque la prueba necesita una programaci\u00f3n concreta que disparar dos veces.",
    "4": "El primer disparo crea la tarea T-PT-0028 en el tablero porque la programaci\u00f3n estaba pendiente y la llave no exist\u00eda todav\u00eda.",
@@ -2078,14 +2173,14 @@ window.PORQUE = {
    "4": "El monto se acepta aunque sea grande porque igual debe ir a la declaraci\u00f3n informativa; lo que cambia es su tratamiento en el informe local.",
    "5": "El Resumen lo muestra aparte porque RN-PT-13 manda declararlo sin documentarlo: no suma al tope de 45.000 UVT y por eso las obligaciones no cambian."
   },
-  "q": "Entender por qu\u00e9 un aporte de capital (tipo 61) entra a la declaraci\u00f3n informativa pero no suma para el tope del informe local.",
+  "q": "Entender por qu\u00e9 un pr\u00e9stamo no reflejado en resultados (tipo 61) entra a la declaraci\u00f3n informativa pero no suma para el tope del informe local.",
   "r": "RN-PT-13 de la nota 13, con el DUR 1.2.2.3.2 num. 4: los tipos 61 a 63 se declaran en el 1125 pero no se documentan.",
   "s": "El sistema acepta la fila del tipo 61 en la matriz, pero al recalcular la sujeci\u00f3n la aparta en una fila propia con la leyenda de que se declara y no se documenta, y la excluye de la suma que se compara con 45.000 UVT."
  },
  "S04": {
   "p": {
    "1": "Se abre EMPRESA DEMO porque es un encargo con las cuatro obligaciones activas, lo que permite ver la trazabilidad completa en una sola pantalla.",
-   "2": "La tarjeta DI cita RN-PT-10 con patrimonio e ingresos en UVT porque la sujeci\u00f3n nace de superar 100.000 o 61.000 UVT (art. 260-2 y 260-9).",
+   "2": "La tarjeta DI cita RN-PT-10 con patrimonio e ingresos en UVT porque la sujeci\u00f3n nace de superar 100.000 o 61.000 UVT (art. 260-9).",
    "3": "La tarjeta IL cita RN-PT-11 y 12 porque el informe local se activa por tipo de operaci\u00f3n que supere 45.000 UVT, midiendo los pr\u00e9stamos por el principal.",
    "4": "IM cita RN-PT-14 y CbC RN-PT-15 porque el maestro depende de tener IL y ser grupo multinacional, y la notificaci\u00f3n CbC aplica a todo integrante de grupo."
   },
@@ -2240,7 +2335,7 @@ window.PORQUE = {
    "6": "El an\u00e1lisis econ\u00f3mico queda completo porque el F-C3 qued\u00f3 completo y decidido por una persona; la bit\u00e1cora cita RN-PT-60 con el nombre de quien guard\u00f3."
   },
   "q": "Pedir una sugerencia de m\u00e9todo a la IA y comprobar que la decisi\u00f3n sobre m\u00e9todo, parte analizada e indicador sigue siendo de la persona en el F-C3.",
-  "r": "RN-PT-60 de la nota 13 (ERS 6.9.1): m\u00e9todo, parte analizada y PLI los decide una persona en el F-C3; la IA solo sugiere. La justificaci\u00f3n sigue RN-PT-61.",
+  "r": "RN-PT-60 de la nota 13 (ERS 6.9.1): m\u00e9todo, parte analizada y PLI los decide una persona en el F-C3; la IA no decide. La justificaci\u00f3n sigue RN-PT-61.",
   "s": "El sistema muestra la sugerencia de la IA en un panel aparte y la registra como consulta, sin tocar los selectores. Al guardar el F-C3 exige la justificaci\u00f3n con cuatro criterios y el descarte de otros m\u00e9todos, anota qui\u00e9n decidi\u00f3 y deja completo el chequeo del an\u00e1lisis econ\u00f3mico."
  },
  "S17": {
@@ -2404,7 +2499,7 @@ window.PORQUE = {
    "4": "Se bloquea porque la segregaci\u00f3n de funciones (pr\u00e1ctica de la firma) separa a quien prepara las cifras de quien las aprueba; as\u00ed un error no pasa sin una segunda mirada.",
    "6": "El asistente se detiene porque RN-PT-01 proh\u00edbe activar encargos de un a\u00f1o sin par\u00e1metros aprobados: sin UVT aprobada la sujeci\u00f3n no es confiable.",
    "8": "Queda Aprobado con qui\u00e9n y cu\u00e1ndo porque la aprobaci\u00f3n del socio es un acto auditable; desde ah\u00ed los encargos del a\u00f1o pueden crearse.",
-   "9": "El calendario calcula porque RN-PT-20 fija el vencimiento en el n-\u00e9simo d\u00eda h\u00e1bil de septiembre seg\u00fan el \u00faltimo d\u00edgito del NIT, y RN-PT-21 el CbC al d\u00e9cimo d\u00eda h\u00e1bil de diciembre."
+   "9": "El calendario calcula porque RN-PT-20 fija el vencimiento en el n-\u00e9simo d\u00eda h\u00e1bil de septiembre seg\u00fan el \u00faltimo d\u00edgito del NIT, y RN-PT-21 el pa\u00eds por pa\u00eds de quien lo presenta al d\u00e9cimo d\u00eda h\u00e1bil de diciembre."
   },
   "q": "Dejar aprobados los par\u00e1metros del a\u00f1o gravable 2026, con fuente legal en cada cifra, para que la firma pueda crear encargos y calcular vencimientos.",
   "r": "RN-PT-01 (no se activa encargo sin par\u00e1metros aprobados), RN-PT-02 (fuente y fecha por par\u00e1metro) y segregaci\u00f3n de funciones: quien prepara no aprueba; vencimientos seg\u00fan D. 2229/2023 (RN-PT-20 y 21).",
@@ -2432,7 +2527,7 @@ window.PORQUE = {
   "p": {
    "10": "El encargo pasa a Presentado porque todas las obligaciones tienen acuse; ECOREX no presenta, registra la prueba de que el cliente present\u00f3.",
    "12": "El worker dispara solo los flujos con fecha cumplida porque cada uno tiene d\u00edas de anticipaci\u00f3n frente al vencimiento (RN-PT-24); el correo va sin cifras (RN-PT-96).",
-   "13": "La calculadora muestra base, tarifa, tope y norma porque el art. 260-11 fija la extemporaneidad por mes con topes en UVT y la reducci\u00f3n del 50 % si se subsana antes.",
+   "13": "La calculadora muestra base, tarifa, tope y norma porque el art. 260-11 fija la extemporaneidad por mes con topes en UVT y la reducci\u00f3n no depende de subsanar: en la extemporaneidad solo cabe la del art. 640, seg\u00fan los antecedentes.",
    "14": "La cartera muestra rojos y amarillos porque el sem\u00e1foro del encargo combina holgura, pendientes vencidos y hallazgos A (nota 13, secci\u00f3n 9).",
    "15": "Tres encargos pasan a rojo porque la holgura (d\u00edas al vencimiento menos d\u00edas estimados de elaboraci\u00f3n) se volvi\u00f3 negativa al avanzar 40 d\u00edas.",
    "16": "El indicador filtra solo los rojos porque el sem\u00e1foro se calcula por encargo con las mismas reglas; hoy solo el hallazgo A de SERVICIOS PRUEBA lo activa.",
@@ -2468,14 +2563,14 @@ window.PORQUE = {
    "2": "Un riesgo marcado S\u00ed sin probabilidad o impacto no deja enviar porque la regla del F2 exige calificaci\u00f3n completa; sin ella el resumen y el nodo 2.5 quedar\u00edan a medias.",
    "3": "El aviso no bloquea porque RN-PT-46 es alerta: el cliente puede explicar redondeos, pero la firma ver\u00e1 que los segmentos no suman 100 %.",
    "4": "La alerta aparece porque el art. 118-1 del ET limita la deducci\u00f3n de intereses cuando la deuda con vinculados supera 2 veces el patrimonio l\u00edquido (RN-PT-73).",
-   "5": "El env\u00edo se bloquea porque sobre 2 a 1 el F4 exige la certificaci\u00f3n del revisor fiscal del bloque 10, que es la prueba legal del art. 118-1.",
+   "5": "El env\u00edo se bloquea porque sobre 2 a 1 el F4 exige la certificaci\u00f3n de la entidad acreedora del bloque 10, que es la prueba legal del art. 118-1.",
    "6": "La alerta queda en la bit\u00e1cora porque el documentador debe considerarla al redactar el 3.1 y el anexo A, destinos del F4.",
    "7": "El F5 figura No aplica desde la creaci\u00f3n porque el cat\u00e1logo lo fija cuando no hay operaciones de servicios ni intangibles; por RN-PT-40 no cuenta para C-ARR.",
    "8": "Reactivar lo devuelve a Pendiente y C-ARR lo exigir\u00eda porque el No aplica es lo \u00fanico que saca un formulario de la compuerta."
   },
   "q": "Recorrer el cat\u00e1logo oficial de formularios del cliente y ver c\u00f3mo cada uno calcula, alerta o bloquea seg\u00fan el requerimiento.",
   "r": "Cat\u00e1logo FRM del requerimiento (RF-FRM-01 a 15), RN-PT-46 (suma 100 %), RN-PT-73 y art. 118-1 ET (subcapitalizaci\u00f3n), RN-PT-15 (umbral CbC), RN-PT-40 (No aplica fuera de C-ARR) y RN-PT-48 (V2).",
-  "s": "El sistema calcula inherente y residual, avisa sumas distintas de 100 %, exige certificaci\u00f3n del revisor fiscal sobre 2 a 1, fija No aplica al crear el encargo, compara ingresos consolidados con 81.000.000 UVT y expone c\u00f3digo estable y destino de cada campo."
+  "s": "El sistema calcula inherente y residual, avisa sumas distintas de 100 %, exige certificaci\u00f3n de la entidad acreedora sobre 2 a 1, fija No aplica al crear el encargo, compara ingresos consolidados con 81.000.000 UVT y expone c\u00f3digo estable y destino de cada campo."
  },
  "h14": {
   "p": {
@@ -2692,7 +2787,7 @@ window.PORQUE = {
    "109": "El cierre queda con qui\u00e9n, cu\u00e1ndo y evidencia porque el hallazgo es parte de la bit\u00e1cora de calidad; el sem\u00e1foro se recalcula seg\u00fan RN-PT-92.",
    "11": "Cada obligaci\u00f3n trae su regla y su cifra porque RN-PT-16 exige trazabilidad: la DI por tama\u00f1o y vinculados (RN-PT-10), el IL por tipo sobre 45.000 UVT (RN-PT-11), el IM por grupo (RN-PT-14).",
    "110": "C-EMI pasa porque se cumplen sus condiciones: sin hallazgos A abiertos (RN-PT-92), sin residuos (RN-PT-88), documento en Candidato (RN-PT-86) y un socio distinto del documentador (RN-PT-93).",
-   "111": "La calculadora muestra la sanci\u00f3n con su fuente porque las tarifas y topes del art. 260-11 son par\u00e1metros del a\u00f1o, y la reducci\u00f3n del 50 % aplica si se subsana antes de la sanci\u00f3n.",
+   "111": "La calculadora muestra la sanci\u00f3n con su fuente porque las tarifas y topes del art. 260-11 son par\u00e1metros del a\u00f1o, y la reducci\u00f3n, en la extemporaneidad, es solo la del art. 640 y depende de los antecedentes del contribuyente.",
    "113": "La versi\u00f3n publicada lleva huella y es inmutable porque RN-PT-89 lo exige; el aviso sale sin adjuntos porque RN-PT-96 proh\u00edbe archivos y cifras en correos.",
    "114": "El enlace vence a los 15 minutos porque RN-PT-97 exige enlaces firmados de corta vida y registro de cada descarga con usuario, fecha e IP.",
    "115": "El enlace vencido se rechaza y queda en la bit\u00e1cora porque RN-PT-97 audita toda descarga e intento: un enlace reenviado por correo no debe servir indefinidamente.",
@@ -2760,7 +2855,7 @@ window.PORQUE = {
    "84": "El 3.1 queda bloqueado porque RN-PT-74 y el art. 260-7 par. 3 exigen documentar funciones, activos, riesgos y todos los costos de una contraparte JNC que recibe pagos.",
    "87": "El borrador marca en amarillo las cifras porque RN-PT-82 proh\u00edbe cifras sin fuente en un texto de IA: cada una queda como marca de validaci\u00f3n hasta que alguien la respalde.",
    "88": "No se aprueba con marcas porque RN-PT-82 y RN-PT-84 exigen que una persona de la firma valide cada cifra y acepte el texto de IA antes de que cuente como aprobado.",
-   "9": "Las cifras se convierten con la UVT del a\u00f1o gravable declarado (RN-PT-03) porque la sujeci\u00f3n del art. 260-2 y el DUR 1.2.2.1.2 se mide en UVT de ese a\u00f1o.",
+   "9": "Las cifras se convierten con la UVT del a\u00f1o gravable declarado (RN-PT-03) porque la sujeci\u00f3n del art. 260-9 y el DUR 1.2.2.1.2 se mide en UVT de ese a\u00f1o.",
    "90": "El avance sube porque cada subt\u00edtulo tiene un peso en la biblioteca y el porcentaje del documento es la suma de los pesos aprobados.",
    "93": "La verificaci\u00f3n detecta el c\u00f3digo F3.1 porque RN-PT-88 busca c\u00f3digos internos, nombres de otros clientes y notas; un residuo as\u00ed bloquea Candidato y, despu\u00e9s, C-EMI.",
    "95": "El documento queda Candidato porque RN-PT-86 exige verificaci\u00f3n cruzada global limpia: cifras consistentes, cero marcas, cotejo AL-DI sin diferencias (RN-PT-87) y sin residuos.",

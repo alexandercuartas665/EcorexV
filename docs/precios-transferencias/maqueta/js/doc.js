@@ -20,7 +20,7 @@
         { v: 3, f: '2026-02-01', por: 'u-met', txt: 'Nuevo subt\u00edtulo 2.8 Coberturas' }
       ],
       nodos: [
-        N('RE', 'Resumen ejecutivo', 8, ['F1', 'FC3'], ['rango', 'fc3'], 'Decreto 1625 de 2016, art. 1.2.2.5.3 (contenido del informe local)', 'Resumir el alcance, el m\u00e9todo, el rango y la conclusi\u00f3n. Sin cifras nuevas: todas salen de los cap\u00edtulos.', '{cliente} analiz\u00f3 sus operaciones con vinculados del a\u00f1o gravable {ag}. Con el m\u00e9todo {metodo} y el indicador {pli}, el resultado de la compa\u00f1\u00eda ({pliParte} %) {concl} el rango intercuartil [{q1} % ; {q3} %].'),
+        N('RE', 'Resumen ejecutivo', 8, ['F1', 'FC3'], ['rango', 'fc3'], 'Decreto 1625 de 2016, arts. 1.2.2.2.1.1 a 1.2.2.2.1.5 (contenido del informe local)', 'Resumir el alcance, el m\u00e9todo, el rango y la conclusi\u00f3n. Sin cifras nuevas: todas salen de los cap\u00edtulos.', '{cliente} analiz\u00f3 sus operaciones con vinculados del a\u00f1o gravable {ag}. Con el m\u00e9todo {metodo} y el indicador {pli}, el resultado de la compa\u00f1\u00eda ({pliParte} %) {concl} el rango intercuartil [{q1} % ; {q3} %].'),
         N('1', 'Cap. 1 \u00b7 Marco legal y alcance', 6, ['F1'], [], 'Estatuto Tributario, arts. 260-1 a 260-11', 'Citar el r\u00e9gimen aplicable y el a\u00f1o gravable. Las normas salen de la biblioteca, no se escriben de memoria.', 'El informe se prepara bajo los art\u00edculos 260-1 a 260-11 del Estatuto Tributario para el a\u00f1o gravable {ag}.'),
         N('2.1', 'Cap. 2.1 \u00b7 Estructura del grupo', 8, ['F6'], [], 'Contenido del informe local: estructura (IL-1.1)', 'Describir la estructura con el organigrama del F6 y citar su RI-nn.', '{cliente} hace parte del grupo cuya matriz es {matriz}. Tiene {nVinc} vinculado(s) del exterior con operaciones en el a\u00f1o.'),
         N('2.2', 'Cap. 2.2 \u00b7 Actividad y negocio', 8, ['F1', 'F3'], [], 'Contenido del informe local: actividad (IL-1.2)', 'Describir la actividad y la evoluci\u00f3n de ventas. Toda cifra lleva su fuente RI-nn.', '{cliente} se dedica a {actividad}. Las ventas variaron {[[validacion: variaci\u00f3n de ventas sin fuente]]} frente al a\u00f1o anterior.', 1, { txt: 'variaci\u00f3n de ventas sin fuente', sug: 'eeff' }),
@@ -421,8 +421,9 @@
       var o = e.oblEstado[k], ok = o.estado === 'Presentada' || o.estado === 'Notificada' || o.estado === 'Corregida';
       var det = ok ? h(o.acuse) + (o.fPres ? ' <span class="src">presentado el ' + M.fd(M.parseIso(o.fPres)) + (o.version ? ' \u00b7 versi\u00f3n ' + o.version : '') + (o.ri ? ' \u00b7 ' + o.ri : '') + '</span>' : '') : o.estado;
       var acc = ok ? '<span class="pill ' + (o.tarde ? 't-rose' : 't-green') + '">' + o.estado + (o.tarde ? ' \u00b7 extempor\u00e1nea' : '') + '</span>'
+        : k === 'CBC' && M.cbcEnF120(e) ? '<span class="muted" style="font-size:11.5px" id="ac-cbc-f120">Va en las casillas 37 a 44 del Formulario 120: queda notificada con el acuse de la DI, sin acuse aparte</span>'
         : !pb ? '<span class="muted" style="font-size:11.5px">Se carga cuando la firma publique la versi\u00f3n y el cliente la presente</span>'
-          : puede ? '<button class="btn btn-sm" data-act="cargarAcuse" data-k="' + k + '" id="ac-' + k + '">' + I('upload') + 'Cargar acuse</button>'
+          : puede ? '<button class="btn btn-sm" data-act="cargarAcuse" data-k="' + k + '" id="ac-' + k + '">' + I('upload') + (M.acuseForm(e, k)[0] === 'CORREO' ? 'Cargar constancia del correo' : 'Cargar acuse') + '</button>'
             : '<span class="muted" style="font-size:11.5px" id="ac-espera-' + k + '">Lo carga el cliente despu\u00e9s de presentar</span>';
       return '<div class="obl-row" id="ac-row-' + k + '"><span class="pill t-violet">' + M.OBL_CORTO[k] + '</span><span>' + det + '</span><span class="sp"></span>' + acc + '</div>';
     }).join('');
@@ -443,35 +444,36 @@
     if (k === 'IL') { return ['1729', 'Formato 1729 (informe local)']; }
     if (k === 'IM') { return ['5231', 'Formato 5231 (informe maestro)']; }
     var o = e.suj && e.suj.obligaciones && e.suj.obligaciones.CBC;
-    return o && o.modo === 'Presenta' ? ['CBC', 'Informe pa\u00eds por pa\u00eds'] : ['120', 'Formulario 120, casillas 37 a 44 (notificaci\u00f3n del pa\u00eds por pa\u00eds)'];
+    return o && o.modo === 'Presenta' ? ['CBC', 'Informe pa\u00eds por pa\u00eds'] : e.alcance && e.alcance.DI ? ['120', 'Formulario 120, casillas 37 a 44 (notificaci\u00f3n del pa\u00eds por pa\u00eds)'] : ['CORREO', 'Correo de notificaci\u00f3n del pa\u00eds por pa\u00eds (constancia de env\u00edo)'];
   };
   /* Archivos que el cliente tiene en su equipo (simulado): el que corresponde y uno de otra declaracion */
   function acuseArchivos(e, k) {
     var c = M.cliente(e.clienteId), fm = M.acuseForm(e, k)[0];
-    return [{ id: 'ok', nombre: 'acuse-' + fm + '-' + c.nit + '-AG' + e.ag + '.pdf', form: fm, nit: String(c.nit), ag: e.ag }, { id: 'otro', nombre: 'acuse-110-999000077-AG' + (e.ag - 1) + '.pdf', form: '110', nit: '999000077', ag: e.ag - 1 }];
+    return [{ id: 'ok', nombre: (fm === 'CORREO' ? 'constancia-correo-notificacion-' : 'acuse-' + fm + '-') + c.nit + '-AG' + e.ag + '.pdf', form: fm, nit: String(c.nit), ag: e.ag }, { id: 'otro', nombre: 'acuse-110-999000077-AG' + (e.ag - 1) + '.pdf', form: '110', nit: '999000077', ag: e.ag - 1 }];
   }
-  M.acuseBloqueo = function (e) {
+  M.acuseBloqueo = function (e, k) {
     if (!M.puedeAcuse()) { return 'El acuse lo carga el cliente despu\u00e9s de presentar ante la DIAN; la firma no presenta ni registra acuses'; }
+    if (k === 'CBC' && M.cbcEnF120(e)) { return 'La notificaci\u00f3n del pa\u00eds por pa\u00eds va dentro del Formulario 120 (casillas 37 a 44): queda notificada con el acuse de la declaraci\u00f3n informativa, sin acuse aparte'; }
     if (!(e.doc && e.doc.pub)) { return (M.novOrden && M.novOrden(e)) || 'A\u00fan no hay versi\u00f3n publicada: el acuse se carga despu\u00e9s de que la firma publique los entregables y usted los presente'; }
     return '';
   };
   ACT.cargarAcuse = function (el) {
-    var e = F.e, k = el.getAttribute('data-k'), blq = M.acuseBloqueo(e);
+    var e = F.e, k = el.getAttribute('data-k'), blq = M.acuseBloqueo(e, k);
     if (blq) { M.F.nvMsg = blq; M.toast(blq); M.log(e, 'Intento bloqueado de cargar el acuse de ' + M.OBL_CORTO[k] + ' por ' + M.ME.nombre + ': ' + blq); M.persist(); return false; }
     var c = M.cliente(e.clienteId), fm = M.acuseForm(e, k), p = e.doc.pub, fs = acuseArchivos(e, k);
     var body = '<div class="src-box" id="ac-espera">Se espera: <b>' + fm[1] + '</b> de ' + h(c.nombre) + ' (NIT ' + L.nitFmt(c.nit) + '), a\u00f1o gravable ' + e.ag + ', sobre la versi\u00f3n ' + p.v + ' publicada el ' + M.fd(M.parseIso(p.f)) + '.</div>';
     body += '<div class="fx" style="margin-top:10px"><div class="fld w6"><label>Archivo del acuse (PDF) <span class="req">*</span></label><select class="in" id="ac-file"><option value="">Elija el archivo de su equipo (simulado)</option>' + fs.map(function (f) { return '<option value="' + f.id + '">' + h(f.nombre) + '</option>'; }).join('') + '</select><span class="help">El sistema lee del archivo el NIT, el a\u00f1o y el formulario</span></div>';
-    body += '<div class="fld w3"><label>N\u00famero del formulario <span class="req">*</span></label><input class="in" id="ac-num" inputmode="numeric" placeholder="Como aparece en el acuse"></div><div class="fld w3"><label>Fecha de presentaci\u00f3n <span class="req">*</span></label><input class="in" id="ac-fecha" type="date"></div></div>';
-    M.modal('<div class="modal-head"><div><h3>Cargar el acuse de ' + M.OBL_CORTO[k] + '</h3><p>Usted ya present\u00f3 ante la DIAN; aqu\u00ed queda el soporte.</p></div><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' + body + '</div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="acuseOk" data-k="' + k + '" id="ac-ok">' + I('upload') + 'Cargar acuse</button></div>', 'md');
+    body += (fm[0] === 'CORREO' ? '' : '<div class="fld w3"><label>N\u00famero del formulario <span class="req">*</span></label><input class="in" id="ac-num" inputmode="numeric" placeholder="Como aparece en el acuse"></div>') + '<div class="fld w3"><label>' + (fm[0] === 'CORREO' ? 'Fecha de env\u00edo del correo' : 'Fecha de presentaci\u00f3n') + ' <span class="req">*</span></label><input class="in" id="ac-fecha" type="date"></div></div>';
+    M.modal('<div class="modal-head"><div><h3>' + (fm[0] === 'CORREO' ? 'Cargar la constancia del correo de notificaci\u00f3n' : 'Cargar el acuse de ' + M.OBL_CORTO[k]) + '</h3><p>' + (fm[0] === 'CORREO' ? 'Usted ya envi\u00f3 el correo a la DIAN; aqu\u00ed queda el soporte.' : 'Usted ya present\u00f3 ante la DIAN; aqu\u00ed queda el soporte.') + '</p></div><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' + body + '</div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="acuseOk" data-k="' + k + '" id="ac-ok">' + I('upload') + 'Cargar acuse</button></div>', 'md');
     return true;
   };
   ACT.acuseOk = function (el) {
-    var e = F.e, k = el.getAttribute('data-k'), blq = M.acuseBloqueo(e);
+    var e = F.e, k = el.getAttribute('data-k'), blq = M.acuseBloqueo(e, k);
     if (blq) { M.toast(blq); return false; }
-    var fid = M.$('#ac-file').value, num = (M.$('#ac-num').value || '').trim(), fe = M.$('#ac-fecha').value, p = e.doc.pub, c = M.cliente(e.clienteId), fm = M.acuseForm(e, k);
+    var esCorreo = M.acuseForm(e, k)[0] === 'CORREO', fid = M.$('#ac-file').value, num = esCorreo ? '' : (M.$('#ac-num').value || '').trim(), fe = M.$('#ac-fecha').value, p = e.doc.pub, c = M.cliente(e.clienteId), fm = M.acuseForm(e, k);
     var f = acuseArchivos(e, k).filter(function (x) { return x.id === fid; })[0];
     if (!f) { M.$('#ac-file').closest('.fld').classList.add('err'); M.toast('Adjunte el archivo del acuse: sin el soporte no se registra la presentaci\u00f3n'); return false; }
-    if (!/^\d+$/.test(num)) { M.$('#ac-num').closest('.fld').classList.add('err'); M.toast('Escriba el n\u00famero del formulario como aparece en el acuse (solo d\u00edgitos)'); return false; }
+    if (!esCorreo && !/^\d+$/.test(num)) { M.$('#ac-num').closest('.fld').classList.add('err'); M.toast('Escriba el n\u00famero del formulario como aparece en el acuse (solo d\u00edgitos)'); return false; }
     if (!fe || M.parseIso(fe) > M.TODAY) { M.$('#ac-fecha').closest('.fld').classList.add('err'); M.toast(fe ? 'La fecha de presentaci\u00f3n no puede ser futura' : 'Escriba la fecha de presentaci\u00f3n que trae el acuse'); return false; }
     var mal = [];
     if (f.nit !== String(c.nit)) { mal.push('NIT ' + f.nit + ' (la obligaci\u00f3n es del ' + c.nit + ')'); }
@@ -485,11 +487,18 @@
     }
     var x = e.expediente = e.expediente || [], ri = 'RI-' + ('0' + (x.reduce(function (a, r) { return Math.max(a, +r.ri.slice(3)); }, 0) + 1)).slice(-2);
     x.push({ ri: ri, nombre: f.nombre, tam: '0,1 MB', v: 1, por: M.ME.id, f: M.iso(M.TODAY), sha: M.sha(e.id + f.nombre + num), mal: 'OK', alertas: [] });
-    var venc = k === 'CBC' ? e.venceCbc : e.vence, tarde = !!venc && M.diffDays(M.parseIso(fe), venc) > 0;
-    e.oblEstado[k] = { estado: k === 'CBC' && fm[0] === '120' ? 'Notificada' : 'Presentada', acuse: fm[1].split(' (')[0].split(',')[0] + ' n.\u00ba ' + num, num: num, fPres: fe, fecha: fe, archivo: f.nombre, ri: ri, version: p.v, por: M.ME.id, hCarga: M.horaTxt ? M.horaTxt() : '', tarde: tarde };
+    var venc = M.venceObl(e, k), tarde = !!venc && M.diffDays(M.parseIso(fe), venc) > 0;
+    e.oblEstado[k] = { estado: k === 'CBC' && fm[0] !== 'CBC' ? 'Notificada' : 'Presentada', acuse: esCorreo ? 'Correo de notificaci\u00f3n enviado a la DIAN' : fm[1].split(' (')[0].split(',')[0] + ' n.\u00ba ' + num, num: num, fPres: fe, fecha: fe, archivo: f.nombre, ri: ri, version: p.v, por: M.ME.id, hCarga: M.horaTxt ? M.horaTxt() : '', tarde: tarde };
     M.log(e, 'Acuse de ' + M.OBL_CORTO[k] + ' cargado por ' + M.ME.nombre + ': ' + e.oblEstado[k].acuse + ', presentado el ' + M.fd(M.parseIso(fe)) + (tarde ? ' \u00b7 EXTEMPOR\u00c1NEA (venc\u00eda el ' + M.fd(venc) + ')' : ' en plazo') + ', soporte ' + ri + ', sobre la versi\u00f3n ' + p.v);
     M.TAREAS.forEach(function (t) { if (t.encId === e.id && t.obl === k && !t.cancelada) { t.hecho = true; t.paso = M.FLUJOS[t.flujo].pasos.length - 1; } });
     M.PROGS.forEach(function (pg) { if (pg.encId === e.id && pg.obl === k) { pg.estado = 'Cumplida'; } });
+    /* La notificacion del pais por pais viaja dentro del F120: queda notificada con el mismo acuse de la DI */
+    if (k === 'DI' && M.cbcEnF120(e) && ['Notificada', 'Presentada'].indexOf((e.oblEstado.CBC || {}).estado) < 0) {
+      e.oblEstado.CBC = { estado: 'Notificada', acuse: 'Casillas 37 a 44 del Formulario 120 n.\u00ba ' + num, num: num, fPres: fe, fecha: fe, archivo: f.nombre, ri: ri, version: p.v, por: M.ME.id, tarde: tarde, conDi: true };
+      M.TAREAS.forEach(function (t) { if (t.encId === e.id && t.obl === 'CBC' && !t.cancelada) { t.hecho = true; t.paso = M.FLUJOS[t.flujo].pasos.length - 1; } });
+      M.PROGS.forEach(function (pg) { if (pg.encId === e.id && pg.obl === 'CBC') { pg.estado = 'Cumplida'; } });
+      M.log(e, 'Pa\u00eds por pa\u00eds notificado dentro del Formulario 120 (casillas 37 a 44): queda con el mismo acuse de la DI, sin acuse aparte');
+    }
     var todas = ['DI', 'IL', 'IM', 'CBC'].filter(function (y) { return e.alcance[y]; }).every(function (y) { return ['Presentada', 'Notificada', 'Corregida'].indexOf(e.oblEstado[y].estado) >= 0; });
     if (todas) { e.etapa = 'Presentado'; e.presentado = true; e.avance = 100; e.diasRestantes = 0; M.log(e, 'Todas las obligaciones con acuse: el encargo pasa a Presentado'); }
     M.closeModal(); M.refreshFicha(); M.toast('Acuse de ' + M.OBL_CORTO[k] + ' cargado' + (todas ? ': encargo Presentado' : '') + (tarde ? '. Presentaci\u00f3n extempor\u00e1nea: la firma ve la exposici\u00f3n en Sanciones' : '')); return true;

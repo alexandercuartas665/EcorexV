@@ -224,7 +224,7 @@
 
   /* =================== Pais por pais (CbC) =================== */
   var ROLES = [['notifica', 'Integrante del grupo: otra entidad presenta, esta notifica'], ['matriz', 'Matriz \u00faltima residente en Colombia (num. 1)'], ['sustituta', 'Designada como sustituta por la matriz extranjera (num. 2)'], ['falla', 'Matriz extranjera no obligada, sin intercambio o con incumplimiento sist\u00e9mico (num. 3)']];
-  var MOT = { matriz: 'Matriz \u00faltima residente en Colombia (num. 1)', sustituta: 'Entidad designada como sustituta por la matriz extranjera (num. 2)', falla: 'Matriz extranjera no obligada, sin acuerdo de intercambio o con incumplimiento sist\u00e9mico (num. 3)' };
+  var MOT = { matriz: 'Matriz \u00faltima residente en Colombia (num. 1)', sustituta: 'Entidad designada como sustituta por la matriz extranjera (num. 2)', falla: 'Matriz extranjera no obligada, sin acuerdo de intercambio o con incumplimiento sist\u00e9mico (num. 3) [Verificar con asesor: el numeral exige adem\u00e1s la participaci\u00f3n conjunta del 20 % o m\u00e1s y tiene excepciones]' };
   function cbcDe(e) { var x = e.cbc = e.cbc || {}; if (!x.rol) { x.rol = e.matrizColombiana ? 'matriz' : 'notifica'; } x.jur = x.jur || []; x.notif = x.notif || {}; return x; }
   M.cbcDe = cbcDe;
   var sujOrig = L.sujecion;
@@ -233,8 +233,8 @@
     if (!o || !enc.grupoMultinacional) { return out; }
     var rol = (enc.cbc && enc.cbc.rol) || (enc.matrizColombiana ? 'matriz' : 'notifica'), p = L.param(enc.ag), u = L.uvt(enc.ingresosConsolidados || 0, enc.ag), sobre = !!p && u >= p.topeCbc;
     if (rol === 'notifica') { o.modo = 'Notifica'; o.motivo = 'Integrante de grupo: otra entidad presenta el informe; esta notifica qui\u00e9n (F120 casillas 37-44)'; }
-    else if (sobre) { o.modo = 'Presenta'; o.motivo = MOT[rol] + ' con ingresos consolidados de ' + M.num(Math.round(u)) + ' UVT (umbral 81.000.000): presenta el informe'; }
-    else { o.modo = 'Notifica'; o.motivo = MOT[rol] + ', pero los ingresos consolidados (' + M.num(Math.round(u)) + ' UVT) no llegan al umbral de 81.000.000 UVT: no hay informe; notifica'; }
+    else if (sobre) { o.modo = 'Presenta'; o.motivo = MOT[rol] + ' con ingresos consolidados del a\u00f1o anterior de ' + M.num(Math.round(u)) + ' UVT (umbral 81.000.000): presenta el informe'; }
+    else { o.modo = 'Notifica'; o.motivo = MOT[rol] + ', pero los ingresos consolidados del a\u00f1o anterior (' + M.num(Math.round(u)) + ' UVT) no llegan al umbral de 81.000.000 UVT: no hay informe; notifica'; }
     o.rol = rol; return out;
   };
   var CAMPOS = [['ingNV', 'Ingresos no vinculados'], ['ingV', 'Ingresos vinculados'], ['uai', 'Utilidad antes de impuestos'], ['impPag', 'Impuesto pagado'], ['impCau', 'Impuesto causado'], ['capital', 'Capital'], ['utilAcum', 'Utilidades acumuladas'], ['empleados', 'Empleados'], ['activos', 'Activos tangibles']];
@@ -314,8 +314,9 @@
     var html = '<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end">';
     html += '<div class="fld" style="min-width:420px"><label>Rol de la entidad en el grupo</label><select class="in" id="cbc-rol" data-on="change:cbcRol">' + ROLES.map(function (r) { return '<option value="' + r[0] + '"' + (c.rol === r[0] ? ' selected' : '') + '>' + r[1] + '</option>'; }).join('') + '</select></div>';
     html += '<div class="fld"><label>Ingresos consolidados del grupo, a\u00f1o anterior (millones)</label><input class="in" id="cbc-ing" data-on="change:cbcIng" value="' + M.num(Math.round((e.ingresosConsolidados || 0) / MM)) + '"></div>';
-    html += '<div class="muted" id="cbc-uvt">' + M.num(Math.round(u)) + ' UVT frente al umbral de ' + M.num(p ? p.topeCbc : 81000000) + '</div></div>';
+    html += '<div class="muted" id="cbc-uvt">' + M.num(Math.round(u)) + ' UVT frente al umbral de ' + M.num(p ? p.topeCbc : 81000000) + ' <span class="src" title="La norma mira el a\u00f1o inmediatamente anterior; con cu\u00e1l UVT se convierte est\u00e1 por confirmar con el asesor">UVT de conversi\u00f3n [Verificar]</span></div></div>';
     html += '<div class="note ' + (pres ? 'blue' : 'amber') + '" id="cbc-motivo" style="margin-top:8px">' + I('alert') + '<div><b>' + o.modo + '.</b> ' + esc(o.motivo) + ' <span class="muted">' + esc(o.fuente || '') + '</span></div></div>';
+    if (!pres) { html += '<div class="src-box" id="cbc-vence" style="margin-top:8px">Se notifica ' + (e.alcance.DI ? 'dentro de la declaraci\u00f3n informativa (casillas 37 a 44 del Formulario 120), sin acuse aparte' : 'por correo a la DIAN, porque esta entidad no presenta declaraci\u00f3n informativa') + ': vence el <b>' + M.fd(e.vence) + '</b>, la fecha de septiembre por d\u00edgito del NIT (Res. 227 art. 1.6.4.5 par. 1 y 2). El d\u00e9cimo d\u00eda h\u00e1bil de diciembre es solo para quien presenta el informe.</div>'; }
     if (pres) {
       html += '<div class="src-box" id="cbc-vence" style="margin-top:8px">Vence el <b>' + M.fd(L.vencimientoCbc(e.ag).fecha) + '</b>: d\u00e9cimo d\u00eda h\u00e1bil de diciembre de ' + (e.ag + 1) + ' (art. 1.6.1.13.2.29 num. 2). <span id="cbc-651">Si no se presenta, la sanci\u00f3n es la del <b>art. 651 ET</b> (no enviar informaci\u00f3n), no la del 260-11.</span></div>';
       var v = jurVal(e), errA = v.filter(function (x) { return x[0] === 'A'; });

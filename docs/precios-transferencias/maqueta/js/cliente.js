@@ -56,10 +56,10 @@
     encs.forEach(function (e) {
       ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) {
         if (!e.alcance[k]) { return; }
-        var f = k === 'CBC' ? e.venceCbc : e.vence, o = (e.oblEstado || {})[k] || { estado: 'Pendiente' };
+        var f = M.venceObl(e, k), o = (e.oblEstado || {})[k] || { estado: 'Pendiente' }, notif = k === 'CBC' && M.cbcModo(e) === 'Notifica';
         if (!f) { return; }
         var pend = o.estado === 'Pendiente', dh = pend && f >= M.TODAY ? L.habilesEntre(M.TODAY, f) : null;
-        ev.push({ tipo: 'venc', e: e, k: k, f: f, est: o.estado, dh: dh, t: (e.correccion ? 'Correcci\u00f3n: ' : 'Vence: ') + M.OBL_TXT[k] + ' (' + etiqueta(e) + ')',
+        ev.push({ tipo: 'venc', e: e, k: k, f: f, est: o.estado, dh: dh, t: (e.correccion ? 'Correcci\u00f3n: ' : notif ? 'Notificaci\u00f3n del pa\u00eds por pa\u00eds, ' + (e.alcance.DI ? 'dentro del Formulario 120' : 'por correo a la DIAN') : 'Vence: ' + M.OBL_TXT[k]) + (e.correccion ? M.OBL_TXT[k] : '') + ' (' + etiqueta(e) + ')',
           c: !pend ? 't-green' : (dh !== null && dh <= 10 ? 't-rose' : 't-blue') });
       });
       var ini = (M.PROGS || []).filter(function (p) { return p.encId === e.id && p.activa; }).map(M.disparoDe).sort(function (a, b) { return a - b; })[0];

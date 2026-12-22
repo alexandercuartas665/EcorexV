@@ -149,7 +149,7 @@
     encs.forEach(function (e) {
       var c = M.cliente(e.clienteId);
       if (e.alcance.DI || e.alcance.IL) { add(e.vence, { t: 'Vence ' + ['DI', 'IL', 'IM'].filter(function (k) { return e.alcance[k]; }).map(function (k) { return M.OBL_CORTO[k]; }).join('+') + ' \u00b7 ' + c.nombre, c: e.etapa === 'Presentado' ? 'var(--t-green)' : e.sem.c === 'rojo' ? 'var(--t-rose)' : 'var(--t-blue)', id: e.id }); }
-      if (e.alcance.CBC) { add(e.venceCbc, { t: 'CbC \u00b7 ' + c.nombre, c: 'var(--t-violet)', id: e.id }); }
+      if (e.alcance.CBC) { add(M.venceObl(e, 'CBC'), { t: (M.cbcModo(e) === 'Presenta' ? 'CbC \u00b7 ' : 'Notificaci\u00f3n CbC \u00b7 ') + c.nombre, c: 'var(--t-violet)', id: e.id }); }
     });
     M.PROGS.forEach(function (p) { if (encs.indexOf(M.enc(p.encId)) >= 0 && p.estado === 'Programada' && p.activa) { add(M.disparoDe(p), { t: 'Dispara ' + p.flujo + ' \u00b7 ' + M.cliente(M.enc(p.encId).clienteId).nombre, c: 'var(--t-amber)', id: p.encId }); } });
     var first = new Date(CAL.y, CAL.m, 1), start = M.addDays(first, -((first.getDay() + 6) % 7));

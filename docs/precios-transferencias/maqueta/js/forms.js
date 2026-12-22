@@ -92,7 +92,7 @@
       C('8', 'interesesRec', 'Intereses recibidos de vinculados', 'money', { showIf: siP, vis: '\u00bfHay pr\u00e9stamos con vinculados? = S\u00ed' }),
       C('9', 'coberturas', '\u00bfHay coberturas o derivados con vinculados?', 'select', { ops: SINO, req: true, w: 2, showIf: siP, vis: '\u00bfHay pr\u00e9stamos con vinculados? = S\u00ed' }),
       C('9', 'coberturasDesc', 'Describa las coberturas', 'textarea', { w: 4, showIf: function (d) { return siP(d) && d.coberturas === SI; }, vis: '\u00bfHay coberturas o derivados con vinculados? = S\u00ed' }),
-      C('10', 'cert118', 'Certificaci\u00f3n del revisor fiscal (art. 118-1)', 'file', { w: 6, showIf: siP, vis: '\u00bfHay pr\u00e9stamos con vinculados? = S\u00ed', req: function (d) { var r = ratio118(d); return r != null && r > 2; }, help: 'Obligatoria cuando la relaci\u00f3n deuda / patrimonio pasa de 2 a 1' })
+      C('10', 'cert118', 'Certificaci\u00f3n de la entidad acreedora (art. 118-1)', 'file', { w: 6, showIf: siP, vis: '\u00bfHay pr\u00e9stamos con vinculados? = S\u00ed', req: function (d) { var r = ratio118(d); return r != null && r > 2; }, help: 'El art. 118-1 pide la certificaci\u00f3n de quien presta. La maqueta la exige cuando la relaci\u00f3n pasa de 2 a 1 [Verificar con asesor en qu\u00e9 casos aplica]' })
     ] },
     F5: { titulo: 'F5 \u00b7 Intangibles y servicios intragrupo (PROPUESTA)', desc: 'El requerimiento deja el F5 sin definir (decisi\u00f3n D1). La firma propone este contenido: servicios recibidos del grupo (RN-PT-72) e intangibles.', propuesta: true, secs: { '5.1': 'Servicios recibidos del grupo', '5.2': 'Intangibles del grupo' }, dest: { '5.1': '3.1', '5.2': '3.1' }, campos: [
       C('5.1', 'servicios', '\u00bfRecibe servicios de empresas del grupo?', 'select', { ops: SINO, req: true, pre: function (e) { return e.operaciones.some(function (o) { return M.ES_SERVICIO(o.tipo); }) ? SI : NO; } }),
@@ -334,18 +334,37 @@
   };
   /* MAT como plantilla Excel fuera de linea (10 hojas) */
   ACT.f2Plantilla = function () { var e = M.F.e; M.log(e, 'Plantilla de la matriz (MAT) descargada por ' + M.ME.nombre + ' (simulado)'); M.toast('Plantilla descargada (simulado): plantilla-MAT-' + e.codigo + '.xlsx con 10 hojas; la prioritaria es "Reporte Operaciones"'); };
+  /* Lo que trae el archivo del cliente: sus propias filas (e.matArchivo cuando las diligencio fuera de linea).
+     El resumen muestra el archivo, no un eco del encargo, y confirmar guarda esas filas en la matriz. */
+  function copiaOps(ops) { return (ops || []).map(function (o) { var c = {}; for (var q in o) { c[q] = o[q]; } return c; }); }
+  M.matLeida = function (e) { return copiaOps(e.matArchivo || e.operaciones); };
+  M.matDif = function (e, filas) {
+    var act = e.operaciones || [], out = [], nom = function (o) { var v = (e.vinculados || []).filter(function (x) { return x.id === o.vinculadoId; })[0]; return L.tipoTxt(o.tipo) + ' con ' + (v ? v.nombre : '-'); };
+    filas.forEach(function (f) {
+      var a = act.filter(function (o) { return o.id === f.id; })[0];
+      if (!a) { out.push('Fila nueva: ' + nom(f) + ' por ' + M.money(f.monto)); return; }
+      if ((a.monto || 0) !== (f.monto || 0)) { out.push(nom(f) + ': monto ' + M.money(a.monto || 0) + ' en el encargo y ' + M.money(f.monto || 0) + ' en el archivo'); }
+      if ((a.principal || 0) !== (f.principal || 0)) { out.push(nom(f) + ': principal ' + M.money(a.principal || 0) + ' en el encargo y ' + M.money(f.principal || 0) + ' en el archivo'); }
+    });
+    act.forEach(function (a) { if (!filas.some(function (f) { return f.id === a.id; })) { out.push('El archivo no trae: ' + nom(a)); } });
+    return out;
+  };
   ACT.f2Recargar = function () {
-    var e = M.F.e, v = L.validarMatriz(e), ops = e.operaciones || [], sum = function (t) { return ops.filter(function (o) { return L.TIPOS[o.tipo] && L.TIPOS[o.tipo][1] === t; }).reduce(function (a, o) { return a + (o.monto || 0); }, 0); };
-    var body = '<p style="margin:0 0 10px">Esto se ley\u00f3 de <b>plantilla-MAT-' + e.codigo + '-diligenciada.xlsx</b> (10 hojas; la prioritaria es <b>Reporte Operaciones</b>). Nada se guarda hasta que confirme.</p>';
+    var e = M.F.e, ops = M.matLeida(e), tmp = {}; for (var q in e) { tmp[q] = e[q]; } tmp.operaciones = ops;
+    var v = L.validarMatriz(tmp), dif = M.matDif(e, ops), sum = function (t) { return ops.filter(function (o) { return L.TIPOS[o.tipo] && L.TIPOS[o.tipo][1] === t; }).reduce(function (a, o) { return a + (o.monto || 0); }, 0); };
+    var body = '<p style="margin:0 0 10px">Esto se ley\u00f3 de <b>plantilla-MAT-' + e.codigo + '-diligenciada.xlsx</b> (10 hojas; la prioritaria es <b>Reporte Operaciones</b>). Nada se guarda hasta que confirme; al confirmar, estas filas pasan a ser la matriz del encargo.</p>';
     body += '<div class="kv" id="f2-kv"><div><div class="k">Vinculados</div><div class="v">' + e.vinculados.length + '</div></div><div><div class="k">Operaciones</div><div class="v">' + ops.length + '</div></div><div><div class="k">Ingresos con vinculados</div><div class="v">' + M.money(sum('I')) + '</div></div><div><div class="k">Egresos con vinculados</div><div class="v">' + M.money(sum('E')) + '</div></div></div>';
-    body += '<table class="dt" style="margin-top:10px"><thead><tr><th>Fila</th><th>Tipo</th><th>Vinculado</th><th class="num">Monto</th></tr></thead><tbody>' + ops.map(function (o, i) { var vv = e.vinculados.filter(function (x) { return x.id === o.vinculadoId; })[0]; return '<tr><td class="ro">' + (i + 2) + '</td><td class="ro">' + h(L.tipoTxt(o.tipo)) + '</td><td class="ro">' + h(vv ? vv.nombre : '-') + '</td><td class="ro num">' + M.money(o.monto) + '</td></tr>'; }).join('') + '</tbody></table>';
+    body += '<table class="dt" style="margin-top:10px"><thead><tr><th>Fila</th><th>Tipo</th><th>Vinculado</th><th class="num">Monto</th><th class="num">Principal</th></tr></thead><tbody>' + ops.map(function (o, i) { var vv = e.vinculados.filter(function (x) { return x.id === o.vinculadoId; })[0]; return '<tr><td class="ro">' + (i + 2) + '</td><td class="ro">' + h(L.tipoTxt(o.tipo)) + '</td><td class="ro">' + h(vv ? vv.nombre : '-') + '</td><td class="ro num">' + M.money(o.monto) + '</td><td class="ro num">' + (L.esPrestamo(o.tipo) ? (o.principal > 0 ? M.money(o.principal) : '<span class="pill t-amber">falta</span>') : '') + '</td></tr>'; }).join('') + '</tbody></table>';
+    body += '<div id="f2-dif" class="note ' + (dif.length ? 'amber' : 'blue') + '" style="margin-top:10px">' + I('alert') + '<div><b>' + (dif.length ? dif.length + ' diferencia(s) frente a lo que hoy tiene el encargo' : 'Sin diferencias frente a lo que hoy tiene el encargo') + '.</b>' + (dif.length ? '<ul style="margin:6px 0 0 16px;padding:0">' + dif.map(function (x) { return '<li>' + h(x) + '</li>'; }).join('') + '</ul>Al confirmar manda el archivo y la sujeci\u00f3n se vuelve a calcular.' : '') + '</div></div>';
     body += '<div id="f2-alertas" style="margin-top:10px">' + (v.length ? v.map(function (x) { return '<div class="obl-row"><span class="pill ' + (x.sev === 'A' ? 't-rose' : 't-amber') + '">' + x.sev + '</span><span class="code">' + x.cod + '</span><span class="muted">' + h(x.celda) + '</span><span>' + h(x.txt) + '</span></div>'; }).join('') : '<div class="muted">Sin alertas.</div>') + '</div>';
     M.modal('<div class="modal-head"><h3>Resumen de la plantilla antes de confirmar</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' + body + '</div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="f2Conf" id="f2-conf">' + I('check') + 'Confirmar carga</button></div>', 'md');
   };
   ACT.f2Conf = function (el) {
-    var e = M.F.e, d = datos(e, 'MAT'), r = M.subir(e, 'MAT', 'matrizPlantilla');
+    var e = M.F.e, d = datos(e, 'MAT'), filas = M.matLeida(e), dif = M.matDif(e, filas), r = M.subir(e, 'MAT', 'matrizPlantilla');
+    e.operaciones = filas; delete e.matArchivo; e.opsOrigen = { de: 'Plantilla del cliente', archivo: r.nombre, f: M.iso(M.TODAY), por: M.ME.id };
     d.matrizXls = r.nombre; d.hojasLeidas = M.HOJAS_MAT.map(function (n, i) { return ('0' + (i + 1)).slice(-2); }); touch(e, 'MAT');
-    M.log(e, 'Plantilla de la matriz recargada y confirmada por ' + M.ME.nombre + ': 10 hojas le\u00eddas, ' + e.vinculados.length + ' vinculados, ' + (e.operaciones || []).length + ' operaciones'); M.closeModal(el.closest('.modal-bg')); rerender(); M.toast(r.toast);
+    M.log(e, 'Plantilla de la matriz recargada y confirmada por ' + M.ME.nombre + ': 10 hojas le\u00eddas, ' + e.vinculados.length + ' vinculados, ' + filas.length + ' operaciones guardadas en la matriz' + (dif.length ? '. Diferencias frente a lo que ten\u00eda el encargo: ' + dif.join('; ') : '. Sin diferencias frente a lo que ten\u00eda el encargo'));
+    M.recalc(e); M.closeModal(el.closest('.modal-bg')); rerender(); M.toast(r.toast + (dif.length ? '. ' + dif.length + ' diferencia(s): la sujeci\u00f3n se volvi\u00f3 a calcular' : ''));
   };
   /* Observaciones por campo: Abierta -> Respondida (cliente) -> Cerrada (firma) */
   ACT.obsCampo = function (el) {

@@ -39,7 +39,7 @@
     ['cl-6', 'TECNOLOG\u00cdA SIMULADA S.A.S.', '999000006', 'Equipos de c\u00f3mputo', 'Barranquilla', '#0891B2', ['firma']],
     ['cl-7', 'LOG\u00cdSTICA EJEMPLAR S.A.S.', '999000007', 'Transporte de carga', 'Cartagena', '#64748B', ['firma']],
     ['cl-8', 'FARMA DEMOSTRATIVA S.A.', '999000008', 'Farmac\u00e9utica', 'Bogot\u00e1', '#DB2777', ['firma']],
-    ['cl-9', 'DEMO ZONA FRANCA S.A.S.', '999000009', 'Ensamble en zona franca', 'Bogot\u00e1', '#0EA5E9', ['propia']],
+    ['cl-9', 'DEMO ENSAMBLES S.A.S.', '999000009', 'Ensamble (territorio aduanero nacional)', 'Bogot\u00e1', '#0EA5E9', ['propia']],
     ['cl-10', 'DEMO LOG\u00cdSTICA S.A.S.', '999000010', 'Distribuci\u00f3n del grupo', 'Bogot\u00e1', '#84CC16', ['propia']],
     // empresa del mismo grupo de EMPRESA DEMO, cliente de la firma: su administrador la ve en su portal
     ['cl-11', 'DEMO ENVASES ANDINA S.A.S.', '999000012', 'Envases para el grupo', 'Bogot\u00e1', '#F97316', ['firma'], 'cl-1']
@@ -146,7 +146,7 @@
     // modo "propia": EMPRESA DEMO S.A.S. gestiona su grupo
     { id: 'enc-9', clienteId: 'cl-9', ag: 2025, etapa: 'Insumos del cliente', patrimonio: 2600 * MM, ingresos: 3400 * MM, grupoMultinacional: true, matrizColombiana: false,
       matriz: 'Grupo Demo Holdings (Panam\u00e1)',
-      vinculados: [V('v-16', 'EMPRESA DEMO S.A.S. (TAN)', 'Colombia (zona franca)', 6, '999000001', 'Bogot\u00e1')],
+      vinculados: [V('v-16', 'DEMO ZONA FRANCA S.A.S. (usuario industrial)', 'Colombia (zona franca)', 6, '999000019', 'Bogot\u00e1')],
       operaciones: [O('01', 'v-16', 2500 * MM, { metodo: 'CA', pli: 'MCG' })], eeff: {}, forms: formsBase({ F1: 'Enviado' }), comparables: [], gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 40, hallazgos: [], avance: 10 },
     { id: 'enc-10', clienteId: 'cl-10', ag: 2025, etapa: 'Por iniciar', patrimonio: 1200 * MM, ingresos: 3150 * MM, grupoMultinacional: true, matrizColombiana: false,
       matriz: 'Grupo Demo Holdings (Panam\u00e1)',
@@ -254,22 +254,29 @@
     'FLW-PT-CBC': { nombre: 'Informe pa\u00eds por pa\u00eds (notificaci\u00f3n)', obl: 'CBC', pasos: [
       { n: 'Confirmar entidad que presenta en el grupo', col: 1, forms: ['F6'], rol: 'C-ADM' },
       { n: 'Preparar la notificaci\u00f3n (casillas 37-44 del F120)', col: 4, rol: 'T-GER' },
-      { n: 'El cliente presenta el F120 y carga el acuse', col: 6, rol: 'C-ADM' }] }
+      { n: 'El cliente la presenta con el F120 (o env\u00eda el correo si no declara) y carga el soporte', col: 6, rol: 'C-ADM' }] }
   };
   M.FLUJO_POR_OBL = { DI: 'FLW-PT-DI', IL: 'FLW-PT-IL', IM: 'FLW-PT-IM', CBC: 'FLW-PT-CBC' };
   M.OBL_TXT = { DI: 'Declaraci\u00f3n informativa', IL: 'Informe local', IM: 'Informe maestro', CBC: 'Pa\u00eds por pa\u00eds' };
   M.OBL_CORTO = { DI: 'DI', IL: 'IL', IM: 'IM', CBC: 'CbC' };
 
   /* ---------------- Programaciones (programador) y tareas (tablero) ---------------- */
-  var DISPARO = { DI: 60, IL: 90, IM: 75, CBC: 30 };
+  var DISPARO = { DI: 60, IL: 90, IM: 75, CBC: 30 }, DISPARO_NOTIF = 45; // la notificacion se prepara antes de la DI, en la que viaja
   M.DISPARO_DEF = DISPARO;
+  /* Pais por pais: quien solo NOTIFICA lo hace con la declaracion informativa (casillas 37 a 44 del F120) o, si no
+     declara, por correo en la misma fecha de septiembre por digito del NIT (Res. 227 art. 1.6.4.5 par. 1 y 2).
+     El decimo dia habil de diciembre es solo para quien PRESENTA el informe (D. 2229/2023 art. 1.6.1.13.2.29 num. 2). */
+  M.cbcModo = function (e) { var o = ((e.suj || M.L.sujecion(e)).obligaciones || {}).CBC; return o && o.modo === 'Presenta' ? 'Presenta' : 'Notifica'; };
+  M.venceObl = function (e, k) { return k === 'CBC' && M.cbcModo(e) === 'Presenta' ? e.venceCbc : e.vence; };
+  M.cbcEnF120 = function (e) { return !!(e.alcance && e.alcance.CBC && e.alcance.DI) && M.cbcModo(e) === 'Notifica'; };
+  M.disparoDef = function (e, k) { return k === 'CBC' && M.cbcModo(e) !== 'Presenta' ? DISPARO_NOTIF : DISPARO[k]; };
   function seedProgs() {
     M.PROGS = []; M.TAREAS = []; var nT = 0;
     M.ENCARGOS.forEach(function (e) {
       ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) {
         if (!e.alcance[k]) { return; }
-        var vence = k === 'CBC' ? e.venceCbc : e.vence;
-        var p = { id: 'pg-' + e.id + '-' + k, encId: e.id, obl: k, flujo: M.FLUJO_POR_OBL[k], diasAntes: DISPARO[k], vence: M.iso(vence), activa: true, responsableId: k === 'DI' || k === 'CBC' ? 'u-ger' : 'u-doc', tablero: 'Encargos PT', estado: 'Programada', tareaId: null };
+        var vence = M.venceObl(e, k);
+        var p = { id: 'pg-' + e.id + '-' + k, encId: e.id, obl: k, flujo: M.FLUJO_POR_OBL[k], diasAntes: M.disparoDef(e, k), vence: M.iso(vence), activa: true, responsableId: k === 'DI' || k === 'CBC' ? 'u-ger' : 'u-doc', tablero: 'Encargos PT', estado: 'Programada', tareaId: null };
         var disparo = M.addDays(vence, -p.diasAntes);
         if ((disparo <= M.TODAY && e.etapa !== 'Por iniciar') || e.presentado) {
           nT++;

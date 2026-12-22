@@ -17,8 +17,8 @@
   M.PARAMS_DEF = function () { return completar({
     2024: { ag: 2024, estado: 'Aprobado', aprobadoPor: 'Socio Demo', aprobadoEl: '2025-02-04', uvt: 47065, uvtSancion: 49799,
       topePatrimonio: 100000, topeIngresos: 61000, topeTipo: 45000, topeJnc: 10000, topeCbc: 81000000, topeOmision: 80000, sancionMin: 10,
-      version1125: 'v12 [Verificar]', diaInicio: 7, mesVence: 9, cbcDia: 10,
-      fuentes: { uvt: 'Res. DIAN de UVT 2024 [Verificar]', topes: 'ET 260-9; DUR 1.2.2.1.2', plazos: 'D. 2229 de 2023 art. 1.6.1.13.2.28-29', jnc: 'DUR 1.2.2.5.1', formato: 'Res. DIAN del formato 1125 vigente para el AG 2024 [Verificar]' } },
+      version1125: 'v13 (Res. 1210 de 2022)', diaInicio: 7, mesVence: 9, cbcDia: 10, jnc: L.JNC.concat(L.JNC_2024),
+      fuentes: { uvt: 'Res. DIAN de UVT 2024 [Verificar]', topes: 'ET 260-9; DUR 1.2.2.1.2', plazos: 'D. 2229 de 2023 art. 1.6.1.13.2.28-29', jnc: 'Decretos 1966 y 2095 de 2014 (lista vigente hasta 2024: 37 jurisdicciones) [Verificar]', formato: 'Res. DIAN 1210 de 2022 (formato 1125 v13)' } },
     2025: { ag: 2025, estado: 'Aprobado', aprobadoPor: 'Socio Demo', aprobadoEl: '2026-02-03', uvt: 49799, uvtSancion: 52374,
       topePatrimonio: 100000, topeIngresos: 61000, topeTipo: 45000, topeJnc: 10000, topeCbc: 81000000, topeOmision: 80000, sancionMin: 10,
       version1125: 'v13 (Anexo T6.3, Res. 227/2025)', diaInicio: 7, mesVence: 9, cbcDia: 10,
@@ -29,12 +29,14 @@
       fuentes: { uvt: 'Res. DIAN de UVT 2026 [Verificar]', topes: 'ET 260-9; DUR 1.2.2.1.2', plazos: 'D. 2229 de 2023 [Verificar decreto de plazos nuevo]', jnc: 'DUR 1.2.2.5.1 (D. 1496/2024)', formato: 'Res. DIAN 227/2025' } }
  
   }); };
+  /* Hasta el 2024 regia la lista anterior, con 12 jurisdicciones mas; el Decreto 1496 de 2024 las retiro desde 2025 */
+  L.JNC_2024 = ['Antigua y Barbuda', 'Brun\u00e9i', 'Granada', 'Hong Kong', 'Islas Cook', 'Dominica', 'Mauricio', 'Seychelles', 'L\u00edbano', 'San Crist\u00f3bal y Nieves', 'San Vicente y las Granadinas', 'Santa Luc\u00eda'];
   L.saveParams = function () { M.save('params', M.PARAMS); };
   L.param = function (ag) { return M.PARAMS[ag]; };
   L.aprobado = function (ag) { var p = M.PARAMS[ag]; return !!p && p.estado === 'Aprobado'; };
 
   L.JNC = ['Archipi\u00e9lago de Svalbard','San Pedro y Miquel\u00f3n','Kuwait','Qatar','Samoa Occidental','Isla Queshm','Islas Pitcairn','Islas Salom\u00f3n','Labu\u00e1n','Macao','Bahamas','Bahr\u00e9in','Jordania','Guyana','Angola','Cabo Verde','Islas Marshall','Liberia','Maldivas','Nauru','Trinidad y Tobago','Vanuatu','Yemen','Santa Elena','Om\u00e1n'];
-  L.PAISES = ['Estados Unidos','Espa\u00f1a','M\u00e9xico','Chile','Panam\u00e1','Pa\u00edses Bajos','Suiza','Reino Unido','Alemania','Brasil','Per\u00fa','Bahamas','Qatar','Colombia (zona franca)'];
+  L.PAISES = ['Estados Unidos','Espa\u00f1a','M\u00e9xico','Chile','Panam\u00e1','Pa\u00edses Bajos','Suiza','Reino Unido','Alemania','Brasil','Per\u00fa','Bahamas','Qatar','Hong Kong','Mauricio','Colombia (zona franca)'];
   L.CDI = ['Espa\u00f1a','M\u00e9xico','Chile','Suiza','Reino Unido','Canad\u00e1','Portugal','Italia','Francia','Jap\u00f3n','Corea','India','Emiratos \u00c1rabes Unidos'];
   /* E1 (decidido por el usuario): festivos, lista JNC y tarifas de sanci\u00f3n son par\u00e1metros del a\u00f1o con su fuente; los aprueba la socia */
   var TARDEF = { b1Corta: 0.02, b1CortaTope: 313, b1Larga: 0.1, b1LargaTope: 1250, b1LargaTotal: 15000, a1Corta: 0.05, a1CortaTope: 417, a1Larga: 0.2, a1LargaTope: 1667, a1LargaTotal: 20000, b3: 1.3, b3Jnc: 2.6, b3TopeMenor: 1000, b3TopeMayor: 3000, b3TopeJnc: 6000, b5: 4, b5Tope: 20000 };
@@ -125,16 +127,21 @@
       var k = o.tipo; if (!map[k]) { map[k] = { tipo: k, total: 0, jnc: 0, n: 0 }; }
       var v = vincs.filter(function (x) { return x.id === o.vinculadoId; })[0];
       var b = L.montoBase(o); map[k].total += b; map[k].n++; if (v && L.isJnc(v.pais, ag)) { map[k].jnc += b; }
+      if (L.esPrestamo(o.tipo) && !(o.principal > 0)) { map[k].sinPrincipal = (map[k].sinPrincipal || 0) + 1; }
     });
-    var ilTipos = [];
+    var ilTipos = [], incompletos = [];
     Object.keys(map).sort().forEach(function (k) {
       var t = map[k], tu = L.uvt(t.total, ag), ju = L.uvt(t.jnc, ag);
       t.uvt = tu; t.jncUvt = ju; t.documenta = di && (tu > p.topeTipo || ju > p.topeJnc);
       t.motivo = tu > p.topeTipo ? 'Acumulado ' + M.num(tu) + ' UVT > ' + M.num(p.topeTipo) : ju > p.topeJnc ? 'Parte JNC ' + M.num(ju) + ' UVT > ' + M.num(p.topeJnc) : 'Bajo topes: se declara sin documentar';
+      /* RN-PT-12: un prestamo sin principal no permite concluir; no es lo mismo que un prestamo pequeno */
+      t.incompleta = !t.documenta && t.sinPrincipal > 0;
+      if (t.incompleta) { t.motivo = 'Falta el principal de ' + t.sinPrincipal + ' pr\u00e9stamo(s): con ese dato en blanco no se puede concluir (RN-PT-12)'; incompletos.push(k); }
       if (t.documenta) { ilTipos.push(k); }
       out.tipos.push(t);
     });
-    out.obligaciones.IL = { aplica: ilTipos.length > 0, tipos: ilTipos, motivo: ilTipos.length ? ilTipos.length + ' tipo(s) superan el tope: ' + ilTipos.join(', ') : 'Ning\u00fan tipo supera 45.000 UVT ni 10.000 UVT JNC', fuente: 'DUR 1.2.2.1.2 par. 2 (RN-PT-11, 12)' };
+    out.incompleta = incompletos;
+    out.obligaciones.IL = { aplica: ilTipos.length > 0, tipos: ilTipos, incompleta: incompletos.length > 0, motivo: incompletos.length && !ilTipos.length ? 'Sin concluir: falta el principal del pr\u00e9stamo (tipo ' + incompletos.join(', ') + ')' : ilTipos.length ? ilTipos.length + ' tipo(s) superan el tope: ' + ilTipos.join(', ') : 'Ning\u00fan tipo supera 45.000 UVT ni 10.000 UVT JNC', fuente: 'DUR 1.2.2.1.2 par. 2 (RN-PT-11, 12)' };
     var im = ilTipos.length > 0 && !!enc.grupoMultinacional;
     out.obligaciones.IM = { aplica: im, motivo: im ? 'Obligado a IL y pertenece a grupo multinacional' : (enc.grupoMultinacional ? 'No est\u00e1 obligado a IL' : 'No pertenece a grupo multinacional'), fuente: 'DUR 1.2.2.1.2 par. 4 (RN-PT-14)' };
     var cbcPres = !!enc.grupoMultinacional && !!enc.matrizColombiana && L.uvt(enc.ingresosConsolidados || 0, ag) >= p.topeCbc;
@@ -169,12 +176,22 @@
   /* ---------------- Sanciones (nota 07, calculadora de exposicion) ---------------- */
   L.CONDUCTAS = {
     'B1': { obl: 'DI', txt: 'Declaraci\u00f3n informativa extempor\u00e1nea', fuente: 'ET 260-11 lit. B num. 1' },
-    'A1': { obl: 'IL', txt: 'Documentaci\u00f3n (IL/IM) extempor\u00e1nea', fuente: 'ET 260-11 lit. A num. 1' },
-    'B3': { obl: 'DI', txt: 'Omisi\u00f3n de informaci\u00f3n en la DI', fuente: 'ET 260-11 lit. B num. 3' },
+    'A1': { obl: 'IL', txt: 'Documentaci\u00f3n extempor\u00e1nea (por cada informe)', fuente: 'ET 260-11 lit. A num. 1' },
+    'B3': { obl: 'DI', txt: 'Omisi\u00f3n de operaciones en la DI', fuente: 'ET 260-11 lit. B num. 3 y 4' },
     'B5': { obl: 'DI', txt: 'No presentar la DI', fuente: 'ET 260-11 lit. B num. 5' }
   };
-  L.sancion = function (o) { // {conducta, base, vence, presenta, jnc, opsTotal, ag, reduccion}
+  /* Lo que la calculadora NO cubre: se dice en pantalla (nota 07) */
+  L.SANC_FUERA = 'No calcula las inconsistencias (A2 y B2), la omisi\u00f3n en la documentaci\u00f3n (A4 y A5), el no presentar la documentaci\u00f3n ni el 30 % adicional cuando la DIAN liquida lo que no se autoliquid\u00f3. El informe local y el maestro se sancionan cada uno por separado.';
+  /* Reducciones: cada una solo en la conducta que la norma cubre, y nunca se combinan */
+  L.RED = {
+    '640-50': { f: 0.5, corto: 'Art. 640: se paga el 50 %', txt: 'ET 640: se paga el 50 % si en los 2 a\u00f1os anteriores no se cometi\u00f3 la misma conducta y la DIAN no ha notificado pliego de cargos, requerimiento ni emplazamiento.' },
+    '640-75': { f: 0.75, corto: 'Art. 640: se paga el 75 %', txt: 'ET 640: se paga el 75 % si en el a\u00f1o anterior no se cometi\u00f3 la misma conducta y la DIAN no ha notificado pliego de cargos, requerimiento ni emplazamiento.' },
+    'B6': { f: 0.5, solo: ['B3'], corto: '260-11 B6: se paga el 50 %', txt: 'ET 260-11 lit. B num. 6: se paga el 50 % si la omisi\u00f3n se corrige antes del pliego de cargos o del requerimiento especial.' }
+  };
+  L.redOpciones = function (conducta) { return Object.keys(L.RED).filter(function (k) { var r = L.RED[k]; return !r.solo || r.solo.indexOf(conducta) >= 0; }); };
+  L.sancion = function (o) { // {conducta, base, baseJnc, vence, presenta, opsTotal, ag, red}
     var p = L.param(o.ag) || L.param(2025), U = p.uvtSancion, res = { pasos: [] }, s = 0, topeTxt = '', tf = p.tarifas || TARDEF;
+    var red = o.red || (o.reduccion === true ? '640-50' : ''); if (red && L.redOpciones(o.conducta).indexOf(red) < 0) { red = ''; }
     if (o.conducta === 'B1' || o.conducta === 'A1') {
       var dh = L.habilesEntre(o.vence, o.presenta), corto = dh <= 5;
       var t = o.conducta === 'B1' ? (corto ? [tf.b1Corta / 100, tf.b1CortaTope] : [tf.b1Larga / 100, tf.b1LargaTope, tf.b1LargaTotal]) : (corto ? [tf.a1Corta / 100, tf.a1CortaTope] : [tf.a1Larga / 100, tf.a1LargaTope, tf.a1LargaTotal]);
@@ -187,16 +204,23 @@
         res.pasos.push(meses + ' mes(es) o fracci\u00f3n x ' + M.num(t[0] * 100, 1) + ' % sobre ' + M.money(o.base) + ' = ' + M.money(bruto) + '.');
       }
     } else if (o.conducta === 'B3') {
-      var top = L.uvt(o.opsTotal, o.ag) < p.topeOmision ? tf.b3TopeMenor : tf.b3TopeMayor; if (o.jnc) { top = tf.b3TopeJnc; }
-      var tar = (o.jnc ? tf.b3Jnc : tf.b3) / 100; s = Math.min(o.base * tar, top * U); topeTxt = s === top * U ? 'tope ' + M.num(top) + ' UVT' : 'sin tope';
-      res.pasos.push('Tarifa ' + M.num(tar * 100, 1) + ' % sobre lo omitido ' + M.money(o.base) + '; tope ' + M.num(top) + ' UVT.');
+      var bn = o.base || 0, bj = o.baseJnc || 0;
+      if (!(bn + bj > 0)) { res.sinBase = true; res.pasos.push('Escriba el valor de las operaciones omitidas: la sanci\u00f3n se calcula sobre lo omitido, no sobre un porcentaje supuesto.'); }
+      else {
+        var top = L.uvt(o.opsTotal, o.ag) < p.topeOmision ? tf.b3TopeMenor : tf.b3TopeMayor, sn = Math.min(bn * tf.b3 / 100, top * U), sj = Math.min(bj * tf.b3Jnc / 100, tf.b3TopeJnc * U), ts = [];
+        if (bn > 0) { res.pasos.push('Omitido sin jurisdicci\u00f3n no cooperante: ' + M.num(tf.b3, 1) + ' % de ' + M.money(bn) + ' = ' + M.money(bn * tf.b3 / 100) + '; tope ' + M.num(top) + ' UVT (num. 3).'); if (sn === top * U) { ts.push('tope ' + M.num(top) + ' UVT'); } }
+        if (bj > 0) { res.pasos.push('Omitido con jurisdicci\u00f3n no cooperante: ' + M.num(tf.b3Jnc, 1) + ' % de ' + M.money(bj) + ' = ' + M.money(bj * tf.b3Jnc / 100) + '; tope ' + M.num(tf.b3TopeJnc) + ' UVT (num. 4).'); if (sj === tf.b3TopeJnc * U) { ts.push('tope ' + M.num(tf.b3TopeJnc) + ' UVT'); } }
+        s = sn + sj; topeTxt = ts.length ? ts.join(' y ') : 'sin tope';
+      }
     } else if (o.conducta === 'B5') {
       s = Math.min(o.base * tf.b5 / 100, tf.b5Tope * U); topeTxt = s === tf.b5Tope * U ? 'tope ' + M.num(tf.b5Tope) + ' UVT' : 'sin tope';
       res.pasos.push('Tras emplazamiento: ' + M.num(tf.b5, 1) + ' % de las operaciones ' + M.money(o.base) + '; tope ' + M.num(tf.b5Tope) + ' UVT.');
     }
-    var min = p.sancionMin * U; if (s < min) { res.pasos.push('Se aplica la sanci\u00f3n m\u00ednima de ' + p.sancionMin + ' UVT (ET 639).'); s = min; topeTxt = 'm\u00ednimo 10 UVT'; }
-    if (o.reduccion) { s = s * 0.5; res.pasos.push('Reducci\u00f3n al 50 % (ET 640 o 260-11 A6/B6; no se combinan).'); }
-    res.valor = Math.round(s / 1000) * 1000; res.tope = topeTxt; res.uvt = U; res.fuente = (L.CONDUCTAS[o.conducta] || {}).fuente;
+    res.plena = s;
+    if (red && !res.sinBase) { s = s * L.RED[red].f; res.pasos.push(L.RED[red].txt + ' Queda en ' + M.money(Math.round(s)) + ' [Verificar con asesor].'); }
+    /* El minimo va al final: el art. 639 lo fija tambien para las sanciones reducidas */
+    var min = p.sancionMin * U; if (!res.sinBase && s < min) { res.pasos.push('Se aplica la sanci\u00f3n m\u00ednima de ' + p.sancionMin + ' UVT = ' + M.money(min) + ' (ET 639: rige tambi\u00e9n para las sanciones reducidas).'); s = min; topeTxt = 'm\u00ednimo ' + p.sancionMin + ' UVT'; }
+    res.valor = res.sinBase ? 0 : Math.round(s / 1000) * 1000; res.tope = topeTxt || 'sin tope'; res.uvt = U; res.red = red; res.fuente = (L.CONDUCTAS[o.conducta] || {}).fuente;
     res.pasos.push('Tarifas y topes de Par\u00e1metros del AG ' + p.ag + ' (' + p.estado + '; ' + p.fuentes.tarifas + ').');
     res.pasos.push('UVT de la sanci\u00f3n: ' + M.money(U) + ' [Verificar con asesor].');
     return res;

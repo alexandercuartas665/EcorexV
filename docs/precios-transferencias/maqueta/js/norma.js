@@ -1,0 +1,73 @@
+/* Precios de Transferencia - maqueta. Bloque de norma (auditoria de cabo a rabo, temas 3.5 a 3.7):
+   de donde sale la sujecion (preliminar hasta que el cliente entrega sus datos), aviso cuando el alcance
+   del informe local cambia, y programacion del pais por pais segun se presente o solo se notifique. */
+(function () {
+  'use strict';
+  var M = window.M, ACT = M.ACT, L = M.L, I = M.I;
+  function esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function pn(v) { return Number(String(v == null ? '' : v).replace(/\./g, '').replace(',', '.')) || 0; }
+  function hoy() { return M.iso(M.TODAY); }
+
+  /* ---------------- Origen de la sujecion ---------------- */
+  M.sujOrigen = function (e) {
+    var f = e.forms || {}, ok = function (k) { return !!f[k] && f[k].estado === 'Aceptado'; }, falta = [];
+    if (!ok('F1')) { falta.push('F1 (patrimonio e ingresos, con los estados financieros)'); }
+    if (!ok('MAT')) { falta.push('MAT (matriz de operaciones)'); }
+    return { firme: !falta.length, falta: falta };
+  };
+  M.sujOrigenHtml = function (e) {
+    var o = M.sujOrigen(e), inc = (e.suj && e.suj.incompleta) || [];
+    var html = o.firme ? '<div class="src-box" id="suj-origen" data-firme="1" style="margin-bottom:8px"><span class="pill t-green">Sujeci\u00f3n en firme</span> Calculada con los datos que entreg\u00f3 el cliente (F1 y matriz aceptados por la firma).</div>'
+      : '<div class="src-box" id="suj-origen" data-firme="0" style="margin-bottom:8px"><span class="pill t-amber">Sujeci\u00f3n preliminar</span> Calculada con cifras que digit\u00f3 la firma. Queda en firme cuando el cliente entregue y la firma acepte: ' + esc(o.falta.join(' y ')) + '.</div>';
+    if (inc.length) { html += '<div class="note amber" id="suj-incompleta" style="margin-bottom:8px">' + I('alert') + '<div><b>Sujeci\u00f3n incompleta.</b> Falta el principal de un pr\u00e9stamo (tipo ' + esc(inc.join(', ')) + '): hasta que se escriba no se puede decir si ese tipo se documenta (RN-PT-12).</div></div>'; }
+    return html;
+  };
+  /* Al aceptar el F1 mandan las cifras del cliente; se deja rastro de la diferencia con el estimado de la firma */
+  M.sujAdoptar = function (e, k) {
+    if (k === 'F1') {
+      var d = (e.forms.F1 && e.forms.F1.datos) || {}, cambios = [];
+      [['patrimonio', 'Patrimonio bruto'], ['ingresos', 'Ingresos']].forEach(function (c) {
+        var v = pn(d[c[0]]);
+        if (v > 0 && v !== e[c[0]]) { cambios.push(c[1] + ': la firma hab\u00eda estimado ' + M.money(e[c[0]] || 0) + ' y el F1 del cliente dice ' + M.money(v)); e[c[0]] = v; }
+      });
+      e.cifrasOrigen = { de: 'F1 del cliente', f: hoy(), por: M.ME.id };
+      M.log(e, 'Cifras de sujeci\u00f3n tomadas del F1 del cliente' + (cambios.length ? ': ' + cambios.join('; ') : ' (coinciden con el estimado de la firma)'));
+      M.recalc(e);
+    }
+    if (M.sujOrigen(e).firme && !e.sujFirmeEl) { e.sujFirmeEl = hoy(); M.log(e, 'Sujeci\u00f3n en firme: calculada con el F1 y la matriz que entreg\u00f3 el cliente y acept\u00f3 la firma'); }
+  };
+  var faOrig = ACT.formAceptar;
+  ACT.formAceptar = function (el) {
+    var e = M.F.e, k = el.getAttribute('data-k'), r = faOrig.apply(this, arguments);
+    if (r && e && e.forms[k] && e.forms[k].estado === 'Aceptado' && (k === 'F1' || k === 'MAT')) { M.sujAdoptar(e, k); M.persist(); M.refreshFicha(); }
+    return r;
+  };
+
+  /* ---------------- Cambio en el alcance del informe local y programacion del pais por pais ---------------- */
+  M.sujTipos = function (e) { return ((e.suj && e.suj.obligaciones && e.suj.obligaciones.IL && e.suj.obligaciones.IL.tipos) || []).join(','); };
+  var rc = M.recalc;
+  M.recalc = function (e) {
+    var antes = e.sujTiposVista; rc(e);
+    var ahora = M.sujTipos(e);
+    if (antes !== undefined && antes !== ahora && !e.borrador && !e.presentado) {
+      var a = antes ? antes.split(',') : [], b = ahora ? ahora.split(',') : [], entra = b.filter(function (t) { return a.indexOf(t) < 0; }), sale = a.filter(function (t) { return b.indexOf(t) < 0; }), tx = [];
+      if (entra.length) { tx.push('pasa(n) a documentarse el tipo ' + entra.join(', ')); }
+      if (sale.length) { tx.push('deja(n) de documentarse el tipo ' + sale.join(', ')); }
+      var g = M.user(e.gerenteId);
+      M.log(e, 'Cambi\u00f3 el alcance del informe local: ' + tx.join(' y ') + '. Aviso a ' + (g ? g.nombre : 'el gerente') + ' para revisar el plan y avisar al cliente');
+      e.sujCambios = (e.sujCambios || []).concat([{ f: hoy(), txt: tx.join(' y ') }]);
+      if (M.toast) { M.toast('Cambi\u00f3 el alcance del informe local: ' + tx.join(' y ')); }
+    }
+    e.sujTiposVista = ahora;
+    /* Si el pais por pais pasa de notificar a presentar (o al reves), cambia su fecha: la programacion la sigue */
+    if (e.alcance && e.alcance.CBC && e.vence) {
+      var v = M.iso(M.venceObl(e, 'CBC'));
+      (M.PROGS || []).forEach(function (p) {
+        if (p.encId !== e.id || p.obl !== 'CBC' || p.estado === 'Cumplida' || p.vence === v) { return; }
+        var era = p.vence; p.vence = v; if (!p.tareaId) { p.diasAntes = M.disparoDef(e, 'CBC'); }
+        (M.TAREAS || []).forEach(function (t) { if (t.encId === e.id && t.obl === 'CBC' && !t.hecho && t.vence) { t.vence = v; } });
+        M.log(e, 'Pa\u00eds por pa\u00eds: ahora ' + (M.cbcModo(e) === 'Presenta' ? 'se presenta el informe (d\u00e9cimo d\u00eda h\u00e1bil de diciembre)' : 'solo se notifica (con la declaraci\u00f3n informativa, en septiembre)') + '. Su vencimiento pasa del ' + M.fd(M.parseIso(era)) + ' al ' + M.fd(M.parseIso(v)));
+      });
+    }
+  };
+})();

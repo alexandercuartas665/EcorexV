@@ -377,10 +377,10 @@
   ACT.rgIaSug = function () {
     var e = F.e, o = M.opPrincipal(e), met = (o && o.metodo) || 'TU', pli = (o && o.pli) || 'MCG';
     e.fc3 = e.fc3 || { metodo: M.metodoIL(e), pli: M.pliIL(e), just: e.justMetodo || '', descarte: JSON.parse(JSON.stringify(e.descarte || {})) };
-    e.fc3.iaSug = { metodo: met, pli: pli, txt: 'Sugerencia de la IA (simulada): ' + met + ' (' + L.METODOS[met] + ')' + (met === 'PC' ? '' : ' con ' + pli) + ', porque la parte analizada es la compa\u00f1\u00eda colombiana con funciones de rutina y la base trae comparables de su actividad. Es solo consulta: no cambia los selectores. M\u00e9todo, parte analizada e indicador los decide una persona en el F-C3 (RN-PT-60; ERS 6.9.1).' };
-    e.aiUsageLog = e.aiUsageLog || []; e.aiUsageLog.push({ f: hoy(), u: M.ME.id, nodo: 'F-C3', res: 'Sugerencia consultiva', tokens: 600 });
+    e.fc3.iaSug = { metodo: met, pli: pli, txt: 'Revisi\u00f3n de la IA (simulada): lo que ya est\u00e1 elegido en la matriz, ' + met + ' (' + L.METODOS[met] + ')' + (met === 'PC' ? '' : ' con ' + pli) + ', no contradice los hechos del expediente (la parte analizada es la compa\u00f1\u00eda colombiana con funciones de rutina). La IA no propone otro m\u00e9todo ni decide: es solo consulta y no cambia los selectores. M\u00e9todo, parte analizada e indicador los decide una persona en el F-C3 (RN-PT-60; ERS 6.9.1).' };
+    e.aiUsageLog = e.aiUsageLog || []; e.aiUsageLog.push({ f: hoy(), u: M.ME.id, nodo: 'F-C3', res: 'Revisi\u00f3n consultiva', tokens: 600 });
     M.log(e, 'La IA sugiri\u00f3 ' + met + (met === 'PC' ? '' : ' con ' + pli) + ' en el F-C3; registrado como consulta, sin cambiar la decisi\u00f3n (RN-PT-60)');
-    M.refreshFicha(); M.toast('Sugerencia registrada: la decisi\u00f3n sigue siendo de la persona (RN-PT-60)'); return true;
+    M.refreshFicha(); M.toast('Revisi\u00f3n registrada: la IA no decide; la decisi\u00f3n es de la persona (RN-PT-60)'); return true;
   };
   var fcOrig = ACT.fc3Save;
   ACT.fc3Save = function () { var e = F.e, r = fcOrig(); if (r) { M.log(e, 'F-C3: m\u00e9todo ' + e.metodoIL + (e.metodoIL === 'PC' ? '' : ' e indicador ' + e.pliIL) + ' decididos por ' + M.ME.nombre + ' (persona), no por la IA (RN-PT-60)'); M.persist(); } return r; };
@@ -486,7 +486,7 @@
   function html90(e) {
     var cb = cobertura(e), sc = cb.filter(function (x) { return x.estado === 'Sin cubrir'; }), na = cb.filter(function (x) { return x.estado === 'No aplica'; }), pub = !!(e.doc && e.doc.pub);
     var rows = cb.map(function (x) { return '<div class="obl-row" data-num="' + x.num + '" style="padding:3px 0"><span class="code" style="min-width:58px">' + x.num + '</span><span style="flex:1;font-size:12px">' + esc(x.t) + '</span>' + (x.estado === 'Cubierto' ? pill('t-green', 'Nodo ' + x.c + (x.nest ? ' \u00b7 ' + esc(x.nest) : '')) : x.estado === 'No aplica' ? pill('t-slate', 'No aplica: ' + esc(x.na.motivo)) : pill('t-rose', 'Sin cubrir') + (firma() && !pub ? ' <button class="btn btn-sm" data-act="rgNa" data-num="' + x.num + '" id="rg-90-na-' + x.num.replace(/\./g, '-') + '">No aplica\u2026</button>' : '')) + '</div>'; }).join('');
-    return secHtml('rg-90', 'shield', 'Cobertura legal del informe local: 30 numerales del DUR 1.2.2.5.3 (RN-PT-90)', '<div style="columns:2;column-gap:14px">' + rows + '</div><div class="src-box">Cada numeral IL-x tiene un nodo de la biblioteca v' + M.bibVerDe(e) + ' que lo cubre o un "No aplica" con motivo. Un numeral sin cubrir impide que el documento pase a Candidato.</div>', (sc.length ? pill('t-rose', sc.length + ' sin cubrir \u00b7 bloquea Candidato', 'rg-90-est') : pill('t-green', (cb.length - na.length) + ' cubiertos' + (na.length ? ' \u00b7 ' + na.length + ' no aplica' : ''), 'rg-90-est')));
+    return secHtml('rg-90', 'shield', 'Cobertura legal del informe local: 30 numerales del DUR 1.2.2.2.1.1 a 1.2.2.2.1.5 (RN-PT-90)', '<div style="columns:2;column-gap:14px">' + rows + '</div><div class="src-box">Cada numeral IL-x tiene un nodo de la biblioteca v' + M.bibVerDe(e) + ' que lo cubre o un "No aplica" con motivo. Un numeral sin cubrir impide que el documento pase a Candidato.</div>', (sc.length ? pill('t-rose', sc.length + ' sin cubrir \u00b7 bloquea Candidato', 'rg-90-est') : pill('t-green', (cb.length - na.length) + ' cubiertos' + (na.length ? ' \u00b7 ' + na.length + ' no aplica' : ''), 'rg-90-est')));
   }
   ACT.rgNa = function (el) {
     var e = F.e, num = el.getAttribute('data-num'), x = cobertura(e).filter(function (q) { return q.num === num; })[0]; if (!x) { return false; }
@@ -573,7 +573,7 @@
     if (!e.alcance.IL) { return; }
     var sug = $('#fc3-sug');
     if (sug && !$('#rg-60-ia')) {
-      sug.insertAdjacentHTML('beforebegin', '<button class="btn btn-sm" data-act="rgIaSug" id="rg-60-ia">' + I('sparkles') + 'Pedir sugerencia a la IA (solo consulta)</button>');
+      sug.insertAdjacentHTML('beforebegin', '<button class="btn btn-sm" data-act="rgIaSug" id="rg-60-ia">' + I('sparkles') + 'Pedir a la IA que revise la elecci\u00f3n (solo consulta)</button>');
       if (e.fc3 && e.fc3.iaSug) { sug.parentNode.insertAdjacentHTML('beforebegin', '<div class="note" id="rg-60-sug" style="margin-top:8px;background:var(--t-violet-bg)">' + I('sparkles') + '<div>' + esc(e.fc3.iaSug.txt) + '</div></div>'); }
     }
     var h5 = h5Con('Comparables'), secEl = h5 && h5.closest('.sec');

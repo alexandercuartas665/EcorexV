@@ -282,11 +282,11 @@
   /* NV-B05 y NV-B06: corregir lo presentado con un encargo de correccion enlazado (RN-PT-107) */
   var SIT = { vol: 'Voluntaria, antes de requerimiento o pliego', req: 'Despu\u00e9s de requerimiento o pliego de cargos', liq: 'Despu\u00e9s de liquidaci\u00f3n oficial o resoluci\u00f3n sanci\u00f3n' };
   M.novSancionCorr = function (e, k, sit) {
-    var U = (M.L.param(e.ag) || M.L.param(2025)).uvtSancion, base = M.opsTotal(e);
+    var U = (M.L.param(e.ag) || M.L.param(2025)).uvtSancion, base = M.opsBase(e, ((e.suj && e.suj.tipos) || []).filter(function (t) { return t.documenta; }).map(function (t) { return t.tipo; }));
     if (sit === 'liq') { return { bloq: true, txt: 'No se puede corregir: despu\u00e9s de la liquidaci\u00f3n oficial o la resoluci\u00f3n sanci\u00f3n la correcci\u00f3n no procede (ET 260-11 A7 [Verificar con asesor]).' }; }
     if (k === 'IL') {
       var t = sit === 'vol' ? [0.01, 5000] : [0.04, 20000], s = Math.min(base * t[0], t[1] * U);
-      return { bloq: false, valor: s, txt: 'Sanci\u00f3n: ' + M.num(t[0] * 100) + ' % de las operaciones corregidas (' + M.money(base) + ') con tope de ' + M.num(t[1]) + ' UVT = <b>' + M.money(s) + '</b> (ET 260-11 A7 [Verificar con asesor]).' };
+      return { bloq: false, valor: s, txt: 'Sanci\u00f3n: ' + M.num(t[0] * 100) + ' % del valor de las operaciones que se corrigen, con tope de ' + M.num(t[1]) + ' UVT. Lo m\u00e1ximo, si se corrigieran todas las documentadas (' + M.money(base) + '), ser\u00eda <b>' + M.money(s) + '</b> (ET 260-11 A7 [Verificar con asesor]).' };
     }
     return { bloq: false, txt: sit === 'vol' ? 'Sanci\u00f3n autoliquidada por la inconsistencia (B2 a B4) <b>reducida al 50 %</b> por corregir antes del pliego o requerimiento (ET 260-11 B6 [Verificar con asesor]). XML con concepto 2 (reemplazo), Res. 227.' : 'Sanci\u00f3n por la inconsistencia (B2 a B4) <b>sin la reducci\u00f3n del 50 %</b>: ya hubo pliego o requerimiento (ET 260-11 B6 [Verificar con asesor]).' };
   };
@@ -729,7 +729,7 @@
     ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) {
       if (b[k] && !a[k]) {
         a[k] = true; e.oblEstado[k] = { estado: 'Pendiente', acuse: '' }; nuevas.push(k);
-        var tpl = M.PROGS.filter(function (q) { return q.obl === k; })[0] || {}, vence = k === 'CBC' ? e.venceCbc : e.vence;
+        var tpl = M.PROGS.filter(function (q) { return q.obl === k; })[0] || {}, vence = M.venceObl(e, k);
         M.PROGS.push({ id: 'pg-' + e.id + '-' + k, encId: e.id, obl: k, flujo: M.FLUJO_POR_OBL[k], diasAntes: tpl.diasAntes || 60, vence: M.iso(vence), activa: true, responsableId: k === 'DI' || k === 'CBC' ? 'u-ger' : 'u-doc', tablero: 'Encargos PT', estado: 'Programada', nueva: 'Vinculado tard\u00edo' });
       }
     });

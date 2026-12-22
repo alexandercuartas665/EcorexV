@@ -58,7 +58,7 @@
     var html = '<h4>Grupo y vinculados</h4><p class="hint">El pa\u00eds define si es jurisdicci\u00f3n no cooperante (JNC); el tipo de vinculaci\u00f3n va al formato 1125.</p><div class="fx">';
     html += fld('\u00bfGrupo multinacional?', '<label class="switch"><input type="checkbox" data-on="change:wzChk" data-k="grupo" ' + (W.grupo ? 'checked' : '') + '><span></span></label>', '');
     html += fld('\u00bfLa matriz es colombiana?', '<label class="switch"><input type="checkbox" data-on="change:wzChk" data-k="matrizCol" ' + (W.matrizCol ? 'checked' : '') + '><span></span></label>', '');
-    html += fld('Ingresos consolidados del grupo (COP)', inp('consolidados', W.consolidados || ''), '', null, 'Presenta CbC si es matriz y supera 81.000.000 UVT');
+    html += fld('Ingresos consolidados del grupo en ' + (W.ag - 1) + ' (COP)', inp('consolidados', W.consolidados || ''), '', null, 'Del a\u00f1o inmediatamente anterior (DUR 1.2.2.2.3.3). Presenta el pa\u00eds por pa\u00eds si es matriz y supera 81.000.000 UVT');
     html += fld('Matriz controlante', inp('matriz', W.matriz), 'w6');
     html += '</div><div class="form-head" style="margin-top:16px"><b>Vinculados</b><span class="sp"></span><button class="btn btn-sm" data-act="wzAddVinc" id="wz-addvinc">' + I('plus') + 'Vinculado</button></div>';
     html += '<table class="dt mtx"><thead><tr><th>Nombre</th><th>Pa\u00eds</th><th>Tipo</th><th>Tax ID</th><th></th></tr></thead><tbody>' + W.vinculados.map(function (v, i) {
@@ -68,7 +68,7 @@
   }
   function s3() {
     var p = L.param(W.ag), ok = L.aprobado(W.ag);
-    var html = '<h4>Cifras del a\u00f1o gravable ' + W.ag + '</h4><p class="hint">Se convierten a UVT con el valor del a\u00f1o (par\u00e1metro, no c\u00f3digo).</p>';
+    var html = '<h4>Cifras del a\u00f1o gravable ' + W.ag + '</h4><p class="hint">Se convierten a UVT con el valor del a\u00f1o (par\u00e1metro, no c\u00f3digo). Son un <b>estimado de la firma</b>: se confirman con el F1 y los estados financieros del cliente.</p>';
     if (!ok) { return html + '<div class="note" style="background:var(--t-rose-bg);color:var(--t-rose)" id="wz-block">' + I('lock') + '<div><b>Bloqueado (RN-PT-01):</b> los par\u00e1metros del AG ' + W.ag + ' est\u00e1n en <b>' + p.estado + '</b>. El socio o la responsable de metodolog\u00eda deben aprobarlos en <b>Par\u00e1metros del a\u00f1o</b> antes de calcular obligaciones.</div></div>'; }
     html += '<div class="fx">' + fld('Patrimonio bruto a 31-dic (COP) <span class="req">*</span>', inp('patrimonio', W.patrimonio || '', 'id="wz-pat" style="text-align:right"'), 'w3', W.errs.pat) + fld('Ingresos brutos del a\u00f1o (COP) <span class="req">*</span>', inp('ingresos', W.ingresos || '', 'id="wz-ing" style="text-align:right"'), 'w3', W.errs.ing) + '</div>';
     var pu = L.uvt(W.patrimonio, W.ag), iu = L.uvt(W.ingresos, W.ag);
@@ -86,24 +86,24 @@
       return '<tr><td><select class="in" data-on="change:wzO" data-i="' + i + '" data-f="tipo">' + Object.keys(L.TIPOS).filter(function (k) { return L.TIPOS[k][1] !== 'X'; }).map(function (k) { return '<option value="' + k + '" ' + (k === o.tipo ? 'selected' : '') + '>' + h(L.tipoTxt(k)) + '</option>'; }).join('') + '</select></td><td><select class="in" data-on="change:wzO" data-i="' + i + '" data-f="vinculadoId">' + W.vinculados.map(function (v) { return '<option value="' + v.id + '" ' + (v.id === o.vinculadoId ? 'selected' : '') + '>' + h(v.nombre) + (L.isJnc(v.pais, W.ag) ? ' (JNC)' : '') + '</option>'; }).join('') + '</select></td><td><input class="in" style="text-align:right" data-on="change:wzO" data-i="' + i + '" data-f="monto" value="' + (o.monto || '') + '"></td><td>' + (L.esPrestamo(o.tipo) ? '<input class="in" style="text-align:right" data-on="change:wzO" data-i="' + i + '" data-f="principal" value="' + (o.principal || '') + '">' : '<span class="muted">\u2014</span>') + '</td><td><button class="rm" data-act="wzRmOp" data-i="' + i + '">\u00d7</button></td></tr>';
     }).join('') + '</tbody></table>';
     if (s.tipos.length) {
-      html += '<table class="dt" style="margin-top:12px" id="wz-suj"><thead><tr><th>Tipo</th><th class="num">UVT</th><th class="num">JNC UVT</th><th>Resultado</th></tr></thead><tbody>' + s.tipos.map(function (t) { return '<tr><td class="ro">' + h(L.tipoTxt(t.tipo)) + '</td><td class="ro num">' + M.num(t.uvt) + '</td><td class="ro num">' + M.num(t.jncUvt) + '</td><td class="ro">' + (t.documenta ? '<span class="pill t-blue">Documenta</span>' : '<span class="pill t-slate">Solo declara</span>') + ' <span class="muted">' + h(t.motivo) + '</span></td></tr>'; }).join('') + '</tbody></table>';
+      html += '<table class="dt" style="margin-top:12px" id="wz-suj"><thead><tr><th>Tipo</th><th class="num">UVT</th><th class="num">JNC UVT</th><th>Resultado</th></tr></thead><tbody>' + s.tipos.map(function (t) { return '<tr><td class="ro">' + h(L.tipoTxt(t.tipo)) + '</td><td class="ro num">' + M.num(t.uvt) + '</td><td class="ro num">' + M.num(t.jncUvt) + '</td><td class="ro">' + (t.documenta ? '<span class="pill t-blue">Documenta</span>' : t.incompleta ? '<span class="pill t-amber">Incompleta</span>' : '<span class="pill t-slate">Solo declara</span>') + ' <span class="muted">' + h(t.motivo) + '</span></td></tr>'; }).join('') + '</tbody></table>';
     }
     if (W.errs.ops) { html += '<div class="msg" style="color:var(--danger);font-size:12px;margin-top:6px">' + h(W.errs.ops) + '</div>'; }
     return html;
   }
   function s5() {
     var s = suj(), v = L.vencimiento(W.nit, W.ag), vc = L.vencimientoCbc(W.ag);
-    var html = '<h4>Obligaciones calculadas</h4><p class="hint">Cada resultado muestra la regla, la cifra y su fuente. Puede agregar una obligaci\u00f3n voluntaria (queda marcada como decisi\u00f3n manual).</p><div class="obl-grid" id="wz-obl">';
+    var html = '<h4>Obligaciones calculadas (preliminar)</h4><div class="note amber" id="wz-prelim" style="margin-bottom:10px">' + I('alert') + '<div><b>Sujeci\u00f3n preliminar.</b> Sale de las cifras que la firma digit\u00f3 en este asistente, sin soporte del cliente. Queda en firme cuando el cliente entregue el F1 (patrimonio e ingresos, con sus estados financieros) y la matriz de operaciones, y la firma los acepte.</div></div><p class="hint">Cada resultado muestra la regla, la cifra y su fuente. Puede agregar una obligaci\u00f3n voluntaria (queda marcada como decisi\u00f3n manual).</p><div class="obl-grid" id="wz-obl">';
     ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) {
       var o = s.obligaciones[k], on = o.aplica || !!W.manual[k];
-      html += '<div class="oblcard ' + (on ? '' : 'off') + '" data-obl="' + k + '"><span class="big">' + M.OBL_CORTO[k] + '</span><div style="flex:1"><div class="t">' + M.OBL_TXT[k] + (on ? ' \u00b7 vence ' + M.fd(k === 'CBC' ? vc.fecha : v.fecha) : '') + '</div><div class="s">' + h(o.motivo) + (W.manual[k] && !o.aplica ? ' \u00b7 <b>agregada manualmente</b>' : '') + '</div><div class="src-box">Fuente: <b>' + h(o.fuente) + '</b></div></div>' + (!o.aplica ? '<button class="btn btn-sm" data-act="wzManual" data-k="' + k + '">' + (W.manual[k] ? 'Quitar' : 'Agregar') + '</button>' : '') + '</div>';
+      html += '<div class="oblcard ' + (on ? '' : 'off') + '" data-obl="' + k + '"><span class="big">' + M.OBL_CORTO[k] + '</span><div style="flex:1"><div class="t">' + M.OBL_TXT[k] + (on ? (k === 'CBC' && o.modo !== 'Presenta' ? ' \u00b7 se notifica ' + (s.obligaciones.DI.aplica || W.manual.DI ? 'con la DI' : 'por correo') + ', hasta el ' + M.fd(v.fecha) : ' \u00b7 vence ' + M.fd(k === 'CBC' ? vc.fecha : v.fecha)) : '') + '</div><div class="s">' + h(o.motivo) + (W.manual[k] && !o.aplica ? ' \u00b7 <b>agregada manualmente</b>' : '') + '</div><div class="src-box">Fuente: <b>' + h(o.fuente) + '</b></div></div>' + (!o.aplica ? '<button class="btn btn-sm" data-act="wzManual" data-k="' + k + '">' + (W.manual[k] ? 'Quitar' : 'Agregar') + '</button>' : '') + '</div>';
     });
     html += '</div><div class="note" style="margin-top:12px">' + I('alert') + '<div>Regla de sujeci\u00f3n: ' + h(s.reglas[0].txt) + ' <span class="src">' + s.reglas[0].fuente + '</span></div></div>';
     return html;
   }
   function s6() {
     var a = alcance(), vence = L.vencimiento(W.nit, W.ag).fecha, vc = L.vencimientoCbc(W.ag).fecha;
-    if (!W.progs) { W.progs = {}; ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) { W.progs[k] = { dias: M.DISPARO_DEF[k], resp: k === 'IL' || k === 'IM' ? 'u-doc' : 'u-ger', activa: true }; }); }
+    if (!W.progs) { W.progs = {}; ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) { W.progs[k] = { dias: k === 'CBC' && suj().obligaciones.CBC.modo !== 'Presenta' ? 45 : M.DISPARO_DEF[k], resp: k === 'IL' || k === 'IM' ? 'u-doc' : 'u-ger', activa: true }; }); }
     var html = '<h4>Programar flujos de trabajo</h4><p class="hint">El programador disparar\u00e1 cada flujo N d\u00edas antes del vencimiento: crea la tarea en el tablero <b>Encargos PT</b> y env\u00eda los formularios F1-F4 al cliente.</p>';
     html += '<table class="dt mtx" id="wz-progs"><thead><tr><th>Obligaci\u00f3n</th><th>Flujo</th><th>D\u00edas antes</th><th>Dispara</th><th>Responsable</th><th>Activa</th></tr></thead><tbody>';
     ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) {
@@ -144,6 +144,7 @@
     if (W.step === 1 && W.vinculados.some(function (v) { return !v.taxId; })) { e.vinc = 'Todos los vinculados requieren Tax ID (RN-PT-31)'; }
     if (W.step === 2) { if (!L.aprobado(W.ag)) { e.block = 'RN-PT-01'; } if (!W.patrimonio) { e.pat = 'Obligatorio'; } if (!W.ingresos) { e.ing = 'Obligatorio'; } }
     if (W.step === 3 && (!W.operaciones.length || W.operaciones.some(function (o) { return !(o.monto > 0); }))) { e.ops = 'Cada operaci\u00f3n necesita monto mayor que cero'; }
+    if (W.step === 3 && !e.ops && W.operaciones.some(function (o) { return L.esPrestamo(o.tipo) && !(o.principal > 0); })) { e.ops = 'Un pr\u00e9stamo (tipos 13 y 42) necesita el principal: el tope se mide con ese dato y, en blanco, la sujeci\u00f3n no se puede concluir (RN-PT-12)'; }
     return e;
   }
   M.wzNext = ACT.wzNext = function () {
@@ -163,7 +164,7 @@
     var nDisp = 0;
     ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) {
       if (!a[k]) { return; }
-      var pp = W.progs[k], p = { id: M.uid('pg'), encId: e.id, obl: k, flujo: M.FLUJO_POR_OBL[k], diasAntes: pp.dias, vence: M.iso(k === 'CBC' ? e.venceCbc : e.vence), activa: pp.activa, responsableId: pp.resp, tablero: 'Encargos PT', estado: 'Programada', tareaId: null };
+      var pp = W.progs[k], p = { id: M.uid('pg'), encId: e.id, obl: k, flujo: M.FLUJO_POR_OBL[k], diasAntes: pp.dias, vence: M.iso(M.venceObl(e, k)), activa: pp.activa, responsableId: pp.resp, tablero: 'Encargos PT', estado: 'Programada', tareaId: null };
       M.PROGS.push(p);
       if (p.activa && M.addDays(M.parseIso(p.vence), -p.diasAntes) <= M.TODAY) { nDisp++; }
     });

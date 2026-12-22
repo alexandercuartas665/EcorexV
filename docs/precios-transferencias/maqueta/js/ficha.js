@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var M = window.M, L = M.L, h = M.h, I = M.I, ACT = M.ACT, ON = M.ON;
-  var F = M.F = { e: null, tab: 'resumen', bg: null, sanc: { conducta: 'B1', dias: 12, reduccion: false } };
+  var F = M.F = { e: null, tab: 'resumen', bg: null, sanc: { conducta: 'B1', dias: 12, red: '' } };
 
   /* ---------------- Chequeos automaticos: los calcula el sistema, nadie los aprueba ---------------- */
   M.chequeos = function (e) {
@@ -119,12 +119,12 @@
     html += '<div class="who-c"><span class="tile" style="background:' + c.color + '">' + h(c.nombre.charAt(0)) + '</span><div><div class="nm">' + h(c.nombre) + '</div><div class="sb">NIT ' + L.nitFmt(c.nit) + ' \u00b7 ' + h(c.ciudad) + '</div></div></div>';
     html += '<div style="display:flex;gap:6px;flex-wrap:wrap">' + L.semHtml(e.sem) + M.etapaPill(e.etapa) + '<span class="pill t-violet">AG ' + e.ag + '</span>' + (e.correccion ? '<span class="pill t-amber">Correcci\u00f3n</span>' : '') + '</div>';
     html += '<div class="muted" style="font-size:11.5px">' + h(e.sem.txt) + ' \u00b7 regla de sem\u00e1foro RN-PT-92</div>';
-    html += '<h6>Obligaciones y vencimientos</h6><div>';
+    html += '<h6>Obligaciones y vencimientos</h6>' + (M.sujOrigenHtml ? M.sujOrigenHtml(e) : '') + '<div>';
     ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) {
-      var on = e.alcance[k], st = e.oblEstado[k] || {}, v = k === 'CBC' ? e.venceCbc : e.vence;
-      html += '<div class="obl-row"><span class="k">' + M.OBL_CORTO[k] + '</span><span>' + (on ? M.fd(v) : '<span class="muted">No aplica</span>') + '</span><span class="sp"></span>' + (on ? '<span class="pill ' + (st.estado === 'Presentada' || st.estado === 'Notificada' ? 't-green' : 't-amber') + '" title="' + h(st.acuse || '') + '">' + h(st.estado) + '</span>' : '') + (M.novOblBtn ? M.novOblBtn(e, k) : '') + '</div>';
+      var on = e.alcance[k], st = e.oblEstado[k] || {}, v = M.venceObl(e, k), nt = on && k === 'CBC' && M.cbcModo(e) === 'Notifica' ? ' <span class="src" id="cbc-como" title="Quien solo notifica lo hace en la fecha de la declaraci\u00f3n informativa; diciembre es para quien presenta el informe">' + (e.alcance.DI ? 'va en el F120' : 'por correo') + '</span>' : '';
+      html += '<div class="obl-row"><span class="k">' + M.OBL_CORTO[k] + '</span><span>' + (on ? M.fd(v) + nt : '<span class="muted">No aplica</span>') + '</span><span class="sp"></span>' + (on ? '<span class="pill ' + (st.estado === 'Presentada' || st.estado === 'Notificada' ? 't-green' : 't-amber') + '" title="' + h(st.acuse || '') + '">' + h(st.estado) + '</span>' : '') + (M.novOblBtn ? M.novOblBtn(e, k) : '') + '</div>';
     });
-    html += '</div><div class="src-box">Vence el <b>' + e.venceOrd + '.\u00ba d\u00eda h\u00e1bil</b> de septiembre de ' + (e.ag + 1) + ' por d\u00edgito ' + L.ultimoDigito(c.nit) + ' del NIT \u00b7 D. 2229/2023 art. 1.6.1.13.2.28. CbC: 10.\u00ba h\u00e1bil de diciembre.</div>';
+    html += '</div><div class="src-box">Vence el <b>' + e.venceOrd + '.\u00ba d\u00eda h\u00e1bil</b> de septiembre de ' + (e.ag + 1) + ' por d\u00edgito ' + L.ultimoDigito(c.nit) + ' del NIT \u00b7 D. 2229/2023 art. 1.6.1.13.2.28.' + (e.alcance.CBC ? (M.cbcModo(e) === 'Presenta' ? ' Pa\u00eds por pa\u00eds: presenta el informe, 10.\u00ba h\u00e1bil de diciembre.' : ' Pa\u00eds por pa\u00eds: solo notifica, ' + (e.alcance.DI ? 'dentro de la declaraci\u00f3n informativa' : 'por correo') + ', en esa misma fecha.') : '') + '</div>';
     if (M.ME.cara === 'firma') {
       html += '<h6>Compuertas (decide una persona)</h6><div class="gate-l">' + M.gates(e).map(function (g) { return '<div class="gate-it ' + (g.na ? 'na' : g.ok ? 'ok' : 'no') + '" data-gate="' + g.id + '" data-est="' + g.estado + '"><span class="ic">' + (g.na ? '\u2013' : g.ok ? '\u2713' : '!') + '</span><div><b>' + g.id + ' \u00b7 ' + g.n + ' \u00b7 ' + g.estado + '</b><span>' + h(g.motivo) + '</span></div></div>'; }).join('') + '</div>';
       html += '<h6>Chequeos autom\u00e1ticos (los calcula el sistema)</h6><div class="gate-l">' + M.chequeos(e).map(function (c) { return '<div class="gate-it ' + (c.ok ? 'ok' : 'no') + '" data-chk="' + c.id + '"><span class="ic">' + (c.ok ? '\u2713' : '!') + '</span><div><b>' + c.n + '</b><span>' + h(c.motivo) + '</span></div></div>'; }).join('') + '</div>';
@@ -182,7 +182,7 @@
     });
     html += '</div></div>';
     html += '<div class="sec full"><div class="sec-h">' + I('sheet') + '<h5>Sujeci\u00f3n por tipo de operaci\u00f3n (tope ' + M.num(p.topeTipo) + ' UVT; parte JNC ' + M.num(p.topeJnc) + ' UVT)</h5></div><table class="dt"><thead><tr><th>Tipo</th><th class="num">Monto base</th><th class="num">UVT</th><th class="num">Parte JNC (UVT)</th><th>Resultado</th></tr></thead><tbody>';
-    s.tipos.forEach(function (t) { html += '<tr><td class="ro">' + h(L.tipoTxt(t.tipo)) + (L.esPrestamo(t.tipo) ? ' <span class="src" title="Los pr\u00e9stamos se miden por el principal (DUR 1.2.2.1.2)">principal</span>' : '') + '</td><td class="ro num">' + M.money(t.total) + '</td><td class="ro num">' + M.num(t.uvt) + '</td><td class="ro num">' + M.num(t.jncUvt) + '</td><td class="ro">' + (t.documenta ? '<span class="pill t-blue">Documenta en IL</span>' : '<span class="pill t-slate">Solo se declara</span>') + ' <span class="muted">' + h(t.motivo) + '</span></td></tr>'; });
+    s.tipos.forEach(function (t) { html += '<tr><td class="ro">' + h(L.tipoTxt(t.tipo)) + (L.esPrestamo(t.tipo) ? ' <span class="src" title="Los pr\u00e9stamos se miden por el principal (DUR 1.2.2.1.2)">principal</span>' : '') + '</td><td class="ro num">' + M.money(t.total) + '</td><td class="ro num">' + M.num(t.uvt) + '</td><td class="ro num">' + M.num(t.jncUvt) + '</td><td class="ro">' + (t.documenta ? '<span class="pill t-blue">Documenta en IL</span>' : t.incompleta ? '<span class="pill t-amber">Incompleta</span>' : '<span class="pill t-slate">Solo se declara</span>') + ' <span class="muted">' + h(t.motivo) + '</span></td></tr>'; });
     html += '</tbody></table></div>';
     html += '<div class="sec"><div class="sec-h">' + I('gauge') + '<h5>Avance</h5></div>' + M.barHtml(e.avance) + '<div class="step-chain" style="margin-top:10px">' + M.COLUMNAS.map(function (c, i) { var k = M.COLUMNAS.indexOf(e.etapa); return (i ? '<i>\u203a</i>' : '') + '<span class="' + (i < k ? 'done' : i === k ? 'cur' : '') + '">' + h(c) + '</span>'; }).join('') + '</div></div>';
     if (M.ME.cara === 'firma') {
@@ -405,20 +405,29 @@
   ACT.verProgs = function () { if (F.bg) { M.closeModal(F.bg); } M.showTab('prog'); };
 
   /* ---------------- Sanciones (calculadora de exposicion) ---------------- */
+  M.sancBase = function (e, conducta) {
+    var hayP = (e.operaciones || []).some(function (o) { return L.esPrestamo(o.tipo); }), nota = hayP ? ' (en los pr\u00e9stamos cuenta el principal, no los intereses: ET 260-11 par. 2)' : '';
+    if (conducta === 'A1') { var tp = ((e.suj && e.suj.tipos) || []).filter(function (t) { return t.documenta; }).map(function (t) { return t.tipo; }); return { v: M.opsBase(e, tp), txt: 'operaciones sujetas a documentar' + (tp.length ? ' (tipos ' + tp.join(', ') + ')' : ' (ning\u00fan tipo documenta)') + nota }; }
+    return { v: M.opsBase(e), txt: 'operaciones con vinculados' + nota };
+  };
   function tSanc(e) {
-    var s = F.sanc, base = s.conducta === 'B3' ? Math.round(M.opsTotal(e) * 0.2) : M.opsTotal(e);
+    var s = F.sanc, ext = s.conducta === 'B1' || s.conducta === 'A1', b = M.sancBase(e, s.conducta), ops = L.redOpciones(s.conducta);
+    if (s.red && ops.indexOf(s.red) < 0) { s.red = ''; }
     var pres = s.unidad === 'habiles' ? L.sumarHabiles(e.vence, s.dias) : M.addDays(e.vence, s.dias);
-    var r = L.sancion({ conducta: s.conducta, base: base, vence: e.vence, presenta: pres, jnc: (e.vinculados || []).some(function (v) { return L.isJnc(v.pais, F.e.ag); }), opsTotal: M.opsTotal(e), ag: e.ag, reduccion: s.reduccion });
-    var html = '<div class="note blue" style="margin-bottom:12px">' + I('alert') + '<div>Calculadora de <b>exposici\u00f3n</b> (no es una liquidaci\u00f3n oficial). Tarifas y topes de ET 260-11 como par\u00e1metros; marca [Verificar] donde la norma cambia.</div></div>';
+    var r = L.sancion({ conducta: s.conducta, base: s.conducta === 'B3' ? (s.omit || 0) : b.v, baseJnc: s.conducta === 'B3' ? (s.omitJnc || 0) : 0, vence: e.vence, presenta: pres, opsTotal: M.opsBase(e), ag: e.ag, red: s.red });
+    var html = '<div class="note blue" style="margin-bottom:12px">' + I('alert') + '<div>Calculadora de <b>exposici\u00f3n</b> (no es una liquidaci\u00f3n oficial). Cubre cuatro conductas del art. 260-11. <span id="sanc-fuera">' + h(L.SANC_FUERA) + '</span></div></div>';
     html += '<div class="fx"><div class="fld w3"><label>Conducta</label><select class="in" id="sanc-conducta" data-on="change:sanc" data-f="conducta">' + Object.keys(L.CONDUCTAS).map(function (k) { return '<option value="' + k + '" ' + (k === s.conducta ? 'selected' : '') + '>' + k + ' \u00b7 ' + L.CONDUCTAS[k].txt + '</option>'; }).join('') + '</select></div>';
-    if (s.conducta === 'B1' || s.conducta === 'A1') { html += '<div class="fld"><label>D\u00edas de retraso</label><input class="in" id="sanc-dias" type="number" value="' + s.dias + '" data-on="change:sanc" data-f="dias"></div><div class="fld"><label>Contados en</label><select class="in" id="sanc-unidad" data-on="change:sanc" data-f="unidad"><option value="calendario" ' + (s.unidad !== 'habiles' ? 'selected' : '') + '>D\u00edas calendario</option><option value="habiles" ' + (s.unidad === 'habiles' ? 'selected' : '') + '>D\u00edas h\u00e1biles</option></select></div>'; }
-    html += '<div class="fld"><label>Reducci\u00f3n 50 %</label><label class="switch"><input type="checkbox" id="sanc-red" ' + (s.reduccion ? 'checked' : '') + ' data-on="change:sanc" data-f="reduccion"><span></span></label></div></div>';
-    html += '<div class="calc" style="margin-top:12px" id="sanc-res">' + (s.conducta === 'B1' || s.conducta === 'A1' ? '<div class="calc-row"><span>Venc\u00eda el ' + M.fd(e.vence) + ' \u00b7 se presenta el ' + M.fd(pres) + '</span><span></span></div>' : '') + '<div class="calc-row"><span>Base: ' + (s.conducta === 'B3' ? 'operaciones omitidas (ejemplo 20 %)' : 'valor total de operaciones con vinculados') + '</span><span>' + M.money(base) + '</span></div>' + r.pasos.map(function (p) { return '<div class="calc-row"><span>' + h(p) + '</span><span></span></div>'; }).join('') + '<div class="calc-row tot"><span>Exposici\u00f3n estimada (' + h(r.tope) + ')</span><span id="sanc-valor">' + M.money(r.valor) + '</span></div></div>';
-    html += '<div class="src-box">Fuente: <b>' + h(r.fuente) + '</b> \u00b7 sanci\u00f3n m\u00ednima ET 639 \u00b7 reducciones ET 640 / 260-11 A6-B6</div>';
+    if (ext) { html += '<div class="fld"><label>D\u00edas de retraso</label><input class="in" id="sanc-dias" type="number" value="' + s.dias + '" data-on="change:sanc" data-f="dias"></div><div class="fld"><label>Contados en</label><select class="in" id="sanc-unidad" data-on="change:sanc" data-f="unidad"><option value="calendario" ' + (s.unidad !== 'habiles' ? 'selected' : '') + '>D\u00edas calendario</option><option value="habiles" ' + (s.unidad === 'habiles' ? 'selected' : '') + '>D\u00edas h\u00e1biles</option></select></div>'; }
+    if (s.conducta === 'B3') { html += '<div class="fld w3"><label>Valor omitido, sin jurisdicci\u00f3n no cooperante (COP)</label><input class="in" id="sanc-omit" inputmode="numeric" style="text-align:right" value="' + (s.omit || '') + '" data-on="change:sanc" data-f="omit"></div><div class="fld w3"><label>Valor omitido con jurisdicci\u00f3n no cooperante (COP)</label><input class="in" id="sanc-omit-jnc" inputmode="numeric" style="text-align:right" value="' + (s.omitJnc || '') + '" data-on="change:sanc" data-f="omitJnc"></div>'; }
+    html += '<div class="fld w4"><label>Reducci\u00f3n</label><select class="in" id="sanc-red" data-on="change:sanc" data-f="red"><option value="">Sin reducci\u00f3n</option>' + ops.map(function (k) { return '<option value="' + k + '" ' + (k === s.red ? 'selected' : '') + '>' + L.RED[k].corto + '</option>'; }).join('') + '</select><span class="help">' + (s.red ? h(L.RED[s.red].txt) : (ext || s.conducta === 'B5' ? 'En esta conducta solo cabe la del art. 640, que depende de los antecedentes; la del 260-11 no la cubre.' : 'Elija una sola: no se combinan.')) + '</span></div></div>';
+    html += '<div class="calc" style="margin-top:12px" id="sanc-res">' + (ext ? '<div class="calc-row"><span>Venc\u00eda el ' + M.fd(e.vence) + ' \u00b7 se presenta el ' + M.fd(pres) + '</span><span></span></div>' : '');
+    html += s.conducta === 'B3' ? '<div class="calc-row"><span>Base: lo omitido que usted escribi\u00f3</span><span>' + M.money((s.omit || 0) + (s.omitJnc || 0)) + '</span></div>' : '<div class="calc-row" id="sanc-base"><span>Base: ' + h(b.txt) + '</span><span>' + M.money(b.v) + '</span></div>';
+    html += r.pasos.map(function (p) { return '<div class="calc-row"><span>' + h(p) + '</span><span></span></div>'; }).join('') + '<div class="calc-row tot"><span>Exposici\u00f3n estimada (' + h(r.tope) + ')</span><span id="sanc-valor">' + (r.sinBase ? 'Falta el valor omitido' : M.money(r.valor)) + '</span></div></div>';
+    html += '<div class="src-box">Fuente: <b>' + h(r.fuente) + '</b> \u00b7 sanci\u00f3n m\u00ednima ET 639 \u00b7 reducciones ET 640 y 260-11 lit. B num. 6 (no se combinan)</div>';
     F.lastSancion = r;
     return html;
   }
-  ON.sanc = function (el) { var f = el.getAttribute('data-f'); F.sanc[f] = f === 'reduccion' ? el.checked : f === 'dias' ? Number(el.value) : el.value; renderBody(); };
+  ON.sanc = function (el) { var f = el.getAttribute('data-f'); F.sanc[f] = f === 'dias' ? Number(el.value) : f === 'omit' || f === 'omitJnc' ? (Number(String(el.value).replace(/[^\d]/g, '')) || 0) : el.value; renderBody(); };
 
   /* ---------------- Bitacora ---------------- */
   function tBit(e) {

@@ -2,6 +2,17 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-22 - ECOREX.desarrollo: la actividad de linea puede crear su tarea, v0.16.522 (ADR-0258 punto 7, rama feat/actividad-crea-tarea)
+
+- Pedido del usuario por medio de ECOREX.formularios_sol: cada actividad del lead crea UNA tarea para su responsable. Se
+  conservan las dos; reasignar o quitar la actividad despues no toca la tarea.
+- CREAR_TAREA admite `assigneeField` (campo con el usuario responsable) y `dueDateField` (vencimiento; sin hora, al final
+  del dia en la zona de la empresa). El numero queda en la actividad por `marcaCreadaField`.
+- Si la regla falla al crear la actividad, esta queda guardada y la persona ve un aviso. Sin migracion.
+- Sin configurar la regla no cambia nada. El concepto de los leads trae FRM-LEAD y su flujo: el usuario eligio uno nuevo,
+  "Actividad comercial", en el mismo tablero.
+- **Siguiente**: desplegar junto con la pestana Aprobados al pasar el CI (OK del usuario); despues configura ECOREX.formularios_sol.
+
 ## 2026-12-22 - ECOREX.desarrollo: pestana Aprobados en el buzon de compras DIAN, v0.16.522 (rama feat/buzon-tab-aprobados)
 
 - Trabajo de ECOREX.soldarco. /autorizacion-compras-dian tiene ahora dos pestanas: "En proceso" (la de siempre) y

@@ -1,6 +1,6 @@
 # ADR-0258: la actividad por linea puede ser un formulario hijo completo
 
-- Estado: aceptada (2026-12-22); puntos 1, 4 y 5 revisados el mismo dia, antes de activarla en ninguna empresa. Extiende ADR-0257 y ADR-0085.
+- Estado: aceptada (2026-12-22), punto 7 agregado el mismo dia; puntos 1, 4 y 5 revisados el mismo dia, antes de activarla en ninguna empresa. Extiende ADR-0257 y ADR-0085.
 
 ## Contexto
 
@@ -26,9 +26,15 @@ definicion, y sus hijos se guardan siempre como borrador: no validan obligatorio
    (`CreateRowRecordAsync`). Tampoco hay autoguardado: cerrar sin guardar no cambia nada. Quitar la actividad o borrar la linea retira el suyo (soft-delete auditado), y solo despues de
    haber guardado la linea.
 6. Una actividad registrada antes de esta decision se convierte al abrirla y guardarla: el hijo nace con sus datos.
+7. Una actividad puede crear UNA tarea para su responsable (decision del usuario: se conservan los dos). Es una regla
+   al enviar `CREAR_TAREA` del formulario hijo, con dos parametros nuevos: `assigneeField` (campo con el usuario
+   responsable) y `dueDateField` (vencimiento). Lo que la regla escribe en el registro, como el numero de la tarea en
+   `marcaCreadaField`, se guarda; si la regla falla, la actividad queda creada y la persona ve un aviso. Reasignar o
+   quitar la actividad despues NO toca la tarea.
 
 ## Consecuencias
 
+- La regla corre al nacer el registro: una actividad vieja que se convierte al abrirla y guardarla tambien crea su tarea.
 - Los campos extra del hijo (resultado, estado, adjuntos) viven en su registro: no salen en el resumen de la linea.
 - La foto de la celda se actualiza al guardar desde la linea. Si el registro se edita desde otra pantalla, la linea
   muestra lo anterior hasta que se vuelva a guardar desde ella.

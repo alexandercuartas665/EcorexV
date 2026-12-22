@@ -22,7 +22,7 @@ public static class FormFieldCodeRename
     {
         "targetField", "sourceField", "sourceGrid", "targetGrid", "titleField", "requesterNameField",
         "requesterEmailField", "requesterPhoneField", "marcaCreadaField", "tableField", "areaField",
-        "emptyFieldCode", "assigneeFieldCode", "gridField",
+        "emptyFieldCode", "assigneeFieldCode", "gridField", "assigneeField", "dueDateField",
     };
 
     /// <summary>Parametros plantilla con tokens {codigo}.</summary>

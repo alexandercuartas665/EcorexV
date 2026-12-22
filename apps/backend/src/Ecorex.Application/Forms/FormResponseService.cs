@@ -650,26 +650,57 @@ public sealed class FormResponseService : IFormResponseService
         // asi un fallo al crear (p.ej.) la actividad NO revierte el envio; el motor lo registra en su
         // historial. Cubre tambien el envio publico anonimo (esta ruta la usan renderer y /f/{token}).
         // Una actividad de linea las corre solo al crearse (ADR-0258): editarla no repite efectos.
+        string? notice = null;
         if (submit || newRow is not null)
         {
             try
             {
                 var submitData = document.ToDictionary(kv => kv.Key, kv => kv.Value.Value, StringComparer.Ordinal);
-                await _rules.ExecuteForFormSubmitAsync(
+                var outcome = await _rules.ExecuteForFormSubmitAsync(
                     response.DefinitionId, submitData,
                     formResponseId: response.Id,
                     executedByTenantUserId: submittedByTenantUserId,
                     actorUserId: _tenant.UserId,
                     actorName: "Formulario",
                     cancellationToken: cancellationToken);
+                if (newRow is not null)
+                {
+                    // La actividad sigue viva tras crearse: guarda lo que la regla escribio (p. ej. el numero de la
+                    // tarea creada) y avisa a la persona si algo fallo, porque la regla no se repite al editar.
+                    if (outcome.Executions.FirstOrDefault(e => e.Status == RuleExecutionStatus.Failed) is { } failed)
+                    {
+                        notice = $"La actividad quedo guardada, pero fallo su accion automatica: {failed.ErrorMessage ?? failed.Message}";
+                    }
+                    var written = false;
+                    foreach (var action in outcome.Actions.Where(a => a.Kind == Rules.RuleActionKind.SetFieldValue))
+                    {
+                        if (questionsByCode.TryGetValue(action.FieldCode, out var target) && !FormFieldValidator.IsNonInput(target.ControlType))
+                        {
+                            document[action.FieldCode] = new FormFieldValue(action.Value, target.ControlType.ToString());
+                            written = true;
+                        }
+                    }
+                    if (written)
+                    {
+                        response.Data = JsonSerializer.Serialize(document, JsonOptions);
+                        await _db.SaveChangesAsync(cancellationToken);
+                    }
+                }
             }
             catch (Exception)
             {
                 // El envio ya esta confirmado: un fallo de las reglas on-submit no debe tumbarlo.
+                if (newRow is not null)
+                {
+                    // Lo que la regla dejo a medias no puede colarse en el proximo guardado de la linea.
+                    _db.DescartarPendientes();
+                    notice = "La actividad quedo guardada, pero no se pudo completar su accion automatica. "
+                        + "Revisa si la tarea se creo antes de hacerla a mano.";
+                }
             }
         }
 
-        return FormResult<FormResponseDto>.Ok(ToDto(response));
+        return FormResult<FormResponseDto>.Ok(ToDto(response) with { Notice = notice });
     }
 
     /// <summary>

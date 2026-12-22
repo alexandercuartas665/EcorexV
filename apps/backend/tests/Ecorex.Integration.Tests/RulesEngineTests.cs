@@ -638,6 +638,82 @@ public abstract class RulesEngineTestsBase
         }
     }
 
+    /// <summary>
+    /// ADR-0258: crear una actividad de linea crea UNA tarea para su responsable, con su vencimiento, y el numero queda
+    /// en la actividad. Editarla no crea otra. Si la regla falla, la actividad queda y quien guarda recibe el aviso.
+    /// </summary>
+    [Fact]
+    public async Task CrearTarea_DesdeUnaActividadDeLinea_QuedaEnlazada_YAvisaSiFalla()
+    {
+        var seed = await SeedTenantAsync("Reglas Actividad Tarea");
+        await using var ctx = _fixture.CreateContext(seed.TenantId);
+        var board = new TaskBoard { TenantId = seed.TenantId, Name = "Leads", Kind = TaskBoardKind.Activities };
+        ctx.TaskBoards.Add(board);
+        ctx.TaskBoardColumns.Add(new TaskBoardColumn { TenantId = seed.TenantId, BoardId = board.Id, Name = "Nuevo", SortOrder = 0 });
+        var categoria = new ActividadCategoria { TenantId = seed.TenantId, Codigo = "CAT-04", Nombre = "Comercial" };
+        ctx.ActividadCategorias.Add(categoria);
+        var sub = new ActividadSubcategoria { TenantId = seed.TenantId, CategoriaId = categoria.Id, Codigo = "CAT-04-01", Nombre = "Actividad comercial", TaskBoardId = board.Id };
+        ctx.ActividadSubcategorias.Add(sub);
+        await ctx.SaveChangesAsync();
+
+        var tenantContext = new TestTenantContext(seed.TenantId, seed.PlatformUserId);
+        var engine = BuildEngine(ctx, seed);
+        var definitions = new FormDefinitionService(ctx, tenantContext, new Ecorex.Application.MenuConfig.MenuConfigService(ctx, tenantContext), new SequenceService(ctx, tenantContext));
+        var responses = new FormResponseService(ctx, BuildWorkflowEngine(ctx, seed, engine), new SequenceService(ctx, tenantContext), tenantContext, new NoOpFormRecordBroadcaster(), new Ecorex.Application.Forms.Lookups.FormLookupService(System.Array.Empty<Ecorex.Application.Forms.Lookups.IFormLookupSource>()), engine);
+
+        async Task<Guid> DefinitionAsync(string code, params (string Code, FormControlType Type)[] fields)
+        {
+            var id = (await definitions.CreateAsync(new CreateFormDefinitionRequest(code, code))).Value!.Id;
+            foreach (var (field, type) in fields)
+            {
+                Assert.True((await definitions.AddQuestionAsync(id, new SaveFormQuestionRequest(null, field, field, type))).IsOk);
+            }
+            Assert.True((await definitions.ActivateAsync(id)).IsOk);
+            return id;
+        }
+        var parentDef = await DefinitionAsync("FRM-LEAD-ACT", ("detalle", FormControlType.TextArea));
+        var childDef = await DefinitionAsync("FRM-ACT-TAREA", ("objetivo", FormControlType.Text), ("asignacion", FormControlType.Text),
+            ("fecha", FormControlType.Date), ("tarea_creada", FormControlType.Text));
+        var documents = new RuleDocumentService(ctx, tenantContext, engine);
+        Assert.True((await documents.EnsureFormSubmitVerbRuleAsync(childDef, CrearTareaVerb.VerbName, "Crear tarea de la actividad",
+            $$"""{"subcategoriaId":"{{sub.Id}}","titleTemplate":"{objetivo}","assigneeField":"asignacion","dueDateField":"fecha","marcaCreadaField":"tarea_creada"}""")).IsOk);
+
+        var parent = (await responses.GetOrCreateDraftAsync(parentDef, "REF-ACT-TAREA")).Value!.Id;
+        var row = Guid.NewGuid().ToString("N");
+        Dictionary<string, FormFieldValue> Data(string objetivo, string responsable) => new()
+        {
+            ["objetivo"] = new(objetivo, "Text"),
+            ["asignacion"] = new(responsable, "Text"),
+            ["fecha"] = new("2026-12-24", "Date"),
+        };
+
+        var created = await responses.CreateRowRecordAsync(parent, "detalle", row, Guid.CreateVersion7(), childDef,
+            Data("Visitar planta", seed.TenantUserId.ToString()), seed.TenantUserId);
+        Assert.True(created.IsOk, created.Error);
+        Assert.Null(created.Value!.Notice);
+        ctx.ChangeTracker.Clear();
+        var task = await ctx.TaskItems.AsNoTracking().SingleAsync(t => t.SubcategoriaId == sub.Id);
+        Assert.Equal(("Visitar planta", (Guid?)seed.TenantUserId, (Guid?)board.Id), (task.Title, task.AssigneeTenantUserId, task.BoardId));
+        Assert.Equal(new DateTimeOffset(2026, 12, 25, 4, 59, 0, TimeSpan.Zero), task.DueDate!.Value.ToUniversalTime());
+        Assert.Equal(task.Number, created.Value.Data["tarea_creada"].Value);
+        var stored = (await responses.GetAsync(created.Value.Id))!;
+        Assert.Equal(task.Number, stored.Data["tarea_creada"].Value);
+
+        // Editar conserva el numero y no crea otra tarea.
+        var edited = new Dictionary<string, FormFieldValue>(stored.Data) { ["objetivo"] = new("Visitar planta 2", "Text") };
+        Assert.True((await responses.SaveRowRecordAsync(created.Value.Id, edited, seed.TenantUserId)).IsOk);
+        Assert.Equal(task.Number, (await responses.GetAsync(created.Value.Id))!.Data["tarea_creada"].Value);
+        Assert.Equal(1, await ctx.TaskItems.CountAsync(t => t.SubcategoriaId == sub.Id));
+
+        // Responsable que no es de la empresa: no hay tarea, pero la actividad queda y se avisa.
+        var failed = await responses.CreateRowRecordAsync(parent, "detalle", row, Guid.CreateVersion7(), childDef,
+            Data("Llamar", Guid.CreateVersion7().ToString()), seed.TenantUserId);
+        Assert.True(failed.IsOk, failed.Error);
+        Assert.Contains("Llamar", failed.Value!.Notice);
+        Assert.NotNull(await responses.GetAsync(failed.Value.Id));
+        Assert.Equal(1, await ctx.TaskItems.CountAsync(t => t.SubcategoriaId == sub.Id));
+    }
+
     [Fact]
     public async Task CrearTarea_DescripcionLegible_LeeTiposYOpcionesDelFormularioOrigen()
     {
@@ -716,6 +792,9 @@ public abstract class RulesEngineTestsBase
             new TaskItemService(ctx, tenantContext, new SequenceService(ctx, tenantContext),
                 new WorkflowEngine(ctx, tenantContext, new WorkflowRuleHook(engine), new NoOpTaskBroadcaster()), new NoOpEmailSender(), new NodeAssigneeResolver(ctx))));
         services.AddSingleton<IRuleVerb>(_ => new NotificarVerb(ctx));
+        services.AddSingleton<IRuleVerb>(_ => new CrearTareaVerb(
+            new TaskItemService(ctx, tenantContext, new SequenceService(ctx, tenantContext),
+                new WorkflowEngine(ctx, tenantContext, new WorkflowRuleHook(engine), new NoOpTaskBroadcaster()), new NoOpEmailSender(), new NodeAssigneeResolver(ctx)), db: ctx));
         var provider = services.BuildServiceProvider();
         engine = new RulesEngine(ctx, tenantContext, provider);
         return engine;

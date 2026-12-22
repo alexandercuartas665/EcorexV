@@ -4575,6 +4575,8 @@ else
         await SetGridCell(q, row, colId, FormGridActivities.Upsert(cell, activity));
         await SaveAsync(submit: false);
         await InvokeAsync(StateHasChanged);
+        // Aviso del navegador: la franja de errores queda arriba del formulario, lejos de la linea.
+        if (saved.Notice is { } notice) { await JS.InvokeVoidAsync("alert", notice); }
     }
 
     /// <summary>Cerrar sin guardar: no hay nada que deshacer, una actividad nueva aun no existe en la base.</summary>

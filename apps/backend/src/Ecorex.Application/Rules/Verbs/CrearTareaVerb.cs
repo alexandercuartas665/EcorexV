@@ -1,6 +1,8 @@
+using System.Globalization;
 using System.Text.Json;
 using Ecorex.Application.Common;
 using Ecorex.Application.Forms;
+using Ecorex.Application.Scheduling;
 using Ecorex.Application.Tenancy;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,6 +18,7 @@ namespace Ecorex.Application.Rules.Verbs;
 /// formulario origen (p. ej. FRM-LEAD-WEB -> FRM-LEAD), asi el asesor lo abre lleno y lo puede editar y enviar.
 /// ADR-0252: los tokens salen LEGIBLES (etiqueta de la opcion, ubicacion "Ciudad, Departamento, Pais", nunca JSON ni
 /// ids) y la descripcion puede armarse por lineas 'descriptionFields' saltando los campos vacios.
+/// ADR-0258: el responsable y el vencimiento pueden salir de campos del formulario ('assigneeField', 'dueDateField').
 /// </summary>
 public sealed class CrearTareaVerb : IRuleVerb
 {
@@ -60,6 +63,10 @@ public sealed class CrearTareaVerb : IRuleVerb
             new RuleVerbParamDescriptor("assigneeUserId", "Asignar a", RuleParamType.Select, Required: false,
                 "Usuario asignado. Necesario en formularios anonimos, donde no hay usuario actor.",
                 OptionsSource: RuleParamOptionsProvider.TenantUsuarios),
+            new RuleVerbParamDescriptor("assigneeField", "Asignar al usuario del campo", RuleParamType.FieldCode, Required: false,
+                "Campo de origen 'Usuarios del sistema' que trae al responsable. Si esta vacio se usa 'Asignar a'."),
+            new RuleVerbParamDescriptor("dueDateField", "Campo de la fecha de vencimiento", RuleParamType.FieldCode, Required: false,
+                "Campo de fecha. Sin hora, la tarea vence al final de ese dia en la zona horaria de la empresa."),
             new RuleVerbParamDescriptor("requesterNameField", "Campo nombre del solicitante", RuleParamType.FieldCode, Required: false,
                 "Campo que aporta el nombre del solicitante de la tarea."),
             new RuleVerbParamDescriptor("requesterEmailField", "Campo correo del solicitante", RuleParamType.FieldCode, Required: false,
@@ -111,10 +118,19 @@ public sealed class CrearTareaVerb : IRuleVerb
             ? FormValueText.Lines(descriptionFields, context.FormData, meta)
             : Blank(FormValueText.Render(context.GetStringParam("descriptionTemplate"), context.FormData, meta, dropEmptyClauses: true));
         Guid? assignee = Guid.TryParse(context.GetStringParam("assigneeUserId"), out var asg) ? asg : null;
+        if (FieldValue(context, "assigneeField") is string responsable)
+        {
+            if (Guid.TryParse(responsable, out var elegido)) { assignee = elegido; }
+            else if (assignee is null)
+            {
+                return RuleVerbResult.Fail($"No se pudo crear la tarea '{title}': el responsable '{responsable}' no es un usuario del sistema.");
+            }
+        }
 
         var result = await _tasks.CreateAsync(
             new CreateTaskItemRequest(title, actType, description,
                 AssigneeTenantUserId: assignee,
+                DueDate: await DueDateAsync(context, cancellationToken),
                 RequesterName: FieldValue(context, "requesterNameField"),
                 RequesterEmail: FieldValue(context, "requesterEmailField"),
                 RequesterPhone: FieldValue(context, "requesterPhoneField"),
@@ -176,6 +192,24 @@ public sealed class CrearTareaVerb : IRuleVerb
         {
             return $" No se prellena {code}: {ex.Message}";
         }
+    }
+
+    /// <summary>Vencimiento desde 'dueDateField', en UTC. Solo fecha = 23:59 de ese dia en la zona de la empresa, para
+    /// que no figure vencida durante el propio dia. Vacio o ilegible = sin vencimiento.</summary>
+    private async Task<DateTimeOffset?> DueDateAsync(RuleContext context, CancellationToken ct)
+    {
+        if (FieldValue(context, "dueDateField") is not string raw
+            || !DateTime.TryParse(raw, CultureInfo.InvariantCulture, DateTimeStyles.None, out var local))
+        {
+            return null;
+        }
+
+        if (raw.Length <= 10) { local = local.Date.AddHours(23).AddMinutes(59); }
+        var zoneId = _db is null ? null : await _db.Tenants.AsNoTracking()
+            .Where(t => t.Id == context.TenantId).Select(t => t.TimeZoneId).FirstOrDefaultAsync(ct);
+        var zone = ScheduledJobRecurrence.ResolveTimeZone(zoneId);
+        local = DateTime.SpecifyKind(local, DateTimeKind.Unspecified);
+        return new DateTimeOffset(local, zone.GetUtcOffset(local)).ToUniversalTime();
     }
 
     /// <summary>Sustituye cada {campo} por su valor del FormData (vacio si no existe). Null si no hay plantilla.</summary>

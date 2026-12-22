@@ -202,7 +202,9 @@ public sealed record FormResponseDto(
     DateTimeOffset? SubmittedAt, Guid? SubmittedByTenantUserId, long Version,
     // Registro transaccional (ola F3, doc 01 D2).
     string? RecordNumber = null, FormRecordStatus RecordStatus = FormRecordStatus.Draft,
-    DateTimeOffset? TransactionDate = null);
+    DateTimeOffset? TransactionDate = null,
+    // Aviso para quien guardo: el registro quedo bien, pero fallo una regla al crearlo (ADR-0258).
+    string? Notice = null);
 
 /// <summary>Registro hijo de una actividad de linea (ADR-0258) y los campos que tiene su formulario.
 /// <paramref name="Draft"/> con valor = todavia NO existe en la base: solo trae los datos con que se va a crear.</summary>

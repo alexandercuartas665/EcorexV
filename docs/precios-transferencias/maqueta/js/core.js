@@ -111,16 +111,16 @@
   document.addEventListener('click', function (e) {
     var el = e.target.closest('[data-act]');
     if (!el) { return; }
-    var fn = M.ACT[el.getAttribute('data-act')];
-    if (fn) { e.preventDefault(); fn(el, e); }
+    var k = el.getAttribute('data-act'), fn = M.ACT[k];
+    if (fn) { e.preventDefault(); if (M.rolGuard && !M.rolGuard(k, el)) { return; } fn(el, e); }
   });
   function onField(e) {
     var el = e.target.closest('[data-on]');
     if (!el) { return; }
     var spec = el.getAttribute('data-on').split(':');
     if (spec.length > 1 && spec[0] !== e.type) { return; }
-    var fn = M.ON[spec[spec.length - 1]];
-    if (fn) { fn(el, e); }
+    var k = spec[spec.length - 1], fn = M.ON[k];
+    if (fn) { if (M.rolGuard && !M.rolGuard(k, el, true)) { return; } fn(el, e); }
   }
   document.addEventListener('input', onField);
   document.addEventListener('change', onField);

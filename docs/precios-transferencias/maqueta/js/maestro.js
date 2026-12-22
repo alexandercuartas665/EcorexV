@@ -60,6 +60,20 @@
     return ap === BLOQ.length ? 'Aprobado' : ap + ' de ' + BLOQ.length + ' aprobados';
   }
   M.imEstado = imEstado;
+  function marcasIm(t) { return (t || '').match(/\[\[validacion: [^\]]+\]\]/g) || []; }
+  /* Insumos del grupo que mira el socio en C-AM, y lo que le falta al maestro para emitir */
+  M.imInsumos = function (e) {
+    var im = imDe(e);
+    if (im.delGrupo) { return [{ c: 'IM', txt: 'Informe maestro del grupo adjunto (lo prepara la matriz)', ok: !!im.delGrupoDoc, det: im.delGrupoDoc || 'falta adjuntarlo', falta: 'el informe maestro del grupo' }]; }
+    return BLOQ.map(function (b) { var i = insumo(e, b[0]); return { c: b[0], txt: b[1], ok: i.ok, det: i.txt, falta: i.falta }; });
+  };
+  M.imPendiente = function (e) {
+    var im = imDe(e), est = imEstado(e);
+    if (im.delGrupo) { return im.delGrupoDoc ? '' : 'falta adjuntar el informe del grupo'; }
+    var mk = BLOQ.reduce(function (a, b) { return a + marcasIm(im.nodos[b[0]].texto).length; }, 0);
+    return est === 'Aprobado' && !mk ? '' : est + (mk ? ', ' + mk + ' marca(s) [[validaci\u00f3n]] abiertas' : '');
+  };
+  M.imHuella = function (e) { var im = e.im || {}, n = im.nodos || {}; return [im.idioma || 'es', im.delGrupo ? im.delGrupoDoc || 'grupo' : ''].concat(BLOQ.map(function (b) { var x = n[b[0]] || {}; return (x.estado || 'Pendiente') + ':' + (x.texto || ''); })).join('|'); };
   function textoBloque(e, c) {
     var im = imDe(e), g = e.grupoDoc || {}, cl = M.cliente(e.clienteId);
     if (c === 'IM-1') { return 'La entidad ' + cl.nombre + ' pertenece al grupo cuya matriz \u00faltima es ' + g.ultima + ' y su matriz directa ' + (g.directa || g.ultima) + '. El organigrama legal y de propiedad (' + g.soporte + ') ubica cada entidad por pa\u00eds.'; }
@@ -72,6 +86,8 @@
     var e = F.e, c = el.getAttribute('data-c'), im = imDe(e), n = im.nodos[c];
     if (!rolOk(R_DOC, 'Redacta el documentador o el gerente. Usuario actual: ' + M.ME.rolTxt)) { return false; }
     if (im.delGrupo) { M.toast('El informe maestro lo presenta el grupo: no se redacta aqu\u00ed'); return false; }
+    var am = M.gateAm(e);
+    if (!am.ok) { M.log(e, 'Informe maestro: no se redacta el ' + c + ', compuerta C-AM ' + am.estado.toLowerCase()); M.toast('No se redacta el ' + c + ': compuerta C-AM ' + am.estado.toLowerCase() + '. ' + am.motivo); M.refreshFicha(); return false; }
     var ins = insumo(e, c);
     if (!ins.ok) { M.log(e, 'Informe maestro: no se redacta el ' + c + ', falta ' + ins.falta); M.toast('No se redacta el ' + c + ': falta ' + ins.falta); M.refreshFicha(); return false; }
     n.estado = 'Borrador IA'; n.texto = textoBloque(e, c); n.por = M.ME.id; n.f = hoy();
@@ -82,10 +98,21 @@
     var e = F.e, c = el.getAttribute('data-c'), n = imDe(e).nodos[c];
     if (!rolOk(R_DOC)) { return false; }
     if (n.estado !== 'Borrador IA') { M.toast('Primero redacte el ' + c); return false; }
-    n.texto = n.texto.replace(/\[\[validacion: ([^\]]+)\]\]/g, '$1 (validado con su fuente)');
+    var mk = marcasIm(n.texto).length;
+    if (mk) { M.toast('RN-PT-82: el ' + c + ' tiene ' + mk + ' marca(s) [[validaci\u00f3n]] sin resolver; no se aprueba'); return false; }
     n.estado = 'Aprobado'; n.aprPor = M.ME.id; n.aprF = hoy();
     M.log(e, 'Informe maestro: ' + c + ' aprobado por ' + M.ME.nombre + ' (' + imEstado(e) + ')');
     M.refreshFicha(); M.toast(c + ' aprobado \u00b7 ' + imEstado(e)); return true;
+  };
+  ACT.imFuente = function (el) {
+    var e = F.e, c = el.getAttribute('data-c'), n = imDe(e).nodos[c], mk = marcasIm(n.texto)[0];
+    if (!rolOk(R_DOC)) { return false; }
+    if (!mk) { return false; }
+    M.fuenteModal(e, mk.slice(14, -2), function (v) {
+      var k = 0; n.texto = n.texto.replace(/\[\[validacion: [^\]]+\]\]/g, function (all) { return k++ === 0 ? v : all; });
+      M.log(e, 'Informe maestro: marca de validaci\u00f3n del ' + c + ' resuelta por ' + M.ME.nombre + ': ' + v); M.refreshFicha(); M.toast('Marca resuelta con su fuente');
+    });
+    return true;
   };
   ON.imIdioma = function (el) {
     var e = F.e, im = imDe(e);
@@ -166,7 +193,7 @@
     BLOQ.forEach(function (b) {
       var c = b[0], n = im.nodos[c], ins = insumo(e, c), id = c.replace('-', '');
       var st = im.delGrupo ? (im.delGrupoDoc ? pill('t-green', 'Cubierto por el informe del grupo', 'im-est-' + c) : pill('t-slate', 'Lo presenta el grupo', 'im-est-' + c)) : pill(n.estado === 'Aprobado' ? 't-green' : n.estado === 'Borrador IA' ? 't-amber' : 't-slate', n.estado, 'im-est-' + c);
-      var btn = im.delGrupo ? '' : (n.estado === 'Borrador IA' ? '<button class="btn btn-sm" id="im-apr-' + c + '" data-act="imApr" data-c="' + c + '">' + I('check') + 'Aprobar</button>' : n.estado === 'Pendiente' ? '<button class="btn btn-sm" id="im-gen-' + c + '" data-act="imGen" data-c="' + c + '">' + I('sparkles') + 'Redactar</button>' : '');
+      var btn = im.delGrupo ? '' : (n.estado === 'Borrador IA' ? (marcasIm(n.texto).length ? '<button class="btn btn-sm" id="im-fuente-' + c + '" data-act="imFuente" data-c="' + c + '">' + I('link') + 'Validar con fuente</button> ' : '') + '<button class="btn btn-sm" id="im-apr-' + c + '" data-act="imApr" data-c="' + c + '">' + I('check') + 'Aprobar</button>' : n.estado === 'Pendiente' ? '<button class="btn btn-sm" id="im-gen-' + c + '" data-act="imGen" data-c="' + c + '">' + I('sparkles') + 'Redactar</button>' : '');
       html += '<tr data-c="' + c + '" id="im-row-' + id + '"><td class="ro"><b>' + c + '</b><br>' + b[1] + '</td><td class="ro">' + b[3] + ' <span class="muted">' + b[2] + '</span>' + (n.texto && !im.delGrupo ? '<div class="muted" id="im-txt-' + c + '" style="margin-top:4px">' + esc(n.texto) + '</div>' : '') + '</td><td class="ro">' + pill(ins.ok ? 't-green' : 't-rose', ins.ok ? 'Completo' : 'Falta', 'im-ins-' + c) + '<div class="muted">' + esc(ins.txt) + '</div></td><td class="ro">' + st + '</td><td class="ro">' + btn + '</td></tr>';
     });
     html += '</tbody></table>';
@@ -268,6 +295,12 @@
   ON.cbcN = function (el) { var e = F.e, c = cbcDe(e); if (!rolOk(R_DOC)) { M.refreshFicha(); return false; } c.notif[el.getAttribute('data-f')] = el.value; M.refreshFicha(); return true; };
   function notifFalta(c) { return [['ent', 'entidad que presenta'], ['pais', 'pa\u00eds'], ['tin', 'NIT o TIN'], ['fecha', 'fecha de cierre']].filter(function (x) { return !(c.notif[x[0]] || '').trim(); }).map(function (x) { return x[1]; }); }
   M.cbcNotifFalta = function (e) { return notifFalta(cbcDe(e)); };
+  M.cbcPendiente = function (e) {
+    var c = cbcDe(e), o = e.suj && e.suj.obligaciones && e.suj.obligaciones.CBC, fal = notifFalta(c);
+    if (o && o.modo === 'Presenta') { var a = jurVal(e).filter(function (x) { return x[0] === 'A'; }); if (a.length) { return 'la tabla por jurisdicci\u00f3n tiene ' + a.length + ' error(es)'; } }
+    return fal.length ? 'notificaci\u00f3n incompleta, falta ' + fal.join(', ') : '';
+  };
+  M.cbcHuella = function (e) { var c = e.cbc || {}, n = c.notif || {}; return [c.rol || '', n.rol || '', n.ent || '', n.pais || '', n.tin || '', n.fecha || '', (c.jur || []).length].join('|'); };
   ACT.cbcCorreo = function () {
     var e = F.e, c = cbcDe(e), fal = notifFalta(c);
     if (!rolOk(R_DOC)) { return false; }
@@ -314,7 +347,7 @@
   M.tMaestro = function (e) {
     if (M.ME.cara !== 'firma') { return '<div class="note">Esta pesta\u00f1a es de la firma.</div>'; }
     var html = '<div class="note blue">' + I('layers') + '<div>Obligaciones del grupo: el <b>informe maestro</b> (si hace informe local y pertenece a un grupo, DUR 1.2.2.1.2 par. 4) y el <b>pa\u00eds por pa\u00eds</b> (presentaci\u00f3n o notificaci\u00f3n, 260-5 num. 2).</div></div>';
-    if (e.alcance.IM) { html += imHtml(e); } else { html += '<div class="note" id="im-na" style="margin-top:12px">' + I('minus') + '<div>Informe maestro: no aplica (' + esc(e.suj.obligaciones.IM.motivo) + ').</div></div>'; }
+    if (e.alcance.IM) { html += (M.camHtml ? M.camHtml(e) : '') + imHtml(e); } else { html += '<div class="note" id="im-na" style="margin-top:12px">' + I('minus') + '<div>Informe maestro: no aplica (' + esc(e.suj.obligaciones.IM.motivo) + ').</div></div>'; }
     if (e.alcance.CBC || e.grupoMultinacional) { html += cbcHtml(e); }
     return html;
   };

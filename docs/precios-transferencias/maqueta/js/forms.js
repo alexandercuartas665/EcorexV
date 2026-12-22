@@ -412,7 +412,7 @@
     var apl = M.formsCliente(e), env = apl.filter(function (k) { return ['Enviado', 'Aceptado'].indexOf(e.forms[k].estado) >= 0; }).length;
     var pub = e.doc && e.doc.pub, emi = M.gate(e, 'C-EMI').ok;
     var obl = ['DI', 'IL', 'IM', 'CBC'].filter(function (k) { return e.alcance[k]; }), ac = obl.filter(function (k) { return ['Presentada', 'Notificada'].indexOf((e.oblEstado[k] || {}).estado) >= 0; }).length;
-    var st = [env === apl.length ? 'done' : 'cur', !pub ? 'lock' : e.presentado ? 'done' : 'cur', !emi ? 'lock' : ac === obl.length ? 'done' : 'cur'];
+    var st = [env === apl.length ? 'done' : 'cur', !pub ? 'lock' : e.presentado ? 'done' : 'cur', !pub ? 'lock' : ac === obl.length ? 'done' : 'cur'];
     return { env: env, tot: apl.length, pub: pub, emi: emi, obl: obl.length, ac: ac, st: st };
   }
   M.renderPortal = function () {

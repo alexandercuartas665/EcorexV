@@ -37,7 +37,8 @@
   function estadoForm(e, k) { if (k === 'FC3') { return e.fc3 && e.fc3.guardado ? 'Guardado' : e.fc3 ? 'En curso' : 'Pendiente'; } return (e.forms && e.forms[k] && e.forms[k].estado) || 'Pendiente'; }
   var GATE_TXT = {
     'C-ARR': 'Aprobado si los cuatro formularios del cliente est\u00e1n aceptados, sin observaciones abiertas, con la veracidad declarada (RN-PT-40). Si no, vuelve a \u00abSolicitar insumos\u00bb.',
-    'C-AM': 'Aprobado si la matriz no tiene errores A (V1, R1125, RN-PT-31) y la sujeci\u00f3n est\u00e1 calculada. Si no, se devuelve a la matriz.',
+    'C-AM': 'La aprueba el socio cuando los insumos del grupo alcanzan para el informe maestro: matriz \u00faltima y directa con soporte (RN-PT-33) y los insumos de IM-1 a IM-5. Si la rechaza, se piden m\u00e1s insumos al cliente.',
+    'C-EXT': 'La autorizan el socio o el gerente cuando el an\u00e1lisis necesita que la IA consulte una fuente externa. Sin autorizaci\u00f3n, la IA solo usa el expediente.',
     'C-EMI': 'Aprobado por la socia si no hay hallazgos A abiertos, el documento est\u00e1 en Candidato y no hay residuos (RN-PT-88). Si no, vuelve a redacci\u00f3n.'
   };
   function sla(p) { return p.gate ? 24 : p.rol && p.rol.charAt(0) === 'C' ? 120 : 48; }
@@ -117,7 +118,7 @@
     if (B.vista === 'lista') { html += listaHtml(ts); }
     else if (B.vista === 'gantt') { html += ganttHtml(ts); }
     else {
-      var GATES = { 2: 'RN-PT-40', 3: 'C-ARR', 4: 'C-AM / C-EXT', 6: 'C-EMI' };
+      var GATES = { 2: 'RN-PT-40', 3: 'C-ARR', 4: 'C-AM / C-EXT', 5: 'C-EMI', 6: 'Acuse del cliente' };
       html += '<div class="kb sys-kb" id="kb">';
       M.COLUMNAS.forEach(function (c, i) {
         var cs = ts.filter(function (t) { return M.colDe(t) === i; });
@@ -247,7 +248,7 @@
     if (FX.sel) { box.innerHTML = disenador(FX.sel); return; }
     var fids = Object.keys(M.FLUJOS), act = M.TAREAS.filter(function (t) { return !t.hecho; }).length;
     var html = '<div class="kpis sys-kpis"><div class="kpi rise"><span class="l">Flujos de PT</span><span class="v">' + fids.length + '</span></div><div class="kpi rise" style="animation-delay:.06s"><span class="l">En marcha</span><span class="v">' + fids.length + '</span></div><div class="kpi rise" style="animation-delay:.12s"><span class="l">Instancias activas</span><span class="v">' + act + '</span></div><div class="kpi rise" style="animation-delay:.18s"><span class="l">Ejecuciones del a\u00f1o</span><span class="v">' + M.TAREAS.length + '</span></div></div>';
-    html += '<div class="note blue" style="margin:12px 0">' + I('flow') + '<div>Son flujos BPMN del <b>dise\u00f1ador del sistema</b> (m\u00f3dulo 000291), los mismos que usan Comercial o Mantenimientos. Cada nodo tiene cargo, SLA, formularios y reglas de salida; las compuertas C-ARR, C-AM y C-EMI son gateways con salida Aprobado o Devuelto.</div></div><div class="sys-fl-grid" id="fl-list">';
+    html += '<div class="note blue" style="margin:12px 0">' + I('flow') + '<div>Son flujos BPMN del <b>dise\u00f1ador del sistema</b> (m\u00f3dulo 000291), los mismos que usan Comercial o Mantenimientos. Cada nodo tiene cargo, SLA, formularios y reglas de salida; las compuertas C-ARR, C-AM, C-EXT y C-EMI son gateways que decide una persona, con salida Aprobado o Devuelto.</div></div><div class="sys-fl-grid" id="fl-list">';
     fids.forEach(function (fid, j) {
       var ts = M.TAREAS.filter(function (t) { return t.flujo === fid; }), on = ts.filter(function (t) { return !t.hecho; }).length, ok = ts.length ? Math.round(ts.filter(function (t) { return t.hecho; }).length * 100 / ts.length) : 0;
       html += '<div class="sys-flc rise" style="animation-delay:' + (j * 0.06).toFixed(2) + 's" data-act="openFlujo" data-f="' + fid + '"><div class="c1"><span class="sys-code">' + fid + '</span><span class="pill t-green"><i class="d"></i>En marcha</span></div><h4>' + h(M.FLUJOS[fid].nombre) + '</h4><div class="c2"><span class="pill t-gray">Precios de transferencia</span><span class="muted">' + nodosDe(fid) + ' nodos \u00b7 ' + M.FLUJOS[fid].pasos.filter(function (p) { return p.gate; }).length + ' compuertas</span></div>' + M.flowSvg(fid, {}) + '<div class="c3"><div><b class="b">' + on + '</b><small>en marcha</small></div><div><b>' + ts.length + '</b><small>ejecuciones</small></div><div><b class="g">' + ok + '%</b><small>cerradas</small></div></div></div>';

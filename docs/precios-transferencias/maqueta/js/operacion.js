@@ -62,18 +62,6 @@
     var res = M.$('#reloj-res'); if (res && hr != null) { res.insertAdjacentHTML('beforeend', '<div class="src-box" id="reloj-hora-res" style="margin-top:8px">Hora: <b>' + hhmm(hr) + ' hora Colombia</b> (' + (function () { var c = M.cuando(hoy(), hhmm(hr), 'UTC'); return c.h + ' UTC del ' + M.fd(M.parseIso(c.f)); })() + ').</div>'); }
     return r;
   };
-  /* Presentar: la oportunidad se mide con la fecha colombiana */
-  var prOrig = ACT.fPresentar;
-  ACT.fPresentar = function (el) {
-    var e = F.e, hr = hhmm(M.HORA), r = prOrig(el);
-    if (r && e && e.vence) {
-      var c = M.cuando(hoy(), hr, 'UTC'), tarde = M.diffDays(M.TODAY, e.vence) > 0;
-      e.presHora = { f: hoy(), h: hr };
-      M.toast((tarde ? 'Extempor\u00e1nea' : 'En plazo') + ': presentada el ' + M.fd(M.TODAY) + ' a las ' + hr + ' hora Colombia (' + M.fd(M.parseIso(c.f)) + ' ' + c.h + ' UTC). El plazo se cuenta con la fecha colombiana.');
-    }
-    return r;
-  };
-
   /* =================== Chequeo del XML 1125 =================== */
   var XC = [
     ['X01', 'XML bien formado'],
@@ -257,6 +245,7 @@
   ACT.amPedir = function () {
     var e = F.e, a = M.aprobadorDe(e), para = a.suplente || a.socio;
     if (e.aprobadoPor) { M.toast('La emisi\u00f3n ya est\u00e1 aprobada'); return false; }
+    e.emiDev = null;
     e.amLink = { para: para, f: hoy(), h: hhmm(M.HORA), por: M.ME.id, vence: M.iso(M.addDays(M.TODAY, 1)) };
     M.log(e, 'Enlace de aprobaci\u00f3n enviado al celular de ' + M.user(para).nombre + ' por ' + M.ME.nombre + ': ' + amUrl(e) + ' (simulado, personal, vence en 24 horas)');
     M.refreshFicha(); M.toast('Enlace enviado al celular de ' + M.user(para).nombre + ': ' + amUrl(e)); return true;
@@ -277,6 +266,11 @@
   M.amAbrir = function (e) {
     var a = M.aprobadorDe(e), lk = e.amLink;
     if (!lk) { amPintar(e, '<div class="note" id="am-deny" style="background:var(--t-rose-bg)">Este enlace no existe o ya se us\u00f3. Pida uno nuevo al gerente del encargo.</div>'); return false; }
+    var ahora = M.iso(M.TODAY) + ' ' + hhmm(M.HORA);
+    if (ahora > lk.vence + ' ' + lk.h) {
+      M.log(e, 'Enlace de aprobaci\u00f3n vencido: ' + M.ME.nombre + ' lo abri\u00f3 despu\u00e9s de las 24 horas (se envi\u00f3 el ' + fdIso(lk.f) + ' a las ' + lk.h + ')'); e.amLink = null; M.persist();
+      amPintar(e, '<div class="note" id="am-venc" style="background:var(--t-rose-bg)">Este enlace <b>venci\u00f3</b>: val\u00eda 24 horas desde el ' + fdIso(lk.f) + ' a las ' + lk.h + '. Pida uno nuevo al gerente del encargo.</div>'); return false;
+    }
     if (M.ME.id !== lk.para || !puedeAprobar(e, M.ME.id)) {
       M.log(e, 'Acceso denegado al enlace de aprobaci\u00f3n del celular para ' + M.ME.nombre + ' (es personal de ' + M.user(lk.para).nombre + ')'); M.persist();
       amPintar(e, '<div class="note" id="am-deny" style="background:var(--t-rose-bg)">Este enlace de aprobaci\u00f3n es personal de <b>' + esc(M.user(lk.para).nombre) + '</b>. El intento qued\u00f3 en la bit\u00e1cora del encargo.</div>'); return false;
@@ -309,7 +303,8 @@
   };
   ACT.amDevOk = function () {
     var e = M.enc(F.am), t = (M.$('#am-dev-txt') || {}).value || ''; if (!e || !t.trim()) { M.toast('Escriba el comentario'); return false; }
-    M.log(e, 'Emisi\u00f3n devuelta desde el celular por ' + M.ME.nombre + ': ' + t.trim()); e.amLink = null; M.persist();
+    e.emiDev = { por: M.ME.id, txt: t.trim(), f: hoy(), h: hhmm(M.HORA) };
+    M.log(e, 'Emisi\u00f3n devuelta desde el celular por ' + M.ME.nombre + ': ' + t.trim() + '. Aviso a ' + M.user(e.gerenteId).nombre + ' (gerente)'); e.amLink = null; M.persist();
     M.$('#am-acts').innerHTML = '<div class="note" id="am-done-dev" style="background:var(--t-amber-bg)">Devuelta al gerente con su comentario. El enlace ya no sirve.</div>';
     return true;
   };

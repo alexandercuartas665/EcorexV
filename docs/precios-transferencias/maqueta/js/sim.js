@@ -276,15 +276,15 @@
     ],
     check: function () { var r = L.rango(M.enc('enc-1').comparables.filter(function (c) { return c.estado === 'Aceptado'; }).map(function (c) { return c.valor; })); return [r.n === 9 && Math.abs(r.med - 6.8) < 1e-9, r.n + ' comparables \u00b7 mediana ' + M.num(r.med, 2)]; } });
 
-  caso({ id: 'E03', g: 'An\u00e1lisis econ\u00f3mico', t: 'Compuerta C-EXT: justificaci\u00f3n del m\u00e9todo y fuente de comparables', actor: 'u-doc', d: 'INDUSTRIAS MUESTRA tiene comparables pero falta justificar el m\u00e9todo (RN-PT-61).', esperado: 'Con la justificaci\u00f3n C-EXT pasa; un comparable sin fuente la vuelve a bloquear (RN-PT-65).',
+  caso({ id: 'E03', g: 'An\u00e1lisis econ\u00f3mico', t: 'An\u00e1lisis econ\u00f3mico completo: justificaci\u00f3n del m\u00e9todo y fuente de comparables', actor: 'u-doc', d: 'INDUSTRIAS MUESTRA tiene comparables pero falta justificar el m\u00e9todo (RN-PT-61).', esperado: 'Con la justificaci\u00f3n el chequeo autom\u00e1tico del an\u00e1lisis pasa; un comparable sin fuente lo vuelve a dejar incompleto (RN-PT-65).',
     pasos: [
-      ['Abrir INDUSTRIAS MUESTRA \u00b7 An\u00e1lisis', '[data-gate="C-EXT"]', function () { X.open('enc-3', 'analisis'); }],
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 An\u00e1lisis', '[data-chk="V-ANA"]', function () { X.open('enc-3', 'analisis'); }],
       ['Escribir la justificaci\u00f3n con los 4 criterios', '#just', function () { X.set('#just', 'TU con MCG: hechos y circunstancias (fabricante de riesgo limitado), informacion disponible de comparables, comparabilidad funcional y ajustes confiables.'); }],
       ['Pulsar Sugerir descartes (motivos tipo)', '#fc3-save', function () { X.click('#fc3-sug'); }],
-      ['Guardar el F-C3: C-EXT en verde', '[data-gate="C-EXT"]', function () { X.click('#fc3-save'); }],
-      ['Agregar un comparable sin fuente: C-EXT se vuelve a bloquear', '[data-gate="C-EXT"]', function () { X.click('[data-act="addComp"]'); }]
+      ['Guardar el F-C3: el an\u00e1lisis queda completo', '[data-chk="V-ANA"]', function () { X.click('#fc3-save'); }],
+      ['Agregar un comparable sin fuente: el an\u00e1lisis vuelve a quedar incompleto', '[data-chk="V-ANA"]', function () { X.click('[data-act="addComp"]'); }]
     ],
-    check: function () { var g = M.gate(M.enc('enc-3'), 'C-EXT'); return [!g.ok && /RN-PT-65/.test(g.motivo), 'C-EXT: ' + g.motivo]; } });
+    check: function () { var g = M.chequeo(M.enc('enc-3'), 'V-ANA'); return [!g.ok && /RN-PT-65/.test(g.motivo), 'An\u00e1lisis econ\u00f3mico: ' + g.motivo]; } });
 
   caso({ id: 'F01', g: 'Programador y tablero', t: 'El worker dispara los flujos al llegar la fecha', actor: 'u-ger', d: 'Se adelanta el reloj simulado 10 d\u00edas: las programaciones de DI que vencen en septiembre se disparan 60 d\u00edas antes.', esperado: 'Se crean tareas nuevas en el tablero y las programaciones pasan a Disparada.',
     pasos: [
@@ -370,6 +370,7 @@
       ['Entrar como Diego (documentador)', '#top-user', function () { X.user('u-doc'); }],
       ['Abrir la matriz de SERVICIOS PRUEBA', '#f-body table.mtx', function () { X.open('enc-4', 'matriz'); }],
       ['Corregir el m\u00e9todo de la fila 2 a CA', '#f-body table.mtx', function () { X.set(function () { return M.$$('#f-body table.mtx tbody tr')[0].querySelector('[data-f="metodo"]'); }, 'CA'); }, function () { return M.$$('#f-body table.mtx tbody tr')[0].querySelector('[data-f="metodo"]'); }],
+      ['Regenerar el paquete 1125: la matriz cambi\u00f3 y el anterior qued\u00f3 desactualizado', '[data-act="fPaquete"]', function () { X.click('[data-act="fPaquete"]'); }],
       ['Ir a An\u00e1lisis', '#just', function () { X.tab('analisis'); }],
       ['Escribir la justificaci\u00f3n del m\u00e9todo', '#just', function () { X.set('#just', 'CA con MCG: proveedor de servicios de bajo riesgo; 4 criterios cumplidos.'); }],
       ['Pulsar Sugerir descartes', '#fc3-save', function () { X.click('#fc3-sug'); }],
@@ -387,29 +388,38 @@
     ],
     check: function () { var e = M.enc('enc-4'), x = e.hallazgos[0]; return [e.aprobadoPor === 'u-soc' && x.cerradoPor === 'u-qa' && !!x.evidencia && M.docEstado(e) === 'Candidato', 'Aprobado por: ' + (e.aprobadoPor ? M.user(e.aprobadoPor).nombre : 'nadie') + ' \u00b7 etapa ' + e.etapa]; } });
 
-  caso({ id: 'G03', g: 'Calidad y emisi\u00f3n', t: 'Presentar ante la DIAN (simulado) y cargar acuses', actor: 'u-soc', d: 'TECNOLOG\u00cdA SIMULADA est\u00e1 lista: la socia aprueba y presenta.', esperado: 'DI, IL e IM Presentadas y CbC Notificada con acuse simulado; tareas en Presentado.',
+  caso({ id: 'G03', g: 'Calidad y emisi\u00f3n', t: 'La socia aprueba, el gerente publica y el cliente presenta y carga el acuse', actor: 'u-soc', roles: ['u-soc', 'u-ger', 'c-adm3'], d: 'TECNOLOG\u00cdA SIMULADA est\u00e1 lista: Sof\u00eda aprueba la emisi\u00f3n, Andr\u00e9s publica la versi\u00f3n y Tatiana, que ya present\u00f3 la declaraci\u00f3n ante la DIAN con su firma electr\u00f3nica, carga el acuse.', esperado: 'La firma no presenta: la DI queda Presentada solo cuando el cliente carga el acuse con su archivo, n\u00famero y fecha, ligado a la versi\u00f3n 1 publicada.',
     ini: 'TECNOLOG\u00cdA SIMULADA tiene todo listo para emitir (la justificaci\u00f3n del m\u00e9todo ya est\u00e1 registrada); entra la socia.',
     pre: function () { M.enc('enc-6').justMetodo = 'PR con MB: distribuidor; 4 criterios.'; M.persist(); },
     pasos: [
       ['Abrir TECNOLOG\u00cdA SIMULADA', '[data-act="fAprobar"]', function () { X.open('enc-6', 'resumen'); }],
-      ['Aprobar la emisi\u00f3n (C-EMI)', '[data-act="fPresentar"]', function () { X.click('[data-act="fAprobar"]'); }],
-      ['Presentar (simulado)', '#f-side', function () { X.click('[data-act="fPresentar"]'); }],
-      ['Ver los acuses en el panel lateral', '#f-side', null]
-    ],
-    check: function () { var e = M.enc('enc-6'); return [e.oblEstado.DI.estado === 'Presentada' && e.oblEstado.CBC.estado === 'Notificada' && e.etapa === 'Presentado', 'DI ' + e.oblEstado.DI.estado + ' \u00b7 ' + e.oblEstado.DI.acuse]; } });
+      ['Aprobar la emisi\u00f3n (C-EMI)', '[data-gate="C-EMI"]', function () { X.click('[data-act="fAprobar"]'); }],
+      ['Entrar como Andr\u00e9s (gerente)', '#top-user', function () { X.user('u-ger'); }],
+      ['Abrir TECNOLOG\u00cdA SIMULADA', '#f-pub', function () { X.open('enc-6', 'resumen'); }],
+      ['Publicar la versi\u00f3n: el cliente ya ve los entregables', '#f-head', function () { X.click('#f-pub'); }],
+      ['Entrar como Tatiana (cliente)', '#top-user', function () { X.user('c-adm3'); }],
+      ['Paso 3 del encargo: presentar ante la DIAN y cargar los acuses', '#acuses', function () { X.click('#ps-enc-6-3'); }]
+    ].concat(acuse('DI', '1200000012345', '2026-07-15')),
+    check: function () { var e = M.enc('enc-6'), o = e.oblEstado.DI; return [o.estado === 'Presentada' && o.version === 1 && !!o.ri && o.por === 'c-adm3' && !!e.doc.pub && !e.presentado && e.oblEstado.IL.estado !== 'Presentada', 'DI ' + o.estado + ' \u00b7 ' + o.acuse + ' \u00b7 versi\u00f3n ' + o.version + ' \u00b7 soporte ' + o.ri + ' \u00b7 el encargo sigue abierto hasta tener todos los acuses']; } });
 
-  caso({ id: 'G04', g: 'Calidad y emisi\u00f3n', t: 'Presentaci\u00f3n extempor\u00e1nea y exposici\u00f3n a sanci\u00f3n', actor: 'u-soc', d: 'El reloj llega al 25/09/2026 y COMERCIAL EJEMPLO (vence 10/09) se presenta tarde.', esperado: 'La bit\u00e1cora marca EXTEMPOR\u00c1NEA y la calculadora B1 muestra la exposici\u00f3n con su tope y fuente.',
-    ini: 'COMERCIAL EJEMPLO tiene todo listo para emitir pero su DI venci\u00f3 el 10/09; el reloj de la maqueta est\u00e1 en el 25/09/2026. Entra la socia.',
-    pre: function () { var e = M.enc('enc-2'); M.formsCliente(e).forEach(function (k) { e.forms[k].estado = 'Aceptado'; }); e.comparables = M.enc('enc-3').comparables.slice(); e.justMetodo = 'PR con MB'; e.metodoIL = 'PR'; e.pliIL = 'MB'; fc3Listo(e); e.arrPor = 'u-soc'; docListo(e); e.doc.verificado = true; M.TODAY = new Date(2026, 8, 25); M.persist(); M.refreshAll(); },
+  caso({ id: 'G04', g: 'Calidad y emisi\u00f3n', t: 'Presentaci\u00f3n extempor\u00e1nea y exposici\u00f3n a sanci\u00f3n', actor: 'u-soc', roles: ['u-soc', 'u-ger', 'c-adm2', 'u-ger'], d: 'El reloj llega al 25/09/2026 y COMERCIAL EJEMPLO (vence 10/09) presenta tarde: Elena carga el acuse con fecha 25/09.', esperado: 'La bit\u00e1cora marca EXTEMPOR\u00c1NEA con la fecha del acuse y la calculadora B1 muestra la exposici\u00f3n con su tope y fuente.',
+    ini: 'COMERCIAL EJEMPLO tiene todo listo para emitir pero su DI venci\u00f3 el 10/09; Elena (cliente) ya activ\u00f3 su acceso; el reloj de la maqueta est\u00e1 en el 25/09/2026. Entra la socia.',
+    pre: function () { var e = M.enc('enc-2'); M.formsCliente(e).forEach(function (k) { e.forms[k].estado = 'Aceptado'; }); e.comparables = M.enc('enc-3').comparables.slice(); e.justMetodo = 'PR con MB'; e.metodoIL = 'PR'; e.pliIL = 'MB'; fc3Listo(e); e.arrPor = 'u-soc'; docListo(e); e.doc.verificado = true; M.emiListo(e); M.ACC['c-adm2'] = { estado: 'Activo', secs: ['F1', 'F2', 'F3', 'F4', 'F5', 'F6'] }; M.TODAY = new Date(2026, 8, 25); M.persist(); M.refreshAll(); },
     pasos: [
       ['Abrir COMERCIAL EJEMPLO (vencido)', '[data-act="fAprobar"]', function () { X.open('enc-2', 'resumen'); }],
-      ['Aprobar la emisi\u00f3n', '[data-act="fPresentar"]', function () { X.click('[data-act="fAprobar"]'); }],
-      ['Presentar tarde (simulado): queda EXTEMPOR\u00c1NEA', '#f-side', function () { X.click('[data-act="fPresentar"]'); }],
-      ['Ir a Sanciones', '#sanc-dias', function () { X.tab('sanciones'); }],
+      ['Aprobar la emisi\u00f3n', '[data-gate="C-EMI"]', function () { X.click('[data-act="fAprobar"]'); }],
+      ['Entrar como Andr\u00e9s (gerente)', '#top-user', function () { X.user('u-ger'); }],
+      ['Abrir COMERCIAL EJEMPLO', '#f-pub', function () { X.open('enc-2', 'resumen'); }],
+      ['Publicar la versi\u00f3n', '#f-head', function () { X.click('#f-pub'); }],
+      ['Entrar como Elena (cliente)', '#top-user', function () { X.user('c-adm2'); }],
+      ['Paso 3 del encargo: presentar y cargar los acuses', '#acuses', function () { X.click('#ps-enc-2-3'); }]
+    ].concat(acuse('DI', '1200000022222', '2026-09-25', 'Cargar: la DI queda Presentada y EXTEMPOR\u00c1NEA (venc\u00eda el 10/09)'), [
+      ['Entrar como Andr\u00e9s (gerente)', '#top-user', function () { X.user('u-ger'); }],
+      ['Abrir COMERCIAL EJEMPLO \u00b7 Sanciones', '#sanc-dias', function () { X.open('enc-2', 'sanciones'); }],
       ['Escribir 15 d\u00edas de retraso: B1 calcula la exposici\u00f3n', '#sanc-res', function () { X.set('#sanc-dias', '15'); }],
       ['Activar la reducci\u00f3n del 50 %', '#sanc-res', function () { X.set('#sanc-red', true); }, function () { var c = M.$('#sanc-red'); return c && (c.closest('label') || c.parentElement); }]
-    ],
-    check: function () { var r = M.F.lastSancion; return [!!r && r.valor > 0 && /EXTEMPOR/.test(M.enc('enc-2').bitacora[0].t), 'Exposici\u00f3n ' + M.money(r && r.valor) + ' (' + (r && r.tope) + ')']; } });
+    ]),
+    check: function () { var r = M.F.lastSancion, e = M.enc('enc-2'); return [!!r && r.valor > 0 && e.oblEstado.DI.tarde === true && e.bitacora.some(function (b) { return /EXTEMPOR/.test(b.t); }), 'Exposici\u00f3n ' + M.money(r && r.valor) + ' (' + (r && r.tope) + ') \u00b7 DI ' + e.oblEstado.DI.estado + (e.oblEstado.DI.tarde ? ' extempor\u00e1nea' : '')]; } });
 
   caso({ id: 'H01', g: 'Roles y portal', t: 'El cliente solo ve lo suyo y no ve borradores ni compuertas', actor: 'c-adm', d: 'Mario (cliente de EMPRESA DEMO) entra a ECOREX con un men\u00fa reducido a lo suyo y su encargo en 3 pasos.', esperado: 'Ve solo los encargos de su empresa y de su grupo (4), cada uno en 3 pasos; men\u00fa solo del cliente y sin compuertas; no puede crear encargos (RN-PT-95).',
     pasos: [
@@ -453,6 +463,20 @@
   /* ---------------- Casos que completan la ficha 17 (sin huecos) ---------------- */
   function correrPasos(id) { C.filter(function (x) { return x.id === id; })[0].pasos.forEach(function (p) { if (p[2]) { p[2](); } }); }
   function docListo(e, salvo) { M.docSync(e); M.docNodos(e).forEach(function (n) { if (n.c !== salvo) { e.doc.nodos[n.c] = { estado: 'Aprobado', texto: 'Texto aprobado de la secci\u00f3n ' + n.c + ' (simulado).', por: 'u-ger', f: '2026-07-10', met: M.metodoIL(e), pli: M.pliIL(e) }; } }); }
+  /* El cliente carga un acuse: cada dato es un paso (archivo, numero, fecha, cargar) */
+  function acuse(k, num, fecha, fin) {
+    var n = M.OBL_CORTO[k];
+    return [
+      ['Pulsar Cargar acuse en ' + n, '#ac-espera', function () { X.click('#ac-' + k); }, '#ac-' + k],
+      ['Elegir el archivo del acuse que entreg\u00f3 la DIAN', '#ac-file', function () { X.set('#ac-file', 'ok'); }, '#ac-file'],
+      ['Escribir el n\u00famero del formulario', '#ac-num', function () { X.type('#ac-num', num); }],
+      ['Escribir la fecha de presentaci\u00f3n', '#ac-fecha', function () { X.set('#ac-fecha', fecha); }, '#ac-fecha'],
+      [fin || 'Cargar: el acuse de ' + n + ' queda ligado a la versi\u00f3n publicada', '#ac-row-' + k, function () { X.click('#ac-ok'); }]
+    ];
+  }
+  /* Punto de partida declarado: la socia aprobo la emision y el gerente publico la version */
+  function publicada(id) { X.user('u-soc'); X.open(id, 'resumen'); X.click('[data-act="fAprobar"]'); X.user('u-ger'); X.open(id, 'resumen'); X.click('#f-pub'); }
+  function camOk(id) { var e = M.enc(id); e.amGate = { estado: 'Aprobada', por: 'u-soc', f: '2026-07-14', nota: 'El F6 del grupo trae lo necesario; el detalle de IM-2 a IM-5 se completa al redactar', pend: [] }; M.persist(); }
   function fc3Listo(e) { e.metodoIL = M.metodoIL(e); e.pliIL = M.pliIL(e); e.justMetodo = e.metodoIL + ' con ' + e.pliIL + ': hechos, informaci\u00f3n, comparabilidad y ajustes revisados.'; e.descarte = {}; Object.keys(L.METODOS).forEach(function (k) { if (k !== e.metodoIL) { e.descarte[k] = M.DESCARTE_STD[k]; } }); }
 
   caso({ id: 'A06', g: 'Alta y configuraci\u00f3n', t: 'El encargo nuevo nace en Borrador con su \u00e1rbol de secciones e insumos', actor: 'u-ger', d: 'El gerente crea un encargo con el asistente (como en A01) y abre la pesta\u00f1a Documento.', esperado: 'Encargo en Borrador, sin flujos disparados, con el \u00e1rbol de la biblioteca vigente (provisional) y la lista de insumos que pide.',
@@ -764,7 +788,7 @@
     ],
     check: function () { var e = M.enc('enc-3'), x = M.xml1125(e), t = M.totales1125(e); return [e.paquete && e.paquete.estado === 'Generado' && /<CantReg>3<\/CantReg>/.test(x) && t[27] === 3 && /^Dmuisca_0101125132026/.test(M.xmlNombre()) && /SIMULACI/.test(M.$('#xml-aviso').innerText), M.xmlNombre() + ' \u00b7 casilla 27 = ' + t[27] + ' \u00b7 casilla 29 = ' + M.money(t[29])]; } });
 
-  caso({ id: 'E04', g: 'An\u00e1lisis econ\u00f3mico', t: 'F-C3 sin justificaci\u00f3n o sin descarte no se guarda', actor: 'u-doc', d: 'Diego intenta guardar el F-C3 de INDUSTRIAS MUESTRA vac\u00edo y luego sin descartar los otros m\u00e9todos.', esperado: 'Dos bloqueos (RN-PT-61); con los motivos tipo revisados se guarda y C-EXT pasa a verde.',
+  caso({ id: 'E04', g: 'An\u00e1lisis econ\u00f3mico', t: 'F-C3 sin justificaci\u00f3n o sin descarte no se guarda', actor: 'u-doc', d: 'Diego intenta guardar el F-C3 de INDUSTRIAS MUESTRA vac\u00edo y luego sin descartar los otros m\u00e9todos.', esperado: 'Dos bloqueos (RN-PT-61); con los motivos tipo revisados se guarda y el an\u00e1lisis econ\u00f3mico queda completo.',
     pasos: [
       ['Abrir el an\u00e1lisis', '#fc3', function () { X.open('enc-3', 'analisis'); }],
       ['Guardar vac\u00edo: bloqueado', '#fc3-save', function () { X.click('#fc3-save'); M.F.simB = !M.enc('enc-3').justMetodo; }],
@@ -772,7 +796,7 @@
       ['Cargar los motivos tipo de la biblioteca', '#desc-l', function () { X.click('#fc3-sug'); }],
       ['Guardar el F-C3', '#fc3-save', function () { X.click('#fc3-save'); }]
     ],
-    check: function () { var e = M.enc('enc-3'); return [M.F.simB === true && Object.keys(e.descarte || {}).length === 4 && M.gate(e, 'C-EXT').ok, 'Bloqueos previos: ' + M.F.simB + ' \u00b7 descartes ' + Object.keys(e.descarte || {}).join(',') + ' \u00b7 C-EXT ' + (M.gate(e, 'C-EXT').ok ? 'verde' : 'roja')]; } });
+    check: function () { var e = M.enc('enc-3'); return [M.F.simB === true && Object.keys(e.descarte || {}).length === 4 && M.chequeo(e, 'V-ANA').ok, 'Bloqueos previos: ' + M.F.simB + ' \u00b7 descartes ' + Object.keys(e.descarte || {}).join(',') + ' \u00b7 an\u00e1lisis ' + (M.chequeo(e, 'V-ANA').ok ? 'completo' : 'incompleto')]; } });
 
   caso({ id: 'E05', g: 'An\u00e1lisis econ\u00f3mico', t: 'El ajuste va a la casilla 86 del formato 1125', actor: 'u-doc', d: 'EMPRESA DEMO queda fuera del rango (3,00 %).', esperado: 'El c\u00e1lculo del ajuste dice que el valor va a la casilla 86 (R1125-10).',
     pasos: [
@@ -805,11 +829,14 @@
       ['Redactar el 2.2 con la IA (simulada): sale una marca [[validaci\u00f3n]]', '#nd-acc', function () { X.click('#nd-gen'); }],
       ['Aceptar el borrador', '#nd-apr', function () { X.click('#nd-acc'); }],
       ['Intentar aprobar: la marca lo impide', '#nd-fuente-0', function () { X.click('#nd-apr'); }],
-      ['Pulsar Validar la cifra', '#pm-in', function () { X.click('#nd-fuente-0'); }],
-      ['Confirmar la cifra con su fuente', '#nd-apr', function () { X.prompt(M.$('#pm-in').value); }],
+      ['Pulsar Validar la cifra: pide el dato y su soporte por separado, sin nada precargado', '#vf-cifra', function () { X.click('#nd-fuente-0'); }],
+      ['Escribir el dato validado', '#vf-cifra', function () { X.type('#vf-cifra', '8,2 %'); }],
+      ['Validar sin elegir el soporte: bloqueado', '#vf-ri', function () { X.click('#vf-ok'); M.F.simC = /validacion/.test(M.enc('enc-3').doc.nodos['2.2'].texto); }],
+      ['Elegir el soporte del expediente', '#vf-ri', function () { X.set('#vf-ri', M.enc('enc-3').expediente[0].ri); }, '#vf-ri'],
+      ['Validar: la cifra queda con su fuente', '#nd-apr', function () { X.click('#vf-ok'); }],
       ['Aprobar la secci\u00f3n', '#doc-tree', function () { X.click('#nd-apr'); }]
     ],
-    check: function () { var e = M.enc('enc-3'), n = e.doc.nodos['2.2']; return [M.F.simB === 'Pendiente' && n.estado === 'Aprobado' && !/validacion/.test(n.texto) && /RI-\d+/.test(n.texto) && M.docAvance(e) === 8, 'RE sin F-C3: ' + M.F.simB + ' \u00b7 2.2 ' + n.estado + ' \u00b7 avance ' + M.docAvance(e) + ' %']; } });
+    check: function () { var e = M.enc('enc-3'), n = e.doc.nodos['2.2']; return [M.F.simB === 'Pendiente' && M.F.simC === true && n.estado === 'Aprobado' && !/validacion/.test(n.texto) && /RI-\d+/.test(n.texto) && M.docAvance(e) === 8, 'RE sin F-C3: ' + M.F.simB + ' \u00b7 2.2 ' + n.estado + ' \u00b7 avance ' + M.docAvance(e) + ' %']; } });
 
   caso({ id: 'G06', g: 'Documento', t: 'Verificaci\u00f3n cruzada: el cotejo AL-DI encuentra otro m\u00e9todo en la DI', actor: 'u-doc', d: 'INDUSTRIAS MUESTRA tiene el documento aprobado con TU. En la matriz de la DI alguien dej\u00f3 CA en la fila 2.', esperado: 'RN-PT-87: reporte de cotejo en el expediente, hallazgo A autom\u00e1tico, sem\u00e1foro rojo y el documento no pasa a Candidato.',
     ini: 'INDUSTRIAS MUESTRA tiene el F-C3 guardado, C-ARR aprobada y el documento aprobado con TU; entra Diego.',
@@ -824,8 +851,8 @@
     check: function () { var e = M.enc('enc-3'), hz = e.hallazgos.filter(function (x) { return x.auto && x.tipo === 'AL-DI' && x.sev === 'A'; })[0]; return [!!hz && !e.doc.verificado && e.sem.c === 'rojo' && !!M.expDe(e, 'reporte-cotejo-al-di-2026-07-15.pdf'), (hz ? hz.txt + ' (' + hz.ri + ')' : 'sin hallazgo') + ' \u00b7 ' + M.docEstado(e)]; } });
 
   caso({ id: 'G07', g: 'Documento', t: 'Un residuo "F3.1" bloquea C-EMI hasta quitarlo', actor: 'u-doc', d: 'Todo est\u00e1 aprobado menos el 2.5. Su borrador trae "(respuesta F3.1 del cuestionario)".', esperado: 'Aprobar el 2.5 sube el avance a 100 %; la verificaci\u00f3n y C-EMI se bloquean por el residuo (RN-PT-88); quitado, el documento pasa a Candidato.',
-    ini: 'INDUSTRIAS MUESTRA tiene todo aprobado menos la secci\u00f3n 2.5, sin hallazgos abiertos; entra Diego.',
-    pre: function () { var e = M.enc('enc-3'); fc3Listo(e); e.arrPor = 'u-soc'; docListo(e, '2.5'); e.hallazgos = []; M.persist(); },
+    ini: 'INDUSTRIAS MUESTRA tiene todo aprobado menos la secci\u00f3n 2.5, sin hallazgos abiertos, con la compuerta C-AM aprobada, el informe maestro y el paquete de la DI al d\u00eda; entra Diego.',
+    pre: function () { var e = M.enc('enc-3'); fc3Listo(e); e.arrPor = 'u-soc'; docListo(e, '2.5'); e.hallazgos = []; M.emiListo(e); M.persist(); },
     pasos: [
       ['Abrir el Documento de INDUSTRIAS MUESTRA', '#doc-tree', function () { X.open('enc-3', 'documento'); }],
       ['Elegir la secci\u00f3n 2.5', '#nd-gen', function () { X.click('[data-act="docSel"][data-node="2.5"]'); }],
@@ -989,18 +1016,19 @@
     ],
     check: function () { var b = M.enc('enc-6').bitacora.map(function (x) { return x.t; }), d = b.filter(function (t) { return /^Descarga de/.test(t); }).length, v = b.filter(function (t) { return /enlace vencido/.test(t); }).length; return [d === 2 && v === 1, d + ' descargas y ' + v + ' intento con enlace vencido en la bit\u00e1cora']; } });
 
-  caso({ id: 'H08', g: 'Roles y portal', t: 'El cliente ve el estado por obligaci\u00f3n y carga los acuses', actor: 'c-adm3', d: 'Con la emisi\u00f3n aprobada, Tatiana carga los n\u00fameros de acuse que le dio la DIAN.', esperado: 'Un n\u00famero corto se rechaza; con todos los acuses el encargo pasa a Presentado.',
-    ini: 'La socia ya aprob\u00f3 la emisi\u00f3n de TECNOLOG\u00cdA SIMULADA; entra Tatiana (cliente) con los acuses que le dio la DIAN.',
-    pre: function () { X.user('u-soc'); X.open('enc-6', 'resumen'); X.click('[data-act="fAprobar"]'); X.user('c-adm3'); },
+  caso({ id: 'H08', g: 'Roles y portal', t: 'El cliente ve el estado por obligaci\u00f3n y carga los acuses', actor: 'c-adm3', d: 'Con la versi\u00f3n publicada, Tatiana presenta ante la DIAN y carga cada acuse con su archivo, n\u00famero y fecha.', esperado: 'Sin el archivo el acuse no se registra; con todos los acuses el encargo pasa a Presentado.',
+    ini: 'La socia aprob\u00f3 la emisi\u00f3n de TECNOLOG\u00cdA SIMULADA y el gerente public\u00f3 la versi\u00f3n 1; Tatiana (cliente) ya present\u00f3 ante la DIAN y entra con los acuses.',
+    pre: function () { publicada('enc-6'); X.user('c-adm3'); },
     pasos: [
       ['Paso 3 del encargo: Cargar acuses', '#acuses', function () { X.click('#ps-enc-6-3'); }],
-      ['Cargar un acuse de 5 d\u00edgitos en la DI: rechazado', '#ac-DI', function () { X.type('#ac-in-DI', '12345'); X.click('#ac-DI'); M.F.simB = M.enc('enc-6').oblEstado.DI.estado; }],
-      ['Cargar el acuse de DI', '#acuses', function () { X.type('#ac-in-DI', '91000001234'); X.click('#ac-DI'); }],
-      ['Cargar el acuse de IL', '#acuses', function () { X.type('#ac-in-IL', '91000001235'); X.click('#ac-IL'); }],
-      ['Cargar el acuse de IM', '#acuses', function () { X.type('#ac-in-IM', '91000001236'); X.click('#ac-IM'); }],
-      ['Cargar el acuse de CbC', '#acuses', function () { X.type('#ac-in-CBC', '91000001237'); X.click('#ac-CBC'); }]
-    ],
-    check: function () { var e = M.enc('enc-6'); return [M.F.simB !== 'Presentada' && e.etapa === 'Presentado', 'Primer intento: ' + M.F.simB + ' \u00b7 etapa ' + e.etapa + ' \u00b7 DI ' + e.oblEstado.DI.acuse]; } });
+      ['Pulsar Cargar acuse en la DI', '#ac-espera', function () { X.click('#ac-DI'); }],
+      ['Escribir el n\u00famero del formulario', '#ac-num', function () { X.type('#ac-num', '1200000012345'); }],
+      ['Cargar sin adjuntar el archivo: rechazado', '#ac-file', function () { X.click('#ac-ok'); M.F.simB = M.enc('enc-6').oblEstado.DI.estado; }],
+      ['Elegir el archivo del acuse que entreg\u00f3 la DIAN', '#ac-file', function () { X.set('#ac-file', 'ok'); }, '#ac-file'],
+      ['Escribir la fecha de presentaci\u00f3n', '#ac-fecha', function () { X.set('#ac-fecha', '2026-07-15'); }, '#ac-fecha'],
+      ['Cargar: la DI queda Presentada', '#ac-row-DI', function () { X.click('#ac-ok'); }]
+    ].concat(acuse('IL', '1729000012346', '2026-07-15'), acuse('IM', '5231000012347', '2026-07-15'), acuse('CBC', '1200000012345', '2026-07-15', 'Cargar el \u00faltimo acuse: el encargo pasa a Presentado')),
+    check: function () { var e = M.enc('enc-6'); return [M.F.simB !== 'Presentada' && e.etapa === 'Presentado' && ['DI', 'IL', 'IM', 'CBC'].every(function (k) { return e.oblEstado[k].version === 1 && !!e.oblEstado[k].ri; }), 'Primer intento: ' + M.F.simB + ' \u00b7 etapa ' + e.etapa + ' \u00b7 DI ' + e.oblEstado.DI.acuse]; } });
 
   caso({ id: 'H09', g: 'Roles y portal', t: 'Cartera de la socia: etapas, vencimientos y rojo por holgura negativa', actor: 'u-soc', d: 'La socia mira la cartera y adelanta el reloj 40 d\u00edas.', esperado: 'Barras por etapa, vencimientos de 6 semanas por semana y encargos en rojo por holgura negativa.',
     pasos: [
@@ -1347,16 +1375,16 @@
     ],
     check: function () { var o = nvE().operaciones.filter(function (x) { return x.conv; }); return [/USD/.test(M.F.simB || '') && o.length === 2 && o[0].monto === 650000 * 4000, 'Alerta de moneda: ' + (/USD/.test(M.F.simB || '') ? 's\u00ed' : 'no') + ' \u00b7 filas convertidas: ' + o.length + ' \u00b7 ' + (o[0] ? o[0].conv + ' = ' + M.money(o[0].monto) : '-')]; } });
 
-  caso({ id: 'NV-C07', g: 'Novedades', t: 'La matriz no cuadra con los EEFF', actor: 'u-doc', d: 'Las operaciones con vinculados superan en 12 % los ingresos de los EEFF (KDM-10).', esperado: 'La carga se permite con una observaci\u00f3n; C-AM queda bloqueada hasta cerrarla con explicaci\u00f3n.',
+  caso({ id: 'NV-C07', g: 'Novedades', t: 'La matriz no cuadra con los EEFF', actor: 'u-doc', d: 'Las operaciones con vinculados superan en 12 % los ingresos de los EEFF (KDM-10).', esperado: 'La carga se permite con una observaci\u00f3n; la matriz queda sin validar hasta cerrarla con explicaci\u00f3n.',
     pre: function () { M.F.nvBloq = 0; },
     pasos: [
       ['Abrir EMPRESA DEMO \u00b7 Formularios: Archivos recibidos del cliente', '#nv-subir', abrirLab],
       subir(),
-      elegir('KDM-10', 'no cuadra con los EEFF; C-AM queda bloqueada', '#nv-cuadre-ok', function () { M.F.simB = M.gate(nvE(), 'C-AM').motivo; }),
+      elegir('KDM-10', 'no cuadra con los EEFF; la matriz queda sin validar', '#nv-cuadre-ok', function () { M.F.simB = M.chequeo(nvE(), 'V-MAT').motivo; }),
       ['Cerrar la observaci\u00f3n sin explicaci\u00f3n: bloqueado', '#nv-cuadre-ok', function () { X.click('#nv-cuadre-ok'); }],
       ['Escribir la explicaci\u00f3n y cerrar la observaci\u00f3n', '#nv-ing', function () { X.type('#nv-obs', 'Incluye reembolsos de gastos que no son ingreso'); X.click('#nv-cuadre-ok'); }]
     ],
-    check: function () { var g = M.gate(nvE(), 'C-AM'); return [/cuadre/.test(M.F.simB || '') && M.F.nvBloq >= 1 && nvE().obsCuadre.estado === 'Cerrada' && !/cuadre/.test(g.motivo), 'C-AM con la observaci\u00f3n abierta: "' + M.F.simB + '" \u00b7 sin explicaci\u00f3n bloqueado: ' + M.F.nvBloq + ' \u00b7 despu\u00e9s: ' + g.motivo]; } });
+    check: function () { var g = M.chequeo(nvE(), 'V-MAT'); return [/cuadre/.test(M.F.simB || '') && M.F.nvBloq >= 1 && nvE().obsCuadre.estado === 'Cerrada' && !/cuadre/.test(g.motivo), 'Matriz con la observaci\u00f3n abierta: "' + M.F.simB + '" \u00b7 sin explicaci\u00f3n bloqueado: ' + M.F.nvBloq + ' \u00b7 despu\u00e9s: ' + g.motivo]; } });
 
   caso({ id: 'NV-C08', g: 'Novedades', t: 'Vinculado duplicado y DV errado', actor: 'u-ger', d: 'Llegan dos vinculados con el mismo Tax ID y un NIT con DV errado (KDM-09).', esperado: 'Se propone unir por Tax ID, no por nombre; al unir, las operaciones pasan al que queda y el registro original se conserva; el DV errado no se acepta.',
     pasos: [
@@ -1427,15 +1455,18 @@
     ],
     check: function () { var s = M.enc('enc-4').doc.nodos[M.F.simC], c = !!M.$('#nv-conf'), suyo = (M.$('#nv-conf-suyo') || {}).innerText; return [c && s.texto === 'Texto de Andr\u00e9s' && suyo === 'Texto de Diego' && nvBitE(M.enc('enc-4'), 'Conflicto'), 'Conflicto mostrado: ' + c + ' \u00b7 guardado: "' + s.texto + '" \u00b7 lo de Diego para comparar: "' + suyo + '"']; } });
 
-  caso({ id: 'NV-D03', g: 'Novedades', t: 'El documentador se va con tareas abiertas', actor: 'u-soc', d: 'Diego se retira de la firma con tareas y encargos a su cargo.', esperado: 'No se desactiva sin reasignar; al reasignar, tareas y encargos pasan completos y Diego pierde el acceso.',
+  caso({ id: 'NV-D03', g: 'Novedades', t: 'El documentador se va con tareas abiertas', actor: 'u-soc', d: 'Diego se retira de la firma con tareas y encargos a su cargo.', esperado: 'No se desactiva sin reasignar ni se reasigna a quien revisa la calidad del mismo encargo; al reasignar al gerente, tareas y encargos pasan completos y Diego pierde el acceso.',
     pre: function () { M.F.nvBloq = 0; M.F.simC = M.TAREAS.filter(function (t) { return t.responsableId === 'u-doc' && !t.hecho; }).length; },
     pasos: [
       ['Abrir un encargo de Diego', '#nv-retiro', function () { X.open('enc-1', 'resumen'); }],
       ['Pulsar Retiro de un usuario', '#nv-retiro-ok', function () { X.click('#nv-retiro'); }],
       ['Desactivar sin reasignar: bloqueado', '#nv-retiro-ok', function () { X.click('#nv-retiro-ok'); }],
-      ['Elegir al gerente para reasignar y desactivar', '#f-head', function () { X.set('#nv-reasig', 'u-ger'); X.click('#nv-retiro-ok'); }]
+      ['Elegir a Carla (calidad) para recibir la carga', '#nv-reasig', function () { X.set('#nv-reasig', 'u-qa'); }, '#nv-reasig'],
+      ['Reasignar a quien revisa la calidad de los mismos encargos: bloqueado', '#nv-retiro-ok', function () { X.click('#nv-retiro-ok'); M.F.simD = M.enc('enc-1').docId; }],
+      ['Elegir al gerente', '#nv-reasig', function () { X.set('#nv-reasig', 'u-ger'); }, '#nv-reasig'],
+      ['Reasignar y desactivar', '#f-head', function () { X.click('#nv-retiro-ok'); }]
     ],
-    check: function () { var t = M.TAREAS.filter(function (x) { return x.responsableId === 'u-doc' && !x.hecho && !x.cancelada; }).length, en = M.ENCARGOS.filter(function (x) { return x.docId === 'u-doc'; }).length; return [M.F.nvBloq >= 1 && t === 0 && en === 0 && !M.novPuedeEntrar('u-doc'), 'Sin reasignar bloqueado: ' + M.F.nvBloq + ' \u00b7 tareas de Diego: ' + M.F.simC + ' > ' + t + ' \u00b7 encargos a su nombre: ' + en + ' \u00b7 puede entrar: ' + M.novPuedeEntrar('u-doc')]; } });
+    check: function () { var t = M.TAREAS.filter(function (x) { return x.responsableId === 'u-doc' && !x.hecho && !x.cancelada; }).length, en = M.ENCARGOS.filter(function (x) { return x.docId === 'u-doc'; }).length; return [M.F.nvBloq >= 2 && M.F.simD === 'u-doc' && t === 0 && en === 0 && !M.novPuedeEntrar('u-doc'), 'Bloqueos (sin reasignar y a calidad): ' + M.F.nvBloq + ' \u00b7 tareas de Diego: ' + M.F.simC + ' > ' + t + ' \u00b7 encargos a su nombre: ' + en + ' \u00b7 puede entrar: ' + M.novPuedeEntrar('u-doc')]; } });
 
   caso({ id: 'NV-D04', g: 'Novedades', t: 'Cambia la administradora del cliente', actor: 'u-ger', d: 'Mario (C-ADM de EMPRESA DEMO) renuncia; Paula toma el rol.', esperado: 'No se revoca a Mario sin transferir antes; al transferir, Paula es C-ADM, Mario pierde el acceso, sus invitaciones siguen vigentes y nunca falta administrador.',
     ini: 'Mario (C-ADM de EMPRESA DEMO) invit\u00f3 hace unos d\u00edas a una colaboradora (Invitada Prueba) que a\u00fan no entra; Paula (C-COL) va a tomar el rol.',
@@ -1447,16 +1478,19 @@
     ],
     check: function () { var p = M.user('c-col'), m = M.user('c-adm'), inv = M.INVIT.filter(function (x) { return x.id === 'inv-nvd04'; })[0], adms = M.USERS.filter(function (u) { return u.clienteId === 'cl-1' && u.rol === 'C-ADM' && u.activo !== false; }).length, bm = nvE().bitacora.filter(function (b) { return b.u === 'c-adm'; }).length; M.INVIT = M.INVIT.filter(function (x) { return x.id !== 'inv-nvd04'; }); return [M.F.nvBloq >= 1 && p.rol === 'C-ADM' && m.activo === false && inv.estado === 'Invitado' && inv.invitadoPor === 'c-adm' && adms === 1 && bm === M.F.simC, 'Revocar primero: bloqueado (' + M.F.nvBloq + ') \u00b7 Paula: ' + p.rol + ' \u00b7 Mario activo: ' + (m.activo !== false) + ' \u00b7 invitaci\u00f3n de Mario: ' + inv.estado + ' \u00b7 administradores activos: ' + adms + ' \u00b7 entradas de Mario en la bit\u00e1cora intactas: ' + bm]; } });
 
-  caso({ id: 'NV-D05', g: 'Novedades', t: 'Saltarse el orden de los pasos', actor: 'c-adm', d: 'Mario carga el acuse de la DI antes de que la firma emita; el gerente intenta presentar sin C-EMI.', esperado: 'Ambas acciones se bloquean con un mensaje que dice qu\u00e9 falta y qui\u00e9n lo tiene.',
+  caso({ id: 'NV-D05', g: 'Novedades', t: 'Saltarse el orden de los pasos', actor: 'c-adm', roles: ['c-adm', 'u-ger'], d: 'Mario quiere cargar el acuse de la DI antes de que la firma emita; el gerente intenta publicar sin C-EMI y luego arrastrar la tarjeta a Presentado.', esperado: 'Las tres acciones se bloquean con un mensaje que dice qu\u00e9 falta y qui\u00e9n lo tiene.',
     pasos: [
-      ['Paso 3 del encargo: no ofrece cargar acuses antes de la emisi\u00f3n', '#acuses', function () { X.click('#ps-enc-1-3'); M.F.simD = !M.$('#ac-in-DI'); }],
-      ['Aunque la petici\u00f3n de cargar el acuse llegue igual, se bloquea', '#pet-res', function () { X.forzar('Mario env\u00eda el acuse 912345678 de la DI sin pasar por la pantalla', function () { var i = document.createElement('input'); i.id = 'ac-in-DI'; i.value = '912345678'; i.style.display = 'none'; document.body.appendChild(i); try { M.ACT.cargarAcuse({ getAttribute: function () { return 'DI'; } }); } finally { i.remove(); } return M.F.nvMsg; }); }],
+      ['Paso 3 del encargo: no ofrece cargar acuses antes de la publicaci\u00f3n', '#acuses', function () { X.click('#ps-enc-1-3'); M.F.simD = !M.$('#ac-DI'); }],
+      ['[Prueba t\u00e9cnica] Aunque la petici\u00f3n de cargar el acuse llegue igual, se bloquea', '#pet-res', function () { X.forzar('Mario env\u00eda el acuse de la DI sin pasar por la pantalla', function () { M.ACT.cargarAcuse({ getAttribute: function () { return 'DI'; } }); return M.F.nvMsg; }); }],
       ['Cerrar la consola t\u00e9cnica', '#f-head', function () { X.cerrar(); }],
       ['Entrar como el gerente', '#top-user', function () { X.user('u-ger'); }],
-      ['Abrir EMPRESA DEMO', '[data-act="fPresentar"]', function () { X.open('enc-1', 'resumen'); }],
-      ['Pulsar Presentar sin C-EMI: bloqueado', '[data-act="fPresentar"]', function () { X.click('[data-act="fPresentar"]'); M.F.simB = !!M.enc('enc-1').presentado; }]
+      ['Abrir EMPRESA DEMO', '#f-pub', function () { X.open('enc-1', 'resumen'); }],
+      ['Pulsar Publicar versi\u00f3n sin C-EMI: bloqueado', '#f-pub', function () { X.click('#f-pub'); M.F.simB = !!(M.enc('enc-1').doc && M.enc('enc-1').doc.pub); }],
+      ['Cerrar la ficha', '#e-gridbox', function () { X.cerrar(); }],
+      ['Ir al tablero', '#kb', function () { X.go('tablero'); }],
+      ['Arrastrar una tarjeta del encargo a Presentado: rechazado', '#kb', function () { var t = tAbierta('enc-1'); M.F.simB0 = nvCol(t); X.drag(tarjeta(t.id), 6); M.F.simC = nvCol(M.tarea(t.id)) === M.F.simB0; }, tarjetaDe('enc-1')]
     ],
-    check: function () { var e = nvE(); return [M.F.simD === true && e.oblEstado.DI.estado === 'Pendiente' && /socia/.test(M.F.nvMsg || '') && M.F.simB === false && !e.presentado, 'Portal sin opci\u00f3n de acuse: ' + M.F.simD + ' \u00b7 petici\u00f3n forzada: bloqueada ("' + (M.F.nvMsg || '-') + '") \u00b7 DI: ' + e.oblEstado.DI.estado + ' \u00b7 presentar sin C-EMI: ' + (M.F.simB === false ? 'bloqueado' : 'permitido')]; } });
+    check: function () { var e = nvE(); return [M.F.simD === true && e.oblEstado.DI.estado === 'Pendiente' && /socia/.test(M.F.nvMsg || '') && M.F.simB === false && M.F.simC === true && !e.presentado, 'Portal sin opci\u00f3n de acuse: ' + M.F.simD + ' \u00b7 petici\u00f3n forzada: bloqueada ("' + (M.F.nvMsg || '-') + '") \u00b7 DI: ' + e.oblEstado.DI.estado + ' \u00b7 publicar sin C-EMI: ' + (M.F.simB === false ? 'bloqueado' : 'permitido') + ' \u00b7 arrastrar a Presentado: ' + (M.F.simC ? 'rechazado' : 'permitido')]; } });
 
   caso({ id: 'NV-D06', g: 'Novedades', t: 'Aprobar el propio trabajo', actor: 'u-doc', d: 'Diego tambi\u00e9n tiene rol de Calidad e intenta cerrar un hallazgo sobre su propio encargo.', esperado: 'Se bloquea por segregaci\u00f3n; el hallazgo sigue Abierto y el intento queda registrado.',
     ini: 'Diego (documentador) tiene adem\u00e1s el rol de Calidad (T-QA). SERVICIOS PRUEBA, encargo suyo, tiene un hallazgo abierto.',
@@ -1628,9 +1662,18 @@
     ],
     check: function () { var t = nvE().ifeTarea || {}, ex = M.$('#nv-expo'); return [M.F.simB === M.iso(M.novIfeFecha(nvE())) && t.escalada === 'u-soc' && !!ex && /EMPRESA DEMO/.test(ex.innerText), 'Tarea creada el ' + M.F.simB + ' (3 d\u00edas h\u00e1biles antes del ' + M.iso(nvE().vence) + ') \u00b7 escalada a: ' + (t.escalada ? M.user(t.escalada).nombre : '-') + ' \u00b7 exposici\u00f3n en la cartera: ' + (ex ? 's\u00ed' : 'no')]; } });
 
-  caso({ id: 'NV-F03', g: 'Novedades', t: 'Acuse que no corresponde', actor: 'c-adm', d: 'Mario carga como acuse del F120 un archivo de otro NIT, otro a\u00f1o y otro formulario (KDM-13).', esperado: 'Se comparan NIT, a\u00f1o y formulario con la obligaci\u00f3n; se rechaza con el motivo y la DI no cambia de estado.',
-    pasos: [['Abrir el paso 3 del encargo: Confirme la presentaci\u00f3n', '#nv-kdm-13', function () { X.click('#ps-enc-1-3'); }], ['Cargar el archivo de acuse', '#nv-kdm-13', function () { X.click('#nv-kdm-13'); }]],
-    check: function () { var e = nvE(), r = (e.acusesRech || [])[0] || {}; return [/NIT/.test(r.motivo || '') && /a\u00f1o/.test(r.motivo || '') && /formulario/.test(r.motivo || '') && e.oblEstado.DI.estado === 'Pendiente', 'Motivo: ' + (r.motivo || '-') + ' \u00b7 DI: ' + e.oblEstado.DI.estado]; } });
+  caso({ id: 'NV-F03', g: 'Novedades', t: 'Acuse que no corresponde', actor: 'c-adm3', d: 'Tatiana carga como acuse del F120 un archivo de otro NIT, otro a\u00f1o y otro formulario (KDM-13).', esperado: 'El sistema lee del archivo NIT, a\u00f1o y formulario, los compara con la obligaci\u00f3n y lo rechaza con el motivo; la DI no cambia de estado.',
+    ini: 'La socia aprob\u00f3 la emisi\u00f3n de TECNOLOG\u00cdA SIMULADA y el gerente public\u00f3 la versi\u00f3n 1; entra Tatiana (cliente).',
+    pre: function () { publicada('enc-6'); X.user('c-adm3'); },
+    pasos: [
+      ['Paso 3 del encargo: Cargar acuses', '#acuses', function () { X.click('#ps-enc-6-3'); }],
+      ['Pulsar Cargar acuse en la DI', '#ac-espera', function () { X.click('#ac-DI'); }],
+      ['Elegir por error el acuse de otra declaraci\u00f3n', '#ac-file', function () { X.set('#ac-file', 'otro'); }, '#ac-file'],
+      ['Escribir el n\u00famero del formulario', '#ac-num', function () { X.type('#ac-num', '1100000099999'); }],
+      ['Escribir la fecha de presentaci\u00f3n', '#ac-fecha', function () { X.set('#ac-fecha', '2026-07-15'); }, '#ac-fecha'],
+      ['Cargar: rechazado, no corresponde a la obligaci\u00f3n', '#ac-espera', function () { X.click('#ac-ok'); }]
+    ],
+    check: function () { var e = M.enc('enc-6'), r = (e.acusesRech || [])[0] || {}; return [/NIT/.test(r.motivo || '') && /a\u00f1o/.test(r.motivo || '') && /formulario/.test(r.motivo || '') && e.oblEstado.DI.estado === 'Pendiente', 'Motivo: ' + (r.motivo || '-') + ' \u00b7 DI: ' + e.oblEstado.DI.estado]; } });
 
   caso({ id: 'NV-F04', g: 'Novedades', t: 'Llega un requerimiento de la DIAN despu\u00e9s de presentado', actor: 'u-soc', d: 'La DIAN notifica a FARMA DEMOSTRATIVA un requerimiento ordinario sobre el IL ya presentado.', esperado: 'Nace un encargo de atenci\u00f3n con plazo y tarea; el expediente original queda congelado; la correcci\u00f3n usa la tarifa posterior al requerimiento.',
     pre: function () { M.F.nvBloq = 0; M.F.simC = (M.enc('enc-8').expediente || []).length; },
@@ -1807,17 +1850,23 @@
     ],
     check: function () { var v = M.enc('enc-1').vinculados.filter(function (x) { return x.id === 'v-1'; })[0], d = (v && v.direcciones) || []; return [d.length === 2 && d[0].fuente !== d[1].fuente && M.enc('enc-1').bitacora.some(function (b) { return b.t.indexOf('RN-PT-32') >= 0; }), d.map(function (x) { return x.dir + ' (' + x.fuente + ')'; }).join(' / ')]; } });
 
-  caso({ id: 'S10', g: GS, t: 'Grupo sin matriz \u00faltima y directa con soporte: C-AM no abre (RN-PT-33)', actor: 'u-doc', d: 'A INDUSTRIAS MUESTRA le falta identificar la matriz \u00faltima y la directa con su documento. Diego las registra y adjunta el organigrama: la compuerta C-AM abre.', esperado: 'C-AM bloqueada con RN-PT-33 hasta completar los tres datos; luego en verde.',
-    ini: 'INDUSTRIAS MUESTRA pertenece a un grupo, pero nadie registr\u00f3 la matriz \u00faltima ni la directa con su soporte.',
-    pre: function () { var e = M.enc('enc-3'); delete e.grupoDoc; M.persist(); },
+  caso({ id: 'S10', g: GS, t: 'Grupo sin matriz \u00faltima y directa con soporte: la socia no puede aprobar C-AM (RN-PT-33)', actor: 'u-soc', roles: ['u-soc', 'u-doc', 'u-soc'], d: 'A INDUSTRIAS MUESTRA le falta identificar la matriz \u00faltima y la directa con su documento. Sof\u00eda intenta aprobar la compuerta C-AM y el sistema no la deja; Diego registra los datos y adjunta el organigrama; Sof\u00eda aprueba.', esperado: 'C-AM no se puede aprobar mientras falte RN-PT-33; con los tres datos la socia la aprueba y queda su registro.',
+    ini: 'INDUSTRIAS MUESTRA pertenece a un grupo, pero nadie registr\u00f3 la matriz \u00faltima ni la directa con su soporte; la compuerta C-AM est\u00e1 pendiente.',
+    pre: function () { var e = M.enc('enc-3'); delete e.grupoDoc; delete e.amGate; M.persist(); },
     pasos: [
-      ['Abrir INDUSTRIAS MUESTRA: la compuerta C-AM est\u00e1 bloqueada por RN-PT-33', '[data-gate="C-AM"].no', function () { X.open('enc-3', 'vinculados'); }],
-      ['El bloque del grupo dice qu\u00e9 falta: matriz \u00faltima, directa y soporte', '#rg-33-est', null],
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 Maestro y CbC: la compuerta C-AM muestra qu\u00e9 insumos hay', '#cam-tbl', function () { X.open('enc-3', 'maestro'); }],
+      ['Intentar aprobar C-AM: RN-PT-33 lo impide', '#cam-est', function () { X.click('#cam-apr'); M.F.simB = M.gate(M.enc('enc-3'), 'C-AM').estado; }],
+      ['Entrar como Diego (documentador)', '#top-user', function () { X.user('u-doc'); }],
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 Vinculados: el bloque del grupo dice qu\u00e9 falta', '#rg-33-est', function () { X.open('enc-3', 'vinculados'); }],
       ['Escribir la matriz \u00faltima: Muestra Chemicals AG (Suiza)', '#rg-33-ultima', function () { X.set('#rg-33-ultima', 'Muestra Chemicals AG (Suiza)'); }],
       ['Escribir la matriz directa: Muestra Chemicals AG (Suiza)', '#rg-33-directa', function () { X.set('#rg-33-directa', 'Muestra Chemicals AG (Suiza)'); }],
-      ['Adjuntar el organigrama del grupo como soporte: C-AM abre', '[data-gate="C-AM"].ok', function () { X.click('#rg-33-doc'); }]
+      ['Adjuntar el organigrama del grupo como soporte', '#rg-33-est', function () { X.click('#rg-33-doc'); }],
+      ['Entrar como la socia', '#top-user', function () { X.user('u-soc'); }],
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 Maestro y CbC', '#cam-tbl', function () { X.open('enc-3', 'maestro'); }],
+      ['Escribir la nota de la decisi\u00f3n', '#cam-nota', function () { X.type('#cam-nota', 'Con el organigrama y el F6 del grupo alcanza; el detalle de IM-2 a IM-5 se completa al redactar'); }],
+      ['Aprobar C-AM', '#cam-est', function () { X.click('#cam-apr'); }]
     ],
-    check: function () { var e = M.enc('enc-3'), g = e.grupoDoc || {}; return [M.gate(e, 'C-AM').ok && !!g.ultima && !!g.directa && !!g.soporte, 'C-AM ' + (M.gate(e, 'C-AM').ok ? 'abierta' : 'bloqueada') + ' \u00b7 soporte ' + (g.soporte || 'falta')]; } });
+    check: function () { var e = M.enc('enc-3'), g = e.grupoDoc || {}, c = M.gate(e, 'C-AM'); return [M.F.simB === 'Pendiente' && c.ok && e.amGate.por === 'u-soc' && !!g.ultima && !!g.directa && !!g.soporte, 'Primer intento: ' + M.F.simB + ' \u00b7 C-AM ' + c.estado + ' \u00b7 soporte ' + (g.soporte || 'falta')]; } });
 
   caso({ id: 'S11', g: GS, t: 'Marcas de borrador del preparador bloquean el env\u00edo (RN-PT-41)', actor: 'c-adm', d: 'Mario diligencia el F1 y deja un "PENDIENTE" en funciones. Al enviar, el sistema se\u00f1ala el campo y no deja seguir; con el texto definitivo el F1 se env\u00eda.', esperado: 'Env\u00edo bloqueado con el campo marcado; luego F1 Enviado.',
     pasos: [
@@ -1920,18 +1969,18 @@
     ],
     check: function () { var t = (M.$('#rg-69') || {}).textContent || ''; return [t.indexOf('RN-PT-69') >= 0 && !!M.$('#rg-70') && M.$$('#rango table tbody tr').length === 5, '5 filas fijas \u00b7 ' + t.slice(0, 90)]; } });
 
-  caso({ id: 'S20', g: GS, t: 'EEFF segmentados: certificaci\u00f3n, firma del RL y hojas de trabajo o C-EXT no abre (RN-PT-71)', actor: 'u-doc', d: 'Diego guarda el F-C3 de SERVICIOS PRUEBA y C-EXT queda en verde. Marca que el an\u00e1lisis usa EEFF segmentados: C-EXT se bloquea hasta adjuntar los tres soportes.', esperado: 'C-EXT bloqueada con RN-PT-71 y luego en verde con certificaci\u00f3n, firma del RL y hojas de trabajo.',
+  caso({ id: 'S20', g: GS, t: 'EEFF segmentados: certificaci\u00f3n, firma del RL y hojas de trabajo o el an\u00e1lisis no queda completo (RN-PT-71)', actor: 'u-doc', d: 'Diego guarda el F-C3 de SERVICIOS PRUEBA y el an\u00e1lisis econ\u00f3mico queda completo. Marca que el an\u00e1lisis usa EEFF segmentados: queda incompleto hasta adjuntar los tres soportes.', esperado: 'An\u00e1lisis incompleto con RN-PT-71 y luego completo con certificaci\u00f3n, firma del RL y hojas de trabajo.',
     pasos: [
       ['Abrir el an\u00e1lisis de SERVICIOS PRUEBA', '#just', function () { X.open('enc-4', 'analisis'); }],
       ['Escribir la justificaci\u00f3n del m\u00e9todo', '#just', function () { X.set('#just', 'TU con MCG: proveedor de servicios de desarrollo de bajo riesgo; los 4 criterios revisados.'); }],
       ['Cargar los motivos tipo de descarte', '#fc3-save', function () { X.click('#fc3-sug'); }],
-      ['Guardar el F-C3: C-EXT en verde', '[data-gate="C-EXT"].ok', function () { X.click('#fc3-save'); }],
-      ['Marcar que el an\u00e1lisis usa EEFF segmentados: C-EXT se bloquea', '[data-gate="C-EXT"].no', function () { X.set('#rg-71-seg', true); }],
+      ['Guardar el F-C3: el an\u00e1lisis queda completo', '[data-chk="V-ANA"].ok', function () { X.click('#fc3-save'); }],
+      ['Marcar que el an\u00e1lisis usa EEFF segmentados: queda incompleto', '[data-chk="V-ANA"].no', function () { X.set('#rg-71-seg', true); }],
       ['Adjuntar la certificaci\u00f3n del revisor fiscal', '#rg-71-rl', function () { X.click('#rg-71-cert'); }],
       ['Adjuntar los EEFF segmentados firmados por el representante legal', '#rg-71-hdt', function () { X.click('#rg-71-rl'); }],
-      ['Adjuntar las hojas de trabajo: C-EXT vuelve a verde', '[data-gate="C-EXT"].ok', function () { X.click('#rg-71-hdt'); }]
+      ['Adjuntar las hojas de trabajo: el an\u00e1lisis vuelve a quedar completo', '[data-chk="V-ANA"].ok', function () { X.click('#rg-71-hdt'); }]
     ],
-    check: function () { var e = M.enc('enc-4'), s = e.segmentacion || {}; return [M.gate(e, 'C-EXT').ok && s.on && !!s.cert && !!s.rl && !!s.hdt, 'C-EXT ' + (M.gate(e, 'C-EXT').ok ? 'abierta' : 'bloqueada') + ' con segmentaci\u00f3n soportada']; } });
+    check: function () { var e = M.enc('enc-4'), s = e.segmentacion || {}; return [M.chequeo(e, 'V-ANA').ok && s.on && !!s.cert && !!s.rl && !!s.hdt, 'An\u00e1lisis ' + (M.chequeo(e, 'V-ANA').ok ? 'completo' : 'incompleto') + ' con segmentaci\u00f3n soportada']; } });
 
   caso({ id: 'S21', g: GS, t: 'Pagos a una JNC: funciones, activos, riesgos y costos de la contraparte antes de redactar el 3.1 (RN-PT-74)', actor: 'u-doc', d: 'Muestra Chemicals pasa a Qatar (JNC) y recibe egresos. El 3.1 no se redacta hasta que Diego documenta funciones, activos, riesgos y todos los costos de la contraparte con su soporte.', esperado: 'Redacci\u00f3n bloqueada con RN-PT-74; con los cuatro puntos y el adjunto, el 3.1 queda en Borrador IA.',
     pasos: [
@@ -2008,6 +2057,8 @@
   function jurCol(f) { return '#cbc-tab tr[data-jur="Colombia"] [data-f="' + f + '"]'; }
 
   caso({ id: 'IM01', g: GC, t: 'Informe maestro: el IM-1 se redacta con el organigrama del grupo y se aprueba', actor: 'u-doc', d: 'EMPRESA DEMO hace informe local y pertenece a un grupo: debe el informe maestro. Diego abre la pesta\u00f1a Maestro y CbC: el IM-1 tiene su insumo (matriz \u00faltima y organigrama, RN-PT-33), lo redacta con IA y lo aprueba.', esperado: 'IM-1 Aprobado; los dem\u00e1s bloques siguen pendientes.',
+    ini: 'La socia ya aprob\u00f3 la compuerta C-AM de EMPRESA DEMO: los insumos del grupo alcanzan para el informe maestro. Entra Diego.',
+    pre: function () { camOk('enc-1'); },
     pasos: [
       ['Abrir EMPRESA DEMO \u00b7 Maestro y CbC: cinco bloques IM-1 a IM-5 con su insumo', '#im-tbl', function () { X.open('enc-1', 'maestro'); }],
       ['IM-1 tiene el insumo completo: matriz \u00faltima y organigrama del grupo', '#im-ins-IM-1', null],
@@ -2017,6 +2068,8 @@
     check: function () { var im = M.enc('enc-1').im; return [im.nodos['IM-1'].estado === 'Aprobado' && im.nodos['IM-2'].estado === 'Pendiente' && M.imEstado(M.enc('enc-1')) === '1 de 5 aprobados', 'IM-1 Aprobado \u00b7 ' + M.imEstado(M.enc('enc-1'))]; } });
 
   caso({ id: 'IM02', g: GC, t: 'IM-2: sin los 5 principales productos y los que superan el 5 % no se redacta', actor: 'u-doc', d: 'Diego intenta redactar la descripci\u00f3n del negocio sin la lista de productos: el sistema lo detiene. Trae los productos de la MAT (ventas por producto) y el IM-2 se redacta con la lista.', esperado: 'Primer intento bloqueado; con 6 productos que suman 100 % el IM-2 queda en Borrador IA.',
+    ini: 'La socia ya aprob\u00f3 la compuerta C-AM de EMPRESA DEMO: los insumos del grupo alcanzan para el informe maestro. Entra Diego.',
+    pre: function () { camOk('enc-1'); },
     pasos: [
       ['Abrir EMPRESA DEMO \u00b7 Maestro y CbC', '#im-ins-IM-2', function () { X.open('enc-1', 'maestro'); }],
       ['Intentar redactar el IM-2: falta la lista de productos', '#im-est-IM-2', function () { X.click('#im-gen-IM-2'); }],
@@ -2035,6 +2088,8 @@
     check: function () { var t = M.enc('enc-1').im.trad, esp = M.iso(L.sumarHabiles(new Date(2026, 9, 1), 20)); return [!!t && t.vence === esp && M.enc('enc-1').im.idioma === 'en', 'Traducci\u00f3n pedida el 01/10/2026: vence el ' + (t ? M.fd(M.parseIso(t.vence)) : '?')]; } });
 
   caso({ id: 'IM04', g: GC, t: 'IM-3, IM-4 e IM-5: cada bloque pide su insumo', actor: 'u-doc', d: 'Diego registra que el grupo no tiene intangibles importantes (con el motivo), adjunta los EEFF consolidados y anota que no hay APA. El IM-4 no se redacta porque el F4 del cliente no est\u00e1 aceptado.', esperado: 'IM-3 e IM-5 en Borrador IA; IM-4 bloqueado por el F4.',
+    ini: 'La socia ya aprob\u00f3 la compuerta C-AM de EMPRESA DEMO: los insumos del grupo alcanzan para el informe maestro. Entra Diego.',
+    pre: function () { camOk('enc-1'); },
     pasos: [
       ['Abrir EMPRESA DEMO \u00b7 Maestro y CbC', '#im-int-box', function () { X.open('enc-1', 'maestro'); }],
       ['Marcar que el grupo no tiene intangibles importantes', '#im-sinint-mot', function () { X.set('#im-sinint', true); }],
@@ -2156,22 +2211,26 @@
     ],
     check: function () { var b = M.enc('enc-3').bitacora[0], t = (M.$('#f-body .tl-it .tl-f') || {}).textContent || ''; return [b.h === '08:00' && /Paquete 1125 generado/.test(b.t) && t.indexOf('13:00 UTC') >= 0, b.h + ' hora Colombia \u00b7 en pantalla: ' + t]; } });
 
-  caso({ id: 'OP05', g: GD, t: 'Presentar a las 23:40 del d\u00eda del vencimiento: en plazo, aunque en UTC ya es el d\u00eda siguiente', actor: 'u-soc', d: 'Sof\u00eda aprueba la emisi\u00f3n de TECNOLOG\u00cdA SIMULADA. El reloj llega al 16/09/2026, d\u00eda de su vencimiento, a las 23:40. Andr\u00e9s presenta: el plazo se cuenta con la fecha colombiana.', esperado: 'Presentada en plazo el 16/09/2026 23:40 hora Colombia; la bit\u00e1cora en UTC dice 17/09/2026 04:40.',
+  caso({ id: 'OP05', g: GD, t: 'Acuse cargado a las 23:40 del d\u00eda del vencimiento: en plazo, aunque en UTC ya es el d\u00eda siguiente', actor: 'u-soc', roles: ['u-soc', 'u-ger', 'c-adm3', 'u-ger'], d: 'Sof\u00eda aprueba la emisi\u00f3n de TECNOLOG\u00cdA SIMULADA y Andr\u00e9s publica. El reloj llega al 16/09/2026, d\u00eda del vencimiento, a las 23:40. Tatiana presenta y carga el acuse: el plazo se cuenta con la fecha colombiana.', esperado: 'DI presentada en plazo el 16/09/2026; el registro queda a las 23:40 hora Colombia y la bit\u00e1cora en UTC dice 17/09/2026 04:40.',
     pasos: [
       ['Abrir TECNOLOG\u00cdA SIMULADA', '[data-act="fAprobar"]', function () { X.open('enc-6', 'resumen'); }],
-      ['Aprobar la emisi\u00f3n', '#f-pub', function () { X.click('[data-act="fAprobar"]'); }],
+      ['Aprobar la emisi\u00f3n', '[data-gate="C-EMI"]', function () { X.click('[data-act="fAprobar"]'); }],
+      ['Entrar como el gerente', '#top-user', function () { X.user('u-ger'); }],
+      ['Abrir TECNOLOG\u00cdA SIMULADA', '#f-pub', function () { X.open('enc-6', 'resumen'); }],
+      ['Publicar la versi\u00f3n', '#f-head', function () { X.click('#f-pub'); }],
       ['Abrir el reloj de la maqueta', '#reloj-hora', function () { X.click('.hoy-chip'); }],
       ['Escribir 63 d\u00edas: llega al 16/09/2026, d\u00eda del vencimiento', '#reloj-dias', function () { X.set('#reloj-dias', '63'); }, '#reloj-dias'],
       ['Escribir la hora: 23:40', '#reloj-hora', function () { X.set('#reloj-hora', '23:40'); }, '#reloj-hora'],
       ['Adelantar: 23:40 hora Colombia son las 04:40 UTC del 17/09', '#reloj-hora-res', function () { X.click('#reloj-ok'); }],
       ['Cerrar el reloj', '#top-user', function () { X.cerrar(); }],
+      ['Entrar como Tatiana (cliente)', '#top-user', function () { X.user('c-adm3'); }],
+      ['Paso 3 del encargo: presentar y cargar los acuses', '#acuses', function () { X.click('#ps-enc-6-3'); }]
+    ].concat(acuse('DI', '1200000012345', '2026-09-16', 'Cargar: presentada en plazo el d\u00eda del vencimiento'), [
       ['Entrar como el gerente', '#top-user', function () { X.user('u-ger'); }],
-      ['Abrir TECNOLOG\u00cdA SIMULADA', '[data-act="fPresentar"]', function () { X.open('enc-6', 'resumen'); }],
-      ['Presentar (simulado): en plazo', '#f-head', function () { X.click('[data-act="fPresentar"]'); }],
-      ['Ir a la Bit\u00e1cora: 16/09/2026 23:40 hora Colombia', '#f-body .tl-it .tl-f', function () { X.tab('bitacora'); }],
+      ['Abrir la Bit\u00e1cora de TECNOLOG\u00cdA SIMULADA: 16/09/2026 23:40 hora Colombia', '#f-body .tl-it .tl-f', function () { X.open('enc-6', 'bitacora'); }],
       ['Ver en UTC: 17/09/2026 04:40', '#f-body .tl-it .tl-f', function () { X.set('#bit-zona', 'UTC'); }, '#bit-zona']
-    ],
-    check: function () { var e = M.enc('enc-6'), b = e.bitacora.filter(function (x) { return /Presentaci\u00f3n simulada/.test(x.t); })[0]; var u = b && M.cuando(b.f, b.h, 'UTC'); return [!!b && e.presentado && b.h === '23:40' && b.f === '2026-09-16' && !/EXTEMPOR/.test(b.t) && u.f === '2026-09-17' && u.h === '04:40', b ? b.f + ' ' + b.h + ' hora Colombia = ' + u.f + ' ' + u.h + ' UTC \u00b7 ' + (/EXTEMPOR/.test(b.t) ? 'extempor\u00e1nea' : 'en plazo') : 'sin presentar']; } });
+    ]),
+    check: function () { var e = M.enc('enc-6'), o = e.oblEstado.DI, b = e.bitacora.filter(function (x) { return /Acuse de DI cargado/.test(x.t); })[0]; var u = b && M.cuando(b.f, b.h, 'UTC'); return [!!b && o.estado === 'Presentada' && !o.tarde && b.h === '23:40' && b.f === '2026-09-16' && !/EXTEMPOR/.test(b.t) && u.f === '2026-09-17' && u.h === '04:40', b ? b.f + ' ' + b.h + ' hora Colombia = ' + u.f + ' ' + u.h + ' UTC \u00b7 ' + (/EXTEMPOR/.test(b.t) ? 'extempor\u00e1nea' : 'en plazo') : 'sin acuse']; } });
 
   caso({ id: 'OP06', g: GD, t: 'La socia registra su suplencia para las vacaciones', actor: 'u-soc', d: 'Sof\u00eda sale de vacaciones del 15 al 31 de julio. En Equipo y suplencias delega su aprobaci\u00f3n de la emisi\u00f3n (C-EMI) en Ricardo, el otro socio.', esperado: 'Suplencia Vigente de Sof\u00eda a Ricardo del 15/07/2026 al 31/07/2026; la tabla del equipo muestra a Ricardo como suplente.',
     pasos: [
@@ -2229,6 +2288,113 @@
       ['Abrir la Bit\u00e1cora de TECNOLOG\u00cdA SIMULADA: el intento qued\u00f3 registrado', '#f-body .tl-it', function () { X.open('enc-6', 'bitacora'); }]
     ],
     check: function () { var e = M.enc('enc-6'); return [!e.aprobadoPor && !!e.amLink && /Acceso denegado al enlace de aprobaci\u00f3n/.test(e.bitacora[0].t), e.bitacora[0].t]; } });
+
+  /* ---------------- Controles de la emision: C-AM, C-EXT, vigencia de C-EMI, roles y enlace ---------------- */
+  var GE = 'Controles de la emisi\u00f3n';
+
+  caso({ id: 'CE01', g: GE, t: 'C-AM: sin la decisi\u00f3n de la socia el informe maestro no se redacta', actor: 'u-doc', roles: ['u-doc', 'u-soc', 'u-doc'], d: 'EMPRESA DEMO debe informe maestro. Diego intenta redactarlo y luego aprobar \u00e9l mismo la compuerta; Sof\u00eda revisa la lista de insumos del grupo y decide.', esperado: 'El IM-1 no se redacta sin C-AM; el documentador no la aprueba; la socia la aprueba dejando por escrito por qu\u00e9 alcanzan los insumos, y entonces s\u00ed se redacta.',
+    pasos: [
+      ['Abrir EMPRESA DEMO \u00b7 Maestro y CbC: la compuerta C-AM est\u00e1 pendiente', '#cam-est', function () { X.open('enc-1', 'maestro'); }],
+      ['Intentar redactar el IM-1: sin C-AM no se redacta', '#cam-est', function () { X.click('#im-gen-IM-1'); M.F.simB = M.enc('enc-1').im.nodos['IM-1'].estado; }],
+      ['Intentar aprobar C-AM como documentador: la decide la socia', '#cam-est', function () { X.click('#cam-apr'); M.F.simC = M.gate(M.enc('enc-1'), 'C-AM').estado; }],
+      ['Entrar como la socia', '#top-user', function () { X.user('u-soc'); }],
+      ['Abrir EMPRESA DEMO \u00b7 Maestro y CbC: qu\u00e9 insumos del grupo hay y cu\u00e1les faltan', '#cam-tbl', function () { X.open('enc-1', 'maestro'); }],
+      ['Aprobar sin nota habiendo insumos pendientes: pide la raz\u00f3n', '#cam-nota', function () { X.click('#cam-apr'); M.F.simD = M.gate(M.enc('enc-1'), 'C-AM').estado; }],
+      ['Escribir por qu\u00e9 alcanzan los insumos', '#cam-nota', function () { X.type('#cam-nota', 'El F6 del grupo y el organigrama alcanzan; productos, intangibles y financiaci\u00f3n se completan al redactar'); }],
+      ['Aprobar C-AM', '#cam-est', function () { X.click('#cam-apr'); }],
+      ['Entrar como Diego (documentador)', '#top-user', function () { X.user('u-doc'); }],
+      ['Abrir EMPRESA DEMO \u00b7 Maestro y CbC', '#im-gen-IM-1', function () { X.open('enc-1', 'maestro'); }],
+      ['Redactar el IM-1: ahora s\u00ed', '#im-est-IM-1', function () { X.click('#im-gen-IM-1'); }]
+    ],
+    check: function () { var e = M.enc('enc-1'), g = M.gate(e, 'C-AM'); return [M.F.simB === 'Pendiente' && M.F.simC === 'Pendiente' && M.F.simD === 'Pendiente' && g.ok && e.amGate.por === 'u-soc' && !!e.amGate.nota && e.im.nodos['IM-1'].estado === 'Borrador IA' && e.bitacora.some(function (b) { return /Compuerta C-AM aprobada por/.test(b.t); }), 'C-AM ' + g.estado + ' por ' + M.user(e.amGate.por).nombre + ' \u00b7 IM-1 ' + e.im.nodos['IM-1'].estado]; } });
+
+  caso({ id: 'CE02', g: GE, t: 'C-AM rechazada: faltan insumos del grupo y se le avisa al gerente', actor: 'u-soc', roles: ['u-soc', 'u-doc'], d: 'Sof\u00eda revisa los insumos del grupo de EMPRESA DEMO y no alcanzan: rechaza la compuerta diciendo qu\u00e9 falta.', esperado: 'El rechazo exige el motivo, queda en la bit\u00e1cora con aviso al gerente y el informe maestro sigue sin poder redactarse.',
+    pasos: [
+      ['Abrir EMPRESA DEMO \u00b7 Maestro y CbC', '#cam-tbl', function () { X.open('enc-1', 'maestro'); }],
+      ['Rechazar sin decir qu\u00e9 falta: pide el motivo', '#cam-nota', function () { X.click('#cam-rech'); M.F.simB = M.gate(M.enc('enc-1'), 'C-AM').estado; }],
+      ['Escribir qu\u00e9 insumo del grupo falta', '#cam-nota', function () { X.type('#cam-nota', 'Faltan los estados financieros consolidados y la lista de intangibles del grupo'); }],
+      ['Rechazar C-AM: el gerente pide m\u00e1s insumos al cliente', '#cam-dec', function () { X.click('#cam-rech'); }],
+      ['Entrar como Diego (documentador)', '#top-user', function () { X.user('u-doc'); }],
+      ['Abrir EMPRESA DEMO \u00b7 Maestro y CbC', '#cam-dec', function () { X.open('enc-1', 'maestro'); }],
+      ['Intentar redactar el IM-1: C-AM rechazada', '#cam-est', function () { X.click('#im-gen-IM-1'); }]
+    ],
+    check: function () { var e = M.enc('enc-1'), g = M.gate(e, 'C-AM'); return [M.F.simB === 'Pendiente' && g.estado === 'Rechazada' && !g.ok && e.im.nodos['IM-1'].estado === 'Pendiente' && e.bitacora.some(function (b) { return /C-AM rechazada por .*Aviso a/.test(b.t); }) && /C-AM/.test(M.emiFaltas(e).join(' ')), 'C-AM ' + g.estado + ': ' + e.amGate.nota + ' \u00b7 IM-1 ' + e.im.nodos['IM-1'].estado]; } });
+
+  caso({ id: 'CE03', g: GE, t: 'C-EXT: la IA no consulta una fuente externa sin autorizaci\u00f3n del socio o del gerente', actor: 'u-doc', roles: ['u-doc', 'u-ger', 'u-doc'], d: 'Diego necesita ampliar la muestra de comparables de INDUSTRIAS MUESTRA con la base externa. La consulta est\u00e1 bloqueada hasta que la pida con su motivo y Andr\u00e9s la autorice.', esperado: 'Sin C-EXT la consulta no corre; quien la pide no se autoriza a s\u00ed mismo; con la autorizaci\u00f3n del gerente corre y queda registrado qui\u00e9n la autoriz\u00f3.',
+    pasos: [
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 An\u00e1lisis: sin autorizaci\u00f3n, la IA trabaja solo con el expediente', '#cext', function () { X.open('enc-3', 'analisis'); M.F.simB0 = M.enc('enc-3').comparables.length; }],
+      ['Consultar la base externa sin autorizaci\u00f3n: bloqueado', '#cext-est', function () { X.click('#comp-imp'); M.F.simB = M.enc('enc-3').comparables.length === M.F.simB0; }],
+      ['Escribir para qu\u00e9 se necesita la consulta', '#ext-motivo', function () { X.type('#ext-motivo', 'Los comparables del expediente no alcanzan para el rango; se necesita ampliar la muestra'); }],
+      ['Pedir la autorizaci\u00f3n', '#cext-est', function () { X.click('#ext-pedir'); }],
+      ['Intentar autorizarse a s\u00ed mismo: no es su decisi\u00f3n', '#cext-est', function () { X.click('#ext-aut'); M.F.simC = M.enc('enc-3').ext.estado; }],
+      ['Entrar como Andr\u00e9s (gerente)', '#top-user', function () { X.user('u-ger'); }],
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 An\u00e1lisis: la solicitud est\u00e1 pendiente', '#ext-aut', function () { X.open('enc-3', 'analisis'); }],
+      ['Autorizar la consulta', '#cext-est', function () { X.click('#ext-aut'); }],
+      ['Entrar como Diego (documentador)', '#top-user', function () { X.user('u-doc'); }],
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 An\u00e1lisis', '#comp-imp', function () { X.open('enc-3', 'analisis'); }],
+      ['Consultar la base externa: ahora s\u00ed, con fuente y fecha de consulta', '#cext-dec', function () { X.click('#comp-imp'); }]
+    ],
+    check: function () { var e = M.enc('enc-3'), x = e.ext || {}; return [M.F.simB === true && M.F.simC === 'Pendiente' && x.estado === 'Aprobada' && x.por === 'u-ger' && x.pide === 'u-doc' && !!x.usada && e.comparables.length > M.F.simB0 && e.bitacora.some(function (b) { return /bajo la autorizaci\u00f3n C-EXT de/.test(b.t); }), 'C-EXT ' + x.estado + ' por ' + (x.por ? M.user(x.por).nombre : '-') + ' \u00b7 comparables: ' + M.F.simB0 + ' a ' + e.comparables.length]; } });
+
+  caso({ id: 'CE04', g: GE, t: 'C-EXT pendiente detiene la emisi\u00f3n; rechazada, la IA sigue solo con el expediente', actor: 'u-qa', roles: ['u-qa', 'u-soc'], d: 'Carla pide consultar una fuente externa en TECNOLOG\u00cdA SIMULADA. Con la solicitud sin resolver, Sof\u00eda no puede aprobar la emisi\u00f3n; la rechaza con su motivo y entonces aprueba.', esperado: 'C-EMI bloqueada mientras C-EXT est\u00e9 pendiente; el rechazo pide motivo y queda en la bit\u00e1cora; despu\u00e9s la emisi\u00f3n se aprueba.',
+    ini: 'TECNOLOG\u00cdA SIMULADA est\u00e1 lista para emitir; entra Carla (calidad).',
+    pasos: [
+      ['Abrir TECNOLOG\u00cdA SIMULADA \u00b7 An\u00e1lisis', '#cext', function () { X.open('enc-6', 'analisis'); }],
+      ['Elegir la fuente: tasas de mercado de referencia', '#ext-fuente', function () { X.set('#ext-fuente', 'Tasas de mercado de referencia (simulado)'); }, '#ext-fuente'],
+      ['Escribir para qu\u00e9 se necesita la consulta', '#ext-motivo', function () { X.type('#ext-motivo', 'Contrastar la tasa del pr\u00e9stamo con tasas de mercado de referencia'); }],
+      ['Pedir la autorizaci\u00f3n', '#cext-est', function () { X.click('#ext-pedir'); }],
+      ['Entrar como la socia', '#top-user', function () { X.user('u-soc'); }],
+      ['Abrir TECNOLOG\u00cdA SIMULADA: la compuerta C-EXT est\u00e1 pendiente', '[data-gate="C-EXT"]', function () { X.open('enc-6', 'resumen'); }],
+      ['Intentar aprobar la emisi\u00f3n: falta resolver C-EXT', '[data-gate="C-EMI"]', function () { X.click('[data-act="fAprobar"]'); M.F.simB = !M.enc('enc-6').aprobadoPor; }],
+      ['Ir a An\u00e1lisis', '#ext-rech', function () { X.tab('analisis'); }],
+      ['Pulsar Rechazar la consulta externa', '#pm-in', function () { X.click('#ext-rech'); }],
+      ['Escribir el motivo y confirmar', '#cext-dec', function () { X.prompt('La muestra del expediente es suficiente para el rango'); }],
+      ['Volver al Resumen', '[data-act="fAprobar"]', function () { X.tab('resumen'); }],
+      ['Aprobar la emisi\u00f3n', '[data-gate="C-EMI"]', function () { X.click('[data-act="fAprobar"]'); }]
+    ],
+    check: function () { var e = M.enc('enc-6'), x = e.ext || {}; return [M.F.simB === true && x.estado === 'Rechazada' && !!x.nota && e.aprobadoPor === 'u-soc' && e.bitacora.some(function (b) { return /Intento de aprobar la emisi\u00f3n bloqueado.*C-EXT/.test(b.t); }), 'Primer intento de emisi\u00f3n: ' + (M.F.simB ? 'bloqueado' : 'permitido') + ' \u00b7 C-EXT ' + x.estado + ' \u00b7 emisi\u00f3n aprobada por ' + (e.aprobadoPor ? M.user(e.aprobadoPor).nombre : 'nadie')]; } });
+
+  caso({ id: 'CE05', g: GE, t: 'Un cambio despu\u00e9s de la aprobaci\u00f3n devuelve C-EMI a Pendiente y la versi\u00f3n no se publica', actor: 'u-soc', roles: ['u-soc', 'u-doc', 'u-ger'], d: 'Sof\u00eda aprueba la emisi\u00f3n de TECNOLOG\u00cdA SIMULADA. Antes de publicar, Diego corrige un monto de la matriz. Andr\u00e9s intenta publicar.', esperado: 'La aprobaci\u00f3n queda sin efecto con su motivo en la bit\u00e1cora y aviso a la socia; publicar se bloquea hasta que la socia vuelva a aprobar lo que realmente se va a entregar.',
+    ini: 'TECNOLOG\u00cdA SIMULADA est\u00e1 lista para emitir; entra la socia.',
+    pasos: [
+      ['Abrir TECNOLOG\u00cdA SIMULADA', '[data-act="fAprobar"]', function () { X.open('enc-6', 'resumen'); }],
+      ['Aprobar la emisi\u00f3n (C-EMI)', '[data-gate="C-EMI"]', function () { X.click('[data-act="fAprobar"]'); M.F.simB = M.enc('enc-6').aprobadoPor; }],
+      ['Entrar como Diego (documentador)', '#top-user', function () { X.user('u-doc'); }],
+      ['Abrir la matriz de TECNOLOG\u00cdA SIMULADA', '#f-body table.mtx', function () { X.open('enc-6', 'matriz'); }],
+      ['Corregir el monto de la primera operaci\u00f3n: C-EMI vuelve a Pendiente', '[data-gate="C-EMI"]', function () { X.set(function () { return M.$$('#f-body table.mtx tbody tr')[0].querySelector('[data-f="monto"]'); }, '4100000000'); }, function () { return M.$$('#f-body table.mtx tbody tr')[0].querySelector('[data-f="monto"]'); }],
+      ['Entrar como Andr\u00e9s (gerente)', '#top-user', function () { X.user('u-ger'); }],
+      ['Abrir TECNOLOG\u00cdA SIMULADA', '#f-pub', function () { X.open('enc-6', 'resumen'); }],
+      ['Pulsar Publicar versi\u00f3n: bloqueado, la aprobaci\u00f3n qued\u00f3 sin efecto', '[data-gate="C-EMI"]', function () { X.click('#f-pub'); }],
+      ['Ir a la Bit\u00e1cora: el motivo y el aviso a la socia', '#f-body .tl-it', function () { X.tab('bitacora'); }]
+    ],
+    check: function () { var e = M.enc('enc-6'), hst = e.emiHist || []; return [M.F.simB === 'u-soc' && !e.aprobadoPor && hst.length === 1 && /matriz/.test(hst[0].motivo) && !(e.doc && e.doc.pub) && e.bitacora.some(function (b) { return /C-EMI vuelve a Pendiente \(RN-PT-105\)/.test(b.t); }), 'Aprob\u00f3 ' + (M.F.simB ? M.user(M.F.simB).nombre : 'nadie') + ' \u00b7 ahora C-EMI ' + M.gate(e, 'C-EMI').estado + ' \u00b7 motivo: ' + (hst[0] ? hst[0].motivo : '-') + ' \u00b7 publicada: ' + (e.doc && e.doc.pub ? 's\u00ed' : 'no')]; } });
+
+  caso({ id: 'CE06', g: GE, t: 'El sistema bloquea en pantalla lo que no es del rol y lo deja en la bit\u00e1cora', actor: 'u-qa', roles: ['u-qa', 'u-doc'], d: 'Carla (calidad) intenta cambiar un m\u00e9todo en la matriz de SERVICIOS PRUEBA; Diego (documentador) intenta registrar un hallazgo.', esperado: 'Ninguna de las dos acciones ocurre: el sistema dice de qui\u00e9n es la acci\u00f3n y deja el intento en la bit\u00e1cora.',
+    pasos: [
+      ['Abrir la matriz de SERVICIOS PRUEBA como calidad', '#f-body table.mtx', function () { X.open('enc-4', 'matriz'); M.F.simB0 = M.enc('enc-4').operaciones[0].metodo; M.F.rolBloq = 0; }],
+      ['Cambiar el m\u00e9todo de la fila 2: no es de calidad, el dato no cambia', '#f-body table.mtx', function () { X.set(function () { return M.$$('#f-body table.mtx tbody tr')[0].querySelector('[data-f="metodo"]'); }, 'CA'); M.F.simB = M.enc('enc-4').operaciones[0].metodo === M.F.simB0; }, function () { return M.$$('#f-body table.mtx tbody tr')[0].querySelector('[data-f="metodo"]'); }],
+      ['Entrar como Diego (documentador)', '#top-user', function () { X.user('u-doc'); }],
+      ['Abrir SERVICIOS PRUEBA', '[data-act="newHallazgo"]', function () { X.open('enc-4', 'resumen'); M.F.simC0 = M.enc('enc-4').hallazgos.length; }],
+      ['Pulsar Nuevo hallazgo: es de calidad', '[data-act="newHallazgo"]', function () { X.click('[data-act="newHallazgo"]'); M.F.simC = !M.$('#hz-txt') && M.enc('enc-4').hallazgos.length === M.F.simC0; }],
+      ['Ir a la Bit\u00e1cora: los dos intentos quedaron registrados', '#f-body .tl-it', function () { X.tab('bitacora'); }]
+    ],
+    check: function () { var e = M.enc('enc-4'), n = e.bitacora.filter(function (b) { return /Acci\u00f3n bloqueada por rol/.test(b.t); }).length; return [M.F.simB === true && M.F.simC === true && M.F.rolBloq === 2 && n === 2, 'Matriz sin cambio: ' + M.F.simB + ' \u00b7 hallazgo no creado: ' + M.F.simC + ' \u00b7 intentos en la bit\u00e1cora: ' + n]; } });
+
+  caso({ id: 'CE07', g: GE, t: 'El enlace de aprobaci\u00f3n al celular vence a las 24 horas', actor: 'u-ger', roles: ['u-ger', 'u-soc'], d: 'Andr\u00e9s pide la aprobaci\u00f3n de TECNOLOG\u00cdA SIMULADA al celular de Sof\u00eda. Ella abre el enlace dos d\u00edas despu\u00e9s.', esperado: 'El enlace ya no sirve: la p\u00e1gina dice que venci\u00f3, la emisi\u00f3n sigue sin aprobar y el intento queda en la bit\u00e1cora.',
+    pasos: [
+      ['Abrir TECNOLOG\u00cdA SIMULADA', '#f-cel', function () { X.open('enc-6', 'resumen'); }],
+      ['Pedir aprobaci\u00f3n al celular de la socia', '#f-cel', function () { X.click('#f-cel'); }],
+      ['Abrir el reloj de la maqueta', '#reloj-dias', function () { X.click('.hoy-chip'); }],
+      ['Escribir 2 d\u00edas', '#reloj-dias', function () { X.set('#reloj-dias', '2'); }, '#reloj-dias'],
+      ['Adelantar el reloj: pasan m\u00e1s de 24 horas', '#reloj-ok', function () { X.click('#reloj-ok'); }],
+      ['Cerrar el reloj', '#top-user', function () { X.cerrar(); }],
+      ['Entrar como la socia', '#top-user', function () { X.user('u-soc'); }],
+      ['Inicio de la simulaci\u00f3n: Pegar un enlace', '#url-in', function () { X.enlace(); }],
+      ['Pegar el enlace recibido en el celular', '#url-go', function () { X.type('#url-in', '/pt/aprobar/ENC-25-006'); }, '#url-in'],
+      ['Abrir: el enlace venci\u00f3', '#am-venc', function () { X.click('#url-go'); M.F.simB = !!M.$('#am-venc'); }],
+      ['Cerrar la p\u00e1gina del celular', '#top-user', function () { X.click('#am-x'); }]
+    ],
+    check: function () { var e = M.enc('enc-6'); return [M.F.simB === true && !e.aprobadoPor && !e.amLink && e.bitacora.some(function (b) { return /Enlace de aprobaci\u00f3n vencido/.test(b.t); }), 'P\u00e1gina de enlace vencido: ' + (M.F.simB ? 's\u00ed' : 'no') + ' \u00b7 emisi\u00f3n ' + (e.aprobadoPor ? 'aprobada' : 'sin aprobar')]; } });
 
   /* ---------------- Ejecucion ---------------- */
   var RUN = { c: null, i: 0, auto: false, speed: 900, res: M.load('simres', {}), timer: null, queue: null };
@@ -2364,30 +2530,7 @@
      Que hace cada rol (nota 10 del vault, vista por carriles). Una accion fuera de su
      rol solo vale si el sistema la bloquea a la vista (prueba de bloqueo) o si es una
      prueba tecnica (X.forzar). Lo que no esta en la tabla es navegacion o consulta. */
-  var R_GES = ['T-GER', 'T-SOC'], R_SOC = ['T-SOC'], R_MET = ['T-MET'], R_VAL = ['T-DOC', 'T-GER', 'T-SOC'], R_DOC = ['T-DOC', 'T-GER'], R_QA = ['T-QA'], R_CLI = ['C-ADM', 'C-COL'], R_CADM = ['C-ADM'];
-  var ROL_ACC = M.ROL_ACC = {};
-  function permite(roles, nombres) { nombres.split(' ').forEach(function (n) { ROL_ACC[n] = roles; }); }
-  permite(R_MET, 'bibNew bibSave parAdd parTar param novParReab novParReabOk aceptarProp');
-  permite(['T-MET', 'T-SOC'], 'novParFuente');
-  permite(R_SOC, 'aprobarParams novParReabApr fArr fAprobar novNaApr novNaRev novArrRev novArrRevOk');
-  permite(R_GES, 'formNoAplica formAplicar newEncargo wz wzNit wzNext wzAddVinc wzV wzAddOp wzO wzCreate wzCli fActivar actOk fPublicar fPresentar saveProg dispararProg invitarExterno saveInvitado reenviarInv ' +
-    'novSusp novSuspOk novReanudar novDisp novCanc novCancOk novDeshacer novCerrar novCerrarOk novRetiro novRetiroOk novCorr novCorrOk novAcuseCorr novReq novReqOk novReducir novSit ' +
-    'novNa novNaOk novVer novVerOk novReab novReabOk novRetOk novMover novUnir novRevAdm novTransf novObsReabrir novEeffc novEeffcOk novVt novVtOk novRz novRzOk novTardOmit novArch novArchRest novUpCorte novUpRean novEeffAcep');
-  permite(R_VAL, 'formAceptar formDevolver obsCampo obsCerrar novSubir novKdm novKdmPick novKdmUS novUsd novCuadreOk');
-  permite(R_DOC, 'importMatriz op vinc fPaquete toggleComp addComp fc3 fc3Sug fc3Save ndGen ndAcc ndApr ndFuente ndQuitar docVerif novEditNodo novEditSave novDianResp novDianCelda novIaFallo');
-  permite(R_QA, 'newHallazgo saveHallazgo saveCierre closeHallazgo propCambio');
-  permite(R_CLI, 'portalForm fval tval mval tblAdd tblRm fmulti fileUp fileRm formSubmit formEnviarOk brecha obsResp f2Plantilla f2Recargar f2Conf fillEjemplo piVer piEntrar genLink dlLink lkWait cargarAcuse novAcuseArch');
-  permite(R_CADM, 'equipoInv eqSave');
-  permite(R_MET, 'rgFecha rgRec');
-  permite(R_GES, 'rgAlc rgCopiar rgCopiarOk');
-  permite(R_DOC, 'rgDir rgGrupo rgGrupoDoc rgJnc rgJncAdj rgSeg rgSegDoc rgOcr rgOcrOk rgOcrNo rgHdc rgCom rgComPc rgPluri rgCond rgIaSug rgNa');
-  permite(R_CLI, 'rgMalware');
-  permite(R_GES, 'imIdioma imTrad imGrupo cbcRol cbcIng');
-  permite(R_DOC, 'imGen imApr imGrupoDoc imProdMat imProd imSinInt imSinIntMot imIntAdd imFin imEeff imApa cbcAdd cbcJ cbcXml cbcF6 cbcN cbcCorreo');
-  permite(R_DOC, 'xmlChk xcDesc xcRegen xcCargar xcFile');
-  permite(R_GES, 'amPedir');
-  permite(R_SOC, 'spAdd spSave spRev amApr amOk amDev amDevOk');
-  M.ROL_TXT = { 'T-MET': 'metodolog\u00eda', 'T-GER': 'gerente', 'T-SOC': 'socia', 'T-DOC': 'documentador', 'T-QA': 'calidad', 'C-ADM': 'administrador del cliente', 'C-COL': 'colaboradora del cliente' };
+  var ROL_ACC = M.ROL_ACC; /* tabla unica de roles: controles.js (la misma que aplica el despachador) */
   /* Corre fn registrando cada accion con el rol de quien la hace y si el sistema la bloqueo */
   function conRoles(fn) {
     var log = [], forz = 0, oA = {}, oO = {};

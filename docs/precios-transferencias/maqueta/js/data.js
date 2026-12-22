@@ -234,26 +234,27 @@
     'FLW-PT-DI': { nombre: 'Declaraci\u00f3n informativa (F120 + 1125)', obl: 'DI', pasos: [
       { n: 'Solicitar insumos al cliente', col: 1, forms: ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'MAT'], rol: 'C-ADM' },
       { n: 'Validar insumos (compuerta C-ARR)', col: 2, gate: 'C-ARR', rol: 'T-SOC' },
-      { n: 'Matriz y sujeci\u00f3n (compuerta C-AM)', col: 3, gate: 'C-AM', rol: 'T-GER' },
+      { n: 'Validar la matriz y calcular la sujeci\u00f3n', col: 3, rol: 'T-GER' },
       { n: 'Preparar formato 1125 y F120', col: 4, rol: 'T-DOC' },
-      { n: 'Aprobar emisi\u00f3n (compuerta C-EMI)', col: 5, gate: 'C-EMI', rol: 'T-SOC' },
-      { n: 'Presentar (simulado) y cargar acuse', col: 6, rol: 'T-GER' }] },
+      { n: 'Aprobar emisi\u00f3n (compuerta C-EMI) y publicar', col: 5, gate: 'C-EMI', rol: 'T-SOC' },
+      { n: 'El cliente presenta y carga el acuse', col: 6, rol: 'C-ADM' }] },
     'FLW-PT-IL': { nombre: 'Informe local (documentaci\u00f3n comprobatoria)', obl: 'IL', pasos: [
       { n: 'Solicitar insumos al cliente', col: 1, forms: ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'MAT'], rol: 'C-ADM' },
       { n: 'Validar insumos (compuerta C-ARR)', col: 2, gate: 'C-ARR', rol: 'T-SOC' },
       { n: 'An\u00e1lisis funcional y econ\u00f3mico (F-C3, rango)', col: 3, forms: ['FC3'], rol: 'T-DOC' },
       { n: 'Redacci\u00f3n del documento y QA', col: 4, rol: 'T-DOC' },
-      { n: 'Aprobar emisi\u00f3n (compuerta C-EMI)', col: 5, gate: 'C-EMI', rol: 'T-SOC' },
-      { n: 'Presentar (simulado) y cargar acuse', col: 6, rol: 'T-GER' }] },
+      { n: 'Aprobar emisi\u00f3n (compuerta C-EMI) y publicar', col: 5, gate: 'C-EMI', rol: 'T-SOC' },
+      { n: 'El cliente presenta y carga el acuse', col: 6, rol: 'C-ADM' }] },
     'FLW-PT-IM': { nombre: 'Informe maestro', obl: 'IM', pasos: [
       { n: 'Solicitar informaci\u00f3n del grupo', col: 1, forms: ['F6'], rol: 'C-ADM' },
+      { n: 'Decidir si los insumos del grupo alcanzan (compuerta C-AM)', col: 3, gate: 'C-AM', rol: 'T-SOC' },
       { n: 'Redacci\u00f3n IM-1 a IM-5 y QA', col: 4, rol: 'T-DOC' },
-      { n: 'Aprobar emisi\u00f3n (compuerta C-EMI)', col: 5, gate: 'C-EMI', rol: 'T-SOC' },
-      { n: 'Presentar (simulado) y cargar acuse', col: 6, rol: 'T-GER' }] },
+      { n: 'Aprobar emisi\u00f3n (compuerta C-EMI) y publicar', col: 5, gate: 'C-EMI', rol: 'T-SOC' },
+      { n: 'El cliente presenta y carga el acuse', col: 6, rol: 'C-ADM' }] },
     'FLW-PT-CBC': { nombre: 'Informe pa\u00eds por pa\u00eds (notificaci\u00f3n)', obl: 'CBC', pasos: [
       { n: 'Confirmar entidad que presenta en el grupo', col: 1, forms: ['F6'], rol: 'C-ADM' },
-      { n: 'Notificar (casillas 37-44 del F120)', col: 4, rol: 'T-GER' },
-      { n: 'Cargar acuse', col: 6, rol: 'T-GER' }] }
+      { n: 'Preparar la notificaci\u00f3n (casillas 37-44 del F120)', col: 4, rol: 'T-GER' },
+      { n: 'El cliente presenta el F120 y carga el acuse', col: 6, rol: 'C-ADM' }] }
   };
   M.FLUJO_POR_OBL = { DI: 'FLW-PT-DI', IL: 'FLW-PT-IL', IM: 'FLW-PT-IM', CBC: 'FLW-PT-CBC' };
   M.OBL_TXT = { DI: 'Declaraci\u00f3n informativa', IL: 'Informe local', IM: 'Informe maestro', CBC: 'Pa\u00eds por pa\u00eds' };

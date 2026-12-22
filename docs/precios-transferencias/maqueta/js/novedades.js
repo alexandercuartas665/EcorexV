@@ -7,7 +7,8 @@
 
   function progsDe(e) { return M.PROGS.filter(function (p) { return p.encId === e.id; }); }
   function tareasDe(e) { return M.TAREAS.filter(function (t) { return t.encId === e.id; }); }
-  function esSocio() { return M.ME.rol === 'T-SOC'; }
+  /* La socia del encargo o su suplente vigente (no cualquier socio de la firma) */
+  function esSocio() { var e = M.F.e; if (M.ME.rol !== 'T-SOC') { return false; } return !e || !M.esSocioDe || M.esSocioDe(e); }
   function dias(a, b) { return Math.round((M.parseIso(b) - M.parseIso(a)) / 86400000); }
 
   /* Botones y marca en la cabecera de la ficha */
@@ -36,7 +37,7 @@
       '<div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Volver</button><button class="btn btn-primary" data-act="' + okAct + '" id="' + okId + '">' + okTxt + '</button></div>', 'md');
   }
   function motivo() { var v = (M.$('#nv-motivo') || {}).value || ''; v = v.trim(); if (!v) { M.toast('Escriba el motivo: toda marcha atr\u00e1s queda explicada'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; } return v; }
-  function soloSocio() { if (!esSocio()) { M.toast('Solo la socia del encargo puede hacerlo'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; } return true; }
+  function soloSocio() { if (!esSocio()) { M.toast('Solo la socia del encargo puede hacerlo' + (M.ME.rol === 'T-SOC' ? ' (o su suplente vigente)' : '')); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; } return true; }
 
   /* NV-A01: suspender */
   ACT.novSusp = function () {
@@ -408,8 +409,8 @@
     } else if (k === 'KDM-10') {
       var ing2 = (e.eeff && e.eeff.ingresosNetos) || e.ingresos, dif = 12;
       e.obsCuadre = { dif: dif, tol: TOL, estado: 'Abierta', txt: 'Las operaciones con vinculados superan en ' + dif + ' % los ingresos de los EEFF (tolerancia ' + TOL + ' %)' };
-      ingesta(e, k, true, 'Cargado con observaci\u00f3n', e.obsCuadre.txt + '; C-AM no se aprueba hasta explicarlo');
-      resModal('Importar ' + f.n, '<div class="note" id="nv-kdm-mot">' + e.obsCuadre.txt + '. La carga se permite, pero <b>C-AM queda bloqueada</b> hasta cerrar la observaci\u00f3n con una explicaci\u00f3n.</div><div class="fld" style="margin-top:10px"><label>Explicaci\u00f3n para cerrar la observaci\u00f3n</label><textarea class="in" id="nv-obs" rows="2"></textarea></div>', '<button class="btn btn-primary" data-act="novCuadreOk" id="nv-cuadre-ok">Cerrar la observaci\u00f3n</button>');
+      ingesta(e, k, true, 'Cargado con observaci\u00f3n', e.obsCuadre.txt + '; la matriz queda sin validar hasta explicarlo');
+      resModal('Importar ' + f.n, '<div class="note" id="nv-kdm-mot">' + e.obsCuadre.txt + '. La carga se permite, pero <b>la matriz queda sin validar</b> hasta cerrar la observaci\u00f3n con una explicaci\u00f3n.</div><div class="fld" style="margin-top:10px"><label>Explicaci\u00f3n para cerrar la observaci\u00f3n</label><textarea class="in" id="nv-obs" rows="2"></textarea></div>', '<button class="btn btn-primary" data-act="novCuadreOk" id="nv-cuadre-ok">Cerrar la observaci\u00f3n</button>');
     } else if (k === 'KDM-11') {
       var v1 = e.vinculados[0];
       e.operaciones.push({ id: M.uid('op'), tipo: '30', vinculadoId: v1.id, monto: 50000000, metodo: 'TU', fecha: (e.ag + 1) + '-02-15' });
@@ -536,6 +537,9 @@
   ACT.novRetiroOk = function () {
     var u = M.user(M.F.nvRet), a = M.$('#nv-reasig').value;
     if (!a) { M.toast('No se desactiva sin reasignar antes su carga'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return; }
+    /* Quien documenta no puede ser quien revisa la calidad ni quien aprueba la emision del mismo encargo */
+    var choque = M.ENCARGOS.filter(function (x) { return x.docId === u.id && !x.presentado && (x.qaId === a || x.socioId === a); })[0];
+    if (choque) { M.F.nvMsg = 'No se reasigna a ' + M.user(a).nombre + ': es ' + (choque.qaId === a ? 'quien revisa la calidad' : 'la socia que aprueba la emisi\u00f3n') + ' de ' + choque.codigo + ', y quien documenta no puede revisar ni aprobar su propio trabajo. Elija a otra persona'; M.toast(M.F.nvMsg); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return; }
     var n = 0, m = 0;
     M.TAREAS.forEach(function (t) { if (t.responsableId === u.id && !t.hecho && !t.cancelada) { t.responsableId = a; t.reasignadaDe = u.id; n++; } });
     M.ENCARGOS.forEach(function (x) { if (x.docId === u.id) { x.docId = a; m++; M.log(x, 'Documentador reasignado de ' + u.nombre + ' a ' + M.user(a).nombre + ' por retiro; borradores e historial pasan completos'); } });
@@ -567,7 +571,7 @@
   };
 
   /* NV-D05: no adelantarse a los pasos */
-  M.novOrden = function (e) { return (!e.presentado && !e.aprobadoPor && !(e.doc && e.doc.pub)) ? 'A\u00fan no hay emisi\u00f3n aprobada (C-EMI): la tiene ' + M.user(e.socioId).nombre + ' (socia). El acuse se carga despu\u00e9s de presentar' : ''; };
+  M.novOrden = function (e) { return (!e.presentado && !(e.doc && e.doc.pub)) ? (e.aprobadoPor ? 'La emisi\u00f3n est\u00e1 aprobada pero falta publicar la versi\u00f3n: la publica ' + M.user(e.gerenteId).nombre + ' (gerente)' : 'A\u00fan no hay emisi\u00f3n aprobada (C-EMI): la tiene ' + M.user(e.socioId).nombre + ' (socia)') + '. El acuse se carga despu\u00e9s de publicar y presentar' : ''; };
 
   /* NV-D07: la sesion vence mientras se diligencia: autoguardado y recuperacion */
   M.novExpirar = function () {
@@ -858,20 +862,12 @@
     var x = eqOrig(e), ar = M.TAREAS.filter(function (t) { return t.encId === e.id && t.archivada; });
     if (ar.length && M.ME.cara === 'firma') { x += '<div class="note amber" id="nv-arch-alert" style="margin-top:6px">Tarea del flujo archivada: ' + ar.map(function (t) { return t.codigo + ' <button class="btn btn-sm" data-act="novArchRest" data-tid="' + t.id + '" id="nv-arch-rest-' + t.id + '">Restaurar</button>'; }).join(' ') + '</div>'; }
     if (e.ifeTarea && !e.ifeTarea.hecho) { x += '<div class="note ' + (e.ifeTarea.escalada ? 'red' : 'amber') + '" id="nv-ife" style="margin-top:6px">' + h(e.ifeTarea.titulo) + (e.ifeTarea.escalada ? ' \u00b7 escalada a la socia' : '') + (M.ME.cara === 'cliente' ? ' <button class="btn btn-sm" data-act="novIfeOk" id="nv-ife-ok">Marcar verificado</button>' : '') + '</div>'; }
-    if (!e.presentado && e.alcance && e.alcance.DI) { x += '<button class="btn btn-sm" data-act="novAcuseArch" id="nv-kdm-13" style="margin-top:6px">' + (M.ME.cara === 'cliente' ? 'Cargar el archivo del acuse' : 'Cargar archivo de acuse (KDM-13)') + '</button>'; }
+
     return x;
   };
 
   /* NV-F03: un acuse que no corresponde (NIT, ano o formulario distinto) */
-  ACT.novAcuseArch = function () {
-    var e = M.F.e, cl = M.cliente(e.clienteId), a = { nit: '999000077', ag: e.ag - 1, form: '110' }, mal = [];
-    if (a.nit !== String(cl.nit)) { mal.push('NIT ' + a.nit + ' (la obligaci\u00f3n es del ' + cl.nit + ')'); }
-    if (a.ag !== e.ag) { mal.push('a\u00f1o ' + a.ag + ' (la obligaci\u00f3n es del ' + e.ag + ')'); }
-    if (a.form !== '120') { mal.push('formulario ' + a.form + ' (se espera el 120)'); }
-    e.acusesRech = (e.acusesRech || []).concat([{ f: M.iso(M.TODAY), u: M.ME.id, motivo: mal.join('; ') }]);
-    M.log(e, 'Acuse rechazado (cargado por ' + M.ME.nombre + '): no corresponde a la obligaci\u00f3n: ' + mal.join('; ') + '. La DI no cambia de estado');
-    M.F.nvMsg = 'Acuse rechazado: ' + mal.join('; '); M.persist(); M.refreshFicha(); M.toast(M.F.nvMsg);
-  };
+  /* (el acuse que no corresponde se rechaza en el mismo dialogo de carga: doc.js, acuseOk) */
 
   /* NV-F04: requerimiento de la DIAN despues de presentado */
   var btnOrig = M.novBtns;

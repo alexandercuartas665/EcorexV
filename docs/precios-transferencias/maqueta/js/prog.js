@@ -83,8 +83,16 @@
   M.gateParaColumna = function (e, t, col) {
     if (col >= 2) { var faltan = M.formsCliente(e).filter(function (k) { return ['Enviado', 'Aceptado'].indexOf(e.forms[k].estado) < 0; }); if (faltan.length && t.obl !== 'CBC') { return 'El cliente no ha enviado ' + faltan.join(', ') + ' (RN-PT-40)'; } }
     if (col >= 3) { var g = M.gate(e, 'C-ARR'); if (!g.ok && t.obl !== 'CBC') { return 'Compuerta C-ARR: ' + g.motivo; } }
-    if (col >= 4) { var g2 = M.gate(e, 'C-AM'); if (!g2.ok && (t.obl === 'DI' || t.obl === 'IL')) { return 'Compuerta C-AM: ' + g2.motivo; } if (t.obl === 'IL') { var g3 = M.gate(e, 'C-EXT'); if (!g3.ok) { return 'Compuerta C-EXT: ' + g3.motivo; } } }
-    if (col >= 6 && !e.aprobadoPor) { return 'Compuerta C-EMI: falta la aprobaci\u00f3n del socio'; }
+    if (col >= 4) {
+      var c1 = M.chequeo(e, 'V-MAT'); if (!c1.ok && (t.obl === 'DI' || t.obl === 'IL')) { return 'Matriz sin validar: ' + c1.motivo; }
+      if (t.obl === 'IL') { var c2 = M.chequeo(e, 'V-ANA'); if (!c2.ok) { return 'An\u00e1lisis econ\u00f3mico incompleto: ' + c2.motivo; } var g3 = M.gate(e, 'C-EXT'); if (!g3.ok) { return 'Compuerta C-EXT: ' + g3.motivo; } }
+      if (t.obl === 'IM') { var g2 = M.gate(e, 'C-AM'); if (!g2.ok) { return 'Compuerta C-AM: ' + g2.motivo; } }
+    }
+    if (col >= 6) {
+      if (!e.aprobadoPor) { return 'Compuerta C-EMI: falta la aprobaci\u00f3n del socio'; }
+      if (!(e.doc && e.doc.pub)) { return 'Falta publicar la versi\u00f3n al cliente: sin entregables no hay qu\u00e9 presentar'; }
+      var o = e.oblEstado[t.obl] || {}; if (['Presentada', 'Notificada', 'Corregida'].indexOf(o.estado) < 0) { return 'A la columna Presentado solo se llega cuando el cliente carga el acuse de ' + M.OBL_CORTO[t.obl]; }
+    }
     return null;
   };
   M.moverTarea = function (t, col) {
@@ -107,7 +115,7 @@
   M.renderTablero = function () {
     var ids = M.encVisibles().map(function (e) { return e.id; }), ts = M.TAREAS.filter(function (t) { return ids.indexOf(t.encId) >= 0; });
     var html = '<div class="note blue" style="margin-bottom:12px">' + I('board') + '<div>Tablero <b>Encargos PT</b>: una tarjeta por flujo disparado. Arrastre la tarjeta para avanzar; el tablero aplica las compuertas (\u25c6) y bloquea si falta algo.</div></div><div class="kb" id="kb">';
-    var GATES = { 2: 'RN-PT-40', 3: 'C-ARR', 4: 'C-AM / C-EXT', 6: 'C-EMI' };
+    var GATES = { 2: 'RN-PT-40', 3: 'C-ARR', 4: 'C-AM / C-EXT', 5: 'C-EMI', 6: 'Acuse del cliente' };
     M.COLUMNAS.forEach(function (c, i) {
       var cs = ts.filter(function (t) { return colDe(t) === i; });
       html += '<div class="kb-col" data-col="' + i + '"><div class="kb-h">' + h(c) + (GATES[i] ? ' <span class="gate">\u25c6 ' + GATES[i] + '</span>' : '') + '<span class="n">' + cs.length + '</span></div>';

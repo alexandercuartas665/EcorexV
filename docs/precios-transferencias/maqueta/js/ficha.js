@@ -8,20 +8,75 @@
   var M = window.M, L = M.L, h = M.h, I = M.I, ACT = M.ACT, ON = M.ON;
   var F = M.F = { e: null, tab: 'resumen', bg: null, sanc: { conducta: 'B1', dias: 12, reduccion: false } };
 
-  /* ---------------- Compuertas (C-ARR, C-AM, C-EXT, C-EMI) ---------------- */
-  M.gates = function (e) {
-    var forms = M.formsCliente(e).filter(function (k) { return e.forms[k].estado !== 'Aceptado'; });
+  /* ---------------- Chequeos automaticos: los calcula el sistema, nadie los aprueba ---------------- */
+  M.chequeos = function (e) {
     var mA = L.validarMatriz(e).filter(function (x) { return x.sev === 'A'; });
     var comps = (e.comparables || []).filter(function (c) { return c.estado === 'Aceptado'; });
     var sinFuente = comps.filter(function (c) { return !c.fuente || !c.consulta; });
-    var hallA = (e.hallazgos || []).filter(function (x) { return x.sev === 'A' && x.estado !== 'Cerrado'; });
-    var needIL = e.alcance.IL, nBr = M.nBrechas ? M.nBrechas(e) : 0;
-    var resid = M.docResiduos ? M.docResiduos(e).length : 0, docOk = !needIL || !M.docEstado || ['Candidato', 'Publicado'].indexOf(M.docEstado(e)) >= 0;
+    var needIL = e.alcance.IL, cuadre = e.obsCuadre && e.obsCuadre.estado === 'Abierta', nOps = (e.operaciones || []).length;
     return [
-      { id: 'C-ARR', n: 'Insumos completos', ok: !forms.length && !!e.arrPor, motivo: forms.length ? 'Faltan aceptar: ' + forms.join(', ') + ' (RN-PT-40)' : !e.arrPor ? 'Formularios aceptados: falta la aprobaci\u00f3n del socio' : 'Aprobada por ' + M.user(e.arrPor).nombre + (nBr ? ' \u00b7 ' + nBr + ' brecha(s) declarada(s)' : '') },
-      { id: 'C-AM', n: 'Matriz y sujeci\u00f3n', ok: !mA.length && (e.operaciones || []).length > 0 && !(e.obsCuadre && e.obsCuadre.estado === 'Abierta'), motivo: (e.obsCuadre && e.obsCuadre.estado === 'Abierta') ? 'Observaci\u00f3n de cuadre abierta: ' + e.obsCuadre.txt : mA.length ? mA.length + ' error(es) A en la matriz (V1/R1125)' : 'Matriz sin errores bloqueantes' },
-      { id: 'C-EXT', n: 'An\u00e1lisis econ\u00f3mico', ok: !needIL || (comps.length >= 3 && !sinFuente.length && !!e.justMetodo && !!e.descarte), motivo: !needIL ? 'No obligado a IL' : comps.length < 3 ? 'Menos de 3 comparables aceptados' : sinFuente.length ? 'Comparables sin fuente o fecha (RN-PT-65)' : !e.justMetodo || !e.descarte ? 'F-C3 sin guardar: falta justificar el m\u00e9todo y descartar los dem\u00e1s (RN-PT-61)' : 'Rango y m\u00e9todo justificados' },
-      { id: 'C-EMI', n: 'Aprobaci\u00f3n del socio', ok: !hallA.length && !resid && docOk && !!e.aprobadoPor, motivo: hallA.length ? hallA.length + ' hallazgo(s) A abiertos (RN-PT-92)' : resid ? resid + ' residuo(s) en el documento (RN-PT-88)' : !docOk ? 'Documento sin verificar: no est\u00e1 en Candidato (RN-PT-86)' : !e.aprobadoPor ? 'Pendiente firma del socio' : 'Aprobado por ' + M.user(e.aprobadoPor).nombre }
+      { id: 'V-MAT', n: 'Matriz validada', ok: !mA.length && nOps > 0 && !cuadre, motivo: cuadre ? 'Observaci\u00f3n de cuadre abierta: ' + e.obsCuadre.txt : mA.length ? mA.length + ' error(es) A en la matriz (V1/R1125)' : !nOps ? 'La matriz no tiene operaciones' : 'Matriz sin errores bloqueantes' },
+      { id: 'V-ANA', n: 'An\u00e1lisis econ\u00f3mico completo', ok: !needIL || (comps.length >= 2 && !sinFuente.length && !!e.justMetodo && !!e.descarte), motivo: !needIL ? 'No obligado a informe local' : comps.length < 2 ? 'Sin comparables aceptados para calcular el rango' : sinFuente.length ? 'Comparables sin fuente o fecha (RN-PT-65)' : !e.justMetodo || !e.descarte ? 'F-C3 sin guardar: falta justificar el m\u00e9todo y descartar los dem\u00e1s (RN-PT-61)' : 'Rango y m\u00e9todo justificados' }
+    ];
+  };
+  M.chequeo = function (e, id) { return M.chequeos(e).filter(function (c) { return c.id === id; })[0]; };
+
+  /* ---------------- Compuertas: cuatro decisiones de una persona, con registro (nota 09) ----------------
+     C-ARR arranque (socio) | C-AM archivo maestro (socio) | C-EXT consultas externas (socio o gerente) |
+     C-EMI emision (socio distinto del documentador). Cada una: Pendiente, Aprobada o Rechazada. */
+  function cuando(x) { return x && x.f ? ' el ' + M.fd(M.parseIso(x.f)) : ''; }
+  /* C-AM: el socio decide si los insumos del grupo alcanzan para el informe maestro */
+  M.amInsumos = function (e) {
+    var gf = M.grupoFalta ? M.grupoFalta(e) : [], out = [{ c: 'RN-PT-33', txt: 'Matriz \u00faltima y directa con su documento soporte', ok: !gf.length, falta: gf.join(', '), duro: true }];
+    return out.concat(M.imInsumos ? M.imInsumos(e) : []);
+  };
+  M.gateAm = function (e) {
+    var g = { id: 'C-AM', n: 'Archivo maestro' };
+    if (!e.alcance.IM) { g.ok = true; g.na = true; g.estado = 'No aplica'; g.motivo = 'El informe maestro no est\u00e1 en el alcance'; return g; }
+    var a = e.amGate, duro = M.amInsumos(e).filter(function (x) { return x.duro && !x.ok; }), falt = M.amInsumos(e).filter(function (x) { return !x.ok; });
+    if (a && a.estado === 'Aprobada' && !duro.length) { g.ok = true; g.estado = 'Aprobada'; g.motivo = 'Aprobada por ' + M.user(a.por).nombre + cuando(a) + ': insumos del grupo suficientes'; return g; }
+    g.ok = false;
+    if (a && a.estado === 'Rechazada') { g.estado = 'Rechazada'; g.motivo = 'Rechazada por ' + M.user(a.por).nombre + cuando(a) + ': ' + a.nota; return g; }
+    g.estado = 'Pendiente';
+    g.motivo = duro.length ? 'Grupo multinacional sin ' + duro[0].falta + ' (RN-PT-33)' : falt.length ? 'Faltan insumos del grupo (' + falt.map(function (x) { return x.c; }).join(', ') + '): decide el socio' : 'Insumos del grupo completos: falta la decisi\u00f3n del socio';
+    return g;
+  };
+  /* C-EXT: socio o gerente autorizan que la IA consulte una fuente externa. Sin solicitud, la IA solo usa el expediente */
+  M.gateExt = function (e) {
+    var g = { id: 'C-EXT', n: 'Consultas externas' }, x = e.ext;
+    if (!x) { g.ok = true; g.na = true; g.estado = 'Sin solicitud'; g.motivo = 'Sin consultas externas: la IA trabaja solo con el expediente'; return g; }
+    g.estado = x.estado; g.ok = x.estado !== 'Pendiente';
+    g.motivo = x.estado === 'Pendiente' ? 'Solicitada por ' + M.user(x.pide).nombre + cuando(x) + ' (' + x.fuente + '): falta que el socio o el gerente decidan'
+      : x.estado === 'Aprobada' ? 'Autorizada por ' + M.user(x.por).nombre + cuando({ f: x.fDec }) + ': ' + x.fuente
+        : 'Rechazada por ' + M.user(x.por).nombre + cuando({ f: x.fDec }) + ': ' + x.nota + '. La IA no consulta fuentes externas';
+    return g;
+  };
+  /* Todo lo que debe estar en orden para emitir (y para que una emision aprobada siga valiendo) */
+  M.emiFaltas = function (e) {
+    var out = [], forms = M.formsCliente(e).filter(function (k) { return e.forms[k].estado !== 'Aceptado'; });
+    var hallA = (e.hallazgos || []).filter(function (x) { return x.sev === 'A' && x.estado !== 'Cerrado'; });
+    if (hallA.length) { out.push(hallA.length + ' hallazgo(s) A abiertos (RN-PT-92)'); }
+    if (forms.length || !e.arrPor) { out.push('falta C-ARR'); }
+    M.chequeos(e).forEach(function (c) { if (!c.ok) { out.push(c.n.toLowerCase() + ': ' + c.motivo); } });
+    var am = M.gateAm(e), ext = M.gateExt(e);
+    if (!am.ok) { out.push('falta C-AM: ' + am.motivo); }
+    if (!ext.ok) { out.push('falta resolver C-EXT: ' + ext.motivo); }
+    var resid = M.docResiduos ? M.docResiduos(e).length : 0;
+    if (resid) { out.push(resid + ' residuo(s) en el documento (RN-PT-88)'); }
+    if (e.alcance.IL && M.docEstado && ['Candidato', 'Publicado'].indexOf(M.docEstado(e)) < 0) { out.push('el documento no est\u00e1 en Candidato; falta la verificaci\u00f3n cruzada (RN-PT-86)'); }
+    if (e.alcance.IM && M.imPendiente) { var ip = M.imPendiente(e); if (ip) { out.push('informe maestro sin terminar: ' + ip); } }
+    if (e.alcance.DI && !e.correccion && (!e.paquete || e.paquete.estado !== 'Generado')) { out.push('paquete de soporte de la DI ' + (e.paquete ? 'desactualizado' : 'sin generar') + ' (RN-PT-81)'); }
+    if (e.alcance.CBC && M.cbcPendiente) { var cp = M.cbcPendiente(e); if (cp) { out.push('pa\u00eds por pa\u00eds: ' + cp); } }
+    return out;
+  };
+  M.gates = function (e) {
+    var forms = M.formsCliente(e).filter(function (k) { return e.forms[k].estado !== 'Aceptado'; });
+    var nBr = M.nBrechas ? M.nBrechas(e) : 0, falt = e.borrador ? [] : M.emiFaltas(e), cerr = e.presentado || (e.doc && e.doc.pub);
+    var emiOk = !!e.aprobadoPor && (cerr || !falt.length);
+    return [
+      { id: 'C-ARR', n: 'Insumos completos', ok: !forms.length && !!e.arrPor, estado: !forms.length && e.arrPor ? 'Aprobada' : 'Pendiente', motivo: forms.length ? 'Faltan aceptar: ' + forms.join(', ') + ' (RN-PT-40)' : !e.arrPor ? 'Formularios aceptados: falta la aprobaci\u00f3n del socio' : 'Aprobada por ' + M.user(e.arrPor).nombre + (nBr ? ' \u00b7 ' + nBr + ' brecha(s) declarada(s)' : '') },
+      M.gateAm(e), M.gateExt(e),
+      { id: 'C-EMI', n: 'Emisi\u00f3n', ok: emiOk, estado: emiOk ? 'Aprobada' : 'Pendiente', motivo: emiOk ? 'Aprobado por ' + M.user(e.aprobadoPor).nombre : falt.length ? falt[0].charAt(0).toUpperCase() + falt[0].slice(1) : 'Pendiente firma del socio' }
     ];
   };
   M.gate = function (e, id) { return M.gates(e).filter(function (g) { return g.id === id; })[0]; };
@@ -71,7 +126,8 @@
     });
     html += '</div><div class="src-box">Vence el <b>' + e.venceOrd + '.\u00ba d\u00eda h\u00e1bil</b> de septiembre de ' + (e.ag + 1) + ' por d\u00edgito ' + L.ultimoDigito(c.nit) + ' del NIT \u00b7 D. 2229/2023 art. 1.6.1.13.2.28. CbC: 10.\u00ba h\u00e1bil de diciembre.</div>';
     if (M.ME.cara === 'firma') {
-      html += '<h6>Compuertas</h6><div class="gate-l">' + M.gates(e).map(function (g) { return '<div class="gate-it ' + (g.ok ? 'ok' : 'no') + '" data-gate="' + g.id + '"><span class="ic">' + (g.ok ? '\u2713' : '!') + '</span><div><b>' + g.id + ' \u00b7 ' + g.n + '</b><span>' + h(g.motivo) + '</span></div></div>'; }).join('') + '</div>';
+      html += '<h6>Compuertas (decide una persona)</h6><div class="gate-l">' + M.gates(e).map(function (g) { return '<div class="gate-it ' + (g.na ? 'na' : g.ok ? 'ok' : 'no') + '" data-gate="' + g.id + '" data-est="' + g.estado + '"><span class="ic">' + (g.na ? '\u2013' : g.ok ? '\u2713' : '!') + '</span><div><b>' + g.id + ' \u00b7 ' + g.n + ' \u00b7 ' + g.estado + '</b><span>' + h(g.motivo) + '</span></div></div>'; }).join('') + '</div>';
+      html += '<h6>Chequeos autom\u00e1ticos (los calcula el sistema)</h6><div class="gate-l">' + M.chequeos(e).map(function (c) { return '<div class="gate-it ' + (c.ok ? 'ok' : 'no') + '" data-chk="' + c.id + '"><span class="ic">' + (c.ok ? '\u2713' : '!') + '</span><div><b>' + c.n + '</b><span>' + h(c.motivo) + '</span></div></div>'; }).join('') + '</div>';
     }
     html += '<h6>Equipo</h6><div class="who">' + [['Gerente', e.gerenteId], ['Socio', e.socioId], ['Documentador', e.docId], ['Calidad', e.qaId]].map(function (x) { return '<div style="display:flex;gap:8px;align-items:center;font-size:12px"><span class="muted" style="width:90px">' + x[0] + '</span>' + M.avatar(M.user(x[1])) + '</div>'; }).join('') + '</div>';
     if (M.novEquipoHtml) { html += M.novEquipoHtml(e); }
@@ -93,7 +149,7 @@
     html += '<div class="f-meta"><span class="chip">' + I('globe') + (e.grupoMultinacional ? 'Grupo multinacional' : 'Sin grupo multinacional') + '</span>' + (e.matriz ? '<span class="chip">' + I('building') + h(e.matriz) + '</span>' : '') + '<span class="chip">' + I('dollar') + M.money(M.opsTotal(e)) + ' en operaciones</span>' + (e.borrador ? '<span class="pill t-amber" id="f-borrador">Borrador \u00b7 por activar</span>' : '') + (M.novPill ? M.novPill(e) : '') + '</div></div>';
     html += '<button class="modal-x" data-act="closeTop">' + I('x') + '</button></div>';
     if (!cl) {
-      html += '<div class="f-actions">' + (M.novBtns ? M.novBtns(e) : '') + (e.borrador ? '<button class="btn btn-sm btn-primary" data-act="fActivar" id="f-activar">' + I('zap') + 'Activar encargo</button>' : '') + '<button class="btn btn-sm" data-act="fRecalc">' + I('calc') + 'Recalcular obligaciones</button><button class="btn btn-sm" data-act="fArr" id="f-arr">' + I('gate') + 'Aprobar insumos (C-ARR)</button><button class="btn btn-sm" data-act="fAprobar">' + I('shield') + 'Aprobar emisi\u00f3n (C-EMI)</button><button class="btn btn-sm" data-act="fPublicar" id="f-pub">' + I('share') + 'Publicar versi\u00f3n</button><button class="btn btn-sm" data-act="fPresentar">' + I('upload') + 'Presentar (simulado)</button><button class="btn btn-sm btn-ghost" data-act="fPaquete">' + I('download') + 'Paquete 1125 (simulado)</button></div>';
+      html += '<div class="f-actions">' + (M.novBtns ? M.novBtns(e) : '') + (e.borrador ? '<button class="btn btn-sm btn-primary" data-act="fActivar" id="f-activar">' + I('zap') + 'Activar encargo</button>' : '') + '<button class="btn btn-sm" data-act="fRecalc">' + I('calc') + 'Recalcular obligaciones</button><button class="btn btn-sm" data-act="fArr" id="f-arr">' + I('gate') + 'Aprobar insumos (C-ARR)</button><button class="btn btn-sm" data-act="fAprobar">' + I('shield') + 'Aprobar emisi\u00f3n (C-EMI)</button><button class="btn btn-sm" data-act="fPublicar" id="f-pub">' + I('share') + 'Publicar versi\u00f3n</button><button class="btn btn-sm btn-ghost" data-act="fPaquete">' + I('download') + 'Paquete 1125 (simulado)</button></div>';
     }
     html += '<div class="f-tabs">' + tabs.map(function (t) { return '<button class="f-tab ' + (F.tab === t[0] ? 'on' : '') + '" data-act="fTab" data-t="' + t[0] + '">' + I(t[2]) + t[1] + '</button>'; }).join('') + '</div>';
     M.$('#f-head').innerHTML = html;
@@ -112,8 +168,8 @@
     return '<div class="note blue" style="margin-bottom:12px">' + I('download') + '<div>Cuando la firma termine el an\u00e1lisis publica aqu\u00ed el informe y los archivos para presentar. Desc\u00e1rguelos con un enlace temporal.</div></div>' + partesEnt(e)[0];
   }
   function tPresCli(e) {
-    var emi = M.gate(e, 'C-EMI').ok;
-    return '<div class="note blue" style="margin-bottom:12px">' + I('check') + '<div>' + (emi ? 'Presente las declaraciones ante la DIAN y cargue aqu\u00ed el n\u00famero de cada acuse. Con todos los acuses el encargo queda Presentado.' : 'Este paso se habilita cuando la firma apruebe el informe; antes no se cargan acuses.') + '</div></div>' + partesEnt(e)[1] + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' + (M.novEquipoHtml ? M.novEquipoHtml(e) : '') + '</div>';
+    var pub = !!(e.doc && e.doc.pub);
+    return '<div class="note blue" style="margin-bottom:12px">' + I('check') + '<div>' + (pub ? 'Usted presenta ante la DIAN con su firma electr\u00f3nica; el sistema no presenta. Despu\u00e9s cargue aqu\u00ed el acuse de cada obligaci\u00f3n con su archivo, n\u00famero y fecha. Con todos los acuses el encargo queda Presentado.' : 'Este paso se habilita cuando la firma publique los entregables; antes no hay nada que presentar ni acuses que cargar.') + '</div></div>' + partesEnt(e)[1] + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' + (M.novEquipoHtml ? M.novEquipoHtml(e) : '') + '</div>';
   }
 
   /* ---------------- Resumen ---------------- */
@@ -172,6 +228,7 @@
   ACT.fArr = function () {
     var e = F.e;
     if (M.ME.rol !== 'T-SOC') { M.toast('Solo el socio (T-SOC) aprueba la compuerta C-ARR. Usuario actual: ' + M.ME.rolTxt); return false; }
+    if (M.esSocioDe && !M.esSocioDe(e)) { M.toast('Solo ' + M.user(M.aprobadorDe(e).socio).nombre + ' (socia del encargo) o su suplente vigente aprueba C-ARR'); return false; }
     if (e.arrPor) { M.toast('C-ARR ya fue aprobada por ' + M.user(e.arrPor).nombre); return false; }
     var pend = M.formsPend(e);
     if (pend.length) { M.toast('C-ARR bloqueada: ' + pend.map(function (k) { return k + ' ' + e.forms[k].estado.toLowerCase(); }).join(', ') + '. Sin los formularios aceptados no hay arranque (RN-PT-40)'); return false; }
@@ -183,27 +240,13 @@
     var e = F.e;
     if (M.ME.rol !== 'T-SOC') { M.toast('Solo el socio (T-SOC) aprueba la emisi\u00f3n. Usuario actual: ' + M.ME.rolTxt); return false; }
     if (M.ME.id === e.docId) { M.toast('RN-PT-93: quien aprueba no puede ser el documentador'); return false; }
-    var hallA = (e.hallazgos || []).filter(function (x) { return x.sev === 'A' && x.estado !== 'Cerrado'; });
-    if (hallA.length) { M.toast('C-EMI bloqueada: ' + hallA.length + ' hallazgo(s) A abiertos (RN-PT-92)'); return false; }
-    var pre = M.gates(e).filter(function (g) { return g.id !== 'C-EMI' && !g.ok; });
-    if (pre.length) { M.toast('C-EMI bloqueada: falta ' + pre.map(function (g) { return g.id; }).join(', ')); return false; }
-    var res = M.docResiduos(e); if (res.length) { M.toast('C-EMI bloqueada: ' + res.length + ' residuo(s) en el documento (RN-PT-88)'); return false; }
-    if (e.alcance.IL && ['Candidato', 'Publicado'].indexOf(M.docEstado(e)) < 0) { M.toast('C-EMI bloqueada: el documento no est\u00e1 en Candidato; falta la verificaci\u00f3n cruzada (RN-PT-86)'); return false; }
-    e.aprobadoPor = M.ME.id; e.etapa = 'Aprobaci\u00f3n (C-EMI)'; M.log(e, 'Emisi\u00f3n aprobada por ' + M.ME.nombre + ' (C-EMI)'); M.moveTasksTo(e, 5); M.refreshFicha(); M.toast('Compuerta C-EMI aprobada');
+    if (e.aprobadoPor) { M.toast('La emisi\u00f3n ya est\u00e1 aprobada por ' + M.user(e.aprobadoPor).nombre); return false; }
+    var falt = M.emiFaltas(e);
+    if (falt.length) { M.toast('C-EMI bloqueada: ' + falt[0] + (falt.length > 1 ? ' (y ' + (falt.length - 1) + ' pendiente(s) m\u00e1s)' : '')); M.log(e, 'Intento de aprobar la emisi\u00f3n bloqueado: ' + falt.join('; ')); M.persist(); return false; }
+    e.aprobadoPor = M.ME.id; e.emiF = M.iso(M.TODAY); e.emiHuella = M.emiHuella ? M.emiHuella(e) : null; e.etapa = 'Aprobaci\u00f3n (C-EMI)'; M.log(e, 'Emisi\u00f3n aprobada por ' + M.ME.nombre + ' (C-EMI)'); M.moveTasksTo(e, 5); M.refreshFicha(); M.toast('Compuerta C-EMI aprobada');
     return true;
   };
-  ACT.fPresentar = function () {
-    var e = F.e;
-    if (!e.aprobadoPor) { M.toast('No se puede presentar sin la aprobaci\u00f3n C-EMI'); return false; }
-    var nAc = 0;
-    ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) { if (e.alcance[k] && ['Presentada', 'Notificada'].indexOf(e.oblEstado[k].estado) < 0) { e.oblEstado[k] = { estado: k === 'CBC' ? 'Notificada' : 'Presentada', acuse: 'Acuse DIAN ' + (91000000 + M.ri(0, 899999)) + ' (simulado)', fecha: M.iso(M.TODAY) }; nAc++; } });
-    e.etapa = 'Presentado'; e.presentado = true; e.avance = 100; e.diasRestantes = 0; M.moveTasksTo(e, 6, true);
-    M.PROGS.forEach(function (p) { if (p.encId === e.id) { p.estado = 'Cumplida'; } });
-    var tarde = M.diffDays(M.TODAY, e.vence) > 0;
-    M.log(e, 'Presentaci\u00f3n simulada ante la DIAN: ' + nAc + ' acuse(s)' + (tarde ? ' \u00b7 EXTEMPOR\u00c1NEA' : ''));
-    M.refreshFicha(); M.toast('Presentaci\u00f3n SIMULADA: ' + nAc + ' acuse(s) cargado(s)' + (tarde ? '. Fue extempor\u00e1nea: revise la pesta\u00f1a Sanciones' : ''));
-    return true;
-  };
+  /* La firma no presenta ante la DIAN ni registra acuses: presenta el cliente y carga el soporte (doc.js, acuses) */
   ACT.fPaquete = function () {
     var e = F.e, err = L.validarMatriz(e).filter(function (x) { return x.sev === 'A'; });
     if (err.length) { M.toast('El paquete 1125 no se genera: ' + err.length + ' error(es) A en la matriz'); F.tab = 'matriz'; renderHead(); renderBody(); return false; }
@@ -267,10 +310,11 @@
     var o = F.e.operaciones.filter(function (x) { return x.id === el.closest('tr').getAttribute('data-oid'); })[0], f = el.getAttribute('data-f'), v = el.value;
     if (f === 'monto' || f === 'principal') { v = Number(String(v).replace(/[^\d]/g, '')) || 0; }
     if (f === 'tasa') { v = v === '' ? null : Number(String(v).replace(',', '.')); }
-    o[f] = v; M.log(F.e, 'Matriz: fila ' + (F.e.operaciones.indexOf(o) + 2) + ' ' + f + ' = ' + el.value); if (F.e.doc) { F.e.doc.verificado = false; } M.refreshFicha();
+    o[f] = v; M.log(F.e, 'Matriz: fila ' + (F.e.operaciones.indexOf(o) + 2) + ' ' + f + ' = ' + el.value); if (F.e.doc) { F.e.doc.verificado = false; } M.paqDesact(F.e, 'cambi\u00f3 la fila ' + (F.e.operaciones.indexOf(o) + 2) + ' de la matriz'); M.refreshFicha();
   };
-  ACT.addOp = function () { F.e.operaciones.push({ id: M.uid('op'), tipo: '36', vinculadoId: F.e.vinculados[0] && F.e.vinculados[0].id, monto: 0, metodo: 'TU', pli: 'MCG' }); M.refreshFicha(); };
-  ACT.rmOp = function (el) { F.e.operaciones = F.e.operaciones.filter(function (o) { return o.id !== el.getAttribute('data-id'); }); M.refreshFicha(); };
+  ACT.addOp = function () { F.e.operaciones.push({ id: M.uid('op'), tipo: '36', vinculadoId: F.e.vinculados[0] && F.e.vinculados[0].id, monto: 0, metodo: 'TU', pli: 'MCG' }); M.paqDesact(F.e, 'se agreg\u00f3 una operaci\u00f3n'); M.refreshFicha(); };
+  ACT.rmOp = function (el) { F.e.operaciones = F.e.operaciones.filter(function (o) { return o.id !== el.getAttribute('data-id'); }); M.paqDesact(F.e, 'se quit\u00f3 una operaci\u00f3n'); M.refreshFicha(); };
+  M.paqDesact = function (e, motivo) { if (e.paquete && e.paquete.estado === 'Generado') { e.paquete.estado = 'Desactualizado'; M.log(e, 'RN-PT-81: el paquete de la DI queda Desactualizado porque ' + motivo); } };
   ACT.importMatriz = function () {
     var e = F.e, v = e.vinculados[0];
     e.operaciones.push({ id: M.uid('op'), tipo: '42', vinculadoId: v.id, monto: 40000000, principal: 900000000, tasa: 720, metodo: 'PC' });
@@ -289,7 +333,8 @@
     html += '<div class="fld w6"><label>Justificaci\u00f3n con los 4 criterios (hechos y circunstancias, informaci\u00f3n disponible, comparabilidad, confiabilidad de ajustes) <span class="req">*</span></label><textarea class="in" id="just" data-on="change:fc3" data-f="just" placeholder="Obligatoria (RN-PT-61)">' + h(fc.just) + '</textarea></div>';
     html += '<div class="fld w6"><label>Descarte de los dem\u00e1s m\u00e9todos <span class="req">*</span></label><div id="desc-l">' + Object.keys(L.METODOS).filter(function (k) { return k !== fc.metodo; }).map(function (k) { return '<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><span class="pill t-slate" style="min-width:38px;justify-content:center">' + k + '</span><input class="in" style="flex:1" id="desc-' + k + '" data-on="change:fc3" data-f="d-' + k + '" value="' + h(fc.descarte[k] || '') + '" placeholder="Por qu\u00e9 no aplica: ' + h(L.METODOS[k]) + '"></div>'; }).join('') + '</div></div></div>';
     html += '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-sm" data-act="fc3Sug" id="fc3-sug">' + I('sparkles') + 'Motivos tipo de la biblioteca</button><span style="flex:1"></span><button class="btn btn-sm btn-primary" data-act="fc3Save" id="fc3-save">' + I('check') + 'Guardar F-C3</button></div></div>';
-    html += '<div class="sec full"><div class="sec-h">' + I('table') + '<h5>Comparables (' + acc.length + ' aceptados)</h5><span class="sp"></span><button class="btn btn-sm" data-act="compImp" id="comp-imp">' + I('db') + 'Importar de la base (simulado)</button><button class="btn btn-sm" data-act="addComp">' + I('plus') + 'Comparable</button></div><table class="dt"><thead><tr><th>Comparable</th><th class="num">MCG %</th><th>Fuente</th><th>Fecha de consulta</th><th>Estado</th><th>Motivo de rechazo</th></tr></thead><tbody>';
+    if (M.extHtml) { html += M.extHtml(e); }
+    html += '<div class="sec full"><div class="sec-h">' + I('table') + '<h5>Comparables (' + acc.length + ' aceptados)</h5><span class="sp"></span><button class="btn btn-sm" data-act="compImp" id="comp-imp">' + I('db') + 'Consultar la base externa (simulado)</button><button class="btn btn-sm" data-act="addComp">' + I('plus') + 'Comparable</button></div><table class="dt"><thead><tr><th>Comparable</th><th class="num">MCG %</th><th>Fuente</th><th>Fecha de consulta</th><th>Estado</th><th>Motivo de rechazo</th></tr></thead><tbody>';
     (e.comparables || []).forEach(function (c) { html += '<tr><td class="ro">' + h(c.nombre) + '</td><td class="ro num">' + M.num(c.valor, 2) + '</td><td class="ro ' + (c.fuente ? '' : 'cell-bad') + '">' + h(c.fuente || 'Falta (RN-PT-65)') + '</td><td class="ro">' + h(c.consulta || '') + '</td><td class="ro"><button class="btn btn-sm ' + (c.estado === 'Aceptado' ? '' : 'btn-danger') + '" data-act="toggleComp" data-id="' + c.id + '">' + c.estado + '</button></td><td class="ro muted">' + h(c.motivo) + '</td></tr>'; });
     html += '</tbody></table></div>';
     if (r) {
@@ -318,7 +363,7 @@
     Object.keys(L.METODOS).forEach(function (k) { if (k !== fc.metodo) { e.descarte[k] = fc.descarte[k]; } });
     M.log(e, 'F-C3 guardado por ' + M.ME.nombre + ': ' + fc.metodo + ' con ' + fc.pli + '; descartados ' + Object.keys(e.descarte).join(', '));
     if (cambio) { M.marcarDesact(e, 'fc3', 'cambi\u00f3 el m\u00e9todo o el indicador del F-C3'); }
-    M.refreshFicha(); var g = M.gate(e, 'C-EXT'); M.toast('F-C3 guardado' + (g.ok ? ': C-EXT en verde' : '; C-EXT a\u00fan bloqueada: ' + g.motivo)); return true;
+    M.refreshFicha(); var g = M.chequeo(e, 'V-ANA'); M.toast('F-C3 guardado' + (g.ok ? ': an\u00e1lisis econ\u00f3mico completo' : '; el an\u00e1lisis sigue incompleto: ' + g.motivo)); return true;
   };
   ON.pliParte = function (el) { F.e.pliParte = Number(el.value.replace(',', '.')); M.marcarDesact(F.e, 'rango', 'cambi\u00f3 el indicador de la parte analizada'); M.refreshFicha(); };
   ACT.toggleComp = function (el) {
@@ -329,13 +374,16 @@
   var BASE = [['Comparable Uno S.A.', 2.10], ['Comparable Dos Ltd.', 3.40], ['Comparable Tres S.A.', 4.00], ['Comparable Cuatro Inc.', 5.20], ['Comparable Cinco S.A.', 6.80], ['Comparable Seis GmbH', 7.50], ['Comparable Siete S.A.', 8.10], ['Comparable Ocho Ltd.', 9.90], ['Comparable Nueve S.A.', 11.30], ['Comparable Diez Inc.', 14.00]];
   ACT.compImp = function () {
     var e = F.e; if (M.ME.cara === 'cliente') { return false; }
+    var gx = M.gateExt(e);
+    if (gx.estado !== 'Aprobada') { M.log(e, 'Consulta a la base externa bloqueada para ' + M.ME.nombre + ': C-EXT ' + gx.estado.toLowerCase()); M.persist(); M.toast('Consulta externa sin autorizar (C-EXT ' + gx.estado.toLowerCase() + '): p\u00eddala en esta pesta\u00f1a; la deciden el socio o el gerente'); return false; }
     if ((e.comparables || []).some(function (c) { return c.base; })) { M.toast('Los comparables de la base ya est\u00e1n importados'); return false; }
     e.comparables = (e.comparables || []).concat(BASE.map(function (c, i) { return { id: M.uid('cp'), nombre: c[0], valor: c[1], fuente: 'Base comercial simulada', consulta: M.iso(M.TODAY), anios: '2023-2025', estado: 'Aceptado', motivo: '', base: true }; }));
     M.marcarDesact(e, 'rango', 'se importaron comparables de la base');
-    M.log(e, BASE.length + ' comparables importados de la base comercial (simulado) por ' + M.ME.nombre + ', con fuente y fecha de consulta ' + M.fd(M.TODAY));
+    e.ext.usada = M.iso(M.TODAY);
+    M.log(e, BASE.length + ' comparables tra\u00eddos de la base externa (simulado) por ' + M.ME.nombre + ', con fuente y fecha de consulta ' + M.fd(M.TODAY) + ', bajo la autorizaci\u00f3n C-EXT de ' + M.user(e.ext.por).nombre);
     M.refreshFicha(); M.toast(BASE.length + ' comparables importados con su fuente y fecha de consulta (simulado)'); return true;
   };
-  ACT.addComp = function () { F.e.comparables.push({ id: M.uid('cp'), nombre: 'Comparable nuevo S.A.', valor: 6.5, fuente: '', consulta: '', anios: '2025', estado: 'Aceptado', motivo: '' }); M.marcarDesact(F.e, 'rango', 'se agreg\u00f3 un comparable'); M.refreshFicha(); M.toast('Comparable agregado sin fuente: C-EXT queda bloqueada (RN-PT-65)'); };
+  ACT.addComp = function () { F.e.comparables.push({ id: M.uid('cp'), nombre: 'Comparable nuevo S.A.', valor: 6.5, fuente: '', consulta: '', anios: '2025', estado: 'Aceptado', motivo: '' }); M.marcarDesact(F.e, 'rango', 'se agreg\u00f3 un comparable'); M.refreshFicha(); M.toast('Comparable agregado sin fuente: el an\u00e1lisis queda incompleto (RN-PT-65)'); };
 
   /* ---------------- Flujos y tareas ---------------- */
   function tFlujos(e) {

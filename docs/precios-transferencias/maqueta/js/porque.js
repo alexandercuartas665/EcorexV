@@ -400,6 +400,82 @@ window.PORQUE = {
   "r": "Res. 227 art. 1.6.4.5 par. 2, modificado por la Res. 5744 de 2024: sin declaraci\u00f3n informativa la notificaci\u00f3n va por correo a preciostransferencia@dian.gov.co; RN-PT-15.",
   "s": "El sistema detecta que AGRO no est\u00e1 obligada a la DI y cambia el canal de la notificaci\u00f3n a correo; no prepara el borrador sin entidad, pa\u00eds, NIT o TIN y fecha de cierre; los trae del F6, recibe el TIN y arma el borrador."
  },
+ "CE01": {
+  "p": {
+   "11": "Ahora s\u00ed se redacta porque la decisi\u00f3n humana que faltaba ya est\u00e1 tomada y registrada.",
+   "2": "No se redacta porque escribir el informe maestro sin saber si el grupo entreg\u00f3 lo necesario produce un borrador que habr\u00e1 que rehacer.",
+   "3": "El documentador no la aprueba porque es quien va a usar los insumos: la suficiencia la juzga la socia, que responde por la emisi\u00f3n.",
+   "6": "Pide la raz\u00f3n porque hay insumos pendientes: la socia puede decidir seguir, pero su criterio queda escrito para quien revise despu\u00e9s.",
+   "8": "C-AM queda Aprobada con nombre, fecha y nota en la bit\u00e1cora."
+  },
+  "q": "Que el informe maestro no empiece a redactarse hasta que la socia decida que los insumos del grupo alcanzan.",
+  "r": "Compuerta C-AM (nota 09): la aprueba el socio, \"insumos del grupo suficientes para el archivo maestro\", solo si el alcance incluye informe maestro; RN-PT-33 la bloquea si falta la matriz \u00faltima o directa con soporte.",
+  "s": "El sistema muestra la lista de insumos del grupo con su estado, impide redactar cualquier bloque del informe maestro sin C-AM aprobada, solo deja decidir a la socia del encargo y, si aprueba con insumos pendientes, le exige escribir por qu\u00e9 alcanzan."
+ },
+ "CE02": {
+  "p": {
+   "2": "Sin motivo no se rechaza porque el gerente necesita saber exactamente qu\u00e9 pedirle al cliente.",
+   "4": "El rechazo avisa al gerente porque es quien habla con el cliente y pide los insumos que faltan.",
+   "7": "El IM-1 sigue sin redactarse porque una compuerta rechazada vale lo mismo que una pendiente: no hay decisi\u00f3n favorable."
+  },
+  "q": "Que la socia pueda decir \"no alcanza\" y que eso detenga el informe maestro y le llegue al gerente.",
+  "r": "Compuerta C-AM (nota 09): estados Pendiente, Aprobada o Rechazada; una compuerta rechazada devuelve el trabajo al paso anterior, aqu\u00ed pedir m\u00e1s insumos del grupo al cliente.",
+  "s": "El sistema exige el motivo del rechazo, lo deja en la bit\u00e1cora con aviso al gerente, muestra la compuerta en rojo con el motivo y mantiene bloqueada la redacci\u00f3n del informe maestro y la emisi\u00f3n."
+ },
+ "CE03": {
+  "p": {
+   "11": "La consulta corre y la bit\u00e1cora dice bajo qu\u00e9 autorizaci\u00f3n se hizo: cada comparable nuevo trae su fuente y su fecha.",
+   "2": "Se bloquea porque sin autorizaci\u00f3n la IA trabaja solo con lo que el cliente entreg\u00f3: consultar afuera tiene costo, riesgo de confidencialidad y cambia la muestra.",
+   "4": "La solicitud lleva fuente y motivo porque quien decide necesita saber qu\u00e9 se va a consultar y para qu\u00e9.",
+   "5": "No puede autorizarse a s\u00ed mismo porque el control existe para que decida alguien distinto del que necesita la consulta.",
+   "8": "Autoriza el gerente porque la nota 09 da esa decisi\u00f3n al socio o al gerente; queda su nombre en la compuerta."
+  },
+  "q": "Que la IA no consulte fuentes de fuera del expediente sin que un responsable lo autorice y quede constancia.",
+  "r": "Compuerta C-EXT (nota 09): la aprueban el socio o el gerente; \"autoriza que la IA consulte fuentes externas\"; quien pide no decide (segregaci\u00f3n de funciones).",
+  "s": "El sistema bloquea la consulta a la base externa mientras no haya autorizaci\u00f3n, recibe la solicitud con su fuente y su motivo, no deja que quien la pide se autorice, y al autorizar el gerente registra qui\u00e9n, cu\u00e1ndo y para qu\u00e9; los comparables tra\u00eddos quedan con fuente y fecha de consulta."
+ },
+ "CE04": {
+  "p": {
+   "10": "El rechazo pide motivo porque tambi\u00e9n es una decisi\u00f3n: deja escrito que la muestra del expediente basta.",
+   "12": "Ahora la emisi\u00f3n se aprueba porque todas las compuertas tienen decisi\u00f3n.",
+   "4": "Calidad puede pedirla porque tambi\u00e9n usa la IA para contrastar cifras en su revisi\u00f3n.",
+   "7": "La emisi\u00f3n se bloquea porque hay una pregunta abierta sobre los insumos del an\u00e1lisis: no se aprueba un informe con una decisi\u00f3n pendiente."
+  },
+  "q": "Que una solicitud de consulta externa sin resolver no pase inadvertida al emitir, y que rechazarla tambi\u00e9n quede registrado.",
+  "r": "Compuerta C-EXT (socio o gerente) y C-EMI (socio): no se emite con una compuerta pendiente; una compuerta rechazada es una decisi\u00f3n tomada.",
+  "s": "El sistema incluye C-EXT entre lo que revisa al aprobar la emisi\u00f3n: pendiente, la bloquea diciendo qui\u00e9n la pidi\u00f3 y qu\u00e9 falta; rechazada con motivo, deja constancia de que la IA no consulta afuera y permite emitir."
+ },
+ "CE05": {
+  "p": {
+   "2": "Al aprobar se guarda qu\u00e9 se aprob\u00f3, no solo qui\u00e9n y cu\u00e1ndo.",
+   "5": "C-EMI vuelve a Pendiente porque la matriz ya no es la que la socia vio; adem\u00e1s el paquete 1125 queda desactualizado y el documento pierde su verificaci\u00f3n.",
+   "8": "Publicar se bloquea y el mensaje dice por qu\u00e9 qued\u00f3 sin efecto la aprobaci\u00f3n anterior: la socia debe volver a aprobar lo que realmente se entrega.",
+   "9": "La bit\u00e1cora deja el motivo y el aviso porque una aprobaci\u00f3n que se cae sin rastro es peor que no tener aprobaci\u00f3n."
+  },
+  "q": "Que lo que se publica al cliente sea exactamente lo que la socia aprob\u00f3.",
+  "r": "RN-PT-105 y compuerta C-EMI (RN-PT-93): la aprobaci\u00f3n vale para el contenido aprobado; cualquier cambio de datos o hallazgo A posterior la devuelve a Pendiente. RN-PT-81: el paquete 1125 debe estar al d\u00eda con la matriz.",
+  "s": "Al aprobar, el sistema guarda una huella de la matriz, los vinculados, el an\u00e1lisis, el documento, el informe maestro, el pa\u00eds por pa\u00eds y el paquete. Si algo cambia antes de publicar, deja la aprobaci\u00f3n sin efecto, lo escribe en la bit\u00e1cora con el motivo, avisa a la socia y bloquea la publicaci\u00f3n."
+ },
+ "CE06": {
+  "p": {
+   "2": "El m\u00e9todo no cambia porque la matriz es del documentador: calidad revisa y registra hallazgos, pero no corrige los datos que audita.",
+   "5": "El hallazgo no se crea porque registrar hallazgos es de calidad: quien documenta no se audita a s\u00ed mismo.",
+   "6": "Los dos intentos quedan en la bit\u00e1cora porque un control que bloquea sin dejar rastro no se puede auditar."
+  },
+  "q": "Que los permisos de cada cargo los haga cumplir el sistema y no dependan de que cada pantalla se acuerde de esconder un bot\u00f3n.",
+  "r": "Nota 10 (carriles por rol) y principio P9: cada acci\u00f3n tiene su rol autorizado; segregaci\u00f3n entre documentador y calidad.",
+  "s": "Toda acci\u00f3n pasa por un mismo punto de control que consulta la tabla de cargos: si no es del rol de quien entr\u00f3, no se ejecuta, se le dice de qui\u00e9n es, el dato vuelve a su valor y el intento queda en la bit\u00e1cora del encargo."
+ },
+ "CE07": {
+  "p": {
+   "10": "La p\u00e1gina dice que venci\u00f3 y cu\u00e1ndo se envi\u00f3, y manda a pedir uno nuevo al gerente: no aprueba nada.",
+   "2": "El enlace nace con vencimiento a 24 horas porque el encargo puede cambiar y lo que se aprueba debe ser lo actual.",
+   "5": "Pasan dos d\u00edas: en ese tiempo el encargo pudo cambiar."
+  },
+  "q": "Que un enlace de aprobaci\u00f3n viejo no sirva para aprobar una emisi\u00f3n.",
+  "r": "Pr\u00e1ctica de seguridad de la firma: el enlace de aprobaci\u00f3n al celular es personal, de un solo uso y vale 24 horas.",
+  "s": "El sistema guarda cu\u00e1ndo se envi\u00f3 el enlace y hasta cu\u00e1ndo vale; al abrirlo compara con la fecha y hora actuales, muestra que venci\u00f3, lo anula, deja el intento en la bit\u00e1cora y la emisi\u00f3n sigue sin aprobar."
+ },
  "D01": {
   "p": {
    "1": "Se abre la matriz porque es donde entran las operaciones con vinculados que alimentan el formato 1125 y la hoja de datos consolidada.",
@@ -465,15 +541,15 @@ window.PORQUE = {
  },
  "E03": {
   "p": {
-   "1": "El analisis de INDUSTRIAS MUESTRA abre con C-EXT bloqueada porque el F-C3 todavia no tiene la justificacion del metodo (RN-PT-61).",
+   "1": "El an\u00e1lisis de INDUSTRIAS MUESTRA abre con el chequeo en rojo porque el F-C3 todav\u00eda no tiene la justificaci\u00f3n del m\u00e9todo (RN-PT-61).",
    "2": "Se piden los 4 criterios porque el art. 260-3 exige elegir el metodo mas apropiado segun hechos, informacion disponible, comparabilidad y ajustes; sin ellos la eleccion es arbitraria.",
    "3": "Los motivos tipo se cargan de la biblioteca para ahorrar tiempo, pero el aviso pide revisarlos porque la decision del metodo es humana (RN-PT-60), no una plantilla.",
-   "4": "C-EXT pasa a verde porque el F-C3 ya tiene justificacion y descartes de los otros metodos (RN-PT-61) y todos los comparables tienen fuente.",
-   "5": "Se vuelve a bloquear porque RN-PT-65 exige fuente y fecha de consulta por comparable; uno sin fuente no se puede defender ante la DIAN."
+   "4": "El chequeo pasa a verde porque el F-C3 ya tiene justificaci\u00f3n y descartes de los otros m\u00e9todos (RN-PT-61) y todos los comparables tienen fuente.",
+   "5": "Vuelve a quedar incompleto porque RN-PT-65 exige fuente y fecha de consulta por comparable; uno sin fuente no se puede defender ante la DIAN."
   },
-  "q": "Pasar la compuerta C-EXT justificando el metodo elegido y asegurar que cada comparable tenga su fuente, para que el analisis sea defendible.",
+  "q": "Dejar completo el an\u00e1lisis econ\u00f3mico justificando el m\u00e9todo elegido y asegurando que cada comparable tenga su fuente, para que sea defendible.",
   "r": "RN-PT-61 (justificacion con 4 criterios y descarte de los demas metodos; art. 260-3 y DUR 1.2.2.2.1.5 num. 2) y RN-PT-65 (cada comparable con fuente y fecha de consulta).",
-  "s": "Evalua C-EXT con dos condiciones: F-C3 completo (justificacion mas descartes) y comparables con fuente y fecha; carga motivos tipo de la biblioteca para revisarlos, pone la compuerta en verde al guardar y la vuelve a bloquear si entra un comparable sin fuente."
+  "s": "Calcula solo el chequeo \"An\u00e1lisis econ\u00f3mico completo\" con dos condiciones: F-C3 completo (justificaci\u00f3n m\u00e1s descartes) y comparables con fuente y fecha; carga motivos tipo de la biblioteca para revisarlos, lo pone en verde al guardar y lo devuelve a incompleto si entra un comparable sin fuente. No es una compuerta: nadie lo aprueba, lo mide el sistema."
  },
  "E04": {
   "p": {
@@ -481,11 +557,11 @@ window.PORQUE = {
    "2": "Se bloquea porque falta la justificacion con los 4 criterios: RN-PT-61 impide guardar un F-C3 sin explicar por que ese metodo es el mas apropiado.",
    "3": "Se bloquea otra vez porque RN-PT-61 tambien exige descartar cada metodo no elegido (PC, PR, CA, PU); la DIAN ha objetado informes que solo justifican el elegido.",
    "4": "Los motivos tipo se cargan porque la biblioteca guarda razones estandar de descarte; el aviso pide revisarlos porque la decision es de una persona (RN-PT-60).",
-   "5": "Se guarda y C-EXT pasa a verde porque justificacion y descartes estan completos y los comparables tienen fuente (RN-PT-61, RN-PT-65)."
+   "5": "Se guarda y el an\u00e1lisis econ\u00f3mico queda completo porque justificacion y descartes estan completos y los comparables tienen fuente (RN-PT-61, RN-PT-65)."
   },
-  "q": "Comprobar que el F-C3 no se guarda incompleto: ni vacio ni con el metodo elegido sin descartar los demas, y que con todo completo C-EXT pasa.",
+  "q": "Comprobar que el F-C3 no se guarda incompleto: ni vacio ni con el metodo elegido sin descartar los demas, y que con todo completo el an\u00e1lisis econ\u00f3mico queda completo.",
   "r": "RN-PT-61: justificacion del metodo con los 4 criterios y descarte de cada metodo no elegido (art. 260-3, DUR 1.2.2.2.1.5 num. 2, sentencia del Consejo de Estado 28256).",
-  "s": "Al guardar el F-C3 valida primero la justificacion y luego los descartes de PC, PR, CA y PU; cada ausencia bloquea con su motivo. Ofrece los motivos tipo de la biblioteca para revisarlos y, con todo completo, guarda y pone C-EXT en verde."
+  "s": "Al guardar el F-C3 valida primero la justificacion y luego los descartes de PC, PR, CA y PU; cada ausencia bloquea con su motivo. Ofrece los motivos tipo de la biblioteca para revisarlos y, con todo completo, guarda y deja completo el chequeo del an\u00e1lisis econ\u00f3mico."
  },
  "E05": {
   "p": {
@@ -601,21 +677,22 @@ window.PORQUE = {
  "G02": {
   "p": {
    "1": "Diego abre el encargo porque la maqueta muestra la misma ficha a cada rol, pero las acciones disponibles dependen del cargo de quien entra.",
-   "10": "Se va a Analisis porque el cambio de metodo debe quedar justificado en el F-C3, el formulario interno donde una persona decide el metodo (RN-PT-60).",
-   "11": "La justificacion es obligatoria porque RN-PT-61 exige explicar el metodo elegido con los cuatro criterios de comparabilidad del articulo 260-3 del ET.",
-   "12": "El sistema carga motivos tipo de la biblioteca porque RN-PT-61 tambien exige descartar cada metodo no elegido; la IA solo sugiere y la persona revisa.",
-   "13": "El F-C3 se guarda y C-EXT queda en verde porque ya hay metodo justificado, descartes y comparables con fuente, que son las condiciones de esa compuerta.",
-   "14": "Se va a Documento porque el cambio en la DI y en el F-C3 obliga a verificar de nuevo la coherencia del informe antes de la emision.",
-   "15": "La verificacion cruzada pasa porque ya no hay diferencias AL-DI ni marcas pendientes (RN-PT-86 y 87); el documento vuelve al estado Candidato.",
-   "16": "Entra Calidad porque el hallazgo sigue abierto aunque la causa este corregida: solo la revisora puede constatar la correccion y cerrarlo.",
-   "17": "Carla abre el encargo para ver el hallazgo A que ella registro y la evidencia nueva que la correccion dejo en el expediente.",
-   "18": "Aparece el formulario de cierre porque cerrar exige describir la correccion y elegir una evidencia RI-nn; no basta un clic para cerrar.",
-   "19": "Se escribe la evidencia porque la practica de la firma exige dejar constancia verificable de como se corrigio, para la trazabilidad del expediente.",
+   "10": "El paquete 1125 se regenera porque sale de la matriz: al cambiar una fila el anterior queda Desactualizado (RN-PT-81) y con un paquete viejo la emisi\u00f3n no se aprueba.",
+   "11": "Se va a Analisis porque el cambio de metodo debe quedar justificado en el F-C3, el formulario interno donde una persona decide el metodo (RN-PT-60).",
+   "12": "La justificacion es obligatoria porque RN-PT-61 exige explicar el metodo elegido con los cuatro criterios de comparabilidad del articulo 260-3 del ET.",
+   "13": "El sistema carga motivos tipo de la biblioteca porque RN-PT-61 tambien exige descartar cada metodo no elegido; la IA solo sugiere y la persona revisa.",
+   "14": "El F-C3 se guarda y el an\u00e1lisis econ\u00f3mico queda completo porque ya hay metodo justificado, descartes y comparables con fuente, que es lo que mide ese chequeo.",
+   "15": "Se va a Documento porque el cambio en la DI y en el F-C3 obliga a verificar de nuevo la coherencia del informe antes de la emision.",
+   "16": "La verificacion cruzada pasa porque ya no hay diferencias AL-DI ni marcas pendientes (RN-PT-86 y 87); el documento vuelve al estado Candidato.",
+   "17": "Entra Calidad porque el hallazgo sigue abierto aunque la causa este corregida: solo la revisora puede constatar la correccion y cerrarlo.",
+   "18": "Carla abre el encargo para ver el hallazgo A que ella registro y la evidencia nueva que la correccion dejo en el expediente.",
+   "19": "Aparece el formulario de cierre porque cerrar exige describir la correccion y elegir una evidencia RI-nn; no basta un clic para cerrar.",
    "2": "Se rechaza porque RN-PT-93 reserva la compuerta C-EMI a un socio distinto del documentador: quien redacta el informe no puede aprobar su propio trabajo.",
-   "20": "Con la evidencia RI-02 el hallazgo se cierra y RN-PT-92 recalcula el semaforo: sin hallazgos A ni B abiertos queda en verde.",
-   "21": "Vuelve la socia porque, cerrado el hallazgo y con el documento en Candidato, ya se cumplen las condiciones de la compuerta C-EMI.",
-   "22": "La socia abre el encargo para confirmar en el resumen el semaforo verde, cero residuos y el documento en Candidato antes de aprobar.",
-   "23": "C-EMI se aprueba porque se cumplen todas sus condiciones: socia distinta del documentador, sin hallazgos A, sin residuos y documento en Candidato.",
+   "20": "Se escribe la evidencia porque la practica de la firma exige dejar constancia verificable de como se corrigio, para la trazabilidad del expediente.",
+   "21": "Con la evidencia RI-02 el hallazgo se cierra y RN-PT-92 recalcula el semaforo: sin hallazgos A ni B abiertos queda en verde.",
+   "22": "Vuelve la socia porque, cerrado el hallazgo y con el documento en Candidato, ya se cumplen las condiciones de la compuerta C-EMI.",
+   "23": "La socia abre el encargo para confirmar en el resumen el semaforo verde, cero residuos y el documento en Candidato antes de aprobar.",
+   "24": "C-EMI se aprueba porque se cumplen todas sus condiciones: socia distinta del documentador, sin hallazgos A, sin residuos y documento en Candidato.",
    "3": "El cambio de usuario simula el relevo real entre roles; la bitacora registra quien actua en cada paso para probar la segregacion de funciones.",
    "4": "La socia abre el encargo porque la aprobacion de la emision se hace desde el resumen, donde se ven compuertas, hallazgos y residuos.",
    "5": "La socia es el rol correcto, pero C-EMI se bloquea porque RN-PT-92 marca rojo cualquier hallazgo A abierto y la firma no emite en rojo.",
@@ -626,45 +703,53 @@ window.PORQUE = {
   },
   "q": "Lograr que la emision del informe de SERVICIOS PRUEBA se apruebe solo cuando la persona correcta lo haga y el hallazgo A este cerrado con evidencia.",
   "r": "RN-PT-93 (C-EMI la aprueba un socio distinto del documentador), RN-PT-92 (A abierto es rojo), RN-PT-87 (cotejo AL-DI), RN-PT-61 (justificacion del metodo) y la compuerta C-EMI.",
-  "s": "El sistema bloquea la aprobacion de C-EMI a quien no es socio y a la socia mientras haya un hallazgo A abierto; obliga a corregir la causa en la matriz, reverificar el documento y que Calidad cierre con evidencia antes de aprobar."
+  "s": "El sistema bloquea la aprobacion de C-EMI a quien no es socio y a la socia mientras haya un hallazgo A abierto; obliga a corregir la causa en la matriz, reverificar el documento y que Calidad cierre con evidencia antes de aprobar. Como la correcci\u00f3n cambia la matriz, tambi\u00e9n exige regenerar el paquete 1125 antes de aprobar."
  },
  "G03": {
   "p": {
-   "1": "La socia abre el encargo porque la aprobacion de la emision y el registro de la presentacion se hacen desde el resumen del encargo.",
-   "2": "C-EMI se aprueba porque el documento esta en Candidato, no hay hallazgos A ni residuos y la socia no es la documentadora (RN-PT-93).",
-   "3": "El sistema marca en plazo porque compara la fecha de Colombia, no la UTC, con el vencimiento legal, que es una fecha sin hora; registra el acuse simulado.",
-   "4": "El panel muestra un acuse por obligacion porque DI, IL, IM y la notificacion CbC se siguen y se sancionan por separado (Concepto 4026/2026)."
+   "11": "La fecha de presentaci\u00f3n se toma del acuse porque el plazo se mide con el d\u00eda en que el cliente present\u00f3, no con el d\u00eda en que lo carg\u00f3.",
+   "12": "La DI queda Presentada, con el acuse en el expediente y ligada a la versi\u00f3n 1; el encargo sigue abierto porque faltan los acuses de las otras obligaciones.",
+   "2": "C-EMI se aprueba porque el documento est\u00e1 en Candidato, no hay hallazgos A ni residuos, el paquete est\u00e1 al d\u00eda y la socia no es la documentadora (RN-PT-93).",
+   "5": "Publica el gerente porque es quien entrega al cliente; la versi\u00f3n queda inmutable para que lo que se presente sea exactamente lo que la socia aprob\u00f3.",
+   "7": "El paso 3 se abre al cliente porque ya hay versi\u00f3n publicada: antes no hab\u00eda nada que presentar.",
+   "8": "El sistema dice qu\u00e9 acuse espera (formulario, NIT, a\u00f1o y versi\u00f3n) porque el acuse solo sirve si corresponde a esa obligaci\u00f3n.",
+   "9": "Se pide el archivo porque el acuse es el soporte de la presentaci\u00f3n: un n\u00famero suelto no prueba nada ante la DIAN."
   },
-  "q": "Cerrar el ciclo del encargo: aprobar la emision y registrar la presentacion simulada ante la DIAN con el acuse de cada obligacion.",
-  "r": "Compuerta C-EMI (RN-PT-93) y seguimiento por obligacion: DI, informe local, maestro y pais por pais se registran por separado (Concepto DIAN 4026/2026); el vencimiento es una fecha colombiana sin hora.",
-  "s": "El sistema deja aprobar C-EMI porque todo esta en orden, simula la presentacion generando un acuse por obligacion, compara la fecha colombiana con el vencimiento para decir en plazo y mueve las tareas del tablero a Presentado."
+  "q": "Cerrar el ciclo del encargo con cada quien haciendo lo suyo: la socia aprueba, el gerente publica y el cliente presenta ante la DIAN y deja el acuse.",
+  "r": "Compuerta C-EMI (RN-PT-93); P-14: el gerente publica la versi\u00f3n; la presentaci\u00f3n ante la DIAN la hace el contribuyente con su firma electr\u00f3nica, no la firma asesora; cada obligaci\u00f3n se sigue por separado (Concepto DIAN 4026/2026).",
+  "s": "El sistema deja aprobar C-EMI porque todo est\u00e1 en orden, publica una versi\u00f3n inmutable para el cliente y solo cambia la DI a Presentada cuando el cliente carga el acuse con su archivo, n\u00famero y fecha; lo liga a la versi\u00f3n publicada y guarda el archivo en el expediente."
  },
  "G04": {
   "p": {
    "1": "El encargo aparece vencido porque el reloj de la maqueta paso el 10/09 y el sistema calcula el vencimiento por el ultimo digito del NIT (RN-PT-20).",
+   "12": "Queda EXTEMPOR\u00c1NEA porque la fecha del acuse (25/09) es posterior al vencimiento legal (10/09); la bit\u00e1cora lo deja escrito y la firma lo ve.",
+   "14": "Se va a Sanciones porque la firma debe mostrar al socio la exposicion economica del retraso, aunque la sancion la liquide el contribuyente ante la DIAN.",
+   "15": "Con 15 dias de retraso, mas de 5 habiles, aplica B1b: 0,1 % de las operaciones por mes o fraccion, limitado por el tope mensual de 1.250 UVT del parametro.",
+   "16": "El sistema ofrece la reduccion del 50 % como escenario porque el regimen sancionatorio admite reducciones (articulo 640 del ET y literal B6) y nunca combina dos; el socio decide cual aplica.",
    "2": "C-EMI se aprueba igual porque el vencimiento no impide emitir: presentar tarde cuesta una sancion, pero no presentar cuesta mucho mas (260-11 B5).",
-   "3": "Queda EXTEMPORANEA porque la fecha colombiana de presentacion (25/09) es posterior al vencimiento legal (10/09); la bitacora lo deja escrito con hora Colombia y UTC.",
-   "4": "Se va a Sanciones porque la firma debe mostrar al socio la exposicion economica del retraso, aunque la sancion la liquide el contribuyente ante la DIAN.",
-   "5": "Con 15 dias de retraso, mas de 5 habiles, aplica B1b: 0,1 % de las operaciones por mes o fraccion, limitado por el tope mensual de 1.250 UVT del parametro.",
-   "6": "El sistema ofrece la reduccion del 50 % como escenario porque el regimen sancionatorio admite reducciones (articulo 640 del ET y literal B6) y nunca combina dos; el socio decide cual aplica."
+   "5": "El gerente publica aunque el plazo ya pas\u00f3 porque sin versi\u00f3n publicada el cliente no tiene qu\u00e9 presentar.",
+   "7": "El cliente entra a su paso 3 porque presentar y cargar el acuse es tarea suya, tambi\u00e9n cuando va tarde."
   },
   "q": "Registrar una presentacion tardia y conocer cuanto costaria la sancion por extemporaneidad antes de que la DIAN la liquide.",
   "r": "Articulo 260-11 del ET, literal B1: extemporaneidad de la declaracion informativa; hasta 5 dias habiles 0,02 % con tope 313 UVT, despues 0,1 % por mes o fraccion con topes; reducciones del regimen.",
-  "s": "El sistema compara la fecha de presentacion con el vencimiento, marca EXTEMPORANEA en la bitacora y, en Sanciones, calcula la exposicion B1 con base, tarifa, tope y norma usando los parametros del ano, con la opcion de simular una reduccion."
+  "s": "El sistema toma la fecha de presentaci\u00f3n del acuse que carga el cliente, la compara con el vencimiento, marca EXTEMPOR\u00c1NEA en la bit\u00e1cora y, en Sanciones, calcula la exposici\u00f3n B1 con base, tarifa, tope y norma usando los par\u00e1metros del a\u00f1o, con la opci\u00f3n de simular una reducci\u00f3n."
  },
  "G05": {
   "p": {
    "1": "El panel muestra protocolo, insumos, plantilla y normas porque cada nodo del arbol trae su ficha de construccion de la biblioteca anclada al encargo (RN-PT-04).",
    "10": "Aceptar lo pasa a En revision porque el documentador asume la autoria del texto; la marca sigue pendiente y debe resolverse aparte.",
    "11": "No se aprueba porque RN-PT-82 prohibe aprobar una seccion con marcas [[validacion]] abiertas: una cifra sin fuente no entra al informe.",
-   "12": "Validar la cifra abre la busqueda en el expediente porque la fuente debe ser un dato de la HDC o un soporte RI-nn, no la palabra del redactor.",
-   "13": "La marca se resuelve porque la cifra quedo amarrada a su fuente del expediente; asi la verificacion cruzada contara cero marcas abiertas (RN-PT-86).",
-   "14": "La seccion se aprueba y el avance sube 8 % porque cada nodo pesa segun su importancia en el informe; el avance es la suma de los aprobados.",
+   "12": "Validar la cifra abre dos campos vac\u00edos, el dato y el soporte, porque quien valida debe leer el n\u00famero en el documento; un valor precargado se aceptar\u00eda sin mirar.",
+   "13": "El dato se escribe tal como lo respalda el soporte porque es el que queda en el texto del informe.",
+   "14": "Sin soporte no se valida porque RN-PT-82 proh\u00edbe cifras sin fuente: la marca solo se cierra con un RI del expediente.",
+   "15": "El soporte se elige del expediente del encargo porque toda cifra del informe debe poder rastrearse a un archivo recibido (RI-nn).",
+   "16": "La marca desaparece y la cifra queda con su RI al lado porque as\u00ed cualquier revisor ve de d\u00f3nde sali\u00f3.",
+   "17": "La secci\u00f3n se aprueba porque ya no tiene marcas de validaci\u00f3n abiertas (RN-PT-82); el avance sube por el peso de la secci\u00f3n.",
    "2": "Se bloquea porque RN-PT-85 impide redactar un nodo sin su insumo: el resumen ejecutivo depende del F-C3, que trae metodo, rango y conclusion.",
    "3": "Se va a Analisis porque el insumo que falta, el F-C3, se diligencia alli: es el formulario interno del analisis economico que el cliente no ve.",
    "4": "La justificacion del metodo es obligatoria porque RN-PT-61 exige los cuatro criterios del articulo 260-3; sin ella el F-C3 no se guarda.",
    "5": "El sistema propone motivos tipo de la biblioteca porque hay que descartar cada metodo no elegido (RN-PT-61); la IA sugiere y la persona decide (RN-PT-60).",
-   "6": "El F-C3 se guarda y C-EXT pasa a verde porque ya hay metodo justificado, descartes y comparables con fuente; el resumen ejecutivo ya tiene su insumo.",
+   "6": "El F-C3 se guarda y el an\u00e1lisis econ\u00f3mico queda completo porque ya hay metodo justificado, descartes y comparables con fuente; el resumen ejecutivo ya tiene su insumo.",
    "7": "Se vuelve a Documento porque la redaccion continua en el arbol de secciones, ahora con el F-C3 disponible como insumo para el resumen ejecutivo.",
    "8": "Se elige el 2.2 (negocio) porque su insumo, el F1 aceptado, ya esta listo; cada seccion se redacta cuando sus insumos estan completos.",
    "9": "El texto queda como Borrador IA porque RN-PT-84 exige aceptacion humana; la cifra que no esta en la HDC sale con marca [[validacion]] (RN-PT-82)."
@@ -863,15 +948,15 @@ window.PORQUE = {
  "H08": {
   "p": {
    "1": "Cargar acuses est\u00e1 en el paso 3 porque, en el lenguaje del cliente, el paso 3 es \"presentar\": la presentaci\u00f3n ante la DIAN la hace el cliente, no la firma.",
-   "2": "El acuse de 5 d\u00edgitos se rechaza porque los n\u00fameros de acuse de la DIAN tienen entre 9 y 14 d\u00edgitos; un n\u00famero corto es casi seguro un error de digitaci\u00f3n.",
-   "3": "El acuse de DI queda cargado con fecha y usuario porque es la prueba de presentaci\u00f3n de la declaraci\u00f3n informativa; esa obligaci\u00f3n pasa a Presentada.",
-   "4": "El acuse de IL se carga aparte porque el informe local es una obligaci\u00f3n distinta aunque venza el mismo d\u00eda que la DI.",
-   "5": "El acuse de IM tambi\u00e9n es independiente porque el informe maestro se presenta como documento propio con su propio acuse.",
-   "6": "Con el acuse de CbC el encargo pasa a Presentado porque era la \u00faltima obligaci\u00f3n del alcance sin acuse; el encargo queda listo para el seguimiento y el cierre."
+   "12": "El informe local tiene su propio acuse (formato 1729) porque es una obligaci\u00f3n distinta aunque venza el mismo d\u00eda que la DI.",
+   "17": "El informe maestro tambi\u00e9n es independiente (formato 5231), con su propio acuse.",
+   "22": "Con el \u00faltimo acuse el encargo pasa a Presentado porque ya no queda obligaci\u00f3n del alcance sin soporte de presentaci\u00f3n.",
+   "4": "Sin el archivo no se registra porque el acuse es la prueba de la presentaci\u00f3n; el n\u00famero solo no demuestra nada.",
+   "7": "La DI queda Presentada con qui\u00e9n carg\u00f3 el acuse, cu\u00e1ndo present\u00f3 y sobre qu\u00e9 versi\u00f3n: es la evidencia que la firma guarda."
   },
-  "q": "Que la cliente registre los acuses que la DIAN le dio por cada obligaci\u00f3n para que el encargo quede formalmente Presentado y la firma lo sepa.",
-  "r": "Regla de la maqueta (CU-44): el n\u00famero de acuse tiene de 9 a 14 d\u00edgitos; el encargo pasa a Presentado cuando todas las obligaciones del alcance tienen acuse; la emisi\u00f3n (C-EMI) debe estar aprobada antes.",
-  "s": "El sistema muestra una fila por obligaci\u00f3n (DI, IL, IM, CbC), valida el largo del acuse, lo guarda con qui\u00e9n lo carg\u00f3 y cu\u00e1ndo, y al completar la \u00faltima obligaci\u00f3n cambia el encargo a Presentado y actualiza las tarjetas de la firma."
+  "q": "Que la cliente registre, con su soporte, los acuses que la DIAN le dio por cada obligaci\u00f3n para que el encargo quede formalmente Presentado y la firma lo sepa.",
+  "r": "La presentaci\u00f3n la hace el contribuyente; el estado Presentada solo nace con un acuse que tenga archivo, n\u00famero y fecha, sobre una versi\u00f3n publicada; el encargo pasa a Presentado cuando todas las obligaciones del alcance tienen acuse.",
+  "s": "El sistema muestra una fila por obligaci\u00f3n (DI, IL, IM, CbC), pide el archivo del acuse, su n\u00famero y la fecha de presentaci\u00f3n, lee del archivo NIT, a\u00f1o y formulario, lo guarda en el expediente ligado a la versi\u00f3n publicada y, al completar la \u00faltima obligaci\u00f3n, cambia el encargo a Presentado."
  },
  "H09": {
   "p": {
@@ -958,7 +1043,7 @@ window.PORQUE = {
  "IM01": {
   "p": {
    "1": "Aparecen los cinco bloques porque el DUR 1.2.2.2.2 define el informe maestro en cinco partes; cada una muestra que insumo necesita y si ya esta.",
-   "2": "El IM-1 tiene insumo completo porque RN-PT-33 ya exigio la matriz ultima y el organigrama en Vinculados para abrir la compuerta C-AM.",
+   "2": "El IM-1 tiene insumo completo porque RN-PT-33 ya exigio la matriz ultima y el organigrama en Vinculados y la socia ya aprob\u00f3 la compuerta C-AM.",
    "3": "El borrador queda en Borrador IA porque RN-PT-84 exige que una persona de la firma lo revise y acepte antes de aprobarlo.",
    "4": "Al aprobar, el sistema cuenta 1 de 5 porque el informe maestro se completa por bloques; los demas siguen pendientes de su insumo."
   },
@@ -1353,13 +1438,13 @@ window.PORQUE = {
   "p": {
    "1": "La pantalla de archivos recibidos abre porque la matriz se valida contra los EEFF del mismo encargo en el momento de importarla.",
    "2": "Se abre el selector porque la validaci\u00f3n V2 de RN-PT-48 corre durante la importaci\u00f3n, no despu\u00e9s.",
-   "3": "La carga se acepta pero C-AM queda bloqueada porque un descuadre del 12 % contra tolerancia del 1 % abre una observaci\u00f3n: el dato puede ser leg\u00edtimo, pero hay que explicarlo antes de aprobar.",
+   "3": "La carga se acepta pero la matriz queda sin validar porque un descuadre del 12 % contra tolerancia del 1 % abre una observaci\u00f3n: el dato puede ser leg\u00edtimo, pero hay que explicarlo antes de aprobar.",
    "4": "Se bloquea cerrar la observaci\u00f3n sin explicaci\u00f3n porque el principio P3 exige motivo: cerrar sin texto equivaldr\u00eda a esconder la diferencia ante la DIAN.",
-   "5": "Con la explicaci\u00f3n la observaci\u00f3n se cierra y C-AM queda disponible porque la diferencia qued\u00f3 justificada por una persona y trazada con autor y fecha."
+   "5": "Con la explicaci\u00f3n la observaci\u00f3n se cierra y la matriz vuelve a quedar validada porque la diferencia qued\u00f3 justificada por una persona y trazada con autor y fecha."
   },
   "q": "El documentador quiere saber si las operaciones con vinculados de la matriz son coherentes con los estados financieros, y que la diferencia no pase inadvertida a la compuerta.",
-  "r": "RN-PT-48 (V2): totales de la matriz contra los EEFF con tolerancia configurable, alerta con celda; regla de la maqueta [PROPUESTA] en NV-C07: la observaci\u00f3n abierta bloquea C-AM hasta explicarla.",
-  "s": "El sistema permite la carga pero abre una observaci\u00f3n con la diferencia del 12 % frente a la tolerancia del 1 %, bloquea C-AM mientras siga abierta y s\u00f3lo la deja cerrar con una explicaci\u00f3n escrita que queda en la bit\u00e1cora."
+  "r": "RN-PT-48 (V2): totales de la matriz contra los EEFF con tolerancia configurable, alerta con celda; regla de la maqueta [PROPUESTA] en NV-C07: la observaci\u00f3n abierta deja la matriz sin validar hasta explicarla.",
+  "s": "El sistema permite la carga pero abre una observaci\u00f3n con la diferencia del 12 % frente a la tolerancia del 1 %, deja la matriz sin validar mientras siga abierta y s\u00f3lo la deja cerrar con una explicaci\u00f3n escrita que queda en la bit\u00e1cora."
  },
  "NV-C08": {
   "p": {
@@ -1440,11 +1525,12 @@ window.PORQUE = {
    "1": "El encargo abre mostrando a Diego como documentador porque desde all\u00ed se accede al retiro con la carga del usuario a la vista.",
    "2": "Se abre la pantalla de retiro con la carga del usuario porque la socia debe ver cu\u00e1ntas tareas y encargos dependen de \u00e9l antes de decidir (P4).",
    "3": "Se bloquea desactivar sin reasignar porque el principio P6 proh\u00edbe dejar tareas y encargos sin responsable: un usuario inactivo no puede seguir siendo due\u00f1o de nada.",
-   "4": "Al elegir al gerente, el sistema reasigna 15 tareas y 13 encargos y desactiva al usuario porque todo ocurre en una sola transacci\u00f3n; los borradores pasan con su historial (P2)."
+   "5": "Se bloquea porque Carla revisa la calidad de esos mismos encargos: si adem\u00e1s los documentara, revisar\u00eda su propio trabajo y el control de calidad dejar\u00eda de ser independiente.",
+   "7": "Al elegir al gerente, el sistema reasigna 15 tareas y 13 encargos y desactiva al usuario porque todo ocurre en una sola transacci\u00f3n; los borradores pasan con su historial (P2)."
   },
   "q": "La socia quiere retirar a un documentador que sale de la firma sin dejar tareas ni encargos hu\u00e9rfanos, y cortarle el acceso de inmediato.",
-  "r": "Principio P6 compensar sin hu\u00e9rfanos y pr\u00e1ctica de control interno de la firma: no se desactiva un usuario con carga asignada sin reasignarla antes, en la misma operaci\u00f3n.",
-  "s": "El sistema cuenta las tareas, encargos y borradores del usuario, bloquea la desactivaci\u00f3n mientras tengan due\u00f1o saliente, reasigna todo en bloque al gerente elegido con su historial y quita el acceso en la misma transacci\u00f3n."
+  "r": "Principio P6 compensar sin hu\u00e9rfanos y pr\u00e1ctica de control interno de la firma: no se desactiva un usuario con carga asignada sin reasignarla antes, en la misma operaci\u00f3n. Segregaci\u00f3n de funciones: quien documenta no puede ser quien revisa la calidad ni quien aprueba la emisi\u00f3n del mismo encargo (RN-PT-93).",
+  "s": "El sistema cuenta las tareas, encargos y borradores del usuario, bloquea la desactivaci\u00f3n mientras tengan due\u00f1o saliente, reasigna todo en bloque al gerente elegido con su historial y quita el acceso en la misma transacci\u00f3n. Antes de reasignar comprueba que quien recibe la carga no sea la revisora de calidad ni la socia de esos mismos encargos."
  },
  "NV-D04": {
   "p": {
@@ -1458,16 +1544,14 @@ window.PORQUE = {
  },
  "NV-D05": {
   "p": {
-   "1": "El paso 3 del portal no ofrece cargar acuses porque el orden del encargo es emitir, presentar y luego confirmar con el acuse; la pantalla sigue ese orden.",
-   "2": "La petici\u00f3n forzada se bloquea diciendo qu\u00e9 falta y qui\u00e9n lo tiene porque la validaci\u00f3n vive en el servidor: falta la C-EMI de la socia y el acuse s\u00f3lo tiene sentido despu\u00e9s de presentar.",
-   "3": "La consola t\u00e9cnica se cierra sin cambios en el encargo porque la petici\u00f3n rechazada no dej\u00f3 ning\u00fan estado intermedio.",
-   "4": "El sistema cambia al gerente porque la segunda parte prueba que el orden tambi\u00e9n obliga a la firma, no s\u00f3lo al cliente.",
-   "5": "El encargo abre con C-EMI Pendiente porque la presentaci\u00f3n exige esa compuerta y la prueba necesita verla sin aprobar.",
-   "6": "Se bloquea Presentar porque RN-PT-93 reserva la emisi\u00f3n al socio: sin C-EMI aprobada no existe informe emitido que respalde la declaraci\u00f3n."
+   "1": "El paso 3 del portal no ofrece cargar acuses porque el orden del encargo es emitir, publicar, presentar y luego dejar el acuse; la pantalla sigue ese orden.",
+   "2": "La petici\u00f3n forzada se bloquea diciendo qu\u00e9 falta y qui\u00e9n lo tiene porque la validaci\u00f3n vive en el servidor, no en que el bot\u00f3n est\u00e9 o no a la vista.",
+   "6": "Publicar se bloquea porque sin C-EMI aprobada por la socia no existe un informe emitido que la firma pueda entregar al cliente.",
+   "9": "El tablero rechaza el arrastre porque Presentado no es una opini\u00f3n de quien mueve la tarjeta: solo se llega con el acuse que carga el cliente."
   },
-  "q": "La firma quiere que ni el cliente ni el gerente puedan adelantarse a pasos que todav\u00eda no tocan: cargar acuses antes de emitir o presentar sin la aprobaci\u00f3n del socio.",
-  "r": "Compuerta C-EMI como condici\u00f3n previa de la presentaci\u00f3n, RN-PT-93 la aprueba el socio, RN-PT-96 los mensajes no llevan cifras y principio P9: cada paso tiene su rol autorizado.",
-  "s": "El sistema oculta en el portal la carga de acuses antes de la emisi\u00f3n, rechaza la petici\u00f3n si llega forzada indicando qu\u00e9 falta y qui\u00e9n lo tiene, y bloquea al gerente el bot\u00f3n Presentar mientras C-EMI no est\u00e9 aprobada."
+  "q": "La firma quiere que ni el cliente ni el gerente puedan adelantarse a pasos que todav\u00eda no tocan: cargar acuses antes de publicar, publicar sin la aprobaci\u00f3n de la socia o dar por presentado un encargo moviendo la tarjeta.",
+  "r": "Compuerta C-EMI como condici\u00f3n previa de la publicaci\u00f3n (RN-PT-93 la aprueba el socio); el acuse solo existe despu\u00e9s de publicar y presentar; la columna Presentado se alcanza con el acuse, no arrastrando; principio P9: cada paso tiene su rol autorizado.",
+  "s": "El sistema oculta en el portal la carga de acuses antes de la publicaci\u00f3n, rechaza la petici\u00f3n si llega forzada diciendo qu\u00e9 falta y qui\u00e9n lo tiene, bloquea al gerente Publicar mientras C-EMI no est\u00e9 aprobada y rechaza el arrastre de la tarjeta a Presentado."
  },
  "NV-D06": {
   "p": {
@@ -1659,12 +1743,13 @@ window.PORQUE = {
  },
  "NV-F03": {
   "p": {
-   "1": "El paso 3 del portal abre pidiendo confirmar la presentaci\u00f3n porque la emisi\u00f3n ya ocurri\u00f3 y ahora corresponde al cliente cargar el acuse del F120.",
-   "2": "El acuse se rechaza con las tres diferencias porque el sistema compara NIT, a\u00f1o y formulario con la obligaci\u00f3n: un acuse ajeno no prueba nada y la DI sigue en su estado."
+   "2": "El di\u00e1logo dice qu\u00e9 acuse se espera porque as\u00ed el cliente puede comparar antes de cargar.",
+   "3": "El cliente elige por error el archivo de otra declaraci\u00f3n: es el descuido real que este control atrapa.",
+   "6": "Se rechaza con las tres diferencias porque un acuse ajeno no prueba la presentaci\u00f3n de esta obligaci\u00f3n; la DI sigue Pendiente y el intento queda registrado."
   },
-  "q": "El gerente quiere que el sistema rechace un acuse de la DIAN de otro NIT, otro a\u00f1o u otro formulario antes de que cambie el estado de la obligaci\u00f3n.",
-  "r": "Pr\u00e1ctica de la firma extendida del caso H08: NIT, a\u00f1o gravable y formulario del acuse deben coincidir con la obligaci\u00f3n; RN-PT-34 unidad de entidad; el estado Presentada s\u00f3lo nace con un acuse v\u00e1lido.",
-  "s": "El sistema lee del acuse el NIT, el a\u00f1o y el n\u00famero de formulario, los compara con la obligaci\u00f3n del encargo, rechaza el archivo listando cada diferencia y deja la DI sin cambio de estado."
+  "q": "Que el sistema rechace un acuse de la DIAN de otro NIT, otro a\u00f1o u otro formulario antes de que cambie el estado de la obligaci\u00f3n.",
+  "r": "NIT, a\u00f1o gravable y formulario del acuse deben coincidir con la obligaci\u00f3n (RN-PT-34, unidad de entidad); el estado Presentada solo nace con un acuse v\u00e1lido.",
+  "s": "El sistema lee del archivo el NIT, el a\u00f1o y el formulario, los compara con la obligaci\u00f3n del encargo, rechaza el archivo listando cada diferencia, deja el intento en la bit\u00e1cora y la DI no cambia de estado."
  },
  "NV-F04": {
   "p": {
@@ -1729,7 +1814,7 @@ window.PORQUE = {
    "12": "Se bloquea aprobar porque RN-PT-82 no permite aprobar un nodo con marcas [[validaci\u00f3n]] sin resolver: alguien debe poner la fuente o quitar la cifra.",
    "2": "La justificaci\u00f3n se escribe a mano porque RN-PT-61 exige los cuatro criterios y el descarte de los otros m\u00e9todos como decisi\u00f3n de una persona.",
    "3": "Los motivos tipo de la biblioteca se cargan s\u00f3lo como sugerencia porque la IA y la biblioteca proponen; el documentador decide y revisa antes de guardar (RN-PT-60).",
-   "4": "El F-C3 se guarda y C-EXT queda en verde porque m\u00e9todo, parte analizada y PLI quedaron decididos por una persona con justificaci\u00f3n completa.",
+   "4": "El F-C3 se guarda y el an\u00e1lisis econ\u00f3mico queda completo porque m\u00e9todo, parte analizada y PLI quedaron decididos por una persona con justificaci\u00f3n completa.",
    "5": "Se va a formularios para preparar la simulaci\u00f3n de la falla del proveedor de IA desde la consola t\u00e9cnica.",
    "6": "El sistema anuncia que el pr\u00f3ximo borrador fallar\u00e1 porque la prueba necesita reproducir un tiempo agotado del proveedor de forma controlada.",
    "7": "El documento abre con las secciones y su estado porque el borrador IA se pide por nodo.",
@@ -1803,22 +1888,17 @@ window.PORQUE = {
  },
  "OP05": {
   "p": {
-   "1": "La socia abre el encargo porque la emision solo se presenta despues de que un socio distinto del documentador la apruebe (RN-PT-93).",
-   "10": "Declara en plazo porque el vencimiento es una fecha del calendario colombiano sin hora (RN-PT-20): 16/09 a las 23:40 sigue siendo 16/09 en Colombia.",
-   "11": "La bitacora muestra 16/09 23:40 hora Colombia porque es la zona del tenant y la que usan la DIAN y el cliente.",
-   "12": "En UTC dice 17/09 04:40 porque el instante se guarda en UTC; cambia la vista, no el hecho ni el plazo.",
-   "2": "C-EMI se aprueba porque no hay hallazgos A abiertos, residuos ni documento fuera de Candidato (RN-PT-87, RN-PT-88); sin esta compuerta no se presenta.",
-   "3": "El reloj de la maqueta existe para simular el paso del tiempo; en produccion seria la fecha real del servidor convertida a la zona del tenant.",
-   "4": "Se avanzan 63 dias porque el vencimiento de este encargo cae el 16/09/2026 segun el ultimo digito de su NIT (RN-PT-20).",
-   "5": "Se fija 23:40 porque la prueba busca el caso limite: aun dentro del dia colombiano, pero ya en el dia siguiente en UTC.",
-   "6": "Al adelantar se envian 26 recordatorios porque el worker encontro encargos a 7, 3 o 1 dia de vencer (RN-PT-24); las 23:40 de Colombia son las 04:40 UTC.",
-   "7": "Cerrar el reloj deja fijada la fecha y hora simuladas para las acciones que siguen.",
-   "8": "El relevo al gerente se registra porque presentar es tarea de T-GER y la bitacora debe decir quien presento.",
-   "9": "Abre el encargo ya aprobado para presentarlo; la ficha muestra que el vencimiento es hoy."
+   "17": "Queda en plazo porque el vencimiento es una fecha del calendario colombiano sin hora (RN-PT-20): la presentaci\u00f3n del 16/09 es del 16/09 a cualquier hora.",
+   "19": "La bit\u00e1cora muestra 16/09 23:40 hora Colombia porque es la zona del tenant y la que usan la DIAN y el cliente.",
+   "2": "C-EMI se aprueba porque no hay hallazgos A abiertos, residuos ni documento fuera de Candidato; sin esta compuerta no se publica.",
+   "20": "En UTC dice 17/09 04:40 porque el instante se guarda en UTC; cambia la vista, no el hecho ni el plazo.",
+   "5": "Se publica antes de mover el reloj porque el cliente necesita la versi\u00f3n para presentar.",
+   "8": "Se fija 23:40 porque la prueba busca el caso l\u00edmite: a\u00fan dentro del d\u00eda colombiano, pero ya en el d\u00eda siguiente en UTC.",
+   "9": "Las 23:40 de Colombia son las 04:40 UTC del 17/09: un sistema que contara el plazo en UTC dir\u00eda que ya venci\u00f3."
   },
-  "q": "Presentar la declaracion a las 23:40 del dia del vencimiento y confirmar que cuenta como en plazo aunque en UTC ya sea el dia siguiente.",
-  "r": "RN-PT-20 (vencimiento = dia habil del calendario colombiano, sin hora) y regla 9 de ECOREX: fecha del tenant para contar el plazo, UTC para el registro.",
-  "s": "Aprueba C-EMI, adelanta el reloj al 16/09/2026 23:40, envia los recordatorios del dia y al presentar compara la fecha colombiana con el vencimiento: 16/09 es igual a 16/09, en plazo; la bitacora guarda 17/09 04:40 UTC."
+  "q": "Comprobar que un acuse cargado a las 23:40 del d\u00eda del vencimiento cuenta como en plazo aunque en UTC ya sea el d\u00eda siguiente.",
+  "r": "RN-PT-20 (vencimiento = d\u00eda h\u00e1bil del calendario colombiano, sin hora) y regla 9 de ECOREX: fecha del tenant para contar el plazo, UTC para el registro.",
+  "s": "Aprueba C-EMI, publica, adelanta el reloj al 16/09/2026 23:40 y, cuando la cliente carga el acuse con fecha de presentaci\u00f3n 16/09, compara esa fecha colombiana con el vencimiento: en plazo. La bit\u00e1cora guarda el registro como 17/09 04:40 UTC."
  },
  "OP06": {
   "p": {
@@ -2069,15 +2149,16 @@ window.PORQUE = {
  },
  "S10": {
   "p": {
-   "1": "C-AM aparece bloqueada al abrir porque el sistema eval\u00faa RN-PT-33 en cada render de la ficha y el grupo a\u00fan no tiene matriz \u00faltima, directa ni soporte.",
-   "2": "El bloque del grupo enumera lo que falta porque una compuerta bloqueada sin motivo no sirve: el documentador debe saber exactamente qu\u00e9 completar.",
-   "3": "Se registra la matriz \u00faltima porque el informe maestro y la notificaci\u00f3n CbC parten de saber qui\u00e9n encabeza el grupo (RN-PT-14 y 15).",
-   "4": "Se registra la matriz directa, aunque coincida con la \u00faltima, porque la norma pide ambas identificadas; en grupos de un solo nivel es la misma entidad.",
-   "5": "C-AM abre porque con el organigrama cargado se cumplen los tres requisitos de RN-PT-33; el archivo entra con RI, hash y antimalware seg\u00fan RN-PT-42 y 43."
+   "1": "La compuerta muestra una tabla de insumos porque la socia decide con evidencia a la vista, no con un bot\u00f3n a ciegas.",
+   "10": "La nota es obligatoria porque a\u00fan faltan insumos de detalle (IM-2 a IM-5) y la socia deja por escrito por qu\u00e9 alcanza con lo que hay.",
+   "11": "C-AM queda Aprobada con nombre, fecha y nota: es una decisi\u00f3n de una persona, y el sistema solo la habilita cuando el requisito duro est\u00e1 cumplido.",
+   "2": "No se aprueba porque RN-PT-33 es un requisito de ley para el informe maestro: sin saber qui\u00e9n encabeza el grupo no hay archivo maestro que redactar.",
+   "5": "Se registra la matriz \u00faltima porque el informe maestro y la notificaci\u00f3n del pa\u00eds por pa\u00eds parten de saber qui\u00e9n encabeza el grupo (RN-PT-14 y 15).",
+   "7": "El organigrama entra al expediente con su RI porque el dato del grupo debe tener un documento que lo respalde."
   },
-  "q": "Completar la identificaci\u00f3n del grupo multinacional de un cliente (matriz \u00faltima, matriz directa y soporte) para que la compuerta C-AM pueda abrirse.",
-  "r": "RN-PT-33 de la nota 13 (requisito RF-CLI-05): si hay grupo, matriz \u00faltima y directa deben estar identificadas con documento soporte; de lo contrario C-AM se bloquea.",
-  "s": "El sistema detecta que el encargo pertenece a un grupo multinacional y exige nombre de la matriz \u00faltima, de la directa y un documento soporte en el expediente. Mientras falte alguno, C-AM muestra el motivo; al completarlos la pone en verde."
+  "q": "Completar la identificaci\u00f3n del grupo multinacional (matriz \u00faltima, matriz directa y soporte) para que la socia pueda decidir la compuerta C-AM del informe maestro.",
+  "r": "RN-PT-33 (RF-CLI-05): si hay grupo, matriz \u00faltima y directa deben estar identificadas con documento soporte; mientras falte, C-AM no se puede aprobar. C-AM la decide el socio: \"insumos del grupo suficientes para el archivo maestro\".",
+  "s": "El sistema muestra a la socia la lista de insumos del grupo con lo que hay y lo que falta. RN-PT-33 es un requisito duro: sin esos tres datos no la deja aprobar ni con nota. Completados, la socia aprueba y queda su nombre, la fecha y la nota."
  },
  "S11": {
   "p": {
@@ -2156,11 +2237,11 @@ window.PORQUE = {
    "3": "Los selectores no cambian porque el panel de la IA est\u00e1 desconectado de ellos a prop\u00f3sito: la \u00fanica forma de fijar el m\u00e9todo es que la persona lo elija.",
    "4": "La justificaci\u00f3n con los cuatro criterios se exige porque RN-PT-61 y el art. 260-3 piden sustentar el m\u00e9todo elegido y descartar los dem\u00e1s.",
    "5": "Los motivos tipo se cargan de la biblioteca porque la firma estandariza el descarte de m\u00e9todos; el aviso pide revisarlos para que no se acepten a ciegas.",
-   "6": "C-EXT pasa a verde porque el F-C3 qued\u00f3 completo y decidido por una persona; la bit\u00e1cora cita RN-PT-60 con el nombre de quien guard\u00f3."
+   "6": "El an\u00e1lisis econ\u00f3mico queda completo porque el F-C3 qued\u00f3 completo y decidido por una persona; la bit\u00e1cora cita RN-PT-60 con el nombre de quien guard\u00f3."
   },
   "q": "Pedir una sugerencia de m\u00e9todo a la IA y comprobar que la decisi\u00f3n sobre m\u00e9todo, parte analizada e indicador sigue siendo de la persona en el F-C3.",
   "r": "RN-PT-60 de la nota 13 (ERS 6.9.1): m\u00e9todo, parte analizada y PLI los decide una persona en el F-C3; la IA solo sugiere. La justificaci\u00f3n sigue RN-PT-61.",
-  "s": "El sistema muestra la sugerencia de la IA en un panel aparte y la registra como consulta, sin tocar los selectores. Al guardar el F-C3 exige la justificaci\u00f3n con cuatro criterios y el descarte de otros m\u00e9todos, anota qui\u00e9n decidi\u00f3 y abre C-EXT."
+  "s": "El sistema muestra la sugerencia de la IA en un panel aparte y la registra como consulta, sin tocar los selectores. Al guardar el F-C3 exige la justificaci\u00f3n con cuatro criterios y el descarte de otros m\u00e9todos, anota qui\u00e9n decidi\u00f3 y deja completo el chequeo del an\u00e1lisis econ\u00f3mico."
  },
  "S17": {
   "p": {
@@ -2203,15 +2284,15 @@ window.PORQUE = {
    "1": "Se abre el an\u00e1lisis de SERVICIOS PRUEBA porque es un encargo de servicios donde la segmentaci\u00f3n de los EEFF es habitual para aislar la operaci\u00f3n analizada.",
    "2": "La justificaci\u00f3n del m\u00e9todo se escribe antes porque RN-PT-61 la exige para guardar el F-C3; sin ella la compuerta no puede evaluarse.",
    "3": "Los motivos tipo se cargan de la biblioteca porque el descarte de m\u00e9todos se estandariza; el aviso pide revisarlos porque la decisi\u00f3n es de la persona (RN-PT-60).",
-   "4": "C-EXT pasa a verde porque el F-C3 qued\u00f3 completo y en ese momento el an\u00e1lisis no declara segmentaci\u00f3n, as\u00ed que RN-PT-71 no aplica.",
-   "5": "C-EXT se bloquea porque al marcar segmentaci\u00f3n RN-PT-71 exige tres soportes que el expediente no tiene; el mensaje los enumera para que se sepa qu\u00e9 cargar.",
+   "4": "El an\u00e1lisis queda completo porque el F-C3 est\u00e1 completo y en ese momento no declara segmentaci\u00f3n, as\u00ed que RN-PT-71 no aplica.",
+   "5": "Queda incompleto porque al marcar segmentaci\u00f3n RN-PT-71 exige tres soportes que el expediente no tiene; el mensaje los enumera para que se sepa qu\u00e9 cargar.",
    "6": "La certificaci\u00f3n entra al expediente porque el revisor fiscal o contador debe avalar que la segmentaci\u00f3n refleja la contabilidad; es el primero de los tres requisitos.",
    "7": "Los EEFF firmados por el representante legal se cargan porque la norma exige que la compa\u00f1\u00eda asuma la responsabilidad de las cifras segmentadas.",
-   "8": "C-EXT vuelve a verde porque con las hojas de trabajo se completan los tres soportes de RN-PT-71 y la DIAN podr\u00e1 reconstruir c\u00f3mo se separaron las cifras."
+   "8": "Vuelve a quedar completo porque con las hojas de trabajo se completan los tres soportes de RN-PT-71 y la DIAN podr\u00e1 reconstruir c\u00f3mo se separaron las cifras."
   },
-  "q": "Guardar el F-C3 y luego declarar que el an\u00e1lisis usa estados financieros segmentados, viendo qu\u00e9 soportes exige la compuerta C-EXT.",
+  "q": "Guardar el F-C3 y luego declarar que el an\u00e1lisis usa estados financieros segmentados, viendo qu\u00e9 soportes exige el sistema para darlo por completo.",
   "r": "RN-PT-71 de la nota 13, con el DUR 1.2.2.2.1.5 par\u00e1grafo: EEFF segmentados certificados por revisor fiscal o contador, firmados por el representante legal y con hojas de trabajo conservadas.",
-  "s": "El sistema abre C-EXT al guardar el F-C3 completo. Si el documentador marca segmentaci\u00f3n, reeval\u00faa la compuerta y la bloquea hasta encontrar la certificaci\u00f3n, los EEFF firmados por el representante legal y las hojas de trabajo; con los tres archivos vuelve a verde."
+  "s": "El sistema da por completo el an\u00e1lisis econ\u00f3mico al guardar el F-C3. Si el documentador marca segmentaci\u00f3n, lo recalcula y lo deja incompleto hasta encontrar la certificaci\u00f3n, los EEFF firmados por el representante legal y las hojas de trabajo; con los tres archivos vuelve a verde."
  },
  "S21": {
   "p": {

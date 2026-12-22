@@ -177,7 +177,7 @@
   function html33(e) {
     var g = e.grupoDoc || {}, falt = grupoFalta(e);
     var x = '<div class="fx"><div class="fld"><label>Matriz \u00faltima del grupo</label><input class="in" id="rg-33-ultima" data-on="change:rgGrupo" data-f="ultima" value="' + esc(g.ultima) + '" placeholder="Obligatoria"></div><div class="fld"><label>Matriz directa (controlante inmediata)</label><input class="in" id="rg-33-directa" data-on="change:rgGrupo" data-f="directa" value="' + esc(g.directa) + '" placeholder="Obligatoria"></div><div class="fld"><label>Documento soporte</label>' + (g.soporte ? '<div style="font-size:12.5px;padding-top:6px">' + I('file') + ' ' + esc(g.soporte) + '</div>' : '<button class="btn btn-sm" data-act="rgGrupoDoc" id="rg-33-doc">' + I('upload') + 'Adjuntar organigrama o certificado</button>') + '</div></div>';
-    return secHtml('rg-33', 'building', 'Grupo multinacional: matriz \u00faltima y directa con soporte (RN-PT-33)', x + '<div class="src-box">Sin estas tres cosas la compuerta C-AM no abre (RF-CLI-05). El F6 del cliente es la fuente habitual.</div>', falt.length ? pill('t-rose', 'Falta: ' + falt.join(', ') + ' \u00b7 bloquea C-AM', 'rg-33-est') : pill('t-green', 'Identificadas con soporte', 'rg-33-est'));
+    return secHtml('rg-33', 'building', 'Grupo multinacional: matriz \u00faltima y directa con soporte (RN-PT-33)', x + '<div class="src-box">Sin estas tres cosas el socio no puede aprobar la compuerta C-AM del informe maestro (RF-CLI-05). El F6 del cliente es la fuente habitual.</div>', falt.length ? pill('t-rose', 'Falta: ' + falt.join(', ') + ' \u00b7 bloquea C-AM', 'rg-33-est') : pill('t-green', 'Identificadas con soporte', 'rg-33-est'));
   }
   ON.rgGrupo = function (el) { var e = F.e, f = el.getAttribute('data-f'); e.grupoDoc = e.grupoDoc || {}; e.grupoDoc[f] = el.value.trim(); M.log(e, 'Grupo: ' + (f === 'ultima' ? 'matriz \u00faltima' : 'matriz directa') + ' = ' + el.value.trim() + ' (RN-PT-33)'); M.refreshFicha(); return true; };
   ACT.rgGrupoDoc = function () {
@@ -213,25 +213,25 @@
     var fila = function (f, l, nombreBtn) { return '<div class="obl-row">' + (s[f] ? pill('t-green', 'OK') : pill('t-amber', 'Falta')) + '<span>' + l + (s[f] ? ' <span class="src">' + esc(s[f]) + '</span>' : '') + '</span><span class="sp"></span>' + (s[f] ? '' : '<button class="btn btn-sm" data-act="rgSegDoc" data-f="' + f + '" id="rg-71-' + f + '">' + I('upload') + nombreBtn + '</button>') + '</div>'; };
     var x = '<label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="rg-71-seg" data-on="change:rgSeg"' + (s.on ? ' checked' : '') + '> El an\u00e1lisis usa estados financieros segmentados (global_seg = 1)</label>';
     if (s.on) { x += '<div style="margin-top:8px">' + fila('cert', 'Certificaci\u00f3n del revisor fiscal o contador sobre la segmentaci\u00f3n', 'Adjuntar certificaci\u00f3n') + fila('rl', 'EEFF segmentados firmados por el representante legal', 'Adjuntar EEFF firmados') + fila('hdt', 'Hojas de trabajo de la segmentaci\u00f3n conservadas en el expediente', 'Adjuntar hojas de trabajo') + '</div>'; }
-    return secHtml('rg-71', 'layers', 'Segmentaci\u00f3n de los EEFF (RN-PT-71)', x + '<div class="src-box">Con segmentaci\u00f3n, la compuerta C-EXT exige los tres soportes.</div>', !s.on ? pill('t-slate', 'Sin segmentaci\u00f3n', 'rg-71-est') : falt.length ? pill('t-rose', 'Falta: ' + falt.join('; ') + ' \u00b7 bloquea C-EXT', 'rg-71-est') : pill('t-green', 'Segmentaci\u00f3n soportada', 'rg-71-est'));
+    return secHtml('rg-71', 'layers', 'Segmentaci\u00f3n de los EEFF (RN-PT-71)', x + '<div class="src-box">Con segmentaci\u00f3n, el an\u00e1lisis econ\u00f3mico solo queda completo con los tres soportes.</div>', !s.on ? pill('t-slate', 'Sin segmentaci\u00f3n', 'rg-71-est') : falt.length ? pill('t-rose', 'Falta: ' + falt.join('; ') + ' \u00b7 an\u00e1lisis incompleto', 'rg-71-est') : pill('t-green', 'Segmentaci\u00f3n soportada', 'rg-71-est'));
   }
-  ON.rgSeg = function (el) { var e = F.e; e.segmentacion = e.segmentacion || {}; e.segmentacion.on = !!el.checked; M.log(e, el.checked ? 'El an\u00e1lisis usa EEFF segmentados: C-EXT exige certificaci\u00f3n, firma del RL y hojas de trabajo (RN-PT-71)' : 'El an\u00e1lisis deja de usar EEFF segmentados'); M.refreshFicha(); var g = M.gate(e, 'C-EXT'); M.toast(el.checked ? 'RN-PT-71: C-EXT ' + (g.ok ? 'sigue en verde' : 'bloqueada: ' + g.motivo) : 'Segmentaci\u00f3n retirada'); return true; };
+  ON.rgSeg = function (el) { var e = F.e; e.segmentacion = e.segmentacion || {}; e.segmentacion.on = !!el.checked; M.log(e, el.checked ? 'El an\u00e1lisis usa EEFF segmentados: exige certificaci\u00f3n, firma del RL y hojas de trabajo (RN-PT-71)' : 'El an\u00e1lisis deja de usar EEFF segmentados'); M.refreshFicha(); var g = M.chequeo(e, 'V-ANA'); M.toast(el.checked ? 'RN-PT-71: an\u00e1lisis econ\u00f3mico ' + (g.ok ? 'sigue completo' : 'incompleto: ' + g.motivo) : 'Segmentaci\u00f3n retirada'); return true; };
   var SEGF = { cert: ['certificacion-eeff-segmentados.pdf', '0,2 MB'], rl: ['eeff-segmentados-firmados-rl.pdf', '1,1 MB'], hdt: ['hojas-trabajo-segmentacion.xlsx', '0,6 MB'] };
   ACT.rgSegDoc = function (el) {
     var e = F.e, f = el.getAttribute('data-f'), r = expAdd(e, SEGF[f][0], SEGF[f][1]); if (!r) { return false; }
     e.segmentacion = e.segmentacion || { on: true }; e.segmentacion[f] = r.nombre + ' \u00b7 ' + r.ri;
-    M.log(e, 'Segmentaci\u00f3n: ' + r.nombre + ' cargado como ' + r.ri + ' (RN-PT-71)'); M.refreshFicha(); var g = M.gate(e, 'C-EXT'); M.toast('Archivo cargado (simulado): ' + r.nombre + (segFalta(e).length ? '' : (g.ok ? ' \u00b7 C-EXT en verde' : ''))); return true;
+    M.log(e, 'Segmentaci\u00f3n: ' + r.nombre + ' cargado como ' + r.ri + ' (RN-PT-71)'); M.refreshFicha(); var g = M.chequeo(e, 'V-ANA'); M.toast('Archivo cargado (simulado): ' + r.nombre + (segFalta(e).length ? '' : (g.ok ? ' \u00b7 an\u00e1lisis econ\u00f3mico completo' : ''))); return true;
   };
 
-  /* =================== Compuertas: C-AM con RN-PT-33, C-EXT con RN-PT-71 =================== */
-  var gatesOrig = M.gates;
-  M.gates = function (e) {
-    var g = gatesOrig(e);
-    if (e.borrador) { return g; }
-    var am = g.filter(function (x) { return x.id === 'C-AM'; })[0], ext = g.filter(function (x) { return x.id === 'C-EXT'; })[0];
-    var gf = grupoFalta(e); if (am && am.ok && gf.length) { am.ok = false; am.motivo = 'Grupo multinacional sin ' + gf.join(', ') + ' (RN-PT-33)'; }
-    var sf = segFalta(e); if (ext && ext.ok && sf.length) { ext.ok = false; ext.motivo = 'EEFF segmentados sin ' + sf.join(', ') + ' (RN-PT-71)'; }
-    return g;
+  /* =================== RN-PT-33 alimenta la compuerta C-AM; RN-PT-71, el chequeo del analisis =================== */
+  M.grupoFalta = function (e) { return e.borrador ? [] : grupoFalta(e); };
+  var chkOrig = M.chequeos;
+  M.chequeos = function (e) {
+    var c = chkOrig(e);
+    if (e.borrador) { return c; }
+    var ana = c.filter(function (x) { return x.id === 'V-ANA'; })[0], sf = segFalta(e);
+    if (ana && ana.ok && sf.length) { ana.ok = false; ana.motivo = 'EEFF segmentados sin ' + sf.join(', ') + ' (RN-PT-71)'; }
+    return c;
   };
 
   /* =================== RN-PT-45 y RN-PT-80: hoja de datos consolidada (HDC) =================== */

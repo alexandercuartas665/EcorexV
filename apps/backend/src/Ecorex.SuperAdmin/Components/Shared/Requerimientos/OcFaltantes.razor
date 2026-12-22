@@ -1,0 +1,55 @@
+@using Ecorex.Application.Requerimientos
+
+@* Lo que falta para generar la orden (frenos: bloquean) y lo que conviene revisar (fecha pasada: solo avisa).
+   La regla vive en OcFrenos y la hace cumplir el servicio; aqui se muestra ANTES de intentarlo. *@
+@{
+    var sinPrecio = Lineas.Where(l => l.Faltan.Contains(OcFreno.SinPrecio)).ToList();
+    var sinContacto = Lineas.Where(l => l.Faltan.Contains(OcFreno.SinContacto))
+        .GroupBy(l => l.ProveedorId).Select(g => g.First()).ToList();
+    var pasadas = Lineas.Where(l => l.FechaPasada).ToList();
+}
+@if (sinPrecio.Count > 0 || sinContacto.Count > 0)
+{
+    <div class="ocf ocf-stop" role="status">
+        <strong>Falta esto para generar la orden</strong>
+        <ul>
+            @foreach (var l in sinContacto)
+            {
+                <li>
+                    <span><b>@l.Proveedor</b>: no tiene telefono ni correo.@(PuedeCargarContacto ? "" : " Pidele al responsable de compras que lo cargue.")</span>
+                    @if (PuedeCargarContacto && l.ProveedorId is Guid pid)
+                    {
+                        <button type="button" class="ocf-btn" @onclick="() => OnCargarContacto.InvokeAsync(pid)">Cargar contacto</button>
+                    }
+                </li>
+            }
+            @foreach (var l in sinPrecio)
+            {
+                <li>
+                    <span><b>@l.Producto</b> (@l.Proveedor): sin precio.@(l.EnOrden ? " Liberala para poder ponerselo." : DeEsteArticulo ? "" : " Abre ese producto y ponselo en Planificacion.")</span>
+                    @if (DeEsteArticulo && !l.EnOrden)
+                    {
+                        <button type="button" class="ocf-btn" @onclick="() => OnIrAPlanificacion.InvokeAsync()">Poner precio</button>
+                    }
+                </li>
+            }
+        </ul>
+    </div>
+}
+@if (pasadas.Count > 0)
+{
+    <div class="ocf ocf-warn" role="status">
+        <strong>@pasadas.Count compra(s) con fecha de compra pasada.</strong> Puedes generar la orden, pero revisa la fecha: con ella se calcula el pago al proveedor.
+    </div>
+}
+
+@code {
+    public sealed record Linea(string Producto, string Proveedor, Guid? ProveedorId, IReadOnlyList<OcFreno> Faltan, bool FechaPasada, bool EnOrden);
+
+    [Parameter] public IReadOnlyList<Linea> Lineas { get; set; } = Array.Empty<Linea>();
+    /// <summary>Las lineas son del producto abierto (se corrigen en su Planificacion) y no de todo lo planificado.</summary>
+    [Parameter] public bool DeEsteArticulo { get; set; }
+    [Parameter] public bool PuedeCargarContacto { get; set; }
+    [Parameter] public EventCallback<Guid> OnCargarContacto { get; set; }
+    [Parameter] public EventCallback OnIrAPlanificacion { get; set; }
+}

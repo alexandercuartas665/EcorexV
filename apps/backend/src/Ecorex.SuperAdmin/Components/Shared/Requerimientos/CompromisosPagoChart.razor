@@ -198,6 +198,8 @@
 </div>
 
 @code {
+    /// <summary>Turno de consultas de la ficha que la contiene: comparten conexion y solo cabe una a la vez.</summary>
+    [Parameter] public Func<Task<IDisposable>>? Turno { get; set; }
     /// <summary>Necesidades del producto abierto: sus lineas guardadas se reemplazan por <see cref="Actuales"/>.</summary>
     [Parameter] public IReadOnlyCollection<Guid> ReqIdsActuales { get; set; } = Array.Empty<Guid>();
     /// <summary>Lineas del producto abierto tal como estan en pantalla (pueden no estar guardadas).</summary>
@@ -258,7 +260,7 @@
     {
         try
         {
-            await CargarAsync();
+            using (await PedirTurnoAsync()) { await CargarAsync(); }
             _nuevaFecha = _hoy;
             foreach (var p in _guardadas!.GroupBy(c => c.ProveedorId).OrderByDescending(g => g.Sum(c => c.Total)).Select(g => g.Key))
             {
@@ -268,6 +270,8 @@
         catch (Exception ex) { _error = ex.Message; _guardadas = Array.Empty<CompromisoPagoDto>(); }
         await OnCargada.InvokeAsync();
     }
+
+    private async Task<IDisposable?> PedirTurnoAsync() => Turno is null ? null : await Turno();
 
     private async Task CargarAsync()
     {
@@ -288,6 +292,7 @@
         _moviendo = true; _movMsg = null; _movError = false;
         try
         {
+            using var turno = await PedirTurnoAsync();
             var fecha = _nuevaFecha;
             var res = await Svc.ReprogramarComprasAsync(ids, fecha);
             if (!res.Ok) { _movMsg = res.Error; _movError = true; return; }

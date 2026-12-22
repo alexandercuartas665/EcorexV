@@ -470,6 +470,8 @@ public interface IRequerimientoService
     /// orden de compra, emitidas y tambien las recibidas mientras no llegue su fecha de pago. Lo que ya se da por
     /// pagado no viene (ver <see cref="ComprasPago.Situacion"/>).</summary>
     Task<CompromisosPagoDto> ListCompromisosPagoAsync(CancellationToken ct = default);
+    /// <summary>Fecha de hoy en la zona horaria de la empresa.</summary>
+    Task<DateTime> GetHoyAsync(CancellationToken ct = default);
     /// <summary>Cambia la fecha de compra de varias lineas planificadas (todo o nada). Rechaza fechas pasadas y lineas
     /// ya comprometidas (en orden de compra o gestionadas).</summary>
     Task<ReprogramarComprasResult> ReprogramarComprasAsync(IReadOnlyList<Guid> hijoIds, DateTime nuevaFecha, CancellationToken ct = default);
@@ -500,6 +502,7 @@ public interface IRequerimientoService
     // ---- Orden de compra: enviar (bloquear) / liberar antes de gestionar (emitir la tarea) ----
     /// <summary>Envia una division (hijo) a la Orden de compra: la pasa a EnOrdenCompra y la BLOQUEA (no editable)
     /// hasta que se gestione (emita) la compra. Exige proveedor asignado y que no tenga ya actividad. Idempotente.</summary>
+    /// <remarks>Rechaza la linea sin precio o con un proveedor sin telefono ni correo (ver <see cref="OcFrenos"/>).</remarks>
     Task<RequerimientoOpResult> EnviarAOrdenCompraAsync(Guid hijoId, CancellationToken ct = default);
     /// <summary>Libera una division que estaba EnOrdenCompra y la vuelve editable (ConProveedor/Planificado). Solo
     /// se permite si NO se ha emitido la tarea de gestion (TaskItemId null); una vez gestionada, no se libera.</summary>

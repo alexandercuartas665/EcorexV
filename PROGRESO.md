@@ -2,6 +2,22 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-22 - Compras, ola 2 (Frenos): sin precio o sin contacto no hay orden (rama feat/compras-ola2-frenos, sale de la ola 1)
+
+- **Hecho**: 1) Una compra sin precio, o con un proveedor sin telefono ni correo, no genera orden por ningun camino:
+  enviar a orden, emitir la orden y ejecutar una linea validan en el servicio (`OcFrenos` + `FrenosOcAsync`) antes de
+  tomar consecutivos o crear actividades; emitir es todo o nada y el mensaje nombra cada producto y proveedor. El plan
+  si se puede guardar sin precio. 2) Fecha de compra pasada: solo aviso. 3) Orden de compra muestra arriba lo que
+  falta, con "Cargar contacto" y "Poner precio"; los botones quedan apagados mientras falte algo. 4) Los errores de la
+  ficha salen arriba y sin "padre" ni "hijos". 5) "Enviar a orden de compra" guarda antes lo que hay en pantalla (un
+  precio recien escrito se perdia). 6) Si el primer contacto del proveedor no tiene datos, usa el primero que si tenga.
+- **Corregido de paso**: el calculo de fletes salia al redibujar y podia cruzarse con un guardado o con la lectura del
+  contacto ("A second operation was started"). Las consultas de la ficha ahora piden turno (`TurnoAsync`).
+- **Efecto a tener en cuenta**: lineas que ya esten en orden de compra sin precio o sin contacto no se podran emitir
+  hasta completarlas (el precio, liberandolas primero).
+- **Pruebas**: unitarias (OcFrenosTests) e integracion PostgreSQL (OcFrenosServicioTests); SQL Server queda para el CI.
+  Recorrido en localhost con datos de prueba ya borrados, sin emitir ordenes. Sin migracion.
+- **Siguiente**: revision del usuario en localhost y ola 3 (comparador). Sin desplegar.
 ## 2026-12-22 - Compras, ola 1 (Caja): la grafica de pagos muestra deuda real (rama feat/compras-ola1-caja)
 
 - **Plan**: docs/compras/PLAN-ajustes-jefe-de-compras.md, 5 olas acordadas con el usuario tras revisar el modulo como

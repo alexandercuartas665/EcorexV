@@ -256,11 +256,11 @@
     </button>
 
     @* Expandir / colapsar distribuciones *@
-    <button class="cd-tbtn" @onclick="ExpandAll" disabled="@ByProvider" title="Mostrar las distribuciones (hijos) de todas las compras">
+    <button class="cd-tbtn" @onclick="ExpandAll" disabled="@ByProvider" title="Mostrar las distribuciones de todas las compras">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 13l5 5 5-5M7 6l5 5 5-5"/></svg>
         <span>Expandir todo</span>
     </button>
-    <button class="cd-tbtn" @onclick="CollapseAll" disabled="@ByProvider" title="Ocultar las distribuciones (hijos)">
+    <button class="cd-tbtn" @onclick="CollapseAll" disabled="@ByProvider" title="Ocultar las distribuciones">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 11l-5-5-5 5M17 18l-5-5-5 5"/></svg>
         <span>Colapsar todo</span>
     </button>
@@ -358,7 +358,7 @@ else
                                                 var resta = grp.Sum(x => x.Cantidad - x.CantidadPlanificada);
                                                 if (th > 0)
                                                 {
-                                                    <span title="Distribuciones (hijos) sumadas">@th</span>
+                                                    <span title="Distribuciones sumadas">@th</span>
                                                     if (resta > 0) { <span class="req-resta" title="Cantidad sin planificar (sumada)">(resta @Fmt(resta))</span> }
                                                 }
                                                 else { <span class="cd-muted">-</span> }
@@ -523,7 +523,7 @@ else
                                         case "hijos":
                                             @if (r.CantidadHijos > 0)
                                             {
-                                                <span title="Distribuciones (hijos)">@r.CantidadHijos</span>
+                                                <span title="Distribuciones">@r.CantidadHijos</span>
                                                 @if (r.Cantidad - r.CantidadPlanificada > 0)
                                                 {
                                                     <span class="req-resta" title="Cantidad sin planificar">(resta @Fmt(r.Cantidad - r.CantidadPlanificada))</span>
@@ -782,6 +782,10 @@ else
             else
             {
             <div style="padding:14px 18px;">
+                @if (_planError is not null)
+                {
+                    <div @ref="_planErrorEl" tabindex="-1" role="alert" style="color:#991b1b;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;font-size:12.5px;font-weight:600;padding:8px 12px;margin-bottom:12px;outline:none;scroll-margin-top:60px;">@_planError</div>
+                }
                 <div style="display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;margin-bottom:12px;">
                     @{ var _uSuf = string.IsNullOrWhiteSpace(PlanUnidad) ? "" : " " + PlanUnidad; }
                     @if (!string.IsNullOrWhiteSpace(PlanUnidad)) { <span>Unidad: <strong>@PlanUnidad</strong></span> }
@@ -859,7 +863,9 @@ else
                                             @if (!string.IsNullOrWhiteSpace(PlanUnidad)) { <span style="font-size:11.5px;color:var(--ink-3,#6b7280);white-space:nowrap;">@PlanUnidad</span> }
                                         </div>
                                     </td>
-                                    <td style="padding:5px 8px;"><input type="date" style="height:30px;padding:0 8px;border:1px solid var(--line-2,#e5e7eb);border-radius:6px;" @bind="hi.Fecha" disabled="@HiLocked(hi)" /></td>
+                                    <td style="padding:5px 8px;"><input type="date" style="height:30px;padding:0 8px;border:1px solid var(--line-2,#e5e7eb);border-radius:6px;" @bind="hi.Fecha" @bind:after="StateHasChanged" disabled="@HiLocked(hi)" />
+                                        @if (!HiLocked(hi) && OcFrenos.FechaPasada(hi.Fecha, _hoyEmpresa)) { <div style="font-size:11px;font-weight:600;color:#b45309;margin-top:3px;">Fecha pasada</div> }
+                                    </td>
                                     <td style="padding:5px 8px;"><input style="width:150px;height:30px;padding:0 8px;border:1px solid var(--line-2,#e5e7eb);border-radius:6px;" placeholder="transportadora, lugar..." @bind="hi.Despacho" disabled="@HiLocked(hi)" /></td>
                                     <td style="padding:5px 8px;">
                                         <div style="display:flex;align-items:center;gap:5px;">
@@ -894,7 +900,7 @@ else
                                                         }
                                                     </select>
                                                 }
-                                                @if (_canConfig)
+                                                @if (_canGestionarOc)
                                                 {
                                                     <button class="btn btn-link btn-sm" style="padding:0;" title="Agregar o editar los contactos (telefonos/correos) de este proveedor" @onclick="() => OpenContactosAsync(hi.Prov)" disabled="@_busy">Editar contactos</button>
                                                 }
@@ -908,9 +914,14 @@ else
                                                 @if (!string.IsNullOrWhiteSpace(hi.Telefono)) { <span style="margin-left:8px;">Tel: @hi.Telefono</span> }
                                             </div>
                                         }
+                                        @if (!string.IsNullOrWhiteSpace(hi.Prov) && !HiLocked(hi) && !OcFrenos.TieneContacto(hi.Email, hi.Telefono))
+                                        {
+                                            <div style="font-size:11px;font-weight:600;color:#b91c1c;margin-top:3px;">Sin telefono ni correo: no se podra ordenar</div>
+                                        }
                                     </td>
                                     <td style="padding:5px 8px;text-align:right;">
                                         <input type="number" step="any" min="0" style="width:100px;height:30px;padding:0 8px;border:1px solid var(--line-2,#e5e7eb);border-radius:6px;text-align:right;" @bind="hi.Precio" @bind:after="StateHasChanged" disabled="@HiLocked(hi)" />
+                                        @if (!string.IsNullOrWhiteSpace(hi.Prov) && !HiLocked(hi) && hi.Precio <= 0m) { <div style="font-size:11px;font-weight:600;color:#b91c1c;margin-top:3px;white-space:nowrap;">Falta el precio</div> }
                                         @if (hi.UltimoPrecio is { } up && up > 0)
                                         {
                                             <div style="font-size:11px;color:var(--ink-3,#6b7280);margin-top:3px;white-space:nowrap;">
@@ -1016,7 +1027,7 @@ else
                 </div>
                 <button class="btn btn-outline-secondary btn-sm" style="margin-top:10px;" @onclick="AddHijoRow">+ Agregar compra programada</button>
                 <div style="margin-top:14px;">
-                    <CompromisosPagoChart ReqIdsActuales="@_planRegs.Select(r => r.Id).ToList()" Actuales="@CompromisosActuales()" OnReprogramadas="ComprasReprogramadasAsync" OnCargada="() => _graficaLista = true" />
+                    <CompromisosPagoChart ReqIdsActuales="@_planRegs.Select(r => r.Id).ToList()" Actuales="@CompromisosActuales()" OnReprogramadas="ComprasReprogramadasAsync" OnCargada="() => _graficaLista = true" Turno="TurnoAsync" />
                 </div>
                 }
 
@@ -1101,6 +1112,9 @@ else
                             }
                         </div>
 
+                        <OcFaltantes Lineas="@_ocVisibles.Select(FaltantesDe).ToList()" DeEsteArticulo="@(_ocMode == "grupo")" PuedeCargarContacto="@_canGestionarOc"
+                                     OnCargarContacto="@(id => OpenContactosAsync(id.ToString()))" OnIrAPlanificacion="@(() => _planTab = "plan")" />
+
                         @foreach (var g in _ocGrupos)
                         {
                             var _lin = g.ToList();
@@ -1120,10 +1134,14 @@ else
                                     <div style="text-align:right;white-space:nowrap;">
                                         <div style="font-size:11px;color:var(--ink-3,#6b7280);">@_lin.Count linea@(_lin.Count == 1 ? "" : "s")</div>
                                         <div style="font-size:16px;font-weight:800;color:var(--brand,#4f46e5);font-variant-numeric:tabular-nums;">@Fmt(_sub)</div>
-                                        @{ var _gPend = _lin.Count(x => x.HijoId is not null && x.TaskItemId is null && x.Estado == RequerimientoEstado.EnOrdenCompra); }
+                                        @{
+                                            var _gListas = _lin.Where(x => x.HijoId is not null && x.TaskItemId is null && x.Estado == RequerimientoEstado.EnOrdenCompra).ToList();
+                                            var _gPend = _gListas.Count;
+                                            var _gFreno = _gListas.Any(x => FaltantesDe(x).Faltan.Count > 0);
+                                        }
                                         @if (_canGestionarOc && _gPend > 0)
                                         {
-                                            <button class="btn btn-primary btn-sm" style="margin-top:6px;" title="Crea UNA sola orden de compra (actividad) para este proveedor con todos sus articulos en orden de compra" @onclick="() => GestionarGrupoAsync(_lin)" disabled="@_busy">Gestionar compra (@_gPend)</button>
+                                            <button class="btn btn-primary btn-sm" style="margin-top:6px;" title="Crea UNA sola orden de compra (actividad) para este proveedor con todos sus articulos en orden de compra" @onclick="() => GestionarGrupoAsync(_lin)" disabled="@(_busy || _gFreno)">Gestionar compra (@_gPend)</button>
                                         }
                                     </div>
                                 </div>
@@ -1151,10 +1169,10 @@ else
                                                     <td style="padding:6px 10px;">@(string.IsNullOrWhiteSpace(l.Col1) ? "-" : l.Col1)</td>
                                                 }
                                                 <td style="padding:6px 10px;">@Fmt(l.Cantidad)@(string.IsNullOrWhiteSpace(l.Unidad) ? "" : $" {l.Unidad}")</td>
-                                                <td style="padding:6px 10px;">@(l.Fecha is { } f ? f.ToString("dd/MM/yyyy") : "-")</td>
+                                                <td style="padding:6px 10px;">@(l.Fecha is { } f ? f.ToString("dd/MM/yyyy") : "-")@if (OcFrenos.FechaPasada(l.Fecha, _hoyEmpresa)) { <span style="font-size:11px;font-weight:600;color:#b45309;"> pasada</span> }</td>
                                                 <td style="padding:6px 10px;">@(string.IsNullOrWhiteSpace(l.Despacho) ? "-" : l.Despacho)</td>
                                                 <td style="padding:6px 10px;">@EntregaTexto(l.Entrega)</td>
-                                                <td style="padding:6px 10px;text-align:right;font-variant-numeric:tabular-nums;">@Fmt(l.Precio)</td>
+                                                <td style="padding:6px 10px;text-align:right;font-variant-numeric:tabular-nums;">@if (l.Precio > 0m) { @Fmt(l.Precio) } else { <span style="font-size:11px;font-weight:600;color:#b91c1c;">Sin precio</span> }</td>
                                                 @{ var lf = l.Fiscal; }
                                                 <td style="padding:6px 10px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:11px;color:var(--ink-3,#6b7280);">
                                                     IVA @lf.IvaPct.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)% @Fmt(lf.IvaMonto)@(lf.DescuentoMonto > 0m ? $" · -{Fmt(lf.DescuentoMonto)}" : "")
@@ -1322,7 +1340,6 @@ else
                         }
                     </div>
                 }
-                @if (_planError is not null) { <div style="color:#b91c1c;font-size:12.5px;margin-top:8px;">@_planError</div> }
             </div>
             }
             <div style="display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line-2,#e5e7eb);">
@@ -1339,7 +1356,7 @@ else
                 {
                     <button class="btn btn-outline-secondary btn-sm" style="margin-right:auto;" @onclick='() => _planTab = "plan"' disabled="@_busy">&larr; Planificacion</button>
                     @* La orden se GENERA desde su pestana (decision del usuario): guarda y envia a OC las lineas de este articulo con proveedor. *@
-                    <button class="btn btn-primary btn-sm" @onclick="EnviarTodoOcAsync" disabled="@(_busy || ListasParaOc == 0)" title="Guarda la planificacion de este articulo y envia a orden de compra todas sus lineas con proveedor; luego gestionas la compra por proveedor.">Generar orden de compra@(ListasParaOc > 0 ? $" ({ListasParaOc})" : "")</button>
+                    <button class="btn btn-primary btn-sm" @onclick="EnviarTodoOcAsync" disabled="@(_busy || ListasParaOc == 0 || ArticuloConFrenos)" title="Guarda la planificacion de este articulo y envia a orden de compra todas sus lineas con proveedor; luego gestionas la compra por proveedor.">Generar orden de compra@(ListasParaOc > 0 ? $" ({ListasParaOc})" : "")</button>
                 }
                 else if (_planTab == "tramite")
                 {
@@ -2102,6 +2119,16 @@ else
             return (h, new OcFleteConsulta(reg?.ItemId, reg?.Descripcion, Guid.Parse(h.Prov), h.Precio, h.Cantidad));
         }).ToList();
 
+    // La base admite UNA consulta a la vez por usuario conectado. El calculo de fletes sale solo al redibujar y podia
+    // cruzarse con un guardado o con la lectura del contacto (y un contacto vacio frena la orden): todos piden turno.
+    // Solo lo toman los manejadores de la ficha, nunca los metodos que ellos llaman (se quedarian esperandose).
+    private readonly SemaphoreSlim _turno = new(1, 1);
+    private async Task<IDisposable> TurnoAsync() { await _turno.WaitAsync(); return new FinDeTurno(_turno); }
+    private sealed class FinDeTurno(SemaphoreSlim turno) : IDisposable
+    {
+        public void Dispose() => turno.Release();
+    }
+
     private async Task RefreshOcFletesGrupoAsync()
     {
         // La grafica se crea de nuevo cada vez que se entra a Planificacion: fuera de ahi, deja de estar lista.
@@ -2110,6 +2137,8 @@ else
         var cons = OcFleteConsultas();
         var sig = string.Join(";", cons.Select(c => $"{c.Q.ItemId}|{c.Q.Descripcion}|{c.Q.ProveedorId}|{c.Q.Precio}|{c.Q.Cantidad}"));
         if (sig == _ocFletesSig) { return; }
+        // Ocupado: no espera. Al terminar, ese manejador redibuja y se vuelve a intentar.
+        if (!_turno.Wait(0)) { return; }
         _ocFletesLoading = true;
         try
         {
@@ -2121,7 +2150,7 @@ else
             StateHasChanged();
         }
         catch { /* sin flete no se bloquea la orden de compra */ }
-        finally { _ocFletesLoading = false; }
+        finally { _ocFletesLoading = false; _turno.Release(); }
     }
 
     // Linea unificada del tab "Orden de compra": sirve al modo grupo (desde _pHijos) y al global (desde _ocGlobal).
@@ -2150,6 +2179,16 @@ else
         public Guid? CotizacionTaskItemId;
         public RequerimientoEstado Estado = RequerimientoEstado.Planificado;
     }
+
+    // Lo que falta (bloquea) y si la fecha ya paso (avisa) en una linea de la pestana Orden de compra.
+    private OcFaltantes.Linea FaltantesDe(OcLineVM l) => new(
+        _ocMode == "global" ? l.Col1 : _planProducto, l.Prov, l.ProvId,
+        OcFrenos.Faltantes(l.ProvId is not null, l.Precio, l.Email, l.Telefono),
+        OcFrenos.FechaPasada(l.Fecha, _hoyEmpresa), l.Estado == RequerimientoEstado.EnOrdenCompra);
+
+    // Alguna linea lista de este articulo no se puede ordenar todavia: no se envia ninguna a medias.
+    private bool ArticuloConFrenos => _pHijos.Any(h => h.Cantidad > 0 && !string.IsNullOrWhiteSpace(h.Prov) && !HiComprometido(h)
+        && OcFrenos.Faltantes(true, h.Precio, h.Email, h.Telefono).Count > 0);
 
     private List<OcLineVM> BuildOcLines()
     {
@@ -2241,6 +2280,7 @@ else
 
     private async Task SetOcModeGlobalAsync()
     {
+        using var turno = await TurnoAsync();
         _ocMode = "global";
         _ocProvFilter = "";
         _ocFechaFilter = "";
@@ -2254,6 +2294,9 @@ else
     private bool _planIsGroup;                 // true = se planifican varias necesidades (linea agrupada)
     private List<RequerimientoDto> _planRegs = new();  // necesidad(es) que se planifican (1 individual, N grupo)
     private string? _planError;
+    private ElementReference _planErrorEl;   // el error va arriba de la ficha: al aparecer se lleva la vista hasta alli
+    private string? _planErrorMostrado;
+    private DateTime _hoyEmpresa = DateTime.Today;   // fecha local de la empresa (el servidor puede ir en UTC)
     private Guid _planReqId;
     private string _planProducto = "";
     private string _planDescripcion = "";   // descripcion cruda del padre (para emparejar historico de precio)
@@ -3348,6 +3391,7 @@ else
     protected override async Task OnInitializedAsync()
     {
         _canConfig = await IsOwnerOrAdminAsync();
+        try { _hoyEmpresa = await Svc.GetHoyAsync(); } catch { }
         // Emitir/liberar la orden de compra: Owner/Admin o el RESPONSABLE de la dependencia de compras configurada.
         try { _canGestionarOc = _canConfig || await ConfigSvc.EsResponsableComprasAsync(await ActorAsync()); }
         catch { _canGestionarOc = _canConfig; }
@@ -3902,6 +3946,11 @@ else
     {
         if (firstRender) { _selfRef = DotNetObjectReference.Create(this); }
         await RefreshOcFletesGrupoAsync();
+        if (_planError != _planErrorMostrado)
+        {
+            _planErrorMostrado = _planError;
+            if (_showPlan && _planTab != "detalle" && _planError is not null) { try { await _planErrorEl.FocusAsync(); } catch { } }
+        }
         try
         {
             await JS.InvokeVoidAsync("ecorexCdCols.apply", _frozen);
@@ -3978,6 +4027,7 @@ else
         _busy = true;
         try
         {
+            using var turno = await TurnoAsync();
             await Svc.SetForzarDividirAsync(r.Id, true);
             await ReloadAsync();
             var rem = _rows.Where(x => !x.ForzarDividir && ConsolKey(x) == _pgKey).ToList();
@@ -3997,6 +4047,7 @@ else
 
     private async Task OpenPlanificarAsync(RequerimientoDto r)
     {
+        using var turno = await TurnoAsync();
         _planError = null;
         _planIsGroup = false;
         _planRegs = new() { r };
@@ -4028,6 +4079,7 @@ else
     // Abre el MISMO modal de plan (rico) para una linea agrupada: una fila por necesidad/origen.
     private async Task OpenPlanificarGrupoAsync(List<RequerimientoDto> grp)
     {
+        using var turno = await TurnoAsync();
         _planError = null;
         _planIsGroup = true;
         _planRegs = grp;
@@ -4089,6 +4141,7 @@ else
 
     private async Task SetHijoDynValueAsync(Guid hijoId, Guid defId, string? value)
     {
+        using var turno = await TurnoAsync();
         var v = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
         try { await FieldSvc.SetValueAsync(hijoId, defId, v); }
         catch (Exception ex) { _planError = ex.Message; return; }
@@ -4130,6 +4183,7 @@ else
     // El usuario eligio otro contacto del proveedor para esta linea.
     private async Task OnContactoPicked(HijoEdit h, ChangeEventArgs e)
     {
+        using var turno = await TurnoAsync();
         var v = e.Value?.ToString();
         h.ContactoId = Guid.TryParse(v, out var cid) ? cid : null;
         await FillContactoAsync(h);
@@ -4137,6 +4191,7 @@ else
 
     private async Task OnProvChanged(HijoEdit h, ChangeEventArgs e)
     {
+        using var turno = await TurnoAsync();
         var txt = (e.Value?.ToString() ?? "").Trim();
         h.ProvNombre = txt;
         var match = _proveedores.FirstOrDefault(p => string.Equals(p.Nombre, txt, StringComparison.OrdinalIgnoreCase));
@@ -4277,6 +4332,7 @@ else
         _busy = true;
         try
         {
+            using var turno = await TurnoAsync();
             if (_planIsGroup)
             {
                 // Una llamada de reemplazo por cada necesidad (padre); las filas se agrupan por su ReqId.
@@ -4315,6 +4371,7 @@ else
         _busy = true;
         try
         {
+            using var turno = await TurnoAsync();
             // Por la NECESIDAD: evalua su item (si tiene) y su Familia, asi sirve tambien sin item del catalogo.
             var sug = _planReqId != Guid.Empty
                 ? await Svc.SugerirProveedorParaRequerimientoAsync(_planReqId)
@@ -4365,12 +4422,42 @@ else
         _planError = null; _busy = true;
         try
         {
+            using var turno = await TurnoAsync();
+            // La orden sale de lo GUARDADO: sin esto, un precio recien escrito no contaria y se perderia al refrescar.
+            if (!await GuardarParaOcAsync()) { return; }
             var res = await Svc.EnviarAOrdenCompraAsync(hid);
             if (!res.Ok) { _planError = res.Error ?? "No se pudo enviar a orden de compra."; }
             else { _msg = "Linea enviada a orden de compra (bloqueada)."; await RefreshPlanTrasMutacionAsync(); }
         }
         catch (Exception ex) { _planError = ex.Message; }
         finally { _busy = false; }
+    }
+
+    // Guarda lo que esta en pantalla antes de enviar a orden de compra y deja las filas como quedaron guardadas.
+    // False (con _planError) si no se pudo. Una linea YA guardada puesta en cantidad 0 la rechaza el servicio: quitarla
+    // es con "Quitar", no por omision.
+    private async Task<bool> GuardarParaOcAsync()
+    {
+        if (_planIsGroup)
+        {
+            var filas = _pHijos.Where(h => h.Cantidad > 0 || h.Id is not null).ToList();
+            if (filas.Count == 0) { _planError = "Indica al menos una cantidad a planificar."; return false; }
+            foreach (var g in filas.GroupBy(h => h.ReqId))
+            {
+                var pl = await Svc.GuardarHijosAsync(new GuardarHijosRequest(g.Key, g.Select(ToHijoInput).ToList()));
+                if (pl is null) { _planError = "No se pudo guardar una de las necesidades."; return false; }
+            }
+            await BuildGroupHijosAsync(_planRegs);
+        }
+        else
+        {
+            var pl = await Svc.GuardarHijosAsync(new GuardarHijosRequest(_planReqId, _pHijos.Select(ToHijoInput).ToList()));
+            if (pl is null) { _planError = "No se pudo guardar."; return false; }
+            _pHijos = pl.Hijos.Select(h => MapHijo(h, _planReqId)).ToList();
+        }
+        foreach (var hh in _pHijos) { await FillContactoAsync(hh); }
+        await LoadHijoDynValuesAsync();
+        return true;
     }
 
     // Generar orden de compra en UN paso: guarda el plan (para que toda linea tenga Id), envia a orden de compra
@@ -4380,30 +4467,9 @@ else
         _planError = null; _busy = true;
         try
         {
+            using var turno = await TurnoAsync();
             // 1) Guardar primero: asigna Id a las lineas nuevas y aplica el guard de la bolsa (comprometido inmutable).
-            if (_planIsGroup)
-            {
-                var conCantidad = _pHijos.Where(h => h.Cantidad > 0).ToList();
-                if (conCantidad.Count == 0) { _planError = "Indica al menos una cantidad a planificar."; return; }
-                foreach (var g in conCantidad.GroupBy(h => h.ReqId))
-                {
-                    var rq = new GuardarHijosRequest(g.Key, g.Select(ToHijoInput).ToList());
-                    var pl = await Svc.GuardarHijosAsync(rq);
-                    if (pl is null) { _planError = "No se pudo guardar una de las necesidades."; return; }
-                }
-                await BuildGroupHijosAsync(_planRegs);
-                foreach (var hh in _pHijos) { await FillContactoAsync(hh); }
-                await LoadHijoDynValuesAsync();
-            }
-            else
-            {
-                var rq = new GuardarHijosRequest(_planReqId, _pHijos.Select(ToHijoInput).ToList());
-                var pl = await Svc.GuardarHijosAsync(rq);
-                if (pl is null) { _planError = "No se pudo guardar."; return; }
-                _pHijos = pl.Hijos.Select(h => MapHijo(h, _planReqId)).ToList();
-                foreach (var hh in _pHijos) { await FillContactoAsync(hh); }
-                await LoadHijoDynValuesAsync();
-            }
+            if (!await GuardarParaOcAsync()) { return; }
 
             // 2) Enviar a orden de compra toda linea lista: guardada, con proveedor, editable (no comprometida).
             var listas = _pHijos.Where(h => h.Id is Guid && !string.IsNullOrWhiteSpace(h.Prov) && !HiComprometido(h)).ToList();
@@ -4436,6 +4502,7 @@ else
         _planError = null; _busy = true;
         try
         {
+            using var turno = await TurnoAsync();
             var res = await Svc.LiberarOrdenCompraAsync(hid);
             if (!res.Ok) { _planError = res.Error ?? "No se pudo liberar."; }
             else { _msg = "Linea liberada (vuelve a editable)."; await RefreshPlanTrasMutacionAsync(); }
@@ -4455,6 +4522,7 @@ else
         _planError = null; _busy = true;
         try
         {
+            using var turno = await TurnoAsync();
             var actor = await ActorAsync();
             var actorName = await ActorNameAsync();
             var res = await Svc.GestionarOrdenCompraAsync(ids, actor, actorName);
@@ -4481,6 +4549,7 @@ else
     // ---- Editor de contactos del proveedor (Ola 11) ----
     private async Task OpenContactosAsync(string provId)
     {
+        using var turno = await TurnoAsync();
         if (!Guid.TryParse(provId, out var pid)) { return; }
         _contactosError = null;
         _contactosProvId = provId;
@@ -4504,6 +4573,7 @@ else
         _contactosError = null; _busy = true;
         try
         {
+            using var turno = await TurnoAsync();
             await Svc.GuardarContactoAsync(pid, new ContactoInput(_cEditId, _cNombre, _cCargo, _cEmail, _cTel));
             _contactosList = (await Svc.ListContactosAsync(pid)).ToList();
             ClearContactoForm();
@@ -4517,6 +4587,7 @@ else
         _contactosError = null; _busy = true;
         try
         {
+            using var turno = await TurnoAsync();
             await Svc.EliminarContactoAsync(id);
             if (Guid.TryParse(_contactosProvId, out var pid)) { _contactosList = (await Svc.ListContactosAsync(pid)).ToList(); }
             if (_cEditId == id) { ClearContactoForm(); }
@@ -4527,12 +4598,14 @@ else
 
     private async Task CerrarContactosAsync()
     {
+        using var turno = await TurnoAsync();
         _showContactos = false;
         // Refresca el contacto mostrado / el selector de las lineas que usan este proveedor.
         foreach (var h in _pHijos.Where(h => h.Prov == _contactosProvId).ToList())
         {
             try { await FillContactoAsync(h); } catch { }
         }
+        if (_planTab == "oc" && _ocMode == "global") { try { await ReloadOcGlobalAsync(); } catch (Exception ex) { _planError = ex.Message; } }
         StateHasChanged();
     }
 

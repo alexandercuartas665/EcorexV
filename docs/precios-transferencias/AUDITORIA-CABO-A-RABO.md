@@ -21,10 +21,10 @@ incoherencia que confunde; **C** menor.
 **Esta auditoria no corrige nada.** Es el inventario de huecos para decidir que se
 arregla. No se modifico la maqueta, el manual ni el vault.
 
-> Actualizacion 2026-12-22: ya se corrigieron en la maqueta los pasos 2, 3 y 4 del orden
-> sugerido (temas 3.1 a 3.8, 3.10 y 3.13) y el manual se regenero con eso (temporada,
-> historias, casos, capturas y "por que"). El detalle esta en la seccion 10. El resto sigue
-> abierto.
+> Actualizacion 2026-12-22: ya se corrigieron en la maqueta los pasos 2 a 6 del orden
+> sugerido (temas 3.1 a 3.10, 3.12 y 3.13) y el manual se regenero con eso (temporada,
+> historias, casos, capturas y "por que"). El detalle esta en la seccion 10. Siguen
+> abiertos los temas 3.11 y 3.14, varios menores y el vault.
 
 ## 1. Veredicto
 
@@ -597,6 +597,7 @@ Sin estas respuestas no se puede corregir bien; ninguna es tecnica.
 1. **Pais por pais completo**: dentro o fuera del alcance (nota 14 frente a la ola C).
 2. **XML 1125**: si sigue fuera de alcance (decision D3), se retira el chequeo "15 de 15"
    y el uso "para un XML de otro sistema"; si entra, se alinea con el Anexo T6.3.
+   *Decidido por el usuario el 2026-12-22: entra, alineado al anexo (ver seccion 10).*
 3. **Sujecion inicial**: de donde sale el dato al crear el encargo. Propuesta: el alta
    pide solo entidad, ano y alcance contratado; la sujecion es "preliminar" hasta que
    llegan la matriz y los estados financieros del cliente.
@@ -604,11 +605,14 @@ Sin estas respuestas no se puede corregir bien; ninguna es tecnica.
 5. **Roles**: quien acepta formularios, quien aprueba una seccion del informe, quien activa
    el encargo (socio o gerente), si la biblioteca necesita al socio.
 6. **Vinculado sin identificacion fiscal**: se bloquea o se admite con la serie.
+   *Resuelto de forma provisional el 2026-12-22 (decision propia, revisable): se admite
+   con la serie solo si el gerente o la socia lo declaran con motivo.*
 7. **Acuse**: que soporte se pide (PDF, numero, fecha) y que se valida. El "9 a 14
    digitos" no tiene fuente.
 8. **Ajuste a la mediana**: que un experto de la firma valide la formula por indicador y
    el tratamiento del resultado por encima del rango, antes de mostrar una cifra como "la
-   casilla 86".
+   casilla 86". *Decidido por el usuario el 2026-12-22: propuesta por indicador que una
+   persona confirma; la validacion del asesor sigue pendiente.*
 9. **Moneda**: tasa de conversion para el 1125 (fecha de la operacion, promedio o cierre).
 10. **UVT**: con cual se convierte el umbral del pais por pais y con cual se liquida la
     sancion (el requerimiento ya lo tenia abierto como V-06).
@@ -653,7 +657,7 @@ Lo que se comprobo y esta bien (el detalle, con cifras recalculadas, va en cada 
 
 ## 9. Orden sugerido de correccion
 
-Hecho hasta ahora: los pasos 2, 3, 4 y 6 (ver seccion 10). Lo demas sigue siendo la propuesta.
+Hecho hasta ahora: los pasos 2, 3, 4, 5 y 6 (ver seccion 10). Lo demas sigue siendo la propuesta.
 
 1. **Decidir** los 12 puntos de la seccion 7 (una conversacion con la firma).
 2. **Controles que protegen la emision** (temas 3.1 a 3.4 y 3.13): compuertas con su
@@ -917,4 +921,105 @@ Lo que NO cubre este bloque (sigue abierto):
   simula media historia), el 9 (devolver una tarjeta no revierte compuertas) y el 10 (UTC).
 - **Tema 3.11** (calidad, estados y roles recortados), **3.9** (declaracion y analisis) y
   **3.14** (temporada): sin tocar.
+- La maqueta publicada en la empresa de pruebas sigue en la v5: no tiene nada de esto.
+
+### 2026-12-22 - Paso 5: declaracion y analisis (commit c53fcad4) y manual regenerado
+
+A pedido del usuario ("Declaracion y analisis") se corrigio el tema 3.9 en la maqueta y se
+regenero el manual. Hubo dos decisiones del usuario antes de tocar nada:
+
+- **XML 1125 (decision 2 de la seccion 7)**: "Entra, alineado al anexo". El XML pasa a ser
+  parte del sistema, armado con la estructura del Anexo T6.3, y quedan solo las reglas que
+  de verdad pueden fallar.
+- **Ajuste a la mediana**: "Propuesta por indicador". El sistema calcula el ajuste segun el
+  indicador, lo muestra como propuesta con la formula a la vista y el documentador lo
+  confirma o lo cambia con soporte. Marcado para validar con el asesor.
+
+Cerrado en la maqueta (modulo nuevo `maqueta/js/decl.js`):
+
+- **Tipo de documento (S3-01)**: con identificacion fiscal el vinculado del exterior sale
+  con documento 42 y el nacional o de zona franca con 31. El 43 con la serie 444444001 es
+  solo para quien no tiene identificacion, y lo declara el gerente o la socia con su
+  motivo. El chequeo ya no castiga el ID real: castiga el 43 puesto a quien si lo tiene.
+- **Estructura del XML (S3-02)**: cabecera y un registro `item` por vinculado y tipo de
+  operacion, con los atributos del anexo. `cosdedren` lleva SI o NO. El rango, el indicador
+  y el ajuste van solo en el registro del tipo analizado. La pantalla dice lo que falta
+  para un archivo real: la tabla de paises de la DIAN y el prevalidador.
+- **Tabla del formato (S3-10)**: boton "Tabla 1125" con los registros casilla por casilla
+  (53 a 88), los mismos datos del XML. Avisa que registros salen sin rango y por que.
+- **Datos que la matriz no capturaba (S3-05)**: columnas H (saldo del prestamo a 31 de
+  diciembre, casilla 68) e I (deducibilidad del egreso, casilla 66; naturaleza de los tipos
+  61 a 63, casilla 64). Las casillas 87 y 88 se ven debajo de la matriz: la 87 viene del F1
+  del cliente y la 88 la responde la firma. Sin esos datos el paquete no se genera.
+- **Reglas R1125 (S3-04, S3-05)**: cada regla tiene un estado honesto. Cumple o Incumple
+  cuando hay dato que probar; "No aplica" dice por que; "No evaluada" (08 y 09) es un dato
+  que la maqueta no captura; "Informativa" (13 y 14) no puede fallar en la matriz. La 01
+  cita la casilla 64. La 10 incumple mientras el ajuste no este confirmado; la 11 revisa la
+  identificacion de cada vinculado; la 12 revisa pais y NIT de los de zona franca.
+- **Chequeo del archivo XML**: 21 chequeos contra la estructura del anexo (X01 a X06, X15,
+  X16 y las reglas R1125 que se ven en el archivo). El XML "de otro sistema" del ejemplo
+  falla por cuatro razones reales: codificacion, un monto en la casilla 66, documento 43 a
+  quien tiene identificacion y CantReg.
+- **Cotejo informe local - declaracion (S3-09)**: compara metodo, indicador, tipo de
+  operacion analizado, monto, vinculacion, deducibilidad y rango contra lo que quedo
+  escrito en el 3.2 del informe. Un cambio de monto en la matriz ya se detecta (caso G13).
+- **Ajuste a la mediana (S3-06, S4-10)**: formula por indicador (sobre ventas, sobre costos
+  y gastos, sobre activos), con el calculo a la vista. Solo se ajusta el registro del tipo
+  analizado; el tope de RN-PT-69 se calcula y limita la cifra. El ajuste va a la casilla 86
+  cuando una persona lo confirma; cambiar la cifra exige soporte; si cambia el rango, el
+  indicador o una cifra, la confirmacion cae y hay que darla de nuevo.
+- **Indicador de la parte analizada (S3-14)**: se calcula con las cifras de la hoja 10. Si
+  alguien escribe otro numero, el sistema pide el origen o deja usar el calculado; sin eso
+  el chequeo del analisis queda incompleto.
+- **Catalogos (S3-12)**: los 63 tipos de operacion con su texto oficial; seis indicadores
+  (se agregan MB2 y Otros); el ejemplo de costo adicionado usa MB2.
+- **Cuartiles (S3-11)**: el manual ya no dice que el calculo "no es el CUARTIL de Excel":
+  dice que da lo mismo que CUARTIL.INC y que no se use CUARTIL.EXC.
+- **Un solo analisis por encargo (S3-07)**: no se construyo el analisis por tipo, pero la
+  pantalla lo dice, deja elegir la parte analizada y la tabla 1125 avisa que registros
+  salen sin rango.
+
+Decisiones propias de este bloque (interpretacion mia, no de la firma; revisables):
+
+- El vinculado sin identificacion fiscal se admite solo con una declaracion del gerente o
+  la socia, con motivo. El requerimiento dice cuando usar el 43, no quien lo decide.
+- La casilla 88 la responde la firma en la matriz y en blanco bloquea el paquete. El
+  sistema no pone "NO" por defecto en deducibilidad, naturaleza, saldo ni tasa de las filas
+  que digita la firma; las filas del archivo del cliente los traen.
+- Si el resultado queda por encima del rango no hay propuesta de ajuste: se exige una
+  decision escrita [Verificar con asesor].
+- Las formulas del ajuste por indicador son una propuesta [Verificar con asesor].
+- Las reglas 08 y 09 quedan "No evaluada" y las casillas 75 y 77 salen vacias: la maqueta
+  no captura el valor del comparable ni el tipo de ajuste de comparabilidad.
+- Los codigos de pais del XML son ilustrativos.
+
+Casos: 206 (antes 198). Nuevos: D05 (vinculado sin identificacion, documento 43), D06
+(egreso sin casilla 66), D07 (prestamo sin saldo), D08 (casilla 88 sin responder), E07
+(cambiar la cifra exige soporte), E08 (cambia el rango y la confirmacion cae), E09
+(indicador escrito frente al calculado) y G13 (el cotejo detecta un cambio de monto).
+Reescritos o ajustados: D02, D04, E01, E05, S14, OP01, OP02, OP03 y NV-B05. 206 de 206
+cumplen y el auditor de pasos y roles da 0 fallas.
+
+Manual regenerado: recaptura completa (temporada 143 de 143, antes 136; historias 230 de
+230; 206 de 206 casos; 2.245 pantallas, antes 2.160). La temporada gana siete pasos:
+casillas 87 y 88, tabla del formato, confirmacion del ajuste y su segunda confirmacion
+cuando cambia el rango. Las historias H7 y H8 muestran la confirmacion del ajuste y la H16
+el chequeo nuevo. "Por que" reescrito en la temporada, tres historias y trece casos; ocho
+casos nuevos con el suyo. CU-26, CU-27, CU-30, CU-31 y CU-69 reescritos. 0 desajustes
+entre leyendas y marcas. De paso se corrigio un desborde de la ficha: la tabla de la
+matriz y la de vinculados cabian mal con las columnas nuevas.
+
+Lo que NO cubre este bloque (sigue abierto):
+
+- **S3-07**: el analisis sigue siendo uno por encargo. Los demas tipos que superan el tope
+  salen en el 1125 con metodo e indicador y sin rango.
+- **S3-08**: "Importar de la base" sigue aparentando una conexion a bases de comparables y
+  cada comparable sigue siendo un numero sin estados financieros.
+- **S3-13**: la cita de RN-PT-60 sobre la sugerencia de metodo de la IA.
+- **S3-15**: moneda por operacion y tasa de conversion (decision 9).
+- **Tabla de paises de la DIAN** y **prevalidador**: no estan en la maqueta.
+- **Etiquetas del tipo de vinculacion**: no usan todavia el texto de la nota 02.
+- **Tema 3.11** (calidad, estados y roles recortados), **3.14** (temporada) y los menores
+  S5-09, S5-10, S5-19, S5-20 y S5-21: sin tocar.
+- **Vault**: sin tocar. La nota 05 y el anexo T6.3 fueron la referencia.
 - La maqueta publicada en la empresa de pruebas sigue en la v5: no tiene nada de esto.

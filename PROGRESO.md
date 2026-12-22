@@ -2,6 +2,38 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-22 (37) - Precios de Transferencia: declaracion y analisis corregidos en la maqueta y manual regenerado
+
+- **Pedido:** el usuario eligio "Declaracion y analisis" (paso 5 de la auditoria, tema 3.9) y respondio las dos
+  decisiones de la firma: el XML 1125 "entra, alineado al anexo" y el ajuste a la mediana es una "propuesta por
+  indicador" que el documentador confirma.
+- **Agentes:** Claude Fable 5.2 (sesion precios-transferencias-docs), sin subagentes.
+- **Hecho (commit c53fcad4 maqueta + el de manual y docs, solo `docs/precios-transferencias/`):**
+  - Modulo nuevo `maqueta/js/decl.js`: tipo de documento 42, 43 o 31 segun corresponde (el 43 solo con
+    declaracion del gerente o la socia), tabla del formato 1125 casilla por casilla, XML con la estructura del
+    Anexo T6.3 y 21 chequeos del archivo contra esa estructura.
+  - La matriz captura lo que el formato pide y antes no tenia: saldo del prestamo, deducibilidad del egreso,
+    naturaleza de los tipos 61 a 63 y las casillas 87 y 88. Sin eso el paquete no se genera.
+  - Reglas R1125 con estado honesto: Cumple, Incumple, No aplica (con su razon), No evaluada o Informativa.
+  - Ajuste a la mediana: formula por indicador a la vista, solo en el tipo analizado, con el tope calculado;
+    va a la casilla 86 cuando una persona lo confirma y la confirmacion cae si cambia el rango o una cifra.
+  - Indicador de la parte analizada calculado con las cifras; cotejo informe local - declaracion ampliado a
+    monto, vinculacion, deducibilidad y rango; 63 tipos de operacion y 6 indicadores.
+  - Manual regenerado: recaptura completa, **206 de 206 casos cumplen** (8 nuevos), 2.245 capturas (antes
+    2.160); temporada de 136 a 143 pasos; historias H7, H8 y H16; CU-26, 27, 30, 31 y 69 reescritos.
+- **Comprobado:** auditor de pasos y roles en 0; 0 desajustes entre leyendas y marcas; ninguna pestana de la
+  ficha desborda con las columnas nuevas; archivos en ASCII y sin datos sensibles.
+- **No hecho:** el analisis sigue siendo uno por encargo (la pantalla lo dice); no hay tabla de paises de la DIAN
+  ni prevalidador; moneda por operacion; "Importar de la base" de comparables. Siguen abiertos los temas 3.11 y
+  3.14 y los menores (ver seccion 10 de la auditoria). PROYECTOS sigue en v5 (no se subio nada). El vault no se
+  toco.
+- **Decisiones propias (revisables):** quien declara que un vinculado no tiene identificacion (gerente o socia,
+  con motivo); la casilla 88 la responde la firma y en blanco bloquea; sin valores por defecto en deducibilidad,
+  naturaleza, saldo y tasa; resultado por encima del rango sin propuesta. Las formulas del ajuste llevan
+  [Verificar con asesor].
+- **Siguiente:** temporada y menores (3.14), calidad, estados y roles (3.11), o subir la v6 a PROYECTOS solo con
+  OK expreso.
+
 ## 2026-12-22 (36) - Precios de Transferencia: novedades corregidas en la maqueta y manual regenerado
 
 - **Pedido:** tras regenerar el manual, el usuario eligio "Novedades" (paso 6 de la auditoria, tema 3.12): que

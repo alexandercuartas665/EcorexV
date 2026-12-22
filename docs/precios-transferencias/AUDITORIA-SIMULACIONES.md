@@ -439,3 +439,27 @@ Cruce contra las notas de la Capa 12 del vault:
   caso (S17) se repitio por un corte del servidor local.
 - "Por que": 215 entradas; 14 reescritas paso a paso y 10 ajustadas.
 - Cruce leyendas contra marcas: 0 desajustes en los 72 casos de uso.
+
+## (19) 2026-12-22 - Bloque de declaracion y analisis
+
+- Motivo: el usuario eligio "Declaracion y analisis" (paso 5 de `AUDITORIA-CABO-A-RABO.md`,
+  tema 3.9), con dos decisiones: el XML 1125 entra al sistema alineado al anexo tecnico, y
+  el ajuste a la mediana es una propuesta por indicador que una persona confirma.
+- Casos nuevos (8): D05, D06, D07, D08, E07, E08, E09 y G13. Reescritos: D02, D04, E01,
+  E05 y OP03. Ajustados: S14, OP01, OP02 y NV-B05 (un paso mas: la casilla 66 del egreso o
+  el NIT del vinculado de zona franca).
+- Pasos nuevos que antes no existian: responder la casilla 88, abrir la tabla del formato
+  casilla por casilla, confirmar el ajuste (y volver a confirmarlo cuando cambia el rango),
+  declarar con motivo que un vinculado no tiene identificacion fiscal.
+- Lo que dejo de ser cierto y se quito: "15 de 15 chequeos sin errores" sobre una
+  estructura propia; el ID tributario real mostrado como error; el ajuste con una sola
+  formula; "no es el CUARTIL de Excel".
+- Temporada: de 136 a 143 pasos. Historias: H7 de 11 a 15 pasos, H8 de 8 a 10, H16 con los
+  textos y marcas del chequeo nuevo (230 pasos en las 16).
+- Resultado: 206 de 206 cumplen; auditor de pasos y roles, 0 fallas (a 1440x900).
+- Recaptura completa: temporada 143, historias 230, casos 3.226 pasos; 2.245 capturas.
+- "Por que": 223 entradas; reescritas la temporada (pasos 78 a 91 y 119 a 126), H7, H8 y
+  H16, y 13 casos; 8 entradas nuevas.
+- Cruce leyendas contra marcas: 0 desajustes en los 72 casos de uso.
+- De paso: la tabla de la matriz y la de vinculados desbordaban la ficha con las columnas
+  nuevas; se ajustaron los anchos y se comprobo pestana por pestana en los 13 encargos.

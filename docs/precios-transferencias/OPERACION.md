@@ -6,14 +6,18 @@
 > biometria reales.
 
 Lo que ya existia y no se repite aqui: marca de agua BORRADOR y version publicada
-inmutable (ola B, caso S23; caso G09), la lista R1125-01 a 15 sobre la matriz
+inmutable (ola B, caso S23; caso G09), la lista de reglas R1125 sobre la matriz
 (ola B, RN-PT-50) y la edicion simultanea de una seccion con conflicto visible
 (novedad NV-D02, regla 8 de ECOREX: concurrencia optimista).
 
 ## 1. Chequeo del XML 1125 (RN-PT-50 sobre el archivo)
 
-La lista R1125 de la ola B revisa la **matriz**. Este chequeo revisa el **archivo**,
-que es lo que se presenta: el que descargo la firma o uno armado en otro sistema.
+> Reescrito el 2026-12-22 (paso 5 de `AUDITORIA-CABO-A-RABO.md`): el XML se arma con la
+> estructura del Anexo T6.3 y el chequeo revisa contra esa estructura. Codigo:
+> `maqueta/js/decl.js`.
+
+La lista R1125 revisa la **matriz**. Este chequeo revisa el **archivo**, que es lo que
+presenta el cliente: el que descargo la firma o uno armado en otro sistema.
 
 | Chequeo | Que revisa |
 |---|---|
@@ -21,35 +25,40 @@ que es lo que se presenta: el que descargo la firma o uno armado en otro sistema
 | X02 | Codificacion ISO-8859-1 declarada |
 | X03 | Nombre `Dmuisca_` con formato 01125 version 13 |
 | X04 | Encabezado: formato 1125, version 13, ano y periodo |
-| R1125-01 / 02 | Naturaleza de la operacion solo en los tipos 61 a 63 |
-| R1125-03 | Tipos 30 a 58 con costo o deduccion |
-| R1125-05 | Prestamos (13 y 42) con principal y saldo |
+| X05 | Registros en el elemento `item`, maximo 5.000 |
+| X06 | Tipo y numero de documento, vinculacion y tipo de operacion en cada registro |
+| R1125-01 / 02 | Naturaleza (1 o 2) solo en los tipos 61 a 63, y esos tipos sin casillas 66 a 86 |
+| R1125-03 / 04 | Egresos (30 a 58) con costo o deduccion SI o NO; el no deducible sin casillas 67 a 86 |
+| R1125-05 | Prestamos (13 y 42) con principal, saldo y tasa |
 | R1125-06 / 07 | Indicador vacio con PC; obligatorio con PR, CA y TU |
-| R1125-10 | Resultado fuera del rango con ajuste |
-| R1125-11 | Extranjeros (documento 43) con NIT de la serie 444444001 |
+| R1125-08 / 09 | Margen ajustado y valor del comparable (solo si el archivo los trae) |
+| R1125-10 | Resultado por debajo del rango con ajuste |
+| R1125-11 | Documento 43 solo con la serie 444444001; documento 42 con el ID real |
 | R1125-12 | Zona franca (vinculacion 6) con NIT colombiano (31) y pais 170 |
 | R1125-14 | CantReg y ValorTotal del encabezado = registros y suma |
-| X15 | Coincide con la matriz vigente (numero de operaciones, suma y ano) |
+| X16 | Porcentajes sin signo y con 3 decimales; enumeraciones del anexo |
+| X15 | Coincide con la matriz vigente (numero de registros, suma y ano) |
 
-Un chequeo sin registros a los que aplicar dice "No aplica" y por que. El resumen es
-"15 de 15 sin errores" o "n de 15 incumplen".
+Son 21 chequeos. Uno sin registros a los que aplicar dice "No aplica" y por que. El resumen
+es "N chequeos sin errores" o "n de N chequeos incumplen".
 
-- **Archivo descargado** (OP01): Matriz > Ver XML > Descargar > "Chequear este XML".
+- **Archivo descargado** (OP01): Matriz > XML 1125 > Descargar > "Chequear este XML".
   Tambien en la seccion "Chequeo del XML 1125" de la pestana Matriz.
 - **Desactualizado** (OP02): si la matriz cambia despues de descargar, X15 incumple y
   aparece "Regenerar y descargar desde la matriz".
 - **Traido de otro sistema** (OP03): "Cargar un XML para chequear" (selector simulado).
-  El ejemplo trae tres errores tipicos: UTF-8, un extranjero con su ID tributario en vez
-  de la serie 444444001 y CantReg que no cuadra.
+  El ejemplo trae cuatro errores: declara UTF-8, pone un monto en la casilla 66 (solo
+  admite SI o NO), pone documento 43 a un vinculado que si tiene identificacion fiscal y
+  CantReg no cuadra.
 
-Hallazgo de la ola: el XML de ejemplo de la maqueta ponia documento 43 y el ID
-tributario a todos los vinculados, incluida la zona franca colombiana. Se corrigio el
-generador (`doc.js`): documento 31 con el NIT para la vinculacion 6, serie 444444001+
-para los extranjeros (un numero por vinculado, estable en el encargo) y el atributo de
-naturaleza de la operacion para los tipos 61 a 63.
+Tipo de documento: 42 para el vinculado del exterior con identificacion fiscal, 31 para el
+NIT colombiano (zona franca o nacional) y 43 con la serie 444444001+ solo para quien no
+tiene identificacion. Ese ultimo caso lo declara el gerente o la socia, con motivo (caso
+D05). La version anterior de esta nota lo decia al reves.
 
-[Verificar] La serie 444444001 y los atributos exactos contra el Anexo T6.3 de la
-Res. DIAN 227 de 2025; el XML sigue marcado "no se presenta".
+[Verificar] Para un archivo real faltan la tabla de paises de la DIAN (los codigos de la
+maqueta son ilustrativos) y pasar el archivo por el prevalidador. La firma no presenta: el
+XML lo presenta el cliente.
 
 ## 2. Hora Colombia y UTC (regla 9 de ECOREX; nota 12 del requerimiento)
 
@@ -92,5 +101,5 @@ gerente y documentador de cada encargo, y las suplencias.
 
 ## Lo que sigue simulado
 
-Envio del enlace (push o correo), biometria, presentacion ante la DIAN y estructura
-exacta del XML. Los numeros de reglas nuevas no se asignan: los decide el requerimiento.
+Envio del enlace (push o correo), biometria, presentacion ante la DIAN, tabla de paises
+de la DIAN y prevalidador del XML. Los numeros de reglas nuevas no se asignan: los decide el requerimiento.

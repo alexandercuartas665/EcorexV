@@ -4,7 +4,7 @@
 
 Maqueta: `maqueta/index.html` (abrir en el navegador; pestana **Simulador de casos**). Cada caso restaura el estado base, mueve la interfaz real con un cursor simulado y verifica el resultado esperado. Enlace directo a un caso: `index.html#caso=A01`.
 
-Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **181 de 181 cumplen**.
+Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **191 de 191 cumplen**.
 
 ## Indice
 
@@ -154,7 +154,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 | S13 | Reglas de la nota 13 | OCR con confianza baja: bandeja de validacion humana y una sola fuente de cifras (RN-PT-45 y 80) | T-DOC | - | CUMPLE |
 | S14 | Reglas de la nota 13 | Lista de chequeo R1125: una regla que incumple bloquea el paquete DI (RN-PT-50) | T-DOC | - | CUMPLE |
 | S15 | Reglas de la nota 13 | La conducta efectiva prevalece sobre el contrato: divergencia como [[validacion]] (RN-PT-52) | T-DOC | - | CUMPLE |
-| S16 | Reglas de la nota 13 | La IA sugiere el metodo; la persona decide en el F-C3 (RN-PT-60) | T-DOC | - | CUMPLE |
+| S16 | Reglas de la nota 13 | La IA no decide el metodo: lo decide la persona en el F-C3 (RN-PT-60) | T-DOC | - | CUMPLE |
 | S17 | Reglas de la nota 13 | Commodity: PC con politica, formula, fecha y fuente; alerta si solo hay avaluo (RN-PT-62, 63 y 64) | T-DOC | - | CUMPLE |
 | S18 | Reglas de la nota 13 | Comparables plurianuales solo con justificacion (RN-PT-66) | T-DOC | - | CUMPLE |
 | S19 | Reglas de la nota 13 | El ajuste no excede los egresos del tipo; tabla de rango de 5 filas (RN-PT-69 y 70) | T-DOC | - | CUMPLE |
@@ -191,6 +191,16 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 | CE05 | Controles de la emision | Un cambio despues de la aprobacion devuelve C-EMI a Pendiente y la version no se publica | T-SOC | Diego (T-DOC), Andres (T-GER) | CUMPLE |
 | CE06 | Controles de la emision | El sistema bloquea en pantalla lo que no es del rol y lo deja en la bitacora | T-QA | Diego (T-DOC) | CUMPLE |
 | CE07 | Controles de la emision | El enlace de aprobacion al celular vence a las 24 horas | T-GER | Sofia (T-SOC) | CUMPLE |
+| NR01 | Norma: plazos, sanciones y sujecion | La notificacion del pais por pais vence con la declaracion, no en diciembre | T-GER | - | CUMPLE |
+| NR02 | Norma: plazos, sanciones y sujecion | Si la entidad pasa a presentar el informe, el vencimiento se va a diciembre | T-GER | - | CUMPLE |
+| NR03 | Norma: plazos, sanciones y sujecion | Quien no declara notifica por correo, en la misma fecha de septiembre | T-DOC | - | CUMPLE |
+| NR04 | Norma: plazos, sanciones y sujecion | Sancion: en un prestamo la base es el principal, no los intereses | T-SOC | - | CUMPLE |
+| NR05 | Norma: plazos, sanciones y sujecion | La sancion reducida no baja del minimo de 10 UVT | T-SOC | - | CUMPLE |
+| NR06 | Norma: plazos, sanciones y sujecion | Cada reduccion solo en la conducta que la norma cubre | T-SOC | - | CUMPLE |
+| NR07 | Norma: plazos, sanciones y sujecion | Prestamo sin principal: la sujecion queda incompleta, no "solo se declara" | T-DOC | - | CUMPLE |
+| NR08 | Norma: plazos, sanciones y sujecion | La sujecion es preliminar hasta que el cliente entrega sus cifras | T-GER | - | CUMPLE |
+| NR09 | Norma: plazos, sanciones y sujecion | La plantilla del cliente trae un dato distinto: manda el archivo y cambia el alcance | C-ADM | - | CUMPLE |
+| NR10 | Norma: plazos, sanciones y sujecion | Ano gravable 2024: la lista de jurisdicciones no cooperantes es la de ese ano | T-DOC | - | CUMPLE |
 
 ## Alta y configuracion
 
@@ -338,7 +348,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 - **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** El calendario calcula el dia habil de septiembre de 2026 segun el ultimo digito (1 = 7. habil ... 0 = 16.).
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** NIT terminado en 4 vence el 14/09/2026; en 1 el 09/09/2026; en 0 el 22/09/2026; CbC el 15/12/2026.
+- **Esperado:** NIT terminado en 4 vence el 14/09/2026; en 1 el 09/09/2026; en 0 el 22/09/2026; el informe pais por pais de quien lo presenta, el 15/12/2026 (quien solo notifica lo hace con su declaracion).
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
@@ -346,7 +356,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 2. Ver la tabla de plazos por digito (mirar)
 3. Pasar a octubre
 4. Pasar a noviembre
-5. Pasar a diciembre: informe pais por pais
+5. Pasar a diciembre: informe pais por pais de quien lo presenta
 
 **Resultado obtenido:** CUMPLE - digito 4: 14/09/2026 - 1: 09/09/2026 - 0: 22/09/2026 - CbC: 15/12/2026
 
@@ -563,7 +573,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 ### F02 - Cambiar los dias antes, pausar y disparar ahora
 
 - **Lo hace:** Andres Gerente (T-GER)
-- **Contexto:** La programacion CbC de EMPRESA DEMO dispara 30 dias antes; se cambia a 150 y se dispara manualmente.
+- **Contexto:** La programacion de la notificacion del pais por pais de EMPRESA DEMO dispara 45 dias antes de la declaracion, con la que viaja; se cambia a 50 y se dispara manualmente.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Nueva fecha de disparo; al disparar se crea la tarea CbC.
 
@@ -571,11 +581,11 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 1. Ir al programador
 2. Abrir la programacion CbC de EMPRESA DEMO
-3. Cambiar a 150 dias antes y guardar
+3. Cambiar a 50 dias antes y guardar
 4. Abrir de nuevo la programacion
 5. Pulsar Disparar ahora
 
-**Resultado obtenido:** CUMPLE - Dias antes 150 - Disparada - tarea T-PT-0028
+**Resultado obtenido:** CUMPLE - Dias antes 50 - Disparada - tarea T-PT-0028
 
 ### F03 - El tablero bloquea avanzar sin compuerta
 
@@ -758,7 +768,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 13. Ahora entra Andres (gerente del encargo)
 14. Abrir COMERCIAL EJEMPLO - Sanciones
 15. Escribir 15 dias de retraso: B1 calcula la exposicion
-16. Activar la reduccion del 50 %
+16. Elegir la reduccion del art. 640 (se paga el 50 %): la unica que cabe en la extemporaneidad
 
 **Resultado obtenido:** CUMPLE - Exposicion $ 1.505.000 (sin tope) - DI Presentada extemporanea
 
@@ -814,7 +824,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 3. Cerrar el encargo y volver al inicio
 4. Clic en Ver entregables del ano 2024 presentado
 
-**Resultado obtenido:** CUMPLE - Fechas en la franja: 4 - en curso: 3 - anos anteriores: 1 - abierto: enc-11 en entregables
+**Resultado obtenido:** CUMPLE - Fechas en la franja: 3 - en curso: 3 - anos anteriores: 1 - abierto: enc-11 en entregables
 
 ### H02 - KPIs y semaforo de la cartera
 
@@ -1126,7 +1136,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
 1. Abrir el F4: el bloque 7 calcula 2,5 a 1 y alerta (RN-PT-73)
-2. Intentar enviar: falta la certificacion del revisor fiscal (bloque 10)
+2. Intentar enviar: falta la certificacion de la entidad acreedora (bloque 10)
 3. Adjuntar la certificacion (simulado)
 4. Enviar a la firma
 5. Marcar la declaracion de veracidad y confirmar
@@ -1664,9 +1674,9 @@ Casilla 86
 ### H08 - El cliente ve el estado por obligacion y carga los acuses
 
 - **Lo hace:** Tatiana Cliente (C-ADM)
-- **Contexto:** Con la version publicada, Tatiana presenta ante la DIAN y carga cada acuse con su archivo, numero y fecha.
+- **Contexto:** Con la version publicada, Tatiana presenta ante la DIAN y carga cada acuse con su archivo, numero y fecha. La notificacion del pais por pais va dentro del Formulario 120 y no tiene acuse aparte.
 - **Asi arranca:** La socia aprobo la emision de TECNOLOGIA SIMULADA y el gerente publico la version 1; Tatiana (cliente) ya presento ante la DIAN y entra con los acuses.
-- **Esperado:** Sin el archivo el acuse no se registra; con todos los acuses el encargo pasa a Presentado.
+- **Esperado:** Sin el archivo el acuse no se registra; el pais por pais queda notificado con el acuse de la DI; con los acuses de DI, IL e IM el encargo pasa a Presentado.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
@@ -1677,23 +1687,19 @@ Casilla 86
 5. Elegir el archivo del acuse que entrego la DIAN
 6. Escribir la fecha de presentacion
 7. Cargar: la DI queda Presentada
-8. Pulsar Cargar acuse en IL
-9. Elegir el archivo del acuse que entrego la DIAN
-10. Escribir el numero del formulario
-11. Escribir la fecha de presentacion
-12. Cargar: el acuse de IL queda ligado a la version publicada
-13. Pulsar Cargar acuse en IM
-14. Elegir el archivo del acuse que entrego la DIAN
-15. Escribir el numero del formulario
-16. Escribir la fecha de presentacion
-17. Cargar: el acuse de IM queda ligado a la version publicada
-18. Pulsar Cargar acuse en CbC
-19. Elegir el archivo del acuse que entrego la DIAN
-20. Escribir el numero del formulario
-21. Escribir la fecha de presentacion
-22. Cargar el ultimo acuse: el encargo pasa a Presentado
+8. El pais por pais quedo notificado con ese mismo acuse: va dentro del Formulario 120 (mirar)
+9. Pulsar Cargar acuse en IL
+10. Elegir el archivo del acuse que entrego la DIAN
+11. Escribir el numero del formulario
+12. Escribir la fecha de presentacion
+13. Cargar: el acuse de IL queda ligado a la version publicada
+14. Pulsar Cargar acuse en IM
+15. Elegir el archivo del acuse que entrego la DIAN
+16. Escribir el numero del formulario
+17. Escribir la fecha de presentacion
+18. Cargar el ultimo acuse: el encargo pasa a Presentado
 
-**Resultado obtenido:** CUMPLE - Primer intento: Pendiente - etapa Presentado - DI Formulario 120 n. 1200000012345
+**Resultado obtenido:** CUMPLE - Primer intento: Pendiente - etapa Presentado - DI Formulario 120 n. 1200000012345 - CbC Notificada con el acuse de la DI
 
 ### H09 - Cartera de la socia: etapas, vencimientos y rojo por holgura negativa
 
@@ -1990,7 +1996,7 @@ Casilla 86
 3. Cambiar a "despues de requerimiento"
 4. Cambiar a "despues de liquidacion oficial" e intentar: bloqueado
 
-**Resultado obtenido:** CUMPLE - Voluntaria: = $ 88.000.000  - tras requerimiento: = $ 352.000.000  - tras liquidacion oficial: bloqueado (1) - correcciones creadas: 0
+**Resultado obtenido:** CUMPLE - Voluntaria: - - tras requerimiento: - - tras liquidacion oficial: bloqueado (1) - correcciones creadas: 0
 
 ### NV-C01 - Matriz con las columnas en otro orden y sin Tax ID
 
@@ -2580,15 +2586,15 @@ Casilla 86
 ### NV-G02 - Un flujo se dispara dos veces
 
 - **Lo hace:** Andres Gerente (T-GER)
-- **Contexto:** Tras un error de red, el disparo del flujo de DEMO ZONA FRANCA se reintenta sin saber que el primero si llego.
+- **Contexto:** Tras un error de red, el disparo del flujo de DEMO ENSAMBLES se reintenta sin saber que el primero si llego.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Sale una sola tarea; la llave es encargo + obligacion + programacion.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Inicio de la simulacion: tipo de empresa Mi empresa (DEMO ZONA FRANCA lleva su propio estudio)
+1. Inicio de la simulacion: tipo de empresa Mi empresa (DEMO ENSAMBLES lleva su propio estudio)
 2. Ir al Programador
-3. Abrir la programacion DI de DEMO ZONA FRANCA
+3. Abrir la programacion DI de DEMO ENSAMBLES
 4. Pulsar Disparar ahora: crea la tarea
 5. La respuesta se perdio en la red y el disparo se reintenta
 6. Cerrar la consola tecnica
@@ -2698,7 +2704,7 @@ Casilla 86
 ### S03 - Operacion tipo 61: se declara y no se documenta (RN-PT-13)
 
 - **Lo hace:** Diego Documentador (T-DOC)
-- **Contexto:** Diego agrega a la matriz de EMPRESA DEMO un aporte de capital (tipo 61) por $ 500 millones. La sujecion lo muestra aparte: va a la DI, no cuenta para el tope del informe local.
+- **Contexto:** Diego agrega a la matriz de EMPRESA DEMO un prestamo no reflejado en resultados (tipo 61) por $ 500 millones. La sujecion lo muestra aparte: va a la DI, no cuenta para el tope del informe local.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Fila del tipo 61 como "Se declara, no se documenta"; las obligaciones no cambian.
 
@@ -2706,7 +2712,7 @@ Casilla 86
 
 1. Abrir la matriz de EMPRESA DEMO
 2. Pulsar Operacion: fila nueva
-3. Cambiar el tipo de la fila nueva a 61 (aporte de capital)
+3. Cambiar el tipo de la fila nueva a 61 (prestamo no reflejado en resultados)
 4. Escribir el monto: $ 500 millones
 5. Ir al Resumen: el tipo 61 aparece aparte, sin contar para el IL
 
@@ -2925,7 +2931,7 @@ Casilla 86
 
 **Resultado obtenido:** CUMPLE - 3.1 Borrador IA con marca de conducta frente a contrato
 
-### S16 - La IA sugiere el metodo; la persona decide en el F-C3 (RN-PT-60)
+### S16 - La IA no decide el metodo: lo decide la persona en el F-C3 (RN-PT-60)
 
 - **Lo hace:** Diego Documentador (T-DOC)
 - **Contexto:** Diego pide una sugerencia a la IA: aparece en un panel aparte y los selectores no cambian. Luego justifica y guarda el F-C3: la bitacora dice que lo decidio una persona.
@@ -3218,7 +3224,7 @@ Casilla 86
 3. Corregir los ingresos consolidados del grupo: $ 5 billones
 4. Presenta: vence el 10. dia habil de diciembre y la sancion es la del art. 651 (mirar)
 
-**Resultado obtenido:** CUMPLE - CbC Presenta: Entidad designada como sustituta por la matriz extranjera (num. 2) con ingresos consolidados de 100.403.623 UVT (umbral 81.000.000): presenta el informe
+**Resultado obtenido:** CUMPLE - CbC Presenta: Entidad designada como sustituta por la matriz extranjera (num. 2) con ingresos consolidados del ano anterior de 100.403.623 UVT (umbral 81.000.000): presenta el informe
 
 ### CB02 - Tabla por jurisdiccion: sin entidades ni Colombia no hay XML
 
@@ -3633,6 +3639,162 @@ Casilla 86
 11. Cerrar la pagina del celular
 
 **Resultado obtenido:** CUMPLE - Pagina de enlace vencido: si - emision sin aprobar
+
+## Norma: plazos, sanciones y sujecion
+
+### NR01 - La notificacion del pais por pais vence con la declaracion, no en diciembre
+
+- **Lo hace:** Andres Gerente (T-GER)
+- **Contexto:** EMPRESA DEMO es integrante de un grupo: no presenta el informe, solo notifica quien lo presenta. Andres revisa cuando vence esa notificacion.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Vence el 09/09/2026, la misma fecha de la declaracion informativa, porque viaja en sus casillas 37 a 44; diciembre es solo para quien presenta el informe.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir EMPRESA DEMO - Resumen: el pais por pais va en el F120
+2. Ir a Maestro y CbC: como y cuando se notifica
+
+**Resultado obtenido:** CUMPLE - Notifica - vence 09/09/2026 (DI 09/09/2026) - programacion 2026-09-09
+
+### NR02 - Si la entidad pasa a presentar el informe, el vencimiento se va a diciembre
+
+- **Lo hace:** Andres Gerente (T-GER)
+- **Contexto:** La matriz extranjera designa a EMPRESA DEMO como sustituta y el grupo supera el umbral: ya no notifica, presenta el informe.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** El vencimiento del pais por pais pasa del 09/09/2026 al 15/12/2026, la programacion lo sigue y queda en la bitacora.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir EMPRESA DEMO - Maestro y CbC: hoy solo notifica
+2. Elegir el rol: designada como sustituta por la matriz extranjera
+3. Corregir los ingresos consolidados del grupo: $ 5 billones
+4. Ver en el resumen la fecha nueva del pais por pais
+
+**Resultado obtenido:** CUMPLE - Presenta - vence 15/12/2026 - programacion 2026-12-15 (30 dias antes)
+
+### NR03 - Quien no declara notifica por correo, en la misma fecha de septiembre
+
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** AGRO pertenece a un grupo pero no esta obligada a la declaracion informativa. Diego revisa como y cuando notifica.
+- **Asi arranca:** AGRO informa que pertenece a un grupo con matriz en Brasil; no esta obligada a la declaracion informativa.
+- **Esperado:** Notifica por correo a la DIAN el 15/09/2026 (su fecha por digito del NIT); el soporte que carga el cliente es la constancia del correo, no un acuse con numero de formulario.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir AGRO - Maestro y CbC: notifica por correo
+2. Ver en el resumen la fecha de la notificacion
+
+**Resultado obtenido:** CUMPLE - Sin DI - soporte: Correo de notificacion del pais por pais (constancia de envio) - vence 15/09/2026
+
+### NR04 - Sancion: en un prestamo la base es el principal, no los intereses
+
+- **Lo hace:** Sofia Socia (T-SOC)
+- **Contexto:** EMPRESA DEMO tiene un prestamo de $ 1.800 millones que causo $ 95 millones de intereses. Sofia calcula la exposicion por presentar la declaracion 12 dias tarde.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** La base es $ 7.350 millones: las operaciones, con el prestamo por su principal. Con los intereses habria sido $ 5.645 millones y la exposicion quedaria subestimada.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir EMPRESA DEMO - Sanciones
+2. Escribir 12 dias de retraso: la base usa el principal del prestamo
+
+**Resultado obtenido:** CUMPLE - Base $ 7.350.000.000 (con intereses habria sido $ 5.645.000.000) - exposicion $ 7.350.000
+
+### NR05 - La sancion reducida no baja del minimo de 10 UVT
+
+- **Lo hace:** Sofia Socia (T-SOC)
+- **Contexto:** DEMO LOGISTICA tiene operaciones por $ 210 millones y presentaria 3 dias tarde. Sofia aplica la reduccion del art. 640.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** La tarifa da $ 42.000; reducida seria $ 21.000, pero el art. 639 fija el minimo tambien para las sanciones reducidas: queda en 10 UVT.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir DEMO LOGISTICA - Sanciones
+2. Escribir 3 dias de retraso
+3. Elegir la reduccion del art. 640 (se paga el 50 %)
+
+**Resultado obtenido:** CUMPLE - Tarifa $ 42.000 - reducida $ 21.000 - queda en el minimo $ 524.000
+
+### NR06 - Cada reduccion solo en la conducta que la norma cubre
+
+- **Lo hace:** Sofia Socia (T-SOC)
+- **Contexto:** Sofia revisa que reduccion cabe en cada conducta de COMERCIAL EJEMPLO: la extemporaneidad y la omision de operaciones en la declaracion.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** En la extemporaneidad solo aparece la del art. 640; la del 260-11 (corregir antes del pliego) solo aparece en la omision. La omision se calcula sobre lo que se escribe como omitido, con la parte de jurisdiccion no cooperante a su propia tarifa.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir COMERCIAL EJEMPLO - Sanciones: extemporaneidad
+2. Cambiar la conducta a omision de operaciones en la DI
+3. Escribir lo omitido sin jurisdiccion no cooperante: $ 500 millones
+4. Escribir lo omitido con jurisdiccion no cooperante: $ 200 millones
+5. Elegir la reduccion del 260-11 por corregir antes del pliego
+
+**Resultado obtenido:** CUMPLE - Reducciones en extemporaneidad: 640-50,640-75 - omision: $ 11.700.000 (1,3 % y 2,6 %), reducida $ 5.850.000
+
+### NR07 - Prestamo sin principal: la sujecion queda incompleta, no "solo se declara"
+
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** En la matriz de EMPRESA DEMO el prestamo con Panama quedo sin principal. Diego lo ve, y luego escribe el principal correcto: $ 4.400 millones.
+- **Asi arranca:** El prestamo de EMPRESA DEMO con su vinculada de Panama llego a la matriz sin el principal.
+- **Esperado:** Sin principal el tipo 42 sale Incompleta (no se puede concluir). Con $ 4.400 millones (88.355 UVT) pasa a documentarse, y el cambio de alcance queda en la bitacora con aviso al gerente.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir EMPRESA DEMO - Resumen: la sujecion esta incompleta
+2. Ir a la matriz de operaciones
+3. Escribir el principal del prestamo: $ 4.400 millones
+4. Volver al resumen: el tipo 42 ahora se documenta
+
+**Resultado obtenido:** CUMPLE - Antes: incompleta - ahora: 88.355 UVT, documenta - cambio de alcance en la bitacora
+
+### NR08 - La sujecion es preliminar hasta que el cliente entrega sus cifras
+
+- **Lo hace:** Andres Gerente (T-GER)
+- **Contexto:** La firma estimo el patrimonio de DEMO ENSAMBLES en $ 2.600 millones al crear el encargo. El cliente envio el F1 con sus estados financieros: $ 2.900 millones. Andres lo acepta.
+- **Asi arranca:** El cliente ya envio el F1 de DEMO ENSAMBLES con sus estados financieros: patrimonio bruto de $ 2.900 millones.
+- **Esperado:** Al aceptar el F1 mandan las cifras del cliente y queda el rastro de la diferencia; la sujecion sigue preliminar porque falta la matriz.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir DEMO ENSAMBLES - Resumen: sujecion preliminar
+2. Ir a Formularios
+3. Abrir el F1 que envio el cliente
+4. Aceptar el F1: mandan las cifras del cliente
+5. Volver al resumen: sigue preliminar, falta la matriz
+
+**Resultado obtenido:** CUMPLE - Patrimonio $ 2.600.000.000 (firma) -> $ 2.900.000.000 (cliente) - falta: MAT (matriz de operaciones)
+
+### NR09 - La plantilla del cliente trae un dato distinto: manda el archivo y cambia el alcance
+
+- **Lo hace:** Mario Cliente (C-ADM)
+- **Contexto:** Mario diligencio la plantilla de la matriz en su Excel con el principal real del prestamo, $ 4.400 millones; la firma habia puesto $ 1.800 millones. Mario carga el archivo.
+- **Asi arranca:** La MAT de EMPRESA DEMO fue devuelta con la observacion "Use la plantilla"; Mario la diligencio fuera de linea con el principal real del prestamo ($ 4.400 millones) y entra a cargarla.
+- **Esperado:** El resumen muestra lo que trae el archivo y la diferencia con el encargo; al confirmar, las filas del archivo pasan a ser la matriz, el tipo 42 pasa a documentarse y se avisa al gerente.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir la MAT
+2. Cargar la plantilla diligenciada: el resumen muestra la diferencia
+3. Confirmar la carga: manda el archivo
+
+**Resultado obtenido:** CUMPLE - Principal $ 4.400.000.000 tomado del archivo - tipo 42: 88.355 UVT, documenta
+
+### NR10 - Ano gravable 2024: la lista de jurisdicciones no cooperantes es la de ese ano
+
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** Hong Kong salio de la lista desde 2025 (Decreto 1496 de 2024), pero en 2024 todavia estaba. Diego cambia el pais de un vinculado a Hong Kong en un encargo de 2024 y en uno de 2025.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** En el encargo del ano gravable 2024 el vinculado queda marcado como jurisdiccion no cooperante; en el de 2025, no.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir el encargo 2024 de EMPRESA DEMO - Vinculados
+2. Cambiar el pais a Hong Kong: en 2024 es no cooperante
+3. Abrir el encargo 2025 de EMPRESA DEMO - Vinculados
+4. Cambiar el pais de Demo Servicios Corporativos a Hong Kong: en 2025 ya no lo es
+
+**Resultado obtenido:** CUMPLE - Lista 2024: 37 jurisdicciones (Hong Kong si) - lista 2025: 25 (Hong Kong no)
 
 ## Actores
 

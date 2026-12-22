@@ -21,8 +21,9 @@ incoherencia que confunde; **C** menor.
 **Esta auditoria no corrige nada.** Es el inventario de huecos para decidir que se
 arregla. No se modifico la maqueta, el manual ni el vault.
 
-> Actualizacion 2026-12-22: ya se corrigio en la maqueta el paso 2 del orden sugerido
-> (temas 3.1 a 3.4 y 3.13). El detalle esta en la seccion 10. El resto sigue abierto.
+> Actualizacion 2026-12-22: ya se corrigieron en la maqueta los pasos 2 y 3 del orden
+> sugerido (temas 3.1 a 3.7, 3.10 y 3.13). El detalle esta en la seccion 10. El resto sigue
+> abierto.
 
 ## 1. Veredicto
 
@@ -651,7 +652,7 @@ Lo que se comprobo y esta bien (el detalle, con cifras recalculadas, va en cada 
 
 ## 9. Orden sugerido de correccion
 
-Hecho hasta ahora: el paso 2 (ver seccion 10). Lo demas sigue siendo la propuesta.
+Hecho hasta ahora: los pasos 2 y 3 (ver seccion 10). Lo demas sigue siendo la propuesta.
 
 1. **Decidir** los 12 puntos de la seccion 7 (una conversacion con la firma).
 2. **Controles que protegen la emision** (temas 3.1 a 3.4 y 3.13): compuertas con su
@@ -699,3 +700,41 @@ Lo que NO cubre este bloque (sigue abierto):
   sigue simulada; lo que se corrigio es quien la autoriza y que quede registro.
 - Los 12 puntos de la seccion 7 siguen sin decidir.
 - La maqueta publicada en la empresa de pruebas sigue siendo la v5 (sin estas correcciones).
+
+### 2026-12-22 - Paso 3: norma (commit be588d27)
+
+Solo la maqueta y sus casos; el manual sigue sin regenerar.
+
+| Tema | Que se corrigio en la maqueta | Casos que lo prueban |
+|---|---|---|
+| 3.5 Pais por pais | Quien solo notifica lo hace dentro de la declaracion informativa (casillas 37 a 44 del F120), con su misma fecha de septiembre y sin acuse aparte: queda Notificada con el acuse de la DI. Quien no declara notifica por correo en su fecha de septiembre y carga la constancia del correo. El decimo dia habil de diciembre queda solo para quien presenta el informe; si la entidad cambia de notificar a presentar, la fecha y la programacion cambian y queda en la bitacora. El umbral se rotula "ano anterior". | NR01, NR02, NR03, H08, F02, B03, CB01 |
+| 3.6 Sanciones | Base con el principal de los prestamos (ET 260-11 par. 2). El minimo de 10 UVT se aplica despues de la reduccion (ET 639). La reduccion ya no es un interruptor: en la extemporaneidad y en el no presentar solo cabe la del art. 640 (50 % o 75 %, segun antecedentes); la del 260-11 B6 solo en la omision. A1 sobre las operaciones que documentan. La omision se calcula sobre el valor omitido que se escribe (se quito el "20 % de ejemplo") y la tarifa de jurisdiccion no cooperante solo sobre esa parte. La pantalla dice que conductas no calcula. | NR04, NR05, NR06, G04, H10 |
+| 3.7 Sujecion | Un prestamo sin principal deja la sujecion "Incompleta" en vez de "Solo se declara", y el asistente no deja crear el encargo sin ese dato. La sujecion se rotula "preliminar" hasta que el F1 y la matriz del cliente esten aceptados; al aceptar el F1 mandan el patrimonio y los ingresos del cliente y queda la diferencia en la bitacora. La plantilla del cliente guarda sus propias filas en la matriz y muestra las diferencias antes de confirmar. Si cambia que tipos se documentan, queda en la bitacora con aviso al gerente. El ano gravable 2024 usa la lista de 37 jurisdicciones (Hong Kong y Mauricio entre ellas); 2025, la de 25. | NR07, NR08, NR09, NR10, B02, C08 |
+| 3.10 Textos | El cuartil del DUR da lo mismo que CUARTIL.INC (difiere de CUARTIL.EXC). Tipo 61 = prestamo no reflejado en resultados. Art. 118-1 = certificacion de la entidad acreedora. Contenido del informe local = DUR 1.2.2.2.1.1 a 1.2.2.2.1.5. La IA no decide el metodo y su "sugerencia" se rotula como revision de lo ya elegido. Zona franca: declarante en territorio aduanero nacional y vinculado en zona franca. Topes: art. 260-9. | S03, S16, N01, NV-G02 |
+
+Resultado: 191 de 191 casos cumplen; auditor de pasos y roles sin observaciones.
+
+Decisiones que tome para poder avanzar (confirmar con la firma; ninguna toca el vault):
+
+- Punto 3 de la seccion 7 (sujecion inicial): se mantiene que el gerente digite cifras al
+  crear el encargo, pero rotuladas como estimado y con la sujecion "preliminar" hasta
+  tener el F1 y la matriz del cliente. No se quito el paso del asistente.
+- Punto 10 (UVT del umbral del pais por pais): se dejo la conversion actual con la marca
+  "[Verificar]"; solo se aclaro que el ingreso es del ano anterior.
+- La notificacion se programa 45 dias antes de la declaracion (valor inicial editable).
+- En el art. 118-1 la maqueta sigue exigiendo la certificacion cuando la relacion pasa de
+  2 a 1, con la marca "[Verificar con asesor en que casos aplica]".
+
+Lo que NO cubre este bloque (sigue abierto):
+
+- Tema 3.5: la regla de quien presenta en el caso de matriz extranjera (participacion
+  conjunta del 20 % y excepciones) solo quedo con una marca de verificar; y sigue sin
+  decidir si el informe pais por pais completo entra al alcance (punto 1 de la seccion 7).
+- Tema 3.6: no se agregaron las conductas que faltan (A2, A4, A5, B2, el 30 % adicional);
+  se declara en pantalla que no se calculan. La UVT de la sancion del ano 2026 sigue
+  siendo un valor provisional.
+- Tema 3.7: el F1 del cliente sigue llegando con las cifras de la firma precargadas (va con
+  el bloque del portal, tema 3.8); la formula del ajuste a la mediana y el tope de RN-PT-69
+  van con el bloque de declaracion y analisis (tema 3.9, punto 8 de la seccion 7).
+- Hallazgos menores del anexo 1 sin tocar: S1-09 (parametros que no se ven), S1-13, S1-15,
+  S1-16 y S1-18.

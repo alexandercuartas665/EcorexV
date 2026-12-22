@@ -370,3 +370,15 @@ Cruce contra las notas de la Capa 12 del vault:
 - La tabla de roles del auditor ahora es la misma que aplica la maqueta (`controles.js`).
 - Auditor de pasos y roles: 181 casos, 0 observaciones. Corrida: 181 de 181 cumplen.
 - El manual no se recapturo en esta ronda (aviso de vigencia en `manual/index.html`).
+
+## (15) 2026-12-22 - Bloque de norma
+
+- Motivo: paso 3 de `AUDITORIA-CABO-A-RABO.md` (temas 3.5 a 3.7 y 3.10).
+- Casos nuevos (10): NR01 a NR10 (plazo y forma de la notificacion del pais por pais, base y
+  minimo de la sancion, reducciones por conducta, prestamo sin principal, sujecion
+  preliminar, plantilla del cliente con diferencias, lista de jurisdicciones 2024). Total 191.
+- Casos ajustados: H08 (el pais por pais queda notificado con el acuse de la DI), F02 (la
+  programacion de la notificacion parte de 45 dias antes de la declaracion), G04 (la
+  reduccion es la del art. 640), B03 y textos de S03, S16, N01 y NV-G02.
+- Auditor de pasos y roles: 191 casos, 0 observaciones. Corrida: 191 de 191 cumplen.
+- El manual no se recapturo en esta ronda.

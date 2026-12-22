@@ -2,6 +2,29 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-22 (33) - Precios de Transferencia: bloque de norma corregido en la maqueta
+
+- **Pedido:** tras los controles de la emision, el usuario eligio "Seguir con la norma" (paso 3 de la auditoria).
+- **Agentes:** Claude Fable 5.2 (sesion precios-transferencias-docs), sin subagentes.
+- **Hecho (commit be588d27, solo `docs/precios-transferencias/`):**
+  - Pais por pais: la notificacion vence con la declaracion informativa (septiembre), va dentro del F120 y no
+    tiene acuse aparte; por correo si la entidad no declara; diciembre solo para quien presenta el informe.
+  - Sanciones: base con el principal en los prestamos, minimo de 10 UVT despues de la reduccion, reduccion
+    segun la conducta (art. 640 o 260-11 B6), omision sobre el valor omitido, y la pantalla dice que no calcula.
+  - Sujecion: prestamo sin principal = incompleta; sujecion preliminar hasta tener F1 y matriz del cliente;
+    la plantilla del cliente guarda sus filas y muestra diferencias; aviso al gerente si cambia el alcance;
+    lista de jurisdicciones no cooperantes de 2024 (37) distinta de la de 2025 (25).
+  - Textos tecnicos corregidos (cuartil, tipo 61, art. 118-1, DUR del informe local, IA y metodo, zona franca).
+  - `maqueta/js/norma.js` nuevo. Simulador: 10 casos nuevos (NR01-NR10) y 3 ajustados. **191 de 191
+    cumplen**; auditor sin observaciones. `CASOS-SIMULADOR-MAQUETA.md` regenerado.
+- **No hecho:** el manual sigue sin regenerar (aviso de vigencia actualizado). PROYECTOS sigue en v5.
+  Quedan abiertos, y dichos en la seccion 10 del informe: regla de quien presenta con matriz extranjera,
+  conductas de sancion que faltan, F1 precargado y formula del ajuste a la mediana.
+- **Decisiones propias (por confirmar con la firma):** se mantiene el paso de cifras del asistente pero como
+  estimado y con sujecion preliminar; la notificacion se programa 45 dias antes de la declaracion.
+- **Siguiente:** bloque del portal del cliente (tema 3.8) o declaracion y analisis (3.9); luego novedades,
+  temporada y regeneracion unica del manual.
+
 ## 2026-12-22 (32) - Precios de Transferencia: controles de la emision corregidos en la maqueta
 
 - **Pedido:** "Empieza a corregir por los controles de la emision" (paso 2 de la auditoria de cabo a rabo).

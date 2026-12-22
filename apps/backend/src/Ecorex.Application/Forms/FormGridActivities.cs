@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Ecorex.Application.Forms.Calc;
+using Ecorex.Domain.Enums;
 
 namespace Ecorex.Application.Forms;
 
@@ -15,6 +16,8 @@ namespace Ecorex.Application.Forms;
 /// ADR-0257: <see cref="Asignacion"/> es la foto del NOMBRE del responsable y <see cref="AsignacionId"/> el usuario
 /// enlazado (TenantUser.Id; null en celdas viejas de texto libre). <see cref="Campos"/> guarda los campos propios
 /// que la columna agregue al mini formulario, por id de campo.
+/// ADR-0258: <see cref="Reg"/> es el registro hijo (FormResponse.Id) cuando la actividad se llena con un formulario
+/// completo; objetivo, fecha y asignacion quedan entonces como FOTO de ese registro.
 /// </summary>
 public sealed record FormGridActivity(
     [property: JsonPropertyName("id")] string Id,
@@ -25,7 +28,8 @@ public sealed record FormGridActivity(
     [property: JsonPropertyName("asignacion")] string? Asignacion,
     [property: JsonPropertyName("ts")] string? Ts,
     [property: JsonPropertyName("asignacionId")] string? AsignacionId = null,
-    [property: JsonPropertyName("campos")] Dictionary<string, FormGridActivityValue>? Campos = null);
+    [property: JsonPropertyName("campos")] Dictionary<string, FormGridActivityValue>? Campos = null,
+    [property: JsonPropertyName("reg")] string? Reg = null);
 
 /// <summary>Valor de un campo del mini formulario de actividad: <see cref="V"/> es lo que se guarda (texto, fecha ISO,
 /// id de opcion o id de usuario), <see cref="T"/> su texto legible cuando difiere (nombre de la opcion o del usuario)
@@ -232,6 +236,82 @@ public static class FormGridActivities
             }
         }
         return result with { Campos = campos.Count == 0 ? null : campos };
+    }
+
+    /// <summary>field_code opcional del formulario hijo que recibe el nombre de la actividad (ADR-0258).</summary>
+    public const string ActividadFieldId = "actividad";
+
+    /// <summary>
+    /// Valores con que nace el registro hijo de una actividad (ADR-0258), convertidos a lo que guarda cada campo del
+    /// formulario: id en listas y usuarios, texto legible en los demas. Lo que no encaja se omite, nunca se fuerza.
+    /// </summary>
+    public static Dictionary<string, FormFieldValue> RecordPrefill(
+        IEnumerable<(string FieldCode, FormControlType Type, FormSourceKind Source, string? OptionsJson)> fields,
+        IReadOnlyDictionary<string, FormGridActivityValue> values)
+    {
+        var doc = new Dictionary<string, FormFieldValue>(StringComparer.Ordinal);
+        foreach (var (code, type, source, optionsJson) in fields)
+        {
+            if (!values.TryGetValue(code, out var x)) { continue; }
+            var v = Clean(x.V);
+            var text = Clean(x.T) ?? v;
+            string? value;
+            if (source == FormSourceKind.SystemUser)
+            {
+                value = Guid.TryParse(v, out _) ? v : null;
+            }
+            else if (source != FormSourceKind.Options)
+            {
+                value = null;
+            }
+            else
+            {
+                value = type switch
+                {
+                    FormControlType.Text or FormControlType.TextArea => text,
+                    FormControlType.Number or FormControlType.Date => v,
+                    FormControlType.DateTime => v is { Length: 10 } ? v + "T00:00" : v,
+                    FormControlType.Select or FormControlType.Radio => FormFieldValidator.ParseOptions(optionsJson)
+                        .FirstOrDefault(o => o.Id == v || string.Equals(o.Label, text, StringComparison.OrdinalIgnoreCase))?.Id,
+                    _ => null,
+                };
+            }
+            if (value is not null) { doc[code] = new FormFieldValue(value, type.ToString()); }
+        }
+        return doc;
+    }
+
+    /// <summary>
+    /// Actividad de la celda a partir de su registro hijo guardado (ADR-0258). Un campo base que el formulario hijo no
+    /// tiene conserva lo que ya habia en la celda (<paramref name="childFields"/> = codigos que SI tiene).
+    /// </summary>
+    public static FormGridActivity FromRecord(
+        FormOption option, int n, string ts, Guid recordId, IReadOnlyCollection<string> childFields,
+        IReadOnlyDictionary<string, FormFieldValue> data, IReadOnlyList<FormGridActivityUser> users, FormGridActivity? existing)
+    {
+        string? Read(string code) => Clean(data.GetValueOrDefault(code)?.Value);
+
+        var objetivo = childFields.Contains(ObjetivoId) ? Read(ObjetivoId) : existing?.Objetivo;
+        var fecha = existing?.Fecha;
+        if (childFields.Contains(FechaId))
+        {
+            fecha = Read(FechaId);
+            if (fecha is { Length: > 10 } && fecha[10] == 'T') { fecha = fecha[..10]; }
+        }
+        var asignacion = existing?.Asignacion;
+        var asignacionId = existing?.AsignacionId;
+        if (childFields.Contains(AsignacionFieldId))
+        {
+            var raw = Read(AsignacionFieldId);
+            if (MatchUser(raw, users) is { } user) { (asignacionId, asignacion) = (user.Id, user.Name); }
+            // Id que ya no esta en la lista (usuario retirado): conserva el enlace y, si no cambio, su nombre.
+            else if (Guid.TryParse(raw, out _)) { (asignacionId, asignacion) = (raw, raw == asignacionId ? asignacion : null); }
+            else { (asignacionId, asignacion) = (null, raw); }
+        }
+        var campos = existing?.Campos?.Where(c => !childFields.Contains(c.Key))
+            .ToDictionary(c => c.Key, c => c.Value, StringComparer.Ordinal);
+        return new FormGridActivity(option.Id, n, option.Label, objetivo, fecha, asignacion, ts, asignacionId,
+            campos is { Count: > 0 } ? campos : null, recordId.ToString());
     }
 
     private static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();

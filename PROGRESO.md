@@ -2,6 +2,16 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-22 - ECOREX.desarrollo: actividad por linea como formulario hijo (ADR-0258, rama feat/actividades-form-hijo)
+
+- La columna `activities` acepta `"def":"<CODIGO>"`: cada actividad se llena con ese formulario publicado, como registro
+  hijo de la fila (reglas, calculos y adjuntos). La celda guarda el id (`reg`) y una foto de objetivo, fecha y asignacion.
+- Guardar valida obligatorios y deja el registro editable; las reglas al enviar corren solo en el primer guardado
+  (decision del usuario). Cancelar una actividad nueva no deja registro; quitarla retira el suyo (soft-delete).
+- Sin migracion. Las actividades ya registradas se convierten al abrirlas y guardarlas.
+- **Limite conocido**: el campo Archivo guarda uno de hasta 1 MB; varios o pesados seria otro incremento.
+- **Siguiente**: OK del usuario para integrar y desplegar; la clave `def` en prod la pone ECOREX.formularios_sol despues.
+
 ## 2026-12-22 - ECOREX.desarrollo: v0.16.518, actividades por linea configurables (ADR-0257, rama feat/actividades-campos-config)
 
 - Integra 444ef1e3 sin cambios de codigo (detalle en la entrada de abajo). Sin migracion. OK del usuario para desplegar.

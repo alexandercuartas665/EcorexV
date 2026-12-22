@@ -264,6 +264,31 @@ public interface IFormResponseService
     /// Para pintar los badges de las pildoras sin N consultas.</summary>
     Task<IReadOnlyDictionary<string, IReadOnlyDictionary<Guid, int>>> CountRowChildrenAsync(Guid parentResponseId, string parentFieldCode, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Abre el registro hijo de una ACTIVIDAD de linea (ADR-0258). A diferencia de la gestion, una fila tiene VARIOS
+    /// hijos de la misma definicion, asi que se busca por <paramref name="recordId"/> y solo vale si cuelga de ESA
+    /// fila. Si no existe, lo crea con <paramref name="prefill"/>; sin definicion hija o sin prefill = NotFound.
+    /// </summary>
+    Task<FormResult<RowRecordDto>> OpenRowRecordAsync(
+        Guid parentResponseId, string parentFieldCode, string parentRowId, Guid? recordId, Guid? childDefinitionId,
+        IReadOnlyDictionary<string, FormGridActivityValue>? prefill, Guid? actorTenantUserId = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Guarda un registro hijo de fila VALIDANDO sus campos (ADR-0258). Sigue editable (no se envia ni se bloquea) y
+    /// las reglas al enviar corren SOLO la primera vez: SubmittedAt marca ese primer guardado.
+    /// </summary>
+    Task<FormResult<FormResponseDto>> SaveRowRecordAsync(
+        Guid responseId, IReadOnlyDictionary<string, FormFieldValue> data, Guid? actorTenantUserId = null,
+        IReadOnlyCollection<string>? hiddenFieldCodes = null, CancellationToken cancellationToken = default);
+
+    /// <summary>Retira (soft-delete auditado) un registro hijo de ESA fila: una fila duplicada trae el id del registro de
+    /// la original y no puede retirarlo. Con <paramref name="onlyIfNeverSaved"/> solo si nunca se guardo (cancelar una
+    /// actividad nueva). False = no aplico.</summary>
+    Task<FormResult<bool>> RetireRowRecordAsync(
+        Guid parentResponseId, string parentFieldCode, string? parentRowId, Guid recordId, bool onlyIfNeverSaved,
+        Guid? actorTenantUserId = null, CancellationToken cancellationToken = default);
+
     /// <summary>Resuelve el Id de una definicion ACTIVA por su codigo (tenant-scoped). Para las pildoras de
     /// gestion, que referencian la def-detalle por codigo (FRM-CRM-COT...). Null si no existe/activa.</summary>
     Task<Guid?> ResolveDefinitionIdByCodeAsync(string code, CancellationToken cancellationToken = default);

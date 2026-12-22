@@ -991,6 +991,79 @@ public abstract class DynamicFormsTestsBase
     }
 
     /// <summary>
+    /// ADR-0258: varias ACTIVIDADES de la misma definicion por fila. Cada una abre SU registro (el id de otra fila no
+    /// sirve), guardar exige los obligatorios y sigue editable, las reglas al enviar corren solo la primera vez, y
+    /// retirar es soft-delete (cancelar una nueva no toca una ya guardada).
+    /// </summary>
+    [Fact]
+    public async Task ActivityRowRecord_ValidatesStaysEditable_AndRunsSubmitRulesOnce()
+    {
+        var seed = await SeedTenantAsync("Forms Actividad Hija");
+        await using var ctx = _fixture.CreateContext(seed.TenantId);
+        var definitions = BuildDefinitionService(ctx, seed);
+        var rules = new NoOpRulesEngine();
+        var responses = BuildResponseService(ctx, seed, rules: rules);
+
+        var parentDef = (await definitions.CreateAsync(new CreateFormDefinitionRequest(
+            "FRM-P" + Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(), "Lead"))).Value!.Id;
+        Assert.True((await definitions.AddQuestionAsync(parentDef, new SaveFormQuestionRequest(
+            null, "detalle", "Detalle", FormControlType.GridDetail,
+            OptionsJson: """[{"id":"descripcion","label":"Descripcion"},{"id":"act","label":"Actividades","type":"activities"}]"""))).IsOk);
+        Assert.True((await definitions.ActivateAsync(parentDef)).IsOk);
+        var childDef = (await definitions.CreateAsync(new CreateFormDefinitionRequest(
+            "FRM-A" + Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(), "Actividad"))).Value!.Id;
+        Assert.True((await definitions.AddQuestionAsync(childDef, new SaveFormQuestionRequest(
+            null, "objetivo", "Objetivo", FormControlType.Text, Required: true))).IsOk);
+        Assert.True((await definitions.AddQuestionAsync(childDef, new SaveFormQuestionRequest(
+            null, "resultado", "Resultado", FormControlType.Text, Required: true))).IsOk);
+        Assert.True((await definitions.ActivateAsync(childDef)).IsOk);
+
+        var parent = (await responses.GetOrCreateDraftAsync(parentDef, "REF-ACT")).Value!.Id;
+        var (rowA, rowB) = (Guid.NewGuid().ToString("N"), Guid.NewGuid().ToString("N"));
+        Dictionary<string, FormGridActivityValue> prefill = new() { ["objetivo"] = new("Cerrar") };
+
+        Assert.Equal(FormServiceStatus.NotFound,
+            (await responses.OpenRowRecordAsync(parent, "detalle", rowA, null, childDef, prefill: null)).Status);
+        var first = (await responses.OpenRowRecordAsync(parent, "detalle", rowA, null, childDef, prefill, seed.TenantUserId)).Value!;
+        var second = (await responses.OpenRowRecordAsync(parent, "detalle", rowA, null, childDef, prefill, seed.TenantUserId)).Value!;
+        Assert.NotEqual(first.ResponseId, second.ResponseId);
+        Assert.Equal("Cerrar", (await responses.GetAsync(first.ResponseId))!.Data["objetivo"].Value);
+        Assert.Equal(first.ResponseId,
+            (await responses.OpenRowRecordAsync(parent, "detalle", rowA, first.ResponseId, null, null)).Value!.ResponseId);
+        Assert.Equal(FormServiceStatus.NotFound,
+            (await responses.OpenRowRecordAsync(parent, "detalle", rowB, first.ResponseId, null, null)).Status);
+
+        // Falta un obligatorio: no guarda ni dispara reglas.
+        Dictionary<string, FormFieldValue> data = new() { ["objetivo"] = new("Cerrar", "Text") };
+        var invalid = await responses.SaveRowRecordAsync(first.ResponseId, data, seed.TenantUserId);
+        Assert.Equal(FormServiceStatus.ValidationFailed, invalid.Status);
+        Assert.True(invalid.FieldErrors!.ContainsKey("resultado"));
+        Assert.Equal(0, rules.Submits);
+
+        foreach (var resultado in new[] { "uno", "dos" })
+        {
+            data["resultado"] = new(resultado, "Text");
+            var saved = await responses.SaveRowRecordAsync(first.ResponseId, data, seed.TenantUserId);
+            Assert.True(saved.IsOk, saved.Error);
+            Assert.Equal(FormResponseStatus.Draft, saved.Value!.Status);
+            Assert.Equal(1, rules.Submits);
+        }
+        Assert.Equal("dos", (await responses.GetAsync(first.ResponseId))!.Data["resultado"].Value);
+
+        // Una respuesta que no cuelga de una linea no entra por esta ruta.
+        Assert.False((await responses.SaveRowRecordAsync(parent, data)).IsOk);
+
+        Assert.False((await responses.RetireRowRecordAsync(parent, "detalle", rowA, first.ResponseId, onlyIfNeverSaved: true)).Value);
+        Assert.True((await responses.RetireRowRecordAsync(parent, "detalle", rowA, second.ResponseId, onlyIfNeverSaved: true)).Value);
+        // Fila duplicada: su celda trae el id del registro de la original, pero no lo puede retirar.
+        Assert.False((await responses.RetireRowRecordAsync(parent, "detalle", rowB, first.ResponseId, onlyIfNeverSaved: false)).Value);
+        Assert.NotNull(await responses.GetAsync(first.ResponseId));
+        Assert.True((await responses.RetireRowRecordAsync(parent, "detalle", rowA, first.ResponseId, onlyIfNeverSaved: false)).Value);
+        Assert.Null(await responses.GetAsync(first.ResponseId));
+        Assert.True((await ctx.FormResponses.IgnoreQueryFilters().AsNoTracking().FirstAsync(r => r.Id == first.ResponseId)).IsDeleted);
+    }
+
+    /// <summary>
     /// Motor de calculo del SIMULADOR DE COTIZACIONES de punta a punta y en AMBOS motores: la
     /// formula de columna usa funciones (SI / REDONDEAR.SUPERIOR), lee el ENCABEZADO con
     /// <c>{#iva_pct}</c> (C3) y el roll-up EXCLUYE las filas marcadas por <c>aggWhen</c> (C4).
@@ -1237,13 +1310,14 @@ public abstract class DynamicFormsTestsBase
 
     // ADR-0157 Ola 1 (tajada 3): factory real para ejercitar en la matriz dual el camino de lectura
     // efimero de las lecturas autocontenidas (GetAsync/ListRecords/Board*). Datos ya commiteados.
-    private FormResponseService BuildResponseService(EcorexDbContext ctx, SeedData seed, IWorkflowEngine? engine = null)
+    private FormResponseService BuildResponseService(EcorexDbContext ctx, SeedData seed, IWorkflowEngine? engine = null,
+        Ecorex.Application.Rules.IRulesEngine? rules = null)
     {
         var tenant = new TestTenantContext(seed.TenantId, seed.PlatformUserId);
         return new(ctx, engine ?? BuildEngine(ctx, seed),
             new SequenceService(ctx, tenant), tenant, new NoOpFormRecordBroadcaster(),
             new Ecorex.Application.Forms.Lookups.FormLookupService(System.Array.Empty<Ecorex.Application.Forms.Lookups.IFormLookupSource>()),
-            new NoOpRulesEngine(),
+            rules ?? new NoOpRulesEngine(),
             dbFactory: _fixture.CreateFactory(seed.TenantId));
     }
 

@@ -9,6 +9,9 @@ namespace Ecorex.Integration.Tests;
 /// </summary>
 internal sealed class NoOpRulesEngine : IRulesEngine
 {
+    /// <summary>Veces que se pidieron las reglas al enviar.</summary>
+    public int Submits { get; private set; }
+
     public Task<RuleResult<RuleExecutionOutcome>> ExecuteRuleAsync(
         Guid ruleId, RuleInvocation invocation, CancellationToken cancellationToken = default)
         => throw new NotSupportedException("NoOpRulesEngine no ejecuta reglas.");
@@ -27,8 +30,11 @@ internal sealed class NoOpRulesEngine : IRulesEngine
         Guid? formResponseId = null, Guid? executedByTenantUserId = null,
         Guid? actorUserId = null, string actorName = "Formulario",
         CancellationToken cancellationToken = default)
-        => Task.FromResult(new FormFieldRulesOutcome(
+    {
+        Submits++;
+        return Task.FromResult(new FormFieldRulesOutcome(
             Array.Empty<RuleExecutionOutcome>(), Array.Empty<RuleAction>(), formData));
+    }
 
     public Task<WorkflowNodeRulesOutcome> ExecuteForWorkflowNodeAsync(
         Guid workflowNodeId, Guid? workflowInstanceId = null, Guid? taskItemId = null,

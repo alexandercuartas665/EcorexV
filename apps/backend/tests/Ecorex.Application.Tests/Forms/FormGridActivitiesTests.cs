@@ -1,5 +1,6 @@
 using Ecorex.Application.Forms;
 using Ecorex.Application.Forms.Calc;
+using Ecorex.Domain.Enums;
 using Xunit;
 
 namespace Ecorex.Application.Tests.Forms;
@@ -207,5 +208,75 @@ public class FormGridActivitiesTests
         Assert.Null(FormGridActivities.MatchUser("Luis Gil", users));   // repetido: no se adivina
         Assert.Null(FormGridActivities.MatchUser("Otra persona", users));
         Assert.Null(FormGridActivities.MatchUser(" ", users));
+    }
+
+    // ---- ADR-0258: la actividad como formulario hijo ----
+
+    [Fact]
+    public void Columna_lee_el_codigo_del_formulario_hijo()
+    {
+        Assert.Equal("FRM-ACT", ActCol(",\"def\":\" FRM-ACT \"").ActivityDefCode);
+        Assert.Null(ActCol(",\"def\":\"\"").ActivityDefCode);
+        Assert.Null(ActCol().ActivityDefCode);
+    }
+
+    [Fact]
+    public void RecordPrefill_convierte_cada_valor_a_lo_que_guarda_el_campo()
+    {
+        const string estados = "[{\"id\":\"pen\",\"label\":\"Pendiente\"},{\"id\":\"rea\",\"label\":\"Realizada\"}]";
+        var doc = FormGridActivities.RecordPrefill(
+        [
+            ("actividad", FormControlType.Text, FormSourceKind.Options, null),
+            ("objetivo", FormControlType.TextArea, FormSourceKind.Options, null),
+            ("fecha", FormControlType.DateTime, FormSourceKind.Options, null),
+            ("asignacion", FormControlType.Select, FormSourceKind.SystemUser, null),
+            ("estado", FormControlType.Select, FormSourceKind.Options, estados),
+            ("otro", FormControlType.Select, FormSourceKind.Options, estados),
+            ("foto", FormControlType.File, FormSourceKind.Options, null),
+        ], Vals(("actividad", "reunion", "Reunion presencial"), ("objetivo", "Cerrar", null), ("fecha", "2026-12-05", null),
+            ("asignacion", AnaId, "Ana"), ("estado", "x", "realizada"), ("otro", "x", "No existe"), ("foto", "a", null), ("sobra", "z", null)));
+
+        Assert.Equal("Reunion presencial", doc["actividad"].Value);
+        Assert.Equal("Cerrar", doc["objetivo"].Value);
+        Assert.Equal("2026-12-05T00:00", doc["fecha"].Value);
+        Assert.Equal(AnaId, doc["asignacion"].Value);
+        Assert.Equal("rea", doc["estado"].Value);
+        Assert.Equal(5, doc.Count);
+
+        // Un nombre viejo sin enlazar no entra en una lista de usuarios, pero si en un campo de texto.
+        var viejo = Vals(("asignacion", null, "Ana"));
+        Assert.Empty(FormGridActivities.RecordPrefill([("asignacion", FormControlType.Select, FormSourceKind.SystemUser, null)], viejo));
+        Assert.Equal("Ana", FormGridActivities.RecordPrefill([("asignacion", FormControlType.Text, FormSourceKind.Options, null)], viejo)["asignacion"].Value);
+    }
+
+    [Fact]
+    public void FromRecord_deja_la_foto_y_el_enlace_sin_perder_lo_que_el_hijo_no_tiene()
+    {
+        FormGridActivityUser[] users = [new(AnaId, "Ana", null)];
+        var reg = Guid.NewGuid();
+        var previa = new FormGridActivity("reunion", 9, "Reunion", "viejo", "2026-01-01", "Luis", "ts", "u-9",
+            new() { ["horas"] = new("2"), ["estado"] = new("pen") });
+        Dictionary<string, FormFieldValue> data = new()
+        {
+            ["fecha"] = new("2026-12-05T10:30", "DateTime"),
+            ["asignacion"] = new(AnaId, "Select"),
+            ["estado"] = new("rea", "Select"),
+        };
+
+        var act = FormGridActivities.FromRecord(Reunion, 9, "ts", reg, ["fecha", "asignacion", "estado"], data, users, previa);
+        var read = Assert.Single(FormGridActivities.Parse(FormGridActivities.Upsert(null, act)));
+        Assert.Equal(reg.ToString(), read.Reg);
+        Assert.Equal("2026-12-05", read.Fecha);
+        Assert.Equal(AnaId, read.AsignacionId);
+        Assert.Equal("Ana", read.Asignacion);
+        Assert.Equal("viejo", read.Objetivo);                  // el hijo no tiene ese campo
+        Assert.Equal("horas", Assert.Single(read.Campos!).Key); // "estado" ya vive en el hijo
+
+        // Usuario que ya no esta en la lista: conserva el enlace y su nombre. Campo vaciado en el hijo: queda vacio.
+        var retirado = FormGridActivities.FromRecord(Reunion, 9, "ts", reg, ["objetivo", "asignacion"],
+            new Dictionary<string, FormFieldValue> { ["asignacion"] = new(AnaId, "Select") }, [], read);
+        Assert.Equal("Ana", retirado.Asignacion);
+        Assert.Equal(AnaId, retirado.AsignacionId);
+        Assert.Null(retirado.Objetivo);
     }
 }

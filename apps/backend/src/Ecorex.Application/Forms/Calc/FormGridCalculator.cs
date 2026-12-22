@@ -62,7 +62,10 @@ public sealed record FormGridColumn(
     bool PrintHidden = false,
     // Columna de ACTIVIDADES (ADR-0257): campos del mini formulario ("fields" en options_json). Null = los de fabrica
     // (objetivo, fecha de realizacion y asignacion a un usuario). Ver FormGridActivities.FieldsOf.
-    IReadOnlyList<FormGridActivityField>? ActivityFields = null)
+    IReadOnlyList<FormGridActivityField>? ActivityFields = null,
+    // Columna de ACTIVIDADES (ADR-0258): CODIGO del formulario hijo con que se llena cada actividad ("def" en
+    // options_json). Null = mini formulario de ActivityFields.
+    string? ActivityDefCode = null)
 {
     /// <summary>La columna captura de una lista fija (Select).</summary>
     public bool IsSelect => string.Equals(Kind, "select", StringComparison.OrdinalIgnoreCase);
@@ -235,7 +238,9 @@ public static class FormGridCalculator
                     hidden,
                     string.IsNullOrWhiteSpace(assigneeFrom) ? null : assigneeFrom.Trim(),
                     printHidden,
-                    FormGridActivities.ParseFields(el)));
+                    FormGridActivities.ParseFields(el),
+                    el.TryGetProperty("def", out var pad) && pad.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(pad.GetString())
+                        ? pad.GetString()!.Trim() : null));
             }
         }
         catch (JsonException) { /* columnas invalidas: tabla vacia */ }

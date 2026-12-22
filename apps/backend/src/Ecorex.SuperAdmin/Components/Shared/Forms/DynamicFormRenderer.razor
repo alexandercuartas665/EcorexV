@@ -195,7 +195,7 @@ else
             {
             <div class="dfr-foot">
                 <span class="dfr-autosave">
-                    @(_lastSavedAt is null ? "Borrador sin guardar" : $"Borrador guardado {_lastSavedAt:HH:mm:ss}")
+                    @(RowRecord ? "Los cambios se guardan con el boton Guardar" : _lastSavedAt is null ? "Borrador sin guardar" : $"Borrador guardado {_lastSavedAt:HH:mm:ss}")
                 </span>
                 @* Anular registro transaccional confirmado (ola F3). *@
                 @if (_response?.RecordStatus == FormRecordStatus.Confirmed)
@@ -396,8 +396,8 @@ else
 @* ===== Mini formulario de ACTIVIDAD de una linea (ADR-0216): segundo nivel, encima del modal de gestion ===== *@
 @if (_actOpen && _actOption is { } actOpt)
 {
-    <div class="dfr-act-overlay" @onclick="CloseActivity">
-        <div class="dfr-act-panel" role="dialog" aria-modal="true" @onclick:stopPropagation="true">
+    <div class="dfr-act-overlay" @onclick="@(() => { if (_actRecord is null) { CloseActivity(); } })">
+        <div class="dfr-act-panel @(_actRecord is null ? null : "wide")" role="dialog" aria-modal="true" @onclick:stopPropagation="true">
             <div class="dfr-act-head">
                 <div class="dfr-act-head-main">
                     <span class="dfr-act-icon">
@@ -410,7 +410,7 @@ else
                 </div>
                 <div class="dfr-act-head-side">
                     <span class="dfr-act-chip @(_actExisting ? "ok" : null)">@(_actExisting ? "Asignada" : "Nueva")</span>
-                    <button type="button" class="dfr-act-x" aria-label="Cerrar" @onclick="CloseActivity">
+                    <button type="button" class="dfr-act-x" aria-label="Cerrar" @onclick="CancelActivityAsync">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
@@ -423,6 +423,17 @@ else
                         <p class="dfr-act-info-d">@(string.IsNullOrWhiteSpace(actOpt.Desc) ? "Actividad comercial del plan de seguimiento." : actOpt.Desc)</p>
                     </div>
                 </div>
+                @if (_actRecord is { } actRec)
+                {
+                    @* ADR-0258: la actividad es un formulario hijo completo (reglas, calculos y adjuntos). *@
+                    <DynamicFormRenderer @key="actRec.ResponseId" @ref="_actChild" DefinitionId="actRec.DefinitionId" ResponseId="actRec.ResponseId"
+                                         Mode="@(_actReadOnly ? FormRenderMode.ReadOnly : FormRenderMode.Fill)"
+                                         SubmittedByTenantUserId="SubmittedByTenantUserId" AmbientTenantId="AmbientTenantId"
+                                         ShowHeader="false" KeepEditable="true" RowRecord="true" ParentValues="_values"
+                                         OnSubmitted="OnActivityRecordSavedAsync" />
+                }
+                else
+                {
                 <div class="dfr-act-grid2">
                     @foreach (var actField in _actFields)
                     {
@@ -438,6 +449,7 @@ else
                         </div>
                     }
                 </div>
+                }
             </div>
             <div class="dfr-act-foot">
                 <span class="dfr-act-status @(_actError is null ? null : "err")">@_actError</span>
@@ -448,8 +460,8 @@ else
                         Quitar actividad
                     </button>
                 }
-                <button type="button" class="dfr-act-btn ghost" @onclick="CloseActivity">@(_actReadOnly ? "Cerrar" : "Cancelar")</button>
-                @if (!_actReadOnly)
+                <button type="button" class="dfr-act-btn ghost" @onclick="CancelActivityAsync">@(_actReadOnly ? "Cerrar" : "Cancelar")</button>
+                @if (!_actReadOnly && _actRecord is null)
                 {
                     <button type="button" class="dfr-act-btn dark" @onclick="SaveActivityAsync">
                         @(_actExisting ? "Actualizar actividad" : "Asignar actividad")
@@ -512,6 +524,15 @@ else
     /// comportamiento estandar (enviar = "Enviado", solo lectura).
     /// </summary>
     [Parameter] public bool KeepEditable { get; set; }
+    /// <summary>ADR-0258: el registro es una ACTIVIDAD de linea. "Guardar" valida y avisa por OnSubmitted, sin enviar ni
+    /// bloquear, y no hay autoguardado: cerrar sin guardar no cambia nada.</summary>
+    [Parameter] public bool RowRecord { get; set; }
+    /// <summary>La persona cambio algun valor desde que abrio la actividad (lo consulta el host antes de cerrar). No usa
+    /// _dirty, que tambien se activa con los valores por defecto y calculados de la carga.</summary>
+    public bool HasUnsavedChanges => _rowBaseline is not null && _rowBaseline != ValuesSnapshot();
+    private string? _rowBaseline;
+    private string ValuesSnapshot() => System.Text.Json.JsonSerializer.Serialize(
+        _values.Where(v => !string.IsNullOrEmpty(v.Value)).OrderBy(v => v.Key, StringComparer.Ordinal));
     /// <summary>El formulario se llena DENTRO del wizard de crear tarea. Cuando ademas la definicion tiene
     /// HideSubmitBar, se oculta la barra de Enviar/Imprimir/autoguardado (el commit lo hace el boton "Listo"
     /// del wizard). Los demas hosts (detalle de tarea, modulo standalone) lo dejan en false.</summary>
@@ -818,6 +839,7 @@ else
                 await LoadSubformChildrenAsync();
                 // Gestiones por fila (ADR-0085): conteos para los badges de las pildoras.
                 await LoadGestionCountsAsync();
+                _rowBaseline = RowRecord ? ValuesSnapshot() : null;
             }
             }
             finally { _dbGate.Release(); }
@@ -4233,6 +4255,9 @@ else
     private List<FormGridActivityUser>? _actUsers;
     private string? _actError;
     private string? _actLineLabel;
+    // ADR-0258: registro hijo abierto (null = mini formulario liviano) y su renderer.
+    private RowRecordDto? _actRecord;
+    private DynamicFormRenderer? _actChild;
     // Se incrementa al elegir: re-crea el <select> (via @key) para que vuelva a "Agregar actividad...".
     private int _actPickNonce;
 
@@ -4387,8 +4412,6 @@ else
 
     private async Task OpenActivityAsync(FormQuestionDto q, int rowIndex, FormGridColumn col, string optionId)
     {
-        var fields = FormGridActivities.FieldsOf(col);
-        if (fields.Any(f => f.IsUser)) { await EnsureActivityUsersAsync(); }
         var rows = GridRowsOf(q);
         if (rowIndex < 0 || rowIndex >= rows.Count) { return; }
         var catalog = FormGridActivities.CatalogOf(col);
@@ -4401,6 +4424,16 @@ else
             .FirstOrDefault(a => string.Equals(a.Id, optionId, StringComparison.Ordinal));
         if (idx < 0 && existing is null) { return; }
 
+        // Formulario hijo (ADR-0258): exige sesion de la empresa y un registro guardado. Si la columna ya no lo
+        // configura, una actividad que tiene registro lo sigue abriendo. El enlace publico usa el mini formulario.
+        var linked = col.ActivityDefCode is not null || existing?.Reg is not null;
+        var useRecord = linked && _currentTenantUserId is not null && _response is not null
+            && Mode is FormRenderMode.Fill or FormRenderMode.ReadOnly;
+        var fields = useRecord && !IsDisabled && col.ActivityDefCode is not null ? FormGridActivities.DefaultFields : FormGridActivities.FieldsOf(col);
+        if (fields.Any(f => f.IsUser)) { await EnsureActivityUsersAsync(); }
+
+        _actRecord = null;
+        _actChild = null;
         _actQ = q;
         _actRow = rowIndex;
         _actColId = col.Id;
@@ -4408,7 +4441,8 @@ else
         _actOption = idx >= 0 ? catalog[idx] : new FormOption(existing!.Id, existing.Label);
         _actN = idx >= 0 ? idx + 1 : existing!.N;
         _actExisting = existing is not null;
-        _actReadOnly = IsDisabled;
+        // Con registro propio, lo que se ve en el mini formulario es una foto: no se edita por fuera de su formulario.
+        _actReadOnly = IsDisabled || (existing?.Reg is not null && !useRecord);
         // Sin lista de usuarios (enlace publico o fallo al cargarla) los campos de usuario se capturan como texto.
         _actFields = _actUsers is null
             ? fields.Select(f => f.IsUser ? f with { Kind = FormGridActivityField.Text } : f).ToList()
@@ -4434,7 +4468,113 @@ else
         // Subtitulo: el texto de la primera columna capturable de la linea (en el detalle, la descripcion).
         var firstCol = GridColumnsOf(q).FirstOrDefault(c => !c.Hidden && !c.IsActivities && !c.IsGestion && c.Calc is null && !c.IsSeq);
         _actLineLabel = firstCol is null ? null : rows[rowIndex].GetValueOrDefault(firstCol.Id)?.Trim();
+        if (useRecord && !await OpenActivityRecordAsync(q, rowIndex, col, existing)) { CloseActivity(); return; }
         _actOpen = true;
+    }
+
+    /// <summary>Resuelve (o crea) el registro hijo de la actividad (ADR-0258). True = se puede abrir el modal, con el
+    /// registro o, si no hay ninguno que abrir (solo lectura de una actividad liviana), con el mini formulario.</summary>
+    private async Task<bool> OpenActivityRecordAsync(FormQuestionDto q, int rowIndex, FormGridColumn col, FormGridActivity? existing)
+    {
+        var rows = GridRowsOf(q);
+        var rowId = rows[rowIndex].GetValueOrDefault(GestionRowIdKey);
+        if (string.IsNullOrWhiteSpace(rowId))
+        {
+            if (_actReadOnly) { return true; }
+            // La identidad de la fila se guarda ANTES de colgarle un registro, o el vinculo quedaria suelto.
+            rowId = Guid.NewGuid().ToString("N");
+            rows[rowIndex][GestionRowIdKey] = rowId;
+            _values[q.FieldCode] = System.Text.Json.JsonSerializer.Serialize(rows);
+            await SaveAsync(submit: false);
+            if (_globalError is not null) { return false; }
+        }
+
+        await _dbGate.WaitAsync();
+        try
+        {
+            using var ambient = BeginAmbient();
+            Guid? childDef = null;
+            Dictionary<string, FormGridActivityValue>? prefill = null;
+            if (!_actReadOnly && col.ActivityDefCode is { } code)
+            {
+                childDef = await ResponsesSvc.ResolveDefinitionIdByCodeAsync(code);
+                if (childDef is null && existing?.Reg is null)
+                {
+                    _globalError = $"No existe (o no esta activo) el formulario de actividades '{code}'.";
+                    return false;
+                }
+                prefill = new Dictionary<string, FormGridActivityValue>(existing?.Campos ?? [], StringComparer.Ordinal);
+                foreach (var (id, value) in _actValues) { prefill[id] = value; }
+                prefill[FormGridActivities.ActividadFieldId] = new FormGridActivityValue(_actOption!.Id, _actOption.Label);
+            }
+            var opened = await ResponsesSvc.OpenRowRecordAsync(_response!.Id, q.FieldCode, rowId!,
+                Guid.TryParse(existing?.Reg, out var reg) ? reg : null, childDef, prefill, SubmittedByTenantUserId);
+            _actRecord = opened.Value;
+            if (_actRecord is null && opened.Status != FormServiceStatus.NotFound)
+            {
+                _globalError = opened.Error ?? "No se pudo abrir la actividad.";
+                return false;
+            }
+            return true;
+        }
+        finally { _dbGate.Release(); }
+    }
+
+    /// <summary>El formulario hijo se guardo: deja su foto y su enlace en la celda y persiste la linea.</summary>
+    private async Task OnActivityRecordSavedAsync(FormResponseDto saved)
+    {
+        if (_actQ is not { } q || _actColId is not { } colId || _actOption is not { } opt || _actRecord is not { } rec) { return; }
+        var rows = GridRowsOf(q);
+        if (_actRow < 0 || _actRow >= rows.Count) { CloseActivity(); return; }
+        var cell = rows[_actRow].GetValueOrDefault(colId);
+        var existing = FormGridActivities.Parse(cell).FirstOrDefault(a => string.Equals(a.Id, opt.Id, StringComparison.Ordinal));
+        var activity = FormGridActivities.FromRecord(opt, _actN,
+            existing?.Ts ?? DateTime.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture),
+            rec.ResponseId, rec.FieldCodes, saved.Data, _actUsers ?? [], existing);
+        var row = _actRow;
+        CloseActivity();
+        await SetGridCell(q, row, colId, FormGridActivities.Upsert(cell, activity));
+        await SaveAsync(submit: false);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>Cerrar sin guardar. Una actividad que nunca se guardo no deja un registro vacio.</summary>
+    private async Task CancelActivityAsync()
+    {
+        if (_actRecord is { } rec && _actQ is { } q && !_actReadOnly)
+        {
+            if (_actChild?.HasUnsavedChanges == true
+                && !await JS.InvokeAsync<bool>("confirm", "Hay cambios sin guardar en la actividad. Cerrar sin guardarlos?")) { return; }
+            var rowId = GridRowsOf(q).ElementAtOrDefault(_actRow)?.GetValueOrDefault(GestionRowIdKey);
+            CloseActivity();
+            await RetireActivityRecordAsync(q, rowId, rec.ResponseId, onlyIfNeverSaved: true);
+            return;
+        }
+        CloseActivity();
+    }
+
+    private async Task RetireActivityRecordAsync(FormQuestionDto q, string? rowId, Guid recordId, bool onlyIfNeverSaved)
+    {
+        if (_response is null) { return; }
+        await _dbGate.WaitAsync();
+        try
+        {
+            using var ambient = BeginAmbient();
+            var retired = await ResponsesSvc.RetireRowRecordAsync(_response.Id, q.FieldCode, rowId, recordId, onlyIfNeverSaved, SubmittedByTenantUserId);
+            if (!retired.IsOk) { _globalError = retired.Error; }
+        }
+        finally { _dbGate.Release(); }
+    }
+
+    /// <summary>Retira los registros de actividades que ya no estan en la grilla. Primero persiste la linea: si ese
+    /// guardado falla, los registros se conservan.</summary>
+    private async Task RetireRemovedActivitiesAsync(FormQuestionDto q, string? rowId, IEnumerable<string?> recordIds)
+    {
+        var ids = recordIds.Select(r => Guid.TryParse(r, out var id) ? id : Guid.Empty).Where(id => id != Guid.Empty).Distinct().ToList();
+        if (ids.Count == 0 || _response is null || Mode != FormRenderMode.Fill) { return; }
+        await SaveAsync(submit: false);
+        if (_globalError is not null) { return; }
+        foreach (var id in ids) { await RetireActivityRecordAsync(q, rowId, id, onlyIfNeverSaved: false); }
     }
 
     /// <summary>Asignacion por defecto: el campo "assigneeFrom" de este formulario o, si es el hijo de una
@@ -4468,6 +4608,8 @@ else
         _actColId = null;
         _actOption = null;
         _actError = null;
+        _actRecord = null;
+        _actChild = null;
     }
 
     private async Task SaveActivityAsync()
@@ -4481,7 +4623,7 @@ else
             .FirstOrDefault(a => string.Equals(a.Id, opt.Id, StringComparison.Ordinal));
         var activity = FormGridActivities.Build(opt, _actN,
             existing?.Ts ?? DateTime.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture),
-            _actFields, _actValues, existing);
+            _actFields, _actValues, existing);   // sin Reg: aqui solo llegan actividades sin registro propio
         var newCell = FormGridActivities.Upsert(rows[_actRow].GetValueOrDefault(colId), activity);
         var row = _actRow;
         CloseActivity();
@@ -4491,19 +4633,19 @@ else
     private async Task RemoveActivityFromModalAsync()
     {
         if (_actQ is not { } q || _actColId is not { } colId || _actOption is not { } opt) { return; }
-        var row = _actRow;
-        var activity = new FormGridActivity(opt.Id, _actN, opt.Label, null, null, null, null);
-        CloseActivity();
-        await RemoveActivityAsync(q, row, colId, activity);
+        var activity = new FormGridActivity(opt.Id, _actN, opt.Label, null, null, null, null, Reg: _actRecord?.ResponseId.ToString());
+        if (await RemoveActivityAsync(q, _actRow, colId, activity)) { CloseActivity(); }
     }
 
-    private async Task RemoveActivityAsync(FormQuestionDto q, int rowIndex, string colId, FormGridActivity activity)
+    private async Task<bool> RemoveActivityAsync(FormQuestionDto q, int rowIndex, string colId, FormGridActivity activity)
     {
-        if (IsDisabled) { return; }
-        if (!await JS.InvokeAsync<bool>("confirm", $"Quitar la actividad {activity.N} ({activity.Label}) de esta linea?")) { return; }
+        if (IsDisabled) { return false; }
+        if (!await JS.InvokeAsync<bool>("confirm", $"Quitar la actividad {activity.N} ({activity.Label}) de esta linea?")) { return false; }
         var rows = GridRowsOf(q);
-        if (rowIndex < 0 || rowIndex >= rows.Count) { return; }
+        if (rowIndex < 0 || rowIndex >= rows.Count) { return false; }
         await SetGridCell(q, rowIndex, colId, FormGridActivities.Remove(rows[rowIndex].GetValueOrDefault(colId), activity.Id));
+        await RetireRemovedActivitiesAsync(q, rows[rowIndex].GetValueOrDefault(GestionRowIdKey), [activity.Reg]);
+        return true;
     }
 
     // ---- PUNTAJE en vivo (ADR-0216) ----
@@ -5267,11 +5409,15 @@ else
         {
             return;
         }
+        var removedRowId = rows[rowIndex].GetValueOrDefault(GestionRowIdKey);
+        var removedRecords = GridColumnsOf(q).Where(c => c.IsActivities)
+            .SelectMany(c => FormGridActivities.Parse(rows[rowIndex].GetValueOrDefault(c.Id))).Select(a => a.Reg).ToList();
         rows.RemoveAt(rowIndex);
         // El estado de UI del lookup se indexa por numero de fila; al borrar una fila los indices se
         // corren y un aviso quedaria pegado a la fila equivocada. Se descarta el de esta tabla.
         ClearGridLookupState(q);
         await SetValue(q, rows.Count == 0 ? null : System.Text.Json.JsonSerializer.Serialize(rows));
+        await RetireRemovedActivitiesAsync(q, removedRowId, removedRecords);
     }
 
     private static string Prefixed(FormQuestionDto q)
@@ -5798,7 +5944,7 @@ else
 
     private async Task AutosaveTickAsync()
     {
-        if (_busy || _response is null || IsLocked || Mode != FormRenderMode.Fill)
+        if (_busy || _response is null || IsLocked || RowRecord || Mode != FormRenderMode.Fill)
         {
             return;
         }
@@ -5843,7 +5989,7 @@ else
     // Boton primario del pie. Con registro-editable guarda BORRADOR (submit:false): el formulario NO pasa a
     // Submitted, asi el servidor (SaveAsync bloquea modificar una respuesta ya enviada) lo deja editable para
     // reabrir/editar. Sin registro-editable es el envio normal (valida y bloquea).
-    private Task OnPrimarySaveAsync() => EffectiveKeepEditable ? SaveAsync(submit: false) : SubmitAsync();
+    private Task OnPrimarySaveAsync() => EffectiveKeepEditable && !RowRecord ? SaveAsync(submit: false) : SubmitAsync();
 
     /// <summary>
     /// Persiste el borrador SIN enviarlo (equivale a un autosave inmediato) y devuelve true si el
@@ -5898,10 +6044,12 @@ else
         try
         {
             using var ambient = BeginAmbient();
-            var result = await ResponsesSvc.SaveAsync(
-                _response.Id, BuildDocument(), submit, SubmittedByTenantUserId,
-                approvalResult: submit ? _approvalChoice : null,
-                hiddenFieldCodes: HiddenFieldCodesForSubmit());
+            var result = submit && RowRecord
+                ? await ResponsesSvc.SaveRowRecordAsync(_response.Id, BuildDocument(), SubmittedByTenantUserId, HiddenFieldCodesForSubmit())
+                : await ResponsesSvc.SaveAsync(
+                    _response.Id, BuildDocument(), submit, SubmittedByTenantUserId,
+                    approvalResult: submit ? _approvalChoice : null,
+                    hiddenFieldCodes: HiddenFieldCodesForSubmit());
             if (result.Status == FormServiceStatus.ValidationFailed && result.FieldErrors is not null)
             {
                 // Errores del servidor bajo cada campo (fuente de verdad).

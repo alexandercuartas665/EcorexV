@@ -3948,6 +3948,12 @@ else
                                     {
                                         @* ADR-0216 y ADR-0257: plan de actividades por linea (desplegable + mini formulario configurable). *@
                                         @RenderActivityCatalogEditor(node.Q!, idx, col)
+                                        <div class="fb-gcp-field">
+                                            <label>Formulario de cada actividad (codigo)</label>
+                                            <input class="fb-input" placeholder="vacio = campos de abajo" value="@col.ActivityDefCode"
+                                                   @onchange="@(e => PatchGridColumnJsonAsync(node.Q!, idx, obj => { var v = e.Value?.ToString()?.Trim(); if (string.IsNullOrEmpty(v)) { obj.Remove("def"); } else { obj["def"] = v; } }))" />
+                                            <div class="fb-hint">Con un formulario publicado, cada actividad se llena completa ahi: reglas, calculos y adjuntos. De sus campos con codigo objetivo, fecha y asignacion sale el resumen de la linea, y el campo actividad recibe el nombre. En el enlace publico se siguen usando los campos configurados aqui.</div>
+                                        </div>
                                         @RenderActivityFieldsEditor(node.Q!, idx, col)
                                         <div class="fb-gcp-field">
                                             <label>Precargar la asignacion desde el campo</label>
@@ -5590,6 +5596,7 @@ else
             obj.Remove("seq");   // al cambiar de tipo se limpia el formato del consecutivo (lo re-pone case "seq")
             obj.Remove("optionsFromGrid");   // FEATURE A: se limpia al cambiar de tipo (lo re-pone case "optionsFromGrid")
             obj.Remove("fields");            // ADR-0257: campos de la actividad, solo del tipo "activities"
+            obj.Remove("def");               // ADR-0258: formulario hijo de la actividad, idem
             obj.Remove("signature");         // FEATURE E: se limpia al cambiar de tipo (lo re-pone case "signature")
             switch (type)
             {

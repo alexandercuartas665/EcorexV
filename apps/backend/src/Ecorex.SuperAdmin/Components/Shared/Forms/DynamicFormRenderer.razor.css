@@ -764,6 +764,7 @@
     box-shadow: 0 45px 90px -25px rgba(15, 23, 42, .55); margin: 1.5rem 0 3rem;
     animation: dfrActIn .28s cubic-bezier(.4, 0, .2, 1) both;
 }
+.dfr-act-panel.wide { max-width: 56rem; }
 @keyframes dfrActIn { from { opacity: 0; transform: translateY(16px) scale(.985); } to { opacity: 1; transform: none; } }
 .dfr-act-head {
     display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;

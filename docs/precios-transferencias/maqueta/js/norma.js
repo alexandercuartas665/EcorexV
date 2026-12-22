@@ -11,8 +11,8 @@
   /* ---------------- Origen de la sujecion ---------------- */
   M.sujOrigen = function (e) {
     var f = e.forms || {}, ok = function (k) { return !!f[k] && f[k].estado === 'Aceptado'; }, falta = [];
-    if (!ok('F1')) { falta.push('F1 (patrimonio e ingresos, con los estados financieros)'); }
-    if (!ok('MAT')) { falta.push('MAT (matriz de operaciones)'); }
+    if (!ok('F1')) { falta.push('F1 (an\u00e1lisis funcional: vinculados y operaciones que reporta el cliente)'); }
+    if (!ok('MAT')) { falta.push('MAT (matriz de operaciones, con el patrimonio y los ingresos de sus estados financieros)'); }
     return { firme: !falta.length, falta: falta };
   };
   M.sujOrigenHtml = function (e) {
@@ -22,16 +22,16 @@
     if (inc.length) { html += '<div class="note amber" id="suj-incompleta" style="margin-bottom:8px">' + I('alert') + '<div><b>Sujeci\u00f3n incompleta.</b> Falta el principal de un pr\u00e9stamo (tipo ' + esc(inc.join(', ')) + '): hasta que se escriba no se puede decir si ese tipo se documenta (RN-PT-12).</div></div>'; }
     return html;
   };
-  /* Al aceptar el F1 mandan las cifras del cliente; se deja rastro de la diferencia con el estimado de la firma */
+  /* Al aceptar la matriz mandan las cifras del cliente (hoja 10); se deja rastro de la diferencia con el estimado de la firma */
   M.sujAdoptar = function (e, k) {
-    if (k === 'F1') {
-      var d = (e.forms.F1 && e.forms.F1.datos) || {}, cambios = [];
+    if (k === 'MAT') {
+      var d = (e.forms.MAT && e.forms.MAT.datos) || {}, cambios = [];
       [['patrimonio', 'Patrimonio bruto'], ['ingresos', 'Ingresos']].forEach(function (c) {
         var v = pn(d[c[0]]);
-        if (v > 0 && v !== e[c[0]]) { cambios.push(c[1] + ': la firma hab\u00eda estimado ' + M.money(e[c[0]] || 0) + ' y el F1 del cliente dice ' + M.money(v)); e[c[0]] = v; }
+        if (v > 0 && v !== e[c[0]]) { cambios.push(c[1] + ': la firma hab\u00eda estimado ' + M.money(e[c[0]] || 0) + ' y la matriz del cliente dice ' + M.money(v)); e[c[0]] = v; }
       });
-      e.cifrasOrigen = { de: 'F1 del cliente', f: hoy(), por: M.ME.id };
-      M.log(e, 'Cifras de sujeci\u00f3n tomadas del F1 del cliente' + (cambios.length ? ': ' + cambios.join('; ') : ' (coinciden con el estimado de la firma)'));
+      e.cifrasOrigen = { de: 'matriz del cliente (hoja 10)', f: hoy(), por: M.ME.id };
+      M.log(e, 'Cifras de sujeci\u00f3n tomadas de la matriz del cliente (hoja 10, cuadre con los estados financieros)' + (cambios.length ? ': ' + cambios.join('; ') : ' (coinciden con el estimado de la firma)'));
       M.recalc(e);
     }
     if (M.sujOrigen(e).firme && !e.sujFirmeEl) { e.sujFirmeEl = hoy(); M.log(e, 'Sujeci\u00f3n en firme: calculada con el F1 y la matriz que entreg\u00f3 el cliente y acept\u00f3 la firma'); }

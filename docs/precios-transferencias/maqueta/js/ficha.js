@@ -71,10 +71,10 @@
   };
   M.gates = function (e) {
     var forms = M.formsCliente(e).filter(function (k) { return e.forms[k].estado !== 'Aceptado'; });
-    var nBr = M.nBrechas ? M.nBrechas(e) : 0, falt = e.borrador ? [] : M.emiFaltas(e), cerr = e.presentado || (e.doc && e.doc.pub);
+    var nBr = M.nBrechas ? M.nBrechas(e) : 0, sinC = M.formsSinContenido ? M.formsSinContenido(e) : [], falt = e.borrador ? [] : M.emiFaltas(e), cerr = e.presentado || (e.doc && e.doc.pub);
     var emiOk = !!e.aprobadoPor && (cerr || !falt.length);
     return [
-      { id: 'C-ARR', n: 'Insumos completos', ok: !forms.length && !!e.arrPor, estado: !forms.length && e.arrPor ? 'Aprobada' : 'Pendiente', motivo: forms.length ? 'Faltan aceptar: ' + forms.join(', ') + ' (RN-PT-40)' : !e.arrPor ? 'Formularios aceptados: falta la aprobaci\u00f3n del socio' : 'Aprobada por ' + M.user(e.arrPor).nombre + (nBr ? ' \u00b7 ' + nBr + ' brecha(s) declarada(s)' : '') },
+      { id: 'C-ARR', n: 'Insumos completos', ok: !forms.length && !sinC.length && !!e.arrPor, estado: !forms.length && !sinC.length && e.arrPor ? 'Aprobada' : 'Pendiente', motivo: forms.length ? 'Faltan aceptar: ' + forms.join(', ') + ' (RN-PT-40)' : sinC.length ? 'Figuran aceptados sin lo obligatorio: ' + sinC.join(', ') + ' (RN-PT-40)' : !e.arrPor ? 'Formularios aceptados: falta la aprobaci\u00f3n del socio' + (nBr ? ' \u00b7 ' + nBr + ' brecha(s) admitida(s) a la vista' : '') : 'Aprobada por ' + M.user(e.arrPor).nombre + (nBr ? ' \u00b7 con ' + nBr + ' brecha(s) admitida(s)' : '') },
       M.gateAm(e), M.gateExt(e),
       { id: 'C-EMI', n: 'Emisi\u00f3n', ok: emiOk, estado: emiOk ? 'Aprobada' : 'Pendiente', motivo: emiOk ? 'Aprobado por ' + M.user(e.aprobadoPor).nombre : falt.length ? falt[0].charAt(0).toUpperCase() + falt[0].slice(1) : 'Pendiente firma del socio' }
     ];
@@ -232,9 +232,28 @@
     if (e.arrPor) { M.toast('C-ARR ya fue aprobada por ' + M.user(e.arrPor).nombre); return false; }
     var pend = M.formsPend(e);
     if (pend.length) { M.toast('C-ARR bloqueada: ' + pend.map(function (k) { return k + ' ' + e.forms[k].estado.toLowerCase(); }).join(', ') + '. Sin los formularios aceptados no hay arranque (RN-PT-40)'); return false; }
+    var sinC = M.formsSinContenido(e);
+    if (sinC.length) { M.log(e, 'Intento bloqueado: C-ARR con ' + sinC.join(', ') + ' aceptado(s) sin lo obligatorio diligenciado (RN-PT-40)'); M.persist(); M.toast('C-ARR bloqueada: ' + sinC.join(', ') + ' figura(n) aceptado(s) sin lo obligatorio diligenciado. Un formulario con solo el encabezado no da arranque (RN-PT-40).'); return false; }
+    var brs = M.brechasDe(e);
+    if (brs.length) {
+      /* Con brechas la socia decide con la limitacion a la vista: resumen antes de aprobar */
+      var nas = M.FORM_KEYS.filter(function (k) { return e.forms[k].estado === 'No aplica'; });
+      var body = '<p style="margin:0 0 8px;font-size:13px">El arranque se aprueba con <b>' + brs.length + ' brecha(s)</b>: documentos que el cliente declar\u00f3 que no existen y que la firma admiti\u00f3. El estudio sale con esa limitaci\u00f3n.</p>' + brs.map(function (b) { return '<div class="obl-row" data-arrbr="' + b.k + '-' + b.q + '"><span class="pill t-amber">' + b.k + '</span><span><b>' + M.h(b.l) + '</b><br><span class="src">' + M.h(b.m) + (b.por ? ' \u00b7 admitida por ' + M.h(M.user(b.por).nombre) : '') + '</span></span></div>'; }).join('') + (nas.length ? '<div class="muted" style="font-size:12px;margin-top:8px">No aplican: ' + nas.map(function (k) { return k + ' (' + M.h(e.forms[k].motivoNa || 'sin motivo') + ')'; }).join('; ') + '.</div>' : '');
+      M.modal('<div class="modal-head"><h3>Aprobar el arranque de ' + e.codigo + '</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body" id="arr-resumen">' + body + '</div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="fArrOk" id="arr-ok">' + I('gate') + 'Aprobar con estas brechas</button></div>', 'md');
+      return true;
+    }
+    return arrAprobar(e);
+  };
+  function arrAprobar(e) {
     e.arrPor = M.ME.id; if (M.COLUMNAS.indexOf(e.etapa) <= 2) { e.etapa = M.COLUMNAS[3]; M.moveTasksTo(e, 3); }
-    M.log(e, 'Compuerta C-ARR aprobada por ' + M.ME.nombre + (M.nBrechas(e) ? ' con ' + M.nBrechas(e) + ' brecha(s) declarada(s)' : '') + ': arranque aprobado');
+    M.log(e, 'Compuerta C-ARR aprobada por ' + M.ME.nombre + (M.nBrechas(e) ? ' con ' + M.nBrechas(e) + ' brecha(s) admitida(s) a la vista: ' + M.brechasDe(e).map(function (b) { return b.k + ' \u00b7 ' + b.l; }).join('; ') : '') + ': arranque aprobado');
     M.refreshFicha(); M.toast('C-ARR aprobada: el encargo pasa a An\u00e1lisis'); return true;
+  }
+  ACT.fArrOk = function (el) {
+    var e = F.e;
+    if (M.ME.rol !== 'T-SOC' || (M.esSocioDe && !M.esSocioDe(e))) { M.toast('Solo la socia del encargo aprueba C-ARR'); return false; }
+    if (e.arrPor || M.formsPend(e).length || M.formsSinContenido(e).length) { M.closeModal(el.closest('.modal-bg')); return false; }
+    M.closeModal(el.closest('.modal-bg')); return arrAprobar(e);
   };
   ACT.fAprobar = function () {
     var e = F.e;

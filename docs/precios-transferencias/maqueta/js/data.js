@@ -65,7 +65,7 @@
   /* Expediente semilla: los archivos de los formularios enviados o aceptados (RI-nn + huella) */
   function expSeed(e) {
     var x = [], st = function (k) { return ['Enviado', 'Aceptado'].indexOf(e.forms[k].estado) >= 0; };
-    var add = function (fk, k, n, tam, por) { x.push({ ri: 'RI-' + ('0' + (x.length + 1)).slice(-2), nombre: n, tam: tam, v: 1, por: por, f: '2026-06-20', sha: M.sha(e.id + n), mal: 'OK', alertas: [] }); if (fk) { e.forms[fk].datos[k] = n; } };
+    var add = function (fk, k, n, tam, por) { x.push({ ri: 'RI-' + ('0' + (x.length + 1)).slice(-2), nombre: n, tam: tam, v: 1, por: por, f: '2026-06-20', sha: M.sha(e.id + n), mal: 'OK', alertas: [] }); };
     if (st('F1')) { add('F1', 'organigrama', 'organigrama-grupo.pdf', '0,8 MB', 'cliente'); }
     if (st('F2')) { add('F2', 'matrizXls', 'matriz-operaciones-2025.xlsx', '0,3 MB', 'cliente'); add('F2', 'contratos', 'contratos-intercompania.zip', '4,1 MB', 'cliente'); }
     if (st('F3')) { add('F3', 'eeff', 'eeff-2025-firmados.pdf', '6,2 MB', 'cliente'); }
@@ -223,7 +223,7 @@
   M.encEmpresa = function (e) { return M.cliente(e.clienteId).nombre; };
   M.encVisibles = function () {
     return M.ENCARGOS.filter(function (e) {
-      if (M.ME.cara === 'cliente') { return M.misEmpresas().indexOf(e.clienteId) >= 0; }
+      if (M.ME.cara === 'cliente') { return M.misEmpresas().indexOf(e.clienteId) >= 0 && (!M.accEnc || M.accEnc(M.ACC && M.ACC[M.ME.id], e)); }
       return M.MODO === 'firma' ? (e.tenant === 'firma' || e.tenant === 'ambos') : (e.tenant === 'propia' || e.tenant === 'ambos');
     });
   };

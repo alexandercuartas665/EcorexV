@@ -131,7 +131,7 @@
   /* ---------------- Pestana Documento ---------------- */
   var NSTYLE = { Pendiente: 't-slate', 'Borrador IA': 't-violet', 'En revisi\u00f3n': 't-amber', Aprobado: 't-green', Desactualizado: 't-rose' };
   function insEstado(e, k) {
-    if (/^F\d$/.test(k) || k === 'MAT') { var st = e.forms[k].estado; if (st === 'No aplica') { return { ok: true, txt: k + ' \u00b7 no aplica' }; } return { ok: st === 'Aceptado' && !!e.arrPor, txt: k + ' \u00b7 ' + st + (st === 'Aceptado' && !e.arrPor ? ' (sin C-ARR)' : '') }; }
+    if (/^F\d$/.test(k) || k === 'MAT') { var st = e.forms[k].estado; if (st === 'No aplica') { return { ok: true, txt: k + ' \u00b7 no aplica' }; } var nbr = Object.keys(e.forms[k].brechas || {}).length; return { ok: st === 'Aceptado' && !!e.arrPor, txt: k + ' \u00b7 ' + st + (st === 'Aceptado' && !e.arrPor ? ' (sin C-ARR)' : '') + (nbr ? ' \u00b7 con ' + nbr + ' brecha(s) admitida(s)' : '') }; }
     if (k === 'FC3') { return { ok: !!(e.justMetodo && e.descarte), txt: 'F-C3 \u00b7 ' + (e.justMetodo && e.descarte ? 'guardado' : 'sin guardar') }; }
     if (k === 'MTX') { var a = L.validarMatriz(e).filter(function (x) { return x.sev === 'A'; }).length; return { ok: !a && (e.operaciones || []).length > 0, txt: 'Matriz \u00b7 ' + (e.operaciones || []).length + ' operaci\u00f3n(es)' + (a ? ', ' + a + ' error(es) A' : '') }; }
     if (k === 'CMP') { var n = (e.comparables || []).filter(function (c) { return c.estado === 'Aceptado'; }).length; return { ok: n >= 3, txt: 'Comparables \u00b7 ' + n + ' aceptado(s)' }; }
@@ -296,7 +296,7 @@
     var cli = M.cliente(e.clienteId), nu = null;
     if (!M.USERS.some(function (u) { return u.clienteId === e.clienteId; })) {
       nu = { id: M.uid('cu'), nombre: cli.admNom || ('Administrador ' + cli.nombre), rol: 'C-ADM', rolTxt: 'Administrador del cliente', cara: 'cliente', clienteId: cli.id, color: '#7C3AED', correo: cli.contacto, extra: true };
-      M.USERS.push(nu); M.ACC[nu.id] = { estado: 'Invitado', inv: M.iso(M.TODAY), paso: 'mfa', secs: ALL.slice() };
+      M.USERS.push(nu); M.ACC[nu.id] = { estado: 'Invitado', inv: M.iso(M.TODAY), paso: 'clave', secs: ALL.slice() };
       M.log(e, 'Invitaci\u00f3n al portal enviada a ' + nu.nombre + ' (' + nu.correo + '): administrador del cliente, v\u00e1lida 72 h, con doble factor (correo simulado)');
     }
     M.log(e, 'Encargo activado por ' + M.ME.nombre + ': biblioteca v' + e.bibVer + ' anclada (RN-PT-04), ' + ps.length + ' flujo(s) disparado(s), aviso al cliente sin cifras (RN-PT-96, correo simulado)');
@@ -311,6 +311,7 @@
     if (!S) { S = [(M.EJEMPLO[fk] && M.EJEMPLO[fk][k]) || 'soporte.pdf', '0,5 MB']; }
     var al = k === 'anexos' ? ['Alerta RN-PT-44: la hoja "' + (otro ? otro.nombre : 'OTRO CLIENTE') + '" es de otro cliente de la firma', 'Alerta RN-PT-44: 2 v\u00ednculos externos a otros libros (consolidado-grupo.xlsx)'] : [];
     var r = addExp(e, S[0], S[1], al);
+    if (al.length) { r.alertasCli = ['Aviso: el libro trae hojas o v\u00ednculos que no parecen de su empresa. Rev\u00edselo antes de enviarlo; la firma tambi\u00e9n lo revisar\u00e1 (RN-PT-44).']; }
     M.log(e, 'Archivo ' + r.nombre + ' cargado por ' + M.ME.nombre + ': ' + r.ri + ' v' + r.v + ', ' + r.tam + ', SHA-256 ' + r.sha.slice(0, 8) + '\u2026, antimalware OK (simulado)' + (al.length ? '. ' + al.join('. ') : ''));
     return { nombre: r.nombre, toast: 'Archivo cargado (simulado): ' + r.nombre + ' \u00b7 ' + r.ri + ' v' + r.v + ' \u00b7 SHA-256 ' + r.sha.slice(0, 8) + '\u2026' + (r.tam === '60 MB' ? ' \u00b7 60 MB subidos por partes' : '') + (al.length ? ' \u00b7 ' + al.length + ' alerta(s) RN-PT-44' : ' \u00b7 antimalware OK') };
   };
@@ -318,49 +319,62 @@
   M.expedienteHtml = function (e) {
     var cl = M.ME.cara === 'cliente', x = (e.expediente || []).filter(function (r) { return !cl || esCli(r.por); });
     var html = '<div class="sec" id="exp-sec" style="margin-top:12px"><div class="sec-h">' + I('db') + '<h5>' + (cl ? 'Archivos que usted ha enviado' : 'Expediente del encargo (RN-PT-42: huella y versi\u00f3n, nunca se sobrescribe)') + '</h5><span class="sp"></span><span class="pill t-slate">' + x.length + ' archivo(s)</span></div>';
-    html += x.length ? x.map(function (r) { return '<div class="obl-row" data-ri="' + r.ri + '"><span class="pill t-blue">' + r.ri + '</span><span>' + h(r.nombre) + ' <span class="src">v' + r.v + ' \u00b7 ' + r.tam + ' \u00b7 SHA-256 ' + r.sha.slice(0, 8) + '\u2026 \u00b7 ' + (r.por === 'cliente' ? 'cliente' : h(M.user(r.por).nombre)) + ' \u00b7 ' + M.fd(M.parseIso(r.f)) + '</span>' + (r.alertas.length ? '<br><span style="color:var(--t-rose);font-size:11.5px">' + r.alertas.map(h).join(' \u00b7 ') + '</span>' : '') + '</span></div>'; }).join('') : '<div class="muted" style="font-size:12.5px">Sin archivos.</div>';
+    html += x.length ? x.map(function (r) { return '<div class="obl-row" data-ri="' + r.ri + '"><span class="pill t-blue">' + r.ri + '</span><span>' + h(r.nombre) + ' <span class="src">v' + r.v + ' \u00b7 ' + r.tam + ' \u00b7 SHA-256 ' + r.sha.slice(0, 8) + '\u2026 \u00b7 ' + (r.por === 'cliente' ? 'cliente' : h(M.user(r.por).nombre)) + ' \u00b7 ' + M.fd(M.parseIso(r.f)) + '</span>' + ((cl ? (r.alertasCli || []) : r.alertas).length ? '<br><span class="exp-al" style="color:var(--t-rose);font-size:11.5px">' + (cl ? r.alertasCli : r.alertas).map(h).join(' \u00b7 ') + '</span>' : '') + '</span></div>'; }).join('') : '<div class="muted" style="font-size:12.5px">Sin archivos.</div>';
     return html + '</div>';
   };
 
   /* ---------------- Accesos del cliente (B05, B06, B07) ---------------- */
   var ALL = M.FORM_KEYS;
-  function accDef() { return { 'c-adm': { estado: 'Activo', secs: ALL.slice() }, 'c-col': { estado: 'Activo', secs: ['MAT', 'F4'] }, 'c-adm2': { estado: 'Invitado', inv: '2026-07-14', secs: ALL.slice() }, 'c-adm3': { estado: 'Activo', secs: ALL.slice() } }; }
+  function accDef() { return { 'c-adm': { estado: 'Activo', secs: ALL.slice() }, 'c-col': { estado: 'Activo', secs: ['MAT', 'F4'], encs: ['enc-1'] }, 'c-adm2': { estado: 'Invitado', inv: '2026-07-14', secs: ALL.slice() }, 'c-adm3': { estado: 'Activo', secs: ALL.slice() } }; }
   (M.load('usrx', null) || []).forEach(function (u) { if (!M.user(u.id)) { M.USERS.push(u); } });
   M.ACC = M.load('acc', null) || accDef();
   M.INVIT = M.load('invit', null) || [];
   M.MIN = M.load('min', null) || 0;
-  M.puedeSeccion = function (k) { if (M.ME.cara !== 'cliente') { return true; } var a = M.ACC[M.ME.id]; return !a || a.secs.indexOf(k) >= 0; };
+  /* El acceso es por encargo y por seccion (nota 09: RBAC + ABAC). encs vacio = todos los encargos de su empresa (administrador). */
+  M.accEnc = function (a, e) { return !a || !a.encs || !e || a.encs.some(function (id) { return e.id === id || e.id.indexOf(id + '-c') === 0; }); };
+  M.accVencido = function (a) { return !!(a && a.vence) && a.vence < M.iso(M.TODAY); };
+  M.puedeSeccion = function (k, e) { if (M.ME.cara !== 'cliente') { return true; } var a = M.ACC[M.ME.id]; if (!a) { return true; } if (M.accVencido(a) || !M.accEnc(a, e || M.F.e)) { return false; } return a.secs.indexOf(k) >= 0; };
+  function encCods(a) { return a && a.encs ? a.encs.map(function (id) { var e = M.enc(id); return e ? e.codigo : id; }).join(', ') : 'todos los encargos'; }
   function vencida(inv) { return M.diffDays(M.TODAY, M.parseIso(inv)) > 3; }
   function encsDe(cid) { return M.ENCARGOS.filter(function (e) { return e.clienteId === cid; }); }
   M.accesosHtml = function (e) {
-    var us = M.USERS.filter(function (u) { return u.clienteId === e.clienteId; }), inv = M.INVIT.filter(function (x) { return x.clienteId === e.clienteId; });
-    var row = function (nm, rol, a) { var st = a.estado === 'Activo' ? '<span class="pill t-green">Activo</span>' : vencida(a.inv) ? '<span class="pill t-rose">Invitaci\u00f3n vencida</span>' : '<span class="pill t-amber">Invitado el ' + M.fd(M.parseIso(a.inv)) + ' \u00b7 72 h</span>'; return '<div class="obl-row"><span>' + h(nm) + ' <span class="src">' + h(rol) + ' \u00b7 secciones ' + a.secs.join(', ') + (a.vence ? ' \u00b7 acceso hasta ' + M.fd(M.parseIso(a.vence)) : '') + '</span></span><span class="sp"></span>' + st + '</div>'; };
-    var html = '<div class="sec" id="acc-sec" style="margin-top:12px"><div class="sec-h">' + I('users') + '<h5>Accesos del cliente (RN-PT-98)</h5></div>';
+    var us = M.USERS.filter(function (u) { return u.clienteId === e.clienteId && M.accEnc(M.ACC[u.id], e); }), inv = M.INVIT.filter(function (x) { return x.clienteId === e.clienteId && M.accEnc(x, e); });
+    var row = function (nm, rol, a) { var st = M.accVencido(a) ? '<span class="pill t-rose" data-accv="1">Acceso vencido el ' + M.fd(M.parseIso(a.vence)) + '</span>' : a.estado === 'Activo' ? '<span class="pill t-green">Activo</span>' : vencida(a.inv) ? '<span class="pill t-rose">Invitaci\u00f3n vencida</span>' : '<span class="pill t-amber">Invitado el ' + M.fd(M.parseIso(a.inv)) + ' \u00b7 72 h</span>'; return '<div class="obl-row"><span>' + h(nm) + ' <span class="src">' + h(rol) + ' \u00b7 secciones ' + a.secs.join(', ') + ' \u00b7 ' + (a.encs ? 'solo este encargo' : 'todos los encargos de la empresa') + (a.vence ? ' \u00b7 acceso hasta ' + M.fd(M.parseIso(a.vence)) : '') + '</span></span><span class="sp"></span>' + st + '</div>'; };
+    var html = '<div class="sec" id="acc-sec" style="margin-top:12px"><div class="sec-h">' + I('users') + '<h5>Accesos del cliente (RN-PT-98)</h5></div><div class="muted" id="acc-nota" style="font-size:12px;margin-bottom:6px">Qui\u00e9n entra a los datos del cliente lo decide su administrador: \u00e9l invita a su equipo y a terceros, estos con fecha de vencimiento. La firma ve la lista y recibe el aviso; no invita a nadie a los datos del cliente.</div>';
     html += us.map(function (u) { var a = M.ACC[u.id] || { estado: 'Activo', secs: ALL }; return row(u.nombre, u.rolTxt, a) + (a.estado !== 'Activo' ? '<div style="text-align:right;margin:-4px 0 6px"><button class="btn btn-sm" data-act="reenviarInv" data-u="' + u.id + '">Reenviar invitaci\u00f3n</button></div>' : ''); }).join('');
     html += inv.map(function (x) { return row(x.nombre, x.tipo, x); }).join('');
     return html + '</div>';
   };
-  ACT.reenviarInv = function (el) { var id = el.getAttribute('data-u'), a = M.ACC[id]; a.inv = M.iso(M.TODAY); a.paso = 'mfa'; encsDe(M.user(id).clienteId).forEach(function (e) { M.log(e, 'Invitaci\u00f3n reenviada a ' + M.user(id).nombre + ' por ' + M.ME.nombre + ': v\u00e1lida 72 h (correo simulado)'); }); M.persist(); M.refreshFicha(); M.toast('Invitaci\u00f3n reenviada: v\u00e1lida 72 h'); };
+  ACT.reenviarInv = function (el) { var id = el.getAttribute('data-u'), a = M.ACC[id]; a.inv = M.iso(M.TODAY); a.paso = 'clave'; encsDe(M.user(id).clienteId).forEach(function (e) { M.log(e, 'Invitaci\u00f3n reenviada a ' + M.user(id).nombre + ' por ' + M.ME.nombre + ': v\u00e1lida 72 h (correo simulado)'); }); M.persist(); M.refreshFicha(); M.toast('Invitaci\u00f3n reenviada: v\u00e1lida 72 h'); };
   M.portalGate = function () {
     if (M.ME.cara !== 'cliente') { return false; }
     var a = M.ACC[M.ME.id]; if (!a || a.estado === 'Activo') { return false; }
     var box = '<div class="sec" style="max-width:520px;margin:30px auto" id="pi-box">';
     if (vencida(a.inv)) {
       box += '<div class="sec-h">' + I('lock') + '<h5>Invitaci\u00f3n vencida</h5></div><p id="pi-vencida" style="font-size:13px">La invitaci\u00f3n del ' + M.fd(M.parseIso(a.inv)) + ' era v\u00e1lida por 72 horas y ya venci\u00f3. Pida a la firma que se la reenv\u00ede.</p></div>';
-    } else if ((a.paso || 'mfa') === 'mfa') {
-      box += '<div class="sec-h">' + I('lock') + '<h5>Primer ingreso \u00b7 paso 1 de 2: verificaci\u00f3n en dos pasos</h5></div><p style="font-size:13px;margin:0 0 8px">Bienvenida, ' + h(M.ME.nombre) + '. Invitaci\u00f3n del ' + M.fd(M.parseIso(a.inv)) + ', v\u00e1lida 72 h. Escriba el c\u00f3digo enviado a ' + h(M.ME.correo.replace(/^(.).*@/, '$1***@')) + '.</p><div class="fld"><label>C\u00f3digo de 6 d\u00edgitos</label><input class="in" id="pi-mfa" maxlength="6" placeholder="000000"><span class="help">Simulado: el c\u00f3digo es 482913</span><span class="msg" id="pi-err" style="display:none;color:var(--t-rose)">C\u00f3digo incorrecto</span></div><div style="text-align:right;margin-top:10px"><button class="btn btn-primary" data-act="piVer" id="pi-ver">Verificar</button></div></div>';
+    } else if ((a.paso || 'clave') === 'clave') {
+      box += '<div class="sec-h">' + I('lock') + '<h5>Primer ingreso \u00b7 paso 1 de 3: cree su contrase\u00f1a</h5></div><p style="font-size:13px;margin:0 0 8px">Bienvenida, ' + h(M.ME.nombre) + '. Invitaci\u00f3n del ' + M.fd(M.parseIso(a.inv)) + ', v\u00e1lida 72 h. El enlace del correo solo sirve para llegar aqu\u00ed: la contrase\u00f1a la crea usted.</p><div class="fld"><label>Contrase\u00f1a nueva</label><input class="in" id="pi-clave" type="password" autocomplete="off"><span class="help">M\u00ednimo 12 caracteres. Simulado: no se guarda.</span></div><div class="fld" style="margin-top:8px"><label>Rep\u00edtala</label><input class="in" id="pi-clave2" type="password" autocomplete="off"><span class="msg" id="pi-cerr" style="display:none;color:var(--t-rose)"></span></div><div style="text-align:right;margin-top:10px"><button class="btn btn-primary" data-act="piClave" id="pi-clave-ok">Continuar</button></div></div>';
+    } else if (a.paso === 'mfa') {
+      box += '<div class="sec-h">' + I('lock') + '<h5>Primer ingreso \u00b7 paso 2 de 3: registre su segundo factor</h5></div><p style="font-size:13px;margin:0 0 8px">Abra su aplicaci\u00f3n de autenticaci\u00f3n, escanee el c\u00f3digo y escriba los 6 d\u00edgitos que le muestra. El c\u00f3digo lo genera su tel\u00e9fono, no llega por correo: quien tenga su buz\u00f3n no puede entrar con \u00e9l.</p><div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><div id="pi-qr" style="width:86px;height:86px;border:1px dashed var(--line,#CBD5E1);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:10.5px;text-align:center;color:var(--muted,#64748B)">C\u00f3digo QR<br>(simulado)</div><div class="fld" style="flex:1"><label>C\u00f3digo de 6 d\u00edgitos de la aplicaci\u00f3n</label><input class="in" id="pi-mfa" maxlength="6" placeholder="000000"><span class="help">Simulado: la aplicaci\u00f3n muestra 482913</span><span class="msg" id="pi-err" style="display:none;color:var(--t-rose)">C\u00f3digo incorrecto</span></div></div><div class="muted" style="font-size:12px" id="pi-cada">Desde ahora el portal le pedir\u00e1 este c\u00f3digo en cada ingreso; la sesi\u00f3n se cierra a los 15 minutos sin actividad.</div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn btn-ghost" data-act="piPasskey" id="pi-passkey">Usar una llave de acceso de este equipo</button><button class="btn btn-primary" data-act="piVer" id="pi-ver">Verificar</button></div></div>';
     } else {
-      box += '<div class="sec-h">' + I('shield') + '<h5>Primer ingreso \u00b7 paso 2 de 2: autorizaci\u00f3n de datos</h5></div><label style="display:flex;gap:8px;font-size:13px" id="pi-dlbl"><input type="checkbox" id="pi-datos" style="margin-top:3px"><span>Autorizo a la firma a tratar mis datos personales para prestar el servicio de precios de transferencia, seg\u00fan la Ley 1581 de 2012 y su pol\u00edtica de tratamiento.</span></label><div style="text-align:right;margin-top:10px"><button class="btn btn-primary" data-act="piEntrar" id="pi-entrar">Entrar al portal</button></div></div>';
+      box += '<div class="sec-h">' + I('shield') + '<h5>Primer ingreso \u00b7 paso 3 de 3: autorizaci\u00f3n de datos</h5></div><label style="display:flex;gap:8px;font-size:13px" id="pi-dlbl"><input type="checkbox" id="pi-datos" style="margin-top:3px"><span>Autorizo a la firma a tratar mis datos personales para prestar el servicio de precios de transferencia, seg\u00fan la Ley 1581 de 2012 y su pol\u00edtica de tratamiento.</span></label><div style="text-align:right;margin-top:10px"><button class="btn btn-primary" data-act="piEntrar" id="pi-entrar">Entrar al portal</button></div></div>';
     }
     var esp = M.ENCARGOS.filter(function (e) { return e.clienteId === M.ME.clienteId; });
     if (esp.length) { box = box.replace(/<\/div>$/, '<div class="note" id="pi-esp" style="margin-top:12px;font-size:12.5px">' + I('briefcase') + '<div>Le ' + (esp.length === 1 ? 'espera 1 encargo' : 'esperan ' + esp.length + ' encargos') + ': ' + esp.map(function (e) { return '<b>' + h(M.encTitulo(e)) + '</b>'; }).join(', ') + '. Lo ver\u00e1 al terminar este primer ingreso.</div></div></div>'); }
     M.$('#tab-portal').innerHTML = box; return true;
   };
-  ACT.piVer = function () { var a = M.ACC[M.ME.id], v = M.$('#pi-mfa').value.trim(); if (v !== '482913') { M.$('#pi-err').style.display = 'block'; M.toast('C\u00f3digo incorrecto'); return false; } a.paso = 'datos'; M.persist(); M.renderPortal(); return true; };
+  ACT.piClave = function () {
+    var a = M.ACC[M.ME.id], c1 = M.$('#pi-clave').value, c2 = M.$('#pi-clave2').value, er = M.$('#pi-cerr');
+    var m = c1.length < 12 ? 'La contrase\u00f1a debe tener al menos 12 caracteres' : c1 !== c2 ? 'Las dos contrase\u00f1as no coinciden' : '';
+    if (m) { er.textContent = m; er.style.display = 'block'; M.toast(m); return false; }
+    a.paso = 'mfa'; a.clave = true; M.persist(); M.renderPortal(); return true;
+  };
+  ACT.piVer = function () { var a = M.ACC[M.ME.id], v = M.$('#pi-mfa').value.trim(); if (v !== '482913') { M.$('#pi-err').style.display = 'block'; M.toast('C\u00f3digo incorrecto'); return false; } a.paso = 'datos'; a.mfa = 'aplicaci\u00f3n de autenticaci\u00f3n'; M.persist(); M.renderPortal(); return true; };
+  ACT.piPasskey = function () { var a = M.ACC[M.ME.id]; a.paso = 'datos'; a.mfa = 'llave de acceso'; M.persist(); M.renderPortal(); M.toast('Llave de acceso registrada en este equipo (simulado)'); return true; };
   ACT.piEntrar = function () {
     var a = M.ACC[M.ME.id]; if (!M.$('#pi-datos').checked) { M.$('#pi-dlbl').style.color = 'var(--t-rose)'; M.toast('Debe autorizar el tratamiento de datos para entrar (Ley 1581 de 2012)'); return false; }
     a.estado = 'Activo'; a.activo = M.iso(M.TODAY); delete a.paso;
-    encsDe(M.ME.clienteId).forEach(function (e) { M.log(e, 'Primer ingreso de ' + M.ME.nombre + ': MFA verificado y autorizaci\u00f3n de datos (Ley 1581 de 2012)'); });
+    encsDe(M.ME.clienteId).forEach(function (e) { M.log(e, 'Primer ingreso de ' + M.ME.nombre + ': contrase\u00f1a creada, segundo factor registrado (' + (a.mfa || 'aplicaci\u00f3n de autenticaci\u00f3n') + ') y autorizaci\u00f3n de datos (Ley 1581 de 2012)'); });
     M.persist(); M.renderPortal(); M.toast('Bienvenida: este es su resumen de lo que falta'); return true;
   };
   /* Herramienta de la maqueta (barra de simulacion): pegar una URL como en el navegador */
@@ -385,23 +399,25 @@
     if (M.ME.rol !== 'C-ADM') { return ''; }
     var us = M.USERS.filter(function (u) { return u.clienteId === M.ME.clienteId; }), inv = M.INVIT.filter(function (x) { return x.clienteId === M.ME.clienteId; });
     var html = '<div class="sec" id="equipo" style="margin-top:12px"><div class="sec-h">' + I('users') + '<h5>Mi equipo</h5><span class="sp"></span><button class="btn btn-sm" data-act="equipoInv" id="eq-inv">' + I('plus') + 'Invitar</button></div>';
-    html += us.map(function (u) { var a = M.ACC[u.id] || { secs: ALL, estado: 'Activo' }; return '<div class="obl-row"><span>' + h(u.nombre) + ' <span class="src">' + h(u.rolTxt) + ' \u00b7 ' + a.secs.join(', ') + '</span></span><span class="sp"></span><span class="pill ' + (a.estado === 'Activo' ? 't-green' : 't-amber') + '">' + a.estado + '</span></div>'; }).join('');
-    html += inv.map(function (x) { return '<div class="obl-row" data-inv="' + x.id + '"><span>' + h(x.nombre) + ' <span class="src">' + h(x.tipo) + ' \u00b7 ' + x.secs.join(', ') + (x.vence ? ' \u00b7 hasta ' + M.fd(M.parseIso(x.vence)) : '') + '</span></span><span class="sp"></span><span class="pill t-amber">Invitado</span></div>'; }).join('');
+    html += us.map(function (u) { var a = M.ACC[u.id] || { secs: ALL, estado: 'Activo' }; return '<div class="obl-row"><span>' + h(u.nombre) + ' <span class="src">' + h(u.rolTxt) + ' \u00b7 ' + a.secs.join(', ') + ' \u00b7 ' + encCods(a) + '</span></span><span class="sp"></span><span class="pill ' + (a.estado === 'Activo' ? 't-green' : 't-amber') + '">' + a.estado + '</span></div>'; }).join('');
+    html += inv.map(function (x) { return '<div class="obl-row" data-inv="' + x.id + '"><span>' + h(x.nombre) + ' <span class="src">' + h(x.tipo) + ' \u00b7 ' + x.secs.join(', ') + ' \u00b7 ' + encCods(x) + (x.vence ? ' \u00b7 hasta ' + M.fd(M.parseIso(x.vence)) : '') + '</span></span><span class="sp"></span>' + (M.accVencido(x) ? '<span class="pill t-rose" data-accv="1">Acceso vencido</span>' : '<span class="pill t-amber">Invitado</span>') + '</div>'; }).join('');
     return html + '</div>';
   };
   ACT.equipoInv = function () {
     var body = '<div class="fx"><div class="fld w3"><label>Nombre <span class="req">*</span></label><input class="in" id="eq-nom" value="Tom\u00e1s Tesorer\u00eda"></div><div class="fld w3"><label>Correo <span class="req">*</span></label><input class="in" id="eq-mail" value="tomas@empresademo.test"></div>';
     body += '<div class="fld w3"><label>Tipo</label><select class="in" id="eq-tipo"><option value="Colaborador">Colaborador de la empresa</option><option value="Externo">Invitado externo (asesor, revisor)</option></select></div><div class="fld w3"><label>Acceso hasta</label><input class="in" id="eq-vence" type="date"><span class="help">Obligatorio para externos (RN-PT-98)</span></div>';
+    var mios = M.encVisibles().filter(function (e) { return e.etapa !== 'Presentado'; }).concat(M.encVisibles().filter(function (e) { return e.etapa === 'Presentado'; }));
+    body += '<div class="fld w6"><label>Encargo al que entra <span class="req">*</span></label><select class="in" id="eq-enc">' + mios.map(function (e) { return '<option value="' + e.id + '">' + h(M.encTitulo(e)) + ' \u00b7 ' + h(M.cliente(e.clienteId).nombre) + ' (' + e.codigo + ')</option>'; }).join('') + '</select><span class="help">El acceso es por encargo: no ve los dem\u00e1s a\u00f1os ni las otras sociedades del grupo</span></div>';
     body += '<div class="fld w6"><label>Secciones que puede diligenciar <span class="req">*</span></label><div style="display:flex;gap:14px">' + ALL.map(function (k) { return '<label style="display:flex;gap:5px;font-size:13px"><input type="checkbox" class="eq-s" value="' + k + '">' + k + ' \u00b7 ' + h(M.FORMS[k].titulo) + '</label>'; }).join('') + '</div></div></div>';
     M.modal('<div class="modal-head"><h3>Invitar a su equipo</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' + body + '</div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="eqSave" id="eq-save">' + I('send') + 'Enviar invitaci\u00f3n</button></div>', 'md');
   };
   ACT.eqSave = function (el) {
-    var nom = M.$('#eq-nom').value.trim(), mail = M.$('#eq-mail').value.trim(), tipo = M.$('#eq-tipo').value, ven = M.$('#eq-vence').value, secs = M.$$('.eq-s').filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+    var nom = M.$('#eq-nom').value.trim(), mail = M.$('#eq-mail').value.trim(), tipo = M.$('#eq-tipo').value, ven = M.$('#eq-vence').value, encId = M.$('#eq-enc').value, encI = M.enc(encId), secs = M.$$('.eq-s').filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
     if (!nom || !/@/.test(mail)) { M.toast('Nombre y correo son obligatorios'); return false; }
     if (!secs.length) { M.toast('Elija al menos una secci\u00f3n'); return false; }
     if (tipo === 'Externo' && !ven) { M.$('#eq-vence').closest('.fld').classList.add('err'); M.toast('Un invitado externo necesita fecha de vencimiento del acceso (RN-PT-98)'); return false; }
-    M.INVIT.push({ id: M.uid('inv'), nombre: nom, correo: mail, tipo: tipo === 'Externo' ? 'Invitado externo' : 'Colaborador', secs: secs, vence: ven || '', clienteId: M.ME.clienteId, inv: M.iso(M.TODAY), estado: 'Invitado' });
-    encsDe(M.ME.clienteId).forEach(function (e) { M.log(e, M.ME.nombre + ' invit\u00f3 a ' + nom + ' (' + (tipo === 'Externo' ? 'externo hasta ' + ven : 'colaborador') + ') con las secciones ' + secs.join(', ') + '; invitaci\u00f3n v\u00e1lida 72 h (correo simulado sin cifras)'); });
+    M.INVIT.push({ id: M.uid('inv'), nombre: nom, correo: mail, tipo: tipo === 'Externo' ? 'Invitado externo' : 'Colaborador', secs: secs, encs: [encId], vence: ven || '', clienteId: M.ME.clienteId, inv: M.iso(M.TODAY), estado: 'Invitado' });
+    M.log(encI, M.ME.nombre + ' invit\u00f3 a ' + nom + ' (' + (tipo === 'Externo' ? 'externo hasta ' + ven : 'colaborador') + ') a este encargo con las secciones ' + secs.join(', ') + '; invitaci\u00f3n v\u00e1lida 72 h (correo simulado sin cifras). Aviso a la firma: ' + M.user(encI.gerenteId || 'u-ger').nombre + '.');
     M.closeModal(el.closest('.modal-bg')); M.persist(); M.renderPortal(); M.toast('Invitaci\u00f3n enviada (simulado): v\u00e1lida 72 h; el correo no lleva cifras ni adjuntos (RN-PT-96)'); return true;
   };
 

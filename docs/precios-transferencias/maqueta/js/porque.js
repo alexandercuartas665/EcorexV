@@ -248,26 +248,26 @@ window.PORQUE = {
  },
  "C05": {
   "p": {
-   "1": "Desde Formularios del encargo se invita porque el acceso se otorga por encargo (RBAC + ABAC), no a toda la organizaci\u00f3n del cliente.",
-   "2": "El di\u00e1logo pide tipo, secciones y fecha porque un externo (revisor fiscal, casa matriz) solo debe ver lo necesario y por el tiempo necesario.",
-   "3": "Se bloquea con \"RN-PT-98: falta la fecha\" porque un acceso externo sin vencimiento es un riesgo de confidencialidad; la regla es bloqueante, no una alerta.",
-   "4": "Con la fecha, la invitaci\u00f3n sale y queda \"acceso hasta 2026-09-30\" porque el sistema cerrar\u00e1 ese acceso solo al llegar la fecha; la invitaci\u00f3n misma vence a las 72 horas si no se acepta."
+   "1": "En Formularios ya no hay bot\u00f3n para invitar porque quien decide a qui\u00e9n se le abre la informaci\u00f3n del cliente es el cliente; la nota de Accesos lo dice.",
+   "2": "La firma ve al asesor externo con sus secciones y su fecha porque debe saber qui\u00e9n m\u00e1s tiene acceso al encargo, aunque no lo haya invitado.",
+   "3": "El reloj pasa el 31/07 para probar que el vencimiento se cumple: una fecha que nadie eval\u00faa ser\u00eda solo un texto.",
+   "5": "El acceso figura vencido porque RN-PT-98 obliga a que el acceso de un externo tenga fin; el sistema lo cierra en la fecha, no cuando alguien lo recuerde."
   },
-  "q": "Que el gerente d\u00e9 permiso de consulta a un auditor externo sin dejar abierto de forma indefinida el acceso a la informaci\u00f3n del cliente.",
-  "r": "RN-PT-98: el invitado externo (C-INV) tiene fecha de vencimiento obligatoria y su invitaci\u00f3n vale 72 horas; principio de acceso por encargo del requerimiento (RF-IAM).",
-  "s": "El formulario de invitaci\u00f3n exige la fecha de vencimiento para el tipo externo; sin ella no guarda y cita la regla. Con fecha, registra la invitaci\u00f3n (correo simulado) con el acceso limitado hasta la fecha indicada."
+  "q": "Que la firma sepa qui\u00e9n entra a los datos del cliente sin ser ella quien abre esa puerta, y que el acceso de un tercero se cierre solo.",
+  "r": "Roles del requerimiento: el administrador del cliente (C-ADM) invita a los usuarios de su organizaci\u00f3n y a los externos; la firma no invita terceros a datos del cliente (reserva profesional, Ley 43 de 1990 art. 63). RN-PT-98: el invitado externo tiene fecha de vencimiento obligatoria.",
+  "s": "El sistema deja la invitaci\u00f3n en manos del administrador del cliente, la muestra a la firma en los accesos del encargo con su fecha de vencimiento y, llegada esa fecha, marca el acceso como vencido sin que nadie tenga que acordarse de retirarlo."
  },
  "C06": {
   "p": {
    "1": "La MAT se abre editable porque est\u00e1 Devuelta; el campo Contratos sigue sin archivo y por eso el formulario no podr\u00eda enviarse completo.",
    "2": "Aparece Declarar brecha porque el requerimiento prev\u00e9 que un anexo puede no existir; obligar a adjuntar algo llevar\u00eda a documentos inventados o a bloqueos sin salida.",
-   "3": "La brecha cuenta para C-ARR porque la compuerta acepta \"anexos cargados o brecha declarada\"; el motivo queda registrado y la socia lo ver\u00e1 al aprobar.",
+   "3": "La brecha queda propuesta con su motivo porque el cliente dice que el documento no existe, pero es la firma la que decide si puede trabajar con esa limitaci\u00f3n.",
    "4": "El env\u00edo ya es posible porque el campo qued\u00f3 respondido; sin contrato escrito, el an\u00e1lisis se apoyar\u00e1 en la conducta efectiva de las partes (RN-PT-52).",
    "5": "La MAT queda Enviada con la declaraci\u00f3n de veracidad porque el cliente responde tambi\u00e9n por la brecha que declar\u00f3; la firma recibe el aviso."
   },
   "q": "Que el cliente pueda reenviar la MAT aunque no exista un contrato escrito con el vinculado, dejando constancia del motivo en lugar de un vac\u00edo o un adjunto inventado.",
-  "r": "Estado \"Brecha declarada\" de la solicitud de anexo (RF-ANX del requerimiento) y condici\u00f3n de C-ARR: anexos cargados o brecha declarada; RN-PT-52, porque la conducta efectiva prevalece sobre el contrato.",
-  "s": "El sistema cambia el campo Contratos de Solicitado a Brecha declarada con el motivo escrito, lo cuenta como respondido para poder enviar y para C-ARR, y se lo muestra a la socia al aprobar la compuerta para que decida con esa limitaci\u00f3n a la vista."
+  "r": "Estado \"Brecha declarada\" de la solicitud de anexo (RF-ANX del requerimiento) y validaci\u00f3n P-08 de la nota 10: la firma decide si el anexo queda Aceptado, Devuelto o con brecha; RN-PT-52, porque la conducta efectiva prevalece sobre el contrato.",
+  "s": "El sistema ofrece la brecha solo en los adjuntos que pueden no existir (contratos, organigrama, pol\u00edticas, licencias). Guarda el motivo, la deja propuesta y permite enviar; la firma la admite o no al revisar, y si la admite queda a la vista de la socia antes de aprobar C-ARR."
  },
  "C07": {
   "p": {
@@ -308,12 +308,14 @@ window.PORQUE = {
   "p": {
    "1": "La MAT abre la secci\u00f3n de soportes porque los EEFF, los anexos y los contratos son insumos de la matriz (hoja 10 y validaci\u00f3n V2).",
    "2": "El PDF de 60 MB se carga por partes y recibe RI-01 porque el requerimiento admite archivos grandes con carga multiparte; la huella SHA-256 garantiza que es el archivo firmado.",
-   "3": "El Excel recibe RI-02 y 2 alertas RN-PT-44 porque el chequeo encontr\u00f3 una hoja con nombre de otro cliente y v\u00ednculos externos; es alerta y no bloqueo porque el cliente puede explicar o reemplazar.",
-   "4": "Las alertas se ven junto al archivo con su RI-nn porque cualquier hallazgo posterior de la firma deber\u00e1 citar esa evidencia (RN-PT-91) y porque usar informaci\u00f3n de un cliente para otro est\u00e1 prohibido."
+   "3": "El Excel recibe RI-02 y el chequeo RN-PT-44 encuentra una hoja con el nombre de otra empresa y v\u00ednculos externos; es alerta y no bloqueo porque el cliente puede explicar o reemplazar el archivo.",
+   "4": "El aviso al cliente no nombra a nadie porque decirle de qui\u00e9n es la hoja le revelar\u00eda que esa empresa tambi\u00e9n es cliente de la firma: justo lo que la reserva profesional protege.",
+   "5": "Entra Andr\u00e9s porque el detalle del hallazgo es informaci\u00f3n de la firma: ella s\u00ed debe saber de qu\u00e9 otro cliente es la hoja para tratar el residuo.",
+   "6": "En el expediente la firma ve la alerta completa con el nombre, junto al RI-nn del archivo, porque cualquier hallazgo posterior debe citar esa evidencia (RN-PT-91)."
   },
   "q": "Que el cliente cargue los estados financieros firmados y sus anexos, y que el sistema detecte de una vez si el Excel trae rastros de otra empresa.",
   "r": "RN-PT-42 (RI-nn, SHA-256, versionado), RN-PT-43 (antimalware), RN-PT-44 (Excel con macros, v\u00ednculos externos, hojas ocultas, #REF! o nombres de otro cliente) y archivos hasta 5 GB por partes (RF-ANX).",
-  "s": "El sistema sube el archivo grande por partes, lo pasa por antimalware y le asigna RI-nn y huella; al Excel le corre el chequeo RN-PT-44 con el diccionario de residuos y deja las alertas junto al archivo, sin bloquear la carga."
+  "s": "El sistema sube el archivo grande por partes, lo pasa por antimalware y le asigna RI-nn y huella; al Excel le corre el chequeo RN-PT-44 con el diccionario de residuos. Al cliente le avisa, sin nombres, que el libro trae contenido que no parece suyo; el detalle con el nombre queda en el expediente que ve la firma."
  },
  "C10": {
   "p": {
@@ -887,15 +889,17 @@ window.PORQUE = {
  },
  "H03": {
   "p": {
-   "1": "La pantalla de primer ingreso aparece porque la invitaci\u00f3n del 14/07 sigue vigente (72 horas); si hubiera vencido ver\u00eda otra pantalla.",
-   "2": "El c\u00f3digo equivocado se rechaza porque el MFA es obligatorio para el cliente: el enlace de la invitaci\u00f3n por s\u00ed solo no prueba la identidad.",
-   "3": "Con el c\u00f3digo correcto el sistema a\u00fan no la deja entrar; pide la autorizaci\u00f3n, porque la identidad y el consentimiento son pasos distintos.",
-   "4": "Se bloquea sin autorizar porque la Ley 1581 de 2012 exige autorizaci\u00f3n previa para tratar datos personales; la firma es responsable de los datos de los usuarios.",
-   "5": "Autorizada, entra al resumen de lo que falta porque el primer d\u00eda del cliente debe decirle qu\u00e9 se espera de \u00e9l, no mostrarle un tablero vac\u00edo."
+   "1": "La pantalla de primer ingreso aparece porque la invitaci\u00f3n del 14/07 sigue vigente (72 horas); el enlace del correo solo sirve para llegar hasta aqu\u00ed.",
+   "3": "La contrase\u00f1a corta se rechaza porque el requerimiento pide al menos 12 caracteres: la contrase\u00f1a es el primer factor y la crea la persona, no la firma.",
+   "5": "Ahora pide registrar el segundo factor porque una contrase\u00f1a sola no basta para entrar a informaci\u00f3n financiera del cliente.",
+   "6": "El c\u00f3digo equivocado se rechaza porque debe ser el que genera el tel\u00e9fono de Elena en ese momento.",
+   "7": "El c\u00f3digo sale de su aplicaci\u00f3n y no de un correo: quien tuviera acceso a su buz\u00f3n tendr\u00eda la invitaci\u00f3n, pero no este c\u00f3digo. Desde ahora se pide en cada ingreso.",
+   "8": "Se bloquea sin autorizar porque la Ley 1581 de 2012 exige autorizaci\u00f3n previa para tratar datos personales; la firma es responsable de los datos de los usuarios.",
+   "9": "Autorizada, entra al resumen de lo que falta porque el primer d\u00eda del cliente debe decirle qu\u00e9 se espera de \u00e9l, no mostrarle un tablero vac\u00edo."
   },
   "q": "Que Elena entre por primera vez al portal con la invitaci\u00f3n vigente, pruebe su identidad con el segundo factor y autorice el tratamiento de sus datos antes de ver nada.",
-  "r": "RF-IAM del requerimiento: MFA obligatorio para el cliente e invitaci\u00f3n de 72 horas (RN-PT-98); DAT-01: autorizaci\u00f3n de datos personales al registrarse (Ley 1581 de 2012).",
-  "s": "El sistema valida que la invitaci\u00f3n est\u00e9 dentro de las 72 horas, exige el c\u00f3digo del segundo factor y rechaza el errado, y no deja pasar sin la autorizaci\u00f3n de datos; cumplido todo, muestra el resumen \"Qu\u00e9 me falta\" del encargo."
+  "r": "RF-IAM del requerimiento: MFA obligatorio para el cliente con TOTP o llave de acceso, contrase\u00f1as de m\u00ednimo 12 caracteres e invitaci\u00f3n de 72 horas (RN-PT-98); DAT-01: autorizaci\u00f3n de datos personales al registrarse (Ley 1581 de 2012).",
+  "s": "El sistema valida que la invitaci\u00f3n est\u00e9 dentro de las 72 horas, hace que la persona cree su contrase\u00f1a (m\u00ednimo 12 caracteres), registra un segundo factor que solo ella tiene (aplicaci\u00f3n de autenticaci\u00f3n o llave de acceso) y no deja pasar sin la autorizaci\u00f3n de datos; cumplido todo, muestra el resumen \"Qu\u00e9 me falta\"."
  },
  "H04": {
   "p": {
@@ -912,13 +916,13 @@ window.PORQUE = {
   "p": {
    "1": "\"Equipo de su empresa\" est\u00e1 en el portal del cliente porque invitar a su gente es funci\u00f3n del administrador del cliente, no de la firma.",
    "2": "Elegir Externo cambia el formulario porque un externo (asesor, revisor fiscal) tiene reglas distintas a las de un colaborador de la empresa.",
-   "3": "Marcar la secci\u00f3n F2 limita lo que ver\u00e1 el invitado porque las secciones se asignan por usuario; los dem\u00e1s formularios le aparecer\u00e1n como de otra persona.",
-   "4": "Se rechaza sin fecha porque RN-PT-98 hace obligatorio el vencimiento del acceso externo; el mismo control aplica cuando invita el cliente y cuando invita la firma.",
+   "3": "Marcar la secci\u00f3n F2 limita lo que ver\u00e1 el invitado porque el acceso se da por encargo y por secci\u00f3n; los dem\u00e1s formularios le aparecer\u00e1n como de otra persona y los otros encargos del grupo no los ver\u00e1.",
+   "4": "Se rechaza sin fecha porque RN-PT-98 hace obligatorio el vencimiento del acceso externo; solo el administrador del cliente invita, y la firma ve la invitaci\u00f3n en los accesos del encargo.",
    "5": "Con fecha, la invitaci\u00f3n sale v\u00e1lida 72 horas y el correo no lleva cifras ni adjuntos porque RN-PT-96 proh\u00edbe informaci\u00f3n confidencial en los correos."
   },
   "q": "Que el administrador del cliente reparta el trabajo del encargo entre su equipo y un asesor externo, sin crear accesos externos sin fecha de cierre.",
   "r": "Rol C-ADM (invita usuarios de su organizaci\u00f3n) y C-INV con vencimiento obligatorio (RN-PT-98); secciones asignadas a colaboradores (RF-FRM); RN-PT-96 para el correo de invitaci\u00f3n.",
-  "s": "El sistema permite al C-ADM invitar por tipo (colaborador o externo) y asignar secciones; para el tipo externo exige fecha de vencimiento y rechaza sin ella; con fecha, env\u00eda la invitaci\u00f3n v\u00e1lida 72 horas con un correo que no lleva cifras ni adjuntos."
+  "s": "El sistema permite al C-ADM invitar por tipo (colaborador o externo), para un encargo concreto y con las secciones que elija; para el tipo externo exige fecha de vencimiento y rechaza sin ella; con fecha, env\u00eda la invitaci\u00f3n v\u00e1lida 72 horas con un correo que no lleva cifras ni adjuntos y le avisa a la firma."
  },
  "H06": {
   "p": {
@@ -1229,12 +1233,13 @@ window.PORQUE = {
  "NR08": {
   "p": {
    "1": "El resumen dice \"Sujeci\u00f3n preliminar\" porque las cifras las digit\u00f3 la firma al crear el encargo, sin soporte del cliente.",
-   "4": "Al aceptar el F1 mandan los $ 2.900 millones del cliente, no los $ 2.600 millones estimados, y la diferencia queda en la bit\u00e1cora.",
-   "5": "Sigue preliminar porque falta la matriz de operaciones: con una sola de las dos fuentes no se puede dar por firme."
+   "3": "Junto al patrimonio aparece el aviso de que la firma hab\u00eda estimado $ 2.600 millones y el cliente reporta $ 2.900 millones: la diferencia se ve antes de decidir.",
+   "4": "Al aceptar la matriz mandan los $ 2.900 millones del cliente, no el estimado, y la diferencia queda en la bit\u00e1cora.",
+   "5": "Sigue preliminar porque falta aceptar el F1: con una sola de las dos fuentes no se puede dar por firme."
   },
   "q": "Distinguir la sujeci\u00f3n que la firma estima al crear el encargo de la que queda en firme con los datos del cliente.",
-  "r": "RN-PT-10 y RN-PT-16 de la nota 13: la sujeci\u00f3n se calcula con patrimonio, ingresos y operaciones, y cada conclusi\u00f3n muestra su cifra. Esas cifras son del contribuyente: llegan con el F1 (estados financieros) y la matriz.",
-  "s": "El sistema rotula la sujeci\u00f3n como preliminar mientras el F1 y la matriz no est\u00e9n aceptados. Al aceptar el F1 toma el patrimonio y los ingresos del cliente, deja escrita la diferencia con el estimado de la firma y recalcula."
+  "r": "RN-PT-10 y RN-PT-16 de la nota 13: la sujeci\u00f3n se calcula con patrimonio, ingresos y operaciones, y cada conclusi\u00f3n muestra su cifra. Esas cifras son del contribuyente: llegan en la matriz (hoja 10, cuadre con los estados financieros) y en el F1.",
+  "s": "El sistema rotula la sujeci\u00f3n como preliminar mientras el F1 y la matriz no est\u00e9n aceptados. La matriz llega sin el dato de la firma: el cliente escribe su patrimonio y sus ingresos. Al revisarla, la firma ve la diferencia con su estimado; al aceptarla, mandan las cifras del cliente, queda escrita la diferencia y se recalcula."
  },
  "NR09": {
   "p": {
@@ -2080,6 +2085,80 @@ window.PORQUE = {
   "r": "RN-PT-72: los servicios intragrupo deben acreditar prestacion efectiva, beneficio, no duplicidad y esfuerzo (art. 260-3 par. 2); RN-PT-42 para el archivo con SHA-256 y RI-nn.",
   "s": "Al enviar valida que, si hay servicios, exista la prueba de prestacion; bloquea se\u00f1alando el campo. Al adjuntar, versiona el archivo con huella SHA-256, RI-01 y antimalware, y entonces deja enviar con la declaracion de veracidad."
  },
+ "PC01": {
+  "p": {
+   "1": "El F4 figura Enviado con 0 % porque el avance cuenta solo lo que diligencia el cliente; la primera pregunta la sugiere el sistema a partir de la matriz.",
+   "3": "No se acepta porque lleg\u00f3 solo con el encabezado: aceptarlo dejar\u00eda pasar la compuerta de insumos con el financiamiento en blanco, que es el dolor que origin\u00f3 la regla.",
+   "5": "Vuelve al cliente con la observaci\u00f3n porque los datos del pr\u00e9stamo los declara quien los conoce; la firma no puede llenarlos por \u00e9l."
+  },
+  "q": "Que un formulario que lleg\u00f3 sin nada diligenciado no pase como aceptado solo porque figura Enviado.",
+  "r": "RN-PT-40 de la nota 13: un formulario obligatorio enviado vac\u00edo (solo el encabezado) no puede quedar Aceptado. Criterio de aceptaci\u00f3n 3 del requerimiento: un F4 con solo el encabezado bloquea C-ARR.",
+  "s": "El sistema distingue lo que escribi\u00f3 el cliente de lo que \u00e9l mismo trae del registro o sugiere: si no hay nada propio y faltan obligatorios, no deja aceptar, lo dice con la regla, deja el intento en la bit\u00e1cora y lleva a devolver el formulario."
+ },
+ "PC02": {
+  "p": {
+   "1": "La compuerta dice \"Figuran aceptados sin lo obligatorio: F4\" porque un estado heredado de una migraci\u00f3n no prueba que el formulario tenga datos.",
+   "2": "La aprobaci\u00f3n se bloquea y queda en la bit\u00e1cora: la socia no puede dar arranque sobre un insumo que no existe.",
+   "3": "En Formularios el F4 lleva la marca \"Sin lo obligatorio\" para que el gerente sepa cu\u00e1l devolver al cliente."
+  },
+  "q": "Que el arranque del estudio no se apruebe porque los formularios dicen \"Aceptado\" cuando uno de ellos no tiene contenido.",
+  "r": "RN-PT-40 y criterio de aceptaci\u00f3n 3 del requerimiento: un formulario con solo el encabezado bloquea C-ARR. La compuerta es una decisi\u00f3n de la socia (nota 10).",
+  "s": "El sistema, antes de dejar aprobar la compuerta, revisa el contenido de cada formulario aceptado y no solo su estado. Si a alguno le falta lo obligatorio lo nombra en la compuerta, lo marca en la lista y bloquea la aprobaci\u00f3n."
+ },
+ "PC03": {
+  "p": {
+   "2": "En Estados financieros solo se puede adjuntar: ninguna firma arranca un estudio sin ellos, as\u00ed que no hay \"no existe\".",
+   "3": "En Contratos s\u00ed aparece la brecha porque es frecuente que no haya contrato escrito entre vinculados; el an\u00e1lisis se apoya entonces en la conducta de las partes (RN-PT-52).",
+   "4": "La petici\u00f3n forzada se rechaza en el servidor y queda en la bit\u00e1cora: esconder el bot\u00f3n no es el control, el control es que la regla se eval\u00fae al recibir la petici\u00f3n."
+  },
+  "q": "Que la salida de \"el documento no existe\" no sirva para saltarse los insumos sin los que no hay estudio.",
+  "r": "Nota 09: la matriz es la fuente \u00fanica de las operaciones; los estados financieros firmados y la certificaci\u00f3n del art. 118-1 son prueba. La brecha es un estado de la solicitud de anexo (RF-ANX), pensado para documentos que pueden no existir, como un contrato escrito.",
+  "s": "El sistema marca en el cat\u00e1logo qu\u00e9 adjuntos admiten brecha (contratos, organigrama, pol\u00edtica del grupo, licencia) y cu\u00e1les nunca (matriz, estados financieros, certificado de existencia, certificaci\u00f3n del 118-1, prueba de la prestaci\u00f3n). En los segundos no ofrece el bot\u00f3n y rechaza la petici\u00f3n aunque llegue forzada."
+ },
+ "PC04": {
+  "p": {
+   "3": "Aceptar se bloquea porque la brecha sigue propuesta: el cliente dijo que el documento no existe, pero nadie de la firma ha decidido si se puede trabajar as\u00ed.",
+   "4": "Al admitirla queda el nombre de quien la admiti\u00f3: es una decisi\u00f3n de la firma, con responsable.",
+   "7": "La compuerta ya avisa \"1 brecha admitida a la vista\" antes de que la socia pulse nada.",
+   "8": "Antes de aprobar se abre el resumen de las brechas: la socia decide con la limitaci\u00f3n delante, no se entera despu\u00e9s por la bit\u00e1cora.",
+   "9": "La aprobaci\u00f3n deja escrito con qu\u00e9 brechas se dio el arranque, para quien revise el expediente m\u00e1s adelante."
+  },
+  "q": "Que la socia apruebe el arranque sabiendo qu\u00e9 documentos no existen, y que esa limitaci\u00f3n la haya admitido la firma y no solo declarado el cliente.",
+  "r": "Nota 10, P-08: la firma valida cada anexo y decide Aceptado, Devuelto, No aplica o Brecha declarada. C-ARR es decisi\u00f3n de la socia del encargo y exige anexos cargados o brecha declarada.",
+  "s": "El sistema no deja aceptar el formulario mientras haya una brecha sin decidir. Admitida, la muestra en la lista de formularios, en la compuerta y, al aprobar C-ARR, en un resumen con el documento, el motivo y qui\u00e9n la admiti\u00f3; la aprobaci\u00f3n queda escrita con esas brechas."
+ },
+ "PC05": {
+  "p": {
+   "15": "La firma lee \"Cambi\u00f3: Contratos\" porque el sistema compar\u00f3 la versi\u00f3n devuelta con la reenviada; no tiene que buscar a ojo qu\u00e9 m\u00e1s se movi\u00f3.",
+   "4": "No admitir la brecha crea una observaci\u00f3n en Contratos con el motivo: el cliente sabr\u00e1 exactamente qu\u00e9 se le pide.",
+   "5": "La MAT vuelve con un solo campo abierto porque el resto ya fue revisado; reabrir todo obligar\u00eda a revisar todo otra vez.",
+   "7": "Mario ve qu\u00e9 campo le devolvieron y los dem\u00e1s aparecen bloqueados: no puede cambiar, ni por error, un dato ya revisado.",
+   "8": "Al adjuntar el archivo la brecha desaparece: el documento s\u00ed exist\u00eda."
+  },
+  "q": "Que cuando la firma no admite una brecha el cliente corrija solo eso, sin poder cambiar lo que ya fue revisado, y que la firma vea qu\u00e9 cambi\u00f3.",
+  "r": "Nota 10, P-08 (la firma valida y puede devolver) y requerimiento de formularios: la devoluci\u00f3n va por campo y debe verse la diferencia entre versiones.",
+  "s": "Al no admitir la brecha el sistema abre una observaci\u00f3n en ese campo. Al devolver guarda la versi\u00f3n devuelta y deja editable solo el campo observado. Al reenviar compara las dos versiones y le dice a la firma qu\u00e9 campos cambiaron."
+ },
+ "PC06": {
+  "p": {
+   "1": "Paula ve un encargo de los cuatro del grupo porque la asignaci\u00f3n se hizo para el encargo 2025 de EMPRESA DEMO, no para la empresa entera.",
+   "2": "Dentro del encargo solo la MAT y el F4 son suyos; los dem\u00e1s formularios los llena otra persona."
+  },
+  "q": "Que a una colaboradora del cliente se le pueda encargar un formulario sin abrirle los dem\u00e1s a\u00f1os ni las otras sociedades del grupo.",
+  "r": "Nota 09: acceso por encargo (RBAC + ABAC); el rol C-COL diligencia las secciones y carga los anexos que le asignaron.",
+  "s": "El sistema guarda la asignaci\u00f3n por encargo y por secci\u00f3n. En el portal de la colaboradora solo aparece el encargo asignado y, dentro de \u00e9l, solo puede diligenciar sus secciones."
+ },
+ "PC07": {
+  "p": {
+   "1": "El avance est\u00e1 en 0 % porque nadie ha escrito nada: los datos del registro no cuentan como diligenciados.",
+   "2": "La raz\u00f3n social y el NIT vienen del registro porque son datos que la firma ya tiene verificados con el RUT.",
+   "3": "El n\u00famero de vinculados est\u00e1 en blanco: si llegara con el dato de la firma, compararlo despu\u00e9s con la matriz no probar\u00eda nada.",
+   "4": "Con el primer dato escrito por el cliente el formulario ya tiene contenido propio y el avance empieza a subir."
+  },
+  "q": "Que lo que el cliente reporta sea de verdad su dato y no una copia de lo que la firma digit\u00f3 al crear el encargo.",
+  "r": "Nota 09: los formularios son la fuente de los insumos y la matriz es la fuente \u00fanica de las operaciones. RN-PT-49: el n\u00famero de vinculados y operaciones del F1 se compara con la matriz; esa comparaci\u00f3n solo vale si los dos datos son independientes.",
+  "s": "El sistema trae del registro del cliente solo la identificaci\u00f3n (raz\u00f3n social, NIT, actividad, contacto). Las cifras y los conteos llegan en blanco; el avance cuenta \u00fanicamente lo que escribe el cliente, y al revisar la firma ve la diferencia con su estimado."
+ },
  "Q01": {
   "p": {
    "1": "El F6 figura No aplica porque el sistema lo marco al crear el encargo: la entidad no pertenece a un grupo multinacional (RN-PT-14).",
@@ -2700,7 +2779,7 @@ window.PORQUE = {
    "14": "C-ARR no pasa porque RN-PT-40 exige todos los formularios que aplican Aceptados o No aplica justificado; el F2 sigue pendiente.",
    "16": "El encargo pasa a Validaci\u00f3n porque con todo lo aplicable aceptado se cumple la condici\u00f3n de la compuerta; ahora solo falta la decisi\u00f3n del socio.",
    "18": "La compuerta queda aprobada por la socia porque la nota 10 reserva C-ARR al socio; el encargo pasa a An\u00e1lisis como siguiente etapa del flujo.",
-   "19": "La invitaci\u00f3n no se guarda porque RN-PT-98 exige fecha de vencimiento a todo invitado externo, tambi\u00e9n a los que invita la firma.",
+   "19": "La invitaci\u00f3n no se guarda porque RN-PT-98 exige fecha de vencimiento a todo invitado externo; quien invita es el administrador del cliente, no la firma.",
    "20": "Con vencimiento se env\u00eda y queda en la bit\u00e1cora porque todo acceso otorgado es auditable (RN-PT-97).",
    "3": "La MAT vuelve al cliente con la observaci\u00f3n en el campo porque el proceso P-08 trabaja observaci\u00f3n por campo: el cliente corrige lo se\u00f1alado y nada m\u00e1s.",
    "4": "El cliente ve la observaci\u00f3n en el mismo campo porque la devoluci\u00f3n abre solo lo observado; as\u00ed se evita rehacer un formulario ya revisado.",

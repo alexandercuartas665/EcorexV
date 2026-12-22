@@ -22,17 +22,17 @@
   function permite(roles, nombres) { nombres.split(' ').forEach(function (n) { ROL_ACC[n] = roles; }); }
   permite(R_MET, 'bibNew bibSave parAdd parTar param novParReab novParReabOk aceptarProp');
   permite(['T-MET', 'T-SOC'], 'novParFuente');
-  permite(R_SOC, 'aprobarParams novParReabApr fArr fAprobar novNaApr novNaRev novArrRev novArrRevOk');
-  permite(R_GES, 'formNoAplica formAplicar newEncargo wz wzNit wzNext wzAddVinc wzV wzAddOp wzO wzCreate wzCli fActivar actOk saveProg dispararProg invitarExterno saveInvitado reenviarInv ' +
+  permite(R_SOC, 'aprobarParams novParReabApr fArr fArrOk fAprobar novNaApr novNaRev novArrRev novArrRevOk');
+  permite(R_GES, 'formNoAplica formAplicar newEncargo wz wzNit wzNext wzAddVinc wzV wzAddOp wzO wzCreate wzCli fActivar actOk saveProg dispararProg reenviarInv ' +
     'novRetiro novRetiroOk novAcuseCorr novReq novReqOk novSit ' +
     'novNa novNaOk novVer novVerOk novReab novReabOk novRetOk novMover novUnir novRevAdm novTransf novObsReabrir novEeffc novEeffcOk novVt novVtOk novRz novRzOk novTardOmit novArch novArchRest novUpCorte novUpRean novEeffAcep novDisp');
   /* Lo que la nota 22 reserva a la socia del encargo */
   permite(R_SOC, 'novSusp novSuspOk novReanudar novCanc novCancOk novDeshacer novCerrar novCerrarOk novCorr novCorrOk novReducir');
   permite(R_GER, 'fPublicar');
-  permite(R_VAL, 'formAceptar formDevolver obsCampo obsCerrar novSubir novKdm novKdmPick novKdmUS novUsd novCuadreOk');
+  permite(R_VAL, 'formAceptar formDevolver obsCampo obsCerrar brechaAdm brechaRech novSubir novKdm novKdmPick novKdmUS novUsd novCuadreOk');
   permite(R_DOC, 'importMatriz op addOp rmOp vinc addVinc rmVinc fPaquete toggleComp addComp compImp fc3 fc3Sug fc3Save pliParte ndGen ndAcc ndApr ndFuente vfOk ndQuitar docVerif novEditNodo novEditSave novDianResp novDianCelda novIaFallo');
   permite(R_QA, 'newHallazgo saveHallazgo saveCierre closeHallazgo propCambio');
-  permite(R_CLI, 'portalForm fval tval mval tblAdd tblRm fmulti fileUp fileRm formSubmit formEnviarOk brecha obsResp f2Plantilla f2Recargar f2Conf fillEjemplo piVer piEntrar genLink dlLink lkWait cargarAcuse acuseOk');
+  permite(R_CLI, 'portalForm fval tval mval tblAdd tblRm fmulti fileUp fileRm formSubmit formEnviarOk brecha obsResp f2Plantilla f2Recargar f2Conf fillEjemplo piClave piVer piPasskey piEntrar genLink dlLink lkWait cargarAcuse acuseOk');
   permite(R_CADM, 'equipoInv eqSave');
   permite(R_MET, 'rgFecha rgRec');
   permite(R_GES, 'rgAlc rgCopiar rgCopiarOk');
@@ -50,7 +50,7 @@
   M.ROL_TXT = { 'T-MET': 'metodolog\u00eda', 'T-GER': 'gerente', 'T-SOC': 'socia', 'T-DOC': 'documentador', 'T-QA': 'calidad', 'C-ADM': 'administrador del cliente', 'C-COL': 'colaboradora del cliente' };
   /* Acciones que explican su propio bloqueo con la regla del caso (no con el aviso general) */
   var PROPIO = {};
-  ('aceptarProp aprobarParams bibNew cbcAdd cbcCorreo cbcF6 cbcIng cbcJ cbcN cbcRol cbcXml closeHallazgo fActivar fAprobar fArr fPublicar formAplicar formEnviarOk formNoAplica formSubmit ' +
+  ('aceptarProp aprobarParams bibNew cbcAdd cbcCorreo cbcF6 cbcIng cbcJ cbcN cbcRol cbcXml closeHallazgo fActivar fAprobar fArr fArrOk fPublicar formAplicar formEnviarOk formNoAplica formSubmit ' +
     'imApa imApr imEeff imFin imFuente imGen imGrupo imGrupoDoc imIdioma imIntAdd imProd imProdMat imSinInt imSinIntMot imTrad newEncargo novParReabApr novReab novVer rgAlc rgCopiar spAdd ' +
     'novSusp novReanudar novCanc novDeshacer novNaApr novCerrar novArrRev novCorr novReducir cargarAcuse acuseOk camApr camRech extPedir extAut extRech compImp saveCierre').split(' ').forEach(function (k) { PROPIO[k] = 1; });
   M.ROL_PROPIO = PROPIO;

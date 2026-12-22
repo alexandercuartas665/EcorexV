@@ -232,15 +232,17 @@
     ],
     check: function () { var e = M.enc('enc-1'); return [M.F.simB === M.COLUMNAS[2] && M.gate(e, 'C-ARR').ok && e.etapa === M.COLUMNAS[3], 'C-ARR ' + (M.gate(e, 'C-ARR').ok ? 'OK' : 'NO') + ' \u00b7 etapa ' + e.etapa]; } });
 
-  caso({ id: 'C05', g: 'Formularios del cliente', t: 'Invitado externo sin vencimiento no se crea (RN-PT-98)', actor: 'u-ger', d: 'Se invita a un auditor externo a ver los formularios.', esperado: 'Sin fecha de vencimiento se bloquea; con fecha se env\u00eda la invitaci\u00f3n (simulada).',
+  caso({ id: 'C05', g: 'Formularios del cliente', t: 'La firma no invita terceros a los datos del cliente; el acceso del externo vence solo (RN-PT-98)', actor: 'u-ger', d: 'Mario, administrador del cliente, invit\u00f3 a un asesor externo al F2 de EMPRESA DEMO hasta el 31/07/2026. Andr\u00e9s revisa los accesos.', esperado: 'La firma ve la invitaci\u00f3n con su vencimiento y no tiene bot\u00f3n para invitar; pasada la fecha el acceso figura vencido.',
+    ini: 'Mario ya invit\u00f3 al asesor externo desde su portal (caso H05), para este encargo y con acceso hasta el 31/07/2026.',
+    pre: function () { M.INVIT.push({ id: 'inv-c05', nombre: 'Asesor Externo', correo: 'asesor@externo.test', tipo: 'Invitado externo', secs: ['F2'], encs: ['enc-1'], vence: '2026-07-31', clienteId: 'cl-1', inv: M.iso(M.TODAY), estado: 'Invitado' }); M.persist(); },
     pasos: [
-      ['Abrir EMPRESA DEMO \u00b7 Formularios', '[data-act="invitarExterno"]', function () { X.open('enc-1', 'formularios'); }],
-      ['Pulsar Invitar colaborador externo', '#inv-save', function () { X.click('[data-act="invitarExterno"]'); }],
-      ['Guardar sin fecha: bloqueado', '#inv-vence', function () { X.click('#inv-save'); }],
-      ['Poner vencimiento 30/09/2026 y guardar', '#f-head', function () { X.set('#inv-vence', '2026-09-30'); X.click('#inv-save'); }]
+      ['Abrir EMPRESA DEMO \u00b7 Formularios: la firma no tiene bot\u00f3n para invitar terceros', '#acc-nota', function () { X.open('enc-1', 'formularios'); M.F.simB = !!M.$('[data-act="invitarExterno"]'); }],
+      ['Accesos del cliente: el asesor externo que invit\u00f3 Mario, hasta el 31/07/2026', '#acc-sec', null],
+      ['Adelantar el reloj 20 d\u00edas: pasa el 31/07', '#reloj-res', function () { X.reloj(20); }],
+      ['Cerrar el reloj', '#f-head', function () { X.cerrar(); }],
+      ['Volver a los accesos: el del asesor figura vencido', '#acc-sec [data-accv]', function () { X.open('enc-1', 'formularios'); }]
     ],
-    check: function () { var b = M.enc('enc-1').bitacora[0].t; return [/Invitado externo/.test(b), b]; } });
-
+    check: function () { var x = M.INVIT.filter(function (i) { return i.id === 'inv-c05'; })[0]; return [M.F.simB === false && !M.ACT.invitarExterno && !!x && M.accVencido(x) && !!M.$('#acc-sec [data-accv]'), 'Bot\u00f3n de invitar en la firma: ' + (M.F.simB ? 's\u00ed' : 'no') + ' \u00b7 acceso del externo: ' + (x && M.accVencido(x) ? 'vencido el ' + x.vence : 'vigente')]; } });
   caso({ id: 'D01', g: 'Matriz de operaciones', t: 'Importar Excel con tasa x1.000 y corregirla', actor: 'u-doc', d: 'Se importa la matriz desde Excel; trae un pr\u00e9stamo con tasa 720 %.', esperado: 'Aparece la alerta RN-PT-51 en la celda de tasa; corregida a 7,2 desaparece.',
     pasos: [
       ['Abrir EMPRESA DEMO \u00b7 Matriz', '[data-act="importMatriz"]', function () { X.open('enc-1', 'matriz'); }],
@@ -534,7 +536,7 @@
       var ok = p.estado === 'Aprobado' && p.aprobadoPor === 'Sof\u00eda Socia' && p.festivos.indexOf('2027-09-01') >= 0 && p.festivos.indexOf('2026-12-31') < 0 && p.festivos.indexOf('2027-09-04') < 0 && corre && jnc && p.jnc.length === M.PARAMS[2025].jnc.length + 1 && p.tarifas.b1Larga === 0.12 && M.PARAMS[2025].tarifas.b1Larga === 0.1 && p.cambios.length === 3;
       return [ok, 'AG 2026 ' + p.estado + ' por ' + p.aprobadoPor + ' \u00b7 ' + p.cambios.length + ' cambios \u00b7 vencimiento d\u00edgito 1: ' + M.fd(M.__vA09) + ' -> ' + M.fd(v) + ' \u00b7 JNC nueva solo en 2026: ' + jnc + ' \u00b7 tarifa B1/mes ' + String(p.tarifas.b1Larga).replace('.', ',') + ' %']; } });
 
-  caso({ id: 'C06', g: 'Formularios del cliente', t: 'Brecha declarada: el documento no existe y se dice por qu\u00e9', actor: 'c-adm', d: 'La MAT fue devuelta y no hay contratos escritos con el vinculado. Mario declara la brecha con su motivo.', esperado: 'El campo queda como Brecha declarada, cuenta para enviar y la socia la ve al aprobar C-ARR.',
+  caso({ id: 'C06', g: 'Formularios del cliente', t: 'Brecha declarada: el documento no existe y se dice por qu\u00e9', actor: 'c-adm', d: 'La MAT fue devuelta y no hay contratos escritos con el vinculado. Mario declara la brecha con su motivo.', esperado: 'El campo queda como brecha propuesta con su motivo y deja enviar; la firma decide despu\u00e9s si la admite.',
     ini: 'La MAT de EMPRESA DEMO fue devuelta ("Falta el contrato del pr\u00e9stamo") y el campo Contratos est\u00e1 vac\u00edo; entra Mario (cliente).',
     pre: function () { M.fillForm(M.enc('enc-1'), 'MAT'); var f = M.enc('enc-1').forms.MAT; f.estado = 'Devuelto'; f.obs = ['Falta el contrato del pr\u00e9stamo']; f.datos.contratos = ''; M.persist(); M.setUser('c-adm'); },
     pasos: [
@@ -544,7 +546,7 @@
       ['Pulsar Enviar a la firma', '#ver-lbl', function () { X.click('[data-act="formSubmit"]'); }],
       ['Marcar la declaraci\u00f3n de veracidad y confirmar', '#tab-portal [data-penc="enc-1"] [data-form="MAT"]', function () { X.veraz(); }]
     ],
-    check: function () { var f = M.enc('enc-1').forms.MAT; return [f.estado === 'Enviado' && !!(f.brechas && f.brechas.contratos) && M.nBrechas(M.enc('enc-1')) === 1, 'MAT ' + f.estado + ' \u00b7 brecha: ' + (f.brechas && f.brechas.contratos)]; } });
+    check: function () { var f = M.enc('enc-1').forms.MAT; return [f.estado === 'Enviado' && !!(f.brechas && f.brechas.contratos) && M.brEst(f, 'contratos') === 'Propuesta' && M.nBrechas(M.enc('enc-1')) === 1, 'MAT ' + f.estado + ' \u00b7 brecha ' + M.brEst(f, 'contratos').toLowerCase() + ': ' + (f.brechas && f.brechas.contratos)]; } });
 
   caso({ id: 'C07', g: 'Formularios del cliente', t: 'Observaci\u00f3n por campo: abierta, respondida y cerrada', actor: 'u-ger', d: 'El gerente observa el campo Contratos de la MAT; Mario responde y reenv\u00eda; el gerente cierra y acepta.', esperado: 'La observaci\u00f3n pasa Abierta, Respondida y Cerrada; la MAT queda Aceptada solo despu\u00e9s de cerrarla.',
     ini: 'El cliente ya envi\u00f3 la MAT de EMPRESA DEMO con datos de ejemplo; entra el gerente.',
@@ -581,16 +583,18 @@
     ],
     check: function () { var e = M.enc('enc-1'), d = e.forms.MAT.datos, x = M.expDe(e, d.matrizXls || '-'); return [/plantilla-MAT/.test(d.matrizXls) && (d.hojasLeidas || []).length === 10 && !!x, (d.matrizXls || '-') + ' \u00b7 ' + (x ? x.ri : 'sin RI') + ' \u00b7 ' + (d.hojasLeidas || []).length + ' hojas le\u00eddas']; } });
 
-  caso({ id: 'C09', g: 'Formularios del cliente', t: 'EEFF de 60 MB y anexos con hoja de otro cliente: RI-nn, SHA-256 y alerta', actor: 'c-adm', d: 'Mario carga los estados financieros (60 MB) y un Excel de anexos que trae una hoja de otra empresa y v\u00ednculos externos.', esperado: 'Cada archivo recibe RI-nn y huella; el Excel muestra las alertas RN-PT-44.',
+  caso({ id: 'C09', g: 'Formularios del cliente', t: 'EEFF de 60 MB y anexos con hoja de otro cliente: RI-nn, SHA-256 y alerta', actor: 'c-adm', d: 'Mario carga los estados financieros (60 MB) y un Excel de anexos que trae una hoja de otra empresa y v\u00ednculos externos.', esperado: 'Cada archivo recibe RI-nn y huella. Al cliente se le avisa, sin nombres, que el libro trae contenido que no parece suyo; el detalle con el nombre solo lo ve la firma (reserva profesional).',
     ini: 'La MAT de EMPRESA DEMO fue devuelta con la observaci\u00f3n "Faltan los soportes"; entra Mario (cliente).',
     pre: function () { var f = M.enc('enc-1').forms.MAT; f.estado = 'Devuelto'; f.obs = ['Faltan los soportes']; f.datos.eeff = ''; f.datos.anexos = ''; M.persist(); M.setUser('c-adm'); },
     pasos: [
       ['Abrir la MAT (soportes)', '#tab-portal [data-penc="enc-1"] [data-form="MAT"]', function () { X.click('#tab-portal [data-penc="enc-1"] [data-form="MAT"]'); }],
       ['Adjuntar los estados financieros (60 MB)', '[data-fk="eeff"]', function () { X.click('[data-act="fileUp"][data-k="eeff"]'); }],
-      ['Adjuntar los anexos en Excel', '[data-fk="anexos"]', function () { X.click('[data-act="fileUp"][data-k="anexos"]'); }],
-      ['Ver las alertas del Excel (RN-PT-44) junto al archivo, con su RI-nn y huella', '[data-fk="anexos"]', null]
+      ['Adjuntar los anexos en Excel', '[data-fk="anexos"]', function () { X.click('[data-act="fileUp"][data-k="anexos"]'); M.F.simB = (M.$('[data-fk="anexos"]') || {}).textContent || ''; }],
+      ['Ver el aviso junto al archivo: sin el nombre de nadie, con su RI-nn y huella', '[data-fk="anexos"]', null],
+      ['Entrar como Andr\u00e9s (gerente)', '#top-user', function () { X.user('u-ger'); }],
+      ['Abrir EMPRESA DEMO \u00b7 Formularios: en el expediente la firma s\u00ed ve el detalle', '#exp-sec .exp-al', function () { X.open('enc-1', 'formularios'); }]
     ],
-    check: function () { var e = M.enc('enc-1'), a = M.expDe(e, 'eeff-2025-firmados.pdf'), b = M.expDe(e, 'anexos-eeff-2025.xlsx'); return [!!a && a.tam === '60 MB' && a.sha.length === 64 && !!b && b.alertas.length === 2, (a ? a.ri + ' ' + a.tam : '-') + ' \u00b7 ' + (b ? b.ri + ' con ' + b.alertas.length + ' alertas' : '-')]; } });
+    check: function () { var e = M.enc('enc-1'), a = M.expDe(e, 'eeff-2025-firmados.pdf'), b = M.expDe(e, 'anexos-eeff-2025.xlsx'); var fx = (M.$('#exp-sec') || {}).textContent || ''; return [!!a && a.tam === '60 MB' && a.sha.length === 64 && !!b && b.alertas.length === 2 && /no parecen de su empresa/.test(M.F.simB) && !/COMERCIAL EJEMPLO/.test(M.F.simB) && /es de otro cliente de la firma/.test(fx), (a ? a.ri + ' ' + a.tam : '-') + ' \u00b7 ' + (b ? b.ri + ' con ' + b.alertas.length + ' alertas' : '-') + ' \u00b7 el cliente ' + (/COMERCIAL EJEMPLO/.test(M.F.simB) ? 'S\u00cd' : 'no') + ' ve el nombre de otro cliente']; } });
 
   caso({ id: 'C10', g: 'Formularios del cliente', t: 'C-ARR: la socia no aprueba con un F2 vac\u00edo; con todo aceptado s\u00ed', actor: 'u-soc', d: 'EMPRESA DEMO tiene todos los formularios aceptados menos el F2 (riesgos), que lleg\u00f3 vac\u00edo.', esperado: 'Bloqueada (RN-PT-40); el gerente no puede aceptar un F2 vac\u00edo; tras calificarlo, la socia aprueba y el encargo pasa a An\u00e1lisis.',
     ini: 'EMPRESA DEMO tiene F1, F3, F4, F5, F6 y MAT aceptados y un F2 que lleg\u00f3 vac\u00edo; entra la socia.',
@@ -932,16 +936,19 @@
       ['Elegir la evidencia RI-02 y cerrar', '#f-head', function () { X.set('#hc-ri', 'RI-02'); X.click('#hc-ok'); }]
     ],
     check: function () { var x = M.enc('enc-4').hallazgos[0]; return [M.F.simB === 'Abierto' && x.estado === 'Cerrado' && x.cerradoPor === 'u-qa' && !!x.evidencia, 'Sin evidencia: ' + M.F.simB + ' \u00b7 despu\u00e9s: ' + x.estado + ' por ' + (x.cerradoPor ? M.user(x.cerradoPor).nombre : '-')]; } });
-  caso({ id: 'H03', g: 'Roles y portal', t: 'Primer ingreso: invitaci\u00f3n de 72 h, MFA y autorizaci\u00f3n de datos', actor: 'c-adm2', d: 'Elena (COMERCIAL EJEMPLO) fue invitada el 14/07 y entra por primera vez.', esperado: 'C\u00f3digo errado rechazado; con el correcto y la autorizaci\u00f3n (Ley 1581 de 2012) ve "Qu\u00e9 me falta".',
+  caso({ id: 'H03', g: 'Roles y portal', t: 'Primer ingreso: invitaci\u00f3n de 72 h, contrase\u00f1a, segundo factor y autorizaci\u00f3n de datos', actor: 'c-adm2', d: 'Elena (COMERCIAL EJEMPLO) fue invitada el 14/07 y entra por primera vez.', esperado: 'Crea su contrase\u00f1a (m\u00ednimo 12 caracteres), registra su aplicaci\u00f3n de autenticaci\u00f3n con el c\u00f3digo que ella genera y autoriza el tratamiento de datos (Ley 1581 de 2012); entonces ve "Qu\u00e9 me falta".',
     pasos: [
-      ['Pantalla de primer ingreso', '#pi-mfa', null],
-      ['Escribir un c\u00f3digo equivocado y verificar: rechazado', '#pi-err', function () { X.type('#pi-mfa', '111111'); X.click('#pi-ver'); }],
-      ['Escribir el c\u00f3digo correcto (simulado) y verificar', '#pi-datos', function () { X.type('#pi-mfa', '482913'); X.click('#pi-ver'); }],
+      ['Pantalla de primer ingreso: crear la contrase\u00f1a', '#pi-clave', null],
+      ['Escribir una contrase\u00f1a corta', '#pi-clave', function () { X.type('#pi-clave', 'corta'); }],
+      ['Repetirla y continuar: rechazada, pide al menos 12 caracteres', '#pi-cerr', function () { X.type('#pi-clave2', 'corta'); X.click('#pi-clave-ok'); }],
+      ['Escribir una contrase\u00f1a de 12 caracteres o m\u00e1s', '#pi-clave', function () { X.type('#pi-clave', 'Clave-de-ejemplo-2026'); }],
+      ['Repetirla y continuar: ahora pide registrar el segundo factor', '#pi-qr', function () { X.type('#pi-clave2', 'Clave-de-ejemplo-2026'); X.click('#pi-clave-ok'); }],
+      ['Escribir un c\u00f3digo equivocado de la aplicaci\u00f3n y verificar: rechazado', '#pi-err', function () { X.type('#pi-mfa', '111111'); X.click('#pi-ver'); }],
+      ['Escribir el c\u00f3digo que muestra la aplicaci\u00f3n (simulado) y verificar', '#pi-datos', function () { X.type('#pi-mfa', '482913'); X.click('#pi-ver'); }],
       ['Entrar sin autorizar: bloqueado', '#pi-datos', function () { X.click('#pi-entrar'); M.F.simB = M.ACC['c-adm2'].estado; }],
       ['Autorizar el tratamiento de datos y entrar', '#tab-portal', function () { X.set('#pi-datos', true); X.click('#pi-entrar'); }]
     ],
-    check: function () { return [M.F.simB === 'Invitado' && M.ACC['c-adm2'].estado === 'Activo' && !!M.$('#tab-portal .portal-hero'), 'Antes: ' + M.F.simB + ' \u00b7 ahora ' + M.ACC['c-adm2'].estado]; } });
-
+    check: function () { var a = M.ACC['c-adm2']; return [M.F.simB === 'Invitado' && a.estado === 'Activo' && a.clave === true && /aplicaci/.test(a.mfa || '') && !!M.$('#tab-portal .portal-hero'), 'Antes: ' + M.F.simB + ' \u00b7 ahora ' + a.estado + ' \u00b7 segundo factor: ' + (a.mfa || '-')]; } });
   caso({ id: 'H04', g: 'Roles y portal', t: 'La invitaci\u00f3n vence a las 72 horas', actor: 'c-adm2', d: 'Elena no entr\u00f3 a tiempo: el reloj va en el 20/07.', esperado: 'El portal muestra Invitaci\u00f3n vencida; la firma ve el estado y puede reenviarla.',
     ini: 'Elena (COMERCIAL EJEMPLO) fue invitada el 14/07 y no entr\u00f3 a tiempo; el reloj de la maqueta est\u00e1 en el 20/07/2026.',
     pre: function () { M.TODAY = new Date(2026, 6, 20); M.setUser('c-adm2'); },
@@ -953,7 +960,7 @@
     ],
     check: function () { var a = M.ACC['c-adm2']; return [a.inv === '2026-07-20' && /Invitaci\u00f3n reenviada/.test(M.enc('enc-2').bitacora[0].t), 'Invitaci\u00f3n del ' + a.inv]; } });
 
-  caso({ id: 'H05', g: 'Roles y portal', t: 'La administradora invita a su equipo por secciones; un externo sin fecha se rechaza', actor: 'c-adm', d: 'Mario invita a un asesor externo para el F2.', esperado: 'Sin fecha de vencimiento se rechaza (RN-PT-98); con fecha queda invitado con la secci\u00f3n F2.',
+  caso({ id: 'H05', g: 'Roles y portal', t: 'La administradora invita a su equipo por secciones; un externo sin fecha se rechaza', actor: 'c-adm', d: 'Mario invita a un asesor externo para el F2.', esperado: 'Sin fecha de vencimiento se rechaza (RN-PT-98); con fecha queda invitado a ese encargo, con la secci\u00f3n F2.',
     pasos: [
       ['Equipo de su empresa \u00b7 Invitar', '#eq-tipo', function () { X.click('#eq-inv'); }],
       ['Elegir el tipo Externo', '#eq-tipo', function () { X.set('#eq-tipo', 'Externo'); }],
@@ -961,7 +968,7 @@
       ['Guardar sin fecha de vencimiento: rechazado', '#eq-vence', function () { X.click('#eq-save'); M.F.simB = M.INVIT.length; }],
       ['Poner vencimiento 30/09/2026 y enviar', '#tab-portal', function () { X.set('#eq-vence', '2026-09-30'); X.click('#eq-save'); }]
     ],
-    check: function () { var x = M.INVIT[0]; return [M.F.simB === 0 && !!x && x.vence === '2026-09-30' && x.secs.join() === 'F2', x ? x.nombre + ' \u00b7 ' + x.tipo + ' \u00b7 ' + x.secs.join(',') + ' \u00b7 hasta ' + x.vence : 'sin invitaci\u00f3n']; } });
+    check: function () { var x = M.INVIT[0]; return [M.F.simB === 0 && !!x && x.vence === '2026-09-30' && x.secs.join() === 'F2' && (x.encs || []).join() === 'enc-1', x ? x.nombre + ' \u00b7 ' + x.tipo + ' \u00b7 ' + x.secs.join(',') + ' \u00b7 encargo ' + (x.encs || []).join(',') + ' \u00b7 hasta ' + x.vence : 'sin invitaci\u00f3n']; } });
 
   caso({ id: 'H06', g: 'Roles y portal', t: 'La colaboradora solo ve sus secciones y no abre archivos de otro cliente', actor: 'c-col', d: 'Paula tiene asignados la MAT y el F4. Pega la URL de un archivo de COMERCIAL EJEMPLO.', esperado: 'F1, F2, F3, F5 y F6 aparecen como asignados a otro usuario; la URL ajena da 403 y queda en la bit\u00e1cora de ese encargo.',
     pasos: [
@@ -1429,7 +1436,7 @@
 
   caso({ id: 'NV-D01', g: 'Novedades', t: 'Doble clic en Enviar y en Aprobar', actor: 'u-soc', d: 'Con la red lenta llega dos veces el clic de Enviar del F3 y dos veces el de Aprobar C-ARR.', esperado: 'Una sola acci\u00f3n, una sola entrada en la bit\u00e1cora; el segundo env\u00edo se ignora sin error.',
     ini: 'COMERCIAL EJEMPLO tiene todos sus formularios aceptados y C-ARR sin aprobar; el F3 de EMPRESA DEMO est\u00e1 diligenciado y listo para enviar. La red est\u00e1 lenta.',
-    pre: function () { var e = M.enc('enc-2'); M.formsCliente(e).forEach(function (k) { e.forms[k].estado = 'Aceptado'; }); e.arrPor = null; M.fillForm(M.enc('enc-1'), 'F3'); M.F.nvIgn = 0; M.persist(); },
+    pre: function () { var e = M.enc('enc-2'); M.formsCliente(e).forEach(function (k) { M.fillForm(e, k); e.forms[k].estado = 'Aceptado'; }); e.arrPor = null; M.fillForm(M.enc('enc-1'), 'F3'); M.F.nvIgn = 0; M.persist(); },
     pasos: [
       ['Entrar como Mario (cliente)', '#tab-portal', function () { X.user('c-adm'); }],
       ['Abrir el F3', '[data-act="formSubmit"]', function () { X.click('#tab-portal [data-penc="enc-1"] [data-form="F3"]'); }],
@@ -2461,17 +2468,17 @@
     ],
     check: function () { var e = M.enc('enc-1'), t = e.suj.tipos.filter(function (x) { return x.tipo === '42'; })[0]; return [M.F.simB === true && t.documenta && !t.incompleta && !M.$('#suj-incompleta') && bit('enc-1', /Cambi\u00f3 el alcance del informe local: pasa\(n\) a documentarse el tipo 42/), 'Antes: incompleta \u00b7 ahora: ' + M.num(t.uvt) + ' UVT, documenta \u00b7 cambio de alcance en la bit\u00e1cora']; } });
 
-  caso({ id: 'NR08', g: GN, t: 'La sujeci\u00f3n es preliminar hasta que el cliente entrega sus cifras', actor: 'u-ger', d: 'La firma estim\u00f3 el patrimonio de DEMO ENSAMBLES en $ 2.600 millones al crear el encargo. El cliente envi\u00f3 el F1 con sus estados financieros: $ 2.900 millones. Andr\u00e9s lo acepta.', esperado: 'Al aceptar el F1 mandan las cifras del cliente y queda el rastro de la diferencia; la sujeci\u00f3n sigue preliminar porque falta la matriz.',
-    ini: 'El cliente ya envi\u00f3 el F1 de DEMO ENSAMBLES con sus estados financieros: patrimonio bruto de $ 2.900 millones.',
-    pre: function () { var e = M.enc('enc-9'); M.fillForm(e, 'F1'); e.forms.F1.estado = 'Enviado'; e.forms.F1.datos.patrimonio = String(2900 * MM); M.persist(); },
+  caso({ id: 'NR08', g: GN, t: 'La sujeci\u00f3n es preliminar hasta que el cliente entrega sus cifras', actor: 'u-ger', d: 'La firma estim\u00f3 el patrimonio de DEMO ENSAMBLES en $ 2.600 millones al crear el encargo. El cliente envi\u00f3 la matriz con el cuadre de sus estados financieros: $ 2.900 millones. Andr\u00e9s la acepta.', esperado: 'La firma ve la diferencia antes de aceptar; al aceptar la matriz mandan las cifras del cliente y queda el rastro; la sujeci\u00f3n sigue preliminar porque falta aceptar el F1.',
+    ini: 'El cliente ya envi\u00f3 la matriz de DEMO ENSAMBLES; en la hoja 10 reporta un patrimonio bruto de $ 2.900 millones. El F1 sigue sin aceptar.',
+    pre: function () { var e = M.enc('enc-9'); M.fillForm(e, 'MAT'); e.forms.MAT.estado = 'Enviado'; e.forms.MAT.datos.patrimonio = String(2900 * MM); M.persist(); },
     pasos: [
       ['Abrir DEMO ENSAMBLES \u00b7 Resumen: sujeci\u00f3n preliminar', '#suj-origen', function () { X.open('enc-9', 'resumen'); M.F.simB = M.enc('enc-9').patrimonio; }],
-      ['Ir a Formularios', '#f-body [data-form="F1"]', function () { X.tab('formularios'); }],
-      ['Abrir el F1 que envi\u00f3 el cliente', '[data-act="formAceptar"]', function () { X.click('#f-body [data-form="F1"]'); }],
-      ['Aceptar el F1: mandan las cifras del cliente', '#f-body [data-form="F1"]', function () { X.click('[data-act="formAceptar"]'); }],
-      ['Volver al resumen: sigue preliminar, falta la matriz', '#suj-origen', function () { X.tab('resumen'); }]
+      ['Ir a Formularios', '#f-body [data-form="MAT"]', function () { X.tab('formularios'); }],
+      ['Abrir la matriz que envi\u00f3 el cliente: el patrimonio difiere del estimado', '#est-patrimonio', function () { X.click('#f-body [data-form="MAT"]'); M.F.simC = !!M.$('#est-patrimonio'); }],
+      ['Aceptar la matriz: mandan las cifras del cliente', '#f-body [data-form="MAT"]', function () { X.click('[data-act="formAceptar"]'); }],
+      ['Volver al resumen: sigue preliminar, falta el F1', '#suj-origen', function () { X.tab('resumen'); }]
     ],
-    check: function () { var e = M.enc('enc-9'), o = M.sujOrigen(e); return [M.F.simB === 2600 * MM && e.patrimonio === 2900 * MM && !o.firme && o.falta.length === 1 && /MAT/.test(o.falta[0]) && bit('enc-9', /Cifras de sujeci\u00f3n tomadas del F1 del cliente: Patrimonio bruto: la firma hab\u00eda estimado/), 'Patrimonio ' + M.money(M.F.simB) + ' (firma) -> ' + M.money(e.patrimonio) + ' (cliente) \u00b7 falta: ' + o.falta.join(', ')]; } });
+    check: function () { var e = M.enc('enc-9'), o = M.sujOrigen(e); return [M.F.simB === 2600 * MM && M.F.simC === true && e.patrimonio === 2900 * MM && !o.firme && o.falta.length === 1 && /F1/.test(o.falta[0]) && bit('enc-9', /Cifras de sujeci\u00f3n tomadas de la matriz del cliente[^:]*: Patrimonio bruto: la firma hab\u00eda estimado/), 'Patrimonio ' + M.money(M.F.simB) + ' (firma) -> ' + M.money(e.patrimonio) + ' (cliente) \u00b7 falta: ' + o.falta.join(', ')]; } });
 
   caso({ id: 'NR09', g: GN, t: 'La plantilla del cliente trae un dato distinto: manda el archivo y cambia el alcance', actor: 'c-adm', d: 'Mario diligenci\u00f3 la plantilla de la matriz en su Excel con el principal real del pr\u00e9stamo, $ 4.400 millones; la firma hab\u00eda puesto $ 1.800 millones. Mario carga el archivo.', esperado: 'El resumen muestra lo que trae el archivo y la diferencia con el encargo; al confirmar, las filas del archivo pasan a ser la matriz, el tipo 42 pasa a documentarse y se avisa al gerente.',
     ini: 'La MAT de EMPRESA DEMO fue devuelta con la observaci\u00f3n "Use la plantilla"; Mario la diligenci\u00f3 fuera de l\u00ednea con el principal real del pr\u00e9stamo ($ 4.400 millones) y entra a cargarla.',
@@ -2491,6 +2498,97 @@
       ['Cambiar el pa\u00eds de Demo Servicios Corporativos a Hong Kong: en 2025 ya no lo es', 'tr[data-vid="v-3"]', function () { X.set('tr[data-vid="v-3"] [data-f="pais"]', 'Hong Kong'); }]
     ],
     check: function () { return [M.F.simB === true && !M.$('tr[data-vid="v-3"] .flag-jnc') && L.isJnc('Hong Kong', 2024) && !L.isJnc('Hong Kong', 2025) && M.PARAMS[2024].jnc.length === 37 && M.PARAMS[2025].jnc.length === 25, 'Lista 2024: ' + M.PARAMS[2024].jnc.length + ' jurisdicciones (Hong Kong s\u00ed) \u00b7 lista 2025: ' + M.PARAMS[2025].jnc.length + ' (Hong Kong no)']; } });
+
+  /* ---------------- Portal del cliente: controles que no se saltan con un clic (auditoria, tema 3.8) ---------------- */
+  var GP = 'Portal del cliente: controles';
+  function brPre(e) { var f = e.forms.MAT; M.fillForm(e, 'MAT'); f.estado = 'Enviado'; f.datos.contratos = ''; f.brechas = { contratos: 'La compa\u00f1\u00eda no tiene contratos escritos con este vinculado' }; f.brechaEst = { contratos: { estado: 'Propuesta', por: 'c-adm', f: M.iso(M.TODAY) } }; }
+
+  caso({ id: 'PC01', g: GP, t: 'Un F4 con solo el encabezado no se acepta (RN-PT-40)', actor: 'u-ger', d: 'El F4 de EMPRESA DEMO figura Enviado, pero solo trae respondida la primera pregunta. Andr\u00e9s intenta aceptarlo.', esperado: 'No se acepta: lleg\u00f3 sin nada diligenciado por el cliente. Queda el intento en la bit\u00e1cora y lo que procede es devolverlo.',
+    ini: 'El F4 de EMPRESA DEMO lleg\u00f3 por una carga de plantilla con solo la primera pregunta ("\u00bfHay pr\u00e9stamos con vinculados? S\u00ed"). Por el portal no se puede enviar as\u00ed. Entra Andr\u00e9s (gerente).',
+    pre: function () { var e = M.enc('enc-1'); e.forms.F4.datos = { prestamos: 'S\u00ed' }; e.forms.F4.estado = 'Enviado'; M.persist(); },
+    pasos: [
+      ['Abrir EMPRESA DEMO \u00b7 Formularios: el F4 figura Enviado con 0 %', '#f-body [data-form="F4"]', function () { X.open('enc-1', 'formularios'); }],
+      ['Abrir el F4: solo trae la primera pregunta', '[data-act="formAceptar"]', function () { X.click('#f-body [data-form="F4"]'); }],
+      ['Pulsar Aceptar: bloqueado, lleg\u00f3 solo con el encabezado', '[data-act="formDevolver"]', function () { X.click('[data-act="formAceptar"]'); M.F.simB = M.enc('enc-1').forms.F4.estado; }],
+      ['Pulsar Devolver con observaci\u00f3n', '#pm-in', function () { X.click('[data-act="formDevolver"]'); }],
+      ['Escribir la observaci\u00f3n y confirmar: vuelve al cliente', '#f-body [data-form="F4"]', function () { X.prompt('Lleg\u00f3 solo con la primera pregunta: diligencie los bloques 2 a 7'); }]
+    ],
+    check: function () { var e = M.enc('enc-1'), f = e.forms.F4; return [M.F.simB === 'Enviado' && f.estado === 'Devuelto' && bit('enc-1', /quiso aceptar el F4, que lleg\u00f3 sin nada diligenciado por el cliente/), 'Al intentar aceptar: sigui\u00f3 ' + M.F.simB + ' \u00b7 ahora ' + f.estado]; } });
+
+  caso({ id: 'PC02', g: GP, t: 'C-ARR no arranca con un formulario aceptado que no tiene contenido', actor: 'u-soc', d: 'Los formularios de COMERCIAL EJEMPLO figuran todos Aceptados, pero el F4 solo tiene el encabezado. Sof\u00eda intenta aprobar el arranque.', esperado: 'La compuerta dice cu\u00e1l formulario no sirve y no se deja aprobar: revisa el contenido, no solo el estado (criterio de aceptaci\u00f3n 3).',
+    ini: 'COMERCIAL EJEMPLO viene de una migraci\u00f3n: sus formularios figuran Aceptados, pero el F4 solo trae la primera pregunta. C-ARR est\u00e1 sin aprobar. Entra Sof\u00eda (socia).',
+    pre: function () { var e = M.enc('enc-2'); M.formsCliente(e).forEach(function (k) { M.fillForm(e, k); e.forms[k].estado = 'Aceptado'; }); e.forms.F4.datos = { prestamos: 'S\u00ed' }; e.arrPor = null; M.persist(); },
+    pasos: [
+      ['Abrir COMERCIAL EJEMPLO: la compuerta C-ARR dice qu\u00e9 formulario no sirve', '[data-gate="C-ARR"]', function () { X.open('enc-2', 'resumen'); }],
+      ['Pulsar Aprobar insumos (C-ARR): bloqueado', '[data-gate="C-ARR"]', function () { X.click('#f-arr'); M.F.simB = M.enc('enc-2').arrPor || null; }],
+      ['Ir a Formularios: el F4 est\u00e1 marcado "Sin lo obligatorio"', '[data-fsin="F4"]', function () { X.tab('formularios'); }]
+    ],
+    check: function () { var e = M.enc('enc-2'), g = M.gate(e, 'C-ARR'); return [M.F.simB === null && !e.arrPor && !g.ok && /Figuran aceptados sin lo obligatorio: F4/.test(g.motivo) && bit('enc-2', /Intento bloqueado: C-ARR con F4 aceptado/), 'C-ARR ' + g.estado + ' \u00b7 ' + g.motivo]; } });
+
+  caso({ id: 'PC03', g: GP, t: 'La brecha solo cabe donde el documento puede no existir', actor: 'c-adm', d: 'La MAT fue devuelta. Mario no tiene contratos escritos, y tampoco tiene a la mano los estados financieros firmados.', esperado: 'Los contratos admiten brecha; los estados financieros no: son indispensables. Forzar la brecha desde la sesi\u00f3n se rechaza y queda en la bit\u00e1cora.',
+    ini: 'La MAT de EMPRESA DEMO fue devuelta ("Faltan los soportes"); los campos Contratos y Estados financieros est\u00e1n vac\u00edos. Entra Mario (cliente).',
+    pre: function () { M.fillForm(M.enc('enc-1'), 'MAT'); var f = M.enc('enc-1').forms.MAT; f.estado = 'Devuelto'; f.obs = ['Faltan los soportes']; f.datos.contratos = ''; f.datos.eeff = ''; M.persist(); M.setUser('c-adm'); },
+    pasos: [
+      ['Abrir la MAT devuelta', '[data-fk="eeff"]', function () { X.click('#tab-portal [data-penc="enc-1"] [data-form="MAT"]'); M.F.simB = !M.$('[data-act="brecha"][data-k="eeff"]') && !!M.$('[data-act="brecha"][data-k="contratos"]'); }],
+      ['Estados financieros: solo se pueden adjuntar; no hay "declarar brecha"', '[data-fk="eeff"]', null],
+      ['Contratos: s\u00ed admite declarar brecha', '[data-act="brecha"][data-k="contratos"]', null],
+      ['[Prueba t\u00e9cnica] Forzar la brecha en los estados financieros con la sesi\u00f3n de Mario: rechazada', '#pet-res', function () { X.forzar('Declarar brecha en los estados financieros de la MAT con la sesi\u00f3n de Mario (cliente)', function () { var b = document.createElement('button'); b.setAttribute('data-k', 'eeff'); return M.ACT.brecha(b); }); }]
+    ],
+    check: function () { var e = M.enc('enc-1'), f = e.forms.MAT; return [M.F.simB === true && !(f.brechas && f.brechas.eeff) && bit('enc-1', /quiso declarar brecha en "Estados financieros firmados/), 'Brecha en estados financieros: ' + (f.brechas && f.brechas.eeff ? 'aceptada' : 'rechazada') + ' \u00b7 en contratos: se ofrece']; } });
+
+  caso({ id: 'PC04', g: GP, t: 'La firma admite la brecha y la socia la ve antes de aprobar el arranque', actor: 'u-ger', d: 'El cliente envi\u00f3 la MAT con una brecha en Contratos. Andr\u00e9s la revisa; luego Sof\u00eda aprueba C-ARR.', esperado: 'La MAT no se acepta sin decidir la brecha. Admitida, queda a la vista: la socia ve el resumen de las brechas antes de aprobar y la aprobaci\u00f3n lo deja escrito.',
+    ini: 'Todos los formularios de EMPRESA DEMO est\u00e1n aceptados menos la MAT, que el cliente envi\u00f3 declarando que no tiene contratos escritos con su vinculado. Entra Andr\u00e9s (gerente).',
+    pre: function () { var e = M.enc('enc-1'); M.formsCliente(e).forEach(function (k) { M.fillForm(e, k); e.forms[k].estado = 'Aceptado'; }); brPre(e); e.arrPor = null; M.persist(); },
+    pasos: [
+      ['Abrir EMPRESA DEMO \u00b7 Formularios: la MAT trae 1 brecha', '[data-fbr="MAT"]', function () { X.open('enc-1', 'formularios'); }],
+      ['Abrir la MAT: el cliente propone una brecha en Contratos', '#br-adm-contratos', function () { X.click('#f-body [data-form="MAT"]'); }],
+      ['Pulsar Aceptar sin decidir la brecha: bloqueado', '#br-adm-contratos', function () { X.click('[data-act="formAceptar"]'); M.F.simB = M.enc('enc-1').forms.MAT.estado; }],
+      ['Admitir la brecha', '[data-brecha="contratos"]', function () { X.click('#br-adm-contratos'); }],
+      ['Aceptar la MAT', '#f-body [data-form="MAT"]', function () { X.click('[data-act="formAceptar"]'); }],
+      ['Entrar como la socia', '#top-user', function () { X.user('u-soc'); }],
+      ['Abrir EMPRESA DEMO: la compuerta avisa 1 brecha admitida', '[data-gate="C-ARR"]', function () { X.open('enc-1', 'resumen'); }],
+      ['Pulsar Aprobar insumos (C-ARR): antes muestra las brechas', '#arr-resumen', function () { X.click('#f-arr'); M.F.simC = M.enc('enc-1').arrPor || null; }],
+      ['Aprobar con esa brecha a la vista', '[data-gate="C-ARR"]', function () { X.click('#arr-ok'); }]
+    ],
+    check: function () { var e = M.enc('enc-1'), f = e.forms.MAT; return [M.F.simB === 'Enviado' && M.F.simC === null && M.brEst(f, 'contratos') === 'Admitida' && e.arrPor === 'u-soc' && bit('enc-1', /Compuerta C-ARR aprobada por .* con 1 brecha\(s\) admitida\(s\) a la vista: MAT/), 'Brecha ' + M.brEst(f, 'contratos').toLowerCase() + ' \u00b7 C-ARR ' + (e.arrPor ? 'aprobada por ' + M.user(e.arrPor).nombre : 'pendiente')]; } });
+
+  caso({ id: 'PC05', g: GP, t: 'La firma no admite la brecha: el cliente corrige solo ese campo y la firma ve qu\u00e9 cambi\u00f3', actor: 'u-ger', d: 'El cliente declar\u00f3 que no tiene contratos escritos, pero las notas a los estados financieros los citan. Andr\u00e9s no admite la brecha y devuelve la MAT.', esperado: 'La MAT vuelve al cliente con un solo campo abierto; lo dem\u00e1s, ya revisado, no se puede tocar. Al reenviar, la firma ve que solo cambi\u00f3 Contratos.',
+    ini: 'El cliente envi\u00f3 la MAT de EMPRESA DEMO declarando que no tiene contratos escritos con su vinculado. Entra Andr\u00e9s (gerente).',
+    pre: function () { brPre(M.enc('enc-1')); M.persist(); },
+    pasos: [
+      ['Abrir EMPRESA DEMO \u00b7 Formularios', '#f-body [data-form="MAT"]', function () { X.open('enc-1', 'formularios'); }],
+      ['Abrir la MAT: brecha propuesta en Contratos', '#br-rech-contratos', function () { X.click('#f-body [data-form="MAT"]'); }],
+      ['Pulsar No admitir', '#pm-in', function () { X.click('#br-rech-contratos'); }],
+      ['Escribir el motivo y confirmar: queda una observaci\u00f3n en ese campo', '[data-obs="contratos"]', function () { X.prompt('El contrato existe: lo citan las notas a los estados financieros'); }],
+      ['Devolver con observaci\u00f3n: solo se abre ese campo', '#f-body [data-form="MAT"]', function () { X.click('[data-act="formDevolver"]'); }],
+      ['Entrar como Mario (cliente): ve la MAT devuelta', '#tab-portal [data-penc="enc-1"] [data-form="MAT"]', function () { X.user('c-adm'); }],
+      ['Abrir la MAT: solo puede cambiar Contratos', '#f-devsolo', function () { X.click('#tab-portal [data-penc="enc-1"] [data-form="MAT"]'); M.F.simB = !!(M.$('[data-fk="costos"] input') || {}).disabled && !M.$('[data-act="brecha"][data-k="contratos"]'); }],
+      ['Adjuntar los contratos', '[data-file="contratos"]', function () { X.click('#br-up-contratos'); }],
+      ['Pulsar Responder en la observaci\u00f3n', '#pm-in', function () { X.click('#obs-resp-contratos'); }],
+      ['Escribir la respuesta y guardar', '[data-act="formSubmit"]', function () { X.prompt('Se adjuntan los contratos firmados por las dos partes'); }],
+      ['Pulsar Enviar a la firma', '#ver-lbl', function () { X.click('[data-act="formSubmit"]'); }],
+      ['Marcar la declaraci\u00f3n de veracidad y confirmar', '#tab-portal [data-penc="enc-1"] [data-form="MAT"]', function () { X.veraz(); }],
+      ['Entrar como Andr\u00e9s (gerente)', '#top-user', function () { X.user('u-ger'); }],
+      ['Abrir EMPRESA DEMO \u00b7 Formularios', '#f-body [data-form="MAT"]', function () { X.open('enc-1', 'formularios'); }],
+      ['Abrir la MAT reenviada: el sistema dice qu\u00e9 cambi\u00f3', '#f-cambios', function () { X.click('#f-body [data-form="MAT"]'); }]
+    ],
+    check: function () { var e = M.enc('enc-1'), f = e.forms.MAT; return [M.F.simB === true && f.estado === 'Enviado' && (f.cambios || []).join() === 'contratos' && !(f.brechas && f.brechas.contratos) && !!f.datos.contratos && bit('enc-1', /MAT reenviado: cambi\u00f3 "Contratos intercompa/), 'MAT ' + f.estado + ' \u00b7 cambi\u00f3: ' + (f.cambios || []).join(', ') + ' \u00b7 los dem\u00e1s campos estaban ' + (M.F.simB ? 'cerrados' : 'abiertos')]; } });
+
+  caso({ id: 'PC06', g: GP, t: 'La colaboradora solo ve el encargo que le asignaron', actor: 'c-col', d: 'Paula tiene asignados la MAT y el F4 del encargo 2025 de EMPRESA DEMO. El grupo tiene otros a\u00f1os y otra sociedad con la misma firma.', esperado: 'En su portal aparece solo ese encargo: el acceso es por encargo y por secci\u00f3n, no por empresa.',
+    pasos: [
+      ['Portal de Paula: solo aparece el encargo que le asignaron', '#tab-portal [data-penc="enc-1"]', null],
+      ['Sus secciones son la MAT y el F4; las dem\u00e1s las llena otra persona', '#tab-portal [data-penc="enc-1"] [data-form="F1"]', null]
+    ],
+    check: function () { var v = M.encVisibles(), tot = M.ENCARGOS.filter(function (e) { return M.misEmpresas().indexOf(e.clienteId) >= 0; }).length; return [v.length === 1 && v[0].id === 'enc-1' && tot > 1 && !M.$('#tab-portal [data-penc="enc-13"]') && M.puedeSeccion('MAT', v[0]) && !M.puedeSeccion('F1', v[0]) && !M.puedeSeccion('MAT', M.enc('enc-13')), 'Ve ' + v.length + ' de los ' + tot + ' encargos del grupo \u00b7 secciones: MAT y F4']; } });
+
+  caso({ id: 'PC07', g: GP, t: 'Las cifras las escribe el cliente: el formulario no llega con el dato de la firma', actor: 'c-adm', d: 'Mario abre el F1 de DEMO ENVASES ANDINA, que nadie ha tocado.', esperado: 'La identificaci\u00f3n viene del registro del cliente, pero el n\u00famero de vinculados y de operaciones llega en blanco y el avance en 0 %: lo que el cliente reporta es suyo, no un eco de lo que digit\u00f3 la firma.',
+    pasos: [
+      ['Abrir el F1 de DEMO ENVASES ANDINA: avance 0 %', '#f-pct', function () { X.click('#tab-portal [data-penc="enc-13"] [data-form="F1"]'); M.F.simB = !!M.$('[data-fk="razon"] input').value && !M.$('[data-fk="nVinc"] input').value && !M.$('[data-fk="nOps"] input').value && M.$('#f-pct').textContent === '0%'; }],
+      ['La raz\u00f3n social y el NIT vienen del registro del cliente', '[data-fk="razon"]', null],
+      ['El n\u00famero de vinculados est\u00e1 en blanco: lo reporta el cliente', '[data-fk="nVinc"]', null],
+      ['Escribir 3 vinculados: ahora s\u00ed hay contenido propio', '[data-fk="nVinc"]', function () { X.type('[data-fk="nVinc"] input', '3'); }]
+    ],
+    check: function () { var e = M.enc('enc-13'), d = M.formDatos(e, 'F1'); return [M.F.simB === true && d.nVinc === '3' && M.formPropio(e, 'F1') === 1, 'Al abrir: en blanco y 0 % \u00b7 despu\u00e9s: ' + d.nVinc + ' vinculados escritos por el cliente, avance ' + M.formAvance(e, 'F1') + ' %']; } });
 
   /* ---------------- Ejecucion ---------------- */
   var RUN = { c: null, i: 0, auto: false, speed: 900, res: M.load('simres', {}), timer: null, queue: null };

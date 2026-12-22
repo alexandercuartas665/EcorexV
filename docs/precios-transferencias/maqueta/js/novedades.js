@@ -565,6 +565,7 @@
   ACT.novTransf = function (el) {
     var de = M.user(el.getAttribute('data-de')), a = M.user(el.getAttribute('data-a')), e = M.F.e;
     a.rol = 'C-ADM'; a.rolTxt = 'Administrador del cliente'; de.activo = false; de.retiro = M.iso(M.TODAY);
+    if (M.ACC[a.id]) { M.ACC[a.id].secs = M.FORM_KEYS.slice(); delete M.ACC[a.id].encs; }
     (M.INVIT || []).forEach(function (x) { if (x.clienteId === de.clienteId && !x.invitadoPor) { x.invitadoPor = de.id; } });
     M.log(e, 'Rol C-ADM transferido de ' + de.nombre + ' a ' + a.nombre + '; ' + de.nombre + ' pierde el acceso; sus invitaciones siguen vigentes y lo que envi\u00f3 queda a su nombre');
     M.persist(); M.refreshFicha(); M.toast('C-ADM transferido a ' + a.nombre);

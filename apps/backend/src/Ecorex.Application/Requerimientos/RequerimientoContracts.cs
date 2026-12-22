@@ -391,7 +391,7 @@ public sealed record BasketResumenProveedorDto(
 
 /// <summary>Estado de la planificacion de una necesidad: cantidades y sus hijos.</summary>
 /// <summary>Una compra planificada o en curso con su fecha de PAGO al proveedor (fecha de compra + dias de credito),
-/// para la grafica de dinero comprometido con proveedores. Total = con IVA y descuento.</summary>
+/// para la grafica de dinero comprometido con proveedores. Total = con IVA, descuento y flete.</summary>
 public sealed record CompromisoPagoDto(
     Guid HijoId,
     Guid RequerimientoId,
@@ -403,6 +403,13 @@ public sealed record CompromisoPagoDto(
     DateTimeOffset FechaPago,
     decimal Total,
     RequerimientoEstado Estado);
+
+/// <summary>Compras para la grafica de pagos: las que suman (por pagar) y las planificadas con fecha vencida sin
+/// orden (por reprogramar). <see cref="Hoy"/> es la fecha local de la empresa, no la del servidor.</summary>
+public sealed record CompromisosPagoDto(DateTime Hoy, IReadOnlyList<CompromisoPagoDto> Lineas);
+
+/// <summary>Resultado de reprogramar compras vencidas: cuantas se movieron de fecha.</summary>
+public sealed record ReprogramarComprasResult(bool Ok, string? Error, int Movidas);
 
 public sealed record PlanificacionDto(
     Guid RequerimientoId,
@@ -459,9 +466,13 @@ public interface IRequerimientoService
     /// <summary>Reemplaza el conjunto de hijos de una necesidad. Valida que la suma NO exceda al padre;
     /// pone el padre en Planificado si queda con hijos (o Recibido si queda sin ninguno). Devuelve el nuevo estado.</summary>
     Task<PlanificacionDto?> GuardarHijosAsync(GuardarHijosRequest req, CancellationToken ct = default);
-    /// <summary>Compras con proveedor, fecha y valor que siguen vivas (necesidad no cerrada; linea planificada, en
-    /// orden de compra o ya gestionada) con su fecha de pago, para proyectar el dinero que se va a necesitar.</summary>
-    Task<IReadOnlyList<CompromisoPagoDto>> ListCompromisosPagoAsync(CancellationToken ct = default);
+    /// <summary>Compras con proveedor, fecha y valor para proyectar el dinero que se va a necesitar: planificadas, en
+    /// orden de compra, emitidas y tambien las recibidas mientras no llegue su fecha de pago. Lo que ya se da por
+    /// pagado no viene (ver <see cref="ComprasPago.Situacion"/>).</summary>
+    Task<CompromisosPagoDto> ListCompromisosPagoAsync(CancellationToken ct = default);
+    /// <summary>Cambia la fecha de compra de varias lineas planificadas (todo o nada). Rechaza fechas pasadas y lineas
+    /// ya comprometidas (en orden de compra o gestionadas).</summary>
+    Task<ReprogramarComprasResult> ReprogramarComprasAsync(IReadOnlyList<Guid> hijoIds, DateTime nuevaFecha, CancellationToken ct = default);
 
     /// <summary>Planifica de una sola vez varias necesidades del mismo producto (vista consolidada): AGREGA
     /// una distribucion a cada una con proveedor/precio/fecha compartidos, sin tocar las existentes, validando

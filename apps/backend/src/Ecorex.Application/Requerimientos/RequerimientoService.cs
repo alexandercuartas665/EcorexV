@@ -383,28 +383,65 @@ public sealed class RequerimientoService : IRequerimientoService
                 h.IvaPct ?? ComprasFiscal.IvaDefault, h.DescuentoPct, h.DescuentoValor, h.CreditoDias)).ToList());
     }
 
-    public async Task<IReadOnlyList<CompromisoPagoDto>> ListCompromisosPagoAsync(CancellationToken ct = default)
+    public async Task<CompromisosPagoDto> ListCompromisosPagoAsync(CancellationToken ct = default)
     {
-        // Lineas vivas con proveedor y fecha de compra; las necesidades cerradas ya no comprometen caja.
+        var hoy = (await HoyTenantAsync(ct)).ToDateTime(TimeOnly.MinValue);
+        // Con orden emitida cuenta aunque la necesidad ya este cerrada (recibida a credito = se debe). Sin orden
+        // emitida, una necesidad cerrada ya no se va a comprar.
         var rows = await (from h in _db.RequerimientoCompraHijos.AsNoTracking()
                           join r in _db.RequerimientosCompra.AsNoTracking() on h.RequerimientoId equals r.Id
                           where h.ProveedorId != null && h.FechaProgramadaCompra != null && h.PrecioUnitario > 0
-                                && r.Estado != RequerimientoEstado.Cerrado && h.Estado != RequerimientoEstado.Cerrado
-                          select new { h, r.Descripcion }).ToListAsync(ct);
-        if (rows.Count == 0) { return Array.Empty<CompromisoPagoDto>(); }
+                                && (h.Estado == RequerimientoEstado.Ejecutado || h.Estado == RequerimientoEstado.Cerrado
+                                    || r.Estado != RequerimientoEstado.Cerrado)
+                          select new { h, r.Descripcion, r.ItemId }).ToListAsync(ct);
+        if (rows.Count == 0) { return new CompromisosPagoDto(hoy, Array.Empty<CompromisoPagoDto>()); }
+
+        // Flete como en la orden: cada orden emitida reparte el suyo entre sus lineas; lo que aun no tiene orden va junto.
+        var flete = new Dictionary<Guid, decimal>();
+        var grupos = rows.GroupBy(x => x.h.TaskItemId).Select(g => g.ToList()).ToList();
+        var fletes = await FletesPorGrupoAsync(grupos.Select(g => (IReadOnlyList<OcFleteLinea>)g.Select(x => new OcFleteLinea(
+            ClaveProducto(x.ItemId, x.Descripcion), x.h.ProveedorId!.Value, x.h.PrecioUnitario, x.h.Cantidad)).ToList()).ToList(), ct);
+        for (var g = 0; g < grupos.Count; g++)
+        {
+            for (var k = 0; k < grupos[g].Count; k++) { flete[grupos[g][k].h.Id] = fletes[g][k]; }
+        }
+
         var provIds = rows.Select(x => x.h.ProveedorId!.Value).Distinct().ToList();
         var provs = await _db.Terceros.AsNoTracking().Where(t => provIds.Contains(t.Id))
             .ToDictionaryAsync(t => t.Id, t => t.Nombre, ct);
-        return rows.Select(x =>
+        var lineas = rows.Select(x =>
         {
             var h = x.h;
             var compra = h.FechaProgramadaCompra!.Value;
             var total = ComprasFiscal.Calcular(h.PrecioUnitario, h.Cantidad, h.IvaPct ?? ComprasFiscal.IvaDefault,
-                h.DescuentoPct, h.DescuentoValor).Total;
+                h.DescuentoPct, h.DescuentoValor, flete[h.Id]).Total;
             return new CompromisoPagoDto(h.Id, h.RequerimientoId, x.Descripcion, h.ProveedorId!.Value,
                 provs.TryGetValue(h.ProveedorId!.Value, out var pn) ? pn : "(proveedor)",
                 compra, h.CreditoDias, compra.AddDays(h.CreditoDias ?? 0), total, h.Estado);
-        }).OrderBy(c => c.FechaPago).ToList();
+        }).Where(c => ComprasPago.Situacion(c.Estado, c.FechaCompra.Date, c.FechaPago.Date, hoy) != CompromisoSituacion.Pagada)
+          .OrderBy(c => c.FechaPago).ToList();
+        return new CompromisosPagoDto(hoy, lineas);
+    }
+
+    public async Task<ReprogramarComprasResult> ReprogramarComprasAsync(IReadOnlyList<Guid> hijoIds, DateTime nuevaFecha, CancellationToken ct = default)
+    {
+        if (_tenant.TenantId is not Guid) { return new ReprogramarComprasResult(false, "Sin tenant en contexto.", 0); }
+        var ids = (hijoIds ?? Array.Empty<Guid>()).Distinct().ToList();
+        if (ids.Count == 0) { return new ReprogramarComprasResult(false, "No hay compras para reprogramar.", 0); }
+        var hoy = (await HoyTenantAsync(ct)).ToDateTime(TimeOnly.MinValue);
+        if (nuevaFecha.Date < hoy) { return new ReprogramarComprasResult(false, "La nueva fecha de compra no puede ser anterior a hoy.", 0); }
+
+        var hijos = await _db.RequerimientoCompraHijos.Where(h => ids.Contains(h.Id)).ToListAsync(ct);
+        if (hijos.Count != ids.Count) { return new ReprogramarComprasResult(false, "Alguna de las compras ya no existe. Actualiza e intenta de nuevo.", 0); }
+        if (hijos.Any(h => h.TaskItemId is not null || h.Estado is RequerimientoEstado.EnOrdenCompra
+                or RequerimientoEstado.Ejecutado or RequerimientoEstado.Cerrado))
+        {
+            return new ReprogramarComprasResult(false, "Alguna de las compras ya esta en orden de compra: no se puede cambiar su fecha desde aqui.", 0);
+        }
+        var fecha = new DateTimeOffset(DateTime.SpecifyKind(nuevaFecha.Date, DateTimeKind.Unspecified), TimeSpan.Zero);
+        foreach (var h in hijos) { h.FechaProgramadaCompra = fecha; }
+        await _db.SaveChangesAsync(ct);
+        return new ReprogramarComprasResult(true, null, hijos.Count);
     }
 
     public async Task<IReadOnlyList<RequerimientoOpcionDto>> ListProveedoresAsync(CancellationToken ct = default)
@@ -2090,10 +2127,14 @@ public sealed class RequerimientoService : IRequerimientoService
 
     // Punto #4: flete por linea de la Orden de compra, resuelto desde las ofertas del proveedor (ver OcFletes).
     private async Task<IReadOnlyList<decimal>> FletesDeLineasAsync(IReadOnlyList<OcFleteLinea> lineas, CancellationToken ct)
+        => lineas.Count == 0 ? Array.Empty<decimal>() : (await FletesPorGrupoAsync([lineas], ct))[0];
+
+    // Igual, para varias ordenes a la vez (una sola lectura de ofertas): el flete global se reparte DENTRO de cada grupo.
+    private async Task<IReadOnlyList<IReadOnlyList<decimal>>> FletesPorGrupoAsync(IReadOnlyList<IReadOnlyList<OcFleteLinea>> grupos, CancellationToken ct)
     {
-        if (lineas.Count == 0) { return Array.Empty<decimal>(); }
         var fletes = await _config.GetCotizacionFletesAsync(ct);
-        if (fletes.Count == 0) { return new decimal[lineas.Count]; }
+        if (fletes.Count == 0) { return grupos.Select(g => (IReadOnlyList<decimal>)new decimal[g.Count]).ToList(); }
+        var lineas = grupos.SelectMany(g => g).ToList();
         var claves = lineas.Select(l => l.Clave).Distinct().ToList();
         var provs = lineas.Select(l => l.ProveedorId).Distinct().ToList();
         var ofertas = (await _db.RequerimientoCotizaciones.AsNoTracking()
@@ -2102,7 +2143,7 @@ public sealed class RequerimientoService : IRequerimientoService
                 .ToListAsync(ct))
             .Select(c => new OcFleteOferta(c.Id, c.ClaveProducto, c.ProveedorId, c.PrecioUnitario, c.FechaCotizacion ?? c.CreatedAt))
             .ToList();
-        return OcFletes.Asignar(lineas, ofertas, fletes);
+        return grupos.Select(g => OcFletes.Asignar(g, ofertas, fletes)).ToList();
     }
 
     public async Task<IReadOnlyList<ProveedorContactoItemDto>> ListContactosAsync(Guid proveedorId, CancellationToken ct = default)

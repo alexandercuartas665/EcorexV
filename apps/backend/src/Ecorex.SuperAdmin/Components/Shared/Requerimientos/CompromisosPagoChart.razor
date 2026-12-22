@@ -4,19 +4,21 @@
 @inject IRequerimientoService Svc
 
 @* Dinero comprometido con proveedores (pestana Planificacion): cuanto hay que pagar por SEMANA, partido por
-   proveedor. Fecha de pago = fecha de compra + dias de credito de la linea (sin credito = contado). Suma todas
-   las compras vivas del tenant; las lineas del producto abierto llegan del padre CON lo que se esta editando
-   (aun sin guardar) y reemplazan a las guardadas de esas mismas necesidades. Su parte va rayada. *@
+   proveedor. Fecha de pago = fecha de compra + dias de credito de la linea (sin credito = contado). Suma las
+   compras por pagar del tenant (incluye lo ya recibido hasta su fecha de pago); lo planificado con fecha vencida
+   y sin orden NO suma: va en un aviso para reprogramarlo (ver ComprasPago.Situacion). Las lineas del producto
+   abierto llegan del padre CON lo que se esta editando (aun sin guardar) y reemplazan a las guardadas de esas
+   mismas necesidades, salvo las que ya tienen orden emitida (inmutables). Su parte va rayada. *@
 <div class="cpc">
     <div class="cpc-head">
         <div>
             <strong>Dinero a pagar a proveedores</strong>
-            <span class="cpc-sub">por @(_mensual ? "mes" : "semana") de pago (fecha de compra + credito), @AlcanceTexto</span>
+            <span class="cpc-sub">por @(_mensual ? "mes" : "semana") de pago (fecha de compra + credito), con IVA y flete, @AlcanceTexto</span>
         </div>
         <div class="cpc-ctrls">
             <div class="cpc-seg" role="group" aria-label="Que compras incluir">
                 <button type="button" class="cpc-segbtn @(_alcance == Alcance.Planificadas ? "on" : "")" title="Compras guardadas en planificacion que aun no van a orden de compra" @onclick="() => _alcance = Alcance.Planificadas">Planificadas</button>
-                <button type="button" class="cpc-segbtn @(_alcance == Alcance.EnOrden ? "on" : "")" title="Compras ya enviadas a orden de compra (en tramite o emitida)" @onclick="() => _alcance = Alcance.EnOrden">En orden de compra</button>
+                <button type="button" class="cpc-segbtn @(_alcance == Alcance.EnOrden ? "on" : "")" title="Compras ya enviadas a orden de compra (en tramite, emitida o recibida sin llegar su fecha de pago)" @onclick="() => _alcance = Alcance.EnOrden">En orden de compra</button>
                 <button type="button" class="cpc-segbtn @(_alcance == Alcance.Ambas ? "on" : "")" @onclick="() => _alcance = Alcance.Ambas">Ambas</button>
             </div>
             <div class="cpc-seg" role="group" aria-label="Periodo">
@@ -40,13 +42,72 @@
     }
     else
     {
-        var lineas = Lineas();
+        var todas = Lineas();
+        var lineas = todas.Where(l => EnAlcance(l) && SituacionDe(l) == CompromisoSituacion.PorPagar).ToList();
+        // El aviso no depende del filtro: siempre dice todas las vencidas.
+        var vencidas = todas.Where(l => SituacionDe(l) == CompromisoSituacion.SinComprar).OrderBy(l => l.FechaCompra).ThenBy(l => l.Producto).ToList();
+        if (vencidas.Count > 0 || _movMsg is not null)
+        {
+            <div class="cpc-venc">
+                <div class="cpc-venc-head">
+                    @if (vencidas.Count > 0)
+                    {
+                        <span><strong>@vencidas.Count compra(s) planificada(s) con fecha vencida</strong> por @Fmt(vencidas.Sum(l => l.Total)). No tienen orden emitida: no son deuda y no suman en la grafica.</span>
+                        <button type="button" class="cpc-venc-btn" aria-expanded="@(_verVencidas ? "true" : "false")" @onclick="() => { _verVencidas = !_verVencidas; _confirmarTodas = false; }">@(_verVencidas ? "Ocultar" : "Ver y reprogramar")</button>
+                    }
+                    else { <span>No quedan compras con fecha vencida.</span> }
+                </div>
+                @if (_movMsg is not null) { <div class="cpc-venc-msg @(_movError ? "err" : "")" role="status">@_movMsg</div> }
+                @if (_verVencidas && vencidas.Count > 0)
+                {
+                    var movibles = vencidas.Where(EsMovible).Select(l => l.HijoId).ToList();
+                    <div class="cpc-venc-ctl">
+                        <label>Nueva fecha de compra <input type="date" min="@_hoy.ToString("yyyy-MM-dd")" value="@_nuevaFecha.ToString("yyyy-MM-dd")" @onchange="CambiarNuevaFecha" /></label>
+                        @if (movibles.Count > 1)
+                        {
+                            if (_confirmarTodas)
+                            {
+                                <span>Mover @movibles.Count compras al @_nuevaFecha.ToString("dd/MM/yyyy")?</span>
+                                <button type="button" class="cpc-venc-btn on" disabled="@_moviendo" @onclick="() => MoverAsync(movibles)">Si, mover</button>
+                                <button type="button" class="cpc-venc-btn" disabled="@_moviendo" @onclick="() => _confirmarTodas = false">Cancelar</button>
+                            }
+                            else
+                            {
+                                <button type="button" class="cpc-venc-btn" disabled="@_moviendo" @onclick="() => _confirmarTodas = true">Mover todas (@movibles.Count)</button>
+                            }
+                        }
+                    </div>
+                    <div class="cpc-tbl-wrap">
+                        <table class="cpc-tbl">
+                            <thead><tr><th>Producto</th><th>Proveedor</th><th>Fecha de compra</th><th class="r">Total</th><th></th></tr></thead>
+                            <tbody>
+                                @foreach (var l in vencidas)
+                                {
+                                    <tr>
+                                        <td>@l.Producto</td>
+                                        <td>@l.ProveedorNombre</td>
+                                        <td>@l.FechaCompra.ToString("dd/MM/yyyy")</td>
+                                        <td class="r">@Fmt(l.Total)</td>
+                                        <td class="r">
+                                            @if (EsMovible(l)) { <button type="button" class="cpc-venc-btn" disabled="@_moviendo" title="@($"Cambia la fecha de compra al {_nuevaFecha:dd/MM/yyyy}")" @onclick="() => MoverAsync([l.HijoId])">Mover</button> }
+                                            else if (l.Estado == RequerimientoEstado.EnOrdenCompra) { <span class="cpc-venc-nota">En orden sin emitir: emitela o liberala</span> }
+                                            else { <span class="cpc-venc-nota">Sin guardar: cambia la fecha en la tabla de arriba</span> }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        }
         if (lineas.Count == 0)
         {
             <div class="cpc-empty">@(_alcance switch
             {
-                Alcance.Planificadas => "No hay compras planificadas con proveedor, fecha y precio que aun no esten en orden de compra.",
-                Alcance.EnOrden => "No hay compras en orden de compra pendientes de pago.",
+                Alcance.Planificadas => "No hay compras planificadas por pagar: faltan proveedor, fecha vigente o precio.",
+                Alcance.EnOrden => "No hay compras en orden de compra por pagar.",
+                _ when vencidas.Count > 0 => "No hay pagos por venir: reprograma las compras vencidas para verlas aqui.",
                 _ => "Aun no hay compras con proveedor, fecha y precio: cuando las planifiques veras aqui cuanto vas a pagar y cuando."
             })</div>
         }
@@ -56,12 +117,16 @@
             var max = buckets.Max(b => b.Total);
             var totalGeneral = lineas.Sum(l => l.Total);
             var totalActual = lineas.Where(EsActual).Sum(l => l.Total);
-            var hoy = DateTime.Today;
-            var prox30 = lineas.Where(l => l.FechaPago.Date >= hoy && l.FechaPago.Date <= hoy.AddDays(30)).Sum(l => l.Total);
+            var prox30 = lineas.Where(l => l.FechaPago.Date <= _hoy.AddDays(30)).Sum(l => l.Total);
             var sinCredito = lineas.Count(l => l.CreditoDias is null);
 
             <div class="cpc-kpis">
-                <div><span>Total comprometido</span><strong>@Fmt(totalGeneral)</strong></div>
+                <div><span>Total por pagar</span><strong>@Fmt(totalGeneral)</strong></div>
+                @if (_alcance == Alcance.Ambas)
+                {
+                    <div title="Compras que ya van en orden de compra (en tramite, emitidas o recibidas)"><span>Con orden de compra</span><strong>@Fmt(lineas.Where(EsEnOrden).Sum(l => l.Total))</strong></div>
+                    <div title="Compras planificadas que aun no van a orden de compra"><span>Solo planificado</span><strong>@Fmt(lineas.Where(l => !EsEnOrden(l)).Sum(l => l.Total))</strong></div>
+                }
                 <div><span>Proximos 30 dias</span><strong>@Fmt(prox30)</strong></div>
                 <div><span>De este producto</span><strong>@Fmt(totalActual)</strong></div>
             </div>
@@ -74,7 +139,7 @@
                     {
                         acum += b.Total;
                         var acumRow = acum;
-                        <div class="cpc-row @(b.Kind == "atrasado" ? "late" : "")">
+                        <div class="cpc-row">
                             <div class="cpc-lbl" title="@b.Tip">@b.Label</div>
                             <div class="cpc-track">
                                 @foreach (var s in b.Segs)
@@ -138,6 +203,13 @@
     /// <summary>Lineas del producto abierto tal como estan en pantalla (pueden no estar guardadas).</summary>
     [Parameter] public IReadOnlyList<CompromisoPagoDto> Actuales { get; set; } = Array.Empty<CompromisoPagoDto>();
 
+    /// <summary>Compras reprogramadas (ya guardadas) y su nueva fecha: el padre actualiza las filas en pantalla.</summary>
+    [Parameter] public EventCallback<(IReadOnlyList<Guid> HijoIds, DateTime Fecha)> OnReprogramadas { get; set; }
+
+    /// <summary>Termino la carga inicial: el padre puede volver a consultar (comparten el DbContext del circuito, que
+    /// no admite dos consultas a la vez).</summary>
+    [Parameter] public EventCallback OnCargada { get; set; }
+
     private const int SemanasVisibles = 12;
     private const string OtrosKey = "otros";
     // Paleta categorica validada (orden fijo, nunca ciclada): 7 proveedores con color propio; el resto = "Otros".
@@ -154,6 +226,15 @@
     private bool _mensual;
     private Alcance _alcance = Alcance.Ambas;
 
+    // Fecha local de la empresa (la da el servicio): el servidor puede ir en UTC y adelantarse un dia por la noche.
+    private DateTime _hoy = DateTime.Today;
+    private bool _verVencidas;
+    private bool _confirmarTodas;
+    private bool _moviendo;
+    private DateTime _nuevaFecha = DateTime.Today;
+    private string? _movMsg;
+    private bool _movError;
+
     private string AlcanceTexto => _alcance switch
     {
         Alcance.Planificadas => "solo compras planificadas (sin orden de compra)",
@@ -161,9 +242,15 @@
         _ => "planificadas y en orden de compra"
     };
 
-    /// <summary>La linea ya va en orden de compra: enviada (en tramite) o con la OC emitida.</summary>
+    /// <summary>La linea ya va en orden de compra: enviada (en tramite), con la OC emitida o recibida.</summary>
     private static bool EsEnOrden(CompromisoPagoDto c)
-        => c.Estado is RequerimientoEstado.EnOrdenCompra or RequerimientoEstado.Ejecutado;
+        => c.Estado == RequerimientoEstado.EnOrdenCompra || ComprasPago.OrdenEmitida(c.Estado);
+
+    private CompromisoSituacion SituacionDe(CompromisoPagoDto c)
+        => ComprasPago.Situacion(c.Estado, c.FechaCompra.Date, c.FechaPago.Date, _hoy);
+
+    // Solo se mueve lo guardado en planificacion: en orden de compra es inmutable y lo no guardado se edita arriba.
+    private static bool EsMovible(CompromisoPagoDto c) => c.HijoId != Guid.Empty && !EsEnOrden(c);
     // Color por proveedor: se asigna al cargar (mayor monto primero) y solo crece, para que editar no repinte.
     private readonly Dictionary<Guid, string> _colores = new();
 
@@ -171,13 +258,45 @@
     {
         try
         {
-            _guardadas = await Svc.ListCompromisosPagoAsync();
-            foreach (var p in _guardadas.GroupBy(c => c.ProveedorId).OrderByDescending(g => g.Sum(c => c.Total)).Select(g => g.Key))
+            await CargarAsync();
+            _nuevaFecha = _hoy;
+            foreach (var p in _guardadas!.GroupBy(c => c.ProveedorId).OrderByDescending(g => g.Sum(c => c.Total)).Select(g => g.Key))
             {
                 AsignarColor(p);
             }
         }
         catch (Exception ex) { _error = ex.Message; _guardadas = Array.Empty<CompromisoPagoDto>(); }
+        await OnCargada.InvokeAsync();
+    }
+
+    private async Task CargarAsync()
+    {
+        var res = await Svc.ListCompromisosPagoAsync();
+        _hoy = res.Hoy;
+        _guardadas = res.Lineas;
+    }
+
+    private void CambiarNuevaFecha(ChangeEventArgs e)
+    {
+        _confirmarTodas = false;
+        if (DateTime.TryParseExact(e.Value?.ToString(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d)) { _nuevaFecha = d; }
+    }
+
+    private async Task MoverAsync(IReadOnlyList<Guid> ids)
+    {
+        if (_moviendo) { return; }
+        _moviendo = true; _movMsg = null; _movError = false;
+        try
+        {
+            var fecha = _nuevaFecha;
+            var res = await Svc.ReprogramarComprasAsync(ids, fecha);
+            if (!res.Ok) { _movMsg = res.Error; _movError = true; return; }
+            await CargarAsync();
+            _movMsg = $"{res.Movidas} compra(s) movida(s) al {fecha:dd/MM/yyyy}.";
+            await OnReprogramadas.InvokeAsync((ids, fecha));
+        }
+        catch (Exception ex) { _movMsg = "No se pudo reprogramar: " + ex.Message; _movError = true; }
+        finally { _moviendo = false; _confirmarTodas = false; }
     }
 
     private void AsignarColor(Guid proveedorId)
@@ -196,30 +315,32 @@
     private List<CompromisoPagoDto> Lineas()
     {
         foreach (var a in Actuales) { AsignarColor(a.ProveedorId); }
-        var res = (_guardadas ?? Array.Empty<CompromisoPagoDto>()).Where(c => !EsActual(c)).ToList();
-        // Las lineas en pantalla pueden traer divisiones ya cerradas (recibidas): esas ya no comprometen caja.
-        res.AddRange(Actuales.Where(a => a.Estado != RequerimientoEstado.Cerrado));
-        return _alcance switch
-        {
-            Alcance.Planificadas => res.Where(c => !EsEnOrden(c)).ToList(),
-            Alcance.EnOrden => res.Where(EsEnOrden).ToList(),
-            _ => res
-        };
+        // Con orden emitida la linea es inmutable: vale la guardada (con el flete de SU orden), no la de pantalla.
+        var res = (_guardadas ?? Array.Empty<CompromisoPagoDto>()).Where(c => !EsActual(c) || ComprasPago.OrdenEmitida(c.Estado)).ToList();
+        res.AddRange(Actuales.Where(a => !ComprasPago.OrdenEmitida(a.Estado)));
+        return res;
     }
+
+    private bool EnAlcance(CompromisoPagoDto c) => _alcance switch
+    {
+        Alcance.Planificadas => !EsEnOrden(c),
+        Alcance.EnOrden => EsEnOrden(c),
+        _ => true
+    };
 
     /// <summary>Segmento de una barra (proveedor + si es del producto abierto). Planificado = la parte que aun no va en OC.</summary>
     private sealed record Seg(string ProveedorKey, string Nombre, bool Actual, decimal Valor, decimal Planificado);
-    private sealed record Bucket(string Kind, string Label, string Tip, decimal Total, List<Seg> Segs);
+    private sealed record Bucket(string Label, string Tip, decimal Total, List<Seg> Segs);
 
     private static DateTime Lunes(DateTime d) => d.Date.AddDays(-(((int)d.DayOfWeek + 6) % 7));
 
     private static readonly CultureInfo EsCo = new("es-CO");
 
-    // Atrasado (fecha de pago antes de hoy) + periodos (semanas o meses) desde el actual hasta el ultimo con
-    // datos (max 12) + "Despues". El periodo actual solo cuenta desde hoy: lo anterior ya esta en Atrasado.
+    // Periodos (semanas o meses) desde el actual hasta el ultimo con datos (max 12) + "Despues". Las lineas llegan ya
+    // filtradas (por pagar): ninguna tiene fecha de pago anterior a hoy.
     private List<Bucket> Buckets(List<CompromisoPagoDto> lineas)
     {
-        var hoy = DateTime.Today;
+        var hoy = _hoy;
         var ultimaFecha = lineas.Max(l => l.FechaPago.Date);
         var periodos = new List<(DateTime Ini, DateTime Fin, string Label, string Tip)>();
         if (_mensual)
@@ -248,25 +369,20 @@
         var finVisible = periodos[^1].Fin;
         var res = new List<Bucket>();
 
-        var atrasadas = lineas.Where(l => l.FechaPago.Date < hoy).ToList();
-        if (atrasadas.Count > 0)
-        {
-            res.Add(Armar("atrasado", "Atrasado", "Pagos con fecha anterior a hoy en compras que siguen sin cerrar", atrasadas));
-        }
         foreach (var p in periodos)
         {
-            var de = lineas.Where(l => l.FechaPago.Date >= hoy && l.FechaPago.Date >= p.Ini && l.FechaPago.Date < p.Fin).ToList();
-            res.Add(Armar("periodo", p.Label, p.Tip, de));
+            var de = lineas.Where(l => l.FechaPago.Date >= p.Ini && l.FechaPago.Date < p.Fin).ToList();
+            res.Add(Armar(p.Label, p.Tip, de));
         }
         var despues = lineas.Where(l => l.FechaPago.Date >= finVisible).ToList();
         if (despues.Count > 0)
         {
-            res.Add(Armar("despues", "Despues", $"Desde el {finVisible:dd/MM/yy}", despues));
+            res.Add(Armar("Despues", $"Desde el {finVisible:dd/MM/yy}", despues));
         }
         return res;
     }
 
-    private Bucket Armar(string kind, string label, string tip, List<CompromisoPagoDto> de)
+    private Bucket Armar(string label, string tip, List<CompromisoPagoDto> de)
     {
         // Orden fijo de segmentos = orden de color (no por monto de la semana): el mismo proveedor cae en el mismo lugar.
         var orden = _colores.Keys.Select((k, i) => (k, i)).ToDictionary(x => x.k, x => x.i);
@@ -276,7 +392,7 @@
             .OrderBy(s => Guid.TryParse(s.ProveedorKey, out var id) && orden.TryGetValue(id, out var ix) ? ix : int.MaxValue)
             .ThenBy(s => s.Actual)
             .ToList();
-        return new Bucket(kind, label, tip, de.Sum(c => c.Total), segs);
+        return new Bucket(label, tip, de.Sum(c => c.Total), segs);
     }
 
     private sealed record ProvLeyenda(string Key, string Nombre);

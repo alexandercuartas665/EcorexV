@@ -1,4 +1,5 @@
 using Ecorex.Application.Requerimientos;
+using Ecorex.Domain.Enums;
 using Xunit;
 
 namespace Ecorex.Application.Tests;
@@ -26,4 +27,21 @@ public class ComprasPagoTests
     [InlineData("a convenir")]
     public void DiasCredito_sin_dato_es_null(string? texto)
         => Assert.Null(ComprasPago.DiasCredito(texto));
+
+    private static readonly DateTime Hoy = new(2026, 12, 22);
+
+    [Theory]
+    // Con orden emitida (4) o recibida (5): por pagar hasta su fecha de pago inclusive; despues se da por pagada.
+    [InlineData(RequerimientoEstado.Cerrado, -20, 10, CompromisoSituacion.PorPagar)]
+    [InlineData(RequerimientoEstado.Cerrado, -30, 0, CompromisoSituacion.PorPagar)]
+    [InlineData(RequerimientoEstado.Cerrado, -31, -1, CompromisoSituacion.Pagada)]
+    [InlineData(RequerimientoEstado.Ejecutado, -5, 25, CompromisoSituacion.PorPagar)]
+    [InlineData(RequerimientoEstado.Ejecutado, -5, -5, CompromisoSituacion.Pagada)]
+    // Sin orden emitida: manda la fecha de COMPRA, aunque el pago a credito caiga en el futuro.
+    [InlineData(RequerimientoEstado.ConProveedor, -1, 29, CompromisoSituacion.SinComprar)]
+    [InlineData(RequerimientoEstado.EnOrdenCompra, -1, 29, CompromisoSituacion.SinComprar)]
+    [InlineData(RequerimientoEstado.ConProveedor, 0, 0, CompromisoSituacion.PorPagar)]
+    [InlineData(RequerimientoEstado.EnOrdenCompra, 3, 33, CompromisoSituacion.PorPagar)]
+    public void Situacion_de_la_compra_frente_a_la_caja(RequerimientoEstado estado, int diasCompra, int diasPago, CompromisoSituacion esperada)
+        => Assert.Equal(esperada, ComprasPago.Situacion(estado, Hoy.AddDays(diasCompra), Hoy.AddDays(diasPago), Hoy));
 }

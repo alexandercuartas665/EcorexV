@@ -1016,7 +1016,7 @@ else
                 </div>
                 <button class="btn btn-outline-secondary btn-sm" style="margin-top:10px;" @onclick="AddHijoRow">+ Agregar compra programada</button>
                 <div style="margin-top:14px;">
-                    <CompromisosPagoChart ReqIdsActuales="@_planRegs.Select(r => r.Id).ToList()" Actuales="@CompromisosActuales()" />
+                    <CompromisosPagoChart ReqIdsActuales="@_planRegs.Select(r => r.Id).ToList()" Actuales="@CompromisosActuales()" OnReprogramadas="ComprasReprogramadasAsync" OnCargada="() => _graficaLista = true" />
                 </div>
                 }
 
@@ -2089,10 +2089,11 @@ else
     private bool _ocGlobalLoaded;             // ya se cargo la vista global en esta apertura
     private List<OcProveedorLineaDto> _ocGlobal = new();  // todo lo planificado con proveedor del tenant
     // Punto #4: flete por division del planificador abierto (modo "Solo este articulo"); se recalcula cuando
-    // cambian las lineas (firma) y se esta en la pestana Orden de compra.
+    // cambian las lineas (firma) y se esta en Orden de compra o en Planificacion (grafica de pagos).
     private Dictionary<HijoEdit, decimal> _ocFletesGrupo = new(ReferenceEqualityComparer.Instance);
     private string _ocFletesSig = "";
     private bool _ocFletesLoading;
+    private bool _graficaLista;   // la grafica de pagos ya cargo: antes de eso no se consultan fletes (mismo DbContext)
 
     private List<(HijoEdit H, OcFleteConsulta Q)> OcFleteConsultas()
         => _pHijos.Where(h => h.TaskItemId is null && Guid.TryParse(h.Prov, out _)).Select(h =>
@@ -2103,7 +2104,9 @@ else
 
     private async Task RefreshOcFletesGrupoAsync()
     {
-        if (_ocFletesLoading || !_showPlan || _planTab != "oc" || _ocMode != "grupo") { return; }
+        // La grafica se crea de nuevo cada vez que se entra a Planificacion: fuera de ahi, deja de estar lista.
+        if (!_showPlan || _planTab != "plan") { _graficaLista = false; }
+        if (_ocFletesLoading || !_showPlan || !((_planTab == "plan" && _graficaLista) || (_planTab == "oc" && _ocMode == "grupo"))) { return; }
         var cons = OcFleteConsultas();
         var sig = string.Join(";", cons.Select(c => $"{c.Q.ItemId}|{c.Q.Descripcion}|{c.Q.ProveedorId}|{c.Q.Precio}|{c.Q.Cantidad}"));
         if (sig == _ocFletesSig) { return; }
@@ -4246,12 +4249,21 @@ else
             if (!Guid.TryParse(h.Prov, out var pv) || h.Fecha is not { } f) { continue; }
             var total = FiscalHi(h).Total;
             if (total <= 0) { continue; }
+            if (_ocFletesGrupo.TryGetValue(h, out var flete)) { total += flete; }
             var compra = new DateTimeOffset(f.Date, TimeSpan.Zero);
             res.Add(new CompromisoPagoDto(h.Id ?? Guid.Empty, h.ReqId, _planProducto,
                 pv, string.IsNullOrWhiteSpace(h.ProvNombre) ? "(proveedor)" : h.ProvNombre,
                 compra, h.CreditoDias, compra.AddDays(h.CreditoDias ?? 0), total, h.Estado));
         }
         return res;
+    }
+
+    // La grafica movio la fecha de compras vencidas (ya guardado): refleja la fecha en las filas abiertas, sin
+    // recargar el plan (se perderia lo que se esta editando), y refresca la grilla de fondo.
+    private async Task ComprasReprogramadasAsync((IReadOnlyList<Guid> HijoIds, DateTime Fecha) e)
+    {
+        foreach (var h in _pHijos.Where(h => h.Id is Guid id && e.HijoIds.Contains(id))) { h.Fecha = e.Fecha; }
+        await ReloadAsync();
     }
 
     // Ola A: desglose fiscal de una linea en edicion (subtotal, descuento, base, IVA, total). Sin flete a nivel linea.

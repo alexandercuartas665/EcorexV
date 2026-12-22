@@ -2,6 +2,20 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-22 - Compras, ola 1 (Caja): la grafica de pagos muestra deuda real (rama feat/compras-ola1-caja)
+
+- **Plan**: docs/compras/PLAN-ajustes-jefe-de-compras.md, 5 olas acordadas con el usuario tras revisar el modulo como
+  jefe de compras. Se entrega una por una, con revision en localhost entre ola y ola.
+- **Hecho**: 1) Lo recibido a credito sigue por pagar hasta su fecha de pago (antes desaparecia al recibirlo); con
+  orden emitida y fecha cumplida se da por pagado y sale solo. 2) Fuera la barra "Atrasado": lo planificado con fecha
+  de compra pasada y sin orden emitida va en un aviso, fuera del total, con lista para reprogramar una o todas.
+  3) El total incluye el flete de la oferta, repartido igual que en la orden. 4) Totales separados: con orden y solo
+  planificado. 5) "Hoy" es la fecha de la empresa, no la del servidor (UTC). Regla pura en `ComprasPago.Situacion`;
+  servicio `ReprogramarComprasAsync` (todo o nada; rechaza fecha pasada y lineas ya en orden).
+- **Decision del usuario**: sin registro de pagos; el sistema supone que se paga a tiempo y no avisa facturas vencidas.
+- **Pruebas**: unitarias (ComprasPago) e integracion PostgreSQL (CompromisosPagoTests); SQL Server queda para el CI.
+  Recorrido en localhost: grafica, tabla mensual, filtros y reprogramar. Sin migracion.
+- **Siguiente**: revision del usuario en localhost y ola 2 (frenos antes de ordenar). Sin desplegar.
 ## 2026-12-22 - ECOREX.desarrollo: el chequeo de formato del CI ya no se corta con las migraciones (ADR-0250, adenda)
 
 - El job `formato` de la v0.16.516 se corto a los 45 min y solo paso al repetirlo. Causa: incluir una migracion hace

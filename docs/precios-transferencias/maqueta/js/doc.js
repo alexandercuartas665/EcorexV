@@ -53,13 +53,13 @@
     return '8 % seg\u00fan los estados financieros 2025 y 2024 (' + (x ? x.ri : 'RI por asignar') + ')';
   }
   function genTexto(e, n, limpio) {
-    var c = M.cliente(e.clienteId), r = rangoDe(e), aj = r && e.pliParte != null ? L.ajuste(r, e.pliParte, e.ventasParte, e.costosParte) : null;
+    var c = M.cliente(e.clienteId), r = rangoDe(e), aj = M.ajusteDe(e);
     var dentro = aj ? aj.dentro : true, met = M.metodoIL(e), pli = M.pliIL(e);
     var tok = {
       cliente: c.nombre, ag: e.ag, matriz: e.matriz || c.nombre, nVinc: (e.vinculados || []).length, actividad: c.actividad.toLowerCase(),
       metodo: met + ' (' + L.METODOS[met] + ')', pli: pli + ' (' + L.PLI[pli] + ')', pliParte: e.pliParte == null ? '-' : M.num(e.pliParte, 2),
       q1: r ? M.num(r.q1, 2) : '-', q3: r ? M.num(r.q3, 2) : '-', med: r ? M.num(r.med, 2) : '-', nComp: r ? r.n : 0,
-      concl: dentro ? 'est\u00e1 dentro de' : 'est\u00e1 fuera de', ajusteTxt: aj ? (aj.dentro ? 'no hay ajuste.' : 'se ajusta a la mediana por ' + M.money(aj.ajuste) + ' (casilla 86).') : 'sin rango calculado.',
+      concl: dentro ? 'est\u00e1 dentro de' : 'est\u00e1 fuera de', ajusteTxt: M.ajusteTxtDoc(e),
       nOps: (e.operaciones || []).length, total: M.money((e.operaciones || []).reduce(function (a, o) { return a + (o.monto || 0); }, 0)),
       descarte: e.descarte ? Object.keys(e.descarte).map(function (k) { return k + ': ' + e.descarte[k]; }).join('; ') : '(sin descarte)',
       residuo: limpio ? '' : '(respuesta F3.1 del cuestionario)', reestr: 'no tuvo reestructuraciones con vinculados'
@@ -106,14 +106,7 @@
     });
     return out;
   };
-  M.cotejo = function (e) {
-    var o = M.opPrincipal(e), n = e.doc && e.doc.nodos['3.2'];
-    if (!o || !n || !n.met) { return []; }
-    var fila = e.operaciones.indexOf(o) + 2, out = [];
-    if (o.metodo !== n.met) { out.push({ fila: fila, campo: 'm\u00e9todo', di: o.metodo || '-', al: n.met }); }
-    if ((o.pli || '') !== (n.pli || '') && o.metodo !== 'PC') { out.push({ fila: fila, campo: 'indicador', di: o.pli || '-', al: n.pli }); }
-    return out;
-  };
+  /* El cotejo del informe local con la declaracion (M.cotejo, RN-PT-87) esta en decl.js */
   M.marcarDesact = function (e, tag, motivo) {
     if (!e.doc || e.doc.pub) { return 0; }
     var n = 0;
@@ -184,6 +177,9 @@
     var s = e.doc.nodos[n.c];
     s.estado = 'Borrador IA'; s.texto = genTexto(e, n, false); s.por = M.ME.id; s.f = M.iso(M.TODAY);
     if (n.usa.indexOf('fc3') >= 0 || n.c === '3.2') { s.met = M.metodoIL(e); s.pli = M.pliIL(e); }
+    /* Foto de lo que el informe dice, para el cotejo con la declaracion (RN-PT-87) */
+    if (n.c === '3.2') { s.cot = M.cotSnap(e); }
+    if (n.usa.indexOf('rango') >= 0) { s.cotR = M.cotRango(e); }
   }
   ACT.ndGen = function (el) {
     var e = F.e, n = nodo(el.getAttribute('data-node')), fal = insFalta(e, n);
@@ -520,7 +516,7 @@
     M.closeModal(); M.refreshFicha(); M.toast('Acuse de ' + M.OBL_CORTO[k] + ' cargado' + (todas ? ': encargo Presentado' : '') + (tarde ? '. Presentaci\u00f3n extempor\u00e1nea: la firma ve la exposici\u00f3n en Sanciones' : '')); return true;
   };
 
-  /* ---------------- Formato 1125: totales y XML de ejemplo ---------------- */
+  /* ---------------- Formato 1125: totales y ventana del XML (el armado vive en decl.js) ---------------- */
   function tipoN(o) { return +o.tipo; }
   M.totales1125 = function (e) {
     var ops = e.operaciones || [], s = function (f) { return ops.filter(f).reduce(function (a, o) { return a + (o.monto || 0); }, 0); };
@@ -529,34 +525,18 @@
   };
   M.totales1125Html = function (e) {
     var t = M.totales1125(e), lab = { 27: 'Total registros', 28: 'Total ingresos (tipos 01 a 29)', 29: 'Total egresos (tipos 30 a 58)', 30: 'Otras operaciones (tipos 59 y 60)', 31: 'Informaci\u00f3n adicional (tipos 61 a 63)', 32: 'Principal de pr\u00e9stamos recibidos (tipo 42)', 33: 'Principal de pr\u00e9stamos otorgados (tipo 13)' };
-    return '<div class="sec" id="f120-tot" style="margin-top:12px"><div class="sec-h">' + I('calc') + '<h5>Totales del formato 1125 (casillas 27 a 33)</h5><span class="sp"></span><span class="pill t-green">R1125-14: cuadran con la hoja 2</span></div><div class="calc">' + Object.keys(lab).map(function (k) { return '<div class="calc-row"><span>Casilla ' + k + ' \u00b7 ' + lab[k] + '</span><span>' + (k === '27' ? t[k] : M.money(t[k])) + '</span></div>'; }).join('') + '</div><div class="muted" style="font-size:11.5px;margin-top:6px">La casilla 32 usa el principal de cada pr\u00e9stamo: la maqueta no captura el saldo al cierre. Fuente: Res. DIAN 227 de 2025 y Anexo T6.3 (nota 05).</div></div>';
+    return '<div class="sec" id="f120-tot" style="margin-top:12px"><div class="sec-h">' + I('calc') + '<h5>Totales del formato 1125 (casillas 27 a 33)</h5><span class="sp"></span><span class="pill t-slate">Sumados de la matriz</span></div><div class="calc">' + Object.keys(lab).map(function (k) { return '<div class="calc-row"><span>Casilla ' + k + ' \u00b7 ' + lab[k] + '</span><span>' + (k === '27' ? t[k] : M.money(t[k])) + '</span></div>'; }).join('') + '</div><div class="muted" style="font-size:11.5px;margin-top:6px">Las casillas 32 y 33 suman el principal de los pr\u00e9stamos [Verificar con el instructivo si va el principal o el saldo]. Fuente: Res. DIAN 227 de 2025 y Anexo T6.3 (nota 05).</div></div>';
   };
-  var ISO = { 'Panam\u00e1': '591', 'Bahamas': '044', 'Espa\u00f1a': '724', 'M\u00e9xico': '484', 'Estados Unidos': '840', 'Chile': '152', 'Suiza': '756', 'Brasil': '076', 'Pa\u00edses Bajos': '528', 'Qatar': '634', 'Per\u00fa': '604', 'Colombia (zona franca)': '170', 'Colombia': '170' };
-  function xa(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
-  M.xmlNombre = function () { return 'Dmuisca_' + '01' + '01125' + '13' + M.TODAY.getFullYear() + '00000001.xml'; };
-  M.xml1125 = function (e) {
-    var ops = e.operaciones || [], r = rangoDe(e), aj = r && e.pliParte != null ? L.ajuste(r, e.pliParte, e.ventasParte, e.costosParte) : null, tot = ops.reduce(function (a, o) { return a + (o.monto || 0); }, 0), y = M.TODAY.getFullYear();
-    var x = '<?xml version="1.0" encoding="ISO-8859-1"?>\n<mas xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\n';
-    x += '  <Cab>\n    <Ano>' + y + '</Ano>\n    <CodCpt>1</CodCpt>\n    <Formato>1125</Formato>\n    <Version>13</Version>\n    <NumEnvio>1</NumEnvio>\n    <FecEnvio>' + M.iso(M.TODAY) + 'T09:00:00</FecEnvio>\n    <FecInicial>' + e.ag + '-01-01</FecInicial>\n    <FecFinal>' + e.ag + '-12-31</FecFinal>\n    <ValorTotal>' + tot + '</ValorTotal>\n    <CantReg>' + ops.length + '</CantReg>\n  </Cab>\n';
-    var ext = (e.vinculados || []).filter(function (z) { return z.tipoVinc !== 6; }).map(function (z) { return z.id; });
-    ops.forEach(function (o) {
-      var v = e.vinculados.filter(function (z) { return z.id === o.vinculadoId; })[0] || {}, pres = L.esPrestamo(o.tipo);
-      var at = { tdoc: v.tipoVinc === 6 ? '31' : '43', nid: v.tipoVinc === 6 ? v.taxId : String(444444001 + Math.max(0, ext.indexOf(v.id))), raz: v.nombre, tipvinc: v.tipoVinc, top: o.tipo, natdeope: +o.tipo >= 61 && +o.tipo <= 63 ? (o.natdeope || '1') : '', pais: ISO[v.pais] || '000', ciudad: v.ciudad, monto: o.monto, cosdedren: L.TIPOS[o.tipo] && L.TIPOS[o.tipo][1] === 'E' ? o.monto : 0,
-        montoprin: pres ? o.principal || 0 : 0, saldoprin: pres ? o.principal || 0 : 0, met: o.metodo || '', indrent: o.pli || '', spos: 0, sneg: 0, apos: 0, aneg: 0, globseg: 'NO',
-        tiprang: r && o.metodo !== 'PC' ? 'IC' : '', liminp: r && o.metodo !== 'PC' ? r.q1.toFixed(2) : '', med: r && o.metodo !== 'PC' ? r.med.toFixed(2) : '', limsup: r && o.metodo !== 'PC' ? r.q3.toFixed(2) : '', paranlz: e.pliParte == null ? '' : e.pliParte.toFixed(2), ajuste: aj && !aj.dentro ? Math.round(aj.ajuste) : 0, reest: 'NO', accost: 'NO' };
-      x += '  <opvin ' + Object.keys(at).map(function (k) { return k + '="' + xa(at[k]) + '"'; }).join(' ') + '/>\n';
-    });
-    return x + '</mas>\n';
-  };
+  /* El XML del formato 1125 (M.xml1125, M.xmlNombre) se arma en decl.js, segun el Anexo T6.3 */
   ACT.verXml = function () {
     var e = F.e, a = L.validarMatriz(e).filter(function (x) { return x.sev === 'A'; });
     if (a.length) { M.toast('El XML no se arma: ' + a.length + ' error(es) A en la matriz'); return false; }
-    var body = '<div class="note" style="background:var(--t-amber-bg);margin-bottom:8px" id="xml-aviso"><b>SIMULACI\u00d3N.</b> XML ilustrativo: no se presenta ante la DIAN. La estructura est\u00e1 por verificar contra el Anexo T6.3 (Res. DIAN 227 de 2025). El pa\u00eds usa un c\u00f3digo ISO ilustrativo, saldoprin repite el principal y accost se llena con NO porque la maqueta no los captura.</div>';
+    var body = '<div class="note" style="background:var(--t-amber-bg);margin-bottom:8px" id="xml-aviso"><b>SIMULACI\u00d3N.</b> El archivo sigue la estructura del Anexo T6.3 (Res. DIAN 227 de 2025): registros en <code>item</code>, porcentajes sin signo y con 3 decimales, y solo los atributos que aplican a cada registro. Lo presenta el cliente, no la firma. Falta para un archivo real: la tabla de pa\u00edses de la DIAN (aqu\u00ed van c\u00f3digos ilustrativos) y pasarlo por el prevalidador de la DIAN.</div>';
     body += '<div class="muted" style="font-size:12px;margin-bottom:6px">Archivo: <b id="xml-nombre">' + M.xmlNombre() + '</b> \u00b7 codificaci\u00f3n ISO-8859-1</div><pre id="xml-pre" style="max-height:340px;overflow:auto;font-size:11px;background:var(--surface-3);padding:10px;border-radius:10px;white-space:pre-wrap">' + h(M.xml1125(e)) + '</pre>';
-    M.modal('<div class="modal-head"><h3>XML 1125 de ejemplo</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' + body + '</div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cerrar</button><button class="btn btn-primary" data-act="xmlDl" id="xml-dl">' + I('download') + 'Descargar (simulado)</button></div>', 'md');
+    M.modal('<div class="modal-head"><h3>XML del formato 1125</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' + body + '</div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cerrar</button><button class="btn btn-primary" data-act="xmlDl" id="xml-dl">' + I('download') + 'Descargar (simulado)</button></div>', 'md');
     return true;
   };
-  ACT.xmlDl = function () { var e = F.e; M.log(e, 'XML 1125 de ejemplo descargado por ' + M.ME.nombre + ': ' + M.xmlNombre() + ' (simulado, no se presenta)'); M.persist(); M.toast('Descargado (simulado): ' + M.xmlNombre()); };
+  ACT.xmlDl = function () { var e = F.e; M.log(e, 'XML 1125 descargado por ' + M.ME.nombre + ': ' + M.xmlNombre() + ' (simulado, no se presenta)'); M.persist(); M.toast('Descargado (simulado): ' + M.xmlNombre()); };
 
   /* ---------------- Cartera del socio (H03) ---------------- */
   M.renderCartera = function () {

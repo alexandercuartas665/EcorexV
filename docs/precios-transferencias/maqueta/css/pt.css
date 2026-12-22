@@ -408,3 +408,20 @@
 .sim-dock .pq b { color: var(--ink); }
 .st .pq-p { display: block; margin-top: 3px; padding: 4px 8px; border-left: 3px solid var(--t-violet); background: var(--t-violet-bg); border-radius: 0 8px 8px 0; font-size: 11.5px; font-weight: 500; color: var(--ink-2); }
 .sim-card .pq-mini { display: block; margin-top: 4px; font-size: 11.5px; color: var(--ink-3); }
+
+/* Matriz de operaciones: las 11 columnas (B a I del formato 1125) caben en la ficha sin desplazarla */
+.mtx.mtx-ops { table-layout: fixed; width: 100%; }
+.mtx.mtx-ops th, .mtx.mtx-ops td { padding-left: 4px; padding-right: 4px; overflow: hidden; }
+.mtx.mtx-ops th { font-size: 10.5px; white-space: normal; line-height: 1.25; }
+.mtx.mtx-ops td > .in, .mtx.mtx-ops td > select.in, .mtx.mtx-ops td > input.in { min-width: 0; width: 100%; padding-left: 6px; font-size: 12.5px; }
+.mtx.mtx-ops td > input.in { padding-right: 6px; }
+.mtx.mtx-ops td > select.in { padding-right: 0; }
+/* F-C3: los tres selectores comparten la fila aunque el texto de una opcion sea largo */
+#fc3 .fx { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+#fc3 .fx select.in { min-width: 0; width: 100%; }
+/* Las secciones en dos columnas no se ensanchan por un texto largo (nombres oficiales de los tipos de operacion) */
+.sec-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.sec-grid > .note { grid-column: 1 / -1; }
+.rg-tbl td, .rg-tbl th { white-space: normal; }
+.mtx td:has(> [data-act="vincSinId"]) { white-space: normal; }
+.mtx td > [data-act="vincSinId"] { margin-top: 3px; }

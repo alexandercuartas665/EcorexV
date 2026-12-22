@@ -23,14 +23,14 @@
   permite(R_MET, 'bibNew bibSave parAdd parTar param novParReab novParReabOk aceptarProp');
   permite(['T-MET', 'T-SOC'], 'novParFuente');
   permite(R_SOC, 'aprobarParams novParReabApr fArr fArrOk fAprobar novNaApr novNaRev novNaRevOk novReanOk novArrRev novArrRevOk');
-  permite(R_GES, 'formNoAplica formAplicar newEncargo wz wzNit wzNext wzAddVinc wzV wzAddOp wzO wzCreate wzCli fActivar actOk saveProg dispararProg reenviarInv ' +
+  permite(R_GES, 'vincSinId vincSinIdOk formNoAplica formAplicar newEncargo wz wzNit wzNext wzAddVinc wzV wzAddOp wzO wzCreate wzCli fActivar actOk saveProg dispararProg reenviarInv ' +
     'novRetiro novRetiroOk novReq novReqOk novSit ' +
     'novNa novNaOk novVer novVerOk novReab novReabOk novRetOk novMover novUnir novRevAdm novTransf novObsReabrir novEeffcOk novEeffRev novVt novVtOk novRz novRzOk novTardOmit novArch novArchRest novEeffAcep novDisp');
   /* Lo que la nota 22 reserva a la socia del encargo */
   permite(R_SOC, 'novSusp novSuspOk novReanudar novCanc novCancOk novDeshacer novCerrar novCerrarOk novCorr novCorrOk novReducir');
   permite(R_GER, 'fPublicar');
   permite(R_VAL, 'formAceptar formDevolver obsCampo obsCerrar brechaAdm brechaRech novKdmUS novUsd novCuadreOk');
-  permite(R_DOC, 'importMatriz op addOp rmOp vinc addVinc rmVinc fPaquete toggleComp addComp compImp fc3 fc3Sug fc3Save pliParte ndGen ndAcc ndApr ndFuente vfOk ndQuitar docVerif novEditNodo novEditSave novIaFallo');
+  permite(R_DOC, 'ajConf ajConfOk pliOrigen pliUsar cifra enc1125 importMatriz op addOp rmOp vinc addVinc rmVinc fPaquete toggleComp addComp compImp fc3 fc3Sug fc3Save pliParte ndGen ndAcc ndApr ndFuente vfOk ndQuitar docVerif novEditNodo novEditSave novIaFallo');
   permite(R_QA, 'newHallazgo saveHallazgo saveCierre closeHallazgo propCambio novVerQa novVerQaOk');
   permite(R_CLI, 'portalForm fval tval mval tblAdd tblRm fmulti fileUp fileRm formSubmit formEnviarOk brecha obsResp f2Plantilla f2Recargar f2Conf fillEjemplo piClave piVer piPasskey piEntrar genLink dlLink lkWait cargarAcuse acuseOk novUpCorte novUpRean novEeffcUp novEeffcEnv novDianUp novDianEnv novSopUp novSopEnv');
   permite(R_CADM, 'equipoInv eqSave');
@@ -156,9 +156,9 @@
   var HU_TXT = { matriz: 'la matriz de operaciones', vinculados: 'los vinculados', analisis: 'el an\u00e1lisis econ\u00f3mico', documento: 'el documento', maestro: 'el informe maestro', cbc: 'el pa\u00eds por pa\u00eds', paquete: 'el paquete de la DI' };
   M.emiHuella = function (e) {
     if (e.alcance.IL && M.docSync) { M.docSync(e); }
-    var ops = (e.operaciones || []).map(function (o) { return [o.tipo, o.vinculadoId, o.monto || 0, o.principal || 0, o.tasa == null ? '' : o.tasa, o.metodo || '', o.pli || ''].join(','); }).join(';');
-    var vin = (e.vinculados || []).map(function (v) { return [v.nombre, v.pais, v.tipoVinc, v.taxId].join(','); }).join(';');
-    var ana = [e.metodoIL || '', e.pliIL || '', e.justMetodo || '', JSON.stringify(e.descarte || {}), e.pliParte == null ? '' : e.pliParte].concat((e.comparables || []).map(function (c) { return [c.nombre, c.valor, c.estado, c.fuente || ''].join(','); })).join(';');
+    var ops = (e.operaciones || []).map(function (o) { return [o.tipo, o.vinculadoId, o.monto || 0, o.principal || 0, o.tasa == null ? '' : o.tasa, o.metodo || '', o.pli || '', o.saldo == null ? '' : o.saldo, o.ded || '', o.nat || ''].join(','); }).join(';');
+    var vin = (e.vinculados || []).map(function (v) { return [v.nombre, v.pais, v.tipoVinc, v.taxId, v.sinId ? 'sinId' : ''].join(','); }).join(';');
+    var ana = [e.metodoIL || '', e.pliIL || '', e.justMetodo || '', JSON.stringify(e.descarte || {}), e.pliParte == null ? '' : e.pliParte, e.parteAn || 1, e.pliOrigen || '', e.cvParte || 0, e.activosParte || 0, e.ajusteConf ? e.ajusteConf.monto + ':' + e.ajusteConf.base : ''].concat((e.comparables || []).map(function (c) { return [c.nombre, c.valor, c.estado, c.fuente || ''].join(','); })).join(';');
     var doc = e.alcance.IL && e.doc ? M.docNodos(e).map(function (n) { var s = e.doc.nodos[n.c] || {}; return n.c + ':' + (s.estado || '') + ':' + (s.texto || ''); }).join('|') : '';
     return { matriz: H(ops), vinculados: H(vin), analisis: H(ana), documento: H(doc), maestro: e.alcance.IM && M.imHuella ? H(M.imHuella(e)) : '', cbc: e.alcance.CBC && M.cbcHuella ? H(M.cbcHuella(e)) : '', paquete: e.paquete ? e.paquete.estado + ':' + e.paquete.n : '' };
   };

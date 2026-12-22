@@ -58,19 +58,35 @@
   L.isJnc = function (pais, ag) { var p = ag ? L.param(ag) : null; return ((p && p.jnc) || L.JNC).indexOf(pais) >= 0; };
   L.VINC = { 1: 'Subordinada (filial)', 2: 'Sucursal', 3: 'Agencia', 4: 'Establecimiento permanente', 5: 'Otra vinculaci\u00f3n econ\u00f3mica', 6: 'Vinculado en zona franca', 7: 'Operaci\u00f3n con JNC (sin vinculaci\u00f3n)', 8: 'R\u00e9gimen tributario preferencial' };
 
-  /* Catalogo de tipos de operacion (subconjunto del formato 1125, casilla 61) */
+  /* Catalogo de tipos de operacion del formato 1125 (casilla 61): los 63 conceptos de la tabla 4 del Instructivo.
+     Clase: I ingreso (01-29), E egreso (30-58), O otras operaciones (59-60), X informacion adicional (61-63). */
   L.TIPOS = {
-    '01': ['Venta de inventarios producidos', 'I'], '02': ['Venta de inventarios no producidos', 'I'], '04': ['Servicios administrativos', 'I'],
-    '05': ['Asistencia t\u00e9cnica', 'I'], '13': ['Intereses sobre pr\u00e9stamos', 'I'], '25': ['Licenciamientos o franquicias', 'I'], '26': ['Regal\u00edas', 'I'],
-    '30': ['Compra de inventarios para producci\u00f3n', 'E'], '31': ['Compra de inventarios para distribuci\u00f3n', 'E'], '33': ['Servicios administrativos', 'E'],
-    '34': ['Asistencia t\u00e9cnica', 'E'], '36': ['Otros servicios', 'E'], '42': ['Intereses sobre pr\u00e9stamos', 'E'], '43': ['Arrendamientos', 'E'],
-    '54': ['Licenciamientos o franquicias', 'E'], '55': ['Regal\u00edas', 'E'], '58': ['Otros egresos', 'E'],
-    '61': ['Pr\u00e9stamos no reflejados en resultados', 'X'], '62': ['Reintegros de gastos no reflejados', 'X']
+    '01': ['Netos por venta de inventarios producidos', 'I'], '02': ['Netos por venta de inventarios no producidos', 'I'], '03': ['Servicios intermedios de la producci\u00f3n - maquila', 'I'],
+    '04': ['Servicios administrativos', 'I'], '05': ['Asistencia t\u00e9cnica', 'I'], '06': ['Servicios t\u00e9cnicos', 'I'],
+    '07': ['Otros servicios', 'I'], '08': ['Honorarios', 'I'], '09': ['Comisiones', 'I'],
+    '10': ['Publicidad', 'I'], '11': ['Seguros y reaseguros', 'I'], '12': ['Ingresos por derivados financieros', 'I'],
+    '13': ['Intereses sobre pr\u00e9stamos', 'I'], '14': ['Arrendamientos', 'I'], '15': ['Arrendamientos financieros', 'I'],
+    '16': ['Prestaci\u00f3n de otros servicios financieros', 'I'], '17': ['Garant\u00edas', 'I'], '18': ['Enajenaci\u00f3n de acciones (inventario)', 'I'],
+    '19': ['Enajenaci\u00f3n de acciones y aportes (activo fijo)', 'I'], '20': ['Venta de cartera', 'I'], '21': ['Venta de activos fijos no depreciables', 'I'],
+    '22': ['Venta de activos fijos depreciables, amortizables y agotables', 'I'], '23': ['Venta de intangibles o derechos', 'I'], '24': ['Cesi\u00f3n de intangibles, derechos u obligaciones', 'I'],
+    '25': ['Licenciamientos o franquicias', 'I'], '26': ['Regal\u00edas', 'I'], '27': ['Otras inversiones', 'I'],
+    '28': ['Otros activos', 'I'], '29': ['Otros ingresos', 'I'], '30': ['Compra neta de inventarios para producci\u00f3n', 'E'],
+    '31': ['Compra neta de inventarios para distribuci\u00f3n', 'E'], '32': ['Servicios intermedios de la producci\u00f3n - maquila', 'E'], '33': ['Servicios administrativos', 'E'],
+    '34': ['Asistencia t\u00e9cnica', 'E'], '35': ['Servicios t\u00e9cnicos', 'E'], '36': ['Otros servicios', 'E'],
+    '37': ['Honorarios', 'E'], '38': ['Comisiones', 'E'], '39': ['Publicidad', 'E'],
+    '40': ['Seguros y reaseguros', 'E'], '41': ['Egresos por derivados financieros', 'E'], '42': ['Intereses sobre pr\u00e9stamos', 'E'],
+    '43': ['Arrendamientos', 'E'], '44': ['Arrendamientos financieros', 'E'], '45': ['Prestaci\u00f3n de otros servicios financieros', 'E'],
+    '46': ['Garant\u00edas', 'E'], '47': ['Compra de acciones (inventario)', 'E'], '48': ['Compra de acciones y aportes (activo fijo)', 'E'],
+    '49': ['Compra de cartera', 'E'], '50': ['Compra de activos fijos no depreciables', 'E'], '51': ['Compra de activos fijos depreciables, amortizables y agotables', 'E'],
+    '52': ['Compra de intangibles o derechos', 'E'], '53': ['Cesi\u00f3n de intangibles, derechos u obligaciones', 'E'], '54': ['Licenciamientos o franquicias', 'E'],
+    '55': ['Regal\u00edas', 'E'], '56': ['Otras inversiones', 'E'], '57': ['Otros activos', 'E'],
+    '58': ['Otros egresos', 'E'], '59': ['Aportes en especie o en industria a entidades extranjeras', 'O'], '60': ['Aportes de intangibles a entidades extranjeras', 'O'],
+    '61': ['Pr\u00e9stamos no reflejados en resultados', 'X'], '62': ['Reintegros o reembolsos de gastos no reflejados en resultados', 'X'], '63': ['Operaciones a nombre de vinculados no reflejadas en resultados', 'X']
   };
   L.tipoTxt = function (t) { return t + ' ' + (L.TIPOS[t] ? L.TIPOS[t][0] : ''); };
   L.esPrestamo = function (t) { return t === '13' || t === '42'; };
   L.METODOS = { PC: 'Precio comparable no controlado', PR: 'Precio de reventa', CA: 'Costo adicionado', PU: 'Partici\u00f3n de utilidades', TU: 'M\u00e1rgenes transaccionales de utilidad de operaci\u00f3n' };
-  L.PLI = { MB: 'Margen bruto', MO: 'Margen operacional', MCG: 'Margen sobre costos y gastos totales', ROA: 'Rendimiento sobre activos' };
+  L.PLI = { MB: 'Margen bruto sobre ventas', MB2: 'Margen bruto sobre costo de ventas', MO: 'Margen operacional', MCG: 'Margen sobre costos y gastos totales', ROA: 'Rendimiento sobre activos', Otros: 'Otro indicador' };
 
   /* ---------------- Fechas, dias habiles y vencimientos ---------------- */
   function iso(d) { return M.iso(d); }
@@ -164,14 +180,7 @@
         'Si la posici\u00f3n tiene decimales: valor del entero + decimales x (siguiente - valor del entero).'
       ] };
   };
-  /* Ajuste a la mediana (RN-PT-68) para PLI MCG en una operacion de egreso: costos de plena competencia */
-  L.ajuste = function (r, pli, ventas, costos) {
-    if (!r) { return null; }
-    var dentro = pli >= r.q1 && pli <= r.q3;
-    if (dentro) { return { dentro: true, ajuste: 0, txt: 'Dentro del rango [' + M.num(r.q1, 2) + ' ; ' + M.num(r.q3, 2) + ']: no hay ajuste.' }; }
-    var costosPc = ventas / (1 + r.med / 100), aj = Math.max(0, Math.round(costos - costosPc));
-    return { dentro: false, ajuste: aj, costosPc: costosPc, txt: 'Fuera del rango: se lleva a la mediana ' + M.num(r.med, 2) + ' %. Ajuste en renta (casilla 86) = ' + M.money(aj) + '.' };
-  };
+  /* El ajuste a la mediana (RN-PT-68 y 69) se propone por indicador y lo confirma una persona: decl.js (M.ajusteDe). */
 
   /* ---------------- Sanciones (nota 07, calculadora de exposicion) ---------------- */
   L.CONDUCTAS = {

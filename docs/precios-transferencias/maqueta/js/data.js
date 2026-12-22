@@ -74,7 +74,12 @@
     return x;
   }
   function V(id, nombre, pais, tipo, taxId, ciudad) { return { id: id, nombre: nombre, pais: pais, tipoVinc: tipo, taxId: taxId, ciudad: ciudad }; }
-  function O(tipo, vinc, monto, extra) { var o = { id: M.uid('op'), tipo: tipo, vinculadoId: vinc, monto: monto }; for (var k in extra || {}) { o[k] = extra[k]; } return o; }
+  function O(tipo, vinc, monto, extra) { var o = { id: M.uid('op'), tipo: tipo, vinculadoId: vinc, monto: monto }; for (var k in extra || {}) { o[k] = extra[k]; }
+    /* Datos que el cliente declara en su matriz: deducibilidad, saldo y tasa del prestamo, naturaleza */
+    var t = +tipo; if (t >= 30 && t <= 58 && !o.ded) { o.ded = 'SI'; }
+    if ((tipo === '13' || tipo === '42') && o.principal) { if (o.saldo == null) { o.saldo = o.principal; } if (o.tasa == null) { o.tasa = Math.round(monto / o.principal * 100000) / 1000; } }
+    if (t >= 61 && t <= 63 && !o.nat) { o.nat = '1'; }
+    return o; }
   var COMP10 = [['Comparable Uno S.A.', 2.10], ['Comparable Dos Ltd.', 3.40], ['Comparable Tres S.A.', 4.00], ['Comparable Cuatro Inc.', 5.20], ['Comparable Cinco S.A.', 6.80], ['Comparable Seis GmbH', 7.50], ['Comparable Siete S.A.', 8.10], ['Comparable Ocho Ltd.', 9.90], ['Comparable Nueve S.A.', 11.30], ['Comparable Diez Inc.', 14.00]];
   function comps(rech) {
     var r = COMP10.map(function (c, i) { return { id: 'cp-' + i, nombre: c[0], valor: c[1], fuente: 'Base comercial simulada', consulta: '2026-05-20', anios: '2023-2025', estado: 'Aceptado', motivo: '' }; });
@@ -132,7 +137,7 @@
       matriz: 'Simulada Tech Corp (Estados Unidos)',
       vinculados: [V('v-11', 'Simulada Tech Corp', 'Estados Unidos', 1, 'US-12-3456', 'San Jos\u00e9'), V('v-12', 'Simulada Qatar LLC', 'Qatar', 5, 'QA-7781', 'Doha')],
       operaciones: [O('31', 'v-11', 3900 * MM, { metodo: 'PR', pli: 'MB' }), O('36', 'v-12', 560 * MM, { metodo: 'TU', pli: 'MCG' })],
-      eeff: { egresosVinc: 4460 * MM }, forms: formsBase('all'), comparables: comps(false), pliParte: 7.9, ventasParte: 6400 * MM, costosParte: 5931 * MM,
+      eeff: { egresosVinc: 4460 * MM }, forms: formsBase('all'), comparables: comps(false), pliParte: 7.9, ventasParte: 6400 * MM, costosParte: 5931 * MM, cvParte: 5894400000,
       gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 8, hallazgos: [{ id: 'h-3', sev: 'C', tipo: 'FORMATO', txt: 'Formato de miles inconsistente en anexo', ri: 'RI-02', estado: 'Cerrado' }], avance: 92 },
     { id: 'enc-7', clienteId: 'cl-7', ag: 2025, etapa: 'Insumos del cliente', patrimonio: 5300 * MM, ingresos: 3300 * MM, grupoMultinacional: false, matrizColombiana: false,
       vinculados: [V('v-13', 'Ejemplar Shipping Inc.', 'Panam\u00e1', 5, 'PA-6610', 'Col\u00f3n')],
@@ -142,13 +147,13 @@
       matriz: 'FARMA DEMOSTRATIVA S.A. (Colombia)',
       vinculados: [V('v-14', 'Farma Demo Per\u00fa S.A.C.', 'Per\u00fa', 1, 'PE-20555', 'Lima'), V('v-15', 'Farma Demo Espa\u00f1a S.L.', 'Espa\u00f1a', 1, 'ES-B11223344', 'Barcelona')],
       operaciones: [O('01', 'v-14', 6200 * MM, { metodo: 'TU', pli: 'MO' }), O('25', 'v-15', 2600 * MM, { metodo: 'TU', pli: 'MO' })],
-      eeff: { egresosVinc: 0 }, forms: formsBase('all'), comparables: comps(false), pliParte: 7.0, ventasParte: 15000 * MM, costosParte: 14000 * MM,
+      eeff: { egresosVinc: 0 }, forms: formsBase('all'), comparables: comps(false), pliParte: 7.0, ventasParte: 15000 * MM, costosParte: 13950 * MM,
       gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 0, hallazgos: [{ id: 'h-4', sev: 'A', tipo: 'AL-DI', txt: 'M\u00e9todo del IL distinto al de la DI en la operaci\u00f3n 25 (cotejo AL-DI)', ri: 'RI-07', estado: 'Cerrado', evidencia: 'Matriz de la DI corregida antes de presentar (RI-02)' }], avance: 100, presentado: true },
     // modo "propia": EMPRESA DEMO S.A.S. gestiona su grupo
     { id: 'enc-9', clienteId: 'cl-9', ag: 2025, etapa: 'Insumos del cliente', patrimonio: 2600 * MM, ingresos: 3400 * MM, grupoMultinacional: true, matrizColombiana: false,
       matriz: 'Grupo Demo Holdings (Panam\u00e1)',
       vinculados: [V('v-16', 'DEMO ZONA FRANCA S.A.S. (usuario industrial)', 'Colombia (zona franca)', 6, '999000019', 'Bogot\u00e1')],
-      operaciones: [O('01', 'v-16', 2500 * MM, { metodo: 'CA', pli: 'MCG' })], eeff: {}, forms: formsBase({ F1: 'Enviado' }), comparables: [], gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 40, hallazgos: [], avance: 10 },
+      operaciones: [O('01', 'v-16', 2500 * MM, { metodo: 'CA', pli: 'MB2' })], eeff: {}, forms: formsBase({ F1: 'Enviado' }), comparables: [], gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 40, hallazgos: [], avance: 10 },
     { id: 'enc-10', clienteId: 'cl-10', ag: 2025, etapa: 'Por iniciar', patrimonio: 1200 * MM, ingresos: 3150 * MM, grupoMultinacional: true, matrizColombiana: false,
       matriz: 'Grupo Demo Holdings (Panam\u00e1)',
       vinculados: [V('v-17', 'Grupo Demo Holdings', 'Panam\u00e1', 1, 'PA-778812', 'Ciudad de Panam\u00e1')],
@@ -161,7 +166,7 @@
       matriz: 'Grupo Demo Holdings (Panam\u00e1)', alcance: { DI: true, IL: true, IM: true, CBC: false },
       vinculados: [V('v-31', 'Grupo Demo Holdings', 'Panam\u00e1', 1, 'PA-778812', 'Ciudad de Panam\u00e1'), V('v-32', 'Demo Trading Ltd.', 'Bahamas', 5, 'BS-55120', 'Nassau'), V('v-33', 'Demo Envases M\u00e9xico', 'M\u00e9xico', 5, '', 'Monterrey')],
       operaciones: [O('30', 'v-32', 2400 * MM, { metodo: 'TU', pli: 'MCG' }), O('01', 'v-33', 2250 * MM, { metodo: 'TU', pli: 'MCG' }), O('55', 'v-31', 110 * MM, { metodo: 'TU', pli: 'MCG' })],
-      eeff: { egresosVinc: 2900 * MM, ingresosNetos: 4300 * MM }, forms: formsBase('all'), comparables: comps(false), pliParte: 6.2, ventasParte: 4300 * MM, costosParte: 4050 * MM,
+      eeff: { egresosVinc: 2900 * MM, ingresosNetos: 4300 * MM }, forms: formsBase('all'), comparables: comps(false), pliParte: 6.2, ventasParte: 4300 * MM, costosParte: 4048964218,
       gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 0, hallazgos: [], avance: 100, presentado: true },
     { id: 'enc-12', clienteId: 'cl-1', ag: 2024, etapa: 'Insumos del cliente', patrimonio: 8400 * MM, ingresos: 4300 * MM, grupoMultinacional: true, matrizColombiana: false,
       matriz: 'Grupo Demo Holdings (Panam\u00e1)', alcance: { DI: true, IL: false, IM: false, CBC: false },
@@ -175,7 +180,7 @@
       operaciones: [O('01', 'v-35', 2300 * MM, { metodo: 'TU', pli: 'MO' }), O('33', 'v-34', 180 * MM, { metodo: 'TU', pli: 'MCG' })],
       eeff: {}, forms: formsBase(), comparables: [], gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 45, hallazgos: [], avance: 0 }
   );
-  E.forEach(function (e, i) { e.codigo = 'ENC-' + String(e.ag).slice(2) + '-' + ('00' + (i + 1)).slice(-3); e.bitacora = [{ f: '2026-06-02', u: 'u-ger', t: 'Encargo creado desde el asistente' }, { f: '2026-06-03', u: 'u-soc', t: 'Encargo activado: biblioteca v3 anclada (RN-PT-04)' }].reverse(); });
+  E.forEach(function (e, i) { e.reest = 'NO'; e.accost = 'NO'; e.codigo = 'ENC-' + String(e.ag).slice(2) + '-' + ('00' + (i + 1)).slice(-3); e.bitacora = [{ f: '2026-06-02', u: 'u-ger', t: 'Encargo creado desde el asistente' }, { f: '2026-06-03', u: 'u-soc', t: 'Encargo activado: biblioteca v3 anclada (RN-PT-04)' }].reverse(); });
   E.forEach(function (e) {
     if (['F1', 'F2', 'F3', 'F4'].every(function (k) { return e.forms[k].estado === 'Aceptado'; })) { e.arrPor = 'u-soc'; }
     e.bibVer = 3; e.expediente = expSeed(e);

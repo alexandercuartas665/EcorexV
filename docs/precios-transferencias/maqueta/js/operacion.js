@@ -1,8 +1,8 @@
 /* =====================================================================
    MAQUETA Precios de Transferencia - ENTREGABLES Y OPERACION (ola D).
    - Chequeo del XML 1125: el archivo descargado (o uno traido de otro
-     sistema) se revisa contra 15 chequeos: estructura, reglas R1125 que se
-     ven en el archivo y cuadre con la matriz vigente.
+     sistema) se revisa contra los chequeos de M.XC1125 (decl.js): estructura
+     del anexo, reglas R1125 que se ven en el archivo y cuadre con la matriz vigente.
    - Hora Colombia y UTC: cada evento de la bitacora guarda la hora; se ve
      en hora Colombia (UTC-5) o en UTC. El vencimiento legal es una fecha
      del calendario colombiano, sin hora.
@@ -63,59 +63,10 @@
     return r;
   };
   /* =================== Chequeo del XML 1125 =================== */
-  var XC = [
-    ['X01', 'XML bien formado'],
-    ['X02', 'Codificaci\u00f3n ISO-8859-1'],
-    ['X03', 'Nombre del archivo Dmuisca_ con formato 01125 versi\u00f3n 13'],
-    ['X04', 'Encabezado: formato 1125, versi\u00f3n 13, a\u00f1o y periodo'],
-    ['R1125-01', 'Tipos 61 a 63 con naturaleza de la operaci\u00f3n'],
-    ['R1125-02', 'Fuera de 61 a 63 sin naturaleza de la operaci\u00f3n'],
-    ['R1125-03', 'Tipos 30 a 58 con costo o deducci\u00f3n'],
-    ['R1125-05', 'Pr\u00e9stamos (13 y 42) con principal y saldo'],
-    ['R1125-06', 'Con PC el indicador va vac\u00edo'],
-    ['R1125-07', 'Con PR, CA o TU el indicador es obligatorio'],
-    ['R1125-10', 'Resultado fuera del rango con ajuste'],
-    ['R1125-11', 'Extranjeros (documento 43) con NIT de la serie 444444001'],
-    ['R1125-12', 'Zona franca (vinculaci\u00f3n 6) con NIT colombiano (31) y pa\u00eds 170'],
-    ['R1125-14', 'Totales del encabezado: registros y valor total'],
-    ['X15', 'Coincide con la matriz vigente del encargo']
-  ];
+  var XC = M.XC1125; /* lista de chequeos del archivo: decl.js */
   M.XC = XC;
-  M.xmlCheck = function (txt, nombre, e) {
-    var res = {}, put = function (k, ok, det) { res[k] = { estado: ok === null ? 'No aplica' : ok ? 'Cumple' : 'Incumple', det: det || '' }; };
-    var doc = null; try { doc = new DOMParser().parseFromString(txt, 'application/xml'); } catch (x) { doc = null; }
-    var bad = !doc || doc.getElementsByTagName('parsererror').length;
-    put('X01', !bad, bad ? 'El archivo no es un XML v\u00e1lido' : '');
-    put('X02', /^<\?xml[^>]*encoding="ISO-8859-1"/.test(txt), /encoding="([^"]+)"/.test(txt) ? 'Declara ' + txt.match(/encoding="([^"]+)"/)[1] : 'Sin declaraci\u00f3n de codificaci\u00f3n');
-    put('X03', /^Dmuisca_\d{2}01125\d{2}\d{4}\d{8}\.xml$/.test(nombre || '') && /^Dmuisca_\d{2}0112513/.test(nombre || ''), nombre || '');
-    if (bad) { XC.slice(3).forEach(function (c) { put(c[0], false, 'No se puede leer: el XML est\u00e1 mal formado'); }); return res; }
-    var tag = function (n) { var x = doc.getElementsByTagName(n)[0]; return x ? x.textContent.trim() : ''; };
-    put('X04', tag('Formato') === '1125' && tag('Version') === '13' && !!tag('Ano') && !!tag('FecInicial') && !!tag('FecFinal'), 'Formato ' + (tag('Formato') || '?') + ', versi\u00f3n ' + (tag('Version') || '?'));
-    var ops = [].slice.call(doc.getElementsByTagName('opvin')).map(function (o) { var a = {}; [].slice.call(o.attributes).forEach(function (t) { a[t.name] = t.value; }); return a; });
-    function regla(k, aplica, falla, msg) { var ap = ops.filter(aplica); if (!ap.length) { put(k, null, 'Ning\u00fan registro'); return; } var f = ap.filter(falla); put(k, !f.length, f.length ? f.length + ' registro(s): ' + f.map(msg).join('; ') : ap.length + ' registro(s) revisados'); }
-    var top = function (o) { return +o.top; };
-    regla('R1125-01', function (o) { return top(o) >= 61 && top(o) <= 63; }, function (o) { return !o.natdeope; }, function (o) { return 'tipo ' + o.top + ' sin naturaleza'; });
-    regla('R1125-02', function (o) { return !(top(o) >= 61 && top(o) <= 63); }, function (o) { return !!o.natdeope; }, function (o) { return 'tipo ' + o.top + ' con naturaleza'; });
-    regla('R1125-03', function (o) { return top(o) >= 30 && top(o) <= 58; }, function (o) { return !(+o.cosdedren > 0); }, function (o) { return 'tipo ' + o.top + ' sin costo o deducci\u00f3n'; });
-    regla('R1125-05', function (o) { return top(o) === 13 || top(o) === 42; }, function (o) { return !(+o.montoprin > 0) || !(+o.saldoprin > 0); }, function (o) { return 'tipo ' + o.top + ' sin principal o saldo'; });
-    regla('R1125-06', function (o) { return o.met === 'PC'; }, function (o) { return !!o.indrent; }, function (o) { return esc(o.raz) + ' con indicador ' + esc(o.indrent); });
-    regla('R1125-07', function (o) { return ['PR', 'CA', 'TU'].indexOf(o.met) >= 0; }, function (o) { return !o.indrent; }, function (o) { return esc(o.raz) + ' sin indicador'; });
-    regla('R1125-10', function (o) { return o.liminp !== '' && o.limsup !== '' && o.paranlz !== '' && o.liminp != null && o.paranlz != null && (+o.paranlz < +o.liminp || +o.paranlz > +o.limsup); }, function (o) { return !(+o.ajuste); }, function (o) { return esc(o.raz) + ' fuera del rango sin ajuste'; });
-    var serie = 444444001, ext = {};
-    regla('R1125-11', function (o) { return o.tdoc === '43'; }, function (o) { var n = +o.nid; if (!(n >= serie && n < serie + 1000)) { return true; } if (ext[n] && ext[n] !== o.raz) { return true; } ext[n] = o.raz; return false; }, function (o) { return esc(o.raz) + ' con ' + esc(o.nid || 'sin NIT'); });
-    regla('R1125-12', function (o) { return o.tipvinc === '6'; }, function (o) { return o.tdoc !== '31' || o.pais !== '170'; }, function (o) { return esc(o.raz) + ' con documento ' + esc(o.tdoc) + ' y pa\u00eds ' + esc(o.pais); });
-    var suma = ops.reduce(function (a, o) { return a + (+o.monto || 0); }, 0), cant = +tag('CantReg'), vt = +tag('ValorTotal');
-    put('R1125-14', cant === ops.length && vt === suma, 'CantReg ' + cant + ' frente a ' + ops.length + ' registros; ValorTotal ' + M.money(vt) + ' frente a ' + M.money(suma));
-    if (e) {
-      var mo = e.operaciones || [], ms = mo.reduce(function (a, o) { return a + (o.monto || 0); }, 0), dif = [];
-      if (mo.length !== ops.length) { dif.push('la matriz tiene ' + mo.length + ' operaci\u00f3n(es) y el XML ' + ops.length); }
-      if (ms !== suma) { dif.push('la matriz suma ' + M.money(ms) + ' y el XML ' + M.money(suma)); }
-      if (String(tag('FecFinal')).slice(0, 4) !== String(e.ag)) { dif.push('el XML es del a\u00f1o ' + String(tag('FecFinal')).slice(0, 4) + ' y el encargo del ' + e.ag); }
-      put('X15', !dif.length, dif.length ? dif.join('; ') + '. Regenere el XML desde la matriz.' : mo.length + ' operaci\u00f3n(es) y ' + M.money(ms));
-    } else { put('X15', null, 'Sin encargo'); }
-    return res;
-  };
-  function xcResumen(r) { var n = XC.filter(function (c) { return r[c[0]] && r[c[0]].estado === 'Incumple'; }).length; return n ? n + ' de 15 incumplen' : '15 de 15 sin errores'; }
+  /* La revision del archivo (M.xmlCheck) y su lista de chequeos se definen en decl.js, contra el Anexo T6.3 */
+  function xcResumen(r) { var n = XC.filter(function (c) { return r[c[0]] && r[c[0]].estado === 'Incumple'; }).length; return n ? n + ' de ' + XC.length + ' chequeos incumplen' : XC.length + ' chequeos sin errores'; }
   function xcTabla(r) {
     return '<table class="rg-tbl" id="xc-tbl"><thead><tr><th>Chequeo</th><th>Qu\u00e9 revisa</th><th>Estado</th><th>Detalle</th></tr></thead><tbody>' + XC.map(function (c) {
       var x = r[c[0]] || { estado: '-', det: '' }, cls = x.estado === 'Cumple' ? 't-green' : x.estado === 'Incumple' ? 't-rose' : 't-slate';
@@ -125,7 +76,7 @@
   function xcSec(e) {
     var d = e.xmlDesc, c = e.xmlChk;
     var html = '<div class="sec full" id="xc" style="margin-top:12px"><div class="sec-h">' + I('checks') + '<h5>Chequeo del XML 1125 antes de presentarlo</h5><span class="sp"></span>' + (c ? pill(c.n ? 't-rose' : 't-green', c.res, 'xc-est') : pill('t-slate', 'Sin chequear', 'xc-est')) + '</div>';
-    html += '<div class="muted" style="font-size:12px;margin-bottom:8px">Revisa el archivo, no la matriz: que est\u00e9 bien formado, las reglas R1125 que se ven en el XML y que corresponda a la matriz vigente. Sirve para el XML que descarg\u00f3 la firma y para uno armado en otro sistema.</div>';
+    html += '<div class="muted" style="font-size:12px;margin-bottom:8px">Revisa el archivo, no la matriz: que est\u00e9 bien formado, que siga la estructura del Anexo T6.3 (registros en item, enumeraciones y decimales), las reglas R1125 que se ven en el XML y que corresponda a la matriz vigente. Sirve para el XML que descarg\u00f3 la firma y para uno armado en otro sistema. No reemplaza al prevalidador de la DIAN.</div>';
     html += '<div class="obl-row" id="xc-desc-row"><span>' + I('file') + ' ' + (d ? '<b>' + esc(d.nombre) + '</b> <span class="src">descargado el ' + fdIso(d.f) + (d.h ? ' ' + d.h + ' hora Colombia' : '') + ' por ' + esc(M.user(d.por).nombre) + ' \u00b7 ' + d.n + ' registro(s)</span>' : '<span class="muted">A\u00fan no se ha descargado el XML de este encargo (Matriz &gt; Ver XML &gt; Descargar).</span>') + '</span><span class="sp"></span>' +
       (d ? '<button class="btn btn-sm" data-act="xcDesc" id="xc-desc">' + I('checks') + 'Chequear el XML descargado</button>' : '') +
       '<button class="btn btn-sm" data-act="xcCargar" id="xc-cargar">' + I('upload') + 'Cargar un XML para chequear</button></div>';
@@ -147,22 +98,25 @@
     if (foot && !foot.querySelector('#xml-chk')) { foot.insertAdjacentHTML('afterbegin', '<button class="btn" data-act="xmlChk" id="xml-chk">' + I('checks') + 'Chequear este XML</button>'); }
     return r;
   };
-  ACT.xmlChk = function () { var e = F.e; if (!e || !e.xmlDesc) { M.toast('Primero descargue el XML'); return false; } M.closeModal(); F.tab = 'matriz'; M.refreshFicha(); var n = xcGuardar(e, e.xmlDesc.txt, e.xmlDesc.nombre, 'descargado'); var x = M.$('#xc'); if (x) { x.scrollIntoView({ block: 'start' }); } M.toast(n ? 'El XML tiene ' + n + ' chequeo(s) que incumplen' : 'El XML pasa los 15 chequeos'); return true; };
-  ACT.xcDesc = function () { var e = F.e; if (!e.xmlDesc) { return false; } var n = xcGuardar(e, e.xmlDesc.txt, e.xmlDesc.nombre, 'descargado'); M.toast(n ? 'El XML descargado tiene ' + n + ' chequeo(s) que incumplen' : 'El XML descargado pasa los 15 chequeos'); return true; };
+  ACT.xmlChk = function () { var e = F.e; if (!e || !e.xmlDesc) { M.toast('Primero descargue el XML'); return false; } M.closeModal(); F.tab = 'matriz'; M.refreshFicha(); var n = xcGuardar(e, e.xmlDesc.txt, e.xmlDesc.nombre, 'descargado'); var x = M.$('#xc'); if (x) { x.scrollIntoView({ block: 'start' }); } M.toast(n ? 'El XML tiene ' + n + ' chequeo(s) que incumplen' : 'El XML pasa los chequeos'); return true; };
+  ACT.xcDesc = function () { var e = F.e; if (!e.xmlDesc) { return false; } var n = xcGuardar(e, e.xmlDesc.txt, e.xmlDesc.nombre, 'descargado'); M.toast(n ? 'El XML descargado tiene ' + n + ' chequeo(s) que incumplen' : 'El XML descargado pasa los chequeos'); return true; };
   ACT.xcRegen = function () {
     var e = F.e, a = L.validarMatriz(e).filter(function (x) { return x.sev === 'A'; });
     if (a.length) { M.toast('No se regenera: ' + a.length + ' error(es) A en la matriz'); return false; }
     e.xmlDesc = { nombre: M.xmlNombre(), txt: M.xml1125(e), f: hoy(), h: hhmm(M.HORA), por: M.ME.id, n: (e.operaciones || []).length };
     M.log(e, 'XML 1125 regenerado desde la matriz y descargado por ' + M.ME.nombre + ': ' + e.xmlDesc.nombre + ' (simulado, no se presenta)');
-    var n = xcGuardar(e, e.xmlDesc.txt, e.xmlDesc.nombre, 'descargado'); M.toast(n ? 'Regenerado, pero ' + n + ' chequeo(s) incumplen' : 'XML regenerado: pasa los 15 chequeos'); return true;
+    var n = xcGuardar(e, e.xmlDesc.txt, e.xmlDesc.nombre, 'descargado'); M.toast(n ? 'Regenerado, pero ' + n + ' chequeo(s) incumplen' : 'XML regenerado: pasa los chequeos'); return true;
   };
-  /* XML de ejemplo armado en otro sistema: errores tipicos */
+  /* XML armado en otro sistema (ejemplo de la maqueta): cuatro errores reales */
   function xmlExterno(e) {
-    var x = M.xml1125(e), k = 0;
+    var x = M.xml1125(e);
     x = x.replace(/<CantReg>(\d+)<\/CantReg>/, function (a, n) { return '<CantReg>' + (+n + 1) + '</CantReg>'; });
     x = x.replace('encoding="ISO-8859-1"', 'encoding="UTF-8"');
-    x = x.replace(/<opvin tdoc="43" nid="\d+" raz="([^"]*)"/g, function (a, raz) { k++; var v = (e.vinculados || []).filter(function (z) { return h(z.nombre) === raz || z.nombre === raz; })[0]; return k === 1 && v && v.taxId ? '<opvin tdoc="43" nid="' + v.taxId + '" raz="' + raz + '"' : a; });
-    x = x.replace(/tdoc="31"/, 'tdoc="43"');
+    /* el sistema anterior escribia el monto del egreso en cosdedren en vez de SI o NO */
+    x = x.replace(/monto="(\d+)" cosdedren="SI"/, 'monto="$1" cosdedren="$1"');
+    /* y ponia documento 43 a un vinculado que si tiene identificacion fiscal */
+    x = x.replace(/<item tdoc="42" /, '<item tdoc="43" ');
+    x = x.replace(/tdoc="31"/, 'tdoc="42"');
     return x;
   }
   ACT.xcCargar = function () {
@@ -170,7 +124,7 @@
     M.modal('<div class="modal-head"><div><h3>' + I('upload') + 'Cargar un XML para chequear</h3><p>Selector de archivos (simulado). El archivo no se presenta: solo se revisa.</p></div><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><div class="obl-row"><span>' + I('file') + ' <b>' + nom + '</b> <span class="src">armado en el sistema anterior de la firma \u00b7 18 KB</span></span><span class="sp"></span><button class="btn btn-sm btn-primary" data-act="xcFile" id="xc-file-0">Elegir</button></div></div>', 'sm');
     F.xcNom = nom; return true;
   };
-  ACT.xcFile = function () { var e = F.e; M.closeModal(); var n = xcGuardar(e, xmlExterno(e), F.xcNom, 'cargado'); M.toast(n ? 'El XML cargado tiene ' + n + ' chequeo(s) que incumplen: no se presenta as\u00ed' : 'El XML cargado pasa los 15 chequeos'); return true; };
+  ACT.xcFile = function () { var e = F.e; M.closeModal(); var n = xcGuardar(e, xmlExterno(e), F.xcNom, 'cargado'); M.toast(n ? 'El XML cargado tiene ' + n + ' chequeo(s) que incumplen: no se presenta as\u00ed' : 'El XML cargado pasa los chequeos'); return true; };
 
   /* =================== Suplencias de la aprobacion C-EMI =================== */
   M.SUPL = M.load('supl', null) || [];

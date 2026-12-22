@@ -387,40 +387,11 @@
 
   /* =================== RN-PT-50: lista de chequeo R1125-01 a 15 =================== */
   function tipoN(o) { return +o.tipo; }
-  function r1125(e) {
-    var ops = e.operaciones || [], vm = L.validarMatriz(e), out = [];
-    function add(n, txt, estado, det) { out.push({ cod: 'R1125-' + n, txt: txt, estado: estado, det: det || '' }); }
-    function has(cod) { return vm.filter(function (x) { return x.cod === cod; }); }
-    var x61 = ops.filter(function (o) { return tipoN(o) >= 61 && tipoN(o) <= 63; }), sinNat = x61.filter(function (o) { return !o.nat; });
-    add('01', 'Tipos 61 a 63 con naturaleza de la operaci\u00f3n (casilla 89) y sin casillas 66 a 88', !x61.length ? 'No aplica' : sinNat.length ? 'Incumple' : 'Cumple', !x61.length ? 'No hay tipos 61 a 63' : sinNat.length ? 'Fila(s) ' + sinNat.map(function (o) { return ops.indexOf(o) + 2; }).join(', ') + ' sin la naturaleza de la operaci\u00f3n' : '');
-    add('02', 'Naturaleza de la operaci\u00f3n solo en tipos 61 a 63', ops.some(function (o) { return o.nat && !(tipoN(o) >= 61 && tipoN(o) <= 63); }) ? 'Incumple' : 'Cumple');
-    var eg = ops.filter(function (o) { return tipoN(o) >= 30 && tipoN(o) <= 58; });
-    add('03', 'Egresos (30 a 58) con costo deducible en renta (casilla 66)', eg.length ? 'Cumple' : 'No aplica', eg.length ? eg.length + ' egreso(s) marcados deducibles' : 'Sin egresos');
-    add('04', 'Egreso no deducible sin datos en 67 a 86', 'No aplica', 'No hay egresos no deducibles');
-    var pr = ops.filter(function (o) { return L.esPrestamo(o.tipo); });
-    add('05', 'Pr\u00e9stamos (13 y 42) con principal, saldo y tasa en 71 a 74', !pr.length ? 'No aplica' : has('R1125-05').length ? 'Incumple' : 'Cumple', has('R1125-05').map(function (x) { return x.celda + ' ' + x.txt; }).join(' '));
-    add('06', 'Con PC el indicador (PLI) va vac\u00edo (RN-PT-64)', has('R1125-06').length ? 'Incumple' : 'Cumple', has('R1125-06').map(function (x) { return x.celda; }).join(', '));
-    add('07', 'Con PR, CA o TU el indicador es obligatorio (RN-PT-64)', has('R1125-07').length ? 'Incumple' : 'Cumple', has('R1125-07').map(function (x) { return x.celda; }).join(', '));
-    add('08', 'Sin ajustes de comparabilidad, 73 y 74 iguales a 71 y 72', 'No aplica', 'La matriz no captura ajustes de comparabilidad');
-    add('09', 'Valor acordado (vaco) excluye el rango (78 a 84)', 'No aplica', 'No se declara valor acordado');
-    var r = L.rango((e.comparables || []).filter(function (c) { return c.estado === 'Aceptado'; }).map(function (c) { return c.valor; }));
-    var aj = r && e.pliParte != null && e.ventasParte ? L.ajuste(r, e.pliParte, e.ventasParte, e.costosParte) : null;
-    add('10', 'Resultado fuera del rango lleva ajuste a la mediana (casilla 86)', !aj ? 'No aplica' : 'Cumple', !aj ? 'Sin rango o sin indicador de la parte analizada' : aj.dentro ? 'Dentro del rango: sin ajuste' : 'Ajuste de ' + M.money(aj.ajuste) + ' a la mediana');
-    var sinId = (e.vinculados || []).filter(function (v) { return !v.taxId && ops.some(function (o) { return o.vinculadoId === v.id; }); });
-    add('11', 'Vinculado sin identificaci\u00f3n fiscal usa la serie 444444001 en adelante (tdoc 43)', sinId.length ? 'Incumple' : 'No aplica', sinId.length ? sinId.map(function (v) { return v.nombre; }).join(', ') + ' sin Tax ID: no se asigna la serie (RN-PT-31)' : 'Todos los vinculados con operaciones tienen Tax ID');
-    var zf = (e.vinculados || []).filter(function (v) { return +v.tipoVinc === 6; }), zfMal = zf.filter(function (v) { return !/^Colombia/.test(v.pais); });
-    add('12', 'Vinculado de zona franca (tipvinc 6) con documento 31 y pa\u00eds Colombia', !zf.length ? 'No aplica' : zfMal.length ? 'Incumple' : 'Cumple', zfMal.length ? zfMal.map(function (v) { return v.nombre + ' en ' + v.pais; }).join(', ') : zf.length ? zf.length + ' vinculado(s) de zona franca en Colombia' : 'Sin vinculados de zona franca');
-    var bajo = ((e.suj && e.suj.tipos) || []).filter(function (t) { return !t.documenta; });
-    add('13', 'Tipos bajo el umbral con 69 a 86 vac\u00edos, sin error', 'Cumple', bajo.length + ' tipo(s) bajo el tope se declaran sin m\u00e9todo ni rango');
-    add('14', 'Totales de las casillas 27 a 33 iguales a las sumas de la hoja 2', 'Cumple', 'Calculados de la matriz');
-    var cj = e.doc && e.doc.nodos && e.doc.nodos['3.2'] && e.doc.nodos['3.2'].met ? M.cotejo(e) : null;
-    add('15', 'Cotejo del informe local con la DI: m\u00e9todo e indicador iguales', cj === null ? 'No aplica' : cj.length ? 'Revisar' : 'Cumple', cj === null ? 'El informe a\u00fan no tiene el 3.2 redactado' : cj.length ? cj.map(function (x) { return 'fila ' + x.fila + ' ' + x.campo + ': DI ' + x.di + ' / IL ' + x.al; }).join('; ') : 'Sin diferencias');
-    return out;
-  }
+  function r1125(e) { return M.r1125(e); } /* decl.js: evalua datos capturados; lo que la maqueta no captura sale como No evaluada */
   function html50(e) {
     var rs = r1125(e), inc = rs.filter(function (x) { return x.estado === 'Incumple'; });
     var rows = rs.map(function (x) { return '<div class="obl-row" data-r="' + x.cod.slice(6) + '">' + pill(x.estado === 'Incumple' ? 't-rose' : x.estado === 'Revisar' ? 't-amber' : x.estado === 'Cumple' ? 't-green' : 't-slate', x.estado) + '<span class="code">' + x.cod + '</span><span>' + esc(x.txt) + (x.det ? ' <span class="muted">' + esc(x.det) + '</span>' : '') + '</span></div>'; }).join('');
-    return secHtml('rg-50', 'checks', 'Lista de chequeo del formato 1125: R1125-01 a 15 (RN-PT-50)', rows + '<div class="src-box">Nota 05 del requerimiento. Una regla que incumple bloquea el paquete DI; "No aplica" dice por qu\u00e9 no hay dato que probar.</div>', inc.length ? pill('t-rose', inc.length + ' incumple \u00b7 bloquea el paquete', 'rg-50-est') : pill('t-green', 'Sin incumplimientos', 'rg-50-est'));
+    return secHtml('rg-50', 'checks', 'Lista de chequeo del formato 1125: reglas R1125 (RN-PT-50)', rows + '<div class="src-box">Nota 05 del requerimiento. Una regla que incumple bloquea el paquete DI. "No aplica" dice por qu\u00e9 no hay dato que probar; "No evaluada" es un dato que la maqueta no captura; "Informativa" es una regla que no puede fallar en la matriz.</div>', inc.length ? pill('t-rose', inc.length + ' incumple \u00b7 bloquea el paquete', 'rg-50-est') : pill('t-green', 'Sin incumplimientos', 'rg-50-est'));
   }
   var pqOrig = ACT.fPaquete;
   ACT.fPaquete = function () {
@@ -580,15 +551,6 @@
     if (secEl) { secEl.insertAdjacentHTML('beforeend', html66(e)); secEl.insertAdjacentHTML('afterend', html52(e) + html62(e) + html71(e)); }
     var th = M.$$('#f-body th').filter(function (x) { return x.textContent.indexOf('Fila fija del entregable') === 0; })[0];
     if (th) { th.insertAdjacentHTML('beforeend', ' <span class="src" id="rg-70">5 filas fijas con r\u00f3tulo (RN-PT-70)</span>'); }
-    var aj = $('#ajuste'), o = M.opPrincipal(e);
-    if (aj && o) {
-      var r = L.rango((e.comparables || []).filter(function (c) { return c.estado === 'Aceptado'; }).map(function (c) { return c.valor; })), a = r ? L.ajuste(r, e.pliParte, e.ventasParte, e.costosParte) : null;
-      var egT = (e.operaciones || []).filter(function (q) { return q.tipo === o.tipo && esEgreso(q); }).reduce(function (s, q) { return s + (q.monto || 0); }, 0);
-      if (a && !a.dentro) {
-        var exc = egT > 0 && a.ajuste > egT;
-        aj.insertAdjacentHTML('beforeend', '<div class="calc-row ' + (exc ? 'bad' : 'good') + '" id="rg-69"><span>' + (esEgreso(o) ? 'Egresos con vinculados del tipo ' + o.tipo + ' (' + esc(L.tipoTxt(o.tipo)) + '): ' + M.money(egT) + '. ' + (exc ? 'El ajuste los excede: se limita a ' + M.money(egT) : 'El ajuste no los excede') : 'La operaci\u00f3n principal es un ingreso: el ajuste aumenta la renta sin tope de egresos') + ' (RN-PT-69)</span><span>' + pill(exc ? 't-rose' : 't-green', exc ? 'Limitado' : 'Dentro del tope') + '</span></div><div class="calc-row"><span class="muted">Con el m\u00e9todo TU no se hacen ajustes proporcionales a cada operaci\u00f3n: el ajuste es uno solo, a la mediana (Concepto DIAN 16119/2025 [Verificar]; RN-PT-69)</span><span></span></div>');
-      }
-    }
   }
   function injDoc(e) {
     if (!e.alcance.IL) { return; }

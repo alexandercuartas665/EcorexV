@@ -18,7 +18,7 @@ window.PORQUE = {
    "5": "El asistente deja seguir porque el DV ya cumple el modulo 11; la regla RN-PT-30 bloquea, no solo avisa, y solo se levanta con el dato correcto.",
    "6": "Aparece la fila del vinculado porque la sujecion depende de con quien se opera: vinculados del exterior, zona franca o JNC activan la declaracion (RN-PT-10).",
    "7": "El nombre del vinculado se guarda porque la DI y el informe local lo identifican por operacion; sin el no hay matriz ni casillas 54 a 63 del formato 1125.",
-   "8": "Se pide el Tax ID porque todo vinculado del exterior debe llevar identificacion fiscal, pais y ciudad (RN-PT-31); sin el, la matriz no se podria enviar mas adelante.",
+   "8": "Se pide el Tax ID porque todo vinculado del exterior debe llevar su identificacion fiscal (RN-PT-31) o la declaracion de que no la tiene; sin el, la matriz no se podria enviar mas adelante.",
    "9": "El asistente pasa a cifras porque la via por tama\u00f1o necesita patrimonio bruto e ingresos brutos del a\u00f1o para compararlos con los topes del art. 260-9 (RN-PT-10)."
   },
   "q": "Dejar registrado un cliente nuevo con su NIT validado, sus vinculados, cifras y operaciones, para que el sistema calcule las obligaciones y programe los flujos del encargo.",
@@ -490,16 +490,16 @@ window.PORQUE = {
   "s": "Al importar, el sistema corre V1 y la validacion de escala sobre cada fila nueva; la tasa de 720 % dispara la alerta RN-PT-51 en la celda exacta; al corregir a 7,2 la alerta desaparece porque la cifra vuelve al rango razonable."
  },
  "D02": {
+  "q": "Generar el paquete de soporte del formato 1125 solo cuando cada vinculado del exterior est\u00e1 identificado como la DIAN lo exige.",
+  "r": "RN-PT-31 (el vinculado del exterior lleva su identificaci\u00f3n fiscal), RN-PT-50 y R1125-11: con identificaci\u00f3n va documento 42; el documento 43 con la serie 444444001 es solo para el que de verdad no la tiene.",
+  "s": "Antes de generar, el sistema corre la lista R1125. Un vinculado con operaciones que no tiene Tax ID escrito ni est\u00e1 declarado sin identificaci\u00f3n no se puede poner en el formato: R1125-11 incumple y el paquete no se genera. Con el Tax ID sale con documento 42 y el paquete se genera con sus 5 registros.",
   "p": {
-   "1": "Se abre la matriz porque el paquete 1125 se genera desde ella, con la lista de chequeo R1125 visible al lado.",
-   "2": "Se bloquea porque R1125-11 incumple: un vinculado sin Tax ID no puede ir con documento 42 y tampoco cumple la serie del documento 43 (RN-PT-50).",
-   "3": "Se va a Vinculados porque el Tax ID es un dato del vinculado, no de la operacion; se corrige una vez y sirve a todas sus filas.",
-   "4": "Al escribir el Tax ID el vinculado cumple RN-PT-31 (Tax ID, pais y ciudad) y podra ir con documento 42 en el XML del 1125.",
-   "5": "El paquete se genera porque las 15 reglas pasan; trae 5 registros y los totales de las casillas 27 a 33 del F120 (R1125-14)."
-  },
-  "q": "Generar el paquete de soporte del formato 1125 solo cuando cada vinculado del exterior esta identificado como la DIAN lo exige.",
-  "r": "RN-PT-31 (vinculado del exterior con Tax ID, pais y ciudad), RN-PT-50 y R1125-11 (documento 43 solo con la serie 444444001; con Tax ID va documento 42) bloquean el paquete de la DI.",
-  "s": "Antes de generar, el sistema corre la lista R1125; sin Tax ID el vinculado caeria en documento 43 fuera de la serie, R1125-11 incumple y el paquete no se genera; con el Tax ID genera la tabla con 5 registros y sus totales."
+   "1": "Se abre la matriz porque el paquete 1125 se genera desde ella, con la lista de chequeo R1125 a la vista. El ajuste a la mediana ya est\u00e1 confirmado, as\u00ed que lo \u00fanico pendiente es el vinculado.",
+   "2": "Se bloquea porque R1125-11 incumple: sin Tax ID y sin declarar que no lo tiene, el sistema no sabe si el vinculado va con documento 42 o 43, y no lo adivina (RN-PT-50).",
+   "3": "Se va a Vinculados porque el Tax ID es un dato del vinculado, no de la operaci\u00f3n; se corrige una vez y sirve a todas sus filas.",
+   "4": "Al escribir el Tax ID el vinculado cumple RN-PT-31 y sale con documento 42 en el formato 1125.",
+   "5": "El paquete se genera porque ya ninguna regla incumple; trae 5 registros y los totales de las casillas 27 a 33 del F120."
+  }
  },
  "D03": {
   "p": {
@@ -511,25 +511,28 @@ window.PORQUE = {
   "s": "El sistema muestra cada hallazgo de validacion con su regla, hoja, columna y fila y un boton Ir; V1 senala el monto en cero en D3 y V3 compara los 3 vinculados del F1 con los 4 de la matriz."
  },
  "D04": {
+  "q": "Ver qu\u00e9 contiene el paquete de la declaraci\u00f3n: los totales, la tabla del formato 1125 registro por registro y el archivo XML que el cliente podr\u00e1 cargar.",
+  "r": "Formato 1125 versi\u00f3n 13 y su Anexo t\u00e9cnico T6.3 (Res. DIAN 227 de 2025): registros en el elemento item, un atributo por casilla, nombre Dmuisca. RN-PT-50 (reglas R1125) y decisi\u00f3n de la firma: el XML entra al sistema alineado al anexo.",
+  "s": "El sistema construye la tabla del 1125 desde la matriz validada: un registro por operaci\u00f3n, con el n\u00famero de cada casilla, y solo llena las casillas que aplican a ese registro. Suma las casillas 27 a 33 del F120 y arma el XML con la estructura del anexo. Dice en pantalla lo que falta para un archivo real: la tabla de pa\u00edses de la DIAN y pasarlo por el prevalidador.",
   "p": {
-   "1": "Se abre la matriz de INDUSTRIAS MUESTRA porque el paquete se genera por encargo desde su propia matriz validada.",
-   "2": "Se genera porque las reglas R1125 pasan; los totales 27 a 33 se calculan desde los 3 registros para que cuadren con la hoja principal (R1125-14).",
-   "3": "El XML de ejemplo muestra la estructura del Anexo T6.3 (cabecera e items) para que la firma la compare con el prevalidador; va marcado SIMULACION.",
-   "4": "El nombre Dmuisca_01011251320260... sigue la convencion de la DIAN: concepto 01, formato 01125, version 13, ano 2026 y consecutivo; es simulado y no se presenta."
-  },
-  "q": "Ver el paquete de soporte de la declaracion con sus totales y un XML ilustrativo del formato 1125, sin llegar a presentarlo.",
-  "r": "R1125-14 (casillas 27 a 33 del F120 iguales a las sumas de la hoja 2), Anexo T6.3 de la Res. DIAN 227/2025 (nombre Dmuisca, formato 1125 v13) y decision D3: XML opcional, nunca presentado.",
-  "s": "El sistema construye la tabla 1125 desde la matriz validada, suma las casillas 27 a 33 y arma un XML de ejemplo con nombre Dmuisca y marca SIMULACION; descarga el archivo pero deja claro que no se presenta ante la DIAN."
+   "1": "Se abre la matriz de INDUSTRIAS MUESTRA porque el paquete se genera por encargo, desde su propia matriz.",
+   "2": "Se genera porque ninguna regla R1125 incumple; los totales 27 a 33 se suman de los mismos 3 registros.",
+   "3": "La tabla existe para que la firma vea campo por campo lo que va a la DIAN: antes el paquete era solo una marca de estado. El rango y el indicador salen \u00fanicamente en el registro del tipo de operaci\u00f3n analizado.",
+   "4": "Se cierra la tabla para pasar al archivo.",
+   "5": "El XML sigue el Anexo T6.3: cabecera, registros item, porcentajes sin signo y con 3 decimales, y solo los atributos que aplican. Lo presenta el cliente, no la firma.",
+   "6": "El nombre Dmuisca_01011251320260... sigue la convenci\u00f3n de la DIAN: concepto 01, formato 01125, versi\u00f3n 13, a\u00f1o y consecutivo. La descarga queda en la bit\u00e1cora."
+  }
  },
  "E01": {
+  "q": "Ver c\u00f3mo el sistema calcula el rango intercuartil paso a paso y qu\u00e9 propone cuando la parte analizada queda fuera.",
+  "r": "RN-PT-67 (algoritmo literal del DUR 1.2.2.2.4.5; da lo mismo que CUARTIL.INC de Excel y no CUARTIL.EXC), RN-PT-68 (fuera del rango el valor es la mediana; art. 260-3) y RN-PT-70 (tabla de 5 filas).",
+  "s": "Calcula el rango con los comparables aceptados, calcula el indicador de la parte analizada con sus cifras y, si queda fuera del rango, propone el ajuste a la mediana con la f\u00f3rmula del indicador a la vista. La propuesta no va a la declaraci\u00f3n hasta que el documentador la confirme.",
   "p": {
-   "1": "El analisis se abre por encargo porque rango, comparables y ajuste son datos del expediente que alimentan el capitulo 3 y la declaracion informativa.",
-   "2": "El rango se muestra con sus pasos porque RN-PT-67 exige el calculo literal del DUR, que da lo mismo que CUARTIL.INC de Excel y difiere de CUARTIL.EXC; verlo evita discusiones con la DIAN.",
-   "3": "El ajuste apunta a la mediana (7,15) y no a Q1 porque RN-PT-68 y el art. 260-3 fijan la mediana como valor de plena competencia cuando se esta fuera del rango."
-  },
-  "q": "Ver como el sistema calcula el rango intercuartil paso a paso con el metodo literal del DUR y deriva el ajuste a la mediana cuando la parte analizada queda fuera.",
-  "r": "RN-PT-67 (algoritmo literal del DUR 1.2.2.2.4.5; coincide con CUARTIL.INC de Excel y no con CUARTIL.EXC), RN-PT-68 (fuera del rango el valor es la mediana; art. 260-3) y RN-PT-70 (tabla de 5 filas).",
-  "s": "Ordena los 10 comparables aceptados, calcula las posiciones de Q1, mediana y Q3 con el procedimiento del DUR mostrando cada paso, compara el 3,00 % de la parte analizada y, al quedar bajo Q1, calcula el ajuste hasta la mediana para la casilla 86."
+   "1": "El an\u00e1lisis econ\u00f3mico es donde viven los comparables, el rango y el ajuste.",
+   "2": "El rango se muestra con sus pasos porque RN-PT-67 exige el c\u00e1lculo literal del DUR, que da lo mismo que CUARTIL.INC de Excel y difiere de CUARTIL.EXC.",
+   "3": "El 3,00 % no es un n\u00famero suelto: sale de los ingresos y de los costos y gastos de la parte analizada, y el sistema muestra la cuenta.",
+   "4": "La propuesta trae su f\u00f3rmula porque el ajuste depende del indicador: con MCG se ajusta el costo o gasto hasta que el margen llegue a la mediana. Es propuesta: la confirma una persona [Verificar con asesor]."
+  }
  },
  "E02": {
   "p": {
@@ -566,13 +569,16 @@ window.PORQUE = {
   "s": "Al guardar el F-C3 valida primero la justificacion y luego los descartes de PC, PR, CA y PU; cada ausencia bloquea con su motivo. Ofrece los motivos tipo de la biblioteca para revisarlos y, con todo completo, guarda y deja completo el chequeo del an\u00e1lisis econ\u00f3mico."
  },
  "E05": {
+  "q": "Llevar el ajuste de precios de transferencia a la declaraci\u00f3n solo cuando una persona lo revis\u00f3 y lo confirm\u00f3.",
+  "r": "RN-PT-68 (fuera del rango el valor es la mediana; art. 260-3), casilla 86 del formato 1125 y regla R1125-10 (resultado fuera del rango sin ajuste es error del formato). Decisi\u00f3n de la firma: el sistema propone y el documentador confirma.",
+  "s": "Mientras el ajuste est\u00e9 sin confirmar, la casilla 86 queda vac\u00eda, R1125-10 incumple y el paquete no se genera. Al confirmar queda qui\u00e9n, cu\u00e1ndo y con qu\u00e9 cifra; el valor va a la casilla 86 solo en el registro del tipo de operaci\u00f3n analizado.",
   "p": {
-   "1": "El analisis muestra el ajuste junto al rango porque ambos salen del mismo calculo; EMPRESA DEMO queda en 3,00 %, por debajo del Q1 de 4,30.",
-   "2": "La casilla 86 se se\u00f1ala porque R1125-10 exige que un resultado fuera del rango lleve ajuste a la mediana; sin ese dato el paquete se bloquea (RN-PT-50)."
-  },
-  "q": "Ver donde se declara el ajuste de precios de transferencia: la casilla 86 del formato 1125, con la regla que lo exige.",
-  "r": "RN-PT-68 (fuera del rango el valor es la mediana; ajuste en la casilla 86, art. 260-3) y R1125-10 (resultado fuera del rango sin ajuste es error del formato).",
-  "s": "Calcula el ajuste como la diferencia entre el indicador de la parte analizada y la mediana, lo expresa en pesos sobre la base del tipo de operacion y lo etiqueta con destino casilla 86 (atributo ajuste), para que el paquete de la declaracion pase R1125-10."
+   "1": "El an\u00e1lisis muestra el ajuste junto al rango: EMPRESA DEMO queda en 3,00 %, por debajo del Q1 de 4,30.",
+   "2": "La casilla 86 dice sin confirmar porque la cifra todav\u00eda es solo una propuesta del sistema.",
+   "3": "La ventana repite la propuesta y deja cambiar la cifra, porque el asesor puede calcularla de otra forma.",
+   "4": "Diego confirma la propuesta tal cual; queda en la bit\u00e1cora con su nombre.",
+   "5": "R1125-10 pasa a Cumple porque el resultado fuera del rango ya tiene su ajuste confirmado."
+  }
  },
  "E06": {
   "p": {
@@ -769,8 +775,8 @@ window.PORQUE = {
    "5": "El resumen muestra el hallazgo y el rojo porque RN-PT-92 pinta rojo todo A abierto; el reporte de cotejo quedo en el expediente como evidencia RI-08."
   },
   "q": "Detectar antes de emitir que la declaracion informativa y el informe local dicen metodos distintos para la misma operacion con vinculados.",
-  "r": "RN-PT-87 (cotejo AL-DI campo por campo con severidad; bloquea C-EMI si hay A), R1125-15 (cada registro documentado coincide con el informe) y RN-PT-86 (verificacion cruzada antes de Candidato).",
-  "s": "Al correr la verificacion cruzada el sistema compara metodo, PLI, rango y montos de la matriz 1125 contra el informe; si hay diferencia deja un reporte de cotejo en el expediente, abre un hallazgo A automatico, pone el semaforo en rojo y niega Candidato."
+  "r": "RN-PT-87 (cotejo del informe local con la declaraci\u00f3n; bloquea C-EMI si hay A), R1125-15 (cada registro documentado coincide con el informe) y RN-PT-86 (verificaci\u00f3n cruzada antes de Candidato).",
+  "s": "Al correr la verificaci\u00f3n cruzada el sistema compara m\u00e9todo, indicador, rango, monto del tipo analizado, tipo de vinculaci\u00f3n y deducibilidad de la matriz contra lo que el informe dice; si hay diferencia deja un reporte de cotejo en el expediente, abre un hallazgo A autom\u00e1tico, pone el sem\u00e1foro en rojo y niega Candidato."
  },
  "G07": {
   "p": {
@@ -1435,20 +1441,21 @@ window.PORQUE = {
    "5": "La matriz de la correcci\u00f3n trae las operaciones del original y avisa que falta agregar la omitida.",
    "6": "Se agrega una fila porque la operaci\u00f3n omitida no estaba en lo presentado.",
    "7": "Al escribir el monto el sistema calcula la sanci\u00f3n sobre lo omitido, ya con la reducci\u00f3n del 50 %, porque la base es el valor de la operaci\u00f3n que falt\u00f3, no un porcentaje supuesto.",
-   "8": "El paquete se genera con concepto 2 porque el XML de una correcci\u00f3n reemplaza al presentado, no se suma a \u00e9l.",
-   "9": "Entra la socia porque la correcci\u00f3n tambi\u00e9n pasa por la compuerta de emisi\u00f3n.",
-   "10": "La ficha muestra la emisi\u00f3n lista para aprobar.",
-   "11": "La socia aprueba porque el sistema comprob\u00f3 que la correcci\u00f3n cambia algo y que el XML de reemplazo est\u00e1 generado.",
-   "12": "Entra el gerente porque publicar es su paso.",
-   "13": "La ficha de la correcci\u00f3n muestra el bot\u00f3n de publicar.",
-   "14": "Al publicar, el cliente ya puede presentar la correcci\u00f3n.",
-   "15": "Entra el cliente porque la declaraci\u00f3n la presenta \u00e9l y el acuse lo carga \u00e9l.",
-   "16": "El portal muestra la correcci\u00f3n como un encargo m\u00e1s, con su paso de acuses.",
-   "17": "Se abre la carga del acuse de la DI.",
-   "18": "Se elige el archivo del acuse porque el sistema valida NIT, a\u00f1o y formulario contra el encargo.",
-   "19": "El n\u00famero del formulario queda como referencia del acuse.",
-   "20": "La fecha de presentaci\u00f3n se escribe porque queda en el registro.",
-   "21": "Con el acuse cargado la correcci\u00f3n queda Presentada y la declaraci\u00f3n original pasa a Corregida: nadie en la firma marca la presentaci\u00f3n a mano."
+   "9": "El paquete se genera con concepto 2 porque el XML de una correcci\u00f3n reemplaza al presentado, no se suma a \u00e9l.",
+   "10": "Entra la socia porque la correcci\u00f3n tambi\u00e9n pasa por la compuerta de emisi\u00f3n.",
+   "11": "La ficha muestra la emisi\u00f3n lista para aprobar.",
+   "12": "La socia aprueba porque el sistema comprob\u00f3 que la correcci\u00f3n cambia algo y que el XML de reemplazo est\u00e1 generado.",
+   "13": "Entra el gerente porque publicar es su paso.",
+   "14": "La ficha de la correcci\u00f3n muestra el bot\u00f3n de publicar.",
+   "15": "Al publicar, el cliente ya puede presentar la correcci\u00f3n.",
+   "16": "Entra el cliente porque la declaraci\u00f3n la presenta \u00e9l y el acuse lo carga \u00e9l.",
+   "17": "El portal muestra la correcci\u00f3n como un encargo m\u00e1s, con su paso de acuses.",
+   "18": "Se abre la carga del acuse de la DI.",
+   "19": "Se elige el archivo del acuse porque el sistema valida NIT, a\u00f1o y formulario contra el encargo.",
+   "20": "El n\u00famero del formulario queda como referencia del acuse.",
+   "21": "La fecha de presentaci\u00f3n se escribe porque queda en el registro.",
+   "22": "Con el acuse cargado la correcci\u00f3n queda Presentada y la declaraci\u00f3n original pasa a Corregida: nadie en la firma marca la presentaci\u00f3n a mano.",
+   "8": "La operaci\u00f3n omitida es un egreso: Diego responde la casilla 66 con el dato del cliente, porque el sistema no asume que fue deducible."
   }
  },
  "NV-B06": {
@@ -2023,14 +2030,14 @@ window.PORQUE = {
  "OP01": {
   "p": {
    "1": "La matriz es el origen del XML: cada fila es un registro de la hoja 2 del formato 1125, por eso el chequeo se abre desde alli.",
-   "2": "El XML de ejemplo se muestra antes de descargar para que el documentador vea el nombre Dmuisca_, el encabezado y los registros tal como irian a la DIAN.",
+   "2": "El XML se muestra antes de descargar para que el documentador vea el nombre Dmuisca_, la cabecera y los registros item tal como los pide el anexo.",
    "3": "Aparece el boton Chequear porque lo que se presenta es el archivo, no la matriz; la lista R1125 de la matriz no garantiza que el archivo descargado siga vigente.",
-   "4": "Pasa 15 de 15 porque el archivo salio de la matriz vigente: codificacion ISO-8859-1, nombre y encabezado correctos, series 444444001 y CantReg cuadrado (R1125-11, R1125-14).",
+   "4": "Pasa sin errores porque el archivo sali\u00f3 de la matriz vigente: codificaci\u00f3n ISO-8859-1, nombre y cabecera correctos, documentos 42 y 43 bien usados y CantReg cuadrado (R1125-11, R1125-14).",
    "5": "Cada chequeo muestra su detalle porque RN-PT-50 exige saber que regla se evaluo; los que no aplican dicen el motivo en vez de darse por cumplidos."
   },
   "q": "Asegurarse de que el archivo XML del formato 1125 que se va a presentar esta bien formado, cumple las reglas del formato y corresponde a la matriz vigente.",
-  "r": "RN-PT-50 (reglas R1125-01 a 15 del formato 1125, Resolucion DIAN 227 de 2025 y su anexo tecnico) aplicadas al archivo, mas el chequeo X15 de cuadre con la matriz (regla de la maqueta).",
-  "s": "Al descargar el XML el sistema ofrece chequearlo y corre 15 pruebas sobre el archivo: estructura (X01 a X04), reglas R1125 visibles en el XML y cuadre con la matriz vigente; cada una explica si cumple, incumple o no aplica y por que."
+  "r": "Anexo t\u00e9cnico T6.3 del formato 1125 (Res. DIAN 227 de 2025) y RN-PT-50 con las reglas R1125 que se pueden ver en el archivo, m\u00e1s el chequeo X15 de cuadre con la matriz (regla de la maqueta).",
+  "s": "Al descargar el XML el sistema ofrece revisarlo: estructura del archivo seg\u00fan el anexo, reglas R1125 visibles en el XML y cuadre con la matriz vigente. Cada chequeo dice si cumple, incumple o no aplica y por qu\u00e9. No reemplaza al prevalidador de la DIAN."
  },
  "OP02": {
   "p": {
@@ -2040,25 +2047,27 @@ window.PORQUE = {
    "4": "Cerrar el XML no lo invalida; el archivo descargado conserva su huella para compararlo despues con la matriz vigente.",
    "5": "La fila nueva en la matriz es un cambio al dato canonico: a partir de aqui el XML descargado deja de corresponder (RN-PT-81).",
    "6": "El monto completa la operacion y cambia la suma total, que es uno de los tres datos que el chequeo X15 compara con el archivo.",
-   "7": "Incumple un chequeo porque X15 encuentra 4 operaciones en la matriz y 3 en el XML: el archivo ya no refleja el dato canonico (RN-PT-81).",
-   "8": "Regenerar desde la matriz pasa 15 de 15 porque el XML se arma de nuevo con las 4 operaciones y CantReg y ValorTotal recalculados (R1125-14)."
+   "8": "Incumple un chequeo porque X15 encuentra 4 operaciones en la matriz y 3 en el XML: el archivo ya no refleja el dato canonico (RN-PT-81).",
+   "9": "Regenerar desde la matriz pasa sin errores porque el XML se arma de nuevo con las 4 operaciones y CantReg y ValorTotal recalculados (R1125-14).",
+   "7": "La fila nueva es un egreso: hay que responder la casilla 66 para que la matriz quede sin errores y el XML se pueda regenerar."
   },
   "q": "Detectar que un XML ya descargado quedo viejo porque la matriz cambio despues, y regenerarlo desde la matriz antes de presentarlo.",
   "r": "RN-PT-80 y RN-PT-81: las cifras salen de una sola fuente y un cambio en el dato canonico desactualiza los entregables que lo usan; chequeo X15 de la maqueta.",
   "s": "Guarda la huella del XML descargado; al agregar una operacion a la matriz, el chequeo X15 compara numero de operaciones, suma y a\u00f1o, marca el archivo como desactualizado y ofrece regenerarlo para que vuelva a cuadrar con la matriz."
  },
  "OP03": {
+  "q": "Revisar un XML armado en el sistema anterior de la firma antes de entregarlo, para encontrar los errores de formato que la DIAN rechazar\u00eda.",
+  "r": "Anexo t\u00e9cnico T6.3 del formato 1125 (codificaci\u00f3n ISO-8859-1; casilla 66 con SI o NO) y RN-PT-50 con las reglas R1125-03, R1125-11 (documento 42 con identificaci\u00f3n; 43 con la serie 444444001 solo sin ella) y R1125-14 (CantReg y ValorTotal cuadrados).",
+  "s": "Permite cargar un archivo que el sistema no gener\u00f3 y le aplica la misma revisi\u00f3n. Aqu\u00ed encuentra cuatro errores: codificaci\u00f3n UTF-8, un monto escrito en la casilla 66, un vinculado con identificaci\u00f3n puesto con documento 43 y un CantReg que no cuadra. Dice que as\u00ed no se presenta.",
   "p": {
-   "1": "El chequeo vive en la matriz porque es contra ella que se valida el cuadre del archivo, venga de donde venga.",
-   "2": "Existe la opcion de cargar porque la firma hereda encargos de otro sistema; el chequeo debe servir tambien para archivos que ECOREX no genero.",
-   "3": "Tres chequeos incumplen y el sistema dice que no se presenta porque RN-PT-50 bloquea: cualquier regla R1125 incumplida impide el paquete de la declaracion.",
-   "4": "X02 falla porque el anexo tecnico del 1125 exige ISO-8859-1; un XML en UTF-8 puede ser rechazado o leer mal las tildes de los nombres.",
-   "5": "R1125-11 falla porque con tipo de documento 43 el NIT debe ser un consecutivo de la serie 444444001, no el ID tributario del pais del vinculado.",
-   "6": "R1125-14 falla porque el encabezado dice 4 registros y la hoja trae 3; CantReg y ValorTotal deben ser iguales a los registros y a su suma."
-  },
-  "q": "Revisar un XML armado en el sistema anterior de la firma antes de presentarlo, para encontrar errores del formato que la DIAN rechazaria.",
-  "r": "RN-PT-50 con las reglas R1125-11 (extranjeros sin identificacion con la serie 444444001) y R1125-14 (CantReg y ValorTotal cuadrados) y la codificacion ISO-8859-1 del anexo tecnico del formato 1125.",
-  "s": "Permite cargar un archivo externo y le aplica los mismos 15 chequeos; aqui detecta codificacion UTF-8, un extranjero con su ID tributario en lugar de la serie 444444001 y un CantReg que no cuadra, y declara que asi no se presenta."
+   "1": "La revisi\u00f3n vive en la matriz porque contra ella se compara el archivo, venga de donde venga.",
+   "2": "Se puede cargar un archivo porque la firma hereda encargos de otro sistema.",
+   "3": "Cuatro chequeos incumplen y el sistema dice que el archivo no se presenta.",
+   "4": "X02 falla porque el anexo exige ISO-8859-1; un XML en UTF-8 puede ser rechazado o leer mal las tildes de los nombres.",
+   "5": "R1125-03 falla porque la casilla 66 solo admite SI o NO y el archivo trae el monto del egreso.",
+   "6": "R1125-11 falla porque el documento 43 es para el vinculado sin identificaci\u00f3n y lleva un n\u00famero de la serie 444444001; este vinculado tiene identificaci\u00f3n fiscal y va con documento 42.",
+   "7": "R1125-14 falla porque la cabecera dice 4 registros y el archivo trae 3."
+  }
  },
  "OP04": {
   "p": {
@@ -2461,21 +2470,22 @@ window.PORQUE = {
  },
  "S14": {
   "p": {
-   "1": "La lista aparece sin incumplimientos porque las 15 reglas se recalculan con cada cambio y los datos sembrados del encargo son coherentes.",
-   "10": "R1125-12 pasa a Cumple porque la regla se reeval\u00faa al volver a la matriz y ahora tdoc y pa\u00eds son los esperados para zona franca.",
-   "11": "El paquete se genera con sus totales porque ya ninguna regla bloquea; R1125-14 exige que las casillas 27 a 33 sumen la hoja 2, y as\u00ed se muestran.",
+   "1": "La lista aparece sin incumplimientos porque las reglas se recalculan con cada cambio y los datos del encargo son coherentes. Las reglas que la maqueta no puede evaluar lo dicen: No evaluada o Informativa.",
+   "11": "R1125-12 pasa a Cumple porque ahora el pa\u00eds es Colombia y el vinculado tiene NIT.",
+   "12": "El paquete se genera con sus totales porque ya ninguna regla bloquea.",
    "2": "R1125-12 figura como No aplica porque la regla solo se eval\u00faa cuando existe un vinculado con tipo de vinculaci\u00f3n 6; sin zona franca no hay qu\u00e9 validar.",
    "3": "Se va a Vinculados porque el tipo de vinculaci\u00f3n y el pa\u00eds se capturan en el vinculado, no en la operaci\u00f3n, y de all\u00ed los lee la regla.",
    "4": "Se agrega un vinculado nuevo porque la prueba necesita un caso de zona franca sin alterar los vinculados del exterior que ya cumplen.",
    "5": "El sistema acepta la combinaci\u00f3n al guardar porque la validaci\u00f3n del 1125 corre en la lista de chequeo, que es donde se ve el efecto completo del dato.",
-   "6": "R1125-12 pasa a Incumple porque un usuario de zona franca es una entidad colombiana: su pa\u00eds debe ser Colombia y su documento un NIT (tdoc 31).",
+   "6": "R1125-12 pasa a Incumple porque un usuario de zona franca es una entidad colombiana: su pa\u00eds debe ser Colombia y su documento un NIT (documento 31).",
    "7": "El paquete no se genera porque RN-PT-50 hace bloqueante cualquier R1125 incumplida: la DIAN rechazar\u00eda un registro de zona franca con pa\u00eds extranjero.",
    "8": "Se vuelve a Vinculados porque la correcci\u00f3n se hace en el dato de origen; la lista de chequeo solo refleja, nunca edita.",
-   "9": "Con pa\u00eds Colombia el vinculado queda coherente porque la zona franca es territorio nacional con r\u00e9gimen tributario especial, lo que explica el tipo de vinculaci\u00f3n 6."
+   "9": "Con pa\u00eds Colombia el vinculado queda coherente porque la zona franca es territorio nacional con r\u00e9gimen tributario especial, lo que explica el tipo de vinculaci\u00f3n 6.",
+   "10": "Se escribe el NIT porque con vinculaci\u00f3n 6 el formato exige documento 31: la regla revisa pa\u00eds y NIT, no solo el pa\u00eds."
   },
   "q": "Ver que la lista de chequeo del formato 1125 detiene el paquete de la declaraci\u00f3n cuando una regla incumple y lo libera al corregir el dato.",
-  "r": "RN-PT-50 de la nota 13 y la regla R1125-12 del formato: vinculado tipo 6 (zona franca) debe tener documento NIT (31) y pa\u00eds Colombia.",
-  "s": "El sistema eval\u00faa las 15 reglas R1125 con los datos de la matriz y los vinculados. Cualquier regla en estado Incumple bloquea la generaci\u00f3n del paquete DI y muestra el motivo; la R1125-15 solo se marca Revisar porque la resuelve la verificaci\u00f3n cruzada del documento."
+  "r": "RN-PT-50 de la nota 13 y la regla R1125-12 del formato: el vinculado con tipo de vinculaci\u00f3n 6 (zona franca) lleva NIT (documento 31) y pa\u00eds Colombia.",
+  "s": "El sistema eval\u00faa las reglas R1125 con los datos de la matriz y los vinculados. Cualquier regla en estado Incumple bloquea el paquete y muestra el motivo. Las que dependen de datos que la maqueta no captura aparecen como No evaluada, y las que no pueden fallar en la matriz como Informativa; R1125-15 se resuelve con la verificaci\u00f3n cruzada del documento."
  },
  "S15": {
   "p": {
@@ -2532,7 +2542,7 @@ window.PORQUE = {
    "1": "Se abre el bloque de rango y ajuste porque las cifras que alimentan el c\u00e1lculo vienen de la HDC (RN-PT-80) y aqu\u00ed se ve su efecto.",
    "2": "La tabla tiene exactamente m\u00ednimo, Q1, mediana, Q3 y m\u00e1ximo porque RN-PT-70 fija esas cinco filas y r\u00f3tulos para que la revisi\u00f3n de calidad sea uniforme.",
    "3": "El ajuste va a la mediana porque RN-PT-68 recoge el art. 260-3 y el Oficio 2703 de 2024: fuera del rango el valor de plena competencia es la mediana.",
-   "4": "El ajuste se compara con los egresos del tipo 30 porque RN-PT-69 impide ajustar m\u00e1s de lo pagado a vinculados por ese tipo; con TU no hay ajuste proporcional."
+   "4": "El ajuste se compara con los egresos del tipo 30 porque RN-PT-69 impide ajustar m\u00e1s de lo pagado a vinculados por ese tipo; si la propuesta lo excede, el sistema la limita a ese tope y lo dice. El ajuste es uno solo para el tipo analizado, no proporcional a cada operaci\u00f3n."
   },
   "q": "Revisar el rango intercuartil y el ajuste a la mediana, confirmando que el ajuste no supera los egresos con vinculados del tipo de operaci\u00f3n.",
   "r": "RN-PT-69 (ajuste no excede egresos del tipo; sin ajustes proporcionales con TU, Concepto 16119/2025 por verificar) y RN-PT-70 (tabla de 5 filas fijas) de la nota 13, con RN-PT-67 y 68.",
@@ -2797,14 +2807,14 @@ window.PORQUE = {
    "15": "Se pide la huella o el PIN porque aprobar la emisi\u00f3n es un acto del socio y el enlace por s\u00ed solo no prueba qui\u00e9n lo tiene en la mano.",
    "16": "La emisi\u00f3n queda aprobada con hora Colombia y el enlace se anula porque corre las mismas validaciones de C-EMI; usado, ya no sirve, para evitar una segunda aprobaci\u00f3n.",
    "17": "La bit\u00e1cora registra suplencia, fechas y canal porque RN-PT-93 exige saber qui\u00e9n aprob\u00f3 y la trazabilidad debe mostrar en nombre de qui\u00e9n y desde d\u00f3nde.",
-   "2": "El XML sigue ilustrativo porque su estructura exacta no est\u00e1 verificada contra el Anexo T6.3; aun as\u00ed sirve para probar los chequeos.",
-   "4": "Los 15 chequeos dicen No aplica cuando no hay registros a los que aplicar, porque un cumple sin datos ser\u00eda enga\u00f1oso; as\u00ed se ve qu\u00e9 se prob\u00f3 de verdad.",
-   "6": "El archivo no se presenta porque falla X02 (debe ser ISO-8859-1), R1125-11 (extranjeros con la serie 444444001) y R1125-14 (CantReg igual a los registros).",
+   "2": "El XML sale con la estructura del Anexo T6.3 (cabecera y un registro item por operaci\u00f3n); se descarga para tener un archivo que revisar, que es lo que el cliente va a presentar.",
+   "4": "Cada chequeo dice No aplica cuando no hay registros a los que aplicar, porque un Cumple sin datos ser\u00eda enga\u00f1oso. La revisi\u00f3n cubre estructura, reglas del formato y cuadre con la matriz; no reemplaza al prevalidador de la DIAN.",
+   "6": "El archivo no se presenta porque fallan cuatro chequeos: X02 (debe declarar ISO-8859-1), R1125-03 (la casilla 66 solo admite SI o NO), R1125-11 (documento 43 solo para quien no tiene identificaci\u00f3n fiscal) y R1125-14 (CantReg igual a los registros).",
    "7": "Las horas se ven en Colombia porque la regla 9 de ECOREX guarda en UTC y muestra en la zona del tenant; los eventos de semilla no tienen hora porque son datos iniciales.",
    "8": "El mismo evento dice cinco horas m\u00e1s en UTC porque Colombia es UTC-5 sin horario de verano; el vencimiento legal es una fecha sin hora, as\u00ed que no se mueve."
   },
   "q": "Chequear el XML 1125 como archivo antes de presentarlo, leer la bit\u00e1cora en hora Colombia o UTC, registrar una suplencia y aprobar la emisi\u00f3n desde el celular.",
-  "r": "RN-PT-50 aplicado al archivo (chequeos X01 a X15 y R1125), regla 9 de ECOREX (fechas en UTC mostradas en hora del tenant), RN-PT-93 y la suplencia de C-EMI como pr\u00e1ctica de la firma (PROPUESTA).",
+  "r": "RN-PT-50 aplicado al archivo (chequeos de estructura X01 a X16 y reglas R1125 del Anexo T6.3), regla 9 de ECOREX (fechas en UTC mostradas en hora del tenant), RN-PT-93 y la suplencia de C-EMI como pr\u00e1ctica de la firma (PROPUESTA).",
   "s": "El sistema revisa estructura, codificaci\u00f3n y reglas R1125 del XML y lo cruza con la matriz vigente, guarda cada evento con hora y la muestra en dos zonas, permite delegar C-EMI solo a otro socio con fechas y aprueba desde un enlace personal con huella."
  },
  "h2": {
@@ -2902,31 +2912,37 @@ window.PORQUE = {
  "h7": {
   "p": {
    "1": "Cada validaci\u00f3n trae regla y celda porque la correcci\u00f3n debe ser exacta: V1 revisa integridad (RN-PT-47) y V2 cuadra contra los EEFF (RN-PT-48).",
-   "10": "El XML se marca SIMULACI\u00d3N porque su estructura no est\u00e1 verificada contra el Anexo T6.3 de la Res. 227; el nombre Dmuisca_ sigue el est\u00e1ndar del formato.",
-   "11": "La descarga queda en la bit\u00e1cora porque RN-PT-97 audita toda descarga con usuario, fecha y objeto.",
    "2": "El cursor salta a la celda porque la validaci\u00f3n guarda la posici\u00f3n de origen; as\u00ed el documentador no busca a ojo en una hoja grande.",
    "3": "La tasa 720 % se marca porque RN-PT-51 toma por error de escala x1.000 cualquier tasa mayor que 100 por ciento.",
    "5": "Se ajusta el principal porque RN-PT-12 mide el tope de los pr\u00e9stamos (tipos 13 y 42) con el principal y no con los intereses.",
    "6": "El tipo 42 pasa a documentarse porque RN-PT-11 obliga el informe local por tipo cuyo acumulado supere 45.000 UVT; la sujeci\u00f3n se recalcula sola.",
-   "7": "El paquete no se genera porque RN-PT-31 exige Tax ID, pa\u00eds y ciudad del vinculado del exterior: son las casillas 54 a 63 del formato 1125.",
-   "9": "Los totales 27 a 33 aparecen porque la R1125-14 exige que el encabezado cuadre con la suma de la hoja 2; ECOREX no presenta nada ante la DIAN."
+   "7": "El paquete no se genera porque RN-PT-50 lo bloquea con cualquier regla incumplida: la R1125-11 exige identificar al vinculado del exterior (RN-PT-31, casillas 54 y 55) y la R1125-10 no admite un resultado fuera del rango sin ajuste confirmado.",
+   "8": "Con Tax ID el vinculado sale con documento 42. El documento 43 con la serie 444444001 es solo para quien de verdad no tiene identificaci\u00f3n fiscal, y por eso lo declara el gerente o la socia con su motivo: no es un atajo para saltarse el dato.",
+   "9": "El ajuste es una propuesta porque el sistema lo calcula seg\u00fan el indicador (aqu\u00ed el margen sobre costos y gastos) y muestra la f\u00f3rmula; decidir que esa es la cifra que va a la renta le toca a una persona [Verificar con asesor].",
+   "11": "La confirmaci\u00f3n guarda nombre y fecha porque la casilla 86 es una cifra que el cliente lleva a su declaraci\u00f3n de renta; con ella la R1125-10 pasa a Cumple.",
+   "12": "Los totales 27 a 33 se suman de los mismos registros porque la R1125-14 exige que el encabezado cuadre con la hoja 2; ECOREX no presenta nada ante la DIAN.",
+   "13": "La tabla deja ver que el rango, el indicador y el ajuste van solo en el registro del tipo analizado: el ajuste es uno por tipo de operaci\u00f3n y no se reparte entre las dem\u00e1s (RN-PT-69).",
+   "14": "El XML se arma con la estructura del Anexo T6.3 (cabecera y registros item) y el nombre Dmuisca_ del est\u00e1ndar; el aviso dice lo que falta para un archivo real: la tabla de pa\u00edses de la DIAN y el prevalidador.",
+   "15": "La descarga queda en la bit\u00e1cora porque RN-PT-97 audita toda descarga con usuario, fecha y objeto."
   },
-  "q": "Dejar la matriz de operaciones limpia y generar el paquete del formato 1125 con sus totales, viendo cada validaci\u00f3n en su celda.",
-  "r": "RN-PT-47 y 48 (V1, V2), RN-PT-51 (escala), RN-PT-12 (pr\u00e9stamos por principal), RN-PT-31 (Tax ID del vinculado del exterior) y RN-PT-50 con R1125-14 (totales 27 a 33).",
-  "s": "El sistema ubica cada validaci\u00f3n en hoja, columna y fila, detecta tasas mal escaladas, recalcula la sujeci\u00f3n por tipo con el principal, bloquea el paquete sin Tax ID y cuadra los totales del encabezado con la hoja 2."
+  "q": "Dejar la matriz de operaciones limpia, confirmar el ajuste a la mediana y generar el paquete del formato 1125 con sus totales, su tabla y su XML, viendo cada validaci\u00f3n en su celda.",
+  "r": "RN-PT-47 y 48 (V1, V2), RN-PT-51 (escala), RN-PT-12 (pr\u00e9stamos por principal), RN-PT-31 con R1125-11 (identificaci\u00f3n del vinculado), RN-PT-68 con R1125-10 (ajuste confirmado) y RN-PT-50 con R1125-14 (totales 27 a 33).",
+  "s": "El sistema ubica cada validaci\u00f3n en hoja, columna y fila, detecta tasas mal escaladas, recalcula la sujeci\u00f3n por tipo con el principal, bloquea el paquete sin identificaci\u00f3n del vinculado o sin ajuste confirmado, cuadra los totales con la hoja 2 y arma la tabla y el XML del formato."
  },
  "h8": {
   "p": {
    "1": "Cada comparable muestra fuente y fecha de consulta porque RN-PT-65 lo exige para defender la selecci\u00f3n ante la DIAN; los rechazados conservan su motivo.",
-   "2": "El rango se calcula paso a paso porque RN-PT-67 manda el algoritmo literal del DUR, no la funci\u00f3n de Excel; fuera del rango, RN-PT-68 ajusta a la mediana (casilla 86).",
-   "4": "La mediana cambia porque el conjunto de comparables cambi\u00f3; el motivo queda en la bit\u00e1cora porque RN-PT-65 exige conservar la raz\u00f3n de cada rechazo.",
-   "5": "El F-C3 no se guarda porque RN-PT-61 exige los cuatro criterios del art. 260-3 y el descarte de los otros m\u00e9todos; sin eso el nodo IL-3.2 queda sin base.",
-   "7": "El chequeo del an\u00e1lisis pasa a verde porque el m\u00e9todo est\u00e1 justificado y hay comparables aceptados con fuente (RN-PT-61 y 65). Lo calcula el sistema: no es una compuerta.",
-   "8": "El chequeo vuelve a quedar incompleto porque RN-PT-65 no admite comparables sin fuente ni fecha: un dato sin origen no es defendible y bloquea la emisi\u00f3n."
+   "2": "El rango se calcula paso a paso porque RN-PT-67 manda el algoritmo literal del DUR (da lo mismo que CUARTIL.INC de Excel; CUARTIL.EXC da otro resultado). Fuera del rango, RN-PT-68 lleva a la mediana: el sistema propone el ajuste seg\u00fan el indicador y espera que una persona lo confirme.",
+   "4": "La mediana cambia porque el conjunto de comparables cambi\u00f3, y con ella la propuesta de ajuste; el motivo del rechazo queda en la bit\u00e1cora porque RN-PT-65 exige conservar la raz\u00f3n.",
+   "5": "La cifra se puede cambiar solo con soporte porque apartarse de la propuesta es una decisi\u00f3n t\u00e9cnica que debe poder explicarse despu\u00e9s [Verificar con asesor].",
+   "6": "La casilla 86 queda con un ajuste confirmado por una persona (R1125-10). La confirmaci\u00f3n est\u00e1 atada al rango y a las cifras: si cambian, cae sola para que no quede un ajuste viejo en la declaraci\u00f3n.",
+   "7": "El F-C3 no se guarda porque RN-PT-61 exige los cuatro criterios del art. 260-3 y el descarte de los otros m\u00e9todos; sin eso el nodo IL-3.2 queda sin base.",
+   "9": "El chequeo del an\u00e1lisis pasa a verde porque el m\u00e9todo est\u00e1 justificado y hay comparables aceptados con fuente (RN-PT-61 y 65). Lo calcula el sistema: no es una compuerta.",
+   "10": "El chequeo vuelve a quedar incompleto porque RN-PT-65 no admite comparables sin fuente ni fecha: un dato sin origen no es defendible y bloquea la emisi\u00f3n."
   },
-  "q": "Revisar los comparables y el rango intercuartil, ver el ajuste a la mediana y guardar el F-C3 con m\u00e9todo justificado para que el an\u00e1lisis quede completo.",
-  "r": "RN-PT-65 (fuente y fecha por comparable), RN-PT-67 (rango con el algoritmo del DUR 1.2.2.2.4.5), RN-PT-68 (mediana y casilla 86) y RN-PT-61 (justificaci\u00f3n y descarte, art. 260-3).",
-  "s": "El sistema calcula el rango paso a paso, detecta la parte analizada fuera del rango y lleva el ajuste a la mediana, recalcula al rechazar comparables, no guarda el F-C3 sin descarte y da por completo el an\u00e1lisis solo con m\u00e9todo justificado y comparables con fuente."
+  "q": "Revisar los comparables y el rango intercuartil, confirmar el ajuste a la mediana que propone el sistema y guardar el F-C3 con m\u00e9todo justificado para que el an\u00e1lisis quede completo.",
+  "r": "RN-PT-65 (fuente y fecha por comparable), RN-PT-67 (rango con el algoritmo del DUR 1.2.2.2.4.5), RN-PT-68 con R1125-10 (mediana y casilla 86 confirmada) y RN-PT-61 (justificaci\u00f3n y descarte, art. 260-3).",
+  "s": "El sistema calcula el rango paso a paso, calcula el indicador de la parte analizada con sus cifras, propone el ajuste a la mediana y lo deja por confirmar, recalcula al rechazar comparables, no guarda el F-C3 sin descarte y da por completo el an\u00e1lisis solo con m\u00e9todo justificado y comparables con fuente."
  },
  "h9": {
   "p": {
@@ -2951,42 +2967,17 @@ window.PORQUE = {
  "t1": {
   "p": {
    "1": "El a\u00f1o debe estar Aprobado porque RN-PT-01 proh\u00edbe activar encargos con par\u00e1metros en borrador: la UVT, los topes, los festivos y la lista JNC alimentan todos los c\u00e1lculos legales.",
+   "2": "La biblioteca se revisa antes porque el encargo queda anclado a la versi\u00f3n vigente al activarse (RN-PT-04): lo que se publique despu\u00e9s no lo alcanza.",
+   "5": "El asistente detiene el alta porque RN-PT-30 exige un d\u00edgito de verificaci\u00f3n v\u00e1lido con el m\u00f3dulo 11 de la DIAN; un NIT errado contaminar\u00eda la declaraci\u00f3n y los cruces.",
+   "7": "El aviso sale en el acto porque RN-PT-18 marca como JNC a todo vinculado en un pa\u00eds de la lista del a\u00f1o gravable, lo que cambia topes y sanciones.",
+   "9": "Las cifras se convierten con la UVT del a\u00f1o gravable declarado (RN-PT-03) porque la sujeci\u00f3n del art. 260-9 y el DUR 1.2.2.1.2 se mide en UVT de ese a\u00f1o.",
    "10": "El pr\u00e9stamo pide el principal porque RN-PT-12 mide el tope de los tipos 13 y 42 con el principal y no con los intereses; sin ese dato el asistente no deja seguir, porque contar\u00eda 0 UVT.",
-   "100": "La verificaci\u00f3n detecta el c\u00f3digo F3.1 porque RN-PT-88 busca c\u00f3digos internos, nombres de otros clientes y notas; un residuo as\u00ed bloquea Candidato y, despu\u00e9s, C-EMI.",
-   "102": "El documento queda Candidato porque RN-PT-86 exige verificaci\u00f3n cruzada global limpia: cifras consistentes, cero marcas, cotejo AL-DI sin diferencias (RN-PT-87) y sin residuos.",
-   "103": "El informe maestro puede ser uno solo para todo el grupo: si lo prepara la casa matriz, la firma no lo redacta, pero debe quedar dicho por qui\u00e9n decide el alcance, que es el gerente o la socia.",
-   "104": "El documento del grupo se adjunta al expediente porque es la evidencia de que la obligaci\u00f3n est\u00e1 cubierta; sin \u00e9l la emisi\u00f3n seguir\u00eda bloqueada por informe maestro sin terminar.",
-   "105": "La notificaci\u00f3n se completa ahora porque viaja en las casillas 37 a 44 de la declaraci\u00f3n informativa y vence con ella (RN-PT-15); sin esos datos la emisi\u00f3n no pasa.",
-   "106": "C-AM la decide la socia porque es un juicio: si los insumos del grupo alcanzan para sostener el informe maestro. El sistema muestra qu\u00e9 hay y qu\u00e9 falta, pero no decide.",
-   "107": "La compuerta queda con nombre, fecha y motivo porque toda decisi\u00f3n de compuerta es auditable; sin C-AM aprobada la emisi\u00f3n no pasa.",
-   "109": "El hallazgo no se guarda porque RN-PT-91 exige referencia de evidencia RI-nn: un hallazgo sin soporte no es verificable ni defendible ante una revisi\u00f3n posterior.",
    "11": "Cada obligaci\u00f3n trae su regla y su cifra porque RN-PT-16 exige trazabilidad: la DI por tama\u00f1o y vinculados (RN-PT-10), el IL por tipo sobre 45.000 UVT (RN-PT-11), el IM por grupo (RN-PT-14). La sujeci\u00f3n sale marcada como preliminar porque las cifras las digit\u00f3 la firma; queda en firme con el F1 y la matriz del cliente aceptados.",
-   "110": "El sem\u00e1foro cambia porque RN-PT-92 lo pone en rojo con un hallazgo A abierto: calidad manda sobre la emisi\u00f3n mientras no se corrija.",
-   "111": "C-EMI no pasa porque la nota 10 y RN-PT-92 impiden emitir con un hallazgo A abierto: el flujo devuelve el encargo a elaboraci\u00f3n.",
-   "112": "El documentador no puede aprobar porque RN-PT-93 exige que C-EMI la apruebe un socio distinto de quien document\u00f3: segregaci\u00f3n de funciones.",
-   "113": "Solo calidad cierra porque el ciclo de hallazgos (PRO-RAL-01) pide control de cierre independiente con evidencia de la correcci\u00f3n; el autor no se revisa a s\u00ed mismo.",
-   "115": "Las secciones y el paquete pasan a Desactualizado porque RN-PT-81 marca todo lo que usa un dato can\u00f3nico que cambi\u00f3; el documento sale de Candidato porque ya no est\u00e1 verificado.",
-   "118": "Vuelve a Candidato porque la verificaci\u00f3n cruzada (RN-PT-86) se repite sobre la versi\u00f3n nueva y encuentra cero residuos y cero diferencias con la declaraci\u00f3n.",
-   "119": "El paquete sigue Desactualizado porque el 1125 lleva el rango y el ajuste (casillas 78 a 86); regenerarlo con el rango vigente evita que la DI contradiga al informe (R1125-15).",
    "12": "Los flujos se programan desde el vencimiento porque RN-PT-20 fija la fecha por el \u00faltimo d\u00edgito del NIT y la firma trabaja hacia atr\u00e1s con d\u00edas de anticipaci\u00f3n parametrizados.",
-   "121": "El cierre queda con qui\u00e9n, cu\u00e1ndo y evidencia porque el hallazgo es parte de la bit\u00e1cora de calidad; el sem\u00e1foro se recalcula seg\u00fan RN-PT-92.",
-   "122": "C-EMI pasa porque se cumplen todas sus condiciones: sin hallazgos A abiertos (RN-PT-92), sin residuos (RN-PT-88), documento en Candidato (RN-PT-86), paquete de la declaraci\u00f3n vigente (RN-PT-81), informe maestro cubierto, notificaci\u00f3n completa, C-AM y C-EXT decididas y un socio distinto del documentador (RN-PT-93).",
-   "123": "La calculadora muestra la sanci\u00f3n con su fuente porque las tarifas y topes del art. 260-11 son par\u00e1metros del a\u00f1o; la reducci\u00f3n es la del art. 640 del ET y el m\u00ednimo se respeta despu\u00e9s de reducir. Es una estimaci\u00f3n de exposici\u00f3n, no una liquidaci\u00f3n.",
-   "125": "La versi\u00f3n publicada lleva huella y es inmutable porque RN-PT-89 lo exige; el aviso sale sin adjuntos porque RN-PT-96 proh\u00edbe archivos y cifras en correos.",
-   "126": "El enlace vence a los 15 minutos porque RN-PT-97 exige enlaces firmados de corta vida y registro de cada descarga con usuario, fecha e IP.",
-   "127": "El enlace vencido se rechaza y queda en la bit\u00e1cora porque RN-PT-97 audita toda descarga e intento: un enlace reenviado por correo no debe servir indefinidamente.",
-   "128": "El di\u00e1logo dice qu\u00e9 acuse se espera porque el acuse es la prueba de que el cliente present\u00f3 esa obligaci\u00f3n y no otra: formulario, NIT, a\u00f1o y la versi\u00f3n publicada.",
-   "129": "El acuse se rechaza porque el archivo no corresponde a la obligaci\u00f3n; aceptar cualquier n\u00famero dejar\u00eda como Presentado un encargo sin prueba. El rechazo queda en la bit\u00e1cora.",
    "13": "Nace en Borrador porque la activaci\u00f3n es una decisi\u00f3n del socio (P-05 del proceso): hasta entonces no se avisa al cliente ni se dispara ning\u00fan flujo.",
-   "130": "La obligaci\u00f3n pasa a Presentada porque el acuse corresponde y queda ligado a la versi\u00f3n publicada. El pa\u00eds por pa\u00eds queda Notificado con ese acuse porque la notificaci\u00f3n va dentro de la declaraci\u00f3n.",
-   "131": "El encargo queda Presentado porque todas sus obligaciones tienen acuse; ECOREX no presenta ante la DIAN, registra la prueba de que el cliente present\u00f3.",
-   "133": "Las tarjetas terminan en Presentado porque el estado del flujo BPMN mueve la columna del tablero; nadie las arrastr\u00f3 a mano.",
-   "135": "La biblioteca cuenta hallazgos por tipo porque RN-PT-94 alerta un defecto del proceso cuando el mismo tipo aparece en tres encargos; con dos a\u00fan no se enciende.",
-   "136": "La cartera se actualiza porque el sem\u00e1foro del encargo (holgura y hallazgos) y los vencimientos se recalculan con cada cambio de estado; Presentado ya no tiene vencimiento pendiente.",
    "16": "La vista previa del aviso aparece porque RN-PT-96 proh\u00edbe correos con cifras, nombres de vinculados o adjuntos; la socia confirma que el mensaje cumple antes de enviarlo.",
    "17": "Se ancla la biblioteca (RN-PT-04) y la invitaci\u00f3n vale 72 horas porque el requerimiento de seguridad limita la vida del enlace; con ella el administrador del cliente crea su propia contrase\u00f1a y registra un segundo factor.",
    "19": "Las tarjetas aparecen en el tablero del sistema porque cada obligaci\u00f3n corre como flujo BPMN sobre una tarea; es el mismo motor de tableros que usan los dem\u00e1s m\u00f3dulos.",
-   "2": "La biblioteca se revisa antes porque el encargo queda anclado a la versi\u00f3n vigente al activarse (RN-PT-04): lo que se publique despu\u00e9s no lo alcanza.",
    "20": "La compuerta C-ARR espera porque, seg\u00fan la nota 10, el arranque solo lo aprueba el socio cuando los formularios obligatorios est\u00e9n aceptados o justificados.",
    "21": "Los formularios F1 a F6 y la MAT se conectan al primer nodo porque son los insumos del cliente del cat\u00e1logo oficial (FORX-201 a 207) que el flujo necesita antes de C-ARR.",
    "23": "El programador solo dispara los flujos cuya fecha lleg\u00f3 porque cada uno tiene d\u00edas de anticipaci\u00f3n propios frente al vencimiento; adelantar el reloj simula el worker diario.",
@@ -3007,7 +2998,6 @@ window.PORQUE = {
    "47": "La hoja 10 llega en blanco porque sus cifras son manifestaci\u00f3n del cliente sobre sus estados financieros: con ellas la validaci\u00f3n V2 (RN-PT-48) cuadra la matriz y la sujeci\u00f3n deja de apoyarse en el estimado de la firma.",
    "48": "El archivo se sube por partes y recibe huella porque RN-PT-42 exige SHA-256 y RI-nn para todo soporte: la huella prueba despu\u00e9s que el archivo no cambi\u00f3.",
    "49": "El sistema revisa cada Excel (RN-PT-44) buscando contenido de otra empresa, v\u00ednculos externos, macros y errores. Al cliente le avisa sin nombres, porque decirle de qui\u00e9n es la hoja ser\u00eda revelarle datos de otro cliente; el detalle lo ve la firma.",
-   "5": "El asistente detiene el alta porque RN-PT-30 exige un d\u00edgito de verificaci\u00f3n v\u00e1lido con el m\u00f3dulo 11 de la DIAN; un NIT errado contaminar\u00eda la declaraci\u00f3n y los cruces.",
    "50": "El indicador se calcula al enviar la MAT porque la parte analizada usa cifras del a\u00f1o de la hoja 10; con TU el margen sobre costos y gastos sale de ingresos y costos.",
    "51": "El campo marca 6800 porque RN-PT-51 considera posible error de escala toda tasa mayor que 100 o menor que 0,001 por ciento; el bloque 1 ya sabe que hay pr\u00e9stamos por la matriz.",
    "53": "El bloque 7 calcula deuda sobre patrimonio porque el art. 118-1 del ET limita la deducci\u00f3n de intereses sobre 2 a 1 (RN-PT-73); por debajo, la certificaci\u00f3n del bloque 10 no se exige.",
@@ -3025,7 +3015,6 @@ window.PORQUE = {
    "67": "El expediente muestra RI, versi\u00f3n, tama\u00f1o y huella porque RN-PT-42 los exige, y las alertas RN-PT-44 quedan visibles para que calidad y el socio las consideren.",
    "68": "El gerente no puede aprobar C-ARR porque la nota 10 reserva esa compuerta al socio. La sujeci\u00f3n ya figura en firme porque se recalcul\u00f3 con las cifras de la matriz y del F1 aceptados, no con el estimado del alta.",
    "69": "El resumen de brechas aparece antes de aprobar porque la nota 10 pide que el socio decida el arranque sabiendo qu\u00e9 insumo no existe, por qu\u00e9 y qui\u00e9n lo admiti\u00f3.",
-   "7": "El aviso sale en el acto porque RN-PT-18 marca como JNC a todo vinculado en un pa\u00eds de la lista del a\u00f1o gravable, lo que cambia topes y sanciones.",
    "70": "La socia s\u00ed aprueba porque todos los formularios que aplican est\u00e1n Aceptados y la brecha fue admitida; la bit\u00e1cora deja escrito con qu\u00e9 brecha se dio el arranque y el encargo pasa a An\u00e1lisis.",
    "71": "El bloque queda incompleto porque RN-PT-33 exige identificar matriz \u00faltima y directa con documento soporte cuando hay grupo: sin eso la socia no tiene base para decidir la compuerta C-AM.",
    "72": "El bloque queda completo porque ya hay nombre de la matriz \u00faltima, de la directa y un soporte en el expediente, que es lo que RN-PT-33 pide; la compuerta C-AM sigue a la espera de la decisi\u00f3n de la socia.",
@@ -3033,27 +3022,162 @@ window.PORQUE = {
    "75": "La validaci\u00f3n marca 6800 porque RN-PT-51 detecta tasas fuera del rango razonable como error de escala x1.000, igual que lo hizo el F4 del cliente.",
    "76": "El cursor salta a la celda porque cada validaci\u00f3n guarda hoja, columna y fila de origen: as\u00ed la correcci\u00f3n es exacta y no se busca a ojo en la hoja.",
    "77": "El principal se exige porque RN-PT-12 mide el tope de los pr\u00e9stamos (tipos 13 y 42) con el principal, y la R1125-05 pide principal y saldo en el formato.",
-   "78": "El paquete no se genera porque RN-PT-50 bloquea el DI ante cualquier R1125 incumplida: la R1125-07 exige indicador de rentabilidad con PR, CA y TU (RN-PT-64).",
-   "79": "Las alertas A desaparecen porque con el PLI asignado las dos operaciones con TU ya cumplen la R1125-07; el paquete queda habilitado.",
-   "80": "El paquete arma el 1125 con el total del F120 porque la R1125-14 exige que los totales del encabezado cuadren con la suma de registros; ECOREX no presenta ante la DIAN.",
-   "81": "El XML se marca ilustrativo porque su estructura no est\u00e1 verificada contra el Anexo T6.3 de la DIAN; se descarga solo para revisi\u00f3n interna.",
-   "82": "La consulta no corre porque C-EXT es la compuerta que limita a la IA: traer datos de una fuente externa necesita la autorizaci\u00f3n de una persona, con motivo, antes de ejecutarse.",
-   "83": "La solicitud lleva motivo porque quien autoriza debe saber para qu\u00e9 se consulta; quien la pide no se la puede autorizar a s\u00ed mismo, por segregaci\u00f3n de funciones.",
-   "84": "Autoriza el gerente porque C-EXT la decide el socio o el gerente del encargo; queda escrito qui\u00e9n pidi\u00f3 y qui\u00e9n autoriz\u00f3, que es lo que se revisa despu\u00e9s.",
-   "85": "Cada comparable trae fuente y fecha porque RN-PT-65 lo exige; el rango sigue el algoritmo del DUR 1.2.2.2.4.5 (RN-PT-67) y el paquete queda Desactualizado por RN-PT-81.",
-   "86": "El rechazo pide motivo porque RN-PT-65 exige que los comparables rechazados conserven su raz\u00f3n; el rango se recalcula porque ya no incluye ese dato.",
-   "87": "El indicador se lee de la hoja 10 porque la HDC es la \u00fanica fuente de cifras (RN-PT-80); fuera del rango, RN-PT-68 lleva a la mediana con ajuste en la casilla 86.",
-   "88": "El F-C3 no se guarda porque RN-PT-61 exige justificar el m\u00e9todo con los cuatro criterios del art. 260-3 y descartar los dem\u00e1s; sin eso el nodo IL-3.2 no tiene base.",
-   "9": "Las cifras se convierten con la UVT del a\u00f1o gravable declarado (RN-PT-03) porque la sujeci\u00f3n del art. 260-9 y el DUR 1.2.2.1.2 se mide en UVT de ese a\u00f1o.",
-   "90": "El chequeo del an\u00e1lisis pasa a verde porque hay comparables aceptados con fuente y el m\u00e9todo est\u00e1 justificado (RN-PT-61 y 65). Es un c\u00e1lculo del sistema; la compuerta C-EXT es otra cosa: la autorizaci\u00f3n que dio el gerente.",
-   "91": "El 3.1 queda bloqueado porque RN-PT-74 y el art. 260-7 par. 3 exigen documentar funciones, activos, riesgos y todos los costos de una contraparte JNC que recibe pagos.",
-   "94": "El borrador marca en amarillo las cifras porque RN-PT-82 proh\u00edbe cifras sin fuente en un texto de IA: cada una queda como marca de validaci\u00f3n hasta que alguien la respalde.",
-   "95": "No se aprueba con marcas porque RN-PT-82 y RN-PT-84 exigen que una persona de la firma valide cada cifra y acepte el texto de IA antes de que cuente como aprobado.",
-   "96": "La ventana llega vac\u00eda porque validar es afirmar que una persona ley\u00f3 el dato en un soporte: si el sistema lo trajera precargado, la validaci\u00f3n ser\u00eda un clic y no una lectura (RN-PT-82).",
-   "97": "El avance sube porque cada subt\u00edtulo tiene un peso en la biblioteca y el porcentaje del documento es la suma de los pesos aprobados."
+   "78": "El paquete no se genera porque RN-PT-50 bloquea la declaraci\u00f3n ante cualquier regla del formato incumplida: la R1125-07 exige indicador de rentabilidad con PR, CA y TU (RN-PT-64), y la casilla 88 no admite quedar en blanco porque va en cada registro.",
+   "79": "Las alertas A desaparecen porque con el PLI asignado las dos operaciones con TU ya cumplen la R1125-07; para el paquete falta todav\u00eda la casilla 88.",
+   "80": "Las casillas 87 y 88 son datos del encargo que se repiten en cada registro del 1125. La 87 la trae el F1 del cliente; la 88 la responde una persona de la firma porque el sistema no puede suponer que no hay acuerdo de costos compartidos: un NO puesto por defecto ser\u00eda una afirmaci\u00f3n ante la DIAN que nadie hizo.",
+   "81": "El paquete arma el 1125 con el total del F120 porque la R1125-14 exige que los totales del encabezado cuadren con la suma de registros; ECOREX no presenta ante la DIAN.",
+   "82": "La tabla muestra lo mismo que llevar\u00e1 el archivo, casilla por casilla, porque as\u00ed se revisa con el formulario en la mano: la deducibilidad de los egresos (casilla 66) y el saldo del pr\u00e9stamo (casilla 68) vienen del archivo del cliente; el sistema no los supone.",
+   "83": "El XML sigue la estructura del Anexo T6.3 de la DIAN (cabecera y un registro item por operaci\u00f3n) porque es el archivo que el cliente va a cargar. El aviso deja dicho lo que la maqueta no tiene: la tabla de pa\u00edses de la DIAN y el paso por el prevalidador.",
+   "84": "La consulta no corre porque C-EXT es la compuerta que limita a la IA: traer datos de una fuente externa necesita la autorizaci\u00f3n de una persona, con motivo, antes de ejecutarse.",
+   "85": "La solicitud lleva motivo porque quien autoriza debe saber para qu\u00e9 se consulta; quien la pide no se la puede autorizar a s\u00ed mismo, por segregaci\u00f3n de funciones.",
+   "86": "Autoriza el gerente porque C-EXT la decide el socio o el gerente del encargo; queda escrito qui\u00e9n pidi\u00f3 y qui\u00e9n autoriz\u00f3, que es lo que se revisa despu\u00e9s.",
+   "87": "Cada comparable trae fuente y fecha porque RN-PT-65 lo exige; el rango sigue el algoritmo del DUR 1.2.2.2.4.5 (RN-PT-67) y el paquete queda Desactualizado por RN-PT-81.",
+   "88": "El rechazo pide motivo porque RN-PT-65 exige que los comparables rechazados conserven su raz\u00f3n; el rango se recalcula porque ya no incluye ese dato.",
+   "89": "El indicador se calcula con las cifras de la hoja 10 porque la HDC es la \u00fanica fuente de cifras (RN-PT-80); fuera del rango, RN-PT-68 lleva a la mediana. El ajuste es una propuesta con la f\u00f3rmula a la vista porque la norma no trae una f\u00f3rmula \u00fanica por indicador: la confirma una persona [Verificar con asesor].",
+   "90": "La ventana deja cambiar la cifra solo con soporte porque el ajuste afecta la renta del cliente: si alguien se aparta de la propuesta debe quedar escrito por qu\u00e9 y d\u00f3nde est\u00e1 el c\u00e1lculo.",
+   "91": "La casilla 86 solo se llena con un ajuste confirmado (R1125-10) y la confirmaci\u00f3n guarda qui\u00e9n y cu\u00e1ndo. Queda atada al rango y a las cifras con que se calcul\u00f3, para que un cambio posterior no deje un ajuste viejo en la declaraci\u00f3n.",
+   "92": "El F-C3 no se guarda porque RN-PT-61 exige justificar el m\u00e9todo con los cuatro criterios del art. 260-3 y descartar los dem\u00e1s; sin eso el nodo IL-3.2 no tiene base.",
+   "94": "El chequeo del an\u00e1lisis pasa a verde porque hay comparables aceptados con fuente y el m\u00e9todo est\u00e1 justificado (RN-PT-61 y 65). Es un c\u00e1lculo del sistema; la compuerta C-EXT es otra cosa: la autorizaci\u00f3n que dio el gerente.",
+   "95": "El 3.1 queda bloqueado porque RN-PT-74 y el art. 260-7 par. 3 exigen documentar funciones, activos, riesgos y todos los costos de una contraparte JNC que recibe pagos.",
+   "98": "El borrador marca en amarillo las cifras porque RN-PT-82 proh\u00edbe cifras sin fuente en un texto de IA: cada una queda como marca de validaci\u00f3n hasta que alguien la respalde.",
+   "99": "No se aprueba con marcas porque RN-PT-82 y RN-PT-84 exigen que una persona de la firma valide cada cifra y acepte el texto de IA antes de que cuente como aprobado.",
+   "100": "La ventana llega vac\u00eda porque validar es afirmar que una persona ley\u00f3 el dato en un soporte: si el sistema lo trajera precargado, la validaci\u00f3n ser\u00eda un clic y no una lectura (RN-PT-82).",
+   "101": "El avance sube porque cada subt\u00edtulo tiene un peso en la biblioteca y el porcentaje del documento es la suma de los pesos aprobados.",
+   "104": "La verificaci\u00f3n detecta el c\u00f3digo F3.1 porque RN-PT-88 busca c\u00f3digos internos, nombres de otros clientes y notas; un residuo as\u00ed bloquea Candidato y, despu\u00e9s, C-EMI.",
+   "106": "El documento queda Candidato porque RN-PT-86 exige verificaci\u00f3n cruzada global limpia: cifras consistentes, cero marcas, cotejo AL-DI sin diferencias (RN-PT-87) y sin residuos.",
+   "107": "El informe maestro puede ser uno solo para todo el grupo: si lo prepara la casa matriz, la firma no lo redacta, pero debe quedar dicho por qui\u00e9n decide el alcance, que es el gerente o la socia.",
+   "108": "El documento del grupo se adjunta al expediente porque es la evidencia de que la obligaci\u00f3n est\u00e1 cubierta; sin \u00e9l la emisi\u00f3n seguir\u00eda bloqueada por informe maestro sin terminar.",
+   "109": "La notificaci\u00f3n se completa ahora porque viaja en las casillas 37 a 44 de la declaraci\u00f3n informativa y vence con ella (RN-PT-15); sin esos datos la emisi\u00f3n no pasa.",
+   "110": "C-AM la decide la socia porque es un juicio: si los insumos del grupo alcanzan para sostener el informe maestro. El sistema muestra qu\u00e9 hay y qu\u00e9 falta, pero no decide.",
+   "111": "La compuerta queda con nombre, fecha y motivo porque toda decisi\u00f3n de compuerta es auditable; sin C-AM aprobada la emisi\u00f3n no pasa.",
+   "113": "El hallazgo no se guarda porque RN-PT-91 exige referencia de evidencia RI-nn: un hallazgo sin soporte no es verificable ni defendible ante una revisi\u00f3n posterior.",
+   "114": "El sem\u00e1foro cambia porque RN-PT-92 lo pone en rojo con un hallazgo A abierto: calidad manda sobre la emisi\u00f3n mientras no se corrija.",
+   "115": "C-EMI no pasa porque la nota 10 y RN-PT-92 impiden emitir con un hallazgo A abierto: el flujo devuelve el encargo a elaboraci\u00f3n.",
+   "116": "El documentador no puede aprobar porque RN-PT-93 exige que C-EMI la apruebe un socio distinto de quien document\u00f3: segregaci\u00f3n de funciones.",
+   "117": "Solo calidad cierra porque el ciclo de hallazgos (PRO-RAL-01) pide control de cierre independiente con evidencia de la correcci\u00f3n; el autor no se revisa a s\u00ed mismo.",
+   "119": "Las secciones y el paquete pasan a Desactualizado porque RN-PT-81 marca todo lo que usa un dato can\u00f3nico que cambi\u00f3; el documento sale de Candidato porque ya no est\u00e1 verificado.",
+   "120": "La confirmaci\u00f3n cae porque estaba atada a la mediana anterior: con otro rango la cifra confirmada ya no es la que resulta, y el sistema no la lleva a la declaraci\u00f3n sin que alguien la mire de nuevo.",
+   "122": "El ajuste confirmado con el rango vigente es el que leer\u00e1n el 3.10 y la casilla 86, para que informe y declaraci\u00f3n digan la misma cifra (R1125-15).",
+   "125": "Vuelve a Candidato porque la verificaci\u00f3n cruzada (RN-PT-86) se repite sobre la versi\u00f3n nueva y encuentra cero residuos y cero diferencias con la declaraci\u00f3n.",
+   "126": "El paquete sigue Desactualizado porque el 1125 lleva el rango y el ajuste (casillas 78 a 86); regenerarlo con el rango vigente evita que la DI contradiga al informe (R1125-15).",
+   "128": "El cierre queda con qui\u00e9n, cu\u00e1ndo y evidencia porque el hallazgo es parte de la bit\u00e1cora de calidad; el sem\u00e1foro se recalcula seg\u00fan RN-PT-92.",
+   "129": "C-EMI pasa porque se cumplen todas sus condiciones: sin hallazgos A abiertos (RN-PT-92), sin residuos (RN-PT-88), documento en Candidato (RN-PT-86), paquete de la declaraci\u00f3n vigente (RN-PT-81), informe maestro cubierto, notificaci\u00f3n completa, C-AM y C-EXT decididas y un socio distinto del documentador (RN-PT-93).",
+   "130": "La calculadora muestra la sanci\u00f3n con su fuente porque las tarifas y topes del art. 260-11 son par\u00e1metros del a\u00f1o; la reducci\u00f3n es la del art. 640 del ET y el m\u00ednimo se respeta despu\u00e9s de reducir. Es una estimaci\u00f3n de exposici\u00f3n, no una liquidaci\u00f3n.",
+   "132": "La versi\u00f3n publicada lleva huella y es inmutable porque RN-PT-89 lo exige; el aviso sale sin adjuntos porque RN-PT-96 proh\u00edbe archivos y cifras en correos.",
+   "133": "El enlace vence a los 15 minutos porque RN-PT-97 exige enlaces firmados de corta vida y registro de cada descarga con usuario, fecha e IP.",
+   "134": "El enlace vencido se rechaza y queda en la bit\u00e1cora porque RN-PT-97 audita toda descarga e intento: un enlace reenviado por correo no debe servir indefinidamente.",
+   "135": "El di\u00e1logo dice qu\u00e9 acuse se espera porque el acuse es la prueba de que el cliente present\u00f3 esa obligaci\u00f3n y no otra: formulario, NIT, a\u00f1o y la versi\u00f3n publicada.",
+   "136": "El acuse se rechaza porque el archivo no corresponde a la obligaci\u00f3n; aceptar cualquier n\u00famero dejar\u00eda como Presentado un encargo sin prueba. El rechazo queda en la bit\u00e1cora.",
+   "137": "La obligaci\u00f3n pasa a Presentada porque el acuse corresponde y queda ligado a la versi\u00f3n publicada. El pa\u00eds por pa\u00eds queda Notificado con ese acuse porque la notificaci\u00f3n va dentro de la declaraci\u00f3n.",
+   "138": "El encargo queda Presentado porque todas sus obligaciones tienen acuse; ECOREX no presenta ante la DIAN, registra la prueba de que el cliente present\u00f3.",
+   "140": "Las tarjetas terminan en Presentado porque el estado del flujo BPMN mueve la columna del tablero; nadie las arrastr\u00f3 a mano.",
+   "142": "La biblioteca cuenta hallazgos por tipo porque RN-PT-94 alerta un defecto del proceso cuando el mismo tipo aparece en tres encargos; con dos a\u00fan no se enciende.",
+   "143": "La cartera se actualiza porque el sem\u00e1foro del encargo (holgura y hallazgos) y los vencimientos se recalculan con cada cambio de estado; Presentado ya no tiene vencimiento pendiente."
   },
   "q": "Llevar un encargo nuevo de EXPORTADORA DEMO de punta a punta, desde los par\u00e1metros aprobados del a\u00f1o hasta los acuses, viendo cada control que el sistema aplica.",
   "r": "Proceso del encargo de la nota 10 (etapas E0 a E11 con las compuertas C-ARR, C-AM, C-EXT y C-EMI, cada una decidida por una persona) y reglas RN-PT de la nota 13, sobre los art\u00edculos 260-1 a 260-11 del ET.",
   "s": "El sistema calcula la sujeci\u00f3n con la UVT del a\u00f1o (preliminar hasta que el cliente entrega sus cifras), ancla la biblioteca, exige insumos aceptados antes de analizar, deja cada compuerta en manos de quien debe decidirla, cruza matriz, rango y documento, y solo deja emitir cuando no hay hallazgos A, residuos, compuertas pendientes ni diferencias con la declaraci\u00f3n."
+ },
+ "D05": {
+  "q": "Declarar ante la DIAN a un vinculado del exterior que de verdad no tiene n\u00famero de identificaci\u00f3n fiscal, sin inventarle uno.",
+  "r": "Instructivo del Formulario 120 y nota 05: tipo de documento 42 para el extranjero con identificaci\u00f3n; 43 con un n\u00famero de la serie 444444001 en adelante solo para el que no la tiene. RN-PT-31 y R1125-11. Que lo declare el gerente o la socia es decisi\u00f3n de dise\u00f1o de la maqueta.",
+  "s": "El sistema no acepta dejar el Tax ID en blanco y tampoco pone 43 por su cuenta. El gerente declara que el vinculado no tiene identificaci\u00f3n y escribe por qu\u00e9; queda en la bit\u00e1cora con su nombre. Desde ah\u00ed el vinculado sale con documento 43 y el siguiente n\u00famero de la serie, y deja de ser error de la matriz.",
+  "p": {
+   "1": "La matriz marca error A porque Demo Envases M\u00e9xico tiene operaciones y no tiene Tax ID.",
+   "2": "Se va a Vinculados porque la identificaci\u00f3n es un dato del vinculado.",
+   "3": "El aviso explica la consecuencia antes de aceptar: documento 43 y n\u00famero de la serie; si el vinculado s\u00ed tiene identificaci\u00f3n, hay que escribirla y va con 42.",
+   "4": "Sin motivo no deja porque usar el 43 para un vinculado que s\u00ed tiene identificaci\u00f3n es un error del formato; la firma debe poder explicar por qu\u00e9 lo us\u00f3.",
+   "5": "El motivo queda escrito porque es la evidencia de que alguien verific\u00f3 que el vinculado no tiene n\u00famero fiscal.",
+   "6": "El vinculado queda con documento 43 y el n\u00famero 444444001, el primero de la serie para este encargo.",
+   "7": "El error del vinculado desaparece porque ya se sabe con qu\u00e9 documento va en el formato.",
+   "8": "En la tabla del 1125 el registro de Demo Envases M\u00e9xico sale con documento 43 y el n\u00famero de la serie."
+  }
+ },
+ "D06": {
+  "q": "Evitar que un egreso salga en la declaraci\u00f3n como deducible sin que nadie lo haya dicho.",
+  "r": "Casilla 66 del formato 1125 (costo o deducci\u00f3n solicitado en renta: SI o NO; obligatoria en los tipos 30 a 58) y regla R1125-03; RN-PT-50 la hace bloqueante.",
+  "s": "La matriz tiene la columna I para la casilla 66. Lo que viene en el archivo del cliente trae su respuesta; lo que teclea la firma no tiene respuesta por defecto. Mientras falte, la validaci\u00f3n marca la celda, R1125-03 incumple y el paquete no se genera.",
+  "p": {
+   "1": "La matriz de INDUSTRIAS MUESTRA est\u00e1 sin errores: sus tres operaciones vienen del archivo del cliente con la casilla 66 respondida.",
+   "2": "La fila nueva es un egreso (36, otros servicios) tecleado por la firma.",
+   "3": "Se escribe el monto para que la fila sea una operaci\u00f3n completa.",
+   "4": "La validaci\u00f3n marca la celda I5 porque el sistema no asume que el egreso fue deducible: con NO, el registro no lleva m\u00e9todo ni rango, as\u00ed que la respuesta cambia lo que se declara.",
+   "5": "El paquete no se genera porque R1125-03 incumple (RN-PT-50).",
+   "6": "Diego responde SI con el dato del cliente; queda en la bit\u00e1cora qui\u00e9n lo respondi\u00f3.",
+   "7": "Con la casilla respondida el paquete se genera."
+  }
+ },
+ "D07": {
+  "q": "Declarar un pr\u00e9stamo con vinculados con sus tres datos: principal, saldo al cierre y tasa.",
+  "r": "Casillas 67 (monto del principal) y 68 (saldo del principal a 31 de diciembre) del formato 1125 y regla R1125-05: en los tipos 13 y 42 son obligatorias y el monto de la operaci\u00f3n es el inter\u00e9s.",
+  "s": "La matriz tiene la columna H para el saldo. Si falta, el sistema no repite el principal: marca la celda, lleva a ella y bloquea el paquete hasta que se escriba el dato.",
+  "p": {
+   "1": "La validaci\u00f3n marca la celda H5: el pr\u00e9stamo trae principal y tasa pero no el saldo a 31 de diciembre.",
+   "2": "El bot\u00f3n Ir lleva a la celda exacta para no buscarla en la tabla.",
+   "3": "Diego escribe el saldo que inform\u00f3 el cliente: es menor que el principal porque hubo abonos en el a\u00f1o.",
+   "4": "Sin errores en el pr\u00e9stamo: la casilla 67 lleva el principal y la 68 el saldo, cada una con su dato."
+  }
+ },
+ "D08": {
+  "q": "No declarar por omisi\u00f3n que la empresa no tiene acuerdos de costos compartidos ni reestructuraciones.",
+  "r": "Casillas 87 (reestructuraci\u00f3n empresarial) y 88 (acuerdo de costos compartidos) del formato 1125: SI o NO, obligatorias en cada registro. Que falte una bloquee el paquete es RN-PT-50 aplicada por la maqueta.",
+  "s": "La casilla 87 se toma de la respuesta del cliente en su formulario F1 cuando ya la dio; la 88 la responde la firma en la pesta\u00f1a Matriz. El sistema no escribe NO por defecto: si falta una, el paquete no se genera.",
+  "p": {
+   "1": "Los datos del encargo que van en cada registro est\u00e1n junto a la matriz, porque se declaran una vez y se repiten en todos los registros.",
+   "2": "La casilla 88 est\u00e1 sin responder y el sistema lo dice.",
+   "3": "El paquete no se genera: un NO que nadie respondi\u00f3 ser\u00eda una afirmaci\u00f3n ante la DIAN sin respaldo.",
+   "4": "Diego responde NO con lo que confirm\u00f3 el cliente; queda en la bit\u00e1cora.",
+   "5": "Con las dos casillas respondidas el paquete se genera y los tres registros llevan la misma respuesta."
+  }
+ },
+ "E07": {
+  "q": "Usar en la declaraci\u00f3n la cifra de ajuste que calcul\u00f3 el asesor, dejando rastro de por qu\u00e9 no es la del sistema.",
+  "r": "RN-PT-68 y casilla 86. Decisi\u00f3n de la firma: la f\u00f3rmula del sistema es una propuesta; si se cambia la cifra, se exige el soporte (regla de control de la maqueta, marcada para validar con el asesor).",
+  "s": "Deja escribir una cifra distinta a la propuesta, pero no la confirma sin soporte. Guarda la cifra, la propuesta que hab\u00eda, el soporte, qui\u00e9n y cu\u00e1ndo.",
+  "p": {
+   "1": "El sistema propone $ 176.625.758 con la f\u00f3rmula de MCG sobre los totales de la compa\u00f1\u00eda.",
+   "2": "Se abre la confirmaci\u00f3n.",
+   "3": "Diego escribe la cifra del asesor, calculada sobre el segmento analizado.",
+   "4": "No deja confirmar: una cifra distinta a la propuesta sin explicaci\u00f3n no se podr\u00eda defender ante la DIAN.",
+   "5": "El soporte dice de d\u00f3nde sale la cifra y d\u00f3nde queda la memoria de c\u00e1lculo.",
+   "6": "Queda confirmada la cifra del asesor; la bit\u00e1cora guarda tambi\u00e9n la propuesta que se cambi\u00f3."
+  }
+ },
+ "E08": {
+  "q": "Que un ajuste confirmado no siga valiendo cuando cambian los datos con los que se calcul\u00f3.",
+  "r": "RN-PT-81 (un cambio en un dato de origen desactualiza lo que depende de \u00e9l), RN-PT-68 y R1125-10.",
+  "s": "La confirmaci\u00f3n guarda con qu\u00e9 rango, indicador y cifras se dio. Si alguno cambia, la confirmaci\u00f3n deja de valer: el ajuste vuelve a quedar por confirmar con la nueva propuesta y el paquete se bloquea.",
+  "p": {
+   "1": "El ajuste aparece confirmado con la propuesta del sistema.",
+   "2": "Rechazar un comparable pide motivo (RN-PT-65).",
+   "3": "Con un comparable menos el rango y la mediana cambian.",
+   "4": "El ajuste queda otra vez por confirmar: la cifra anterior era para otra mediana.",
+   "5": "R1125-10 incumple porque el resultado sigue fuera del rango y no hay ajuste confirmado para el rango vigente.",
+   "6": "El paquete no se genera hasta que alguien confirme el ajuste nuevo."
+  }
+ },
+ "E09": {
+  "q": "Impedir que el indicador de la parte analizada sea un n\u00famero escrito a mano que no corresponde a sus cifras.",
+  "r": "RN-PT-80 (las cifras se leen solo de la hoja de datos consolidada) y RN-PT-66 (la parte analizada usa los datos del a\u00f1o gravable). Exigir el origen cuando el indicador escrito no coincide es regla de control de la maqueta.",
+  "s": "Calcula el indicador con las cifras de la parte analizada y lo compara con el escrito. Si no coinciden lo dice, pide de d\u00f3nde sale el valor escrito, no propone ajuste y no da el an\u00e1lisis por completo. Un bot\u00f3n toma el valor calculado.",
+  "p": {
+   "1": "Las cifras de la parte analizada y el indicador calculado est\u00e1n a la vista: 3,00 %.",
+   "2": "Con 5,00 % la empresa quedar\u00eda dentro del rango y sin ajuste; el sistema marca que ese valor no sale de las cifras.",
+   "3": "Pide el origen porque puede haber una raz\u00f3n v\u00e1lida (por ejemplo, estados financieros segmentados), pero tiene que quedar escrita.",
+   "4": "Al usar el calculado el indicador vuelve a 3,00 % y coincide.",
+   "5": "Con el indicador correcto la empresa queda fuera del rango y el sistema vuelve a proponer el ajuste."
+  }
+ },
+ "G13": {
+  "q": "Detectar antes de emitir que la declaraci\u00f3n informativa ya no dice lo mismo que el informe local, aunque el m\u00e9todo no haya cambiado.",
+  "r": "RN-PT-87 (cotejo del informe local con la declaraci\u00f3n) y R1125-15. La maqueta compara m\u00e9todo, indicador, rango, monto del tipo analizado, tipo de vinculaci\u00f3n y deducibilidad.",
+  "s": "Al aprobar cada secci\u00f3n del informe se guarda lo que esa secci\u00f3n dice. La verificaci\u00f3n cruzada compara eso con la matriz vigente; cualquier diferencia abre un hallazgo A autom\u00e1tico, deja el reporte en el expediente y niega Candidato.",
+  "p": {
+   "1": "Se abre la matriz porque es la fuente de la declaraci\u00f3n.",
+   "2": "El monto de la operaci\u00f3n analizada cambia despu\u00e9s de aprobado el informe: el m\u00e9todo y el indicador siguen iguales.",
+   "3": "La verificaci\u00f3n cruzada se corre desde el documento.",
+   "4": "El cotejo encuentra que el monto del tipo analizado en la declaraci\u00f3n no es el que el informe analiz\u00f3; antes solo comparaba m\u00e9todo e indicador y esto pasaba sin verse.",
+   "5": "El resumen muestra el hallazgo A y el sem\u00e1foro en rojo (RN-PT-92)."
+  }
  }
 };

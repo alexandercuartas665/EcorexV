@@ -252,7 +252,9 @@
     ],
     check: function () { var v = L.validarMatriz(M.enc('enc-1')).filter(function (x) { return x.cod === 'RN-PT-51'; }); return [v.length === 0, v.length ? 'Persiste RN-PT-51' : 'Sin alertas de escala']; } });
 
-  caso({ id: 'D02', g: 'Matriz de operaciones', t: 'Vinculado sin Tax ID bloquea el paquete 1125', actor: 'u-doc', d: 'Demo Envases M\u00e9xico no tiene Tax ID: es error A de la matriz.', esperado: 'El paquete 1125 no se genera; con el Tax ID se genera (simulado).',
+  caso({ id: 'D02', g: 'Matriz de operaciones', t: 'Vinculado sin Tax ID bloquea el paquete 1125', actor: 'u-doc', d: 'Demo Envases M\u00e9xico tiene identificaci\u00f3n fiscal, pero nadie la escribi\u00f3: es error A de la matriz (RN-PT-31) y la regla R1125-11 incumple.', esperado: 'El paquete 1125 no se genera; con el Tax ID se genera (simulado).',
+    ini: 'El ajuste a la mediana de EMPRESA DEMO ya est\u00e1 confirmado; entra Diego.',
+    pre: function () { ajListo(M.enc('enc-1')); M.persist(); },
     pasos: [
       ['Abrir EMPRESA DEMO \u00b7 Matriz', '#mtx-val', function () { X.open('enc-1', 'matriz'); }],
       ['Intentar generar el paquete 1125: bloqueado', '[data-act="fPaquete"]', function () { X.click('[data-act="fPaquete"]'); }],
@@ -262,13 +264,14 @@
     ],
     check: function () { var b = M.enc('enc-1').bitacora[0].t; return [/Paquete 1125 generado/.test(b), b]; } });
 
-  caso({ id: 'E01', g: 'An\u00e1lisis econ\u00f3mico', t: 'Rango intercuartil literal y ajuste a la mediana', actor: 'u-doc', d: '10 comparables aceptados (uno rechazado). La parte analizada obtuvo 3,00 %.', esperado: 'Q1 4,30 \u00b7 mediana 7,15 \u00b7 Q3 9,45; fuera del rango: ajuste a la mediana (casilla 86).',
+  caso({ id: 'E01', g: 'An\u00e1lisis econ\u00f3mico', t: 'Rango intercuartil literal y propuesta de ajuste a la mediana', actor: 'u-doc', d: '10 comparables aceptados (uno rechazado). La parte analizada obtuvo 3,00 %.', esperado: 'Q1 4,30 \u00b7 mediana 7,15 \u00b7 Q3 9,45; fuera del rango: el sistema propone el ajuste a la mediana con su f\u00f3rmula y lo deja por confirmar (casilla 86).',
     pasos: [
       ['Abrir EMPRESA DEMO \u00b7 An\u00e1lisis econ\u00f3mico', '.f-tab[data-t="analisis"]', function () { X.open('enc-1', 'analisis'); }],
       ['Ver el rango con los pasos del DUR', '#rango', null],
-      ['Ver el ajuste calculado', '#ajuste', null]
+      ['El indicador de la parte analizada sale de sus cifras: 3,00 %', '#pli-calc', null],
+      ['Ver la propuesta de ajuste con su f\u00f3rmula', '#aj-prop', null]
     ],
-    check: function () { var r = L.rango(M.enc('enc-1').comparables.filter(function (c) { return c.estado === 'Aceptado'; }).map(function (c) { return c.valor; })); return [Math.abs(r.q1 - 4.3) < 1e-9 && Math.abs(r.med - 7.15) < 1e-9 && Math.abs(r.q3 - 9.45) < 1e-9 && !!M.$('#ajuste'), 'Q1 ' + M.num(r.q1, 2) + ' \u00b7 Med ' + M.num(r.med, 2) + ' \u00b7 Q3 ' + M.num(r.q3, 2)]; } });
+    check: function () { var e = M.enc('enc-1'), r = L.rango(e.comparables.filter(function (c) { return c.estado === 'Aceptado'; }).map(function (c) { return c.valor; })), a = M.ajusteDe(e); return [Math.abs(r.q1 - 4.3) < 1e-9 && Math.abs(r.med - 7.15) < 1e-9 && Math.abs(r.q3 - 9.45) < 1e-9 && !!M.$('#aj-prop') && a.propuesta === 176625758 && a.monto == null && M.pliCoincide(e), 'Q1 ' + M.num(r.q1, 2) + ' \u00b7 Med ' + M.num(r.med, 2) + ' \u00b7 Q3 ' + M.num(r.q3, 2) + ' \u00b7 propuesta ' + M.money(a.propuesta) + ', por confirmar']; } });
 
   caso({ id: 'E02', g: 'An\u00e1lisis econ\u00f3mico', t: 'Rechazar un comparable con motivo recalcula el rango', actor: 'u-doc', d: 'Se rechaza "Comparable Diez Inc." (14,00 %) por funciones distintas.', esperado: 'Con 9 valores la mediana pasa a 6,80 y el motivo queda en la bit\u00e1cora.',
     pasos: [
@@ -464,7 +467,7 @@
 
   /* ---------------- Casos que completan la ficha 17 (sin huecos) ---------------- */
   function correrPasos(id) { C.filter(function (x) { return x.id === id; })[0].pasos.forEach(function (p) { if (p[2]) { p[2](); } }); }
-  function docListo(e, salvo) { M.docSync(e); M.docNodos(e).forEach(function (n) { if (n.c !== salvo) { e.doc.nodos[n.c] = { estado: 'Aprobado', texto: 'Texto aprobado de la secci\u00f3n ' + n.c + ' (simulado).', por: 'u-ger', f: '2026-07-10', met: M.metodoIL(e), pli: M.pliIL(e) }; } }); }
+  function docListo(e, salvo) { M.docSync(e); M.docNodos(e).forEach(function (n) { if (n.c !== salvo) { e.doc.nodos[n.c] = { estado: 'Aprobado', texto: 'Texto aprobado de la secci\u00f3n ' + n.c + ' (simulado).', por: 'u-ger', f: '2026-07-10', met: M.metodoIL(e), pli: M.pliIL(e) }; if (n.c === '3.2') { e.doc.nodos[n.c].cot = M.cotSnap(e); } if (n.usa.indexOf('rango') >= 0) { e.doc.nodos[n.c].cotR = M.cotRango(e); } } }); }
   /* El cliente carga un acuse: cada dato es un paso (archivo, numero, fecha, cargar) */
   function acuse(k, num, fecha, fin) {
     var n = M.OBL_CORTO[k];
@@ -479,6 +482,8 @@
   /* Punto de partida declarado: la socia aprobo la emision y el gerente publico la version */
   function publicada(id) { X.user('u-soc'); X.open(id, 'resumen'); X.click('[data-act="fAprobar"]'); X.user('u-ger'); X.open(id, 'resumen'); X.click('#f-pub'); }
   function camOk(id) { var e = M.enc(id); e.amGate = { estado: 'Aprobada', por: 'u-soc', f: '2026-07-14', nota: 'El F6 del grupo trae lo necesario; el detalle de IM-2 a IM-5 se completa al redactar', pend: [] }; M.persist(); }
+  /* El ajuste a la mediana ya confirmado por el documentador, con la propuesta del sistema */
+  function ajListo(e) { var a = M.ajusteDe(e); if (a && !a.dentro) { e.ajusteConf = { monto: a.propuesta, propuesta: a.propuesta, soporte: '', por: 'u-doc', f: '2026-07-14', base: a.base }; } }
   function fc3Listo(e) { e.metodoIL = M.metodoIL(e); e.pliIL = M.pliIL(e); e.justMetodo = e.metodoIL + ' con ' + e.pliIL + ': hechos, informaci\u00f3n, comparabilidad y ajustes revisados.'; e.descarte = {}; Object.keys(L.METODOS).forEach(function (k) { if (k !== e.metodoIL) { e.descarte[k] = M.DESCARTE_STD[k]; } }); }
 
   caso({ id: 'A06', g: 'Alta y configuraci\u00f3n', t: 'El encargo nuevo nace en Borrador con su \u00e1rbol de secciones e insumos', actor: 'u-ger', d: 'El gerente crea un encargo con el asistente (como en A01) y abre la pesta\u00f1a Documento.', esperado: 'Encargo en Borrador, sin flujos disparados, con el \u00e1rbol de la biblioteca vigente (provisional) y la lista de insumos que pide.',
@@ -783,14 +788,65 @@
     ],
     check: function () { var v = L.validarMatriz(M.enc('enc-1')), a = document.activeElement; return [v.some(function (x) { return x.cod === 'V1' && x.celda === 'D3'; }) && v.some(function (x) { return x.cod === 'V3'; }) && a && a.getAttribute('data-f') === 'monto', v.map(function (x) { return x.cod + ' ' + x.celda; }).join(' \u00b7 ')]; } });
 
-  caso({ id: 'D04', g: 'Matriz de operaciones', t: 'Paquete 1125: totales de las casillas 27 a 33 y XML de ejemplo', actor: 'u-doc', d: 'Se genera el paquete de INDUSTRIAS MUESTRA y se abre el XML ilustrativo.', esperado: 'Totales 27 a 33 cuadrados (R1125-14); XML con el nombre Dmuisca, marcado SIMULACI\u00d3N y "no se presenta".',
+  caso({ id: 'D04', g: 'Matriz de operaciones', t: 'Paquete 1125: totales de las casillas 27 a 33, tabla del formato y XML seg\u00fan el anexo', actor: 'u-doc', d: 'Se genera el paquete de INDUSTRIAS MUESTRA, se abre la tabla del formato 1125 y luego el XML que arma el sistema.', esperado: 'Totales 27 a 33 sumados de la matriz; tabla con un registro por operaci\u00f3n y sus casillas; XML con registros item, nombre Dmuisca y el aviso de lo que falta para un archivo real.',
     pasos: [
       ['Abrir INDUSTRIAS MUESTRA \u00b7 Matriz', '#f120-tot', function () { X.open('enc-3', 'matriz'); }],
       ['Generar el paquete 1125 (simulado)', '[data-act="fPaquete"]', function () { X.click('[data-act="fPaquete"]'); }],
-      ['Abrir el XML de ejemplo', '#xml-pre', function () { X.click('#xml-btn'); }],
+      ['Abrir la tabla 1125: un registro por operaci\u00f3n, con el n\u00famero de cada casilla', '#pq-tabla', function () { X.click('#pq-tabla-btn'); }],
+      ['Cerrar la tabla', '#xml-btn', function () { X.cerrar(); }],
+      ['Abrir el XML del formato 1125', '#xml-pre', function () { X.click('#xml-btn'); }],
       ['Descargar (simulado)', '#xml-dl', function () { X.click('#xml-dl'); }]
     ],
-    check: function () { var e = M.enc('enc-3'), x = M.xml1125(e), t = M.totales1125(e); return [e.paquete && e.paquete.estado === 'Generado' && /<CantReg>3<\/CantReg>/.test(x) && t[27] === 3 && /^Dmuisca_0101125132026/.test(M.xmlNombre()) && /SIMULACI/.test(M.$('#xml-aviso').innerText), M.xmlNombre() + ' \u00b7 casilla 27 = ' + t[27] + ' \u00b7 casilla 29 = ' + M.money(t[29])]; } });
+    check: function () { var e = M.enc('enc-3'), x = M.xml1125(e), t = M.totales1125(e), n = (x.match(/<item /g) || []).length; return [e.paquete && e.paquete.estado === 'Generado' && /<CantReg>3<\/CantReg>/.test(x) && n === 3 && x.indexOf('opvin') < 0 && t[27] === 3 && /^Dmuisca_0101125132026/.test(M.xmlNombre()) && /Anexo T6.3/.test(M.$('#xml-aviso').innerText), M.xmlNombre() + ' \u00b7 ' + n + ' registros item \u00b7 casilla 27 = ' + t[27] + ' \u00b7 casilla 29 = ' + M.money(t[29])]; } });
+
+  caso({ id: 'D05', g: 'Matriz de operaciones', t: 'Vinculado que no tiene identificaci\u00f3n fiscal: documento 43 con la serie 444444001', actor: 'u-ger', d: 'Demo Envases M\u00e9xico no tiene n\u00famero de identificaci\u00f3n fiscal. Andr\u00e9s lo declara con su motivo en lugar de inventar un Tax ID.', esperado: 'Sin motivo no deja; con motivo el vinculado sale en el 1125 con documento 43 y el n\u00famero 444444001, y el error de la matriz desaparece.',
+    pre: function () { M.F.nvBloq = 0; },
+    pasos: [
+      ['Abrir EMPRESA DEMO \u00b7 Matriz: error A por el vinculado sin Tax ID', '#mtx-val', function () { X.open('enc-1', 'matriz'); }],
+      ['Ir a Vinculados', '#vs-v-4', function () { X.tab('vinculados'); }],
+      ['Pulsar No tiene ID fiscal en Demo Envases M\u00e9xico', '#vs-impacto', function () { X.click('#vs-v-4'); }],
+      ['Confirmar sin motivo: no deja', '#vs-motivo', function () { X.click('#vs-ok'); }],
+      ['Escribir por qu\u00e9 no tiene identificaci\u00f3n', '#vs-motivo', function () { X.set('#vs-motivo', 'Sociedad en liquidaci\u00f3n: la autoridad fiscal de su pa\u00eds le cancel\u00f3 el registro y no tiene n\u00famero vigente'); }, '#vs-motivo'],
+      ['Confirmar: queda con documento 43 y el n\u00famero 444444001', '#vs-pill-v-4', function () { X.click('#vs-ok'); }],
+      ['Volver a la matriz: el error del vinculado ya no est\u00e1', '#mtx-val', function () { X.tab('matriz'); }],
+      ['Abrir la tabla 1125: el registro sale con documento 43', '#pq-tabla', function () { X.click('#pq-tabla-btn'); }]
+    ],
+    check: function () { var e = M.enc('enc-1'), v = e.vinculados.filter(function (x) { return x.id === 'v-4'; })[0], d = M.tdocDe(e, v) || {}, er = L.validarMatriz(e).filter(function (x) { return x.cod === 'RN-PT-31'; }); return [d.tdoc === '43' && d.nid === '444444001' && !er.length && M.F.nvBloq === 1 && /tdoc="43" nid="444444001"/.test(M.xml1125(e)), v.nombre + ': documento ' + d.tdoc + ' n\u00famero ' + d.nid + ' \u00b7 errores RN-PT-31: ' + er.length]; } });
+
+  caso({ id: 'D06', g: 'Matriz de operaciones', t: 'Egreso sin decir si se solicit\u00f3 como deducci\u00f3n: el paquete no se genera (R1125-03)', actor: 'u-doc', d: 'Diego teclea en la matriz de INDUSTRIAS MUESTRA un egreso por otros servicios y no responde la casilla 66.', esperado: 'El sistema no asume SI: marca la celda I, bloquea el paquete y lo deja generar cuando Diego responde.',
+    pasos: [
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 Matriz: sin errores', '#mtx-val', function () { X.open('enc-3', 'matriz'); }],
+      ['Pulsar Operaci\u00f3n: fila nueva de egreso (36 Otros servicios)', ultFila('monto'), function () { X.click('[data-act="addOp"]'); }],
+      ['Escribir el monto: $ 300 millones', ultFila('monto'), function () { X.set(ultFila('monto'), String(300 * MM)); }, ultFila('monto')],
+      ['La validaci\u00f3n marca la celda I5: falta la casilla 66', '#mtx-val', null],
+      ['Intentar generar el paquete 1125: bloqueado por R1125-03', '#rg-50 [data-r="03"]', function () { X.click('[data-act="fPaquete"]'); M.F.simA = !M.enc('enc-3').paquete; }],
+      ['Responder en la columna I: Deducible SI', ultFila('ded'), function () { X.set(ultFila('ded'), 'SI'); }, ultFila('ded')],
+      ['Generar el paquete 1125', '#pq-estado', function () { X.click('[data-act="fPaquete"]'); }]
+    ],
+    check: function () { var e = M.enc('enc-3'), o = e.operaciones[e.operaciones.length - 1], r = M.r1125(e).filter(function (x) { return x.cod === 'R1125-03'; })[0]; return [M.F.simA === true && o.ded === 'SI' && r.estado === 'Cumple' && !!e.paquete && e.paquete.estado === 'Generado', 'Sin respuesta: bloqueado \u00b7 con SI: R1125-03 ' + r.estado + ' (' + r.det + ') \u00b7 paquete ' + (e.paquete ? e.paquete.estado : 'no generado')]; } });
+
+  caso({ id: 'D07', g: 'Matriz de operaciones', t: 'Pr\u00e9stamo sin el saldo a 31 de diciembre: error en la celda H (R1125-05)', actor: 'u-doc', d: 'La matriz de EMPRESA DEMO trae el pr\u00e9stamo con el principal y la tasa, pero sin el saldo al cierre. Diego lo completa con el dato del cliente.', esperado: 'El sistema no repite el principal como saldo: pide el dato, lleva a la celda y lo declara en la casilla 68.',
+    ini: 'En la matriz de EMPRESA DEMO el pr\u00e9stamo (fila 5) no trae el saldo del principal a 31 de diciembre; entra Diego.',
+    pre: function () { delete M.enc('enc-1').operaciones[3].saldo; M.persist(); },
+    pasos: [
+      ['Abrir EMPRESA DEMO \u00b7 Matriz: error A en la celda H5', '#mtx-val', function () { X.open('enc-1', 'matriz'); }],
+      ['Pulsar Ir: el sistema lleva a la celda del saldo', function () { return M.$$('#f-body table.mtx tbody tr')[3].querySelector('[data-f="saldo"]'); }, function () { X.click('[data-act="goCell"][data-c="H5"]'); }],
+      ['Escribir el saldo a 31 de diciembre: $ 1.650 millones', function () { return M.$$('#f-body table.mtx tbody tr')[3].querySelector('[data-f="saldo"]'); }, function () { X.set(function () { return M.$$('#f-body table.mtx tbody tr')[3].querySelector('[data-f="saldo"]'); }, String(1650 * MM)); }, function () { return M.$$('#f-body table.mtx tbody tr')[3].querySelector('[data-f="saldo"]'); }],
+      ['La validaci\u00f3n ya no marca el pr\u00e9stamo', '#mtx-val', null]
+    ],
+    check: function () { var e = M.enc('enc-1'), o = e.operaciones[3], er = L.validarMatriz(e).filter(function (x) { return x.cod === 'R1125-05'; }), r = M.reg1125(e)[3].at; return [o.saldo === 1650 * MM && !er.length && +r.saldoprin === 1650 * MM && +r.montoprin === 1800 * MM, 'Principal ' + M.money(o.principal) + ' \u00b7 saldo ' + M.money(o.saldo) + ' \u00b7 errores R1125-05: ' + er.length]; } });
+
+  caso({ id: 'D08', g: 'Matriz de operaciones', t: 'Casillas 87 y 88: si falta responder una, el paquete no se genera', actor: 'u-doc', d: 'En INDUSTRIAS MUESTRA nadie ha respondido si hay acuerdo de costos compartidos (casilla 88), que va en cada registro del 1125.', esperado: 'El sistema no escribe NO por su cuenta: bloquea el paquete hasta que una persona responda.',
+    ini: 'INDUSTRIAS MUESTRA todav\u00eda no tiene respondida la casilla 88 (acuerdo de costos compartidos); entra Diego.',
+    pre: function () { delete M.enc('enc-3').accost; M.persist(); },
+    pasos: [
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 Matriz: datos del encargo para el 1125', '#enc-1125', function () { X.open('enc-3', 'matriz'); }],
+      ['La casilla 88 est\u00e1 sin responder', '#e1125-est', null],
+      ['Intentar generar el paquete 1125: bloqueado', '#rg-50-est', function () { X.click('[data-act="fPaquete"]'); M.F.simA = !M.enc('enc-3').paquete; }],
+      ['Responder la casilla 88: NO hay acuerdo de costos compartidos', '#cas88', function () { X.set('#cas88', 'NO'); }, '#cas88'],
+      ['Generar el paquete 1125', '#pq-estado', function () { X.click('[data-act="fPaquete"]'); }]
+    ],
+    check: function () { var e = M.enc('enc-3'), rs = M.reg1125(e); return [M.F.simA === true && e.accost === 'NO' && !!e.paquete && e.paquete.estado === 'Generado' && rs.every(function (r) { return r.at.accost === 'NO' && r.at.reest === 'NO'; }), 'Sin respuesta: bloqueado \u00b7 casilla 88 = ' + e.accost + ' en los ' + rs.length + ' registros \u00b7 paquete ' + (e.paquete ? e.paquete.estado : 'no generado')]; } });
 
   caso({ id: 'E04', g: 'An\u00e1lisis econ\u00f3mico', t: 'F-C3 sin justificaci\u00f3n o sin descarte no se guarda', actor: 'u-doc', d: 'Diego intenta guardar el F-C3 de INDUSTRIAS MUESTRA vac\u00edo y luego sin descartar los otros m\u00e9todos.', esperado: 'Dos bloqueos (RN-PT-61); con los motivos tipo revisados se guarda y el an\u00e1lisis econ\u00f3mico queda completo.',
     pasos: [
@@ -802,12 +858,15 @@
     ],
     check: function () { var e = M.enc('enc-3'); return [M.F.simB === true && Object.keys(e.descarte || {}).length === 4 && M.chequeo(e, 'V-ANA').ok, 'Bloqueos previos: ' + M.F.simB + ' \u00b7 descartes ' + Object.keys(e.descarte || {}).join(',') + ' \u00b7 an\u00e1lisis ' + (M.chequeo(e, 'V-ANA').ok ? 'completo' : 'incompleto')]; } });
 
-  caso({ id: 'E05', g: 'An\u00e1lisis econ\u00f3mico', t: 'El ajuste va a la casilla 86 del formato 1125', actor: 'u-doc', d: 'EMPRESA DEMO queda fuera del rango (3,00 %).', esperado: 'El c\u00e1lculo del ajuste dice que el valor va a la casilla 86 (R1125-10).',
+  caso({ id: 'E05', g: 'An\u00e1lisis econ\u00f3mico', t: 'El documentador confirma el ajuste y va a la casilla 86 del formato 1125', actor: 'u-doc', d: 'EMPRESA DEMO queda fuera del rango (3,00 %). El sistema propone el ajuste; Diego lo revisa y lo confirma.', esperado: 'Mientras no se confirme, R1125-10 incumple; confirmado, el valor va a la casilla 86 del registro analizado.',
     pasos: [
-      ['Abrir el an\u00e1lisis econ\u00f3mico', '#ajuste', function () { X.open('enc-1', 'analisis'); }],
-      ['Ver la casilla 86', '#cas86', null]
+      ['Abrir el an\u00e1lisis econ\u00f3mico de EMPRESA DEMO', '#ajuste', function () { X.open('enc-1', 'analisis'); M.F.simA = M.$('#cas86').innerText; }],
+      ['La casilla 86 est\u00e1 sin confirmar: as\u00ed el paquete no se genera', '#cas86', null],
+      ['Pulsar Confirmar el ajuste: la propuesta del sistema', '#aj-res', function () { X.click('#aj-conf'); }],
+      ['Confirmar la cifra propuesta', '#aj-est', function () { X.click('#aj-ok'); }],
+      ['Ir a la matriz: R1125-10 cumple', '#rg-50 [data-r="10"]', function () { X.tab('matriz'); }]
     ],
-    check: function () { var c = M.$('#cas86'); return [!!c && /casilla 86/.test(c.innerText), c ? c.innerText : 'sin fila']; } });
+    check: function () { var e = M.enc('enc-1'), c = e.ajusteConf || {}, r = M.r1125(e).filter(function (x) { return x.cod === 'R1125-10'; })[0], reg = M.reg1125(e).filter(function (x) { return x.at.ajuste; }); return [/sin confirmar/.test(M.F.simA || '') && c.monto === 176625758 && c.por === 'u-doc' && r.estado === 'Cumple' && reg.length === 1 && +reg[0].at.ajuste === 176625758 && reg[0].at.top === '30', 'Antes: casilla 86 sin confirmar \u00b7 despu\u00e9s: R1125-10 ' + r.estado + ' \u00b7 casilla 86 = ' + M.money(c.monto) + ' en el registro del tipo ' + (reg[0] ? reg[0].at.top : '-')]; } });
 
   caso({ id: 'E06', g: 'An\u00e1lisis econ\u00f3mico', t: 'Cambia el rango: el 3.10, el 4, el resumen y el paquete DI quedan Desactualizados', actor: 'u-doc', d: 'SERVICIOS PRUEBA tiene el documento aprobado y el paquete generado. Diego rechaza un comparable.', esperado: 'RN-PT-81: las secciones que usan el rango y el paquete DI pasan a Desactualizado.',
     pasos: [
@@ -819,6 +878,41 @@
       ['Ir a Documento: secciones Desactualizadas', '#doc-tree', function () { X.tab('documento'); }]
     ],
     check: function () { var e = M.enc('enc-4'), d = ['RE', '3.10', '4'].map(function (c) { return e.doc.nodos[c].estado; }); return [d.every(function (s) { return s === 'Desactualizado'; }) && e.paquete.estado === 'Desactualizado' && e.doc.nodos['2.1'].estado === 'Aprobado', 'RE, 3.10, 4: ' + d.join(', ') + ' \u00b7 paquete ' + e.paquete.estado]; } });
+
+  caso({ id: 'E07', g: 'An\u00e1lisis econ\u00f3mico', t: 'Cambiar la cifra del ajuste exige dejar el soporte', actor: 'u-doc', d: 'El asesor de la firma calcul\u00f3 el ajuste de EMPRESA DEMO sobre el segmento analizado y le da $ 150 millones, no los $ 176,6 millones que propone el sistema. Diego escribe esa cifra.', esperado: 'Sin soporte no se confirma; con la memoria de c\u00e1lculo queda confirmado y la bit\u00e1cora guarda la cifra, la propuesta y el soporte.',
+    pre: function () { M.F.nvBloq = 0; },
+    pasos: [
+      ['Abrir el an\u00e1lisis econ\u00f3mico de EMPRESA DEMO', '#aj-prop', function () { X.open('enc-1', 'analisis'); }],
+      ['Pulsar Confirmar el ajuste', '#aj-monto', function () { X.click('#aj-conf'); }],
+      ['Escribir la cifra del asesor: $ 150.000.000', '#aj-monto', function () { X.set('#aj-monto', '150000000'); }, '#aj-monto'],
+      ['Confirmar sin soporte: no deja', '#aj-sop', function () { X.click('#aj-ok'); }],
+      ['Escribir la memoria de c\u00e1lculo', '#aj-sop', function () { X.set('#aj-sop', 'Memoria de c\u00e1lculo del asesor sobre el segmento de compras a vinculados; queda en el expediente del encargo'); }, '#aj-sop'],
+      ['Confirmar: queda la cifra del asesor con su soporte', '#aj-est', function () { X.click('#aj-ok'); }]
+    ],
+    check: function () { var e = M.enc('enc-1'), c = e.ajusteConf || {}, b = e.bitacora.map(function (x) { return x.t; }).filter(function (t) { return /Ajuste a la mediana confirmado/.test(t); })[0] || ''; return [c.monto === 150000000 && c.propuesta === 176625758 && !!c.soporte && M.F.nvBloq === 1 && /la propuesta era/.test(b) && /Soporte:/.test(b), 'Confirmado ' + M.money(c.monto) + ' (propuesta ' + M.money(c.propuesta) + ') con soporte \u00b7 intentos sin soporte: ' + M.F.nvBloq]; } });
+
+  caso({ id: 'E08', g: 'An\u00e1lisis econ\u00f3mico', t: 'Si cambia el rango, el ajuste confirmado deja de valer', actor: 'u-doc', d: 'Diego ya hab\u00eda confirmado el ajuste de EMPRESA DEMO. Despu\u00e9s rechaza un comparable y la mediana cambia.', esperado: 'La confirmaci\u00f3n era para la mediana anterior: el ajuste vuelve a quedar por confirmar, R1125-10 incumple y el paquete no se genera.',
+    ini: 'El ajuste a la mediana de EMPRESA DEMO ya est\u00e1 confirmado con la propuesta del sistema; entra Diego.',
+    pre: function () { ajListo(M.enc('enc-1')); M.persist(); },
+    pasos: [
+      ['Abrir el an\u00e1lisis de EMPRESA DEMO: ajuste confirmado', '#aj-est', function () { X.open('enc-1', 'analisis'); M.F.simA = M.$('#cas86').innerText; }],
+      ['Rechazar Comparable Diez Inc.', '#pm-in', function () { X.click('[data-act="toggleComp"][data-id="cp-9"]'); }],
+      ['Escribir el motivo y confirmar: el rango cambia', '#rango', function () { X.prompt('Funciones distintas'); }],
+      ['El ajuste queda otra vez por confirmar, con la nueva mediana', '#aj-est', null],
+      ['Ir a la matriz: R1125-10 incumple', '#rg-50 [data-r="10"]', function () { X.tab('matriz'); }],
+      ['Intentar generar el paquete 1125: bloqueado', '#rg-50-est', function () { X.click('[data-act="fPaquete"]'); }]
+    ],
+    check: function () { var e = M.enc('enc-1'), a = M.ajusteDe(e), r = M.r1125(e).filter(function (x) { return x.cod === 'R1125-10'; })[0]; return [/176\.625\.758 confirmado/.test(M.F.simA || '') && !a.dentro && a.monto == null && a.propuesta !== 176625758 && r.estado === 'Incumple' && !e.paquete, 'Antes: $ 176.625.758 confirmado \u00b7 ahora: propuesta ' + M.money(a.propuesta) + ' por confirmar \u00b7 R1125-10 ' + r.estado]; } });
+
+  caso({ id: 'E09', g: 'An\u00e1lisis econ\u00f3mico', t: 'El indicador escrito tiene que salir de las cifras de la parte analizada', actor: 'u-doc', d: 'Diego escribe 5,00 % como indicador de EMPRESA DEMO; con ese valor quedar\u00eda dentro del rango y sin ajuste. Pero con sus ingresos y sus costos y gastos el indicador da 3,00 %.', esperado: 'El sistema muestra que no coincide, pide de d\u00f3nde sale el valor escrito y no da el an\u00e1lisis por completo; al usar el calculado vuelve a 3,00 % y a proponer el ajuste.',
+    pasos: [
+      ['Abrir el an\u00e1lisis econ\u00f3mico de EMPRESA DEMO', '#pli-calc', function () { X.open('enc-1', 'analisis'); }],
+      ['Escribir 5,00 % como indicador de la parte analizada', '#pli-calc-v', function () { X.set('#pli-parte', '5'); M.F.simA = M.$('#pli-calc-v').innerText; M.F.simB = !!M.$('#pli-origen'); }, '#pli-parte'],
+      ['El sistema pide de d\u00f3nde sale: sin eso el an\u00e1lisis no queda completo', '#pli-origen', null],
+      ['Pulsar Usar el calculado: vuelve a 3,00 %', '#pli-st', function () { X.click('#pli-usar'); }],
+      ['El ajuste a la mediana se vuelve a proponer', '#aj-prop', null]
+    ],
+    check: function () { var e = M.enc('enc-1'), a = M.ajusteDe(e), e2 = JSON.parse(JSON.stringify(e)); e2.pliParte = 5; return [/no sale de estas cifras/.test(M.F.simA || '') && M.F.simB === true && M.chequeo(e2, 'V-ANA').ok === false && e.pliParte === 3 && M.pliCoincide(e) && !a.dentro && a.propuesta === 176625758, 'Con 5,00 % escrito: no coincide y el an\u00e1lisis queda incompleto \u00b7 con el calculado: 3,00 % y propuesta ' + M.money(a.propuesta)]; } });
 
   caso({ id: 'G05', g: 'Documento', t: 'Panel de la secci\u00f3n y borrador IA con una cifra sin fuente marcada', actor: 'u-doc', d: 'Diego trabaja INDUSTRIAS MUESTRA: el resumen ejecutivo no se redacta sin F-C3; el 2.2 sale con una marca [[validaci\u00f3n]].', esperado: 'RN-PT-85 bloquea sin insumo; RN-PT-82 bloquea aprobar con marca; con la fuente se aprueba y el avance sube por peso.',
     pasos: [
@@ -936,6 +1030,18 @@
       ['Elegir la evidencia RI-02 y cerrar', '#f-head', function () { X.set('#hc-ri', 'RI-02'); X.click('#hc-ok'); }]
     ],
     check: function () { var x = M.enc('enc-4').hallazgos[0]; return [M.F.simB === 'Abierto' && x.estado === 'Cerrado' && x.cerradoPor === 'u-qa' && !!x.evidencia, 'Sin evidencia: ' + M.F.simB + ' \u00b7 despu\u00e9s: ' + x.estado + ' por ' + (x.cerradoPor ? M.user(x.cerradoPor).nombre : '-')]; } });
+
+  caso({ id: 'G13', g: 'Documento', t: 'Verificaci\u00f3n cruzada: el cotejo AL-DI encuentra que cambi\u00f3 el monto declarado', actor: 'u-doc', d: 'INDUSTRIAS MUESTRA tiene el informe aprobado. Despu\u00e9s alguien cambia en la matriz el monto de la operaci\u00f3n analizada: el m\u00e9todo y el indicador siguen iguales, pero la DI ya no dice lo mismo que el informe.', esperado: 'RN-PT-87: el cotejo compara tambi\u00e9n el monto, la vinculaci\u00f3n, la deducibilidad y el rango; hallazgo A autom\u00e1tico y el documento no pasa a Candidato.',
+    ini: 'INDUSTRIAS MUESTRA tiene el F-C3 guardado, C-ARR aprobada y el documento aprobado; entra Diego.',
+    pre: function () { var e = M.enc('enc-3'); fc3Listo(e); e.arrPor = 'u-soc'; docListo(e); M.persist(); },
+    pasos: [
+      ['Abrir la matriz de INDUSTRIAS MUESTRA', '#f-body table.mtx', function () { X.open('enc-3', 'matriz'); }],
+      ['Cambiar el monto de la fila 2 a $ 5.900 millones', '#f-body table.mtx', function () { X.set(function () { return M.$$('#f-body table.mtx tbody tr')[0].querySelector('[data-f="monto"]'); }, String(5900 * MM)); }, function () { return M.$$('#f-body table.mtx tbody tr')[0].querySelector('[data-f="monto"]'); }],
+      ['Ir a Documento', '#doc-verif', function () { X.tab('documento'); }],
+      ['Correr la verificaci\u00f3n cruzada: el monto de la DI no es el del informe', '#doc-verif', function () { X.click('#doc-verif'); }],
+      ['Ir al resumen: hallazgo A autom\u00e1tico y sem\u00e1foro rojo', '#hz-sec', function () { X.tab('resumen'); }]
+    ],
+    check: function () { var e = M.enc('enc-3'), hz = e.hallazgos.filter(function (x) { return x.auto && x.tipo === 'AL-DI' && x.sev === 'A'; })[0]; return [!!hz && /monto del tipo analizado/.test(hz.txt) && !/m\u00e9todo/.test(hz.txt) && !e.doc.verificado && e.sem.c === 'rojo', (hz ? hz.txt + ' (' + hz.ri + ')' : 'sin hallazgo') + ' \u00b7 ' + M.docEstado(e)]; } });
   caso({ id: 'H03', g: 'Roles y portal', t: 'Primer ingreso: invitaci\u00f3n de 72 h, contrase\u00f1a, segundo factor y autorizaci\u00f3n de datos', actor: 'c-adm2', d: 'Elena (COMERCIAL EJEMPLO) fue invitada el 14/07 y entra por primera vez.', esperado: 'Crea su contrase\u00f1a (m\u00ednimo 12 caracteres), registra su aplicaci\u00f3n de autenticaci\u00f3n con el c\u00f3digo que ella genera y autoriza el tratamiento de datos (Ley 1581 de 2012); entonces ve "Qu\u00e9 me falta".',
     pasos: [
       ['Pantalla de primer ingreso: crear la contrase\u00f1a', '#pi-clave', null],
@@ -1308,6 +1414,7 @@
       ['Abrir la correcci\u00f3n ENC-25-008-C1 \u00b7 Matriz', '#nv-corr-sanc', function () { X.open('enc-8-c1', 'matriz'); }],
       ['Pulsar Operaci\u00f3n: fila nueva para la operaci\u00f3n omitida', ultFila('monto'), function () { X.click('[data-act="addOp"]'); }],
       ['Escribir el monto omitido: $ 480 millones. El sistema calcula la sanci\u00f3n', '#nv-corr-sanc', function () { X.set(ultFila('monto'), '480000000'); M.F.simE = M.$('#nv-corr-sanc').innerText; }, ultFila('monto')],
+      ['Responder la casilla 66 de la fila nueva: Deducible SI', ultFila('ded'), function () { X.set(ultFila('ded'), 'SI'); }, ultFila('ded')],
       ['Generar el paquete: XML de reemplazo con concepto 2', '#pq-estado', function () { X.click('[data-act="fPaquete"]'); }],
       ['Entrar como la socia', '#top-user', function () { X.user('u-soc'); }],
       ['Abrir la correcci\u00f3n ENC-25-008-C1', '[data-act="fAprobar"]', function () { X.open('enc-8-c1', 'resumen'); }],
@@ -2009,9 +2116,9 @@
     ],
     check: function () { var e = M.enc('enc-1'), c = e.hdc && e.hdc.patrimonio; return [!!c && !c.ocr && c.estado === 'Validada' && e.patrimonio === c.v && e.patrimonio === 9270 * MM && e.bitacora.some(function (b) { return b.t.indexOf('RN-PT-45') >= 0; }), 'Patrimonio en la HDC: ' + M.money(e.patrimonio) + ' (' + (c ? c.fuente : '?') + ')']; } });
 
-  caso({ id: 'S14', g: GS, t: 'Lista de chequeo R1125: una regla que incumple bloquea el paquete DI (RN-PT-50)', actor: 'u-doc', d: 'Diego agrega a INDUSTRIAS MUESTRA un vinculado de zona franca con pa\u00eds Estados Unidos: R1125-12 incumple y el paquete 1125 no se genera. Corrige el pa\u00eds y el paquete sale.', esperado: 'Paquete bloqueado con R1125-12; con pa\u00eds Colombia (zona franca) queda Generado.',
+  caso({ id: 'S14', g: GS, t: 'Lista de chequeo R1125: una regla que incumple bloquea el paquete DI (RN-PT-50)', actor: 'u-doc', d: 'Diego agrega a INDUSTRIAS MUESTRA un vinculado de zona franca con pa\u00eds Estados Unidos: R1125-12 incumple y el paquete 1125 no se genera. Corrige el pa\u00eds, escribe el NIT y el paquete sale.', esperado: 'Paquete bloqueado con R1125-12; con pa\u00eds Colombia (zona franca) y NIT queda Generado.',
     pasos: [
-      ['Abrir la matriz de INDUSTRIAS MUESTRA: lista R1125-01 a 15 sin incumplimientos', '#rg-50-est', function () { X.open('enc-3', 'matriz'); }],
+      ['Abrir la matriz de INDUSTRIAS MUESTRA: lista de reglas R1125 sin incumplimientos', '#rg-50-est', function () { X.open('enc-3', 'matriz'); }],
       ['R1125-12 no aplica: no hay vinculados de zona franca', '#rg-50 [data-r="12"]', null],
       ['Ir a Vinculados', '[data-act="addVinc"]', function () { X.tab('vinculados'); }],
       ['Agregar un vinculado', ultFila('tipoVinc'), function () { X.click('[data-act="addVinc"]'); }],
@@ -2020,6 +2127,7 @@
       ['Intentar generar el paquete 1125: bloqueado', '#rg-50-est', function () { X.click('[data-act="fPaquete"]'); }],
       ['Ir a Vinculados', ultFila('pais'), function () { X.tab('vinculados'); }],
       ['Corregir el pa\u00eds a Colombia (zona franca)', ultFila('pais'), function () { X.set(ultFila('pais'), 'Colombia (zona franca)'); }, ultFila('pais')],
+      ['Escribir su NIT: con vinculaci\u00f3n 6 va documento 31', ultFila('taxId'), function () { X.set(ultFila('taxId'), '999000027'); }, ultFila('taxId')],
       ['Volver a la matriz: R1125-12 cumple', '#rg-50 [data-r="12"]', function () { X.tab('matriz'); }],
       ['Generar el paquete 1125', '#pq-estado', function () { X.click('[data-act="fPaquete"]'); }]
     ],
@@ -2275,17 +2383,17 @@
   var GD = 'Entregables y operaci\u00f3n';
   function suplPre(hasta) { M.SUPL.push({ id: 'sp-1', de: 'u-soc', a: 'u-soc2', desde: '2026-07-15', hasta: hasta, motivo: 'Vacaciones', por: 'u-soc', f: '2026-07-15', estado: 'Activa' }); }
 
-  caso({ id: 'OP01', g: GD, t: 'El XML descargado pasa los 15 chequeos antes de presentarlo', actor: 'u-doc', d: 'Diego descarga el XML 1125 de INDUSTRIAS MUESTRA y lo chequea: estructura, reglas R1125 que se ven en el archivo y cuadre con la matriz vigente.', esperado: '15 chequeos sin errores (los que no aplican dicen por qu\u00e9).',
+  caso({ id: 'OP01', g: GD, t: 'El XML descargado pasa la revisi\u00f3n del archivo antes de presentarlo', actor: 'u-doc', d: 'Diego descarga el XML 1125 de INDUSTRIAS MUESTRA y lo chequea: estructura del Anexo T6.3, reglas R1125 que se ven en el archivo y cuadre con la matriz vigente.', esperado: 'Todos los chequeos sin errores (los que no aplican dicen por qu\u00e9).',
     pasos: [
       ['Abrir INDUSTRIAS MUESTRA \u00b7 Matriz de operaciones', '#xml-btn', function () { X.open('enc-3', 'matriz'); }],
-      ['Ver el XML 1125 de ejemplo', '#xml-dl', function () { X.click('#xml-btn'); }],
+      ['Ver el XML del formato 1125', '#xml-dl', function () { X.click('#xml-btn'); }],
       ['Descargarlo (simulado): aparece \u00abChequear este XML\u00bb', '#xml-chk', function () { X.click('#xml-dl'); }],
-      ['Chequear este XML: 15 de 15 sin errores', '#xc-est', function () { X.click('#xml-chk'); }],
+      ['Chequear este XML: sin errores', '#xc-est', function () { X.click('#xml-chk'); }],
       ['Cada chequeo con su detalle: estructura, R1125 y cuadre con la matriz', '#xc-tbl', null]
     ],
-    check: function () { var c = M.enc('enc-3').xmlChk; return [!!c && c.n === 0 && c.origen === 'descargado' && c.r.X15.estado === 'Cumple' && c.r['R1125-14'].estado === 'Cumple', c ? c.res : 'sin chequeo']; } });
+    check: function () { var c = M.enc('enc-3').xmlChk; return [!!c && c.n === 0 && c.r.X05.estado === 'Cumple' && c.origen === 'descargado' && c.r.X15.estado === 'Cumple' && c.r['R1125-14'].estado === 'Cumple', c ? c.res : 'sin chequeo']; } });
 
-  caso({ id: 'OP02', g: GD, t: 'XML desactualizado: la matriz cambi\u00f3 despu\u00e9s de descargarlo', actor: 'u-doc', d: 'Diego descarga el XML y luego agrega una operaci\u00f3n a la matriz. Al chequear el archivo descargado, el sistema avisa que ya no corresponde a la matriz vigente; lo regenera desde la matriz.', esperado: 'Primer chequeo: X15 incumple (4 operaciones en la matriz y 3 en el XML). Tras regenerar: 15 de 15 sin errores.',
+  caso({ id: 'OP02', g: GD, t: 'XML desactualizado: la matriz cambi\u00f3 despu\u00e9s de descargarlo', actor: 'u-doc', d: 'Diego descarga el XML y luego agrega una operaci\u00f3n a la matriz. Al chequear el archivo descargado, el sistema avisa que ya no corresponde a la matriz vigente; lo regenera desde la matriz.', esperado: 'Primer chequeo: X15 incumple (4 operaciones en la matriz y 3 en el XML). Tras regenerar: sin errores.',
     pasos: [
       ['Abrir INDUSTRIAS MUESTRA \u00b7 Matriz de operaciones', '#xml-btn', function () { X.open('enc-3', 'matriz'); }],
       ['Ver el XML 1125', '#xml-dl', function () { X.click('#xml-btn'); }],
@@ -2293,21 +2401,23 @@
       ['Cerrar el XML', '#xc-desc', function () { X.cerrar(); }],
       ['Pulsar Operaci\u00f3n: fila nueva en la matriz', ultFila('monto'), function () { X.click('[data-act="addOp"]'); }],
       ['Escribir el monto: $ 500 millones', ultFila('monto'), function () { X.set(ultFila('monto'), String(500 * MM)); }, ultFila('monto')],
+      ['Responder la casilla 66 de la fila nueva: Deducible SI', ultFila('ded'), function () { X.set(ultFila('ded'), 'SI'); }, ultFila('ded')],
       ['Chequear el XML descargado: no coincide con la matriz vigente', '#xc-tbl tr[data-xc="X15"]', function () { X.click('#xc-desc'); }],
-      ['Regenerar y descargar desde la matriz: 15 de 15 sin errores', '#xc-est', function () { X.click('#xc-regen'); }]
+      ['Regenerar y descargar desde la matriz: sin errores', '#xc-est', function () { X.click('#xc-regen'); }]
     ],
-    check: function () { var e = M.enc('enc-3'), c = e.xmlChk, b = e.bitacora.map(function (x) { return x.t; }); return [!!c && c.n === 0 && e.xmlDesc.n === 4 && b.some(function (t) { return /1 de 15 incumplen/.test(t); }) && b.some(function (t) { return /regenerado desde la matriz/.test(t); }), c ? c.res + ' \u00b7 XML con ' + e.xmlDesc.n + ' registros' : 'sin chequeo']; } });
+    check: function () { var e = M.enc('enc-3'), c = e.xmlChk, b = e.bitacora.map(function (x) { return x.t; }); return [!!c && c.n === 0 && e.xmlDesc.n === 4 && b.some(function (t) { return /1 de \d+ chequeos incumplen/.test(t); }) && b.some(function (t) { return /regenerado desde la matriz/.test(t); }), c ? c.res + ' \u00b7 XML con ' + e.xmlDesc.n + ' registros' : 'sin chequeo']; } });
 
-  caso({ id: 'OP03', g: GD, t: 'Un XML armado en otro sistema no pasa el chequeo', actor: 'u-ger', d: 'Andr\u00e9s trae el XML que arm\u00f3 el sistema anterior de la firma para INDUSTRIAS MUESTRA y lo chequea antes de presentarlo.', esperado: '3 de 15 incumplen: codificaci\u00f3n UTF-8, un extranjero con su ID tributario en vez de la serie 444444001 (R1125-11) y CantReg que no cuadra (R1125-14).',
+  caso({ id: 'OP03', g: GD, t: 'Un XML armado en otro sistema no pasa la revisi\u00f3n del archivo', actor: 'u-ger', d: 'Andr\u00e9s trae el XML que arm\u00f3 el sistema anterior de la firma para INDUSTRIAS MUESTRA y lo revisa antes de entregarlo al cliente.', esperado: '4 chequeos incumplen: codificaci\u00f3n UTF-8, un egreso con el monto en la casilla 66 en vez de SI o NO (R1125-03), un vinculado con identificaci\u00f3n fiscal puesto con documento 43 (R1125-11) y CantReg que no cuadra (R1125-14).',
     pasos: [
       ['Abrir INDUSTRIAS MUESTRA \u00b7 Matriz de operaciones', '#xc-cargar', function () { X.open('enc-3', 'matriz'); }],
       ['Cargar un XML para chequear', '#xc-file-0', function () { X.click('#xc-cargar'); }],
       ['Elegir el archivo del sistema anterior', '#xc-est', function () { X.click('#xc-file-0'); }],
       ['X02: declara UTF-8 y debe ser ISO-8859-1', '#xc-tbl tr[data-xc="X02"]', null],
-      ['R1125-11: un extranjero con su ID tributario, no con la serie 444444001', '#xc-tbl tr[data-xc="R1125-11"]', null],
+      ['R1125-03: la casilla 66 trae un monto y solo admite SI o NO', '#xc-tbl tr[data-xc="R1125-03"]', null],
+      ['R1125-11: documento 43 con el n\u00famero fiscal del vinculado; con identificaci\u00f3n va 42', '#xc-tbl tr[data-xc="R1125-11"]', null],
       ['R1125-14: CantReg dice 4 y hay 3 registros', '#xc-tbl tr[data-xc="R1125-14"]', null]
     ],
-    check: function () { var c = M.enc('enc-3').xmlChk; return [!!c && c.origen === 'cargado' && c.n === 3 && c.r.X02.estado === 'Incumple' && c.r['R1125-11'].estado === 'Incumple' && c.r['R1125-14'].estado === 'Incumple' && c.r.X15.estado === 'Cumple', c ? c.res : 'sin chequeo']; } });
+    check: function () { var c = M.enc('enc-3').xmlChk; return [!!c && c.origen === 'cargado' && c.n === 4 && c.r.X02.estado === 'Incumple' && c.r['R1125-03'].estado === 'Incumple' && c.r['R1125-11'].estado === 'Incumple' && c.r['R1125-14'].estado === 'Incumple' && c.r.X15.estado === 'Cumple', c ? c.res : 'sin chequeo']; } });
 
   caso({ id: 'OP04', g: GD, t: 'La bit\u00e1cora guarda la hora y la muestra en hora Colombia o en UTC', actor: 'u-ger', d: 'Andr\u00e9s genera el paquete 1125 de INDUSTRIAS MUESTRA a las 08:00 y abre la bit\u00e1cora: el evento dice la hora Colombia; al cambiar a UTC dice las 13:00.', esperado: '08:00 hora Colombia = 13:00 UTC del mismo d\u00eda.',
     pasos: [

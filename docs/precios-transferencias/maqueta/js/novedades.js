@@ -561,7 +561,7 @@
     } else if (k === 'KDM-09') {
       var v0 = e.vinculados[0];
       e.vinculados.push({ id: 'v-dup', nombre: v0.nombre + ' L.L.C.', pais: v0.pais, tipoV: v0.tipoV, taxId: v0.taxId, ciudad: v0.ciudad });
-      e.operaciones.push({ id: M.uid('op'), tipo: '30', vinculadoId: 'v-dup', monto: 120000000, metodo: 'TU' });
+      e.operaciones.push({ id: M.uid('op'), tipo: '30', vinculadoId: 'v-dup', monto: 120000000, metodo: 'TU', ded: 'SI' });
       var dvOk = M.L.dv('999000001'), dvMal = (dvOk + 1) % 10;
       M.F.nvDup = { a: v0.id, b: 'v-dup', dvMal: dvMal, dvOk: dvOk };
       ingesta(e, k, false, 'Posible duplicado', v0.nombre + ' y ' + v0.nombre + ' L.L.C. tienen el mismo Tax ID ' + v0.taxId + '; NIT 999.000.001 con DV ' + dvMal + ' rechazado (es ' + dvOk + ')');
@@ -573,8 +573,8 @@
       resModal('Importar ' + f.n, '<div class="note" id="nv-kdm-mot">' + e.obsCuadre.txt + '. La carga se permite, pero <b>la matriz queda sin validar</b> hasta cerrar la observaci\u00f3n con una explicaci\u00f3n.</div><div class="fld" style="margin-top:10px"><label>Explicaci\u00f3n para cerrar la observaci\u00f3n</label><textarea class="in" id="nv-obs" rows="2"></textarea></div>', '<button class="btn btn-primary" data-act="novCuadreOk" id="nv-cuadre-ok">Cerrar la observaci\u00f3n</button>');
     } else if (k === 'KDM-11') {
       var v1 = e.vinculados[0];
-      e.operaciones.push({ id: M.uid('op'), tipo: '30', vinculadoId: v1.id, monto: 50000000, metodo: 'TU', fecha: (e.ag + 1) + '-02-15' });
-      e.operaciones.push({ id: M.uid('op'), tipo: '30', vinculadoId: v1.id, monto: -8000000, metodo: 'TU' });
+      e.operaciones.push({ id: M.uid('op'), tipo: '30', vinculadoId: v1.id, monto: 50000000, metodo: 'TU', ded: 'SI', fecha: (e.ag + 1) + '-02-15' });
+      e.operaciones.push({ id: M.uid('op'), tipo: '30', vinculadoId: v1.id, monto: -8000000, metodo: 'TU', ded: 'SI' });
       ingesta(e, k, false, 'Errores A', 'Una operaci\u00f3n fechada fuera del AG y un monto negativo; ver la celda exacta en la matriz');
       resModal('Importar ' + f.n, '<div class="note" id="nv-kdm-mot">Se cargaron 2 filas con <b>errores A</b>: una fechada el 15/02/' + (e.ag + 1) + ' (fuera del AG ' + e.ag + ') y una con monto negativo. Vea la celda exacta en la matriz.</div>');
     } else if (k === 'KDM-14') {
@@ -585,7 +585,7 @@
   };
   ACT.novKdmUS = function () {
     var e = M.F.e, v = e.vinculados[0];
-    M.F.nvUS.forEach(function (s) { e.operaciones.push({ id: M.uid('op'), tipo: '30', vinculadoId: v.id, monto: Number(s.replace(/,/g, '')), metodo: 'TU', nvUS: s }); });
+    M.F.nvUS.forEach(function (s) { e.operaciones.push({ id: M.uid('op'), tipo: '30', vinculadoId: v.id, monto: Number(s.replace(/,/g, '')), metodo: 'TU', ded: 'SI', nvUS: s }); });
     ingesta(e, 'KDM-02', true, 'Importado', M.F.nvUS.length + ' filas le\u00eddas en formato EE. UU. tras confirmar');
     M.persist(); M.closeModal(); M.refreshFicha(); M.toast('Formato confirmado: ' + M.F.nvUS.length + ' filas importadas');
   };
@@ -601,7 +601,7 @@
     var e = M.F.e, v = e.vinculados[0], t = +String(M.$('#nv-trm').value).replace(/\D/g, ''), fu = (M.$('#nv-trm-fuente').value || '').trim(), fe = M.$('#nv-trm-fecha').value;
     if (!(t > 0) || !fu || !fe) { M.toast('Escriba la tasa, su fuente y su fecha: sin eso no se convierte'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
     var tx = 'tasa ' + M.num(t) + ' del ' + M.fd(M.parseIso(fe)) + ' (' + fu + '; la escribi\u00f3 ' + M.ME.nombre + ')';
-    M.F.nvUSD.forEach(function (o) { e.operaciones.push({ id: M.uid('op'), tipo: '30', vinculadoId: v.id, monto: o.monto * t, metodo: 'TU', conv: 'USD ' + M.num(o.monto) + ' x ' + tx }); });
+    M.F.nvUSD.forEach(function (o) { e.operaciones.push({ id: M.uid('op'), tipo: '30', vinculadoId: v.id, monto: o.monto * t, metodo: 'TU', ded: 'SI', conv: 'USD ' + M.num(o.monto) + ' x ' + tx }); });
     ingesta(e, 'KDM-08', true, 'Convertido', M.F.nvUSD.length + ' filas convertidas con ' + tx + '; la conversi\u00f3n queda trazada en cada fila');
     M.log(e, 'Matriz en USD convertida a pesos con ' + tx + ' [Verificar con asesor: criterio de conversi\u00f3n por definir]');
     M.persist(); M.closeModal(); M.refreshFicha(); return true;
@@ -907,7 +907,7 @@
     var e = M.F.e, nom = M.$('#nv-vt-nombre').value.trim(), pais = M.$('#nv-vt-pais').value, pr = +String(M.$('#nv-vt-monto').value).replace(/\D/g, '');
     if (!nom || !(pr > 0)) { M.toast('Nombre y principal son obligatorios'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return; }
     var vid = 'v-tarde-' + e.id; e.vinculados.push({ id: vid, nombre: nom, pais: pais, tipoVinc: 1, taxId: 'XX-' + e.id, ciudad: '', tardio: M.iso(M.TODAY) });
-    e.operaciones.push({ id: 'op-tarde-' + e.id, tipo: '42', vinculadoId: vid, monto: Math.round(pr * 0.08), principal: pr, metodo: 'PC', tardia: true });
+    e.operaciones.push({ id: 'op-tarde-' + e.id, tipo: '42', vinculadoId: vid, monto: Math.round(pr * 0.08), principal: pr, saldo: pr, tasa: 8, ded: 'SI', metodo: 'PC', tardia: true });
     var jnc = L2.isJnc(pais, e.ag), a = e.alcance, s = L2.sujecion(e), b = oblsDe(s), nuevas = [];
     ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) {
       if (b[k] && !a[k]) {

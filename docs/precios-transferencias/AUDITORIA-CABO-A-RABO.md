@@ -22,11 +22,11 @@ incoherencia que confunde; **C** menor.
 arregla. No se modifico la maqueta, el manual ni el vault.
 
 > Actualizacion 2026-12-22: ya se corrigieron en la maqueta los pasos 2 a 7 del orden
-> sugerido (temas 3.1 a 3.10 y 3.12 a 3.14) y el manual se regenero con eso (temporada,
+> sugerido (temas 3.1 a 3.10 y 3.12 a 3.14) y, en un bloque aparte, el informe maestro, el
+> pais por pais y la biblioteca (S6-18 y S6-19). El manual se regenero con eso (temporada,
 > historias, casos, capturas y "por que"). El detalle esta en la seccion 10. Siguen
-> abiertos el tema 3.11, lo que el paso 7 dejo pendiente del 3.14 (informe maestro y pais
-> por pais de la historia h15, la biblioteca que se publica sin el socio y el recuadro
-> "por que" de cuatro casos de uso), varios menores y el vault.
+> abiertos el tema 3.11, el recuadro "por que" de cuatro casos de uso y otros restos del
+> S6-21, varios menores y el vault.
 
 ## 1. Veredicto
 
@@ -662,8 +662,9 @@ Lo que se comprobo y esta bien (el detalle, con cifras recalculadas, va en cada 
 
 ## 9. Orden sugerido de correccion
 
-Hecho hasta ahora: los pasos 2, 3, 4, 5, 6 y 7 (ver seccion 10; el 7 con lo que alli se
-lista como pendiente). Lo demas sigue siendo la propuesta.
+Hecho hasta ahora: los pasos 2, 3, 4, 5, 6 y 7 y, de lo que el 7 dejo pendiente, el
+informe maestro, el pais por pais y la biblioteca (ver seccion 10). Lo demas sigue siendo
+la propuesta.
 
 1. **Decidir** los 12 puntos de la seccion 7 (una conversacion con la firma).
 2. **Controles que protegen la emision** (temas 3.1 a 3.4 y 3.13): compuertas con su
@@ -1137,3 +1138,80 @@ Queda pendiente del tema 3.14:
   ligado.
 - El analisis propio del prestamo (un solo analisis por encargo) y la etapa que se queda
   en "Aprobacion (C-EMI)" despues de publicar.
+
+### 2026-12-22 - Informe maestro, pais por pais y biblioteca (commit 28887f71) y manual regenerado
+
+A pedido del usuario ("Maestro y pais por pais") se cerro lo que el paso 7 dejo pendiente
+del tema 3.14: los hallazgos S6-19 (historia h15) y S6-18 (biblioteca). No hubo preguntas
+previas: el requerimiento es explicito en los dos puntos (RN-PT-85 y RF-MET-08).
+
+Cerrado en la maqueta:
+
+- **El informe maestro no se redacta sin el arranque (S6-19, RN-PT-85)**: redactar un
+  bloque exige primero la compuerta C-ARR aprobada y despues la C-AM. La pestana lo avisa.
+  El organigrama del IM-1 solo cuenta como insumo si el F6 del grupo esta aceptado: antes
+  bastaba con que alguien hubiera escrito el nombre de la matriz en Vinculados.
+- **La notificacion dice quien presenta de verdad (S6-19)**: si la entidad presenta el
+  pais por pais (matriz residente, sustituta o num. 3 sobre el umbral), el boton deja de
+  traer a la matriz del F6 y llena la notificacion con la propia entidad, Colombia y su
+  NIT. Si la entidad no presenta, trae del F6 a la que presenta, y solo si el F6 esta
+  aceptado. Si el rol cambia y la notificacion guardada nombra a otra entidad, la pestana
+  la marca "No coincide" y cuenta como pendiente del pais por pais.
+- **La tabla por jurisdiccion (S6-19)**: dos errores A nuevos. Quien presenta como
+  sustituta o por el num. 3 debe traer la jurisdiccion de la matriz ultima, y la tabla de
+  un grupo multinacional no puede tener un solo pais.
+- **La traduccion (S6-19)**: el requerimiento de traduccion no admite una fecha posterior
+  a hoy; el intento queda en la bitacora. El ejemplo de la traduccion paso al encargo del
+  ano 2024 de EMPRESA DEMO, que ya se presento en ingles, con una fecha pasada.
+- **La biblioteca en dos manos (S6-18, RF-MET-08)**: Metodologia prepara la version y la
+  envia a aprobacion; no rige hasta que un socio la aprueba. El socio puede devolverla con
+  su motivo, y la version devuelta queda en el historial. Mientras hay una version en
+  aprobacion no se prepara otra. Lo mismo para el cambio que nace de un hallazgo repetido.
+- **Semillas incoherentes que se corrigieron**: el F6 de INDUSTRIAS MUESTRA decia que la
+  matriz era de Panama cuando el encargo dice Suiza; el informe maestro del ano 2024 estaba
+  aprobado con una fecha futura; la notificacion de FARMA DEMOSTRATIVA nombraba a una
+  entidad con otra razon social.
+
+Simulaciones:
+
+- **Historia h15** reescrita sobre INDUSTRIAS MUESTRA (arranque aprobado, F6 aceptado,
+  matriz suiza): de 16 a 30 pasos, una accion por paso. Ya no redacta sobre un F6 vacio,
+  la tabla trae Colombia y Suiza, la notificacion lleva a la propia entidad y la traduccion
+  se registra con una fecha pasada en el encargo del ano anterior.
+- **Historias h2 y h12**: la version de la biblioteca pasa por la socia (2 pasos mas cada
+  una).
+- **Temporada**: sin cambios de pasos (166). Se corrigio su guion: el F6 que llena el
+  cliente conserva la entidad que el mismo escribio (Exportadora Demo Inc., Estados
+  Unidos); antes la notificacion salia con el nombre del ejemplo y el TIN de otra.
+- **Casos ajustados (11)**: IM01, IM02, IM04, CE01 y CE02 pasan a INDUSTRIAS MUESTRA; IM03,
+  CB02, CB04 y CB05 reescritos; A08 y G10 con la aprobacion de la socia.
+- **Casos nuevos (8)**: BB01 y BB02 (biblioteca: aprobar y devolver), IM06 (idioma), MC01
+  (sin arranque no se redacta), MC02 (quien presenta se notifica a si misma), MC03 (el
+  cambio de rol invalida la notificacion), MC04 (traduccion con fecha futura) y MC05 (sin
+  F6 aceptado no hay de donde traer).
+
+Manual regenerado: recaptura completa (temporada 166 de 166; historias 248 de 248; 218 de
+218 casos; 2.376 pantallas). "Por que": 235 entradas. Casos de uso CU-33, CU-47 y CU-65 a
+CU-68 reescritos; el glosario ya no dice que la biblioteca esta pendiente. 0 desajustes
+entre leyendas y marcas; 0 iconos fuera de tamano en las capturas.
+
+Decisiones propias de este bloque (interpretacion mia, no de la firma; revisables):
+
+- La tabla exige el pais de la matriz y mas de un pais. La nota 04 pide "tabla por
+  jurisdiccion" y lista de entidades, sin decir cuales son obligatorias.
+- Cuando la entidad presenta, la notificacion lleva sus propios datos. La nota 04 dice
+  "si es matriz o sustituta, nombre de la entidad que presenta", que admite esa lectura.
+- El requerimiento de traduccion no admite fecha futura.
+- Cualquier socio (T-SOC) aprueba la version de la biblioteca; no se pide que sea uno en
+  particular ni que sea distinto de quien la preparo (Metodologia es otro rol).
+- CB05: una entidad que no figuraba como grupo no tiene F6, asi que la notificacion por
+  correo se escribe a mano con lo que informo el cliente.
+
+Queda pendiente:
+
+- **Manual (S6-21)**: severidad D, etapas posteriores a Presentado (entrega, cierre,
+  archivo) y el recuadro "por que" de CU-10, CU-11, CU-23 y CU-62.
+- El analisis propio del prestamo y la etapa que se queda en "Aprobacion (C-EMI)" despues
+  de publicar.
+- El tema 3.11 (calidad, estados y roles), los menores y el vault.
+- PROYECTOS sigue en la v5: no tiene ninguna de las correcciones de la auditoria.

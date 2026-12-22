@@ -492,3 +492,27 @@ Cruce contra las notas de la Capa 12 del vault:
   la recaptura final.
 - Pendiente: historia h15 (maestro y pais por pais), biblioteca sin aprobacion del socio y
   recuadro "por que" de cuatro casos de uso.
+
+## (21) 2026-12-22 - Bloque del informe maestro, el pais por pais y la biblioteca
+
+- Motivo: el usuario eligio "Maestro y pais por pais" (hallazgos S6-19 y S6-18 de
+  `AUDITORIA-CABO-A-RABO.md`).
+- Historia h15: de 16 a 30 pasos, sobre INDUSTRIAS MUESTRA. Lo que dejo de ser cierto y se
+  quito: redactar el IM-1 con el F6 del cliente sin enviar; la notificacion de una
+  sustituta que presenta, llenada con el nombre de su matriz; la tabla con un solo pais; el
+  requerimiento de traduccion con fecha de octubre cuando la maqueta esta en julio; los
+  pasos que hacian tres cosas a la vez.
+- Historias h2 y h12: la version de la biblioteca queda en aprobacion y la publica la
+  socia. 248 pasos en las 16 historias (antes 230).
+- Temporada: 166 pasos, sin cambios. Corregido el guion del F6 (conserva la entidad que el
+  cliente escribio).
+- Casos: 11 ajustados y 8 nuevos (BB01, BB02, IM06, MC01 a MC05). Total 218.
+- Resultado: 218 de 218 cumplen; auditor de pasos y roles, 0 fallas (a 1440x900).
+- Recaptura completa: temporada 166, historias 248, casos 3.380 pasos; 2.376 capturas.
+  Se retiraron 3 capturas que ya no se usan.
+- "Por que": 235 entradas; h15 completa, h2 y h12 reubicadas, 8 entradas nuevas y las de
+  A08, G10, IM01, IM03, IM04, CB02, CB04 y CB05 corregidas.
+- Cruce leyendas contra marcas: 0 desajustes en los 72 casos de uso.
+- Revision visual: 2.376 capturas recorridas, 0 iconos fuera de tamano.
+- Pendiente: recuadro "por que" de cuatro casos de uso, severidad D y etapas posteriores a
+  Presentado; tema 3.11.

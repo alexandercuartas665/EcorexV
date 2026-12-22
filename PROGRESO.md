@@ -2,6 +2,36 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-22 (39) - Precios de Transferencia: informe maestro, pais por pais y biblioteca; manual regenerado
+
+- **Pedido:** el usuario eligio "Maestro y pais por pais": la historia 15 redactaba el informe maestro sin el
+  formulario del grupo aceptado, llenaba la notificacion con otra entidad y aceptaba la tabla sin el pais de la
+  matriz; y la biblioteca se publicaba sin el socio (hallazgos S6-19 y S6-18 de la auditoria).
+- **Agentes:** Claude Fable 5.2 (sesion precios-transferencias-docs), sin subagentes.
+- **Hecho (commit 28887f71 maqueta + el de manual y docs, solo `docs/precios-transferencias/`):**
+  - El informe maestro no se redacta sin el arranque aprobado (C-ARR, RN-PT-85) ni sin la C-AM de la socia; el
+    organigrama del IM-1 solo cuenta con el F6 aceptado.
+  - La notificacion del pais por pais lleva a la entidad que de verdad presenta: la propia si presenta, la del
+    F6 aceptado si no. Si el rol cambia y deja de coincidir, queda marcada y cuenta como pendiente.
+  - La tabla por jurisdiccion exige el pais de la matriz y mas de un pais antes del XML.
+  - El requerimiento de traduccion no admite fecha futura.
+  - La biblioteca en dos manos (RF-MET-08): Metodologia prepara, un socio aprueba o devuelve con motivo; el
+    historial guarda a los dos.
+  - Tres semillas incoherentes corregidas (pais de la matriz en un F6, fecha futura de una aprobacion, razon
+    social de una notificacion).
+  - Historia 15 reescrita sobre INDUSTRIAS MUESTRA (30 pasos, una accion por paso); historias 2 y 12 con la
+    aprobacion de la socia; 11 casos ajustados y 8 nuevos (BB01, BB02, IM06, MC01 a MC05).
+  - Manual regenerado: recaptura completa, **218 de 218 casos cumplen**, 2.376 capturas, 235 simulaciones.
+- **Comprobado:** auditor de pasos y roles en 0; las 17 simulaciones largas corren completas; 0 desajustes entre
+  leyendas y marcas; 0 iconos fuera de tamano en las capturas; archivos en ASCII y sin datos sensibles.
+- **No hecho:** recuadro "por que" de CU-10, 11, 23 y 62, severidad D y etapas posteriores a Presentado. Sigue
+  abierto el tema 3.11 (calidad, estados y roles). PROYECTOS sigue en v5 (no se subio nada). El vault no se toco.
+- **Decisiones propias (revisables):** la tabla exige el pais de la matriz y mas de un pais; quien presenta se
+  notifica a si misma; el requerimiento de traduccion no admite fecha futura; cualquier socio aprueba la version
+  de la biblioteca.
+- **Siguiente:** calidad, estados y roles (3.11), los restos del manual, o subir la v6 a PROYECTOS solo con OK
+  expreso.
+
 ## 2026-12-22 (38) - Precios de Transferencia: temporada con el calendario de un ano normal y manual regenerado
 
 - **Pedido:** el usuario eligio "Temporada" (paso 7 de la auditoria, tema 3.14) y respondio dos decisiones: el

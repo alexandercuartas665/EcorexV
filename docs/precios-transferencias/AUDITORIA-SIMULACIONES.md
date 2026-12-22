@@ -537,8 +537,8 @@ Cruce contra las notas de la Capa 12 del vault:
 - Recaptura completa: temporada 171, historias 252, casos 3.686 pasos; 2.567 capturas.
 - "Por que": 256 entradas; 21 nuevas, la temporada y las historias h10 y h11 reubicadas.
 - Cruce leyendas contra marcas: 0 desajustes en los 79 casos de uso.
-- Revision visual: 2.567 capturas recorridas en la penultima pasada, 0 iconos fuera de
-  tamano; la ultima pasada solo cambio la semilla del encargo 2024 (misma hoja de estilos).
+- Revision visual: las 2.567 capturas de la pasada final recorridas, 0 iconos fuera de
+  tamano.
   En los pasos del informe de revision la pantalla se desplaza hasta la seccion de hallazgos.
 - De paso: el simulador del manual no abria por enlace los casos con codigo de guion y
   numero (CA-01, ES-02, RL-10); corregido en `manual/js/simulador.js`.

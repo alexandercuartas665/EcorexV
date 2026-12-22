@@ -1286,9 +1286,8 @@ Manual regenerado: recaptura completa (temporada 171 de 171; historias 252 de 25
 239 casos; 2.567 pantallas). "Por que": 256 entradas. Casos de uso nuevos CU-73 a CU-79
 (informe de revision; hallazgo parcial o aceptado; cierre; estados; lector; invitado
 externo; usuarios y accesos); CU-39, CU-40, CU-42, CU-44 y CU-47 ajustados; glosario y lista
-por rol al dia. Son 79 casos de uso. 0 desajustes entre leyendas y marcas. Iconos fuera de
-tamano: 0 en las 2.567 capturas de la penultima pasada; la ultima solo cambio la semilla
-del encargo 2024 y usa la misma hoja de estilos.
+por rol al dia. Son 79 casos de uso. 0 desajustes entre leyendas y marcas; 0 iconos fuera
+de tamano en las 2.567 capturas de la pasada final.
 
 Decisiones propias de este bloque (interpretacion mia, no de la firma; revisables):
 

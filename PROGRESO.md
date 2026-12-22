@@ -2,7 +2,7 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
-## 2026-12-22 - ECOREX.desarrollo: actividad por linea como formulario hijo (ADR-0258, rama feat/actividades-form-hijo)
+## 2026-12-22 - ECOREX.desarrollo: actividad por linea como formulario hijo, v0.16.520 (ADR-0258, rama feat/actividades-form-hijo)
 
 - La columna `activities` acepta `"def":"<CODIGO>"`: cada actividad se llena con ese formulario publicado, como registro
   hijo de la fila (reglas, calculos y adjuntos). La celda guarda el id (`reg`) y una foto de objetivo, fecha y asignacion.
@@ -10,7 +10,14 @@
   (decision del usuario). Cancelar una actividad nueva no deja registro; quitarla retira el suyo (soft-delete).
 - Sin migracion. Las actividades ya registradas se convierten al abrirlas y guardarlas.
 - **Limite conocido**: el campo Archivo guarda uno de hasta 1 MB; varios o pesados seria otro incremento.
-- **Siguiente**: OK del usuario para integrar y desplegar; la clave `def` en prod la pone ECOREX.formularios_sol despues.
+- **Siguiente**: desplegar (OK del usuario al pasar el CI); la clave `def` en prod la pone ECOREX.formularios_sol despues.
+
+## 2026-12-22 - ECOREX.desarrollo: v0.16.519, filtro de fechas del Buzon de facturas (rama fix/buzon-filtro-fecha)
+
+- Integra 05a268e8 (sesion ECOREX.soldarco): el rango de fechas compara por dia calendario. Antes "desde el 15" dejaba fuera
+  las facturas del 15 y "hasta el 15" metia las del 16. Aplica tambien a las listas del conciliador. Sin migracion.
+- v0.16.518 (ADR-0257) desplegada a produccion a las 10:22 con respaldo previo, 0 reinicios.
+- **Siguiente**: OK del usuario para desplegar la 0.16.519.
 
 ## 2026-12-22 - ECOREX.desarrollo: v0.16.518, actividades por linea configurables (ADR-0257, rama feat/actividades-campos-config)
 

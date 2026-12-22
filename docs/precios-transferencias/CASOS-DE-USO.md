@@ -143,7 +143,7 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | Id | Tipo | Titulo | Perfil | Pasos |
 |---|---|---|---|---|
 | T1 | temporada | Temporada completa: un encargo nuevo de punta a punta | Configuracion, Firma, Cliente | 175 |
-| H1 | historia | Nueva temporada: parametros del ano gravable | Configuracion | 9 |
+| H1 | historia | Nueva temporada: parametros del ano gravable | Configuracion | 10 |
 | H2 | historia | Encargo nuevo: de la biblioteca a la activacion por la socia | Firma | 22 |
 | H3 | historia | Primer dia del cliente en el portal | Cliente | 6 |
 | H4 | historia | Primer ingreso seguro, equipo del cliente y permisos | Cliente | 15 |

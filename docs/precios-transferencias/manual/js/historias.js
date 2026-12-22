@@ -3385,6 +3385,23 @@ window.HISTORIAS = [
     "cu": "cu-01"
    },
    {
+    "cap": "h1-01d",
+    "actor": "Metodolog\xeda",
+    "titulo": "La fuente de la tarifa nueva",
+    "texto": "Como cambi\xf3 una tarifa, el sistema pide la norma que la respalda: la fuente anterior (la ley) ya no vale para una cifra distinta. Laura la escribe (simulada). Sin esa fuente los par\xe1metros no se pueden aprobar.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ],
+    "cu": "cu-01"
+   },
+   {
     "cap": "h1-02",
     "actor": "Metodolog\xeda",
     "titulo": "Intenta aprobar",
@@ -4253,7 +4270,7 @@ window.HISTORIAS = [
     "cap": "h4-08",
     "actor": "Sistema",
     "titulo": "Equipo con su secci\xf3n",
-    "texto": "Tom\xe1s queda invitado con la secci\xf3n F2 de ese encargo y acceso hasta el 30/09/2026. La firma recibe el aviso de la invitaci\xf3n.",
+    "texto": "Elena, la asesora externa, queda invitada con la secci\xf3n F2 de ese encargo y acceso hasta el 30/09/2026. La firma recibe el aviso de la invitaci\xf3n.",
     "a": [
      [
       "look",
@@ -16127,7 +16144,7 @@ window.HISTORIAS = [
   "esperado": "Festivo de otro a\xf1o, festivo en fin de semana y JNC repetida se rechazan; metodolog\xeda no aprueba; la socia aprueba y el AG 2026 usa el festivo (el vencimiento se corre un d\xeda h\xe1bil), la JNC nueva y la tarifa nueva; el AG 2025 aprobado no cambia.",
   "verif": {
    "ok": true,
-   "txt": "AG 2026 Aprobado por Sof\xeda Socia \xb7 3 cambios \xb7 vencimiento d\xedgito 1: 09/09/2027 -> 10/09/2027 \xb7 JNC nueva solo en 2026: true \xb7 tarifa B1/mes 0,12 %",
+   "txt": "AG 2026 Aprobado por Sof\xeda Socia \xb7 4 cambios \xb7 vencimiento d\xedgito 1: 09/09/2027 -> 10/09/2027 \xb7 JNC nueva solo en 2026: true \xb7 tarifa B1/mes 0,12 %",
    "errs": []
   },
   "pasos": [
@@ -16333,8 +16350,8 @@ window.HISTORIAS = [
    {
     "cap": "cA09-07",
     "actor": "Laura (T-MET)",
-    "titulo": "Intentar aprobar como metodolog\xeda: bloqueado (segregaci\xf3n)",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Intentar aprobar como metodolog\xeda: bloqueado (segregaci\xf3n).",
+    "titulo": "Escribir la fuente de la tarifa nueva (simulada)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir la fuente de la tarifa nueva (simulada).",
     "a": [
      [
       "click",
@@ -16344,6 +16361,30 @@ window.HISTORIAS = [
    },
    {
     "cap": "cA09-08",
+    "actor": "Laura (T-MET)",
+    "titulo": "Resultado de: escribir la fuente de la tarifa nueva (simulada)",
+    "texto": "Despu\xe9s de escribir la fuente de la tarifa nueva (simulada): la pantalla queda como se ve. El sistema responde: \xabFuente de las tarifas: Norma de ejemplo que trae la tarifa nueva (simulada) (queda en borrador hasta que la socia apruebe)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cA09-08",
+    "actor": "Laura (T-MET)",
+    "titulo": "Intentar aprobar como metodolog\xeda: bloqueado (segregaci\xf3n)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Intentar aprobar como metodolog\xeda: bloqueado (segregaci\xf3n).",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cA09-09",
     "actor": "Laura (T-MET)",
     "titulo": "Resultado: bloqueado (segregaci\xf3n)",
     "texto": "Despu\xe9s de intentar aprobar como metodolog\xeda: bloqueado (segregaci\xf3n). El sistema responde: \xabSolo el socio (T-SOC) aprueba los par\xe1metros. Usuario actual: Responsable de metodolog\xeda\xbb.",
@@ -16359,7 +16400,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cA09-08",
+    "cap": "cA09-09",
     "actor": "Laura (T-MET)",
     "titulo": "Ahora entra Sof\xeda (socia): ve los cambios del borrador",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia): ve los cambios del borrador.",
@@ -16371,7 +16412,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cA09-09",
+    "cap": "cA09-10",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Resultado: ve los cambios del borrador",
     "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): ve los cambios del borrador. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
@@ -16387,7 +16428,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cA09-09",
+    "cap": "cA09-10",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Aprobar los par\xe1metros del AG 2026",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Aprobar los par\xe1metros del AG 2026.",
@@ -16399,10 +16440,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cA09-10",
+    "cap": "cA09-11",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Resultado de: aprobar los par\xe1metros del AG 2026",
-    "texto": "Despu\xe9s de aprobar los par\xe1metros del AG 2026: la pantalla queda como se ve. El sistema responde: \xabPar\xe1metros AG 2026 aprobados con 3 cambio(s) de festivos, JNC o tarifas: ya se pueden calcular obligaciones\xbb.",
+    "texto": "Despu\xe9s de aprobar los par\xe1metros del AG 2026: la pantalla queda como se ve. El sistema responde: \xabPar\xe1metros AG 2026 aprobados con 4 cambio(s) de festivos, JNC o tarifas: ya se pueden calcular obligaciones\xbb.",
     "a": [
      [
       "look",
@@ -16411,10 +16452,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cA09-11",
+    "cap": "cA09-12",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Festivo de otro a\xf1o, festivo en fin de semana y JNC repetida se rechazan; metodolog\xeda no aprueba; la socia aprueba y el AG 2026 usa el festivo (el vencimiento se corre un d\xeda h\xe1bil), la JNC nueva y la tarifa nueva; el AG 2025 aprobado no cambia. Resultado obtenido: AG 2026 Aprobado por Sof\xeda Socia \xb7 3 cambios \xb7 vencimiento d\xedgito 1: 09/09/2027 -> 10/09/2027 \xb7 JNC nueva solo en 2026: true \xb7 tarifa B1/mes 0,12 %.",
+    "texto": "Resultado esperado: Festivo de otro a\xf1o, festivo en fin de semana y JNC repetida se rechazan; metodolog\xeda no aprueba; la socia aprueba y el AG 2026 usa el festivo (el vencimiento se corre un d\xeda h\xe1bil), la JNC nueva y la tarifa nueva; el AG 2025 aprobado no cambia. Resultado obtenido: AG 2026 Aprobado por Sof\xeda Socia \xb7 4 cambios \xb7 vencimiento d\xedgito 1: 09/09/2027 -> 10/09/2027 \xb7 JNC nueva solo en 2026: true \xb7 tarifa B1/mes 0,12 %.",
     "a": [
      [
       "look",
@@ -25054,7 +25095,7 @@ window.HISTORIAS = [
   "esperado": "Sin fecha de vencimiento se rechaza (RN-PT-98); con fecha queda invitado a ese encargo, con la secci\xf3n F2.",
   "verif": {
    "ok": true,
-   "txt": "Tom\xe1s Tesorer\xeda \xb7 Invitado externo \xb7 F2 \xb7 encargo enc-1 \xb7 hasta 2026-09-30",
+   "txt": "Elena Externa \xb7 Invitado externo \xb7 F2 \xb7 encargo enc-1 \xb7 hasta 2026-09-30",
    "errs": []
   },
   "pasos": [
@@ -25197,7 +25238,7 @@ window.HISTORIAS = [
     "cap": "cH05-06",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Sin fecha de vencimiento se rechaza (RN-PT-98); con fecha queda invitado a ese encargo, con la secci\xf3n F2. Resultado obtenido: Tom\xe1s Tesorer\xeda \xb7 Invitado externo \xb7 F2 \xb7 encargo enc-1 \xb7 hasta 2026-09-30.",
+    "texto": "Resultado esperado: Sin fecha de vencimiento se rechaza (RN-PT-98); con fecha queda invitado a ese encargo, con la secci\xf3n F2. Resultado obtenido: Elena Externa \xb7 Invitado externo \xb7 F2 \xb7 encargo enc-1 \xb7 hasta 2026-09-30.",
     "a": [
      [
       "look",
@@ -29530,7 +29571,7 @@ window.HISTORIAS = [
   "perfil": "firma",
   "resumen": "En INDUSTRIAS MUESTRA el contrato del pr\xe9stamo cambi\xf3 despu\xe9s de aceptado el F2. El gerente lo reabre a pedido del cliente.",
   "ficha": "Caso automatizado NV-B01 \xb7 Novedades \xb7 empieza Andr\xe9s (T-GER)",
-  "esperado": "Sin motivo no se reabre; con motivo el F2 vuelve a Devuelto, la versi\xf3n aceptada queda en el historial, lo que depende de \xe9l queda Desactualizado y C-ARR requiere re-aprobaci\xf3n.",
+  "esperado": "Sin motivo no se reabre; con motivo el F2 vuelve a Devuelto, la versi\xf3n aceptada queda en el historial, lo que depende de \xe9l queda Desactualizado y C-ARR requiere re-aprobaci\xf3n. El resto de la novedad (el cliente corrige y reenv\xeda, la firma acepta) sigue el camino de los casos C07 y PC05.",
   "verif": {
    "ok": true,
    "txt": "Sin motivo bloqueado: 1 \xb7 F2: Devuelto \xb7 versiones guardadas: 1 \xb7 C-ARR: requiere re-aprobaci\xf3n",
@@ -29648,7 +29689,7 @@ window.HISTORIAS = [
     "cap": "cNV-B01-05",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Sin motivo no se reabre; con motivo el F2 vuelve a Devuelto, la versi\xf3n aceptada queda en el historial, lo que depende de \xe9l queda Desactualizado y C-ARR requiere re-aprobaci\xf3n. Resultado obtenido: Sin motivo bloqueado: 1 \xb7 F2: Devuelto \xb7 versiones guardadas: 1 \xb7 C-ARR: requiere re-aprobaci\xf3n.",
+    "texto": "Resultado esperado: Sin motivo no se reabre; con motivo el F2 vuelve a Devuelto, la versi\xf3n aceptada queda en el historial, lo que depende de \xe9l queda Desactualizado y C-ARR requiere re-aprobaci\xf3n. El resto de la novedad (el cliente corrige y reenv\xeda, la firma acepta) sigue el camino de los casos C07 y PC05. Resultado obtenido: Sin motivo bloqueado: 1 \xb7 F2: Devuelto \xb7 versiones guardadas: 1 \xb7 C-ARR: requiere re-aprobaci\xf3n.",
     "a": [
      [
       "look",
@@ -33914,7 +33955,7 @@ window.HISTORIAS = [
   ],
   "titulo": "NV-D06 \xb7 Aprobar el propio trabajo",
   "perfil": "firma",
-  "resumen": "Diego tambi\xe9n tiene rol de Calidad e intenta cerrar un hallazgo sobre su propio encargo.",
+  "resumen": "Diego pas\xf3 de documentador a Calidad e intenta cerrar un hallazgo de un encargo que \xe9l mismo document\xf3.",
   "ficha": "Caso automatizado NV-D06 \xb7 Novedades \xb7 empieza Diego (T-QA)",
   "esperado": "Se bloquea por segregaci\xf3n; el hallazgo sigue Abierto y el intento queda registrado.",
   "verif": {
@@ -33927,7 +33968,7 @@ window.HISTORIAS = [
     "cap": "cNV-D06-00",
     "actor": "Diego (T-QA)",
     "titulo": "As\xed arranca",
-    "texto": "Diego (documentador) tiene adem\xe1s el rol de Calidad (T-QA). SERVICIOS PRUEBA, encargo suyo, tiene un hallazgo abierto. El caso no hace nada antes de este punto.",
+    "texto": "Diego dej\xf3 de ser documentador y ahora es de Calidad (T-QA). SERVICIOS PRUEBA, que \xe9l document\xf3, tiene un hallazgo abierto. El caso no hace nada antes de este punto.",
     "a": []
    },
    {
@@ -45792,7 +45833,7 @@ window.HISTORIAS = [
   "esperado": "IM Aprobado; CbC Presenta por el num. 1 con tabla sin errores.",
   "verif": {
    "ok": true,
-   "txt": "IM Aprobado \xb7 CbC Presenta \xb7 3 jurisdicciones",
+   "txt": "IM Aprobado \xb7 CbC Presenta \xb7 4 jurisdicciones",
    "errs": []
   },
   "pasos": [
@@ -45867,7 +45908,7 @@ window.HISTORIAS = [
     "cap": "cCB03-05",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: IM Aprobado; CbC Presenta por el num. 1 con tabla sin errores. Resultado obtenido: IM Aprobado \xb7 CbC Presenta \xb7 3 jurisdicciones.",
+    "texto": "Resultado esperado: IM Aprobado; CbC Presenta por el num. 1 con tabla sin errores. Resultado obtenido: IM Aprobado \xb7 CbC Presenta \xb7 4 jurisdicciones.",
     "a": [
      [
       "look",

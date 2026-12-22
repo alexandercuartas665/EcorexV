@@ -136,19 +136,20 @@ window.PORQUE = {
  "A09": {
   "p": {
    "1": "El AG 2026 figura en Borrador porque sus parametros aun no tienen aprobacion del socio; los encargos de ese a\u00f1o estan bloqueados (RN-PT-01).",
-   "10": "La aprobacion aplica los 3 cambios y corre el vencimiento del digito 1 al 10/09/2027 porque el 01/09 dejo de contar como dia habil (RN-PT-20, RN-PT-22).",
+   "10": "La socia ve los cambios del borrador porque debe aprobar con conocimiento de causa; cada cambio lleva su fuente y fecha de consulta (RN-PT-02).",
+   "11": "La aprobacion aplica los 3 cambios y corre el vencimiento del digito 1 al 10/09/2027 porque el 01/09 dejo de contar como dia habil (RN-PT-20, RN-PT-22).",
    "2": "Se rechaza porque las obligaciones del AG 2026 vencen en septiembre y diciembre de 2027 (RN-PT-20, RN-PT-21); un festivo de 2026 no afecta esos dias habiles.",
    "3": "Se rechaza porque un sabado ya no es dia habil (RN-PT-22); agregarlo como festivo no cambiaria ningun vencimiento y solo ensuciaria el catalogo.",
    "4": "El miercoles se acepta en borrador porque si altera el conteo de dias habiles de septiembre de 2027; el efecto se aplica solo cuando la socia apruebe (RN-PT-01).",
    "5": "La jurisdiccion entra a la lista del AG 2026 porque la lista JNC es un parametro por a\u00f1o gravable (RN-PT-18); el AG 2025 ya aprobado no cambia.",
    "6": "Se rechaza la repeticion porque una lista con duplicados daria marcas JNC inconsistentes en los vinculados; el sistema compara por nombre normalizado.",
    "7": "La tarifa B1 por mes se guarda en borrador porque es la sancion por extemporaneidad de la DI del art. 260-11; cambiarla sin aprobacion alteraria la exposicion calculada.",
-   "8": "Se bloquea porque la aprobacion de parametros es exclusiva del socio: quien prepara no aprueba (segregacion de la firma detras de RN-PT-01).",
-   "9": "La socia ve los cambios del borrador porque debe aprobar con conocimiento de causa; cada cambio lleva su fuente y fecha de consulta (RN-PT-02)."
+   "8": "El sistema pide la fuente porque la tarifa nueva ya no es la del art. 260-11: sin la norma que la respalda, la socia aprobar\u00eda una cifra sin origen.",
+   "9": "Se bloquea porque la aprobacion de parametros es exclusiva del socio: quien prepara no aprueba (segregacion de la firma detras de RN-PT-01)."
   },
   "q": "Dejar listos los parametros del AG 2026 (festivos, lista JNC y tarifas de sancion) con validaciones que impidan errores y aprobacion solo del socio.",
   "r": "RN-PT-01 y RN-PT-02 (parametros aprobados con fuente), RN-PT-22 (dia habil sin festivos), RN-PT-18 (lista JNC por a\u00f1o gravable) y la tarifa B1 del art. 260-11 por mes de retardo.",
-  "s": "Valida cada cambio: festivo del a\u00f1o en que vencen las obligaciones y en dia habil, JNC sin repetir, tarifa en borrador; solo la socia aprueba y con ello se recalculan los vencimientos del AG 2026 sin tocar el AG 2025."
+  "s": "Valida cada cambio: festivo del a\u00f1o en que vencen las obligaciones y en dia habil, JNC sin repetir, tarifa en borrador y con la fuente del cambio; solo la socia aprueba y con ello se recalculan los vencimientos del AG 2026 sin tocar el AG 2025."
  },
  "B01": {
   "p": {
@@ -1513,7 +1514,7 @@ window.PORQUE = {
    "3": "El importador propone el mapeo por encabezado y luego rechaza el archivo porque falta Tax ID, columna obligatoria por RN-PT-31; nada queda cargado a medias por la transacci\u00f3n \u00fanica."
   },
   "q": "El documentador quiere importar la matriz aunque el cliente cambi\u00f3 el orden de las columnas, y enterarse de inmediato si falta una columna obligatoria.",
-  "r": "RN-PT-31: todo vinculado del exterior necesita Tax ID, pa\u00eds y ciudad, as\u00ed que la columna es obligatoria; principio P6 y regla inviolable 4: la carga es una transacci\u00f3n completa o ninguna.",
+  "r": "RN-PT-31: todo vinculado del exterior necesita Tax ID, pa\u00eds y ciudad. La maqueta comprueba el Tax ID, por eso esa columna es obligatoria; principio P6 y regla inviolable 4: la carga es una transacci\u00f3n completa o ninguna.",
   "s": "El sistema reconoce las columnas por su encabezado y propone un mapeo en vez de cargar por posici\u00f3n; al faltar Tax ID rechaza el archivo completo con la lista de lo que falta, sin dejar filas a medio cargar."
  },
  "NV-C02": {
@@ -1717,12 +1718,12 @@ window.PORQUE = {
  },
  "NV-D06": {
   "p": {
-   "1": "El encargo abre con el hallazgo Abierto porque la prueba necesita un hallazgo sobre un nodo redactado por la misma persona que ahora act\u00faa como calidad.",
-   "2": "Se bloquea el cierre porque RN-PT-93 proh\u00edbe que el documentador sea calidad del mismo encargo: el sistema mira la autor\u00eda del nodo, no s\u00f3lo el rol activo, y registra el intento."
+   "1": "El encargo abre con el hallazgo Abierto porque la prueba necesita un hallazgo en un encargo que document\u00f3 la misma persona que ahora es de Calidad.",
+   "2": "Se bloquea el cierre porque RN-PT-93 proh\u00edbe que quien document\u00f3 el encargo sea su revisor de calidad: el sistema compara a quien intenta cerrar con el documentador del encargo y registra el intento."
   },
-  "q": "La firma quiere que nadie revise ni apruebe lo que hizo \u00e9l mismo, aunque la misma persona tenga a la vez los roles de documentador y de calidad.",
+  "q": "La firma quiere que nadie revise ni apruebe lo que hizo \u00e9l mismo, aunque esa persona haya cambiado de rol y ahora sea de Calidad.",
   "r": "RN-PT-93: el documentador no puede ser calidad del mismo encargo y el socio que aprueba C-EMI es distinto del documentador; principio P9 segregaci\u00f3n de funciones.",
-  "s": "El sistema compara qui\u00e9n registr\u00f3 el trabajo del nodo con quien intenta cerrar el hallazgo, bloquea el cierre por segregaci\u00f3n, deja el hallazgo Abierto y registra el intento en la bit\u00e1cora."
+  "s": "El sistema compara a quien intenta cerrar el hallazgo con el documentador del encargo, bloquea el cierre por segregaci\u00f3n, deja el hallazgo Abierto y registra el intento en la bit\u00e1cora."
  },
  "NV-D07": {
   "q": "Mario deja el formulario a medio llenar y se va. No quiere perder lo que escribi\u00f3 ni que el formulario se env\u00ede incompleto.",
@@ -2677,12 +2678,13 @@ window.PORQUE = {
  "h1": {
   "p": {
    "1": "Cada cifra muestra su fuente legal porque RN-PT-02 exige fuente normativa y fecha de consulta; la UVT la fija la DIAN por resoluci\u00f3n cada a\u00f1o.",
+   "10": "El calendario calcula porque RN-PT-20 fija el vencimiento en el n-\u00e9simo d\u00eda h\u00e1bil de septiembre seg\u00fan el \u00faltimo d\u00edgito del NIT, y RN-PT-21 el pa\u00eds por pa\u00eds de quien lo presenta al d\u00e9cimo d\u00eda h\u00e1bil de diciembre.",
    "2": "Los festivos del AG 2026 son los de 2027 porque las obligaciones vencen el a\u00f1o siguiente al gravable (RN-PT-20) y el d\u00eda h\u00e1bil se cuenta sin festivos (RN-PT-22).",
-   "3": "Las tarifas de sanci\u00f3n son par\u00e1metros porque el art. 260-11 fija porcentajes y topes en UVT que cambian; la calculadora usa las del a\u00f1o gravable del encargo.",
-   "4": "Se bloquea porque la segregaci\u00f3n de funciones (pr\u00e1ctica de la firma) separa a quien prepara las cifras de quien las aprueba; as\u00ed un error no pasa sin una segunda mirada.",
-   "6": "El asistente se detiene porque RN-PT-01 proh\u00edbe activar encargos de un a\u00f1o sin par\u00e1metros aprobados: sin UVT aprobada la sujeci\u00f3n no es confiable.",
-   "8": "Queda Aprobado con qui\u00e9n y cu\u00e1ndo porque la aprobaci\u00f3n del socio es un acto auditable; desde ah\u00ed los encargos del a\u00f1o pueden crearse.",
-   "9": "El calendario calcula porque RN-PT-20 fija el vencimiento en el n-\u00e9simo d\u00eda h\u00e1bil de septiembre seg\u00fan el \u00faltimo d\u00edgito del NIT, y RN-PT-21 el pa\u00eds por pa\u00eds de quien lo presenta al d\u00e9cimo d\u00eda h\u00e1bil de diciembre."
+   "3": "Las tarifas de sanci\u00f3n son par\u00e1metros porque la ley que las fija (art. 260-11) puede cambiar de un a\u00f1o a otro; lo que cambia cada a\u00f1o sin reforma es el valor de la UVT; la calculadora usa las del a\u00f1o gravable del encargo.",
+   "4": "La fuente se pide en ese momento porque una tarifa distinta de la que trae la ley no puede seguir citando la ley: quien apruebe debe ver de d\u00f3nde sale la cifra nueva.",
+   "5": "Se bloquea porque la segregaci\u00f3n de funciones (pr\u00e1ctica de la firma) separa a quien prepara las cifras de quien las aprueba; as\u00ed un error no pasa sin una segunda mirada.",
+   "7": "El asistente se detiene porque RN-PT-01 proh\u00edbe activar encargos de un a\u00f1o sin par\u00e1metros aprobados: sin UVT aprobada la sujeci\u00f3n no es confiable.",
+   "9": "Queda Aprobado con qui\u00e9n y cu\u00e1ndo porque la aprobaci\u00f3n del socio es un acto auditable; desde ah\u00ed los encargos del a\u00f1o pueden crearse."
   },
   "q": "Dejar aprobados los par\u00e1metros del a\u00f1o gravable 2026, con fuente legal en cada cifra, para que la firma pueda crear encargos y calcular vencimientos.",
   "r": "RN-PT-01 (no se activa encargo sin par\u00e1metros aprobados), RN-PT-02 (fuente y fecha por par\u00e1metro) y segregaci\u00f3n de funciones: quien prepara no aprueba; vencimientos seg\u00fan D. 2229/2023 (RN-PT-20 y 21).",
@@ -2721,7 +2723,7 @@ window.PORQUE = {
    "10": "Cada obligaci\u00f3n queda Presentada porque tiene su acuse, y el pa\u00eds por pa\u00eds queda Notificado con el de la declaraci\u00f3n; ECOREX no presenta, registra la prueba de que el cliente present\u00f3. El encargo sigue Entregado: cerrarlo es una decisi\u00f3n de la socia.",
    "12": "El worker dispara solo los flujos con fecha cumplida porque cada uno tiene d\u00edas de anticipaci\u00f3n frente al vencimiento (RN-PT-24); el correo va sin cifras (RN-PT-96).",
    "13": "La calculadora muestra base, tarifa, tope y norma porque el art. 260-11 fija la extemporaneidad por mes con topes en UVT y la reducci\u00f3n no depende de subsanar: en la extemporaneidad solo cabe la del art. 640, seg\u00fan los antecedentes.",
-   "14": "La cartera muestra rojos y amarillos porque el sem\u00e1foro del encargo combina holgura, pendientes vencidos y hallazgos A (nota 13, secci\u00f3n 9).",
+   "14": "La cartera muestra rojos y amarillos porque el sem\u00e1foro del encargo combina la holgura y los hallazgos A o B sin resolver. La nota 13 (secci\u00f3n 9) pide contar adem\u00e1s los pendientes vencidos del cliente: esa parte no est\u00e1 en la maqueta.",
    "15": "Tres encargos pasan a rojo porque la holgura (d\u00edas al vencimiento menos d\u00edas estimados de elaboraci\u00f3n) se volvi\u00f3 negativa al avanzar 40 d\u00edas.",
    "16": "El indicador filtra solo los rojos porque el sem\u00e1foro se calcula por encargo con las mismas reglas; hoy solo el hallazgo A de SERVICIOS PRUEBA lo activa.",
    "18": "El cierre lo firma la socia del encargo (decisi\u00f3n del usuario) y solo cabe con el acuse de todas las obligaciones y sin hallazgos por resolver. La ventana le dice adem\u00e1s cu\u00e1ndo se archiva y hasta cu\u00e1ndo se conserva: 30 d\u00edas y 10 a\u00f1os, que son par\u00e1metros.",
@@ -2879,7 +2881,7 @@ window.PORQUE = {
  "h4": {
   "p": {
    "1": "El portal pide crear la contrase\u00f1a porque la cuenta es del usuario del cliente: la invitaci\u00f3n por correo solo prueba que alguien abri\u00f3 el enlace, y vale 72 horas.",
-   "10": "Tom\u00e1s queda limitado al F2 de ese encargo porque los permisos los decide el administrador del cliente; el acceso vence en la fecha dada (RN-PT-98) y la firma recibe el aviso.",
+   "10": "La asesora externa queda limitada al F2 de ese encargo porque los permisos los decide el administrador del cliente; el acceso vence en la fecha dada (RN-PT-98) y la firma recibe el aviso.",
    "11": "La firma ve los accesos pero no los cambia porque debe saber qui\u00e9n puede ver la informaci\u00f3n del cliente (RN-PT-97); abrir o cerrar esa puerta es decisi\u00f3n del administrador del cliente.",
    "12": "Los dem\u00e1s formularios no se abren porque Paula solo tiene la MAT y el F4 de ese encargo; la asignaci\u00f3n por encargo y secci\u00f3n es la regla del portal del cliente.",
    "14": "El servidor responde 403 y registra usuario, hora e IP porque el filtro por empresa es obligatorio y RN-PT-97 exige auditar todo acceso, incluso el fallido.",

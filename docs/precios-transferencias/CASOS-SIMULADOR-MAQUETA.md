@@ -1026,11 +1026,12 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 5. Agregar "Jurisdiccion Demo" a la lista JNC
 6. Agregarla otra vez: rechazado (ya esta)
 7. Ajustar la tarifa B1 por mes de 0,1 % a 0,12 % (simulado)
-8. Intentar aprobar como metodologia: bloqueado (segregacion)
-9. Ahora entra Sofia (socia): ve los cambios del borrador
-10. Aprobar los parametros del AG 2026
+8. Escribir la fuente de la tarifa nueva (simulada)
+9. Intentar aprobar como metodologia: bloqueado (segregacion)
+10. Ahora entra Sofia (socia): ve los cambios del borrador
+11. Aprobar los parametros del AG 2026
 
-**Resultado obtenido:** CUMPLE - AG 2026 Aprobado por Sofia Socia - 3 cambios - vencimiento digito 1: 09/09/2027 -> 10/09/2027 - JNC nueva solo en 2026: true - tarifa B1/mes 0,12 %
+**Resultado obtenido:** CUMPLE - AG 2026 Aprobado por Sofia Socia - 4 cambios - vencimiento digito 1: 09/09/2027 -> 10/09/2027 - JNC nueva solo en 2026: true - tarifa B1/mes 0,12 %
 
 ## Formularios del cliente
 
@@ -1843,7 +1844,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 4. Guardar sin fecha de vencimiento: rechazado
 5. Poner vencimiento 30/09/2026 y enviar
 
-**Resultado obtenido:** CUMPLE - Tomas Tesoreria - Invitado externo - F2 - encargo enc-1 - hasta 2026-09-30
+**Resultado obtenido:** CUMPLE - Elena Externa - Invitado externo - F2 - encargo enc-1 - hasta 2026-09-30
 
 ### H06 - La colaboradora solo ve sus secciones y no abre archivos de otro cliente
 
@@ -2213,7 +2214,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 - **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** En INDUSTRIAS MUESTRA el contrato del prestamo cambio despues de aceptado el F2. El gerente lo reabre a pedido del cliente.
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** Sin motivo no se reabre; con motivo el F2 vuelve a Devuelto, la version aceptada queda en el historial, lo que depende de el queda Desactualizado y C-ARR requiere re-aprobacion.
+- **Esperado:** Sin motivo no se reabre; con motivo el F2 vuelve a Devuelto, la version aceptada queda en el historial, lo que depende de el queda Desactualizado y C-ARR requiere re-aprobacion. El resto de la novedad (el cliente corrige y reenvia, la firma acepta) sigue el camino de los casos C07 y PC05.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
@@ -2595,8 +2596,8 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 ### NV-D06 - Aprobar el propio trabajo
 
 - **Lo hace:** Diego Documentador (T-DOC)
-- **Contexto:** Diego tambien tiene rol de Calidad e intenta cerrar un hallazgo sobre su propio encargo.
-- **Asi arranca:** Diego (documentador) tiene ademas el rol de Calidad (T-QA). SERVICIOS PRUEBA, encargo suyo, tiene un hallazgo abierto.
+- **Contexto:** Diego paso de documentador a Calidad e intenta cerrar un hallazgo de un encargo que el mismo documento.
+- **Asi arranca:** Diego dejo de ser documentador y ahora es de Calidad (T-QA). SERVICIOS PRUEBA, que el documento, tiene un hallazgo abierto.
 - **Esperado:** Se bloquea por segregacion; el hallazgo sigue Abierto y el intento queda registrado.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
@@ -3609,7 +3610,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 3. Pais por pais: tres jurisdicciones, sin errores y con XML (mirar)
 4. Notificacion en las casillas 37 a 44 completa (mirar)
 
-**Resultado obtenido:** CUMPLE - IM Aprobado - CbC Presenta - 3 jurisdicciones
+**Resultado obtenido:** CUMPLE - IM Aprobado - CbC Presenta - 4 jurisdicciones
 
 ### CB04 - Notificacion en las casillas 37 a 44 del F120 con los datos del F6
 

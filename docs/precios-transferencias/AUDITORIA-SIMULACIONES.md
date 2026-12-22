@@ -516,3 +516,30 @@ Cruce contra las notas de la Capa 12 del vault:
 - Revision visual: 2.376 capturas recorridas, 0 iconos fuera de tamano.
 - Pendiente: recuadro "por que" de cuatro casos de uso, severidad D y etapas posteriores a
   Presentado; tema 3.11.
+
+## (22) 2026-12-22 - Bloque de calidad, estados y roles
+
+- Motivo: el usuario eligio "Calidad, estados y roles" (tema 3.11 de
+  `AUDITORIA-CABO-A-RABO.md`), con tres decisiones: la capa del hallazgo solo como codigo,
+  el cierre lo firma la socia y los cuatro roles que faltaban.
+- Temporada: de 166 a 171 pasos. Pasos nuevos: informe de revision 1 (con el hallazgo
+  abierto), informe de revision 2 (ya cerrado), "Entregado y con todos los acuses", "Cerrar
+  el encargo" y "Encargo cerrado". Lo que dejo de ser cierto y se quito: la temporada
+  terminaba en "Presentado" sin que nadie cerrara el encargo.
+- Historia h10: 17 pasos. Se reordeno porque pasaba el ensayo sin que la emision quedara
+  aprobada: la verificacion se detenia con el paquete de la declaracion desactualizado.
+  Ahora guarda el analisis y regenera el paquete antes de verificar, Calidad emite el
+  informe y la socia aprueba.
+- Historia h11: 19 pasos; la socia cierra el encargo al final. 252 pasos en las 16.
+- Casos: 7 ajustados (G01, G02, G08, G10, H08, NV-B03, NV-B04) y 21 nuevos (CA-01 a CA-05,
+  ES-01 a ES-04, RL-01 a RL-12; tres por cada rol nuevo). Total 239.
+- Resultado: 239 de 239 cumplen; auditor de pasos y roles, 0 fallas (a 1440x900).
+- Recaptura completa: temporada 171, historias 252, casos 3.686 pasos; 2.567 capturas.
+- "Por que": 256 entradas; 21 nuevas, la temporada y las historias h10 y h11 reubicadas.
+- Cruce leyendas contra marcas: 0 desajustes en los 79 casos de uso.
+- Revision visual: 2.567 capturas recorridas en la penultima pasada, 0 iconos fuera de
+  tamano; la ultima pasada solo cambio la semilla del encargo 2024 (misma hoja de estilos).
+  En los pasos del informe de revision la pantalla se desplaza hasta la seccion de hallazgos.
+- De paso: el simulador del manual no abria por enlace los casos con codigo de guion y
+  numero (CA-01, ES-02, RL-10); corregido en `manual/js/simulador.js`.
+- Pendiente: recuadro "por que" de cuatro casos de uso.

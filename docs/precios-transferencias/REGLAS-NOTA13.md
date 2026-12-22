@@ -53,6 +53,8 @@ Convencion: "S" es el grupo nuevo del simulador, **Reglas de la nota 13** (casos
 
 - **Ajuste del 2026-12-22 (RN-PT-85 y RF-MET-08).** RN-PT-85 ("nodo no se redacta si su formulario fuente esta vacio o sin C-ARR") se aplicaba al informe local y no al informe maestro: ahora ningun bloque IM-1 a IM-5 se redacta sin C-ARR aprobada, y el organigrama del IM-1 solo cuenta con el F6 aceptado (caso MC01). RF-MET-08 de la nota 10 ("solo T-MET publica; socio aprueba cambios") no se cumplia: Metodologia publicaba sola. Ahora la version queda en aprobacion hasta que un socio la aprueba o la devuelve con motivo (casos BB01 y BB02; A08 y G10 ajustados).
 
+- **Ajuste del 2026-12-22 (RN-PT-91, 92, 93 y 98).** El hallazgo de calidad se recortaba frente al requerimiento: ahora lleva capa (C1 a C6), severidad de A a D y los estados Abierto, Parcial, Cerrado y Aceptado con motivacion. RN-PT-91 (sin evidencia no se guarda) y RN-PT-93 (quien documento no revisa) se aplican tambien al informe de revision y a la aceptacion motivada; el semaforo de RN-PT-92 cuenta el Parcial como sin resolver. RN-PT-98 (el invitado externo siempre entra con fecha de vencimiento) se cumple al invitar y al renovar el acceso. Casos CA-01 a CA-05 y RL-04 a RL-06.
+
 ## 3. Resultado
 
 Ver `AUDITORIA-SIMULACIONES.md` (actualizacion 11) y `PROGRESO.md` (26): casos nuevos, auditor y manual.

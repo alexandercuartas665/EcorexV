@@ -2,6 +2,38 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-22 (40) - Precios de Transferencia: calidad, estados y roles; manual regenerado
+
+- **Pedido:** el usuario eligio "Calidad, estados y roles", el ultimo tema grande de la auditoria (3.11), y
+  respondio tres decisiones: la capa del hallazgo solo como codigo (C1 a C6), el cierre lo firma la socia del
+  encargo, y los cuatro roles que faltaban con una persona de ejemplo y sus casos.
+- **Agentes:** Claude Fable 5.2 (sesion precios-transferencias-docs), sin subagentes.
+- **Hecho (commit b41eb959 maqueta + el de manual y docs, solo `docs/precios-transferencias/`):**
+  - Hallazgos con codigo de capa, severidad de A a D y cuatro estados (Abierto, Parcial, Cerrado, Aceptado con
+    motivacion). Solo Calidad los registra; la aceptacion motivada es de la socia del encargo.
+  - Informe de revision por ronda, con su matriz de hallazgos y el control de cierre entre rondas. Sin una
+    revision vigente la socia no aprueba la emision.
+  - El encargo recorre los once estados del requerimiento; al publicar pasa a Entregado y la socia lo cierra
+    cuando todas las obligaciones tienen su acuse. Cerrado queda en solo consulta y se archiva solo.
+  - Cuatro roles nuevos: lector del cliente, invitada externa con fecha de vencimiento, administrador de
+    plataforma y soporte. Ninguno de los dos ultimos lee el contenido de un encargo.
+  - De paso: la carga de archivos sueltos no revisaba el rol; la grilla marcaba "vencido" un encargo ya
+    presentado; el encargo de ejemplo del 2024 figuraba entregado con la emision sin aprobar.
+  - Temporada de 166 a 171 pasos (termina en Cerrado); historias h10 y h11 ajustadas (252 pasos en las 16);
+    7 casos ajustados y 21 nuevos (CA-01 a CA-05, ES-01 a ES-04, RL-01 a RL-12).
+  - Manual regenerado: recaptura completa, **239 de 239 casos cumplen**, 2.567 capturas, 256 simulaciones y
+    79 casos de uso (CU-73 a CU-79 nuevos).
+- **Comprobado:** auditor de pasos y roles en 0; las 17 simulaciones largas corren completas y se reviso su
+  estado final; 0 desajustes entre leyendas y marcas; 0 iconos fuera de tamano en las capturas; archivos en
+  ASCII y sin datos sensibles.
+- **No hecho:** recuadro "por que" de CU-10, 11, 23 y 62; analisis propio del prestamo; menores. PROYECTOS
+  sigue en v5 (no se subio nada). El vault no se toco.
+- **Decisiones propias (revisables):** la revision vale mientras no cambie el documento ni un hallazgo; el
+  cierre exige cero hallazgos sin resolver; el archivo llega a los 30 dias del cierre; cerrado solo admite
+  descargas, correccion, requerimiento y traduccion; la capa C6 solo con consulta externa; lo que puede cada
+  rol nuevo. Por validar con la firma: el nombre de las capas C1, C2, C3 y C5.
+- **Siguiente:** los restos del manual o subir la v6 a PROYECTOS, solo con OK expreso.
+
 ## 2026-12-22 (39) - Precios de Transferencia: informe maestro, pais por pais y biblioteca; manual regenerado
 
 - **Pedido:** el usuario eligio "Maestro y pais por pais": la historia 15 redactaba el informe maestro sin el

@@ -22,11 +22,12 @@ incoherencia que confunde; **C** menor.
 arregla. No se modifico la maqueta, el manual ni el vault.
 
 > Actualizacion 2026-12-22: ya se corrigieron en la maqueta los pasos 2 a 7 del orden
-> sugerido (temas 3.1 a 3.10 y 3.12 a 3.14) y, en un bloque aparte, el informe maestro, el
-> pais por pais y la biblioteca (S6-18 y S6-19). El manual se regenero con eso (temporada,
-> historias, casos, capturas y "por que"). El detalle esta en la seccion 10. Siguen
-> abiertos el tema 3.11, el recuadro "por que" de cuatro casos de uso y otros restos del
-> S6-21, varios menores y el vault.
+> sugerido (temas 3.1 a 3.10 y 3.12 a 3.14), el informe maestro, el pais por pais y la
+> biblioteca (S6-18 y S6-19) y, en el ultimo bloque, el tema 3.11 (calidad, estados y
+> roles). El manual se regenero con todo eso (temporada, historias, casos, capturas y
+> "por que"). El detalle esta en la seccion 10. De los 14 temas de la seccion 3 no queda
+> ninguno abierto. Siguen pendientes el recuadro "por que" de cuatro casos de uso, varios
+> menores, lo que hay que validar con la firma y el vault.
 
 ## 1. Veredicto
 
@@ -662,9 +663,9 @@ Lo que se comprobo y esta bien (el detalle, con cifras recalculadas, va en cada 
 
 ## 9. Orden sugerido de correccion
 
-Hecho hasta ahora: los pasos 2, 3, 4, 5, 6 y 7 y, de lo que el 7 dejo pendiente, el
-informe maestro, el pais por pais y la biblioteca (ver seccion 10). Lo demas sigue siendo
-la propuesta.
+Hecho hasta ahora: los pasos 2, 3, 4, 5, 6 y 7; de lo que el 7 dejo pendiente, el
+informe maestro, el pais por pais y la biblioteca; y el tema 3.11 (calidad, estados y
+roles), que no estaba en esta lista (ver seccion 10). Lo demas sigue siendo la propuesta.
 
 1. **Decidir** los 12 puntos de la seccion 7 (una conversacion con la firma).
 2. **Controles que protegen la emision** (temas 3.1 a 3.4 y 3.13): compuertas con su
@@ -1214,4 +1215,102 @@ Queda pendiente:
 - El analisis propio del prestamo y la etapa que se queda en "Aprobacion (C-EMI)" despues
   de publicar.
 - El tema 3.11 (calidad, estados y roles), los menores y el vault.
+- PROYECTOS sigue en la v5: no tiene ninguna de las correcciones de la auditoria.
+
+### 2026-12-22 - Calidad, estados y roles (commit b41eb959) y manual regenerado
+
+A pedido del usuario ("Calidad, estados y roles") se cerro el tema 3.11, el ultimo de los
+grandes: hallazgos M-4, M-5, S4-14 y S4-19 (S4-13, S2-10 y S2-11 ya venian cerrados). El
+usuario decidio tres cosas antes de empezar:
+
+- **Capas del hallazgo: solo el codigo.** El hallazgo lleva C1 a C6. Solo C4 (unidad de
+  entidad) y C6 (consultas externas) muestran nombre; las otras dicen "por definir con la
+  firma". No se invento ningun nombre.
+- **Cierre: lo firma la socia del encargo**, cuando todas las obligaciones tienen su acuse.
+  El archivo llega solo y la retencion de 10 anos es un parametro.
+- **Los cuatro roles que faltaban**, con una persona de ejemplo y tres casos cada uno:
+  C-LEC, C-INV, T-ADM y T-SOP.
+
+Cerrado en la maqueta:
+
+- **Hallazgos (S4-14, M-4)**: cada uno lleva codigo (capa y consecutivo, por ejemplo C2-1),
+  severidad de A a D y uno de cuatro estados: Abierto, Parcial, Cerrado o Aceptado con
+  motivacion. Solo Calidad los registra y les cambia el estado; quien documento el encargo
+  no es su revisor (RN-PT-93) y sin evidencia del expediente no se guarda (RN-PT-91). Un
+  Parcial sigue bloqueando como un Abierto. "Aceptado con motivacion" lo decide solo la
+  socia del encargo, con su motivo escrito, y queda en la bitacora y en el informe. El
+  semaforo (RN-PT-92): rojo con un A sin resolver, amarillo con un B, verde con solo C o D.
+- **Informe de revision por ronda**: Calidad emite un informe numerado con la matriz de
+  hallazgos y el semaforo del momento; queda en el expediente. La ronda siguiente dice que
+  paso con cada hallazgo de la anterior. Sin una revision vigente la socia no puede aprobar
+  la emision.
+- **El hallazgo que abre el sistema** (cotejo entre la declaracion y el informe) nace sin
+  capa: Calidad se la asigna antes de cerrarlo.
+- **Estados del encargo (S4-19, M-5)**: los once del requerimiento (Borrador, Activo, En
+  recoleccion, En validacion, Arranque aprobado, En elaboracion, En revision de calidad,
+  Emision aprobada, Entregado, Cerrado, Archivado) mas Suspendido y Cancelado. La ficha
+  muestra la cadena y la grilla tiene la columna Estado. Al publicar, el encargo pasa a
+  Entregado y cada obligacion a "Entregada al cliente"; con el acuse pasa a Presentada.
+- **Cierre y archivo**: el boton "Cerrar el encargo" solo le sale a la socia del encargo.
+  Exige el acuse de todas las obligaciones y ningun hallazgo sin resolver. Cerrado queda en
+  solo consulta; a los 30 dias pasa solo al archivo, con la fecha hasta la que se conserva.
+- **Roles nuevos**: el lector del cliente (C-LEC) consulta formularios y descarga lo
+  publicado, sin diligenciar ni cargar nada. La invitada externa (C-INV) entra solo al
+  encargo y a la seccion que le asignaron, hasta la fecha de vencimiento (RN-PT-98); el
+  administrador de la empresa se lo renueva con otra fecha. El administrador de plataforma
+  (T-ADM) ve usuarios y accesos, reenvia invitaciones y bloquea o reactiva un acceso con
+  motivo; soporte (T-SOP) solo reenvia invitaciones. Ninguno de los dos lee el contenido de
+  un encargo: un archivo por enlace directo responde 403 y el intento queda en la bitacora.
+- **Encontrado de paso y corregido**: cualquier usuario del cliente podia abrir la carga de
+  "Archivos para la firma" (ahora respeta el rol); la grilla decia "vencido 309 d" en rojo
+  sobre un encargo ya presentado (ahora dice "presentado"); el encargo de ejemplo del ano
+  2024 figuraba entregado y publicado con la emision sin aprobar y un vinculado sin
+  identificacion fiscal (semilla corregida); el enlace del simulador del manual no abria
+  los casos cuyo codigo lleva guion y numero.
+
+Simulaciones:
+
+- **Temporada**: de 166 a 171 pasos. Entran los dos informes de revision (antes y despues
+  de corregir el hallazgo) y el cierre que firma la socia. Ya no termina en "Presentado":
+  termina en Cerrado.
+- **Historia h10** (de la revision de calidad a la emision): reordenada y con el informe de
+  revision (17 pasos). Antes terminaba sin la emision aprobada aunque el guion decia que si.
+- **Historia h11**: tres pasos nuevos, la socia cierra el encargo (19 pasos). 252 pasos en
+  las 16 historias (antes 248).
+- **Casos ajustados (7)**: G01, G02, G08, G10, H08, NV-B03 y NV-B04 (capa del hallazgo e
+  informe de revision antes de aprobar).
+- **Casos nuevos (21)**: CA-01 a CA-05 (calidad), ES-01 a ES-04 (estados y cierre) y RL-01
+  a RL-12 (tres por cada rol nuevo). Total 239.
+
+Manual regenerado: recaptura completa (temporada 171 de 171; historias 252 de 252; 239 de
+239 casos; 2.567 pantallas). "Por que": 256 entradas. Casos de uso nuevos CU-73 a CU-79
+(informe de revision; hallazgo parcial o aceptado; cierre; estados; lector; invitado
+externo; usuarios y accesos); CU-39, CU-40, CU-42, CU-44 y CU-47 ajustados; glosario y lista
+por rol al dia. Son 79 casos de uso. 0 desajustes entre leyendas y marcas. Iconos fuera de
+tamano: 0 en las 2.567 capturas de la penultima pasada; la ultima solo cambio la semilla
+del encargo 2024 y usa la misma hoja de estilos.
+
+Decisiones propias de este bloque (interpretacion mia, no de la firma; revisables):
+
+- Una revision de calidad vale mientras no cambie el documento ni el estado de un hallazgo.
+  La correccion que genera una version 2 tambien pide su ronda.
+- "Aceptado con motivacion" exige un motivo de al menos 20 caracteres.
+- El cierre exige que no quede ningun hallazgo sin resolver, de cualquier severidad, y
+  acuse (o "No aplica" aprobado) en todas las obligaciones.
+- El archivo llega a los 30 dias del cierre; ese plazo y los 10 anos son parametros.
+- Cerrado o archivado solo admite descargas, una correccion, un requerimiento de la DIAN y
+  la traduccion del informe maestro, que se tramitan aparte.
+- La capa C6 solo se puede elegir si el encargo tuvo una consulta externa autorizada.
+- La invitada externa no descarga entregables, no carga acuses ni archivos sueltos.
+- El lector no carga nada: ni acuses ni archivos.
+- T-ADM bloquea y reactiva accesos de clientes con motivo; T-SOP solo reenvia invitaciones.
+- "Notificada" se conserva para el pais por pais que va en el Formulario 120.
+- El tablero de tareas conserva sus columnas; el encargo muestra los once estados.
+
+Queda pendiente:
+
+- **Por validar con la firma**: el nombre de las capas C1, C2, C3 y C5, las reglas del
+  cierre y del archivo, y lo que puede hacer cada rol nuevo.
+- **Manual (S6-21)**: el recuadro "por que" de CU-10, CU-11, CU-23 y CU-62.
+- El analisis propio del prestamo, los menores y el vault.
 - PROYECTOS sigue en la v5: no tiene ninguna de las correcciones de la auditoria.

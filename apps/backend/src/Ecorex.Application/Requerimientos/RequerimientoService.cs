@@ -177,6 +177,29 @@ public sealed class RequerimientoService : IRequerimientoService
         return true;
     }
 
+    public async Task<RequerimientoDto?> ActualizarDatosAsync(Guid id, string? area, string? unidad, DateTimeOffset? fechaNecesidad, CancellationToken ct = default)
+    {
+        var r = await _db.RequerimientosCompra.FirstOrDefaultAsync(x => x.Id == id, ct);
+        if (r is null) { return null; }
+        if (!RequerimientoLista.Pendiente(r.Estado)) { throw new InvalidOperationException("Esta necesidad ya se compro: sus datos no se cambian."); }
+        area = (area ?? "").Trim();
+        unidad = (unidad ?? "").Trim();
+        var seBorra = RequerimientoLista.Faltantes(area, unidad, fechaNecesidad)
+            .Except(RequerimientoLista.Faltantes(r.Area, r.UnidadMedida, r.FechaNecesidad)).ToList();
+        if (seBorra.Count > 0) { throw new InvalidOperationException($"No puede quedar sin: {string.Join(", ", seBorra)}."); }
+        if (RequerimientoUnidades.Clave(unidad) != RequerimientoUnidades.Clave(r.UnidadMedida)
+            && await _db.RequerimientoCompraHijos.AnyAsync(h => h.RequerimientoId == id
+                && (h.TaskItemId != null || h.Estado == RequerimientoEstado.EnOrdenCompra), ct))
+        {
+            throw new InvalidOperationException("Ya va en una orden de compra: la unidad no se puede cambiar.");
+        }
+        r.Area = area;
+        r.UnidadMedida = unidad;
+        r.FechaNecesidad = fechaNecesidad;
+        await _db.SaveChangesAsync(ct);
+        return (await ListAsync(new RequerimientoFiltro(), ct)).FirstOrDefault(x => x.Id == id);
+    }
+
     public async Task<RequerimientoDto?> CerrarAsync(Guid id, CancellationToken ct = default)
     {
         var r = await _db.RequerimientosCompra.FirstOrDefaultAsync(x => x.Id == id, ct);

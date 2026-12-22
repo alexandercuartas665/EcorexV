@@ -2,6 +2,24 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-22 - Compras, ola 5 (Productos): sugerencias al escribir, unidades distintas y completar datos (rama feat/compras-ola5-productos, sale de la ola 4)
+
+- **Hecho**: 1) Al escribir un producto nuevo se sugieren los ya pedidos que se parecen (`ProductoParecidos`): ignora
+  mayusculas, tildes, espacios, plurales y abreviaturas (pulg, cal, mm, kg...). Una medida distinta es otro producto
+  (calibre 16 no sugiere calibre 18). Solo sugiere: lo nuevo se crea igual y no cambia ni une productos existentes
+  (`RequerimientoClave` queda intacta). Si el producto se viene pidiendo en otra unidad, avisa. 2) El mismo producto
+  en unidades distintas sigue agrupado, con aviso y cantidades por separado ("6 Lamina + 8 Und"). Cada linea de
+  planificacion y de orden usa la unidad de su necesidad (antes todas tomaban la primera del grupo). "Und" y "Unidad"
+  son la misma (`RequerimientoUnidades.Clave`). 3) En Detalle se completan o corrigen unidad, fecha y area
+  (`ActualizarDatosAsync`): no deja vacio un dato que ya estaba, no toca lo ya comprado y no cambia la unidad si ya va
+  en una orden. No convierte cantidades ni precios. 4) Al repetir la regla de una requisicion, una necesidad con la
+  unidad corregida no se vuelve a crear (`GenerarRequerimientosDesdeTablaVerb.Repetidas`).
+- **Sin migracion**.
+- **Pruebas**: unitarias (ProductoParecidosTests, Repetidas) e integracion PostgreSQL (RequerimientoDiaADiaTests,
+  aislamiento); SQL Server queda para el CI. Recorrido en localhost.
+- **Limitacion**: las sugerencias salen de las necesidades ya registradas, no del catalogo de inventario.
+- **Siguiente**: revision del usuario en localhost. Es la ultima ola del plan; falta integrar las cinco. Sin desplegar.
+
 ## 2026-12-22 - Compras, ola 4 (Dia a dia): lista por urgencia y borrado recuperable (rama feat/compras-ola4-dia-a-dia, sale de la ola 3)
 
 - **Hecho**: 1) La lista abre por urgencia (`RequerimientoLista`): pendientes por fecha de necesidad, pendientes sin

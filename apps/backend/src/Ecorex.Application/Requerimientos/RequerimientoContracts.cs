@@ -454,6 +454,10 @@ public interface IRequerimientoService
     /// <summary>Reabre una necesidad Cerrada: Cerrado -> Ejecutado.</summary>
     Task<RequerimientoDto?> ReabrirAsync(Guid id, CancellationToken ct = default);
 
+    /// <summary>Completa o corrige area, unidad y fecha de una necesidad que aun no se compra. No borra datos que ya
+    /// tenia, no convierte cantidades ni precios, y no cambia la unidad si ya va en una orden de compra.</summary>
+    Task<RequerimientoDto?> ActualizarDatosAsync(Guid id, string? area, string? unidad, DateTimeOffset? fechaNecesidad, CancellationToken ct = default);
+
     /// <summary>Marca/desmarca una necesidad como "dividir" (override por registro): si es true, no se
     /// consolida con las del mismo producto aunque el modulo este en modo Consolidado.</summary>
     Task<RequerimientoDto?> SetForzarDividirAsync(Guid id, bool dividir, CancellationToken ct = default);

@@ -78,6 +78,36 @@ public abstract class RequerimientoDiaADiaTestsBase
         Assert.Equal("Ingenieria", conOrigen!.Area);
     }
 
+    [Fact]
+    public async Task ActualizarDatos_CompletaLoQueFalta_PeroNoBorraNiTocaLoComprado()
+    {
+        var tenantId = await SembrarTenantAsync();
+        await using var ctx = _fixture.CreateContext(tenantId);
+        var svc = Servicio(ctx, tenantId);
+        var id = (await svc.CrearAsync(Alta("Disco", "", "", null) with { AltaManual = false }))!.Id;
+
+        var parcial = await svc.ActualizarDatosAsync(id, "", "Und", Fecha);
+        Assert.Equal(("Und", Fecha, ""), (parcial!.UnidadMedida, parcial.FechaNecesidad, parcial.Area));
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => svc.ActualizarDatosAsync(id, "Taller", "", Fecha));
+        Assert.Contains("unidad", ex.Message);
+
+        // Con una linea en orden de compra se puede corregir el area, no la unidad.
+        ctx.RequerimientoCompraHijos.Add(new RequerimientoCompraHijo
+        {
+            TenantId = tenantId,
+            RequerimientoId = id,
+            Cantidad = 5,
+            Estado = RequerimientoEstado.EnOrdenCompra,
+        });
+        await ctx.SaveChangesAsync();
+        await Assert.ThrowsAsync<InvalidOperationException>(() => svc.ActualizarDatosAsync(id, "Taller", "Caja", Fecha));
+        Assert.Equal("Taller", (await svc.ActualizarDatosAsync(id, "Taller", "Unidad", Fecha))!.Area);
+
+        (await ctx.RequerimientosCompra.SingleAsync(r => r.Id == id)).Estado = RequerimientoEstado.Ejecutado;
+        await ctx.SaveChangesAsync();
+        await Assert.ThrowsAsync<InvalidOperationException>(() => svc.ActualizarDatosAsync(id, "Oficina", "Unidad", Fecha));
+    }
+
     private static CrearRequerimientoRequest Alta(string producto, string area, string unidad, DateTimeOffset? fecha)
         => new(null, area, null, producto, 10m, unidad, fecha, AltaManual: true);
 

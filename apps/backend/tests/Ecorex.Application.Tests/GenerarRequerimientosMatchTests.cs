@@ -91,4 +91,18 @@ public class GenerarRequerimientosMatchTests
         Assert.Contains(mapeo.Options!, o => o.Value == "solicitante");
         Assert.Contains(mapeo.Options!, o => o.Value == "origen");
     }
+
+    [Fact]
+    public void Repetidas_una_necesidad_con_la_unidad_corregida_no_se_vuelve_a_pedir()
+    {
+        // La lamina vino sin unidad y se completo en Compras; el tubo sigue igual; el disco es nuevo.
+        var existentes = new List<(string, string)> { ("Lamina", "Und"), ("Tubo", "Metro") };
+        var filas = new List<(string, string)> { ("LAMINA", ""), ("tubo", "metro"), ("Disco", "Und"), ("disco", "und") };
+        Assert.Equal(new[] { true, true, false, true }, V.Repetidas(existentes, filas));
+    }
+
+    [Fact]
+    public void Repetidas_el_mismo_producto_en_otra_unidad_si_se_crea_cuando_la_anterior_sigue_en_la_requisicion()
+        => Assert.Equal(new[] { true, false },
+            V.Repetidas([("Papel", "Resma")], [("Papel", "Resma"), ("Papel", "Caja")]));
 }

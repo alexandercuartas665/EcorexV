@@ -1987,7 +1987,7 @@ app.MapPost("/webhooks/evolution", async (
         using (Ecorex.SuperAdmin.Auth.AmbientTenantContext.Begin(view.TenantId))
         {
             var recorder = request.HttpContext.RequestServices.GetRequiredService<Ecorex.Application.Marketing.IMarketingStatusViewRecorder>();
-            var outcome = await recorder.RegistrarAsync(view.LineId, view.MessageId, view.ViewerJid, view.VistoAtUtc, ct);
+            var outcome = await recorder.RegistrarAsync(view.LineId, view.MessageId, view.ViewerJid, view.VistoAtUtc, view.ViewerPn, ct);
             log.LogDebug("Vista de estado {Outcome}. instancia={Instance}", outcome, instance);
             return Results.Ok(new { status = outcome.ToString() });
         }

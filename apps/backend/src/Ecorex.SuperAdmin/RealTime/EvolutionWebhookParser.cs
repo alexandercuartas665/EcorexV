@@ -7,7 +7,10 @@ namespace Ecorex.SuperAdmin.RealTime;
 public sealed record ParsedInbound(Guid TenantId, IngestMessageRequest Payload);
 
 /// <summary>Vista de un estado de WhatsApp publicado por la linea (ADR-0219): quien lo vio y cuando.</summary>
-public sealed record ParsedStatusView(Guid TenantId, Guid LineId, string MessageId, string ViewerJid, DateTimeOffset? VistoAtUtc);
+/// <summary>Vista de estado. ViewerPn = telefono real del lector cuando WhatsApp lo manda con id privado (@lid) y
+/// Evolution conoce la pareja (parche: participantPn).</summary>
+public sealed record ParsedStatusView(Guid TenantId, Guid LineId, string MessageId, string ViewerJid, DateTimeOffset? VistoAtUtc,
+    string? ViewerPn = null);
 
 /// <summary>
 /// Traduce el payload crudo del webhook de Evolution (evento messages.upsert) a nuestro
@@ -201,7 +204,11 @@ public static class EvolutionWebhookParser
         var leido = at != null || status.Contains("READ") || status.Contains("PLAYED");
         if (!leido) { return null; }
 
-        return new ParsedStatusView(tenantId.Value, lineId.Value, messageId.Trim(), viewer.Trim(), at);
+        var pn = Str(data, "participantPn") ?? Str(data, "participantAlt")
+            ?? (key.ValueKind == JsonValueKind.Object ? Str(key, "participantPn") ?? Str(key, "participantAlt") : null);
+        if (string.IsNullOrWhiteSpace(pn) || !pn.Contains('@')) { pn = null; }
+
+        return new ParsedStatusView(tenantId.Value, lineId.Value, messageId.Trim(), viewer.Trim(), at, pn?.Trim());
     }
 
     private static string? Str(JsonElement obj, string name)

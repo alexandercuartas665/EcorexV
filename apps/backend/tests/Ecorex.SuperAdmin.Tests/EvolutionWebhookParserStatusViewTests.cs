@@ -48,6 +48,20 @@ public class EvolutionWebhookParserStatusViewTests
         Assert.Equal("ABC", v!.MessageId);
         Assert.Equal("98765@lid", v.ViewerJid);
         Assert.Null(v.VistoAtUtc);
+        Assert.Null(v.ViewerPn);
+    }
+
+    [Fact]
+    public void Lector_con_id_privado_trae_su_telefono_si_evolution_lo_conoce()
+    {
+        var v = Parse($$"""
+        {"event":"messages.update","instance":"{{Instance}}","data":{"keyId":"3EB0AAA111","remoteJid":"status@broadcast",
+         "fromMe":true,"participant":"124798898335975@lid","participantPn":"573104445566@s.whatsapp.net","status":"READ",
+         "readTimestamp":1764763200,"statusView":true} }
+        """);
+        Assert.NotNull(v);
+        Assert.Equal("124798898335975@lid", v!.ViewerJid);
+        Assert.Equal("573104445566@s.whatsapp.net", v.ViewerPn);
     }
 
     [Theory]

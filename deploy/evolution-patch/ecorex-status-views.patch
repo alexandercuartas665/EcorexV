@@ -1,8 +1,8 @@
 diff --git a/src/api/integrations/channel/whatsapp/whatsapp.baileys.service.ts b/src/api/integrations/channel/whatsapp/whatsapp.baileys.service.ts
-index 60e857f..9871435 100644
+index 60e857f..62ced72 100644
 --- a/src/api/integrations/channel/whatsapp/whatsapp.baileys.service.ts
 +++ b/src/api/integrations/channel/whatsapp/whatsapp.baileys.service.ts
-@@ -1929,6 +1929,29 @@ export class BaileysStartupService extends ChannelStartupService {
+@@ -1929,6 +1929,41 @@ export class BaileysStartupService extends ChannelStartupService {
                const remotesJidMap: Record<string, number> = {};
  
                for (const event of payload) {
@@ -17,11 +17,23 @@ index 60e857f..9871435 100644
 +                  const esPropio = viewer !== '' && (viewer === userOf(me?.id) || viewer === userOf(me?.lid));
 +                  const readTs = event.receipt.readTimestamp ?? event.receipt.playedTimestamp;
 +                  if (readTs && !esPropio) {
++                    // ECOREX: WhatsApp manda al lector con su id privado (@lid). Baileys aprende la pareja lid<->telefono
++                    // al enviar el estado (consulta usync de dispositivos); si la conoce se agrega participantPn.
++                    let participantPn: string | undefined;
++                    if (event.receipt.userJid.endsWith('@lid')) {
++                      try {
++                        const pn = await this.client?.signalRepository?.lidMapping?.getPNForLID(event.receipt.userJid);
++                        if (pn) participantPn = jidNormalizedUser(pn);
++                      } catch {
++                        participantPn = undefined;
++                      }
++                    }
 +                    this.sendDataWebhook(Events.MESSAGES_UPDATE, {
 +                      keyId: event.key.id,
 +                      remoteJid: 'status@broadcast',
 +                      fromMe: true,
 +                      participant: event.receipt.userJid,
++                      participantPn,
 +                      status: event.receipt.playedTimestamp ? 'PLAYED' : 'READ',
 +                      readTimestamp: Number(readTs),
 +                      statusView: true,

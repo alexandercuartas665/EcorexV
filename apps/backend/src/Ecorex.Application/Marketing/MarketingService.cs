@@ -645,12 +645,53 @@ public sealed class MarketingService : IMarketingService
             if (c.RemoteJid != null) { porJid.TryAdd(c.RemoteJid, c.ContactName!); }
             porTel.TryAdd(c.ContactPhone, c.ContactName!);
         }
+        // Sin conversacion: se busca el telefono en el Directorio (empresas y sus contactos).
+        var sinNombre = vistas.Where(v => v.ViewerPhone != null && !porJid.ContainsKey(v.ViewerJid) && !porTel.ContainsKey(v.ViewerPhone!))
+            .Select(v => v.ViewerPhone!).Distinct().Take(100).ToList();
+        foreach (var tel in sinNombre)
+        {
+            var nombreDir = await NombreEnDirectorioAsync(tel, ct);
+            if (nombreDir != null) { porTel.TryAdd(tel, nombreDir); }
+        }
         return vistas.Select(v =>
         {
             string? nombre = porJid.TryGetValue(v.ViewerJid, out var n1) ? n1
                 : v.ViewerPhone != null && porTel.TryGetValue(v.ViewerPhone, out var n2) ? n2 : null;
             return new MarketingViewerDto(v.ViewerJid, v.ViewerPhone, nombre, v.VistoAtUtc);
         }).ToList();
+    }
+
+    /// <summary>
+    /// Nombre del Directorio para un telefono en digitos con indicativo ("573001112233"). El Directorio guarda el
+    /// telefono en texto libre ("+57 300 111 2233", "3001112233"): prefiltro LIKE por los ultimos 4 digitos y
+    /// comparacion exacta en memoria por los ultimos 10. Primero el contacto de una empresa, luego la empresa.
+    /// </summary>
+    private async Task<string?> NombreEnDirectorioAsync(string telefono, CancellationToken ct)
+    {
+        var digits = new string(telefono.Where(char.IsDigit).ToArray());
+        if (digits.Length < 7) { return null; }
+        var cola = digits.Length > 10 ? digits[^10..] : digits;
+        var corto = digits[^4..];
+        bool Coincide(string? t)
+        {
+            var d = new string((t ?? string.Empty).Where(char.IsDigit).ToArray());
+            return d.Length >= 7 && (d.EndsWith(cola, StringComparison.Ordinal) || cola.EndsWith(d, StringComparison.Ordinal));
+        }
+
+        var contactos = await _db.TerceroContactos.AsNoTracking()
+            .Where(c => c.Telefono != null && c.Telefono.Contains(corto))
+            .Select(c => new { c.Nombre, c.Telefono, Empresa = c.Tercero != null ? c.Tercero.Nombre : null })
+            .Take(200).ToListAsync(ct);
+        var contacto = contactos.FirstOrDefault(c => Coincide(c.Telefono));
+        if (contacto != null)
+        {
+            return string.IsNullOrWhiteSpace(contacto.Empresa) ? contacto.Nombre : contacto.Nombre + " (" + contacto.Empresa + ")";
+        }
+        var terceros = await _db.Terceros.AsNoTracking()
+            .Where(t => t.Telefono != null && t.Telefono.Contains(corto))
+            .Select(t => new { t.Nombre, t.Telefono })
+            .Take(200).ToListAsync(ct);
+        return terceros.FirstOrDefault(t => Coincide(t.Telefono))?.Nombre;
     }
 
     // ============================================ Opciones ============================================

@@ -2,6 +2,19 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-22 - Vistas de estados de WhatsApp en prod + quien las ve (ADR-0219, rama feat/estados-quien-ve)
+
+- Prod corria Evolution 2.3.8 oficial, sin parche: 0 vistas. Se puso la imagen parcheada `evolution-api:2.3.8-ecorex`
+  (16:21 UTC) y se encendio `readStatus=true` en la instancia de la linea 321 (16:42 UTC). Con `readStatus=false`
+  Baileys descarta todo `status@broadcast`, vistos incluidos. Desde entonces llegaron 33 vistas en 9 publicaciones.
+- El parche 2.3.8 (el que corre en prod) queda versionado en `deploy/evolution-patch`.
+- Quien ve: WhatsApp manda casi todos los lectores con id privado (@lid). De 13 lectores solo 2 tenian nombre (por
+  conversacion). El parche ahora agrega `participantPn` (Baileys `lidMapping.getPNForLID`, pareja aprendida al
+  enviar el estado). ECOREX guarda ese telefono (y lo completa en vistas ya contadas) y busca el nombre tambien en
+  el Directorio (contacto de empresa o empresa). Sin migracion.
+- Imagen nueva construida en local: `evolution-api:2.3.8-ecorex-pn` (no desplegada).
+- **Siguiente**: integrar la rama (sin migracion) y, con OK del usuario, cambiar la imagen de evo2 a la `-pn`.
+
 ## 2026-12-22 - ECOREX.desarrollo: la actividad se crea solo al pulsar el boton, v0.16.521 (ADR-0258, rama feat/actividades-crear-al-pulsar)
 
 - Pedido del usuario por medio de ECOREX.formularios_sol: el formulario hijo no se parecia a la ventana anterior y faltaba

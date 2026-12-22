@@ -79,5 +79,10 @@ Limitaciones propias de WhatsApp:
 
 - Quien desactivo las confirmaciones de lectura no aparece (WhatsApp no envia el visto). Fue la causa
   del 0 en las primeras pruebas: el celular que miraba los estados las tenia apagadas.
-- Algunos contactos llegan con un id privado (`@lid`) sin telefono. Se muestran como
-  "Contacto privado", salvo que ya exista una conversacion con ese jid.
+- La instancia necesita `readStatus=true` (ajustes de la instancia). Con `readStatus=false` Baileys descarta
+  TODO el trafico de `status@broadcast` (shouldIgnoreJid), vistos incluidos, antes de llegar al parche. No hace
+  que la linea marque como vistos los estados de sus contactos. Confirmado en prod el 2026-12-22.
+- Muchos lectores llegan con un id privado (`@lid`) sin telefono. El parche agrega `participantPn` cuando
+  Baileys conoce la pareja lid<->telefono (la aprende al enviar el estado, consulta usync de dispositivos).
+  ECOREX guarda ese telefono y busca el nombre en las conversaciones y en el Directorio. Si no hay pareja
+  se muestra "Contacto privado", salvo que ya exista una conversacion con ese jid.

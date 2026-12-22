@@ -2438,14 +2438,11 @@ public sealed class RequerimientoService : IRequerimientoService
             .ToDictionaryAsync(t => t.Id, t => t.Nombre, ct);
 
         var n = claves.Count;
-        var filas = acc
+        var filas = ComparadorReglas.OrdenarCanasta(acc
             .Select(kv => new BasketProveedorFilaDto(
                 kv.Key, provNom.TryGetValue(kv.Key, out var nm) ? nm : "(proveedor)",
                 kv.Value.Cubre, kv.Value.Gana, kv.Value.Total, kv.Value.Cubre >= n,
-                kv.Value.Cubre > 0 ? Math.Round(kv.Value.SumPrem / kv.Value.Cubre * 100m, 1) : 0m))
-            // Cobertura total primero; dentro de cada grupo el total mas bajo arriba.
-            .OrderByDescending(f => f.CubreTodo).ThenBy(f => f.Total)
-            .ToList();
+                kv.Value.Cubre > 0 ? Math.Round(kv.Value.SumPrem / kv.Value.Cubre * 100m, 1) : 0m)));
 
         // "Mejor canasta posible": por cada articulo, la oferta mas barata (por unidad) totalizada con su fiscal.
         decimal mejorCanasta = 0m;

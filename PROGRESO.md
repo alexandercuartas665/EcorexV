@@ -2,6 +2,19 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-22 - Compras, ola 3 (Comparador): canasta por cobertura y "Unica oferta" (rama feat/compras-ola3-comparador, sale de la ola 2)
+
+- **Hecho**: 1) La canasta ordena por cobertura; en empate, por menor sobreprecio frente al mejor precio de cada
+  articulo y despues por total (antes ganaba el menor total, o sea quien cubria menos). El orden sale del servicio
+  (`ComparadorReglas.OrdenarCanasta`) y es el mismo en Resumen, Graficas (todas las medidas) y Datos. Resumen muestra
+  siempre el total, no la ultima medida elegida en Graficas. 2) Con un solo proveedor con precio: aviso y etiqueta
+  "Unica oferta" con acceso a "Pedir mas cotizaciones"; se puede usar igual. "Mejor precio", "Mejor con flete",
+  "Mejor efectivo", "Mejor total" y la recomendacion exigen dos proveedores distintos. 3) Producto sin ofertas: lo
+  dice y ofrece pedirlas; la canasta queda cerrada y, al abrirla, titulada como de otros productos.
+- **Pruebas**: unitarias (ComparadorReglasTests) e integracion PostgreSQL (CanastaProveedoresTests); SQL Server queda
+  para el CI. Recorrido en localhost: Aceros Mapa (7) primero y Sodimac (3) despues de los de 6. Sin migracion.
+- **Pendiente de decidir**: "Gana en" y "0% (mas barato)" cuentan tambien los articulos con un solo proveedor.
+- **Siguiente**: revision del usuario en localhost y ola 4 (dia a dia). Sin desplegar.
 ## 2026-12-22 - Compras, ola 2 (Frenos): sin precio o sin contacto no hay orden (rama feat/compras-ola2-frenos, sale de la ola 1)
 
 - **Hecho**: 1) Una compra sin precio, o con un proveedor sin telefono ni correo, no genera orden por ningun camino:

@@ -813,7 +813,7 @@ else
                 <div style="font-size:12px;color:var(--ink-3,#6b7280);margin-bottom:8px;">Ofertas de los proveedores para este producto: comparalas y al usar una pasas a <strong>Planificacion</strong>. El proceso de cotizacion y a quien pedir estan en <strong>Matriz y candidatos</strong>.</div>
                 <CotizacionesComparador ItemId="_planItemId" Descripcion="@_planDescripcion"
                     Cantidad="@(RestanteActual > 0 ? RestanteActual : TotalPlan)"
-                    CanEdit="_canConfig" OnUsar="AplicarCotizacionIndividualAsync"
+                    CanEdit="_canConfig" OnUsar="AplicarCotizacionIndividualAsync" OnPedirMas="PedirMasCotizaciones"
                     ShowBasket="true"
                     FechaNecesidad="@(_planRegs.Where(r => r.FechaNecesidad != null).Select(r => r.FechaNecesidad).DefaultIfEmpty(null).Min())"
                     DefaultOrigenIds="@(_planRegs.Where(r => r.OrigenId != null).Select(r => r.OrigenId!.Value).Distinct().ToList())" />
@@ -3173,6 +3173,8 @@ else
     // Cotizar el MISMO producto a VARIOS proveedores (1 RFQ por proveedor, sin comprometer distribucion).
     // Las respuestas caen en el comparador; la adjudicacion (asignar proveedor/precio ganador al hijo) se
     // hace despues aqui mismo. El panel lista las RFQ ya existentes de este producto con su estado.
+    // Desde el comparador, sin ofertas o con una sola: abre donde se elige a quien mas pedirle. No envia nada.
+    private void PedirMasCotizaciones() { _cotSubTab = "matriz"; _showCandidatos = true; }
     private void ToggleCandidatos() => _showCandidatos = !_showCandidatos;
 
     private void AddCandidato()

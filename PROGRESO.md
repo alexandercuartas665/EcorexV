@@ -2,6 +2,12 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-22 - ECOREX.desarrollo: v0.16.518, actividades por linea configurables (ADR-0257, rama feat/actividades-campos-config)
+
+- Integra 444ef1e3 sin cambios de codigo (detalle en la entrada de abajo). Sin migracion. OK del usuario para desplegar.
+- **Siguiente**: dimensionar la actividad como formulario hijo completo (reglas, calculos y adjuntos), pedido del usuario
+  por medio de ECOREX.formularios_sol. La configuracion de prod la aplica esa sesion despues del despliegue.
+
 ## 2026-12-22 - ECOREX.desarrollo: actividades por linea configurables y responsable enlazado (ADR-0257, rama feat/actividades-campos-config)
 
 - Encargo de ECOREX.formularios_sol (SOLDARCO). La Asignacion de cada actividad es una lista de usuarios de la

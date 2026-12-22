@@ -4,7 +4,7 @@
 
 Maqueta: `maqueta/index.html` (abrir en el navegador; pestana **Simulador de casos**). Cada caso restaura el estado base, mueve la interfaz real con un cursor simulado y verifica el resultado esperado. Enlace directo a un caso: `index.html#caso=A01`.
 
-Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **206 de 206 cumplen**.
+Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **210 de 210 cumplen**.
 
 ## Indice
 
@@ -216,6 +216,10 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 | PC05 | Portal del cliente: controles | La firma no admite la brecha: el cliente corrige solo ese campo y la firma ve que cambio | T-GER | Mario (C-ADM) | CUMPLE |
 | PC06 | Portal del cliente: controles | La colaboradora solo ve el encargo que le asignaron | C-COL | - | CUMPLE |
 | PC07 | Portal del cliente: controles | Las cifras las escribe el cliente: el formulario no llega con el dato de la firma | C-ADM | - | CUMPLE |
+| TP01 | Temporada: calendario y cierre | Cada flujo queda con la fecha del dia que le tocaba y no repite el pedido de formularios | T-GER | - | CUMPLE |
+| TP02 | Temporada: calendario y cierre | La verificacion no corre contra un paquete de la declaracion desactualizado | T-DOC | - | CUMPLE |
+| TP03 | Temporada: calendario y cierre | La socia ve el ajuste a la mediana antes de aprobar la emision | T-SOC | Diego (T-DOC) | CUMPLE |
+| TP04 | Temporada: calendario y cierre | Sin organigrama (brecha admitida), el soporte del grupo sale del expediente | T-DOC | - | CUMPLE |
 
 ## Alta y configuracion
 
@@ -616,7 +620,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 1. Ir al tablero de tareas
 2. Arrastrar la tarjeta IL de EMPRESA DEMO a Analisis: rechazado
 
-**Resultado obtenido:** CUMPLE - Columna Insumos del cliente - Intento bloqueado de mover T-PT-0002 a Analisis: El cliente no ha enviado F1, F2, F3, F4, F5, F6 (RN-PT-40)
+**Resultado obtenido:** CUMPLE - Columna Insumos del cliente - Intento bloqueado de mover T-PT-0002 a Analisis: El cliente no ha enviado F1, F2, F3, F4, F5, F6
 
 ### F04 - El flujo crea la tarea en el tablero del sistema y se abre con su flujo
 
@@ -649,7 +653,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 2. Abrir la tarjeta IL de EMPRESA DEMO
 3. Cambiar el Avance a Analisis: rechazado
 
-**Resultado obtenido:** CUMPLE - Columna Insumos del cliente - Intento bloqueado de mover T-PT-0002 a Analisis: El cliente no ha enviado F1, F2, F3, F4, F5, F6 (RN-PT-40)
+**Resultado obtenido:** CUMPLE - Columna Insumos del cliente - Intento bloqueado de mover T-PT-0002 a Analisis: El cliente no ha enviado F1, F2, F3, F4, F5, F6
 
 ### F06 - Disenador de flujos: la compuerta C-ARR sale por Aprobado o Devuelto
 
@@ -1208,7 +1212,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 1. Abrir COMERCIAL EJEMPLO - Formularios: el F5 figura No aplica con su motivo
 2. Ver la compuerta C-ARR en el resumen: no exige el F5
 
-**Resultado obtenido:** CUMPLE - F5: No aplica - C-ARR: Faltan aceptar: F1, MAT (RN-PT-40)
+**Resultado obtenido:** CUMPLE - F5: No aplica - C-ARR: Faltan aceptar: F1, MAT
 
 ### P02 - F5 (PROPUESTA): servicios del grupo sin prueba de prestacion no se envian (RN-PT-72)
 
@@ -4183,6 +4187,78 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 4. Escribir 3 vinculados: ahora si hay contenido propio
 
 **Resultado obtenido:** CUMPLE - Al abrir: en blanco y 0 % - despues: 3 vinculados escritos por el cliente, avance 13 %
+
+## Temporada: calendario y cierre
+
+### TP01 - Cada flujo queda con la fecha del dia que le tocaba y no repite el pedido de formularios
+
+- **Lo hace:** Andres Gerente (T-GER)
+- **Contexto:** Hoy es 15 de julio. A TECNOLOGIA SIMULADA le faltan dos flujos por disparar: el de la declaracion (18 de julio) y el de la notificacion del pais por pais (2 de agosto). Sus formularios ya se le pidieron al cliente con el flujo del informe local. Andres adelanta el reloj 20 dias de una vez.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** El proceso diario corre cada dia del salto: la tarea de la declaracion nace el 18 de julio y la de la notificacion el 2 de agosto, cada una con su fecha en la bitacora, y ninguna vuelve a pedirle al cliente formularios que ya tenia pedidos.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir Programar actividad: los flujos que faltan y su fecha de disparo
+2. Abrir el reloj de la maqueta
+3. Escribir 20 dias: del 15 de julio al 4 de agosto
+4. Adelantar el reloj: el proceso diario corre cada dia del salto
+5. Cerrar el reloj
+6. Abrir TECNOLOGIA SIMULADA - Bitacora: cada disparo con la fecha del dia que le tocaba
+
+**Resultado obtenido:** CUMPLE - Hoy: 04/08/2026 - declaracion disparada el 18/07/2026 - notificacion el 02/08/2026 - volvio a pedir formularios?: no
+
+### TP02 - La verificacion no corre contra un paquete de la declaracion desactualizado
+
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** En TECNOLOGIA SIMULADA cambio el rango despues de generar el paquete del 1125. Diego ya rehizo y aprobo los capitulos que dependian del rango, pero el paquete de la declaracion sigue Desactualizado (preparacion del caso).
+- **Asi arranca:** En TECNOLOGIA SIMULADA cambio el rango despues de generar el paquete del 1125; Diego ya rehizo y aprobo los capitulos que dependian del rango y el paquete de la declaracion sigue Desactualizado; entra Diego (documentador).
+- **Esperado:** Al pulsar Verificar el sistema se detiene: el informe se coteja contra el paquete vigente, no contra uno viejo (RN-PT-81). Con el paquete generado de nuevo, la verificacion corre y el documento queda Candidato.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir TECNOLOGIA SIMULADA - Documento: capitulos aprobados, falta verificar
+2. Pulsar Verificar: el sistema no corre el cotejo
+3. Ir a la Matriz: el paquete figura Desactualizado
+4. Generar de nuevo el paquete 1125
+5. Volver al Documento
+6. Pulsar Verificar: ahora si corre el cotejo
+
+**Resultado obtenido:** CUMPLE - Primer intento: Listo para verificar (detenida, en la bitacora) - paquete: Generado - documento: Candidato
+
+### TP03 - La socia ve el ajuste a la mediana antes de aprobar la emision
+
+- **Lo hace:** Sofia Socia (T-SOC) - **Relevo:** Diego (T-DOC)
+- **Contexto:** En EMPRESA DEMO el indicador de la parte analizada quedo por debajo del rango de los comparables. El sistema propone el ajuste a la mediana y nadie lo ha confirmado.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** El resumen del encargo, junto a las compuertas, le dice a la socia que el resultado esta fuera del rango: en rojo mientras el ajuste este sin confirmar y, una vez confirmado, con la cifra, quien la confirmo y cuando. (Vista propuesta por la maqueta: por validar con la firma.)
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir EMPRESA DEMO - Resumen: resultado fuera del rango y ajuste sin confirmar
+2. Ahora entra Diego (documentador / analista)
+3. Abrir EMPRESA DEMO - Analisis economico, donde esta la propuesta del ajuste
+4. Pulsar Confirmar el ajuste
+5. Confirmar la propuesta del sistema
+6. Ahora entra Sofia (socia)
+7. Abrir EMPRESA DEMO - Resumen: la cifra confirmada, quien y cuando
+
+**Resultado obtenido:** CUMPLE - Antes: aviso en rojo, sin confirmar - despues: $ 176.625.758 confirmado por Diego Documentador
+
+### TP04 - Sin organigrama (brecha admitida), el soporte del grupo sale del expediente
+
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** En DEMO ENVASES ANDINA el cliente declaro en el F6 que el grupo no tiene organigrama y la firma admitio la brecha. En el expediente esta el certificado de existencia que el cliente cargo por el portal (preparacion del caso). Falta el soporte de la matriz ultima y la directa.
+- **Asi arranca:** En DEMO ENVASES ANDINA el cliente declaro en el F6 que el grupo no tiene organigrama, la firma admitio la brecha y el certificado de existencia que cargo el cliente esta en el expediente; falta el soporte del grupo; entra Diego (documentador).
+- **Esperado:** El sistema no pide un organigrama que no existe ni deja adjuntar uno que llegue por fuera: ofrece usar el certificado de existencia del expediente y el soporte queda citado con su RI (RN-PT-33).
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir DEMO ENVASES ANDINA - Vinculados: el grupo no tiene soporte
+2. El aviso: el organigrama es una brecha admitida; se usa un documento del expediente (mirar)
+3. Pulsar Usar el certificado de existencia del expediente
+
+**Resultado obtenido:** CUMPLE - Soporte del grupo: certificado-existencia.pdf - RI-01
 
 ## Actores
 

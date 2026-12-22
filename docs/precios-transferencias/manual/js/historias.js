@@ -5,14 +5,14 @@ window.HISTORIAS = [
   "tipo": "temporada",
   "titulo": "Temporada completa: un encargo nuevo de punta a punta",
   "perfil": "config firma cliente",
-  "resumen": "Un solo encargo, sin reinicios: par\xe1metros aprobados, alta del cliente nuevo, activaci\xf3n, primer ingreso del cliente con contrase\xf1a y segundo factor propio, los formularios del cat\xe1logo, brecha decidida por la firma, revisi\xf3n con observaci\xf3n y devoluci\xf3n, arranque, matriz y 1125, comparables y rango, F-C3, documento con validaci\xf3n de cifras, hallazgo de calidad cerrado con evidencia, emisi\xf3n, publicaci\xf3n, descarga y acuses hasta Presentado.",
+  "resumen": "Un solo encargo, sin reinicios y con el calendario de un a\xf1o normal: se crea y se activa el 2 de marzo; el reloj avanza etapa por etapa y cada flujo se dispara en su fecha (12 y 27 de junio, 12 y 27 de julio); el cliente entra y entrega sus formularios en junio, con una brecha que decide la firma; la firma revisa, devuelve y arranca a comienzos de julio; matriz, 1125, comparables, rango y ajuste en julio; documento, informe maestro, hallazgo de calidad y correcci\xf3n en agosto; la socia aprueba con el ajuste a la vista, se publica y el cliente ve el resultado en su portal; recordatorios, verificaci\xf3n de RUT y firma electr\xf3nica, presentaci\xf3n y acuses el 8 de septiembre, dos d\xedas antes del vencimiento.",
   "ficha": "EXPORTADORA DEMO S.A.S. \xb7 NIT 999.000.022-7 \xb7 AG 2025 \xb7 todos los roles",
   "pasos": [
    {
     "cap": "t1-001",
     "actor": "Socia",
     "titulo": "Par\xe1metros del a\xf1o aprobados",
-    "texto": "La temporada empieza en Par\xe1metros del a\xf1o: Sof\xeda (socia) confirma que el AG 2025 est\xe1 Aprobado, con la UVT, los topes, los festivos del a\xf1o de vencimientos, la lista JNC y las tarifas de sanci\xf3n, cada uno con su fuente legal. Sin esto no se crea ning\xfan encargo del a\xf1o.",
+    "texto": "Lunes 2 de marzo de 2026: la temporada empieza en Par\xe1metros del a\xf1o. La maqueta trae otros encargos de ejemplo en distintas etapas; aqu\xed se sigue solo al encargo nuevo, desde su alta hasta la presentaci\xf3n de septiembre. Sof\xeda (socia) confirma que el AG 2025 est\xe1 Aprobado, con la UVT, los topes, los festivos del a\xf1o de vencimientos, la lista JNC y las tarifas de sanci\xf3n, cada uno con su fuente legal. Sin esto no se crea ning\xfan encargo del a\xf1o.",
     "a": [
      [
       "look",
@@ -251,7 +251,7 @@ window.HISTORIAS = [
     "cap": "t1-012",
     "actor": "Sistema",
     "titulo": "Flujos programados",
-    "texto": "Antes de crear, el asistente muestra la programaci\xf3n de flujos: cu\xe1ntos d\xedas antes de cada vencimiento se dispara cada flujo y qui\xe9n responde.",
+    "texto": "Antes de crear, el asistente muestra la programaci\xf3n de flujos: cu\xe1ntos d\xedas antes de cada vencimiento se dispara cada uno y qui\xe9n responde. Con el vencimiento del 10 de septiembre, el del informe local sale el 12 de junio; el del informe maestro, el 27 de junio; el de la declaraci\xf3n, el 12 de julio, y el de la notificaci\xf3n del pa\xeds por pa\xeds, el 27 de julio.",
     "a": [
      [
       "look",
@@ -323,7 +323,7 @@ window.HISTORIAS = [
     "cap": "t1-016",
     "actor": "Socia",
     "titulo": "Aviso al cliente sin cifras",
-    "texto": "Antes de activar ve el aviso que saldr\xe1 al cliente: sin cifras, sin nombres de vinculados ni adjuntos (RN-PT-96), y qu\xe9 flujos se disparan.",
+    "texto": "Antes de activar ve el aviso que saldr\xe1 al cliente: sin cifras, sin nombres de vinculados ni adjuntos (RN-PT-96). Hoy no se dispara ning\xfan flujo: cada uno saldr\xe1 en su fecha.",
     "a": [
      [
       "look",
@@ -340,7 +340,7 @@ window.HISTORIAS = [
     "cap": "t1-017",
     "actor": "Sistema",
     "titulo": "Activo e invitaci\xf3n enviada",
-    "texto": "El encargo queda activo con la biblioteca anclada (RN-PT-04). Como el cliente es nuevo, sale la invitaci\xf3n al portal para su administrador: v\xe1lida 72 horas. Con ella crear\xe1 su propia contrase\xf1a y registrar\xe1 un segundo factor.",
+    "texto": "El encargo queda activo con la biblioteca anclada (RN-PT-04) y en \xabPor iniciar\xbb: ning\xfan flujo ha llegado a su fecha. Como el cliente es nuevo, sale la invitaci\xf3n al portal para su administrador: v\xe1lida 72 horas. Con ella crear\xe1 su propia contrase\xf1a y registrar\xe1 un segundo factor.",
     "a": [
      [
       "look",
@@ -373,8 +373,34 @@ window.HISTORIAS = [
    {
     "cap": "t1-019",
     "actor": "Gerente",
-    "titulo": "Tarjetas en el tablero",
-    "texto": "En el tablero de tareas del sistema (PRY-0071 \xb7 Precios de Transferencia) aparecen las tarjetas del encargo, una por flujo disparado, en la columna de insumos del cliente.",
+    "titulo": "Programaci\xf3n del encargo",
+    "texto": "En Mis Procesos > Programar actividad, Andr\xe9s busca el encargo nuevo y ve sus cuatro programaciones: obligaci\xf3n, flujo, d\xedas antes del vencimiento, fecha de disparo y responsable. Ninguna ha llegado a su fecha: la primera es la del informe local, el 12 de junio. Hasta entonces el encargo espera.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "cu": "cu-48"
+   },
+   {
+    "cap": "t1-020",
+    "actor": "Sistema",
+    "titulo": "Pasan 102 d\xedas: 12 de junio",
+    "texto": "Del 2 de marzo al viernes 12 de junio el encargo espera. Ese d\xeda el proceso diario (el worker) dispara el flujo del informe local, 90 d\xedas antes del vencimiento del 10 de septiembre: crea su tarjeta en el tablero, pasa el encargo a \xabInsumos del cliente\xbb y le pide los formularios al cliente (correo simulado, sin cifras). En la maqueta el reloj se adelanta a mano para no esperar; en el sistema real el proceso corre solo cada d\xeda.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "cu": "cu-48"
+   },
+   {
+    "cap": "t1-021",
+    "actor": "Gerente",
+    "titulo": "La tarjeta en el tablero",
+    "texto": "En el tablero de tareas del sistema (PRY-0071 \xb7 Precios de Transferencia) aparece la tarjeta del informe local del encargo, en la columna de insumos del cliente. Las de las otras obligaciones entrar\xe1n cuando sus flujos lleguen a su fecha.",
     "a": [
      [
       "look",
@@ -384,10 +410,10 @@ window.HISTORIAS = [
     "cu": "cu-09"
    },
    {
-    "cap": "t1-020",
+    "cap": "t1-022",
     "actor": "Gerente",
     "titulo": "La tarea abre con su flujo",
-    "texto": "Andr\xe9s abre la tarjeta de la declaraci\xf3n informativa: es una tarea del sistema con el diagrama BPMN de FLW-PT-DI. La etapa actual va en violeta y la compuerta C-ARR (rombo) espera los insumos del cliente.",
+    "texto": "Andr\xe9s abre la tarjeta: es una tarea del sistema con el diagrama BPMN de FLW-PT-IL. La etapa actual va en violeta y la compuerta C-ARR (rombo) espera los insumos del cliente.",
     "a": [
      [
       "look",
@@ -405,10 +431,10 @@ window.HISTORIAS = [
     "cu": "cu-09"
    },
    {
-    "cap": "t1-021",
+    "cap": "t1-023",
     "actor": "Gerente",
     "titulo": "Formularios vinculados",
-    "texto": "En la pesta\xf1a Aplicaciones est\xe1n los formularios del constructor que el flujo conect\xf3 a su primer nodo: F1 a F6 y la MAT (FORX-201 a FORX-207). Son los mismos que el cliente ver\xe1 en su portal.",
+    "texto": "En la pesta\xf1a Aplicaciones est\xe1n los formularios del constructor que usa el flujo: F1 a F6 y la MAT (FORX-201 a FORX-207), que diligencia el cliente y son los mismos que ver\xe1 en su portal, y el F-C3 (FORX-208), que llena la firma en el an\xe1lisis. El F5 figura No aplica.",
     "a": [
      [
       "click",
@@ -422,44 +448,10 @@ window.HISTORIAS = [
     "cu": "cu-09"
    },
    {
-    "cap": "t1-022",
-    "actor": "Gerente",
-    "titulo": "Programaci\xf3n del encargo",
-    "texto": "En Mis Procesos > Programar actividad, Andr\xe9s ve las programaciones del encargo nuevo: obligaci\xf3n, flujo, d\xedas antes del vencimiento, fecha de disparo y responsable. Pulsa el worker diario (simulado), que adelanta el reloj 10 d\xedas.",
-    "a": [
-     [
-      "look",
-      1
-     ],
-     [
-      "click",
-      2
-     ]
-    ],
-    "cu": "cu-48"
-   },
-   {
-    "cap": "t1-023",
-    "actor": "Sistema",
-    "titulo": "Pasan 10 d\xedas",
-    "texto": "Pasan 10 d\xedas en el reloj simulado: el programador dispara solo los flujos cuya fecha lleg\xf3 y crea sus tarjetas; los dem\xe1s esperan su fecha.",
-    "a": [
-     [
-      "look",
-      1
-     ],
-     [
-      "look",
-      2
-     ]
-    ],
-    "cu": "cu-48"
-   },
-   {
     "cap": "t1-024",
     "actor": "Cliente",
     "titulo": "Invitaci\xf3n vencida",
-    "texto": "Nicol\xe1s (administrador del cliente) abre la invitaci\xf3n diez d\xedas despu\xe9s: era v\xe1lida por 72 horas y ya venci\xf3. El portal no lo deja entrar y le indica pedir el reenv\xedo a la firma.",
+    "texto": "Nicol\xe1s (administrador del cliente) recibi\xf3 la invitaci\xf3n el 2 de marzo y no la abri\xf3. La abre ahora, cuando le llega el aviso de los formularios: era v\xe1lida por 72 horas y venci\xf3 hace m\xe1s de tres meses. El portal no lo deja entrar y le indica pedir el reenv\xedo a la firma.",
     "a": [
      [
       "look",
@@ -807,9 +799,22 @@ window.HISTORIAS = [
    },
    {
     "cap": "t1-042",
+    "actor": "Sistema",
+    "titulo": "Pasan 11 d\xedas: 23 de junio",
+    "texto": "Nicol\xe1s envi\xf3 el F1 el mismo d\xeda en que entr\xf3. Para lo dem\xe1s necesita informaci\xf3n del grupo y de su contabilidad, y vuelve el martes 23 de junio. En esos d\xedas el proceso diario no tiene nada que disparar para este encargo.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "cu": "cu-48"
+   },
+   {
+    "cap": "t1-043",
     "actor": "Cliente",
     "titulo": "F6 \xb7 Grupo: brecha del organigrama",
-    "texto": "Abre el F6 (grupo / maestro): escribe la matriz controlante y la entidad que presenta el informe pa\xeds por pa\xeds. El grupo no tiene un organigrama formal: en vez de adjuntar, pulsa \xabNo existe: declarar brecha\xbb y explica por qu\xe9.",
+    "texto": "De vuelta en el portal, abre el F6 (grupo / maestro): escribe la matriz controlante y la entidad que presenta el informe pa\xeds por pa\xeds. El grupo no tiene un organigrama formal: en vez de adjuntar, pulsa \xabNo existe: declarar brecha\xbb y explica por qu\xe9.",
     "a": [
      [
       "fill",
@@ -831,7 +836,7 @@ window.HISTORIAS = [
     "cu": "cu-18"
    },
    {
-    "cap": "t1-043",
+    "cap": "t1-044",
     "actor": "Sistema",
     "titulo": "Brecha propuesta",
     "texto": "La brecha queda propuesta con su motivo. No es autom\xe1tica: la firma decide al revisar el F6 si la admite y, si la admite, la socia la ver\xe1 antes de aprobar el arranque.",
@@ -848,10 +853,10 @@ window.HISTORIAS = [
     "cu": "cu-18"
    },
    {
-    "cap": "t1-044",
+    "cap": "t1-045",
     "actor": "Cliente",
     "titulo": "F6 \xb7 Umbral del pa\xeds por pa\xeds",
-    "texto": "Completa el F6 (pa\xeds de la matriz y pol\xedticas del grupo; aqu\xed con el relleno de ejemplo) y escribe los ingresos consolidados del grupo: 900.000 millones. El campo calculado los compara con el umbral de 81.000.000 UVT del informe pa\xeds por pa\xeds (RN-PT-15): quedan por debajo, as\xed que solo hay notificaci\xf3n si el grupo presenta en otro pa\xeds. Env\xeda el F6.",
+    "texto": "Completa el F6 (pa\xeds de la matriz y pol\xedticas del grupo; aqu\xed con el relleno de ejemplo) y escribe los ingresos consolidados del grupo: 900.000 millones. El campo calculado los compara con el umbral de 81.000.000 UVT del informe pa\xeds por pa\xeds: quedan por debajo, as\xed que la entidad no lo presenta en Colombia; como integrante de un grupo multinacional s\xed notifica qui\xe9n lo presenta (RN-PT-15). Env\xeda el F6.",
     "a": [
      [
       "fill",
@@ -877,7 +882,7 @@ window.HISTORIAS = [
     "cu": "cu-53"
    },
    {
-    "cap": "t1-045",
+    "cap": "t1-046",
     "actor": "Cliente",
     "titulo": "MAT \xb7 Plantilla de la matriz",
     "texto": "Env\xeda el F6 y abre la MAT (matriz de operaciones y soportes). Descarga la plantilla oficial de 10 hojas (la prioritaria es Reporte Operaciones), generada con los datos del encargo.",
@@ -894,7 +899,7 @@ window.HISTORIAS = [
     "cu": "cu-16"
    },
    {
-    "cap": "t1-046",
+    "cap": "t1-047",
     "actor": "Cliente",
     "titulo": "Carga la plantilla diligenciada",
     "texto": "Sube la plantilla diligenciada. Antes de guardar, el sistema muestra lo que ley\xf3: vinculados, operaciones, ingresos y egresos con vinculados, y las alertas por celda.",
@@ -915,7 +920,7 @@ window.HISTORIAS = [
     "cu": "cu-16"
    },
    {
-    "cap": "t1-047",
+    "cap": "t1-048",
     "actor": "Cliente",
     "titulo": "MAT \xb7 Hoja 10: cuadre con los EEFF",
     "texto": "Confirma la carga: las 10 hojas quedan le\xeddas. Adjunta los contratos intercompa\xf1\xeda y, en la hoja 10, escribe las cifras de sus estados financieros: ingresos ($ 4.000 millones), patrimonio bruto ($ 6.200 millones), costos y gastos operacionales ($ 3.900 millones) y egresos con vinculados ($ 2.800 millones). Esas casillas llegan en blanco: son datos del cliente, no una copia de lo que la firma estim\xf3 al crear el encargo.",
@@ -952,7 +957,7 @@ window.HISTORIAS = [
     "cu": "cu-17"
    },
    {
-    "cap": "t1-048",
+    "cap": "t1-049",
     "actor": "Cliente",
     "titulo": "EEFF de 60 MB",
     "texto": "Adjunta los estados financieros firmados: 60 MB, que se suben por partes y quedan con su huella.",
@@ -969,7 +974,7 @@ window.HISTORIAS = [
     "cu": "cu-17"
    },
    {
-    "cap": "t1-049",
+    "cap": "t1-050",
     "actor": "Cliente",
     "titulo": "Anexos con alertas",
     "texto": "Adjunta los anexos. El sistema revisa el libro (RN-PT-44) y le avisa a Nicol\xe1s, sin nombres, que trae contenido que no parece de su empresa y v\xednculos a libros externos. El detalle queda para la firma.",
@@ -986,7 +991,7 @@ window.HISTORIAS = [
     "cu": "cu-17"
    },
    {
-    "cap": "t1-050",
+    "cap": "t1-051",
     "actor": "Cliente",
     "titulo": "MAT enviada",
     "texto": "Env\xeda la MAT con la declaraci\xf3n de veracidad. Con los ingresos y costos de la hoja 10 se calcula el indicador de la parte analizada.",
@@ -1003,10 +1008,23 @@ window.HISTORIAS = [
     "cu": "cu-17"
    },
    {
-    "cap": "t1-051",
+    "cap": "t1-052",
+    "actor": "Sistema",
+    "titulo": "Pasan 7 d\xedas: 30 de junio",
+    "texto": "El 27 de junio lleg\xf3 la fecha del flujo del informe maestro, 75 d\xedas antes del vencimiento: el proceso diario crea su tarjeta. El F6 ya se le hab\xeda pedido al cliente con el flujo del informe local, as\xed que no se le pide otra vez. Nicol\xe1s vuelve el martes 30 con lo que le falta.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "cu": "cu-48"
+   },
+   {
+    "cap": "t1-053",
     "actor": "Cliente",
     "titulo": "F4 \xb7 Tasa con error de escala",
-    "texto": "Abre el F4 (financiamiento, 10 bloques). El bloque 1 ya sabe que hay pr\xe9stamos con vinculados. En el bloque 2 escribe el prestamista y el principal, y al digitar la tasa pone 6800 en vez de 6,8: el campo la marca como posible error de escala (RN-PT-51).",
+    "texto": "Nicol\xe1s abre el F4 (financiamiento, 10 bloques). El bloque 1 ya sabe que hay pr\xe9stamos con vinculados. En el bloque 2 escribe el prestamista (la vinculada de Bahamas, la misma que figura en la matriz) y el principal, y al digitar la tasa pone 6800 en vez de 6,8: el campo la marca como posible error de escala (RN-PT-51).",
     "a": [
      [
       "look",
@@ -1032,7 +1050,7 @@ window.HISTORIAS = [
     "cu": "cu-20"
    },
    {
-    "cap": "t1-052",
+    "cap": "t1-054",
     "actor": "Cliente",
     "titulo": "Corrige la tasa",
     "texto": "Corrige la tasa a 6,8 % y la alerta desaparece.",
@@ -1045,7 +1063,7 @@ window.HISTORIAS = [
     "cu": "cu-20"
    },
    {
-    "cap": "t1-053",
+    "cap": "t1-055",
     "actor": "Cliente",
     "titulo": "F4 \xb7 Subcapitalizaci\xf3n y env\xedo",
     "texto": "Completa los bloques 3 a 9 (aqu\xed con el relleno de ejemplo). En el bloque 7 la relaci\xf3n deuda / patrimonio se calcula sola: 0,6 a 1, por debajo del 2 a 1 del art\xedculo 118-1, as\xed que no exige la certificaci\xf3n del bloque 10. Env\xeda el F4.",
@@ -1070,7 +1088,7 @@ window.HISTORIAS = [
     "cu": "cu-51"
    },
    {
-    "cap": "t1-054",
+    "cap": "t1-056",
     "actor": "Cliente",
     "titulo": "F2 \xb7 Riesgos: una calificaci\xf3n",
     "texto": "Env\xeda el F4 y abre el F2: 40 riesgos en 7 familias. Califica \xabCa\xedda de la demanda\xbb: aplica, probabilidad 4, impacto 5 y control parcial. El inherente (4 \xd7 5 = 20) y el residual (20 \xd7 0,6 = 12) se calculan solos.",
@@ -1099,7 +1117,7 @@ window.HISTORIAS = [
     "cu": "cu-49"
    },
    {
-    "cap": "t1-055",
+    "cap": "t1-057",
     "actor": "Cliente",
     "titulo": "F2 calificado y enviado",
     "texto": "Califica el resto (aqu\xed con el relleno de ejemplo): el resumen muestra cu\xe1ntos riesgos aplican, el inherente y el residual promedio y la familia con mayor residual. Env\xeda el F2.",
@@ -1120,7 +1138,7 @@ window.HISTORIAS = [
     "cu": "cu-49"
    },
    {
-    "cap": "t1-056",
+    "cap": "t1-058",
     "actor": "Cliente",
     "titulo": "F3 \xb7 Segmentos que no suman 100 %",
     "texto": "Env\xeda el F2 y abre el F3 (competencia y mercado): lo diligencia con el relleno de ejemplo y cambia un segmento a 20 %. El sistema avisa que las participaciones suman 90 % (RN-PT-46): no bloquea, pero lo se\xf1ala.",
@@ -1141,7 +1159,7 @@ window.HISTORIAS = [
     "cu": "cu-50"
    },
    {
-    "cap": "t1-057",
+    "cap": "t1-059",
     "actor": "Cliente",
     "titulo": "Los formularios enviados",
     "texto": "Corrige el segmento a 30 % (suma 100 %) y env\xeda el F3. El portal muestra todos los formularios enviados; el F5 (servicios e intangibles) no aplica porque el encargo no tiene operaciones de ese tipo. Ahora la firma los revisa.",
@@ -1162,10 +1180,23 @@ window.HISTORIAS = [
     "cu": "cu-50"
    },
    {
-    "cap": "t1-058",
+    "cap": "t1-060",
+    "actor": "Sistema",
+    "titulo": "Pasan 2 d\xedas: 2 de julio",
+    "texto": "El cliente termin\xf3 sus formularios el 30 de junio y la firma recibi\xf3 el aviso. El jueves 2 de julio Andr\xe9s toma la revisi\xf3n.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "cu": "cu-48"
+   },
+   {
+    "cap": "t1-061",
     "actor": "Gerente",
     "titulo": "El tablero no deja avanzar",
-    "texto": "Andr\xe9s intenta mover la tarjeta del informe local a An\xe1lisis. El tablero no lo deja: los formularios est\xe1n enviados pero no aceptados (RN-PT-40).",
+    "texto": "Andr\xe9s intenta mover la tarjeta del informe local a An\xe1lisis. El tablero no lo deja: los formularios est\xe1n enviados pero no aceptados, y sin eso la compuerta C-ARR no abre.",
     "a": [
      [
       "look",
@@ -1179,7 +1210,7 @@ window.HISTORIAS = [
     "cu": "cu-21"
    },
    {
-    "cap": "t1-059",
+    "cap": "t1-062",
     "actor": "Gerente",
     "titulo": "La firma revisa los formularios",
     "texto": "Andr\xe9s abre la pesta\xf1a Formularios de la ficha: los que aplican est\xe1n Enviados, con qui\xe9n y cu\xe1ndo declar\xf3 la veracidad; el F5 figura No aplica.",
@@ -1200,7 +1231,7 @@ window.HISTORIAS = [
     "cu": "cu-19"
    },
    {
-    "cap": "t1-060",
+    "cap": "t1-063",
     "actor": "Gerente",
     "titulo": "Observaci\xf3n sobre un campo",
     "texto": "En la MAT deja una observaci\xf3n sobre los contratos: faltan las firmas de las dos partes.",
@@ -1217,7 +1248,7 @@ window.HISTORIAS = [
     "cu": "cu-19"
    },
    {
-    "cap": "t1-061",
+    "cap": "t1-064",
     "actor": "Gerente",
     "titulo": "Devuelve la MAT",
     "texto": "La observaci\xf3n queda pegada al campo. Andr\xe9s devuelve la MAT al cliente.",
@@ -1234,7 +1265,20 @@ window.HISTORIAS = [
     "cu": "cu-19"
    },
    {
-    "cap": "t1-062",
+    "cap": "t1-065",
+    "actor": "Sistema",
+    "titulo": "Pasan 4 d\xedas: 6 de julio",
+    "texto": "Andr\xe9s devuelve la MAT: al cliente le llega el aviso, sin cifras ni adjuntos. Nicol\xe1s la atiende el lunes 6 de julio.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "cu": "cu-48"
+   },
+   {
+    "cap": "t1-066",
     "actor": "Cliente",
     "titulo": "El cliente responde",
     "texto": "Nicol\xe1s ve la MAT devuelta con la observaci\xf3n en el campo. Solo ese campo qued\xf3 abierto: lo dem\xe1s ya fue revisado y no se puede cambiar. Responde que adjunta la versi\xf3n firmada.",
@@ -1259,7 +1303,7 @@ window.HISTORIAS = [
     "cu": "cu-19"
    },
    {
-    "cap": "t1-063",
+    "cap": "t1-067",
     "actor": "Cliente",
     "titulo": "Adjunta y reenv\xeda",
     "texto": "Adjunta la nueva versi\xf3n de los contratos (queda como versi\xf3n 2, la anterior no se borra) y reenv\xeda la MAT.",
@@ -1276,7 +1320,20 @@ window.HISTORIAS = [
     "cu": "cu-19"
    },
    {
-    "cap": "t1-064",
+    "cap": "t1-068",
+    "actor": "Sistema",
+    "titulo": "Pasan 2 d\xedas: 8 de julio",
+    "texto": "Nicol\xe1s reenv\xeda la MAT con la declaraci\xf3n de veracidad. El mi\xe9rcoles 8 de julio Andr\xe9s retoma la revisi\xf3n.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "cu": "cu-48"
+   },
+   {
+    "cap": "t1-069",
     "actor": "Gerente",
     "titulo": "Cierra la observaci\xf3n y acepta",
     "texto": "Andr\xe9s abre la MAT reenviada: el sistema le dice qu\xe9 cambi\xf3 frente a la versi\xf3n devuelta (solo los contratos). En la hoja 10 ve adem\xe1s que la firma hab\xeda estimado un patrimonio de $ 6.000 millones y el cliente reporta $ 6.200 millones. Cierra la observaci\xf3n y la acepta.",
@@ -1301,7 +1358,7 @@ window.HISTORIAS = [
     "cu": "cu-22"
    },
    {
-    "cap": "t1-065",
+    "cap": "t1-070",
     "actor": "Gerente",
     "titulo": "La brecha del F6: decide la firma",
     "texto": "Con la MAT aceptada, Andr\xe9s abre el F6: el cliente propuso una brecha en el organigrama. Mientras la firma no la decida, el F6 no se puede aceptar. Andr\xe9s la admite: el estudio puede seguir con esa limitaci\xf3n.",
@@ -1318,7 +1375,7 @@ window.HISTORIAS = [
     "cu": "cu-18"
    },
    {
-    "cap": "t1-066",
+    "cap": "t1-071",
     "actor": "Gerente",
     "titulo": "Acepta los dem\xe1s formularios",
     "texto": "La brecha queda admitida con su nombre y la fecha. Acepta el F6 y luego el F1, el F2, el F3 y el F4. Todos los que aplican quedan Aceptados; el F6 lleva la marca de la brecha.",
@@ -1335,7 +1392,7 @@ window.HISTORIAS = [
     "cu": "cu-22"
    },
    {
-    "cap": "t1-067",
+    "cap": "t1-072",
     "actor": "Gerente",
     "titulo": "El expediente",
     "texto": "En el expediente quedan todos los archivos con su RI, versi\xf3n, tama\xf1o y huella SHA-256; la alerta RN-PT-44 de los anexos se ve aqu\xed completa, con el nombre que al cliente no se le mostr\xf3.",
@@ -1348,7 +1405,7 @@ window.HISTORIAS = [
     "cu": "cu-17"
    },
    {
-    "cap": "t1-068",
+    "cap": "t1-073",
     "actor": "Gerente",
     "titulo": "Gerente intenta el arranque",
     "texto": "En el resumen la sujeci\xf3n ya est\xe1 en firme: se calcula con las cifras que el cliente entreg\xf3 en la matriz y el F1, no con el estimado inicial. Andr\xe9s pulsa \xabAprobar arranque\xbb (C-ARR). No puede: esa compuerta la aprueba el socio.",
@@ -1369,7 +1426,7 @@ window.HISTORIAS = [
     "cu": "cu-22"
    },
    {
-    "cap": "t1-069",
+    "cap": "t1-074",
     "actor": "Socia",
     "titulo": "La socia ve la brecha antes de aprobar",
     "texto": "Sof\xeda (socia) pulsa \xabAprobar arranque\xbb. Como hay una brecha admitida, el sistema le muestra antes el resumen: qu\xe9 documento no existe, el motivo del cliente y qui\xe9n la admiti\xf3.",
@@ -1386,7 +1443,7 @@ window.HISTORIAS = [
     "cu": "cu-22"
    },
    {
-    "cap": "t1-070",
+    "cap": "t1-075",
     "actor": "Socia",
     "titulo": "La socia aprueba C-ARR",
     "texto": "Aprueba con la brecha a la vista: los formularios que aplican est\xe1n aceptados y con contenido. El encargo pasa a An\xe1lisis y la bit\xe1cora deja escrito con qu\xe9 brecha se dio el arranque.",
@@ -1403,7 +1460,20 @@ window.HISTORIAS = [
     "cu": "cu-22"
    },
    {
-    "cap": "t1-071",
+    "cap": "t1-076",
+    "actor": "Sistema",
+    "titulo": "Pasan 5 d\xedas: 13 de julio",
+    "texto": "El domingo 12 de julio, 60 d\xedas antes del vencimiento, el proceso diario dispar\xf3 el flujo de la declaraci\xf3n informativa y cre\xf3 su tarjeta; el lunes 13 la firma la encuentra en el tablero. Sus formularios ya estaban pedidos. Con el arranque aprobado, Diego empieza por los vinculados y la matriz.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "cu": "cu-48"
+   },
+   {
+    "cap": "t1-077",
     "actor": "Documentador",
     "titulo": "Grupo sin matriz documentada",
     "texto": "Diego abre los Vinculados: el encargo es de un grupo multinacional y nadie ha identificado la matriz \xfaltima ni la directa con su soporte. La compuerta C-AM no abrir\xe1 hasta tenerlas (RN-PT-33).",
@@ -1420,10 +1490,10 @@ window.HISTORIAS = [
     "cu": "cu-59"
    },
    {
-    "cap": "t1-072",
+    "cap": "t1-078",
     "actor": "Documentador",
-    "titulo": "Matriz \xfaltima, directa y organigrama",
-    "texto": "Con la informaci\xf3n del F6 escribe la matriz \xfaltima y la directa (Exportadora Demo Inc., Estados Unidos) y adjunta el organigrama que el cliente entreg\xf3 por correo para cerrar la brecha del F6: el bloque queda completo.",
+    "titulo": "Matriz \xfaltima, directa y su soporte",
+    "texto": "Con la informaci\xf3n del F6 escribe la matriz \xfaltima y la directa (Exportadora Demo Inc., Estados Unidos). El organigrama no existe: es la brecha que el cliente declar\xf3 y la firma admiti\xf3. Por eso el sistema no pide adjuntar uno: ofrece usar como soporte el certificado de existencia que el cliente carg\xf3 en su F1, donde consta la situaci\xf3n de control. Diego lo usa y el bloque queda completo.",
     "a": [
      [
       "fill",
@@ -1441,7 +1511,7 @@ window.HISTORIAS = [
     "cu": "cu-59"
    },
    {
-    "cap": "t1-073",
+    "cap": "t1-079",
     "actor": "Documentador",
     "titulo": "La matriz y sus validaciones",
     "texto": "Diego (documentador) abre la Matriz: las 3 operaciones del encargo con las validaciones V1 y V2 (cuadre con los egresos con vinculados de los EEFF) y las reglas del formato 1125. El pr\xe9stamo ya trae su principal, que se exigi\xf3 al crear el encargo.",
@@ -1458,7 +1528,7 @@ window.HISTORIAS = [
     "cu": "cu-23"
    },
    {
-    "cap": "t1-074",
+    "cap": "t1-080",
     "actor": "Documentador",
     "titulo": "M\xe9todo y PLI por operaci\xf3n",
     "texto": "Asigna el m\xe9todo a cada operaci\xf3n: m\xe1rgenes transaccionales de utilidad (TU) para la venta y la compra de inventarios, y precio comparable (PC) para los intereses del pr\xe9stamo.",
@@ -1483,7 +1553,7 @@ window.HISTORIAS = [
     "cu": "cu-23"
    },
    {
-    "cap": "t1-075",
+    "cap": "t1-081",
     "actor": "Sistema",
     "titulo": "Tasa con error de escala en la matriz",
     "texto": "Para el pr\xe9stamo, Diego digita la tasa como 6800. La validaci\xf3n la marca en el acto: posible error de escala x1.000 (RN-PT-51).",
@@ -1500,7 +1570,7 @@ window.HISTORIAS = [
     "cu": "cu-24"
    },
    {
-    "cap": "t1-076",
+    "cap": "t1-082",
     "actor": "Documentador",
     "titulo": "Ir a la celda del error",
     "texto": "Pulsa la alerta: el cursor salta a la celda exacta que la produce.",
@@ -1513,7 +1583,7 @@ window.HISTORIAS = [
     "cu": "cu-23"
    },
    {
-    "cap": "t1-077",
+    "cap": "t1-083",
     "actor": "Documentador",
     "titulo": "Tasa y principal del pr\xe9stamo",
     "texto": "Corrige la tasa a 6,8 % (la del F4) y confirma el principal del pr\xe9stamo con el que declar\xf3 el cliente ($ 4.400 millones): en los pr\xe9stamos la sujeci\xf3n se mide por el principal, no por los intereses.",
@@ -1534,7 +1604,7 @@ window.HISTORIAS = [
     "cu": "cu-25"
    },
    {
-    "cap": "t1-078",
+    "cap": "t1-084",
     "actor": "Documentador",
     "titulo": "Paquete bloqueado",
     "texto": "Pulsa \xabGenerar paquete\xbb. No se genera: con el m\xe9todo TU falta el indicador de rentabilidad (PLI) en dos operaciones (regla R1125-07, error A) y nadie ha respondido todav\xeda la casilla 88 del formato.",
@@ -1555,7 +1625,7 @@ window.HISTORIAS = [
     "cu": "cu-26"
    },
    {
-    "cap": "t1-079",
+    "cap": "t1-085",
     "actor": "Documentador",
     "titulo": "Indicador por operaci\xf3n",
     "texto": "Asigna el margen sobre costos y gastos (MCG) como indicador de las dos operaciones con TU. Las alertas A desaparecen.",
@@ -1576,7 +1646,7 @@ window.HISTORIAS = [
     "cu": "cu-23"
    },
    {
-    "cap": "t1-080",
+    "cap": "t1-086",
     "actor": "Documentador",
     "titulo": "Casillas 87 y 88 del formato",
     "texto": "Debajo de la matriz est\xe1n los datos del encargo que van en cada registro del 1125. La casilla 87 (reestructuraci\xf3n) ya la respondi\xf3 el cliente en su F1; la 88 (acuerdo de costos compartidos) la responde Diego con lo que confirm\xf3 el cliente: NO. El sistema no la llena por su cuenta.",
@@ -1597,7 +1667,7 @@ window.HISTORIAS = [
     "cu": "cu-26"
    },
    {
-    "cap": "t1-081",
+    "cap": "t1-087",
     "actor": "Documentador",
     "titulo": "Paquete del 1125",
     "texto": "Pulsa otra vez \xabGenerar paquete\xbb: el sistema arma el paquete del formato 1125 con el total del F120 y su estado.",
@@ -1618,7 +1688,7 @@ window.HISTORIAS = [
     "cu": "cu-26"
    },
    {
-    "cap": "t1-082",
+    "cap": "t1-088",
     "actor": "Documentador",
     "titulo": "Tabla del formato 1125",
     "texto": "Abre \xabTabla 1125\xbb: un registro por operaci\xf3n, con el n\xfamero de cada casilla. Los egresos llevan la casilla 66 que trajo el archivo del cliente, el pr\xe9stamo su principal, su saldo y su tasa, y las casillas que no aplican a un registro quedan vac\xedas.",
@@ -1635,7 +1705,7 @@ window.HISTORIAS = [
     "cu": "cu-26"
    },
    {
-    "cap": "t1-083",
+    "cap": "t1-089",
     "actor": "Documentador",
     "titulo": "XML del formato 1125",
     "texto": "Cierra la tabla y abre el XML 1125: sigue la estructura del anexo t\xe9cnico de la DIAN (un registro item por operaci\xf3n). El aviso dice lo que falta para un archivo real: la tabla de pa\xedses de la DIAN y pasarlo por el prevalidador. Lo descarga para revisi\xf3n; quien lo presenta es el cliente.",
@@ -1660,7 +1730,20 @@ window.HISTORIAS = [
     "cu": "cu-27"
    },
    {
-    "cap": "t1-084",
+    "cap": "t1-090",
+    "actor": "Sistema",
+    "titulo": "Pasan 8 d\xedas: 21 de julio",
+    "texto": "Diego descarga el XML para revisarlo con el gerente. El martes 21 de julio (el lunes 20 fue festivo) empieza el an\xe1lisis econ\xf3mico.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "cu": "cu-48"
+   },
+   {
+    "cap": "t1-091",
     "actor": "Documentador",
     "titulo": "An\xe1lisis sin comparables",
     "texto": "En An\xe1lisis, el encargo nuevo no tiene comparables. Diego pulsa \xabImportar de la base (simulado)\xbb: la consulta a una fuente externa no corre sin autorizaci\xf3n (compuerta C-EXT).",
@@ -1677,7 +1760,7 @@ window.HISTORIAS = [
     "cu": "cu-29"
    },
    {
-    "cap": "t1-085",
+    "cap": "t1-092",
     "actor": "Documentador",
     "titulo": "Pide la autorizaci\xf3n",
     "texto": "Escribe para qu\xe9 necesita la consulta y pulsa \xabPedir autorizaci\xf3n\xbb. Quien la pide no se la puede autorizar a s\xed mismo.",
@@ -1694,7 +1777,7 @@ window.HISTORIAS = [
     "cu": "cu-29"
    },
    {
-    "cap": "t1-086",
+    "cap": "t1-093",
     "actor": "Gerente",
     "titulo": "El gerente autoriza la consulta",
     "texto": "Andr\xe9s abre el An\xe1lisis: ve la solicitud de Diego con su motivo y la autoriza. Queda escrito qui\xe9n la pidi\xf3 y qui\xe9n la autoriz\xf3.",
@@ -1711,10 +1794,10 @@ window.HISTORIAS = [
     "cu": "cu-29"
    },
    {
-    "cap": "t1-087",
+    "cap": "t1-094",
     "actor": "Documentador",
     "titulo": "Comparables con fuente y fecha",
-    "texto": "Con la autorizaci\xf3n, Diego importa: se cargan 10 comparables, cada uno con su fuente y la fecha de consulta (RN-PT-65), y aparece el rango intercuartil con el c\xe1lculo literal del DUR 1.2.2.2.4.5. Como el rango cambi\xf3, el paquete del 1125 generado antes queda Desactualizado (RN-PT-81).",
+    "texto": "Con la autorizaci\xf3n, Diego importa: se cargan 10 comparables, cada uno con su fuente y la fecha de consulta (RN-PT-65), y aparece el rango intercuartil con el c\xe1lculo literal del DUR 1.2.2.2.4.5. El resultado de la consulta queda guardado en el expediente con su RI: es el soporte de los comparables. Como el rango cambi\xf3, el paquete del 1125 generado antes queda Desactualizado (RN-PT-81).",
     "a": [
      [
       "look",
@@ -1732,7 +1815,7 @@ window.HISTORIAS = [
     "cu": "cu-30"
    },
    {
-    "cap": "t1-088",
+    "cap": "t1-095",
     "actor": "Documentador",
     "titulo": "Rechaza un comparable",
     "texto": "Rechaza \xabComparable Diez Inc.\xbb y escribe el motivo: funciones distintas (distribuidor sin planta). El rango se recalcula.",
@@ -1749,7 +1832,7 @@ window.HISTORIAS = [
     "cu": "cu-29"
    },
    {
-    "cap": "t1-089",
+    "cap": "t1-096",
     "actor": "Sistema",
     "titulo": "Parte analizada fuera del rango",
     "texto": "El indicador de la parte analizada sale de las cifras de la hoja 10 de la MAT: MCG = (ingresos \u2212 costos y gastos) / costos y gastos. Queda por debajo del Q1: el sistema propone el ajuste a la mediana con su f\xf3rmula y lo deja por confirmar. Mientras nadie lo confirme no va a la casilla 86 del 1125.",
@@ -1774,7 +1857,7 @@ window.HISTORIAS = [
     "cu": "cu-31"
    },
    {
-    "cap": "t1-090",
+    "cap": "t1-097",
     "actor": "Documentador",
     "titulo": "Revisa la propuesta de ajuste",
     "texto": "Diego pulsa \xabConfirmar el ajuste\xbb: la ventana repite la cifra propuesta y deja cambiarla, pero solo dejando el soporte.",
@@ -1795,10 +1878,10 @@ window.HISTORIAS = [
     "cu": "cu-31"
    },
    {
-    "cap": "t1-091",
+    "cap": "t1-098",
     "actor": "Sistema",
     "titulo": "Ajuste confirmado",
-    "texto": "Diego confirma la propuesta. Queda qui\xe9n la confirm\xf3 y cu\xe1ndo, y el valor va a la casilla 86 del registro analizado. Si el rango o las cifras cambian, habr\xe1 que confirmarlo de nuevo.",
+    "texto": "Diego confirma la propuesta: $ 165.200.000. Queda qui\xe9n la confirm\xf3 y cu\xe1ndo, y el valor va a la casilla 86 del registro analizado. Si el rango o las cifras cambian, habr\xe1 que confirmarlo de nuevo.",
     "a": [
      [
       "look",
@@ -1816,7 +1899,7 @@ window.HISTORIAS = [
     "cu": "cu-31"
    },
    {
-    "cap": "t1-092",
+    "cap": "t1-099",
     "actor": "Documentador",
     "titulo": "F-C3 sin justificar",
     "texto": "Intenta guardar el F-C3 sin justificaci\xf3n ni descarte de los dem\xe1s m\xe9todos: no se guarda (RN-PT-61).",
@@ -1833,7 +1916,7 @@ window.HISTORIAS = [
     "cu": "cu-28"
    },
    {
-    "cap": "t1-093",
+    "cap": "t1-100",
     "actor": "Documentador",
     "titulo": "Justifica y descarta",
     "texto": "Escribe la justificaci\xf3n con los cuatro criterios y carga los motivos tipo de la biblioteca para descartar los dem\xe1s m\xe9todos; los revisa.",
@@ -1858,10 +1941,10 @@ window.HISTORIAS = [
     "cu": "cu-28"
    },
    {
-    "cap": "t1-094",
+    "cap": "t1-101",
     "actor": "Sistema",
     "titulo": "F-C3 guardado",
-    "texto": "El F-C3 queda Guardado: hay al menos 3 comparables aceptados con fuente y el m\xe9todo est\xe1 justificado. Ese chequeo lo calcula el sistema; la consulta externa, en cambio, qued\xf3 autorizada por una persona.",
+    "texto": "El F-C3 queda Guardado: hay al menos 3 comparables aceptados con fuente y el m\xe9todo est\xe1 justificado. El F-C3 de la maqueta recoge un solo an\xe1lisis, el de las operaciones de inventarios; el pr\xe9stamo lleva su m\xe9todo (precio comparable) y su tasa en la matriz, y su an\xe1lisis propio no est\xe1 en la maqueta. Ese chequeo lo calcula el sistema; la consulta externa, en cambio, qued\xf3 autorizada por una persona.",
     "a": [
      [
       "look",
@@ -1879,7 +1962,7 @@ window.HISTORIAS = [
     "cu": "cu-28"
    },
    {
-    "cap": "t1-095",
+    "cap": "t1-102",
     "actor": "Documentador",
     "titulo": "Pagos a una JNC: la contraparte",
     "texto": "Antes de redactar, Diego vuelve a Vinculados: Exportadora Demo Holdings (Bahamas, JNC) recibe pagos del encargo, as\xed que el 3.1 no se redacta hasta documentar sus funciones, activos, riesgos y todos sus costos con soporte (RN-PT-74).",
@@ -1896,7 +1979,7 @@ window.HISTORIAS = [
     "cu": "cu-62"
    },
    {
-    "cap": "t1-096",
+    "cap": "t1-103",
     "actor": "Documentador",
     "titulo": "Contraparte documentada",
     "texto": "Escribe funciones, activos, riesgos y la estructura de costos de la contraparte y adjunta el detalle de costos: el insumo del 3.1 queda completo.",
@@ -1917,7 +2000,37 @@ window.HISTORIAS = [
     "cu": "cu-62"
    },
    {
-    "cap": "t1-097",
+    "cap": "t1-104",
+    "actor": "Documentador",
+    "titulo": "El paquete del 1125, con el ajuste",
+    "texto": "El paquete del 1125 que se gener\xf3 antes del an\xe1lisis qued\xf3 Desactualizado: no tra\xeda el ajuste. Diego vuelve a la Matriz y lo genera de nuevo; ahora el registro analizado lleva el ajuste confirmado en la casilla 86.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ],
+    "cu": "cu-26"
+   },
+   {
+    "cap": "t1-105",
+    "actor": "Sistema",
+    "titulo": "Pasan 13 d\xedas: 3 de agosto",
+    "texto": "El 27 de julio el proceso diario dispar\xf3 el flujo de la notificaci\xf3n del pa\xeds por pa\xeds, 45 d\xedas antes del vencimiento. El lunes 3 de agosto, con el an\xe1lisis cerrado, Diego empieza a redactar el informe local.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "cu": "cu-48"
+   },
+   {
+    "cap": "t1-106",
     "actor": "Documentador",
     "titulo": "El \xe1rbol del documento",
     "texto": "En Documento, Diego ve el \xe1rbol del informe local anclado a la versi\xf3n de la biblioteca, con el protocolo y los insumos de cada subt\xedtulo.",
@@ -1942,7 +2055,7 @@ window.HISTORIAS = [
     "cu": "cu-34"
    },
    {
-    "cap": "t1-098",
+    "cap": "t1-107",
     "actor": "Documentador",
     "titulo": "Redacci\xf3n asistida",
     "texto": "En el subt\xedtulo 2.2 pulsa \xabGenerar\xbb: el borrador marca en amarillo cada cifra que debe validarse contra su fuente (marcas de validaci\xf3n).",
@@ -1963,10 +2076,10 @@ window.HISTORIAS = [
     "cu": "cu-35"
    },
    {
-    "cap": "t1-099",
+    "cap": "t1-108",
     "actor": "Documentador",
     "titulo": "No se aprueba con marcas",
-    "texto": "Acepta el borrador e intenta aprobar el subt\xedtulo: no se puede con marcas pendientes (RN-PT-85).",
+    "texto": "Acepta el borrador e intenta aprobar el subt\xedtulo: no se puede con marcas pendientes (RN-PT-82).",
     "a": [
      [
       "click",
@@ -1980,7 +2093,7 @@ window.HISTORIAS = [
     "cu": "cu-36"
    },
    {
-    "cap": "t1-100",
+    "cap": "t1-109",
     "actor": "Documentador",
     "titulo": "Valida la cifra con su fuente",
     "texto": "Pulsa \xabValidar la cifra\xbb: el sistema le pide, sin nada precargado, el dato que ley\xf3 y el soporte del expediente donde lo ley\xf3. Diego escribe la cifra y elige el soporte.",
@@ -2001,7 +2114,7 @@ window.HISTORIAS = [
     "cu": "cu-36"
    },
    {
-    "cap": "t1-101",
+    "cap": "t1-110",
     "actor": "Documentador",
     "titulo": "Subt\xedtulo aprobado",
     "texto": "Sin marcas pendientes, aprueba el subt\xedtulo. El avance del documento sube.",
@@ -2018,7 +2131,7 @@ window.HISTORIAS = [
     "cu": "cu-36"
    },
    {
-    "cap": "t1-102",
+    "cap": "t1-111",
     "actor": "Documentador",
     "titulo": "Genera el resto",
     "texto": "Pulsa \xabGenerar todo\xbb: el sistema redacta los dem\xe1s subt\xedtulos con los datos del encargo.",
@@ -2035,10 +2148,10 @@ window.HISTORIAS = [
     "cu": "cu-35"
    },
    {
-    "cap": "t1-103",
+    "cap": "t1-112",
     "actor": "Documentador",
     "titulo": "Revisa y aprueba cada subt\xedtulo",
-    "texto": "Diego valida cada cifra con su fuente del expediente y aprueba los subt\xedtulos uno por uno hasta el 100 %.",
+    "texto": "Diego repite con cada subt\xedtulo lo que hizo con el 2.2: acepta el borrador, valida cada cifra marcada escribiendo el dato y eligiendo su soporte del expediente, y aprueba. Aqu\xed se muestra el resultado, con el avance en 100 %; cada validaci\xf3n y cada aprobaci\xf3n quedan una por una en la bit\xe1cora.",
     "a": [
      [
       "look",
@@ -2052,7 +2165,7 @@ window.HISTORIAS = [
     "cu": "cu-36"
    },
    {
-    "cap": "t1-104",
+    "cap": "t1-113",
     "actor": "Documentador",
     "titulo": "Verificaci\xf3n cruzada: un residuo",
     "texto": "Pulsa \xabVerificar\xbb: el sistema cruza el documento con la matriz, el rango y la declaraci\xf3n (cotejo AL-DI) y busca residuos. Encuentra uno: el c\xf3digo de pregunta \xabF3.1\xbb qued\xf3 en el texto del 2.5 (RN-PT-88). El documento no pasa a Candidato.",
@@ -2077,7 +2190,7 @@ window.HISTORIAS = [
     "cu": "cu-37"
    },
    {
-    "cap": "t1-105",
+    "cap": "t1-114",
     "actor": "Documentador",
     "titulo": "Quita el residuo",
     "texto": "Pulsa \xabQuitar residuos\xbb: se eliminan del texto los c\xf3digos de pregunta y cualquier nombre de otro cliente de la firma.",
@@ -2090,7 +2203,7 @@ window.HISTORIAS = [
     "cu": "cu-38"
    },
    {
-    "cap": "t1-106",
+    "cap": "t1-115",
     "actor": "Sistema",
     "titulo": "Documento Candidato",
     "texto": "Vuelve a verificar: sin residuos y con el cotejo AL-DI sin diferencias, el documento queda Candidato.",
@@ -2107,7 +2220,20 @@ window.HISTORIAS = [
     "cu": "cu-37"
    },
    {
-    "cap": "t1-107",
+    "cap": "t1-116",
+    "actor": "Sistema",
+    "titulo": "Pasan 7 d\xedas: 10 de agosto",
+    "texto": "El informe local qued\xf3 Candidato el 3 de agosto. El lunes 10 la firma se ocupa del informe maestro y del pa\xeds por pa\xeds.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "cu": "cu-48"
+   },
+   {
+    "cap": "t1-117",
     "actor": "Gerente",
     "titulo": "El informe maestro lo prepara el grupo",
     "texto": "El encargo debe informe maestro. Andr\xe9s abre Maestro y CbC y marca que hay un solo informe maestro del grupo: lo prepara la casa matriz y la firma no lo redacta.",
@@ -2124,7 +2250,7 @@ window.HISTORIAS = [
     "cu": "cu-65"
    },
    {
-    "cap": "t1-108",
+    "cap": "t1-118",
     "actor": "Documentador",
     "titulo": "Adjunta el informe del grupo",
     "texto": "Diego adjunta al expediente el informe maestro que entreg\xf3 el grupo: los cinco bloques quedan cubiertos por ese documento.",
@@ -2145,7 +2271,7 @@ window.HISTORIAS = [
     "cu": "cu-65"
    },
    {
-    "cap": "t1-109",
+    "cap": "t1-119",
     "actor": "Documentador",
     "titulo": "Notificaci\xf3n del pa\xeds por pa\xeds",
     "texto": "El grupo no llega al umbral en Colombia y presenta en otro pa\xeds: la entidad solo notifica qui\xe9n presenta, dentro de la declaraci\xf3n informativa. Diego trae los datos del F6 y escribe el n\xfamero de identificaci\xf3n de la matriz.",
@@ -2166,7 +2292,7 @@ window.HISTORIAS = [
     "cu": "cu-68"
    },
    {
-    "cap": "t1-110",
+    "cap": "t1-120",
     "actor": "Socia",
     "titulo": "La socia decide la compuerta C-AM",
     "texto": "Sof\xeda abre Maestro y CbC: la compuerta C-AM le muestra qu\xe9 insumos del grupo hay. Es una decisi\xf3n suya, no un c\xe1lculo del sistema.",
@@ -2187,7 +2313,7 @@ window.HISTORIAS = [
     "cu": "cu-65"
    },
    {
-    "cap": "t1-111",
+    "cap": "t1-121",
     "actor": "Sistema",
     "titulo": "C-AM aprobada",
     "texto": "La compuerta queda aprobada con el nombre de la socia y la fecha.",
@@ -2204,7 +2330,20 @@ window.HISTORIAS = [
     "cu": "cu-65"
    },
    {
-    "cap": "t1-112",
+    "cap": "t1-122",
+    "actor": "Sistema",
+    "titulo": "Pasan 2 d\xedas: 12 de agosto",
+    "texto": "El mi\xe9rcoles 12 de agosto Calidad revisa el encargo antes de la emisi\xf3n.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "cu": "cu-48"
+   },
+   {
+    "cap": "t1-123",
     "actor": "Calidad",
     "titulo": "Calidad registra un hallazgo",
     "texto": "Carla (calidad) revisa el encargo y abre un hallazgo A de tipo rango: \xabComparable Nueve S.A.\xbb es un comercializador sin planta, no es comparable con un fabricante. Pulsa \xabGuardar\xbb sin elegir el soporte.",
@@ -2229,7 +2368,7 @@ window.HISTORIAS = [
     "cu": "cu-39"
    },
    {
-    "cap": "t1-113",
+    "cap": "t1-124",
     "actor": "Sistema",
     "titulo": "Sin soporte no se guarda",
     "texto": "El hallazgo no se guarda: debe citar el soporte del expediente (RI-nn) que lo evidencia (RN-PT-91).",
@@ -2246,10 +2385,10 @@ window.HISTORIAS = [
     "cu": "cu-39"
    },
    {
-    "cap": "t1-114",
+    "cap": "t1-125",
     "actor": "Calidad",
     "titulo": "Hallazgo abierto",
-    "texto": "Elige el soporte del expediente y guarda. El hallazgo queda Abierto y el sem\xe1foro del encargo cambia.",
+    "texto": "Elige como soporte la consulta de la base de comparables que qued\xf3 en el expediente, donde consta la actividad de ese comparable, y guarda. El hallazgo queda Abierto y el sem\xe1foro del encargo cambia.",
     "a": [
      [
       "look",
@@ -2267,7 +2406,7 @@ window.HISTORIAS = [
     "cu": "cu-40"
    },
    {
-    "cap": "t1-115",
+    "cap": "t1-126",
     "actor": "Socia",
     "titulo": "Emisi\xf3n bloqueada",
     "texto": "Sof\xeda (socia) intenta aprobar la emisi\xf3n: C-EMI no pasa con un hallazgo A abierto (RN-PT-92).",
@@ -2288,7 +2427,7 @@ window.HISTORIAS = [
     "cu": "cu-42"
    },
    {
-    "cap": "t1-116",
+    "cap": "t1-127",
     "actor": "Documentador",
     "titulo": "El documentador no aprueba la emisi\xf3n",
     "texto": "Diego intenta aprobar la emisi\xf3n \xe9l mismo: no puede, la emisi\xf3n la aprueba el socio y nunca quien document\xf3 (RN-PT-93).",
@@ -2305,7 +2444,7 @@ window.HISTORIAS = [
     "cu": "cu-41"
    },
    {
-    "cap": "t1-117",
+    "cap": "t1-128",
     "actor": "Documentador",
     "titulo": "Tampoco cierra el hallazgo",
     "texto": "Intenta cerrar el hallazgo: tampoco puede. Solo Calidad lo cierra, con evidencia de la correcci\xf3n.",
@@ -2322,7 +2461,20 @@ window.HISTORIAS = [
     "cu": "cu-40"
    },
    {
-    "cap": "t1-118",
+    "cap": "t1-129",
+    "actor": "Sistema",
+    "titulo": "Pasan 6 d\xedas: 18 de agosto",
+    "texto": "El hallazgo queda abierto y la emisi\xf3n, bloqueada. El martes 18 de agosto (el lunes 17 fue festivo) Diego corrige la causa.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "cu": "cu-48"
+   },
+   {
+    "cap": "t1-130",
     "actor": "Documentador",
     "titulo": "Rechaza el comparable",
     "texto": "Diego corrige la causa: en An\xe1lisis rechaza \xabComparable Nueve S.A.\xbb con su motivo.",
@@ -2339,7 +2491,7 @@ window.HISTORIAS = [
     "cu": "cu-29"
    },
    {
-    "cap": "t1-119",
+    "cap": "t1-131",
     "actor": "Sistema",
     "titulo": "Secciones desactualizadas",
     "texto": "El rango cambi\xf3: las secciones que usan el rango (resumen ejecutivo, 3.10 y conclusi\xf3n) y el paquete de la declaraci\xf3n quedan Desactualizados, y el documento sale de Candidato (RN-PT-81).",
@@ -2368,7 +2520,7 @@ window.HISTORIAS = [
     "cu": "cu-32"
    },
    {
-    "cap": "t1-120",
+    "cap": "t1-132",
     "actor": "Sistema",
     "titulo": "El ajuste vuelve a quedar por confirmar",
     "texto": "En An\xe1lisis, la mediana cambi\xf3 y la confirmaci\xf3n anterior ya no vale: el ajuste aparece otra vez por confirmar, con la propuesta recalculada. Diego pulsa \xabConfirmar el ajuste\xbb.",
@@ -2393,10 +2545,10 @@ window.HISTORIAS = [
     "cu": "cu-31"
    },
    {
-    "cap": "t1-121",
+    "cap": "t1-133",
     "actor": "Documentador",
     "titulo": "Confirma el ajuste nuevo",
-    "texto": "La ventana trae la propuesta calculada con el rango vigente. Diego la confirma.",
+    "texto": "La ventana trae la propuesta calculada con el rango vigente. Baj\xf3 de $ 165.200.000 a $ 134.000.000 al salir ese comparable. Diego la confirma.",
     "a": [
      [
       "look",
@@ -2410,7 +2562,7 @@ window.HISTORIAS = [
     "cu": "cu-31"
    },
    {
-    "cap": "t1-122",
+    "cap": "t1-134",
     "actor": "Sistema",
     "titulo": "Ajuste confirmado con el rango vigente",
     "texto": "Confirmado: la casilla 86 queda con la cifra del rango nuevo y el informe la tomar\xe1 al regenerar las secciones.",
@@ -2427,7 +2579,7 @@ window.HISTORIAS = [
     "cu": "cu-31"
    },
    {
-    "cap": "t1-123",
+    "cap": "t1-135",
     "actor": "Documentador",
     "titulo": "Rehace el 3.10",
     "texto": "Vuelve al Documento, abre el 3.10 y pulsa \xabGenerar\xbb: el nuevo borrador trae el rango recalculado y el ajuste confirmado.",
@@ -2448,7 +2600,7 @@ window.HISTORIAS = [
     "cu": "cu-35"
    },
    {
-    "cap": "t1-124",
+    "cap": "t1-136",
     "actor": "Documentador",
     "titulo": "Aprueba las tres secciones",
     "texto": "Acepta y aprueba el 3.10, y hace lo mismo con el resumen ejecutivo y la conclusi\xf3n. El avance vuelve al 100 %.",
@@ -2469,10 +2621,10 @@ window.HISTORIAS = [
     "cu": "cu-36"
    },
    {
-    "cap": "t1-125",
+    "cap": "t1-137",
     "actor": "Documentador",
-    "titulo": "Verifica de nuevo",
-    "texto": "Vuelve a pulsar \xabVerificar\xbb: sin residuos y sin diferencias con la declaraci\xf3n, el documento queda otra vez Candidato.",
+    "titulo": "Verificaci\xf3n detenida: falta el paquete vigente",
+    "texto": "Pulsa \xabVerificar\xbb. El sistema no corre el cotejo: el paquete de la declaraci\xf3n qued\xf3 Desactualizado con el cambio del rango, y el informe se coteja contra el paquete vigente, no contra uno viejo (RN-PT-81).",
     "a": [
      [
       "click",
@@ -2490,10 +2642,10 @@ window.HISTORIAS = [
     "cu": "cu-37"
    },
    {
-    "cap": "t1-126",
+    "cap": "t1-138",
     "actor": "Documentador",
     "titulo": "Regenera el paquete",
-    "texto": "En la Matriz, el paquete del 1125 sigue Desactualizado por los cambios del rango. Diego lo genera de nuevo con el rango vigente.",
+    "texto": "Diego va a la Matriz y genera de nuevo el paquete del 1125: la casilla 86 lleva el ajuste que confirm\xf3 hoy.",
     "a": [
      [
       "look",
@@ -2507,10 +2659,44 @@ window.HISTORIAS = [
     "cu": "cu-26"
    },
    {
-    "cap": "t1-127",
+    "cap": "t1-139",
+    "actor": "Documentador",
+    "titulo": "Verifica de nuevo",
+    "texto": "Vuelve al Documento y pulsa \xabVerificar\xbb: con el paquete vigente, sin residuos y sin diferencias con la declaraci\xf3n, el documento queda otra vez Candidato.",
+    "a": [
+     [
+      "click",
+      1
+     ],
+     [
+      "look",
+      2
+     ],
+     [
+      "look",
+      3
+     ]
+    ],
+    "cu": "cu-37"
+   },
+   {
+    "cap": "t1-140",
+    "actor": "Sistema",
+    "titulo": "Pasan 2 d\xedas: 20 de agosto",
+    "texto": "Diego avisa a Calidad que la correcci\xf3n est\xe1 lista. El jueves 20 de agosto Carla la revisa.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "cu": "cu-48"
+   },
+   {
+    "cap": "t1-141",
     "actor": "Calidad",
     "titulo": "Cierre con evidencia",
-    "texto": "Carla verifica la correcci\xf3n y cierra el hallazgo escribiendo la evidencia y el soporte del expediente.",
+    "texto": "Carla verifica la correcci\xf3n y cierra el hallazgo: escribe la evidencia y cita el mismo soporte del expediente, la consulta de la base.",
     "a": [
      [
       "fill",
@@ -2528,7 +2714,7 @@ window.HISTORIAS = [
     "cu": "cu-40"
    },
    {
-    "cap": "t1-128",
+    "cap": "t1-142",
     "actor": "Sistema",
     "titulo": "Hallazgo cerrado",
     "texto": "El hallazgo queda Cerrado, con qui\xe9n, cu\xe1ndo y la evidencia; el sem\xe1foro se recalcula.",
@@ -2545,10 +2731,44 @@ window.HISTORIAS = [
     "cu": "cu-40"
    },
    {
-    "cap": "t1-129",
+    "cap": "t1-143",
+    "actor": "Sistema",
+    "titulo": "Pasan 4 d\xedas: 24 de agosto",
+    "texto": "Sin hallazgos abiertos, el encargo llega a la socia el lunes 24 de agosto. Faltan 17 d\xedas para el vencimiento.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "cu": "cu-48"
+   },
+   {
+    "cap": "t1-144",
+    "actor": "Socia",
+    "titulo": "La socia ve el ajuste antes de aprobar",
+    "texto": "Sof\xeda abre el encargo. Junto a las compuertas, el resumen le muestra el resultado del estudio: el indicador de la parte analizada qued\xf3 por debajo del rango y el ajuste a la mediana que confirm\xf3 Diego es de $ 134.000.000 (casilla 86 del 1125). Empez\xf3 en $ 165.200.000 y baj\xf3 al rechazar el comparable que objet\xf3 Calidad. Es la cifra que el cliente llevar\xe1 a su renta: la socia decide la emisi\xf3n con ella a la vista.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ],
+     [
+      "click",
+      3
+     ]
+    ],
+    "cu": "cu-42"
+   },
+   {
+    "cap": "t1-145",
     "actor": "Socia",
     "titulo": "La socia aprueba la emisi\xf3n",
-    "texto": "Sof\xeda aprueba la emisi\xf3n: sin hallazgos A abiertos, sin residuos, con el documento en Candidato, el informe maestro cubierto, la notificaci\xf3n completa y las compuertas C-AM y C-EXT decididas, la compuerta C-EMI pasa. Si algo de eso cambia despu\xe9s, la aprobaci\xf3n se cae.",
+    "texto": "Sof\xeda aprueba la emisi\xf3n: sin hallazgos A abiertos, sin residuos, con el documento en Candidato, el informe maestro cubierto, la notificaci\xf3n completa y las compuertas C-AM y C-EXT decididas, la compuerta C-EMI pasa. En la bit\xe1cora queda que aprob\xf3 con el ajuste a la vista. Si algo de eso cambia despu\xe9s, la aprobaci\xf3n se cae.",
     "a": [
      [
       "look",
@@ -2562,7 +2782,7 @@ window.HISTORIAS = [
     "cu": "cu-42"
    },
    {
-    "cap": "t1-130",
+    "cap": "t1-146",
     "actor": "Socia",
     "titulo": "Exposici\xf3n si se presenta tarde",
     "texto": "Antes de publicar, Sof\xeda calcula la exposici\xf3n del cliente si presentara 12 d\xedas h\xe1biles tarde, con la reducci\xf3n del art\xedculo 640 del ET (se paga el 50 %): la sanci\xf3n sale con su base, su m\xednimo y su fuente legal. Es una estimaci\xf3n de exposici\xf3n, no una liquidaci\xf3n.",
@@ -2587,7 +2807,7 @@ window.HISTORIAS = [
     "cu": "cu-45"
    },
    {
-    "cap": "t1-131",
+    "cap": "t1-147",
     "actor": "Gerente",
     "titulo": "Publicar al cliente",
     "texto": "Andr\xe9s publica los entregables al portal del cliente desde la pesta\xf1a Documento.",
@@ -2600,7 +2820,7 @@ window.HISTORIAS = [
     "cu": "cu-43"
    },
    {
-    "cap": "t1-132",
+    "cap": "t1-148",
     "actor": "Sistema",
     "titulo": "Entregables publicados",
     "texto": "Quedan publicados con su versi\xf3n y huella. Al cliente le llega un aviso sin adjuntos.",
@@ -2617,7 +2837,20 @@ window.HISTORIAS = [
     "cu": "cu-43"
    },
    {
-    "cap": "t1-133",
+    "cap": "t1-149",
+    "actor": "Sistema",
+    "titulo": "Pasan 2 d\xedas: 26 de agosto",
+    "texto": "Los entregables quedaron publicados el 24 y al cliente le lleg\xf3 el aviso, sin adjuntos. Nicol\xe1s entra al portal el mi\xe9rcoles 26 de agosto.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "cu": "cu-48"
+   },
+   {
+    "cap": "t1-150",
     "actor": "Cliente",
     "titulo": "El cliente descarga",
     "texto": "Nicol\xe1s abre el paso 2 de su encargo, \xabVer entregables\xbb, y genera el enlace de descarga: vence a los 15 minutos (RN-PT-97).",
@@ -2638,7 +2871,7 @@ window.HISTORIAS = [
     "cu": "cu-43"
    },
    {
-    "cap": "t1-134",
+    "cap": "t1-151",
     "actor": "Cliente",
     "titulo": "Enlace vencido",
     "texto": "Descarga el archivo. Pasan 16 minutos (reloj simulado) e intenta descargar de nuevo con el mismo enlace: ya venci\xf3 y queda en la bit\xe1cora.",
@@ -2655,10 +2888,100 @@ window.HISTORIAS = [
     "cu": "cu-43"
    },
    {
-    "cap": "t1-135",
+    "cap": "t1-152",
+    "actor": "Cliente",
+    "titulo": "El resultado del estudio, en el portal",
+    "texto": "Debajo de los entregables, el portal le muestra a Nicol\xe1s el resultado del estudio: su margen qued\xf3 por debajo del rango de mercado y el informe concluye un ajuste a la mediana de $ 134.000.000, que va en la casilla 86 del formato 1125 y se refleja en su declaraci\xf3n de renta. La cifra solo se ve dentro del portal: los correos nunca llevan cifras (RN-PT-96).",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "click",
+      2
+     ]
+    ],
+    "cu": "cu-43"
+   },
+   {
+    "cap": "t1-153",
+    "actor": "Sistema",
+    "titulo": "Queda constancia de que lo vio",
+    "texto": "Nicol\xe1s pulsa \xabEnterado\xbb: queda escrito qui\xe9n lo vio y cu\xe1ndo, y la firma lo ve en la bit\xe1cora del encargo. Con esa cifra el cliente prepara su presentaci\xf3n con la firma.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ],
+    "cu": "cu-43"
+   },
+   {
+    "cap": "t1-154",
+    "actor": "Sistema",
+    "titulo": "Pasan 8 d\xedas: 3 de septiembre",
+    "texto": "El cliente a\xfan no ha presentado. El jueves 3 de septiembre, siete d\xedas antes del vencimiento, el proceso diario env\xeda el primer recordatorio al equipo y al cliente (RN-PT-24).",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "cu": "cu-48"
+   },
+   {
+    "cap": "t1-155",
+    "actor": "Sistema",
+    "titulo": "Pasan 4 d\xedas: 7 de septiembre",
+    "texto": "El lunes 7 de septiembre sale el recordatorio de tres d\xedas. Y como faltan tres d\xedas h\xe1biles para el vencimiento, el proceso diario crea la tarea del cliente \xabVerificar RUT e IFE\xbb: sin el RUT al d\xeda y la firma electr\xf3nica vigente del representante no se puede presentar (RN-PT-23).",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "cu": "cu-48"
+   },
+   {
+    "cap": "t1-156",
+    "actor": "Cliente",
+    "titulo": "Verifica el RUT y la firma electr\xf3nica",
+    "texto": "Nicol\xe1s abre su encargo y ve la tarea pendiente. Confirma que el RUT est\xe1 actualizado y que la firma electr\xf3nica del representante legal est\xe1 vigente, y va a pulsar \xabMarcar verificado\xbb. Si nadie la marcara, ma\xf1ana la tarea subir\xeda a la socia.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "click",
+      2
+     ]
+    ],
+    "cu": "cu-58"
+   },
+   {
+    "cap": "t1-157",
+    "actor": "Sistema",
+    "titulo": "Pasa 1 d\xeda: 8 de septiembre",
+    "texto": "Nicol\xe1s marca la tarea como verificada y queda en la bit\xe1cora. El martes 8 de septiembre, dos d\xedas antes del vencimiento, presenta en el portal de la DIAN con su firma electr\xf3nica: el sistema no presenta por \xe9l.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "cu": "cu-48"
+   },
+   {
+    "cap": "t1-158",
     "actor": "Cliente",
     "titulo": "Acuse de la declaraci\xf3n",
-    "texto": "Tras presentar en el portal de la DIAN, Nicol\xe1s pasa al paso 3 del encargo y pulsa \xabCargar acuse\xbb en la declaraci\xf3n informativa. El di\xe1logo le dice qu\xe9 se espera: el formulario, el NIT, el a\xf1o y la versi\xf3n publicada. Por error elige el acuse de otra declaraci\xf3n (un formulario 110 del a\xf1o anterior), y escribe el n\xfamero y la fecha de presentaci\xf3n.",
+    "texto": "Ya present\xf3. Nicol\xe1s vuelve al portal de la firma, pasa al paso 3 del encargo y pulsa \xabCargar acuse\xbb en la declaraci\xf3n informativa. El di\xe1logo le dice qu\xe9 se espera: el formulario, el NIT, el a\xf1o y la versi\xf3n publicada. Por error elige el acuse de otra declaraci\xf3n (un formulario 110 del a\xf1o anterior), y escribe el n\xfamero y la fecha de presentaci\xf3n.",
     "a": [
      [
       "look",
@@ -2684,7 +3007,7 @@ window.HISTORIAS = [
     "cu": "cu-44"
    },
    {
-    "cap": "t1-136",
+    "cap": "t1-159",
     "actor": "Sistema",
     "titulo": "Acuse rechazado",
     "texto": "El sistema compara el archivo con la obligaci\xf3n: no es el formulario, ni el NIT, ni el a\xf1o. No lo acepta, la obligaci\xf3n sigue sin presentar y el rechazo queda en la bit\xe1cora.",
@@ -2701,7 +3024,7 @@ window.HISTORIAS = [
     "cu": "cu-44"
    },
    {
-    "cap": "t1-137",
+    "cap": "t1-160",
     "actor": "Cliente",
     "titulo": "Acuse correcto",
     "texto": "Elige el archivo que s\xed corresponde y lo carga: la declaraci\xf3n informativa queda Presentada, con el acuse guardado en el expediente y ligado a la versi\xf3n publicada. El pa\xeds por pa\xeds queda notificado con ese mismo acuse, porque viaja dentro de la declaraci\xf3n.",
@@ -2718,7 +3041,7 @@ window.HISTORIAS = [
     "cu": "cu-44"
    },
    {
-    "cap": "t1-138",
+    "cap": "t1-161",
     "actor": "Cliente",
     "titulo": "Todas las obligaciones presentadas",
     "texto": "Carga igual los acuses del informe local y del informe maestro. El pa\xeds por pa\xeds no tiene acuse propio: qued\xf3 notificado dentro de la declaraci\xf3n. Con todos los acuses, el encargo queda Presentado.",
@@ -2739,10 +3062,10 @@ window.HISTORIAS = [
     "cu": "cu-44"
    },
    {
-    "cap": "t1-139",
+    "cap": "t1-162",
     "actor": "Gerente",
     "titulo": "Bit\xe1cora completa",
-    "texto": "Andr\xe9s abre la bit\xe1cora: cada paso de la temporada qued\xf3 registrado con qui\xe9n y cu\xe1ndo, desde la creaci\xf3n hasta el \xfaltimo acuse.",
+    "texto": "Andr\xe9s abre la bit\xe1cora: cada paso de la temporada qued\xf3 registrado con qui\xe9n y cu\xe1ndo, desde la creaci\xf3n del 2 de marzo hasta el \xfaltimo acuse del 8 de septiembre.",
     "a": [
      [
       "look",
@@ -2756,7 +3079,7 @@ window.HISTORIAS = [
     "cu": "cu-44"
    },
    {
-    "cap": "t1-140",
+    "cap": "t1-163",
     "actor": "Gerente",
     "titulo": "Tablero al final",
     "texto": "En el tablero de tareas las tarjetas del encargo quedaron en la columna Presentado.",
@@ -2769,7 +3092,7 @@ window.HISTORIAS = [
     "cu": "cu-21"
    },
    {
-    "cap": "t1-141",
+    "cap": "t1-164",
     "actor": "Socia",
     "titulo": "La grilla de encargos",
     "texto": "Sof\xeda busca el encargo en la grilla de encargos: lo ve en etapa Presentado, con su avance, sem\xe1foro y operaciones con vinculados.",
@@ -2786,7 +3109,7 @@ window.HISTORIAS = [
     "cu": "cu-14"
    },
    {
-    "cap": "t1-142",
+    "cap": "t1-165",
     "actor": "Calidad",
     "titulo": "Mejora continua",
     "texto": "En la Biblioteca, Carla ve los hallazgos que se repiten entre encargos. El de rango del encargo nuevo ya suma 2 encargos; al llegar a 3 se enciende la alerta y se puede proponer la mejora a la biblioteca.",
@@ -2803,10 +3126,10 @@ window.HISTORIAS = [
     "cu": "cu-47"
    },
    {
-    "cap": "t1-143",
+    "cap": "t1-166",
     "actor": "Socia",
     "titulo": "Cartera de la firma",
-    "texto": "Sof\xeda ve la cartera: el encargo nuevo suma en Presentados y sale de los vencimientos pendientes.",
+    "texto": "Sof\xeda ve la cartera al 8 de septiembre: el encargo nuevo suma en Presentados. Los dem\xe1s encargos de ejemplo de la maqueta no se trabajaron en esta simulaci\xf3n; por eso aparecen con el vencimiento a pocos d\xedas, en amarillo o en rojo: as\xed se ve en la cartera un encargo que se queda quieto.",
     "a": [
      [
       "look",
@@ -3054,7 +3377,7 @@ window.HISTORIAS = [
     "cap": "h2-03",
     "actor": "Sistema",
     "titulo": "Versi\xf3n 4 publicada",
-    "texto": "La v4 queda en el historial. Los 10 encargos activos siguen anclados a la v3: el 2.9 solo llegar\xe1 a los encargos nuevos (RN-PT-04).",
+    "texto": "La v4 queda en el historial. Los 13 encargos que ya exist\xedan siguen anclados a la v3: el 2.9 solo llegar\xe1 a los encargos nuevos (RN-PT-04).",
     "a": [
      [
       "look",
@@ -3230,7 +3553,7 @@ window.HISTORIAS = [
     "cap": "h2-11",
     "actor": "Sistema",
     "titulo": "Obligaciones con su porqu\xe9",
-    "texto": "El sistema muestra qu\xe9 obligaciones tiene el cliente y por qu\xe9: la regla, la cifra que la activ\xf3 y la fuente legal. Por la operaci\xf3n con Bahamas declara aunque no supere los topes. El asistente advierte que la sujeci\xf3n es preliminar: sale de cifras que digit\xf3 la firma y queda en firme cuando el cliente entregue el F1 y la matriz y la firma los acepte.",
+    "texto": "El sistema muestra qu\xe9 obligaciones tiene el cliente y por qu\xe9: la regla, la cifra que la activ\xf3 y la fuente legal. Declara porque supera el tope de patrimonio o de ingresos y tiene operaciones con vinculados, como lo dice la pantalla junto a cada obligaci\xf3n. El asistente advierte que la sujeci\xf3n es preliminar: sale de cifras que digit\xf3 la firma y queda en firme cuando el cliente entregue el F1 y la matriz y la firma los acepte.",
     "a": [
      [
       "look",
@@ -3264,7 +3587,7 @@ window.HISTORIAS = [
     "cap": "h2-13",
     "actor": "Sistema",
     "titulo": "Encargo creado en Borrador",
-    "texto": "ENC-25-011 aparece en la grilla con sus obligaciones, su vencimiento y su sem\xe1foro. Nace en Borrador: ning\xfan flujo se dispara hasta que la socia lo active.",
+    "texto": "ENC-25-014 aparece en la grilla con sus obligaciones, su vencimiento y su sem\xe1foro. Nace en Borrador: ning\xfan flujo se dispara hasta que la socia lo active.",
     "a": [
      [
       "look",
@@ -3391,7 +3714,7 @@ window.HISTORIAS = [
     "cap": "h2-18c",
     "actor": "Gerente",
     "titulo": "Formularios vinculados",
-    "texto": "En la pesta\xf1a Aplicaciones est\xe1n los formularios del constructor que el flujo conect\xf3 a su primer nodo: F1 a F6 y la MAT (FORX-201 a FORX-204), con su estado. El cliente los diligencia en su portal con el mismo renderer.",
+    "texto": "En la pesta\xf1a Aplicaciones est\xe1n los formularios del constructor que el flujo conect\xf3 a su primer nodo: F1 a F6 y la MAT (FORX-201 a FORX-207), con su estado, que el cliente diligencia en su portal con el mismo renderer, y el F-C3 (FORX-208), que llena la firma en el an\xe1lisis.",
     "a": [
      [
       "click",
@@ -4060,7 +4383,7 @@ window.HISTORIAS = [
     "cap": "h5-11",
     "actor": "Socia",
     "titulo": "C-ARR bloqueada: falta el F2",
-    "texto": "Mientras tanto Mario envi\xf3 el F1, el F3, el F5 y el F6 y Andr\xe9s los acept\xf3, junto con el F4 (no se muestra). El F2 (riesgos) sigue sin calificar. Sof\xeda (socia) pulsa \xabAprobar insumos (C-ARR)\xbb: no puede, sin todos los formularios que aplican aceptados no hay arranque (RN-PT-40).",
+    "texto": "Mientras tanto Mario envi\xf3 el F1, el F3, el F5 y el F6 y Andr\xe9s los acept\xf3, junto con el F4 (no se muestra). El F2 (riesgos) sigue sin calificar. Sof\xeda (socia) pulsa \xabAprobar insumos (C-ARR)\xbb: no puede: sin todos los formularios que aplican aceptados no hay arranque, y eso es justo lo que vigila la compuerta.",
     "a": [
      [
       "click",
@@ -4189,7 +4512,7 @@ window.HISTORIAS = [
     "cap": "h6-02",
     "actor": "Gerente",
     "titulo": "Devuelve la MAT",
-    "texto": "Observa tambi\xe9n los estados financieros (los quiere firmados) y los anexos (los pide en Excel). Con las tres observaciones abiertas pulsa \xabDevolver\xbb: al cliente le quedar\xe1n abiertos solo esos tres campos.",
+    "texto": "Observa tambi\xe9n los estados financieros (los quiere con la firma del revisor fiscal) y los anexos (los pide en Excel). Con las tres observaciones abiertas pulsa \xabDevolver\xbb: al cliente le quedar\xe1n abiertos solo esos tres campos.",
     "a": [
      [
       "look",
@@ -5698,7 +6021,7 @@ window.HISTORIAS = [
     "cap": "h11-12",
     "actor": "Sistema",
     "titulo": "Flujos disparados",
-    "texto": "El worker dispara los flujos que llegaron a su fecha: crea sus tareas en el tablero de tareas, los encargos que estaban en \xabPor iniciar\xbb pasan a \xabInsumos del cliente\xbb y se env\xedan los formularios al cliente (correo simulado).",
+    "texto": "El worker lleva el reloj al 25 de julio y dispara los 4 flujos que llegaron a su fecha: crea sus tareas en el tablero de tareas, los encargos que estaban en \xabPor iniciar\xbb pasan a \xabInsumos del cliente\xbb y se les piden los formularios a sus clientes (correo simulado).",
     "a": [
      [
       "look",
@@ -5740,7 +6063,7 @@ window.HISTORIAS = [
     "cap": "h11-14",
     "actor": "Socia",
     "titulo": "Cartera",
-    "texto": "En Cartera, Sof\xeda ve los encargos activos, cu\xe1ntos est\xe1n en rojo y en amarillo, las barras por etapa, cu\xe1ntos vencen en las pr\xf3ximas 6 semanas (hoy ninguno) y los encargos en rojo con su motivo: solo SERVICIOS PRUEBA, por su hallazgo A.",
+    "texto": "En Cartera, Sof\xeda ve los 8 encargos activos, uno en rojo y uno en amarillo, las barras por etapa y los 3 presentados: TECNOLOG\xcdA SIMULADA ya cuenta entre ellos. En las pr\xf3ximas 6 semanas solo vence el encargo 2024 de EMPRESA DEMO (14 de agosto), y el \xfanico en rojo es SERVICIOS PRUEBA, por su hallazgo A.",
     "a": [
      [
       "look",
@@ -5765,7 +6088,7 @@ window.HISTORIAS = [
     "cap": "h11-15",
     "actor": "Sistema",
     "titulo": "Cuarenta d\xedas despu\xe9s",
-    "texto": "El reloj simulado avanza 40 d\xedas (como correr el worker cuatro veces). Los siete encargos activos vencen ahora en las pr\xf3ximas 6 semanas, y tres m\xe1s pasan a rojo por holgura negativa: el trabajo que falta ya no cabe antes del vencimiento.",
+    "texto": "El reloj simulado avanza 40 d\xedas, hasta el 3 de septiembre (como correr el worker cuatro veces), sin que nadie trabaje los encargos. Siete de los ocho activos vencen ahora en las pr\xf3ximas 6 semanas y siete est\xe1n en rojo, casi todos por holgura negativa: el trabajo que falta ya no cabe antes del vencimiento. TECNOLOG\xcdA SIMULADA, que ya present\xf3, no aparece en ninguna de las dos listas.",
     "a": [
      [
       "look",
@@ -5782,7 +6105,7 @@ window.HISTORIAS = [
     "cap": "h11-16",
     "actor": "Socia",
     "titulo": "Sem\xe1foro rojo en la grilla",
-    "texto": "Hoy, en la grilla de encargos, el indicador \xabSem\xe1foro rojo\xbb deja solo los encargos en riesgo: SERVICIOS PRUEBA, por un hallazgo A abierto.",
+    "texto": "En la grilla de encargos, el indicador \xabSem\xe1foro rojo\xbb deja solo los siete encargos en riesgo: SERVICIOS PRUEBA sigue ah\xed por su hallazgo A abierto y los dem\xe1s por el plazo.",
     "a": [
      [
       "click",
@@ -6578,7 +6901,7 @@ window.HISTORIAS = [
     "cap": "h14-21",
     "actor": "Gerente",
     "titulo": "Copiar la configuraci\xf3n a otro a\xf1o",
-    "texto": "Con el AG 2026 aprobado, Andr\xe9s pulsa en EMPRESA DEMO \xabCopiar configuraci\xf3n a otro a\xf1o\xbb: la ventana dice qu\xe9 se copia (cliente, vinculados, tipos de operaci\xf3n, m\xe9todo, alcance, programaciones) y qu\xe9 no (montos, formularios, archivos, documento).",
+    "texto": "Antes, Laura repuso la fecha de consulta de la UVT y Sof\xeda aprob\xf3 el AG 2026 (no se muestra). Con el a\xf1o aprobado, Andr\xe9s pulsa en EMPRESA DEMO \xabCopiar configuraci\xf3n a otro a\xf1o\xbb: la ventana dice qu\xe9 se copia (cliente, vinculados, tipos de operaci\xf3n, m\xe9todo, alcance, programaciones) y qu\xe9 no (montos, formularios, archivos, documento).",
     "a": [
      [
       "pick",
@@ -10948,7 +11271,7 @@ window.HISTORIAS = [
   "esperado": "Movimiento rechazado con el motivo (RN-PT-40 / C-ARR) y registrado en la bit\xe1cora.",
   "verif": {
    "ok": true,
-   "txt": "Columna Insumos del cliente \xb7 Intento bloqueado de mover T-PT-0002 a An\xe1lisis: El cliente no ha enviado F1, F2, F3, F4, F5, F6 (RN-PT-40)",
+   "txt": "Columna Insumos del cliente \xb7 Intento bloqueado de mover T-PT-0002 a An\xe1lisis: El cliente no ha enviado F1, F2, F3, F4, F5, F6",
    "errs": []
   },
   "pasos": [
@@ -10999,7 +11322,7 @@ window.HISTORIAS = [
     "cap": "cF03-02",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Resultado: rechazado",
-    "texto": "Despu\xe9s de arrastrar la tarjeta IL de EMPRESA DEMO a An\xe1lisis: rechazado. El sistema responde: \xabNo se puede mover: El cliente no ha enviado F1, F2, F3, F4, F5, F6 (RN-PT-40)\xbb.",
+    "texto": "Despu\xe9s de arrastrar la tarjeta IL de EMPRESA DEMO a An\xe1lisis: rechazado. El sistema responde: \xabNo se puede mover: El cliente no ha enviado F1, F2, F3, F4, F5, F6\xbb.",
     "a": [
      [
       "look",
@@ -11015,7 +11338,7 @@ window.HISTORIAS = [
     "cap": "cF03-03",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Movimiento rechazado con el motivo (RN-PT-40 / C-ARR) y registrado en la bit\xe1cora. Resultado obtenido: Columna Insumos del cliente \xb7 Intento bloqueado de mover T-PT-0002 a An\xe1lisis: El cliente no ha enviado F1, F2, F3, F4, F5, F6 (RN-PT-40).",
+    "texto": "Resultado esperado: Movimiento rechazado con el motivo (RN-PT-40 / C-ARR) y registrado en la bit\xe1cora. Resultado obtenido: Columna Insumos del cliente \xb7 Intento bloqueado de mover T-PT-0002 a An\xe1lisis: El cliente no ha enviado F1, F2, F3, F4, F5, F6.",
     "a": [
      [
       "look",
@@ -11228,7 +11551,7 @@ window.HISTORIAS = [
   "esperado": "El sistema rechaza el cambio con el motivo de la compuerta (RN-PT-40 / C-ARR), la tarjeta no se mueve y queda en la bit\xe1cora.",
   "verif": {
    "ok": true,
-   "txt": "Columna Insumos del cliente \xb7 Intento bloqueado de mover T-PT-0002 a An\xe1lisis: El cliente no ha enviado F1, F2, F3, F4, F5, F6 (RN-PT-40)",
+   "txt": "Columna Insumos del cliente \xb7 Intento bloqueado de mover T-PT-0002 a An\xe1lisis: El cliente no ha enviado F1, F2, F3, F4, F5, F6",
    "errs": []
   },
   "pasos": [
@@ -11303,7 +11626,7 @@ window.HISTORIAS = [
     "cap": "cF05-03",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Resultado: rechazado",
-    "texto": "Despu\xe9s de cambiar el Avance a An\xe1lisis: rechazado. El sistema responde: \xabNo se puede mover: El cliente no ha enviado F1, F2, F3, F4, F5, F6 (RN-PT-40)\xbb.",
+    "texto": "Despu\xe9s de cambiar el Avance a An\xe1lisis: rechazado. El sistema responde: \xabNo se puede mover: El cliente no ha enviado F1, F2, F3, F4, F5, F6\xbb.",
     "a": [
      [
       "look",
@@ -11319,7 +11642,7 @@ window.HISTORIAS = [
     "cap": "cF05-04",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: El sistema rechaza el cambio con el motivo de la compuerta (RN-PT-40 / C-ARR), la tarjeta no se mueve y queda en la bit\xe1cora. Resultado obtenido: Columna Insumos del cliente \xb7 Intento bloqueado de mover T-PT-0002 a An\xe1lisis: El cliente no ha enviado F1, F2, F3, F4, F5, F6 (RN-PT-40).",
+    "texto": "Resultado esperado: El sistema rechaza el cambio con el motivo de la compuerta (RN-PT-40 / C-ARR), la tarjeta no se mueve y queda en la bit\xe1cora. Resultado obtenido: Columna Insumos del cliente \xb7 Intento bloqueado de mover T-PT-0002 a An\xe1lisis: El cliente no ha enviado F1, F2, F3, F4, F5, F6.",
     "a": [
      [
       "look",
@@ -15993,7 +16316,7 @@ window.HISTORIAS = [
     "cap": "cC10-02",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Resultado: bloqueada por el F2 vac\xedo",
-    "texto": "Despu\xe9s de intentar aprobar C-ARR: bloqueada por el F2 vac\xedo. El sistema responde: \xabC-ARR bloqueada: F2 enviado. Sin los formularios aceptados no hay arranque (RN-PT-40)\xbb.",
+    "texto": "Despu\xe9s de intentar aprobar C-ARR: bloqueada por el F2 vac\xedo. El sistema responde: \xabC-ARR bloqueada: F2 enviado. Sin los formularios aceptados no hay arranque (compuerta C-ARR)\xbb.",
     "a": [
      [
       "look",
@@ -17750,7 +18073,7 @@ window.HISTORIAS = [
   "esperado": "El F5 figura No aplica con su motivo; la compuerta C-ARR no lo exige.",
   "verif": {
    "ok": true,
-   "txt": "F5: No aplica \xb7 C-ARR: Faltan aceptar: F1, MAT (RN-PT-40)",
+   "txt": "F5: No aplica \xb7 C-ARR: Faltan aceptar: F1, MAT",
    "errs": []
   },
   "pasos": [
@@ -17813,7 +18136,7 @@ window.HISTORIAS = [
     "cap": "cP01-03",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: El F5 figura No aplica con su motivo; la compuerta C-ARR no lo exige. Resultado obtenido: F5: No aplica \xb7 C-ARR: Faltan aceptar: F1, MAT (RN-PT-40).",
+    "texto": "Resultado esperado: El F5 figura No aplica con su motivo; la compuerta C-ARR no lo exige. Resultado obtenido: F5: No aplica \xb7 C-ARR: Faltan aceptar: F1, MAT.",
     "a": [
      [
       "look",
@@ -32248,7 +32571,7 @@ window.HISTORIAS = [
     "cap": "cNV-D05-09",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Resultado: rechazado",
-    "texto": "Despu\xe9s de arrastrar una tarjeta del encargo a Presentado: rechazado. El sistema responde: \xabNo se puede mover: El cliente no ha enviado F1, F2, F3, F4, F5, F6 (RN-PT-40)\xbb.",
+    "texto": "Despu\xe9s de arrastrar una tarjeta del encargo a Presentado: rechazado. El sistema responde: \xabNo se puede mover: El cliente no ha enviado F1, F2, F3, F4, F5, F6\xbb.",
     "a": [
      [
       "look",
@@ -47502,7 +47825,7 @@ window.HISTORIAS = [
     "cap": "cCE03-11",
     "actor": "Diego (T-DOC)",
     "titulo": "Resultado: ahora s\xed, con fuente y fecha de consulta",
-    "texto": "Despu\xe9s de consultar la base externa: ahora s\xed, con fuente y fecha de consulta. El sistema responde: \xab10 comparables importados con su fuente y fecha de consulta (simulado)\xbb.",
+    "texto": "Despu\xe9s de consultar la base externa: ahora s\xed, con fuente y fecha de consulta. El sistema responde: \xab10 comparables importados con su fuente y fecha de consulta (simulado) \xb7 consulta guardada como RI-08\xbb.",
     "a": [
      [
       "look",
@@ -51173,6 +51496,715 @@ window.HISTORIAS = [
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
     "texto": "Resultado esperado: La identificaci\xf3n viene del registro del cliente, pero el n\xfamero de vinculados y de operaciones llega en blanco y el avance en 0 %: lo que el cliente reporta es suyo, no un eco de lo que digit\xf3 la firma. Resultado obtenido: Al abrir: en blanco y 0 % \xb7 despu\xe9s: 3 vinculados escritos por el cliente, avance 13 %.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cTP01",
+  "tipo": "caso",
+  "grupo": "Temporada: calendario y cierre",
+  "roles": [
+   "T-GER"
+  ],
+  "titulo": "TP01 \xb7 Cada flujo queda con la fecha del d\xeda que le tocaba y no repite el pedido de formularios",
+  "perfil": "firma",
+  "resumen": "Hoy es 15 de julio. A TECNOLOG\xcdA SIMULADA le faltan dos flujos por disparar: el de la declaraci\xf3n (18 de julio) y el de la notificaci\xf3n del pa\xeds por pa\xeds (2 de agosto). Sus formularios ya se le pidieron al cliente con el flujo del informe local. Andr\xe9s adelanta el reloj 20 d\xedas de una vez.",
+  "ficha": "Caso automatizado TP01 \xb7 Temporada: calendario y cierre \xb7 empieza Andr\xe9s (T-GER)",
+  "esperado": "El proceso diario corre cada d\xeda del salto: la tarea de la declaraci\xf3n nace el 18 de julio y la de la notificaci\xf3n el 2 de agosto, cada una con su fecha en la bit\xe1cora, y ninguna vuelve a pedirle al cliente formularios que ya ten\xeda pedidos.",
+  "verif": {
+   "ok": true,
+   "txt": "Hoy: 04/08/2026 \xb7 declaraci\xf3n disparada el 18/07/2026 \xb7 notificaci\xf3n el 02/08/2026 \xb7 \xbfvolvi\xf3 a pedir formularios?: no",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cTP01-00",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Andr\xe9s Gerente. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cTP01-00",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir Programar actividad: los flujos que faltan y su fecha de disparo",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir Programar actividad: los flujos que faltan y su fecha de disparo.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cTP01-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: los flujos que faltan y su fecha de disparo",
+    "texto": "Despu\xe9s de abrir Programar actividad: los flujos que faltan y su fecha de disparo.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cTP01-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir el reloj de la maqueta",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el reloj de la maqueta.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cTP01-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: abrir el reloj de la maqueta",
+    "texto": "Despu\xe9s de abrir el reloj de la maqueta: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cTP01-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Escribir 20 d\xedas: del 15 de julio al 4 de agosto",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir 20 d\xedas: del 15 de julio al 4 de agosto.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cTP01-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: del 15 de julio al 4 de agosto",
+    "texto": "Despu\xe9s de escribir 20 d\xedas: del 15 de julio al 4 de agosto.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cTP01-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Adelantar el reloj: el proceso diario corre cada d\xeda del salto",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Adelantar el reloj: el proceso diario corre cada d\xeda del salto.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cTP01-04",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: el proceso diario corre cada d\xeda del salto",
+    "texto": "Despu\xe9s de adelantar el reloj: el proceso diario corre cada d\xeda del salto. El sistema responde: \xabWorker: 04/08/2026 \xb7 11 flujo(s) disparado(s)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cTP01-04",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Cerrar el reloj",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Cerrar el reloj.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cTP01-05",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: cerrar el reloj",
+    "texto": "Despu\xe9s de cerrar el reloj: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cTP01-05",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir TECNOLOG\xcdA SIMULADA \xb7 Bit\xe1cora: cada disparo con la fecha del d\xeda que le tocaba",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir TECNOLOG\xcdA SIMULADA \xb7 Bit\xe1cora: cada disparo con la fecha del d\xeda que le tocaba.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cTP01-06",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: cada disparo con la fecha del d\xeda que le tocaba",
+    "texto": "Despu\xe9s de abrir TECNOLOG\xcdA SIMULADA \xb7 Bit\xe1cora: cada disparo con la fecha del d\xeda que le tocaba.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cTP01-07",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: El proceso diario corre cada d\xeda del salto: la tarea de la declaraci\xf3n nace el 18 de julio y la de la notificaci\xf3n el 2 de agosto, cada una con su fecha en la bit\xe1cora, y ninguna vuelve a pedirle al cliente formularios que ya ten\xeda pedidos. Resultado obtenido: Hoy: 04/08/2026 \xb7 declaraci\xf3n disparada el 18/07/2026 \xb7 notificaci\xf3n el 02/08/2026 \xb7 \xbfvolvi\xf3 a pedir formularios?: no.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cTP02",
+  "tipo": "caso",
+  "grupo": "Temporada: calendario y cierre",
+  "roles": [
+   "T-DOC"
+  ],
+  "titulo": "TP02 \xb7 La verificaci\xf3n no corre contra un paquete de la declaraci\xf3n desactualizado",
+  "perfil": "firma",
+  "resumen": "En TECNOLOG\xcdA SIMULADA cambi\xf3 el rango despu\xe9s de generar el paquete del 1125. Diego ya reh\xedzo y aprob\xf3 los cap\xedtulos que depend\xedan del rango, pero el paquete de la declaraci\xf3n sigue Desactualizado (preparaci\xf3n del caso).",
+  "ficha": "Caso automatizado TP02 \xb7 Temporada: calendario y cierre \xb7 empieza Diego (T-DOC)",
+  "esperado": "Al pulsar Verificar el sistema se detiene: el informe se coteja contra el paquete vigente, no contra uno viejo (RN-PT-81). Con el paquete generado de nuevo, la verificaci\xf3n corre y el documento queda Candidato.",
+  "verif": {
+   "ok": true,
+   "txt": "Primer intento: Listo para verificar (detenida, en la bit\xe1cora) \xb7 paquete: Generado \xb7 documento: Candidato",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cTP02-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "As\xed arranca",
+    "texto": "En TECNOLOG\xcdA SIMULADA cambi\xf3 el rango despu\xe9s de generar el paquete del 1125; Diego ya reh\xedzo y aprob\xf3 los cap\xedtulos que depend\xedan del rango y el paquete de la declaraci\xf3n sigue Desactualizado; entra Diego (documentador). El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cTP02-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir TECNOLOG\xcdA SIMULADA \xb7 Documento: cap\xedtulos aprobados, falta verificar",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir TECNOLOG\xcdA SIMULADA \xb7 Documento: cap\xedtulos aprobados, falta verificar.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cTP02-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: cap\xedtulos aprobados, falta verificar",
+    "texto": "Despu\xe9s de abrir TECNOLOG\xcdA SIMULADA \xb7 Documento: cap\xedtulos aprobados, falta verificar.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cTP02-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Pulsar Verificar: el sistema no corre el cotejo",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Verificar: el sistema no corre el cotejo.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cTP02-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: el sistema no corre el cotejo",
+    "texto": "Despu\xe9s de pulsar Verificar: el sistema no corre el cotejo. El sistema responde: \xabVerificaci\xf3n: el paquete de la declaraci\xf3n est\xe1 Desactualizado (RN-PT-81). Gen\xe9relo de nuevo en la Matriz y vuelva a verificar\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cTP02-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Ir a la Matriz: el paquete figura Desactualizado",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ir a la Matriz: el paquete figura Desactualizado.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cTP02-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: el paquete figura Desactualizado",
+    "texto": "Despu\xe9s de ir a la Matriz: el paquete figura Desactualizado.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cTP02-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Generar de nuevo el paquete 1125",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Generar de nuevo el paquete 1125.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cTP02-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: generar de nuevo el paquete 1125",
+    "texto": "Despu\xe9s de generar de nuevo el paquete 1125: la pantalla queda como se ve. El sistema responde: \xabPaquete 1125 generado (simulado): tabla 1125 con 2 registros y totales de las casillas 27 a 33\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cTP02-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Volver al Documento",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Volver al Documento.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cTP02-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: volver al Documento",
+    "texto": "Despu\xe9s de volver al Documento: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cTP02-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Pulsar Verificar: ahora s\xed corre el cotejo",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Verificar: ahora s\xed corre el cotejo.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cTP02-06",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: ahora s\xed corre el cotejo",
+    "texto": "Despu\xe9s de pulsar Verificar: ahora s\xed corre el cotejo. El sistema responde: \xabDocumento en Candidato: puede ir a la firma del socio\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cTP02-07",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Al pulsar Verificar el sistema se detiene: el informe se coteja contra el paquete vigente, no contra uno viejo (RN-PT-81). Con el paquete generado de nuevo, la verificaci\xf3n corre y el documento queda Candidato. Resultado obtenido: Primer intento: Listo para verificar (detenida, en la bit\xe1cora) \xb7 paquete: Generado \xb7 documento: Candidato.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cTP03",
+  "tipo": "caso",
+  "grupo": "Temporada: calendario y cierre",
+  "roles": [
+   "T-SOC",
+   "T-DOC"
+  ],
+  "titulo": "TP03 \xb7 La socia ve el ajuste a la mediana antes de aprobar la emisi\xf3n",
+  "perfil": "firma",
+  "resumen": "En EMPRESA DEMO el indicador de la parte analizada qued\xf3 por debajo del rango de los comparables. El sistema propone el ajuste a la mediana y nadie lo ha confirmado.",
+  "ficha": "Caso automatizado TP03 \xb7 Temporada: calendario y cierre \xb7 empieza Sof\xeda (T-SOC)",
+  "esperado": "El resumen del encargo, junto a las compuertas, le dice a la socia que el resultado est\xe1 fuera del rango: en rojo mientras el ajuste est\xe9 sin confirmar y, una vez confirmado, con la cifra, qui\xe9n la confirm\xf3 y cu\xe1ndo. (Vista propuesta por la maqueta: por validar con la firma.)",
+  "verif": {
+   "ok": true,
+   "txt": "Antes: aviso en rojo, sin confirmar \xb7 despu\xe9s: $ 176.625.758 confirmado por Diego Documentador",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cTP03-00",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Sof\xeda Socia. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cTP03-00",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Abrir EMPRESA DEMO \xb7 Resumen: resultado fuera del rango y ajuste sin confirmar",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Resumen: resultado fuera del rango y ajuste sin confirmar.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cTP03-01",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado: resultado fuera del rango y ajuste sin confirmar",
+    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Resumen: resultado fuera del rango y ajuste sin confirmar.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cTP03-01",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Ahora entra Diego (documentador / analista)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Diego (documentador / analista).",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cTP03-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: ahora entra Diego (documentador / analista)",
+    "texto": "Despu\xe9s de ahora entra Diego (documentador / analista): la pantalla queda como se ve. El sistema responde: \xabAhora es Diego Documentador (Documentador / analista)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cTP03-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir EMPRESA DEMO \xb7 An\xe1lisis econ\xf3mico, donde est\xe1 la propuesta del ajuste",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 An\xe1lisis econ\xf3mico, donde est\xe1 la propuesta del ajuste.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cTP03-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: abrir EMPRESA DEMO \xb7 An\xe1lisis econ\xf3mico, donde est\xe1 la propuesta del ajuste",
+    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 An\xe1lisis econ\xf3mico, donde est\xe1 la propuesta del ajuste: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cTP03-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Pulsar Confirmar el ajuste",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Confirmar el ajuste.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cTP03-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: pulsar Confirmar el ajuste",
+    "texto": "Despu\xe9s de pulsar Confirmar el ajuste: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cTP03-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Confirmar la propuesta del sistema",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Confirmar la propuesta del sistema.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cTP03-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: confirmar la propuesta del sistema",
+    "texto": "Despu\xe9s de confirmar la propuesta del sistema: la pantalla queda como se ve. El sistema responde: \xabAjuste confirmado: $ 176.625.758 a la casilla 86\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cTP03-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Ahora entra Sof\xeda (socia)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia).",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cTP03-06",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado de: ahora entra Sof\xeda (socia)",
+    "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cTP03-06",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Abrir EMPRESA DEMO \xb7 Resumen: la cifra confirmada, qui\xe9n y cu\xe1ndo",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Resumen: la cifra confirmada, qui\xe9n y cu\xe1ndo.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cTP03-07",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado: la cifra confirmada, qui\xe9n y cu\xe1ndo",
+    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Resumen: la cifra confirmada, qui\xe9n y cu\xe1ndo.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cTP03-08",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: El resumen del encargo, junto a las compuertas, le dice a la socia que el resultado est\xe1 fuera del rango: en rojo mientras el ajuste est\xe9 sin confirmar y, una vez confirmado, con la cifra, qui\xe9n la confirm\xf3 y cu\xe1ndo. (Vista propuesta por la maqueta: por validar con la firma.) Resultado obtenido: Antes: aviso en rojo, sin confirmar \xb7 despu\xe9s: $ 176.625.758 confirmado por Diego Documentador.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cTP04",
+  "tipo": "caso",
+  "grupo": "Temporada: calendario y cierre",
+  "roles": [
+   "T-DOC"
+  ],
+  "titulo": "TP04 \xb7 Sin organigrama (brecha admitida), el soporte del grupo sale del expediente",
+  "perfil": "firma",
+  "resumen": "En DEMO ENVASES ANDINA el cliente declar\xf3 en el F6 que el grupo no tiene organigrama y la firma admiti\xf3 la brecha. En el expediente est\xe1 el certificado de existencia que el cliente carg\xf3 por el portal (preparaci\xf3n del caso). Falta el soporte de la matriz \xfaltima y la directa.",
+  "ficha": "Caso automatizado TP04 \xb7 Temporada: calendario y cierre \xb7 empieza Diego (T-DOC)",
+  "esperado": "El sistema no pide un organigrama que no existe ni deja adjuntar uno que llegue por fuera: ofrece usar el certificado de existencia del expediente y el soporte queda citado con su RI (RN-PT-33).",
+  "verif": {
+   "ok": true,
+   "txt": "Soporte del grupo: certificado-existencia.pdf \xb7 RI-01",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cTP04-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "As\xed arranca",
+    "texto": "En DEMO ENVASES ANDINA el cliente declar\xf3 en el F6 que el grupo no tiene organigrama, la firma admiti\xf3 la brecha y el certificado de existencia que carg\xf3 el cliente est\xe1 en el expediente; falta el soporte del grupo; entra Diego (documentador). El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cTP04-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir DEMO ENVASES ANDINA \xb7 Vinculados: el grupo no tiene soporte",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir DEMO ENVASES ANDINA \xb7 Vinculados: el grupo no tiene soporte.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cTP04-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: el grupo no tiene soporte",
+    "texto": "Despu\xe9s de abrir DEMO ENVASES ANDINA \xb7 Vinculados: el grupo no tiene soporte.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cTP04-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "El aviso: el organigrama es una brecha admitida; se usa un documento del expediente",
+    "texto": "Se mira lo marcado: el aviso: el organigrama es una brecha admitida; se usa un documento del expediente.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cTP04-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Pulsar Usar el certificado de existencia del expediente",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Usar el certificado de existencia del expediente.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cTP04-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: pulsar Usar el certificado de existencia del expediente",
+    "texto": "Despu\xe9s de pulsar Usar el certificado de existencia del expediente: la pantalla queda como se ve. El sistema responde: \xabSoporte del grupo: certificado-existencia.pdf \xb7 RI-01\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cTP04-04",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: El sistema no pide un organigrama que no existe ni deja adjuntar uno que llegue por fuera: ofrece usar el certificado de existencia del expediente y el soporte queda citado con su RI (RN-PT-33). Resultado obtenido: Soporte del grupo: certificado-existencia.pdf \xb7 RI-01.",
     "a": [
      [
       "look",

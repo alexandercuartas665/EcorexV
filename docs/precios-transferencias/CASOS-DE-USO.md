@@ -2,7 +2,7 @@
 
 > SIMULACION: modulo en diseno, no construido. Banco de casos del manual simulado (`manual/index.html`), tomado de la
 > ficha `17 - Hand-off manual simulado Precios de Transferencia` del vault (olas 0 a 7) mas los casos propios de la maqueta.
-> Datos ficticios. Los 206 casos automaticos del simulador de la maqueta estan en `CASOS-SIMULADOR-MAQUETA.md`.
+> Datos ficticios. Los 210 casos automaticos del simulador de la maqueta estan en `CASOS-SIMULADOR-MAQUETA.md`.
 
 ## Actores
 
@@ -43,7 +43,7 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | CU-12 | El cliente solo ve lo suyo | Colaborador del cliente (C-COL) | Cliente | solo los encargos que le asignaron, tres pestanas, solo sus secciones; una URL de otro cliente devuelve 403 y queda registrada. | B07 | H01, H06, PC06 |
 | CU-13 | Autogestion: la empresa se gestiona a si misma | Gerente (T-GER) | Firma | en modo Mi empresa solo se ven las entidades del propio grupo. | - | A04 |
 | CU-14 | La grilla de encargos con todo su poder | Socio (T-SOC) | Firma | filtros guardados, agrupacion con subtotales, filas marcadas e indicadores que filtran. | - | A05, H02 |
-| CU-59 | Vinculados: direcciones por fuente y grupo documentado | Documentador (T-DOC) | Firma | un vinculado puede traer direcciones de varias fuentes; si no coinciden se muestran todas con su fuente. Un encargo de grupo exige matriz ultima, directa y soporte antes de que la socia pueda aprobar C-AM. | - | S09, S10 |
+| CU-59 | Vinculados: direcciones por fuente y grupo documentado | Documentador (T-DOC) | Firma | un vinculado puede traer direcciones de varias fuentes; si no coinciden se muestran todas con su fuente. Un encargo de grupo exige matriz ultima, directa y soporte antes de que la socia pueda aprobar C-AM. | - | S09, S10, TP04 |
 | CU-64 | Copiar la configuracion de un encargo a otro ano | Gerente (T-GER) | Firma | copiar un encargo lleva la configuracion (cliente, vinculados, tipos de operacion, metodo, alcance, programaciones) a un ano con parametros aprobados, nunca el contenido. | - | S25 |
 
 ## C. Formularios del cliente (Ola 2)
@@ -56,7 +56,7 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | CU-18 | Proponer una brecha (un anexo que no existe) | Administrador del cliente (C-ADM) | Cliente | la brecha queda propuesta con su motivo y cuenta como respondida para enviar; la firma decide si la admite y, admitida, la socia la ve antes de aprobar C-ARR. Solo cabe en contratos, organigrama, politica del grupo y licencia. | C04 | C06, PC03, PC04, PC05 |
 | CU-19 | Devolver un formulario con observacion por campo | Gerente (T-GER) | Firma, Cliente | la observacion queda en el campo; el cliente responde; la firma la cierra y solo entonces acepta. | C05 | C02, C07 |
 | CU-20 | Tasa con error de escala en el F4 (RN-PT-51) | Administrador del cliente (C-ADM) | Cliente | el campo se marca y no deja enviar; con 6,8 se envia. | - | C03 |
-| CU-21 | El tablero no deja avanzar sin insumos completos | Gerente (T-GER) | Firma | movimiento rechazado con el motivo (RN-PT-40) y registrado en la bitacora. | C06 | F03, F05 |
+| CU-21 | El tablero no deja avanzar sin insumos completos | Gerente (T-GER) | Firma | movimiento rechazado con el motivo (compuerta C-ARR) y registrado en la bitacora. | C06 | F03, F05 |
 | CU-22 | Aceptar los formularios y aprobar la compuerta C-ARR | Gerente (T-GER) y Socio (T-SOC) | Firma, Cliente | el gerente acepta todos los formularios que aplican; el socio aprueba C-ARR y el encargo pasa a Analisis. Sin el F2 no hay arranque. | C07 | C04, C10, PC01, PC02 |
 | CU-49 | Calificar la matriz de riesgos del F2 (40 riesgos en 7 familias) | Administrador del cliente (C-ADM) | Cliente | por cada riesgo que aplica: probabilidad e impacto (1 a 5), inherente = probabilidad x impacto, residual = inherente x factor del control; el resumen cuenta cuantos aplican y la familia con mayor residual. | - | R01, R02, R03 |
 | CU-50 | F3: competencia, mercado y segmentos que suman 100 % (RN-PT-46) | Administrador del cliente (C-ADM) | Cliente | tablas repetibles de competidores y segmentos; si los segmentos no suman 100 % el sistema avisa sin bloquear. | - | M01, M02 |
@@ -97,7 +97,7 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | CU-34 | Abrir una seccion del documento con su protocolo e insumos | Documentador (T-DOC) | Firma | panel con protocolo, normas, insumos con su estado y plantilla; sin insumo listo la seccion no se redacta (RN-PT-85). | F02 | G05 |
 | CU-35 | Generar un borrador de la seccion con IA (simulado) | Sistema | Firma | borrador con marca de validacion donde falta fuente; la marca se resuelve con la fuente del expediente. | F03 | G05 |
 | CU-36 | Aceptar el borrador y aprobar la seccion | Documentador (T-DOC) | Firma | nadie aprueba un borrador sin aceptarlo (RN-PT-84) ni con marcas (RN-PT-82); aprobada, el avance sube por peso. | F04 | G05 |
-| CU-37 | Verificacion cruzada y cotejo informe local contra declaracion | Sistema | Firma | si el metodo o el PLI difieren, reporte al expediente, hallazgo A y el documento no pasa a Candidato (RN-PT-87); sin diferencias, Candidato. | F05 | G06, G02 |
+| CU-37 | Verificacion cruzada y cotejo informe local contra declaracion | Sistema | Firma | si el metodo o el PLI difieren, reporte al expediente, hallazgo A y el documento no pasa a Candidato (RN-PT-87); sin diferencias, Candidato. | F05 | G06, G02, TP02 |
 | CU-38 | Detector de residuos en el texto | Sistema | Firma | un codigo interno olvidado impide Candidato y bloquea C-EMI (RN-PT-88). | F06 | G07 |
 | CU-63 | Documento: marca de agua y cobertura legal de los 30 numerales | Documentador (T-DOC) | Firma | lo no aprobado lleva marca de agua BORRADOR y lo publicado es inmutable; cada numeral del informe local tiene un nodo o un No aplica con motivo. | - | S23, S24 |
 | CU-65 | Informe maestro: cinco bloques, cada uno con su insumo | Socio (T-SOC) y Documentador (T-DOC) | Firma | la socia decide la compuerta C-AM con los insumos del grupo a la vista; despues el informe maestro se arma en la pestana Maestro y CbC con los bloques IM-1 a IM-5 del DUR 1.2.2.2.2; cada bloque se redacta solo con su insumo completo y se aprueba. | - | IM01, IM02, IM04 |
@@ -110,7 +110,7 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | CU-39 | Registrar un hallazgo: sin evidencia RI-nn no se guarda | Calidad (T-QA) | Firma | sin RI-nn se rechaza (RN-PT-91); con severidad, tipo y evidencia se guarda. | G01 | G01 |
 | CU-40 | Hallazgos y semaforo; solo Calidad cierra, con evidencia | Calidad (T-QA) | Firma | un A abierto pone el semaforo en rojo, un B en amarillo, un C no lo cambia (RN-PT-92); solo Calidad cierra y con evidencia de la correccion. | G02 | G01, G08, H02 |
 | CU-41 | El documentador no puede aprobar la emision | Documentador (T-DOC) | Firma | bloqueado por segregacion: solo el socio aprueba C-EMI. | G03 | G02 |
-| CU-42 | El socio aprueba la emision (C-EMI) | Socio (T-SOC) | Firma | con un hallazgo A abierto, residuos o el documento fuera de Candidato no se aprueba; con todo en orden (F-C3 guardado, paquete de la declaracion vigente y compuertas C-AM y C-EXT decididas), si. Si algo cambia despues, la aprobacion se cae. | G04 | G02, G03 |
+| CU-42 | El socio aprueba la emision (C-EMI) | Socio (T-SOC) | Firma | con un hallazgo A abierto, residuos o el documento fuera de Candidato no se aprueba; con todo en orden (F-C3 guardado, paquete de la declaracion vigente y compuertas C-AM y C-EXT decididas), si. Si algo cambia despues, la aprobacion se cae. | G04 | G02, G03, TP03 |
 | CU-43 | Publicar la version y que el cliente descargue | Gerente (T-GER) y Administrador del cliente (C-ADM) | Firma, Cliente | version inmutable con huella SHA-256; enlace de 15 minutos; cada descarga e intento vencido quedan en la bitacora (RN-PT-97). | G05 | G09, H07 |
 | CU-71 | Suplencia de la socia para aprobar la emision | Socia (T-SOC) | Firma | cuando la socia no esta, delega su aprobacion de la emision (C-EMI) en otro socio por fechas. La suplencia vence sola y queda en la bitacora de cada aprobacion. | - | OP06, OP07, OP08 |
 | CU-72 | Aprobar la emision desde el celular | Socio (T-SOC) | Firma | el gerente pide la aprobacion al celular del socio del encargo (o de su suplente vigente) con un enlace personal; el socio revisa y aprueba en el telefono. | - | OP09, OP10 |
@@ -123,7 +123,7 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | CU-45 | Calcular la exposicion por presentar tarde | Socio (T-SOC) | Firma | sancion con fechas, base, tarifa, minimo, tope que limito, reduccion del art. 640 del ET y norma; los dias pueden contarse calendario o habiles. Es una estimacion de exposicion, no una liquidacion. | H02 | G04, H10 |
 | CU-46 | Cartera: semaforos y vencimientos | Socio (T-SOC) | Firma | cartera con encargos por color, barras por etapa, vencimientos de 6 semanas y rojos con su motivo; el encargo en riesgo se encuentra con un clic. | H03 | H02, H09, B03 |
 | CU-47 | Bitacora de mejora continua | Calidad (T-QA) y Metodologia (T-MET) | Configuracion | el mismo tipo de hallazgo en tres encargos genera una alerta y una propuesta de cambio; metodologia la acepta y sube la version de la biblioteca. | H04 | G10 |
-| CU-48 | Programar los flujos y dejarlos correr | Gerente (T-GER) | Firma | cada obligacion dispara su flujo N dias antes del vencimiento y crea la tarjeta en el tablero. | - | F01, F02, F06, F07 |
+| CU-48 | Programar los flujos y dejarlos correr | Gerente (T-GER) | Firma | cada obligacion dispara su flujo N dias antes del vencimiento y crea la tarjeta en el tablero. | - | F01, F02, F06, F07, TP01 |
 | CU-55 | Constructor: codigo estable y destino de cada campo del catalogo | Gerente (T-GER) | Firma | los ocho formularios (F1 a F6, MAT y F-C3) viven en el constructor con codigo FORX-201 a FORX-208; cada campo tiene clave estable formulario.seccion.campo y su destino en el documento. | - | U01, F07 |
 | CU-58 | Calendario: dia habil, hito RUT/IFE y avisos | Gerente (T-GER) | Firma | el calendario trabaja con el dia habil del parametro de festivos, muestra el hito RUT/IFE tres dias habiles antes de cada vencimiento y los avisos de 7, 3 y 1 dia. | - | S07 |
 | CU-67 | Pais por pais: rol de la entidad, umbral y tabla por jurisdiccion | Gerente (T-GER) y Documentador (T-DOC) | Firma | la entidad presenta el informe pais por pais si es matriz residente, sustituta designada o entidad por falla sistemica, y el grupo supera 81.000.000 UVT; la tabla por jurisdiccion se valida antes del XML. | - | CB01, CB02, CB03 |
@@ -134,7 +134,7 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 
 | Id | Tipo | Titulo | Perfil | Pasos |
 |---|---|---|---|---|
-| T1 | temporada | Temporada completa: un encargo nuevo de punta a punta | Configuracion, Firma, Cliente | 143 |
+| T1 | temporada | Temporada completa: un encargo nuevo de punta a punta | Configuracion, Firma, Cliente | 166 |
 | H1 | historia | Nueva temporada: parametros del ano gravable | Configuracion | 9 |
 | H2 | historia | Encargo nuevo: de la biblioteca a la activacion por la socia | Firma | 20 |
 | H3 | historia | Primer dia del cliente en el portal | Cliente | 6 |
@@ -152,4 +152,4 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | H15 | historia | Informe maestro y pais por pais | Firma | 16 |
 | H16 | historia | Entregables y operacion | Firma | 17 |
 
-Ademas, los 206 casos automaticos de la maqueta tienen su simulacion paso a paso con veredicto (ver `RESULTADOS-CASOS.md`).
+Ademas, los 210 casos automaticos de la maqueta tienen su simulacion paso a paso con veredicto (ver `RESULTADOS-CASOS.md`).

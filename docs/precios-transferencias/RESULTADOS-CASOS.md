@@ -4,7 +4,7 @@
 > completo en la maqueta; **AMPLIADA** = se agrego un control a la maqueta para cubrirlo; **SOLO TEXTO** = se describe
 > pero no se simula. Corrida del 22 dic 2026 sobre `maqueta/` (datos ficticios).
 
-**Totales: 33 MAQUETA / 39 AMPLIADA / 0 SOLO TEXTO** (de 72 casos). Simulador automatico de la maqueta: 206 de 206 cumplen. Ningun caso queda SOLO TEXTO.
+**Totales: 33 MAQUETA / 39 AMPLIADA / 0 SOLO TEXTO** (de 72 casos). Simulador automatico de la maqueta: 210 de 210 cumplen. Ningun caso queda SOLO TEXTO.
 
 | CU | Caso | Estado | Capturas | Nota |
 |---|---|---|---|---|
@@ -83,7 +83,7 @@
 
 ## Cobertura del simulador por caso de uso
 
-Temporada completa: 143 pasos. Historias: 16 con 230 pasos. Casos automaticos: 206 de 206 cumplen (3226 pasos con veredicto).
+Temporada completa: 166 pasos. Historias: 16 con 230 pasos. Casos automaticos: 210 de 210 cumplen (3277 pasos con veredicto).
 
 | CU | Pasos del manual en el simulador | Temporada (pasos) | Historias | Casos automaticos |
 |---|---|---|---|---|
@@ -112,7 +112,7 @@ Temporada completa: 143 pasos. Historias: 16 con 230 pasos. Casos automaticos: 2
 | CU-23 | 2 de 2 | 4 | H7 | D02 CUMPLE, D03 CUMPLE |
 | CU-24 | 2 de 2 | 1 | H7 | D01 CUMPLE |
 | CU-25 | 2 de 2 | 1 | H7 | B02 CUMPLE |
-| CU-26 | 5 de 5 | 5 | H7, H9, H10 | D02 CUMPLE, D04 CUMPLE, D05 CUMPLE, D06 CUMPLE, D07 CUMPLE, D08 CUMPLE |
+| CU-26 | 5 de 5 | 6 | H7, H9, H10 | D02 CUMPLE, D04 CUMPLE, D05 CUMPLE, D06 CUMPLE, D07 CUMPLE, D08 CUMPLE |
 | CU-27 | 2 de 2 | 1 | H7 | D04 CUMPLE |
 | CU-28 | 3 de 3 | 3 | H8, H9, H10 | E03 CUMPLE, E04 CUMPLE |
 | CU-29 | 3 de 3 | 5 | H8 | E02 CUMPLE, E03 CUMPLE |
@@ -123,18 +123,18 @@ Temporada completa: 143 pasos. Historias: 16 con 230 pasos. Casos automaticos: 2
 | CU-34 | 3 de 3 | 1 | H9 | G05 CUMPLE |
 | CU-35 | 3 de 3 | 3 | H9 | G05 CUMPLE |
 | CU-36 | 3 de 3 | 5 | H9 | G05 CUMPLE |
-| CU-37 | 3 de 3 | 3 | H9, H10 | G06 CUMPLE, G02 CUMPLE |
+| CU-37 | 3 de 3 | 4 | H9, H10 | G06 CUMPLE, G02 CUMPLE, TP02 CUMPLE |
 | CU-38 | 4 de 4 | 1 | H9 | G07 CUMPLE |
 | CU-39 | 3 de 3 | 2 | H10, H12 | G01 CUMPLE |
 | CU-40 | 4 de 4 | 4 | H10 | G01 CUMPLE, G08 CUMPLE, H02 CUMPLE |
 | CU-41 | 1 de 1 | 1 | H10 | G02 CUMPLE |
-| CU-42 | 5 de 5 | 2 | H10, H11 | G02 CUMPLE, G03 CUMPLE |
-| CU-43 | 6 de 6 | 4 | H11 | G09 CUMPLE, H07 CUMPLE |
+| CU-42 | 5 de 5 | 3 | H10, H11 | G02 CUMPLE, G03 CUMPLE, TP03 CUMPLE |
+| CU-43 | 6 de 6 | 6 | H11 | G09 CUMPLE, H07 CUMPLE |
 | CU-44 | 3 de 3 | 5 | H11 | H08 CUMPLE |
 | CU-45 | 1 de 1 | 1 | H11 | G04 CUMPLE, H10 CUMPLE |
 | CU-46 | 3 de 3 | 1 | H11 | H02 CUMPLE, H09 CUMPLE, B03 CUMPLE |
 | CU-47 | 5 de 5 | 1 | H12 | G10 CUMPLE |
-| CU-48 | 5 de 5 | 3 | H2, H11 | F01 CUMPLE, F02 CUMPLE, F06 CUMPLE, F07 CUMPLE |
+| CU-48 | 5 de 5 | 20 | H2, H11 | F01 CUMPLE, F02 CUMPLE, F06 CUMPLE, F07 CUMPLE, TP01 CUMPLE |
 | CU-49 | 2 de 2 | 2 | H13 | R01 CUMPLE, R02 CUMPLE, R03 CUMPLE |
 | CU-50 | 1 de 1 | 2 | H13 | M01 CUMPLE, M02 CUMPLE |
 | CU-51 | 3 de 3 | 1 | H13 | N01 CUMPLE, N02 CUMPLE, N03 CUMPLE |
@@ -144,8 +144,8 @@ Temporada completa: 143 pasos. Historias: 16 con 230 pasos. Casos automaticos: 2
 | CU-55 | 3 de 3 | - | H13 | U01 CUMPLE, F07 CUMPLE |
 | CU-56 | 2 de 2 | - | H14 | S01 CUMPLE, S02 CUMPLE, S08 CUMPLE |
 | CU-57 | 2 de 2 | - | H14 | S03 CUMPLE, S04 CUMPLE, S05 CUMPLE, S06 CUMPLE |
-| CU-58 | 1 de 1 | - | H14 | S07 CUMPLE |
-| CU-59 | 4 de 4 | 2 | H14 | S09 CUMPLE, S10 CUMPLE |
+| CU-58 | 1 de 1 | 1 | H14 | S07 CUMPLE |
+| CU-59 | 4 de 4 | 2 | H14 | S09 CUMPLE, S10 CUMPLE, TP04 CUMPLE |
 | CU-60 | 4 de 4 | - | H14 | S11 CUMPLE, S12 CUMPLE, S22 CUMPLE |
 | CU-61 | 2 de 2 | - | H14 | S13 CUMPLE, S14 CUMPLE |
 | CU-62 | 3 de 3 | 2 | H14 | - |
@@ -185,9 +185,9 @@ Temporada completa: 143 pasos. Historias: 16 con 230 pasos. Casos automaticos: 2
 | E03 | Analisis economico | Con la justificacion el chequeo automatico del analisis pasa; un comparable sin fuente lo vuelve a dejar incompleto (RN-PT-65). | Analisis economico: Comparables sin fuente o fecha (RN-PT-65) | 5 | CUMPLE |
 | F01 | Programador y tablero | Se crean tareas nuevas en el tablero y las programaciones pasan a Disparada. | 5 flujo(s) disparado(s): FLW-PT-DI ENC-25-004, FLW-PT-DI ENC-25-006, FLW-PT-DI ENC-25-007, FLW-PT-DI ENC-25-009, FLW-PT-DI ENC-25-010 | 5 | CUMPLE |
 | F02 | Programador y tablero | Nueva fecha de disparo; al disparar se crea la tarea CbC. | Dias antes 50 - Disparada - tarea T-PT-0028 | 5 | CUMPLE |
-| F03 | Programador y tablero | Movimiento rechazado con el motivo (RN-PT-40 / C-ARR) y registrado en la bitacora. | Columna Insumos del cliente - Intento bloqueado de mover T-PT-0002 a Analisis: El cliente no ha enviado F1, F2, F3, F4, F5, F6 (RN-PT-40) | 2 | CUMPLE |
+| F03 | Programador y tablero | Movimiento rechazado con el motivo (RN-PT-40 / C-ARR) y registrado en la bitacora. | Columna Insumos del cliente - Intento bloqueado de mover T-PT-0002 a Analisis: El cliente no ha enviado F1, F2, F3, F4, F5, F6 | 2 | CUMPLE |
 | F04 | Programador y tablero | Tarjeta nueva en el tablero PRY-0071; la tarea muestra el flujo FLW-PT-CBC con la etapa actual y el formulario F6 grupo / maestro (FORX-206) del constructor. | T-PT-0028 en PRY-0071 - formularios vinculados: FORX-206 - Pendiente | 6 | CUMPLE |
-| F05 | Programador y tablero | El sistema rechaza el cambio con el motivo de la compuerta (RN-PT-40 / C-ARR), la tarjeta no se mueve y queda en la bitacora. | Columna Insumos del cliente - Intento bloqueado de mover T-PT-0002 a Analisis: El cliente no ha enviado F1, F2, F3, F4, F5, F6 (RN-PT-40) | 3 | CUMPLE |
+| F05 | Programador y tablero | El sistema rechaza el cambio con el motivo de la compuerta (RN-PT-40 / C-ARR), la tarjeta no se mueve y queda en la bitacora. | Columna Insumos del cliente - Intento bloqueado de mover T-PT-0002 a Analisis: El cliente no ha enviado F1, F2, F3, F4, F5, F6 | 3 | CUMPLE |
 | F06 | Programador y tablero | El panel Detalle de actividad muestra tipo Aprobacion (gateway), cargo T-SOC y las dos reglas de salida: Aprobado hacia el analisis y Devuelto hacia Solicitar insumos. | Nodo: Validar insumos (compuerta C-ARR) - salidas Aprobado / Devuelto | 3 | CUMPLE |
 | F07 | Programador y tablero | El campo es condicional (visible si hay prestamos) y valida el rango de la tasa (RN-PT-51). | Tasa pactada: visible si hay prestamos con vinculados - validacion RN-PT-51 (alerta si es mayor que 100 o menor que 0,001) | 4 | CUMPLE |
 | G01 | Calidad y emision | Sin RI-nn se rechaza (RN-PT-91); con RI-07 se guarda y el semaforo pasa a rojo (RN-PT-92). | Semaforo rojo - 2 hallazgos | 5 | CUMPLE |
@@ -215,7 +215,7 @@ Temporada completa: 143 pasos. Historias: 16 con 230 pasos. Casos automaticos: 2
 | N01 | Formularios del cliente | El bloque 7 calcula 2,5 a 1 y alerta; sin la certificacion del revisor fiscal (bloque 10) no se envia; con ella si. | Primer intento: En diligenciamiento - ahora Enviado - certificacion: soporte.pdf | 5 | CUMPLE |
 | N02 | Formularios del cliente | Los bloques 2 a 10 no se muestran y el F4 se envia solo con el bloque 1. | F4 Enviado - prestamos: No - bloques visibles: 1 | 4 | CUMPLE |
 | N03 | Formularios del cliente | Con "Si" aparece el campo Indice; el envio se bloquea hasta elegir SOFR. | Primer intento: En diligenciamiento - ahora Enviado - indice SOFR | 6 | CUMPLE |
-| P01 | Formularios del cliente | El F5 figura No aplica con su motivo; la compuerta C-ARR no lo exige. | F5: No aplica - C-ARR: Faltan aceptar: F1, MAT (RN-PT-40) | 2 | CUMPLE |
+| P01 | Formularios del cliente | El F5 figura No aplica con su motivo; la compuerta C-ARR no lo exige. | F5: No aplica - C-ARR: Faltan aceptar: F1, MAT | 2 | CUMPLE |
 | P02 | Formularios del cliente | El envio se bloquea en el campo Prueba de la prestacion; con el adjunto se envia. | Primer intento: En diligenciamiento - ahora Enviado - prueba: evidencia-servicios.zip | 5 | CUMPLE |
 | Q01 | Formularios del cliente | Reactivar lo deja Pendiente; marcarlo otra vez pide el motivo y lo deja No aplica. | Tras reactivar: Pendiente - ahora No aplica - F6 marcado No aplica por Andres Gerente: La entidad no pertenece a un grupo multinacional | 4 | CUMPLE |
 | Q02 | Formularios del cliente | El campo calculado dice que supera el umbral de 81.000.000 UVT; al enviar queda el aviso en la bitacora. | F6 Enviado - F6: ingresos consolidados sobre el umbral de 81.000.000 UVT; hay informe pais por pais (RN-PT-15) | 4 | CUMPLE |
@@ -370,6 +370,10 @@ Temporada completa: 143 pasos. Historias: 16 con 230 pasos. Casos automaticos: 2
 | PC05 | Portal del cliente: controles | La MAT vuelve al cliente con un solo campo abierto; lo demas, ya revisado, no se puede tocar. Al reenviar, la firma ve que solo cambio Contratos. | MAT Enviado - cambio: contratos - los demas campos estaban cerrados | 15 | CUMPLE |
 | PC06 | Portal del cliente: controles | En su portal aparece solo ese encargo: el acceso es por encargo y por seccion, no por empresa. | Ve 1 de los 4 encargos del grupo - secciones: MAT y F4 | 2 | CUMPLE |
 | PC07 | Portal del cliente: controles | La identificacion viene del registro del cliente, pero el numero de vinculados y de operaciones llega en blanco y el avance en 0 %: lo que el cliente reporta es suyo, no un eco de lo que digito la firma. | Al abrir: en blanco y 0 % - despues: 3 vinculados escritos por el cliente, avance 13 % | 4 | CUMPLE |
+| TP01 | Temporada: calendario y cierre | El proceso diario corre cada dia del salto: la tarea de la declaracion nace el 18 de julio y la de la notificacion el 2 de agosto, cada una con su fecha en la bitacora, y ninguna vuelve a pedirle al cliente formularios que ya tenia pedidos. | Hoy: 04/08/2026 - declaracion disparada el 18/07/2026 - notificacion el 02/08/2026 - volvio a pedir formularios?: no | 6 | CUMPLE |
+| TP02 | Temporada: calendario y cierre | Al pulsar Verificar el sistema se detiene: el informe se coteja contra el paquete vigente, no contra uno viejo (RN-PT-81). Con el paquete generado de nuevo, la verificacion corre y el documento queda Candidato. | Primer intento: Listo para verificar (detenida, en la bitacora) - paquete: Generado - documento: Candidato | 6 | CUMPLE |
+| TP03 | Temporada: calendario y cierre | El resumen del encargo, junto a las compuertas, le dice a la socia que el resultado esta fuera del rango: en rojo mientras el ajuste este sin confirmar y, una vez confirmado, con la cifra, quien la confirmo y cuando. (Vista propuesta por la maqueta: por validar con la firma.) | Antes: aviso en rojo, sin confirmar - despues: $ 176.625.758 confirmado por Diego Documentador | 7 | CUMPLE |
+| TP04 | Temporada: calendario y cierre | El sistema no pide un organigrama que no existe ni deja adjuntar uno que llegue por fuera: ofrece usar el certificado de existencia del expediente y el soporte queda citado con su RI (RN-PT-33). | Soporte del grupo: certificado-existencia.pdf - RI-01 | 3 | CUMPLE |
 
 ## Ampliaciones hechas a la maqueta
 

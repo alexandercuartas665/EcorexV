@@ -147,6 +147,20 @@ public sealed class ConciliacionDianService : IConciliacionDianService
 
     // Filtro en memoria (volumenes dummy pequenos; el rango de documento por string no es traducible a SQL
     // de forma portable entre PG y SQL Server). En Fase 2, con datos reales, se movera a SQL parametrizado.
+    /// <summary>
+    /// Rango de fechas de emision por DIA CALENDARIO. La fecha de emision se guarda como medianoche UTC del dia
+    /// (sin hora); el filtro llega como fecha local del servidor (Bogota, -05:00). Comparar instantes corria el
+    /// rango un dia: "desde 15/12" excluia las facturas del 15 y "hasta 15/12" metia las del 16. Por eso se
+    /// comparan solo las fechas: la de la factura en UTC y la del filtro tal como se escribio.
+    /// </summary>
+    public static bool EnRangoDeFechas(DateTimeOffset fechaEmision, DateTimeOffset? desde, DateTimeOffset? hasta)
+    {
+        var dia = fechaEmision.UtcDateTime.Date;
+        if (desde is { } d && dia < d.Date) { return false; }
+        if (hasta is { } h && dia > h.Date) { return false; }
+        return true;
+    }
+
     private static bool PasaFiltro(ConciliacionDianRenglon r, ConciliacionDianFiltro f)
     {
         if (!string.IsNullOrWhiteSpace(f.Proveedor))
@@ -158,8 +172,7 @@ public sealed class ConciliacionDianService : IConciliacionDianService
                 return false;
             }
         }
-        if (f.Desde is { } d && r.FechaEmision < d) { return false; }
-        if (f.Hasta is { } h && r.FechaEmision > h) { return false; }
+        if (!EnRangoDeFechas(r.FechaEmision, f.Desde, f.Hasta)) { return false; }
         if (!string.IsNullOrWhiteSpace(f.DocDesde)
             && string.Compare(r.NumFacturaProveedor, f.DocDesde.Trim(), StringComparison.OrdinalIgnoreCase) < 0)
         {

@@ -2,7 +2,7 @@
 
 > SIMULACION: modulo en diseno, no construido. Banco de casos del manual simulado (`manual/index.html`), tomado de la
 > ficha `17 - Hand-off manual simulado Precios de Transferencia` del vault (olas 0 a 7) mas los casos propios de la maqueta.
-> Datos ficticios. Los 239 casos automaticos del simulador de la maqueta estan en `CASOS-SIMULADOR-MAQUETA.md`.
+> Datos ficticios. Los 245 casos automaticos del simulador de la maqueta estan en `CASOS-SIMULADOR-MAQUETA.md`.
 
 ## Actores
 
@@ -74,7 +74,7 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 
 | CU | Caso | Actor | Perfil | Resultado esperado | Ficha | Caso automatico |
 |---|---|---|---|---|---|---|
-| CU-23 | Matriz de operaciones con validaciones | Documentador (T-DOC) | Firma | cada hallazgo con su regla y su celda (hoja, columna y fila): vinculado sin Tax ID, descuadre contra estados financieros. | D01 | D02, D03 |
+| CU-23 | Matriz de operaciones con validaciones | Documentador (T-DOC) | Firma | cada hallazgo con su regla y su celda (hoja, columna y fila): vinculado sin Tax ID, descuadre contra estados financieros. | D01 | D03, D02 |
 | CU-24 | Detectar una tasa con error de escala en la matriz | Sistema | Firma | alerta RN-PT-51 en la fila del prestamo; corregida, desaparece. | D02 | D01 |
 | CU-25 | Sujecion por tipo de operacion (prestamos por el principal) | Sistema | Firma | los tipos a documentar en el informe local quedan marcados. | D03 | B02 |
 | CU-26 | Generar el paquete de soporte de la declaracion (formato 1125) | Documentador (T-DOC) | Firma | con una regla del formato incumplida no se genera; sin errores queda Generado (simulado) con los totales de las casillas 27 a 33 y la tabla del formato casilla por casilla. | D04 | D02, D04, D05, D06, D07, D08 |
@@ -91,7 +91,8 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | CU-30 | Calcular el rango intercuartil paso a paso | Sistema | Firma | Q1 4,30; mediana 7,15; Q3 9,45 (calculo literal del DUR; da lo mismo que CUARTIL.INC de Excel, no use CUARTIL.EXC). El indicador de la parte analizada se calcula con sus cifras. | E03 | E01, E05, E09 |
 | CU-31 | Parte analizada fuera del rango: propuesta de ajuste a la mediana y confirmacion | Documentador (T-DOC) | Firma | el sistema propone el ajuste segun el indicador, con la formula a la vista; va a la casilla 86 solo cuando una persona lo confirma. Si cambia el rango o una cifra, hay que confirmarlo de nuevo. | E04 | E01, E02, E05, E07, E08 |
 | CU-32 | Cambio en el rango: entregables desactualizados | Documentador (T-DOC) | Firma | las secciones que usan el rango (resumen, 3.10 y 4) y el paquete DI quedan Desactualizados; el documento sale de Candidato (RN-PT-81). | E05 | E06 |
-| CU-62 | Analisis: commodities, pagos a JNC y EEFF segmentados | Documentador (T-DOC) | Firma | una operacion de commodity exige PC con politica, formula, fecha y fuente; los pagos a una JNC exigen documentar la contraparte antes del 3.1; los EEFF segmentados exigen tres soportes para que el analisis quede completo. | - | S15 a S21 |
+| CU-62 | Analisis: commodities, pagos a JNC y EEFF segmentados | Documentador (T-DOC) | Firma | una operacion de commodity exige PC con politica, formula, fecha y fuente; los pagos a una JNC exigen documentar la contraparte antes del 3.1; los EEFF segmentados exigen tres soportes para que el analisis quede completo. | - | S15, S16, S17, S18, S19, S20, S21 |
+| CU-80 | Analisis del prestamo: la tasa pactada frente a tasas comparables | Documentador (T-DOC) | Firma | el prestamo cuyo tipo supera el tope de documentacion tiene su propio analisis: seis factores de comparabilidad, tasas comparables con fuente y fecha, y el rango. Dentro del rango se confirma; fuera, el sistema solo avisa: exige el sustento y no calcula ajuste. Sin el analisis confirmado la emision no se aprueba. | - | PR-01, PR-02, PR-03, PR-04, PR-05, PR-06 |
 
 ## F. Biblioteca metodologica y documento (Ola 5)
 
@@ -141,7 +142,7 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 
 | Id | Tipo | Titulo | Perfil | Pasos |
 |---|---|---|---|---|
-| T1 | temporada | Temporada completa: un encargo nuevo de punta a punta | Configuracion, Firma, Cliente | 171 |
+| T1 | temporada | Temporada completa: un encargo nuevo de punta a punta | Configuracion, Firma, Cliente | 175 |
 | H1 | historia | Nueva temporada: parametros del ano gravable | Configuracion | 9 |
 | H2 | historia | Encargo nuevo: de la biblioteca a la activacion por la socia | Firma | 22 |
 | H3 | historia | Primer dia del cliente en el portal | Cliente | 6 |
@@ -159,4 +160,4 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | H15 | historia | Informe maestro y pais por pais | Firma | 30 |
 | H16 | historia | Entregables y operacion | Firma | 17 |
 
-Ademas, los 239 casos automaticos de la maqueta tienen su simulacion paso a paso con veredicto (ver `RESULTADOS-CASOS.md`).
+Ademas, los 245 casos automaticos de la maqueta tienen su simulacion paso a paso con veredicto (ver `RESULTADOS-CASOS.md`).

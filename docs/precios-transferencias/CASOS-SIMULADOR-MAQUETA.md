@@ -4,7 +4,7 @@
 
 Maqueta: `maqueta/index.html` (abrir en el navegador; pestana **Simulador de casos**). Cada caso restaura el estado base, mueve la interfaz real con un cursor simulado y verifica el resultado esperado. Enlace directo a un caso: `index.html#caso=A01`.
 
-Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **239 de 239 cumplen**.
+Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **245 de 245 cumplen**.
 
 ## Indice
 
@@ -249,6 +249,12 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 | RL-10 | Roles y portal | Soporte reenvia una invitacion vencida | T-SOP | - | CUMPLE |
 | RL-11 | Roles y portal | Soporte no bloquea ni reactiva accesos | T-SOP | - | CUMPLE |
 | RL-12 | Roles y portal | Soporte no lee el contenido de un encargo | T-SOP | - | CUMPLE |
+| PR-01 | Analisis del prestamo | El prestamo que supera el tope lleva su propio analisis de tasa | T-DOC | - | CUMPLE |
+| PR-02 | Analisis del prestamo | Tasa fuera del rango: el sistema avisa, pide el sustento y no calcula ajuste | T-DOC | Sofia (T-SOC) | CUMPLE |
+| PR-03 | Analisis del prestamo | Cambiar la tasa despues de confirmar deja desactualizados el analisis y los capitulos que lo citan | T-DOC | - | CUMPLE |
+| PR-04 | Analisis del prestamo | Rechazar una tasa comparable recalcula el rango y pide confirmar de nuevo | T-DOC | - | CUMPLE |
+| PR-05 | Analisis del prestamo | Sin autorizacion externa no se traen tasas, y Calidad no puede analizar ni confirmar | T-DOC | Carla (T-QA) | CUMPLE |
+| PR-06 | Analisis del prestamo | Un prestamo bajo el tope no lleva analisis de tasa; si el principal lo supera, aparece | T-DOC | - | CUMPLE |
 
 ## Alta y configuracion
 
@@ -4826,6 +4832,122 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 7. [Prueba tecnica] Forzar la apertura del encargo: rechazada y registrada
 
 **Resultado obtenido:** CUMPLE - Archivo por enlace: 403 y registrado - abrir el encargo: rechazado y registrado - pantalla: admin
+
+## Analisis del prestamo
+
+### PR-01 - El prestamo que supera el tope lleva su propio analisis de tasa
+
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** Diego (documentador) analiza la tasa del prestamo de INDUSTRIAS MUESTRA con el metodo de precio comparable.
+- **Asi arranca:** INDUSTRIAS MUESTRA tiene ademas un prestamo de su matriz, Muestra Chemicals AG, por $ 4.400 millones al 6,8 % E.A.: el principal supera el tope de documentacion. El cliente lo declaro en el F4 (plazo y garantia) y el gerente ya autorizo la consulta a fuentes externas (C-EXT).
+- **Esperado:** El prestamo tiene su bloque con los seis factores de comparabilidad; sin tasas comparables no se confirma; con 8 tasas la tasa pactada (6,8 %) queda dentro del rango, Diego lo confirma y el chequeo del prestamo queda en verde.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir INDUSTRIAS MUESTRA - Analisis: el prestamo tiene su propio bloque, todavia sin tasas
+2. Los factores de comparabilidad: principal y tasa salen de la matriz; plazo y garantia, del F4 (mirar)
+3. Elegir la calificacion de riesgo del deudor
+4. Escribir la solvencia del deudor
+5. Confirmar sin tasas comparables: bloqueado
+6. Consultar tasas de mercado (simulado): 8 tasas con su fuente y su fecha de consulta
+7. El rango de tasas: la tasa pactada (6,8 %) esta dentro (mirar)
+8. Confirmar el analisis del prestamo
+9. El chequeo automatico del prestamo queda en verde (mirar)
+
+**Resultado obtenido:** CUMPLE - Tasa 6,80 % dentro del rango [5,70 ; 7,00] de 8 tasas - confirmado por Diego Documentador
+
+### PR-02 - Tasa fuera del rango: el sistema avisa, pide el sustento y no calcula ajuste
+
+- **Lo hace:** Diego Documentador (T-DOC) - **Relevo:** Sofia (T-SOC)
+- **Contexto:** La tasa pactada del prestamo de INDUSTRIAS MUESTRA (9,5 %) queda por encima del rango de tasas comparables.
+- **Asi arranca:** INDUSTRIAS MUESTRA tiene un prestamo de su matriz por $ 4.400 millones al 9,5 % E.A., que supera el tope de documentacion. Diego ya registro la calificacion de riesgo y la solvencia del deudor, y trajo las 8 tasas de mercado con la consulta externa autorizada.
+- **Esperado:** El sistema avisa en rojo y no deja confirmar sin sustento; con el sustento escrito queda confirmado sin ningun ajuste calculado, y la socia lo ve en el panel de la emision antes de aprobar.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir INDUSTRIAS MUESTRA - Analisis: la tasa 9,5 % queda fuera del rango y el sistema avisa
+2. Confirmar sin sustento: bloqueado
+3. Escribir como se sustenta la tasa
+4. Confirmar: queda confirmado con sustento y sin ajuste calculado
+5. Ahora entra Sofia (socia)
+6. Abrir INDUSTRIAS MUESTRA: el sustento esta a la vista de quien aprueba la emision
+7. El chequeo del prestamo dice que la tasa esta fuera del rango y quien la sustento (mirar)
+
+**Resultado obtenido:** CUMPLE - Tasa 9,50 % fuera del rango [5,70 ; 7,00] - sustento de Diego Documentador - sin ajuste calculado
+
+### PR-03 - Cambiar la tasa despues de confirmar deja desactualizados el analisis y los capitulos que lo citan
+
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** En TECNOLOGIA SIMULADA la tasa del prestamo estaba mal digitada en la matriz y Diego la corrige a 7,4 %.
+- **Asi arranca:** TECNOLOGIA SIMULADA tiene un prestamo de su matriz por $ 4.400 millones al 6,8 % E.A. Diego confirmo su analisis (tasa dentro del rango) y volvio a redactar los capitulos 3.2, 3.10 y 4 del informe, que lo citan.
+- **Esperado:** El analisis del prestamo y los capitulos 3.2, 3.10 y 4 quedan Desactualizados; con la tasa nueva fuera del rango hay que sustentarla y confirmar otra vez, y el 3.10 se redacta de nuevo con la tasa nueva y su sustento.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir TECNOLOGIA SIMULADA - Matriz: el prestamo al 6,8 %
+2. Corregir la tasa del prestamo a 7,4 %
+3. Ir a Analisis: el analisis del prestamo quedo Desactualizado y la tasa nueva esta fuera del rango
+4. Ir a Documento: los capitulos que citan el prestamo quedaron Desactualizados
+5. Volver a Analisis
+6. Escribir el sustento de la tasa nueva
+7. Confirmar de nuevo el analisis del prestamo
+8. Ir a Documento
+9. Abrir el capitulo 3.10
+10. Redactar de nuevo el 3.10: ya dice la tasa nueva y su sustento
+
+**Resultado obtenido:** CUMPLE - Analisis: Desactualizado tras el cambio - capitulos 3.2, 3.10 y 4 Desactualizados - reconfirmado con la tasa 7,40 %
+
+### PR-04 - Rechazar una tasa comparable recalcula el rango y pide confirmar de nuevo
+
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** Diego descarta una de las tasas comparables del prestamo de INDUSTRIAS MUESTRA porque su plazo no es comparable.
+- **Asi arranca:** INDUSTRIAS MUESTRA tiene un prestamo de su matriz por $ 4.400 millones al 6,8 % E.A. Diego ya confirmo su analisis: la tasa esta dentro del rango [5,70 ; 7,00] de 8 tasas comparables.
+- **Esperado:** La tasa queda Rechazada con su motivo, el rango se recalcula con 7 tasas, el analisis queda Desactualizado y Diego lo confirma de nuevo.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir INDUSTRIAS MUESTRA - Analisis: el prestamo esta confirmado, dentro del rango
+2. Rechazar "Credito comparable Uno" (4,9 %)
+3. Escribir el motivo y aceptar
+4. El rango se recalcula con 7 tasas y el analisis queda Desactualizado (mirar)
+5. Confirmar de nuevo: la tasa sigue dentro del rango nuevo
+
+**Resultado obtenido:** CUMPLE - Tasa rechazada: Plazo de 6 meses: no es comparable con un prestamo a 36 meses - rango nuevo [5,95 ; 7,10] con 7 tasas
+
+### PR-05 - Sin autorizacion externa no se traen tasas, y Calidad no puede analizar ni confirmar
+
+- **Lo hace:** Diego Documentador (T-DOC) - **Relevo:** Carla (T-QA)
+- **Contexto:** Diego intenta traer las tasas de mercado sin la autorizacion C-EXT; despues Carla (calidad) intenta completar y confirmar el analisis.
+- **Asi arranca:** INDUSTRIAS MUESTRA tiene un prestamo de su matriz por $ 4.400 millones al 6,8 % E.A., que supera el tope de documentacion. Nadie ha pedido la consulta a fuentes externas (C-EXT).
+- **Esperado:** Sin C-EXT la consulta de tasas no corre; la calificacion de riesgo y la confirmacion son del documentador o del gerente, y a Carla el sistema se las bloquea a la vista.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir INDUSTRIAS MUESTRA - Analisis: el bloque del prestamo, sin tasas
+2. Consultar tasas de mercado sin la autorizacion C-EXT: bloqueado
+3. Ahora entra Carla (revisora de calidad)
+4. Abrir INDUSTRIAS MUESTRA - Analisis
+5. Carla intenta elegir la calificacion de riesgo: no es su rol
+6. Carla intenta confirmar el analisis: no es su rol
+
+**Resultado obtenido:** CUMPLE - Sin C-EXT: 0 tasas - calificacion: sin registrar - chequeo del prestamo: rojo
+
+### PR-06 - Un prestamo bajo el tope no lleva analisis de tasa; si el principal lo supera, aparece
+
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** El prestamo de EMPRESA DEMO (principal $ 1.800 millones) no supera el tope de documentacion. Diego corrige el principal en la matriz.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Bajo el tope el sistema dice que el prestamo se declara sin documentar; al subir el principal a $ 4.400 millones aparece el bloque de analisis y el chequeo del prestamo, en rojo hasta que se analice.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir EMPRESA DEMO - Analisis: el prestamo no supera el tope y no lleva analisis de tasa
+2. Ir a la Matriz
+3. Corregir el principal del prestamo a $ 4.400 millones
+4. Volver a Analisis: ahora el prestamo lleva su propio analisis
+5. El chequeo del prestamo aparece en rojo: faltan las tasas comparables (mirar)
+
+**Resultado obtenido:** CUMPLE - Bajo el tope: sin analisis - con principal $ 4.400.000.000: chequeo del prestamo en rojo
 
 ## Actores
 

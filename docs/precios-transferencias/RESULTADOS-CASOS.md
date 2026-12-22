@@ -4,7 +4,7 @@
 > completo en la maqueta; **AMPLIADA** = se agrego un control a la maqueta para cubrirlo; **SOLO TEXTO** = se describe
 > pero no se simula. Corrida del 22 dic 2026 sobre `maqueta/` (datos ficticios).
 
-**Totales: 33 MAQUETA / 46 AMPLIADA / 0 SOLO TEXTO** (de 79 casos). Simulador automatico de la maqueta: 239 de 239 cumplen. Ningun caso queda SOLO TEXTO.
+**Totales: 33 MAQUETA / 47 AMPLIADA / 0 SOLO TEXTO** (de 80 casos). Simulador automatico de la maqueta: 245 de 245 cumplen. Ningun caso queda SOLO TEXTO.
 
 | CU | Caso | Estado | Capturas | Nota |
 |---|---|---|---|---|
@@ -87,10 +87,11 @@
 | CU-77 | Lector del cliente: consulta y descarga | AMPLIADA | cRL-01-01, cRL-01-02, cRL-02-04 | Rol C-LEC del requerimiento. Las peticiones directas de enviar un formulario, invitar a un usuario, cargar un acuse o cargar un archivo se rechazan por rol aunque el boton no este (casos RL-01 y RL-03). |
 | CU-78 | Invitado externo: una seccion, un encargo y fecha de vencimiento | AMPLIADA | cRL-04-01, cRL-05-04, cRL-06-03, cRL-06-08 | Rol C-INV del requerimiento y RN-PT-98 (vencimiento obligatorio). El invitado no descarga entregables, no carga acuses ni archivos sueltos y solo abre lo que el mismo adjunto en su seccion. |
 | CU-79 | Usuarios y accesos: administrador de plataforma y soporte | AMPLIADA | cRL-07-01, cRL-07-03, cRL-08-04, cRL-10-05, cRL-07-06 | Roles T-ADM y T-SOP del requerimiento. Criterio de la maqueta, por confirmar con la firma: el bloqueo exige motivo y solo lo hace el administrador de plataforma; a quien se invita lo sigue decidiendo el administrador de cada empresa. |
+| CU-80 | Analisis del prestamo: la tasa pactada frente a tasas comparables | AMPLIADA | cPR-01-02, cPR-01-06, cPR-01-07, cPR-02-02, cPR-02-06, cPR-03-04, cPR-06-01 | Base: Estatuto Tributario, art. 260-4, num. 1, lit. a (principal, plazo, calificacion de riesgo, garantia, solvencia del deudor y tasa); el rango se calcula como el de los margenes (DUR 1.2.2.2.4.5). Decision del usuario: con la tasa fuera del rango el sistema solo avisa y no calcula ajuste. Propuesta de la maqueta, por validar con la firma: la fuente de las tasas comparables y la forma del sustento. |
 
 ## Cobertura del simulador por caso de uso
 
-Temporada completa: 171 pasos. Historias: 16 con 252 pasos. Casos automaticos: 239 de 239 cumplen (3686 pasos con veredicto).
+Temporada completa: 175 pasos. Historias: 16 con 252 pasos. Casos automaticos: 245 de 245 cumplen (3776 pasos con veredicto).
 
 | CU | Pasos del manual en el simulador | Temporada (pasos) | Historias | Casos automaticos |
 |---|---|---|---|---|
@@ -116,7 +117,7 @@ Temporada completa: 171 pasos. Historias: 16 con 252 pasos. Casos automaticos: 2
 | CU-20 | 3 de 3 | 2 | H5 | C03 CUMPLE |
 | CU-21 | 2 de 2 | 2 | H5 | F03 CUMPLE, F05 CUMPLE |
 | CU-22 | 5 de 5 | 5 | H5 | C04 CUMPLE, C10 CUMPLE, PC01 CUMPLE, PC02 CUMPLE |
-| CU-23 | 2 de 2 | 4 | H7 | D02 CUMPLE, D03 CUMPLE |
+| CU-23 | 2 de 2 | 4 | H7 | D03 CUMPLE, D02 CUMPLE |
 | CU-24 | 2 de 2 | 1 | H7 | D01 CUMPLE |
 | CU-25 | 2 de 2 | 1 | H7 | B02 CUMPLE |
 | CU-26 | 5 de 5 | 6 | H7, H9, H10 | D02 CUMPLE, D04 CUMPLE, D05 CUMPLE, D06 CUMPLE, D07 CUMPLE, D08 CUMPLE |
@@ -155,7 +156,7 @@ Temporada completa: 171 pasos. Historias: 16 con 252 pasos. Casos automaticos: 2
 | CU-59 | 4 de 4 | 2 | H14 | S09 CUMPLE, S10 CUMPLE, TP04 CUMPLE |
 | CU-60 | 4 de 4 | - | H14 | S11 CUMPLE, S12 CUMPLE, S22 CUMPLE |
 | CU-61 | 2 de 2 | - | H14 | S13 CUMPLE, S14 CUMPLE |
-| CU-62 | 3 de 3 | 2 | H14 | - |
+| CU-62 | 3 de 3 | 2 | H14 | S15 CUMPLE, S16 CUMPLE, S17 CUMPLE, S18 CUMPLE, S19 CUMPLE, S20 CUMPLE, S21 CUMPLE |
 | CU-63 | 2 de 2 | - | H14 | S23 CUMPLE, S24 CUMPLE |
 | CU-64 | 2 de 2 | - | H14 | S25 CUMPLE |
 | CU-65 | 10 de 10 | 4 | H15 | IM01 CUMPLE, IM02 CUMPLE, IM04 CUMPLE, MC01 CUMPLE |
@@ -173,6 +174,7 @@ Temporada completa: 171 pasos. Historias: 16 con 252 pasos. Casos automaticos: 2
 | CU-77 | 3 de 3 | - | - | RL-01 CUMPLE, RL-02 CUMPLE, RL-03 CUMPLE |
 | CU-78 | 4 de 4 | - | - | RL-04 CUMPLE, RL-05 CUMPLE, RL-06 CUMPLE |
 | CU-79 | 5 de 5 | - | - | RL-07 CUMPLE, RL-08 CUMPLE, RL-09 CUMPLE, RL-10 CUMPLE, RL-11 CUMPLE, RL-12 CUMPLE |
+| CU-80 | 7 de 7 | 4 | - | PR-01 CUMPLE, PR-02 CUMPLE, PR-03 CUMPLE, PR-04 CUMPLE, PR-05 CUMPLE, PR-06 CUMPLE |
 
 ## Casos automaticos: esperado contra obtenido
 
@@ -417,6 +419,12 @@ Temporada completa: 171 pasos. Historias: 16 con 252 pasos. Casos automaticos: 2
 | RL-10 | Roles y portal | Sara ve la invitacion vencida y la reenvia: vuelve a valer 72 horas y queda en la bitacora quien la reenvio. | Antes: Invitacion vencida - ahora: Invitado desde el 2026-07-19 - en la bitacora: si | 5 | CUMPLE |
 | RL-11 | Roles y portal | Sara no tiene botones de bloqueo; la peticion directa de bloquear se rechaza por rol y el acceso sigue activo. | Botones de bloqueo en su pantalla: 0 - bloqueo forzado: rechazado por rol - acceso de Paula: Activo | 2 | CUMPLE |
 | RL-12 | Roles y portal | Un archivo por enlace directo le responde 403; la peticion directa de abrir el encargo se rechaza. Los dos intentos quedan en la bitacora del encargo. | Archivo por enlace: 403 y registrado - abrir el encargo: rechazado y registrado - pantalla: admin | 7 | CUMPLE |
+| PR-01 | Analisis del prestamo | El prestamo tiene su bloque con los seis factores de comparabilidad; sin tasas comparables no se confirma; con 8 tasas la tasa pactada (6,8 %) queda dentro del rango, Diego lo confirma y el chequeo del prestamo queda en verde. | Tasa 6,80 % dentro del rango [5,70 ; 7,00] de 8 tasas - confirmado por Diego Documentador | 9 | CUMPLE |
+| PR-02 | Analisis del prestamo | El sistema avisa en rojo y no deja confirmar sin sustento; con el sustento escrito queda confirmado sin ningun ajuste calculado, y la socia lo ve en el panel de la emision antes de aprobar. | Tasa 9,50 % fuera del rango [5,70 ; 7,00] - sustento de Diego Documentador - sin ajuste calculado | 7 | CUMPLE |
+| PR-03 | Analisis del prestamo | El analisis del prestamo y los capitulos 3.2, 3.10 y 4 quedan Desactualizados; con la tasa nueva fuera del rango hay que sustentarla y confirmar otra vez, y el 3.10 se redacta de nuevo con la tasa nueva y su sustento. | Analisis: Desactualizado tras el cambio - capitulos 3.2, 3.10 y 4 Desactualizados - reconfirmado con la tasa 7,40 % | 10 | CUMPLE |
+| PR-04 | Analisis del prestamo | La tasa queda Rechazada con su motivo, el rango se recalcula con 7 tasas, el analisis queda Desactualizado y Diego lo confirma de nuevo. | Tasa rechazada: Plazo de 6 meses: no es comparable con un prestamo a 36 meses - rango nuevo [5,95 ; 7,10] con 7 tasas | 5 | CUMPLE |
+| PR-05 | Analisis del prestamo | Sin C-EXT la consulta de tasas no corre; la calificacion de riesgo y la confirmacion son del documentador o del gerente, y a Carla el sistema se las bloquea a la vista. | Sin C-EXT: 0 tasas - calificacion: sin registrar - chequeo del prestamo: rojo | 6 | CUMPLE |
+| PR-06 | Analisis del prestamo | Bajo el tope el sistema dice que el prestamo se declara sin documentar; al subir el principal a $ 4.400 millones aparece el bloque de analisis y el chequeo del prestamo, en rojo hasta que se analice. | Bajo el tope: sin analisis - con principal $ 4.400.000.000: chequeo del prestamo en rojo | 5 | CUMPLE |
 
 ## Ampliaciones hechas a la maqueta
 
@@ -466,6 +474,7 @@ Temporada completa: 171 pasos. Historias: 16 con 252 pasos. Casos automaticos: 2
 - CU-77: Rol C-LEC del requerimiento. Las peticiones directas de enviar un formulario, invitar a un usuario, cargar un acuse o cargar un archivo se rechazan por rol aunque el boton no este (casos RL-01 y RL-03).
 - CU-78: Rol C-INV del requerimiento y RN-PT-98 (vencimiento obligatorio). El invitado no descarga entregables, no carga acuses ni archivos sueltos y solo abre lo que el mismo adjunto en su seccion.
 - CU-79: Roles T-ADM y T-SOP del requerimiento. Criterio de la maqueta, por confirmar con la firma: el bloqueo exige motivo y solo lo hace el administrador de plataforma; a quien se invita lo sigue decidiendo el administrador de cada empresa.
+- CU-80: Base: Estatuto Tributario, art. 260-4, num. 1, lit. a (principal, plazo, calificacion de riesgo, garantia, solvencia del deudor y tasa); el rango se calcula como el de los margenes (DUR 1.2.2.2.4.5). Decision del usuario: con la tasa fuera del rango el sistema solo avisa y no calcula ajuste. Propuesta de la maqueta, por validar con la firma: la fuente de las tasas comparables y la forma del sustento.
 
 ## Decisiones y pendientes (E#)
 
@@ -492,5 +501,6 @@ Temporada completa: 171 pasos. Historias: 16 con 252 pasos. Casos automaticos: 2
 | E19 | CU-39, CU-73, CU-74 | Decidido por el usuario | El hallazgo lleva su capa por codigo (C1 a C6); el nombre de cada capa se define con la firma. Severidad de A a D, estados Abierto, Parcial, Cerrado y Aceptado con motivacion, e informe de revision con su matriz por ronda. |
 | E20 | CU-75, CU-76 | Decidido por el usuario | El encargo lo cierra la socia cuando todas las obligaciones tienen su acuse; el archivo llega solo y la retencion (10 anos) es un parametro. El encargo muestra los once estados del requerimiento. |
 | E21 | CU-77, CU-78, CU-79 | Decidido por el usuario | Los cuatro roles que faltaban: lector del cliente (C-LEC), invitado externo (C-INV), administrador de plataforma (T-ADM) y soporte (T-SOP), cada uno con sus casos. |
+| E22 | CU-80 | Decidido por el usuario | El prestamo que se documenta lleva su propio analisis de tasa. Con la tasa fuera del rango el sistema solo avisa: exige el sustento, lo muestra a quien aprueba la emision y no calcula ajuste. La fuente de las tasas y la forma del sustento quedan por validar con la firma. |
 
 Lo resuelto en la maqueta sigue la ficha 17 del vault; E1, E14 y E18 los decidio el usuario.

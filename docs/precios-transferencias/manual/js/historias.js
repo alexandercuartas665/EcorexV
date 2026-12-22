@@ -1944,7 +1944,7 @@ window.HISTORIAS = [
     "cap": "t1-101",
     "actor": "Sistema",
     "titulo": "F-C3 guardado",
-    "texto": "El F-C3 queda Guardado: hay al menos 3 comparables aceptados con fuente y el m\xe9todo est\xe1 justificado. El F-C3 de la maqueta recoge un solo an\xe1lisis, el de las operaciones de inventarios; el pr\xe9stamo lleva su m\xe9todo (precio comparable) y su tasa en la matriz, y su an\xe1lisis propio no est\xe1 en la maqueta. Ese chequeo lo calcula el sistema; la consulta externa, en cambio, qued\xf3 autorizada por una persona.",
+    "texto": "El F-C3 queda Guardado: hay al menos 3 comparables aceptados con fuente y el m\xe9todo est\xe1 justificado. El F-C3 recoge el an\xe1lisis de las operaciones de inventarios; el pr\xe9stamo se analiza aparte, con su propia tasa, en los pasos que siguen. Ese chequeo lo calcula el sistema; la consulta externa, en cambio, qued\xf3 autorizada por una persona.",
     "a": [
      [
       "look",
@@ -1964,6 +1964,86 @@ window.HISTORIAS = [
    {
     "cap": "t1-102",
     "actor": "Documentador",
+    "titulo": "El pr\xe9stamo lleva su propio an\xe1lisis",
+    "texto": "Al final del An\xe1lisis est\xe1 el bloque del pr\xe9stamo: como su principal supera el tope de documentaci\xf3n, los intereses no se analizan con el margen del F-C3 sino aparte, con el m\xe9todo de precio comparable sobre la tasa. El sistema ya trae los factores de comparabilidad que conoce: el principal y la tasa pactada salen de la matriz; el plazo y la garant\xeda, del F4 que envi\xf3 el cliente.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ],
+    "cu": "cu-80"
+   },
+   {
+    "cap": "t1-103",
+    "actor": "Documentador",
+    "titulo": "Calificaci\xf3n y solvencia del deudor",
+    "texto": "Diego registra los dos factores que no vienen de la matriz ni del F4: la calificaci\xf3n de riesgo del deudor y su solvencia. Con los seis factores completos, pide las tasas de mercado.",
+    "a": [
+     [
+      "pick",
+      1
+     ],
+     [
+      "fill",
+      2
+     ],
+     [
+      "click",
+      3
+     ]
+    ],
+    "cu": "cu-80"
+   },
+   {
+    "cap": "t1-104",
+    "actor": "Sistema",
+    "titulo": "Tasas comparables y rango",
+    "texto": "Entran 8 tasas comparables, cada una con su fuente y su fecha de consulta, bajo la misma autorizaci\xf3n de consulta externa que dio el gerente; el resultado de la consulta queda en el expediente. El sistema calcula el rango intercuartil de las tasas: la pactada (6,8 %) est\xe1 dentro.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ],
+     [
+      "click",
+      3
+     ]
+    ],
+    "cu": "cu-80"
+   },
+   {
+    "cap": "t1-105",
+    "actor": "Documentador",
+    "titulo": "An\xe1lisis del pr\xe9stamo confirmado",
+    "texto": "Diego confirma el an\xe1lisis: queda qui\xe9n lo confirm\xf3 y cu\xe1ndo, y el chequeo \xabAn\xe1lisis del pr\xe9stamo\xbb pasa a verde. Si la tasa hubiera quedado fuera del rango, el sistema solo avisar\xeda: no calcula ning\xfan ajuste y exige escribir el sustento antes de confirmar, para que la socia lo vea al aprobar la emisi\xf3n. Si despu\xe9s cambian la tasa, el principal o una tasa comparable, habr\xe1 que confirmarlo de nuevo.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ],
+     [
+      "look",
+      3
+     ]
+    ],
+    "cu": "cu-80"
+   },
+   {
+    "cap": "t1-106",
+    "actor": "Documentador",
     "titulo": "Pagos a una JNC: la contraparte",
     "texto": "Antes de redactar, Diego vuelve a Vinculados: Exportadora Demo Holdings (Bahamas, JNC) recibe pagos del encargo, as\xed que el 3.1 no se redacta hasta documentar sus funciones, activos, riesgos y todos sus costos con soporte (RN-PT-74).",
     "a": [
@@ -1979,7 +2059,7 @@ window.HISTORIAS = [
     "cu": "cu-62"
    },
    {
-    "cap": "t1-103",
+    "cap": "t1-107",
     "actor": "Documentador",
     "titulo": "Contraparte documentada",
     "texto": "Escribe funciones, activos, riesgos y la estructura de costos de la contraparte y adjunta el detalle de costos: el insumo del 3.1 queda completo.",
@@ -2000,7 +2080,7 @@ window.HISTORIAS = [
     "cu": "cu-62"
    },
    {
-    "cap": "t1-104",
+    "cap": "t1-108",
     "actor": "Documentador",
     "titulo": "El paquete del 1125, con el ajuste",
     "texto": "El paquete del 1125 que se gener\xf3 antes del an\xe1lisis qued\xf3 Desactualizado: no tra\xeda el ajuste. Diego vuelve a la Matriz y lo genera de nuevo; ahora el registro analizado lleva el ajuste confirmado en la casilla 86.",
@@ -2017,7 +2097,7 @@ window.HISTORIAS = [
     "cu": "cu-26"
    },
    {
-    "cap": "t1-105",
+    "cap": "t1-109",
     "actor": "Sistema",
     "titulo": "Pasan 13 d\xedas: 3 de agosto",
     "texto": "El 27 de julio el proceso diario dispar\xf3 el flujo de la notificaci\xf3n del pa\xeds por pa\xeds, 45 d\xedas antes del vencimiento. El lunes 3 de agosto, con el an\xe1lisis cerrado, Diego empieza a redactar el informe local.",
@@ -2030,7 +2110,7 @@ window.HISTORIAS = [
     "cu": "cu-48"
    },
    {
-    "cap": "t1-106",
+    "cap": "t1-110",
     "actor": "Documentador",
     "titulo": "El \xe1rbol del documento",
     "texto": "En Documento, Diego ve el \xe1rbol del informe local anclado a la versi\xf3n de la biblioteca, con el protocolo y los insumos de cada subt\xedtulo.",
@@ -2055,7 +2135,7 @@ window.HISTORIAS = [
     "cu": "cu-34"
    },
    {
-    "cap": "t1-107",
+    "cap": "t1-111",
     "actor": "Documentador",
     "titulo": "Redacci\xf3n asistida",
     "texto": "En el subt\xedtulo 2.2 pulsa \xabGenerar\xbb: el borrador marca en amarillo cada cifra que debe validarse contra su fuente (marcas de validaci\xf3n).",
@@ -2076,7 +2156,7 @@ window.HISTORIAS = [
     "cu": "cu-35"
    },
    {
-    "cap": "t1-108",
+    "cap": "t1-112",
     "actor": "Documentador",
     "titulo": "No se aprueba con marcas",
     "texto": "Acepta el borrador e intenta aprobar el subt\xedtulo: no se puede con marcas pendientes (RN-PT-82).",
@@ -2093,7 +2173,7 @@ window.HISTORIAS = [
     "cu": "cu-36"
    },
    {
-    "cap": "t1-109",
+    "cap": "t1-113",
     "actor": "Documentador",
     "titulo": "Valida la cifra con su fuente",
     "texto": "Pulsa \xabValidar la cifra\xbb: el sistema le pide, sin nada precargado, el dato que ley\xf3 y el soporte del expediente donde lo ley\xf3. Diego escribe la cifra y elige el soporte.",
@@ -2114,7 +2194,7 @@ window.HISTORIAS = [
     "cu": "cu-36"
    },
    {
-    "cap": "t1-110",
+    "cap": "t1-114",
     "actor": "Documentador",
     "titulo": "Subt\xedtulo aprobado",
     "texto": "Sin marcas pendientes, aprueba el subt\xedtulo. El avance del documento sube.",
@@ -2131,7 +2211,7 @@ window.HISTORIAS = [
     "cu": "cu-36"
    },
    {
-    "cap": "t1-111",
+    "cap": "t1-115",
     "actor": "Documentador",
     "titulo": "Genera el resto",
     "texto": "Pulsa \xabGenerar todo\xbb: el sistema redacta los dem\xe1s subt\xedtulos con los datos del encargo.",
@@ -2148,7 +2228,7 @@ window.HISTORIAS = [
     "cu": "cu-35"
    },
    {
-    "cap": "t1-112",
+    "cap": "t1-116",
     "actor": "Documentador",
     "titulo": "Revisa y aprueba cada subt\xedtulo",
     "texto": "Diego repite con cada subt\xedtulo lo que hizo con el 2.2: acepta el borrador, valida cada cifra marcada escribiendo el dato y eligiendo su soporte del expediente, y aprueba. Aqu\xed se muestra el resultado, con el avance en 100 %; cada validaci\xf3n y cada aprobaci\xf3n quedan una por una en la bit\xe1cora.",
@@ -2165,7 +2245,7 @@ window.HISTORIAS = [
     "cu": "cu-36"
    },
    {
-    "cap": "t1-113",
+    "cap": "t1-117",
     "actor": "Documentador",
     "titulo": "Verificaci\xf3n cruzada: un residuo",
     "texto": "Pulsa \xabVerificar\xbb: el sistema cruza el documento con la matriz, el rango y la declaraci\xf3n (cotejo AL-DI) y busca residuos. Encuentra uno: el c\xf3digo de pregunta \xabF3.1\xbb qued\xf3 en el texto del 2.5 (RN-PT-88). El documento no pasa a Candidato.",
@@ -2190,7 +2270,7 @@ window.HISTORIAS = [
     "cu": "cu-37"
    },
    {
-    "cap": "t1-114",
+    "cap": "t1-118",
     "actor": "Documentador",
     "titulo": "Quita el residuo",
     "texto": "Pulsa \xabQuitar residuos\xbb: se eliminan del texto los c\xf3digos de pregunta y cualquier nombre de otro cliente de la firma.",
@@ -2203,7 +2283,7 @@ window.HISTORIAS = [
     "cu": "cu-38"
    },
    {
-    "cap": "t1-115",
+    "cap": "t1-119",
     "actor": "Sistema",
     "titulo": "Documento Candidato",
     "texto": "Vuelve a verificar: sin residuos y con el cotejo AL-DI sin diferencias, el documento queda Candidato.",
@@ -2220,7 +2300,7 @@ window.HISTORIAS = [
     "cu": "cu-37"
    },
    {
-    "cap": "t1-116",
+    "cap": "t1-120",
     "actor": "Sistema",
     "titulo": "Pasan 7 d\xedas: 10 de agosto",
     "texto": "El informe local qued\xf3 Candidato el 3 de agosto. El lunes 10 la firma se ocupa del informe maestro y del pa\xeds por pa\xeds.",
@@ -2233,7 +2313,7 @@ window.HISTORIAS = [
     "cu": "cu-48"
    },
    {
-    "cap": "t1-117",
+    "cap": "t1-121",
     "actor": "Gerente",
     "titulo": "El informe maestro lo prepara el grupo",
     "texto": "El encargo debe informe maestro. Andr\xe9s abre Maestro y CbC y marca que hay un solo informe maestro del grupo: lo prepara la casa matriz y la firma no lo redacta.",
@@ -2250,7 +2330,7 @@ window.HISTORIAS = [
     "cu": "cu-65"
    },
    {
-    "cap": "t1-118",
+    "cap": "t1-122",
     "actor": "Documentador",
     "titulo": "Adjunta el informe del grupo",
     "texto": "Diego adjunta al expediente el informe maestro que entreg\xf3 el grupo: los cinco bloques quedan cubiertos por ese documento.",
@@ -2271,7 +2351,7 @@ window.HISTORIAS = [
     "cu": "cu-65"
    },
    {
-    "cap": "t1-119",
+    "cap": "t1-123",
     "actor": "Documentador",
     "titulo": "Notificaci\xf3n del pa\xeds por pa\xeds",
     "texto": "El grupo no llega al umbral en Colombia y presenta en otro pa\xeds: la entidad solo notifica qui\xe9n presenta, dentro de la declaraci\xf3n informativa. Diego trae los datos del F6 y escribe el n\xfamero de identificaci\xf3n de la matriz.",
@@ -2292,7 +2372,7 @@ window.HISTORIAS = [
     "cu": "cu-68"
    },
    {
-    "cap": "t1-120",
+    "cap": "t1-124",
     "actor": "Socia",
     "titulo": "La socia decide la compuerta C-AM",
     "texto": "Sof\xeda abre Maestro y CbC: la compuerta C-AM le muestra qu\xe9 insumos del grupo hay. Es una decisi\xf3n suya, no un c\xe1lculo del sistema.",
@@ -2313,7 +2393,7 @@ window.HISTORIAS = [
     "cu": "cu-65"
    },
    {
-    "cap": "t1-121",
+    "cap": "t1-125",
     "actor": "Sistema",
     "titulo": "C-AM aprobada",
     "texto": "La compuerta queda aprobada con el nombre de la socia y la fecha.",
@@ -2330,7 +2410,7 @@ window.HISTORIAS = [
     "cu": "cu-65"
    },
    {
-    "cap": "t1-122",
+    "cap": "t1-126",
     "actor": "Sistema",
     "titulo": "Pasan 2 d\xedas: 12 de agosto",
     "texto": "El mi\xe9rcoles 12 de agosto Calidad revisa el encargo antes de la emisi\xf3n.",
@@ -2343,7 +2423,7 @@ window.HISTORIAS = [
     "cu": "cu-48"
    },
    {
-    "cap": "t1-123",
+    "cap": "t1-127",
     "actor": "Calidad",
     "titulo": "Calidad registra un hallazgo",
     "texto": "Carla (calidad) revisa el encargo y abre un hallazgo A de tipo rango, en la capa C6 (consultas externas, porque lo evidencia la consulta autorizada de la base de comparables): \xabComparable Nueve S.A.\xbb es un comercializador sin planta, no es comparable con un fabricante. Pulsa \xabGuardar\xbb sin elegir el soporte.",
@@ -2372,7 +2452,7 @@ window.HISTORIAS = [
     "cu": "cu-39"
    },
    {
-    "cap": "t1-124",
+    "cap": "t1-128",
     "actor": "Sistema",
     "titulo": "Sin soporte no se guarda",
     "texto": "El hallazgo no se guarda: debe citar el soporte del expediente (RI-nn) que lo evidencia (RN-PT-91).",
@@ -2389,7 +2469,7 @@ window.HISTORIAS = [
     "cu": "cu-39"
    },
    {
-    "cap": "t1-125",
+    "cap": "t1-129",
     "actor": "Calidad",
     "titulo": "Hallazgo abierto",
     "texto": "Elige como soporte la consulta de la base de comparables que qued\xf3 en el expediente, donde consta la actividad de ese comparable, y guarda. El hallazgo nace con su c\xf3digo por capa (C6-1), queda Abierto y el sem\xe1foro del encargo cambia.",
@@ -2410,7 +2490,7 @@ window.HISTORIAS = [
     "cu": "cu-40"
    },
    {
-    "cap": "t1-126",
+    "cap": "t1-130",
     "actor": "Calidad",
     "titulo": "Informe de revisi\xf3n 1",
     "texto": "Carla cierra la primera ronda de revisi\xf3n: pulsa \xabEmitir informe de revisi\xf3n\xbb. El informe y la matriz de hallazgos quedan en el expediente, con el sem\xe1foro de calidad en rojo por el hallazgo A.",
@@ -2427,7 +2507,7 @@ window.HISTORIAS = [
     "cu": "cu-73"
    },
    {
-    "cap": "t1-127",
+    "cap": "t1-131",
     "actor": "Socia",
     "titulo": "Emisi\xf3n bloqueada",
     "texto": "Sof\xeda (socia) intenta aprobar la emisi\xf3n: C-EMI no pasa con un hallazgo A abierto (RN-PT-92).",
@@ -2448,7 +2528,7 @@ window.HISTORIAS = [
     "cu": "cu-42"
    },
    {
-    "cap": "t1-128",
+    "cap": "t1-132",
     "actor": "Documentador",
     "titulo": "El documentador no aprueba la emisi\xf3n",
     "texto": "Diego intenta aprobar la emisi\xf3n \xe9l mismo: no puede, la emisi\xf3n la aprueba el socio y nunca quien document\xf3 (RN-PT-93).",
@@ -2465,7 +2545,7 @@ window.HISTORIAS = [
     "cu": "cu-41"
    },
    {
-    "cap": "t1-129",
+    "cap": "t1-133",
     "actor": "Documentador",
     "titulo": "Tampoco cierra el hallazgo",
     "texto": "Intenta cerrar el hallazgo: tampoco puede. Solo Calidad lo cierra, con evidencia de la correcci\xf3n.",
@@ -2482,7 +2562,7 @@ window.HISTORIAS = [
     "cu": "cu-40"
    },
    {
-    "cap": "t1-130",
+    "cap": "t1-134",
     "actor": "Sistema",
     "titulo": "Pasan 6 d\xedas: 18 de agosto",
     "texto": "El hallazgo queda abierto y la emisi\xf3n, bloqueada. El martes 18 de agosto (el lunes 17 fue festivo) Diego corrige la causa.",
@@ -2495,7 +2575,7 @@ window.HISTORIAS = [
     "cu": "cu-48"
    },
    {
-    "cap": "t1-131",
+    "cap": "t1-135",
     "actor": "Documentador",
     "titulo": "Rechaza el comparable",
     "texto": "Diego corrige la causa: en An\xe1lisis rechaza \xabComparable Nueve S.A.\xbb con su motivo.",
@@ -2512,7 +2592,7 @@ window.HISTORIAS = [
     "cu": "cu-29"
    },
    {
-    "cap": "t1-132",
+    "cap": "t1-136",
     "actor": "Sistema",
     "titulo": "Secciones desactualizadas",
     "texto": "El rango cambi\xf3: las secciones que usan el rango (resumen ejecutivo, 3.10 y conclusi\xf3n) y el paquete de la declaraci\xf3n quedan Desactualizados, y el documento sale de Candidato (RN-PT-81).",
@@ -2541,7 +2621,7 @@ window.HISTORIAS = [
     "cu": "cu-32"
    },
    {
-    "cap": "t1-133",
+    "cap": "t1-137",
     "actor": "Sistema",
     "titulo": "El ajuste vuelve a quedar por confirmar",
     "texto": "En An\xe1lisis, la mediana cambi\xf3 y la confirmaci\xf3n anterior ya no vale: el ajuste aparece otra vez por confirmar, con la propuesta recalculada. Diego pulsa \xabConfirmar el ajuste\xbb.",
@@ -2566,7 +2646,7 @@ window.HISTORIAS = [
     "cu": "cu-31"
    },
    {
-    "cap": "t1-134",
+    "cap": "t1-138",
     "actor": "Documentador",
     "titulo": "Confirma el ajuste nuevo",
     "texto": "La ventana trae la propuesta calculada con el rango vigente. Baj\xf3 de $ 165.200.000 a $ 134.000.000 al salir ese comparable. Diego la confirma.",
@@ -2583,7 +2663,7 @@ window.HISTORIAS = [
     "cu": "cu-31"
    },
    {
-    "cap": "t1-135",
+    "cap": "t1-139",
     "actor": "Sistema",
     "titulo": "Ajuste confirmado con el rango vigente",
     "texto": "Confirmado: la casilla 86 queda con la cifra del rango nuevo y el informe la tomar\xe1 al regenerar las secciones.",
@@ -2600,7 +2680,7 @@ window.HISTORIAS = [
     "cu": "cu-31"
    },
    {
-    "cap": "t1-136",
+    "cap": "t1-140",
     "actor": "Documentador",
     "titulo": "Rehace el 3.10",
     "texto": "Vuelve al Documento, abre el 3.10 y pulsa \xabGenerar\xbb: el nuevo borrador trae el rango recalculado y el ajuste confirmado.",
@@ -2621,7 +2701,7 @@ window.HISTORIAS = [
     "cu": "cu-35"
    },
    {
-    "cap": "t1-137",
+    "cap": "t1-141",
     "actor": "Documentador",
     "titulo": "Aprueba las tres secciones",
     "texto": "Acepta y aprueba el 3.10, y hace lo mismo con el resumen ejecutivo y la conclusi\xf3n. El avance vuelve al 100 %.",
@@ -2642,7 +2722,7 @@ window.HISTORIAS = [
     "cu": "cu-36"
    },
    {
-    "cap": "t1-138",
+    "cap": "t1-142",
     "actor": "Documentador",
     "titulo": "Verificaci\xf3n detenida: falta el paquete vigente",
     "texto": "Pulsa \xabVerificar\xbb. El sistema no corre el cotejo: el paquete de la declaraci\xf3n qued\xf3 Desactualizado con el cambio del rango, y el informe se coteja contra el paquete vigente, no contra uno viejo (RN-PT-81).",
@@ -2663,7 +2743,7 @@ window.HISTORIAS = [
     "cu": "cu-37"
    },
    {
-    "cap": "t1-139",
+    "cap": "t1-143",
     "actor": "Documentador",
     "titulo": "Regenera el paquete",
     "texto": "Diego va a la Matriz y genera de nuevo el paquete del 1125: la casilla 86 lleva el ajuste que confirm\xf3 hoy.",
@@ -2680,7 +2760,7 @@ window.HISTORIAS = [
     "cu": "cu-26"
    },
    {
-    "cap": "t1-140",
+    "cap": "t1-144",
     "actor": "Documentador",
     "titulo": "Verifica de nuevo",
     "texto": "Vuelve al Documento y pulsa \xabVerificar\xbb: con el paquete vigente, sin residuos y sin diferencias con la declaraci\xf3n, el documento queda otra vez Candidato.",
@@ -2701,7 +2781,7 @@ window.HISTORIAS = [
     "cu": "cu-37"
    },
    {
-    "cap": "t1-141",
+    "cap": "t1-145",
     "actor": "Sistema",
     "titulo": "Pasan 2 d\xedas: 20 de agosto",
     "texto": "Diego avisa a Calidad que la correcci\xf3n est\xe1 lista. El jueves 20 de agosto Carla la revisa.",
@@ -2714,7 +2794,7 @@ window.HISTORIAS = [
     "cu": "cu-48"
    },
    {
-    "cap": "t1-142",
+    "cap": "t1-146",
     "actor": "Calidad",
     "titulo": "Cierre con evidencia",
     "texto": "Carla verifica la correcci\xf3n y cierra el hallazgo: escribe la evidencia y cita el mismo soporte del expediente, la consulta de la base.",
@@ -2735,7 +2815,7 @@ window.HISTORIAS = [
     "cu": "cu-40"
    },
    {
-    "cap": "t1-143",
+    "cap": "t1-147",
     "actor": "Sistema",
     "titulo": "Hallazgo cerrado",
     "texto": "El hallazgo queda Cerrado, con qui\xe9n, cu\xe1ndo y la evidencia; el sem\xe1foro se recalcula.",
@@ -2752,7 +2832,7 @@ window.HISTORIAS = [
     "cu": "cu-40"
    },
    {
-    "cap": "t1-144",
+    "cap": "t1-148",
     "actor": "Calidad",
     "titulo": "Informe de revisi\xf3n 2",
     "texto": "Con el hallazgo cerrado, Carla emite la segunda revisi\xf3n: sem\xe1foro de calidad en verde y control de cierre frente a la primera (de 1 hallazgo sin resolver, 1 cerrado). Con la revisi\xf3n vigente, el encargo puede ir a la socia.",
@@ -2769,7 +2849,7 @@ window.HISTORIAS = [
     "cu": "cu-73"
    },
    {
-    "cap": "t1-145",
+    "cap": "t1-149",
     "actor": "Sistema",
     "titulo": "Pasan 4 d\xedas: 24 de agosto",
     "texto": "Sin hallazgos abiertos, el encargo llega a la socia el lunes 24 de agosto. Faltan 17 d\xedas para el vencimiento.",
@@ -2782,7 +2862,7 @@ window.HISTORIAS = [
     "cu": "cu-48"
    },
    {
-    "cap": "t1-146",
+    "cap": "t1-150",
     "actor": "Socia",
     "titulo": "La socia ve el ajuste antes de aprobar",
     "texto": "Sof\xeda abre el encargo. Junto a las compuertas, el resumen le muestra el resultado del estudio: el indicador de la parte analizada qued\xf3 por debajo del rango y el ajuste a la mediana que confirm\xf3 Diego es de $ 134.000.000 (casilla 86 del 1125). Empez\xf3 en $ 165.200.000 y baj\xf3 al rechazar el comparable que objet\xf3 Calidad. Es la cifra que el cliente llevar\xe1 a su renta: la socia decide la emisi\xf3n con ella a la vista.",
@@ -2803,7 +2883,7 @@ window.HISTORIAS = [
     "cu": "cu-42"
    },
    {
-    "cap": "t1-147",
+    "cap": "t1-151",
     "actor": "Socia",
     "titulo": "La socia aprueba la emisi\xf3n",
     "texto": "Sof\xeda aprueba la emisi\xf3n: sin hallazgos A abiertos, sin residuos, con el documento en Candidato, el informe maestro cubierto, la notificaci\xf3n completa y las compuertas C-AM y C-EXT decididas, la compuerta C-EMI pasa. En la bit\xe1cora queda que aprob\xf3 con el ajuste a la vista. Si algo de eso cambia despu\xe9s, la aprobaci\xf3n se cae.",
@@ -2820,7 +2900,7 @@ window.HISTORIAS = [
     "cu": "cu-42"
    },
    {
-    "cap": "t1-148",
+    "cap": "t1-152",
     "actor": "Socia",
     "titulo": "Exposici\xf3n si se presenta tarde",
     "texto": "Antes de publicar, Sof\xeda calcula la exposici\xf3n del cliente si presentara 12 d\xedas h\xe1biles tarde, con la reducci\xf3n del art\xedculo 640 del ET (se paga el 50 %): la sanci\xf3n sale con su base, su m\xednimo y su fuente legal. Es una estimaci\xf3n de exposici\xf3n, no una liquidaci\xf3n.",
@@ -2845,7 +2925,7 @@ window.HISTORIAS = [
     "cu": "cu-45"
    },
    {
-    "cap": "t1-149",
+    "cap": "t1-153",
     "actor": "Gerente",
     "titulo": "Publicar al cliente",
     "texto": "Andr\xe9s publica los entregables al portal del cliente desde la pesta\xf1a Documento.",
@@ -2858,7 +2938,7 @@ window.HISTORIAS = [
     "cu": "cu-43"
    },
    {
-    "cap": "t1-150",
+    "cap": "t1-154",
     "actor": "Sistema",
     "titulo": "Entregables publicados",
     "texto": "Quedan publicados con su versi\xf3n y huella. Al cliente le llega un aviso sin adjuntos.",
@@ -2875,7 +2955,7 @@ window.HISTORIAS = [
     "cu": "cu-43"
    },
    {
-    "cap": "t1-151",
+    "cap": "t1-155",
     "actor": "Sistema",
     "titulo": "Pasan 2 d\xedas: 26 de agosto",
     "texto": "Los entregables quedaron publicados el 24 y al cliente le lleg\xf3 el aviso, sin adjuntos. Nicol\xe1s entra al portal el mi\xe9rcoles 26 de agosto.",
@@ -2888,7 +2968,7 @@ window.HISTORIAS = [
     "cu": "cu-48"
    },
    {
-    "cap": "t1-152",
+    "cap": "t1-156",
     "actor": "Cliente",
     "titulo": "El cliente descarga",
     "texto": "Nicol\xe1s abre el paso 2 de su encargo, \xabVer entregables\xbb, y genera el enlace de descarga: vence a los 15 minutos (RN-PT-97).",
@@ -2909,7 +2989,7 @@ window.HISTORIAS = [
     "cu": "cu-43"
    },
    {
-    "cap": "t1-153",
+    "cap": "t1-157",
     "actor": "Cliente",
     "titulo": "Enlace vencido",
     "texto": "Descarga el archivo. Pasan 16 minutos (reloj simulado) e intenta descargar de nuevo con el mismo enlace: ya venci\xf3 y queda en la bit\xe1cora.",
@@ -2926,7 +3006,7 @@ window.HISTORIAS = [
     "cu": "cu-43"
    },
    {
-    "cap": "t1-154",
+    "cap": "t1-158",
     "actor": "Cliente",
     "titulo": "El resultado del estudio, en el portal",
     "texto": "Debajo de los entregables, el portal le muestra a Nicol\xe1s el resultado del estudio: su margen qued\xf3 por debajo del rango de mercado y el informe concluye un ajuste a la mediana de $ 134.000.000, que va en la casilla 86 del formato 1125 y se refleja en su declaraci\xf3n de renta. La cifra solo se ve dentro del portal: los correos nunca llevan cifras (RN-PT-96).",
@@ -2943,7 +3023,7 @@ window.HISTORIAS = [
     "cu": "cu-43"
    },
    {
-    "cap": "t1-155",
+    "cap": "t1-159",
     "actor": "Sistema",
     "titulo": "Queda constancia de que lo vio",
     "texto": "Nicol\xe1s pulsa \xabEnterado\xbb: queda escrito qui\xe9n lo vio y cu\xe1ndo, y la firma lo ve en la bit\xe1cora del encargo. Con esa cifra el cliente prepara su presentaci\xf3n con la firma.",
@@ -2960,7 +3040,7 @@ window.HISTORIAS = [
     "cu": "cu-43"
    },
    {
-    "cap": "t1-156",
+    "cap": "t1-160",
     "actor": "Sistema",
     "titulo": "Pasan 8 d\xedas: 3 de septiembre",
     "texto": "El cliente a\xfan no ha presentado. El jueves 3 de septiembre, siete d\xedas antes del vencimiento, el proceso diario env\xeda el primer recordatorio al equipo y al cliente (RN-PT-24).",
@@ -2973,7 +3053,7 @@ window.HISTORIAS = [
     "cu": "cu-48"
    },
    {
-    "cap": "t1-157",
+    "cap": "t1-161",
     "actor": "Sistema",
     "titulo": "Pasan 4 d\xedas: 7 de septiembre",
     "texto": "El lunes 7 de septiembre sale el recordatorio de tres d\xedas. Y como faltan tres d\xedas h\xe1biles para el vencimiento, el proceso diario crea la tarea del cliente \xabVerificar RUT e IFE\xbb: sin el RUT al d\xeda y la firma electr\xf3nica vigente del representante no se puede presentar (RN-PT-23).",
@@ -2986,7 +3066,7 @@ window.HISTORIAS = [
     "cu": "cu-48"
    },
    {
-    "cap": "t1-158",
+    "cap": "t1-162",
     "actor": "Cliente",
     "titulo": "Verifica el RUT y la firma electr\xf3nica",
     "texto": "Nicol\xe1s abre su encargo y ve la tarea pendiente. Confirma que el RUT est\xe1 actualizado y que la firma electr\xf3nica del representante legal est\xe1 vigente, y va a pulsar \xabMarcar verificado\xbb. Si nadie la marcara, ma\xf1ana la tarea subir\xeda a la socia.",
@@ -3003,7 +3083,7 @@ window.HISTORIAS = [
     "cu": "cu-58"
    },
    {
-    "cap": "t1-159",
+    "cap": "t1-163",
     "actor": "Sistema",
     "titulo": "Pasa 1 d\xeda: 8 de septiembre",
     "texto": "Nicol\xe1s marca la tarea como verificada y queda en la bit\xe1cora. El martes 8 de septiembre, dos d\xedas antes del vencimiento, presenta en el portal de la DIAN con su firma electr\xf3nica: el sistema no presenta por \xe9l.",
@@ -3016,7 +3096,7 @@ window.HISTORIAS = [
     "cu": "cu-48"
    },
    {
-    "cap": "t1-160",
+    "cap": "t1-164",
     "actor": "Cliente",
     "titulo": "Acuse de la declaraci\xf3n",
     "texto": "Ya present\xf3. Nicol\xe1s vuelve al portal de la firma, pasa al paso 3 del encargo y pulsa \xabCargar acuse\xbb en la declaraci\xf3n informativa. El di\xe1logo le dice qu\xe9 se espera: el formulario, el NIT, el a\xf1o y la versi\xf3n publicada. Por error elige el acuse de otra declaraci\xf3n (un formulario 110 del a\xf1o anterior), y escribe el n\xfamero y la fecha de presentaci\xf3n.",
@@ -3045,7 +3125,7 @@ window.HISTORIAS = [
     "cu": "cu-44"
    },
    {
-    "cap": "t1-161",
+    "cap": "t1-165",
     "actor": "Sistema",
     "titulo": "Acuse rechazado",
     "texto": "El sistema compara el archivo con la obligaci\xf3n: no es el formulario, ni el NIT, ni el a\xf1o. No lo acepta, la obligaci\xf3n sigue sin presentar y el rechazo queda en la bit\xe1cora.",
@@ -3062,7 +3142,7 @@ window.HISTORIAS = [
     "cu": "cu-44"
    },
    {
-    "cap": "t1-162",
+    "cap": "t1-166",
     "actor": "Cliente",
     "titulo": "Acuse correcto",
     "texto": "Elige el archivo que s\xed corresponde y lo carga: la declaraci\xf3n informativa queda Presentada, con el acuse guardado en el expediente y ligado a la versi\xf3n publicada. El pa\xeds por pa\xeds queda notificado con ese mismo acuse, porque viaja dentro de la declaraci\xf3n.",
@@ -3079,7 +3159,7 @@ window.HISTORIAS = [
     "cu": "cu-44"
    },
    {
-    "cap": "t1-163",
+    "cap": "t1-167",
     "actor": "Cliente",
     "titulo": "Todas las obligaciones presentadas",
     "texto": "Carga igual los acuses del informe local y del informe maestro. El pa\xeds por pa\xeds no tiene acuse propio: qued\xf3 notificado dentro de la declaraci\xf3n. Con todos los acuses, cada obligaci\xf3n queda Presentada y el encargo sigue Entregado hasta que la socia lo cierre.",
@@ -3100,7 +3180,7 @@ window.HISTORIAS = [
     "cu": "cu-44"
    },
    {
-    "cap": "t1-164",
+    "cap": "t1-168",
     "actor": "Gerente",
     "titulo": "Bit\xe1cora completa",
     "texto": "Andr\xe9s abre la bit\xe1cora: cada paso de la temporada qued\xf3 registrado con qui\xe9n y cu\xe1ndo, desde la creaci\xf3n del 2 de marzo hasta el \xfaltimo acuse del 8 de septiembre.",
@@ -3117,7 +3197,7 @@ window.HISTORIAS = [
     "cu": "cu-44"
    },
    {
-    "cap": "t1-165",
+    "cap": "t1-169",
     "actor": "Gerente",
     "titulo": "Tablero al final",
     "texto": "En el tablero de tareas las tarjetas del encargo quedaron en la columna Presentado.",
@@ -3130,7 +3210,7 @@ window.HISTORIAS = [
     "cu": "cu-21"
    },
    {
-    "cap": "t1-166",
+    "cap": "t1-170",
     "actor": "Socia",
     "titulo": "La grilla de encargos",
     "texto": "Sof\xeda busca el encargo en la grilla de encargos: lo ve en estado Entregado, con su avance, sem\xe1foro y operaciones con vinculados.",
@@ -3147,7 +3227,7 @@ window.HISTORIAS = [
     "cu": "cu-14"
    },
    {
-    "cap": "t1-167",
+    "cap": "t1-171",
     "actor": "Calidad",
     "titulo": "Mejora continua",
     "texto": "En la Biblioteca, Carla ve los hallazgos que se repiten entre encargos. El de rango del encargo nuevo ya suma 2 encargos; al llegar a 3 se enciende la alerta y se puede proponer la mejora a la biblioteca.",
@@ -3164,7 +3244,7 @@ window.HISTORIAS = [
     "cu": "cu-47"
    },
    {
-    "cap": "t1-168",
+    "cap": "t1-172",
     "actor": "Socia",
     "titulo": "Cartera de la firma",
     "texto": "Sof\xeda ve la cartera al 8 de septiembre: el encargo nuevo suma en Presentados. Los dem\xe1s encargos de ejemplo de la maqueta no se trabajaron en esta simulaci\xf3n; por eso aparecen con el vencimiento a pocos d\xedas, en amarillo o en rojo: as\xed se ve en la cartera un encargo que se queda quieto.",
@@ -3181,7 +3261,7 @@ window.HISTORIAS = [
     "cu": "cu-46"
    },
    {
-    "cap": "t1-169",
+    "cap": "t1-173",
     "actor": "Socia",
     "titulo": "Entregado y con todos los acuses",
     "texto": "Sof\xeda abre el encargo: est\xe1 Entregado, con el acuse de cada obligaci\xf3n y sin hallazgos por resolver. Ya puede cerrarlo.",
@@ -3198,7 +3278,7 @@ window.HISTORIAS = [
     "cu": "cu-75"
    },
    {
-    "cap": "t1-170",
+    "cap": "t1-174",
     "actor": "Socia",
     "titulo": "Cerrar el encargo",
     "texto": "Pulsa \xabCerrar el encargo\xbb. El sistema le muestra las obligaciones cumplidas, el resultado de calidad y lo que sigue: solo consulta, archivo autom\xe1tico a los 30 d\xedas y conservaci\xf3n por 10 a\xf1os desde el cierre. Los dos plazos son par\xe1metros.",
@@ -3219,7 +3299,7 @@ window.HISTORIAS = [
     "cu": "cu-75"
    },
    {
-    "cap": "t1-171",
+    "cap": "t1-175",
     "actor": "Sistema",
     "titulo": "Encargo cerrado",
     "texto": "El encargo queda Cerrado, con el nombre de la socia y la fecha, y en solo consulta. As\xed termina la temporada: una correcci\xf3n o un requerimiento de la DIAN se tramitar\xedan aparte.",
@@ -58316,6 +58396,1244 @@ window.HISTORIAS = [
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
     "texto": "Resultado esperado: Un archivo por enlace directo le responde 403; la petici\xf3n directa de abrir el encargo se rechaza. Los dos intentos quedan en la bit\xe1cora del encargo. Resultado obtenido: Archivo por enlace: 403 y registrado \xb7 abrir el encargo: rechazado y registrado \xb7 pantalla: admin.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cPR-01",
+  "tipo": "caso",
+  "grupo": "An\xe1lisis del pr\xe9stamo",
+  "roles": [
+   "T-DOC"
+  ],
+  "titulo": "PR-01 \xb7 El pr\xe9stamo que supera el tope lleva su propio an\xe1lisis de tasa",
+  "perfil": "firma",
+  "resumen": "Diego (documentador) analiza la tasa del pr\xe9stamo de INDUSTRIAS MUESTRA con el m\xe9todo de precio comparable.",
+  "ficha": "Caso automatizado PR-01 \xb7 An\xe1lisis del pr\xe9stamo \xb7 empieza Diego (T-DOC)",
+  "esperado": "El pr\xe9stamo tiene su bloque con los seis factores de comparabilidad; sin tasas comparables no se confirma; con 8 tasas la tasa pactada (6,8 %) queda dentro del rango, Diego lo confirma y el chequeo del pr\xe9stamo queda en verde.",
+  "verif": {
+   "ok": true,
+   "txt": "Tasa 6,80 % dentro del rango [5,70 ; 7,00] de 8 tasas \xb7 confirmado por Diego Documentador",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cPR-01-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "As\xed arranca",
+    "texto": "INDUSTRIAS MUESTRA tiene adem\xe1s un pr\xe9stamo de su matriz, Muestra Chemicals AG, por $ 4.400 millones al 6,8 % E.A.: el principal supera el tope de documentaci\xf3n. El cliente lo declar\xf3 en el F4 (plazo y garant\xeda) y el gerente ya autoriz\xf3 la consulta a fuentes externas (C-EXT). El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cPR-01-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir INDUSTRIAS MUESTRA \xb7 An\xe1lisis: el pr\xe9stamo tiene su propio bloque, todav\xeda sin tasas",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir INDUSTRIAS MUESTRA \xb7 An\xe1lisis: el pr\xe9stamo tiene su propio bloque, todav\xeda sin tasas.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-01-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: el pr\xe9stamo tiene su propio bloque, todav\xeda sin tasas",
+    "texto": "Despu\xe9s de abrir INDUSTRIAS MUESTRA \xb7 An\xe1lisis: el pr\xe9stamo tiene su propio bloque, todav\xeda sin tasas.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-01-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Los factores de comparabilidad: principal y tasa salen de la matriz; plazo y garant\xeda, del F4",
+    "texto": "Se mira lo marcado: los factores de comparabilidad: principal y tasa salen de la matriz; plazo y garant\xeda, del F4.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-01-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Elegir la calificaci\xf3n de riesgo del deudor",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Elegir la calificaci\xf3n de riesgo del deudor.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-01-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: elegir la calificaci\xf3n de riesgo del deudor",
+    "texto": "Despu\xe9s de elegir la calificaci\xf3n de riesgo del deudor: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-01-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Escribir la solvencia del deudor",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir la solvencia del deudor.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-01-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: escribir la solvencia del deudor",
+    "texto": "Despu\xe9s de escribir la solvencia del deudor: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-01-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Confirmar sin tasas comparables: bloqueado",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Confirmar sin tasas comparables: bloqueado.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-01-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: bloqueado",
+    "texto": "Despu\xe9s de confirmar sin tasas comparables: bloqueado. El sistema responde: \xabNo se puede confirmar el an\xe1lisis del pr\xe9stamo: sin tasas comparables aceptadas para calcular el rango\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-01-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Consultar tasas de mercado (simulado): 8 tasas con su fuente y su fecha de consulta",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Consultar tasas de mercado (simulado): 8 tasas con su fuente y su fecha de consulta.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-01-06",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: 8 tasas con su fuente y su fecha de consulta",
+    "texto": "Despu\xe9s de consultar tasas de mercado (simulado): 8 tasas con su fuente y su fecha de consulta. El sistema responde: \xab8 tasas comparables cargadas con su fuente y fecha de consulta (simulado) \xb7 consulta guardada como RI-08\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-01-07",
+    "actor": "Diego (T-DOC)",
+    "titulo": "El rango de tasas: la tasa pactada (6,8 %) est\xe1 dentro",
+    "texto": "Se mira lo marcado: el rango de tasas: la tasa pactada (6,8 %) est\xe1 dentro.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-01-07",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Confirmar el an\xe1lisis del pr\xe9stamo",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Confirmar el an\xe1lisis del pr\xe9stamo.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-01-08",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: confirmar el an\xe1lisis del pr\xe9stamo",
+    "texto": "Despu\xe9s de confirmar el an\xe1lisis del pr\xe9stamo: la pantalla queda como se ve. El sistema responde: \xabAn\xe1lisis del pr\xe9stamo confirmado: tasa dentro del rango\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-01-09",
+    "actor": "Diego (T-DOC)",
+    "titulo": "El chequeo autom\xe1tico del pr\xe9stamo queda en verde",
+    "texto": "Se mira lo marcado: el chequeo autom\xe1tico del pr\xe9stamo queda en verde.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-01-10",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: El pr\xe9stamo tiene su bloque con los seis factores de comparabilidad; sin tasas comparables no se confirma; con 8 tasas la tasa pactada (6,8 %) queda dentro del rango, Diego lo confirma y el chequeo del pr\xe9stamo queda en verde. Resultado obtenido: Tasa 6,80 % dentro del rango [5,70 ; 7,00] de 8 tasas \xb7 confirmado por Diego Documentador.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cPR-02",
+  "tipo": "caso",
+  "grupo": "An\xe1lisis del pr\xe9stamo",
+  "roles": [
+   "T-DOC",
+   "T-SOC"
+  ],
+  "titulo": "PR-02 \xb7 Tasa fuera del rango: el sistema avisa, pide el sustento y no calcula ajuste",
+  "perfil": "firma",
+  "resumen": "La tasa pactada del pr\xe9stamo de INDUSTRIAS MUESTRA (9,5 %) queda por encima del rango de tasas comparables.",
+  "ficha": "Caso automatizado PR-02 \xb7 An\xe1lisis del pr\xe9stamo \xb7 empieza Diego (T-DOC)",
+  "esperado": "El sistema avisa en rojo y no deja confirmar sin sustento; con el sustento escrito queda confirmado sin ning\xfan ajuste calculado, y la socia lo ve en el panel de la emisi\xf3n antes de aprobar.",
+  "verif": {
+   "ok": true,
+   "txt": "Tasa 9,50 % fuera del rango [5,70 ; 7,00] \xb7 sustento de Diego Documentador \xb7 sin ajuste calculado",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cPR-02-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "As\xed arranca",
+    "texto": "INDUSTRIAS MUESTRA tiene un pr\xe9stamo de su matriz por $ 4.400 millones al 9,5 % E.A., que supera el tope de documentaci\xf3n. Diego ya registr\xf3 la calificaci\xf3n de riesgo y la solvencia del deudor, y trajo las 8 tasas de mercado con la consulta externa autorizada. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cPR-02-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir INDUSTRIAS MUESTRA \xb7 An\xe1lisis: la tasa 9,5 % queda fuera del rango y el sistema avisa",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir INDUSTRIAS MUESTRA \xb7 An\xe1lisis: la tasa 9,5 % queda fuera del rango y el sistema avisa.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-02-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: la tasa 9,5 % queda fuera del rango y el sistema avisa",
+    "texto": "Despu\xe9s de abrir INDUSTRIAS MUESTRA \xb7 An\xe1lisis: la tasa 9,5 % queda fuera del rango y el sistema avisa.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-02-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Confirmar sin sustento: bloqueado",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Confirmar sin sustento: bloqueado.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-02-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: bloqueado",
+    "texto": "Despu\xe9s de confirmar sin sustento: bloqueado. El sistema responde: \xabLa tasa pactada (9,50 %) queda fuera del rango [5,70 ; 7,00]: escriba c\xf3mo se sustenta antes de confirmar. El sistema no calcula ajuste\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-02-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Escribir c\xf3mo se sustenta la tasa",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir c\xf3mo se sustenta la tasa.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-02-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: escribir c\xf3mo se sustenta la tasa",
+    "texto": "Despu\xe9s de escribir c\xf3mo se sustenta la tasa: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-02-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Confirmar: queda confirmado con sustento y sin ajuste calculado",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Confirmar: queda confirmado con sustento y sin ajuste calculado.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-02-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: queda confirmado con sustento y sin ajuste calculado",
+    "texto": "Despu\xe9s de confirmar: queda confirmado con sustento y sin ajuste calculado. El sistema responde: \xabAn\xe1lisis del pr\xe9stamo confirmado con sustento: la socia lo ver\xe1 antes de aprobar la emisi\xf3n\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-02-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Ahora entra Sof\xeda (socia)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia).",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-02-05",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado de: ahora entra Sof\xeda (socia)",
+    "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-02-05",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Abrir INDUSTRIAS MUESTRA: el sustento est\xe1 a la vista de quien aprueba la emisi\xf3n",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir INDUSTRIAS MUESTRA: el sustento est\xe1 a la vista de quien aprueba la emisi\xf3n.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-02-06",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado: el sustento est\xe1 a la vista de quien aprueba la emisi\xf3n",
+    "texto": "Despu\xe9s de abrir INDUSTRIAS MUESTRA: el sustento est\xe1 a la vista de quien aprueba la emisi\xf3n.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-02-07",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "El chequeo del pr\xe9stamo dice que la tasa est\xe1 fuera del rango y qui\xe9n la sustent\xf3",
+    "texto": "Se mira lo marcado: el chequeo del pr\xe9stamo dice que la tasa est\xe1 fuera del rango y qui\xe9n la sustent\xf3.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-02-08",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: El sistema avisa en rojo y no deja confirmar sin sustento; con el sustento escrito queda confirmado sin ning\xfan ajuste calculado, y la socia lo ve en el panel de la emisi\xf3n antes de aprobar. Resultado obtenido: Tasa 9,50 % fuera del rango [5,70 ; 7,00] \xb7 sustento de Diego Documentador \xb7 sin ajuste calculado.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cPR-03",
+  "tipo": "caso",
+  "grupo": "An\xe1lisis del pr\xe9stamo",
+  "roles": [
+   "T-DOC"
+  ],
+  "titulo": "PR-03 \xb7 Cambiar la tasa despu\xe9s de confirmar deja desactualizados el an\xe1lisis y los cap\xedtulos que lo citan",
+  "perfil": "firma",
+  "resumen": "En TECNOLOG\xcdA SIMULADA la tasa del pr\xe9stamo estaba mal digitada en la matriz y Diego la corrige a 7,4 %.",
+  "ficha": "Caso automatizado PR-03 \xb7 An\xe1lisis del pr\xe9stamo \xb7 empieza Diego (T-DOC)",
+  "esperado": "El an\xe1lisis del pr\xe9stamo y los cap\xedtulos 3.2, 3.10 y 4 quedan Desactualizados; con la tasa nueva fuera del rango hay que sustentarla y confirmar otra vez, y el 3.10 se redacta de nuevo con la tasa nueva y su sustento.",
+  "verif": {
+   "ok": true,
+   "txt": "An\xe1lisis: Desactualizado tras el cambio \xb7 cap\xedtulos 3.2, 3.10 y 4 Desactualizados \xb7 reconfirmado con la tasa 7,40 %",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cPR-03-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "As\xed arranca",
+    "texto": "TECNOLOG\xcdA SIMULADA tiene un pr\xe9stamo de su matriz por $ 4.400 millones al 6,8 % E.A. Diego confirm\xf3 su an\xe1lisis (tasa dentro del rango) y volvi\xf3 a redactar los cap\xedtulos 3.2, 3.10 y 4 del informe, que lo citan. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cPR-03-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir TECNOLOG\xcdA SIMULADA \xb7 Matriz: el pr\xe9stamo al 6,8 %",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir TECNOLOG\xcdA SIMULADA \xb7 Matriz: el pr\xe9stamo al 6,8 %.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-03-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: el pr\xe9stamo al 6,8 %",
+    "texto": "Despu\xe9s de abrir TECNOLOG\xcdA SIMULADA \xb7 Matriz: el pr\xe9stamo al 6,8 %.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-03-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Corregir la tasa del pr\xe9stamo a 7,4 %",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Corregir la tasa del pr\xe9stamo a 7,4 %.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-03-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: corregir la tasa del pr\xe9stamo a 7,4 %",
+    "texto": "Despu\xe9s de corregir la tasa del pr\xe9stamo a 7,4 %: la pantalla queda como se ve. El sistema responde: \xabRN-PT-81: 3 secci\xf3n(es) Desactualizados: cambi\xf3 el pr\xe9stamo en la matriz\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-03-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Ir a An\xe1lisis: el an\xe1lisis del pr\xe9stamo qued\xf3 Desactualizado y la tasa nueva est\xe1 fuera del rango",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ir a An\xe1lisis: el an\xe1lisis del pr\xe9stamo qued\xf3 Desactualizado y la tasa nueva est\xe1 fuera del rango.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-03-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: el an\xe1lisis del pr\xe9stamo qued\xf3 Desactualizado y la tasa nueva est\xe1 fuera del rango",
+    "texto": "Despu\xe9s de ir a An\xe1lisis: el an\xe1lisis del pr\xe9stamo qued\xf3 Desactualizado y la tasa nueva est\xe1 fuera del rango.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-03-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Ir a Documento: los cap\xedtulos que citan el pr\xe9stamo quedaron Desactualizados",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ir a Documento: los cap\xedtulos que citan el pr\xe9stamo quedaron Desactualizados.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-03-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: los cap\xedtulos que citan el pr\xe9stamo quedaron Desactualizados",
+    "texto": "Despu\xe9s de ir a Documento: los cap\xedtulos que citan el pr\xe9stamo quedaron Desactualizados.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-03-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Volver a An\xe1lisis",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Volver a An\xe1lisis.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-03-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: volver a An\xe1lisis",
+    "texto": "Despu\xe9s de volver a An\xe1lisis: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-03-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Escribir el sustento de la tasa nueva",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir el sustento de la tasa nueva.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-03-06",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: escribir el sustento de la tasa nueva",
+    "texto": "Despu\xe9s de escribir el sustento de la tasa nueva: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-03-06",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Confirmar de nuevo el an\xe1lisis del pr\xe9stamo",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Confirmar de nuevo el an\xe1lisis del pr\xe9stamo.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-03-07",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: confirmar de nuevo el an\xe1lisis del pr\xe9stamo",
+    "texto": "Despu\xe9s de confirmar de nuevo el an\xe1lisis del pr\xe9stamo: la pantalla queda como se ve. El sistema responde: \xabAn\xe1lisis del pr\xe9stamo confirmado con sustento: la socia lo ver\xe1 antes de aprobar la emisi\xf3n\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-03-07",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Ir a Documento",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ir a Documento.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-03-08",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: ir a Documento",
+    "texto": "Despu\xe9s de ir a Documento: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-03-08",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir el cap\xedtulo 3.10",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el cap\xedtulo 3.10.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-03-09",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: abrir el cap\xedtulo 3.10",
+    "texto": "Despu\xe9s de abrir el cap\xedtulo 3.10: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-03-09",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Redactar de nuevo el 3.10: ya dice la tasa nueva y su sustento",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Redactar de nuevo el 3.10: ya dice la tasa nueva y su sustento.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-03-10",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: ya dice la tasa nueva y su sustento",
+    "texto": "Despu\xe9s de redactar de nuevo el 3.10: ya dice la tasa nueva y su sustento. El sistema responde: \xabBorrador IA del 3.10: rev\xedselo y ac\xe9ptelo (RN-PT-84)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-03-11",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: El an\xe1lisis del pr\xe9stamo y los cap\xedtulos 3.2, 3.10 y 4 quedan Desactualizados; con la tasa nueva fuera del rango hay que sustentarla y confirmar otra vez, y el 3.10 se redacta de nuevo con la tasa nueva y su sustento. Resultado obtenido: An\xe1lisis: Desactualizado tras el cambio \xb7 cap\xedtulos 3.2, 3.10 y 4 Desactualizados \xb7 reconfirmado con la tasa 7,40 %.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cPR-04",
+  "tipo": "caso",
+  "grupo": "An\xe1lisis del pr\xe9stamo",
+  "roles": [
+   "T-DOC"
+  ],
+  "titulo": "PR-04 \xb7 Rechazar una tasa comparable recalcula el rango y pide confirmar de nuevo",
+  "perfil": "firma",
+  "resumen": "Diego descarta una de las tasas comparables del pr\xe9stamo de INDUSTRIAS MUESTRA porque su plazo no es comparable.",
+  "ficha": "Caso automatizado PR-04 \xb7 An\xe1lisis del pr\xe9stamo \xb7 empieza Diego (T-DOC)",
+  "esperado": "La tasa queda Rechazada con su motivo, el rango se recalcula con 7 tasas, el an\xe1lisis queda Desactualizado y Diego lo confirma de nuevo.",
+  "verif": {
+   "ok": true,
+   "txt": "Tasa rechazada: Plazo de 6 meses: no es comparable con un pr\xe9stamo a 36 meses \xb7 rango nuevo [5,95 ; 7,10] con 7 tasas",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cPR-04-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "As\xed arranca",
+    "texto": "INDUSTRIAS MUESTRA tiene un pr\xe9stamo de su matriz por $ 4.400 millones al 6,8 % E.A. Diego ya confirm\xf3 su an\xe1lisis: la tasa est\xe1 dentro del rango [5,70 ; 7,00] de 8 tasas comparables. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cPR-04-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir INDUSTRIAS MUESTRA \xb7 An\xe1lisis: el pr\xe9stamo est\xe1 confirmado, dentro del rango",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir INDUSTRIAS MUESTRA \xb7 An\xe1lisis: el pr\xe9stamo est\xe1 confirmado, dentro del rango.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-04-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: el pr\xe9stamo est\xe1 confirmado, dentro del rango",
+    "texto": "Despu\xe9s de abrir INDUSTRIAS MUESTRA \xb7 An\xe1lisis: el pr\xe9stamo est\xe1 confirmado, dentro del rango.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-04-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Rechazar \xabCr\xe9dito comparable Uno\xbb (4,9 %)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Rechazar \xabCr\xe9dito comparable Uno\xbb (4,9 %).",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-04-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: rechazar \xabCr\xe9dito comparable Uno\xbb (4,9 %)",
+    "texto": "Despu\xe9s de rechazar \xabCr\xe9dito comparable Uno\xbb (4,9 %): la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-04-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Escribir el motivo y aceptar",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir el motivo y aceptar.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-04-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: escribir el motivo y aceptar",
+    "texto": "Despu\xe9s de escribir el motivo y aceptar: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-04-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "El rango se recalcula con 7 tasas y el an\xe1lisis queda Desactualizado",
+    "texto": "Se mira lo marcado: el rango se recalcula con 7 tasas y el an\xe1lisis queda Desactualizado.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-04-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Confirmar de nuevo: la tasa sigue dentro del rango nuevo",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Confirmar de nuevo: la tasa sigue dentro del rango nuevo.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-04-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: la tasa sigue dentro del rango nuevo",
+    "texto": "Despu\xe9s de confirmar de nuevo: la tasa sigue dentro del rango nuevo. El sistema responde: \xabAn\xe1lisis del pr\xe9stamo confirmado: tasa dentro del rango\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-04-06",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: La tasa queda Rechazada con su motivo, el rango se recalcula con 7 tasas, el an\xe1lisis queda Desactualizado y Diego lo confirma de nuevo. Resultado obtenido: Tasa rechazada: Plazo de 6 meses: no es comparable con un pr\xe9stamo a 36 meses \xb7 rango nuevo [5,95 ; 7,10] con 7 tasas.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cPR-05",
+  "tipo": "caso",
+  "grupo": "An\xe1lisis del pr\xe9stamo",
+  "roles": [
+   "T-DOC",
+   "T-QA"
+  ],
+  "titulo": "PR-05 \xb7 Sin autorizaci\xf3n externa no se traen tasas, y Calidad no puede analizar ni confirmar",
+  "perfil": "firma",
+  "resumen": "Diego intenta traer las tasas de mercado sin la autorizaci\xf3n C-EXT; despu\xe9s Carla (calidad) intenta completar y confirmar el an\xe1lisis.",
+  "ficha": "Caso automatizado PR-05 \xb7 An\xe1lisis del pr\xe9stamo \xb7 empieza Diego (T-DOC)",
+  "esperado": "Sin C-EXT la consulta de tasas no corre; la calificaci\xf3n de riesgo y la confirmaci\xf3n son del documentador o del gerente, y a Carla el sistema se las bloquea a la vista.",
+  "verif": {
+   "ok": true,
+   "txt": "Sin C-EXT: 0 tasas \xb7 calificaci\xf3n: sin registrar \xb7 chequeo del pr\xe9stamo: rojo",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cPR-05-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "As\xed arranca",
+    "texto": "INDUSTRIAS MUESTRA tiene un pr\xe9stamo de su matriz por $ 4.400 millones al 6,8 % E.A., que supera el tope de documentaci\xf3n. Nadie ha pedido la consulta a fuentes externas (C-EXT). El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cPR-05-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir INDUSTRIAS MUESTRA \xb7 An\xe1lisis: el bloque del pr\xe9stamo, sin tasas",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir INDUSTRIAS MUESTRA \xb7 An\xe1lisis: el bloque del pr\xe9stamo, sin tasas.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-05-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: el bloque del pr\xe9stamo, sin tasas",
+    "texto": "Despu\xe9s de abrir INDUSTRIAS MUESTRA \xb7 An\xe1lisis: el bloque del pr\xe9stamo, sin tasas.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-05-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Consultar tasas de mercado sin la autorizaci\xf3n C-EXT: bloqueado",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Consultar tasas de mercado sin la autorizaci\xf3n C-EXT: bloqueado.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-05-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: bloqueado",
+    "texto": "Despu\xe9s de consultar tasas de mercado sin la autorizaci\xf3n C-EXT: bloqueado. El sistema responde: \xabConsulta externa sin autorizar (C-EXT sin solicitud): las tasas de mercado salen de una fuente externa; p\xeddala en esta pesta\xf1a y la deciden el socio o el gerente\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-05-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Ahora entra Carla (revisora de calidad)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Carla (revisora de calidad).",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-05-03",
+    "actor": "Carla (T-QA)",
+    "titulo": "Resultado de: ahora entra Carla (revisora de calidad)",
+    "texto": "Despu\xe9s de ahora entra Carla (revisora de calidad): la pantalla queda como se ve. El sistema responde: \xabAhora es Carla Calidad (Revisora de calidad)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-05-03",
+    "actor": "Carla (T-QA)",
+    "titulo": "Abrir INDUSTRIAS MUESTRA \xb7 An\xe1lisis",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir INDUSTRIAS MUESTRA \xb7 An\xe1lisis.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-05-04",
+    "actor": "Carla (T-QA)",
+    "titulo": "Resultado de: abrir INDUSTRIAS MUESTRA \xb7 An\xe1lisis",
+    "texto": "Despu\xe9s de abrir INDUSTRIAS MUESTRA \xb7 An\xe1lisis: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-05-04",
+    "actor": "Carla (T-QA)",
+    "titulo": "Carla intenta elegir la calificaci\xf3n de riesgo: no es su rol",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Carla intenta elegir la calificaci\xf3n de riesgo: no es su rol.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-05-05",
+    "actor": "Carla (T-QA)",
+    "titulo": "Resultado: no es su rol",
+    "texto": "Despu\xe9s de carla intenta elegir la calificaci\xf3n de riesgo: no es su rol. El sistema responde: \xabEsta acci\xf3n es de documentador o gerente. Usted entr\xf3 como Revisora de calidad.\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-05-05",
+    "actor": "Carla (T-QA)",
+    "titulo": "Carla intenta confirmar el an\xe1lisis: no es su rol",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Carla intenta confirmar el an\xe1lisis: no es su rol.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-05-06",
+    "actor": "Carla (T-QA)",
+    "titulo": "Resultado: no es su rol",
+    "texto": "Despu\xe9s de carla intenta confirmar el an\xe1lisis: no es su rol. El sistema responde: \xabEsta acci\xf3n es de documentador o gerente. Usted entr\xf3 como Revisora de calidad.\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-05-07",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Sin C-EXT la consulta de tasas no corre; la calificaci\xf3n de riesgo y la confirmaci\xf3n son del documentador o del gerente, y a Carla el sistema se las bloquea a la vista. Resultado obtenido: Sin C-EXT: 0 tasas \xb7 calificaci\xf3n: sin registrar \xb7 chequeo del pr\xe9stamo: rojo.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cPR-06",
+  "tipo": "caso",
+  "grupo": "An\xe1lisis del pr\xe9stamo",
+  "roles": [
+   "T-DOC"
+  ],
+  "titulo": "PR-06 \xb7 Un pr\xe9stamo bajo el tope no lleva an\xe1lisis de tasa; si el principal lo supera, aparece",
+  "perfil": "firma",
+  "resumen": "El pr\xe9stamo de EMPRESA DEMO (principal $ 1.800 millones) no supera el tope de documentaci\xf3n. Diego corrige el principal en la matriz.",
+  "ficha": "Caso automatizado PR-06 \xb7 An\xe1lisis del pr\xe9stamo \xb7 empieza Diego (T-DOC)",
+  "esperado": "Bajo el tope el sistema dice que el pr\xe9stamo se declara sin documentar; al subir el principal a $ 4.400 millones aparece el bloque de an\xe1lisis y el chequeo del pr\xe9stamo, en rojo hasta que se analice.",
+  "verif": {
+   "ok": true,
+   "txt": "Bajo el tope: sin an\xe1lisis \xb7 con principal $ 4.400.000.000: chequeo del pr\xe9stamo en rojo",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cPR-06-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Diego Documentador. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cPR-06-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir EMPRESA DEMO \xb7 An\xe1lisis: el pr\xe9stamo no supera el tope y no lleva an\xe1lisis de tasa",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 An\xe1lisis: el pr\xe9stamo no supera el tope y no lleva an\xe1lisis de tasa.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-06-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: el pr\xe9stamo no supera el tope y no lleva an\xe1lisis de tasa",
+    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 An\xe1lisis: el pr\xe9stamo no supera el tope y no lleva an\xe1lisis de tasa.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-06-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Ir a la Matriz",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ir a la Matriz.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-06-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: ir a la Matriz",
+    "texto": "Despu\xe9s de ir a la Matriz: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-06-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Corregir el principal del pr\xe9stamo a $ 4.400 millones",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Corregir el principal del pr\xe9stamo a $ 4.400 millones.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-06-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: corregir el principal del pr\xe9stamo a $ 4.400 millones",
+    "texto": "Despu\xe9s de corregir el principal del pr\xe9stamo a $ 4.400 millones: la pantalla queda como se ve. El sistema responde: \xabCambi\xf3 el alcance del informe local: pasa(n) a documentarse el tipo 42\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-06-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Volver a An\xe1lisis: ahora el pr\xe9stamo lleva su propio an\xe1lisis",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Volver a An\xe1lisis: ahora el pr\xe9stamo lleva su propio an\xe1lisis.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-06-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: ahora el pr\xe9stamo lleva su propio an\xe1lisis",
+    "texto": "Despu\xe9s de volver a An\xe1lisis: ahora el pr\xe9stamo lleva su propio an\xe1lisis.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-06-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "El chequeo del pr\xe9stamo aparece en rojo: faltan las tasas comparables",
+    "texto": "Se mira lo marcado: el chequeo del pr\xe9stamo aparece en rojo: faltan las tasas comparables.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cPR-06-06",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Bajo el tope el sistema dice que el pr\xe9stamo se declara sin documentar; al subir el principal a $ 4.400 millones aparece el bloque de an\xe1lisis y el chequeo del pr\xe9stamo, en rojo hasta que se analice. Resultado obtenido: Bajo el tope: sin an\xe1lisis \xb7 con principal $ 4.400.000.000: chequeo del pr\xe9stamo en rojo.",
     "a": [
      [
       "look",

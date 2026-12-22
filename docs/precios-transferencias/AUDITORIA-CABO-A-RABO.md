@@ -21,6 +21,9 @@ incoherencia que confunde; **C** menor.
 **Esta auditoria no corrige nada.** Es el inventario de huecos para decidir que se
 arregla. No se modifico la maqueta, el manual ni el vault.
 
+> Actualizacion 2026-12-22: ya se corrigio en la maqueta el paso 2 del orden sugerido
+> (temas 3.1 a 3.4 y 3.13). El detalle esta en la seccion 10. El resto sigue abierto.
+
 ## 1. Veredicto
 
 1. **Lo aritmetico y lo normativo de base esta bien.** Vencimientos por digito del NIT,
@@ -648,7 +651,7 @@ Lo que se comprobo y esta bien (el detalle, con cifras recalculadas, va en cada 
 
 ## 9. Orden sugerido de correccion
 
-Nada de esto se ha hecho; es la propuesta.
+Hecho hasta ahora: el paso 2 (ver seccion 10). Lo demas sigue siendo la propuesta.
 
 1. **Decidir** los 12 puntos de la seccion 7 (una conversacion con la firma).
 2. **Controles que protegen la emision** (temas 3.1 a 3.4 y 3.13): compuertas con su
@@ -670,3 +673,29 @@ Nada de esto se ha hecho; es la propuesta.
 
 Despues de corregir: volver a correr esta misma auditoria y recien entonces subir una
 version nueva de la maqueta.
+
+## 10. Estado de las correcciones
+
+### 2026-12-22 - Paso 2: controles que protegen la emision (commit 04fce178)
+
+Solo la maqueta y sus casos. El manual (capturas, temporada e historias) NO se ha
+regenerado: lleva un aviso de vigencia arriba y se regenera al cerrar las correcciones.
+
+| Tema | Que se corrigio en la maqueta | Casos que lo prueban |
+|---|---|---|
+| 3.1 Compuertas | C-AM: la socia del encargo decide si los insumos del grupo alcanzan para el informe maestro, con lista de insumos, nota y registro; RN-PT-33 la bloquea. C-EXT: el documentador o calidad piden la consulta externa con fuente y motivo; el socio o el gerente la autorizan o la rechazan; quien pide no decide; sin autorizacion la consulta a la base externa no corre. Los dos chequeos automaticos se llaman "Matriz validada" y "Analisis economico completo" y ya no usan codigo de compuerta. | CE01, CE02, CE03, CE04, S10, E03, E04, S20, NV-C07 |
+| 3.2 Acuses | Se quito "Presentar (simulado)". Presenta el cliente; el acuse lo carga solo el cliente (o la propia empresa en modo autogestion) con archivo, numero y fecha, sobre una version publicada; se leen NIT, ano y formulario del archivo; el acuse queda en el expediente ligado a la version; la extemporaneidad se mide con la fecha del acuse. La columna Presentado solo se alcanza asi. | G03, G04, H08, NV-F03, NV-D05, OP05 |
+| 3.3 Publicar revalida | Al aprobar se guarda la huella de lo aprobado (matriz, vinculados, analisis, documento, maestro, pais por pais, paquete). Cualquier cambio o faltante posterior devuelve C-EMI a Pendiente (RN-PT-105), con motivo en la bitacora y aviso a la socia. Publicar exige C-EMI vigente y el paquete 1125 al dia. | CE05, G02 |
+| 3.4 Maestro y pais por pais | Entran en la lista de lo que C-EMI exige y en lo que se publica. Un bloque del maestro con marcas de validacion abiertas no se aprueba. "Validar con fuente" pide el dato y el soporte (RI) por separado, sin valor precargado. | G05, CE01, IM01, IM02, IM04 |
+| 3.13 Roles | Una sola tabla de cargos (controles.js) que consulta el despachador de acciones: lo que no es del rol no corre, se avisa y queda en la bitacora. "Socia del encargo" = su socia o la suplente vigente. El enlace al celular vence de verdad a las 24 horas. "Devolver con comentario" deja aviso al gerente. Activar = socio o gerente. La reasignacion por retiro no puede caer en quien revisa la calidad o aprueba la emision del mismo encargo. | CE06, CE07, NV-D03 |
+
+Resultado: 181 de 181 casos cumplen; auditor de pasos y roles sin observaciones.
+
+Lo que NO cubre este bloque (sigue abierto):
+
+- El acuse de una correccion lo sigue cargando la firma con un clic (hallazgo S5-03); va
+  con el bloque de novedades (tema 3.12).
+- La conexion real con bases de comparables esta fuera de alcance: la consulta externa
+  sigue simulada; lo que se corrigio es quien la autoriza y que quede registro.
+- Los 12 puntos de la seccion 7 siguen sin decidir.
+- La maqueta publicada en la empresa de pruebas sigue siendo la v5 (sin estas correcciones).

@@ -359,3 +359,14 @@ Cruce contra las notas de la Capa 12 del vault:
 - Que es simulado y lo dice la pantalla: DIAN, correos, IA, antivirus, archivos y SHA-256. La logica
   (sujecion, vencimientos, rango, validaciones, compuertas, segregacion de roles) corre de verdad en
   el navegador y los 115 casos la verifican por el estado de los datos, no por la imagen.
+
+## (14) 2026-12-22 - Controles de la emision
+
+- Motivo: paso 2 de `AUDITORIA-CABO-A-RABO.md` (temas 3.1 a 3.4 y 3.13).
+- Casos reescritos (18): E03, E04, S20, NV-C07, G02, G03, G04, G05, G07, H08, NV-D05,
+  NV-F03, NV-D03, S10, IM01, IM02, IM04, OP05.
+- Casos nuevos (7): CE01 a CE07 (C-AM aprobada y rechazada, C-EXT autorizada y rechazada,
+  C-EMI que vuelve a Pendiente, bloqueo por rol en pantalla, enlace vencido). Total 181.
+- La tabla de roles del auditor ahora es la misma que aplica la maqueta (`controles.js`).
+- Auditor de pasos y roles: 181 casos, 0 observaciones. Corrida: 181 de 181 cumplen.
+- El manual no se recapturo en esta ronda (aviso de vigencia en `manual/index.html`).

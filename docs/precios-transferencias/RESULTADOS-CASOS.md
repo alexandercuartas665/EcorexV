@@ -4,7 +4,7 @@
 > completo en la maqueta; **AMPLIADA** = se agrego un control a la maqueta para cubrirlo; **SOLO TEXTO** = se describe
 > pero no se simula. Corrida del 12 dic 2026 sobre `maqueta/` (datos ficticios).
 
-**Totales: 33 MAQUETA / 39 AMPLIADA / 0 SOLO TEXTO** (de 72 casos). Simulador automatico de la maqueta: 174 de 174 cumplen. Ningun caso queda SOLO TEXTO.
+**Totales: 33 MAQUETA / 39 AMPLIADA / 0 SOLO TEXTO** (de 72 casos). Simulador automatico de la maqueta: 181 de 181 cumplen (corrida del 22 dic 2026; las capturas del manual son de la corrida anterior, con 174). Ningun caso queda SOLO TEXTO.
 
 | CU | Caso | Estado | Capturas | Nota |
 |---|---|---|---|---|

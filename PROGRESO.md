@@ -2,6 +2,33 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-22 (32) - Precios de Transferencia: controles de la emision corregidos en la maqueta
+
+- **Pedido:** "Empieza a corregir por los controles de la emision" (paso 2 de la auditoria de cabo a rabo).
+- **Agentes:** Claude Fable 5.2 (sesion precios-transferencias-docs), sin subagentes.
+- **Hecho (commit 04fce178, solo `docs/precios-transferencias/`):**
+  - Compuertas con decision de una persona y registro: C-AM (la socia decide si los insumos del grupo
+    alcanzan para el informe maestro; RN-PT-33 la bloquea) y C-EXT (socio o gerente autorizan la consulta
+    de la IA a una fuente externa; quien pide no decide). Los chequeos automaticos ya no se llaman compuerta.
+  - C-EMI vigente: huella de lo aprobado; un cambio posterior la devuelve a Pendiente (RN-PT-105) y
+    publicar revalida. Maestro, pais por pais y paquete 1125 entran en la emision.
+  - Acuses: se quito "Presentar (simulado)". Presenta el cliente y carga el acuse con archivo, numero y
+    fecha sobre la version publicada; la columna Presentado solo se alcanza con el acuse.
+  - Roles: tabla unica en `maqueta/js/controles.js` (archivo nuevo) aplicada por el despachador de
+    acciones; socia del encargo o suplente; enlace al celular con vencimiento real; aviso al gerente al
+    devolver; reasignacion que respeta la separacion documentador / calidad / socia.
+  - Simulador: 18 casos reescritos y 7 nuevos (CE01-CE07). **181 de 181 cumplen**; auditor de pasos y
+    roles sin observaciones. `porque.js` y `CASOS-SIMULADOR-MAQUETA.md` al dia.
+- **No hecho (dicho en claro):** el manual (capturas, temporada t1 e historias) NO se regenero; lleva un
+  aviso de vigencia en `manual/index.html` y en la portada. La maqueta publicada en PROYECTOS sigue en v5.
+  El acuse de una correccion lo sigue cargando la firma (va con el bloque de novedades).
+- **Siguiente:** decidir si el manual se regenera ya o al cerrar los demas bloques; seguir con el paso 3
+  (norma: pais por pais, sanciones, sujecion) y los 12 puntos por decidir de la seccion 7 del informe.
+- **Decisiones propias:** minimo de comparables = los que alcancen para calcular el rango (2), no 3;
+  la consulta externa que controla C-EXT es la de la base de comparables simulada; aprobar C-AM con
+  insumos de detalle pendientes se permite solo con nota escrita de la socia.
+- **Estado del informe:** `docs/precios-transferencias/AUDITORIA-CABO-A-RABO.md`, seccion 10.
+
 ## 2026-12-21 (31) - Precios de Transferencia: auditoria de cabo a rabo (manual, simulacion y requerimiento)
 
 **Agentes:** Claude Fable 5.2 (sesion precios-transferencias-docs) + 7 subagentes auditores en paralelo, solo lectura. Solo docs/precios-transferencias.

@@ -27,6 +27,10 @@ reproduccion de un estado (`status@broadcast`), emite el webhook `MESSAGES_UPDAT
 }
 ```
 
+Descarta los acuses cuyo lector es la propia cuenta: son las vistas que el telefono hace de estados
+ajenos, que WhatsApp sincroniza al dispositivo vinculado (en la prueba fueron 115 por sesion) y no son
+vistas de nuestras publicaciones.
+
 No cambia nada mas: el comportamiento de serie se conserva. El cambio esta en `ecorex-status-views.patch`
 (Evolution es Apache-2.0).
 
@@ -36,7 +40,7 @@ Se hace en el host de evo2 (o en cualquier maquina con git y docker):
 
 ```sh
 cd deploy/evolution-patch
-sh build.sh                     # -> evolution-api:2.3.7-ecorex
+sh build.sh                     # -> evolution-api:2.3.8-ecorex
 ```
 
 `build.sh` hace cuatro cosas:
@@ -47,13 +51,15 @@ sh build.sh                     # -> evolution-api:2.3.7-ecorex
 4. Construye la imagen con el Dockerfile oficial de Evolution.
 
 Antes, confirma la version que corre hoy evo2 (`docker ps` / `GET /` de la API). El parche esta hecho
-sobre **2.3.7**. Con otro tag, `git apply --check` falla si el codigo cambio; en ese caso hay que
+sobre **2.3.8** (validado en local el 2026-12-06: la vista llego al webhook a los 8 s). La imagen
+parcheada sobre 2.3.7 dejo la linea BITCODE sin recibir en vivo (incidente 2026-12-05/06): no usarla.
+Con otro tag, `git apply --check` falla si el codigo cambio; en ese caso hay que
 reubicar el bloque a mano.
 
 ## Desplegar en evo2
 
 1. Respaldo: anota la imagen actual (`docker inspect <contenedor> --format '{{.Config.Image}}'`).
-2. En el `docker-compose` de evo2, cambia solo la `image:` por `evolution-api:2.3.7-ecorex`. No toques
+2. En el `docker-compose` de evo2, cambia solo la `image:` por `evolution-api:2.3.8-ecorex`. No toques
    variables de entorno, volumenes, base de datos ni Redis: las sesiones de WhatsApp se conservan.
 3. `docker compose up -d` y revisa `docker logs` (debe arrancar igual que antes, mismas instancias
    conectadas).
@@ -71,6 +77,7 @@ Rollback: volver a poner la imagen anterior y `docker compose up -d`.
 
 Limitaciones propias de WhatsApp:
 
-- Quien desactivo las confirmaciones de lectura no aparece.
+- Quien desactivo las confirmaciones de lectura no aparece (WhatsApp no envia el visto). Fue la causa
+  del 0 en las primeras pruebas: el celular que miraba los estados las tenia apagadas.
 - Algunos contactos llegan con un id privado (`@lid`) sin telefono. Se muestran como
   "Contacto privado", salvo que ya exista una conversacion con ese jid.

@@ -2,9 +2,9 @@
 
 > Variante "sin aplicacion" del metodo de manuales simulados: no hay PASA / FALLA. **MAQUETA** = el caso se recorre
 > completo en la maqueta; **AMPLIADA** = se agrego un control a la maqueta para cubrirlo; **SOLO TEXTO** = se describe
-> pero no se simula. Corrida del 12 dic 2026 sobre `maqueta/` (datos ficticios).
+> pero no se simula. Corrida del 22 dic 2026 sobre `maqueta/` (datos ficticios).
 
-**Totales: 33 MAQUETA / 39 AMPLIADA / 0 SOLO TEXTO** (de 72 casos). Simulador automatico de la maqueta: 198 de 198 cumplen (corrida del 22 dic 2026; las capturas del manual son de la corrida anterior, con 174). Ningun caso queda SOLO TEXTO.
+**Totales: 33 MAQUETA / 39 AMPLIADA / 0 SOLO TEXTO** (de 72 casos). Simulador automatico de la maqueta: 198 de 198 cumplen. Ningun caso queda SOLO TEXTO.
 
 | CU | Caso | Estado | Capturas | Nota |
 |---|---|---|---|---|
@@ -17,15 +17,15 @@
 | CU-07 | Registrar vinculados del exterior, uno en jurisdiccion no cooperante | MAQUETA | h2-08 |  |
 | CU-08 | Crear el encargo | MAQUETA | h2-04, h2-12, h2-13, h2-14 |  |
 | CU-09 | Activar el encargo y avisar al cliente | AMPLIADA | h2-15, h2-16, h2-17, h2-18, h2-18b, h2-18c | Se agregaron a la maqueta el estado Borrador del encargo y el boton Activar encargo con su aviso (AMPLIADA). |
-| CU-10 | Primer ingreso del cliente: invitacion, doble factor y que le falta | MAQUETA | h4-01, h4-02, h4-03, h4-04 |  |
-| CU-11 | Invitar a colaboradores y externos con vencimiento | MAQUETA | h4-05, h4-06, h4-07, h4-08, h4-09, h5-16, h5-17 |  |
+| CU-10 | Primer ingreso del cliente: invitacion, contrasena, segundo factor y que le falta | MAQUETA | h4-01, h4-01b, h4-01c, h4-02, h4-03, h4-04 |  |
+| CU-11 | Invitar a colaboradores y externos con vencimiento | MAQUETA | h4-05, h4-06, h4-07, h4-08, h4-09, h5-16 |  |
 | CU-12 | El cliente solo ve lo suyo | MAQUETA | h3-06, h4-10, h4-11, h4-12, h4-13 |  |
 | CU-13 | Autogestion: la empresa se gestiona a si misma | MAQUETA | s04-mi-empresa |  |
 | CU-14 | La grilla de encargos con todo su poder | MAQUETA | s03-grilla, h11-16 |  |
 | CU-15 | Diligenciar el F1 y enviarlo con declaracion de veracidad | MAQUETA | h3-02, h3-03, h3-04, h3-05 |  |
 | CU-16 | Descargar la MAT como plantilla de 10 hojas, diligenciarla fuera de linea y recargarla | AMPLIADA | h6-01, h6-02, h6-03, h6-04, h6-05, h6-06 | Se agregaron a la maqueta la plantilla de la MAT (10 hojas) y el resumen previo a confirmar (AMPLIADA). El Excel es simulado. |
 | CU-17 | Cargar estados financieros grandes y un Excel con residuos | AMPLIADA | h6-07, h6-08, h6-11 | Se agrego a la maqueta el expediente con huella y version, y el detector de residuos en Excel (AMPLIADA). La carga, el antimalware y la huella son simulados. |
-| CU-18 | Declarar una brecha (un anexo que no existe) | AMPLIADA | h6-09, h6-10 | Se agrego a la maqueta el estado Brecha declarada y su efecto en C-ARR (AMPLIADA). |
+| CU-18 | Proponer una brecha (un anexo que no existe) | AMPLIADA | h6-09, h6-10 | Se agregaron a la maqueta la brecha, la decision de la firma sobre ella y su efecto en C-ARR (AMPLIADA). |
 | CU-19 | Devolver un formulario con observacion por campo | MAQUETA | h5-01, h5-02, h5-03, h5-04, h5-05, h5-06, h5-10 |  |
 | CU-20 | Tasa con error de escala en el F4 (RN-PT-51) | MAQUETA | h5-07, h5-08, h5-08b |  |
 | CU-21 | El tablero no deja avanzar sin insumos completos | MAQUETA | h5-09, h5-09b |  |
@@ -49,7 +49,7 @@
 | CU-39 | Registrar un hallazgo: sin evidencia RI-nn no se guarda | MAQUETA | h10-01, h10-02, h10-03 |  |
 | CU-40 | Hallazgos y semaforo; solo Calidad cierra, con evidencia | MAQUETA | h10-04, h10-07, h10-11, h10-12 | Decision del usuario: solo Calidad (T-QA) cierra un hallazgo, con evidencia de la correccion. |
 | CU-41 | El documentador no puede aprobar la emision | MAQUETA | h10-05 |  |
-| CU-42 | El socio aprueba la emision (C-EMI) | MAQUETA | h10-06, h10-13, h10-14, h10-15 |  |
+| CU-42 | El socio aprueba la emision (C-EMI) | MAQUETA | h10-06, h10-13, h10-13b, h10-14, h10-15 |  |
 | CU-43 | Publicar la version y que el cliente descargue | AMPLIADA | h11-02, h11-03, h11-04, h11-05, h11-06, h11-07 | Se agregaron a la maqueta la publicacion inmutable y los enlaces de 15 minutos (AMPLIADA). Los archivos son simulados. |
 | CU-44 | Estado por obligacion y acuses | MAQUETA | h11-08, h11-09, h11-10 | ECOREX no presenta ante la DIAN: registra lo que el cliente presento (simulado). |
 | CU-45 | Calcular la exposicion por presentar tarde | MAQUETA | h11-13 |  |
@@ -72,7 +72,7 @@
 | CU-62 | Analisis: commodities, pagos a JNC y EEFF segmentados | AMPLIADA | h14-16, h14-17, h14-18 | Nota 13: RN-PT-52 (conducta frente a contrato), RN-PT-60 (la IA sugiere, la persona decide), RN-PT-62 a 64, RN-PT-66 (plurianuales con justificacion), RN-PT-69 a 71 y RN-PT-74. |
 | CU-63 | Documento: marca de agua y cobertura legal de los 30 numerales | AMPLIADA | h14-19, h14-20 | Nota 13: RN-PT-89, RN-PT-90 y RN-PT-94 (mejora continua). |
 | CU-64 | Copiar la configuracion de un encargo a otro ano | AMPLIADA | h14-21, h14-22 | Nota 13: RN-PT-99. |
-| CU-65 | Informe maestro: cinco bloques, cada uno con su insumo | AMPLIADA | h15-01, h15-02, h15-03, h15-04, h15-05 | Nota 04, seccion 3. IM-3 pide los intangibles con su propietario (o que no hay, con motivo); IM-4, el F4 aceptado y la entidad que financia; IM-5, los EEFF consolidados y la lista de APA. |
+| CU-65 | Informe maestro: cinco bloques, cada uno con su insumo | AMPLIADA | h15-01, h15-01b, h15-01c, h15-02, h15-03, h15-04, h15-05 | Nota 04, seccion 3. IM-3 pide los intangibles con su propietario (o que no hay, con motivo); IM-4, el F4 aceptado y la entidad que financia; IM-5, los EEFF consolidados y la lista de APA. |
 | CU-66 | Informe maestro en ingles o del grupo | AMPLIADA | h15-06, h15-07 | DUR 1.2.2.2.1.1. Con Un solo informe maestro del grupo marcado, el documentador adjunta el informe de la matriz y los cinco bloques quedan cubiertos. |
 | CU-67 | Pais por pais: rol de la entidad, umbral y tabla por jurisdiccion | AMPLIADA | h15-08, h15-09, h15-10, h15-11, h15-12 | 260-5 num. 2 y DUR 1.2.2.2.3.x; contenido de OCDE Accion 13. La alerta B avisa si los ingresos de la tabla no cuadran con los consolidados. |
 | CU-68 | Notificacion del pais por pais | AMPLIADA | h15-13, h15-14 | Res. 227 art. 1.6.4.5 y 1.6.4.6; sin DI, Res. 5744/2024. El contenido exacto de cada casilla esta por verificar contra el F120 vigente. El correo es simulado: la maqueta no envia correos. |
@@ -83,7 +83,7 @@
 
 ## Cobertura del simulador por caso de uso
 
-Temporada completa: 124 pasos. Historias: 16 con 220 pasos. Casos automaticos: 174 de 174 cumplen (2478 pasos con veredicto).
+Temporada completa: 136 pasos. Historias: 16 con 224 pasos. Casos automaticos: 198 de 198 cumplen (2936 pasos con veredicto).
 
 | CU | Pasos del manual en el simulador | Temporada (pasos) | Historias | Casos automaticos |
 |---|---|---|---|---|
@@ -96,26 +96,26 @@ Temporada completa: 124 pasos. Historias: 16 con 220 pasos. Casos automaticos: 1
 | CU-07 | 2 de 2 | 2 | H2 | A01 CUMPLE, B01 CUMPLE |
 | CU-08 | 4 de 4 | 3 | H2 | A01 CUMPLE, A06 CUMPLE |
 | CU-09 | 6 de 6 | 7 | H2 | A07 CUMPLE, F04 CUMPLE |
-| CU-10 | 4 de 4 | 7 | H3, H4 | C01 CUMPLE, H01 CUMPLE, H03 CUMPLE, H04 CUMPLE |
-| CU-11 | 7 de 7 | 2 | H4, H5 | C05 CUMPLE, H05 CUMPLE |
-| CU-12 | 5 de 5 | 2 | H3, H4 | H01 CUMPLE, H06 CUMPLE |
+| CU-10 | 6 de 6 | 10 | H3, H4 | H03 CUMPLE, H04 CUMPLE, C01 CUMPLE, H01 CUMPLE |
+| CU-11 | 6 de 6 | 2 | H4, H5 | H05 CUMPLE, C05 CUMPLE |
+| CU-12 | 5 de 5 | 2 | H3, H4 | H01 CUMPLE, H06 CUMPLE, PC06 CUMPLE |
 | CU-13 | 1 de 1 | - | - | A04 CUMPLE |
 | CU-14 | 2 de 2 | 1 | - | A05 CUMPLE, H02 CUMPLE |
-| CU-15 | 4 de 4 | 4 | H3 | C01 CUMPLE |
+| CU-15 | 4 de 4 | 4 | H3 | C01 CUMPLE, PC07 CUMPLE |
 | CU-16 | 6 de 6 | 2 | H6 | C08 CUMPLE |
 | CU-17 | 3 de 3 | 5 | H6 | C09 CUMPLE |
-| CU-18 | 2 de 2 | 2 | H6 | C06 CUMPLE |
+| CU-18 | 2 de 2 | 3 | H6 | C06 CUMPLE, PC03 CUMPLE, PC04 CUMPLE, PC05 CUMPLE |
 | CU-19 | 7 de 7 | 5 | H5 | C02 CUMPLE, C07 CUMPLE |
 | CU-20 | 3 de 3 | 2 | H5 | C03 CUMPLE |
 | CU-21 | 2 de 2 | 2 | H5 | F03 CUMPLE, F05 CUMPLE |
-| CU-22 | 5 de 5 | 4 | H5 | C04 CUMPLE, C10 CUMPLE |
+| CU-22 | 5 de 5 | 5 | H5 | C04 CUMPLE, C10 CUMPLE, PC01 CUMPLE, PC02 CUMPLE |
 | CU-23 | 2 de 2 | 4 | H7 | D02 CUMPLE, D03 CUMPLE |
 | CU-24 | 2 de 2 | 1 | H7 | D01 CUMPLE |
 | CU-25 | 2 de 2 | 1 | H7 | B02 CUMPLE |
-| CU-26 | 3 de 3 | 3 | H7, H9 | D02 CUMPLE, D04 CUMPLE |
+| CU-26 | 3 de 3 | 3 | H7, H9, H10 | D02 CUMPLE, D04 CUMPLE |
 | CU-27 | 2 de 2 | 1 | H7 | D04 CUMPLE |
 | CU-28 | 3 de 3 | 3 | H8, H9, H10 | E03 CUMPLE, E04 CUMPLE |
-| CU-29 | 3 de 3 | 3 | H8 | E02 CUMPLE, E03 CUMPLE |
+| CU-29 | 3 de 3 | 5 | H8 | E02 CUMPLE, E03 CUMPLE |
 | CU-30 | 1 de 1 | 1 | H8 | E01 CUMPLE, E05 CUMPLE |
 | CU-31 | 1 de 1 | 1 | H8 | E01 CUMPLE, E02 CUMPLE |
 | CU-32 | 3 de 3 | 1 | H9 | E06 CUMPLE |
@@ -128,7 +128,7 @@ Temporada completa: 124 pasos. Historias: 16 con 220 pasos. Casos automaticos: 1
 | CU-39 | 3 de 3 | 2 | H10, H12 | G01 CUMPLE |
 | CU-40 | 4 de 4 | 4 | H10 | G01 CUMPLE, G08 CUMPLE, H02 CUMPLE |
 | CU-41 | 1 de 1 | 1 | H10 | G02 CUMPLE |
-| CU-42 | 4 de 4 | 2 | H10, H11 | G02 CUMPLE, G03 CUMPLE |
+| CU-42 | 5 de 5 | 2 | H10, H11 | G02 CUMPLE, G03 CUMPLE |
 | CU-43 | 6 de 6 | 4 | H11 | G09 CUMPLE, H07 CUMPLE |
 | CU-44 | 3 de 3 | 5 | H11 | H08 CUMPLE |
 | CU-45 | 1 de 1 | 1 | H11 | G04 CUMPLE, H10 CUMPLE |
@@ -151,10 +151,10 @@ Temporada completa: 124 pasos. Historias: 16 con 220 pasos. Casos automaticos: 1
 | CU-62 | 3 de 3 | 2 | H14 | - |
 | CU-63 | 2 de 2 | - | H14 | S23 CUMPLE, S24 CUMPLE |
 | CU-64 | 2 de 2 | - | H14 | S25 CUMPLE |
-| CU-65 | 5 de 5 | - | H15 | IM01 CUMPLE, IM02 CUMPLE, IM04 CUMPLE |
+| CU-65 | 7 de 7 | 4 | H15 | IM01 CUMPLE, IM02 CUMPLE, IM04 CUMPLE |
 | CU-66 | 2 de 2 | - | H15 | IM03 CUMPLE, IM05 CUMPLE |
 | CU-67 | 5 de 5 | - | H15 | CB01 CUMPLE, CB02 CUMPLE, CB03 CUMPLE |
-| CU-68 | 2 de 2 | - | H15 | CB03 CUMPLE, CB04 CUMPLE, CB05 CUMPLE |
+| CU-68 | 2 de 2 | 1 | H15 | CB03 CUMPLE, CB04 CUMPLE, CB05 CUMPLE |
 | CU-69 | 6 de 6 | - | H16 | OP01 CUMPLE, OP02 CUMPLE, OP03 CUMPLE |
 | CU-70 | 2 de 2 | - | H16 | OP04 CUMPLE, OP05 CUMPLE |
 | CU-71 | 2 de 2 | - | H16 | OP06 CUMPLE, OP07 CUMPLE, OP08 CUMPLE |
@@ -171,41 +171,41 @@ Temporada completa: 124 pasos. Historias: 16 con 220 pasos. Casos automaticos: 1
 | A05 | Grilla | Quedan solo los encargos en rojo o amarillo agrupados por etapa; la fila marcada conserva su color. | 2 encargos (ENC-25-003 amarillo, ENC-25-004 rojo) | 8 | CUMPLE |
 | B01 | Sujecion y obligaciones | Pasa a estar obligada a DI por ET 260-7, aunque no supere 100.000 / 61.000 UVT. | DI: true - Operaciones con jurisdiccion no cooperante | 5 | CUMPLE |
 | B02 | Sujecion y obligaciones | El tipo 42 pasa de "Solo se declara" a "Documenta en IL" (50.202 UVT > 45.000). | Tipo 42: 50.202 UVT - documenta | 4 | CUMPLE |
-| B03 | Sujecion y obligaciones | NIT terminado en 4 vence el 14/09/2026; en 1 el 09/09/2026; en 0 el 22/09/2026; CbC el 15/12/2026. | digito 4: 14/09/2026 - 1: 09/09/2026 - 0: 22/09/2026 - CbC: 15/12/2026 | 5 | CUMPLE |
+| B03 | Sujecion y obligaciones | NIT terminado en 4 vence el 14/09/2026; en 1 el 09/09/2026; en 0 el 22/09/2026; el informe pais por pais de quien lo presenta, el 15/12/2026 (quien solo notifica lo hace con su declaracion). | digito 4: 14/09/2026 - 1: 09/09/2026 - 0: 22/09/2026 - CbC: 15/12/2026 | 5 | CUMPLE |
 | B04 | Sujecion y obligaciones | CbC en modo Presenta (no solo notifica) e IM obligatorio. | CbC: Presenta - IM: true | 2 | CUMPLE |
 | C01 | Formularios del cliente | F1 queda Enviado con la declaracion de veracidad; el certificado recibe RI-nn y huella; el DV erroneo se senalo en vivo. | F1: Enviado | 8 | CUMPLE |
 | C02 | Formularios del cliente | MAT Devuelta con la observacion visible para el cliente. | MAT: Devuelto - Falta el contrato del prestamo con Grupo Demo Holdings | 5 | CUMPLE |
 | C03 | Formularios del cliente | El campo se marca en rojo y no deja enviar; con 6,8 se envia. | F4: Enviado - tasa 6,8 | 6 | CUMPLE |
 | C04 | Formularios del cliente | Con todos los que aplican aceptados el encargo pasa a Validacion (C-ARR); la socia aprueba la compuerta y pasa a Analisis. | C-ARR OK - etapa Analisis | 8 | CUMPLE |
-| C05 | Formularios del cliente | Sin fecha de vencimiento se bloquea; con fecha se envia la invitacion (simulada). | Invitado externo auditor@externo.test hasta 2026-09-30 | 4 | CUMPLE |
+| C05 | Formularios del cliente | La firma ve la invitacion con su vencimiento y no tiene boton para invitar; pasada la fecha el acceso figura vencido. | Boton de invitar en la firma: no - acceso del externo: vencido el 2026-07-31 | 5 | CUMPLE |
 | D01 | Matriz de operaciones | Aparece la alerta RN-PT-51 en la celda de tasa; corregida a 7,2 desaparece. | Sin alertas de escala | 4 | CUMPLE |
 | D02 | Matriz de operaciones | El paquete 1125 no se genera; con el Tax ID se genera (simulado). | Paquete 1125 generado (simulado): 5 registros y totales 27-33 | 5 | CUMPLE |
 | E01 | Analisis economico | Q1 4,30 - mediana 7,15 - Q3 9,45; fuera del rango: ajuste a la mediana (casilla 86). | Q1 4,30 - Med 7,15 - Q3 9,45 | 3 | CUMPLE |
 | E02 | Analisis economico | Con 9 valores la mediana pasa a 6,80 y el motivo queda en la bitacora. | 9 comparables - mediana 6,80 | 3 | CUMPLE |
-| E03 | Analisis economico | Con la justificacion C-EXT pasa; un comparable sin fuente la vuelve a bloquear (RN-PT-65). | C-EXT: Comparables sin fuente o fecha (RN-PT-65) | 5 | CUMPLE |
+| E03 | Analisis economico | Con la justificacion el chequeo automatico del analisis pasa; un comparable sin fuente lo vuelve a dejar incompleto (RN-PT-65). | Analisis economico: Comparables sin fuente o fecha (RN-PT-65) | 5 | CUMPLE |
 | F01 | Programador y tablero | Se crean tareas nuevas en el tablero y las programaciones pasan a Disparada. | 5 flujo(s) disparado(s): FLW-PT-DI ENC-25-004, FLW-PT-DI ENC-25-006, FLW-PT-DI ENC-25-007, FLW-PT-DI ENC-25-009, FLW-PT-DI ENC-25-010 | 5 | CUMPLE |
-| F02 | Programador y tablero | Nueva fecha de disparo; al disparar se crea la tarea CbC. | Dias antes 150 - Disparada - tarea T-PT-0028 | 5 | CUMPLE |
+| F02 | Programador y tablero | Nueva fecha de disparo; al disparar se crea la tarea CbC. | Dias antes 50 - Disparada - tarea T-PT-0028 | 5 | CUMPLE |
 | F03 | Programador y tablero | Movimiento rechazado con el motivo (RN-PT-40 / C-ARR) y registrado en la bitacora. | Columna Insumos del cliente - Intento bloqueado de mover T-PT-0002 a Analisis: El cliente no ha enviado F1, F2, F3, F4, F5, F6 (RN-PT-40) | 2 | CUMPLE |
 | F04 | Programador y tablero | Tarjeta nueva en el tablero PRY-0071; la tarea muestra el flujo FLW-PT-CBC con la etapa actual y el formulario F6 grupo / maestro (FORX-206) del constructor. | T-PT-0028 en PRY-0071 - formularios vinculados: FORX-206 - Pendiente | 6 | CUMPLE |
 | F05 | Programador y tablero | El sistema rechaza el cambio con el motivo de la compuerta (RN-PT-40 / C-ARR), la tarjeta no se mueve y queda en la bitacora. | Columna Insumos del cliente - Intento bloqueado de mover T-PT-0002 a Analisis: El cliente no ha enviado F1, F2, F3, F4, F5, F6 (RN-PT-40) | 3 | CUMPLE |
 | F06 | Programador y tablero | El panel Detalle de actividad muestra tipo Aprobacion (gateway), cargo T-SOC y las dos reglas de salida: Aprobado hacia el analisis y Devuelto hacia Solicitar insumos. | Nodo: Validar insumos (compuerta C-ARR) - salidas Aprobado / Devuelto | 3 | CUMPLE |
 | F07 | Programador y tablero | El campo es condicional (visible si hay prestamos) y valida el rango de la tasa (RN-PT-51). | Tasa pactada: visible si hay prestamos con vinculados - validacion RN-PT-51 (alerta si es mayor que 100 o menor que 0,001) | 4 | CUMPLE |
 | G01 | Calidad y emision | Sin RI-nn se rechaza (RN-PT-91); con RI-07 se guarda y el semaforo pasa a rojo (RN-PT-92). | Semaforo rojo - 2 hallazgos | 5 | CUMPLE |
-| G02 | Calidad y emision | Documentador rechazado; socia bloqueada por el hallazgo; Diego corrige la DI, guarda el F-C3 y verifica (Candidato); Calidad cierra con evidencia; la socia aprueba. | Aprobado por: Sofia Socia - etapa Aprobacion (C-EMI) | 23 | CUMPLE |
-| G03 | Calidad y emision | DI, IL e IM Presentadas y CbC Notificada con acuse simulado; tareas en Presentado. | DI Presentada - Acuse DIAN 91175478 (simulado) | 4 | CUMPLE |
-| G04 | Calidad y emision | La bitacora marca EXTEMPORANEA y la calculadora B1 muestra la exposicion con su tope y fuente. | Exposicion $ 1.505.000 (sin tope) | 6 | CUMPLE |
+| G02 | Calidad y emision | Documentador rechazado; socia bloqueada por el hallazgo; Diego corrige la DI, guarda el F-C3 y verifica (Candidato); Calidad cierra con evidencia; la socia aprueba. | Aprobado por: Sofia Socia - etapa Aprobacion (C-EMI) | 24 | CUMPLE |
+| G03 | Calidad y emision | La firma no presenta: la DI queda Presentada solo cuando el cliente carga el acuse con su archivo, numero y fecha, ligado a la version 1 publicada. | DI Presentada - Formulario 120 n.o 1200000012345 - version 1 - soporte RI-08 - el encargo sigue abierto hasta tener todos los acuses | 12 | CUMPLE |
+| G04 | Calidad y emision | La bitacora marca EXTEMPORANEA con la fecha del acuse y la calculadora B1 muestra la exposicion con su tope y fuente. | Exposicion $ 1.505.000 (sin tope) - DI Presentada extemporanea | 16 | CUMPLE |
 | H01 | Roles y portal | Ve solo los encargos de su empresa y de su grupo (4), cada uno en 3 pasos; menu solo del cliente y sin compuertas; no puede crear encargos (RN-PT-95). | 4 encargos - 3 pasos - 0 compuertas visibles - menu del cliente: 3 opciones - menu de la firma visible: no | 4 | CUMPLE |
 | H11 | Roles y portal | Entregables por encargo; el calendario muestra el vencimiento en mes, semana y dia, y la lista tiene una fila por obligacion; nada de otros clientes. | 4 encargo(s) - 12 vencimiento(s) - de otros clientes: no | 8 | CUMPLE |
-| H12 | Roles y portal | La franja muestra las fechas en orden y cada una abre su encargo; En curso tiene 3 encargos y Anos anteriores el 2024 presentado con sus entregables. | Fechas en la franja: 4 - en curso: 3 - anos anteriores: 1 - abierto: enc-11 en entregables | 4 | CUMPLE |
+| H12 | Roles y portal | La franja muestra las fechas en orden y cada una abre su encargo; En curso tiene 3 encargos y Anos anteriores el 2024 presentado con sus entregables. | Fechas en la franja: 3 - en curso: 3 - anos anteriores: 1 - abierto: enc-11 en entregables | 4 | CUMPLE |
 | H02 | Roles y portal | Solo queda SERVICIOS PRUEBA (hallazgo A abierto). | ENC-25-004 SERVICIOS PRUEBA LTDA | 3 | CUMPLE |
 | A06 | Alta y configuracion | Encargo en Borrador, sin flujos disparados, con el arbol de la biblioteca vigente (provisional) y la lista de insumos que pide. | ENC-25-014 en Borrador - 11 secciones Pendientes - 0 tareas | 3 | CUMPLE |
 | A07 | Alta y configuracion | Biblioteca anclada (RN-PT-04), aviso al cliente sin cifras ni vinculados (RN-PT-96) y los flujos vencidos en el tablero. | Biblioteca v3 - 3 tarjeta(s) - aviso sin cifras: true | 4 | CUMPLE |
 | A08 | Alta y configuracion | Los encargos activos siguen con la v3 (sin 2.9); el encargo nuevo trae el 2.9 (RN-PT-04). | Biblioteca v4 - activo con 2.9: false - nuevo con 2.9: true | 24 | CUMPLE |
 | A09 | Alta y configuracion | Festivo de otro ano, festivo en fin de semana y JNC repetida se rechazan; metodologia no aprueba; la socia aprueba y el AG 2026 usa el festivo (el vencimiento se corre un dia habil), la JNC nueva y la tarifa nueva; el AG 2025 aprobado no cambia. | AG 2026 Aprobado por Sofia Socia - 3 cambios - vencimiento digito 1: 09/09/2027 -> 10/09/2027 - JNC nueva solo en 2026: true - tarifa B1/mes 0,12 % | 10 | CUMPLE |
-| C06 | Formularios del cliente | El campo queda como Brecha declarada, cuenta para enviar y la socia la ve al aprobar C-ARR. | MAT Enviado - brecha: La compania no tiene contratos escritos con este vinculado | 5 | CUMPLE |
+| C06 | Formularios del cliente | El campo queda como brecha propuesta con su motivo y deja enviar; la firma decide despues si la admite. | MAT Enviado - brecha propuesta: La compania no tiene contratos escritos con este vinculado | 5 | CUMPLE |
 | C07 | Formularios del cliente | La observacion pasa Abierta, Respondida y Cerrada; la MAT queda Aceptada solo despues de cerrarla. | Antes de cerrar: Enviado - ahora Aceptado - observacion Cerrada | 17 | CUMPLE |
 | C08 | Formularios del cliente | Antes de guardar ve vinculados, operaciones, totales y alertas; al confirmar queda en el expediente con RI-nn y las 10 hojas quedan marcadas como leidas. | plantilla-MAT-ENC-25-001-diligenciada.xlsx - RI-01 - 10 hojas leidas | 4 | CUMPLE |
-| C09 | Formularios del cliente | Cada archivo recibe RI-nn y huella; el Excel muestra las alertas RN-PT-44. | RI-01 60 MB - RI-02 con 2 alertas | 4 | CUMPLE |
+| C09 | Formularios del cliente | Cada archivo recibe RI-nn y huella. Al cliente se le avisa, sin nombres, que el libro trae contenido que no parece suyo; el detalle con el nombre solo lo ve la firma (reserva profesional). | RI-01 60 MB - RI-02 con 2 alertas - el cliente no ve el nombre de otro cliente | 6 | CUMPLE |
 | C10 | Formularios del cliente | Bloqueada (RN-PT-40); el gerente no puede aceptar un F2 vacio; tras calificarlo, la socia aprueba y el encargo pasa a Analisis. | Primer intento: nadie - C-ARR por Sofia Socia - etapa Analisis | 20 | CUMPLE |
 | R01 | Formularios del cliente | Inherente = 4  5 = 20; residual = 20  0,6 = 12; el resumen cuenta 1 riesgo que aplica. | Inherente 20 - residual 12,0 - riesgos que aplican: 1 | 5 | CUMPLE |
 | R02 | Formularios del cliente | El envio se bloquea y la fila queda senalada; al completar probabilidad e impacto el F2 se envia. | Primer intento: En diligenciamiento - ahora Enviado - incompletos 0 | 6 | CUMPLE |
@@ -223,27 +223,27 @@ Temporada completa: 124 pasos. Historias: 16 con 220 pasos. Casos automaticos: 1
 | U01 | Programador y tablero | El catalogo trae F1 a F6, MAT y F-C3; el campo muestra la clave F1.2.4.funciones y el destino nodo 2.5 del informe local. | 8 formularios en el catalogo - destino nodo 2.5 | 5 | CUMPLE |
 | D03 | Matriz de operaciones | V1 senala la Hoja Operaciones, celda D3, con boton Ir; V3 compara el F1 con la matriz (RN-PT-49). | V1 D3 - RN-PT-31 C4 - V2 Total egresos - V3 F1 2.12 numero de vinculados | 2 | CUMPLE |
 | D04 | Matriz de operaciones | Totales 27 a 33 cuadrados (R1125-14); XML con el nombre Dmuisca, marcado SIMULACION y "no se presenta". | Dmuisca_010112513202600000001.xml - casilla 27 = 3 - casilla 29 = $ 6.300.000.000 | 4 | CUMPLE |
-| E04 | Analisis economico | Dos bloqueos (RN-PT-61); con los motivos tipo revisados se guarda y C-EXT pasa a verde. | Bloqueos previos: true - descartes PC,PR,CA,PU - C-EXT verde | 5 | CUMPLE |
+| E04 | Analisis economico | Dos bloqueos (RN-PT-61); con los motivos tipo revisados se guarda y el analisis economico queda completo. | Bloqueos previos: true - descartes PC,PR,CA,PU - analisis completo | 5 | CUMPLE |
 | E05 | Analisis economico | El calculo del ajuste dice que el valor va a la casilla 86 (R1125-10). | Este ajuste va a la casilla 86 del formato 1125 (atributo ajuste; regla R1125-10)
 Casilla 86 | 2 | CUMPLE |
 | E06 | Analisis economico | RN-PT-81: las secciones que usan el rango y el paquete DI pasan a Desactualizado. | RE, 3.10, 4: Desactualizado, Desactualizado, Desactualizado - paquete Desactualizado | 6 | CUMPLE |
-| G05 | Documento | RN-PT-85 bloquea sin insumo; RN-PT-82 bloquea aprobar con marca; con la fuente se aprueba y el avance sube por peso. | RE sin F-C3: Pendiente - 2.2 Aprobado - avance 8 % | 14 | CUMPLE |
+| G05 | Documento | RN-PT-85 bloquea sin insumo; RN-PT-82 bloquea aprobar con marca; con la fuente se aprueba y el avance sube por peso. | RE sin F-C3: Pendiente - 2.2 Aprobado - avance 8 % | 17 | CUMPLE |
 | G06 | Documento | RN-PT-87: reporte de cotejo en el expediente, hallazgo A automatico, semaforo rojo y el documento no pasa a Candidato. | Cotejo AL-DI automatico: fila 2 metodo: la DI dice CA y el informe TU (RI-08) - Listo para verificar | 5 | CUMPLE |
 | G07 | Documento | Aprobar el 2.5 sube el avance a 100 %; la verificacion y C-EMI se bloquean por el residuo (RN-PT-88); quitado, el documento pasa a Candidato. | C-EMI decia: 1 residuo(s) en el documento (RN-PT-88) - ahora Candidato | 14 | CUMPLE |
 | G08 | Calidad y emision | Gerente rechazado; sin evidencia no cierra; con evidencia queda Cerrado y el semaforo pasa a verde; un hallazgo C no lo cambia. | Antes amarillo - cerrado por Carla Calidad - ahora verde | 13 | CUMPLE |
-| G09 | Calidad y emision | Version 1 publicada con SHA-256 por archivo; un segundo intento no la sobrescribe. | v1 - 4 archivos - SHA-256 735d5162b044 | 7 | CUMPLE |
+| G09 | Calidad y emision | Version 1 publicada con SHA-256 por archivo; un segundo intento no la sobrescribe. | v1 - 6 archivos - SHA-256 735d5162b044 | 7 | CUMPLE |
 | G10 | Calidad y emision | La Biblioteca alerta 3 encargos y propone el cambio; metodologia lo acepta y sube la version. | Biblioteca v4 - 3 encargos | 9 | CUMPLE |
 | G11 | Calidad y emision | Aprobar la emision es de la socia y publicar es del gerente: los dos intentos de Carla se bloquean y el encargo no cambia. | Emision: pendiente - publicado: no | 4 | CUMPLE |
 | G12 | Calidad y emision | Sin evidencia no se cierra; con la evidencia y su RI-nn queda Cerrado a nombre de Carla y deja de bloquear la emision. | Sin evidencia: Abierto - despues: Cerrado por Carla Calidad | 5 | CUMPLE |
-| H03 | Roles y portal | Codigo errado rechazado; con el correcto y la autorizacion (Ley 1581 de 2012) ve "Que me falta". | Antes: Invitado - ahora Activo | 5 | CUMPLE |
+| H03 | Roles y portal | Crea su contrasena (minimo 12 caracteres), registra su aplicacion de autenticacion con el codigo que ella genera y autoriza el tratamiento de datos (Ley 1581 de 2012); entonces ve "Que me falta". | Antes: Invitado - ahora Activo - segundo factor: aplicacion de autenticacion | 9 | CUMPLE |
 | H04 | Roles y portal | El portal muestra Invitacion vencida; la firma ve el estado y puede reenviarla. | Invitacion del 2026-07-20 | 4 | CUMPLE |
-| H05 | Roles y portal | Sin fecha de vencimiento se rechaza (RN-PT-98); con fecha queda invitado con la seccion F2. | Tomas Tesoreria - Invitado externo - F2 - hasta 2026-09-30 | 5 | CUMPLE |
+| H05 | Roles y portal | Sin fecha de vencimiento se rechaza (RN-PT-98); con fecha queda invitado a ese encargo, con la seccion F2. | Tomas Tesoreria - Invitado externo - F2 - encargo enc-1 - hasta 2026-09-30 | 5 | CUMPLE |
 | H06 | Roles y portal | F1, F2, F3, F5 y F6 aparecen como asignados a otro usuario; la URL ajena da 403 y queda en la bitacora de ese encargo. | Acceso denegado (403) a RI-02 para Paula Colaboradora (el archivo pertenece a otro cliente) desde IP 192.0.2.15 (simulada) | 4 | CUMPLE |
 | H13 | Roles y portal | El F4 queda Enviado con la declaracion de veracidad a nombre de Paula; la relacion deuda / patrimonio se calcula sola; F1, F2, F3, F5 y F6 siguen siendo de Mario. | F4: Enviado - firmado por Paula Colaboradora | 6 | CUMPLE |
 | H14 | Roles y portal | La observacion pasa a Respondida con la respuesta de Paula y la MAT vuelve a Enviada; Mario no tuvo que intervenir. | MAT: Enviado - observacion Respondida - respondio Paula Colaboradora | 5 | CUMPLE |
 | H15 | Roles y portal | La peticion se rechaza y queda en la bitacora; el F1 no cambia; Paula no ve Mi equipo (solo el administrador invita). | F1: En diligenciamiento - Intento bloqueado: Paula Colaboradora quiso enviar el F1, asignado a otro usuario de su empresa | 3 | CUMPLE |
 | H07 | Roles y portal | Cada descarga queda en la bitacora; a los 16 minutos el enlace vencio y hay que generar otro (RN-PT-97). | 2 descargas y 1 intento con enlace vencido en la bitacora | 7 | CUMPLE |
-| H08 | Roles y portal | Un numero corto se rechaza; con todos los acuses el encargo pasa a Presentado. | Primer intento: Pendiente - etapa Presentado - DI Acuse DIAN 91000001234 (cargado por Tatiana Cliente) | 6 | CUMPLE |
+| H08 | Roles y portal | Sin el archivo el acuse no se registra; el pais por pais queda notificado con el acuse de la DI; con los acuses de DI, IL e IM el encargo pasa a Presentado. | Primer intento: Pendiente - etapa Presentado - DI Formulario 120 n.o 1200000012345 - CbC Notificada con el acuse de la DI | 18 | CUMPLE |
 | H09 | Roles y portal | Barras por etapa, vencimientos de 6 semanas por semana y encargos en rojo por holgura negativa. | Rojos antes: 1 - con holgura negativa: ENC-25-001, ENC-25-007, ENC-25-010, ENC-24-012, ENC-25-013 | 4 | CUMPLE |
 | H10 | Roles y portal | La fecha de presentacion se cuenta en dias habiles y la exposicion sale con su fuente. | Se presenta el 28/09/2026 - $ 3.010.000 | 3 | CUMPLE |
 | NV-A01 | Novedades | Sin motivo no se suspende; con motivo el encargo queda Suspendido, las programaciones pausadas, el worker no dispara nada, el tablero no deja avanzar y el cliente ve "Encargo suspendido". Nada se borra. | Estado: Suspendido - sin motivo bloqueado: 1 - mover tarea: false - disparos del worker: 0 - programaciones activas: 0 - tareas 3 de 3 - cliente ve: "Encargo suspendido: comuniquese con la firma" | 11 | CUMPLE |
@@ -259,23 +259,23 @@ Casilla 86 | 2 | CUMPLE |
 | NV-B01 | Novedades | Sin motivo no se reabre; con motivo el F2 vuelve a Devuelto, la version aceptada queda en el historial, lo que depende de el queda Desactualizado y C-ARR requiere re-aprobacion. | Sin motivo bloqueado: 1 - F2: Devuelto - versiones guardadas: 1 - C-ARR: requiere re-aprobacion | 4 | CUMPLE |
 | NV-B03 | Novedades | Al registrar el hallazgo A, C-EMI vuelve sola a Pendiente con su motivo y queda en el historial; publicar queda bloqueado. | Antes: C-EMI aprobada - despues del hallazgo: pendiente - historial: 1 - publicado: no | 9 | CUMPLE |
 | NV-B05 | Novedades | Se crea un encargo de correccion enlazado con la sancion reducida al 50 %; lo presentado queda intacto; al cargar el acuse, la DI original queda Corregida. | Correccion ENC-25-008-C1 enlazada - sancion reducida al 50 %: si - original al crear: Presentada - operaciones del original 2 de 2 - al cargar el acuse: Corregida | 5 | CUMPLE |
-| NV-B06 | Novedades | Voluntaria: 1 % con tope 5.000 UVT; tras requerimiento: 4 % con tope 20.000 UVT; tras liquidacion oficial: bloqueado. | Voluntaria: = $ 88.000.000  - tras requerimiento: = $ 352.000.000  - tras liquidacion oficial: bloqueado (1) - correcciones creadas: 0 | 4 | CUMPLE |
+| NV-B06 | Novedades | Voluntaria: 1 % con tope 5.000 UVT; tras requerimiento: 4 % con tope 20.000 UVT; tras liquidacion oficial: bloqueado. | Voluntaria: - - tras requerimiento: - - tras liquidacion oficial: bloqueado (1) - correcciones creadas: 0 | 4 | CUMPLE |
 | NV-C01 | Novedades | Se propone el mapeo por encabezado; por faltar una columna obligatoria se rechaza el archivo completo; ninguna fila queda a medio cargar. | Mapeo propuesto y falta Tax ID: si - filas 5 de 5 - resultado: Rechazado completo | 3 | CUMPLE |
 | NV-C02 | Novedades | Se muestra como se leyo cada valor y nada se carga hasta confirmar; al confirmar, 1,234,567.89 entra como 1.234.567,89. | Vista previa correcta: si - sin confirmar: 0 filas - 1,234,567.89 entro como 1.234.567,89 | 7 | CUMPLE |
 | NV-C03 | Novedades | Los tres quedan rechazados o en cuarentena con su motivo; ninguno entra al expediente; se avisa al cliente y al gerente. | Rechazado: protegido con clave: no se puede leer - En cuarentena: fallo el analisis de seguridad (firma EICAR) - Rechazado: archivo vacio (0 bytes) - en el expediente: 0 | 10 | CUMPLE |
 | NV-C04 | Novedades | El duplicado se detecta por la huella y no se agrega; la version nueva deja la anterior en Reemplazado y lo que depende de los EEFF queda Desactualizado. | Duplicado detectado: si - versiones: 2 (vigente 1, reemplazadas 1) - dependientes desactualizados: si | 10 | CUMPLE |
 | NV-C05 | Novedades | Alerta de periodo; no se aceptan sin observacion firmada; con ella quedan aceptados y trazados. | Periodo detectado: 2024 - sin observacion bloqueado: 1 - estado: Aceptado con observacion | 5 | CUMPLE |
 | NV-C06 | Novedades | Alerta por orden de magnitud frente a los EEFF; se convierte con la TRM de los parametros y la conversion queda trazada en cada fila. | Alerta de moneda: si - filas convertidas: 2 - USD 650.000 x TRM 4.000 = $ 2.600.000.000 | 4 | CUMPLE |
-| NV-C07 | Novedades | La carga se permite con una observacion; C-AM queda bloqueada hasta cerrarla con explicacion. | C-AM con la observacion abierta: "Observacion de cuadre abierta: Las operaciones con vinculados superan en 12 % los ingresos de los EEFF (tolerancia 1 %)" - sin explicacion bloqueado: 1 - despues: 1 error(es) A en la matriz (V1/R1125) | 5 | CUMPLE |
+| NV-C07 | Novedades | La carga se permite con una observacion; la matriz queda sin validar hasta cerrarla con explicacion. | Matriz con la observacion abierta: "Observacion de cuadre abierta: Las operaciones con vinculados superan en 12 % los ingresos de los EEFF (tolerancia 1 %)" - sin explicacion bloqueado: 1 - despues: 1 error(es) A en la matriz (V1/R1125) | 5 | CUMPLE |
 | NV-C08 | Novedades | Se propone unir por Tax ID, no por nombre; al unir, las operaciones pasan al que queda y el registro original se conserva; el DV errado no se acepta. | Propuesta por Tax ID y DV rechazado: si - duplicado activo: false - operaciones sin reasignar: 0 - registro conservado: 1 | 4 | CUMPLE |
 | NV-C09 | Novedades | Ambas aparecen como error A en la celda exacta. | A F7: Operacion fechada 2026-02-15, fuera del AG 2025. - A D8: Monto negativo ($ -8.000.000). | 5 | CUMPLE |
 | NV-C10 | Novedades | Se detecta la version, se rechaza con el enlace a la vigente y no se lee ninguna fila. | Rechazo con enlace a la vigente: si - filas leidas: 0 | 3 | CUMPLE |
 | NV-C11 | Novedades | Se mueve con su RI-nn y su huella; en el origen queda como Movido, no borrado; no se puede mover a otro cliente. | A otro cliente: bloqueado (1) - origen: Movido - destino con la misma huella: si | 5 | CUMPLE |
 | NV-D01 | Novedades | Una sola accion, una sola entrada en la bitacora; el segundo envio se ignora sin error. | F3: Enviado (segundo envio ignorado: 1) - entradas "C-ARR aprobada": 1 | 9 | CUMPLE |
 | NV-D02 | Novedades | Al guardar, Diego ve el conflicto con las dos versiones para comparar; lo de Andres no se pisa. | Conflicto mostrado: true - guardado: "Texto de Andres" - lo de Diego para comparar: "Texto de Diego" | 6 | CUMPLE |
-| NV-D03 | Novedades | No se desactiva sin reasignar; al reasignar, tareas y encargos pasan completos y Diego pierde el acceso. | Sin reasignar bloqueado: 1 - tareas de Diego: 15 > 0 - encargos a su nombre: 0 - puede entrar: false | 4 | CUMPLE |
+| NV-D03 | Novedades | No se desactiva sin reasignar ni se reasigna a quien revisa la calidad del mismo encargo; al reasignar al gerente, tareas y encargos pasan completos y Diego pierde el acceso. | Bloqueos (sin reasignar y a calidad): 2 - tareas de Diego: 15 > 0 - encargos a su nombre: 0 - puede entrar: false | 7 | CUMPLE |
 | NV-D04 | Novedades | No se revoca a Mario sin transferir antes; al transferir, Paula es C-ADM, Mario pierde el acceso, sus invitaciones siguen vigentes y nunca falta administrador. | Revocar primero: bloqueado (1) - Paula: C-ADM - Mario activo: false - invitacion de Mario: Invitado - administradores activos: 1 - entradas de Mario en la bitacora intactas: 0 | 3 | CUMPLE |
-| NV-D05 | Novedades | Ambas acciones se bloquean con un mensaje que dice que falta y quien lo tiene. | Portal sin opcion de acuse: true - peticion forzada: bloqueada ("Aun no hay emision aprobada (C-EMI): la tiene Sofia Socia (socia). El acuse se carga despues de presentar") - DI: Pendiente - presentar sin C-EMI: bloqueado | 6 | CUMPLE |
+| NV-D05 | Novedades | Las tres acciones se bloquean con un mensaje que dice que falta y quien lo tiene. | Portal sin opcion de acuse: true - peticion forzada: bloqueada ("Aun no hay emision aprobada (C-EMI): la tiene Sofia Socia (socia). El acuse se carga despues de publicar y presentar") - DI: Pendiente - publicar sin C-EMI: bloqueado - arrastrar a Presentado: rechazado | 9 | CUMPLE |
 | NV-D06 | Novedades | Se bloquea por segregacion; el hallazgo sigue Abierto y el intento queda registrado. | Hallazgo: Abierto - intento registrado: si | 2 | CUMPLE |
 | NV-D07 | Novedades | Lo escrito queda guardado y se recupera al volver; el formulario no se envia incompleto. | Recuperado: si - dato guardado: si - F3: En diligenciamiento | 6 | CUMPLE |
 | NV-D08 | Novedades | La observacion queda Respondida (no Cerrada), el sistema marca que el dato no cambio y el gerente la reabre. | Marca "el dato no cambio": si - estado tras reabrir: Abierta | 13 | CUMPLE |
@@ -287,7 +287,7 @@ Casilla 86 | 2 | CUMPLE |
 | NV-E06 | Novedades | Los vencimientos que contaban ese dia se corren un dia habil y la holgura se recalcula; los anteriores no cambian. | EMPRESA DEMO (9 sep): 2026-09-09 > 2026-09-09 - TECNOLOGIA SIMULADA: 2026-09-16 > 2026-09-17 - holgura 8 > 9 | 15 | CUMPLE |
 | NV-F01 | Novedades | La DI no pasa a Presentada; los errores salen por casilla con enlace a la celda; se cuentan los intentos y cada XML queda con su respuesta; el semaforo pasa a rojo. | Errores por casilla: si - enlace a la celda D2 - semaforo tras el rechazo: rojo - intentos: RECHAZADO, EXITOSO - DI: Pendiente | 5 | CUMPLE |
 | NV-F02 | Novedades | La tarea "Verificar RUT e IFE" se crea 3 dias habiles antes; si no se marca, escala a la socia y la exposicion se ve en la cartera. | Tarea creada el 2026-09-04 (3 dias habiles antes del 2026-09-09) - escalada a: Sofia Socia - exposicion en la cartera: si | 5 | CUMPLE |
-| NV-F03 | Novedades | Se comparan NIT, ano y formulario con la obligacion; se rechaza con el motivo y la DI no cambia de estado. | Motivo: NIT 999000077 (la obligacion es del 999000001); ano 2024 (la obligacion es del 2025); formulario 110 (se espera el 120) - DI: Pendiente | 2 | CUMPLE |
+| NV-F03 | Novedades | El sistema lee del archivo NIT, ano y formulario, los compara con la obligacion y lo rechaza con el motivo; la DI no cambia de estado. | Motivo: NIT 999000077 (la obligacion es del 999000006); ano 2024 (la obligacion es del 2025); formulario 110 (se espera el 120) - DI: Pendiente | 6 | CUMPLE |
 | NV-F04 | Novedades | Nace un encargo de atencion con plazo y tarea; el expediente original queda congelado; la correccion usa la tarifa posterior al requerimiento. | Encargo de atencion: ENC-25-008-R1 con plazo 2026-10-15 y 1 tarea - expediente congelado (cambio bloqueado: 1) - correccion con tarifa: req (voluntaria deshabilitada: true) | 7 | CUMPLE |
 | NV-G01 | Novedades | Cada disparo vencido sale una sola vez, marcado tardio con su fecha; lo que ya no tiene sentido (la etapa paso) se ofrece para omitir; correrlo otra vez no duplica. | Disparos tardios: 3 de 3 (T-PT-0028 le tocaba 2026-07-19, T-PT-0029 le tocaba 2026-07-23, T-PT-0030 le tocaba 2026-07-24) - omitido: Omitida - ofrecido: Por revisar - segunda corrida: 0 tareas nuevas | 6 | CUMPLE |
 | NV-G02 | Novedades | Sale una sola tarea; la llave es encargo + obligacion + programacion. | Tareas de la DI: 1 - reintentos absorbidos: 1 - llave: enc-9|DI|pg-enc-9-DI | 7 | CUMPLE |
@@ -303,7 +303,7 @@ Casilla 86 | 2 | CUMPLE |
 | S07 | Reglas de la nota 13 | Hito RUT/IFE de EMPRESA DEMO en la fecha de 3 dias habiles antes del vencimiento y aviso 7 dias antes; el 7 de agosto no es habil. | RUT/IFE el 04/09/2026 - aviso -7 el 02/09/2026 - 7 de agosto festivo | 4 | CUMPLE |
 | S08 | Reglas de la nota 13 | Recordatorio de 7 dias marcado como enviado con fecha; bitacora con RN-PT-24. | Recordatorio -7 enviado el 02/09/2026 | 4 | CUMPLE |
 | S09 | Reglas de la nota 13 | Vinculado con 2 direcciones (ficha y contrato) y la alerta RN-PT-32. | Ciudad de Panama, Panama (Ficha del vinculado) / Torre Global 12, piso 8, Ciudad de Panama (Contrato intercompania) | 4 | CUMPLE |
-| S10 | Reglas de la nota 13 | C-AM bloqueada con RN-PT-33 hasta completar los tres datos; luego en verde. | C-AM abierta - soporte organigrama-grupo.pdf - RI-01 | 5 | CUMPLE |
+| S10 | Reglas de la nota 13 | C-AM no se puede aprobar mientras falte RN-PT-33; con los tres datos la socia la aprueba y queda su registro. | Primer intento: Pendiente - C-AM Aprobada - soporte organigrama-grupo.pdf - RI-01 | 11 | CUMPLE |
 | S11 | Reglas de la nota 13 | Envio bloqueado con el campo marcado; luego F1 Enviado. | F1: Enviado - un envio bloqueado por marca de borrador | 9 | CUMPLE |
 | S12 | Reglas de la nota 13 | Expediente con un registro en CUARENTENA; el F1 no tiene certificado cargado. | certificado-existencia.zip en cuarentena (RI-01); certificado del F1 vacio | 5 | CUMPLE |
 | S13 | Reglas de la nota 13 | Patrimonio validado por persona entra a la HDC y la sujecion lo usa; antes no. | Patrimonio en la HDC: $ 9.270.000.000 (OCR validado por Diego Documentador el 15/07/2026) | 5 | CUMPLE |
@@ -313,7 +313,7 @@ Casilla 86 | 2 | CUMPLE |
 | S17 | Reglas de la nota 13 | Operacion en PC sin PLI, sin errores A; alerta B mientras la fuente sea un avaluo, ninguna con cotizacion publica. | Fila 2: PC sin PLI - 0 observaciones de commodity | 8 | CUMPLE |
 | S18 | Reglas de la nota 13 | Alerta visible hasta escribir la justificacion; luego Justificado. | Justificado: Los margenes del sector quimico son ciclicos: tres anos suav | 3 | CUMPLE |
 | S19 | Reglas de la nota 13 | Ajuste comparado con los egresos del tipo 30 y tabla de 5 filas rotuladas. | 5 filas fijas - Egresos con vinculados del tipo 30 (30 Compra de inventarios para produccion): $ 2.600.000 | 4 | CUMPLE |
-| S20 | Reglas de la nota 13 | C-EXT bloqueada con RN-PT-71 y luego en verde con certificacion, firma del RL y hojas de trabajo. | C-EXT abierta con segmentacion soportada | 8 | CUMPLE |
+| S20 | Reglas de la nota 13 | Analisis incompleto con RN-PT-71 y luego completo con certificacion, firma del RL y hojas de trabajo. | Analisis completo con segmentacion soportada | 8 | CUMPLE |
 | S21 | Reglas de la nota 13 | Redaccion bloqueada con RN-PT-74; con los cuatro puntos y el adjunto, el 3.1 queda en Borrador IA. | 3.1 Borrador IA - Muestra Chemicals AG (JNC) documentada | 14 | CUMPLE |
 | S22 | Reglas de la nota 13 | F1 aceptado con la marca RN-PT-83 en el campo y la anotacion en la bitacora. | F1 Aceptado - campo funciones tratado como dato | 11 | CUMPLE |
 | S23 | Reglas de la nota 13 | Vista previa con marca de agua en el encargo en construccion y sin marca en el publicado. | INDUSTRIAS MUESTRA: En construccion con marca - FARMA: Publicado sin marca | 5 | CUMPLE |
@@ -324,7 +324,7 @@ Casilla 86 | 2 | CUMPLE |
 | IM03 | Informe maestro y pais por pais | Requerimiento registrado con vencimiento a 20 dias habiles de la fecha. | Traduccion pedida el 01/10/2026: vence el 30/10/2026 | 4 | CUMPLE |
 | IM04 | Informe maestro y pais por pais | IM-3 e IM-5 en Borrador IA; IM-4 bloqueado por el F4. | IM-3 Borrador IA - IM-4 Pendiente - IM-5 Borrador IA | 8 | CUMPLE |
 | IM05 | Informe maestro y pais por pais | IM-1 a IM-5 cubiertos por el informe del grupo, con su registro en el expediente. | Cubierto por el informe del grupo | 5 | CUMPLE |
-| CB01 | Informe maestro y pais por pais | CbC Presenta por el num. 2, con vencimiento el 10.o dia habil de diciembre y la sancion del art. 651 ET. | CbC Presenta: Entidad designada como sustituta por la matriz extranjera (num. 2) con ingresos consolidados de 100.403.623 UVT (umbral 81.000.000): presenta el informe | 4 | CUMPLE |
+| CB01 | Informe maestro y pais por pais | CbC Presenta por el num. 2, con vencimiento el 10.o dia habil de diciembre y la sancion del art. 651 ET. | CbC Presenta: Entidad designada como sustituta por la matriz extranjera (num. 2) con ingresos consolidados del ano anterior de 100.403.623 UVT (umbral 81.000.000): presenta el informe | 4 | CUMPLE |
 | CB02 | Informe maestro y pais por pais | XML bloqueado mientras haya errores A; generado al completar la jurisdiccion. | XML generado con 1 jurisdiccion, sin errores ni alertas | 7 | CUMPLE |
 | CB03 | Informe maestro y pais por pais | IM Aprobado; CbC Presenta por el num. 1 con tabla sin errores. | IM Aprobado - CbC Presenta - 3 jurisdicciones | 4 | CUMPLE |
 | CB04 | Informe maestro y pais por pais | Notificacion completa: entidad, pais, TIN y cierre del periodo. | Presenta: Grupo Demo Holdings (Panama, PA-155-778-2019) | 3 | CUMPLE |
@@ -333,19 +333,43 @@ Casilla 86 | 2 | CUMPLE |
 | OP02 | Entregables y operacion | Primer chequeo: X15 incumple (4 operaciones en la matriz y 3 en el XML). Tras regenerar: 15 de 15 sin errores. | 15 de 15 sin errores - XML con 4 registros | 8 | CUMPLE |
 | OP03 | Entregables y operacion | 3 de 15 incumplen: codificacion UTF-8, un extranjero con su ID tributario en vez de la serie 444444001 (R1125-11) y CantReg que no cuadra (R1125-14). | 3 de 15 incumplen | 6 | CUMPLE |
 | OP04 | Entregables y operacion | 08:00 hora Colombia = 13:00 UTC del mismo dia. | 08:00 hora Colombia - en pantalla: 15/07/2026 - 13:00 UTCAndres Gerente - T-GER | 4 | CUMPLE |
-| OP05 | Entregables y operacion | Presentada en plazo el 16/09/2026 23:40 hora Colombia; la bitacora en UTC dice 17/09/2026 04:40. | 2026-09-16 23:40 hora Colombia = 2026-09-17 04:40 UTC - en plazo | 12 | CUMPLE |
+| OP05 | Entregables y operacion | DI presentada en plazo el 16/09/2026; el registro queda a las 23:40 hora Colombia y la bitacora en UTC dice 17/09/2026 04:40. | 2026-09-16 23:40 hora Colombia = 2026-09-17 04:40 UTC - en plazo | 20 | CUMPLE |
 | OP06 | Entregables y operacion | Suplencia Vigente de Sofia a Ricardo del 15/07/2026 al 31/07/2026; la tabla del equipo muestra a Ricardo como suplente. | Suplencia de Sofia Socia a Ricardo Socio hasta 2026-07-31 | 5 | CUMPLE |
 | OP07 | Entregables y operacion | C-EMI aprobada; la bitacora dice "aprobada por Ricardo Socio en suplencia de Sofia Socia" con las fechas. | Emision aprobada por Ricardo Socio en suplencia de Sofia Socia (del 15/07/2026 al 31/07/2026) (C-EMI) | 3 | CUMPLE |
 | OP08 | Entregables y operacion | Aprobacion bloqueada con el motivo (la suplencia vencio el 17/07/2026); en Equipo y suplencias figura Vencida. | aprobada: no - suplencia Vencida | 7 | CUMPLE |
 | OP09 | Entregables y operacion | C-EMI aprobada desde el celular; el enlace ya no sirve; la ficha queda lista para publicar. | Emision aprobada por Sofia Socia desde el celular (C-EMI) | 9 | CUMPLE |
 | OP10 | Entregables y operacion | Acceso denegado; el intento queda en la bitacora del encargo y el enlace sigue sirviendo a Sofia. | Acceso denegado al enlace de aprobacion del celular para Diego Documentador (es personal de Sofia Socia) | 5 | CUMPLE |
+| CE01 | Controles de la emision | El IM-1 no se redacta sin C-AM; el documentador no la aprueba; la socia la aprueba dejando por escrito por que alcanzan los insumos, y entonces si se redacta. | C-AM Aprobada por Sofia Socia - IM-1 Borrador IA | 11 | CUMPLE |
+| CE02 | Controles de la emision | El rechazo exige el motivo, queda en la bitacora con aviso al gerente y el informe maestro sigue sin poder redactarse. | C-AM Rechazada: Faltan los estados financieros consolidados y la lista de intangibles del grupo - IM-1 Pendiente | 7 | CUMPLE |
+| CE03 | Controles de la emision | Sin C-EXT la consulta no corre; quien la pide no se autoriza a si mismo; con la autorizacion del gerente corre y queda registrado quien la autorizo. | C-EXT Aprobada por Andres Gerente - comparables: 10 a 20 | 11 | CUMPLE |
+| CE04 | Controles de la emision | C-EMI bloqueada mientras C-EXT este pendiente; el rechazo pide motivo y queda en la bitacora; despues la emision se aprueba. | Primer intento de emision: bloqueado - C-EXT Rechazada - emision aprobada por Sofia Socia | 12 | CUMPLE |
+| CE05 | Controles de la emision | La aprobacion queda sin efecto con su motivo en la bitacora y aviso a la socia; publicar se bloquea hasta que la socia vuelva a aprobar lo que realmente se va a entregar. | Aprobo Sofia Socia - ahora C-EMI Pendiente - motivo: cambio la matriz de operaciones y el paquete de la DI despues de la aprobacion - publicada: no | 9 | CUMPLE |
+| CE06 | Controles de la emision | Ninguna de las dos acciones ocurre: el sistema dice de quien es la accion y deja el intento en la bitacora. | Matriz sin cambio: true - hallazgo no creado: true - intentos en la bitacora: 2 | 6 | CUMPLE |
+| CE07 | Controles de la emision | El enlace ya no sirve: la pagina dice que vencio, la emision sigue sin aprobar y el intento queda en la bitacora. | Pagina de enlace vencido: si - emision sin aprobar | 11 | CUMPLE |
+| NR01 | Norma: plazos, sanciones y sujecion | Vence el 09/09/2026, la misma fecha de la declaracion informativa, porque viaja en sus casillas 37 a 44; diciembre es solo para quien presenta el informe. | Notifica - vence 09/09/2026 (DI 09/09/2026) - programacion 2026-09-09 | 2 | CUMPLE |
+| NR02 | Norma: plazos, sanciones y sujecion | El vencimiento del pais por pais pasa del 09/09/2026 al 15/12/2026, la programacion lo sigue y queda en la bitacora. | Presenta - vence 15/12/2026 - programacion 2026-12-15 (30 dias antes) | 4 | CUMPLE |
+| NR03 | Norma: plazos, sanciones y sujecion | Notifica por correo a la DIAN el 15/09/2026 (su fecha por digito del NIT); el soporte que carga el cliente es la constancia del correo, no un acuse con numero de formulario. | Sin DI - soporte: Correo de notificacion del pais por pais (constancia de envio) - vence 15/09/2026 | 2 | CUMPLE |
+| NR04 | Norma: plazos, sanciones y sujecion | La base es $ 7.350 millones: las operaciones, con el prestamo por su principal. Con los intereses habria sido $ 5.645 millones y la exposicion quedaria subestimada. | Base $ 7.350.000.000 (con intereses habria sido $ 5.645.000.000) - exposicion $ 7.350.000 | 2 | CUMPLE |
+| NR05 | Norma: plazos, sanciones y sujecion | La tarifa da $ 42.000; reducida seria $ 21.000, pero el art. 639 fija el minimo tambien para las sanciones reducidas: queda en 10 UVT. | Tarifa $ 42.000 - reducida $ 21.000 - queda en el minimo $ 524.000 | 3 | CUMPLE |
+| NR06 | Norma: plazos, sanciones y sujecion | En la extemporaneidad solo aparece la del art. 640; la del 260-11 (corregir antes del pliego) solo aparece en la omision. La omision se calcula sobre lo que se escribe como omitido, con la parte de jurisdiccion no cooperante a su propia tarifa. | Reducciones en extemporaneidad: 640-50,640-75 - omision: $ 11.700.000 (1,3 % y 2,6 %), reducida $ 5.850.000 | 5 | CUMPLE |
+| NR07 | Norma: plazos, sanciones y sujecion | Sin principal el tipo 42 sale Incompleta (no se puede concluir). Con $ 4.400 millones (88.355 UVT) pasa a documentarse, y el cambio de alcance queda en la bitacora con aviso al gerente. | Antes: incompleta - ahora: 88.355 UVT, documenta - cambio de alcance en la bitacora | 4 | CUMPLE |
+| NR08 | Norma: plazos, sanciones y sujecion | La firma ve la diferencia antes de aceptar; al aceptar la matriz mandan las cifras del cliente y queda el rastro; la sujecion sigue preliminar porque falta aceptar el F1. | Patrimonio $ 2.600.000.000 (firma) -> $ 2.900.000.000 (cliente) - falta: F1 (analisis funcional: vinculados y operaciones que reporta el cliente) | 5 | CUMPLE |
+| NR09 | Norma: plazos, sanciones y sujecion | El resumen muestra lo que trae el archivo y la diferencia con el encargo; al confirmar, las filas del archivo pasan a ser la matriz, el tipo 42 pasa a documentarse y se avisa al gerente. | Principal $ 4.400.000.000 tomado del archivo - tipo 42: 88.355 UVT, documenta | 3 | CUMPLE |
+| NR10 | Norma: plazos, sanciones y sujecion | En el encargo del ano gravable 2024 el vinculado queda marcado como jurisdiccion no cooperante; en el de 2025, no. | Lista 2024: 37 jurisdicciones (Hong Kong si) - lista 2025: 25 (Hong Kong no) | 4 | CUMPLE |
+| PC01 | Portal del cliente: controles | No se acepta: llego sin nada diligenciado por el cliente. Queda el intento en la bitacora y lo que procede es devolverlo. | Al intentar aceptar: siguio Enviado - ahora Devuelto | 5 | CUMPLE |
+| PC02 | Portal del cliente: controles | La compuerta dice cual formulario no sirve y no se deja aprobar: revisa el contenido, no solo el estado (criterio de aceptacion 3). | C-ARR Pendiente - Figuran aceptados sin lo obligatorio: F4 (RN-PT-40) | 3 | CUMPLE |
+| PC03 | Portal del cliente: controles | Los contratos admiten brecha; los estados financieros no: son indispensables. Forzar la brecha desde la sesion se rechaza y queda en la bitacora. | Brecha en estados financieros: rechazada - en contratos: se ofrece | 4 | CUMPLE |
+| PC04 | Portal del cliente: controles | La MAT no se acepta sin decidir la brecha. Admitida, queda a la vista: la socia ve el resumen de las brechas antes de aprobar y la aprobacion lo deja escrito. | Brecha admitida - C-ARR aprobada por Sofia Socia | 9 | CUMPLE |
+| PC05 | Portal del cliente: controles | La MAT vuelve al cliente con un solo campo abierto; lo demas, ya revisado, no se puede tocar. Al reenviar, la firma ve que solo cambio Contratos. | MAT Enviado - cambio: contratos - los demas campos estaban cerrados | 15 | CUMPLE |
+| PC06 | Portal del cliente: controles | En su portal aparece solo ese encargo: el acceso es por encargo y por seccion, no por empresa. | Ve 1 de los 4 encargos del grupo - secciones: MAT y F4 | 2 | CUMPLE |
+| PC07 | Portal del cliente: controles | La identificacion viene del registro del cliente, pero el numero de vinculados y de operaciones llega en blanco y el avance en 0 %: lo que el cliente reporta es suyo, no un eco de lo que digito la firma. | Al abrir: en blanco y 0 % - despues: 3 vinculados escritos por el cliente, avance 13 % | 4 | CUMPLE |
 
 ## Ampliaciones hechas a la maqueta
 
 - CU-09: Se agregaron a la maqueta el estado Borrador del encargo y el boton Activar encargo con su aviso (AMPLIADA).
 - CU-16: Se agregaron a la maqueta la plantilla de la MAT (10 hojas) y el resumen previo a confirmar (AMPLIADA). El Excel es simulado.
 - CU-17: Se agrego a la maqueta el expediente con huella y version, y el detector de residuos en Excel (AMPLIADA). La carga, el antimalware y la huella son simulados.
-- CU-18: Se agrego a la maqueta el estado Brecha declarada y su efecto en C-ARR (AMPLIADA).
+- CU-18: Se agregaron a la maqueta la brecha, la decision de la firma sobre ella y su efecto en C-ARR (AMPLIADA).
 - CU-27: Decision del usuario: XML ilustrativo, marcado &laquo;no se presenta&raquo; y con la estructura por verificar contra el Anexo T6.3 (AMPLIADA).
 - CU-32: Se agrego a la maqueta la desactualizacion en cascada (AMPLIADA).
 - CU-33: Se agrego a la maqueta la pestana Biblioteca (AMPLIADA). Solo metodologia edita.
@@ -388,12 +412,12 @@ Casilla 86 | 2 | CUMPLE |
 |---|---|---|---|
 | E1 | CU-01 | Decidido por el usuario | Festivos, lista JNC y tarifas de sancion se editan por ano en Parametros, con su fuente, y los aprueba la socia (caso A09). |
 | E2 | CU-09 | Resuelto en la maqueta (ficha B04) | La activacion es un paso aparte del socio; el aviso al cliente no lleva cifras, vinculados ni adjuntos (RN-PT-96). |
-| E3 | CU-10 | Resuelto en la maqueta (ficha B05) | Invitacion de 72 h, codigo de doble factor y autorizacion de datos (Ley 1581 de 2012) en el primer ingreso. |
-| E4 | CU-11 | Resuelto en la maqueta (ficha B06) | El administrador del cliente invita a colaboradores y externos y les asigna secciones; un externo exige vencimiento (RN-PT-98). |
+| E3 | CU-10 | Resuelto en la maqueta (ficha B05) | Invitacion de 72 h, contrasena propia, segundo factor (aplicacion de autenticacion o llave de acceso) y autorizacion de datos (Ley 1581 de 2012) en el primer ingreso. |
+| E4 | CU-11 | Resuelto en la maqueta (ficha B06) | El administrador del cliente invita a colaboradores y externos por encargo y les asigna secciones; un externo exige vencimiento (RN-PT-98). |
 | E5 | CU-12 | Resuelto en la maqueta (ficha B07) | Una URL de archivo de otro cliente devuelve 403 y registra usuario, hora e IP. En desarrollo se repite como prueba de seguridad real. |
 | E6 | CU-15 | Resuelto en la maqueta (ficha C01) | Autoguardado y declaracion de veracidad al enviar cada formulario. |
 | E7 | CU-16 | Resuelto en la maqueta (ficha C02) | Plantilla Excel de la MAT (10 hojas) y resumen de lo leido antes de confirmar. |
-| E8 | CU-18 | Resuelto en la maqueta (ficha C04) | Estado Brecha declarada con motivo; cuenta como respondido y la ve el socio al aprobar C-ARR. |
+| E8 | CU-18 | Resuelto en la maqueta (ficha C04) | La brecha queda propuesta con motivo; la decide la firma y, admitida, la ve el socio antes de aprobar C-ARR. |
 | E9 | CU-19 | Resuelto en la maqueta (ficha C05) | Observaciones por campo, con respuesta del cliente y cierre por la firma antes de aceptar. |
 | E10 | CU-22 | Resuelto en la maqueta (ficha C07) | C-ARR la aprueba el socio con todos los formularios que aplican aceptados. |
 | E11 | CU-43 | Resuelto en la maqueta (ficha G05) | Version publicada inmutable con SHA-256 y descarga con enlace de 15 minutos. |

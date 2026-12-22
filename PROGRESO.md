@@ -2,14 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
-## 2026-12-22 - ECOREX.desarrollo: la actividad se crea solo al pulsar el boton (ADR-0258, rama feat/actividades-crear-al-pulsar)
+## 2026-12-22 - ECOREX.desarrollo: la actividad se crea solo al pulsar el boton, v0.16.521 (ADR-0258, rama feat/actividades-crear-al-pulsar)
 
 - Pedido del usuario por medio de ECOREX.formularios_sol: el formulario hijo no se parecia a la ventana anterior y faltaba
   el boton "Crear actividad". Se ajusta antes de poner la clave `def` en ninguna empresa.
 - Elegir una actividad ya no crea un borrador en la base. "Crear actividad" valida e inserta registro y vinculo juntos.
 - Ventana compacta como la anterior: dos campos por fila, sin tarjetas y con los botones en el pie. El mini formulario
   tambien dice "Crear actividad" (antes "Asignar actividad") y "Guardar" al editar. Sin migracion.
-- **Siguiente**: que el usuario valide el aspecto; despues, OK para integrar y desplegar.
+- **Siguiente**: desplegar al pasar el CI (aspecto y despliegue aprobados por el usuario); despues ECOREX.formularios_sol pone `def`.
 
 ## 2026-12-22 - ECOREX.desarrollo: falsa alarma de deploy-prod-fast.ps1 (rama fix/deploy-verificacion-version)
 

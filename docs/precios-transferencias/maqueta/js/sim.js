@@ -561,6 +561,7 @@
       ['Agregar \u00abJurisdicci\u00f3n Demo\u00bb a la lista JNC', '#par-jnc-2026', function () { X.set('#par-jnc-new-2026', 'Jurisdicci\u00f3n Demo', 'input'); X.click('#par-jnc-add-2026'); }],
       ['Agregarla otra vez: rechazado (ya est\u00e1)', '#par-jnc-add-2026', function () { X.set('#par-jnc-new-2026', 'jurisdicci\u00f3n demo', 'input'); X.click('#par-jnc-add-2026'); }],
       ['Ajustar la tarifa B1 por mes de 0,1 % a 0,12 % (simulado)', '[data-on="change:parTar"][data-ag="2026"][data-k="b1Larga"]', function () { X.set('[data-on="change:parTar"][data-ag="2026"][data-k="b1Larga"]', '0,12', 'change'); }],
+      ['Escribir la fuente de la tarifa nueva (simulada)', '#par-tar-fte-2026', function () { X.set('#par-tar-fte-2026', 'Norma de ejemplo que trae la tarifa nueva (simulada)', 'change'); }],
       ['Intentar aprobar como metodolog\u00eda: bloqueado (segregaci\u00f3n)', '#par-apr-2026', function () { X.click('#par-apr-2026'); }],
       ['Entrar como la socia: ve los cambios del borrador', '#par-cambios-2026', function () { X.user('u-soc'); }],
       ['Aprobar los par\u00e1metros del AG 2026', '#par-apr-2026', function () { X.click('#par-apr-2026'); }]
@@ -568,7 +569,7 @@
     check: function () {
       var p = M.PARAMS[2026], v = L.vencimiento('999000011', 2026).fecha, corre = L.habilesEntre(M.__vA09, v) === 1 && v > M.__vA09;
       var jnc = L.isJnc('Jurisdicci\u00f3n Demo', 2026) && !L.isJnc('Jurisdicci\u00f3n Demo', 2025);
-      var ok = p.estado === 'Aprobado' && p.aprobadoPor === 'Sof\u00eda Socia' && p.festivos.indexOf('2027-09-01') >= 0 && p.festivos.indexOf('2026-12-31') < 0 && p.festivos.indexOf('2027-09-04') < 0 && corre && jnc && p.jnc.length === M.PARAMS[2025].jnc.length + 1 && p.tarifas.b1Larga === 0.12 && M.PARAMS[2025].tarifas.b1Larga === 0.1 && p.cambios.length === 3;
+      var ok = p.estado === 'Aprobado' && p.aprobadoPor === 'Sof\u00eda Socia' && p.festivos.indexOf('2027-09-01') >= 0 && p.festivos.indexOf('2026-12-31') < 0 && p.festivos.indexOf('2027-09-04') < 0 && corre && jnc && p.jnc.length === M.PARAMS[2025].jnc.length + 1 && p.tarifas.b1Larga === 0.12 && M.PARAMS[2025].tarifas.b1Larga === 0.1 && p.cambios.length === 4 && !p.tarPend && /Norma de ejemplo/.test(p.fuentes.tarifas);
       return [ok, 'AG 2026 ' + p.estado + ' por ' + p.aprobadoPor + ' \u00b7 ' + p.cambios.length + ' cambios \u00b7 vencimiento d\u00edgito 1: ' + M.fd(M.__vA09) + ' -> ' + M.fd(v) + ' \u00b7 JNC nueva solo en 2026: ' + jnc + ' \u00b7 tarifa B1/mes ' + String(p.tarifas.b1Larga).replace('.', ',') + ' %']; } });
 
   caso({ id: 'C06', g: 'Formularios del cliente', t: 'Brecha declarada: el documento no existe y se dice por qu\u00e9', actor: 'c-adm', d: 'La MAT fue devuelta y no hay contratos escritos con el vinculado. Mario declara la brecha con su motivo.', esperado: 'El campo queda como brecha propuesta con su motivo y deja enviar; la firma decide despu\u00e9s si la admite.',
@@ -1405,7 +1406,7 @@
     } });
 
   function nvBitE(e, txt) { return (e.bitacora || []).some(function (b) { return b.t.indexOf(txt) >= 0; }); }
-  caso({ id: 'NV-B01', g: 'Novedades', t: 'El cliente necesita corregir un formulario ya aceptado', actor: 'u-ger', d: 'En INDUSTRIAS MUESTRA el contrato del pr\u00e9stamo cambi\u00f3 despu\u00e9s de aceptado el F2. El gerente lo reabre a pedido del cliente.', esperado: 'Sin motivo no se reabre; con motivo el F2 vuelve a Devuelto, la versi\u00f3n aceptada queda en el historial, lo que depende de \u00e9l queda Desactualizado y C-ARR requiere re-aprobaci\u00f3n.',
+  caso({ id: 'NV-B01', g: 'Novedades', t: 'El cliente necesita corregir un formulario ya aceptado', actor: 'u-ger', d: 'En INDUSTRIAS MUESTRA el contrato del pr\u00e9stamo cambi\u00f3 despu\u00e9s de aceptado el F2. El gerente lo reabre a pedido del cliente.', esperado: 'Sin motivo no se reabre; con motivo el F2 vuelve a Devuelto, la versi\u00f3n aceptada queda en el historial, lo que depende de \u00e9l queda Desactualizado y C-ARR requiere re-aprobaci\u00f3n. El resto de la novedad (el cliente corrige y reenv\u00eda, la firma acepta) sigue el camino de los casos C07 y PC05.',
     pre: function () { M.F.nvBloq = 0; },
     pasos: [
       ['Abrir los formularios', '#nv-reab', function () { X.open('enc-3', 'formularios'); }],
@@ -1692,8 +1693,8 @@
     ],
     check: function () { var e = nvE(); return [M.F.simD === true && e.oblEstado.DI.estado === 'Pendiente' && /socia/.test(M.F.nvMsg || '') && M.F.simB === false && M.F.simC === true && !e.presentado, 'Portal sin opci\u00f3n de acuse: ' + M.F.simD + ' \u00b7 petici\u00f3n forzada: bloqueada ("' + (M.F.nvMsg || '-') + '") \u00b7 DI: ' + e.oblEstado.DI.estado + ' \u00b7 publicar sin C-EMI: ' + (M.F.simB === false ? 'bloqueado' : 'permitido') + ' \u00b7 arrastrar a Presentado: ' + (M.F.simC ? 'rechazado' : 'permitido')]; } });
 
-  caso({ id: 'NV-D06', g: 'Novedades', t: 'Aprobar el propio trabajo', actor: 'u-doc', d: 'Diego tambi\u00e9n tiene rol de Calidad e intenta cerrar un hallazgo sobre su propio encargo.', esperado: 'Se bloquea por segregaci\u00f3n; el hallazgo sigue Abierto y el intento queda registrado.',
-    ini: 'Diego (documentador) tiene adem\u00e1s el rol de Calidad (T-QA). SERVICIOS PRUEBA, encargo suyo, tiene un hallazgo abierto.',
+  caso({ id: 'NV-D06', g: 'Novedades', t: 'Aprobar el propio trabajo', actor: 'u-doc', d: 'Diego pas\u00f3 de documentador a Calidad e intenta cerrar un hallazgo de un encargo que \u00e9l mismo document\u00f3.', esperado: 'Se bloquea por segregaci\u00f3n; el hallazgo sigue Abierto y el intento queda registrado.',
+    ini: 'Diego dej\u00f3 de ser documentador y ahora es de Calidad (T-QA). SERVICIOS PRUEBA, que \u00e9l document\u00f3, tiene un hallazgo abierto.',
     pre: function () { M.F.nvBloq = 0; var u = M.user('u-doc'); u.rol = 'T-QA'; X.user('u-doc'); },
     pasos: [['Abrir el encargo con el hallazgo', '[data-act="closeHallazgo"]', function () { X.open('enc-4', 'resumen'); }], ['Intentar cerrarlo', '[data-act="closeHallazgo"]', function () { X.click('[data-act="closeHallazgo"]'); }]],
     check: function () { var e = M.enc('enc-4'), x = e.hallazgos[0]; return [M.F.nvBloq >= 1 && x.estado === 'Abierto' && nvBitE(e, 'segregaci'), 'Hallazgo: ' + x.estado + ' \u00b7 intento registrado: ' + (nvBitE(e, 'segregaci') ? 's\u00ed' : 'no')]; } });

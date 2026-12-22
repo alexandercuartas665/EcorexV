@@ -39,7 +39,7 @@
   M.bitHead = function () {
     return '<div class="sec" id="bit-zona-box" style="margin-bottom:10px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="muted" style="font-size:12px">Ver las horas en</span>' +
       '<select class="in" id="bit-zona" data-on="change:bitZona" style="width:auto"><option value="CO"' + (M.ZONA === 'CO' ? ' selected' : '') + '>Hora Colombia (UTC-5)</option><option value="UTC"' + (M.ZONA === 'UTC' ? ' selected' : '') + '>UTC</option></select>' +
-      '<span class="src">Se guardan en UTC y se muestran en hora Colombia; Colombia no tiene horario de verano. El vencimiento legal es una fecha del calendario colombiano, sin hora.</span></div></div>';
+      '<span class="src">Cada evento se registra con su hora de Colombia (UTC-5) y se puede ver en UTC; Colombia no tiene horario de verano. El vencimiento legal es una fecha del calendario colombiano, sin hora.</span></div></div>';
   };
   ON.bitZona = function (el) { M.ZONA = el.value === 'UTC' ? 'UTC' : 'CO'; M.renderFichaBody(); return true; };
   var logOrig = M.log;

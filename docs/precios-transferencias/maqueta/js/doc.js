@@ -415,9 +415,14 @@
     html += inv.map(function (x) { return '<div class="obl-row" data-inv="' + x.id + '"><span>' + h(x.nombre) + ' <span class="src">' + h(x.tipo) + ' \u00b7 ' + x.secs.join(', ') + ' \u00b7 ' + encCods(x) + (x.vence ? ' \u00b7 hasta ' + M.fd(M.parseIso(x.vence)) : '') + '</span></span><span class="sp"></span>' + (M.accVencido(x) ? '<span class="pill t-rose" data-accv="1">Acceso vencido</span>' : '<span class="pill t-amber">Invitado</span>') + '</div>'; }).join('');
     return html + '</div>';
   };
+  ON.eqTipo = function (el) {
+    var n = M.$('#eq-nom'), m = M.$('#eq-mail'), ext = el.value === 'Externo';
+    if (n && m && (n.value === 'Tom\u00e1s Tesorer\u00eda' || n.value === 'Elena Externa')) { n.value = ext ? 'Elena Externa' : 'Tom\u00e1s Tesorer\u00eda'; m.value = ext ? 'elena@asesoresficticios.test' : 'tomas@empresademo.test'; }
+    return true;
+  };
   ACT.equipoInv = function () {
     var body = '<div class="fx"><div class="fld w3"><label>Nombre <span class="req">*</span></label><input class="in" id="eq-nom" value="Tom\u00e1s Tesorer\u00eda"></div><div class="fld w3"><label>Correo <span class="req">*</span></label><input class="in" id="eq-mail" value="tomas@empresademo.test"></div>';
-    body += '<div class="fld w3"><label>Tipo</label><select class="in" id="eq-tipo"><option value="Colaborador">Colaborador de la empresa</option><option value="Externo">Invitado externo (asesor, revisor)</option></select></div><div class="fld w3"><label>Acceso hasta</label><input class="in" id="eq-vence" type="date"><span class="help">Obligatorio para externos (RN-PT-98)</span></div>';
+    body += '<div class="fld w3"><label>Tipo</label><select class="in" id="eq-tipo" data-on="change:eqTipo"><option value="Colaborador">Colaborador de la empresa</option><option value="Externo">Invitado externo (asesor, revisor)</option></select></div><div class="fld w3"><label>Acceso hasta</label><input class="in" id="eq-vence" type="date"><span class="help">Obligatorio para externos (RN-PT-98)</span></div>';
     var mios = M.encVisibles().filter(function (e) { return e.etapa !== 'Presentado'; }).concat(M.encVisibles().filter(function (e) { return e.etapa === 'Presentado'; }));
     body += '<div class="fld w6"><label>Encargo al que entra <span class="req">*</span></label><select class="in" id="eq-enc">' + mios.map(function (e) { return '<option value="' + e.id + '">' + h(M.encTitulo(e)) + ' \u00b7 ' + h(M.cliente(e.clienteId).nombre) + ' (' + e.codigo + ')</option>'; }).join('') + '</select><span class="help">El acceso es por encargo: no ve los dem\u00e1s a\u00f1os ni las otras sociedades del grupo</span></div>';
     body += '<div class="fld w6"><label>Secciones que puede diligenciar <span class="req">*</span></label><div style="display:flex;gap:14px">' + ALL.map(function (k) { return '<label style="display:flex;gap:5px;font-size:13px"><input type="checkbox" class="eq-s" value="' + k + '">' + k + ' \u00b7 ' + h(M.FORMS[k].titulo) + '</label>'; }).join('') + '</div></div></div>';

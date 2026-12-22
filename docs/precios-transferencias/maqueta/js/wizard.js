@@ -104,7 +104,7 @@
   function s6() {
     var a = alcance(), vence = L.vencimiento(W.nit, W.ag).fecha, vc = L.vencimientoCbc(W.ag).fecha;
     if (!W.progs) { W.progs = {}; ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) { W.progs[k] = { dias: k === 'CBC' && suj().obligaciones.CBC.modo !== 'Presenta' ? 45 : M.DISPARO_DEF[k], resp: k === 'IL' || k === 'IM' ? 'u-doc' : 'u-ger', activa: true }; }); }
-    var html = '<h4>Programar flujos de trabajo</h4><p class="hint">El programador disparar\u00e1 cada flujo N d\u00edas antes del vencimiento: crea la tarea en el tablero <b>Encargos PT</b> y le pide al cliente los formularios que apliquen al encargo.</p>';
+    var html = '<h4>Programar flujos de trabajo</h4><p class="hint">El programador disparar\u00e1 cada flujo N d\u00edas antes del vencimiento: crea la tarea en el tablero <b>Precios de Transferencia</b> y le pide al cliente los formularios que apliquen al encargo.</p>';
     html += '<table class="dt mtx" id="wz-progs"><thead><tr><th>Obligaci\u00f3n</th><th>Flujo</th><th>D\u00edas antes</th><th>Dispara</th><th>Responsable</th><th>Activa</th></tr></thead><tbody>';
     ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) {
       if (!a[k]) { return; }
@@ -164,7 +164,7 @@
     var nDisp = 0;
     ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) {
       if (!a[k]) { return; }
-      var pp = W.progs[k], p = { id: M.uid('pg'), encId: e.id, obl: k, flujo: M.FLUJO_POR_OBL[k], diasAntes: pp.dias, vence: M.iso(M.venceObl(e, k)), activa: pp.activa, responsableId: pp.resp, tablero: 'Encargos PT', estado: 'Programada', tareaId: null };
+      var pp = W.progs[k], p = { id: M.uid('pg'), encId: e.id, obl: k, flujo: M.FLUJO_POR_OBL[k], diasAntes: pp.dias, vence: M.iso(M.venceObl(e, k)), activa: pp.activa, responsableId: pp.resp, tablero: 'Precios de Transferencia', estado: 'Programada', tareaId: null };
       M.PROGS.push(p);
       if (p.activa && M.addDays(M.parseIso(p.vence), -p.diasAntes) <= M.TODAY) { nDisp++; }
     });

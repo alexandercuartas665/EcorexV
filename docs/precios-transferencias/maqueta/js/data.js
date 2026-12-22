@@ -292,7 +292,7 @@
       ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) {
         if (!e.alcance[k]) { return; }
         var vence = M.venceObl(e, k);
-        var p = { id: 'pg-' + e.id + '-' + k, encId: e.id, obl: k, flujo: M.FLUJO_POR_OBL[k], diasAntes: M.disparoDef(e, k), vence: M.iso(vence), activa: true, responsableId: k === 'DI' || k === 'CBC' ? 'u-ger' : 'u-doc', tablero: 'Encargos PT', estado: 'Programada', tareaId: null };
+        var p = { id: 'pg-' + e.id + '-' + k, encId: e.id, obl: k, flujo: M.FLUJO_POR_OBL[k], diasAntes: M.disparoDef(e, k), vence: M.iso(vence), activa: true, responsableId: k === 'DI' || k === 'CBC' ? 'u-ger' : 'u-doc', tablero: 'Precios de Transferencia', estado: 'Programada', tareaId: null };
         var disparo = M.addDays(vence, -p.diasAntes);
         if ((disparo <= M.TODAY && e.etapa !== 'Por iniciar') || e.presentado) {
           nT++;

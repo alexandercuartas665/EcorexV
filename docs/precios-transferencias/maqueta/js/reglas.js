@@ -61,13 +61,13 @@
   ON.rgFecha = function (el) {
     var p = M.PARAMS[el.getAttribute('data-ag')], k = el.getAttribute('data-k');
     if (p.estado === 'Aprobado') { M.renderParams(); return false; }
-    p.fechas[k] = el.value; p.editadoPor = M.ME.id; M.persist(); M.renderParams();
+    p.fechas[k] = el.value; p.editadoPor = M.ME.id; if ((p.editores = p.editores || []).indexOf(M.ME.id) < 0) { p.editores.push(M.ME.id); } M.persist(); M.renderParams();
     M.toast(el.value ? 'Fecha de consulta del bloque ' + k + ': ' + fdIso(el.value) : 'El bloque ' + k + ' qued\u00f3 sin fecha de consulta: la aprobaci\u00f3n del a\u00f1o se bloquea (RN-PT-02)'); return true;
   };
   ON.rgRec = function (el) {
     var p = M.PARAMS[el.getAttribute('data-ag')], v = String(el.value).split(/[^\d]+/).filter(Boolean).map(Number).filter(function (n) { return n > 0; });
     if (!v.length) { M.toast('Escriba al menos un d\u00eda'); M.renderParams(); return false; }
-    v.sort(function (a, b) { return b - a; }); p.recordatorios = v; p.editadoPor = M.ME.id; M.persist(); M.renderParams();
+    v.sort(function (a, b) { return b - a; }); p.recordatorios = v; p.editadoPor = M.ME.id; if ((p.editores = p.editores || []).indexOf(M.ME.id) < 0) { p.editores.push(M.ME.id); } M.persist(); M.renderParams();
     M.toast('Recordatorios del AG ' + p.ag + ': ' + v.join(', ') + ' d\u00edas antes del vencimiento (RN-PT-24)'); return true;
   };
   var apOrig = ACT.aprobarParams;

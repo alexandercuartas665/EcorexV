@@ -132,7 +132,7 @@
       var d = M.parseIso(String(v).trim()); if (!d || isNaN(d.getTime())) { M.toast('Escriba la fecha como AAAA-MM-DD'); return; }
       if (+d > +M.TODAY) { M.log(e, 'Intento bloqueado: requerimiento de traducci\u00f3n con fecha futura (' + M.fd(d) + ')'); M.persist(); M.toast('La fecha del requerimiento no puede ser posterior a hoy (' + M.fd(M.TODAY) + '): se registra cuando la DIAN ya lo pidi\u00f3'); return; }
       var im = imDe(e); im.trad = { req: M.iso(d), vence: M.iso(L.sumarHabiles(d, 20)) };
-      M.log(e, 'DIAN pidi\u00f3 la traducci\u00f3n oficial del informe maestro el ' + fdIso(im.trad.req) + ': vence el ' + fdIso(im.trad.vence) + ' (20 d\u00edas h\u00e1biles, DUR 1.2.2.2.1.1)');
+      M.log(e, 'DIAN pidi\u00f3 la traducci\u00f3n oficial del informe maestro el ' + fdIso(im.trad.req) + ': vence el ' + fdIso(im.trad.vence) + ' (20 d\u00edas h\u00e1biles, DUR 1.2.2.2.2.1, par\u00e1grafo)');
       M.refreshFicha(); M.toast('Traducci\u00f3n oficial: vence el ' + fdIso(im.trad.vence));
     });
     return true;
@@ -194,7 +194,7 @@
     if (im.delGrupo) { html += im.delGrupoDoc ? pill('t-green', 'Informe del grupo ' + im.delGrupoDoc, 'im-grupo-est') : '<button class="btn btn-sm" id="im-grupo-doc" data-act="imGrupoDoc">' + I('upload') + 'Adjuntar el informe del grupo</button>'; }
     html += '</div>';
     if (im.idioma === 'en') {
-      html += '<div class="note amber" id="im-trad-note" style="margin-top:8px">' + I('globe') + '<div>El informe maestro puede ir en ingl\u00e9s. La DIAN puede pedir la traducci\u00f3n oficial, que se entrega en <b>20 d\u00edas h\u00e1biles</b> (DUR 1.2.2.2.1.1). ' +
+      html += '<div class="note amber" id="im-trad-note" style="margin-top:8px">' + I('globe') + '<div>El informe maestro puede ir en ingl\u00e9s. La DIAN puede pedir la traducci\u00f3n oficial, que se entrega en <b>20 d\u00edas h\u00e1biles</b> (DUR 1.2.2.2.2.1, par\u00e1grafo). ' +
         (im.trad ? pill('t-amber', 'Pedida el ' + fdIso(im.trad.req) + ' \u00b7 vence el ' + fdIso(im.trad.vence), 'im-trad-vence') : '<button class="btn btn-sm" id="im-trad" data-act="imTrad">' + I('calendar') + 'Registrar requerimiento de traducci\u00f3n</button>') + '</div></div>';
     }
     html += '<table class="dt rg-tbl" id="im-tbl" style="margin-top:10px"><thead><tr><th>Bloque</th><th>Contenido m\u00ednimo</th><th>Insumo</th><th>Estado</th><th></th></tr></thead><tbody>';
@@ -403,10 +403,11 @@
       var c = cbcDe(e8); c.rol = 'matriz';
       c.jur = [
         { pais: 'Colombia', ingNV: 1520000 * MM, ingV: 380000 * MM, uai: 210000 * MM, impPag: 68000 * MM, impCau: 73500 * MM, capital: 420000 * MM, utilAcum: 610000 * MM, empleados: 2140, activos: 980000 * MM, entidades: fd8 + ': manufactura y distribuci\u00f3n' },
-        { pais: 'M\u00e9xico', ingNV: 1310000 * MM, ingV: 140000 * MM, uai: 120000 * MM, impPag: 33000 * MM, impCau: 36000 * MM, capital: 260000 * MM, utilAcum: 300000 * MM, empleados: 1220, activos: 540000 * MM, entidades: 'Farma Demo M\u00e9xico S.A. de C.V.: distribuci\u00f3n' },
-        { pais: 'Per\u00fa', ingNV: 990000 * MM, ingV: 60000 * MM, uai: 82000 * MM, impPag: 24000 * MM, impCau: 24200 * MM, capital: 150000 * MM, utilAcum: 190000 * MM, empleados: 640, activos: 310000 * MM, entidades: 'Farma Demo Per\u00fa S.A.C.: distribuci\u00f3n' }
+        { pais: 'M\u00e9xico', ingNV: 770000 * MM, ingV: 95000 * MM, uai: 82000 * MM, impPag: 24000 * MM, impCau: 26500 * MM, capital: 170000 * MM, utilAcum: 230000 * MM, empleados: 1040, activos: 380000 * MM, entidades: 'Farma Demo M\u00e9xico S.A. de C.V.: distribuci\u00f3n' },
+        { pais: 'Per\u00fa', ingNV: 990000 * MM, ingV: 60000 * MM, uai: 82000 * MM, impPag: 24000 * MM, impCau: 24200 * MM, capital: 150000 * MM, utilAcum: 190000 * MM, empleados: 640, activos: 310000 * MM, entidades: 'Farma Demo Per\u00fa S.A.C.: distribuci\u00f3n' },
+        { pais: 'Espa\u00f1a', ingNV: 540000 * MM, ingV: 45000 * MM, uai: 38000 * MM, impPag: 9000 * MM, impCau: 9500 * MM, capital: 90000 * MM, utilAcum: 70000 * MM, empleados: 180, activos: 160000 * MM, entidades: 'Farma Demo Espa\u00f1a S.L.: servicios al grupo' }
       ];
-      c.xml = { f: '2026-07-03', n: 3 };
+      c.xml = { f: '2026-07-03', n: 4 };
       c.notif = { rol: 'matriz', ent: fd8, pais: 'Colombia', tin: propia(e8).tin, fecha: '2025-12-31' };
     }
     /* El informe maestro del 2024 de EMPRESA DEMO se present\u00f3 en ingl\u00e9s: la DIAN puede pedir su traducci\u00f3n */

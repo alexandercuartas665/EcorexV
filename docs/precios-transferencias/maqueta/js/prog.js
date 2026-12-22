@@ -131,7 +131,7 @@
   var DRAG = null;
   M.renderTablero = function () {
     var ids = M.encVisibles().map(function (e) { return e.id; }), ts = M.TAREAS.filter(function (t) { return ids.indexOf(t.encId) >= 0; });
-    var html = '<div class="note blue" style="margin-bottom:12px">' + I('board') + '<div>Tablero <b>Encargos PT</b>: una tarjeta por flujo disparado. Arrastre la tarjeta para avanzar; el tablero aplica las compuertas (\u25c6) y bloquea si falta algo.</div></div><div class="kb" id="kb">';
+    var html = '<div class="note blue" style="margin-bottom:12px">' + I('board') + '<div>Tablero <b>Precios de Transferencia</b>: una tarjeta por flujo disparado. Arrastre la tarjeta para avanzar; el tablero aplica las compuertas (\u25c6) y bloquea si falta algo.</div></div><div class="kb" id="kb">';
     var GATES = { 2: 'Formularios enviados', 3: 'C-ARR', 4: 'C-AM / C-EXT', 5: 'C-EMI', 6: 'Acuse del cliente' };
     M.COLUMNAS.forEach(function (c, i) {
       var cs = ts.filter(function (t) { return colDe(t) === i; });
@@ -177,7 +177,7 @@
       html += '<div class="cal-d ' + (d.getMonth() !== CAL.m ? 'out ' : '') + (k === M.iso(M.TODAY) ? 'today' : '') + '"' + (fest ? ' style="background:var(--t-rose-bg)" title="Festivo"' : '') + '><span class="dn">' + d.getDate() + '</span>' + es.slice(0, 3).map(function (x) { return '<span class="cal-ev" style="color:' + x.c + ';background:var(--surface-2)" data-act="openEnc" data-id="' + x.id + '" title="' + h(x.t) + '">' + h(x.t) + '</span>'; }).join('') + (es.length > 3 ? '<span class="cal-more">+' + (es.length - 3) + ' m\u00e1s</span>' : '') + '</div>';
     }
     html += '</div></div>';
-    var ag = 2025;
+    var ag = L.param(CAL.y - 1) ? CAL.y - 1 : 2025;
     html += '<div class="sec"><div class="sec-h">' + I('calendar') + '<h5>Plazos AG ' + ag + ' por \u00faltimo d\u00edgito del NIT</h5></div><table class="dt"><thead><tr><th>D\u00edgito</th><th>H\u00e1bil</th><th>Fecha</th></tr></thead><tbody>';
     [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].forEach(function (dg) { var n = L.ordinalPorDigito(dg, L.param(ag)), f = L.nHabil(ag + 1, 9, n); html += '<tr><td class="ro"><b>' + dg + '</b></td><td class="ro">' + n + '.\u00ba</td><td class="ro">' + M.fd(f) + '</td></tr>'; });
     html += '<tr><td class="ro"><b>CbC</b></td><td class="ro">10.\u00ba dic</td><td class="ro">' + M.fd(L.vencimientoCbc(ag).fecha) + '</td></tr></tbody></table><div class="src-box">D. 2229/2023 art. 1.6.1.13.2.28 y .29 \u00b7 festivos ' + (ag + 1) + ' cargados como par\u00e1metro [Verificar con calendario oficial].</div></div></div>';
@@ -185,7 +185,15 @@
   };
 
   /* ---------------- Parametros del ano (RF-ADM-04, RN-PT-01) ---------------- */
-  var PCAMPOS = [['uvt', 'Valor UVT del a\u00f1o', 'uvt'], ['topePatrimonio', 'Tope patrimonio (UVT)', 'topes'], ['topeIngresos', 'Tope ingresos (UVT)', 'topes'], ['topeTipo', 'Tope por tipo de operaci\u00f3n (UVT)', 'topes'], ['topeJnc', 'Tope JNC por tipo (UVT)', 'topes'], ['diaInicio', 'D\u00eda h\u00e1bil inicial (d\u00edgito 1)', 'plazos'], ['version1125', 'Versi\u00f3n del formato 1125', 'formato']];
+  var PCAMPOS = [['uvt', 'Valor UVT del a\u00f1o', 'uvt'], ['topePatrimonio', 'Tope patrimonio (UVT)', 'topes'], ['topeIngresos', 'Tope ingresos (UVT)', 'topes'], ['topeTipo', 'Tope por tipo de operaci\u00f3n (UVT)', 'topes'], ['topeJnc', 'Tope JNC por tipo (UVT)', 'topes'], ['diaInicio', 'D\u00eda h\u00e1bil inicial (d\u00edgito 1)', 'plazos'], ['version1125', 'Versi\u00f3n del formato 1125', 'formato'], ['cbcDia', 'D\u00eda h\u00e1bil de diciembre en que vence el pa\u00eds por pa\u00eds', 'plazos'], ['topeCbc', 'Umbral del pa\u00eds por pa\u00eds (UVT de ingresos consolidados)', 'cbc'], ['uvtSancion', 'UVT con la que se liquidan las sanciones', 'uvtSancion'], ['sancionMin', 'Sanci\u00f3n m\u00ednima (UVT)', 'sancionMin']];
+  /* Fuente de las cifras que no traen la suya en los parametros del ano */
+  function fuenteDe(p, k) {
+    if (p.fuentes[k]) { return p.fuentes[k]; }
+    if (k === 'cbc') { return 'ET 260-5 num. 2 [Verificar con asesor]'; }
+    if (k === 'sancionMin') { return 'ET 639 [Verificar con asesor]'; }
+    if (k === 'uvtSancion') { return p.uvtSancion === p.uvt ? 'Provisional: la UVT del a\u00f1o en que se liquide la sanci\u00f3n a\u00fan no se conoce; por ahora repite la del a\u00f1o [Verificar]' : 'UVT del a\u00f1o siguiente, cuando se liquida la sanci\u00f3n [Verificar con asesor]'; }
+    return '';
+  }
 
   /* E1: festivos, JNC y tarifas por a\u00f1o, con fuente; se editan en Borrador y los aprueba la socia */
   var TARF = [
@@ -212,17 +220,24 @@
     x += '<div class="src-box">' + h(p.fuentes.jnc) + '</div>';
     x += '<div class="sec-h" style="margin-top:10px"><h5 style="font-size:13px">Tarifas de sanci\u00f3n</h5></div>';
     x += '<table class="dt" id="par-tar-' + ag + '"><thead><tr><th>Conducta</th><th>Tarifa %</th><th>Tope UVT</th><th>Tope total UVT</th></tr></thead><tbody>' + TARF.map(function (r) { return '<tr><td class="ro"><b>' + r[0] + '</b> ' + r[1] + '</td>' + (r[2] ? tarCell(ag, p, r[2], ed) : '<td class="ro">igual</td>') + tarCell(ag, p, r[3], ed) + tarCell(ag, p, r[4], ed) + '</tr>'; }).join('') + '</tbody></table>';
-    x += '<div class="src-box">' + h(p.fuentes.tarifas) + '</div>';
+    x += '<div class="src-box" id="par-tar-src-' + ag + '">' + h(p.fuentes.tarifas) + '</div>';
+    if (ed && p.tarPend) { x += '<div class="fld" id="par-tar-fte-box-' + ag + '" style="margin-top:6px"><label>Fuente del cambio de tarifas <span class="req">*</span></label><input class="in" id="par-tar-fte-' + ag + '" data-on="change:parTarFte" data-ag="' + ag + '" placeholder="Norma que trae la tarifa nueva"><span class="help" style="color:var(--t-rose)">Cambi\u00f3 una tarifa: la fuente anterior ya no la respalda. Sin la fuente nueva no se aprueban los par\u00e1metros.</span></div>'; }
     if (p.cambios.length) { x += '<div id="par-cambios-' + ag + '" style="margin-top:8px;font-size:12px"><b>Cambios ' + (ed ? 'del borrador' : 'aprobados') + '</b><ul style="margin:4px 0 0 16px">' + p.cambios.slice(0, 5).map(function (c) { return '<li>' + h(c.txt) + ' <span class="muted">(' + h(c.por) + ', ' + h(M.fd(new Date(c.t + 'T00:00:00'))) + ')</span></li>'; }).join('') + '</ul></div>'; }
     return x + '</div>';
   }
-  function cambio(p, txt) { p.editadoPor = M.ME.id; p.cambios = p.cambios || []; p.cambios.unshift({ t: M.iso(M.TODAY), por: M.ME.nombre, txt: txt }); M.persist(); M.renderParams(); M.toast(txt + ' (queda en borrador hasta que la socia apruebe)'); }
+  function cambio(p, txt) { p.editadoPor = M.ME.id; if ((p.editores = p.editores || []).indexOf(M.ME.id) < 0) { p.editores.push(M.ME.id); } p.cambios = p.cambios || []; p.cambios.unshift({ t: M.iso(M.TODAY), por: M.ME.nombre, txt: txt }); M.persist(); M.renderParams(); M.toast(txt + ' (queda en borrador hasta que la socia apruebe)'); }
   function editable(p) { if (p.estado === 'Aprobado') { M.toast('El AG ' + p.ag + ' ya est\u00e1 aprobado: sus par\u00e1metros no se editan'); return false; } if (M.ME.cara === 'cliente') { M.toast('El cliente no edita par\u00e1metros'); return false; } return true; }
   ON.parTar = function (el) {
     var p = M.PARAMS[el.getAttribute('data-ag')], k = el.getAttribute('data-k'), raw = String(el.value).trim(), v = Number(raw.indexOf(',') >= 0 ? raw.replace(/\./g, '').replace(',', '.') : raw);
     if (!editable(p)) { M.renderParams(); return false; }
     if (!(v > 0)) { M.toast('Valor inv\u00e1lido para ' + TARN[k] + ': debe ser un n\u00famero mayor que cero'); M.renderParams(); return false; }
-    var a = p.tarifas[k]; if (a === v) { return false; } p.tarifas[k] = v; cambio(p, 'Tarifa ' + TARN[k] + ': ' + nfmt(a) + ' -> ' + nfmt(v)); return true;
+    var a = p.tarifas[k]; if (a === v) { return false; } p.tarifas[k] = v; p.tarPend = true; cambio(p, 'Tarifa ' + TARN[k] + ': ' + nfmt(a) + ' -> ' + nfmt(v)); return true;
+  };
+  ON.parTarFte = function (el) {
+    var p = M.PARAMS[el.getAttribute('data-ag')], v = String(el.value).trim();
+    if (!editable(p)) { M.renderParams(); return false; }
+    if (!v) { M.toast('Escriba la norma que trae la tarifa nueva'); return false; }
+    p.fuentes.tarifas = v; p.tarPend = false; cambio(p, 'Fuente de las tarifas: ' + v); return true;
   };
   ACT.parAdd = function (el) {
     var ag = el.getAttribute('data-ag'), k = el.getAttribute('data-k'), p = M.PARAMS[ag];
@@ -248,18 +263,19 @@
     [2025, 2026].forEach(function (ag) {
       var p = M.PARAMS[ag], ed = p.estado !== 'Aprobado';
       html += '<div class="sec" data-ag="' + ag + '"><div class="sec-h">' + I('settings') + '<h5>A\u00f1o gravable ' + ag + '</h5><span class="sp"></span><span class="pill ' + (ed ? 't-amber' : 't-green') + '" id="par-est-' + ag + '">' + p.estado + '</span></div>';
-      html += '<table class="dt"><tbody>' + PCAMPOS.map(function (c) { return '<tr><td class="ro" style="width:45%">' + c[1] + '</td><td>' + (ed ? '<input class="in" data-on="change:param" data-ag="' + ag + '" data-k="' + c[0] + '" value="' + h(p[c[0]]) + '">' : '<b>' + h(typeof p[c[0]] === 'number' ? M.num(p[c[0]]) : p[c[0]]) + '</b>') + '<div class="src-box">' + h(p.fuentes[c[2]]) + '</div></td></tr>'; }).join('') + '</tbody></table>' + parE1(ag, p, ed);
+      html += '<table class="dt"><tbody>' + PCAMPOS.map(function (c) { return '<tr><td class="ro" style="width:45%">' + c[1] + '</td><td>' + (ed ? '<input class="in" data-on="change:param" data-ag="' + ag + '" data-k="' + c[0] + '" value="' + h(p[c[0]]) + '">' : '<b>' + h(typeof p[c[0]] === 'number' ? M.num(p[c[0]]) : p[c[0]]) + '</b>') + '<div class="src-box">' + h(fuenteDe(p, c[2])) + '</div></td></tr>'; }).join('') + '</tbody></table>' + parE1(ag, p, ed);
       html += '<div style="display:flex;gap:8px;margin-top:10px;align-items:center">' + (ed ? '<span class="muted" style="font-size:12px">' + (p.editadoPor ? 'Editado por ' + h(M.user(p.editadoPor).nombre) : 'Sin cambios') + '</span><span style="flex:1"></span><button class="btn btn-primary btn-sm" data-act="aprobarParams" data-ag="' + ag + '" id="par-apr-' + ag + '">' + I('check') + 'Aprobar par\u00e1metros</button>' : '<span class="muted" style="font-size:12px">Aprobado por ' + h(p.aprobadoPor) + ' el ' + h(p.aprobadoEl) + '</span>') + '</div></div>';
     });
     html += '</div>';
     M.$('#tab-params').innerHTML = html;
   };
-  ON.param = function (el) { var p = M.PARAMS[el.getAttribute('data-ag')], k = el.getAttribute('data-k'); p[k] = k === 'version1125' ? el.value : Number(String(el.value).replace(/\./g, '').replace(',', '.')); p.editadoPor = M.ME.id; M.persist(); M.renderParams(); M.toast('Par\u00e1metro ' + k + ' actualizado'); };
+  ON.param = function (el) { var p = M.PARAMS[el.getAttribute('data-ag')], k = el.getAttribute('data-k'); p[k] = k === 'version1125' ? el.value : Number(String(el.value).replace(/\./g, '').replace(',', '.')); p.editadoPor = M.ME.id; if ((p.editores = p.editores || []).indexOf(M.ME.id) < 0) { p.editores.push(M.ME.id); } M.persist(); M.renderParams(); M.toast('Par\u00e1metro ' + k + ' actualizado'); };
   ACT.aprobarParams = function (el) {
     var ag = el.getAttribute('data-ag'), p = M.PARAMS[ag];
     if (M.ME.rol !== 'T-SOC') { M.toast('Solo el socio (T-SOC) aprueba los par\u00e1metros. Usuario actual: ' + M.ME.rolTxt); return false; }
-    if (p.editadoPor === M.ME.id) { M.toast('Segregaci\u00f3n: quien edit\u00f3 los par\u00e1metros no puede aprobarlos'); return false; }
-    p.estado = 'Aprobado'; p.aprobadoPor = M.ME.nombre; p.aprobadoEl = M.iso(M.TODAY); M.persist(); M.renderParams(); M.toast('Par\u00e1metros AG ' + ag + ' aprobados' + (p.cambios.length ? ' con ' + p.cambios.length + ' cambio(s) de festivos, JNC o tarifas' : '') + ': ya se pueden calcular obligaciones');
+    if (p.editadoPor === M.ME.id || (p.editores || []).indexOf(M.ME.id) >= 0) { M.toast('Segregaci\u00f3n: quien edit\u00f3 los par\u00e1metros no puede aprobarlos'); return false; }
+    if (p.tarPend) { M.toast('Falta la fuente del cambio de tarifas: una tarifa distinta de la que trae la ley necesita la norma que la respalda'); return false; }
+    p.estado = 'Aprobado'; p.aprobadoPor = M.ME.nombre; p.aprobadoEl = M.iso(M.TODAY); p.editores = []; M.persist(); M.renderParams(); M.toast('Par\u00e1metros AG ' + ag + ' aprobados' + (p.cambios.length ? ' con ' + p.cambios.length + ' cambio(s) de festivos, JNC o tarifas' : '') + ': ya se pueden calcular obligaciones');
     return true;
   };
 })();

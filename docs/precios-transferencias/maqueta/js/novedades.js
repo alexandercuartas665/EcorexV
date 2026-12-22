@@ -243,7 +243,7 @@
   M.novRetroceder = function (t, col) {
     M.F.nvRet = { tid: t.id, col: col };
     M.modal('<div class="modal-head"><h3>Devolver ' + t.codigo + ' a "' + h(M.COLUMNAS[col]) + '"</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' +
-      '<div class="src-box" id="nv-impacto">El flujo sale por <b>Devuelto</b> y el responsable recibe el aviso con el motivo.</div>' +
+      '<div class="src-box" id="nv-impacto">El flujo sale por <b>Devuelto</b> y el responsable recibe el aviso con el motivo. Devolver la tarjeta no revierte las compuertas ya aprobadas: eso lo decide la socia del encargo con <b>Revertir C-ARR</b>.</div>' +
       '<div class="fld" style="margin-top:12px"><label>Motivo (obligatorio)</label><textarea class="in" id="nv-motivo" rows="2"></textarea></div></div>' +
       '<div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Volver</button><button class="btn btn-primary" data-act="novRetOk" id="nv-ret-ok">Devolver</button></div>', 'md');
   };
@@ -805,7 +805,7 @@
   ACT.novParReabApr = function (el) {
     var p = M.PARAMS[el.getAttribute('data-ag')];
     if (M.ME.rol !== 'T-SOC') { M.toast('Solo la socia aprueba la reapertura'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
-    p.reab.estado = 'Abierta'; p.reab.aprobo = M.ME.id; p.estado = 'Borrador'; p.editadoPor = null;
+    p.reab.estado = 'Abierta'; p.reab.aprobo = M.ME.id; p.estado = 'Borrador'; p.editadoPor = null; p.editores = [];
     p.cambios.unshift({ t: M.iso(M.TODAY), por: M.ME.nombre, txt: 'Reapertura aprobada: el a\u00f1o vuelve a Borrador' });
     M.persist(); M.renderParams(); M.toast('AG ' + p.ag + ' reabierto: corrija y vuelva a aprobar');
   };
@@ -913,7 +913,7 @@
       if (b[k] && !a[k]) {
         a[k] = true; e.oblEstado[k] = { estado: 'Pendiente', acuse: '' }; nuevas.push(k);
         var tpl = M.PROGS.filter(function (q) { return q.obl === k; })[0] || {}, vence = M.venceObl(e, k);
-        M.PROGS.push({ id: 'pg-' + e.id + '-' + k, encId: e.id, obl: k, flujo: M.FLUJO_POR_OBL[k], diasAntes: tpl.diasAntes || 60, vence: M.iso(vence), activa: true, responsableId: k === 'DI' || k === 'CBC' ? 'u-ger' : 'u-doc', tablero: 'Encargos PT', estado: 'Programada', nueva: 'Vinculado tard\u00edo' });
+        M.PROGS.push({ id: 'pg-' + e.id + '-' + k, encId: e.id, obl: k, flujo: M.FLUJO_POR_OBL[k], diasAntes: tpl.diasAntes || 60, vence: M.iso(vence), activa: true, responsableId: k === 'DI' || k === 'CBC' ? 'u-ger' : 'u-doc', tablero: 'Precios de Transferencia', estado: 'Programada', nueva: 'Vinculado tard\u00edo' });
       }
     });
     e.suj = s; e.matrizEstado = 'Desactualizado'; e.rangoEstado = 'Desactualizado';
@@ -1026,7 +1026,7 @@
       if (e.presentado || e.lateral || e.borrador || !e.alcance || !e.alcance.DI || !e.vence) { return; }
       var t = e.ifeTarea;
       if (!t && M.TODAY >= M.novIfeFecha(e)) { e.ifeTarea = { titulo: 'Verificar RUT e IFE del representante', resp: 'c-adm', creada: M.iso(M.TODAY), vence: M.iso(e.vence), hecho: false }; M.log(e, 'Tarea del cliente creada: Verificar RUT e IFE (3 d\u00edas h\u00e1biles antes del vencimiento)'); return; }
-      if (t && !t.hecho && !t.escalada && M.iso(M.TODAY) > t.creada) { t.escalada = 'u-soc'; e.exposicion = 'Firma electr\u00f3nica del cliente sin verificar; vence el ' + M.fd(e.vence); M.log(e, 'La tarea Verificar RUT e IFE no se marc\u00f3: escala a ' + M.user('u-soc').nombre + '. ' + e.exposicion); }
+      if (t && !t.hecho && !t.escalada && M.iso(M.TODAY) > t.creada) { var so = M.aprobadorDe ? M.aprobadorDe(e) : { socio: e.socioId || 'u-soc' }; t.escalada = so.suplente || so.socio; e.exposicion = 'Firma electr\u00f3nica del cliente sin verificar; vence el ' + M.fd(e.vence); M.log(e, 'La tarea Verificar RUT e IFE no se marc\u00f3: escala a ' + M.user(t.escalada).nombre + ' (socia del encargo o su suplente). ' + e.exposicion); }
     });
   }
   ACT.novIfeOk = function () { var e = M.F.e; e.ifeTarea.hecho = true; M.log(e, 'RUT e IFE verificados por ' + M.ME.nombre); M.persist(); M.refreshFicha(); };

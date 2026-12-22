@@ -37,7 +37,8 @@
 
   L.JNC = ['Archipi\u00e9lago de Svalbard','San Pedro y Miquel\u00f3n','Kuwait','Qatar','Samoa Occidental','Isla Queshm','Islas Pitcairn','Islas Salom\u00f3n','Labu\u00e1n','Macao','Bahamas','Bahr\u00e9in','Jordania','Guyana','Angola','Cabo Verde','Islas Marshall','Liberia','Maldivas','Nauru','Trinidad y Tobago','Vanuatu','Yemen','Santa Elena','Om\u00e1n'];
   L.PAISES = ['Estados Unidos','Espa\u00f1a','M\u00e9xico','Chile','Panam\u00e1','Pa\u00edses Bajos','Suiza','Reino Unido','Alemania','Brasil','Per\u00fa','Bahamas','Qatar','Hong Kong','Mauricio','Colombia (zona franca)'];
-  L.CDI = ['Espa\u00f1a','M\u00e9xico','Chile','Suiza','Reino Unido','Canad\u00e1','Portugal','Italia','Francia','Jap\u00f3n','Corea','India','Emiratos \u00c1rabes Unidos'];
+  L.CDI = ['Espa\u00f1a','M\u00e9xico','Chile','Suiza','Reino Unido','Canad\u00e1','Portugal','Italia','Francia','Jap\u00f3n','Corea','India','Rep\u00fablica Checa'];
+  /* Convenios de renta en vigor segun fuentes publicas consultadas el 2026-12-22. La lista es de referencia: [Verificar con asesor] */
   /* E1 (decidido por el usuario): festivos, lista JNC y tarifas de sanci\u00f3n son par\u00e1metros del a\u00f1o con su fuente; los aprueba la socia */
   var TARDEF = { b1Corta: 0.02, b1CortaTope: 313, b1Larga: 0.1, b1LargaTope: 1250, b1LargaTotal: 15000, a1Corta: 0.05, a1CortaTope: 417, a1Larga: 0.2, a1LargaTope: 1667, a1LargaTotal: 20000, b3: 1.3, b3Jnc: 2.6, b3TopeMenor: 1000, b3TopeMayor: 3000, b3TopeJnc: 6000, b5: 4, b5Tope: 20000 };
   L.TARDEF = TARDEF;

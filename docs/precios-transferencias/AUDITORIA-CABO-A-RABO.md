@@ -23,11 +23,12 @@ arregla. No se modifico la maqueta, el manual ni el vault.
 
 > Actualizacion 2026-12-22: ya se corrigieron en la maqueta los pasos 2 a 7 del orden
 > sugerido (temas 3.1 a 3.10 y 3.12 a 3.14), el informe maestro, el pais por pais y la
-> biblioteca (S6-18 y S6-19), el tema 3.11 (calidad, estados y roles) y, en el ultimo
-> bloque, los restos del manual: el recuadro "por que" de los casos de uso y el analisis
-> propio del prestamo (S6-06). El manual se regenero con todo eso. El detalle esta en la
-> seccion 10. De los 14 temas de la seccion 3 no queda ninguno abierto. Siguen pendientes
-> varios menores, lo que hay que validar con la firma y el vault.
+> biblioteca (S6-18 y S6-19), el tema 3.11 (calidad, estados y roles), los restos del
+> manual con el analisis propio del prestamo (S6-06) y, en el ultimo bloque, los menores
+> (severidad C y los B sueltos). El manual se regenero con todo eso. El detalle esta en la
+> seccion 10. De los 14 temas de la seccion 3 no queda ninguno abierto. Quedan las
+> diferencias declaradas frente al requerimiento, lo que hay que validar con la firma y
+> el vault.
 
 ## 1. Veredicto
 
@@ -665,8 +666,8 @@ Lo que se comprobo y esta bien (el detalle, con cifras recalculadas, va en cada 
 
 Hecho hasta ahora: los pasos 2, 3, 4, 5, 6 y 7; de lo que el 7 dejo pendiente, el
 informe maestro, el pais por pais y la biblioteca; el tema 3.11 (calidad, estados y
-roles); y los restos del manual con el analisis propio del prestamo (ver seccion 10). Lo
-demas sigue siendo la propuesta.
+roles); los restos del manual con el analisis propio del prestamo; y los menores (ver
+seccion 10). Lo demas sigue siendo la propuesta.
 
 1. **Decidir** los 12 puntos de la seccion 7 (una conversacion con la firma).
 2. **Controles que protegen la emision** (temas 3.1 a 3.4 y 3.13): compuertas con su
@@ -1388,4 +1389,100 @@ Queda pendiente:
 - La maqueta sigue analizando con el F-C3 un solo tipo de operacion (el de mayor monto):
   los demas tipos que superen el tope no tienen analisis propio. Solo el prestamo lo tiene.
 - Menores y el vault.
+- PROYECTOS sigue en la v5: no tiene ninguna de las correcciones de la auditoria.
+
+### 2026-12-22 - Menores de la auditoria (commit 570ca4ee) y manual regenerado
+
+A pedido del usuario ("Seguir con los menores") se repasaron los 20 hallazgos de severidad
+C de la tabla y los B que los bloques anteriores dejaron anotados como "sin tocar" (S1-09,
+S5-09, S5-10 y S5-19). Primero se comprobo en el codigo cuales seguian vivos.
+
+Ya estaban cerrados por bloques anteriores (comprobado, sin cambios ahora):
+
+- S1-14 (articulo de los topes), S1-16 (grilla: "null.o habil" y "vencido" en un encargo
+  presentado), S1-17 (longitud del acuse), S4-23 (cita de RN-PT-82), S7-37 (indicadores MB2
+  y Otros), S7-40 (casilla de la naturaleza), S7-46 (cita del contenido del informe local) y
+  M-5 (estados y roles).
+- S5-09: las acciones de la socia miran a la socia del encargo o a su suplente.
+- S5-10: el enlace de aprobacion por celular vence de verdad y la devolucion avisa al
+  gerente.
+- S5-19 (primera parte): la reasignacion por retiro no deja escoger al revisor ni a la
+  socia del mismo encargo.
+- S5-20 (primera parte): ya no hay laboratorio dentro de la ficha ni acuse por archivo sin
+  camino valido.
+- De S2-15: "los cuatro formularios", "F1-F4", quien registra la presentacion, el
+  organigrama "por correo" y el paso duplicado. De S5-21: puntos 1, 2, 3, 4, 6 y 7.
+
+Corregido en este bloque:
+
+- **Parametros que no se veian (S1-09)**: la pantalla de Parametros muestra ahora, con su
+  fuente, el dia habil del pais por pais, el umbral del pais por pais, la UVT con la que se
+  liquidan las sanciones y la sancion minima. En el AG 2026 la UVT de sanciones dice que es
+  provisional (la del ano en que se liquide aun no se conoce).
+- **Tarifa sin fuente (S1-09)**: cambiar una tarifa de sancion deja la fuente anterior sin
+  valor. El sistema pide la norma que trae la tarifa nueva y, sin ella, la socia no puede
+  aprobar los parametros. El caso A09 y la historia h1 tienen el paso nuevo.
+- **Calendario (S1-18)**: la tabla de plazos por digito sigue al ano que se esta mirando.
+- **Segregacion en parametros (S1-18)**: el bloqueo mira a todos los que editaron el
+  borrador, no solo al ultimo.
+- **Invitado externo (S2-15)**: al escoger "Invitado externo", el ejemplo deja de ser un
+  empleado con correo de la empresa y pasa a ser una asesora con correo de tercero.
+- **Pais por pais de FARMA DEMOSTRATIVA (S4-21)**: las jurisdicciones del informe incluyen
+  ahora a Espana, donde el grupo tiene un vinculado; los ingresos siguen cuadrando con el
+  consolidado.
+- **Traduccion del informe maestro (S4-22, S7-17)**: el plazo de 20 dias habiles se cita
+  del paragrafo del DUR 1.2.2.2.2.1 en la pantalla, la bitacora y el manual.
+- **Caso NV-D06 (S5-19)**: el caso decia que Diego tenia dos roles a la vez. Ahora dice lo
+  que la prueba hace: Diego paso de documentador a Calidad e intenta cerrar un hallazgo de
+  un encargo que el documento. El "por que" describe el control que existe (se compara con
+  el documentador del encargo).
+- **Tarea de RUT e IFE (S5-20)**: si el cliente no la marca, escala a la socia del encargo
+  o a su suplente, no a una persona fija.
+- **Pulso del encargo (S5-20)**: dice que las horas del equipo son cifras de ejemplo.
+- **Nombre del tablero (S5-21.5)**: las programaciones, el asistente y el tablero usan el
+  mismo nombre, "Precios de Transferencia".
+- **Devolver una tarjeta (S5-21.9)**: la ventana dice que devolver la tarjeta no revierte
+  las compuertas ya aprobadas; eso lo decide la socia con "Revertir C-ARR".
+- **Hora Colombia y UTC (S5-21.10)**: la pantalla dice lo que la maqueta hace: cada evento
+  se registra con su hora de Colombia y se puede ver en UTC.
+- **Paises con convenio (S7-52)**: sale Emiratos Arabes Unidos y entra Republica Checa. La
+  lista es de referencia y la pantalla lo dice.
+- **Textos (S1-15, S3-17, S1-09)**: el "por que" del semaforo, el de la regla RN-PT-31 y el
+  de las tarifas dicen lo que la maqueta hace (ver las diferencias declaradas abajo).
+
+Diferencias declaradas (no se corrigen en la maqueta; quedan dichas para quien desarrolle):
+
+- **Semaforo (S1-15)**: la nota 13 (seccion 9) pide rojo tambien por un pendiente
+  obligatorio con mas de 5 dias de atraso y amarillo por cualquier pendiente vencido. La
+  maqueta solo usa la holgura y los hallazgos A o B sin resolver. Agregarlo cambia el color
+  de casi todos los encargos de ejemplo; se dejo el texto fiel a lo que hay.
+- **RN-PT-31 (S3-17)**: la regla pide Tax ID, pais y ciudad del vinculado del exterior. La
+  maqueta solo bloquea por el Tax ID; la ciudad no se pide al crear un vinculado.
+- **Informe local cuando la DI nace solo por JNC (S1-13)**: el requerimiento trae dos
+  formulaciones (la nota 02 exige tamano; la nota 13 y el DUR no). La maqueta sigue la nota
+  13. Por validar con la firma.
+- **NV-B01 (S5-21.8)**: el caso termina en la reapertura; la correccion del cliente y la
+  nueva aceptacion se ven en los casos C07 y PC05, y el caso lo dice.
+- **Cifras sin uso (S1-09)**: el tope de omision y el mes de vencimiento estan en los datos
+  del ano pero ninguna pantalla ni calculo los usa; no se muestran.
+
+Decisiones propias de este bloque (interpretacion mia, no de la firma; revisables):
+
+- La fuente del umbral del pais por pais (ET 260-5 num. 2) y de la sancion minima (ET 639)
+  se muestran con la marca "Verificar con asesor".
+- La lista de paises con convenio se ajusto con fuentes publicas consultadas el 2026-12-22
+  (una guia tributaria de 2025 y una publicacion de un despacho de abogados); no hubo una
+  lista oficial a la mano. Sigue siendo de referencia.
+- El ejemplo del invitado externo ("Elena Externa", correo de un dominio ficticio de
+  asesores) es inventado.
+- En el pais por pais de FARMA se repartieron los ingresos de Mexico entre Mexico y Espana
+  para que el total siga igual al consolidado. Cifras ficticias.
+
+Queda pendiente:
+
+- **Por validar con la firma**: lo ya listado en los bloques anteriores (fuente de las
+  tasas del prestamo y forma del sustento, capas C1, C2, C3 y C5, reglas del cierre y del
+  archivo, alcance de los roles nuevos) y la regla del informe local por JNC (S1-13).
+- La maqueta sigue analizando con el F-C3 un solo tipo de operacion por encargo.
+- El vault no se toco.
 - PROYECTOS sigue en la v5: no tiene ninguna de las correcciones de la auditoria.

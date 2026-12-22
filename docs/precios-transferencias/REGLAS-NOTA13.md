@@ -57,6 +57,8 @@ Convencion: "S" es el grupo nuevo del simulador, **Reglas de la nota 13** (casos
 
 - **Ajuste del 2026-12-22 (RN-PT-12, 65 y 81, analisis del prestamo).** El prestamo que supera el tope de documentacion (RN-PT-12: se mide por el principal) lleva su propio analisis de tasa, aparte del F-C3. Las tasas comparables entran con fuente y fecha, por analogia con RN-PT-65, y solo con la autorizacion C-EXT del encargo. Si cambian la tasa, el principal o una tasa comparable, el analisis y los capitulos 3.2, 3.10 y 4 quedan Desactualizados (RN-PT-81). Con la tasa fuera del rango el sistema solo avisa y exige el sustento: no calcula ajuste (decision del usuario). No se creo ninguna regla RN-PT nueva; la base es el ET 260-4, num. 1, lit. a. Casos PR-01 a PR-06.
 
+- **Ajuste del 2026-12-22 (RN-PT-01, 02 y 31; semaforo).** Parametros muestra tambien el dia habil y el umbral del pais por pais, la UVT de sanciones y la sancion minima, cada uno con su fuente (RN-PT-01). Una tarifa de sancion cambiada exige la norma que la respalda antes de aprobar (RN-PT-02), y la segregacion mira a todos los que editaron el borrador. Diferencias declaradas: RN-PT-31 pide Tax ID, pais y ciudad y la maqueta solo bloquea por el Tax ID; el semaforo de la nota 13 (seccion 9) cuenta los pendientes vencidos y el de la maqueta no. Caso A09 ajustado.
+
 ## 3. Resultado
 
 Ver `AUDITORIA-SIMULACIONES.md` (actualizacion 11) y `PROGRESO.md` (26): casos nuevos, auditor y manual.

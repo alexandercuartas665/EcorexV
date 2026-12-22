@@ -562,3 +562,21 @@ Cruce contra las notas de la Capa 12 del vault:
 - Cruce leyendas contra marcas: 0 desajustes en los 80 casos de uso.
 - Revision visual: las 2.625 capturas recorridas, 0 iconos fuera de tamano.
 - Pendiente: nada del manual; quedan menores y lo que hay que validar con la firma.
+
+## (24) 2026-12-22 - Menores de la auditoria
+
+- Motivo: el usuario eligio "Seguir con los menores".
+- Temporada: sin cambios (175 pasos).
+- Historia h1: un paso nuevo, "La fuente de la tarifa nueva": al cambiar una tarifa el
+  sistema pide la norma que la respalda. Historia h4: el invitado externo es una asesora
+  con correo de tercero. 253 pasos en las 16.
+- Casos: A09 con un paso nuevo (escribir la fuente de la tarifa); NV-D06 y NV-B01 con el
+  texto corregido. Total 245.
+- Resultado: 245 de 245 cumplen; auditor de pasos y roles, 0 fallas (a 1440x900).
+- Recaptura completa: temporada 175, historias 253, casos 3.778 pasos; 2.627 capturas.
+- "Por que": 262 entradas; A09 y h1 reubicados por el paso nuevo; corregidos los textos del
+  semaforo, de RN-PT-31, de las tarifas, de NV-D06 y del invitado externo.
+- Cruce leyendas contra marcas: 0 desajustes en los 80 casos de uso.
+- Revision visual: las 2.627 capturas recorridas, 0 iconos fuera de tamano.
+- Pendiente: nada de las simulaciones; quedan las diferencias declaradas frente al
+  requerimiento (semaforo, RN-PT-31, informe local por JNC).

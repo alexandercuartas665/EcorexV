@@ -2,6 +2,30 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-22 (42) - Precios de Transferencia: menores de la auditoria
+
+- **Pedido:** el usuario eligio "Seguir con los menores" (los detalles pequenos que quedaban de la auditoria).
+- **Agentes:** Claude Fable 5.2 (sesion precios-transferencias-docs), sin subagentes.
+- **Hecho (commit 570ca4ee maqueta + el de manual y docs, solo `docs/precios-transferencias/`):**
+  - Repaso de los 20 hallazgos de severidad C y 4 B sueltos: 10 ya estaban cerrados por bloques anteriores y 4 lo estaban en parte.
+  - Parametros muestra cuatro cifras legales que no se veian; una tarifa de sancion cambiada exige su fuente
+    antes de aprobar; la segregacion mira a todos los que editaron.
+  - Calendario: la tabla de plazos sigue al ano que se mira. Tablero con un solo nombre.
+  - Invitado externo con nombre y correo de tercero; tarea de RUT e IFE que escala a la socia del encargo o a
+    su suplente; pais por pais de FARMA con las jurisdicciones de sus vinculados.
+  - Citas y textos: traduccion del informe maestro (DUR 1.2.2.2.2.1, paragrafo), hora Colombia y UTC, caso
+    NV-D06, devolver una tarjeta, paises con convenio (sale Emiratos, entra Republica Checa).
+  - Manual regenerado: recaptura completa, **245 de 245 casos cumplen**, 2.627 capturas, 80 casos de uso.
+- **Comprobado:** auditor de pasos y roles en 0; 0 desajustes entre leyendas y marcas; 0 iconos fuera de
+  tamano; archivos en ASCII y sin datos sensibles.
+- **No hecho (diferencias declaradas en la auditoria):** el semaforo no cuenta pendientes vencidos; RN-PT-31
+  solo bloquea por el Tax ID; la regla del informe local por JNC queda por validar con la firma. PROYECTOS
+  sigue en v5 (no se subio nada). El vault no se toco.
+- **Decisiones propias (revisables):** fuentes marcadas "Verificar con asesor"; la lista de convenios se ajusto
+  con fuentes publicas, sin lista oficial; el ejemplo del invitado externo y el reparto de ingresos de FARMA son
+  ficticios.
+- **Siguiente:** subir la v6 a PROYECTOS, solo con OK expreso.
+
 ## 2026-12-22 (41) - Precios de Transferencia: restos del manual y analisis propio del prestamo
 
 - **Pedido:** el usuario eligio "Restos del manual" (el recuadro "por que" de cuatro casos de uso y el

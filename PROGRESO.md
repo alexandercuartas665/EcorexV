@@ -2,6 +2,16 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-22 - ECOREX.desarrollo: falsa alarma de deploy-prod-fast.ps1 (rama fix/deploy-verificacion-version)
+
+- El script terminaba en exit 1 con "Version interna 'v0.16.499'" aunque el despliegue saliera bien: mientras la app
+  arranca, curl falla y no reescribe /tmp/ecorex_login, y se leia la pagina de un despliegue del 16 de diciembre.
+- Ahora usa un archivo temporal nuevo, exige HTTP 200 de ese intento y sigue reintentando hasta ver la version esperada.
+  Si la app no responde o queda otra version, termina en exit 1. Sin respuesta tambien falla aunque no se pase -Version.
+- -Version solo acepta el formato 0.16.520 (sin "v"). Probado en local con servidores simulados, no en produccion.
+- v0.16.519 (10:59) y v0.16.520 (11:32) desplegadas a produccion, 0 reinicios.
+- **Siguiente**: confirmar en el proximo despliegue que termina en exit 0.
+
 ## 2026-12-22 - ECOREX.desarrollo: actividad por linea como formulario hijo, v0.16.520 (ADR-0258, rama feat/actividades-form-hijo)
 
 - La columna `activities` acepta `"def":"<CODIGO>"`: cada actividad se llena con ese formulario publicado, como registro

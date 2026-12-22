@@ -25,6 +25,7 @@ param(
     [string]$KeyPath   = "$env:USERPROFILE\.ssh\id_ed25519_visal",
     [string]$RemoteDir = "/opt/ecorex",
     [string]$Tag       = "latest",   # o un <sha> de GHCR para fijar / hacer rollback
+    [ValidatePattern('^(\d+\.\d+\.\d+)?$')]
     [string]$Version   = "",         # version esperada a verificar (ej. 0.16.239); vacio = no compara
     [string]$Repo      = "alexandercuartas665/EcorexV",
     [switch]$WaitCI                   # esperar al run de publish-image.yml del commit actual
@@ -66,19 +67,25 @@ ssh @SshOpts $VpsHost "cd $RemoteDir && ECOREX_IMAGE_TAG=$Tag ./actualizar-en-li
 if ($LASTEXITCODE -ne 0) { throw "El deploy por imagen fallo. La version en curso sigue arriba (el script respalda y solo cambia al final)." }
 
 # 3) verificacion de version (re-poll: el curl del script del host sale muy pronto y da HTTP 000; con migraciones
-# el arranque puede tardar). El bloque bash se manda SIN retornos de carro (CR): este .ps1 es CRLF y bash fallaba con "syntax error near do".
+# el arranque puede tardar). Solo cuenta una respuesta HTTP 200 de ESTE intento: mientras la app arranca, curl falla y
+# no reescribe su archivo de salida, asi que uno fijo en /tmp devolvia la version de un despliegue viejo.
+# El bloque bash se manda SIN retornos de carro (CR): este .ps1 es CRLF y bash fallaba con "syntax error near do".
 Section "Verificando version"
 $verify = @'
-ver=""
+esperada="__ESPERADA__"
+pagina=$(mktemp)
 for i in $(seq 1 36); do
-  code=$(curl -s -o /tmp/ecorex_login -w "%{http_code}" http://127.0.0.1:5480/login)
-  ver=$(grep -oE "v0\.[0-9]+\.[0-9]+" /tmp/ecorex_login | head -1)
-  if [ -n "$ver" ]; then break; fi
+  : > "$pagina"
+  ver=""
+  code=$(curl -s -m 10 -o "$pagina" -w "%{http_code}" http://127.0.0.1:5480/login)
+  if [ "$code" = "200" ]; then ver=$(grep -oE "v0\.[0-9]+\.[0-9]+" "$pagina" | head -1); fi
+  if [ -n "$ver" ] && { [ -z "$esperada" ] || [ "$ver" = "$esperada" ]; }; then break; fi
   sleep 5
 done
+rm -f "$pagina"
 echo "interno 5480: HTTP $code version=$ver"
 docker inspect -f "contenedor: Restarts={{.RestartCount}} Running={{.State.Running}}" ecorex-app
-'@ -replace "`r", ""
+'@ -replace "`r", "" -replace "__ESPERADA__", $(if ($Version -ne "") { "v$Version" } else { "" })
 $out = (ssh @SshOpts $VpsHost $verify) -join "`n"
 Write-Host $out
 $interna = if ($out -match "version=(v\d+\.\d+\.\d+)") { $Matches[1] } else { "" }
@@ -90,6 +97,9 @@ try {
 } catch { Write-Warning "No pude leer https://app2.bitcode.com.co/login: $($_.Exception.Message)" }
 Write-Host "publica app2: version=$publica"
 
+if ($interna -eq "") {
+    throw "La app no respondio una version en http://127.0.0.1:5480/login. Revisa 'docker logs ecorex-app' en el host."
+}
 if ($Version -ne "") {
     $esperada = "v$Version"
     if ($interna -ne $esperada) {

@@ -463,3 +463,32 @@ Cruce contra las notas de la Capa 12 del vault:
 - Cruce leyendas contra marcas: 0 desajustes en los 72 casos de uso.
 - De paso: la tabla de la matriz y la de vinculados desbordaban la ficha con las columnas
   nuevas; se ajustaron los anchos y se comprobo pestana por pestana en los 13 encargos.
+
+## (20) 2026-12-22 - Bloque de la temporada
+
+- Motivo: el usuario eligio "Temporada" (paso 7 de `AUDITORIA-CABO-A-RABO.md`, tema 3.14),
+  con dos decisiones: el calendario de un ano normal (marzo a septiembre) y el ajuste a la
+  mediana a la vista de la socia y del cliente en su portal.
+- Temporada: de 143 a 166 pasos. El reloj avanza con 18 saltos (del 2 de marzo al 8 de
+  septiembre) y cada uno muestra lo que hizo el proceso diario. Ya no hay "pasan 10 dias".
+- Pasos nuevos que antes no existian: la tarjeta que aparece cuando el flujo llega a su
+  fecha, el soporte del grupo tomado del expediente, el paquete del 1125 con el ajuste, la
+  verificacion detenida por paquete desactualizado, la socia viendo el ajuste, el cliente
+  viendo el resultado y dejando constancia, la tarea de RUT y firma electronica.
+- Lo que dejo de ser cierto y se quito: todo el trabajo en un solo sabado; los flujos
+  disparados al activar; el organigrama "por correo"; el hallazgo que citaba el informe
+  maestro; los capitulos aprobados por dentro en un solo paso; dos prestamistas distintos.
+- Historias: h2, h5, h11 y h14 ajustadas (230 pasos en las 16). En h11 el reloj ya no
+  retrocede y el encargo presentado no reaparece.
+- Casos nuevos (4): TP01, TP02, TP03 y TP04.
+- Resultado: 210 de 210 cumplen; auditor de pasos y roles, 0 fallas (a 1440x900).
+- Recaptura completa: temporada 166, historias 230, casos 3.277 pasos; 2.298 capturas.
+- "Por que": 227 entradas; la temporada reubicada por titulo (122 pasos explicados de
+  166), 27 explicaciones nuevas o reescritas, 4 entradas nuevas de casos y las de h2, h5 y
+  h11 corregidas.
+- Cruce leyendas contra marcas: 0 desajustes en los 72 casos de uso.
+- Revision visual: se recorrieron las 2.298 capturas buscando iconos fuera de tamano; habia
+  tres sitios (reloj, entregables del portal, soporte del grupo) y se corrigieron antes de
+  la recaptura final.
+- Pendiente: historia h15 (maestro y pais por pais), biblioteca sin aprobacion del socio y
+  recuadro "por que" de cuatro casos de uso.

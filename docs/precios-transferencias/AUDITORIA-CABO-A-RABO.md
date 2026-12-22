@@ -21,10 +21,12 @@ incoherencia que confunde; **C** menor.
 **Esta auditoria no corrige nada.** Es el inventario de huecos para decidir que se
 arregla. No se modifico la maqueta, el manual ni el vault.
 
-> Actualizacion 2026-12-22: ya se corrigieron en la maqueta los pasos 2 a 6 del orden
-> sugerido (temas 3.1 a 3.10, 3.12 y 3.13) y el manual se regenero con eso (temporada,
+> Actualizacion 2026-12-22: ya se corrigieron en la maqueta los pasos 2 a 7 del orden
+> sugerido (temas 3.1 a 3.10 y 3.12 a 3.14) y el manual se regenero con eso (temporada,
 > historias, casos, capturas y "por que"). El detalle esta en la seccion 10. Siguen
-> abiertos los temas 3.11 y 3.14, varios menores y el vault.
+> abiertos el tema 3.11, lo que el paso 7 dejo pendiente del 3.14 (informe maestro y pais
+> por pais de la historia h15, la biblioteca que se publica sin el socio y el recuadro
+> "por que" de cuatro casos de uso), varios menores y el vault.
 
 ## 1. Veredicto
 
@@ -612,7 +614,10 @@ Sin estas respuestas no se puede corregir bien; ninguna es tecnica.
 8. **Ajuste a la mediana**: que un experto de la firma valide la formula por indicador y
    el tratamiento del resultado por encima del rango, antes de mostrar una cifra como "la
    casilla 86". *Decidido por el usuario el 2026-12-22: propuesta por indicador que una
-   persona confirma; la validacion del asesor sigue pendiente.*
+   persona confirma; la validacion del asesor sigue pendiente.* *Y el mismo dia, en el
+   bloque de la temporada: la socia ve la cifra del ajuste al aprobar la emision y el
+   cliente la ve en su portal junto a los entregables, nunca por correo. Es una propuesta
+   de la maqueta: falta validarla con la firma.*
 9. **Moneda**: tasa de conversion para el 1125 (fecha de la operacion, promedio o cierre).
 10. **UVT**: con cual se convierte el umbral del pais por pais y con cual se liquida la
     sancion (el requerimiento ya lo tenia abierto como V-06).
@@ -657,7 +662,8 @@ Lo que se comprobo y esta bien (el detalle, con cifras recalculadas, va en cada 
 
 ## 9. Orden sugerido de correccion
 
-Hecho hasta ahora: los pasos 2, 3, 4, 5 y 6 (ver seccion 10). Lo demas sigue siendo la propuesta.
+Hecho hasta ahora: los pasos 2, 3, 4, 5, 6 y 7 (ver seccion 10; el 7 con lo que alli se
+lista como pendiente). Lo demas sigue siendo la propuesta.
 
 1. **Decidir** los 12 puntos de la seccion 7 (una conversacion con la firma).
 2. **Controles que protegen la emision** (temas 3.1 a 3.4 y 3.13): compuertas con su
@@ -1023,3 +1029,111 @@ Lo que NO cubre este bloque (sigue abierto):
   S5-09, S5-10, S5-19, S5-20 y S5-21: sin tocar.
 - **Vault**: sin tocar. La nota 05 y el anexo T6.3 fueron la referencia.
 - La maqueta publicada en la empresa de pruebas sigue en la v5: no tiene nada de esto.
+
+### 2026-12-22 - Paso 7: temporada (commit e6e8e700) y manual regenerado
+
+A pedido del usuario ("Temporada") se corrigio el tema 3.14: la temporada de punta a punta
+ahora recorre el ano de un encargo. Hubo dos decisiones del usuario antes de tocar nada:
+
+- **Calendario**: "Ano normal". El encargo se crea en marzo y el reloj avanza etapa por
+  etapa: los flujos se disparan en sus fechas de junio y julio, el cliente llena en junio,
+  la firma elabora en julio y agosto y se presenta en septiembre. Coincide con "El ano de
+  un encargo" del manual.
+- **Ajuste a la mediana a la vista**: "Socia y portal". La socia ve la cifra en la pantalla
+  de aprobar la emision y el cliente la ve en su portal junto a los entregables, nunca por
+  correo. Queda marcado como propuesta para validar con la firma.
+
+Cerrado en la maqueta:
+
+- **El reloj entre etapas (S6-01, S6-09)**: la temporada arranca el 2 de marzo de 2026 y
+  activar el encargo no dispara nada. El proceso diario dispara cada flujo el dia que le
+  toca (informe local 12/06, maestro 27/06, declaracion 12/07, notificacion del pais por
+  pais 27/07) y la tarea y la bitacora quedan con la fecha de ese dia aunque el reloj salte
+  varias semanas. Los recordatorios de 7 y 3 dias y la tarea "Verificar RUT e IFE" ocurren
+  dentro del recorrido (3 y 7 de septiembre) y el cliente presenta el 8, dos dias antes del
+  vencimiento. La ventana del reloj dice que recordatorios salieron y que tareas se
+  crearon; el proceso diario corre a las 05:00 y el dia de trabajo empieza a las 08:00.
+- **Formularios pedidos una sola vez (S6-22)**: el flujo pide solo los formularios que
+  aplican al encargo (el F5 en No aplica ya no figura como enviado) y no repite los que
+  otro flujo ya pidio; la bitacora lo dice.
+- **Orden de la bitacora al activar (S6-22)**: primero "Encargo activado", despues la
+  invitacion y los flujos.
+- **El ajuste a la vista (S6-20)**: el resumen del encargo muestra, antes de las
+  compuertas, que el resultado quedo por debajo del rango: en rojo si el ajuste esta sin
+  confirmar y con cifra, responsable y fecha cuando ya se confirmo. La aprobacion de la
+  emision deja escrito que se dio con el ajuste a la vista. En el portal, debajo de los
+  entregables, el cliente ve el resultado del estudio y pulsa "Enterado": queda quien lo
+  vio y cuando.
+- **El hallazgo cita el soporte que corresponde (S6-10)**: la consulta de la base de
+  comparables queda en el expediente con su RI y el hallazgo de calidad y su cierre la
+  citan (antes citaban el informe maestro del grupo).
+- **Verificar no corre contra un paquete viejo (S6-11)**: si el paquete de la declaracion
+  esta Desactualizado, la verificacion cruzada se detiene y pide generarlo de nuevo.
+- **Cada capitulo se aprueba a la vista (S6-12)**: en la temporada cada subtitulo se
+  acepta, se validan sus cifras contra el expediente y se aprueba con clics reales; la
+  bitacora registra cada uno.
+- **El organigrama que no existe (S6-05)**: con la brecha del F6 admitida, el soporte de
+  la matriz ultima y la directa es un documento que ya esta en el expediente (el
+  certificado de existencia, con su RI). Ya no aparece un organigrama "por correo".
+- **Un solo prestamista (S6-06)**: el F4 y la matriz nombran al mismo vinculado. El
+  analisis propio del prestamo sigue sin existir en la maqueta y la temporada lo dice.
+- **Adjunto reemplazado**: cargar una version nueva de un archivo cuenta como cambio
+  aunque conserve el nombre; antes la revision decia "no cambio ningun dato".
+- **Menores**: el pulso del encargo cuenta "X de N formularios" con los que aplican
+  (S6-13); se quito el "null.o habil" de la grilla (S6-22); la regla RN-PT-40 se cita solo
+  donde aplica (formulario vacio) y lo demas se llama compuerta C-ARR; en el asistente, el
+  flujo de la notificacion del pais por pais muestra su fecha real (45 dias antes del
+  vencimiento de la declaracion); "informe maestro y pais por pais" en el portal.
+- **Un icono sin tamano**: en la ventana del reloj, en la lista de entregables del portal
+  y en el soporte del grupo, el icono que acompana al texto no tenia tamano y ocupaba todo
+  el ancho (venia de bloques anteriores: unas 270 capturas del manual lo mostraban asi).
+  Se le dio tamano en `maqueta/css/pt.css` y se revisaron las 2.298 capturas: no queda
+  ninguno.
+
+Temporada: de 143 a 166 pasos. Gana 18 saltos de reloj con su fecha y lo que el proceso
+diario hizo en cada uno, el paquete del 1125 con el ajuste, la verificacion detenida, la
+socia viendo el ajuste, el resultado en el portal con su constancia y la tarea de RUT e
+IFE. Termina el 8 de septiembre en "Presentado".
+
+Historias: h2 (codigo del encargo, 13 encargos anclados, FORX-201 a 208, motivo de la
+sujecion y el gerente como actor, S6-15); h5 (la compuerta C-ARR en vez de RN-PT-40); h11
+(el reloj solo avanza: 15/07, 25/07 y 03/09; TECNOLOGIA SIMULADA sigue Presentada y los
+conteos son los de la pantalla, S6-08); h14 (dice quien repuso la fecha y aprobo el ano).
+La h6 ya partia de un estado alcanzable (S6-17) y la h7 ya tenia el actor correcto.
+
+Casos: 210 (antes 206). Nuevos, grupo "Temporada: calendario y cierre": TP01 (cada flujo
+con la fecha del dia que le tocaba y sin repetir formularios), TP02 (la verificacion no
+corre contra un paquete desactualizado), TP03 (la socia ve el ajuste antes de aprobar) y
+TP04 (sin organigrama, el soporte del grupo sale del expediente). 210 de 210 cumplen y el
+auditor de pasos y roles da 0 fallas.
+
+Manual regenerado: recaptura completa (temporada 166 de 166; historias 230 de 230; 210 de
+210 casos; 2.298 pantallas). "Por que": 227 entradas; la temporada se reubico paso por
+paso y gano 27 explicaciones; se corrigieron las reglas mal citadas (RN-PT-15, 40 y 24).
+Tabla de reglas con el texto de la nota 13 (RN-PT-23, 24, 31, 33, 40, 50, 82, 85 a 87,
+89, 92, 95, 97 y 98); calendario del ano con el ajuste y los recordatorios; glosario
+(severidades, biblioteca) y lista por rol con los casos del sistema (S6-14, S6-21 en
+parte). 0 desajustes entre leyendas y marcas.
+
+Decisiones propias de este bloque (interpretacion mia, no de la firma; revisables):
+
+- El soporte del grupo cuando no hay organigrama es el certificado de existencia que ya
+  esta en el expediente. La nota 13 pide "documento soporte" sin decir cual.
+- "Enterado" en el portal es una constancia de lectura, no una aceptacion del ajuste.
+- El flujo de la notificacion del pais por pais se dispara 45 dias antes del vencimiento de
+  la declaracion.
+- El proceso diario corre todos los dias, tambien sabados y domingos.
+
+Queda pendiente del tema 3.14:
+
+- **Historia h15 (S6-19)**: el informe maestro se redacta con el F6 sin aceptar; al elegir
+  "sustituta" la notificacion se llena con otra entidad; la tabla por jurisdiccion acepta
+  dejar fuera el pais de la matriz; se registra un requerimiento de traduccion con fecha
+  futura. Son reglas del modulo Maestro y pais por pais, no del recorrido.
+- **Biblioteca (S6-18)**: Metodologia publica sola una version; el requerimiento pide la
+  aprobacion del socio. El glosario del manual ya lo dice como pendiente.
+- **Manual (S6-21)**: severidad D, etapas posteriores a Presentado (entrega, cierre,
+  archivo) y el recuadro "por que" de CU-10, CU-11, CU-23 y CU-62, que toma el primer caso
+  ligado.
+- El analisis propio del prestamo (un solo analisis por encargo) y la etapa que se queda
+  en "Aprobacion (C-EMI)" despues de publicar.

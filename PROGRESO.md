@@ -2,6 +2,37 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-22 (38) - Precios de Transferencia: temporada con el calendario de un ano normal y manual regenerado
+
+- **Pedido:** el usuario eligio "Temporada" (paso 7 de la auditoria, tema 3.14) y respondio dos decisiones: el
+  calendario de un "ano normal" (se crea en marzo, se presenta en septiembre) y el ajuste a la mediana a la vista
+  de la "socia y portal" (propuesta para validar con la firma).
+- **Agentes:** Claude Fable 5.2 (sesion precios-transferencias-docs), sin subagentes.
+- **Hecho (commit e6e8e700 maqueta + el de manual y docs, solo `docs/precios-transferencias/`):**
+  - El proceso diario dispara cada flujo el dia que le toca y deja la tarea y la bitacora con esa fecha, aunque
+    el reloj salte semanas; los recordatorios igual. Activar el encargo ya no dispara nada por si mismo.
+  - El flujo pide solo los formularios que aplican y no repite los que otro flujo ya pidio.
+  - El ajuste a la mediana se le muestra a la socia en el resumen antes de aprobar la emision y al cliente en su
+    portal, con "Enterado" como constancia. Nunca va por correo.
+  - La consulta de comparables queda en el expediente con su RI y el hallazgo la cita; la verificacion cruzada
+    se detiene si el paquete de la declaracion esta Desactualizado; sin organigrama (brecha admitida), el
+    soporte del grupo sale del expediente; un adjunto reemplazado cuenta como cambio.
+  - Defecto visual que venia de antes: un icono sin tamano ocupaba todo el ancho en la ventana del reloj, la
+    lista de entregables del portal y el soporte del grupo (unas 270 capturas). Corregido en el CSS.
+  - Temporada reescrita: 166 pasos (antes 143), del 2 de marzo al 8 de septiembre, con 18 saltos de reloj.
+    Historias h2, h5, h11 y h14 ajustadas; en h11 el reloj ya no retrocede.
+  - Manual regenerado: recaptura completa, **210 de 210 casos cumplen** (4 nuevos: TP01 a TP04), 2.298
+    capturas; tabla de reglas con el texto de la nota 13, calendario del ano, glosario y lista por rol.
+- **Comprobado:** auditor de pasos y roles en 0; las 17 simulaciones largas corren completas; 0 desajustes entre
+  leyendas y marcas; archivos en ASCII y sin datos sensibles.
+- **No hecho:** historia h15 (reglas del informe maestro y del pais por pais), biblioteca publicada sin el socio,
+  recuadro "por que" de CU-10, 11, 23 y 62, severidad D y etapas posteriores a Presentado. Sigue abierto el tema
+  3.11. PROYECTOS sigue en v5 (no se subio nada). El vault no se toco.
+- **Decisiones propias (revisables):** el soporte del grupo sin organigrama es el certificado de existencia del
+  expediente; "Enterado" es constancia de lectura, no aceptacion; el proceso diario corre todos los dias.
+- **Siguiente:** calidad, estados y roles (3.11), maestro y pais por pais (h15), o subir la v6 a PROYECTOS solo
+  con OK expreso.
+
 ## 2026-12-22 (37) - Precios de Transferencia: declaracion y analisis corregidos en la maqueta y manual regenerado
 
 - **Pedido:** el usuario eligio "Declaracion y analisis" (paso 5 de la auditoria, tema 3.9) y respondio las dos

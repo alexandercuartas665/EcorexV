@@ -68,7 +68,9 @@ XML lo presenta el cliente.
   las 23:40 del dia del vencimiento es **en plazo** aunque en UTC ya sea el dia
   siguiente (OP05).
 - El reloj de la maqueta tiene, ademas de los dias, la **hora del dia**. En la maqueta
-  la hora avanza 3 minutos por evento; adelantar dias la deja en 08:00.
+  la hora avanza 3 minutos por evento; adelantar dias la deja en 08:00. El proceso diario
+  corre a las 05:00 de cada dia del salto: un flujo o un recordatorio que tocaba un dia
+  intermedio queda en la bitacora con la fecha de ese dia, no con la del dia de llegada.
 
 ## 3. Suplencias de la aprobacion del socio (C-EMI)
 

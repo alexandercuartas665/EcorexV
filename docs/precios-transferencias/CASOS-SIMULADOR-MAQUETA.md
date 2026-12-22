@@ -95,26 +95,26 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 | NV-A02 | Novedades | El cliente paga y el encargo se reanuda sin rafaga | T-SOC | - | CUMPLE |
 | NV-A03 | Novedades | El cliente cancela la orden a mitad del trabajo | T-SOC | Mario (C-ADM) | CUMPLE |
 | NV-A04 | Novedades | Se cancelo el encargo equivocado: deshacer dentro de 30 dias | T-SOC | - | CUMPLE |
-| NV-A05 | Novedades | Se cancela una sola obligacion: el IM lo presenta la matriz | T-GER | Sofia (T-SOC) | CUMPLE |
+| NV-A05 | Novedades | Se cancela una sola obligacion: el cliente ya no pertenece a un grupo multinacional | C-ADM | Andres (T-GER), Sofia (T-SOC) | CUMPLE |
 | NV-A06 | Novedades | El cliente se va a otra firma: cerrar y entregar el expediente | T-SOC | - | CUMPLE |
 | NV-B02 | Novedades | La socia aprobo C-ARR por error y la revierte | T-SOC | - | CUMPLE |
 | NV-B08 | Novedades | Devolver una tarjeta a la etapa anterior exige motivo | T-GER | Mario (C-ADM) | CUMPLE |
 | NV-B07 | Novedades | Se rechaza un comparable por error y se restaura con motivo | T-DOC | - | CUMPLE |
-| NV-B04 | Novedades | La version publicada tiene un error: nace la version 2 | T-GER | Sofia (T-SOC), Tatiana (C-ADM) | CUMPLE |
+| NV-B04 | Novedades | La version publicada tiene un error: nace la version 2 | T-GER | Sofia (T-SOC), Diego (T-DOC), Carla (T-QA), Tatiana (C-ADM) | CUMPLE |
 | NV-B01 | Novedades | El cliente necesita corregir un formulario ya aceptado | T-GER | - | CUMPLE |
 | NV-B03 | Novedades | Aparece un hallazgo A despues de aprobada la emision | T-QA | Andres (T-GER) | CUMPLE |
-| NV-B05 | Novedades | Ya presentada, se descubre un error en la declaracion informativa | T-SOC | - | CUMPLE |
+| NV-B05 | Novedades | Ya presentada, se descubre un error en la declaracion informativa | T-SOC | Diego (T-DOC), Andres (T-GER), Rosa (C-ADM) | CUMPLE |
 | NV-B06 | Novedades | Corregir el informe local presentado: cuanto cuesta y cuando ya no se puede | T-SOC | - | CUMPLE |
 | NV-C01 | Novedades | Matriz con las columnas en otro orden y sin Tax ID | T-DOC | - | CUMPLE |
 | NV-C02 | Novedades | Numeros con formato de otro pais | T-DOC | - | CUMPLE |
-| NV-C03 | Novedades | Archivo vacio, protegido o con virus | T-GER | - | CUMPLE |
-| NV-C04 | Novedades | El mismo archivo dos veces y una version nueva | T-GER | - | CUMPLE |
-| NV-C05 | Novedades | EEFF de otro ano | T-GER | - | CUMPLE |
+| NV-C03 | Novedades | Archivo vacio, protegido o con virus | C-ADM | Andres (T-GER) | CUMPLE |
+| NV-C04 | Novedades | El mismo archivo dos veces y una version nueva | C-ADM | - | CUMPLE |
+| NV-C05 | Novedades | EEFF de otro ano | C-ADM | Andres (T-GER) | CUMPLE |
 | NV-C06 | Novedades | Montos en otra moneda | T-DOC | - | CUMPLE |
 | NV-C07 | Novedades | La matriz no cuadra con los EEFF | T-DOC | - | CUMPLE |
 | NV-C08 | Novedades | Vinculado duplicado y DV errado | T-GER | - | CUMPLE |
 | NV-C09 | Novedades | Operacion fuera del ano y monto negativo | T-DOC | - | CUMPLE |
-| NV-C10 | Novedades | Plantilla vieja | T-GER | - | CUMPLE |
+| NV-C10 | Novedades | Plantilla vieja | C-ADM | - | CUMPLE |
 | NV-C11 | Novedades | Un insumo cargado en la entidad equivocada del grupo | T-GER | - | CUMPLE |
 | NV-D01 | Novedades | Doble clic en Enviar y en Aprobar | T-SOC | Mario (C-ADM) | CUMPLE |
 | NV-D02 | Novedades | Dos personas editan la misma seccion a la vez | T-DOC | - | CUMPLE |
@@ -126,11 +126,11 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 | NV-D08 | Novedades | Responder la observacion sin corregir el dato | T-GER | Mario (C-ADM) | CUMPLE |
 | NV-E01 | Novedades | Los parametros del ano estaban mal y hay que reabrirlos | T-MET | Sofia (T-SOC) | CUMPLE |
 | NV-E02 | Novedades | Un decreto corre el vencimiento de la DI | T-MET | Sofia (T-SOC) | CUMPLE |
-| NV-E03 | Novedades | El cliente deja de estar obligado | T-GER | Sofia (T-SOC) | CUMPLE |
+| NV-E03 | Novedades | El cliente deja de estar obligado | C-ADM | Andres (T-GER), Sofia (T-SOC), Mario (C-ADM) | CUMPLE |
 | NV-E04 | Novedades | Aparece tarde un vinculado no informado | T-GER | - | CUMPLE |
-| NV-E05 | Novedades | El cliente cambia de razon social | T-GER | Sofia (T-SOC) | CUMPLE |
+| NV-E05 | Novedades | El cliente cambia de razon social | T-GER | Carla (T-QA), Sofia (T-SOC) | CUMPLE |
 | NV-E06 | Novedades | Un festivo nuevo mueve un vencimiento | T-MET | Sofia (T-SOC) | CUMPLE |
-| NV-F01 | Novedades | La DIAN rechaza el XML 1125 | T-DOC | - | CUMPLE |
+| NV-F01 | Novedades | La DIAN rechaza el XML 1125 | C-ADM | Andres (T-GER), Diego (T-DOC), Carla (T-QA), Sofia (T-SOC) | CUMPLE |
 | NV-F02 | Novedades | La firma electronica del cliente esta vencida | T-GER | - | CUMPLE |
 | NV-F03 | Novedades | Acuse que no corresponde | C-ADM | - | CUMPLE |
 | NV-F04 | Novedades | Llega un requerimiento de la DIAN despues de presentado | T-SOC | - | CUMPLE |
@@ -138,7 +138,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 | NV-G02 | Novedades | Un flujo se dispara dos veces | T-GER | - | CUMPLE |
 | NV-G03 | Novedades | Alguien archiva la tarea que creo el flujo | T-GER | - | CUMPLE |
 | NV-G04 | Novedades | La IA no responde o inventa una cifra | T-DOC | - | CUMPLE |
-| NV-G05 | Novedades | Una subida grande falla a la mitad | T-GER | - | CUMPLE |
+| NV-G05 | Novedades | Una subida grande falla a la mitad | C-ADM | - | CUMPLE |
 | S01 | Reglas de la nota 13 | Parametro sin fecha de consulta: la socia no puede aprobar el ano (RN-PT-02) | T-MET | Sofia (T-SOC) | CUMPLE |
 | S02 | Reglas de la nota 13 | La UVT es la del ano gravable declarado (RN-PT-03) | T-GER | - | CUMPLE |
 | S03 | Reglas de la nota 13 | Operacion tipo 61: se declara y no se documenta (RN-PT-13) | T-DOC | - | CUMPLE |
@@ -1763,7 +1763,7 @@ Casilla 86
 4. Escribir el motivo y confirmar
 5. Cerrar la ficha
 6. Ir al tablero
-7. Arrastrar una tarjeta del encargo a Terminado: el tablero no deja moverla
+7. Arrastrar una tarjeta del encargo a Presentado: el tablero no deja moverla
 8. Adelantar el reloj 20 dias: el worker no dispara nada del encargo
 9. Cerrar el reloj
 10. Ahora entra Mario (administrador del cliente)
@@ -1776,23 +1776,25 @@ Casilla 86
 - **Lo hace:** Sofia Socia (T-SOC)
 - **Contexto:** Tras NV-A01 pasan 130 dias con el encargo suspendido. El cliente paga y la socia reanuda.
 - **Asi arranca:** La socia ya suspendio el encargo de EMPRESA DEMO (caso NV-A01) y el reloj avanzo 130 dias con la suspension: varias programaciones vencieron en ese tiempo.
-- **Esperado:** Vuelve a la misma etapa; lo vencido durante la suspension no se dispara solo: se decide una por una (disparar u omitir) y no se duplican tareas.
+- **Esperado:** Antes de reanudar, la socia ve las obligaciones que vencieron con el encargo suspendido, con los dias de retraso y la exposicion, y deja su decision escrita; vuelve a la misma etapa; lo vencido durante la suspension no se dispara solo: se decide una por una y no se duplican tareas.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
 1. Abrir el encargo suspendido
-2. Pulsar Reanudar: vuelve a su etapa y lo vencido queda en espera
-3. Ver lo que vencio durante la suspension: no se disparo solo (mirar)
-4. Decidir: Disparar ahora la programacion del CbC
+2. Pulsar Reanudar: lo legal siguio corriendo y hay obligaciones ya vencidas
+3. Reanudar sin escribir la decision: bloqueado
+4. Escribir la decision y reanudar: vuelve a su etapa y lo vencido queda en espera
+5. Ver lo que vencio durante la suspension: no se disparo solo (mirar)
+6. Decidir: Disparar ahora la programacion vencida. En la cabecera queda lo que ya vencio
 
-**Resultado obtenido:** CUMPLE - Etapa: Insumos del cliente - tareas: 4 (antes de decidir 3, duplicadas 0) - omitidas: 0 - vencidas en la suspension: 1 - pendientes por decidir: 0
+**Resultado obtenido:** CUMPLE - Etapa: Insumos del cliente - tareas: 4 (antes de decidir 3, duplicadas 0) - omitidas: 0 - vencidas en la suspension: 1 - pendientes por decidir: 0 - ya vencidas al reanudar: DI (94 dias, $ 29.400.000), IL (94 dias, $ 40.400.000), IM (94 dias, $ 40.400.000), CbC (94 dias) - sin decision bloqueado: 1
 
 ### NV-A03 - El cliente cancela la orden a mitad del trabajo
 
 - **Lo hace:** Sofia Socia (T-SOC) - **Relevo:** Mario (C-ADM)
 - **Contexto:** EMPRESA DEMO cancela el encargo con el trabajo en curso.
-- **Asi arranca:** estado base de la maqueta.
-- **Esperado:** Antes de confirmar se ve el impacto y el avance para facturar; despues el encargo queda Cancelado, las tareas se cierran como Cancelada sin borrarse, las programaciones se detienen y las invitaciones se revocan.
+- **Asi arranca:** Mario ya habia invitado a dos personas al portal: una asesora solo para este encargo y un colaborador solo para el encargo del AG 2024.
+- **Esperado:** Antes de confirmar se ve el impacto y el avance para facturar; despues el encargo queda Cancelado, las tareas se cierran como Cancelada sin borrarse, las programaciones se detienen y se revocan solo las invitaciones que daban acceso a este encargo: la del otro encargo del cliente se conserva.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
@@ -1804,7 +1806,7 @@ Casilla 86
 6. Ahora entra Mario (administrador del cliente)
 7. Su encargo aparece cancelado en el portal (mirar)
 
-**Resultado obtenido:** CUMPLE - Estado: Cancelado - tareas 3 de 3 (abiertas sin cancelar: 0) - programaciones vivas: 0 - invitaciones vigentes: 0 - impacto mostrado: si
+**Resultado obtenido:** CUMPLE - Estado: Cancelado - tareas 3 de 3 (abiertas sin cancelar: 0) - programaciones vivas: 0 - invitacion de este encargo: Revocada, la del otro encargo: Invitado - impacto mostrado: si
 
 ### NV-A04 - Se cancelo el encargo equivocado: deshacer dentro de 30 dias
 
@@ -1825,25 +1827,31 @@ Casilla 86
 
 **Resultado obtenido:** CUMPLE - Deshecha: si - tareas aun canceladas: 0 - programaciones pausadas para revisar: 1 - a los 31 dias sigue Cancelado (bloqueos: 1)
 
-### NV-A05 - Se cancela una sola obligacion: el IM lo presenta la matriz
+### NV-A05 - Se cancela una sola obligacion: el cliente ya no pertenece a un grupo multinacional
 
-- **Lo hace:** Andres Gerente (T-GER) - **Relevo:** Sofia (T-SOC)
-- **Contexto:** El cliente informa que el informe maestro lo presenta la casa matriz. El gerente lo marca No aplica con soporte, la socia aprueba y luego se revierte.
+- **Lo hace:** Mario Cliente (C-ADM) - **Relevo:** Andres (T-GER), Sofia (T-SOC)
+- **Contexto:** El cliente informa que al cierre del ano ya no pertenecia a un grupo multinacional: el informe maestro deja de aplicarle. Carga el certificado, el gerente pide el No aplica con ese soporte, la socia aprueba y luego lo revierte.
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** Sin soporte no se pide; con soporte y aprobacion de la socia el IM queda No aplica y su programacion y tareas se cancelan; DI e IL no cambian; al revertir vuelve a Pendiente con la programacion pausada para revisar.
+- **Esperado:** El soporte es un archivo del expediente que carga el cliente; sin soporte no se pide; con soporte y aprobacion de la socia el IM queda No aplica y su programacion y tareas se cancelan; DI e IL no cambian; revertir exige motivo y deja la programacion pausada para revisar.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir el encargo de EMPRESA DEMO
-2. Pulsar No aplica en el IM
-3. Escribir el motivo y pedir sin soporte: bloqueado
-4. Adjuntar la carta del grupo y pedir aprobacion
-5. Ahora entra Sofia (socia)
-6. Abrir el encargo
-7. Aprobar el No aplica del IM
-8. Revertir a Pendiente
+1. En el portal, pulsar Cargar archivos de EMPRESA DEMO
+2. Pulsar Documento de soporte
+3. Elegir el certificado de composicion accionaria y cargarlo: queda en el expediente
+4. Ahora entra Andres (gerente del encargo)
+5. Abrir el encargo de EMPRESA DEMO
+6. Pulsar No aplica en el IM
+7. Escribir el motivo y pedir sin soporte: bloqueado
+8. Elegir el certificado en el expediente y pedir aprobacion
+9. Ahora entra Sofia (socia)
+10. Abrir el encargo
+11. Aprobar el No aplica del IM
+12. Pulsar Revertir: pide el motivo
+13. Revertir sin motivo: bloqueado
+14. Escribir el motivo y revertir
 
-**Resultado obtenido:** CUMPLE - Sin soporte bloqueado: 1 - aprobado: IM No aplica, programacion Cancelada, tareas IM abiertas 0 - DI Pendiente e IL Pendiente sin cambio - tras revertir: IM Pendiente, programacion pausada para revisar
+**Resultado obtenido:** CUMPLE - Sin soporte y sin motivo bloqueados: 2 - soporte: RI-01 (certificado-composicion-accionaria-2025.pdf) - aprobado: IM No aplica, programacion Cancelada, tareas IM abiertas 0 - DI Pendiente e IL Pendiente sin cambio - tras revertir: IM Pendiente, programacion pausada para revisar
 
 ### NV-A06 - El cliente se va a otra firma: cerrar y entregar el expediente
 
@@ -1919,10 +1927,10 @@ Casilla 86
 
 ### NV-B04 - La version publicada tiene un error: nace la version 2
 
-- **Lo hace:** Andres Gerente (T-GER) - **Relevo:** Sofia (T-SOC), Tatiana (C-ADM)
-- **Contexto:** Tras publicar la version 1 de TECNOLOGIA SIMULADA, el cliente detecta un error de digitacion.
+- **Lo hace:** Andres Gerente (T-GER) - **Relevo:** Sofia (T-SOC), Diego (T-DOC), Carla (T-QA), Tatiana (C-ADM)
+- **Contexto:** Tras publicar la version 1 de TECNOLOGIA SIMULADA, el cliente detecta un error de digitacion en la seccion 3.2.
 - **Asi arranca:** La socia ya aprobo la emision de TECNOLOGIA SIMULADA y el gerente publico la version 1 (caso G09).
-- **Esperado:** La version 1 no se edita ni se sobrescribe; se abre la 2 con motivo; vuelve a necesitar C-EMI; el cliente ve la 2 vigente y la 1 Reemplazada y descargable.
+- **Esperado:** La version 1 no se edita ni se sobrescribe; se abre la 2 con motivo; no se puede aprobar igual a la 1: el documentador corrige, calidad revisa la correccion y la socia aprueba de nuevo; el cliente ve la 2 vigente y la 1 Reemplazada y descargable.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
@@ -1930,17 +1938,30 @@ Casilla 86
 2. Pulsar Nueva version
 3. Confirmar sin motivo: bloqueado
 4. Escribir el motivo y abrir la version 2
-5. Publicar sin C-EMI: bloqueado
-6. Ahora entra Sofia (socia)
-7. Abrir TECNOLOGIA SIMULADA
-8. Aprobar de nuevo la emision
-9. Ahora entra Andres (gerente del encargo)
-10. Abrir el documento
-11. Publicar la version 2
-12. Ahora entra Tatiana (administradora del cliente)
-13. Paso 2: Ver entregables: la v2 vigente y la v1 Reemplazada
+5. Ahora entra Sofia (socia)
+6. Abrir TECNOLOGIA SIMULADA
+7. Aprobar la version 2 sin que nada haya cambiado: bloqueado
+8. Ahora entra Diego (documentador / analista)
+9. Abrir el documento de TECNOLOGIA SIMULADA
+10. Elegir la seccion 3.2, donde esta el error
+11. Pulsar Editar el texto
+12. Corregir el texto y guardar: la seccion vuelve a revision
+13. Aprobar la seccion corregida
+14. Verificar el documento de nuevo
+15. Ahora entra Carla (revisora de calidad)
+16. Abrir TECNOLOGIA SIMULADA
+17. Pulsar Revisar la correccion: que cambio frente a la version 1
+18. Escribir la conclusion y dejar revisada
+19. Ahora entra Sofia (socia)
+20. Abrir TECNOLOGIA SIMULADA
+21. Aprobar de nuevo la emision
+22. Ahora entra Andres (gerente del encargo)
+23. Abrir el documento
+24. Publicar la version 2
+25. Ahora entra Tatiana (administradora del cliente)
+26. Paso 2: Ver entregables: la v2 vigente y la v1 Reemplazada
 
-**Resultado obtenido:** CUMPLE - Vigente: v2 - v1 Reemplazada con su huella intacta: si - publicar sin C-EMI bloqueado: true - sin motivo bloqueado: 1 - entregables muestran la v1 Reemplazada: si
+**Resultado obtenido:** CUMPLE - Vigente: v2 - v1 Reemplazada con su huella intacta: si - aprobar la v2 sin cambios bloqueado: true - sin motivo bloqueado: 1 - calidad reviso la correccion: Carla Calidad - entregables muestran la v1 Reemplazada: si
 
 ### NV-B01 - El cliente necesita corregir un formulario ya aceptado
 
@@ -1981,20 +2002,36 @@ Casilla 86
 
 ### NV-B05 - Ya presentada, se descubre un error en la declaracion informativa
 
-- **Lo hace:** Sofia Socia (T-SOC)
-- **Contexto:** En un encargo presentado se omitio una operacion. La socia corrige la DI.
+- **Lo hace:** Sofia Socia (T-SOC) - **Relevo:** Diego (T-DOC), Andres (T-GER), Rosa (C-ADM)
+- **Contexto:** En FARMA DEMOSTRATIVA, ya presentada, se omitio una operacion. La socia abre la correccion de la DI.
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** Se crea un encargo de correccion enlazado con la sancion reducida al 50 %; lo presentado queda intacto; al cargar el acuse, la DI original queda Corregida.
+- **Esperado:** Se crea un encargo de correccion enlazado; lo presentado queda intacto; el documentador agrega la operacion y el sistema calcula la sancion sobre lo omitido, reducida al 50 %; el XML sale con concepto 2; la socia aprueba, el gerente publica y la DI original queda Corregida solo cuando el cliente carga el acuse.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
 1. Abrir el encargo presentado
-2. Pulsar Corregir en la DI: ver la sancion
+2. Pulsar Corregir en la DI: como se sanciona y que recorre
 3. Crear el encargo de correccion
-4. Agregar la operacion omitida en la correccion
-5. Cargar el acuse de la correccion
+4. Ahora entra Diego (documentador / analista)
+5. Abrir la correccion ENC-25-008-C1 - Matriz
+6. Pulsar Operacion: fila nueva para la operacion omitida
+7. Escribir el monto omitido: $ 480 millones. El sistema calcula la sancion
+8. Generar el paquete: XML de reemplazo con concepto 2
+9. Ahora entra Sofia (socia)
+10. Abrir la correccion ENC-25-008-C1
+11. Aprobar la emision de la correccion
+12. Ahora entra Andres (gerente del encargo)
+13. Abrir la correccion ENC-25-008-C1
+14. Publicar la correccion: el cliente ya puede presentarla
+15. Ahora entra Rosa (administradora del cliente)
+16. En el portal, paso 3 de la correccion: Cargar acuses
+17. Pulsar Cargar acuse de la DI
+18. Elegir el archivo del acuse
+19. Escribir el numero del formulario
+20. Escribir la fecha de presentacion
+21. Cargar el acuse: la DI original queda Corregida
 
-**Resultado obtenido:** CUMPLE - Correccion ENC-25-008-C1 enlazada - sancion reducida al 50 %: si - original al crear: Presentada - operaciones del original 2 de 2 - al cargar el acuse: Corregida
+**Resultado obtenido:** CUMPLE - Correccion ENC-25-008-C1 enlazada - original al crear: Presentada - operaciones del original 2 de 2, de la correccion 3 - Sancion por lo omitido ($ 480.000.000): $ 3.120.000, ya con la reduccion del 50 % (260-11 B6) [Verificar con asesor] - XML concepto 2 - aprobo Sofia Socia - acuse cargado por Rosa Farma - DI original: Corregida
 
 ### NV-B06 - Corregir el informe local presentado: cuanto cuesta y cuando ya no se puede
 
@@ -2021,8 +2058,8 @@ Casilla 86
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir EMPRESA DEMO - Formularios: Archivos recibidos del cliente
-2. Pulsar Cargar archivo
+1. Abrir EMPRESA DEMO - Formularios: Archivos del cliente
+2. Pulsar Importar matriz del cliente
 3. Elegir matriz-columnas-desordenadas.xlsx: mapeo por encabezado; falta Tax ID y se rechaza completo
 
 **Resultado obtenido:** CUMPLE - Mapeo propuesto y falta Tax ID: si - filas 5 de 5 - resultado: Rechazado completo
@@ -2036,11 +2073,11 @@ Casilla 86
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir EMPRESA DEMO - Formularios: Archivos recibidos del cliente
-2. Pulsar Cargar archivo
+1. Abrir EMPRESA DEMO - Formularios: Archivos del cliente
+2. Pulsar Importar matriz del cliente
 3. Elegir matriz-formato-eeuu.xlsx: vista previa de como se leyo cada valor
 4. Cerrar sin confirmar: no se carga nada
-5. Pulsar Cargar archivo
+5. Pulsar Importar matriz del cliente
 6. Elegir matriz-formato-eeuu.xlsx: la misma vista previa
 7. Confirmar el formato EE. UU. e importar
 
@@ -2048,14 +2085,14 @@ Casilla 86
 
 ### NV-C03 - Archivo vacio, protegido o con virus
 
-- **Lo hace:** Andres Gerente (T-GER)
-- **Contexto:** Se cargan KDM-03 (protegido), KDM-04 (EICAR) y KDM-05 (0 bytes).
+- **Lo hace:** Mario Cliente (C-ADM) - **Relevo:** Andres (T-GER)
+- **Contexto:** Mario carga desde su portal un PDF protegido (KDM-03), un archivo con la firma de prueba antivirus (KDM-04) y uno de 0 bytes (KDM-05).
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** Los tres quedan rechazados o en cuarentena con su motivo; ninguno entra al expediente; se avisa al cliente y al gerente.
+- **Esperado:** Los tres quedan rechazados o en cuarentena con su motivo a la vista de quien los cargo; ninguno entra al expediente; el gerente recibe el mismo aviso.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir EMPRESA DEMO - Formularios: Archivos recibidos del cliente
+1. En el portal, pulsar Cargar archivos de EMPRESA DEMO
 2. Pulsar Cargar archivo
 3. Elegir eeff-2025-protegido.pdf: PDF protegido, rechazado
 4. Cerrar el aviso
@@ -2064,20 +2101,22 @@ Casilla 86
 7. Cerrar el aviso
 8. Pulsar Cargar archivo
 9. Elegir contrato-licencia.pdf: 0 bytes, rechazado
-10. Cerrar el aviso: los tres quedan en la lista con su motivo
+10. Cerrar el aviso: los tres quedan en su lista con el motivo
+11. Ahora entra Andres (gerente del encargo)
+12. Abrir EMPRESA DEMO - Formularios: los tres avisos, con quien los cargo
 
-**Resultado obtenido:** CUMPLE - Rechazado: protegido con clave: no se puede leer - En cuarentena: fallo el analisis de seguridad (firma EICAR) - Rechazado: archivo vacio (0 bytes) - en el expediente: 0
+**Resultado obtenido:** CUMPLE - Rechazado: protegido con clave: no se puede leer - En cuarentena: fallo el analisis de seguridad (firma EICAR) - Rechazado: archivo vacio (0 bytes) - en el expediente: 0 - el gerente ve el aviso con quien cargo: si
 
 ### NV-C04 - El mismo archivo dos veces y una version nueva
 
-- **Lo hace:** Andres Gerente (T-GER)
-- **Contexto:** El gerente sube los EEFF que mando el cliente, los vuelve a subir por error (KDM-06) y luego llega una version corregida (KDM-06b).
+- **Lo hace:** Mario Cliente (C-ADM)
+- **Contexto:** Mario sube los estados financieros firmados, los vuelve a subir por error (KDM-06) y despues carga una version nueva del mismo archivo (KDM-06b).
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** El duplicado se detecta por la huella y no se agrega; la version nueva deja la anterior en Reemplazado y lo que depende de los EEFF queda Desactualizado.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir EMPRESA DEMO - Formularios: Archivos recibidos del cliente
+1. En el portal, pulsar Cargar archivos de EMPRESA DEMO
 2. Pulsar Cargar archivo
 3. Elegir eeff-2025-firmados.pdf: se carga
 4. Cerrar el aviso
@@ -2092,36 +2131,43 @@ Casilla 86
 
 ### NV-C05 - EEFF de otro ano
 
-- **Lo hace:** Andres Gerente (T-GER)
-- **Contexto:** Llegan los EEFF de 2024 para el AG 2025 (KDM-07).
+- **Lo hace:** Mario Cliente (C-ADM) - **Relevo:** Andres (T-GER)
+- **Contexto:** Mario carga los estados financieros de 2024 para el AG 2025 (KDM-07).
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** Alerta de periodo; no se aceptan sin observacion firmada; con ella quedan aceptados y trazados.
+- **Esperado:** Alerta de periodo a la vista del cliente; la firma no los acepta sin observacion firmada; con ella quedan aceptados y trazados.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir EMPRESA DEMO - Formularios: Archivos recibidos del cliente
+1. En el portal, pulsar Cargar archivos de EMPRESA DEMO
 2. Pulsar Cargar archivo
-3. Elegir eeff-2024.pdf: alerta de periodo
-4. Aceptar sin observacion: bloqueado
-5. Escribir la observacion firmada y aceptar
+3. Elegir eeff-2024.pdf: quedan con alerta de periodo
+4. Cerrar el aviso: la alerta queda en su lista
+5. Ahora entra Andres (gerente del encargo)
+6. Abrir EMPRESA DEMO - Formularios: el aviso del archivo con alerta
+7. Pulsar Aceptar con observacion
+8. Aceptar sin observacion: bloqueado
+9. Escribir la observacion firmada y aceptar
 
-**Resultado obtenido:** CUMPLE - Periodo detectado: 2024 - sin observacion bloqueado: 1 - estado: Aceptado con observacion
+**Resultado obtenido:** CUMPLE - Periodo detectado: 2024 - sin observacion bloqueado: 1 - estado: Aceptado con observacion - decidio: Andres Gerente
 
 ### NV-C06 - Montos en otra moneda
 
 - **Lo hace:** Diego Documentador (T-DOC)
 - **Contexto:** La matriz viene en USD marcada como COP (KDM-08).
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** Alerta por orden de magnitud frente a los EEFF; se convierte con la TRM de los parametros y la conversion queda trazada en cada fila.
+- **Esperado:** Alerta por orden de magnitud frente a los EEFF; el sistema no trae una tasa propia: quien importa escribe la tasa, su fuente y su fecha, y la conversion queda trazada en cada fila. El criterio de conversion esta por definir con la firma.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir EMPRESA DEMO - Formularios: Archivos recibidos del cliente
-2. Pulsar Cargar archivo
+1. Abrir EMPRESA DEMO - Formularios: Archivos del cliente
+2. Pulsar Importar matriz del cliente
 3. Elegir matriz-en-usd.xlsx: alerta por orden de magnitud
-4. Convertir con la TRM e importar
+4. Convertir sin tasa: bloqueado
+5. Escribir la tasa de cambio
+6. Escribir la fecha de la tasa
+7. Escribir la fuente y convertir
 
-**Resultado obtenido:** CUMPLE - Alerta de moneda: si - filas convertidas: 2 - USD 650.000 x TRM 4.000 = $ 2.600.000.000
+**Resultado obtenido:** CUMPLE - Alerta de moneda: si - sin tasa bloqueado: 1 - filas convertidas: 2 - USD 650.000 x tasa 4.000 del 31/12/2025 (TRM certificada, Superintendencia Financiera; la escribio Diego Documentador) = $ 2.600.000.000
 
 ### NV-C07 - La matriz no cuadra con los EEFF
 
@@ -2132,8 +2178,8 @@ Casilla 86
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir EMPRESA DEMO - Formularios: Archivos recibidos del cliente
-2. Pulsar Cargar archivo
+1. Abrir EMPRESA DEMO - Formularios: Archivos del cliente
+2. Pulsar Importar matriz del cliente
 3. Elegir matriz-descuadrada.xlsx: no cuadra con los EEFF; la matriz queda sin validar
 4. Cerrar la observacion sin explicacion: bloqueado
 5. Escribir la explicacion y cerrar la observacion
@@ -2149,8 +2195,8 @@ Casilla 86
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir EMPRESA DEMO - Formularios: Archivos recibidos del cliente
-2. Pulsar Cargar archivo
+1. Abrir EMPRESA DEMO - Formularios: Archivos del cliente
+2. Pulsar Importar matriz del cliente
 3. Elegir vinculados-duplicados.xlsx: duplicado por Tax ID y DV errado
 4. Unir los dos vinculados
 
@@ -2165,8 +2211,8 @@ Casilla 86
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir EMPRESA DEMO - Formularios: Archivos recibidos del cliente
-2. Pulsar Cargar archivo
+1. Abrir EMPRESA DEMO - Formularios: Archivos del cliente
+2. Pulsar Importar matriz del cliente
 3. Elegir matriz-fechas-signos.xlsx: dos filas con error A
 4. Cerrar el aviso
 5. Ir a la matriz: los errores en la celda exacta
@@ -2175,14 +2221,14 @@ Casilla 86
 
 ### NV-C10 - Plantilla vieja
 
-- **Lo hace:** Andres Gerente (T-GER)
-- **Contexto:** El cliente mando la matriz en la plantilla F2 de la version anterior (KDM-14) y el gerente la carga.
+- **Lo hace:** Mario Cliente (C-ADM)
+- **Contexto:** Mario carga la matriz en la plantilla de la version anterior (KDM-14).
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** Se detecta la version, se rechaza con el enlace a la vigente y no se lee ninguna fila.
+- **Esperado:** Se detecta la version, se rechaza con el enlace a la plantilla vigente a la vista de Mario y no se lee ninguna fila.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir EMPRESA DEMO - Formularios: Archivos recibidos del cliente
+1. En el portal, pulsar Cargar archivos de EMPRESA DEMO
 2. Pulsar Cargar archivo
 3. Elegir plantilla-MAT-v1.xlsx: version 1 detectada; no se lee ninguna fila
 
@@ -2192,7 +2238,7 @@ Casilla 86
 
 - **Lo hace:** Andres Gerente (T-GER)
 - **Contexto:** Un archivo de EMPRESA DEMO era de otra entidad del grupo.
-- **Asi arranca:** En EMPRESA DEMO ya se cargo la version corregida de los EEFF (eeff-2025-firmados.pdf), que en realidad es de otra entidad del grupo (DEMO LOGISTICA).
+- **Asi arranca:** Mario ya cargo desde el portal de EMPRESA DEMO la version corregida de los EEFF (eeff-2025-firmados.pdf), que en realidad es de otra entidad del grupo (DEMO LOGISTICA).
 - **Esperado:** Se mueve con su RI-nn y su huella; en el origen queda como Movido, no borrado; no se puede mover a otro cliente.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
@@ -2316,17 +2362,17 @@ Casilla 86
 ### NV-D07 - La sesion vence mientras se diligencia
 
 - **Lo hace:** Mario Cliente (C-ADM)
-- **Contexto:** Mario escribe parte del F3 y se va 40 minutos; la sesion vence.
+- **Contexto:** Mario escribe parte del F3 y se va. La sesion vence a los 15 minutos de inactividad y el vuelve a los 40.
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** Lo escrito queda guardado y se recupera al volver; el formulario no se envia incompleto.
+- **Esperado:** El autoguardado conserva lo escrito y se recupera al volver; el formulario no se envia incompleto.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
 1. Abrir el F3
 2. Escribir un dato a medio llenar
-3. Pasan 40 minutos sin actividad: la sesion vence
+3. Mario se va: a los 15 minutos sin actividad la sesion vence
 4. Cerrar el aviso
-5. Ahora entra Mario (administrador del cliente)
+5. Ahora entra Mario (administrador del cliente): regresa a los 40 minutos
 6. Abrir el F3: lo escrito se recupera
 
 **Resultado obtenido:** CUMPLE - Recuperado: si - dato guardado: si - F3: En diligenciamiento
@@ -2413,27 +2459,37 @@ Casilla 86
 
 ### NV-E03 - El cliente deja de estar obligado
 
-- **Lo hace:** Andres Gerente (T-GER) - **Relevo:** Sofia (T-SOC)
-- **Contexto:** Con los EEFF corregidos, COMERCIAL EJEMPLO queda por debajo del tope; EMPRESA DEMO tambien, pero opera con una JNC.
-- **Asi arranca:** estado base de la maqueta.
-- **Esperado:** Las obligaciones afectadas pasan a No aplica con soporte; el trabajo hecho se conserva; la socia decide; la operacion JNC sigue obligando a la DI.
+- **Lo hace:** Elena Comercial (C-ADM) - **Relevo:** Andres (T-GER), Sofia (T-SOC), Mario (C-ADM)
+- **Contexto:** Elena carga los estados financieros corregidos de COMERCIAL EJEMPLO: queda por debajo del tope. Mario hace lo mismo en EMPRESA DEMO, que ademas opera con una jurisdiccion no cooperante.
+- **Asi arranca:** Elena ya hizo su primer ingreso al portal de COMERCIAL EJEMPLO (caso H03).
+- **Esperado:** Las cifras entran con su archivo (RI) y las acepta el gerente; las obligaciones afectadas pasan a No aplica con ese soporte; el trabajo hecho se conserva; la socia decide; la operacion con jurisdiccion no cooperante sigue obligando a la DI.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir COMERCIAL EJEMPLO - Formularios
-2. Pulsar Cargar EEFF corregidos
-3. Escribir el patrimonio corregido
-4. Escribir los ingresos corregidos y guardar: deja de estar obligado
-5. Ahora entra Sofia (socia)
-6. Abrir COMERCIAL EJEMPLO - Formularios
-7. Reducir el alcance: No aplica con soporte, el trabajo hecho se conserva
-8. Ahora entra Andres (gerente del encargo)
-9. Abrir EMPRESA DEMO - Formularios
-10. Pulsar Cargar EEFF corregidos
-11. Escribir el patrimonio corregido
-12. Escribir los ingresos y guardar: la operacion con JNC sigue obligando a la DI
+1. En el portal, pulsar Cargar archivos de COMERCIAL EJEMPLO
+2. Pulsar EEFF corregidos
+3. Elegir el archivo de los EEFF corregidos
+4. Escribir el patrimonio bruto corregido
+5. Escribir los ingresos brutos corregidos
+6. Escribir el motivo y enviar a la firma
+7. Ahora entra Andres (gerente del encargo)
+8. Abrir COMERCIAL EJEMPLO - Formularios: llegaron los EEFF corregidos con su soporte
+9. Aceptar y recalcular: deja de estar obligado
+10. Ahora entra Sofia (socia)
+11. Abrir COMERCIAL EJEMPLO - Formularios
+12. Reducir el alcance: No aplica con soporte, el trabajo hecho se conserva
+13. Ahora entra Mario (administrador del cliente)
+14. En el portal, pulsar Cargar archivos de EMPRESA DEMO
+15. Pulsar EEFF corregidos
+16. Elegir el archivo de los EEFF corregidos
+17. Escribir el patrimonio bruto corregido
+18. Escribir los ingresos brutos corregidos
+19. Escribir el motivo y enviar a la firma
+20. Ahora entra Andres (gerente del encargo)
+21. Abrir EMPRESA DEMO - Formularios: llegaron los EEFF corregidos
+22. Aceptar y recalcular: la operacion con jurisdiccion no cooperante sigue obligando a la DI
 
-**Resultado obtenido:** CUMPLE - COMERCIAL EJEMPLO a No aplica: DI, IL, IM (con soporte: true) - formularios intactos: true - EMPRESA DEMO sale de: nada (la DI sigue por la JNC)
+**Resultado obtenido:** CUMPLE - COMERCIAL EJEMPLO a No aplica: DI, IL, IM (con soporte RI-04 del expediente: true) - cargo el cliente y acepto el gerente: true - formularios intactos: true - EMPRESA DEMO sale de: nada (la DI sigue por la jurisdiccion no cooperante)
 
 ### NV-E04 - Aparece tarde un vinculado no informado
 
@@ -2459,10 +2515,10 @@ Casilla 86
 
 ### NV-E05 - El cliente cambia de razon social
 
-- **Lo hace:** Andres Gerente (T-GER) - **Relevo:** Sofia (T-SOC)
+- **Lo hace:** Andres Gerente (T-GER) - **Relevo:** Carla (T-QA), Sofia (T-SOC)
 - **Contexto:** TECNOLOGIA SIMULADA S.A.S. pasa a llamarse TECNOLOGIA SIMULADA HOLDING S.A.S. con el mismo NIT, despues de publicar la version 1.
 - **Asi arranca:** La socia aprobo la emision de TECNOLOGIA SIMULADA y el gerente publico la version 1 (caso G09).
-- **Esperado:** Lo publicado conserva el nombre de su fecha; lo nuevo usa el nombre nuevo; el historial muestra el cambio.
+- **Esperado:** Lo publicado conserva el nombre de su fecha; la version 2 sale con el nombre nuevo despues de que calidad revise el cambio y la socia apruebe; el historial muestra el cambio.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
@@ -2471,13 +2527,17 @@ Casilla 86
 3. Escribir el nombre nuevo y guardar (mismo NIT)
 4. Ir a Documento
 5. Pulsar Nueva version
-6. Escribir el motivo y abrir la version 2
-7. Ahora entra Sofia (socia)
+6. Escribir el motivo y abrir la version 2: el cambio frente a la 1 es la razon social
+7. Ahora entra Carla (revisora de calidad)
 8. Abrir TECNOLOGIA SIMULADA
-9. Aprobar la emision
-10. Ahora entra Andres (gerente del encargo)
-11. Abrir el documento
-12. Publicar la version 2: sale con el nombre nuevo
+9. Pulsar Revisar la correccion: que cambio frente a la version 1
+10. Escribir la conclusion y dejar revisada
+11. Ahora entra Sofia (socia)
+12. Abrir TECNOLOGIA SIMULADA
+13. Aprobar de nuevo la emision
+14. Ahora entra Andres (gerente del encargo)
+15. Abrir el documento
+16. Publicar la version 2: sale con el nombre nuevo
 
 **Resultado obtenido:** CUMPLE - Version 1 a nombre de: TECNOLOGIA SIMULADA S.A.S. - version 2 a nombre de: TECNOLOGIA SIMULADA HOLDING S.A.S. - nombres anteriores: 1
 
@@ -2510,20 +2570,45 @@ Casilla 86
 
 ### NV-F01 - La DIAN rechaza el XML 1125
 
-- **Lo hace:** Diego Documentador (T-DOC)
-- **Contexto:** A cuatro dias habiles del vencimiento, la DIAN rechaza el XML de TECNOLOGIA SIMULADA (KDM-12).
-- **Asi arranca:** El reloj de la maqueta esta en el 10/09/2026: faltan cuatro dias habiles para el vencimiento de la DI de TECNOLOGIA SIMULADA. Entra Diego.
-- **Esperado:** La DI no pasa a Presentada; los errores salen por casilla con enlace a la celda; se cuentan los intentos y cada XML queda con su respuesta; el semaforo pasa a rojo.
+- **Lo hace:** Tatiana Cliente (C-ADM) - **Relevo:** Andres (T-GER), Diego (T-DOC), Carla (T-QA), Sofia (T-SOC)
+- **Contexto:** A cuatro dias habiles del vencimiento, Tatiana envia el XML 1125 de TECNOLOGIA SIMULADA y la DIAN lo rechaza (KDM-12).
+- **Asi arranca:** El reloj de la maqueta esta en el 10/09/2026: faltan cuatro dias habiles para el vencimiento de la DI. La socia ya aprobo la emision y el gerente publico la version 1 (caso G09). Entra Tatiana, que ya envio el XML por el portal de la DIAN.
+- **Esperado:** La respuesta la carga quien envia, el cliente; la DI no cambia de estado y el semaforo pasa a rojo; los errores salen por casilla y marcan la celda; el paquete no se genera hasta corregir el dato; el XML corregido sale en una version nueva, revisada por calidad y aprobada por la socia; cada intento queda con su respuesta.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir TECNOLOGIA SIMULADA - Formularios
-2. Cargar la respuesta RECHAZADO de la DIAN: errores por casilla
-3. Ir a la celda del primer error
-4. Volver a Formularios
-5. Corregir, regenerar y reintentar: aceptado
+1. En el portal, paso 3: Cargar acuses
+2. Pulsar Cargar la respuesta de la DIAN
+3. Elegir el archivo de respuesta (rechazado) y cargarlo: errores por casilla
+4. Cerrar el aviso: el intento queda con su respuesta
+5. Ahora entra Andres (gerente del encargo)
+6. Abrir TECNOLOGIA SIMULADA - Documento: el rechazo esta en la cabecera
+7. Pulsar Nueva version
+8. Escribir el motivo y abrir la version 2
+9. Ahora entra Diego (documentador / analista)
+10. Abrir TECNOLOGIA SIMULADA - Matriz: las celdas que rechazo la DIAN
+11. Generar el paquete sin corregir: bloqueado
+12. Corregir el monto de la fila 2 (celda D2)
+13. Corregir el monto de la fila 3 (celda D3)
+14. Generar de nuevo el paquete 1125
+15. Ir a Documento
+16. Verificar el documento contra la matriz corregida
+17. Ahora entra Carla (revisora de calidad)
+18. Abrir TECNOLOGIA SIMULADA
+19. Pulsar Revisar la correccion: que cambio frente a la version 1
+20. Escribir la conclusion y dejar revisada
+21. Ahora entra Sofia (socia)
+22. Abrir TECNOLOGIA SIMULADA
+23. Aprobar de nuevo la emision
+24. Ahora entra Andres (gerente del encargo)
+25. Abrir el documento
+26. Publicar la version 2 con el XML corregido
+27. Ahora entra Tatiana (administradora del cliente)
+28. En el portal, paso 3: Cargar acuses
+29. Pulsar Cargar la respuesta de la DIAN
+30. Elegir el archivo de respuesta (exitoso) y cargarlo
 
-**Resultado obtenido:** CUMPLE - Errores por casilla: si - enlace a la celda D2 - semaforo tras el rechazo: rojo - intentos: RECHAZADO, EXITOSO - DI: Pendiente
+**Resultado obtenido:** CUMPLE - Errores por casilla: si - semaforo tras el rechazo: rojo - paquete sin corregir bloqueado: si - celdas por corregir al final: 0 - intentos: RECHAZADO (v1, cargo Tatiana Cliente), EXITOSO (v2, cargo Tatiana Cliente) - calidad reviso: si - DI: Pendiente (falta el acuse del Formulario 120)
 
 ### NV-F02 - La firma electronica del cliente esta vencida
 
@@ -2661,15 +2746,15 @@ Casilla 86
 
 ### NV-G05 - Una subida grande falla a la mitad
 
-- **Lo hace:** Andres Gerente (T-GER)
-- **Contexto:** La conexion se cae al 50 % de los EEFF de 60 MB.
-- **Asi arranca:** La MAT de EMPRESA DEMO esta sin los estados financieros firmados; entra el gerente.
+- **Lo hace:** Mario Cliente (C-ADM)
+- **Contexto:** Mario sube los estados financieros firmados (60 MB) y la conexion se cae al 50 %.
+- **Asi arranca:** La MAT de EMPRESA DEMO esta sin los estados financieros firmados; entra Mario.
 - **Esperado:** No queda un archivo incompleto cargado; la subida se reanuda y la huella se verifica al final.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir EMPRESA DEMO - Formularios
-2. Subir los EEFF de 60 MB: la conexion se corta al 50 %
+1. En el portal, pulsar Cargar archivos de EMPRESA DEMO
+2. Subir los EEFF firmados de 60 MB: la conexion se corta al 50 %
 3. Reanudar la subida: se verifica la huella al final
 
 **Resultado obtenido:** CUMPLE - Con el corte: archivos 0, campo vacio - reanudada desde 30 MB - huella verificada: true - archivos al final: 1

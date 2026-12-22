@@ -23501,8 +23501,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-A01-06",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Arrastrar una tarjeta del encargo a Terminado: el tablero no deja moverla",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Arrastrar una tarjeta del encargo a Terminado: el tablero no deja moverla.",
+    "titulo": "Arrastrar una tarjeta del encargo a Presentado: el tablero no deja moverla",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Arrastrar una tarjeta del encargo a Presentado: el tablero no deja moverla.",
     "a": [
      [
       "click",
@@ -23514,7 +23514,7 @@ window.HISTORIAS = [
     "cap": "cNV-A01-07",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Resultado: el tablero no deja moverla",
-    "texto": "Despu\xe9s de arrastrar una tarjeta del encargo a Terminado: el tablero no deja moverla. El sistema responde: \xabNo se puede mover: el encargo est\xe1 suspendido (Cartera vencida 60 d\xedas)\xbb.",
+    "texto": "Despu\xe9s de arrastrar una tarjeta del encargo a Presentado: el tablero no deja moverla. El sistema responde: \xabNo se puede mover: el encargo est\xe1 suspendido (Cartera vencida 60 d\xedas)\xbb.",
     "a": [
      [
       "look",
@@ -23644,10 +23644,10 @@ window.HISTORIAS = [
   "perfil": "firma",
   "resumen": "Tras NV-A01 pasan 130 d\xedas con el encargo suspendido. El cliente paga y la socia reanuda.",
   "ficha": "Caso automatizado NV-A02 \xb7 Novedades \xb7 empieza Sof\xeda (T-SOC)",
-  "esperado": "Vuelve a la misma etapa; lo vencido durante la suspensi\xf3n no se dispara solo: se decide una por una (disparar u omitir) y no se duplican tareas.",
+  "esperado": "Antes de reanudar, la socia ve las obligaciones que vencieron con el encargo suspendido, con los d\xedas de retraso y la exposici\xf3n, y deja su decisi\xf3n escrita; vuelve a la misma etapa; lo vencido durante la suspensi\xf3n no se dispara solo: se decide una por una y no se duplican tareas.",
   "verif": {
    "ok": true,
-   "txt": "Etapa: Insumos del cliente \xb7 tareas: 4 (antes de decidir 3, duplicadas 0) \xb7 omitidas: 0 \xb7 vencidas en la suspensi\xf3n: 1 \xb7 pendientes por decidir: 0",
+   "txt": "Etapa: Insumos del cliente \xb7 tareas: 4 (antes de decidir 3, duplicadas 0) \xb7 omitidas: 0 \xb7 vencidas en la suspensi\xf3n: 1 \xb7 pendientes por decidir: 0 \xb7 ya vencidas al reanudar: DI (94 d\xedas, $ 29.400.000), IL (94 d\xedas, $ 40.400.000), IM (94 d\xedas, $ 40.400.000), CbC (94 d\xedas) \xb7 sin decisi\xf3n bloqueado: 1",
    "errs": []
   },
   "pasos": [
@@ -23685,8 +23685,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-A02-01",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Pulsar Reanudar: vuelve a su etapa y lo vencido queda en espera",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Reanudar: vuelve a su etapa y lo vencido queda en espera.",
+    "titulo": "Pulsar Reanudar: lo legal sigui\xf3 corriendo y hay obligaciones ya vencidas",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Reanudar: lo legal sigui\xf3 corriendo y hay obligaciones ya vencidas.",
     "a": [
      [
       "click",
@@ -23697,8 +23697,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-A02-02",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado: vuelve a su etapa y lo vencido queda en espera",
-    "texto": "Despu\xe9s de pulsar Reanudar: vuelve a su etapa y lo vencido queda en espera.",
+    "titulo": "Resultado: lo legal sigui\xf3 corriendo y hay obligaciones ya vencidas",
+    "texto": "Despu\xe9s de pulsar Reanudar: lo legal sigui\xf3 corriendo y hay obligaciones ya vencidas.",
     "a": [
      [
       "look",
@@ -23707,22 +23707,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-A02-03",
+    "cap": "cNV-A02-02",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Ver lo que venci\xf3 durante la suspensi\xf3n: no se dispar\xf3 solo",
-    "texto": "Se mira lo marcado: ver lo que venci\xf3 durante la suspensi\xf3n: no se dispar\xf3 solo.",
-    "a": [
-     [
-      "look",
-      1
-     ]
-    ]
-   },
-   {
-    "cap": "cNV-A02-03",
-    "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Decidir: Disparar ahora la programaci\xf3n del CbC",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Decidir: Disparar ahora la programaci\xf3n del CbC.",
+    "titulo": "Reanudar sin escribir la decisi\xf3n: bloqueado",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Reanudar sin escribir la decisi\xf3n: bloqueado.",
     "a": [
      [
       "click",
@@ -23731,10 +23719,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-A02-04",
+    "cap": "cNV-A02-03",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado: Disparar ahora la programaci\xf3n del CbC",
-    "texto": "Despu\xe9s de decidir: Disparar ahora la programaci\xf3n del CbC. El sistema responde: \xabRevisi\xf3n terminada\xbb.",
+    "titulo": "Resultado: bloqueado",
+    "texto": "Despu\xe9s de reanudar sin escribir la decisi\xf3n: bloqueado. El sistema responde: \xabEscriba el motivo: toda marcha atr\xe1s queda explicada\xbb.",
     "a": [
      [
       "look",
@@ -23747,10 +23735,74 @@ window.HISTORIAS = [
     ]
    },
    {
+    "cap": "cNV-A02-03",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Escribir la decisi\xf3n y reanudar: vuelve a su etapa y lo vencido queda en espera",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir la decisi\xf3n y reanudar: vuelve a su etapa y lo vencido queda en espera.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A02-04",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado: vuelve a su etapa y lo vencido queda en espera",
+    "texto": "Despu\xe9s de escribir la decisi\xf3n y reanudar: vuelve a su etapa y lo vencido queda en espera.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
     "cap": "cNV-A02-05",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Ver lo que venci\xf3 durante la suspensi\xf3n: no se dispar\xf3 solo",
+    "texto": "Se mira lo marcado: ver lo que venci\xf3 durante la suspensi\xf3n: no se dispar\xf3 solo.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A02-05",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Decidir: Disparar ahora la programaci\xf3n vencida. En la cabecera queda lo que ya venci\xf3",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Decidir: Disparar ahora la programaci\xf3n vencida. En la cabecera queda lo que ya venci\xf3.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A02-06",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado: Disparar ahora la programaci\xf3n vencida. En la cabecera queda lo que ya venci\xf3",
+    "texto": "Despu\xe9s de decidir: Disparar ahora la programaci\xf3n vencida. En la cabecera queda lo que ya venci\xf3. El sistema responde: \xabRevisi\xf3n terminada\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A02-07",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Vuelve a la misma etapa; lo vencido durante la suspensi\xf3n no se dispara solo: se decide una por una (disparar u omitir) y no se duplican tareas. Resultado obtenido: Etapa: Insumos del cliente \xb7 tareas: 4 (antes de decidir 3, duplicadas 0) \xb7 omitidas: 0 \xb7 vencidas en la suspensi\xf3n: 1 \xb7 pendientes por decidir: 0.",
+    "texto": "Resultado esperado: Antes de reanudar, la socia ve las obligaciones que vencieron con el encargo suspendido, con los d\xedas de retraso y la exposici\xf3n, y deja su decisi\xf3n escrita; vuelve a la misma etapa; lo vencido durante la suspensi\xf3n no se dispara solo: se decide una por una y no se duplican tareas. Resultado obtenido: Etapa: Insumos del cliente \xb7 tareas: 4 (antes de decidir 3, duplicadas 0) \xb7 omitidas: 0 \xb7 vencidas en la suspensi\xf3n: 1 \xb7 pendientes por decidir: 0 \xb7 ya vencidas al reanudar: DI (94 d\xedas, $ 29.400.000), IL (94 d\xedas, $ 40.400.000), IM (94 d\xedas, $ 40.400.000), CbC (94 d\xedas) \xb7 sin decisi\xf3n bloqueado: 1.",
     "a": [
      [
       "look",
@@ -23773,10 +23825,10 @@ window.HISTORIAS = [
   "perfil": "firma",
   "resumen": "EMPRESA DEMO cancela el encargo con el trabajo en curso.",
   "ficha": "Caso automatizado NV-A03 \xb7 Novedades \xb7 empieza Sof\xeda (T-SOC)",
-  "esperado": "Antes de confirmar se ve el impacto y el avance para facturar; despu\xe9s el encargo queda Cancelado, las tareas se cierran como Cancelada sin borrarse, las programaciones se detienen y las invitaciones se revocan.",
+  "esperado": "Antes de confirmar se ve el impacto y el avance para facturar; despu\xe9s el encargo queda Cancelado, las tareas se cierran como Cancelada sin borrarse, las programaciones se detienen y se revocan solo las invitaciones que daban acceso a este encargo: la del otro encargo del cliente se conserva.",
   "verif": {
    "ok": true,
-   "txt": "Estado: Cancelado \xb7 tareas 3 de 3 (abiertas sin cancelar: 0) \xb7 programaciones vivas: 0 \xb7 invitaciones vigentes: 0 \xb7 impacto mostrado: s\xed",
+   "txt": "Estado: Cancelado \xb7 tareas 3 de 3 (abiertas sin cancelar: 0) \xb7 programaciones vivas: 0 \xb7 invitaci\xf3n de este encargo: Revocada, la del otro encargo: Invitado \xb7 impacto mostrado: s\xed",
    "errs": []
   },
   "pasos": [
@@ -23784,7 +23836,7 @@ window.HISTORIAS = [
     "cap": "cNV-A03-00",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "As\xed arranca",
-    "texto": "Estado base de la maqueta, como Sof\xeda Socia. El caso no hace nada antes de este punto.",
+    "texto": "Mario ya hab\xeda invitado a dos personas al portal: una asesora solo para este encargo y un colaborador solo para el encargo del AG 2024. El caso no hace nada antes de este punto.",
     "a": []
    },
    {
@@ -23951,7 +24003,7 @@ window.HISTORIAS = [
     "cap": "cNV-A03-08",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Antes de confirmar se ve el impacto y el avance para facturar; despu\xe9s el encargo queda Cancelado, las tareas se cierran como Cancelada sin borrarse, las programaciones se detienen y las invitaciones se revocan. Resultado obtenido: Estado: Cancelado \xb7 tareas 3 de 3 (abiertas sin cancelar: 0) \xb7 programaciones vivas: 0 \xb7 invitaciones vigentes: 0 \xb7 impacto mostrado: s\xed.",
+    "texto": "Resultado esperado: Antes de confirmar se ve el impacto y el avance para facturar; despu\xe9s el encargo queda Cancelado, las tareas se cierran como Cancelada sin borrarse, las programaciones se detienen y se revocan solo las invitaciones que daban acceso a este encargo: la del otro encargo del cliente se conserva. Resultado obtenido: Estado: Cancelado \xb7 tareas 3 de 3 (abiertas sin cancelar: 0) \xb7 programaciones vivas: 0 \xb7 invitaci\xf3n de este encargo: Revocada, la del otro encargo: Invitado \xb7 impacto mostrado: s\xed.",
     "a": [
      [
       "look",
@@ -24183,32 +24235,33 @@ window.HISTORIAS = [
   "tipo": "caso",
   "grupo": "Novedades",
   "roles": [
+   "C-ADM",
    "T-GER",
    "T-SOC"
   ],
-  "titulo": "NV-A05 \xb7 Se cancela una sola obligaci\xf3n: el IM lo presenta la matriz",
-  "perfil": "firma",
-  "resumen": "El cliente informa que el informe maestro lo presenta la casa matriz. El gerente lo marca No aplica con soporte, la socia aprueba y luego se revierte.",
-  "ficha": "Caso automatizado NV-A05 \xb7 Novedades \xb7 empieza Andr\xe9s (T-GER)",
-  "esperado": "Sin soporte no se pide; con soporte y aprobaci\xf3n de la socia el IM queda No aplica y su programaci\xf3n y tareas se cancelan; DI e IL no cambian; al revertir vuelve a Pendiente con la programaci\xf3n pausada para revisar.",
+  "titulo": "NV-A05 \xb7 Se cancela una sola obligaci\xf3n: el cliente ya no pertenece a un grupo multinacional",
+  "perfil": "cliente",
+  "resumen": "El cliente informa que al cierre del a\xf1o ya no pertenec\xeda a un grupo multinacional: el informe maestro deja de aplicarle. Carga el certificado, el gerente pide el No aplica con ese soporte, la socia aprueba y luego lo revierte.",
+  "ficha": "Caso automatizado NV-A05 \xb7 Novedades \xb7 empieza Mario (C-ADM)",
+  "esperado": "El soporte es un archivo del expediente que carga el cliente; sin soporte no se pide; con soporte y aprobaci\xf3n de la socia el IM queda No aplica y su programaci\xf3n y tareas se cancelan; DI e IL no cambian; revertir exige motivo y deja la programaci\xf3n pausada para revisar.",
   "verif": {
    "ok": true,
-   "txt": "Sin soporte bloqueado: 1 \xb7 aprobado: IM No aplica, programaci\xf3n Cancelada, tareas IM abiertas 0 \xb7 DI Pendiente e IL Pendiente sin cambio \xb7 tras revertir: IM Pendiente, programaci\xf3n pausada para revisar",
+   "txt": "Sin soporte y sin motivo bloqueados: 2 \xb7 soporte: RI-01 (certificado-composicion-accionaria-2025.pdf) \xb7 aprobado: IM No aplica, programaci\xf3n Cancelada, tareas IM abiertas 0 \xb7 DI Pendiente e IL Pendiente sin cambio \xb7 tras revertir: IM Pendiente, programaci\xf3n pausada para revisar",
    "errs": []
   },
   "pasos": [
    {
     "cap": "cNV-A05-00",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "As\xed arranca",
-    "texto": "Estado base de la maqueta, como Andr\xe9s Gerente. El caso no hace nada antes de este punto.",
+    "texto": "Estado base de la maqueta, como Mario Cliente. El caso no hace nada antes de este punto.",
     "a": []
    },
    {
     "cap": "cNV-A05-00",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Abrir el encargo de EMPRESA DEMO",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el encargo de EMPRESA DEMO.",
+    "actor": "Mario (C-ADM)",
+    "titulo": "En el portal, pulsar Cargar archivos de EMPRESA DEMO",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. En el portal, pulsar Cargar archivos de EMPRESA DEMO.",
     "a": [
      [
       "click",
@@ -24218,6 +24271,110 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-A05-01",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado de: en el portal, pulsar Cargar archivos de EMPRESA DEMO",
+    "texto": "Despu\xe9s de en el portal, pulsar Cargar archivos de EMPRESA DEMO: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A05-01",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Pulsar Documento de soporte",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Documento de soporte.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A05-02",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado de: pulsar Documento de soporte",
+    "texto": "Despu\xe9s de pulsar Documento de soporte: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A05-02",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Elegir el certificado de composici\xf3n accionaria y cargarlo: queda en el expediente",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Elegir el certificado de composici\xf3n accionaria y cargarlo: queda en el expediente.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A05-03",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado: queda en el expediente",
+    "texto": "Despu\xe9s de elegir el certificado de composici\xf3n accionaria y cargarlo: queda en el expediente. El sistema responde: \xabDocumento recibido: RI-01 en el expediente\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A05-03",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Andr\xe9s (gerente del encargo).",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A05-04",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "Despu\xe9s de ahora entra Andr\xe9s (gerente del encargo): la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A05-04",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir el encargo de EMPRESA DEMO",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el encargo de EMPRESA DEMO.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A05-05",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Resultado de: abrir el encargo de EMPRESA DEMO",
     "texto": "Despu\xe9s de abrir el encargo de EMPRESA DEMO: la pantalla queda como se ve.",
@@ -24229,7 +24386,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-A05-01",
+    "cap": "cNV-A05-05",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Pulsar No aplica en el IM",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar No aplica en el IM.",
@@ -24241,7 +24398,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-A05-02",
+    "cap": "cNV-A05-06",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Resultado de: pulsar No aplica en el IM",
     "texto": "Despu\xe9s de pulsar No aplica en el IM: la pantalla queda como se ve.",
@@ -24253,7 +24410,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-A05-02",
+    "cap": "cNV-A05-06",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Escribir el motivo y pedir sin soporte: bloqueado",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir el motivo y pedir sin soporte: bloqueado.",
@@ -24265,10 +24422,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-A05-03",
+    "cap": "cNV-A05-07",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Resultado: bloqueado",
-    "texto": "Despu\xe9s de escribir el motivo y pedir sin soporte: bloqueado. El sistema responde: \xabAdjunte el soporte: sin \xe9l no se marca No aplica\xbb.",
+    "texto": "Despu\xe9s de escribir el motivo y pedir sin soporte: bloqueado. El sistema responde: \xabElija el soporte en el expediente: sin \xe9l no se marca No aplica\xbb.",
     "a": [
      [
       "look",
@@ -24281,10 +24438,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-A05-03",
+    "cap": "cNV-A05-07",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Adjuntar la carta del grupo y pedir aprobaci\xf3n",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Adjuntar la carta del grupo y pedir aprobaci\xf3n.",
+    "titulo": "Elegir el certificado en el expediente y pedir aprobaci\xf3n",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Elegir el certificado en el expediente y pedir aprobaci\xf3n.",
     "a": [
      [
       "click",
@@ -24293,10 +24450,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-A05-04",
+    "cap": "cNV-A05-08",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado de: adjuntar la carta del grupo y pedir aprobaci\xf3n",
-    "texto": "Despu\xe9s de adjuntar la carta del grupo y pedir aprobaci\xf3n: la pantalla queda como se ve. El sistema responde: \xabPedido enviado a la socia\xbb.",
+    "titulo": "Resultado de: elegir el certificado en el expediente y pedir aprobaci\xf3n",
+    "texto": "Despu\xe9s de elegir el certificado en el expediente y pedir aprobaci\xf3n: la pantalla queda como se ve. El sistema responde: \xabPedido enviado a la socia\xbb.",
     "a": [
      [
       "look",
@@ -24309,7 +24466,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-A05-04",
+    "cap": "cNV-A05-08",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Ahora entra Sof\xeda (socia)",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia).",
@@ -24321,7 +24478,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-A05-05",
+    "cap": "cNV-A05-09",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Resultado de: ahora entra Sof\xeda (socia)",
     "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
@@ -24337,7 +24494,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-A05-05",
+    "cap": "cNV-A05-09",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Abrir el encargo",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el encargo.",
@@ -24349,7 +24506,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-A05-06",
+    "cap": "cNV-A05-10",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Resultado de: abrir el encargo",
     "texto": "Despu\xe9s de abrir el encargo: la pantalla queda como se ve.",
@@ -24361,7 +24518,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-A05-06",
+    "cap": "cNV-A05-10",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Aprobar el No aplica del IM",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Aprobar el No aplica del IM.",
@@ -24373,7 +24530,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-A05-07",
+    "cap": "cNV-A05-11",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Resultado de: aprobar el No aplica del IM",
     "texto": "Despu\xe9s de aprobar el No aplica del IM: la pantalla queda como se ve. El sistema responde: \xabIM en No aplica; las dem\xe1s obligaciones no cambian\xbb.",
@@ -24389,10 +24546,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-A05-07",
+    "cap": "cNV-A05-11",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Revertir a Pendiente",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Revertir a Pendiente.",
+    "titulo": "Pulsar Revertir: pide el motivo",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Revertir: pide el motivo.",
     "a": [
      [
       "click",
@@ -24401,10 +24558,34 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-A05-08",
+    "cap": "cNV-A05-12",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado de: revertir a Pendiente",
-    "texto": "Despu\xe9s de revertir a Pendiente: la pantalla queda como se ve. El sistema responde: \xabIM vuelve a Pendiente; revise su programaci\xf3n\xbb.",
+    "titulo": "Resultado: pide el motivo",
+    "texto": "Despu\xe9s de pulsar Revertir: pide el motivo.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A05-12",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Revertir sin motivo: bloqueado",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Revertir sin motivo: bloqueado.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A05-13",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado: bloqueado",
+    "texto": "Despu\xe9s de revertir sin motivo: bloqueado. El sistema responde: \xabEscriba el motivo: toda marcha atr\xe1s queda explicada\xbb.",
     "a": [
      [
       "look",
@@ -24417,10 +24598,38 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-A05-09",
+    "cap": "cNV-A05-13",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Escribir el motivo y revertir",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir el motivo y revertir.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A05-14",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado de: escribir el motivo y revertir",
+    "texto": "Despu\xe9s de escribir el motivo y revertir: la pantalla queda como se ve. El sistema responde: \xabIM vuelve a Pendiente; revise su programaci\xf3n\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-A05-15",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Sin soporte no se pide; con soporte y aprobaci\xf3n de la socia el IM queda No aplica y su programaci\xf3n y tareas se cancelan; DI e IL no cambian; al revertir vuelve a Pendiente con la programaci\xf3n pausada para revisar. Resultado obtenido: Sin soporte bloqueado: 1 \xb7 aprobado: IM No aplica, programaci\xf3n Cancelada, tareas IM abiertas 0 \xb7 DI Pendiente e IL Pendiente sin cambio \xb7 tras revertir: IM Pendiente, programaci\xf3n pausada para revisar.",
+    "texto": "Resultado esperado: El soporte es un archivo del expediente que carga el cliente; sin soporte no se pide; con soporte y aprobaci\xf3n de la socia el IM queda No aplica y su programaci\xf3n y tareas se cancelan; DI e IL no cambian; revertir exige motivo y deja la programaci\xf3n pausada para revisar. Resultado obtenido: Sin soporte y sin motivo bloqueados: 2 \xb7 soporte: RI-01 (certificado-composicion-accionaria-2025.pdf) \xb7 aprobado: IM No aplica, programaci\xf3n Cancelada, tareas IM abiertas 0 \xb7 DI Pendiente e IL Pendiente sin cambio \xb7 tras revertir: IM Pendiente, programaci\xf3n pausada para revisar.",
     "a": [
      [
       "look",
@@ -24525,6 +24734,10 @@ window.HISTORIAS = [
      [
       "look",
       1
+     ],
+     [
+      "look",
+      2
      ]
     ]
    },
@@ -24536,7 +24749,7 @@ window.HISTORIAS = [
     "a": [
      [
       "click",
-      2
+      3
      ]
     ]
    },
@@ -24573,7 +24786,12 @@ window.HISTORIAS = [
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Resultado: el acceso del cliente venci\xf3",
     "texto": "Despu\xe9s de cerrar el reloj: el acceso del cliente venci\xf3.",
-    "a": []
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
    },
    {
     "cap": "cNV-A06-06",
@@ -25177,16 +25395,18 @@ window.HISTORIAS = [
   "roles": [
    "T-GER",
    "T-SOC",
+   "T-DOC",
+   "T-QA",
    "C-ADM"
   ],
   "titulo": "NV-B04 \xb7 La versi\xf3n publicada tiene un error: nace la versi\xf3n 2",
   "perfil": "firma",
-  "resumen": "Tras publicar la versi\xf3n 1 de TECNOLOG\xcdA SIMULADA, el cliente detecta un error de digitaci\xf3n.",
+  "resumen": "Tras publicar la versi\xf3n 1 de TECNOLOG\xcdA SIMULADA, el cliente detecta un error de digitaci\xf3n en la secci\xf3n 3.2.",
   "ficha": "Caso automatizado NV-B04 \xb7 Novedades \xb7 empieza Andr\xe9s (T-GER)",
-  "esperado": "La versi\xf3n 1 no se edita ni se sobrescribe; se abre la 2 con motivo; vuelve a necesitar C-EMI; el cliente ve la 2 vigente y la 1 Reemplazada y descargable.",
+  "esperado": "La versi\xf3n 1 no se edita ni se sobrescribe; se abre la 2 con motivo; no se puede aprobar igual a la 1: el documentador corrige, calidad revisa la correcci\xf3n y la socia aprueba de nuevo; el cliente ve la 2 vigente y la 1 Reemplazada y descargable.",
   "verif": {
    "ok": true,
-   "txt": "Vigente: v2 \xb7 v1 Reemplazada con su huella intacta: s\xed \xb7 publicar sin C-EMI bloqueado: true \xb7 sin motivo bloqueado: 1 \xb7 entregables muestran la v1 Reemplazada: s\xed",
+   "txt": "Vigente: v2 \xb7 v1 Reemplazada con su huella intacta: s\xed \xb7 aprobar la v2 sin cambios bloqueado: true \xb7 sin motivo bloqueado: 1 \xb7 calidad revis\xf3 la correcci\xf3n: Carla Calidad \xb7 entregables muestran la v1 Reemplazada: s\xed",
    "errs": []
   },
   "pasos": [
@@ -25304,34 +25524,6 @@ window.HISTORIAS = [
    {
     "cap": "cNV-B04-04",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Publicar sin C-EMI: bloqueado",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Publicar sin C-EMI: bloqueado.",
-    "a": [
-     [
-      "click",
-      3
-     ]
-    ]
-   },
-   {
-    "cap": "cNV-B04-05",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado: bloqueado",
-    "texto": "Despu\xe9s de publicar sin C-EMI: bloqueado. El sistema responde: \xabNo se publica: falta la aprobaci\xf3n del socio (C-EMI)\xbb.",
-    "a": [
-     [
-      "look",
-      1
-     ],
-     [
-      "look",
-      2
-     ]
-    ]
-   },
-   {
-    "cap": "cNV-B04-05",
-    "actor": "Andr\xe9s (T-GER)",
     "titulo": "Ahora entra Sof\xeda (socia)",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia).",
     "a": [
@@ -25342,7 +25534,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B04-06",
+    "cap": "cNV-B04-05",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Resultado de: ahora entra Sof\xeda (socia)",
     "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
@@ -25358,7 +25550,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B04-06",
+    "cap": "cNV-B04-05",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Abrir TECNOLOG\xcdA SIMULADA",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir TECNOLOG\xcdA SIMULADA.",
@@ -25370,7 +25562,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B04-07",
+    "cap": "cNV-B04-06",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Resultado de: abrir TECNOLOG\xcdA SIMULADA",
     "texto": "Despu\xe9s de abrir TECNOLOG\xcdA SIMULADA: la pantalla queda como se ve.",
@@ -25382,7 +25574,375 @@ window.HISTORIAS = [
     ]
    },
    {
+    "cap": "cNV-B04-06",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Aprobar la versi\xf3n 2 sin que nada haya cambiado: bloqueado",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Aprobar la versi\xf3n 2 sin que nada haya cambiado: bloqueado.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
     "cap": "cNV-B04-07",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado: bloqueado",
+    "texto": "Despu\xe9s de aprobar la versi\xf3n 2 sin que nada haya cambiado: bloqueado. El sistema responde: \xabC-EMI bloqueada: la versi\xf3n 2 no tiene ninguna correcci\xf3n frente a la 1 (RN-PT-106)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-07",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Ahora entra Diego (documentador / analista)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Diego (documentador / analista).",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-08",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: ahora entra Diego (documentador / analista)",
+    "texto": "Despu\xe9s de ahora entra Diego (documentador / analista): la pantalla queda como se ve. El sistema responde: \xabAhora es Diego Documentador (Documentador / analista)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-08",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir el documento de TECNOLOG\xcdA SIMULADA",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el documento de TECNOLOG\xcdA SIMULADA.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-09",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: abrir el documento de TECNOLOG\xcdA SIMULADA",
+    "texto": "Despu\xe9s de abrir el documento de TECNOLOG\xcdA SIMULADA: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-09",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Elegir la secci\xf3n 3.2, donde est\xe1 el error",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Elegir la secci\xf3n 3.2, donde est\xe1 el error.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-10",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: elegir la secci\xf3n 3.2, donde est\xe1 el error",
+    "texto": "Despu\xe9s de elegir la secci\xf3n 3.2, donde est\xe1 el error: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-10",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Pulsar Editar el texto",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Editar el texto.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-11",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: pulsar Editar el texto",
+    "texto": "Despu\xe9s de pulsar Editar el texto: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-11",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Corregir el texto y guardar: la secci\xf3n vuelve a revisi\xf3n",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Corregir el texto y guardar: la secci\xf3n vuelve a revisi\xf3n.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-12",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: la secci\xf3n vuelve a revisi\xf3n",
+    "texto": "Despu\xe9s de corregir el texto y guardar: la secci\xf3n vuelve a revisi\xf3n. El sistema responde: \xabSecci\xf3n guardada (versi\xf3n 1)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-12",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Aprobar la secci\xf3n corregida",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Aprobar la secci\xf3n corregida.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-13",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: aprobar la secci\xf3n corregida",
+    "texto": "Despu\xe9s de aprobar la secci\xf3n corregida: la pantalla queda como se ve. El sistema responde: \xabEl 3.2 queda Aprobado \xb7 avance 100 %\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-13",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Verificar el documento de nuevo",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Verificar el documento de nuevo.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-14",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: verificar el documento de nuevo",
+    "texto": "Despu\xe9s de verificar el documento de nuevo: la pantalla queda como se ve. El sistema responde: \xabDocumento en Candidato: puede ir a la firma del socio\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-14",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Ahora entra Carla (revisora de calidad)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Carla (revisora de calidad).",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-15",
+    "actor": "Carla (T-QA)",
+    "titulo": "Resultado de: ahora entra Carla (revisora de calidad)",
+    "texto": "Despu\xe9s de ahora entra Carla (revisora de calidad): la pantalla queda como se ve. El sistema responde: \xabAhora es Carla Calidad (Revisora de calidad)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-15",
+    "actor": "Carla (T-QA)",
+    "titulo": "Abrir TECNOLOG\xcdA SIMULADA",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir TECNOLOG\xcdA SIMULADA.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-16",
+    "actor": "Carla (T-QA)",
+    "titulo": "Resultado de: abrir TECNOLOG\xcdA SIMULADA",
+    "texto": "Despu\xe9s de abrir TECNOLOG\xcdA SIMULADA: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-16",
+    "actor": "Carla (T-QA)",
+    "titulo": "Pulsar Revisar la correcci\xf3n: qu\xe9 cambi\xf3 frente a la versi\xf3n 1",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Revisar la correcci\xf3n: qu\xe9 cambi\xf3 frente a la versi\xf3n 1.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-17",
+    "actor": "Carla (T-QA)",
+    "titulo": "Resultado: qu\xe9 cambi\xf3 frente a la versi\xf3n 1",
+    "texto": "Despu\xe9s de pulsar Revisar la correcci\xf3n: qu\xe9 cambi\xf3 frente a la versi\xf3n 1.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-17",
+    "actor": "Carla (T-QA)",
+    "titulo": "Escribir la conclusi\xf3n y dejar revisada",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir la conclusi\xf3n y dejar revisada.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-18",
+    "actor": "Carla (T-QA)",
+    "titulo": "Resultado de: escribir la conclusi\xf3n y dejar revisada",
+    "texto": "Despu\xe9s de escribir la conclusi\xf3n y dejar revisada: la pantalla queda como se ve. El sistema responde: \xabVersi\xf3n 2 revisada por calidad: ya puede pedirse la aprobaci\xf3n del socio\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-18",
+    "actor": "Carla (T-QA)",
+    "titulo": "Ahora entra Sof\xeda (socia)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia).",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-19",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado de: ahora entra Sof\xeda (socia)",
+    "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-19",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Abrir TECNOLOG\xcdA SIMULADA",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir TECNOLOG\xcdA SIMULADA.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-20",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado de: abrir TECNOLOG\xcdA SIMULADA",
+    "texto": "Despu\xe9s de abrir TECNOLOG\xcdA SIMULADA: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B04-20",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Aprobar de nuevo la emisi\xf3n",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Aprobar de nuevo la emisi\xf3n.",
@@ -25394,7 +25954,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B04-08",
+    "cap": "cNV-B04-21",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Resultado de: aprobar de nuevo la emisi\xf3n",
     "texto": "Despu\xe9s de aprobar de nuevo la emisi\xf3n: la pantalla queda como se ve. El sistema responde: \xabCompuerta C-EMI aprobada\xbb.",
@@ -25410,7 +25970,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B04-08",
+    "cap": "cNV-B04-21",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Ahora entra Andr\xe9s (gerente del encargo)",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Andr\xe9s (gerente del encargo).",
@@ -25422,7 +25982,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B04-09",
+    "cap": "cNV-B04-22",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Resultado de: ahora entra Andr\xe9s (gerente del encargo)",
     "texto": "Despu\xe9s de ahora entra Andr\xe9s (gerente del encargo): la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
@@ -25438,7 +25998,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B04-09",
+    "cap": "cNV-B04-22",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Abrir el documento",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el documento.",
@@ -25450,7 +26010,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B04-10",
+    "cap": "cNV-B04-23",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Resultado de: abrir el documento",
     "texto": "Despu\xe9s de abrir el documento: la pantalla queda como se ve.",
@@ -25462,7 +26022,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B04-10",
+    "cap": "cNV-B04-23",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Publicar la versi\xf3n 2",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Publicar la versi\xf3n 2.",
@@ -25474,7 +26034,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B04-11",
+    "cap": "cNV-B04-24",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Resultado de: publicar la versi\xf3n 2",
     "texto": "Despu\xe9s de publicar la versi\xf3n 2: la pantalla queda como se ve. El sistema responde: \xabVersi\xf3n 2 publicada (inmutable): el cliente ya ve los entregables y puede presentar\xbb.",
@@ -25490,7 +26050,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B04-11",
+    "cap": "cNV-B04-24",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Ahora entra Tatiana (administradora del cliente)",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Tatiana (administradora del cliente).",
@@ -25502,7 +26062,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B04-12",
+    "cap": "cNV-B04-25",
     "actor": "Tatiana (C-ADM)",
     "titulo": "Resultado de: ahora entra Tatiana (administradora del cliente)",
     "texto": "Despu\xe9s de ahora entra Tatiana (administradora del cliente): la pantalla queda como se ve. El sistema responde: \xabAhora es Tatiana Cliente (Administradora del cliente)\xbb.",
@@ -25518,7 +26078,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B04-12",
+    "cap": "cNV-B04-25",
     "actor": "Tatiana (C-ADM)",
     "titulo": "Paso 2: Ver entregables: la v2 vigente y la v1 Reemplazada",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Paso 2: Ver entregables: la v2 vigente y la v1 Reemplazada.",
@@ -25530,7 +26090,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B04-13",
+    "cap": "cNV-B04-26",
     "actor": "Tatiana (C-ADM)",
     "titulo": "Resultado: Ver entregables: la v2 vigente y la v1 Reemplazada",
     "texto": "Despu\xe9s de paso 2: Ver entregables: la v2 vigente y la v1 Reemplazada.",
@@ -25542,10 +26102,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B04-14",
+    "cap": "cNV-B04-27",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: La versi\xf3n 1 no se edita ni se sobrescribe; se abre la 2 con motivo; vuelve a necesitar C-EMI; el cliente ve la 2 vigente y la 1 Reemplazada y descargable. Resultado obtenido: Vigente: v2 \xb7 v1 Reemplazada con su huella intacta: s\xed \xb7 publicar sin C-EMI bloqueado: true \xb7 sin motivo bloqueado: 1 \xb7 entregables muestran la v1 Reemplazada: s\xed.",
+    "texto": "Resultado esperado: La versi\xf3n 1 no se edita ni se sobrescribe; se abre la 2 con motivo; no se puede aprobar igual a la 1: el documentador corrige, calidad revisa la correcci\xf3n y la socia aprueba de nuevo; el cliente ve la 2 vigente y la 1 Reemplazada y descargable. Resultado obtenido: Vigente: v2 \xb7 v1 Reemplazada con su huella intacta: s\xed \xb7 aprobar la v2 sin cambios bloqueado: true \xb7 sin motivo bloqueado: 1 \xb7 calidad revis\xf3 la correcci\xf3n: Carla Calidad \xb7 entregables muestran la v1 Reemplazada: s\xed.",
     "a": [
      [
       "look",
@@ -25970,16 +26530,19 @@ window.HISTORIAS = [
   "tipo": "caso",
   "grupo": "Novedades",
   "roles": [
-   "T-SOC"
+   "T-SOC",
+   "T-DOC",
+   "T-GER",
+   "C-ADM"
   ],
   "titulo": "NV-B05 \xb7 Ya presentada, se descubre un error en la declaraci\xf3n informativa",
   "perfil": "firma",
-  "resumen": "En un encargo presentado se omiti\xf3 una operaci\xf3n. La socia corrige la DI.",
+  "resumen": "En FARMA DEMOSTRATIVA, ya presentada, se omiti\xf3 una operaci\xf3n. La socia abre la correcci\xf3n de la DI.",
   "ficha": "Caso automatizado NV-B05 \xb7 Novedades \xb7 empieza Sof\xeda (T-SOC)",
-  "esperado": "Se crea un encargo de correcci\xf3n enlazado con la sanci\xf3n reducida al 50 %; lo presentado queda intacto; al cargar el acuse, la DI original queda Corregida.",
+  "esperado": "Se crea un encargo de correcci\xf3n enlazado; lo presentado queda intacto; el documentador agrega la operaci\xf3n y el sistema calcula la sanci\xf3n sobre lo omitido, reducida al 50 %; el XML sale con concepto 2; la socia aprueba, el gerente publica y la DI original queda Corregida solo cuando el cliente carga el acuse.",
   "verif": {
    "ok": true,
-   "txt": "Correcci\xf3n ENC-25-008-C1 enlazada \xb7 sanci\xf3n reducida al 50 %: s\xed \xb7 original al crear: Presentada \xb7 operaciones del original 2 de 2 \xb7 al cargar el acuse: Corregida",
+   "txt": "Correcci\xf3n ENC-25-008-C1 enlazada \xb7 original al crear: Presentada \xb7 operaciones del original 2 de 2, de la correcci\xf3n 3 \xb7 Sanci\xf3n por lo omitido ($ 480.000.000): $ 3.120.000, ya con la reducci\xf3n del 50 % (260-11 B6) [Verificar con asesor] \xb7 XML concepto 2 \xb7 aprob\xf3 Sof\xeda Socia \xb7 acuse cargado por Rosa Farma \xb7 DI original: Corregida",
    "errs": []
   },
   "pasos": [
@@ -26017,8 +26580,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-B05-01",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Pulsar Corregir en la DI: ver la sanci\xf3n",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Corregir en la DI: ver la sanci\xf3n.",
+    "titulo": "Pulsar Corregir en la DI: c\xf3mo se sanciona y qu\xe9 recorre",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Corregir en la DI: c\xf3mo se sanciona y qu\xe9 recorre.",
     "a": [
      [
       "click",
@@ -26029,8 +26592,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-B05-02",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado: ver la sanci\xf3n",
-    "texto": "Despu\xe9s de pulsar Corregir en la DI: ver la sanci\xf3n.",
+    "titulo": "Resultado: c\xf3mo se sanciona y qu\xe9 recorre",
+    "texto": "Despu\xe9s de pulsar Corregir en la DI: c\xf3mo se sanciona y qu\xe9 recorre.",
     "a": [
      [
       "look",
@@ -26059,26 +26622,58 @@ window.HISTORIAS = [
      [
       "look",
       1
+     ],
+     [
+      "look",
+      2
      ]
     ]
    },
    {
     "cap": "cNV-B05-03",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Agregar la operaci\xf3n omitida en la correcci\xf3n",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Agregar la operaci\xf3n omitida en la correcci\xf3n.",
+    "titulo": "Ahora entra Diego (documentador / analista)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Diego (documentador / analista).",
     "a": [
      [
       "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: ahora entra Diego (documentador / analista)",
+    "texto": "Despu\xe9s de ahora entra Diego (documentador / analista): la pantalla queda como se ve. El sistema responde: \xabAhora es Diego Documentador (Documentador / analista)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
       2
      ]
     ]
    },
    {
     "cap": "cNV-B05-04",
-    "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado de: agregar la operaci\xf3n omitida en la correcci\xf3n",
-    "texto": "Despu\xe9s de agregar la operaci\xf3n omitida en la correcci\xf3n: la pantalla queda como se ve.",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir la correcci\xf3n ENC-25-008-C1 \xb7 Matriz",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir la correcci\xf3n ENC-25-008-C1 \xb7 Matriz.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: abrir la correcci\xf3n ENC-25-008-C1 \xb7 Matriz",
+    "texto": "Despu\xe9s de abrir la correcci\xf3n ENC-25-008-C1 \xb7 Matriz: la pantalla queda como se ve.",
     "a": [
      [
       "look",
@@ -26087,10 +26682,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-04",
-    "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Cargar el acuse de la correcci\xf3n",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Cargar el acuse de la correcci\xf3n.",
+    "cap": "cNV-B05-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Pulsar Operaci\xf3n: fila nueva para la operaci\xf3n omitida",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Operaci\xf3n: fila nueva para la operaci\xf3n omitida.",
     "a": [
      [
       "click",
@@ -26099,10 +26694,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-05",
-    "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado de: cargar el acuse de la correcci\xf3n",
-    "texto": "Despu\xe9s de cargar el acuse de la correcci\xf3n: la pantalla queda como se ve. El sistema responde: \xabDI de ENC-25-008 queda Corregida\xbb.",
+    "cap": "cNV-B05-06",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: fila nueva para la operaci\xf3n omitida",
+    "texto": "Despu\xe9s de pulsar Operaci\xf3n: fila nueva para la operaci\xf3n omitida.",
     "a": [
      [
       "look",
@@ -26112,9 +26707,397 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-B05-06",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Escribir el monto omitido: $ 480 millones. El sistema calcula la sanci\xf3n",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir el monto omitido: $ 480 millones. El sistema calcula la sanci\xf3n.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-07",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: $ 480 millones. El sistema calcula la sanci\xf3n",
+    "texto": "Despu\xe9s de escribir el monto omitido: $ 480 millones. El sistema calcula la sanci\xf3n.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-07",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Generar el paquete: XML de reemplazo con concepto 2",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Generar el paquete: XML de reemplazo con concepto 2.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-08",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: XML de reemplazo con concepto 2",
+    "texto": "Despu\xe9s de generar el paquete: XML de reemplazo con concepto 2. El sistema responde: \xabXML 1125 de reemplazo (concepto 2) generado\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-08",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Ahora entra Sof\xeda (socia)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia).",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-09",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado de: ahora entra Sof\xeda (socia)",
+    "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-09",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Abrir la correcci\xf3n ENC-25-008-C1",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir la correcci\xf3n ENC-25-008-C1.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-10",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado de: abrir la correcci\xf3n ENC-25-008-C1",
+    "texto": "Despu\xe9s de abrir la correcci\xf3n ENC-25-008-C1: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-10",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Aprobar la emisi\xf3n de la correcci\xf3n",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Aprobar la emisi\xf3n de la correcci\xf3n.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-11",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado de: aprobar la emisi\xf3n de la correcci\xf3n",
+    "texto": "Despu\xe9s de aprobar la emisi\xf3n de la correcci\xf3n: la pantalla queda como se ve. El sistema responde: \xabCompuerta C-EMI aprobada\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-11",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Andr\xe9s (gerente del encargo).",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-12",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "Despu\xe9s de ahora entra Andr\xe9s (gerente del encargo): la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-12",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir la correcci\xf3n ENC-25-008-C1",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir la correcci\xf3n ENC-25-008-C1.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-13",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: abrir la correcci\xf3n ENC-25-008-C1",
+    "texto": "Despu\xe9s de abrir la correcci\xf3n ENC-25-008-C1: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-13",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Publicar la correcci\xf3n: el cliente ya puede presentarla",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Publicar la correcci\xf3n: el cliente ya puede presentarla.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-14",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: el cliente ya puede presentarla",
+    "texto": "Despu\xe9s de publicar la correcci\xf3n: el cliente ya puede presentarla. El sistema responde: \xabVersi\xf3n 1 publicada (inmutable): el cliente ya ve los entregables y puede presentar\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-14",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Ahora entra Rosa (administradora del cliente)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Rosa (administradora del cliente).",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-15",
+    "actor": "Rosa (C-ADM)",
+    "titulo": "Resultado de: ahora entra Rosa (administradora del cliente)",
+    "texto": "Despu\xe9s de ahora entra Rosa (administradora del cliente): la pantalla queda como se ve. El sistema responde: \xabAhora es Rosa Farma (Administradora del cliente)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-15",
+    "actor": "Rosa (C-ADM)",
+    "titulo": "En el portal, paso 3 de la correcci\xf3n: Cargar acuses",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. En el portal, paso 3 de la correcci\xf3n: Cargar acuses.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-16",
+    "actor": "Rosa (C-ADM)",
+    "titulo": "Resultado: Cargar acuses",
+    "texto": "Despu\xe9s de en el portal, paso 3 de la correcci\xf3n: Cargar acuses.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-16",
+    "actor": "Rosa (C-ADM)",
+    "titulo": "Pulsar Cargar acuse de la DI",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Cargar acuse de la DI.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-17",
+    "actor": "Rosa (C-ADM)",
+    "titulo": "Resultado de: pulsar Cargar acuse de la DI",
+    "texto": "Despu\xe9s de pulsar Cargar acuse de la DI: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-17",
+    "actor": "Rosa (C-ADM)",
+    "titulo": "Elegir el archivo del acuse",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Elegir el archivo del acuse.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-18",
+    "actor": "Rosa (C-ADM)",
+    "titulo": "Resultado de: elegir el archivo del acuse",
+    "texto": "Despu\xe9s de elegir el archivo del acuse: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-18",
+    "actor": "Rosa (C-ADM)",
+    "titulo": "Escribir el n\xfamero del formulario",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir el n\xfamero del formulario.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-19",
+    "actor": "Rosa (C-ADM)",
+    "titulo": "Resultado de: escribir el n\xfamero del formulario",
+    "texto": "Despu\xe9s de escribir el n\xfamero del formulario: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-19",
+    "actor": "Rosa (C-ADM)",
+    "titulo": "Escribir la fecha de presentaci\xf3n",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir la fecha de presentaci\xf3n.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-20",
+    "actor": "Rosa (C-ADM)",
+    "titulo": "Resultado de: escribir la fecha de presentaci\xf3n",
+    "texto": "Despu\xe9s de escribir la fecha de presentaci\xf3n: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-20",
+    "actor": "Rosa (C-ADM)",
+    "titulo": "Cargar el acuse: la DI original queda Corregida",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Cargar el acuse: la DI original queda Corregida.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-21",
+    "actor": "Rosa (C-ADM)",
+    "titulo": "Resultado: la DI original queda Corregida",
+    "texto": "Despu\xe9s de cargar el acuse: la DI original queda Corregida. El sistema responde: \xabAcuse de DI cargado: encargo Presentado\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-22",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Se crea un encargo de correcci\xf3n enlazado con la sanci\xf3n reducida al 50 %; lo presentado queda intacto; al cargar el acuse, la DI original queda Corregida. Resultado obtenido: Correcci\xf3n ENC-25-008-C1 enlazada \xb7 sanci\xf3n reducida al 50 %: s\xed \xb7 original al crear: Presentada \xb7 operaciones del original 2 de 2 \xb7 al cargar el acuse: Corregida.",
+    "texto": "Resultado esperado: Se crea un encargo de correcci\xf3n enlazado; lo presentado queda intacto; el documentador agrega la operaci\xf3n y el sistema calcula la sanci\xf3n sobre lo omitido, reducida al 50 %; el XML sale con concepto 2; la socia aprueba, el gerente publica y la DI original queda Corregida solo cuando el cliente carga el acuse. Resultado obtenido: Correcci\xf3n ENC-25-008-C1 enlazada \xb7 original al crear: Presentada \xb7 operaciones del original 2 de 2, de la correcci\xf3n 3 \xb7 Sanci\xf3n por lo omitido ($ 480.000.000): $ 3.120.000, ya con la reducci\xf3n del 50 % (260-11 B6) [Verificar con asesor] \xb7 XML concepto 2 \xb7 aprob\xf3 Sof\xeda Socia \xb7 acuse cargado por Rosa Farma \xb7 DI original: Corregida.",
     "a": [
      [
       "look",
@@ -26293,8 +27276,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-C01-00",
     "actor": "Diego (T-DOC)",
-    "titulo": "Abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente.",
+    "titulo": "Abrir EMPRESA DEMO \xb7 Formularios: Archivos del cliente",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Formularios: Archivos del cliente.",
     "a": [
      [
       "click",
@@ -26305,8 +27288,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-C01-01",
     "actor": "Diego (T-DOC)",
-    "titulo": "Resultado: Archivos recibidos del cliente",
-    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente.",
+    "titulo": "Resultado: Archivos del cliente",
+    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Formularios: Archivos del cliente.",
     "a": [
      [
       "look",
@@ -26317,8 +27300,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-C01-01",
     "actor": "Diego (T-DOC)",
-    "titulo": "Pulsar Cargar archivo",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Cargar archivo.",
+    "titulo": "Pulsar Importar matriz del cliente",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Importar matriz del cliente.",
     "a": [
      [
       "click",
@@ -26329,8 +27312,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-C01-02",
     "actor": "Diego (T-DOC)",
-    "titulo": "Resultado de: pulsar Cargar archivo",
-    "texto": "Despu\xe9s de pulsar Cargar archivo: la pantalla queda como se ve.",
+    "titulo": "Resultado de: pulsar Importar matriz del cliente",
+    "texto": "Despu\xe9s de pulsar Importar matriz del cliente: la pantalla queda como se ve.",
     "a": [
      [
       "look",
@@ -26405,8 +27388,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-C02-00",
     "actor": "Diego (T-DOC)",
-    "titulo": "Abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente.",
+    "titulo": "Abrir EMPRESA DEMO \xb7 Formularios: Archivos del cliente",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Formularios: Archivos del cliente.",
     "a": [
      [
       "click",
@@ -26417,8 +27400,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-C02-01",
     "actor": "Diego (T-DOC)",
-    "titulo": "Resultado: Archivos recibidos del cliente",
-    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente.",
+    "titulo": "Resultado: Archivos del cliente",
+    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Formularios: Archivos del cliente.",
     "a": [
      [
       "look",
@@ -26429,8 +27412,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-C02-01",
     "actor": "Diego (T-DOC)",
-    "titulo": "Pulsar Cargar archivo",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Cargar archivo.",
+    "titulo": "Pulsar Importar matriz del cliente",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Importar matriz del cliente.",
     "a": [
      [
       "click",
@@ -26441,8 +27424,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-C02-02",
     "actor": "Diego (T-DOC)",
-    "titulo": "Resultado de: pulsar Cargar archivo",
-    "texto": "Despu\xe9s de pulsar Cargar archivo: la pantalla queda como se ve.",
+    "titulo": "Resultado de: pulsar Importar matriz del cliente",
+    "texto": "Despu\xe9s de pulsar Importar matriz del cliente: la pantalla queda como se ve.",
     "a": [
      [
       "look",
@@ -26501,8 +27484,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-C02-04",
     "actor": "Diego (T-DOC)",
-    "titulo": "Pulsar Cargar archivo",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Cargar archivo.",
+    "titulo": "Pulsar Importar matriz del cliente",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Importar matriz del cliente.",
     "a": [
      [
       "click",
@@ -26513,8 +27496,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-C02-05",
     "actor": "Diego (T-DOC)",
-    "titulo": "Resultado de: pulsar Cargar archivo",
-    "texto": "Despu\xe9s de pulsar Cargar archivo: la pantalla queda como se ve.",
+    "titulo": "Resultado de: pulsar Importar matriz del cliente",
+    "texto": "Despu\xe9s de pulsar Importar matriz del cliente: la pantalla queda como se ve.",
     "a": [
      [
       "look",
@@ -26594,31 +27577,32 @@ window.HISTORIAS = [
   "tipo": "caso",
   "grupo": "Novedades",
   "roles": [
+   "C-ADM",
    "T-GER"
   ],
   "titulo": "NV-C03 \xb7 Archivo vac\xedo, protegido o con virus",
-  "perfil": "firma",
-  "resumen": "Se cargan KDM-03 (protegido), KDM-04 (EICAR) y KDM-05 (0 bytes).",
-  "ficha": "Caso automatizado NV-C03 \xb7 Novedades \xb7 empieza Andr\xe9s (T-GER)",
-  "esperado": "Los tres quedan rechazados o en cuarentena con su motivo; ninguno entra al expediente; se avisa al cliente y al gerente.",
+  "perfil": "cliente",
+  "resumen": "Mario carga desde su portal un PDF protegido (KDM-03), un archivo con la firma de prueba antivirus (KDM-04) y uno de 0 bytes (KDM-05).",
+  "ficha": "Caso automatizado NV-C03 \xb7 Novedades \xb7 empieza Mario (C-ADM)",
+  "esperado": "Los tres quedan rechazados o en cuarentena con su motivo a la vista de quien los carg\xf3; ninguno entra al expediente; el gerente recibe el mismo aviso.",
   "verif": {
    "ok": true,
-   "txt": "Rechazado: protegido con clave: no se puede leer \xb7 En cuarentena: fall\xf3 el an\xe1lisis de seguridad (firma EICAR) \xb7 Rechazado: archivo vac\xedo (0 bytes) \xb7 en el expediente: 0",
+   "txt": "Rechazado: protegido con clave: no se puede leer \xb7 En cuarentena: fall\xf3 el an\xe1lisis de seguridad (firma EICAR) \xb7 Rechazado: archivo vac\xedo (0 bytes) \xb7 en el expediente: 0 \xb7 el gerente ve el aviso con quien carg\xf3: s\xed",
    "errs": []
   },
   "pasos": [
    {
     "cap": "cNV-C03-00",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "As\xed arranca",
-    "texto": "Estado base de la maqueta, como Andr\xe9s Gerente. El caso no hace nada antes de este punto.",
+    "texto": "Estado base de la maqueta, como Mario Cliente. El caso no hace nada antes de este punto.",
     "a": []
    },
    {
     "cap": "cNV-C03-00",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente.",
+    "actor": "Mario (C-ADM)",
+    "titulo": "En el portal, pulsar Cargar archivos de EMPRESA DEMO",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. En el portal, pulsar Cargar archivos de EMPRESA DEMO.",
     "a": [
      [
       "click",
@@ -26628,9 +27612,9 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C03-01",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado: Archivos recibidos del cliente",
-    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente.",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado de: en el portal, pulsar Cargar archivos de EMPRESA DEMO",
+    "texto": "Despu\xe9s de en el portal, pulsar Cargar archivos de EMPRESA DEMO: la pantalla queda como se ve.",
     "a": [
      [
       "look",
@@ -26640,7 +27624,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C03-01",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Pulsar Cargar archivo",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Cargar archivo.",
     "a": [
@@ -26652,7 +27636,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C03-02",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Resultado de: pulsar Cargar archivo",
     "texto": "Despu\xe9s de pulsar Cargar archivo: la pantalla queda como se ve.",
     "a": [
@@ -26664,7 +27648,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C03-02",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Elegir eeff-2025-protegido.pdf: PDF protegido, rechazado",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Elegir eeff-2025-protegido.pdf: PDF protegido, rechazado.",
     "a": [
@@ -26676,7 +27660,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C03-03",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Resultado: PDF protegido, rechazado",
     "texto": "Despu\xe9s de elegir eeff-2025-protegido.pdf: PDF protegido, rechazado.",
     "a": [
@@ -26688,7 +27672,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C03-03",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Cerrar el aviso",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Cerrar el aviso.",
     "a": [
@@ -26700,7 +27684,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C03-04",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Resultado de: cerrar el aviso",
     "texto": "Despu\xe9s de cerrar el aviso: la pantalla queda como se ve.",
     "a": [
@@ -26712,7 +27696,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C03-04",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Pulsar Cargar archivo",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Cargar archivo.",
     "a": [
@@ -26724,7 +27708,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C03-05",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Resultado de: pulsar Cargar archivo",
     "texto": "Despu\xe9s de pulsar Cargar archivo: la pantalla queda como se ve.",
     "a": [
@@ -26736,7 +27720,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C03-05",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Elegir contrato-servicios.pdf: firma antivirus EICAR, en cuarentena",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Elegir contrato-servicios.pdf: firma antivirus EICAR, en cuarentena.",
     "a": [
@@ -26748,7 +27732,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C03-06",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Resultado: firma antivirus EICAR, en cuarentena",
     "texto": "Despu\xe9s de elegir contrato-servicios.pdf: firma antivirus EICAR, en cuarentena.",
     "a": [
@@ -26760,7 +27744,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C03-06",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Cerrar el aviso",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Cerrar el aviso.",
     "a": [
@@ -26772,7 +27756,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C03-07",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Resultado de: cerrar el aviso",
     "texto": "Despu\xe9s de cerrar el aviso: la pantalla queda como se ve.",
     "a": [
@@ -26784,7 +27768,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C03-07",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Pulsar Cargar archivo",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Cargar archivo.",
     "a": [
@@ -26796,7 +27780,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C03-08",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Resultado de: pulsar Cargar archivo",
     "texto": "Despu\xe9s de pulsar Cargar archivo: la pantalla queda como se ve.",
     "a": [
@@ -26808,7 +27792,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C03-08",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Elegir contrato-licencia.pdf: 0 bytes, rechazado",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Elegir contrato-licencia.pdf: 0 bytes, rechazado.",
     "a": [
@@ -26820,7 +27804,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C03-09",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Resultado: 0 bytes, rechazado",
     "texto": "Despu\xe9s de elegir contrato-licencia.pdf: 0 bytes, rechazado.",
     "a": [
@@ -26832,9 +27816,9 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C03-09",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Cerrar el aviso: los tres quedan en la lista con su motivo",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Cerrar el aviso: los tres quedan en la lista con su motivo.",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Cerrar el aviso: los tres quedan en su lista con el motivo",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Cerrar el aviso: los tres quedan en su lista con el motivo.",
     "a": [
      [
       "click",
@@ -26844,9 +27828,9 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C03-10",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado: los tres quedan en la lista con su motivo",
-    "texto": "Despu\xe9s de cerrar el aviso: los tres quedan en la lista con su motivo.",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado: los tres quedan en su lista con el motivo",
+    "texto": "Despu\xe9s de cerrar el aviso: los tres quedan en su lista con el motivo.",
     "a": [
      [
       "look",
@@ -26855,10 +27839,62 @@ window.HISTORIAS = [
     ]
    },
    {
+    "cap": "cNV-C03-10",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Andr\xe9s (gerente del encargo).",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
     "cap": "cNV-C03-11",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "Despu\xe9s de ahora entra Andr\xe9s (gerente del encargo): la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C03-11",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir EMPRESA DEMO \xb7 Formularios: los tres avisos, con quien los carg\xf3",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Formularios: los tres avisos, con quien los carg\xf3.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C03-12",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: los tres avisos, con quien los carg\xf3",
+    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Formularios: los tres avisos, con quien los carg\xf3.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C03-13",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Los tres quedan rechazados o en cuarentena con su motivo; ninguno entra al expediente; se avisa al cliente y al gerente. Resultado obtenido: Rechazado: protegido con clave: no se puede leer \xb7 En cuarentena: fall\xf3 el an\xe1lisis de seguridad (firma EICAR) \xb7 Rechazado: archivo vac\xedo (0 bytes) \xb7 en el expediente: 0.",
+    "texto": "Resultado esperado: Los tres quedan rechazados o en cuarentena con su motivo a la vista de quien los carg\xf3; ninguno entra al expediente; el gerente recibe el mismo aviso. Resultado obtenido: Rechazado: protegido con clave: no se puede leer \xb7 En cuarentena: fall\xf3 el an\xe1lisis de seguridad (firma EICAR) \xb7 Rechazado: archivo vac\xedo (0 bytes) \xb7 en el expediente: 0 \xb7 el gerente ve el aviso con quien carg\xf3: s\xed.",
     "a": [
      [
       "look",
@@ -26874,12 +27910,12 @@ window.HISTORIAS = [
   "tipo": "caso",
   "grupo": "Novedades",
   "roles": [
-   "T-GER"
+   "C-ADM"
   ],
   "titulo": "NV-C04 \xb7 El mismo archivo dos veces y una versi\xf3n nueva",
-  "perfil": "firma",
-  "resumen": "El gerente sube los EEFF que mand\xf3 el cliente, los vuelve a subir por error (KDM-06) y luego llega una versi\xf3n corregida (KDM-06b).",
-  "ficha": "Caso automatizado NV-C04 \xb7 Novedades \xb7 empieza Andr\xe9s (T-GER)",
+  "perfil": "cliente",
+  "resumen": "Mario sube los estados financieros firmados, los vuelve a subir por error (KDM-06) y despu\xe9s carga una versi\xf3n nueva del mismo archivo (KDM-06b).",
+  "ficha": "Caso automatizado NV-C04 \xb7 Novedades \xb7 empieza Mario (C-ADM)",
   "esperado": "El duplicado se detecta por la huella y no se agrega; la versi\xf3n nueva deja la anterior en Reemplazado y lo que depende de los EEFF queda Desactualizado.",
   "verif": {
    "ok": true,
@@ -26889,16 +27925,16 @@ window.HISTORIAS = [
   "pasos": [
    {
     "cap": "cNV-C04-00",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "As\xed arranca",
-    "texto": "Estado base de la maqueta, como Andr\xe9s Gerente. El caso no hace nada antes de este punto.",
+    "texto": "Estado base de la maqueta, como Mario Cliente. El caso no hace nada antes de este punto.",
     "a": []
    },
    {
     "cap": "cNV-C04-00",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente.",
+    "actor": "Mario (C-ADM)",
+    "titulo": "En el portal, pulsar Cargar archivos de EMPRESA DEMO",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. En el portal, pulsar Cargar archivos de EMPRESA DEMO.",
     "a": [
      [
       "click",
@@ -26908,9 +27944,9 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C04-01",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado: Archivos recibidos del cliente",
-    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente.",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado de: en el portal, pulsar Cargar archivos de EMPRESA DEMO",
+    "texto": "Despu\xe9s de en el portal, pulsar Cargar archivos de EMPRESA DEMO: la pantalla queda como se ve.",
     "a": [
      [
       "look",
@@ -26920,7 +27956,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C04-01",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Pulsar Cargar archivo",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Cargar archivo.",
     "a": [
@@ -26932,7 +27968,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C04-02",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Resultado de: pulsar Cargar archivo",
     "texto": "Despu\xe9s de pulsar Cargar archivo: la pantalla queda como se ve.",
     "a": [
@@ -26944,7 +27980,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C04-02",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Elegir eeff-2025-firmados.pdf: se carga",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Elegir eeff-2025-firmados.pdf: se carga.",
     "a": [
@@ -26956,7 +27992,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C04-03",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Resultado: se carga",
     "texto": "Despu\xe9s de elegir eeff-2025-firmados.pdf: se carga.",
     "a": [
@@ -26968,7 +28004,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C04-03",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Cerrar el aviso",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Cerrar el aviso.",
     "a": [
@@ -26980,7 +28016,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C04-04",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Resultado de: cerrar el aviso",
     "texto": "Despu\xe9s de cerrar el aviso: la pantalla queda como se ve.",
     "a": [
@@ -26992,7 +28028,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C04-04",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Pulsar Cargar archivo",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Cargar archivo.",
     "a": [
@@ -27004,7 +28040,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C04-05",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Resultado de: pulsar Cargar archivo",
     "texto": "Despu\xe9s de pulsar Cargar archivo: la pantalla queda como se ve.",
     "a": [
@@ -27016,7 +28052,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C04-05",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Elegir eeff-2025-firmados.pdf: misma huella: duplicado, no se agrega",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Elegir eeff-2025-firmados.pdf: misma huella: duplicado, no se agrega.",
     "a": [
@@ -27028,7 +28064,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C04-06",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Resultado: misma huella: duplicado, no se agrega",
     "texto": "Despu\xe9s de elegir eeff-2025-firmados.pdf: misma huella: duplicado, no se agrega.",
     "a": [
@@ -27040,7 +28076,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C04-06",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Cerrar el aviso",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Cerrar el aviso.",
     "a": [
@@ -27052,7 +28088,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C04-07",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Resultado de: cerrar el aviso",
     "texto": "Despu\xe9s de cerrar el aviso: la pantalla queda como se ve.",
     "a": [
@@ -27064,7 +28100,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C04-07",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Pulsar Cargar archivo",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Cargar archivo.",
     "a": [
@@ -27076,7 +28112,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C04-08",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Resultado de: pulsar Cargar archivo",
     "texto": "Despu\xe9s de pulsar Cargar archivo: la pantalla queda como se ve.",
     "a": [
@@ -27088,7 +28124,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C04-08",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Elegir eeff-2025-firmados.pdf: versi\xf3n nueva; la anterior queda Reemplazada",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Elegir eeff-2025-firmados.pdf: versi\xf3n nueva; la anterior queda Reemplazada.",
     "a": [
@@ -27100,7 +28136,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C04-09",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Resultado: versi\xf3n nueva; la anterior queda Reemplazada",
     "texto": "Despu\xe9s de elegir eeff-2025-firmados.pdf: versi\xf3n nueva; la anterior queda Reemplazada.",
     "a": [
@@ -27112,7 +28148,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C04-09",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Cerrar el aviso: ver la lista de cargas",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Cerrar el aviso: ver la lista de cargas.",
     "a": [
@@ -27124,7 +28160,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C04-10",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Resultado: ver la lista de cargas",
     "texto": "Despu\xe9s de cerrar el aviso: ver la lista de cargas.",
     "a": [
@@ -27154,31 +28190,32 @@ window.HISTORIAS = [
   "tipo": "caso",
   "grupo": "Novedades",
   "roles": [
+   "C-ADM",
    "T-GER"
   ],
   "titulo": "NV-C05 \xb7 EEFF de otro a\xf1o",
-  "perfil": "firma",
-  "resumen": "Llegan los EEFF de 2024 para el AG 2025 (KDM-07).",
-  "ficha": "Caso automatizado NV-C05 \xb7 Novedades \xb7 empieza Andr\xe9s (T-GER)",
-  "esperado": "Alerta de periodo; no se aceptan sin observaci\xf3n firmada; con ella quedan aceptados y trazados.",
+  "perfil": "cliente",
+  "resumen": "Mario carga los estados financieros de 2024 para el AG 2025 (KDM-07).",
+  "ficha": "Caso automatizado NV-C05 \xb7 Novedades \xb7 empieza Mario (C-ADM)",
+  "esperado": "Alerta de periodo a la vista del cliente; la firma no los acepta sin observaci\xf3n firmada; con ella quedan aceptados y trazados.",
   "verif": {
    "ok": true,
-   "txt": "Periodo detectado: 2024 \xb7 sin observaci\xf3n bloqueado: 1 \xb7 estado: Aceptado con observaci\xf3n",
+   "txt": "Periodo detectado: 2024 \xb7 sin observaci\xf3n bloqueado: 1 \xb7 estado: Aceptado con observaci\xf3n \xb7 decidi\xf3: Andr\xe9s Gerente",
    "errs": []
   },
   "pasos": [
    {
     "cap": "cNV-C05-00",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "As\xed arranca",
-    "texto": "Estado base de la maqueta, como Andr\xe9s Gerente. El caso no hace nada antes de este punto.",
+    "texto": "Estado base de la maqueta, como Mario Cliente. El caso no hace nada antes de este punto.",
     "a": []
    },
    {
     "cap": "cNV-C05-00",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente.",
+    "actor": "Mario (C-ADM)",
+    "titulo": "En el portal, pulsar Cargar archivos de EMPRESA DEMO",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. En el portal, pulsar Cargar archivos de EMPRESA DEMO.",
     "a": [
      [
       "click",
@@ -27188,9 +28225,9 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C05-01",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado: Archivos recibidos del cliente",
-    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente.",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado de: en el portal, pulsar Cargar archivos de EMPRESA DEMO",
+    "texto": "Despu\xe9s de en el portal, pulsar Cargar archivos de EMPRESA DEMO: la pantalla queda como se ve.",
     "a": [
      [
       "look",
@@ -27200,7 +28237,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C05-01",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Pulsar Cargar archivo",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Cargar archivo.",
     "a": [
@@ -27212,7 +28249,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C05-02",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Resultado de: pulsar Cargar archivo",
     "texto": "Despu\xe9s de pulsar Cargar archivo: la pantalla queda como se ve.",
     "a": [
@@ -27224,9 +28261,9 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C05-02",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Elegir eeff-2024.pdf: alerta de periodo",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Elegir eeff-2024.pdf: alerta de periodo.",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Elegir eeff-2024.pdf: quedan con alerta de periodo",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Elegir eeff-2024.pdf: quedan con alerta de periodo.",
     "a": [
      [
       "click",
@@ -27236,9 +28273,9 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C05-03",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado: alerta de periodo",
-    "texto": "Despu\xe9s de elegir eeff-2024.pdf: alerta de periodo.",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado: quedan con alerta de periodo",
+    "texto": "Despu\xe9s de elegir eeff-2024.pdf: quedan con alerta de periodo.",
     "a": [
      [
       "look",
@@ -27248,6 +28285,106 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C05-03",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Cerrar el aviso: la alerta queda en su lista",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Cerrar el aviso: la alerta queda en su lista.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C05-04",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado: la alerta queda en su lista",
+    "texto": "Despu\xe9s de cerrar el aviso: la alerta queda en su lista.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C05-04",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Andr\xe9s (gerente del encargo).",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C05-05",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "Despu\xe9s de ahora entra Andr\xe9s (gerente del encargo): la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C05-05",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir EMPRESA DEMO \xb7 Formularios: el aviso del archivo con alerta",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Formularios: el aviso del archivo con alerta.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C05-06",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: el aviso del archivo con alerta",
+    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Formularios: el aviso del archivo con alerta.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C05-06",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Pulsar Aceptar con observaci\xf3n",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Aceptar con observaci\xf3n.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C05-07",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: pulsar Aceptar con observaci\xf3n",
+    "texto": "Despu\xe9s de pulsar Aceptar con observaci\xf3n: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C05-07",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Aceptar sin observaci\xf3n: bloqueado",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Aceptar sin observaci\xf3n: bloqueado.",
@@ -27259,7 +28396,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-C05-04",
+    "cap": "cNV-C05-08",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Resultado: bloqueado",
     "texto": "Despu\xe9s de aceptar sin observaci\xf3n: bloqueado. El sistema responde: \xabSin observaci\xf3n firmada no se aceptan EEFF de otro a\xf1o\xbb.",
@@ -27275,7 +28412,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-C05-04",
+    "cap": "cNV-C05-08",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Escribir la observaci\xf3n firmada y aceptar",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir la observaci\xf3n firmada y aceptar.",
@@ -27287,7 +28424,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-C05-05",
+    "cap": "cNV-C05-09",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Resultado de: escribir la observaci\xf3n firmada y aceptar",
     "texto": "Despu\xe9s de escribir la observaci\xf3n firmada y aceptar: la pantalla queda como se ve.",
@@ -27299,10 +28436,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-C05-06",
+    "cap": "cNV-C05-10",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Alerta de periodo; no se aceptan sin observaci\xf3n firmada; con ella quedan aceptados y trazados. Resultado obtenido: Periodo detectado: 2024 \xb7 sin observaci\xf3n bloqueado: 1 \xb7 estado: Aceptado con observaci\xf3n.",
+    "texto": "Resultado esperado: Alerta de periodo a la vista del cliente; la firma no los acepta sin observaci\xf3n firmada; con ella quedan aceptados y trazados. Resultado obtenido: Periodo detectado: 2024 \xb7 sin observaci\xf3n bloqueado: 1 \xb7 estado: Aceptado con observaci\xf3n \xb7 decidi\xf3: Andr\xe9s Gerente.",
     "a": [
      [
       "look",
@@ -27324,10 +28461,10 @@ window.HISTORIAS = [
   "perfil": "firma",
   "resumen": "La matriz viene en USD marcada como COP (KDM-08).",
   "ficha": "Caso automatizado NV-C06 \xb7 Novedades \xb7 empieza Diego (T-DOC)",
-  "esperado": "Alerta por orden de magnitud frente a los EEFF; se convierte con la TRM de los par\xe1metros y la conversi\xf3n queda trazada en cada fila.",
+  "esperado": "Alerta por orden de magnitud frente a los EEFF; el sistema no trae una tasa propia: quien importa escribe la tasa, su fuente y su fecha, y la conversi\xf3n queda trazada en cada fila. El criterio de conversi\xf3n est\xe1 por definir con la firma.",
   "verif": {
    "ok": true,
-   "txt": "Alerta de moneda: s\xed \xb7 filas convertidas: 2 \xb7 USD 650.000 x TRM 4.000 = $ 2.600.000.000",
+   "txt": "Alerta de moneda: s\xed \xb7 sin tasa bloqueado: 1 \xb7 filas convertidas: 2 \xb7 USD 650.000 x tasa 4.000 del 31/12/2025 (TRM certificada, Superintendencia Financiera; la escribi\xf3 Diego Documentador) = $ 2.600.000.000",
    "errs": []
   },
   "pasos": [
@@ -27341,8 +28478,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-C06-00",
     "actor": "Diego (T-DOC)",
-    "titulo": "Abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente.",
+    "titulo": "Abrir EMPRESA DEMO \xb7 Formularios: Archivos del cliente",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Formularios: Archivos del cliente.",
     "a": [
      [
       "click",
@@ -27353,8 +28490,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-C06-01",
     "actor": "Diego (T-DOC)",
-    "titulo": "Resultado: Archivos recibidos del cliente",
-    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente.",
+    "titulo": "Resultado: Archivos del cliente",
+    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Formularios: Archivos del cliente.",
     "a": [
      [
       "look",
@@ -27365,8 +28502,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-C06-01",
     "actor": "Diego (T-DOC)",
-    "titulo": "Pulsar Cargar archivo",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Cargar archivo.",
+    "titulo": "Pulsar Importar matriz del cliente",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Importar matriz del cliente.",
     "a": [
      [
       "click",
@@ -27377,8 +28514,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-C06-02",
     "actor": "Diego (T-DOC)",
-    "titulo": "Resultado de: pulsar Cargar archivo",
-    "texto": "Despu\xe9s de pulsar Cargar archivo: la pantalla queda como se ve.",
+    "titulo": "Resultado de: pulsar Importar matriz del cliente",
+    "texto": "Despu\xe9s de pulsar Importar matriz del cliente: la pantalla queda como se ve.",
     "a": [
      [
       "look",
@@ -27413,8 +28550,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-C06-03",
     "actor": "Diego (T-DOC)",
-    "titulo": "Convertir con la TRM e importar",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Convertir con la TRM e importar.",
+    "titulo": "Convertir sin tasa: bloqueado",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Convertir sin tasa: bloqueado.",
     "a": [
      [
       "click",
@@ -27425,8 +28562,36 @@ window.HISTORIAS = [
    {
     "cap": "cNV-C06-04",
     "actor": "Diego (T-DOC)",
-    "titulo": "Resultado de: convertir con la TRM e importar",
-    "texto": "Despu\xe9s de convertir con la TRM e importar: la pantalla queda como se ve.",
+    "titulo": "Resultado: bloqueado",
+    "texto": "Despu\xe9s de convertir sin tasa: bloqueado. El sistema responde: \xabEscriba la tasa, su fuente y su fecha: sin eso no se convierte\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C06-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Escribir la tasa de cambio",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir la tasa de cambio.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C06-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: escribir la tasa de cambio",
+    "texto": "Despu\xe9s de escribir la tasa de cambio: la pantalla queda como se ve.",
     "a": [
      [
       "look",
@@ -27436,9 +28601,57 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C06-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Escribir la fecha de la tasa",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir la fecha de la tasa.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C06-06",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: escribir la fecha de la tasa",
+    "texto": "Despu\xe9s de escribir la fecha de la tasa: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C06-06",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Escribir la fuente y convertir",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir la fuente y convertir.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C06-07",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: escribir la fuente y convertir",
+    "texto": "Despu\xe9s de escribir la fuente y convertir: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-C06-08",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Alerta por orden de magnitud frente a los EEFF; se convierte con la TRM de los par\xe1metros y la conversi\xf3n queda trazada en cada fila. Resultado obtenido: Alerta de moneda: s\xed \xb7 filas convertidas: 2 \xb7 USD 650.000 x TRM 4.000 = $ 2.600.000.000.",
+    "texto": "Resultado esperado: Alerta por orden de magnitud frente a los EEFF; el sistema no trae una tasa propia: quien importa escribe la tasa, su fuente y su fecha, y la conversi\xf3n queda trazada en cada fila. El criterio de conversi\xf3n est\xe1 por definir con la firma. Resultado obtenido: Alerta de moneda: s\xed \xb7 sin tasa bloqueado: 1 \xb7 filas convertidas: 2 \xb7 USD 650.000 x tasa 4.000 del 31/12/2025 (TRM certificada, Superintendencia Financiera; la escribi\xf3 Diego Documentador) = $ 2.600.000.000.",
     "a": [
      [
       "look",
@@ -27477,8 +28690,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-C07-00",
     "actor": "Diego (T-DOC)",
-    "titulo": "Abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente.",
+    "titulo": "Abrir EMPRESA DEMO \xb7 Formularios: Archivos del cliente",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Formularios: Archivos del cliente.",
     "a": [
      [
       "click",
@@ -27489,8 +28702,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-C07-01",
     "actor": "Diego (T-DOC)",
-    "titulo": "Resultado: Archivos recibidos del cliente",
-    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente.",
+    "titulo": "Resultado: Archivos del cliente",
+    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Formularios: Archivos del cliente.",
     "a": [
      [
       "look",
@@ -27501,8 +28714,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-C07-01",
     "actor": "Diego (T-DOC)",
-    "titulo": "Pulsar Cargar archivo",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Cargar archivo.",
+    "titulo": "Pulsar Importar matriz del cliente",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Importar matriz del cliente.",
     "a": [
      [
       "click",
@@ -27513,8 +28726,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-C07-02",
     "actor": "Diego (T-DOC)",
-    "titulo": "Resultado de: pulsar Cargar archivo",
-    "texto": "Despu\xe9s de pulsar Cargar archivo: la pantalla queda como se ve.",
+    "titulo": "Resultado de: pulsar Importar matriz del cliente",
+    "texto": "Despu\xe9s de pulsar Importar matriz del cliente: la pantalla queda como se ve.",
     "a": [
      [
       "look",
@@ -27641,8 +28854,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-C08-00",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente.",
+    "titulo": "Abrir EMPRESA DEMO \xb7 Formularios: Archivos del cliente",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Formularios: Archivos del cliente.",
     "a": [
      [
       "click",
@@ -27653,8 +28866,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-C08-01",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado: Archivos recibidos del cliente",
-    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente.",
+    "titulo": "Resultado: Archivos del cliente",
+    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Formularios: Archivos del cliente.",
     "a": [
      [
       "look",
@@ -27665,8 +28878,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-C08-01",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Pulsar Cargar archivo",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Cargar archivo.",
+    "titulo": "Pulsar Importar matriz del cliente",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Importar matriz del cliente.",
     "a": [
      [
       "click",
@@ -27677,8 +28890,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-C08-02",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado de: pulsar Cargar archivo",
-    "texto": "Despu\xe9s de pulsar Cargar archivo: la pantalla queda como se ve.",
+    "titulo": "Resultado de: pulsar Importar matriz del cliente",
+    "texto": "Despu\xe9s de pulsar Importar matriz del cliente: la pantalla queda como se ve.",
     "a": [
      [
       "look",
@@ -27777,8 +28990,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-C09-00",
     "actor": "Diego (T-DOC)",
-    "titulo": "Abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente.",
+    "titulo": "Abrir EMPRESA DEMO \xb7 Formularios: Archivos del cliente",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Formularios: Archivos del cliente.",
     "a": [
      [
       "click",
@@ -27789,8 +29002,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-C09-01",
     "actor": "Diego (T-DOC)",
-    "titulo": "Resultado: Archivos recibidos del cliente",
-    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente.",
+    "titulo": "Resultado: Archivos del cliente",
+    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Formularios: Archivos del cliente.",
     "a": [
      [
       "look",
@@ -27801,8 +29014,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-C09-01",
     "actor": "Diego (T-DOC)",
-    "titulo": "Pulsar Cargar archivo",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Cargar archivo.",
+    "titulo": "Pulsar Importar matriz del cliente",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Importar matriz del cliente.",
     "a": [
      [
       "click",
@@ -27813,8 +29026,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-C09-02",
     "actor": "Diego (T-DOC)",
-    "titulo": "Resultado de: pulsar Cargar archivo",
-    "texto": "Despu\xe9s de pulsar Cargar archivo: la pantalla queda como se ve.",
+    "titulo": "Resultado de: pulsar Importar matriz del cliente",
+    "texto": "Despu\xe9s de pulsar Importar matriz del cliente: la pantalla queda como se ve.",
     "a": [
      [
       "look",
@@ -27914,13 +29127,13 @@ window.HISTORIAS = [
   "tipo": "caso",
   "grupo": "Novedades",
   "roles": [
-   "T-GER"
+   "C-ADM"
   ],
   "titulo": "NV-C10 \xb7 Plantilla vieja",
-  "perfil": "firma",
-  "resumen": "El cliente mand\xf3 la matriz en la plantilla F2 de la versi\xf3n anterior (KDM-14) y el gerente la carga.",
-  "ficha": "Caso automatizado NV-C10 \xb7 Novedades \xb7 empieza Andr\xe9s (T-GER)",
-  "esperado": "Se detecta la versi\xf3n, se rechaza con el enlace a la vigente y no se lee ninguna fila.",
+  "perfil": "cliente",
+  "resumen": "Mario carga la matriz en la plantilla de la versi\xf3n anterior (KDM-14).",
+  "ficha": "Caso automatizado NV-C10 \xb7 Novedades \xb7 empieza Mario (C-ADM)",
+  "esperado": "Se detecta la versi\xf3n, se rechaza con el enlace a la plantilla vigente a la vista de Mario y no se lee ninguna fila.",
   "verif": {
    "ok": true,
    "txt": "Rechazo con enlace a la vigente: s\xed \xb7 filas le\xeddas: 0",
@@ -27929,16 +29142,16 @@ window.HISTORIAS = [
   "pasos": [
    {
     "cap": "cNV-C10-00",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "As\xed arranca",
-    "texto": "Estado base de la maqueta, como Andr\xe9s Gerente. El caso no hace nada antes de este punto.",
+    "texto": "Estado base de la maqueta, como Mario Cliente. El caso no hace nada antes de este punto.",
     "a": []
    },
    {
     "cap": "cNV-C10-00",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente.",
+    "actor": "Mario (C-ADM)",
+    "titulo": "En el portal, pulsar Cargar archivos de EMPRESA DEMO",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. En el portal, pulsar Cargar archivos de EMPRESA DEMO.",
     "a": [
      [
       "click",
@@ -27948,9 +29161,9 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C10-01",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado: Archivos recibidos del cliente",
-    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Formularios: Archivos recibidos del cliente.",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado de: en el portal, pulsar Cargar archivos de EMPRESA DEMO",
+    "texto": "Despu\xe9s de en el portal, pulsar Cargar archivos de EMPRESA DEMO: la pantalla queda como se ve.",
     "a": [
      [
       "look",
@@ -27960,7 +29173,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C10-01",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Pulsar Cargar archivo",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Cargar archivo.",
     "a": [
@@ -27972,7 +29185,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C10-02",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Resultado de: pulsar Cargar archivo",
     "texto": "Despu\xe9s de pulsar Cargar archivo: la pantalla queda como se ve.",
     "a": [
@@ -27984,7 +29197,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C10-02",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Elegir plantilla-MAT-v1.xlsx: versi\xf3n 1 detectada; no se lee ninguna fila",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Elegir plantilla-MAT-v1.xlsx: versi\xf3n 1 detectada; no se lee ninguna fila.",
     "a": [
@@ -27996,7 +29209,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-C10-03",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Resultado: versi\xf3n 1 detectada; no se lee ninguna fila",
     "texto": "Despu\xe9s de elegir plantilla-MAT-v1.xlsx: versi\xf3n 1 detectada; no se lee ninguna fila.",
     "a": [
@@ -28010,7 +29223,7 @@ window.HISTORIAS = [
     "cap": "cNV-C10-04",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Se detecta la versi\xf3n, se rechaza con el enlace a la vigente y no se lee ninguna fila. Resultado obtenido: Rechazo con enlace a la vigente: s\xed \xb7 filas le\xeddas: 0.",
+    "texto": "Resultado esperado: Se detecta la versi\xf3n, se rechaza con el enlace a la plantilla vigente a la vista de Mario y no se lee ninguna fila. Resultado obtenido: Rechazo con enlace a la vigente: s\xed \xb7 filas le\xeddas: 0.",
     "a": [
      [
       "look",
@@ -28043,7 +29256,7 @@ window.HISTORIAS = [
     "cap": "cNV-C11-00",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "As\xed arranca",
-    "texto": "En EMPRESA DEMO ya se carg\xf3 la versi\xf3n corregida de los EEFF (eeff-2025-firmados.pdf), que en realidad es de otra entidad del grupo (DEMO LOG\xcdSTICA). El caso no hace nada antes de este punto.",
+    "texto": "Mario ya carg\xf3 desde el portal de EMPRESA DEMO la versi\xf3n corregida de los EEFF (eeff-2025-firmados.pdf), que en realidad es de otra entidad del grupo (DEMO LOG\xcdSTICA). El caso no hace nada antes de este punto.",
     "a": []
    },
    {
@@ -29342,9 +30555,9 @@ window.HISTORIAS = [
   ],
   "titulo": "NV-D07 \xb7 La sesi\xf3n vence mientras se diligencia",
   "perfil": "cliente",
-  "resumen": "Mario escribe parte del F3 y se va 40 minutos; la sesi\xf3n vence.",
+  "resumen": "Mario escribe parte del F3 y se va. La sesi\xf3n vence a los 15 minutos de inactividad y \xe9l vuelve a los 40.",
   "ficha": "Caso automatizado NV-D07 \xb7 Novedades \xb7 empieza Mario (C-ADM)",
-  "esperado": "Lo escrito queda guardado y se recupera al volver; el formulario no se env\xeda incompleto.",
+  "esperado": "El autoguardado conserva lo escrito y se recupera al volver; el formulario no se env\xeda incompleto.",
   "verif": {
    "ok": true,
    "txt": "Recuperado: s\xed \xb7 dato guardado: s\xed \xb7 F3: En diligenciamiento",
@@ -29409,15 +30622,15 @@ window.HISTORIAS = [
    {
     "cap": "cNV-D07-02",
     "actor": "Mario (C-ADM)",
-    "titulo": "Pasan 40 minutos sin actividad: la sesi\xf3n vence",
-    "texto": "Petici\xf3n directa al sistema (prueba t\xe9cnica), sin un bot\xf3n de la pantalla. Pasan 40 minutos sin actividad: la sesi\xf3n vence.",
+    "titulo": "Mario se va: a los 15 minutos sin actividad la sesi\xf3n vence",
+    "texto": "Petici\xf3n directa al sistema (prueba t\xe9cnica), sin un bot\xf3n de la pantalla. Mario se va: a los 15 minutos sin actividad la sesi\xf3n vence.",
     "a": []
    },
    {
     "cap": "cNV-D07-03",
     "actor": "Mario (C-ADM)",
-    "titulo": "Resultado: la sesi\xf3n vence",
-    "texto": "Despu\xe9s de pasan 40 minutos sin actividad: la sesi\xf3n vence. El sistema responde: \xabLa sesi\xf3n venci\xf3 por inactividad (simulado); lo escrito qued\xf3 guardado\xbb.",
+    "titulo": "Resultado: a los 15 minutos sin actividad la sesi\xf3n vence",
+    "texto": "Despu\xe9s de mario se va: a los 15 minutos sin actividad la sesi\xf3n vence. El sistema responde: \xabLa sesi\xf3n venci\xf3 a los 15 minutos de inactividad (simulado); el autoguardado conserv\xf3 lo escrito\xbb.",
     "a": [
      [
       "look",
@@ -29456,8 +30669,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-D07-04",
     "actor": "Mario (C-ADM)",
-    "titulo": "Ahora entra Mario (administrador del cliente)",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Mario (administrador del cliente).",
+    "titulo": "Ahora entra Mario (administrador del cliente): regresa a los 40 minutos",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Mario (administrador del cliente): regresa a los 40 minutos.",
     "a": [
      [
       "click",
@@ -29468,8 +30681,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-D07-05",
     "actor": "Mario (C-ADM)",
-    "titulo": "Resultado de: ahora entra Mario (administrador del cliente)",
-    "texto": "Despu\xe9s de ahora entra Mario (administrador del cliente): la pantalla queda como se ve. El sistema responde: \xabAhora es Mario Cliente (Administrador del cliente)\xbb.",
+    "titulo": "Resultado: regresa a los 40 minutos",
+    "texto": "Despu\xe9s de ahora entra Mario (administrador del cliente): regresa a los 40 minutos. El sistema responde: \xabAhora es Mario Cliente (Administrador del cliente)\xbb.",
     "a": [
      [
       "look",
@@ -29513,7 +30726,7 @@ window.HISTORIAS = [
     "cap": "cNV-D07-07",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Lo escrito queda guardado y se recupera al volver; el formulario no se env\xeda incompleto. Resultado obtenido: Recuperado: s\xed \xb7 dato guardado: s\xed \xb7 F3: En diligenciamiento.",
+    "texto": "Resultado esperado: El autoguardado conserva lo escrito y se recupera al volver; el formulario no se env\xeda incompleto. Resultado obtenido: Recuperado: s\xed \xb7 dato guardado: s\xed \xb7 F3: En diligenciamiento.",
     "a": [
      [
       "look",
@@ -30779,32 +31992,34 @@ window.HISTORIAS = [
   "tipo": "caso",
   "grupo": "Novedades",
   "roles": [
+   "C-ADM",
    "T-GER",
-   "T-SOC"
+   "T-SOC",
+   "C-ADM"
   ],
   "titulo": "NV-E03 \xb7 El cliente deja de estar obligado",
-  "perfil": "firma",
-  "resumen": "Con los EEFF corregidos, COMERCIAL EJEMPLO queda por debajo del tope; EMPRESA DEMO tambi\xe9n, pero opera con una JNC.",
-  "ficha": "Caso automatizado NV-E03 \xb7 Novedades \xb7 empieza Andr\xe9s (T-GER)",
-  "esperado": "Las obligaciones afectadas pasan a No aplica con soporte; el trabajo hecho se conserva; la socia decide; la operaci\xf3n JNC sigue obligando a la DI.",
+  "perfil": "cliente",
+  "resumen": "Elena carga los estados financieros corregidos de COMERCIAL EJEMPLO: queda por debajo del tope. Mario hace lo mismo en EMPRESA DEMO, que adem\xe1s opera con una jurisdicci\xf3n no cooperante.",
+  "ficha": "Caso automatizado NV-E03 \xb7 Novedades \xb7 empieza Elena (C-ADM)",
+  "esperado": "Las cifras entran con su archivo (RI) y las acepta el gerente; las obligaciones afectadas pasan a No aplica con ese soporte; el trabajo hecho se conserva; la socia decide; la operaci\xf3n con jurisdicci\xf3n no cooperante sigue obligando a la DI.",
   "verif": {
    "ok": true,
-   "txt": "COMERCIAL EJEMPLO a No aplica: DI, IL, IM (con soporte: true) \xb7 formularios intactos: true \xb7 EMPRESA DEMO sale de: nada (la DI sigue por la JNC)",
+   "txt": "COMERCIAL EJEMPLO a No aplica: DI, IL, IM (con soporte RI-04 del expediente: true) \xb7 carg\xf3 el cliente y acept\xf3 el gerente: true \xb7 formularios intactos: true \xb7 EMPRESA DEMO sale de: nada (la DI sigue por la jurisdicci\xf3n no cooperante)",
    "errs": []
   },
   "pasos": [
    {
     "cap": "cNV-E03-00",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Elena (C-ADM)",
     "titulo": "As\xed arranca",
-    "texto": "Estado base de la maqueta, como Andr\xe9s Gerente. El caso no hace nada antes de este punto.",
+    "texto": "Elena ya hizo su primer ingreso al portal de COMERCIAL EJEMPLO (caso H03). El caso no hace nada antes de este punto.",
     "a": []
    },
    {
     "cap": "cNV-E03-00",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Abrir COMERCIAL EJEMPLO \xb7 Formularios",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir COMERCIAL EJEMPLO \xb7 Formularios.",
+    "actor": "Elena (C-ADM)",
+    "titulo": "En el portal, pulsar Cargar archivos de COMERCIAL EJEMPLO",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. En el portal, pulsar Cargar archivos de COMERCIAL EJEMPLO.",
     "a": [
      [
       "click",
@@ -30814,9 +32029,9 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-E03-01",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado de: abrir COMERCIAL EJEMPLO \xb7 Formularios",
-    "texto": "Despu\xe9s de abrir COMERCIAL EJEMPLO \xb7 Formularios: la pantalla queda como se ve.",
+    "actor": "Elena (C-ADM)",
+    "titulo": "Resultado de: en el portal, pulsar Cargar archivos de COMERCIAL EJEMPLO",
+    "texto": "Despu\xe9s de en el portal, pulsar Cargar archivos de COMERCIAL EJEMPLO: la pantalla queda como se ve.",
     "a": [
      [
       "look",
@@ -30826,9 +32041,9 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-E03-01",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Pulsar Cargar EEFF corregidos",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Cargar EEFF corregidos.",
+    "actor": "Elena (C-ADM)",
+    "titulo": "Pulsar EEFF corregidos",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar EEFF corregidos.",
     "a": [
      [
       "click",
@@ -30838,9 +32053,9 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-E03-02",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado de: pulsar Cargar EEFF corregidos",
-    "texto": "Despu\xe9s de pulsar Cargar EEFF corregidos: la pantalla queda como se ve.",
+    "actor": "Elena (C-ADM)",
+    "titulo": "Resultado de: pulsar EEFF corregidos",
+    "texto": "Despu\xe9s de pulsar EEFF corregidos: la pantalla queda como se ve.",
     "a": [
      [
       "look",
@@ -30850,9 +32065,9 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-E03-02",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Escribir el patrimonio corregido",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir el patrimonio corregido.",
+    "actor": "Elena (C-ADM)",
+    "titulo": "Elegir el archivo de los EEFF corregidos",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Elegir el archivo de los EEFF corregidos.",
     "a": [
      [
       "click",
@@ -30862,9 +32077,9 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-E03-03",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado de: escribir el patrimonio corregido",
-    "texto": "Despu\xe9s de escribir el patrimonio corregido: la pantalla queda como se ve.",
+    "actor": "Elena (C-ADM)",
+    "titulo": "Resultado de: elegir el archivo de los EEFF corregidos",
+    "texto": "Despu\xe9s de elegir el archivo de los EEFF corregidos: la pantalla queda como se ve.",
     "a": [
      [
       "look",
@@ -30874,9 +32089,9 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-E03-03",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Escribir los ingresos corregidos y guardar: deja de estar obligado",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir los ingresos corregidos y guardar: deja de estar obligado.",
+    "actor": "Elena (C-ADM)",
+    "titulo": "Escribir el patrimonio bruto corregido",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir el patrimonio bruto corregido.",
     "a": [
      [
       "click",
@@ -30886,37 +32101,57 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-E03-04",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado: deja de estar obligado",
-    "texto": "Despu\xe9s de escribir los ingresos corregidos y guardar: deja de estar obligado. El sistema responde: \xabCambi\xf3 el alcance del informe local: deja(n) de documentarse el tipo 31\xbb.",
+    "actor": "Elena (C-ADM)",
+    "titulo": "Resultado de: escribir el patrimonio bruto corregido",
+    "texto": "Despu\xe9s de escribir el patrimonio bruto corregido: la pantalla queda como se ve.",
     "a": [
      [
       "look",
       1
-     ],
-     [
-      "look",
-      2
      ]
     ]
    },
    {
     "cap": "cNV-E03-04",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Ahora entra Sof\xeda (socia)",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia).",
+    "actor": "Elena (C-ADM)",
+    "titulo": "Escribir los ingresos brutos corregidos",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir los ingresos brutos corregidos.",
     "a": [
      [
       "click",
-      3
+      2
      ]
     ]
    },
    {
     "cap": "cNV-E03-05",
-    "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado de: ahora entra Sof\xeda (socia)",
-    "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
+    "actor": "Elena (C-ADM)",
+    "titulo": "Resultado de: escribir los ingresos brutos corregidos",
+    "texto": "Despu\xe9s de escribir los ingresos brutos corregidos: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E03-05",
+    "actor": "Elena (C-ADM)",
+    "titulo": "Escribir el motivo y enviar a la firma",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir el motivo y enviar a la firma.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E03-06",
+    "actor": "Elena (C-ADM)",
+    "titulo": "Resultado de: escribir el motivo y enviar a la firma",
+    "texto": "Despu\xe9s de escribir el motivo y enviar a la firma: la pantalla queda como se ve. El sistema responde: \xabEEFF corregidos enviados: la firma los revisa y le avisa\xbb.",
     "a": [
      [
       "look",
@@ -30929,60 +32164,8 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-E03-05",
-    "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Abrir COMERCIAL EJEMPLO \xb7 Formularios",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir COMERCIAL EJEMPLO \xb7 Formularios.",
-    "a": [
-     [
-      "click",
-      3
-     ]
-    ]
-   },
-   {
     "cap": "cNV-E03-06",
-    "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado de: abrir COMERCIAL EJEMPLO \xb7 Formularios",
-    "texto": "Despu\xe9s de abrir COMERCIAL EJEMPLO \xb7 Formularios: la pantalla queda como se ve.",
-    "a": [
-     [
-      "look",
-      1
-     ]
-    ]
-   },
-   {
-    "cap": "cNV-E03-06",
-    "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Reducir el alcance: No aplica con soporte, el trabajo hecho se conserva",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Reducir el alcance: No aplica con soporte, el trabajo hecho se conserva.",
-    "a": [
-     [
-      "click",
-      2
-     ]
-    ]
-   },
-   {
-    "cap": "cNV-E03-07",
-    "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado: No aplica con soporte, el trabajo hecho se conserva",
-    "texto": "Despu\xe9s de reducir el alcance: No aplica con soporte, el trabajo hecho se conserva. El sistema responde: \xabIM en No aplica; las dem\xe1s obligaciones no cambian\xbb.",
-    "a": [
-     [
-      "look",
-      1
-     ],
-     [
-      "look",
-      2
-     ]
-    ]
-   },
-   {
-    "cap": "cNV-E03-07",
-    "actor": "Sof\xeda (T-SOC)",
+    "actor": "Elena (C-ADM)",
     "titulo": "Ahora entra Andr\xe9s (gerente del encargo)",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Andr\xe9s (gerente del encargo).",
     "a": [
@@ -30993,7 +32176,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-E03-08",
+    "cap": "cNV-E03-07",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Resultado de: ahora entra Andr\xe9s (gerente del encargo)",
     "texto": "Despu\xe9s de ahora entra Andr\xe9s (gerente del encargo): la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
@@ -31009,10 +32192,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-E03-08",
+    "cap": "cNV-E03-07",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Abrir EMPRESA DEMO \xb7 Formularios",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Formularios.",
+    "titulo": "Abrir COMERCIAL EJEMPLO \xb7 Formularios: llegaron los EEFF corregidos con su soporte",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir COMERCIAL EJEMPLO \xb7 Formularios: llegaron los EEFF corregidos con su soporte.",
     "a": [
      [
       "click",
@@ -31021,10 +32204,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-E03-09",
+    "cap": "cNV-E03-08",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado de: abrir EMPRESA DEMO \xb7 Formularios",
-    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Formularios: la pantalla queda como se ve.",
+    "titulo": "Resultado: llegaron los EEFF corregidos con su soporte",
+    "texto": "Despu\xe9s de abrir COMERCIAL EJEMPLO \xb7 Formularios: llegaron los EEFF corregidos con su soporte.",
     "a": [
      [
       "look",
@@ -31033,10 +32216,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-E03-09",
+    "cap": "cNV-E03-08",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Pulsar Cargar EEFF corregidos",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Cargar EEFF corregidos.",
+    "titulo": "Aceptar y recalcular: deja de estar obligado",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Aceptar y recalcular: deja de estar obligado.",
     "a": [
      [
       "click",
@@ -31045,58 +32228,141 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-E03-10",
+    "cap": "cNV-E03-09",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado de: pulsar Cargar EEFF corregidos",
-    "texto": "Despu\xe9s de pulsar Cargar EEFF corregidos: la pantalla queda como se ve.",
+    "titulo": "Resultado: deja de estar obligado",
+    "texto": "Despu\xe9s de aceptar y recalcular: deja de estar obligado.",
+    "a": []
+   },
+   {
+    "cap": "cNV-E03-09",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Ahora entra Sof\xeda (socia)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia).",
     "a": [
      [
-      "look",
+      "click",
       1
      ]
     ]
    },
    {
     "cap": "cNV-E03-10",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Escribir el patrimonio corregido",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir el patrimonio corregido.",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado de: ahora entra Sof\xeda (socia)",
+    "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E03-10",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Abrir COMERCIAL EJEMPLO \xb7 Formularios",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir COMERCIAL EJEMPLO \xb7 Formularios.",
     "a": [
      [
       "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E03-11",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado de: abrir COMERCIAL EJEMPLO \xb7 Formularios",
+    "texto": "Despu\xe9s de abrir COMERCIAL EJEMPLO \xb7 Formularios: la pantalla queda como se ve. El sistema responde: \xabCambi\xf3 el alcance del informe local: deja(n) de documentarse el tipo 31\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
       2
      ]
     ]
    },
    {
     "cap": "cNV-E03-11",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado de: escribir el patrimonio corregido",
-    "texto": "Despu\xe9s de escribir el patrimonio corregido: la pantalla queda como se ve.",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Reducir el alcance: No aplica con soporte, el trabajo hecho se conserva",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Reducir el alcance: No aplica con soporte, el trabajo hecho se conserva.",
     "a": [
      [
-      "look",
-      1
+      "click",
+      3
      ]
     ]
    },
    {
-    "cap": "cNV-E03-11",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Escribir los ingresos y guardar: la operaci\xf3n con JNC sigue obligando a la DI",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir los ingresos y guardar: la operaci\xf3n con JNC sigue obligando a la DI.",
+    "cap": "cNV-E03-12",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado: No aplica con soporte, el trabajo hecho se conserva",
+    "texto": "Despu\xe9s de reducir el alcance: No aplica con soporte, el trabajo hecho se conserva. El sistema responde: \xabIM en No aplica; las dem\xe1s obligaciones no cambian\xbb.",
     "a": [
      [
-      "click",
+      "look",
+      1
+     ],
+     [
+      "look",
       2
      ]
     ]
    },
    {
     "cap": "cNV-E03-12",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado: la operaci\xf3n con JNC sigue obligando a la DI",
-    "texto": "Despu\xe9s de escribir los ingresos y guardar: la operaci\xf3n con JNC sigue obligando a la DI.",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Ahora entra Mario (administrador del cliente)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Mario (administrador del cliente).",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E03-13",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado de: ahora entra Mario (administrador del cliente)",
+    "texto": "Despu\xe9s de ahora entra Mario (administrador del cliente): la pantalla queda como se ve. El sistema responde: \xabAhora es Mario Cliente (Administrador del cliente)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E03-13",
+    "actor": "Mario (C-ADM)",
+    "titulo": "En el portal, pulsar Cargar archivos de EMPRESA DEMO",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. En el portal, pulsar Cargar archivos de EMPRESA DEMO.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E03-14",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado de: en el portal, pulsar Cargar archivos de EMPRESA DEMO",
+    "texto": "Despu\xe9s de en el portal, pulsar Cargar archivos de EMPRESA DEMO: la pantalla queda como se ve.",
     "a": [
      [
       "look",
@@ -31105,10 +32371,205 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-E03-13",
+    "cap": "cNV-E03-14",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Pulsar EEFF corregidos",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar EEFF corregidos.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E03-15",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado de: pulsar EEFF corregidos",
+    "texto": "Despu\xe9s de pulsar EEFF corregidos: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E03-15",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Elegir el archivo de los EEFF corregidos",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Elegir el archivo de los EEFF corregidos.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E03-16",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado de: elegir el archivo de los EEFF corregidos",
+    "texto": "Despu\xe9s de elegir el archivo de los EEFF corregidos: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E03-16",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Escribir el patrimonio bruto corregido",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir el patrimonio bruto corregido.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E03-17",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado de: escribir el patrimonio bruto corregido",
+    "texto": "Despu\xe9s de escribir el patrimonio bruto corregido: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E03-17",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Escribir los ingresos brutos corregidos",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir los ingresos brutos corregidos.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E03-18",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado de: escribir los ingresos brutos corregidos",
+    "texto": "Despu\xe9s de escribir los ingresos brutos corregidos: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E03-18",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Escribir el motivo y enviar a la firma",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir el motivo y enviar a la firma.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E03-19",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado de: escribir el motivo y enviar a la firma",
+    "texto": "Despu\xe9s de escribir el motivo y enviar a la firma: la pantalla queda como se ve. El sistema responde: \xabEEFF corregidos enviados: la firma los revisa y le avisa\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E03-19",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Andr\xe9s (gerente del encargo).",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E03-20",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "Despu\xe9s de ahora entra Andr\xe9s (gerente del encargo): la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E03-20",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir EMPRESA DEMO \xb7 Formularios: llegaron los EEFF corregidos",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Formularios: llegaron los EEFF corregidos.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E03-21",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: llegaron los EEFF corregidos",
+    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Formularios: llegaron los EEFF corregidos.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E03-21",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Aceptar y recalcular: la operaci\xf3n con jurisdicci\xf3n no cooperante sigue obligando a la DI",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Aceptar y recalcular: la operaci\xf3n con jurisdicci\xf3n no cooperante sigue obligando a la DI.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E03-22",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: la operaci\xf3n con jurisdicci\xf3n no cooperante sigue obligando a la DI",
+    "texto": "Despu\xe9s de aceptar y recalcular: la operaci\xf3n con jurisdicci\xf3n no cooperante sigue obligando a la DI.",
+    "a": []
+   },
+   {
+    "cap": "cNV-E03-23",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Las obligaciones afectadas pasan a No aplica con soporte; el trabajo hecho se conserva; la socia decide; la operaci\xf3n JNC sigue obligando a la DI. Resultado obtenido: COMERCIAL EJEMPLO a No aplica: DI, IL, IM (con soporte: true) \xb7 formularios intactos: true \xb7 EMPRESA DEMO sale de: nada (la DI sigue por la JNC).",
+    "texto": "Resultado esperado: Las cifras entran con su archivo (RI) y las acepta el gerente; las obligaciones afectadas pasan a No aplica con ese soporte; el trabajo hecho se conserva; la socia decide; la operaci\xf3n con jurisdicci\xf3n no cooperante sigue obligando a la DI. Resultado obtenido: COMERCIAL EJEMPLO a No aplica: DI, IL, IM (con soporte RI-04 del expediente: true) \xb7 carg\xf3 el cliente y acept\xf3 el gerente: true \xb7 formularios intactos: true \xb7 EMPRESA DEMO sale de: nada (la DI sigue por la jurisdicci\xf3n no cooperante).",
     "a": [
      [
       "look",
@@ -31413,13 +32874,14 @@ window.HISTORIAS = [
   "grupo": "Novedades",
   "roles": [
    "T-GER",
+   "T-QA",
    "T-SOC"
   ],
   "titulo": "NV-E05 \xb7 El cliente cambia de raz\xf3n social",
   "perfil": "firma",
   "resumen": "TECNOLOG\xcdA SIMULADA S.A.S. pasa a llamarse TECNOLOG\xcdA SIMULADA HOLDING S.A.S. con el mismo NIT, despu\xe9s de publicar la versi\xf3n 1.",
   "ficha": "Caso automatizado NV-E05 \xb7 Novedades \xb7 empieza Andr\xe9s (T-GER)",
-  "esperado": "Lo publicado conserva el nombre de su fecha; lo nuevo usa el nombre nuevo; el historial muestra el cambio.",
+  "esperado": "Lo publicado conserva el nombre de su fecha; la versi\xf3n 2 sale con el nombre nuevo despu\xe9s de que calidad revise el cambio y la socia apruebe; el historial muestra el cambio.",
   "verif": {
    "ok": true,
    "txt": "Versi\xf3n 1 a nombre de: TECNOLOG\xcdA SIMULADA S.A.S. \xb7 versi\xf3n 2 a nombre de: TECNOLOG\xcdA SIMULADA HOLDING S.A.S. \xb7 nombres anteriores: 1",
@@ -31560,8 +33022,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-E05-05",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Escribir el motivo y abrir la versi\xf3n 2",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir el motivo y abrir la versi\xf3n 2.",
+    "titulo": "Escribir el motivo y abrir la versi\xf3n 2: el cambio frente a la 1 es la raz\xf3n social",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir el motivo y abrir la versi\xf3n 2: el cambio frente a la 1 es la raz\xf3n social.",
     "a": [
      [
       "click",
@@ -31572,8 +33034,8 @@ window.HISTORIAS = [
    {
     "cap": "cNV-E05-06",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado de: escribir el motivo y abrir la versi\xf3n 2",
-    "texto": "Despu\xe9s de escribir el motivo y abrir la versi\xf3n 2: la pantalla queda como se ve. El sistema responde: \xabVersi\xf3n 2 abierta; la 1 queda Reemplazada\xbb.",
+    "titulo": "Resultado: el cambio frente a la 1 es la raz\xf3n social",
+    "texto": "Despu\xe9s de escribir el motivo y abrir la versi\xf3n 2: el cambio frente a la 1 es la raz\xf3n social. El sistema responde: \xabVersi\xf3n 2 abierta; la 1 queda Reemplazada\xbb.",
     "a": [
      [
       "look",
@@ -31588,6 +33050,110 @@ window.HISTORIAS = [
    {
     "cap": "cNV-E05-06",
     "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Ahora entra Carla (revisora de calidad)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Carla (revisora de calidad).",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E05-07",
+    "actor": "Carla (T-QA)",
+    "titulo": "Resultado de: ahora entra Carla (revisora de calidad)",
+    "texto": "Despu\xe9s de ahora entra Carla (revisora de calidad): la pantalla queda como se ve. El sistema responde: \xabAhora es Carla Calidad (Revisora de calidad)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E05-07",
+    "actor": "Carla (T-QA)",
+    "titulo": "Abrir TECNOLOG\xcdA SIMULADA",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir TECNOLOG\xcdA SIMULADA.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E05-08",
+    "actor": "Carla (T-QA)",
+    "titulo": "Resultado de: abrir TECNOLOG\xcdA SIMULADA",
+    "texto": "Despu\xe9s de abrir TECNOLOG\xcdA SIMULADA: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E05-08",
+    "actor": "Carla (T-QA)",
+    "titulo": "Pulsar Revisar la correcci\xf3n: qu\xe9 cambi\xf3 frente a la versi\xf3n 1",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Revisar la correcci\xf3n: qu\xe9 cambi\xf3 frente a la versi\xf3n 1.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E05-09",
+    "actor": "Carla (T-QA)",
+    "titulo": "Resultado: qu\xe9 cambi\xf3 frente a la versi\xf3n 1",
+    "texto": "Despu\xe9s de pulsar Revisar la correcci\xf3n: qu\xe9 cambi\xf3 frente a la versi\xf3n 1.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E05-09",
+    "actor": "Carla (T-QA)",
+    "titulo": "Escribir la conclusi\xf3n y dejar revisada",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir la conclusi\xf3n y dejar revisada.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E05-10",
+    "actor": "Carla (T-QA)",
+    "titulo": "Resultado de: escribir la conclusi\xf3n y dejar revisada",
+    "texto": "Despu\xe9s de escribir la conclusi\xf3n y dejar revisada: la pantalla queda como se ve. El sistema responde: \xabVersi\xf3n 2 revisada por calidad: ya puede pedirse la aprobaci\xf3n del socio\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-E05-10",
+    "actor": "Carla (T-QA)",
     "titulo": "Ahora entra Sof\xeda (socia)",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia).",
     "a": [
@@ -31598,7 +33164,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-E05-07",
+    "cap": "cNV-E05-11",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Resultado de: ahora entra Sof\xeda (socia)",
     "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
@@ -31614,7 +33180,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-E05-07",
+    "cap": "cNV-E05-11",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Abrir TECNOLOG\xcdA SIMULADA",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir TECNOLOG\xcdA SIMULADA.",
@@ -31626,7 +33192,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-E05-08",
+    "cap": "cNV-E05-12",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Resultado de: abrir TECNOLOG\xcdA SIMULADA",
     "texto": "Despu\xe9s de abrir TECNOLOG\xcdA SIMULADA: la pantalla queda como se ve.",
@@ -31638,10 +33204,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-E05-08",
+    "cap": "cNV-E05-12",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Aprobar la emisi\xf3n",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Aprobar la emisi\xf3n.",
+    "titulo": "Aprobar de nuevo la emisi\xf3n",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Aprobar de nuevo la emisi\xf3n.",
     "a": [
      [
       "click",
@@ -31650,10 +33216,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-E05-09",
+    "cap": "cNV-E05-13",
     "actor": "Sof\xeda (T-SOC)",
-    "titulo": "Resultado de: aprobar la emisi\xf3n",
-    "texto": "Despu\xe9s de aprobar la emisi\xf3n: la pantalla queda como se ve. El sistema responde: \xabCompuerta C-EMI aprobada\xbb.",
+    "titulo": "Resultado de: aprobar de nuevo la emisi\xf3n",
+    "texto": "Despu\xe9s de aprobar de nuevo la emisi\xf3n: la pantalla queda como se ve. El sistema responde: \xabCompuerta C-EMI aprobada\xbb.",
     "a": [
      [
       "look",
@@ -31666,7 +33232,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-E05-09",
+    "cap": "cNV-E05-13",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Ahora entra Andr\xe9s (gerente del encargo)",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Andr\xe9s (gerente del encargo).",
@@ -31678,7 +33244,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-E05-10",
+    "cap": "cNV-E05-14",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Resultado de: ahora entra Andr\xe9s (gerente del encargo)",
     "texto": "Despu\xe9s de ahora entra Andr\xe9s (gerente del encargo): la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
@@ -31694,7 +33260,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-E05-10",
+    "cap": "cNV-E05-14",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Abrir el documento",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el documento.",
@@ -31706,7 +33272,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-E05-11",
+    "cap": "cNV-E05-15",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Resultado de: abrir el documento",
     "texto": "Despu\xe9s de abrir el documento: la pantalla queda como se ve.",
@@ -31718,7 +33284,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-E05-11",
+    "cap": "cNV-E05-15",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Publicar la versi\xf3n 2: sale con el nombre nuevo",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Publicar la versi\xf3n 2: sale con el nombre nuevo.",
@@ -31730,7 +33296,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-E05-12",
+    "cap": "cNV-E05-16",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Resultado: sale con el nombre nuevo",
     "texto": "Despu\xe9s de publicar la versi\xf3n 2: sale con el nombre nuevo. El sistema responde: \xabVersi\xf3n 2 publicada (inmutable): el cliente ya ve los entregables y puede presentar\xbb.",
@@ -31746,10 +33312,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-E05-13",
+    "cap": "cNV-E05-17",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Lo publicado conserva el nombre de su fecha; lo nuevo usa el nombre nuevo; el historial muestra el cambio. Resultado obtenido: Versi\xf3n 1 a nombre de: TECNOLOG\xcdA SIMULADA S.A.S. \xb7 versi\xf3n 2 a nombre de: TECNOLOG\xcdA SIMULADA HOLDING S.A.S. \xb7 nombres anteriores: 1.",
+    "texto": "Resultado esperado: Lo publicado conserva el nombre de su fecha; la versi\xf3n 2 sale con el nombre nuevo despu\xe9s de que calidad revise el cambio y la socia apruebe; el historial muestra el cambio. Resultado obtenido: Versi\xf3n 1 a nombre de: TECNOLOG\xcdA SIMULADA S.A.S. \xb7 versi\xf3n 2 a nombre de: TECNOLOG\xcdA SIMULADA HOLDING S.A.S. \xb7 nombres anteriores: 1.",
     "a": [
      [
       "look",
@@ -32194,31 +33760,35 @@ window.HISTORIAS = [
   "tipo": "caso",
   "grupo": "Novedades",
   "roles": [
-   "T-DOC"
+   "C-ADM",
+   "T-GER",
+   "T-DOC",
+   "T-QA",
+   "T-SOC"
   ],
   "titulo": "NV-F01 \xb7 La DIAN rechaza el XML 1125",
-  "perfil": "firma",
-  "resumen": "A cuatro d\xedas h\xe1biles del vencimiento, la DIAN rechaza el XML de TECNOLOG\xcdA SIMULADA (KDM-12).",
-  "ficha": "Caso automatizado NV-F01 \xb7 Novedades \xb7 empieza Diego (T-DOC)",
-  "esperado": "La DI no pasa a Presentada; los errores salen por casilla con enlace a la celda; se cuentan los intentos y cada XML queda con su respuesta; el sem\xe1foro pasa a rojo.",
+  "perfil": "cliente",
+  "resumen": "A cuatro d\xedas h\xe1biles del vencimiento, Tatiana env\xeda el XML 1125 de TECNOLOG\xcdA SIMULADA y la DIAN lo rechaza (KDM-12).",
+  "ficha": "Caso automatizado NV-F01 \xb7 Novedades \xb7 empieza Tatiana (C-ADM)",
+  "esperado": "La respuesta la carga quien env\xeda, el cliente; la DI no cambia de estado y el sem\xe1foro pasa a rojo; los errores salen por casilla y marcan la celda; el paquete no se genera hasta corregir el dato; el XML corregido sale en una versi\xf3n nueva, revisada por calidad y aprobada por la socia; cada intento queda con su respuesta.",
   "verif": {
    "ok": true,
-   "txt": "Errores por casilla: s\xed \xb7 enlace a la celda D2 \xb7 sem\xe1foro tras el rechazo: rojo \xb7 intentos: RECHAZADO, EXITOSO \xb7 DI: Pendiente",
+   "txt": "Errores por casilla: s\xed \xb7 sem\xe1foro tras el rechazo: rojo \xb7 paquete sin corregir bloqueado: s\xed \xb7 celdas por corregir al final: 0 \xb7 intentos: RECHAZADO (v1, carg\xf3 Tatiana Cliente), EXITOSO (v2, carg\xf3 Tatiana Cliente) \xb7 calidad revis\xf3: s\xed \xb7 DI: Pendiente (falta el acuse del Formulario 120)",
    "errs": []
   },
   "pasos": [
    {
     "cap": "cNV-F01-00",
-    "actor": "Diego (T-DOC)",
+    "actor": "Tatiana (C-ADM)",
     "titulo": "As\xed arranca",
-    "texto": "El reloj de la maqueta est\xe1 en el 10/09/2026: faltan cuatro d\xedas h\xe1biles para el vencimiento de la DI de TECNOLOG\xcdA SIMULADA. Entra Diego. El caso no hace nada antes de este punto.",
+    "texto": "El reloj de la maqueta est\xe1 en el 10/09/2026: faltan cuatro d\xedas h\xe1biles para el vencimiento de la DI. La socia ya aprob\xf3 la emisi\xf3n y el gerente public\xf3 la versi\xf3n 1 (caso G09). Entra Tatiana, que ya envi\xf3 el XML por el portal de la DIAN. El caso no hace nada antes de este punto.",
     "a": []
    },
    {
     "cap": "cNV-F01-00",
-    "actor": "Diego (T-DOC)",
-    "titulo": "Abrir TECNOLOG\xcdA SIMULADA \xb7 Formularios",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir TECNOLOG\xcdA SIMULADA \xb7 Formularios.",
+    "actor": "Tatiana (C-ADM)",
+    "titulo": "En el portal, paso 3: Cargar acuses",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. En el portal, paso 3: Cargar acuses.",
     "a": [
      [
       "click",
@@ -32228,9 +33798,9 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-F01-01",
-    "actor": "Diego (T-DOC)",
-    "titulo": "Resultado de: abrir TECNOLOG\xcdA SIMULADA \xb7 Formularios",
-    "texto": "Despu\xe9s de abrir TECNOLOG\xcdA SIMULADA \xb7 Formularios: la pantalla queda como se ve.",
+    "actor": "Tatiana (C-ADM)",
+    "titulo": "Resultado: Cargar acuses",
+    "texto": "Despu\xe9s de en el portal, paso 3: Cargar acuses.",
     "a": [
      [
       "look",
@@ -32240,9 +33810,9 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-F01-01",
-    "actor": "Diego (T-DOC)",
-    "titulo": "Cargar la respuesta RECHAZADO de la DIAN: errores por casilla",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Cargar la respuesta RECHAZADO de la DIAN: errores por casilla.",
+    "actor": "Tatiana (C-ADM)",
+    "titulo": "Pulsar Cargar la respuesta de la DIAN",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Cargar la respuesta de la DIAN.",
     "a": [
      [
       "click",
@@ -32252,9 +33822,9 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-F01-02",
-    "actor": "Diego (T-DOC)",
-    "titulo": "Resultado: errores por casilla",
-    "texto": "Despu\xe9s de cargar la respuesta RECHAZADO de la DIAN: errores por casilla.",
+    "actor": "Tatiana (C-ADM)",
+    "titulo": "Resultado de: pulsar Cargar la respuesta de la DIAN",
+    "texto": "Despu\xe9s de pulsar Cargar la respuesta de la DIAN: la pantalla queda como se ve.",
     "a": [
      [
       "look",
@@ -32264,9 +33834,9 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-F01-02",
-    "actor": "Diego (T-DOC)",
-    "titulo": "Ir a la celda del primer error",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Ir a la celda del primer error.",
+    "actor": "Tatiana (C-ADM)",
+    "titulo": "Elegir el archivo de respuesta (rechazado) y cargarlo: errores por casilla",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Elegir el archivo de respuesta (rechazado) y cargarlo: errores por casilla.",
     "a": [
      [
       "click",
@@ -32276,9 +33846,57 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-F01-03",
-    "actor": "Diego (T-DOC)",
-    "titulo": "Resultado de: ir a la celda del primer error",
-    "texto": "Despu\xe9s de ir a la celda del primer error: la pantalla queda como se ve. El sistema responde: \xabCelda D2 de la matriz\xbb.",
+    "actor": "Tatiana (C-ADM)",
+    "titulo": "Resultado: errores por casilla",
+    "texto": "Despu\xe9s de elegir el archivo de respuesta (rechazado) y cargarlo: errores por casilla.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-03",
+    "actor": "Tatiana (C-ADM)",
+    "titulo": "Cerrar el aviso: el intento queda con su respuesta",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Cerrar el aviso: el intento queda con su respuesta.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-04",
+    "actor": "Tatiana (C-ADM)",
+    "titulo": "Resultado: el intento queda con su respuesta",
+    "texto": "Despu\xe9s de cerrar el aviso: el intento queda con su respuesta.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-04",
+    "actor": "Tatiana (C-ADM)",
+    "titulo": "Ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Andr\xe9s (gerente del encargo).",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-05",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "Despu\xe9s de ahora entra Andr\xe9s (gerente del encargo): la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
     "a": [
      [
       "look",
@@ -32291,10 +33909,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-F01-03",
-    "actor": "Diego (T-DOC)",
-    "titulo": "Volver a Formularios",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Volver a Formularios.",
+    "cap": "cNV-F01-05",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir TECNOLOG\xcdA SIMULADA \xb7 Documento: el rechazo est\xe1 en la cabecera",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir TECNOLOG\xcdA SIMULADA \xb7 Documento: el rechazo est\xe1 en la cabecera.",
     "a": [
      [
       "click",
@@ -32303,34 +33921,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-F01-04",
-    "actor": "Diego (T-DOC)",
-    "titulo": "Resultado de: volver a Formularios",
-    "texto": "Despu\xe9s de volver a Formularios: la pantalla queda como se ve.",
-    "a": [
-     [
-      "look",
-      1
-     ]
-    ]
-   },
-   {
-    "cap": "cNV-F01-04",
-    "actor": "Diego (T-DOC)",
-    "titulo": "Corregir, regenerar y reintentar: aceptado",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Corregir, regenerar y reintentar: aceptado.",
-    "a": [
-     [
-      "click",
-      2
-     ]
-    ]
-   },
-   {
-    "cap": "cNV-F01-05",
-    "actor": "Diego (T-DOC)",
-    "titulo": "Resultado: aceptado",
-    "texto": "Despu\xe9s de corregir, regenerar y reintentar: aceptado.",
+    "cap": "cNV-F01-06",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: el rechazo est\xe1 en la cabecera",
+    "texto": "Despu\xe9s de abrir TECNOLOG\xcdA SIMULADA \xb7 Documento: el rechazo est\xe1 en la cabecera.",
     "a": [
      [
       "look",
@@ -32340,9 +33934,637 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-F01-06",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Pulsar Nueva versi\xf3n",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Nueva versi\xf3n.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-07",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: pulsar Nueva versi\xf3n",
+    "texto": "Despu\xe9s de pulsar Nueva versi\xf3n: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-07",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Escribir el motivo y abrir la versi\xf3n 2",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir el motivo y abrir la versi\xf3n 2.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-08",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: escribir el motivo y abrir la versi\xf3n 2",
+    "texto": "Despu\xe9s de escribir el motivo y abrir la versi\xf3n 2: la pantalla queda como se ve. El sistema responde: \xabVersi\xf3n 2 abierta; la 1 queda Reemplazada\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-08",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Ahora entra Diego (documentador / analista)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Diego (documentador / analista).",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-09",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: ahora entra Diego (documentador / analista)",
+    "texto": "Despu\xe9s de ahora entra Diego (documentador / analista): la pantalla queda como se ve. El sistema responde: \xabAhora es Diego Documentador (Documentador / analista)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-09",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir TECNOLOG\xcdA SIMULADA \xb7 Matriz: las celdas que rechaz\xf3 la DIAN",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir TECNOLOG\xcdA SIMULADA \xb7 Matriz: las celdas que rechaz\xf3 la DIAN.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-10",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: las celdas que rechaz\xf3 la DIAN",
+    "texto": "Despu\xe9s de abrir TECNOLOG\xcdA SIMULADA \xb7 Matriz: las celdas que rechaz\xf3 la DIAN.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-10",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Generar el paquete sin corregir: bloqueado",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Generar el paquete sin corregir: bloqueado.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-11",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: bloqueado",
+    "texto": "Despu\xe9s de generar el paquete sin corregir: bloqueado. El sistema responde: \xabEl paquete 1125 no se genera: 2 error(es) A en la matriz\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-11",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Corregir el monto de la fila 2 (celda D2)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Corregir el monto de la fila 2 (celda D2).",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-12",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: corregir el monto de la fila 2 (celda D2)",
+    "texto": "Despu\xe9s de corregir el monto de la fila 2 (celda D2): la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-12",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Corregir el monto de la fila 3 (celda D3)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Corregir el monto de la fila 3 (celda D3).",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-13",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: corregir el monto de la fila 3 (celda D3)",
+    "texto": "Despu\xe9s de corregir el monto de la fila 3 (celda D3): la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-13",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Generar de nuevo el paquete 1125",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Generar de nuevo el paquete 1125.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-14",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: generar de nuevo el paquete 1125",
+    "texto": "Despu\xe9s de generar de nuevo el paquete 1125: la pantalla queda como se ve. El sistema responde: \xabPaquete 1125 generado (simulado): tabla 1125 con 2 registros y totales de las casillas 27 a 33\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-14",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Ir a Documento",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ir a Documento.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-15",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: ir a Documento",
+    "texto": "Despu\xe9s de ir a Documento: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-15",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Verificar el documento contra la matriz corregida",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Verificar el documento contra la matriz corregida.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-16",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: verificar el documento contra la matriz corregida",
+    "texto": "Despu\xe9s de verificar el documento contra la matriz corregida: la pantalla queda como se ve. El sistema responde: \xabDocumento en Candidato: puede ir a la firma del socio\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-16",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Ahora entra Carla (revisora de calidad)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Carla (revisora de calidad).",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-17",
+    "actor": "Carla (T-QA)",
+    "titulo": "Resultado de: ahora entra Carla (revisora de calidad)",
+    "texto": "Despu\xe9s de ahora entra Carla (revisora de calidad): la pantalla queda como se ve. El sistema responde: \xabAhora es Carla Calidad (Revisora de calidad)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-17",
+    "actor": "Carla (T-QA)",
+    "titulo": "Abrir TECNOLOG\xcdA SIMULADA",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir TECNOLOG\xcdA SIMULADA.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-18",
+    "actor": "Carla (T-QA)",
+    "titulo": "Resultado de: abrir TECNOLOG\xcdA SIMULADA",
+    "texto": "Despu\xe9s de abrir TECNOLOG\xcdA SIMULADA: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-18",
+    "actor": "Carla (T-QA)",
+    "titulo": "Pulsar Revisar la correcci\xf3n: qu\xe9 cambi\xf3 frente a la versi\xf3n 1",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Revisar la correcci\xf3n: qu\xe9 cambi\xf3 frente a la versi\xf3n 1.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-19",
+    "actor": "Carla (T-QA)",
+    "titulo": "Resultado: qu\xe9 cambi\xf3 frente a la versi\xf3n 1",
+    "texto": "Despu\xe9s de pulsar Revisar la correcci\xf3n: qu\xe9 cambi\xf3 frente a la versi\xf3n 1.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-19",
+    "actor": "Carla (T-QA)",
+    "titulo": "Escribir la conclusi\xf3n y dejar revisada",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir la conclusi\xf3n y dejar revisada.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-20",
+    "actor": "Carla (T-QA)",
+    "titulo": "Resultado de: escribir la conclusi\xf3n y dejar revisada",
+    "texto": "Despu\xe9s de escribir la conclusi\xf3n y dejar revisada: la pantalla queda como se ve. El sistema responde: \xabVersi\xf3n 2 revisada por calidad: ya puede pedirse la aprobaci\xf3n del socio\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-20",
+    "actor": "Carla (T-QA)",
+    "titulo": "Ahora entra Sof\xeda (socia)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia).",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-21",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado de: ahora entra Sof\xeda (socia)",
+    "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-21",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Abrir TECNOLOG\xcdA SIMULADA",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir TECNOLOG\xcdA SIMULADA.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-22",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado de: abrir TECNOLOG\xcdA SIMULADA",
+    "texto": "Despu\xe9s de abrir TECNOLOG\xcdA SIMULADA: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-22",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Aprobar de nuevo la emisi\xf3n",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Aprobar de nuevo la emisi\xf3n.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-23",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado de: aprobar de nuevo la emisi\xf3n",
+    "texto": "Despu\xe9s de aprobar de nuevo la emisi\xf3n: la pantalla queda como se ve. El sistema responde: \xabCompuerta C-EMI aprobada\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-23",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Andr\xe9s (gerente del encargo).",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-24",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: ahora entra Andr\xe9s (gerente del encargo)",
+    "texto": "Despu\xe9s de ahora entra Andr\xe9s (gerente del encargo): la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-24",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir el documento",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el documento.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-25",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: abrir el documento",
+    "texto": "Despu\xe9s de abrir el documento: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-25",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Publicar la versi\xf3n 2 con el XML corregido",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Publicar la versi\xf3n 2 con el XML corregido.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-26",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: publicar la versi\xf3n 2 con el XML corregido",
+    "texto": "Despu\xe9s de publicar la versi\xf3n 2 con el XML corregido: la pantalla queda como se ve. El sistema responde: \xabVersi\xf3n 2 publicada (inmutable): el cliente ya ve los entregables y puede presentar\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-26",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Ahora entra Tatiana (administradora del cliente)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Tatiana (administradora del cliente).",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-27",
+    "actor": "Tatiana (C-ADM)",
+    "titulo": "Resultado de: ahora entra Tatiana (administradora del cliente)",
+    "texto": "Despu\xe9s de ahora entra Tatiana (administradora del cliente): la pantalla queda como se ve. El sistema responde: \xabAhora es Tatiana Cliente (Administradora del cliente)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-27",
+    "actor": "Tatiana (C-ADM)",
+    "titulo": "En el portal, paso 3: Cargar acuses",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. En el portal, paso 3: Cargar acuses.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-28",
+    "actor": "Tatiana (C-ADM)",
+    "titulo": "Resultado: Cargar acuses",
+    "texto": "Despu\xe9s de en el portal, paso 3: Cargar acuses.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-28",
+    "actor": "Tatiana (C-ADM)",
+    "titulo": "Pulsar Cargar la respuesta de la DIAN",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Cargar la respuesta de la DIAN.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-29",
+    "actor": "Tatiana (C-ADM)",
+    "titulo": "Resultado de: pulsar Cargar la respuesta de la DIAN",
+    "texto": "Despu\xe9s de pulsar Cargar la respuesta de la DIAN: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-29",
+    "actor": "Tatiana (C-ADM)",
+    "titulo": "Elegir el archivo de respuesta (exitoso) y cargarlo",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Elegir el archivo de respuesta (exitoso) y cargarlo.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-30",
+    "actor": "Tatiana (C-ADM)",
+    "titulo": "Resultado de: elegir el archivo de respuesta (exitoso) y cargarlo",
+    "texto": "Despu\xe9s de elegir el archivo de respuesta (exitoso) y cargarlo: la pantalla queda como se ve. El sistema responde: \xabRespuesta EXITOSO cargada. Falta presentar el Formulario 120 y cargar su acuse\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-F01-31",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: La DI no pasa a Presentada; los errores salen por casilla con enlace a la celda; se cuentan los intentos y cada XML queda con su respuesta; el sem\xe1foro pasa a rojo. Resultado obtenido: Errores por casilla: s\xed \xb7 enlace a la celda D2 \xb7 sem\xe1foro tras el rechazo: rojo \xb7 intentos: RECHAZADO, EXITOSO \xb7 DI: Pendiente.",
+    "texto": "Resultado esperado: La respuesta la carga quien env\xeda, el cliente; la DI no cambia de estado y el sem\xe1foro pasa a rojo; los errores salen por casilla y marcan la celda; el paquete no se genera hasta corregir el dato; el XML corregido sale en una versi\xf3n nueva, revisada por calidad y aprobada por la socia; cada intento queda con su respuesta. Resultado obtenido: Errores por casilla: s\xed \xb7 sem\xe1foro tras el rechazo: rojo \xb7 paquete sin corregir bloqueado: s\xed \xb7 celdas por corregir al final: 0 \xb7 intentos: RECHAZADO (v1, carg\xf3 Tatiana Cliente), EXITOSO (v2, carg\xf3 Tatiana Cliente) \xb7 calidad revis\xf3: s\xed \xb7 DI: Pendiente (falta el acuse del Formulario 120).",
     "a": [
      [
       "look",
@@ -33888,12 +36110,12 @@ window.HISTORIAS = [
   "tipo": "caso",
   "grupo": "Novedades",
   "roles": [
-   "T-GER"
+   "C-ADM"
   ],
   "titulo": "NV-G05 \xb7 Una subida grande falla a la mitad",
-  "perfil": "firma",
-  "resumen": "La conexi\xf3n se cae al 50 % de los EEFF de 60 MB.",
-  "ficha": "Caso automatizado NV-G05 \xb7 Novedades \xb7 empieza Andr\xe9s (T-GER)",
+  "perfil": "cliente",
+  "resumen": "Mario sube los estados financieros firmados (60 MB) y la conexi\xf3n se cae al 50 %.",
+  "ficha": "Caso automatizado NV-G05 \xb7 Novedades \xb7 empieza Mario (C-ADM)",
   "esperado": "No queda un archivo incompleto cargado; la subida se reanuda y la huella se verifica al final.",
   "verif": {
    "ok": true,
@@ -33903,16 +36125,16 @@ window.HISTORIAS = [
   "pasos": [
    {
     "cap": "cNV-G05-00",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "As\xed arranca",
-    "texto": "La MAT de EMPRESA DEMO est\xe1 sin los estados financieros firmados; entra el gerente. El caso no hace nada antes de este punto.",
+    "texto": "La MAT de EMPRESA DEMO est\xe1 sin los estados financieros firmados; entra Mario. El caso no hace nada antes de este punto.",
     "a": []
    },
    {
     "cap": "cNV-G05-00",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Abrir EMPRESA DEMO \xb7 Formularios",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Formularios.",
+    "actor": "Mario (C-ADM)",
+    "titulo": "En el portal, pulsar Cargar archivos de EMPRESA DEMO",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. En el portal, pulsar Cargar archivos de EMPRESA DEMO.",
     "a": [
      [
       "click",
@@ -33922,9 +36144,9 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-G05-01",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Resultado de: abrir EMPRESA DEMO \xb7 Formularios",
-    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Formularios: la pantalla queda como se ve.",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado de: en el portal, pulsar Cargar archivos de EMPRESA DEMO",
+    "texto": "Despu\xe9s de en el portal, pulsar Cargar archivos de EMPRESA DEMO: la pantalla queda como se ve.",
     "a": [
      [
       "look",
@@ -33934,9 +36156,9 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-G05-01",
-    "actor": "Andr\xe9s (T-GER)",
-    "titulo": "Subir los EEFF de 60 MB: la conexi\xf3n se corta al 50 %",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Subir los EEFF de 60 MB: la conexi\xf3n se corta al 50 %.",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Subir los EEFF firmados de 60 MB: la conexi\xf3n se corta al 50 %",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Subir los EEFF firmados de 60 MB: la conexi\xf3n se corta al 50 %.",
     "a": [
      [
       "click",
@@ -33946,9 +36168,9 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-G05-02",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Resultado: la conexi\xf3n se corta al 50 %",
-    "texto": "Despu\xe9s de subir los EEFF de 60 MB: la conexi\xf3n se corta al 50 %.",
+    "texto": "Despu\xe9s de subir los EEFF firmados de 60 MB: la conexi\xf3n se corta al 50 %.",
     "a": [
      [
       "look",
@@ -33958,7 +36180,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-G05-02",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Reanudar la subida: se verifica la huella al final",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Reanudar la subida: se verifica la huella al final.",
     "a": [
@@ -33970,7 +36192,7 @@ window.HISTORIAS = [
    },
    {
     "cap": "cNV-G05-03",
-    "actor": "Andr\xe9s (T-GER)",
+    "actor": "Mario (C-ADM)",
     "titulo": "Resultado: se verifica la huella al final",
     "texto": "Despu\xe9s de reanudar la subida: se verifica la huella al final.",
     "a": [

@@ -1,7 +1,7 @@
 # Historias de novedades - Modulo Precios de Transferencia (Capa 12)
 
 > PAQUETE PREPARADO; 48 DE 48 YA SIMULADAS EN LA MAQUETA Y LLEVADAS AL MANUAL CON SUS CAPTURAS
-> (`manual/index.html#novedades`, 216 pasos capturados en el simulador).
+> (`manual/index.html#novedades`, 962 pasos capturados en el simulador).
 > correos *.test). Cifras legales con su fuente y [Verificar con asesor]. Reglas nuevas marcadas [PROPUESTA].
 
 ## Por que existe este paquete
@@ -114,18 +114,18 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 
 ### NV-A02 - El cliente paga y el encargo se reanuda
 - **Historia:** Como socia quiero reanudar el encargo donde iba para no rehacer trabajo.
-- **Novedad:** durante la suspension vencieron dos programaciones (IL e IM).
+- **Novedad:** el cliente paga cinco meses despues: durante la suspension vencieron obligaciones legales y una programacion.
 - **Ambiente:** el final de NV-A01, con la fecha movida al 20/08/2026.
-- **Pasos:** pulsar Reanudar; ver la lista de programaciones vencidas durante la suspension; disparar IL ahora y omitir IM con motivo.
-- **Esperado:** vuelve a Arranque aprobado, la etapa exacta. Las programaciones vencidas no se disparan solas: se ofrecen una por una (P10). La holgura y el semaforo se recalculan con la nueva fecha. La tarea del IL se crea una sola vez.
-- **Reglas:** RN-PT-101, P7, P10. **Hoy:** SIMULADA, caso NV-A02 de la maqueta (cumple).
+- **Pasos:** pulsar Reanudar; ver las obligaciones ya vencidas con sus dias de retraso y su exposicion; intentar reanudar sin escribir la decision (bloqueado); escribir la decision y reanudar; decidir una por una las programaciones vencidas (omitir pide motivo).
+- **Esperado:** antes de reanudar, el sistema muestra lo que vencio con el encargo suspendido (P8) y exige la decision escrita de la socia. El encargo vuelve a la etapa exacta en que estaba (Insumos del cliente). Las programaciones vencidas no se disparan solas: se ofrecen una por una (P10) y no se duplican tareas. En la cabecera queda el aviso de las obligaciones que se presentaran extemporaneas, con la exposicion estimada [Verificar con asesor].
+- **Reglas:** RN-PT-101, P7, P8, P10. **Hoy:** SIMULADA, caso NV-A02 de la maqueta (cumple).
 
 ### NV-A03 - El cliente cancela la orden a mitad del trabajo
 - **Historia:** Como socia quiero cancelar un encargo que el cliente ya no quiere para cerrar todo lo pendiente y cobrar lo ejecutado.
 - **Novedad:** el cliente cancela con el analisis economico a medias.
 - **Ambiente:** AMB-3.
 - **Pasos:** pulsar Cancelar encargo; ver la lista de impacto; confirmar con motivo; revisar tablero, programador, portal y expediente.
-- **Esperado:** antes de confirmar, el sistema muestra lo que se afectara: 4 programaciones, N tareas abiertas, 2 invitaciones del portal, 1 borrador IA (P4). Despues, el encargo queda Cancelado. Las tareas se cierran como "Cancelada", no se borran. Los flujos se detienen y las invitaciones se revocan. Los archivos se conservan por el termino de conservacion (nota 06) y no se purgan. El avance por etapa queda como dato para facturar lo ejecutado. Desde el portal, el cliente solo puede descargar lo que ya le habian entregado.
+- **Esperado:** antes de confirmar, el sistema muestra lo que se afectara: programaciones, tareas abiertas y las invitaciones del portal que solo daban acceso a este encargo (P4). Despues, el encargo queda Cancelado. Las tareas se cierran como "Cancelada", no se borran. Los flujos se detienen y se revocan solo las invitaciones de este encargo: las de otros encargos del mismo cliente se conservan. Los archivos se conservan por el termino de conservacion (nota 06) y no se purgan. El avance por etapa queda como dato para facturar lo ejecutado. Desde el portal, el cliente solo puede descargar lo que ya le habian entregado.
 - **Reglas:** RN-PT-102, P2, P4, P6. **Hoy:** SIMULADA, caso NV-A03 de la maqueta (cumple).
 
 ### NV-A04 - Se cancela el encargo equivocado y se deshace
@@ -137,12 +137,12 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Reglas:** RN-PT-103. **Hoy:** SIMULADA, caso NV-A04 de la maqueta (cumple).
 
 ### NV-A05 - Se cancela una sola obligacion
-- **Historia:** Como gerente quiero marcar el informe maestro como No aplica cuando lo presenta la matriz del grupo, sin tocar la DI ni el IL.
-- **Novedad:** el cliente informa a mitad de temporada que el IM lo hace la casa matriz.
+- **Historia:** Como gerente quiero marcar el informe maestro como No aplica cuando el cliente deja de estar obligado, sin tocar la DI ni el IL.
+- **Novedad:** el cliente informa a mitad de temporada que al cierre del ano ya no pertenecia a un grupo multinacional. (Si el maestro lo prepara la casa matriz la obligacion NO desaparece: se cumple adjuntando el informe del grupo, caso IM05.)
 - **Ambiente:** AMB-3.
-- **Pasos:** en Obligaciones, marcar IM como No aplica; intentarlo sin soporte (bloqueado); adjuntar la carta del grupo; la socia aprueba; luego revertir a Pendiente.
-- **Esperado:** con la carta adjunta, el IM pasa a No aplica, sus nodos pasan a No aplica y la programacion FLW-PT-IM se cancela; la DI y el IL no cambian. Al revertir, todo vuelve y la programacion se ofrece para disparar (P10).
-- **Reglas:** RN-PT-108. **Hoy:** SIMULADA, caso NV-A05 de la maqueta (cumple).
+- **Pasos:** el cliente carga el certificado desde su portal (entra al expediente con su RI); el gerente marca IM como No aplica; intentarlo sin soporte (bloqueado); elegir el certificado del expediente y escribir el motivo; la socia aprueba; luego revertir a Pendiente, que pide motivo.
+- **Esperado:** con el soporte del expediente, el IM pasa a No aplica y la programacion FLW-PT-IM se cancela; la DI y el IL no cambian. Revertir exige motivo (P3); al revertir, todo vuelve y la programacion queda pausada para revisar (P10).
+- **Reglas:** RN-PT-108, RN-PT-14, P3. **Hoy:** SIMULADA, caso NV-A05 de la maqueta (cumple).
 
 ### NV-A06 - El cliente se va a otra firma despues de la emision
 - **Historia:** Como socia quiero entregar el expediente y cerrar el acceso de un cliente que se retira.
@@ -182,16 +182,16 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Historia:** Como gerente quiero corregir un informe ya publicado al cliente sin alterar lo que el cliente descargo.
 - **Novedad:** el cliente detecta un error de digitacion en el IL v1 publicado.
 - **Ambiente:** AMB-4.
-- **Pasos:** intentar editar la v1 (bloqueado); pulsar "Nueva version"; corregir; pasar C-EMI de nuevo; publicar la v2; entrar como C-ADM.
-- **Esperado:** la v1 no se puede editar (P5). La v2 nace con su motivo y pasa otra vez por calidad y C-EMI. El portal muestra la v2 como vigente y la v1 como Reemplazada, aun descargable. La bitacora conserva quien descargo la v1. Al cliente se le avisa sin cifras.
+- **Pasos:** pulsar "Nueva version" y escribir el motivo; intentar aprobar la v2 sin cambios (bloqueado); el documentador corrige la seccion, la aprueba y verifica el documento; calidad revisa la correccion; la socia aprueba C-EMI de nuevo; el gerente publica la v2; entrar como C-ADM.
+- **Esperado:** la v1 no se puede editar (P5). La v2 nace con su motivo y no se aprueba si es igual a la v1: exige una correccion, la revision de calidad de esa correccion y otra vez C-EMI. El portal muestra la v2 como vigente y la v1 como Reemplazada, aun descargable. La bitacora conserva quien descargo la v1. Al cliente se le avisa sin cifras.
 - **Reglas:** RN-PT-106, P5. **Hoy:** SIMULADA, caso NV-B04 de la maqueta (cumple).
 
 ### NV-B05 - Ya presentado, se descubre un error en la declaracion informativa
 - **Historia:** Como socia quiero corregir una DI ya presentada para reducir la sancion.
 - **Novedad:** se omitio una operacion con un vinculado.
 - **Ambiente:** AMB-5.
-- **Pasos:** en la obligacion DI pulsar Corregir; ver el encargo de correccion creado y enlazado; agregar la operacion; generar el XML con concepto 2 (reemplazo); ver la sancion calculada.
-- **Esperado:** el encargo original queda intacto (P5). Se crea un encargo de correccion enlazado (nota 10). La sancion se calcula reducida al 50 % por corregir antes del pliego o requerimiento (ET 260-11 B6 [Verificar con asesor]). La obligacion pasa a Corregida cuando se carga el nuevo acuse. El plazo maximo para corregir es el termino del art. 588, hoy 3 anos [Verificar].
+- **Pasos:** en la obligacion DI pulsar Corregir; ver el encargo de correccion creado y enlazado; el documentador agrega la operacion omitida y ve la sancion calculada; genera el XML con concepto 2 (reemplazo); la socia aprueba C-EMI; el gerente publica; el cliente presenta y carga el acuse.
+- **Esperado:** el encargo original queda intacto (P5). Se crea un encargo de correccion enlazado (nota 10) que responde solo por la DI. La sancion se calcula sobre el valor de la operacion omitida, reducida al 50 % por corregir antes del pliego o requerimiento (ET 260-11 B3, B4 y B6 [Verificar con asesor]). La correccion pasa por C-EMI y publicacion como cualquier emision. La obligacion original pasa a Corregida solo cuando el cliente carga el acuse de la correccion: la firma no registra la presentacion. El plazo maximo para corregir es el termino del art. 588, hoy 3 anos [Verificar].
 - **Reglas:** RN-PT-107. **Hoy:** SIMULADA, caso NV-B05 de la maqueta (cumple).
 
 ### NV-B06 - Correccion del informe local despues de presentado, y el limite
@@ -240,15 +240,15 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Historia:** Como administradora del cliente quiero saber por que mi archivo no entro.
 - **Novedad:** archivos KDM-03, KDM-04 y KDM-05.
 - **Ambiente:** AMB-1.
-- **Pasos:** cargar cada archivo en su solicitud de anexo.
-- **Esperado:** los tres quedan En cuarentena o rechazados con un motivo claro ("archivo vacio", "protegido con clave", "fallo el analisis de seguridad"). La solicitud no pasa a Cargado y el archivo no entra al expediente. Se avisa al cliente y al gerente.
+- **Pasos:** el cliente carga cada archivo desde su portal (Archivos para la firma); el gerente abre el encargo y ve los avisos.
+- **Esperado:** los tres quedan En cuarentena o rechazados con un motivo claro ("archivo vacio", "protegido con clave", "fallo el analisis de seguridad"). La solicitud no pasa a Cargado y el archivo no entra al expediente. El cliente ve el motivo en su lista y a la firma le llega el mismo aviso con el nombre de quien cargo. La firma no sube archivos del cliente.
 - **Reglas:** C09 extendido. **Hoy:** SIMULADA, caso NV-C03 de la maqueta (cumple).
 
 ### NV-C04 - El mismo archivo dos veces y una version nueva
 - **Historia:** Como administradora del cliente quiero subir una version corregida de los EEFF sin duplicar.
 - **Novedad:** archivo KDM-06, y despues una version distinta del mismo documento.
 - **Ambiente:** AMB-1.
-- **Pasos:** subir KDM-06 dos veces; subir la version corregida.
+- **Pasos:** el cliente sube KDM-06 dos veces desde su portal; luego sube la version corregida.
 - **Esperado:** la segunda subida identica se detecta por la huella SHA-256 y no se duplica. La version nueva deja la anterior en Reemplazado, aun consultable, y lo que dependia de los EEFF pasa a Desactualizado.
 - **Reglas:** P2, P4. **Hoy:** SIMULADA, caso NV-C04 de la maqueta (cumple).
 
@@ -256,16 +256,16 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Historia:** Como gerente quiero que el sistema me alerte si los EEFF no son del ano gravable.
 - **Novedad:** archivo KDM-07.
 - **Ambiente:** AMB-1.
-- **Pasos:** cargar KDM-07; intentar aceptarlo.
-- **Esperado:** al cargar, se pide (o se lee) el periodo del documento; si no coincide con AG 2025, aparece una alerta y no se puede Aceptar sin una observacion firmada.
+- **Pasos:** el cliente carga KDM-07 desde su portal; el gerente abre el aviso e intenta aceptarlo sin observacion (bloqueado); lo acepta con observacion firmada.
+- **Esperado:** al cargar se lee el periodo del documento; si no coincide con AG 2025 queda con alerta. El cliente ve que la firma decide; la firma no puede Aceptar sin una observacion firmada.
 - **Reglas:** [PROPUESTA]. **Hoy:** SIMULADA, caso NV-C05 de la maqueta (cumple).
 
 ### NV-C06 - Montos en otra moneda
 - **Historia:** Como documentador quiero detectar una matriz en dolares marcada como pesos.
 - **Novedad:** archivo KDM-08.
 - **Ambiente:** AMB-2.
-- **Pasos:** importar KDM-08; ver la alerta de orden de magnitud; convertir con la TRM del parametro del ano.
-- **Esperado:** el sistema compara contra los ingresos de los EEFF y alerta cuando la diferencia es de orden x1.000. Convierte con la TRM fijada en los parametros del ano (fuente: Banco de la Republica [Verificar con asesor]) y deja trazada la conversion.
+- **Pasos:** importar KDM-08; ver la alerta de orden de magnitud; intentar convertir sin tasa (bloqueado); escribir la tasa, su fecha y su fuente; convertir.
+- **Esperado:** el sistema compara contra los ingresos de los EEFF y alerta cuando la diferencia es de orden x1.000. No trae una tasa propia: quien importa escribe la tasa, su fuente y su fecha, y la conversion queda trazada en cada fila con esos datos y con su nombre. El criterio de conversion (tasa de cada operacion, promedio o de cierre) esta por definir con la firma [Verificar con asesor].
 - **Reglas:** RN-PT-51 extendida. **Hoy:** SIMULADA, caso NV-C06 de la maqueta (cumple).
 
 ### NV-C07 - La matriz no cuadra con los EEFF
@@ -296,13 +296,13 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Historia:** Como administradora del cliente quiero saber que use una plantilla desactualizada.
 - **Novedad:** archivo KDM-14.
 - **Ambiente:** AMB-1.
-- **Pasos:** cargar KDM-14 en el F2 por plantilla.
+- **Pasos:** el cliente carga KDM-14 desde su portal.
 - **Esperado:** el sistema detecta la version de la plantilla, rechaza con el enlace a la vigente y no lee nada parcialmente.
 - **Reglas:** C08 extendido. **Hoy:** SIMULADA, caso NV-C10 de la maqueta (cumple).
 
 ### NV-C11 - Datos de otra empresa del grupo
 - **Historia:** Como gerente quiero mover un insumo cargado en la entidad equivocada del grupo sin pedirlo de nuevo.
-- **Novedad:** el cliente subio el F1 de la filial en el encargo de la matriz.
+- **Novedad:** el cliente subio desde su portal un insumo de la filial en el encargo de la matriz.
 - **Ambiente:** AMB-6.
 - **Pasos:** marcar el insumo como "de otra entidad"; moverlo al encargo correcto.
 - **Esperado:** el insumo pasa al otro encargo con su RI-nn y su huella; el encargo de origen lo muestra como Movido, no como borrado. Solo se puede mover entre entidades del mismo cliente.
@@ -359,12 +359,12 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Reglas:** P9, G08 extendido. **Hoy:** SIMULADA, caso NV-D06 de la maqueta (cumple).
 
 ### NV-D07 - La sesion expira mientras se diligencia
-- **Historia:** Como colaboradora del cliente quiero no perder un F3 largo si se vence la sesion.
-- **Novedad:** 40 minutos sin actividad a mitad del F3.
+- **Historia:** Como administrador del cliente quiero no perder un F3 largo si se vence la sesion.
+- **Novedad:** la sesion vence a los 15 minutos de inactividad (requisito de seguridad) a mitad del F3; el usuario vuelve a los 40 minutos.
 - **Ambiente:** AMB-1.
 - **Pasos:** llenar media pagina; simular la expiracion; volver a entrar.
-- **Esperado:** el autoguardado conserva lo escrito y al volver se ofrece recuperarlo. Nunca se envia un formulario incompleto.
-- **Reglas:** [PROPUESTA]. **Hoy:** SIMULADA, caso NV-D07 de la maqueta (cumple).
+- **Esperado:** el autoguardado (requisito de los formularios) conserva lo escrito y al volver se recupera. Nunca se envia un formulario incompleto.
+- **Reglas:** requisitos de sesion y de autoguardado de la nota de seguridad. **Hoy:** SIMULADA, caso NV-D07 de la maqueta (cumple).
 
 ### NV-D08 - Responder sin corregir
 - **Historia:** Como gerente quiero que una observacion no se cierre solo porque el cliente respondio.
@@ -396,8 +396,8 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Historia:** Como gerente quiero ajustar el encargo cuando el cliente ya no supera el umbral.
 - **Novedad:** con los EEFF corregidos, el patrimonio queda por debajo del tope.
 - **Ambiente:** AMB-2.
-- **Pasos:** aceptar los EEFF corregidos; ver el recalculo; confirmar las obligaciones que pasan a No aplica.
-- **Esperado:** las obligaciones afectadas pasan a No aplica con soporte (RN-PT-108). El trabajo hecho se conserva. La socia decide entre cerrar o reducir el alcance. Una operacion JNC sigue obligando aunque no se supere el umbral (B01).
+- **Pasos:** el cliente carga los EEFF corregidos desde su portal (archivo, cifras y motivo); el gerente los revisa y acepta; ver el recalculo; la socia confirma las obligaciones que pasan a No aplica.
+- **Esperado:** los EEFF corregidos llegan como archivo del cliente, con su RI en el expediente: la firma no teclea las cifras. Las obligaciones afectadas pasan a No aplica con ese soporte (RN-PT-108). El trabajo hecho se conserva. La socia decide entre cerrar o reducir el alcance. Una operacion JNC sigue obligando aunque no se supere el umbral (B01).
 - **Reglas:** RN-PT-108. **Hoy:** SIMULADA, caso NV-E03 de la maqueta (cumple).
 
 ### NV-E04 - Aparece tarde un vinculado no informado
@@ -412,8 +412,8 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Historia:** Como gerente quiero actualizar el nombre del cliente sin alterar lo ya emitido.
 - **Novedad:** fusion: EMPRESA DEMO S.A.S. pasa a llamarse EMPRESA DEMO HOLDING S.A.S. con el mismo NIT.
 - **Ambiente:** AMB-4.
-- **Pasos:** cambiar la razon social; ver los entregables publicados; generar uno nuevo.
-- **Esperado:** lo publicado conserva el nombre de su fecha y lo nuevo usa el nombre nuevo. El historial muestra el cambio. Si cambia el NIT, se trata como cliente nuevo enlazado.
+- **Pasos:** cambiar la razon social; ver los entregables publicados; abrir una version nueva; calidad revisa el cambio; la socia aprueba; el gerente publica.
+- **Esperado:** lo publicado conserva el nombre de su fecha y la version nueva usa el nombre nuevo, despues de la revision de calidad y de C-EMI. El historial muestra el cambio. Si cambia el NIT, se trata como cliente nuevo enlazado.
 - **Reglas:** P5. **Hoy:** SIMULADA, caso NV-E05 de la maqueta (cumple).
 
 ### NV-E06 - Un festivo nuevo mueve un vencimiento
@@ -427,12 +427,12 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 ## F. DIAN y terceros
 
 ### NV-F01 - La DIAN rechaza el XML 1125
-- **Historia:** Como documentador quiero corregir un XML rechazado y volver a enviarlo.
+- **Historia:** Como cliente quiero que la firma me entregue un XML corregido cuando la DIAN rechaza el que envie.
 - **Novedad:** respuesta KDM-12.
 - **Ambiente:** AMB-4.
-- **Pasos:** cargar la respuesta RECHAZADO; ver los errores por casilla; ir a la celda; regenerar; reintentar.
-- **Esperado:** la obligacion no pasa a Presentada. Los errores se muestran por casilla con enlace a la fila de la matriz. Se cuentan los intentos y cada XML queda guardado con su respuesta. Si se acerca el vencimiento, el semaforo pasa a rojo.
-- **Reglas:** D04 extendido. **Hoy:** SIMULADA, caso NV-F01 de la maqueta (cumple).
+- **Pasos:** el cliente carga la respuesta RECHAZADO desde su portal; ve los errores por casilla; el gerente abre una version nueva; el documentador corrige las celdas marcadas, genera de nuevo el paquete y verifica el documento; calidad revisa; la socia aprueba; el gerente publica la v2; el cliente envia el XML nuevo y carga la respuesta EXITOSO.
+- **Esperado:** la respuesta la carga quien envia el XML, el cliente; la firma no envia ni registra respuestas. La obligacion no pasa a Presentada. Los errores se muestran por casilla y marcan la celda de la matriz; mientras el dato no cambie, el paquete no se genera. El XML corregido sale en una version nueva, revisada por calidad y aprobada por la socia. Se cuentan los intentos y cada uno queda con su respuesta y con quien la cargo. Si se acerca el vencimiento, el semaforo pasa a rojo. Tras el EXITOSO la DI sigue Pendiente hasta el acuse del Formulario 120.
+- **Reglas:** D04 extendido, RN-PT-81, RN-PT-106. **Hoy:** SIMULADA, caso NV-F01 de la maqueta (cumple).
 
 ### NV-F02 - La firma electronica del cliente esta vencida
 - **Historia:** Como gerente quiero enterarme a tiempo de que el cliente no podra firmar.
@@ -496,7 +496,7 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Historia:** Como administradora del cliente quiero reanudar la subida de 60 MB sin empezar de cero.
 - **Novedad:** se cae la conexion en el 50 %.
 - **Ambiente:** AMB-1.
-- **Pasos:** subir el archivo; simular el corte; reanudar.
+- **Pasos:** el cliente sube el archivo desde su portal; se simula el corte; reanuda.
 - **Esperado:** la solicitud no pasa a Cargado con un archivo incompleto. La subida se reanuda y la huella se verifica al final.
 - **Reglas:** C09 extendido. **Hoy:** SIMULADA, caso NV-G05 de la maqueta (cumple).
 

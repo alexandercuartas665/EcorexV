@@ -325,7 +325,7 @@
 
   /* ---------------- Accesos del cliente (B05, B06, B07) ---------------- */
   var ALL = M.FORM_KEYS;
-  function accDef() { return { 'c-adm': { estado: 'Activo', secs: ALL.slice() }, 'c-col': { estado: 'Activo', secs: ['MAT', 'F4'], encs: ['enc-1'] }, 'c-adm2': { estado: 'Invitado', inv: '2026-07-14', secs: ALL.slice() }, 'c-adm3': { estado: 'Activo', secs: ALL.slice() } }; }
+  function accDef() { return { 'c-adm': { estado: 'Activo', secs: ALL.slice() }, 'c-col': { estado: 'Activo', secs: ['MAT', 'F4'], encs: ['enc-1'] }, 'c-adm2': { estado: 'Invitado', inv: '2026-07-14', secs: ALL.slice() }, 'c-adm3': { estado: 'Activo', secs: ALL.slice() }, 'c-adm8': { estado: 'Activo', secs: ALL.slice() } }; }
   (M.load('usrx', null) || []).forEach(function (u) { if (!M.user(u.id)) { M.USERS.push(u); } });
   M.ACC = M.load('acc', null) || accDef();
   M.INVIT = M.load('invit', null) || [];

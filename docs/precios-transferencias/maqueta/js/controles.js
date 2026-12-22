@@ -22,17 +22,17 @@
   function permite(roles, nombres) { nombres.split(' ').forEach(function (n) { ROL_ACC[n] = roles; }); }
   permite(R_MET, 'bibNew bibSave parAdd parTar param novParReab novParReabOk aceptarProp');
   permite(['T-MET', 'T-SOC'], 'novParFuente');
-  permite(R_SOC, 'aprobarParams novParReabApr fArr fArrOk fAprobar novNaApr novNaRev novArrRev novArrRevOk');
+  permite(R_SOC, 'aprobarParams novParReabApr fArr fArrOk fAprobar novNaApr novNaRev novNaRevOk novReanOk novArrRev novArrRevOk');
   permite(R_GES, 'formNoAplica formAplicar newEncargo wz wzNit wzNext wzAddVinc wzV wzAddOp wzO wzCreate wzCli fActivar actOk saveProg dispararProg reenviarInv ' +
-    'novRetiro novRetiroOk novAcuseCorr novReq novReqOk novSit ' +
-    'novNa novNaOk novVer novVerOk novReab novReabOk novRetOk novMover novUnir novRevAdm novTransf novObsReabrir novEeffc novEeffcOk novVt novVtOk novRz novRzOk novTardOmit novArch novArchRest novUpCorte novUpRean novEeffAcep novDisp');
+    'novRetiro novRetiroOk novReq novReqOk novSit ' +
+    'novNa novNaOk novVer novVerOk novReab novReabOk novRetOk novMover novUnir novRevAdm novTransf novObsReabrir novEeffcOk novEeffRev novVt novVtOk novRz novRzOk novTardOmit novArch novArchRest novEeffAcep novDisp');
   /* Lo que la nota 22 reserva a la socia del encargo */
   permite(R_SOC, 'novSusp novSuspOk novReanudar novCanc novCancOk novDeshacer novCerrar novCerrarOk novCorr novCorrOk novReducir');
   permite(R_GER, 'fPublicar');
-  permite(R_VAL, 'formAceptar formDevolver obsCampo obsCerrar brechaAdm brechaRech novSubir novKdm novKdmPick novKdmUS novUsd novCuadreOk');
-  permite(R_DOC, 'importMatriz op addOp rmOp vinc addVinc rmVinc fPaquete toggleComp addComp compImp fc3 fc3Sug fc3Save pliParte ndGen ndAcc ndApr ndFuente vfOk ndQuitar docVerif novEditNodo novEditSave novDianResp novDianCelda novIaFallo');
-  permite(R_QA, 'newHallazgo saveHallazgo saveCierre closeHallazgo propCambio');
-  permite(R_CLI, 'portalForm fval tval mval tblAdd tblRm fmulti fileUp fileRm formSubmit formEnviarOk brecha obsResp f2Plantilla f2Recargar f2Conf fillEjemplo piClave piVer piPasskey piEntrar genLink dlLink lkWait cargarAcuse acuseOk');
+  permite(R_VAL, 'formAceptar formDevolver obsCampo obsCerrar brechaAdm brechaRech novKdmUS novUsd novCuadreOk');
+  permite(R_DOC, 'importMatriz op addOp rmOp vinc addVinc rmVinc fPaquete toggleComp addComp compImp fc3 fc3Sug fc3Save pliParte ndGen ndAcc ndApr ndFuente vfOk ndQuitar docVerif novEditNodo novEditSave novIaFallo');
+  permite(R_QA, 'newHallazgo saveHallazgo saveCierre closeHallazgo propCambio novVerQa novVerQaOk');
+  permite(R_CLI, 'portalForm fval tval mval tblAdd tblRm fmulti fileUp fileRm formSubmit formEnviarOk brecha obsResp f2Plantilla f2Recargar f2Conf fillEjemplo piClave piVer piPasskey piEntrar genLink dlLink lkWait cargarAcuse acuseOk novUpCorte novUpRean novEeffcUp novEeffcEnv novDianUp novDianEnv novSopUp novSopEnv');
   permite(R_CADM, 'equipoInv eqSave');
   permite(R_MET, 'rgFecha rgRec');
   permite(R_GES, 'rgAlc rgCopiar rgCopiarOk');

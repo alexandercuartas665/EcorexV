@@ -56,24 +56,49 @@
   };
 
   /* NV-A02: reanudar sin rafaga */
+  /* Lo legal siguio corriendo: lo que vencio con el encargo suspendido se muestra con su exposicion y la socia decide */
+  function vencidas(e) {
+    return ['DI', 'IL', 'IM', 'CBC'].filter(function (k) { var v = M.venceObl(e, k); return e.alcance[k] && (e.oblEstado[k] || {}).estado === 'Pendiente' && v && v < M.TODAY; }).map(function (k) {
+      var v = M.venceObl(e, k), c = k === 'DI' ? 'B1' : k === 'CBC' ? '' : 'A1', r = c ? M.L.sancion({ conducta: c, base: M.sancBase(e, c).v, vence: v, presenta: M.TODAY, opsTotal: M.opsBase(e), ag: e.ag }) : null;
+      return { k: k, vence: v, dias: dias(M.iso(v), M.iso(M.TODAY)), valor: r ? r.valor : null, tope: r ? r.tope : '' };
+    });
+  }
   ACT.novReanudar = function () {
     var e = M.F.e; if (!soloSocio()) { return; }
-    var ps = progsDe(e).filter(function (p) { return p.nvSusp; });
+    var vs = vencidas(e);
+    if (!vs.length) { return reanudar(e, ''); }
+    M.modal('<div class="modal-head"><h3>Reanudar ' + e.codigo + ': lo legal sigui\u00f3 corriendo</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><div class="note red" id="nv-rean-venc"><div><b>' + vs.length + ' obligaci\u00f3n(es) vencieron con el encargo suspendido.</b> Reanudar no devuelve el plazo: se presentan extempor\u00e1neas.</div></div>' +
+      vs.map(function (x) { return '<div class="obl-row"><span class="k">' + M.OBL_CORTO[x.k] + '</span><span>Venci\u00f3 el ' + M.fd(x.vence) + ' \u00b7 ' + x.dias + ' d\u00eda(s) de retraso</span><span class="sp"></span><span class="pill t-rose">' + (x.valor != null ? 'Exposici\u00f3n a hoy: ' + M.money(x.valor) + ' (' + h(x.tope) + ')' : 'Exposici\u00f3n sin calcular') + '</span></div>'; }).join('') +
+      '<div class="muted" style="font-size:11.5px;margin-top:6px">Exposici\u00f3n estimada por extemporaneidad con la calculadora de Sanciones (ET 260-11) [Verificar con asesor]; crece con cada mes de retraso. No es una liquidaci\u00f3n.</div>' +
+      '<div class="fld" style="margin-top:12px"><label>Decisi\u00f3n de la socia sobre lo vencido (obligatoria, queda en la bit\u00e1cora)</label><textarea class="in" id="nv-motivo" rows="2"></textarea></div></div>' +
+      '<div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Volver</button><button class="btn btn-primary" data-act="novReanOk" id="nv-rean-ok">Reanudar con esta decisi\u00f3n</button></div>', 'md');
+  };
+  ACT.novReanOk = function () {
+    var e = M.F.e; if (!soloSocio()) { return false; }
+    var m = motivo(); if (!m) { return false; }
+    M.closeModal(); reanudar(e, m); return true;
+  };
+  function reanudar(e, decision) {
+    var ps = progsDe(e).filter(function (p) { return p.nvSusp; }), vs = vencidas(e);
     var venc = ps.filter(function (p) { return M.disparoDe(p) <= M.TODAY; });
     ps.forEach(function (p) { p.nvSusp = false; if (M.disparoDe(p) <= M.TODAY) { p.nvPend = true; } else { p.activa = true; } });
     tareasDe(e).forEach(function (t) { t.congelada = false; });
     var d = dias(e.lateral.f, M.iso(M.TODAY));
     M.log(e, 'Encargo REANUDADO (RN-PT-101) tras ' + d + ' d\u00eda(s); vuelve a "' + e.lateral.etapa + '". ' + venc.length + ' programaci\u00f3n(es) vencidas en la suspensi\u00f3n quedan para revisar una por una');
+    if (vs.length) {
+      e.reanVenc = { f: M.iso(M.TODAY), u: M.ME.id, decision: decision, obls: vs };
+      M.log(e, 'Al reanudar ya estaban vencidas: ' + vs.map(function (x) { return M.OBL_CORTO[x.k] + ' (venci\u00f3 el ' + M.fd(x.vence) + ', ' + x.dias + ' d\u00eda(s)' + (x.valor != null ? ', exposici\u00f3n ' + M.money(x.valor) : '') + ')'; }).join('; ') + '. Decisi\u00f3n de ' + M.ME.nombre + ': ' + decision);
+    }
     e.etapa = e.lateral.etapa; e.lateral = null; e.sem = M.L.semaforo(e);
     M.persist(); M.refreshFicha();
     if (venc.length) { M.novPendientes(e); } else { M.toast('Encargo reanudado en la misma etapa'); }
-  };
+  }
   M.novPendientes = function (e) {
     var ps = progsDe(e).filter(function (p) { return p.nvPend; });
     if (!ps.length) { M.closeModal(); M.toast('Revisi\u00f3n terminada'); return; }
     var rows = ps.map(function (p) { return '<div class="obl-row" data-pid="' + p.id + '"><span class="k">' + h(p.flujo) + '</span><span>Deb\u00eda dispararse el ' + M.fd(M.disparoDe(p)) + '</span><span class="sp"></span><button class="btn btn-sm btn-primary" data-act="novDisp" data-id="' + p.id + '">Disparar ahora</button><button class="btn btn-sm" data-act="novOmit" data-id="' + p.id + '">Omitir</button></div>'; }).join('');
     M.$$('.modal-bg').forEach(function (b) { if (b.querySelector('#nv-pend')) { b.remove(); } });
-    M.modal('<div class="modal-head"><h3>Programaciones vencidas durante la suspensi\u00f3n</h3></div><div class="modal-body" id="nv-pend"><p class="muted" style="margin:0 0 10px">No se disparan solas ni en r\u00e1faga: decida una por una (P10).</p>' + rows + '</div>', 'md');
+    M.modal('<div class="modal-head"><h3>Programaciones vencidas durante la suspensi\u00f3n</h3></div><div class="modal-body" id="nv-pend"><p class="muted" style="margin:0 0 10px">No se disparan solas ni en r\u00e1faga: decida una por una (P10).</p>' + rows + '<div class="fld" style="margin-top:10px"><label>Motivo, si omite alguna (obligatorio para omitir)</label><input class="in" id="nv-omit-motivo"></div></div>', 'md');
   };
   function prog(el) { var id = el.getAttribute('data-id'); return M.PROGS.filter(function (p) { return p.id === id; })[0]; }
   ACT.novDisp = function (el) {
@@ -82,25 +107,30 @@
     M.log(e, 'Programaci\u00f3n ' + p.flujo + ' disparada al reanudar (disparo tard\u00edo)'); M.persist(); M.novPendientes(e); M.refreshFicha();
   };
   ACT.novOmit = function (el) {
-    var p = prog(el), e = M.enc(p.encId); p.nvPend = false; p.activa = false; p.estado = 'Omitida';
-    M.log(e, 'Programaci\u00f3n ' + p.flujo + ' omitida al reanudar'); M.persist(); M.novPendientes(e); M.refreshFicha();
+    var p = prog(el), e = M.enc(p.encId), m = ((M.$('#nv-omit-motivo') || {}).value || '').trim();
+    if (!m) { M.toast('Escriba el motivo: omitir una programaci\u00f3n vencida queda explicado'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
+    p.nvPend = false; p.activa = false; p.estado = 'Omitida'; p.omitMotivo = m;
+    M.log(e, 'Programaci\u00f3n ' + p.flujo + ' omitida al reanudar por ' + M.ME.nombre + ': ' + m); M.persist(); M.novPendientes(e); M.refreshFicha();
   };
 
   /* NV-A03: cancelar con impacto */
+  function otrosEnc(e) { return M.ENCARGOS.filter(function (x) { return x.clienteId === e.clienteId && x.id !== e.id && !x.borrador && !(x.lateral && x.lateral.estado === 'Cancelado'); }); }
+  function invVivas(e) { return (M.INVIT || []).filter(function (x) { return x.clienteId === e.clienteId && x.estado !== 'Revocada'; }); }
+  function invDe(e) { var ot = otrosEnc(e).length; return invVivas(e).filter(function (x) { return x.encs && x.encs.length ? x.encs.every(function (id) { return id === e.id; }) : !ot; }); }
   ACT.novCanc = function () {
     var e = M.F.e; if (!soloSocio()) { return; }
     var ps = progsDe(e).filter(function (p) { return p.estado === 'Programada'; }).length, ta = tareasDe(e).filter(function (t) { return !t.hecho; }).length;
-    var inv = (M.INVIT || []).filter(function (x) { return x.clienteId === e.clienteId && x.estado !== 'Revocada'; }).length;
-    modalMotivo('Cancelar ' + e.codigo, 'Esto es lo que se afectar\u00e1:<ul style="margin:6px 0 0 18px"><li><b>' + ps + '</b> programaci\u00f3n(es) se detienen</li><li><b>' + ta + '</b> tarea(s) abiertas se cierran como "Cancelada" (no se borran)</li><li><b>' + inv + '</b> invitaci\u00f3n(es) del portal se revocan</li><li>Archivos y papeles se conservan por el t\u00e9rmino de conservaci\u00f3n</li><li>Avance ejecutado para facturar: <b>' + (e.avance || 0) + ' %</b> (etapa "' + h(e.etapa) + '")</li></ul><div style="margin-top:6px">Se puede deshacer durante 30 d\u00edas.</div>', 'nv-canc-ok', I('x') + 'Cancelar encargo', 'novCancOk');
+    var inv = invDe(e).length, queda = invVivas(e).length - inv;
+    modalMotivo('Cancelar ' + e.codigo, 'Esto es lo que se afectar\u00e1:<ul style="margin:6px 0 0 18px"><li><b>' + ps + '</b> programaci\u00f3n(es) se detienen</li><li><b>' + ta + '</b> tarea(s) abiertas se cierran como "Cancelada" (no se borran)</li><li><b>' + inv + '</b> invitaci\u00f3n(es) del portal que solo daban acceso a este encargo se revocan' + (queda ? '; <b>' + queda + '</b> se conservan porque el cliente tiene otro encargo' : '') + '</li><li>Archivos y papeles se conservan por el t\u00e9rmino de conservaci\u00f3n</li><li>Avance ejecutado para facturar: <b>' + (e.avance || 0) + ' %</b> (etapa "' + h(e.etapa) + '")</li></ul><div style="margin-top:6px">Se puede deshacer durante 30 d\u00edas.</div>', 'nv-canc-ok', I('x') + 'Cancelar encargo', 'novCancOk');
   };
   ACT.novCancOk = function () {
     var e = M.F.e, m = motivo(); if (!m) { return; }
     var prev = e.lateral ? e.lateral.etapa : e.etapa, ps = [], ts = [], iv = [];
     progsDe(e).forEach(function (p) { if (p.estado === 'Programada' || p.nvSusp) { ps.push({ id: p.id, activa: p.activa || !!p.nvSusp }); p.activa = false; p.nvSusp = false; p.estado = 'Cancelada'; } });
     tareasDe(e).forEach(function (t) { if (!t.hecho) { ts.push(t.id); t.cancelada = true; t.congelada = false; } });
-    (M.INVIT || []).forEach(function (x) { if (x.clienteId === e.clienteId && x.estado !== 'Revocada') { iv.push({ id: x.id, estado: x.estado }); x.estado = 'Revocada'; } });
+    invDe(e).forEach(function (x) { iv.push({ id: x.id, estado: x.estado }); x.estado = 'Revocada'; });
     e.lateral = { estado: 'Cancelado', motivo: m, f: M.iso(M.TODAY), u: M.ME.id, etapa: prev, deshacer: { progs: ps, tareas: ts, invit: iv }, avance: e.avance || 0 };
-    M.log(e, 'Encargo CANCELADO (RN-PT-102): ' + m + '. ' + ps.length + ' programaci\u00f3n(es) detenidas, ' + ts.length + ' tarea(s) cerradas como Cancelada, ' + iv.length + ' invitaci\u00f3n(es) revocadas. Avance para facturar: ' + (e.avance || 0) + ' %');
+    M.log(e, 'Encargo CANCELADO (RN-PT-102): ' + m + '. ' + ps.length + ' programaci\u00f3n(es) detenidas, ' + ts.length + ' tarea(s) cerradas como Cancelada, ' + iv.length + ' invitaci\u00f3n(es) de este encargo revocadas' + (invVivas(e).length ? ' (' + invVivas(e).length + ' de otros encargos del cliente se conservan)' : '') + '. Avance para facturar: ' + (e.avance || 0) + ' %');
     M.persist(); M.closeModal(); M.refreshFicha(); M.toast('Encargo cancelado; se puede deshacer durante 30 d\u00edas');
   };
 
@@ -127,18 +157,19 @@
     return '';
   };
   ACT.novNa = function (el) {
-    var e = M.F.e, k = el.getAttribute('data-k');
+    var e = M.F.e, k = el.getAttribute('data-k'), xs = (e.expediente || []).filter(function (r) { return r.estado !== 'Reemplazado' && r.estado !== 'Movido'; });
     M.modal('<div class="modal-head"><h3>' + M.OBL_CORTO[k] + ': marcar No aplica</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' +
-      '<div class="src-box" id="nv-impacto">Solo cambia esta obligaci\u00f3n: su programaci\u00f3n se cancela y sus tareas se cierran como Cancelada. Las dem\u00e1s obligaciones no cambian. Requiere soporte y aprobaci\u00f3n de la socia.</div>' +
-      '<div class="fld" style="margin-top:12px"><label>Soporte (obligatorio)</label><input class="in" id="nv-soporte" placeholder="Ej.: carta del grupo.pdf"></div>' +
+      '<div class="src-box" id="nv-impacto">Solo cambia esta obligaci\u00f3n: su programaci\u00f3n se cancela y sus tareas se cierran como Cancelada. Las dem\u00e1s obligaciones no cambian. Requiere un soporte del expediente y la aprobaci\u00f3n de la socia.' + (k === 'IM' ? ' <b>Si el informe maestro lo prepara la casa matriz, la obligaci\u00f3n no desaparece</b>: se cumple adjuntando el informe del grupo en la pesta\u00f1a del maestro, no con No aplica.' : '') + '</div>' +
+      '<div class="fld" style="margin-top:12px"><label>Soporte: archivo del expediente (obligatorio)</label><select class="in" id="nv-soporte"><option value="">Elija el archivo que lo demuestra</option>' + xs.map(function (r) { return '<option value="' + r.ri + '">' + r.ri + ' \u00b7 ' + h(r.nombre) + '</option>'; }).join('') + '</select><span class="help">Si el documento no est\u00e1, el cliente lo carga desde su portal (Archivos para la firma)</span></div>' +
       '<div class="fld"><label>Motivo (obligatorio)</label><textarea class="in" id="nv-motivo" rows="2"></textarea></div></div>' +
       '<div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Volver</button><button class="btn btn-primary" data-act="novNaOk" data-k="' + k + '" id="nv-na-ok">Pedir aprobaci\u00f3n</button></div>', 'md');
   };
   ACT.novNaOk = function (el) {
-    var e = M.F.e, k = el.getAttribute('data-k'), sop = (M.$('#nv-soporte').value || '').trim();
-    if (!sop) { M.toast('Adjunte el soporte: sin \u00e9l no se marca No aplica'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return; }
+    var e = M.F.e, k = el.getAttribute('data-k'), ri = M.$('#nv-soporte').value, r = (e.expediente || []).filter(function (x) { return x.ri === ri; })[0];
+    if (!r) { M.toast('Elija el soporte en el expediente: sin \u00e9l no se marca No aplica'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return; }
     var m = motivo(); if (!m) { return; }
-    e.noAplica = e.noAplica || {}; e.noAplica[k] = { ok: false, soporte: sop, motivo: m, u: M.ME.id, f: M.iso(M.TODAY) };
+    var sop = r.ri + ' (' + r.nombre + ')';
+    e.noAplica = e.noAplica || {}; e.noAplica[k] = { ok: false, soporte: sop, ri: r.ri, motivo: m, u: M.ME.id, f: M.iso(M.TODAY) };
     M.log(e, M.OBL_CORTO[k] + ': se pide marcar No aplica (RN-PT-108). Soporte: ' + sop + '. ' + m);
     M.persist(); M.closeModal(); M.refreshFicha(); M.toast('Pedido enviado a la socia');
   };
@@ -152,12 +183,19 @@
     M.persist(); M.refreshFicha(); M.toast(M.OBL_CORTO[k] + ' en No aplica; las dem\u00e1s obligaciones no cambian');
   };
   ACT.novNaRev = function (el) {
-    var e = M.F.e, k = el.getAttribute('data-k'), na = e.noAplica[k];
+    var e = M.F.e, k = el.getAttribute('data-k'); if (!soloSocio()) { return false; }
+    M.F.nvK = k;
+    modalMotivo(M.OBL_CORTO[k] + ': revertir el No aplica', 'La obligaci\u00f3n vuelve a su estado anterior. Su programaci\u00f3n queda pausada para revisarla y sus tareas se reabren. El soporte sigue en el expediente.', 'nv-narev-ok', 'Revertir', 'novNaRevOk');
+    return true;
+  };
+  ACT.novNaRevOk = function () {
+    var e = M.F.e, k = M.F.nvK, na = e.noAplica[k]; if (!soloSocio()) { return false; }
+    var m = motivo(); if (!m) { return false; }
     na.prev.progs.forEach(function (x) { var p = M.PROGS.filter(function (q) { return q.id === x.id; })[0]; p.estado = x.estado; p.activa = false; p.nvRevisar = true; });
     na.prev.tareas.forEach(function (id) { var t = M.tarea(id); if (t) { t.cancelada = false; } });
     e.oblEstado[k].estado = na.prev.estado; delete e.noAplica[k];
-    M.log(e, M.OBL_CORTO[k] + ' vuelve a ' + e.oblEstado[k].estado + ' (reversa de No aplica); la programaci\u00f3n queda pausada para revisar');
-    M.persist(); M.refreshFicha(); M.toast(M.OBL_CORTO[k] + ' vuelve a Pendiente; revise su programaci\u00f3n');
+    M.log(e, M.OBL_CORTO[k] + ' vuelve a ' + e.oblEstado[k].estado + ' (reversa de No aplica por ' + M.ME.nombre + '): ' + m + '. La programaci\u00f3n queda pausada para revisar');
+    M.persist(); M.closeModal(); M.refreshFicha(); M.toast(M.OBL_CORTO[k] + ' vuelve a Pendiente; revise su programaci\u00f3n'); return true;
   };
 
   /* NV-A06: cerrar y entregar el expediente a un cliente que se retira */
@@ -228,15 +266,47 @@
   ACT.novVer = function () {
     var e = M.F.e;
     if (M.ME.rol !== 'T-GER') { M.toast('Solo el gerente abre una versi\u00f3n nueva'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return; }
-    modalMotivo('Nueva versi\u00f3n de ' + e.codigo, 'La versi\u00f3n ' + e.doc.pub.v + ' <b>no se edita</b>: queda como <b>Reemplazada</b>, descargable y con su bit\u00e1cora de descargas. La versi\u00f3n ' + (e.doc.pub.v + 1) + ' vuelve a pasar por la aprobaci\u00f3n del socio (C-EMI) antes de publicarse. Al cliente se le avisa sin cifras.', 'nv-ver-ok', I('file') + 'Abrir versi\u00f3n ' + (e.doc.pub.v + 1), 'novVerOk');
+    modalMotivo('Nueva versi\u00f3n de ' + e.codigo, 'La versi\u00f3n ' + e.doc.pub.v + ' <b>no se edita</b>: queda como <b>Reemplazada</b>, descargable y con su bit\u00e1cora de descargas. La versi\u00f3n ' + (e.doc.pub.v + 1) + ' exige corregir lo que motiv\u00f3 el cambio, la revisi\u00f3n de calidad de esa correcci\u00f3n y otra vez la aprobaci\u00f3n del socio (C-EMI) antes de publicarse. Al cliente se le avisa sin cifras.', 'nv-ver-ok', I('file') + 'Abrir versi\u00f3n ' + (e.doc.pub.v + 1), 'novVerOk');
   };
   ACT.novVerOk = function () {
     var e = M.F.e, m = motivo(); if (!m) { return; }
     var p = e.doc.pub, old = {}; for (var k in p) { old[k] = p[k]; }
     old.estado = 'Reemplazada'; old.reemplazada = M.iso(M.TODAY); old.motivo = m;
     e.doc.hist = (e.doc.hist || []).concat([old]); e.doc.nextV = p.v + 1; e.doc.pub = null; e.aprobadoPor = null;
-    M.log(e, 'Versi\u00f3n ' + p.v + ' REEMPLAZADA (RN-PT-106): ' + m + '. Se abre la versi\u00f3n ' + e.doc.nextV + '; C-EMI vuelve a Pendiente');
+    e.doc.v2 = { n: p.v + 1, motivo: m, f: M.iso(M.TODAY), por: M.ME.id, base: p.cont || cont(e), qa: null };
+    M.log(e, 'Versi\u00f3n ' + p.v + ' REEMPLAZADA (RN-PT-106): ' + m + '. Se abre la versi\u00f3n ' + e.doc.nextV + '; C-EMI vuelve a Pendiente y exige una correcci\u00f3n revisada por calidad');
     M.persist(); M.closeModal(); M.refreshFicha(); M.toast('Versi\u00f3n ' + e.doc.nextV + ' abierta; la ' + p.v + ' queda Reemplazada');
+  };
+  /* La version nueva no es la anterior con otro numero: tiene que cambiar algo y calidad tiene que revisarlo */
+  var HU_N = { matriz: 'la matriz de operaciones', vinculados: 'los vinculados', analisis: 'el an\u00e1lisis econ\u00f3mico', documento: 'el documento', maestro: 'el informe maestro', cbc: 'el pa\u00eds por pa\u00eds', cliente: 'la raz\u00f3n social del cliente' };
+  function cont(e) { var hh = M.emiHuella ? M.emiHuella(e) : {}, o = {}; Object.keys(HU_N).forEach(function (k) { o[k] = k === 'cliente' ? M.cliente(e.clienteId).nombre : hh[k] || ''; }); return o; }
+  function difs(a, b) { return Object.keys(HU_N).filter(function (k) { return (a[k] || '') !== (b[k] || ''); }); }
+  M.novV2 = function (e) {
+    var v = e && e.doc && e.doc.v2; if (!v || e.doc.pub) { return null; }
+    var act = cont(e);
+    return { v: v, cambios: difs(v.base, act), qaOk: !!v.qa && !difs(v.qa.huella, act).length };
+  };
+  var efOrig = M.emiFaltas;
+  M.emiFaltas = function (e) {
+    var out = efOrig(e), x = M.novV2(e);
+    if (x && !x.cambios.length) { out.push('la versi\u00f3n ' + x.v.n + ' no tiene ninguna correcci\u00f3n frente a la ' + (x.v.n - 1) + ' (RN-PT-106)'); }
+    else if (x && !x.qaOk) { out.push(x.v.qa ? 'la versi\u00f3n ' + x.v.n + ' cambi\u00f3 despu\u00e9s de la revisi\u00f3n de calidad (RN-PT-106)' : 'calidad no ha revisado la correcci\u00f3n de la versi\u00f3n ' + x.v.n + ' (RN-PT-106)'); }
+    return out;
+  };
+  ACT.novVerQa = function () {
+    var e = M.F.e, x = M.novV2(e); if (!x) { return false; }
+    if (M.ME.rol !== 'T-QA') { M.toast('La correcci\u00f3n de una versi\u00f3n nueva la revisa calidad (T-QA)'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
+    if (M.ME.id === e.docId) { M.toast('RN-PT-93: quien document\u00f3 no revisa su propio trabajo'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
+    if (!x.cambios.length) { M.toast('Todav\u00eda no hay nada que revisar: la versi\u00f3n ' + x.v.n + ' es igual a la ' + (x.v.n - 1)); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
+    M.modal('<div class="modal-head"><h3>Revisi\u00f3n de calidad de la versi\u00f3n ' + x.v.n + '</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><div class="src-box" id="nv-v2-cambios"><b>Motivo de la versi\u00f3n:</b> ' + h(x.v.motivo) + '<br><b>Cambi\u00f3 frente a la versi\u00f3n ' + (x.v.n - 1) + ':</b> ' + x.cambios.map(function (k) { return HU_N[k]; }).join(', ') + '.</div><div class="fld" style="margin-top:12px"><label>Conclusi\u00f3n de la revisi\u00f3n (obligatoria)</label><textarea class="in" id="nv-v2-nota" rows="2"></textarea></div></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Volver</button><button class="btn btn-primary" data-act="novVerQaOk" id="nv-v2-qa-ok">Dejar revisada</button></div>', 'md');
+    return true;
+  };
+  ACT.novVerQaOk = function () {
+    var e = M.F.e, x = M.novV2(e), nota = (M.$('#nv-v2-nota').value || '').trim(); if (!x || M.ME.rol !== 'T-QA') { return false; }
+    if (!nota) { M.toast('Escriba la conclusi\u00f3n de la revisi\u00f3n'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
+    x.v.qa = { por: M.ME.id, f: M.iso(M.TODAY), nota: nota, huella: cont(e), cambios: x.cambios.slice() };
+    M.log(e, 'Calidad (' + M.ME.nombre + ') revis\u00f3 la correcci\u00f3n de la versi\u00f3n ' + x.v.n + ' (RN-PT-106): cambi\u00f3 ' + x.cambios.map(function (k) { return HU_N[k]; }).join(', ') + '. ' + nota);
+    M.persist(); M.closeModal(); M.refreshFicha(); M.toast('Versi\u00f3n ' + x.v.n + ' revisada por calidad: ya puede pedirse la aprobaci\u00f3n del socio'); return true;
   };
   var entOrig = M.entregablesHtml;
   M.entregablesHtml = function (e) {
@@ -288,7 +358,7 @@
       var t = sit === 'vol' ? [0.01, 5000] : [0.04, 20000], s = Math.min(base * t[0], t[1] * U);
       return { bloq: false, valor: s, txt: 'Sanci\u00f3n: ' + M.num(t[0] * 100) + ' % del valor de las operaciones que se corrigen, con tope de ' + M.num(t[1]) + ' UVT. Lo m\u00e1ximo, si se corrigieran todas las documentadas (' + M.money(base) + '), ser\u00eda <b>' + M.money(s) + '</b> (ET 260-11 A7 [Verificar con asesor]).' };
     }
-    return { bloq: false, txt: sit === 'vol' ? 'Sanci\u00f3n autoliquidada por la inconsistencia (B2 a B4) <b>reducida al 50 %</b> por corregir antes del pliego o requerimiento (ET 260-11 B6 [Verificar con asesor]). XML con concepto 2 (reemplazo), Res. 227.' : 'Sanci\u00f3n por la inconsistencia (B2 a B4) <b>sin la reducci\u00f3n del 50 %</b>: ya hubo pliego o requerimiento (ET 260-11 B6 [Verificar con asesor]).' };
+    return { bloq: false, txt: 'La sanci\u00f3n por lo omitido se calcula en el encargo de correcci\u00f3n, sobre el valor de las operaciones que se agreguen (ET 260-11 B3 y B4), ' + (sit === 'vol' ? '<b>reducida al 50 %</b> por corregir antes del pliego o del requerimiento (B6)' : '<b>sin la reducci\u00f3n del 50 %</b>: ya hubo pliego o requerimiento (B6)') + ' [Verificar con asesor]. La correcci\u00f3n recorre la matriz, el XML con concepto 2 (reemplazo, Res. 227), la aprobaci\u00f3n de la socia y el acuse que carga el cliente.' };
   };
   ACT.novCorr = function (el) {
     var e = M.F.e, k = el.getAttribute('data-k'); if (!soloSocio()) { return; }
@@ -306,7 +376,7 @@
     var n = {}; for (var x in e) { n[x] = e[x]; }
     ['vinculados', 'operaciones', 'forms', 'comparables', 'hallazgos'].forEach(function (x) { n[x] = JSON.parse(JSON.stringify(e[x] || [])); });
     e.correcciones = (e.correcciones || []);
-    n.id = e.id + '-c' + (e.correcciones.length + 1); n.codigo = e.codigo + '-C' + (e.correcciones.length + 1); n.etapa = 'Insumos del cliente'; n.presentado = false; n.lateral = null; n.doc = null; n.arrPor = e.arrPor; n.aprobadoPor = null;
+    n.id = e.id + '-c' + (e.correcciones.length + 1); n.codigo = e.codigo + '-C' + (e.correcciones.length + 1); n.etapa = 'Insumos del cliente'; n.presentado = false; n.lateral = null; n.doc = null; n.arrPor = e.arrPor; n.aprobadoPor = null; n.emiHuella = null; n.paquete = null; n.xml = null; n.dianRech = false; n.correcciones = []; n.reqDian = null; n.congelado = false;
     n.corrigeDe = e.id; n.correccion = { obl: k, sit: sit, sancion: r.valor || null, txt: r.txt.replace(/<[^>]+>/g, '') };
     n.oblEstado = {}; ['DI', 'IL', 'IM', 'CBC'].forEach(function (q) { n.oblEstado[q] = { estado: q === k ? 'Pendiente' : 'No aplica', acuse: '' }; });
     n.alcance = { DI: k === 'DI', IL: k === 'IL', IM: false, CBC: false }; n.manual = n.alcance;
@@ -315,16 +385,61 @@
     M.log(e, 'Correcci\u00f3n de ' + M.OBL_CORTO[k] + ' abierta en ' + n.codigo + ' (RN-PT-107). Lo presentado queda intacto');
     M.persist(); M.closeModal(); M.refreshFicha(); M.toast('Encargo de correcci\u00f3n ' + n.codigo + ' creado');
   };
-  M.novAcuseCorrBtn = function (e) { return (e.corrigeDe && M.ME.cara === 'firma' && e.oblEstado[e.correccion.obl].estado !== 'Presentada') ? '<button class="btn btn-sm btn-primary" data-act="novAcuseCorr" id="nv-acuse-corr">Cargar acuse de la correcci\u00f3n</button>' : ''; };
-  ACT.novAcuseCorr = function () {
-    var n = M.F.e, k = n.correccion.obl, o = M.enc(n.corrigeDe);
-    n.oblEstado[k] = { estado: 'Presentada', acuse: 'Acuse DIAN de la correcci\u00f3n (simulado)' };
-    o.oblEstado[k] = { estado: 'Corregida', acuse: (o.oblEstado[k].acuse || '') + ' \u00b7 corregida por ' + n.codigo };
-    M.log(o, M.OBL_CORTO[k] + ' CORREGIDA por ' + n.codigo + ' (RN-PT-107)'); M.log(n, 'Acuse de la correcci\u00f3n cargado; ' + o.codigo + ' queda con ' + M.OBL_CORTO[k] + ' Corregida');
-    M.persist(); M.refreshFicha(); M.toast(M.OBL_CORTO[k] + ' de ' + o.codigo + ' queda Corregida');
+  M.novAcuseCorrBtn = function () { return ''; };
+  /* La correccion es un encargo de verdad: cambia la matriz, genera el XML de reemplazo, pasa por C-EMI y
+     termina cuando el cliente carga el acuse. La firma no registra la presentacion. */
+  function corrOmit(n) { var o = M.enc(n.corrigeDe), ids = (o.operaciones || []).map(function (x) { return x.id; }); return (n.operaciones || []).filter(function (x) { return ids.indexOf(x.id) < 0; }); }
+  function corrCambio(n) { var o = M.enc(n.corrigeDe), f = function (e) { return JSON.stringify((e.operaciones || []).map(function (x) { return [x.id, x.tipo, x.vinculadoId, x.monto || 0, x.principal || 0, x.tasa == null ? '' : x.tasa, x.metodo || '', x.pli || '']; })); }; return f(n) !== f(o); }
+  M.novCorrSancion = function (n) {
+    if (!n.corrigeDe || n.correccion.obl !== 'DI') { return null; }
+    var om = corrOmit(n).filter(function (x) { return x.monto > 0; }); if (!om.length) { return null; }
+    var jn = function (x) { var v = (n.vinculados || []).filter(function (q) { return q.id === x.vinculadoId; })[0]; return !!v && M.L.isJnc(v.pais, n.ag); }, sum = function (a) { return a.reduce(function (t, x) { return t + (x.monto || 0); }, 0); };
+    var base = sum(om.filter(function (x) { return !jn(x); })), baseJnc = sum(om.filter(jn));
+    var r = M.L.sancion({ conducta: 'B3', base: base, baseJnc: baseJnc, opsTotal: M.opsTotal(n), ag: n.ag, red: n.correccion.sit === 'vol' ? 'B6' : '' });
+    r.omitido = base + baseJnc; return r;
   };
+  /* El encargo de correccion solo responde por la obligacion que corrige: tocar la matriz no le devuelve las otras */
+  var rcC = M.recalc;
+  M.recalc = function (e) {
+    rcC(e);
+    if (!e.corrigeDe || !e.correccion) { return; }
+    ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) { if (k !== e.correccion.obl) { e.alcance[k] = false; if (e.oblEstado[k] && e.oblEstado[k].estado === 'Pendiente') { e.oblEstado[k].estado = 'No aplica'; } } });
+    e.sem = M.L.semaforo(e);
+  };
+  var efC = M.emiFaltas;
+  M.emiFaltas = function (e) {
+    var out = efC(e);
+    if (e.corrigeDe && e.correccion.obl === 'DI') {
+      if (!corrCambio(e)) { out.push('la correcci\u00f3n no cambia nada frente a lo presentado: agregue o corrija la operaci\u00f3n en la matriz (RN-PT-107)'); }
+      else if (!e.paquete || e.paquete.estado !== 'Generado' || e.paquete.concepto !== 2) { out.push('XML de reemplazo (concepto 2) ' + (e.paquete ? 'desactualizado' : 'sin generar') + ' (RN-PT-107)'); }
+    }
+    return out;
+  };
+  var fpC = ACT.fPaquete;
+  ACT.fPaquete = function (el) {
+    var r = fpC(el), e = M.F.e;
+    if (r && e && e.corrigeDe && e.paquete) { e.paquete.concepto = 2; M.log(e, 'Paquete de la correcci\u00f3n: XML 1125 con concepto 2 (reemplazo, Res. 227) sobre lo presentado en ' + M.enc(e.corrigeDe).codigo); M.persist(); M.refreshFicha(); M.toast('XML 1125 de reemplazo (concepto 2) generado'); }
+    return r;
+  };
+  var acC = ACT.acuseOk;
+  ACT.acuseOk = function (el) {
+    var n = M.F.e, k = el.getAttribute('data-k'), antes = n && (n.oblEstado[k] || {}).estado;
+    M.F.nvCorrAcuse = !!(n && n.corrigeDe);
+    var r; try { r = acC(el); } finally { M.F.nvCorrAcuse = false; }
+    if (r !== false && n && n.corrigeDe && k === n.correccion.obl && antes !== 'Presentada' && n.oblEstado[k].estado === 'Presentada') {
+      var o = M.enc(n.corrigeDe);
+      o.oblEstado[k].estado = 'Corregida'; o.oblEstado[k].corregidaPor = n.id; o.oblEstado[k].acuse = (o.oblEstado[k].acuse || '') + ' \u00b7 corregida por ' + n.codigo;
+      M.log(o, M.OBL_CORTO[k] + ' CORREGIDA por ' + n.codigo + ' (RN-PT-107): el cliente carg\u00f3 el acuse de la correcci\u00f3n (' + n.oblEstado[k].acuse + ')');
+      M.log(n, 'Con el acuse de la correcci\u00f3n, ' + o.codigo + ' queda con ' + M.OBL_CORTO[k] + ' Corregida');
+      M.persist(); M.refreshFicha();
+    }
+    return r;
+  };
+  /* Una correccion no tiene vencimiento legal propio: su acuse no se marca como extemporaneo */
+  var voC = M.venceObl;
+  M.venceObl = function (e, k) { return M.F.nvCorrAcuse && e && e.corrigeDe ? null : voC.apply(this, arguments); };
+
   /* ================= Grupo C: datos y archivos malos (kit KDM) ================= */
-  var TRM = 4000; // valor de prueba de los parametros del ano; fuente real: Banco de la Republica [Verificar con asesor]
   var TOL = 1; // tolerancia de cuadre matriz vs EEFF en %, parametrizable [PROPUESTA]
   M.KDM = {
     'KDM-01': { n: 'matriz-columnas-desordenadas.xlsx', t: 'Matriz con columnas en otro orden y sin Tax ID' },
@@ -341,21 +456,64 @@
     'KDM-11': { n: 'matriz-fechas-signos.xlsx', t: 'Operaci\u00f3n de 2026 y monto negativo' },
     'KDM-14': { n: 'plantilla-MAT-v1.xlsx', t: 'Plantilla de la matriz (MAT) de la versi\u00f3n anterior' }
   };
-  /* Archivos que llegan del cliente: se cargan con "Cargar archivo" y se eligen en el
-     selector (los archivos del kit KDM de HISTORIAS-NOVEDADES, con contenido de prueba). */
+  /* Quien carga cada archivo del kit: los insumos, el cliente desde su portal; el Excel de la
+     matriz que el cliente adjunto lo importa la firma. La firma no sube insumos por el cliente. */
+  var KDM_CLI = ['KDM-03', 'KDM-04', 'KDM-05', 'KDM-06', 'KDM-06b', 'KDM-07', 'KDM-14'];
+  function kdmCli(k) { return KDM_CLI.indexOf(k) >= 0; }
+  function nuevoRi(e) { var x = e.expediente = e.expediente || []; return 'RI-' + ('0' + (x.reduce(function (a, r) { return Math.max(a, +String(r.ri).slice(3) || 0); }, 0) + 1)).slice(-2); }
+  function ingRows(e, cl) {
+    var a = (e.ingestas || []).filter(function (x) { return !cl || x.cli; }).slice(-6);
+    if (!a.length) { return '<div class="muted" id="nv-ing" style="font-size:12px">' + (cl ? 'A\u00fan no ha cargado ning\u00fan archivo por aqu\u00ed.' : 'A\u00fan no ha llegado ning\u00fan archivo por aqu\u00ed.') + '</div>'; }
+    return '<div id="nv-ing">' + a.map(function (x) { return '<div class="obl-row"><span class="pill ' + (x.ok ? 't-green' : 't-rose') + '">' + h(x.res) + '</span><span>' + h(x.n) + '</span><span class="sp"></span><span class="muted" style="font-size:11px">' + h(x.det) + (!cl && x.cli ? ' \u00b7 lo carg\u00f3 ' + h(M.user(x.por).nombre) : '') + '</span></div>'; }).join('') + '</div>';
+  }
   M.novKdmHtml = function (e) {
-    if (M.ME.cara !== 'firma' || e.presentado || e.lateral) { return ''; }
-    return '<div class="sec" id="nv-kdm"><div class="sec-h">' + I('upload') + '<h5>Archivos recibidos del cliente</h5><span class="sp"></span><button class="btn btn-sm" data-act="novSubir" id="nv-subir">' + I('upload') + 'Cargar archivo</button></div>' +
-      ((e.ingestas || []).length ? '<div id="nv-ing">' + e.ingestas.slice(-6).map(function (x) { return '<div class="obl-row"><span class="pill ' + (x.ok ? 't-green' : 't-rose') + '">' + h(x.res) + '</span><span>' + h(x.n) + '</span><span class="sp"></span><span class="muted" style="font-size:11px">' + h(x.det) + '</span></div>'; }).join('') + '</div>' : '<div class="muted" id="nv-ing" style="font-size:12px">A\u00fan no se ha cargado ning\u00fan archivo por aqu\u00ed.</div>') + '</div>';
+    if (e.presentado || e.lateral) { return ''; }
+    var cl = M.ME.cara === 'cliente', s = e.subida, al = e.eeffAlerta, x;
+    if (cl) {
+      x = '<div class="sec" id="nv-kdm"><div class="sec-h">' + I('upload') + '<h5>Archivos para la firma</h5><span class="sp"></span>' +
+        (s && s.estado === 'Interrumpida' ? '<button class="btn btn-sm btn-primary" data-act="novUpRean" id="nv-up-rean">Reanudar la subida (' + s.recibido + ' de ' + s.tam + ' MB)</button>' : '<button class="btn btn-sm" data-act="novUpCorte" id="nv-up-corte">' + I('upload') + 'Subir EEFF firmados (60 MB)</button>') +
+        '<button class="btn btn-sm" data-act="novEeffcUp" id="nv-eeffc-up">EEFF corregidos</button><button class="btn btn-sm" data-act="novSopUp" id="nv-sop-up">Documento de soporte</button><button class="btn btn-sm" data-act="novSubir" id="nv-subir">' + I('upload') + 'Cargar archivo</button></div>' +
+        '<div class="muted" style="font-size:11.5px;margin-bottom:6px">Si un archivo no entra, aqu\u00ed queda el motivo. La firma recibe el mismo aviso.</div>';
+    } else {
+      x = '<div class="sec" id="nv-kdm"><div class="sec-h">' + I('upload') + '<h5>Archivos del cliente</h5><span class="sp"></span><button class="btn btn-sm" data-act="novSubir" id="nv-subir">' + I('upload') + 'Importar matriz del cliente</button></div>' +
+        '<div class="muted" style="font-size:11.5px;margin-bottom:6px">Los insumos los carga el cliente desde su portal y aqu\u00ed llega el aviso de cada carga. La firma solo importa a la matriz el Excel que el cliente adjunt\u00f3.</div>';
+    }
+    x += ingRows(e, cl);
+    if (s) { x += '<div class="obl-row" id="nv-subida"><span class="pill ' + (s.estado === 'Completa' ? 't-green' : 't-amber') + '">' + h(s.estado) + '</span><span>' + h(s.nombre) + '</span><span class="sp"></span><span class="muted" style="font-size:11px">' + (s.estado === 'Completa' ? 'Reanudada desde ' + s.reanudadaDesde + ' MB; huella verificada al final' : 'Recibidos ' + s.recibido + ' de ' + s.tam + ' MB: no se registr\u00f3 un archivo incompleto') + '</span></div>'; }
+    if (al) { x += '<div class="note ' + (al.estado === 'Con alerta' ? 'amber' : 'blue') + '" id="nv-eeff-al" style="margin-top:8px"><div>' + h(al.n) + ' es del periodo ' + al.periodo + ' y el encargo es del AG ' + e.ag + '. ' + (al.estado === 'Con alerta' ? (cl ? 'Qued\u00f3 con alerta: la firma decide si lo acepta.' : 'No se acepta sin una observaci\u00f3n firmada. <button class="btn btn-sm" data-act="novEeffRev" id="nv-eeff-rev">Aceptar con observaci\u00f3n</button>') : 'Aceptado con observaci\u00f3n de ' + h(M.user(al.u).nombre) + ': ' + h(al.obs)) + '</div></div>'; }
+    var ec = e.eeffCorr;
+    if (cl && ec) { x += '<div class="note blue" id="nv-eeffc-est" style="margin-top:8px"><div>EEFF corregidos ' + ec.ri + ' (' + h(ec.archivo) + '): ' + (ec.estado === 'Por revisar' ? 'en revisi\u00f3n de la firma.' : 'aceptados por la firma.') + '</div></div>'; }
+    return x + '</div>';
   };
   ACT.novSubir = function () {
-    M.modal('<div class="modal-head"><h3>Elegir el archivo a cargar</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body" id="nv-picker"><p class="muted" style="margin-top:0">Carpeta del cliente (archivos de prueba del kit de novedades):</p>' +
-      Object.keys(M.KDM).map(function (k) { return '<div class="obl-row" style="cursor:pointer" data-act="novKdmPick" data-k="' + k + '" id="nv-' + k.toLowerCase() + '"><span style="display:inline-flex;width:16px;height:16px;flex:none;margin-right:8px">' + I('file') + '</span><b>' + h(M.KDM[k].n) + '</b><span class="sp"></span><span class="muted" style="font-size:11px">' + h(M.KDM[k].t) + '</span></div>'; }).join('') +
+    var cl = M.ME.cara === 'cliente';
+    M.modal('<div class="modal-head"><h3>' + (cl ? 'Elegir el archivo a cargar' : 'Elegir el Excel de matriz a importar') + '</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body" id="nv-picker"><p class="muted" style="margin-top:0">' + (cl ? 'Archivos de su equipo (de prueba, del kit de novedades):' : 'Excel de matriz que adjunt\u00f3 el cliente (de prueba, del kit de novedades):') + '</p>' +
+      Object.keys(M.KDM).filter(function (k) { return kdmCli(k) === cl; }).map(function (k) { return '<div class="obl-row" style="cursor:pointer" data-act="novKdmPick" data-k="' + k + '" id="nv-' + k.toLowerCase() + '"><span style="display:inline-flex;width:16px;height:16px;flex:none;margin-right:8px">' + I('file') + '</span><b>' + h(M.KDM[k].n) + '</b><span class="sp"></span><span class="muted" style="font-size:11px">' + h(M.KDM[k].t) + '</span></div>'; }).join('') +
       '</div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button></div>', 'md');
+  };
+  /* Un soporte (carta, certificado) entra al expediente por el portal, con su RI: no llega por fuera del sistema */
+  ACT.novSopUp = function () {
+    if (M.ME.cara !== 'cliente') { M.toast('Los documentos de soporte los carga el cliente desde su portal'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
+    M.modal('<div class="modal-head"><h3>Cargar un documento de soporte</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><div class="fld"><label>Archivo <span class="req">*</span></label><select class="in" id="nv-sop-file"><option value="">Elija el archivo de su equipo (simulado)</option><option>certificado-composicion-accionaria-2025.pdf</option><option>carta-del-grupo.pdf</option></select><span class="help">Queda en el expediente del encargo con su n\u00famero de radicado interno (RI)</span></div></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="novSopEnv" id="nv-sop-env">' + I('upload') + 'Cargar</button></div>', 'md');
+    return true;
+  };
+  ACT.novSopEnv = function () {
+    var e = M.F.e, arch = M.$('#nv-sop-file').value; if (M.ME.cara !== 'cliente') { return false; }
+    if (!arch) { M.toast('Elija el archivo'); return false; }
+    var ri = nuevoRi(e);
+    e.expediente.push({ ri: ri, nombre: arch, tam: '0,4 MB', v: 1, por: M.ME.id, f: M.iso(M.TODAY), sha: M.sha(e.id + arch), mal: 'OK', alertas: [], estado: 'Disponible' });
+    e.ingestas = (e.ingestas || []).concat([{ n: arch, ok: true, res: 'Recibido', det: ri + ' en el expediente', f: M.iso(M.TODAY), cli: true, por: M.ME.id }]);
+    M.log(e, 'Documento de soporte cargado por ' + M.ME.nombre + ': ' + ri + ' ' + arch);
+    M.persist(); M.closeModal(); M.refreshFicha(); M.toast('Documento recibido: ' + ri + ' en el expediente'); return true;
+  };
+  /* La firma decide sobre un archivo del cliente que quedo con alerta (EEFF de otro periodo) */
+  ACT.novEeffRev = function () {
+    var e = M.F.e, a = e.eeffAlerta; if (!a) { return false; }
+    M.modal('<div class="modal-head"><h3>Aceptar ' + h(a.n) + ' con observaci\u00f3n</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><div class="note" id="nv-kdm-mot">El documento es del <b>' + a.periodo + '</b> y el encargo es del AG ' + e.ag + '. Solo se acepta con una observaci\u00f3n firmada por quien decide.</div><div class="fld" style="margin-top:10px"><label>Observaci\u00f3n firmada</label><textarea class="in" id="nv-obs" rows="2"></textarea></div></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Volver</button><button class="btn btn-primary" data-act="novEeffAcep" id="nv-eeff-acep">Aceptar</button></div>', 'md');
   };
   ACT.novKdmPick = function (el) { M.closeModal(el.closest('.modal-bg')); ACT.novKdm(el); };
   function ingesta(e, k, ok, res, det) {
-    e.ingestas = (e.ingestas || []).concat([{ kdm: k, n: M.KDM[k].n, ok: ok, res: res, det: det, f: M.iso(M.TODAY) }]);
+    e.ingestas = (e.ingestas || []).concat([{ kdm: k, n: M.KDM[k].n, ok: ok, res: res, det: det, f: M.iso(M.TODAY), cli: M.ME.cara === 'cliente', por: M.ME.id }]);
     M.log(e, 'Carga ' + M.KDM[k].n + ' (' + k + '): ' + res + '. ' + det);
   }
   function resModal(tit, body, foot) {
@@ -363,7 +521,9 @@
   }
   function shaC(k) { return M.sha('contenido:' + k.replace('KDM-06', 'EEFF-OK')); }
   ACT.novKdm = function (el) {
-    var e = M.F.e, k = el.getAttribute('data-k'), f = M.KDM[k];
+    var e = M.F.e, k = el.getAttribute('data-k'), f = M.KDM[k], cl = M.ME.cara === 'cliente';
+    if (kdmCli(k) !== cl) { M.toast(cl ? 'El Excel de la matriz lo importa la firma' : 'Ese archivo lo carga el cliente desde su portal: la firma no sube insumos por \u00e9l'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
+    if (!cl && ['T-DOC', 'T-GER', 'T-SOC'].indexOf(M.ME.rol) < 0) { M.toast('La matriz del cliente la importan el documentador o el gerente'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
     if (k === 'KDM-01') {
       var map = [['Vinculado', 'Vinculado (C)'], ['Monto', 'Monto (D)'], ['Tipo', 'Tipo de operaci\u00f3n (B)'], ['M\u00e9todo', 'M\u00e9todo (E)']];
       ingesta(e, k, false, 'Rechazado completo', 'Falta la columna obligatoria Tax ID; no se carg\u00f3 ninguna fila');
@@ -374,8 +534,8 @@
     } else if (k === 'KDM-03' || k === 'KDM-04' || k === 'KDM-05') {
       var mot = { 'KDM-03': 'protegido con clave: no se puede leer', 'KDM-04': 'fall\u00f3 el an\u00e1lisis de seguridad (firma EICAR)', 'KDM-05': 'archivo vac\u00edo (0 bytes)' }[k];
       e.cuarentena = (e.cuarentena || []).concat([{ n: f.n, motivo: mot, f: M.iso(M.TODAY), estado: k === 'KDM-04' ? 'En cuarentena' : 'Rechazado' }]);
-      ingesta(e, k, false, k === 'KDM-04' ? 'En cuarentena' : 'Rechazado', mot + '. No entra al expediente; aviso al cliente y al gerente');
-      resModal('Cargar ' + f.n, '<div class="note" id="nv-kdm-mot">' + (k === 'KDM-04' ? 'En cuarentena' : 'Rechazado') + ': ' + mot + '. La solicitud sigue sin cargar y el archivo no entra al expediente. Se avis\u00f3 al cliente y al gerente.</div>');
+      ingesta(e, k, false, k === 'KDM-04' ? 'En cuarentena' : 'Rechazado', mot + '. No entra al expediente; el motivo queda a la vista del cliente y de la firma');
+      resModal('Cargar ' + f.n, '<div class="note" id="nv-kdm-mot">' + (k === 'KDM-04' ? 'En cuarentena' : 'Rechazado') + ': ' + mot + '. La solicitud sigue sin cargar y el archivo no entra al expediente. La firma recibe este mismo aviso.</div>');
     } else if (k === 'KDM-06' || k === 'KDM-06b') {
       var x = e.expediente = e.expediente || [], vivo = x.filter(function (r) { return r.nombre === f.n && r.estado !== 'Reemplazado'; })[0];
       if (vivo && (vivo.shaC || shaC('KDM-06')) === shaC(k)) {
@@ -391,13 +551,13 @@
       }
     } else if (k === 'KDM-07') {
       e.eeffAlerta = { n: f.n, periodo: 2024, estado: 'Con alerta' };
-      ingesta(e, k, false, 'Con alerta', 'El periodo del documento (2024) no coincide con el AG ' + e.ag + '; no se acepta sin observaci\u00f3n firmada');
-      resModal('Cargar ' + f.n, '<div class="note" id="nv-kdm-mot">El documento es del <b>2024</b> y el encargo es del AG ' + e.ag + '. No se puede aceptar sin una observaci\u00f3n firmada.</div><div class="fld" style="margin-top:10px"><label>Observaci\u00f3n firmada (para aceptar de todos modos)</label><textarea class="in" id="nv-obs" rows="2"></textarea></div>', '<button class="btn btn-primary" data-act="novEeffAcep" id="nv-eeff-acep">Aceptar</button>');
+      ingesta(e, k, false, 'Con alerta', 'El periodo del documento (2024) no coincide con el AG ' + e.ag + '; la firma decide si lo acepta con una observaci\u00f3n firmada');
+      resModal('Cargar ' + f.n, '<div class="note" id="nv-kdm-mot">El documento es del <b>2024</b> y el encargo es del AG ' + e.ag + '. Queda <b>con alerta</b>: la firma decide si lo acepta con una observaci\u00f3n firmada.</div>');
     } else if (k === 'KDM-08') {
       var ops = [{ monto: 650000 }, { monto: 95000 }], suma = ops.reduce(function (a, o) { return a + o.monto; }, 0), ing = (e.eeff && e.eeff.ingresosNetos) || e.ingresos, rat = ing / suma;
       M.F.nvUSD = ops;
       ingesta(e, k, false, 'Alerta de moneda', 'Las operaciones suman ' + M.money(suma) + ' frente a ingresos de ' + M.money(ing) + ' (x' + M.num(Math.round(rat)) + ')');
-      resModal('Importar ' + f.n, '<div class="note" id="nv-kdm-mot">Orden de magnitud sospechoso: las operaciones suman ' + M.money(suma) + ' y los ingresos de los EEFF son ' + M.money(ing) + ' (unas ' + M.num(Math.round(rat)) + ' veces). Parece estar en <b>USD</b>.</div><p class="muted">TRM de los par\u00e1metros del a\u00f1o: ' + M.num(TRM) + ' (valor de prueba; fuente: Banco de la Rep\u00fablica [Verificar con asesor]).</p>', '<button class="btn btn-primary" data-act="novUsd" id="nv-usd">Convertir con la TRM e importar</button>');
+      resModal('Importar ' + f.n, '<div class="note" id="nv-kdm-mot">Orden de magnitud sospechoso: las operaciones suman ' + M.money(suma) + ' y los ingresos de los EEFF son ' + M.money(ing) + ' (unas ' + M.num(Math.round(rat)) + ' veces). Parece estar en <b>USD</b>.</div><div class="grid2" style="margin-top:10px"><div class="fld"><label>Tasa de cambio (COP por USD) <span class="req">*</span></label><input class="in" id="nv-trm" inputmode="numeric"></div><div class="fld"><label>Fecha de la tasa <span class="req">*</span></label><input class="in" type="date" id="nv-trm-fecha"></div></div><div class="fld"><label>Fuente <span class="req">*</span></label><input class="in" id="nv-trm-fuente" placeholder="Ej.: TRM certificada, Superintendencia Financiera"></div><p class="muted" style="font-size:11.5px">El sistema no trae una tasa propia: la escribe quien importa y queda con su fuente, su fecha y su nombre en cada fila. El criterio de conversi\u00f3n (tasa de cada operaci\u00f3n, promedio del a\u00f1o o de cierre) est\u00e1 por definir con la firma [Verificar con asesor]; la maqueta aplica una sola tasa a las filas del archivo.</p>', '<button class="btn btn-primary" data-act="novUsd" id="nv-usd">Convertir e importar</button>');
     } else if (k === 'KDM-09') {
       var v0 = e.vinculados[0];
       e.vinculados.push({ id: 'v-dup', nombre: v0.nombre + ' L.L.C.', pais: v0.pais, tipoV: v0.tipoV, taxId: v0.taxId, ciudad: v0.ciudad });
@@ -431,16 +591,20 @@
   };
   ACT.novEeffAcep = function () {
     var e = M.F.e, o = (M.$('#nv-obs').value || '').trim();
+    if (!e.eeffAlerta || e.eeffAlerta.estado !== 'Con alerta') { return false; }
     if (!o) { M.toast('Sin observaci\u00f3n firmada no se aceptan EEFF de otro a\u00f1o'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return; }
     e.eeffAlerta.estado = 'Aceptado con observaci\u00f3n'; e.eeffAlerta.obs = o; e.eeffAlerta.u = M.ME.id;
     M.log(e, 'EEFF ' + e.eeffAlerta.n + ' aceptados con observaci\u00f3n firmada por ' + M.ME.nombre + ': ' + o);
     M.persist(); M.closeModal(); M.refreshFicha();
   };
   ACT.novUsd = function () {
-    var e = M.F.e, v = e.vinculados[0];
-    M.F.nvUSD.forEach(function (o) { e.operaciones.push({ id: M.uid('op'), tipo: '30', vinculadoId: v.id, monto: o.monto * TRM, metodo: 'TU', conv: 'USD ' + M.num(o.monto) + ' x TRM ' + M.num(TRM) }); });
-    ingesta(e, 'KDM-08', true, 'Convertido', M.F.nvUSD.length + ' filas convertidas con TRM ' + M.num(TRM) + '; la conversi\u00f3n queda trazada en cada fila');
-    M.persist(); M.closeModal(); M.refreshFicha();
+    var e = M.F.e, v = e.vinculados[0], t = +String(M.$('#nv-trm').value).replace(/\D/g, ''), fu = (M.$('#nv-trm-fuente').value || '').trim(), fe = M.$('#nv-trm-fecha').value;
+    if (!(t > 0) || !fu || !fe) { M.toast('Escriba la tasa, su fuente y su fecha: sin eso no se convierte'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
+    var tx = 'tasa ' + M.num(t) + ' del ' + M.fd(M.parseIso(fe)) + ' (' + fu + '; la escribi\u00f3 ' + M.ME.nombre + ')';
+    M.F.nvUSD.forEach(function (o) { e.operaciones.push({ id: M.uid('op'), tipo: '30', vinculadoId: v.id, monto: o.monto * t, metodo: 'TU', conv: 'USD ' + M.num(o.monto) + ' x ' + tx }); });
+    ingesta(e, 'KDM-08', true, 'Convertido', M.F.nvUSD.length + ' filas convertidas con ' + tx + '; la conversi\u00f3n queda trazada en cada fila');
+    M.log(e, 'Matriz en USD convertida a pesos con ' + tx + ' [Verificar con asesor: criterio de conversi\u00f3n por definir]');
+    M.persist(); M.closeModal(); M.refreshFicha(); return true;
   };
   ACT.novUnir = function () {
     var e = M.F.e, d = M.F.nvDup, n = 0;
@@ -463,6 +627,7 @@
     (enc.operaciones || []).forEach(function (o, i) {
       if (o.fecha && +o.fecha.slice(0, 4) !== enc.ag) { out.push({ sev: 'A', cod: 'RN-PT-31', celda: 'F' + (i + 2), txt: 'Operaci\u00f3n fechada ' + o.fecha + ', fuera del AG ' + enc.ag + '.' }); }
       if (o.monto < 0) { out.push({ sev: 'A', cod: 'RN-PT-31', celda: 'D' + (i + 2), txt: 'Monto negativo (' + M.money(o.monto) + ').' }); }
+      if (o.dianErr) { out.push({ sev: 'A', cod: 'DIAN', celda: 'D' + (i + 2), txt: 'Rechazo de la DIAN sin corregir: ' + o.dianErr.txt + '.' }); }
     });
     return out;
   };
@@ -502,7 +667,7 @@
   M.novGuardarNodo = function (e, c, texto, base, uid) {
     var s = e.doc.nodos[c]; s.ver = s.ver || 0;
     if (base !== s.ver) { return { conflicto: true, suyo: texto, otro: s.texto, otroPor: s.por, ver: s.ver }; }
-    s.texto = texto; s.ver++; s.por = uid; s.f = M.iso(M.TODAY); if (s.estado === 'Borrador IA' || s.estado === 'Aprobado') { s.estado = 'En edici\u00f3n'; }
+    s.texto = texto; s.ver++; s.por = uid; s.f = M.iso(M.TODAY); if (s.estado === 'Borrador IA' || s.estado === 'Aprobado') { s.estado = 'En revisi\u00f3n'; } e.doc.verificado = false;
     M.log(e, 'Secci\u00f3n ' + c + ' guardada por ' + M.user(uid).nombre + ' (versi\u00f3n ' + s.ver + ')'); M.persist();
     return { conflicto: false, ver: s.ver };
   };
@@ -577,7 +742,7 @@
   /* NV-D07: la sesion vence mientras se diligencia: autoguardado y recuperacion */
   M.novExpirar = function () {
     M.persist(); M.$$('.modal-bg').forEach(function (b) { if (b.id !== 'simdock') { b._onClose = null; b.remove(); } });
-    M.F.nvRecup = { u: M.ME.id, f: M.iso(M.TODAY) }; M.toast('La sesi\u00f3n venci\u00f3 por inactividad (simulado); lo escrito qued\u00f3 guardado');
+    M.F.nvRecup = { u: M.ME.id, f: M.iso(M.TODAY) }; M.toast('La sesi\u00f3n venci\u00f3 a los 15 minutos de inactividad (simulado); el autoguardado conserv\u00f3 lo escrito');
   };
   function recup() {
     if (M.F.nvRecup && M.F.nvRecup.u === M.ME.id) { M.F.nvRecup = null; M.F.nvRecupOk = true; M.toast('Se recuper\u00f3 lo que escribi\u00f3 antes de que venciera la sesi\u00f3n'); }
@@ -690,22 +855,39 @@
   M.novContextoHtml = function (e) {
     if (M.ME.cara !== 'firma' || e.presentado || e.lateral) { return ''; }
     var x = '<div class="sec" id="nv-ctx"><div class="sec-h">' + I('settings') + '<h5>Cambios de contexto</h5></div><div style="display:flex;gap:6px;flex-wrap:wrap">';
-    x += '<button class="btn btn-sm" data-act="novEeffc" id="nv-eeffc">EEFF corregidos</button><button class="btn btn-sm" data-act="novVt" id="nv-vt">Vinculado no informado</button><button class="btn btn-sm" data-act="novRz" id="nv-rz">Cambio de raz\u00f3n social</button></div>';
+    x += '<button class="btn btn-sm" data-act="novVt" id="nv-vt">Vinculado no informado</button><button class="btn btn-sm" data-act="novRz" id="nv-rz">Cambio de raz\u00f3n social</button></div>';
+    var ec = e.eeffCorr;
+    if (ec && ec.estado === 'Por revisar') { x += '<div class="note blue" style="margin-top:8px" id="nv-eeffc-rev"><div>' + h(M.user(ec.por).nombre) + ' carg\u00f3 EEFF corregidos el ' + M.fd(M.parseIso(ec.f)) + ' (' + ec.ri + ' \u00b7 ' + h(ec.archivo) + '). Patrimonio bruto: <b>' + M.money(ec.patrimonio) + '</b> (antes ' + M.money(e.patrimonio || 0) + '). Ingresos brutos: <b>' + M.money(ec.ingresos) + '</b> (antes ' + M.money(e.ingresos || 0) + '). Motivo: ' + h(ec.motivo) + '. <button class="btn btn-sm btn-primary" data-act="novEeffcOk" id="nv-eeffc-ok">Aceptar y recalcular</button></div></div>'; }
+    else { x += '<div class="muted" style="font-size:11.5px;margin-top:6px" id="nv-eeffc-nota">Los estados financieros corregidos los carga el cliente desde su portal' + (ec ? '; los \u00faltimos (' + ec.ri + ') ya se aceptaron' : '') + '.</div>'; }
     var pend = Object.keys(e.noAplica || {}).filter(function (k) { return e.noAplica[k].auto && !e.noAplica[k].ok; });
     if (pend.length) { x += '<div class="note amber" style="margin-top:8px" id="nv-dec">Ya no aplican: ' + pend.map(function (k) { return M.OBL_CORTO[k]; }).join(', ') + '. El trabajo hecho se conserva. Decide la socia: <button class="btn btn-sm" data-act="novReducir" id="nv-reducir">Reducir el alcance</button> o cerrar el encargo.</div>'; }
     return x + '</div>';
   };
-  ACT.novEeffc = function () {
-    var e = M.F.e;
-    M.modal('<div class="modal-head"><h3>EEFF corregidos</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><div class="fld"><label>Patrimonio bruto ($)</label><input class="in" id="nv-pat" value="' + (e.patrimonio || 0) + '"></div><div class="fld"><label>Ingresos brutos ($)</label><input class="in" id="nv-ingr" value="' + (e.ingresos || 0) + '"></div></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Volver</button><button class="btn btn-primary" data-act="novEeffcOk" id="nv-eeffc-ok">Aceptar y recalcular</button></div>', 'md');
+  ACT.novEeffcUp = function () {
+    var e = M.F.e; if (M.ME.cara !== 'cliente') { M.toast('Los EEFF corregidos los carga el cliente desde su portal'); return false; }
+    M.modal('<div class="modal-head"><div><h3>Cargar EEFF corregidos</h3><p>Use esta opci\u00f3n si los estados financieros que ya entreg\u00f3 cambiaron. La firma los revisa y recalcula sus obligaciones.</p></div><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><div class="fld"><label>Archivo (PDF firmado) <span class="req">*</span></label><select class="in" id="nv-eeffc-file"><option value="">Elija el archivo de su equipo (simulado)</option><option value="eeff-' + e.ag + '-corregidos-firmados.pdf">eeff-' + e.ag + '-corregidos-firmados.pdf</option></select></div><div class="fx"><div class="fld w6"><label>Patrimonio bruto ($) <span class="req">*</span></label><input class="in" id="nv-pat" inputmode="numeric" placeholder="Como aparece en los EEFF corregidos"></div><div class="fld w6"><label>Ingresos brutos ($) <span class="req">*</span></label><input class="in" id="nv-ingr" inputmode="numeric" placeholder="Como aparece en los EEFF corregidos"></div></div><div class="fld"><label>Motivo de la correcci\u00f3n <span class="req">*</span></label><textarea class="in" id="nv-motivo" rows="2"></textarea></div></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Volver</button><button class="btn btn-primary" data-act="novEeffcEnv" id="nv-eeffc-env">' + I('upload') + 'Enviar a la firma</button></div>', 'md');
+    return true;
+  };
+  ACT.novEeffcEnv = function () {
+    var e = M.F.e, arch = M.$('#nv-eeffc-file').value, pat = +String(M.$('#nv-pat').value).replace(/\D/g, ''), ing = +String(M.$('#nv-ingr').value).replace(/\D/g, ''), m = (M.$('#nv-motivo').value || '').trim();
+    var falta = !arch ? 'Adjunte el archivo de los EEFF corregidos: las cifras solas no valen' : !(pat > 0) || !(ing > 0) ? 'Escriba el patrimonio y los ingresos como aparecen en los EEFF corregidos' : !m ? 'Escriba el motivo de la correcci\u00f3n' : '';
+    if (falta) { M.toast(falta); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
+    var ri = nuevoRi(e);
+    e.expediente.push({ ri: ri, nombre: arch, tam: '2,4 MB', v: 1, por: M.ME.id, f: M.iso(M.TODAY), sha: M.sha(e.id + arch + pat + ing), mal: 'OK', alertas: [], estado: 'Disponible' });
+    e.eeffCorr = { estado: 'Por revisar', patrimonio: pat, ingresos: ing, ri: ri, archivo: arch, motivo: m, por: M.ME.id, f: M.iso(M.TODAY) };
+    M.log(e, 'EEFF corregidos cargados por ' + M.ME.nombre + ' (' + ri + ' ' + arch + '): patrimonio bruto ' + M.money(pat) + ', ingresos brutos ' + M.money(ing) + '. Motivo: ' + m + '. Quedan en revisi\u00f3n de la firma');
+    M.persist(); M.closeModal(); M.refreshFicha(); M.toast('EEFF corregidos enviados: la firma los revisa y le avisa'); return true;
   };
   ACT.novEeffcOk = function () {
-    var e = M.F.e, pat = +String(M.$('#nv-pat').value).replace(/\D/g, ''), ing = +String(M.$('#nv-ingr').value).replace(/\D/g, '');
+    var e = M.F.e, ec = e.eeffCorr;
+    if (!ec || ec.estado !== 'Por revisar') { M.toast('No hay EEFF corregidos del cliente por revisar'); return false; }
+    var pat = ec.patrimonio, ing = ec.ingresos;
     e.eeffHist = (e.eeffHist || []).concat([{ patrimonio: e.patrimonio, ingresos: e.ingresos, f: M.iso(M.TODAY), u: M.ME.id }]);
     e.patrimonio = pat; e.ingresos = ing; var s = L2.sujecion(e), b = oblsDe(s), sale = [];
-    ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) { if (e.alcance[k] && !b[k] && ['Presentada', 'Notificada', 'No aplica'].indexOf(e.oblEstado[k].estado) < 0) { sale.push(k); e.noAplica = e.noAplica || {}; e.noAplica[k] = { ok: false, auto: true, soporte: 'EEFF corregidos del ' + M.fd(M.TODAY), motivo: 'Con los EEFF corregidos ya no supera el umbral (RN-PT-108)', u: M.ME.id, f: M.iso(M.TODAY) }; } });
+    ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) { if (e.alcance[k] && !b[k] && ['Presentada', 'Notificada', 'No aplica'].indexOf(e.oblEstado[k].estado) < 0) { sale.push(k); e.noAplica = e.noAplica || {}; e.noAplica[k] = { ok: false, auto: true, soporte: 'EEFF corregidos ' + ec.ri + ' (' + ec.archivo + ')', motivo: 'Con los EEFF corregidos ya no supera el umbral (RN-PT-108)', u: M.ME.id, f: M.iso(M.TODAY) }; } });
     e.suj = s;
-    M.log(e, 'EEFF corregidos aceptados por ' + M.ME.nombre + ': ' + (sale.length ? sale.map(function (k) { return M.OBL_CORTO[k]; }).join(', ') + ' pasan a No aplica (pendiente de la socia)' : 'las obligaciones no cambian') + (b.DI && s.obligaciones.DI.motivo.indexOf('no cooperante') >= 0 ? '. La DI sigue: hay operaciones con jurisdicci\u00f3n no cooperante' : ''));
+    ec.estado = 'Aceptado'; ec.acepto = M.ME.id;
+    M.log(e, 'EEFF corregidos (' + ec.ri + ') aceptados por ' + M.ME.nombre + ': ' + (sale.length ? sale.map(function (k) { return M.OBL_CORTO[k]; }).join(', ') + ' pasan a No aplica (pendiente de la socia)' : 'las obligaciones no cambian') + (b.DI && s.obligaciones.DI.motivo.indexOf('no cooperante') >= 0 ? '. La DI sigue: hay operaciones con jurisdicci\u00f3n no cooperante' : ''));
     M.F.nvSale = sale; M.persist(); M.closeModal(); M.refreshFicha();
   };
   ACT.novReducir = function () {
@@ -759,7 +941,7 @@
     M.persist(); M.closeModal(); M.refreshFicha(); M.toast('Raz\u00f3n social actualizada');
   };
   var pubOrig = ACT.fPublicar;
-  ACT.fPublicar = function (el) { var r = pubOrig(el); var e = M.F.e; if (r && e && e.doc && e.doc.pub) { e.doc.pub.cliente = M.cliente(e.clienteId).nombre; } return r; };
+  ACT.fPublicar = function (el) { var r = pubOrig(el); var e = M.F.e; if (r && e && e.doc && e.doc.pub) { e.doc.pub.cliente = M.cliente(e.clienteId).nombre; e.doc.pub.cont = cont(e); if (e.doc.v2) { e.doc.pub.corrige = { motivo: e.doc.v2.motivo, qa: e.doc.v2.qa }; e.doc.v2 = null; } } return r; };
   var ent2 = M.entregablesHtml;
   M.entregablesHtml = function (e) {
     var s = ent2(e), p = e.doc && e.doc.pub;
@@ -769,33 +951,67 @@
   /* ================= Grupos F (DIAN y terceros) y G (fallas del sistema) ================= */
   M.novLabFgHtml = function (e) {
     if (M.ME.cara !== 'firma' || e.presentado || e.lateral) { return ''; }
-    var x = '<div class="sec" id="nv-labfg"><div class="sec-h">' + I('alert') + '<h5>Laboratorio DIAN y fallas del sistema</h5></div><div style="display:flex;gap:6px;flex-wrap:wrap">' +
-      '<button class="btn btn-sm" data-act="novDianResp" data-r="RECH" id="nv-dian-rech">Respuesta DIAN: RECHAZADO (KDM-12)</button>' +
-      '<button class="btn btn-sm" data-act="novDianResp" data-r="OK" id="nv-dian-ok">Regenerar y reintentar</button>' +
-      '<button class="btn btn-sm" data-act="novIaFallo" id="nv-ia-fallo">La IA no responde (pr\u00f3ximo intento)</button>' +
-      '<button class="btn btn-sm" data-act="novUpCorte" id="nv-up-corte">Subir EEFF 60 MB con corte</button>' +
-      (e.subida && e.subida.estado === 'Interrumpida' ? '<button class="btn btn-sm btn-primary" data-act="novUpRean" id="nv-up-rean">Reanudar la subida (' + e.subida.recibido + ' de ' + e.subida.tam + ' MB)</button>' : '') + '</div>';
-    var it = (e.xml && e.xml.intentos) || [];
-    if (it.length) { x += '<div id="nv-xml-int" style="margin-top:8px">' + it.map(function (i) { return '<div class="obl-row"><span class="pill ' + (i.resp === 'EXITOSO' ? 't-green' : 't-rose') + '">' + i.resp + '</span><span>Intento ' + i.n + ' \u00b7 ' + h(i.nombre) + '</span></div>'; }).join('') + '</div>'; }
-    return x + '</div>';
+    return '<div class="sec" id="nv-labfg"><div class="sec-h">' + I('alert') + '<h5>Herramienta de la maqueta: falla del proveedor de IA</h5></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-sm" data-act="novIaFallo" id="nv-ia-fallo">La IA no responde (pr\u00f3ximo intento)</button></div><div class="muted" style="font-size:11.5px;margin-top:6px">No es parte del producto: solo provoca la falla para poder verla.</div></div>';
   };
 
-  /* NV-F01: la DIAN rechaza el XML 1125 */
-  ACT.novDianResp = function (el) {
-    var e = M.F.e, r = el.getAttribute('data-r'); e.xml = e.xml || { intentos: [] };
-    var n = e.xml.intentos.length + 1, nom = 'Dmuisca_1125_' + e.codigo + '_intento' + n + '.xml', ops = e.operaciones || [];
-    if (r === 'RECH') {
-      var errs = [{ casilla: 'Casilla 42 (monto de la operaci\u00f3n)', celda: 'D2', op: ops[0] && ops[0].id, txt: 'El monto no coincide con el total del tipo de operaci\u00f3n' }, { casilla: 'Casilla 18 (identificaci\u00f3n del vinculado)', celda: 'B3', op: ops[1] && ops[1].id, txt: 'Identificaci\u00f3n del vinculado no v\u00e1lida' }];
-      e.xml.intentos.push({ n: n, nombre: nom, resp: 'RECHAZADO', errores: errs, f: M.iso(M.TODAY) }); e.dianRech = true; e.sem = M.L.semaforo(e);
-      M.log(e, 'Respuesta DIAN RECHAZADO del XML 1125 (intento ' + n + ', ' + nom + '): ' + errs.length + ' error(es). La DI no cambia de estado');
-      M.persist(); M.refreshFicha();
-      M.modal('<div class="modal-head"><h3>XML 1125 rechazado (intento ' + n + ')</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body" id="nv-dian-res">' + errs.map(function (x, i) { return '<div class="obl-row"><span class="pill t-rose">' + h(x.casilla) + '</span><span>' + h(x.txt) + '</span><span class="sp"></span><button class="btn btn-sm" data-act="novDianCelda" data-c="' + x.celda + '" id="nv-dian-celda-' + i + '">Ir a la celda ' + x.celda + '</button></div>'; }).join('') + '<div class="muted" style="margin-top:8px">Intentos: ' + n + '. Cada XML queda guardado con su respuesta.</div></div>', 'md');
-      return;
-    }
-    e.xml.intentos.push({ n: n, nombre: nom, resp: 'EXITOSO', f: M.iso(M.TODAY) }); e.dianRech = false; e.sem = M.L.semaforo(e);
-    M.log(e, 'XML 1125 regenerado y reenviado (intento ' + n + '): respuesta EXITOSO'); M.persist(); M.refreshFicha();
+  /* NV-F01: la DIAN rechaza el XML 1125. El XML lo envia el cliente y la respuesta la carga el cliente;
+     la firma corrige la celda, genera de nuevo el paquete y publica una version nueva. */
+  function dianPend(e) { return (e.operaciones || []).filter(function (o) { return o.dianErr; }); }
+  function ultRech(e) { var it = ((e.xml || {}).intentos || []).filter(function (i) { return i.resp === 'RECHAZADO'; }); return it[it.length - 1]; }
+  M.novDianHtml = function (e) {
+    var it = (e.xml && e.xml.intentos) || [], pub = e.doc && e.doc.pub, cl = M.ME.cara === 'cliente';
+    if (!e.alcance || !e.alcance.DI || e.corrigeDe || e.atiendeReq || (!pub && !it.length)) { return ''; }
+    var puede = cl && pub && !e.lateral && ['Presentada', 'Corregida'].indexOf((e.oblEstado.DI || {}).estado) < 0;
+    var x = '<div class="sec" id="nv-dian" style="margin-top:12px"><div class="sec-h">' + I('file') + '<h5>XML 1125: respuestas de la DIAN</h5><span class="sp"></span>' + (puede ? '<button class="btn btn-sm" data-act="novDianUp" id="nv-dian-up">' + I('upload') + 'Cargar la respuesta de la DIAN</button>' : '') + '</div>';
+    x += '<div class="muted" style="font-size:11.5px;margin-bottom:6px">' + (cl ? 'Usted env\u00eda el XML 1125 por el portal de la DIAN. Cargue aqu\u00ed la respuesta que recibi\u00f3, sea de aceptaci\u00f3n o de rechazo: si es un rechazo, la firma corrige y le publica un XML nuevo.' : 'El XML lo env\u00eda el cliente y aqu\u00ed llega la respuesta que \u00e9l carga. La firma no env\u00eda el XML ni registra respuestas.') + '</div>';
+    x += it.length ? '<div id="nv-xml-int">' + it.map(function (i) { return '<div class="obl-row"><span class="pill ' + (i.resp === 'EXITOSO' ? 't-green' : 't-rose') + '">' + i.resp + '</span><span>Intento ' + i.n + ' \u00b7 ' + h(i.nombre) + '</span><span class="sp"></span><span class="muted" style="font-size:11px">' + (i.errores ? i.errores.length + ' error(es) \u00b7 ' : '') + 'carg\u00f3 ' + h(M.user(i.por).nombre) + ' el ' + M.fd(M.parseIso(i.f)) + '</span></div>'; }).join('') + '</div>' : '<div class="muted" id="nv-xml-int" style="font-size:12px">A\u00fan no hay respuestas cargadas.</div>';
+    return x + '</div>';
   };
-  ACT.novDianCelda = function (el) { var e = M.F.e; M.F.nvCelda = el.getAttribute('data-c'); M.closeModal(); M.openEnc(e.id, 'matriz'); M.toast('Celda ' + M.F.nvCelda + ' de la matriz'); };
+  ACT.novDianUp = function () {
+    var e = M.F.e, p = e.doc && e.doc.pub;
+    if (M.ME.cara !== 'cliente') { M.toast('La respuesta de la DIAN la carga el cliente, que es quien env\u00eda el XML'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
+    if (!p) { M.toast('A\u00fan no hay un XML publicado para enviar'); return false; }
+    M.modal('<div class="modal-head"><div><h3>Cargar la respuesta de la DIAN al XML 1125</h3><p>Sobre el XML de la versi\u00f3n ' + p.v + ', publicada el ' + M.fd(M.parseIso(p.f)) + '.</p></div><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><div class="fld"><label>Archivo de respuesta <span class="req">*</span></label><select class="in" id="nv-dian-file"><option value="">Elija el archivo de su equipo (simulado)</option><option value="RECH">respuesta-dian-1125-rechazado.txt</option><option value="OK">respuesta-dian-1125-exitoso.txt</option></select><span class="help">El sistema lee del archivo si la DIAN acept\u00f3 o rechaz\u00f3 y, si rechaz\u00f3, los errores por casilla</span></div></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="novDianEnv" id="nv-dian-env">' + I('upload') + 'Cargar respuesta</button></div>', 'md');
+    return true;
+  };
+  ACT.novDianEnv = function () {
+    var e = M.F.e, r = M.$('#nv-dian-file').value, p = e.doc && e.doc.pub;
+    if (M.ME.cara !== 'cliente' || !p) { return false; }
+    if (!r) { M.toast('Elija el archivo de respuesta de la DIAN'); return false; }
+    e.xml = e.xml || { intentos: [] };
+    var n = e.xml.intentos.length + 1, nom = 'Dmuisca_1125_' + e.codigo + '_v' + p.v + '.xml', ops = e.operaciones || [], ur = ultRech(e);
+    if (ur && ur.v === p.v) { M.F.nvBloq = (M.F.nvBloq || 0) + 1; M.log(e, 'Intento bloqueado de ' + M.ME.nombre + ': cargar otra respuesta sobre el XML de la versi\u00f3n ' + p.v + ', que ya fue rechazado'); M.persist(); M.toast('El XML de la versi\u00f3n ' + p.v + ' ya fue rechazado: no lo reenv\u00ede. Espere la versi\u00f3n corregida que publicar\u00e1 la firma'); return false; }
+    if (r === 'RECH') {
+      var TX = ['El monto no coincide con el total declarado para ese tipo de operaci\u00f3n', 'El monto debe ir en pesos, sin decimales ni separadores'];
+      var errs = ops.slice(0, 2).map(function (o, i) { o.dianErr = { casilla: 'Casilla 42 (monto de la operaci\u00f3n), registro ' + (i + 1), txt: TX[i], era: o.monto }; return { casilla: o.dianErr.casilla, celda: 'D' + (i + 2), txt: TX[i] }; });
+      e.xml.intentos.push({ n: n, nombre: nom, resp: 'RECHAZADO', errores: errs, f: M.iso(M.TODAY), v: p.v, por: M.ME.id }); e.dianRech = true; e.sem = M.L.semaforo(e);
+      M.log(e, 'Respuesta DIAN RECHAZADO del XML 1125 (intento ' + n + ', versi\u00f3n ' + p.v + '), cargada por ' + M.ME.nombre + ': ' + errs.length + ' error(es). La DI no cambia de estado; aviso al gerente y al documentador');
+      M.persist(); M.closeModal(); M.refreshFicha();
+      M.modal('<div class="modal-head"><h3>La DIAN rechaz\u00f3 el XML 1125 (intento ' + n + ')</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body" id="nv-dian-res">' + errs.map(function (x) { return '<div class="obl-row"><span class="pill t-rose">' + h(x.casilla) + '</span><span>' + h(x.txt) + '</span></div>'; }).join('') + '<div class="note blue" style="margin-top:8px"><div>La firma ya recibi\u00f3 este aviso. No vuelva a enviar este XML: cuando la firma publique la versi\u00f3n corregida, env\u00ede el XML nuevo y cargue aqu\u00ed su respuesta.</div></div></div>', 'md');
+      return true;
+    }
+    e.xml.intentos.push({ n: n, nombre: nom, resp: 'EXITOSO', f: M.iso(M.TODAY), v: p.v, por: M.ME.id }); e.dianRech = false; e.sem = M.L.semaforo(e);
+    M.log(e, 'Respuesta DIAN EXITOSO del XML 1125 (intento ' + n + ', versi\u00f3n ' + p.v + '), cargada por ' + M.ME.nombre + '. La DI sigue Pendiente hasta que el cliente cargue el acuse del Formulario 120');
+    M.persist(); M.closeModal(); M.refreshFicha(); M.toast('Respuesta EXITOSO cargada. Falta presentar el Formulario 120 y cargar su acuse'); return true;
+  };
+  /* La correccion es de verdad: la celda rechazada sigue como error A hasta que alguien cambie el dato */
+  var opOrig = M.ON.op;
+  M.ON.op = function (el) {
+    var e = M.F.e, tr = el.closest('tr'), f = el.getAttribute('data-f'), o = (e.operaciones || []).filter(function (x) { return x.id === tr.getAttribute('data-oid'); })[0], antes = o && o.monto;
+    var r = opOrig(el);
+    if (o && o.dianErr && f === 'monto' && o.monto !== antes) { M.log(e, 'Celda D' + (e.operaciones.indexOf(o) + 2) + ' corregida tras el rechazo de la DIAN por ' + M.ME.nombre + ': de ' + M.money(antes) + ' a ' + M.money(o.monto)); delete o.dianErr; M.persist(); M.refreshFicha(); }
+    return r;
+  };
+  function dianAviso() {
+    var e = M.F.e, b = M.$('#f-body'); if (!e || !b || M.ME.cara !== 'firma' || M.F.tab !== 'matriz' || !e.dianRech || M.$('#nv-dian-al')) { return; }
+    var ur = ultRech(e), pend = dianPend(e);
+    b.insertAdjacentHTML('afterbegin', '<div class="note ' + (pend.length ? 'red' : 'amber') + '" id="nv-dian-al" style="margin-bottom:12px">' + I('alert') + '<div><b>La DIAN rechaz\u00f3 el XML 1125</b> (intento ' + ur.n + ', versi\u00f3n ' + ur.v + '; respuesta cargada por ' + h(M.user(ur.por).nombre) + '). ' + (pend.length ? 'Celdas por corregir: ' + pend.map(function (o) { return '<b>D' + (e.operaciones.indexOf(o) + 2) + '</b> (' + h(o.dianErr.txt) + ')'; }).join('; ') + '. Mientras no se corrijan, el paquete 1125 no se genera.' : 'Las celdas rechazadas ya se corrigieron: genere de nuevo el paquete 1125 y siga con la versi\u00f3n nueva (calidad, C-EMI y publicaci\u00f3n).') + '</div></div>');
+  }
+  var rfD = M.refreshFicha; M.refreshFicha = function () { rfD(); dianAviso(); };
+  var ftD = ACT.fTab; ACT.fTab = function (el) { var r = ftD(el); dianAviso(); return r; };
+  var rbD = M.renderFichaBody; if (rbD) { M.renderFichaBody = function () { rbD(); dianAviso(); }; }
+  var oeD = M.openEnc; M.openEnc = function () { var r = oeD.apply(this, arguments); dianAviso(); return r; };
+  var fpD = ACT.fPaquete; ACT.fPaquete = function (el) { var r = fpD(el); dianAviso(); return r; };
   var semOrig = M.L.semaforo;
   M.L.semaforo = function (e) {
     var s = semOrig(e);
@@ -896,6 +1112,25 @@
     M.log(e, 'Requerimiento ordinario sobre ' + M.OBL_CORTO[k] + ' notificado el ' + M.fd(f) + ': encargo de atenci\u00f3n ' + n.codigo + ' con plazo ' + M.fd(plazo) + '. El expediente original queda congelado');
     M.persist(); M.closeModal(); M.refreshFicha(); M.toast('Requerimiento registrado: ' + n.codigo);
   };
+  var btn2 = M.novBtns;
+  M.novBtns = function (e) {
+    var x = btn2(e), v2 = M.novV2(e);
+    if (M.ME.cara !== 'firma') { return x; }
+    if (v2) {
+      var est = !v2.cambios.length ? 'sin ninguna correcci\u00f3n todav\u00eda' : v2.qaOk ? 'corregida y revisada por calidad' : v2.v.qa ? 'cambi\u00f3 despu\u00e9s de la revisi\u00f3n de calidad' : 'corregida; falta la revisi\u00f3n de calidad';
+      x += '<span class="pill ' + (v2.qaOk ? 't-green' : 't-amber') + '" id="nv-v2-pill">Versi\u00f3n ' + v2.v.n + ': ' + est + '</span>';
+      if (M.ME.rol === 'T-QA' && !v2.qaOk) { x += '<button class="btn btn-sm btn-primary" data-act="novVerQa" id="nv-v2-qa">' + I('checks') + 'Revisar la correcci\u00f3n</button>'; }
+    }
+    if (e.corrigeDe && e.correccion.obl === 'DI' && e.oblEstado.DI.estado !== 'Presentada') {
+      var sc = M.novCorrSancion(e);
+      x += '<span class="pill ' + (sc ? 't-rose' : 't-amber') + '" id="nv-corr-sanc"' + (sc ? ' title="' + h(sc.pasos.join(' ')) + '"' : '') + '>' + (sc ? 'Sanci\u00f3n por lo omitido (' + M.money(sc.omitido) + '): ' + M.money(sc.valor) + (sc.red ? ', ya con la reducci\u00f3n del 50 % (260-11 B6)' : '') + ' [Verificar con asesor]' : 'Correcci\u00f3n de la DI: agregue en la matriz la operaci\u00f3n omitida') + '</span>';
+    }
+    if (e.reanVenc && !e.presentado) { x += '<span class="pill t-red" id="nv-rean-pill" title="' + h(e.reanVenc.decision) + '">Reanudado con ' + e.reanVenc.obls.map(function (o) { return M.OBL_CORTO[o.k]; }).join(', ') + ' ya vencidas: se presentan extempor\u00e1neas</span>'; }
+    if (e.dianRech) { var pd = dianPend(e).length; x += '<span class="pill t-red" id="nv-dian-pill">XML 1125 rechazado por la DIAN: ' + (pd ? pd + ' celda(s) por corregir' : 'falta publicar el XML corregido') + '</span>'; }
+    return x;
+  };
+  var ent3 = M.entregablesHtml;
+  M.entregablesHtml = function (e) { return ent3(e) + M.novDianHtml(e); };
   var subOrig = M.subir;
   M.subir = function (e, fk, k) {
     if (e && e.congelado) { M.F.nvBloq = (M.F.nvBloq || 0) + 1; M.log(e, 'Intento bloqueado de cambiar el expediente congelado por el requerimiento (' + M.ME.nombre + ')'); return { nombre: '', toast: 'Expediente congelado por el requerimiento de la DIAN' }; }
@@ -924,11 +1159,13 @@
 
   /* NV-G05: una subida grande se corta a la mitad y se reanuda */
   ACT.novUpCorte = function () {
-    var e = M.F.e; e.subida = { nombre: 'eeff-2025-firmados.pdf', tam: 60, recibido: 30, estado: 'Interrumpida', f: M.iso(M.TODAY) };
+    var e = M.F.e; if (M.ME.cara !== 'cliente') { M.toast('Los estados financieros los sube el cliente desde su portal'); return false; }
+    e.subida = { nombre: 'eeff-2025-firmados.pdf', tam: 60, recibido: 30, estado: 'Interrumpida', f: M.iso(M.TODAY) };
     M.log(e, 'Subida de eeff-2025-firmados.pdf (60 MB) interrumpida en el 50 %: no se registra un archivo incompleto'); M.persist(); M.refreshFicha();
   };
   ACT.novUpRean = function () {
-    var e = M.F.e, s = e.subida; s.reanudadaDesde = s.recibido; s.recibido = s.tam;
+    var e = M.F.e, s = e.subida; if (M.ME.cara !== 'cliente' || !s || s.estado !== 'Interrumpida') { return false; }
+    s.reanudadaDesde = s.recibido; s.recibido = s.tam;
     var r = subOrig(e, 'MAT', 'eeff'), f = e.forms.MAT; f.datos = f.datos || {}; f.datos.eeff = r.nombre;
     var x = (e.expediente || []).filter(function (q) { return q.nombre === r.nombre; }).slice(-1)[0];
     s.estado = 'Completa'; s.shaOk = !!(x && x.sha && x.sha.length === 64);

@@ -24,7 +24,8 @@
     { id: 'c-adm', nombre: 'Mario Cliente', rol: 'C-ADM', rolTxt: 'Administrador del cliente', cara: 'cliente', clienteId: 'cl-1', color: '#E11D48', correo: 'mario@empresademo.test' },
     { id: 'c-col', nombre: 'Paula Colaboradora', rol: 'C-COL', rolTxt: 'Colaboradora del cliente', cara: 'cliente', clienteId: 'cl-1', color: '#0891B2', correo: 'paula@empresademo.test' },
     { id: 'c-adm2', nombre: 'Elena Comercial', rol: 'C-ADM', rolTxt: 'Administradora del cliente', cara: 'cliente', clienteId: 'cl-2', color: '#9333EA', correo: 'elena@comercialejemplo.test' },
-    { id: 'c-adm3', nombre: 'Tatiana Cliente', rol: 'C-ADM', rolTxt: 'Administradora del cliente', cara: 'cliente', clienteId: 'cl-6', color: '#0D9488', correo: 'tatiana@tecnologiasimulada.test' }
+    { id: 'c-adm3', nombre: 'Tatiana Cliente', rol: 'C-ADM', rolTxt: 'Administradora del cliente', cara: 'cliente', clienteId: 'cl-6', color: '#0D9488', correo: 'tatiana@tecnologiasimulada.test' },
+    { id: 'c-adm8', nombre: 'Rosa Farma', rol: 'C-ADM', rolTxt: 'Administradora del cliente', cara: 'cliente', clienteId: 'cl-8', color: '#B45309', correo: 'rosa@farmademostrativa.test' }
   ];
   M.user = function (id) { return M.USERS.filter(function (u) { return u.id === id; })[0]; };
   M.ME = M.user(M.load('me', 'u-ger')) || M.user('u-ger');

@@ -20,6 +20,9 @@
   se llena al usar una oferta (ComprasPago.DiasCredito, fuente unica con el comparador). Grafica 'Dinero a pagar a
   proveedores' (CompromisosPagoChart): por semana de pago = compra + credito, partida por proveedor, todas las compras
   vivas (ListCompromisosPagoAsync) y el producto abierto rayado con lo que se edita en vivo; vista tabla y acumulado.
+- 2026-12-20 Grafica de pagos: selector Semanal|Mensual y Planificadas|En orden de compra|Ambas (EnOrdenCompra y
+  Ejecutado = en OC); la tabla separa planificado y en OC. En Planificacion va primero la tabla y debajo la grafica.
+  Solo UI (sin migracion nueva). Datos de prueba "PRUEBA CAJA" (16 compras) SOLO en la BD local.
 
 ## 2026-12-17 - ECOREX.desarrollo: v0.16.506, impresion de formularios (rama feat/impresion-formularios, sin desplegar)
 

@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-22 - ECOREX.desarrollo: v0.16.519, filtro de fechas del Buzon de facturas (rama fix/buzon-filtro-fecha)
+
+- Integra 05a268e8 (sesion ECOREX.soldarco): el rango de fechas compara por dia calendario. Antes "desde el 15" dejaba fuera
+  las facturas del 15 y "hasta el 15" metia las del 16. Aplica tambien a las listas del conciliador. Sin migracion.
+- v0.16.518 (ADR-0257) desplegada a produccion a las 10:22 con respaldo previo, 0 reinicios.
+- **Siguiente**: OK del usuario para desplegar la 0.16.519.
+
 ## 2026-12-22 - ECOREX.desarrollo: v0.16.518, actividades por linea configurables (ADR-0257, rama feat/actividades-campos-config)
 
 - Integra 444ef1e3 sin cambios de codigo (detalle en la entrada de abajo). Sin migracion. OK del usuario para desplegar.
